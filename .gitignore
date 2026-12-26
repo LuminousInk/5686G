@@ -8,3 +8,5 @@ artifacts/phase3/
 /artifacts/visuals/
 
 /src/assets/archive/
+
+/.cache/world-intake/

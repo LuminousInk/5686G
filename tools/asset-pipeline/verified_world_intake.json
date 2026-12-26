@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "source_repo_base": "1b92afb401eab9857e9d62eb2d7bcc8b113b961e",
+  "assets": [
+    {
+      "ls_tag": "LS-6112B4C1B4",
+      "provider_id": "polyhaven:plastic_bottle_gallon",
+      "creator": "Rahul Chaudhary",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_url": "https://polyhaven.com/a/plastic_bottle_gallon",
+      "source_api": "https://api.polyhaven.com/files/plastic_bottle_gallon",
+      "resolution": "1k",
+      "source_gltf": "plastic_bottle_gallon_1k.gltf",
+      "target_path": "src/assets/archive/LS-6112B4C1B4.glb",
+      "fallback_size_m": [
+        0.17,
+        0.3,
+        0.17
+      ],
+      "bindings": [
+        "content/zones/belton.json:water_07",
+        "content/zones/mart.json:water_09"
+      ],
+      "source_files": [
+        {
+          "file": "plastic_bottle_gallon_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_bottle_gallon/plastic_bottle_gallon_1k.gltf",
+          "bytes": 2868,
+          "md5": "a420cbcc75b865e4a0c4f5ee1e4ce684",
+          "sha256": "1be99f87a6cb9e32917920a5ba4446e6ae83ef69433275b2eda95e8f887108a3"
+        },
+        {
+          "file": "textures/plastic_bottle_gallon_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_bottle_gallon/plastic_bottle_gallon_arm_1k.jpg",
+          "bytes": 343990,
+          "md5": "8d1149d4c332907ccaf2fda0a4d343c0",
+          "sha256": "9586b0b81719f6a97213f59682822331e77dbf5291b29869413ee526b18403d4"
+        },
+        {
+          "file": "textures/plastic_bottle_gallon_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_bottle_gallon/plastic_bottle_gallon_diff_1k.jpg",
+          "bytes": 317396,
+          "md5": "e3655eb80c6bce520865a4f4a2b37bd9",
+          "sha256": "b763c4dd071baf9aa319eb3a94e8045614fa7f52404fda9e61c660164f8444f2"
+        },
+        {
+          "file": "textures/plastic_bottle_gallon_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_bottle_gallon/plastic_bottle_gallon_nor_gl_1k.jpg",
+          "bytes": 407414,
+          "md5": "9c8b20cae8a297d617ba3ec64ddb6209",
+          "sha256": "8cefc29b47a68200fa9c8b4330a6c76a9c21153d0e5e95ef45a4c45793d110a6"
+        },
+        {
+          "file": "plastic_bottle_gallon.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/plastic_bottle_gallon/plastic_bottle_gallon.bin",
+          "bytes": 313632,
+          "md5": "6c2ca21c091dade524b0ea318ce0a8da",
+          "sha256": "b1b6177d5f54389102442aeaef488364a685d0c2320aa8911abce9b7c97a15a8"
+        }
+      ],
+      "derived_sha256": "7bc2d66669883938606a29c165760f409232f7c8cde566d33db42ef56d811bce",
+      "derived_bytes": 1384260,
+      "source_planning_size_m": [
+        0.17,
+        0.3,
+        0.17
+      ],
+      "candidate_fallback_size_m": [
+        0.176,
+        0.275,
+        0.131
+      ],
+      "actual_native_size_m": [
+        0.166280388832092,
+        0.274492740631104,
+        0.12635126709938
+      ],
+      "actual_native_triangles": 13728,
+      "texture_sizes_px": [
+        [
+          1024,
+          1024
+        ],
+        [
+          1024,
+          1024
+        ],
+        [
+          1024,
+          1024
+        ]
+      ],
+      "native_fit_status": "PASS_NATIVE_LOCAL_IMPORT_COLLIDER_FIT_ONLY",
+      "source_planning_fit_status": "HOLD_depth_mismatch_0.0436487347",
+      "production_adoption": false
+    }
+  ]
+}

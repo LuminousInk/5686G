@@ -1,0 +1,284 @@
+{
+  "actual_visual_screenshot": false,
+  "engine": {
+    "build": "official",
+    "hash": "89cea143987d564363e15d207438530651d943ac",
+    "hex": 263680,
+    "major": 4,
+    "minor": 6,
+    "patch": 0,
+    "status": "stable",
+    "string": "4.6-stable (official)",
+    "timestamp": 0
+  },
+  "failures": [],
+  "fallback_dimensions_m": [
+    0.175999999046326,
+    0.275000005960464,
+    0.130999997258186
+  ],
+  "instances": [
+    {
+      "axis_error_m": [
+        0.0097196102142334,
+        0.000507265329360962,
+        0.00464873015880585
+      ],
+      "baseline_collider": {
+        "position": [
+          0.0,
+          0.137500002980232,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "size": [
+          0.175999999046326,
+          0.275000005960464,
+          0.130999997258186
+        ],
+        "type": "BoxShape3D",
+        "yaw": 0.0
+      },
+      "candidate_collider": {
+        "position": [
+          0.0,
+          0.137500002980232,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "size": [
+          0.175999999046326,
+          0.275000005960464,
+          0.130999997258186
+        ],
+        "type": "BoxShape3D",
+        "yaw": 0.0
+      },
+      "center": [
+        -0.00471010059118271,
+        0.137121334671974,
+        -0.00186818093061447
+      ],
+      "instance_id": "belton_water_07",
+      "materials": [
+        {
+          "class": "StandardMaterial3D",
+          "name": "plastic_bottle_gallon"
+        }
+      ],
+      "max": [
+        0.0784300938248634,
+        0.274367719888687,
+        0.0613074526190758
+      ],
+      "mesh_instances": 1,
+      "min": [
+        -0.0878502950072289,
+        -0.000125031219795346,
+        -0.0650438144803047
+      ],
+      "size": [
+        0.166280388832092,
+        0.274492740631104,
+        0.12635126709938
+      ],
+      "surfaces": 1,
+      "textures": [
+        {
+          "bindings": [
+            {
+              "material": "plastic_bottle_gallon",
+              "property": "albedo_texture"
+            }
+          ],
+          "class": "CompressedTexture2D",
+          "decoded": true,
+          "name": "",
+          "pixels": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "bindings": [
+            {
+              "material": "plastic_bottle_gallon",
+              "property": "metallic_texture"
+            },
+            {
+              "material": "plastic_bottle_gallon",
+              "property": "roughness_texture"
+            }
+          ],
+          "class": "CompressedTexture2D",
+          "decoded": true,
+          "name": "",
+          "pixels": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "bindings": [
+            {
+              "material": "plastic_bottle_gallon",
+              "property": "normal_texture"
+            }
+          ],
+          "class": "CompressedTexture2D",
+          "decoded": true,
+          "name": "",
+          "pixels": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "triangles": 13728
+    },
+    {
+      "axis_error_m": [
+        0.0097196102142334,
+        0.000507265329360962,
+        0.00464873015880585
+      ],
+      "baseline_collider": {
+        "position": [
+          0.0,
+          0.137500002980232,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "size": [
+          0.175999999046326,
+          0.275000005960464,
+          0.130999997258186
+        ],
+        "type": "BoxShape3D",
+        "yaw": 0.0
+      },
+      "candidate_collider": {
+        "position": [
+          0.0,
+          0.137500002980232,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "size": [
+          0.175999999046326,
+          0.275000005960464,
+          0.130999997258186
+        ],
+        "type": "BoxShape3D",
+        "yaw": 0.0
+      },
+      "center": [
+        -0.00471010059118271,
+        0.137121334671974,
+        -0.00186818093061447
+      ],
+      "instance_id": "mart_water_09",
+      "materials": [
+        {
+          "class": "StandardMaterial3D",
+          "name": "plastic_bottle_gallon"
+        }
+      ],
+      "max": [
+        0.0784300938248634,
+        0.274367719888687,
+        0.0613074526190758
+      ],
+      "mesh_instances": 1,
+      "min": [
+        -0.0878502950072289,
+        -0.000125031219795346,
+        -0.0650438144803047
+      ],
+      "size": [
+        0.166280388832092,
+        0.274492740631104,
+        0.12635126709938
+      ],
+      "surfaces": 1,
+      "textures": [
+        {
+          "bindings": [
+            {
+              "material": "plastic_bottle_gallon",
+              "property": "albedo_texture"
+            }
+          ],
+          "class": "CompressedTexture2D",
+          "decoded": true,
+          "name": "",
+          "pixels": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "bindings": [
+            {
+              "material": "plastic_bottle_gallon",
+              "property": "metallic_texture"
+            },
+            {
+              "material": "plastic_bottle_gallon",
+              "property": "roughness_texture"
+            }
+          ],
+          "class": "CompressedTexture2D",
+          "decoded": true,
+          "name": "",
+          "pixels": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "bindings": [
+            {
+              "material": "plastic_bottle_gallon",
+              "property": "normal_texture"
+            }
+          ],
+          "class": "CompressedTexture2D",
+          "decoded": true,
+          "name": "",
+          "pixels": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "triangles": 13728
+    }
+  ],
+  "max_axis_error_m": [
+    0.0199999995529652,
+    0.0299999993294477,
+    0.0199999995529652
+  ],
+  "no_auto_scale": true,
+  "production_adoption": false,
+  "slot": "LS-6112B4C1B4",
+  "source_sha256": "7bc2d66669883938606a29c165760f409232f7c8cde566d33db42ef56d811bce",
+  "status": "PASS_NATIVE_LOCAL_IMPORT_COLLIDER_FIT_ONLY"
+}
