@@ -31,13 +31,33 @@ content = ROOT / "content"
 files = sorted(content.rglob("*.json"))
 if content / "zones/roundhouse_greybox.json" not in files:
     raise SystemExit("Missing Roundhouse")
+sectors = read(content / "zones/sector_index.json")["sectors"]
+by_id = {row["id"]:row["xz"] for row in sectors}
+if len(by_id)!=len(sectors) or any(not (content / f"zones/{key}.json").is_file() for key in by_id):
+    raise ValueError("Duplicate or missing sector")
+archive = read(content / "assets/archive_manifest.json")
+sector_schema = Draft202012Validator(read(ROOT / "tools/schemas/sector.json"))
 for path in files:
     relative = path.relative_to(content)
     # File-specific opt-in schemas allow each content lane to validate independently.
     # Roundhouse always retains the original schema and capsule check.
     specific_schema = ROOT / "tools/schemas/content" / relative
     roundhouse = relative.parent == Path("zones") and relative.name.startswith("roundhouse")
-    if specific_schema.is_file() and not roundhouse:
+    if relative.parent == Path("zones") and path.stem in by_id:
+        validator = sector_schema
+        data = read(path)
+        keys = [item["id"] for item in data["objects"]]
+        if data["id"]!=path.stem or by_id[path.stem]!=data["xz"] or len(keys)!=len(set(keys)):
+            raise ValueError(f"Invalid sector index or duplicate object in {relative}")
+        for item in data["objects"]:
+            ref = archive["references"][item["ls_tag"]]
+            if ref["tier"] != item["tier"] or item["archive_key"] not in archive["slots"]:
+                raise ValueError(f"Unbound tag {item['id']}")
+            if ref["size"] and item["fallback_greybox"]["size"] != ref["size"]:
+                raise ValueError(f"Envelope mismatch {item['id']}")
+            if item["instance_id"] != path.stem+"_"+item["id"]:
+                raise ValueError(f"Ambiguous instance {item['id']}")
+    elif specific_schema.is_file() and not roundhouse:
         local_schema = read(specific_schema)
         Draft202012Validator.check_schema(local_schema)
         validator = Draft202012Validator(local_schema)

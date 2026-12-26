@@ -1,0 +1,16 @@
+# World build
+
+Branch feature/world-locations-map starts at 808e03d. The supplied world bible and masterplan are preserved in docs/. Existing internal IDs stay compatible with saves. Coordinates in the location tables take precedence over the rounded 14 km length. The 5 km strip is offset west of the Boneyard to include the chalk basin.
+
+Each entry cites the verified base SHA. The gate commit itself is identifiable by its W-number in git history.
+
+## W0 · 808e03d → backbone
+
+No POIs yet. Nine routes including rail, west fork and access. Six weather regions.
+12 roadside bindings, 0 resolved and 12 pending. Synced archive 13ebcdcf5f68
+and handoff 65f668a. The 3,058 reference records yield 1,262 candidate references
+after filtering. No verified GLBs in the tree. The addendum IDs LS-1070376154,
+LS-25001635C7, LS-820747846E, LS-376108731F and LS-8292085881 were absent.
+An incorrect QA loop expected a paired world bookmark. Fixed and refreshed all 12
+baseline views. verify.sh exited 0 with 157 passes, zero errors. The 2 ms slice
+covers sector publication, separate from legacy road, relief and foliage generation.

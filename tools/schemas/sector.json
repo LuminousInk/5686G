@@ -1,0 +1,173 @@
+{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "xz": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "vehicle_spawn": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "hooks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "objects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "asset_tag": {
+            "type": "string",
+            "pattern": "^[a-z]+\\.[a-z0-9_]+$"
+          },
+          "mesh_path": {
+            "type": "string",
+            "pattern": "^res://[\\w/]+\\.glb$"
+          },
+          "archive_key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "transform": {
+            "type": "object",
+            "properties": {
+              "pos": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "rot_y": {
+                "type": "number"
+              },
+              "scale": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              }
+            },
+            "required": [
+              "pos",
+              "rot_y",
+              "scale"
+            ],
+            "additionalProperties": false
+          },
+          "fallback_greybox": {
+            "type": "object",
+            "properties": {
+              "shape": {
+                "const": "box"
+              },
+              "size": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "color": {
+                "pattern": "^#[A-Fa-f0-9]{6}$",
+                "type": "string"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "bottom_at_local_y0": {
+                "const": true
+              }
+            },
+            "required": [
+              "shape",
+              "size",
+              "color",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "collision": {
+            "enum": [
+              "static_box",
+              "none"
+            ]
+          },
+          "sign": {
+            "type": "boolean"
+          },
+          "light": {
+            "pattern": "^#[A-Fa-f0-9]{6}$",
+            "type": "string"
+          },
+          "ls_tag": {
+            "pattern": "^LS-[A-F0-9]{10}$"
+          },
+          "instance_id": {
+            "type": "string"
+          },
+          "tier": {
+            "enum": [
+              "A-HOLD",
+              "B",
+              "C"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "asset_tag",
+          "mesh_path",
+          "archive_key",
+          "transform",
+          "fallback_greybox",
+          "collision",
+          "ls_tag",
+          "instance_id",
+          "tier"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "xz",
+    "vehicle_spawn",
+    "hooks",
+    "objects"
+  ],
+  "additionalProperties": false
+}

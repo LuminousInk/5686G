@@ -11,7 +11,11 @@
     "access",
     "rail_north",
     "rail_south",
-    "yard_origin"
+    "yard_origin",
+    "nw",
+    "chalk",
+    "se",
+    "sw"
   ],
   "properties": {
     "scale": {
@@ -86,6 +90,18 @@
         960,
         -7360
       ]
+    },
+    "nw": {
+      "$ref": "#/$defs/route"
+    },
+    "chalk": {
+      "$ref": "#/$defs/route"
+    },
+    "se": {
+      "$ref": "#/$defs/route"
+    },
+    "sw": {
+      "$ref": "#/$defs/route"
     }
   },
   "additionalProperties": false,

@@ -15,17 +15,17 @@ func _init(owner) -> void:
 
 
 func box(root: Node3D, at: Vector3, size: Vector3, tint: String, solid := false) -> void:
-	var parent: Node3D = root
-	if solid:
-		parent = StaticBody3D.new()
-		root.add_child(parent)
-		parent.position = at
-		var hit := CollisionShape3D.new()
-		hit.shape = BoxShape3D.new()
-		hit.shape.size = size
-		parent.add_child(hit)
-		at = Vector3.ZERO
-	zone.game.yard.block(parent,size,at,Color(tint))
+	var item: Dictionary = zone.resolver.spec("prop.roadside_"+tint,size,Color(tint),"Roadside")
+	item.ls_tag = "LS-6858FE3896"
+	if tint in ["275a49","594639","776957"]:
+		item.ls_tag = "LS-D138D52371"
+	elif tint in ["984932","856d5e","413b36"]:
+		item.ls_tag = "LS-B1F64CF85C"
+	if not solid:
+		item.collision = "none"
+	var body: Node3D = zone.resolver.create(item)
+	body.position = at-Vector3.UP*size.y*.5
+	root.add_child(body)
 
 
 func sign_at(root: Node3D, point: Vector3, text: String) -> void:
@@ -89,7 +89,7 @@ func build(root: Node3D, entry: Dictionary) -> void:
 		marker.position = roads[0].at_north(90)
 		marker.rotation.y = PI
 		root.add_child(marker)
-		sign_at(marker,Vector3.ZERO,"I-35 S   /   SAN ANTONIO")
+		sign_at(marker,Vector3.ZERO,"I-35 S   /   SAN ANTONE")
 	else:
 		sign_at(root,roads[0].at_north(entry.north-98),"I-35 N    •    "+entry.name.split("   /")[0].to_upper())
 	if entry.type in ["bridge","scrapyard"]:

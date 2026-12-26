@@ -6,7 +6,7 @@ const CREAM := Color("ffefcf")
 const GOLD := Color("ffbd48")
 const MINT := Color("63ffe1")
 const VIEW := Rect2(-2500,-14190,5000,14589)
-const HUBS := ["San Antonio","Austin","Waco","Dallas","Fort Worth","Temple","San Marcos","New Braunfels"]
+const HUBS := ["San Antone","New Austin","Waco","Dallas","Fort Worth","Brazos Boneyard","San Marcos","New Braunfels"]
 var catalog: Dictionary
 var world
 var center := VIEW.get_center()
@@ -27,6 +27,8 @@ func setup(owner_world) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hide()
 	catalog = JSON.parse_string(FileAccess.get_file_as_string("res://world/texas.json"))
+	for town in catalog.places:
+		town[0] = {"San Antonio":"San Antone","Austin":"New Austin","Temple":"Brazos Boneyard"}.get(town[0],town[0])
 	for lane in world.roads:
 		var route := PackedVector2Array()
 		for sample in lane.samples:
@@ -92,7 +94,7 @@ func _draw() -> void:
 	for i in routes.size():
 		draw_set_transform(project(Vector2.ZERO),0,Vector2.ONE*ratio())
 		draw_polyline(routes[i],INK,5/ratio(),true)
-		draw_polyline(routes[i],[GOLD,MINT,GOLD,Color("ff9fa1"),Color("ff9fa1")][i],2.6/ratio(),true)
+		draw_polyline(routes[i],[GOLD,MINT,GOLD,Color("ff9fa1"),Color("ff9fa1")][i] if i<5 else GOLD,2.6/ratio(),true)
 	draw_set_transform(Vector2.ZERO)
 	var closest := 18.0
 	selected = []

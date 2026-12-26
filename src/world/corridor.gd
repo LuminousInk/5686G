@@ -3,6 +3,9 @@ extends Node3D
 const Highway = preload("res://world/highway.gd")
 const Ground = preload("res://world/caliche.gd")
 var atlas := preload("res://world/texas_map.gd").new()
+var resolver
+var director := preload("res://world/biome_director.gd").new()
+var sectors := preload("res://world/corridor_streamer.gd").new()
 var game
 var relief
 var plan: Dictionary
@@ -23,7 +26,13 @@ func _ready() -> void:
 	plan = game.data("zones/i35_corridor")
 	relief = preload("res://world/relief.gd").new(plan)
 	position = -relief.depot
-	for id in ["i35","sh130","access","rail_south","rail_north"]:
+	resolver = preload("res://world/asset_tag_resolver.gd").new(game.data("assets/archive_manifest"))
+	plan.sectors = game.data("zones/sector_index").sectors
+	add_child(sectors)
+	sectors.setup(self)
+	add_child(director)
+	director.setup(self)
+	for id in ["i35","sh130","access","rail_south","rail_north","nw","chalk","se","sw"]:
 		var road = preload("res://world/railway.gd").new() if id.begins_with("rail") else Highway.new()
 		if id=="rail_north":
 			road.tracks = 2
@@ -41,9 +50,9 @@ func _ready() -> void:
 	var half_width := float(plan.width)*.5
 	var length := float(plan.length)
 	for side in [-1,1]:
-		boundary(Vector3(half_width*side,0,-length*.5),Vector3(1,480,length+960))
+		boundary(Vector3(half_width*side+40,0,-length*.5),Vector3(1,480,length+960))
 	for z in [399,-length-190]:
-		boundary(Vector3(0,0,z),Vector3(plan.width,480,1))
+		boundary(Vector3(40,0,z),Vector3(plan.width,480,1))
 
 
 func boundary(center: Vector3, size: Vector3) -> void:
@@ -116,6 +125,7 @@ func sky_outside(outside: bool) -> void:
 
 
 func refresh(at: Vector3) -> void:
+	sectors.request(at)
 	if not active:
 		if absf(at.x)<42 and absf(at.z)<48:
 			return
@@ -152,7 +162,7 @@ func refresh(at: Vector3) -> void:
 			gate.position = Vector3(68,0,35)-position
 			gate.rotation.y = -PI/2
 			part.add_child(gate)
-			scenery.sign_at(gate,Vector3.ZERO,"I-35   /   DALLAS   ·   SAN ANTONIO")
+			scenery.sign_at(gate,Vector3.ZERO,"I-35   /   DALLAS   ·   SAN ANTONE")
 		if k>=0:
 			scenery.scatter(part,k,plan.chunk)
 		for entry in plan.stations:
@@ -177,4 +187,6 @@ func shutdown() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	refresh(game.car.position if game.car.driving else game.player.position)
+	var at: Vector3 = game.car.position if game.car.driving else game.player.position
+	refresh(at)
+	director.update(at,_delta)

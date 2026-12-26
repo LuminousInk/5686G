@@ -1,5 +1,7 @@
 # Fallout: Lone Star resource index
 
+World map gates use [the archive handoff](docs/assets/reference_archive/HANDOFF.md) and follow [the world bible](docs/WORLD_BIBLE.md), [location plan](docs/WORLD_LOCATIONS_AND_MAP_MASTERPLAN.md) and [progress](WORLD_BUILD_PROGRESS.md). Run `python tools/sync_world_archive.py` to refresh optional archive slots.
+
 Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) and [gate ledger](GATE_PROGRESS.md). Optional local imports use content/assets/archive_manifest.json and src/archive/.
 | Task | Read first |
 | --- | --- |

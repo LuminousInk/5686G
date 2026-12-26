@@ -1,0 +1,916 @@
+[
+ {
+  "placeholder_id": "RH-01",
+  "location_group": "Roundhouse",
+  "slot_name": "Roundhouse exterior",
+  "proxy_shape": "shed / fan-shaped masonry bay envelope",
+  "proxy_kind": "building",
+  "asset_name": "1940's North American Roundhouse",
+  "source_asset_uid": "38b28dbd000f4f57a988b1adca1354e2",
+  "source_url": "https://sketchfab.com/3d-models/1940s-north-american-roundhouse-38b28dbd000f4f57a988b1adca1354e2",
+  "source": "Sketchfab public v3 API",
+  "thumbnail_url": "https://media.sketchfab.com/models/38b28dbd000f4f57a988b1adca1354e2/thumbnails/f48a0b5942ae4201bd365f9b31e4d89f/bb5596471db841468a84fbd1c58db0c6.jpeg",
+  "grade": "C",
+  "rights_status": "CANDIDATE — source license metadata verified; file and IP review pending",
+  "license": "CC Attribution (http://creativecommons.org/licenses/by/4.0/)",
+  "import_readiness": "Candidate source metadata only; no binary/import QA, no adoption",
+  "import_tested": false,
+  "dimensions_m": {
+   "x": 30,
+   "y": 9,
+   "z": 24
+  },
+  "dimension_axis_provenance": {
+   "x": "provisional class estimate",
+   "y": "provisional class estimate",
+   "z": "provisional class estimate"
+  },
+  "dimensions_confidence": "provisional generic class only; low confidence in match to specific asset",
+  "dimension_evidence_or_assumption": "Generic medium historic rail repair building envelope; verify bay count, roof pitch and clearances; not actual asset bounds.",
+  "evidence": {
+   "catalog_snapshot": "current private catalog",
+   "source_page": "https://sketchfab.com/3d-models/1940s-north-american-roundhouse-38b28dbd000f4f57a988b1adca1354e2",
+   "uid": "38b28dbd000f4f57a988b1adca1354e2",
+   "api_model": "https://api.sketchfab.com/v3/models/38b28dbd000f4f57a988b1adca1354e2",
+   "verification": "Public search archives + individual detail license; account/download permission and actual file contents not tested. Not a Fallout asset.",
+   "source_face_count": 2964,
+   "creator": "CaelebJeffries"
+  },
+  "placement_contract": {
+   "anchor": "ground center; y=0 local",
+   "yaw_deg": 0,
+   "forward_axis": "proxy front +Z where applicable; no source orientation claim",
+   "world_position": null,
+   "terrain_fit": "not performed"
+  },
+  "placeholder_original_generic": true,
+  "approved_world_placement": false
+ },
+ {
+  "placeholder_id": "RH-02",
+  "location_group": "Roundhouse",
+  "slot_name": "Locomotive display",
+  "proxy_shape": "generic rail locomotive body",
+  "proxy_kind": "rail_vehicle",
+  "asset_name": "Fallout 4 Locomotive",
+  "source_asset_uid": "8221640559",
+  "source_url": "https://create.roblox.com/store/asset/8221640559",
+  "source": "Historical user-authorized catalog / Roblox",
+  "thumbnail_url": null,
+  "grade": "B",
+  "rights_status": "PROVENANCE HOLD — historical Roblox source family / visual clue only; no original byte or underlying IP rights proof",
+  "license": "Bethesda rights not established",
+  "import_readiness": "Reference only; generic proxy, no source asset import approved",
+  "import_tested": false,
+  "dimensions_m": {
+   "x": 3.2,
+   "y": 4.6,
+   "z": 18.5
+  },
+  "dimension_axis_provenance": {
+   "x": "provisional class estimate",
+   "y": "provisional class estimate",
+   "z": "provisional class estimate"
+  },
+  "dimensions_confidence": "provisional generic class only; low confidence in match to specific asset",
+  "dimension_evidence_or_assumption": "Generic standard-gauge locomotive envelope, not authenticated Fallout model bounds; source original NIF unavailable.",
+  "evidence": {
+   "catalog_sha256": "457f567d63e49a290e71d13d665f9c924aaa1436ca21b2eeed998b893c187063",
+   "historical_grade": "B",
+   "source_match": "",
+   "visual_source": "Eight original saved textured meshes; existing geometry was compared against the original in a local fit. Uploader language is indirect; not a NIF match.",
+   "native_gallery": "Debug-World-05.rbxl #1103",
+   "source_original_byte_match": "No proof"
+  },
+  "placement_contract": {
+   "anchor": "ground center; y=0 local",
+   "yaw_deg": 0,
+   "forward_axis": "+Z",
+   "world_position": null,
+   "terrain_fit": "not performed"
+  },
+  "placeholder_original_generic": true,
+  "approved_world_placement": false,
+  "authenticity_grade": "A-HOLD"
+ },
+ {
+  "placeholder_id": "RH-03",
+  "location_group": "Roundhouse",
+  "slot_name": "Freight boxcar",
+  "proxy_shape": "generic 50-foot-class freight car envelope",
+  "proxy_kind": "rail_vehicle",
+  "asset_name": "Railway Boxcar Freight Wagon | Detailed 3D Model",
+  "source_asset_uid": "6cede42e50cc4042addfbedac1311551",
+  "source_url": "https://sketchfab.com/3d-models/railway-boxcar-freight-wagon-detailed-3d-model-6cede42e50cc4042addfbedac1311551",
+  "source": "Sketchfab public v3 API",
+  "thumbnail_url": "https://media.sketchfab.com/models/6cede42e50cc4042addfbedac1311551/thumbnails/cf8282263875474ba10687f786129424/93c79b43b4f24efaa72bd268d94e081d.jpeg",
+  "grade": "C",
+  "rights_status": "CANDIDATE — source license metadata verified; file and IP review pending",
+  "license": "CC Attribution (http://creativecommons.org/licenses/by/4.0/)",
+  "import_readiness": "Candidate source metadata only; no binary/import QA, no adoption",
+  "import_tested": false,
+  "dimensions_m": {
+   "x": 3.2,
+   "y": 4.6,
+   "z": 15.2
+  },
+  "dimension_axis_provenance": {
+   "x": "provisional class estimate",
+   "y": "provisional class estimate",
+   "z": "provisional class estimate"
+  },
+  "dimensions_confidence": "provisional generic class only; low confidence in match to specific asset",
+  "dimension_evidence_or_assumption": "Provisional boxcar class envelope; source actual length/wheelbase unknown.",
+  "evidence": {
+   "catalog_snapshot": "current private catalog",
+   "source_page": "https://sketchfab.com/3d-models/railway-boxcar-freight-wagon-detailed-3d-model-6cede42e50cc4042addfbedac1311551",
+   "uid": "6cede42e50cc4042addfbedac1311551",
+   "api_model": "https://api.sketchfab.com/v3/models/6cede42e50cc4042addfbedac1311551",
+   "verification": "Public search archives + individual detail license; account/download permission and actual file contents not tested. Not a Fallout asset.",
+   "source_face_count": 4363,
+   "creator": "saadthedesigner314"
+  },
+  "placement_contract": {
+   "anchor": "ground center; y=0 local",
+   "yaw_deg": 0,
+   "forward_axis": "+Z",
+   "world_position": null,
+   "terrain_fit": "not performed"
+  },
+  "placeholder_original_generic": true,
+  "approved_world_placement": false
+ },
+ {
+  "placeholder_id": "RH-04",
+  "location_group": "Roundhouse",
+  "slot_name": "Railway water tower",
+  "proxy_shape": "generic elevated cylinder on legs",
+  "proxy_kind": "tower",
+  "asset_name": "Fallout 4/76 Train prop pack REVAMP",
+  "source_asset_uid": "11574854937",
+  "source_url": "https://create.roblox.com/store/asset/11574854937",
+  "source": "Historical user-authorized catalog / Roblox",
+  "thumbnail_url": null,
+  "grade": "B",
+  "rights_status": "PROVENANCE HOLD — historical Roblox source family / visual clue only; no original byte or underlying IP rights proof",
+  "license": "Bethesda rights not established",
+  "import_readiness": "Reference only; generic proxy, no source asset import approved",
+  "import_tested": false,
+  "dimensions_m": {
+   "x": 6,
+   "y": 13,
+   "z": 6
+  },
+  "dimension_axis_provenance": {
+   "x": "provisional class estimate",
+   "y": "provisional class estimate",
+   "z": "provisional class estimate"
+  },
+  "dimensions_confidence": "provisional generic class only; low confidence in match to specific asset",
+  "dimension_evidence_or_assumption": "Generic depot water tower envelope, not entire train pack; source path family only, no original geometry.",
+  "evidence": {
+   "catalog_sha256": "457f567d63e49a290e71d13d665f9c924aaa1436ca21b2eeed998b893c187063",
+   "historical_grade": "B",
+   "source_match": "DLCworkshop03.esm :: Architecture\\Unique\\Railroads\\RRWaterTower01.nif",
+   "visual_source": "Water-tower exact NIF record and SteamLoco family, but no Bethesda source credit. Preserve as an excellent visual candidate, not a proven game-source pack.",
+   "native_gallery": "Debug-World-06.rbxl #1406",
+   "source_original_byte_match": "No proof"
+  },
+  "placement_contract": {
+   "anchor": "ground center; y=0 local",
+   "yaw_deg": 0,
+   "forward_axis": "proxy front +Z where applicable; no source orientation claim",
+   "world_position": null,
+   "terrain_fit": "not performed"
+  },
+  "placeholder_original_generic": true,
+  "approved_world_placement": false,
+  "authenticity_grade": "A-HOLD"
+ },
+ {
+  "placeholder_id": "RH-05",
+  "location_group": "Roundhouse",
+  "slot_name": "Interior overhead hoist",
+  "proxy_shape": "generic raised beam envelope",
+  "proxy_kind": "beam",
+  "asset_name": "Rusty Industrial Crane Beam & Pulley System",
+  "source_asset_uid": "222560774f6f4ab9b0d5cbbe87c84e10",
+  "source_url": "https://sketchfab.com/3d-models/rusty-industrial-crane-beam-pulley-system-222560774f6f4ab9b0d5cbbe87c84e10",
+  "source": "Sketchfab public v3 API",
+  "thumbnail_url": "https://media.sketchfab.com/models/222560774f6f4ab9b0d5cbbe87c84e10/thumbnails/c16d520fcd6d466893bb6b7e057164c8/1a0bf632a5c7431ba65535aec6f13848.jpeg",
+  "grade": "C",
+  "rights_status": "CANDIDATE — source license metadata verified; file and IP review pending",
+  "license": "CC Attribution (http://creativecommons.org/licenses/by/4.0/)",
+  "import_readiness": "Candidate source metadata only; no binary/import QA, no adoption",
+  "import_tested": false,
+  "dimensions_m": {
+   "x": 5,
+   "y": 4.5,
+   "z": 1.6
+  },
+  "dimension_axis_provenance": {
+   "x": "provisional class estimate",
+   "y": "provisional class estimate",
+   "z": "provisional class estimate"
+  },
+  "dimensions_confidence": "provisional generic class only; low confidence in match to specific asset",
+  "dimension_evidence_or_assumption": "Ground-anchored support clearance envelope, not actual crane assembly dimensions; decorative only.",
+  "evidence": {
+   "catalog_snapshot": "current private catalog",
+   "source_page": "https://sketchfab.com/3d-models/rusty-industrial-crane-beam-pulley-system-222560774f6f4ab9b0d5cbbe87c84e10",
+   "uid": "222560774f6f4ab9b0d5cbbe87c84e10",
+   "api_model": "https://api.sketchfab.com/v3/models/222560774f6f4ab9b0d5cbbe87c84e10",
+   "verification": "Public search archives + individual detail license; account/download permission and actual file contents not tested. Not a Fallout asset.",
+   "source_face_count": 2326,
+   "creator": "Renend Studio"
+  },
+  "placement_contract": {
+   "anchor": "ground center; y=0 local",
+   "yaw_deg": 0,
+   "forward_axis": "proxy front +Z where applicable; no source orientation claim",
+   "world_position": null,
+   "terrain_fit": "not performed"
+  },
+  "placeholder_original_generic": true,
+  "approved_world_placement": false
+ },
+ {
+  "placeholder_id": "RH-06",
+  "location_group": "Roundhouse",
+  "slot_name": "Maintenance workbench",
+  "proxy_shape": "generic four-leg bench",
+  "proxy_kind": "table",
+  "asset_name": "Low Poly Abandoned Metal Workbench - Game Ready",
+  "source_asset_uid": "3d09d0a8692b4915820b8db253805d31",
+  "source_url": "https://sketchfab.com/3d-models/low-poly-abandoned-metal-workbench-game-ready-3d09d0a8692b4915820b8db253805d31",
+  "source": "Sketchfab public v3 API",
+  "thumbnail_url": "https://media.sketchfab.com/models/3d09d0a8692b4915820b8db253805d31/thumbnails/2572492a05844c57bcd615d900de1865/7730dea086b64a6d97b4e0adb83d0c76.jpeg",
+  "grade": "C",
+  "rights_status": "REFERENCE ONLY — not cleared for import",
+  "license": "CC Attribution (http://creativecommons.org/licenses/by/4.0/)",
+  "import_readiness": "Candidate source metadata only; no binary/import QA, no adoption",
+  "import_tested": false,
+  "dimensions_m": {
+   "x": 1.8,
+   "y": 0.9,
+   "z": 0.75
+  },
+  "dimension_axis_provenance": {
+   "x": "provisional class estimate",
+   "y": "provisional class estimate",
+   "z": "provisional class estimate"
+  },
+  "dimensions_confidence": "provisional generic class only; low confidence in match to specific asset",
+  "dimension_evidence_or_assumption": "Generic standing workbench, source asset bounds unknown.",
+  "evidence": {
+   "catalog_snapshot": "current private catalog",
+   "source_page": "https://sketchfab.com/3d-models/low-poly-abandoned-metal-workbench-game-ready-3d09d0a8692b4915820b8db253805d31",
+   "uid": "3d09d0a8692b4915820b8db253805d31",
+   "api_model": "https://api.sketchfab.com/v3/models/3d09d0a8692b4915820b8db253805d31",
+   "verification": "Public search GLB archive face count; individual model licensing and download flag; no actual binary inspection.",
+   "source_face_count": 132,
+   "creator": "Rashad Ibrahimli"
+  },
+  "placement_contract": {
+   "anchor": "ground center; y=0 local",
+   "yaw_deg": 0,
+   "forward_axis": "proxy front +Z where applicable; no source orientation claim",
+   "world_position": null,
+   "terrain_fit": "not performed"
+  },
+  "placeholder_original_generic": true,
+  "approved_world_placement": false
+ },
+ {
+  "placeholder_id": "RH-07",
+  "location_group": "Roundhouse",
+  "slot_name": "Rust/wood crate visual reference",
+  "proxy_shape": "generic cargo crate",
+  "proxy_kind": "crate",
+  "asset_name": "Fallout 4 Crates and containers prop pack",
+  "source_asset_uid": "13206239330",
+  "source_url": "https://create.roblox.com/store/asset/13206239330",
+  "source": "User-accessible historical local Lone Star Asset Catalog",
+  "thumbnail_url": null,
+  "grade": "A-HOLD",
+  "rights_status": "PROVENANCE HOLD — no original-byte or permission proof",
+  "license": "Bethesda rights not established; uploader credit is not permission",
+  "import_readiness": "Reference only; no source bytes or rights approved",
+  "import_tested": false,
+  "dimensions_m": {
+   "x": 0.85,
+   "y": 0.7,
+   "z": 0.65
+  },
+  "dimension_axis_provenance": {
+   "x": "provisional class estimate",
+   "y": "provisional class estimate",
+   "z": "provisional class estimate"
+  },
+  "dimensions_confidence": "provisional generic class only; low confidence in match to specific asset",
+  "dimension_evidence_or_assumption": "Single generic crate, not entire pack or measured NIF; original source unverified.",
+  "evidence": {
+   "catalog_snapshot": "current private catalog",
+   "source_page": "https://create.roblox.com/store/asset/13206239330",
+   "Source match": "DLCRobot.esm :: SetDressing\\Crates\\CrateLarge01Rust.nif; Fallout4 - Materials.ba2 :: Materials\\SetDressing\\Crates\\WoodenCrate01Dest.BGSM",
+   "Original byte match": "No proof",
+   "Provenance evidence": "Rust crate and wooden crate series only. The extra color variants and uncited containers are not originals by default. Uploader: “all credits of the models and textures goes o bethesda”"
+  },
+  "placement_contract": {
+   "anchor": "ground center; y=0 local",
+   "yaw_deg": 0,
+   "forward_axis": "proxy front +Z where applicable; no source orientation claim",
+   "world_position": null,
+   "terrain_fit": "not performed"
+  },
+  "placeholder_original_generic": true,
+  "approved_world_placement": false,
+  "authenticity_grade": "A-HOLD"
+ },
+ {
+  "placeholder_id": "RH-08",
+  "location_group": "Roundhouse",
+  "slot_name": "Depot office furniture",
+  "proxy_shape": "generic office desk envelope",
+  "proxy_kind": "table",
+  "asset_name": "Fallout 4 Office props pack",
+  "source_asset_uid": "10492677716",
+  "source_url": "https://create.roblox.com/store/asset/10492677716",
+  "source": "User-accessible historical local Lone Star Asset Catalog",
+  "thumbnail_url": null,
+  "grade": "A-HOLD",
+  "rights_status": "PROVENANCE HOLD — no original-byte or permission proof",
+  "license": "Bethesda rights not established; uploader credit is not permission",
+  "import_readiness": "Reference only; no source bytes or rights approved",
+  "import_tested": false,
+  "dimensions_m": {
+   "x": 1.4,
+   "y": 0.76,
+   "z": 0.7
+  },
+  "dimension_axis_provenance": {
+   "x": "provisional class estimate",
+   "y": "provisional class estimate",
+   "z": "provisional class estimate"
+  },
+  "dimensions_confidence": "provisional generic class only; low confidence in match to specific asset",
+  "dimension_evidence_or_assumption": "Desk is generic placeholder; catalog named office folders and typewriter evidence only, not entire desk kit or exact desk asset.",
+  "evidence": {
+   "catalog_snapshot": "current private catalog",
+   "source_page": "https://create.roblox.com/store/asset/10492677716",
+   "Source match": "DLCCoast.esm :: SetDressing\\Kitchen\\CoffeeCup01.nif; DLCNukaWorld.esm :: SetDressing\\Office\\FolderPapers01.nif; DLCCoast.esm :: SetDressing\\Office\\FolderPapers02.nif; Fallout4 - Materials.ba2 :: Materials\\Props\\Typewriter\\Typewriter.BGSM",
+   "Original byte match": "No proof",
+   "Provenance evidence": "Recognizable office prop kit: cited folders and office furnishings; the rest remains unverified. Uploader: “credits of the models goes to bethesda”"
+  },
+  "placement_contract": {
+   "anchor": "ground center; y=0 local",
+   "yaw_deg": 0,
+   "forward_axis": "proxy front +Z where applicable; no source orientation claim",
+   "world_position": null,
+   "terrain_fit": "not performed"
+  },
+  "placeholder_original_generic": true,
+  "approved_world_placement": false,
+  "authenticity_grade": "A-HOLD"
+ },
+ {
+  "placeholder_id": "I20-01",
+  "location_group": "I-20",
+  "slot_name": "Wrecked station wagon",
+  "proxy_shape": "generic car envelope",
+  "proxy_kind": "car",
+  "asset_name": "Fallout 4 Junkyard pack",
+  "source_asset_uid": "9492830542",
+  "source_url": "https://create.roblox.com/store/asset/9492830542",
+  "source": "User-accessible historical local Lone Star Asset Catalog",
+  "thumbnail_url": null,
+  "grade": "A-HOLD",
+  "rights_status": "PROVENANCE HOLD — no original-byte or permission proof",
+  "license": "Bethesda rights not established; uploader credit is not permission",
+  "import_readiness": "Reference only; no source bytes or rights approved",
+  "import_tested": false,
+  "dimensions_m": {
+   "x": 1.95,
+   "y": 1.55,
+   "z": 5.2
+  },
+  "dimension_axis_provenance": {
+   "x": "provisional class estimate",
+   "y": "provisional class estimate",
+   "z": "provisional class estimate"
+  },
+  "dimensions_confidence": "provisional generic class only; low confidence in match to specific asset",
+  "dimension_evidence_or_assumption": "Generic full-size station wagon, catalog material family clue only; no original vehicle mesh proof.",
+  "evidence": {
+   "catalog_snapshot": "current private catalog",
+   "source_page": "https://create.roblox.com/store/asset/9492830542",
+   "Source match": "DLCworkshop03.esm :: SetDressing\\AutoEngine\\EngineCar01.nif; Fallout4 - Materials.ba2 :: Materials\\Vehicles\\Automotive\\StationWagon_Postwar_Cheap01.bgsm",
+   "Original byte match": "No proof",
+   "Provenance evidence": "Automotive salvage subkit only: car engine and postwar station-wagon family, not the entire junkyard. Uploader: “credits goes to bethesda”"
+  },
+  "placement_contract": {
+   "anchor": "ground center; y=0 local",
+   "yaw_deg": 0,
+   "forward_axis": "+Z",
+   "world_position": null,
+   "terrain_fit": "not performed"
+  },
+  "placeholder_original_generic": true,
+  "approved_world_placement": false,
+  "authenticity_grade": "A-HOLD"
+ },
+ {
+  "placeholder_id": "I20-02",
+  "location_group": "I-20",
+  "slot_name": "Abandoned freight truck",
+  "proxy_shape": "generic truck cab and body",
+  "proxy_kind": "truck",
+  "asset_name": "Crashed Abandoned Truck - Game Ready",
+  "source_asset_uid": "1e9afcb999814bcfa2ea27b22df14059",
+  "source_url": "https://sketchfab.com/3d-models/crashed-abandoned-truck-game-ready-1e9afcb999814bcfa2ea27b22df14059",
+  "source": "Sketchfab",
+  "thumbnail_url": "https://media.sketchfab.com/models/1e9afcb999814bcfa2ea27b22df14059/thumbnails/a4249af433654d0baa8efc2e7fc18255/595edbaf89634ea196c098ab1ee86ba4.jpeg",
+  "grade": "C",
+  "rights_status": "CANDIDATE — source license metadata verified; file and IP review pending",
+  "license": "CC BY 4.0",
+  "import_readiness": "Candidate source metadata only; no binary/import QA, no adoption",
+  "import_tested": false,
+  "dimensions_m": {
+   "x": 2.5,
+   "y": 3.25,
+   "z": 7.2
+  },
+  "dimension_axis_provenance": {
+   "x": "provisional class estimate",
+   "y": "provisional class estimate",
+   "z": "provisional class estimate"
+  },
+  "dimensions_confidence": "provisional generic class only; low confidence in match to specific asset",
+  "dimension_evidence_or_assumption": "Generic medium freight truck class envelope; actual vehicle type and asset bounds unknown.",
+  "evidence": {
+   "catalog_snapshot": "current private catalog",
+   "source_page": "https://sketchfab.com/3d-models/crashed-abandoned-truck-game-ready-1e9afcb999814bcfa2ea27b22df14059",
+   "metadata_summary": "Public model API https://api.sketchfab.com/v3/models/1e9afcb999814bcfa2ea27b22df14059 reports isDownloadable=true and faceCount=9362. Official source description: Lowpoly Crashed American Truck with Interior with 4K Textures for free use. Doors, trunk and hood can be opened. Bumpers, headlights, steering wheel and wheels are separated.\n\nMade in Blender, Painted in Substance Painter\n\n[Accident-Free Version in Sketchfab](https://sketchfab.com/3d-models/rusty-abondoned-truck-with-interior-game-ready-68f715c39c07464db59e099bb8dc2d4e) Use visual shell only; brand/badges and third-party marks not independently cleared. Companion non-crashed variant excluded."
+  },
+  "placement_contract": {
+   "anchor": "ground center; y=0 local",
+   "yaw_deg": 0,
+   "forward_axis": "+Z",
+   "world_position": null,
+   "terrain_fit": "not performed"
+  },
+  "placeholder_original_generic": true,
+  "approved_world_placement": false
+ },
+ {
+  "placeholder_id": "I20-03",
+  "location_group": "I-20",
+  "slot_name": "Roadside filling-station pump",
+  "proxy_shape": "generic fuel-pump block",
+  "proxy_kind": "prop",
+  "asset_name": "Old Gas Pump",
+  "source_asset_uid": "57d1e0b37be24e22ba284d83ae1321b1",
+  "source_url": "https://sketchfab.com/3d-models/old-gas-pump-57d1e0b37be24e22ba284d83ae1321b1",
+  "source": "Sketchfab public v3 API",
+  "thumbnail_url": "https://media.sketchfab.com/models/57d1e0b37be24e22ba284d83ae1321b1/thumbnails/6535a99f284b46169fb333124bdcb4ec/72135637fffd4173bb177fc9b4d13f42.jpeg",
+  "grade": "C",
+  "rights_status": "REFERENCE ONLY — not cleared for import",
+  "license": "CC Attribution (http://creativecommons.org/licenses/by/4.0/)",
+  "import_readiness": "Candidate source metadata only; no binary/import QA, no adoption",
+  "import_tested": false,
+  "dimensions_m": {
+   "x": 0.65,
+   "y": 1.75,
+   "z": 0.5
+  },
+  "dimension_axis_provenance": {
+   "x": "provisional class estimate",
+   "y": "provisional class estimate",
+   "z": "provisional class estimate"
+  },
+  "dimensions_confidence": "provisional generic class only; low confidence in match to specific asset",
+  "dimension_evidence_or_assumption": "Generic vintage dispenser envelope, no functional specifications.",
+  "evidence": {
+   "catalog_snapshot": "current private catalog",
+   "source_page": "https://sketchfab.com/3d-models/old-gas-pump-57d1e0b37be24e22ba284d83ae1321b1",
+   "uid": "57d1e0b37be24e22ba284d83ae1321b1",
+   "api_model": "https://api.sketchfab.com/v3/models/57d1e0b37be24e22ba284d83ae1321b1",
+   "verification": "Public search GLB archive face count; individual model licensing and download flag; no actual binary inspection.",
+   "source_face_count": 10781,
+   "creator": "VoloshkovePole"
+  },
+  "placement_contract": {
+   "anchor": "ground center; y=0 local",
+   "yaw_deg": 0,
+   "forward_axis": "proxy front +Z where applicable; no source orientation claim",
+   "world_position": null,
+   "terrain_fit": "not performed"
+  },
+  "placeholder_original_generic": true,
+  "approved_world_placement": false
+ },
+ {
+  "placeholder_id": "I20-04",
+  "location_group": "I-20",
+  "slot_name": "Temporary roadside boundary",
+  "proxy_shape": "generic concrete barrier with fence",
+  "proxy_kind": "barrier",
+  "asset_name": "Concrete Jersey Barrier with Fence",
+  "source_asset_uid": "85c3967de8c24357acc4371339e73c2e",
+  "source_url": "https://sketchfab.com/3d-models/concrete-jersey-barrier-with-fence-85c3967de8c24357acc4371339e73c2e",
+  "source": "Sketchfab",
+  "thumbnail_url": "https://media.sketchfab.com/models/85c3967de8c24357acc4371339e73c2e/thumbnails/983f01a53a2d4bfbaeaf804bf37a55fb/6cbd1e8d61e3496a9a3999699c04527f.jpeg",
+  "grade": "C",
+  "rights_status": "CANDIDATE — source license metadata verified; file and IP review pending",
+  "license": "CC BY 4.0",
+  "import_readiness": "Candidate source metadata only; no binary/import QA, no adoption",
+  "import_tested": false,
+  "dimensions_m": {
+   "x": 3,
+   "y": 2.1,
+   "z": 0.65
+  },
+  "dimension_axis_provenance": {
+   "x": "provisional class estimate",
+   "y": "provisional class estimate",
+   "z": "provisional class estimate"
+  },
+  "dimensions_confidence": "provisional generic class only; low confidence in match to specific asset",
+  "dimension_evidence_or_assumption": "Generic temporary barrier/fence envelope overall height 2.1 m including upper fencing; exact source bounds unknown.",
+  "evidence": {
+   "catalog_snapshot": "current private catalog",
+   "source_page": "https://sketchfab.com/3d-models/concrete-jersey-barrier-with-fence-85c3967de8c24357acc4371339e73c2e",
+   "metadata_summary": "Public model API https://api.sketchfab.com/v3/models/85c3967de8c24357acc4371339e73c2e reports isDownloadable=true and faceCount=248. Official source description: A light-baked and texture-baked concrete “Jersey Barrier” road barrier with translucent fencing. Fence is an alpha-PNG.\n\nMade for metaverse and video game use, enable backface-culling or disable “double-sided” view.\n\nThis model is free to download and use with CC attribution. You’re welcome to buy me a cup of coffee or something if you’re so inclined! https://www.paypal.com/donate/?hosted_button_id=QAAUM422KQXYA Backface-culling/alpha compatibility needs Godot test."
+  },
+  "placement_contract": {
+   "anchor": "ground center; y=0 local",
+   "yaw_deg": 0,
+   "forward_axis": "proxy front +Z where applicable; no source orientation claim",
+   "world_position": null,
+   "terrain_fit": "not performed"
+  },
+  "placeholder_original_generic": true,
+  "approved_world_placement": false
+ },
+ {
+  "placeholder_id": "I20-05",
+  "location_group": "I-20",
+  "slot_name": "Roadside marker",
+  "proxy_shape": "generic rectangular sign and post",
+  "proxy_kind": "sign",
+  "asset_name": "Rusty Road Sign [4K;Low-Poly]",
+  "source_asset_uid": "5282299ba99b4fe9bb2a68c9f0210441",
+  "source_url": "https://sketchfab.com/3d-models/rusty-road-sign-4klow-poly-5282299ba99b4fe9bb2a68c9f0210441",
+  "source": "Sketchfab",
+  "thumbnail_url": "https://media.sketchfab.com/models/5282299ba99b4fe9bb2a68c9f0210441/thumbnails/2b5de1a0c9384d69b45cb6aa6f77706e/bfe3e79043af45b59f7e6d752d85e559.jpeg",
+  "grade": "C",
+  "rights_status": "CANDIDATE — source license metadata verified; file and IP review pending",
+  "license": "CC BY 4.0",
+  "import_readiness": "Candidate source metadata only; no binary/import QA, no adoption",
+  "import_tested": false,
+  "dimensions_m": {
+   "x": 0.75,
+   "y": 2.3,
+   "z": 0.15
+  },
+  "dimension_axis_provenance": {
+   "x": "provisional class estimate",
+   "y": "provisional class estimate",
+   "z": "provisional class estimate"
+  },
+  "dimensions_confidence": "provisional generic class only; low confidence in match to specific asset",
+  "dimension_evidence_or_assumption": "Generic road sign envelope, not copying source lettering; source dimensions unknown.",
+  "evidence": {
+   "catalog_snapshot": "current private catalog",
+   "source_page": "https://sketchfab.com/3d-models/rusty-road-sign-4klow-poly-5282299ba99b4fe9bb2a68c9f0210441",
+   "metadata_summary": "Public model API https://api.sketchfab.com/v3/models/5282299ba99b4fe9bb2a68c9f0210441 reports isDownloadable=true and faceCount=1030. Official source description: # Rusty Road Sign\n* 4K PBR\n* Low-Poly\n* Game ready\n* Free to use ;)\n* P.S. If you like my model, please, check my ArtStation[](https://www.artstation.com/mrunity) page too ;) Hold actual lettering/mark rights until inspected and replace protected marks; no claim of blank signage."
+  },
+  "placement_contract": {
+   "anchor": "ground center; y=0 local",
+   "yaw_deg": 0,
+   "forward_axis": "proxy front +Z where applicable; no source orientation claim",
+   "world_position": null,
+   "terrain_fit": "not performed"
+  },
+  "placeholder_original_generic": true,
+  "approved_world_placement": false
+ },
+ {
+  "placeholder_id": "I20-06",
+  "location_group": "I-20",
+  "slot_name": "Salvage-yard forklift",
+  "proxy_shape": "generic compact industrial vehicle",
+  "proxy_kind": "vehicle",
+  "asset_name": "Fallout 4 Industrial vehicles pack",
+  "source_asset_uid": "8612743191",
+  "source_url": "https://create.roblox.com/store/asset/8612743191",
+  "source": "Historical user-authorized catalog / Roblox",
+  "thumbnail_url": null,
+  "grade": "B",
+  "rights_status": "PROVENANCE HOLD — historical Roblox source family / visual clue only; no original byte or underlying IP rights proof",
+  "license": "Bethesda rights not established",
+  "import_readiness": "Reference only; generic proxy, no source asset import approved",
+  "import_tested": false,
+  "dimensions_m": {
+   "x": 1.25,
+   "y": 2.2,
+   "z": 3.1
+  },
+  "dimension_axis_provenance": {
+   "x": "provisional class estimate",
+   "y": "provisional class estimate",
+   "z": "provisional class estimate"
+  },
+  "dimensions_confidence": "provisional generic class only; low confidence in match to specific asset",
+  "dimension_evidence_or_assumption": "Generic forklift exterior envelope, reference only; exact original forklift NIF missing.",
+  "evidence": {
+   "catalog_sha256": "457f567d63e49a290e71d13d665f9c924aaa1436ca21b2eeed998b893c187063",
+   "historical_grade": "B",
+   "source_match": "DLCRobot.esm :: SetDressing\\Vehicles\\Forklift.nif",
+   "visual_source": "No direct original-file proof. No whole-pack attribution.",
+   "native_gallery": "Debug-World-05.rbxl #1139",
+   "source_original_byte_match": "No proof"
+  },
+  "placement_contract": {
+   "anchor": "ground center; y=0 local",
+   "yaw_deg": 0,
+   "forward_axis": "+Z",
+   "world_position": null,
+   "terrain_fit": "not performed"
+  },
+  "placeholder_original_generic": true,
+  "approved_world_placement": false,
+  "authenticity_grade": "A-HOLD"
+ },
+ {
+  "placeholder_id": "PP-01",
+  "location_group": "Palo Pinto Ranch",
+  "slot_name": "Ranch equipment shed",
+  "proxy_shape": "generic timber shed with pitched roof",
+  "proxy_kind": "building",
+  "asset_name": "Wooden Storage Hangar",
+  "source_asset_uid": "e03a76f5f010465ca570c3e3dc2fb1d1",
+  "source_url": "https://sketchfab.com/3d-models/wooden-storage-hangar-e03a76f5f010465ca570c3e3dc2fb1d1",
+  "source": "Sketchfab public v3 API",
+  "thumbnail_url": "https://media.sketchfab.com/models/e03a76f5f010465ca570c3e3dc2fb1d1/thumbnails/cf3ca1be4b7f4c7798c1dbb559544cd7/6cce519394d9431793b295b53342d0f1.jpeg",
+  "grade": "C",
+  "rights_status": "CANDIDATE — source license metadata verified; file and IP review pending",
+  "license": "CC Attribution (http://creativecommons.org/licenses/by/4.0/)",
+  "import_readiness": "Candidate source metadata only; no binary/import QA, no adoption",
+  "import_tested": false,
+  "dimensions_m": {
+   "x": 6,
+   "y": 4,
+   "z": 8
+  },
+  "dimension_axis_provenance": {
+   "x": "provisional class estimate",
+   "y": "provisional class estimate",
+   "z": "provisional class estimate"
+  },
+  "dimensions_confidence": "provisional generic class only; low confidence in match to specific asset",
+  "dimension_evidence_or_assumption": "Generic small ranch shed, source dimensions and suitability not imported.",
+  "evidence": {
+   "catalog_snapshot": "current private catalog",
+   "source_page": "https://sketchfab.com/3d-models/wooden-storage-hangar-e03a76f5f010465ca570c3e3dc2fb1d1",
+   "uid": "e03a76f5f010465ca570c3e3dc2fb1d1",
+   "api_model": "https://api.sketchfab.com/v3/models/e03a76f5f010465ca570c3e3dc2fb1d1",
+   "verification": "Public search archives + individual detail license; account/download permission and actual file contents not tested. Not a Fallout asset.",
+   "source_face_count": 6677,
+   "creator": "Everex"
+  },
+  "placement_contract": {
+   "anchor": "ground center; y=0 local",
+   "yaw_deg": 0,
+   "forward_axis": "proxy front +Z where applicable; no source orientation claim",
+   "world_position": null,
+   "terrain_fit": "not performed"
+  },
+  "placeholder_original_generic": true,
+  "approved_world_placement": false
+ },
+ {
+  "placeholder_id": "PP-02",
+  "location_group": "Palo Pinto Ranch",
+  "slot_name": "Farm water storage tank",
+  "proxy_shape": "generic cylindrical tank",
+  "proxy_kind": "cylinder",
+  "asset_name": "Rusty Water Tank",
+  "source_asset_uid": "a913298954964ee5abcfed9f94964b43",
+  "source_url": "https://sketchfab.com/3d-models/rusty-water-tank-a913298954964ee5abcfed9f94964b43",
+  "source": "Sketchfab — Rick",
+  "thumbnail_url": "https://media.sketchfab.com/models/a913298954964ee5abcfed9f94964b43/thumbnails/80e2d5b3837d42468945c51741667fed/00d82ce72d264f41a04ef6289d51461f.jpeg",
+  "grade": "C",
+  "rights_status": "CANDIDATE — source license metadata verified; file and IP review pending",
+  "license": "CC BY 4.0; author credit required, commercial use permitted",
+  "import_readiness": "Candidate source metadata only; no binary/import QA, no adoption",
+  "import_tested": false,
+  "dimensions_m": {
+   "x": 2.6,
+   "y": 3.2,
+   "z": 2.6
+  },
+  "dimension_axis_provenance": {
+   "x": "provisional class estimate",
+   "y": "provisional class estimate",
+   "z": "provisional class estimate"
+  },
+  "dimensions_confidence": "provisional generic class only; low confidence in match to specific asset",
+  "dimension_evidence_or_assumption": "Generic tank exterior, source actual geometry and dimensions unknown.",
+  "evidence": {
+   "catalog_snapshot": "current private catalog",
+   "source_page": "https://sketchfab.com/3d-models/rusty-water-tank-a913298954964ee5abcfed9f94964b43",
+   "primary_api": "https://api.sketchfab.com/v3/models/a913298954964ee5abcfed9f94964b43",
+   "availability": "Live public provider API returned isDownloadable=true, isProtected=false, price=null, status.processing=SUCCEEDED, CC BY 4.0.",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "placement_contract": {
+   "anchor": "ground center; y=0 local",
+   "yaw_deg": 0,
+   "forward_axis": "proxy front +Z where applicable; no source orientation claim",
+   "world_position": null,
+   "terrain_fit": "not performed"
+  },
+  "placeholder_original_generic": true,
+  "approved_world_placement": false
+ },
+ {
+  "placeholder_id": "PP-03",
+  "location_group": "Palo Pinto Ranch",
+  "slot_name": "Ranch fence span",
+  "proxy_shape": "generic post-and-rail fence section",
+  "proxy_kind": "fence",
+  "asset_name": "Wooden Fence Pack",
+  "source_asset_uid": "d1a3b375cbb247d39cab85fea4c17ac8",
+  "source_url": "https://sketchfab.com/3d-models/wooden-fence-pack-d1a3b375cbb247d39cab85fea4c17ac8",
+  "source": "Sketchfab",
+  "thumbnail_url": "https://media.sketchfab.com/models/d1a3b375cbb247d39cab85fea4c17ac8/thumbnails/99cf6b4007bc44b58b94f64b8de92f31/18958577af994035940bcb3f200d29e2.jpeg",
+  "grade": "D",
+  "rights_status": "CANDIDATE — source license metadata verified; file and IP review pending",
+  "license": "CC BY 4.0",
+  "import_readiness": "Candidate source metadata only; no binary/import QA, no adoption",
+  "import_tested": false,
+  "dimensions_m": {
+   "x": 2.4,
+   "y": 1.2,
+   "z": 0.16
+  },
+  "dimension_axis_provenance": {
+   "x": "provisional class estimate",
+   "y": "provisional class estimate",
+   "z": "provisional class estimate"
+  },
+  "dimensions_confidence": "provisional generic class only; low confidence in match to specific asset",
+  "dimension_evidence_or_assumption": "Single generic section, not measured three-module pack.",
+  "evidence": {
+   "catalog_snapshot": "current private catalog",
+   "source_page": "https://sketchfab.com/3d-models/wooden-fence-pack-d1a3b375cbb247d39cab85fea4c17ac8",
+   "metadata_summary": "Public v3 https://api.sketchfab.com/v3/models/d1a3b375cbb247d39cab85fea4c17ac8 reports isDownloadable=true, faceCount=1012, commercial use permitted. Three modules using common textures."
+  },
+  "placement_contract": {
+   "anchor": "ground center; y=0 local",
+   "yaw_deg": 0,
+   "forward_axis": "proxy front +Z where applicable; no source orientation claim",
+   "world_position": null,
+   "terrain_fit": "not performed"
+  },
+  "placeholder_original_generic": true,
+  "approved_world_placement": false
+ },
+ {
+  "placeholder_id": "PP-04",
+  "location_group": "Palo Pinto Ranch",
+  "slot_name": "Farmhouse chair",
+  "proxy_shape": "generic seat and chair back",
+  "proxy_kind": "chair",
+  "asset_name": "Painted Wooden Chair 01",
+  "source_asset_uid": "painted_wooden_chair_01",
+  "source_url": "https://polyhaven.com/a/painted_wooden_chair_01",
+  "source": "Poly Haven — Kuutti Siitonen",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/painted_wooden_chair_01.png?format=png&v=d08f51dc",
+  "grade": "D",
+  "rights_status": "CANDIDATE — source license metadata verified; file and IP review pending",
+  "license": "CC0 1.0 (asset only); preview link reference only",
+  "import_readiness": "Candidate source metadata only; no binary/import QA, no adoption",
+  "import_tested": false,
+  "dimensions_m": {
+   "x": 0.48,
+   "y": 1,
+   "z": 0.52
+  },
+  "dimension_axis_provenance": {
+   "x": "provisional class estimate",
+   "y": "provider published rounded overall height 1 m",
+   "z": "provisional class estimate"
+  },
+  "dimensions_confidence": "partial provider measurement / other axes provisional",
+  "dimension_evidence_or_assumption": "Poly Haven listing gives 1m tall; width/depth generic pending verified model.",
+  "evidence": {
+   "catalog_snapshot": "current private catalog",
+   "source_page": "https://polyhaven.com/a/painted_wooden_chair_01",
+   "primary_page": "https://polyhaven.com/a/painted_wooden_chair_01",
+   "availability": "Free model/texture and CC0 stated on provider page; formats, resolution and displayed triangle count observed.",
+   "license_url": "https://polyhaven.com/license",
+   "dimension_source": "https://polyhaven.com/a/painted_wooden_chair_01"
+  },
+  "placement_contract": {
+   "anchor": "ground center; y=0 local",
+   "yaw_deg": 0,
+   "forward_axis": "proxy front +Z where applicable; no source orientation claim",
+   "world_position": null,
+   "terrain_fit": "not performed"
+  },
+  "placeholder_original_generic": true,
+  "approved_world_placement": false
+ },
+ {
+  "placeholder_id": "PP-05",
+  "location_group": "Palo Pinto Ranch",
+  "slot_name": "Camp stove decoration",
+  "proxy_shape": "generic upright barrel",
+  "proxy_kind": "cylinder",
+  "asset_name": "Barrel Stove",
+  "source_asset_uid": "barrel_stove",
+  "source_url": "https://polyhaven.com/a/barrel_stove",
+  "source": "Poly Haven",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/barrel_stove.png?width=256&height=256&format=webp&v=f14794ff",
+  "grade": "C",
+  "rights_status": "CANDIDATE — source license metadata verified; file and IP review pending",
+  "license": "CC0",
+  "import_readiness": "Candidate source metadata only; no binary/import QA, no adoption",
+  "import_tested": false,
+  "dimensions_m": {
+   "x": 0.6,
+   "y": 0.9,
+   "z": 0.6
+  },
+  "dimension_axis_provenance": {
+   "x": "provisional class estimate",
+   "y": "provider published rounded overall height 0.9 m",
+   "z": "provisional class estimate"
+  },
+  "dimensions_confidence": "partial provider measurement / other axes provisional",
+  "dimension_evidence_or_assumption": "Poly Haven listing gives 0.9m tall; other dimensions generic; purely decorative visual.",
+  "evidence": {
+   "catalog_snapshot": "current private catalog",
+   "source_page": "https://polyhaven.com/a/barrel_stove",
+   "metadata_summary": "Free 8K model of a dented, heavily rusted barrel stove with burn marks, charred lower rim and perforated base - gritty urban, weathered metal detail. Official asset page confirms CC0 and export options; public API exact model metadata https://api.polyhaven.com/assets?t=models; LOD metadata=true. No game import tested.",
+   "dimension_source": "https://polyhaven.com/a/barrel_stove"
+  },
+  "placement_contract": {
+   "anchor": "ground center; y=0 local",
+   "yaw_deg": 0,
+   "forward_axis": "proxy front +Z where applicable; no source orientation claim",
+   "world_position": null,
+   "terrain_fit": "not performed"
+  },
+  "placeholder_original_generic": true,
+  "approved_world_placement": false
+ },
+ {
+  "placeholder_id": "PP-06",
+  "location_group": "Palo Pinto Ranch",
+  "slot_name": "Ranch storage chest",
+  "proxy_shape": "generic wooden box",
+  "proxy_kind": "crate",
+  "asset_name": "Wooden Crate 02",
+  "source_asset_uid": "wooden_crate_02",
+  "source_url": "https://polyhaven.com/a/wooden_crate_02",
+  "source": "Poly Haven — James Ray Cock; Jurita Burger",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_crate_02.png?format=png&v=067477fc",
+  "grade": "D",
+  "rights_status": "CANDIDATE — source license metadata verified; file and IP review pending",
+  "license": "CC0 1.0 (asset only); preview link reference only",
+  "import_readiness": "Candidate source metadata only; no binary/import QA, no adoption",
+  "import_tested": false,
+  "dimensions_m": {
+   "x": 1.2,
+   "y": 0.55,
+   "z": 0.65
+  },
+  "dimension_axis_provenance": {
+   "x": "provider published rounded overall width 1.2 m (proxy aligned X)",
+   "y": "provisional class estimate",
+   "z": "provisional class estimate"
+  },
+  "dimensions_confidence": "partial provider measurement / other axes provisional",
+  "dimension_evidence_or_assumption": "Poly Haven listing gives 1.2m wide; height and front-to-back length generic.",
+  "evidence": {
+   "catalog_snapshot": "current private catalog",
+   "source_page": "https://polyhaven.com/a/wooden_crate_02",
+   "primary_page": "https://polyhaven.com/a/wooden_crate_02",
+   "availability": "Free model/texture and CC0 stated on provider page; formats, resolution and displayed triangle count observed.",
+   "license_url": "https://polyhaven.com/license",
+   "dimension_source": "https://polyhaven.com/a/wooden_crate_02"
+  },
+  "placement_contract": {
+   "anchor": "ground center; y=0 local",
+   "yaw_deg": 0,
+   "forward_axis": "proxy front +Z where applicable; no source orientation claim",
+   "world_position": null,
+   "terrain_fit": "not performed"
+  },
+  "placeholder_original_generic": true,
+  "approved_world_placement": false
+ }
+]
