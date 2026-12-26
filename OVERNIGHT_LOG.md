@@ -1,16 +1,16 @@
 # Overnight operations log
 
 ## Morning Wake-Up Dashboard
-1. Last check: 2026-12-26 01:18–01:22 PT, heartbeat 04.
-2. Repository: `LuminousInk/5686G`; both protected refs verified, read-only.
-3. Codex checkpoint 4: `23dd739d08d47abe325a5a0c39bf02a5013ca4c8`, implementation `14dbbc6`; unchanged.
-4. Last verified push: 00:54:33 PT; checkpoint reports 138 tests passed, no failures.
-5. Codex push CI SUCCESS (51924612434); age about 28 minutes, no stall alert.
-6. Integration base `dev/overnight-base`: `8ca9b678811185fa15982b29477734e5bf824d69`, unchanged.
-7. Live contract: no content change from base to Codex checkpoint 4; wave loading and save validation derive size dynamically. Codex owns optional runtime save block.
-8. Unit 04: added waves 6–8 (10, 12, 14 enemies), original five unchanged, two data/test files; validator 16 JSON, junk 11 and RPG 26 cases, Godot 94 PASS.
-9. Review [overnight-data #10](https://github.com/LuminousInk/5686G/pull/10): prior junk CI SUCCESS; current head `6677547` CI queued. Merge order data → assets → QA; no merge.
-10. Next: new checkpoint contract first, then one Act I encounter/spawn data unit or remaining abstract fictional item rows. Dedicated worker for Codex support, separate asset hunt.
+1. Last check: 2026-12-26 01:43–01:46 PT, heartbeat 05.
+2. Repository: `LuminousInk/5686G`; protected refs checked read-only.
+3. New Codex Phase 4 implementation `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`.
+4. Push 01:33:19 PT; CI verify job 160552843022 reports 139 passed, 0 failed. CODEX_CHECKPOINTS.md still logs checkpoint 4 (138).
+5. CI SUCCESS 51928802208; push age ~13 minutes, no stall alert.
+6. Integration base unchanged `8ca9b678811185fa15982b29477734e5bf824d69`.
+7. Live contract 8/8 pending data against latest Codex schemas PASS; optional mesh paths/audio and Ticket text not breaking. Active runtime still old item keys.
+8. Unit 05: gated private six-resource junk draft, 15 identities, six outputs, 3 proposed resale-only; exact full shadow validator16 PASS. HOLD until Gate1 supports keys and semantics; no remote data changes.
+9. PR [#10](https://github.com/LuminousInk/5686G/pull/10) current head `6677547` CI SUCCESS. Hold junk merge pending reconciliation; [masterplan #11](https://github.com/LuminousInk/5686G/pull/11) docs only. No merge.
+10. Next: check newest Gate 1 contract; if still blocked, one independent compatible bounded task, prefer scoped QA audit. Dedicated Codex support worker, asset hunt separate.
 
 ## Setup — 2026-12-25 23:39 PT
 - Created the logging-only `dot/overnight-ops` branch from the last verified foundation `493f4a87133ff95d286ec2c4a47dfb47f3f9fbf9` because the requested overnight base has not appeared. This does not authorize deriving data PRs from the provisional foundation.
@@ -43,3 +43,11 @@
 - Actual commands: `git diff --check` PASS; `python tools/validate.py` PASS 16 JSON; `python tools/validate_junk_salvage.py` PASS 15 junk/13 components, 1 valid +10 negatives; `python tools/validate_rpg_data.py` strict references PASS; `python tools/test_rpg_data.py` 2 positive +24 negative PASS; AST/JSON/wave number and counts PASS; `bash tools/verify.sh` exact Godot 4.6.stable.official.89cea1439 RESULT passed=94 failed=0. No claim of running Codex 138 tests independently.
 - Updated only existing PR #10 branch using non-force exact-head lease, parent `741f092467a4ae19524729a66dfdc8b3948a616a`, new head `6677547f1dad75c9da9125af1d1499229f20fa0a`, tree `649ecff1ba303315ef6774b051f7b1abaa46042e`. Remote changed two paths only, remote blobs exact `5e3d17ca09508104bc7b29d6bea2dfef48a34edd` and `66ff5c7f71148d7fd1666bd98dd1f36db0638d7f`. CI workflow 51927625493 queued at log update; no merge. Codex branch and dev base never changed.
 - Diego requested one worker dedicated to Codex support; gameplay/data worker reserved exclusively following its already-started asset pass; future bounded tasks remain on fenced lanes. 
+
+## Heartbeat 05 — 2026-12-26 01:43 PT
+- New Phase4 commit `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417` pushed 01:33:19 PT; push run 51928802208 completed SUCCESS, actual job 160552843022 log `bash tools/verify.sh`, Godot 4.6.stable.official.89cea1439, RESULT passed=139 failed=0. CODEX_CHECKPOINTS.md unchanged at formally checkpoint4, 138 passed; actual CI count is separate evidence. No stall/failure.
+- Dev base `8ca9b678811185fa15982b29477734e5bf824d69` unchanged. Existing overnight-data PR #10 `6677547f1dad75c9da9125af1d1499229f20fa0a`, PR CI 51927625493 SUCCESS. No remote update this tick.
+- Dedicated gameplay/data support worker checked exact checkout and new contract; 25 files changed Codex-side, optional mesh_path `res://` GLB/glTF/tscn and nullable audio local_path formats broaden schemas (not new required fields). Ticket lines/hash only; cue IDs and control statements unchanged; save validation tightens types without changing keys. In-memory current data vs newest schemas: 8/8 PASS (weapons, consumables/loot, settlement, enemies, 8 waves, Act I quest, Ticket, SFX). Current branch `python tools/validate.py` 16 PASS; existing junk checker 15/13 passes. No breaking contract mismatch requiring edits.
+- New owner masterplan #11 requires exactly six crafting resources: metal_scrap, wood_scrap, food, water, circuitry, rubber; caps/ammo separate. Existing standalone PR10 junk had 13 provisional components, which may not merge unchanged. Gate1 live runtime still old caps/salvage/stim/ammo keys; no code reads new junk catalog, metal_scrap or wood_scrap yet. Prepared one future-aligned PRIVATE data/schema/checker draft, retaining all 15 IDs/cap values/stack, consolidating metals/wood/circuitry/rubber, omitting unsupported noncanonical materials (15 prior quantities), no invented food/water. Three proposed resale-only rows (old_tape_roll, empty_preserve_jar, torn_canvas_sack) have empty conversion arrays; Gate1 must confirm resale-only semantics before publication.
+- Root materialized exact blob-pinned candidate outside remote checkouts and ran full project validator in an isolated clean shadow of `6677547`: `git diff --check` PASS, `python tools/validate.py` 16 JSON PASS, Draft 2020-12 and existing cross-reference function PASS 15 identities/six, AST PASS, no forbidden paths. No new test cases or exhaustive suite, no claim of runtime compatibility. Private draft SHA256: junk b8fb3694dbd6001454866368732d625d8d9716d35dd15a1f3adefb009d585cb0, schema8891e39924c65f303faf77e50f8331d70f0f96db22a26667a663b081b668a6b4, checker d1638b7eef65e7ad5dc19b0a8667dcdf3c5ab4fc272eb5b104795d525b00b210. Actual lane and Codex clean checkouts unchanged; no new branch/PR/merge, keep this unit on HOLD pending Gate1 exact runtime contract/empty conversion policy; no duplicate work next tick.
+- Masterplan docs committed separately in owner-directed PR #11, no protected ref touched. Continue one bounded priority per tick; no addons/map construction or bloated test suite.
