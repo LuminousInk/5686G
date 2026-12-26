@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 python tools/validate.py
+python tools/check_uv.py
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 run_checked() {

@@ -2,61 +2,240 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "additionalProperties": false,
-  "required": ["player", "boxes", "ticket", "breach", "sun", "amber"],
+  "required": [
+    "player",
+    "boxes",
+    "ticket",
+    "breach",
+    "sun",
+    "amber",
+    "architecture",
+    "dust"
+  ],
   "properties": {
-    "player": {"$ref": "#/$defs/vector"},
-    "breach": {"$ref": "#/$defs/vector"},
+    "player": {
+      "$ref": "#/$defs/vector"
+    },
+    "breach": {
+      "$ref": "#/$defs/vector"
+    },
     "boxes": {
       "type": "object",
-      "propertyNames": {"pattern": "^[A-Z][a-zA-Z0-9]*$"},
-      "required": ["DepotYard","WestWall","NorthWall","SouthWall","EastNorth","EastSouth","GateLintel","WestRim","EastRim","NorthRoof","SouthRoof","Locomotive6","Cab","Shed9","SupplyLocker","SaveCot","Step"],
+      "propertyNames": {
+        "pattern": "^[A-Z][a-zA-Z0-9]*$"
+      },
+      "required": [
+        "SupplyLocker",
+        "SaveCot",
+        "Step"
+      ],
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["position", "size", "color"],
+        "required": [
+          "position",
+          "size",
+          "color"
+        ],
         "properties": {
-          "position": {"$ref": "#/$defs/vector"},
-          "size": {"$ref": "#/$defs/vector", "items": {"$ref": "#/$defs/positive"}},
-          "color": {"$ref": "#/$defs/color"}
+          "position": {
+            "$ref": "#/$defs/vector"
+          },
+          "size": {
+            "$ref": "#/$defs/vector",
+            "items": {
+              "$ref": "#/$defs/positive"
+            }
+          },
+          "color": {
+            "$ref": "#/$defs/color"
+          }
         }
       }
     },
     "ticket": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["position","height","radius","color"],
+      "required": [
+        "position",
+        "height",
+        "radius",
+        "color"
+      ],
       "properties": {
-        "position": {"$ref": "#/$defs/vector"},
-        "height": {"$ref": "#/$defs/positive"},
-        "radius": {"$ref": "#/$defs/positive"},
-        "color": {"$ref": "#/$defs/color"}
+        "position": {
+          "$ref": "#/$defs/vector"
+        },
+        "height": {
+          "$ref": "#/$defs/positive"
+        },
+        "radius": {
+          "$ref": "#/$defs/positive"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        }
       }
     },
     "sun": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["rotation","energy","color"],
+      "required": [
+        "rotation",
+        "energy",
+        "color"
+      ],
       "properties": {
-        "rotation": {"$ref": "#/$defs/vector"},
-        "energy": {"$ref": "#/$defs/positive"},
-        "color": {"$ref": "#/$defs/color"}
+        "rotation": {
+          "$ref": "#/$defs/vector"
+        },
+        "energy": {
+          "$ref": "#/$defs/positive"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        }
       }
     },
     "amber": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["position","energy","range","color"],
+      "required": [
+        "position",
+        "energy",
+        "range",
+        "color"
+      ],
       "properties": {
-        "position": {"$ref": "#/$defs/vector"},
-        "energy": {"$ref": "#/$defs/positive"},
-        "range": {"$ref": "#/$defs/positive"},
-        "color": {"$ref": "#/$defs/color"}
+        "position": {
+          "$ref": "#/$defs/vector"
+        },
+        "energy": {
+          "$ref": "#/$defs/positive"
+        },
+        "range": {
+          "$ref": "#/$defs/positive"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        }
+      }
+    },
+    "architecture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "DepotYard",
+        "TurntableOil",
+        "RoundhouseBays",
+        "Roof",
+        "Rails",
+        "Locomotive6",
+        "Shed9"
+      ],
+      "properties": {
+        "DepotYard": {
+          "$ref": "#/$defs/part",
+          "properties": {
+            "mesh": {
+              "const": "Apron"
+            }
+          }
+        },
+        "TurntableOil": {
+          "$ref": "#/$defs/part",
+          "properties": {
+            "mesh": {
+              "const": "Puddles"
+            }
+          }
+        },
+        "RoundhouseBays": {
+          "$ref": "#/$defs/part",
+          "properties": {
+            "mesh": {
+              "const": "Bays"
+            }
+          }
+        },
+        "Roof": {
+          "$ref": "#/$defs/part",
+          "properties": {
+            "mesh": {
+              "const": "Trusses"
+            }
+          }
+        },
+        "Rails": {
+          "$ref": "#/$defs/part",
+          "properties": {
+            "mesh": {
+              "const": "Track"
+            }
+          }
+        },
+        "Locomotive6": {
+          "$ref": "#/$defs/part",
+          "properties": {
+            "mesh": {
+              "const": "Engine"
+            }
+          }
+        },
+        "Shed9": {
+          "$ref": "#/$defs/part",
+          "properties": {
+            "mesh": {
+              "const": "Shed"
+            }
+          }
+        }
+      }
+    },
+    "dust": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/vector"
       }
     }
   },
   "$defs": {
-    "positive": {"type":"number","exclusiveMinimum":0},
-    "color": {"type":"string","pattern":"^#[0-9A-Fa-f]{6}$"},
-    "vector": {"type":"array","minItems":3,"maxItems":3,"items":{"type":"number"}}
+    "positive": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "vector": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number"
+      }
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mesh",
+        "position",
+        "collision"
+      ],
+      "properties": {
+        "mesh": {
+          "type": "string"
+        },
+        "position": {
+          "$ref": "#/$defs/vector"
+        },
+        "collision": {
+          "type": "boolean"
+        }
+      }
+    }
   }
 }

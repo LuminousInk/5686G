@@ -33,12 +33,14 @@ func _ready() -> void:
 	marker.size = Vector3(0.3, 1.8, 0.3)
 	spawn("Breach", vector(zone.breach), marker, Color.RED, null)
 	$Breach/Mesh.position.y = marker.size.y / 2
-	light_scene(zone)
+	assemble_shell(zone.architecture)
 
 	var player := Controller.new()
 	player.name = "Player"
 	player.position = vector(zone.player)
 	add_child(player)
+	lighting = preload("res://rendering/lighting.gd").new()
+	lighting.setup(self, zone, player.camera)
 	if DisplayServer.get_name() != "headless":
 		player.add_child(Controls.new())
 
@@ -54,9 +56,12 @@ func spawn(id: String, center: Vector3, mesh: Mesh, color: Color, shape: Shape3D
 	var visual := MeshInstance3D.new()
 	visual.name = "Mesh"
 	visual.mesh = mesh
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	visual.material_override = material
+	if mesh is PrimitiveMesh:
+		var material := StandardMaterial3D.new()
+		material.albedo_color = color
+		visual.material_override = material
+	else:
+		visual.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 	body.add_child(visual)
 	if shape:
 		var collision := CollisionShape3D.new()
@@ -66,30 +71,15 @@ func spawn(id: String, center: Vector3, mesh: Mesh, color: Color, shape: Shape3D
 	add_child(body)
 
 
-func light_scene(zone: Dictionary) -> void:
-	var world := WorldEnvironment.new()
-	world.name = "Sky"
-	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
-	env.sky = Sky.new()
-	env.sky.sky_material = ProceduralSkyMaterial.new()
-	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	world.environment = env
-	add_child(world)
+var lighting
 
-	var sun := DirectionalLight3D.new()
-	sun.name = "Sun"
-	sun.rotation_degrees = vector(zone.sun.rotation)
-	sun.light_color = Color(zone.sun.color)
-	sun.light_energy = zone.sun.energy
-	sun.shadow_enabled = true
-	add_child(sun)
 
-	var lamp := OmniLight3D.new()
-	lamp.name = "Amber"
-	lamp.position = vector(zone.amber.position)
-	lamp.light_color = Color(zone.amber.color)
-	lamp.light_energy = zone.amber.energy
-	lamp.omni_range = zone.amber.range
-	lamp.shadow_enabled = true
-	add_child(lamp)
+func assemble_shell(parts: Dictionary) -> void:
+	var library := preload("res://architecture/depot.glb").instantiate()
+	for id in parts:
+		var part: Dictionary = parts[id]
+		var source := library.find_child(part.mesh, true, false) as MeshInstance3D
+		var mesh := source.mesh
+		var shape := mesh.create_trimesh_shape() if part.collision else null
+		spawn(id, vector(part.position), mesh, Color.WHITE, shape)
+	library.free()

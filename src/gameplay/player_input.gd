@@ -18,6 +18,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			player.look(event.screen_relative * SENSITIVITY)
 		elif event is InputEventKey and event.physical_keycode == KEY_SPACE and event.pressed and not event.echo:
 			player.jump()
+		elif event is InputEventKey and event.pressed and not event.echo:
+			match event.physical_keycode:
+				KEY_F: player.get_parent().lighting.toggle_headlamp()
+				KEY_G: player.get_parent().lighting.cycle()
 
 
 func _physics_process(_delta: float) -> void:

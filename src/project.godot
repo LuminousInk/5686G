@@ -1,7 +1,7 @@
 config_version=5
 
 [application]
-config/name="Ashfall: Lone Star"
+config/name="Fallout: Lone Star"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
 
@@ -10,3 +10,9 @@ config/features=PackedStringArray("4.6", "Forward Plus")
 
 [rendering]
 renderer/rendering_method="forward_plus"
+lights_and_shadows/directional_shadow/size=2048
+environment/screen_space_reflection/half_size=true
+anti_aliasing/quality/use_taa=true
+environment/volumetric_fog/volume_size=96
+environment/volumetric_fog/volume_depth=96
+global_illumination/sdfgi/probe_ray_count=0

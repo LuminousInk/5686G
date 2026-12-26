@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export QA_DIR="${QA_DIR:-$PWD/artifacts/phase2a}"
+mkdir -p "$QA_DIR"
+mesa=${MESA_ROOT:-/workspace/mesa/root}
+if [[ -d "$mesa/usr/bin" ]]; then
+    export PATH="$mesa/usr/bin:$PATH"
+    export LD_LIBRARY_PATH="$mesa/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH:-}"
+else
+    mesa=""
+fi
+icds=("$mesa"/usr/share/vulkan/icd.d/lvp*.json)
+export VK_DRIVER_FILES="${icds[0]}"
+export LIBGL_ALWAYS_SOFTWARE=1
+shots=(01_roundhouse_skylight_godrays 02_roundhouse_doorway_exposure 03_turntable_puddle_ssr 04_shed9_west_yard)
+if (( $# > 0 )); then
+    if (( $# != 1 )) || ! printf "%s\n" "${shots[@]}" | grep -Fxq -- "$1"; then exit 2; fi
+    shots=("$1")
+fi
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+# Allow a cold Mesa shader cache to populate once, then reuse the device.
+timeout "${QA_TIMEOUT:-600s}" xvfb-run -a godot --path src --resolution 1280x720 --audio-driver Dummy \
+    --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- "$@" 2>&1 | tee "$log"
+if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
+grep -qi llvmpipe "$log"
+for shot in "${shots[@]}"; do
+    grep -Fq "$shot.png mean=" "$log"
+    test -s "$QA_DIR/$shot.png"
+done

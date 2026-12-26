@@ -90,6 +90,7 @@ func run() -> void:
 		check(not paused, "resume")
 	for stub in [SaveManager.new(), InventoryState.new(), QuestEngine.new()]:
 		check(stub is RefCounted, "isolated core stub")
+	preload("res://tests/render_checks.gd").run(zone, check)
 	OS.remove_logger(errors)
 	check(not errors.found, "clean runtime log")
 	print("RESULT passed=%d failed=%d" % [passed, failed])

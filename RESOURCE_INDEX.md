@@ -11,3 +11,7 @@
 | Schema validation | `tools/validate.py`, `tools/schemas/zone.json` |
 | Physics tests and log checks | `src/tests/run_all.gd`, `tools/verify.sh` |
 | CI setup | `.github/workflows/ci-validate.yml` |
+| Blender shell, materials and UV2 | `tools/roundhouse.py`, `tools/geometry.py`, `tools/check_uv.py` |
+| Light rig and G inspector | `src/rendering/lighting.gd`, `src/rendering/inspect.gdshader` |
+| Camera views and real Vulkan captures | `src/rendering/bookmarks.gd`, `tools/capture_bookmarks.gd`, `tools/render_qa.sh` |
+| Rendering regression checks | `src/tests/render_checks.gd` |
