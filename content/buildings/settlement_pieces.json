@@ -17,7 +17,8 @@
       "cost": {
         "salvage": 6,
         "caps": 0
-      }
+      },
+      "mesh_path": "res://archive/prop/barricade.glb"
     },
     {
       "id": "corrugated_wall",
@@ -35,7 +36,8 @@
       "cost": {
         "salvage": 10,
         "caps": 2
-      }
+      },
+      "mesh_path": "res://archive/prop/corrugated_wall.glb"
     },
     {
       "id": "auto_turret",
@@ -53,7 +55,8 @@
       "cost": {
         "salvage": 18,
         "caps": 8
-      }
+      },
+      "mesh_path": "res://archive/prop/auto_turret.glb"
     },
     {
       "id": "well",
@@ -71,7 +74,8 @@
       "cost": {
         "salvage": 12,
         "caps": 4
-      }
+      },
+      "mesh_path": "res://archive/prop/well.glb"
     },
     {
       "id": "generator",
@@ -89,7 +93,8 @@
       "cost": {
         "salvage": 16,
         "caps": 6
-      }
+      },
+      "mesh_path": "res://archive/prop/generator.glb"
     }
   ]
 }

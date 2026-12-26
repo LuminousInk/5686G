@@ -73,7 +73,7 @@
         "license_version_or_date": null,
         "attribution": null,
         "sha256": null,
-        "local_path": null
+        "local_path": "res://archive/sfx/footstep.concrete.wav"
       }
     },
     {
@@ -104,7 +104,7 @@
         "license_version_or_date": null,
         "attribution": null,
         "sha256": null,
-        "local_path": null
+        "local_path": "res://archive/sfx/footstep.caliche.wav"
       }
     },
     {
@@ -135,7 +135,7 @@
         "license_version_or_date": null,
         "attribution": null,
         "sha256": null,
-        "local_path": null
+        "local_path": "res://archive/sfx/footstep.metal.wav"
       }
     },
     {
@@ -166,7 +166,7 @@
         "license_version_or_date": null,
         "attribution": null,
         "sha256": null,
-        "local_path": null
+        "local_path": "res://archive/sfx/combat.gunshot.wav"
       }
     },
     {
@@ -197,7 +197,7 @@
         "license_version_or_date": null,
         "attribution": null,
         "sha256": null,
-        "local_path": null
+        "local_path": "res://archive/sfx/combat.reload.wav"
       }
     },
     {
@@ -228,7 +228,7 @@
         "license_version_or_date": null,
         "attribution": null,
         "sha256": null,
-        "local_path": null
+        "local_path": "res://archive/sfx/combat.hit_confirm.wav"
       }
     },
     {
@@ -259,7 +259,7 @@
         "license_version_or_date": null,
         "attribution": null,
         "sha256": null,
-        "local_path": null
+        "local_path": "res://archive/sfx/combat.turret_spinup.wav"
       }
     },
     {
@@ -290,7 +290,7 @@
         "license_version_or_date": null,
         "attribution": null,
         "sha256": null,
-        "local_path": null
+        "local_path": "res://archive/sfx/trade.cap.wav"
       }
     },
     {
@@ -321,7 +321,7 @@
         "license_version_or_date": null,
         "attribution": null,
         "sha256": null,
-        "local_path": null
+        "local_path": "res://archive/sfx/build.snap.wav"
       }
     },
     {
@@ -352,7 +352,7 @@
         "license_version_or_date": null,
         "attribution": null,
         "sha256": null,
-        "local_path": null
+        "local_path": "res://archive/sfx/locomotive.no6.steam_hiss.wav"
       }
     }
   ]

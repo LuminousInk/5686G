@@ -44,6 +44,10 @@
           "loot_table_id": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "mesh_path": {
+            "type": "string",
+            "pattern": "^res://.+\\.(glb|gltf|tscn)$"
           }
         },
         "required": [

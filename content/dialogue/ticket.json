@@ -3,12 +3,12 @@
   "npc_id": "ticket",
   "entry_cue": "start",
   "quest_id": "act1_pilot_light",
-  "source_sha256": "eb953ad3b2101dee58cc4baac7f200c1d0366af025c215012192371112f86b52",
+  "source_sha256": "2b439bf3a7e136e200951f344fe6de6b75cee4869aaaf69bdaafba496238113c",
   "cues": [
     {
       "id": "start",
       "lines": [
-        "Ticket: Roundhouse quartermaster. Tell me what you need before the next whistle.",
+        "Ticket: Quartermaster. If it's bolted down, it's mine. If it isn't, it's for sale.",
         "- Ask about Locomotive No. 6 [if Act1Narrative.can_apply(\"pilot_accept\") /] => offer",
         "- Report the maintenance tag [if Act1Narrative.can_apply(\"pilot_clinic\") /] => report",
         "- Ask about the job [if Act1Narrative.is_stage(\"act1_pilot_light\", \"inspect\") /] => waiting",
@@ -21,7 +21,7 @@
       "id": "offer",
       "lines": [
         "Ticket: No. 6's little pilot light is dark. Not asking you to fire up the old beast. Read the maintenance tag; let me know what the marker says.",
-        "Ticket: Then we decide who gets first claim on the auxiliary power. Clinic or freight. Everybody has a good reason.",
+        "Ticket: Then we pick who gets the power. Clinic or freight. Both have a sad story. One has an invoice.",
         "- I'll bring the report => accept",
         "- Not my business => END"
       ]
@@ -37,7 +37,7 @@
     {
       "id": "waiting",
       "lines": [
-        "Ticket: No. 6. Read the maintenance tag and come straight back. Nothing to repair.",
+        "Ticket: It's a tag. It's on the big dead train. Take your time.",
         "=> END"
       ]
     },
@@ -56,7 +56,7 @@
       "lines": [
         "$> Act1Narrative.apply(\"pilot_clinic\")",
         "Ticket: I'll chalk the clinic first. Freight's going to complain, but the waiting room won't.",
-        "Ticket: Twenty-five caps for your trouble.",
+        "Ticket: Twenty-five caps. Try not to spend it all on a conscience.",
         "=> END"
       ]
     },

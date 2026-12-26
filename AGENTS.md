@@ -7,3 +7,7 @@ Read RESOURCE_INDEX.md first and open only the one to three files relevant to th
 - Protect src/core/ from incidental edits. Only change these stubs for explicitly requested state work with tests. Keep state independent of scenes, physics and input. Lock core after Phase 1.
 - Route input through controller verbs. Exercise those same methods in headless tests.
 - Run bash tools/verify.sh from the repository root before committing. Keep script UIDs and exclude .godot/. Stop after two failures of the same blocker and report the exact log.
+
+## Gameplay and world gates
+Read docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md and GATE_PROGRESS.md for the active gate.
+Keep the baseline regression suite. Add exactly one end-to-end integration scenario per gate in run_all.gd plus data schema validation. No utility tests, fuzz suites or extra negative matrices. Finish verification and sync each gate before starting the next.

@@ -307,7 +307,11 @@
                 "type": "null"
               },
               "local_path": {
-                "type": "null"
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^res://.+\\.(wav|ogg|mp3)$"
               }
             },
             "required": [

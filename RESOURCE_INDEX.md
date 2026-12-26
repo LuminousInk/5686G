@@ -1,5 +1,6 @@
-# Ashfall: Lone Star resource index
+# Fallout: Lone Star resource index
 
+Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) and [gate ledger](GATE_PROGRESS.md). Optional local imports use content/assets/archive_manifest.json and src/archive/.
 | Task | Read first |
 | --- | --- |
 | Engine settings and startup | `src/project.godot`, `src/main.tscn` |

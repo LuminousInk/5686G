@@ -9,7 +9,8 @@
       "energy_cost": 1,
       "cooldown_ticks": 4,
       "ammo_id": "ammo",
-      "value_caps": 25
+      "value_caps": 25,
+      "mesh_path": "res://archive/weapon/ember.glb"
     },
     {
       "id": "rattler",
@@ -19,7 +20,8 @@
       "energy_cost": 2,
       "cooldown_ticks": 4,
       "ammo_id": "ammo",
-      "value_caps": 45
+      "value_caps": 45,
+      "mesh_path": "res://archive/weapon/rattler.glb"
     },
     {
       "id": "sundog",
@@ -29,7 +31,8 @@
       "energy_cost": 2,
       "cooldown_ticks": 5,
       "ammo_id": "ammo",
-      "value_caps": 70
+      "value_caps": 70,
+      "mesh_path": "res://archive/weapon/sundog.glb"
     },
     {
       "id": "arcwell",
@@ -39,7 +42,8 @@
       "energy_cost": 3,
       "cooldown_ticks": 5,
       "ammo_id": "ammo",
-      "value_caps": 100
+      "value_caps": 100,
+      "mesh_path": "res://archive/weapon/arcwell.glb"
     },
     {
       "id": "zenith",
@@ -49,7 +53,8 @@
       "energy_cost": 4,
       "cooldown_ticks": 6,
       "ammo_id": "ammo",
-      "value_caps": 150
+      "value_caps": 150,
+      "mesh_path": "res://archive/weapon/zenith.glb"
     }
   ]
 }

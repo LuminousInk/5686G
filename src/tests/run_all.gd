@@ -90,6 +90,13 @@ func run() -> void:
 		check(not paused, "resume")
 	for stub in [SaveManager.new(), InventoryState.new(), QuestEngine.new()]:
 		check(stub is RefCounted, "isolated core stub")
+	var game = zone.get_node("Game")
+	var slots: Dictionary = game.data("assets/archive_manifest").slots
+	var muzzle := player.camera.find_child("MuzzlePoint",true,false)
+	check(muzzle != null and game.weapon.mesh_path == slots[game.weapon.id].mesh_path
+		and game.audio.slots["combat.gunshot"].asset.local_path == slots["combat.gunshot"].local_path
+		and game.yard.specs.auto_turret.mesh_path == slots.auto_turret.mesh_path,
+		"Gate 0 | archive bindings reach live weapon, audio and yard")
 	preload("res://tests/render_checks.gd").run(zone, check)
 	preload("res://tests/bake_checks.gd").run(zone, check)
 	await preload("res://tests/combat.gd").run(zone.get_node("Game"), check)

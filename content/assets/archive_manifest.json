@@ -1,0 +1,108 @@
+{
+  "repository": "https://github.com/LuminousInk/Lone-Star-Asset-Archive",
+  "commit": "ee10e1e423689c0c85cdc388c229288b9a884251",
+  "records": 357,
+  "grades": {
+    "A": 0,
+    "A-HOLD": 28,
+    "B": 21,
+    "C": 199,
+    "D": 106,
+    "E": 3
+  },
+  "ready": [],
+  "slots": {
+    "ember": {
+      "kind": "weapon",
+      "mesh_path": "res://archive/weapon/ember.glb"
+    },
+    "rattler": {
+      "kind": "weapon",
+      "mesh_path": "res://archive/weapon/rattler.glb"
+    },
+    "sundog": {
+      "kind": "weapon",
+      "mesh_path": "res://archive/weapon/sundog.glb"
+    },
+    "arcwell": {
+      "kind": "weapon",
+      "mesh_path": "res://archive/weapon/arcwell.glb"
+    },
+    "zenith": {
+      "kind": "weapon",
+      "mesh_path": "res://archive/weapon/zenith.glb"
+    },
+    "barricade": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/barricade.glb"
+    },
+    "corrugated_wall": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/corrugated_wall.glb"
+    },
+    "auto_turret": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/auto_turret.glb"
+    },
+    "well": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/well.glb"
+    },
+    "generator": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/generator.glb"
+    },
+    "footstep.concrete": {
+      "kind": "sfx",
+      "local_path": "res://archive/sfx/footstep.concrete.wav"
+    },
+    "footstep.caliche": {
+      "kind": "sfx",
+      "local_path": "res://archive/sfx/footstep.caliche.wav"
+    },
+    "footstep.metal": {
+      "kind": "sfx",
+      "local_path": "res://archive/sfx/footstep.metal.wav"
+    },
+    "combat.gunshot": {
+      "kind": "sfx",
+      "local_path": "res://archive/sfx/combat.gunshot.wav"
+    },
+    "combat.reload": {
+      "kind": "sfx",
+      "local_path": "res://archive/sfx/combat.reload.wav"
+    },
+    "combat.hit_confirm": {
+      "kind": "sfx",
+      "local_path": "res://archive/sfx/combat.hit_confirm.wav"
+    },
+    "combat.turret_spinup": {
+      "kind": "sfx",
+      "local_path": "res://archive/sfx/combat.turret_spinup.wav"
+    },
+    "trade.cap": {
+      "kind": "sfx",
+      "local_path": "res://archive/sfx/trade.cap.wav"
+    },
+    "build.snap": {
+      "kind": "sfx",
+      "local_path": "res://archive/sfx/build.snap.wav"
+    },
+    "locomotive.no6.steam_hiss": {
+      "kind": "sfx",
+      "local_path": "res://archive/sfx/locomotive.no6.steam_hiss.wav"
+    },
+    "buggy": {
+      "kind": "vehicle",
+      "mesh_path": "res://archive/vehicle/buggy.glb"
+    },
+    "junk": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/junk.glb"
+    },
+    "metal": {
+      "kind": "material",
+      "local_path": "res://archive/material/metal.tres"
+    }
+  }
+}

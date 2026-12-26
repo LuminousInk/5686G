@@ -113,7 +113,8 @@ func trade(id: String, quantity: int, buying: bool) -> bool:
 
 
 func show_shop(note := "") -> void:
-	var text := "TICKET   /   TRADE       %d caps   •   %d merchant\n\n" % [game.bag.count("caps"),merchant.count("caps")]
+	var greeting: String = cues.shop[0].trim_prefix("Ticket: ")
+	var text := greeting+"\n\nTICKET   /   TRADE       %d caps   •   %d merchant\n\n" % [game.bag.count("caps"),merchant.count("caps")]
 	for i in GOODS.size():
 		var id: String = GOODS[i]
 		text += "%s   %d owned   /   %d stocked     %d Buy    %d Sell\n" % [id.capitalize(),game.bag.count(id),merchant.count(id),2*i+1,2*i+2]

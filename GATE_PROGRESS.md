@@ -4,7 +4,7 @@ Masterplan copied from dot/gameplay-world-masterplan at 2613fb22dde4e3cf8f8f707c
 
 | Gate | Scope | Status |
 | --- | --- | --- |
-| 0 | Baseline and archive | In progress |
+| 0 | Baseline and archive | Verified |
 | 1 | Resources and Field Pad | Pending |
 | 2 | Progression and dialogue | Pending |
 | 3 | Gunplay and workbench | Pending |
@@ -12,3 +12,9 @@ Masterplan copied from dot/gameplay-world-masterplan at 2613fb22dde4e3cf8f8f707c
 | 5 | Vehicle and mounts | Pending |
 | 6 | Power and gameplay lock | Pending |
 | 7 | I-35 | Pending |
+
+### Gate 0 — Synchronize Phase 3 and connect optional archive slots
+
+Merged 37989b6 with c4432cb. No addons installed. Archive ee10e1e contains 357 records and zero ready binaries. Wired five weapon, five building and ten SFX slots with local fallbacks. Reserved junk, buggy and metal paths. All ten Forward+ captures passed bash tools/render_qa.sh.
+
+bash tools/verify.sh exited 0 with clean logs. RESULT passed=149 failed=0

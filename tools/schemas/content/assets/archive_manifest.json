@@ -1,0 +1,91 @@
+{
+  "type": "object",
+  "properties": {
+    "repository": {
+      "type": "string"
+    },
+    "commit": {
+      "pattern": "^[0-9a-f]{40}$",
+      "type": "string"
+    },
+    "records": {
+      "type": "integer"
+    },
+    "grades": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "ready": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "slots": {
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "weapon",
+                  "prop",
+                  "vehicle"
+                ]
+              },
+              "mesh_path": {
+                "type": "string",
+                "pattern": "^res://archive/[a-z]+/[\\w.-]+\\.glb$"
+              }
+            },
+            "required": [
+              "kind",
+              "mesh_path"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "sfx",
+                  "material"
+                ]
+              },
+              "local_path": {
+                "type": "string",
+                "pattern": "^res://archive/[a-z]+/[\\w.-]+\\.(wav|ogg|tres)$"
+              }
+            },
+            "required": [
+              "kind",
+              "local_path"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "required": [
+        "ember",
+        "buggy",
+        "junk",
+        "metal",
+        "combat.gunshot"
+      ]
+    }
+  },
+  "required": [
+    "repository",
+    "commit",
+    "records",
+    "grades",
+    "ready",
+    "slots"
+  ],
+  "additionalProperties": false
+}

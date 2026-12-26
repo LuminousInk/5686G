@@ -97,14 +97,18 @@ func construct(id: String, point: Vector3, health: int) -> void:
 	collision.shape.size = size
 	collision.position.y = size.y/2
 	body.add_child(collision)
-	block(body,size,collision.position,Color("86563e") if id=="barricade" else Color("526062"))
-	if id == "auto_turret":
-		var swivel := Node3D.new()
-		swivel.name = "Swivel"
-		swivel.position.y = size.y+.18
-		body.add_child(swivel)
-		block(swivel,Vector3(.53,.36,.6),Vector3.ZERO,Color("be812e"))
-		block(swivel,Vector3(.13,.13,.8),Vector3(0,0,-.55),Color("282827"))
+	var visual := Visuals.pivot(body,"VisualRoot")
+	var turret := id == "auto_turret"
+	if not Visuals.mount(visual,specs[id],["YawPivot","PitchPivot"] if turret else []):
+		block(visual,size,collision.position,Color("86563e") if id=="barricade" else Color("526062"))
+		if turret:
+			var yaw := Visuals.pivot(visual,"YawPivot",Vector3.UP*(size.y+.18))
+			var pitch := Visuals.pivot(yaw,"PitchPivot")
+			block(yaw,Vector3(.53,.36,.6),Vector3.ZERO,Color("be812e"))
+			block(pitch,Vector3(.13,.13,.8),Vector3(0,0,-.55),Color("282827"))
+	if turret:
+		body.set_meta("yaw",visual.find_child("YawPivot",true,false))
+		body.set_meta("pitch",visual.find_child("PitchPivot",true,false))
 	add_child(body)
 	placed[point] = body
 
