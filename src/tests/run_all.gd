@@ -105,6 +105,7 @@ func run() -> void:
 	await preload("res://tests/save_checks.gd").run(zone.get_node("Game"), check)
 	await economy(game)
 	await progression(game)
+	await gunplay(game)
 	OS.remove_logger(errors)
 	check(not errors.found, "clean runtime log")
 	print("RESULT passed=%d failed=%d" % [passed, failed])
@@ -158,5 +159,28 @@ func progression(game) -> void:
 	game.progress.perks.clear()
 	check(ok and game.saves.load_game() and expected==game.progress.snapshot() and game.gun_damage()==damage+3,
 		"Gate 2 | level, unlock Lead Slinger, pass Dealer check and restore damage")
+	if OS.get_environment("ROUNDHOUSE_TEST_SAVE").is_empty():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.saves.slot))
+
+
+func gunplay(game) -> void:
+	game.player.position = Vector3(8,.003,16)
+	game.player.rotation.y = 0
+	game.player.camera.rotation.x = -.48
+	await ticks(2)
+	var ok: bool = game.armory.equip(1) and game.interact()
+	var damage: int = game.gun_damage()
+	var metal: int = game.bag.count("metal_scrap")
+	ok = ok and game.armory.install("heavy_receiver") and game.bag.count("metal_scrap")==metal-5
+	game.armory.active = false
+	game.ticket.close()
+	ok = ok and game.reload_weapon()
+	await ticks(20)
+	var shots: int = game.audio.counts["combat.gunshot"]
+	ok = ok and game.shoot() and game.audio.counts["combat.gunshot"]==shots+1
+	ok = ok and game.audio.emitters["combat.gunshot"] is SpatialAudio3D and game.saves.save_game()
+	game.armory.equip(0)
+	check(ok and game.saves.load_game() and game.weapon.id=="rattler" and game.gun_damage()==damage+5 and game.rounds==11,
+		"Gate 3 | switch, modify, reload, spatial gunshot and restore magazine")
 	if OS.get_environment("ROUNDHOUSE_TEST_SAVE").is_empty():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.saves.slot))

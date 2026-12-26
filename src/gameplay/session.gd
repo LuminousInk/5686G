@@ -14,6 +14,8 @@ var looted := {}
 var message := ""
 var ttl := 0
 var modal := ""
+var armory
+var invincible := false
 var pad
 var progress := ProgressionState.new()
 var conversation
@@ -39,7 +41,6 @@ func _ready() -> void:
 	for enemy in data("enemies/enemies").enemies:
 		enemies[enemy.id] = enemy
 	progress.setup(data("perks/perks").perks)
-	mount_weapon()
 	pad = preload("res://gameplay/field_pad.gd").new(self)
 	audio = preload("res://gameplay/audio_hooks.gd").new()
 	add_child(audio)
@@ -51,27 +52,13 @@ func _ready() -> void:
 	ticket = preload("res://gameplay/ticket.gd").new(self)
 	yard = preload("res://gameplay/settlement.gd").new()
 	add_child(yard)
+	armory = preload("res://gameplay/armory.gd").new()
+	add_child(armory)
+	add_child(preload("res://gameplay/dev_console.gd").new())
 	overview = preload("res://gameplay/yard_map.gd").new()
 	var map_layer := CanvasLayer.new()
 	add_child(map_layer)
 	map_layer.add_child(overview)
-
-
-func mount_weapon() -> void:
-	var view := Visuals.pivot(player.camera,"WeaponView",Vector3(.22,-.2,-.35))
-	var visual := Visuals.pivot(view,"VisualRoot")
-	if Visuals.mount(visual,weapon,["MuzzlePoint"]):
-		return
-	weapon_block(visual)
-	Visuals.pivot(visual,"MuzzlePoint",Vector3(0,0,-.2))
-
-
-func weapon_block(parent: Node3D) -> void:
-	var mesh := MeshInstance3D.new()
-	mesh.mesh = BoxMesh.new()
-	mesh.mesh.size = Vector3(.05,.08,.4)
-	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(mesh)
 
 
 func spawn_enemy(id: String, at: Vector3, mesh_path := "") -> CharacterBody3D:
@@ -131,7 +118,7 @@ func hurt(body: CharacterBody3D, amount: int) -> void:
 
 
 func gun_damage() -> int:
-	return int(weapon.game_damage)+progress.bonus("damage")
+	return int(weapon.game_damage)+progress.bonus("damage")+(5 if armory.has_mod("heavy_receiver") else 0)
 
 
 func pick_perk(id: String) -> bool:
@@ -150,26 +137,23 @@ func shoot() -> bool:
 	delay = int(weapon.cooldown_ticks)
 	ap -= maxi(0,int(weapon.energy_cost)-progress.bonus("ap"))
 	rounds -= 1
-	audio.cue("combat.gunshot")
-	var body = aim(90)
-	if targets.has(body):
-		hurt(body,gun_damage())
-		hit = 9
-		audio.cue("combat.hit_confirm")
+	armory.fire()
 	return true
 
 
 func reload_weapon() -> bool:
-	var n := mini(MAG-rounds,bag.count(weapon.ammo_id))
+	var n := mini(armory.capacity()-rounds,bag.count(weapon.ammo_id))
 	if hp <= 0 or modal or n == 0 or not bag.exchange({weapon.ammo_id:-n}):
 		return false
 	rounds += n
-	audio.cue("combat.reload")
+	audio.spatial("combat.reload",player.camera.global_position)
 	delay = 18-progress.bonus("reload")
 	return true
 
 
 func damage(amount: int) -> void:
+	if invincible:
+		return
 	hp = maxi(0,hp-maxi(amount-progress.bonus("resist"),0))
 
 
@@ -195,6 +179,8 @@ func focus() -> String:
 	var body = aim(3.5)
 	if body and body.has_meta("pickup"):
 		return "Collect "+pad.items[body.get_meta("pickup")].name
+	if body == armory.bench:
+		return "Modify weapon"
 	if body == conversation.dealer:
 		return "Talk to the Dealer"
 	if body and body.name == &"Ticket":
@@ -220,6 +206,9 @@ func interact() -> bool:
 		destination = data("zones/i20_corridor")
 		notify("I-20 Corridor   ·   Route surveyed")
 		return destination.has("player") and destination.has("boxes")
+	if focus() == "Modify weapon":
+		armory.open()
+		return true
 	if focus() == "Talk to the Dealer":
 		return conversation.start("dealer")
 	if focus() == "Talk to Ticket":

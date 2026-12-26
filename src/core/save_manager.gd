@@ -57,7 +57,9 @@ static func decode(text: String) -> Dictionary:
 		state.junk = []
 	if state is Dictionary and not state.has("progress"):
 		state.progress = ProgressionState.new().snapshot()
-	if not exact(state,["progress","junk","pose","rounds","ap","looted","history","flags","merchant","dummy_hp"]):
+	if state is Dictionary and not state.has("armory"):
+		state.armory = null
+	if not exact(state,["armory","progress","junk","pose","rounds","ap","looted","history","flags","merchant","dummy_hp"]):
 		return {}
 	if not state.pose is Array or state.pose.size()!=5:
 		return {}
@@ -66,7 +68,7 @@ static func decode(text: String) -> Dictionary:
 			return {}
 	if abs(state.pose[0])>90 or abs(state.pose[2])>90 or state.pose[1]<-1 or state.pose[1]>30 or abs(state.pose[4])>1.54:
 		return {}
-	if not integer(state.ap,0,100) or not integer(state.rounds,0,12) or not integer(state.dummy_hp,0,45):
+	if not integer(state.ap,0,100) or not integer(state.rounds,0,18) or not integer(state.dummy_hp,0,45):
 		return {}
 	if not state.looted is Array or not state.junk is Array:
 		return {}

@@ -7,7 +7,7 @@ Masterplan copied from dot/gameplay-world-masterplan at 2613fb22dde4e3cf8f8f707c
 | 0 | Baseline and archive | Verified |
 | 1 | Resources and Field Pad | Verified |
 | 2 | Progression and dialogue | Verified |
-| 3 | Gunplay and workbench | Pending |
+| 3 | Gunplay and workbench | Verified |
 | 4 | Enemy AI and character imports | Pending |
 | 5 | Vehicle and mounts | Pending |
 | 6 | Power and gameplay lock | Pending |
@@ -33,3 +33,9 @@ Installed Dialogue Manager v3.10.4 and Phantom Camera v0.12.1.1. Added Ticket an
 
 bash tools/verify.sh exited 0 with clean logs. RESULT passed=151 failed=0
 Implementation commit 0c81952d5dbc00b6a6ee5716477fd0dca0d36b1d
+
+### Gate 3 — Add workbench, weapon handling and spatial audio
+
+Installed SpatialAudio3D 2709774 and Limbo Console 40c6d35. Wired five mesh slots and two spatial emitters. No approved audio or meshes present. Registered spawn_car for Gate 5. All ten captures passed bash tools/render_qa.sh.
+
+bash tools/verify.sh exited 0 with clean logs. RESULT passed=152 failed=0

@@ -53,7 +53,7 @@ func update_info(game) -> void:
 		bars[i].max_value = game.progress.max_hp() if i==0 else 100
 		bars[i].value = value
 		place(labels.hp if i == 0 else labels.ap,("HP   " if i == 0 else "AP   ")+str(value),x,size.y-77)
-	place(labels.ammo,"%02d  |  %03d" % [game.rounds,game.bag.count("ammo")],size.x-20-w/2,size.y-29)
+	place(labels.ammo,"%s   %02d  |  %03d" % [game.weapon.name,game.rounds,game.bag.count("ammo")],size.x-20-w/2,size.y-29)
 	place(labels.caps,"%d CAPS" % game.bag.count("caps"),20+w/2,size.y-29)
 	place(labels.supplies,"TAB   Field Pad     •     Food %d     Water %d     Junk %d" % [game.bag.count("food"),game.bag.count("water"),game.pad.junk.size()],mid,size.y-29)
 	var cardinal: String = ["N","W","S","E"][posmod(roundi(game.player.rotation.y/(PI/2)),4)]

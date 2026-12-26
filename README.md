@@ -107,3 +107,9 @@ Place approved files under the ignored `src/archive/` paths listed in the manife
 Kills pay 20 XP, resolving the pilot light pays 80, and surveying the east exit pays 40 once. Every 100 XP adds a level and three maximum HP. Even levels grant one perk point. In the Field Pad, press E twice for Perks, browse with the arrows and unlock with Enter. Lead Slinger adds three gun damage and opens tactical advice from Ticket and the Dealer at (−12, −13). Ask Ticket about the barricades to enter the advice branch.
 
 Dialogue Manager v3.10.4 (5487c52) runs the new conversations in content/dialogue/yard.dialogue. The existing Ticket journal continues to handle job transitions and trading. Phantom Camera v0.12.1.1 (eca3b05) blends to the speaker. Both addons are vendored with their licenses in src/addons.
+
+### Range and weapon bench
+
+Press 1–5 outside build mode to select a weapon. Hold right mouse to aim. Only Ember starts loaded. R takes rounds from the shared reserve. Face the bench at (8, 14) and press E, then 1–4 to purchase a receiver, magazine, optic or compensator for the current gun. Esc closes the bench. Magazines and installed upgrades persist separately for each gun.
+
+SpatialAudio3D (2709774) uses the optional local gunshot and reload WAVs. Limbo Console (40c6d35) opens with the backtick in debug builds. Commands include `give_res metal_scrap 20`, `grant_xp 100`, `spawn_wave`, `spawn_car` and `god`. Vehicle spawning becomes available with the Vehicle Bay.

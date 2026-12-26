@@ -20,3 +20,4 @@ global_illumination/sdfgi/probe_ray_count=0
 [autoload]
 DialogueManager="*res://addons/dialogue_manager/dialogue_manager.gd"
 PhantomCameraManager="*res://addons/phantom_camera/scripts/managers/phantom_camera_manager.gd"
+LimboConsole="*res://addons/limbo_console/limbo_console.gd"

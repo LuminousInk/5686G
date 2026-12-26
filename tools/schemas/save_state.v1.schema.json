@@ -124,7 +124,7 @@
         "rounds": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 12
+          "maximum": 18
         },
         "ap": {
           "type": "integer",
@@ -224,6 +224,127 @@
             }
           },
           "additionalProperties": false
+        },
+        "armory": {
+          "type": "object",
+          "required": [
+            "clips",
+            "mods"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "clips": {
+              "type": "object",
+              "required": [
+                "ember",
+                "rattler",
+                "sundog",
+                "arcwell",
+                "zenith"
+              ],
+              "properties": {
+                "ember": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 18
+                },
+                "rattler": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 18
+                },
+                "sundog": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 18
+                },
+                "arcwell": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 18
+                },
+                "zenith": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 18
+                }
+              },
+              "additionalProperties": false
+            },
+            "mods": {
+              "type": "object",
+              "required": [
+                "ember",
+                "rattler",
+                "sundog",
+                "arcwell",
+                "zenith"
+              ],
+              "properties": {
+                "ember": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "heavy_receiver",
+                      "extended_mag",
+                      "optic",
+                      "compensator"
+                    ]
+                  }
+                },
+                "rattler": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "heavy_receiver",
+                      "extended_mag",
+                      "optic",
+                      "compensator"
+                    ]
+                  }
+                },
+                "sundog": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "heavy_receiver",
+                      "extended_mag",
+                      "optic",
+                      "compensator"
+                    ]
+                  }
+                },
+                "arcwell": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "heavy_receiver",
+                      "extended_mag",
+                      "optic",
+                      "compensator"
+                    ]
+                  }
+                },
+                "zenith": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "heavy_receiver",
+                      "extended_mag",
+                      "optic",
+                      "compensator"
+                    ]
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          }
         }
       },
       "required": [

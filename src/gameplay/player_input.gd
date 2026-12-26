@@ -11,6 +11,18 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT:
+		game.armory.aiming = event.pressed and not get_tree().paused
+		return
+	if game.armory.active:
+		if event.is_action_pressed("ui_cancel"):
+			game.armory.active = false
+			game.ticket.close()
+		elif event is InputEventKey and event.pressed and not event.echo:
+			var index: int = event.physical_keycode-KEY_1
+			if index>=0 and index<game.armory.MODS.size():
+				game.armory.install(game.armory.MODS.keys()[index])
+		return
 	if game.overview.visible:
 		if event.is_action_pressed("ui_cancel"):
 			game.overview.toggle()
@@ -51,9 +63,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_TAB: game.pad.open(0)
 				KEY_M: game.overview.toggle()
 				KEY_B: game.yard.select(0 if game.yard.selected < 0 else -1)
-				KEY_1,KEY_2,KEY_3:
+				KEY_1,KEY_2,KEY_3,KEY_4,KEY_5:
 					if game.yard.selected >= 0:
 						game.yard.select(event.physical_keycode-KEY_1)
+					else:
+						game.armory.equip(event.physical_keycode-KEY_1)
 				KEY_F5: game.notify("Saved" if game.saves.save_game() else "Cannot save now")
 				KEY_F9:
 					if game.saves.load_game():
@@ -73,7 +87,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(_delta: float) -> void:
 	if get_tree().paused:
 		return
-	if game.overview.visible or game.modal or game.hp == 0:
+	if game.overview.visible or game.modal or game.hp == 0 or get_node("/root/LimboConsole").is_open():
 		player.move(Vector2.ZERO)
 		return
 	var axis := Vector2(

@@ -26,7 +26,7 @@ func snapshot() -> Dictionary:
 		"wave_completed":yard.defense.completed,"buildings":rows,
 		"player":{"hp":game.hp,"equipped_weapon_id":game.weapon.id,"inventory":SaveManager.rows(game.bag)},
 		"runtime":{"pose":[p.position.x,p.position.y,p.position.z,p.rotation.y,p.camera.rotation.x],
-			"ap":game.ap,"progress":game.progress.snapshot(),"rounds":game.rounds,"dummy_hp":dummy_hp,"looted":game.looted.keys(),"junk":game.pad.junk.duplicate(),
+			"ap":game.ap,"armory":game.armory.snapshot(),"progress":game.progress.snapshot(),"rounds":game.rounds,"dummy_hp":dummy_hp,"looted":game.looted.keys(),"junk":game.pad.junk.duplicate(),
 			"history":quest.history.duplicate(),"flags":quest.flags.duplicate(),"merchant":SaveManager.rows(game.ticket.merchant)}}
 
 
@@ -55,7 +55,7 @@ func load_game() -> bool:
 
 func restore(text: String) -> bool:
 	var doc := SaveManager.decode(text)
-	if doc.is_empty() or doc.player.equipped_weapon_id!=game.weapon.id:
+	if doc.is_empty() or not game.armory.valid(doc.runtime,doc.player.equipped_weapon_id):
 		return false
 	var state: Dictionary = doc.runtime
 	var progress := ProgressionState.new()
@@ -103,7 +103,7 @@ func restore(text: String) -> bool:
 	game.pad.restore(state.junk)
 	game.hp = int(doc.player.hp)
 	game.ap = int(state.ap)
-	game.rounds = int(state.rounds)
+	game.armory.restore(state.armory,doc.player.equipped_weapon_id)
 	game.delay = 0
 	game.hit = 0
 	var pose: Array = state.pose
