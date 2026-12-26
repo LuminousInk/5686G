@@ -16,3 +16,10 @@
 | Camera views and real Vulkan captures | `src/rendering/bookmarks.gd`, `tools/capture_bookmarks.gd`, `tools/render_qa.sh` |
 | Rendering regression checks | `src/tests/render_checks.gd` |
 | Steam Loco conversion and materials | `tools/prepare_loco.py`, `tools/steam_loco.py`, `README.md` |
+| Offline build-time mesh authoring only | [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta) |
+| Offline build-time Blender automation only | [ifBars/blender-agent-studio](https://github.com/ifBars/blender-agent-studio) |
+| Valve, bracket and door geometry | `assets/props/ironwork.py`, `tools/roundhouse.py` |
+| Texture authoring | `tools/baker/materials.py`, `assets/materials/roundhouse/` |
+| Indirect bake and grid | `tools/baker/build.sh`, `tools/baker/cycles.py`, `tools/baker/finish.py` |
+| Runtime GI receivers | `src/rendering/hybrid.gd`, `src/rendering/shaders/roundhouse_hybrid_gi.gdshader`, `src/rendering/proxy.gd` |
+| Phase 2B review | `artifacts/phase2b/gi_comparison_sheet.png`, `tools/baker/report.py`, `tools/check_budget.py` |

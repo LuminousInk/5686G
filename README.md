@@ -18,7 +18,7 @@ Use WASD to walk, Shift to sprint, Space to jump and the mouse to look. Escape p
 
 F toggles the camera headlamp. G cycles full hybrid lighting, indirect light, direct sun and a split material view (albedo left, roughness right). Returning to hybrid restores the lamp setting.
 
-The zone JSON places seven named meshes from `src/architecture/depot.glb`. Geometry uses metres and the exporter converts Godot Y-up coordinates to Blender space. Every planar face has a padded UV2 island. The shell is ready for lightmapping. Current indirect light uses real-time SDFGI. Locomotive No. 6 uses the supplied Fallout 4 Steam Loco OBJ and textures. The conversion keeps the source UVs, generates a separate lightmap atlas and converts the packed specular maps to approximate roughness and metalness. The 14.7 m engine faces the east gate. The rail centers are 1.14 m apart to match the wheel treads.
+The zone JSON places eight named meshes from `src/architecture/depot.glb`. Geometry uses metres and the exporter converts Godot Y-up coordinates to Blender space. Every planar face has a padded UV2 island. The shell is ready for lightmapping. The Phase 2B pipeline below supplies indirect sunlight. Locomotive No. 6 uses the supplied Fallout 4 Steam Loco OBJ and textures. The conversion keeps the source UVs, generates a separate lightmap atlas and converts the packed specular maps to approximate roughness and metalness. The 14.7 m engine faces the east gate. The rail centers are 1.14 m apart to match the wheel treads.
 
 The original ZIP is only needed to rebuild the library. Use Blender 4.3.2 with its glTF add-on and run these commands from the repository root with the path to your copy of the archive.
 
@@ -29,4 +29,34 @@ blender -b --python-exit-code 1 -P tools/roundhouse.py -- /tmp/steam-loco
 bash tools/verify.sh
 ```
 
-Verification checks the zone, scans the GLB for UV2 overlaps, imports the project and exercises the runtime. For pixel QA, install Xvfb, xauth and Mesa Vulkan drivers, then run `bash tools/render_qa.sh`. Set MESA_ROOT to the prefix containing usr/bin and usr/share for an unpacked Debian install. A single 1280×720 llvmpipe process renders all four views with 16 settling frames and a post-draw readback per view. The default 600-second timeout covers cold shader compilation. Override with QA_TIMEOUT if needed. Outputs go to `artifacts/phase2a/`.
+Verification checks the zone, scans the GLB for UV2 overlaps, imports the project and exercises the runtime. For pixel QA see Phase 2B below.
+
+## Phase 2B
+
+The source checkout includes all runtime materials and baked maps. Preserve the relative symlink from `src/rendering/materials` to `assets/materials/roundhouse`. The shell and valve fittings share a GLB, with one UV2 atlas per named mesh.
+
+### Offline regeneration
+
+Use Blender 4.3.2 with CPU Cycles, Intel OIDN 2.5.1 (`oidnDenoise` on PATH or the absolute path in OIDN), and glTF Transform CLI 4.5.1. Install Python dependencies in a virtual environment. Use the Steam Loco preparation step above when regenerating geometry. Run the following after any geometry, placement or sun change.
+
+```sh
+python -m pip install numpy scipy OpenEXR Pillow
+python tools/baker/materials.py
+gltf-transform validate src/architecture/depot.glb
+gltf-transform inspect src/architecture/depot.glb
+python tools/check_uv.py
+bash tools/baker/build.sh
+godot --headless --path src --import
+```
+
+The material generator uses DejaVu Sans Bold for the enamel plates. It generates five unlit tile sets, each with sRGB color, tangent normals and a linear occlusion, roughness and metalness map. The engine retains its supplied texture set. The surface shader projects stains, chipped yellow lines and signage in world coordinates.
+
+Cycles reads the same JSON transforms and glTF UV2 coordinates as the loader. It traces only diffuse indirect light from the locked sun with five diffuse bounces and 16 samples per texel (32 for the continuous yard projection). Diffuse proxies approximate reflectance during baking. The sky and lamps are excluded. OIDN RTLightmap operates in linear space with padded gutters. Half-float EXR maps use bilinear sampling without mipmaps. Direct sun and shadows stay live. The shader has an artistic bounce gain. SDFGI is retained at reduced energy for local lights, with solar indirect energy disabled to avoid counting it twice.
+
+A 15 × 5 × 11 volume spans X −14…14, Y 0.25…7.25 and Z −10…10 m. Six cosine receivers per point integrate the directional average using 32 samples per texel. Godot unpacks the atlas into a trilinear 3D texture. This isotropic field follows moving parts without per-character UV2. The grey mannequin is a passive lighting reference.
+
+### Review
+
+Install Xvfb, xauth, Mesa Vulkan drivers and Pillow. Set MESA_ROOT to an unpacked Debian prefix if the packages are installed locally. Use `bash tools/render_qa.sh` for all four views or pass a bookmark stem to rerender one pair. Each 1280 × 720 image waits 16 frames plus a post-draw fence. Full runs write the contact sheet, frame counters and estimated budget to `artifacts/phase2b/`. Run `python tools/baker/report.py artifacts/phase2b` after replacing a single pair.
+
+Use `bash tools/verify.sh` to check the committed budget evidence, material imports, geometry and headless gameplay and rendering tests. The budget is an estimate at the capture resolution. A native Intel Arc run is still required for actual memory residency and frame timing.

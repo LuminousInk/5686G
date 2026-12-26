@@ -8,19 +8,18 @@ var lamp := OmniLight3D.new()
 var headlamp := SpotLight3D.new()
 var exposure := CameraAttributesPhysical.new()
 var headlamp_on := false
-var world: Node3D
+var hybrid := preload("res://rendering/hybrid.gd").new()
 var surfaces: Array[MeshInstance3D] = []
 var originals := []
 
 
 func setup(root: Node3D, zone: Dictionary, camera: Camera3D) -> void:
-	world = root
 	var sky := PhysicalSkyMaterial.new()
 	sky.rayleigh_coefficient = 2.5
 	sky.mie_coefficient = 0.012
 	sky.mie_eccentricity = 0.82
 	sky.turbidity = 14
-	sky.energy_multiplier = 3.2
+	sky.energy_multiplier = 1.65
 	sky.ground_color = Color("99674c")
 	env.background_mode = Environment.BG_SKY
 	env.sky = Sky.new()
@@ -35,13 +34,15 @@ func setup(root: Node3D, zone: Dictionary, camera: Camera3D) -> void:
 	env.ssao_intensity = 2.4
 	env.ssr_enabled = true
 	env.glow_enabled = true
-	env.glow_intensity = 0.34
+	env.glow_intensity = 0.16
+	env.glow_hdr_luminance_cap = 2.4
 	env.volumetric_fog_enabled = true
 	env.volumetric_fog_length = 36
 	env.volumetric_fog_density = 0.003
 	env.volumetric_fog_anisotropy = 0.62
 	env.volumetric_fog_ambient_inject = 0.12
 	env.volumetric_fog_temporal_reprojection_enabled = true
+	env.sdfgi_energy = .22
 	env.sdfgi_cascades = 4
 	env.sdfgi_min_cell_size = 0.22
 	env.sdfgi_use_occlusion = true
@@ -63,6 +64,8 @@ func setup(root: Node3D, zone: Dictionary, camera: Camera3D) -> void:
 	sun.rotation_degrees = root.vector(zone.sun.rotation)
 	sun.light_color = Color(zone.sun.color)
 	sun.light_energy = zone.sun.energy
+	# Static solar bounce is already in the five-bounce atlases.
+	sun.light_indirect_energy = 0.0
 	sun.light_angular_distance = 0.55
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_max_distance = 64
@@ -73,7 +76,7 @@ func setup(root: Node3D, zone: Dictionary, camera: Camera3D) -> void:
 	for point in zone.dust:
 		var volume := FogVolume.new()
 		var dust := FogMaterial.new()
-		dust.density = 0.017
+		dust.density = 0.012
 		dust.albedo = Color("ffdab0")
 		dust.edge_fade = 0.45
 		volume.material = dust
@@ -142,22 +145,11 @@ func apply_mode() -> void:
 				instance.set_surface_override_material(j, debug)
 				instance.material_override = null
 			else:
-				instance.set_surface_override_material(j, weather(mat))
+				instance.material_override = null
+				var surface := hybrid.surface(instance,mat)
+				instance.set_surface_override_material(j,surface)
+				finishes[mat.resource_name] = surface
+	hybrid.enable(bounce)
 
 
 var finishes := {}
-
-
-func weather(material: StandardMaterial3D) -> Material:
-	var id := material.resource_name
-	if id not in ["Concrete", "Stone", "Brick", "BrickDark", "Rust", "Wet", "Door"]:
-		return material
-	if not finishes.has(id):
-		var shader := ShaderMaterial.new()
-		shader.shader = preload("res://rendering/patina.gdshader")
-		shader.set_shader_parameter("pigment", material.albedo_color)
-		shader.set_shader_parameter("finish", material.roughness)
-		shader.set_shader_parameter("metal", material.metallic)
-		shader.set_shader_parameter("masonry", id.begins_with("Brick"))
-		finishes[id] = shader
-	return finishes[id]

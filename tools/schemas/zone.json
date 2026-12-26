@@ -10,7 +10,8 @@
     "sun",
     "amber",
     "architecture",
-    "dust"
+    "dust",
+    "proxy"
   ],
   "properties": {
     "player": {
@@ -131,7 +132,8 @@
         "Roof",
         "Rails",
         "Locomotive6",
-        "Shed9"
+        "Shed9",
+        "BoilerValves"
       ],
       "properties": {
         "DepotYard": {
@@ -189,6 +191,14 @@
               "const": "Shed"
             }
           }
+        },
+        "BoilerValves": {
+          "$ref": "#/$defs/part",
+          "properties": {
+            "mesh": {
+              "const": "Manifold"
+            }
+          }
         }
       }
     },
@@ -198,6 +208,9 @@
       "items": {
         "$ref": "#/$defs/vector"
       }
+    },
+    "proxy": {
+      "$ref": "#/$defs/vector"
     }
   },
   "$defs": {

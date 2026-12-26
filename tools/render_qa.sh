@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export QA_DIR="${QA_DIR:-$PWD/artifacts/phase2a}"
+export QA_DIR="${QA_DIR:-$PWD/artifacts/phase2b}"
 mkdir -p "$QA_DIR"
 mesa=${MESA_ROOT:-/workspace/mesa/root}
 if [[ -d "$mesa/usr/bin" ]]; then
@@ -21,11 +21,14 @@ fi
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 # Allow a cold Mesa shader cache to populate once, then reuse the device.
-timeout "${QA_TIMEOUT:-600s}" xvfb-run -a godot --path src --resolution 1280x720 --audio-driver Dummy \
+timeout "${QA_TIMEOUT:-1500s}" xvfb-run -a godot --path src --resolution 1280x720 --audio-driver Dummy \
     --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- "$@" 2>&1 | tee "$log"
 if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
 grep -qi llvmpipe "$log"
 for shot in "${shots[@]}"; do
-    grep -Fq "$shot.png mean=" "$log"
-    test -s "$QA_DIR/$shot.png"
+    for state in on off; do
+        grep -Fq "${shot}_gi_$state.png mean=" "$log"
+        test -s "$QA_DIR/${shot}_gi_$state.png"
+    done
 done
+if (( $# == 0 )); then python tools/baker/report.py "$QA_DIR"; fi

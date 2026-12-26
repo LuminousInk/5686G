@@ -1,6 +1,7 @@
 extends SceneTree
 
 const SHOTS = preload("res://rendering/bookmarks.gd").SHOTS
+var folder := OS.get_environment("QA_DIR")
 
 
 func _initialize() -> void:
@@ -19,31 +20,57 @@ func capture() -> void:
 	camera.fov = 70
 	root.add_child(camera)
 	camera.make_current()
-	for shot in SHOTS:
-		if OS.get_cmdline_user_args().size() and shot[0] != OS.get_cmdline_user_args()[0]:
-			continue
-		camera.position = shot[1]
-		camera.look_at(shot[2])
-		for frame in 16:
-			if frame % 5 == 0:
-				print(shot[0], " settling ", frame, " at ", Time.get_ticks_msec(), "ms")
-			await process_frame
-		await RenderingServer.frame_post_draw
-		var image := root.get_texture().get_image()
-		var path := OS.get_environment("QA_DIR").path_join(shot[0] + ".png")
-		if image == null or image.get_size() != Vector2i(1280,720) or image.save_png(path) != OK:
-			push_error("Invalid capture " + path)
-			quit(1)
-			return
-		var check := Image.load_from_file(path)
-		check.resize(32,18, Image.INTERPOLATE_LANCZOS)
-		var energy := 0.0
-		for x in 32:
-			for y in 18:
-				energy += check.get_pixel(x,y).get_luminance()
-		print(path, " mean=", energy/576)
-		if energy < 5.76 or energy > 518.4:
-			push_error("Blank frame at " + path)
-			quit(1)
-			return
+	var bounds := {"triangles":0, "surfaces":0}
+	for node in zone.find_children("*","MeshInstance3D",true,false):
+		bounds.triangles += node.mesh.get_faces().size()/3
+		bounds.surfaces += node.mesh.get_surface_count()
+	for state in ["on","off"]:
+		# Keep sun, local lamps, fog, reflection, exposure and AO identical.
+		zone.lighting.hybrid.enable(state == "on")
+		# Zero the residual contribution without switching to sky ambient fallback.
+		zone.lighting.env.sdfgi_energy = .22 if state == "on" else 0.0
+		for shot in SHOTS:
+			if OS.get_cmdline_user_args().size() and shot[0] != OS.get_cmdline_user_args()[0]:
+				continue
+			# The bright skylight otherwise drives the meter to opposite limits.
+			zone.lighting.exposure.auto_exposure_min_exposure_value = 4.5 if shot == SHOTS[0] else 2.0
+			camera.position = shot[1]
+			camera.look_at(shot[2])
+			var id: String = shot[0] + "_gi_" + state
+			for frame in 16:
+				if frame % 5 == 0:
+					print(id, " settling ", frame, " at ", Time.get_ticks_msec(), "ms")
+				await process_frame
+			await RenderingServer.frame_post_draw
+			if not save_frame(id,bounds):
+				quit(1)
+				return
 	quit(0)
+
+
+func save_frame(id: String,bounds: Dictionary) -> bool:
+	var image := root.get_texture().get_image()
+	var path := folder.path_join(id + ".png")
+	if image == null or image.get_size() != Vector2i(1280,720) or image.save_png(path) != OK:
+		push_error("Invalid capture " + path)
+		return false
+	var check := Image.load_from_file(path)
+	check.resize(32,18, Image.INTERPOLATE_LANCZOS)
+	var energy := 0.0
+	for x in 32:
+		for y in 18:
+			energy += check.get_pixel(x,y).get_luminance()
+	print(path, " mean=", energy/576)
+	if energy < 5.76 or energy > 518.4:
+		push_error("Blank frame at " + path)
+		return false
+	var metrics := {
+		"device": RenderingServer.get_video_adapter_name(),
+		"draw_calls": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+		"primitives": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+		"video_bytes": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED),
+		"scene":bounds
+	}
+	var file := FileAccess.open(folder.path_join(id+".json"),FileAccess.WRITE)
+	file.store_string(JSON.stringify(metrics))
+	return true

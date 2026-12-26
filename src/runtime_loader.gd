@@ -34,6 +34,10 @@ func _ready() -> void:
 	spawn("Breach", vector(zone.breach), marker, Color.RED, null)
 	$Breach/Mesh.position.y = marker.size.y / 2
 	assemble_shell(zone.architecture)
+	var dummy := preload("res://rendering/proxy.gd").new()
+	dummy.position = vector(zone.proxy)
+	dummy.rotation.y = -1.14
+	add_child(dummy)
 
 	var player := Controller.new()
 	player.name = "Player"
@@ -80,6 +84,7 @@ func assemble_shell(parts: Dictionary) -> void:
 		var part: Dictionary = parts[id]
 		var source := library.find_child(part.mesh, true, false) as MeshInstance3D
 		var mesh := source.mesh
+		mesh.set_meta("atlas", part.mesh)
 		var shape := mesh.create_trimesh_shape() if part.collision else null
 		spawn(id, vector(part.position), mesh, Color.WHITE, shape)
 	library.free()

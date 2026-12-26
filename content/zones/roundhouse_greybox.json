@@ -9,7 +9,7 @@
       "position": [
         5,
         0.9,
-        6
+        9.1
       ],
       "size": [
         1,
@@ -22,7 +22,7 @@
       "position": [
         -5,
         0.25,
-        6
+        9
       ],
       "size": [
         2,
@@ -48,8 +48,8 @@
   "ticket": {
     "position": [
       3,
-      1.05,
-      4
+      0.75,
+      9.1
     ],
     "height": 1.5,
     "radius": 0.45,
@@ -142,6 +142,15 @@
         0
       ],
       "collision": true
+    },
+    "BoilerValves": {
+      "mesh": "Manifold",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "collision": true
     }
   },
   "dust": [
@@ -160,5 +169,10 @@
       4,
       0
     ]
+  ],
+  "proxy": [
+    12.8,
+    0,
+    -1.35
   ]
 }

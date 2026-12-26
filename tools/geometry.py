@@ -86,11 +86,20 @@ def finish(name):
         width,height = map(max,zip(*coords))
         for i,xy in zip(poly.loop_indices,coords):
             uv.data[i].uv = xy
+        # One continuous floor projection prevents independent denoising of
+        # radial strips. Inset the wet pit so it cannot bleed onto the apron.
+        if name == "Apron" and mat in ("Concrete","Wet"):
+            factor = .94 if mat == "Wet" else 1
+            for i,p in zip(poly.loop_indices,pts):
+                lm.data[i].uv = (.375+p.x*factor*.0123, .5+p.y*factor*.0123)
+            continue
         islands.append((height,width,poly.index,coords))
     # Pack planar face bounds into disjoint shelves, preserving metric aspect.
     pad = .15
     span = max(max(w for h,w,i,c in islands)+2*pad,
                sum((w+2*pad)*(h+2*pad) for h,w,i,c in islands)**.5)
+    if name == "Apron":
+        span *= .5
     x=y=row=0
     packed = []
     for h,w,index,coords in sorted(islands,reverse=True):
@@ -100,10 +109,11 @@ def finish(name):
         packed.append((x+pad,y+pad,index,coords))
         row = max(row,h+2*pad)
         x += w+2*pad
-    scale = max(span,y+row)
+    offset = .75 if name == "Apron" else 0
+    scale = max(span/(1-offset),y+row)
     for a,b,index,coords in packed:
         for i,(u,v) in zip(mesh.polygons[index].loop_indices,coords):
-            lm.data[i].uv = ((a+u)/scale,(b+v)/scale)
+            lm.data[i].uv = (offset+(a+u)/scale,(b+v)/scale)
     verts.clear()
     faces.clear()
     mats.clear()

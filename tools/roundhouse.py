@@ -5,8 +5,12 @@ from math import pi, atan2
 from random import Random
 sys.path.insert(0,str(Path(__file__).parent))
 from geometry import *
+sys.path.insert(0,str(Path.cwd()/"assets/props"))
+import ironwork
 
 rng = Random(6)
+paint("Stencil","cea339")
+paint("Warning","deab45")
 paint("Concrete","897966")
 paint("Stone","b29c7e")
 paint("Brick","944939")
@@ -78,7 +82,7 @@ finish("Apron")
 for j in range(32):
     a = rng.uniform(-5,5)
     b = rng.choice([-1,1])*rng.uniform(2.1,5.3)
-    p = Vector((a,-.144+j*.0005,b))
+    p = Vector((a,-.156+j*.0003,b))
     ring = [p+Vector((cos(i*tau/30)*1.45,0,sin(i*tau/30)*.62))*rng.uniform(.7,1.15) for i in range(30)]
     for v,w in zip(ring,ring[1:]+ring[:1]):
         face("Oil",[p,w,v])
@@ -129,6 +133,7 @@ for s in [-1,1]:
         length = rng.choice([.55,1.1,2,4.8])
         z = 5-length/2
         box("Timber",(j*.8-13.6,9.5-.15*z,s*z),(.65,.12,length),Matrix.Rotation(.15*s,3,'X'))
+ironwork.brackets()
 finish("Trusses")
 
 # Deck, ties, rail profiles.
@@ -140,12 +145,7 @@ for s in [-1,1]:
     box("Rust",(0,.015,s*1.59),(15,.05,.08))
 finish("Track")
 
-def digit(p,u,v):
-    for h in [-1,0,1]:
-        beam("Letter",p+h*v-u*.61,p+h*v+u*.61,u.length*.28)
-    beam("Letter",p-u*.56-v,p-u*.56+v,u.length*.28)
-    beam("Letter",p+u*.56-v,p+u*.56,u.length*.28)
-
+ironwork.fittings()
 from steam_loco import add_engine
 add_engine(Path(sys.argv[sys.argv.index("--")+1]).resolve())
 
@@ -165,8 +165,7 @@ for s in [-1,1]:
             tube("Steel",(5.4,y,z*s),X,.08,.047,8)
     beam("Truss",(5.32,.16,s*.12),(5.32,3.86,s*3.3),.15)
 box("Truss",(5.22,4.15,0),(.65,.22,8.2))
-box("Iron",(5.26,4.61,0),(.07,.77,1.2))
-digit(Vector((5.34,4.61,0)),Z*.3,-Y*.3)
+ironwork.shed()
 finish("Shed")
 bpy.ops.export_scene.gltf(filepath=str(Path.cwd()/"src/architecture/depot.glb"),
                           export_format="GLB", export_yup=True, export_texcoords=True)
