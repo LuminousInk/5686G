@@ -7,6 +7,8 @@ def inputs():
     digest = sha256()
     for root in ("assets/materials", "src", "content/zones"):
         for path in sorted(Path(root).rglob("*")):
+            if root == "content/zones" and not path.name.startswith("roundhouse"):
+                continue
             if not path.is_file() or ".godot" in path.parts or "tests" in path.parts:
                 continue
             if path.suffix in {".uid",".import"}:

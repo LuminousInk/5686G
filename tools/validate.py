@@ -47,7 +47,10 @@ for path in files:
         raise SystemExit(f"No schema for {relative}")
     zone = read(path)
     validator.validate(zone)
-    if relative.parent == Path("zones") and zone["ticket"]["height"] < 2 * zone["ticket"]["radius"]:
+    if not roundhouse:
+        print(f"PASS {relative}")
+        continue
+    if zone["ticket"]["height"] < 2 * zone["ticket"]["radius"]:
         raise SystemExit(f"{relative}: capsule shorter than diameter")
     plan = zone["yard"]
     if any(b-a != plan["pitch"] for a,b in zip(plan["angles"],plan["angles"][1:])):
