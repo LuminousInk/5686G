@@ -41,7 +41,7 @@ static func run(game, check: Callable) -> void:
 	game.player.camera.rotation.x = 0
 	await game.get_tree().physics_frame
 	check.call(not game.interact() and game.bag.count("ammo")==32 and game.looted.has("locker"),"no duplicate locker loot after load")
-	check.call(game.audio.counts.get("combat.gunshot")==4 and game.audio.counts.get("trade.cap")==4 and game.audio.counts.get("build.snap")==8 and game.audio.unresolved.has("combat.reload"),"silent SFX hooks")
+	check.call(game.audio.counts.get("combat.gunshot")==4 and game.audio.counts.get("trade.cap")==4 and game.audio.counts.get("build.snap")==8 and game.audio.unresolved.has("combat.reload") and game.audio.synthesized.has("combat.reload"),"SFX hooks retain missing-asset diagnostics with original fallback")
 	game.player.position = Vector3(26,.003,0)
 	check.call(game.interact() and game.destination.boxes.has("I20Asphalt") and game.destination.player.size()==3,"I-20 metadata gate")
 	game.player.position = Vector3(14,.003,5)

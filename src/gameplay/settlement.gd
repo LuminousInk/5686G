@@ -146,16 +146,16 @@ func preview(commit := false) -> bool:
 	var hit: Dictionary = game.ray(eye.global_position,eye.global_position-eye.global_basis.z*8,[game.player.get_rid()])
 	var id: String = IDS[selected]
 	var price: Dictionary = specs[id].cost
-	hint = "BUILD   " + specs[id].name
+	hint = specs[id].name+"\n"
 	for key in price:
-		hint += "   %s %d/%d" % [key.capitalize(),game.bag.count(key),price[key]]
+		hint += "%s %d/%d   " % [key.capitalize(),game.bag.count(key),price[key]]
 	ghost.visible = not hit.is_empty() and hit.collider.name == &"DepotYard"
 	if not ghost.visible:
-		hint += "   •   Aim at ground"
+		hint += "\nAim at ground"
 		return false
 	var point: Vector3 = hit.position.round()
 	var problem := site(id,point)
-	hint += "   •   "+(problem if problem else "Click to place")
+	hint += "\n"+(problem if problem else "Click to place")
 	ghost.mesh.size = size_of(id)
 	ghost.position = point+Vector3.UP*size_of(id).y*.5
 	ghost.material_override.albedo_color = Color("7effbc82") if not problem else Color("ff584b82")

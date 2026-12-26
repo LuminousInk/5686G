@@ -37,6 +37,8 @@ if [[ ${1:-} == world ]]; then
     exit 0
 fi
 for shot in "${shots[@]}"; do
+    # The corridor views run as their own pass below.
+    if [[ $shot == world ]]; then continue; fi
     if [[ $shot == i35_drive ]]; then
         grep -Fq "i35_drive.png mean=" "$log"
         test -s "$QA_DIR/i35_drive.png"

@@ -67,37 +67,21 @@ func open(index: int) -> void:
 		return
 	game.yard.select(-1)
 	tab = posmod(index,TABS.size())
-	var tabs := PackedStringArray()
-	for i in TABS.size():
-		tabs.append(("[ %s ]" if i==tab else "%s") % TABS[i])
-	var lines := PackedStringArray(["FIELD PAD     /     ROUNDHOUSE","   ".join(tabs),""])
-	match tab:
-		0:
-			lines.append("%s   %d/%d   ·   %d reserve   ·   %d caps" % [game.weapon.name,game.rounds,game.armory.capacity(),game.bag.count(game.weapon.ammo_id),game.bag.count("caps")])
-			lines.append("1–5   Switch weapon after closing")
-			for id in junk:
-				lines.append(items[id].name+"   /   unsorted")
-			lines.append("Food %d    Water %d" % [game.bag.count("food"),game.bag.count("water")])
-		1:
-			for id in InventoryState.RESOURCES:
-				lines.append("%s      %d" % [id.capitalize(),game.bag.count(id)])
-		2:
-			var stats = game.progress
-			lines.append("Level %d    •    %d XP    •    %d points" % [stats.level(),stats.xp,stats.points()])
-			var ids: Array = stats.catalog.keys()
-			cursor = posmod(cursor,ids.size())
-			for i in range(cursor/6*6,cursor/6*6+6):
-				if i>=ids.size():
-					break
-				var perk: Dictionary = stats.catalog[ids[i]]
-				lines.append("%s %s     Lv %d    %s +%d   %s" % [">" if i==cursor else "",perk.name,perk.level,perk.effect.capitalize(),perk.amount,"Owned" if ids[i] in stats.perks else ""])
-			lines.append("Up / Down   Browse     Enter   Unlock")
-		3:
-			lines.append("No. 6   /   "+str(game.ticket.quest.stage).capitalize())
-	if tab<2:
-		lines.append("X   Scrap junk      H   Eat      J   Drink")
-	lines.append("\nQ / E    Change tab       Tab    Close")
-	game.modal = "\n".join(lines)
+	cursor = posmod(cursor,row_count())
+	game.modal = "FIELD PAD / "+TABS[tab]
+
+
+func row_count() -> int:
+	return [game.armory.weapons.size()+2+junk.size(),InventoryState.RESOURCES.size(),game.progress.catalog.size(),1][tab]
+
+
+# Equip a listed weapon or use the selected supply.
+func use_row() -> void:
+	var arms: int = game.armory.weapons.size()
+	if cursor<arms:
+		game.armory.equip(cursor)
+	elif cursor<arms+2:
+		game.consume(["food","water"][cursor-arms])
 
 
 func input_key(key: int) -> void:
@@ -106,12 +90,18 @@ func input_key(key: int) -> void:
 			tab = -1
 			game.modal = ""
 			return
-		KEY_Q: tab -= 1
-		KEY_E: tab += 1
+		KEY_Q,KEY_LEFT:
+			tab -= 1
+			cursor = 0
+		KEY_E,KEY_RIGHT:
+			tab += 1
+			cursor = 0
 		KEY_UP: cursor -= 1
 		KEY_DOWN: cursor += 1
 		KEY_ENTER:
-			if tab==2:
+			if tab==0:
+				use_row()
+			elif tab==2:
 				game.pick_perk(game.progress.catalog.keys()[cursor])
 		KEY_X: scrap_junk()
 		KEY_H: game.consume("food")
