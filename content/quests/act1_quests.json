@@ -1,0 +1,522 @@
+{
+  "schema_version": "0.1.0-draft",
+  "status": "pending_exact_foundation_adapter",
+  "quest_namespace": "act1",
+  "playable_origin": "roundhouse",
+  "faction_ids_draft": [
+    "roundhouse",
+    "lone_star",
+    "palo_pinto_ranch"
+  ],
+  "flag_defaults": "false",
+  "reward_semantics": "caps nonnegative integer; reputation signed deltas; only transition mechanic grants rewards; apply atomic and idempotent by transition id and current stage; terminal stages immutable; no direct inventory mutation from dialogue",
+  "automatic_world_events": [
+    "dealer_unlock",
+    "scout_unlock"
+  ],
+  "quests": [
+    {
+      "id": "act1_pilot_light",
+      "title": "A Light in the Roundhouse",
+      "giver_id": "ticket",
+      "initial_stage": "available",
+      "terminal_stages": [
+        "clinic_priority",
+        "freight_priority",
+        "shared_schedule"
+      ],
+      "prerequisites": [],
+      "stages": [
+        {
+          "id": "available",
+          "objective": "Speak to Ticket at the Roundhouse."
+        },
+        {
+          "id": "inspect",
+          "objective": "Find the Locomotive No. 6 maintenance tag in the Roundhouse and check the fictional pilot-light status marker."
+        },
+        {
+          "id": "report",
+          "objective": "Return to Ticket with the maintenance tag."
+        },
+        {
+          "id": "clinic_priority",
+          "objective": "Roundhouse clinic given first access to auxiliary power."
+        },
+        {
+          "id": "freight_priority",
+          "objective": "Freight work given first access to auxiliary power."
+        },
+        {
+          "id": "shared_schedule",
+          "objective": "A fair rotation agreed, with less immediate output."
+        }
+      ],
+      "transitions": [
+        {
+          "id": "pilot_accept",
+          "from": "available",
+          "to": "inspect",
+          "trigger": {
+            "kind": "dialogue",
+            "actor_id": "ticket",
+            "cue": "accept"
+          },
+          "requires": [],
+          "set_flags": [
+            "pilot_light_job_taken"
+          ],
+          "reward": {
+            "caps": 0,
+            "reputation": {}
+          },
+          "terminal": false,
+          "choice_id": null,
+          "summary": "Ticket entrusts the player with the maintenance report."
+        },
+        {
+          "id": "pilot_tag_found",
+          "from": "inspect",
+          "to": "report",
+          "trigger": {
+            "kind": "world_event",
+            "actor_id": "world",
+            "cue": null
+          },
+          "requires": [],
+          "set_flags": [
+            "locomotive6_status_reported"
+          ],
+          "reward": {
+            "caps": 0,
+            "reputation": {}
+          },
+          "terminal": false,
+          "choice_id": null,
+          "summary": "Read the fictional in-game status marker at Locomotive No. 6. No real locomotive procedure."
+        },
+        {
+          "id": "pilot_clinic",
+          "from": "report",
+          "to": "clinic_priority",
+          "trigger": {
+            "kind": "dialogue",
+            "actor_id": "ticket",
+            "cue": "clinic"
+          },
+          "requires": [],
+          "set_flags": [
+            "pilot_light_resolved",
+            "clinic_priority_promised"
+          ],
+          "reward": {
+            "caps": 25,
+            "reputation": {
+              "roundhouse": 3,
+              "lone_star": -1
+            }
+          },
+          "terminal": true,
+          "choice_id": "clinic",
+          "summary": "Clinic keeps its lights first; less freight available."
+        },
+        {
+          "id": "pilot_freight",
+          "from": "report",
+          "to": "freight_priority",
+          "trigger": {
+            "kind": "dialogue",
+            "actor_id": "ticket",
+            "cue": "freight"
+          },
+          "requires": [],
+          "set_flags": [
+            "pilot_light_resolved",
+            "freight_priority_promised"
+          ],
+          "reward": {
+            "caps": 40,
+            "reputation": {
+              "roundhouse": -1,
+              "lone_star": 3
+            }
+          },
+          "terminal": true,
+          "choice_id": "freight",
+          "summary": "Freight charter takes priority; clinic must make do."
+        },
+        {
+          "id": "pilot_share",
+          "from": "report",
+          "to": "shared_schedule",
+          "trigger": {
+            "kind": "dialogue",
+            "actor_id": "ticket",
+            "cue": "share"
+          },
+          "requires": [],
+          "set_flags": [
+            "pilot_light_resolved",
+            "shared_schedule_promised"
+          ],
+          "reward": {
+            "caps": 30,
+            "reputation": {
+              "roundhouse": 1,
+              "lone_star": 1
+            }
+          },
+          "terminal": true,
+          "choice_id": "share",
+          "summary": "Rotation protects both, but rewards less output."
+        }
+      ]
+    },
+    {
+      "id": "act1_brazos_rumors",
+      "title": "Weight of a Word",
+      "giver_id": "dealer",
+      "initial_stage": "locked",
+      "terminal_stages": [
+        "open_record",
+        "rail_record",
+        "private_record"
+      ],
+      "prerequisites": [
+        "pilot_light_resolved"
+      ],
+      "stages": [
+        {
+          "id": "locked",
+          "objective": "Settle Ticket's maintenance dispute."
+        },
+        {
+          "id": "available",
+          "objective": "Find the Dealer in Roundhouse."
+        },
+        {
+          "id": "weigh",
+          "objective": "Decide who should receive the unverified Brazos Scorch report."
+        },
+        {
+          "id": "open_record",
+          "objective": "Unverified report entered in the public ledger."
+        },
+        {
+          "id": "rail_record",
+          "objective": "Report entrusted to the Lone Star freight clerk."
+        },
+        {
+          "id": "private_record",
+          "objective": "Report left sealed with the Dealer pending corroboration."
+        }
+      ],
+      "transitions": [
+        {
+          "id": "dealer_unlock",
+          "from": "locked",
+          "to": "available",
+          "trigger": {
+            "kind": "world_event",
+            "actor_id": "world",
+            "cue": null
+          },
+          "requires": [
+            "pilot_light_resolved"
+          ],
+          "set_flags": [],
+          "reward": {
+            "caps": 0,
+            "reputation": {}
+          },
+          "terminal": false,
+          "choice_id": null,
+          "summary": "Unlocked automatically after the starter terminal stage."
+        },
+        {
+          "id": "dealer_accept",
+          "from": "available",
+          "to": "weigh",
+          "trigger": {
+            "kind": "dialogue",
+            "actor_id": "dealer",
+            "cue": "accept"
+          },
+          "requires": [],
+          "set_flags": [
+            "dealer_intel_heard"
+          ],
+          "reward": {
+            "caps": 0,
+            "reputation": {}
+          },
+          "terminal": false,
+          "choice_id": null,
+          "summary": "Dealer shares conflicting testimony, not confirmed threat intel."
+        },
+        {
+          "id": "dealer_open",
+          "from": "weigh",
+          "to": "open_record",
+          "trigger": {
+            "kind": "dialogue",
+            "actor_id": "dealer",
+            "cue": "open_record"
+          },
+          "requires": [],
+          "set_flags": [
+            "dealer_deal_resolved",
+            "brazos_report_public"
+          ],
+          "reward": {
+            "caps": 20,
+            "reputation": {
+              "roundhouse": 2,
+              "lone_star": -1
+            }
+          },
+          "terminal": true,
+          "choice_id": "public",
+          "summary": "Mark rumor as unverified in public ledger."
+        },
+        {
+          "id": "dealer_rail",
+          "from": "weigh",
+          "to": "rail_record",
+          "trigger": {
+            "kind": "dialogue",
+            "actor_id": "dealer",
+            "cue": "rail_record"
+          },
+          "requires": [],
+          "set_flags": [
+            "dealer_deal_resolved",
+            "brazos_report_rail"
+          ],
+          "reward": {
+            "caps": 35,
+            "reputation": {
+              "roundhouse": -1,
+              "lone_star": 2
+            }
+          },
+          "terminal": true,
+          "choice_id": "rail",
+          "summary": "Freight clerk gets private lead, risks exclusion."
+        },
+        {
+          "id": "dealer_private",
+          "from": "weigh",
+          "to": "private_record",
+          "trigger": {
+            "kind": "dialogue",
+            "actor_id": "dealer",
+            "cue": "private_record"
+          },
+          "requires": [],
+          "set_flags": [
+            "dealer_deal_resolved",
+            "brazos_report_sealed"
+          ],
+          "reward": {
+            "caps": 10,
+            "reputation": {
+              "roundhouse": 1,
+              "lone_star": 0
+            }
+          },
+          "terminal": true,
+          "choice_id": "sealed",
+          "summary": "Defer publication until corroboration; smaller reward."
+        }
+      ]
+    },
+    {
+      "id": "act1_ranch_scout",
+      "title": "What the Wind Knows",
+      "giver_id": "palo_pinto_scout",
+      "initial_stage": "locked",
+      "terminal_stages": [
+        "ranch_copy",
+        "roundhouse_copy",
+        "joint_copy"
+      ],
+      "prerequisites": [
+        "dealer_deal_resolved"
+      ],
+      "stages": [
+        {
+          "id": "locked",
+          "objective": "Resolve the Dealer's report."
+        },
+        {
+          "id": "available",
+          "objective": "Speak to the Palo Pinto Ranch scout at the Roundhouse."
+        },
+        {
+          "id": "survey",
+          "objective": "Read the scout's marked trail register at the Roundhouse outbound noticeboard."
+        },
+        {
+          "id": "report",
+          "objective": "Return to the scout and decide how to share the route report."
+        },
+        {
+          "id": "ranch_copy",
+          "objective": "Ranch retains first copy of the route report."
+        },
+        {
+          "id": "roundhouse_copy",
+          "objective": "Roundhouse receives the first copy."
+        },
+        {
+          "id": "joint_copy",
+          "objective": "Both parties share a provisional report."
+        }
+      ],
+      "transitions": [
+        {
+          "id": "scout_unlock",
+          "from": "locked",
+          "to": "available",
+          "trigger": {
+            "kind": "world_event",
+            "actor_id": "world",
+            "cue": null
+          },
+          "requires": [
+            "dealer_deal_resolved"
+          ],
+          "set_flags": [],
+          "reward": {
+            "caps": 0,
+            "reputation": {}
+          },
+          "terminal": false,
+          "choice_id": null,
+          "summary": "Automatically opens following Dealer choice."
+        },
+        {
+          "id": "scout_accept",
+          "from": "available",
+          "to": "survey",
+          "trigger": {
+            "kind": "dialogue",
+            "actor_id": "palo_pinto_scout",
+            "cue": "accept"
+          },
+          "requires": [],
+          "set_flags": [
+            "scout_job_taken"
+          ],
+          "reward": {
+            "caps": 0,
+            "reputation": {}
+          },
+          "terminal": false,
+          "choice_id": null,
+          "summary": "Scout requests the outbound register's evidence; no new spawn."
+        },
+        {
+          "id": "scout_register_read",
+          "from": "survey",
+          "to": "report",
+          "trigger": {
+            "kind": "world_event",
+            "actor_id": "world",
+            "cue": null
+          },
+          "requires": [],
+          "set_flags": [
+            "ranch_register_checked"
+          ],
+          "reward": {
+            "caps": 0,
+            "reputation": {}
+          },
+          "terminal": false,
+          "choice_id": null,
+          "summary": "Read a marked fictional route register near the outbound noticeboard; placement integration pending."
+        },
+        {
+          "id": "scout_ranch",
+          "from": "report",
+          "to": "ranch_copy",
+          "trigger": {
+            "kind": "dialogue",
+            "actor_id": "palo_pinto_scout",
+            "cue": "ranch"
+          },
+          "requires": [],
+          "set_flags": [
+            "ranch_report_resolved",
+            "report_ranch_first",
+            "act1_complete"
+          ],
+          "reward": {
+            "caps": 25,
+            "reputation": {
+              "roundhouse": -1,
+              "palo_pinto_ranch": 3
+            }
+          },
+          "terminal": true,
+          "choice_id": "ranch_first",
+          "summary": "Ranch gains first chance to review; Roundhouse waits."
+        },
+        {
+          "id": "scout_roundhouse",
+          "from": "report",
+          "to": "roundhouse_copy",
+          "trigger": {
+            "kind": "dialogue",
+            "actor_id": "palo_pinto_scout",
+            "cue": "roundhouse"
+          },
+          "requires": [],
+          "set_flags": [
+            "ranch_report_resolved",
+            "report_roundhouse_first",
+            "act1_complete"
+          ],
+          "reward": {
+            "caps": 40,
+            "reputation": {
+              "roundhouse": 3,
+              "palo_pinto_ranch": -1
+            }
+          },
+          "terminal": true,
+          "choice_id": "roundhouse_first",
+          "summary": "Roundhouse takes priority; Ranch feels exposed."
+        },
+        {
+          "id": "scout_joint",
+          "from": "report",
+          "to": "joint_copy",
+          "trigger": {
+            "kind": "dialogue",
+            "actor_id": "palo_pinto_scout",
+            "cue": "joint"
+          },
+          "requires": [],
+          "set_flags": [
+            "ranch_report_resolved",
+            "report_joint_copy",
+            "act1_complete"
+          ],
+          "reward": {
+            "caps": 30,
+            "reputation": {
+              "roundhouse": 1,
+              "palo_pinto_ranch": 1
+            }
+          },
+          "terminal": true,
+          "choice_id": "joint",
+          "summary": "Both parties share caveated report; modest rewards."
+        }
+      ]
+    }
+  ]
+}

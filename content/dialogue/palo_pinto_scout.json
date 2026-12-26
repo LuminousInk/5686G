@@ -1,0 +1,118 @@
+{
+  "schema_version": "0.1.0-draft",
+  "npc_id": "palo_pinto_scout",
+  "entry_cue": "start",
+  "quest_id": "act1_ranch_scout",
+  "source_sha256": "cc02c136a5e96a415ebdf8389b5e1493d2b8a9fd669cf8e725ce6c9041036663",
+  "cues": [
+    {
+      "id": "start",
+      "lines": [
+        "Scout: Palo Pinto Ranch sent me to the Roundhouse, not to sell tickets. What did you need?",
+        "- Ask about the marked trail register [if Act1Narrative.can_apply(\"scout_accept\") /] => offer",
+        "- Share the checked register [if Act1Narrative.can_apply(\"scout_ranch\") /] => report",
+        "- Ask where to check [if Act1Narrative.is_stage(\"act1_ranch_scout\", \"survey\") /] => waiting",
+        "- Ask about the agreement [if Act1Narrative.has_flag(\"ranch_report_resolved\") /] => aftermath",
+        "- Ask about Palo Pinto Ranch => ranch_info",
+        "- Leave => END"
+      ]
+    },
+    {
+      "id": "ranch_info",
+      "lines": [
+        "Scout: West of the Brazos, water and shade count more than a flashy sign. Folks keep their word there, because the land remembers when they don't.",
+        "Scout: Roundhouse is where you start. Whatever comes next, earn your way.",
+        "=> start"
+      ]
+    },
+    {
+      "id": "offer",
+      "lines": [
+        "Scout: Somebody copied a trail report into the outbound register. It doesn't match what I remember. Read that marked register at the noticeboard and bring me its account.",
+        "Scout: Don't promise anyone the route is safe. A record's only as good as the last person who checked it.",
+        "- I'll read the register => accept",
+        "- Maybe later => END"
+      ]
+    },
+    {
+      "id": "accept",
+      "lines": [
+        "$> Act1Narrative.apply(\"scout_accept\")",
+        "Scout: The outbound noticeboard. Look for my marked entry. No need to leave the Roundhouse for this one.",
+        "=> END"
+      ]
+    },
+    {
+      "id": "waiting",
+      "lines": [
+        "Scout: The marked entry at the outbound noticeboard is what I need. Read it and bring the account back.",
+        "=> END"
+      ]
+    },
+    {
+      "id": "report",
+      "lines": [
+        "Scout: That's what I needed. We know where the accounts disagree, not which one is true.",
+        "Scout: Ranch wants the first copy to check its own claim. Roundhouse wants the same. We can also send both the same provisional report.",
+        "- Ranch gets first review. => ranch",
+        "- Roundhouse gets first review. => roundhouse",
+        "- Both get a provisional copy. Mark the disagreement. => joint",
+        "- Let me think. => END"
+      ]
+    },
+    {
+      "id": "ranch",
+      "lines": [
+        "$> Act1Narrative.apply(\"scout_ranch\")",
+        "Scout: Twenty-five caps. The Ranch will appreciate the chance to answer before the story travels.",
+        "=> END"
+      ]
+    },
+    {
+      "id": "roundhouse",
+      "lines": [
+        "$> Act1Narrative.apply(\"scout_roundhouse\")",
+        "Scout: Forty caps, from the Roundhouse's account. I'll be the one explaining why the Ranch comes second.",
+        "=> END"
+      ]
+    },
+    {
+      "id": "joint",
+      "lines": [
+        "$> Act1Narrative.apply(\"scout_joint\")",
+        "Scout: Thirty caps. Two copies, same caveats. A little less room for either side to pretend it heard something different.",
+        "=> END"
+      ]
+    },
+    {
+      "id": "aftermath",
+      "lines": [
+        "if Act1Narrative.has_flag(\"report_ranch_first\")",
+        "\tScout: The Ranch has its copy. Roundhouse will see the same report after that review.",
+        "elif Act1Narrative.has_flag(\"report_roundhouse_first\")",
+        "\tScout: Roundhouse took first review. The Ranch still deserves a fair hearing.",
+        "else",
+        "\tScout: Both copies went out with the uncertainty written right there on them.",
+        "=> END"
+      ]
+    }
+  ],
+  "event_cues": [
+    {
+      "cue": "accept",
+      "transition_id": "scout_accept"
+    },
+    {
+      "cue": "ranch",
+      "transition_id": "scout_ranch"
+    },
+    {
+      "cue": "roundhouse",
+      "transition_id": "scout_roundhouse"
+    },
+    {
+      "cue": "joint",
+      "transition_id": "scout_joint"
+    }
+  ]
+}

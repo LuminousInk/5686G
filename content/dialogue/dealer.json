@@ -1,0 +1,109 @@
+{
+  "schema_version": "0.1.0-draft",
+  "npc_id": "dealer",
+  "entry_cue": "start",
+  "quest_id": "act1_brazos_rumors",
+  "source_sha256": "e4e67ec4a14903c1ed6541e636927bc6b82a5532c16935900fba945487c91ae0",
+  "cues": [
+    {
+      "id": "start",
+      "lines": [
+        "Dealer: You can learn a lot from a man by what he won't put on the table.",
+        "- Ask about the Brazos Scorch report [if Act1Narrative.can_apply(\"dealer_accept\") /] => offer",
+        "- Decide where to send the report [if Act1Narrative.can_apply(\"dealer_open\") /] => weigh",
+        "- Ask about the published report [if Act1Narrative.has_flag(\"dealer_deal_resolved\") /] => aftermath",
+        "- Why the tension here? => tension",
+        "- Leave => END"
+      ]
+    },
+    {
+      "id": "tension",
+      "lines": [
+        "Dealer: Lone Star wants a dependable rail line. Roundhouse wants a roof that isn't owned by a freight charter.",
+        "Dealer: Same tracks. Different destinations.",
+        "=> start"
+      ]
+    },
+    {
+      "id": "offer",
+      "lines": [
+        "Dealer: A driver swears the Brazos Scorch took a waybill. Another swears the driver sold it himself. I've got neither signature nor witness willing to stand up in daylight.",
+        "Dealer: Call it what it is. A report, not proof.",
+        "- Let me hear the details => accept",
+        "- Keep your cards => END"
+      ]
+    },
+    {
+      "id": "accept",
+      "lines": [
+        "$> Act1Narrative.apply(\"dealer_accept\")",
+        "Dealer: Three options. Open record, the rail clerk's file, or my sealed drawer. Which costs us the least trust?",
+        "=> weigh"
+      ]
+    },
+    {
+      "id": "weigh",
+      "lines": [
+        "Dealer: A public note keeps everyone informed, but rumor spreads. The rail clerk can check waybills, but might keep the conclusion. Or I can keep it sealed until a second account arrives.",
+        "- Put it in the public ledger, clearly marked unverified. => open_record",
+        "- Give it to the Lone Star freight clerk privately. => rail_record",
+        "- Keep it sealed until somebody corroborates it. => private_record",
+        "- Not yet. => END"
+      ]
+    },
+    {
+      "id": "open_record",
+      "lines": [
+        "$> Act1Narrative.apply(\"dealer_open\")",
+        "Dealer: Twenty caps. I hope the word unverified stays on the paper after it changes hands.",
+        "=> END"
+      ]
+    },
+    {
+      "id": "rail_record",
+      "lines": [
+        "$> Act1Narrative.apply(\"dealer_rail\")",
+        "Dealer: Thirty-five caps from the clerk. He owes the rest of us an answer when he has one.",
+        "=> END"
+      ]
+    },
+    {
+      "id": "private_record",
+      "lines": [
+        "$> Act1Narrative.apply(\"dealer_private\")",
+        "Dealer: Ten caps. Truth is expensive when nobody pays you for waiting.",
+        "=> END"
+      ]
+    },
+    {
+      "id": "aftermath",
+      "lines": [
+        "if Act1Narrative.has_flag(\"brazos_report_public\")",
+        "\tDealer: The note's up, marked unverified. A useful distinction, if folks bother reading it.",
+        "elif Act1Narrative.has_flag(\"brazos_report_rail\")",
+        "\tDealer: The rail clerk has the paper. Now we wait for him to share what he finds.",
+        "else",
+        "\tDealer: It's still sealed. No second account worth signing yet.",
+        "=> END"
+      ]
+    }
+  ],
+  "event_cues": [
+    {
+      "cue": "accept",
+      "transition_id": "dealer_accept"
+    },
+    {
+      "cue": "open_record",
+      "transition_id": "dealer_open"
+    },
+    {
+      "cue": "rail_record",
+      "transition_id": "dealer_rail"
+    },
+    {
+      "cue": "private_record",
+      "transition_id": "dealer_private"
+    }
+  ]
+}

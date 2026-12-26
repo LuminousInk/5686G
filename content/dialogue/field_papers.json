@@ -1,0 +1,34 @@
+{
+  "schema_version": "0.1.0-draft",
+  "status": "pending_exact_foundation_placement",
+  "papers": [
+    {
+      "id": "webb_airfield_plaque",
+      "title": "Webb Airfield Plaque",
+      "placement_hint": "webb_airfield_plaque; referenced setting, no new origin",
+      "text": "WEBB AIRFIELD. This field served crews who learned to leave a place ready for the next arrival. The letters have weathered; that obligation hasn't. Keep the landing grounds clear. Bring your own water. Leave a little for the next traveler.",
+      "fictional": true
+    },
+    {
+      "id": "roundhouse_maintenance_log",
+      "title": "Roundhouse Maintenance Log",
+      "placement_hint": "roundhouse_locomotive6_maintenance_tag",
+      "text": "No. 6: status marker checked. Request for auxiliary service sent to Ticket. Clinic and freight both claim first access. Report the marker; do not touch the machinery. Ticket to record a first-use decision on the board.",
+      "fictional": true
+    },
+    {
+      "id": "shed9_warning",
+      "title": "Shed 9 Warning Notice",
+      "placement_hint": "roundhouse_shed9_notice",
+      "text": "SHED 9 CLOSED. The roof has been judged unsound. Do not enter, even for salvage. Missing stock is replaceable; a missing neighbor isn't. Report loose siding to the quartermaster.",
+      "fictional": true
+    },
+    {
+      "id": "brazos_waybill_note",
+      "title": "A Note on the Brazos Waybill",
+      "placement_hint": "roundhouse_dealer_ledger",
+      "text": "Two accounts, neither signed. One names the Brazos Scorch; the other disputes the driver. No settlement or freight clerk may turn that uncertainty into fact by copying only the first sentence. Preserve both accounts.",
+      "fictional": true
+    }
+  ]
+}

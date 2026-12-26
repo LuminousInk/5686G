@@ -1,0 +1,525 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Act I dialogue manifest draft",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0-draft"
+    },
+    "status": {
+      "const": "pending_exact_foundation_adapter"
+    },
+    "dialogue_manager": {
+      "const": "4.x"
+    },
+    "godot_minimum": {
+      "const": "4.6"
+    },
+    "state_context": {
+      "const": "Act1Narrative"
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "adapter_contract": {
+      "type": "object",
+      "properties": {
+        "can_apply": {
+          "type": "object",
+          "properties": {
+            "args": {
+              "const": [
+                "transition_id"
+              ]
+            },
+            "returns": {
+              "const": "bool"
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "args",
+            "returns",
+            "description"
+          ],
+          "additionalProperties": false
+        },
+        "apply": {
+          "type": "object",
+          "properties": {
+            "args": {
+              "const": [
+                "transition_id"
+              ]
+            },
+            "returns": {
+              "const": "bool"
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "args",
+            "returns",
+            "description"
+          ],
+          "additionalProperties": false
+        },
+        "is_stage": {
+          "type": "object",
+          "properties": {
+            "args": {
+              "const": [
+                "quest_id",
+                "stage_id"
+              ]
+            },
+            "returns": {
+              "const": "bool"
+            }
+          },
+          "required": [
+            "args",
+            "returns"
+          ],
+          "additionalProperties": false
+        },
+        "has_flag": {
+          "type": "object",
+          "properties": {
+            "args": {
+              "const": [
+                "flag"
+              ]
+            },
+            "returns": {
+              "const": "bool"
+            }
+          },
+          "required": [
+            "args",
+            "returns"
+          ],
+          "additionalProperties": false
+        },
+        "request_trade": {
+          "type": "object",
+          "properties": {
+            "args": {
+              "const": [
+                "npc_id"
+              ]
+            },
+            "returns": {
+              "const": "void"
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "args",
+            "returns",
+            "description"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "can_apply",
+        "apply",
+        "is_stage",
+        "has_flag",
+        "request_trade"
+      ],
+      "additionalProperties": false
+    },
+    "dialogues": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "object",
+          "properties": {
+            "npc_id": {
+              "const": "ticket"
+            },
+            "file": {
+              "const": "ticket.dialogue"
+            },
+            "entry_cue": {
+              "const": "start"
+            },
+            "quest_id": {
+              "const": "act1_pilot_light"
+            },
+            "display_name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "cues": {
+              "const": [
+                "start",
+                "offer",
+                "accept",
+                "waiting",
+                "report",
+                "clinic",
+                "freight",
+                "share",
+                "aftermath",
+                "shop"
+              ]
+            },
+            "event_cues": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "cue": {
+                      "const": "accept"
+                    },
+                    "transition_id": {
+                      "const": "pilot_accept"
+                    }
+                  },
+                  "required": [
+                    "cue",
+                    "transition_id"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "cue": {
+                      "const": "clinic"
+                    },
+                    "transition_id": {
+                      "const": "pilot_clinic"
+                    }
+                  },
+                  "required": [
+                    "cue",
+                    "transition_id"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "cue": {
+                      "const": "freight"
+                    },
+                    "transition_id": {
+                      "const": "pilot_freight"
+                    }
+                  },
+                  "required": [
+                    "cue",
+                    "transition_id"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "cue": {
+                      "const": "share"
+                    },
+                    "transition_id": {
+                      "const": "pilot_share"
+                    }
+                  },
+                  "required": [
+                    "cue",
+                    "transition_id"
+                  ],
+                  "additionalProperties": false
+                }
+              ],
+              "items": false,
+              "minItems": 4,
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "npc_id",
+            "file",
+            "entry_cue",
+            "quest_id",
+            "display_name",
+            "cues",
+            "event_cues"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "npc_id": {
+              "const": "dealer"
+            },
+            "file": {
+              "const": "dealer.dialogue"
+            },
+            "entry_cue": {
+              "const": "start"
+            },
+            "quest_id": {
+              "const": "act1_brazos_rumors"
+            },
+            "display_name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "cues": {
+              "const": [
+                "start",
+                "tension",
+                "offer",
+                "accept",
+                "weigh",
+                "open_record",
+                "rail_record",
+                "private_record",
+                "aftermath"
+              ]
+            },
+            "event_cues": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "cue": {
+                      "const": "accept"
+                    },
+                    "transition_id": {
+                      "const": "dealer_accept"
+                    }
+                  },
+                  "required": [
+                    "cue",
+                    "transition_id"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "cue": {
+                      "const": "open_record"
+                    },
+                    "transition_id": {
+                      "const": "dealer_open"
+                    }
+                  },
+                  "required": [
+                    "cue",
+                    "transition_id"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "cue": {
+                      "const": "rail_record"
+                    },
+                    "transition_id": {
+                      "const": "dealer_rail"
+                    }
+                  },
+                  "required": [
+                    "cue",
+                    "transition_id"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "cue": {
+                      "const": "private_record"
+                    },
+                    "transition_id": {
+                      "const": "dealer_private"
+                    }
+                  },
+                  "required": [
+                    "cue",
+                    "transition_id"
+                  ],
+                  "additionalProperties": false
+                }
+              ],
+              "items": false,
+              "minItems": 4,
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "npc_id",
+            "file",
+            "entry_cue",
+            "quest_id",
+            "display_name",
+            "cues",
+            "event_cues"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "npc_id": {
+              "const": "palo_pinto_scout"
+            },
+            "file": {
+              "const": "palo_pinto_scout.dialogue"
+            },
+            "entry_cue": {
+              "const": "start"
+            },
+            "quest_id": {
+              "const": "act1_ranch_scout"
+            },
+            "display_name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "cues": {
+              "const": [
+                "start",
+                "ranch_info",
+                "offer",
+                "accept",
+                "waiting",
+                "report",
+                "ranch",
+                "roundhouse",
+                "joint",
+                "aftermath"
+              ]
+            },
+            "event_cues": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "cue": {
+                      "const": "accept"
+                    },
+                    "transition_id": {
+                      "const": "scout_accept"
+                    }
+                  },
+                  "required": [
+                    "cue",
+                    "transition_id"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "cue": {
+                      "const": "ranch"
+                    },
+                    "transition_id": {
+                      "const": "scout_ranch"
+                    }
+                  },
+                  "required": [
+                    "cue",
+                    "transition_id"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "cue": {
+                      "const": "roundhouse"
+                    },
+                    "transition_id": {
+                      "const": "scout_roundhouse"
+                    }
+                  },
+                  "required": [
+                    "cue",
+                    "transition_id"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "cue": {
+                      "const": "joint"
+                    },
+                    "transition_id": {
+                      "const": "scout_joint"
+                    }
+                  },
+                  "required": [
+                    "cue",
+                    "transition_id"
+                  ],
+                  "additionalProperties": false
+                }
+              ],
+              "items": false,
+              "minItems": 4,
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "npc_id",
+            "file",
+            "entry_cue",
+            "quest_id",
+            "display_name",
+            "cues",
+            "event_cues"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "items": false,
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "field_papers_file": {
+      "const": "field_papers.json"
+    }
+  },
+  "required": [
+    "schema_version",
+    "status",
+    "dialogue_manager",
+    "godot_minimum",
+    "state_context",
+    "scope",
+    "adapter_contract",
+    "dialogues",
+    "field_papers_file"
+  ],
+  "additionalProperties": false
+}

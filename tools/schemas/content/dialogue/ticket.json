@@ -1,0 +1,353 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Act I ticket dialogue mirror draft",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0-draft"
+    },
+    "npc_id": {
+      "const": "ticket"
+    },
+    "entry_cue": {
+      "const": "start"
+    },
+    "quest_id": {
+      "const": "act1_pilot_light"
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "cues": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "start"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 350
+              },
+              "minItems": 1,
+              "maxItems": 40,
+              "uniqueItems": false
+            }
+          },
+          "required": [
+            "id",
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "offer"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 350
+              },
+              "minItems": 1,
+              "maxItems": 40,
+              "uniqueItems": false
+            }
+          },
+          "required": [
+            "id",
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "accept"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 350
+              },
+              "minItems": 1,
+              "maxItems": 40,
+              "uniqueItems": false
+            }
+          },
+          "required": [
+            "id",
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "waiting"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 350
+              },
+              "minItems": 1,
+              "maxItems": 40,
+              "uniqueItems": false
+            }
+          },
+          "required": [
+            "id",
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "report"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 350
+              },
+              "minItems": 1,
+              "maxItems": 40,
+              "uniqueItems": false
+            }
+          },
+          "required": [
+            "id",
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "clinic"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 350
+              },
+              "minItems": 1,
+              "maxItems": 40,
+              "uniqueItems": false
+            }
+          },
+          "required": [
+            "id",
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "freight"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 350
+              },
+              "minItems": 1,
+              "maxItems": 40,
+              "uniqueItems": false
+            }
+          },
+          "required": [
+            "id",
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "share"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 350
+              },
+              "minItems": 1,
+              "maxItems": 40,
+              "uniqueItems": false
+            }
+          },
+          "required": [
+            "id",
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "aftermath"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 350
+              },
+              "minItems": 1,
+              "maxItems": 40,
+              "uniqueItems": false
+            }
+          },
+          "required": [
+            "id",
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "shop"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 350
+              },
+              "minItems": 1,
+              "maxItems": 40,
+              "uniqueItems": false
+            }
+          },
+          "required": [
+            "id",
+            "lines"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "items": false,
+      "minItems": 10,
+      "maxItems": 10
+    },
+    "event_cues": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "object",
+          "properties": {
+            "cue": {
+              "const": "accept"
+            },
+            "transition_id": {
+              "const": "pilot_accept"
+            }
+          },
+          "required": [
+            "cue",
+            "transition_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cue": {
+              "const": "clinic"
+            },
+            "transition_id": {
+              "const": "pilot_clinic"
+            }
+          },
+          "required": [
+            "cue",
+            "transition_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cue": {
+              "const": "freight"
+            },
+            "transition_id": {
+              "const": "pilot_freight"
+            }
+          },
+          "required": [
+            "cue",
+            "transition_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cue": {
+              "const": "share"
+            },
+            "transition_id": {
+              "const": "pilot_share"
+            }
+          },
+          "required": [
+            "cue",
+            "transition_id"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    }
+  },
+  "required": [
+    "schema_version",
+    "npc_id",
+    "entry_cue",
+    "quest_id",
+    "source_sha256",
+    "cues",
+    "event_cues"
+  ],
+  "additionalProperties": false
+}

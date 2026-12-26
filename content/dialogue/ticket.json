@@ -1,0 +1,118 @@
+{
+  "schema_version": "0.1.0-draft",
+  "npc_id": "ticket",
+  "entry_cue": "start",
+  "quest_id": "act1_pilot_light",
+  "source_sha256": "eb953ad3b2101dee58cc4baac7f200c1d0366af025c215012192371112f86b52",
+  "cues": [
+    {
+      "id": "start",
+      "lines": [
+        "Ticket: Roundhouse quartermaster. Tell me what you need before the next whistle.",
+        "- Ask about Locomotive No. 6 [if Act1Narrative.can_apply(\"pilot_accept\") /] => offer",
+        "- Report the maintenance tag [if Act1Narrative.can_apply(\"pilot_clinic\") /] => report",
+        "- Ask about the job [if Act1Narrative.is_stage(\"act1_pilot_light\", \"inspect\") /] => waiting",
+        "- Ask how the agreement held [if Act1Narrative.has_flag(\"pilot_light_resolved\") /] => aftermath",
+        "- Show me your stock => shop",
+        "- Leave => END"
+      ]
+    },
+    {
+      "id": "offer",
+      "lines": [
+        "Ticket: No. 6's little pilot light is dark. Not asking you to fire up the old beast. Read the maintenance tag; let me know what the marker says.",
+        "Ticket: Then we decide who gets first claim on the auxiliary power. Clinic or freight. Everybody has a good reason.",
+        "- I'll bring the report => accept",
+        "- Not my business => END"
+      ]
+    },
+    {
+      "id": "accept",
+      "lines": [
+        "$> Act1Narrative.apply(\"pilot_accept\")",
+        "Ticket: Keep your hands off the machinery. The tag is all I need.",
+        "=> END"
+      ]
+    },
+    {
+      "id": "waiting",
+      "lines": [
+        "Ticket: No. 6. Read the maintenance tag and come straight back. Nothing to repair.",
+        "=> END"
+      ]
+    },
+    {
+      "id": "report",
+      "lines": [
+        "Ticket: So the marker says the pilot light is ready for service. Good. The clinic has a waiting room full of cold feet. Freight says a delayed run means fewer caps for supplies.",
+        "- Clinic first. Keep the patients warm. => clinic",
+        "- Freight first. Supplies pay for tomorrow. => freight",
+        "- Rotate access. Neither gets everything. => share",
+        "- I need to think. => END"
+      ]
+    },
+    {
+      "id": "clinic",
+      "lines": [
+        "$> Act1Narrative.apply(\"pilot_clinic\")",
+        "Ticket: I'll chalk the clinic first. Freight's going to complain, but the waiting room won't.",
+        "Ticket: Twenty-five caps for your trouble.",
+        "=> END"
+      ]
+    },
+    {
+      "id": "freight",
+      "lines": [
+        "$> Act1Narrative.apply(\"pilot_freight\")",
+        "Ticket: Forty caps, freight's share. I'll have to explain to the clinic why the waiting room stays cold.",
+        "=> END"
+      ]
+    },
+    {
+      "id": "share",
+      "lines": [
+        "$> Act1Narrative.apply(\"pilot_share\")",
+        "Ticket: Thirty caps. A rotation costs us time, but at least nobody gets erased from the board.",
+        "=> END"
+      ]
+    },
+    {
+      "id": "aftermath",
+      "lines": [
+        "if Act1Narrative.has_flag(\"clinic_priority_promised\")",
+        "\tTicket: Clinic's name goes first on the board. Freight has the late slot.",
+        "elif Act1Narrative.has_flag(\"freight_priority_promised\")",
+        "\tTicket: Freight's name goes first. I haven't forgotten the clinic.",
+        "else",
+        "\tTicket: We're sticking to the rotation. Nobody loves it, which means it might last.",
+        "=> END"
+      ]
+    },
+    {
+      "id": "shop",
+      "lines": [
+        "Ticket: Look over the stock. If it isn't on the shelf, it isn't for sale.",
+        "$> Act1Narrative.request_trade(\"ticket\")",
+        "=> END"
+      ]
+    }
+  ],
+  "event_cues": [
+    {
+      "cue": "accept",
+      "transition_id": "pilot_accept"
+    },
+    {
+      "cue": "clinic",
+      "transition_id": "pilot_clinic"
+    },
+    {
+      "cue": "freight",
+      "transition_id": "pilot_freight"
+    },
+    {
+      "cue": "share",
+      "transition_id": "pilot_share"
+    }
+  ]
+}
