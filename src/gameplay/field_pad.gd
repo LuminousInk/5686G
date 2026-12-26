@@ -73,7 +73,8 @@ func open(index: int) -> void:
 	var lines := PackedStringArray(["FIELD PAD     /     ROUNDHOUSE","   ".join(tabs),""])
 	match tab:
 		0:
-			lines.append("%s     •     %d rounds     •     %d caps" % [game.weapon.name,game.bag.count("ammo"),game.bag.count("caps")])
+			lines.append("%s   %d/%d   ·   %d reserve   ·   %d caps" % [game.weapon.name,game.rounds,game.armory.capacity(),game.bag.count(game.weapon.ammo_id),game.bag.count("caps")])
+			lines.append("1–5   Switch weapon after closing")
 			for id in junk:
 				lines.append(items[id].name+"   /   unsorted")
 			lines.append("Food %d    Water %d" % [game.bag.count("food"),game.bag.count("water")])

@@ -11,6 +11,9 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Releases must clear ADS even when an overlay consumes the event.
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and not event.pressed:
+		game.armory.aiming = false
 	if game.corridor.atlas.visible:
 		game.corridor.atlas.handle(event)
 		get_viewport().set_input_as_handled()
@@ -32,7 +35,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_C: game.car.toggle_camera()
 		return
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT:
-		game.armory.aiming = event.pressed and not get_tree().paused
+		game.armory.aiming = event.pressed and game.armory.can_aim()
 		return
 	if game.armory.active:
 		if event.is_action_pressed("ui_cancel"):
@@ -89,8 +92,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_1,KEY_2,KEY_3,KEY_4,KEY_5:
 					if game.yard.selected >= 0:
 						game.yard.select(event.physical_keycode-KEY_1)
-					else:
-						game.armory.equip(event.physical_keycode-KEY_1)
+					elif game.armory.equip(event.physical_keycode-KEY_1):
+						var hint: String = "Equipped"
+						if game.rounds == 0:
+							hint = "R  Reload" if game.bag.count(game.weapon.ammo_id)>0 else "No reserve ammo"
+						game.notify(game.weapon.name+"   ·   "+hint)
 				KEY_F5: game.notify("Saved" if game.saves.save_game() else "Cannot save now")
 				KEY_F9:
 					if game.saves.load_game():
@@ -109,6 +115,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if not game.armory.can_aim() or not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		game.armory.aiming = false
 	if get_tree().paused:
 		return
 	if game.overview.visible or game.modal or game.hp == 0 or get_node("/root/LimboConsole").is_open():

@@ -146,8 +146,17 @@ func fire() -> void:
 		game.audio.cue("combat.hit_confirm")
 
 
+func can_aim() -> bool:
+	return (not get_tree().paused and game.hp > 0 and not game.modal and not active
+		and game.pad.tab < 0 and game.yard.selected < 0 and not game.car.driving
+		and not game.car.bay.screen and not game.overview.visible and not game.corridor.atlas.visible
+		and not get_node("/root/LimboConsole").is_open())
+
+
 func _process(delta: float) -> void:
-	var ads: bool = aiming and not game.modal and game.yard.selected<0
+	if not can_aim():
+		aiming = false
+	var ads: bool = aiming
 	var fov := 37.0 if has_mod("optic") else 54.0
 	var eye: Camera3D = game.player.camera
 	eye.fov = lerpf(eye.fov,fov if ads else 78.0,1-exp(-15*delta))
