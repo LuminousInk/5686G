@@ -14,8 +14,8 @@ def require(ok, name):
     print("PASS",name)
 
 
-require(report["render_inputs_sha256"]==evidence.inputs() and report["png_sha256"]==evidence.pngs(folder),
-        "render inputs and screenshots match budget evidence")
+require(report["environment_sha256"]==evidence.yard_inputs() and report["png_sha256"]==evidence.pngs(folder),
+        "Phase 2 environment and screenshots match budget evidence")
 chest=report["proxy_chest_mean_rgb_8bit"]
 require(chest["on"][0]>chest["on"][1]>chest["on"][2] and chest["on"][0]>chest["off"][0]+5,
         "warm bounce on the doorway mannequin")

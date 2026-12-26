@@ -92,6 +92,7 @@ func run() -> void:
 		check(stub is RefCounted, "isolated core stub")
 	preload("res://tests/render_checks.gd").run(zone, check)
 	preload("res://tests/bake_checks.gd").run(zone, check)
+	await preload("res://tests/combat.gd").run(zone.get_node("Game"), check)
 	OS.remove_logger(errors)
 	check(not errors.found, "clean runtime log")
 	print("RESULT passed=%d failed=%d" % [passed, failed])

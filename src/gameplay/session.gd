@@ -1,0 +1,142 @@
+extends Node3D
+
+const MAG := 12
+var player: FPSController
+var bag := InventoryState.new()
+var weapon: Dictionary
+var enemies := {}
+var hp := 100
+var ap := 100
+var rounds := MAG
+var delay := 0
+var hit := 0
+var looted := {}
+var message := ""
+var ttl := 0
+var modal := ""
+var hud
+var targets := []
+
+
+func data(path: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://../content/"+path+".json")))
+
+
+func _ready() -> void:
+	player = get_parent().get_node("Player")
+	weapon = data("items/weapons").weapons[0]
+	bag.setup(data("items/consumables_loot").items, {"caps":15,"salvage":30,"stim":2,"ammo":24})
+	for enemy in data("enemies/enemies").enemies:
+		enemies[enemy.id] = enemy
+	spawn_enemy("raider",Vector3(4,0,12))
+	hud = preload("res://gameplay/hud.gd").new()
+	add_child(hud)
+
+
+func spawn_enemy(id: String, at: Vector3) -> CharacterBody3D:
+	var body := CharacterBody3D.new()
+	body.set_meta("enemy",id)
+	body.set_meta("hp",int(enemies[id].max_hp))
+	var shape := CollisionShape3D.new()
+	shape.shape = CapsuleShape3D.new()
+	shape.position.y = 1
+	body.add_child(shape)
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = CapsuleMesh.new()
+	mesh.position.y = 1
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("ab4229") if id.begins_with("raider") else Color("74834e")
+	mesh.material_override = mat
+	body.add_child(mesh)
+	add_child(body)
+	body.position = at
+	targets.append(body)
+	return body
+
+
+func notify(text: String) -> void:
+	message = text
+	ttl = 125
+
+
+func ray(origin: Vector3, end: Vector3, exclude: Array[RID]) -> Dictionary:
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(origin,end,1,exclude))
+
+
+func aim(distance: float):
+	var eye := player.camera.global_position
+	return ray(eye,eye-player.camera.global_basis.z*distance,[player.get_rid()]).get("collider")
+
+
+func hurt(body: CharacterBody3D, amount: int) -> void:
+	if not targets.has(body):
+		return
+	var remaining := int(body.get_meta("hp"))-amount
+	body.set_meta("hp",maxi(remaining,0))
+	if remaining <= 0:
+		targets.erase(body)
+		body.collision_layer = 0
+		body.queue_free()
+		notify("Target down")
+
+
+func shoot() -> bool:
+	if hp == 0 or modal or delay > 0 or ap < weapon.energy_cost:
+		return false
+	if rounds == 0:
+		notify("Empty   ·   R  Reload")
+		return false
+	delay = int(weapon.cooldown_ticks)
+	ap -= int(weapon.energy_cost)
+	rounds -= 1
+	var body = aim(90)
+	if targets.has(body):
+		hurt(body,int(weapon.game_damage))
+		hit = 9
+	return true
+
+
+func reload_weapon() -> bool:
+	var n := mini(MAG-rounds,bag.count(weapon.ammo_id))
+	if hp <= 0 or modal or n == 0 or not bag.exchange({weapon.ammo_id:-n}):
+		return false
+	rounds += n
+	delay = 18
+	return true
+
+
+func damage(amount: int) -> void:
+	hp = maxi(0,hp-maxi(amount,0))
+
+
+func heal() -> bool:
+	if hp <= 0 or hp >= 100 or not bag.exchange({"stim":-1}):
+		return false
+	hp = mini(100,hp+int(bag.catalog.stim.restore_hp))
+	return true
+
+
+func focus() -> String:
+	var body = aim(3.5)
+	if body and body.name == &"SupplyLocker" and not looted.has("locker"):
+		return "Loot supply locker"
+	return ""
+
+
+func interact() -> bool:
+	if hp == 0 or modal:
+		return false
+	if focus() == "Loot supply locker" and bag.exchange({"ammo":12,"salvage":8,"stim":1}):
+		looted.locker = true
+		notify("+12 Ammo   +8 Salvage   +1 Stim")
+		return true
+	return false
+
+
+func _physics_process(_delta: float) -> void:
+	delay = maxi(0,delay-1)
+	hit = maxi(0,hit-1)
+	ttl = maxi(0,ttl-1)
+	if delay == 0:
+		ap = mini(100,ap+1)
+	hud.update_info(self)

@@ -2,6 +2,7 @@ extends Node
 
 const SENSITIVITY := 0.002
 @onready var player: FPSController = get_parent()
+@onready var game = player.get_parent().get_node("Game")
 
 
 func _ready() -> void:
@@ -14,12 +15,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		player.set_paused(not get_tree().paused)
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if get_tree().paused else Input.MOUSE_MODE_CAPTURED
 	elif not get_tree().paused:
-		if event is InputEventMouseMotion:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			game.shoot()
+		elif event is InputEventMouseMotion:
 			player.look(event.screen_relative * SENSITIVITY)
 		elif event is InputEventKey and event.physical_keycode == KEY_SPACE and event.pressed and not event.echo:
 			player.jump()
 		elif event is InputEventKey and event.pressed and not event.echo:
 			match event.physical_keycode:
+				KEY_R: game.reload_weapon()
+				KEY_E: game.interact()
+				KEY_H: game.heal()
 				KEY_F: player.get_parent().lighting.toggle_headlamp()
 				KEY_G: player.get_parent().lighting.cycle()
 

@@ -163,5 +163,6 @@
       "white_fraction": 0.0
     }
   },
-  "pass": true
+  "pass": true,
+  "environment_sha256": "ac9ec360cadc23964156501ca602ecfd4050c8e1e8cdb7cabf31a6d8403fe25d"
 }

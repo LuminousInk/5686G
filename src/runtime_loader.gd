@@ -45,6 +45,9 @@ func _ready() -> void:
 	add_child(player)
 	lighting = preload("res://rendering/lighting.gd").new()
 	lighting.setup(self, zone, player.camera)
+	var game := preload("res://gameplay/session.gd").new()
+	game.name = "Game"
+	add_child(game)
 	if DisplayServer.get_name() != "headless":
 		player.add_child(Controls.new())
 

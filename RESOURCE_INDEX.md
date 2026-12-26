@@ -7,7 +7,7 @@
 | Meshes, collisions and lighting | `src/runtime_loader.gd` |
 | Jolt movement and step-up | `src/gameplay/fps_controller.gd` |
 | Keyboard and mouse bindings | `src/gameplay/player_input.gd` |
-| Protected state stubs | `src/core/save_manager.gd`, `src/core/inventory_state.gd`, `src/core/quest_engine.gd` |
+| Gameplay state interfaces | `src/core/save_manager.gd`, `src/core/inventory_state.gd`, `src/core/quest_engine.gd` |
 | Schema validation | `tools/validate.py`, `tools/schemas/zone.json` |
 | Physics tests and log checks | `src/tests/run_all.gd`, `tools/verify.sh` |
 | CI setup | `.github/workflows/ci-validate.yml` |
@@ -26,3 +26,4 @@
 | Engine bays and track fan | `assets/props/depot_fan.py`, `assets/props/yard.py`, `content/zones/roundhouse_greybox.json` |
 | Desert ground, rocks and scrub | `assets/props/wastes.py`, `src/rendering/shaders/roundhouse_hybrid_gi.gdshader` |
 | Current layout and eye-level views | `artifacts/yard/yard_overview.png`, `artifacts/yard/gi_comparison_sheet.png` |
+| Combat, inventory and HUD | `src/gameplay/session.gd`, `src/core/inventory_state.gd`, `src/gameplay/hud.gd` |

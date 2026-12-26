@@ -20,3 +20,17 @@ def inputs():
 
 def pngs(folder):
     return {p.name:sha256(p.read_bytes()).hexdigest() for p in sorted(folder.glob("*.png"))}
+
+
+def yard_inputs():
+    """Stable Phase 2 environment inputs, independent of the interactive layer."""
+    digest = sha256()
+    for root in ("assets/materials","src/architecture","src/rendering","content/zones"):
+        for path in sorted(Path(root).rglob("*")):
+            if root == "content/zones" and not path.name.startswith("roundhouse"):
+                continue
+            if path.is_file() and path.suffix not in {".uid",".import"}:
+                digest.update(str(path).encode() + b"\0" + sha256(path.read_bytes()).digest())
+    for path in map(Path,["src/project.godot","src/main.tscn","src/gameplay/fps_controller.gd"]):
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
