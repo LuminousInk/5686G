@@ -38,6 +38,7 @@ for spec in zone["architecture"].values():
     obj = bpy.data.objects[spec["mesh"]]
     x,y,z = spec["position"]
     obj.location = (x,-z,y)
+    obj.rotation_euler.z = radians(spec.get("yaw",0))
     parts.append(obj)
 
 # Lambertian proxies remove emission, metallic and specular transport.
@@ -91,7 +92,7 @@ def probes():
     for z in range(11):
         for y in range(5):
             for x in range(15):
-                p = Vector((2*x-14,10-2*z,.25+y*1.75))
+                p = Vector((3*x-21,32-3*z,.25+y*1.75))
                 for i,n in enumerate(map(Vector,[(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)])):
                     a = n.orthogonal().normalized()*.012
                     b = n.cross(a)
@@ -121,5 +122,5 @@ elif selected not in [part.name for part in parts]:
 for obj in parts:
     if selected and obj.name!=selected:
         continue
-    size = dict(Apron=1536,Bays=1024,Engine=1024,Trusses=1024,Shed=768).get(obj.name,512)
-    bake(obj,size,size,32 if obj.name=="Apron" else 16)
+    size = dict(Apron=1536,Bays=1024,Engine=1024,Trusses=1024,Shed=768,Sidings=1024,RollingStock=1024,Services=768,Bluffs=768).get(obj.name,512)
+    bake(obj,size,size,16 if obj.name=="Apron" else 12)

@@ -23,3 +23,6 @@
 | Indirect bake and grid | `tools/baker/build.sh`, `tools/baker/cycles.py`, `tools/baker/finish.py` |
 | Runtime GI receivers | `src/rendering/hybrid.gd`, `src/rendering/shaders/roundhouse_hybrid_gi.gdshader`, `src/rendering/proxy.gd` |
 | Phase 2B review | `artifacts/phase2b/gi_comparison_sheet.png`, `tools/baker/report.py`, `tools/check_budget.py` |
+| Engine bays and track fan | `assets/props/depot_fan.py`, `assets/props/yard.py`, `content/zones/roundhouse_greybox.json` |
+| Desert ground, rocks and scrub | `assets/props/wastes.py`, `src/rendering/shaders/roundhouse_hybrid_gi.gdshader` |
+| Current layout and eye-level views | `artifacts/yard/yard_overview.png`, `artifacts/yard/gi_comparison_sheet.png` |

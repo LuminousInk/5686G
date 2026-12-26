@@ -36,7 +36,7 @@ func _ready() -> void:
 	assemble_shell(zone.architecture)
 	var dummy := preload("res://rendering/proxy.gd").new()
 	dummy.position = vector(zone.proxy)
-	dummy.rotation.y = -1.14
+	dummy.rotation.y = 0.32
 	add_child(dummy)
 
 	var player := Controller.new()
@@ -87,4 +87,5 @@ func assemble_shell(parts: Dictionary) -> void:
 		mesh.set_meta("atlas", part.mesh)
 		var shape := mesh.create_trimesh_shape() if part.collision else null
 		spawn(id, vector(part.position), mesh, Color.WHITE, shape)
+		get_node(NodePath(id)).rotation_degrees.y = part.get("yaw",0.0)
 	library.free()

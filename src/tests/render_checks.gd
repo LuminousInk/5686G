@@ -5,6 +5,7 @@ const SHOTS = preload("res://rendering/bookmarks.gd").SHOTS
 
 static func run(zone: Node, check: Callable) -> void:
 	var rig = zone.lighting
+	check_yard(zone,check)
 	var env: Environment = rig.env
 	check.call(zone.find_children("*", "DirectionalLight3D", true, false).size() == 1
 		and rig.sun.shadow_enabled and rig.sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
@@ -23,7 +24,7 @@ static func run(zone: Node, check: Callable) -> void:
 	var engine: Mesh = zone.get_node("Locomotive6/Mesh").mesh
 	var bounds := engine.get_aabb()
 	check.call(is_equal_approx(bounds.size.x, 14.7) and absf(bounds.position.y - 0.155) < 0.025,
-		"locomotive spans deck and rests on rails")
+		"14.7 m locomotive rests on rails")
 	var textured := engine.get_surface_count() == 3
 	for surface in engine.get_surface_count():
 		var material := engine.surface_get_material(surface) as StandardMaterial3D
@@ -67,3 +68,26 @@ static func valid_uv2(mesh: Mesh) -> bool:
 			if absf((uv[indices[i+1]]-a).cross(uv[indices[i+2]]-a)) < 1e-12:
 				return false
 	return mesh.get_surface_count() > 0
+
+
+static func check_yard(zone: Node, check: Callable) -> void:
+	for part in ["Sidings", "RollingStock", "Services", "Bluffs", "Rocks", "Yucca"]:
+		check.call(valid_uv2(zone.get_node(part + "/Mesh").mesh), part + " UV2")
+	for part in ["RoundhouseBays", "Roof", "Shed9", "Locomotive6", "BoilerValves"]:
+		var visual := zone.get_node(part + "/Mesh") as MeshInstance3D
+		var radius := INF
+		for vertex in visual.mesh.get_faces():
+			var world := visual.global_transform * vertex
+			radius = minf(radius, Vector2(world.x, world.z).length())
+		var clearance := 17.0 if part in ["RoundhouseBays","Roof"] else 7.8
+		check.call(radius > clearance, part + " outside open turntable")
+	var loco := zone.get_node("Locomotive6") as Node3D
+	var bridge := zone.get_node("Rails") as Node3D
+	check.call(bridge.position.is_zero_approx() and bridge.basis.x.dot(loco.position.normalized()) < -.999
+		and bridge.basis.is_equal_approx(loco.basis), "turntable aligned with engine approach")
+	var space := bridge.get_world_3d().direct_space_state
+	for angle in [-39,-28,-17,-6,5,16,27,38,49]:
+		var axis := Vector3.FORWARD.rotated(Vector3.UP,deg_to_rad(-angle))
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(
+			axis*18.0+Vector3.UP*3,axis*18.0+Vector3.UP*9))
+		check.call(not hit.is_empty() and hit.position.y > 5, "open bay with lintel at %d degrees" % angle)

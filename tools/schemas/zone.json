@@ -11,7 +11,8 @@
     "amber",
     "architecture",
     "dust",
-    "proxy"
+    "proxy",
+    "yard"
   ],
   "properties": {
     "player": {
@@ -133,7 +134,13 @@
         "Rails",
         "Locomotive6",
         "Shed9",
-        "BoilerValves"
+        "BoilerValves",
+        "Sidings",
+        "RollingStock",
+        "Services",
+        "Bluffs",
+        "Rocks",
+        "Yucca"
       ],
       "properties": {
         "DepotYard": {
@@ -199,6 +206,54 @@
               "const": "Manifold"
             }
           }
+        },
+        "Sidings": {
+          "$ref": "#/$defs/part",
+          "properties": {
+            "mesh": {
+              "const": "Sidings"
+            }
+          }
+        },
+        "RollingStock": {
+          "$ref": "#/$defs/part",
+          "properties": {
+            "mesh": {
+              "const": "RollingStock"
+            }
+          }
+        },
+        "Services": {
+          "$ref": "#/$defs/part",
+          "properties": {
+            "mesh": {
+              "const": "Services"
+            }
+          }
+        },
+        "Bluffs": {
+          "$ref": "#/$defs/part",
+          "properties": {
+            "mesh": {
+              "const": "Bluffs"
+            }
+          }
+        },
+        "Rocks": {
+          "$ref": "#/$defs/part",
+          "properties": {
+            "mesh": {
+              "const": "Rocks"
+            }
+          }
+        },
+        "Yucca": {
+          "$ref": "#/$defs/part",
+          "properties": {
+            "mesh": {
+              "const": "Yucca"
+            }
+          }
         }
       }
     },
@@ -211,6 +266,84 @@
     },
     "proxy": {
       "$ref": "#/$defs/vector"
+    },
+    "yard": {
+      "type": "object",
+      "required": [
+        "angles",
+        "pitch",
+        "front",
+        "rear",
+        "routes",
+        "consists"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "angles": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "number"
+          }
+        },
+        "pitch": {
+          "type": "number",
+          "minimum": 10
+        },
+        "front": {
+          "type": "number",
+          "minimum": 16
+        },
+        "rear": {
+          "type": "number",
+          "minimum": 30
+        },
+        "routes": {
+          "type": "object",
+          "required": ["tank", "grain", "coal", "freight", "service", "water", "shop", "east_lead", "west_lead", "main", "passing"],
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 4,
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "consists": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "Canary",
+                    "Ivory",
+                    "Oxide",
+                    "Turquoise",
+                    "Tank"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -247,6 +380,9 @@
         },
         "collision": {
           "type": "boolean"
+        },
+        "yaw": {
+          "type": "number"
         }
       }
     }

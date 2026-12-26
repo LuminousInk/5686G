@@ -24,6 +24,28 @@ func capture() -> void:
 	for node in zone.find_children("*","MeshInstance3D",true,false):
 		bounds.triangles += node.mesh.get_faces().size()/3
 		bounds.surfaces += node.mesh.get_surface_count()
+	var args := OS.get_cmdline_user_args()
+	var rig = zone.lighting
+	if args.is_empty() or args[0] == "yard_overview":
+		camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+		camera.size = 85
+		camera.position = Vector3(0,100,59)
+		camera.look_at(Vector3(0,0,1))
+		rig.sun.directional_shadow_max_distance = 205
+		rig.env.fog_enabled = false
+		rig.env.volumetric_fog_enabled = false
+		rig.exposure.auto_exposure_min_exposure_value = 4.0
+		rig.exposure.auto_exposure_max_exposure_value = 4.0
+		for frame in 16:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		if not save_frame("yard_overview",bounds):
+			quit(1)
+			return
+		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+		rig.sun.directional_shadow_max_distance = 64
+		rig.env.fog_enabled = true
+		rig.env.volumetric_fog_enabled = true
 	for state in ["on","off"]:
 		# Keep sun, local lamps, fog, reflection, exposure and AO identical.
 		zone.lighting.hybrid.enable(state == "on")
@@ -33,7 +55,8 @@ func capture() -> void:
 			if OS.get_cmdline_user_args().size() and shot[0] != OS.get_cmdline_user_args()[0]:
 				continue
 			# The bright skylight otherwise drives the meter to opposite limits.
-			zone.lighting.exposure.auto_exposure_min_exposure_value = 4.5 if shot == SHOTS[0] else 2.0
+			zone.lighting.exposure.auto_exposure_min_exposure_value = 3.0 if shot == SHOTS[1] else 4.0
+			rig.exposure.auto_exposure_max_exposure_value = rig.exposure.auto_exposure_min_exposure_value
 			camera.position = shot[1]
 			camera.look_at(shot[2])
 			var id: String = shot[0] + "_gi_" + state

@@ -44,6 +44,8 @@ func surface(instance: MeshInstance3D, mat: StandardMaterial3D) -> Material:
 	var brick := id in ["Brick","BrickDark"]
 	var iron := id in ["Rust","Door"]
 	var floor_mat := id in ["Wet","Concrete","Stone"]
+	var stone := id in ["Mesa","Ochre","Sage","Straw","Ballast"]
+	var paint := id in ["Oxide","Canary","Ivory","Turquoise","Tank","RoofTile"]
 	var set_id := "cast"
 	var tint := Vector3.ONE
 	if brick:
@@ -57,7 +59,13 @@ func surface(instance: MeshInstance3D, mat: StandardMaterial3D) -> Material:
 	elif not train:
 		var c := mat.albedo_color.srgb_to_linear()
 		tint = Vector3(c.r,c.g,c.b)
-		if id != "Dummy":
+		if id == "Rail":
+			tint = Vector3(4.4,4.6,4.9)
+		elif stone:
+			set_id = "soil"
+		elif paint:
+			set_id = "concrete"
+		elif id != "Dummy":
 			tint *= 16.0
 	var values := {
 		"pigment": mat.albedo_texture if train else texture(set_id+"_color"),
@@ -67,6 +75,7 @@ func surface(instance: MeshInstance3D, mat: StandardMaterial3D) -> Material:
 		"soil_orm": texture("soil_orm"), "volume": probes,
 		"dynamic_probe": atlas.is_empty(), "dummy": id=="Dummy",
 		"train": train, "grille": id=="SteamLoco03", "tint": tint,
+		"ballast": id=="Ballast", "stone": stone, "weathered_paint": paint,
 		"apron": id=="Concrete", "pit": id=="Wet", "masonry": brick,
 		"steel": iron or id=="Truss", "scale_m": 5.5 if floor_mat else 3.2,
 		"label": 1 if id=="Stencil" else (2 if id=="Warning" else 0),

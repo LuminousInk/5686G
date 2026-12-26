@@ -28,50 +28,21 @@ paint("Oil","302e29",.09,.48)
 paint("Wet","4a443b",.22,.15)
 paint("Door","506162",.55,.32)
 
-# Recessed turntable surrounded by a continuous square apron.
-# East yard edge, visible through the depot throat.
-for s in [-1,1]:
-    for i in range(7):
-        z = s*(4+4*i)
-        box("Stone",(28,.55,z),(.45,1.1,3.97))
-        box("Rust",(28,1.17,z),(.25,.1,3.98))
-        box("Iron",(28,1.25,z-2*s),(.18,2.5,.2))
-        for y in [1.5,1.9,2.3]:
-            beam("Steel",(28,y,z-2*s),(28,y,z+2*s),.025)
-    box("BrickDark",(27,2.35,s*2.6),(.9,4.7,.9))
-    box("Stone",(27,4.7,s*2.6),(1.1,.27,1.1))
-    box("Stone",(27,.58,s*2.6),(1.16,1.16,1.16))
-    box("Iron",(27,3.5,s*2.6),(1.04,.23,1.04))
-    tube("Lamp",(26.47,3.5,s*2.6),X,.14,.125)
-    for i in range(17):
-        box("Door",(27,1.26,s*(.07+i*.12)),(.135,2.52,.075))
-    for y in [.2,2.33]:
-        box("Truss",(26.9,y,s),(.1,.1,2))
-    beam("Truss",(26.84,.2,s*.12),(26.84,2.32,s*1.95),.13)
-    for z in [-12,12]:
-        p = Vector((s*25,0,z))
-        tube("Timber",p+Y*4,Y,8,.13,10)
-        for h in [6.8,7.6]:
-            box("Timber",p+Y*h,(2.9,.14,.14))
-            for dx in [-1.25,1.25]:
-                tube("Iron",p+X*dx+Y*(h+.15),Y,.3,.085,8)
-                if z < 0:
-                    def cable(i):
-                        return p+X*dx+Y*(h+.28-sin(pi*i/12)*1.15)+Z*2*i
-                    for k in range(12):
-                        beam("Truss",cable(k),cable(k+1),.034)
-for h in [3.8,4.55]:
-    box("Rust",(27,h,0),(.2,.15,5))
-for i in range(8):
-    beam("Truss",(27,3.8,-2.4+i*.6),(27,4.55,-1.8+i*.6),.08)
-    beam("Truss",(27,4.55,-2.4+i*.6),(27,3.8,-1.8+i*.6),.08)
+import json
+import depot_fan, yard, wastes
+plan = json.loads(Path("content/zones/roundhouse_greybox.json").read_text())["yard"]
+for name,color in {"RoofTile":"904933","Ballast":"453932","Rail":"625348",
+                   "Oxide":"9f4830","Canary":"c39031","Ivory":"c2af91","Turquoise":"487a74",
+                   "Tank":"57575a","Mesa":"955539","Ochre":"b07c51","Sage":"7e7950","Straw":"ab844b"}.items():
+    paint(name,color)
+
 def radial(i,r):
     return Vector((cos(i*tau/96)*r,0,sin(i*tau/96)*r))
 
 for i in range(96):
     a,b = radial(i,1),radial(i+1,1)
     def outer(v):
-        return v*30/max(abs(v.x),abs(v.z))
+        return v*90/max(abs(v.x),abs(v.z))
     face("Concrete",[a*7.8,b*7.8,outer(b),outer(a)])
     face("Iron",[a*7.8,a*7.8-Y*.16,b*7.8-Y*.16,b*7.8])
     face("Wet",[-Y*.16,b*7.8-Y*.16,a*7.8-Y*.16])
@@ -88,53 +59,9 @@ for j in range(32):
         face("Oil",[p,w,v])
 finish("Puddles")
 
-# Faceted brick bays bow outwards between end walls.
-for s in [-1,1]:
-    def bay(i,h=0):
-        return Vector((i*2,h,s*(9+2*cos(i*pi/14))))
-    for i in range(-7,7):
-        a,b = bay(i),bay(i+1)
-        for h,thick,depth,mat in [(0.55,1.1,.54,"Concrete"),(3.1,4,.38,"Brick"),
-                                   (7.5,1,.4,"BrickDark"),(5.1,.14,.48,"Stone"),(7,.15,.48,"Stone")]:
-            beam(mat,a+h*Y,b+h*Y,depth,thick)
-        for k in range(4):
-            p = a.lerp(b,k/4)
-            beam("Truss",p+Y*5.1,p+Y*7,.055)
-        beam("Truss",a+Y*6,b+Y*6,.056)
-        if i%2 == 0:
-            box("BrickDark",a+Y*4,(.6,8,.82))
-            box("Stone",a+Y*1,(.8,2,1))
-            box("Truss",a+Y*7.6,(.9,.4,1))
-    for x in (-13.8,13.8):
-        box("Brick",(x,4,s*5.6),(.4,8,7.2))
-        box("Stone",(x, .5,s*5.6),(.54,1,7.2))
-        box("Truss",(x,2,s*2.15),(.68,4,.26))
-    box("Brick",(s*13.8,5.75,0),(.4,4.5,4))
-    box("Rust",(s*13.8,3.65,0),(.75,.3,4.6))
-    for i in range(7):
-        box("Steel",(s*13.8,3.22+i*.035,0),(.25,.033,4))
-box("Door",(-13.8,1.75,0),(.4,3.5,4))
-finish("Bays")
-for x in range(-12,13,4):
-    beam("Truss",(x,7,-10.7),(x,7,10.7),.19,.23)
-    for s in [-1,1]:
-        beam("Truss",(x,9.4,0),(x,7.72,11*s),.18,.28)
-        for j in range(5):
-            beam("Truss",(x,7,2*j*s),(x,9.24-.3*j,(2*j+1)*s),.105)
-            beam("Truss",(x,7,(2*j+2)*s),(x,9.24-.3*j,(2*j+1)*s),.105)
-            box("Rust",(x,7,j*2*s),(.23,.36,.34))
-for s in [-1,1]:
-    for j in range(12):
-        z = j + .5
-        beam("Truss",(-14,9.41-.15*z,s*z),(14,9.41-.15*z,s*z),.11)
-        if j>=5:
-            box("Timber",(0,9.5-.15*z,s*z),(28,.12,1.02),Matrix.Rotation(.15*s,3,'X'))
-    for j in range(35):
-        length = rng.choice([.55,1.1,2,4.8])
-        z = 5-length/2
-        box("Timber",(j*.8-13.6,9.5-.15*z,s*z),(.65,.12,length),Matrix.Rotation(.15*s,3,'X'))
-ironwork.brackets()
-finish("Trusses")
+depot_fan.build(plan["angles"], plan["pitch"], plan["front"], plan["rear"])
+tracks = yard.build(plan)
+wastes.build(tracks)
 
 # Deck, ties, rail profiles.
 box("Iron",(0,-.077,0),(15.1,.15,3.3))

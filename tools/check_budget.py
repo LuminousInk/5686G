@@ -4,7 +4,7 @@ import struct
 import evidence
 from pathlib import Path
 
-folder = Path("artifacts/phase2b")
+folder = Path("artifacts/yard")
 report = json.loads((folder/"budget_report.json").read_text())
 
 
@@ -23,6 +23,7 @@ frames = report["frames"]
 require(len(frames)==8 and all(
     key[:-2]+"off" in frames for key in frames if key.endswith("_on")
 ) and len(report["mean_absolute_rgb_delta_8bit"])==4, "four paired GI views")
+frames = {**frames,"yard_overview":report["overview"]}
 for name, frame in frames.items():
     path = folder/(name+".png")
     with path.open("rb") as stream:

@@ -20,6 +20,9 @@ uniform bool apron = false;
 uniform bool pit = false;
 uniform bool masonry = false;
 uniform bool dummy = false;
+uniform bool weathered_paint = false;
+uniform bool ballast = false;
+uniform bool stone = false;
 uniform bool steel = false;
 uniform int label = 0;
 uniform float bounce_gain = 3.6;
@@ -36,6 +39,19 @@ void vertex(){
 	}
 }
 
+float hash2(vec2 v){
+	vec3 a = fract(v.xyx*vec3(.1031,.1030,.0973));
+	a += dot(a,a.yzx+33.33);
+	return fract((a.x+a.y)*a.z);
+}
+
+float drift(vec2 v){
+	vec2 q = floor(v);
+	vec2 u = smoothstep(vec2(0.),vec2(1.),fract(v));
+	return mix(mix(hash2(q),hash2(q+vec2(1,0)),u.x),
+		mix(hash2(q+vec2(0,1)),hash2(q+1.),u.x),u.y);
+}
+
 void fragment(){
 	vec3 n = abs(wn);
 	vec2 flat_uv = n.y > .7 ? pos.xz : vec2(n.x > n.z ? -pos.z : pos.x, -pos.y);
@@ -45,15 +61,32 @@ void fragment(){
 	vec3 base = texel.rgb * tint;
 	vec3 data = texture(orm, st).rgb;
 	vec3 bump = texture(relief, st).rgb;
-	vec2 ground = pos.xz * .205;
 	float height_noise = texture(soil_orm,flat_uv*.28).g;
 	float wear = texture(soil,flat_uv*.45).r;
+	if (stone || weathered_paint){
+		base = tint*(.63 + .85*wear + .34*drift(flat_uv*1.4));
+		data.gb = stone ? vec2(.86+.09*wear,0.) : vec2(.51+.28*wear,.26);
+	}
+	if (ballast){
+		float gravel = drift(pos.xz*16.);
+		base *= .48 + 1.42*gravel;
+		bump = texture(soil_normal,pos.xz*1.8).rgb;
+	}
 	if (apron && n.y>.7){
-		float edge = max(abs(pos.x)-14.,abs(pos.z)-10.7);
-		float blend = smoothstep(-.6,.65,edge+2.0*(wear-.49));
-		base = mix(base,texture(soil,ground).rgb,blend);
-		data = mix(data,texture(soil_orm,ground).rgb,blend);
-		bump = mix(bump,texture(soil_normal,ground).rgb,blend);
+		// Broken caliche shelves transition into iron-rich sand and fine dust.
+		vec2 warp = vec2(drift(pos.xz*.24),drift(pos.xz*.21+61.));
+		vec2 ground = pos.xz*.205 + .39*warp;
+		vec2 secondary = mat2(vec2(.8,.6),vec2(-.6,.8))*pos.xz*.324 - .25*warp;
+		float wind = drift(pos.xz*vec2(.051,.083)+31.)*.53
+			+ warp.x*.25 + drift(pos.xz*1.8)*.12 + .12*wear;
+		float crust = smoothstep(.36,.63,wind);
+		float detail = 1.-smoothstep(7.,39.,distance(CAMERA_POSITION_WORLD,pos));
+		vec3 sand = mix(texture(soil,ground).rgb,texture(soil,secondary).rgb,.22+.53*warp.y);
+		vec3 clay = mix(vec3(.31,.239,.157),base,detail*.58);
+		vec3 minerals = mix(sand*vec3(.56,.55,.60),clay*vec3(1.28,1.27,1.18),crust);
+		base = minerals*(.54+.59*drift(pos.xz*.128)+.22*height_noise+.18*warp.y);
+		data = mix(texture(soil_orm,ground).rgb,data,crust*detail*.62);
+		bump = mix(texture(soil_normal,ground).rgb,bump,crust*detail);
 	}
 	// Rust runoff follows vertical drainage under the truss bays.
 	float streak = texture(soil,flat_uv*vec2(1.8,.075)).r;
@@ -74,7 +107,6 @@ void fragment(){
 	if ((apron || pit) && n.y>.8){
 		float r = length(pos.xz);
 		float stripe = 1.-smoothstep(.074,.092,abs(r-8.29));
-		stripe += (1.-smoothstep(.055,.07,abs(abs(pos.z)-1.85)))*step(8.4,pos.x)*step(pos.x,14.1);
 		float chip = smoothstep(.25,.55,wear+height_noise*.16);
 		base = mix(base,vec3(.93,.49,.032),stripe*chip);
 		if (pit){
@@ -84,7 +116,7 @@ void fragment(){
 		}
 	}
 	if (label>0 && wn.x>.8){
-		vec2 uv = label==1 ? vec2(-pos.z/4.4,(4.6-pos.y)/.78) : vec2((1.66-pos.z)/1.56,(2.78-pos.y)/1.06);
+		vec2 uv = label==1 ? vec2((-10.-pos.z)/4.4,(4.6-pos.y)/.78) : vec2((-8.34-pos.z)/1.56,(2.78-pos.y)/1.06);
 		base = mix(texture(plate,uv+.5).rgb,base,.16*rust);
 		data.gb = vec2(.54+.22*wear,.28);
 	}
@@ -95,7 +127,7 @@ void fragment(){
 	NORMAL_MAP = bump;
 	NORMAL_MAP_DEPTH = dummy ? .055 : (train ? .88 : .52);
 	if (baked){
-		vec3 probe = ((pos-vec3(-14.,.25,-10.))/vec3(2.,1.75,2.)+.5)/vec3(15.,5.,11.);
+		vec3 probe = ((pos-vec3(-21.,.25,-32.))/vec3(3.,1.75,3.)+.5)/vec3(15.,5.,11.);
 		vec3 light = dynamic_probe ? texture(volume,probe).rgb : texture(irradiance,UV2).rgb;
 		EMISSION = light*base*bounce_gain*AO*(1.-.68*METALLIC);
 	}

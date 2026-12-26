@@ -10,14 +10,14 @@ import evidence
 root = Path(sys.argv[1])
 names = ["01_roundhouse_skylight_godrays", "02_roundhouse_doorway_exposure",
          "03_turntable_puddle_ssr", "04_shed9_west_yard"]
-labels = ["01   SKYLIGHT  /  LOCOMOTIVE", "02   EAST DOOR  /  LIGHT PROBE",
+labels = ["01   BAY FAN  /  LOCOMOTIVE", "02   ENGINE BAY  /  LIGHT PROBE",
           "03   TURNTABLE  /  REFLECTION", "04   WEST YARD  /  SHED 9"]
 sheet = Image.new("RGB",(1960,2468),"#161714")
 draw = ImageDraw.Draw(sheet)
 title = ImageFont.truetype("DejaVuSans-Bold.ttf",31)
 text = ImageFont.truetype("DejaVuSans-Bold.ttf",21)
 draw.text((16,18),"FALLOUT: LONE STAR    /    ROUNDHOUSE",font=title,fill="#fff4da")
-draw.text((1940,27),"PHASE 2B     •     1.65 m     /     1280 × 720",anchor="ra",font=text,fill="#d6c5a5")
+draw.text((1940,27),"OPEN YARD     •     1.65 m     /     1280 × 720",anchor="ra",font=text,fill="#d6c5a5")
 metrics = {}
 proxy = {}
 deltas = {}
@@ -32,7 +32,7 @@ for row,name in enumerate(names):
         images.append(image)
         if row == 1:
             # Bookmark 02, central chest patch, pixel bounds at 1280x720.
-            patch = image.crop((385,439,410,477))
+            patch = image.crop((628,348,652,372))
             proxy[state] = [round(c,2) for c in ImageStat.Stat(patch).mean]
         record = json.loads((root/(key+".json")).read_text())
         if min(record["draw_calls"],record["primitives"]) < 1:
@@ -50,8 +50,15 @@ for row,name in enumerate(names):
     deltas[name] = round(delta,3)
 sheet.save(root/"gi_comparison_sheet.png")
 
+overview = json.loads((root/"yard_overview.json").read_text())
+with Image.open(root/"yard_overview.png") as plan:
+    if plan.size != (1280,720):
+        raise ValueError("Wrong yard overview resolution")
+    overview["white_fraction"] = round(sum(plan.convert("L").histogram()[253:])/(1280*720),6)
+
+
 def peak(name):
-    return max(m[name] for m in metrics.values())
+    return max(m[name] for m in [overview,*metrics.values()])
 
 # Include the entire scene even when a subset of triangles is culled.
 triangles = max(m["scene"]["triangles"] for m in metrics.values())
@@ -59,7 +66,7 @@ mib = 1024**2
 # Budget all 17 authored maps as 1 byte/texel BC7 plus full mips.
 resident = {
     "pbr_and_signs": 17*1024**2*4//3,
-    "lightmaps_and_probes": (1536**2+3*1024**2+768**2+3*512**2+825)*12,
+    "lightmaps_and_probes": (1536**2+5*1024**2+3*768**2+5*512**2+825)*12,
     "train_uncompressed_with_mips": (2*2048**2+7*1024**2)*4*4//3,
     "mesh_vertices_indices_and_shadow_meshes": triangles*3*112,
     "forward_plus_attachments_ssr_ao_history": 1280*720*224,
@@ -82,7 +89,7 @@ report = {
     "estimation":"Larger of peak reported allocation and asset/render buffer model plus driver reserve. Triangle upper bound uses larger of full mesh count and peak submitted primitives including extra passes.",
     "modeled_bytes":resident,"driver_reserve_bytes":reserve,
     "peak_reported_bytes":peak("video_bytes"),"full_mesh_triangles":triangles,
-    "mean_absolute_rgb_delta_8bit":deltas,"frames":metrics,
+    "mean_absolute_rgb_delta_8bit":deltas,"overview":overview,"frames":metrics,
     "pass":all(observed[k]<=limit for k,limit in gates.items())
 }
 (root/"budget_report.json").write_text(json.dumps(report,indent=2)+"\n")

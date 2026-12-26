@@ -36,6 +36,10 @@ func setup(root: Node3D, zone: Dictionary, camera: Camera3D) -> void:
 	env.glow_enabled = true
 	env.glow_intensity = 0.16
 	env.glow_hdr_luminance_cap = 2.4
+	env.fog_enabled = true
+	env.fog_density = .0024
+	env.fog_light_color = Color("efc794")
+	env.fog_sky_affect = .15
 	env.volumetric_fog_enabled = true
 	env.volumetric_fog_length = 36
 	env.volumetric_fog_density = 0.003

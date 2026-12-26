@@ -23,7 +23,7 @@ static func run(zone: Node, check: Callable) -> void:
 	var probes: ImageTexture3D = rig.hybrid.probes
 	check.call(probes.get_width()==15 and probes.get_height()==5 and probes.get_depth()==11, "825 probe volume")
 	var atlas: Image = load("res://rendering/baked/Probes.exr").get_image()
-	var glow := atlas.get_pixel(13,21)
+	var glow := atlas.get_pixel(5,21)
 	check.call(glow.r > glow.g and glow.g > glow.b and glow.b>0, "warm door probe")
 	var covered := {}
 	for shader in rig.hybrid.cache.values():
@@ -31,8 +31,8 @@ static func run(zone: Node, check: Callable) -> void:
 			var map: Texture2D = shader.get_shader_parameter("irradiance")
 			if map and map.get_width() >= 512:
 				covered[map.resource_path] = true
-	check.call(covered.size()==7 and rig.hybrid.oil.emission_on_uv2 and
-		rig.hybrid.oil.emission_texture != null, "eight indirect maps bound")
+	check.call(covered.size()==13 and rig.hybrid.oil.emission_on_uv2 and
+		rig.hybrid.oil.emission_texture != null, "fourteen indirect maps bound")
 	check.call(zone.has_node("BoilerValves/Collider") and
 		preload("res://tests/render_checks.gd").valid_uv2(zone.get_node("BoilerValves/Mesh").mesh), "manifold UV2 and collision")
 	var receiver: ShaderMaterial = zone.get_node("RoundhouseBays/Mesh").get_active_material(0)

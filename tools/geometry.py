@@ -91,7 +91,7 @@ def finish(name):
         if name == "Apron" and mat in ("Concrete","Wet"):
             factor = .94 if mat == "Wet" else 1
             for i,p in zip(poly.loop_indices,pts):
-                lm.data[i].uv = (.375+p.x*factor*.0123, .5+p.y*factor*.0123)
+                lm.data[i].uv = (.375+p.x*factor*.0041, .5+p.y*factor*.0041)
             continue
         islands.append((height,width,poly.index,coords))
     # Pack planar face bounds into disjoint shelves, preserving metric aspect.
