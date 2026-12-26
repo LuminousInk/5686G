@@ -46,3 +46,4 @@ Implementation commit 15e087a1838ac6c4e6d547f5397ae19eccb5fa2c
 Installed LimboAI v1.7.1 Linux x86-64 and Active Ragdoll v0.5.0. Native HSM loaded under headless Linux. Character and enemy slots use VisualRoot with physical mannequin fallbacks for humanoid hostiles. Tripo files pending. All ten renderer checks passed.
 
 bash tools/verify.sh exited 0 with clean logs. RESULT passed=153 failed=0
+Implementation commit 4bfcf2e95494cd8a8508292decbca43bfe69e293
