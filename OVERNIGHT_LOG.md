@@ -1,14 +1,14 @@
 # Overnight operations log
 
 ## Morning Wake-Up Dashboard
-1. Last check: 2026-12-26 07:08 PT, heartbeat 18.
+1. Last check: 2026-12-26 07:33 PT, heartbeat 19.
 2. Repository: `LuminousInk/5686G`; protected refs checked read-only.
 3. Codex Phase 4 implementation `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`, unchanged.
 4. Last verified commit 01:33:19 PT; CI job 160552843022 139 passed/0 failed. Formal checkpoint still 4 (138).
-5. **STALL ALERT:** >60 minutes since last verified Codex commit (335m21s at tick). CI remains SUCCESS 51928802208; actual live activity unknown.
+5. **STALL ALERT:** >60 minutes since last verified Codex commit (360m21s at tick). CI remains SUCCESS 51928802208; actual live activity unknown.
 6. Integration base unchanged `8ca9b678811185fa15982b29477734e5bf824d69`.
 7. No new contract; six-resource draft HOLD until Gate1 behavior confirmed.
-8. Unit 18: LimboAI v1.7.1 exact signed release and Linux x86_64 packaging verified; actual native loading remains Gate4 HOLD.
+8. Unit 19: Active Ragdoll v0.5.0 exact release verified; current visual fallback has no skeleton, actual 4.6/Jolt native HOLD.
 9. PR [#10](https://github.com/LuminousInk/5686G/pull/10) green, junk merge held; QA [#12](https://github.com/LuminousInk/5686G/pull/12) green; [masterplan #11](https://github.com/LuminousInk/5686G/pull/11) docs only. Assets not opened; no merges.
 10. Next: recheck Codex checkpoint; Gate1 mapping and exact shortlist HOLD. QA independently reviewable; integration order data (once compatible) → assets (once ready) → QA, or QA separately with human review. No automatic merges.
 
@@ -126,3 +126,8 @@
 - Bounded Gate4 addon readiness: official [LimboAI v1.7.1](https://github.com/limbonaut/limboai/releases/tag/v1.7.1) signed commit e2be164b736ccc00c945612a7269280ed5378a9b, release updated bundled engine builds to4.6.3-stable; tagged README declares1.7.x GDExtension Godot4.6+, module4.6; MIT. Official release metadata lists limboai+v1.7.1.gdextension-4.6.zip 30.7MB SHA256 ceb1757103744454d87ef12884e9d30978ff6edda6b4f09ff8da4d88e11a814e. Tagged descriptor maps linux.debug.x86_64 to liblimboai.linux.editor.x86_64.so and linux.release.x86_64 to equivalent template_release library; entry limboai_init. Descriptor's generic min4.2 does not supersede explicit1.7 minimum4.6. Proven platform packaging metadata, not archive/ELF or actual Linux headless load. No binary download.
 - Existing exact Codex no addon/.gdextension/.so, no AI tree/HSM references, native GDScript CharacterBody scene/lifecycle. Existing typed enemy/wave schema validation passed 4 enemy rows/5 waves (.178s). Gate4 preserve actor IDs/visual fallback, save and cleanup and no-addon headless path; merely disabling editor plugin with extension descriptor or native-class references remaining is insufficient fallback. HOLD until actual pinned engine load and one lean gate integration test. No addon installation, runtime/source/data changes, PR updates or merges.
 - Exact CI `.github/workflows/ci-validate.yml` lines15–20 installs official Godot4.6-stable Linux x86_64 with pinned SHA512, not upstream customized LimboAI4.6.3 module/editor builds. The separate 4.6 GDExt release is the relevant candidate; do not replace the CI engine. Verify load against exact current official 4.6-stable.
+
+## Heartbeat 19 — 2026-12-26 07:33 PT
+- GitHub read-only Codex `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`, base `8ca9b678811185fa15982b29477734e5bf824d69`, formal checkpoint blob1626bc6c20edfb2570a579de379377a9cb82929c and push CI51928802208 SUCCESS unchanged. **STALL ALERT** 360m21s since verified commit, live activity unknown; earlier status prompt applies.
+- Bounded Gate4 addon source check: official [Active Ragdoll v0.5.0](https://github.com/DanilKhmyrov/godot-active-ragdoll/releases/tag/v0.5.0) exact commit dc80ee3e0a3872b22b5439fa9d9c391352406a55, MIT, addon ZIP metadata38.1KB SHA256 d86b20ce940031a2fdaf9ca29388ab19238c092d78a72dd1c32252470849a714 (not downloaded). Tagged README declares Godot4.4+, Jolt/GodotPhysics; release specifically reports tested4.4.1 and4.7.2 Jolt, not4.6-stable. Demo config4.7+Jolt. GDScript EditorPlugin minimal, classes global, upstream demo headless check exists, no actual local run.
+- Exact current actor source lacks Skeleton3D/SkeletonProfileHumanoid/PhysicalBone classes or addon; Visuals.mount accepts any PackedScene Node3D and does not validate humanoid skeleton; primitive CapsuleMesh fallback cannot ragdoll. Tagged create requires Skeleton3D/profile and adds simulator/modifiers; builder silently skips absent named bones. Future Gate4 gate verified authored skeleton/profile role coverage and preserve CharacterBody root/VisualRoot180, IDs/HP/save/cleanup; retain fallback for missing/mismatched skeleton, no mutant replacement. Native Godot4.6-stable/Jolt pose and collider cleanup remains HOLD; no addon installation, binary retrieval, native execution, source/data/PR changes.
