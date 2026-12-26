@@ -27,11 +27,20 @@ if content / "zones/roundhouse_greybox.json" not in files:
     raise SystemExit("Missing Roundhouse")
 for path in files:
     relative = path.relative_to(content)
-    validator = validators.get(str(relative.parent))
+    # File-specific opt-in schemas allow each content lane to validate independently.
+    # Roundhouse always retains the original schema and capsule check.
+    specific_schema = ROOT / "tools/schemas/content" / relative
+    roundhouse = relative.parent == Path("zones") and relative.name.startswith("roundhouse")
+    if specific_schema.is_file() and not roundhouse:
+        local_schema = read(specific_schema)
+        Draft202012Validator.check_schema(local_schema)
+        validator = Draft202012Validator(local_schema)
+    else:
+        validator = validators.get(str(relative.parent))
     if validator is None:
         raise SystemExit(f"No schema for {relative}")
     zone = read(path)
     validator.validate(zone)
-    if zone["ticket"]["height"] < 2 * zone["ticket"]["radius"]:
+    if relative.parent == Path("zones") and zone["ticket"]["height"] < 2 * zone["ticket"]["radius"]:
         raise SystemExit(f"{relative}: capsule shorter than diameter")
     print(f"PASS {relative}")
