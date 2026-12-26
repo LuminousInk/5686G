@@ -114,6 +114,7 @@ func restore(text: String) -> bool:
 	var pose: Array = state.pose
 	var p: FPSController = game.player
 	p.position = Vector3(pose[0],pose[1],pose[2])
+	game.corridor.refresh(p.position)
 	p.rotation.y = pose[3]
 	p.camera.rotation.x = pose[4]
 	p.velocity = Vector3.ZERO

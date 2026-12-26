@@ -1,6 +1,6 @@
 # Fallout: Lone Star
 
-The Roundhouse is a single playable first-person sandbox. The train and turntable are static. Combat targets and defenses use primitive placeholders.
+The Roundhouse is a playable first-person sandbox connected to a 14 km highway greybox. The train and turntable are static. Combat targets and defenses use primitive placeholders.
 
 Use Godot 4.6 on PATH and Python 3 with jsonschema 4.26.0. Run from the repository root.
 
@@ -34,7 +34,7 @@ Edit the yard plan in `content/zones/roundhouse_greybox.json`. Each route uses a
 | Launch the next attack from three sides | V |
 | Save between attacks or load | F5 or F9 |
 
-The practice target is east of spawn at (4, 12) in X/Z metres. Ticket stands to the left of the engine at (−8, −17). Loot the nearby locker, accept Ticket’s job, inspect No. 6 and return to decide who gets power. The amber pilot illuminates when you resolve the quest. Three turrets with a generator each cost 66 metal scrap, nine circuitry and three rubber in total. Collect the green repair kit near spawn at (−4, 13) with E, then Tab and X to scrap it. Loot the locker too and buy ten more metal from Ticket. A second crate sits at (6, 15). Food heals 25 HP and water restores 45 AP. The red marker at (26, 0) previews I-20 metadata. Travel is reserved for a later slice.
+The practice target is east of spawn at (4, 12) in X/Z metres. Ticket stands to the left of the engine at (−8, −17). Loot the nearby locker, accept Ticket’s job, inspect No. 6 and return to decide who gets power. The amber pilot illuminates when you resolve the quest. Three turrets with a generator each cost 66 metal scrap, nine circuitry and three rubber in total. Collect the green repair kit near spawn at (−4, 13) with E, then Tab and X to scrap it. Loot the locker too and buy ten more metal from Ticket. A second crate sits at (6, 15). Food heals 25 HP and water restores 45 AP. The red marker at (26, 0) previews I-20 metadata. The playable highway leaves through the eastern pass.
 
 ### Defending the yard
 
@@ -123,3 +123,23 @@ Face the vehicle and press E to drive. Use WASD, release the throttle to brake, 
 ### Powered yard capture
 
 Run `bash tools/render_qa.sh power_bay` to inspect a wired gun, lamp, generator and roof-mounted buggy together. Ralane/godot4-catenary is vendored at a4ec700 with one lifecycle fix in catenary.gd to attach meshes synchronously when configured off-tree.
+
+### Driving north
+
+From the Vehicle Bay, head south across the tracks, then turn east between the double main and the container rows. Pass the last stacks and line up with the Dallas overhead sign at (68, 35). The asphalt curves north. Keep right of the yellow lines. C toggles the driving camera. The HUD measures northward distance from the depot.
+
+| North | Landmark |
+| --- | --- |
+| 0 km | San Antonio outskirts and the Roundhouse |
+| 3.5 km | San Marcos and New Braunfels bridge |
+| 5.34 km | Austin fork. Bear left for I-35 or right for SH-130. |
+| 6.5 km | Austin ruins and the eastern bypass |
+| 7.71 km | SH-130 rejoins I-35 |
+| 10.5 km | Waco scrapyard and Brazos crossing |
+| 14 km | Dallas skyline |
+
+The 1:28 corridor is a five-kilometre-wide greybox. Locations represent gameplay distances. The route, fork and streaming stations live in `content/zones/i35_corridor.json`. Road Generator RoadLane splines drive the custom pavement and collision strips. Terrain3D streams 256 × 256 regions sampled every eight metres, with river cuts beneath the bridge decks. Up to five 500 m chunks hold roads, landmarks and instanced scrub and rocks. ProtonScatter path masks exclude both roadbeds. Sky3D runs outside the yard and the original lighting returns inside the yard.
+
+Use `bash tools/render_qa.sh i35_drive` for the moving chase-camera view approaching the first bridge. The full run includes this frame, the powered bay, both overhead views and eight lighting frames.
+
+The Linux x86-64 checkout includes the Terrain3D 1.1.0 stable Godot extension (upstream release zip SHA256 51b78bc758f5759cbc8eaaab14e5cf4e8661717e265fdd760f5abf945f15b243). Other platforms need their matching Terrain3D and LimboAI binaries. Road Generator 0.9.5 is pinned to 7cbefde, ProtonScatter 4.2.0 to 7198cc0, and Sky3D v2.1.0 to 6e151bc. Sky textures have a 2048-pixel import limit.

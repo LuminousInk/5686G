@@ -61,7 +61,7 @@ def overhead(name):
 
 overview = overhead("yard_overview")
 defense_map = overhead("defense_map")
-extras = {"power_bay":overhead("power_bay")}
+extras = {name:overhead(name) for name in ("power_bay","i35_drive")}
 
 
 def peak(name):
@@ -80,7 +80,9 @@ resident = {
     "shadow_maps": (2048**2+4096**2)*4,
     "four_sdfgi_cascades": 4*128**3*64,
     "volumetric_history": 192*96*96*48,
-    "sky_probes_and_misc": 128*mib
+    "sky_probes_and_misc": 128*mib,
+    "terrain_height_control_color_and_mips": 4*256**2*24,
+    "sky3d_maps_and_streaming_reserve": 256*mib
 }
 reserve = 512*mib
 working = max(peak("video_bytes"),sum(resident.values())) + reserve

@@ -1,0 +1,110 @@
+{
+  "type": "object",
+  "required": [
+    "scale",
+    "width",
+    "length",
+    "chunk",
+    "stations",
+    "i35",
+    "sh130"
+  ],
+  "properties": {
+    "scale": {
+      "type": "integer",
+      "minimum": 25,
+      "maximum": 30
+    },
+    "width": {
+      "const": 5000
+    },
+    "length": {
+      "const": 14000
+    },
+    "chunk": {
+      "const": 500
+    },
+    "stations": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "north",
+          "type"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "north": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 14000
+          },
+          "type": {
+            "enum": [
+              "depot",
+              "bridge",
+              "ruins",
+              "scrapyard",
+              "skyline"
+            ]
+          }
+        }
+      }
+    },
+    "i35": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "prefixItems": [
+          {
+            "type": "number",
+            "minimum": -2500,
+            "maximum": 2500
+          },
+          {
+            "type": "number",
+            "minimum": -14200,
+            "maximum": 100
+          }
+        ],
+        "items": false
+      }
+    },
+    "sh130": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "prefixItems": [
+          {
+            "type": "number",
+            "minimum": -2500,
+            "maximum": 2500
+          },
+          {
+            "type": "number",
+            "minimum": -14200,
+            "maximum": 100
+          }
+        ],
+        "items": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

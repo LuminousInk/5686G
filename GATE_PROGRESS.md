@@ -11,7 +11,7 @@ Masterplan copied from dot/gameplay-world-masterplan at 2613fb22dde4e3cf8f8f707c
 | 4 | Enemy AI and character imports | Verified |
 | 5 | Vehicle and mounts | Verified |
 | 6 | Power and gameplay lock | Verified |
-| 7 | I-35 | Pending |
+| 7 | I-35 | Verified |
 
 ### Gate 0 — Synchronize Phase 3 and connect optional archive slots
 
@@ -61,3 +61,9 @@ Installed godot4-catenary a4ec700 with off-tree ownership fix. Wired optional li
 
 bash tools/verify.sh exited 0 with clean logs. RESULT passed=155 failed=0
 Implementation commit da0b6fd8f4896730125d2b864f42374648fb0ce8
+
+### Gate 7 — Stream the I-35 greybox from San Antonio to Dallas
+
+Installed Terrain3D v1.1.0-stable Linux x86-64, Road Generator 0.9.5 7cbefde, ProtonScatter 4.2.0 7198cc0 and Sky3D v2.1.0. Reused soil PBR maps and instanced greybox foliage. Continuous Jolt drives reached Dallas and rejoined I-35 from SH-130. bash tools/render_qa.sh passed all twelve views including i35_drive. Mesa llvmpipe peak estimates were 2,175,034,790 VRAM bytes, 552 draw calls and 917,541 visible triangles.
+
+bash tools/verify.sh exited 0 with clean logs. RESULT passed=156 failed=0

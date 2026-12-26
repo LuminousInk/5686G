@@ -103,7 +103,7 @@ func exit_vehicle() -> bool:
 	for side in [-2.15,2.15]:
 		var point := to_global(Vector3(side,1,0))
 		var hit: Dictionary = game.ray(point,point-Vector3.UP*3,[get_rid()])
-		if hit and hit.normal.y>.9 and hit.collider.name==&"DepotYard":
+		if hit and hit.normal.y>.9 and (hit.collider.name==&"DepotYard" or String(hit.collider.name).ends_with("Pavement") or hit.collider is Terrain3D):
 			var query := PhysicsShapeQueryParameters3D.new()
 			query.shape = game.player.get_child(0).shape
 			query.transform = Transform3D(Basis.IDENTITY,hit.position+Vector3.UP*.94)

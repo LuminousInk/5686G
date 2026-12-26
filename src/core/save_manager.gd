@@ -70,7 +70,7 @@ static func decode(text: String) -> Dictionary:
 	for n in state.pose:
 		if not (n is float or n is int) or not is_finite(n):
 			return {}
-	if abs(state.pose[0])>90 or abs(state.pose[2])>90 or state.pose[1]<-1 or state.pose[1]>30 or abs(state.pose[4])>1.54:
+	if abs(state.pose[0])>2500 or state.pose[2]<-14200 or state.pose[2]>400 or state.pose[1]<-20 or state.pose[1]>30 or abs(state.pose[4])>1.54:
 		return {}
 	if not integer(state.ap,0,100) or not integer(state.rounds,0,18) or not integer(state.dummy_hp,0,45):
 		return {}

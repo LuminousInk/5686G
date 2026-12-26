@@ -1,0 +1,15 @@
+{
+  "scale": 28,
+  "width": 5000,
+  "length": 14000,
+  "chunk": 500,
+  "stations": [
+    {"id":"san_antonio","name":"San Antonio   /   Roundhouse","north":0,"type":"depot"},
+    {"id":"san_marcos","name":"San Marcos   /   New Braunfels","north":3500,"type":"bridge"},
+    {"id":"austin","name":"Austin   /   SH-130 bypass","north":6500,"type":"ruins"},
+    {"id":"waco","name":"Waco   /   Brazos River","north":10500,"type":"scrapyard"},
+    {"id":"dallas","name":"Dallas   /   Skyline","north":14000,"type":"skyline"}
+  ],
+  "i35": [[63,35],[126,35],[194,9],[226,-62],[226,-310],[60,-1200],[-155,-2100],[0,-3190],[0,-3500],[0,-3800],[205,-4600],[0,-5340],[-220,-6000],[-220,-6500],[-220,-6960],[0,-7710],[145,-8550],[-130,-9600],[40,-10200],[40,-10500],[40,-10800],[240,-11900],[0,-12950],[40,-14000],[40,-14180]],
+  "sh130": [[0,-5340],[145,-5730],[620,-6110],[795,-6550],[655,-7010],[180,-7360],[0,-7710]]
+}

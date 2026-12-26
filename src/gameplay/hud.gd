@@ -78,3 +78,7 @@ func update_info(game) -> void:
 		var gear: Dictionary = game.car.mounts
 		place(labels.supplies,"LMB   %s     •     RMB   %s" % [gear.roof_mount.capitalize() if gear.roof_mount else "Empty roof",gear.hood_mount.capitalize() if gear.hood_mount else "Empty hood"],mid,size.y-29)
 		labels.cross.hide()
+		place(labels.prompt,game.focus(),mid,size.y*.82)
+		if game.corridor.active:
+			var north := maxf(0,-game.car.position.z/1000.0)
+			place(labels.waves,"I-35     •     %.1f km north of San Antonio" % north,mid,58)

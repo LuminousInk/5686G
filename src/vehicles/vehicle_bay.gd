@@ -117,8 +117,10 @@ func valid(data, progress) -> bool:
 	if not data.pose is Array or data.pose.size()!=6:
 		return false
 	for value in data.pose:
-		if not (value is float or value is int) or not is_finite(value) or abs(value)>100:
+		if not (value is float or value is int) or not is_finite(value) or abs(value)>14200:
 			return false
+	if abs(data.pose[0])>2500 or abs(data.pose[1])>50 or data.pose[2]>400:
+		return false
 	for slot in car.mounts:
 		var id = data.mounts[slot]
 		if id!="" and (not car.mods.has(id) or car.mods[id].slot!=slot):

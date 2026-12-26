@@ -15,6 +15,7 @@ var message := ""
 var ttl := 0
 var modal := ""
 var car
+var corridor
 var armory
 var invincible := false
 var pad
@@ -64,6 +65,8 @@ func _ready() -> void:
 	var map_layer := CanvasLayer.new()
 	add_child(map_layer)
 	map_layer.add_child(overview)
+	corridor = preload("res://world/corridor.gd").new()
+	add_child(corridor)
 
 
 func spawn_enemy(id: String, at: Vector3, mesh_path := "") -> CharacterBody3D:

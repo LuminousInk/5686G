@@ -16,6 +16,10 @@ func capture() -> void:
 	var zone := (load("res://main.tscn") as PackedScene).instantiate()
 	root.add_child(zone)
 	zone.get_node("Player").process_mode = Node.PROCESS_MODE_DISABLED
+	# Input uses PROCESS_MODE_ALWAYS so pausing the controller alone still brakes the car.
+	for child in zone.get_node("Player").get_children():
+		if child.get_script()==preload("res://gameplay/player_input.gd"):
+			child.process_mode = Node.PROCESS_MODE_DISABLED
 	# The viewmodel hangs in the world at the spawn point. Keep it out of architecture views.
 	zone.get_node("Player/Eyes/WeaponView").visible = false
 	var camera := Camera3D.new()
@@ -96,6 +100,34 @@ func capture() -> void:
 			await process_frame
 		await RenderingServer.frame_post_draw
 		if not save_frame("power_bay",scene_counts(zone)):
+			quit(1)
+			return
+	if args.is_empty() or args[0]=="i35_drive":
+		var driver = zone.get_node("Game")
+		await physics_frame
+		await process_frame
+		var car = driver.car
+		driver.player.position = Vector3(14.65,.003,15)
+		if not car.mounts.roof_mount and not car.install_vehicle_mod("roof_mount","heavy_mg"):
+			push_error("Highway mount failed")
+			quit(1)
+			return
+		if not car.enter_vehicle():
+			push_error("Highway driver setup failed")
+			quit(1)
+			return
+		car.position = Vector3(2.2,.67,-3367)
+		car.rotation = Vector3(0,PI,0)
+		car.linear_velocity = Vector3.ZERO
+		car.angular_velocity = Vector3.ZERO
+		driver.corridor.refresh(car.position)
+		car.drive(Vector2(0,.65))
+		for frame in 20:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		print("Driver ",car.position," velocity ",car.linear_velocity," camera ",driver.conversation.camera.global_position," current ",driver.conversation.camera.current)
+		if not driver.conversation.camera.current or car.position.z>=-3367 or not save_frame("i35_drive",scene_counts(zone)):
+			push_error("Highway camera did not capture the moving vehicle")
 			quit(1)
 			return
 	quit(0)

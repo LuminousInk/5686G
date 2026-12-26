@@ -109,6 +109,7 @@ func run() -> void:
 	await hostile_encounter(game)
 	await motor_pool(game)
 	await power_defense(game)
+	await preload("res://tests/highway_drive.gd").run(game,check)
 	OS.remove_logger(errors)
 	check(not errors.found, "clean runtime log")
 	print("RESULT passed=%d failed=%d" % [passed, failed])
