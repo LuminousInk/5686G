@@ -1,0 +1,4 @@
+node_modules/
+.polyhaven-cache/
+.npm-cache/
+__pycache__/
