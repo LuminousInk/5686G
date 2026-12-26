@@ -1,0 +1,170 @@
+diff --git a/src/gameplay/persistence.gd b/src/gameplay/persistence.gd
+index df88cbf..9008248 100644
+--- a/src/gameplay/persistence.gd
++++ b/src/gameplay/persistence.gd
+@@ -45,7 +45,8 @@ func save_game() -> bool:
+ 	if game.car.driving or game.yard.defense.active or game.hp==0:
+ 		return false
+ 	var text := JSON.stringify(snapshot(),"",true,true)
+-	if SaveManager.decode(text).is_empty():
++	var doc := SaveManager.decode(text)
++	if doc.is_empty() or not game.car.bay.valid(doc.runtime.vehicle,game.progress):
+ 		return false
+ 	var temp := slot+".tmp"
+ 	var file := FileAccess.open(temp,FileAccess.WRITE)
+@@ -81,6 +82,8 @@ func restore(text: String, legacy := false, temple := false) -> bool:
+ 	for id in progress.beacons:
+ 		if not game.corridor.sectors.catalog.has(id):
+ 			return false
++	if not game.corridor.sectors.valid_salvage_ids(progress.salvaged):
++		return false
+ 	if not game.car.bay.valid(state.vehicle,progress):
+ 		return false
+ 	var bag = SaveManager.inventory(doc.player.inventory,game.bag.catalog,progress.bonus("capacity"))
+diff --git a/src/world/corridor.gd b/src/world/corridor.gd
+index d6fc7af..a37c207 100644
+--- a/src/world/corridor.gd
++++ b/src/world/corridor.gd
+@@ -20,6 +20,9 @@ var daylight: Sky3D
+ var edges := StaticBody3D.new()
+ var station := "temple"
+ var active := false
++var parked_stream_frozen := false
++const PARK_STREAM_DISTANCE := 250.0
++const PARK_WAKE_DISTANCE := 200.0
+ 
+ 
+ func _ready() -> void:
+@@ -128,7 +131,35 @@ func sky_outside(outside: bool) -> void:
+ 		zone.get_node("Sun").show()
+ 
+ 
++func protect_parked_car(at: Vector3) -> void:
++	var car = game.car
++	var p: Vector3 = car.position
++	var distance := Vector2(p.x-at.x,p.z-at.z).length()
++	if not car.driving and distance>PARK_STREAM_DISTANCE:
++		if not parked_stream_frozen and not car.freeze:
++			car.linear_velocity = Vector3.ZERO
++			car.angular_velocity = Vector3.ZERO
++			car.freeze = true
++			parked_stream_frozen = true
++		return
++	if not parked_stream_frozen or (not car.driving and distance>PARK_WAKE_DISTANCE):
++		return
++	var support: Dictionary = game.ray(p+Vector3.UP*3,p-Vector3.UP*5,[car.get_rid(),game.player.get_rid()])
++	if support.is_empty() or support.normal.y<.25 or not (support.collider is StaticBody3D or support.collider is Terrain3D):
++		return
++	var depot: bool = support.collider.name==&"DepotYard"
++	var tile := Vector2i(floori(p.x/Ground.TILE),floori(p.z/Ground.TILE))
++	var car_cell := clampi(floori((position.z-p.z)/plan.chunk),-1,28)
++	# Keep the parked rigid body frozen until the support is resident again.
++	# Called before refresh: if support was just restored, thaw on the next tick.
++	if depot or (active and terrain.tiles.has(tile) and chunks.has(car_cell)):
++		car.freeze = false
++		car.sleeping = false
++		parked_stream_frozen = false
++
++
+ func refresh(at: Vector3) -> void:
++	protect_parked_car(at)
+ 	sectors.request(at)
+ 	if not active:
+ 		if absf(at.x)<42 and absf(at.z)<48:
+@@ -207,8 +238,16 @@ func discover(at: Vector3) -> void:
+ 			game.notify("Discovered   ·   "+entry.title)
+ 
+ 
++func travel_block_reason(id: String) -> String:
++	if not id in game.progress.beacons or not sectors.catalog.has(id) or game.hp<=0:
++		return "Travel unavailable"
++	if game.yard.defense.active:
++		return "Travel locked · ongoing defense"
++	return ""
++
++
+ func travel(id: String) -> bool:
+-	if not id in game.progress.beacons or not sectors.catalog.has(id) or game.hp<=0 or game.yard.defense.active:
++	if not travel_block_reason(id).is_empty():
+ 		return false
+ 	var row: Dictionary = sectors.catalog[id]
+ 	var spawn: Vector3 = sectors.location(id,row.vehicle_spawn)
+diff --git a/src/world/corridor_streamer.gd b/src/world/corridor_streamer.gd
+index b0cab70..18bebfc 100644
+--- a/src/world/corridor_streamer.gd
++++ b/src/world/corridor_streamer.gd
+@@ -2,6 +2,7 @@ extends Node3D
+ 
+ # Read sector payloads off the scene thread. Only the main thread attaches physics.
+ const SLICE_US := 2000
++const RESOURCE_IDS := ["metal_scrap","wood_scrap","food","water","rubber","circuitry"]
+ var catalog := {}
+ var loaded := {}
+ var jobs := {}
+@@ -49,6 +50,23 @@ func read_zone(id: String) -> Dictionary:
+ 	return decoded if decoded is Dictionary else {}
+ 
+ 
++# Validate a save's durable salvage IDs once before restoring live state.
++func valid_salvage_ids(ids: Array) -> bool:
++	if ids.is_empty():
++		return true
++	var remaining := {}
++	for id in ids:
++		remaining[id] = true
++	for zone_id in catalog:
++		var data: Dictionary = read_zone(zone_id)
++		for entry in data.get("objects",[]):
++			if entry.asset_tag.get_slice(".",1) in RESOURCE_IDS:
++				remaining.erase(entry.instance_id)
++		if remaining.is_empty():
++			return true
++	return false
++
++
+ func _exit_tree() -> void:
+ 	if pending:
+ 		pending.free()
+@@ -87,10 +105,10 @@ func start_sector(id: String, data: Dictionary) -> void:
+ 
+ func place(id: String, entry: Dictionary) -> void:
+ 	var resource: String = entry.asset_tag.get_slice(".",1)
+-	if entry.instance_id in world.game.progress.salvaged:
++	if resource in RESOURCE_IDS and entry.instance_id in world.game.progress.salvaged:
+ 		return
+ 	var part: Node3D = resolver.create(entry)
+-	if resource in ["metal_scrap","wood_scrap","food","water","rubber","circuitry"]:
++	if resource in RESOURCE_IDS:
+ 		part.set_meta("resource_id",resource)
+ 	part.position = location(id,entry.transform.pos)-loaded[id].position
+ 	pending = part
+diff --git a/src/world/texas_map.gd b/src/world/texas_map.gd
+index 4a9a0e7..e90bd8a 100644
+--- a/src/world/texas_map.gd
++++ b/src/world/texas_map.gd
+@@ -73,9 +73,14 @@ func handle(event: InputEvent) -> void:
+ 			if event.pressed and event.button_index==MOUSE_BUTTON_RIGHT:
+ 				var id := nearest_beacon(pointer)
+ 				if not id.is_empty():
++					var reason: String = world.travel_block_reason(id)
++					if not reason.is_empty():
++						selected = [world.sectors.catalog[id].title,reason]
++						queue_redraw()
++						return
+ 					toggle()
+ 					if not world.travel(id):
+-						world.game.notify("Travel unavailable during combat")
++						world.game.notify("Travel unavailable")
+ 					return
+ 			if event.button_index==MOUSE_BUTTON_LEFT:
+ 				drag = event.pressed
+@@ -135,7 +140,8 @@ func _draw() -> void:
+ 		draw_circle(pt,2,GOLD)
+ 	var beacon := nearest_beacon(pointer)
+ 	if beacon!="":
+-		selected = [world.sectors.catalog[beacon].title,"Right click to travel"]
++		var reason: String = world.travel_block_reason(beacon)
++		selected = [world.sectors.catalog[beacon].title,"Right click to travel" if reason.is_empty() else reason]
+ 	var player: Vector3 = world.game.player.position-world.position
+ 	var here := project(Vector2(player.x,player.z))
+ 	draw_circle(here,10,INK)

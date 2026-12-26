@@ -1,0 +1,4 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+{"after":"(-361.3305, 20.38185, 1365.005)","drift":"(0.0, 0.0, 0.0)","far_grade":{"expected":-7.61856159565509,"height":-7.61856174468994,"matches_grade":true,"resident":true},"far_support":"i35Pavement","old_chunk_gone":true,"old_grade":{"expected":19.5338097567017,"height":null,"matches_grade":false,"resident":false},"old_support":"MISS","old_tile_gone":true,"park_grade":{"expected":19.5338097567017,"height":19.5338096618652,"matches_grade":true,"resident":true},"park_road":"i35Pavement","parked":"(-361.3305, 20.38185, 1365.005)","physics_frames_after_stream_away":300,"relative_saved_y":0.690065039213355,"sleep_after":false,"sleep_before":false,"vehicle_restore_valid":true,"velocity_y":0.0}
+PARK_TRAVEL {"arrival":true,"distance_after":0.349048882722855,"far_frozen":true,"parity":true,"restored":true,"stable":true,"thaw":true,"travel_ok":true,"valid_after":true}

@@ -1,0 +1,8 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+PASS existing discovered beacon
+PASS actual atlas opened and beacon input located
+PASS blocked actual click keeps map paused, state unchanged, inline reason
+PASS existing travel authority allows beacon
+PASS allowed actual click follows original travel path and closes atlas
+RESULT atlas_travel_ui failed=0
