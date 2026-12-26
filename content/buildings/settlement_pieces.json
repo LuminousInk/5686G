@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "buildings": [
+    {
+      "id": "barricade",
+      "name": "Barricade",
+      "category": "defense",
+      "max_hp": 100,
+      "power_used": 0,
+      "power_produced": 0,
+      "defense_rating": 10,
+      "water_per_day": 0,
+      "grid_cells": {
+        "width": 1,
+        "depth": 1
+      },
+      "cost": {
+        "salvage": 6,
+        "caps": 0
+      }
+    },
+    {
+      "id": "corrugated_wall",
+      "name": "Corrugated Wall",
+      "category": "defense",
+      "max_hp": 180,
+      "power_used": 0,
+      "power_produced": 0,
+      "defense_rating": 16,
+      "water_per_day": 0,
+      "grid_cells": {
+        "width": 1,
+        "depth": 1
+      },
+      "cost": {
+        "salvage": 10,
+        "caps": 2
+      }
+    },
+    {
+      "id": "auto_turret",
+      "name": "Auto-Turret",
+      "category": "defense",
+      "max_hp": 120,
+      "power_used": 3,
+      "power_produced": 0,
+      "defense_rating": 22,
+      "water_per_day": 0,
+      "grid_cells": {
+        "width": 1,
+        "depth": 1
+      },
+      "cost": {
+        "salvage": 18,
+        "caps": 8
+      }
+    },
+    {
+      "id": "well",
+      "name": "Well",
+      "category": "utility",
+      "max_hp": 100,
+      "power_used": 1,
+      "power_produced": 0,
+      "defense_rating": 0,
+      "water_per_day": 5,
+      "grid_cells": {
+        "width": 2,
+        "depth": 2
+      },
+      "cost": {
+        "salvage": 12,
+        "caps": 4
+      }
+    },
+    {
+      "id": "generator",
+      "name": "Generator",
+      "category": "utility",
+      "max_hp": 140,
+      "power_used": 0,
+      "power_produced": 6,
+      "defense_rating": 0,
+      "water_per_day": 0,
+      "grid_cells": {
+        "width": 2,
+        "depth": 1
+      },
+      "cost": {
+        "salvage": 16,
+        "caps": 6
+      }
+    }
+  ]
+}

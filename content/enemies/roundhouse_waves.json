@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "waves": [
+    {
+      "id": "roundhouse_1",
+      "number": 1,
+      "zone_id": "roundhouse",
+      "groups": [
+        {
+          "enemy_id": "ghoul",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "roundhouse_2",
+      "number": 2,
+      "zone_id": "roundhouse",
+      "groups": [
+        {
+          "enemy_id": "raider",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "roundhouse_3",
+      "number": 3,
+      "zone_id": "roundhouse",
+      "groups": [
+        {
+          "enemy_id": "ghoul",
+          "count": 4
+        },
+        {
+          "enemy_id": "ghoul_hardened",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "roundhouse_4",
+      "number": 4,
+      "zone_id": "roundhouse",
+      "groups": [
+        {
+          "enemy_id": "raider",
+          "count": 4
+        },
+        {
+          "enemy_id": "raider_veteran",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "roundhouse_5",
+      "number": 5,
+      "zone_id": "roundhouse",
+      "groups": [
+        {
+          "enemy_id": "ghoul",
+          "count": 4
+        },
+        {
+          "enemy_id": "raider",
+          "count": 3
+        },
+        {
+          "enemy_id": "raider_veteran",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

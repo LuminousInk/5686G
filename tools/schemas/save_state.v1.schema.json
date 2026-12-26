@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ashfall:rpg-data:save_state",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "zone_id": {
+      "const": "roundhouse"
+    },
+    "day": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9999
+    },
+    "wave_completed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 50
+    },
+    "player": {
+      "type": "object",
+      "properties": {
+        "hp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "equipped_weapon_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,63}$"
+        },
+        "inventory": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "item_id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{1,63}$"
+              },
+              "quantity": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999999
+              }
+            },
+            "required": [
+              "item_id",
+              "quantity"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "hp",
+        "equipped_weapon_id",
+        "inventory"
+      ],
+      "additionalProperties": false
+    },
+    "buildings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "instance_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "building_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "grid_x": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 63
+          },
+          "grid_y": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 63
+          },
+          "rotation_quarters": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "hp": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "instance_id",
+          "building_id",
+          "grid_x",
+          "grid_y",
+          "rotation_quarters",
+          "hp"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 4096
+    }
+  },
+  "required": [
+    "schema_version",
+    "zone_id",
+    "day",
+    "wave_completed",
+    "player",
+    "buildings"
+  ],
+  "additionalProperties": false
+}

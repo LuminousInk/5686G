@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ashfall:rpg-data:settlement_pieces",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "buildings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "category": {
+            "enum": [
+              "defense",
+              "utility"
+            ]
+          },
+          "grid_cells": {
+            "type": "object",
+            "properties": {
+              "width": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              },
+              "depth": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              }
+            },
+            "required": [
+              "width",
+              "depth"
+            ],
+            "additionalProperties": false
+          },
+          "cost": {
+            "type": "object",
+            "properties": {
+              "salvage": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999999
+              },
+              "caps": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999999
+              }
+            },
+            "required": [
+              "salvage",
+              "caps"
+            ],
+            "additionalProperties": false
+          },
+          "max_hp": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "power_used": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "power_produced": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "defense_rating": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "water_per_day": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "grid_cells",
+          "cost",
+          "max_hp",
+          "power_used",
+          "power_produced",
+          "defense_rating",
+          "water_per_day"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 100
+    }
+  },
+  "required": [
+    "schema_version",
+    "buildings"
+  ],
+  "additionalProperties": false
+}

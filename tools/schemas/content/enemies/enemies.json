@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ashfall:rpg-data:enemies",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "enemies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "archetype": {
+            "enum": [
+              "raider",
+              "ghoul"
+            ]
+          },
+          "max_hp": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "game_damage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "threat": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "loot_table_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "archetype",
+          "max_hp",
+          "game_damage",
+          "threat",
+          "loot_table_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 100
+    }
+  },
+  "required": [
+    "schema_version",
+    "enemies"
+  ],
+  "additionalProperties": false
+}

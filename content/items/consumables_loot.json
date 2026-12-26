@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "stim",
+      "name": "Stim",
+      "category": "consumable",
+      "max_stack": 10,
+      "value_caps": 8,
+      "restore_hp": 25
+    },
+    {
+      "id": "ammo",
+      "name": "Ammo",
+      "category": "ammo",
+      "max_stack": 200,
+      "value_caps": 1,
+      "restore_hp": 0
+    },
+    {
+      "id": "salvage",
+      "name": "Salvage",
+      "category": "resource",
+      "max_stack": 999,
+      "value_caps": 1,
+      "restore_hp": 0
+    },
+    {
+      "id": "caps",
+      "name": "Caps",
+      "category": "currency",
+      "max_stack": 99999,
+      "value_caps": 1,
+      "restore_hp": 0
+    }
+  ],
+  "loot_tables": [
+    {
+      "id": "raider_cache",
+      "rolls": 2,
+      "entries": [
+        {
+          "item_id": "salvage",
+          "min_quantity": 1,
+          "max_quantity": 4,
+          "weight": 50
+        },
+        {
+          "item_id": "caps",
+          "min_quantity": 1,
+          "max_quantity": 5,
+          "weight": 30
+        },
+        {
+          "item_id": "ammo",
+          "min_quantity": 2,
+          "max_quantity": 6,
+          "weight": 15
+        },
+        {
+          "item_id": "stim",
+          "min_quantity": 1,
+          "max_quantity": 1,
+          "weight": 5
+        }
+      ]
+    },
+    {
+      "id": "ghoul_cache",
+      "rolls": 1,
+      "entries": [
+        {
+          "item_id": "salvage",
+          "min_quantity": 1,
+          "max_quantity": 3,
+          "weight": 70
+        },
+        {
+          "item_id": "caps",
+          "min_quantity": 1,
+          "max_quantity": 2,
+          "weight": 20
+        },
+        {
+          "item_id": "stim",
+          "min_quantity": 1,
+          "max_quantity": 1,
+          "weight": 10
+        }
+      ]
+    }
+  ]
+}
