@@ -1,23 +1,24 @@
 diff --git a/src/gameplay/armory.gd b/src/gameplay/armory.gd
-index e7ebed4..2c2a019 100644
+index e7ebed4..60f8e78 100644
 --- a/src/gameplay/armory.gd
 +++ b/src/gameplay/armory.gd
-@@ -12,6 +12,14 @@ var clips := {}
+@@ -12,6 +12,15 @@ var clips := {}
  var upgrades := {}
  var aiming := false
  var kick := 0.0
 +# Presentation only; the existing kick variable remains the gameplay aim state.
-+const HIP_OFFSET := Vector3(.22,-.2,-.35)
-+const ADS_OFFSET := Vector3(0,-.07,-.33)
++const HIP_OFFSET := Vector3(.19,-.18,-.47)
++const ADS_OFFSET := Vector3(0,-.078,-.46)
 +const SWAP_SECONDS := .18
 +var visual_kick := 0.0
++var hand_visual
 +var ads_blend := 0.0
 +var reload_ticks := 0
 +var swap_remaining := 0.0
  var view: Node3D
  var muzzle: Node3D
  var flash: OmniLight3D
-@@ -29,6 +37,7 @@ func _ready() -> void:
+@@ -29,6 +38,7 @@ func _ready() -> void:
  		upgrades[spec.id] = []
  		clips[spec.id] = 0
  	view = Visuals.pivot(game.player.camera,"WeaponView")
@@ -25,7 +26,7 @@ index e7ebed4..2c2a019 100644
  	equip(0)
  	var zone = game.get_parent()
  	var top := BoxMesh.new()
-@@ -67,6 +76,7 @@ func _ready() -> void:
+@@ -67,15 +77,16 @@ func _ready() -> void:
  func equip(index: int) -> bool:
  	if index<0 or index>=weapons.size():
  		return false
@@ -33,17 +34,18 @@ index e7ebed4..2c2a019 100644
  	clips[game.weapon.id] = game.rounds
  	game.weapon = weapons[index]
  	game.rounds = clips[game.weapon.id]
-@@ -74,8 +84,7 @@ func equip(index: int) -> bool:
++	hand_visual = null
+ 	for child in view.get_children():
  		child.free()
  	var root := Visuals.pivot(view,"VisualRoot")
  	if not Visuals.mount(root,game.weapon,["MuzzlePoint"]):
 -		game.yard.block(root,Vector3(.065,.08,.35+index*.05),Vector3.ZERO,Color("483f36"))
 -		game.yard.block(root,Vector3(.05,.08,.08),Vector3(0,-.075,.09),Color("90593c"))
-+		preload("res://gameplay/salvage_view_art.gd").build(root,index)
++		hand_visual = preload("res://gameplay/salvage_view_art.gd").build(root,index)
  		Visuals.pivot(root,"MuzzlePoint",Vector3(0,0,-.2-index*.025))
  	muzzle = root.find_child("MuzzlePoint",true,false)
  	flash = OmniLight3D.new()
-@@ -83,7 +92,9 @@ func equip(index: int) -> bool:
+@@ -83,7 +94,9 @@ func equip(index: int) -> bool:
  	flash.omni_range = 3
  	flash.light_energy = 0
  	muzzle.add_child(flash)
@@ -54,7 +56,7 @@ index e7ebed4..2c2a019 100644
  	return true
  
  
-@@ -119,6 +130,9 @@ func install(id: String) -> bool:
+@@ -119,6 +132,9 @@ func install(id: String) -> bool:
  
  func fire() -> void:
  	flash.light_energy = 5
@@ -64,7 +66,7 @@ index e7ebed4..2c2a019 100644
  	kick = minf(.14,kick+(.018 if has_mod("compensator") else .045))
  	game.audio.spatial("combat.gunshot",muzzle.global_position)
  	var eye: Camera3D = game.player.camera
-@@ -153,16 +167,39 @@ func can_aim() -> bool:
+@@ -153,16 +169,41 @@ func can_aim() -> bool:
  		and not get_node("/root/LimboConsole").is_open())
  
  
@@ -98,6 +100,8 @@ index e7ebed4..2c2a019 100644
 +		else:
 +			var phase := 1.0-clampf(float(game.delay)/float(reload_ticks),0.0,1.0)
 +			reload_dip = pow(sin(PI*phase),2.0)
++	if is_instance_valid(hand_visual):
++		hand_visual.update_pose(reload_dip)
 +	var swap := smoothstep(0.0,1.0,swap_remaining/SWAP_SECONDS)
 +	var offset := HIP_OFFSET.lerp(ADS_OFFSET,blend)
 +	view.position = offset+Vector3(.025*reload_dip,-.16*reload_dip-.12*swap,visual_kick)
@@ -109,7 +113,7 @@ index e7ebed4..2c2a019 100644
  	kick = move_toward(kick,0,delta*.32)
  	flash.light_energy = move_toward(flash.light_energy,0,delta*69)
  
-@@ -203,3 +240,10 @@ func restore(data: Dictionary, id: String) -> void:
+@@ -203,3 +244,10 @@ func restore(data: Dictionary, id: String) -> void:
  	equip(clips.keys().find(id))
  	active = false
  	aiming = false
@@ -120,8 +124,124 @@ index e7ebed4..2c2a019 100644
 +	view.position = HIP_OFFSET
 +	view.rotation = Vector3.ZERO
 +	game.player.camera.fov = 78.0
+diff --git a/src/gameplay/audio_hooks.gd b/src/gameplay/audio_hooks.gd
+index 44b95e3..1283028 100644
+--- a/src/gameplay/audio_hooks.gd
++++ b/src/gameplay/audio_hooks.gd
+@@ -17,14 +17,13 @@ func cue(id: String) -> void:
+ 	counts[id] = counts.get(id,0)+1
+ 	triggered.emit(id)
+ 	var slot: Dictionary = slots[id]
+-	var path = slot.asset.local_path
+-	if not path is String or not path.begins_with("res://") or not ResourceLoader.exists(path,"AudioStream"):
+-		unresolved[id] = true
++	var stream := resolve_stream(id, slot)
++	if not stream:
+ 		return
+ 	if get_child_count()>=8:
+ 		return
+ 	var player := AudioStreamPlayer.new()
+-	player.stream = load(path)
++	player.stream = stream
+ 	player.volume_db = slot.gain_db
+ 	if AudioServer.get_bus_index(slot.bus)>=0:
+ 		player.bus = slot.bus
+@@ -42,14 +41,14 @@ func spatial(id: String, point: Vector3) -> void:
+ 	counts[id] = counts.get(id,0)+1
+ 	triggered.emit(id)
+ 	var slot: Dictionary = slots[id]
+-	var path = slot.asset.local_path
+ 	if not emitters.has(id):
+ 		var source := SpatialAudio3D.new()
+ 		source.volume_db = slot.gain_db
+-		if path is String and path.begins_with("res://") and ResourceLoader.exists(path,"AudioStream"):
+-			source.stream = load(path)
+-		else:
+-			unresolved[id] = true
++		source.stream = resolve_stream(id, slot)
++		if synthesized.has(id):
++			# Short electronic feedback stays dry; authored spatial assets unchanged.
++			source.reverb_enabled = false
++		if not source.stream:
+ 			source.reverb_enabled = false
+ 			source.process_mode = Node.PROCESS_MODE_DISABLED
+ 		emitters[id] = source
+@@ -58,3 +57,73 @@ func spatial(id: String, point: Vector3) -> void:
+ 	emitter.global_position = point
+ 	if emitter.stream:
+ 		emitter.do_play()
++
++
++# Original abstract, deliberately non-realistic electronic game feedback.
++# No sampled audio and no music. Existing local approved streams take precedence.
++const FALLBACK_RATE := 24000
++const FALLBACK_LENGTHS := {
++	"combat.gunshot": 0.14,
++	"combat.reload": 0.24,
++	"combat.hit_confirm": 0.09,
++}
++var fallback_streams := {}
++var synthesized := {}
++
++
++func fallback_stream(id: String) -> AudioStreamWAV:
++	if not FALLBACK_LENGTHS.has(id):
++		return null
++	if fallback_streams.has(id):
++		return fallback_streams[id]
++	var duration: float = FALLBACK_LENGTHS[id]
++	var frames := roundi(duration * FALLBACK_RATE)
++	var bytes := PackedByteArray()
++	bytes.resize(frames * 2)
++	var state: int = 17309
++	for i in frames:
++		var t := float(i) / FALLBACK_RATE
++		var x := t / duration
++		var edge := minf(1.0, minf(t / 0.004, (duration - t) / 0.009))
++		var sample := 0.0
++		state = (state * 1103515245 + 12345) & 0x7fffffff
++		var grain := float(state) / 1073741823.5 - 1.0
++		match id:
++			"combat.gunshot":
++				# Clearly electronic, descending energy chirrup rather than a firearm recording.
++				sample = (0.52 * sin(TAU * (740.0*t - 1350.0*t*t)) +
++					0.18 * sin(TAU * (1110.0*t - 800.0*t*t)) +
++					0.10 * grain) * exp(-5.0*x)
++			"combat.reload":
++				# An abstract reset stutter, not a recording of physical mechanisms.
++				var pulse := maxf(0.0, 1.0 - absf(t - 0.035) / 0.035)
++				pulse += 0.65 * maxf(0.0, 1.0 - absf(t - 0.14) / 0.045)
++				sample = (0.38 * sin(TAU * 420.0*t) + 0.16 * grain) * pulse
++			"combat.hit_confirm":
++				sample = (0.42 * sin(TAU * (970.0*t - 950.0*t*t)) +
++					0.12 * grain) * exp(-4.0*x)
++		var value := roundi(clampf(sample * edge, -0.88, 0.88) * 32767.0)
++		bytes.encode_s16(i * 2, value)
++	var wave := AudioStreamWAV.new()
++	wave.format = AudioStreamWAV.FORMAT_16_BITS
++	wave.mix_rate = FALLBACK_RATE
++	wave.stereo = false
++	wave.loop_mode = AudioStreamWAV.LOOP_DISABLED
++	wave.data = bytes
++	fallback_streams[id] = wave
++	return wave
++
++
++func resolve_stream(id: String, slot: Dictionary) -> AudioStream:
++	var path = slot.asset.local_path
++	if path is String and path.begins_with("res://") and ResourceLoader.exists(path, "AudioStream"):
++		var original := load(path) as AudioStream
++		if original:
++			synthesized.erase(id)
++			return original
++	# The diagnostic deliberately remains true: an authored local file is absent.
++	unresolved[id] = true
++	var generated := fallback_stream(id)
++	if generated:
++		synthesized[id] = true
++	return generated
 diff --git a/src/gameplay/hud.gd b/src/gameplay/hud.gd
-index 24a6a01..d74dd7d 100644
+index 24a6a01..6ef5471 100644
 --- a/src/gameplay/hud.gd
 +++ b/src/gameplay/hud.gd
 @@ -3,17 +3,30 @@ extends CanvasLayer
@@ -166,6 +286,20 @@ index 24a6a01..d74dd7d 100644
  		var value: int = game.hp if i == 0 else game.ap
  		bars[i].size = Vector2(w,7)
  		bars[i].position = Vector2(x-w/2,size.y-57)
+@@ -62,11 +77,11 @@ func update_info(game) -> void:
+ 	place(labels.ammo,ammo_text,size.x-20-w/2,size.y-29)
+ 	place(labels.weapon_name,str(game.weapon.name) if compact else "",size.x-20-w/2,size.y-125,w)
+ 	place(labels.caps,"%d CAPS" % game.bag.count("caps"),20+w/2,size.y-29)
+-	var controls: String = "1–5  Switch   ·   R  Reload" if game.armory.can_aim() and size.y>=520 else ""
++	var controls: String = "1–5  Switch   ·   R  Reload" if game.armory.can_aim() and not game.armory.aiming and not game.ttl and size.y>=520 else ""
+ 	place(labels.weapon_controls,controls,mid,size.y-161 if compact else size.y-77)
+ 	var supplies_text := "Tab · Field Pad" if compact else "TAB   Field Pad     •     Food %d     Water %d     Junk %d" % [game.bag.count("food"),game.bag.count("water"),game.pad.junk.size()]
+ 	labels.supplies.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if compact else TextServer.AUTOWRAP_OFF
+-	place(labels.supplies,supplies_text,20+w/2 if compact else mid,size.y-125 if compact else size.y-29,w if compact else 0.0)
++	place(labels.supplies,"" if game.armory.aiming else supplies_text,20+w/2 if compact else mid,size.y-125 if compact else size.y-29,w if compact else 0.0)
+ 	var cardinal: String = ["N","W","S","E"][posmod(roundi(game.player.rotation.y/(PI/2)),4)]
+ 	place(labels.bearing,"·   —   "+cardinal+"   —   ·",mid,28)
+ 	var assault = game.yard.defense
 @@ -76,9 +91,17 @@ func update_info(game) -> void:
  		status = "WEST  %d     SOUTH  %d     EAST  %d" % [count[1],count[2],count[0]]
  	place(labels.waves,status,mid,58)
@@ -208,12 +342,96 @@ index 2486032..cd4ac23 100644
  	game.damage(32)
  	check.call(game.hp==68 and game.heal() and game.hp==93 and game.bag.count("food")==1,"food recovery")
  	p.position = Vector3(-10,.003,-16)
+diff --git a/src/tests/save_checks.gd b/src/tests/save_checks.gd
+index 952d574..cf216bc 100644
+--- a/src/tests/save_checks.gd
++++ b/src/tests/save_checks.gd
+@@ -41,7 +41,7 @@ static func run(game, check: Callable) -> void:
+ 	game.player.camera.rotation.x = 0
+ 	await game.get_tree().physics_frame
+ 	check.call(not game.interact() and game.bag.count("ammo")==32 and game.looted.has("locker"),"no duplicate locker loot after load")
+-	check.call(game.audio.counts.get("combat.gunshot")==4 and game.audio.counts.get("trade.cap")==4 and game.audio.counts.get("build.snap")==8 and game.audio.unresolved.has("combat.reload"),"silent SFX hooks")
++	check.call(game.audio.counts.get("combat.gunshot")==4 and game.audio.counts.get("trade.cap")==4 and game.audio.counts.get("build.snap")==8 and game.audio.unresolved.has("combat.reload") and game.audio.synthesized.has("combat.reload"),"SFX hooks retain missing-asset diagnostics with original fallback")
+ 	game.player.position = Vector3(26,.003,0)
+ 	check.call(game.interact() and game.destination.boxes.has("I20Asphalt") and game.destination.player.size()==3,"I-20 metadata gate")
+ 	game.player.position = Vector3(14,.003,5)
+diff --git a/src/gameplay/handcraft_view_art.gd b/src/gameplay/handcraft_view_art.gd
+new file mode 100644
+index 0000000..5eea293
+--- /dev/null
++++ b/src/gameplay/handcraft_view_art.gd
+@@ -0,0 +1,58 @@
++extends Node3D
++# Original-source, optional visual-only gauntlet. MIT Handcraft; see intake receipt.
++const ASSET := "res://archive/viewmodel/handcraft_preview.glb"
++const PALETTE := {
++	"Lining":Color("222823"),"Crease":Color("111815"),
++	"Porcelain":Color("515647"),"Frost":Color("626557"),
++	"Sole":Color("343a32"),"Titanium":Color("515854"),
++	"Signal":Color("9a835e"),"Bronze":Color("65553e")
++}
++var animator: AnimationPlayer
++var last_pose := -1.0
++
++
++func mount(parent: Node3D) -> bool:
++	if not ResourceLoader.exists(ASSET,"PackedScene"):
++		return false
++	var candidate := (load(ASSET) as PackedScene).instantiate() as Node3D
++	if not candidate:
++		return false
++	var right := candidate.find_child("Shell_r",true,false) as MeshInstance3D
++	var left := candidate.find_child("Shell_l",true,false) as MeshInstance3D
++	var player := candidate.find_child("AnimationPlayer",true,false) as AnimationPlayer
++	if right==null or left==null or player==null or not player.has_animation("Resolve_r") or right.mesh.get_surface_count()!=8:
++		candidate.free()
++		return false
++	left.hide()
++	for surface in right.mesh.get_surface_count():
++		var original := right.mesh.surface_get_material(surface) as StandardMaterial3D
++		if original:
++			var material := original.duplicate() as StandardMaterial3D
++			material.albedo_color = PALETTE.get(original.resource_name,Color("565b4c"))
++			material.roughness = maxf(material.roughness,.52)
++			right.set_surface_override_material(surface,material)
++	right.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
++	name = "HandcraftRightVisual"
++	parent.add_child(self)
++	# Coordinate transform from verified right wrist in source, for visual placement only.
++	var source_wrist := Vector3(0,-.136,0)
++	var anchor := Vector3(.025,-.062,.13)
++	var orient := Basis(Vector3.UP,PI*.5).scaled(Vector3.ONE*.58)
++	transform = Transform3D(orient,anchor-orient*source_wrist)
++	add_child(candidate)
++	animator = player
++	animator.play("Resolve_r")
++	animator.pause()
++	update_pose(0.0)
++	return true
++
++
++func update_pose(reload_visual: float) -> void:
++	if not animator:
++		return
++	# Sample a generic authored hand motion for visual release/settle, independent of
++	# shooting, reload rules, inventory, hit rays, and any physical mechanics.
++	var time := lerpf(119.0/60.0,200.0/60.0,clampf(reload_visual,0.0,1.0))
++	if absf(time-last_pose)>.005:
++		animator.seek(time,true)
++		last_pose = time
+diff --git a/src/gameplay/handcraft_view_art.gd.uid b/src/gameplay/handcraft_view_art.gd.uid
+new file mode 100644
+index 0000000..b8b921a
+--- /dev/null
++++ b/src/gameplay/handcraft_view_art.gd.uid
+@@ -0,0 +1 @@
++uid://dsrj2prol4mme
 diff --git a/src/gameplay/salvage_view_art.gd b/src/gameplay/salvage_view_art.gd
 new file mode 100644
-index 0000000..db345e8
+index 0000000..d0d2daa
 --- /dev/null
 +++ b/src/gameplay/salvage_view_art.gd
-@@ -0,0 +1,102 @@
+@@ -0,0 +1,106 @@
 +extends RefCounted
 +
 +# Source-independent original visual-only fallback. No _process, physics, input, or state.
@@ -279,7 +497,7 @@ index 0000000..db345e8
 +	box.size = size
 +	return _mesh(parent,title,box,center,mat)
 +
-+static func build(root: Node3D, index: int) -> void:
++static func build(root: Node3D, index: int) -> Node3D:
 +	var art := Node3D.new()
 +	art.name = "OriginalSalvageArt"
 +	root.add_child(art)
@@ -313,9 +531,13 @@ index 0000000..db345e8
 +	# Lower original silhouette covered by an abstract fabric/leather-like cuff graphic.
 +	# This is a static placeholder sleeve, explicitly not a validated authored arm rig.
 +	_mesh(art,"CuffSupport",_solid(Vector2(.054,.069),Vector2(.066,.084),.088,.012),Vector3(0,-.065,.09),dark)
++	var hand = preload("res://gameplay/handcraft_view_art.gd").new()
++	if hand.mount(art):
++		return hand
++	hand.free()
 +	_mesh(art,"CuffCloth",_solid(Vector2(.071,.064),Vector2(.083,.072),.035,.014),Vector3(0,-.105,.106),olive)
 +	_mesh(art,"CuffEdge",_solid(Vector2(.076,.070),Vector2(.080,.073),.010,.014),Vector3(0,-.105,.123),warm)
-+
++	return null
 diff --git a/src/gameplay/salvage_view_art.gd.uid b/src/gameplay/salvage_view_art.gd.uid
 new file mode 100644
 index 0000000..cf0c4d2
@@ -323,3 +545,72 @@ index 0000000..cf0c4d2
 +++ b/src/gameplay/salvage_view_art.gd.uid
 @@ -0,0 +1 @@
 +uid://dhju0vu1pm88x
+diff --git a/tools/asset-pipeline/prepare_handcraft.py b/tools/asset-pipeline/prepare_handcraft.py
+new file mode 100644
+index 0000000..5cc50b5
+--- /dev/null
++++ b/tools/asset-pipeline/prepare_handcraft.py
+@@ -0,0 +1,51 @@
++#!/usr/bin/env python3
++"""Optional Handcraft MIT source intake, original cosmetic hand animation only."""
++import hashlib
++import json
++from pathlib import Path
++import struct
++import urllib.request
++
++PIN = "af2c578e6489afe88bf5dcc092a5da5cac11be68"
++ROOT = f"https://raw.githubusercontent.com/kevintngo/handcraft/{PIN}"
++SHA = "def547a76b6e7d81ea7b1f3398cc8ddcebcc2723f71b480d3b2833252cd6893a"
++SOURCE_SIZE = 8745672
++CLIPS = {"Rest_r", "Rest_r_wrist", "Resolve_r", "Resolve_r_wrist", "Handle_r", "Handle_r_wrist"}
++ROOT_DIR = Path(__file__).resolve().parents[2]
++OUTPUT = ROOT_DIR / "src/archive/viewmodel"
++
++def get(url, max_bytes):
++    req = urllib.request.Request(url, headers={"User-Agent": "LoneStar-Optional-Visual-Intake/1.0"})
++    with urllib.request.urlopen(req, timeout=45) as response:
++        data = response.read(max_bytes + 1)
++    if len(data) > max_bytes:
++        raise ValueError("Handcraft source exceeds pinned budget")
++    return data
++
++def main():
++    data = get(f"{ROOT}/library/hands.glb", SOURCE_SIZE)
++    if len(data) != SOURCE_SIZE or hashlib.sha256(data).hexdigest() != SHA:
++        raise ValueError("Handcraft source digest mismatch")
++    magic, version, length = struct.unpack("<4sII", data[:12])
++    if (magic, version, length) != (b"glTF", 2, len(data)):
++        raise ValueError("Unexpected Handcraft container")
++    length, kind = struct.unpack("<II", data[12:20])
++    doc = json.loads(data[20:20 + length])
++    if len(doc["meshes"]) != 2 or len(doc["skins"]) != 2:
++        raise ValueError("Handcraft anatomy scene differs from pin")
++    doc["animations"] = [a for a in doc["animations"] if a["name"] in CLIPS]
++    if {a["name"] for a in doc["animations"]} != CLIPS:
++        raise ValueError("Missing source hand motions")
++    blob = json.dumps(doc, separators=(",", ":")).encode()
++    blob += b" " * ((-len(blob)) % 4)
++    tail = data[20 + length:]
++    out = struct.pack("<4sII", b"glTF", 2, 20 + len(blob) + len(tail))
++    out += struct.pack("<II", len(blob), kind) + blob + tail
++    OUTPUT.mkdir(parents=True, exist_ok=True)
++    (OUTPUT / "handcraft_preview.glb").write_bytes(out)
++    for title in ("LICENSE", "NOTICE"):
++        (OUTPUT / f"Handcraft-{title}.txt").write_bytes(get(f"{ROOT}/{title}", 8192))
++    print("Handcraft optional visual ready:", len(out), hashlib.sha256(out).hexdigest())
++
++if __name__ == "__main__":
++    main()
+diff --git a/docs/assets/HANDCRAFT_VIEWMODEL.md b/docs/assets/HANDCRAFT_VIEWMODEL.md
+new file mode 100644
+index 0000000..7c057ee
+--- /dev/null
++++ b/docs/assets/HANDCRAFT_VIEWMODEL.md
+@@ -0,0 +1,6 @@
++# Optional Handcraft visual-only hand rig
++
++Handcraft by Kevin Ngo, MIT. Source: https://github.com/kevintngo/handcraft/tree/af2c578e6489afe88bf5dcc092a5da5cac11be68
++Original hands.glb SHA256: def547a76b6e7d81ea7b1f3398cc8ddcebcc2723f71b480d3b2833252cd6893a.
++
++Run `python tools/asset-pipeline/prepare_handcraft.py` to fetch the exact public source, validate its size and digest, retain only selected generic right-hand motions, and write the optional GLB plus LICENSE and NOTICE into the ignored `src/archive/viewmodel/` cache. No asset is committed. The optional adapter keeps the existing fallback if the asset is absent. It uses a muted armored-gauntlet visual pose only, not game-state or physical equipment animation.

@@ -53,6 +53,7 @@ func demo() -> void:
 			control = child
 			child.process_mode = Node.PROCESS_MODE_DISABLED
 	if not check(control != null,"actual input router"): return
+	if not check(is_instance_valid(game.armory.hand_visual),"real Handcraft right-hand visual mounted"): return
 	player.position = Vector3(4,.003,15)
 	player.rotation.y = 0
 	player.camera.rotation.x = 0
@@ -101,5 +102,5 @@ func demo() -> void:
 	key(KEY_TAB)
 	if not check(game.pad.tab<0 and not game.modal,"close Field Pad"): return
 	await frames(12)
-	print("DEMO COMPLETE: real scripted input routing, original runtime, presentation candidate, fallback target art")
+	print("DEMO COMPLETE: real scripted input routing, original runtime, Handcraft gauntlet, source-only original SFX, range target placeholder")
 	quit(0)
