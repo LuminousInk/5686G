@@ -32,3 +32,4 @@ Implementation commit b3be515deaa8dab93bde52f2253cc537bb23ee66
 Installed Dialogue Manager v3.10.4 and Phantom Camera v0.12.1.1. Added Ticket and Dealer local character slots with fallback capsules. Twelve perks, including vehicle bonuses reserved for Gate 5. All ten renders passed against the previous baseline before refreshing it for the new autoloads.
 
 bash tools/verify.sh exited 0 with clean logs. RESULT passed=151 failed=0
+Implementation commit 0c81952d5dbc00b6a6ee5716477fd0dca0d36b1d
