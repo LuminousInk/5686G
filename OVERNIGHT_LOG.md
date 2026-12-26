@@ -1,14 +1,14 @@
 # Overnight operations log
 
 ## Morning Wake-Up Dashboard
-1. Last check: 2026-12-26 05:28 PT, heartbeat 14.
+1. Last check: 2026-12-26 05:53 PT, heartbeat 15.
 2. Repository: `LuminousInk/5686G`; protected refs checked read-only.
 3. Codex Phase 4 implementation `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`, unchanged.
 4. Last verified commit 01:33:19 PT; CI job 160552843022 139 passed/0 failed. Formal checkpoint still 4 (138).
-5. **STALL ALERT:** >60 minutes since last verified Codex commit (235m21s at tick). CI remains SUCCESS 51928802208; actual live activity unknown.
+5. **STALL ALERT:** >60 minutes since last verified Codex commit (260m21s at tick). CI remains SUCCESS 51928802208; actual live activity unknown.
 6. Integration base unchanged `8ca9b678811185fa15982b29477734e5bf824d69`.
 7. No new contract; six-resource draft HOLD until Gate1 behavior confirmed.
-8. Unit 14: pinned Dialogue Manager v3.10.4 source parser rejects 11 existing trailing-slash expressions; Gate2 coordinated migration HOLD.
+8. Unit 15: exact Phantom Camera v0.12.1.1 verified; camera authority and interpolation/jitter side effects flagged for Gate2. Dialogue migration HOLD.
 9. PR [#10](https://github.com/LuminousInk/5686G/pull/10) green, junk merge held; QA [#12](https://github.com/LuminousInk/5686G/pull/12) green; [masterplan #11](https://github.com/LuminousInk/5686G/pull/11) docs only. Assets not opened; no merges.
 10. Next: recheck Codex checkpoint; Gate1 mapping and exact shortlist HOLD. QA independently reviewable; integration order data (once compatible) → assets (once ready) → QA, or QA separately with human review. No automatic merges.
 
@@ -104,3 +104,8 @@
 - GitHub read-only Codex `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`, base `8ca9b678811185fa15982b29477734e5bf824d69`, formal checkpoint blob1626bc6c20edfb2570a579de379377a9cb82929c and push CI51928802208 SUCCESS unchanged. **STALL ALERT** 235m21s since verified commit, live activity unknown; earlier ready-to-paste status prompt applies.
 - Bounded Gate2 compatibility prerequisite: exact current Ticket/Dealer/Scout source and JSON mirrors contain 11 inline condition expressions ending in literal ` /` (4/3/4). Official [Dialogue Manager v3.10.4](https://github.com/nathanhoad/godot_dialogue_manager/tree/v3.10.4) tagged compiler source: compiler_regex.gd captures full bracket expression, including trailing literal slash; compilation.gd lines965–990 supplies raw expression to tokenizer (strips colon only); expression_parser.gd lines365–384 and443–447 rejects terminal operator with no operand as unexpected expression end. Source-level incompatibility, not actual addon compile. Tagged v3 supports `$>` mutation lines (compilation.gd916–917), so do not rewrite the 13 mutations on that assumption. README requires Godot4.4+, no 4.6 incompatibility established.
 - Existing dialogue manifest declares 4.x and custom validator explicitly strips slash; green schema validity is not proof of pinned addon parser compatibility. Ticket currently reads JSON mirror and event map from custom game script, no tracked addon/Act1Narrative autoload. Gate2 coordinated source/mirror/schema/validator migration and actual adapter preserving transitions required; use one lean pinned addon load/quest/save integration check. HOLD until Codex Gate2. No addon installation, speculated rewrites, new test execution, source writes or data/PR changes.
+
+## Heartbeat 15 — 2026-12-26 05:53 PT
+- GitHub read-only Codex `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`, base `8ca9b678811185fa15982b29477734e5bf824d69`, formal checkpoint blob1626bc6c20edfb2570a579de379377a9cb82929c and push CI51928802208 SUCCESS unchanged. **STALL ALERT** 260m21s since verified commit, live activity unknown; earlier status prompt applies.
+- Bounded Gate2 addon-readiness source check: official [Phantom Camera v0.12.1.1](https://github.com/ramokz/phantom-camera/tree/v0.12.1.1) exact tagged plugin version, README Godot4.4+, MIT; GDScript @tool EditorPlugin registers types and PhantomCameraManager autoload. Tagged host must be child of a real Camera3D, selects highest priority and writes that camera global transform. Host disables camera physics interpolation; manager sets global Engine.physics_jitter_fix=0 (no restoration found on exit in tagged source). Plugin includes 4.6 EditorDock branch. This is source verification, not actual headless loading.
+- Actual base and current FPSController/camera source bytes identical, no installed addon/autoload. Existing Eyes camera created/rotated by gameplay, save snapshot/restores pitch; dialogue modal suppresses movement and clears on close; lighting attached to same camera. Gate2 integration must preserve sole gameplay camera authority and exact return-to-player heading/pitch/pose, modal and lighting state; check global jitter/interpolation side effects and pinned Godot4.6 Linux headless startup in its one lean integration test. No evidence of engine version incompatibility from minimum requirement alone. HOLD pending Gate2; no addon installed or downloaded, no new test execution, no source/data/PR changes.
