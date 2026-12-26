@@ -383,6 +383,126 @@
     "prop/scrap_ramp": {
       "kind": "prop",
       "mesh_path": "res://archive/prop/scrap_ramp.glb"
+    },
+    "landmark/refinery_tower": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/refinery_tower.glb"
+    },
+    "prop/oil_tank": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/oil_tank.glb"
+    },
+    "landmark/catwalk": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/catwalk.glb"
+    },
+    "landmark/flare_stack": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/flare_stack.glb"
+    },
+    "prop/pumpjack_rusted": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/pumpjack_rusted.glb"
+    },
+    "prop/pump_beam": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/pump_beam.glb"
+    },
+    "prop/tanker_wreck": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/tanker_wreck.glb"
+    },
+    "prop/reactor_control": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/reactor_control.glb"
+    },
+    "npc/odessa": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/odessa.glb"
+    },
+    "landmark/canyon_dam": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/canyon_dam.glb"
+    },
+    "foliage/crimson_banyan": {
+      "kind": "prop",
+      "mesh_path": "res://archive/foliage/crimson_banyan.glb"
+    },
+    "landmark/vault25_door": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/vault25_door.glb"
+    },
+    "landmark/spring": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/spring.glb"
+    },
+    "prop/eden_relay": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/eden_relay.glb"
+    },
+    "prop/geothermal": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/geothermal.glb"
+    },
+    "npc/scarlet": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/scarlet.glb"
+    },
+    "landmark/wooden_hall": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/wooden_hall.glb"
+    },
+    "landmark/dance_floor": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/dance_floor.glb"
+    },
+    "foliage/crimson_vines": {
+      "kind": "prop",
+      "mesh_path": "res://archive/foliage/crimson_vines.glb"
+    },
+    "landmark/mission_facade": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/mission_facade.glb"
+    },
+    "landmark/bell_tower": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/bell_tower.glb"
+    },
+    "landmark/cloister": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/cloister.glb"
+    },
+    "prop/clinic": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/clinic.glb"
+    },
+    "weapon/deliverance_flamer": {
+      "kind": "prop",
+      "mesh_path": "res://archive/weapon/deliverance_flamer.glb"
+    },
+    "prop/first_aid": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/first_aid.glb"
+    },
+    "npc/mother_superia": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/mother_superia.glb"
+    },
+    "landmark/tower_americas": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/tower_americas.glb"
+    },
+    "landmark/canal_bed": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/canal_bed.glb"
+    },
+    "prop/canal_arch": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/canal_arch.glb"
+    },
+    "landmark/canal_span": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/canal_span.glb"
     }
   },
   "references": {

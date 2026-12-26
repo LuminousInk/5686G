@@ -1,0 +1,1998 @@
+{
+  "id": "poseidon",
+  "title": "Poseidon Energy Refinery",
+  "xz": [
+    1460,
+    7002
+  ],
+  "vehicle_spawn": [
+    0,
+    0.95,
+    -30
+  ],
+  "hooks": [
+    "Ordo Machina",
+    "Reactor Control Module",
+    "Wattz rivalry"
+  ],
+  "objects": [
+    {
+      "id": "refinery_tower_00",
+      "instance_id": "poseidon_refinery_tower_00",
+      "asset_tag": "landmark.refinery_tower",
+      "archive_key": "landmark/refinery_tower",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -31,
+          0,
+          -60
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          7,
+          27,
+          7
+        ],
+        "color": "#894535",
+        "bottom_at_local_y0": true,
+        "label": "Refinery Tower"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "oil_tank_01",
+      "instance_id": "poseidon_oil_tank_01",
+      "asset_tag": "prop.oil_tank",
+      "archive_key": "prop/oil_tank",
+      "ls_tag": "LS-725DD5652A",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-725DD5652A.glb",
+      "transform": {
+        "pos": [
+          -33,
+          0,
+          -29
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          3.0,
+          3.0,
+          6.0
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Oil Tank"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "refinery_tower_02",
+      "instance_id": "poseidon_refinery_tower_02",
+      "asset_tag": "landmark.refinery_tower",
+      "archive_key": "landmark/refinery_tower",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -47,
+          0,
+          -60
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          7,
+          39,
+          7
+        ],
+        "color": "#894535",
+        "bottom_at_local_y0": true,
+        "label": "Poseidon Energy"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "oil_tank_03",
+      "instance_id": "poseidon_oil_tank_03",
+      "asset_tag": "prop.oil_tank",
+      "archive_key": "prop/oil_tank",
+      "ls_tag": "LS-725DD5652A",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-725DD5652A.glb",
+      "transform": {
+        "pos": [
+          -41,
+          0,
+          -29
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          3.0,
+          3.0,
+          6.0
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Oil Tank"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "refinery_tower_04",
+      "instance_id": "poseidon_refinery_tower_04",
+      "asset_tag": "landmark.refinery_tower",
+      "archive_key": "landmark/refinery_tower",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -63,
+          0,
+          -60
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          7,
+          51,
+          7
+        ],
+        "color": "#894535",
+        "bottom_at_local_y0": true,
+        "label": "Refinery Tower"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "oil_tank_05",
+      "instance_id": "poseidon_oil_tank_05",
+      "asset_tag": "prop.oil_tank",
+      "archive_key": "prop/oil_tank",
+      "ls_tag": "LS-725DD5652A",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-725DD5652A.glb",
+      "transform": {
+        "pos": [
+          -49,
+          0,
+          -29
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          3.0,
+          3.0,
+          6.0
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Oil Tank"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "refinery_tower_06",
+      "instance_id": "poseidon_refinery_tower_06",
+      "asset_tag": "landmark.refinery_tower",
+      "archive_key": "landmark/refinery_tower",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -79,
+          0,
+          -60
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          7,
+          27,
+          7
+        ],
+        "color": "#894535",
+        "bottom_at_local_y0": true,
+        "label": "Refinery Tower"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "oil_tank_07",
+      "instance_id": "poseidon_oil_tank_07",
+      "asset_tag": "prop.oil_tank",
+      "archive_key": "prop/oil_tank",
+      "ls_tag": "LS-725DD5652A",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-725DD5652A.glb",
+      "transform": {
+        "pos": [
+          -57,
+          0,
+          -29
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          3.0,
+          3.0,
+          6.0
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Oil Tank"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "refinery_tower_08",
+      "instance_id": "poseidon_refinery_tower_08",
+      "asset_tag": "landmark.refinery_tower",
+      "archive_key": "landmark/refinery_tower",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -95,
+          0,
+          -60
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          7,
+          39,
+          7
+        ],
+        "color": "#894535",
+        "bottom_at_local_y0": true,
+        "label": "Refinery Tower"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "oil_tank_09",
+      "instance_id": "poseidon_oil_tank_09",
+      "asset_tag": "prop.oil_tank",
+      "archive_key": "prop/oil_tank",
+      "ls_tag": "LS-725DD5652A",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-725DD5652A.glb",
+      "transform": {
+        "pos": [
+          -65,
+          0,
+          -29
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          3.0,
+          3.0,
+          6.0
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Oil Tank"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "catwalk_10",
+      "instance_id": "poseidon_catwalk_10",
+      "asset_tag": "landmark.catwalk",
+      "archive_key": "landmark/catwalk",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -64,
+          8,
+          -52
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          73,
+          1,
+          4
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Catwalk"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "flare_stack_11",
+      "instance_id": "poseidon_flare_stack_11",
+      "asset_tag": "landmark.flare_stack",
+      "archive_key": "landmark/flare_stack",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -45,
+          0,
+          -83
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          3,
+          43,
+          3
+        ],
+        "color": "#633e29",
+        "bottom_at_local_y0": true,
+        "label": "Flare Stack"
+      },
+      "collision": "static_box",
+      "light": "#ff8427"
+    },
+    {
+      "id": "flare_stack_12",
+      "instance_id": "poseidon_flare_stack_12",
+      "asset_tag": "landmark.flare_stack",
+      "archive_key": "landmark/flare_stack",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -72,
+          0,
+          -83
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          3,
+          43,
+          3
+        ],
+        "color": "#633e29",
+        "bottom_at_local_y0": true,
+        "label": "Flare Stack"
+      },
+      "collision": "static_box",
+      "light": "#ff8427"
+    },
+    {
+      "id": "flare_stack_13",
+      "instance_id": "poseidon_flare_stack_13",
+      "asset_tag": "landmark.flare_stack",
+      "archive_key": "landmark/flare_stack",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -99,
+          0,
+          -83
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          3,
+          43,
+          3
+        ],
+        "color": "#633e29",
+        "bottom_at_local_y0": true,
+        "label": "Flare Stack"
+      },
+      "collision": "static_box",
+      "light": "#ff8427"
+    },
+    {
+      "id": "pumpjack_rusted_14",
+      "instance_id": "poseidon_pumpjack_rusted_14",
+      "asset_tag": "prop.pumpjack_rusted",
+      "archive_key": "prop/pumpjack_rusted",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -30,
+          0,
+          15
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          6,
+          2
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pumpjack Rusted"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_beam_15",
+      "instance_id": "poseidon_pump_beam_15",
+      "asset_tag": "prop.pump_beam",
+      "archive_key": "prop/pump_beam",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -30,
+          6,
+          15
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          1,
+          1.7
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pump Beam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pumpjack_rusted_16",
+      "instance_id": "poseidon_pumpjack_rusted_16",
+      "asset_tag": "prop.pumpjack_rusted",
+      "archive_key": "prop/pumpjack_rusted",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -30,
+          0,
+          37
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          6,
+          2
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pumpjack Rusted"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_beam_17",
+      "instance_id": "poseidon_pump_beam_17",
+      "asset_tag": "prop.pump_beam",
+      "archive_key": "prop/pump_beam",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -30,
+          6,
+          37
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          1,
+          1.7
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pump Beam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pumpjack_rusted_18",
+      "instance_id": "poseidon_pumpjack_rusted_18",
+      "asset_tag": "prop.pumpjack_rusted",
+      "archive_key": "prop/pumpjack_rusted",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -30,
+          0,
+          59
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          6,
+          2
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pumpjack Rusted"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_beam_19",
+      "instance_id": "poseidon_pump_beam_19",
+      "asset_tag": "prop.pump_beam",
+      "archive_key": "prop/pump_beam",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -30,
+          6,
+          59
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          1,
+          1.7
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pump Beam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pumpjack_rusted_20",
+      "instance_id": "poseidon_pumpjack_rusted_20",
+      "asset_tag": "prop.pumpjack_rusted",
+      "archive_key": "prop/pumpjack_rusted",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -30,
+          0,
+          81
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          6,
+          2
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pumpjack Rusted"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_beam_21",
+      "instance_id": "poseidon_pump_beam_21",
+      "asset_tag": "prop.pump_beam",
+      "archive_key": "prop/pump_beam",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -30,
+          6,
+          81
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          1,
+          1.7
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pump Beam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pumpjack_rusted_22",
+      "instance_id": "poseidon_pumpjack_rusted_22",
+      "asset_tag": "prop.pumpjack_rusted",
+      "archive_key": "prop/pumpjack_rusted",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -53,
+          0,
+          15
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          6,
+          2
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pumpjack Rusted"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_beam_23",
+      "instance_id": "poseidon_pump_beam_23",
+      "asset_tag": "prop.pump_beam",
+      "archive_key": "prop/pump_beam",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -53,
+          6,
+          15
+        ],
+        "rot_y": 15,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          1,
+          1.7
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pump Beam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pumpjack_rusted_24",
+      "instance_id": "poseidon_pumpjack_rusted_24",
+      "asset_tag": "prop.pumpjack_rusted",
+      "archive_key": "prop/pumpjack_rusted",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -53,
+          0,
+          37
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          6,
+          2
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pumpjack Rusted"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_beam_25",
+      "instance_id": "poseidon_pump_beam_25",
+      "asset_tag": "prop.pump_beam",
+      "archive_key": "prop/pump_beam",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -53,
+          6,
+          37
+        ],
+        "rot_y": 15,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          1,
+          1.7
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pump Beam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pumpjack_rusted_26",
+      "instance_id": "poseidon_pumpjack_rusted_26",
+      "asset_tag": "prop.pumpjack_rusted",
+      "archive_key": "prop/pumpjack_rusted",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -53,
+          0,
+          59
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          6,
+          2
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pumpjack Rusted"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_beam_27",
+      "instance_id": "poseidon_pump_beam_27",
+      "asset_tag": "prop.pump_beam",
+      "archive_key": "prop/pump_beam",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -53,
+          6,
+          59
+        ],
+        "rot_y": 15,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          1,
+          1.7
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pump Beam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pumpjack_rusted_28",
+      "instance_id": "poseidon_pumpjack_rusted_28",
+      "asset_tag": "prop.pumpjack_rusted",
+      "archive_key": "prop/pumpjack_rusted",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -53,
+          0,
+          81
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          6,
+          2
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pumpjack Rusted"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_beam_29",
+      "instance_id": "poseidon_pump_beam_29",
+      "asset_tag": "prop.pump_beam",
+      "archive_key": "prop/pump_beam",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -53,
+          6,
+          81
+        ],
+        "rot_y": 15,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          1,
+          1.7
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pump Beam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pumpjack_rusted_30",
+      "instance_id": "poseidon_pumpjack_rusted_30",
+      "asset_tag": "prop.pumpjack_rusted",
+      "archive_key": "prop/pumpjack_rusted",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -76,
+          0,
+          15
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          6,
+          2
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pumpjack Rusted"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_beam_31",
+      "instance_id": "poseidon_pump_beam_31",
+      "asset_tag": "prop.pump_beam",
+      "archive_key": "prop/pump_beam",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -76,
+          6,
+          15
+        ],
+        "rot_y": 30,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          1,
+          1.7
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pump Beam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pumpjack_rusted_32",
+      "instance_id": "poseidon_pumpjack_rusted_32",
+      "asset_tag": "prop.pumpjack_rusted",
+      "archive_key": "prop/pumpjack_rusted",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -76,
+          0,
+          37
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          6,
+          2
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pumpjack Rusted"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_beam_33",
+      "instance_id": "poseidon_pump_beam_33",
+      "asset_tag": "prop.pump_beam",
+      "archive_key": "prop/pump_beam",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -76,
+          6,
+          37
+        ],
+        "rot_y": 30,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          1,
+          1.7
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pump Beam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pumpjack_rusted_34",
+      "instance_id": "poseidon_pumpjack_rusted_34",
+      "asset_tag": "prop.pumpjack_rusted",
+      "archive_key": "prop/pumpjack_rusted",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -76,
+          0,
+          59
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          6,
+          2
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pumpjack Rusted"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_beam_35",
+      "instance_id": "poseidon_pump_beam_35",
+      "asset_tag": "prop.pump_beam",
+      "archive_key": "prop/pump_beam",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -76,
+          6,
+          59
+        ],
+        "rot_y": 30,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          1,
+          1.7
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pump Beam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pumpjack_rusted_36",
+      "instance_id": "poseidon_pumpjack_rusted_36",
+      "asset_tag": "prop.pumpjack_rusted",
+      "archive_key": "prop/pumpjack_rusted",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -76,
+          0,
+          81
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          6,
+          2
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pumpjack Rusted"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_beam_37",
+      "instance_id": "poseidon_pump_beam_37",
+      "asset_tag": "prop.pump_beam",
+      "archive_key": "prop/pump_beam",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -76,
+          6,
+          81
+        ],
+        "rot_y": 30,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          1,
+          1.7
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pump Beam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pumpjack_rusted_38",
+      "instance_id": "poseidon_pumpjack_rusted_38",
+      "asset_tag": "prop.pumpjack_rusted",
+      "archive_key": "prop/pumpjack_rusted",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -99,
+          0,
+          15
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          6,
+          2
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pumpjack Rusted"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_beam_39",
+      "instance_id": "poseidon_pump_beam_39",
+      "asset_tag": "prop.pump_beam",
+      "archive_key": "prop/pump_beam",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -99,
+          6,
+          15
+        ],
+        "rot_y": 45,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          1,
+          1.7
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pump Beam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pumpjack_rusted_40",
+      "instance_id": "poseidon_pumpjack_rusted_40",
+      "asset_tag": "prop.pumpjack_rusted",
+      "archive_key": "prop/pumpjack_rusted",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -99,
+          0,
+          37
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          6,
+          2
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pumpjack Rusted"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_beam_41",
+      "instance_id": "poseidon_pump_beam_41",
+      "asset_tag": "prop.pump_beam",
+      "archive_key": "prop/pump_beam",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -99,
+          6,
+          37
+        ],
+        "rot_y": 45,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          1,
+          1.7
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pump Beam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pumpjack_rusted_42",
+      "instance_id": "poseidon_pumpjack_rusted_42",
+      "asset_tag": "prop.pumpjack_rusted",
+      "archive_key": "prop/pumpjack_rusted",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -99,
+          0,
+          59
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          6,
+          2
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pumpjack Rusted"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_beam_43",
+      "instance_id": "poseidon_pump_beam_43",
+      "asset_tag": "prop.pump_beam",
+      "archive_key": "prop/pump_beam",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -99,
+          6,
+          59
+        ],
+        "rot_y": 45,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          1,
+          1.7
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pump Beam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pumpjack_rusted_44",
+      "instance_id": "poseidon_pumpjack_rusted_44",
+      "asset_tag": "prop.pumpjack_rusted",
+      "archive_key": "prop/pumpjack_rusted",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -99,
+          0,
+          81
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          6,
+          2
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pumpjack Rusted"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_beam_45",
+      "instance_id": "poseidon_pump_beam_45",
+      "asset_tag": "prop.pump_beam",
+      "archive_key": "prop/pump_beam",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -99,
+          6,
+          81
+        ],
+        "rot_y": 45,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          1,
+          1.7
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pump Beam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pumpjack_rusted_46",
+      "instance_id": "poseidon_pumpjack_rusted_46",
+      "asset_tag": "prop.pumpjack_rusted",
+      "archive_key": "prop/pumpjack_rusted",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -122,
+          0,
+          15
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          6,
+          2
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pumpjack Rusted"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_beam_47",
+      "instance_id": "poseidon_pump_beam_47",
+      "asset_tag": "prop.pump_beam",
+      "archive_key": "prop/pump_beam",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -122,
+          6,
+          15
+        ],
+        "rot_y": 60,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          1,
+          1.7
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pump Beam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pumpjack_rusted_48",
+      "instance_id": "poseidon_pumpjack_rusted_48",
+      "asset_tag": "prop.pumpjack_rusted",
+      "archive_key": "prop/pumpjack_rusted",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -122,
+          0,
+          37
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          6,
+          2
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pumpjack Rusted"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_beam_49",
+      "instance_id": "poseidon_pump_beam_49",
+      "asset_tag": "prop.pump_beam",
+      "archive_key": "prop/pump_beam",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -122,
+          6,
+          37
+        ],
+        "rot_y": 60,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          1,
+          1.7
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pump Beam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pumpjack_rusted_50",
+      "instance_id": "poseidon_pumpjack_rusted_50",
+      "asset_tag": "prop.pumpjack_rusted",
+      "archive_key": "prop/pumpjack_rusted",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -122,
+          0,
+          59
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          6,
+          2
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pumpjack Rusted"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_beam_51",
+      "instance_id": "poseidon_pump_beam_51",
+      "asset_tag": "prop.pump_beam",
+      "archive_key": "prop/pump_beam",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -122,
+          6,
+          59
+        ],
+        "rot_y": 60,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          1,
+          1.7
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pump Beam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pumpjack_rusted_52",
+      "instance_id": "poseidon_pumpjack_rusted_52",
+      "asset_tag": "prop.pumpjack_rusted",
+      "archive_key": "prop/pumpjack_rusted",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -122,
+          0,
+          81
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          6,
+          2
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pumpjack Rusted"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_beam_53",
+      "instance_id": "poseidon_pump_beam_53",
+      "asset_tag": "prop.pump_beam",
+      "archive_key": "prop/pump_beam",
+      "ls_tag": "LS-0EBD4812D0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0EBD4812D0.glb",
+      "transform": {
+        "pos": [
+          -122,
+          6,
+          81
+        ],
+        "rot_y": 60,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          1,
+          1.7
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Pump Beam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "tanker_wreck_54",
+      "instance_id": "poseidon_tanker_wreck_54",
+      "asset_tag": "prop.tanker_wreck",
+      "archive_key": "prop/tanker_wreck",
+      "ls_tag": "LS-E7A78028E4",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-E7A78028E4.glb",
+      "transform": {
+        "pos": [
+          -33,
+          0,
+          -5
+        ],
+        "rot_y": 16,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          13,
+          2.5,
+          3
+        ],
+        "color": "#52453b",
+        "bottom_at_local_y0": true,
+        "label": "Tanker Wreck"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "tanker_wreck_55",
+      "instance_id": "poseidon_tanker_wreck_55",
+      "asset_tag": "prop.tanker_wreck",
+      "archive_key": "prop/tanker_wreck",
+      "ls_tag": "LS-E7A78028E4",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-E7A78028E4.glb",
+      "transform": {
+        "pos": [
+          -73,
+          0,
+          -5
+        ],
+        "rot_y": 16,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          13,
+          2.5,
+          3
+        ],
+        "color": "#52453b",
+        "bottom_at_local_y0": true,
+        "label": "Tanker Wreck"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "reactor_control_56",
+      "instance_id": "poseidon_reactor_control_56",
+      "asset_tag": "prop.reactor_control",
+      "archive_key": "prop/reactor_control",
+      "ls_tag": "LS-FFF4104FE5",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-FFF4104FE5.glb",
+      "transform": {
+        "pos": [
+          -19,
+          0,
+          -27
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.75,
+          0.6,
+          0.35
+        ],
+        "color": "#8c4227",
+        "bottom_at_local_y0": true,
+        "label": "Reactor Control Module"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "odessa_57",
+      "instance_id": "poseidon_odessa_57",
+      "asset_tag": "npc.odessa",
+      "archive_key": "npc/odessa",
+      "ls_tag": "LS-24D93567C6",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-24D93567C6.glb",
+      "transform": {
+        "pos": [
+          -21,
+          0,
+          -21
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.7,
+          1.8,
+          0.65
+        ],
+        "color": "#b9934f",
+        "bottom_at_local_y0": true,
+        "label": "High Priestess Odessa"
+      },
+      "collision": "static_box",
+      "sign": true
+    }
+  ]
+}

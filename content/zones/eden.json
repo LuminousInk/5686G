@@ -1,0 +1,605 @@
+{
+  "id": "eden",
+  "title": "Vault 25 · Canyon Dam",
+  "xz": [
+    -722,
+    5409
+  ],
+  "vehicle_spawn": [
+    0,
+    0.95,
+    29
+  ],
+  "hooks": [
+    "Eden",
+    "Crimson Hollow",
+    "Vault-Tec Network Relay",
+    "Geothermal regulator"
+  ],
+  "objects": [
+    {
+      "id": "canyon_dam_00",
+      "instance_id": "eden_canyon_dam_00",
+      "asset_tag": "landmark.canyon_dam",
+      "archive_key": "landmark/canyon_dam",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          -18,
+          0,
+          -51
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          55,
+          23,
+          9
+        ],
+        "color": "#908478",
+        "bottom_at_local_y0": true,
+        "label": "Canyon Dam"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "crimson_banyan_01",
+      "instance_id": "eden_crimson_banyan_01",
+      "asset_tag": "foliage.crimson_banyan",
+      "archive_key": "foliage/crimson_banyan",
+      "ls_tag": "LS-B8DD94617F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B8DD94617F.glb",
+      "transform": {
+        "pos": [
+          -14,
+          0,
+          -34
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          7,
+          11,
+          7
+        ],
+        "color": "#89283b",
+        "bottom_at_local_y0": true,
+        "label": "Crimson Banyan"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "crimson_banyan_02",
+      "instance_id": "eden_crimson_banyan_02",
+      "asset_tag": "foliage.crimson_banyan",
+      "archive_key": "foliage/crimson_banyan",
+      "ls_tag": "LS-B8DD94617F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B8DD94617F.glb",
+      "transform": {
+        "pos": [
+          -20,
+          0,
+          -22
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          7,
+          14,
+          7
+        ],
+        "color": "#89283b",
+        "bottom_at_local_y0": true,
+        "label": "Crimson Banyan"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "crimson_banyan_03",
+      "instance_id": "eden_crimson_banyan_03",
+      "asset_tag": "foliage.crimson_banyan",
+      "archive_key": "foliage/crimson_banyan",
+      "ls_tag": "LS-B8DD94617F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B8DD94617F.glb",
+      "transform": {
+        "pos": [
+          -14,
+          0,
+          -10
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          7,
+          17,
+          7
+        ],
+        "color": "#89283b",
+        "bottom_at_local_y0": true,
+        "label": "Crimson Banyan"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "crimson_banyan_04",
+      "instance_id": "eden_crimson_banyan_04",
+      "asset_tag": "foliage.crimson_banyan",
+      "archive_key": "foliage/crimson_banyan",
+      "ls_tag": "LS-B8DD94617F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B8DD94617F.glb",
+      "transform": {
+        "pos": [
+          -20,
+          0,
+          2
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          7,
+          11,
+          7
+        ],
+        "color": "#89283b",
+        "bottom_at_local_y0": true,
+        "label": "Crimson Banyan"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "crimson_banyan_05",
+      "instance_id": "eden_crimson_banyan_05",
+      "asset_tag": "foliage.crimson_banyan",
+      "archive_key": "foliage/crimson_banyan",
+      "ls_tag": "LS-B8DD94617F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B8DD94617F.glb",
+      "transform": {
+        "pos": [
+          -14,
+          0,
+          14
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          7,
+          14,
+          7
+        ],
+        "color": "#89283b",
+        "bottom_at_local_y0": true,
+        "label": "Crimson Banyan"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "canyon_dam_06",
+      "instance_id": "eden_canyon_dam_06",
+      "asset_tag": "landmark.canyon_dam",
+      "archive_key": "landmark/canyon_dam",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          48,
+          0,
+          -51
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          55,
+          23,
+          9
+        ],
+        "color": "#908478",
+        "bottom_at_local_y0": true,
+        "label": "Canyon Dam"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "crimson_banyan_07",
+      "instance_id": "eden_crimson_banyan_07",
+      "asset_tag": "foliage.crimson_banyan",
+      "archive_key": "foliage/crimson_banyan",
+      "ls_tag": "LS-B8DD94617F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B8DD94617F.glb",
+      "transform": {
+        "pos": [
+          44,
+          0,
+          -34
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          7,
+          11,
+          7
+        ],
+        "color": "#89283b",
+        "bottom_at_local_y0": true,
+        "label": "Crimson Banyan"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "crimson_banyan_08",
+      "instance_id": "eden_crimson_banyan_08",
+      "asset_tag": "foliage.crimson_banyan",
+      "archive_key": "foliage/crimson_banyan",
+      "ls_tag": "LS-B8DD94617F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B8DD94617F.glb",
+      "transform": {
+        "pos": [
+          50,
+          0,
+          -22
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          7,
+          14,
+          7
+        ],
+        "color": "#89283b",
+        "bottom_at_local_y0": true,
+        "label": "Crimson Banyan"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "crimson_banyan_09",
+      "instance_id": "eden_crimson_banyan_09",
+      "asset_tag": "foliage.crimson_banyan",
+      "archive_key": "foliage/crimson_banyan",
+      "ls_tag": "LS-B8DD94617F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B8DD94617F.glb",
+      "transform": {
+        "pos": [
+          44,
+          0,
+          -10
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          7,
+          17,
+          7
+        ],
+        "color": "#89283b",
+        "bottom_at_local_y0": true,
+        "label": "Crimson Banyan"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "crimson_banyan_10",
+      "instance_id": "eden_crimson_banyan_10",
+      "asset_tag": "foliage.crimson_banyan",
+      "archive_key": "foliage/crimson_banyan",
+      "ls_tag": "LS-B8DD94617F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B8DD94617F.glb",
+      "transform": {
+        "pos": [
+          50,
+          0,
+          2
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          7,
+          11,
+          7
+        ],
+        "color": "#89283b",
+        "bottom_at_local_y0": true,
+        "label": "Crimson Banyan"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "crimson_banyan_11",
+      "instance_id": "eden_crimson_banyan_11",
+      "asset_tag": "foliage.crimson_banyan",
+      "archive_key": "foliage/crimson_banyan",
+      "ls_tag": "LS-B8DD94617F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B8DD94617F.glb",
+      "transform": {
+        "pos": [
+          44,
+          0,
+          14
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          7,
+          14,
+          7
+        ],
+        "color": "#89283b",
+        "bottom_at_local_y0": true,
+        "label": "Crimson Banyan"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "vault25_door_12",
+      "instance_id": "eden_vault25_door_12",
+      "asset_tag": "landmark.vault25_door",
+      "archive_key": "landmark/vault25_door",
+      "ls_tag": "LS-8220E36CC0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-8220E36CC0.glb",
+      "transform": {
+        "pos": [
+          15,
+          0,
+          -50
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          11,
+          11,
+          2
+        ],
+        "color": "#516369",
+        "bottom_at_local_y0": true,
+        "label": "Vault 25"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "spring_13",
+      "instance_id": "eden_spring_13",
+      "asset_tag": "landmark.spring",
+      "archive_key": "landmark/spring",
+      "ls_tag": "LS-B8DD94617F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B8DD94617F.glb",
+      "transform": {
+        "pos": [
+          26,
+          0,
+          -23
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          15,
+          0.36,
+          16
+        ],
+        "color": "#3aafa7",
+        "bottom_at_local_y0": true,
+        "label": "Eden spring"
+      },
+      "collision": "none",
+      "sign": true
+    },
+    {
+      "id": "eden_relay_14",
+      "instance_id": "eden_eden_relay_14",
+      "asset_tag": "prop.eden_relay",
+      "archive_key": "prop/eden_relay",
+      "ls_tag": "LS-930330648C",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-930330648C.glb",
+      "transform": {
+        "pos": [
+          10,
+          0,
+          -37
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.65,
+          0.7,
+          0.55
+        ],
+        "color": "#908478",
+        "bottom_at_local_y0": true,
+        "label": "Vault-Tec Network Relay"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "geothermal_15",
+      "instance_id": "eden_geothermal_15",
+      "asset_tag": "prop.geothermal",
+      "archive_key": "prop/geothermal",
+      "ls_tag": "LS-07E33CD3B3",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-07E33CD3B3.glb",
+      "transform": {
+        "pos": [
+          2,
+          0,
+          -36
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          5,
+          5,
+          6
+        ],
+        "color": "#908478",
+        "bottom_at_local_y0": true,
+        "label": "Geothermal"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "scarlet_16",
+      "instance_id": "eden_scarlet_16",
+      "asset_tag": "npc.scarlet",
+      "archive_key": "npc/scarlet",
+      "ls_tag": "LS-24D93567C6",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-24D93567C6.glb",
+      "transform": {
+        "pos": [
+          10,
+          0,
+          -32
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.7,
+          1.8,
+          0.65
+        ],
+        "color": "#b42840",
+        "bottom_at_local_y0": true,
+        "label": "Scarlet"
+      },
+      "collision": "static_box",
+      "sign": true
+    }
+  ]
+}

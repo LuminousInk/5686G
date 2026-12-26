@@ -1,0 +1,259 @@
+{
+  "id": "gruene",
+  "title": "Gruene Hall & Landa Park",
+  "xz": [
+    -237,
+    5742
+  ],
+  "vehicle_spawn": [
+    0,
+    0.95,
+    28
+  ],
+  "hooks": [
+    "Ashen Rose pilgrimage",
+    "Navarro rescue",
+    "Feral nest"
+  ],
+  "objects": [
+    {
+      "id": "wooden_hall_00",
+      "instance_id": "gruene_wooden_hall_00",
+      "asset_tag": "landmark.wooden_hall",
+      "archive_key": "landmark/wooden_hall",
+      "ls_tag": "LS-1B85E7DB43",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-1B85E7DB43.glb",
+      "transform": {
+        "pos": [
+          -43,
+          0,
+          -41
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          26,
+          8,
+          15
+        ],
+        "color": "#a36c41",
+        "bottom_at_local_y0": true,
+        "label": "Gruene Hall"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "dance_floor_01",
+      "instance_id": "gruene_dance_floor_01",
+      "asset_tag": "landmark.dance_floor",
+      "archive_key": "landmark/dance_floor",
+      "ls_tag": "LS-1B85E7DB43",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-1B85E7DB43.glb",
+      "transform": {
+        "pos": [
+          -43,
+          0,
+          -23
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          25,
+          0.23,
+          15
+        ],
+        "color": "#a36c41",
+        "bottom_at_local_y0": true,
+        "label": "Dance Floor"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "crimson_vines_02",
+      "instance_id": "gruene_crimson_vines_02",
+      "asset_tag": "foliage.crimson_vines",
+      "archive_key": "foliage/crimson_vines",
+      "ls_tag": "LS-B8DD94617F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B8DD94617F.glb",
+      "transform": {
+        "pos": [
+          -59,
+          0,
+          -30
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.4,
+          4,
+          2
+        ],
+        "color": "#9c1733",
+        "bottom_at_local_y0": true,
+        "label": "Crimson Vines"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "crimson_vines_03",
+      "instance_id": "gruene_crimson_vines_03",
+      "asset_tag": "foliage.crimson_vines",
+      "archive_key": "foliage/crimson_vines",
+      "ls_tag": "LS-B8DD94617F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B8DD94617F.glb",
+      "transform": {
+        "pos": [
+          -51,
+          0,
+          -30
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.4,
+          4,
+          2
+        ],
+        "color": "#9c1733",
+        "bottom_at_local_y0": true,
+        "label": "Crimson Vines"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "crimson_vines_04",
+      "instance_id": "gruene_crimson_vines_04",
+      "asset_tag": "foliage.crimson_vines",
+      "archive_key": "foliage/crimson_vines",
+      "ls_tag": "LS-B8DD94617F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B8DD94617F.glb",
+      "transform": {
+        "pos": [
+          -43,
+          0,
+          -30
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.4,
+          4,
+          2
+        ],
+        "color": "#9c1733",
+        "bottom_at_local_y0": true,
+        "label": "Crimson Vines"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "crimson_vines_05",
+      "instance_id": "gruene_crimson_vines_05",
+      "asset_tag": "foliage.crimson_vines",
+      "archive_key": "foliage/crimson_vines",
+      "ls_tag": "LS-B8DD94617F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B8DD94617F.glb",
+      "transform": {
+        "pos": [
+          -35,
+          0,
+          -30
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.4,
+          4,
+          2
+        ],
+        "color": "#9c1733",
+        "bottom_at_local_y0": true,
+        "label": "Crimson Vines"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "crimson_vines_06",
+      "instance_id": "gruene_crimson_vines_06",
+      "asset_tag": "foliage.crimson_vines",
+      "archive_key": "foliage/crimson_vines",
+      "ls_tag": "LS-B8DD94617F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B8DD94617F.glb",
+      "transform": {
+        "pos": [
+          -27,
+          0,
+          -30
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.4,
+          4,
+          2
+        ],
+        "color": "#9c1733",
+        "bottom_at_local_y0": true,
+        "label": "Crimson Vines"
+      },
+      "collision": "static_box"
+    }
+  ]
+}

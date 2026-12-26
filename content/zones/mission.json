@@ -1,0 +1,298 @@
+{
+  "id": "mission",
+  "title": "Mission San José",
+  "xz": [
+    -824,
+    7559
+  ],
+  "vehicle_spawn": [
+    0,
+    0.95,
+    0
+  ],
+  "hooks": [
+    "Order of the Ashen Rose",
+    "San Antone",
+    "Deliverance",
+    "Clinic"
+  ],
+  "objects": [
+    {
+      "id": "mission_facade_00",
+      "instance_id": "mission_mission_facade_00",
+      "asset_tag": "landmark.mission_facade",
+      "archive_key": "landmark/mission_facade",
+      "ls_tag": "LS-0F2A1B8C32",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-0F2A1B8C32.glb",
+      "transform": {
+        "pos": [
+          53,
+          0,
+          -42
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          8.0,
+          4.5,
+          10.0
+        ],
+        "color": "#b89e79",
+        "bottom_at_local_y0": true,
+        "label": "Mission San José"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "bell_tower_01",
+      "instance_id": "mission_bell_tower_01",
+      "asset_tag": "landmark.bell_tower",
+      "archive_key": "landmark/bell_tower",
+      "ls_tag": "LS-1B85E7DB43",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-1B85E7DB43.glb",
+      "transform": {
+        "pos": [
+          64,
+          0,
+          -44
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          6,
+          24,
+          6
+        ],
+        "color": "#b89e79",
+        "bottom_at_local_y0": true,
+        "label": "Alamo convent"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "cloister_02",
+      "instance_id": "mission_cloister_02",
+      "asset_tag": "landmark.cloister",
+      "archive_key": "landmark/cloister",
+      "ls_tag": "LS-1B85E7DB43",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-1B85E7DB43.glb",
+      "transform": {
+        "pos": [
+          37,
+          0,
+          -22
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          7,
+          7,
+          36
+        ],
+        "color": "#b89e79",
+        "bottom_at_local_y0": true,
+        "label": "Cloister"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "cloister_03",
+      "instance_id": "mission_cloister_03",
+      "asset_tag": "landmark.cloister",
+      "archive_key": "landmark/cloister",
+      "ls_tag": "LS-1B85E7DB43",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-1B85E7DB43.glb",
+      "transform": {
+        "pos": [
+          71,
+          0,
+          -22
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          7,
+          7,
+          36
+        ],
+        "color": "#b89e79",
+        "bottom_at_local_y0": true,
+        "label": "Cloister"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "clinic_04",
+      "instance_id": "mission_clinic_04",
+      "asset_tag": "prop.clinic",
+      "archive_key": "prop/clinic",
+      "ls_tag": "LS-7D6AC7BC75",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-7D6AC7BC75.glb",
+      "transform": {
+        "pos": [
+          49,
+          0,
+          -22
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1,
+          1,
+          2
+        ],
+        "color": "#ddd0ac",
+        "bottom_at_local_y0": true,
+        "label": "Clinic"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "deliverance_flamer_05",
+      "instance_id": "mission_deliverance_flamer_05",
+      "asset_tag": "weapon.deliverance_flamer",
+      "archive_key": "weapon/deliverance_flamer",
+      "ls_tag": "LS-24D93567C6",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-24D93567C6.glb",
+      "transform": {
+        "pos": [
+          64,
+          0,
+          -18
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.7,
+          0.7,
+          0.6
+        ],
+        "color": "#8b3229",
+        "bottom_at_local_y0": true,
+        "label": "Deliverance"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "first_aid_06",
+      "instance_id": "mission_first_aid_06",
+      "asset_tag": "prop.first_aid",
+      "archive_key": "prop/first_aid",
+      "ls_tag": "LS-7236F47136",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-7236F47136.glb",
+      "transform": {
+        "pos": [
+          45,
+          0,
+          -21
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.55,
+          0.4,
+          0.3
+        ],
+        "color": "#b89e79",
+        "bottom_at_local_y0": true,
+        "label": "First Aid"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "mother_superia_07",
+      "instance_id": "mission_mother_superia_07",
+      "asset_tag": "npc.mother_superia",
+      "archive_key": "npc/mother_superia",
+      "ls_tag": "LS-24D93567C6",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-24D93567C6.glb",
+      "transform": {
+        "pos": [
+          52,
+          0,
+          -23
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.7,
+          1.8,
+          0.65
+        ],
+        "color": "#852938",
+        "bottom_at_local_y0": true,
+        "label": "Mother Superia"
+      },
+      "collision": "static_box",
+      "sign": true
+    }
+  ]
+}

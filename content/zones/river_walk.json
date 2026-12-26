@@ -1,0 +1,870 @@
+{
+  "id": "river_walk",
+  "title": "San Antone River Walk",
+  "xz": [
+    -921,
+    7365
+  ],
+  "vehicle_spawn": [
+    0,
+    0.95,
+    12
+  ],
+  "hooks": [
+    "Tower of the Americas",
+    "Feral nest"
+  ],
+  "objects": [
+    {
+      "id": "tower_americas_00",
+      "instance_id": "river_walk_tower_americas_00",
+      "asset_tag": "landmark.tower_americas",
+      "archive_key": "landmark/tower_americas",
+      "ls_tag": "LS-72B1F226AA",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-72B1F226AA.glb",
+      "transform": {
+        "pos": [
+          -80,
+          0,
+          25
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          9,
+          67,
+          9
+        ],
+        "color": "#b09978",
+        "bottom_at_local_y0": true,
+        "label": "Tower of the Americas"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "canal_bed_01",
+      "instance_id": "river_walk_canal_bed_01",
+      "asset_tag": "landmark.canal_bed",
+      "archive_key": "landmark/canal_bed",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -51,
+          0,
+          -37
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          0.25,
+          14
+        ],
+        "color": "#485f56",
+        "bottom_at_local_y0": true,
+        "label": "Canal Bed"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "canal_arch_02",
+      "instance_id": "river_walk_canal_arch_02",
+      "asset_tag": "prop.canal_arch",
+      "archive_key": "prop/canal_arch",
+      "ls_tag": "LS-B1F64CF85C",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B1F64CF85C.glb",
+      "transform": {
+        "pos": [
+          -57,
+          0,
+          -37
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          4,
+          3
+        ],
+        "color": "#b09978",
+        "bottom_at_local_y0": true,
+        "label": "Canal Arch"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "canal_arch_03",
+      "instance_id": "river_walk_canal_arch_03",
+      "asset_tag": "prop.canal_arch",
+      "archive_key": "prop/canal_arch",
+      "ls_tag": "LS-B1F64CF85C",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B1F64CF85C.glb",
+      "transform": {
+        "pos": [
+          -45,
+          0,
+          -37
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          4,
+          3
+        ],
+        "color": "#b09978",
+        "bottom_at_local_y0": true,
+        "label": "Canal Arch"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "canal_span_04",
+      "instance_id": "river_walk_canal_span_04",
+      "asset_tag": "landmark.canal_span",
+      "archive_key": "landmark/canal_span",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -51,
+          4,
+          -37
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          15,
+          1,
+          3
+        ],
+        "color": "#b09978",
+        "bottom_at_local_y0": true,
+        "label": "Canal Span"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "canal_bed_05",
+      "instance_id": "river_walk_canal_bed_05",
+      "asset_tag": "landmark.canal_bed",
+      "archive_key": "landmark/canal_bed",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -51,
+          0,
+          -23
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          0.25,
+          14
+        ],
+        "color": "#485f56",
+        "bottom_at_local_y0": true,
+        "label": "Canal Bed"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "canal_arch_06",
+      "instance_id": "river_walk_canal_arch_06",
+      "asset_tag": "prop.canal_arch",
+      "archive_key": "prop/canal_arch",
+      "ls_tag": "LS-B1F64CF85C",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B1F64CF85C.glb",
+      "transform": {
+        "pos": [
+          -57,
+          0,
+          -23
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          4,
+          3
+        ],
+        "color": "#b09978",
+        "bottom_at_local_y0": true,
+        "label": "Canal Arch"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "canal_arch_07",
+      "instance_id": "river_walk_canal_arch_07",
+      "asset_tag": "prop.canal_arch",
+      "archive_key": "prop/canal_arch",
+      "ls_tag": "LS-B1F64CF85C",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B1F64CF85C.glb",
+      "transform": {
+        "pos": [
+          -45,
+          0,
+          -23
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          4,
+          3
+        ],
+        "color": "#b09978",
+        "bottom_at_local_y0": true,
+        "label": "Canal Arch"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "canal_span_08",
+      "instance_id": "river_walk_canal_span_08",
+      "asset_tag": "landmark.canal_span",
+      "archive_key": "landmark/canal_span",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -51,
+          4,
+          -23
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          15,
+          1,
+          3
+        ],
+        "color": "#b09978",
+        "bottom_at_local_y0": true,
+        "label": "Canal Span"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "canal_bed_09",
+      "instance_id": "river_walk_canal_bed_09",
+      "asset_tag": "landmark.canal_bed",
+      "archive_key": "landmark/canal_bed",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -51,
+          0,
+          -9
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          0.25,
+          14
+        ],
+        "color": "#485f56",
+        "bottom_at_local_y0": true,
+        "label": "Canal Bed"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "canal_arch_10",
+      "instance_id": "river_walk_canal_arch_10",
+      "asset_tag": "prop.canal_arch",
+      "archive_key": "prop/canal_arch",
+      "ls_tag": "LS-B1F64CF85C",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B1F64CF85C.glb",
+      "transform": {
+        "pos": [
+          -57,
+          0,
+          -9
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          4,
+          3
+        ],
+        "color": "#b09978",
+        "bottom_at_local_y0": true,
+        "label": "Canal Arch"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "canal_arch_11",
+      "instance_id": "river_walk_canal_arch_11",
+      "asset_tag": "prop.canal_arch",
+      "archive_key": "prop/canal_arch",
+      "ls_tag": "LS-B1F64CF85C",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B1F64CF85C.glb",
+      "transform": {
+        "pos": [
+          -45,
+          0,
+          -9
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          4,
+          3
+        ],
+        "color": "#b09978",
+        "bottom_at_local_y0": true,
+        "label": "Canal Arch"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "canal_span_12",
+      "instance_id": "river_walk_canal_span_12",
+      "asset_tag": "landmark.canal_span",
+      "archive_key": "landmark/canal_span",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -51,
+          4,
+          -9
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          15,
+          1,
+          3
+        ],
+        "color": "#b09978",
+        "bottom_at_local_y0": true,
+        "label": "Canal Span"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "canal_bed_13",
+      "instance_id": "river_walk_canal_bed_13",
+      "asset_tag": "landmark.canal_bed",
+      "archive_key": "landmark/canal_bed",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -51,
+          0,
+          5
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          0.25,
+          14
+        ],
+        "color": "#485f56",
+        "bottom_at_local_y0": true,
+        "label": "Canal Bed"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "canal_arch_14",
+      "instance_id": "river_walk_canal_arch_14",
+      "asset_tag": "prop.canal_arch",
+      "archive_key": "prop/canal_arch",
+      "ls_tag": "LS-B1F64CF85C",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B1F64CF85C.glb",
+      "transform": {
+        "pos": [
+          -57,
+          0,
+          5
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          4,
+          3
+        ],
+        "color": "#b09978",
+        "bottom_at_local_y0": true,
+        "label": "Canal Arch"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "canal_arch_15",
+      "instance_id": "river_walk_canal_arch_15",
+      "asset_tag": "prop.canal_arch",
+      "archive_key": "prop/canal_arch",
+      "ls_tag": "LS-B1F64CF85C",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B1F64CF85C.glb",
+      "transform": {
+        "pos": [
+          -45,
+          0,
+          5
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          4,
+          3
+        ],
+        "color": "#b09978",
+        "bottom_at_local_y0": true,
+        "label": "Canal Arch"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "canal_span_16",
+      "instance_id": "river_walk_canal_span_16",
+      "asset_tag": "landmark.canal_span",
+      "archive_key": "landmark/canal_span",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -51,
+          4,
+          5
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          15,
+          1,
+          3
+        ],
+        "color": "#b09978",
+        "bottom_at_local_y0": true,
+        "label": "Canal Span"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "canal_bed_17",
+      "instance_id": "river_walk_canal_bed_17",
+      "asset_tag": "landmark.canal_bed",
+      "archive_key": "landmark/canal_bed",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -51,
+          0,
+          19
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          0.25,
+          14
+        ],
+        "color": "#485f56",
+        "bottom_at_local_y0": true,
+        "label": "Canal Bed"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "canal_arch_18",
+      "instance_id": "river_walk_canal_arch_18",
+      "asset_tag": "prop.canal_arch",
+      "archive_key": "prop/canal_arch",
+      "ls_tag": "LS-B1F64CF85C",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B1F64CF85C.glb",
+      "transform": {
+        "pos": [
+          -57,
+          0,
+          19
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          4,
+          3
+        ],
+        "color": "#b09978",
+        "bottom_at_local_y0": true,
+        "label": "Canal Arch"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "canal_arch_19",
+      "instance_id": "river_walk_canal_arch_19",
+      "asset_tag": "prop.canal_arch",
+      "archive_key": "prop/canal_arch",
+      "ls_tag": "LS-B1F64CF85C",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B1F64CF85C.glb",
+      "transform": {
+        "pos": [
+          -45,
+          0,
+          19
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          4,
+          3
+        ],
+        "color": "#b09978",
+        "bottom_at_local_y0": true,
+        "label": "Canal Arch"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "canal_span_20",
+      "instance_id": "river_walk_canal_span_20",
+      "asset_tag": "landmark.canal_span",
+      "archive_key": "landmark/canal_span",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -51,
+          4,
+          19
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          15,
+          1,
+          3
+        ],
+        "color": "#b09978",
+        "bottom_at_local_y0": true,
+        "label": "Canal Span"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "canal_bed_21",
+      "instance_id": "river_walk_canal_bed_21",
+      "asset_tag": "landmark.canal_bed",
+      "archive_key": "landmark/canal_bed",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -51,
+          0,
+          33
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          0.25,
+          14
+        ],
+        "color": "#485f56",
+        "bottom_at_local_y0": true,
+        "label": "Canal Bed"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "canal_arch_22",
+      "instance_id": "river_walk_canal_arch_22",
+      "asset_tag": "prop.canal_arch",
+      "archive_key": "prop/canal_arch",
+      "ls_tag": "LS-B1F64CF85C",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B1F64CF85C.glb",
+      "transform": {
+        "pos": [
+          -57,
+          0,
+          33
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          4,
+          3
+        ],
+        "color": "#b09978",
+        "bottom_at_local_y0": true,
+        "label": "Canal Arch"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "canal_arch_23",
+      "instance_id": "river_walk_canal_arch_23",
+      "asset_tag": "prop.canal_arch",
+      "archive_key": "prop/canal_arch",
+      "ls_tag": "LS-B1F64CF85C",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B1F64CF85C.glb",
+      "transform": {
+        "pos": [
+          -45,
+          0,
+          33
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          4,
+          3
+        ],
+        "color": "#b09978",
+        "bottom_at_local_y0": true,
+        "label": "Canal Arch"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "canal_span_24",
+      "instance_id": "river_walk_canal_span_24",
+      "asset_tag": "landmark.canal_span",
+      "archive_key": "landmark/canal_span",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -51,
+          4,
+          33
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          15,
+          1,
+          3
+        ],
+        "color": "#b09978",
+        "bottom_at_local_y0": true,
+        "label": "Canal Span"
+      },
+      "collision": "static_box"
+    }
+  ]
+}

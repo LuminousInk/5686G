@@ -26,3 +26,9 @@ Brazos Boneyard, Belton Dam, Waco Bridge and Fort Hood-Waco. Corrected world ori
 New Austin Capitol, Wattz Taylor Mega-Fab, Round Rock Super-Duper Mart, Inner Space Cavern and Circuit of the Americas. Shifted footprints off the tracks. D.A.V.E. has two Securitrons in a four-guard detail. Sector publication peak 608 µs in isolation. An earlier concurrent rendering run peaked at 7,470 µs, so the slice is a scheduling target, not a hard realtime guarantee.
 
 9 POIs, 0 resolved and 69 pending unique location and roadside tags. verify.sh exited 0, 159 passed and no script errors.
+
+## W3 · 8d2c651 → Southern Triangle
+
+Poseidon Energy Refinery, Vault 25 at Canyon Dam, Gruene Hall, Mission San José and San Antone River Walk. An isolated tour measured 1,945 µs. Under simultaneous Vulkan rendering the suite recorded a 3,098 µs peak.
+
+14 POIs, 0 resolved and 99 pending unique location and roadside tags. verify.sh exited 0, 160 passed and no script errors.
