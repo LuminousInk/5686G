@@ -1,14 +1,14 @@
 # Overnight operations log
 
 ## Morning Wake-Up Dashboard
-1. Last check: 2026-12-26 04:13–04:16 PT, heartbeat 11.
+1. Last check: 2026-12-26 04:38–04:40 PT, heartbeat 12.
 2. Repository: `LuminousInk/5686G`; protected refs checked read-only.
 3. Codex Phase 4 implementation `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`, unchanged.
 4. Last verified commit 01:33:19 PT; CI job 160552843022 139 passed/0 failed. Formal checkpoint still 4 (138).
-5. **STALL ALERT:** >60 minutes since last verified Codex commit (160m21s at tick). CI remains SUCCESS 51928802208; actual live activity unknown.
+5. **STALL ALERT:** >60 minutes since last verified Codex commit (185m21s at tick). CI remains SUCCESS 51928802208; actual live activity unknown.
 6. Integration base unchanged `8ca9b678811185fa15982b29477734e5bf824d69`.
 7. No new contract; six-resource draft HOLD until Gate1 behavior confirmed. No duplicate work.
-8. Unit 11: confirmed intentional static vs playable v1 save distinction; missing-runtime fixture static PASS, playable restore rejects; migration remains a Gate1 decision.
+8. Unit 12: exact source settlement recipe migration prerequisites documented; current schema, inventory, cost/preview and restore need coordinated Gate1/6. No speculative recipes.
 9. PR [#10](https://github.com/LuminousInk/5686G/pull/10) green, junk merge held; QA [#12](https://github.com/LuminousInk/5686G/pull/12) green; [masterplan #11](https://github.com/LuminousInk/5686G/pull/11) docs only. Assets not opened; no merges.
 10. Next: recheck new Codex checkpoint; Gate1 resource mapping and exact shortlist remain HOLD. Merge review order data (once compatible) → assets (once ready) → QA; no automatic merge.
 
@@ -87,3 +87,8 @@
 - Exact read-only Codex `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417` and base `8ca9b678811185fa15982b29477734e5bf824d69` unchanged, push CI51928802208 SUCCESS. Formal checkpoint blob1626bc6c20edfb2570a579de379377a9cb82929c checkpoint4/138; prior actual CI139/0. **STALL ALERT persists**: 160m21s since last verified 01:33:19 PT commit, actual live Codex activity unknown. No contact or protected changes; prior fix/status prompt applies.
 - One bounded Task3 contract audit clarifies earlier optional save runtime finding. Exact CHECKPOINTS line31 explicitly describes optional v1 runtime block as required for playable saves, so static schema vs playable-save distinction is documented. Pre-Codex base legacy fixture byte-identical, base SaveManager stub, no proof prior actual playable save existed. Static `SaveManager.decode` rejects missing runtime before any state change; gameplay `Persistence.restore` false, living-player F9 displays No valid save, dead-player F9 reloads scene rather than recovering legacy state. Existing native save tests cover current snapshot and several invalid cases, not removal of runtime, so prior green139/0 does not establish backward compatibility. Actual existing `python tools/validate_rpg_data.py --save tools/tests/rpg_data/save_state.example.json` PASS exit0 (.153s); source-level runtime behavior analysis, no fresh native negative test or new suite.
 - HOLD Gate1 migration/version decision before promising old-playable compatibility. No files, schema, data, source, PR, protected branch or runtime edited. Six-resource draft, original exact shortlist and Gate3 selection holds unchanged.
+
+## Heartbeat 12 — 2026-12-26 04:38 PT
+- Exact Codex `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417` and base `8ca9b678811185fa15982b29477734e5bf824d69` unchanged. CI push51928802208 SUCCESS; formal checkpoint blob1626bc6c20edfb2570a579de379377a9cb82929c checkpoint4/138; prior actual CI139/0. **STALL ALERT persists:** 185m21s since last verified commit at01:33:19 PT; actual live activity unknown. Prior ready-to-paste status prompt applies, no external contact or protected writes.
+- One bounded Task1/6 contract prerequisite: exact five-row building catalog identical across base/overnight-data/Codex. Today schema requires integer `salvage` and `caps` cost keys, no extras, existing recipes all have both keys (four nonzero cap costs), active placeable IDs barricade/corrugated_wall/auto_turret; well/generator catalog-only. Actual settlement consumer reads both hardcoded keys, checks affordability and atomic exchange, preview hardcodes display; InventoryState rejects unknown or noninteger delta, validates all before mutation, static validator hardcodes old starter resources and cost nonzero rule. Six-resource data-only edits would fail actual schema/runtime. No deterministic salvage split; do not invent resource quantities. Preserve caps/ammo as separate economy, future Gate6 recipes use only six canonical resources; utility power/water data fields have no tracked source consumer today. Current restore reconstructs saved IDs with no charge, preserve behavior and do not reprice existing saves. Gate1 real typed inventory/drop/trade/save support must land before schema, costs, preview and validation change; Gate6 utility activation separate.
+- Actual existing typed RPG validator PASS exit0 .269s; no new tests, data, source or branch changes. HOLD until real compatible runtime; no obsolete expansion or automatic merges.
