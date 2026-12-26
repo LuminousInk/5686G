@@ -3,3 +3,6 @@
 __pycache__/
 artifacts/phase3/
 /src/archive/
+
+/.cache/v0/
+/artifacts/visuals/

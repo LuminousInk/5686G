@@ -61,7 +61,7 @@ func land(x: float, z: float) -> float:
 # Offset along the old river and half-length of each remaining spring-fed pool.
 func pools(river: Vector3) -> Array[Vector2]:
 	if river.z < -6000:
-		return [Vector2(-156,55),Vector2(207,39)]
+		return [Vector2(-156,58),Vector2(207,42)]
 	return [Vector2(103,41)]
 
 
@@ -73,9 +73,11 @@ func ground(x: float, z: float) -> float:
 		var d := absf(z-channel(x,river))
 		var gravel := hills.get_noise_2d(x*9,z*9)
 		var bank := lerpf(river.y-3.8,river.y-.45,smoothstep(3,38,d))+gravel*.61
+		# The wider Brazos retains more water in its bends than the San Marcos.
+		var half_width := 20.0 if river == crossings[1] else 15.0
 		for pool in pools(river):
 			var u := (x-river.x-pool.x)/pool.y
-			var v := (z-channel(x,river)-gravel*5)/15.
+			var v := (z-channel(x,river)-gravel*5)/half_width
 			bank -= 2.35*(1.-smoothstep(.12,1.,u*u+v*v))
 		var blend := maxf(smoothstep(38,115,d),smoothstep(315,440,dx))
 		h = lerpf(bank,h,blend)

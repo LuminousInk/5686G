@@ -33,3 +33,28 @@ and 1,430,190 visible triangles. No new render_qa.sh run or five-camera evidence
 Resume V0 with authorized provider access or a locally supplied CC0 bundle with source metadata.
 Online fetch and normalization, full 2K PBR sets, GLBs, compression verification and the five
 required camera captures remain outstanding. Do not promote this fallback to V1.
+
+## V0 resume from 52137dd — local baseline and runner intake
+
+Widened the two Waco hollows on request. A 25 cm sampling grid measured 3,264 m²
+of exposed water, up from 2,465 m². San Marcos stayed at 1,081 m².
+Local Godot 4.6 Forward+ on llvmpipe passed the Roundhouse suite and five separate
+corridor views (highway, bridge, ground, skyline, biome). Corridor peaks were
+2,318,109,467 estimated bytes, 337 draws and 1,231,814 submitted primitives.
+These are software-renderer estimates. bash tools/verify.sh passed 156/156.
+
+GitHub confirmed artifact 17931523415 but its storage redirect returned Forbidden.
+The original download host also returned HTTP 403. The runner now uses the builder
+from dot/v0-offline-relay at 2d0a30e and checks the pinned source receipt from 6ecb55e.
+No asset binaries are tracked. Python 3.12 and Pillow are required.
+Run the following on a runner with Poly Haven access.
+
+    python tools/asset-pipeline/relay_v0_source.py --out ../v0/cache
+    python tools/import_relay.py ../v0/cache
+    godot --headless --path src --import
+    V0_RELAY=1 bash tools/render_qa.sh world
+
+The generated resources in src/archive/v0 are optional. The sixth view tests a
+native bench and three PBR swatches separately from the five baseline cameras.
+The runner must pass before accepting the intake. The remaining V0 material and
+mesh categories are outstanding.

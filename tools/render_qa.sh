@@ -2,6 +2,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export QA_DIR="${QA_DIR:-$PWD/artifacts/phase3}"
+if [[ ${1:-} == world ]]; then
+    export QA_DIR="${WORLD_QA_DIR:-$PWD/artifacts/visuals}"
+fi
 mkdir -p "$QA_DIR"
 mesa=${MESA_ROOT:-/workspace/mesa/root}
 if [[ -d "$mesa/usr/bin" ]]; then
@@ -13,7 +16,7 @@ fi
 icds=("$mesa"/usr/share/vulkan/icd.d/lvp*.json)
 export VK_DRIVER_FILES="${icds[0]}"
 export LIBGL_ALWAYS_SOFTWARE=1
-shots=(yard_overview power_bay i35_drive 01_roundhouse_skylight_godrays 02_roundhouse_doorway_exposure 03_turntable_puddle_ssr 04_shed9_west_yard)
+shots=(world yard_overview power_bay i35_drive 01_roundhouse_skylight_godrays 02_roundhouse_doorway_exposure 03_turntable_puddle_ssr 04_shed9_west_yard)
 if (( $# > 0 )); then
     if (( $# != 1 )) || ! printf "%s\n" "${shots[@]}" | grep -Fxq -- "$1"; then exit 2; fi
     shots=("$1")
@@ -25,6 +28,14 @@ timeout "${QA_TIMEOUT:-2400s}" xvfb-run -a godot --path src --resolution 1280x72
     --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- "$@" 2>&1 | tee "$log"
 if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
 grep -qi llvmpipe "$log"
+if [[ ${1:-} == world ]]; then
+    for shot in highway_hero river_bridge ground_detail skyline_approach biome_contrast; do
+        grep -Fq "$shot.png mean=" "$log"
+        test -s "$QA_DIR/$shot.png"
+    done
+    python tools/world_budget.py "$QA_DIR"
+    exit 0
+fi
 for shot in "${shots[@]}"; do
     if [[ $shot == i35_drive ]]; then
         grep -Fq "i35_drive.png mean=" "$log"
@@ -56,3 +67,5 @@ fi
 if (( $# == 0 )) && [[ "$QA_DIR" == "$PWD/artifacts/phase3" ]]; then
     cp "$QA_DIR/budget_report.json" artifacts/phase3_budget.json
 fi
+
+if (( $# == 0 )) && [[ ${SKIP_WORLD_CAPTURE:-0} != 1 ]]; then bash tools/render_qa.sh world; fi

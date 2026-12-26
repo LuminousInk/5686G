@@ -1,0 +1,63 @@
+name: V0 relay and Forward+ QA
+on:
+  push:
+    branches: [feature/aaa-world-visuals]
+    paths:
+      - .github/workflows/v0-render.yml
+      - tools/asset-pipeline/relay_v0_source.py
+      - tools/import_relay.py
+      - tools/relay_stage.gd
+      - tools/capture_bookmarks.gd
+      - tools/world_budget.py
+      - tools/render_qa.sh
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build pinned Poly Haven cache
+        run: |
+          python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+          python tools/asset-pipeline/relay_v0_source.py --out ../v0/cache
+          python tools/import_relay.py ../v0/cache
+      - name: Install software Vulkan
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Install Godot 4.6
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          echo '0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  Godot_v4.6-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Native import
+        run: |
+          godot --headless --path src --import 2>&1 | tee import.log
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' import.log; then exit 1; fi
+      - name: Render five corridor views and relay samples
+        env:
+          V0_RELAY: '1'
+        run: |
+          bash tools/render_qa.sh world
+          cat artifacts/visuals/world_budget.json
+      - name: Render Roundhouse and verify gameplay
+        run: |
+          SKIP_WORLD_CAPTURE=1 bash tools/render_qa.sh
+          bash tools/verify.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: V0-render-proof
+          path: |
+            artifacts/visuals/
+            artifacts/phase3_budget.json
+            import.log
+          retention-days: 7

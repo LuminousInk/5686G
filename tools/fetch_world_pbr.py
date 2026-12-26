@@ -43,5 +43,16 @@ def offline(cache: Path):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--offline-cache", required=True, type=Path)
-    offline(parser.parse_args().offline_cache)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--offline-cache", type=Path)
+    mode.add_argument("--relay", type=Path, help="Verify and stage the original Actions artifact ZIP")
+    mode.add_argument("--stage", nargs="+", type=Path, help="Stage offline ZIPs or individual files for review")
+    args = parser.parse_args()
+    if args.relay:
+        from world_bundle import verify_relay
+        verify_relay(args.relay)
+    elif args.stage:
+        from world_bundle import stage
+        stage(args.stage)
+    else:
+        offline(args.offline_cache)

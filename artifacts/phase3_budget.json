@@ -1,5 +1,5 @@
 {
-  "render_inputs_sha256": "113b6c0978098a3ec21b18e246a784aa737c850e489ee8fa46c520bc33483a08",
+  "render_inputs_sha256": "0a0b7ebaeb35ffb9597f2b1b4d58ad6d98730a606c67f3daee2ec2030ed9a7ad",
   "png_sha256": {
     "01_roundhouse_skylight_godrays_gi_off.png": "babd3c1c06fe5f6d3c434659bfb39721b1432b1b08cbde1b384d91acc0d7ed31",
     "01_roundhouse_skylight_godrays_gi_on.png": "19d32000f88fad951002b2df86855e4b737b9991869d11638f22f04e0ffc90cf",
@@ -11,8 +11,8 @@
     "04_shed9_west_yard_gi_on.png": "4f469ac2cf1688cb9e068808b07bf292ec0b75c89b20fd04366defd7bf48aff0",
     "defense_map.png": "ebbfd3a7f41a7abf4d1d8412d9a53586da4a740371fcb9975086618586415ddd",
     "gi_comparison_sheet.png": "d7d54005dd30dd0b6830841407c81bcff144fbd1bc7959293fc3d031ed674cc3",
-    "i35_drive.png": "06dab78435d74502ced8b616b47e23dd867312eaf2a8690b5c70b8c8f769915b",
-    "power_bay.png": "dbaac937d7a8f79ffe02984aa12f0788a2788870bcb0fb2efbcb0e26724c3714",
+    "i35_drive.png": "bd77039def58a5887d1c0a3ae5756d5ff013c1aad54241a4dd074f8e1764e1fb",
+    "power_bay.png": "bed46e09c697f66b9ea53164b75abde4c28fcff926398bb6a37c07cf7ec182ba",
     "yard_overview.png": "f817ddf5ae6db8114f8ea4955d974850b5838222026918f84a80f00b9f3d533e"
   },
   "proxy_chest_mean_rgb_8bit": {

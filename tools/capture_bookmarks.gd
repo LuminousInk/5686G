@@ -31,6 +31,10 @@ func capture() -> void:
 		bounds.triangles += node.mesh.get_faces().size()/3
 		bounds.surfaces += node.mesh.get_surface_count()
 	var args := OS.get_cmdline_user_args()
+	if args.has("world"):
+		var success: bool = await corridor_views(zone,camera)
+		quit(0 if success else 1)
+		return
 	var rig = zone.lighting
 	if args.is_empty() or args[0] == "yard_overview":
 		var overview = zone.get_node("Game").overview
@@ -168,4 +172,48 @@ func save_frame(id: String,bounds: Dictionary) -> bool:
 	}
 	var file := FileAccess.open(folder.path_join(id+".json"),FileAccess.WRITE)
 	file.store_string(JSON.stringify(metrics))
+	return true
+
+
+func corridor_views(zone: Node, camera: Camera3D) -> bool:
+	var game = zone.get_node("Game")
+	var world = game.corridor
+	game.hud.hide()
+	world.set_physics_process(false)
+	var road = world.roads[0]
+	var waco: Vector3 = world.relief.crossings[1]
+	var x := waco.x-69.0
+	var bank := Vector3(x,waco.y+8,world.relief.channel(x,waco)+31)
+	var grass := Vector3(x-31,0,world.relief.channel(x-31,waco)+24)
+	grass.y = world.relief.grade(grass.x,grass.z)+1.15
+	var views := {
+		"highway_hero":[road.at_north(3510)+Vector3(2,3,0),road.at_north(3600)+Vector3.UP*5,59],
+		"river_bridge":[waco+Vector3(-65,13,37),waco+Vector3.UP*2,54],
+		"ground_detail":[grass,grass+Vector3(-7,-1,-4),63],
+		"skyline_approach":[road.at_north(13710)+Vector3.UP*9,road.at_north(14000)+Vector3.UP*32,54],
+		"biome_contrast":[bank,Vector3(x-140,waco.y+2,world.relief.channel(x-140,waco)),44],
+	}
+	for id in views:
+		var view: Array = views[id]
+		camera.fov = view[2]
+		camera.position = world.position+view[0]
+		camera.look_at(world.position+view[1])
+		game.player.position = camera.position
+		world.refresh(camera.position)
+		print("Settling ",id)
+		for frame in 16:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		if not save_frame(id,scene_counts(zone)):
+			return false
+	if OS.get_environment("V0_RELAY")=="1":
+		var script: String = get_script().resource_path.get_base_dir().path_join("relay_stage.gd")
+		var stage = load(script).new()
+		if not stage.setup(root,camera):
+			push_error("Relay stage setup failed")
+			return false
+		for frame in 16:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		return save_frame("relay_intake",scene_counts(root))
 	return true
