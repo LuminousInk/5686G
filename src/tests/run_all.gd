@@ -103,7 +103,35 @@ func run() -> void:
 	await preload("res://tests/ticket_checks.gd").run(zone.get_node("Game"), check)
 	await preload("res://tests/defense_checks.gd").run(zone.get_node("Game"), check)
 	await preload("res://tests/save_checks.gd").run(zone.get_node("Game"), check)
+	await economy(game)
 	OS.remove_logger(errors)
 	check(not errors.found, "clean runtime log")
 	print("RESULT passed=%d failed=%d" % [passed, failed])
 	quit(1 if failed > 0 else 0)
+
+
+func economy(game) -> void:
+	game.player.position = Vector3(-4,.003,15)
+	game.player.rotation.y = 0
+	game.player.camera.rotation.x = -.6
+	await ticks(2)
+	var start: Dictionary = game.bag.stock.duplicate()
+	var ok: bool = game.interact()
+	game.pad.open(1)
+	ok = ok and game.pad.scrap_junk()
+	for id in InventoryState.RESOURCES:
+		ok = ok and game.bag.count(id)>start.get(id,0)
+	game.pad.input_key(KEY_TAB)
+	game.hp = 60
+	game.ap = 40
+	ok = ok and game.consume("food") and game.consume("water")
+	var before: Dictionary = game.saves.snapshot()
+	ok = ok and game.saves.save_game()
+	game.pad.restore(["toolbox"])
+	game.bag.stock.clear()
+	ok = ok and game.saves.load_game()
+	check(ok and game.hp==85 and game.ap==85 and before==game.saves.snapshot()
+		and not game.pad.bodies.toolbox.visible and game.pad.junk.is_empty(),
+		"Gate 1 | collect, scrap six resources, eat, drink and restore")
+	if OS.get_environment("ROUNDHOUSE_TEST_SAVE").is_empty():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.saves.slot))

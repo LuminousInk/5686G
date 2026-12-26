@@ -35,7 +35,7 @@ func select(index: int) -> void:
 
 func cost(id: String) -> Dictionary:
 	var price: Dictionary = specs[id].cost
-	return {"salvage":-int(price.salvage),"caps":-int(price.caps)}
+	return InventoryState.payment(price)
 
 
 func size_of(id: String) -> Vector3:
@@ -138,7 +138,9 @@ func preview(commit := false) -> bool:
 	var hit: Dictionary = game.ray(eye.global_position,eye.global_position-eye.global_basis.z*8,[game.player.get_rid()])
 	var id: String = IDS[selected]
 	var price: Dictionary = specs[id].cost
-	hint = "BUILD   %s   ·   %d salvage (%d)   %d caps" % [specs[id].name,price.salvage,game.bag.count("salvage"),price.caps]
+	hint = "BUILD   " + specs[id].name
+	for key in price:
+		hint += "   %s %d/%d" % [key.capitalize(),game.bag.count(key),price[key]]
 	ghost.visible = not hit.is_empty() and hit.collider.name == &"DepotYard"
 	if not ghost.visible:
 		hint += "   •   Aim at ground"

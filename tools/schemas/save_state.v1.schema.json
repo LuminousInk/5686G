@@ -140,7 +140,11 @@
           "type": "array",
           "uniqueItems": true,
           "items": {
-            "const": "locker"
+            "enum": [
+              "locker",
+              "toolbox",
+              "supply_crate"
+            ]
           }
         },
         "history": {
@@ -165,6 +169,16 @@
         },
         "merchant": {
           "$ref": "#/properties/player/properties/inventory"
+        },
+        "junk": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "toolbox",
+              "supply_crate"
+            ]
+          }
         }
       },
       "required": [

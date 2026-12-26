@@ -26,7 +26,7 @@ func snapshot() -> Dictionary:
 		"wave_completed":yard.defense.completed,"buildings":rows,
 		"player":{"hp":game.hp,"equipped_weapon_id":game.weapon.id,"inventory":SaveManager.rows(game.bag)},
 		"runtime":{"pose":[p.position.x,p.position.y,p.position.z,p.rotation.y,p.camera.rotation.x],
-			"ap":game.ap,"rounds":game.rounds,"dummy_hp":dummy_hp,"looted":game.looted.keys(),
+			"ap":game.ap,"rounds":game.rounds,"dummy_hp":dummy_hp,"looted":game.looted.keys(),"junk":game.pad.junk.duplicate(),
 			"history":quest.history.duplicate(),"flags":quest.flags.duplicate(),"merchant":SaveManager.rows(game.ticket.merchant)}}
 
 
@@ -86,6 +86,7 @@ func restore(text: String) -> bool:
 		sites[point] = row
 	# Everything is validated before replacing live state.
 	game.ticket.close()
+	game.pad.tab = -1
 	game.ticket.quest = quest
 	game.ticket.pilot.visible = quest.flags.has("pilot_light_resolved")
 	game.ticket.merchant = merchant
@@ -93,6 +94,7 @@ func restore(text: String) -> bool:
 	game.looted.clear()
 	for id in state.looted:
 		game.looted[id] = true
+	game.pad.restore(state.junk)
 	game.hp = int(doc.player.hp)
 	game.ap = int(state.ap)
 	game.rounds = int(state.rounds)

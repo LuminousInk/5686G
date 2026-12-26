@@ -1,6 +1,6 @@
 extends RefCounted
 
-const GOODS := ["stim","ammo","salvage"]
+const GOODS := ["food","ammo","metal_scrap"]
 var game
 var quest := QuestEngine.new()
 var merchant := InventoryState.new()
@@ -15,7 +15,7 @@ var pilot := OmniLight3D.new()
 
 func _init(session) -> void:
 	game = session
-	merchant.setup(game.bag.catalog.values(),{"caps":150,"stim":5,"ammo":80,"salvage":60})
+	merchant.setup(game.bag.catalog.values(),{"caps":150,"food":5,"ammo":80,"metal_scrap":60})
 	var script_data: Dictionary = game.data("dialogue/ticket")
 	for record in game.data("quests/act1_quests").quests:
 		if record.id == script_data.quest_id:

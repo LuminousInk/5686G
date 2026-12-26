@@ -35,3 +35,25 @@ func exchange(changes: Dictionary) -> bool:
 		else:
 			stock[id] = total
 	return true
+
+
+const RESOURCES := ["metal_scrap","wood_scrap","food","water","circuitry","rubber"]
+
+
+static func payment(recipe: Dictionary) -> Dictionary:
+	var changes := {}
+	for id in recipe:
+		if id not in RESOURCES or int(recipe[id]) <= 0:
+			return {}
+		changes[id] = -int(recipe[id])
+	return changes
+
+
+func scrap(contents: Array) -> bool:
+	var changes := {}
+	for recipe in contents:
+		for id in recipe:
+			if id not in RESOURCES:
+				return false
+			changes[id] = changes.get(id,0)+int(recipe[id])
+	return not changes.is_empty() and exchange(changes)

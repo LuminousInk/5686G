@@ -19,7 +19,10 @@ static func inventory(items, catalog: Dictionary):
 	var bag := InventoryState.new()
 	bag.catalog = catalog
 	for item in items:
-		if not exact(item,["item_id","quantity"]) or not catalog.has(item.item_id):
+		if not exact(item,["item_id","quantity"]) or not item.item_id is String:
+			return null
+		item.item_id = {"stim":"food","salvage":"metal_scrap"}.get(item.item_id,item.item_id)
+		if not catalog.has(item.item_id):
 			return null
 		var id: String = item.item_id
 		if bag.count(id) or not integer(item.quantity,1,catalog[id].max_stack):
@@ -49,7 +52,9 @@ static func decode(text: String) -> Dictionary:
 	if not exact(p,["hp","equipped_weapon_id","inventory"]) or not p.equipped_weapon_id is String or not integer(p.hp,0,100):
 		return {}
 	var state = doc.runtime
-	if not exact(state,["pose","rounds","ap","looted","history","flags","merchant","dummy_hp"]):
+	if state is Dictionary and not state.has("junk"):
+		state.junk = []
+	if not exact(state,["junk","pose","rounds","ap","looted","history","flags","merchant","dummy_hp"]):
 		return {}
 	if not state.pose is Array or state.pose.size()!=5:
 		return {}
@@ -60,8 +65,14 @@ static func decode(text: String) -> Dictionary:
 		return {}
 	if not integer(state.ap,0,100) or not integer(state.rounds,0,12) or not integer(state.dummy_hp,0,45):
 		return {}
-	if not state.looted is Array or (not state.looted.is_empty() and state.looted!=["locker"]):
+	if not state.looted is Array or not state.junk is Array:
 		return {}
+	for id in state.looted:
+		if id not in ["locker","toolbox","supply_crate"] or state.looted.count(id)>1:
+			return {}
+	for id in state.junk:
+		if id=="locker" or id not in state.looted or state.junk.count(id)>1:
+			return {}
 	if not state.history is Array or not state.flags is Dictionary or not doc.buildings is Array:
 		return {}
 	var seen := {}

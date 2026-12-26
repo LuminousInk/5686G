@@ -13,12 +13,12 @@ static func run(game, check: Callable) -> void:
 	yard.select(2)
 	check.call(yard.preview(true) and yard.placed.has(Vector3(14,0,2)),"first-person snap turret")
 	yard.select(-1)
-	check.call(not yard.place("auto_turret",Vector3(14.2,0,2.1)) and game.bag.count("salvage")==20 and game.bag.count("caps")==37,"deduct exactly once")
+	check.call(not yard.place("auto_turret",Vector3(14.2,0,2.1)) and game.bag.count("metal_scrap")==20 and game.bag.count("caps")==45,"deduct exactly once")
 	check.call(yard.place("barricade",Vector3(12,0,4)) and yard.place("corrugated_wall",Vector3(12,0,6)),"build both defenses")
-	check.call(not yard.place("barricade",Vector3(13,0,6)) and game.bag.count("salvage")==4,"reject shortage")
+	check.call(not yard.place("barricade",Vector3(13,0,6)) and game.bag.count("metal_scrap")==4,"reject shortage")
 	# Buy the extra two turrets from actual quest proceeds and materials.
 	game.ticket.open_cue("shop")
-	check.call(game.ticket.trade("stim",2,false) and game.ticket.trade("salvage",32,true),"fund the outer defenses")
+	check.call(game.ticket.trade("food",2,false) and game.ticket.trade("metal_scrap",32,true),"fund the outer defenses")
 	game.ticket.close()
 	for i in [1,2]:
 		var point: Vector3 = wave.ground(wave.lanes[i].pad)

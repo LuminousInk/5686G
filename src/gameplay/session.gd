@@ -14,6 +14,7 @@ var looted := {}
 var message := ""
 var ttl := 0
 var modal := ""
+var pad
 var hud
 var ticket
 var yard
@@ -32,10 +33,11 @@ func data(path: String) -> Dictionary:
 func _ready() -> void:
 	player = get_parent().get_node("Player")
 	weapon = data("items/weapons").weapons[0]
-	bag.setup(data("items/consumables_loot").items, {"caps":15,"salvage":30,"stim":2,"ammo":24})
+	bag.setup(data("items/consumables_loot").items, {"caps":15,"metal_scrap":30,"food":2,"ammo":24,"wood_scrap":4,"circuitry":6,"rubber":3,"water":2})
 	for enemy in data("enemies/enemies").enemies:
 		enemies[enemy.id] = enemy
 	mount_weapon()
+	pad = preload("res://gameplay/field_pad.gd").new(self)
 	audio = preload("res://gameplay/audio_hooks.gd").new()
 	add_child(audio)
 	saves = preload("res://gameplay/persistence.gd").new(self)
@@ -155,9 +157,18 @@ func damage(amount: int) -> void:
 
 
 func heal() -> bool:
-	if hp <= 0 or hp >= 100 or not bag.exchange({"stim":-1}):
+	return consume("food")
+
+
+func consume(id: String) -> bool:
+	if hp <= 0 or id not in ["food","water"]:
 		return false
-	hp = mini(100,hp+int(bag.catalog.stim.restore_hp))
+	if (hp >= 100 if id=="food" else ap >= 100) or not bag.exchange({id:-1}):
+		return false
+	if id=="water":
+		ap = mini(100,ap+45)
+	else:
+		hp = mini(100,hp+int(bag.catalog.food.restore_hp))
 	return true
 
 
@@ -165,6 +176,8 @@ func focus() -> String:
 	if player.position.distance_to(get_parent().get_node("Breach").position)<2.5:
 		return "Preview I-20 exit"
 	var body = aim(3.5)
+	if body and body.has_meta("pickup"):
+		return "Collect "+pad.items[body.get_meta("pickup")].name
 	if body and body.name == &"Ticket":
 		return "Talk to Ticket"
 	if body and body.name in [&"Locomotive6",&"BoilerValves"] and ticket.quest.stage == "inspect":
@@ -179,6 +192,8 @@ func interact() -> bool:
 		return false
 	if hp == 0 or modal:
 		return false
+	if focus().begins_with("Collect "):
+		return pad.collect(aim(3.5).get_meta("pickup"))
 	if focus() == "Preview I-20 exit":
 		destination = data("zones/i20_corridor")
 		notify("I-20 Corridor   ·   Route surveyed")
@@ -187,9 +202,9 @@ func interact() -> bool:
 		return ticket.open_cue("start")
 	if focus() == "Read No. 6 maintenance tag":
 		return ticket.inspect_tag()
-	if focus() == "Loot supply locker" and bag.exchange({"ammo":12,"salvage":8,"stim":1}):
+	if focus() == "Loot supply locker" and bag.exchange({"ammo":12,"metal_scrap":8,"food":1}):
 		looted["locker"] = true
-		notify("+12 Ammo   +8 Salvage   +1 Stim")
+		notify("+12 Ammo   +8 Metal   +1 Food")
 		return true
 	return false
 
@@ -198,6 +213,6 @@ func _physics_process(_delta: float) -> void:
 	delay = maxi(0,delay-1)
 	hit = maxi(0,hit-1)
 	ttl = maxi(0,ttl-1)
-	if delay == 0:
+	if delay == 0 and pad.tab < 0:
 		ap = mini(100,ap+1)
 	hud.update_info(self)

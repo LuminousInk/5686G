@@ -48,23 +48,40 @@
           },
           "cost": {
             "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
             "properties": {
-              "salvage": {
+              "metal_scrap": {
                 "type": "integer",
-                "minimum": 0,
-                "maximum": 999999
+                "minimum": 1,
+                "maximum": 999
               },
-              "caps": {
+              "wood_scrap": {
                 "type": "integer",
-                "minimum": 0,
-                "maximum": 999999
+                "minimum": 1,
+                "maximum": 999
+              },
+              "food": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              },
+              "water": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              },
+              "circuitry": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              },
+              "rubber": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
               }
-            },
-            "required": [
-              "salvage",
-              "caps"
-            ],
-            "additionalProperties": false
+            }
           },
           "max_hp": {
             "type": "integer",

@@ -18,10 +18,10 @@ static func run(game, check: Callable) -> void:
 	check.call(game.targets.is_empty(),"dummy defeated")
 	check.call(game.reload_weapon() and game.rounds==12 and game.bag.count("ammo")==20,"reload from reserve")
 	game.damage(32)
-	check.call(game.hp==68 and game.heal() and game.hp==93 and game.bag.count("stim")==1,"stim recovery")
+	check.call(game.hp==68 and game.heal() and game.hp==93 and game.bag.count("food")==1,"food recovery")
 	p.position = Vector3(-10,.003,-16)
 	await tree.physics_frame
 	check.call(game.interact() and game.bag.count("ammo")==32,"locker transfer")
-	check.call(not game.interact() and game.bag.count("salvage")==38,"single loot")
+	check.call(not game.interact() and game.bag.count("metal_scrap")==38,"single loot")
 	check.call(not game.bag.exchange({"ammo":-33,"caps":10}) and game.bag.count("caps")==15,"atomic inventory")
 	check.call(game.hud.labels.ammo.visible and game.hud.labels.caps.visible,"HUD bound")

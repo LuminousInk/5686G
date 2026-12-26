@@ -5,7 +5,7 @@ Masterplan copied from dot/gameplay-world-masterplan at 2613fb22dde4e3cf8f8f707c
 | Gate | Scope | Status |
 | --- | --- | --- |
 | 0 | Baseline and archive | Verified |
-| 1 | Resources and Field Pad | Pending |
+| 1 | Resources and Field Pad | Verified |
 | 2 | Progression and dialogue | Pending |
 | 3 | Gunplay and workbench | Pending |
 | 4 | Enemy AI and character imports | Pending |
@@ -19,3 +19,9 @@ Merged 37989b6 with c4432cb. No addons installed. Archive ee10e1e contains 357 r
 
 bash tools/verify.sh exited 0 with clean logs. RESULT passed=149 failed=0
 Implementation commit fc1cf715fa3890f51e1b8e865a02e995f5912cc4
+
+### Gate 1 — Unify six resources, world pickups and Field Pad
+
+No addons installed. The archive junk mesh slot falls back to two field kits. Existing v1 saves translate stim and salvage. Updated HUD, recipes and trading. All ten captures passed bash tools/render_qa.sh.
+
+bash tools/verify.sh exited 0 with clean logs. RESULT passed=150 failed=0

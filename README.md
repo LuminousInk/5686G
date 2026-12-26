@@ -24,7 +24,9 @@ Edit the yard plan in `content/zones/roundhouse_greybox.json`. Each route uses a
 
 | Action | Input |
 | --- | --- |
-| Shoot Ember, reload, use a stim | Left click, R, H |
+| Shoot Ember, reload, eat food | Left click, R, H |
+| Open or close Field Pad, change tab | Tab, Q or E |
+| Scrap collected kits, eat, drink in Field Pad | X, H, J |
 | Talk, loot, read the tag or inspect the exit | Aim and press E |
 | Choose a reply or review a trade | Number keys, repeat the same number to confirm a trade. Escape closes the conversation. |
 | Toggle build mode | B, then 1 barricade, 2 wall or 3 turret. Aim at level ground and click. Escape cancels. |
@@ -32,7 +34,7 @@ Edit the yard plan in `content/zones/roundhouse_greybox.json`. Each route uses a
 | Launch the next attack from three sides | V |
 | Save between attacks or load | F5 or F9 |
 
-The practice target is east of spawn at (4, 12) in X/Z metres. Ticket stands to the left of the engine at (−8, −17). Loot the nearby locker, accept Ticket’s job, inspect No. 6 and return to decide who gets power. The amber pilot illuminates when you resolve the quest. Three turrets cost 54 salvage and 24 caps. After looting and choosing shared power, buy 16 salvage from Ticket to cover all three positions. The red marker at (26, 0) previews I-20 metadata. Travel is reserved for a later slice.
+The practice target is east of spawn at (4, 12) in X/Z metres. Ticket stands to the left of the engine at (−8, −17). Loot the nearby locker, accept Ticket’s job, inspect No. 6 and return to decide who gets power. The amber pilot illuminates when you resolve the quest. Three turrets cost 54 metal scrap, six circuitry and three rubber. Collect the green repair kit near spawn at (−4, 13) with E, then Tab and X to scrap it. The locker and kit cover the remaining metal. A second crate sits at (6, 15). Food heals 25 HP and water restores 45 AP. The red marker at (26, 0) previews I-20 metadata. Travel is reserved for a later slice.
 
 ### Defending the yard
 

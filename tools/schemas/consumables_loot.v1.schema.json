@@ -121,12 +121,83 @@
       },
       "minItems": 1,
       "maxItems": 100
+    },
+    "pickups": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "enum": [
+              "toolbox",
+              "supply_crate"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "position": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          },
+          "yields": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "metal_scrap": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              },
+              "wood_scrap": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              },
+              "food": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              },
+              "water": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              },
+              "circuitry": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              },
+              "rubber": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "position",
+          "yields"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
     "schema_version",
     "items",
-    "loot_tables"
+    "loot_tables",
+    "pickups"
   ],
   "additionalProperties": false
 }

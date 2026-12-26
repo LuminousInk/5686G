@@ -23,6 +23,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not get_tree().paused and game.yard.selected >= 0 and event.is_action_pressed("ui_cancel"):
 		game.yard.select(-1)
 		return
+	if game.pad.tab >= 0:
+		if event is InputEventKey and event.pressed and not event.echo:
+			game.pad.input_key(event.physical_keycode)
+		return
 	if game.modal:
 		if event.is_action_pressed("ui_cancel"):
 			game.ticket.close()
@@ -44,6 +48,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			player.jump()
 		elif event is InputEventKey and event.pressed and not event.echo:
 			match event.physical_keycode:
+				KEY_TAB: game.pad.open(0)
 				KEY_M: game.overview.toggle()
 				KEY_B: game.yard.select(0 if game.yard.selected < 0 else -1)
 				KEY_1,KEY_2,KEY_3:

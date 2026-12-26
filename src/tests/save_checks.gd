@@ -36,7 +36,7 @@ static func run(game, check: Callable) -> void:
 	check.call(saves.load_game() and before==saves.snapshot(),"second load identical")
 	await game.get_tree().physics_frame
 	check.call(game.yard.placed.size()==5 and game.yard.get_child_count()==7 and game.yard.placed[Vector3(14,0,2)].has_node("VisualRoot/YawPivot/PitchPivot"),"five live structures after reload")
-	check.call(game.ticket.quest.flags.has("shared_schedule_promised") and game.ticket.pilot.visible and game.bag.count("caps")==3,"quest retained without second reward")
+	check.call(game.ticket.quest.flags.has("shared_schedule_promised") and game.ticket.pilot.visible and game.bag.count("caps")==29,"quest retained without second reward")
 	game.player.position = Vector3(-10,.003,-16)
 	game.player.camera.rotation.x = 0
 	await game.get_tree().physics_frame

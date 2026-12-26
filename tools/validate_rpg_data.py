@@ -35,7 +35,7 @@ def validate(schemas, data, save=None):
     es=index(data["enemies"]["enemies"],"id")
     vs=index(data["waves"]["waves"],"id")
     for w in ws.values():require(w["ammo_id"] in it and it[w["ammo_id"]]["category"]=="ammo","weapon ammo reference")
-    require(set(it)=={"stim","ammo","salvage","caps"},"required starter items")
+    require(set(it)=={'ammo', 'caps', 'wood_scrap', 'water', 'rubber', 'circuitry', 'metal_scrap', 'food'},"required starter items")
     for i in it.values():require((i["category"]=="consumable")== (i["restore_hp"]>0),"item restoration category")
     for t in lt.values():
         index(t["entries"],"item_id")
@@ -46,7 +46,7 @@ def validate(schemas, data, save=None):
     for b in bs.values():
         require(not(b["power_used"] and b["power_produced"]),"building cannot produce and consume simultaneously")
         require((b["category"]=="defense")== (b["defense_rating"]>0),"building defense category")
-        require(b["cost"]["salvage"]+b["cost"]["caps"]>0,"building cost zero")
+        require(sum(b["cost"].values())>0,"building cost zero")
     for e in es.values():require(e["loot_table_id"] in lt,"enemy loot reference")
     require(sorted(v["number"]for v in vs.values())==list(range(1,len(vs)+1)),"wave numbering")
     for v in vs.values():

@@ -15,8 +15,8 @@
         "depth": 1
       },
       "cost": {
-        "salvage": 6,
-        "caps": 0
+        "metal_scrap": 6,
+        "wood_scrap": 2
       },
       "mesh_path": "res://archive/prop/barricade.glb"
     },
@@ -34,8 +34,8 @@
         "depth": 1
       },
       "cost": {
-        "salvage": 10,
-        "caps": 2
+        "metal_scrap": 10,
+        "wood_scrap": 2
       },
       "mesh_path": "res://archive/prop/corrugated_wall.glb"
     },
@@ -53,8 +53,9 @@
         "depth": 1
       },
       "cost": {
-        "salvage": 18,
-        "caps": 8
+        "metal_scrap": 18,
+        "circuitry": 2,
+        "rubber": 1
       },
       "mesh_path": "res://archive/prop/auto_turret.glb"
     },
@@ -72,8 +73,8 @@
         "depth": 2
       },
       "cost": {
-        "salvage": 12,
-        "caps": 4
+        "metal_scrap": 12,
+        "rubber": 1
       },
       "mesh_path": "res://archive/prop/well.glb"
     },
@@ -91,8 +92,8 @@
         "depth": 1
       },
       "cost": {
-        "salvage": 16,
-        "caps": 6
+        "metal_scrap": 16,
+        "circuitry": 3
       },
       "mesh_path": "res://archive/prop/generator.glb"
     }
