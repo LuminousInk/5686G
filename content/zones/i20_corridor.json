@@ -1,0 +1,186 @@
+{
+  "player": [
+    -48,
+    0.02,
+    15
+  ],
+  "boxes": {
+    "CorridorGround": {
+      "position": [
+        0,
+        -0.5,
+        0
+      ],
+      "size": [
+        120,
+        1,
+        84
+      ],
+      "color": "#958069"
+    },
+    "I20Asphalt": {
+      "position": [
+        0,
+        0.05,
+        0
+      ],
+      "size": [
+        90,
+        0.1,
+        12
+      ],
+      "color": "#4b4a45"
+    },
+    "OverpassNorthPier": {
+      "position": [
+        -10,
+        2.1,
+        -8
+      ],
+      "size": [
+        2,
+        4.2,
+        2
+      ],
+      "color": "#918b80"
+    },
+    "OverpassSouthPier": {
+      "position": [
+        -10,
+        2.1,
+        8
+      ],
+      "size": [
+        2,
+        4.2,
+        2
+      ],
+      "color": "#918b80"
+    },
+    "OverpassDeck": {
+      "position": [
+        -10,
+        4.4,
+        0
+      ],
+      "size": [
+        8,
+        0.4,
+        22
+      ],
+      "color": "#77736d"
+    },
+    "WreckedConvoyTrailer": {
+      "position": [
+        -33,
+        1.25,
+        12
+      ],
+      "size": [
+        9,
+        2.5,
+        2.8
+      ],
+      "color": "#675944"
+    },
+    "WreckedConvoyTruck": {
+      "position": [
+        28,
+        1.4,
+        -15
+      ],
+      "size": [
+        7,
+        2.8,
+        3
+      ],
+      "color": "#715c49"
+    },
+    "InspectionPadStep": {
+      "position": [
+        9,
+        0.175,
+        20
+      ],
+      "size": [
+        5,
+        0.35,
+        4
+      ],
+      "color": "#a3957d"
+    },
+    "RoadsideSalvageCrate": {
+      "position": [
+        15,
+        0.45,
+        22
+      ],
+      "size": [
+        1.2,
+        0.9,
+        0.9
+      ],
+      "color": "#5a604b"
+    },
+    "WebbAirfieldPlaquePost": {
+      "position": [
+        41,
+        0.6,
+        -20
+      ],
+      "size": [
+        0.2,
+        1.2,
+        0.2
+      ],
+      "color": "#534c3d"
+    },
+    "WebbAirfieldPlaque": {
+      "position": [
+        41,
+        1.5,
+        -20
+      ],
+      "size": [
+        1.6,
+        0.6,
+        0.2
+      ],
+      "color": "#9c895d"
+    }
+  },
+  "ticket": {
+    "position": [
+      30,
+      0.75,
+      14
+    ],
+    "height": 1.5,
+    "radius": 0.45,
+    "color": "#d4a24c"
+  },
+  "breach": [
+    50,
+    0,
+    14
+  ],
+  "sun": {
+    "rotation": [
+      -52,
+      -35,
+      0
+    ],
+    "energy": 1.2,
+    "color": "#fff4df"
+  },
+  "amber": {
+    "position": [
+      9,
+      4,
+      20
+    ],
+    "energy": 3.2,
+    "range": 10,
+    "color": "#ffb450"
+  }
+}
