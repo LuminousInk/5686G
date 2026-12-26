@@ -15,3 +15,4 @@
 | Light rig and G inspector | `src/rendering/lighting.gd`, `src/rendering/inspect.gdshader` |
 | Camera views and real Vulkan captures | `src/rendering/bookmarks.gd`, `tools/capture_bookmarks.gd`, `tools/render_qa.sh` |
 | Rendering regression checks | `src/tests/render_checks.gd` |
+| Steam Loco conversion and materials | `tools/prepare_loco.py`, `tools/steam_loco.py`, `README.md` |

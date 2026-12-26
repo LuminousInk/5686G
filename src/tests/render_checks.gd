@@ -20,6 +20,15 @@ static func run(zone: Node, check: Callable) -> void:
 		var mesh: Mesh = zone.get_node(part + "/Mesh").mesh
 		check.call(valid_uv2(mesh), part + " UV2")
 	check.call(rig.finishes.has("Brick") and rig.finishes.has("Wet"), "brick and wet floor finishes")
+	var engine: Mesh = zone.get_node("Locomotive6/Mesh").mesh
+	var bounds := engine.get_aabb()
+	check.call(is_equal_approx(bounds.size.x, 14.7) and absf(bounds.position.y - 0.155) < 0.025,
+		"locomotive spans deck and rests on rails")
+	var textured := engine.get_surface_count() == 3
+	for surface in engine.get_surface_count():
+		var material := engine.surface_get_material(surface) as StandardMaterial3D
+		textured = textured and material != null and material.albedo_texture != null and material.normal_texture != null and material.roughness_texture != null
+	check.call(textured, "Steam Loco body, running gear and grille materials")
 	var oil: StandardMaterial3D = zone.get_node("TurntableOil/Mesh").get_active_material(0)
 	check.call(oil.roughness < 0.2 and oil.metallic > 0.2, "reflective oil")
 	rig.toggle_headlamp()

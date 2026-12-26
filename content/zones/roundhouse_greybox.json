@@ -71,11 +71,11 @@
   },
   "amber": {
     "position": [
-      6.4,
-      3.76,
-      0
+      5.8,
+      3.55,
+      2
     ],
-    "energy": 2,
+    "energy": 4,
     "range": 6,
     "color": "#ffb450"
   },

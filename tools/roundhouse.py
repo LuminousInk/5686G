@@ -1,4 +1,4 @@
-"""Regenerate with blender -b --python-exit-code 1 -P tools/roundhouse.py."""
+"""Regenerate with blender -b --python-exit-code 1 -P tools/roundhouse.py -- <prepared folder>."""
 import sys
 from pathlib import Path
 from math import pi, atan2
@@ -136,7 +136,7 @@ box("Iron",(0,-.077,0),(15.1,.15,3.3))
 for j in range(31):
     box("Timber",(j*.49-7.35,.035,0),(.32,.068,3))
 for s in [-1,1]:
-    box("Steel",(0,.11,s*.79),(15,.09,.095))
+    box("Steel",(0,.11,s*.57),(15,.09,.08))
     box("Rust",(0,.015,s*1.59),(15,.05,.08))
 finish("Track")
 
@@ -146,48 +146,8 @@ def digit(p,u,v):
     beam("Letter",p-u*.56-v,p-u*.56+v,u.length*.28)
     beam("Letter",p+u*.56-v,p+u*.56,u.length*.28)
 
-# Steam locomotive, local base at track level.
-box("Iron",(0,1.16,0),(13,.48,2.16))
-tube("Iron",(1,2.5,0),X,9.6,1.08,48)
-for x in [-3.6,-2,-.4,1.2,2.8,4.4,5.75]:
-    tube("Copper" if x in [-3.6,5.75] else "Truss",(x,2.5,0),X,.11,1.12,48)
-for x,r,m in [(5.85,.98,"Steel"),(5.93,.89,"Iron"),(6.01,.41,"Copper"),(6.09,.34,"Enamel")]:
-    tube(m,(x,2.5,0),X,.1,r,40)
-digit(Vector((6.16,2.5,0)),-Z*.21,Y*.21)
-for i in range(16):
-    tube("Steel",Vector((6,2.5,0))+Matrix.Rotation(pi/2,3,'Z') @ radial(i*6,.81),X,.12,.05,8)
-for x,h in [(-1.4,.73),(1,.55),(4.65,1.32)]:
-    tube("Truss",(x,3.4+h/2,0),Y,h,.38)
-    tube("Copper",(x,3.4+h,0),Y,.11,.45)
-tube("Truss",(5.72,3.76,0),X,.58,.31)
-tube("Lamp",(6.03,3.76,0),X,.06,.245)
-box("Enamel",(6.42,1,0),(.34,.44,3))
-for j in range(-7,8):
-    beam("Truss",(6.48,.98,j*.18),(7.13,.26,j*.2),.096)
-box("Iron",(7.12,.24,0),(.14,.14,3))
-box("Door",(-5.12,2,0),(3.2,1.63,2.86))
-box("Truss",(-5.12,4.22,0),(3.6,.2,3.2))
-for s in [-1,1]:
-    box("Iron",(-5.1,3.55,s*1.37),(.18,1.33,.14))
-    for x in [-6.58,-3.63]:
-        box("Door",(x,3.47,s*1.37),(.23,1.4,.15))
-    digit(Vector((-5.1,2.15,s*1.47)),X*(.42*s),Y*.42)
-    box("Iron",(.1,1.52,s*1.34),(12.8,.14,.44))
-    for y in [1.8,2.1,2.95]:
-        tube("Copper" if y==2.1 else "Steel",(.95,y,s*1.14),X,9,.041,10)
-    for x in [-5.8,-4.35,-2.65,-.91,.83,2.57,4.28,5.7]:
-        r = .84 if -3<x<3 else .63
-        p = Vector((x,.15+r,s*1.12))
-        tube("Iron",p,Z,.42,r)
-        tube("Steel",p+Z*s*.22,Z,.04,r*.94)
-        tube("Enamel",p+Z*s*.25,Z,.045,r*.85)
-        for k in range(6):
-            d = Vector((cos(pi*k/6),sin(pi*k/6),0))*r*.82
-            beam("Iron",p+Z*s*.29-d,p+Z*s*.29+d,.07)
-        tube("Steel",p+Z*s*.33,Z,.11,.18)
-    beam("Steel",(-2.7,.82,s*1.51),(3.7,.82,s*1.51),.125)
-    beam("Copper",(-.8,.82,s*1.55),(4.3,1.19,s*1.55),.095)
-finish("Engine")
+from steam_loco import add_engine
+add_engine(Path(sys.argv[sys.argv.index("--")+1]).resolve())
 
 box("Rust",(0,2.5,0),(10,5,8))
 for s in [-1,1]:

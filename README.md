@@ -18,10 +18,14 @@ Use WASD to walk, Shift to sprint, Space to jump and the mouse to look. Escape p
 
 F toggles the camera headlamp. G cycles full hybrid lighting, indirect light, direct sun and a split material view (albedo left, roughness right). Returning to hybrid restores the lamp setting.
 
-The zone JSON places seven named meshes from `src/architecture/depot.glb`. Geometry uses metres and the exporter converts Godot Y-up coordinates to Blender space. Every planar face has a padded UV2 island. The shell is ready for lightmapping. Current indirect light uses real-time SDFGI. To regenerate the checked-in library with Blender 4.3.2 and its glTF add-on, run the following from the repository root.
+The zone JSON places seven named meshes from `src/architecture/depot.glb`. Geometry uses metres and the exporter converts Godot Y-up coordinates to Blender space. Every planar face has a padded UV2 island. The shell is ready for lightmapping. Current indirect light uses real-time SDFGI. Locomotive No. 6 uses the supplied Fallout 4 Steam Loco OBJ and textures. The conversion keeps the source UVs, generates a separate lightmap atlas and converts the packed specular maps to approximate roughness and metalness. The 14.7 m engine faces the east gate. The rail centers are 1.14 m apart to match the wheel treads.
+
+The original ZIP is only needed to rebuild the library. Use Blender 4.3.2 with its glTF add-on and run these commands from the repository root with the path to your copy of the archive.
 
 ```sh
-blender -b --python-exit-code 1 -P tools/roundhouse.py
+python -m pip install numpy Pillow xatlas==0.0.11
+python tools/prepare_loco.py "/path/to/PC _ Computer - Fallout 4 - Vehicles - Steam Loco.zip" /tmp/steam-loco
+blender -b --python-exit-code 1 -P tools/roundhouse.py -- /tmp/steam-loco
 bash tools/verify.sh
 ```
 
