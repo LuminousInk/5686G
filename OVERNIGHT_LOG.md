@@ -1,14 +1,14 @@
 # Overnight operations log
 
 ## Morning Wake-Up Dashboard
-1. Last check: 2026-12-26 03:48–03:50 PT, heartbeat 10.
+1. Last check: 2026-12-26 04:13–04:16 PT, heartbeat 11.
 2. Repository: `LuminousInk/5686G`; protected refs checked read-only.
 3. Codex Phase 4 implementation `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`, unchanged.
 4. Last verified commit 01:33:19 PT; CI job 160552843022 139 passed/0 failed. Formal checkpoint still 4 (138).
-5. **STALL ALERT:** >60 minutes since last verified Codex commit (135m21s at tick). CI remains SUCCESS 51928802208; actual live activity unknown.
+5. **STALL ALERT:** >60 minutes since last verified Codex commit (160m21s at tick). CI remains SUCCESS 51928802208; actual live activity unknown.
 6. Integration base unchanged `8ca9b678811185fa15982b29477734e5bf824d69`.
 7. No new contract; six-resource draft HOLD until Gate1 behavior confirmed. No duplicate work.
-8. Unit 10: verified three additional fictional RPG rows would be inert until Gate 3 selection/save parity; held data changes; static validators green.
+8. Unit 11: confirmed intentional static vs playable v1 save distinction; missing-runtime fixture static PASS, playable restore rejects; migration remains a Gate1 decision.
 9. PR [#10](https://github.com/LuminousInk/5686G/pull/10) green, junk merge held; QA [#12](https://github.com/LuminousInk/5686G/pull/12) green; [masterplan #11](https://github.com/LuminousInk/5686G/pull/11) docs only. Assets not opened; no merges.
 10. Next: recheck new Codex checkpoint; Gate1 resource mapping and exact shortlist remain HOLD. Merge review order data (once compatible) → assets (once ready) → QA; no automatic merge.
 
@@ -82,3 +82,8 @@
 - Exact Codex `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417` and integration base `8ca9b678811185fa15982b29477734e5bf824d69` unchanged, CI push 51928802208 SUCCESS; formal checkpoint file 1626bc6c20edfb2570a579de379377a9cb82929c checkpoint4/138 unchanged, prior actual CI139/0. **STALL ALERT persists**: 135m21s since last verified commit 01:33:19 PT, live activity unknown. Prior checkpoint prompt applies; no repeat contact or protected edits.
 - One bounded Task2 compatibility unit: all three exact refs (Codex, integration base, overnight-data head `6677547f1dad75c9da9125af1d1499229f20fa0a`) have the identical existing five-row catalog `content/items/weapons.json`, SHA256 `5b2e812e65e25c4b78af354b09dd5aa63a973cdc935644b6298f5a3e59d36bf6`. Codex schema difference is optional asset mesh path only, and additional abstract fictional entries are statically valid, but source scan found the sole selector reads the first catalog entry (`session.gd:33`), persistence rejects a saved equipped ID other than current (`persistence.gd:58`). No switch path. Adding three more rows would be inert in current runtime; HOLD until actual Gate 3 selection/switch and save parity. No invented records or new resources, no runtime/data changes.
 - Dedicated exact read-only checkout `PYTHONDONTWRITEBYTECODE=1 python tools/validate.py` PASS 15/15; `PYTHONDONTWRITEBYTECODE=1 python tools/validate_rpg_data.py --save tools/tests/rpg_data/save_state.example.json` PASS strict RPG data/references and save, exit 0. All three checkouts clean; 0 files/rows changed. Earlier six-resource draft and missing asset shortlist HOLD remain unchanged. No PR, merge or source write.
+
+## Heartbeat 11 — 2026-12-26 04:13 PT
+- Exact read-only Codex `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417` and base `8ca9b678811185fa15982b29477734e5bf824d69` unchanged, push CI51928802208 SUCCESS. Formal checkpoint blob1626bc6c20edfb2570a579de379377a9cb82929c checkpoint4/138; prior actual CI139/0. **STALL ALERT persists**: 160m21s since last verified 01:33:19 PT commit, actual live Codex activity unknown. No contact or protected changes; prior fix/status prompt applies.
+- One bounded Task3 contract audit clarifies earlier optional save runtime finding. Exact CHECKPOINTS line31 explicitly describes optional v1 runtime block as required for playable saves, so static schema vs playable-save distinction is documented. Pre-Codex base legacy fixture byte-identical, base SaveManager stub, no proof prior actual playable save existed. Static `SaveManager.decode` rejects missing runtime before any state change; gameplay `Persistence.restore` false, living-player F9 displays No valid save, dead-player F9 reloads scene rather than recovering legacy state. Existing native save tests cover current snapshot and several invalid cases, not removal of runtime, so prior green139/0 does not establish backward compatibility. Actual existing `python tools/validate_rpg_data.py --save tools/tests/rpg_data/save_state.example.json` PASS exit0 (.153s); source-level runtime behavior analysis, no fresh native negative test or new suite.
+- HOLD Gate1 migration/version decision before promising old-playable compatibility. No files, schema, data, source, PR, protected branch or runtime edited. Six-resource draft, original exact shortlist and Gate3 selection holds unchanged.
