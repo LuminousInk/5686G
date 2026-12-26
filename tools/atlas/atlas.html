@@ -28,17 +28,18 @@ footer{padding:14px 0;color:#9bb9b4;font-size:12px}
 @media(max-width:920px){main{grid-template-columns:270px 1fr}aside{padding:14px 12px 0}h1{font-size:24px}#scale{display:none}#key{width:auto}}
 @media(max-width:700px){main{display:flex;flex-direction:column}aside{display:grid;grid-template-columns:1fr 40%;grid-template-rows:auto auto 90px;gap:6px;padding:8px;height:202px}aside>small,aside>p,footer,#tools span{display:none}h1{grid-column:1/3;font-size:19px;margin:0}#tools{margin:0}#list{grid-column:1/3}#list button{padding:4px 0;font-size:14px}section{flex:1}#key,#nav,#place{padding:6px;top:6px}#key{left:6px}#nav{right:6px}#place{top:auto;bottom:4px;left:4px;width:auto;max-width:95%}#place strong{font-size:15px}#place p{font-size:11px}}
 </style>
-<main><aside><small>FALLOUT  /  LONE STAR</small><h1>Texas corridor</h1><p>San Antonio to Dallas<br>14 × 5 game km &nbsp; · &nbsp; 1 : 28.95</p>
+<main><aside><small>FALLOUT  /  LONE STAR</small><h1>Texas corridor</h1><p>San Antonio • Temple • Dallas<br>14 × 5 game km &nbsp; · &nbsp; 1 : 28.95</p>
 <input type="search" id="search" aria-label="Search the atlas" placeholder="Find a city or landmark">
 <div id="tools"><select id="category" aria-label="Type of place"><option value="">All locations</option><option value="poi">Points of interest</option><option value="places">Census places</option></select><span id="count"></span></div>
-<div id="list"></div><footer>2020 US Census · Natural Earth · SRTM30 Plus<br>Locations are geographic references. Most have no built scene yet.</footer></aside>
+<div id="list"></div><footer>US Census · Natural Earth · SRTM30 Plus · FRA<br>Locations are geographic references. Most have no built scene yet.</footer></aside>
 <section><canvas id="map" aria-label="Relief map with selectable locations"></canvas>
 <details open id="key"><summary>Map layers</summary>
 <label><input checked id="current" type="checkbox"><b style="color:#ffc363">I-35 / I-35E</b></label>
 <label><input checked id="bypass" type="checkbox"><b style="color:#66ead0">SH-130</b></label>
+<label><input id="rail" type="checkbox" checked><b style="color:#ff9998">Temple rail lines</b></label>
 <label><input id="old" type="checkbox"><b style="color:#ffacdb">Previous layout</b></label>
 <label><input checked id="towns" type="checkbox"> 341 Census places</label>
-<label><input checked id="pins" type="checkbox"> 39 highlights</label>
+<label><input checked id="pins" type="checkbox"> 58 highlights</label>
 <div id="bar"></div><span>89 m &nbsp; Elevation &nbsp; 629 m</span><br><span>↖ North &nbsp; • &nbsp; 23° tilt</span></details>
 <div id="nav"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="reset" aria-label="Fit corridor">Fit</button></div>
 <div id="place"><small>FIELD GUIDE</small><strong>Explore the corridor</strong><p>Drag to pan. Scroll to zoom. Select a point to see its name and elevation.</p></div>
@@ -50,7 +51,7 @@ const dem=new DataView(Uint8Array.from(atob('__DEM__'),s=>s.charCodeAt(0)).buffe
 const $=id=>document.getElementById(id),cv=$('map'),ctx=cv.getContext('2d'),base=new Image();
 const ink='#102328',cream='#ffefd1',teal='#52ffe1',gold='#ffbe51';
 let center=[0,6895.5],zoom=1,w,h,k,choice,mouse,drag,hot,visible=[],selection=[];
-const big=['San Antonio','Dallas','Fort Worth','Waco','Austin','Temple','San Marcos','Killeen','New Braunfels','Hillsboro','Georgetown','Waxahachie'];
+const big=['Temple Roundhouse','San Antonio','Dallas','Fort Worth','Waco','Austin','Temple','San Marcos','Killeen','New Braunfels','Hillsboro','Georgetown','Waxahachie'];
 const all=[...data.poi,...data.places].map(([name,type,x,y,lon,lat],i)=>({name,type,x,y,lon,lat,poi:i<data.poi.length,major:big.includes(name)}))
 all.sort((a,b)=>Number(b.major)-Number(a.major)||Number(b.poi)-Number(a.poi)||a.name.localeCompare(b.name));
 function project(x,y){return [w/2+(x-center[0])*k,h/2-(y-center[1])*k]}
@@ -61,7 +62,7 @@ function read(x,y){
 }
 function update(p){
  if(!p)return;
- $('place').innerHTML='<small>'+p.type.toUpperCase()+' &nbsp; / &nbsp; '+read(p.x,p.y)+' m ASL</small><strong></strong><p>'+p.lat.toFixed(4)+'° N &nbsp; '+(-p.lon).toFixed(4)+'° W</p><p>Game X '+p.x+' m &nbsp; · &nbsp; Z '+(-p.y)+' m</p>';
+ $('place').innerHTML='<small>'+p.type.toUpperCase()+' &nbsp; / &nbsp; '+read(p.x,p.y)+' m ASL</small><strong></strong><p>'+p.lat.toFixed(4)+'° N &nbsp; '+(-p.lon).toFixed(4)+'° W</p><p>Game X '+(p.x-data.origin[0])+' m &nbsp; · &nbsp; Z '+(-p.y-data.origin[1])+' m</p>';
  $('place').querySelector('strong').textContent=p.name
 }
 function line(arr,color,dashed=false){
@@ -74,7 +75,8 @@ function draw(){
  let [x,y]=project(-2500,14190);
  if(base.naturalWidth)ctx.drawImage(base,x,y,5000*k,14589*k);
  if($('old').checked)for(let r of old)line(r,'#ffacdb',true);
- if($('current').checked)line(roads[0],gold);
+ if($('current').checked){line(roads[0],gold);line(roads[2],gold)}
+ if($('rail').checked)for(let j=3;j<roads.length;j++)line(roads[j],'#ff9998');
  if($('bypass').checked)line(roads[1],teal);
  let rects=[],marks=all.filter(p=>p===choice||$(p.poi?'pins':'towns').checked);
  visible=[];
@@ -83,15 +85,16 @@ function draw(){
  visible.push([p,u,v]);
  let r=p.major?4.5:p.poi?4:zoom>4?3:1.9;
  ctx.beginPath();if(p.poi){ctx.moveTo(u,v-r-1);ctx.lineTo(u+r+1,v);ctx.lineTo(u,v+r+1);ctx.lineTo(u-r-1,v);ctx.closePath()}else ctx.arc(u,v,r,0,7);
- ctx.strokeStyle=ink;ctx.lineWidth=2.4;ctx.stroke();ctx.fillStyle=p.poi?teal:cream;ctx.fill()
+ ctx.strokeStyle=ink;ctx.lineWidth=2.4;ctx.stroke();ctx.fillStyle=p.name==='Temple Roundhouse'?'#ffafad':p.poi?teal:cream;ctx.fill()
  }
  for(let [p,u,v] of visible.sort((a,b)=>Number(b[0]===choice)-Number(a[0]===choice))){
+ if(p!==choice&&p.name==='Temple'&&zoom<9)continue;
  if(p!==choice&&!p.major&&zoom<(p.poi?3:7))continue;
  ctx.font=(p.major?'bold 15px':'bold 13px')+' system-ui';
  let tw=ctx.measureText(p.name).width;
  for(let tx of [u+9,u-9-tw]){
  if(tx<3||tx+tw>w-3||rects.some(([ax,ay,end])=>tx<end+6&&tx+tw>ax-6&&Math.abs(v-ay)<20))continue;
- ctx.strokeStyle=ink;ctx.lineWidth=4;ctx.strokeText(p.name,tx,v+5);ctx.fillStyle=p.poi?teal:cream;ctx.fillText(p.name,tx,v+5);rects.push([tx,v,tx+tw]);break
+ ctx.strokeStyle=ink;ctx.lineWidth=4;ctx.strokeText(p.name,tx,v+5);ctx.fillStyle=p.name==='Temple Roundhouse'?'#ffafad':p.poi?teal:cream;ctx.fillText(p.name,tx,v+5);rects.push([tx,v,tx+tw]);break
  }}
  if(choice){let [u,v]=project(choice.x,choice.y);ctx.beginPath();ctx.arc(u,v,11,0,7);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
  let step=[5000,2000,1000,500,200,100,50,20,10,5,1].find(m=>k*m<128)||1;

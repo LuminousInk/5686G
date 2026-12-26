@@ -4,6 +4,7 @@ const Highway = preload("res://world/highway.gd")
 const Ground = preload("res://world/caliche.gd")
 var atlas := preload("res://world/texas_map.gd").new()
 var game
+var relief
 var plan: Dictionary
 var roads := []
 var terrain
@@ -13,17 +14,21 @@ var cell := 999
 var last_tile_check := Vector3.INF
 var daylight: Sky3D
 var edges := StaticBody3D.new()
-var station := "san_antonio"
+var station := "temple"
 var active := false
 
 
 func _ready() -> void:
 	game = get_parent()
 	plan = game.data("zones/i35_corridor")
-	for id in ["i35","sh130"]:
-		var road := Highway.new()
+	relief = preload("res://world/relief.gd").new(plan)
+	position = -relief.depot
+	for id in ["i35","sh130","access","rail_south","rail_north"]:
+		var road = preload("res://world/railway.gd").new() if id.begins_with("rail") else Highway.new()
+		if id=="rail_north":
+			road.tracks = 2
 		road.name = id
-		road.build(plan[id],16 if id=="i35" else 10)
+		road.build(plan[id],16 if id=="i35" else 10,relief)
 		add_child(road)
 		roads.append(road)
 	var layer := CanvasLayer.new()
@@ -31,7 +36,7 @@ func _ready() -> void:
 	add_child(layer)
 	layer.add_child(atlas)
 	atlas.setup(self)
-	# End the playable strip beyond the Dallas turnaround and the depot apron.
+	# End the playable strip beyond the Dallas turnaround and the San Antonio approach.
 	add_child(edges)
 	var half_width := float(plan.width)*.5
 	var length := float(plan.length)
@@ -52,7 +57,8 @@ func boundary(center: Vector3, size: Vector3) -> void:
 func activate() -> void:
 	active = true
 	terrain = Ground.new()
-	terrain.setup(roads,plan.stations)
+	terrain.setup(roads,relief)
+	terrain.set_as_top_level(true)
 	add_child(terrain)
 	terrain.set_camera(get_viewport().get_camera_3d())
 	scenery = preload("res://world/landmarks.gd").new(self)
@@ -90,7 +96,7 @@ func sky_outside(outside: bool) -> void:
 
 func refresh(at: Vector3) -> void:
 	if not active:
-		if at.x<42 and at.z>-85:
+		if absf(at.x)<42 and absf(at.z)<48:
 			return
 		activate()
 	var distance := Vector2(at.x,at.z).length()
@@ -98,7 +104,8 @@ func refresh(at: Vector3) -> void:
 	if distance<32 and not game.car.driving and game.car.position.length()<42:
 		shutdown()
 		return
-	var index := clampi(floori(-at.z/plan.chunk),-1,28)
+	var north := position.z-at.z
+	var index := clampi(floori(north/plan.chunk),-1,28)
 	if at.distance_to(last_tile_check)>120:
 		last_tile_check = at
 		terrain.stream(at)
@@ -119,19 +126,19 @@ func refresh(at: Vector3) -> void:
 		chunks[k] = part
 		for road in roads:
 			road.section(part,k,plan.chunk)
-		if k==-1:
+		if k==floori((position.z-35)/plan.chunk):
 			var gate := Node3D.new()
-			gate.position = Vector3(68,0,35)
+			gate.position = Vector3(68,0,35)-position
 			gate.rotation.y = -PI/2
 			part.add_child(gate)
-			scenery.sign_at(gate,Vector3.ZERO,"I-35 N    /    DALLAS")
+			scenery.sign_at(gate,Vector3.ZERO,"I-35   /   DALLAS   ·   SAN ANTONIO")
 		if k>=0:
 			scenery.scatter(part,k,plan.chunk)
 		for entry in plan.stations:
-			if entry.north>0 and floori(entry.north/plan.chunk)==k:
+			if entry.type!="depot" and floori(entry.north/plan.chunk)==k:
 				scenery.build(part,entry)
 	for entry in plan.stations:
-		if absf(-at.z-entry.north)<plan.chunk and station!=entry.id:
+		if absf(north-entry.north)<plan.chunk and station!=entry.id:
 			station = entry.id
 			game.notify(entry.name)
 

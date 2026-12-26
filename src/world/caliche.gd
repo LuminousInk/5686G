@@ -6,16 +6,16 @@ const STEP := 8
 const TILE := PIXELS*STEP
 var roads: Array
 var tiles := {}
-var elevations := FileAccess.get_file_as_bytes("res://world/texas.bin")
+var relief
 var bridges: Array[Vector3] = []
 var buffers := {}
 
 
-func setup(routes: Array, stations: Array) -> void:
+func setup(routes: Array, profile) -> void:
 	roads = routes
-	for station in stations:
-		if station.type in ["bridge","scrapyard"]:
-			bridges.append(roads[0].at_north(station.north))
+	relief = profile
+	bridges = relief.crossings
+	top_level = true
 	vertex_spacing = STEP
 	mesh_lods = 5
 	mesh_size = 16
@@ -29,7 +29,16 @@ func setup(routes: Array, stations: Array) -> void:
 	for axis in ["x","y"]:
 		for variable in ["V","v"]:
 			code = code.replace("dFd"+axis+"Coarse("+variable,"dFd"+axis+"("+variable)
-	shader.code = code
+	# Use terrain elevation for the alluvial lowlands, caliche and limestone bands.
+	var strata := """
+		float elevation = v_vertex.y * 28.95216 + 220.0;
+		vec3 tint = mix(vec3(.32,.53,.39),vec3(.65,.72,.46),smoothstep(90.,180.,elevation));
+		tint = mix(tint,vec3(1.,.82,.6),smoothstep(175.,250.,elevation));
+		tint = mix(tint,vec3(.82,.51,.38),smoothstep(240.,335.,elevation));
+		tint = mix(tint,vec3(1.1,1.1,1.05),smoothstep(330.,590.,elevation));
+		ALBEDO *= tint;
+	"""
+	shader.code = code.replace("// Repack final normal",strata+"// Repack final normal")
 	material.shader_override = shader
 	material.shader_override_enabled = true
 	assets = Terrain3DAssets.new()
@@ -41,30 +50,19 @@ func setup(routes: Array, stations: Array) -> void:
 	assets.set_texture_asset(0,soil)
 	# Index road samples by terrain row so height generation is local.
 	for lane in roads:
-		for p in lane.samples:
+		for point in lane.samples:
+			var p: Vector3 = point-relief.depot
 			var row := roundi(p.z/STEP)
-			for y in range(row-8,row+9):
+			for y in range(row-4,row+5):
 				if not buffers.has(y):
 					buffers[y] = {}
 				var column := roundi(p.x/STEP)
 				var line: Dictionary = buffers[y]
-				var span := 8-absi(row-y)/2
+				var span := 4-absi(row-y)/2
 				for x in range(column-span,column+span+1):
 					var d := Vector2(p.x-x*STEP,p.z-y*STEP).length_squared()
 					if d<line.get(x,INF):
 						line[x] = d
-
-
-# 159 by 458 signed int16 samples, 32 game metres apart, north row first.
-func source_height(x: int, z: int) -> float:
-	var col := clampi(x+316,0,631)
-	var row := clampi(z+1776,0,1827)
-	var i := (row/4*159+col/4)*2
-	var u := float(col%4)*.25
-	var v := float(row%4)*.25
-	var top := lerpf(elevations.decode_s16(i),elevations.decode_s16(i+2),u)
-	var bottom := lerpf(elevations.decode_s16(i+318),elevations.decode_s16(i+320),u)
-	return (lerpf(top,bottom,v)-199.0)/28.95216
 
 
 func generate(tile: Vector2i) -> void:
@@ -72,17 +70,20 @@ func generate(tile: Vector2i) -> void:
 	var image: Image = region.height_map
 	for y in PIXELS:
 		var z := tile.y*PIXELS+y
+		var az: float = z*STEP+relief.depot.z
 		var line: Dictionary = buffers.get(z,{})
-		var bridge := bridges[0] if z*STEP > -6000 else bridges[1]
-		var river := absf(z*STEP-bridge.z)
+		var bridge := bridges[0] if az > -6000 else bridges[1]
 		for x in PIXELS:
 			var u := tile.x*PIXELS+x
-			var h := source_height(u,z)
-			h = lerpf(-.16,h,smoothstep(20,60,sqrt(line.get(u,4900.0))))
+			var ax: float = u*STEP+relief.depot.x
+			var h: float = relief.grade(ax,az)
+			h -= .14*(1.0-smoothstep(16,30,sqrt(line.get(u,1600.0))))
 			if abs(u*STEP)<116 and abs(z*STEP)<116:
 				h = -.27
-			if river<70 and absf(u*STEP-bridge.x)<240:
-				h = lerpf(-5.3,h,maxf(smoothstep(40,70,river),smoothstep(180,240,absf(u*STEP-bridge.x))))
+			if absf(az-bridge.z)<100 and absf(ax-bridge.x)<440:
+				var river := absf(az-relief.channel(ax,bridge))
+				var edge := maxf(smoothstep(12,39,river),smoothstep(315,440,absf(ax-bridge.x)))
+				h = lerpf(bridge.y-3.9,h,edge)
 			image.set_pixel(x,y,Color(h,0,0))
 	region.height_map = image
 	region.height_range = Vector2(-26,26)

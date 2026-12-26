@@ -44,7 +44,26 @@ func sign_at(root: Node3D, point: Vector3, text: String) -> void:
 
 
 func crossing(root: Node3D, point: Vector3) -> void:
-	box(root,point+Vector3.DOWN*2.6,Vector3(370,.28,96),"526a69")
+	# Follow the carved bed. The water disappears under both banks at its ends.
+	var river := SurfaceTool.new()
+	river.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for dx in range(-415,415,5):
+		var a := point.x+dx
+		var b := a+5
+		var start := Vector3(a,point.y-1.65,zone.relief.channel(a,point))
+		var end := Vector3(b,point.y-1.65,zone.relief.channel(b,point))
+		var width := Vector3.BACK*(38+sin(dx*.025)*4)
+		for v in [start-width,start+width,end-width,end-width,start+width,end+width]:
+			river.add_vertex(v)
+	river.generate_normals()
+	var water := MeshInstance3D.new()
+	water.mesh = river.commit()
+	var surface := StandardMaterial3D.new()
+	surface.albedo_color = Color("486d6d")
+	surface.roughness = .23
+	surface.cull_mode = BaseMaterial3D.CULL_DISABLED
+	water.material_override = surface
+	root.add_child(water)
 	box(root,point+Vector3.DOWN*.46,Vector3(15.9,.86,142),"69635b")
 	for side in [-1,1]:
 		var edge: Vector3 = point+Vector3.RIGHT*side*6.3
@@ -63,7 +82,14 @@ func crossing(root: Node3D, point: Vector3) -> void:
 
 func build(root: Node3D, entry: Dictionary) -> void:
 	var p: Vector3 = roads[0].at_north(entry.north)
-	sign_at(root,roads[0].at_north(entry.north-98),"I-35 N    •    "+entry.name.split("   /")[0].to_upper())
+	if entry.type=="terminus":
+		var marker := Node3D.new()
+		marker.position = roads[0].at_north(90)
+		marker.rotation.y = PI
+		root.add_child(marker)
+		sign_at(marker,Vector3.ZERO,"I-35 S   /   SAN ANTONIO")
+	else:
+		sign_at(root,roads[0].at_north(entry.north-98),"I-35 N    •    "+entry.name.split("   /")[0].to_upper())
 	if entry.type in ["bridge","scrapyard"]:
 		crossing(root,p)
 	if entry.type in ["ruins","skyline","scrapyard"]:
@@ -76,6 +102,7 @@ func build(root: Node3D, entry: Dictionary) -> void:
 			var at := p+Vector3(rng.randf_range(29,150)*(-1 if i%2 else 1),0,rng.randf_range(-195,195))
 			if scrap and absf(at.z-p.z)<83:
 				continue
+			at.y = zone.relief.grade(at.x,at.z)
 			if excluded(at,14):
 				continue
 			var width := 8.0 if scrap else rng.randf_range(10,21)
@@ -87,6 +114,7 @@ func build(root: Node3D, entry: Dictionary) -> void:
 
 
 func excluded(point: Vector3, margin := 0.0) -> bool:
+	point.y = 0
 	for road in roads:
 		if road.mask.is_point_inside(point,Transform3D.IDENTITY):
 			return true
@@ -115,11 +143,11 @@ func scatter(root: Node3D, cell: int, span: float) -> void:
 			var p: Vector3 = roads[0].at_north(-z)
 			p.z = z
 			p.x += rng.randf_range(-42,42) if i%2 else rng.randf_range(-180,180)
-			if excluded(p) or (absf(p.z)<120 and absf(p.x)<120):
+			if excluded(p) or (absf(p.z+zone.position.z)<120 and absf(p.x+zone.position.x)<120):
 				rejected += 1
 				continue
-			var h: float = terrain.data.get_height(p)
-			if not is_finite(h) or terrain.bridges.any(func(b): return absf(z-b.z)<65 and absf(p.x-b.x)<200):
+			var h: float = terrain.data.get_height(p+zone.position)
+			if not is_finite(h) or terrain.bridges.any(func(b): return absf(z-b.z)<90 and absf(p.x-b.x)<440):
 				continue
 			p.y = h+.12
 			var size := rng.randf_range(.65,2.3) if kind==0 else rng.randf_range(.5,3.2)

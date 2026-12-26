@@ -80,5 +80,5 @@ func update_info(game) -> void:
 		labels.cross.hide()
 		place(labels.prompt,game.focus(),mid,size.y*.82)
 		if game.corridor.active:
-			var north := maxf(0,-game.car.position.z/1000.0)
-			place(labels.waves,"I-35     •     %.1f km north of San Antonio" % north,mid,58)
+			var north: float = (game.corridor.position.z-game.car.position.z)/1000.0
+			place(labels.waves,"Corridor    •    %.1f km from San Antonio" % north,mid,58)

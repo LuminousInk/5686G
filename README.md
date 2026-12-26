@@ -124,23 +124,24 @@ Face the vehicle and press E to drive. Use WASD, release the throttle to brake, 
 
 Run `bash tools/render_qa.sh power_bay` to inspect a wired gun, lamp, generator and roof-mounted buggy together. Ralane/godot4-catenary is vendored at a4ec700 with one lifecycle fix in catenary.gd to attach meshes synchronously when configured off-tree.
 
-### Driving north
+### Leaving Temple
 
-From the Vehicle Bay, head south across the tracks, then turn east between the double main and the container rows. Pass the last stacks and line up with the Dallas overhead sign at (68, 35). The asphalt curves north. Keep right of the yellow lines. C toggles the driving camera. The HUD measures northward distance from the depot.
+From the Vehicle Bay, head south across the tracks, then turn east between the double main and the container rows. Pass the last stacks and line up with the Dallas overhead sign at (68, 35). Follow the connector to I-35. Turn left for Dallas or right for San Antonio. C toggles the driving camera. The HUD measures northward distance from San Antonio. The double track heads to Dallas via Fort Worth and the single track leads south through Austin.
 
 | North | Landmark |
 | --- | --- |
-| 0 km | San Antonio outskirts and the Roundhouse |
+| 0 km | San Antonio terminus |
 | 2.19 km | Austin bypass fork. Bear left for I-35 or right for SH-130. |
 | 2.37 km | San Marcos river bridge |
 | 3.95 km | Austin ruins and the eastern bypass |
 | 5.60 km | SH-130 rejoins I-35 |
+| 7.36 km | Temple Roundhouse and I-35 connector |
 | 9.30 km | Waco scrapyard and Brazos crossing |
 | 14 km | Dallas skyline |
 
 Press **N** to open the [regional atlas](docs/TEXAS.md) on foot or in the buggy. Scroll to zoom, drag to pan and hover for names. Press Home to fit.
 
-The 1:29 corridor is a five-kilometre-wide greybox. Locations represent gameplay distances. The route, fork and streaming stations live in `content/zones/i35_corridor.json`. Road Generator RoadLane splines drive the custom pavement and collision strips. Terrain3D streams 256 × 256 regions sampled every eight metres, with river cuts beneath the bridge decks. Up to five 500 m chunks hold roads, landmarks and instanced scrub and rocks. ProtonScatter path masks exclude both roadbeds. Sky3D runs outside the yard and the original lighting returns inside the yard.
+The 1:29 corridor is a five-kilometre-wide greybox. Locations represent gameplay distances. The route, fork and streaming stations live in `content/zones/i35_corridor.json`. Road Generator RoadLane splines drive the custom pavement and collision strips. Terrain3D streams 256 × 256 regions sampled every eight metres, with river cuts beneath the bridge decks. Up to five 500 m chunks hold roads, landmarks and instanced scrub and rocks. ProtonScatter path masks exclude roads and tracks. Sky3D runs outside the yard and the original lighting returns inside the yard.
 
 Use `bash tools/render_qa.sh i35_drive` for the moving chase-camera view approaching the first bridge. The full run includes this frame, the powered bay, both overhead views and eight lighting frames.
 

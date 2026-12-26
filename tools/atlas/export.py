@@ -36,13 +36,29 @@ with tempfile.TemporaryDirectory() as tmp:
         check=True,
     )
     routes = json.loads(curves.read_text())
+# Complete the line through the yard using the actual cubic main and passing track.
+plan = json.loads((repo / "content/zones/i35_corridor.json").read_text())
+yard = json.loads((repo / "content/zones/roundhouse_greybox.json").read_text())["yard"]
+ox, oz = plan["yard_origin"]
+for key in ["main", "passing"]:
+    pts = np.array(yard["routes"][key], dtype=float)
+    path = []
+    for i in range(0, len(pts) - 1, 3):
+        p, q, r, s = pts[i : i + 4]
+        for t in np.linspace(0, 1, 33):
+            u = 1 - t
+            x, z = u**3 * p + 3 * u * u * t * q + 3 * u * t * t * r + t**3 * s
+            path.append([round(x + ox, 2), round(-z - oz, 2)])
+    routes.append(path)
 atlas = json.loads((source / "texas.json").read_text())
 heights = np.fromfile(source / "texas.bin", dtype="<i2").reshape(458, 159)
 buf = io.BytesIO()
 Image.open(source / "texas.png").convert("RGB").save(buf, "JPEG", quality=96)
 html = (folder / "atlas.html").read_text()
 for name, txt in {
-    "DATA": json.dumps(atlas, ensure_ascii=False).replace("<", r"\u003c"),
+    "DATA": json.dumps({**atlas, "origin": [ox, oz]}, ensure_ascii=False).replace(
+        "<", r"\u003c"
+    ),
     "ROADS": json.dumps(routes, separators=(",", ":")),
     "OLD": (folder / "previous.json").read_text().strip(),
     "DEM": base64.b64encode(heights.tobytes()).decode(),
@@ -89,7 +105,7 @@ doc = named(root, "Document", "Lone Star  /  Texas corridor")
 tag(
     doc,
     "description",
-    "2020 Census place centroids • Natural Earth roads and waterways • SRTM30 Plus • Approximate game geography",
+    "FRA rail approximation • 2020 Census place centroids • Natural Earth roads and waterways • SRTM30 Plus • Approximate game geography",
 )
 view = tag(doc, "LookAt")
 for attr, num in zip(
@@ -99,6 +115,7 @@ for attr, num in zip(
 for category, color in [
     ("i35", "ff42c5ff"),
     ("sh130", "ffdbff42"),
+    ("rail", "ff9195ff"),
     ("extent", "ffffeacf"),
 ]:
     style = tag(doc, "Style", id=category)
@@ -129,8 +146,17 @@ tag(
 folder = named(doc, "Folder", "Game roads and world bounds")
 for points, style, name in zip(
     [*routes, border + [border[0]]],
-    ["i35", "sh130", "extent"],
-    ["I-35 and I-35E", "SH-130 • game bypass", "Playable bounds"],
+    ["i35", "sh130", "i35", "rail", "rail", "rail", "rail", "extent"],
+    [
+        "I-35 and I-35E",
+        "SH-130 • game bypass",
+        "Temple road access",
+        "Temple to San Antonio",
+        "Temple to Dallas via Fort Worth",
+        "Temple main",
+        "Temple passing track",
+        "Playable bounds",
+    ],
 ):
     pm = named(folder, "Placemark", name)
     tag(pm, "styleUrl", "#" + style)
@@ -167,8 +193,8 @@ with open(output / "Texas-Places.csv", "w", encoding="utf-8-sig") as f:
         ]
     )
     for key, name in [
-        ("poi", "39 points of interest"),
-        ("places", "341 Census places"),
+        ("poi", f"{len(atlas['poi'])} points of interest"),
+        ("places", f"{len(atlas['places'])} Census places"),
     ]:
         folder = named(doc, "Folder", name)
         for label, t, x, y, lon, lat in atlas[key]:
@@ -177,13 +203,23 @@ with open(output / "Texas-Places.csv", "w", encoding="utf-8-sig") as f:
             patch = heights[j : j + 2, i : i + 2].astype(float)
             h = round(float(np.array([32 - v, v]) @ patch @ [32 - u, u]) / 1024)
             w.writerow(
-                [label, t, lon, lat, x, -y, h, round(x / 0.28), round(-y / 0.28)]
+                [
+                    label,
+                    t,
+                    lon,
+                    lat,
+                    x - ox,
+                    -y - oz,
+                    h,
+                    round((x - ox) / 0.28),
+                    round((-y - oz) / 0.28),
+                ]
             )
             pm = named(folder, "Placemark", label)
             tag(
                 pm,
                 "description",
-                f"{t} • Approx. ground elevation {h} m • Game X {x} m, Z {-y} m",
+                f"{t} • Approx. ground elevation {h} m • Game X {x - ox} m, Z {-y - oz} m",
             )
             tag(
                 pm,

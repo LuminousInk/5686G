@@ -10,6 +10,7 @@ from pyproj import Transformer
 from scipy.ndimage import map_coordinates
 from shapely import box, get_parts, transform
 from shapely.geometry import shape
+from texas_rail import branches
 
 cache = Path(sys.argv[1])
 root = Path("src/world")
@@ -144,23 +145,42 @@ print(len(places), len(pois))
 (root / "texas.json").write_text(
     json.dumps({"places": sorted(places), "poi": pois}, ensure_ascii=False)
 )
-# Keep depot access and bridge decks straight. Smooth tight bends for full-size vehicles.
-road = [[63, -35], [126, -35], [194, -9], [226, 62], [215, 295]]
+# Preserve straight bridge decks and swing the freeway around the Temple sandbox.
+road = [[-150, -340], [-80, -120], [0, 0], [110, 245]]
 for x, y in sorted(highway, key=lambda p: p[1]):
-    if 2100 < y < 2580 or 9010 < y < 9550 or 13600 < y:
+    if 2100 < y < 2580 or 9010 < y < 9550 or 6800 < y < 8000 or 13600 < y:
         continue
     if y - road[-1][1] > 125:
         road.append([x, y])
 road.extend([[1050, y] for y in (2190, 2370, 2550)])
 road.extend([[932, y] for y in (9110, 9300, 9490)])
 road.extend([[0, 13840], [0, 14000], [0, 14180]])
+road.extend(
+    [[904, 6890], [1130, 7100], [1184, 7270], [1184, 7460], [1110, 7700], [950, 7950]]
+)
 road.sort(key=lambda p: p[1])
 route = Path("content/zones/i35_corridor.json")
 plan = json.loads(route.read_text())
 plan["scale"] = round(scale)
-for station, north in zip(plan["stations"], [0, 2370, 3950, 9300, 14000]):
-    station["north"] = north
-plan["stations"][1]["name"] = "San Marcos   /   River crossing"
+plan["stations"] = [
+    {"id": i, "name": name, "north": km, "type": t}
+    for i, name, km, t in [
+        ("san_antonio", "San Antonio   /   Southern terminus", 0, "terminus"),
+        ("san_marcos", "San Marcos   /   River crossing", 2370, "bridge"),
+        ("austin", "Austin   /   SH-130 bypass", 3950, "ruins"),
+        ("temple", "Temple   /   Roundhouse", 7360, "depot"),
+        ("waco", "Waco   /   Brazos River", 9300, "scrapyard"),
+        ("dallas", "Dallas   /   Skyline", 14000, "skyline"),
+    ]
+]
+plan["yard_origin"] = [960, -7360]
+plan["access"] = [[1023, -7325], [1085, -7325], [1184, -7325]]
+yard = json.loads((route.parent / "roundhouse_greybox.json").read_text())["yard"][
+    "routes"
+]
+plan["rail_south"], plan["rail_north"] = branches(
+    cache / "amtrak-track.geojson", xy, yard, plan["yard_origin"]
+)
 plan["i35"] = [[x, -y] for x, y in road]
 # SH-130 is a playable approximation with connectors to I-35.
 bypass = xy(

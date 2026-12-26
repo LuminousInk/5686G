@@ -92,7 +92,7 @@ func _draw() -> void:
 	for i in routes.size():
 		draw_set_transform(project(Vector2.ZERO),0,Vector2.ONE*ratio())
 		draw_polyline(routes[i],INK,5/ratio(),true)
-		draw_polyline(routes[i],GOLD if i==0 else MINT,2.6/ratio(),true)
+		draw_polyline(routes[i],[GOLD,MINT,GOLD,Color("ff9fa1"),Color("ff9fa1")][i],2.6/ratio(),true)
 	draw_set_transform(Vector2.ZERO)
 	var closest := 18.0
 	selected = []
@@ -119,7 +119,7 @@ func _draw() -> void:
 		if not used.any(func(r): return r.intersects(rect)):
 			label(item[0]+Vector2(8,5),item[1],item[2],14)
 			used.append(rect)
-	var player: Vector3 = world.game.player.position
+	var player: Vector3 = world.game.player.position-world.position
 	var here := project(Vector2(player.x,player.z))
 	draw_circle(here,10,INK)
 	draw_circle(here,7,Color("ff6446"))
@@ -127,7 +127,8 @@ func _draw() -> void:
 	label(Vector2(24,69),"I-35   •   SH-130 in teal")
 	label(Vector2(24,95),"Cities and towns",CREAM)
 	label(Vector2(24,120),"Points of interest",MINT)
-	label(Vector2(24,145),"Your location",Color("ff8069"))
+	label(Vector2(24,145),"Temple rail lines",Color("ff9fa1"))
+	label(Vector2(24,170),"Your location",Color("ff8069"))
 	label(Vector2(24,size.y-51),"Scroll to zoom   /   Drag to pan   /   Hover for names")
 	label(Vector2(24,size.y-25),"Home   Reset       N   Close       •       True north points upper left")
 	if selected:

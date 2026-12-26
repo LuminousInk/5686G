@@ -1,21 +1,30 @@
 # Texas corridor atlas
 
-**N** pauses play and opens the regional map on foot or in the buggy. Scroll over a place to zoom, drag to move, hover for a name, press Home to fit and N or Escape to resume. **M** still opens the yard defense view. Cream dots mark Census places. Teal points locate selected real landmarks and the fictional depot. A red marker follows the player. Markers describe geography and do not promise a modeled building or a quest.
+**N** pauses play and opens the regional map on foot or in the buggy. Scroll over a place to zoom, drag to move, hover for a name, press Home to fit and N or Escape to resume. **M** still opens the yard defense view. Cream dots mark Census places. Teal points locate selected real landmarks and the fictional depot. Pink tracks mark the railway. A red marker follows the player. Markers describe geography and do not promise a modeled building or a quest.
 
 ## Coordinates
 
-The San Antonio central reference (29.4241, −98.4936) maps to the depot origin. Downtown Dallas (32.7767, −96.7970) is at (0, −14000) in game X/Z. The UTM 14N vector between them defines map up, roughly 23° east of grid north. Rotate the orthogonal axis clockwise for positive X. One game metre represents 28.95216 real metres. The main corridor is 5 × 14 km. The atlas includes the 399 m southern apron and 190 m Dallas extension.
+The Temple Roundhouse (31.089641, −97.349935) is the simulation origin. Downtown San Antonio (29.4241, −98.4936) is at (−960, +7360) and downtown Dallas (32.7767, −96.7970) at (−960, −6640) in game X/Z metres. The atlas and corridor JSON retain the San Antonio reference. Subtract yard_origin from atlas X/Z to get simulation X/Z. The UTM 14N vector between the two cities defines map up, roughly 23° east of grid north. One game metre represents 28.95216 real metres horizontally and vertically. The main corridor is 5 × 14 km with a 399 m southern apron and 190 m Dallas extension.
 
-The height grid contains 159 × 458 signed little-endian metre samples, starting at (−2528, −14208), spaced 32 game metres. The source resolution is 30 arcseconds, roughly 0.8–0.93 km on the ground. Terrain3D interpolates these at 8 m spacing relative to 199 m at the depot. The highway shoulders blend into level pavement. The depot pad and two local bridge cuts are engineering adjustments. Shaded relief shows the source terrain before grading. Cities are 2020 place polygon centroids inside the bounds, including towns, villages and census-designated places. Boundaries, rivers and highways are generalized for this scale. The I-35 and I-35E centerlines are simplified and smoothed with custom depot access and straight bridge spans. SH-130 is an approximate playable bypass with custom connectors.
+The height grid contains 159 × 458 signed little-endian metre samples, starting at atlas (−2528, −14208), spaced 32 game metres. The source resolution is 30 arcseconds, roughly 0.8–0.93 km on the ground. Terrain3D interpolates these at 8 m spacing relative to 220 m at the depot. Roads and tracks use the same profile. The yard pad, recessed roadbeds, two local river cuts and bridge approaches are game adjustments. Shaded relief shows source terrain before grading. The elevation grid resolves regional hills and valleys. It cannot resolve individual cuts or embankments.
+
+## Transport and markers
+
+The west yard lead feeds a single southern line through Austin and San Marcos to San Antonio. The east pair feeds the northern line via McGregor, Cleburne and Fort Worth to Dallas. These follow simplified FRA passenger track geometry, with a short gap joined near New Braunfels, custom yard approaches and terminal adjustments. Track counts are gameplay choices. No train simulation is included. The I-35 and I-35E centerlines are simplified and smoothed with custom Temple access and straight bridge spans. SH-130 is an approximate playable bypass.
+
+Places are 2020 Census polygon centroids inside the bounds, including towns, villages and census-designated places. Boundaries, rivers and highways are generalized. The depot is fictional. Energy and aviation markers show approximate locations, including former military fields now in civil use.
+
+New saves use temple.v1.json and store corridor poses relative to San Antonio. If absent, the game reads roundhouse.v1.json. Legacy yard occupants stay at the depot, while distant player and vehicle poses retain their geographic position with a ground height adjustment.
 
 ## Offline rebuild
 
-Run `python tools/texas.py /path/to/cache` from the repo root with numpy, pillow, scipy, pyproj and shapely 2.1. The following public inputs are sufficient. No network is used in play.
+Run `python tools/texas.py /path/to/cache` from the repo root with numpy, pillow, scipy, pyproj shapely 2.1 and networkx. The following public inputs are sufficient. No network is used in play.
 
 - [SRTM30 Plus](https://topex.ucsd.edu/WWW_html/srtm30_plus.html) from [Jaanga tiles](https://github.com/jaanga/terrain-srtm30-plus-data-10degree/tree/46eaad165957807c27702b0fe3bd27fbe1a8f89a/images), n20w100.png and n30w100.png. Low byte red, high byte green.
 - [US Census Bureau CitySDK 2020 Texas places](https://github.com/uscensusbureau/citysdk/blob/fc5d7880529fedcde181269fc5d518767221281e/v2/GeoJSON/500k/2020/48/place.json), place.json.
 - [Natural Earth public domain 1:10m vectors](https://github.com/nvkelso/natural-earth-vector/tree/ca96624a56bd078437bca8184e78163e5039ad19/geojson), ne_10m_roads.geojson, ne_10m_lakes.geojson and ne_10m_rivers_lake_centerlines.geojson (save as rivers.json).
-- Curated approximate landmark coordinates in tools/texas_landmarks.tsv. The Roundhouse uses the game origin.
+- [FRA passenger tracks via datanews](https://github.com/datanews/amtrak-geojson/tree/4fc56c838c62daf04e08b0b1246dea743ebeaeef), amtrak-track.geojson.
+- Curated coordinates in tools/texas_landmarks.tsv include [OurAirports](https://github.com/davidmegginson/ourairports-data/blob/2dcbf5ce719c477e73aaa4b1c6013bbd73fa0bc4/airports.csv) and [US energy infrastructure crosswalk](https://github.com/OilpriceAPI/us-energy-infrastructure-crosswalk/blob/268acc81655f4f0f34d10021739398c1b61cf585/data/energy_assets_v1.csv) references.
 
 ## Share the overlay
 

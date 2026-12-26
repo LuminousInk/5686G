@@ -7,7 +7,11 @@
     "chunk",
     "stations",
     "i35",
-    "sh130"
+    "sh130",
+    "access",
+    "rail_north",
+    "rail_south",
+    "yard_origin"
   ],
   "properties": {
     "scale": {
@@ -26,8 +30,8 @@
     },
     "stations": {
       "type": "array",
-      "minItems": 5,
-      "maxItems": 5,
+      "minItems": 6,
+      "maxItems": 6,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -55,37 +59,40 @@
               "bridge",
               "ruins",
               "scrapyard",
-              "skyline"
+              "skyline",
+              "terminus"
             ]
           }
         }
       }
     },
     "i35": {
-      "type": "array",
-      "minItems": 4,
-      "items": {
-        "type": "array",
-        "minItems": 2,
-        "maxItems": 2,
-        "prefixItems": [
-          {
-            "type": "number",
-            "minimum": -2500,
-            "maximum": 2500
-          },
-          {
-            "type": "number",
-            "minimum": -14200,
-            "maximum": 100
-          }
-        ],
-        "items": false
-      }
+      "$ref": "#/$defs/route"
     },
     "sh130": {
+      "$ref": "#/$defs/route"
+    },
+    "access": {
+      "$ref": "#/$defs/route"
+    },
+    "rail_north": {
+      "$ref": "#/$defs/route"
+    },
+    "rail_south": {
+      "$ref": "#/$defs/route"
+    },
+    "yard_origin": {
+      "const": [
+        960,
+        -7360
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "route": {
       "type": "array",
-      "minItems": 4,
+      "minItems": 3,
       "items": {
         "type": "array",
         "minItems": 2,
@@ -99,12 +106,11 @@
           {
             "type": "number",
             "minimum": -14200,
-            "maximum": 100
+            "maximum": 399
           }
         ],
         "items": false
       }
     }
-  },
-  "additionalProperties": false
+  }
 }

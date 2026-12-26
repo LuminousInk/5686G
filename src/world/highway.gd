@@ -7,7 +7,7 @@ var half: float
 var asphalt := StandardMaterial3D.new()
 
 
-func build(points: Array, width: float) -> void:
+func build(points: Array, width: float, relief = null) -> void:
 	half = width/2
 	curve = Curve3D.new()
 	curve.bake_interval = 4
@@ -18,10 +18,10 @@ func build(points: Array, width: float) -> void:
 		var prev := samples[maxi(0,i-1)]
 		var after := samples[mini(i+1,samples.size()-1)]
 		var tangent := prev.direction_to(after)
-		if i==1 and p.z>0:
+		if i==1 and p.z==prev.z:
 			tangent = Vector3.RIGHT
 		if (i>0 and prev.x==p.x) or (i+1<samples.size() and p.x==after.x):
-			tangent = Vector3.FORWARD
+			tangent = Vector3.FORWARD if after.z<prev.z else Vector3.BACK
 		curve.add_point(p,-tangent*p.distance_to(prev)/3,tangent*p.distance_to(after)/3)
 	mask.closed = false
 	mask.thickness = width+10
@@ -30,6 +30,11 @@ func build(points: Array, width: float) -> void:
 	asphalt.cull_mode = BaseMaterial3D.CULL_DISABLED
 	asphalt.roughness = .93
 	samples = curve.get_baked_points()
+	if relief:
+		for i in samples.size():
+			var point := samples[i]
+			point.y = relief.grade(point.x,point.z)
+			samples[i] = point
 
 
 # Sample by longitudinal station. Nearest to x=0 drifts on oblique road segments.

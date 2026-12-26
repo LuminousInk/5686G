@@ -116,7 +116,7 @@ func capture() -> void:
 			push_error("Highway driver setup failed")
 			quit(1)
 			return
-		var start: Vector3 = driver.corridor.roads[0].at_north(driver.corridor.plan.stations[1].north-133)
+		var start: Vector3 = driver.corridor.position+driver.corridor.roads[0].at_north(driver.corridor.plan.stations[1].north-133)
 		car.position = start+Vector3(2.2,.67,0)
 		car.rotation = Vector3(0,PI,0)
 		car.linear_velocity = Vector3.ZERO

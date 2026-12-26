@@ -1,7 +1,9 @@
 extends RefCounted
 
 var game
-var slot := "user://roundhouse.v1.json"
+const OLD_SLOT := "user://roundhouse.v1.json"
+const TEMPLE_SLOT := "user://temple.v1.json"
+var slot := TEMPLE_SLOT
 
 
 func _init(session) -> void:
@@ -22,11 +24,16 @@ func snapshot() -> Dictionary:
 	var dummy_hp := 0
 	if is_instance_valid(game.dummy) and game.targets.has(game.dummy):
 		dummy_hp = int(game.dummy.get_meta("hp"))
+	# Store both transforms in the atlas frame so the v1 bounds stay unchanged.
+	var origin: Vector3 = game.corridor.position
+	var vehicle: Dictionary = game.car.bay.snapshot()
+	vehicle.pose[0] -= origin.x
+	vehicle.pose[2] -= origin.z
 	return {"schema_version":SaveManager.VERSION,"zone_id":"roundhouse","day":1,
 		"wave_completed":yard.defense.completed,"buildings":rows,
 		"player":{"hp":game.hp,"equipped_weapon_id":game.weapon.id,"inventory":SaveManager.rows(game.bag)},
-		"runtime":{"pose":[p.position.x,p.position.y,p.position.z,p.rotation.y,p.camera.rotation.x],
-			"ap":game.ap,"vehicle":game.car.bay.snapshot(),"wires":yard.grid.snapshot(),"armory":game.armory.snapshot(),"progress":game.progress.snapshot(),"rounds":game.rounds,"dummy_hp":dummy_hp,"looted":game.looted.keys(),"junk":game.pad.junk.duplicate(),
+		"runtime":{"pose":[p.position.x-origin.x,p.position.y,p.position.z-origin.z,p.rotation.y,p.camera.rotation.x],
+			"ap":game.ap,"vehicle":vehicle,"wires":yard.grid.snapshot(),"armory":game.armory.snapshot(),"progress":game.progress.snapshot(),"rounds":game.rounds,"dummy_hp":dummy_hp,"looted":game.looted.keys(),"junk":game.pad.junk.duplicate(),
 			"history":quest.history.duplicate(),"flags":quest.flags.duplicate(),"merchant":SaveManager.rows(game.ticket.merchant)}}
 
 
@@ -48,12 +55,14 @@ func save_game() -> bool:
 
 
 func load_game() -> bool:
+	if slot==TEMPLE_SLOT and not FileAccess.file_exists(slot) and FileAccess.file_exists(OLD_SLOT):
+		return restore(FileAccess.get_file_as_string(OLD_SLOT),true)
 	if not FileAccess.file_exists(slot):
 		return false
 	return restore(FileAccess.get_file_as_string(slot))
 
 
-func restore(text: String) -> bool:
+func restore(text: String, legacy := false) -> bool:
 	var doc := SaveManager.decode(text)
 	if doc.is_empty() or not game.armory.valid(doc.runtime,doc.player.equipped_weapon_id):
 		return false
@@ -100,6 +109,15 @@ func restore(text: String) -> bool:
 	game.ticket.merchant = merchant
 	game.bag = bag
 	game.progress = progress
+	# Old depot saves already used yard-local coordinates. Preserve distant locations.
+	var origin: Vector3 = game.corridor.position
+	for pose_data in [state.pose,state.vehicle.pose if state.vehicle else null]:
+		if pose_data==null or (legacy and maxf(absf(pose_data[0]),absf(pose_data[2]))<116):
+			continue
+		if legacy:
+			pose_data[1] += game.corridor.relief.grade(pose_data[0],pose_data[2])
+		pose_data[0] += origin.x
+		pose_data[2] += origin.z
 	game.car.bay.restore(state.vehicle)
 	game.bag.capacity = progress.bonus("capacity")
 	game.looted.clear()
