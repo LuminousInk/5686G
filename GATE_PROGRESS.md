@@ -67,3 +67,4 @@ Implementation commit da0b6fd8f4896730125d2b864f42374648fb0ce8
 Installed Terrain3D v1.1.0-stable Linux x86-64, Road Generator 0.9.5 7cbefde, ProtonScatter 4.2.0 7198cc0 and Sky3D v2.1.0. Reused soil PBR maps and instanced greybox foliage. Continuous Jolt drives reached Dallas and rejoined I-35 from SH-130. bash tools/render_qa.sh passed all twelve views including i35_drive. Mesa llvmpipe peak estimates were 2,175,034,790 VRAM bytes, 552 draw calls and 917,541 visible triangles.
 
 bash tools/verify.sh exited 0 with clean logs. RESULT passed=156 failed=0
+Implementation commit 98fb8f6fcfe63c4a94a669ef64e83470b5540408
