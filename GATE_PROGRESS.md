@@ -18,3 +18,4 @@ Masterplan copied from dot/gameplay-world-masterplan at 2613fb22dde4e3cf8f8f707c
 Merged 37989b6 with c4432cb. No addons installed. Archive ee10e1e contains 357 records and zero ready binaries. Wired five weapon, five building and ten SFX slots with local fallbacks. Reserved junk, buggy and metal paths. All ten Forward+ captures passed bash tools/render_qa.sh.
 
 bash tools/verify.sh exited 0 with clean logs. RESULT passed=149 failed=0
+Implementation commit fc1cf715fa3890f51e1b8e865a02e995f5912cc4
