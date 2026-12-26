@@ -1,14 +1,14 @@
 # Overnight operations log
 
 ## Morning Wake-Up Dashboard
-1. Last check: 2026-12-26 06:43 PT, heartbeat 17.
+1. Last check: 2026-12-26 07:08 PT, heartbeat 18.
 2. Repository: `LuminousInk/5686G`; protected refs checked read-only.
 3. Codex Phase 4 implementation `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`, unchanged.
 4. Last verified commit 01:33:19 PT; CI job 160552843022 139 passed/0 failed. Formal checkpoint still 4 (138).
-5. **STALL ALERT:** >60 minutes since last verified Codex commit (310m21s at tick). CI remains SUCCESS 51928802208; actual live activity unknown.
+5. **STALL ALERT:** >60 minutes since last verified Codex commit (335m21s at tick). CI remains SUCCESS 51928802208; actual live activity unknown.
 6. Integration base unchanged `8ca9b678811185fa15982b29477734e5bf824d69`.
 7. No new contract; six-resource draft HOLD until Gate1 behavior confirmed.
-8. Unit 17: LimboConsole v0.9.0 exact release verified; default release/autoexec/history behavior requires dev-only boundary. Gate3 native HOLD.
+8. Unit 18: LimboAI v1.7.1 exact signed release and Linux x86_64 packaging verified; actual native loading remains Gate4 HOLD.
 9. PR [#10](https://github.com/LuminousInk/5686G/pull/10) green, junk merge held; QA [#12](https://github.com/LuminousInk/5686G/pull/12) green; [masterplan #11](https://github.com/LuminousInk/5686G/pull/11) docs only. Assets not opened; no merges.
 10. Next: recheck Codex checkpoint; Gate1 mapping and exact shortlist HOLD. QA independently reviewable; integration order data (once compatible) → assets (once ready) → QA, or QA separately with human review. No automatic merges.
 
@@ -120,3 +120,8 @@
 - GitHub read-only Codex `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`, base `8ca9b678811185fa15982b29477734e5bf824d69`, formal checkpoint blob1626bc6c20edfb2570a579de379377a9cb82929c and push CI51928802208 SUCCESS unchanged. **STALL ALERT** 310m21s since verified commit, live activity unknown; earlier status prompt applies.
 - Bounded Gate3 addon source readiness: official latest released [LimboConsole v0.9.0](https://github.com/limbonaut/limbo_console/tree/40c6d35ce5e1ade24299141978ae935819f04909) exact commit40c6d35ce5e1ade24299141978ae935819f04909, plugin.cfg version0.9.0, MIT, upstream README badge Godot4.3 and development caveat. No exact Godot4.6 headless proof; checked current HEAD push workflow list empty and root project.godot404. GDScript EditorPlugin registers autoload and config/input project actions.
 - Concrete dev boundary risk: upstream default disable_in_release_build=false, persistent history and autoexec user:// script enabled/created; ready registers built-ins and defers autoexec. Overlay enabled=false only disables input, not code command execution; release condition filters listed command names (default eval only). Hidden overlay is not a dev-only boundary. Existing project has no console addon/autoload/input settings; direct physical input with pause/modal control; headless verify uses --import then --script run_all.gd with isolated ROUNDHOUSE_TEST_SAVE path, not console. Preserve normal CI's direct game verbs and isolated save, ensure optional dev console omitted from release/normal CI, no automatic scripts/history in controlled tests, bounded registration/unregister and focus/pause/mouse/modal check; no claim of actual key conflict. HOLD pending Gate3 pinned native proof. No addon install, command execution, runtime mutation, source/data/PR changes.
+
+## Heartbeat 18 — 2026-12-26 07:08 PT
+- GitHub read-only Codex `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`, base `8ca9b678811185fa15982b29477734e5bf824d69`, formal checkpoint blob1626bc6c20edfb2570a579de379377a9cb82929c and push CI51928802208 SUCCESS unchanged. **STALL ALERT** 335m21s since verified commit, live activity unknown; earlier status prompt applies.
+- Bounded Gate4 addon readiness: official [LimboAI v1.7.1](https://github.com/limbonaut/limboai/releases/tag/v1.7.1) signed commit e2be164b736ccc00c945612a7269280ed5378a9b, release updated bundled engine builds to4.6.3-stable; tagged README declares1.7.x GDExtension Godot4.6+, module4.6; MIT. Official release metadata lists limboai+v1.7.1.gdextension-4.6.zip 30.7MB SHA256 ceb1757103744454d87ef12884e9d30978ff6edda6b4f09ff8da4d88e11a814e. Tagged descriptor maps linux.debug.x86_64 to liblimboai.linux.editor.x86_64.so and linux.release.x86_64 to equivalent template_release library; entry limboai_init. Descriptor's generic min4.2 does not supersede explicit1.7 minimum4.6. Proven platform packaging metadata, not archive/ELF or actual Linux headless load. No binary download.
+- Existing exact Codex no addon/.gdextension/.so, no AI tree/HSM references, native GDScript CharacterBody scene/lifecycle. Existing typed enemy/wave schema validation passed 4 enemy rows/5 waves (.178s). Gate4 preserve actor IDs/visual fallback, save and cleanup and no-addon headless path; merely disabling editor plugin with extension descriptor or native-class references remaining is insufficient fallback. HOLD until actual pinned engine load and one lean gate integration test. No addon installation, runtime/source/data changes, PR updates or merges.
