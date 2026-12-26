@@ -71,6 +71,75 @@
           "count": 1
         }
       ]
+    },
+    {
+      "id": "roundhouse_6",
+      "number": 6,
+      "zone_id": "roundhouse",
+      "groups": [
+        {
+          "enemy_id": "ghoul",
+          "count": 4
+        },
+        {
+          "enemy_id": "ghoul_hardened",
+          "count": 2
+        },
+        {
+          "enemy_id": "raider",
+          "count": 3
+        },
+        {
+          "enemy_id": "raider_veteran",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "roundhouse_7",
+      "number": 7,
+      "zone_id": "roundhouse",
+      "groups": [
+        {
+          "enemy_id": "ghoul",
+          "count": 4
+        },
+        {
+          "enemy_id": "ghoul_hardened",
+          "count": 3
+        },
+        {
+          "enemy_id": "raider",
+          "count": 4
+        },
+        {
+          "enemy_id": "raider_veteran",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "roundhouse_8",
+      "number": 8,
+      "zone_id": "roundhouse",
+      "groups": [
+        {
+          "enemy_id": "ghoul",
+          "count": 4
+        },
+        {
+          "enemy_id": "ghoul_hardened",
+          "count": 4
+        },
+        {
+          "enemy_id": "raider",
+          "count": 4
+        },
+        {
+          "enemy_id": "raider_veteran",
+          "count": 2
+        }
+      ]
     }
   ]
 }
