@@ -1,0 +1,925 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "coordinates": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "units": {
+          "type": "string",
+          "minLength": 1
+        },
+        "human_height": {
+          "type": "number"
+        },
+        "origin": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asset_forward": {
+          "const": "+Z"
+        },
+        "blender_forward": {
+          "const": "-Y"
+        },
+        "up": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runtime_forward": {
+          "type": "string",
+          "minLength": 1
+        },
+        "godot_visual_root_yaw_deg": {
+          "const": 180
+        },
+        "object_scale": {
+          "const": [
+            1,
+            1,
+            1
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "units",
+        "human_height",
+        "origin",
+        "asset_forward",
+        "blender_forward",
+        "up",
+        "runtime_forward",
+        "godot_visual_root_yaw_deg",
+        "object_scale",
+        "note"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tool": {
+                "type": "string",
+                "minLength": 1
+              },
+              "repo": {
+                "type": "string",
+                "minLength": 1
+              },
+              "licenses": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "minLength": 1
+              },
+              "input": {
+                "type": "string",
+                "minLength": 1
+              },
+              "output": {
+                "type": "string",
+                "minLength": 1
+              },
+              "gate": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "role",
+              "tool",
+              "repo",
+              "licenses",
+              "status",
+              "input",
+              "output",
+              "gate"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tool": {
+                "type": "string",
+                "minLength": 1
+              },
+              "repo": {
+                "type": "string",
+                "minLength": 1
+              },
+              "licenses": {
+                "type": "string",
+                "minLength": 1
+              },
+              "api": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "minLength": 1
+              },
+              "input": {
+                "type": "string",
+                "minLength": 1
+              },
+              "output": {
+                "type": "string",
+                "minLength": 1
+              },
+              "gate": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "role",
+              "tool",
+              "repo",
+              "licenses",
+              "api",
+              "status",
+              "input",
+              "output",
+              "gate"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tool": {
+                "type": "string",
+                "minLength": 1
+              },
+              "official": {
+                "type": "string",
+                "minLength": 1
+              },
+              "pricing": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "minLength": 1
+              },
+              "input": {
+                "type": "string",
+                "minLength": 1
+              },
+              "output": {
+                "type": "string",
+                "minLength": 1
+              },
+              "gate": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "role",
+              "tool",
+              "official",
+              "pricing",
+              "status",
+              "input",
+              "output",
+              "gate"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tool": {
+                "type": "string",
+                "minLength": 1
+              },
+              "repo": {
+                "type": "string",
+                "minLength": 1
+              },
+              "assets": {
+                "type": "string",
+                "minLength": 1
+              },
+              "license": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "minLength": 1
+              },
+              "gate": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "role",
+              "tool",
+              "repo",
+              "assets",
+              "license",
+              "status",
+              "gate"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tool": {
+                "type": "string",
+                "minLength": 1
+              },
+              "repo": {
+                "type": "string",
+                "minLength": 1
+              },
+              "licenses": {
+                "type": "string",
+                "minLength": 1
+              },
+              "notice": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "minLength": 1
+              },
+              "gate": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "role",
+              "tool",
+              "repo",
+              "licenses",
+              "notice",
+              "status",
+              "gate"
+            ]
+          }
+        ]
+      },
+      "minItems": 1
+    },
+    "pipeline_gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "type": "string",
+          "minLength": 1
+        },
+        "geometry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "material": {
+          "type": "string",
+          "minLength": 1
+        },
+        "godot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "foundation_validate": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "provenance",
+        "geometry",
+        "material",
+        "godot",
+        "foundation_validate"
+      ]
+    },
+    "asset_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "type": "string",
+          "minLength": 1
+        },
+        "draco": {
+          "type": "boolean"
+        },
+        "meshopt": {
+          "type": "boolean"
+        },
+        "max_texture_dimension": {
+          "type": "integer"
+        },
+        "normal_convention": {
+          "type": "string",
+          "minLength": 1
+        },
+        "albedo_srgb_rgb_range": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 1
+        },
+        "alpha_unchanged": {
+          "type": "boolean"
+        },
+        "uniform_half_roughness_forbidden": {
+          "type": "boolean"
+        },
+        "rig": {
+          "type": "string",
+          "minLength": 1
+        },
+        "deformation_bones_only": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "format",
+        "draco",
+        "meshopt",
+        "max_texture_dimension",
+        "normal_convention",
+        "albedo_srgb_rgb_range",
+        "alpha_unchanged",
+        "uniform_half_roughness_forbidden",
+        "rig",
+        "deformation_bones_only"
+      ]
+    },
+    "quality_budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "standard_enemies_mutants": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "planned_quads": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 1
+            },
+            "user_planned_triangles": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 1
+            },
+            "pure_quad_triangulation_triangles": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "model",
+            "planned_quads",
+            "user_planned_triangles",
+            "pure_quad_triangulation_triangles"
+          ]
+        },
+        "hero_boss": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "H3.1_planned_quads": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 1
+            },
+            "H3.1_pure_quad_triangulation_triangles": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 1
+            },
+            "H3.5_planned_triangles": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 1
+            },
+            "hero_minimum_triangles": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "H3.1_planned_quads",
+            "H3.1_pure_quad_triangulation_triangles",
+            "H3.5_planned_triangles",
+            "hero_minimum_triangles"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "generation_face_limit_floor": {
+          "const": 20000
+        }
+      },
+      "required": [
+        "standard_enemies_mutants",
+        "hero_boss",
+        "note",
+        "generation_face_limit_floor"
+      ]
+    },
+    "rights_tracks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "A_fan_remake": {
+          "type": "string",
+          "minLength": 1
+        },
+        "B_ip_clean": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "A_fan_remake",
+        "B_ip_clean"
+      ]
+    },
+    "sketchfab_references": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "type": "string",
+                "minLength": 1
+              },
+              "owner_user_supplied": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uid": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "minLength": 1
+              },
+              "metadata_verified": {
+                "type": "boolean"
+              },
+              "license_verified": {
+                "type": "boolean"
+              },
+              "downloadable": {
+                "type": "null"
+              },
+              "track": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "minLength": 1
+              },
+              "underlying_ip_cleared": {
+                "const": false
+              },
+              "archive_authorized": {
+                "const": false
+              },
+              "collection_title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "model_count": {
+                "type": "integer"
+              },
+              "metadata_source": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "kind",
+              "owner_user_supplied",
+              "uid",
+              "url",
+              "metadata_verified",
+              "license_verified",
+              "downloadable",
+              "track",
+              "status",
+              "underlying_ip_cleared",
+              "archive_authorized",
+              "collection_title",
+              "model_count",
+              "metadata_source"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label_user_supplied": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uid": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "minLength": 1
+              },
+              "metadata_verified": {
+                "type": "boolean"
+              },
+              "license_verified": {
+                "type": "boolean"
+              },
+              "downloadable": {
+                "type": "boolean"
+              },
+              "track": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "minLength": 1
+              },
+              "underlying_ip_cleared": {
+                "const": false
+              },
+              "archive_authorized": {
+                "const": false
+              },
+              "license_declared": {
+                "type": "string",
+                "minLength": 1
+              },
+              "creator": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_face_count": {
+                "type": "integer"
+              },
+              "source_vertex_count": {
+                "type": "integer"
+              },
+              "metadata_source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "thumbnail_url": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "kind",
+              "label_user_supplied",
+              "uid",
+              "url",
+              "metadata_verified",
+              "license_verified",
+              "downloadable",
+              "track",
+              "status",
+              "underlying_ip_cleared",
+              "archive_authorized",
+              "license_declared",
+              "creator",
+              "source_face_count",
+              "source_vertex_count",
+              "metadata_source",
+              "thumbnail_url"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label_user_supplied": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uid": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "minLength": 1
+              },
+              "metadata_verified": {
+                "type": "boolean"
+              },
+              "license_verified": {
+                "type": "boolean"
+              },
+              "downloadable": {
+                "type": "boolean"
+              },
+              "track": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_triangles_user_supplied": {
+                "type": "integer"
+              },
+              "source_triangles_verified": {
+                "type": "null"
+              },
+              "target_max_triangles": {
+                "type": "integer"
+              },
+              "decimation_required_if_user_count_confirmed": {
+                "type": "boolean"
+              },
+              "underlying_ip_cleared": {
+                "const": false
+              },
+              "archive_authorized": {
+                "const": false
+              },
+              "license_declared": {
+                "type": "string",
+                "minLength": 1
+              },
+              "creator": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_face_count": {
+                "type": "integer"
+              },
+              "source_vertex_count": {
+                "type": "integer"
+              },
+              "metadata_source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "thumbnail_url": {
+                "type": "string",
+                "minLength": 1
+              },
+              "decimate_required": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "label_user_supplied",
+              "uid",
+              "url",
+              "metadata_verified",
+              "license_verified",
+              "downloadable",
+              "track",
+              "status",
+              "source_triangles_user_supplied",
+              "source_triangles_verified",
+              "target_max_triangles",
+              "decimation_required_if_user_count_confirmed",
+              "underlying_ip_cleared",
+              "archive_authorized",
+              "license_declared",
+              "creator",
+              "source_face_count",
+              "source_vertex_count",
+              "metadata_source",
+              "thumbnail_url",
+              "decimate_required"
+            ]
+          }
+        ]
+      },
+      "minItems": 1
+    },
+    "pynifly": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minimum_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minimum_blender": {
+          "type": "string",
+          "minLength": 1
+        },
+        "local_windows_only": {
+          "const": true
+        },
+        "linux_ci_invoke": {
+          "const": false
+        },
+        "provider_evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "repo",
+        "minimum_version",
+        "minimum_blender",
+        "local_windows_only",
+        "linux_ci_invoke",
+        "provider_evidence",
+        "note"
+      ]
+    },
+    "godot_import_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "forward_axis": {
+          "const": "+Z"
+        },
+        "visual_root_y_rot_deg": {
+          "const": 180
+        },
+        "normal_format": {
+          "const": "opengl_y_plus"
+        },
+        "max_texture_px": {
+          "const": 2048
+        },
+        "uncompressed_glb": {
+          "const": true
+        },
+        "deformation_bones_only": {
+          "const": true
+        },
+        "height_m": {
+          "const": 1.8
+        },
+        "max_z_offset_m": {
+          "const": 0.02
+        }
+      },
+      "required": [
+        "forward_axis",
+        "visual_root_y_rot_deg",
+        "normal_format",
+        "max_texture_px",
+        "uncompressed_glb",
+        "deformation_bones_only",
+        "height_m",
+        "max_z_offset_m"
+      ]
+    },
+    "track_b_ip_clean_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name",
+          "url",
+          "license",
+          "status"
+        ]
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "project",
+    "status",
+    "scope",
+    "coordinates",
+    "sources",
+    "pipeline_gates",
+    "asset_contract",
+    "quality_budgets",
+    "rights_tracks",
+    "sketchfab_references",
+    "pynifly",
+    "godot_import_contract",
+    "track_b_ip_clean_candidates"
+  ]
+}

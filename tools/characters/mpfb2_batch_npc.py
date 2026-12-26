@@ -9,6 +9,10 @@ from pathlib import Path
 import numpy as np
 
 RIG='mixamo'
+ASSET_FORWARD='+Z'
+GODOT_VISUAL_ROOT_YAW_DEG=180
+FOOT_TOLERANCE_M=.02
+COMPRESSED_EXTENSIONS={'KHR_draco_mesh_compression','EXT_meshopt_compression','KHR_meshopt_compression'}
 VERSION=(2,0,18)
 CORE_MAP={'Hips':'Hips','Spine':'Spine','Chest':'Spine1','UpperChest':'Spine2','Neck':'Neck','Head':'Head'}
 for side in ('Left','Right'):
@@ -51,7 +55,31 @@ def read_glb(path):
     require(0x4e4f534a in chunks and 0x004e4942 in chunks,'GLB JSON/BIN required')
     doc=json.loads(chunks[0x4e4f534a]);binary=chunks[0x004e4942];require(doc.get('asset',{}).get('version')=='2.0','glTF 2 required')
     require(len(doc.get('buffers',[]))==1 and 'uri'not in doc['buffers'][0]and len(binary)>=doc['buffers'][0]['byteLength'],'embedded binary required')
+    require(not any(x.get('uri') for x in doc.get('images',[])),'external images forbidden')
+    require_uncompressed(doc)
     return doc,binary
+def require_uncompressed(doc):
+    def walk(x):
+        if isinstance(x,dict):
+            require(not (set(x.get('extensions',{})) & COMPRESSED_EXTENSIONS),'compressed GLB forbidden')
+            for v in x.values():walk(v)
+        elif isinstance(x,list):
+            for v in x:walk(v)
+    require(not (set(doc.get('extensionsUsed',[])+doc.get('extensionsRequired',[])) & COMPRESSED_EXTENSIONS),'compressed GLB forbidden')
+    walk(doc)
+def require_unit_transform(m):
+    a=np.asarray(m,float)
+    require(a.shape==(4,4) and np.isfinite(a).all() and np.allclose(a[3],[0,0,0,1],atol=1e-6),'invalid affine transform')
+    require(np.allclose(a[:3,:3].T@a[:3,:3],np.eye(3),atol=2e-4) and abs(np.linalg.det(a[:3,:3])-1)<2e-4,'non-unit scale/shear/reflection forbidden')
+def exporter_options(property_names):
+    # Blender 4.3.2 installed exporter supports Draco but does not define Meshopt.
+    opts={'export_format':'GLB','use_selection':True,'export_yup':True,'export_apply':True,'export_animations':False,'export_skins':True,'export_cameras':False,'export_lights':False,'export_def_bones':True,'export_draco_mesh_compression_enable':False,'export_force_sampling':True,'export_all_influences':False}
+    require(set(opts)<=set(property_names),'required glTF exporter options unavailable: '+str(sorted(set(opts)-set(property_names))))
+    for key in property_names:
+        if 'meshopt' in key.lower():
+            require(key in {'export_meshopt_compression_enable','export_meshopt_compression'},'unrecognized Meshopt exporter option; fail closed')
+            opts[key]=False
+    return opts
 def accessor(doc,bin_data,index):
     a=doc['accessors'][index];require('sparse'not in a and 'bufferView'in a,'validation only supports dense accessors')
     views=doc['bufferViews'];v=views[a['bufferView']];require(v.get('buffer')==0,'external buffer forbidden')
@@ -71,7 +99,7 @@ def matrix(node):
 def validate_glb(path,root_name):
     d,b=read_glb(path);nodes=d.get('nodes',[]);world={};parents={}
     def walk(i,m):
-        require(i not in world,'node cycle or multiple parents');world[i]=m@matrix(nodes[i])
+        require(i not in world,'node cycle or multiple parents');local=matrix(nodes[i]);require_unit_transform(local);world[i]=m@local
         for j in nodes[i].get('children',[]):parents[j]=i;walk(j,world[i])
     scene=d.get('scenes',[{}])[d.get('scene',0)]
     for root in scene.get('nodes',[]):walk(root,np.eye(4))
@@ -79,7 +107,7 @@ def validate_glb(path,root_name):
     root=scene['nodes'][0];require(nodes[root].get('name')==root_name and np.allclose(world[root],np.eye(4),atol=1e-5),'asset root must be identity at feet')
     skins=d.get('skins',[]);require(len(skins)==1,'one humanoid skin required')
     skin=skins[0];joints=skin['joints'];names=[nodes[i].get('name') for i in joints]
-    require(len(joints)>=50 and len(set(names))==len(names),'incomplete or duplicate joints')
+    require(len(joints)>=50 and len(set(names))==len(names) and set(names)<=set(BONE_MAP.values()),'incomplete, duplicate, or non-profile joints')
     require(set('mixamorig:'+x for x in CORE_MAP.values())<=set(names),'missing Mixamo core bones')
     ids=dict(zip(names,joints));chains={'Spine':'Hips','Spine1':'Spine','Spine2':'Spine1','Neck':'Spine2','Head':'Neck'}
     for side in ('Left','Right'):
@@ -104,12 +132,12 @@ def validate_glb(path,root_name):
             q=(np.c_[pos,np.ones(len(pos))]@world[i].T)[:,:3];bounds.append(q);weighted+=len(pos);primitives+=1
     require(bounds and weighted>0,'no weighted body mesh')
     a=np.concatenate(bounds);lo=a.min(0);hi=a.max(0)
-    require(abs(lo[1])<=.005 and abs(hi[1]-lo[1]-1.80)<=.005,'world height or grounded feet not 1.80m/Y=0')
+    require(abs(lo[1])<=FOOT_TOLERANCE_M and abs(hi[1]-lo[1]-1.80)<=.005,'world height or grounded feet not 1.80m/Y=0')
     # Confirm facing through the two actual toe-to-foot rest joint directions in GLB world space.
     mp={n:world[joints[k]][:3,3]for k,n in enumerate(names)}
     f=np.mean([mp[f'mixamorig:{side}ToeBase']-mp[f'mixamorig:{side}Foot']for side in ('Left','Right')],axis=0);f[1]=0
-    require(np.linalg.norm(f)>1e-5 and f[2]/np.linalg.norm(f)<-.9,'GLB does not face runtime -Z')
-    return {'world_bounds_m':[lo.tolist(),hi.tolist()],'height_m':float(hi[1]-lo[1]),'joints':len(joints),'weighted_vertices':weighted,'primitives':primitives,'forward_xz':f.tolist(),'sha256':sha(path),'godot_mapping':{k:v for k,v in BONE_MAP.items() if v in names},'missing_optional_mapping':['Root','LeftEye','RightEye','Jaw']+[k for k,v in BONE_MAP.items()if v not in names]}
+    require(np.linalg.norm(f)>1e-5 and f[2]/np.linalg.norm(f)>.9,'GLB does not face asset +Z')
+    return {'world_bounds_m':[lo.tolist(),hi.tolist()],'height_m':float(hi[1]-lo[1]),'joints':len(joints),'weighted_vertices':weighted,'primitives':primitives,'forward_xz':f.tolist(),'asset_forward':ASSET_FORWARD,'godot_visual_root_yaw_deg':GODOT_VISUAL_ROOT_YAW_DEG,'runtime_forward':'-Z','compression':'uncompressed','unit_node_scale':True,'sha256':sha(path),'godot_mapping':{k:v for k,v in BONE_MAP.items() if v in names},'missing_optional_mapping':['Root','LeftEye','RightEye','Jaw']+[k for k,v in BONE_MAP.items()if v not in names]}
 def load_mpfb():
     import bpy,addon_utils
     require(bpy.app.version[:2]>=(4,2),'Blender 4.2+ required')
@@ -140,29 +168,47 @@ def generate(rows,dest):
         feet=pts[pts[:,2]<=lo[2]+.04*height];center=(feet.min(0)+feet.max(0))/2;center[2]=lo[2]
         direction=np.mean([np.asarray(rig.matrix_world@rig.data.bones[f'mixamorig:{side}ToeBase'].head_local-rig.matrix_world@rig.data.bones[f'mixamorig:{side}Foot'].head_local) for side in ('Left','Right')],axis=0)
         require(abs(direction[1])>3*abs(direction[0]) and abs(direction[1])>1e-5,'unverified source forward orientation')
-        rot=Matrix.Rotation(math.pi if direction[1]<0 else 0,4,'Z')
+        rot=Matrix.Rotation(math.pi if direction[1]>0 else 0,4,'Z')
         fac=1.80/height;norm=Matrix.Scale(fac,4)@rot@Matrix.Translation(-Vector(center))
-        # Identity asset root at feet, explicit internal normalization parent; do not alter bind coordinates.
+        # Bake the same uniform normalization into MESH and ARMATURE DATA,
+        # never leave a scaled normalization parent. Prove evaluated rest geometry
+        # and bone-head agreement before attempting a private export.
+        require(body.data.users==1 and rig.data.users==1,'generated mesh/rig data must be single-user')
+        require(not rig.animation_data and not body.animation_data,'unexpected animation on generated rest donor')
+        require(all(b.use_deform for b in rig.data.bones if b.name in BONE_MAP.values()),'profile bones must deform')
+        before_bones={b.name:tuple(norm@rig.matrix_world@b.head_local)for b in rig.data.bones}
+        expected=np.asarray([tuple(norm@Vector(p))for p in pts],float)
+        bm=norm@body.matrix_world;rm=norm@rig.matrix_world
         asset=bpy.data.objects.new(row['id'],None);bpy.context.scene.collection.objects.link(asset)
-        pivot=bpy.data.objects.new(row['id']+'_normalization',None);bpy.context.scene.collection.objects.link(pivot);pivot.parent=asset
         created=set(bpy.data.objects)-initial
-        require(created=={body,rig,asset,pivot},'unexpected helper objects; fail closed')
+        require(created=={body,rig,asset},'unexpected helper objects; fail closed')
         for obj in (body,rig):
-            if obj.parent is None:
-                mw=obj.matrix_world.copy();obj.parent=pivot;obj.matrix_world=mw
-            else:require(obj.parent in (body,rig),'unexpected parent')
-        pivot.matrix_basis=norm;bpy.context.view_layer.update()
+            require(obj.parent is None or obj.parent in (body,rig),'unexpected parent')
+            obj.parent=None;obj.matrix_parent_inverse=Matrix.Identity(4)
+        body.data.transform(bm,shape_keys=True);rig.data.transform(rm)
+        for obj in (body,rig):
+            obj.parent=asset;obj.matrix_parent_inverse=Matrix.Identity(4);obj.matrix_basis=Matrix.Identity(4)
+        bpy.context.view_layer.update()
+        for obj in (body,rig,asset):
+            require(np.allclose(np.asarray(obj.matrix_world),np.eye(4),atol=1e-6),'unapplied object transform')
+        ev=body.evaluated_get(bpy.context.evaluated_depsgraph_get());me=ev.to_mesh()
+        try:after=np.asarray([tuple(ev.matrix_world@x.co)for x in me.vertices],float)
+        finally:ev.to_mesh_clear()
+        require(after.shape==expected.shape and np.max(abs(after-expected))<2e-5,'rest geometry changed after transform bake')
+        require(all(np.max(abs(np.asarray(rig.matrix_world@b.head_local)-before_bones[b.name]))<2e-5 for b in rig.data.bones),'rest joint transform bake mismatch')
         # Selection-only export, original objects and session not saved.
         bpy.ops.object.select_all(action='DESELECT')
         for obj in created:obj.select_set(True)
         bpy.context.view_layer.objects.active=rig
         out=dest/(row['id']+'.glb');require(not out.exists(),'no overwrite')
-        result=bpy.ops.export_scene.gltf(filepath=str(out),export_format='GLB',use_selection=True,export_yup=True,export_apply=True,export_animations=False,export_skins=True,export_cameras=False,export_lights=False)
+        props={p.identifier for p in bpy.ops.export_scene.gltf.get_rna_type().properties}
+        options=exporter_options(props)
+        result=bpy.ops.export_scene.gltf(filepath=str(out),**options)
         require('FINISHED'in result,'GLB export failed')
-        report=validate_glb(out,row['id']);report.update({'id':row['id'],'status':'private human donor; not a final character or integrated NPC','mpfb_version':VERSION,'rig':RIG,'blender_version':bpy.app.version_string,'macro':row['macro'],'target_height_m':1.8,'forward_runtime':'-Z','normalization_parent_scale':fac,'godot_import_verified':False,'godot_BoneMap_instruction':'Set SkeletonProfileHumanoid and apply mapping manually, inspect rest pose/optional bones; project importer not tested. Godot model-front defaults +Z, this asset intentionally uses -Z.'})
+        report=validate_glb(out,row['id']);report.update({'id':row['id'],'status':'private human donor; not a final character or integrated NPC','mpfb_version':VERSION,'rig':RIG,'blender_version':bpy.app.version_string,'macro':row['macro'],'target_height_m':1.8,'asset_forward':'+Z','runtime_forward':'-Z','godot_visual_root_yaw_deg':180,'applied_uniform_scale':fac,'object_scale':[1,1,1],'exporter_options':options,'godot_import_verified':False,'godot_BoneMap_instruction':'Set SkeletonProfileHumanoid and apply mapping manually, inspect rest pose/optional bones; project importer not tested. Godot asset +Z; separate visual root rotate Y 180 degrees for runtime -Z. Do not rotate the Skeleton3D alone.'})
         (dest/(row['id']+'.report.json')).write_text(json.dumps(report,indent=2)+'\n')
         # Only generated objects, never unrelated data or existing assets.
-        for obj in (body,rig,pivot,asset):bpy.data.objects.remove(obj,do_unlink=True)
+        for obj in (body,rig,asset):bpy.data.objects.remove(obj,do_unlink=True)
         print(json.dumps(report),flush=True)
 def main(argv=None):
     if argv is None:argv=sys.argv[sys.argv.index('--')+1:]if '--'in sys.argv else sys.argv[1:]

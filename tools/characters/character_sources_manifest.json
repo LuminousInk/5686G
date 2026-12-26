@@ -6,10 +6,18 @@
   "coordinates": {
     "units": "metres",
     "human_height": 1.8,
-    "origin": "feet on Y=0",
-    "runtime_forward": "-Z",
+    "origin": "feet on Y=0; abs tolerance 0.02 m",
+    "asset_forward": "+Z",
+    "blender_forward": "-Y",
     "up": "+Y",
-    "note": "Intentional runtime -Z forward; Godot asset-front convention defaults +Z. Do not apply use_model_front=true without correcting convention."
+    "runtime_forward": "-Z",
+    "godot_visual_root_yaw_deg": 180,
+    "object_scale": [
+      1,
+      1,
+      1
+    ],
+    "note": "Export GLB +Y up, Blender -Y maps to asset +Z; apply visual-root Y rotation 180 in Godot, never rotate skeleton alone."
   },
   "sources": [
     {
@@ -73,9 +81,197 @@
   ],
   "pipeline_gates": {
     "provenance": "per asset immutable input hash, origin URL, license, intended use, tool version and output hash",
-    "geometry": "1.8m humanoid only, clean weights, joints, skin, UVs and rest orientation; mutants custom",
-    "material": "albedo sRGB, ORM linear R occlusion / G roughness / B metallic, preserve originals; inferred delight always art review",
+    "geometry": "1.8m humanoid only, abs feet <=.02m, +Z source and runtime yaw180, unit scale, uncompressed GLB, deform bones, clean weights; mutants custom.",
+    "material": "sRGB RGB clamped 40..240 only, alpha unchanged; normal DirectX green invert explicitly to OpenGL +Y; ORM linear, reject uniform quantized .5 roughness; texture dimensions <=2048 reject oversize; art review.",
     "godot": "https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/retargeting_3d_skeletons.html; verify BoneMap/profile and actual editor import after exact foundation is available",
     "foundation_validate": "PASS: python tools/validate.py on verified foundation 493f4a87133ff95d286ec2c4a47dfb47f3f9fbf9; repeat after staging. Godot 4.6 asset import/native donor export unverified."
-  }
+  },
+  "asset_contract": {
+    "format": "uncompressed GLB",
+    "draco": false,
+    "meshopt": false,
+    "max_texture_dimension": 2048,
+    "normal_convention": "opengl_y_plus",
+    "albedo_srgb_rgb_range": [
+      40,
+      240
+    ],
+    "alpha_unchanged": true,
+    "uniform_half_roughness_forbidden": true,
+    "rig": "Mixamo / SkeletonProfileHumanoid",
+    "deformation_bones_only": true
+  },
+  "quality_budgets": {
+    "standard_enemies_mutants": {
+      "model": "H3.1",
+      "planned_quads": [
+        12000,
+        18000
+      ],
+      "user_planned_triangles": [
+        22000,
+        35000
+      ],
+      "pure_quad_triangulation_triangles": [
+        24000,
+        36000
+      ]
+    },
+    "hero_boss": {
+      "H3.1_planned_quads": [
+        20000,
+        30000
+      ],
+      "H3.1_pure_quad_triangulation_triangles": [
+        40000,
+        60000
+      ],
+      "H3.5_planned_triangles": [
+        40000,
+        60000
+      ],
+      "hero_minimum_triangles": 20000
+    },
+    "note": "User art budgets only, not provider allowances. Verify actual exported triangles including non-quads, seams, rig and material budgets; no paid provider calls. Keep any H3.x generation face-limit parameter at or above 20,000 (user policy), separate from the standard 12\u201318k output-quad target; decimate or retopologize after generation if needed. Exact provider parameter semantics and availability remain unverified.",
+    "generation_face_limit_floor": 20000
+  },
+  "rights_tracks": {
+    "A_fan_remake": "Reference-only until creator asset license AND underlying IP rights verified; no official asset claim or downloads by default.",
+    "B_ip_clean": "Only independently authored or rights-verified assets cleared for intended use; verify author/license and underlying IP before import."
+  },
+  "sketchfab_references": [
+    {
+      "kind": "collection",
+      "owner_user_supplied": "serenitydevon",
+      "uid": "d2ebf42a89cc41b9be7f62c9be31a01c",
+      "url": "https://sketchfab.com/serenitydevon/collections/fallout-d2ebf42a89cc41b9be7f62c9be31a01c",
+      "metadata_verified": true,
+      "license_verified": false,
+      "downloadable": null,
+      "track": "A_reference_only",
+      "status": "Public collection metadata verified; no aggregate license or download status; individual model metadata and IP rights must be checked.",
+      "underlying_ip_cleared": false,
+      "archive_authorized": false,
+      "collection_title": "fallout",
+      "model_count": 18,
+      "metadata_source": "https://api.sketchfab.com/v3/collections/d2ebf42a89cc41b9be7f62c9be31a01c"
+    },
+    {
+      "kind": "collection",
+      "owner_user_supplied": "JKnight",
+      "uid": "efef6e2f4bf14aa2a316177cfcd1245c",
+      "url": "https://sketchfab.com/JKnight/collections/fallout-efef6e2f4bf14aa2a316177cfcd1245c",
+      "metadata_verified": true,
+      "license_verified": false,
+      "downloadable": null,
+      "track": "A_reference_only",
+      "status": "Public collection metadata verified; no aggregate license or download status; individual model metadata and IP rights must be checked.",
+      "underlying_ip_cleared": false,
+      "archive_authorized": false,
+      "collection_title": "Fallout",
+      "model_count": 11,
+      "metadata_source": "https://api.sketchfab.com/v3/collections/efef6e2f4bf14aa2a316177cfcd1245c"
+    },
+    {
+      "kind": "collection",
+      "owner_user_supplied": "PrimoHoagie",
+      "uid": "76126bd5db7c46c58f1bfaf72b52d31e",
+      "url": "https://sketchfab.com/PrimoHoagie/collections/fallout-76126bd5db7c46c58f1bfaf72b52d31e",
+      "metadata_verified": true,
+      "license_verified": false,
+      "downloadable": null,
+      "track": "A_reference_only",
+      "status": "Public collection metadata verified; no aggregate license or download status; individual model metadata and IP rights must be checked.",
+      "underlying_ip_cleared": false,
+      "archive_authorized": false,
+      "collection_title": "Fallout",
+      "model_count": 80,
+      "metadata_source": "https://api.sketchfab.com/v3/collections/76126bd5db7c46c58f1bfaf72b52d31e"
+    },
+    {
+      "kind": "model",
+      "label_user_supplied": "Nursetron",
+      "uid": "f59d36c3ada44445b768a8811193f945",
+      "url": "https://sketchfab.com/3d-models/nursetron-f59d36c3ada44445b768a8811193f945",
+      "metadata_verified": true,
+      "license_verified": true,
+      "downloadable": true,
+      "track": "A_reference_only",
+      "status": "Artist-made Fallout Protectron fan model; provider license/download metadata only, underlying franchise IP not cleared. Reference-only, above planned budget; format unverified.",
+      "underlying_ip_cleared": false,
+      "archive_authorized": false,
+      "license_declared": "CC BY 4.0",
+      "creator": "MurrayLeven",
+      "source_face_count": 243770,
+      "source_vertex_count": 122670,
+      "metadata_source": "https://api.sketchfab.com/v3/models/f59d36c3ada44445b768a8811193f945",
+      "thumbnail_url": "https://media.sketchfab.com/models/f59d36c3ada44445b768a8811193f945/thumbnails/4febb2d3de834c6bbb0ddd3699012952/26ca282ec3e940e98e3d82be84ed9390.jpeg"
+    },
+    {
+      "kind": "model",
+      "label_user_supplied": "T-51",
+      "uid": "cc25dde0744743babc2bc2ca87900e36",
+      "url": "https://sketchfab.com/3d-models/fallout-t-51-power-armor-by-tybro-fixed-textures-cc25dde0744743babc2bc2ca87900e36",
+      "metadata_verified": true,
+      "license_verified": true,
+      "downloadable": true,
+      "track": "A_reference_only",
+      "status": "Uploader describes Tybro model with original Fallout 4 textures reimported; mixed rights, reference-only. API reports face count (not independently inspected triangles). Source author describes Blender; archive format/download not verified. Do not import until provenance and rights approved.",
+      "source_triangles_user_supplied": 178300,
+      "source_triangles_verified": null,
+      "target_max_triangles": 50000,
+      "decimation_required_if_user_count_confirmed": true,
+      "underlying_ip_cleared": false,
+      "archive_authorized": false,
+      "license_declared": "CC BY 4.0",
+      "creator": "PGSCOM",
+      "source_face_count": 178348,
+      "source_vertex_count": 92489,
+      "metadata_source": "https://api.sketchfab.com/v3/models/cc25dde0744743babc2bc2ca87900e36",
+      "thumbnail_url": "https://media.sketchfab.com/models/cc25dde0744743babc2bc2ca87900e36/thumbnails/308db0b2296040858170cce3ad33a4b2/22fb252cf55c4d1185d84ff67503e8a1.jpeg",
+      "decimate_required": true
+    }
+  ],
+  "pynifly": {
+    "repo": "https://github.com/BadDogSkyrim/PyNifly",
+    "minimum_version": "30.4.0",
+    "minimum_blender": "4.4",
+    "local_windows_only": true,
+    "linux_ci_invoke": false,
+    "provider_evidence": [
+      "https://github.com/BadDogSkyrim/PyNifly/blob/main/io_scene_nifly/__init__.py",
+      "https://github.com/BadDogSkyrim/BethesdaLibrary/blob/main/docs/tools/pynifly/installation.md"
+    ],
+    "note": "Provider README supports some Blender 4.0+ mesh use; project requires 4.4+ and 30.4+. Windows DLL; no download/invoke and no game asset right conveyed."
+  },
+  "godot_import_contract": {
+    "forward_axis": "+Z",
+    "visual_root_y_rot_deg": 180,
+    "normal_format": "opengl_y_plus",
+    "max_texture_px": 2048,
+    "uncompressed_glb": true,
+    "deformation_bones_only": true,
+    "height_m": 1.8,
+    "max_z_offset_m": 0.02
+  },
+  "track_b_ip_clean_candidates": [
+    {
+      "name": "Universal Base Characters \u2014 Standard",
+      "url": "https://quaternius.itch.io/universal-base-characters",
+      "license": "CC0 1.0",
+      "status": "Official creator page and no-cost Standard tier verified; generic independent character set; archive/license contents and import still to be checked."
+    },
+    {
+      "name": "Universal Animation Library \u2014 Standard",
+      "url": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0 1.0",
+      "status": "Official creator page and no-cost Standard tier verified; retarget and contact QA pending."
+    },
+    {
+      "name": "Brown Leather",
+      "url": "https://polyhaven.com/a/brown_leather",
+      "license": "CC0 1.0",
+      "status": "Official material source verified; max 2K resize and texture QA before import."
+    }
+  ]
 }
