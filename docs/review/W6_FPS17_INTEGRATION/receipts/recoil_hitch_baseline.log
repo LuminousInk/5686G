@@ -1,0 +1,7 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+RECOIL_HITCH [{"delta":0.0166666667,"ok":true,"projected_fov":78.3116666666667,"push":0.0141666666666667,"speed":0.8499999983},{"delta":0.05,"ok":true,"projected_fov":77.065,"push":-0.0425,"speed":-0.85},{"delta":0.1,"ok":true,"projected_fov":70.52,"push":-0.34,"speed":-3.4},{"delta":0.2,"ok":true,"projected_fov":40.6,"push":-1.7,"speed":-8.5},{"delta":0.3,"ok":false,"projected_fov":-11.76,"push":-4.08,"speed":-13.6},{"delta":0.5,"ok":false,"projected_fov":-183.8,"push":-11.9,"speed":-23.8}]
+ERROR: Condition "p_fov < 1 || p_fov > 179" is true.
+   at: set_fov (scene/3d/camera_3d.cpp:725)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://gameplay/armory.gd:147)

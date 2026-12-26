@@ -1,0 +1,26 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+PASS actual main scene and Game
+PASS fresh live quest
+PASS actual Ticket offer and accept
+PASS accept exact stage/history/flag
+PASS accept no reward or XP
+PASS actual inspect_tag transition
+PASS report stage exact history
+PASS report flags exact
+PASS read granted no physical tag, reward, reputation or XP
+PASS repeat inspect rejected without reward
+PASS existing live Field Pad quest page
+PASS actual PadPages objective route shows exact corrected line
+PASS only existing quest, active state and no added control
+PASS original quest history retained
+PASS existing page close
+PASS actual report dialogue remains available
+PASS all original choices preserved
+PASS all original choice cap rewards
+PASS actual original clinic decision
+PASS terminal stage and history unchanged
+PASS terminal flags unchanged
+PASS only original reward, reputation and XP granted
+PASS original terminal outcome remains
+PASS_R048_NATIVE_FIELD_PAD_REPORT checks=23

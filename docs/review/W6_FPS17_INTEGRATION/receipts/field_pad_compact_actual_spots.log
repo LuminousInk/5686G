@@ -1,0 +1,86 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+FONT  optional_source=false
+PASS 320x568 tab 0 one actual Close hotspot
+PASS 320x568 tab 0 Close hotspot in viewport
+PASS 320x568 tab 0 Close hotspot nonoverlap with other actual spots
+RECT 320x568 tab 0 close=[P: (232.0, 492.0), S: (78.0, 22.0)] viewport=(320.0, 568.0)
+PASS 320x568 tab 0 all actual spots disjoint
+PASS 320x568 tab 0 actual next tab hotspot
+PASS 320x568 tab 0 tab click hotspot in viewport
+PASS 320x568 tab 0 routed real tab click
+PASS 320x568 tab 0 stable Close hotspot
+PASS 320x568 tab 0 routed real mouse Close
+PASS 320x568 tab 1 one actual Close hotspot
+PASS 320x568 tab 1 Close hotspot in viewport
+PASS 320x568 tab 1 Close hotspot nonoverlap with other actual spots
+RECT 320x568 tab 1 close=[P: (232.0, 492.0), S: (78.0, 22.0)] viewport=(320.0, 568.0)
+PASS 320x568 tab 1 all actual spots disjoint
+PASS 320x568 tab 1 actual next tab hotspot
+PASS 320x568 tab 1 tab click hotspot in viewport
+PASS 320x568 tab 1 routed real tab click
+PASS 320x568 tab 1 stable Close hotspot
+PASS 320x568 tab 1 routed real mouse Close
+PASS 320x568 tab 2 one actual Close hotspot
+PASS 320x568 tab 2 Close hotspot in viewport
+PASS 320x568 tab 2 Close hotspot nonoverlap with other actual spots
+RECT 320x568 tab 2 close=[P: (232.0, 492.0), S: (78.0, 22.0)] viewport=(320.0, 568.0)
+PASS 320x568 tab 2 all actual spots disjoint
+PASS 320x568 tab 2 actual next tab hotspot
+PASS 320x568 tab 2 tab click hotspot in viewport
+PASS 320x568 tab 2 routed real tab click
+PASS 320x568 tab 2 stable Close hotspot
+PASS 320x568 tab 2 routed real mouse Close
+PASS 320x568 tab 3 one actual Close hotspot
+PASS 320x568 tab 3 Close hotspot in viewport
+PASS 320x568 tab 3 Close hotspot nonoverlap with other actual spots
+RECT 320x568 tab 3 close=[P: (232.0, 492.0), S: (78.0, 22.0)] viewport=(320.0, 568.0)
+PASS 320x568 tab 3 all actual spots disjoint
+PASS 320x568 tab 3 actual next tab hotspot
+PASS 320x568 tab 3 tab click hotspot in viewport
+PASS 320x568 tab 3 routed real tab click
+PASS 320x568 tab 3 stable Close hotspot
+PASS 320x568 tab 3 routed real mouse Close
+PASS 390x844 tab 0 one actual Close hotspot
+PASS 390x844 tab 0 Close hotspot in viewport
+PASS 390x844 tab 0 Close hotspot nonoverlap with other actual spots
+RECT 390x844 tab 0 close=[P: (302.0, 670.0), S: (78.0, 22.0)] viewport=(390.0, 844.0)
+PASS 390x844 tab 0 all actual spots disjoint
+PASS 390x844 tab 0 actual next tab hotspot
+PASS 390x844 tab 0 tab click hotspot in viewport
+PASS 390x844 tab 0 routed real tab click
+PASS 390x844 tab 0 stable Close hotspot
+PASS 390x844 tab 0 routed real mouse Close
+PASS 390x844 tab 1 one actual Close hotspot
+PASS 390x844 tab 1 Close hotspot in viewport
+PASS 390x844 tab 1 Close hotspot nonoverlap with other actual spots
+RECT 390x844 tab 1 close=[P: (302.0, 670.0), S: (78.0, 22.0)] viewport=(390.0, 844.0)
+PASS 390x844 tab 1 all actual spots disjoint
+PASS 390x844 tab 1 actual next tab hotspot
+PASS 390x844 tab 1 tab click hotspot in viewport
+PASS 390x844 tab 1 routed real tab click
+PASS 390x844 tab 1 stable Close hotspot
+PASS 390x844 tab 1 routed real mouse Close
+PASS 390x844 tab 2 one actual Close hotspot
+PASS 390x844 tab 2 Close hotspot in viewport
+PASS 390x844 tab 2 Close hotspot nonoverlap with other actual spots
+RECT 390x844 tab 2 close=[P: (302.0, 670.0), S: (78.0, 22.0)] viewport=(390.0, 844.0)
+PASS 390x844 tab 2 all actual spots disjoint
+PASS 390x844 tab 2 actual next tab hotspot
+PASS 390x844 tab 2 tab click hotspot in viewport
+PASS 390x844 tab 2 routed real tab click
+PASS 390x844 tab 2 stable Close hotspot
+PASS 390x844 tab 2 routed real mouse Close
+PASS 390x844 tab 3 one actual Close hotspot
+PASS 390x844 tab 3 Close hotspot in viewport
+PASS 390x844 tab 3 Close hotspot nonoverlap with other actual spots
+RECT 390x844 tab 3 close=[P: (302.0, 670.0), S: (78.0, 22.0)] viewport=(390.0, 844.0)
+PASS 390x844 tab 3 all actual spots disjoint
+PASS 390x844 tab 3 actual next tab hotspot
+PASS 390x844 tab 3 tab click hotspot in viewport
+PASS 390x844 tab 3 routed real tab click
+PASS 390x844 tab 3 stable Close hotspot
+PASS 390x844 tab 3 routed real mouse Close
+PASS no inventory or quest mutation
+PASS all eight actual Close and tab mouse paths
+RESULT pad_close_compact failed=0 holds=0 actual_closes=8 actual_tabs=8

@@ -1,0 +1,10 @@
+PASS archived Roundhouse environment
+PASS screenshots match budget evidence
+PASS warm bounce on the doorway mannequin
+PASS four paired GI views
+PASS tactical overlay captured separately
+PASS visible GI difference
+PASS draw call limit
+PASS triangle limit
+PASS 6 GB working-set limit
+PASS compressed material maps at most 2K

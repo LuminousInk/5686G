@@ -1,0 +1,13 @@
+mesh 0 source_global_identity_maxerr 2.220446049250313e-16 art_world_position_maxerr 3.209238430557093e-17
+mesh 1 source_global_identity_maxerr 2.220446049250313e-16 art_world_position_maxerr 3.2959746043559335e-17
+mesh 2 source_global_identity_maxerr 2.220446049250313e-16 art_world_position_maxerr 2.7755575615628914e-17
+mesh 3 source_global_identity_maxerr 2.220446049250313e-16 art_world_position_maxerr 3.642919299551295e-17
+mesh 4 source_global_identity_maxerr 2.220446049250313e-16 art_world_position_maxerr 4.85722573273506e-17
+mesh 5 source_global_identity_maxerr 2.220446049250313e-16 art_world_position_maxerr 2.7755575615628914e-17
+vertices 30490 all_accessor_values_exact True worst_art_position_error_m 4.85722573273506e-17 pass True
+material {'name': 'UDIM_1001', 'alphaMode': 'BLEND', 'factor_alpha': 1, 'mode': 'RGB', 'size': (4096, 4096), 'alpha_extrema': None, 'palette_transparency': False}
+material {'name': 'UDIM_1002', 'alphaMode': 'OPAQUE', 'factor_alpha': 1, 'mode': 'RGB', 'size': (4096, 4096), 'alpha_extrema': None, 'palette_transparency': False}
+material {'name': 'UDIM_1003', 'alphaMode': 'OPAQUE', 'factor_alpha': 1, 'mode': 'RGB', 'size': (4096, 4096), 'alpha_extrema': None, 'palette_transparency': False}
+material {'name': 'UDIM_1004', 'alphaMode': 'OPAQUE', 'factor_alpha': 1, 'mode': 'RGB', 'size': (4096, 4096), 'alpha_extrema': None, 'palette_transparency': False}
+material {'name': 'UDIM_1005', 'alphaMode': 'OPAQUE', 'factor_alpha': 1, 'mode': 'RGB', 'size': (4096, 4096), 'alpha_extrema': None, 'palette_transparency': False}
+material {'name': 'UDIM_1006', 'alphaMode': 'OPAQUE', 'factor_alpha': 1, 'mode': 'RGB', 'size': (4096, 4096), 'alpha_extrema': None, 'palette_transparency': False}

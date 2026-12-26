@@ -1,0 +1,4242 @@
+diff --git a/.gitignore b/.gitignore
+index c2945c3..951b2f4 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -8,3 +8,5 @@ artifacts/phase3/
+ /artifacts/visuals/
+ 
+ /src/assets/archive/
++
++/.cache/world-intake/
+diff --git a/README.md b/README.md
+index e3ec1f6..58dfddc 100644
+--- a/README.md
++++ b/README.md
+@@ -24,8 +24,9 @@ Edit the yard plan in `content/zones/roundhouse_greybox.json`. Each route uses a
+ 
+ | Action | Input |
+ | --- | --- |
+-| Shoot Ember, reload, eat food | Left click, R, H |
+-| Open or close Field Pad, change tab | Tab, Q or E |
++| Shoot, aim, reload, eat food | Left click, right click, R, H |
++| Open or close Field Pad, change tab | Tab, Q or E. Arrows or the mouse choose a row and Enter uses it. |
++| Pause and see every control | Escape |
+ | Scrap collected kits, eat, drink in Field Pad | X, H, J |
+ | Talk, loot, read the tag or inspect the exit | Aim and press E |
+ | Choose a reply or review a trade | Number keys, repeat the same number to confirm a trade. Escape closes the conversation. |
+@@ -100,7 +101,28 @@ Use `bash tools/verify.sh` to check the committed budget evidence, material impo
+ 
+ The [archive](https://github.com/LuminousInk/Lone-Star-Asset-Archive) at ee10e1e is a research catalog. Its 357 entries include provider links and metadata. The scanned tree contains no approved runtime binaries. The grade counts and empty ready list in `content/assets/archive_manifest.json` describe that revision. Preview URLs are never runtime inputs.
+ 
+-Place approved files under the ignored `src/archive/` paths listed in the manifest and run `godot --headless --path src --import`. Keep meshes in metres. Weapons need a MuzzlePoint node, and the turret needs nested YawPivot and PitchPivot nodes. Use a mono WAV for each sound slot. Missing imports keep primitive geometry and silent cues. The buggy, junk and metal slots reserve locations for their respective consumers. Document provenance and license before adopting a file.
++Place approved files under the ignored `src/archive/` paths listed in the manifest and run `godot --headless --path src --import`. Keep meshes in metres. Weapons need a MuzzlePoint node, and the turret needs nested YawPivot and PitchPivot nodes. Use a mono WAV for each sound slot. Missing models keep primitive geometry. Missing gunshot, reload and hit sounds use short synthesized cues. The buggy, junk and metal slots reserve locations for their respective consumers. Document provenance and license before adopting a file.
++
++### First-person weapon and interface assets
++
++These files stay on your machine under the ignored `src/archive/`. Never commit them: this repository is public. Without them the game still runs with its primitive weapon, no hands and Godot's default font.
++
++```sh
++python tools/asset-pipeline/prepare_aer9.py path/to/aer9.glb
++python tools/asset-pipeline/prepare_handcraft.py
++python tools/asset-pipeline/prepare_terminal_font.py
++godot --headless --path src --import
++```
++
++| Asset | Credit | License |
++| --- | --- | --- |
++| Ember rifle (fan-made AER9) | [Sergey Khanin](https://sketchfab.com/3d-models/aer9-laser-rifle-c3a088b9968a44ac99fedc1d092d8cf9), as recorded in the source file | CC BY 4.0 |
++| Hands | [Handcraft](https://github.com/kevintngo/handcraft) by kevintngo | MIT |
++| Interface font | Share Tech Mono by Carrois Apostrophe | SIL OFL 1.1 |
++
++For the laser shot, place a mono WAV at `src/archive/sfx/combat.gunshot.wav`. The demo uses a CC0 recording by Lentikula.
++
++`tools/fps_demo.gd` plays a short range session through real input events. Record it with `xvfb-run godot --path src --resolution 1280x720 --fixed-fps 30 --write-movie clip.avi -s "$PWD/tools/fps_demo.gd"`.
+ 
+ ### Progression and conversations
+ 
+diff --git a/RESOURCE_INDEX.md b/RESOURCE_INDEX.md
+index 26b1bd6..9402f6e 100644
+--- a/RESOURCE_INDEX.md
++++ b/RESOURCE_INDEX.md
+@@ -14,6 +14,8 @@ Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) an
+ | Meshes, collisions and lighting | `src/runtime_loader.gd` |
+ | Jolt movement and step-up | `src/gameplay/fps_controller.gd` |
+ | Keyboard and mouse bindings | `src/gameplay/player_input.gd` |
++| First-person rifle, hands and recoil | `src/gameplay/viewmodel.gd`, `src/gameplay/held_hands.gd`, `src/gameplay/armory.gd` |
++| HUD, Field Pad, barter and pause screens | `src/gameplay/hud.gd`, `src/gameplay/hud_art.gd`, `src/gameplay/pad_screen.gd`, `src/gameplay/pad_ink.gd`, `src/gameplay/pad_pages.gd` |
+ | Gameplay state interfaces | `src/core/save_manager.gd`, `src/core/inventory_state.gd`, `src/core/quest_engine.gd` |
+ | Humanoid GLBs, AI and Jolt reactions | `docs/TRIPO_NPC_IMPORT.md`, `src/actors/brain.gd`, `src/actors/humanoid.gd` |
+ | Schema validation | `tools/validate.py`, `tools/schemas/zone.json` |
+diff --git a/content/assets/archive_manifest.json b/content/assets/archive_manifest.json
+index a60d2d0..19d714e 100644
+--- a/content/assets/archive_manifest.json
++++ b/content/assets/archive_manifest.json
+@@ -7983,9 +7983,9 @@
+       "source_url": "https://polyhaven.com/a/old_tyre",
+       "kind": "prop",
+       "size": [
+-        0.7,
+-        0.25,
+-        0.7
++        0.6,
++        0.165,
++        0.6
+       ]
+     },
+     "LS-55348C0313": {
+@@ -8037,7 +8037,11 @@
+       "provider_id": "polyhaven:circuit_board",
+       "source_url": "https://polyhaven.com/a/circuit_board",
+       "kind": "reference_or_unknown",
+-      "size": []
++      "size": [
++        0.414,
++        0.073,
++        0.398
++      ]
+     },
+     "LS-73B535805C": {
+       "tier": "C",
+@@ -8056,9 +8060,9 @@
+       "source_url": "https://polyhaven.com/a/plastic_bottle_gallon",
+       "kind": "prop",
+       "size": [
+-        0.17,
+-        0.3,
+-        0.17
++        0.176,
++        0.275,
++        0.131
+       ]
+     },
+     "LS-C0299F7034": {
+diff --git a/content/dialogue/yard.dialogue b/content/dialogue/yard.dialogue
+index 7563cdb..fe1327b 100644
+--- a/content/dialogue/yard.dialogue
++++ b/content/dialogue/yard.dialogue
+@@ -9,6 +9,7 @@ Dealer: You can learn a lot from a man by what he won't put on the table.
+ Ticket: Keep those barricades clear of the railheads.
+ - [Lead Slinger] Show me a firing position. [if has_lead] => tower
+ - What about the crossing? => crossing
++- Where can I salvage supplies? => supplies
+ - Leave => END
+ 
+ ~ tower
+@@ -30,3 +31,7 @@ Dealer: Watch the water tower. First one through there can flank the bridge.
+ ~ tension
+ Dealer: Lone Star wants a dependable rail line. Roundhouse wants a roof that isn't owned by a freight charter.
+ => END
++
++~ supplies
++Ticket: Try Belton for metal and water, Round Rock for food, Gruene for wood, Nuk-ee's for rubber, and Comanche Peak for circuitry.
++=> END
+diff --git a/content/quests/act1_quests.json b/content/quests/act1_quests.json
+index 7ad3b82..b6e6848 100644
+--- a/content/quests/act1_quests.json
++++ b/content/quests/act1_quests.json
+@@ -37,7 +37,7 @@
+         },
+         {
+           "id": "report",
+-          "objective": "Return to Ticket with the maintenance tag."
++          "objective": "Return to Ticket and report No. 6's status."
+         },
+         {
+           "id": "clinic_priority",
+diff --git a/content/zones/belton.json b/content/zones/belton.json
+index aa3f8d4..bea21b8 100644
+--- a/content/zones/belton.json
++++ b/content/zones/belton.json
+@@ -280,9 +280,9 @@
+       "fallback_greybox": {
+         "shape": "box",
+         "size": [
+-          0.17,
+-          0.3,
+-          0.17
++          0.176,
++          0.275,
++          0.131
+         ],
+         "color": "#72aabe",
+         "bottom_at_local_y0": true,
+diff --git a/content/zones/boneyard.json b/content/zones/boneyard.json
+index 609bfc4..8d26cb7 100644
+--- a/content/zones/boneyard.json
++++ b/content/zones/boneyard.json
+@@ -6,9 +6,9 @@
+     0
+   ],
+   "vehicle_spawn": [
+-    27,
++    29,
+     0.8,
+-    35
++    32
+   ],
+   "hooks": [
+     "Randy",
+diff --git a/content/zones/comanche_peak.json b/content/zones/comanche_peak.json
+index 8359f3f..3823a52 100644
+--- a/content/zones/comanche_peak.json
++++ b/content/zones/comanche_peak.json
+@@ -249,9 +249,9 @@
+       "fallback_greybox": {
+         "shape": "box",
+         "size": [
+-          0.42,
+-          0.3,
+-          0.4
++          0.414,
++          0.073,
++          0.398
+         ],
+         "color": "#778680",
+         "bottom_at_local_y0": true,
+diff --git a/content/zones/mart.json b/content/zones/mart.json
+index a80e669..d7b07f5 100644
+--- a/content/zones/mart.json
++++ b/content/zones/mart.json
+@@ -353,9 +353,9 @@
+       "fallback_greybox": {
+         "shape": "box",
+         "size": [
+-          0.17,
+-          0.3,
+-          0.17
++          0.176,
++          0.275,
++          0.131
+         ],
+         "color": "#72aabe",
+         "bottom_at_local_y0": true,
+diff --git a/content/zones/nukees.json b/content/zones/nukees.json
+index 6167c35..52377a3 100644
+--- a/content/zones/nukees.json
++++ b/content/zones/nukees.json
+@@ -4499,9 +4499,9 @@
+       },
+       "fallback_greybox": {
+         "size": [
+-          0.7,
+-          0.25,
+-          0.7
++          0.6,
++          0.165,
++          0.6
+         ],
+         "color": "#774e31",
+         "label": "rubber",
+diff --git a/content/zones/sector_index.json b/content/zones/sector_index.json
+index edd12d1..196a664 100644
+--- a/content/zones/sector_index.json
++++ b/content/zones/sector_index.json
+@@ -8,9 +8,9 @@
+       ],
+       "title": "Brazos Boneyard",
+       "vehicle_spawn": [
+-        27,
++        29,
+         0.8,
+-        35
++        32
+       ]
+     },
+     {
+diff --git a/docs/FPS_POLISH_WORKPLAN.md b/docs/FPS_POLISH_WORKPLAN.md
+new file mode 100644
+index 0000000..8b07ebe
+--- /dev/null
++++ b/docs/FPS_POLISH_WORKPLAN.md
+@@ -0,0 +1,21 @@
++# Lone Star — playable FPS and UI polish workplan
++Base source reviewed: `30c99e0a0e585363a24f3c81d90780157f6286e4`. Codex owns ongoing AAA world rendering; keep its branch read-only from Dot. Separate review branch, no binaries, no new paid services. The purpose is a comprehensible Fallout-like FPS, not new interconnected subsystems.
++
++## What works already
++- Gate 3 integrates five fictional arsenal entries (Ember, Rattler, Sundog, Arcwell, Zenith), 1–5 equip, LMB fire, RMB ADS, R reload, reserve and magazine persistence, hit-confirm, audiovisual fallback, perk/mod effects, workbench and shared ammo. Existing data schemas and all five archive paths pass source validation. All five are intentionally accessible; no invented ownership gates or new resource taxonomy.
++- Existing HUD displays HP/AP, ammo, caps, compass, context prompts and wave counts; Field Pad inventory/resources/perks/quests. Gate 7 local baseline 156/156; source relay imported PBR/bench separately, no live firearm visuals proven.
++- Current integration tests invoke real methods but headless loader skips the Controls input node, so keyboard/mouse routing and screen polish are not proven. All five weapon model slots remain primitive fallbacks.
++
++## Ordered implementation
++| Gate | Priority | Work and acceptance |
++|---|---|---|
++| F0 | P0 **this branch** | Clear ADS when map, workbench, modal, pause, build or driving blocks input; mouse release cannot latch aim. Equip confirmation, empty/low-AP/full-mag/no-reserve status, successful reload notice; compact ammo/HUD and current magazine/reserve in Field Pad. One lean extension to current combat test: actual armory context guard and state/HUD feedback, existing 156 pass, schema validity, no hidden ammo mutation. |
++| F1 | P0 next | Desktop first-person playtest: click, rapid clicks, release, reload, 1–5, mode boundaries, capture actual ordinary gameplay shots. Consider hold-to-fire/accessibility or a short press buffer only with a clear input contract and distinct acceptance; do not silently change cadence, damage or balance. One end-to-end input route test, no test theater. |
++| F2 | P1 | Readable, responsive HUD/panel; focused Field Pad loadout preview/selection, quick inventory feedback and current quest objective. Actual 1280×720 and narrow 320/390 views, no text overlap or reticle behind modal, preserve existing UI actions. |
++| F3 | P1 | Actual licensed, original fictional game-art mesh and audio canaries; separate debug world first, preserve existing VisualRoot and MuzzlePoint fallback. Verify source/rights, actual triangles, texture ceiling, bounds, game-camera readability and import. No Grade A originals currently verified; no proprietary asset acquisition or raw binary Git bloat. |
++| F4 | P1 | Enemy responses, impact clarity, late-wave 5–8 terminal lifecycle and actual save/reload; tune game feedback based on witnessed play, not speculative stats. |
++| F5 | P0 parallel risk | Parked vehicle off-stream persistence remains a source-confirmed risk on latest relief.v1. Codex should prove remote parking → travel → cold load and safe rejection without overwrite before expanding playable I-35 POIs. No route changes in FPS patch. |
++| F6 | P2 after locks | Coherent Waco salvage yard and other six reviewed locations, native art import plus budgets; existing V0 runner intake/renderer must pass first. Finish Act I dealer/scout and location rewards using the six resources only. |
++
++## Explicit acceptance and guardrails
++`python tools/validate.py`, `bash tools/verify.sh` on original pinned Godot 4.6. Existing tests retained; added 2 combat assertions; real manual desktop check is still required because Controls omitted in native headless. Run existing `bash tools/render_qa.sh` for visual proof, with a narrow HUD capture as appropriate. Keep each GDScript under 300 lines; no changes to world placement, rendering, project config, weapon data, save format, economy or current Codex branch. This is a proposal branch, not an auto-merge. Mark status only after exact CI SHA passes.
+diff --git a/docs/assets/LS-4B89632273-native-receipt.json b/docs/assets/LS-4B89632273-native-receipt.json
+new file mode 100644
+index 0000000..1b3a5f9
+--- /dev/null
++++ b/docs/assets/LS-4B89632273-native-receipt.json
+@@ -0,0 +1,158 @@
++{
++  "actual_visual_screenshot": false,
++  "engine": {
++    "build": "official",
++    "hash": "89cea143987d564363e15d207438530651d943ac",
++    "hex": 263680,
++    "major": 4,
++    "minor": 6,
++    "patch": 0,
++    "status": "stable",
++    "string": "4.6-stable (official)",
++    "timestamp": 0
++  },
++  "failures": [],
++  "fallback_dimensions_m": [
++    0.600000023841858,
++    0.165000006556511,
++    0.600000023841858
++  ],
++  "instances": [
++    {
++      "axis_error_m": [
++        0.0,
++        0.0000000149011611938477,
++        0.0
++      ],
++      "baseline_collider": {
++        "position": [
++          0.0,
++          0.0825000032782555,
++          0.0
++        ],
++        "scale": [
++          1.0,
++          1.0,
++          1.0
++        ],
++        "size": [
++          0.600000023841858,
++          0.165000006556511,
++          0.600000023841858
++        ],
++        "type": "BoxShape3D",
++        "yaw": 0.0
++      },
++      "candidate_collider": {
++        "position": [
++          0.0,
++          0.0825000032782555,
++          0.0
++        ],
++        "scale": [
++          1.0,
++          1.0,
++          1.0
++        ],
++        "size": [
++          0.600000023841858,
++          0.165000006556511,
++          0.600000023841858
++        ],
++        "type": "BoxShape3D",
++        "yaw": 0.0
++      },
++      "center": [
++        0.0,
++        0.0825003236532211,
++        0.0
++      ],
++      "instance_id": "nukees_rubber",
++      "materials": [
++        {
++          "class": "StandardMaterial3D",
++          "name": "old_tyre"
++        }
++      ],
++      "max": [
++        0.300000011920929,
++        0.165000319480896,
++        0.300000011920929
++      ],
++      "mesh_instances": 1,
++      "min": [
++        -0.300000011920929,
++        0.000000327825546264648,
++        -0.300000011920929
++      ],
++      "size": [
++        0.600000023841858,
++        0.16499999165535,
++        0.600000023841858
++      ],
++      "surfaces": 1,
++      "textures": [
++        {
++          "bindings": [
++            {
++              "material": "old_tyre",
++              "property": "albedo_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        },
++        {
++          "bindings": [
++            {
++              "material": "old_tyre",
++              "property": "metallic_texture"
++            },
++            {
++              "material": "old_tyre",
++              "property": "roughness_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        },
++        {
++          "bindings": [
++            {
++              "material": "old_tyre",
++              "property": "normal_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        }
++      ],
++      "triangles": 2880
++    }
++  ],
++  "max_axis_error_m": [
++    0.0199999995529652,
++    0.0299999993294477,
++    0.0199999995529652
++  ],
++  "no_auto_scale": true,
++  "production_adoption": false,
++  "slot": "LS-4B89632273",
++  "source_sha256": "94ff1c3ab2a04cc72a4d463bbe17ae05a2a561060ef9dc8a98bfe7f4626eae75",
++  "status": "PASS_NATIVE_LOCAL_IMPORT_COLLIDER_FIT_ONLY"
++}
+\ No newline at end of file
+diff --git a/docs/assets/LS-6112B4C1B4-native-receipt.json b/docs/assets/LS-6112B4C1B4-native-receipt.json
+new file mode 100644
+index 0000000..53d35a6
+--- /dev/null
++++ b/docs/assets/LS-6112B4C1B4-native-receipt.json
+@@ -0,0 +1,284 @@
++{
++  "actual_visual_screenshot": false,
++  "engine": {
++    "build": "official",
++    "hash": "89cea143987d564363e15d207438530651d943ac",
++    "hex": 263680,
++    "major": 4,
++    "minor": 6,
++    "patch": 0,
++    "status": "stable",
++    "string": "4.6-stable (official)",
++    "timestamp": 0
++  },
++  "failures": [],
++  "fallback_dimensions_m": [
++    0.175999999046326,
++    0.275000005960464,
++    0.130999997258186
++  ],
++  "instances": [
++    {
++      "axis_error_m": [
++        0.0097196102142334,
++        0.000507265329360962,
++        0.00464873015880585
++      ],
++      "baseline_collider": {
++        "position": [
++          0.0,
++          0.137500002980232,
++          0.0
++        ],
++        "scale": [
++          1.0,
++          1.0,
++          1.0
++        ],
++        "size": [
++          0.175999999046326,
++          0.275000005960464,
++          0.130999997258186
++        ],
++        "type": "BoxShape3D",
++        "yaw": 0.0
++      },
++      "candidate_collider": {
++        "position": [
++          0.0,
++          0.137500002980232,
++          0.0
++        ],
++        "scale": [
++          1.0,
++          1.0,
++          1.0
++        ],
++        "size": [
++          0.175999999046326,
++          0.275000005960464,
++          0.130999997258186
++        ],
++        "type": "BoxShape3D",
++        "yaw": 0.0
++      },
++      "center": [
++        -0.00471010059118271,
++        0.137121334671974,
++        -0.00186818093061447
++      ],
++      "instance_id": "belton_water_07",
++      "materials": [
++        {
++          "class": "StandardMaterial3D",
++          "name": "plastic_bottle_gallon"
++        }
++      ],
++      "max": [
++        0.0784300938248634,
++        0.274367719888687,
++        0.0613074526190758
++      ],
++      "mesh_instances": 1,
++      "min": [
++        -0.0878502950072289,
++        -0.000125031219795346,
++        -0.0650438144803047
++      ],
++      "size": [
++        0.166280388832092,
++        0.274492740631104,
++        0.12635126709938
++      ],
++      "surfaces": 1,
++      "textures": [
++        {
++          "bindings": [
++            {
++              "material": "plastic_bottle_gallon",
++              "property": "albedo_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        },
++        {
++          "bindings": [
++            {
++              "material": "plastic_bottle_gallon",
++              "property": "metallic_texture"
++            },
++            {
++              "material": "plastic_bottle_gallon",
++              "property": "roughness_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        },
++        {
++          "bindings": [
++            {
++              "material": "plastic_bottle_gallon",
++              "property": "normal_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        }
++      ],
++      "triangles": 13728
++    },
++    {
++      "axis_error_m": [
++        0.0097196102142334,
++        0.000507265329360962,
++        0.00464873015880585
++      ],
++      "baseline_collider": {
++        "position": [
++          0.0,
++          0.137500002980232,
++          0.0
++        ],
++        "scale": [
++          1.0,
++          1.0,
++          1.0
++        ],
++        "size": [
++          0.175999999046326,
++          0.275000005960464,
++          0.130999997258186
++        ],
++        "type": "BoxShape3D",
++        "yaw": 0.0
++      },
++      "candidate_collider": {
++        "position": [
++          0.0,
++          0.137500002980232,
++          0.0
++        ],
++        "scale": [
++          1.0,
++          1.0,
++          1.0
++        ],
++        "size": [
++          0.175999999046326,
++          0.275000005960464,
++          0.130999997258186
++        ],
++        "type": "BoxShape3D",
++        "yaw": 0.0
++      },
++      "center": [
++        -0.00471010059118271,
++        0.137121334671974,
++        -0.00186818093061447
++      ],
++      "instance_id": "mart_water_09",
++      "materials": [
++        {
++          "class": "StandardMaterial3D",
++          "name": "plastic_bottle_gallon"
++        }
++      ],
++      "max": [
++        0.0784300938248634,
++        0.274367719888687,
++        0.0613074526190758
++      ],
++      "mesh_instances": 1,
++      "min": [
++        -0.0878502950072289,
++        -0.000125031219795346,
++        -0.0650438144803047
++      ],
++      "size": [
++        0.166280388832092,
++        0.274492740631104,
++        0.12635126709938
++      ],
++      "surfaces": 1,
++      "textures": [
++        {
++          "bindings": [
++            {
++              "material": "plastic_bottle_gallon",
++              "property": "albedo_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        },
++        {
++          "bindings": [
++            {
++              "material": "plastic_bottle_gallon",
++              "property": "metallic_texture"
++            },
++            {
++              "material": "plastic_bottle_gallon",
++              "property": "roughness_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        },
++        {
++          "bindings": [
++            {
++              "material": "plastic_bottle_gallon",
++              "property": "normal_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        }
++      ],
++      "triangles": 13728
++    }
++  ],
++  "max_axis_error_m": [
++    0.0199999995529652,
++    0.0299999993294477,
++    0.0199999995529652
++  ],
++  "no_auto_scale": true,
++  "production_adoption": false,
++  "slot": "LS-6112B4C1B4",
++  "source_sha256": "7bc2d66669883938606a29c165760f409232f7c8cde566d33db42ef56d811bce",
++  "status": "PASS_NATIVE_LOCAL_IMPORT_COLLIDER_FIT_ONLY"
++}
+\ No newline at end of file
+diff --git a/docs/assets/LS-7E904C6F73-native-receipt.json b/docs/assets/LS-7E904C6F73-native-receipt.json
+new file mode 100644
+index 0000000..8218bfb
+--- /dev/null
++++ b/docs/assets/LS-7E904C6F73-native-receipt.json
+@@ -0,0 +1,189 @@
++{
++  "actual_visual_screenshot": false,
++  "engine": {
++    "build": "official",
++    "hash": "89cea143987d564363e15d207438530651d943ac",
++    "hex": 263680,
++    "major": 4,
++    "minor": 6,
++    "patch": 0,
++    "status": "stable",
++    "string": "4.6-stable (official)",
++    "timestamp": 0
++  },
++  "failures": [],
++  "fallback_dimensions_m": [
++    0.414000004529953,
++    0.0729999989271164,
++    0.398000001907349
++  ],
++  "instances": [
++    {
++      "axis_error_m": [
++        0.0104941427707672,
++        0.00529589504003525,
++        0.000615566968917847
++      ],
++      "baseline_collider": {
++        "position": [
++          0.0,
++          0.0364999994635582,
++          0.0
++        ],
++        "scale": [
++          1.0,
++          1.0,
++          1.0
++        ],
++        "size": [
++          0.414000004529953,
++          0.0729999989271164,
++          0.398000001907349
++        ],
++        "type": "BoxShape3D",
++        "yaw": 0.0
++      },
++      "candidate_collider": {
++        "position": [
++          0.0,
++          0.0364999994635582,
++          0.0
++        ],
++        "scale": [
++          1.0,
++          1.0,
++          1.0
++        ],
++        "size": [
++          0.414000004529953,
++          0.0729999989271164,
++          0.398000001907349
++        ],
++        "type": "BoxShape3D",
++        "yaw": 0.0
++      },
++      "center": [
++        -0.00486123561859131,
++        0.0331064276397228,
++        0.0000769942998886108
++      ],
++      "instance_id": "comanche_peak_circuitry_06",
++      "materials": [
++        {
++          "class": "StandardMaterial3D",
++          "name": "circuit_board"
++        },
++        {
++          "class": "StandardMaterial3D",
++          "name": "circuit_board"
++        }
++      ],
++      "max": [
++        0.196891695261002,
++        0.0722543746232986,
++        0.198769211769104
++      ],
++      "mesh_instances": 1,
++      "min": [
++        -0.206614166498184,
++        -0.006041519343853,
++        -0.198615223169327
++      ],
++      "size": [
++        0.403505861759186,
++        0.0782958939671516,
++        0.397384434938431
++      ],
++      "surfaces": 2,
++      "textures": [
++        {
++          "bindings": [
++            {
++              "material": "circuit_board",
++              "property": "albedo_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        },
++        {
++          "bindings": [
++            {
++              "material": "circuit_board",
++              "property": "metallic_texture"
++            },
++            {
++              "material": "circuit_board",
++              "property": "roughness_texture"
++            },
++            {
++              "material": "circuit_board",
++              "property": "metallic_texture"
++            },
++            {
++              "material": "circuit_board",
++              "property": "roughness_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        },
++        {
++          "bindings": [
++            {
++              "material": "circuit_board",
++              "property": "normal_texture"
++            },
++            {
++              "material": "circuit_board",
++              "property": "normal_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        },
++        {
++          "bindings": [
++            {
++              "material": "circuit_board",
++              "property": "albedo_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        }
++      ],
++      "triangles": 14430
++    }
++  ],
++  "max_axis_error_m": [
++    0.0199999995529652,
++    0.0299999993294477,
++    0.0199999995529652
++  ],
++  "no_auto_scale": true,
++  "production_adoption": false,
++  "slot": "LS-7E904C6F73",
++  "source_sha256": "012f9fa7d520661d7c12f5e337eee1fa9ed4f110a737a9c8297075816c711ca0",
++  "status": "PASS_NATIVE_LOCAL_IMPORT_COLLIDER_FIT_ONLY"
++}
+\ No newline at end of file
+diff --git a/docs/assets/WORLD_INTAKE.md b/docs/assets/WORLD_INTAKE.md
+new file mode 100644
+index 0000000..13510e2
+--- /dev/null
++++ b/docs/assets/WORLD_INTAKE.md
+@@ -0,0 +1,31 @@
++# Verified optional world intake
++
++First repeatable native-intake unit for two existing W5 location bindings: Belton `water_07` and Mart `water_09`. The asset intake began as W5 scenery; W6 uses these exact IDs as salvage interactables. The measured data correction changes collision envelopes and optional model registration, not resource amount, inventory rules, quest, route, spawn or gameplay verb. Actual W6 runtime tested four exact mounted placements using the player aim and interact path; all granted exactly one resource and stayed absent after a revisit. Asset is Rahul Chaudhary's Plastic Bottle Gallon, [Poly Haven](https://polyhaven.com/a/plastic_bottle_gallon), CC0 per [provider license](https://polyhaven.com/license). Source records and exact download hashes are in `tools/asset-pipeline/verified_world_intake.json`.
++
++```sh
++python tools/asset-pipeline/prepare_world_tagged_asset.py LS-6112B4C1B4
++```
++
++Downloads the exact five verified 1K source files into an ignored cache, packs original mesh and three JPEG texture byte streams into a deterministic 1,384,260-byte GLB (13,728 triangles). No geometry/scale/material modification. Output is ignored `src/assets/archive/LS-6112B4C1B4.glb`, exact SHA256 7bc2d66669883938606a29c165760f409232f7c8cde566d33db42ef56d811bce. The resolver already prioritizes this exact path; no code change needed. The raw cache is outside src under ignored .cache/world-intake. The actual optional GLB **is still included in render-evidence input hashing even though git ignores it**. Run intake in a disposable checkout for local review, or regenerate the real render evidence for an asset-enabled game build. Do not weaken or ignore the validation gate. This optional binary download does not belong in normal offline CI or git.
++
++Actual Godot 4.6 isolated import and both exact source resolver mounts: native dimensions approximately W0.16628 × H0.27449 × D0.12635 m; bottom offset -0.000125m, horizontal center within 2 cm; three actual decoded 1024px textures, one mesh/surface/material, no script/physics from the asset. Original fallback 0.17×0.30×0.17 was HOLD because depth differed 4.36 cm, outside the 2 cm fitting tolerance (no auto-fit).
++The proposed two data-only fallback boxes now conservatively enclose the actual model symmetrically (0.176×0.275×0.131m). This keeps original positions, IDs, tags, scales, yaw and collider type. Re-ran the exact resolver with candidate and no-asset fallback control; both pass geometry bounds and identical candidate collider relative to corrected fallback. See `LS-6112B4C1B4-native-receipt.json`. This is native resource/collider evidence, not in-world Forward+ screenshot, frame-rate or production adoption.
++
++## Reproduce isolated proof
++Copy exact candidate `src/world/asset_tag_resolver.gd`, the approved binding zone JSONs, `content/assets/archive_manifest.json` and `tools/asset-pipeline/verified_world_intake.json` into a new small Godot project preserving paths; place the approved GLB under `assets/archive/`. Copy `tools/asset-pipeline/verify_world_tagged_asset.gd` to its root. Run the raw validator on exact GLB and SHA, then Godot 4.6 headless import and the native script with approved LS tag and report path as user args: `godot --headless --path . --script res://verify_world_tagged_asset.gd -- LS-6112B4C1B4 /absolute/path/report.json`. No simulation, render workflow or permanent test suite changes. Before adopting, visually review one actual affected location and keep optional asset cache out of repository.
++
++## Circuit Board: Comanche Peak
++
++Benny Weimer’s [Poly Haven Circuit Board](https://polyhaven.com/a/circuit_board), CC0, tag `LS-7E904C6F73`, one binding `comanche_peak_circuitry_06`. Exact 4,142,884-byte deterministic GLB, 14,430 native triangles, one mesh/two surfaces, four decoded 1024px texture objects (three original image files). Native bounds W0.40351 × H0.07830 × D0.39738 m, bottom −0.00604m. The candidate fallback envelope 0.414 × 0.073 × 0.398 m conservatively covers the visible extent above ground, within the frozen fitting tolerance; the same fallback collider is used with and without the visual. Original fallback height 0.30m was rejected. See the exact local import receipt. Use the same packer and fixture with tag LS-7E904C6F73.
++
++## Shared-tag safety gate
++
++W5 authored 499 explicit tagged placements across 66 unique LS tags. Exact W6 d925eb85 has 501 placements, 68 unique tags, and 30 mixed groups; the three approved scopes total four placements. A shared filename must never be installed for a mixed or partially reviewed group (for example LS-2DD25CEA6B has 71 placements spanning unrelated visual classes). The packer now audits all authored sector bindings before download or write; it requires exact approved IDs and homogeneous semantics, path and fallback envelope. Run `python tools/asset-pipeline/audit_world_tag_bindings.py` for the current authored sector audit. Roadside runtime-generated tags are outside this audit and are not eligible for these two approved entries.
++
++## Nuk-ee’s tire: explicit one-asset art orientation
++
++The W6 rubber salvage item `nukees_rubber` uses exact CC0 Poly Haven [Old Tyre](https://polyhaven.com/a/old_tyre), creator MP, tag LS-4B89632273. The original packed GLB is upright and center-origin; native HOLD on the existing flat slot. The approved isolated candidate appends only one explicit orientation root (+90 degrees X, translation +0.082237 m Y), no scale, source binary and every unrelated JSON field byte/structurally unchanged. Native local bounds 0.600000 × 0.165000 × 0.600000 m, bottom at 0.000000328 m, 2,880 triangles, 1K textures. Measured fallback .60 × .165 × .60 and optional exact archive reference updated; stable ID, placement and resource rules retained. Raw source SHA 1c8761858fa991bc0a3019633179f0230fbfe85b9eed24579fa8e511ea0f4831, exact wrapper SHA 94ff1c3ab2a04cc72a4d463bbe17ae05a2a561060ef9dc8a98bfe7f4626eae75.
++
++The packer accepts only that exact code-pinned art policy, source and derivative hash, rejects arbitrary transforms, altered policy/record and wrong source, and preserves existing files on mismatch. Existing water/PCB output bytes are identical to W5. Native W6 rubber aim/interact passed with the other three exact mounted models: +1 resource, repeat denied, durable ID, absent on stream-away/revisit. Native not visual; no Forward+ or physical GPU proof. Optional binary/cache remains ignored.
++
++**W6 gate:** asset data changes alter renderer evidence input hashing. The source-only overlay correctly fails the old input hash; apply on the current owner checkout, rerender actual baseline and world views, then run verify. No stale evidence bypass or binary commit.
+diff --git a/src/gameplay/armory.gd b/src/gameplay/armory.gd
+index 36473c0..ba20e18 100644
+--- a/src/gameplay/armory.gd
++++ b/src/gameplay/armory.gd
+@@ -12,9 +12,8 @@ var clips := {}
+ var upgrades := {}
+ var aiming := false
+ var kick := 0.0
+-var view: Node3D
+-var muzzle: Node3D
+-var flash: OmniLight3D
++var zoom := 78.0
++var view := Viewmodel.new()
+ var sparks := []
+ var marks := []
+ var cursor := 0
+@@ -28,7 +27,10 @@ func _ready() -> void:
+ 	for spec in weapons:
+ 		upgrades[spec.id] = []
+ 		clips[spec.id] = 0
+-	view = Visuals.pivot(game.player.camera,"WeaponView")
++	view.setup(game)
++	game.player.camera.add_child(view)
++	# The shared lens only drives depth of field. Keep held weapons in focus.
++	game.get_parent().lighting.exposure.frustum_focal_length = 4
+ 	equip(0)
+ 	var zone = game.get_parent()
+ 	var top := BoxMesh.new()
+@@ -67,23 +69,12 @@ func _ready() -> void:
+ func equip(index: int) -> bool:
+ 	if index<0 or index>=weapons.size():
+ 		return false
++	var changed: bool = game.weapon.id!=weapons[index].id
+ 	clips[game.weapon.id] = game.rounds
+ 	game.weapon = weapons[index]
+ 	game.rounds = clips[game.weapon.id]
+-	for child in view.get_children():
+-		child.free()
+-	var root := Visuals.pivot(view,"VisualRoot")
+-	if not Visuals.mount(root,game.weapon,["MuzzlePoint"]):
+-		game.yard.block(root,Vector3(.065,.08,.35+index*.05),Vector3.ZERO,Color("483f36"))
+-		game.yard.block(root,Vector3(.05,.08,.08),Vector3(0,-.075,.09),Color("90593c"))
+-		Visuals.pivot(root,"MuzzlePoint",Vector3(0,0,-.2-index*.025))
+-	muzzle = root.find_child("MuzzlePoint",true,false)
+-	flash = OmniLight3D.new()
+-	flash.light_color = Color("ffb364")
+-	flash.omni_range = 3
+-	flash.light_energy = 0
+-	muzzle.add_child(flash)
+-	view.position = Vector3(.22,-.2,-.35)
++	aiming = aiming and not changed
++	view.show_weapon(index,changed)
+ 	return true
+ 
+ 
+@@ -98,13 +89,7 @@ func capacity() -> int:
+ func open() -> void:
+ 	active = true
+ 	game.conversation.focus(bench)
+-	var lines := PackedStringArray(["WORKBENCH    /    "+game.weapon.name,"Damage %d    Magazine %d" % [game.gun_damage(),capacity()]])
+-	for id in MODS:
+-		var cost := PackedStringArray()
+-		for key in MODS[id]:
+-			cost.append("%d %s" % [MODS[id][key],key.capitalize()])
+-		lines.append("%d   %s   •   %s" % [lines.size()-1,id.capitalize(),"Installed" if has_mod(id) else ", ".join(cost)])
+-	game.modal = "\n\n".join(lines)+"\n\nEsc    Leave"
++	game.modal = "WORKBENCH / "+game.weapon.name
+ 
+ 
+ func install(id: String) -> bool:
+@@ -118,12 +103,12 @@ func install(id: String) -> bool:
+ 
+ 
+ func fire() -> void:
+-	flash.light_energy = 5
+ 	kick = minf(.14,kick+(.018 if has_mod("compensator") else .045))
+-	game.audio.spatial("combat.gunshot",muzzle.global_position)
++	game.audio.spatial("combat.gunshot",view.muzzle.global_position)
+ 	var eye: Camera3D = game.player.camera
+ 	var aim := -eye.global_basis.z.rotated(eye.global_basis.x,kick*.22)
+ 	var hit: Dictionary = game.ray(eye.global_position,eye.global_position+aim*90,[game.player.get_rid()])
++	view.fire(hit.get("position",eye.global_position+aim*90),has_mod("compensator"))
+ 	if hit.is_empty():
+ 		return
+ 	var mark: MeshInstance3D = marks[cursor]
+@@ -146,16 +131,21 @@ func fire() -> void:
+ 		game.audio.cue("combat.hit_confirm")
+ 
+ 
++func can_aim() -> bool:
++	return (not get_tree().paused and game.hp > 0 and not game.modal and not active
++		and game.pad.tab < 0 and game.yard.selected < 0 and not game.car.driving
++		and not game.car.bay.screen and not game.overview.visible and not game.corridor.atlas.visible
++		and not get_node("/root/LimboConsole").is_open())
++
++
+ func _process(delta: float) -> void:
+-	var ads: bool = aiming and not game.modal and game.yard.selected<0
++	if not can_aim():
++		aiming = false
+ 	var fov := 37.0 if has_mod("optic") else 54.0
+ 	var eye: Camera3D = game.player.camera
+-	eye.fov = lerpf(eye.fov,fov if ads else 78.0,1-exp(-15*delta))
+-	var offset := Vector3(0,-.07,-.33) if ads else Vector3(.22,-.2,-.35)
+-	view.position = view.position.lerp(offset+Vector3.BACK*kick,1-exp(-23*delta))
+-	view.rotation.x = kick
++	zoom = lerpf(zoom,fov if aiming else 78.0,1-exp(-15*delta))
++	eye.fov = zoom+view.push*22
+ 	kick = move_toward(kick,0,delta*.32)
+-	flash.light_energy = move_toward(flash.light_energy,0,delta*69)
+ 
+ 
+ func snapshot() -> Dictionary:
+@@ -194,3 +184,5 @@ func restore(data: Dictionary, id: String) -> void:
+ 	equip(clips.keys().find(id))
+ 	active = false
+ 	aiming = false
++	zoom = 78.0
++	view.reset()
+diff --git a/src/gameplay/audio_hooks.gd b/src/gameplay/audio_hooks.gd
+index 44b95e3..91d7698 100644
+--- a/src/gameplay/audio_hooks.gd
++++ b/src/gameplay/audio_hooks.gd
+@@ -17,15 +17,14 @@ func cue(id: String) -> void:
+ 	counts[id] = counts.get(id,0)+1
+ 	triggered.emit(id)
+ 	var slot: Dictionary = slots[id]
+-	var path = slot.asset.local_path
+-	if not path is String or not path.begins_with("res://") or not ResourceLoader.exists(path,"AudioStream"):
+-		unresolved[id] = true
++	var stream := resolve_stream(id, slot)
++	if not stream:
+ 		return
+ 	if get_child_count()>=8:
+ 		return
+ 	var player := AudioStreamPlayer.new()
+-	player.stream = load(path)
+-	player.volume_db = slot.gain_db
++	player.stream = stream
++	player.volume_db = slot.gain_db+(6.0 if synthesized.has(id) else 0.0)
+ 	if AudioServer.get_bus_index(slot.bus)>=0:
+ 		player.bus = slot.bus
+ 	add_child(player)
+@@ -42,14 +41,17 @@ func spatial(id: String, point: Vector3) -> void:
+ 	counts[id] = counts.get(id,0)+1
+ 	triggered.emit(id)
+ 	var slot: Dictionary = slots[id]
+-	var path = slot.asset.local_path
+ 	if not emitters.has(id):
+ 		var source := SpatialAudio3D.new()
+ 		source.volume_db = slot.gain_db
+-		if path is String and path.begins_with("res://") and ResourceLoader.exists(path,"AudioStream"):
+-			source.stream = load(path)
+-		else:
+-			unresolved[id] = true
++		source.stream = resolve_stream(id, slot)
++		if synthesized.has(id) or id == "combat.gunshot":
++			# Short fictional action cue stays dry, including a licensed local stream.
++			# This avoids an uninitialized reverb player on immediate first playback.
++			source.reverb_enabled = false
++		if synthesized.has(id):
++			source.volume_db += 8.0
++		if not source.stream:
+ 			source.reverb_enabled = false
+ 			source.process_mode = Node.PROCESS_MODE_DISABLED
+ 		emitters[id] = source
+@@ -58,3 +60,73 @@ func spatial(id: String, point: Vector3) -> void:
+ 	emitter.global_position = point
+ 	if emitter.stream:
+ 		emitter.do_play()
++
++
++# Original abstract, deliberately non-realistic electronic game feedback.
++# No sampled audio and no music. Existing local approved streams take precedence.
++const FALLBACK_RATE := 24000
++const FALLBACK_LENGTHS := {
++	"combat.gunshot": 0.14,
++	"combat.reload": 0.24,
++	"combat.hit_confirm": 0.09,
++}
++var fallback_streams := {}
++var synthesized := {}
++
++
++func fallback_stream(id: String) -> AudioStreamWAV:
++	if not FALLBACK_LENGTHS.has(id):
++		return null
++	if fallback_streams.has(id):
++		return fallback_streams[id]
++	var duration: float = FALLBACK_LENGTHS[id]
++	var frames := roundi(duration * FALLBACK_RATE)
++	var bytes := PackedByteArray()
++	bytes.resize(frames * 2)
++	var state: int = 17309
++	for i in frames:
++		var t := float(i) / FALLBACK_RATE
++		var x := t / duration
++		var edge := minf(1.0, minf(t / 0.004, (duration - t) / 0.009))
++		var sample := 0.0
++		state = (state * 1103515245 + 12345) & 0x7fffffff
++		var grain := float(state) / 1073741823.5 - 1.0
++		match id:
++			"combat.gunshot":
++				# Clearly electronic, descending energy chirrup rather than a firearm recording.
++				sample = (0.52 * sin(TAU * (740.0*t - 1350.0*t*t)) +
++					0.18 * sin(TAU * (1110.0*t - 800.0*t*t)) +
++					0.10 * grain) * exp(-5.0*x)
++			"combat.reload":
++				# An abstract reset stutter, not a recording of physical mechanisms.
++				var pulse := maxf(0.0, 1.0 - absf(t - 0.035) / 0.035)
++				pulse += 0.65 * maxf(0.0, 1.0 - absf(t - 0.14) / 0.045)
++				sample = (0.38 * sin(TAU * 420.0*t) + 0.16 * grain) * pulse
++			"combat.hit_confirm":
++				sample = (0.42 * sin(TAU * (970.0*t - 950.0*t*t)) +
++					0.12 * grain) * exp(-4.0*x)
++		var value := roundi(clampf(sample * edge, -0.88, 0.88) * 32767.0)
++		bytes.encode_s16(i * 2, value)
++	var wave := AudioStreamWAV.new()
++	wave.format = AudioStreamWAV.FORMAT_16_BITS
++	wave.mix_rate = FALLBACK_RATE
++	wave.stereo = false
++	wave.loop_mode = AudioStreamWAV.LOOP_DISABLED
++	wave.data = bytes
++	fallback_streams[id] = wave
++	return wave
++
++
++func resolve_stream(id: String, slot: Dictionary) -> AudioStream:
++	var path = slot.asset.local_path
++	if path is String and path.begins_with("res://") and ResourceLoader.exists(path, "AudioStream"):
++		var original := load(path) as AudioStream
++		if original:
++			synthesized.erase(id)
++			return original
++	# The diagnostic deliberately remains true: an authored local file is absent.
++	unresolved[id] = true
++	var generated := fallback_stream(id)
++	if generated:
++		synthesized[id] = true
++	return generated
+diff --git a/src/gameplay/field_pad.gd b/src/gameplay/field_pad.gd
+index 05afb59..c4e197f 100644
+--- a/src/gameplay/field_pad.gd
++++ b/src/gameplay/field_pad.gd
+@@ -67,36 +67,21 @@ func open(index: int) -> void:
+ 		return
+ 	game.yard.select(-1)
+ 	tab = posmod(index,TABS.size())
+-	var tabs := PackedStringArray()
+-	for i in TABS.size():
+-		tabs.append(("[ %s ]" if i==tab else "%s") % TABS[i])
+-	var lines := PackedStringArray(["FIELD PAD     /     BRAZOS BONEYARD","   ".join(tabs),""])
+-	match tab:
+-		0:
+-			lines.append("%s     •     %d rounds     •     %d caps" % [game.weapon.name,game.bag.count("ammo"),game.bag.count("caps")])
+-			for id in junk:
+-				lines.append(items[id].name+"   /   unsorted")
+-			lines.append("Food %d    Water %d" % [game.bag.count("food"),game.bag.count("water")])
+-		1:
+-			for id in InventoryState.RESOURCES:
+-				lines.append("%s      %d" % [id.capitalize(),game.bag.count(id)])
+-		2:
+-			var stats = game.progress
+-			lines.append("Level %d    •    %d XP    •    %d points" % [stats.level(),stats.xp,stats.points()])
+-			var ids: Array = stats.catalog.keys()
+-			cursor = posmod(cursor,ids.size())
+-			for i in range(cursor/6*6,cursor/6*6+6):
+-				if i>=ids.size():
+-					break
+-				var perk: Dictionary = stats.catalog[ids[i]]
+-				lines.append("%s %s     Lv %d    %s +%d   %s" % [">" if i==cursor else "",perk.name,perk.level,perk.effect.capitalize(),perk.amount,"Owned" if ids[i] in stats.perks else ""])
+-			lines.append("Up / Down   Browse     Enter   Unlock")
+-		3:
+-			lines.append("No. 6   /   "+str(game.ticket.quest.stage).capitalize())
+-	if tab<2:
+-		lines.append("X   Scrap junk      H   Eat      J   Drink")
+-	lines.append("\nQ / E    Change tab       Tab    Close")
+-	game.modal = "\n".join(lines)
++	cursor = posmod(cursor,row_count())
++	game.modal = "FIELD PAD / "+TABS[tab]
++
++
++func row_count() -> int:
++	return [game.armory.weapons.size()+2+junk.size(),InventoryState.RESOURCES.size(),game.progress.catalog.size(),1][tab]
++
++
++# Equip a listed weapon or use the selected supply.
++func use_row() -> void:
++	var arms: int = game.armory.weapons.size()
++	if cursor<arms:
++		game.armory.equip(cursor)
++	elif cursor<arms+2:
++		game.consume(["food","water"][cursor-arms])
+ 
+ 
+ func input_key(key: int) -> void:
+@@ -105,12 +90,18 @@ func input_key(key: int) -> void:
+ 			tab = -1
+ 			game.modal = ""
+ 			return
+-		KEY_Q: tab -= 1
+-		KEY_E: tab += 1
++		KEY_Q,KEY_LEFT:
++			tab -= 1
++			cursor = 0
++		KEY_E,KEY_RIGHT:
++			tab += 1
++			cursor = 0
+ 		KEY_UP: cursor -= 1
+ 		KEY_DOWN: cursor += 1
+ 		KEY_ENTER:
+-			if tab==2:
++			if tab==0:
++				use_row()
++			elif tab==2:
+ 				game.pick_perk(game.progress.catalog.keys()[cursor])
+ 		KEY_X: scrap_junk()
+ 		KEY_H: game.consume("food")
+diff --git a/src/gameplay/held_hands.gd b/src/gameplay/held_hands.gd
+new file mode 100644
+index 0000000..5f4d72c
+--- /dev/null
++++ b/src/gameplay/held_hands.gd
+@@ -0,0 +1,130 @@
++class_name HeldHands
++extends Node3D
++
++# Cosmetic Handcraft rig posed around the held weapon. It never feeds gameplay.
++const ASSET := "res://archive/viewmodel/handcraft_preview.glb"
++const PALETTE := {
++	"Lining":Color("1d1712"),"Crease":Color("15100c"),"Porcelain":Color("4a4a33"),"Frost":Color("5a4632"),
++	"Sole":Color("33261b"),"Titanium":Color("5b5a55"),"Signal":Color("8a5a26"),"Bronze":Color("6b5230")
++}
++const FINGERS := ["index","middle","ring","pinky"]
++# Wrist position, hand forward, hand back, forearm forward. Weapon space, metres.
++const GRIP := [Vector3(.047,.024,.094),Vector3(-.06,-.38,-.92),Vector3(1,-.02,-.08),Vector3(-.3,.3,-.9)]
++const GUARD := [Vector3(-.075,-.012,-.285),Vector3(.62,.06,-.78),Vector3(-.28,-.95,-.12),Vector3(.38,.42,-.82)]
++const CELL := [Vector3(-.13,.06,-.02),Vector3(.5,.45,-.74),Vector3(-.85,.4,-.3),Vector3(.3,.6,-.74)]
++var rig: Skeleton3D
++
++
++func mount() -> bool:
++	if not ResourceLoader.exists(ASSET,"PackedScene"):
++		return false
++	var scene := (load(ASSET) as PackedScene).instantiate() as Node3D
++	rig = scene.find_children("*","Skeleton3D",true,false)[0]
++	for mesh: MeshInstance3D in scene.find_children("*","MeshInstance3D",true,false):
++		mesh.extra_cull_margin = 2
++		for i in mesh.mesh.get_surface_count():
++			var paint: StandardMaterial3D = mesh.mesh.surface_get_material(i).duplicate()
++			paint.albedo_color = PALETTE.get(paint.resource_name,Color("4a4a33"))
++			paint.roughness = maxf(paint.roughness,.62)
++			mesh.set_surface_override_material(i,paint)
++	add_child(scene)
++	for side in ["l","r"]:
++		sleeve("lowerarm_"+side)
++	curl("r",[.42,.55,.3],[1.05,1.35,.8],Vector3(.5,.2,-.35))
++	pose("r",GRIP)
++	support(0)
++	return true
++
++
++# Swing the left hand from the handguard to the fusion cell.
++func support(reach: float, travel := Vector3.ZERO) -> void:
++	var mix := []
++	for i in 4:
++		mix.append(GUARD[i].lerp(CELL[i],reach))
++	mix[0] += travel
++	pose("l",mix)
++	var grip := lerpf(1,.62,reach)
++	curl("l",[.7*grip,.95*grip,.5*grip],[.78*grip,1.0*grip,.55*grip],Vector3(-.15,.1,-.42))
++
++
++func pose(side: String, at: Array) -> void:
++	# The left skeleton rests half a turn about its fingers, so its palm axis is flipped.
++	var back: Vector3 = at[2]*(-1 if side=="l" else 1)
++	var arm := facing(at[3],back)
++	var hand := facing(at[1],back)
++	var bone := rig.find_bone("lowerarm_"+side)
++	rig.set_bone_pose_position(bone,at[0])
++	rig.set_bone_pose_rotation(bone,arm.get_rotation_quaternion())
++	rig.set_bone_pose_rotation(rig.find_bone("hand_"+side),(arm.inverse()*hand).get_rotation_quaternion())
++
++
++func curl(side: String, index: Array, others: Array, thumb: Vector3) -> void:
++	var flip := -1.0 if side=="l" else 1.0
++	for finger in FINGERS:
++		for joint in 3:
++			var angle: float = (index if finger=="index" else others)[joint]
++			turn("%s_0%d_%s" % [finger,joint+1,side],Quaternion(Vector3.UP,angle*flip))
++	for joint in 3:
++		turn("thumb_0%d_%s" % [joint+1,side],Quaternion.from_euler(thumb*Vector3(flip,flip,1)*(1.0 if joint==0 else .6)))
++
++
++func turn(title: String, by: Quaternion) -> void:
++	var bone := rig.find_bone(title)
++	rig.set_bone_pose_rotation(bone,rig.get_bone_rest(bone).basis.get_rotation_quaternion()*by)
++
++
++# The rig points its fingers along +X with the back of the hand along +Z.
++static func facing(forward: Vector3, back: Vector3) -> Basis:
++	var x := forward.normalized()
++	var y := back.cross(x).normalized()
++	return Basis(x,y,x.cross(y))
++
++
++# Carry a creased canvas sleeve from the short source cuff past the screen edge.
++func sleeve(title: String) -> void:
++	var tool := SurfaceTool.new()
++	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
++	for ring in 30:
++		var t := ring/29.0
++		for side in 25:
++			var turn_angle := TAU*side/24.0
++			var fold := .0022*sin(ring*1.9+sin(turn_angle*2)*1.6)+.0012*sin(turn_angle*5+ring*.7)
++			var wide := lerpf(.041,.062,t)+fold+(.004 if ring<2 else 0.0)
++			tool.set_uv(Vector2(side/24.0*2,t*4))
++			tool.add_vertex(Vector3(-.105-t*.5,cos(turn_angle)*wide,sin(turn_angle)*wide))
++	for ring in 29:
++		for side in 24:
++			var a := ring*25+side
++			for offset in [0,1,25,1,26,25]:
++				tool.add_index(a+offset)
++	tool.generate_normals()
++	var cloth := StandardMaterial3D.new()
++	cloth.albedo_color = Color("4b4630")
++	cloth.roughness = .95
++	cloth.normal_enabled = true
++	cloth.normal_texture = weave()
++	cloth.uv1_scale = Vector3(3,3,1)
++	cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
++	var visual := MeshInstance3D.new()
++	visual.mesh = tool.commit()
++	visual.material_override = cloth
++	var anchor := BoneAttachment3D.new()
++	rig.add_child(anchor)
++	anchor.bone_name = title
++	anchor.add_child(visual)
++
++
++static var fabric: ImageTexture
++
++
++static func weave() -> ImageTexture:
++	if not fabric:
++		var image := Image.create(128,128,false,Image.FORMAT_L8)
++		for y in 128:
++			for x in 128:
++				var thread := sin(x*TAU/8) if (x/8+y/8)%2==0 else sin(y*TAU/8)
++				image.set_pixel(x,y,Color.from_hsv(0,0,.5+thread*.3))
++		image.bump_map_to_normal_map(2)
++		image.generate_mipmaps(true)
++		fabric = ImageTexture.create_from_image(image)
++	return fabric
+diff --git a/src/gameplay/held_hands.gd.uid b/src/gameplay/held_hands.gd.uid
+new file mode 100644
+index 0000000..fee0561
+--- /dev/null
++++ b/src/gameplay/held_hands.gd.uid
+@@ -0,0 +1 @@
++uid://byqk6paho88q8
+diff --git a/src/gameplay/hud.gd b/src/gameplay/hud.gd
+index 24f3cb7..69eba1c 100644
+--- a/src/gameplay/hud.gd
++++ b/src/gameplay/hud.gd
+@@ -1,84 +1,111 @@
+ extends CanvasLayer
+ 
+-const INK := Color("ffda89")
+ var labels := {}
+-var bars := []
++var art := HudArt.new()
++var screen := PadScreen.new()
++var learned := false
+ 
+ 
+ func _ready() -> void:
+-	for id in ["hp","ap","ammo","caps","bearing","prompt","cross","notice","panel","waves","supplies"]:
++	art.set_anchors_preset(Control.PRESET_FULL_RECT)
++	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
++	add_child(art)
++	for id in ["hp","ap","ammo","prompt","notice","status"]:
+ 		var label := Label.new()
+-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+-		label.add_theme_color_override("font_color",INK)
+-		label.add_theme_color_override("font_outline_color",Color("241810"))
+-		label.add_theme_constant_override("outline_size",5)
+-		label.add_theme_font_size_override("font_size",18)
++		label.add_theme_font_override("font",HudArt.font())
++		label.add_theme_color_override("font_color",HudArt.INK)
++		label.add_theme_color_override("font_outline_color",HudArt.SHADOW)
++		label.add_theme_constant_override("outline_size",4)
+ 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+-		if id == "panel":
+-			var style := StyleBoxFlat.new()
+-			style.bg_color = Color("141713ed")
+-			style.set_content_margin_all(16)
+-			label.add_theme_stylebox_override("normal",style)
++		if id in ["prompt","notice","status"]:
+ 			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+-		add_child(label)
++		art.add_child(label)
+ 		labels[id] = label
+-	for i in 2:
+-		var bar := ProgressBar.new()
+-		bar.show_percentage = false
+-		for key in ["background","fill"]:
+-			var style := StyleBoxFlat.new()
+-			style.bg_color = INK if key == "fill" else Color("261d14")
+-			bar.add_theme_stylebox_override(key,style)
+-		add_child(bar)
+-		bars.append(bar)
++	screen.game = get_parent()
++	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
++	add_child(screen)
+ 
+ 
+-func place(label: Label, text: String, x: float, y: float, width := 0.0) -> void:
++func put(id: String, text: String, at: Vector2, width: float, points: int, side := HORIZONTAL_ALIGNMENT_LEFT) -> float:
++	var label: Label = labels[id]
+ 	label.visible = not text.is_empty()
++	# Two facts in one notice read as two lines.
++	text = text.replace("   ·   ","\n")
+ 	label.text = text
+-	label.size = Vector2(width,0)
+-	label.position = Vector2(x,y)-label.size*.5
++	label.horizontal_alignment = side
++	label.add_theme_font_size_override("font_size",points)
++	var tall := HudArt.font().get_multiline_string_size(text,side,width,points).y if text else 0.0
++	label.position = at.round()
++	label.size = Vector2(width,tall)
++	return tall
+ 
+ 
+ func update_info(game) -> void:
+ 	var size := get_viewport().get_visible_rect().size
+-	var mid := size.x/2
+-	var w := minf(200,mid-32)
+-	for i in 2:
+-		var x := 20+w/2 if i == 0 else size.x-20-w/2
+-		var value: int = game.hp if i == 0 else game.ap
+-		bars[i].size = Vector2(w,7)
+-		bars[i].position = Vector2(x-w/2,size.y-57)
+-		bars[i].max_value = game.progress.max_hp() if i==0 else 100
+-		bars[i].value = value
+-		place(labels.hp if i == 0 else labels.ap,("HP   " if i == 0 else "AP   ")+str(value),x,size.y-77)
+-	place(labels.ammo,"%s   %02d  |  %03d" % [game.weapon.name,game.rounds,game.bag.count("ammo")],size.x-20-w/2,size.y-29)
+-	place(labels.caps,"%d CAPS" % game.bag.count("caps"),20+w/2,size.y-29)
+-	place(labels.supplies,"TAB   Field Pad     •     Food %d     Water %d     Junk %d" % [game.bag.count("food"),game.bag.count("water"),game.pad.junk.size()],mid,size.y-29)
+-	var cardinal: String = ["N","W","S","E"][posmod(roundi(game.player.rotation.y/(PI/2)),4)]
+-	place(labels.bearing,"·   —   "+cardinal+"   —   ·",mid,28)
+-	var assault = game.yard.defense
+-	var status := ""
+-	if assault.active:
+-		var count: Array = assault.counts()
+-		status = "WEST  %d     SOUTH  %d     EAST  %d" % [count[1],count[2],count[0]]
+-	place(labels.waves,status,mid,58)
+-	place(labels.cross,"×" if game.hit else "+",mid,size.y*.5)
+-	var action: String = game.focus()
+-	place(labels.prompt,"E   "+action if action else "",mid,size.y*.67)
+-	place(labels.notice,game.message if game.ttl else "",mid,size.y*.74)
+-	place(labels.panel,game.modal,mid,size.y*.5,minf(620,size.x-32))
+-	if game.yard.selected >= 0:
+-		labels.ammo.hide()
+-		place(labels.prompt,game.yard.hint,mid,size.y*.67)
+-	if game.car.driving:
+-		var speed := roundi(game.car.linear_velocity.length()*3.6)
+-		place(labels.ammo,"%d km/h" % speed,size.x-20-w/2,size.y-29)
+-		var gear: Dictionary = game.car.mounts
+-		place(labels.supplies,"LMB   %s     •     RMB   %s" % [gear.roof_mount.capitalize() if gear.roof_mount else "Empty roof",gear.hood_mount.capitalize() if gear.hood_mount else "Empty hood"],mid,size.y-29)
+-		labels.cross.hide()
+-		place(labels.prompt,game.focus(),mid,size.y*.82)
+-		if game.corridor.active:
+-			var north: float = (game.corridor.position.z-game.car.position.z)/1000.0
+-			place(labels.waves,"Corridor    •    %.1f km from San Antone" % north,mid,58)
++	var compact := size.x<=760
++	var edge := 14.0 if compact else 36.0
++	var points := 15 if compact else 19
++	var w := roundf(minf(260,(size.x-edge*2-20)*.5))
++	var y := size.y-edge-50
++	var driving: bool = game.car.driving
++	var building: bool = game.yard.selected>=0
++	var clear: bool = game.modal.is_empty()
++	learned = learned or game.pad.tab>=0
++	art.left = Rect2(edge,y,w,50)
++	art.right = Rect2(size.x-edge-w,y,0.0 if building else w,50)
++	art.health = float(game.hp)/game.progress.max_hp()
++	art.energy = float(game.car.hp)/game.car.max_hull() if driving else game.ap/100.0
++	art.heading = -(game.car.rotation.y+PI if driving else game.player.rotation.y)
++	art.goal = bearing(game)
++	art.tag = 48.0 if driving else 30.0
++	put("hp","HP",Vector2(edge,y-6),28,18)
++	put("ap","" if building else ("HULL" if driving else "AP"),Vector2(size.x-edge-48,y-6),48,18,HORIZONTAL_ALIGNMENT_RIGHT)
++	var count: String = "%d km/h" % roundi(game.car.linear_velocity.length()*3.6) if driving else "%d/%d" % [game.rounds,game.bag.count(game.weapon.ammo_id)]
++	put("ammo","" if building else count,Vector2(size.x-edge-w,y+21),w-10,24,HORIZONTAL_ALIGNMENT_RIGHT)
++	# Notices top left, target or alert top centre, actions below the reticle.
++	var news: String = game.message if game.ttl and clear else ""
++	if news.is_empty() and clear and not learned and game.armory.can_aim() and not game.armory.aiming:
++		news = "Tab) Field Pad\nEsc) Controls"
++	put("notice",news,Vector2(edge,24),minf(420,size.x-edge*2),points)
++	var target = game.aim(40) if clear and not driving and not building else null
++	var alert := status(game) if clear else ""
++	art.foe = -1.0
++	if alert.is_empty() and target and game.targets.has(target):
++		var record: Dictionary = game.enemies[target.get_meta("enemy")]
++		alert = record.name
++		art.foe = float(target.get_meta("hp"))/record.max_hp
++	put("status",alert,Vector2(size.x*.5-150,30 if not compact or news.is_empty() else 70),300,points,HORIZONTAL_ALIGNMENT_CENTER)
++	if compact and news and art.foe>=0:
++		art.foe = -1.0
++		labels.status.hide()
++	var action: String = game.yard.hint if building else game.focus()
++	if action and not building:
++		action = "E) "+action
++	var wide := minf(620,size.x-edge*2)
++	put("prompt",action if clear else "",Vector2((size.x-wide)*.5,size.y*(.74 if building or driving else .6)),wide,points,HORIZONTAL_ALIGNMENT_CENTER)
++	art.sight = clear and not driving
++	art.spread = game.armory.kick*110+(0.0 if game.armory.aiming else 3.0)
++	# The next shot leaves where recoil points it. Show that honestly.
++	var lens := tan(deg_to_rad(game.player.camera.fov*.5))
++	art.climb = tan(game.armory.kick*.22)/lens*size.y*.5
++	art.pulse = game.hit/9.0
++	art.queue_redraw()
++
++
++func status(game) -> String:
++	if game.corridor.active:
++		var at: Vector3 = game.car.position if game.car.driving else game.player.position
++		return "San Antone  %.1f km" % ((game.corridor.position.z-at.z)/1000.0)
++	if game.yard.defense.active:
++		var count: Array = game.yard.defense.counts()
++		return "West %d   South %d   East %d" % [count[1],count[2],count[0]]
++	return ""
++
++
++func bearing(game):
++	var stage: String = game.ticket.quest.stage
++	if stage not in ["available","inspect","report"] or game.corridor.active:
++		return null
++	var there: Node3D = game.get_parent().get_node("Locomotive6" if stage=="inspect" else "Ticket")
++	var way: Vector3 = there.global_position-(game.car.global_position if game.car.driving else game.player.global_position)
++	return atan2(way.x,-way.z)
+diff --git a/src/gameplay/hud_art.gd b/src/gameplay/hud_art.gd
+new file mode 100644
+index 0000000..3c92159
+--- /dev/null
++++ b/src/gameplay/hud_art.gd
+@@ -0,0 +1,94 @@
++class_name HudArt
++extends Control
++
++# One amber ink on the bare world: tick bars, thin brackets, compass and reticle. No panels.
++const INK := Color("ffb642")
++const SHADOW := Color("140c02b8")
++const POINTS := ["N","NE","E","SE","S","SW","W","NW"]
++const FONT := "res://archive/ui/terminal.woff2"
++static var face: Font
++var left := Rect2()
++var right := Rect2()
++var health := 1.0
++var energy := 1.0
++var heading := 0.0
++var goal = null
++var sight := false
++var spread := 0.0
++var climb := 0.0
++var pulse := 0.0
++var foe := -1.0
++var tag := 30.0
++
++
++static func font() -> Font:
++	if not face:
++		face = load(FONT) if ResourceLoader.exists(FONT,"Font") else ThemeDB.fallback_font
++	return face
++
++
++static func write(on: CanvasItem, at: Vector2, text: String, points: int, fade := 1.0, width := -1.0, side := HORIZONTAL_ALIGNMENT_LEFT) -> void:
++	on.draw_string_outline(font(),at,text,side,width,points,4,Color(SHADOW,SHADOW.a*fade))
++	on.draw_string(font(),at,text,side,width,points,Color(INK,fade))
++
++
++static func line(on: CanvasItem, box: Rect2, fade := 1.0) -> void:
++	on.draw_rect(box.grow(1),Color(SHADOW,SHADOW.a*fade*.7))
++	on.draw_rect(box,Color(INK,fade))
++
++
++# Three pixel ticks with one pixel gaps. The right bar drains toward its label.
++static func ticks(on: CanvasItem, box: Rect2, value: float, mirrored := false) -> void:
++	var total := int(box.size.x/4)
++	var lit := ceili(clampf(value,0,1)*total)
++	on.draw_rect(box.grow(1),Color(SHADOW,SHADOW.a*.6))
++	for i in lit:
++		var x := box.end.x-3-i*4 if mirrored else box.position.x+i*4
++		on.draw_rect(Rect2(x,box.position.y,3,box.size.y),INK)
++
++
++func _draw() -> void:
++	var gap := 30.0
++	ticks(self,Rect2(left.position.x+gap,left.position.y,left.size.x-gap,11),health)
++	line(self,Rect2(left.position.x,left.position.y+17,left.size.x,2))
++	line(self,Rect2(left.position.x,left.position.y+17,2,12))
++	line(self,Rect2(left.end.x-2,left.position.y+17,2,12))
++	draw_compass()
++	if right.size.x>0:
++		ticks(self,Rect2(right.position.x,right.position.y,right.size.x-tag,11),energy,true)
++		line(self,Rect2(right.position.x,right.position.y+17,right.size.x,2))
++		line(self,Rect2(right.end.x-2,right.position.y+17,2,12))
++	if foe>=0:
++		ticks(self,Rect2(roundf(size.x*.5)-60,58,120,7),foe)
++	if sight:
++		draw_sight()
++
++
++func draw_compass() -> void:
++	var mid := roundf(left.get_center().x)
++	var half := left.size.x*.5-14
++	var base := left.position.y+42
++	var reach := deg_to_rad(70 if half>90 else 50)
++	for i in 24:
++		var away := wrapf(i*TAU/24-heading,-PI,PI)
++		if absf(away)>reach:
++			continue
++		var x := roundf(mid+away/reach*half)
++		if i%3==0:
++			write(self,Vector2(x-20,base),POINTS[i/3],15,1,40,HORIZONTAL_ALIGNMENT_CENTER)
++		else:
++			line(self,Rect2(x,base-9,1,5),.8)
++	if goal!=null:
++		var away := clampf(wrapf(float(goal)-heading,-PI,PI),-reach,reach)
++		var at := Vector2(mid+away/reach*half,left.position.y+21)
++		draw_colored_polygon(PackedVector2Array([at+Vector2(-5,0),at+Vector2(5,0),at+Vector2(0,8)]),INK)
++
++
++func draw_sight() -> void:
++	var c := (size*.5).floor()+Vector2(0,-roundf(climb))
++	var gap := roundf(4+spread)
++	for box: Rect2 in [Rect2(c.x-gap-7,c.y-1,7,2),Rect2(c.x+gap,c.y-1,7,2),Rect2(c.x-1,c.y-gap-7,2,7),Rect2(c.x-1,c.y+gap,2,7)]:
++		line(self,box)
++	if pulse>0:
++		for way: Vector2 in [Vector2(1,1),Vector2(-1,1),Vector2(1,-1),Vector2(-1,-1)]:
++			draw_line(c+way*5,c+way*11,Color(INK,minf(1,.3+pulse)),2)
+diff --git a/src/gameplay/hud_art.gd.uid b/src/gameplay/hud_art.gd.uid
+new file mode 100644
+index 0000000..6db8aa3
+--- /dev/null
++++ b/src/gameplay/hud_art.gd.uid
+@@ -0,0 +1 @@
++uid://d0o44a8p0up8n
+diff --git a/src/gameplay/pad_ink.gd b/src/gameplay/pad_ink.gd
+new file mode 100644
+index 0000000..92fcb38
+--- /dev/null
++++ b/src/gameplay/pad_ink.gd
+@@ -0,0 +1,91 @@
++class_name PadInk
++extends Control
++
++# Shared page drawing. One ink, thin rules, boxed selection. Rows record click targets.
++var spots := []
++var small := 16
++var dim := .55
++
++
++func box_line(box: Rect2, fade := 1.0) -> void:
++	for side: Rect2 in [Rect2(box.position,Vector2(box.size.x,2)),Rect2(box.position.x,box.end.y-2,box.size.x,2),Rect2(box.position,Vector2(2,box.size.y)),Rect2(box.end.x-2,box.position.y,2,box.size.y)]:
++		HudArt.line(self,side,fade)
++
++
++# A rule that turns down at its right end, as on the page header and item cells.
++func bracket(box: Rect2, drop := 12.0) -> void:
++	HudArt.line(self,Rect2(box.position,Vector2(box.size.x,2)))
++	HudArt.line(self,Rect2(box.end.x-2,box.position.y,2,drop))
++
++
++func draw_rows(box: Rect2, rows: Array, chosen: int, side := -1) -> void:
++	var tall := small+13.0
++	if chosen<0:
++		tall = minf(tall,box.size.y/rows.size())
++	var fit := maxi(1,int(box.size.y/tall))
++	var start := clampi(chosen-fit/2,0,maxi(0,rows.size()-fit))
++	for i in range(start,mini(rows.size(),start+fit)):
++		var row: Dictionary = rows[i]
++		var strip := Rect2(box.position.x,box.position.y+(i-start)*tall,box.size.x,tall-3)
++		if i==chosen:
++			draw_rect(strip,Color(HudArt.INK,.16))
++			box_line(strip)
++		if chosen>=0 or side>=0:
++			spots.append({"rect":strip,"row":i} if side<0 else {"rect":strip,"row":i,"pane":side})
++		var fade := dim if row.dim else 1.0
++		var base := strip.position+Vector2(0,roundf((strip.size.y+small*.68)*.5))
++		if row.mark:
++			HudArt.line(self,Rect2(strip.position.x+8,roundf(strip.get_center().y)-4,8,8),fade)
++		var room := HudArt.font().get_string_size(row.value,HORIZONTAL_ALIGNMENT_LEFT,-1,small).x+18
++		HudArt.write(self,base+Vector2(24,0),row.text,small,fade,strip.size.x-room-26)
++		HudArt.write(self,base,row.value,small,fade,strip.size.x-10,HORIZONTAL_ALIGNMENT_RIGHT)
++	if start>0:
++		arrow(Vector2(box.end.x+8,box.position.y+8),-1)
++	if start+fit<rows.size():
++		arrow(Vector2(box.end.x+8,box.position.y+fit*tall-8),1)
++
++
++func arrow(at: Vector2, way: int) -> void:
++	draw_colored_polygon(PackedVector2Array([at+Vector2(-5,-3*way),at+Vector2(5,-3*way),at+Vector2(0,5*way)]),HudArt.INK)
++
++
++# Item facts sit in ruled cells, two across, like a printed card.
++func draw_detail(box: Rect2, detail: Dictionary) -> void:
++	var y := box.position.y
++	if detail.has("lead"):
++		y = paragraph(Vector2(box.position.x,y),detail.lead,box.size.x,1,box.end.y)+small
++	var cell := (box.size.x-14)*.5
++	var tall := small+15.0
++	var narrow := []
++	var broad := []
++	for stat in detail.stats:
++		var need := HudArt.font().get_string_size(stat[0]+"  "+stat[1],HORIZONTAL_ALIGNMENT_LEFT,-1,small).x+16
++		(narrow if need<=cell else broad).append(stat)
++	for i in narrow.size():
++		fact(Rect2(box.position.x+(i%2)*(cell+14),y+(i/2)*tall,cell,tall),narrow[i])
++	y += ceili(narrow.size()/2.0)*tall
++	for stat in broad:
++		fact(Rect2(box.position.x,y,box.size.x,tall),stat)
++		y += tall
++	paragraph(Vector2(box.position.x,y+4),detail.text,box.size.x,1 if detail.stats else dim,box.end.y)
++
++
++func fact(box: Rect2, stat: Array) -> void:
++	if box.end.y>size.y:
++		return
++	bracket(box,small+4.0)
++	var fade: float = dim if stat.size()>2 and stat[2]==2 else 1.0
++	HudArt.write(self,box.position+Vector2(0,small+5),stat[0],small,fade)
++	HudArt.write(self,box.position+Vector2(0,small+5),stat[1],small,fade,box.size.x-10,HORIZONTAL_ALIGNMENT_RIGHT)
++
++
++func paragraph(from: Vector2, text: String, width: float, fade: float, limit: float, side := HORIZONTAL_ALIGNMENT_LEFT) -> float:
++	var face := HudArt.font()
++	var high := face.get_height(small)
++	var lines := maxi(0,int((limit-from.y)/high))
++	if text.is_empty() or lines==0:
++		return from.y
++	var base := from+Vector2(0,face.get_ascent(small))
++	draw_multiline_string(face,base+Vector2.ONE,text,side,width,small,lines,Color(HudArt.SHADOW,HudArt.SHADOW.a*fade))
++	draw_multiline_string(face,base,text,side,width,small,lines,Color(HudArt.INK,fade))
++	return from.y+minf(face.get_multiline_string_size(text,side,width,small).y,lines*high)
+diff --git a/src/gameplay/pad_ink.gd.uid b/src/gameplay/pad_ink.gd.uid
+new file mode 100644
+index 0000000..4004550
+--- /dev/null
++++ b/src/gameplay/pad_ink.gd.uid
+@@ -0,0 +1 @@
++uid://cakkuoiy43lt2
+diff --git a/src/gameplay/pad_pages.gd b/src/gameplay/pad_pages.gd
+new file mode 100644
+index 0000000..5f40f9a
+--- /dev/null
++++ b/src/gameplay/pad_pages.gd
+@@ -0,0 +1,156 @@
++class_name PadPages
++extends RefCounted
++
++# Turns live game state into rows and details. Reads only; every action stays in its owner.
++const PERKS := {
++	"damage":"Weapon damage +%d","reload":"Faster reloads (%d)","metal":"+%d metal from every scrap run",
++	"capacity":"Carry %d more of each stack","turret":"Turret damage +%d","discount":"Prices better by %d caps",
++	"resist":"Take %d less damage per hit","max_hp":"Maximum HP +%d","vehicle_damage":"Vehicle weapon damage +%d",
++	"hull":"Buggy hull +%d","healing":"Food heals %d more","ap":"Shots cost %d less AP"
++}
++const USES := {
++	"wood_scrap":"Yard walls, barricades and magazines.","metal_scrap":"Weapon mods, yard pieces and repairs.",
++	"circuitry":"Optics, turrets and vehicle guns.","rubber":"Receivers, compensators and repairs.",
++	"food":"Restores HP.  H to eat.","water":"Restores 45 AP.  J to drink."
++}
++const CONTROLS := [["Move","W A S D"],["Sprint / Jump","Shift / Space"],["Fire / Aim","LMB / RMB"],["Reload","R"],["Weapons","1 - 5"],
++	["Interact","E"],["Field Pad","Tab"],["Eat","H"],["Build","B"],["Yard map / Atlas","M / N"],["Start wave","V"],["Headlamp","F"],["Save / Load","F5 / F9"]]
++
++
++static func row(text: String, value := "", dim := false, mark := false) -> Dictionary:
++	return {"text":text,"value":value,"dim":dim,"mark":mark}
++
++
++static func build(game, kind: String, cursor: int) -> Dictionary:
++	match kind:
++		"pad": return [items,resources,perks,quests][game.pad.tab].call(game,cursor)
++		"shop": return shop(game)
++		"bench": return bench(game,cursor)
++		"mounts","trunk": return bay(game,kind,cursor)
++		"pause":
++			return {"title":"PAUSE","rows":CONTROLS.map(func(pair): return row(pair[0],pair[1])),"plain":true,"keys":[["Esc","Resume"]]}
++	return {}
++
++
++static func price(game, cost: Dictionary) -> Array:
++	var stats := []
++	for id in cost:
++		var have: int = game.bag.count(id)
++		stats.append([label(id),"%d / %d" % [have,cost[id]],1 if have>=cost[id] else 2])
++	return stats
++
++
++static func label(id: String) -> String:
++	return id.replace("_"," ").capitalize()
++
++
++static func affordable(game, cost: Dictionary) -> bool:
++	return game.bag.accepts(InventoryState.payment(cost))
++
++
++static func items(game, cursor: int) -> Dictionary:
++	var rows := []
++	for spec in game.armory.weapons:
++		var held: bool = spec.id==game.weapon.id
++		rows.append(row(spec.name,"",false,held))
++	for id in ["food","water"]:
++		rows.append(row("%s (%d)" % [label(id),game.bag.count(id)],"",game.bag.count(id)==0))
++	for id in game.pad.junk:
++		rows.append(row(game.pad.items[id].name))
++	var keys := [["Enter","Equip" if cursor<game.armory.weapons.size() else "Use"]]+([["X","Scrap junk"]] if game.pad.junk else [])
++	if cursor<game.armory.weapons.size():
++		var spec: Dictionary = game.armory.weapons[cursor]
++		var mods: Array = game.armory.upgrades[spec.id]
++		var damage: int = int(spec.game_damage)+game.progress.bonus("damage")+(5 if "heavy_receiver" in mods else 0)
++		var clip: int = 18 if "extended_mag" in mods else 12
++		var per_minute := roundi(3600.0/(int(spec.cooldown_ticks)))
++		return {"rows":rows,"keys":keys,"detail":{"title":spec.name,"stats":[["DAM",str(damage)],["DPS",str(damage*per_minute/60)],
++			["AP",str(maxi(0,int(spec.energy_cost)-game.progress.bonus("ap")))],["VAL",str(int(spec.value_caps))],["Ammo","%d/%d  (%d)" % [game.rounds if spec.id==game.weapon.id else game.armory.clips[spec.id],clip,game.bag.count(spec.ammo_id)]]],
++			"text":", ".join(mods.map(label))}}
++	if cursor<game.armory.weapons.size()+2:
++		var id: String = ["food","water"][cursor-game.armory.weapons.size()]
++		var gain := ["HP","+%d" % (int(game.bag.catalog.food.restore_hp)+game.progress.bonus("healing"))] if id=="food" else ["AP","+45"]
++		return {"rows":rows,"keys":keys,"detail":{"title":label(id),"stats":[["Carried",str(game.bag.count(id))],gain],"text":USES[id]}}
++	var junk: Dictionary = game.pad.items[game.pad.junk[cursor-game.armory.weapons.size()-2]]
++	return {"rows":rows,"keys":keys,"detail":{"title":junk.name,"stats":junk.yields.keys().map(func(id): return [label(id),"+%d" % junk.yields[id]]),"text":"Scraps into resources."}}
++
++
++static func resources(game, cursor: int) -> Dictionary:
++	var rows := []
++	for id in InventoryState.RESOURCES:
++		rows.append(row(label(id),str(game.bag.count(id)),game.bag.count(id)==0))
++	var id: String = InventoryState.RESOURCES[cursor]
++	return {"rows":rows,"keys":[["H","Eat"],["J","Drink"]]+([["X","Scrap junk"]] if game.pad.junk else []),"detail":{"title":label(id),
++		"stats":[["Carried",str(game.bag.count(id))],["VAL",str(int(game.bag.catalog[id].value_caps))]],"text":USES[id]}}
++
++
++static func perks(game, cursor: int) -> Dictionary:
++	var stats = game.progress
++	var rows := []
++	for id in stats.catalog:
++		var perk: Dictionary = stats.catalog[id]
++		rows.append(row(perk.name,"" if id in stats.perks else str(int(perk.level)),stats.level()<perk.level,id in stats.perks))
++	var pick: Dictionary = stats.catalog.values()[cursor]
++	var state := "Owned" if pick.id in stats.perks else ("Reach level %d" % pick.level if stats.level()<pick.level else ("Ready to unlock" if stats.points()>0 else "No points left"))
++	return {"rows":rows,"keys":[["Enter","Unlock"]],"detail":{"title":pick.name,"stats":[["XP",str(stats.xp)],["Points",str(stats.points())],["Status",state]],"text":PERKS.get(pick.effect,"%d") % pick.amount}}
++
++
++static func quests(game, _cursor: int) -> Dictionary:
++	var quest: QuestEngine = game.ticket.quest
++	var spec: Dictionary = game.ticket.spec
++	var done: bool = quest.stage in spec.terminal_stages
++	var log := []
++	for id in quest.history:
++		log.append("- "+str(quest.transitions[id].summary))
++	return {"rows":[row(spec.title,"",done,not done)],"keys":[],"detail":{"title":"Outcome" if done else "Objective",
++		"lead":quest.objectives[quest.stage],"stats":[],"text":"\n".join(log)}}
++
++
++static func shop(game) -> Dictionary:
++	var ticket = game.ticket
++	var sides := [[],[]]
++	for id in ticket.GOODS:
++		sides[0].append(row("%s (%d)" % [label(id),game.bag.count(id)],str(ticket.unit_price(id,false)),game.bag.count(id)==0))
++		sides[1].append(row("%s (%d)" % [label(id),ticket.merchant.count(id)],str(ticket.unit_price(id,true)),game.bag.count("caps")<ticket.unit_price(id,true)))
++	return {"title":"BARTER","split":sides,"heads":["Sell","Buy (%d)" % ticket.merchant.count("caps")],
++		"note":ticket.note if ticket.note else ticket.cues.shop[0].trim_prefix("Ticket: "),"keys":[["Enter","Confirm" if ticket.pending else "Trade 1"],["Esc","Leave"]]}
++
++
++static func bench(game, cursor: int) -> Dictionary:
++	var arm = game.armory
++	var rows := []
++	for id in arm.MODS:
++		var fitted: bool = arm.has_mod(id)
++		var ready := affordable(game,arm.MODS[id])
++		rows.append(row(label(id),"",not ready and not fitted,fitted))
++	var pick: String = arm.MODS.keys()[cursor]
++	var has: bool = arm.has_mod(pick)
++	var damage: int = game.gun_damage()
++	var change: Array = {"heavy_receiver":["Damage",damage,damage+5],"extended_mag":["Magazine",12,18],"optic":["Aim zoom",54,37],"compensator":["Recoil",100,40]}[pick]
++	var unit: String = {"optic":"°","compensator":"%"}.get(pick,"")
++	var result := "%d%s fitted" % [damage if pick=="heavy_receiver" else change[2],unit] if has else "%d%s to %d%s" % [change[1],unit,change[2],unit]
++	return {"title":"WORKBENCH","rows":rows,"keys":[["Enter","Fit"],["Esc","Leave"]],"detail":{"title":game.weapon.name+"  /  "+label(pick),
++		"stats":[[change[0],result,1]]+([] if has else price(game,arm.MODS[pick])),"text":"Already on this weapon." if has else "Parts carried / needed."}}
++
++
++static func bay(game, kind: String, cursor: int) -> Dictionary:
++	var car = game.car
++	var rows := []
++	var page := {"title":"VEHICLE" if kind=="mounts" else "TRUNK","rows":rows}
++	if kind=="trunk":
++		for id in game.bag.catalog:
++			rows.append(row(label(id),"%d | %d" % [game.bag.count(id),car.trunk.count(id)],game.bag.count(id)+car.trunk.count(id)==0))
++		var id: String = game.bag.catalog.keys()[cursor]
++		page.keys = [["F","Store"],["G","Take"],["R","Repair"],["Esc","Leave"]]
++		page.detail = {"title":label(id),"stats":[["Pack",str(game.bag.count(id))],["Trunk",str(car.trunk.count(id))],["Hull","%d / %d" % [car.hp,car.max_hull()]]],"text":"Repair uses 2 metal and 1 rubber."}
++		return page
++	for id in car.mods:
++		var fitted: bool = car.mounts[car.mods[id].slot]==id
++		var ready := affordable(game,car.mods[id].cost)
++		rows.append(row(label(id),"",not ready and not fitted,fitted))
++	var pick: String = car.mods.keys()[cursor]
++	var spec: Dictionary = car.mods[pick]
++	page.keys = [["Enter","Fit"],["X","Clear"],["R","Repair"],["Esc","Leave"]]
++	page.detail = {"title":label(pick),"stats":[["Slot",label(spec.slot)],["Damage",str(int(spec.damage))],["Hull","%d / %d" % [car.hp,car.max_hull()]]]+price(game,spec.cost),
++		"text":"Repair uses 2 metal and 1 rubber." if car.bay.near() else "Park the buggy within six metres of the terminal."}
++	return page
+diff --git a/src/gameplay/pad_pages.gd.uid b/src/gameplay/pad_pages.gd.uid
+new file mode 100644
+index 0000000..d0c7c8c
+--- /dev/null
++++ b/src/gameplay/pad_pages.gd.uid
+@@ -0,0 +1 @@
++uid://cnfbg27jn8mgl
+diff --git a/src/gameplay/pad_screen.gd b/src/gameplay/pad_screen.gd
+new file mode 100644
+index 0000000..33b7851
+--- /dev/null
++++ b/src/gameplay/pad_screen.gd
+@@ -0,0 +1,264 @@
++class_name PadScreen
++extends PadInk
++
++# One terminal-style renderer for the Field Pad, trade, workbench, vehicle bay and talk.
++const JOY := {JOY_BUTTON_DPAD_UP:KEY_UP,JOY_BUTTON_DPAD_DOWN:KEY_DOWN,JOY_BUTTON_DPAD_LEFT:KEY_LEFT,JOY_BUTTON_DPAD_RIGHT:KEY_RIGHT,
++	JOY_BUTTON_A:KEY_ENTER,JOY_BUTTON_B:KEY_ESCAPE,JOY_BUTTON_X:KEY_X,JOY_BUTTON_Y:KEY_H,JOY_BUTTON_LEFT_SHOULDER:KEY_Q,
++	JOY_BUTTON_RIGHT_SHOULDER:KEY_E,JOY_BUTTON_BACK:KEY_TAB,JOY_BUTTON_START:KEY_ESCAPE}
++var game
++var kind := ""
++var cursor := 0
++var pane := 0
++
++
++func _ready() -> void:
++	process_mode = Node.PROCESS_MODE_ALWAYS
++	mouse_filter = Control.MOUSE_FILTER_IGNORE
++
++
++# Full pages replace the HUD; talk leaves it up.
++func covers() -> bool:
++	return kind not in ["","talk"]
++
++
++func current() -> String:
++	if game.corridor and game.corridor.atlas.visible:
++		return ""
++	if get_tree().paused:
++		return "" if get_node("/root/LimboConsole").is_open() else "pause"
++	if game.pad.tab>=0:
++		return "pad"
++	if game.car.bay.screen:
++		return game.car.bay.screen
++	if game.armory.active:
++		return "bench"
++	if game.ticket.shopping and not game.conversation.active:
++		return "shop"
++	return "talk" if game.modal else ""
++
++
++func _process(_delta: float) -> void:
++	var next := current()
++	if next!=kind:
++		cursor = 0
++		pane = 1
++		kind = next
++		queue_redraw()
++	elif kind:
++		queue_redraw()
++	game.hud.art.visible = not covers()
++
++
++# Gamepad and mouse become the keys each screen already understands.
++func translate(event: InputEvent) -> InputEvent:
++	kind = current()
++	var code := 0
++	if event is InputEventJoypadButton and event.pressed:
++		code = JOY.get(event.button_index,0)
++		if kind.is_empty() and code!=KEY_TAB and event.button_index!=JOY_BUTTON_START:
++			return event
++	elif event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and kind:
++		for spot in spots:
++			if spot.rect.has_point(event.position):
++				code = press(spot)
++	elif event is InputEventKey and event.pressed and not event.echo:
++		code = event.physical_keycode
++	if code==0:
++		return event
++	code = steer(code)
++	if event is InputEventKey and code==event.physical_keycode:
++		return event
++	var key := InputEventKey.new()
++	key.physical_keycode = code
++	key.keycode = code
++	key.pressed = true
++	return key
++
++
++func press(spot: Dictionary) -> int:
++	if spot.has("tab"):
++		game.pad.cursor = 0
++		game.pad.open(spot.tab)
++		return KEY_NONE
++	if spot.has("key"):
++		return OS.find_keycode_from_string(spot.key)
++	var same: bool = spot.row==at() and spot.get("pane",pane)==pane
++	pane = spot.get("pane",pane)
++	if kind=="pad":
++		game.pad.cursor = spot.row
++	elif kind in ["mounts","trunk"]:
++		game.car.bay.cursor = spot.row
++	else:
++		cursor = spot.row
++	return KEY_ENTER if same else KEY_NONE
++
++
++# Numbered screens gain a cursor; their number keys keep working.
++func steer(code: int) -> int:
++	if kind not in ["talk","shop","bench"]:
++		return code
++	var total: int = {"talk":choices().size(),"shop":game.ticket.GOODS.size(),"bench":game.armory.MODS.size()}[kind]
++	match code:
++		KEY_UP,KEY_W: cursor = posmod(cursor-1,maxi(1,total))
++		KEY_DOWN,KEY_S: cursor = posmod(cursor+1,maxi(1,total))
++		KEY_LEFT,KEY_RIGHT,KEY_A,KEY_D: pane = 1-pane
++		KEY_ENTER,KEY_KP_ENTER,KEY_E:
++			return KEY_1+(cursor*2+(0 if pane==1 else 1) if kind=="shop" else mini(cursor,maxi(0,total-1)))
++	return code
++
++
++func at() -> int:
++	if kind=="pad":
++		return game.pad.cursor
++	return game.car.bay.cursor if kind in ["mounts","trunk"] else cursor
++
++
++func choices() -> PackedStringArray:
++	var found := PackedStringArray()
++	for line in game.modal.split("\n"):
++		if line.length()>3 and line[0].is_valid_int() and line.substr(1,2)=="  ":
++			found.append(line.substr(1).strip_edges())
++	return found
++
++
++func _draw() -> void:
++	spots.clear()
++	if kind.is_empty():
++		return
++	var compact := size.x<=760
++	small = 14 if compact else (21 if size.y>=700 else 17)
++	if kind=="talk":
++		draw_talk()
++		return
++	draw_rect(Rect2(Vector2.ZERO,size),Color("0f0a03f2"))
++	for y in range(0,int(size.y),4):
++		draw_rect(Rect2(0,y,size.x,1),Color("00000038"))
++	var wide := minf(1080,size.x-(28 if compact else 100))
++	var high := minf(620,size.y-(28 if compact else 80))
++	var inner := Rect2(((size-Vector2(wide,high))*.5).floor(),Vector2(wide,high))
++	var page := PadPages.build(game,kind,at())
++	var top := header(inner,page)
++	var bottom := footer(inner,page)
++	var body := Rect2(inner.position.x,top,inner.size.x,bottom-top)
++	if page.has("split"):
++		draw_split(body,page)
++	elif page.get("plain",false):
++		draw_rows(Rect2(body.position,Vector2(minf(560,body.size.x),body.size.y)),page.rows,-1)
++	elif compact:
++		var share := minf(body.size.y*.52,page.rows.size()*(small+13.0))
++		draw_rows(Rect2(body.position,Vector2(body.size.x-14,share)),page.rows,at())
++		draw_detail(Rect2(body.position+Vector2(0,share+16),body.size-Vector2(0,share+16)),page.detail)
++	else:
++		draw_rows(Rect2(body.position,Vector2(body.size.x*.44,body.size.y)),page.rows,at())
++		draw_detail(Rect2(body.position+Vector2(body.size.x*.52,0),Vector2(body.size.x*.48,body.size.y)),page.detail)
++
++
++# Title and condition run along one ruled line.
++func header(box: Rect2, page: Dictionary) -> float:
++	var stats = game.progress
++	var title: String = page.get("title","ITEMS" if game.pad.tab<2 else "DATA")
++	var big := small+7
++	var start := HudArt.font().get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,big).x+22
++	var facts := [["LVL",str(stats.level())],["HP","%d/%d" % [game.hp,stats.max_hp()]],["AP","%d/100" % game.ap],["Caps",str(game.bag.count("caps"))]]
++	if size.x<=760:
++		facts = [["HP",str(game.hp)],["Caps",str(game.bag.count("caps"))]]
++	var y := box.position.y+10
++	HudArt.line(self,Rect2(box.position.x,y,8,2))
++	HudArt.line(self,Rect2(box.position.x,y,2,14))
++	HudArt.write(self,Vector2(box.position.x+14,y+big*.36),title,big)
++	var each := (box.size.x-start-10)/facts.size()
++	for i in facts.size():
++		var cell := Rect2(box.position.x+start+each*i,y,each-8,small+14)
++		bracket(cell,small+8.0)
++		HudArt.write(self,cell.position+Vector2(6,small+6),facts[i][0],small)
++		HudArt.write(self,cell.position+Vector2(0,small+6),facts[i][1],small,1,cell.size.x-10,HORIZONTAL_ALIGNMENT_RIGHT)
++	return y+small+34
++
++
++# Tabs sit on the bottom rule; the open one is boxed.
++func footer(box: Rect2, page: Dictionary) -> float:
++	var y := box.end.y-small-4
++	if kind=="pad":
++		var letters: int = "".join(game.pad.TABS).length()+8
++		var x := box.position.x
++		for i in game.pad.TABS.size():
++			var each: float = box.size.x*(game.pad.TABS[i].length()+2)/letters
++			var word := HudArt.font().get_string_size(game.pad.TABS[i],HORIZONTAL_ALIGNMENT_LEFT,-1,small).x+(14 if size.x<=760 else 28)
++			var tab := Rect2(roundf(x+(each-word)*.5),y-small*.5-7,roundf(word),small+14)
++			HudArt.line(self,Rect2(x,y,tab.position.x-x,2))
++			HudArt.line(self,Rect2(tab.end.x,y,x+each-tab.end.x,2))
++			HudArt.write(self,Vector2(tab.position.x,y+small*.36),game.pad.TABS[i],small,1,tab.size.x,HORIZONTAL_ALIGNMENT_CENTER)
++			# Retain the larger touch target within its own allocated tab cell.
++			var hit_cell := Rect2(x,tab.position.y-4,each,tab.size.y+8)
++			spots.append({"rect":tab.grow(4).intersection(hit_cell),"tab":i})
++			if i==game.pad.tab:
++				draw_rect(tab,Color(HudArt.INK,.16))
++				box_line(tab)
++			x += each
++		for edge in [box.position.x,box.end.x-2]:
++			HudArt.line(self,Rect2(edge,y-10,2,12))
++	else:
++		HudArt.line(self,Rect2(box.position.x,y,box.size.x,2))
++		for edge in [box.position.x,box.end.x-2]:
++			HudArt.line(self,Rect2(edge,y-10,2,12))
++	# Actions line up at the right, above the rule.
++	var actions: Array = page.keys.duplicate()
++	if kind=="pad":
++		actions.append(["Tab","Close"])
++	# Keep the action hit rectangles separated from the enlarged tab hit rectangles.
++	var row := y-small-10-(6 if kind=="pad" else 0)
++	var x := box.end.x
++	for i in range(actions.size()-1,-1,-1):
++		var text := "%s) %s" % actions[i]
++		var word := HudArt.font().get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,small).x
++		if x-word<box.position.x:
++			x = box.end.x
++			row -= small+8
++		x -= word
++		HudArt.write(self,Vector2(x,row),text,small)
++		spots.append({"rect":Rect2(x-4,row-small,word+8,small+8),"key":actions[i][0]})
++		x -= 24
++	return row-small-12
++
++
++func draw_split(box: Rect2, page: Dictionary) -> void:
++	var half := box.size.x*.5-(8 if size.x<=760 else 30)
++	for side in 2:
++		var x := box.position.x+side*(box.size.x-half)
++		HudArt.write(self,Vector2(x,box.position.y+small),page.heads[side],small,1.0 if side==pane else dim,half)
++		var list := Rect2(x,box.position.y+small+14,half,page.split[side].size()*(small+13.0))
++		draw_rows(list,page.split[side],cursor if side==pane else -1,side)
++	var low: float = box.position.y+small+34+page.split[0].size()*(small+13.0)
++	paragraph(Vector2(box.position.x,low),page.note,box.size.x,1,box.end.y)
++
++
++# Speech stays on the picture: a soft fade, the line, then the replies.
++func draw_talk() -> void:
++	var options := choices()
++	var words: PackedStringArray = game.modal.split("\n")
++	var said := PackedStringArray()
++	for text in words.slice(1):
++		if text.strip_edges() and not (text[0].is_valid_int() and text.substr(1,2)=="  "):
++			said.append(text)
++	var wide := minf(720,size.x-28)
++	var x := roundf((size.x-wide)*.5)
++	var face := HudArt.font()
++	var speech := "\n".join(said)
++	var heights := []
++	for option in options:
++		heights.append(face.get_multiline_string_size(option,HORIZONTAL_ALIGNMENT_LEFT,wide-34,small).y+10)
++	var total: float = face.get_multiline_string_size(speech,HORIZONTAL_ALIGNMENT_CENTER,wide,small).y+small+34+heights.reduce(func(a,b): return a+b,0.0)
++	var y := maxf(8,size.y-total-(110 if size.x>760 else 86))
++	for i in 24:
++		draw_rect(Rect2(0,y-60+i*4,size.x,4),Color("0f0a03",.72*i/24.0))
++	draw_rect(Rect2(0,y+36,size.x,size.y-y-36),Color("0f0a03",.72))
++	HudArt.write(self,Vector2(x,y+small),words[0].replace(" ","").capitalize(),small,1,wide,HORIZONTAL_ALIGNMENT_CENTER)
++	y = paragraph(Vector2(x,y+small+8),speech,wide,1,size.y,HORIZONTAL_ALIGNMENT_CENTER)+16
++	for i in options.size():
++		var strip := Rect2(x,y,wide,heights[i]-3)
++		if i==cursor:
++			draw_rect(strip,Color(HudArt.INK,.16))
++			box_line(strip)
++		spots.append({"rect":strip,"row":i})
++		paragraph(strip.position+Vector2(17,3),options[i],wide-34,1,size.y)
++		y += heights[i]
+diff --git a/src/gameplay/pad_screen.gd.uid b/src/gameplay/pad_screen.gd.uid
+new file mode 100644
+index 0000000..cf679b2
+--- /dev/null
++++ b/src/gameplay/pad_screen.gd.uid
+@@ -0,0 +1 @@
++uid://cbgpich308bsv
+diff --git a/src/gameplay/persistence.gd b/src/gameplay/persistence.gd
+index df88cbf..9008248 100644
+--- a/src/gameplay/persistence.gd
++++ b/src/gameplay/persistence.gd
+@@ -45,7 +45,8 @@ func save_game() -> bool:
+ 	if game.car.driving or game.yard.defense.active or game.hp==0:
+ 		return false
+ 	var text := JSON.stringify(snapshot(),"",true,true)
+-	if SaveManager.decode(text).is_empty():
++	var doc := SaveManager.decode(text)
++	if doc.is_empty() or not game.car.bay.valid(doc.runtime.vehicle,game.progress):
+ 		return false
+ 	var temp := slot+".tmp"
+ 	var file := FileAccess.open(temp,FileAccess.WRITE)
+@@ -81,6 +82,8 @@ func restore(text: String, legacy := false, temple := false) -> bool:
+ 	for id in progress.beacons:
+ 		if not game.corridor.sectors.catalog.has(id):
+ 			return false
++	if not game.corridor.sectors.valid_salvage_ids(progress.salvaged):
++		return false
+ 	if not game.car.bay.valid(state.vehicle,progress):
+ 		return false
+ 	var bag = SaveManager.inventory(doc.player.inventory,game.bag.catalog,progress.bonus("capacity"))
+diff --git a/src/gameplay/player_input.gd b/src/gameplay/player_input.gd
+index 8bd23b8..f968fe7 100644
+--- a/src/gameplay/player_input.gd
++++ b/src/gameplay/player_input.gd
+@@ -1,6 +1,8 @@
+ extends Node
+ 
+ const SENSITIVITY := 0.002
++const EARLY_TICKS := 7
++var trigger := 0
+ @onready var player: FPSController = get_parent()
+ @onready var game = player.get_parent().get_node("Game")
+ 
+@@ -10,11 +12,29 @@ func _ready() -> void:
+ 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+ 
+ 
++func _notification(what: int) -> void:
++	# Nothing held survives losing the window.
++	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and game:
++		game.armory.aiming = false
++		trigger = 0
++		player.move(Vector2.ZERO)
++
++
+ func _unhandled_input(event: InputEvent) -> void:
++	# The world atlas owns raw input while visible; the paused Field Pad must not translate it.
+ 	if game.corridor.atlas.visible:
++		trigger = 0
++		game.armory.aiming = false
+ 		game.corridor.atlas.handle(event)
+ 		get_viewport().set_input_as_handled()
+ 		return
++	event = game.hud.screen.translate(event)
++	# A queued shot belongs to the current input context, not a loaded save or another gun.
++	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE,KEY_N,KEY_T,KEY_TAB,KEY_M,KEY_B,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_F5,KEY_F9,KEY_R,KEY_E]):
++		trigger = 0
++	# Releases must clear ADS even when an overlay consumes the event.
++	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and not event.pressed:
++		game.armory.aiming = false
+ 	if event is InputEventKey and event.physical_keycode==KEY_N and event.pressed and not event.echo:
+ 		if not get_tree().paused and not game.modal and not game.overview.visible:
+ 			game.corridor.atlas.toggle()
+@@ -32,7 +52,7 @@ func _unhandled_input(event: InputEvent) -> void:
+ 				KEY_C: game.car.toggle_camera()
+ 		return
+ 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT:
+-		game.armory.aiming = event.pressed and not get_tree().paused
++		game.armory.aiming = event.pressed and game.armory.can_aim()
+ 		return
+ 	if game.armory.active:
+ 		if event.is_action_pressed("ui_cancel"):
+@@ -67,13 +87,13 @@ func _unhandled_input(event: InputEvent) -> void:
+ 		return
+ 	if event.is_action_pressed("ui_cancel"):
+ 		player.set_paused(not get_tree().paused)
+-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if get_tree().paused else Input.MOUSE_MODE_CAPTURED
+ 	elif not get_tree().paused:
+ 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+ 			if game.yard.selected >= 0:
+ 				game.yard.preview(true)
+ 			else:
+-				game.shoot()
++				trigger = EARLY_TICKS
++				pull_trigger()
+ 		elif event is InputEventMouseMotion:
+ 			player.look(event.screen_relative * SENSITIVITY)
+ 		elif event is InputEventKey and event.physical_keycode == KEY_SPACE and event.pressed and not event.echo:
+@@ -89,8 +109,11 @@ func _unhandled_input(event: InputEvent) -> void:
+ 				KEY_1,KEY_2,KEY_3,KEY_4,KEY_5:
+ 					if game.yard.selected >= 0:
+ 						game.yard.select(event.physical_keycode-KEY_1)
+-					else:
+-						game.armory.equip(event.physical_keycode-KEY_1)
++					elif game.armory.equip(event.physical_keycode-KEY_1):
++						var hint: String = "Equipped"
++						if game.rounds == 0:
++							hint = "R  Reload" if game.bag.count(game.weapon.ammo_id)>0 else "No reserve ammo"
++						game.notify(game.weapon.name+"   ·   "+hint)
+ 				KEY_F5: game.notify("Saved" if game.saves.save_game() else "Cannot save now")
+ 				KEY_F9:
+ 					if game.saves.load_game():
+@@ -108,7 +131,29 @@ func _unhandled_input(event: InputEvent) -> void:
+ 				KEY_G: player.get_parent().lighting.cycle()
+ 
+ 
++# Honour a click made just before the weapon is ready. Cadence stays with the session.
++func pull_trigger() -> void:
++	if not game.armory.can_aim():
++		trigger = 0
++		return
++	if trigger<=0 or game.delay>0:
++		return
++	trigger = 0
++	if game.rounds==0 and game.bag.count(game.weapon.ammo_id)>0:
++		game.reload_weapon()
++	else:
++		game.shoot()
++
++
+ func _physics_process(_delta: float) -> void:
++	var free: bool = get_tree().paused or not game.hud.screen.current().is_empty()
++	var mode := Input.MOUSE_MODE_VISIBLE if free else Input.MOUSE_MODE_CAPTURED
++	if Input.mouse_mode!=mode and not get_node("/root/LimboConsole").is_open():
++		Input.mouse_mode = mode
++	trigger = maxi(0,trigger-1) if game.armory.can_aim() else 0
++	pull_trigger()
++	if not game.armory.can_aim() or not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
++		game.armory.aiming = false
+ 	if get_tree().paused:
+ 		return
+ 	if game.overview.visible or game.modal or game.hp == 0 or get_node("/root/LimboConsole").is_open():
+diff --git a/src/gameplay/session.gd b/src/gameplay/session.gd
+index 894919f..56eff0c 100644
+--- a/src/gameplay/session.gd
++++ b/src/gameplay/session.gd
+@@ -144,10 +144,13 @@ func pick_perk(id: String) -> bool:
+ 
+ 
+ func shoot() -> bool:
+-	if hp == 0 or modal or delay > 0 or ap < weapon.energy_cost:
++	if hp == 0 or modal or delay > 0:
+ 		return false
+ 	if rounds == 0:
+-		notify("Empty   ·   R  Reload")
++		notify("Empty   ·   R  Reload" if bag.count(weapon.ammo_id)>0 else "No reserve ammo")
++		return false
++	if ap < weapon.energy_cost:
++		notify("Low AP   ·   Recover")
+ 		return false
+ 	delay = int(weapon.cooldown_ticks)
+ 	ap -= maxi(0,int(weapon.energy_cost)-progress.bonus("ap"))
+@@ -157,12 +160,21 @@ func shoot() -> bool:
+ 
+ 
+ func reload_weapon() -> bool:
++	if hp <= 0 or modal:
++		return false
++	if rounds >= armory.capacity():
++		notify("Magazine full")
++		return false
+ 	var n := mini(armory.capacity()-rounds,bag.count(weapon.ammo_id))
+-	if hp <= 0 or modal or n == 0 or not bag.exchange({weapon.ammo_id:-n}):
++	if n <= 0 or not bag.exchange({weapon.ammo_id:-n}):
++		notify("No reserve ammo")
+ 		return false
+ 	rounds += n
+ 	audio.spatial("combat.reload",player.camera.global_position)
+ 	delay = 18-progress.bonus("reload")
++	armory.aiming = false
++	armory.view.begin_reload()
++	notify("Reloaded   ·   %d / %d" % [rounds,armory.capacity()])
+ 	return true
+ 
+ 
+@@ -193,7 +205,7 @@ func consume(id: String) -> bool:
+ 
+ func focus() -> String:
+ 	if car.driving:
+-		return "Exit   •   C  Camera   •   Hull %d   •   %d ammo" % [car.hp,bag.count("ammo")]
++		return "Exit    C) Camera    Ammo %d" % bag.count("ammo")
+ 	if player.position.distance_to(get_parent().get_node("Breach").position)<2.5:
+ 		return "Preview I-20 exit"
+ 	var body = aim(3.5)
+@@ -205,7 +217,7 @@ func focus() -> String:
+ 	if body and body.has_meta("pickup"):
+ 		return "Collect "+pad.items[body.get_meta("pickup")].name
+ 	if body == car:
+-		return "Drive     T   Trunk"
++		return "Drive    T) Trunk"
+ 	if body == car.bay.terminal:
+ 		return "Vehicle Bay"
+ 	if body == armory.bench:
+diff --git a/src/gameplay/settlement.gd b/src/gameplay/settlement.gd
+index 9454142..1edaa42 100644
+--- a/src/gameplay/settlement.gd
++++ b/src/gameplay/settlement.gd
+@@ -146,16 +146,16 @@ func preview(commit := false) -> bool:
+ 	var hit: Dictionary = game.ray(eye.global_position,eye.global_position-eye.global_basis.z*8,[game.player.get_rid()])
+ 	var id: String = IDS[selected]
+ 	var price: Dictionary = specs[id].cost
+-	hint = "BUILD   " + specs[id].name
++	hint = specs[id].name+"\n"
+ 	for key in price:
+-		hint += "   %s %d/%d" % [key.capitalize(),game.bag.count(key),price[key]]
++		hint += "%s %d/%d   " % [key.capitalize(),game.bag.count(key),price[key]]
+ 	ghost.visible = not hit.is_empty() and hit.collider.name == &"DepotYard"
+ 	if not ghost.visible:
+-		hint += "   •   Aim at ground"
++		hint += "\nAim at ground"
+ 		return false
+ 	var point: Vector3 = hit.position.round()
+ 	var problem := site(id,point)
+-	hint += "   •   "+(problem if problem else "Click to place")
++	hint += "\n"+(problem if problem else "Click to place")
+ 	ghost.mesh.size = size_of(id)
+ 	ghost.position = point+Vector3.UP*size_of(id).y*.5
+ 	ghost.material_override.albedo_color = Color("7effbc82") if not problem else Color("ff584b82")
+diff --git a/src/gameplay/ticket.gd b/src/gameplay/ticket.gd
+index 766fbab..fbaa84e 100644
+--- a/src/gameplay/ticket.gd
++++ b/src/gameplay/ticket.gd
+@@ -10,6 +10,7 @@ var actions := {}
+ var choices := []
+ var shopping := false
+ var pending := 0
++var note := ""
+ var pilot := OmniLight3D.new()
+ 
+ 
+@@ -124,13 +125,9 @@ func trade(id: String, quantity: int, buying: bool) -> bool:
+ 	return true
+ 
+ 
+-func show_shop(note := "") -> void:
+-	var greeting: String = cues.shop[0].trim_prefix("Ticket: ")
+-	var text := greeting+"\n\nTICKET   /   TRADE       %d caps   •   %d merchant\n\n" % [game.bag.count("caps"),merchant.count("caps")]
+-	for i in GOODS.size():
+-		var id: String = GOODS[i]
+-		text += "%s   %d owned   /   %d stocked     %d Buy    %d Sell\n" % [id.capitalize(),game.bag.count(id),merchant.count(id),2*i+1,2*i+2]
+-	game.modal = text+"\n"+note+"    Esc   Leave"
++func show_shop(text := "") -> void:
++	note = text
++	game.modal = "TICKET / TRADE"
+ 
+ 
+ func choose(index: int) -> bool:
+@@ -143,7 +140,7 @@ func choose(index: int) -> bool:
+ 		var buy := index%2 == 1
+ 		if index != pending:
+ 			pending = index
+-			show_shop("%s 1 %s for %d caps?   %d Confirm" % ["Buy" if buy else "Sell",id,unit_price(id,buy),index])
++			show_shop("%s 1 %s for %d caps?" % ["Buy" if buy else "Sell",PadPages.label(id),unit_price(id,buy)])
+ 			return true
+ 		pending = 0
+ 		var ok := trade(id,1,buy)
+diff --git a/src/gameplay/viewmodel.gd b/src/gameplay/viewmodel.gd
+new file mode 100644
+index 0000000..c6316ca
+--- /dev/null
++++ b/src/gameplay/viewmodel.gd
+@@ -0,0 +1,278 @@
++class_name Viewmodel
++extends Node3D
++
++# Held weapon presentation. Armory owns aim, hits and state; nothing here feeds back.
++const HIP := Vector3(.215,-.228,-.38)
++const HIP_TURN := Vector3(.055,.235,-.06)
++const ADS := Vector3(0,-.187,-.36)
++const ADS_TURN := Vector3(.026,0,0)
++const LENS := 50.0
++const SWAP := .24
++const RELOAD := 1.1
++const LASER := Color("ff3a1c")
++const LASERS := ["ember"]
++const LAYER := 1<<10
++var game
++var hands: HeldHands
++var cell: Node3D
++var cell_home: Vector3
++var muzzle: Node3D
++var flash: OmniLight3D
++var glow: MeshInstance3D
++var beam := Node3D.new()
++var laser := false
++var lamps := []
++var aim := 0.0
++var sprint := 0.0
++var calm := 0.0
++var push := 0.0
++var push_speed := 0.0
++var twist := 0.0
++var sway := Vector2.ZERO
++var stride := 0.0
++var clock := 0.0
++var reload_left := 0.0
++var swap_left := 0.0
++var beam_left := 0.0
++var stow := 0.0
++var shown := Vector4.ZERO
++var last_look := Basis.IDENTITY
++
++
++func setup(session) -> void:
++	game = session
++	name = "WeaponView"
++	position = HIP
++	beam.add_child(tube(.0045,Color("fff0e4"),9))
++	beam.add_child(tube(.022,LASER,2.2,.3))
++	var bounce := OmniLight3D.new()
++	bounce.light_color = LASER
++	bounce.omni_range = 3.5
++	bounce.position.y = .485
++	beam.add_child(bounce)
++	beam.hide()
++	game.add_child(beam)
++	# A private key and rim keep the weapon readable without lighting the yard.
++	for spec in [[Vector3(-.5,.55,.35),Color("ffe2bd"),2.0],[Vector3(.55,.35,-.5),Color("bcd4e6"),.7]]:
++		var lamp := OmniLight3D.new()
++		lamp.position = spec[0]
++		lamp.light_color = spec[1]
++		lamp.light_energy = spec[2]
++		lamp.omni_range = 2.2
++		lamp.light_cull_mask = LAYER
++		lamp.light_bake_mode = Light3D.BAKE_DISABLED
++		lamps.append(lamp)
++
++
++func show_weapon(index: int, swapped: bool) -> void:
++	for child in get_children():
++		if child not in lamps:
++			child.free()
++	if lamps[0].get_parent()==null:
++		for lamp in lamps:
++			add_child(lamp)
++	hands = null
++	cell = null
++	var root := Visuals.pivot(self,"VisualRoot")
++	var spec: Dictionary = game.weapon
++	laser = spec.id in LASERS
++	var model := Visuals.mount(root,spec,["MuzzlePoint"])
++	if model:
++		cell = model.find_child("Cell",true,false)
++		if cell:
++			cell_home = cell.position
++		hands = HeldHands.new()
++		root.add_child(hands)
++		if not hands.mount():
++			hands.free()
++			hands = null
++	else:
++		game.yard.block(root,Vector3(.065,.08,.35+index*.05),Vector3(0,.09,0),Color("483f36"))
++		game.yard.block(root,Vector3(.05,.08,.08),Vector3(0,.015,.09),Color("90593c"))
++		Visuals.pivot(root,"MuzzlePoint",Vector3(0,.09,-.2-index*.025))
++	muzzle = root.find_child("MuzzlePoint",true,false)
++	flash = OmniLight3D.new()
++	flash.light_color = LASER if laser else Color("ffb364")
++	flash.omni_range = 3.5
++	flash.light_energy = 0
++	muzzle.add_child(flash)
++	glow = MeshInstance3D.new()
++	var ball := SphereMesh.new()
++	ball.radius = .03
++	ball.height = .06
++	ball.material = light_paint(flash.light_color,7)
++	glow.mesh = ball
++	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
++	glow.hide()
++	muzzle.add_child(glow)
++	dress(root)
++	reset()
++	swap_left = SWAP if swapped else 0.0
++
++
++func reset() -> void:
++	reload_left = 0
++	swap_left = 0
++	push = 0
++	push_speed = 0
++	twist = 0
++	aim = 0
++	sprint = 0
++	sway = Vector2.ZERO
++	beam_left = 0
++	beam.hide()
++	stow = 0
++	shown = Vector4.ZERO
++	last_look = game.player.camera.global_basis if game.player.is_inside_tree() else Basis.IDENTITY
++	place_reload(0,1)
++
++
++func fire(finish: Vector3, soft: bool) -> void:
++	reload_left = 0
++	swap_left = 0
++	calm = .45
++	push_speed = 1.05 if soft else 1.7
++	twist = randf_range(-.035,.035)
++	flash.light_energy = 2.4
++	glow.show()
++	glow.scale = Vector3.ONE
++	if not laser:
++		return
++	# Draw the already accepted shot; the hit was resolved before this call.
++	var start := on_screen(muzzle.global_position)
++	var span := finish-start
++	if span.length()<.05:
++		return
++	beam.global_transform = Transform3D(Basis(Quaternion(Vector3.UP,span.normalized())).scaled_local(Vector3(1,span.length(),1)),(start+finish)*.5)
++	beam_left = .11
++	beam.show()
++
++
++func begin_reload() -> void:
++	reload_left = RELOAD
++	swap_left = 0
++
++
++func _process(delta: float) -> void:
++	clock += delta
++	calm = maxf(0,calm-delta)
++	var walker: FPSController = game.player
++	var speed := Vector2(walker.velocity.x,walker.velocity.z).length() if walker.is_on_floor() else 0.0
++	aim = ease_to(aim,1.0 if game.armory.aiming else 0.0,14,delta)
++	var running: bool = walker.sprinting and speed>5 and not game.armory.aiming and calm<=0 and reload_left<=0
++	sprint = ease_to(sprint,1.0 if running else 0.0,9,delta)
++	# Trail the view slightly behind fast looks.
++	var look := walker.camera.global_basis
++	var moved := (last_look.inverse()*look).get_euler()
++	last_look = look
++	sway = (sway+Vector2(moved.y,moved.x)*.55).limit_length(.07)*exp(-11*delta)
++	stride += speed*delta*1.9
++	var hold := lerpf(1.0,.16,aim)
++	var bob := Vector3(sin(stride)*.0075,-absf(cos(stride))*.009,0)*minf(speed/4.5,1.4)*hold
++	bob += Vector3(sin(clock*.9)*.0014,sin(clock*1.7)*.0021,0)*hold
++	# Damped spring: sharp shove, then a heavier settle.
++	# Exact damped oscillator for the same 430/30 spring, stable through a long render frame.
++	var omega := sqrt(205.0)
++	var angle := omega*delta
++	var decay := exp(-15.0*delta)
++	var cosine := cos(angle)
++	var sine := sin(angle)/omega
++	var old_push := push
++	var old_speed := push_speed
++	push = decay*(old_push*cosine+(old_speed+15.0*old_push)*sine)
++	push_speed = decay*(old_speed*cosine-(15.0*old_speed+430.0*old_push)*sine)
++	twist *= exp(-9*delta)
++	reload_left = maxf(0,reload_left-delta)
++	swap_left = maxf(0,swap_left-delta)
++	var tilt := place_reload(1-reload_left/RELOAD if reload_left>0 else 0.0,1-exp(-34*delta))
++	# Lower the weapon while placing yard pieces or driving.
++	stow = ease_to(stow,1.0 if game.yard.selected>=0 or game.car.driving else 0.0,11,delta)
++	var drop := maxf(smoothstep(0,1,swap_left/SWAP),stow)
++	position = HIP.lerp(ADS,aim)+bob+Vector3(-sway.x*.5,sway.y*.4,push*lerpf(1,.6,aim))
++	position += Vector3(-.02,-.045,.02)*tilt+Vector3(0,-.3,.08)*drop+Vector3(-.03,-.05,.05)*sprint
++	rotation = HIP_TURN.lerp(ADS_TURN,aim)+Vector3(sway.y,sway.x,-sway.x*.8)*hold
++	rotation += Vector3(push*lerpf(1.5,.5,aim),0,twist*lerpf(1,.4,aim))
++	rotation += Vector3(.16,-.1,-.42)*tilt+Vector3(-.75,.1,0)*drop+Vector3(-.22,.62,.12)*sprint
++	flash.light_energy = move_toward(flash.light_energy,0,delta*30)
++	glow.scale *= exp(-26*delta)
++	glow.visible = glow.scale.x>.08
++	beam_left = maxf(0,beam_left-delta)
++	beam.visible = beam_left>0
++	if beam.visible:
++		var fade := beam_left/.11
++		for part in beam.get_children():
++			if part is OmniLight3D:
++				part.light_energy = 1.8*fade
++			else:
++				part.scale = Vector3(fade,1,fade)
++
++
++# Pull the spent cell clear, bring it back and return to the handguard.
++# Easing the shown pose keeps a shot that cuts the reload short from snapping.
++func place_reload(phase: float, ease_by: float) -> float:
++	var reach := smoothstep(0,.2,phase)*(1-smoothstep(.74,.96,phase))
++	var clear := smoothstep(.24,.32,phase)*(1-smoothstep(.6,.68,phase))
++	var away := smoothstep(.29,.44,phase)*(1-smoothstep(.47,.63,phase))
++	var seat := smoothstep(.66,.69,phase)*(1-smoothstep(.69,.78,phase))
++	shown = shown.lerp(Vector4(reach,clear,away,seat),ease_by)
++	var travel := Vector3(-.07,.01,.01)*shown.y+Vector3(-.12,-.23,.06)*shown.z
++	if cell:
++		cell.position = cell_home+cell.get_parent().transform.basis.inverse()*travel
++	if hands:
++		hands.support(shown.x,travel)
++	return shown.x-.25*shown.w
++
++
++# Held art uses its own lens, so convert a point on it to the world lens.
++func on_screen(point: Vector3) -> Vector3:
++	var eye: Camera3D = game.player.camera
++	var local := eye.global_transform.affine_inverse()*point
++	var ratio := tan(deg_to_rad(eye.fov*.5))/tan(deg_to_rad(LENS*.5))
++	return eye.global_transform*Vector3(local.x*ratio,local.y*ratio,local.z)
++
++
++# Draw the held art over nearby walls instead of letting it cut through them.
++static func dress(root: Node3D) -> void:
++	for mesh: MeshInstance3D in root.find_children("*","MeshInstance3D",true,false):
++		mesh.layers = LAYER
++		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
++		for i in mesh.get_surface_override_material_count():
++			var paint := mesh.get_active_material(i)
++			if paint is BaseMaterial3D:
++				paint = paint.duplicate()
++				paint.use_z_clip_scale = true
++				paint.z_clip_scale = .3
++				paint.use_fov_override = true
++				paint.fov_override = LENS
++				if mesh.material_override:
++					mesh.material_override = paint
++				else:
++					mesh.set_surface_override_material(i,paint)
++
++
++static func ease_to(value: float, target: float, rate: float, delta: float) -> float:
++	var next := lerpf(value,target,1-exp(-rate*delta))
++	return target if absf(next-target)<.002 else next
++
++
++static func light_paint(color: Color, energy: float, alpha := 1.0) -> StandardMaterial3D:
++	var paint := StandardMaterial3D.new()
++	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
++	paint.albedo_color = Color(color*energy,alpha)
++	if alpha<1:
++		paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
++		paint.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
++	return paint
++
++
++static func tube(radius: float, color: Color, energy: float, alpha := 1.0) -> MeshInstance3D:
++	var mesh := CylinderMesh.new()
++	mesh.top_radius = radius
++	mesh.bottom_radius = radius
++	mesh.height = 1
++	mesh.radial_segments = 10
++	mesh.material = light_paint(color,energy,alpha)
++	var node := MeshInstance3D.new()
++	node.mesh = mesh
++	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
++	return node
+diff --git a/src/gameplay/viewmodel.gd.uid b/src/gameplay/viewmodel.gd.uid
+new file mode 100644
+index 0000000..080d42c
+--- /dev/null
++++ b/src/gameplay/viewmodel.gd.uid
+@@ -0,0 +1 @@
++uid://xk6gubxfr2ou
+diff --git a/src/tests/combat.gd b/src/tests/combat.gd
+index 94be778..5f0c6a4 100644
+--- a/src/tests/combat.gd
++++ b/src/tests/combat.gd
+@@ -17,6 +17,9 @@ static func run(game, check: Callable) -> void:
+ 		game.shoot()
+ 	check.call(game.targets.is_empty(),"dummy defeated")
+ 	check.call(game.reload_weapon() and game.rounds==12 and game.bag.count("ammo")==20,"reload from reserve")
++	var showing: bool = game.armory.view.reload_left>0
++	game.armory.view.fire(Vector3(4,1,12),false)
++	check.call(showing and game.armory.view.reload_left==0 and game.rounds==12,"a shot cuts the reload pose without touching ammo")
+ 	game.damage(32)
+ 	check.call(game.hp==68 and game.heal() and game.hp==93 and game.bag.count("food")==1,"food recovery")
+ 	p.position = Vector3(-10,.003,-16)
+@@ -24,4 +27,42 @@ static func run(game, check: Callable) -> void:
+ 	check.call(game.interact() and game.bag.count("ammo")==32,"locker transfer")
+ 	check.call(not game.interact() and game.bag.count("metal_scrap")==38,"single loot")
+ 	check.call(not game.bag.exchange({"ammo":-33,"caps":10}) and game.bag.count("caps")==15,"atomic inventory")
+-	check.call(game.hud.labels.ammo.visible and game.hud.labels.caps.visible,"HUD bound")
++	check.call(game.hud.labels.ammo.visible and game.hud.labels.hp.visible,"HUD bound")
++	# The actual armory clears aiming when gameplay is blocked.
++	var allowed: bool = game.armory.can_aim()
++	game.armory.aiming = true
++	game.overview.visible = true
++	game.armory._process(0.0)
++	var blocked: bool = not game.armory.aiming and not game.armory.can_aim()
++	game.overview.visible = false
++	check.call(allowed and blocked and game.armory.can_aim() and not game.armory.aiming,"ADS clears on overview and requires fresh aim")
++	# A gamepad drives the same Field Pad route as the keyboard.
++	var pages := []
++	var router := preload("res://gameplay/player_input.gd").new()
++	p.add_child(router)
++	for button in [JOY_BUTTON_BACK,JOY_BUTTON_RIGHT_SHOULDER,JOY_BUTTON_B]:
++		var press := InputEventJoypadButton.new()
++		press.button_index = button
++		press.pressed = true
++		router._unhandled_input(press)
++		pages.append(game.pad.tab)
++	router.free()
++	check.call(pages==[0,1,-1] and game.modal.is_empty(),"gamepad opens, pages and closes the Field Pad")
++	# Feedback reflects real state; leave the rest of this integration run unchanged.
++	var prev := [game.rounds,game.ap,game.delay,game.message,game.ttl]
++	var reserve: int = game.bag.count(game.weapon.ammo_id)
++	var full: bool = not game.reload_weapon() and game.message == "Magazine full"
++	game.rounds = 0
++	game.delay = 0
++	var empty: bool = not game.shoot() and "Reload" in game.message and game.rounds==0
++	game.hud.update_info(game)
++	var hud_synced: bool = game.hud.labels.notice.text=="Empty\nR  Reload" and game.hud.labels.ammo.text.begins_with("0/")
++	game.rounds = prev[0]
++	game.ap = 0
++	var low_ap: bool = not game.shoot() and "Low AP" in game.message and game.rounds==prev[0]
++	check.call(full and empty and hud_synced and low_ap and game.bag.count(game.weapon.ammo_id)==reserve,"Weapon failure feedback and HUD state sync")
++	game.ap = prev[1]
++	game.delay = prev[2]
++	game.message = prev[3]
++	game.ttl = prev[4]
++	game.hud.update_info(game)
+diff --git a/src/tests/save_checks.gd b/src/tests/save_checks.gd
+index 952d574..cf216bc 100644
+--- a/src/tests/save_checks.gd
++++ b/src/tests/save_checks.gd
+@@ -41,7 +41,7 @@ static func run(game, check: Callable) -> void:
+ 	game.player.camera.rotation.x = 0
+ 	await game.get_tree().physics_frame
+ 	check.call(not game.interact() and game.bag.count("ammo")==32 and game.looted.has("locker"),"no duplicate locker loot after load")
+-	check.call(game.audio.counts.get("combat.gunshot")==4 and game.audio.counts.get("trade.cap")==4 and game.audio.counts.get("build.snap")==8 and game.audio.unresolved.has("combat.reload"),"silent SFX hooks")
++	check.call(game.audio.counts.get("combat.gunshot")==4 and game.audio.counts.get("trade.cap")==4 and game.audio.counts.get("build.snap")==8 and game.audio.unresolved.has("combat.reload") and game.audio.synthesized.has("combat.reload"),"SFX hooks retain missing-asset diagnostics with original fallback")
+ 	game.player.position = Vector3(26,.003,0)
+ 	check.call(game.interact() and game.destination.boxes.has("I20Asphalt") and game.destination.player.size()==3,"I-20 metadata gate")
+ 	game.player.position = Vector3(14,.003,5)
+diff --git a/src/vehicles/vehicle_bay.gd b/src/vehicles/vehicle_bay.gd
+index 820d35e..b5bf179 100644
+--- a/src/vehicles/vehicle_bay.gd
++++ b/src/vehicles/vehicle_bay.gd
+@@ -64,26 +64,8 @@ func transfer(id: String, amount: int) -> bool:
+ 
+ func open(kind: String) -> void:
+ 	screen = kind
+-	var lines := PackedStringArray(["VEHICLE BAY    •    Hull %d / %d" % [car.hp,car.max_hull()]])
+-	if screen=="trunk":
+-		var ids: Array = game.bag.catalog.keys()
+-		cursor = posmod(cursor,ids.size())
+-		for i in ids.size():
+-			lines.append("%s  %s      Pack %d     Trunk %d" % [">" if cursor==i else "",ids[i].capitalize(),game.bag.count(ids[i]),car.trunk.count(ids[i])])
+-		lines.append("Up / Down    Select       F   Store       G   Take")
+-	else:
+-		var ids: Array = car.mods.keys()
+-		cursor = posmod(cursor,ids.size())
+-		for i in ids.size():
+-			var entry: Dictionary = car.mods[ids[i]]
+-			var price := PackedStringArray()
+-			for key in entry.cost:
+-				price.append("%d %s" % [entry.cost[key],key.capitalize()])
+-			lines.append("%s %s    %s" % [">" if cursor==i else "",ids[i].capitalize(),"Installed" if car.mounts[entry.slot]==ids[i] else ", ".join(price)])
+-		lines.append("Up / Down    Select      Enter   Install      X   Clear slot")
+-		if not near():
+-			lines.append("Park the buggy within six metres of the terminal")
+-	game.modal = "\n".join(lines)+"\nR    Repair (2 metal, 1 rubber)     Esc    Leave"
++	cursor = posmod(cursor,game.bag.catalog.size() if screen=="trunk" else car.mods.size())
++	game.modal = "VEHICLE BAY / "+screen
+ 
+ 
+ func input_key(key: int) -> void:
+diff --git a/src/world/corridor.gd b/src/world/corridor.gd
+index d6fc7af..a37c207 100644
+--- a/src/world/corridor.gd
++++ b/src/world/corridor.gd
+@@ -20,6 +20,9 @@ var daylight: Sky3D
+ var edges := StaticBody3D.new()
+ var station := "temple"
+ var active := false
++var parked_stream_frozen := false
++const PARK_STREAM_DISTANCE := 250.0
++const PARK_WAKE_DISTANCE := 200.0
+ 
+ 
+ func _ready() -> void:
+@@ -128,7 +131,35 @@ func sky_outside(outside: bool) -> void:
+ 		zone.get_node("Sun").show()
+ 
+ 
++func protect_parked_car(at: Vector3) -> void:
++	var car = game.car
++	var p: Vector3 = car.position
++	var distance := Vector2(p.x-at.x,p.z-at.z).length()
++	if not car.driving and distance>PARK_STREAM_DISTANCE:
++		if not parked_stream_frozen and not car.freeze:
++			car.linear_velocity = Vector3.ZERO
++			car.angular_velocity = Vector3.ZERO
++			car.freeze = true
++			parked_stream_frozen = true
++		return
++	if not parked_stream_frozen or (not car.driving and distance>PARK_WAKE_DISTANCE):
++		return
++	var support: Dictionary = game.ray(p+Vector3.UP*3,p-Vector3.UP*5,[car.get_rid(),game.player.get_rid()])
++	if support.is_empty() or support.normal.y<.25 or not (support.collider is StaticBody3D or support.collider is Terrain3D):
++		return
++	var depot: bool = support.collider.name==&"DepotYard"
++	var tile := Vector2i(floori(p.x/Ground.TILE),floori(p.z/Ground.TILE))
++	var car_cell := clampi(floori((position.z-p.z)/plan.chunk),-1,28)
++	# Keep the parked rigid body frozen until the support is resident again.
++	# Called before refresh: if support was just restored, thaw on the next tick.
++	if depot or (active and terrain.tiles.has(tile) and chunks.has(car_cell)):
++		car.freeze = false
++		car.sleeping = false
++		parked_stream_frozen = false
++
++
+ func refresh(at: Vector3) -> void:
++	protect_parked_car(at)
+ 	sectors.request(at)
+ 	if not active:
+ 		if absf(at.x)<42 and absf(at.z)<48:
+@@ -207,8 +238,16 @@ func discover(at: Vector3) -> void:
+ 			game.notify("Discovered   ·   "+entry.title)
+ 
+ 
++func travel_block_reason(id: String) -> String:
++	if not id in game.progress.beacons or not sectors.catalog.has(id) or game.hp<=0:
++		return "Travel unavailable"
++	if game.yard.defense.active:
++		return "Travel locked · ongoing defense"
++	return ""
++
++
+ func travel(id: String) -> bool:
+-	if not id in game.progress.beacons or not sectors.catalog.has(id) or game.hp<=0 or game.yard.defense.active:
++	if not travel_block_reason(id).is_empty():
+ 		return false
+ 	var row: Dictionary = sectors.catalog[id]
+ 	var spawn: Vector3 = sectors.location(id,row.vehicle_spawn)
+diff --git a/src/world/corridor_streamer.gd b/src/world/corridor_streamer.gd
+index b0cab70..18bebfc 100644
+--- a/src/world/corridor_streamer.gd
++++ b/src/world/corridor_streamer.gd
+@@ -2,6 +2,7 @@ extends Node3D
+ 
+ # Read sector payloads off the scene thread. Only the main thread attaches physics.
+ const SLICE_US := 2000
++const RESOURCE_IDS := ["metal_scrap","wood_scrap","food","water","rubber","circuitry"]
+ var catalog := {}
+ var loaded := {}
+ var jobs := {}
+@@ -49,6 +50,23 @@ func read_zone(id: String) -> Dictionary:
+ 	return decoded if decoded is Dictionary else {}
+ 
+ 
++# Validate a save's durable salvage IDs once before restoring live state.
++func valid_salvage_ids(ids: Array) -> bool:
++	if ids.is_empty():
++		return true
++	var remaining := {}
++	for id in ids:
++		remaining[id] = true
++	for zone_id in catalog:
++		var data: Dictionary = read_zone(zone_id)
++		for entry in data.get("objects",[]):
++			if entry.asset_tag.get_slice(".",1) in RESOURCE_IDS:
++				remaining.erase(entry.instance_id)
++		if remaining.is_empty():
++			return true
++	return false
++
++
+ func _exit_tree() -> void:
+ 	if pending:
+ 		pending.free()
+@@ -87,10 +105,10 @@ func start_sector(id: String, data: Dictionary) -> void:
+ 
+ func place(id: String, entry: Dictionary) -> void:
+ 	var resource: String = entry.asset_tag.get_slice(".",1)
+-	if entry.instance_id in world.game.progress.salvaged:
++	if resource in RESOURCE_IDS and entry.instance_id in world.game.progress.salvaged:
+ 		return
+ 	var part: Node3D = resolver.create(entry)
+-	if resource in ["metal_scrap","wood_scrap","food","water","rubber","circuitry"]:
++	if resource in RESOURCE_IDS:
+ 		part.set_meta("resource_id",resource)
+ 	part.position = location(id,entry.transform.pos)-loaded[id].position
+ 	pending = part
+diff --git a/src/world/texas_map.gd b/src/world/texas_map.gd
+index 4a9a0e7..e90bd8a 100644
+--- a/src/world/texas_map.gd
++++ b/src/world/texas_map.gd
+@@ -73,9 +73,14 @@ func handle(event: InputEvent) -> void:
+ 			if event.pressed and event.button_index==MOUSE_BUTTON_RIGHT:
+ 				var id := nearest_beacon(pointer)
+ 				if not id.is_empty():
++					var reason: String = world.travel_block_reason(id)
++					if not reason.is_empty():
++						selected = [world.sectors.catalog[id].title,reason]
++						queue_redraw()
++						return
+ 					toggle()
+ 					if not world.travel(id):
+-						world.game.notify("Travel unavailable during combat")
++						world.game.notify("Travel unavailable")
+ 					return
+ 			if event.button_index==MOUSE_BUTTON_LEFT:
+ 				drag = event.pressed
+@@ -135,7 +140,8 @@ func _draw() -> void:
+ 		draw_circle(pt,2,GOLD)
+ 	var beacon := nearest_beacon(pointer)
+ 	if beacon!="":
+-		selected = [world.sectors.catalog[beacon].title,"Right click to travel"]
++		var reason: String = world.travel_block_reason(beacon)
++		selected = [world.sectors.catalog[beacon].title,"Right click to travel" if reason.is_empty() else reason]
+ 	var player: Vector3 = world.game.player.position-world.position
+ 	var here := project(Vector2(player.x,player.z))
+ 	draw_circle(here,10,INK)
+diff --git a/tools/asset-pipeline/audit_world_tag_bindings.py b/tools/asset-pipeline/audit_world_tag_bindings.py
+new file mode 100644
+index 0000000..be0aed7
+--- /dev/null
++++ b/tools/asset-pipeline/audit_world_tag_bindings.py
+@@ -0,0 +1,51 @@
++#!/usr/bin/env python3
++"""Read-only safety audit: shared LS filenames are not automatically model classes."""
++import argparse
++from collections import defaultdict
++import json
++from pathlib import Path
++
++ROOT=Path(__file__).resolve().parents[2]
++
++def read(path): return json.loads(path.read_text())
++
++def groups(root=ROOT):
++    content=root/"content"
++    out=defaultdict(list)
++    for zone in read(content/"zones/sector_index.json")["sectors"]:
++        file=f"content/zones/{zone['id']}.json"
++        for i in read(root/file)["objects"]:
++            tag=i.get("ls_tag")
++            if not tag: continue
++            fg=i["fallback_greybox"]
++            out[tag].append({"binding":f"{file}:{i['id']}","asset_tag":i["asset_tag"],
++                "archive_key":i["archive_key"],"mesh_path":i["mesh_path"],"collision":i["collision"],
++                "shape":fg["shape"],"size":fg["size"]})
++    return out
++
++def signatures(entries):
++    return {json.dumps({k:v for k,v in i.items() if k!="binding"},sort_keys=True) for i in entries}
++
++def check_asset(asset, root=ROOT):
++    tag=asset["ls_tag"]; data=groups(root).get(tag,[])
++    actual={i["binding"] for i in data}
++    expected=set(asset["bindings"])
++    if not data or actual!=expected:
++        raise ValueError(f"{tag}: exact scope differs (actual {len(actual)}, approved {len(expected)}); review all bindings")
++    if len(signatures(data))!=1:
++        raise ValueError(f"{tag}: mixed semantic/path/envelope bindings; shared GLB forbidden")
++    intended="res://assets/archive/"+tag+".glb"
++    if asset["target_path"]!="src/assets/archive/"+tag+".glb" or any(i["mesh_path"]!=intended or i["asset_tag"]!=asset["asset_tag"] for i in data):
++        raise ValueError(f"{tag}: path or semantic slot mismatch")
++    if any(i["size"]!=asset["candidate_fallback_size_m"] for i in data):
++        raise ValueError(f"{tag}: actual source fallback envelope differs")
++    return data
++
++def main():
++    ap=argparse.ArgumentParser();ap.add_argument("--tag");args=ap.parse_args()
++    out=groups(); mixed=[]
++    for tag,records in sorted(out.items()):
++        if args.tag and tag!=args.tag:continue
++        if len(signatures(records))>1:mixed.append({"ls_tag":tag,"placements":len(records),"semantic_slots":sorted({i["asset_tag"] for i in records}),"signature_count":len(signatures(records))})
++    print(json.dumps({"scope":"authored sector JSON in sector_index only; not roadside runtime-generated tags","placements":sum(map(len,out.values())),"tags":len(out),"mixed_shared_tag_hold":sorted(mixed,key=lambda x:-x["placements"])},indent=2))
++if __name__=="__main__":main()
+diff --git a/tools/asset-pipeline/prepare_aer9.py b/tools/asset-pipeline/prepare_aer9.py
+new file mode 100644
+index 0000000..61240da
+--- /dev/null
++++ b/tools/asset-pipeline/prepare_aer9.py
+@@ -0,0 +1,106 @@
++#!/usr/bin/env python3
++"""Fit the supplied AER9 GLB to the Ember weapon slot. The source file stays untouched."""
++import argparse
++import hashlib
++import io
++import json
++from pathlib import Path
++import struct
++
++from PIL import Image
++
++SHA = "01cc0134336a589db05fc4cee9078da83c22f85f028d5ae83eae06d30d3414ae"
++SCALE = .0135  # 68 source units become a 0.92 m prop.
++# Source barrel points -X with +Y up. Turn it to -Z and put the grip at the origin.
++GRIP = (-2.2, -7.0, 0.0)
++MUZZLE = (-43.9, 0.0, 0.0)
++LIMIT = 2048
++OUTPUT = Path(__file__).resolve().parents[2] / "src/archive/weapon/ember.glb"
++# External maps keep their own import settings, so they stay compressed in video memory.
++IMPORT = """[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++
++[params]
++
++compress/mode=2
++compress/normal_map={normal}
++mipmaps/generate=true
++"""
++
++
++def place(point):
++    x, y, z = (SCALE*(a-b) for a, b in zip(point, GRIP))
++    return [-z, y, x]
++
++
++def shrink(data, normal):
++    image = Image.open(io.BytesIO(data)).convert("RGB")
++    if max(image.size) > LIMIT:
++        image = image.resize((LIMIT, LIMIT), Image.Resampling.LANCZOS)
++    out = io.BytesIO()
++    if normal:
++        image.save(out, "PNG")
++    else:
++        image.save(out, "JPEG", quality=94, subsampling=0)
++    return out.getvalue()
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("source", type=Path)
++    data = parser.parse_args().source.read_bytes()
++    if hashlib.sha256(data).hexdigest() != SHA:
++        raise SystemExit("AER9 source differs from the supplied file")
++    length = struct.unpack_from("<I", data, 12)[0]
++    doc = json.loads(data[20:20+length])
++    blob = data[28+length:]
++    normals = {doc["textures"][m["normalTexture"]["index"]]["source"] for m in doc["materials"]}
++    images = {image["bufferView"]: (i, image) for i, image in enumerate(doc["images"])}
++    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
++    body = bytearray()
++    kept = {}
++    for index, view in enumerate(doc["bufferViews"]):
++        start = view.get("byteOffset", 0)
++        chunk = blob[start:start+view["byteLength"]]
++        if index in images:
++            number, image = images[index]
++            normal = number in normals
++            title = f"aer9_{number:02d}.{'png' if normal else 'jpg'}"
++            (OUTPUT.parent/title).write_bytes(shrink(chunk, normal))
++            (OUTPUT.parent/(title+".import")).write_text(IMPORT.format(normal=1 if normal else 2))
++            image.clear()
++            image["uri"] = title
++            continue
++        body += b"\0"*(-len(body) % 4)
++        kept[index] = len(kept)
++        view["byteOffset"], view["byteLength"] = len(body), len(chunk)
++        body += chunk
++    body += b"\0"*(-len(body) % 4)
++    doc["bufferViews"] = [doc["bufferViews"][i] for i in kept]
++    for accessor in doc["accessors"]:
++        accessor["bufferView"] = kept[accessor["bufferView"]]
++    doc["buffers"] = [{"byteLength": len(body)}]
++    for material in doc["materials"]:
++        material["alphaMode"] = "OPAQUE"  # No source texture carries alpha.
++    # Mesh 5 is the fusion cell, which the reload pulls free.
++    # The two Sketchfab wrapper rotations cancel, so parts can sit under one fitted root.
++    x, y, z = place((0, 0, 0))
++    root = {"name": "AER9", "matrix": [0, 0, SCALE, 0, 0, SCALE, 0, 0, -SCALE, 0, 0, 0, x, y, z, 1]}
++    nodes = [root] + [{"name": "Cell" if i == 5 else f"Part{i}", "mesh": i} for i in range(len(doc["meshes"]))]
++    root["children"] = list(range(1, len(nodes)))
++    nodes.append({"name": "MuzzlePoint", "translation": place(MUZZLE)})
++    doc["nodes"] = nodes
++    doc["scenes"] = [{"nodes": [0, len(nodes)-1]}]
++    text = json.dumps(doc, separators=(",", ":")).encode()
++    text += b" "*(-len(text) % 4)
++    total = 28+len(text)+len(body)
++    OUTPUT.write_bytes(struct.pack("<4sII", b"glTF", 2, total)+struct.pack("<I4s", len(text), b"JSON")+text+struct.pack("<I4s", len(body), b"BIN\0")+body)
++    triangles = sum(doc["accessors"][p["indices"]]["count"]//3 for m in doc["meshes"] for p in m["primitives"])
++    print(f"AER9 ready: {triangles} triangles, {len(doc['images'])} maps at {LIMIT} px")
++    print("Credit:", doc["asset"]["extras"]["author"], doc["asset"]["extras"]["license"])
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tools/asset-pipeline/prepare_handcraft.py b/tools/asset-pipeline/prepare_handcraft.py
+new file mode 100644
+index 0000000..5cc50b5
+--- /dev/null
++++ b/tools/asset-pipeline/prepare_handcraft.py
+@@ -0,0 +1,51 @@
++#!/usr/bin/env python3
++"""Optional Handcraft MIT source intake, original cosmetic hand animation only."""
++import hashlib
++import json
++from pathlib import Path
++import struct
++import urllib.request
++
++PIN = "af2c578e6489afe88bf5dcc092a5da5cac11be68"
++ROOT = f"https://raw.githubusercontent.com/kevintngo/handcraft/{PIN}"
++SHA = "def547a76b6e7d81ea7b1f3398cc8ddcebcc2723f71b480d3b2833252cd6893a"
++SOURCE_SIZE = 8745672
++CLIPS = {"Rest_r", "Rest_r_wrist", "Resolve_r", "Resolve_r_wrist", "Handle_r", "Handle_r_wrist"}
++ROOT_DIR = Path(__file__).resolve().parents[2]
++OUTPUT = ROOT_DIR / "src/archive/viewmodel"
++
++def get(url, max_bytes):
++    req = urllib.request.Request(url, headers={"User-Agent": "LoneStar-Optional-Visual-Intake/1.0"})
++    with urllib.request.urlopen(req, timeout=45) as response:
++        data = response.read(max_bytes + 1)
++    if len(data) > max_bytes:
++        raise ValueError("Handcraft source exceeds pinned budget")
++    return data
++
++def main():
++    data = get(f"{ROOT}/library/hands.glb", SOURCE_SIZE)
++    if len(data) != SOURCE_SIZE or hashlib.sha256(data).hexdigest() != SHA:
++        raise ValueError("Handcraft source digest mismatch")
++    magic, version, length = struct.unpack("<4sII", data[:12])
++    if (magic, version, length) != (b"glTF", 2, len(data)):
++        raise ValueError("Unexpected Handcraft container")
++    length, kind = struct.unpack("<II", data[12:20])
++    doc = json.loads(data[20:20 + length])
++    if len(doc["meshes"]) != 2 or len(doc["skins"]) != 2:
++        raise ValueError("Handcraft anatomy scene differs from pin")
++    doc["animations"] = [a for a in doc["animations"] if a["name"] in CLIPS]
++    if {a["name"] for a in doc["animations"]} != CLIPS:
++        raise ValueError("Missing source hand motions")
++    blob = json.dumps(doc, separators=(",", ":")).encode()
++    blob += b" " * ((-len(blob)) % 4)
++    tail = data[20 + length:]
++    out = struct.pack("<4sII", b"glTF", 2, 20 + len(blob) + len(tail))
++    out += struct.pack("<II", len(blob), kind) + blob + tail
++    OUTPUT.mkdir(parents=True, exist_ok=True)
++    (OUTPUT / "handcraft_preview.glb").write_bytes(out)
++    for title in ("LICENSE", "NOTICE"):
++        (OUTPUT / f"Handcraft-{title}.txt").write_bytes(get(f"{ROOT}/{title}", 8192))
++    print("Handcraft optional visual ready:", len(out), hashlib.sha256(out).hexdigest())
++
++if __name__ == "__main__":
++    main()
+diff --git a/tools/asset-pipeline/prepare_terminal_font.py b/tools/asset-pipeline/prepare_terminal_font.py
+new file mode 100644
+index 0000000..d771326
+--- /dev/null
++++ b/tools/asset-pipeline/prepare_terminal_font.py
+@@ -0,0 +1,19 @@
++"""Install the optional OFL terminal face. The UI falls back to Godot's default font."""
++from pathlib import Path
++import hashlib
++import io
++import tarfile
++import urllib.request
++
++URL = "https://registry.npmjs.org/@fontsource/share-tech-mono/-/share-tech-mono-6.0.0.tgz"
++SHA = "0cabed21e2509c477d16e2e2b9eccf0769da71d02e22201ffe46c38d136c9b4a"
++OUTPUT = Path(__file__).resolve().parents[2] / "src/archive/ui"
++
++raw = urllib.request.urlopen(URL,timeout=60).read()
++if hashlib.sha256(raw).hexdigest() != SHA:
++    raise SystemExit("Font package does not match its pinned hash")
++OUTPUT.mkdir(parents=True,exist_ok=True)
++with tarfile.open(fileobj=io.BytesIO(raw)) as pack:
++    for source,target in (("files/share-tech-mono-latin-400-normal.woff2","terminal.woff2"),("LICENSE","LICENSE.txt")):
++        (OUTPUT/target).write_bytes(pack.extractfile("package/"+source).read())
++print("Share Tech Mono ready. Credit: Carrois Apostrophe, SIL Open Font License 1.1")
+diff --git a/tools/asset-pipeline/prepare_world_tagged_asset.py b/tools/asset-pipeline/prepare_world_tagged_asset.py
+new file mode 100644
+index 0000000..7b04f49
+--- /dev/null
++++ b/tools/asset-pipeline/prepare_world_tagged_asset.py
+@@ -0,0 +1,173 @@
++#!/usr/bin/env python3
++"""Pin and package creator-authorized glTF plus textures as an ignored GLB.
++No source geometry, material, collider, tag or placement modification;
++one exact approved visual root orientation is permitted.
++"""
++import argparse
++import hashlib
++import json
++import math
++import pathlib
++import struct
++import urllib.parse
++import urllib.request
++from audit_world_tag_bindings import check_asset
++
++ROOT = pathlib.Path(__file__).resolve().parents[2]
++MANIFEST = pathlib.Path(__file__).with_name("verified_world_intake.json")
++UA = "FalloutLoneStarPipeline/1.0 (https://github.com/LuminousInk/5686G; texture-fetcher)"
++MAX_TOTAL = 64 * 1024 * 1024
++
++def digest(data):
++    return hashlib.sha256(data).hexdigest()
++
++def safe_relative(name):
++    path=pathlib.PurePosixPath(name)
++    if path.is_absolute() or ".." in path.parts or "\\" in name:
++        raise ValueError(f"Unsafe source path: {name}")
++    return path
++
++def acquire(cache, file):
++    p = cache / safe_relative(file["file"])
++    if p.exists():
++        data=p.read_bytes()
++    else:
++        url=urllib.parse.urlsplit(file["url"])
++        if url.scheme!="https" or url.hostname!="dl.polyhaven.org":
++            raise ValueError("Unapproved model host")
++        req=urllib.request.Request(file["url"], headers={"User-Agent":UA})
++        with urllib.request.urlopen(req,timeout=45) as response:
++            data=response.read(file["bytes"]+1)
++        if len(data)!=file["bytes"] or digest(data)!=file["sha256"]:
++            raise ValueError("Source drift: "+file["file"])
++        p.parent.mkdir(parents=True,exist_ok=True)
++        p.write_bytes(data)
++    if len(data)!=file["bytes"] or digest(data)!=file["sha256"] or hashlib.md5(data).hexdigest()!=file["md5"]:
++        raise ValueError("Pinned cache check failed: "+file["file"])
++    return data
++
++def pack(doc, files):
++    if doc["asset"].get("version")!="2.0" or len(doc["buffers"])!=1 or doc.get("extensionsRequired"):
++        raise ValueError("Unsupported glTF source container")
++    buf=doc["buffers"][0]
++    raw=files[str(safe_relative(buf.pop("uri")))]
++    if len(raw)!=buf["byteLength"]:
++        raise ValueError("Geometry buffer differs from source")
++    data=bytearray(raw)
++    for image in doc.get("images",[]):
++        name=str(safe_relative(image.pop("uri")))
++        if image.get("mimeType") not in ("image/jpeg","image/png"):
++            raise ValueError("Unsupported image format")
++        blob=files[name]
++        data.extend(b"\0"*((-len(data))%4))
++        offset=len(data)
++        data.extend(blob)
++        image["bufferView"]=len(doc["bufferViews"])
++        doc["bufferViews"].append({"buffer":0,"byteOffset":offset,"byteLength":len(blob)})
++    buf["byteLength"]=len(data)
++    json_chunk=json.dumps(doc,separators=(",", ":")).encode("utf-8")
++    json_chunk+=b" "*((-len(json_chunk))%4)
++    data.extend(b"\0"*((-len(data))%4))
++    total=12+8+len(json_chunk)+8+len(data)
++    return struct.pack("<4sII",b"glTF",2,total)+struct.pack("<II",len(json_chunk),0x4E4F534A)+json_chunk+struct.pack("<II",len(data),0x004E4942)+data
++
++TYRE_TAG = "LS-4B89632273"
++TYRE_POLICY = {
++    "id":"nukees-flat-tyre-r001",
++    "source_packed_sha256":"1c8761858fa991bc0a3019633179f0230fbfe85b9eed24579fa8e511ea0f4831",
++    "approved_derived_sha256":"94ff1c3ab2a04cc72a4d463bbe17ae05a2a561060ef9dc8a98bfe7f4626eae75",
++}
++
++def _parts(raw):
++    if len(raw)<28:
++        raise ValueError("Truncated packed GLB")
++    magic,ver,total,n,jtyp=struct.unpack_from("<4sIIII",raw,0)
++    if (magic,ver,total,jtyp)!=(b"glTF",2,len(raw),0x4E4F534A) or n%4 or 28+n>len(raw):
++        raise ValueError("Unexpected packed GLB header")
++    bn,btyp=struct.unpack_from("<II",raw,20+n)
++    if btyp!=0x004E4942 or bn%4 or 28+n+bn!=len(raw):
++        raise ValueError("Unexpected packed GLB binary chunk")
++    return json.loads(raw[20:20+n]),bytes(raw[28+n:])
++
++def apply_approved_art_orientation(asset, raw):
++    """No transform for normal assets; only exact pinned tyre policy is permitted."""
++    tag=asset["ls_tag"]
++    if {"rotation","translation","scale","matrix","transform","art_transform","wrapper","nodes","orientation"}.intersection(asset):
++        raise ValueError("Arbitrary per-asset geometry/transform fields are forbidden")
++    if "art_orientation_policy" not in asset:
++        if tag==TYRE_TAG:
++            raise ValueError("Exact tyre orientation policy is required")
++        return raw # unchanged bytes, no serialization for jug/PCB
++    if tag!=TYRE_TAG or asset["art_orientation_policy"]!=TYRE_POLICY:
++        raise ValueError("Unknown or altered art orientation policy")
++    if (asset.get("provider_id")!="polyhaven:old_tyre"
++        or asset.get("asset_tag")!="prop.rubber"
++        or asset.get("license")!="CC0-1.0"
++        or asset.get("target_path")!="src/assets/archive/LS-4B89632273.glb"
++        or asset.get("bindings")!=["content/zones/nukees.json:rubber"]
++        or asset.get("derived_sha256")!=TYRE_POLICY["approved_derived_sha256"]):
++        raise ValueError("Art orientation record does not match exact approved tyre slot")
++    if digest(raw)!=TYRE_POLICY["source_packed_sha256"]:
++        raise ValueError("Tyre packed source digest drift")
++    doc,binary=_parts(raw)
++    if (doc.get("scene",0)!=0 or len(doc.get("scenes",[]))!=1
++        or doc["scenes"][0].get("nodes")!=[0]
++        or doc.get("nodes")!=[{"mesh":0,"name":"old_tyre"}]
++        or len(doc.get("meshes",[]))!=1
++        or doc.get("skins") or doc.get("animations")):
++        raise ValueError("Tyre source node/single scene structure differs")
++    # Same exact append-and-repoint operation as native reviewed derivative.
++    # No scale, matrix, source node edit, or geometry/texture mutation.
++    q=math.sqrt(.5)
++    wrapper={"name":"Nukees_flat_tyre_art_orientation","children":[0],
++             "rotation":[q,0,0,q],"translation":[0,.082237,0]}
++    doc["nodes"].append(wrapper)
++    doc["scenes"][0]["nodes"]=[1]
++    chunk=json.dumps(doc,separators=(",",":")).encode("utf-8")
++    chunk+=b" "*((-len(chunk))%4)
++    total=28+len(chunk)+len(binary)
++    candidate=(struct.pack("<4sII",b"glTF",2,total)
++               +struct.pack("<II",len(chunk),0x4E4F534A)+chunk
++               +struct.pack("<II",len(binary),0x004E4942)+binary)
++    # Independent structural round trip, not sole digest reliance.
++    original,original_bin=_parts(raw)
++    after,after_bin=_parts(candidate)
++    if (original_bin!=after_bin or after["nodes"][-1]!=wrapper
++        or after["scenes"][0]["nodes"]!=[1]):
++        raise ValueError("Tyre orientation output changed source payload")
++    after["nodes"].pop()
++    after["scenes"][0]["nodes"]=[0]
++    if after!=original:
++        raise ValueError("Unexpected JSON change beyond approved orientation wrapper")
++    if digest(candidate)!=TYRE_POLICY["approved_derived_sha256"]:
++        raise ValueError("Approved tyre derivative digest drift")
++    return candidate
++
++def main():
++    ap=argparse.ArgumentParser()
++    ap.add_argument("tag", help="Exact approved manifest tag")
++    ap.add_argument("--cache",type=pathlib.Path,help="Existing verified source cache, optional")
++    args=ap.parse_args()
++    asset=next((a for a in json.loads(MANIFEST.read_text())["assets"] if a["ls_tag"]==args.tag),None)
++    if not asset or asset["license"]!="CC0-1.0":
++        raise ValueError("No approved exact CC0 asset record")
++    check_asset(asset, ROOT) # no shared filename may replace mixed or unreviewed placements
++    if sum(x["bytes"] for x in asset["source_files"])>MAX_TOTAL:
++        raise ValueError("Source byte budget exceeded")
++    cache=args.cache or ROOT/".cache/world-intake"/args.tag
++    files={f["file"]:acquire(cache,f) for f in asset["source_files"]}
++    glb=pack(json.loads(files[asset["source_gltf"]]),files)
++    glb=apply_approved_art_orientation(asset,glb)
++    sha=digest(glb)
++    if asset.get("derived_sha256") and sha!=asset["derived_sha256"]:
++        raise ValueError("Derived GLB digest drift")
++    destination=ROOT/safe_relative(asset["target_path"])
++    if destination.exists() and digest(destination.read_bytes())!=sha:
++        raise FileExistsError(f"Existing model differs; preserve it: {destination}")
++    destination.parent.mkdir(parents=True,exist_ok=True)
++    if not destination.exists():
++        destination.write_bytes(glb)
++    print(json.dumps({"tag":args.tag,"bytes":len(glb),"sha256":sha,"model":str(destination.relative_to(ROOT))}))
++
++if __name__=="__main__":
++    main()
+diff --git a/tools/asset-pipeline/validate_world_tagged_glb.py b/tools/asset-pipeline/validate_world_tagged_glb.py
+new file mode 100644
+index 0000000..3fc52a5
+--- /dev/null
++++ b/tools/asset-pipeline/validate_world_tagged_glb.py
+@@ -0,0 +1,31 @@
++import hashlib,json,pathlib,struct,sys
++p=pathlib.Path(sys.argv[1]); expected=sys.argv[2]
++assert p.is_file() and not p.is_symlink() and p.stat().st_size<=64*1024*1024
++d=p.read_bytes();assert hashlib.sha256(d).hexdigest()==expected
++magic,v,total,n,kind=struct.unpack_from("<5I",d)
++assert (magic,v,total,kind)==(0x46546c67,2,len(d),0x4e4f534a)
++assert n%4==0 and n+28<=len(d)
++j=json.loads(d[20:20+n]); bn,bkind=struct.unpack_from("<2I",d,20+n)
++assert bkind==0x004e4942 and 28+n+bn==len(d) and bn%4==0
++assert len(j["buffers"])==1 and "uri" not in j["buffers"][0]
++assert 0<=bn-j["buffers"][0]["byteLength"]<=3
++assert not j.get("skins") and not j.get("animations") and not j.get("cameras"),"non-static visual content"
++safe={"KHR_texture_transform","KHR_materials_specular","KHR_materials_ior","KHR_materials_emissive_strength","KHR_materials_transmission","KHR_materials_volume","KHR_materials_clearcoat","KHR_materials_unlit"}
++assert set(j.get("extensionsUsed",[])+j.get("extensionsRequired",[]))<=safe,"unsupported compression/extensions"
++for i in j.get("images",[]):
++    assert "bufferView" in i and "uri" not in i and i.get("mimeType") in ("image/png","image/jpeg"),"external/unsupported image"
++for b in j["bufferViews"]:
++    assert b["buffer"]==0 and not b.get("extensions")
++    assert 0<=b.get("byteOffset",0)<=b.get("byteOffset",0)+b["byteLength"]<=j["buffers"][0]["byteLength"]
++for x in j.get("nodes",[]):
++    assert not x.get("extensions"),"nonstandard scene node"
++assert j.get("meshes") and j.get("nodes")
++tris=0
++for node in j["nodes"]:
++    if "mesh" not in node:continue
++    for pr in j["meshes"][node["mesh"]]["primitives"]:
++        assert pr.get("mode",4)==4 and "POSITION" in pr["attributes"]
++        cnt=j["accessors"][pr.get("indices",pr["attributes"]["POSITION"])]["count"]
++        assert cnt%3==0;tris+=cnt//3
++assert 0<tris<=50000,"isolated prop source triangle cap"
++print(json.dumps({"status":"PASS_RAW_GLTF2_ONLY","sha256":expected,"bytes":len(d),"source_instance_triangles":tris,"meshes":len(j["meshes"]),"images":len(j.get("images",[])),"native_import":False}))
+diff --git a/tools/asset-pipeline/verified_world_intake.json b/tools/asset-pipeline/verified_world_intake.json
+new file mode 100644
+index 0000000..4dc1eff
+--- /dev/null
++++ b/tools/asset-pipeline/verified_world_intake.json
+@@ -0,0 +1,251 @@
++{
++  "schema_version": 1,
++  "source_repo_base": "1b92afb401eab9857e9d62eb2d7bcc8b113b961e",
++  "assets": [
++    {
++      "ls_tag": "LS-6112B4C1B4",
++      "provider_id": "polyhaven:plastic_bottle_gallon",
++      "creator": "Rahul Chaudhary",
++      "license": "CC0-1.0",
++      "license_url": "https://polyhaven.com/license",
++      "source_url": "https://polyhaven.com/a/plastic_bottle_gallon",
++      "source_api": "https://api.polyhaven.com/files/plastic_bottle_gallon",
++      "resolution": "1k",
++      "source_gltf": "plastic_bottle_gallon_1k.gltf",
++      "target_path": "src/assets/archive/LS-6112B4C1B4.glb",
++      "fallback_size_m": [
++        0.17,
++        0.3,
++        0.17
++      ],
++      "bindings": [
++        "content/zones/belton.json:water_07",
++        "content/zones/mart.json:water_09"
++      ],
++      "source_files": [
++        {
++          "file": "plastic_bottle_gallon_1k.gltf",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_bottle_gallon/plastic_bottle_gallon_1k.gltf",
++          "bytes": 2868,
++          "md5": "a420cbcc75b865e4a0c4f5ee1e4ce684",
++          "sha256": "1be99f87a6cb9e32917920a5ba4446e6ae83ef69433275b2eda95e8f887108a3"
++        },
++        {
++          "file": "textures/plastic_bottle_gallon_arm_1k.jpg",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_bottle_gallon/plastic_bottle_gallon_arm_1k.jpg",
++          "bytes": 343990,
++          "md5": "8d1149d4c332907ccaf2fda0a4d343c0",
++          "sha256": "9586b0b81719f6a97213f59682822331e77dbf5291b29869413ee526b18403d4"
++        },
++        {
++          "file": "textures/plastic_bottle_gallon_diff_1k.jpg",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_bottle_gallon/plastic_bottle_gallon_diff_1k.jpg",
++          "bytes": 317396,
++          "md5": "e3655eb80c6bce520865a4f4a2b37bd9",
++          "sha256": "b763c4dd071baf9aa319eb3a94e8045614fa7f52404fda9e61c660164f8444f2"
++        },
++        {
++          "file": "textures/plastic_bottle_gallon_nor_gl_1k.jpg",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_bottle_gallon/plastic_bottle_gallon_nor_gl_1k.jpg",
++          "bytes": 407414,
++          "md5": "9c8b20cae8a297d617ba3ec64ddb6209",
++          "sha256": "8cefc29b47a68200fa9c8b4330a6c76a9c21153d0e5e95ef45a4c45793d110a6"
++        },
++        {
++          "file": "plastic_bottle_gallon.bin",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/plastic_bottle_gallon/plastic_bottle_gallon.bin",
++          "bytes": 313632,
++          "md5": "6c2ca21c091dade524b0ea318ce0a8da",
++          "sha256": "b1b6177d5f54389102442aeaef488364a685d0c2320aa8911abce9b7c97a15a8"
++        }
++      ],
++      "derived_sha256": "7bc2d66669883938606a29c165760f409232f7c8cde566d33db42ef56d811bce",
++      "derived_bytes": 1384260,
++      "source_planning_size_m": [
++        0.17,
++        0.3,
++        0.17
++      ],
++      "candidate_fallback_size_m": [
++        0.176,
++        0.275,
++        0.131
++      ],
++      "actual_native_size_m": [
++        0.166280388832092,
++        0.274492740631104,
++        0.12635126709938
++      ],
++      "actual_native_triangles": 13728,
++      "texture_sizes_px": [
++        [
++          1024,
++          1024
++        ],
++        [
++          1024,
++          1024
++        ],
++        [
++          1024,
++          1024
++        ]
++      ],
++      "native_fit_status": "PASS_NATIVE_LOCAL_IMPORT_COLLIDER_FIT_ONLY",
++      "source_planning_fit_status": "HOLD_depth_mismatch_0.0436487347",
++      "production_adoption": false,
++      "asset_tag": "prop.water"
++    },
++    {
++      "ls_tag": "LS-7E904C6F73",
++      "provider_id": "polyhaven:circuit_board",
++      "creator": "Benny Weimer",
++      "license": "CC0-1.0",
++      "license_url": "https://polyhaven.com/license",
++      "source_url": "https://polyhaven.com/a/circuit_board",
++      "source_api": "https://api.polyhaven.com/files/circuit_board",
++      "resolution": "1k",
++      "source_gltf": "circuit_board_1k.gltf",
++      "target_path": "src/assets/archive/LS-7E904C6F73.glb",
++      "asset_tag": "prop.circuitry",
++      "source_planning_size_m": [
++        0.42,
++        0.3,
++        0.4
++      ],
++      "candidate_fallback_size_m": [
++        0.414,
++        0.073,
++        0.398
++      ],
++      "actual_native_size_m": [
++        0.403505861759186,
++        0.0782958939671516,
++        0.397384434938431
++      ],
++      "actual_native_triangles": 14430,
++      "derived_bytes": 4142884,
++      "derived_sha256": "012f9fa7d520661d7c12f5e337eee1fa9ed4f110a737a9c8297075816c711ca0",
++      "bindings": [
++        "content/zones/comanche_peak.json:circuitry_06"
++      ],
++      "source_files": [
++        {
++          "file": "circuit_board_1k.gltf",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/circuit_board/circuit_board_1k.gltf",
++          "bytes": 4682,
++          "md5": "843c41f2c60018c22c8226dbb2f576f7",
++          "sha256": "ecba88dcee1fbb42564b5f5fd6a1924af3c9fa7e6bf4f4d1c22dd2fa593b71eb"
++        },
++        {
++          "file": "textures/circuit_board_nor_gl_1k.jpg",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/circuit_board/circuit_board_nor_gl_1k.jpg",
++          "bytes": 853499,
++          "md5": "4bd51f1630a546dc54e212325c08c6f6",
++          "sha256": "eeb181c69783c68e255f13294a98f63f720b43a10ca5065fc476491363057831"
++        },
++        {
++          "file": "textures/circuit_board_diff_1k.jpg",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/circuit_board/circuit_board_diff_1k.jpg",
++          "bytes": 855935,
++          "md5": "0fe13f1bc5ff853f4b7dd98a23db02d4",
++          "sha256": "c0481417d7cb35b5d6f2376a93ec8c7b609499b5f57a34d28e090e3ab9094544"
++        },
++        {
++          "file": "textures/circuit_board_arm_1k.jpg",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/circuit_board/circuit_board_arm_1k.jpg",
++          "bytes": 903261,
++          "md5": "62c30cacf27cffa18e54dd85d4d8ccfc",
++          "sha256": "f6f1b9136f52dd83e37632b5458649766f7ad4b3ff4e968f70ed26361af01dc5"
++        },
++        {
++          "file": "circuit_board.bin",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/circuit_board/circuit_board.bin",
++          "bytes": 671316,
++          "md5": "3c80df445a368bf4a93207473a49c181",
++          "sha256": "66b45f7311906705cef1625085fa8413818e145773be3560bf8cee26cb5d4108"
++        }
++      ],
++      "native_fit_status": "PASS_NATIVE_LOCAL_IMPORT_COLLIDER_FIT_ONLY",
++      "source_planning_fit_status": "HOLD_height_mismatch",
++      "production_adoption": false
++    },
++    {
++      "ls_tag": "LS-4B89632273",
++      "provider_id": "polyhaven:old_tyre",
++      "creator": "MP",
++      "license": "CC0-1.0",
++      "license_url": "https://polyhaven.com/license",
++      "source_url": "https://polyhaven.com/a/old_tyre",
++      "source_api": "https://api.polyhaven.com/files/old_tyre",
++      "resolution": "1k",
++      "source_gltf": "old_tyre_1k.gltf",
++      "target_path": "src/assets/archive/LS-4B89632273.glb",
++      "asset_tag": "prop.rubber",
++      "source_planning_size_m": [
++        0.7,
++        0.25,
++        0.7
++      ],
++      "candidate_fallback_size_m": [
++        0.6,
++        0.165,
++        0.6
++      ],
++      "derived_bytes": 2236356,
++      "derived_sha256": "94ff1c3ab2a04cc72a4d463bbe17ae05a2a561060ef9dc8a98bfe7f4626eae75",
++      "bindings": [
++        "content/zones/nukees.json:rubber"
++      ],
++      "source_files": [
++        {
++          "file": "old_tyre_1k.gltf",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/old_tyre/old_tyre_1k.gltf",
++          "bytes": 2734,
++          "md5": "e29d7aee130a850f2224ac0dd103617b",
++          "sha256": "ba7b417eb3dc747c356ac3cd1f125754755684eb664737a9f1fc9e490c0b766e"
++        },
++        {
++          "file": "textures/old_tyre_diff_1k.jpg",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_tyre/old_tyre_diff_1k.jpg",
++          "bytes": 650708,
++          "md5": "f52b712b8373b1d1a7c46702613f76cb",
++          "sha256": "0e34ce658c0844c0c94022233226d495930d514c917a5fa15ffee4760567439e"
++        },
++        {
++          "file": "textures/old_tyre_arm_1k.jpg",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_tyre/old_tyre_arm_1k.jpg",
++          "bytes": 776823,
++          "md5": "c9256d0d7cac005512cba4744ab29ab4",
++          "sha256": "3bcf192f5b99a7a574f9e21e75927043e6726c601a5da15e3210a31db05e12d4"
++        },
++        {
++          "file": "old_tyre.bin",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/old_tyre/old_tyre.bin",
++          "bytes": 84160,
++          "md5": "e29bd9703ad64da8883d8389b0cfb797",
++          "sha256": "659e7982c2de92ca1d13194c97bf112b6dec22d91daecc88e3912d37ce1b7252"
++        },
++        {
++          "file": "textures/old_tyre_nor_gl_1k.jpg",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_tyre/old_tyre_nor_gl_1k.jpg",
++          "bytes": 722778,
++          "md5": "e5eb6dd2cf7a8e80813bbc1bc21a6d3d",
++          "sha256": "34b716e140408985ddbab7d4bf1d8d430edf834cd2fd4639d82b14cb393fa73e"
++        }
++      ],
++      "actual_native_size_m": [
++        0.600000023841858,
++        0.16499999165535,
++        0.600000023841858
++      ],
++      "actual_native_triangles": 2880,
++      "art_orientation_policy": {
++        "id": "nukees-flat-tyre-r001",
++        "source_packed_sha256": "1c8761858fa991bc0a3019633179f0230fbfe85b9eed24579fa8e511ea0f4831",
++        "approved_derived_sha256": "94ff1c3ab2a04cc72a4d463bbe17ae05a2a561060ef9dc8a98bfe7f4626eae75"
++      },
++      "source_repo_base": "d925eb85976056b99fc70094672e9a4437d3874f"
++    }
++  ]
++}
+diff --git a/tools/asset-pipeline/verify_world_tagged_asset.gd b/tools/asset-pipeline/verify_world_tagged_asset.gd
+new file mode 100644
+index 0000000..d38b0df
+--- /dev/null
++++ b/tools/asset-pipeline/verify_world_tagged_asset.gd
+@@ -0,0 +1,223 @@
++extends SceneTree
++
++var source_path := ""
++var expected := Vector3.ZERO
++var tag := ""
++const AXIS_TOL := Vector3(.02,.03,.02) # provisional 10% planning tolerance, minimum 2 cm; no scaling.
++const FOOT_TOL := .02
++const CENTER_TOL := .02
++const TRIANGLE_CAP := 50000
++const RESOLVER = preload("res://src/world/asset_tag_resolver.gd")
++var failures: Array[String] = []
++var report: Dictionary = {}
++var output_path := ""
++
++func _initialize() -> void:
++	call_deferred("_run")
++
++func claim(ok: bool, text: String) -> void:
++	if not ok:
++		failures.append(text)
++
++func _json(path: String) -> Variant:
++	var file := FileAccess.open(path,FileAccess.READ)
++	if file == null:
++		return null
++	return JSON.parse_string(file.get_as_text())
++
++func _item(path: String, id: String) -> Dictionary:
++	var zone: Variant = _json(path)
++	if not zone is Dictionary:
++		return {}
++	for item: Dictionary in zone.get("objects",[]):
++		if item.get("id")==id:
++			return item
++	return {}
++
++func xyz(v: Vector3) -> Array:
++	return [v.x,v.y,v.z]
++
++func _bound(nodes: Array[Node]) -> Dictionary:
++	var merged := AABB()
++	var has_box := false
++	var faces := 0
++	var instance_count := 0
++	var surface_count := 0
++	var materials := {}
++	var texture_receipts := {}
++	for node: Node in nodes:
++		claim(node.get_script()==null,"imported script: "+str(node.name))
++		claim(node is Node3D,"non-Node3D imported node "+str(node.name))
++		claim(not (node is CollisionObject3D or node is CollisionShape3D or node is CollisionPolygon3D or node is NavigationRegion3D or node is Skeleton3D or node is AnimationPlayer or node is Camera3D or node is Light3D or node is AudioStreamPlayer3D or node is GPUParticles3D or node is CPUParticles3D),"non-visual static node "+str(node.name))
++		if not node is MeshInstance3D:
++			continue
++		var mesh_node := node as MeshInstance3D
++		claim(mesh_node.mesh!=null,"null imported mesh")
++		if mesh_node.mesh==null:
++			continue
++		instance_count+=1
++		mesh_node.force_update_transform()
++		var box: AABB=mesh_node.global_transform*mesh_node.get_aabb()
++		merged=merged.merge(box) if has_box else box
++		has_box=true
++		var mesh: Mesh=mesh_node.mesh
++		for surface: int in range(mesh.get_surface_count()):
++			surface_count+=1
++			claim(mesh.surface_get_primitive_type(surface)==Mesh.PRIMITIVE_TRIANGLES,"nontriangle imported surface")
++			var arrays: Array=mesh.surface_get_arrays(surface)
++			if arrays.size()<=Mesh.ARRAY_INDEX or arrays[Mesh.ARRAY_VERTEX]==null:
++				claim(false,"missing vertex arrays")
++				continue
++			var vertices: int=arrays[Mesh.ARRAY_VERTEX].size()
++			var indices: Variant=arrays[Mesh.ARRAY_INDEX]
++			var count: int=vertices if indices==null or indices.size()==0 else indices.size()
++			claim(count%3==0,"invalid triangle array count")
++			faces+=int(count/3)
++			var mat: Material=mesh_node.get_active_material(surface)
++			claim(mat is BaseMaterial3D,"expected native standard/ORM visual material")
++			if not mat is BaseMaterial3D:
++				continue
++			var key := str(mat.get_instance_id())
++			if materials.has(key):
++				continue
++			materials[key]={"name":mat.resource_name,"class":mat.get_class()}
++			for info: Dictionary in mat.get_property_list():
++				if info.type!=TYPE_OBJECT:
++					continue
++				var value: Variant=mat.get(info.name)
++				if not value is Texture2D:
++					continue
++				var tex := value as Texture2D
++				var tk:=str(tex.get_instance_id())
++				var dims:=Vector2i(tex.get_width(),tex.get_height())
++				claim(dims.x>0 and dims.y>0 and dims.x<=2048 and dims.y<=2048,"texture dimension exceeds 2K or invalid: "+str(dims))
++				if not texture_receipts.has(tk):
++					var decoded: Image=tex.get_image()
++					claim(decoded!=null and not decoded.is_empty(),"native texture data decode unavailable")
++					if decoded!=null and not decoded.is_empty():
++						claim(decoded.get_size()==dims,"decoded texture dimension differs")
++					texture_receipts[tk]={"name":tex.resource_name,"class":tex.get_class(),"pixels":[dims.x,dims.y],"decoded":decoded!=null and not decoded.is_empty(),"bindings":[]}
++				texture_receipts[tk].bindings.append({"material":mat.resource_name,"property":str(info.name)})
++	claim(has_box and instance_count>0 and faces>0 and faces<=TRIANGLE_CAP,"invalid or excessive imported geometry")
++	return {"min":xyz(merged.position),"max":xyz(merged.end),"size":xyz(merged.size),"center":xyz(merged.get_center()),"triangles":faces,
++		"mesh_instances":instance_count,"surfaces":surface_count,"materials":materials.values(),"textures":texture_receipts.values()}
++
++func _descendants(n: Node, result: Array[Node]) -> void:
++	result.append(n)
++	for child: Node in n.get_children():
++		_descendants(child,result)
++
++func _collision(body: Node3D) -> Dictionary:
++	claim(body is StaticBody3D,"resolver must preserve StaticBody3D")
++	var c: Array[Node]=body.find_children("*","CollisionShape3D",true,false)
++	claim(c.size()==1,"resolver must have one collider")
++	if c.size()!=1:
++		return {}
++	var hit := c[0] as CollisionShape3D
++	claim(hit.shape is BoxShape3D,"collider must remain original BoxShape3D")
++	if not hit.shape is BoxShape3D:
++		return {}
++	var shape := hit.shape as BoxShape3D
++	claim(shape.size.is_equal_approx(expected) and hit.position.is_equal_approx(Vector3(0,expected.y*.5,0)),"fallback collider size/center changed")
++	claim(body.scale.is_equal_approx(Vector3.ONE) and is_zero_approx(body.rotation.y),"authored body pose changed")
++	return {"type":"BoxShape3D","size":xyz(shape.size),"position":xyz(hit.position),"scale":xyz(body.scale),"yaw":body.rotation.y}
++
++func _finish() -> void:
++	report["failures"]=failures
++	report["status"]="PASS_NATIVE_LOCAL_IMPORT_COLLIDER_FIT_ONLY" if failures.is_empty() else "HOLD"
++	report["production_adoption"]=false
++	report["actual_visual_screenshot"]=false
++	var file:=FileAccess.open(output_path,FileAccess.WRITE)
++	if file!=null:
++		file.store_string(JSON.stringify(report,"  "))
++	print(JSON.stringify(report,"  "))
++	quit(0 if failures.is_empty() and file!=null else 2)
++
++func _run() -> void:
++	var args:=OS.get_cmdline_user_args()
++	if args.size()!=2:
++		push_error("expected verified asset LS tag and isolated report path")
++		quit(2)
++		return
++	tag=args[0]
++	output_path=args[1]
++	var intake: Variant=_json("res://tools/asset-pipeline/verified_world_intake.json")
++	if not intake is Dictionary:
++		push_error("verified intake manifest missing")
++		quit(2)
++		return
++	var asset: Dictionary={}
++	for entry in intake.get("assets",[]):
++		if entry.ls_tag==tag:
++			asset=entry
++			break
++	if asset.is_empty() or asset.get("license")!="CC0-1.0":
++		push_error("unknown verified CC0 tag")
++		quit(2)
++		return
++	var dim: Array=asset.candidate_fallback_size_m
++	expected=Vector3(dim[0],dim[1],dim[2])
++	source_path="res://"+String(asset.target_path).trim_prefix("src/")
++	var approved_sha: String=asset.derived_sha256
++	report={"engine":Engine.get_version_info(),"source_sha256":approved_sha,"slot":tag,"fallback_dimensions_m":xyz(expected),"max_axis_error_m":xyz(AXIS_TOL),"no_auto_scale":true,"instances":[]}
++	claim(str(Engine.get_version_info().get("major"))=="4" and str(Engine.get_version_info().get("minor"))=="6","Godot 4.6 required")
++	claim(FileAccess.get_sha256(source_path)==approved_sha,"local asset SHA mismatch")
++	claim(ResourceLoader.exists(source_path,"PackedScene"),"resource not imported as PackedScene")
++	var manifest: Variant=_json("res://content/assets/archive_manifest.json")
++	claim(manifest is Dictionary,"manifest absent")
++	if not manifest is Dictionary or not failures.is_empty():
++		_finish()
++		return
++	var ref: Dictionary=manifest.get("references",{}).get(tag,{})
++	claim(ref.get("tier")=="C" and ref.get("provider_id")==asset.provider_id,"archive reference mismatch")
++	for binding: String in asset.bindings:
++		var pair: PackedStringArray=binding.split(":")
++		claim(pair.size()==2,"invalid exact binding")
++		if pair.size()!=2:
++			continue
++		var instance_id: String=pair[0].get_file().get_basename()+"_"+pair[1]
++		var item:=_item("res://"+pair[0],pair[1])
++		claim(not item.is_empty(),"exact zone item missing")
++		if item.is_empty():
++			continue
++		claim(item.get("instance_id")==instance_id and item.get("ls_tag")==tag and item.get("asset_tag")==asset.asset_tag and item.get("mesh_path")==source_path and item.get("collision")=="static_box","source zone tag mismatch")
++		var fg: Dictionary=item.get("fallback_greybox",{})
++		claim(fg.get("size")==dim and fg.get("bottom_at_local_y0")==true,"source fallback mismatch")
++		var pose: Dictionary=item.get("transform",{})
++		var sc: Array=pose.get("scale",[])
++		claim(absf(float(pose.get("rot_y",999.0)))<.0001 and sc.size()==3 and Vector3(float(sc[0]),float(sc[1]),float(sc[2])).is_equal_approx(Vector3.ONE),"source orientation or scale mismatch")
++		var off = RESOLVER.new(manifest)
++		off.mounted.clear() # isolated fallback control only, no real source change.
++		var baseline: Node3D=off.create(item)
++		root.add_child(baseline)
++		var baseline_collider:=_collision(baseline)
++		claim(baseline.get_meta("placeholder_pending")==true and baseline.get_meta("resolved_path")=="","fallback source failed")
++		var baseline_bound:=baseline.get_node("VisualRoot").get_child(0) as MeshInstance3D
++		claim(baseline_bound!=null and baseline_bound.get_aabb().size.is_equal_approx(expected),"original fallback mesh dimension changed")
++		baseline.free()
++		var on = RESOLVER.new(manifest)
++		claim(on.lookup(item)==source_path,"resolver did not select intended exact local asset")
++		var candidate: Node3D=on.create(item)
++		root.add_child(candidate)
++		var candidate_collider:=_collision(candidate)
++		claim(candidate_collider==baseline_collider,"candidate collider differs from exact source fallback")
++		claim(candidate.get_meta("placeholder_pending")==false and candidate.get_meta("resolved_path")==source_path,"tag resolver did not attach source path")
++		var vis:=candidate.get_node("VisualRoot") as Node3D
++		claim(vis.get_child_count()==1 and vis.transform==Transform3D.IDENTITY,"non-original VisualRoot transform or child count")
++		var nodes: Array[Node]=[]
++		_descendants(vis,nodes)
++		var result:=_bound(nodes)
++		var d:=Vector3(result.size[0],result.size[1],result.size[2])
++		var center:=Vector3(result.center[0],result.center[1],result.center[2])
++		var e: Vector3=(d-expected).abs()
++		claim(e.x<=AXIS_TOL.x and e.y<=AXIS_TOL.y and e.z<=AXIS_TOL.z,"source visual dimensions don't fit original fallback; HOLD without scaling")
++		claim(absf(result.min[1])<=FOOT_TOL,"source feet/origin offset exceeds 2 cm")
++		claim(absf(center.x)<=CENTER_TOL and absf(center.z)<=CENTER_TOL,"source horizontal origin off center")
++		result["axis_error_m"]=xyz(e)
++		result["instance_id"]=instance_id
++		result["candidate_collider"]=candidate_collider
++		result["baseline_collider"]=baseline_collider
++		report.instances.append(result)
++		candidate.free()
++	claim(FileAccess.get_sha256(source_path)==approved_sha,"source file changed")
++	_finish()
+diff --git a/tools/check_hud.py b/tools/check_hud.py
+index b250f5b..991d007 100644
+--- a/tools/check_hud.py
++++ b/tools/check_hud.py
+@@ -1,4 +1,4 @@
+-"""Verify rendered amber HP and AP bars, ammo, caps and center reticle at 720p."""
++"""Verify rendered amber HP and AP ticks, compass, ammo and center reticle at 720p."""
+ from pathlib import Path
+ import sys
+ from PIL import Image
+@@ -13,9 +13,9 @@ for frame in frames:
+             x0,y0,x1,y1 = rect
+             pixels = image.load()
+             colors = (pixels[x,y] for x in range(x0,x1) for y in range(y0,y1))
+-            return sum(r>230 and 185<g<240 and 100<b<165 for r,g,b in colors)
+-        for x in (20,1060):
+-            if amber((x,663,x+200,670))<1000 or amber((x,677,x+200,707))<25:
++            return sum(r>243 and 170<g<194 and 54<b<78 for r,g,b in colors)
++        for bar,text in (((66,634,296,645),(36,655,296,680)),((984,634,1214,645),(1100,655,1244,684))):
++            if amber(bar)<1400 or amber(text)<25:
+                 raise ValueError(f"Missing corner readouts in {frame}")
+         if amber((631,351,649,369))<3:
+             raise ValueError(f"Missing reticle in {frame}")
+diff --git a/tools/fps_demo.gd b/tools/fps_demo.gd
+new file mode 100644
+index 0000000..503e454
+--- /dev/null
++++ b/tools/fps_demo.gd
+@@ -0,0 +1,135 @@
++extends SceneTree
++
++# Records one Ember pass through the real input route. Run with --write-movie and
++# --fixed-fps 30. DEMO_STILLS=<folder> saves frames instead of a movie, for a quick check.
++const FPS := 30
++var game
++var player: FPSController
++var failed := false
++var stills := OS.get_environment("DEMO_STILLS")
++
++
++func _initialize() -> void:
++	run.call_deferred()
++
++
++func hold(seconds: float) -> void:
++	for i in roundi(seconds*FPS):
++		await process_frame
++
++
++func expect(fact: bool, label: String) -> void:
++	print("DEMO %s %s" % ["PASS" if fact else "FAIL",label])
++	failed = failed or not fact
++
++
++func still(label: String) -> void:
++	if stills:
++		await RenderingServer.frame_post_draw
++		root.get_texture().get_image().save_png(stills+"/"+label+".png")
++
++
++func key(code: Key, down := true) -> void:
++	var event := InputEventKey.new()
++	event.physical_keycode = code
++	event.keycode = code
++	event.pressed = down
++	Input.parse_input_event(event)
++
++
++func click(button: MouseButton, down: bool) -> void:
++	var event := InputEventMouseButton.new()
++	event.button_index = button
++	event.pressed = down
++	Input.parse_input_event(event)
++
++
++# Turn with ordinary mouse motion until the view rests on a point.
++func look(point: Vector3, seconds: float) -> void:
++	var steps := maxi(1,roundi(seconds*FPS))
++	for i in steps:
++		var eye := player.camera
++		var way := point-eye.global_position
++		var yaw := wrapf(atan2(-way.x,-way.z)-player.rotation.y,-PI,PI)
++		var pitch := atan2(way.y,Vector2(way.x,way.z).length())-eye.rotation.x
++		var event := InputEventMouseMotion.new()
++		event.screen_relative = -Vector2(yaw,pitch)/float(steps-i)/.002
++		Input.parse_input_event(event)
++		await process_frame
++
++
++func shoot() -> void:
++	var before: int = game.rounds
++	click(MOUSE_BUTTON_LEFT,true)
++	await process_frame
++	await process_frame
++	click(MOUSE_BUTTON_LEFT,false)
++	expect(game.rounds==before-1,"accepted shot %d > %d" % [before,game.rounds])
++
++
++func run() -> void:
++	var zone := (load("res://main.tscn") as PackedScene).instantiate()
++	root.add_child(zone)
++	game = zone.get_node("Game")
++	player = game.player
++	player.position = Vector3(1.2,.003,17.2)
++	player.rotation.y = .35
++	var target: CharacterBody3D = game.targets[0]
++	var chest := target.global_position+Vector3.UP*1.35
++	await hold(1)
++	expect(game.armory.view.hands!=null and game.armory.view.cell!=null,"AER9 and hands mounted")
++	await look(chest+Vector3(-1.4,.3,0),1)
++	key(KEY_W)
++	await hold(.9)
++	key(KEY_W,false)
++	await look(chest,.6)
++	await still("1_hip")
++	await hold(.5)
++	click(MOUSE_BUTTON_RIGHT,true)
++	await hold(.8)
++	expect(game.armory.aiming,"aim held")
++	await look(chest,.2)
++	await still("2_aim")
++	var hp: int = target.get_meta("hp")
++	for i in 3:
++		await shoot()
++		await still("3_shot%d" % i)
++		await hold(.55)
++	expect(target.get_meta("hp")<hp and game.targets.has(target),"target hit %d > %d" % [hp,target.get_meta("hp")])
++	click(MOUSE_BUTTON_RIGHT,false)
++	await hold(.6)
++	expect(not game.armory.aiming,"aim released")
++	key(KEY_R)
++	key(KEY_R,false)
++	for i in 4:
++		await hold(.3)
++		await still("4_reload%d" % i)
++	expect(game.rounds==game.armory.capacity(),"reloaded")
++	await hold(.5)
++	click(MOUSE_BUTTON_RIGHT,true)
++	await hold(.6)
++	await look(chest,.2)
++	await shoot()
++	await still("5_final")
++	await hold(.9)
++	expect(not game.targets.has(target),"target down")
++	click(MOUSE_BUTTON_RIGHT,false)
++	await hold(1)
++	key(KEY_TAB)
++	key(KEY_TAB,false)
++	await hold(2)
++	await still("6_pad")
++	key(KEY_E)
++	key(KEY_E,false)
++	await hold(1.2)
++	key(KEY_TAB)
++	key(KEY_TAB,false)
++	await hold(.8)
++	expect(game.modal.is_empty() and not game.armory.aiming,"returns to play")
++	expect(not game.audio.synthesized.has("combat.gunshot"),"real laser recording")
++	# Let every effect and player stop before leaving.
++	game.audio.free()
++	zone.free()
++	await process_frame
++	await process_frame
++	quit(1 if failed else 0)
+diff --git a/tools/fps_hud_capture.gd b/tools/fps_hud_capture.gd
+new file mode 100644
+index 0000000..a579fe0
+--- /dev/null
++++ b/tools/fps_hud_capture.gd
+@@ -0,0 +1,57 @@
++extends SceneTree
++
++# Actual game HUD proof: live gameplay camera and actual Field Pad verb.
++var folder := OS.get_environment("FPS_QA_DIR")
++
++
++func _initialize() -> void:
++	capture.call_deferred()
++
++
++func capture() -> void:
++	if DisplayServer.get_name() == "headless" or RenderingServer.get_current_rendering_method() != "forward_plus":
++		push_error("FPS capture needs Forward+ display")
++		quit(1)
++		return
++	var args := OS.get_cmdline_user_args()
++	var mode := args[0] if not args.is_empty() else "desktop"
++	var expected := Vector2i(390,844) if mode == "compact" else Vector2i(1280,720)
++	var zone := (load("res://main.tscn") as PackedScene).instantiate()
++	root.add_child(zone)
++	var game = zone.get_node("Game")
++	var player: FPSController = game.player
++	player.process_mode = Node.PROCESS_MODE_DISABLED
++	for child in player.get_children():
++		if child.get_script() == preload("res://gameplay/player_input.gd"):
++			child.process_mode = Node.PROCESS_MODE_DISABLED
++	player.position = Vector3(4,.003,15)
++	player.rotation.y = 0
++	player.camera.rotation.x = 0
++	player.camera.make_current()
++	# State changes use live game methods; no fake HUD text or copied screenshots.
++	await physics_frame
++	game.hud.update_info(game)
++	for frame in 12:
++		await process_frame
++	await RenderingServer.frame_post_draw
++	if not save_frame(mode+"_fps",expected):
++		quit(2)
++		return
++	game.pad.open(0)
++	game.hud.update_info(game)
++	for frame in 8:
++		await process_frame
++	await RenderingServer.frame_post_draw
++	if not save_frame(mode+"_field_pad",expected):
++		quit(3)
++		return
++	quit(0)
++
++
++func save_frame(id: String, expected: Vector2i) -> bool:
++	var image := root.get_texture().get_image()
++	if image == null or image.get_size()!=expected or image.save_png(folder.path_join(id+".png"))!=OK:
++		push_error("FPS capture size or file failure: "+id)
++		return false
++	print("FPS HUD CAPTURE PASS ",id," ",image.get_size())
++	return true
