@@ -1,16 +1,16 @@
 # Overnight operations log
 
 ## Morning Wake-Up Dashboard
-1. Last check: 2026-12-26 04:38–04:40 PT, heartbeat 12.
+1. Last check: 2026-12-26 05:03 PT, heartbeat 13.
 2. Repository: `LuminousInk/5686G`; protected refs checked read-only.
 3. Codex Phase 4 implementation `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`, unchanged.
 4. Last verified commit 01:33:19 PT; CI job 160552843022 139 passed/0 failed. Formal checkpoint still 4 (138).
-5. **STALL ALERT:** >60 minutes since last verified Codex commit (185m21s at tick). CI remains SUCCESS 51928802208; actual live activity unknown.
+5. **STALL ALERT:** >60 minutes since last verified Codex commit (210m21s at tick). CI remains SUCCESS 51928802208; actual live activity unknown.
 6. Integration base unchanged `8ca9b678811185fa15982b29477734e5bf824d69`.
-7. No new contract; six-resource draft HOLD until Gate1 behavior confirmed. No duplicate work.
-8. Unit 12: exact source settlement recipe migration prerequisites documented; current schema, inventory, cost/preview and restore need coordinated Gate1/6. No speculative recipes.
+7. No new contract; six-resource draft HOLD until Gate1 behavior confirmed.
+8. Unit 13: review-readiness audit; #10 and #12 cleanly mergeable, no path overlap, no reviews. Data semantic HOLD; QA independently reviewable.
 9. PR [#10](https://github.com/LuminousInk/5686G/pull/10) green, junk merge held; QA [#12](https://github.com/LuminousInk/5686G/pull/12) green; [masterplan #11](https://github.com/LuminousInk/5686G/pull/11) docs only. Assets not opened; no merges.
-10. Next: recheck new Codex checkpoint; Gate1 resource mapping and exact shortlist remain HOLD. Merge review order data (once compatible) → assets (once ready) → QA; no automatic merge.
+10. Next: recheck Codex checkpoint; Gate1 mapping and exact shortlist HOLD. QA independently reviewable; integration order data (once compatible) → assets (once ready) → QA, or QA separately with human review. No automatic merges.
 
 ## Setup — 2026-12-25 23:39 PT
 - Created the logging-only `dot/overnight-ops` branch from the last verified foundation `493f4a87133ff95d286ec2c4a47dfb47f3f9fbf9` because the requested overnight base has not appeared. This does not authorize deriving data PRs from the provisional foundation.
@@ -92,3 +92,10 @@
 - Exact Codex `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417` and base `8ca9b678811185fa15982b29477734e5bf824d69` unchanged. CI push51928802208 SUCCESS; formal checkpoint blob1626bc6c20edfb2570a579de379377a9cb82929c checkpoint4/138; prior actual CI139/0. **STALL ALERT persists:** 185m21s since last verified commit at01:33:19 PT; actual live activity unknown. Prior ready-to-paste status prompt applies, no external contact or protected writes.
 - One bounded Task1/6 contract prerequisite: exact five-row building catalog identical across base/overnight-data/Codex. Today schema requires integer `salvage` and `caps` cost keys, no extras, existing recipes all have both keys (four nonzero cap costs), active placeable IDs barricade/corrugated_wall/auto_turret; well/generator catalog-only. Actual settlement consumer reads both hardcoded keys, checks affordability and atomic exchange, preview hardcodes display; InventoryState rejects unknown or noninteger delta, validates all before mutation, static validator hardcodes old starter resources and cost nonzero rule. Six-resource data-only edits would fail actual schema/runtime. No deterministic salvage split; do not invent resource quantities. Preserve caps/ammo as separate economy, future Gate6 recipes use only six canonical resources; utility power/water data fields have no tracked source consumer today. Current restore reconstructs saved IDs with no charge, preserve behavior and do not reprice existing saves. Gate1 real typed inventory/drop/trade/save support must land before schema, costs, preview and validation change; Gate6 utility activation separate.
 - Actual existing typed RPG validator PASS exit0 .269s; no new tests, data, source or branch changes. HOLD until real compatible runtime; no obsolete expansion or automatic merges.
+
+
+## Heartbeat 13 — 2026-12-26 05:03 PT
+- Read-only exact refs unchanged: Codex `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`, base `8ca9b678811185fa15982b29477734e5bf824d69`, formal checkpoint blob1626bc6c20edfb2570a579de379377a9cb82929c; push CI51928802208 SUCCESS. **STALL ALERT** 210m21s since verified commit; actual worker activity unknown. Prior ready-to-paste status prompt applies.
+- One bounded review-readiness audit: #10 open, non-draft, mergeable=true, unmerged, no reviews/requested reviewers, exact base8ca9/head6677547, compare ahead2 behind0, PR CI51927625493 SUCCESS. Five actual paths: junk catalog/schema/checker, Roundhouse waves +69 lines, existing test adjustment +1/-1. PR description still lists only original three paths. Semantic HOLD: superseded 13-component taxonomy conflicts with exact six resources and Gate1 runtime contract.
+- #12 open, non-draft, mergeable=true, unmerged, no reviews/requested reviewers, exact base8ca9/head6f027f29c5c326904667c6407ce47ca5cd964cf7, ahead1 behind0, CI51933064422 SUCCESS. Sole path tools/audit_overnight.py (195 lines); #10/#12 changed path intersection empty, base→Codex ahead10 behind0 (57 paths) also no intersection with either PR. QA uses existing base validators and can be reviewed independently; no known code conflict or dependency on held data. Prior exact base/Codex 15/15 + RPG/148 typed-reference checks unchanged, not rerun this tick.
+- No new data/tooling, no speculative recipes, no new validator execution claimed. No protected writes, external contact, or merges; original asset shortlist still absent.
