@@ -29,7 +29,7 @@ Edit the yard plan in `content/zones/roundhouse_greybox.json`. Each route uses a
 | Launch the next attack from the eastern breach | V |
 | Save between attacks or load | F5 or F9 |
 
-The practice target is east of spawn at (4, 12) in X/Z metres. Ticket stands to the left of the engine at (−8, −17). Loot the nearby locker, accept Ticket’s job, inspect No. 6 and return to decide who gets power. The amber pilot illuminates when you resolve the quest. For a defense test, place a turret near (14, 2) beside the east lane. The red marker at (26, 0) previews I-20 metadata. Travel is reserved for a later slice.
+The practice target is east of spawn at (4, 12) in X/Z metres. Ticket stands to the left of the engine at (−8, −17). Loot the nearby locker, accept Ticket’s job, inspect No. 6 and return to decide who gets power. The amber pilot illuminates when you resolve the quest. For a defense test, place a turret near (14, 2) beside the east lane. Attackers path to the player around walls, break defenses in their way and strike within 2.5 m. The red marker at (26, 0) previews I-20 metadata. Travel is reserved for a later slice.
 
 Saves use `user://roundhouse.v1.json`. Grid indices are signed metre coordinates offset by 32. The runtime requires the optional v1 gameplay block. Older catalog fixtures are still valid data examples. Saves replace the world after validation and reapply quest history to a temporary inventory. The manifest currently contains unresolved SFX slots, so gameplay is silent.
 

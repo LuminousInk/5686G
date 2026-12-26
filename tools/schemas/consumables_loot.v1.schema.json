@@ -42,6 +42,10 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 100
+          },
+          "mesh_path": {
+            "type": "string",
+            "pattern": "^res://.+\\.(glb|gltf|tscn)$"
           }
         },
         "required": [

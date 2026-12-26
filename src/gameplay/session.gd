@@ -34,6 +34,7 @@ func _ready() -> void:
 	bag.setup(data("items/consumables_loot").items, {"caps":15,"salvage":30,"stim":2,"ammo":24})
 	for enemy in data("enemies/enemies").enemies:
 		enemies[enemy.id] = enemy
+	mount_weapon()
 	audio = preload("res://gameplay/audio_hooks.gd").new()
 	add_child(audio)
 	saves = preload("res://gameplay/persistence.gd").new(self)
@@ -45,7 +46,24 @@ func _ready() -> void:
 	add_child(yard)
 
 
-func spawn_enemy(id: String, at: Vector3) -> CharacterBody3D:
+func mount_weapon() -> void:
+	var view := Visuals.pivot(player.camera,"WeaponView",Vector3(.22,-.2,-.35))
+	var visual := Visuals.pivot(view,"VisualRoot")
+	if Visuals.mount(visual,weapon,["MuzzlePoint"]):
+		return
+	weapon_block(visual)
+	Visuals.pivot(visual,"MuzzlePoint",Vector3(0,0,-.2))
+
+
+func weapon_block(parent: Node3D) -> void:
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = BoxMesh.new()
+	mesh.mesh.size = Vector3(.05,.08,.4)
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mesh)
+
+
+func spawn_enemy(id: String, at: Vector3, mesh_path := "") -> CharacterBody3D:
 	var body := CharacterBody3D.new()
 	body.set_meta("enemy",id)
 	body.set_meta("hp",int(enemies[id].max_hp))
@@ -53,13 +71,18 @@ func spawn_enemy(id: String, at: Vector3) -> CharacterBody3D:
 	shape.shape = CapsuleShape3D.new()
 	shape.position.y = 1
 	body.add_child(shape)
-	var mesh := MeshInstance3D.new()
-	mesh.mesh = CapsuleMesh.new()
-	mesh.position.y = 1
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("ab4229") if id.begins_with("raider") else Color("74834e")
-	mesh.material_override = mat
-	body.add_child(mesh)
+	# glTF humanoids face +Z. Godot bodies face -Z.
+	var visual := Visuals.pivot(body,"VisualRoot")
+	visual.rotation.y = PI
+	var spec: Dictionary = enemies[id] if mesh_path.is_empty() else {"mesh_path":mesh_path}
+	if not Visuals.mount(visual,spec):
+		var mesh := MeshInstance3D.new()
+		mesh.mesh = CapsuleMesh.new()
+		mesh.position.y = 1
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color("ab4229") if id.begins_with("raider") else Color("74834e")
+		mesh.material_override = mat
+		visual.add_child(mesh)
 	add_child(body)
 	body.position = at
 	targets.append(body)

@@ -1,0 +1,26 @@
+class_name Visuals
+extends RefCounted
+
+
+# Mount an optional authored scene. Return null when the caller must draw primitives.
+static func mount(root: Node3D, spec: Dictionary, required: Array = []) -> Node3D:
+	var path = spec.get("mesh_path")
+	if not path is String or not path.begins_with("res://") or not ResourceLoader.exists(path,"PackedScene"):
+		return null
+	var model := (load(path) as PackedScene).instantiate() as Node3D
+	if not model:
+		return null
+	for id in required:
+		if not model.find_child(id,true,false) is Node3D:
+			model.free()
+			return null
+	root.add_child(model)
+	return model
+
+
+static func pivot(parent: Node3D, id: String, offset := Vector3.ZERO) -> Node3D:
+	var node := Node3D.new()
+	node.name = id
+	node.position = offset
+	parent.add_child(node)
+	return node

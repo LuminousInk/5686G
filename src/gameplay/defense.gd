@@ -1,5 +1,8 @@
 extends NavigationRegion3D
 
+const MELEE := 2.5
+const REPATH := 20
+
 var game
 var yard
 var waves: Array
@@ -14,11 +17,16 @@ func _ready() -> void:
 	yard = get_parent()
 	game = yard.game
 	waves = game.data("enemies/roundhouse_waves").waves
-	# The eastern service lane runs from the breach to the turntable apron.
-	# Player structures intercept attackers on this lane and can be destroyed.
+	# Bake walkable ground from the static colliders so attackers route around walls.
+	# Player structures are absent from the bake. Attackers stop and destroy them.
 	var mesh := NavigationMesh.new()
-	mesh.vertices = PackedVector3Array([Vector3(9,0,-1),Vector3(9,0,1),Vector3(27,0,1),Vector3(27,0,-1)])
-	mesh.add_polygon(PackedInt32Array([0,1,2,3]))
+	mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	mesh.agent_height = 2
+	mesh.agent_radius = .5
+	mesh.agent_max_climb = .5
+	var source := NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(mesh,source,game.get_parent())
+	NavigationServer3D.bake_from_source_geometry_data(mesh,source)
 	navigation_mesh = mesh
 
 
@@ -29,14 +37,16 @@ func start_wave() -> bool:
 	if NavigationServer3D.map_get_iteration_id(map) == 0:
 		return false
 	var origin: Vector3 = game.get_parent().get_node("Breach").position
-	route = NavigationServer3D.map_get_path(map,origin,Vector3(9,0,0),true)
+	route = find_route(origin)
 	if route.size() < 2:
 		return false
 	for group in waves[completed].groups:
 		for i in int(group.count):
-			var enemy = game.spawn_enemy(group.enemy_id,route[0])
+			var enemy = game.spawn_enemy(group.enemy_id,origin,group.get("mesh_path",""))
 			enemy.set_meta("wait",attackers.size()*28)
+			enemy.set_meta("path",route)
 			enemy.set_meta("next",1)
+			enemy.set_meta("repath",REPATH)
 			enemy.set_meta("attack",0)
 			enemy.visible = attackers.is_empty()
 			enemy.collision_layer = 1 if enemy.visible else 0
@@ -46,6 +56,15 @@ func start_wave() -> bool:
 	return true
 
 
+func find_route(from: Vector3) -> PackedVector3Array:
+	return NavigationServer3D.map_get_path(get_world_3d().navigation_map,from,game.player.position,true)
+
+
+func can_strike(enemy: CharacterBody3D) -> bool:
+	return enemy.position.distance_to(game.player.position)<=MELEE and game.ray(
+		enemy.position+Vector3.UP,game.player.position+Vector3.UP,[enemy.get_rid()]).get("collider")==game.player
+
+
 func advance(enemy: CharacterBody3D) -> void:
 	var wait := int(enemy.get_meta("wait"))
 	if wait > 0:
@@ -53,7 +72,6 @@ func advance(enemy: CharacterBody3D) -> void:
 		return
 	enemy.visible = true
 	enemy.collision_layer = 1
-	var next := int(enemy.get_meta("next"))
 	var damage := int(game.enemies[enemy.get_meta("enemy")].game_damage)
 	var cooldown := maxi(0,int(enemy.get_meta("attack"))-1)
 	enemy.set_meta("attack",cooldown)
@@ -67,19 +85,41 @@ func advance(enemy: CharacterBody3D) -> void:
 					yard.remove_piece(point)
 				enemy.set_meta("attack",45)
 			return
-	if enemy.position.distance_to(game.player.position)<1.35 or next >= route.size():
+	if can_strike(enemy):
 		if cooldown==0:
 			game.damage(damage)
 			enemy.set_meta("attack",60)
 		return
-	enemy.position = enemy.position.move_toward(route[next],.052)
-	if enemy.position.is_equal_approx(route[next]):
+	pursue(enemy)
+
+
+func pursue(enemy: CharacterBody3D) -> void:
+	var repath := int(enemy.get_meta("repath"))-1
+	if repath <= 0:
+		enemy.set_meta("path",find_route(enemy.position))
+		enemy.set_meta("next",1)
+		repath = REPATH
+	enemy.set_meta("repath",repath)
+	var path: PackedVector3Array = enemy.get_meta("path")
+	var next := int(enemy.get_meta("next"))
+	if next >= path.size():
+		return
+	var goal := Vector3(path[next].x,enemy.position.y,path[next].z)
+	if enemy.position.distance_to(goal)>.01:
+		enemy.look_at(goal)
+	enemy.position = enemy.position.move_toward(goal,.052)
+	# Navigation cells are coarse. Keep the feet on the actual collision surface.
+	var floor_hit: Dictionary = game.ray(enemy.position+Vector3.UP*.6,enemy.position+Vector3.DOWN,[enemy.get_rid(),game.player.get_rid()])
+	if not floor_hit.is_empty():
+		enemy.position.y = floor_hit.position.y
+	if enemy.position.distance_to(Vector3(goal.x,enemy.position.y,goal.z))<.01:
 		enemy.set_meta("next",next+1)
 
 
 func track(body: StaticBody3D) -> void:
-	var pivot := body.get_node("Swivel") as Node3D
-	var origin := pivot.global_position
+	var yaw: Node3D = body.get_meta("yaw")
+	var pitch: Node3D = body.get_meta("pitch")
+	var origin := pitch.global_position
 	var best := 12.0
 	var target: CharacterBody3D
 	for enemy in attackers:
@@ -94,7 +134,9 @@ func track(body: StaticBody3D) -> void:
 	var remaining := maxi(0,int(body.get_meta("cooldown"))-1)
 	body.set_meta("cooldown",remaining)
 	if target:
-		pivot.look_at(target.global_position+Vector3.UP)
+		var aim := target.global_position+Vector3.UP
+		yaw.look_at(Vector3(aim.x,yaw.global_position.y,aim.z))
+		pitch.look_at(aim)
 		if remaining==0:
 			game.hurt(target,int(yard.specs.auto_turret.defense_rating))
 			body.set_meta("cooldown",18)
@@ -111,7 +153,7 @@ func _physics_process(_delta: float) -> void:
 		else:
 			advance(enemy)
 	for body in yard.placed.values():
-		if body.has_node("Swivel"):
+		if body.has_meta("yaw"):
 			track(body)
 	if attackers.is_empty():
 		active = false

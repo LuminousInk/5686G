@@ -37,13 +37,16 @@ static func integer(value, minimum, maximum) -> bool:
 
 
 static func decode(text: String) -> Dictionary:
-	var doc = JSON.parse_string(text)
+	var parser := JSON.new()
+	if parser.parse(text)!=OK:
+		return {}
+	var doc = parser.data
 	if not exact(doc,["schema_version","zone_id","day","wave_completed","player","buildings","runtime"]):
 		return {}
-	if doc.schema_version!=VERSION or doc.zone_id!="roundhouse" or doc.day!=1 or not integer(doc.wave_completed,0,50):
+	if not integer(doc.schema_version,VERSION,VERSION) or not doc.zone_id is String or doc.zone_id!="roundhouse" or not integer(doc.day,1,1) or not integer(doc.wave_completed,0,50):
 		return {}
 	var p = doc.player
-	if not exact(p,["hp","equipped_weapon_id","inventory"]) or not integer(p.hp,0,100):
+	if not exact(p,["hp","equipped_weapon_id","inventory"]) or not p.equipped_weapon_id is String or not integer(p.hp,0,100):
 		return {}
 	var state = doc.runtime
 	if not exact(state,["pose","rounds","ap","looted","history","flags","merchant","dummy_hp"]):
@@ -65,10 +68,10 @@ static func decode(text: String) -> Dictionary:
 	for row in doc.buildings:
 		if not exact(row,["instance_id","building_id","grid_x","grid_y","rotation_quarters","hp"]):
 			return {}
-		if not integer(row.grid_x,0,63) or not integer(row.grid_y,0,63) or row.rotation_quarters!=0:
+		if not integer(row.grid_x,0,63) or not integer(row.grid_y,0,63) or not integer(row.rotation_quarters,0,0):
 			return {}
 		var key := "piece_%d_%d" % [row.grid_x,row.grid_y]
-		if row.instance_id!=key or seen.has(key) or not integer(row.hp,1,1000):
+		if not row.instance_id is String or row.instance_id!=key or seen.has(key) or not integer(row.hp,1,1000):
 			return {}
 		seen[key] = true
 	return doc

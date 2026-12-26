@@ -40,7 +40,13 @@ func _unhandled_input(event: InputEvent) -> void:
 					if game.yard.selected >= 0:
 						game.yard.select(event.physical_keycode-KEY_1)
 				KEY_F5: game.notify("Saved" if game.saves.save_game() else "Cannot save now")
-				KEY_F9: game.notify("Loaded" if game.saves.load_game() else "No valid save")
+				KEY_F9:
+					if game.saves.load_game():
+						game.notify("Loaded")
+					elif game.hp == 0:
+						get_tree().reload_current_scene()
+					else:
+						game.notify("No valid save")
 				KEY_V: game.yard.defense.start_wave()
 				KEY_R: game.reload_weapon()
 				KEY_E: game.interact()

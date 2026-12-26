@@ -16,6 +16,8 @@ func capture() -> void:
 	var zone := (load("res://main.tscn") as PackedScene).instantiate()
 	root.add_child(zone)
 	zone.get_node("Player").process_mode = Node.PROCESS_MODE_DISABLED
+	# The viewmodel hangs in the world at the spawn point. Keep it out of architecture views.
+	zone.get_node("Player/Eyes/WeaponView").visible = false
 	var camera := Camera3D.new()
 	camera.fov = 70
 	root.add_child(camera)
