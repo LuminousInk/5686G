@@ -6,6 +6,7 @@ var items := {}
 var bodies := {}
 var junk := []
 var tab := -1
+var cursor := 0
 
 
 func _init(session) -> void:
@@ -55,7 +56,7 @@ func collect(id: String) -> bool:
 
 
 func scrap_junk() -> bool:
-	if not game.bag.scrap(junk.map(func(id): return items[id].yields)):
+	if not game.bag.scrap(junk.map(func(id): return items[id].yields),game.progress.bonus("metal")):
 		return false
 	junk.clear()
 	return true
@@ -80,7 +81,16 @@ func open(index: int) -> void:
 			for id in InventoryState.RESOURCES:
 				lines.append("%s      %d" % [id.capitalize(),game.bag.count(id)])
 		2:
-			lines.append("No perks selected")
+			var stats = game.progress
+			lines.append("Level %d    •    %d XP    •    %d points" % [stats.level(),stats.xp,stats.points()])
+			var ids: Array = stats.catalog.keys()
+			cursor = posmod(cursor,ids.size())
+			for i in range(cursor/6*6,cursor/6*6+6):
+				if i>=ids.size():
+					break
+				var perk: Dictionary = stats.catalog[ids[i]]
+				lines.append("%s %s     Lv %d    %s +%d   %s" % [">" if i==cursor else "",perk.name,perk.level,perk.effect.capitalize(),perk.amount,"Owned" if ids[i] in stats.perks else ""])
+			lines.append("Up / Down   Browse     Enter   Unlock")
 		3:
 			lines.append("No. 6   /   "+str(game.ticket.quest.stage).capitalize())
 	if tab<2:
@@ -97,6 +107,11 @@ func input_key(key: int) -> void:
 			return
 		KEY_Q: tab -= 1
 		KEY_E: tab += 1
+		KEY_UP: cursor -= 1
+		KEY_DOWN: cursor += 1
+		KEY_ENTER:
+			if tab==2:
+				game.pick_perk(game.progress.catalog.keys()[cursor])
 		KEY_X: scrap_junk()
 		KEY_H: game.consume("food")
 		KEY_J: game.consume("water")

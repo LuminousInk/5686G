@@ -15,6 +15,8 @@ var message := ""
 var ttl := 0
 var modal := ""
 var pad
+var progress := ProgressionState.new()
+var conversation
 var hud
 var ticket
 var yard
@@ -36,6 +38,7 @@ func _ready() -> void:
 	bag.setup(data("items/consumables_loot").items, {"caps":15,"metal_scrap":30,"food":2,"ammo":24,"wood_scrap":4,"circuitry":6,"rubber":3,"water":2})
 	for enemy in data("enemies/enemies").enemies:
 		enemies[enemy.id] = enemy
+	progress.setup(data("perks/perks").perks)
 	mount_weapon()
 	pad = preload("res://gameplay/field_pad.gd").new(self)
 	audio = preload("res://gameplay/audio_hooks.gd").new()
@@ -44,6 +47,7 @@ func _ready() -> void:
 	dummy = spawn_enemy("raider",Vector3(4,0,12))
 	hud = preload("res://gameplay/hud.gd").new()
 	add_child(hud)
+	conversation = preload("res://gameplay/conversation.gd").new(self)
 	ticket = preload("res://gameplay/ticket.gd").new(self)
 	yard = preload("res://gameplay/settlement.gd").new()
 	add_child(yard)
@@ -81,6 +85,7 @@ func spawn_enemy(id: String, at: Vector3, mesh_path := "") -> CharacterBody3D:
 	# glTF humanoids face +Z. Godot bodies face -Z.
 	var visual := Visuals.pivot(body,"VisualRoot")
 	visual.rotation.y = PI
+	visual.set_meta("profile",SkeletonProfileHumanoid.new())
 	var spec: Dictionary = enemies[id] if mesh_path.is_empty() else {"mesh_path":mesh_path}
 	if not Visuals.mount(visual,spec):
 		var mesh := MeshInstance3D.new()
@@ -121,7 +126,19 @@ func hurt(body: CharacterBody3D, amount: int) -> void:
 		targets.erase(body)
 		body.collision_layer = 0
 		body.queue_free()
-		notify("Target down")
+		progress.gain(20)
+		notify("Target down   +20 XP")
+
+
+func gun_damage() -> int:
+	return int(weapon.game_damage)+progress.bonus("damage")
+
+
+func pick_perk(id: String) -> bool:
+	if not progress.pick(id):
+		return false
+	bag.capacity = progress.bonus("capacity")
+	return true
 
 
 func shoot() -> bool:
@@ -131,12 +148,12 @@ func shoot() -> bool:
 		notify("Empty   ·   R  Reload")
 		return false
 	delay = int(weapon.cooldown_ticks)
-	ap -= int(weapon.energy_cost)
+	ap -= maxi(0,int(weapon.energy_cost)-progress.bonus("ap"))
 	rounds -= 1
 	audio.cue("combat.gunshot")
 	var body = aim(90)
 	if targets.has(body):
-		hurt(body,int(weapon.game_damage))
+		hurt(body,gun_damage())
 		hit = 9
 		audio.cue("combat.hit_confirm")
 	return true
@@ -148,12 +165,12 @@ func reload_weapon() -> bool:
 		return false
 	rounds += n
 	audio.cue("combat.reload")
-	delay = 18
+	delay = 18-progress.bonus("reload")
 	return true
 
 
 func damage(amount: int) -> void:
-	hp = maxi(0,hp-maxi(amount,0))
+	hp = maxi(0,hp-maxi(amount-progress.bonus("resist"),0))
 
 
 func heal() -> bool:
@@ -163,12 +180,12 @@ func heal() -> bool:
 func consume(id: String) -> bool:
 	if hp <= 0 or id not in ["food","water"]:
 		return false
-	if (hp >= 100 if id=="food" else ap >= 100) or not bag.exchange({id:-1}):
+	if (hp >= progress.max_hp() if id=="food" else ap >= 100) or not bag.exchange({id:-1}):
 		return false
 	if id=="water":
 		ap = mini(100,ap+45)
 	else:
-		hp = mini(100,hp+int(bag.catalog.food.restore_hp))
+		hp = mini(progress.max_hp(),hp+int(bag.catalog.food.restore_hp)+progress.bonus("healing"))
 	return true
 
 
@@ -178,6 +195,8 @@ func focus() -> String:
 	var body = aim(3.5)
 	if body and body.has_meta("pickup"):
 		return "Collect "+pad.items[body.get_meta("pickup")].name
+	if body == conversation.dealer:
+		return "Talk to the Dealer"
 	if body and body.name == &"Ticket":
 		return "Talk to Ticket"
 	if body and body.name in [&"Locomotive6",&"BoilerValves"] and ticket.quest.stage == "inspect":
@@ -195,10 +214,16 @@ func interact() -> bool:
 	if focus().begins_with("Collect "):
 		return pad.collect(aim(3.5).get_meta("pickup"))
 	if focus() == "Preview I-20 exit":
+		if not progress.discovered:
+			progress.discovered = true
+			progress.gain(40)
 		destination = data("zones/i20_corridor")
 		notify("I-20 Corridor   ·   Route surveyed")
 		return destination.has("player") and destination.has("boxes")
+	if focus() == "Talk to the Dealer":
+		return conversation.start("dealer")
 	if focus() == "Talk to Ticket":
+		conversation.focus(get_parent().get_node("Ticket"))
 		return ticket.open_cue("start")
 	if focus() == "Read No. 6 maintenance tag":
 		return ticket.inspect_tag()

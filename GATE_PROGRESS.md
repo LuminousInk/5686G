@@ -6,7 +6,7 @@ Masterplan copied from dot/gameplay-world-masterplan at 2613fb22dde4e3cf8f8f707c
 | --- | --- | --- |
 | 0 | Baseline and archive | Verified |
 | 1 | Resources and Field Pad | Verified |
-| 2 | Progression and dialogue | Pending |
+| 2 | Progression and dialogue | Verified |
 | 3 | Gunplay and workbench | Pending |
 | 4 | Enemy AI and character imports | Pending |
 | 5 | Vehicle and mounts | Pending |
@@ -26,3 +26,9 @@ No addons installed. The archive junk mesh slot falls back to two field kits. Ex
 
 bash tools/verify.sh exited 0 with clean logs. RESULT passed=150 failed=0
 Implementation commit b3be515deaa8dab93bde52f2253cc537bb23ee66
+
+### Gate 2 — Persist flat perks and focus conversations on Ticket and the Dealer
+
+Installed Dialogue Manager v3.10.4 and Phantom Camera v0.12.1.1. Added Ticket and Dealer local character slots with fallback capsules. Twelve perks, including vehicle bonuses reserved for Gate 5. All ten renders passed against the previous baseline before refreshing it for the new autoloads.
+
+bash tools/verify.sh exited 0 with clean logs. RESULT passed=151 failed=0

@@ -175,7 +175,7 @@ func track(body: StaticBody3D) -> void:
 		yaw.look_at(Vector3(aim.x,yaw.global_position.y,aim.z))
 		pitch.look_at(aim)
 		if remaining==0:
-			game.hurt(target,int(yard.specs.auto_turret.defense_rating))
+			game.hurt(target,int(yard.specs.auto_turret.defense_rating)+game.progress.bonus("turret"))
 			body.set_meta("cooldown",18)
 			shots += 1
 			game.audio.cue("combat.turret_spinup")

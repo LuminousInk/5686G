@@ -57,7 +57,7 @@ def validate(schemas, data, save=None):
     require(save["wave_completed"]<=len(vs),"save wave progress")
     require(save["player"]["equipped_weapon_id"]in ws,"save weapon reference")
     inv=index(save["player"]["inventory"],"item_id")
-    for k,v in inv.items():require(k in it and v["quantity"]<=it[k]["max_stack"],"save inventory item/stack")
+    for k,v in inv.items():require(k in it and v["quantity"]<=it[k]["max_stack"]+(200 if k not in ("ammo","caps") and "pack_mule" in save.get("runtime",{}).get("progress",{}).get("perks",[]) else 0),"save inventory item/stack")
     seen=set()
     for p in index(save["buildings"],"instance_id").values():
         require(p["building_id"]in bs,"save building reference")

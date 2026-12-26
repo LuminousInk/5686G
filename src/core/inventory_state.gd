@@ -3,6 +3,7 @@ extends RefCounted
 
 var catalog := {}
 var stock := {}
+var capacity := 0
 
 
 func setup(items: Array, initial: Dictionary) -> bool:
@@ -20,7 +21,7 @@ func accepts(changes: Dictionary) -> bool:
 	for id in changes:
 		if not catalog.has(id) or typeof(changes[id]) != TYPE_INT:
 			return false
-		if changes[id] < -count(id) or changes[id] > int(catalog[id].max_stack) - count(id):
+		if changes[id] < -count(id) or changes[id] > limit(id) - count(id):
 			return false
 	return true
 
@@ -49,11 +50,18 @@ static func payment(recipe: Dictionary) -> Dictionary:
 	return changes
 
 
-func scrap(contents: Array) -> bool:
+func limit(id: String) -> int:
+	return int(catalog[id].max_stack) + (capacity if id in RESOURCES else 0)
+
+
+func scrap(contents: Array, extra := 0) -> bool:
 	var changes := {}
 	for recipe in contents:
 		for id in recipe:
 			if id not in RESOURCES:
 				return false
 			changes[id] = changes.get(id,0)+int(recipe[id])
-	return not changes.is_empty() and exchange(changes)
+	if changes.is_empty():
+		return false
+	changes.metal_scrap = changes.get("metal_scrap",0)+extra
+	return exchange(changes)

@@ -25,7 +25,7 @@
         "hp": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 100
+          "maximum": 250
         },
         "equipped_weapon_id": {
           "type": "string",
@@ -179,6 +179,51 @@
               "supply_crate"
             ]
           }
+        },
+        "progress": {
+          "type": "object",
+          "required": [
+            "xp",
+            "level",
+            "perks",
+            "discovered"
+          ],
+          "properties": {
+            "xp": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "level": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 26
+            },
+            "perks": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "lead_slinger",
+                  "quick_hands",
+                  "scrounger",
+                  "pack_mule",
+                  "junkyard_mechanic",
+                  "silver_tongue",
+                  "toughness",
+                  "hardy",
+                  "road_warrior",
+                  "grease_monkey",
+                  "field_medic",
+                  "light_touch"
+                ]
+              }
+            },
+            "discovered": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "required": [

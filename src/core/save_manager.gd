@@ -13,11 +13,12 @@ static func rows(bag: InventoryState) -> Array:
 	return list
 
 
-static func inventory(items, catalog: Dictionary):
+static func inventory(items, catalog: Dictionary, capacity := 0):
 	if not items is Array:
 		return null
 	var bag := InventoryState.new()
 	bag.catalog = catalog
+	bag.capacity = capacity
 	for item in items:
 		if not exact(item,["item_id","quantity"]) or not item.item_id is String:
 			return null
@@ -25,7 +26,7 @@ static func inventory(items, catalog: Dictionary):
 		if not catalog.has(item.item_id):
 			return null
 		var id: String = item.item_id
-		if bag.count(id) or not integer(item.quantity,1,catalog[id].max_stack):
+		if bag.count(id) or not integer(item.quantity,1,bag.limit(id)):
 			return null
 		bag.exchange({id:int(item.quantity)})
 	return bag
@@ -49,12 +50,14 @@ static func decode(text: String) -> Dictionary:
 	if not integer(doc.schema_version,VERSION,VERSION) or not doc.zone_id is String or doc.zone_id!="roundhouse" or not integer(doc.day,1,1) or not integer(doc.wave_completed,0,50):
 		return {}
 	var p = doc.player
-	if not exact(p,["hp","equipped_weapon_id","inventory"]) or not p.equipped_weapon_id is String or not integer(p.hp,0,100):
+	if not exact(p,["hp","equipped_weapon_id","inventory"]) or not p.equipped_weapon_id is String or not integer(p.hp,0,250):
 		return {}
 	var state = doc.runtime
 	if state is Dictionary and not state.has("junk"):
 		state.junk = []
-	if not exact(state,["junk","pose","rounds","ap","looted","history","flags","merchant","dummy_hp"]):
+	if state is Dictionary and not state.has("progress"):
+		state.progress = ProgressionState.new().snapshot()
+	if not exact(state,["progress","junk","pose","rounds","ap","looted","history","flags","merchant","dummy_hp"]):
 		return {}
 	if not state.pose is Array or state.pose.size()!=5:
 		return {}

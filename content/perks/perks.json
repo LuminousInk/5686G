@@ -1,0 +1,88 @@
+{
+  "perks": [
+    {
+      "id": "lead_slinger",
+      "name": "Lead Slinger",
+      "effect": "damage",
+      "amount": 3,
+      "level": 2
+    },
+    {
+      "id": "quick_hands",
+      "name": "Quick Hands",
+      "effect": "reload",
+      "amount": 6,
+      "level": 2
+    },
+    {
+      "id": "scrounger",
+      "name": "Scrounger",
+      "effect": "metal",
+      "amount": 5,
+      "level": 2
+    },
+    {
+      "id": "pack_mule",
+      "name": "Pack Mule",
+      "effect": "capacity",
+      "amount": 200,
+      "level": 2
+    },
+    {
+      "id": "junkyard_mechanic",
+      "name": "Junkyard Mechanic",
+      "effect": "turret",
+      "amount": 6,
+      "level": 2
+    },
+    {
+      "id": "silver_tongue",
+      "name": "Silver Tongue",
+      "effect": "discount",
+      "amount": 2,
+      "level": 2
+    },
+    {
+      "id": "toughness",
+      "name": "Toughness",
+      "effect": "resist",
+      "amount": 2,
+      "level": 2
+    },
+    {
+      "id": "hardy",
+      "name": "Hardy",
+      "effect": "max_hp",
+      "amount": 20,
+      "level": 2
+    },
+    {
+      "id": "road_warrior",
+      "name": "Road Warrior",
+      "effect": "vehicle_damage",
+      "amount": 10,
+      "level": 4
+    },
+    {
+      "id": "grease_monkey",
+      "name": "Grease Monkey",
+      "effect": "hull",
+      "amount": 40,
+      "level": 4
+    },
+    {
+      "id": "field_medic",
+      "name": "Field Medic",
+      "effect": "healing",
+      "amount": 10,
+      "level": 4
+    },
+    {
+      "id": "light_touch",
+      "name": "Light Touch",
+      "effect": "ap",
+      "amount": 1,
+      "level": 4
+    }
+  ]
+}

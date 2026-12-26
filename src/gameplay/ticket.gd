@@ -41,6 +41,7 @@ func inspect_tag() -> bool:
 
 
 func close() -> void:
+	game.conversation.close()
 	shopping = false
 	pending = 0
 	choices.clear()
@@ -63,6 +64,8 @@ func open_cue(id: String) -> bool:
 	if id == "END":
 		close()
 		return true
+	if id=="advice":
+		return game.conversation.start("ticket")
 	if not cues.has(id):
 		return false
 	if actions.has(id):
@@ -71,6 +74,7 @@ func open_cue(id: String) -> bool:
 			return false
 		pilot.visible = quest.flags.has("pilot_light_resolved")
 		if pilot.visible:
+			game.progress.gain(80)
 			game.audio.cue("locomotive.no6.steam_hiss")
 	if id == "shop":
 		shopping = true
@@ -90,6 +94,9 @@ func open_cue(id: String) -> bool:
 			lines.append("%d    %s" % [choices.size(),line.substr(2).get_slice(" [if",0).get_slice(" =>",0)])
 		elif active and line.begins_with("Ticket:"):
 			lines.append(line.trim_prefix("Ticket: "))
+	if id=="start":
+		choices.append("advice")
+		lines.append("%d    Ask about the barricades" % choices.size())
 	if choices.is_empty():
 		choices.append("END")
 		lines.append("1    Leave")
@@ -97,11 +104,16 @@ func open_cue(id: String) -> bool:
 	return true
 
 
+func unit_price(id: String, buying: bool) -> int:
+	var base := int(game.bag.catalog[id].value_caps)
+	return maxi(1,base-game.progress.bonus("discount")) if buying else mini(base,6 if game.progress.bonus("discount") else base)
+
+
 func trade(id: String, quantity: int, buying: bool) -> bool:
 	if not shopping or not GOODS.has(id) or quantity <= 0 or quantity > game.bag.catalog[id].max_stack:
 		return false
 	var n := quantity if buying else -quantity
-	var price := n*int(game.bag.catalog[id].value_caps)
+	var price := n*unit_price(id,buying)
 	var mine := {id:n,"caps":-price}
 	var theirs := {id:-n,"caps":price}
 	if not game.bag.accepts(mine) or not merchant.accepts(theirs):
@@ -122,6 +134,8 @@ func show_shop(note := "") -> void:
 
 
 func choose(index: int) -> bool:
+	if game.conversation.active:
+		return game.conversation.choose(index)
 	if shopping:
 		if index < 1 or index > 6:
 			return false
@@ -129,7 +143,7 @@ func choose(index: int) -> bool:
 		var buy := index%2 == 1
 		if index != pending:
 			pending = index
-			show_shop("%s 1 %s for %d caps?   %d Confirm" % ["Buy" if buy else "Sell",id,game.bag.catalog[id].value_caps,index])
+			show_shop("%s 1 %s for %d caps?   %d Confirm" % ["Buy" if buy else "Sell",id,unit_price(id,buy),index])
 			return true
 		pending = 0
 		var ok := trade(id,1,buy)

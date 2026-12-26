@@ -16,3 +16,7 @@ anti_aliasing/quality/use_taa=true
 environment/volumetric_fog/volume_size=96
 environment/volumetric_fog/volume_depth=96
 global_illumination/sdfgi/probe_ray_count=0
+
+[autoload]
+DialogueManager="*res://addons/dialogue_manager/dialogue_manager.gd"
+PhantomCameraManager="*res://addons/phantom_camera/scripts/managers/phantom_camera_manager.gd"

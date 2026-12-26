@@ -101,3 +101,9 @@ Use `bash tools/verify.sh` to check the committed budget evidence, material impo
 The [archive](https://github.com/LuminousInk/Lone-Star-Asset-Archive) at ee10e1e is a research catalog. Its 357 entries include provider links and metadata. The scanned tree contains no approved runtime binaries. The grade counts and empty ready list in `content/assets/archive_manifest.json` describe that revision. Preview URLs are never runtime inputs.
 
 Place approved files under the ignored `src/archive/` paths listed in the manifest and run `godot --headless --path src --import`. Keep meshes in metres. Weapons need a MuzzlePoint node, and the turret needs nested YawPivot and PitchPivot nodes. Use a mono WAV for each sound slot. Missing imports keep primitive geometry and silent cues. The buggy, junk and metal slots reserve locations for their respective consumers. Document provenance and license before adopting a file.
+
+### Progression and conversations
+
+Kills pay 20 XP, resolving the pilot light pays 80, and surveying the east exit pays 40 once. Every 100 XP adds a level and three maximum HP. Even levels grant one perk point. In the Field Pad, press E twice for Perks, browse with the arrows and unlock with Enter. Lead Slinger adds three gun damage and opens tactical advice from Ticket and the Dealer at (−12, −13). Ask Ticket about the barricades to enter the advice branch.
+
+Dialogue Manager v3.10.4 (5487c52) runs the new conversations in content/dialogue/yard.dialogue. The existing Ticket journal continues to handle job transitions and trading. Phantom Camera v0.12.1.1 (eca3b05) blends to the speaker. Both addons are vendored with their licenses in src/addons.

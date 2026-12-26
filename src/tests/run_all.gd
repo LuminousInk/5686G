@@ -104,6 +104,7 @@ func run() -> void:
 	await preload("res://tests/defense_checks.gd").run(zone.get_node("Game"), check)
 	await preload("res://tests/save_checks.gd").run(zone.get_node("Game"), check)
 	await economy(game)
+	await progression(game)
 	OS.remove_logger(errors)
 	check(not errors.found, "clean runtime log")
 	print("RESULT passed=%d failed=%d" % [passed, failed])
@@ -133,5 +134,29 @@ func economy(game) -> void:
 	check(ok and game.hp==85 and game.ap==85 and before==game.saves.snapshot()
 		and not game.pad.bodies.toolbox.visible and game.pad.junk.is_empty(),
 		"Gate 1 | collect, scrap six resources, eat, drink and restore")
+	if OS.get_environment("ROUNDHOUSE_TEST_SAVE").is_empty():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.saves.slot))
+
+
+func progression(game) -> void:
+	var damage: int = game.gun_damage()
+	var level_before: int = game.progress.level()
+	game.progress.gain(200)
+	var ok: bool = game.progress.level()==level_before+2 and game.pick_perk("lead_slinger")
+	game.player.position = Vector3(-12,.003,-11)
+	game.player.rotation.y = 0
+	game.player.camera.rotation.x = -.23
+	await ticks(2)
+	ok = ok and game.interact()
+	await ticks(4)
+	ok = ok and "east lane" in game.modal and game.conversation.camera.current and game.ticket.choose(1)
+	await ticks(3)
+	ok = ok and "gantry" in game.modal
+	game.ticket.close()
+	var expected: Dictionary = game.progress.snapshot()
+	ok = ok and game.saves.save_game()
+	game.progress.perks.clear()
+	check(ok and game.saves.load_game() and expected==game.progress.snapshot() and game.gun_damage()==damage+3,
+		"Gate 2 | level, unlock Lead Slinger, pass Dealer check and restore damage")
 	if OS.get_environment("ROUNDHOUSE_TEST_SAVE").is_empty():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.saves.slot))

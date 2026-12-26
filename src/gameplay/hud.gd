@@ -50,6 +50,7 @@ func update_info(game) -> void:
 		var value: int = game.hp if i == 0 else game.ap
 		bars[i].size = Vector2(w,7)
 		bars[i].position = Vector2(x-w/2,size.y-57)
+		bars[i].max_value = game.progress.max_hp() if i==0 else 100
 		bars[i].value = value
 		place(labels.hp if i == 0 else labels.ap,("HP   " if i == 0 else "AP   ")+str(value),x,size.y-77)
 	place(labels.ammo,"%02d  |  %03d" % [game.rounds,game.bag.count("ammo")],size.x-20-w/2,size.y-29)
