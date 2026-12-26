@@ -60,3 +60,4 @@ Implementation commit 12dc4d4747939314b30104f8926de9b8ef3413fd
 Installed godot4-catenary a4ec700 with off-tree ownership fix. Wired optional light, generator and material slots. Validated all recipes, assault and powered save restoration. bash tools/render_qa.sh exited 0 across 11 views including power_bay. Upper bounds 552 draws, 917541 triangles, 1.90 GB estimated.
 
 bash tools/verify.sh exited 0 with clean logs. RESULT passed=155 failed=0
+Implementation commit da0b6fd8f4896730125d2b864f42374648fb0ce8
