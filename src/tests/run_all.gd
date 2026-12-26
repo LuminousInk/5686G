@@ -121,6 +121,9 @@ func run() -> void:
 	check(await preload("res://tests/world_sector.gd").tour(w,
 		{"poseidon": "scorch", "eden": "hollow", "gruene": "hollow", "mission": "blacktop", "river_walk": "blacktop"},
 		["npc.odessa", "prop.pumpjack_rusted", "npc.scarlet", "landmark.vault25_door", "landmark.wooden_hall", "npc.mother_superia", "weapon.deliverance_flamer", "landmark.tower_americas"]),"W3 | stream, resolve, climate and unload poseidon region")
+	check(await preload("res://tests/world_sector.gd").tour(w,
+		{"nukees": "blacktop", "stockyards": "chalk", "comanche_peak": "chalk", "paluxy": "chalk", "carswell": "chalk"},
+		["npc.cutter_rawls", "prop.fuel_pump_row", "landmark.nukees_beaver_sign", "npc.mireles", "npc.harkins", "npc.navarro", "landmark.cooling_tower", "prop.vertibird_wreck"]),"W4 | stream, resolve, climate and unload nukees region")
 	OS.remove_logger(errors)
 	check(not errors.found, "clean runtime log")
 	print("RESULT passed=%d failed=%d" % [passed, failed])

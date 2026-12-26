@@ -1,0 +1,1090 @@
+{
+  "id": "stockyards",
+  "title": "Fort Worth Stockyards",
+  "xz": [
+    -2609,
+    -5958
+  ],
+  "vehicle_spawn": [
+    0,
+    0.95,
+    16
+  ],
+  "hooks": [
+    "Half-Life Syndicate",
+    "Mireles chem lab",
+    "Harkins arms depot",
+    "Navarro auction pens"
+  ],
+  "objects": [
+    {
+      "id": "stockyards_arch_00",
+      "instance_id": "stockyards_stockyards_arch_00",
+      "asset_tag": "landmark.stockyards_arch",
+      "archive_key": "landmark/stockyards_arch",
+      "ls_tag": "LS-C54D3D030C",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-C54D3D030C.glb",
+      "transform": {
+        "pos": [
+          -17,
+          0,
+          35
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          3,
+          9,
+          3
+        ],
+        "color": "#834833",
+        "bottom_at_local_y0": true,
+        "label": "Stockyards Arch"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "stockyards_arch_01",
+      "instance_id": "stockyards_stockyards_arch_01",
+      "asset_tag": "landmark.stockyards_arch",
+      "archive_key": "landmark/stockyards_arch",
+      "ls_tag": "LS-C54D3D030C",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-C54D3D030C.glb",
+      "transform": {
+        "pos": [
+          7,
+          0,
+          35
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          3,
+          9,
+          3
+        ],
+        "color": "#834833",
+        "bottom_at_local_y0": true,
+        "label": "Stockyards Arch"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "neon_sign_02",
+      "instance_id": "stockyards_neon_sign_02",
+      "asset_tag": "prop.neon_sign",
+      "archive_key": "prop/neon_sign",
+      "ls_tag": "LS-F57ACDA57B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-F57ACDA57B.glb",
+      "transform": {
+        "pos": [
+          -5,
+          8.8,
+          35
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          27,
+          3,
+          2
+        ],
+        "color": "#d66165",
+        "bottom_at_local_y0": true,
+        "label": "Stockyards"
+      },
+      "collision": "static_box",
+      "sign": true,
+      "light": "#ff4284"
+    },
+    {
+      "id": "mireles_shop_03",
+      "instance_id": "stockyards_mireles_shop_03",
+      "asset_tag": "landmark.mireles_shop",
+      "archive_key": "landmark/mireles_shop",
+      "ls_tag": "LS-C54D3D030C",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-C54D3D030C.glb",
+      "transform": {
+        "pos": [
+          -49,
+          0,
+          -29
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          33,
+          9,
+          2
+        ],
+        "color": "#834833",
+        "bottom_at_local_y0": true,
+        "label": "Armour chem lab"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "mireles_wall_04",
+      "instance_id": "stockyards_mireles_wall_04",
+      "asset_tag": "landmark.mireles_wall",
+      "archive_key": "landmark/mireles_wall",
+      "ls_tag": "LS-C54D3D030C",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-C54D3D030C.glb",
+      "transform": {
+        "pos": [
+          -65,
+          0,
+          -18
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          9,
+          20
+        ],
+        "color": "#834833",
+        "bottom_at_local_y0": true,
+        "label": "Mireles Wall"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "mireles_wall_05",
+      "instance_id": "stockyards_mireles_wall_05",
+      "asset_tag": "landmark.mireles_wall",
+      "archive_key": "landmark/mireles_wall",
+      "ls_tag": "LS-C54D3D030C",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-C54D3D030C.glb",
+      "transform": {
+        "pos": [
+          -33,
+          0,
+          -18
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          9,
+          20
+        ],
+        "color": "#834833",
+        "bottom_at_local_y0": true,
+        "label": "Mireles Wall"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "counter_06",
+      "instance_id": "stockyards_counter_06",
+      "asset_tag": "prop.counter",
+      "archive_key": "prop/counter",
+      "ls_tag": "LS-66992DD285",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-66992DD285.glb",
+      "transform": {
+        "pos": [
+          -49,
+          0,
+          -11
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.4,
+          0.76,
+          0.7
+        ],
+        "color": "#834833",
+        "bottom_at_local_y0": true,
+        "label": "Counter"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "mireles_07",
+      "instance_id": "stockyards_mireles_07",
+      "asset_tag": "npc.mireles",
+      "archive_key": "npc/mireles",
+      "ls_tag": "LS-24D93567C6",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-24D93567C6.glb",
+      "transform": {
+        "pos": [
+          -49,
+          0,
+          -14
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.7,
+          1.8,
+          0.65
+        ],
+        "color": "#b9934f",
+        "bottom_at_local_y0": true,
+        "label": "Elena Mireles"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "neon_sign_08",
+      "instance_id": "stockyards_neon_sign_08",
+      "asset_tag": "prop.neon_sign",
+      "archive_key": "prop/neon_sign",
+      "ls_tag": "LS-F57ACDA57B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-F57ACDA57B.glb",
+      "transform": {
+        "pos": [
+          -49,
+          5,
+          -9
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          11,
+          1.3,
+          1
+        ],
+        "color": "#c63249",
+        "bottom_at_local_y0": true,
+        "label": "Mireles"
+      },
+      "collision": "static_box",
+      "sign": true,
+      "light": "#ff375b"
+    },
+    {
+      "id": "harkins_shop_09",
+      "instance_id": "stockyards_harkins_shop_09",
+      "asset_tag": "landmark.harkins_shop",
+      "archive_key": "landmark/harkins_shop",
+      "ls_tag": "LS-C54D3D030C",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-C54D3D030C.glb",
+      "transform": {
+        "pos": [
+          -5,
+          0,
+          -29
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          33,
+          9,
+          2
+        ],
+        "color": "#834833",
+        "bottom_at_local_y0": true,
+        "label": "Freight arms depot"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "harkins_wall_10",
+      "instance_id": "stockyards_harkins_wall_10",
+      "asset_tag": "landmark.harkins_wall",
+      "archive_key": "landmark/harkins_wall",
+      "ls_tag": "LS-C54D3D030C",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-C54D3D030C.glb",
+      "transform": {
+        "pos": [
+          -21,
+          0,
+          -18
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          9,
+          20
+        ],
+        "color": "#834833",
+        "bottom_at_local_y0": true,
+        "label": "Harkins Wall"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "harkins_wall_11",
+      "instance_id": "stockyards_harkins_wall_11",
+      "asset_tag": "landmark.harkins_wall",
+      "archive_key": "landmark/harkins_wall",
+      "ls_tag": "LS-C54D3D030C",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-C54D3D030C.glb",
+      "transform": {
+        "pos": [
+          11,
+          0,
+          -18
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          9,
+          20
+        ],
+        "color": "#834833",
+        "bottom_at_local_y0": true,
+        "label": "Harkins Wall"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "counter_12",
+      "instance_id": "stockyards_counter_12",
+      "asset_tag": "prop.counter",
+      "archive_key": "prop/counter",
+      "ls_tag": "LS-66992DD285",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-66992DD285.glb",
+      "transform": {
+        "pos": [
+          -5,
+          0,
+          -11
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.4,
+          0.76,
+          0.7
+        ],
+        "color": "#834833",
+        "bottom_at_local_y0": true,
+        "label": "Counter"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "harkins_13",
+      "instance_id": "stockyards_harkins_13",
+      "asset_tag": "npc.harkins",
+      "archive_key": "npc/harkins",
+      "ls_tag": "LS-24D93567C6",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-24D93567C6.glb",
+      "transform": {
+        "pos": [
+          -5,
+          0,
+          -14
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.7,
+          1.8,
+          0.65
+        ],
+        "color": "#b9934f",
+        "bottom_at_local_y0": true,
+        "label": "Victor Harkins"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "neon_sign_14",
+      "instance_id": "stockyards_neon_sign_14",
+      "asset_tag": "prop.neon_sign",
+      "archive_key": "prop/neon_sign",
+      "ls_tag": "LS-F57ACDA57B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-F57ACDA57B.glb",
+      "transform": {
+        "pos": [
+          -5,
+          5,
+          -9
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          11,
+          1.3,
+          1
+        ],
+        "color": "#428dc4",
+        "bottom_at_local_y0": true,
+        "label": "Harkins"
+      },
+      "collision": "static_box",
+      "sign": true,
+      "light": "#43ceff"
+    },
+    {
+      "id": "navarro_shop_15",
+      "instance_id": "stockyards_navarro_shop_15",
+      "asset_tag": "landmark.navarro_shop",
+      "archive_key": "landmark/navarro_shop",
+      "ls_tag": "LS-C54D3D030C",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-C54D3D030C.glb",
+      "transform": {
+        "pos": [
+          39,
+          0,
+          -29
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          33,
+          9,
+          2
+        ],
+        "color": "#834833",
+        "bottom_at_local_y0": true,
+        "label": "Cattle auction"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "navarro_wall_16",
+      "instance_id": "stockyards_navarro_wall_16",
+      "asset_tag": "landmark.navarro_wall",
+      "archive_key": "landmark/navarro_wall",
+      "ls_tag": "LS-C54D3D030C",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-C54D3D030C.glb",
+      "transform": {
+        "pos": [
+          23,
+          0,
+          -18
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          9,
+          20
+        ],
+        "color": "#834833",
+        "bottom_at_local_y0": true,
+        "label": "Navarro Wall"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "navarro_wall_17",
+      "instance_id": "stockyards_navarro_wall_17",
+      "asset_tag": "landmark.navarro_wall",
+      "archive_key": "landmark/navarro_wall",
+      "ls_tag": "LS-C54D3D030C",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-C54D3D030C.glb",
+      "transform": {
+        "pos": [
+          55,
+          0,
+          -18
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          9,
+          20
+        ],
+        "color": "#834833",
+        "bottom_at_local_y0": true,
+        "label": "Navarro Wall"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "counter_18",
+      "instance_id": "stockyards_counter_18",
+      "asset_tag": "prop.counter",
+      "archive_key": "prop/counter",
+      "ls_tag": "LS-66992DD285",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-66992DD285.glb",
+      "transform": {
+        "pos": [
+          39,
+          0,
+          -11
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.4,
+          0.76,
+          0.7
+        ],
+        "color": "#834833",
+        "bottom_at_local_y0": true,
+        "label": "Counter"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "navarro_19",
+      "instance_id": "stockyards_navarro_19",
+      "asset_tag": "npc.navarro",
+      "archive_key": "npc/navarro",
+      "ls_tag": "LS-24D93567C6",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-24D93567C6.glb",
+      "transform": {
+        "pos": [
+          39,
+          0,
+          -14
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.7,
+          1.8,
+          0.65
+        ],
+        "color": "#b9934f",
+        "bottom_at_local_y0": true,
+        "label": "Rico Navarro"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "neon_sign_20",
+      "instance_id": "stockyards_neon_sign_20",
+      "asset_tag": "prop.neon_sign",
+      "archive_key": "prop/neon_sign",
+      "ls_tag": "LS-F57ACDA57B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-F57ACDA57B.glb",
+      "transform": {
+        "pos": [
+          39,
+          5,
+          -9
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          11,
+          1.3,
+          1
+        ],
+        "color": "#d8a047",
+        "bottom_at_local_y0": true,
+        "label": "Navarro"
+      },
+      "collision": "static_box",
+      "sign": true,
+      "light": "#ffbd31"
+    },
+    {
+      "id": "saloon_21",
+      "instance_id": "stockyards_saloon_21",
+      "asset_tag": "landmark.saloon",
+      "archive_key": "landmark/saloon",
+      "ls_tag": "LS-519D8D4866",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-519D8D4866.glb",
+      "transform": {
+        "pos": [
+          -62,
+          0,
+          25
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          21,
+          9,
+          24
+        ],
+        "color": "#834833",
+        "bottom_at_local_y0": true,
+        "label": "Saloon"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "auction_pens_22",
+      "instance_id": "stockyards_auction_pens_22",
+      "asset_tag": "landmark.auction_pens",
+      "archive_key": "landmark/auction_pens",
+      "ls_tag": "LS-74ED4A1C7E",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-74ED4A1C7E.glb",
+      "transform": {
+        "pos": [
+          34,
+          0,
+          25
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.5,
+          2,
+          26
+        ],
+        "color": "#834833",
+        "bottom_at_local_y0": true,
+        "label": "Auction Pens"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "auction_pens_23",
+      "instance_id": "stockyards_auction_pens_23",
+      "asset_tag": "landmark.auction_pens",
+      "archive_key": "landmark/auction_pens",
+      "ls_tag": "LS-74ED4A1C7E",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-74ED4A1C7E.glb",
+      "transform": {
+        "pos": [
+          42,
+          0,
+          25
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.5,
+          2,
+          26
+        ],
+        "color": "#834833",
+        "bottom_at_local_y0": true,
+        "label": "Auction Pens"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "auction_pens_24",
+      "instance_id": "stockyards_auction_pens_24",
+      "asset_tag": "landmark.auction_pens",
+      "archive_key": "landmark/auction_pens",
+      "ls_tag": "LS-74ED4A1C7E",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-74ED4A1C7E.glb",
+      "transform": {
+        "pos": [
+          50,
+          0,
+          25
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.5,
+          2,
+          26
+        ],
+        "color": "#834833",
+        "bottom_at_local_y0": true,
+        "label": "Auction Pens"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "auction_pens_25",
+      "instance_id": "stockyards_auction_pens_25",
+      "asset_tag": "landmark.auction_pens",
+      "archive_key": "landmark/auction_pens",
+      "ls_tag": "LS-74ED4A1C7E",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-74ED4A1C7E.glb",
+      "transform": {
+        "pos": [
+          58,
+          0,
+          25
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.5,
+          2,
+          26
+        ],
+        "color": "#834833",
+        "bottom_at_local_y0": true,
+        "label": "Auction Pens"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "auction_pens_26",
+      "instance_id": "stockyards_auction_pens_26",
+      "asset_tag": "landmark.auction_pens",
+      "archive_key": "landmark/auction_pens",
+      "ls_tag": "LS-74ED4A1C7E",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-74ED4A1C7E.glb",
+      "transform": {
+        "pos": [
+          66,
+          0,
+          25
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.5,
+          2,
+          26
+        ],
+        "color": "#834833",
+        "bottom_at_local_y0": true,
+        "label": "Auction Pens"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "water_gardens_27",
+      "instance_id": "stockyards_water_gardens_27",
+      "asset_tag": "landmark.water_gardens",
+      "archive_key": "landmark/water_gardens",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -5,
+          0,
+          -53
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          28,
+          1,
+          4
+        ],
+        "color": "#638680",
+        "bottom_at_local_y0": true,
+        "label": "Water Gardens"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "water_gardens_28",
+      "instance_id": "stockyards_water_gardens_28",
+      "asset_tag": "landmark.water_gardens",
+      "archive_key": "landmark/water_gardens",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -5,
+          0,
+          -58
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          28,
+          2,
+          4
+        ],
+        "color": "#638680",
+        "bottom_at_local_y0": true,
+        "label": "Water Gardens"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "water_gardens_29",
+      "instance_id": "stockyards_water_gardens_29",
+      "asset_tag": "landmark.water_gardens",
+      "archive_key": "landmark/water_gardens",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -5,
+          0,
+          -63
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          28,
+          3,
+          4
+        ],
+        "color": "#638680",
+        "bottom_at_local_y0": true,
+        "label": "Water Gardens"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "water_gardens_30",
+      "instance_id": "stockyards_water_gardens_30",
+      "asset_tag": "landmark.water_gardens",
+      "archive_key": "landmark/water_gardens",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -5,
+          0,
+          -68
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          28,
+          4,
+          4
+        ],
+        "color": "#638680",
+        "bottom_at_local_y0": true,
+        "label": "Water Gardens"
+      },
+      "collision": "static_box"
+    }
+  ]
+}

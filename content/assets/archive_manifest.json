@@ -503,6 +503,138 @@
     "landmark/canal_span": {
       "kind": "prop",
       "mesh_path": "res://archive/landmark/canal_span.glb"
+    },
+    "landmark/nukees_beaver_sign": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/nukees_beaver_sign.glb"
+    },
+    "prop/fuel_pump_row": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/fuel_pump_row.glb"
+    },
+    "landmark/chop_shop": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/chop_shop.glb"
+    },
+    "landmark/travel_store": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/travel_store.glb"
+    },
+    "landmark/thunderdome": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/thunderdome.glb"
+    },
+    "prop/atomic_v8": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/atomic_v8.glb"
+    },
+    "prop/bike": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/bike.glb"
+    },
+    "npc/cutter_rawls": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/cutter_rawls.glb"
+    },
+    "landmark/stockyards_arch": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/stockyards_arch.glb"
+    },
+    "prop/neon_sign": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/neon_sign.glb"
+    },
+    "landmark/mireles_shop": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/mireles_shop.glb"
+    },
+    "landmark/mireles_wall": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/mireles_wall.glb"
+    },
+    "prop/counter": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/counter.glb"
+    },
+    "npc/mireles": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/mireles.glb"
+    },
+    "landmark/harkins_shop": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/harkins_shop.glb"
+    },
+    "landmark/harkins_wall": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/harkins_wall.glb"
+    },
+    "npc/harkins": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/harkins.glb"
+    },
+    "landmark/navarro_shop": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/navarro_shop.glb"
+    },
+    "landmark/navarro_wall": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/navarro_wall.glb"
+    },
+    "npc/navarro": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/navarro.glb"
+    },
+    "landmark/saloon": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/saloon.glb"
+    },
+    "landmark/auction_pens": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/auction_pens.glb"
+    },
+    "landmark/water_gardens": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/water_gardens.glb"
+    },
+    "landmark/cooling_tower": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/cooling_tower.glb"
+    },
+    "landmark/containment_dome": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/containment_dome.glb"
+    },
+    "landmark/cooling_lake": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/cooling_lake.glb"
+    },
+    "prop/rad_sign": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/rad_sign.glb"
+    },
+    "prop/circuitry": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/circuitry.glb"
+    },
+    "landmark/chalk_ledge": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/chalk_ledge.glb"
+    },
+    "prop/vertibird_wreck": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/vertibird_wreck.glb"
+    },
+    "prop/military_crate": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/military_crate.glb"
+    },
+    "landmark/crater_rim": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/crater_rim.glb"
+    },
+    "landmark/hangar_ruin": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/hangar_ruin.glb"
     }
   },
   "references": {

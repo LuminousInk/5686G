@@ -1,0 +1,224 @@
+{
+  "id": "carswell",
+  "title": "Carswell Crater",
+  "xz": [
+    -2856,
+    -5771
+  ],
+  "vehicle_spawn": [
+    0,
+    0.95,
+    31
+  ],
+  "hooks": [
+    "Radiation",
+    "Air Force Base"
+  ],
+  "objects": [
+    {
+      "id": "crater_rim_00",
+      "instance_id": "carswell_crater_rim_00",
+      "asset_tag": "landmark.crater_rim",
+      "archive_key": "landmark/crater_rim",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          -50,
+          0,
+          -45
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          28,
+          6,
+          19
+        ],
+        "color": "#595752",
+        "bottom_at_local_y0": true,
+        "label": "Crater Rim"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "crater_rim_01",
+      "instance_id": "carswell_crater_rim_01",
+      "asset_tag": "landmark.crater_rim",
+      "archive_key": "landmark/crater_rim",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          -17,
+          0,
+          -45
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          28,
+          8,
+          19
+        ],
+        "color": "#595752",
+        "bottom_at_local_y0": true,
+        "label": "Crater Rim"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "crater_rim_02",
+      "instance_id": "carswell_crater_rim_02",
+      "asset_tag": "landmark.crater_rim",
+      "archive_key": "landmark/crater_rim",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          16,
+          0,
+          -45
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          28,
+          10,
+          19
+        ],
+        "color": "#595752",
+        "bottom_at_local_y0": true,
+        "label": "Crater Rim"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "crater_rim_03",
+      "instance_id": "carswell_crater_rim_03",
+      "asset_tag": "landmark.crater_rim",
+      "archive_key": "landmark/crater_rim",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          49,
+          0,
+          -45
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          28,
+          12,
+          19
+        ],
+        "color": "#595752",
+        "bottom_at_local_y0": true,
+        "label": "Crater Rim"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "rad_sign_04",
+      "instance_id": "carswell_rad_sign_04",
+      "asset_tag": "prop.rad_sign",
+      "archive_key": "prop/rad_sign",
+      "ls_tag": "LS-D091A9D91B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-D091A9D91B.glb",
+      "transform": {
+        "pos": [
+          -5,
+          0,
+          5
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.35,
+          0.45,
+          0.015
+        ],
+        "color": "#595752",
+        "bottom_at_local_y0": true,
+        "label": "Carswell Crater"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "hangar_ruin_05",
+      "instance_id": "carswell_hangar_ruin_05",
+      "asset_tag": "landmark.hangar_ruin",
+      "archive_key": "landmark/hangar_ruin",
+      "ls_tag": "LS-6DF06BE788",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-6DF06BE788.glb",
+      "transform": {
+        "pos": [
+          36,
+          0,
+          5
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          32,
+          6,
+          25
+        ],
+        "color": "#595752",
+        "bottom_at_local_y0": true,
+        "label": "Hangar Ruin"
+      },
+      "collision": "static_box"
+    }
+  ]
+}

@@ -1,0 +1,564 @@
+{
+  "id": "paluxy",
+  "title": "Paluxy Deathclaw Canyons",
+  "xz": [
+    -3169,
+    -3448
+  ],
+  "vehicle_spawn": [
+    0,
+    0.95,
+    24
+  ],
+  "hooks": [
+    "Deathclaw territory",
+    "BoS salvage"
+  ],
+  "objects": [
+    {
+      "id": "chalk_ledge_00",
+      "instance_id": "paluxy_chalk_ledge_00",
+      "asset_tag": "landmark.chalk_ledge",
+      "archive_key": "landmark/chalk_ledge",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          -27,
+          0,
+          -70
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          10,
+          21
+        ],
+        "color": "#c1a584",
+        "bottom_at_local_y0": true,
+        "label": "Chalk Ledge"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "chalk_ledge_01",
+      "instance_id": "paluxy_chalk_ledge_01",
+      "asset_tag": "landmark.chalk_ledge",
+      "archive_key": "landmark/chalk_ledge",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          17,
+          0,
+          -70
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          10,
+          21
+        ],
+        "color": "#c1a584",
+        "bottom_at_local_y0": true,
+        "label": "Chalk Ledge"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "chalk_ledge_02",
+      "instance_id": "paluxy_chalk_ledge_02",
+      "asset_tag": "landmark.chalk_ledge",
+      "archive_key": "landmark/chalk_ledge",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          -31,
+          0,
+          -48
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          18,
+          21
+        ],
+        "color": "#c1a584",
+        "bottom_at_local_y0": true,
+        "label": "Chalk Ledge"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "chalk_ledge_03",
+      "instance_id": "paluxy_chalk_ledge_03",
+      "asset_tag": "landmark.chalk_ledge",
+      "archive_key": "landmark/chalk_ledge",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          21,
+          0,
+          -48
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          18,
+          21
+        ],
+        "color": "#c1a584",
+        "bottom_at_local_y0": true,
+        "label": "Chalk Ledge"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "chalk_ledge_04",
+      "instance_id": "paluxy_chalk_ledge_04",
+      "asset_tag": "landmark.chalk_ledge",
+      "archive_key": "landmark/chalk_ledge",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          -35,
+          0,
+          -26
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          26,
+          21
+        ],
+        "color": "#c1a584",
+        "bottom_at_local_y0": true,
+        "label": "Chalk Ledge"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "chalk_ledge_05",
+      "instance_id": "paluxy_chalk_ledge_05",
+      "asset_tag": "landmark.chalk_ledge",
+      "archive_key": "landmark/chalk_ledge",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          25,
+          0,
+          -26
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          26,
+          21
+        ],
+        "color": "#c1a584",
+        "bottom_at_local_y0": true,
+        "label": "Chalk Ledge"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "chalk_ledge_06",
+      "instance_id": "paluxy_chalk_ledge_06",
+      "asset_tag": "landmark.chalk_ledge",
+      "archive_key": "landmark/chalk_ledge",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          -27,
+          0,
+          -4
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          10,
+          21
+        ],
+        "color": "#c1a584",
+        "bottom_at_local_y0": true,
+        "label": "Chalk Ledge"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "chalk_ledge_07",
+      "instance_id": "paluxy_chalk_ledge_07",
+      "asset_tag": "landmark.chalk_ledge",
+      "archive_key": "landmark/chalk_ledge",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          17,
+          0,
+          -4
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          10,
+          21
+        ],
+        "color": "#c1a584",
+        "bottom_at_local_y0": true,
+        "label": "Chalk Ledge"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "chalk_ledge_08",
+      "instance_id": "paluxy_chalk_ledge_08",
+      "asset_tag": "landmark.chalk_ledge",
+      "archive_key": "landmark/chalk_ledge",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          -31,
+          0,
+          18
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          18,
+          21
+        ],
+        "color": "#c1a584",
+        "bottom_at_local_y0": true,
+        "label": "Chalk Ledge"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "chalk_ledge_09",
+      "instance_id": "paluxy_chalk_ledge_09",
+      "asset_tag": "landmark.chalk_ledge",
+      "archive_key": "landmark/chalk_ledge",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          21,
+          0,
+          18
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          18,
+          21
+        ],
+        "color": "#c1a584",
+        "bottom_at_local_y0": true,
+        "label": "Chalk Ledge"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "chalk_ledge_10",
+      "instance_id": "paluxy_chalk_ledge_10",
+      "asset_tag": "landmark.chalk_ledge",
+      "archive_key": "landmark/chalk_ledge",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          -35,
+          0,
+          40
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          26,
+          21
+        ],
+        "color": "#c1a584",
+        "bottom_at_local_y0": true,
+        "label": "Chalk Ledge"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "chalk_ledge_11",
+      "instance_id": "paluxy_chalk_ledge_11",
+      "asset_tag": "landmark.chalk_ledge",
+      "archive_key": "landmark/chalk_ledge",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          25,
+          0,
+          40
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          26,
+          21
+        ],
+        "color": "#c1a584",
+        "bottom_at_local_y0": true,
+        "label": "Chalk Ledge"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "chalk_ledge_12",
+      "instance_id": "paluxy_chalk_ledge_12",
+      "asset_tag": "landmark.chalk_ledge",
+      "archive_key": "landmark/chalk_ledge",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          -27,
+          0,
+          62
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          10,
+          21
+        ],
+        "color": "#c1a584",
+        "bottom_at_local_y0": true,
+        "label": "Chalk Ledge"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "chalk_ledge_13",
+      "instance_id": "paluxy_chalk_ledge_13",
+      "asset_tag": "landmark.chalk_ledge",
+      "archive_key": "landmark/chalk_ledge",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          17,
+          0,
+          62
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          10,
+          21
+        ],
+        "color": "#c1a584",
+        "bottom_at_local_y0": true,
+        "label": "Chalk Ledge"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "vertibird_wreck_14",
+      "instance_id": "paluxy_vertibird_wreck_14",
+      "asset_tag": "prop.vertibird_wreck",
+      "archive_key": "prop/vertibird_wreck",
+      "ls_tag": "LS-3EEEBF466D",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-3EEEBF466D.glb",
+      "transform": {
+        "pos": [
+          -11,
+          0,
+          10
+        ],
+        "rot_y": 29,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          8,
+          4,
+          14
+        ],
+        "color": "#65644c",
+        "bottom_at_local_y0": true,
+        "label": "Brotherhood wreck"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "military_crate_15",
+      "instance_id": "paluxy_military_crate_15",
+      "asset_tag": "prop.military_crate",
+      "archive_key": "prop/military_crate",
+      "ls_tag": "LS-DF5CBBC069",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-DF5CBBC069.glb",
+      "transform": {
+        "pos": [
+          -10,
+          0,
+          24
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.85,
+          0.7,
+          0.65
+        ],
+        "color": "#c1a584",
+        "bottom_at_local_y0": true,
+        "label": "Military Crate"
+      },
+      "collision": "static_box"
+    }
+  ]
+}

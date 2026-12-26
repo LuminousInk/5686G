@@ -1,0 +1,264 @@
+{
+  "id": "comanche_peak",
+  "title": "Comanche Peak Nuclear Plant",
+  "xz": [
+    -3158,
+    -3672
+  ],
+  "vehicle_spawn": [
+    0,
+    0.95,
+    30
+  ],
+  "hooks": [
+    "Radiation",
+    "Glowing Ones",
+    "circuitry"
+  ],
+  "objects": [
+    {
+      "id": "cooling_tower_00",
+      "instance_id": "comanche_peak_cooling_tower_00",
+      "asset_tag": "landmark.cooling_tower",
+      "archive_key": "landmark/cooling_tower",
+      "ls_tag": "LS-07E33CD3B3",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-07E33CD3B3.glb",
+      "transform": {
+        "pos": [
+          -53,
+          0,
+          -93
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          45,
+          58,
+          45
+        ],
+        "color": "#778680",
+        "bottom_at_local_y0": true,
+        "label": "Comanche Peak"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "containment_dome_01",
+      "instance_id": "comanche_peak_containment_dome_01",
+      "asset_tag": "landmark.containment_dome",
+      "archive_key": "landmark/containment_dome",
+      "ls_tag": "LS-07E33CD3B3",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-07E33CD3B3.glb",
+      "transform": {
+        "pos": [
+          -53,
+          0,
+          -42
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          32,
+          25,
+          36
+        ],
+        "color": "#778680",
+        "bottom_at_local_y0": true,
+        "label": "Containment Dome"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "cooling_tower_02",
+      "instance_id": "comanche_peak_cooling_tower_02",
+      "asset_tag": "landmark.cooling_tower",
+      "archive_key": "landmark/cooling_tower",
+      "ls_tag": "LS-07E33CD3B3",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-07E33CD3B3.glb",
+      "transform": {
+        "pos": [
+          23,
+          0,
+          -93
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          45,
+          58,
+          45
+        ],
+        "color": "#778680",
+        "bottom_at_local_y0": true,
+        "label": "Comanche Peak"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "containment_dome_03",
+      "instance_id": "comanche_peak_containment_dome_03",
+      "asset_tag": "landmark.containment_dome",
+      "archive_key": "landmark/containment_dome",
+      "ls_tag": "LS-07E33CD3B3",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-07E33CD3B3.glb",
+      "transform": {
+        "pos": [
+          23,
+          0,
+          -42
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          32,
+          25,
+          36
+        ],
+        "color": "#778680",
+        "bottom_at_local_y0": true,
+        "label": "Containment Dome"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "cooling_lake_04",
+      "instance_id": "comanche_peak_cooling_lake_04",
+      "asset_tag": "landmark.cooling_lake",
+      "archive_key": "landmark/cooling_lake",
+      "ls_tag": "LS-B8DD94617F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B8DD94617F.glb",
+      "transform": {
+        "pos": [
+          -15,
+          0,
+          -148
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          96,
+          0.58,
+          41
+        ],
+        "color": "#28968b",
+        "bottom_at_local_y0": true,
+        "label": "Cooling reservoir"
+      },
+      "collision": "none",
+      "sign": true,
+      "light": "#50ffec"
+    },
+    {
+      "id": "rad_sign_05",
+      "instance_id": "comanche_peak_rad_sign_05",
+      "asset_tag": "prop.rad_sign",
+      "archive_key": "prop/rad_sign",
+      "ls_tag": "LS-D091A9D91B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-D091A9D91B.glb",
+      "transform": {
+        "pos": [
+          -25,
+          0,
+          -29
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.35,
+          0.45,
+          0.015
+        ],
+        "color": "#778680",
+        "bottom_at_local_y0": true,
+        "label": "Radiation"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "circuitry_06",
+      "instance_id": "comanche_peak_circuitry_06",
+      "asset_tag": "prop.circuitry",
+      "archive_key": "prop/circuitry",
+      "ls_tag": "LS-7E904C6F73",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-7E904C6F73.glb",
+      "transform": {
+        "pos": [
+          -29,
+          0,
+          -28
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.42,
+          0.3,
+          0.4
+        ],
+        "color": "#778680",
+        "bottom_at_local_y0": true,
+        "label": "Circuitry"
+      },
+      "collision": "static_box",
+      "sign": true
+    }
+  ]
+}

@@ -32,3 +32,9 @@ New Austin Capitol, Wattz Taylor Mega-Fab, Round Rock Super-Duper Mart, Inner Sp
 Poseidon Energy Refinery, Vault 25 at Canyon Dam, Gruene Hall, Mission San José and San Antone River Walk. An isolated tour measured 1,945 µs. Under simultaneous Vulkan rendering the suite recorded a 3,098 µs peak.
 
 14 POIs, 0 resolved and 99 pending unique location and roadside tags. verify.sh exited 0, 160 passed and no script errors.
+
+## W4 · 5fd96f5 → Northwest frontier
+
+Nuk-ee’s Atomic Travel Plaza (120 pumps, 18.288 m sign), Fort Worth Stockyards, Comanche Peak, Paluxy and Carswell Crater. Peak 2,127 µs during the test tour. W6 needs a scatter exclusion around the fuel court and timing follow-up.
+
+19 POIs, 0 resolved and 132 pending unique location and roadside tags. verify.sh exited 0, 161 passed and no script errors.
