@@ -1,14 +1,14 @@
 # Overnight operations log
 
 ## Morning Wake-Up Dashboard
-1. Last check: 2026-12-26 05:03 PT, heartbeat 13.
+1. Last check: 2026-12-26 05:28 PT, heartbeat 14.
 2. Repository: `LuminousInk/5686G`; protected refs checked read-only.
 3. Codex Phase 4 implementation `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`, unchanged.
 4. Last verified commit 01:33:19 PT; CI job 160552843022 139 passed/0 failed. Formal checkpoint still 4 (138).
-5. **STALL ALERT:** >60 minutes since last verified Codex commit (210m21s at tick). CI remains SUCCESS 51928802208; actual live activity unknown.
+5. **STALL ALERT:** >60 minutes since last verified Codex commit (235m21s at tick). CI remains SUCCESS 51928802208; actual live activity unknown.
 6. Integration base unchanged `8ca9b678811185fa15982b29477734e5bf824d69`.
 7. No new contract; six-resource draft HOLD until Gate1 behavior confirmed.
-8. Unit 13: review-readiness audit; #10 and #12 cleanly mergeable, no path overlap, no reviews. Data semantic HOLD; QA independently reviewable.
+8. Unit 14: pinned Dialogue Manager v3.10.4 source parser rejects 11 existing trailing-slash expressions; Gate2 coordinated migration HOLD.
 9. PR [#10](https://github.com/LuminousInk/5686G/pull/10) green, junk merge held; QA [#12](https://github.com/LuminousInk/5686G/pull/12) green; [masterplan #11](https://github.com/LuminousInk/5686G/pull/11) docs only. Assets not opened; no merges.
 10. Next: recheck Codex checkpoint; Gate1 mapping and exact shortlist HOLD. QA independently reviewable; integration order data (once compatible) → assets (once ready) → QA, or QA separately with human review. No automatic merges.
 
@@ -99,3 +99,8 @@
 - One bounded review-readiness audit: #10 open, non-draft, mergeable=true, unmerged, no reviews/requested reviewers, exact base8ca9/head6677547, compare ahead2 behind0, PR CI51927625493 SUCCESS. Five actual paths: junk catalog/schema/checker, Roundhouse waves +69 lines, existing test adjustment +1/-1. PR description still lists only original three paths. Semantic HOLD: superseded 13-component taxonomy conflicts with exact six resources and Gate1 runtime contract.
 - #12 open, non-draft, mergeable=true, unmerged, no reviews/requested reviewers, exact base8ca9/head6f027f29c5c326904667c6407ce47ca5cd964cf7, ahead1 behind0, CI51933064422 SUCCESS. Sole path tools/audit_overnight.py (195 lines); #10/#12 changed path intersection empty, base→Codex ahead10 behind0 (57 paths) also no intersection with either PR. QA uses existing base validators and can be reviewed independently; no known code conflict or dependency on held data. Prior exact base/Codex 15/15 + RPG/148 typed-reference checks unchanged, not rerun this tick.
 - No new data/tooling, no speculative recipes, no new validator execution claimed. No protected writes, external contact, or merges; original asset shortlist still absent.
+
+## Heartbeat 14 — 2026-12-26 05:28 PT
+- GitHub read-only Codex `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`, base `8ca9b678811185fa15982b29477734e5bf824d69`, formal checkpoint blob1626bc6c20edfb2570a579de379377a9cb82929c and push CI51928802208 SUCCESS unchanged. **STALL ALERT** 235m21s since verified commit, live activity unknown; earlier ready-to-paste status prompt applies.
+- Bounded Gate2 compatibility prerequisite: exact current Ticket/Dealer/Scout source and JSON mirrors contain 11 inline condition expressions ending in literal ` /` (4/3/4). Official [Dialogue Manager v3.10.4](https://github.com/nathanhoad/godot_dialogue_manager/tree/v3.10.4) tagged compiler source: compiler_regex.gd captures full bracket expression, including trailing literal slash; compilation.gd lines965–990 supplies raw expression to tokenizer (strips colon only); expression_parser.gd lines365–384 and443–447 rejects terminal operator with no operand as unexpected expression end. Source-level incompatibility, not actual addon compile. Tagged v3 supports `$>` mutation lines (compilation.gd916–917), so do not rewrite the 13 mutations on that assumption. README requires Godot4.4+, no 4.6 incompatibility established.
+- Existing dialogue manifest declares 4.x and custom validator explicitly strips slash; green schema validity is not proof of pinned addon parser compatibility. Ticket currently reads JSON mirror and event map from custom game script, no tracked addon/Act1Narrative autoload. Gate2 coordinated source/mirror/schema/validator migration and actual adapter preserving transitions required; use one lean pinned addon load/quest/save integration check. HOLD until Codex Gate2. No addon installation, speculated rewrites, new test execution, source writes or data/PR changes.
