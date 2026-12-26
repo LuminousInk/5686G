@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ashfall:rpg-data:weapons",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "weapons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "tier": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "game_damage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "energy_cost": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "cooldown_ticks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "ammo_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "value_caps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "tier",
+          "game_damage",
+          "energy_cost",
+          "cooldown_ticks",
+          "ammo_id",
+          "value_caps"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 100
+    }
+  },
+  "required": [
+    "schema_version",
+    "weapons"
+  ],
+  "additionalProperties": false
+}

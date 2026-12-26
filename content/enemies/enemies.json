@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "enemies": [
+    {
+      "id": "raider",
+      "name": "Raider",
+      "archetype": "raider",
+      "max_hp": 45,
+      "game_damage": 8,
+      "threat": 2,
+      "loot_table_id": "raider_cache"
+    },
+    {
+      "id": "raider_veteran",
+      "name": "Raider Veteran",
+      "archetype": "raider",
+      "max_hp": 70,
+      "game_damage": 12,
+      "threat": 3,
+      "loot_table_id": "raider_cache"
+    },
+    {
+      "id": "ghoul",
+      "name": "Ghoul",
+      "archetype": "ghoul",
+      "max_hp": 30,
+      "game_damage": 6,
+      "threat": 1,
+      "loot_table_id": "ghoul_cache"
+    },
+    {
+      "id": "ghoul_hardened",
+      "name": "Hardened Ghoul",
+      "archetype": "ghoul",
+      "max_hp": 55,
+      "game_damage": 9,
+      "threat": 2,
+      "loot_table_id": "ghoul_cache"
+    }
+  ]
+}

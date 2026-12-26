@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "weapons": [
+    {
+      "id": "ember",
+      "name": "Ember",
+      "tier": 1,
+      "game_damage": 12,
+      "energy_cost": 1,
+      "cooldown_ticks": 4,
+      "ammo_id": "ammo",
+      "value_caps": 25
+    },
+    {
+      "id": "rattler",
+      "name": "Rattler",
+      "tier": 2,
+      "game_damage": 15,
+      "energy_cost": 2,
+      "cooldown_ticks": 4,
+      "ammo_id": "ammo",
+      "value_caps": 45
+    },
+    {
+      "id": "sundog",
+      "name": "Sundog",
+      "tier": 3,
+      "game_damage": 20,
+      "energy_cost": 2,
+      "cooldown_ticks": 5,
+      "ammo_id": "ammo",
+      "value_caps": 70
+    },
+    {
+      "id": "arcwell",
+      "name": "Arcwell",
+      "tier": 4,
+      "game_damage": 25,
+      "energy_cost": 3,
+      "cooldown_ticks": 5,
+      "ammo_id": "ammo",
+      "value_caps": 100
+    },
+    {
+      "id": "zenith",
+      "name": "Zenith",
+      "tier": 5,
+      "game_damage": 32,
+      "energy_cost": 4,
+      "cooldown_ticks": 6,
+      "ammo_id": "ammo",
+      "value_caps": 150
+    }
+  ]
+}

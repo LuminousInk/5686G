@@ -1,0 +1,84 @@
+"""Standalone lane-local strict validation, no engine/repo dependencies."""
+import json
+from pathlib import Path
+from jsonschema import Draft202012Validator
+PATHS={"weapons":"content/items/weapons.json","consumables_loot":"content/items/consumables_loot.json","settlement_pieces":"content/buildings/settlement_pieces.json","enemies":"content/enemies/enemies.json","waves":"content/enemies/roundhouse_waves.json"}
+def read_json(path):
+    def unique(pairs):
+        d={}
+        for k,v in pairs:
+            if k in d: raise ValueError(f"{path}: duplicate key {k}")
+            d[k]=v
+        return d
+    def nonfinite(x):raise ValueError(f"{path}: non-finite number {x}")
+    with path.open(encoding="utf-8") as f:return json.load(f,object_pairs_hook=unique,parse_constant=nonfinite)
+def schema_validate(key,schema,doc):
+    Draft202012Validator.check_schema(schema)
+    errors=sorted(Draft202012Validator(schema).iter_errors(doc),key=lambda e:repr(list(e.absolute_path)))
+    if errors:raise ValueError(f"{key}: "+ "; ".join(f"{list(e.absolute_path)} {e.message}" for e in errors))
+def index(rows, key):
+    result={}
+    for row in rows:
+        ident=row[key]
+        if ident in result:raise ValueError(f"duplicate {key}: {ident}")
+        result[ident]=row
+    return result
+def require(condition,message):
+    if not condition:raise ValueError(message)
+def validate(schemas, data, save=None):
+    require(set(data)==set(PATHS),"catalog set mismatch")
+    for key,doc in data.items():schema_validate(key,schemas[key],doc)
+    ws=index(data["weapons"]["weapons"],"id")
+    it=index(data["consumables_loot"]["items"],"id")
+    lt=index(data["consumables_loot"]["loot_tables"],"id")
+    bs=index(data["settlement_pieces"]["buildings"],"id")
+    es=index(data["enemies"]["enemies"],"id")
+    vs=index(data["waves"]["waves"],"id")
+    for w in ws.values():require(w["ammo_id"] in it and it[w["ammo_id"]]["category"]=="ammo","weapon ammo reference")
+    require(set(it)=={"stim","ammo","salvage","caps"},"required starter items")
+    for i in it.values():require((i["category"]=="consumable")== (i["restore_hp"]>0),"item restoration category")
+    for t in lt.values():
+        index(t["entries"],"item_id")
+        require(sum(e["weight"]for e in t["entries"])==100,"loot weights must total 100")
+        for e in t["entries"]:
+            require(e["item_id"] in it,"loot item reference")
+            require(e["min_quantity"]<=e["max_quantity"]<=it[e["item_id"]]["max_stack"],"loot quantity bound")
+    for b in bs.values():
+        require(not(b["power_used"] and b["power_produced"]),"building cannot produce and consume simultaneously")
+        require((b["category"]=="defense")== (b["defense_rating"]>0),"building defense category")
+        require(b["cost"]["salvage"]+b["cost"]["caps"]>0,"building cost zero")
+    for e in es.values():require(e["loot_table_id"] in lt,"enemy loot reference")
+    require(sorted(v["number"]for v in vs.values())==list(range(1,len(vs)+1)),"wave numbering")
+    for v in vs.values():
+        index(v["groups"],"enemy_id")
+        for grp in v["groups"]:require(grp["enemy_id"] in es,"wave enemy reference")
+    if save is None:return
+    schema_validate("save_state",schemas["save_state"],save)
+    require(save["wave_completed"]<=len(vs),"save wave progress")
+    require(save["player"]["equipped_weapon_id"]in ws,"save weapon reference")
+    inv=index(save["player"]["inventory"],"item_id")
+    for k,v in inv.items():require(k in it and v["quantity"]<=it[k]["max_stack"],"save inventory item/stack")
+    seen=set()
+    for p in index(save["buildings"],"instance_id").values():
+        require(p["building_id"]in bs,"save building reference")
+        b=bs[p["building_id"]];require(p["hp"]<=b["max_hp"],"save building health")
+        w,d=(b["grid_cells"][a]for a in ("width","depth"))
+        if p["rotation_quarters"]%2:w,d=d,w
+        cells={(p["grid_x"]+x,p["grid_y"]+y)for x in range(w)for y in range(d)}
+        require(all(x<64 and y<64 for x,y in cells),"save grid bounds")
+        require(not(cells&seen),"save building overlap")
+        seen|=cells
+def load(root):
+    schemas={k:read_json(root/"tools/schemas"/(k+".v1.schema.json"))for k in [*PATHS,"save_state"]}
+    data={k:read_json(root/v)for k,v in PATHS.items()}
+    return schemas,data
+def main():
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--root",type=Path,default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--save",type=Path)
+    ns=parser.parse_args()
+    schemas,data=load(ns.root)
+    validate(schemas,data,read_json(ns.save)if ns.save else None)
+    print("PASS strict RPG data and references"+(" + save"if ns.save else ""))
+if __name__=="__main__":main()
