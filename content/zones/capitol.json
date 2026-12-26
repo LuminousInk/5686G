@@ -1,0 +1,568 @@
+{
+  "id": "capitol",
+  "title": "New Austin Capitol",
+  "xz": [
+    63,
+    3376
+  ],
+  "vehicle_spawn": [
+    0,
+    0.95,
+    20
+  ],
+  "hooks": [
+    "Texas Rangers",
+    "Bounty Board",
+    "Caravan staging"
+  ],
+  "objects": [
+    {
+      "id": "capitol_dome_00",
+      "instance_id": "capitol_capitol_dome_00",
+      "asset_tag": "landmark.capitol_dome",
+      "archive_key": "landmark/capitol_dome",
+      "ls_tag": "LS-B1F64CF85C",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B1F64CF85C.glb",
+      "transform": {
+        "pos": [
+          -55,
+          0,
+          -87
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          29,
+          16
+        ],
+        "color": "#bc8374",
+        "bottom_at_local_y0": true,
+        "label": "New Austin Capitol"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "capitol_wing_01",
+      "instance_id": "capitol_capitol_wing_01",
+      "asset_tag": "landmark.capitol_wing",
+      "archive_key": "landmark/capitol_wing",
+      "ls_tag": "LS-B1F64CF85C",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B1F64CF85C.glb",
+      "transform": {
+        "pos": [
+          -74,
+          0,
+          -85
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          20,
+          14,
+          18
+        ],
+        "color": "#bc8374",
+        "bottom_at_local_y0": true,
+        "label": "Capitol Wing"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "sandbag_wall_02",
+      "instance_id": "capitol_sandbag_wall_02",
+      "asset_tag": "prop.sandbag_wall",
+      "archive_key": "prop/sandbag_wall",
+      "ls_tag": "LS-BE0811D387",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-BE0811D387.glb",
+      "transform": {
+        "pos": [
+          -69,
+          0,
+          -44
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          18,
+          1,
+          1
+        ],
+        "color": "#856750",
+        "bottom_at_local_y0": true,
+        "label": "Sandbag Wall"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "capitol_wing_03",
+      "instance_id": "capitol_capitol_wing_03",
+      "asset_tag": "landmark.capitol_wing",
+      "archive_key": "landmark/capitol_wing",
+      "ls_tag": "LS-B1F64CF85C",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B1F64CF85C.glb",
+      "transform": {
+        "pos": [
+          -36,
+          0,
+          -85
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          20,
+          14,
+          18
+        ],
+        "color": "#bc8374",
+        "bottom_at_local_y0": true,
+        "label": "Capitol Wing"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "sandbag_wall_04",
+      "instance_id": "capitol_sandbag_wall_04",
+      "asset_tag": "prop.sandbag_wall",
+      "archive_key": "prop/sandbag_wall",
+      "ls_tag": "LS-BE0811D387",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-BE0811D387.glb",
+      "transform": {
+        "pos": [
+          -41,
+          0,
+          -44
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          18,
+          1,
+          1
+        ],
+        "color": "#856750",
+        "bottom_at_local_y0": true,
+        "label": "Sandbag Wall"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "capitol_column_05",
+      "instance_id": "capitol_capitol_column_05",
+      "asset_tag": "landmark.capitol_column",
+      "archive_key": "landmark/capitol_column",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -73,
+          0,
+          -72
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.6,
+          11,
+          2
+        ],
+        "color": "#e0ba97",
+        "bottom_at_local_y0": true,
+        "label": "Capitol Column"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "capitol_column_06",
+      "instance_id": "capitol_capitol_column_06",
+      "asset_tag": "landmark.capitol_column",
+      "archive_key": "landmark/capitol_column",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -67,
+          0,
+          -72
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.6,
+          11,
+          2
+        ],
+        "color": "#e0ba97",
+        "bottom_at_local_y0": true,
+        "label": "Capitol Column"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "capitol_column_07",
+      "instance_id": "capitol_capitol_column_07",
+      "asset_tag": "landmark.capitol_column",
+      "archive_key": "landmark/capitol_column",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -61,
+          0,
+          -72
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.6,
+          11,
+          2
+        ],
+        "color": "#e0ba97",
+        "bottom_at_local_y0": true,
+        "label": "Capitol Column"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "capitol_column_08",
+      "instance_id": "capitol_capitol_column_08",
+      "asset_tag": "landmark.capitol_column",
+      "archive_key": "landmark/capitol_column",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -55,
+          0,
+          -72
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.6,
+          11,
+          2
+        ],
+        "color": "#e0ba97",
+        "bottom_at_local_y0": true,
+        "label": "Capitol Column"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "capitol_column_09",
+      "instance_id": "capitol_capitol_column_09",
+      "asset_tag": "landmark.capitol_column",
+      "archive_key": "landmark/capitol_column",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -49,
+          0,
+          -72
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.6,
+          11,
+          2
+        ],
+        "color": "#e0ba97",
+        "bottom_at_local_y0": true,
+        "label": "Capitol Column"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "capitol_column_10",
+      "instance_id": "capitol_capitol_column_10",
+      "asset_tag": "landmark.capitol_column",
+      "archive_key": "landmark/capitol_column",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -43,
+          0,
+          -72
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.6,
+          11,
+          2
+        ],
+        "color": "#e0ba97",
+        "bottom_at_local_y0": true,
+        "label": "Capitol Column"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "capitol_column_11",
+      "instance_id": "capitol_capitol_column_11",
+      "asset_tag": "landmark.capitol_column",
+      "archive_key": "landmark/capitol_column",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          -37,
+          0,
+          -72
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.6,
+          11,
+          2
+        ],
+        "color": "#e0ba97",
+        "bottom_at_local_y0": true,
+        "label": "Capitol Column"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "ut_tower_12",
+      "instance_id": "capitol_ut_tower_12",
+      "asset_tag": "landmark.ut_tower",
+      "archive_key": "landmark/ut_tower",
+      "ls_tag": "LS-72B1F226AA",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-72B1F226AA.glb",
+      "transform": {
+        "pos": [
+          -111,
+          0,
+          -35
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          11,
+          62,
+          12
+        ],
+        "color": "#beae91",
+        "bottom_at_local_y0": true,
+        "label": "UT Tower"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "bounty_board_13",
+      "instance_id": "capitol_bounty_board_13",
+      "asset_tag": "prop.bounty_board",
+      "archive_key": "prop/bounty_board",
+      "ls_tag": "LS-D138D52371",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-D138D52371.glb",
+      "transform": {
+        "pos": [
+          -24,
+          0,
+          -49
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          4,
+          2,
+          0.5
+        ],
+        "color": "#bc8374",
+        "bottom_at_local_y0": true,
+        "label": "Bounty Board"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "patrol_car_14",
+      "instance_id": "capitol_patrol_car_14",
+      "asset_tag": "prop.patrol_car",
+      "archive_key": "prop/patrol_car",
+      "ls_tag": "LS-423B347222",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-423B347222.glb",
+      "transform": {
+        "pos": [
+          -14,
+          0,
+          -27
+        ],
+        "rot_y": 24,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2.0,
+          1.9,
+          5.2
+        ],
+        "color": "#bc8374",
+        "bottom_at_local_y0": true,
+        "label": "Patrol Car"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "marshal_pike_15",
+      "instance_id": "capitol_marshal_pike_15",
+      "asset_tag": "npc.marshal_pike",
+      "archive_key": "npc/marshal_pike",
+      "ls_tag": "LS-F0D00B198C",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-F0D00B198C.glb",
+      "transform": {
+        "pos": [
+          -29,
+          0,
+          -48
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.7,
+          1.8,
+          0.5
+        ],
+        "color": "#b9934f",
+        "bottom_at_local_y0": true,
+        "label": "Marshal Harlan Pike"
+      },
+      "collision": "static_box",
+      "sign": true
+    }
+  ]
+}

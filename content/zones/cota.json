@@ -1,0 +1,1963 @@
+{
+  "id": "cota",
+  "title": "Circuit of the Americas",
+  "xz": [
+    582,
+    3743
+  ],
+  "vehicle_spawn": [
+    0,
+    0.95,
+    20
+  ],
+  "hooks": [
+    "Asphalt Comanches",
+    "Death race"
+  ],
+  "objects": [
+    {
+      "id": "race_track_00",
+      "instance_id": "cota_race_track_00",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          203.0,
+          0,
+          0.0
+        ],
+        "rot_y": -0.0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_01",
+      "instance_id": "cota_race_track_01",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          202.30703377127864,
+          0,
+          6.395783418782527
+        ],
+        "rot_y": -12.277812419037502,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_02",
+      "instance_id": "cota_race_track_02",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          200.23999192941454,
+          0,
+          12.682133210023515
+        ],
+        "rot_y": -23.890297292436887,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_03",
+      "instance_id": "cota_race_track_03",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          196.83424213341422,
+          0,
+          18.7514881858894
+        ],
+        "rot_y": -34.40023748875545,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_04",
+      "instance_id": "cota_race_track_04",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          192.14805770653953,
+          0,
+          24.499999999999996
+        ],
+        "rot_y": -43.663279518575294,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_05",
+      "instance_id": "cota_race_track_05",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          186.26162056359004,
+          0,
+          29.82931002142731
+        ],
+        "rot_y": -51.74878200299391,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_06",
+      "instance_id": "cota_race_track_06",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          179.27564927611036,
+          0,
+          34.648232278140824
+        ],
+        "rot_y": -58.82865097228016,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_07",
+      "instance_id": "cota_race_track_07",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          171.30967574970637,
+          0,
+          38.874313674270525
+        ],
+        "rot_y": -65.09995679559212,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_08",
+      "instance_id": "cota_race_track_08",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          162.5,
+          0,
+          42.43524478543749
+        ],
+        "rot_y": -70.74766926412511,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_09",
+      "instance_id": "cota_race_track_09",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          152.99735802157227,
+          0,
+          45.27009709305305
+        ],
+        "rot_y": -75.93282710946998,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_10",
+      "instance_id": "cota_race_track_10",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          142.9643426533042,
+          0,
+          47.33036548816435
+        ],
+        "rot_y": -80.7928502228786,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_11",
+      "instance_id": "cota_race_track_11",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          132.57262156982418,
+          0,
+          48.58079820731671
+        ],
+        "rot_y": -85.44648158562319,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_12",
+      "instance_id": "cota_race_track_12",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          122.0,
+          0,
+          49.0
+        ],
+        "rot_y": -90.0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_13",
+      "instance_id": "cota_race_track_13",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          111.42737843017582,
+          0,
+          48.58079820731671
+        ],
+        "rot_y": -94.55351841437681,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_14",
+      "instance_id": "cota_race_track_14",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          101.03565734669583,
+          0,
+          47.33036548816435
+        ],
+        "rot_y": -99.2071497771214,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_15",
+      "instance_id": "cota_race_track_15",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          91.00264197842775,
+          0,
+          45.27009709305305
+        ],
+        "rot_y": -104.06717289053,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_16",
+      "instance_id": "cota_race_track_16",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          81.50000000000003,
+          0,
+          42.4352447854375
+        ],
+        "rot_y": -109.25233073587488,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_17",
+      "instance_id": "cota_race_track_17",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          72.69032425029363,
+          0,
+          38.874313674270525
+        ],
+        "rot_y": -114.90004320440788,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_18",
+      "instance_id": "cota_race_track_18",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          64.72435072388966,
+          0,
+          34.64823227814083
+        ],
+        "rot_y": -121.17134902771984,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_19",
+      "instance_id": "cota_race_track_19",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          57.73837943640996,
+          0,
+          29.82931002142732
+        ],
+        "rot_y": -128.25121799700608,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_20",
+      "instance_id": "cota_race_track_20",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          51.85194229346047,
+          0,
+          24.499999999999996
+        ],
+        "rot_y": -136.33672048142472,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_21",
+      "instance_id": "cota_race_track_21",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          47.16575786658578,
+          0,
+          18.751488185889404
+        ],
+        "rot_y": -145.59976251124456,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_22",
+      "instance_id": "cota_race_track_22",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          43.76000807058547,
+          0,
+          12.68213321002353
+        ],
+        "rot_y": -156.1097027075631,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_23",
+      "instance_id": "cota_race_track_23",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          41.69296622872136,
+          0,
+          6.395783418782547
+        ],
+        "rot_y": -167.72218758096247,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_24",
+      "instance_id": "cota_race_track_24",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          41.0,
+          0,
+          6.000769315822031e-15
+        ],
+        "rot_y": -180.0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_25",
+      "instance_id": "cota_race_track_25",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          41.69296622872136,
+          0,
+          -6.395783418782536
+        ],
+        "rot_y": 167.72218758096247,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_26",
+      "instance_id": "cota_race_track_26",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          43.76000807058547,
+          0,
+          -12.682133210023519
+        ],
+        "rot_y": 156.10970270756312,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_27",
+      "instance_id": "cota_race_track_27",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          47.165757866585764,
+          0,
+          -18.751488185889393
+        ],
+        "rot_y": 145.59976251124456,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_28",
+      "instance_id": "cota_race_track_28",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          51.85194229346045,
+          0,
+          -24.499999999999986
+        ],
+        "rot_y": 136.33672048142475,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_29",
+      "instance_id": "cota_race_track_29",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          57.73837943640996,
+          0,
+          -29.82931002142731
+        ],
+        "rot_y": 128.2512179970061,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_30",
+      "instance_id": "cota_race_track_30",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          64.72435072388961,
+          0,
+          -34.64823227814081
+        ],
+        "rot_y": 121.17134902771987,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_31",
+      "instance_id": "cota_race_track_31",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          72.6903242502936,
+          0,
+          -38.87431367427051
+        ],
+        "rot_y": 114.90004320440791,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_32",
+      "instance_id": "cota_race_track_32",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          81.49999999999997,
+          0,
+          -42.43524478543748
+        ],
+        "rot_y": 109.2523307358749,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_33",
+      "instance_id": "cota_race_track_33",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          91.00264197842775,
+          0,
+          -45.27009709305305
+        ],
+        "rot_y": 104.06717289053,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_34",
+      "instance_id": "cota_race_track_34",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          101.03565734669583,
+          0,
+          -47.33036548816435
+        ],
+        "rot_y": 99.2071497771214,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_35",
+      "instance_id": "cota_race_track_35",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          111.42737843017582,
+          0,
+          -48.58079820731671
+        ],
+        "rot_y": 94.55351841437681,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_36",
+      "instance_id": "cota_race_track_36",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          121.99999999999999,
+          0,
+          -49.0
+        ],
+        "rot_y": 90.00000000000001,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_37",
+      "instance_id": "cota_race_track_37",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          132.57262156982415,
+          0,
+          -48.58079820731671
+        ],
+        "rot_y": 85.4464815856232,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_38",
+      "instance_id": "cota_race_track_38",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          142.96434265330413,
+          0,
+          -47.330365488164354
+        ],
+        "rot_y": 80.79285022287863,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_39",
+      "instance_id": "cota_race_track_39",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          152.9973580215722,
+          0,
+          -45.27009709305306
+        ],
+        "rot_y": 75.93282710947001,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_40",
+      "instance_id": "cota_race_track_40",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          162.5,
+          0,
+          -42.43524478543749
+        ],
+        "rot_y": 70.74766926412511,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_41",
+      "instance_id": "cota_race_track_41",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          171.30967574970632,
+          0,
+          -38.87431367427055
+        ],
+        "rot_y": 65.09995679559216,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_42",
+      "instance_id": "cota_race_track_42",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          179.27564927611033,
+          0,
+          -34.64823227814084
+        ],
+        "rot_y": 58.82865097228017,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_43",
+      "instance_id": "cota_race_track_43",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          186.26162056359004,
+          0,
+          -29.82931002142732
+        ],
+        "rot_y": 51.74878200299394,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_44",
+      "instance_id": "cota_race_track_44",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          192.1480577065395,
+          0,
+          -24.50000000000002
+        ],
+        "rot_y": 43.66327951857534,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_45",
+      "instance_id": "cota_race_track_45",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          196.83424213341425,
+          0,
+          -18.75148818588939
+        ],
+        "rot_y": 34.40023748875544,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_46",
+      "instance_id": "cota_race_track_46",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          200.23999192941451,
+          0,
+          -12.682133210023556
+        ],
+        "rot_y": 23.890297292436962,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_track_47",
+      "instance_id": "cota_race_track_47",
+      "asset_tag": "landmark.race_track",
+      "archive_key": "landmark/race_track",
+      "ls_tag": "LS-2DD25CEA6B",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2DD25CEA6B.glb",
+      "transform": {
+        "pos": [
+          202.30703377127864,
+          0,
+          -6.395783418782533
+        ],
+        "rot_y": 12.277812419037513,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          14,
+          0.15,
+          11
+        ],
+        "color": "#524f4a",
+        "bottom_at_local_y0": true,
+        "label": "Race Track"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "race_grandstand_48",
+      "instance_id": "cota_race_grandstand_48",
+      "asset_tag": "landmark.race_grandstand",
+      "archive_key": "landmark/race_grandstand",
+      "ls_tag": "LS-C4DABCA32B",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-C4DABCA32B.glb",
+      "transform": {
+        "pos": [
+          78,
+          0,
+          -72
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          23,
+          9,
+          12
+        ],
+        "color": "#8b4837",
+        "bottom_at_local_y0": true,
+        "label": "Grandstand"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "tire_barrier_49",
+      "instance_id": "cota_tire_barrier_49",
+      "asset_tag": "prop.tire_barrier",
+      "archive_key": "prop/tire_barrier",
+      "ls_tag": "LS-8E1918DE29",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-8E1918DE29.glb",
+      "transform": {
+        "pos": [
+          83,
+          0,
+          52
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.2,
+          0.9,
+          1.1
+        ],
+        "color": "#8b4837",
+        "bottom_at_local_y0": true,
+        "label": "Tire Barrier"
+      },
+      "collision": "static_box",
+      "light": "#ff7620"
+    },
+    {
+      "id": "race_grandstand_50",
+      "instance_id": "cota_race_grandstand_50",
+      "asset_tag": "landmark.race_grandstand",
+      "archive_key": "landmark/race_grandstand",
+      "ls_tag": "LS-C4DABCA32B",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-C4DABCA32B.glb",
+      "transform": {
+        "pos": [
+          104,
+          0,
+          -72
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          23,
+          9,
+          12
+        ],
+        "color": "#8b4837",
+        "bottom_at_local_y0": true,
+        "label": "Race Grandstand"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "tire_barrier_51",
+      "instance_id": "cota_tire_barrier_51",
+      "asset_tag": "prop.tire_barrier",
+      "archive_key": "prop/tire_barrier",
+      "ls_tag": "LS-8E1918DE29",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-8E1918DE29.glb",
+      "transform": {
+        "pos": [
+          100,
+          0,
+          44
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.2,
+          0.9,
+          1.1
+        ],
+        "color": "#8b4837",
+        "bottom_at_local_y0": true,
+        "label": "Tire Barrier"
+      },
+      "collision": "static_box",
+      "light": "#ff7620"
+    },
+    {
+      "id": "race_grandstand_52",
+      "instance_id": "cota_race_grandstand_52",
+      "asset_tag": "landmark.race_grandstand",
+      "archive_key": "landmark/race_grandstand",
+      "ls_tag": "LS-C4DABCA32B",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-C4DABCA32B.glb",
+      "transform": {
+        "pos": [
+          130,
+          0,
+          -72
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          23,
+          9,
+          12
+        ],
+        "color": "#8b4837",
+        "bottom_at_local_y0": true,
+        "label": "Race Grandstand"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "tire_barrier_53",
+      "instance_id": "cota_tire_barrier_53",
+      "asset_tag": "prop.tire_barrier",
+      "archive_key": "prop/tire_barrier",
+      "ls_tag": "LS-8E1918DE29",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-8E1918DE29.glb",
+      "transform": {
+        "pos": [
+          117,
+          0,
+          52
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.2,
+          0.9,
+          1.1
+        ],
+        "color": "#8b4837",
+        "bottom_at_local_y0": true,
+        "label": "Tire Barrier"
+      },
+      "collision": "static_box",
+      "light": "#ff7620"
+    },
+    {
+      "id": "race_grandstand_54",
+      "instance_id": "cota_race_grandstand_54",
+      "asset_tag": "landmark.race_grandstand",
+      "archive_key": "landmark/race_grandstand",
+      "ls_tag": "LS-C4DABCA32B",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-C4DABCA32B.glb",
+      "transform": {
+        "pos": [
+          156,
+          0,
+          -72
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          23,
+          9,
+          12
+        ],
+        "color": "#8b4837",
+        "bottom_at_local_y0": true,
+        "label": "Race Grandstand"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "tire_barrier_55",
+      "instance_id": "cota_tire_barrier_55",
+      "asset_tag": "prop.tire_barrier",
+      "archive_key": "prop/tire_barrier",
+      "ls_tag": "LS-8E1918DE29",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-8E1918DE29.glb",
+      "transform": {
+        "pos": [
+          134,
+          0,
+          44
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.2,
+          0.9,
+          1.1
+        ],
+        "color": "#8b4837",
+        "bottom_at_local_y0": true,
+        "label": "Tire Barrier"
+      },
+      "collision": "static_box",
+      "light": "#ff7620"
+    },
+    {
+      "id": "scrap_ramp_56",
+      "instance_id": "cota_scrap_ramp_56",
+      "asset_tag": "prop.scrap_ramp",
+      "archive_key": "prop/scrap_ramp",
+      "ls_tag": "LS-C4DABCA32B",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-C4DABCA32B.glb",
+      "transform": {
+        "pos": [
+          49,
+          0,
+          21
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          6,
+          0.4,
+          5
+        ],
+        "color": "#8b4837",
+        "bottom_at_local_y0": true,
+        "label": "Scrap ramp"
+      },
+      "collision": "static_box",
+      "sign": true
+    }
+  ]
+}

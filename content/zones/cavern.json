@@ -1,0 +1,292 @@
+{
+  "id": "cavern",
+  "title": "Inner Space Cavern",
+  "xz": [
+    -284,
+    2136
+  ],
+  "vehicle_spawn": [
+    0,
+    0.95,
+    30
+  ],
+  "hooks": [
+    "Feral Ghoul Alpha",
+    "Shelter bunks"
+  ],
+  "objects": [
+    {
+      "id": "cave_entrance_00",
+      "instance_id": "cavern_cave_entrance_00",
+      "asset_tag": "landmark.cave_entrance",
+      "archive_key": "landmark/cave_entrance",
+      "ls_tag": "LS-29F81A07DC",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-29F81A07DC.glb",
+      "transform": {
+        "pos": [
+          -30,
+          0,
+          0
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          12,
+          9,
+          28
+        ],
+        "color": "#8e775f",
+        "bottom_at_local_y0": true,
+        "label": "Cave Entrance"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "cave_entrance_01",
+      "instance_id": "cavern_cave_entrance_01",
+      "asset_tag": "landmark.cave_entrance",
+      "archive_key": "landmark/cave_entrance",
+      "ls_tag": "LS-29F81A07DC",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-29F81A07DC.glb",
+      "transform": {
+        "pos": [
+          -10,
+          0,
+          0
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          12,
+          9,
+          28
+        ],
+        "color": "#8e775f",
+        "bottom_at_local_y0": true,
+        "label": "Cave Entrance"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "shelter_lintel_02",
+      "instance_id": "cavern_shelter_lintel_02",
+      "asset_tag": "landmark.shelter_lintel",
+      "archive_key": "landmark/shelter_lintel",
+      "ls_tag": "LS-29F81A07DC",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-29F81A07DC.glb",
+      "transform": {
+        "pos": [
+          -20,
+          5,
+          12
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          9,
+          2,
+          4
+        ],
+        "color": "#8e775f",
+        "bottom_at_local_y0": true,
+        "label": "Inner Space Cavern"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "vault_bunk_03",
+      "instance_id": "cavern_vault_bunk_03",
+      "asset_tag": "prop.vault_bunk",
+      "archive_key": "prop/vault_bunk",
+      "ls_tag": "LS-7D6AC7BC75",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-7D6AC7BC75.glb",
+      "transform": {
+        "pos": [
+          -22,
+          0,
+          9
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1,
+          1.3,
+          2
+        ],
+        "color": "#8e775f",
+        "bottom_at_local_y0": true,
+        "label": "Vault Bunk"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "vault_bunk_04",
+      "instance_id": "cavern_vault_bunk_04",
+      "asset_tag": "prop.vault_bunk",
+      "archive_key": "prop/vault_bunk",
+      "ls_tag": "LS-7D6AC7BC75",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-7D6AC7BC75.glb",
+      "transform": {
+        "pos": [
+          -22,
+          0,
+          5
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1,
+          1.3,
+          2
+        ],
+        "color": "#8e775f",
+        "bottom_at_local_y0": true,
+        "label": "Vault Bunk"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "vault_bunk_05",
+      "instance_id": "cavern_vault_bunk_05",
+      "asset_tag": "prop.vault_bunk",
+      "archive_key": "prop/vault_bunk",
+      "ls_tag": "LS-7D6AC7BC75",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-7D6AC7BC75.glb",
+      "transform": {
+        "pos": [
+          -22,
+          0,
+          1
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1,
+          1.3,
+          2
+        ],
+        "color": "#8e775f",
+        "bottom_at_local_y0": true,
+        "label": "Vault Bunk"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "vault_bunk_06",
+      "instance_id": "cavern_vault_bunk_06",
+      "asset_tag": "prop.vault_bunk",
+      "archive_key": "prop/vault_bunk",
+      "ls_tag": "LS-7D6AC7BC75",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-7D6AC7BC75.glb",
+      "transform": {
+        "pos": [
+          -22,
+          0,
+          -3
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1,
+          1.3,
+          2
+        ],
+        "color": "#8e775f",
+        "bottom_at_local_y0": true,
+        "label": "Vault Bunk"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "vault_bunk_07",
+      "instance_id": "cavern_vault_bunk_07",
+      "asset_tag": "prop.vault_bunk",
+      "archive_key": "prop/vault_bunk",
+      "ls_tag": "LS-7D6AC7BC75",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-7D6AC7BC75.glb",
+      "transform": {
+        "pos": [
+          -22,
+          0,
+          -7
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1,
+          1.3,
+          2
+        ],
+        "color": "#8e775f",
+        "bottom_at_local_y0": true,
+        "label": "Vault Bunk"
+      },
+      "collision": "static_box"
+    }
+  ]
+}

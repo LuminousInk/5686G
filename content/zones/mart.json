@@ -1,0 +1,368 @@
+{
+  "id": "mart",
+  "title": "Round Rock Super-Duper Mart",
+  "xz": [
+    -121,
+    2621
+  ],
+  "vehicle_spawn": [
+    0,
+    0.95,
+    35
+  ],
+  "hooks": [
+    "Feral nest",
+    "Wattz",
+    "food",
+    "water"
+  ],
+  "objects": [
+    {
+      "id": "super_duper_mart_00",
+      "instance_id": "mart_super_duper_mart_00",
+      "asset_tag": "landmark.super_duper_mart",
+      "archive_key": "landmark/super_duper_mart",
+      "ls_tag": "LS-46308EAAA3",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-46308EAAA3.glb",
+      "transform": {
+        "pos": [
+          -5,
+          0,
+          0
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          9,
+          34
+        ],
+        "color": "#ad5044",
+        "bottom_at_local_y0": true,
+        "label": "Super Duper Mart"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "super_duper_mart_01",
+      "instance_id": "mart_super_duper_mart_01",
+      "asset_tag": "landmark.super_duper_mart",
+      "archive_key": "landmark/super_duper_mart",
+      "ls_tag": "LS-46308EAAA3",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-46308EAAA3.glb",
+      "transform": {
+        "pos": [
+          45,
+          0,
+          0
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          9,
+          34
+        ],
+        "color": "#ad5044",
+        "bottom_at_local_y0": true,
+        "label": "Super Duper Mart"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "mart_shell_02",
+      "instance_id": "mart_mart_shell_02",
+      "asset_tag": "landmark.mart_shell",
+      "archive_key": "landmark/mart_shell",
+      "ls_tag": "LS-46308EAAA3",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-46308EAAA3.glb",
+      "transform": {
+        "pos": [
+          20,
+          0,
+          -17
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          52,
+          10,
+          2
+        ],
+        "color": "#ad5044",
+        "bottom_at_local_y0": true,
+        "label": "Super-Duper Mart"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "aisle_03",
+      "instance_id": "mart_aisle_03",
+      "asset_tag": "prop.aisle",
+      "archive_key": "prop/aisle",
+      "ls_tag": "LS-46308EAAA3",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-46308EAAA3.glb",
+      "transform": {
+        "pos": [
+          6,
+          0,
+          0
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          2.4,
+          21
+        ],
+        "color": "#858474",
+        "bottom_at_local_y0": true,
+        "label": "Aisle"
+      },
+      "collision": "static_box",
+      "light": "#b6e2df"
+    },
+    {
+      "id": "aisle_04",
+      "instance_id": "mart_aisle_04",
+      "asset_tag": "prop.aisle",
+      "archive_key": "prop/aisle",
+      "ls_tag": "LS-46308EAAA3",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-46308EAAA3.glb",
+      "transform": {
+        "pos": [
+          15,
+          0,
+          0
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          2.4,
+          21
+        ],
+        "color": "#858474",
+        "bottom_at_local_y0": true,
+        "label": "Aisle"
+      },
+      "collision": "static_box",
+      "light": "#b6e2df"
+    },
+    {
+      "id": "aisle_05",
+      "instance_id": "mart_aisle_05",
+      "asset_tag": "prop.aisle",
+      "archive_key": "prop/aisle",
+      "ls_tag": "LS-46308EAAA3",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-46308EAAA3.glb",
+      "transform": {
+        "pos": [
+          25,
+          0,
+          0
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          2.4,
+          21
+        ],
+        "color": "#858474",
+        "bottom_at_local_y0": true,
+        "label": "Aisle"
+      },
+      "collision": "static_box",
+      "light": "#b6e2df"
+    },
+    {
+      "id": "aisle_06",
+      "instance_id": "mart_aisle_06",
+      "asset_tag": "prop.aisle",
+      "archive_key": "prop/aisle",
+      "ls_tag": "LS-46308EAAA3",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-46308EAAA3.glb",
+      "transform": {
+        "pos": [
+          34,
+          0,
+          0
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          2.4,
+          21
+        ],
+        "color": "#858474",
+        "bottom_at_local_y0": true,
+        "label": "Aisle"
+      },
+      "collision": "static_box",
+      "light": "#b6e2df"
+    },
+    {
+      "id": "shopping_cart_07",
+      "instance_id": "mart_shopping_cart_07",
+      "asset_tag": "prop.shopping_cart",
+      "archive_key": "prop/shopping_cart",
+      "ls_tag": "LS-46308EAAA3",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-46308EAAA3.glb",
+      "transform": {
+        "pos": [
+          7,
+          0,
+          17
+        ],
+        "rot_y": 44,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1,
+          1,
+          1.5
+        ],
+        "color": "#ad5044",
+        "bottom_at_local_y0": true,
+        "label": "Shopping Cart"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "food_08",
+      "instance_id": "mart_food_08",
+      "asset_tag": "prop.food",
+      "archive_key": "prop/food",
+      "ls_tag": "LS-4E15390A0F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-4E15390A0F.glb",
+      "transform": {
+        "pos": [
+          25,
+          0,
+          14
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.5,
+          0.35,
+          0.5
+        ],
+        "color": "#ad5044",
+        "bottom_at_local_y0": true,
+        "label": "Food"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "water_09",
+      "instance_id": "mart_water_09",
+      "asset_tag": "prop.water",
+      "archive_key": "prop/water",
+      "ls_tag": "LS-6112B4C1B4",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-6112B4C1B4.glb",
+      "transform": {
+        "pos": [
+          27,
+          0,
+          14
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.17,
+          0.3,
+          0.17
+        ],
+        "color": "#72aabe",
+        "bottom_at_local_y0": true,
+        "label": "Water"
+      },
+      "collision": "static_box",
+      "sign": true
+    }
+  ]
+}

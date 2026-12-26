@@ -271,6 +271,118 @@
     "prop/weapon_bench": {
       "kind": "prop",
       "mesh_path": "res://archive/prop/weapon_bench.glb"
+    },
+    "landmark/capitol_dome": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/capitol_dome.glb"
+    },
+    "landmark/capitol_wing": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/capitol_wing.glb"
+    },
+    "prop/sandbag_wall": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/sandbag_wall.glb"
+    },
+    "landmark/capitol_column": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/capitol_column.glb"
+    },
+    "landmark/ut_tower": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/ut_tower.glb"
+    },
+    "prop/bounty_board": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/bounty_board.glb"
+    },
+    "prop/patrol_car": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/patrol_car.glb"
+    },
+    "npc/marshal_pike": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/marshal_pike.glb"
+    },
+    "landmark/chip_fab": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/chip_fab.glb"
+    },
+    "landmark/executive_dome": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/executive_dome.glb"
+    },
+    "landmark/loading_bay": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/loading_bay.glb"
+    },
+    "landmark/wattz_billboard": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/wattz_billboard.glb"
+    },
+    "npc/robobrain_dave": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/robobrain_dave.glb"
+    },
+    "npc/securitron_wattz": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/securitron_wattz.glb"
+    },
+    "npc/protectron": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/protectron.glb"
+    },
+    "npc/assaultron": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/assaultron.glb"
+    },
+    "landmark/super_duper_mart": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/super_duper_mart.glb"
+    },
+    "landmark/mart_shell": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/mart_shell.glb"
+    },
+    "prop/aisle": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/aisle.glb"
+    },
+    "prop/shopping_cart": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/shopping_cart.glb"
+    },
+    "prop/food": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/food.glb"
+    },
+    "landmark/cave_entrance": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/cave_entrance.glb"
+    },
+    "landmark/shelter_lintel": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/shelter_lintel.glb"
+    },
+    "prop/vault_bunk": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/vault_bunk.glb"
+    },
+    "landmark/race_track": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/race_track.glb"
+    },
+    "landmark/race_grandstand": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/race_grandstand.glb"
+    },
+    "prop/tire_barrier": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/tire_barrier.glb"
+    },
+    "prop/scrap_ramp": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/scrap_ramp.glb"
     }
   },
   "references": {

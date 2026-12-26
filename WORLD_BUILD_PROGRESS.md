@@ -20,3 +20,9 @@ covers sector publication, separate from legacy road, relief and foliage generat
 Brazos Boneyard, Belton Dam, Waco Bridge and Fort Hood-Waco. Corrected world origins and moved Randy off the generator pad. Measured sector publication peak 389 µs on the verified run. Baseline imagery refreshed.
 
 4 POIs, 0 resolved and 41 pending unique location and roadside tags. verify.sh exited 0, 158 passed and no script errors.
+
+## W2 · cd39b65 → Balcones Blacktop
+
+New Austin Capitol, Wattz Taylor Mega-Fab, Round Rock Super-Duper Mart, Inner Space Cavern and Circuit of the Americas. Shifted footprints off the tracks. D.A.V.E. has two Securitrons in a four-guard detail. Sector publication peak 608 µs in isolation. An earlier concurrent rendering run peaked at 7,470 µs, so the slice is a scheduling target, not a hard realtime guarantee.
+
+9 POIs, 0 resolved and 69 pending unique location and roadside tags. verify.sh exited 0, 159 passed and no script errors.

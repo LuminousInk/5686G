@@ -1,0 +1,437 @@
+{
+  "id": "wattz",
+  "title": "Wattz Taylor Mega-Fab",
+  "xz": [
+    561,
+    1914
+  ],
+  "vehicle_spawn": [
+    0,
+    0.95,
+    -9
+  ],
+  "hooks": [
+    "Wattz Consumer Electronics",
+    "D.A.V.E.",
+    "Compliance patrol"
+  ],
+  "objects": [
+    {
+      "id": "chip_fab_00",
+      "instance_id": "wattz_chip_fab_00",
+      "asset_tag": "landmark.chip_fab",
+      "archive_key": "landmark/chip_fab",
+      "ls_tag": "LS-B1F64CF85C",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B1F64CF85C.glb",
+      "transform": {
+        "pos": [
+          126,
+          0,
+          -52
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          76,
+          19,
+          32
+        ],
+        "color": "#d9dfd9",
+        "bottom_at_local_y0": true,
+        "label": "Wattz Consumer Electronics"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "executive_dome_01",
+      "instance_id": "wattz_executive_dome_01",
+      "asset_tag": "landmark.executive_dome",
+      "archive_key": "landmark/executive_dome",
+      "ls_tag": "LS-B1F64CF85C",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B1F64CF85C.glb",
+      "transform": {
+        "pos": [
+          167,
+          0,
+          -27
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          17,
+          25,
+          17
+        ],
+        "color": "#75a7a0",
+        "bottom_at_local_y0": true,
+        "label": "Executive Office"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "loading_bay_02",
+      "instance_id": "wattz_loading_bay_02",
+      "asset_tag": "landmark.loading_bay",
+      "archive_key": "landmark/loading_bay",
+      "ls_tag": "LS-BE0811D387",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-BE0811D387.glb",
+      "transform": {
+        "pos": [
+          97,
+          0,
+          -31
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          12,
+          7,
+          8
+        ],
+        "color": "#336367",
+        "bottom_at_local_y0": true,
+        "label": "Loading Bay"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "loading_bay_03",
+      "instance_id": "wattz_loading_bay_03",
+      "asset_tag": "landmark.loading_bay",
+      "archive_key": "landmark/loading_bay",
+      "ls_tag": "LS-BE0811D387",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-BE0811D387.glb",
+      "transform": {
+        "pos": [
+          112,
+          0,
+          -31
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          12,
+          7,
+          8
+        ],
+        "color": "#336367",
+        "bottom_at_local_y0": true,
+        "label": "Loading Bay"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "loading_bay_04",
+      "instance_id": "wattz_loading_bay_04",
+      "asset_tag": "landmark.loading_bay",
+      "archive_key": "landmark/loading_bay",
+      "ls_tag": "LS-BE0811D387",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-BE0811D387.glb",
+      "transform": {
+        "pos": [
+          127,
+          0,
+          -31
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          12,
+          7,
+          8
+        ],
+        "color": "#336367",
+        "bottom_at_local_y0": true,
+        "label": "Loading Bay"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "loading_bay_05",
+      "instance_id": "wattz_loading_bay_05",
+      "asset_tag": "landmark.loading_bay",
+      "archive_key": "landmark/loading_bay",
+      "ls_tag": "LS-BE0811D387",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-BE0811D387.glb",
+      "transform": {
+        "pos": [
+          142,
+          0,
+          -31
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          12,
+          7,
+          8
+        ],
+        "color": "#336367",
+        "bottom_at_local_y0": true,
+        "label": "Loading Bay"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "wattz_billboard_06",
+      "instance_id": "wattz_wattz_billboard_06",
+      "asset_tag": "landmark.wattz_billboard",
+      "archive_key": "landmark/wattz_billboard",
+      "ls_tag": "LS-D138D52371",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-D138D52371.glb",
+      "transform": {
+        "pos": [
+          89,
+          0,
+          1
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          5,
+          1
+        ],
+        "color": "#22b5ac",
+        "bottom_at_local_y0": true,
+        "label": "WATTZ"
+      },
+      "collision": "static_box",
+      "sign": true,
+      "light": "#12ffff"
+    },
+    {
+      "id": "robobrain_dave_07",
+      "instance_id": "wattz_robobrain_dave_07",
+      "asset_tag": "npc.robobrain_dave",
+      "archive_key": "npc/robobrain_dave",
+      "ls_tag": "LS-57E0D8B8AD",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-57E0D8B8AD.glb",
+      "transform": {
+        "pos": [
+          108,
+          0,
+          -9
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.1,
+          1.65,
+          1.25
+        ],
+        "color": "#319994",
+        "bottom_at_local_y0": true,
+        "label": "D.A.V.E."
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "securitron_wattz_08",
+      "instance_id": "wattz_securitron_wattz_08",
+      "asset_tag": "npc.securitron_wattz",
+      "archive_key": "npc/securitron_wattz",
+      "ls_tag": "LS-8C1B5B8FE6",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-8C1B5B8FE6.glb",
+      "transform": {
+        "pos": [
+          101,
+          0,
+          1
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.7,
+          1.8,
+          0.65
+        ],
+        "color": "#597679",
+        "bottom_at_local_y0": true,
+        "label": "Securitron"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "protectron_09",
+      "instance_id": "wattz_protectron_09",
+      "asset_tag": "npc.protectron",
+      "archive_key": "npc/protectron",
+      "ls_tag": "LS-627DD7EC5B",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-627DD7EC5B.glb",
+      "transform": {
+        "pos": [
+          107,
+          0,
+          1
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.7,
+          1.8,
+          0.5
+        ],
+        "color": "#597679",
+        "bottom_at_local_y0": true,
+        "label": "Protectron"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "securitron_wattz_10",
+      "instance_id": "wattz_securitron_wattz_10",
+      "asset_tag": "npc.securitron_wattz",
+      "archive_key": "npc/securitron_wattz",
+      "ls_tag": "LS-8C1B5B8FE6",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-8C1B5B8FE6.glb",
+      "transform": {
+        "pos": [
+          113,
+          0,
+          1
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.7,
+          1.8,
+          0.65
+        ],
+        "color": "#597679",
+        "bottom_at_local_y0": true,
+        "label": "Securitron"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "assaultron_11",
+      "instance_id": "wattz_assaultron_11",
+      "asset_tag": "npc.assaultron",
+      "archive_key": "npc/assaultron",
+      "ls_tag": "LS-98AF952AAA",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-98AF952AAA.glb",
+      "transform": {
+        "pos": [
+          119,
+          0,
+          1
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.8,
+          1.75,
+          0.7
+        ],
+        "color": "#597679",
+        "bottom_at_local_y0": true,
+        "label": "Assaultron"
+      },
+      "collision": "static_box",
+      "sign": true
+    }
+  ]
+}
