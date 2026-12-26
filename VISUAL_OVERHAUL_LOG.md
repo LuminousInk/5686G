@@ -65,3 +65,10 @@ Run 52000131235 passed the source builder and native import. The corridor render
 reported "Process completed with exit code 134." GitHub log storage returned Forbidden.
 Use separate Godot processes per corridor view with two llvmpipe workers and surface
 diagnostics through check annotations. Local verification still passes 156/156.
+
+### Runner display after a6723fa
+
+Run 52001603591 passed import and reached compressed texture inspection before
+"Process completed with exit code 1." The annotation quota truncated the log.
+Share Xvfb between isolated cameras and place the failing log tail first in
+diagnostics. Local verification passed 156/156.

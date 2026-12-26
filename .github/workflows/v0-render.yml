@@ -58,12 +58,13 @@ jobs:
       - name: Expose render diagnostics
         if: failure()
         run: |
-          for log in import.log world.log yard.log verify.log; do
+          for log in verify.log yard.log world.log import.log; do
             if [ -f "$log" ]; then
-              grep -E 'ERROR|[Aa]bort|[Ss]ignal|[Ff]ailed|[Ff]atal|Settling|GPU format|RESULT|Assertion' "$log" | tail -10 | while IFS= read -r line; do
+              message=$(tail -24 "$log" | cut -c1-210 | tr '\n' '|')
+              echo "::warning::$message"
+              grep -E 'ERROR|[Aa]bort|[Ss]ignal|[Ff]ailed|[Ff]atal|Assertion' "$log" | head -3 | while IFS= read -r line; do
                 echo "::warning::$line"
-              done
-              tail -4 "$log" | while IFS= read -r line; do echo "::warning::$line"; done
+              done || true
             fi
           done
       - uses: actions/upload-artifact@v4

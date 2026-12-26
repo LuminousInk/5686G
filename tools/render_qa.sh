@@ -21,18 +21,25 @@ if (( $# > 0 )); then
     if (( $# != 1 )) || ! printf "%s\n" "${shots[@]}" | grep -Fxq -- "$1"; then exit 2; fi
     shots=("$1")
 fi
+if [[ ${ISOLATE_VIEWS:-0} == 1 && ${1:-} == world && ${QA_DISPLAY_READY:-0} != 1 ]]; then
+    exec xvfb-run -a env QA_DISPLAY_READY=1 bash "$0" world
+fi
+display=(xvfb-run -a)
+if [[ ${QA_DISPLAY_READY:-0} == 1 ]]; then display=(); fi
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 # Allow a cold Mesa shader cache to populate once, then reuse the device.
 render() {
-    timeout "${QA_TIMEOUT:-2400s}" xvfb-run -a godot --path src --resolution 1280x720 --audio-driver Dummy \
+    timeout "${QA_TIMEOUT:-2400s}" "${display[@]}" godot --path src --resolution 1280x720 --audio-driver Dummy \
     --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- "$@" 2>&1 | tee -a "$log"
 }
 if [[ ${1:-} == world && ${ISOLATE_VIEWS:-0} == 1 ]]; then
     views=(highway_hero river_bridge ground_detail skyline_approach biome_contrast)
     if [[ ${V0_RELAY:-0} == 1 ]]; then views=(relay_intake "${views[@]}"); fi
     for view in "${views[@]}"; do
-        WORLD_VIEW="$view" render world
+        echo "Starting $view"
+        export WORLD_VIEW="$view"
+        render world
         grep -Fq "$view.png mean=" "$log"
         if [[ ${GITHUB_ACTIONS:-} == true ]]; then echo "::notice::Captured $view"; fi
     done
