@@ -9,6 +9,7 @@ Dealer: You can learn a lot from a man by what he won't put on the table.
 Ticket: Keep those barricades clear of the railheads.
 - [Lead Slinger] Show me a firing position. [if has_lead] => tower
 - What about the crossing? => crossing
+- Where can I salvage supplies? => supplies
 - Leave => END
 
 ~ tower
@@ -29,4 +30,8 @@ Dealer: Watch the water tower. First one through there can flank the bridge.
 
 ~ tension
 Dealer: Lone Star wants a dependable rail line. Roundhouse wants a roof that isn't owned by a freight charter.
+=> END
+
+~ supplies
+Ticket: Try Belton for metal and water, Round Rock for food, Gruene for wood, Nuk-ee's for rubber, and Comanche Peak for circuitry.
 => END
