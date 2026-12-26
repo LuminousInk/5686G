@@ -1,0 +1,76 @@
+name: FPS usability native and render QA
+on:
+  push:
+    branches: [dot/fps-usability]
+    paths:
+      - '.github/workflows/fps-usability-qa.yml'
+      - 'src/gameplay/**'
+      - 'src/tests/combat.gd'
+      - 'tools/fps_hud_capture.gd'
+permissions:
+  contents: read
+jobs:
+  fps_qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install validation and software Vulkan
+        run: |
+          python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Install Godot 4.6
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          echo '0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  Godot_v4.6-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Fail-fast native integration (before refreshing renderer evidence)
+        run: |
+          set -euo pipefail
+          python tools/validate.py
+          export ROUNDHOUSE_TEST_SAVE=$(mktemp)
+          trap 'rm -f "$ROUNDHOUSE_TEST_SAVE" "$ROUNDHOUSE_TEST_SAVE.tmp"' EXIT
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/fps-import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$RUNNER_TEMP/fps-import.log"; then exit 1; fi
+          godot --headless --path src --script res://tests/run_all.gd 2>&1 | tee "$RUNNER_TEMP/fps-tests.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$RUNNER_TEMP/fps-tests.log"; then exit 1; fi
+          grep -Eq '^RESULT passed=[1-9][0-9]* failed=0$' "$RUNNER_TEMP/fps-tests.log"
+          python tools/validate_rpg_data.py --save "$ROUNDHOUSE_TEST_SAVE"
+      - name: Capture actual FPS and Field Pad at desktop and narrow widths
+        run: |
+          export FPS_QA_DIR="$PWD/artifacts/fps_hud"
+          mkdir -p "$FPS_QA_DIR"
+          export LIBGL_ALWAYS_SOFTWARE=1
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          export VK_DRIVER_FILES="${icds[0]}"
+          for mode in desktop compact; do
+            resolution=1280x720
+            if [[ $mode == compact ]]; then resolution=390x844; fi
+            timeout 240s xvfb-run -a godot --path src --resolution "$resolution" --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/fps_hud_capture.gd" -- "$mode" 2>&1 | tee "$RUNNER_TEMP/fps-$mode.log"
+            if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$RUNNER_TEMP/fps-$mode.log"; then exit 1; fi
+          done
+      - name: Refresh real Phase 3 render evidence and verify
+        run: |
+          SKIP_WORLD_CAPTURE=1 bash tools/render_qa.sh
+          printf '\nFPS_REPORT_BEGIN\n'
+          cat artifacts/phase3_budget.json
+          printf '\nFPS_REPORT_END\n'
+          bash tools/verify.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: FPS-usability-proof
+          path: |
+            artifacts/fps_hud/
+            artifacts/phase3/
+            artifacts/phase3_budget.json
+            ${{ runner.temp }}/fps-import.log
+            ${{ runner.temp }}/fps-tests.log
+          retention-days: 7
