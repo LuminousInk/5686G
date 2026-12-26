@@ -1,0 +1,315 @@
+{
+  "scope": "authored sector JSON in sector_index only; not roadside runtime-generated tags",
+  "placements": 501,
+  "tags": 68,
+  "mixed_shared_tag_hold": [
+    {
+      "ls_tag": "LS-2DD25CEA6B",
+      "placements": 71,
+      "semantic_slots": [
+        "landmark.canal_bed",
+        "landmark.canal_span",
+        "landmark.capitol_column",
+        "landmark.race_track",
+        "landmark.water_gardens"
+      ],
+      "signature_count": 8
+    },
+    {
+      "ls_tag": "LS-0EBD4812D0",
+      "placements": 49,
+      "semantic_slots": [
+        "landmark.catwalk",
+        "landmark.flare_stack",
+        "landmark.refinery_tower",
+        "prop.pump_beam",
+        "prop.pumpjack_rusted"
+      ],
+      "signature_count": 7
+    },
+    {
+      "ls_tag": "LS-5AE0F45295",
+      "placements": 42,
+      "semantic_slots": [
+        "landmark.canyon_dam",
+        "landmark.chalk_ledge",
+        "landmark.concrete_dam",
+        "landmark.crater_rim",
+        "landmark.foundry_bay",
+        "landmark.robco_dome",
+        "landmark.shattered_crown",
+        "landmark.spillway"
+      ],
+      "signature_count": 18
+    },
+    {
+      "ls_tag": "LS-B1F64CF85C",
+      "placements": 17,
+      "semantic_slots": [
+        "landmark.capitol_dome",
+        "landmark.capitol_wing",
+        "landmark.chip_fab",
+        "landmark.executive_dome",
+        "prop.canal_arch"
+      ],
+      "signature_count": 5
+    },
+    {
+      "ls_tag": "LS-B8DD94617F",
+      "placements": 17,
+      "semantic_slots": [
+        "foliage.crimson_banyan",
+        "foliage.crimson_vines",
+        "landmark.cooling_lake",
+        "landmark.spring"
+      ],
+      "signature_count": 6
+    },
+    {
+      "ls_tag": "LS-C54D3D030C",
+      "placements": 11,
+      "semantic_slots": [
+        "landmark.harkins_shop",
+        "landmark.harkins_wall",
+        "landmark.mireles_shop",
+        "landmark.mireles_wall",
+        "landmark.navarro_shop",
+        "landmark.navarro_wall",
+        "landmark.stockyards_arch"
+      ],
+      "signature_count": 7
+    },
+    {
+      "ls_tag": "LS-24D93567C6",
+      "placements": 8,
+      "semantic_slots": [
+        "npc.cutter_rawls",
+        "npc.harkins",
+        "npc.mireles",
+        "npc.mother_superia",
+        "npc.navarro",
+        "npc.odessa",
+        "npc.scarlet",
+        "weapon.deliverance_flamer"
+      ],
+      "signature_count": 8
+    },
+    {
+      "ls_tag": "LS-46308EAAA3",
+      "placements": 8,
+      "semantic_slots": [
+        "landmark.mart_shell",
+        "landmark.super_duper_mart",
+        "prop.aisle",
+        "prop.shopping_cart"
+      ],
+      "signature_count": 4
+    },
+    {
+      "ls_tag": "LS-0035ECB641",
+      "placements": 7,
+      "semantic_slots": [
+        "landmark.glassed_rim"
+      ],
+      "signature_count": 4
+    },
+    {
+      "ls_tag": "LS-07E33CD3B3",
+      "placements": 7,
+      "semantic_slots": [
+        "landmark.containment_dome",
+        "landmark.cooling_tower",
+        "landmark.crucible",
+        "prop.geothermal"
+      ],
+      "signature_count": 4
+    },
+    {
+      "ls_tag": "LS-9688873186",
+      "placements": 7,
+      "semantic_slots": [
+        "landmark.iron_rampart"
+      ],
+      "signature_count": 3
+    },
+    {
+      "ls_tag": "LS-74ED4A1C7E",
+      "placements": 6,
+      "semantic_slots": [
+        "landmark.auction_pens",
+        "prop.welded_gate"
+      ],
+      "signature_count": 2
+    },
+    {
+      "ls_tag": "LS-7D6AC7BC75",
+      "placements": 6,
+      "semantic_slots": [
+        "prop.clinic",
+        "prop.vault_bunk"
+      ],
+      "signature_count": 2
+    },
+    {
+      "ls_tag": "LS-BE0811D387",
+      "placements": 6,
+      "semantic_slots": [
+        "landmark.loading_bay",
+        "prop.sandbag_wall"
+      ],
+      "signature_count": 2
+    },
+    {
+      "ls_tag": "LS-D138D52371",
+      "placements": 6,
+      "semantic_slots": [
+        "landmark.engine_bay_3",
+        "landmark.nukees_beaver_sign",
+        "landmark.wattz_billboard",
+        "prop.bay_marker",
+        "prop.bounty_board",
+        "prop.foundry_sign"
+      ],
+      "signature_count": 6
+    },
+    {
+      "ls_tag": "LS-1B85E7DB43",
+      "placements": 5,
+      "semantic_slots": [
+        "landmark.bell_tower",
+        "landmark.cloister",
+        "landmark.dance_floor",
+        "landmark.wooden_hall"
+      ],
+      "signature_count": 4
+    },
+    {
+      "ls_tag": "LS-6DF06BE788",
+      "placements": 5,
+      "semantic_slots": [
+        "landmark.blast_bunker",
+        "landmark.hangar_ruin",
+        "landmark.military_hangar"
+      ],
+      "signature_count": 3
+    },
+    {
+      "ls_tag": "LS-C4DABCA32B",
+      "placements": 5,
+      "semantic_slots": [
+        "landmark.race_grandstand",
+        "prop.scrap_ramp"
+      ],
+      "signature_count": 2
+    },
+    {
+      "ls_tag": "LS-E7A78028E4",
+      "placements": 4,
+      "semantic_slots": [
+        "prop.tanker_wreck",
+        "prop.war_rig"
+      ],
+      "signature_count": 2
+    },
+    {
+      "ls_tag": "LS-F57ACDA57B",
+      "placements": 4,
+      "semantic_slots": [
+        "prop.neon_sign"
+      ],
+      "signature_count": 2
+    },
+    {
+      "ls_tag": "LS-29F81A07DC",
+      "placements": 3,
+      "semantic_slots": [
+        "landmark.cave_entrance",
+        "landmark.shelter_lintel"
+      ],
+      "signature_count": 2
+    },
+    {
+      "ls_tag": "LS-6858FE3896",
+      "placements": 3,
+      "semantic_slots": [
+        "landmark.brazos_bridge",
+        "landmark.toll_gate"
+      ],
+      "signature_count": 2
+    },
+    {
+      "ls_tag": "LS-72B1F226AA",
+      "placements": 3,
+      "semantic_slots": [
+        "landmark.reunion_tower",
+        "landmark.tower_americas",
+        "landmark.ut_tower"
+      ],
+      "signature_count": 3
+    },
+    {
+      "ls_tag": "LS-74953D7919",
+      "placements": 3,
+      "semantic_slots": [
+        "prop.fev_furnace",
+        "prop.foundry_smelter"
+      ],
+      "signature_count": 2
+    },
+    {
+      "ls_tag": "LS-930330648C",
+      "placements": 3,
+      "semantic_slots": [
+        "prop.eden_relay",
+        "prop.refinery_plans",
+        "prop.relay_cipher"
+      ],
+      "signature_count": 3
+    },
+    {
+      "ls_tag": "LS-FA3265F9F9",
+      "placements": 3,
+      "semantic_slots": [
+        "npc.bos_paladin",
+        "prop.t51_pool"
+      ],
+      "signature_count": 2
+    },
+    {
+      "ls_tag": "LS-4DD28A74DD",
+      "placements": 2,
+      "semantic_slots": [
+        "npc.demolitionist",
+        "npc.hephaestus"
+      ],
+      "signature_count": 2
+    },
+    {
+      "ls_tag": "LS-8220E36CC0",
+      "placements": 2,
+      "semantic_slots": [
+        "landmark.corporate_vault",
+        "landmark.vault25_door"
+      ],
+      "signature_count": 2
+    },
+    {
+      "ls_tag": "LS-83B47708AC",
+      "placements": 2,
+      "semantic_slots": [
+        "prop.calix_core",
+        "prop.reactor_core"
+      ],
+      "signature_count": 2
+    },
+    {
+      "ls_tag": "LS-DF5CBBC069",
+      "placements": 2,
+      "semantic_slots": [
+        "prop.freight_crate",
+        "prop.military_crate"
+      ],
+      "signature_count": 2
+    }
+  ]
+}

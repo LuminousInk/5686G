@@ -1,0 +1,1601 @@
+diff --git a/.gitignore b/.gitignore
+index c2945c3..951b2f4 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -8,3 +8,5 @@ artifacts/phase3/
+ /artifacts/visuals/
+ 
+ /src/assets/archive/
++
++/.cache/world-intake/
+diff --git a/content/assets/archive_manifest.json b/content/assets/archive_manifest.json
+index a60d2d0..19d714e 100644
+--- a/content/assets/archive_manifest.json
++++ b/content/assets/archive_manifest.json
+@@ -7983,9 +7983,9 @@
+       "source_url": "https://polyhaven.com/a/old_tyre",
+       "kind": "prop",
+       "size": [
+-        0.7,
+-        0.25,
+-        0.7
++        0.6,
++        0.165,
++        0.6
+       ]
+     },
+     "LS-55348C0313": {
+@@ -8037,7 +8037,11 @@
+       "provider_id": "polyhaven:circuit_board",
+       "source_url": "https://polyhaven.com/a/circuit_board",
+       "kind": "reference_or_unknown",
+-      "size": []
++      "size": [
++        0.414,
++        0.073,
++        0.398
++      ]
+     },
+     "LS-73B535805C": {
+       "tier": "C",
+@@ -8056,9 +8060,9 @@
+       "source_url": "https://polyhaven.com/a/plastic_bottle_gallon",
+       "kind": "prop",
+       "size": [
+-        0.17,
+-        0.3,
+-        0.17
++        0.176,
++        0.275,
++        0.131
+       ]
+     },
+     "LS-C0299F7034": {
+diff --git a/content/zones/belton.json b/content/zones/belton.json
+index aa3f8d4..bea21b8 100644
+--- a/content/zones/belton.json
++++ b/content/zones/belton.json
+@@ -280,9 +280,9 @@
+       "fallback_greybox": {
+         "shape": "box",
+         "size": [
+-          0.17,
+-          0.3,
+-          0.17
++          0.176,
++          0.275,
++          0.131
+         ],
+         "color": "#72aabe",
+         "bottom_at_local_y0": true,
+diff --git a/content/zones/boneyard.json b/content/zones/boneyard.json
+index 609bfc4..8d26cb7 100644
+--- a/content/zones/boneyard.json
++++ b/content/zones/boneyard.json
+@@ -6,9 +6,9 @@
+     0
+   ],
+   "vehicle_spawn": [
+-    27,
++    29,
+     0.8,
+-    35
++    32
+   ],
+   "hooks": [
+     "Randy",
+diff --git a/content/zones/comanche_peak.json b/content/zones/comanche_peak.json
+index 8359f3f..3823a52 100644
+--- a/content/zones/comanche_peak.json
++++ b/content/zones/comanche_peak.json
+@@ -249,9 +249,9 @@
+       "fallback_greybox": {
+         "shape": "box",
+         "size": [
+-          0.42,
+-          0.3,
+-          0.4
++          0.414,
++          0.073,
++          0.398
+         ],
+         "color": "#778680",
+         "bottom_at_local_y0": true,
+diff --git a/content/zones/mart.json b/content/zones/mart.json
+index a80e669..d7b07f5 100644
+--- a/content/zones/mart.json
++++ b/content/zones/mart.json
+@@ -353,9 +353,9 @@
+       "fallback_greybox": {
+         "shape": "box",
+         "size": [
+-          0.17,
+-          0.3,
+-          0.17
++          0.176,
++          0.275,
++          0.131
+         ],
+         "color": "#72aabe",
+         "bottom_at_local_y0": true,
+diff --git a/content/zones/nukees.json b/content/zones/nukees.json
+index 6167c35..52377a3 100644
+--- a/content/zones/nukees.json
++++ b/content/zones/nukees.json
+@@ -4499,9 +4499,9 @@
+       },
+       "fallback_greybox": {
+         "size": [
+-          0.7,
+-          0.25,
+-          0.7
++          0.6,
++          0.165,
++          0.6
+         ],
+         "color": "#774e31",
+         "label": "rubber",
+diff --git a/content/zones/sector_index.json b/content/zones/sector_index.json
+index edd12d1..196a664 100644
+--- a/content/zones/sector_index.json
++++ b/content/zones/sector_index.json
+@@ -8,9 +8,9 @@
+       ],
+       "title": "Brazos Boneyard",
+       "vehicle_spawn": [
+-        27,
++        29,
+         0.8,
+-        35
++        32
+       ]
+     },
+     {
+diff --git a/docs/assets/LS-4B89632273-native-receipt.json b/docs/assets/LS-4B89632273-native-receipt.json
+new file mode 100644
+index 0000000..1b3a5f9
+--- /dev/null
++++ b/docs/assets/LS-4B89632273-native-receipt.json
+@@ -0,0 +1,158 @@
++{
++  "actual_visual_screenshot": false,
++  "engine": {
++    "build": "official",
++    "hash": "89cea143987d564363e15d207438530651d943ac",
++    "hex": 263680,
++    "major": 4,
++    "minor": 6,
++    "patch": 0,
++    "status": "stable",
++    "string": "4.6-stable (official)",
++    "timestamp": 0
++  },
++  "failures": [],
++  "fallback_dimensions_m": [
++    0.600000023841858,
++    0.165000006556511,
++    0.600000023841858
++  ],
++  "instances": [
++    {
++      "axis_error_m": [
++        0.0,
++        0.0000000149011611938477,
++        0.0
++      ],
++      "baseline_collider": {
++        "position": [
++          0.0,
++          0.0825000032782555,
++          0.0
++        ],
++        "scale": [
++          1.0,
++          1.0,
++          1.0
++        ],
++        "size": [
++          0.600000023841858,
++          0.165000006556511,
++          0.600000023841858
++        ],
++        "type": "BoxShape3D",
++        "yaw": 0.0
++      },
++      "candidate_collider": {
++        "position": [
++          0.0,
++          0.0825000032782555,
++          0.0
++        ],
++        "scale": [
++          1.0,
++          1.0,
++          1.0
++        ],
++        "size": [
++          0.600000023841858,
++          0.165000006556511,
++          0.600000023841858
++        ],
++        "type": "BoxShape3D",
++        "yaw": 0.0
++      },
++      "center": [
++        0.0,
++        0.0825003236532211,
++        0.0
++      ],
++      "instance_id": "nukees_rubber",
++      "materials": [
++        {
++          "class": "StandardMaterial3D",
++          "name": "old_tyre"
++        }
++      ],
++      "max": [
++        0.300000011920929,
++        0.165000319480896,
++        0.300000011920929
++      ],
++      "mesh_instances": 1,
++      "min": [
++        -0.300000011920929,
++        0.000000327825546264648,
++        -0.300000011920929
++      ],
++      "size": [
++        0.600000023841858,
++        0.16499999165535,
++        0.600000023841858
++      ],
++      "surfaces": 1,
++      "textures": [
++        {
++          "bindings": [
++            {
++              "material": "old_tyre",
++              "property": "albedo_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        },
++        {
++          "bindings": [
++            {
++              "material": "old_tyre",
++              "property": "metallic_texture"
++            },
++            {
++              "material": "old_tyre",
++              "property": "roughness_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        },
++        {
++          "bindings": [
++            {
++              "material": "old_tyre",
++              "property": "normal_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        }
++      ],
++      "triangles": 2880
++    }
++  ],
++  "max_axis_error_m": [
++    0.0199999995529652,
++    0.0299999993294477,
++    0.0199999995529652
++  ],
++  "no_auto_scale": true,
++  "production_adoption": false,
++  "slot": "LS-4B89632273",
++  "source_sha256": "94ff1c3ab2a04cc72a4d463bbe17ae05a2a561060ef9dc8a98bfe7f4626eae75",
++  "status": "PASS_NATIVE_LOCAL_IMPORT_COLLIDER_FIT_ONLY"
++}
+\ No newline at end of file
+diff --git a/docs/assets/LS-6112B4C1B4-native-receipt.json b/docs/assets/LS-6112B4C1B4-native-receipt.json
+new file mode 100644
+index 0000000..53d35a6
+--- /dev/null
++++ b/docs/assets/LS-6112B4C1B4-native-receipt.json
+@@ -0,0 +1,284 @@
++{
++  "actual_visual_screenshot": false,
++  "engine": {
++    "build": "official",
++    "hash": "89cea143987d564363e15d207438530651d943ac",
++    "hex": 263680,
++    "major": 4,
++    "minor": 6,
++    "patch": 0,
++    "status": "stable",
++    "string": "4.6-stable (official)",
++    "timestamp": 0
++  },
++  "failures": [],
++  "fallback_dimensions_m": [
++    0.175999999046326,
++    0.275000005960464,
++    0.130999997258186
++  ],
++  "instances": [
++    {
++      "axis_error_m": [
++        0.0097196102142334,
++        0.000507265329360962,
++        0.00464873015880585
++      ],
++      "baseline_collider": {
++        "position": [
++          0.0,
++          0.137500002980232,
++          0.0
++        ],
++        "scale": [
++          1.0,
++          1.0,
++          1.0
++        ],
++        "size": [
++          0.175999999046326,
++          0.275000005960464,
++          0.130999997258186
++        ],
++        "type": "BoxShape3D",
++        "yaw": 0.0
++      },
++      "candidate_collider": {
++        "position": [
++          0.0,
++          0.137500002980232,
++          0.0
++        ],
++        "scale": [
++          1.0,
++          1.0,
++          1.0
++        ],
++        "size": [
++          0.175999999046326,
++          0.275000005960464,
++          0.130999997258186
++        ],
++        "type": "BoxShape3D",
++        "yaw": 0.0
++      },
++      "center": [
++        -0.00471010059118271,
++        0.137121334671974,
++        -0.00186818093061447
++      ],
++      "instance_id": "belton_water_07",
++      "materials": [
++        {
++          "class": "StandardMaterial3D",
++          "name": "plastic_bottle_gallon"
++        }
++      ],
++      "max": [
++        0.0784300938248634,
++        0.274367719888687,
++        0.0613074526190758
++      ],
++      "mesh_instances": 1,
++      "min": [
++        -0.0878502950072289,
++        -0.000125031219795346,
++        -0.0650438144803047
++      ],
++      "size": [
++        0.166280388832092,
++        0.274492740631104,
++        0.12635126709938
++      ],
++      "surfaces": 1,
++      "textures": [
++        {
++          "bindings": [
++            {
++              "material": "plastic_bottle_gallon",
++              "property": "albedo_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        },
++        {
++          "bindings": [
++            {
++              "material": "plastic_bottle_gallon",
++              "property": "metallic_texture"
++            },
++            {
++              "material": "plastic_bottle_gallon",
++              "property": "roughness_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        },
++        {
++          "bindings": [
++            {
++              "material": "plastic_bottle_gallon",
++              "property": "normal_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        }
++      ],
++      "triangles": 13728
++    },
++    {
++      "axis_error_m": [
++        0.0097196102142334,
++        0.000507265329360962,
++        0.00464873015880585
++      ],
++      "baseline_collider": {
++        "position": [
++          0.0,
++          0.137500002980232,
++          0.0
++        ],
++        "scale": [
++          1.0,
++          1.0,
++          1.0
++        ],
++        "size": [
++          0.175999999046326,
++          0.275000005960464,
++          0.130999997258186
++        ],
++        "type": "BoxShape3D",
++        "yaw": 0.0
++      },
++      "candidate_collider": {
++        "position": [
++          0.0,
++          0.137500002980232,
++          0.0
++        ],
++        "scale": [
++          1.0,
++          1.0,
++          1.0
++        ],
++        "size": [
++          0.175999999046326,
++          0.275000005960464,
++          0.130999997258186
++        ],
++        "type": "BoxShape3D",
++        "yaw": 0.0
++      },
++      "center": [
++        -0.00471010059118271,
++        0.137121334671974,
++        -0.00186818093061447
++      ],
++      "instance_id": "mart_water_09",
++      "materials": [
++        {
++          "class": "StandardMaterial3D",
++          "name": "plastic_bottle_gallon"
++        }
++      ],
++      "max": [
++        0.0784300938248634,
++        0.274367719888687,
++        0.0613074526190758
++      ],
++      "mesh_instances": 1,
++      "min": [
++        -0.0878502950072289,
++        -0.000125031219795346,
++        -0.0650438144803047
++      ],
++      "size": [
++        0.166280388832092,
++        0.274492740631104,
++        0.12635126709938
++      ],
++      "surfaces": 1,
++      "textures": [
++        {
++          "bindings": [
++            {
++              "material": "plastic_bottle_gallon",
++              "property": "albedo_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        },
++        {
++          "bindings": [
++            {
++              "material": "plastic_bottle_gallon",
++              "property": "metallic_texture"
++            },
++            {
++              "material": "plastic_bottle_gallon",
++              "property": "roughness_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        },
++        {
++          "bindings": [
++            {
++              "material": "plastic_bottle_gallon",
++              "property": "normal_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        }
++      ],
++      "triangles": 13728
++    }
++  ],
++  "max_axis_error_m": [
++    0.0199999995529652,
++    0.0299999993294477,
++    0.0199999995529652
++  ],
++  "no_auto_scale": true,
++  "production_adoption": false,
++  "slot": "LS-6112B4C1B4",
++  "source_sha256": "7bc2d66669883938606a29c165760f409232f7c8cde566d33db42ef56d811bce",
++  "status": "PASS_NATIVE_LOCAL_IMPORT_COLLIDER_FIT_ONLY"
++}
+\ No newline at end of file
+diff --git a/docs/assets/LS-7E904C6F73-native-receipt.json b/docs/assets/LS-7E904C6F73-native-receipt.json
+new file mode 100644
+index 0000000..8218bfb
+--- /dev/null
++++ b/docs/assets/LS-7E904C6F73-native-receipt.json
+@@ -0,0 +1,189 @@
++{
++  "actual_visual_screenshot": false,
++  "engine": {
++    "build": "official",
++    "hash": "89cea143987d564363e15d207438530651d943ac",
++    "hex": 263680,
++    "major": 4,
++    "minor": 6,
++    "patch": 0,
++    "status": "stable",
++    "string": "4.6-stable (official)",
++    "timestamp": 0
++  },
++  "failures": [],
++  "fallback_dimensions_m": [
++    0.414000004529953,
++    0.0729999989271164,
++    0.398000001907349
++  ],
++  "instances": [
++    {
++      "axis_error_m": [
++        0.0104941427707672,
++        0.00529589504003525,
++        0.000615566968917847
++      ],
++      "baseline_collider": {
++        "position": [
++          0.0,
++          0.0364999994635582,
++          0.0
++        ],
++        "scale": [
++          1.0,
++          1.0,
++          1.0
++        ],
++        "size": [
++          0.414000004529953,
++          0.0729999989271164,
++          0.398000001907349
++        ],
++        "type": "BoxShape3D",
++        "yaw": 0.0
++      },
++      "candidate_collider": {
++        "position": [
++          0.0,
++          0.0364999994635582,
++          0.0
++        ],
++        "scale": [
++          1.0,
++          1.0,
++          1.0
++        ],
++        "size": [
++          0.414000004529953,
++          0.0729999989271164,
++          0.398000001907349
++        ],
++        "type": "BoxShape3D",
++        "yaw": 0.0
++      },
++      "center": [
++        -0.00486123561859131,
++        0.0331064276397228,
++        0.0000769942998886108
++      ],
++      "instance_id": "comanche_peak_circuitry_06",
++      "materials": [
++        {
++          "class": "StandardMaterial3D",
++          "name": "circuit_board"
++        },
++        {
++          "class": "StandardMaterial3D",
++          "name": "circuit_board"
++        }
++      ],
++      "max": [
++        0.196891695261002,
++        0.0722543746232986,
++        0.198769211769104
++      ],
++      "mesh_instances": 1,
++      "min": [
++        -0.206614166498184,
++        -0.006041519343853,
++        -0.198615223169327
++      ],
++      "size": [
++        0.403505861759186,
++        0.0782958939671516,
++        0.397384434938431
++      ],
++      "surfaces": 2,
++      "textures": [
++        {
++          "bindings": [
++            {
++              "material": "circuit_board",
++              "property": "albedo_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        },
++        {
++          "bindings": [
++            {
++              "material": "circuit_board",
++              "property": "metallic_texture"
++            },
++            {
++              "material": "circuit_board",
++              "property": "roughness_texture"
++            },
++            {
++              "material": "circuit_board",
++              "property": "metallic_texture"
++            },
++            {
++              "material": "circuit_board",
++              "property": "roughness_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        },
++        {
++          "bindings": [
++            {
++              "material": "circuit_board",
++              "property": "normal_texture"
++            },
++            {
++              "material": "circuit_board",
++              "property": "normal_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        },
++        {
++          "bindings": [
++            {
++              "material": "circuit_board",
++              "property": "albedo_texture"
++            }
++          ],
++          "class": "CompressedTexture2D",
++          "decoded": true,
++          "name": "",
++          "pixels": [
++            1024,
++            1024
++          ]
++        }
++      ],
++      "triangles": 14430
++    }
++  ],
++  "max_axis_error_m": [
++    0.0199999995529652,
++    0.0299999993294477,
++    0.0199999995529652
++  ],
++  "no_auto_scale": true,
++  "production_adoption": false,
++  "slot": "LS-7E904C6F73",
++  "source_sha256": "012f9fa7d520661d7c12f5e337eee1fa9ed4f110a737a9c8297075816c711ca0",
++  "status": "PASS_NATIVE_LOCAL_IMPORT_COLLIDER_FIT_ONLY"
++}
+\ No newline at end of file
+diff --git a/docs/assets/WORLD_INTAKE.md b/docs/assets/WORLD_INTAKE.md
+new file mode 100644
+index 0000000..13510e2
+--- /dev/null
++++ b/docs/assets/WORLD_INTAKE.md
+@@ -0,0 +1,31 @@
++# Verified optional world intake
++
++First repeatable native-intake unit for two existing W5 location bindings: Belton `water_07` and Mart `water_09`. The asset intake began as W5 scenery; W6 uses these exact IDs as salvage interactables. The measured data correction changes collision envelopes and optional model registration, not resource amount, inventory rules, quest, route, spawn or gameplay verb. Actual W6 runtime tested four exact mounted placements using the player aim and interact path; all granted exactly one resource and stayed absent after a revisit. Asset is Rahul Chaudhary's Plastic Bottle Gallon, [Poly Haven](https://polyhaven.com/a/plastic_bottle_gallon), CC0 per [provider license](https://polyhaven.com/license). Source records and exact download hashes are in `tools/asset-pipeline/verified_world_intake.json`.
++
++```sh
++python tools/asset-pipeline/prepare_world_tagged_asset.py LS-6112B4C1B4
++```
++
++Downloads the exact five verified 1K source files into an ignored cache, packs original mesh and three JPEG texture byte streams into a deterministic 1,384,260-byte GLB (13,728 triangles). No geometry/scale/material modification. Output is ignored `src/assets/archive/LS-6112B4C1B4.glb`, exact SHA256 7bc2d66669883938606a29c165760f409232f7c8cde566d33db42ef56d811bce. The resolver already prioritizes this exact path; no code change needed. The raw cache is outside src under ignored .cache/world-intake. The actual optional GLB **is still included in render-evidence input hashing even though git ignores it**. Run intake in a disposable checkout for local review, or regenerate the real render evidence for an asset-enabled game build. Do not weaken or ignore the validation gate. This optional binary download does not belong in normal offline CI or git.
++
++Actual Godot 4.6 isolated import and both exact source resolver mounts: native dimensions approximately W0.16628 × H0.27449 × D0.12635 m; bottom offset -0.000125m, horizontal center within 2 cm; three actual decoded 1024px textures, one mesh/surface/material, no script/physics from the asset. Original fallback 0.17×0.30×0.17 was HOLD because depth differed 4.36 cm, outside the 2 cm fitting tolerance (no auto-fit).
++The proposed two data-only fallback boxes now conservatively enclose the actual model symmetrically (0.176×0.275×0.131m). This keeps original positions, IDs, tags, scales, yaw and collider type. Re-ran the exact resolver with candidate and no-asset fallback control; both pass geometry bounds and identical candidate collider relative to corrected fallback. See `LS-6112B4C1B4-native-receipt.json`. This is native resource/collider evidence, not in-world Forward+ screenshot, frame-rate or production adoption.
++
++## Reproduce isolated proof
++Copy exact candidate `src/world/asset_tag_resolver.gd`, the approved binding zone JSONs, `content/assets/archive_manifest.json` and `tools/asset-pipeline/verified_world_intake.json` into a new small Godot project preserving paths; place the approved GLB under `assets/archive/`. Copy `tools/asset-pipeline/verify_world_tagged_asset.gd` to its root. Run the raw validator on exact GLB and SHA, then Godot 4.6 headless import and the native script with approved LS tag and report path as user args: `godot --headless --path . --script res://verify_world_tagged_asset.gd -- LS-6112B4C1B4 /absolute/path/report.json`. No simulation, render workflow or permanent test suite changes. Before adopting, visually review one actual affected location and keep optional asset cache out of repository.
++
++## Circuit Board: Comanche Peak
++
++Benny Weimer’s [Poly Haven Circuit Board](https://polyhaven.com/a/circuit_board), CC0, tag `LS-7E904C6F73`, one binding `comanche_peak_circuitry_06`. Exact 4,142,884-byte deterministic GLB, 14,430 native triangles, one mesh/two surfaces, four decoded 1024px texture objects (three original image files). Native bounds W0.40351 × H0.07830 × D0.39738 m, bottom −0.00604m. The candidate fallback envelope 0.414 × 0.073 × 0.398 m conservatively covers the visible extent above ground, within the frozen fitting tolerance; the same fallback collider is used with and without the visual. Original fallback height 0.30m was rejected. See the exact local import receipt. Use the same packer and fixture with tag LS-7E904C6F73.
++
++## Shared-tag safety gate
++
++W5 authored 499 explicit tagged placements across 66 unique LS tags. Exact W6 d925eb85 has 501 placements, 68 unique tags, and 30 mixed groups; the three approved scopes total four placements. A shared filename must never be installed for a mixed or partially reviewed group (for example LS-2DD25CEA6B has 71 placements spanning unrelated visual classes). The packer now audits all authored sector bindings before download or write; it requires exact approved IDs and homogeneous semantics, path and fallback envelope. Run `python tools/asset-pipeline/audit_world_tag_bindings.py` for the current authored sector audit. Roadside runtime-generated tags are outside this audit and are not eligible for these two approved entries.
++
++## Nuk-ee’s tire: explicit one-asset art orientation
++
++The W6 rubber salvage item `nukees_rubber` uses exact CC0 Poly Haven [Old Tyre](https://polyhaven.com/a/old_tyre), creator MP, tag LS-4B89632273. The original packed GLB is upright and center-origin; native HOLD on the existing flat slot. The approved isolated candidate appends only one explicit orientation root (+90 degrees X, translation +0.082237 m Y), no scale, source binary and every unrelated JSON field byte/structurally unchanged. Native local bounds 0.600000 × 0.165000 × 0.600000 m, bottom at 0.000000328 m, 2,880 triangles, 1K textures. Measured fallback .60 × .165 × .60 and optional exact archive reference updated; stable ID, placement and resource rules retained. Raw source SHA 1c8761858fa991bc0a3019633179f0230fbfe85b9eed24579fa8e511ea0f4831, exact wrapper SHA 94ff1c3ab2a04cc72a4d463bbe17ae05a2a561060ef9dc8a98bfe7f4626eae75.
++
++The packer accepts only that exact code-pinned art policy, source and derivative hash, rejects arbitrary transforms, altered policy/record and wrong source, and preserves existing files on mismatch. Existing water/PCB output bytes are identical to W5. Native W6 rubber aim/interact passed with the other three exact mounted models: +1 resource, repeat denied, durable ID, absent on stream-away/revisit. Native not visual; no Forward+ or physical GPU proof. Optional binary/cache remains ignored.
++
++**W6 gate:** asset data changes alter renderer evidence input hashing. The source-only overlay correctly fails the old input hash; apply on the current owner checkout, rerender actual baseline and world views, then run verify. No stale evidence bypass or binary commit.
+diff --git a/tools/asset-pipeline/audit_world_tag_bindings.py b/tools/asset-pipeline/audit_world_tag_bindings.py
+new file mode 100644
+index 0000000..be0aed7
+--- /dev/null
++++ b/tools/asset-pipeline/audit_world_tag_bindings.py
+@@ -0,0 +1,51 @@
++#!/usr/bin/env python3
++"""Read-only safety audit: shared LS filenames are not automatically model classes."""
++import argparse
++from collections import defaultdict
++import json
++from pathlib import Path
++
++ROOT=Path(__file__).resolve().parents[2]
++
++def read(path): return json.loads(path.read_text())
++
++def groups(root=ROOT):
++    content=root/"content"
++    out=defaultdict(list)
++    for zone in read(content/"zones/sector_index.json")["sectors"]:
++        file=f"content/zones/{zone['id']}.json"
++        for i in read(root/file)["objects"]:
++            tag=i.get("ls_tag")
++            if not tag: continue
++            fg=i["fallback_greybox"]
++            out[tag].append({"binding":f"{file}:{i['id']}","asset_tag":i["asset_tag"],
++                "archive_key":i["archive_key"],"mesh_path":i["mesh_path"],"collision":i["collision"],
++                "shape":fg["shape"],"size":fg["size"]})
++    return out
++
++def signatures(entries):
++    return {json.dumps({k:v for k,v in i.items() if k!="binding"},sort_keys=True) for i in entries}
++
++def check_asset(asset, root=ROOT):
++    tag=asset["ls_tag"]; data=groups(root).get(tag,[])
++    actual={i["binding"] for i in data}
++    expected=set(asset["bindings"])
++    if not data or actual!=expected:
++        raise ValueError(f"{tag}: exact scope differs (actual {len(actual)}, approved {len(expected)}); review all bindings")
++    if len(signatures(data))!=1:
++        raise ValueError(f"{tag}: mixed semantic/path/envelope bindings; shared GLB forbidden")
++    intended="res://assets/archive/"+tag+".glb"
++    if asset["target_path"]!="src/assets/archive/"+tag+".glb" or any(i["mesh_path"]!=intended or i["asset_tag"]!=asset["asset_tag"] for i in data):
++        raise ValueError(f"{tag}: path or semantic slot mismatch")
++    if any(i["size"]!=asset["candidate_fallback_size_m"] for i in data):
++        raise ValueError(f"{tag}: actual source fallback envelope differs")
++    return data
++
++def main():
++    ap=argparse.ArgumentParser();ap.add_argument("--tag");args=ap.parse_args()
++    out=groups(); mixed=[]
++    for tag,records in sorted(out.items()):
++        if args.tag and tag!=args.tag:continue
++        if len(signatures(records))>1:mixed.append({"ls_tag":tag,"placements":len(records),"semantic_slots":sorted({i["asset_tag"] for i in records}),"signature_count":len(signatures(records))})
++    print(json.dumps({"scope":"authored sector JSON in sector_index only; not roadside runtime-generated tags","placements":sum(map(len,out.values())),"tags":len(out),"mixed_shared_tag_hold":sorted(mixed,key=lambda x:-x["placements"])},indent=2))
++if __name__=="__main__":main()
+diff --git a/tools/asset-pipeline/prepare_world_tagged_asset.py b/tools/asset-pipeline/prepare_world_tagged_asset.py
+new file mode 100644
+index 0000000..7b04f49
+--- /dev/null
++++ b/tools/asset-pipeline/prepare_world_tagged_asset.py
+@@ -0,0 +1,173 @@
++#!/usr/bin/env python3
++"""Pin and package creator-authorized glTF plus textures as an ignored GLB.
++No source geometry, material, collider, tag or placement modification;
++one exact approved visual root orientation is permitted.
++"""
++import argparse
++import hashlib
++import json
++import math
++import pathlib
++import struct
++import urllib.parse
++import urllib.request
++from audit_world_tag_bindings import check_asset
++
++ROOT = pathlib.Path(__file__).resolve().parents[2]
++MANIFEST = pathlib.Path(__file__).with_name("verified_world_intake.json")
++UA = "FalloutLoneStarPipeline/1.0 (https://github.com/LuminousInk/5686G; texture-fetcher)"
++MAX_TOTAL = 64 * 1024 * 1024
++
++def digest(data):
++    return hashlib.sha256(data).hexdigest()
++
++def safe_relative(name):
++    path=pathlib.PurePosixPath(name)
++    if path.is_absolute() or ".." in path.parts or "\\" in name:
++        raise ValueError(f"Unsafe source path: {name}")
++    return path
++
++def acquire(cache, file):
++    p = cache / safe_relative(file["file"])
++    if p.exists():
++        data=p.read_bytes()
++    else:
++        url=urllib.parse.urlsplit(file["url"])
++        if url.scheme!="https" or url.hostname!="dl.polyhaven.org":
++            raise ValueError("Unapproved model host")
++        req=urllib.request.Request(file["url"], headers={"User-Agent":UA})
++        with urllib.request.urlopen(req,timeout=45) as response:
++            data=response.read(file["bytes"]+1)
++        if len(data)!=file["bytes"] or digest(data)!=file["sha256"]:
++            raise ValueError("Source drift: "+file["file"])
++        p.parent.mkdir(parents=True,exist_ok=True)
++        p.write_bytes(data)
++    if len(data)!=file["bytes"] or digest(data)!=file["sha256"] or hashlib.md5(data).hexdigest()!=file["md5"]:
++        raise ValueError("Pinned cache check failed: "+file["file"])
++    return data
++
++def pack(doc, files):
++    if doc["asset"].get("version")!="2.0" or len(doc["buffers"])!=1 or doc.get("extensionsRequired"):
++        raise ValueError("Unsupported glTF source container")
++    buf=doc["buffers"][0]
++    raw=files[str(safe_relative(buf.pop("uri")))]
++    if len(raw)!=buf["byteLength"]:
++        raise ValueError("Geometry buffer differs from source")
++    data=bytearray(raw)
++    for image in doc.get("images",[]):
++        name=str(safe_relative(image.pop("uri")))
++        if image.get("mimeType") not in ("image/jpeg","image/png"):
++            raise ValueError("Unsupported image format")
++        blob=files[name]
++        data.extend(b"\0"*((-len(data))%4))
++        offset=len(data)
++        data.extend(blob)
++        image["bufferView"]=len(doc["bufferViews"])
++        doc["bufferViews"].append({"buffer":0,"byteOffset":offset,"byteLength":len(blob)})
++    buf["byteLength"]=len(data)
++    json_chunk=json.dumps(doc,separators=(",", ":")).encode("utf-8")
++    json_chunk+=b" "*((-len(json_chunk))%4)
++    data.extend(b"\0"*((-len(data))%4))
++    total=12+8+len(json_chunk)+8+len(data)
++    return struct.pack("<4sII",b"glTF",2,total)+struct.pack("<II",len(json_chunk),0x4E4F534A)+json_chunk+struct.pack("<II",len(data),0x004E4942)+data
++
++TYRE_TAG = "LS-4B89632273"
++TYRE_POLICY = {
++    "id":"nukees-flat-tyre-r001",
++    "source_packed_sha256":"1c8761858fa991bc0a3019633179f0230fbfe85b9eed24579fa8e511ea0f4831",
++    "approved_derived_sha256":"94ff1c3ab2a04cc72a4d463bbe17ae05a2a561060ef9dc8a98bfe7f4626eae75",
++}
++
++def _parts(raw):
++    if len(raw)<28:
++        raise ValueError("Truncated packed GLB")
++    magic,ver,total,n,jtyp=struct.unpack_from("<4sIIII",raw,0)
++    if (magic,ver,total,jtyp)!=(b"glTF",2,len(raw),0x4E4F534A) or n%4 or 28+n>len(raw):
++        raise ValueError("Unexpected packed GLB header")
++    bn,btyp=struct.unpack_from("<II",raw,20+n)
++    if btyp!=0x004E4942 or bn%4 or 28+n+bn!=len(raw):
++        raise ValueError("Unexpected packed GLB binary chunk")
++    return json.loads(raw[20:20+n]),bytes(raw[28+n:])
++
++def apply_approved_art_orientation(asset, raw):
++    """No transform for normal assets; only exact pinned tyre policy is permitted."""
++    tag=asset["ls_tag"]
++    if {"rotation","translation","scale","matrix","transform","art_transform","wrapper","nodes","orientation"}.intersection(asset):
++        raise ValueError("Arbitrary per-asset geometry/transform fields are forbidden")
++    if "art_orientation_policy" not in asset:
++        if tag==TYRE_TAG:
++            raise ValueError("Exact tyre orientation policy is required")
++        return raw # unchanged bytes, no serialization for jug/PCB
++    if tag!=TYRE_TAG or asset["art_orientation_policy"]!=TYRE_POLICY:
++        raise ValueError("Unknown or altered art orientation policy")
++    if (asset.get("provider_id")!="polyhaven:old_tyre"
++        or asset.get("asset_tag")!="prop.rubber"
++        or asset.get("license")!="CC0-1.0"
++        or asset.get("target_path")!="src/assets/archive/LS-4B89632273.glb"
++        or asset.get("bindings")!=["content/zones/nukees.json:rubber"]
++        or asset.get("derived_sha256")!=TYRE_POLICY["approved_derived_sha256"]):
++        raise ValueError("Art orientation record does not match exact approved tyre slot")
++    if digest(raw)!=TYRE_POLICY["source_packed_sha256"]:
++        raise ValueError("Tyre packed source digest drift")
++    doc,binary=_parts(raw)
++    if (doc.get("scene",0)!=0 or len(doc.get("scenes",[]))!=1
++        or doc["scenes"][0].get("nodes")!=[0]
++        or doc.get("nodes")!=[{"mesh":0,"name":"old_tyre"}]
++        or len(doc.get("meshes",[]))!=1
++        or doc.get("skins") or doc.get("animations")):
++        raise ValueError("Tyre source node/single scene structure differs")
++    # Same exact append-and-repoint operation as native reviewed derivative.
++    # No scale, matrix, source node edit, or geometry/texture mutation.
++    q=math.sqrt(.5)
++    wrapper={"name":"Nukees_flat_tyre_art_orientation","children":[0],
++             "rotation":[q,0,0,q],"translation":[0,.082237,0]}
++    doc["nodes"].append(wrapper)
++    doc["scenes"][0]["nodes"]=[1]
++    chunk=json.dumps(doc,separators=(",",":")).encode("utf-8")
++    chunk+=b" "*((-len(chunk))%4)
++    total=28+len(chunk)+len(binary)
++    candidate=(struct.pack("<4sII",b"glTF",2,total)
++               +struct.pack("<II",len(chunk),0x4E4F534A)+chunk
++               +struct.pack("<II",len(binary),0x004E4942)+binary)
++    # Independent structural round trip, not sole digest reliance.
++    original,original_bin=_parts(raw)
++    after,after_bin=_parts(candidate)
++    if (original_bin!=after_bin or after["nodes"][-1]!=wrapper
++        or after["scenes"][0]["nodes"]!=[1]):
++        raise ValueError("Tyre orientation output changed source payload")
++    after["nodes"].pop()
++    after["scenes"][0]["nodes"]=[0]
++    if after!=original:
++        raise ValueError("Unexpected JSON change beyond approved orientation wrapper")
++    if digest(candidate)!=TYRE_POLICY["approved_derived_sha256"]:
++        raise ValueError("Approved tyre derivative digest drift")
++    return candidate
++
++def main():
++    ap=argparse.ArgumentParser()
++    ap.add_argument("tag", help="Exact approved manifest tag")
++    ap.add_argument("--cache",type=pathlib.Path,help="Existing verified source cache, optional")
++    args=ap.parse_args()
++    asset=next((a for a in json.loads(MANIFEST.read_text())["assets"] if a["ls_tag"]==args.tag),None)
++    if not asset or asset["license"]!="CC0-1.0":
++        raise ValueError("No approved exact CC0 asset record")
++    check_asset(asset, ROOT) # no shared filename may replace mixed or unreviewed placements
++    if sum(x["bytes"] for x in asset["source_files"])>MAX_TOTAL:
++        raise ValueError("Source byte budget exceeded")
++    cache=args.cache or ROOT/".cache/world-intake"/args.tag
++    files={f["file"]:acquire(cache,f) for f in asset["source_files"]}
++    glb=pack(json.loads(files[asset["source_gltf"]]),files)
++    glb=apply_approved_art_orientation(asset,glb)
++    sha=digest(glb)
++    if asset.get("derived_sha256") and sha!=asset["derived_sha256"]:
++        raise ValueError("Derived GLB digest drift")
++    destination=ROOT/safe_relative(asset["target_path"])
++    if destination.exists() and digest(destination.read_bytes())!=sha:
++        raise FileExistsError(f"Existing model differs; preserve it: {destination}")
++    destination.parent.mkdir(parents=True,exist_ok=True)
++    if not destination.exists():
++        destination.write_bytes(glb)
++    print(json.dumps({"tag":args.tag,"bytes":len(glb),"sha256":sha,"model":str(destination.relative_to(ROOT))}))
++
++if __name__=="__main__":
++    main()
+diff --git a/tools/asset-pipeline/validate_world_tagged_glb.py b/tools/asset-pipeline/validate_world_tagged_glb.py
+new file mode 100644
+index 0000000..3fc52a5
+--- /dev/null
++++ b/tools/asset-pipeline/validate_world_tagged_glb.py
+@@ -0,0 +1,31 @@
++import hashlib,json,pathlib,struct,sys
++p=pathlib.Path(sys.argv[1]); expected=sys.argv[2]
++assert p.is_file() and not p.is_symlink() and p.stat().st_size<=64*1024*1024
++d=p.read_bytes();assert hashlib.sha256(d).hexdigest()==expected
++magic,v,total,n,kind=struct.unpack_from("<5I",d)
++assert (magic,v,total,kind)==(0x46546c67,2,len(d),0x4e4f534a)
++assert n%4==0 and n+28<=len(d)
++j=json.loads(d[20:20+n]); bn,bkind=struct.unpack_from("<2I",d,20+n)
++assert bkind==0x004e4942 and 28+n+bn==len(d) and bn%4==0
++assert len(j["buffers"])==1 and "uri" not in j["buffers"][0]
++assert 0<=bn-j["buffers"][0]["byteLength"]<=3
++assert not j.get("skins") and not j.get("animations") and not j.get("cameras"),"non-static visual content"
++safe={"KHR_texture_transform","KHR_materials_specular","KHR_materials_ior","KHR_materials_emissive_strength","KHR_materials_transmission","KHR_materials_volume","KHR_materials_clearcoat","KHR_materials_unlit"}
++assert set(j.get("extensionsUsed",[])+j.get("extensionsRequired",[]))<=safe,"unsupported compression/extensions"
++for i in j.get("images",[]):
++    assert "bufferView" in i and "uri" not in i and i.get("mimeType") in ("image/png","image/jpeg"),"external/unsupported image"
++for b in j["bufferViews"]:
++    assert b["buffer"]==0 and not b.get("extensions")
++    assert 0<=b.get("byteOffset",0)<=b.get("byteOffset",0)+b["byteLength"]<=j["buffers"][0]["byteLength"]
++for x in j.get("nodes",[]):
++    assert not x.get("extensions"),"nonstandard scene node"
++assert j.get("meshes") and j.get("nodes")
++tris=0
++for node in j["nodes"]:
++    if "mesh" not in node:continue
++    for pr in j["meshes"][node["mesh"]]["primitives"]:
++        assert pr.get("mode",4)==4 and "POSITION" in pr["attributes"]
++        cnt=j["accessors"][pr.get("indices",pr["attributes"]["POSITION"])]["count"]
++        assert cnt%3==0;tris+=cnt//3
++assert 0<tris<=50000,"isolated prop source triangle cap"
++print(json.dumps({"status":"PASS_RAW_GLTF2_ONLY","sha256":expected,"bytes":len(d),"source_instance_triangles":tris,"meshes":len(j["meshes"]),"images":len(j.get("images",[])),"native_import":False}))
+diff --git a/tools/asset-pipeline/verified_world_intake.json b/tools/asset-pipeline/verified_world_intake.json
+new file mode 100644
+index 0000000..4dc1eff
+--- /dev/null
++++ b/tools/asset-pipeline/verified_world_intake.json
+@@ -0,0 +1,251 @@
++{
++  "schema_version": 1,
++  "source_repo_base": "1b92afb401eab9857e9d62eb2d7bcc8b113b961e",
++  "assets": [
++    {
++      "ls_tag": "LS-6112B4C1B4",
++      "provider_id": "polyhaven:plastic_bottle_gallon",
++      "creator": "Rahul Chaudhary",
++      "license": "CC0-1.0",
++      "license_url": "https://polyhaven.com/license",
++      "source_url": "https://polyhaven.com/a/plastic_bottle_gallon",
++      "source_api": "https://api.polyhaven.com/files/plastic_bottle_gallon",
++      "resolution": "1k",
++      "source_gltf": "plastic_bottle_gallon_1k.gltf",
++      "target_path": "src/assets/archive/LS-6112B4C1B4.glb",
++      "fallback_size_m": [
++        0.17,
++        0.3,
++        0.17
++      ],
++      "bindings": [
++        "content/zones/belton.json:water_07",
++        "content/zones/mart.json:water_09"
++      ],
++      "source_files": [
++        {
++          "file": "plastic_bottle_gallon_1k.gltf",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_bottle_gallon/plastic_bottle_gallon_1k.gltf",
++          "bytes": 2868,
++          "md5": "a420cbcc75b865e4a0c4f5ee1e4ce684",
++          "sha256": "1be99f87a6cb9e32917920a5ba4446e6ae83ef69433275b2eda95e8f887108a3"
++        },
++        {
++          "file": "textures/plastic_bottle_gallon_arm_1k.jpg",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_bottle_gallon/plastic_bottle_gallon_arm_1k.jpg",
++          "bytes": 343990,
++          "md5": "8d1149d4c332907ccaf2fda0a4d343c0",
++          "sha256": "9586b0b81719f6a97213f59682822331e77dbf5291b29869413ee526b18403d4"
++        },
++        {
++          "file": "textures/plastic_bottle_gallon_diff_1k.jpg",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_bottle_gallon/plastic_bottle_gallon_diff_1k.jpg",
++          "bytes": 317396,
++          "md5": "e3655eb80c6bce520865a4f4a2b37bd9",
++          "sha256": "b763c4dd071baf9aa319eb3a94e8045614fa7f52404fda9e61c660164f8444f2"
++        },
++        {
++          "file": "textures/plastic_bottle_gallon_nor_gl_1k.jpg",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_bottle_gallon/plastic_bottle_gallon_nor_gl_1k.jpg",
++          "bytes": 407414,
++          "md5": "9c8b20cae8a297d617ba3ec64ddb6209",
++          "sha256": "8cefc29b47a68200fa9c8b4330a6c76a9c21153d0e5e95ef45a4c45793d110a6"
++        },
++        {
++          "file": "plastic_bottle_gallon.bin",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/plastic_bottle_gallon/plastic_bottle_gallon.bin",
++          "bytes": 313632,
++          "md5": "6c2ca21c091dade524b0ea318ce0a8da",
++          "sha256": "b1b6177d5f54389102442aeaef488364a685d0c2320aa8911abce9b7c97a15a8"
++        }
++      ],
++      "derived_sha256": "7bc2d66669883938606a29c165760f409232f7c8cde566d33db42ef56d811bce",
++      "derived_bytes": 1384260,
++      "source_planning_size_m": [
++        0.17,
++        0.3,
++        0.17
++      ],
++      "candidate_fallback_size_m": [
++        0.176,
++        0.275,
++        0.131
++      ],
++      "actual_native_size_m": [
++        0.166280388832092,
++        0.274492740631104,
++        0.12635126709938
++      ],
++      "actual_native_triangles": 13728,
++      "texture_sizes_px": [
++        [
++          1024,
++          1024
++        ],
++        [
++          1024,
++          1024
++        ],
++        [
++          1024,
++          1024
++        ]
++      ],
++      "native_fit_status": "PASS_NATIVE_LOCAL_IMPORT_COLLIDER_FIT_ONLY",
++      "source_planning_fit_status": "HOLD_depth_mismatch_0.0436487347",
++      "production_adoption": false,
++      "asset_tag": "prop.water"
++    },
++    {
++      "ls_tag": "LS-7E904C6F73",
++      "provider_id": "polyhaven:circuit_board",
++      "creator": "Benny Weimer",
++      "license": "CC0-1.0",
++      "license_url": "https://polyhaven.com/license",
++      "source_url": "https://polyhaven.com/a/circuit_board",
++      "source_api": "https://api.polyhaven.com/files/circuit_board",
++      "resolution": "1k",
++      "source_gltf": "circuit_board_1k.gltf",
++      "target_path": "src/assets/archive/LS-7E904C6F73.glb",
++      "asset_tag": "prop.circuitry",
++      "source_planning_size_m": [
++        0.42,
++        0.3,
++        0.4
++      ],
++      "candidate_fallback_size_m": [
++        0.414,
++        0.073,
++        0.398
++      ],
++      "actual_native_size_m": [
++        0.403505861759186,
++        0.0782958939671516,
++        0.397384434938431
++      ],
++      "actual_native_triangles": 14430,
++      "derived_bytes": 4142884,
++      "derived_sha256": "012f9fa7d520661d7c12f5e337eee1fa9ed4f110a737a9c8297075816c711ca0",
++      "bindings": [
++        "content/zones/comanche_peak.json:circuitry_06"
++      ],
++      "source_files": [
++        {
++          "file": "circuit_board_1k.gltf",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/circuit_board/circuit_board_1k.gltf",
++          "bytes": 4682,
++          "md5": "843c41f2c60018c22c8226dbb2f576f7",
++          "sha256": "ecba88dcee1fbb42564b5f5fd6a1924af3c9fa7e6bf4f4d1c22dd2fa593b71eb"
++        },
++        {
++          "file": "textures/circuit_board_nor_gl_1k.jpg",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/circuit_board/circuit_board_nor_gl_1k.jpg",
++          "bytes": 853499,
++          "md5": "4bd51f1630a546dc54e212325c08c6f6",
++          "sha256": "eeb181c69783c68e255f13294a98f63f720b43a10ca5065fc476491363057831"
++        },
++        {
++          "file": "textures/circuit_board_diff_1k.jpg",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/circuit_board/circuit_board_diff_1k.jpg",
++          "bytes": 855935,
++          "md5": "0fe13f1bc5ff853f4b7dd98a23db02d4",
++          "sha256": "c0481417d7cb35b5d6f2376a93ec8c7b609499b5f57a34d28e090e3ab9094544"
++        },
++        {
++          "file": "textures/circuit_board_arm_1k.jpg",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/circuit_board/circuit_board_arm_1k.jpg",
++          "bytes": 903261,
++          "md5": "62c30cacf27cffa18e54dd85d4d8ccfc",
++          "sha256": "f6f1b9136f52dd83e37632b5458649766f7ad4b3ff4e968f70ed26361af01dc5"
++        },
++        {
++          "file": "circuit_board.bin",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/circuit_board/circuit_board.bin",
++          "bytes": 671316,
++          "md5": "3c80df445a368bf4a93207473a49c181",
++          "sha256": "66b45f7311906705cef1625085fa8413818e145773be3560bf8cee26cb5d4108"
++        }
++      ],
++      "native_fit_status": "PASS_NATIVE_LOCAL_IMPORT_COLLIDER_FIT_ONLY",
++      "source_planning_fit_status": "HOLD_height_mismatch",
++      "production_adoption": false
++    },
++    {
++      "ls_tag": "LS-4B89632273",
++      "provider_id": "polyhaven:old_tyre",
++      "creator": "MP",
++      "license": "CC0-1.0",
++      "license_url": "https://polyhaven.com/license",
++      "source_url": "https://polyhaven.com/a/old_tyre",
++      "source_api": "https://api.polyhaven.com/files/old_tyre",
++      "resolution": "1k",
++      "source_gltf": "old_tyre_1k.gltf",
++      "target_path": "src/assets/archive/LS-4B89632273.glb",
++      "asset_tag": "prop.rubber",
++      "source_planning_size_m": [
++        0.7,
++        0.25,
++        0.7
++      ],
++      "candidate_fallback_size_m": [
++        0.6,
++        0.165,
++        0.6
++      ],
++      "derived_bytes": 2236356,
++      "derived_sha256": "94ff1c3ab2a04cc72a4d463bbe17ae05a2a561060ef9dc8a98bfe7f4626eae75",
++      "bindings": [
++        "content/zones/nukees.json:rubber"
++      ],
++      "source_files": [
++        {
++          "file": "old_tyre_1k.gltf",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/old_tyre/old_tyre_1k.gltf",
++          "bytes": 2734,
++          "md5": "e29d7aee130a850f2224ac0dd103617b",
++          "sha256": "ba7b417eb3dc747c356ac3cd1f125754755684eb664737a9f1fc9e490c0b766e"
++        },
++        {
++          "file": "textures/old_tyre_diff_1k.jpg",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_tyre/old_tyre_diff_1k.jpg",
++          "bytes": 650708,
++          "md5": "f52b712b8373b1d1a7c46702613f76cb",
++          "sha256": "0e34ce658c0844c0c94022233226d495930d514c917a5fa15ffee4760567439e"
++        },
++        {
++          "file": "textures/old_tyre_arm_1k.jpg",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_tyre/old_tyre_arm_1k.jpg",
++          "bytes": 776823,
++          "md5": "c9256d0d7cac005512cba4744ab29ab4",
++          "sha256": "3bcf192f5b99a7a574f9e21e75927043e6726c601a5da15e3210a31db05e12d4"
++        },
++        {
++          "file": "old_tyre.bin",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/old_tyre/old_tyre.bin",
++          "bytes": 84160,
++          "md5": "e29bd9703ad64da8883d8389b0cfb797",
++          "sha256": "659e7982c2de92ca1d13194c97bf112b6dec22d91daecc88e3912d37ce1b7252"
++        },
++        {
++          "file": "textures/old_tyre_nor_gl_1k.jpg",
++          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_tyre/old_tyre_nor_gl_1k.jpg",
++          "bytes": 722778,
++          "md5": "e5eb6dd2cf7a8e80813bbc1bc21a6d3d",
++          "sha256": "34b716e140408985ddbab7d4bf1d8d430edf834cd2fd4639d82b14cb393fa73e"
++        }
++      ],
++      "actual_native_size_m": [
++        0.600000023841858,
++        0.16499999165535,
++        0.600000023841858
++      ],
++      "actual_native_triangles": 2880,
++      "art_orientation_policy": {
++        "id": "nukees-flat-tyre-r001",
++        "source_packed_sha256": "1c8761858fa991bc0a3019633179f0230fbfe85b9eed24579fa8e511ea0f4831",
++        "approved_derived_sha256": "94ff1c3ab2a04cc72a4d463bbe17ae05a2a561060ef9dc8a98bfe7f4626eae75"
++      },
++      "source_repo_base": "d925eb85976056b99fc70094672e9a4437d3874f"
++    }
++  ]
++}
+diff --git a/tools/asset-pipeline/verify_world_tagged_asset.gd b/tools/asset-pipeline/verify_world_tagged_asset.gd
+new file mode 100644
+index 0000000..d38b0df
+--- /dev/null
++++ b/tools/asset-pipeline/verify_world_tagged_asset.gd
+@@ -0,0 +1,223 @@
++extends SceneTree
++
++var source_path := ""
++var expected := Vector3.ZERO
++var tag := ""
++const AXIS_TOL := Vector3(.02,.03,.02) # provisional 10% planning tolerance, minimum 2 cm; no scaling.
++const FOOT_TOL := .02
++const CENTER_TOL := .02
++const TRIANGLE_CAP := 50000
++const RESOLVER = preload("res://src/world/asset_tag_resolver.gd")
++var failures: Array[String] = []
++var report: Dictionary = {}
++var output_path := ""
++
++func _initialize() -> void:
++	call_deferred("_run")
++
++func claim(ok: bool, text: String) -> void:
++	if not ok:
++		failures.append(text)
++
++func _json(path: String) -> Variant:
++	var file := FileAccess.open(path,FileAccess.READ)
++	if file == null:
++		return null
++	return JSON.parse_string(file.get_as_text())
++
++func _item(path: String, id: String) -> Dictionary:
++	var zone: Variant = _json(path)
++	if not zone is Dictionary:
++		return {}
++	for item: Dictionary in zone.get("objects",[]):
++		if item.get("id")==id:
++			return item
++	return {}
++
++func xyz(v: Vector3) -> Array:
++	return [v.x,v.y,v.z]
++
++func _bound(nodes: Array[Node]) -> Dictionary:
++	var merged := AABB()
++	var has_box := false
++	var faces := 0
++	var instance_count := 0
++	var surface_count := 0
++	var materials := {}
++	var texture_receipts := {}
++	for node: Node in nodes:
++		claim(node.get_script()==null,"imported script: "+str(node.name))
++		claim(node is Node3D,"non-Node3D imported node "+str(node.name))
++		claim(not (node is CollisionObject3D or node is CollisionShape3D or node is CollisionPolygon3D or node is NavigationRegion3D or node is Skeleton3D or node is AnimationPlayer or node is Camera3D or node is Light3D or node is AudioStreamPlayer3D or node is GPUParticles3D or node is CPUParticles3D),"non-visual static node "+str(node.name))
++		if not node is MeshInstance3D:
++			continue
++		var mesh_node := node as MeshInstance3D
++		claim(mesh_node.mesh!=null,"null imported mesh")
++		if mesh_node.mesh==null:
++			continue
++		instance_count+=1
++		mesh_node.force_update_transform()
++		var box: AABB=mesh_node.global_transform*mesh_node.get_aabb()
++		merged=merged.merge(box) if has_box else box
++		has_box=true
++		var mesh: Mesh=mesh_node.mesh
++		for surface: int in range(mesh.get_surface_count()):
++			surface_count+=1
++			claim(mesh.surface_get_primitive_type(surface)==Mesh.PRIMITIVE_TRIANGLES,"nontriangle imported surface")
++			var arrays: Array=mesh.surface_get_arrays(surface)
++			if arrays.size()<=Mesh.ARRAY_INDEX or arrays[Mesh.ARRAY_VERTEX]==null:
++				claim(false,"missing vertex arrays")
++				continue
++			var vertices: int=arrays[Mesh.ARRAY_VERTEX].size()
++			var indices: Variant=arrays[Mesh.ARRAY_INDEX]
++			var count: int=vertices if indices==null or indices.size()==0 else indices.size()
++			claim(count%3==0,"invalid triangle array count")
++			faces+=int(count/3)
++			var mat: Material=mesh_node.get_active_material(surface)
++			claim(mat is BaseMaterial3D,"expected native standard/ORM visual material")
++			if not mat is BaseMaterial3D:
++				continue
++			var key := str(mat.get_instance_id())
++			if materials.has(key):
++				continue
++			materials[key]={"name":mat.resource_name,"class":mat.get_class()}
++			for info: Dictionary in mat.get_property_list():
++				if info.type!=TYPE_OBJECT:
++					continue
++				var value: Variant=mat.get(info.name)
++				if not value is Texture2D:
++					continue
++				var tex := value as Texture2D
++				var tk:=str(tex.get_instance_id())
++				var dims:=Vector2i(tex.get_width(),tex.get_height())
++				claim(dims.x>0 and dims.y>0 and dims.x<=2048 and dims.y<=2048,"texture dimension exceeds 2K or invalid: "+str(dims))
++				if not texture_receipts.has(tk):
++					var decoded: Image=tex.get_image()
++					claim(decoded!=null and not decoded.is_empty(),"native texture data decode unavailable")
++					if decoded!=null and not decoded.is_empty():
++						claim(decoded.get_size()==dims,"decoded texture dimension differs")
++					texture_receipts[tk]={"name":tex.resource_name,"class":tex.get_class(),"pixels":[dims.x,dims.y],"decoded":decoded!=null and not decoded.is_empty(),"bindings":[]}
++				texture_receipts[tk].bindings.append({"material":mat.resource_name,"property":str(info.name)})
++	claim(has_box and instance_count>0 and faces>0 and faces<=TRIANGLE_CAP,"invalid or excessive imported geometry")
++	return {"min":xyz(merged.position),"max":xyz(merged.end),"size":xyz(merged.size),"center":xyz(merged.get_center()),"triangles":faces,
++		"mesh_instances":instance_count,"surfaces":surface_count,"materials":materials.values(),"textures":texture_receipts.values()}
++
++func _descendants(n: Node, result: Array[Node]) -> void:
++	result.append(n)
++	for child: Node in n.get_children():
++		_descendants(child,result)
++
++func _collision(body: Node3D) -> Dictionary:
++	claim(body is StaticBody3D,"resolver must preserve StaticBody3D")
++	var c: Array[Node]=body.find_children("*","CollisionShape3D",true,false)
++	claim(c.size()==1,"resolver must have one collider")
++	if c.size()!=1:
++		return {}
++	var hit := c[0] as CollisionShape3D
++	claim(hit.shape is BoxShape3D,"collider must remain original BoxShape3D")
++	if not hit.shape is BoxShape3D:
++		return {}
++	var shape := hit.shape as BoxShape3D
++	claim(shape.size.is_equal_approx(expected) and hit.position.is_equal_approx(Vector3(0,expected.y*.5,0)),"fallback collider size/center changed")
++	claim(body.scale.is_equal_approx(Vector3.ONE) and is_zero_approx(body.rotation.y),"authored body pose changed")
++	return {"type":"BoxShape3D","size":xyz(shape.size),"position":xyz(hit.position),"scale":xyz(body.scale),"yaw":body.rotation.y}
++
++func _finish() -> void:
++	report["failures"]=failures
++	report["status"]="PASS_NATIVE_LOCAL_IMPORT_COLLIDER_FIT_ONLY" if failures.is_empty() else "HOLD"
++	report["production_adoption"]=false
++	report["actual_visual_screenshot"]=false
++	var file:=FileAccess.open(output_path,FileAccess.WRITE)
++	if file!=null:
++		file.store_string(JSON.stringify(report,"  "))
++	print(JSON.stringify(report,"  "))
++	quit(0 if failures.is_empty() and file!=null else 2)
++
++func _run() -> void:
++	var args:=OS.get_cmdline_user_args()
++	if args.size()!=2:
++		push_error("expected verified asset LS tag and isolated report path")
++		quit(2)
++		return
++	tag=args[0]
++	output_path=args[1]
++	var intake: Variant=_json("res://tools/asset-pipeline/verified_world_intake.json")
++	if not intake is Dictionary:
++		push_error("verified intake manifest missing")
++		quit(2)
++		return
++	var asset: Dictionary={}
++	for entry in intake.get("assets",[]):
++		if entry.ls_tag==tag:
++			asset=entry
++			break
++	if asset.is_empty() or asset.get("license")!="CC0-1.0":
++		push_error("unknown verified CC0 tag")
++		quit(2)
++		return
++	var dim: Array=asset.candidate_fallback_size_m
++	expected=Vector3(dim[0],dim[1],dim[2])
++	source_path="res://"+String(asset.target_path).trim_prefix("src/")
++	var approved_sha: String=asset.derived_sha256
++	report={"engine":Engine.get_version_info(),"source_sha256":approved_sha,"slot":tag,"fallback_dimensions_m":xyz(expected),"max_axis_error_m":xyz(AXIS_TOL),"no_auto_scale":true,"instances":[]}
++	claim(str(Engine.get_version_info().get("major"))=="4" and str(Engine.get_version_info().get("minor"))=="6","Godot 4.6 required")
++	claim(FileAccess.get_sha256(source_path)==approved_sha,"local asset SHA mismatch")
++	claim(ResourceLoader.exists(source_path,"PackedScene"),"resource not imported as PackedScene")
++	var manifest: Variant=_json("res://content/assets/archive_manifest.json")
++	claim(manifest is Dictionary,"manifest absent")
++	if not manifest is Dictionary or not failures.is_empty():
++		_finish()
++		return
++	var ref: Dictionary=manifest.get("references",{}).get(tag,{})
++	claim(ref.get("tier")=="C" and ref.get("provider_id")==asset.provider_id,"archive reference mismatch")
++	for binding: String in asset.bindings:
++		var pair: PackedStringArray=binding.split(":")
++		claim(pair.size()==2,"invalid exact binding")
++		if pair.size()!=2:
++			continue
++		var instance_id: String=pair[0].get_file().get_basename()+"_"+pair[1]
++		var item:=_item("res://"+pair[0],pair[1])
++		claim(not item.is_empty(),"exact zone item missing")
++		if item.is_empty():
++			continue
++		claim(item.get("instance_id")==instance_id and item.get("ls_tag")==tag and item.get("asset_tag")==asset.asset_tag and item.get("mesh_path")==source_path and item.get("collision")=="static_box","source zone tag mismatch")
++		var fg: Dictionary=item.get("fallback_greybox",{})
++		claim(fg.get("size")==dim and fg.get("bottom_at_local_y0")==true,"source fallback mismatch")
++		var pose: Dictionary=item.get("transform",{})
++		var sc: Array=pose.get("scale",[])
++		claim(absf(float(pose.get("rot_y",999.0)))<.0001 and sc.size()==3 and Vector3(float(sc[0]),float(sc[1]),float(sc[2])).is_equal_approx(Vector3.ONE),"source orientation or scale mismatch")
++		var off = RESOLVER.new(manifest)
++		off.mounted.clear() # isolated fallback control only, no real source change.
++		var baseline: Node3D=off.create(item)
++		root.add_child(baseline)
++		var baseline_collider:=_collision(baseline)
++		claim(baseline.get_meta("placeholder_pending")==true and baseline.get_meta("resolved_path")=="","fallback source failed")
++		var baseline_bound:=baseline.get_node("VisualRoot").get_child(0) as MeshInstance3D
++		claim(baseline_bound!=null and baseline_bound.get_aabb().size.is_equal_approx(expected),"original fallback mesh dimension changed")
++		baseline.free()
++		var on = RESOLVER.new(manifest)
++		claim(on.lookup(item)==source_path,"resolver did not select intended exact local asset")
++		var candidate: Node3D=on.create(item)
++		root.add_child(candidate)
++		var candidate_collider:=_collision(candidate)
++		claim(candidate_collider==baseline_collider,"candidate collider differs from exact source fallback")
++		claim(candidate.get_meta("placeholder_pending")==false and candidate.get_meta("resolved_path")==source_path,"tag resolver did not attach source path")
++		var vis:=candidate.get_node("VisualRoot") as Node3D
++		claim(vis.get_child_count()==1 and vis.transform==Transform3D.IDENTITY,"non-original VisualRoot transform or child count")
++		var nodes: Array[Node]=[]
++		_descendants(vis,nodes)
++		var result:=_bound(nodes)
++		var d:=Vector3(result.size[0],result.size[1],result.size[2])
++		var center:=Vector3(result.center[0],result.center[1],result.center[2])
++		var e: Vector3=(d-expected).abs()
++		claim(e.x<=AXIS_TOL.x and e.y<=AXIS_TOL.y and e.z<=AXIS_TOL.z,"source visual dimensions don't fit original fallback; HOLD without scaling")
++		claim(absf(result.min[1])<=FOOT_TOL,"source feet/origin offset exceeds 2 cm")
++		claim(absf(center.x)<=CENTER_TOL and absf(center.z)<=CENTER_TOL,"source horizontal origin off center")
++		result["axis_error_m"]=xyz(e)
++		result["instance_id"]=instance_id
++		result["candidate_collider"]=candidate_collider
++		result["baseline_collider"]=baseline_collider
++		report.instances.append(result)
++		candidate.free()
++	claim(FileAccess.get_sha256(source_path)==approved_sha,"source file changed")
++	_finish()

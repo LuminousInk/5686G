@@ -1,0 +1,179 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+PASS Godot 4.6
+PASS Jolt
+PASS JSON assembly
+PASS lighting
+PASS breach marker
+PASS DepotYard
+PASS Locomotive6
+PASS Shed9
+PASS Ticket
+PASS SaveCot
+PASS SupplyLocker
+PASS settled at grade
+PASS eye height
+PASS walk
+PASS normalized sprint
+PASS jump
+PASS no double jump
+PASS land
+PASS east service lane clear
+PASS 35 cm step
+PASS wall blocks movement
+PASS look and pitch clamp
+PASS pause clears motion
+PASS resume
+PASS isolated core stub
+PASS isolated core stub
+PASS isolated core stub
+PASS Gate 0 | archive bindings reach live weapon, audio and yard
+PASS Sidings UV2
+PASS RollingStock UV2
+PASS Services UV2
+PASS Bluffs UV2
+PASS Rocks UV2
+PASS Yucca UV2
+PASS RoundhouseBays outside open turntable
+PASS Roof outside open turntable
+PASS Shed9 outside open turntable
+PASS Locomotive6 outside open turntable
+PASS BoilerValves outside open turntable
+PASS turntable aligned with engine approach
+PASS open bay with lintel at -39 degrees
+PASS open bay with lintel at -28 degrees
+PASS open bay with lintel at -17 degrees
+PASS open bay with lintel at -6 degrees
+PASS open bay with lintel at 5 degrees
+PASS open bay with lintel at 16 degrees
+PASS open bay with lintel at 27 degrees
+PASS open bay with lintel at 38 degrees
+PASS open bay with lintel at 49 degrees
+PASS single low four-cascade sun
+PASS physical sky and exposure
+PASS bounded eye adaptation
+PASS half-size SSR and ambient occlusion
+PASS localized dust
+PASS DepotYard UV2
+PASS RoundhouseBays UV2
+PASS Rails UV2
+PASS Roof UV2
+PASS TurntableOil UV2
+PASS Locomotive6 UV2
+PASS Shed9 UV2
+PASS brick and wet floor finishes
+PASS 14.7 m locomotive rests on rails
+PASS Steam Loco body, running gear and grille materials
+PASS reflective oil
+PASS camera lamp
+Lighting 1 — Indirect GI Only
+PASS bounce isolation
+Lighting 2 — Direct Sunlight Only
+PASS direct sun isolation
+Lighting 3 — Albedo / Roughness
+PASS inspection shader
+Lighting 0 — Full Hybrid Lighting
+PASS hybrid restored
+PASS 01_roundhouse_skylight_godrays
+PASS 02_roundhouse_doorway_exposure
+PASS 03_turntable_puddle_ssr
+PASS 04_shed9_west_yard
+PASS four unique bookmarks
+PASS Ticket rests on level apron
+PASS SupplyLocker rests on level apron
+PASS SaveCot rests on level apron
+PASS Step rests on level apron
+PASS Shed9 rests on level apron
+PASS 1.80 m proxy at grade
+PASS articulated probe receiver
+PASS 825 probe volume
+PASS warm door probe
+PASS fourteen indirect maps bound
+PASS manifold UV2 and collision
+Lighting 1 — Indirect GI Only
+PASS baked-only inspection
+Lighting 2 — Direct Sunlight Only
+PASS direct mode bypasses maps
+Lighting 3 — Albedo / Roughness
+Lighting 0 — Full Hybrid Lighting
+PASS hybrid map restoration
+PASS brick mip chain
+PASS cast mip chain
+PASS soil mip chain
+PASS iron mip chain
+PASS concrete mip chain
+PASS Ember ray hit
+PASS fire interval
+PASS dummy defeated
+PASS reload from reserve
+PASS food recovery
+PASS locker transfer
+PASS single loot
+PASS atomic inventory
+PASS HUD bound
+PASS Ticket ray and guarded offer
+PASS stock branch
+PASS review before purchase
+PASS buy with caps
+PASS reject debt and overflow
+PASS sell with caps
+PASS accept job
+PASS flag survives reopening
+PASS read locomotive marker
+PASS power restored
+PASS terminal reward once
+PASS aftermath remembers choice
+PASS reject pit, floating and occupied sites
+PASS first-person snap turret
+PASS deduct exactly once
+PASS build both defenses
+PASS reject shortage
+PASS fund the outer defenses
+PASS West water tower turret site
+PASS South crossing turret site
+PASS live overhead map
+PASS one wave, three routes
+PASS simultaneous mutant approaches
+PASS East gantry unobstructed to apron
+PASS West water tower unobstructed to apron
+PASS South crossing unobstructed to apron
+PASS return to first person
+PASS three turrets intercept the ghouls
+PASS wave clear
+PASS write version 1
+PASS reject unknown version atomically
+PASS reject duplicate stacks
+PASS reject duplicate building cells
+PASS reject inconsistent quest flags
+PASS exact transform, inventory, quest and buildings
+PASS magazine ammo and AP restored
+PASS second load identical
+PASS eight live structures after reload
+PASS quest retained without second reward
+PASS no duplicate locker loot after load
+PASS silent SFX hooks
+PASS I-20 metadata gate
+PASS saved progress selects raiders
+PASS wave cannot overwrite checkpoint
+PASS restored turret defeats raider wave
+PASS Gate 1 | collect, scrap six resources, eat, drink and restore
+PASS Gate 2 | level, unlock Lead Slinger, pass Dealer check and restore damage
+PASS Gate 3 | switch, modify, reload, spatial gunshot and restore magazine
+PASS Gate 4 | stagger, collapse, suppression, recover parts and clean up
+PASS Gate 5 | equip, drive, destroy target, exit, repair and restore buggy
+PASS Gate 6 | wire turret and light, defeat assault and restore live power
+PASS Gate 7 | Temple rail junction, terrain, both I-35 termini and bypass
+PASS W0 | mounted corridor, six climate volumes and collision fallback
+Sector publication peak us 3957
+PASS W1 | stream, resolve, climate and unload boneyard region
+Sector publication peak us 10478
+PASS W2 | stream, resolve, climate and unload capitol region
+Sector publication peak us 10478
+PASS W3 | stream, resolve, climate and unload poseidon region
+Sector publication peak us 20008
+PASS W4 | stream, resolve, climate and unload nukees region
+Sector publication peak us 20008
+PASS W5 | stream, resolve, climate and unload robco region
+PASS W6 | discover, restore, travel with buggy and encounter a Deathclaw
+PASS clean runtime log
+RESULT passed=163 failed=0

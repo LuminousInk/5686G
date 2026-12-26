@@ -1,0 +1,24 @@
+PASS exact source packing LS-6112B4C1B4 1384260 7bc2d66669883938606a29c165760f409232f7c8cde566d33db42ef56d811bce
+PASS exact source packing LS-7E904C6F73 4142884 012f9fa7d520661d7c12f5e337eee1fa9ed4f110a737a9c8297075816c711ca0
+PASS exact source packing LS-4B89632273 2236356 94ff1c3ab2a04cc72a4d463bbe17ae05a2a561060ef9dc8a98bfe7f4626eae75
+PASS original binary and unrelated JSON identical
+PASS reject rotation
+PASS reject matrix
+PASS reject scale
+PASS reject transform
+PASS reject wrapper
+PASS reject orientation
+PASS reject missing-policy
+PASS reject policy-id
+PASS reject policy-source_packed_sha256
+PASS reject policy-approved_derived_sha256
+PASS reject policy-extra
+PASS reject record-asset_tag
+PASS reject record-provider_id
+PASS reject record-target_path
+PASS reject record-license
+PASS reject record-bindings
+PASS reject record-derived_sha256
+PASS reject other-tag
+PASS reject wrong-raw
+PASS total rejected policies 19

@@ -1,0 +1,81 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+WARNING: 'res://assets/archive/LS-6112B4C1B4.glb': In external resource #0, invalid UID: 'uid://dch3gqg7yrjg1' - using text path instead: 'res://assets/archive/LS-6112B4C1B4_plastic_bottle_gallon_diff.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1089)
+     GDScript backtrace (most recent call first):
+         [0] create (res://world/asset_tag_resolver.gd:79)
+         [1] place (res://world/corridor_streamer.gd:92)
+         [2] _process (res://world/corridor_streamer.gd:139)
+WARNING: 'res://assets/archive/LS-6112B4C1B4.glb': In external resource #1, invalid UID: 'uid://dp8qxyj0dvvjn' - using text path instead: 'res://assets/archive/LS-6112B4C1B4_plastic_bottle_gallon_rough.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1089)
+     GDScript backtrace (most recent call first):
+         [0] create (res://world/asset_tag_resolver.gd:79)
+         [1] place (res://world/corridor_streamer.gd:92)
+         [2] _process (res://world/corridor_streamer.gd:139)
+WARNING: 'res://assets/archive/LS-6112B4C1B4.glb': In external resource #2, invalid UID: 'uid://bt5hx2l206gwt' - using text path instead: 'res://assets/archive/LS-6112B4C1B4_plastic_bottle_gallon_nor_gl.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1089)
+     GDScript backtrace (most recent call first):
+         [0] create (res://world/asset_tag_resolver.gd:79)
+         [1] place (res://world/corridor_streamer.gd:92)
+         [2] _process (res://world/corridor_streamer.gd:139)
+WARNING: 'res://assets/archive/LS-6112B4C1B4.glb': In external resource #0, invalid UID: 'uid://dch3gqg7yrjg1' - using text path instead: 'res://assets/archive/LS-6112B4C1B4_plastic_bottle_gallon_diff.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1089)
+     GDScript backtrace (most recent call first):
+         [0] create (res://world/asset_tag_resolver.gd:79)
+         [1] place (res://world/corridor_streamer.gd:92)
+         [2] _process (res://world/corridor_streamer.gd:139)
+WARNING: 'res://assets/archive/LS-6112B4C1B4.glb': In external resource #1, invalid UID: 'uid://dp8qxyj0dvvjn' - using text path instead: 'res://assets/archive/LS-6112B4C1B4_plastic_bottle_gallon_rough.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1089)
+     GDScript backtrace (most recent call first):
+         [0] create (res://world/asset_tag_resolver.gd:79)
+         [1] place (res://world/corridor_streamer.gd:92)
+         [2] _process (res://world/corridor_streamer.gd:139)
+WARNING: 'res://assets/archive/LS-6112B4C1B4.glb': In external resource #2, invalid UID: 'uid://bt5hx2l206gwt' - using text path instead: 'res://assets/archive/LS-6112B4C1B4_plastic_bottle_gallon_nor_gl.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1089)
+     GDScript backtrace (most recent call first):
+         [0] create (res://world/asset_tag_resolver.gd:79)
+         [1] place (res://world/corridor_streamer.gd:92)
+         [2] _process (res://world/corridor_streamer.gd:139)
+WARNING: 'res://assets/archive/LS-7E904C6F73.glb': In external resource #0, invalid UID: 'uid://dxhvp1a4l5u1n' - using text path instead: 'res://assets/archive/LS-7E904C6F73_circuit_board_diff.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1089)
+     GDScript backtrace (most recent call first):
+         [0] create (res://world/asset_tag_resolver.gd:79)
+         [1] place (res://world/corridor_streamer.gd:92)
+         [2] _process (res://world/corridor_streamer.gd:139)
+WARNING: 'res://assets/archive/LS-7E904C6F73.glb': In external resource #1, invalid UID: 'uid://bwsrf7cbvucq1' - using text path instead: 'res://assets/archive/LS-7E904C6F73_circuit_board_metal-circuit_board_rough.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1089)
+     GDScript backtrace (most recent call first):
+         [0] create (res://world/asset_tag_resolver.gd:79)
+         [1] place (res://world/corridor_streamer.gd:92)
+         [2] _process (res://world/corridor_streamer.gd:139)
+WARNING: 'res://assets/archive/LS-7E904C6F73.glb': In external resource #2, invalid UID: 'uid://dok0005m7vjav' - using text path instead: 'res://assets/archive/LS-7E904C6F73_circuit_board_nor_gl.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1089)
+     GDScript backtrace (most recent call first):
+         [0] create (res://world/asset_tag_resolver.gd:79)
+         [1] place (res://world/corridor_streamer.gd:92)
+         [2] _process (res://world/corridor_streamer.gd:139)
+WARNING: 'res://assets/archive/LS-7E904C6F73.glb': In external resource #3, invalid UID: 'uid://bxyabsnwm2ec3' - using text path instead: 'res://assets/archive/LS-7E904C6F73_circuit_board_diff-circuit_board_alpha.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1089)
+     GDScript backtrace (most recent call first):
+         [0] create (res://world/asset_tag_resolver.gd:79)
+         [1] place (res://world/corridor_streamer.gd:92)
+         [2] _process (res://world/corridor_streamer.gd:139)
+WARNING: 'res://assets/archive/LS-4B89632273.glb': In external resource #0, invalid UID: 'uid://bowo52cospe2q' - using text path instead: 'res://assets/archive/LS-4B89632273_old_tyre_diff.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1089)
+     GDScript backtrace (most recent call first):
+         [0] create (res://world/asset_tag_resolver.gd:79)
+         [1] place (res://world/corridor_streamer.gd:92)
+         [2] _process (res://world/corridor_streamer.gd:139)
+WARNING: 'res://assets/archive/LS-4B89632273.glb': In external resource #1, invalid UID: 'uid://ci4ed72vyi4gj' - using text path instead: 'res://assets/archive/LS-4B89632273_old_tyre_rough.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1089)
+     GDScript backtrace (most recent call first):
+         [0] create (res://world/asset_tag_resolver.gd:79)
+         [1] place (res://world/corridor_streamer.gd:92)
+         [2] _process (res://world/corridor_streamer.gd:139)
+WARNING: 'res://assets/archive/LS-4B89632273.glb': In external resource #2, invalid UID: 'uid://b6ut2848x6dfo' - using text path instead: 'res://assets/archive/LS-4B89632273_old_tyre_nor_gl.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1089)
+     GDScript backtrace (most recent call first):
+         [0] create (res://world/asset_tag_resolver.gd:79)
+         [1] place (res://world/corridor_streamer.gd:92)
+         [2] _process (res://world/corridor_streamer.gd:139)
+SALVAGE_WITNESS [{"absent_after_revisit":true,"collected":true,"delta":1,"focus":"Salvage water","id":"belton_water_07","ok":true,"once":true,"resolved":true,"saved_id":true},{"absent_after_revisit":true,"collected":true,"delta":1,"focus":"Salvage water","id":"mart_water_09","ok":true,"once":true,"resolved":true,"saved_id":true},{"absent_after_revisit":true,"collected":true,"delta":1,"focus":"Salvage circuitry","id":"comanche_peak_circuitry_06","ok":true,"once":true,"resolved":true,"saved_id":true},{"absent_after_revisit":true,"collected":true,"delta":1,"focus":"Salvage rubber","id":"nukees_rubber","ok":true,"once":true,"resolved":true,"saved_id":true}]
