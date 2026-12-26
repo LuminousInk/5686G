@@ -1,16 +1,16 @@
 # Overnight operations log
 
 ## Morning Wake-Up Dashboard
-1. Last check: 2026-12-26 07:33 PT, heartbeat 19.
-2. Repository: `LuminousInk/5686G`; protected refs checked read-only.
+1. Final check: 2026-12-26 07:58 PT, heartbeat 20/20; overnight shift completed.
+2. Repository: `LuminousInk/5686G`; protected refs checked read-only throughout.
 3. Codex Phase 4 implementation `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`, unchanged.
-4. Last verified commit 01:33:19 PT; CI job 160552843022 139 passed/0 failed. Formal checkpoint still 4 (138).
-5. **STALL ALERT:** >60 minutes since last verified Codex commit (360m21s at tick). CI remains SUCCESS 51928802208; actual live activity unknown.
+4. Last verified commit 01:33:19 PT; CI job 160552843022 139 passed/0 failed; formal checkpoint4 (138). Neither proves new Gate1.
+5. **STALL ALERT:** 385m21s since last verified commit; CI SUCCESS 51928802208; actual live activity unknown.
 6. Integration base unchanged `8ca9b678811185fa15982b29477734e5bf824d69`.
-7. No new contract; six-resource draft HOLD until Gate1 behavior confirmed.
-8. Unit 19: Active Ragdoll v0.5.0 exact release verified; current visual fallback has no skeleton, actual 4.6/Jolt native HOLD.
-9. PR [#10](https://github.com/LuminousInk/5686G/pull/10) green, junk merge held; QA [#12](https://github.com/LuminousInk/5686G/pull/12) green; [masterplan #11](https://github.com/LuminousInk/5686G/pull/11) docs only. Assets not opened; no merges.
-10. Next: recheck Codex checkpoint; Gate1 mapping and exact shortlist HOLD. QA independently reviewable; integration order data (once compatible) → assets (once ready) → QA, or QA separately with human review. No automatic merges.
+7. PR [#10 data](https://github.com/LuminousInk/5686G/pull/10) CI green 51927625493, semantic HOLD for six-resource economy; no speculative remap.
+8. PR [#12 QA](https://github.com/LuminousInk/5686G/pull/12) CI green 51933064422, independently reviewable; [#11 masterplan](https://github.com/LuminousInk/5686G/pull/11) docs only. Exact original asset shortlist absent; assets PR not opened.
+9. Gate2/3/4 source prerequisites documented: dialogue syntax, camera authority, spatial audio drift, console dev boundary, LimboAI native load, authored ragdoll skeleton. No addon install, protected writes, merges or binary commits.
+10. Recommended next: confirm actual Gate1 loop (loot→scrap→consume→save/reload; six resources, caps/ammo separate); QA can be reviewed independently; data (after Gate1 alignment) → assets (after authorized source and validation) → QA if reviewed together. Overnight schedule ends; asset monitoring continues separately.
 
 ## Setup — 2026-12-25 23:39 PT
 - Created the logging-only `dot/overnight-ops` branch from the last verified foundation `493f4a87133ff95d286ec2c4a47dfb47f3f9fbf9` because the requested overnight base has not appeared. This does not authorize deriving data PRs from the provisional foundation.
@@ -131,3 +131,9 @@
 - GitHub read-only Codex `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`, base `8ca9b678811185fa15982b29477734e5bf824d69`, formal checkpoint blob1626bc6c20edfb2570a579de379377a9cb82929c and push CI51928802208 SUCCESS unchanged. **STALL ALERT** 360m21s since verified commit, live activity unknown; earlier status prompt applies.
 - Bounded Gate4 addon source check: official [Active Ragdoll v0.5.0](https://github.com/DanilKhmyrov/godot-active-ragdoll/releases/tag/v0.5.0) exact commit dc80ee3e0a3872b22b5439fa9d9c391352406a55, MIT, addon ZIP metadata38.1KB SHA256 d86b20ce940031a2fdaf9ca29388ab19238c092d78a72dd1c32252470849a714 (not downloaded). Tagged README declares Godot4.4+, Jolt/GodotPhysics; release specifically reports tested4.4.1 and4.7.2 Jolt, not4.6-stable. Demo config4.7+Jolt. GDScript EditorPlugin minimal, classes global, upstream demo headless check exists, no actual local run.
 - Exact current actor source lacks Skeleton3D/SkeletonProfileHumanoid/PhysicalBone classes or addon; Visuals.mount accepts any PackedScene Node3D and does not validate humanoid skeleton; primitive CapsuleMesh fallback cannot ragdoll. Tagged create requires Skeleton3D/profile and adds simulator/modifiers; builder silently skips absent named bones. Future Gate4 gate verified authored skeleton/profile role coverage and preserve CharacterBody root/VisualRoot180, IDs/HP/save/cleanup; retain fallback for missing/mismatched skeleton, no mutant replacement. Native Godot4.6-stable/Jolt pose and collider cleanup remains HOLD; no addon installation, binary retrieval, native execution, source/data/PR changes.
+
+## Heartbeat 20 — 2026-12-26 07:58 PT — final morning briefing
+- Read-only exact Codex `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`, base `8ca9b678811185fa15982b29477734e5bf824d69`, formal checkpoint blob1626bc6c20edfb2570a579de379377a9cb82929c unchanged. Actual push CI51928802208 SUCCESS, last recorded139/0; formal checkpoint4 =138. **STALL ALERT** 385m21s since last verified commit; not proof that Codex stopped. Ready-to-paste handoff: "Confirm your latest actual Gate1 acceptance receipt and continue from the exact current head. Six canonical resource counters, caps/ammo separate, loot → scrap → consume food/water → save/reload parity, one lean integration test; preserve mesh fallbacks, coordinate schema/data changes and avoid unrelated addons or map work until assigned gate. Push the checkpoint and exact verify result." No direct contact.
+- Final read-only PR CI check #10 head6677547f1dad75c9da9125af1d1499229f20fa0a run51927625493 SUCCESS; #12 head6f027f29c5c326904667c6407ce47ca5cd964cf7 run51933064422 SUCCESS. Both open and mechanically mergeable at last verified review, no recorded approval; #12 no changed-path overlap or code dependency on #10. #10 original 15 scrap rows/three added waves validated but superseded 13-component taxonomy HOLD. Private six-resource draft validated, not pushed against incompatible runtime. #11 docs-only handoff. No merges or protected writes.
+- Gate2–4 readiness evidence retained in heartbeats14–19. Actual new Gate1 acceptance not verified; next priority that real playable loop. Exact original FALLOUT_ASSET_SHORTLIST.md missing; candidate source slots exist but no assets PR. Later gate addon source findings not permission to install.
+- Final unit: verified all three actual CI statuses above and reconciled morning dashboard against current refs and masterplan. No new project validation run claimed on unchanged source; exact prior results retained per heartbeat. No new code, no binary commits or unapproved source acquisitions. End scheduled overnight shift; independent indefinite asset monitoring remains active.
