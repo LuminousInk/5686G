@@ -58,3 +58,10 @@ The generated resources in src/archive/v0 are optional. The sixth view tests a
 native bench and three PBR swatches separately from the five baseline cameras.
 The runner must pass before accepting the intake. The remaining V0 material and
 mesh categories are outstanding.
+
+### Runner retry after 30c99e0
+
+Run 52000131235 passed the source builder and native import. The corridor renderer
+reported "Process completed with exit code 134." GitHub log storage returned Forbidden.
+Use separate Godot processes per corridor view with two llvmpipe workers and surface
+diagnostics through check annotations. Local verification still passes 156/156.

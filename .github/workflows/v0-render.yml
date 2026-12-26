@@ -15,7 +15,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-24.04
-    timeout-minutes: 65
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -45,13 +45,27 @@ jobs:
       - name: Render five corridor views and relay samples
         env:
           V0_RELAY: '1'
+          ISOLATE_VIEWS: '1'
+          LP_NUM_THREADS: '2'
         run: |
-          bash tools/render_qa.sh world
+          bash tools/render_qa.sh world 2>&1 | tee world.log
+          echo "::notice::$(python -c 'import json; print(json.load(open("artifacts/visuals/world_budget.json"))["peak"])')"
           cat artifacts/visuals/world_budget.json
       - name: Render Roundhouse and verify gameplay
         run: |
-          SKIP_WORLD_CAPTURE=1 bash tools/render_qa.sh
-          bash tools/verify.sh
+          SKIP_WORLD_CAPTURE=1 QA_TIMEOUT=3600s bash tools/render_qa.sh 2>&1 | tee yard.log
+          bash tools/verify.sh 2>&1 | tee verify.log
+      - name: Expose render diagnostics
+        if: failure()
+        run: |
+          for log in import.log world.log yard.log verify.log; do
+            if [ -f "$log" ]; then
+              grep -E 'ERROR|[Aa]bort|[Ss]ignal|[Ff]ailed|[Ff]atal|Settling|GPU format|RESULT|Assertion' "$log" | tail -10 | while IFS= read -r line; do
+                echo "::warning::$line"
+              done
+              tail -4 "$log" | while IFS= read -r line; do echo "::warning::$line"; done
+            fi
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -59,5 +73,5 @@ jobs:
           path: |
             artifacts/visuals/
             artifacts/phase3_budget.json
-            import.log
+            *.log
           retention-days: 7

@@ -193,7 +193,10 @@ func corridor_views(zone: Node, camera: Camera3D) -> bool:
 		"skyline_approach":[road.at_north(13710)+Vector3.UP*9,road.at_north(14000)+Vector3.UP*32,54],
 		"biome_contrast":[bank,Vector3(x-140,waco.y+2,world.relief.channel(x-140,waco)),44],
 	}
+	var selected := OS.get_environment("WORLD_VIEW")
 	for id in views:
+		if selected != "" and selected != id:
+			continue
 		var view: Array = views[id]
 		camera.fov = view[2]
 		camera.position = world.position+view[0]
@@ -206,7 +209,12 @@ func corridor_views(zone: Node, camera: Camera3D) -> bool:
 		await RenderingServer.frame_post_draw
 		if not save_frame(id,scene_counts(zone)):
 			return false
-	if OS.get_environment("V0_RELAY")=="1":
+	if OS.get_environment("V0_RELAY")=="1" and selected in ["","relay_intake"]:
+		if selected == "relay_intake":
+			camera.position = world.position+bank
+			game.player.position = camera.position
+			world.refresh(camera.position)
+			await process_frame
 		var script: String = get_script().resource_path.get_base_dir().path_join("relay_stage.gd")
 		var stage = load(script).new()
 		if not stage.setup(root,camera):

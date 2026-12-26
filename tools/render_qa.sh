@@ -24,8 +24,21 @@ fi
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 # Allow a cold Mesa shader cache to populate once, then reuse the device.
-timeout "${QA_TIMEOUT:-2400s}" xvfb-run -a godot --path src --resolution 1280x720 --audio-driver Dummy \
-    --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- "$@" 2>&1 | tee "$log"
+render() {
+    timeout "${QA_TIMEOUT:-2400s}" xvfb-run -a godot --path src --resolution 1280x720 --audio-driver Dummy \
+    --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- "$@" 2>&1 | tee -a "$log"
+}
+if [[ ${1:-} == world && ${ISOLATE_VIEWS:-0} == 1 ]]; then
+    views=(highway_hero river_bridge ground_detail skyline_approach biome_contrast)
+    if [[ ${V0_RELAY:-0} == 1 ]]; then views=(relay_intake "${views[@]}"); fi
+    for view in "${views[@]}"; do
+        WORLD_VIEW="$view" render world
+        grep -Fq "$view.png mean=" "$log"
+        if [[ ${GITHUB_ACTIONS:-} == true ]]; then echo "::notice::Captured $view"; fi
+    done
+else
+    render "$@"
+fi
 if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
 grep -qi llvmpipe "$log"
 if [[ ${1:-} == world ]]; then
