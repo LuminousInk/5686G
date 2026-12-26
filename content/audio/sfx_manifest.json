@@ -1,0 +1,359 @@
+{
+  "schema_version": 1,
+  "project": "Ashfall / Lone Star",
+  "status": "SOURCING_SLOTS_ONLY_NO_AUDIO_FILES",
+  "license_checked_utc_date": "2026-12-26",
+  "music": {
+    "policy": "No music specified, fetched, generated or embedded.",
+    "assets": []
+  },
+  "mix": {
+    "units": "dBFS proposed starting clip gains; pitch multiplier",
+    "master_peak_target_dbfs": -3,
+    "bus_names": [
+      "Foley",
+      "CombatCue",
+      "UI",
+      "Ambience"
+    ],
+    "muting": "Each proposed bus can be muted independently; essential status remains visible.",
+    "randomization": "Select variant deterministically from presentation event ID and skip prior variant when available; do not change simulation outcomes. Pitch is audio-only.",
+    "missing_asset": "Silence and explicit unresolved diagnostic; never substitute an unverified recording",
+    "loop": "Only optional locomotive ambience may loop; use short crossfade and stop on actual state exit, pause or scene cleanup.",
+    "voice_policy": "bounded presentation playback; prioritize local player/essential confirmation; suppress duplicate event IDs"
+  },
+  "providers": {
+    "cc0": {
+      "license_id": "CC0-1.0",
+      "terms_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "status": "terms_verified_asset_not_selected",
+      "conditions": "Verify creator actually applied CC0; retain provenance and third-party rights checks."
+    },
+    "sonniss_gdc": {
+      "license_id": "LicenseRef-Sonniss-GameAudioGDC-2.0",
+      "terms_url": "https://sonniss.com/gdc-bundle-license/",
+      "catalog_url": "https://gdc.sonniss.com/",
+      "effective_date": "2026-08-27",
+      "status": "terms_verified_asset_not_selected",
+      "conditions": "Finished game synchronization permitted; no standalone sound distribution, sublicensing or AI training/development. Do not commit raw licensed files to a public repo. License version at acquisition governs."
+    },
+    "freesound": {
+      "license_id": "CC0-1.0 or CC-BY-4.0 (per-asset check required)",
+      "terms_url": "https://freesound.org/help/faq/",
+      "status": "platform_terms_verified_asset_not_selected",
+      "conditions": "Verify exact sound page, creator, license and rights; attribution required for CC-BY. Reject NC, unknown and copyrighted music or recognizable game recordings. No bulk download or AI training."
+    }
+  },
+  "assets": [
+    {
+      "id": "footstep.concrete",
+      "bus": "Foley",
+      "search_query": "dry concrete footsteps",
+      "variant_count": 6,
+      "gain_db": -17,
+      "pitch_scale": [
+        0.94,
+        1.06
+      ],
+      "max_voices": 4,
+      "cooldown_ms": 110,
+      "space": "3d",
+      "playback": "one_shot",
+      "status": "UNRESOLVED_NO_FILE",
+      "source_candidates": [
+        "cc0",
+        "sonniss_gdc",
+        "freesound"
+      ],
+      "asset": {
+        "source_url": null,
+        "creator": null,
+        "license_id": null,
+        "license_url": null,
+        "license_version_or_date": null,
+        "attribution": null,
+        "sha256": null,
+        "local_path": null
+      }
+    },
+    {
+      "id": "footstep.caliche",
+      "bus": "Foley",
+      "search_query": "dry crunchy gravel/caliche footfalls",
+      "variant_count": 6,
+      "gain_db": -18,
+      "pitch_scale": [
+        0.93,
+        1.07
+      ],
+      "max_voices": 4,
+      "cooldown_ms": 110,
+      "space": "3d",
+      "playback": "one_shot",
+      "status": "UNRESOLVED_NO_FILE",
+      "source_candidates": [
+        "cc0",
+        "sonniss_gdc",
+        "freesound"
+      ],
+      "asset": {
+        "source_url": null,
+        "creator": null,
+        "license_id": null,
+        "license_url": null,
+        "license_version_or_date": null,
+        "attribution": null,
+        "sha256": null,
+        "local_path": null
+      }
+    },
+    {
+      "id": "footstep.metal",
+      "bus": "Foley",
+      "search_query": "hollow steel surface footfalls",
+      "variant_count": 6,
+      "gain_db": -19,
+      "pitch_scale": [
+        0.95,
+        1.05
+      ],
+      "max_voices": 4,
+      "cooldown_ms": 110,
+      "space": "3d",
+      "playback": "one_shot",
+      "status": "UNRESOLVED_NO_FILE",
+      "source_candidates": [
+        "cc0",
+        "sonniss_gdc",
+        "freesound"
+      ],
+      "asset": {
+        "source_url": null,
+        "creator": null,
+        "license_id": null,
+        "license_url": null,
+        "license_version_or_date": null,
+        "attribution": null,
+        "sha256": null,
+        "local_path": null
+      }
+    },
+    {
+      "id": "combat.gunshot",
+      "bus": "CombatCue",
+      "search_query": "abstract fictional action game shot cue; not a real firearm recording",
+      "variant_count": 4,
+      "gain_db": -15,
+      "pitch_scale": [
+        0.96,
+        1.04
+      ],
+      "max_voices": 4,
+      "cooldown_ms": 100,
+      "space": "3d",
+      "playback": "one_shot",
+      "status": "UNRESOLVED_NO_FILE",
+      "source_candidates": [
+        "cc0",
+        "sonniss_gdc",
+        "freesound"
+      ],
+      "asset": {
+        "source_url": null,
+        "creator": null,
+        "license_id": null,
+        "license_url": null,
+        "license_version_or_date": null,
+        "attribution": null,
+        "sha256": null,
+        "local_path": null
+      }
+    },
+    {
+      "id": "combat.reload",
+      "bus": "CombatCue",
+      "search_query": "fictional equipment reset UI/foley click",
+      "variant_count": 3,
+      "gain_db": -20,
+      "pitch_scale": [
+        0.98,
+        1.02
+      ],
+      "max_voices": 2,
+      "cooldown_ms": 160,
+      "space": "3d",
+      "playback": "one_shot",
+      "status": "UNRESOLVED_NO_FILE",
+      "source_candidates": [
+        "cc0",
+        "sonniss_gdc",
+        "freesound"
+      ],
+      "asset": {
+        "source_url": null,
+        "creator": null,
+        "license_id": null,
+        "license_url": null,
+        "license_version_or_date": null,
+        "attribution": null,
+        "sha256": null,
+        "local_path": null
+      }
+    },
+    {
+      "id": "combat.hit_confirm",
+      "bus": "UI",
+      "search_query": "abstract short impact confirmation; no sampled game sound",
+      "variant_count": 3,
+      "gain_db": -20,
+      "pitch_scale": [
+        0.98,
+        1.02
+      ],
+      "max_voices": 1,
+      "cooldown_ms": 100,
+      "space": "2d",
+      "playback": "one_shot",
+      "status": "UNRESOLVED_NO_FILE",
+      "source_candidates": [
+        "cc0",
+        "sonniss_gdc",
+        "freesound"
+      ],
+      "asset": {
+        "source_url": null,
+        "creator": null,
+        "license_id": null,
+        "license_url": null,
+        "license_version_or_date": null,
+        "attribution": null,
+        "sha256": null,
+        "local_path": null
+      }
+    },
+    {
+      "id": "combat.turret_spinup",
+      "bus": "CombatCue",
+      "search_query": "fictional mechanical rising whir feedback",
+      "variant_count": 3,
+      "gain_db": -22,
+      "pitch_scale": [
+        0.98,
+        1.02
+      ],
+      "max_voices": 2,
+      "cooldown_ms": 200,
+      "space": "3d",
+      "playback": "one_shot",
+      "status": "UNRESOLVED_NO_FILE",
+      "source_candidates": [
+        "cc0",
+        "sonniss_gdc",
+        "freesound"
+      ],
+      "asset": {
+        "source_url": null,
+        "creator": null,
+        "license_id": null,
+        "license_url": null,
+        "license_version_or_date": null,
+        "attribution": null,
+        "sha256": null,
+        "local_path": null
+      }
+    },
+    {
+      "id": "trade.cap",
+      "bus": "UI",
+      "search_query": "dry small metal token clink",
+      "variant_count": 4,
+      "gain_db": -19,
+      "pitch_scale": [
+        0.95,
+        1.05
+      ],
+      "max_voices": 2,
+      "cooldown_ms": 120,
+      "space": "2d",
+      "playback": "one_shot",
+      "status": "UNRESOLVED_NO_FILE",
+      "source_candidates": [
+        "cc0",
+        "sonniss_gdc",
+        "freesound"
+      ],
+      "asset": {
+        "source_url": null,
+        "creator": null,
+        "license_id": null,
+        "license_url": null,
+        "license_version_or_date": null,
+        "attribution": null,
+        "sha256": null,
+        "local_path": null
+      }
+    },
+    {
+      "id": "build.snap",
+      "bus": "UI",
+      "search_query": "short neutral construction placement click",
+      "variant_count": 3,
+      "gain_db": -20,
+      "pitch_scale": [
+        0.98,
+        1.02
+      ],
+      "max_voices": 1,
+      "cooldown_ms": 100,
+      "space": "2d",
+      "playback": "one_shot",
+      "status": "UNRESOLVED_NO_FILE",
+      "source_candidates": [
+        "cc0",
+        "sonniss_gdc",
+        "freesound"
+      ],
+      "asset": {
+        "source_url": null,
+        "creator": null,
+        "license_id": null,
+        "license_url": null,
+        "license_version_or_date": null,
+        "attribution": null,
+        "sha256": null,
+        "local_path": null
+      }
+    },
+    {
+      "id": "locomotive.no6.steam_hiss",
+      "bus": "Ambience",
+      "search_query": "generic steam release hiss; fictional locomotive No. 6 by event",
+      "variant_count": 3,
+      "gain_db": -25,
+      "pitch_scale": [
+        0.98,
+        1.02
+      ],
+      "max_voices": 1,
+      "cooldown_ms": 300,
+      "space": "3d",
+      "playback": "loop_optional",
+      "status": "UNRESOLVED_NO_FILE",
+      "source_candidates": [
+        "cc0",
+        "sonniss_gdc",
+        "freesound"
+      ],
+      "asset": {
+        "source_url": null,
+        "creator": null,
+        "license_id": null,
+        "license_url": null,
+        "license_version_or_date": null,
+        "attribution": null,
+        "sha256": null,
+        "local_path": null
+      }
+    }
+  ]
+}
