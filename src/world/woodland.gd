@@ -17,6 +17,8 @@ func build(site, parent: Node3D, cell: int, span: float) -> void:
 	relief = site.zone.relief
 	rng.seed = 22370+cell
 	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if cell>=26:
+		return
 	var prairie := smoothstep(12,21,cell)
 	# Broad, irregular stands alternate with clearings. Favor the western hills.
 	for i in int(lerpf(28,12,prairie)):

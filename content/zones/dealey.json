@@ -6,9 +6,9 @@
     -6619
   ],
   "vehicle_spawn": [
-    0,
-    0.95,
-    40
+    -10,
+    0.92,
+    30
   ],
   "hooks": [
     "The Ironhide Horde",

@@ -34,7 +34,7 @@ render() {
     --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- "$@" 2>&1 | tee -a "$log"
 }
 if [[ ${1:-} == world && ${ISOLATE_VIEWS:-0} == 1 ]]; then
-    views=(highway_hero river_bridge ground_detail skyline_approach biome_contrast)
+    views=(highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey)
     if [[ ${V0_RELAY:-0} == 1 ]]; then views=(relay_intake "${views[@]}"); fi
     for view in "${views[@]}"; do
         echo "Starting $view"
@@ -49,7 +49,7 @@ fi
 if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
 grep -qi llvmpipe "$log"
 if [[ ${1:-} == world ]]; then
-    for shot in highway_hero river_bridge ground_detail skyline_approach biome_contrast; do
+    for shot in highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey; do
         grep -Fq "$shot.png mean=" "$log"
         test -s "$QA_DIR/$shot.png"
     done

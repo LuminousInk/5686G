@@ -703,6 +703,50 @@
     "npc/ironhide": {
       "kind": "prop",
       "mesh_path": "res://archive/npc/ironhide.glb"
+    },
+    "npc/feral_ghoul": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/feral_ghoul.glb"
+    },
+    "npc/deathclaw": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/deathclaw.glb"
+    },
+    "npc/glowing_one": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/glowing_one.glb"
+    },
+    "npc/ranger": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/ranger.glb"
+    },
+    "npc/cleric": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/cleric.glb"
+    },
+    "npc/sister": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/sister.glb"
+    },
+    "npc/merchant": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/merchant.glb"
+    },
+    "vehicle/comanche_buggy": {
+      "kind": "prop",
+      "mesh_path": "res://archive/vehicle/comanche_buggy.glb"
+    },
+    "npc/bos_recon": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/bos_recon.glb"
+    },
+    "prop/wood_scrap": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/wood_scrap.glb"
+    },
+    "prop/rubber": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/rubber.glb"
     }
   },
   "references": {

@@ -5,6 +5,9 @@ var catalog := {}
 var xp := 0
 var perks := []
 var discovered := false
+var beacons := ["boneyard"]
+var salvaged := []
+var corridor_seed := 1836
 
 
 func setup(records: Array) -> void:
@@ -43,11 +46,27 @@ func max_hp() -> int:
 
 
 func snapshot() -> Dictionary:
-	return {"xp":xp,"level":level(),"perks":perks.duplicate(),"discovered":discovered}
+	return {"xp":xp,"level":level(),"perks":perks.duplicate(),"discovered":discovered,
+		"beacons":beacons.duplicate(),"salvaged":salvaged.duplicate(),"corridor_seed":corridor_seed}
 
 
 func restore(record) -> bool:
-	if not SaveManager.exact(record,["xp","level","perks","discovered"]) or not SaveManager.integer(record.xp,0,1000000):
+	if not record is Dictionary:
+		return false
+	record = record.duplicate()
+	record.merge({"beacons":["boneyard"],"salvaged":[],"corridor_seed":1836})
+	if not SaveManager.integer(record.corridor_seed,0,2147483647):
+		return false
+	for list in [record.beacons,record.salvaged]:
+		if not list is Array or list.size()>512:
+			return false
+		for key in list:
+			if not key is String or list.count(key)>1:
+				return false
+	beacons = record.beacons.duplicate()
+	salvaged = record.salvaged.duplicate()
+	corridor_seed = int(record.corridor_seed)
+	if not SaveManager.exact(record,["xp","level","perks","discovered","beacons","salvaged","corridor_seed"]) or not SaveManager.integer(record.xp,0,1000000):
 		return false
 	xp = int(record.xp)
 	if not record.discovered is bool or record.level!=level() or not record.perks is Array:

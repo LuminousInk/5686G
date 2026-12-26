@@ -6,9 +6,9 @@
     1914
   ],
   "vehicle_spawn": [
-    0,
-    0.95,
-    -9
+    -5,
+    0.92,
+    20
   ],
   "hooks": [
     "Wattz Consumer Electronics",

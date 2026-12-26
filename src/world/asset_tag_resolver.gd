@@ -4,6 +4,8 @@ var slots: Dictionary
 var references: Dictionary
 var sequence := 0
 var mounted := {}
+var meshes := {}
+var shapes := {}
 var materials := {}
 var inventory := {}
 
@@ -28,6 +30,8 @@ func scan(folder: String) -> void:
 
 
 func lookup(item: Dictionary) -> String:
+	if mounted.is_empty() and item.mesh_path.begins_with("res://assets/archive/"):
+		return ""
 	var code: String = item.get("ls_tag","")
 	var local := "res://assets/archive/"+code+".glb" if references.has(code) else ""
 	for path: String in [item.mesh_path,local,slots.get(item.archive_key,{}).get("mesh_path",""),
@@ -81,9 +85,11 @@ func create(item: Dictionary) -> Node3D:
 	body.set_meta("label",data.label)
 	if path=="":
 		var mesh := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = size
-		mesh.mesh = box
+		if not meshes.has(size):
+			var box := BoxMesh.new()
+			box.size = size
+			meshes[size] = box
+		mesh.mesh = meshes[size]
 		mesh.position.y = size.y*.5
 		if not materials.has(data.color):
 			var mat := StandardMaterial3D.new()
@@ -97,10 +103,12 @@ func create(item: Dictionary) -> Node3D:
 		part.visibility_range_end_margin = 24
 	if item.collision!="none":
 		var hit := CollisionShape3D.new()
-		var shape := BoxShape3D.new()
-		shape.size = size
+		if not shapes.has(size):
+			var shape := BoxShape3D.new()
+			shape.size = size
+			shapes[size] = shape
 		hit.position.y = size.y*.5
-		hit.shape = shape
+		hit.shape = shapes[size]
 		body.add_child(hit)
 	var pose: Dictionary = item.get("transform",{})
 	body.rotation.y = deg_to_rad(pose.get("rot_y",0))
@@ -129,3 +137,18 @@ func bind_existing(body: Node3D, key: String, code: String, size: Vector3) -> vo
 	pivot.position.y = -size.y*.5
 	body.add_child(pivot)
 	pivot.add_child(model.instantiate())
+
+
+func equip_actor(actor: CharacterBody3D, spec_data: Dictionary) -> void:
+	var shell := create(spec_data)
+	var visual := shell.get_node("VisualRoot")
+	shell.remove_child(visual)
+	actor.add_child(visual)
+	visual.set_meta("profile",SkeletonProfileHumanoid.new())
+	for key in shell.get_meta_list():
+		actor.set_meta(key,shell.get_meta(key))
+	var hit := actor.get_child(0) as CollisionShape3D
+	var box := shell.get_child(0) as CollisionShape3D
+	hit.shape = box.shape
+	hit.position = box.position
+	shell.free()

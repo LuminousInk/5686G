@@ -5,10 +5,8 @@ from pathlib import Path
 
 def inputs():
     digest = sha256()
-    for root in ("assets/materials", "src", "content/zones"):
+    for root in ("assets/materials", "src", "content/zones", "content/assets"):
         for path in sorted(Path(root).rglob("*")):
-            if root == "content/zones" and not (path.name.startswith("roundhouse") or path.name=="i35_corridor.json"):
-                continue
             if not path.is_file() or ".godot" in path.parts or "tests" in path.parts:
                 continue
             if path.suffix in {".uid",".import"}:

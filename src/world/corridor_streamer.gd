@@ -11,6 +11,8 @@ var world
 var resolver
 var peak_us := 0
 var failed := false
+var pending: Node3D
+var sector := ""
 
 
 func setup(owner_world) -> void:
@@ -48,6 +50,8 @@ func read_zone(id: String) -> Dictionary:
 
 
 func _exit_tree() -> void:
+	if pending:
+		pending.free()
 	for thread in jobs.values():
 		thread.wait_to_finish()
 
@@ -82,9 +86,15 @@ func start_sector(id: String, data: Dictionary) -> void:
 
 
 func place(id: String, entry: Dictionary) -> void:
+	var resource: String = entry.asset_tag.get_slice(".",1)
+	if entry.instance_id in world.game.progress.salvaged:
+		return
 	var part: Node3D = resolver.create(entry)
+	if resource in ["metal_scrap","wood_scrap","food","water","rubber","circuitry"]:
+		part.set_meta("resource_id",resource)
 	part.position = location(id,entry.transform.pos)-loaded[id].position
-	loaded[id].add_child(part)
+	pending = part
+	sector = id
 	if entry.asset_tag.begins_with("npc.") or entry.get("sign",false):
 		var label := Label3D.new()
 		label.text = entry.fallback_greybox.label
@@ -102,9 +112,17 @@ func place(id: String, entry: Dictionary) -> void:
 
 
 func _process(_delta: float) -> void:
-	if jobs.is_empty() and building.is_empty():
+	if jobs.is_empty() and building.is_empty() and pending==null:
 		return
 	var start := Time.get_ticks_usec()
+	if pending:
+		if building.has(sector):
+			loaded[sector].add_child(pending)
+			if building[sector].is_empty():
+				building.erase(sector)
+		else:
+			pending.free()
+		pending = null
 	for id in jobs.keys():
 		if jobs[id].is_alive():
 			continue
@@ -120,7 +138,28 @@ func _process(_delta: float) -> void:
 		while not entries.is_empty() and Time.get_ticks_usec()-start<SLICE_US-1300 and done<1:
 			place(id,entries.pop_back())
 			done += 1
-		if entries.is_empty():
+		if entries.is_empty() and not pending:
 			building.erase(id)
 		break
 	peak_us = maxi(peak_us,Time.get_ticks_usec()-start)
+
+func salvage(part: Node) -> bool:
+	if not part or not part.has_meta("resource_id"):
+		return false
+	var key: String = part.get_meta("instance_id")
+	if key in world.game.progress.salvaged or not world.game.bag.exchange({part.get_meta("resource_id"):1}):
+		return false
+	world.game.progress.salvaged.append(key)
+	part.queue_free()
+	return true
+
+
+func clear() -> void:
+	if pending:
+		pending.free()
+		pending = null
+	for node in loaded.values():
+		node.queue_free()
+	loaded.clear()
+	building.clear()
+	wanted.clear()

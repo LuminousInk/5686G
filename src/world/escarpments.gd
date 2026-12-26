@@ -96,6 +96,8 @@ func stone(p: Vector3, radius: float, rise: float, cliff: bool) -> void:
 	var relief = landscape.zone.relief
 	var local: Vector3 = p-relief.depot
 	var extent := radius*1.65
+	if landscape.reserved(p,extent):
+		return
 	if maxf(absf(local.x),absf(local.z))<extent+122 or absf(p.x)+extent>2500:
 		return
 	for river in relief.crossings:

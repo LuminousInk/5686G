@@ -46,6 +46,9 @@ for path in files:
     if relative.parent == Path("zones") and path.stem in by_id:
         validator = sector_schema
         data = read(path)
+        meta = next(r for r in sectors if r["id"]==path.stem)
+        if any(meta[k]!=data[k] for k in ("vehicle_spawn","title")):
+            raise ValueError("Travel marker differs from sector")
         keys = [item["id"] for item in data["objects"]]
         if data["id"]!=path.stem or by_id[path.stem]!=data["xz"] or len(keys)!=len(set(keys)):
             raise ValueError(f"Invalid sector index or duplicate object in {relative}")

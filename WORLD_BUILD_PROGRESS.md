@@ -44,3 +44,27 @@ Nuk-ee’s Atomic Travel Plaza (120 pumps, 18.288 m sign), Fort Worth Stockyards
 RobCo Dome and Dealey Crater with Reunion Tower, the Crucible, corporate vault, Hephaestus and CALIX. Total sector publication peak reached 5,124 µs during the cumulative tour. W6 telemetry work remains.
 
 21 POIs, 0 resolved and 149 pending unique location and roadside tags. verify.sh exited 0, 162 passed and no script errors.
+
+## W6 · 1b92afb → Living corridor
+
+All 21 POIs have discovery beacons and VehicleSpawn markers. Approach within 250 m, open N, then right-click a discovered gold ring. Discovery, salvage IDs and the campaign seed persist across saves. Eight seeded patrol routes use moving proxies. Nearby nests activate threats, including a Deathclaw at Paluxy. The W6 test follows discovery through save restoration, travel, vehicle arrival, encounter activation and map hit testing.
+
+0 resolved and 161 pending unique tags including runtime encounters. See [the binding report](docs/PENDING_ASSET_TAGS.md). The seven world cameras include the Nuk-ee’s pump court and Dealey storm. The bridge shot reads dry, while the bank view shows water. These are blockouts.
+
+Sector JSON loads on worker threads. Mesh and collision resources are reused, with one object prepared per tick and attachment deferred to the next tick. The 2 ms slice is a target. Individual engine operations cannot be preempted and legacy terrain and road generation still run synchronously.
+
+| Gate | Published commit | Passing tests |
+|---|---|---:|
+| W0 | 5bda123 | 157 |
+| W1 | cd39b65 | 158 |
+| W2 | 8d2c651 | 159 |
+| W3 | 5fd96f5 | 160 |
+| W4 | 42fa837 | 161 |
+| W5 | 1b92afb | 162 |
+| W6 | git log -1 --grep='^W6:' | 163 |
+
+W6 verification on Godot 4.6 Forward+ with Vulkan llvmpipe
+
+- bash tools/render_qa.sh exited 0. All 12 gameplay and seven world frames passed. World peaks were 313 draws, 1,185,209 reported primitives and 2,315,237,003 estimated bytes including reserve. See artifacts/world_budget.json. No physical Arc A750 was available.
+- bash tools/verify.sh exited 0 with 163 passes, 0 failures. Both logs had zero SCRIPT ERROR, ERROR: or Parse Error lines.
+- The final headless sector tour peaked at 2,464 µs, missing the 2,000 µs ceiling by 464 µs. Earlier runs also exceeded the target. Stopping with the timing issue open under the retry cap.

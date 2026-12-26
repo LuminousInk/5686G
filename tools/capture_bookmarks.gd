@@ -193,6 +193,10 @@ func corridor_views(zone: Node, camera: Camera3D) -> bool:
 		"skyline_approach":[road.at_north(13710)+Vector3.UP*9,road.at_north(14000)+Vector3.UP*32,54],
 		"biome_contrast":[bank,Vector3(x-140,waco.y+2,world.relief.channel(x-140,waco)),44],
 	}
+	for pose in [["nukees",Vector3(-9,56,74),Vector3(78,2,-10)],
+			["dealey",Vector3(1,74,135),Vector3(74,34,-27)]]:
+		var base: Vector3 = world.sectors.location(pose[0],[0,0,0])-world.position
+		views[pose[0]] = [base+pose[1],base+pose[2],51]
 	var selected := OS.get_environment("WORLD_VIEW")
 	for id in views:
 		if selected != "" and selected != id:
@@ -203,6 +207,16 @@ func corridor_views(zone: Node, camera: Camera3D) -> bool:
 		camera.look_at(world.position+view[1])
 		game.player.position = camera.position
 		world.refresh(camera.position)
+		world.director.update(camera.position,5)
+		RenderingServer.render_loop_enabled = false
+		for tick in 550:
+			if world.sectors.jobs.is_empty() and world.sectors.building.is_empty():
+				break
+			await process_frame
+		RenderingServer.render_loop_enabled = true
+		if world.sectors.failed or not world.sectors.building.is_empty() or not world.sectors.jobs.is_empty():
+			push_error("Unsettled sector "+id)
+			return false
 		print("Settling ",id)
 		for frame in 16:
 			await process_frame

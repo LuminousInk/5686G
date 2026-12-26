@@ -115,7 +115,18 @@ func build(root: Node3D, entry: Dictionary) -> void:
 		sign_at(root,roads[0].at_north(-roads[1].samples[0].z-100),"I-35   ↖      SH 130   ↗")
 
 
+func reserved(point: Vector3, margin: float) -> bool:
+	var at := Vector2(point.x+zone.position.x,point.z+zone.position.z)
+	for site in zone.plan.sectors:
+		var radius := 205.0 if site.id in ["nukees","cota","wattz","dealey","poseidon"] else 97.0
+		if at.distance_squared_to(Vector2(site.xz[0],site.xz[1]))<pow(radius+margin,2):
+			return true
+	return false
+
+
 func excluded(point: Vector3, margin := 0.0) -> bool:
+	if reserved(point,margin):
+		return true
 	point.y = 0
 	for road in roads:
 		if not road.nearby(point,maxf(5,margin)):

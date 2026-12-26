@@ -124,7 +124,7 @@ func _draw() -> void:
 			marker(project(enemy.position),ATTACK,5)
 	marker(project(game.player.position),PAPER,4)
 	caption(project(Vector3(65,0,33)),"DALLAS   →",PAPER,14)
-	caption(project(Vector3(-56,0,42)),"SAN ANTONIO   ↙",PAPER,14)
+	caption(project(Vector3(-56,0,42)),"SAN ANTONE   ↙",PAPER,14)
 	caption(Vector2(144,33),"TEMPLE    /    DEFENSE",AMBER,17)
 	caption(Vector2(view.x-144,33),"V   Start wave      M   Return",PAPER)
 	caption(Vector2(92,view.y-32),"→   Approach",ATTACK)

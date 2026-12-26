@@ -3,6 +3,7 @@ extends Node3D
 const Highway = preload("res://world/highway.gd")
 const Ground = preload("res://world/caliche.gd")
 var atlas := preload("res://world/texas_map.gd").new()
+var encounters := preload("res://world/encounter_director.gd").new()
 var resolver
 var director := preload("res://world/biome_director.gd").new()
 var sectors := preload("res://world/corridor_streamer.gd").new()
@@ -40,6 +41,9 @@ func _ready() -> void:
 		road.build(plan[id],16 if id=="i35" else 10,relief)
 		add_child(road)
 		roads.append(road)
+	game.progress.corridor_seed = randi() & 0x7fffffff
+	add_child(encounters)
+	encounters.setup(self)
 	var layer := CanvasLayer.new()
 	layer.layer = 20
 	add_child(layer)
@@ -190,3 +194,34 @@ func _physics_process(_delta: float) -> void:
 	var at: Vector3 = game.car.position if game.car.driving else game.player.position
 	refresh(at)
 	director.update(at,_delta)
+	if active:
+		encounters.update(at,_delta)
+		if game.car.driving:
+			discover(at)
+
+
+func discover(at: Vector3) -> void:
+	for entry in plan.sectors:
+		if not entry.id in game.progress.beacons and Vector2(at.x,at.z).distance_to(Vector2(entry.xz[0],entry.xz[1]))<=250:
+			game.progress.beacons.append(entry.id)
+			game.notify("Discovered   ·   "+entry.title)
+
+
+func travel(id: String) -> bool:
+	if not id in game.progress.beacons or not sectors.catalog.has(id) or game.hp<=0 or game.yard.defense.active:
+		return false
+	var row: Dictionary = sectors.catalog[id]
+	var spawn: Vector3 = sectors.location(id,row.vehicle_spawn)
+	if sectors.loaded.has(id):
+		spawn = sectors.loaded[id].get_node("VehicleSpawn").global_position
+	refresh(spawn)
+	game.car.drive(Vector2.ZERO)
+	game.car.linear_velocity = Vector3.ZERO
+	game.car.angular_velocity = Vector3.ZERO
+	game.car.rotation = Vector3.ZERO
+	game.car.position = spawn
+	game.car.sleeping = false
+	game.player.velocity = Vector3.ZERO
+	game.player.position = spawn if game.car.driving else sectors.location(id,[row.vehicle_spawn[0]+3,.5,row.vehicle_spawn[2]])
+	game.notify(row.title)
+	return true

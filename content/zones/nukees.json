@@ -6,9 +6,9 @@
     -3533
   ],
   "vehicle_spawn": [
-    0,
-    0.95,
-    25
+    -5,
+    0.92,
+    20
   ],
   "hooks": [
     "Asphalt Comanches",
@@ -4475,6 +4475,40 @@
       },
       "collision": "static_box",
       "sign": true
+    },
+    {
+      "id": "rubber",
+      "instance_id": "nukees_rubber",
+      "asset_tag": "prop.rubber",
+      "archive_key": "prop/rubber",
+      "mesh_path": "res://assets/archive/LS-4B89632273.glb",
+      "ls_tag": "LS-4B89632273",
+      "tier": "C",
+      "transform": {
+        "pos": [
+          -18,
+          0,
+          17
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "size": [
+          0.7,
+          0.25,
+          0.7
+        ],
+        "color": "#774e31",
+        "label": "rubber",
+        "bottom_at_local_y0": true,
+        "shape": "box"
+      },
+      "collision": "static_box"
     }
   ]
 }

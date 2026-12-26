@@ -53,3 +53,49 @@ static func backbone(w, check: Callable) -> void:
 		and probe.get_meta("ls_tag") == example.ls_tag and probe.has_node("VisualRoot") and probe.get_child(1) is CollisionShape3D,
 		"W0 | mounted corridor, six climate volumes and collision fallback")
 	probe.free()
+
+
+static func regions(w, check: Callable) -> void:
+	check.call(await tour(w,
+		{"boneyard": "iron", "belton": "iron", "waco_bridge": "iron", "fort_hood": "iron"},
+		["npc.mr_handy_randy", "prop.reactor_core", "landmark.vehicle_bay", "landmark.concrete_dam", "landmark.brazos_bridge", "landmark.military_hangar"]),"W1 | stream, resolve, climate and unload boneyard region")
+	check.call(await tour(w,
+		{"capitol": "blacktop", "wattz": "blacktop", "mart": "blacktop", "cavern": "blacktop", "cota": "blacktop"},
+		["npc.marshal_pike", "npc.robobrain_dave", "npc.securitron_wattz", "landmark.super_duper_mart", "landmark.cave_entrance", "landmark.race_grandstand"]),"W2 | stream, resolve, climate and unload capitol region")
+	check.call(await tour(w,
+		{"poseidon": "scorch", "eden": "hollow", "gruene": "hollow", "mission": "blacktop", "river_walk": "blacktop"},
+		["npc.odessa", "prop.pumpjack_rusted", "npc.scarlet", "landmark.vault25_door", "landmark.wooden_hall", "npc.mother_superia", "weapon.deliverance_flamer", "landmark.tower_americas"]),"W3 | stream, resolve, climate and unload poseidon region")
+	check.call(await tour(w,
+		{"nukees": "blacktop", "stockyards": "chalk", "comanche_peak": "chalk", "paluxy": "chalk", "carswell": "chalk"},
+		["npc.cutter_rawls", "prop.fuel_pump_row", "landmark.nukees_beaver_sign", "npc.mireles", "npc.harkins", "npc.navarro", "landmark.cooling_tower", "prop.vertibird_wreck"]),"W4 | stream, resolve, climate and unload nukees region")
+	check.call(await tour(w,
+		{"robco": "metro", "dealey": "metro"},
+		["landmark.robco_dome", "prop.relay_cipher", "landmark.reunion_tower", "landmark.crucible", "landmark.corporate_vault", "prop.calix_core", "npc.hephaestus"]),"W5 | stream, resolve, climate and unload robco region")
+
+
+static func travel(w) -> bool:
+	var game = w.game
+	var at: Vector3 = w.sectors.location("paluxy",[0,0,0])
+	var ok: bool = not w.travel("paluxy")
+	w.discover(at+Vector3.RIGHT*249)
+	var state := ProgressionState.new()
+	state.setup(game.progress.catalog.values())
+	ok = ok and state.restore(game.progress.snapshot()) and state.beacons.has("paluxy")
+	ok = ok and state.corridor_seed==game.progress.corridor_seed and w.travel("paluxy")
+	for i in 100:
+		await w.get_tree().process_frame
+		if w.sectors.loaded.has("paluxy"):
+			break
+	if not w.sectors.loaded.has("paluxy"):
+		return false
+	var target: Vector3 = w.sectors.loaded.paluxy.get_node("VehicleSpawn").global_position
+	w.encounters.nest("paluxy",target)
+	var apex = w.encounters.threats.get("paluxy",[])
+	var had_beast: bool = apex.size()==1 and apex[0].get_meta("asset_tag")=="npc.deathclaw"
+	var seed_phase: float = w.encounters.routes.Wattz.phase
+	w.encounters.reset()
+	ok = ok and w.encounters.routes.Wattz.phase==seed_phase and had_beast
+	for row in w.plan.sectors:
+		w.discover(w.sectors.location(row.id,[0,0,0]))
+		ok = ok and w.atlas.nearest_beacon(w.atlas.marker(row.id))==row.id
+	return ok and game.car.position.distance_to(target)<4 and game.progress.beacons.size()>=20

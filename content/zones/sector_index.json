@@ -5,6 +5,12 @@
       "xz": [
         0,
         0
+      ],
+      "title": "Brazos Boneyard",
+      "vehicle_spawn": [
+        27,
+        0.8,
+        35
       ]
     },
     {
@@ -12,6 +18,12 @@
       "xz": [
         -403,
         105
+      ],
+      "title": "Belton Dam",
+      "vehicle_spawn": [
+        0,
+        0.92,
+        20
       ]
     },
     {
@@ -19,6 +31,12 @@
       "xz": [
         -56,
         -1943
+      ],
+      "title": "Waco Bridge · Brotherhood Checkpoint",
+      "vehicle_spawn": [
+        0,
+        0.8,
+        51
       ]
     },
     {
@@ -26,6 +44,12 @@
       "xz": [
         -19,
         -2299
+      ],
+      "title": "Fort Hood-Waco Bunkers",
+      "vehicle_spawn": [
+        0,
+        0.92,
+        20
       ]
     },
     {
@@ -33,6 +57,12 @@
       "xz": [
         63,
         3376
+      ],
+      "title": "New Austin Capitol",
+      "vehicle_spawn": [
+        -15,
+        0.92,
+        20
       ]
     },
     {
@@ -40,6 +70,12 @@
       "xz": [
         561,
         1914
+      ],
+      "title": "Wattz Taylor Mega-Fab",
+      "vehicle_spawn": [
+        -5,
+        0.92,
+        20
       ]
     },
     {
@@ -47,6 +83,12 @@
       "xz": [
         -121,
         2621
+      ],
+      "title": "Round Rock Super-Duper Mart",
+      "vehicle_spawn": [
+        0,
+        0.92,
+        25
       ]
     },
     {
@@ -54,6 +96,12 @@
       "xz": [
         -284,
         2136
+      ],
+      "title": "Inner Space Cavern",
+      "vehicle_spawn": [
+        0,
+        0.92,
+        20
       ]
     },
     {
@@ -61,6 +109,12 @@
       "xz": [
         582,
         3743
+      ],
+      "title": "Circuit of the Americas",
+      "vehicle_spawn": [
+        10,
+        0.92,
+        20
       ]
     },
     {
@@ -68,6 +122,12 @@
       "xz": [
         1460,
         7002
+      ],
+      "title": "Poseidon Energy Refinery",
+      "vehicle_spawn": [
+        0,
+        0.92,
+        20
       ]
     },
     {
@@ -75,6 +135,12 @@
       "xz": [
         -722,
         5409
+      ],
+      "title": "Vault 25 · Canyon Dam",
+      "vehicle_spawn": [
+        0,
+        0.92,
+        20
       ]
     },
     {
@@ -82,6 +148,12 @@
       "xz": [
         -237,
         5742
+      ],
+      "title": "Gruene Hall & Landa Park",
+      "vehicle_spawn": [
+        0,
+        0.92,
+        20
       ]
     },
     {
@@ -89,6 +161,12 @@
       "xz": [
         -824,
         7559
+      ],
+      "title": "Mission San José",
+      "vehicle_spawn": [
+        -10,
+        0.92,
+        20
       ]
     },
     {
@@ -96,6 +174,12 @@
       "xz": [
         -921,
         7365
+      ],
+      "title": "San Antone River Walk",
+      "vehicle_spawn": [
+        0,
+        0.92,
+        20
       ]
     },
     {
@@ -103,6 +187,12 @@
       "xz": [
         -713,
         -3533
+      ],
+      "title": "Nuk-ee’s Atomic Travel Plaza",
+      "vehicle_spawn": [
+        -5,
+        0.92,
+        20
       ]
     },
     {
@@ -110,6 +200,12 @@
       "xz": [
         -2609,
         -5958
+      ],
+      "title": "Fort Worth Stockyards",
+      "vehicle_spawn": [
+        -5,
+        0.92,
+        15
       ]
     },
     {
@@ -117,6 +213,12 @@
       "xz": [
         -3158,
         -3672
+      ],
+      "title": "Comanche Peak Nuclear Plant",
+      "vehicle_spawn": [
+        0,
+        0.92,
+        20
       ]
     },
     {
@@ -124,6 +226,12 @@
       "xz": [
         -3169,
         -3448
+      ],
+      "title": "Paluxy Deathclaw Canyons",
+      "vehicle_spawn": [
+        0,
+        0.92,
+        25
       ]
     },
     {
@@ -131,6 +239,12 @@
       "xz": [
         -2856,
         -5771
+      ],
+      "title": "Carswell Crater",
+      "vehicle_spawn": [
+        0,
+        0.92,
+        20
       ]
     },
     {
@@ -138,6 +252,12 @@
       "xz": [
         -1794,
         -6146
+      ],
+      "title": "RobCo Dome",
+      "vehicle_spawn": [
+        0,
+        0.92,
+        20
       ]
     },
     {
@@ -145,6 +265,12 @@
       "xz": [
         -993,
         -6619
+      ],
+      "title": "Dealey Crater & Reunion Tower",
+      "vehicle_spawn": [
+        -10,
+        0.92,
+        30
       ]
     }
   ]

@@ -11,7 +11,9 @@
         "type": "object",
         "required": [
           "id",
-          "xz"
+          "xz",
+          "title",
+          "vehicle_spawn"
         ],
         "properties": {
           "id": {
@@ -22,6 +24,17 @@
             "type": "array",
             "minItems": 2,
             "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          },
+          "title": {
+            "type": "string"
+          },
+          "vehicle_spawn": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
             "items": {
               "type": "number"
             }

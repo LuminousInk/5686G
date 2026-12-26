@@ -7,8 +7,8 @@
   ],
   "vehicle_spawn": [
     0,
-    0.95,
-    28
+    0.92,
+    20
   ],
   "hooks": [
     "Ashen Rose pilgrimage",
@@ -252,6 +252,40 @@
         "color": "#9c1733",
         "bottom_at_local_y0": true,
         "label": "Crimson Vines"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "wood_scrap",
+      "instance_id": "gruene_wood_scrap",
+      "asset_tag": "prop.wood_scrap",
+      "archive_key": "prop/wood_scrap",
+      "mesh_path": "res://assets/archive/LS-63D6322ACA.glb",
+      "ls_tag": "LS-63D6322ACA",
+      "tier": "C",
+      "transform": {
+        "pos": [
+          -18,
+          0,
+          17
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "size": [
+          0.6,
+          0.45,
+          0.7
+        ],
+        "color": "#774e31",
+        "label": "wood_scrap",
+        "bottom_at_local_y0": true,
+        "shape": "box"
       },
       "collision": "static_box"
     }

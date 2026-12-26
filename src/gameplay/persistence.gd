@@ -78,6 +78,9 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 	progress.setup(game.progress.catalog.values())
 	if not progress.restore(state.progress) or doc.player.hp>progress.max_hp():
 		return false
+	for id in progress.beacons:
+		if not game.corridor.sectors.catalog.has(id):
+			return false
 	if not game.car.bay.valid(state.vehicle,progress):
 		return false
 	var bag = SaveManager.inventory(doc.player.inventory,game.bag.catalog,progress.bonus("capacity"))
@@ -116,6 +119,8 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 	game.ticket.merchant = merchant
 	game.bag = bag
 	game.progress = progress
+	game.corridor.sectors.clear()
+	game.corridor.encounters.reset()
 	# Old depot saves already used yard-local coordinates. Preserve distant locations.
 	var origin: Vector3 = game.corridor.position
 	for pose_data in [state.pose,state.vehicle.pose if state.vehicle else null]:

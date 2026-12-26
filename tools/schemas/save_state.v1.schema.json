@@ -221,6 +221,47 @@
             },
             "discovered": {
               "type": "boolean"
+            },
+            "corridor_seed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "beacons": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "boneyard",
+                  "belton",
+                  "waco_bridge",
+                  "fort_hood",
+                  "capitol",
+                  "wattz",
+                  "mart",
+                  "cavern",
+                  "cota",
+                  "poseidon",
+                  "eden",
+                  "gruene",
+                  "mission",
+                  "river_walk",
+                  "nukees",
+                  "stockyards",
+                  "comanche_peak",
+                  "paluxy",
+                  "carswell",
+                  "robco",
+                  "dealey"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "salvaged": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
             }
           },
           "additionalProperties": false

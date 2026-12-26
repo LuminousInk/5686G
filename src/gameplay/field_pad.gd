@@ -70,7 +70,7 @@ func open(index: int) -> void:
 	var tabs := PackedStringArray()
 	for i in TABS.size():
 		tabs.append(("[ %s ]" if i==tab else "%s") % TABS[i])
-	var lines := PackedStringArray(["FIELD PAD     /     ROUNDHOUSE","   ".join(tabs),""])
+	var lines := PackedStringArray(["FIELD PAD     /     BRAZOS BONEYARD","   ".join(tabs),""])
 	match tab:
 		0:
 			lines.append("%s     •     %d rounds     •     %d caps" % [game.weapon.name,game.bag.count("ammo"),game.bag.count("caps")])

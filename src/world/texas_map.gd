@@ -70,6 +70,13 @@ func handle(event: InputEvent) -> void:
 	elif event is InputEventMouse:
 		pointer = event.position
 		if event is InputEventMouseButton:
+			if event.pressed and event.button_index==MOUSE_BUTTON_RIGHT:
+				var id := nearest_beacon(pointer)
+				if not id.is_empty():
+					toggle()
+					if not world.travel(id):
+						world.game.notify("Travel unavailable during combat")
+					return
 			if event.button_index==MOUSE_BUTTON_LEFT:
 				drag = event.pressed
 			if event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
@@ -121,6 +128,14 @@ func _draw() -> void:
 		if not used.any(func(r): return r.intersects(rect)):
 			label(item[0]+Vector2(8,5),item[1],item[2],14)
 			used.append(rect)
+	for id in world.game.progress.beacons:
+		var pt := marker(id)
+		draw_circle(pt,9,INK)
+		draw_arc(pt,7,0,TAU,20,GOLD,2,true)
+		draw_circle(pt,2,GOLD)
+	var beacon := nearest_beacon(pointer)
+	if beacon!="":
+		selected = [world.sectors.catalog[beacon].title,"Right click to travel"]
 	var player: Vector3 = world.game.player.position-world.position
 	var here := project(Vector2(player.x,player.z))
 	draw_circle(here,10,INK)
@@ -131,8 +146,24 @@ func _draw() -> void:
 	label(Vector2(24,120),"Points of interest",MINT)
 	label(Vector2(24,145),"Temple rail lines",Color("ff9fa1"))
 	label(Vector2(24,170),"Your location",Color("ff8069"))
+	label(Vector2(24,195),"Gold rings   /   Right click to travel",GOLD)
 	label(Vector2(24,size.y-51),"Scroll to zoom   /   Drag to pan   /   Hover for names")
 	label(Vector2(24,size.y-25),"Home   Reset       N   Close       •       True north points upper left")
 	if selected:
 		label(pointer.clamp(Vector2(12,90),size-Vector2(320,45))+Vector2(12,-30),
 			selected[0]+"   •   "+selected[1],GOLD)
+
+func marker(id: String) -> Vector2:
+	var xy: Array = world.sectors.catalog[id].xz
+	return project(Vector2(xy[0]-world.position.x,xy[1]-world.position.z))
+
+
+func nearest_beacon(pt: Vector2) -> String:
+	var best := 13.0
+	var choice := ""
+	for id in world.game.progress.beacons:
+		var gap := pt.distance_to(marker(id))
+		if gap<best:
+			choice = id
+			best = gap
+	return choice

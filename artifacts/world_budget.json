@@ -1,0 +1,96 @@
+{
+  "frames": {
+    "highway_hero": {
+      "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "draw_calls": 313,
+      "primitives": 1185209,
+      "scene": {
+        "surfaces": 286,
+        "triangles": 628830
+      },
+      "video_bytes": 467540672
+    },
+    "river_bridge": {
+      "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "draw_calls": 181,
+      "primitives": 842479,
+      "scene": {
+        "surfaces": 243,
+        "triangles": 616063
+      },
+      "video_bytes": 467199488
+    },
+    "ground_detail": {
+      "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "draw_calls": 93,
+      "primitives": 868779,
+      "scene": {
+        "surfaces": 243,
+        "triangles": 616063
+      },
+      "video_bytes": 467199488
+    },
+    "skyline_approach": {
+      "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "draw_calls": 115,
+      "primitives": 431755,
+      "scene": {
+        "surfaces": 174,
+        "triangles": 433178
+      },
+      "video_bytes": 449577584
+    },
+    "biome_contrast": {
+      "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "draw_calls": 85,
+      "primitives": 856227,
+      "scene": {
+        "surfaces": 243,
+        "triangles": 616063
+      },
+      "video_bytes": 467212672
+    },
+    "nukees": {
+      "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "draw_calls": 137,
+      "primitives": 572573,
+      "scene": {
+        "surfaces": 283,
+        "triangles": 604600
+      },
+      "video_bytes": 464932944
+    },
+    "dealey": {
+      "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "draw_calls": 149,
+      "primitives": 459017,
+      "scene": {
+        "surfaces": 196,
+        "triangles": 433442
+      },
+      "video_bytes": 449603520
+    }
+  },
+  "peak": {
+    "estimated_vram_bytes": 2315237003,
+    "draw_calls": 313,
+    "visible_triangles": 1185209
+  },
+  "limits": {
+    "estimated_vram_bytes": 6000000000,
+    "draw_calls": 2000,
+    "visible_triangles": 4500000
+  },
+  "passed": true,
+  "render_inputs_sha256": "7596541e6d96bbdab4b89790fa4332ea6edb91d860591b94b6c50137610b916d",
+  "png_sha256": {
+    "biome_contrast.png": "2fcf47aca8a0558f98fa3b80fc607081394a1f78684a6de17cceb5aa75086ce5",
+    "dealey.png": "a3763061cc395e02d8452d802bdb9baadfcb62c3892825fb716969bb715bd522",
+    "ground_detail.png": "8ba40a6b606c4de4194438b101a0ff9ff0a86940372ffadb87fb97d111369a5e",
+    "highway_hero.png": "8d04bf62ba4493275ca532b35f97f4b033f62dea08ecb81a2f738eaf7344b92d",
+    "nukees.png": "e9eb7f7ee447f8ed307a47b0b7b73b628e71046efa28554c02787545aa643b3b",
+    "river_bridge.png": "7296dbdcf7010fe95380d9c71f5adde78edc07849b72148a52326121190a99dc",
+    "skyline_approach.png": "f844d0631f4a6b4cd7e29949c26098692f948cf2cb2d9c36aeb3b87cfc74f5ef"
+  },
+  "hardware_tested": false
+}
