@@ -22,3 +22,10 @@
 - `bash tools/verify.sh` exited 0, RESULT passed=123 failed=0, clean log.
 - Files · src/gameplay/defense.gd,src/gameplay/defense.gd.uid,src/gameplay/hud.gd,src/gameplay/player_input.gd,src/gameplay/session.gd,src/gameplay/settlement.gd,src/gameplay/settlement.gd.uid,src/tests/defense_checks.gd,src/tests/defense_checks.gd.uid,src/tests/run_all.gd
 - Schema changes · None
+
+## Checkpoint 4 — Versioned saves, audio cues, corridor gate and HUD verification
+
+- 2026-12-26T08:54:33Z · Implementation `14dbbc6459d4f70f63fb341595e8a195d4344772`
+- `bash tools/verify.sh` exited 0, RESULT passed=138 failed=0, clean log.
+- Files · .gitignore,README.md,RESOURCE_INDEX.md,artifacts/phase3_budget.json,src/core/save_manager.gd,src/gameplay/audio_hooks.gd,src/gameplay/audio_hooks.gd.uid,src/gameplay/defense.gd,src/gameplay/persistence.gd,src/gameplay/persistence.gd.uid,src/gameplay/player_input.gd,src/gameplay/session.gd,src/gameplay/settlement.gd,src/gameplay/ticket.gd,src/tests/run_all.gd,src/tests/save_checks.gd,src/tests/save_checks.gd.uid,tools/capture_bookmarks.gd,tools/check_budget.py,tools/check_gameplay_report.py,tools/check_hud.py,tools/render_qa.sh,tools/schemas/save_state.v1.schema.json,tools/verify.sh
+- Schema changes · Optional v1 runtime block for pose, ammo, quest history and flags, merchant stock, dummy health and looted IDs. Required for playable saves.
