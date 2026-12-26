@@ -67,6 +67,10 @@ func _ready() -> void:
 	map_layer.add_child(overview)
 	corridor = preload("res://world/corridor.gd").new()
 	add_child(corridor)
+	var resolver = corridor.resolver
+	resolver.bind_existing(get_parent().get_node("Locomotive6"),"landmark.locomotive","LS-2BF5EEFAF5",Vector3(3.2,4.6,18.5))
+	resolver.bind_existing(car.bay.terminal,"prop.vehicle_terminal","LS-FFF4104FE5",Vector3(.68,1.28,.52))
+	resolver.bind_existing(armory.bench,"prop.weapon_bench","LS-BFD9DDE9BF",Vector3(2,.93,.85))
 
 
 func spawn_enemy(id: String, at: Vector3, mesh_path := "") -> CharacterBody3D:
@@ -190,6 +194,9 @@ func focus() -> String:
 	if player.position.distance_to(get_parent().get_node("Breach").position)<2.5:
 		return "Preview I-20 exit"
 	var body = aim(3.5)
+	if body and body.has_meta("asset_tag") and body.has_meta("label"):
+		if body.get_meta("asset_tag") in ["npc.mr_handy_randy","prop.reactor_core"]:
+			return "Check "+body.get_meta("label")
 	if body and body.has_meta("pickup"):
 		return "Collect "+pad.items[body.get_meta("pickup")].name
 	if body == car:
@@ -214,6 +221,9 @@ func interact() -> bool:
 		return false
 	if hp == 0 or modal:
 		return false
+	if focus().begins_with("Check "):
+		notify("Randy   ·   Brazos Boneyard   /   Reactor "+str(ticket.quest.stage)+"   /   Assaults held "+str(yard.defense.completed))
+		return true
 	if focus().begins_with("Collect "):
 		return pad.collect(aim(3.5).get_meta("pickup"))
 	if focus() == "Preview I-20 exit":

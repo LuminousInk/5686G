@@ -111,17 +111,10 @@ func run() -> void:
 	await power_defense(game)
 	await preload("res://tests/highway_drive.gd").run(game,check)
 	var w = game.corridor
-	var example: Dictionary = w.resolver.spec("npc.test_proxy",Vector3.ONE,Color.WHITE,"QA")
-	example.ls_tag = "LS-13C7BD58A6"
-	var probe = w.resolver.create(example)
-	var regions := {}
-	for point in [Vector3.ZERO,Vector3(0,0,-6200),Vector3(-2600,0,-5800),Vector3(1200,0,6000),Vector3(-500,0,5500),Vector3(0,0,3300)]:
-		w.director.update(point,.1)
-		regions[w.director.current] = true
-	check(regions.size()==6 and w.roads.size()==9 and w.roads[5].curve.get_baked_length()>2500
-		and probe.get_meta("ls_tag") == example.ls_tag and probe.has_node("VisualRoot") and probe.get_child(1) is CollisionShape3D,
-		"W0 | mounted corridor, six climate volumes and collision fallback")
-	probe.free()
+	preload("res://tests/world_sector.gd").backbone(w,check)
+	check(await preload("res://tests/world_sector.gd").tour(w,
+		{"boneyard": "iron", "belton": "iron", "waco_bridge": "iron", "fort_hood": "iron"},
+		["npc.mr_handy_randy", "prop.reactor_core", "landmark.vehicle_bay", "landmark.concrete_dam", "landmark.brazos_bridge", "landmark.military_hangar"]),"W1 | stream, resolve, climate and unload boneyard region")
 	OS.remove_logger(errors)
 	check(not errors.found, "clean runtime log")
 	print("RESULT passed=%d failed=%d" % [passed, failed])

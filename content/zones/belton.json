@@ -1,0 +1,365 @@
+{
+  "id": "belton",
+  "title": "Belton Dam",
+  "xz": [
+    -403,
+    105
+  ],
+  "vehicle_spawn": [
+    0,
+    0.95,
+    30
+  ],
+  "hooks": [
+    "Feral nest",
+    "Ironhide Demolitionist",
+    "metal_scrap",
+    "water"
+  ],
+  "objects": [
+    {
+      "id": "concrete_dam_00",
+      "instance_id": "belton_concrete_dam_00",
+      "asset_tag": "landmark.concrete_dam",
+      "archive_key": "landmark/concrete_dam",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          -26,
+          0,
+          -13
+        ],
+        "rot_y": -8,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          12.8,
+          9,
+          7
+        ],
+        "color": "#897e6d",
+        "bottom_at_local_y0": true,
+        "label": "Concrete Dam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "concrete_dam_01",
+      "instance_id": "belton_concrete_dam_01",
+      "asset_tag": "landmark.concrete_dam",
+      "archive_key": "landmark/concrete_dam",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          -13,
+          0,
+          -13
+        ],
+        "rot_y": -4,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          12.8,
+          10,
+          7
+        ],
+        "color": "#897e6d",
+        "bottom_at_local_y0": true,
+        "label": "Concrete Dam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "concrete_dam_02",
+      "instance_id": "belton_concrete_dam_02",
+      "asset_tag": "landmark.concrete_dam",
+      "archive_key": "landmark/concrete_dam",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          13,
+          0,
+          -13
+        ],
+        "rot_y": 4,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          12.8,
+          10,
+          7
+        ],
+        "color": "#897e6d",
+        "bottom_at_local_y0": true,
+        "label": "Concrete Dam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "concrete_dam_03",
+      "instance_id": "belton_concrete_dam_03",
+      "asset_tag": "landmark.concrete_dam",
+      "archive_key": "landmark/concrete_dam",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          26,
+          0,
+          -13
+        ],
+        "rot_y": 8,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          12.8,
+          9,
+          7
+        ],
+        "color": "#897e6d",
+        "bottom_at_local_y0": true,
+        "label": "Concrete Dam"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "spillway_04",
+      "instance_id": "belton_spillway_04",
+      "asset_tag": "landmark.spillway",
+      "archive_key": "landmark/spillway",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          0,
+          0,
+          -14
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          3,
+          8
+        ],
+        "color": "#544f47",
+        "bottom_at_local_y0": true,
+        "label": "Belton spillway"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "pump_room_05",
+      "instance_id": "belton_pump_room_05",
+      "asset_tag": "landmark.pump_room",
+      "archive_key": "landmark/pump_room",
+      "ls_tag": "LS-DF68C9D117",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-DF68C9D117.glb",
+      "transform": {
+        "pos": [
+          -26,
+          0,
+          9
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          12.0,
+          6.0,
+          24.0
+        ],
+        "color": "#897e6d",
+        "bottom_at_local_y0": true,
+        "label": "Pump Room"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "drum_06",
+      "instance_id": "belton_drum_06",
+      "asset_tag": "prop.drum",
+      "archive_key": "prop/drum",
+      "ls_tag": "LS-72576DE34B",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-72576DE34B.glb",
+      "transform": {
+        "pos": [
+          9,
+          0,
+          9
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.6,
+          0.9,
+          0.6
+        ],
+        "color": "#897e6d",
+        "bottom_at_local_y0": true,
+        "label": "Drum"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "water_07",
+      "instance_id": "belton_water_07",
+      "asset_tag": "prop.water",
+      "archive_key": "prop/water",
+      "ls_tag": "LS-6112B4C1B4",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-6112B4C1B4.glb",
+      "transform": {
+        "pos": [
+          9,
+          0,
+          11
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.17,
+          0.3,
+          0.17
+        ],
+        "color": "#72aabe",
+        "bottom_at_local_y0": true,
+        "label": "Water"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "metal_scrap_08",
+      "instance_id": "belton_metal_scrap_08",
+      "asset_tag": "prop.metal_scrap",
+      "archive_key": "prop/metal_scrap",
+      "ls_tag": "LS-8750A8EC32",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-8750A8EC32.glb",
+      "transform": {
+        "pos": [
+          10,
+          0,
+          11
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.45,
+          0.25,
+          0.23
+        ],
+        "color": "#897e6d",
+        "bottom_at_local_y0": true,
+        "label": "Metal scrap"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "demolitionist_09",
+      "instance_id": "belton_demolitionist_09",
+      "asset_tag": "npc.demolitionist",
+      "archive_key": "npc/demolitionist",
+      "ls_tag": "LS-4DD28A74DD",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-4DD28A74DD.glb",
+      "transform": {
+        "pos": [
+          -14,
+          0,
+          8
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.7,
+          1.8,
+          0.5
+        ],
+        "color": "#b9934f",
+        "bottom_at_local_y0": true,
+        "label": "Ironhide Demolitionist"
+      },
+      "collision": "static_box",
+      "sign": true
+    }
+  ]
+}

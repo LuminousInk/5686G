@@ -155,6 +155,122 @@
     "prop/roadside_c9bba4": {
       "kind": "prop",
       "mesh_path": "res://archive/prop/roadside_c9bba4.glb"
+    },
+    "npc/mr_handy_randy": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/mr_handy_randy.glb"
+    },
+    "prop/reactor_core": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/reactor_core.glb"
+    },
+    "landmark/vehicle_bay": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/vehicle_bay.glb"
+    },
+    "prop/bay_marker": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/bay_marker.glb"
+    },
+    "prop/workshop": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/workshop.glb"
+    },
+    "landmark/engine_bay_3": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/engine_bay_3.glb"
+    },
+    "prop/generator": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/generator.glb"
+    },
+    "prop/freight_crate": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/freight_crate.glb"
+    },
+    "prop/welded_gate": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/welded_gate.glb"
+    },
+    "landmark/concrete_dam": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/concrete_dam.glb"
+    },
+    "landmark/spillway": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/spillway.glb"
+    },
+    "landmark/pump_room": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/pump_room.glb"
+    },
+    "prop/drum": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/drum.glb"
+    },
+    "prop/water": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/water.glb"
+    },
+    "prop/metal_scrap": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/metal_scrap.glb"
+    },
+    "npc/demolitionist": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/demolitionist.glb"
+    },
+    "landmark/brazos_bridge": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/brazos_bridge.glb"
+    },
+    "prop/jersey_barrier": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/jersey_barrier.glb"
+    },
+    "landmark/toll_gate": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/toll_gate.glb"
+    },
+    "npc/bos_paladin": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/bos_paladin.glb"
+    },
+    "landmark/military_hangar": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/military_hangar.glb"
+    },
+    "landmark/blast_bunker": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/blast_bunker.glb"
+    },
+    "prop/radar": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/radar.glb"
+    },
+    "prop/t51_pool": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/t51_pool.glb"
+    },
+    "prop/humvee": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/humvee.glb"
+    },
+    "prop/refinery_plans": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/refinery_plans.glb"
+    },
+    "landmark/locomotive": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/locomotive.glb"
+    },
+    "prop/vehicle_terminal": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/vehicle_terminal.glb"
+    },
+    "prop/weapon_bench": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/weapon_bench.glb"
     }
   },
   "references": {

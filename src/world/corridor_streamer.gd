@@ -15,6 +15,8 @@ var failed := false
 
 func setup(owner_world) -> void:
 	world = owner_world
+	top_level = true
+	global_transform = Transform3D.IDENTITY
 	resolver = world.resolver
 	for entry in world.plan.sectors:
 		catalog[entry.id] = entry
@@ -55,6 +57,8 @@ func location(id: String, offset: Array) -> Vector3:
 	var at := Vector3(origin[0]+offset[0],0,origin[1]+offset[2])
 	var local: Vector3 = at-world.position
 	at.y = world.relief.grade(local.x,local.z)+offset[1]
+	if id=="waco_bridge":
+		at.y = world.relief.deck(local.x,local.z)+.21+offset[1]
 	return at
 
 
@@ -108,11 +112,12 @@ func _process(_delta: float) -> void:
 		jobs.erase(id)
 		if wanted.has(id):
 			start_sector(id,data)
-		break
+		peak_us = maxi(peak_us,Time.get_ticks_usec()-start)
+		return
 	for id in building.keys():
 		var entries: Array = building[id]
 		var done := 0
-		while not entries.is_empty() and Time.get_ticks_usec()-start<SLICE_US-500 and done<6:
+		while not entries.is_empty() and Time.get_ticks_usec()-start<SLICE_US-1300 and done<1:
 			place(id,entries.pop_back())
 			done += 1
 		if entries.is_empty():

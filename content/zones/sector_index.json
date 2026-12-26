@@ -1,3 +1,32 @@
 {
-  "sectors": []
+  "sectors": [
+    {
+      "id": "boneyard",
+      "xz": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "belton",
+      "xz": [
+        -403,
+        105
+      ]
+    },
+    {
+      "id": "waco_bridge",
+      "xz": [
+        -56,
+        -1943
+      ]
+    },
+    {
+      "id": "fort_hood",
+      "xz": [
+        -19,
+        -2299
+      ]
+    }
+  ]
 }

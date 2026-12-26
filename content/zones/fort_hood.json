@@ -1,0 +1,332 @@
+{
+  "id": "fort_hood",
+  "title": "Fort Hood-Waco Bunkers",
+  "xz": [
+    -19,
+    -2299
+  ],
+  "vehicle_spawn": [
+    18,
+    0.95,
+    25
+  ],
+  "hooks": [
+    "Connally AFB",
+    "Refinery schematics",
+    "BoS recon"
+  ],
+  "objects": [
+    {
+      "id": "military_hangar_00",
+      "instance_id": "fort_hood_military_hangar_00",
+      "asset_tag": "landmark.military_hangar",
+      "archive_key": "landmark/military_hangar",
+      "ls_tag": "LS-6DF06BE788",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-6DF06BE788.glb",
+      "transform": {
+        "pos": [
+          35,
+          0,
+          -32
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          33,
+          12,
+          28
+        ],
+        "color": "#666855",
+        "bottom_at_local_y0": true,
+        "label": "Connally AFB"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "blast_bunker_01",
+      "instance_id": "fort_hood_blast_bunker_01",
+      "asset_tag": "landmark.blast_bunker",
+      "archive_key": "landmark/blast_bunker",
+      "ls_tag": "LS-6DF06BE788",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-6DF06BE788.glb",
+      "transform": {
+        "pos": [
+          35,
+          0,
+          7
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          21,
+          5,
+          14
+        ],
+        "color": "#666855",
+        "bottom_at_local_y0": true,
+        "label": "Blast Bunker"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "military_hangar_02",
+      "instance_id": "fort_hood_military_hangar_02",
+      "asset_tag": "landmark.military_hangar",
+      "archive_key": "landmark/military_hangar",
+      "ls_tag": "LS-6DF06BE788",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-6DF06BE788.glb",
+      "transform": {
+        "pos": [
+          78,
+          0,
+          -32
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          33,
+          12,
+          28
+        ],
+        "color": "#666855",
+        "bottom_at_local_y0": true,
+        "label": "Connally AFB"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "blast_bunker_03",
+      "instance_id": "fort_hood_blast_bunker_03",
+      "asset_tag": "landmark.blast_bunker",
+      "archive_key": "landmark/blast_bunker",
+      "ls_tag": "LS-6DF06BE788",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-6DF06BE788.glb",
+      "transform": {
+        "pos": [
+          78,
+          0,
+          7
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          21,
+          5,
+          14
+        ],
+        "color": "#666855",
+        "bottom_at_local_y0": true,
+        "label": "Blast Bunker"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "radar_04",
+      "instance_id": "fort_hood_radar_04",
+      "asset_tag": "prop.radar",
+      "archive_key": "prop/radar",
+      "ls_tag": "LS-831CB3B12B",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-831CB3B12B.glb",
+      "transform": {
+        "pos": [
+          61,
+          0,
+          10
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          3,
+          17,
+          3
+        ],
+        "color": "#666855",
+        "bottom_at_local_y0": true,
+        "label": "Radar"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "t51_pool_05",
+      "instance_id": "fort_hood_t51_pool_05",
+      "asset_tag": "prop.t51_pool",
+      "archive_key": "prop/t51_pool",
+      "ls_tag": "LS-FA3265F9F9",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-FA3265F9F9.glb",
+      "transform": {
+        "pos": [
+          66,
+          0,
+          17
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          2.4,
+          2
+        ],
+        "color": "#666855",
+        "bottom_at_local_y0": true,
+        "label": "T-51 motor pool"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "humvee_06",
+      "instance_id": "fort_hood_humvee_06",
+      "asset_tag": "prop.humvee",
+      "archive_key": "prop/humvee",
+      "ls_tag": "LS-2C5BE374A4",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-2C5BE374A4.glb",
+      "transform": {
+        "pos": [
+          70,
+          0,
+          19
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          2,
+          5
+        ],
+        "color": "#666855",
+        "bottom_at_local_y0": true,
+        "label": "Humvee"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "refinery_plans_07",
+      "instance_id": "fort_hood_refinery_plans_07",
+      "asset_tag": "prop.refinery_plans",
+      "archive_key": "prop/refinery_plans",
+      "ls_tag": "LS-930330648C",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-930330648C.glb",
+      "transform": {
+        "pos": [
+          51,
+          0,
+          15
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.65,
+          0.7,
+          0.55
+        ],
+        "color": "#666855",
+        "bottom_at_local_y0": true,
+        "label": "Refinery schematics"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "bos_paladin_08",
+      "instance_id": "fort_hood_bos_paladin_08",
+      "asset_tag": "npc.bos_paladin",
+      "archive_key": "npc/bos_paladin",
+      "ls_tag": "LS-FA3265F9F9",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-FA3265F9F9.glb",
+      "transform": {
+        "pos": [
+          48,
+          0,
+          18
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.7,
+          1.8,
+          0.65
+        ],
+        "color": "#b9934f",
+        "bottom_at_local_y0": true,
+        "label": "BoS Recon"
+      },
+      "collision": "static_box",
+      "sign": true
+    }
+  ]
+}

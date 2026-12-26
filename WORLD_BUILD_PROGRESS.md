@@ -14,3 +14,9 @@ LS-25001635C7, LS-820747846E, LS-376108731F and LS-8292085881 were absent.
 An incorrect QA loop expected a paired world bookmark. Fixed and refreshed all 12
 baseline views. verify.sh exited 0 with 157 passes, zero errors. The 2 ms slice
 covers sector publication, separate from legacy road, relief and foliage generation.
+
+## W1 · 5bda123 → Central Iron Belt
+
+Brazos Boneyard, Belton Dam, Waco Bridge and Fort Hood-Waco. Corrected world origins and moved Randy off the generator pad. Measured sector publication peak 389 µs on the verified run. Baseline imagery refreshed.
+
+4 POIs, 0 resolved and 41 pending unique location and roadside tags. verify.sh exited 0, 158 passed and no script errors.

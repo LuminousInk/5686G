@@ -47,7 +47,7 @@
           },
           "mesh_path": {
             "type": "string",
-            "pattern": "^res://[\\w/]+\\.glb$"
+            "pattern": "^res://assets/archive/LS-[A-F0-9]{10}\\.glb$"
           },
           "archive_key": {
             "type": "string",

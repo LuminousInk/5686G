@@ -1,0 +1,337 @@
+{
+  "id": "boneyard",
+  "title": "Brazos Boneyard",
+  "xz": [
+    0,
+    0
+  ],
+  "vehicle_spawn": [
+    27,
+    0.95,
+    35
+  ],
+  "hooks": [
+    "Randy",
+    "Reactor Core",
+    "Vehicle Bay",
+    "Weapon Workbench",
+    "Engine Bay 3",
+    "Snap grid",
+    "60-day siege"
+  ],
+  "objects": [
+    {
+      "id": "mr_handy_randy_00",
+      "instance_id": "boneyard_mr_handy_randy_00",
+      "asset_tag": "npc.mr_handy_randy",
+      "archive_key": "npc/mr_handy_randy",
+      "ls_tag": "LS-13C7BD58A6",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-13C7BD58A6.glb",
+      "transform": {
+        "pos": [
+          -6,
+          0,
+          -11
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.7,
+          1.8,
+          0.65
+        ],
+        "color": "#b9934f",
+        "bottom_at_local_y0": true,
+        "label": "Randy"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "reactor_core_01",
+      "instance_id": "boneyard_reactor_core_01",
+      "asset_tag": "prop.reactor_core",
+      "archive_key": "prop/reactor_core",
+      "ls_tag": "LS-83B47708AC",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-83B47708AC.glb",
+      "transform": {
+        "pos": [
+          -3,
+          0,
+          -9
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.2,
+          1.65,
+          1
+        ],
+        "color": "#448376",
+        "bottom_at_local_y0": true,
+        "label": "Reactor Core"
+      },
+      "collision": "static_box",
+      "sign": true,
+      "light": "#82ffd2"
+    },
+    {
+      "id": "vehicle_bay_02",
+      "instance_id": "boneyard_vehicle_bay_02",
+      "asset_tag": "landmark.vehicle_bay",
+      "archive_key": "landmark/vehicle_bay",
+      "ls_tag": "LS-B7D7D8423B",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-B7D7D8423B.glb",
+      "transform": {
+        "pos": [
+          -72,
+          0,
+          -86
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          30.0,
+          9.0,
+          24.0
+        ],
+        "color": "#905539",
+        "bottom_at_local_y0": true,
+        "label": "Vehicle Bay · Service Annex"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "bay_marker_03",
+      "instance_id": "boneyard_bay_marker_03",
+      "asset_tag": "prop.bay_marker",
+      "archive_key": "prop/bay_marker",
+      "ls_tag": "LS-D138D52371",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-D138D52371.glb",
+      "transform": {
+        "pos": [
+          15,
+          2.6,
+          19
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          0.48,
+          0.12
+        ],
+        "color": "#47837e",
+        "bottom_at_local_y0": true,
+        "label": "Vehicle Bay"
+      },
+      "collision": "none",
+      "sign": true
+    },
+    {
+      "id": "workshop_04",
+      "instance_id": "boneyard_workshop_04",
+      "asset_tag": "prop.workshop",
+      "archive_key": "prop/workshop",
+      "ls_tag": "LS-ACF8E8BA9F",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-ACF8E8BA9F.glb",
+      "transform": {
+        "pos": [
+          7,
+          0,
+          16
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.4,
+          0.8,
+          0.75
+        ],
+        "color": "#905539",
+        "bottom_at_local_y0": true,
+        "label": "Weapon Workbench"
+      },
+      "collision": "none",
+      "sign": true
+    },
+    {
+      "id": "engine_bay_3_05",
+      "instance_id": "boneyard_engine_bay_3_05",
+      "asset_tag": "landmark.engine_bay_3",
+      "archive_key": "landmark/engine_bay_3",
+      "ls_tag": "LS-D138D52371",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-D138D52371.glb",
+      "transform": {
+        "pos": [
+          -3,
+          3.5,
+          -6
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2,
+          0.55,
+          0.14
+        ],
+        "color": "#905539",
+        "bottom_at_local_y0": true,
+        "label": "Engine Bay 3"
+      },
+      "collision": "none",
+      "sign": true
+    },
+    {
+      "id": "generator_06",
+      "instance_id": "boneyard_generator_06",
+      "asset_tag": "prop.generator",
+      "archive_key": "prop/generator",
+      "ls_tag": "LS-8CFAE5E447",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-8CFAE5E447.glb",
+      "transform": {
+        "pos": [
+          -15,
+          0,
+          -21
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.7,
+          1.3,
+          0.6
+        ],
+        "color": "#905539",
+        "bottom_at_local_y0": true,
+        "label": "Generator"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "freight_crate_07",
+      "instance_id": "boneyard_freight_crate_07",
+      "asset_tag": "prop.freight_crate",
+      "archive_key": "prop/freight_crate",
+      "ls_tag": "LS-DF5CBBC069",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-DF5CBBC069.glb",
+      "transform": {
+        "pos": [
+          -14,
+          0,
+          -23
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.85,
+          0.7,
+          0.65
+        ],
+        "color": "#905539",
+        "bottom_at_local_y0": true,
+        "label": "Freight Crate"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "welded_gate_08",
+      "instance_id": "boneyard_welded_gate_08",
+      "asset_tag": "prop.welded_gate",
+      "archive_key": "prop/welded_gate",
+      "ls_tag": "LS-74ED4A1C7E",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-74ED4A1C7E.glb",
+      "transform": {
+        "pos": [
+          -43,
+          0,
+          -74
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          3,
+          0.35
+        ],
+        "color": "#905539",
+        "bottom_at_local_y0": true,
+        "label": "Welded Gate"
+      },
+      "collision": "static_box"
+    }
+  ]
+}

@@ -3,6 +3,7 @@ extends RefCounted
 var slots: Dictionary
 var references: Dictionary
 var sequence := 0
+var mounted := {}
 var materials := {}
 var inventory := {}
 
@@ -10,6 +11,20 @@ var inventory := {}
 func _init(manifest: Dictionary) -> void:
 	slots = manifest.slots
 	references = manifest.references
+	# Avoid filesystem probes during a sector's publication slice.
+	for folder in ["res://archive","res://assets/archive"]:
+		scan(folder)
+
+
+func scan(folder: String) -> void:
+	if not DirAccess.dir_exists_absolute(folder):
+		return
+	for file in DirAccess.get_files_at(folder):
+		var path := folder.path_join(file.trim_suffix(".import"))
+		if path.ends_with(".glb") and ResourceLoader.exists(path,"PackedScene"):
+			mounted[path] = true
+	for child in DirAccess.get_directories_at(folder):
+		scan(folder.path_join(child))
 
 
 func lookup(item: Dictionary) -> String:
@@ -17,7 +32,7 @@ func lookup(item: Dictionary) -> String:
 	var local := "res://assets/archive/"+code+".glb" if references.has(code) else ""
 	for path: String in [item.mesh_path,local,slots.get(item.archive_key,{}).get("mesh_path",""),
 			slots.get(item.asset_tag,{}).get("mesh_path","")]:
-		if path.begins_with("res://") and not ".." in path and path.ends_with(".glb") and ResourceLoader.exists(path,"PackedScene"):
+		if mounted.has(path) or (not "archive/" in path and path.ends_with(".glb") and ResourceLoader.exists(path,"PackedScene")):
 			return path
 	return ""
 
@@ -92,3 +107,25 @@ func create(item: Dictionary) -> Node3D:
 	var scale_xyz: Array = pose.get("scale",[1,1,1])
 	body.scale = Vector3(scale_xyz[0],scale_xyz[1],scale_xyz[2])
 	return body
+
+
+# Preserve the existing hero collision, baked asset and gameplay verbs until
+# a reviewed drop-in replaces the visual. Yard bodies have centered pivots.
+func bind_existing(body: Node3D, key: String, code: String, size: Vector3) -> void:
+	var item := spec(key,size,Color.GRAY,body.name)
+	item.ls_tag = code
+	item.instance_id = "boneyard_"+key.get_slice(".",1)
+	var path := lookup(item)
+	tag(body,item,path)
+	if path.is_empty():
+		return
+	var model := load(path) as PackedScene
+	if not model:
+		return
+	for mesh in body.find_children("*","MeshInstance3D",true,false):
+		mesh.hide()
+	var pivot := Node3D.new()
+	pivot.name = "VisualRoot"
+	pivot.position.y = -size.y*.5
+	body.add_child(pivot)
+	pivot.add_child(model.instantiate())
