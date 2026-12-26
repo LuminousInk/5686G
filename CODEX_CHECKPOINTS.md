@@ -15,3 +15,10 @@
 - `bash tools/verify.sh` exited 0, RESULT passed=115 failed=0, clean log.
 - Files · src/core/quest_engine.gd,src/gameplay/player_input.gd,src/gameplay/session.gd,src/gameplay/ticket.gd,src/gameplay/ticket.gd.uid,src/tests/run_all.gd,src/tests/ticket_checks.gd,src/tests/ticket_checks.gd.uid
 - Schema changes · None
+
+## Checkpoint 3 — Grid placement, service lane navigation and turret defense
+
+- 2026-12-26T08:34:58Z · Implementation `e36f142b9c9a469db0df86118545137134f1b192`
+- `bash tools/verify.sh` exited 0, RESULT passed=123 failed=0, clean log.
+- Files · src/gameplay/defense.gd,src/gameplay/defense.gd.uid,src/gameplay/hud.gd,src/gameplay/player_input.gd,src/gameplay/session.gd,src/gameplay/settlement.gd,src/gameplay/settlement.gd.uid,src/tests/defense_checks.gd,src/tests/defense_checks.gd.uid,src/tests/run_all.gd
+- Schema changes · None
