@@ -25,3 +25,4 @@ Implementation commit fc1cf715fa3890f51e1b8e865a02e995f5912cc4
 No addons installed. The archive junk mesh slot falls back to two field kits. Existing v1 saves translate stim and salvage. Updated HUD, recipes and trading. All ten captures passed bash tools/render_qa.sh.
 
 bash tools/verify.sh exited 0 with clean logs. RESULT passed=150 failed=0
+Implementation commit b3be515deaa8dab93bde52f2253cc537bb23ee66
