@@ -1,6 +1,6 @@
 # Fallout: Lone Star
 
-The Roundhouse is a single playable architectural test scene for testing first-person movement. The props are static. Save, inventory and quest scripts are reserved for future work.
+The Roundhouse is a single playable first-person sandbox. The train and turntable are static. Combat targets and defenses use primitive placeholders.
 
 Use Godot 4.6 on PATH and Python 3 with jsonschema 4.26.0. Run from the repository root.
 
@@ -17,6 +17,21 @@ Use WASD to walk, Shift to sprint, Space to jump and the mouse to look. Escape p
 ![Open turntable and surrounding rail yard](artifacts/yard/yard_overview.png)
 
 Edit the yard plan in `content/zones/roundhouse_greybox.json`. Each route uses a starting point followed by groups of two control points and an endpoint for cubic Bézier curves. Route points use X east and Z south in metres relative to the pivot. Bay angles run clockwise from north. Each freight group specifies a route, distance along the smoothed track to the first car center, and ordered liveries. Rebuild geometry and bake again after changing the plan. The bridge, locomotive and freight cars are static.
+
+## Phase 3 controls
+
+| Action | Input |
+| --- | --- |
+| Shoot Ember, reload, use a stim | Left click, R, H |
+| Talk, loot, read the tag or inspect the exit | Aim and press E |
+| Choose a reply or review a trade | Number keys, repeat the same number to confirm a trade. Escape closes the conversation. |
+| Toggle build mode | B, then 1 barricade, 2 wall or 3 turret. Aim at level ground and click. Escape cancels. |
+| Launch the next attack from the eastern breach | V |
+| Save between attacks or load | F5 or F9 |
+
+The practice target is east of spawn at (4, 12) in X/Z metres. Ticket stands to the left of the engine at (−8, −17). Loot the nearby locker, accept Ticket’s job, inspect No. 6 and return to decide who gets power. The amber pilot illuminates when you resolve the quest. For a defense test, place a turret near (14, 2) beside the east lane. The red marker at (26, 0) previews I-20 metadata. Travel is reserved for a later slice.
+
+Saves use `user://roundhouse.v1.json`. Grid indices are signed metre coordinates offset by 32. The runtime requires the optional v1 gameplay block. Older catalog fixtures are still valid data examples. Saves replace the world after validation and reapply quest history to a temporary inventory. The manifest currently contains unresolved SFX slots, so gameplay is silent.
 
 ## Phase 2A
 
@@ -60,6 +75,6 @@ A 15 × 5 × 11 volume spans X −21…21, Y 0.25…7.25 and Z −32…−2 m. S
 
 ### Review
 
-Install Xvfb, xauth, Mesa Vulkan drivers and Pillow. Set MESA_ROOT to an unpacked Debian prefix if the packages are installed locally. Use `bash tools/render_qa.sh` for the orthographic yard overview and four first-person views or pass a bookmark stem to rerender one pair. Each 1280 × 720 image waits 16 frames plus a post-draw fence. The overhead view removes fog and extends the shadow distance for map legibility. The paired views lock exposure per camera. Gameplay retains eye adaptation. Full runs write the contact sheet, frame counters and estimated budget to `artifacts/yard/`. Run `python tools/baker/report.py artifacts/yard` after replacing a single pair.
+Install Xvfb, xauth, Mesa Vulkan drivers and Pillow. Set MESA_ROOT to an unpacked Debian prefix if the packages are installed locally. Use `bash tools/render_qa.sh` for the orthographic yard overview and four first-person views or pass a bookmark stem to rerender one pair. Each 1280 × 720 image waits 16 frames plus a post-draw fence. The overhead view removes fog and extends the shadow distance for map legibility. The paired views lock exposure per camera. Gameplay retains eye adaptation. Full runs write the contact sheet, frame counters and estimated budget to the ignored `artifacts/phase3/` directory. The original `artifacts/yard/` captures remain the Phase 2 environment baseline. Run `python tools/baker/report.py artifacts/phase3` after replacing a single pair.
 
 Use `bash tools/verify.sh` to check the committed budget evidence, material imports, geometry and headless gameplay and rendering tests. The budget is an estimate at the capture resolution. A native Intel Arc run is still required for actual memory residency and frame timing.

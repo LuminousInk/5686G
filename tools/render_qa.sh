@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export QA_DIR="${QA_DIR:-$PWD/artifacts/yard}"
+export QA_DIR="${QA_DIR:-$PWD/artifacts/phase3}"
 mkdir -p "$QA_DIR"
 mesa=${MESA_ROOT:-/workspace/mesa/root}
 if [[ -d "$mesa/usr/bin" ]]; then
@@ -37,3 +37,10 @@ for shot in "${shots[@]}"; do
     done
 done
 if (( $# == 0 )); then python tools/baker/report.py "$QA_DIR"; fi
+if (( $# == 0 )); then
+    python tools/check_budget.py "$QA_DIR"
+    python tools/check_hud.py "$QA_DIR"
+fi
+if (( $# == 0 )) && [[ "$QA_DIR" == "$PWD/artifacts/phase3" ]]; then
+    cp "$QA_DIR/budget_report.json" artifacts/phase3_budget.json
+fi

@@ -17,6 +17,10 @@ var modal := ""
 var hud
 var ticket
 var yard
+var audio
+var saves
+var dummy
+var destination := {}
 var targets := []
 
 
@@ -30,7 +34,10 @@ func _ready() -> void:
 	bag.setup(data("items/consumables_loot").items, {"caps":15,"salvage":30,"stim":2,"ammo":24})
 	for enemy in data("enemies/enemies").enemies:
 		enemies[enemy.id] = enemy
-	spawn_enemy("raider",Vector3(4,0,12))
+	audio = preload("res://gameplay/audio_hooks.gd").new()
+	add_child(audio)
+	saves = preload("res://gameplay/persistence.gd").new(self)
+	dummy = spawn_enemy("raider",Vector3(4,0,12))
 	hud = preload("res://gameplay/hud.gd").new()
 	add_child(hud)
 	ticket = preload("res://gameplay/ticket.gd").new(self)
@@ -96,10 +103,12 @@ func shoot() -> bool:
 	delay = int(weapon.cooldown_ticks)
 	ap -= int(weapon.energy_cost)
 	rounds -= 1
+	audio.cue("combat.gunshot")
 	var body = aim(90)
 	if targets.has(body):
 		hurt(body,int(weapon.game_damage))
 		hit = 9
+		audio.cue("combat.hit_confirm")
 	return true
 
 
@@ -108,6 +117,7 @@ func reload_weapon() -> bool:
 	if hp <= 0 or modal or n == 0 or not bag.exchange({weapon.ammo_id:-n}):
 		return false
 	rounds += n
+	audio.cue("combat.reload")
 	delay = 18
 	return true
 
@@ -124,6 +134,8 @@ func heal() -> bool:
 
 
 func focus() -> String:
+	if player.position.distance_to(get_parent().get_node("Breach").position)<2.5:
+		return "Preview I-20 exit"
 	var body = aim(3.5)
 	if body and body.name == &"Ticket":
 		return "Talk to Ticket"
@@ -139,12 +151,16 @@ func interact() -> bool:
 		return false
 	if hp == 0 or modal:
 		return false
+	if focus() == "Preview I-20 exit":
+		destination = data("zones/i20_corridor")
+		notify("I-20 Corridor   ·   Route surveyed")
+		return destination.has("player") and destination.has("boxes")
 	if focus() == "Talk to Ticket":
 		return ticket.open_cue("start")
 	if focus() == "Read No. 6 maintenance tag":
 		return ticket.inspect_tag()
 	if focus() == "Loot supply locker" and bag.exchange({"ammo":12,"salvage":8,"stim":1}):
-		looted.locker = true
+		looted["locker"] = true
 		notify("+12 Ammo   +8 Salvage   +1 Stim")
 		return true
 	return false

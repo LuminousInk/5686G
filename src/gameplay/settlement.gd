@@ -81,6 +81,7 @@ func place(id: String, point: Vector3) -> bool:
 	if not game.bag.exchange(cost(id)):
 		return false
 	construct(id,snapped,int(specs[id].max_hp))
+	game.audio.cue("build.snap")
 	return true
 
 

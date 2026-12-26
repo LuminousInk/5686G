@@ -4,8 +4,10 @@ cd "$(dirname "$0")/.."
 python tools/validate.py
 python tools/check_uv.py
 python tools/check_budget.py
+python tools/check_gameplay_report.py
 log=$(mktemp)
-trap 'rm -f "$log"' EXIT
+export ROUNDHOUSE_TEST_SAVE=$(mktemp)
+trap 'rm -f "$log" "$ROUNDHOUSE_TEST_SAVE" "$ROUNDHOUSE_TEST_SAVE.tmp"' EXIT
 run_checked() {
     local status=0
     "$@" 2>&1 | tee "$log" || status=$?
@@ -17,3 +19,4 @@ run_checked() {
 run_checked godot --headless --path src --import
 run_checked godot --headless --path src --script res://tests/run_all.gd
 grep -Eq '^RESULT passed=[1-9][0-9]* failed=0$' "$log"
+python tools/validate_rpg_data.py --save "$ROUNDHOUSE_TEST_SAVE"

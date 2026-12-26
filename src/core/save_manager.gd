@@ -1,3 +1,74 @@
 class_name SaveManager
 extends RefCounted
-## Reserved pure-state boundary for Prompt 2. No scene or input dependencies.
+
+const VERSION := 1
+
+
+static func rows(bag: InventoryState) -> Array:
+	var list := []
+	var ids := bag.stock.keys()
+	ids.sort()
+	for id in ids:
+		list.append({"item_id":id,"quantity":bag.count(id)})
+	return list
+
+
+static func inventory(items, catalog: Dictionary):
+	if not items is Array:
+		return null
+	var bag := InventoryState.new()
+	bag.catalog = catalog
+	for item in items:
+		if not exact(item,["item_id","quantity"]) or not catalog.has(item.item_id):
+			return null
+		var id: String = item.item_id
+		if bag.count(id) or not integer(item.quantity,1,catalog[id].max_stack):
+			return null
+		bag.exchange({id:int(item.quantity)})
+	return bag
+
+
+static func exact(obj, keys: Array) -> bool:
+	return obj is Dictionary and obj.size()==keys.size() and obj.has_all(keys)
+
+
+static func integer(value, minimum, maximum) -> bool:
+	return (value is float or value is int) and value>=minimum and value<=maximum and value==floor(value)
+
+
+static func decode(text: String) -> Dictionary:
+	var doc = JSON.parse_string(text)
+	if not exact(doc,["schema_version","zone_id","day","wave_completed","player","buildings","runtime"]):
+		return {}
+	if doc.schema_version!=VERSION or doc.zone_id!="roundhouse" or doc.day!=1 or not integer(doc.wave_completed,0,50):
+		return {}
+	var p = doc.player
+	if not exact(p,["hp","equipped_weapon_id","inventory"]) or not integer(p.hp,0,100):
+		return {}
+	var state = doc.runtime
+	if not exact(state,["pose","rounds","ap","looted","history","flags","merchant","dummy_hp"]):
+		return {}
+	if not state.pose is Array or state.pose.size()!=5:
+		return {}
+	for n in state.pose:
+		if not (n is float or n is int) or not is_finite(n):
+			return {}
+	if abs(state.pose[0])>90 or abs(state.pose[2])>90 or state.pose[1]<-1 or state.pose[1]>30 or abs(state.pose[4])>1.54:
+		return {}
+	if not integer(state.ap,0,100) or not integer(state.rounds,0,12) or not integer(state.dummy_hp,0,45):
+		return {}
+	if not state.looted is Array or (not state.looted.is_empty() and state.looted!=["locker"]):
+		return {}
+	if not state.history is Array or not state.flags is Dictionary or not doc.buildings is Array:
+		return {}
+	var seen := {}
+	for row in doc.buildings:
+		if not exact(row,["instance_id","building_id","grid_x","grid_y","rotation_quarters","hp"]):
+			return {}
+		if not integer(row.grid_x,0,63) or not integer(row.grid_y,0,63) or row.rotation_quarters!=0:
+			return {}
+		var key := "piece_%d_%d" % [row.grid_x,row.grid_y]
+		if row.instance_id!=key or seen.has(key) or not integer(row.hp,1,1000):
+			return {}
+		seen[key] = true
+	return doc

@@ -4,6 +4,7 @@ const GOODS := ["stim","ammo","salvage"]
 var game
 var quest := QuestEngine.new()
 var merchant := InventoryState.new()
+var spec: Dictionary
 var cues := {}
 var actions := {}
 var choices := []
@@ -16,8 +17,9 @@ func _init(session) -> void:
 	game = session
 	merchant.setup(game.bag.catalog.values(),{"caps":150,"stim":5,"ammo":80,"salvage":60})
 	var script_data: Dictionary = game.data("dialogue/ticket")
-	for spec in game.data("quests/act1_quests").quests:
-		if spec.id == script_data.quest_id:
+	for record in game.data("quests/act1_quests").quests:
+		if record.id == script_data.quest_id:
+			spec = record
 			quest.setup(spec)
 	for cue in script_data.cues:
 		cues[cue.id] = cue.lines
@@ -68,6 +70,8 @@ func open_cue(id: String) -> bool:
 			game.notify("Check cap capacity")
 			return false
 		pilot.visible = quest.flags.has("pilot_light_resolved")
+		if pilot.visible:
+			game.audio.cue("locomotive.no6.steam_hiss")
 	if id == "shop":
 		shopping = true
 		show_shop()
@@ -104,6 +108,7 @@ func trade(id: String, quantity: int, buying: bool) -> bool:
 		return false
 	game.bag.exchange(mine)
 	merchant.exchange(theirs)
+	game.audio.cue("trade.cap")
 	return true
 
 

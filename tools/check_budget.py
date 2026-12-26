@@ -1,10 +1,11 @@
 """Recheck the committed frame counters, limits and assets without a GPU."""
 import json
 import struct
+import sys
 import evidence
 from pathlib import Path
 
-folder = Path("artifacts/yard")
+folder = Path(sys.argv[1]) if len(sys.argv)>1 else Path("artifacts/yard")
 report = json.loads((folder/"budget_report.json").read_text())
 
 
@@ -14,8 +15,11 @@ def require(ok, name):
     print("PASS",name)
 
 
-require(report["environment_sha256"]==evidence.yard_inputs() and report["png_sha256"]==evidence.pngs(folder),
-        "Phase 2 environment and screenshots match budget evidence")
+if len(sys.argv)>1:
+    require(report["render_inputs_sha256"]==evidence.inputs(),"current gameplay render inputs")
+else:
+    require(report["environment_sha256"]==evidence.yard_inputs(),"archived Phase 2 environment")
+require(report["png_sha256"]==evidence.pngs(folder),"screenshots match budget evidence")
 chest=report["proxy_chest_mean_rgb_8bit"]
 require(chest["on"][0]>chest["on"][1]>chest["on"][2] and chest["on"][0]>chest["off"][0]+5,
         "warm bounce on the doorway mannequin")

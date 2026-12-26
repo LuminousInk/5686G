@@ -27,6 +27,7 @@ func capture() -> void:
 	var args := OS.get_cmdline_user_args()
 	var rig = zone.lighting
 	if args.is_empty() or args[0] == "yard_overview":
+		zone.get_node("Game").hud.visible = false
 		camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 		camera.size = 85
 		camera.position = Vector3(0,100,59)
@@ -43,6 +44,7 @@ func capture() -> void:
 			quit(1)
 			return
 		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+		zone.get_node("Game").hud.visible = true
 		rig.sun.directional_shadow_max_distance = 64
 		rig.env.fog_enabled = true
 		rig.env.volumetric_fog_enabled = true

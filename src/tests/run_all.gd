@@ -95,6 +95,7 @@ func run() -> void:
 	await preload("res://tests/combat.gd").run(zone.get_node("Game"), check)
 	await preload("res://tests/ticket_checks.gd").run(zone.get_node("Game"), check)
 	await preload("res://tests/defense_checks.gd").run(zone.get_node("Game"), check)
+	await preload("res://tests/save_checks.gd").run(zone.get_node("Game"), check)
 	OS.remove_logger(errors)
 	check(not errors.found, "clean runtime log")
 	print("RESULT passed=%d failed=%d" % [passed, failed])

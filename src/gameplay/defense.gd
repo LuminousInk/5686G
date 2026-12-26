@@ -99,6 +99,7 @@ func track(body: StaticBody3D) -> void:
 			game.hurt(target,int(yard.specs.auto_turret.defense_rating))
 			body.set_meta("cooldown",18)
 			shots += 1
+			game.audio.cue("combat.turret_spinup")
 
 
 func _physics_process(_delta: float) -> void:

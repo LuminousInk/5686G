@@ -109,6 +109,75 @@
       },
       "minItems": 0,
       "maxItems": 4096
+    },
+    "runtime": {
+      "type": "object",
+      "properties": {
+        "pose": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "number"
+          }
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "ap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "dummy_hp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 45
+        },
+        "looted": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "const": "locker"
+          }
+        },
+        "history": {
+          "type": "array",
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "pilot_accept",
+              "pilot_tag_found",
+              "pilot_clinic",
+              "pilot_freight",
+              "pilot_share"
+            ]
+          }
+        },
+        "flags": {
+          "type": "object",
+          "additionalProperties": {
+            "const": true
+          }
+        },
+        "merchant": {
+          "$ref": "#/properties/player/properties/inventory"
+        }
+      },
+      "required": [
+        "pose",
+        "rounds",
+        "ap",
+        "dummy_hp",
+        "looted",
+        "history",
+        "flags",
+        "merchant"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
