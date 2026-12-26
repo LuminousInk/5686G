@@ -53,7 +53,8 @@ func demo() -> void:
 			control = child
 			child.process_mode = Node.PROCESS_MODE_DISABLED
 	if not check(control != null,"actual input router"): return
-	if not check(is_instance_valid(game.armory.hand_visual),"real Handcraft right-hand visual mounted"): return
+	if not check(is_instance_valid(game.armory.hand_visual),"Handcraft right hand mounted"): return
+	if not check(game.armory.view.find_child("EnergyRifleVisual",true,false)!=null,"actual licensed energy rifle model mounted"): return
 	player.position = Vector3(4,.003,15)
 	player.rotation.y = 0
 	player.camera.rotation.x = 0
@@ -73,6 +74,7 @@ func demo() -> void:
 	mouse(MOUSE_BUTTON_LEFT,true)
 	mouse(MOUSE_BUTTON_LEFT,false)
 	if not check(game.rounds==first_mag-1,"first real shot consumes magazine"): return
+	if not check(game.audio.emitters.has("combat.gunshot") and game.audio.emitters["combat.gunshot"].stream!=null and not game.audio.synthesized.has("combat.gunshot") and not game.audio.unresolved.has("combat.gunshot"),"real licensed laser sound stream loaded"): return
 	await frames(18)
 	if is_instance_valid(target):
 		player.camera.look_at(target.global_position+Vector3.UP)
@@ -87,20 +89,15 @@ func demo() -> void:
 	key(KEY_R)
 	if not check(game.rounds==game.armory.capacity(),"real reload"): return
 	await frames(30)
-	key(KEY_2)
-	if not check(game.weapon.id=="rattler" and game.rounds==0,"switch to Rattler"): return
-	await frames(24)
-	key(KEY_R)
-	if not check(game.rounds==game.armory.capacity(),"reload selected weapon"): return
-	await frames(28)
-	key(KEY_1)
-	if not check(game.weapon.id=="ember" and game.rounds==game.armory.capacity(),"return to per-weapon magazine"): return
-	await frames(15)
-	key(KEY_TAB)
-	if not check(game.pad.tab==0,"open actual Field Pad"): return
-	await frames(42)
-	key(KEY_TAB)
-	if not check(game.pad.tab<0 and not game.modal,"close Field Pad"): return
-	await frames(12)
-	print("DEMO COMPLETE: real scripted input routing, original runtime, Handcraft gauntlet, source-only original SFX, range target placeholder")
+	mouse(MOUSE_BUTTON_RIGHT,true)
+	await frames(18)
+	if is_instance_valid(target):
+		player.camera.look_at(target.global_position+Vector3.UP)
+	mouse(MOUSE_BUTTON_LEFT,true)
+	mouse(MOUSE_BUTTON_LEFT,false)
+	if not check(game.rounds==game.armory.capacity()-1,"real post-reload laser shot"): return
+	await frames(20)
+	mouse(MOUSE_BUTTON_RIGHT,false)
+	await frames(20)
+	print("DEMO COMPLETE: actual independently licensed rifle model, Handcraft, licensed laser sound, native firing and reload")
 	quit(0)

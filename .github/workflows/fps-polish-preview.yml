@@ -1,4 +1,4 @@
-name: FPS presentation Handcraft capture
+name: FPS presentation laser rifle capture
 on:
   push:
     branches: [dot/fps-polish-preview]
@@ -29,11 +29,19 @@ jobs:
       - name: Apply and prepare optional licensed hand rig
         run: |
           set -euo pipefail
-          echo '5fed01cfa84d4beaee25c09262095b18f726c3ca2c7116d1ac6c78b72c63f7f4  tools/fps_presentation_preview.patch' | sha256sum -c -
+          echo 'e7c33e5a164b3203278f1c02c0d15848c3ea08e112328eb5609b94dad8be8f1f  tools/fps_presentation_preview.patch' | sha256sum -c -
           git apply --check tools/fps_presentation_preview.patch
           git apply tools/fps_presentation_preview.patch
           python3 tools/asset-pipeline/prepare_handcraft.py
           echo '1f2adb8cd2075cbedb663eea89f7592bfe631cd7f4280477f274b127a0a0548c  src/archive/viewmodel/handcraft_preview.glb' | sha256sum -c -
+      - name: Prepare independently licensed laser visual and sound
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/31d33ce1cf3c118fb9548ed469528d607b3790c0" --jq '.content' | base64 -d > "$RUNNER_TEMP/licensed-laser.wav"
+          echo 'bb499b8027ac25a1464a6bdf29501d9cbab680e375516c72fcf5a608453ff85c  '"$RUNNER_TEMP/licensed-laser.wav" | sha256sum -c -
+          python3 tools/asset-pipeline/prepare_energy_rifle.py --audio-wav "$RUNNER_TEMP/licensed-laser.wav"
       - name: Native import and syntax check
         run: |
           set -euo pipefail
@@ -57,11 +65,11 @@ jobs:
           timeout 900s xvfb-run -a godot --path src --resolution 960x540 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan --write-movie "$RUNNER_TEMP/gameplay.avi" --fixed-fps 24 -s "$PWD/tools/fps_gameplay_demo.gd" 2>&1 | tee "$PWD/artifacts/fps_demo/demo.log"
           grep -F 'DEMO COMPLETE' "$PWD/artifacts/fps_demo/demo.log"
           if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|DEMO FAIL' "$PWD/artifacts/fps_demo/demo.log"; then exit 1; fi
-          ffmpeg -hide_banner -loglevel error -y -i "$RUNNER_TEMP/gameplay.avi" -c:a aac -b:a 112k -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart "$PWD/artifacts/fps_demo/Lone-Star-Handcraft-Gunplay-Demo.mp4"
-          ffprobe -v error -show_entries stream=width,height,avg_frame_rate,codec_name,codec_type,sample_rate -show_entries format=duration,size -of json "$PWD/artifacts/fps_demo/Lone-Star-Handcraft-Gunplay-Demo.mp4" | tee "$PWD/artifacts/fps_demo/video.json"
-          test -s "$PWD/artifacts/fps_demo/Lone-Star-Handcraft-Gunplay-Demo.mp4"
-          if ffprobe -v error -select_streams a:0 -show_entries stream=codec_type -of csv=p=0 "$PWD/artifacts/fps_demo/Lone-Star-Handcraft-Gunplay-Demo.mp4" | grep -q audio; then
-            ffmpeg -hide_banner -i "$PWD/artifacts/fps_demo/Lone-Star-Handcraft-Gunplay-Demo.mp4" -vn -af volumedetect -f null - 2>&1 | tee "$PWD/artifacts/fps_demo/audio-levels.log"
+          ffmpeg -hide_banner -loglevel error -y -i "$RUNNER_TEMP/gameplay.avi" -c:a aac -b:a 112k -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart "$PWD/artifacts/fps_demo/Lone-Star-Laser-Rifle-Demo.mp4"
+          ffprobe -v error -show_entries stream=width,height,avg_frame_rate,codec_name,codec_type,sample_rate -show_entries format=duration,size -of json "$PWD/artifacts/fps_demo/Lone-Star-Laser-Rifle-Demo.mp4" | tee "$PWD/artifacts/fps_demo/video.json"
+          test -s "$PWD/artifacts/fps_demo/Lone-Star-Laser-Rifle-Demo.mp4"
+          if ffprobe -v error -select_streams a:0 -show_entries stream=codec_type -of csv=p=0 "$PWD/artifacts/fps_demo/Lone-Star-Laser-Rifle-Demo.mp4" | grep -q audio; then
+            ffmpeg -hide_banner -i "$PWD/artifacts/fps_demo/Lone-Star-Laser-Rifle-Demo.mp4" -vn -af volumedetect -f null - 2>&1 | tee "$PWD/artifacts/fps_demo/audio-levels.log"
           else
             echo "MISSING AUDIO STREAM: audio not accepted" | tee "$PWD/artifacts/fps_demo/audio-levels.log"
           fi
@@ -69,6 +77,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Lone-Star-Handcraft-Gunplay-demo
+          name: Lone-Star-Laser-Rifle-Demo
           path: artifacts/fps_demo/
           retention-days: 7

@@ -1,5 +1,5 @@
 diff --git a/src/gameplay/armory.gd b/src/gameplay/armory.gd
-index e7ebed4..60f8e78 100644
+index e7ebed4..21d5148 100644
 --- a/src/gameplay/armory.gd
 +++ b/src/gameplay/armory.gd
 @@ -12,6 +12,15 @@ var clips := {}
@@ -26,7 +26,7 @@ index e7ebed4..60f8e78 100644
  	equip(0)
  	var zone = game.get_parent()
  	var top := BoxMesh.new()
-@@ -67,15 +77,16 @@ func _ready() -> void:
+@@ -67,15 +77,23 @@ func _ready() -> void:
  func equip(index: int) -> bool:
  	if index<0 or index>=weapons.size():
  		return false
@@ -41,11 +41,18 @@ index e7ebed4..60f8e78 100644
  	if not Visuals.mount(root,game.weapon,["MuzzlePoint"]):
 -		game.yard.block(root,Vector3(.065,.08,.35+index*.05),Vector3.ZERO,Color("483f36"))
 -		game.yard.block(root,Vector3(.05,.08,.08),Vector3(0,-.075,.09),Color("90593c"))
-+		hand_visual = preload("res://gameplay/salvage_view_art.gd").build(root,index)
++		if game.weapon.id=="ember" and preload("res://gameplay/laser_view_art.gd").mount(root):
++			var hand = preload("res://gameplay/handcraft_view_art.gd").new()
++			if hand.mount(root):
++				hand_visual = hand
++			else:
++				hand.free()
++		else:
++			hand_visual = preload("res://gameplay/salvage_view_art.gd").build(root,index)
  		Visuals.pivot(root,"MuzzlePoint",Vector3(0,0,-.2-index*.025))
  	muzzle = root.find_child("MuzzlePoint",true,false)
  	flash = OmniLight3D.new()
-@@ -83,7 +94,9 @@ func equip(index: int) -> bool:
+@@ -83,7 +101,9 @@ func equip(index: int) -> bool:
  	flash.omni_range = 3
  	flash.light_energy = 0
  	muzzle.add_child(flash)
@@ -56,7 +63,7 @@ index e7ebed4..60f8e78 100644
  	return true
  
  
-@@ -119,6 +132,9 @@ func install(id: String) -> bool:
+@@ -119,11 +139,16 @@ func install(id: String) -> bool:
  
  func fire() -> void:
  	flash.light_energy = 5
@@ -66,7 +73,14 @@ index e7ebed4..60f8e78 100644
  	kick = minf(.14,kick+(.018 if has_mod("compensator") else .045))
  	game.audio.spatial("combat.gunshot",muzzle.global_position)
  	var eye: Camera3D = game.player.camera
-@@ -153,16 +169,41 @@ func can_aim() -> bool:
+ 	var aim := -eye.global_basis.z.rotated(eye.global_basis.x,kick*.22)
+ 	var hit: Dictionary = game.ray(eye.global_position,eye.global_position+aim*90,[game.player.get_rid()])
++	if game.weapon.id=="ember" and view.find_child("EnergyRifleVisual",true,false):
++		preload("res://gameplay/laser_view_art.gd").streak(self,muzzle.global_position,hit.get("position",eye.global_position+aim*90))
+ 	if hit.is_empty():
+ 		return
+ 	var mark: MeshInstance3D = marks[cursor]
+@@ -153,16 +178,41 @@ func can_aim() -> bool:
  		and not get_node("/root/LimboConsole").is_open())
  
  
@@ -105,7 +119,7 @@ index e7ebed4..60f8e78 100644
 +	var swap := smoothstep(0.0,1.0,swap_remaining/SWAP_SECONDS)
 +	var offset := HIP_OFFSET.lerp(ADS_OFFSET,blend)
 +	view.position = offset+Vector3(.025*reload_dip,-.16*reload_dip-.12*swap,visual_kick)
-+	view.rotation = Vector3(visual_kick+.24*reload_dip+.14*swap,-.07*reload_dip,-.11*reload_dip-.07*swap)
++	view.rotation = Vector3(visual_kick+.24*reload_dip+.14*swap,.12*(1.0-blend)-.07*reload_dip,-.06*(1.0-blend)-.11*reload_dip-.07*swap)
 +	visual_kick *= exp(-15*delta)
 +	if visual_kick<.0001:
 +		visual_kick = 0.0
@@ -113,7 +127,7 @@ index e7ebed4..60f8e78 100644
  	kick = move_toward(kick,0,delta*.32)
  	flash.light_energy = move_toward(flash.light_energy,0,delta*69)
  
-@@ -203,3 +244,10 @@ func restore(data: Dictionary, id: String) -> void:
+@@ -203,3 +253,10 @@ func restore(data: Dictionary, id: String) -> void:
  	equip(clips.keys().find(id))
  	active = false
  	aiming = false
@@ -125,10 +139,10 @@ index e7ebed4..60f8e78 100644
 +	view.rotation = Vector3.ZERO
 +	game.player.camera.fov = 78.0
 diff --git a/src/gameplay/audio_hooks.gd b/src/gameplay/audio_hooks.gd
-index 44b95e3..1283028 100644
+index 44b95e3..91d7698 100644
 --- a/src/gameplay/audio_hooks.gd
 +++ b/src/gameplay/audio_hooks.gd
-@@ -17,14 +17,13 @@ func cue(id: String) -> void:
+@@ -17,15 +17,14 @@ func cue(id: String) -> void:
  	counts[id] = counts.get(id,0)+1
  	triggered.emit(id)
  	var slot: Dictionary = slots[id]
@@ -142,11 +156,13 @@ index 44b95e3..1283028 100644
  		return
  	var player := AudioStreamPlayer.new()
 -	player.stream = load(path)
+-	player.volume_db = slot.gain_db
 +	player.stream = stream
- 	player.volume_db = slot.gain_db
++	player.volume_db = slot.gain_db+(6.0 if synthesized.has(id) else 0.0)
  	if AudioServer.get_bus_index(slot.bus)>=0:
  		player.bus = slot.bus
-@@ -42,14 +41,14 @@ func spatial(id: String, point: Vector3) -> void:
+ 	add_child(player)
+@@ -42,14 +41,17 @@ func spatial(id: String, point: Vector3) -> void:
  	counts[id] = counts.get(id,0)+1
  	triggered.emit(id)
  	var slot: Dictionary = slots[id]
@@ -159,14 +175,17 @@ index 44b95e3..1283028 100644
 -		else:
 -			unresolved[id] = true
 +		source.stream = resolve_stream(id, slot)
-+		if synthesized.has(id):
-+			# Short electronic feedback stays dry; authored spatial assets unchanged.
++		if synthesized.has(id) or id == "combat.gunshot":
++			# Short fictional action cue stays dry, including a licensed local stream.
++			# This avoids an uninitialized reverb player on immediate first playback.
 +			source.reverb_enabled = false
++		if synthesized.has(id):
++			source.volume_db += 8.0
 +		if not source.stream:
  			source.reverb_enabled = false
  			source.process_mode = Node.PROCESS_MODE_DISABLED
  		emitters[id] = source
-@@ -58,3 +57,73 @@ func spatial(id: String, point: Vector3) -> void:
+@@ -58,3 +60,73 @@ func spatial(id: String, point: Vector3) -> void:
  	emitter.global_position = point
  	if emitter.stream:
  		emitter.do_play()
@@ -357,7 +376,7 @@ index 952d574..cf216bc 100644
  	game.player.position = Vector3(14,.003,5)
 diff --git a/src/gameplay/handcraft_view_art.gd b/src/gameplay/handcraft_view_art.gd
 new file mode 100644
-index 0000000..5eea293
+index 0000000..ca14061
 --- /dev/null
 +++ b/src/gameplay/handcraft_view_art.gd
 @@ -0,0 +1,58 @@
@@ -399,8 +418,8 @@ index 0000000..5eea293
 +	parent.add_child(self)
 +	# Coordinate transform from verified right wrist in source, for visual placement only.
 +	var source_wrist := Vector3(0,-.136,0)
-+	var anchor := Vector3(.025,-.062,.13)
-+	var orient := Basis(Vector3.UP,PI*.5).scaled(Vector3.ONE*.58)
++	var anchor := Vector3(.050,-.041,.065)
++	var orient := Basis(Vector3.UP,PI*.5).scaled(Vector3.ONE*.62)
 +	transform = Transform3D(orient,anchor-orient*source_wrist)
 +	add_child(candidate)
 +	animator = player
@@ -426,12 +445,77 @@ index 0000000..b8b921a
 +++ b/src/gameplay/handcraft_view_art.gd.uid
 @@ -0,0 +1 @@
 +uid://dsrj2prol4mme
+diff --git a/src/gameplay/laser_view_art.gd b/src/gameplay/laser_view_art.gd
+new file mode 100644
+index 0000000..60359e4
+--- /dev/null
++++ b/src/gameplay/laser_view_art.gd
+@@ -0,0 +1,52 @@
++extends RefCounted
++# Optional independently published CC0 sci-fi model, visual layer only.
++const ASSET := "res://archive/viewmodel/energy_rifle.glb"
++
++
++static func mount(parent: Node3D) -> bool:
++	if not ResourceLoader.exists(ASSET,"PackedScene"):
++		return false
++	var candidate := (load(ASSET) as PackedScene).instantiate() as Node3D
++	if not candidate:
++		return false
++	var meshes := candidate.find_children("*","MeshInstance3D",true,false)
++	if meshes.size()!=1:
++		candidate.free()
++		return false
++	var visual := Node3D.new()
++	visual.name = "EnergyRifleVisual"
++	parent.add_child(visual)
++	# Source visual model points +Z. Rotate only the rendered prop for the game camera.
++	visual.transform = Transform3D(Basis(Vector3.UP,PI).scaled(Vector3.ONE*.33),Vector3(0,-.090,0))
++	visual.add_child(candidate)
++	for mesh in meshes:
++		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
++	return true
++
++
++# Ephemeral game-art streak from the already-computed virtual hit.
++# No new ray, collision, damage, targeting, or simulation state.
++static func streak(parent: Node3D, start: Vector3, finish: Vector3) -> void:
++	var span := finish-start
++	if span.length_squared()<.0001:
++		return
++	var mesh := CylinderMesh.new()
++	mesh.height = span.length()
++	mesh.top_radius = .010
++	mesh.bottom_radius = .010
++	mesh.radial_segments = 8
++	var mat := StandardMaterial3D.new()
++	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
++	mat.albedo_color = Color("ff643e")
++	mat.emission_enabled = true
++	mat.emission = Color("ff310f")
++	mat.emission_energy_multiplier = 3.0
++	var streak_node := MeshInstance3D.new()
++	streak_node.name = "EnergyVisual"
++	streak_node.mesh = mesh
++	streak_node.material_override = mat
++	streak_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
++	parent.add_child(streak_node)
++	streak_node.global_transform = Transform3D(Basis(Quaternion(Vector3.UP,span.normalized())),(start+finish)*.5)
++	var timer := parent.get_tree().create_timer(.11)
++	timer.timeout.connect(streak_node.queue_free)
+diff --git a/src/gameplay/laser_view_art.gd.uid b/src/gameplay/laser_view_art.gd.uid
+new file mode 100644
+index 0000000..2c2a9b9
+--- /dev/null
++++ b/src/gameplay/laser_view_art.gd.uid
+@@ -0,0 +1 @@
++uid://18ujo650wkik
 diff --git a/src/gameplay/salvage_view_art.gd b/src/gameplay/salvage_view_art.gd
 new file mode 100644
-index 0000000..d0d2daa
+index 0000000..407f943
 --- /dev/null
 +++ b/src/gameplay/salvage_view_art.gd
-@@ -0,0 +1,106 @@
+@@ -0,0 +1,111 @@
 +extends RefCounted
 +
 +# Source-independent original visual-only fallback. No _process, physics, input, or state.
@@ -506,16 +590,21 @@ index 0000000..d0d2daa
 +	var olive := _mat(Color("66654e"),0.20,0.76)
 +	var warm := _mat(Color("a89765"),0.22,0.62)
 +	var dark := _mat(Color("202220"),0.05,0.90)
++	var back_plate := _mat(Color("484c3d"),0.06,.82)
++	back_plate.emission_enabled = true
++	back_plate.emission = Color("25291e")
++	back_plate.emission_energy_multiplier = .32
 +	var pale := _mat(Color("d3c5a1"),0.10,0.70)
 +	var amber := _glow(Color("e6b55b"))
 +	var teal := _glow(Color("66b7ac"))
 +	var accents: Array[Material] = [amber,teal,amber,teal,amber]
 +	var signal_mat := accents[clampi(index,0,4)]
++	_block(art,"RearGraphicPip",Vector3(.021,.006,.002),Vector3(0,.010,length*.483),signal_mat)
 +	# Abstract segmented chassis with actual faceted silhouette, not a cuboid.
 +	_mesh(art,"DarkUnderform",_solid(Vector2(.054,.058),Vector2(.074,.079),length,.012),Vector3.ZERO,graphite)
 +	_mesh(art,"SalvageShell",_solid(Vector2(.083,.071),Vector2(.088,.093),length*.60,.015),Vector3(0,.003,length*.03),olive)
 +	_mesh(art,"FrontGraphicCap",_solid(Vector2(.048,.050),Vector2(.071,.069),length*.13,.010),Vector3(0,0,-length*.41),warm)
-+	_mesh(art,"RearGraphicCap",_solid(Vector2(.071,.067),Vector2(.061,.054),length*.16,.010),Vector3(0,-.002,length*.40),graphite)
++	_mesh(art,"RearGraphicCap",_solid(Vector2(.071,.067),Vector2(.061,.054),length*.16,.016),Vector3(0,-.002,length*.40),back_plate)
 +	# Distinct decorative luminous line with dark surround, not a mechanical aperture.
 +	_mesh(art,"SignalFace",_solid(Vector2(.028,.033),Vector2(.031,.037),length*.006,.006),Vector3(0,0,-length*.475),signal_mat)
 +	_block(art,"TopDarkInset",Vector3(.039,.005,length*.33),Vector3(0,.047,length*.04),graphite)
@@ -602,6 +691,52 @@ index 0000000..5cc50b5
 +
 +if __name__ == "__main__":
 +    main()
+diff --git a/tools/asset-pipeline/prepare_energy_rifle.py b/tools/asset-pipeline/prepare_energy_rifle.py
+new file mode 100644
+index 0000000..c786b20
+--- /dev/null
++++ b/tools/asset-pipeline/prepare_energy_rifle.py
+@@ -0,0 +1,40 @@
++#!/usr/bin/env python3
++"""Install optional, independent CC0 science-fiction visual and SFX assets."""
++import argparse
++import hashlib
++from pathlib import Path
++import urllib.request
++
++ROOT = Path(__file__).resolve().parents[2]
++ARCHIVE = ROOT / "src/archive"
++MODEL_URL = "https://stuffin3d.com/assets/scifi-energy-rifle.glb"
++MODEL_SHA = "c073752410de1ba1241e791f6aff7c77554835caac89dda9d123a0bd97fc2ba5"
++MODEL_BYTES = 8264144
++SFX_SHA = "bb499b8027ac25a1464a6bdf29501d9cbab680e375516c72fcf5a608453ff85c"
++SFX_BYTES = 225078
++
++def checked(data, sha, length, name):
++    if len(data) != length or hashlib.sha256(data).hexdigest() != sha:
++        raise ValueError(f"{name}: digest/length differs from verified CC0 source")
++    return data
++
++def main():
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--audio-wav", type=Path, help="Previously verified CC0 mono PCM derivative (optional)")
++    args = parser.parse_args()
++    req = urllib.request.Request(MODEL_URL,headers={"User-Agent":"LoneStar-Optional-Visual-Intake/1.0"})
++    with urllib.request.urlopen(req,timeout=60) as response:
++        model = checked(response.read(MODEL_BYTES+1),MODEL_SHA,MODEL_BYTES,"Energy Rifle")
++    visual = ARCHIVE / "viewmodel/energy_rifle.glb"
++    visual.parent.mkdir(parents=True,exist_ok=True)
++    visual.write_bytes(model)
++    print("Independent CC0 visual ready:",visual.name)
++    if args.audio_wav:
++        data = checked(args.audio_wav.read_bytes(),SFX_SHA,SFX_BYTES,"Lentikula Laser Rifle 2")
++        audio = ARCHIVE / "sfx/combat.gunshot.wav"
++        audio.parent.mkdir(parents=True,exist_ok=True)
++        audio.write_bytes(data)
++        print("CC0 authored laser SFX ready:",audio.name)
++
++if __name__ == "__main__":
++    main()
 diff --git a/docs/assets/HANDCRAFT_VIEWMODEL.md b/docs/assets/HANDCRAFT_VIEWMODEL.md
 new file mode 100644
 index 0000000..7c057ee
@@ -614,3 +749,16 @@ index 0000000..7c057ee
 +Original hands.glb SHA256: def547a76b6e7d81ea7b1f3398cc8ddcebcc2723f71b480d3b2833252cd6893a.
 +
 +Run `python tools/asset-pipeline/prepare_handcraft.py` to fetch the exact public source, validate its size and digest, retain only selected generic right-hand motions, and write the optional GLB plus LICENSE and NOTICE into the ignored `src/archive/viewmodel/` cache. No asset is committed. The optional adapter keeps the existing fallback if the asset is absent. It uses a muted armored-gauntlet visual pose only, not game-state or physical equipment animation.
+diff --git a/docs/assets/ENERGY_RIFLE_VISUAL.md b/docs/assets/ENERGY_RIFLE_VISUAL.md
+new file mode 100644
+index 0000000..44578b2
+--- /dev/null
++++ b/docs/assets/ENERGY_RIFLE_VISUAL.md
+@@ -0,0 +1,7 @@
++# Independent laser-rifle visual and sound
++
++Visual: [Stuffin3D Sci-Fi Energy Rifle](https://stuffin3d.com/en/model/sci-fi-energy-rifle), publisher declares CC0. Independent AI-assisted game-art model; not a Fallout asset. Actual GLB SHA256 c073752410de1ba1241e791f6aff7c77554835caac89dda9d123a0bd97fc2ba5, 29,940 triangles, three embedded 2048px maps, no animation. The optional adapter replaces the Ember fallback visually only. The existing virtual effects, input and state are unchanged.
++
++Sound: [Lentikula Sci-Fi Weapon Shots](https://lentikula.itch.io/sci-fi-weapon-shots-sfx-freecc0), CC0 stated by creator and archive Readme. Download Now → No thanks, just take me to the downloads → download the 7z for $0. Archive SHA256 bc08b2402803da0da4e199b10a3150a1dd931d015e527492ff599bf77852cf6e. Exact source Laser Rifle 2.wav SHA256 087344a4e91b81f6f7b766ada785004a16d0e55ac4e26d9ffc5260e184cc1240. The mono 48 kHz PCM16 derivative uses `ffmpeg -i "Laser Rifle 2.wav" -ac 1 -ar 48000 -c:a pcm_s16le combat.gunshot.wav`; verified derivative SHA256 bb499b8027ac25a1464a6bdf29501d9cbab680e375516c72fcf5a608453ff85c. Source is a fictional electronic effect, not a real weapon or original Fallout recording. No music.
++
++Run `python tools/asset-pipeline/prepare_energy_rifle.py --audio-wav /path/to/verified/combat.gunshot.wav`. Omitting audio keeps existing fallback. Asset cache remains gitignored; do not commit heavy asset files.
