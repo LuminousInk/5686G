@@ -1,14 +1,14 @@
 # Overnight operations log
 
 ## Morning Wake-Up Dashboard
-1. Last check: 2026-12-26 05:53 PT, heartbeat 15.
+1. Last check: 2026-12-26 06:18 PT, heartbeat 16.
 2. Repository: `LuminousInk/5686G`; protected refs checked read-only.
 3. Codex Phase 4 implementation `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`, unchanged.
 4. Last verified commit 01:33:19 PT; CI job 160552843022 139 passed/0 failed. Formal checkpoint still 4 (138).
-5. **STALL ALERT:** >60 minutes since last verified Codex commit (260m21s at tick). CI remains SUCCESS 51928802208; actual live activity unknown.
+5. **STALL ALERT:** >60 minutes since last verified Codex commit (285m21s at tick). CI remains SUCCESS 51928802208; actual live activity unknown.
 6. Integration base unchanged `8ca9b678811185fa15982b29477734e5bf824d69`.
 7. No new contract; six-resource draft HOLD until Gate1 behavior confirmed.
-8. Unit 15: exact Phantom Camera v0.12.1.1 verified; camera authority and interpolation/jitter side effects flagged for Gate2. Dialogue migration HOLD.
+8. Unit 16: SpatialAudio3D upstream now targets 4.7; older 4.6 source has confirmed bus/camera/teardown bugs. Gate3 exact pin HOLD.
 9. PR [#10](https://github.com/LuminousInk/5686G/pull/10) green, junk merge held; QA [#12](https://github.com/LuminousInk/5686G/pull/12) green; [masterplan #11](https://github.com/LuminousInk/5686G/pull/11) docs only. Assets not opened; no merges.
 10. Next: recheck Codex checkpoint; Gate1 mapping and exact shortlist HOLD. QA independently reviewable; integration order data (once compatible) → assets (once ready) → QA, or QA separately with human review. No automatic merges.
 
@@ -109,3 +109,8 @@
 - GitHub read-only Codex `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`, base `8ca9b678811185fa15982b29477734e5bf824d69`, formal checkpoint blob1626bc6c20edfb2570a579de379377a9cb82929c and push CI51928802208 SUCCESS unchanged. **STALL ALERT** 260m21s since verified commit, live activity unknown; earlier status prompt applies.
 - Bounded Gate2 addon-readiness source check: official [Phantom Camera v0.12.1.1](https://github.com/ramokz/phantom-camera/tree/v0.12.1.1) exact tagged plugin version, README Godot4.4+, MIT; GDScript @tool EditorPlugin registers types and PhantomCameraManager autoload. Tagged host must be child of a real Camera3D, selects highest priority and writes that camera global transform. Host disables camera physics interpolation; manager sets global Engine.physics_jitter_fix=0 (no restoration found on exit in tagged source). Plugin includes 4.6 EditorDock branch. This is source verification, not actual headless loading.
 - Actual base and current FPSController/camera source bytes identical, no installed addon/autoload. Existing Eyes camera created/rotated by gameplay, save snapshot/restores pitch; dialogue modal suppresses movement and clears on close; lighting attached to same camera. Gate2 integration must preserve sole gameplay camera authority and exact return-to-player heading/pitch/pose, modal and lighting state; check global jitter/interpolation side effects and pinned Godot4.6 Linux headless startup in its one lean integration test. No evidence of engine version incompatibility from minimum requirement alone. HOLD pending Gate2; no addon installed or downloaded, no new test execution, no source/data/PR changes.
+
+## Heartbeat 16 — 2026-12-26 06:18 PT
+- GitHub read-only Codex `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`, base `8ca9b678811185fa15982b29477734e5bf824d69`, formal checkpoint blob1626bc6c20edfb2570a579de379377a9cb82929c and push CI51928802208 SUCCESS unchanged. **STALL ALERT** 285m21s since verified commit, live activity unknown; earlier status prompt applies.
+- One bounded Gate3 addon source readiness check: [SpatialAudio3D current main](https://github.com/claudehohl/SpatialAudio3D/tree/27097748063cc69e3a87514a123b2287a70857f9) demo v1.0.5 Godot4.7, upstream commit fe224884 explicitly upgraded4.6→4.7. Last pre-bump [exact source](https://github.com/claudehohl/SpatialAudio3D/tree/8d04ae5d0845b73648142771a86d35830094b705) demo v1.0.2 project feature4.6, no independent patch-level4.6.1/headless proof; MIT. GDScript class extends AudioStreamPlayer3D, no plugin.cfg at checked path (not normal editor plugin entry).
+- Three confirmed upstream fixes landed after pre-bump source: d186… reroutes internal buses away from hardcoded Master, d031… avoids cached null/stale camera, ee723… fixes orphan child teardown. Older source risks bypassing UI/SFX mute, stale Gate2 camera, and orphan nodes. Latest source includes fixes but demo target4.7. No safe exact Godot4.6.1 pin established by source alone. Existing game uses 2D AudioStreamPlayer with silent/unresolved local-path fallback and bounded cue count. Preserve UI/nonspatial cues; Gate3 native proof should retain mute, voice limit, cleanup, metadata and current camera across transition. HOLD pending actual compatible pin/headless check. No addon installation, audio acquisition, native test, source/data/PR changes.
