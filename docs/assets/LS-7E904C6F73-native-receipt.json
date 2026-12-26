@@ -1,0 +1,189 @@
+{
+  "actual_visual_screenshot": false,
+  "engine": {
+    "build": "official",
+    "hash": "89cea143987d564363e15d207438530651d943ac",
+    "hex": 263680,
+    "major": 4,
+    "minor": 6,
+    "patch": 0,
+    "status": "stable",
+    "string": "4.6-stable (official)",
+    "timestamp": 0
+  },
+  "failures": [],
+  "fallback_dimensions_m": [
+    0.414000004529953,
+    0.0729999989271164,
+    0.398000001907349
+  ],
+  "instances": [
+    {
+      "axis_error_m": [
+        0.0104941427707672,
+        0.00529589504003525,
+        0.000615566968917847
+      ],
+      "baseline_collider": {
+        "position": [
+          0.0,
+          0.0364999994635582,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "size": [
+          0.414000004529953,
+          0.0729999989271164,
+          0.398000001907349
+        ],
+        "type": "BoxShape3D",
+        "yaw": 0.0
+      },
+      "candidate_collider": {
+        "position": [
+          0.0,
+          0.0364999994635582,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "size": [
+          0.414000004529953,
+          0.0729999989271164,
+          0.398000001907349
+        ],
+        "type": "BoxShape3D",
+        "yaw": 0.0
+      },
+      "center": [
+        -0.00486123561859131,
+        0.0331064276397228,
+        0.0000769942998886108
+      ],
+      "instance_id": "comanche_peak_circuitry_06",
+      "materials": [
+        {
+          "class": "StandardMaterial3D",
+          "name": "circuit_board"
+        },
+        {
+          "class": "StandardMaterial3D",
+          "name": "circuit_board"
+        }
+      ],
+      "max": [
+        0.196891695261002,
+        0.0722543746232986,
+        0.198769211769104
+      ],
+      "mesh_instances": 1,
+      "min": [
+        -0.206614166498184,
+        -0.006041519343853,
+        -0.198615223169327
+      ],
+      "size": [
+        0.403505861759186,
+        0.0782958939671516,
+        0.397384434938431
+      ],
+      "surfaces": 2,
+      "textures": [
+        {
+          "bindings": [
+            {
+              "material": "circuit_board",
+              "property": "albedo_texture"
+            }
+          ],
+          "class": "CompressedTexture2D",
+          "decoded": true,
+          "name": "",
+          "pixels": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "bindings": [
+            {
+              "material": "circuit_board",
+              "property": "metallic_texture"
+            },
+            {
+              "material": "circuit_board",
+              "property": "roughness_texture"
+            },
+            {
+              "material": "circuit_board",
+              "property": "metallic_texture"
+            },
+            {
+              "material": "circuit_board",
+              "property": "roughness_texture"
+            }
+          ],
+          "class": "CompressedTexture2D",
+          "decoded": true,
+          "name": "",
+          "pixels": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "bindings": [
+            {
+              "material": "circuit_board",
+              "property": "normal_texture"
+            },
+            {
+              "material": "circuit_board",
+              "property": "normal_texture"
+            }
+          ],
+          "class": "CompressedTexture2D",
+          "decoded": true,
+          "name": "",
+          "pixels": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "bindings": [
+            {
+              "material": "circuit_board",
+              "property": "albedo_texture"
+            }
+          ],
+          "class": "CompressedTexture2D",
+          "decoded": true,
+          "name": "",
+          "pixels": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "triangles": 14430
+    }
+  ],
+  "max_axis_error_m": [
+    0.0199999995529652,
+    0.0299999993294477,
+    0.0199999995529652
+  ],
+  "no_auto_scale": true,
+  "production_adoption": false,
+  "slot": "LS-7E904C6F73",
+  "source_sha256": "012f9fa7d520661d7c12f5e337eee1fa9ed4f110a737a9c8297075816c711ca0",
+  "status": "PASS_NATIVE_LOCAL_IMPORT_COLLIDER_FIT_ONLY"
+}

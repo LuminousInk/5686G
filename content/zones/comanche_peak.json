@@ -249,9 +249,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.42,
-          0.3,
-          0.4
+          0.414,
+          0.073,
+          0.398
         ],
         "color": "#778680",
         "bottom_at_local_y0": true,

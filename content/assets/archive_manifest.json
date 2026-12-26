@@ -7993,7 +7993,11 @@
       "provider_id": "polyhaven:circuit_board",
       "source_url": "https://polyhaven.com/a/circuit_board",
       "kind": "reference_or_unknown",
-      "size": []
+      "size": [
+        0.414,
+        0.073,
+        0.398
+      ]
     },
     "LS-73B535805C": {
       "tier": "C",

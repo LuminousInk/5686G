@@ -9,6 +9,7 @@ import pathlib
 import struct
 import urllib.parse
 import urllib.request
+from audit_world_tag_bindings import check_asset
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MANIFEST = pathlib.Path(__file__).with_name("verified_world_intake.json")
@@ -76,6 +77,7 @@ def main():
     asset=next((a for a in json.loads(MANIFEST.read_text())["assets"] if a["ls_tag"]==args.tag),None)
     if not asset or asset["license"]!="CC0-1.0":
         raise ValueError("No approved exact CC0 asset record")
+    check_asset(asset, ROOT) # no shared filename may replace mixed or unreviewed placements
     if sum(x["bytes"] for x in asset["source_files"])>MAX_TOTAL:
         raise ValueError("Source byte budget exceeded")
     cache=args.cache or ROOT/".cache/world-intake"/args.tag
