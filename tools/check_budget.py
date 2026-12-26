@@ -18,7 +18,7 @@ def require(ok, name):
 if len(sys.argv)>1:
     require(report["render_inputs_sha256"]==evidence.inputs(),"current gameplay render inputs")
 else:
-    require(report["environment_sha256"]==evidence.yard_inputs(),"archived Phase 2 environment")
+    require(report["environment_sha256"]==evidence.yard_inputs(),"archived Roundhouse environment")
 require(report["png_sha256"]==evidence.pngs(folder),"screenshots match budget evidence")
 chest=report["proxy_chest_mean_rgb_8bit"]
 require(chest["on"][0]>chest["on"][1]>chest["on"][2] and chest["on"][0]>chest["off"][0]+5,
@@ -27,7 +27,9 @@ frames = report["frames"]
 require(len(frames)==8 and all(
     key[:-2]+"off" in frames for key in frames if key.endswith("_on")
 ) and len(report["mean_absolute_rgb_delta_8bit"])==4, "four paired GI views")
-frames = {**frames,"yard_overview":report["overview"]}
+frames = {**frames,"yard_overview":report["overview"],"defense_map":report["defense_map"]}
+require(report["png_sha256"]["yard_overview.png"] != report["png_sha256"]["defense_map.png"],
+        "tactical overlay captured separately")
 for name, frame in frames.items():
     path = folder/(name+".png")
     with path.open("rb") as stream:

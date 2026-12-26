@@ -66,6 +66,28 @@ def wagon(p,d,paint_id,length=6.1):
                 block("Truss",i*.66,2.26,s*1.119,.05,2.32,.06)
 
 
+def container(x,z,turn,levels,color):
+    # Six-metre corrugated boxes, corner posts, edge rails and door bars.
+    d = Z if turn else X
+    w = d.cross(Y)
+    basis = Matrix((d,Y,w)).transposed()
+    for layer in range(levels):
+        center = Vector((x,1.29+layer*2.58,z))
+        def detail(m,u,v,t,a,b,c):
+            box(m,center+u*d+v*Y+t*w,(a,b,c),basis)
+        detail(color,0,0,0,6,2.58,2.34)
+        for side in (-1,1):
+            for i in range(-6,7):
+                detail(color,i*.435,0,1.18*side,.105,2.46,.055)
+            for end in (-1,1):
+                detail("Truss",end*2.95,0,side*1.18,.095,2.58,.095)
+                detail(color,0,side*1.235,end*1.18,5.92,.096,.09)
+            for bar in (.25,.9):
+                detail("Steel",3.01,0,side*bar,.04,2.38,.038)
+        for i in range(-7,8):
+            detail(color,i*.375,1.29,0,.08,.034,2.27)
+
+
 def build(data):
     for a in data["angles"]:
         rail([spoke(a,7.85),spoke(a,data["rear"]-.65)])
@@ -73,7 +95,7 @@ def build(data):
     for pts in routes.values():
         rail(pts)
     # Stop blocks on stub tracks, clear of the two running lines.
-    for name in ["tank","grain","coal","freight","service","water"]:
+    for name in ["tank","grain","coal","freight","service","water","transfer","sorting","storage"]:
         p = routes[name][-1]
         w = (p-routes[name][-2]).normalized().cross(Y)
         for sign in [-1,1]:
@@ -109,7 +131,9 @@ def build(data):
             beam("Truss",(x,5.8,-6+i*1.9),(x,7,-4.1+i*1.9),.1)
     for z in [-6,13]:
         box("Iron",(22.5,5.8,z),(3,.25,.34))
-    for x,z in [(-40,-12),(-39,9),(-26,15),(37,15),(45,13),(-8,27),(11,29)]:
+    for stack in data["stacks"]:
+        container(*stack)
+    for x,z in [(-35,12),(-29,15),(47,-13),(30,37)]:
         box("Door",(x,1.36,z),(4.2,2.72,3.25))
         box("Rust",(x,2.8,z),(4.6,.23,3.6))
         box("Truss",(x,1.18,z+1.66),(1.48,2.36,.12))

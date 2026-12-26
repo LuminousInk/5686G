@@ -12,9 +12,11 @@ godot --path src
 
 Keep content/ alongside src/ when running from source. The loader reads the zone at startup. Standalone exports would need to package that directory separately.
 
-Use WASD to walk, Shift to sprint, Space to jump and the mouse to look. Escape pauses and releases the cursor. Press Escape again to resume. You start south of the outdoor turntable facing the nine engine bays. Shed 9 and the water tower are west of the pit. Freight sidings lead east, and two main tracks sweep around the perimeter. The 35 cm test step sits in the east service lane.
+Use WASD to walk, Shift to sprint, Space to jump and the mouse to look. Escape pauses and releases the cursor. Press Escape again to resume. You start south of the outdoor turntable facing the nine engine bays. Shed 9 and the water tower are west of the pit. The roundhouse backs onto a sandstone ridge. The south ladder feeds a single line curving southwest and a double-track main heading east. The 35 cm test step sits in the east service lane.
 
-![Open turntable and surrounding rail yard](artifacts/yard/yard_overview.png)
+![Roundhouse defense map](artifacts/yard/defense_map.png)
+
+[View the unmarked rail layout](artifacts/yard/yard_overview.png)
 
 Edit the yard plan in `content/zones/roundhouse_greybox.json`. Each route uses a starting point followed by groups of two control points and an endpoint for cubic Bézier curves. Route points use X east and Z south in metres relative to the pivot. Bay angles run clockwise from north. Each freight group specifies a route, distance along the smoothed track to the first car center, and ordered liveries. Rebuild geometry and bake again after changing the plan. The bridge, locomotive and freight cars are static.
 
@@ -26,10 +28,23 @@ Edit the yard plan in `content/zones/roundhouse_greybox.json`. Each route uses a
 | Talk, loot, read the tag or inspect the exit | Aim and press E |
 | Choose a reply or review a trade | Number keys, repeat the same number to confirm a trade. Escape closes the conversation. |
 | Toggle build mode | B, then 1 barricade, 2 wall or 3 turret. Aim at level ground and click. Escape cancels. |
-| Launch the next attack from the eastern breach | V |
+| Toggle the live overhead defense map | M |
+| Launch the next attack from three sides | V |
 | Save between attacks or load | F5 or F9 |
 
-The practice target is east of spawn at (4, 12) in X/Z metres. Ticket stands to the left of the engine at (−8, −17). Loot the nearby locker, accept Ticket’s job, inspect No. 6 and return to decide who gets power. The amber pilot illuminates when you resolve the quest. For a defense test, place a turret near (14, 2) beside the east lane. The red marker at (26, 0) previews I-20 metadata. Travel is reserved for a later slice.
+The practice target is east of spawn at (4, 12) in X/Z metres. Ticket stands to the left of the engine at (−8, −17). Loot the nearby locker, accept Ticket’s job, inspect No. 6 and return to decide who gets power. The amber pilot illuminates when you resolve the quest. Three turrets cost 54 salvage and 24 caps. After looting and choosing shared power, buy 16 salvage from Ticket to cover all three positions. The red marker at (26, 0) previews I-20 metadata. Travel is reserved for a later slice.
+
+### Defending the yard
+
+Press M for the live map. Red arrows mark approaches, amber boxes mark clear firing lanes and turquoise crosses suggest turret locations. The attack continues while the map is open. Press V from either view to launch the next wave.
+
+| Approach | Cover and sightlines | Suggested turret (X, Z) |
+| --- | --- | --- |
+| East gantry | A pair of freight cuts funnels enemies between tankers and boxcars. | (14, 2) |
+| West water tower | Short service spurs lead past stacked containers and the water tower siding. | (−14, 2) |
+| South crossing | Enemies cross the main through a gap in the container stacks, then approach the turntable. | (−2, 15) |
+
+Keep the turquoise positions clear of barricades that block their firing lines. Enemies attack structures placed directly in their path. The HUD shows how many enemies remain in each lane.
 
 Saves use `user://roundhouse.v1.json`. Grid indices are signed metre coordinates offset by 32. The runtime requires the optional v1 gameplay block. Older catalog fixtures are still valid data examples. Saves replace the world after validation and reapply quest history to a temporary inventory. The manifest currently contains unresolved SFX slots, so gameplay is silent.
 
@@ -75,6 +90,6 @@ A 15 × 5 × 11 volume spans X −21…21, Y 0.25…7.25 and Z −32…−2 m. S
 
 ### Review
 
-Install Xvfb, xauth, Mesa Vulkan drivers and Pillow. Set MESA_ROOT to an unpacked Debian prefix if the packages are installed locally. Use `bash tools/render_qa.sh` for the orthographic yard overview and four first-person views or pass a bookmark stem to rerender one pair. Each 1280 × 720 image waits 16 frames plus a post-draw fence. The overhead view removes fog and extends the shadow distance for map legibility. The paired views lock exposure per camera. Gameplay retains eye adaptation. Full runs write the contact sheet, frame counters and estimated budget to the ignored `artifacts/phase3/` directory. The original `artifacts/yard/` captures remain the Phase 2 environment baseline. Run `python tools/baker/report.py artifacts/phase3` after replacing a single pair.
+Install Xvfb, xauth, Mesa Vulkan drivers and Pillow. Set MESA_ROOT to an unpacked Debian prefix if the packages are installed locally. Use `bash tools/render_qa.sh` for the live defense map, an unmarked overview and four first-person views or pass a bookmark stem to rerender one pair. Each 1280 × 720 image waits 16 frames plus a post-draw fence. The overhead view removes fog and extends the shadow distance for map legibility. The paired views lock exposure per camera. Gameplay retains eye adaptation. Full runs write the contact sheet, frame counters and estimated budget to the ignored `artifacts/phase3/` directory. The checked-in `artifacts/yard/` captures provide the layout and lighting baseline. Run `python tools/baker/report.py artifacts/phase3` after replacing a single pair.
 
 Use `bash tools/verify.sh` to check the committed budget evidence, material imports, geometry and headless gameplay and rendering tests. The budget is an estimate at the capture resolution. A native Intel Arc run is still required for actual memory residency and frame timing.

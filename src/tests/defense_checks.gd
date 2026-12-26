@@ -16,10 +16,36 @@ static func run(game, check: Callable) -> void:
 	check.call(not yard.place("auto_turret",Vector3(14.2,0,2.1)) and game.bag.count("salvage")==20 and game.bag.count("caps")==37,"deduct exactly once")
 	check.call(yard.place("barricade",Vector3(12,0,4)) and yard.place("corrugated_wall",Vector3(12,0,6)),"build both defenses")
 	check.call(not yard.place("barricade",Vector3(13,0,6)) and game.bag.count("salvage")==4,"reject shortage")
-	check.call(wave.start_wave() and not wave.start_wave() and wave.attackers.size()==3 and wave.route.size()>=2,"navigation route and one active wave")
-	for i in 430:
+	# Buy the extra two turrets from actual quest proceeds and materials.
+	game.ticket.open_cue("shop")
+	check.call(game.ticket.trade("stim",2,false) and game.ticket.trade("salvage",32,true),"fund the outer defenses")
+	game.ticket.close()
+	for i in [1,2]:
+		var point: Vector3 = wave.ground(wave.lanes[i].pad)
+		p.position = point+Vector3(0,.003,2.8) if i==1 else Vector3(1,.003,13)
+		await game.get_tree().physics_frame
+		check.call(yard.place("auto_turret",point),wave.lanes[i].name+" turret site")
+	p.position = Vector3(14,.003,5)
+	game.overview.toggle()
+	check.call(game.overview.visible and game.overview.camera.is_current() and not game.hud.visible,"live overhead map")
+	check.call(wave.start_wave() and not wave.start_wave() and wave.attackers.size()==3 and wave.routes.size()==3,"one wave, three routes")
+	check.call(wave.counts()==[1,1,1],"simultaneous mutant approaches")
+	for i in wave.lanes.size():
+		var lane: Dictionary = wave.lanes[i]
+		var start: Vector3 = wave.ground(lane.entry)
+		var end: Vector3 = wave.ground(lane.end)
+		var clear := true
+		for side in [-.52,0,.52]:
+			var offset: Vector3 = Vector3.UP + start.direction_to(end).cross(Vector3.UP)*side
+			var result: Dictionary = game.ray(start+offset,end+offset,wave.attackers.map(func(e): return e.get_rid()))
+			if not result.is_empty():
+				clear = false
+		check.call(clear and wave.routes[i][0].distance_to(start)<.001 and wave.routes[i][-1].distance_to(end)<.001,lane.name+" unobstructed to apron")
+	game.overview.toggle()
+	check.call(p.camera.is_current() and game.hud.visible,"return to first person")
+	for i in 540:
 		await game.get_tree().physics_frame
 		if not wave.active:
 			break
-	check.call(wave.shots==6 and game.hp==93,"turret kills three ghouls before breach")
+	check.call(wave.shots==6 and game.hp==93,"three turrets intercept the ghouls")
 	check.call(wave.completed==1 and game.targets.is_empty() and not wave.active,"wave clear")

@@ -65,11 +65,20 @@ for path in files:
         tracks[name] = track
         if min(map(abs,track)) < 7.8 or any(a == b for a,b in zip(track,track[1:])):
             raise ValueError(f"{name}: collapsed rail or track crosses the pit")
-        if points[0] == points[-1]:
+        if points[0] == points[-1] or min(p.imag for p in track)<-15:
+            raise ValueError(f"{name}: closed loop or running track behind the depot")
+        if name in ("main","passing","transfer","sorting","storage"):
             continue
         (x,z),(u,v) = points[:2]
         if abs(math.hypot(x,z)-7.85) > .001 or abs(x*v-z*u) > .001 or x*u+z*v <= x*x+z*z:
             raise ValueError(f"{name}: turntable approaches must leave the rim radially")
+    if tracks["main"][0].imag!=90 or tracks["main"][-1]!=90+24j or tracks["passing"][-1]!=90+28j:
+        raise ValueError("Expected southwest single and east double outlets")
+    for name, parent in [("passing","main"),("storage","main"),("transfer","main"),("sorting","transfer")]:
+        start = tracks[name][0]
+        line = tracks[parent]
+        if not any(abs(abs(b-a)-abs(start-a)-abs(start-b))<1e-5 for a,b in zip(line,line[1:])):
+            raise ValueError(f"Disconnected turnout: {name}")
     for lead in ("east_lead", "west_lead"):
         join = tracks[lead][-1]
         main = tracks["main"]
@@ -79,6 +88,22 @@ for path in files:
         tangent = (main[idx+1]-main[idx-1])/(join-tracks[lead][-2])
         if abs(tangent.imag)/abs(tangent) > .06:
             raise ValueError(f"{lead}: abrupt angle into mainline")
+    for lane, axis in zip(plan["lanes"], (1,-1,1j)):
+        entry, end, pad = [complex(*lane[field]) for field in ("entry","end","pad")]
+        if end != 9*axis or abs(entry)<32 or entry/abs(entry) != axis:
+            raise ValueError(f"{lane['name']}: expected radial approach from beyond build range")
+        local = pad/axis
+        if not (10<=local.real<=20 and 1.5<=abs(local.imag)<=4):
+            raise ValueError(f"{lane['name']}: turret point outside flank")
+    footprints = []
+    for x,z,turn,levels,color in plan["stacks"]:
+        w,d = (1.22,3.05) if turn else (3.05,1.22)
+        if any(abs(x-a)<w+u and abs(z-b)<d+v for a,b,u,v in footprints):
+            raise ValueError(f"Overlapping containers at {x},{z}")
+        footprints.append((x,z,w,d))
+        for name, track in tracks.items():
+            if any(abs(q.real-x)<w+1.2 and abs(q.imag-z)<d+1.2 for q in track):
+                raise ValueError(f"Container fouls {name} track at {x},{z}")
     for route, offset, cars in plan["consists"]:
         if route not in plan["routes"] or not cars:
             raise ValueError(f"{relative}: invalid freight group on {route}")

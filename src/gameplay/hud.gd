@@ -6,7 +6,7 @@ var bars := []
 
 
 func _ready() -> void:
-	for id in ["hp","ap","ammo","caps","bearing","prompt","cross","notice","panel"]:
+	for id in ["hp","ap","ammo","caps","bearing","prompt","cross","notice","panel","waves"]:
 		var label := Label.new()
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -56,6 +56,12 @@ func update_info(game) -> void:
 	place(labels.caps,"%d CAPS" % game.bag.count("caps"),20+w/2,size.y-29)
 	var cardinal: String = ["N","W","S","E"][posmod(roundi(game.player.rotation.y/(PI/2)),4)]
 	place(labels.bearing,"·   —   "+cardinal+"   —   ·",mid,28)
+	var assault = game.yard.defense
+	var status := ""
+	if assault.active:
+		var count: Array = assault.counts()
+		status = "WEST  %d     SOUTH  %d     EAST  %d" % [count[1],count[2],count[0]]
+	place(labels.waves,status,mid,58)
 	place(labels.cross,"×" if game.hit else "+",mid,size.y*.5)
 	var action: String = game.focus()
 	place(labels.prompt,"E   "+action if action else "",mid,size.y*.67)

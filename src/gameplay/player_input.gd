@@ -11,6 +11,15 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if game.overview.visible:
+		if event.is_action_pressed("ui_cancel"):
+			game.overview.toggle()
+		elif event is InputEventKey and event.pressed and not event.echo:
+			if event.physical_keycode == KEY_M:
+				game.overview.toggle()
+			elif event.physical_keycode == KEY_V:
+				game.yard.defense.start_wave()
+		return
 	if not get_tree().paused and game.yard.selected >= 0 and event.is_action_pressed("ui_cancel"):
 		game.yard.select(-1)
 		return
@@ -35,6 +44,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			player.jump()
 		elif event is InputEventKey and event.pressed and not event.echo:
 			match event.physical_keycode:
+				KEY_M: game.overview.toggle()
 				KEY_B: game.yard.select(0 if game.yard.selected < 0 else -1)
 				KEY_1,KEY_2,KEY_3:
 					if game.yard.selected >= 0:
@@ -52,7 +62,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(_delta: float) -> void:
 	if get_tree().paused:
 		return
-	if game.modal or game.hp == 0:
+	if game.overview.visible or game.modal or game.hp == 0:
 		player.move(Vector2.ZERO)
 		return
 	var axis := Vector2(

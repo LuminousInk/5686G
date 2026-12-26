@@ -275,7 +275,9 @@
         "front",
         "rear",
         "routes",
-        "consists"
+        "consists",
+        "lanes",
+        "stacks"
       ],
       "additionalProperties": false,
       "properties": {
@@ -300,7 +302,22 @@
         },
         "routes": {
           "type": "object",
-          "required": ["tank", "grain", "coal", "freight", "service", "water", "shop", "east_lead", "west_lead", "main", "passing"],
+          "required": [
+            "tank",
+            "grain",
+            "coal",
+            "freight",
+            "east_lead",
+            "west_lead",
+            "shop",
+            "service",
+            "water",
+            "main",
+            "passing",
+            "transfer",
+            "sorting",
+            "storage"
+          ],
           "additionalProperties": {
             "type": "array",
             "minItems": 4,
@@ -339,6 +356,83 @@
                     "Tank"
                   ]
                 }
+              }
+            ]
+          }
+        },
+        "lanes": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "entry",
+              "end",
+              "pad"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "entry": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "end": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "pad": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "stacks": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 5,
+            "maxItems": 5,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "enum": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "enum": [
+                  "Oxide",
+                  "Canary",
+                  "Turquoise",
+                  "Ivory"
+                ]
               }
             ]
           }

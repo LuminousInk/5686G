@@ -27,27 +27,25 @@ func capture() -> void:
 	var args := OS.get_cmdline_user_args()
 	var rig = zone.lighting
 	if args.is_empty() or args[0] == "yard_overview":
-		zone.get_node("Game").hud.visible = false
-		camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-		camera.size = 85
-		camera.position = Vector3(0,100,59)
-		camera.look_at(Vector3(0,0,1))
-		rig.sun.directional_shadow_max_distance = 205
-		rig.env.fog_enabled = false
-		rig.env.volumetric_fog_enabled = false
-		rig.exposure.auto_exposure_min_exposure_value = 4.0
-		rig.exposure.auto_exposure_max_exposure_value = 4.0
+		var overview = zone.get_node("Game").overview
+		overview.toggle()
 		for frame in 16:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		if not save_frame("defense_map",bounds):
+			quit(1)
+			return
+		# Preserve the same orthographic projection for the unobstructed view.
+		overview.hide()
+		for frame in 2:
 			await process_frame
 		await RenderingServer.frame_post_draw
 		if not save_frame("yard_overview",bounds):
 			quit(1)
 			return
-		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
-		zone.get_node("Game").hud.visible = true
-		rig.sun.directional_shadow_max_distance = 64
-		rig.env.fog_enabled = true
-		rig.env.volumetric_fog_enabled = true
+		overview.show()
+		overview.toggle()
+		camera.make_current()
 	for state in ["on","off"]:
 		# Keep sun, local lamps, fog, reflection, exposure and AO identical.
 		zone.lighting.hybrid.enable(state == "on")

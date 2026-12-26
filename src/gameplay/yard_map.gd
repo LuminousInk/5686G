@@ -1,0 +1,132 @@
+extends Control
+
+const INK := Color("131a1bf5")
+const PAPER := Color("fff1cf")
+const AMBER := Color("ffd16b")
+const ATTACK := Color("ff6948")
+const ALLY := Color("64efda")
+var game
+var camera := Camera3D.new()
+var rig
+var previous: Dictionary
+
+
+
+func _ready() -> void:
+	game = get_parent().get_parent()
+	rig = game.get_parent().lighting
+	hide()
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.position = Vector3(0,105,48)
+	camera.rotation.x = -atan2(105.0,43.0)
+	camera.size = 90
+	add_child(camera)
+
+
+func toggle() -> void:
+	if visible:
+		hide()
+		rig.sun.directional_shadow_max_distance = previous.shadows
+		rig.env.fog_enabled = previous.fog
+		rig.env.volumetric_fog_enabled = previous.dust
+		rig.exposure.auto_exposure_min_exposure_value = previous.low
+		rig.exposure.auto_exposure_max_exposure_value = previous.high
+		game.player.camera.make_current()
+		game.hud.show()
+	else:
+		game.yard.select(-1)
+		game.player.move(Vector2.ZERO)
+		previous = {"shadows":rig.sun.directional_shadow_max_distance,"fog":rig.env.fog_enabled,
+			"dust":rig.env.volumetric_fog_enabled,"low":rig.exposure.auto_exposure_min_exposure_value,
+			"high":rig.exposure.auto_exposure_max_exposure_value}
+		rig.sun.directional_shadow_max_distance = 205
+		rig.env.fog_enabled = false
+		rig.env.volumetric_fog_enabled = false
+		rig.exposure.auto_exposure_min_exposure_value = 4.0
+		rig.exposure.auto_exposure_max_exposure_value = 4.0
+		game.hud.hide()
+		camera.make_current()
+		show()
+
+
+func _process(_delta: float) -> void:
+	if visible:
+		var view := get_viewport_rect().size
+		camera.size = maxf(90,140*view.y/view.x)
+		queue_redraw()
+
+
+func project(point: Vector3) -> Vector2:
+	return camera.unproject_position(point)
+
+
+func caption(at: Vector2, text: String, color: Color, font_size := 15) -> void:
+	var font := ThemeDB.fallback_font
+	var width := font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
+	at = at.round()
+	draw_rect(Rect2(at-Vector2(width/2+11,15),Vector2(width+22,30)),INK)
+	draw_string(font,at+Vector2(-width/2,5),text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,color)
+
+
+func marker(at: Vector2, color: Color, radius: float) -> void:
+	draw_circle(at,radius+2,INK)
+	draw_circle(at,radius,color)
+
+
+func _draw() -> void:
+	if not game or not camera.is_current():
+		return
+	var view := get_viewport_rect().size
+	var wave = game.yard.defense
+	var counts: Array = wave.counts()
+	var scale_m := view.y/camera.size
+	draw_rect(Rect2(Vector2.ZERO,view),Color(0.03,0.05,0.06,.17))
+	for i in wave.lanes.size():
+		var lane: Dictionary = wave.lanes[i]
+		var start := project(wave.ground(lane.entry))
+		var end := project(wave.ground(lane.end))
+		var axis := start.direction_to(end)
+		var side := axis.orthogonal()
+		# Highlight the open fire corridor between the choke and the apron.
+		var center := end-axis*scale_m*8
+		var length := scale_m*5.7
+		var width := scale_m*2
+		var area := PackedVector2Array([center-axis*length-side*width,center+axis*length-side*width,
+			center+axis*length+side*width,center-axis*length+side*width])
+		draw_colored_polygon(area,Color(1,.52,.07,.32))
+		area.append(area[0])
+		draw_polyline(area,AMBER,2,true)
+		var tip := center-axis*length
+		draw_line(start,tip,INK,7,true)
+		draw_line(start,tip,ATTACK,4,true)
+		for t in [.31,.63,.96]:
+			var a := start.lerp(tip,t)
+			var arrow := PackedVector2Array([a-axis*9-side*7,a,a-axis*9+side*7])
+			draw_polyline(arrow,INK,7,true)
+			draw_polyline(arrow,ATTACK,4,true)
+		marker(start,ATTACK,6)
+		var tag: String = lane.name.to_upper()
+		if wave.active:
+			tag += "   /   %d" % counts[i]
+		var offset := Vector2(105,0) if i==2 else Vector2(0,-60)
+		draw_line(start,start+offset.normalized()*48,INK,2)
+		caption(start+offset,tag,PAPER)
+		var pad := project(wave.ground(lane.pad))
+		marker(pad,INK,9)
+		draw_arc(pad,7,0,TAU,32,ALLY,2,true)
+		draw_line(pad-Vector2(4,0),pad+Vector2(4,0),ALLY,2)
+		draw_line(pad-Vector2(0,4),pad+Vector2(0,4),ALLY,2)
+	for point in game.yard.placed:
+		marker(project(point),ALLY,5)
+	for enemy in wave.attackers:
+		if is_instance_valid(enemy) and enemy.visible:
+			marker(project(enemy.position),ATTACK,5)
+	marker(project(game.player.position),PAPER,4)
+	caption(project(Vector3(65,0,33)),"DOUBLE MAIN   →",PAPER,14)
+	caption(project(Vector3(-56,0,42)),"SINGLE LINE   ↙",PAPER,14)
+	caption(Vector2(144,33),"ROUNDHOUSE    /    DEFENSE",AMBER,17)
+	caption(Vector2(view.x-144,33),"V   Start wave      M   Return",PAPER)
+	caption(Vector2(92,view.y-32),"→   Approach",ATTACK)
+	caption(Vector2(228,view.y-32),"□   Fire zone",AMBER)
+	caption(Vector2(363,view.y-32),"+   Turret site",ALLY)

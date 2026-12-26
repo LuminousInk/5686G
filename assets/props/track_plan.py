@@ -4,8 +4,7 @@ CAR_SPACING = 6.65
 
 
 def path(controls):
-    # Connected cubic Beziers. Even sampling includes both turnout points
-    # at the midpoints of the two southern mainline quadrants.
+    # Connected cubic Beziers. Keep each joint as a sample so the leads meet the main exactly.
     pts = [controls[0]]
     for i in range(0,len(controls)-1,3):
         a,b,c,d = controls[i:i+4]

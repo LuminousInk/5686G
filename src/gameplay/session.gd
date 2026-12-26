@@ -17,6 +17,7 @@ var modal := ""
 var hud
 var ticket
 var yard
+var overview
 var audio
 var saves
 var dummy
@@ -43,6 +44,10 @@ func _ready() -> void:
 	ticket = preload("res://gameplay/ticket.gd").new(self)
 	yard = preload("res://gameplay/settlement.gd").new()
 	add_child(yard)
+	overview = preload("res://gameplay/yard_map.gd").new()
+	var map_layer := CanvasLayer.new()
+	add_child(map_layer)
+	map_layer.add_child(overview)
 
 
 func spawn_enemy(id: String, at: Vector3) -> CharacterBody3D:

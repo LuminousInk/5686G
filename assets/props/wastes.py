@@ -32,7 +32,13 @@ def build(tracks):
     for i in range(72):
         a = tau*i/72
         p = Vector((cos(a),0,sin(a)))*rng.uniform(88,103)
+        # Cut two passes in the desert rim where the running lines leave.
+        if (p.x>60 and 0<p.z<54) or (p.z>56 and -86<p.x<-34):
+            continue
         outcrop(p,rng.uniform(9,24),rng.uniform(4,13)*(1.5+.55*sin(5*a)),rng.choice(["Ochre","Mesa"]),10)
+    for x in range(-48,44,7):
+        p = Vector((x,0,-46+rng.uniform(-2,2)))
+        outcrop(p,rng.uniform(6,10),rng.uniform(3,8),rng.choice(["Mesa","Ochre"]),9)
     finish("Bluffs")
     for i in range(220):
         p = Vector((rng.uniform(-65,65),0,rng.uniform(-48,50)))

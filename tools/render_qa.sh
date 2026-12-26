@@ -29,6 +29,8 @@ for shot in "${shots[@]}"; do
     if [[ $shot == yard_overview ]]; then
         grep -Fq "yard_overview.png mean=" "$log"
         test -s "$QA_DIR/yard_overview.png"
+        test -s "$QA_DIR/defense_map.png"
+        grep -Fq "defense_map.png mean=" "$log"
         continue
     fi
     for state in on off; do

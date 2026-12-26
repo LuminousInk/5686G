@@ -7,19 +7,40 @@ var active := false
 var completed := 0
 var attackers := []
 var shots := 0
-var route := PackedVector3Array()
+var lanes: Array
+var routes := []
 
 
 func _ready() -> void:
 	yard = get_parent()
 	game = yard.game
 	waves = game.data("enemies/roundhouse_waves").waves
-	# The eastern service lane runs from the breach to the turntable apron.
-	# Player structures intercept attackers on this lane and can be destroyed.
+	lanes = game.data("zones/roundhouse_greybox").yard.lanes
+	# Separate walkable strips keep each assault in its freight aisle.
 	var mesh := NavigationMesh.new()
-	mesh.vertices = PackedVector3Array([Vector3(9,0,-1),Vector3(9,0,1),Vector3(27,0,1),Vector3(27,0,-1)])
-	mesh.add_polygon(PackedInt32Array([0,1,2,3]))
+	var vertices := PackedVector3Array()
+	for lane in lanes:
+		var a := ground(lane.entry)
+		var b := ground(lane.end)
+		var side := (b-a).normalized().cross(Vector3.UP)*.85
+		vertices.append_array([a-side,a+side,b+side,b-side])
+	mesh.vertices = vertices
+	for i in lanes.size():
+		var j := 4*i
+		mesh.add_polygon(PackedInt32Array([j,j+1,j+2,j+3]))
 	navigation_mesh = mesh
+
+
+func ground(point: Array) -> Vector3:
+	return Vector3(point[0],0,point[1])
+
+
+func counts() -> Array:
+	var totals := [0,0,0]
+	for enemy in attackers:
+		if is_instance_valid(enemy) and game.targets.has(enemy):
+			totals[enemy.get_meta("lane")] += 1
+	return totals
 
 
 func start_wave() -> bool:
@@ -28,21 +49,28 @@ func start_wave() -> bool:
 	var map := get_world_3d().navigation_map
 	if NavigationServer3D.map_get_iteration_id(map) == 0:
 		return false
-	var origin: Vector3 = game.get_parent().get_node("Breach").position
-	route = NavigationServer3D.map_get_path(map,origin,Vector3(9,0,0),true)
-	if route.size() < 2:
-		return false
+	routes.clear()
+	for lane in lanes:
+		var start := ground(lane.entry)
+		var end := ground(lane.end)
+		var path := NavigationServer3D.map_get_path(map,start,end,true)
+		if path.size()<2 or path[0].distance_to(start)>.05 or path[-1].distance_to(end)>.05:
+			return false
+		routes.append(path)
 	for group in waves[completed].groups:
 		for i in int(group.count):
-			var enemy = game.spawn_enemy(group.enemy_id,route[0])
-			enemy.set_meta("wait",attackers.size()*28)
+			var index := attackers.size()
+			var lane := (index+completed)%lanes.size()
+			var enemy = game.spawn_enemy(group.enemy_id,routes[lane][0])
+			enemy.set_meta("lane",lane)
+			enemy.set_meta("wait",floori(float(index)/lanes.size())*30)
 			enemy.set_meta("next",1)
 			enemy.set_meta("attack",0)
-			enemy.visible = attackers.is_empty()
+			enemy.visible = index<lanes.size()
 			enemy.collision_layer = 1 if enemy.visible else 0
 			attackers.append(enemy)
 	active = true
-	game.notify("Wave %d   ·   East breach" % (completed+1))
+	game.notify("Wave %d   ·   East + West + South" % (completed+1))
 	return true
 
 
@@ -53,6 +81,7 @@ func advance(enemy: CharacterBody3D) -> void:
 		return
 	enemy.visible = true
 	enemy.collision_layer = 1
+	var route: PackedVector3Array = routes[enemy.get_meta("lane")]
 	var next := int(enemy.get_meta("next"))
 	var damage := int(game.enemies[enemy.get_meta("enemy")].game_damage)
 	var cooldown := maxi(0,int(enemy.get_meta("attack"))-1)

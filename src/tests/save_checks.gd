@@ -31,13 +31,13 @@ static func run(game, check: Callable) -> void:
 	await game.get_tree().physics_frame
 	check.call(saves.load_game() and before==saves.snapshot(),"second load identical")
 	await game.get_tree().physics_frame
-	check.call(game.yard.placed.size()==3 and game.yard.get_child_count()==5 and game.yard.placed[Vector3(14,0,2)].has_node("Swivel"),"three live structures and one turret")
-	check.call(game.ticket.quest.flags.has("shared_schedule_promised") and game.ticket.pilot.visible and game.bag.count("caps")==35,"quest retained without second reward")
+	check.call(game.yard.placed.size()==5 and game.yard.get_child_count()==7 and game.yard.placed[Vector3(14,0,2)].has_node("Swivel"),"five live structures after reload")
+	check.call(game.ticket.quest.flags.has("shared_schedule_promised") and game.ticket.pilot.visible and game.bag.count("caps")==3,"quest retained without second reward")
 	game.player.position = Vector3(-10,.003,-16)
 	game.player.camera.rotation.x = 0
 	await game.get_tree().physics_frame
 	check.call(not game.interact() and game.bag.count("ammo")==32 and game.looted.has("locker"),"no duplicate locker loot after load")
-	check.call(game.audio.counts.get("combat.gunshot")==4 and game.audio.counts.get("trade.cap")==2 and game.audio.counts.get("build.snap")==3 and game.audio.unresolved.has("combat.reload"),"silent SFX hooks")
+	check.call(game.audio.counts.get("combat.gunshot")==4 and game.audio.counts.get("trade.cap")==4 and game.audio.counts.get("build.snap")==5 and game.audio.unresolved.has("combat.reload"),"silent SFX hooks")
 	game.player.position = Vector3(26,.003,0)
 	check.call(game.interact() and game.destination.boxes.has("I20Asphalt") and game.destination.player.size()==3,"I-20 metadata gate")
 	game.player.position = Vector3(14,.003,5)
@@ -45,7 +45,7 @@ static func run(game, check: Callable) -> void:
 	var shots: int = defense.shots
 	check.call(defense.start_wave() and defense.attackers[0].get_meta("enemy")=="raider","saved progress selects raiders")
 	check.call(not saves.save_game() and FileAccess.get_file_as_string(saves.slot)==text,"wave cannot overwrite checkpoint")
-	for i in 420:
+	for i in 540:
 		await game.get_tree().physics_frame
 		if not defense.active:
 			break

@@ -25,9 +25,10 @@
 | Phase 2B review | `artifacts/phase2b/gi_comparison_sheet.png`, `tools/baker/report.py`, `tools/check_budget.py` |
 | Engine bays and track fan | `assets/props/depot_fan.py`, `assets/props/yard.py`, `content/zones/roundhouse_greybox.json` |
 | Desert ground, rocks and scrub | `assets/props/wastes.py`, `src/rendering/shaders/roundhouse_hybrid_gi.gdshader` |
-| Current layout and eye-level views | `artifacts/yard/yard_overview.png`, `artifacts/yard/gi_comparison_sheet.png` |
+| Layout and eye-level views | `artifacts/yard/yard_overview.png`, `artifacts/yard/gi_comparison_sheet.png` |
 | Combat, inventory and HUD | `src/gameplay/session.gd`, `src/core/inventory_state.gd`, `src/gameplay/hud.gd` |
 | Ticket, quest choices and stock | `src/gameplay/ticket.gd`, `content/dialogue/ticket.json`, `content/quests/act1_quests.json` |
 | Defenses and waves | `src/gameplay/settlement.gd`, `src/gameplay/defense.gd`, `content/enemies/roundhouse_waves.json` |
 | Persistence and content schema | `src/gameplay/persistence.gd`, `src/core/save_manager.gd`, `tools/schemas/save_state.v1.schema.json` |
 | Sound triggers and exit preview | `src/gameplay/audio_hooks.gd`, `content/audio/sfx_manifest.json`, `content/zones/i20_corridor.json` |
+| Live three-lane map | `src/gameplay/yard_map.gd`, `artifacts/yard/defense_map.png`, `src/tests/defense_checks.gd` |
