@@ -11,6 +11,12 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if game.modal:
+		if event.is_action_pressed("ui_cancel"):
+			game.ticket.close()
+		elif event is InputEventKey and event.pressed and not event.echo:
+			game.ticket.choose(event.physical_keycode-KEY_0)
+		return
 	if event.is_action_pressed("ui_cancel"):
 		player.set_paused(not get_tree().paused)
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if get_tree().paused else Input.MOUSE_MODE_CAPTURED
@@ -32,6 +38,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(_delta: float) -> void:
 	if get_tree().paused:
+		return
+	if game.modal or game.hp == 0:
+		player.move(Vector2.ZERO)
 		return
 	var axis := Vector2(
 		int(Input.is_physical_key_pressed(KEY_D)) - int(Input.is_physical_key_pressed(KEY_A)),

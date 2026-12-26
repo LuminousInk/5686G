@@ -15,6 +15,7 @@ var message := ""
 var ttl := 0
 var modal := ""
 var hud
+var ticket
 var targets := []
 
 
@@ -31,6 +32,7 @@ func _ready() -> void:
 	spawn_enemy("raider",Vector3(4,0,12))
 	hud = preload("res://gameplay/hud.gd").new()
 	add_child(hud)
+	ticket = preload("res://gameplay/ticket.gd").new(self)
 
 
 func spawn_enemy(id: String, at: Vector3) -> CharacterBody3D:
@@ -118,6 +120,10 @@ func heal() -> bool:
 
 func focus() -> String:
 	var body = aim(3.5)
+	if body and body.name == &"Ticket":
+		return "Talk to Ticket"
+	if body and body.name in [&"Locomotive6",&"BoilerValves"] and ticket.quest.stage == "inspect":
+		return "Read No. 6 maintenance tag"
 	if body and body.name == &"SupplyLocker" and not looted.has("locker"):
 		return "Loot supply locker"
 	return ""
@@ -126,6 +132,10 @@ func focus() -> String:
 func interact() -> bool:
 	if hp == 0 or modal:
 		return false
+	if focus() == "Talk to Ticket":
+		return ticket.open_cue("start")
+	if focus() == "Read No. 6 maintenance tag":
+		return ticket.inspect_tag()
 	if focus() == "Loot supply locker" and bag.exchange({"ammo":12,"salvage":8,"stim":1}):
 		looted.locker = true
 		notify("+12 Ammo   +8 Salvage   +1 Stim")
