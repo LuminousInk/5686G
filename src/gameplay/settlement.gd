@@ -1,0 +1,152 @@
+extends Node3D
+
+const IDS := ["barricade","corrugated_wall","auto_turret"]
+const HEIGHT := [1.05,2.5,1.25]
+var game
+var specs := {}
+var placed := {}
+var selected := -1
+var ghost := MeshInstance3D.new()
+var hint := ""
+var defense
+
+
+func _ready() -> void:
+	game = get_parent()
+	for spec in game.data("buildings/settlement_pieces").buildings:
+		if spec.id in IDS:
+			specs[spec.id] = spec
+	ghost.visible = false
+	ghost.mesh = BoxMesh.new()
+	ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := StandardMaterial3D.new()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ghost.material_override = mat
+	add_child(ghost)
+	defense = preload("res://gameplay/defense.gd").new()
+	add_child(defense)
+
+
+func select(index: int) -> void:
+	selected = index if index >= 0 and index < IDS.size() else -1
+	ghost.visible = false
+	hint = ""
+
+
+func cost(id: String) -> Dictionary:
+	var price: Dictionary = specs[id].cost
+	return {"salvage":-int(price.salvage),"caps":-int(price.caps)}
+
+
+func size_of(id: String) -> Vector3:
+	return Vector3(.96,HEIGHT[IDS.find(id)],.78 if id=="auto_turret" else .36)
+
+
+func site(id: String, point: Vector3, restoring := false) -> String:
+	if id not in IDS or not point.is_finite() or point.length()>31 or point.length()<8.6 or absf(point.y)>.02:
+		return "Outside build area"
+	if placed.has(point) and not restoring:
+		return "Occupied"
+	if not restoring and game.player.position.distance_to(point)>8.1:
+		return "Out of reach"
+	if point.distance_to(Vector3(26,0,0)) < 2:
+		return "Breach reserved"
+	var below: Dictionary = game.ray(point+Vector3.UP*.3,point-Vector3.UP*.3,[])
+	if below.is_empty() or below.collider.name != &"DepotYard" or absf(below.position.y)>.02 or below.normal.y < .98:
+		if not restoring or not placed.has(point):
+			return "Requires level ground"
+	var query := PhysicsShapeQueryParameters3D.new()
+	var box := BoxShape3D.new()
+	box.size = size_of(id)
+	query.shape = box
+	query.transform = Transform3D(Basis.IDENTITY,point+Vector3.UP*(box.size.y*.5+.025))
+	if restoring:
+		var excluded: Array[RID] = [game.player.get_rid()]
+		for old in placed.values():
+			excluded.append(old.get_rid())
+		for enemy in game.targets:
+			excluded.append(enemy.get_rid())
+		query.exclude = excluded
+	if not get_world_3d().direct_space_state.intersect_shape(query,1).is_empty():
+		return "Obstructed"
+	if not restoring and not game.bag.accepts(cost(id)):
+		return "Insufficient materials"
+	return ""
+
+
+func place(id: String, point: Vector3) -> bool:
+	var snapped := point.round()
+	if game.hp<=0 or absf(point.y)>.02 or site(id,snapped) != "":
+		return false
+	if not game.bag.exchange(cost(id)):
+		return false
+	construct(id,snapped,int(specs[id].max_hp))
+	return true
+
+
+func construct(id: String, point: Vector3, health: int) -> void:
+	var body := StaticBody3D.new()
+	body.position = point
+	body.set_meta("piece",id)
+	body.set_meta("hp",health)
+	body.set_meta("cooldown",0)
+	var size := size_of(id)
+	var collision := CollisionShape3D.new()
+	collision.shape = BoxShape3D.new()
+	collision.shape.size = size
+	collision.position.y = size.y/2
+	body.add_child(collision)
+	block(body,size,collision.position,Color("86563e") if id=="barricade" else Color("526062"))
+	if id == "auto_turret":
+		var swivel := Node3D.new()
+		swivel.name = "Swivel"
+		swivel.position.y = size.y+.18
+		body.add_child(swivel)
+		block(swivel,Vector3(.53,.36,.6),Vector3.ZERO,Color("be812e"))
+		block(swivel,Vector3(.13,.13,.8),Vector3(0,0,-.55),Color("282827"))
+	add_child(body)
+	placed[point] = body
+
+
+func block(parent: Node3D, size: Vector3, offset: Vector3, color: Color) -> void:
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = BoxMesh.new()
+	mesh.mesh.size = size
+	mesh.position = offset
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mesh.material_override = mat
+	parent.add_child(mesh)
+
+
+func remove_piece(point: Vector3) -> void:
+	var body: StaticBody3D = placed[point]
+	placed.erase(point)
+	body.collision_layer = 0
+	body.queue_free()
+
+
+func preview(commit := false) -> bool:
+	if selected == -1:
+		return false
+	var eye: Camera3D = game.player.camera
+	var hit: Dictionary = game.ray(eye.global_position,eye.global_position-eye.global_basis.z*8,[game.player.get_rid()])
+	var id: String = IDS[selected]
+	var price: Dictionary = specs[id].cost
+	hint = "BUILD   %s   ·   %d salvage (%d)   %d caps" % [specs[id].name,price.salvage,game.bag.count("salvage"),price.caps]
+	ghost.visible = not hit.is_empty() and hit.collider.name == &"DepotYard"
+	if not ghost.visible:
+		hint += "   •   Aim at ground"
+		return false
+	var point: Vector3 = hit.position.round()
+	var problem := site(id,point)
+	hint += "   •   "+(problem if problem else "Click to place")
+	ghost.mesh.size = size_of(id)
+	ghost.position = point+Vector3.UP*size_of(id).y*.5
+	ghost.material_override.albedo_color = Color("7effbc82") if not problem else Color("ff584b82")
+	return commit and not problem and place(id,hit.position)
+
+
+func _physics_process(_delta: float) -> void:
+	if selected >= 0:
+		preview()

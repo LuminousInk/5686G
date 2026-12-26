@@ -11,6 +11,9 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not get_tree().paused and game.yard.selected >= 0 and event.is_action_pressed("ui_cancel"):
+		game.yard.select(-1)
+		return
 	if game.modal:
 		if event.is_action_pressed("ui_cancel"):
 			game.ticket.close()
@@ -22,13 +25,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if get_tree().paused else Input.MOUSE_MODE_CAPTURED
 	elif not get_tree().paused:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			game.shoot()
+			if game.yard.selected >= 0:
+				game.yard.preview(true)
+			else:
+				game.shoot()
 		elif event is InputEventMouseMotion:
 			player.look(event.screen_relative * SENSITIVITY)
 		elif event is InputEventKey and event.physical_keycode == KEY_SPACE and event.pressed and not event.echo:
 			player.jump()
 		elif event is InputEventKey and event.pressed and not event.echo:
 			match event.physical_keycode:
+				KEY_B: game.yard.select(0 if game.yard.selected < 0 else -1)
+				KEY_1,KEY_2,KEY_3:
+					if game.yard.selected >= 0:
+						game.yard.select(event.physical_keycode-KEY_1)
+				KEY_V: game.yard.defense.start_wave()
 				KEY_R: game.reload_weapon()
 				KEY_E: game.interact()
 				KEY_H: game.heal()

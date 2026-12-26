@@ -61,3 +61,6 @@ func update_info(game) -> void:
 	place(labels.prompt,"E   "+action if action else "",mid,size.y*.67)
 	place(labels.notice,game.message if game.ttl else "",mid,size.y*.74)
 	place(labels.panel,game.modal,mid,size.y*.5,minf(620,size.x-32))
+	if game.yard.selected >= 0:
+		labels.ammo.hide()
+		place(labels.prompt,game.yard.hint,mid,size.y*.67)

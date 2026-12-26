@@ -16,6 +16,7 @@ var ttl := 0
 var modal := ""
 var hud
 var ticket
+var yard
 var targets := []
 
 
@@ -33,6 +34,8 @@ func _ready() -> void:
 	hud = preload("res://gameplay/hud.gd").new()
 	add_child(hud)
 	ticket = preload("res://gameplay/ticket.gd").new(self)
+	yard = preload("res://gameplay/settlement.gd").new()
+	add_child(yard)
 
 
 func spawn_enemy(id: String, at: Vector3) -> CharacterBody3D:
@@ -61,8 +64,10 @@ func notify(text: String) -> void:
 	ttl = 125
 
 
-func ray(origin: Vector3, end: Vector3, exclude: Array[RID]) -> Dictionary:
-	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(origin,end,1,exclude))
+func ray(origin: Vector3, end: Vector3, exclude: Array) -> Dictionary:
+	var ids: Array[RID] = []
+	ids.assign(exclude)
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(origin,end,1,ids))
 
 
 func aim(distance: float):
@@ -130,6 +135,8 @@ func focus() -> String:
 
 
 func interact() -> bool:
+	if yard.selected >= 0:
+		return false
 	if hp == 0 or modal:
 		return false
 	if focus() == "Talk to Ticket":
