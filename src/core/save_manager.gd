@@ -59,7 +59,9 @@ static func decode(text: String) -> Dictionary:
 		state.progress = ProgressionState.new().snapshot()
 	if state is Dictionary and not state.has("armory"):
 		state.armory = null
-	if not exact(state,["armory","progress","junk","pose","rounds","ap","looted","history","flags","merchant","dummy_hp"]):
+	if state is Dictionary and not state.has("vehicle"):
+		state.vehicle = null
+	if not exact(state,["vehicle","armory","progress","junk","pose","rounds","ap","looted","history","flags","merchant","dummy_hp"]):
 		return {}
 	if not state.pose is Array or state.pose.size()!=5:
 		return {}

@@ -26,12 +26,12 @@ func snapshot() -> Dictionary:
 		"wave_completed":yard.defense.completed,"buildings":rows,
 		"player":{"hp":game.hp,"equipped_weapon_id":game.weapon.id,"inventory":SaveManager.rows(game.bag)},
 		"runtime":{"pose":[p.position.x,p.position.y,p.position.z,p.rotation.y,p.camera.rotation.x],
-			"ap":game.ap,"armory":game.armory.snapshot(),"progress":game.progress.snapshot(),"rounds":game.rounds,"dummy_hp":dummy_hp,"looted":game.looted.keys(),"junk":game.pad.junk.duplicate(),
+			"ap":game.ap,"vehicle":game.car.bay.snapshot(),"armory":game.armory.snapshot(),"progress":game.progress.snapshot(),"rounds":game.rounds,"dummy_hp":dummy_hp,"looted":game.looted.keys(),"junk":game.pad.junk.duplicate(),
 			"history":quest.history.duplicate(),"flags":quest.flags.duplicate(),"merchant":SaveManager.rows(game.ticket.merchant)}}
 
 
 func save_game() -> bool:
-	if game.yard.defense.active or game.hp==0:
+	if game.car.driving or game.yard.defense.active or game.hp==0:
 		return false
 	var text := JSON.stringify(snapshot(),"",true,true)
 	if SaveManager.decode(text).is_empty():
@@ -61,6 +61,8 @@ func restore(text: String) -> bool:
 	var progress := ProgressionState.new()
 	progress.setup(game.progress.catalog.values())
 	if not progress.restore(state.progress) or doc.player.hp>progress.max_hp():
+		return false
+	if not game.car.bay.valid(state.vehicle,progress):
 		return false
 	var bag = SaveManager.inventory(doc.player.inventory,game.bag.catalog,progress.bonus("capacity"))
 	var merchant = SaveManager.inventory(state.merchant,game.bag.catalog)
@@ -96,6 +98,7 @@ func restore(text: String) -> bool:
 	game.ticket.merchant = merchant
 	game.bag = bag
 	game.progress = progress
+	game.car.bay.restore(state.vehicle)
 	game.bag.capacity = progress.bonus("capacity")
 	game.looted.clear()
 	for id in state.looted:

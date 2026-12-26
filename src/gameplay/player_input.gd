@@ -11,6 +11,18 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if game.car.bay.screen:
+		if event is InputEventKey and event.pressed and not event.echo:
+			game.car.bay.input_key(event.physical_keycode)
+		return
+	if game.car.driving and not event.is_action_pressed("ui_cancel"):
+		if get_tree().paused:
+			return
+		if event is InputEventKey and event.pressed and not event.echo:
+			match event.physical_keycode:
+				KEY_E: game.car.exit_vehicle()
+				KEY_C: game.car.toggle_camera()
+		return
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT:
 		game.armory.aiming = event.pressed and not get_tree().paused
 		return
@@ -60,6 +72,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			player.jump()
 		elif event is InputEventKey and event.pressed and not event.echo:
 			match event.physical_keycode:
+				KEY_T:
+					if player.position.distance_to(game.car.position)<4:
+						game.car.bay.open("trunk")
 				KEY_TAB: game.pad.open(0)
 				KEY_M: game.overview.toggle()
 				KEY_B: game.yard.select(0 if game.yard.selected < 0 else -1)
@@ -94,4 +109,11 @@ func _physics_process(_delta: float) -> void:
 		int(Input.is_physical_key_pressed(KEY_D)) - int(Input.is_physical_key_pressed(KEY_A)),
 		int(Input.is_physical_key_pressed(KEY_S)) - int(Input.is_physical_key_pressed(KEY_W))
 	)
-	player.move(axis, Input.is_key_pressed(KEY_SHIFT))
+	if game.car.driving:
+		game.car.drive(Vector2(-axis.x,-axis.y))
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			game.car.fire_vehicle_weapon("roof_mount")
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+			game.car.fire_vehicle_weapon("hood_mount")
+	else:
+		player.move(axis,Input.is_key_pressed(KEY_SHIFT))

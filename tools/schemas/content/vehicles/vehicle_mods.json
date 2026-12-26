@@ -1,0 +1,86 @@
+{
+  "type": "object",
+  "required": [
+    "mods"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "mods": {
+      "type": "object",
+      "required": [
+        "heavy_mg",
+        "auto_turret",
+        "rocket_pod",
+        "twin_smg",
+        "harpoon",
+        "spiked_ram",
+        "welded_plate"
+      ],
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "enum": [
+              "roof_mount",
+              "hood_mount",
+              "bumper_mount",
+              "chassis_armor"
+            ]
+          },
+          "damage": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cooldown": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cost": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "metal_scrap": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              },
+              "wood_scrap": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              },
+              "food": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              },
+              "water": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              },
+              "circuitry": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              },
+              "rubber": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              }
+            }
+          }
+        },
+        "required": [
+          "slot",
+          "damage",
+          "cooldown",
+          "cost"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

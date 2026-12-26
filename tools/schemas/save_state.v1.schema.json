@@ -345,6 +345,94 @@
               "additionalProperties": false
             }
           }
+        },
+        "vehicle": {
+          "type": "object",
+          "required": [
+            "pose",
+            "hp",
+            "trunk",
+            "mounts"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "pose": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 6,
+              "maxItems": 6
+            },
+            "hp": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 280
+            },
+            "trunk": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "item_id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{1,63}$"
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 999999
+                  }
+                },
+                "required": [
+                  "item_id",
+                  "quantity"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 0,
+              "maxItems": 100
+            },
+            "mounts": {
+              "type": "object",
+              "required": [
+                "roof_mount",
+                "hood_mount",
+                "bumper_mount",
+                "chassis_armor"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "roof_mount": {
+                  "enum": [
+                    "",
+                    "heavy_mg",
+                    "auto_turret",
+                    "rocket_pod"
+                  ]
+                },
+                "hood_mount": {
+                  "enum": [
+                    "",
+                    "twin_smg",
+                    "harpoon"
+                  ]
+                },
+                "bumper_mount": {
+                  "enum": [
+                    "",
+                    "spiked_ram"
+                  ]
+                },
+                "chassis_armor": {
+                  "enum": [
+                    "",
+                    "welded_plate"
+                  ]
+                }
+              }
+            }
+          }
         }
       },
       "required": [

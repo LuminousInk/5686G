@@ -9,7 +9,7 @@ Masterplan copied from dot/gameplay-world-masterplan at 2613fb22dde4e3cf8f8f707c
 | 2 | Progression and dialogue | Verified |
 | 3 | Gunplay and workbench | Verified |
 | 4 | Enemy AI and character imports | Verified |
-| 5 | Vehicle and mounts | Pending |
+| 5 | Vehicle and mounts | Verified |
 | 6 | Power and gameplay lock | Pending |
 | 7 | I-35 | Pending |
 
@@ -47,3 +47,9 @@ Installed LimboAI v1.7.1 Linux x86-64 and Active Ragdoll v0.5.0. Native HSM load
 
 bash tools/verify.sh exited 0 with clean logs. RESULT passed=153 failed=0
 Implementation commit 4bfcf2e95494cd8a8508292decbca43bfe69e293
+
+### Gate 5 — Drive and customize the Jolt yard buggy
+
+No new addons. Connected the optional buggy mesh path, four wheel nodes, Phantom Camera chase and hood views, four hardpoints, trunk and repair. Articulated fallback active. All ten renderer captures passed.
+
+bash tools/verify.sh exited 0 with clean logs. RESULT passed=154 failed=0

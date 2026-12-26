@@ -1,0 +1,71 @@
+{
+  "mods": {
+    "heavy_mg": {
+      "slot": "roof_mount",
+      "damage": 28,
+      "cooldown": 10,
+      "cost": {
+        "metal_scrap": 6,
+        "circuitry": 2,
+        "rubber": 1
+      }
+    },
+    "auto_turret": {
+      "slot": "roof_mount",
+      "damage": 18,
+      "cooldown": 5,
+      "cost": {
+        "metal_scrap": 8,
+        "circuitry": 4,
+        "rubber": 1
+      }
+    },
+    "rocket_pod": {
+      "slot": "roof_mount",
+      "damage": 80,
+      "cooldown": 65,
+      "cost": {
+        "metal_scrap": 10,
+        "circuitry": 3,
+        "rubber": 2
+      }
+    },
+    "twin_smg": {
+      "slot": "hood_mount",
+      "damage": 16,
+      "cooldown": 4,
+      "cost": {
+        "metal_scrap": 5,
+        "circuitry": 1,
+        "rubber": 1
+      }
+    },
+    "harpoon": {
+      "slot": "hood_mount",
+      "damage": 60,
+      "cooldown": 46,
+      "cost": {
+        "metal_scrap": 6,
+        "rubber": 1
+      }
+    },
+    "spiked_ram": {
+      "slot": "bumper_mount",
+      "damage": 70,
+      "cooldown": 0,
+      "cost": {
+        "metal_scrap": 4,
+        "rubber": 2
+      }
+    },
+    "welded_plate": {
+      "slot": "chassis_armor",
+      "damage": 0,
+      "cooldown": 0,
+      "cost": {
+        "metal_scrap": 8,
+        "rubber": 3
+      }
+    }
+  }
+}

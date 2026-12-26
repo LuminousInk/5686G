@@ -72,3 +72,9 @@ func update_info(game) -> void:
 	if game.yard.selected >= 0:
 		labels.ammo.hide()
 		place(labels.prompt,game.yard.hint,mid,size.y*.67)
+	if game.car.driving:
+		var speed := roundi(game.car.linear_velocity.length()*3.6)
+		place(labels.ammo,"%d km/h" % speed,size.x-20-w/2,size.y-29)
+		var gear: Dictionary = game.car.mounts
+		place(labels.supplies,"LMB   %s     •     RMB   %s" % [gear.roof_mount.capitalize() if gear.roof_mount else "Empty roof",gear.hood_mount.capitalize() if gear.hood_mount else "Empty hood"],mid,size.y-29)
+		labels.cross.hide()

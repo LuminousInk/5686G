@@ -14,6 +14,7 @@ var looted := {}
 var message := ""
 var ttl := 0
 var modal := ""
+var car
 var armory
 var invincible := false
 var pad
@@ -56,6 +57,8 @@ func _ready() -> void:
 	add_child(yard)
 	armory = preload("res://gameplay/armory.gd").new()
 	add_child(armory)
+	car = preload("res://vehicles/wasteland_vehicle.gd").new()
+	add_child(car)
 	add_child(preload("res://gameplay/dev_console.gd").new())
 	overview = preload("res://gameplay/yard_map.gd").new()
 	var map_layer := CanvasLayer.new()
@@ -80,6 +83,14 @@ func spawn_enemy(id: String, at: Vector3, mesh_path := "") -> CharacterBody3D:
 	brain.setup(body,self,enemies[id])
 	targets.append(body)
 	return body
+
+
+func spawn_car() -> void:
+	if not car.driving:
+		car.position = car.HOME
+		car.rotation = Vector3.ZERO
+		car.linear_velocity = Vector3.ZERO
+		car.angular_velocity = Vector3.ZERO
 
 
 func notify(text: String) -> void:
@@ -146,6 +157,9 @@ func reload_weapon() -> bool:
 
 
 func damage(amount: int) -> void:
+	if car.driving:
+		car.hp = maxi(0,car.hp-amount)
+		return
 	if invincible:
 		return
 	hp = maxi(0,hp-maxi(amount-progress.bonus("resist"),0))
@@ -168,11 +182,17 @@ func consume(id: String) -> bool:
 
 
 func focus() -> String:
+	if car.driving:
+		return "Exit   •   C  Camera   •   Hull %d   •   %d ammo" % [car.hp,bag.count("ammo")]
 	if player.position.distance_to(get_parent().get_node("Breach").position)<2.5:
 		return "Preview I-20 exit"
 	var body = aim(3.5)
 	if body and body.has_meta("pickup"):
 		return "Collect "+pad.items[body.get_meta("pickup")].name
+	if body == car:
+		return "Drive     T   Trunk"
+	if body == car.bay.terminal:
+		return "Vehicle Bay"
 	if body == armory.bench:
 		return "Modify weapon"
 	if body == conversation.dealer:
@@ -200,6 +220,11 @@ func interact() -> bool:
 		destination = data("zones/i20_corridor")
 		notify("I-20 Corridor   ·   Route surveyed")
 		return destination.has("player") and destination.has("boxes")
+	if aim(3.5)==car:
+		return car.enter_vehicle()
+	if aim(3.5)==car.bay.terminal:
+		car.bay.open("mounts")
+		return true
 	if focus() == "Modify weapon":
 		armory.open()
 		return true

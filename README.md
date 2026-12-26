@@ -112,4 +112,10 @@ Dialogue Manager v3.10.4 (5487c52) runs the new conversations in content/dialogu
 
 Press 1–5 outside build mode to select a weapon. Hold right mouse to aim. Only Ember starts loaded. R takes rounds from the shared reserve. Face the bench at (8, 14) and press E, then 1–4 to purchase a receiver, magazine, optic or compensator for the current gun. Esc closes the bench. Magazines and installed upgrades persist separately for each gun.
 
-SpatialAudio3D (2709774) uses the optional local gunshot and reload WAVs. Limbo Console (40c6d35) opens with the backtick in debug builds. Commands include `give_res metal_scrap 20`, `grant_xp 100`, `spawn_wave`, `spawn_car` and `god`. Vehicle spawning becomes available with the Vehicle Bay.
+SpatialAudio3D (2709774) uses the optional local gunshot and reload WAVs. Limbo Console (40c6d35) opens with the backtick in debug builds. Commands include `give_res metal_scrap 20`, `grant_xp 100`, `spawn_wave`, `spawn_car` and `god`. The spawn_car command returns the parked vehicle to the bay.
+
+### Motor pool
+
+The orange Vehicle Bay terminal at (15.5, 15) sits beside the buggy. Park within six metres, face the terminal, press E and browse mounts with the arrow keys. Enter installs the selected part and X clears that slot. Replacing a part consumes the displayed recipe. The heavy MG, rapid turret and rocket pod use the roof. The twin guns and harpoon use the hood. All guns are driver-fired and use shared ammunition. The ram and welded plates are passive.
+
+Face the vehicle and press E to drive. Use WASD, release the throttle to brake, C to change view, and the left and right mouse buttons to fire. Slow to 3 m/s or less and press E to step out. Near the parked buggy press T for the trunk, use the arrows to select a stack, F to store one and G to take one. R repairs up to 45 hull for two metal and one rubber. Exit before saving.

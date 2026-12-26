@@ -107,6 +107,7 @@ func run() -> void:
 	await progression(game)
 	await gunplay(game)
 	await hostile_encounter(game)
+	await motor_pool(game)
 	OS.remove_logger(errors)
 	check(not errors.found, "clean runtime log")
 	print("RESULT passed=%d failed=%d" % [passed, failed])
@@ -215,3 +216,35 @@ func hostile_encounter(game) -> void:
 	await ticks(85)
 	check(ok and not wave.active and not is_instance_valid(bot) and not is_instance_valid(ghoul)
 		and game.bag.count("circuitry")==start+3,"Gate 4 | stagger, collapse, suppression, recover parts and clean up")
+
+
+func motor_pool(game) -> void:
+	var car = game.car
+	game.player.position = car.position+Vector3(1.6,-.53,0)
+	var start: Vector3 = car.position
+	var metal: int = game.bag.count("metal_scrap")
+	var ok: bool = car.bay.transfer("wood_scrap",1) and car.install_vehicle_mod("roof_mount","heavy_mg")
+	ok = ok and game.bag.count("metal_scrap")==metal-6 and car.enter_vehicle()
+	car.drive(Vector2(0,1))
+	await ticks(55)
+	car.drive(Vector2.ZERO)
+	await ticks(70)
+	var target = game.spawn_enemy("raider",Vector3(car.position.x,0,car.position.z+7))
+	await ticks(2)
+	ok = ok and car.position.z>start.z+1 and car.fire_vehicle_weapon("roof_mount")
+	await ticks(11)
+	ok = ok and car.fire_vehicle_weapon("roof_mount") and not game.targets.has(target)
+	game.damage(35)
+	ok = ok and car.hp==125 and car.exit_vehicle() and car.repair()
+	var saved: Dictionary = car.bay.snapshot()
+	ok = ok and game.saves.save_game()
+	car.hp = 1
+	car.trunk.stock.clear()
+	# Recreate an unmodified vehicle before loading the checkpoint.
+	car.mounts.roof_mount = ""
+	game.spawn_car()
+	check(ok and game.saves.load_game() and car.hp==160 and car.trunk.count("wood_scrap")==1
+		and car.mounts.roof_mount=="heavy_mg" and saved==car.bay.snapshot(),
+		"Gate 5 | equip, drive, destroy target, exit, repair and restore buggy")
+	if OS.get_environment("ROUNDHOUSE_TEST_SAVE").is_empty():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.saves.slot))
