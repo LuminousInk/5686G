@@ -1,0 +1,991 @@
+{
+  "id": "dealey",
+  "title": "Dealey Crater & Reunion Tower",
+  "xz": [
+    -993,
+    -6619
+  ],
+  "vehicle_spawn": [
+    0,
+    0.95,
+    40
+  ],
+  "hooks": [
+    "The Ironhide Horde",
+    "The Crucible",
+    "Secret Corporate Vault",
+    "Eden breach tunnel",
+    "CALIX"
+  ],
+  "objects": [
+    {
+      "id": "reunion_tower_00",
+      "instance_id": "dealey_reunion_tower_00",
+      "asset_tag": "landmark.reunion_tower",
+      "archive_key": "landmark/reunion_tower",
+      "ls_tag": "LS-72B1F226AA",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-72B1F226AA.glb",
+      "transform": {
+        "pos": [
+          90,
+          0,
+          -24
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          15,
+          101,
+          15
+        ],
+        "color": "#68584c",
+        "bottom_at_local_y0": true,
+        "label": "Reunion Tower"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "shattered_crown_01",
+      "instance_id": "dealey_shattered_crown_01",
+      "asset_tag": "landmark.shattered_crown",
+      "archive_key": "landmark/shattered_crown",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          90,
+          82,
+          -24
+        ],
+        "rot_y": 26,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          30,
+          15,
+          30
+        ],
+        "color": "#604538",
+        "bottom_at_local_y0": true,
+        "label": "Shattered Crown"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "iron_rampart_02",
+      "instance_id": "dealey_iron_rampart_02",
+      "asset_tag": "landmark.iron_rampart",
+      "archive_key": "landmark/iron_rampart",
+      "ls_tag": "LS-9688873186",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-9688873186.glb",
+      "transform": {
+        "pos": [
+          37,
+          0,
+          -88
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          13,
+          6
+        ],
+        "color": "#604538",
+        "bottom_at_local_y0": true,
+        "label": "Iron Rampart"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "glassed_rim_03",
+      "instance_id": "dealey_glassed_rim_03",
+      "asset_tag": "landmark.glassed_rim",
+      "archive_key": "landmark/glassed_rim",
+      "ls_tag": "LS-0035ECB641",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-0035ECB641.glb",
+      "transform": {
+        "pos": [
+          135,
+          0,
+          -68
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          9,
+          6,
+          16
+        ],
+        "color": "#394843",
+        "bottom_at_local_y0": true,
+        "label": "Glassed Rim"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "iron_rampart_04",
+      "instance_id": "dealey_iron_rampart_04",
+      "asset_tag": "landmark.iron_rampart",
+      "archive_key": "landmark/iron_rampart",
+      "ls_tag": "LS-9688873186",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-9688873186.glb",
+      "transform": {
+        "pos": [
+          54,
+          0,
+          -88
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          14,
+          6
+        ],
+        "color": "#604538",
+        "bottom_at_local_y0": true,
+        "label": "Iron Rampart"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "glassed_rim_05",
+      "instance_id": "dealey_glassed_rim_05",
+      "asset_tag": "landmark.glassed_rim",
+      "archive_key": "landmark/glassed_rim",
+      "ls_tag": "LS-0035ECB641",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-0035ECB641.glb",
+      "transform": {
+        "pos": [
+          135,
+          0,
+          -50
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          9,
+          7,
+          16
+        ],
+        "color": "#394843",
+        "bottom_at_local_y0": true,
+        "label": "Glassed Rim"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "iron_rampart_06",
+      "instance_id": "dealey_iron_rampart_06",
+      "asset_tag": "landmark.iron_rampart",
+      "archive_key": "landmark/iron_rampart",
+      "ls_tag": "LS-9688873186",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-9688873186.glb",
+      "transform": {
+        "pos": [
+          71,
+          0,
+          -88
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          15,
+          6
+        ],
+        "color": "#604538",
+        "bottom_at_local_y0": true,
+        "label": "Iron Rampart"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "glassed_rim_07",
+      "instance_id": "dealey_glassed_rim_07",
+      "asset_tag": "landmark.glassed_rim",
+      "archive_key": "landmark/glassed_rim",
+      "ls_tag": "LS-0035ECB641",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-0035ECB641.glb",
+      "transform": {
+        "pos": [
+          135,
+          0,
+          -32
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          9,
+          8,
+          16
+        ],
+        "color": "#394843",
+        "bottom_at_local_y0": true,
+        "label": "Glassed Rim"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "iron_rampart_08",
+      "instance_id": "dealey_iron_rampart_08",
+      "asset_tag": "landmark.iron_rampart",
+      "archive_key": "landmark/iron_rampart",
+      "ls_tag": "LS-9688873186",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-9688873186.glb",
+      "transform": {
+        "pos": [
+          88,
+          0,
+          -88
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          13,
+          6
+        ],
+        "color": "#604538",
+        "bottom_at_local_y0": true,
+        "label": "Iron Rampart"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "glassed_rim_09",
+      "instance_id": "dealey_glassed_rim_09",
+      "asset_tag": "landmark.glassed_rim",
+      "archive_key": "landmark/glassed_rim",
+      "ls_tag": "LS-0035ECB641",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-0035ECB641.glb",
+      "transform": {
+        "pos": [
+          135,
+          0,
+          -14
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          9,
+          9,
+          16
+        ],
+        "color": "#394843",
+        "bottom_at_local_y0": true,
+        "label": "Glassed Rim"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "iron_rampart_10",
+      "instance_id": "dealey_iron_rampart_10",
+      "asset_tag": "landmark.iron_rampart",
+      "archive_key": "landmark/iron_rampart",
+      "ls_tag": "LS-9688873186",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-9688873186.glb",
+      "transform": {
+        "pos": [
+          105,
+          0,
+          -88
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          14,
+          6
+        ],
+        "color": "#604538",
+        "bottom_at_local_y0": true,
+        "label": "Iron Rampart"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "glassed_rim_11",
+      "instance_id": "dealey_glassed_rim_11",
+      "asset_tag": "landmark.glassed_rim",
+      "archive_key": "landmark/glassed_rim",
+      "ls_tag": "LS-0035ECB641",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-0035ECB641.glb",
+      "transform": {
+        "pos": [
+          135,
+          0,
+          4
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          9,
+          6,
+          16
+        ],
+        "color": "#394843",
+        "bottom_at_local_y0": true,
+        "label": "Glassed Rim"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "iron_rampart_12",
+      "instance_id": "dealey_iron_rampart_12",
+      "asset_tag": "landmark.iron_rampart",
+      "archive_key": "landmark/iron_rampart",
+      "ls_tag": "LS-9688873186",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-9688873186.glb",
+      "transform": {
+        "pos": [
+          122,
+          0,
+          -88
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          15,
+          6
+        ],
+        "color": "#604538",
+        "bottom_at_local_y0": true,
+        "label": "Iron Rampart"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "glassed_rim_13",
+      "instance_id": "dealey_glassed_rim_13",
+      "asset_tag": "landmark.glassed_rim",
+      "archive_key": "landmark/glassed_rim",
+      "ls_tag": "LS-0035ECB641",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-0035ECB641.glb",
+      "transform": {
+        "pos": [
+          135,
+          0,
+          22
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          9,
+          7,
+          16
+        ],
+        "color": "#394843",
+        "bottom_at_local_y0": true,
+        "label": "Glassed Rim"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "iron_rampart_14",
+      "instance_id": "dealey_iron_rampart_14",
+      "asset_tag": "landmark.iron_rampart",
+      "archive_key": "landmark/iron_rampart",
+      "ls_tag": "LS-9688873186",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-9688873186.glb",
+      "transform": {
+        "pos": [
+          139,
+          0,
+          -88
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          16,
+          13,
+          6
+        ],
+        "color": "#604538",
+        "bottom_at_local_y0": true,
+        "label": "Iron Rampart"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "glassed_rim_15",
+      "instance_id": "dealey_glassed_rim_15",
+      "asset_tag": "landmark.glassed_rim",
+      "archive_key": "landmark/glassed_rim",
+      "ls_tag": "LS-0035ECB641",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-0035ECB641.glb",
+      "transform": {
+        "pos": [
+          135,
+          0,
+          40
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          9,
+          8,
+          16
+        ],
+        "color": "#394843",
+        "bottom_at_local_y0": true,
+        "label": "Glassed Rim"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "crucible_16",
+      "instance_id": "dealey_crucible_16",
+      "asset_tag": "landmark.crucible",
+      "archive_key": "landmark/crucible",
+      "ls_tag": "LS-07E33CD3B3",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-07E33CD3B3.glb",
+      "transform": {
+        "pos": [
+          41,
+          0,
+          -19
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          12,
+          19,
+          21
+        ],
+        "color": "#a74725",
+        "bottom_at_local_y0": true,
+        "label": "The Crucible"
+      },
+      "collision": "static_box",
+      "sign": true,
+      "light": "#ff9142"
+    },
+    {
+      "id": "crucible_17",
+      "instance_id": "dealey_crucible_17",
+      "asset_tag": "landmark.crucible",
+      "archive_key": "landmark/crucible",
+      "ls_tag": "LS-07E33CD3B3",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-07E33CD3B3.glb",
+      "transform": {
+        "pos": [
+          68,
+          0,
+          -19
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          12,
+          19,
+          21
+        ],
+        "color": "#a74725",
+        "bottom_at_local_y0": true,
+        "label": "The Crucible"
+      },
+      "collision": "static_box",
+      "sign": true,
+      "light": "#ff9142"
+    },
+    {
+      "id": "corporate_vault_18",
+      "instance_id": "dealey_corporate_vault_18",
+      "asset_tag": "landmark.corporate_vault",
+      "archive_key": "landmark/corporate_vault",
+      "ls_tag": "LS-8220E36CC0",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-8220E36CC0.glb",
+      "transform": {
+        "pos": [
+          69,
+          0,
+          -68
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          24,
+          15,
+          6
+        ],
+        "color": "#647778",
+        "bottom_at_local_y0": true,
+        "label": "Secret Corporate Vault"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "eden_tunnel_19",
+      "instance_id": "dealey_eden_tunnel_19",
+      "asset_tag": "landmark.eden_tunnel",
+      "archive_key": "landmark/eden_tunnel",
+      "ls_tag": "LS-549AED6EBE",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-549AED6EBE.glb",
+      "transform": {
+        "pos": [
+          106,
+          0,
+          -69
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          9,
+          5,
+          12
+        ],
+        "color": "#604538",
+        "bottom_at_local_y0": true,
+        "label": "Eden breach tunnel"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "calix_core_20",
+      "instance_id": "dealey_calix_core_20",
+      "asset_tag": "prop.calix_core",
+      "archive_key": "prop/calix_core",
+      "ls_tag": "LS-83B47708AC",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-83B47708AC.glb",
+      "transform": {
+        "pos": [
+          69,
+          0,
+          -51
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          5,
+          8,
+          5
+        ],
+        "color": "#409081",
+        "bottom_at_local_y0": true,
+        "label": "CALIX"
+      },
+      "collision": "static_box",
+      "sign": true,
+      "light": "#65fff2"
+    },
+    {
+      "id": "fev_furnace_21",
+      "instance_id": "dealey_fev_furnace_21",
+      "asset_tag": "prop.fev_furnace",
+      "archive_key": "prop/fev_furnace",
+      "ls_tag": "LS-74953D7919",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-74953D7919.glb",
+      "transform": {
+        "pos": [
+          55,
+          0,
+          -26
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          8,
+          8,
+          10
+        ],
+        "color": "#cf592c",
+        "bottom_at_local_y0": true,
+        "label": "FEV furnace"
+      },
+      "collision": "static_box",
+      "sign": true,
+      "light": "#ff7423"
+    },
+    {
+      "id": "hephaestus_22",
+      "instance_id": "dealey_hephaestus_22",
+      "asset_tag": "npc.hephaestus",
+      "archive_key": "npc/hephaestus",
+      "ls_tag": "LS-4DD28A74DD",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-4DD28A74DD.glb",
+      "transform": {
+        "pos": [
+          55,
+          0,
+          6
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.7,
+          1.8,
+          0.5
+        ],
+        "color": "#79975c",
+        "bottom_at_local_y0": true,
+        "label": "Overlord Hephaestus"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "ironhide_23",
+      "instance_id": "dealey_ironhide_23",
+      "asset_tag": "npc.ironhide",
+      "archive_key": "npc/ironhide",
+      "ls_tag": "LS-FEE19C765F",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-FEE19C765F.glb",
+      "transform": {
+        "pos": [
+          44,
+          0,
+          19
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.7,
+          1.8,
+          0.5
+        ],
+        "color": "#7f633c",
+        "bottom_at_local_y0": true,
+        "label": "Ironhide"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "ironhide_24",
+      "instance_id": "dealey_ironhide_24",
+      "asset_tag": "npc.ironhide",
+      "archive_key": "npc/ironhide",
+      "ls_tag": "LS-FEE19C765F",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-FEE19C765F.glb",
+      "transform": {
+        "pos": [
+          50,
+          0,
+          19
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.7,
+          1.8,
+          0.5
+        ],
+        "color": "#7f633c",
+        "bottom_at_local_y0": true,
+        "label": "Ironhide"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "ironhide_25",
+      "instance_id": "dealey_ironhide_25",
+      "asset_tag": "npc.ironhide",
+      "archive_key": "npc/ironhide",
+      "ls_tag": "LS-FEE19C765F",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-FEE19C765F.glb",
+      "transform": {
+        "pos": [
+          56,
+          0,
+          19
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.7,
+          1.8,
+          0.5
+        ],
+        "color": "#7f633c",
+        "bottom_at_local_y0": true,
+        "label": "Ironhide"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "ironhide_26",
+      "instance_id": "dealey_ironhide_26",
+      "asset_tag": "npc.ironhide",
+      "archive_key": "npc/ironhide",
+      "ls_tag": "LS-FEE19C765F",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-FEE19C765F.glb",
+      "transform": {
+        "pos": [
+          62,
+          0,
+          19
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.7,
+          1.8,
+          0.5
+        ],
+        "color": "#7f633c",
+        "bottom_at_local_y0": true,
+        "label": "Ironhide"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "ironhide_27",
+      "instance_id": "dealey_ironhide_27",
+      "asset_tag": "npc.ironhide",
+      "archive_key": "npc/ironhide",
+      "ls_tag": "LS-FEE19C765F",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-FEE19C765F.glb",
+      "transform": {
+        "pos": [
+          68,
+          0,
+          19
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.7,
+          1.8,
+          0.5
+        ],
+        "color": "#7f633c",
+        "bottom_at_local_y0": true,
+        "label": "Ironhide"
+      },
+      "collision": "static_box",
+      "sign": true
+    }
+  ]
+}

@@ -1,0 +1,776 @@
+{
+  "id": "robco",
+  "title": "RobCo Dome",
+  "xz": [
+    -1794,
+    -6146
+  ],
+  "vehicle_spawn": [
+    0,
+    0.95,
+    62
+  ],
+  "hooks": [
+    "The Ironhide Horde",
+    "War-rig pit",
+    "Vault-Tec relay cipher",
+    "Ghost in the Executive Suite"
+  ],
+  "objects": [
+    {
+      "id": "robco_dome_00",
+      "instance_id": "robco_robco_dome_00",
+      "asset_tag": "landmark.robco_dome",
+      "archive_key": "landmark/robco_dome",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          20.267115137548387,
+          0,
+          18.54101966249685
+        ],
+        "rot_y": 36,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          17,
+          26,
+          9
+        ],
+        "color": "#5a5853",
+        "bottom_at_local_y0": true,
+        "label": "Robco Dome"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "robco_dome_01",
+      "instance_id": "robco_robco_dome_01",
+      "asset_tag": "landmark.robco_dome",
+      "archive_key": "landmark/robco_dome",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          33.54101966249685,
+          0,
+          5.267115137548387
+        ],
+        "rot_y": 54,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          17,
+          31,
+          9
+        ],
+        "color": "#5a5853",
+        "bottom_at_local_y0": true,
+        "label": "Robco Dome"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "robco_dome_02",
+      "instance_id": "robco_robco_dome_02",
+      "asset_tag": "landmark.robco_dome",
+      "archive_key": "landmark/robco_dome",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          42.06339097770921,
+          0,
+          -11.458980337503153
+        ],
+        "rot_y": 72,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          17,
+          36,
+          9
+        ],
+        "color": "#5a5853",
+        "bottom_at_local_y0": true,
+        "label": "Robco Dome"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "robco_dome_03",
+      "instance_id": "robco_robco_dome_03",
+      "asset_tag": "landmark.robco_dome",
+      "archive_key": "landmark/robco_dome",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          45.0,
+          0,
+          -29.999999999999996
+        ],
+        "rot_y": 90,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          17,
+          16,
+          9
+        ],
+        "color": "#5a5853",
+        "bottom_at_local_y0": true,
+        "label": "Robco Dome"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "robco_dome_04",
+      "instance_id": "robco_robco_dome_04",
+      "asset_tag": "landmark.robco_dome",
+      "archive_key": "landmark/robco_dome",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          42.06339097770922,
+          0,
+          -48.541019662496836
+        ],
+        "rot_y": 108,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          17,
+          21,
+          9
+        ],
+        "color": "#5a5853",
+        "bottom_at_local_y0": true,
+        "label": "Robco Dome"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "robco_dome_05",
+      "instance_id": "robco_robco_dome_05",
+      "asset_tag": "landmark.robco_dome",
+      "archive_key": "landmark/robco_dome",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          -14.999999999999993,
+          0,
+          -90.0
+        ],
+        "rot_y": 180,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          17,
+          16,
+          9
+        ],
+        "color": "#5a5853",
+        "bottom_at_local_y0": true,
+        "label": "Robco Dome"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "robco_dome_06",
+      "instance_id": "robco_robco_dome_06",
+      "asset_tag": "landmark.robco_dome",
+      "archive_key": "landmark/robco_dome",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          -33.541019662496815,
+          0,
+          -87.06339097770922
+        ],
+        "rot_y": 198,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          17,
+          21,
+          9
+        ],
+        "color": "#5a5853",
+        "bottom_at_local_y0": true,
+        "label": "Robco Dome"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "robco_dome_07",
+      "instance_id": "robco_robco_dome_07",
+      "asset_tag": "landmark.robco_dome",
+      "archive_key": "landmark/robco_dome",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          -63.54101966249684,
+          0,
+          -65.26711513754839
+        ],
+        "rot_y": 234,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          17,
+          31,
+          9
+        ],
+        "color": "#5a5853",
+        "bottom_at_local_y0": true,
+        "label": "Robco Dome"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "robco_dome_08",
+      "instance_id": "robco_robco_dome_08",
+      "asset_tag": "landmark.robco_dome",
+      "archive_key": "landmark/robco_dome",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          -72.06339097770922,
+          0,
+          -48.54101966249685
+        ],
+        "rot_y": 252,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          17,
+          36,
+          9
+        ],
+        "color": "#5a5853",
+        "bottom_at_local_y0": true,
+        "label": "Robco Dome"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "robco_dome_09",
+      "instance_id": "robco_robco_dome_09",
+      "asset_tag": "landmark.robco_dome",
+      "archive_key": "landmark/robco_dome",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          -75.0,
+          0,
+          -30.00000000000001
+        ],
+        "rot_y": 270,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          17,
+          16,
+          9
+        ],
+        "color": "#5a5853",
+        "bottom_at_local_y0": true,
+        "label": "Robco Dome"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "robco_dome_10",
+      "instance_id": "robco_robco_dome_10",
+      "asset_tag": "landmark.robco_dome",
+      "archive_key": "landmark/robco_dome",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          -72.06339097770922,
+          0,
+          -11.458980337503167
+        ],
+        "rot_y": 288,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          17,
+          21,
+          9
+        ],
+        "color": "#5a5853",
+        "bottom_at_local_y0": true,
+        "label": "Robco Dome"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "robco_dome_11",
+      "instance_id": "robco_robco_dome_11",
+      "asset_tag": "landmark.robco_dome",
+      "archive_key": "landmark/robco_dome",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          -63.54101966249685,
+          0,
+          5.267115137548373
+        ],
+        "rot_y": 306,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          17,
+          26,
+          9
+        ],
+        "color": "#5a5853",
+        "bottom_at_local_y0": true,
+        "label": "Robco Dome"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "robco_dome_12",
+      "instance_id": "robco_robco_dome_12",
+      "asset_tag": "landmark.robco_dome",
+      "archive_key": "landmark/robco_dome",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          -50.2671151375484,
+          0,
+          18.541019662496844
+        ],
+        "rot_y": 324,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          17,
+          31,
+          9
+        ],
+        "color": "#5a5853",
+        "bottom_at_local_y0": true,
+        "label": "Robco Dome"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "robco_dome_13",
+      "instance_id": "robco_robco_dome_13",
+      "asset_tag": "landmark.robco_dome",
+      "archive_key": "landmark/robco_dome",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          -33.54101966249686,
+          0,
+          27.06339097770921
+        ],
+        "rot_y": 342,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          17,
+          36,
+          9
+        ],
+        "color": "#5a5853",
+        "bottom_at_local_y0": true,
+        "label": "Robco Dome"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "foundry_bay_14",
+      "instance_id": "robco_foundry_bay_14",
+      "asset_tag": "landmark.foundry_bay",
+      "archive_key": "landmark/foundry_bay",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          -48,
+          0,
+          -30
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          15,
+          9,
+          30
+        ],
+        "color": "#5a5853",
+        "bottom_at_local_y0": true,
+        "label": "Foundry Bay"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "foundry_smelter_15",
+      "instance_id": "robco_foundry_smelter_15",
+      "asset_tag": "prop.foundry_smelter",
+      "archive_key": "prop/foundry_smelter",
+      "ls_tag": "LS-74953D7919",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-74953D7919.glb",
+      "transform": {
+        "pos": [
+          -33,
+          0,
+          -55
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          9,
+          14,
+          9
+        ],
+        "color": "#9c442a",
+        "bottom_at_local_y0": true,
+        "label": "Smelter"
+      },
+      "collision": "static_box",
+      "sign": true,
+      "light": "#ff6a24"
+    },
+    {
+      "id": "war_rig_16",
+      "instance_id": "robco_war_rig_16",
+      "asset_tag": "prop.war_rig",
+      "archive_key": "prop/war_rig",
+      "ls_tag": "LS-E7A78028E4",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-E7A78028E4.glb",
+      "transform": {
+        "pos": [
+          -28,
+          0,
+          -10
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          4,
+          4,
+          16
+        ],
+        "color": "#5a5853",
+        "bottom_at_local_y0": true,
+        "label": "War Rig"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "foundry_bay_17",
+      "instance_id": "robco_foundry_bay_17",
+      "asset_tag": "landmark.foundry_bay",
+      "archive_key": "landmark/foundry_bay",
+      "ls_tag": "LS-5AE0F45295",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5AE0F45295.glb",
+      "transform": {
+        "pos": [
+          18,
+          0,
+          -30
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          15,
+          9,
+          30
+        ],
+        "color": "#5a5853",
+        "bottom_at_local_y0": true,
+        "label": "Foundry Bay"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "foundry_smelter_18",
+      "instance_id": "robco_foundry_smelter_18",
+      "asset_tag": "prop.foundry_smelter",
+      "archive_key": "prop/foundry_smelter",
+      "ls_tag": "LS-74953D7919",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-74953D7919.glb",
+      "transform": {
+        "pos": [
+          3,
+          0,
+          -55
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          9,
+          14,
+          9
+        ],
+        "color": "#9c442a",
+        "bottom_at_local_y0": true,
+        "label": "Smelter"
+      },
+      "collision": "static_box",
+      "sign": true,
+      "light": "#ff6a24"
+    },
+    {
+      "id": "war_rig_19",
+      "instance_id": "robco_war_rig_19",
+      "asset_tag": "prop.war_rig",
+      "archive_key": "prop/war_rig",
+      "ls_tag": "LS-E7A78028E4",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-E7A78028E4.glb",
+      "transform": {
+        "pos": [
+          -2,
+          0,
+          -10
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          4,
+          4,
+          16
+        ],
+        "color": "#5a5853",
+        "bottom_at_local_y0": true,
+        "label": "War Rig"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "relay_cipher_20",
+      "instance_id": "robco_relay_cipher_20",
+      "asset_tag": "prop.relay_cipher",
+      "archive_key": "prop/relay_cipher",
+      "ls_tag": "LS-930330648C",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-930330648C.glb",
+      "transform": {
+        "pos": [
+          -15,
+          0,
+          -67
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.65,
+          0.7,
+          0.55
+        ],
+        "color": "#5a5853",
+        "bottom_at_local_y0": true,
+        "label": "RobCo relay cipher"
+      },
+      "collision": "static_box",
+      "sign": true,
+      "light": "#37ffb7"
+    },
+    {
+      "id": "foundry_sign_21",
+      "instance_id": "robco_foundry_sign_21",
+      "asset_tag": "prop.foundry_sign",
+      "archive_key": "prop/foundry_sign",
+      "ls_tag": "LS-D138D52371",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-D138D52371.glb",
+      "transform": {
+        "pos": [
+          -37,
+          4,
+          21
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          17,
+          4,
+          1
+        ],
+        "color": "#427b6b",
+        "bottom_at_local_y0": true,
+        "label": "RobCo Dome"
+      },
+      "collision": "static_box",
+      "sign": true
+    }
+  ]
+}

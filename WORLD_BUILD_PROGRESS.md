@@ -38,3 +38,9 @@ Poseidon Energy Refinery, Vault 25 at Canyon Dam, Gruene Hall, Mission San José
 Nuk-ee’s Atomic Travel Plaza (120 pumps, 18.288 m sign), Fort Worth Stockyards, Comanche Peak, Paluxy and Carswell Crater. Peak 2,127 µs during the test tour. W6 needs a scatter exclusion around the fuel court and timing follow-up.
 
 19 POIs, 0 resolved and 132 pending unique location and roadside tags. verify.sh exited 0, 161 passed and no script errors.
+
+## W5 · 42fa837 → Glowing Metroplex
+
+RobCo Dome and Dealey Crater with Reunion Tower, the Crucible, corporate vault, Hephaestus and CALIX. Total sector publication peak reached 5,124 µs during the cumulative tour. W6 telemetry work remains.
+
+21 POIs, 0 resolved and 149 pending unique location and roadside tags. verify.sh exited 0, 162 passed and no script errors.

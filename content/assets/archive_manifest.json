@@ -635,6 +635,74 @@
     "landmark/hangar_ruin": {
       "kind": "prop",
       "mesh_path": "res://archive/landmark/hangar_ruin.glb"
+    },
+    "landmark/robco_dome": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/robco_dome.glb"
+    },
+    "landmark/foundry_bay": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/foundry_bay.glb"
+    },
+    "prop/foundry_smelter": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/foundry_smelter.glb"
+    },
+    "prop/war_rig": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/war_rig.glb"
+    },
+    "prop/relay_cipher": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/relay_cipher.glb"
+    },
+    "prop/foundry_sign": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/foundry_sign.glb"
+    },
+    "landmark/reunion_tower": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/reunion_tower.glb"
+    },
+    "landmark/shattered_crown": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/shattered_crown.glb"
+    },
+    "landmark/iron_rampart": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/iron_rampart.glb"
+    },
+    "landmark/glassed_rim": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/glassed_rim.glb"
+    },
+    "landmark/crucible": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/crucible.glb"
+    },
+    "landmark/corporate_vault": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/corporate_vault.glb"
+    },
+    "landmark/eden_tunnel": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/eden_tunnel.glb"
+    },
+    "prop/calix_core": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/calix_core.glb"
+    },
+    "prop/fev_furnace": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/fev_furnace.glb"
+    },
+    "npc/hephaestus": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/hephaestus.glb"
+    },
+    "npc/ironhide": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/ironhide.glb"
     }
   },
   "references": {
