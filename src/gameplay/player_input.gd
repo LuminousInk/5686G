@@ -1,0 +1,30 @@
+extends Node
+
+const SENSITIVITY := 0.002
+@onready var player: FPSController = get_parent()
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		player.set_paused(not get_tree().paused)
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if get_tree().paused else Input.MOUSE_MODE_CAPTURED
+	elif not get_tree().paused:
+		if event is InputEventMouseMotion:
+			player.look(event.screen_relative * SENSITIVITY)
+		elif event is InputEventKey and event.physical_keycode == KEY_SPACE and event.pressed and not event.echo:
+			player.jump()
+
+
+func _physics_process(_delta: float) -> void:
+	if get_tree().paused:
+		return
+	var axis := Vector2(
+		int(Input.is_physical_key_pressed(KEY_D)) - int(Input.is_physical_key_pressed(KEY_A)),
+		int(Input.is_physical_key_pressed(KEY_S)) - int(Input.is_physical_key_pressed(KEY_W))
+	)
+	player.move(axis, Input.is_key_pressed(KEY_SHIFT))

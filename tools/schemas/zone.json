@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["player", "boxes", "ticket", "breach", "sun", "amber"],
+  "properties": {
+    "player": {"$ref": "#/$defs/vector"},
+    "breach": {"$ref": "#/$defs/vector"},
+    "boxes": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[A-Z][a-zA-Z0-9]*$"},
+      "required": ["DepotYard","WestWall","NorthWall","SouthWall","EastNorth","EastSouth","GateLintel","WestRim","EastRim","NorthRoof","SouthRoof","Locomotive6","Cab","Shed9","SupplyLocker","SaveCot","Step"],
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["position", "size", "color"],
+        "properties": {
+          "position": {"$ref": "#/$defs/vector"},
+          "size": {"$ref": "#/$defs/vector", "items": {"$ref": "#/$defs/positive"}},
+          "color": {"$ref": "#/$defs/color"}
+        }
+      }
+    },
+    "ticket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["position","height","radius","color"],
+      "properties": {
+        "position": {"$ref": "#/$defs/vector"},
+        "height": {"$ref": "#/$defs/positive"},
+        "radius": {"$ref": "#/$defs/positive"},
+        "color": {"$ref": "#/$defs/color"}
+      }
+    },
+    "sun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rotation","energy","color"],
+      "properties": {
+        "rotation": {"$ref": "#/$defs/vector"},
+        "energy": {"$ref": "#/$defs/positive"},
+        "color": {"$ref": "#/$defs/color"}
+      }
+    },
+    "amber": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["position","energy","range","color"],
+      "properties": {
+        "position": {"$ref": "#/$defs/vector"},
+        "energy": {"$ref": "#/$defs/positive"},
+        "range": {"$ref": "#/$defs/positive"},
+        "color": {"$ref": "#/$defs/color"}
+      }
+    }
+  },
+  "$defs": {
+    "positive": {"type":"number","exclusiveMinimum":0},
+    "color": {"type":"string","pattern":"^#[0-9A-Fa-f]{6}$"},
+    "vector": {"type":"array","minItems":3,"maxItems":3,"items":{"type":"number"}}
+  }
+}

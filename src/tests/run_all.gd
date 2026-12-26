@@ -1,0 +1,96 @@
+extends SceneTree
+
+class ErrorLog extends Logger:
+	var found := false
+
+	func _log_message(message: String, _error: bool) -> void:
+		if "SCRIPT ERROR" in message or "ERROR:" in message or "Parse Error:" in message:
+			found = true
+
+	func _log_error(_function: String, _file: String, _line: int, _code: String,
+			_rationale: String, _editor_notify: bool, kind: int,
+			_script_backtraces: Array[ScriptBacktrace]) -> void:
+		if kind != Logger.ERROR_TYPE_WARNING:
+			found = true
+
+
+var errors := ErrorLog.new()
+var passed := 0
+var failed := 0
+
+
+func _initialize() -> void:
+	OS.add_logger(errors)
+	run.call_deferred()
+
+
+func check(condition: bool, label: String) -> void:
+	if condition:
+		passed += 1
+		print("PASS ", label)
+	else:
+		failed += 1
+		print("FAIL ", label)
+
+
+func ticks(count: int) -> void:
+	for i in count:
+		await physics_frame
+
+
+func run() -> void:
+	var version := Engine.get_version_info()
+	check(version.major == 4 and version.minor == 6, "Godot 4.6")
+	check(ProjectSettings.get_setting("physics/3d/physics_engine") == "Jolt Physics", "Jolt")
+	var scene := load("res://main.tscn") as PackedScene
+	var zone := scene.instantiate()
+	root.add_child(zone)
+	await ticks(15)
+	var player := zone.get_node_or_null("Player") as FPSController
+	check(player != null, "JSON assembly")
+	if player:
+		check(zone.has_node("Sun") and zone.has_node("Amber"), "lighting")
+		check(zone.get_node("Breach").position == Vector3(26, 0, 0), "breach marker")
+		for id in ["DepotYard", "Locomotive6", "Shed9", "Ticket", "SaveCot", "SupplyLocker"]:
+			check(zone.has_node(id + "/Mesh") and zone.has_node(id + "/Collider"), id)
+		check(player.is_on_floor() and absf(player.position.y) < 0.01, "settled at grade")
+		check(is_equal_approx(player.camera.position.y, 1.65), "eye height")
+		player.move(Vector2.UP)
+		await ticks(30)
+		check(is_equal_approx(player.velocity.length(), 4.5) and absf(player.position.z - 5.75) < 0.02, "walk")
+		player.move(Vector2.ONE, true)
+		await ticks(2)
+		check(is_equal_approx(player.velocity.length(), 7.0), "normalized sprint")
+		player.move(Vector2.ZERO)
+		player.jump()
+		await ticks(1)
+		check(is_equal_approx(player.velocity.y, 4.5), "jump")
+		player.jump()
+		await ticks(1)
+		check(player.velocity.y < 4.5, "no double jump")
+		await ticks(65)
+		check(player.is_on_floor(), "land")
+		player.position = Vector3(10, 0.003, 0)
+		player.move(Vector2.RIGHT)
+		await ticks(80)
+		check(player.position.x > 15, "east gate clear")
+		player.position = Vector3(17, 0.003, 7)
+		player.move(Vector2.UP)
+		await ticks(38)
+		check(absf(player.position.y - 0.35) < 0.01 and player.is_on_floor(), "35 cm step")
+		player.position = Vector3(10, 0.003, 5)
+		player.move(Vector2.RIGHT)
+		await ticks(80)
+		check(player.position.x > 13 and player.position.x < 13.4, "wall blocks movement")
+		player.look(Vector2(0.5, 4))
+		check(is_equal_approx(player.rotation.y, -0.5) and is_equal_approx(player.camera.rotation.x, deg_to_rad(-88)), "look and pitch clamp")
+		player.set_paused(true)
+		check(paused and player.direction == Vector2.ZERO, "pause clears motion")
+		player.set_paused(false)
+		check(not paused, "resume")
+	for stub in [SaveManager.new(), InventoryState.new(), QuestEngine.new()]:
+		check(stub is RefCounted, "isolated core stub")
+	OS.remove_logger(errors)
+	check(not errors.found, "clean runtime log")
+	print("RESULT passed=%d failed=%d" % [passed, failed])
+	quit(1 if failed > 0 else 0)

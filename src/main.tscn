@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://runtime_loader.gd" id="1"]
+
+[node name="Roundhouse" type="Node3D"]
+script = ExtResource("1")

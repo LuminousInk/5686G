@@ -1,0 +1,264 @@
+{
+  "player": [
+    0,
+    0.02,
+    8
+  ],
+  "boxes": {
+    "DepotYard": {
+      "position": [
+        0,
+        -0.5,
+        0
+      ],
+      "size": [
+        60,
+        1,
+        60
+      ],
+      "color": "#9c8566"
+    },
+    "NorthWall": {
+      "position": [
+        0,
+        4,
+        -10.8
+      ],
+      "size": [
+        28,
+        8,
+        0.4
+      ],
+      "color": "#7a3b2e"
+    },
+    "EastNorth": {
+      "position": [
+        13.8,
+        4,
+        -6.4
+      ],
+      "size": [
+        0.4,
+        8,
+        8.8
+      ],
+      "color": "#7a3b2e"
+    },
+    "NorthRoof": {
+      "position": [
+        0,
+        7.85,
+        -8
+      ],
+      "size": [
+        27.2,
+        0.3,
+        5.2
+      ],
+      "color": "#7a3b2e"
+    },
+    "WestRim": {
+      "position": [
+        -10,
+        7.85,
+        0
+      ],
+      "size": [
+        7.2,
+        0.3,
+        10.8
+      ],
+      "color": "#7a3b2e"
+    },
+    "SouthWall": {
+      "position": [
+        0,
+        4,
+        10.8
+      ],
+      "size": [
+        28,
+        8,
+        0.4
+      ],
+      "color": "#7a3b2e"
+    },
+    "EastSouth": {
+      "position": [
+        13.8,
+        4,
+        6.4
+      ],
+      "size": [
+        0.4,
+        8,
+        8.8
+      ],
+      "color": "#7a3b2e"
+    },
+    "SouthRoof": {
+      "position": [
+        0,
+        7.85,
+        8
+      ],
+      "size": [
+        27.2,
+        0.3,
+        5.2
+      ],
+      "color": "#7a3b2e"
+    },
+    "EastRim": {
+      "position": [
+        10,
+        7.85,
+        0
+      ],
+      "size": [
+        7.2,
+        0.3,
+        10.8
+      ],
+      "color": "#7a3b2e"
+    },
+    "WestWall": {
+      "position": [
+        -13.8,
+        4,
+        0
+      ],
+      "size": [
+        0.4,
+        8,
+        21.2
+      ],
+      "color": "#7a3b2e"
+    },
+    "GateLintel": {
+      "position": [
+        13.8,
+        5.75,
+        0
+      ],
+      "size": [
+        0.4,
+        4.5,
+        4
+      ],
+      "color": "#7a3b2e"
+    },
+    "Locomotive6": {
+      "position": [
+        0,
+        1.4,
+        0
+      ],
+      "size": [
+        14,
+        2.8,
+        3.2
+      ],
+      "color": "#2b2d30"
+    },
+    "Cab": {
+      "position": [
+        -5,
+        3.4,
+        0
+      ],
+      "size": [
+        4,
+        1.2,
+        3.2
+      ],
+      "color": "#2b2d30"
+    },
+    "Shed9": {
+      "position": [
+        -24,
+        2.5,
+        0
+      ],
+      "size": [
+        10,
+        5,
+        8
+      ],
+      "color": "#54382a"
+    },
+    "SupplyLocker": {
+      "position": [
+        5,
+        0.9,
+        6
+      ],
+      "size": [
+        1,
+        1.8,
+        0.6
+      ],
+      "color": "#4a5943"
+    },
+    "SaveCot": {
+      "position": [
+        -5,
+        0.25,
+        6
+      ],
+      "size": [
+        2,
+        0.5,
+        1
+      ],
+      "color": "#c2b28f"
+    },
+    "Step": {
+      "position": [
+        17,
+        0.175,
+        4
+      ],
+      "size": [
+        3,
+        0.35,
+        2
+      ],
+      "color": "#9c8566"
+    }
+  },
+  "ticket": {
+    "position": [
+      3,
+      1.05,
+      4
+    ],
+    "height": 1.5,
+    "radius": 0.45,
+    "color": "#d4a24c"
+  },
+  "breach": [
+    26,
+    0,
+    0
+  ],
+  "sun": {
+    "rotation": [
+      -60,
+      -35,
+      0
+    ],
+    "energy": 1.2,
+    "color": "#fff4df"
+  },
+  "amber": {
+    "position": [
+      0,
+      5,
+      2
+    ],
+    "energy": 4,
+    "range": 12,
+    "color": "#ffb450"
+  }
+}
