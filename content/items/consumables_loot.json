@@ -68,7 +68,7 @@
   ],
   "loot_tables": [
     {
-      "id": "raider_cache",
+      "id": "mutant_cache",
       "rolls": 2,
       "entries": [
         {
@@ -98,7 +98,7 @@
       ]
     },
     {
-      "id": "ghoul_cache",
+      "id": "hound_cache",
       "rolls": 1,
       "entries": [
         {

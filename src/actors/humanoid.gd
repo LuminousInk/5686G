@@ -2,7 +2,7 @@ extends RefCounted
 
 
 # The fallback shares the profile, physical joints and death path of imported rigs.
-static func mannequin(root: Node3D, tint: Color) -> Skeleton3D:
+static func mannequin(root: Node3D, tint: Color, stature := 1.14) -> Skeleton3D:
 	var skeleton := Skeleton3D.new()
 	root.add_child(skeleton)
 	var profile := SkeletonProfileHumanoid.new()
@@ -11,9 +11,9 @@ static func mannequin(root: Node3D, tint: Color) -> Skeleton3D:
 		if i:
 			skeleton.set_bone_parent(index,skeleton.find_bone(profile.get_bone_parent(i)))
 		var pose := profile.get_reference_pose(i)
-		pose.origin *= 1.14
+		pose.origin *= stature
 		if profile.get_bone_name(i)==&"Hips":
-			pose.origin.y += .08
+			pose.origin.y += .07*stature
 		skeleton.set_bone_rest(index,pose)
 	skeleton.reset_bone_poses()
 	var parts := RagdollProfile.humanoid().bones
@@ -53,21 +53,35 @@ static func animate(root: Node, action: String) -> void:
 			return
 
 
-static func setup(body: CharacterBody3D, spec: Dictionary, path: String) -> void:
+# Quadruped stand-in. Imported hounds use their own rig and AnimationPlayer.
+static func hound(root: Node3D) -> void:
+	var hide := Color("6f7a3c")
+	VehicleRig.block(root,Vector3(.42,.44,1.05),Vector3(0,.68,0),hide)
+	VehicleRig.block(root,Vector3(.32,.32,.46),Vector3(0,.92,.68),hide.darkened(.2))
+	for x in [-.15,.15]:
+		for z in [-.4,.4]:
+			VehicleRig.block(root,Vector3(.13,.48,.13),Vector3(x,.24,z),hide.darkened(.35))
+
+
+static func setup(body: CharacterBody3D, spec: Dictionary, path: String, mods := {}) -> void:
 	var visual := Visuals.pivot(body,"VisualRoot")
 	visual.rotation.y = PI
 	visual.set_meta("profile",SkeletonProfileHumanoid.new())
 	var model := Visuals.mount(visual,spec if path.is_empty() else {"mesh_path":path})
 	if not model:
-		if spec.archetype=="bot":
-			var mesh := MeshInstance3D.new()
-			mesh.mesh = BoxMesh.new()
-			mesh.position.y = 1
-			visual.add_child(mesh)
-		else:
-			mannequin(visual,Color("ab4229" if spec.archetype=="raider" else "74834e"))
+		match spec.archetype:
+			"hound":
+				hound(visual)
+			"technical","rammer":
+				VehicleRig.hull(visual)
+			"brute":
+				mannequin(visual,Color("55682f"),1.4)
+			_:
+				mannequin(visual,Color("7c8f45"),1.22)
+	if spec.has("mounts"):
+		VehicleRig.fit(visual,mods,spec.mounts)
 	var skeletons := visual.find_children("*","Skeleton3D",true,false)
-	if not skeletons.is_empty() and spec.archetype!="bot":
+	if not skeletons.is_empty() and spec.archetype in ["skirmisher","brute"]:
 		var sk: Skeleton3D = skeletons[0]
 		if sk.find_bone("UpperChest")>=0 and sk.find_bone("Hips")>=0:
 			var rag := ActiveRagdoll.create(sk,RagdollProfile.humanoid())

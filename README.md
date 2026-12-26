@@ -112,13 +112,17 @@ Dialogue Manager v3.10.4 (5487c52) runs the new conversations in content/dialogu
 
 Press 1–5 outside build mode to select a weapon. Hold right mouse to aim. Only Ember starts loaded. R takes rounds from the shared reserve. Face the bench at (8, 14) and press E, then 1–4 to purchase a receiver, magazine, optic or compensator for the current gun. Esc closes the bench. Magazines and installed upgrades persist separately for each gun.
 
-SpatialAudio3D (2709774) uses the optional local gunshot and reload WAVs. Limbo Console (40c6d35) opens with the backtick in debug builds. Commands include `give_res metal_scrap 20`, `grant_xp 100`, `spawn_wave`, `spawn_car` and `god`. The spawn_car command returns the parked vehicle to the bay.
+SpatialAudio3D (2709774) uses the optional local gunshot and reload WAVs. Limbo Console (40c6d35) runs in debug builds only. One local patch in limbo_console.gd keeps it inert in release: no commands, input, history or autoexec script. Commands include `give_res metal_scrap 20`, `grant_xp 100`, `spawn_wave`, `spawn_car` and `god`. The spawn_car command returns the parked vehicle to the bay.
 
 ### Motor pool
 
 The orange Vehicle Bay terminal at (15.5, 15) sits beside the buggy. Park within six metres, face the terminal, press E and browse mounts with the arrow keys. Enter installs the selected part and X clears that slot. Replacing a part consumes the displayed recipe. The heavy MG, rapid turret and rocket pod use the roof. The twin guns and harpoon use the hood. All guns are driver-fired and use shared ammunition. The ram and welded plates are passive.
 
 Face the vehicle and press E to drive. Use WASD, release the throttle to brake, C to change view, and the left and right mouse buttons to fire. Slow to 3 m/s or less and press E to step out. Near the parked buggy press T for the trunk, use the arrows to select a stack, F to store one and G to take one. R repairs up to 45 hull for two metal and one rubber. Exit before saving.
+
+### Mutant assaults
+
+All eight waves are Super Mutants. Hounds rush, skirmishers fight from cover and brutes push in under sustained fire. From wave four, technicals fire a roof gun on the move at you or the nearest exposed structure. From wave five, rammers hit structures beside the lane and charge from the apron. A wave's optional `spacing` sets the ticks between arrivals in each lane. Turrets alone will not reliably clear wave eight.
 
 ### Powered yard capture
 

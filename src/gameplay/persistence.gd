@@ -80,8 +80,6 @@ func restore(text: String) -> bool:
 		return false
 	var yard = game.yard
 	var defense = yard.defense
-	if doc.wave_completed>defense.waves.size():
-		return false
 	var sites := {}
 	for row in doc.buildings:
 		if not yard.specs.has(row.building_id) or row.hp>yard.specs[row.building_id].max_hp:
@@ -122,14 +120,15 @@ func restore(text: String) -> bool:
 	p.move(Vector2.ZERO)
 	yard.select(-1)
 	defense.active = false
-	defense.completed = int(doc.wave_completed)
+	# A catalog with fewer waves still loads the save. Progress stops at its last wave.
+	defense.completed = mini(int(doc.wave_completed),defense.waves.size())
 	defense.attackers.clear()
 	for target in game.targets:
 		target.collision_layer = 0
 		target.queue_free()
 	game.targets.clear()
 	if state.dummy_hp>0:
-		game.dummy = game.spawn_enemy("raider",Vector3(4,0,12))
+		game.dummy = game.spawn_enemy("super_mutant_skirmisher",Vector3(4,0,12))
 		game.dummy.set_meta("hp",int(state.dummy_hp))
 	for point in yard.placed.keys():
 		yard.remove_piece(point)

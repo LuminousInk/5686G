@@ -68,3 +68,9 @@ Installed Terrain3D v1.1.0-stable Linux x86-64, Road Generator 0.9.5 7cbefde, Pr
 
 bash tools/verify.sh exited 0 with clean logs. RESULT passed=156 failed=0
 Implementation commit 98fb8f6fcfe63c4a94a669ef64e83470b5540408
+
+### Post-Gate 7 cleanup — Mutant assaults, release console gate and QA audit
+
+No new addons. Waves one to eight use hounds, skirmishers, brutes, technicals and rammers with Gate 5 mounts. Limbo Console is inert outside debug builds. tools/audit_overnight.py skips vendored addons and lists placeholder assets as pending. All twelve captures passed bash tools/render_qa.sh.
+
+bash tools/verify.sh exited 0 with clean logs. RESULT passed=156 failed=0

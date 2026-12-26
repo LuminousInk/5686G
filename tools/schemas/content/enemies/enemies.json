@@ -22,9 +22,11 @@
           },
           "archetype": {
             "enum": [
-              "raider",
-              "ghoul",
-              "bot"
+              "hound",
+              "skirmisher",
+              "brute",
+              "technical",
+              "rammer"
             ]
           },
           "max_hp": {
@@ -98,6 +100,22 @@
                 "maximum": 999
               }
             }
+          },
+          "mounts": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "heavy_mg",
+                "auto_turret",
+                "rocket_pod",
+                "twin_smg",
+                "harpoon",
+                "spiked_ram",
+                "welded_plate"
+              ]
+            }
           }
         },
         "required": [
@@ -114,7 +132,27 @@
           "drop",
           "mesh_path"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "if": {
+          "properties": {
+            "archetype": {
+              "enum": [
+                "technical",
+                "rammer"
+              ]
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "mounts"
+          ]
+        },
+        "else": {
+          "properties": {
+            "mounts": false
+          }
+        }
       },
       "minItems": 1,
       "maxItems": 100

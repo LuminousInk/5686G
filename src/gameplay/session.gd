@@ -1,10 +1,12 @@
 extends Node3D
 
 const MAG := 12
+const DUMMY_HP := 45
 var player: FPSController
 var bag := InventoryState.new()
 var weapon: Dictionary
 var enemies := {}
+var car_mods := {}
 var hp := 100
 var ap := 100
 var rounds := MAG
@@ -44,12 +46,14 @@ func _ready() -> void:
 	bag.setup(data("items/consumables_loot").items, {"caps":15,"metal_scrap":30,"food":2,"ammo":24,"wood_scrap":4,"circuitry":9,"rubber":3,"water":2})
 	for enemy in data("enemies/enemies").enemies:
 		enemies[enemy.id] = enemy
+	car_mods = data("vehicles/vehicle_mods").mods
 	progress.setup(data("perks/perks").perks)
 	pad = preload("res://gameplay/field_pad.gd").new(self)
 	audio = preload("res://gameplay/audio_hooks.gd").new()
 	add_child(audio)
 	saves = preload("res://gameplay/persistence.gd").new(self)
-	dummy = spawn_enemy("raider",Vector3(4,0,12))
+	dummy = spawn_enemy("super_mutant_skirmisher",Vector3(4,0,12))
+	dummy.set_meta("hp",DUMMY_HP)
 	hud = preload("res://gameplay/hud.gd").new()
 	add_child(hud)
 	conversation = preload("res://gameplay/conversation.gd").new(self)
@@ -74,12 +78,21 @@ func spawn_enemy(id: String, at: Vector3, mesh_path := "") -> CharacterBody3D:
 	body.set_meta("enemy",id)
 	body.set_meta("hp",int(enemies[id].max_hp))
 	var shape := CollisionShape3D.new()
-	shape.shape = CapsuleShape3D.new()
-	shape.position.y = 1
+	if enemies[id].has("mounts"):
+		shape.shape = BoxShape3D.new()
+		shape.shape.size = Vector3(1.85,1.5,3.8)
+		shape.position.y = 1.05
+	else:
+		shape.shape = CapsuleShape3D.new()
+		shape.position.y = 1
+		if enemies[id].archetype=="hound":
+			shape.shape.radius = .45
+			shape.shape.height = 1.3
+			shape.position.y = .65
 	body.add_child(shape)
 	body.position = at
 	add_child(body)
-	preload("res://actors/humanoid.gd").setup(body,enemies[id],mesh_path)
+	preload("res://actors/humanoid.gd").setup(body,enemies[id],mesh_path,car_mods)
 	var brain := preload("res://actors/brain.gd").new()
 	brain.name = "Brain"
 	body.add_child(brain)

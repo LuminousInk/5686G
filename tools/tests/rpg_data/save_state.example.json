@@ -12,7 +12,7 @@
         "quantity": 24
       },
       {
-        "item_id": "salvage",
+        "item_id": "metal_scrap",
         "quantity": 30
       },
       {
@@ -20,7 +20,7 @@
         "quantity": 15
       },
       {
-        "item_id": "stim",
+        "item_id": "food",
         "quantity": 2
       }
     ]
