@@ -12,9 +12,8 @@ var clips := {}
 var upgrades := {}
 var aiming := false
 var kick := 0.0
-var view: Node3D
-var muzzle: Node3D
-var flash: OmniLight3D
+var zoom := 78.0
+var view := Viewmodel.new()
 var sparks := []
 var marks := []
 var cursor := 0
@@ -28,7 +27,10 @@ func _ready() -> void:
 	for spec in weapons:
 		upgrades[spec.id] = []
 		clips[spec.id] = 0
-	view = Visuals.pivot(game.player.camera,"WeaponView")
+	view.setup(game)
+	game.player.camera.add_child(view)
+	# The shared lens only drives depth of field. Keep held weapons in focus.
+	game.get_parent().lighting.exposure.frustum_focal_length = 4
 	equip(0)
 	var zone = game.get_parent()
 	var top := BoxMesh.new()
@@ -67,23 +69,12 @@ func _ready() -> void:
 func equip(index: int) -> bool:
 	if index<0 or index>=weapons.size():
 		return false
+	var changed: bool = game.weapon.id!=weapons[index].id
 	clips[game.weapon.id] = game.rounds
 	game.weapon = weapons[index]
 	game.rounds = clips[game.weapon.id]
-	for child in view.get_children():
-		child.free()
-	var root := Visuals.pivot(view,"VisualRoot")
-	if not Visuals.mount(root,game.weapon,["MuzzlePoint"]):
-		game.yard.block(root,Vector3(.065,.08,.35+index*.05),Vector3.ZERO,Color("483f36"))
-		game.yard.block(root,Vector3(.05,.08,.08),Vector3(0,-.075,.09),Color("90593c"))
-		Visuals.pivot(root,"MuzzlePoint",Vector3(0,0,-.2-index*.025))
-	muzzle = root.find_child("MuzzlePoint",true,false)
-	flash = OmniLight3D.new()
-	flash.light_color = Color("ffb364")
-	flash.omni_range = 3
-	flash.light_energy = 0
-	muzzle.add_child(flash)
-	view.position = Vector3(.22,-.2,-.35)
+	aiming = aiming and not changed
+	view.show_weapon(index,changed)
 	return true
 
 
@@ -98,13 +89,7 @@ func capacity() -> int:
 func open() -> void:
 	active = true
 	game.conversation.focus(bench)
-	var lines := PackedStringArray(["WORKBENCH    /    "+game.weapon.name,"Damage %d    Magazine %d" % [game.gun_damage(),capacity()]])
-	for id in MODS:
-		var cost := PackedStringArray()
-		for key in MODS[id]:
-			cost.append("%d %s" % [MODS[id][key],key.capitalize()])
-		lines.append("%d   %s   •   %s" % [lines.size()-1,id.capitalize(),"Installed" if has_mod(id) else ", ".join(cost)])
-	game.modal = "\n\n".join(lines)+"\n\nEsc    Leave"
+	game.modal = "WORKBENCH / "+game.weapon.name
 
 
 func install(id: String) -> bool:
@@ -118,12 +103,12 @@ func install(id: String) -> bool:
 
 
 func fire() -> void:
-	flash.light_energy = 5
 	kick = minf(.14,kick+(.018 if has_mod("compensator") else .045))
-	game.audio.spatial("combat.gunshot",muzzle.global_position)
+	game.audio.spatial("combat.gunshot",view.muzzle.global_position)
 	var eye: Camera3D = game.player.camera
 	var aim := -eye.global_basis.z.rotated(eye.global_basis.x,kick*.22)
 	var hit: Dictionary = game.ray(eye.global_position,eye.global_position+aim*90,[game.player.get_rid()])
+	view.fire(hit.get("position",eye.global_position+aim*90),has_mod("compensator"))
 	if hit.is_empty():
 		return
 	var mark: MeshInstance3D = marks[cursor]
@@ -146,16 +131,21 @@ func fire() -> void:
 		game.audio.cue("combat.hit_confirm")
 
 
+func can_aim() -> bool:
+	return (not get_tree().paused and game.hp > 0 and not game.modal and not active
+		and game.pad.tab < 0 and game.yard.selected < 0 and not game.car.driving
+		and not game.car.bay.screen and not game.overview.visible and not game.corridor.atlas.visible
+		and not get_node("/root/LimboConsole").is_open())
+
+
 func _process(delta: float) -> void:
-	var ads: bool = aiming and not game.modal and game.yard.selected<0
+	if not can_aim():
+		aiming = false
 	var fov := 37.0 if has_mod("optic") else 54.0
 	var eye: Camera3D = game.player.camera
-	eye.fov = lerpf(eye.fov,fov if ads else 78.0,1-exp(-15*delta))
-	var offset := Vector3(0,-.07,-.33) if ads else Vector3(.22,-.2,-.35)
-	view.position = view.position.lerp(offset+Vector3.BACK*kick,1-exp(-23*delta))
-	view.rotation.x = kick
+	zoom = lerpf(zoom,fov if aiming else 78.0,1-exp(-15*delta))
+	eye.fov = zoom+view.push*22
 	kick = move_toward(kick,0,delta*.32)
-	flash.light_energy = move_toward(flash.light_energy,0,delta*69)
 
 
 func snapshot() -> Dictionary:
@@ -194,3 +184,5 @@ func restore(data: Dictionary, id: String) -> void:
 	equip(clips.keys().find(id))
 	active = false
 	aiming = false
+	zoom = 78.0
+	view.reset()

@@ -10,6 +10,7 @@ var actions := {}
 var choices := []
 var shopping := false
 var pending := 0
+var note := ""
 var pilot := OmniLight3D.new()
 
 
@@ -124,13 +125,9 @@ func trade(id: String, quantity: int, buying: bool) -> bool:
 	return true
 
 
-func show_shop(note := "") -> void:
-	var greeting: String = cues.shop[0].trim_prefix("Ticket: ")
-	var text := greeting+"\n\nTICKET   /   TRADE       %d caps   •   %d merchant\n\n" % [game.bag.count("caps"),merchant.count("caps")]
-	for i in GOODS.size():
-		var id: String = GOODS[i]
-		text += "%s   %d owned   /   %d stocked     %d Buy    %d Sell\n" % [id.capitalize(),game.bag.count(id),merchant.count(id),2*i+1,2*i+2]
-	game.modal = text+"\n"+note+"    Esc   Leave"
+func show_shop(text := "") -> void:
+	note = text
+	game.modal = "TICKET / TRADE"
 
 
 func choose(index: int) -> bool:
@@ -143,7 +140,7 @@ func choose(index: int) -> bool:
 		var buy := index%2 == 1
 		if index != pending:
 			pending = index
-			show_shop("%s 1 %s for %d caps?   %d Confirm" % ["Buy" if buy else "Sell",id,unit_price(id,buy),index])
+			show_shop("%s 1 %s for %d caps?" % ["Buy" if buy else "Sell",PadPages.label(id),unit_price(id,buy)])
 			return true
 		pending = 0
 		var ok := trade(id,1,buy)

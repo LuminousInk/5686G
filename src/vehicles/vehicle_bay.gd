@@ -64,26 +64,8 @@ func transfer(id: String, amount: int) -> bool:
 
 func open(kind: String) -> void:
 	screen = kind
-	var lines := PackedStringArray(["VEHICLE BAY    •    Hull %d / %d" % [car.hp,car.max_hull()]])
-	if screen=="trunk":
-		var ids: Array = game.bag.catalog.keys()
-		cursor = posmod(cursor,ids.size())
-		for i in ids.size():
-			lines.append("%s  %s      Pack %d     Trunk %d" % [">" if cursor==i else "",ids[i].capitalize(),game.bag.count(ids[i]),car.trunk.count(ids[i])])
-		lines.append("Up / Down    Select       F   Store       G   Take")
-	else:
-		var ids: Array = car.mods.keys()
-		cursor = posmod(cursor,ids.size())
-		for i in ids.size():
-			var entry: Dictionary = car.mods[ids[i]]
-			var price := PackedStringArray()
-			for key in entry.cost:
-				price.append("%d %s" % [entry.cost[key],key.capitalize()])
-			lines.append("%s %s    %s" % [">" if cursor==i else "",ids[i].capitalize(),"Installed" if car.mounts[entry.slot]==ids[i] else ", ".join(price)])
-		lines.append("Up / Down    Select      Enter   Install      X   Clear slot")
-		if not near():
-			lines.append("Park the buggy within six metres of the terminal")
-	game.modal = "\n".join(lines)+"\nR    Repair (2 metal, 1 rubber)     Esc    Leave"
+	cursor = posmod(cursor,game.bag.catalog.size() if screen=="trunk" else car.mods.size())
+	game.modal = "VEHICLE BAY / "+screen
 
 
 func input_key(key: int) -> void:

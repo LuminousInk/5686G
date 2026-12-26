@@ -1,4 +1,4 @@
-"""Verify rendered amber HP and AP bars, ammo, caps and center reticle at 720p."""
+"""Verify rendered amber HP and AP ticks, compass, ammo and center reticle at 720p."""
 from pathlib import Path
 import sys
 from PIL import Image
@@ -13,9 +13,9 @@ for frame in frames:
             x0,y0,x1,y1 = rect
             pixels = image.load()
             colors = (pixels[x,y] for x in range(x0,x1) for y in range(y0,y1))
-            return sum(r>230 and 185<g<240 and 100<b<165 for r,g,b in colors)
-        for x in (20,1060):
-            if amber((x,663,x+200,670))<1000 or amber((x,677,x+200,707))<25:
+            return sum(r>243 and 170<g<194 and 54<b<78 for r,g,b in colors)
+        for bar,text in (((66,634,296,645),(36,655,296,680)),((984,634,1214,645),(1100,655,1244,684))):
+            if amber(bar)<1400 or amber(text)<25:
                 raise ValueError(f"Missing corner readouts in {frame}")
         if amber((631,351,649,369))<3:
             raise ValueError(f"Missing reticle in {frame}")
