@@ -1,16 +1,16 @@
 # Overnight operations log
 
 ## Morning Wake-Up Dashboard
-1. Last check: 2026-12-26 02:33–02:36 PT, heartbeat 07.
+1. Last check: 2026-12-26 02:58–03:00 PT, heartbeat 08.
 2. Repository: `LuminousInk/5686G`; protected refs checked read-only.
 3. Codex Phase 4 implementation `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`, unchanged.
 4. Last verified commit 01:33:19 PT; CI job 160552843022 139 passed/0 failed. Formal checkpoint still 4 (138).
-5. **STALL ALERT:** >60 minutes since last verified Codex commit (60m21s at tick). CI remains SUCCESS 51928802208; actual live activity unknown.
+5. **STALL ALERT:** >60 minutes since last verified Codex commit (85m21s at tick). CI remains SUCCESS 51928802208; actual live activity unknown.
 6. Integration base unchanged `8ca9b678811185fa15982b29477734e5bf824d69`.
 7. No new contract; six-resource draft HOLD until Gate1 behavior confirmed. No duplicate work.
-8. Unit 07: 10-slot metadata-only private provisional asset plan; 6 resource/HUD pairs, 3 material surfaces, 1 decorative workbench; exact source document missing, validation PASS, HOLD.
+8. Unit 08: one neutral synthetic GLB + de-lighting/ORM source smoke passed in memory; prior foundation tools exact, absent from current integration base; no remote fixture.
 9. PR [#10](https://github.com/LuminousInk/5686G/pull/10) green, junk merge held; QA [#12](https://github.com/LuminousInk/5686G/pull/12) green; [masterplan #11](https://github.com/LuminousInk/5686G/pull/11) docs only. Assets not opened; no merges.
-10. Next: newest Codex contract/CI; if unchanged retain HOLD, don't repeat missing-source search. Need exact shortlist or express approval of alternative, actual Gate1 contract before data reconciliation.
+10. Next: recheck new Codex checkpoint; Gate1 resource mapping and exact shortlist remain HOLD. Merge review order data (once compatible) → assets (once ready) → QA; no automatic merge.
 
 ## Setup — 2026-12-25 23:39 PT
 - Created the logging-only `dot/overnight-ops` branch from the last verified foundation `493f4a87133ff95d286ec2c4a47dfb47f3f9fbf9` because the requested overnight base has not appeared. This does not authorize deriving data PRs from the provisional foundation.
@@ -67,3 +67,8 @@
 - Dedicated worker prepared one PRIVATE provisional 10-slot metadata plan from verified private archive at 507 records (catalog SHA256 e56d2bc85700d79ac81ca2b2755bab045b949ad6a113288e86d642f9e678031d), Gate1 visual mapping SHA256 672bb2c99158004196c346f85134d1b73fa15f4be656b4b2eeb7b3c1f0db79e2. Six exact resource keys each linked to source pickup visual and HUD icon, three environment surface and one decorative workbench slot. Source/triangles are provider metadata; actual count absent. Illustrative 2K-per-pickup budget flags metal16K, water14K, circuitry14K, rubber12K HOLD; food1K source estimate, wood pack count unknown per model. No file/texture downloads, approved import path or binary count.
 - Policy includes per-asset Fab free/license review, Poly Haven/ambientCG CC0, no Kenney3D, PyNifly local Windows only, glTF +Z/180° visual root, OpenGL +Y normals, <=2048 dimensions, sRGB delight bounds measured later, architecture UV2, scene hardware budget, metadata-only George Blood live/pre1926 verification and recording rights hold. No copyrighted audio fetch, no source file acquisition or runtime bindings.
 - Root materialized private candidate `batch_ingest_plan.json` SHA256899972412329f61ee977764a5a48aba1abc613351acef363f3adad8391041823; independent JSON Schema structural, exact source SHA/row equality, unique10 slots/six canonical key checks PASS. No actual runtime change or project validator claim for candidate because it is explicitly outside repo. HOLD: recover exact authorized shortlist or obtain explicit approval for alternative, and verify actual source file+rights+SHA/import. No asset branch/PR created; no protected writes/merge.
+
+## Heartbeat 08 — 2026-12-26 02:58 PT
+- Read-only ref check: Codex `37989b6578dfcbb1c0041ba8e642c1e1a6bc7417`, base `8ca9b678811185fa15982b29477734e5bf824d69` unchanged; CI 51928802208 SUCCESS. Formal checkpoint 4/138 unchanged from prior verified read; prior actual job 160552843022 139/0. **STALL ALERT persists:** 85m21s since last verifiable commit at 01:33:19 PT, actual agent activity unknown. Same ready-to-paste checkpoint/status prompt from heartbeat 07 applies; no communication or protected-ref writes.
+- No new runtime contract; keep six canonical resource mapping private until Gate 1 supports it. Existing PR10 and QA PR12 CI were green as of prior tick. No changes to either branch.
+- One bounded Task4 source smoke, from exact prior branch lint_glb SHA256 `9bda9099bc7029d35b9a691029d6bca61364565203220ca70334065660f420f1` and delight SHA256 `b66cf2ce065781a5e3fdf36b68093bc430d442ec5683eabf730b875ed7e8d6f2`. Node 24.24.0 with installed glTF-Transform. Temp directory probe failed read-only; synthetic 1948B neutral GLB assembled entirely in memory (`NodeIO.readBinary` + `inspectDocument`), 1 triangle/3 vertices/1 draw, bounds [-.5,0,0] to [.5,1,0], Y-up, zero ground offset, UV0/UV1 present, 3 embedded 2x2 PNGs, MR nonuniform texture, no lint errors/warnings. Pure delight function changed masked pixel 80/100/120→87/108/130, preserved alpha/unmasked/transparent/input; ORM exact packed AO/Rough/Metal bytes. Single smoke exit 0, 0.124 sec. No actual native Godot import, CLI path test, forward-axis or UV chart proof. No files/binaries persisted; scripts absent actual base, publication HOLD; no new project-wide validator claims or changes. No forced duplicate search for missing shortlist.
