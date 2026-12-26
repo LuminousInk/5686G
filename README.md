@@ -132,16 +132,16 @@ From the Vehicle Bay, head south across the tracks, then turn east between the d
 | --- | --- |
 | 0 km | San Antonio terminus |
 | 2.19 km | Austin bypass fork. Bear left for I-35 or right for SH-130. |
-| 2.37 km | San Marcos river bridge |
+| 2.37 km | San Marcos bridge over a dry wash |
 | 3.95 km | Austin ruins and the eastern bypass |
 | 5.60 km | SH-130 rejoins I-35 |
 | 7.36 km | Temple Roundhouse and I-35 connector |
-| 9.30 km | Waco scrapyard and Brazos crossing |
+| 9.30 km | Waco scrapyard and parched Brazos crossing |
 | 14 km | Dallas skyline |
 
 Press **N** to open the [regional atlas](docs/TEXAS.md) on foot or in the buggy. Scroll to zoom, drag to pan and hover for names. Press Home to fit.
 
-The 1:29 corridor is a five-kilometre-wide greybox. Locations represent gameplay distances. The route, fork and streaming stations live in `content/zones/i35_corridor.json`. Road Generator RoadLane splines drive the custom pavement and collision strips. Terrain3D streams 256 × 256 regions sampled every eight metres, with river cuts beneath the bridge decks. Up to five 500 m chunks hold roads, landmarks and instanced scrub and rocks. ProtonScatter path masks exclude roads and tracks. Sky3D runs outside the yard and the original lighting returns inside the yard.
+The 1:29 corridor is a five-kilometre-wide greybox. Locations represent gameplay distances. The route, fork and streaming stations live in `content/zones/i35_corridor.json`. Road Generator RoadLane splines drive the custom pavement and collision strips. Terrain3D streams 256 × 256 regions sampled every eight metres, with dry washes and three remnant pools. Roads and tracks follow the exaggerated relief without deforming it. Up to five 500 m chunks hold roads, landmarks and instanced scrub and rocks. ProtonScatter path masks exclude roads and tracks. Sky3D runs outside the yard and the original lighting returns inside the yard.
 
 Use `bash tools/render_qa.sh i35_drive` for the moving chase-camera view approaching the first bridge. The full run includes this frame, the powered bay, both overhead views and eight lighting frames.
 

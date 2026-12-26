@@ -4,13 +4,17 @@ extends RoadLane
 var samples := PackedVector3Array()
 var mask := ProtonScatterPathShape.new()
 var half: float
+var terrain_profile
+var bins := {}
+const BIN := 32.0
 var asphalt := StandardMaterial3D.new()
 
 
 func build(points: Array, width: float, relief = null) -> void:
+	terrain_profile = relief
 	half = width/2
 	curve = Curve3D.new()
-	curve.bake_interval = 4
+	curve.bake_interval = 2
 	for pair in points:
 		samples.append(Vector3(pair[0],0,pair[1]))
 	for i in samples.size():
@@ -27,14 +31,33 @@ func build(points: Array, width: float, relief = null) -> void:
 	mask.thickness = width+10
 	mask.curve = curve
 	asphalt.vertex_color_use_as_albedo = true
+	asphalt.vertex_color_is_srgb = true
 	asphalt.cull_mode = BaseMaterial3D.CULL_DISABLED
 	asphalt.roughness = .93
 	samples = curve.get_baked_points()
 	if relief:
 		for i in samples.size():
 			var point := samples[i]
-			point.y = relief.grade(point.x,point.z)
+			point = drape(point)
 			samples[i] = point
+			var key := Vector2i(floori(point.x/BIN),floori(point.z/BIN))
+			if not bins.has(key):
+				bins[key] = []
+			bins[key].append(Vector2(point.x,point.z))
+
+
+# Reject distant outcrops without projecting every candidate onto the entire spline.
+func nearby(point: Vector3, margin: float) -> bool:
+	var center := Vector2(point.x,point.z)
+	var radius := half+margin+2.0 # one full spline sample of padding
+	for x in range(floori((point.x-radius)/BIN),floori((point.x+radius)/BIN)+1):
+		for z in range(floori((point.z-radius)/BIN),floori((point.z+radius)/BIN)+1):
+			var key := Vector2i(x,z)
+			if bins.has(key):
+				for sample: Vector2 in bins[key]:
+					if center.distance_squared_to(sample)<=radius*radius:
+						return true
+	return false
 
 
 # Sample by longitudinal station. Nearest to x=0 drifts on oblique road segments.
@@ -52,35 +75,69 @@ func at_north(metres: float) -> Vector3:
 	return a.lerp(b,clampf(inverse_lerp(a.z,b.z,-metres),0,1)) if a.z!=b.z else a
 
 
-func ribbon(st: SurfaceTool, a: Vector3, b: Vector3, right: Vector3, next: Vector3, x: float, y: float, paint: Color, lift: float) -> void:
-	for v in [a+right*x,b+next*x,a+right*y,a+right*y,b+next*x,b+next*y]:
-		st.set_color(paint)
-		st.set_normal(Vector3.UP)
-		st.add_vertex(v+Vector3.UP*lift)
+# The relief owns the terrain. Pavement and ballast sample it in both axes.
+func drape(point: Vector3) -> Vector3:
+	point.y = terrain_profile.deck(point.x,point.z)
+	var delta: Vector3 = point-terrain_profile.depot
+	point.y += .18*smoothstep(90,116,maxf(absf(delta.x),absf(delta.z)))
+	return point
+
+
+func quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, paint: Color, faces: PackedVector3Array = PackedVector3Array(), solid := false) -> void:
+	var normal := (c-a).cross(b-a).normalized()
+	if normal.y<0:
+		normal = -normal
+	st.set_color(paint)
+	st.set_normal(normal)
+	for v in [a,b,c,c,b,d]:
+		st.add_vertex(v)
+		if solid:
+			faces.append(v)
+
+
+func apron(st: SurfaceTool, a: Vector3, b: Vector3) -> void:
+	quad(st,a,b,a-Vector3.UP*.65,b-Vector3.UP*.65,Color("584b41"))
 
 
 func section(parent: Node3D, cell: int, span: float) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var faces := PackedVector3Array()
-	var right := samples[0].direction_to(samples[1]).cross(Vector3.UP)
+	var right := samples[0].direction_to(samples[1]).cross(Vector3.UP).normalized()
 	var level := .032 if half>6 else .024
+	# Paint shares the pavement vertices and therefore the wheel collision surface.
+	var cuts := [0.0,.11,.25,2.0,3.61,3.79,5.5,7.11,7.29,8.0] if half>6 else [0.0,.11,.25,2.0,4.11,4.29,5.0]
 	for i in range(samples.size()-1):
 		var a := samples[i]
 		var b := samples[i+1]
-		var next := a.direction_to(samples[mini(i+2,samples.size()-1)]).cross(Vector3.UP)
+		var next := a.direction_to(samples[mini(i+2,samples.size()-1)]).cross(Vector3.UP).normalized()
 		if floori(-a.z/span)==cell:
-			var h := half
-			ribbon(st,a,b,right,next,-h,h,Color("514d49"),level)
-			for v in [a-right*h,b-next*h,a+right*h,a+right*h,b-next*h,b+next*h]:
-				faces.append(v+Vector3.UP*level)
+			# A single median strip avoids four coincident Jolt edges at chunk seams.
+			var lift := Vector3.UP*level
+			var left_a := drape(a-right*.11)+lift
+			var left_b := drape(b-next*.11)+lift
+			var right_a := drape(a+right*.11)+lift
+			var right_b := drape(b+next*.11)+lift
+			quad(st,left_a,left_b,right_a,right_b,Color("514d49"),faces,true)
 			for side in [-1,1]:
-				var edge: float = (h-.8)*side
-				ribbon(st,a,b,right,next,edge-.09,edge+.09,Color("ded4af"),level+.009)
-				var stripe: float = .18*side
-				ribbon(st,a,b,right,next,stripe-.07,stripe+.07,Color("d9a53c"),level+.009)
-				if h>6 and i%3==0:
-					ribbon(st,a,b,right,next,side*3.7-.09,side*3.7+.09,Color("ede0bf"),level+.009)
+				var u := left_a if side<0 else right_a
+				var v := left_b if side<0 else right_b
+				for j in range(2,cuts.size()):
+					var offset: float = cuts[j]*side
+					var r := drape(a+right*offset)+Vector3.UP*level
+					var t := drape(b+next*offset)+Vector3.UP*level
+					var tint := Color("514d49")
+					if j==2:
+						tint = Color("d9a53c")
+					elif j==cuts.size()-2 or (half>6 and j==5 and i%6<2):
+						tint = Color("ded4af")
+					if side<0:
+						quad(st,r,t,u,v,tint,faces,true)
+					else:
+						quad(st,u,v,r,t,tint,faces,true)
+					u = r
+					v = t
+				apron(st,u,v)
 		right = next
 	if faces.is_empty():
 		return
@@ -89,7 +146,11 @@ func section(parent: Node3D, cell: int, span: float) -> void:
 	parent.add_child(surface)
 	var strip := MeshInstance3D.new()
 	strip.mesh = st.commit()
-	strip.material_override = asphalt
+	var pavement := ShaderMaterial.new()
+	pavement.shader = preload("res://world/pavement.gdshader")
+	pavement.set_shader_parameter("wear",preload("res://world/materials/wash.png"))
+	pavement.set_shader_parameter("normal_tex",preload("res://rendering/materials/soil_normal.png"))
+	strip.material_override = pavement
 	surface.add_child(strip)
 	var collider := CollisionShape3D.new()
 	var collision := ConcavePolygonShape3D.new()

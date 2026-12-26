@@ -44,24 +44,26 @@ func sign_at(root: Node3D, point: Vector3, text: String) -> void:
 
 
 func crossing(root: Node3D, point: Vector3) -> void:
-	# Follow the carved bed. The water disappears under both banks at its ends.
+	# Horizontal water intersects the sloped basin, leaving the rest of the bed dry.
 	var river := SurfaceTool.new()
 	river.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for dx in range(-415,415,5):
-		var a := point.x+dx
-		var b := a+5
-		var start := Vector3(a,point.y-1.65,zone.relief.channel(a,point))
-		var end := Vector3(b,point.y-1.65,zone.relief.channel(b,point))
-		var width := Vector3.BACK*(38+sin(dx*.025)*4)
-		for v in [start-width,start+width,end-width,end-width,start+width,end+width]:
-			river.add_vertex(v)
+	for pool in zone.relief.pools(point):
+		var center: float = point.x+pool.x
+		var level: float = point.y+zone.relief.WATER_Y
+		for dx in range(-int(pool.y)-10,int(pool.y)+10,4):
+			var x := center+dx
+			var start := Vector3(x,level,zone.relief.channel(x,point))
+			var end := Vector3(x+4,level,zone.relief.channel(x+4,point))
+			var width := Vector3.BACK*22
+			for v in [start-width,start+width,end-width,end-width,start+width,end+width]:
+				river.add_vertex(v)
 	river.generate_normals()
 	var water := MeshInstance3D.new()
+	water.name = "RemnantPools"
 	water.mesh = river.commit()
-	var surface := StandardMaterial3D.new()
-	surface.albedo_color = Color("486d6d")
-	surface.roughness = .23
-	surface.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var surface := ShaderMaterial.new()
+	surface.shader = preload("res://world/river.gdshader")
+	surface.set_shader_parameter("ripples",preload("res://rendering/materials/soil_normal.png"))
 	water.material_override = surface
 	root.add_child(water)
 	box(root,point+Vector3.DOWN*.46,Vector3(15.9,.86,142),"69635b")
@@ -116,6 +118,8 @@ func build(root: Node3D, entry: Dictionary) -> void:
 func excluded(point: Vector3, margin := 0.0) -> bool:
 	point.y = 0
 	for road in roads:
+		if not road.nearby(point,maxf(5,margin)):
+			continue
 		if road.mask.is_point_inside(point,Transform3D.IDENTITY):
 			return true
 		if margin>0 and road.curve.get_closest_point(point).distance_to(point)<road.half+margin:
@@ -124,37 +128,6 @@ func excluded(point: Vector3, margin := 0.0) -> bool:
 
 
 func scatter(root: Node3D, cell: int, span: float) -> void:
+	preload("res://world/escarpments.gd").new().build(self,root,cell,span)
+	preload("res://world/woodland.gd").new().build(self,root,cell,span)
 	rng.seed = 50000+cell
-	for kind in 2:
-		var instances := MultiMeshInstance3D.new()
-		var batch := MultiMesh.new()
-		batch.transform_format = MultiMesh.TRANSFORM_3D
-		var mesh := SphereMesh.new()
-		mesh.radial_segments = 6
-		mesh.rings = 2
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color("727043" if kind==0 else "855335")
-		mesh.material = mat
-		batch.mesh = mesh
-		batch.instance_count = 450
-		var count := 0
-		for i in batch.instance_count:
-			var z := -(cell+rng.randf())*span
-			var p: Vector3 = roads[0].at_north(-z)
-			p.z = z
-			p.x += rng.randf_range(-42,42) if i%2 else rng.randf_range(-180,180)
-			if excluded(p) or (absf(p.z+zone.position.z)<120 and absf(p.x+zone.position.x)<120):
-				rejected += 1
-				continue
-			var h: float = terrain.data.get_height(p+zone.position)
-			if not is_finite(h) or terrain.bridges.any(func(b): return absf(z-b.z)<90 and absf(p.x-b.x)<440):
-				continue
-			p.y = h+.12
-			var size := rng.randf_range(.65,2.3) if kind==0 else rng.randf_range(.5,3.2)
-			var basis := Basis(Vector3.UP,rng.randf()*TAU).scaled(Vector3(size,size*.38,size*.78))
-			batch.set_instance_transform(count,Transform3D(basis,p))
-			count += 1
-		planted += count
-		batch.visible_instance_count = count
-		instances.multimesh = batch
-		root.add_child(instances)

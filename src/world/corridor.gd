@@ -41,9 +41,9 @@ func _ready() -> void:
 	var half_width := float(plan.width)*.5
 	var length := float(plan.length)
 	for side in [-1,1]:
-		boundary(Vector3(half_width*side,0,-length*.5),Vector3(1,160,length+960))
+		boundary(Vector3(half_width*side,0,-length*.5),Vector3(1,480,length+960))
 	for z in [399,-length-190]:
-		boundary(Vector3(0,0,z),Vector3(plan.width,160,1))
+		boundary(Vector3(0,0,z),Vector3(plan.width,480,1))
 
 
 func boundary(center: Vector3, size: Vector3) -> void:
@@ -57,7 +57,7 @@ func boundary(center: Vector3, size: Vector3) -> void:
 func activate() -> void:
 	active = true
 	terrain = Ground.new()
-	terrain.setup(roads,relief)
+	terrain.setup(relief)
 	terrain.set_as_top_level(true)
 	add_child(terrain)
 	terrain.set_camera(get_viewport().get_camera_3d())
@@ -68,29 +68,50 @@ func sky_outside(outside: bool) -> void:
 	var zone = game.get_parent()
 	if outside and not daylight:
 		zone.get_node("Sky").environment = null
+		zone.get_node("Sky").camera_attributes = null
 		zone.get_node("Sun").hide()
 		daylight = Sky3D.new()
 		add_child(daylight)
 		daylight.tod.latitude = deg_to_rad(30.3)
 		daylight.tod.longitude = deg_to_rad(-97.7)
 		daylight.tod.utc = -6.0
-		daylight.current_time = 15.6
-		daylight.sun_energy = 5.8
-		daylight.ambient_energy = 1.45
+		daylight.tod.game_time_enabled = false
+		daylight.tod.month = 10
+		daylight.tod.day = 14
+		daylight.current_time = 15.9
+		daylight.auto_exposure = false
+		# Use only Environment fog. The additional Sky3D screen pass veils the ridges.
+		daylight.fog_enabled = false
+		daylight.sky.atm_day_tint = Color("acc9f5")
+		daylight.sky.atm_horizon_light_tint = Color("bad5f2")
+		daylight.sky.atm_sun_mie_intensity = .28
+		daylight.sky.atm_sun_intensity = 29.
+		daylight.sky.cirrus_coverage = .28
+		daylight.skydome_energy = 1.45
+		daylight.environment.adjustment_enabled = true
+		daylight.environment.adjustment_contrast = 1.11
+		daylight.environment.adjustment_saturation = 1.08
+		daylight.sky_contribution = .24
+		daylight.cloud_intensity = .19
+		daylight.sun.directional_shadow_max_distance = 235
+		daylight.add_child(preload("res://world/horizon.gd").new())
+		daylight.sun_energy = 2.85
+		daylight.ambient_energy = .66
 		daylight.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-		daylight.environment.ambient_light_color = Color("ffdeb0")
+		daylight.environment.ambient_light_color = Color("e2e4ff")
 		daylight.environment.ambient_light_sky_contribution = .33
-		daylight.environment.fog_light_color = Color("edd8b7")
+		daylight.environment.fog_light_color = Color("e3c8b5")
 		daylight.environment.tonemap_mode = Environment.TONE_MAPPER_AGX
-		daylight.environment.volumetric_fog_enabled = true
-		daylight.environment.volumetric_fog_density = .00032
+		daylight.environment.volumetric_fog_enabled = false
 		daylight.environment.fog_enabled = true
-		daylight.environment.fog_density = .00115
+		daylight.environment.fog_density = .00036
+		daylight.environment.fog_sky_affect = .08
 	elif not outside and daylight:
 		remove_child(daylight)
 		daylight.queue_free()
 		daylight = null
 		zone.get_node("Sky").environment = zone.lighting.env
+		zone.get_node("Sky").camera_attributes = zone.lighting.exposure
 		zone.get_node("Sun").show()
 
 

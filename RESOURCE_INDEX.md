@@ -6,8 +6,9 @@ Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) an
 | Engine settings and startup | `src/project.godot`, `src/main.tscn` |
 | Metric layout and landmarks | `content/zones/roundhouse_greybox.json` |
 | Regional atlas, Census places and relief | `docs/TEXAS.md`, `tools/texas.py`, `src/world/texas_map.gd` |
+| Riverbanks, dry grass, distant ranges and CC0 materials | `src/world/woodland.gd`, `src/world/horizon.gd`, `src/world/materials/README.md` |
 | Temple rail junction and elevation | `tools/texas_rail.py`, `src/world/railway.gd`, `src/world/relief.gd`, `tools/texas_landmarks.tsv` |
-| Highway, streaming and road exclusions | `content/zones/i35_corridor.json`, `src/world/corridor.gd`, `src/world/highway.gd`, `src/world/caliche.gd`, `src/world/landmarks.gd` |
+| Highway, streaming and road exclusions | `content/zones/i35_corridor.json`, `src/world/corridor.gd`, `src/world/highway.gd`, `src/world/caliche.gd`, `src/world/landmarks.gd`, `src/world/escarpments.gd` |
 | Meshes, collisions and lighting | `src/runtime_loader.gd` |
 | Jolt movement and step-up | `src/gameplay/fps_controller.gd` |
 | Keyboard and mouse bindings | `src/gameplay/player_input.gd` |

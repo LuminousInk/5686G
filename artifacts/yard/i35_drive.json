@@ -1,1 +1,1 @@
-{"device":"llvmpipe (LLVM 19.1.7, 256 bits)","draw_calls":137,"primitives":109116,"scene":{"surfaces":213,"triangles":242345},"video_bytes":550134736}
+{"device":"llvmpipe (LLVM 19.1.7, 256 bits)","draw_calls":379,"primitives":1430190,"scene":{"surfaces":223,"triangles":668544},"video_bytes":558121408}

@@ -59,6 +59,8 @@ def branches(file, xy, yard, origin):
         [x - 52, z - 222],
     ]
     south.extend([[int(u), int(-v)] for u, v in route[::-1] if 130 < v < 7000])
+    # Keep the rail span west of the I-35 truss through the San Marcos cut.
+    south = [[min(x, 1026), z] if -2550 <= z <= -2460 else [x, z] for x, z in south]
     north.extend([[int(u), int(-v)] for u, v in route if v > 7620])
     south.extend([[-28, -85], [30, -8]])
     return south, north

@@ -4,9 +4,21 @@
 
 ## Coordinates
 
-The Temple Roundhouse (31.089641, −97.349935) is the simulation origin. Downtown San Antonio (29.4241, −98.4936) is at (−960, +7360) and downtown Dallas (32.7767, −96.7970) at (−960, −6640) in game X/Z metres. The atlas and corridor JSON retain the San Antonio reference. Subtract yard_origin from atlas X/Z to get simulation X/Z. The UTM 14N vector between the two cities defines map up, roughly 23° east of grid north. One game metre represents 28.95216 real metres horizontally and vertically. The main corridor is 5 × 14 km with a 399 m southern apron and 190 m Dallas extension.
+The Temple Roundhouse (31.089641, −97.349935) is the simulation origin. Downtown San Antonio (29.4241, −98.4936) is at (−960, +7360) and downtown Dallas (32.7767, −96.7970) at (−960, −6640) in game X/Z metres. The atlas and corridor JSON retain the San Antonio reference. Subtract yard_origin from atlas X/Z to get simulation X/Z. The UTM 14N vector between the two cities defines map up, roughly 23° east of grid north. One game metre represents 28.95216 real metres horizontally. The main corridor is 5 × 14 km with a 399 m southern apron and 190 m Dallas extension.
 
-The height grid contains 159 × 458 signed little-endian metre samples, starting at atlas (−2528, −14208), spaced 32 game metres. The source resolution is 30 arcseconds, roughly 0.8–0.93 km on the ground. Terrain3D interpolates these at 8 m spacing relative to 220 m at the depot. Roads and tracks use the same profile. The yard pad, recessed roadbeds, two local river cuts and bridge approaches are game adjustments. Shaded relief shows source terrain before grading. The elevation grid resolves regional hills and valleys. It cannot resolve individual cuts or embankments.
+The height grid contains 159 × 458 signed little-endian metre samples, starting at atlas (−2528, −14208), spaced 32 game metres. The source resolution is 30 arcseconds, roughly 0.8–0.93 km on the ground. The atlas reports actual source elevations. Terrain3D samples at 8 m intervals, exaggerating the 220 m depot-relative relief by 9× and adding deterministic hills and ridges to suggest smaller landforms. The Temple yard pad stays level. Two meandering river channels cut across the landscape.
+
+Terrain generation has no route inputs. Roads and tracks read the finished lattice across their full width. Their surfaces sit on a raised base that tapers into the yard. Only the bridge decks and their approaches span the channels. The southern rail span stays west of the San Marcos highway truss. Track grades are stylized for the compressed world.
+
+## Landscape treatment
+
+The world combines the I-35 alignment with an intentionally drier West Texas look. Local slopes support pale limestone shelves and small rocks. Scrub and sparse oak stands thin out toward the prairie north of Temple. Gravel bars and mineral deposits mark the former channels. The San Marcos wash retains one pool and the Brazos wash retains two. These pockets sit in local depressions. Most reeds are dry and the denser patches follow the remaining water. The atlas shows geographic rivers for orientation. The outer flanks use higher eroded benches. Two layers of distant peaks form a non-playable backdrop. These artistic details do not appear on the source elevation map.
+
+Rocks share a triangle mesh for rendering and collision. Tree trunks have collision while foliage and reeds are decorative. Placement skips route envelopes and the depot. [Ground and cliff material credits](../src/world/materials/README.md) cover the imported assets.
+
+Photographs used only as visual references include [McKinney Falls](https://github.com/ReubenStefoni/Texas-Hill-Country-Landmarks-iOS-App/blob/f824efc5e86640f17bb5c37f80ec809d12f75e71/Landmarks/Landmarks/Resources/mckinneyfalls.jpeg), [the 360 Bridge](https://github.com/ReubenStefoni/Texas-Hill-Country-Landmarks-iOS-App/blob/f824efc5e86640f17bb5c37f80ec809d12f75e71/Landmarks/Landmarks/Resources/360bridge.jpeg) and [County Road 174 near Cedar Park](https://github.com/deblaschke/flower-slideshow/blob/41c78dfb7dd4c0eb20a8f228f7bc2d877f2a84a8/20190322T112036-County_Road_174_west_of_Cedar_Park.jpg).
+
+## Save compatibility The elevation grid resolves regional hills and valleys. It cannot resolve individual cuts or embankments.
 
 ## Transport and markers
 
@@ -14,7 +26,7 @@ The west yard lead feeds a single southern line through Austin and San Marcos to
 
 Places are 2020 Census polygon centroids inside the bounds, including towns, villages and census-designated places. Boundaries, rivers and highways are generalized. The depot is fictional. Energy and aviation markers show approximate locations, including former military fields now in civil use.
 
-New saves use temple.v1.json and store corridor poses relative to San Antonio. If absent, the game reads roundhouse.v1.json. Legacy yard occupants stay at the depot, while distant player and vehicle poses retain their geographic position with a ground height adjustment.
+New saves use relief.v1.json with San Antonio X/Z and height above the local terrain. If absent, the game checks temple.v1.json then roundhouse.v1.json. Legacy yard occupants stay at the depot, while distant player and vehicle poses retain their geographic position with a ground height adjustment.
 
 ## Offline rebuild
 

@@ -20,33 +20,40 @@ func section(parent: Node3D, cell: int, span: float) -> void:
 		var next := a.direction_to(samples[mini(i+2,samples.size()-1)]).cross(Vector3.UP).normalized()
 		var distance := a.distance_to(b)
 		if floori(-a.z/span)==cell:
-			ribbon(st,a,b,right,next,-width,width,BED,.013)
-			for side in [-1,1]:
-				var offset: float = side*width
-				var u: Vector3 = a+right*offset
-				var v: Vector3 = b+next*offset
-				st.set_color(BED)
-				for pt in [u,v,u-Vector3.UP*.55,v,v-Vector3.UP*.55,u-Vector3.UP*.55]:
-					st.add_vertex(pt+Vector3.UP*.013)
-			for pt in [a-right*width,b-next*width,a+right*width,a+right*width,b-next*width,b+next*width]:
-				faces.append(pt+Vector3.UP*.014)
+			var bed := Vector3.UP*.013
+			var u := drape(a-right*width)+bed
+			var v := drape(b-next*width)+bed
+			apron(st,u,v)
 			for track in tracks:
 				var x := 4.0*track-2.0*(tracks-1)
+				var r := drape(a+right*minf(x+2,width))+bed
+				var t := drape(b+next*minf(x+2,width))+bed
+				var m := drape(a+right*x)+bed
+				var n := drape(b+next*x)+bed
+				quad(st,u,v,m,n,BED,faces,true)
+				quad(st,m,n,r,t,BED,faces,true)
+				# Tilt both rails and sleepers together across each track.
+				var lateral := u.direction_to(r)
+				var end := v.direction_to(t)
 				for side in [-.57,.57]:
-					var mid: float = x+side
-					ribbon(st,a,b,right,next,mid-.041,mid+.041,STEEL,.155)
-					for edge in [mid-.041,mid+.041]:
-						var u: Vector3 = a+right*edge
-						var v: Vector3 = b+next*edge
-						st.set_color(Color("573c2a"))
-						for pt in [u,v,u+Vector3.UP*.105,v,v+Vector3.UP*.105,u+Vector3.UP*.105]:
-							st.add_vertex(pt+Vector3.UP*.05)
+					var base: Vector3 = m+lateral*side+Vector3.UP*.142
+					var tip: Vector3 = n+end*side+Vector3.UP*.142
+					quad(st,base-lateral*.041,tip-end*.041,base+lateral*.041,tip+end*.041,STEEL)
+					for edge in [-.041,.041]:
+						var start: Vector3 = base+lateral*edge
+						var finish: Vector3 = tip+end*edge
+						quad(st,start,finish,start-Vector3.UP*.105,finish-Vector3.UP*.105,Color("573c2a"))
 				var s := carry
 				while s<distance:
-					var w := right.lerp(next,s/distance).normalized()
-					var p := a.lerp(b,s/distance)+w*x+Vector3.UP*.044
-					ties.append(Transform3D(Basis(w,Vector3.UP,w.cross(Vector3.UP)),p))
+					var w := lateral.lerp(end,s/distance).normalized()
+					var p := m.lerp(n,s/distance)+Vector3.UP*.031
+					var back := n.direction_to(m)
+					var up := back.cross(w).normalized()
+					ties.append(Transform3D(Basis(w,up,w.cross(up)),p))
 					s += .64
+				u = r
+				v = t
+			apron(st,u,v)
 		carry = fposmod(carry-distance,.64)
 		right = next
 	if faces.is_empty():
