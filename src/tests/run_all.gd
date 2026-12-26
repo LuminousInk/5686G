@@ -106,6 +106,7 @@ func run() -> void:
 	await economy(game)
 	await progression(game)
 	await gunplay(game)
+	await hostile_encounter(game)
 	OS.remove_logger(errors)
 	check(not errors.found, "clean runtime log")
 	print("RESULT passed=%d failed=%d" % [passed, failed])
@@ -184,3 +185,33 @@ func gunplay(game) -> void:
 		"Gate 3 | switch, modify, reload, spatial gunshot and restore magazine")
 	if OS.get_environment("ROUNDHOUSE_TEST_SAVE").is_empty():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.saves.slot))
+
+
+func hostile_encounter(game) -> void:
+	var wave = game.yard.defense
+	var start: int = game.bag.count("circuitry")
+	game.player.position = Vector3(0,.003,37)
+	var ok: bool = wave.start_wave()
+	var bot
+	var ghoul
+	for actor in wave.attackers:
+		if actor.get_meta("enemy")=="security_bot":
+			bot = actor
+		elif actor.get_meta("enemy")=="ghoul" and not ghoul:
+			ghoul = actor
+	if not bot or not ghoul:
+		check(false,"Gate 4 | third assault composition")
+		return
+	game.hurt(ghoul,5)
+	ok = ok and ghoul.get_meta("state")=="stagger"
+	game.hurt(ghoul,100)
+	ok = ok and ghoul.get_meta("state")=="dead" and ghoul.has_meta("rag")
+	game.player.position = bot.position-bot.position.direction_to(Vector3.ZERO)*6
+	var hp: int = game.hp
+	await ticks(38)
+	ok = ok and bot.get_meta("state")=="attack" and game.hp<hp
+	for actor in wave.attackers.duplicate():
+		game.hurt(actor,1000)
+	await ticks(85)
+	check(ok and not wave.active and not is_instance_valid(bot) and not is_instance_valid(ghoul)
+		and game.bag.count("circuitry")==start+3,"Gate 4 | stagger, collapse, suppression, recover parts and clean up")

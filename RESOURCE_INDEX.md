@@ -9,6 +9,7 @@ Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) an
 | Jolt movement and step-up | `src/gameplay/fps_controller.gd` |
 | Keyboard and mouse bindings | `src/gameplay/player_input.gd` |
 | Gameplay state interfaces | `src/core/save_manager.gd`, `src/core/inventory_state.gd`, `src/core/quest_engine.gd` |
+| Humanoid GLBs, AI and Jolt reactions | `docs/TRIPO_NPC_IMPORT.md`, `src/actors/brain.gd`, `src/actors/humanoid.gd` |
 | Schema validation | `tools/validate.py`, `tools/schemas/zone.json` |
 | Physics tests and log checks | `src/tests/run_all.gd`, `tools/verify.sh` |
 | CI setup | `.github/workflows/ci-validate.yml` |

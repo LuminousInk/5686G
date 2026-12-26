@@ -8,7 +8,14 @@
       "max_hp": 45,
       "game_damage": 8,
       "threat": 2,
-      "loot_table_id": "raider_cache"
+      "loot_table_id": "raider_cache",
+      "mesh_path": "res://assets/characters/raider.glb",
+      "sight": 26,
+      "range": 10,
+      "speed": 3.1,
+      "drop": {
+        "metal_scrap": 2
+      }
     },
     {
       "id": "raider_veteran",
@@ -17,7 +24,14 @@
       "max_hp": 70,
       "game_damage": 12,
       "threat": 3,
-      "loot_table_id": "raider_cache"
+      "loot_table_id": "raider_cache",
+      "mesh_path": "res://assets/characters/raider_veteran.glb",
+      "sight": 26,
+      "range": 10,
+      "speed": 3.1,
+      "drop": {
+        "metal_scrap": 2
+      }
     },
     {
       "id": "ghoul",
@@ -26,7 +40,14 @@
       "max_hp": 30,
       "game_damage": 6,
       "threat": 1,
-      "loot_table_id": "ghoul_cache"
+      "loot_table_id": "ghoul_cache",
+      "mesh_path": "res://assets/characters/ghoul.glb",
+      "sight": 26,
+      "range": 2,
+      "speed": 4.4,
+      "drop": {
+        "rubber": 1
+      }
     },
     {
       "id": "ghoul_hardened",
@@ -35,7 +56,31 @@
       "max_hp": 55,
       "game_damage": 9,
       "threat": 2,
-      "loot_table_id": "ghoul_cache"
+      "loot_table_id": "ghoul_cache",
+      "mesh_path": "res://assets/characters/ghoul_hardened.glb",
+      "sight": 26,
+      "range": 2,
+      "speed": 4.4,
+      "drop": {
+        "rubber": 1
+      }
+    },
+    {
+      "id": "security_bot",
+      "name": "Security Bot",
+      "archetype": "bot",
+      "max_hp": 60,
+      "game_damage": 4,
+      "threat": 3,
+      "loot_table_id": "raider_cache",
+      "mesh_path": "res://assets/characters/security_bot.glb",
+      "sight": 26,
+      "range": 17,
+      "speed": 2.2,
+      "drop": {
+        "circuitry": 3,
+        "metal_scrap": 4
+      }
     }
   ]
 }

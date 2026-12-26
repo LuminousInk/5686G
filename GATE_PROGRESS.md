@@ -8,7 +8,7 @@ Masterplan copied from dot/gameplay-world-masterplan at 2613fb22dde4e3cf8f8f707c
 | 1 | Resources and Field Pad | Verified |
 | 2 | Progression and dialogue | Verified |
 | 3 | Gunplay and workbench | Verified |
-| 4 | Enemy AI and character imports | Pending |
+| 4 | Enemy AI and character imports | Verified |
 | 5 | Vehicle and mounts | Pending |
 | 6 | Power and gameplay lock | Pending |
 | 7 | I-35 | Pending |
@@ -40,3 +40,9 @@ Installed SpatialAudio3D 2709774 and Limbo Console 40c6d35. Wired five mesh slot
 
 bash tools/verify.sh exited 0 with clean logs. RESULT passed=152 failed=0
 Implementation commit 15e087a1838ac6c4e6d547f5397ae19eccb5fa2c
+
+### Gate 4 — Drive three enemy profiles with LimboAI and Jolt ragdolls
+
+Installed LimboAI v1.7.1 Linux x86-64 and Active Ragdoll v0.5.0. Native HSM loaded under headless Linux. Character and enemy slots use VisualRoot with physical mannequin fallbacks for humanoid hostiles. Tripo files pending. All ten renderer checks passed.
+
+bash tools/verify.sh exited 0 with clean logs. RESULT passed=153 failed=0

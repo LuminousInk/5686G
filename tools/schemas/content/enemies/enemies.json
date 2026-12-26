@@ -23,7 +23,8 @@
           "archetype": {
             "enum": [
               "raider",
-              "ghoul"
+              "ghoul",
+              "bot"
             ]
           },
           "max_hp": {
@@ -48,6 +49,55 @@
           "mesh_path": {
             "type": "string",
             "pattern": "^res://.+\\.(glb|gltf|tscn)$"
+          },
+          "range": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "speed": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "sight": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "drop": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "metal_scrap": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              },
+              "wood_scrap": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              },
+              "food": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              },
+              "water": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              },
+              "circuitry": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              },
+              "rubber": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              }
+            }
           }
         },
         "required": [
@@ -57,7 +107,12 @@
           "max_hp",
           "game_damage",
           "threat",
-          "loot_table_id"
+          "loot_table_id",
+          "sight",
+          "speed",
+          "range",
+          "drop",
+          "mesh_path"
         ],
         "additionalProperties": false
       },

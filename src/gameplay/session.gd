@@ -28,6 +28,7 @@ var saves
 var dummy
 var destination := {}
 var targets := []
+var cover_stacks: Array
 
 
 func data(path: String) -> Dictionary:
@@ -35,6 +36,7 @@ func data(path: String) -> Dictionary:
 
 
 func _ready() -> void:
+	cover_stacks = data("zones/roundhouse_greybox").yard.stacks
 	player = get_parent().get_node("Player")
 	weapon = data("items/weapons").weapons[0]
 	bag.setup(data("items/consumables_loot").items, {"caps":15,"metal_scrap":30,"food":2,"ammo":24,"wood_scrap":4,"circuitry":6,"rubber":3,"water":2})
@@ -69,21 +71,13 @@ func spawn_enemy(id: String, at: Vector3, mesh_path := "") -> CharacterBody3D:
 	shape.shape = CapsuleShape3D.new()
 	shape.position.y = 1
 	body.add_child(shape)
-	# glTF humanoids face +Z. Godot bodies face -Z.
-	var visual := Visuals.pivot(body,"VisualRoot")
-	visual.rotation.y = PI
-	visual.set_meta("profile",SkeletonProfileHumanoid.new())
-	var spec: Dictionary = enemies[id] if mesh_path.is_empty() else {"mesh_path":mesh_path}
-	if not Visuals.mount(visual,spec):
-		var mesh := MeshInstance3D.new()
-		mesh.mesh = CapsuleMesh.new()
-		mesh.position.y = 1
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color("ab4229") if id.begins_with("raider") else Color("74834e")
-		mesh.material_override = mat
-		visual.add_child(mesh)
-	add_child(body)
 	body.position = at
+	add_child(body)
+	preload("res://actors/humanoid.gd").setup(body,enemies[id],mesh_path)
+	var brain := preload("res://actors/brain.gd").new()
+	brain.name = "Brain"
+	body.add_child(brain)
+	brain.setup(body,self,enemies[id])
 	targets.append(body)
 	return body
 
@@ -109,10 +103,10 @@ func hurt(body: CharacterBody3D, amount: int) -> void:
 		return
 	var remaining := int(body.get_meta("hp"))-amount
 	body.set_meta("hp",maxi(remaining,0))
+	body.get_node("Brain").hurt(remaining)
 	if remaining <= 0:
 		targets.erase(body)
 		body.collision_layer = 0
-		body.queue_free()
 		progress.gain(20)
 		notify("Target down   +20 XP")
 

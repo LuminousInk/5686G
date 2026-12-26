@@ -1,6 +1,5 @@
 extends NavigationRegion3D
 
-const MELEE := 2.5
 const REPATH := 20
 
 var game
@@ -92,13 +91,8 @@ func start_wave() -> bool:
 	return true
 
 
-func find_route(from: Vector3) -> PackedVector3Array:
-	return NavigationServer3D.map_get_path(get_world_3d().navigation_map,from,game.player.position,true,2)
-
-
-func can_strike(enemy: CharacterBody3D) -> bool:
-	return enemy.position.distance_to(game.player.position)<=MELEE and game.ray(
-		enemy.position+Vector3.UP,game.player.position+Vector3.UP,[enemy.get_rid()]).get("collider")==game.player
+func route_between(from: Vector3, to: Vector3) -> PackedVector3Array:
+	return NavigationServer3D.map_get_path(get_world_3d().navigation_map,from,to,true,2)
 
 
 func advance(enemy: CharacterBody3D) -> void:
@@ -121,19 +115,15 @@ func advance(enemy: CharacterBody3D) -> void:
 					yard.remove_piece(point)
 				enemy.set_meta("attack",45)
 			return
-	if can_strike(enemy):
-		if cooldown==0:
-			game.damage(damage)
-			enemy.set_meta("attack",60)
-		return
-	pursue(enemy)
+	if not enemy.get_node("Brain").act():
+		pursue(enemy)
 
 
 func pursue(enemy: CharacterBody3D) -> void:
 	var repath := int(enemy.get_meta("repath"))-1
 	if repath <= 0 and (enemy.has_meta("pursuing") or int(enemy.get_meta("next")) >= enemy.get_meta("path").size()):
 		enemy.set_meta("pursuing",true)
-		enemy.set_meta("path",find_route(enemy.position))
+		enemy.set_meta("path",route_between(enemy.position,game.player.position))
 		enemy.set_meta("next",1)
 		repath = REPATH
 	enemy.set_meta("repath",repath)
@@ -144,7 +134,7 @@ func pursue(enemy: CharacterBody3D) -> void:
 	var goal := Vector3(path[next].x,enemy.position.y,path[next].z)
 	if enemy.position.distance_to(goal)>.01:
 		enemy.look_at(goal)
-	enemy.position = enemy.position.move_toward(goal,.052)
+	enemy.position = enemy.position.move_toward(goal,enemy.get_node("Brain").spec.speed/60.0)
 	# Navigation cells are coarse. Keep the feet on the actual collision surface.
 	var floor_hit: Dictionary = game.ray(enemy.position+Vector3.UP*.6,enemy.position+Vector3.DOWN,[enemy.get_rid(),game.player.get_rid()])
 	if not floor_hit.is_empty():

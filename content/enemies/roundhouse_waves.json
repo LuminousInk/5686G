@@ -35,6 +35,10 @@
         {
           "enemy_id": "ghoul_hardened",
           "count": 1
+        },
+        {
+          "enemy_id": "security_bot",
+          "count": 1
         }
       ]
     },
