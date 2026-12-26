@@ -11,6 +11,14 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if game.corridor.atlas.visible:
+		game.corridor.atlas.handle(event)
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and event.physical_keycode==KEY_N and event.pressed and not event.echo:
+		if not get_tree().paused and not game.modal and not game.overview.visible:
+			game.corridor.atlas.toggle()
+		return
 	if game.car.bay.screen:
 		if event is InputEventKey and event.pressed and not event.echo:
 			game.car.bay.input_key(event.physical_keycode)

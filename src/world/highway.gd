@@ -20,7 +20,7 @@ func build(points: Array, width: float) -> void:
 		var tangent := prev.direction_to(after)
 		if i==1 and p.z>0:
 			tangent = Vector3.RIGHT
-		if p.z in [-3190.0,-3500.0,-3800.0,-10200.0,-10500.0,-10800.0]:
+		if (i>0 and prev.x==p.x) or (i+1<samples.size() and p.x==after.x):
 			tangent = Vector3.FORWARD
 		curve.add_point(p,-tangent*p.distance_to(prev)/3,tangent*p.distance_to(after)/3)
 	mask.closed = false
@@ -30,6 +30,21 @@ func build(points: Array, width: float) -> void:
 	asphalt.cull_mode = BaseMaterial3D.CULL_DISABLED
 	asphalt.roughness = .93
 	samples = curve.get_baked_points()
+
+
+# Sample by longitudinal station. Nearest to x=0 drifts on oblique road segments.
+func at_north(metres: float) -> Vector3:
+	var low := 0
+	var high := samples.size()-1
+	while high-low>1:
+		var mid := (low+high)/2
+		if -samples[mid].z<metres:
+			low = mid
+		else:
+			high = mid
+	var a := samples[low]
+	var b := samples[high]
+	return a.lerp(b,clampf(inverse_lerp(a.z,b.z,-metres),0,1)) if a.z!=b.z else a
 
 
 func ribbon(st: SurfaceTool, a: Vector3, b: Vector3, right: Vector3, next: Vector3, x: float, y: float, paint: Color, lift: float) -> void:

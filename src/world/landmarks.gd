@@ -44,7 +44,7 @@ func sign_at(root: Node3D, point: Vector3, text: String) -> void:
 
 
 func crossing(root: Node3D, point: Vector3) -> void:
-	box(root,point+Vector3.DOWN*2.6,Vector3(5000,.28,96),"526a69")
+	box(root,point+Vector3.DOWN*2.6,Vector3(370,.28,96),"526a69")
 	box(root,point+Vector3.DOWN*.46,Vector3(15.9,.86,142),"69635b")
 	for side in [-1,1]:
 		var edge: Vector3 = point+Vector3.RIGHT*side*6.3
@@ -62,8 +62,8 @@ func crossing(root: Node3D, point: Vector3) -> void:
 
 
 func build(root: Node3D, entry: Dictionary) -> void:
-	var p: Vector3 = roads[0].curve.get_closest_point(Vector3(0,0,-entry.north))
-	sign_at(root,p+Vector3.BACK*98,"I-35 N    •    "+entry.name.split("   /")[0].to_upper())
+	var p: Vector3 = roads[0].at_north(entry.north)
+	sign_at(root,roads[0].at_north(entry.north-98),"I-35 N    •    "+entry.name.split("   /")[0].to_upper())
 	if entry.type in ["bridge","scrapyard"]:
 		crossing(root,p)
 	if entry.type in ["ruins","skyline","scrapyard"]:
@@ -82,8 +82,8 @@ func build(root: Node3D, entry: Dictionary) -> void:
 			box(root,at+Vector3.UP*(height*.5-9),Vector3(width,height+18,width*.8),"984932" if scrap else "856d5e",true)
 			if not scrap:
 				box(root,at+Vector3.UP*(height-1),Vector3(width+.4,1.5,width*.8+.4),"413b36")
-	if entry.type=="ruins":
-		sign_at(root,Vector3(0,0,-5250),"I-35   ↖      SH 130   ↗")
+	if entry.type=="bridge":
+		sign_at(root,roads[0].at_north(-roads[1].samples[0].z-100),"I-35   ↖      SH 130   ↗")
 
 
 func excluded(point: Vector3, margin := 0.0) -> bool:
@@ -112,14 +112,14 @@ func scatter(root: Node3D, cell: int, span: float) -> void:
 		var count := 0
 		for i in batch.instance_count:
 			var z := -(cell+rng.randf())*span
-			var p: Vector3 = roads[0].curve.get_closest_point(Vector3(0,0,z))
+			var p: Vector3 = roads[0].at_north(-z)
 			p.z = z
 			p.x += rng.randf_range(-42,42) if i%2 else rng.randf_range(-180,180)
 			if excluded(p) or (absf(p.z)<120 and absf(p.x)<120):
 				rejected += 1
 				continue
 			var h: float = terrain.data.get_height(p)
-			if not is_finite(h) or minf(absf(z+3500),absf(z+10500))<65:
+			if not is_finite(h) or terrain.bridges.any(func(b): return absf(z-b.z)<65 and absf(p.x-b.x)<200):
 				continue
 			p.y = h+.12
 			var size := rng.randf_range(.65,2.3) if kind==0 else rng.randf_range(.5,3.2)

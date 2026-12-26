@@ -5,6 +5,7 @@ Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) an
 | --- | --- |
 | Engine settings and startup | `src/project.godot`, `src/main.tscn` |
 | Metric layout and landmarks | `content/zones/roundhouse_greybox.json` |
+| Regional atlas, Census places and relief | `docs/TEXAS.md`, `tools/texas.py`, `src/world/texas_map.gd` |
 | Highway, streaming and road exclusions | `content/zones/i35_corridor.json`, `src/world/corridor.gd`, `src/world/highway.gd`, `src/world/caliche.gd`, `src/world/landmarks.gd` |
 | Meshes, collisions and lighting | `src/runtime_loader.gd` |
 | Jolt movement and step-up | `src/gameplay/fps_controller.gd` |

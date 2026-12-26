@@ -116,7 +116,8 @@ func capture() -> void:
 			push_error("Highway driver setup failed")
 			quit(1)
 			return
-		car.position = Vector3(2.2,.67,-3367)
+		var start: Vector3 = driver.corridor.roads[0].at_north(driver.corridor.plan.stations[1].north-133)
+		car.position = start+Vector3(2.2,.67,0)
 		car.rotation = Vector3(0,PI,0)
 		car.linear_velocity = Vector3.ZERO
 		car.angular_velocity = Vector3.ZERO
@@ -126,7 +127,7 @@ func capture() -> void:
 			await process_frame
 		await RenderingServer.frame_post_draw
 		print("Driver ",car.position," velocity ",car.linear_velocity," camera ",driver.conversation.camera.global_position," current ",driver.conversation.camera.current)
-		if not driver.conversation.camera.current or car.position.z>=-3367 or not save_frame("i35_drive",scene_counts(zone)):
+		if not driver.conversation.camera.current or car.position.z>=start.z or not save_frame("i35_drive",scene_counts(zone)):
 			push_error("Highway camera did not capture the moving vehicle")
 			quit(1)
 			return

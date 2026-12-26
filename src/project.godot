@@ -21,3 +21,17 @@ global_illumination/sdfgi/probe_ray_count=0
 DialogueManager="*res://addons/dialogue_manager/dialogue_manager.gd"
 PhantomCameraManager="*res://addons/phantom_camera/scripts/managers/phantom_camera_manager.gd"
 LimboConsole="*res://addons/limbo_console/limbo_console.gd"
+
+[input]
+limbo_console_toggle={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":96)]
+}
+limbo_auto_complete_reverse={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":4194306,"shift_pressed":true)]
+}
+limbo_console_search_history={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":82,"ctrl_pressed":true)]
+}

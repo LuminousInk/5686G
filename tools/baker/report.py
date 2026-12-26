@@ -82,6 +82,7 @@ resident = {
     "volumetric_history": 192*96*96*48,
     "sky_probes_and_misc": 128*mib,
     "terrain_height_control_color_and_mips": 4*256**2*24,
+    "texas_relief_atlas": 625*1824*4,
     "sky3d_maps_and_streaming_reserve": 256*mib
 }
 reserve = 512*mib

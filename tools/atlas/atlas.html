@@ -1,0 +1,148 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Texas corridor • Lone Star atlas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,sans-serif;color:#ffefd1;background:#102328;--line:#395457;--gold:#ffc363;--mint:#66ead0}
+main{height:100dvh;display:grid;grid-template-columns:350px 1fr;overflow:hidden}
+aside{padding:22px 22px 0;display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
+h1{font-size:32px;margin:5px 0 0;letter-spacing:-1px}small{font:12px monospace;letter-spacing:1.5px;color:var(--gold)}p{margin:5px 0 14px;color:#c1d2cc}
+input,button,select{background:#1c3437;color:inherit;font:inherit;border:1px solid var(--line);border-radius:6px;padding:9px;cursor:pointer}button:hover,button:focus,select:hover{background:#2c4a4e}input[type=search]{width:100%;cursor:text}
+#list{overflow:auto;flex:1;scrollbar-color:#496768 #14272a}#list button{display:flex;width:100%;border:none;border-radius:0;background:transparent;text-align:left;align-items:center;border-bottom:1px solid #304648;padding:10px 4px;gap:9px}
+#list button:hover,#list button.current{background:#294548}
+i{font-style:normal;font-size:11px;color:var(--mint)}em{font-style:normal;font-size:12px;color:#a9c4bf;margin-left:auto}
+#tools{display:flex;gap:7px;margin:8px 0 12px;align-items:center}#tools select{flex:1;min-width:0}#tools span{color:#acc9c3;font:13px monospace}
+section{position:relative;overflow:hidden;min-width:0;background:radial-gradient(#30494b,#142b2e)}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#nav,#key,#place,#scale{position:absolute;background:#0f2226f5;border:1px solid var(--line);border-radius:8px;padding:12px}
+#nav{right:14px;top:14px;display:flex;flex-direction:column;gap:5px;padding:5px}#nav button{font:bold 18px system-ui;padding:6px 10px}
+#key{left:14px;top:14px;width:193px;font-size:14px}label{display:block;margin:6px 0}input{accent-color:var(--gold);vertical-align:middle}#key b{margin-left:4px}
+#bar{height:9px;margin:12px 0 3px;background:linear-gradient(90deg,#457969,#aca96a 17%,#d4a762 27%,#af643e 45%,#ddb186 69%,#ffefc4)}
+#key span{font:12px monospace;color:#b4cac5}
+#place{left:14px;bottom:14px;width:min(320px,92%);pointer-events:none}
+#place strong{display:block;font-size:20px;margin:3px 0}
+#place p{font-size:13px;margin:2px 0}
+#scale{right:14px;bottom:14px;font:12px monospace;color:#d0ded6}
+#measure{border:solid white;border-width:0 2px 3px;height:7px;margin:7px 0 0}
+summary{cursor:pointer;color:var(--gold);font-weight:bold}
+footer{padding:14px 0;color:#9bb9b4;font-size:12px}
+#places{color:var(--mint)}
+@media(max-width:920px){main{grid-template-columns:270px 1fr}aside{padding:14px 12px 0}h1{font-size:24px}#scale{display:none}#key{width:auto}}
+@media(max-width:700px){main{display:flex;flex-direction:column}aside{display:grid;grid-template-columns:1fr 40%;grid-template-rows:auto auto 90px;gap:6px;padding:8px;height:202px}aside>small,aside>p,footer,#tools span{display:none}h1{grid-column:1/3;font-size:19px;margin:0}#tools{margin:0}#list{grid-column:1/3}#list button{padding:4px 0;font-size:14px}section{flex:1}#key,#nav,#place{padding:6px;top:6px}#key{left:6px}#nav{right:6px}#place{top:auto;bottom:4px;left:4px;width:auto;max-width:95%}#place strong{font-size:15px}#place p{font-size:11px}}
+</style>
+<main><aside><small>FALLOUT  /  LONE STAR</small><h1>Texas corridor</h1><p>San Antonio to Dallas<br>14 × 5 game km &nbsp; · &nbsp; 1 : 28.95</p>
+<input type="search" id="search" aria-label="Search the atlas" placeholder="Find a city or landmark">
+<div id="tools"><select id="category" aria-label="Type of place"><option value="">All locations</option><option value="poi">Points of interest</option><option value="places">Census places</option></select><span id="count"></span></div>
+<div id="list"></div><footer>2020 US Census · Natural Earth · SRTM30 Plus<br>Locations are geographic references. Most have no built scene yet.</footer></aside>
+<section><canvas id="map" aria-label="Relief map with selectable locations"></canvas>
+<details open id="key"><summary>Map layers</summary>
+<label><input checked id="current" type="checkbox"><b style="color:#ffc363">I-35 / I-35E</b></label>
+<label><input checked id="bypass" type="checkbox"><b style="color:#66ead0">SH-130</b></label>
+<label><input id="old" type="checkbox"><b style="color:#ffacdb">Previous layout</b></label>
+<label><input checked id="towns" type="checkbox"> 341 Census places</label>
+<label><input checked id="pins" type="checkbox"> 39 highlights</label>
+<div id="bar"></div><span>89 m &nbsp; Elevation &nbsp; 629 m</span><br><span>↖ North &nbsp; • &nbsp; 23° tilt</span></details>
+<div id="nav"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="reset" aria-label="Fit corridor">Fit</button></div>
+<div id="place"><small>FIELD GUIDE</small><strong>Explore the corridor</strong><p>Drag to pan. Scroll to zoom. Select a point to see its name and elevation.</p></div>
+<div id="scale"><span id="dist"></span><div id="measure"></div></div>
+</section></main>
+<script>
+const data=__DATA__, roads=__ROADS__,old=__OLD__;
+const dem=new DataView(Uint8Array.from(atob('__DEM__'),s=>s.charCodeAt(0)).buffer)
+const $=id=>document.getElementById(id),cv=$('map'),ctx=cv.getContext('2d'),base=new Image();
+const ink='#102328',cream='#ffefd1',teal='#52ffe1',gold='#ffbe51';
+let center=[0,6895.5],zoom=1,w,h,k,choice,mouse,drag,hot,visible=[],selection=[];
+const big=['San Antonio','Dallas','Fort Worth','Waco','Austin','Temple','San Marcos','Killeen','New Braunfels','Hillsboro','Georgetown','Waxahachie'];
+const all=[...data.poi,...data.places].map(([name,type,x,y,lon,lat],i)=>({name,type,x,y,lon,lat,poi:i<data.poi.length,major:big.includes(name)}))
+all.sort((a,b)=>Number(b.major)-Number(a.major)||Number(b.poi)-Number(a.poi)||a.name.localeCompare(b.name));
+function project(x,y){return [w/2+(x-center[0])*k,h/2-(y-center[1])*k]}
+function read(x,y){
+ let c=(x+2528)/32,r=(14208-y)/32,i=Math.floor(c),j=Math.floor(r),u=c-i,v=r-j;
+ const get=(a,b)=>dem.getInt16((b*159+a)*2,true);
+ return Math.round((1-v)*((1-u)*get(i,j)+u*get(i+1,j))+v*((1-u)*get(i,j+1)+u*get(i+1,j+1)))
+}
+function update(p){
+ if(!p)return;
+ $('place').innerHTML='<small>'+p.type.toUpperCase()+' &nbsp; / &nbsp; '+read(p.x,p.y)+' m ASL</small><strong></strong><p>'+p.lat.toFixed(4)+'° N &nbsp; '+(-p.lon).toFixed(4)+'° W</p><p>Game X '+p.x+' m &nbsp; · &nbsp; Z '+(-p.y)+' m</p>';
+ $('place').querySelector('strong').textContent=p.name
+}
+function line(arr,color,dashed=false){
+ ctx.beginPath();for(let [x,y] of arr)ctx.lineTo(...project(x,y));
+ ctx.setLineDash(dashed?[7,6]:[]);ctx.lineJoin='round';ctx.lineWidth=6;ctx.strokeStyle=ink;ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle=color;ctx.stroke();ctx.setLineDash([])
+}
+function draw(){
+ k=Math.min((h-46)/14589,(w-36)/5000)*zoom;
+ ctx.clearRect(0,0,w,h);
+ let [x,y]=project(-2500,14190);
+ if(base.naturalWidth)ctx.drawImage(base,x,y,5000*k,14589*k);
+ if($('old').checked)for(let r of old)line(r,'#ffacdb',true);
+ if($('current').checked)line(roads[0],gold);
+ if($('bypass').checked)line(roads[1],teal);
+ let rects=[],marks=all.filter(p=>p===choice||$(p.poi?'pins':'towns').checked);
+ visible=[];
+ for(let p of marks){
+ let [u,v]=project(p.x,p.y);if(u<0||u>w||v<0||v>h)continue;
+ visible.push([p,u,v]);
+ let r=p.major?4.5:p.poi?4:zoom>4?3:1.9;
+ ctx.beginPath();if(p.poi){ctx.moveTo(u,v-r-1);ctx.lineTo(u+r+1,v);ctx.lineTo(u,v+r+1);ctx.lineTo(u-r-1,v);ctx.closePath()}else ctx.arc(u,v,r,0,7);
+ ctx.strokeStyle=ink;ctx.lineWidth=2.4;ctx.stroke();ctx.fillStyle=p.poi?teal:cream;ctx.fill()
+ }
+ for(let [p,u,v] of visible.sort((a,b)=>Number(b[0]===choice)-Number(a[0]===choice))){
+ if(p!==choice&&!p.major&&zoom<(p.poi?3:7))continue;
+ ctx.font=(p.major?'bold 15px':'bold 13px')+' system-ui';
+ let tw=ctx.measureText(p.name).width;
+ for(let tx of [u+9,u-9-tw]){
+ if(tx<3||tx+tw>w-3||rects.some(([ax,ay,end])=>tx<end+6&&tx+tw>ax-6&&Math.abs(v-ay)<20))continue;
+ ctx.strokeStyle=ink;ctx.lineWidth=4;ctx.strokeText(p.name,tx,v+5);ctx.fillStyle=p.poi?teal:cream;ctx.fillText(p.name,tx,v+5);rects.push([tx,v,tx+tw]);break
+ }}
+ if(choice){let [u,v]=project(choice.x,choice.y);ctx.beginPath();ctx.arc(u,v,11,0,7);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
+ let step=[5000,2000,1000,500,200,100,50,20,10,5,1].find(m=>k*m<128)||1;
+ $('dist').textContent=step+' game m';$('measure').style.width=step*k+'px'
+}
+function resize(){
+ w=cv.clientWidth;h=cv.clientHeight;let d=Math.min(devicePixelRatio,2);
+ cv.width=w*d;cv.height=h*d;ctx.setTransform(d,0,0,d,0,0);draw()
+}
+function limit(){center=[Math.max(-2500,Math.min(2500,center[0])),Math.max(-399,Math.min(14190,center[1]))]}
+function scale(f,x=w/2,y=h/2){
+ let next=Math.max(1,Math.min(180,zoom*f)),s=(1-zoom/next)/k;
+ center[0]+=(x-w/2)*s;center[1]-=(y-h/2)*s;zoom=next;limit();draw()
+}
+function choose(p){
+ if(!p)return;
+ choice=p;center=[p.x,p.y];zoom=Math.max(zoom,p.poi?22:9);update(p);draw();
+ for(let b of $('list').children)b.classList.toggle('current',b._p===p);
+ if(w<700)$('key').open=false
+}
+function filter(){
+ let q=$('search').value.toLowerCase().trim(),kind=$('category').value;
+ selection=all.filter(p=>p.name.toLowerCase().includes(q)&&(!kind||kind===(p.poi?'poi':'places')||kind===p.type));
+ $('count').textContent=selection.length+' found';$('list').replaceChildren();
+ for(let p of selection){
+ let b=document.createElement('button');b._p=p;
+ b.innerHTML='<i>'+(p.poi?'◆':'●')+'</i><span></span><em>'+p.type+'</em>';b.querySelector('span').textContent=p.name;
+ if(!p.poi)b.querySelector('i').style.color=cream;
+ b.onclick=()=>choose(p);$('list').appendChild(b)
+ }}
+for(let type of new Set(all.map(p=>p.type)))$('category').add(new Option(type,type));
+$('search').oninput=filter;$('category').onchange=filter;$('search').onkeydown=e=>{if(e.key==='Enter')choose(selection[0])}
+$('plus').onclick=()=>scale(1.6);$('minus').onclick=()=>scale(1/1.6);
+const guide=$('place').innerHTML;
+$('reset').onclick=()=>{center=[0,6895.5];zoom=1;choice=null;$('place').innerHTML=guide;filter();draw()};
+cv.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.002),e.offsetX,e.offsetY)};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag=[e.offsetX,e.offsetY,...center]};
+cv.onpointermove=e=>{
+ if(!drag)return;
+ center=[drag[2]-(e.offsetX-drag[0])/k,drag[3]+(e.offsetY-drag[1])/k];limit();draw()
+};
+cv.onpointerup=e=>{
+ if(drag&&Math.hypot(drag[0]-e.offsetX,drag[1]-e.offsetY)<6){
+ let dist=18,pick;
+ for(let [p,u,v] of visible){let d=Math.hypot(u-e.offsetX,v-e.offsetY);if(d<dist){dist=d;pick=p}}
+ if(pick)choose(pick);
+ }
+ drag=null
+};
+cv.onpointercancel=()=>drag=null;
+document.querySelectorAll('input[type=checkbox]').forEach(el=>el.onchange=draw);
+if(innerWidth<950)$('key').open=false;
+new ResizeObserver(resize).observe(cv);base.onload=resize;base.src='data:image/jpeg;base64,__IMG__';filter();resize()
+</script></html>

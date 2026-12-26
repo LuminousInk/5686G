@@ -6,15 +6,16 @@ const STEP := 8
 const TILE := PIXELS*STEP
 var roads: Array
 var tiles := {}
-var noise := FastNoiseLite.new()
+var elevations := FileAccess.get_file_as_bytes("res://world/texas.bin")
+var bridges: Array[Vector3] = []
 var buffers := {}
 
 
-func setup(routes: Array) -> void:
+func setup(routes: Array, stations: Array) -> void:
 	roads = routes
-	noise.seed = 1685
-	noise.frequency = .005
-	noise.fractal_octaves = 4
+	for station in stations:
+		if station.type in ["bridge","scrapyard"]:
+			bridges.append(roads[0].at_north(station.north))
 	vertex_spacing = STEP
 	mesh_lods = 5
 	mesh_size = 16
@@ -54,21 +55,34 @@ func setup(routes: Array) -> void:
 						line[x] = d
 
 
+# 159 by 458 signed int16 samples, 32 game metres apart, north row first.
+func source_height(x: int, z: int) -> float:
+	var col := clampi(x+316,0,631)
+	var row := clampi(z+1776,0,1827)
+	var i := (row/4*159+col/4)*2
+	var u := float(col%4)*.25
+	var v := float(row%4)*.25
+	var top := lerpf(elevations.decode_s16(i),elevations.decode_s16(i+2),u)
+	var bottom := lerpf(elevations.decode_s16(i+318),elevations.decode_s16(i+320),u)
+	return (lerpf(top,bottom,v)-199.0)/28.95216
+
+
 func generate(tile: Vector2i) -> void:
 	var region = data.add_region_blank(tile,false)
 	var image: Image = region.height_map
 	for y in PIXELS:
 		var z := tile.y*PIXELS+y
 		var line: Dictionary = buffers.get(z,{})
-		var river := minf(absf(z*STEP+3500),absf(z*STEP+10500))
+		var bridge := bridges[0] if z*STEP > -6000 else bridges[1]
+		var river := absf(z*STEP-bridge.z)
 		for x in PIXELS:
 			var u := tile.x*PIXELS+x
-			var h := 2.0+noise.get_noise_2d(u*STEP,z*STEP)*24.0
+			var h := source_height(u,z)
 			h = lerpf(-.16,h,smoothstep(20,60,sqrt(line.get(u,4900.0))))
 			if abs(u*STEP)<116 and abs(z*STEP)<116:
 				h = -.27
-			if river<70:
-				h = lerpf(-5.3,h,smoothstep(40,70,river))
+			if river<70 and absf(u*STEP-bridge.x)<240:
+				h = lerpf(-5.3,h,maxf(smoothstep(40,70,river),smoothstep(180,240,absf(u*STEP-bridge.x))))
 			image.set_pixel(x,y,Color(h,0,0))
 	region.height_map = image
 	region.height_range = Vector2(-26,26)

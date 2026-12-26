@@ -2,6 +2,7 @@ extends Node3D
 
 const Highway = preload("res://world/highway.gd")
 const Ground = preload("res://world/caliche.gd")
+var atlas := preload("res://world/texas_map.gd").new()
 var game
 var plan: Dictionary
 var roads := []
@@ -25,6 +26,11 @@ func _ready() -> void:
 		road.build(plan[id],16 if id=="i35" else 10)
 		add_child(road)
 		roads.append(road)
+	var layer := CanvasLayer.new()
+	layer.layer = 20
+	add_child(layer)
+	layer.add_child(atlas)
+	atlas.setup(self)
 	# End the playable strip beyond the Dallas turnaround and the depot apron.
 	add_child(edges)
 	var half_width := float(plan.width)*.5
@@ -46,7 +52,7 @@ func boundary(center: Vector3, size: Vector3) -> void:
 func activate() -> void:
 	active = true
 	terrain = Ground.new()
-	terrain.setup(roads)
+	terrain.setup(roads,plan.stations)
 	add_child(terrain)
 	terrain.set_camera(get_viewport().get_camera_3d())
 	scenery = preload("res://world/landmarks.gd").new(self)

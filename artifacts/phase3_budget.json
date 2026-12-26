@@ -1,5 +1,5 @@
 {
-  "render_inputs_sha256": "f4837948c75e5df32418ba3bf10bb2e4571ef94b161eff78c67975b63222f079",
+  "render_inputs_sha256": "ea011d8a9938fd128b769f75659711abb8e3c0e5a98e5906af153ab2a7f8cf98",
   "png_sha256": {
     "01_roundhouse_skylight_godrays_gi_off.png": "babd3c1c06fe5f6d3c434659bfb39721b1432b1b08cbde1b384d91acc0d7ed31",
     "01_roundhouse_skylight_godrays_gi_on.png": "19d32000f88fad951002b2df86855e4b737b9991869d11638f22f04e0ffc90cf",
@@ -11,8 +11,8 @@
     "04_shed9_west_yard_gi_on.png": "4f469ac2cf1688cb9e068808b07bf292ec0b75c89b20fd04366defd7bf48aff0",
     "defense_map.png": "b58967e613e5a1c638045cf685f1d4caa7c525ff6c22e0a2495ddae7f962ea9e",
     "gi_comparison_sheet.png": "d7d54005dd30dd0b6830841407c81bcff144fbd1bc7959293fc3d031ed674cc3",
-    "i35_drive.png": "36787f0684fd7eb55357553c28f3a2037d96d88279e8ef149afdeab9a08b84d9",
-    "power_bay.png": "d2e2fb92f1051e85505fb2c5e6d35a339d4042d4e92e36229463d548efdc3366",
+    "i35_drive.png": "fb7b34db44a5c162fdf7dd984a2c504daab203a17876f1dcfc7b9b5a27f7ad40",
+    "power_bay.png": "d1377bb081fca5939a4b35b5cc1c116cf88ac729b94190b371a2a40fc3117ad7",
     "yard_overview.png": "f817ddf5ae6db8114f8ea4955d974850b5838222026918f84a80f00b9f3d533e"
   },
   "proxy_chest_mean_rgb_8bit": {
@@ -39,11 +39,11 @@
     "visible_triangles": 4500000
   },
   "observed_or_upper_bound": {
-    "estimated_vram_bytes": 2175034790,
+    "estimated_vram_bytes": 2179594790,
     "draw_calls": 552,
     "visible_triangles": 917541
   },
-  "estimated_vram_gb": 2.175,
+  "estimated_vram_gb": 2.18,
   "estimation": "Larger of peak reported allocation and asset/render buffer model plus driver reserve. Triangle upper bound uses larger of full mesh count and peak submitted primitives including extra passes.",
   "modeled_bytes": {
     "pbr_and_signs": 23767722,
@@ -56,6 +56,7 @@
     "volumetric_history": 84934656,
     "sky_probes_and_misc": 134217728,
     "terrain_height_control_color_and_mips": 6291456,
+    "texas_relief_atlas": 4560000,
     "sky3d_maps_and_streaming_reserve": 268435456
   },
   "driver_reserve_bytes": 536870912,
@@ -193,13 +194,13 @@
     },
     "i35_drive": {
       "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
-      "draw_calls": 306,
-      "primitives": 304056,
+      "draw_calls": 307,
+      "primitives": 268046,
       "scene": {
-        "surfaces": 201,
-        "triangles": 220849
+        "surfaces": 208,
+        "triangles": 225591
       },
-      "video_bytes": 535242784,
+      "video_bytes": 548256448,
       "white_fraction": 0.0
     }
   },
