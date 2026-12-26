@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "project": "Ashfall / Fallout: Lone Star",
+  "status": "private offline character tooling on verified foundation 493f4a8; no approved assets or native import",
+  "scope": "tools/characters only; no live NPC replacements, binary assets, downloads, publication or spend",
+  "coordinates": {
+    "units": "metres",
+    "human_height": 1.8,
+    "origin": "feet on Y=0",
+    "runtime_forward": "-Z",
+    "up": "+Y",
+    "note": "Intentional runtime -Z forward; Godot asset-front convention defaults +Z. Do not apply use_model_front=true without correcting convention."
+  },
+  "sources": [
+    {
+      "role": "hero_humans",
+      "tool": "Humanoit",
+      "repo": "https://github.com/azakhary/humanoit",
+      "licenses": "https://github.com/azakhary/humanoit/blob/main/LICENSES.md",
+      "status": "official repo verified; original code/docs and specific maps MIT, external character packs/rigs/solvers separate terms. Asset-specific clearance and local export smoke required. No acquisition.",
+      "input": "original character references cleared for reuse",
+      "output": "private rigged GLB + editable project + asset manifest",
+      "gate": "identity/costume fidelity, skeleton/weights, animation and rights; no live replacement"
+    },
+    {
+      "role": "human_crowds",
+      "tool": "MPFB2",
+      "repo": "https://github.com/makehumancommunity/mpfb2",
+      "licenses": "https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md",
+      "api": "https://github.com/makehumancommunity/mpfb2/blob/master/docs/services/humanservice.md",
+      "status": "official code GPL-3.0, base/assets CC0 with third-party asset terms separately checked; local v2.0.18 official package previously verified; this template not native-run",
+      "input": "explicit human macro config only",
+      "output": "private skinned GLB, bone-map sidecar and provenance report",
+      "gate": "generic human anatomical base only, not finished NPC; review before any identity/costume integration"
+    },
+    {
+      "role": "custom_mutant_silhouettes",
+      "tool": "Tripo3D",
+      "official": "https://www.tripo3d.ai/terms",
+      "pricing": "https://www.tripo3d.ai/pricing",
+      "status": "BLOCKED: hosted terms/plan and public/private or commercial rights must be confirmed for exact account/output; official help and legal-center statements on free rights differ. No call, upload, free credit usage, or paid spend.",
+      "input": "original user-approved custom silhouette and rights cleared reference",
+      "output": "private visual mesh if explicitly authorized",
+      "gate": "no human macro substitute for mutants; custom anatomy; review silhouette, topology, UVs and licensing"
+    },
+    {
+      "role": "custom_mesh_rig_and_motion",
+      "tool": "Mesh2Motion",
+      "repo": "https://github.com/Mesh2Motion/mesh2motion-app",
+      "assets": "https://github.com/Mesh2Motion/mesh2motion-assets",
+      "license": "official repo MIT code, CC0 source art and animations",
+      "status": "official repo verified, no download or invocation",
+      "gate": "offline rig fit, weights, pose/contact and actual animation review; custom topology must pass"
+    },
+    {
+      "role": "custom_mesh_skin_weights",
+      "tool": "skin-tokens.cpp",
+      "repo": "https://github.com/localai-org/skin-tokens.cpp",
+      "licenses": "https://github.com/localai-org/skin-tokens.cpp/blob/main/LICENSE",
+      "notice": "https://github.com/localai-org/skin-tokens.cpp/blob/main/NOTICE",
+      "status": "official port Apache-2.0 code; upstream model/weights identified MIT in official README; verify exact checkpoint/model card and hardware before use; no model download/invocation",
+      "gate": "private source-only rigging review, rest pose and deformation/weight validation; no arbitrary replacement"
+    },
+    {
+      "role": "first_person_hands_animation",
+      "tool": "Handcraft",
+      "repo": "https://github.com/kevintngo/handcraft",
+      "licenses": "https://github.com/kevintngo/handcraft/blob/main/LICENSE",
+      "notice": "https://github.com/kevintngo/handcraft/blob/main/NOTICE",
+      "status": "official MIT repository verified; hands.glb finger layer, verify exact artifact and notices before import; no binary fetched",
+      "gate": "generic non-operational fictional prop interaction visual only; hand skin, animation and contact independent from any gameplay/weapon functionality"
+    }
+  ],
+  "pipeline_gates": {
+    "provenance": "per asset immutable input hash, origin URL, license, intended use, tool version and output hash",
+    "geometry": "1.8m humanoid only, clean weights, joints, skin, UVs and rest orientation; mutants custom",
+    "material": "albedo sRGB, ORM linear R occlusion / G roughness / B metallic, preserve originals; inferred delight always art review",
+    "godot": "https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/retargeting_3d_skeletons.html; verify BoneMap/profile and actual editor import after exact foundation is available",
+    "foundation_validate": "PASS: python tools/validate.py on verified foundation 493f4a87133ff95d286ec2c4a47dfb47f3f9fbf9; repeat after staging. Godot 4.6 asset import/native donor export unverified."
+  }
+}
