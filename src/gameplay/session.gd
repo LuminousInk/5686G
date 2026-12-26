@@ -40,7 +40,7 @@ func _ready() -> void:
 	cover_stacks = data("zones/roundhouse_greybox").yard.stacks
 	player = get_parent().get_node("Player")
 	weapon = data("items/weapons").weapons[0]
-	bag.setup(data("items/consumables_loot").items, {"caps":15,"metal_scrap":30,"food":2,"ammo":24,"wood_scrap":4,"circuitry":6,"rubber":3,"water":2})
+	bag.setup(data("items/consumables_loot").items, {"caps":15,"metal_scrap":30,"food":2,"ammo":24,"wood_scrap":4,"circuitry":9,"rubber":3,"water":2})
 	for enemy in data("enemies/enemies").enemies:
 		enemies[enemy.id] = enemy
 	progress.setup(data("perks/perks").perks)

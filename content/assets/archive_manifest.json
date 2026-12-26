@@ -103,6 +103,10 @@
     "metal": {
       "kind": "material",
       "local_path": "res://archive/material/metal.tres"
+    },
+    "light": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/light.glb"
     }
   }
 }

@@ -18,7 +18,7 @@ static func run(game, check: Callable) -> void:
 	check.call(not yard.place("barricade",Vector3(13,0,6)) and game.bag.count("metal_scrap")==4,"reject shortage")
 	# Buy the extra two turrets from actual quest proceeds and materials.
 	game.ticket.open_cue("shop")
-	check.call(game.ticket.trade("food",2,false) and game.ticket.trade("metal_scrap",32,true),"fund the outer defenses")
+	check.call(game.ticket.trade("food",2,false) and game.ticket.trade("metal_scrap",44,true),"fund the outer defenses")
 	game.ticket.close()
 	for i in [1,2]:
 		var point: Vector3 = wave.ground(wave.lanes[i].pad)
@@ -26,8 +26,15 @@ static func run(game, check: Callable) -> void:
 		await game.get_tree().physics_frame
 		check.call(yard.place("auto_turret",point),wave.lanes[i].name+" turret site")
 	p.position = Vector3(14,.003,5)
+	var wired := true
+	for i in 3:
+		var source: Vector3 = [Vector3(11,0,5),Vector3(-11,0,5),Vector3(-5,0,14)][i]
+		p.position = source+Vector3(1.5,.003,1.5)
+		await game.get_tree().physics_frame
+		wired = wired and yard.place("generator",source) and yard.grid.connect_wire(source,wave.ground(wave.lanes[i].pad))
+	p.position = Vector3(14,.003,5)
 	game.overview.toggle()
-	check.call(game.overview.visible and game.overview.camera.is_current() and not game.hud.visible,"live overhead map")
+	check.call(wired and game.overview.visible and game.overview.camera.is_current() and not game.hud.visible,"live overhead map")
 	check.call(wave.start_wave() and not wave.start_wave() and wave.attackers.size()==3 and wave.routes.size()==3,"one wave, three routes")
 	check.call(wave.counts()==[1,1,1],"simultaneous mutant approaches")
 	for i in wave.lanes.size():

@@ -88,14 +88,33 @@
       "defense_rating": 0,
       "water_per_day": 0,
       "grid_cells": {
-        "width": 2,
+        "width": 1,
         "depth": 1
       },
       "cost": {
-        "metal_scrap": 16,
-        "circuitry": 3
+        "metal_scrap": 4,
+        "circuitry": 1
       },
       "mesh_path": "res://archive/prop/generator.glb"
+    },
+    {
+      "id": "light",
+      "name": "Yard light",
+      "category": "utility",
+      "max_hp": 140,
+      "power_used": 1,
+      "power_produced": 0,
+      "defense_rating": 0,
+      "water_per_day": 0,
+      "grid_cells": {
+        "width": 1,
+        "depth": 1
+      },
+      "cost": {
+        "metal_scrap": 2,
+        "circuitry": 1
+      },
+      "mesh_path": "res://archive/prop/light.glb"
     }
   ]
 }

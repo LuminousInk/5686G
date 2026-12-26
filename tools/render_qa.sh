@@ -13,7 +13,7 @@ fi
 icds=("$mesa"/usr/share/vulkan/icd.d/lvp*.json)
 export VK_DRIVER_FILES="${icds[0]}"
 export LIBGL_ALWAYS_SOFTWARE=1
-shots=(yard_overview 01_roundhouse_skylight_godrays 02_roundhouse_doorway_exposure 03_turntable_puddle_ssr 04_shed9_west_yard)
+shots=(yard_overview power_bay 01_roundhouse_skylight_godrays 02_roundhouse_doorway_exposure 03_turntable_puddle_ssr 04_shed9_west_yard)
 if (( $# > 0 )); then
     if (( $# != 1 )) || ! printf "%s\n" "${shots[@]}" | grep -Fxq -- "$1"; then exit 2; fi
     shots=("$1")
@@ -26,6 +26,11 @@ timeout "${QA_TIMEOUT:-2400s}" xvfb-run -a godot --path src --resolution 1280x72
 if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
 grep -qi llvmpipe "$log"
 for shot in "${shots[@]}"; do
+    if [[ $shot == power_bay ]]; then
+        grep -Fq "power_bay.png mean=" "$log"
+        test -s "$QA_DIR/power_bay.png"
+        continue
+    fi
     if [[ $shot == yard_overview ]]; then
         grep -Fq "yard_overview.png mean=" "$log"
         test -s "$QA_DIR/yard_overview.png"

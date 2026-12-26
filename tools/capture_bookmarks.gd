@@ -70,7 +70,44 @@ func capture() -> void:
 			if not save_frame(id,bounds):
 				quit(1)
 				return
+	if args.is_empty() or args[0]=="power_bay":
+		zone.lighting.hybrid.enable(true)
+		zone.lighting.env.sdfgi_energy = .22
+		var game = zone.get_node("Game")
+		var yard = game.yard
+		game.player.position = Vector3(14,.003,5)
+		await physics_frame
+		var generator := Vector3(11,0,5)
+		var gun := Vector3(14,0,2)
+		var lamp := Vector3(10,0,5)
+		var ready: bool = yard.place("generator",generator) and yard.place("auto_turret",gun) and yard.place("light",lamp)
+		if not ready or not yard.grid.connect_wire(generator,gun) or not yard.grid.connect_wire(generator,lamp):
+			push_error("Powered yard setup failed")
+			quit(1)
+			return
+		game.player.position = Vector3(14.65,.003,15)
+		if not game.car.install_vehicle_mod("roof_mount","heavy_mg"):
+			push_error("Bay setup failed")
+			quit(1)
+			return
+		camera.position = Vector3(4,8.5,9)
+		camera.look_at(Vector3(13,1,9))
+		for frame in 16:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		if not save_frame("power_bay",scene_counts(zone)):
+			quit(1)
+			return
 	quit(0)
+
+
+func scene_counts(zone: Node) -> Dictionary:
+	var counts := {"triangles":0,"surfaces":0}
+	for node in zone.find_children("*","MeshInstance3D",true,false):
+		if node.mesh and node.is_visible_in_tree():
+			counts.triangles += node.mesh.get_faces().size()/3
+			counts.surfaces += node.mesh.get_surface_count()
+	return counts
 
 
 func save_frame(id: String,bounds: Dictionary) -> bool:

@@ -26,7 +26,7 @@ func snapshot() -> Dictionary:
 		"wave_completed":yard.defense.completed,"buildings":rows,
 		"player":{"hp":game.hp,"equipped_weapon_id":game.weapon.id,"inventory":SaveManager.rows(game.bag)},
 		"runtime":{"pose":[p.position.x,p.position.y,p.position.z,p.rotation.y,p.camera.rotation.x],
-			"ap":game.ap,"vehicle":game.car.bay.snapshot(),"armory":game.armory.snapshot(),"progress":game.progress.snapshot(),"rounds":game.rounds,"dummy_hp":dummy_hp,"looted":game.looted.keys(),"junk":game.pad.junk.duplicate(),
+			"ap":game.ap,"vehicle":game.car.bay.snapshot(),"wires":yard.grid.snapshot(),"armory":game.armory.snapshot(),"progress":game.progress.snapshot(),"rounds":game.rounds,"dummy_hp":dummy_hp,"looted":game.looted.keys(),"junk":game.pad.junk.duplicate(),
 			"history":quest.history.duplicate(),"flags":quest.flags.duplicate(),"merchant":SaveManager.rows(game.ticket.merchant)}}
 
 
@@ -90,6 +90,8 @@ func restore(text: String) -> bool:
 		if yard.site(row.building_id,point,true)!="":
 			return false
 		sites[point] = row
+	if not yard.grid.valid(state.wires,sites):
+		return false
 	# Everything is validated before replacing live state.
 	game.ticket.close()
 	game.pad.tab = -1
@@ -132,4 +134,6 @@ func restore(text: String) -> bool:
 		yard.remove_piece(point)
 	for point in sites:
 		yard.construct(sites[point].building_id,point,int(sites[point].hp))
+	for row in state.wires:
+		yard.grid.connect_wire(Vector3(row[0],0,row[1]),Vector3(row[2],0,row[3]))
 	return true

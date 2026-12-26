@@ -61,13 +61,14 @@ def overhead(name):
 
 overview = overhead("yard_overview")
 defense_map = overhead("defense_map")
+extras = {"power_bay":overhead("power_bay")}
 
 
 def peak(name):
-    return max(m[name] for m in [overview,defense_map,*metrics.values()])
+    return max(m[name] for m in [overview,defense_map,*extras.values(),*metrics.values()])
 
 # Include the entire scene even when a subset of triangles is culled.
-triangles = max(m["scene"]["triangles"] for m in metrics.values())
+triangles = max(m["scene"]["triangles"] for m in [*metrics.values(),*extras.values()])
 mib = 1024**2
 # Budget all 17 authored maps as 1 byte/texel BC7 plus full mips.
 resident = {
@@ -95,7 +96,7 @@ report = {
     "estimation":"Larger of peak reported allocation and asset/render buffer model plus driver reserve. Triangle upper bound uses larger of full mesh count and peak submitted primitives including extra passes.",
     "modeled_bytes":resident,"driver_reserve_bytes":reserve,
     "peak_reported_bytes":peak("video_bytes"),"full_mesh_triangles":triangles,
-    "mean_absolute_rgb_delta_8bit":deltas,"overview":overview,"defense_map":defense_map,"frames":metrics,
+    "mean_absolute_rgb_delta_8bit":deltas,"overview":overview,"defense_map":defense_map,"frames":metrics,"extras":extras,
     "pass":all(observed[k]<=limit for k,limit in gates.items())
 }
 (root/"budget_report.json").write_text(json.dumps(report,indent=2)+"\n")

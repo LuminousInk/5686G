@@ -29,12 +29,12 @@ Edit the yard plan in `content/zones/roundhouse_greybox.json`. Each route uses a
 | Scrap collected kits, eat, drink in Field Pad | X, H, J |
 | Talk, loot, read the tag or inspect the exit | Aim and press E |
 | Choose a reply or review a trade | Number keys, repeat the same number to confirm a trade. Escape closes the conversation. |
-| Toggle build mode | B, then 1 barricade, 2 wall or 3 turret. Aim at level ground and click. Escape cancels. |
+| Toggle build mode | B, then 1 barricade, 2 wall, 3 turret, 4 generator or 5 light. Aim at level ground and click. Escape cancels. |
 | Toggle the live overhead defense map | M |
 | Launch the next attack from three sides | V |
 | Save between attacks or load | F5 or F9 |
 
-The practice target is east of spawn at (4, 12) in X/Z metres. Ticket stands to the left of the engine at (−8, −17). Loot the nearby locker, accept Ticket’s job, inspect No. 6 and return to decide who gets power. The amber pilot illuminates when you resolve the quest. Three turrets cost 54 metal scrap, six circuitry and three rubber. Collect the green repair kit near spawn at (−4, 13) with E, then Tab and X to scrap it. The locker and kit cover the remaining metal. A second crate sits at (6, 15). Food heals 25 HP and water restores 45 AP. The red marker at (26, 0) previews I-20 metadata. Travel is reserved for a later slice.
+The practice target is east of spawn at (4, 12) in X/Z metres. Ticket stands to the left of the engine at (−8, −17). Loot the nearby locker, accept Ticket’s job, inspect No. 6 and return to decide who gets power. The amber pilot illuminates when you resolve the quest. Three turrets with a generator each cost 66 metal scrap, nine circuitry and three rubber in total. Collect the green repair kit near spawn at (−4, 13) with E, then Tab and X to scrap it. Loot the locker too and buy ten more metal from Ticket. A second crate sits at (6, 15). Food heals 25 HP and water restores 45 AP. The red marker at (26, 0) previews I-20 metadata. Travel is reserved for a later slice.
 
 ### Defending the yard
 
@@ -46,7 +46,7 @@ Press M for the live map. Red arrows mark approaches, amber boxes mark clear fir
 | West water tower | Short service spurs lead past stacked containers and the water tower siding. | (−14, 2) |
 | South crossing | Enemies cross the main through a gap in the container stacks, then approach the turntable. | (−2, 15) |
 
-Keep the turquoise positions clear of barricades that block their firing lines. Enemies attack structures placed directly in their path. The HUD shows how many enemies remain in each lane.
+Use Y on a generator, then Y on a turret or light within 14 metres. A generator supplies six units. Turrets require three and lights one. Y on a wired consumer disconnects it. Older saves need new wiring. Keep the turquoise positions clear of barricades that block their firing lines. Enemies attack structures placed directly in their path. The HUD shows how many enemies remain in each lane.
 
 Saves use `user://roundhouse.v1.json`. Grid indices are signed metre coordinates offset by 32. The runtime requires the optional v1 gameplay block. Older catalog fixtures are still valid data examples. Saves replace the world after validation and reapply quest history to a temporary inventory. The manifest currently contains unresolved SFX slots, so gameplay is silent.
 
@@ -119,3 +119,7 @@ SpatialAudio3D (2709774) uses the optional local gunshot and reload WAVs. Limbo 
 The orange Vehicle Bay terminal at (15.5, 15) sits beside the buggy. Park within six metres, face the terminal, press E and browse mounts with the arrow keys. Enter installs the selected part and X clears that slot. Replacing a part consumes the displayed recipe. The heavy MG, rapid turret and rocket pod use the roof. The twin guns and harpoon use the hood. All guns are driver-fired and use shared ammunition. The ram and welded plates are passive.
 
 Face the vehicle and press E to drive. Use WASD, release the throttle to brake, C to change view, and the left and right mouse buttons to fire. Slow to 3 m/s or less and press E to step out. Near the parked buggy press T for the trunk, use the arrows to select a stack, F to store one and G to take one. R repairs up to 45 hull for two metal and one rubber. Exit before saving.
+
+### Powered yard capture
+
+Run `bash tools/render_qa.sh power_bay` to inspect a wired gun, lamp, generator and roof-mounted buggy together. Ralane/godot4-catenary is vendored at a4ec700 with one lifecycle fix in catenary.gd to attach meshes synchronously when configured off-tree.

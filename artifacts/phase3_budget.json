@@ -1,5 +1,5 @@
 {
-  "render_inputs_sha256": "611f33395adf96f09e88c66d953b3cc18509e2834e4545e280ada14014e61959",
+  "render_inputs_sha256": "4a81c5b0df6c7414eca0cd3ca4f4b24903f6bc2eb935717f3bd70379f8268dfd",
   "png_sha256": {
     "01_roundhouse_skylight_godrays_gi_off.png": "babd3c1c06fe5f6d3c434659bfb39721b1432b1b08cbde1b384d91acc0d7ed31",
     "01_roundhouse_skylight_godrays_gi_on.png": "19d32000f88fad951002b2df86855e4b737b9991869d11638f22f04e0ffc90cf",
@@ -11,6 +11,7 @@
     "04_shed9_west_yard_gi_on.png": "4f469ac2cf1688cb9e068808b07bf292ec0b75c89b20fd04366defd7bf48aff0",
     "defense_map.png": "b58967e613e5a1c638045cf685f1d4caa7c525ff6c22e0a2495ddae7f962ea9e",
     "gi_comparison_sheet.png": "d7d54005dd30dd0b6830841407c81bcff144fbd1bc7959293fc3d031ed674cc3",
+    "power_bay.png": "9781cf97b3d6bcdba69055a856f66bf1b9d81ea2ac4750e8296f14fb50a4ab96",
     "yard_overview.png": "f817ddf5ae6db8114f8ea4955d974850b5838222026918f84a80f00b9f3d533e"
   },
   "proxy_chest_mean_rgb_8bit": {
@@ -55,7 +56,7 @@
     "sky_probes_and_misc": 134217728
   },
   "driver_reserve_bytes": 536870912,
-  "peak_reported_bytes": 789657280,
+  "peak_reported_bytes": 789686448,
   "full_mesh_triangles": 241777,
   "mean_absolute_rgb_delta_8bit": {
     "01_roundhouse_skylight_godrays": 1.701,
@@ -172,6 +173,19 @@
         "triangles": 241777
       },
       "video_bytes": 789657280,
+      "white_fraction": 0.0
+    }
+  },
+  "extras": {
+    "power_bay": {
+      "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "draw_calls": 545,
+      "primitives": 878495,
+      "scene": {
+        "surfaces": 137,
+        "triangles": 208601
+      },
+      "video_bytes": 789686448,
       "white_fraction": 0.0
     }
   },

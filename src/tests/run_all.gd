@@ -108,6 +108,7 @@ func run() -> void:
 	await gunplay(game)
 	await hostile_encounter(game)
 	await motor_pool(game)
+	await power_defense(game)
 	OS.remove_logger(errors)
 	check(not errors.found, "clean runtime log")
 	print("RESULT passed=%d failed=%d" % [passed, failed])
@@ -246,5 +247,36 @@ func motor_pool(game) -> void:
 	check(ok and game.saves.load_game() and car.hp==160 and car.trunk.count("wood_scrap")==1
 		and car.mounts.roof_mount=="heavy_mg" and saved==car.bay.snapshot(),
 		"Gate 5 | equip, drive, destroy target, exit, repair and restore buggy")
+	if OS.get_environment("ROUNDHOUSE_TEST_SAVE").is_empty():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.saves.slot))
+
+
+func power_defense(game) -> void:
+	var yard = game.yard
+	var source := Vector3(11,0,5)
+	var gun := Vector3(14,0,2)
+	var lamp := Vector3(10,0,5)
+	game.player.position = Vector3(6,.003,16)
+	var ok: bool = game.pad.collect("supply_crate") and game.pad.scrap_junk()
+	yard.remove_piece(source)
+	yard.remove_piece(gun)
+	game.player.position = Vector3(14,.003,5)
+	await ticks(3)
+	ok = ok and yard.place("generator",source) and yard.place("auto_turret",gun) and yard.place("light",lamp)
+	ok = ok and not yard.placed[gun].get_meta("powered") and yard.grid.connect_wire(source,gun) and yard.grid.connect_wire(source,lamp)
+	ok = ok and yard.defense.start_wave()
+	for i in 930:
+		await physics_frame
+		if not yard.defense.active:
+			break
+	ok = ok and yard.defense.completed==4 and game.saves.save_game()
+	if yard.placed.has(source):
+		yard.remove_piece(source)
+	await ticks(2)
+	ok = ok and game.saves.load_game()
+	await ticks(2)
+	check(ok and yard.grid.links.size()==4 and yard.placed[gun].get_meta("powered")
+		and yard.placed[gun].get_node("Socket/Wire") is Catenary and yard.placed[lamp].get_node("Lamp").visible,
+		"Gate 6 | wire turret and light, defeat assault and restore live power")
 	if OS.get_environment("ROUNDHOUSE_TEST_SAVE").is_empty():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.saves.slot))

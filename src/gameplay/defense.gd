@@ -180,7 +180,7 @@ func _physics_process(_delta: float) -> void:
 		else:
 			advance(enemy)
 	for body in yard.placed.values():
-		if body.has_meta("yaw"):
+		if body.has_meta("yaw") and body.get_meta("powered",false):
 			track(body)
 	if attackers.is_empty():
 		active = false

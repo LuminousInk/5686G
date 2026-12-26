@@ -1,7 +1,7 @@
 extends Node3D
 
-const IDS := ["barricade","corrugated_wall","auto_turret"]
-const HEIGHT := [1.05,2.5,1.25]
+const IDS := ["barricade","corrugated_wall","auto_turret","generator","light"]
+const HEIGHT := [1.05,2.5,1.25,1.12,.65]
 var game
 var specs := {}
 var placed := {}
@@ -9,10 +9,16 @@ var selected := -1
 var ghost := MeshInstance3D.new()
 var hint := ""
 var defense
+var grid
+var metal: Material
 
 
 func _ready() -> void:
 	game = get_parent()
+	grid = preload("res://gameplay/power_grid.gd").new(self)
+	var path: String = game.data("assets/archive_manifest").slots.metal.local_path
+	if ResourceLoader.exists(path,"Material"):
+		metal = load(path)
 	for spec in game.data("buildings/settlement_pieces").buildings:
 		if spec.id in IDS:
 			specs[spec.id] = spec
@@ -39,7 +45,7 @@ func cost(id: String) -> Dictionary:
 
 
 func size_of(id: String) -> Vector3:
-	return Vector3(.96,HEIGHT[IDS.find(id)],.78 if id=="auto_turret" else .36)
+	return Vector3(.96,HEIGHT[IDS.find(id)],.78 if id in ["auto_turret","generator"] else .36)
 
 
 func site(id: String, point: Vector3, restoring := false) -> String:
@@ -111,6 +117,7 @@ func construct(id: String, point: Vector3, health: int) -> void:
 		body.set_meta("pitch",visual.find_child("PitchPivot",true,false))
 	add_child(body)
 	placed[point] = body
+	grid.attach(body,id)
 
 
 func block(parent: Node3D, size: Vector3, offset: Vector3, color: Color) -> void:
@@ -120,12 +127,13 @@ func block(parent: Node3D, size: Vector3, offset: Vector3, color: Color) -> void
 	mesh.position = offset
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
-	mesh.material_override = mat
+	mesh.material_override = metal if metal else mat
 	parent.add_child(mesh)
 
 
 func remove_piece(point: Vector3) -> void:
 	var body: StaticBody3D = placed[point]
+	grid.remove(point)
 	placed.erase(point)
 	body.collision_layer = 0
 	body.queue_free()

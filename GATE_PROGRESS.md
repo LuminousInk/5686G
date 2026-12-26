@@ -10,7 +10,7 @@ Masterplan copied from dot/gameplay-world-masterplan at 2613fb22dde4e3cf8f8f707c
 | 3 | Gunplay and workbench | Verified |
 | 4 | Enemy AI and character imports | Verified |
 | 5 | Vehicle and mounts | Verified |
-| 6 | Power and gameplay lock | Pending |
+| 6 | Power and gameplay lock | Verified |
 | 7 | I-35 | Pending |
 
 ### Gate 0 — Synchronize Phase 3 and connect optional archive slots
@@ -54,3 +54,9 @@ No new addons. Connected the optional buggy mesh path, four wheel nodes, Phantom
 
 bash tools/verify.sh exited 0 with clean logs. RESULT passed=154 failed=0
 Implementation commit 12dc4d4747939314b30104f8926de9b8ef3413fd
+
+### Gate 6 — Power settlement defenses and lock Roundhouse rendering
+
+Installed godot4-catenary a4ec700 with off-tree ownership fix. Wired optional light, generator and material slots. Validated all recipes, assault and powered save restoration. bash tools/render_qa.sh exited 0 across 11 views including power_bay. Upper bounds 552 draws, 917541 triangles, 1.90 GB estimated.
+
+bash tools/verify.sh exited 0 with clean logs. RESULT passed=155 failed=0

@@ -91,6 +91,7 @@ func _unhandled_input(event: InputEvent) -> void:
 						get_tree().reload_current_scene()
 					else:
 						game.notify("No valid save")
+				KEY_Y: game.yard.grid.wire_action()
 				KEY_V: game.yard.defense.start_wave()
 				KEY_R: game.reload_weapon()
 				KEY_E: game.interact()
