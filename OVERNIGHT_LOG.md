@@ -1,16 +1,16 @@
 # Overnight operations log
 
 ## Morning Wake-Up Dashboard
-1. Last check: 2026-12-26 00:53–00:58 PT, heartbeat 03.
-2. Repository: `LuminousInk/5686G`; both required refs now visible.
-3. Codex read-only checkpoint 4: `23dd739d08d47abe325a5a0c39bf02a5013ca4c8`, implementation `14dbbc6`.
-4. Checkpoint time: 00:54:33 PT; reported 138 tests passed, no failures.
-5. Codex push CI: completed SUCCESS for checked checkpoint; no current stall or failure alert.
-6. Integration base: verified `dev/overnight-base` at `8ca9b678811185fa15982b29477734e5bf824d69`.
-7. Live contract: seven runtime catalog documents unchanged between base and checkpoint4; no key/enum mismatch. Codex's optional V1 runtime save block remains Codex-owned.
-8. Unit 03: exact-base 15 junk/13 components, three additive files; validator16 JSON, 11 junk, 26 RPG cases and 94 Godot tests PASS.
-9. Review PR: [overnight-data #10](https://github.com/LuminousInk/5686G/pull/10), CI queued; plan data → assets → QA, no merge.
-10. Next: newest Codex contract first; if compatible, one remaining Act I expansion unit. Wave draft and encounter/weapon data pending.
+1. Last check: 2026-12-26 01:18–01:22 PT, heartbeat 04.
+2. Repository: `LuminousInk/5686G`; both protected refs verified, read-only.
+3. Codex checkpoint 4: `23dd739d08d47abe325a5a0c39bf02a5013ca4c8`, implementation `14dbbc6`; unchanged.
+4. Last verified push: 00:54:33 PT; checkpoint reports 138 tests passed, no failures.
+5. Codex push CI SUCCESS (51924612434); age about 28 minutes, no stall alert.
+6. Integration base `dev/overnight-base`: `8ca9b678811185fa15982b29477734e5bf824d69`, unchanged.
+7. Live contract: no content change from base to Codex checkpoint 4; wave loading and save validation derive size dynamically. Codex owns optional runtime save block.
+8. Unit 04: added waves 6–8 (10, 12, 14 enemies), original five unchanged, two data/test files; validator 16 JSON, junk 11 and RPG 26 cases, Godot 94 PASS.
+9. Review [overnight-data #10](https://github.com/LuminousInk/5686G/pull/10): prior junk CI SUCCESS; current head `6677547` CI queued. Merge order data → assets → QA; no merge.
+10. Next: new checkpoint contract first, then one Act I encounter/spawn data unit or remaining abstract fictional item rows. Dedicated worker for Codex support, separate asset hunt.
 
 ## Setup — 2026-12-25 23:39 PT
 - Created the logging-only `dot/overnight-ops` branch from the last verified foundation `493f4a87133ff95d286ec2c4a47dfb47f3f9fbf9` because the requested overnight base has not appeared. This does not authorize deriving data PRs from the provisional foundation.
@@ -35,3 +35,11 @@
 - Both formerly missing refs are now visible. Initial checked Codex checkpoint3 `182740d0...` reported 123 tests and green CI; read-only clone advanced to checkpoint4 `23dd739d08d47abe325a5a0c39bf02a5013ca4c8` (00:54:33 PT), implementation `14dbbc6459d4f70f63fb341595e8a195d4344772` reported 138 passed, zero failed; checked exact push workflow completed SUCCESS. No stall (>60 min) from actual verified push. Dev base exact `8ca9b678811185fa15982b29477734e5bf824d69`. Protected refs untouched.
 - Task 1 read-only contract check: seven runtime-consumed items/buildings/enemies/waves/quest/dialogue JSON data documents byte-identical between base and checkpoint4; known starter IDs, building/enemy IDs, quest transitions/rewards/flags aligned. Codex adds optional v1 runtime save block; do not replicate or change its save schema. No mismatch requiring immediate data fix.
 - One bounded Task 2 unit: integrated prior verified junk draft as three additive files only on `dot/overnight-data`; 15 junk objects and 13 component IDs, separated from four existing starter item IDs. Exact data+schema+checker hashes preserved. `python tools/validate.py` PASS16 JSON incl original zone rail constraints; `python tools/validate_junk_salvage.py` 1 valid+10 negative PASS; RPG references and `python tools/test_rpg_data.py` 2+24 PASS; official Godot4.6 `bash tools/verify.sh` RESULT passed=94 failed=0; diff fence and exact remote readback PASS. No runtime loot or crafting integration. Opened PR #10 head `741f092467a4ae19524729a66dfdc8b3948a616a`, targets exact dev base, CI queued at check. No auto-merge.
+
+## Heartbeat 04 — 2026-12-26 01:18 PT
+- Exact refs/revisions: Codex checkpoint4 `23dd739d08d47abe325a5a0c39bf02a5013ca4c8`; unchanged since last tick, 00:54:33 PT. Push workflow 51924612434 completed success. Actual developer base `8ca9b678811185fa15982b29477734e5bf824d69`; existing overnight-data `741f092467a4ae19524729a66dfdc8b3948a616a` PR CI 51925035204 completed success. No stall or failure alert.
+- Connector compare base → Codex checkpoint reports no changed content files; runtime defense reads the catalog waves array and uses `waves.size()`; explicit save guard compares the same size. New optional runtime block remains Codex-owned; no contract adaptation needed.
+- Task 2 bounded unit: clean clone exact overnight-data head and tree 990a0dfcb79b8e3049844532fe288f3288b94edd. Integrated prior private waves 6–8 draft, retained exact original first five; counts 10, 12, 14. Changed only `content/enemies/roundhouse_waves.json` (69 additions) and `tools/test_rpg_data.py` (invalid progress 6→9). No protected path, binary, or runtime edits.
+- Actual commands: `git diff --check` PASS; `python tools/validate.py` PASS 16 JSON; `python tools/validate_junk_salvage.py` PASS 15 junk/13 components, 1 valid +10 negatives; `python tools/validate_rpg_data.py` strict references PASS; `python tools/test_rpg_data.py` 2 positive +24 negative PASS; AST/JSON/wave number and counts PASS; `bash tools/verify.sh` exact Godot 4.6.stable.official.89cea1439 RESULT passed=94 failed=0. No claim of running Codex 138 tests independently.
+- Updated only existing PR #10 branch using non-force exact-head lease, parent `741f092467a4ae19524729a66dfdc8b3948a616a`, new head `6677547f1dad75c9da9125af1d1499229f20fa0a`, tree `649ecff1ba303315ef6774b051f7b1abaa46042e`. Remote changed two paths only, remote blobs exact `5e3d17ca09508104bc7b29d6bea2dfef48a34edd` and `66ff5c7f71148d7fd1666bd98dd1f36db0638d7f`. CI workflow 51927625493 queued at log update; no merge. Codex branch and dev base never changed.
+- Diego requested one worker dedicated to Codex support; gameplay/data worker reserved exclusively following its already-started asset pass; future bounded tasks remain on fenced lanes. 
