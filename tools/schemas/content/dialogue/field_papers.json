@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Act I original fictional field papers draft",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0-draft"
+    },
+    "status": {
+      "const": "pending_exact_foundation_placement"
+    },
+    "papers": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "webb_airfield_plaque"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "placement_hint": {
+              "const": "webb_airfield_plaque; referenced setting, no new origin"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 650
+            },
+            "fictional": {
+              "const": true
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "placement_hint",
+            "text",
+            "fictional"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "roundhouse_maintenance_log"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "placement_hint": {
+              "const": "roundhouse_locomotive6_maintenance_tag"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 650
+            },
+            "fictional": {
+              "const": true
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "placement_hint",
+            "text",
+            "fictional"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "shed9_warning"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "placement_hint": {
+              "const": "roundhouse_shed9_notice"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 650
+            },
+            "fictional": {
+              "const": true
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "placement_hint",
+            "text",
+            "fictional"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "brazos_waybill_note"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "placement_hint": {
+              "const": "roundhouse_dealer_ledger"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 650
+            },
+            "fictional": {
+              "const": true
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "placement_hint",
+            "text",
+            "fictional"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    }
+  },
+  "required": [
+    "schema_version",
+    "status",
+    "papers"
+  ],
+  "additionalProperties": false
+}

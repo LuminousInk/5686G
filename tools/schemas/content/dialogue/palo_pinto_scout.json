@@ -1,0 +1,353 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Act I palo_pinto_scout dialogue mirror draft",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0-draft"
+    },
+    "npc_id": {
+      "const": "palo_pinto_scout"
+    },
+    "entry_cue": {
+      "const": "start"
+    },
+    "quest_id": {
+      "const": "act1_ranch_scout"
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "cues": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "start"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 350
+              },
+              "minItems": 1,
+              "maxItems": 40,
+              "uniqueItems": false
+            }
+          },
+          "required": [
+            "id",
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "ranch_info"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 350
+              },
+              "minItems": 1,
+              "maxItems": 40,
+              "uniqueItems": false
+            }
+          },
+          "required": [
+            "id",
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "offer"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 350
+              },
+              "minItems": 1,
+              "maxItems": 40,
+              "uniqueItems": false
+            }
+          },
+          "required": [
+            "id",
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "accept"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 350
+              },
+              "minItems": 1,
+              "maxItems": 40,
+              "uniqueItems": false
+            }
+          },
+          "required": [
+            "id",
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "waiting"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 350
+              },
+              "minItems": 1,
+              "maxItems": 40,
+              "uniqueItems": false
+            }
+          },
+          "required": [
+            "id",
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "report"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 350
+              },
+              "minItems": 1,
+              "maxItems": 40,
+              "uniqueItems": false
+            }
+          },
+          "required": [
+            "id",
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "ranch"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 350
+              },
+              "minItems": 1,
+              "maxItems": 40,
+              "uniqueItems": false
+            }
+          },
+          "required": [
+            "id",
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "roundhouse"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 350
+              },
+              "minItems": 1,
+              "maxItems": 40,
+              "uniqueItems": false
+            }
+          },
+          "required": [
+            "id",
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "joint"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 350
+              },
+              "minItems": 1,
+              "maxItems": 40,
+              "uniqueItems": false
+            }
+          },
+          "required": [
+            "id",
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "aftermath"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 350
+              },
+              "minItems": 1,
+              "maxItems": 40,
+              "uniqueItems": false
+            }
+          },
+          "required": [
+            "id",
+            "lines"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "items": false,
+      "minItems": 10,
+      "maxItems": 10
+    },
+    "event_cues": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "object",
+          "properties": {
+            "cue": {
+              "const": "accept"
+            },
+            "transition_id": {
+              "const": "scout_accept"
+            }
+          },
+          "required": [
+            "cue",
+            "transition_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cue": {
+              "const": "ranch"
+            },
+            "transition_id": {
+              "const": "scout_ranch"
+            }
+          },
+          "required": [
+            "cue",
+            "transition_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cue": {
+              "const": "roundhouse"
+            },
+            "transition_id": {
+              "const": "scout_roundhouse"
+            }
+          },
+          "required": [
+            "cue",
+            "transition_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cue": {
+              "const": "joint"
+            },
+            "transition_id": {
+              "const": "scout_joint"
+            }
+          },
+          "required": [
+            "cue",
+            "transition_id"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    }
+  },
+  "required": [
+    "schema_version",
+    "npc_id",
+    "entry_cue",
+    "quest_id",
+    "source_sha256",
+    "cues",
+    "event_cues"
+  ],
+  "additionalProperties": false
+}

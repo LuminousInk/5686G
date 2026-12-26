@@ -1,0 +1,157 @@
+{
+  "schema_version": "0.1.0-draft",
+  "status": "pending_exact_foundation_adapter",
+  "dialogue_manager": "4.x",
+  "godot_minimum": "4.6",
+  "state_context": "Act1Narrative",
+  "scope": "Roundhouse sole playable origin; no zone placement changes",
+  "adapter_contract": {
+    "can_apply": {
+      "args": [
+        "transition_id"
+      ],
+      "returns": "bool",
+      "description": "True only if quest stage and prerequisites match and transition not previously committed."
+    },
+    "apply": {
+      "args": [
+        "transition_id"
+      ],
+      "returns": "bool",
+      "description": "Atomic, idempotent transition; persist stage/flags/reward ledger in one transaction; recheck guards; no cap or reputation mutation directly in dialogue."
+    },
+    "is_stage": {
+      "args": [
+        "quest_id",
+        "stage_id"
+      ],
+      "returns": "bool"
+    },
+    "has_flag": {
+      "args": [
+        "flag"
+      ],
+      "returns": "bool"
+    },
+    "request_trade": {
+      "args": [
+        "npc_id"
+      ],
+      "returns": "void",
+      "description": "Open existing trade UI only; no stock or price assumption; no automatic gameplay mutation."
+    }
+  },
+  "dialogues": [
+    {
+      "npc_id": "ticket",
+      "file": "ticket.dialogue",
+      "entry_cue": "start",
+      "quest_id": "act1_pilot_light",
+      "display_name": "Ticket",
+      "cues": [
+        "start",
+        "offer",
+        "accept",
+        "waiting",
+        "report",
+        "clinic",
+        "freight",
+        "share",
+        "aftermath",
+        "shop"
+      ],
+      "event_cues": [
+        {
+          "cue": "accept",
+          "transition_id": "pilot_accept"
+        },
+        {
+          "cue": "clinic",
+          "transition_id": "pilot_clinic"
+        },
+        {
+          "cue": "freight",
+          "transition_id": "pilot_freight"
+        },
+        {
+          "cue": "share",
+          "transition_id": "pilot_share"
+        }
+      ]
+    },
+    {
+      "npc_id": "dealer",
+      "file": "dealer.dialogue",
+      "entry_cue": "start",
+      "quest_id": "act1_brazos_rumors",
+      "display_name": "Dealer",
+      "cues": [
+        "start",
+        "tension",
+        "offer",
+        "accept",
+        "weigh",
+        "open_record",
+        "rail_record",
+        "private_record",
+        "aftermath"
+      ],
+      "event_cues": [
+        {
+          "cue": "accept",
+          "transition_id": "dealer_accept"
+        },
+        {
+          "cue": "open_record",
+          "transition_id": "dealer_open"
+        },
+        {
+          "cue": "rail_record",
+          "transition_id": "dealer_rail"
+        },
+        {
+          "cue": "private_record",
+          "transition_id": "dealer_private"
+        }
+      ]
+    },
+    {
+      "npc_id": "palo_pinto_scout",
+      "file": "palo_pinto_scout.dialogue",
+      "entry_cue": "start",
+      "quest_id": "act1_ranch_scout",
+      "display_name": "Palo Pinto Ranch scout",
+      "cues": [
+        "start",
+        "ranch_info",
+        "offer",
+        "accept",
+        "waiting",
+        "report",
+        "ranch",
+        "roundhouse",
+        "joint",
+        "aftermath"
+      ],
+      "event_cues": [
+        {
+          "cue": "accept",
+          "transition_id": "scout_accept"
+        },
+        {
+          "cue": "ranch",
+          "transition_id": "scout_ranch"
+        },
+        {
+          "cue": "roundhouse",
+          "transition_id": "scout_roundhouse"
+        },
+        {
+          "cue": "joint",
+          "transition_id": "scout_joint"
+        }
+      ]
+    }
+  ],
+  "field_papers_file": "field_papers.json"
+}

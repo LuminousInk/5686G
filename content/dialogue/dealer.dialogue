@@ -1,0 +1,54 @@
+~ start
+Dealer: You can learn a lot from a man by what he won't put on the table.
+- Ask about the Brazos Scorch report [if Act1Narrative.can_apply("dealer_accept") /] => offer
+- Decide where to send the report [if Act1Narrative.can_apply("dealer_open") /] => weigh
+- Ask about the published report [if Act1Narrative.has_flag("dealer_deal_resolved") /] => aftermath
+- Why the tension here? => tension
+- Leave => END
+
+~ tension
+Dealer: Lone Star wants a dependable rail line. Roundhouse wants a roof that isn't owned by a freight charter.
+Dealer: Same tracks. Different destinations.
+=> start
+
+~ offer
+Dealer: A driver swears the Brazos Scorch took a waybill. Another swears the driver sold it himself. I've got neither signature nor witness willing to stand up in daylight.
+Dealer: Call it what it is. A report, not proof.
+- Let me hear the details => accept
+- Keep your cards => END
+
+~ accept
+$> Act1Narrative.apply("dealer_accept")
+Dealer: Three options. Open record, the rail clerk's file, or my sealed drawer. Which costs us the least trust?
+=> weigh
+
+~ weigh
+Dealer: A public note keeps everyone informed, but rumor spreads. The rail clerk can check waybills, but might keep the conclusion. Or I can keep it sealed until a second account arrives.
+- Put it in the public ledger, clearly marked unverified. => open_record
+- Give it to the Lone Star freight clerk privately. => rail_record
+- Keep it sealed until somebody corroborates it. => private_record
+- Not yet. => END
+
+~ open_record
+$> Act1Narrative.apply("dealer_open")
+Dealer: Twenty caps. I hope the word unverified stays on the paper after it changes hands.
+=> END
+
+~ rail_record
+$> Act1Narrative.apply("dealer_rail")
+Dealer: Thirty-five caps from the clerk. He owes the rest of us an answer when he has one.
+=> END
+
+~ private_record
+$> Act1Narrative.apply("dealer_private")
+Dealer: Ten caps. Truth is expensive when nobody pays you for waiting.
+=> END
+
+~ aftermath
+if Act1Narrative.has_flag("brazos_report_public")
+	Dealer: The note's up, marked unverified. A useful distinction, if folks bother reading it.
+elif Act1Narrative.has_flag("brazos_report_rail")
+	Dealer: The rail clerk has the paper. Now we wait for him to share what he finds.
+else
+	Dealer: It's still sealed. No second account worth signing yet.
+=> END
