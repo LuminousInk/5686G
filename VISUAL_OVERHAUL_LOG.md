@@ -72,3 +72,27 @@ Run 52001603591 passed import and reached compressed texture inspection before
 "Process completed with exit code 1." The annotation quota truncated the log.
 Share Xvfb between isolated cameras and place the failing log tail first in
 diagnostics. Local verification passed 156/156.
+
+### V0 stop at 5747426 — repeated native renderer abort
+
+Run [52002205681](https://github.com/LuminousInk/5686G/actions/runs/52002205681)
+rebuilt the sources, passed native import and saved the relay frame. The post-capture
+abort recurred after isolation and a shared display. Stop under the retry cap.
+[Partial proof](https://github.com/LuminousInk/5686G/actions/runs/52002205681/artifacts/17932063960)
+contains the relay view and logs. The last runner annotations read
+
+```text
+V0 native relay ready: 630 bench triangles, 12 PBR maps
+/home/runner/work/5686G/5686G/artifacts/visuals/relay_intake.png mean=0.45411641412445
+ERROR: /root: The caller thread can't call the function `propagate_notification()` on this node. Use `call_deferred()` or `call_deferred_thread_group()` instead.
+   at: propagate_notification (scene/main/node.cpp:2597)
+handle_crash: Program crashed with signal 11
+Engine version: Godot Engine v4.6.stable.official (89cea143987d564363e15d207438530651d943ac)
+timeout: the monitored command dumped core
+Process completed with exit code 1.
+```
+
+Keep the local five-camera baseline as fallback evidence only. Local verification passed
+156/156 with no errors and foundation CI 52002205682 passed. No budget acceptance for
+the imported assets, no binary commits, no V1 work. Investigate native thread teardown
+after the frame save before resuming. The thread error alone does not establish the cause.
