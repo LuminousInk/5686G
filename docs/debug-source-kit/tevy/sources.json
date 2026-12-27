@@ -250,5 +250,113 @@
       "provider_reported_triangles": 37308,
       "source_decoded_triangles": 37308
     }
+  },
+  {
+    "id": "tevy-abandoned-fuel-station-v2",
+    "name": "Abandoned Fuel Station",
+    "source_url": "https://tevy.dev/models/abandoned-fuel-station",
+    "preview_url": "https://tevy.dev/models/abandoned-fuel-station/v2/preview.webp",
+    "license": "CC0-1.0",
+    "source_dimensions": {
+      "x": 20.734,
+      "y": 6.569,
+      "z": 12.722
+    },
+    "source_file": "https://tevy.dev/models/abandoned-fuel-station/v2/lod0.glb",
+    "sha256": "db23cb612ee4021742ce0cb98419dd2c6ee74a25a0d666af9c2a48da9fef228e",
+    "bytes": 1918572,
+    "visual_review": "Actual provider preview inspected: corroded broken canopy, kiosk, dead grass, concrete apron and disused pumps. Best visual fit for ruined roadside stop; visually clear game-grade not photogrammetry.",
+    "provider_reported_triangles": 29799,
+    "decoded_triangles": 29799,
+    "derived_sha256": "72b30cb6aacfe8f226f6b984809208ff42eec638adfd20d1a99804da3df47c5c",
+    "derived_bytes": 3999276,
+    "manifest_row": {
+      "id": "tevy-abandoned-fuel-station-v2",
+      "name": "Abandoned Fuel Station",
+      "visual_grade": "B-candidate",
+      "provenance": "Existing Tevy CC0 model; deterministic KTX2 and meshopt format conversion, not generated geometry",
+      "source_url": "https://tevy.dev/models/abandoned-fuel-station",
+      "license": "CC0-1.0",
+      "asset_path": "res://assets/tevy-abandoned-fuel-station-v2/model.glb",
+      "sha256": "72b30cb6aacfe8f226f6b984809208ff42eec638adfd20d1a99804da3df47c5c",
+      "source_sha256": "db23cb612ee4021742ce0cb98419dd2c6ee74a25a0d666af9c2a48da9fef228e",
+      "display_scale": 1,
+      "bytes": 3999276,
+      "notes": "Actual provider preview inspected: corroded broken canopy, kiosk, dead grass, concrete apron and disused pumps. Best visual fit for ruined roadside stop; visually clear game-grade not photogrammetry.",
+      "provider_reported_triangles": 29799,
+      "source_decoded_triangles": 29799
+    }
+  },
+  {
+    "id": "tevy-roadside-diner-v2",
+    "name": "Roadside Diner",
+    "source_url": "https://tevy.dev/models/roadside-diner",
+    "preview_url": "https://tevy.dev/models/roadside-diner/v2/preview.webp",
+    "license": "CC0-1.0",
+    "source_dimensions": {
+      "x": 18.6,
+      "y": 4.806,
+      "z": 12.25
+    },
+    "source_file": "https://tevy.dev/models/roadside-diner/v2/lod0.glb",
+    "sha256": "1384cfca71740be76dc74e28a215a716d8ba37863dac1595b30a98771d48222d",
+    "bytes": 1665556,
+    "visual_review": "Actual provider preview inspected: stainless retro diner, glazing, visible booths and neon-like trim. Strong period roadside silhouette, clean exterior; no branded signs. Interior geometry access and practical collision unknown.",
+    "provider_reported_triangles": 22232,
+    "decoded_triangles": 22232,
+    "derived_sha256": "2d8ad826cf4cec9aee0e6df6eab4fb5ee3f7e6695e0b0ae0e6b0736c45e97acb",
+    "derived_bytes": 2967420,
+    "manifest_row": {
+      "id": "tevy-roadside-diner-v2",
+      "name": "Roadside Diner",
+      "visual_grade": "B-candidate",
+      "provenance": "Existing Tevy CC0 model; deterministic KTX2 and meshopt format conversion, not generated geometry",
+      "source_url": "https://tevy.dev/models/roadside-diner",
+      "license": "CC0-1.0",
+      "asset_path": "res://assets/tevy-roadside-diner-v2/model.glb",
+      "sha256": "2d8ad826cf4cec9aee0e6df6eab4fb5ee3f7e6695e0b0ae0e6b0736c45e97acb",
+      "source_sha256": "1384cfca71740be76dc74e28a215a716d8ba37863dac1595b30a98771d48222d",
+      "display_scale": 1,
+      "bytes": 2967420,
+      "notes": "Actual provider preview inspected: stainless retro diner, glazing, visible booths and neon-like trim. Strong period roadside silhouette, clean exterior; no branded signs. Interior geometry access and practical collision unknown.",
+      "provider_reported_triangles": 22232,
+      "source_decoded_triangles": 22232
+    }
+  },
+  {
+    "id": "tevy-ruined-apartment-shell-v2",
+    "name": "Ruined Apartment Shell",
+    "source_url": "https://tevy.dev/models/ruined-apartment-shell",
+    "preview_url": "https://tevy.dev/models/ruined-apartment-shell/v2/preview.webp",
+    "license": "CC0-1.0",
+    "source_dimensions": {
+      "x": 21.725,
+      "y": 13.156,
+      "z": 17.727
+    },
+    "source_file": "https://tevy.dev/models/ruined-apartment-shell/v2/lod0.glb",
+    "sha256": "85246c36f26f7a03692e15d30afab5d8a6db601c8b82c49731eb81f8e4b398f6",
+    "bytes": 2179028,
+    "visual_review": "Actual provider preview inspected: four-storey exposed concrete cage with broken infill/floors and rubble. Strong Dallas/Austin ruin silhouette, stylized concrete damage, not actual historical landmark.",
+    "provider_reported_triangles": 53748,
+    "decoded_triangles": 53748,
+    "derived_sha256": "973c102cd6f2c2c024ef845a17e7893d2abe5a609a0c9ff23b313ee7d4aed431",
+    "derived_bytes": 5079896,
+    "manifest_row": {
+      "id": "tevy-ruined-apartment-shell-v2",
+      "name": "Ruined Apartment Shell",
+      "visual_grade": "B-candidate",
+      "provenance": "Existing Tevy CC0 model; deterministic KTX2 and meshopt format conversion, not generated geometry",
+      "source_url": "https://tevy.dev/models/ruined-apartment-shell",
+      "license": "CC0-1.0",
+      "asset_path": "res://assets/tevy-ruined-apartment-shell-v2/model.glb",
+      "sha256": "973c102cd6f2c2c024ef845a17e7893d2abe5a609a0c9ff23b313ee7d4aed431",
+      "source_sha256": "85246c36f26f7a03692e15d30afab5d8a6db601c8b82c49731eb81f8e4b398f6",
+      "display_scale": 1,
+      "bytes": 5079896,
+      "notes": "Actual provider preview inspected: four-storey exposed concrete cage with broken infill/floors and rubble. Strong Dallas/Austin ruin silhouette, stylized concrete damage, not actual historical landmark.",
+      "provider_reported_triangles": 53748,
+      "source_decoded_triangles": 53748
+    }
   }
 ]

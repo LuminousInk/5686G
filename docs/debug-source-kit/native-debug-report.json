@@ -1,16 +1,16 @@
 {
   "engine": "Godot 4.6.stable.official.89cea1439",
-  "native_test": "Pinned Godot 4.6 GLTFDocument isolated source import; exact hash checks; 54 public direct sources plus 1 manually authorized Sketchfab CC BY source.",
-  "loaded": 55,
-  "public_automatic_sources": 54,
+  "native_test": "Pinned GLTFDocument source import; source and dependencies hash verified; 57 direct-source existing models plus 1 manually authorized exact Sketchfab model.",
+  "loaded": 58,
+  "public_automatic_sources": 57,
   "manual_source_assets": 1,
-  "triangles_total": 1327398,
+  "triangles_total": 1433177,
   "max_bound_texture_px": 2048,
-  "material_surfaces": 843,
+  "material_surfaces": 852,
   "minimum_display_gap_m": 1.9999694824219887,
   "maximum_foot_alignment_error_m": 2.93832272291183e-06,
-  "native_log_sha256": "ddca0d3f651c550a266e71e0702deff6eb1f745e970374f5bb2fead0c3f79e51",
-  "scope": "Actual existing 52 CC0, 2 MIT, 1 CC BY 4.0; manual optional oil tank; no binary redistribution through Git. Production rendering and placement separate.",
+  "native_log_sha256": "ab326d44bf65160d12ab5b5ed7505ca012e464497f598966ea98d552a2308f52",
+  "scope": "Existing 55 CC0, 2 MIT, 1 CC BY 4.0. Native loaded only; rendering, budgets and production art acceptance remain separate.",
   "assets": [
     {
       "blend_shapes": 0,
@@ -1904,6 +1904,111 @@
     },
     {
       "blend_shapes": 0,
+      "bound_texture_slots": 4,
+      "bounds_xyz_m": [
+        20.7344913482666,
+        6.56894874572754,
+        12.7227907180786
+      ],
+      "display_scale": 1.0,
+      "id": "tevy-abandoned-fuel-station-v2",
+      "material_surfaces": 3,
+      "max_texture_px": 2048,
+      "mesh_instances": 2,
+      "name": "Abandoned Fuel Station",
+      "placed_max_xyz_m": [
+        357.634063720703,
+        6.56894874572754,
+        6.36139583587646
+      ],
+      "placed_min_xyz_m": [
+        336.899566650391,
+        0.0,
+        -6.36139488220215
+      ],
+      "sha256": "72b30cb6aacfe8f226f6b984809208ff42eec638adfd20d1a99804da3df47c5c",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        20.7344913482666,
+        6.56894874572754,
+        12.7227907180786
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 29799
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 5,
+      "bounds_xyz_m": [
+        18.6000003814697,
+        4.80510902404785,
+        12.2508983612061
+      ],
+      "display_scale": 1.0,
+      "id": "tevy-roadside-diner-v2",
+      "material_surfaces": 5,
+      "max_texture_px": 2048,
+      "mesh_instances": 5,
+      "name": "Roadside Diner",
+      "placed_max_xyz_m": [
+        378.234069824219,
+        4.80510902404785,
+        6.12544918060303
+      ],
+      "placed_min_xyz_m": [
+        359.634094238281,
+        0.0,
+        -6.12544918060303
+      ],
+      "sha256": "2d8ad826cf4cec9aee0e6df6eab4fb5ee3f7e6695e0b0ae0e6b0736c45e97acb",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        18.6000003814697,
+        4.80510902404785,
+        12.2508983612061
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 22232
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 4,
+      "bounds_xyz_m": [
+        21.725170135498,
+        13.1556386947632,
+        17.7284870147705
+      ],
+      "display_scale": 1.0,
+      "id": "tevy-ruined-apartment-shell-v2",
+      "material_surfaces": 1,
+      "max_texture_px": 2048,
+      "mesh_instances": 1,
+      "name": "Ruined Apartment Shell",
+      "placed_max_xyz_m": [
+        401.959228515625,
+        13.1556386947632,
+        8.86424350738525
+      ],
+      "placed_min_xyz_m": [
+        380.234069824219,
+        0.0,
+        -8.86424350738525
+      ],
+      "sha256": "973c102cd6f2c2c024ef845a17e7893d2abe5a609a0c9ff23b313ee7d4aed431",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        21.725170135498,
+        13.1556386947632,
+        17.7284870147705
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 53748
+    },
+    {
+      "blend_shapes": 0,
       "bound_texture_slots": 5,
       "bounds_xyz_m": [
         10.0899858474731,
@@ -1917,12 +2022,12 @@
       "mesh_instances": 9,
       "name": "Old oil tank \u2014 Mouad Hsaine",
       "placed_max_xyz_m": [
-        346.989562988281,
+        414.049224853516,
         7.6431622505188,
         4.24545621871948
       ],
       "placed_min_xyz_m": [
-        336.899566650391,
+        403.959228515625,
         0.0,
         -4.24545621871948
       ],

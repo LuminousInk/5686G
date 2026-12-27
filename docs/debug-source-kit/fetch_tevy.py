@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import shutil
 import struct
+import sys
 import subprocess
 import urllib.parse
 import urllib.request
@@ -58,7 +59,7 @@ def main():
         if kind != b"JSON" or any("uri" in x for x in gltf.get("buffers",[]) + gltf.get("images",[])):
             raise ValueError("Source is not self-contained")
         (cache/"source-record.json").write_text(json.dumps(row))
-        subprocess.run(["python",str(TOOLS/"decode_ktx.py"),str(cache)],env=env,check=True,timeout=150)
+        subprocess.run([sys.executable,str(TOOLS/"decode_ktx.py"),str(cache)],env=env,check=True,timeout=150)
         native = cache/"native.glb"
         subprocess.run(["node",str(TOOLS/"decode_meshopt_batch.mjs"),str(cache/"ktx-decoded.glb"),str(native),row["name"],str(row["decoded_triangles"]),str(cache/"meshopt-format-receipt.json")],cwd=TOOLS,check=True,timeout=60)
         verify_glb(native,row["derived_bytes"],row["derived_sha256"])
