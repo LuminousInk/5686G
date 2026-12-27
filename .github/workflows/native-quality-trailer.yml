@@ -1,0 +1,75 @@
+name: Native quality-mode mobile gameplay trailer
+on:
+  push:
+    branches: [dot/mobile-native-quality-trailer]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install verified Godot and Mesa
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core ffmpeg
+          curl -fsSLo "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          echo "0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  $RUNNER_TEMP/godot.zip" | sha512sum -c -
+          unzip -p "$RUNNER_TEMP/godot.zip" Godot_v4.6-stable_linux.x86_64 > "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Fetch publisher-authorized exact Rocketbox and CC0 mutants
+        run: |
+          mkdir -p "$RUNNER_TEMP/rocketbox"
+          cd "$RUNNER_TEMP/rocketbox"
+          base="https://raw.githubusercontent.com/LuminousInk/5686G/b7a602212ce04e16b85d8fd4ca35dcbc5ea4df7e/docs/debug-source-kit"
+          for name in fetch_rocketbox.py rocketbox_sources.json ROCKETBOX-LICENSE.md; do curl -fsSL "$base/$name" -o "$name"; done
+          echo '65c77c1fc9f4966b6fcd257be2b993dfdd72c3564c6d5f19c9082e96d4dc8a74  fetch_rocketbox.py' | sha256sum -c -
+          echo '383f40f49718778494e882dffcccf1861f8001db10df6d1a910e172616a4e815  rocketbox_sources.json' | sha256sum -c -
+          printf '{"assets":[],"hold":[]}\n' > manifest.json
+          python3 fetch_rocketbox.py
+          cp assets/RB-male-adult-05/model.glb "$GITHUB_WORKSPACE/src/assets/characters/ticket-rocketbox-existing.glb"
+          cp assets/RB-female-adult-04/model.glb "$GITHUB_WORKSPACE/src/assets/characters/dealer-rocketbox-existing.glb"
+          cd "$GITHUB_WORKSPACE"
+          python3 tools/beta/fetch_mutants.py
+      - name: Native import, texture reduction and real combat checks
+        run: |
+          set -o pipefail
+          godot --headless --path src --import 2>&1 | tee trailer-import.log
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' trailer-import.log
+          python3 tools/beta/optimize_mobile_textures.py
+          godot --headless --path src --import 2>&1 | tee trailer-texture-import.log
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' trailer-texture-import.log
+      - name: Real Mobile renderer mutant combat and quest footage
+        env:
+          LP_NUM_THREADS: '4'
+          BETA_CAPTURE_FPS: '12'
+        run: |
+          set -o pipefail
+          mkdir -p mutant_frames quest_frames trailer_receipt
+          export VK_DRIVER_FILES="$(find /usr/share/vulkan/icd.d -name '*lvp*json' | head -1)"
+          export BETA_MUTANT_CAPTURE="$PWD/mutant_frames"
+          export BETA_MUTANT_ASSET="res://assets/characters/ghoul_hardened.tscn"
+          export BETA_MUTANT_ENEMY_ID=ghoul_hardened
+          timeout 650s xvfb-run -a -s '-screen 0 1280x720x24' godot --path src --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --fixed-fps 12 --disable-vsync --script "$PWD/tools/beta/capture_mutant.gd" -- --touch-controls 2>&1 | tee trailer-mutant-render.log
+          cp mutant_frames/mutant_capture_receipt.json trailer_receipt/
+          ffmpeg -hide_banner -loglevel error -framerate 12 -i mutant_frames/%04d.png -frames:v 80 -c:v libx264 -crf 20 -pix_fmt yuv420p -an trailer_receipt/Mutant-Combat.mp4
+          cp mutant_frames/0024.png trailer_receipt/mutant-approach.png
+          cp mutant_frames/0050.png trailer_receipt/mutant-combat.png
+          export BETA_CAPTURE_DIR="$PWD/quest_frames"
+          timeout 650s xvfb-run -a -s '-screen 0 1280x720x24' godot --path src --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --fixed-fps 12 --script "$PWD/tools/beta/capture_mobile_quest.gd" -- --touch-controls 2>&1 | tee trailer-quest-render.log
+          cp quest_frames/capture_receipt.json trailer_receipt/quest_capture_receipt.json
+          ffmpeg -hide_banner -loglevel error -framerate 12 -i quest_frames/frame_%05d.png -c:v libx264 -crf 20 -pix_fmt yuv420p -an trailer_receipt/Roundhouse-Quest.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-native-quality-trailer
+          path: |
+            trailer_receipt/
+            trailer-*.log
+            mutant_frames/mutant_capture_receipt.json
+            mutant_frames/0000.png
+            mutant_frames/0024.png
+            quest_frames/capture_receipt.json
+          retention-days: 7

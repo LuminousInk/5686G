@@ -54,7 +54,7 @@ func run() -> void:
 	current_scene = zone
 	game = zone.get_node("Game")
 	player = zone.get_node("Player")
-	zone.garden.apply_quality(true)
+	zone.garden.apply_quality(false) # Actual player-selectable native render mode.
 	# Only automated axis polling is disabled, not player physics, input handlers,
 	# gameplay, Game HUD, doors, render effects, or enemy logic.
 	for child in player.get_children():

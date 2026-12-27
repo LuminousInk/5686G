@@ -2,7 +2,7 @@ extends SceneTree
 # Disposable actual Mobile renderer QA: live actor/brain/health + touch routes.
 # Never set HP, hit, XP, weapon damage, or force animation clips.
 const FPS := 12
-const FRAMES := 144
+const FRAMES := 80
 var out := OS.get_environment("BETA_MUTANT_CAPTURE")
 var path := OS.get_environment("BETA_MUTANT_ASSET")
 var enemy_id := OS.get_environment("BETA_MUTANT_ENEMY_ID")
@@ -115,7 +115,7 @@ func capture_frame() -> bool:
 	await RenderingServer.frame_post_draw
 	sample()
 	var image := root.get_texture().get_image()
-	if image.is_empty() or image.get_size()!=Vector2i(960,540): return false
+	if image.is_empty() or image.get_size()!=Vector2i(1280,720): return false
 	if image.save_png(out.path_join("%04d.png" % frames))!=OK: return false
 	frames += 1
 	return true
@@ -134,6 +134,7 @@ func run() -> void:
 	zone=(load("res://main.tscn") as PackedScene).instantiate()
 	root.add_child(zone)
 	current_scene=zone
+	zone.garden.apply_quality(false) # Actual player-selectable native render mode.
 	game=zone.get_node("Game")
 	player=zone.get_node("Player")
 	touch=game.get_node("TouchControls")
@@ -255,7 +256,7 @@ func run() -> void:
 	# Key capture gates independent of visual/art judgement; never claim
 	# source death animation if the owner's current runtime only tips mesh.
 	var passed := first_hurt>=0 and first_hit>first_hurt and shots>=1 and shots<=2 and shot_damage>=55 and dead_frame>=first_hit and enemy_travel>1.0 and saw_run and saw_attack and saw_death
-	var receipt := {"status":"PASS" if passed else "HOLD","frames":frames,"fps":FPS,"resolution":[960,540],"renderer":RenderingServer.get_current_rendering_method(),"gpu":RenderingServer.get_video_adapter_name(),"enemy_id":enemy_id,"mesh_path":path,"start_hp":hp_before,"end_hp":game.hp,"enemy_start_hp":enemy_hp_before,"first_p_damage_frame":first_hurt,"first_hit_frame":first_hit,"shots":shots,"actual_enemy_hp_removed":shot_damage,"death_frame":dead_frame,"brain_ticks":ticks,"pursuit_travel_m":enemy_travel,"shot_frames":shot_frames,"actual_hit_pulse_frames":hit_frames,"native_clip_durations_tracks_loop":clip_durations,"observed_brain_state_clip_pairs":observed,"run_clip_observed":saw_run,"attack_clip_observed":saw_attack,"death_clip_observed":saw_death,"setup":"Disposable yard fixture: actual native spawn, exact brain and corridor pursuit pattern called once per physics tick while corridor inactive; existing touch input for aim/fire/reload; no HP/XP/damage or animation force; scripted centering only. Not Android device capture."}
+	var receipt := {"status":"PASS" if passed else "HOLD","frames":frames,"fps":FPS,"resolution":[1280,720],"renderer":RenderingServer.get_current_rendering_method(),"gpu":RenderingServer.get_video_adapter_name(),"enemy_id":enemy_id,"mesh_path":path,"start_hp":hp_before,"end_hp":game.hp,"enemy_start_hp":enemy_hp_before,"first_p_damage_frame":first_hurt,"first_hit_frame":first_hit,"shots":shots,"actual_enemy_hp_removed":shot_damage,"death_frame":dead_frame,"brain_ticks":ticks,"pursuit_travel_m":enemy_travel,"shot_frames":shot_frames,"actual_hit_pulse_frames":hit_frames,"native_clip_durations_tracks_loop":clip_durations,"observed_brain_state_clip_pairs":observed,"run_clip_observed":saw_run,"attack_clip_observed":saw_attack,"death_clip_observed":saw_death,"setup":"Disposable yard fixture: actual native spawn, exact brain and corridor pursuit pattern called once per physics tick while corridor inactive; existing touch input for aim/fire/reload; no HP/XP/damage or animation force; scripted centering only. Not Android device capture."}
 	var f := FileAccess.open(out.path_join("mutant_capture_receipt.json"),FileAccess.WRITE)
 	if f==null:
 		fail("receipt write")
