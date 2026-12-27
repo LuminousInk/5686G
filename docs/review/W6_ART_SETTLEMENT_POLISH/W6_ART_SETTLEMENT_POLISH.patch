@@ -1,0 +1,522 @@
+diff --git a/content/zones/cavern.json b/content/zones/cavern.json
+index 3e0d355..427cf2c 100644
+--- a/content/zones/cavern.json
++++ b/content/zones/cavern.json
+@@ -287,6 +287,143 @@
+         "label": "Vault Bunk"
+       },
+       "collision": "static_box"
++    },
++    {
++      "id": "shelter_entry_crate_08",
++      "instance_id": "cavern_shelter_entry_crate_08",
++      "asset_tag": "prop.freight_crate",
++      "archive_key": "prop/freight_crate",
++      "ls_tag": "LS-DF5CBBC069",
++      "tier": "A-HOLD",
++      "mesh_path": "res://assets/archive/LS-DF5CBBC069.glb",
++      "transform": {
++        "pos": [
++          -23.2,
++          0,
++          16
++        ],
++        "rot_y": 0,
++        "scale": [
++          1,
++          1,
++          1
++        ]
++      },
++      "fallback_greybox": {
++        "shape": "box",
++        "size": [
++          0.85,
++          0.7,
++          0.65
++        ],
++        "color": "#905539",
++        "bottom_at_local_y0": true,
++        "label": "Freight Crate"
++      },
++      "collision": "static_box"
++    },
++    {
++      "id": "shelter_entry_crate_09",
++      "instance_id": "cavern_shelter_entry_crate_09",
++      "asset_tag": "prop.freight_crate",
++      "archive_key": "prop/freight_crate",
++      "ls_tag": "LS-DF5CBBC069",
++      "tier": "A-HOLD",
++      "mesh_path": "res://assets/archive/LS-DF5CBBC069.glb",
++      "transform": {
++        "pos": [
++          -16.8,
++          0,
++          16
++        ],
++        "rot_y": 0,
++        "scale": [
++          1,
++          1,
++          1
++        ]
++      },
++      "fallback_greybox": {
++        "shape": "box",
++        "size": [
++          0.85,
++          0.7,
++          0.65
++        ],
++        "color": "#905539",
++        "bottom_at_local_y0": true,
++        "label": "Freight Crate"
++      },
++      "collision": "static_box"
++    },
++    {
++      "id": "shelter_checkin_10",
++      "instance_id": "cavern_shelter_checkin_10",
++      "asset_tag": "prop.counter",
++      "archive_key": "prop/counter",
++      "ls_tag": "LS-66992DD285",
++      "tier": "A-HOLD",
++      "mesh_path": "res://assets/archive/LS-66992DD285.glb",
++      "transform": {
++        "pos": [
++          -18,
++          0,
++          10
++        ],
++        "rot_y": 0,
++        "scale": [
++          1,
++          1,
++          1
++        ]
++      },
++      "fallback_greybox": {
++        "shape": "box",
++        "size": [
++          1.4,
++          0.76,
++          0.7
++        ],
++        "color": "#834833",
++        "bottom_at_local_y0": true,
++        "label": "Shelter check-in"
++      },
++      "collision": "static_box",
++      "sign": true
++    },
++    {
++      "id": "shelter_storage_11",
++      "instance_id": "cavern_shelter_storage_11",
++      "asset_tag": "prop.freight_crate",
++      "archive_key": "prop/freight_crate",
++      "ls_tag": "LS-DF5CBBC069",
++      "tier": "A-HOLD",
++      "mesh_path": "res://assets/archive/LS-DF5CBBC069.glb",
++      "transform": {
++        "pos": [
++          -18,
++          0,
++          4
++        ],
++        "rot_y": 0,
++        "scale": [
++          1,
++          1,
++          1
++        ]
++      },
++      "fallback_greybox": {
++        "shape": "box",
++        "size": [
++          0.85,
++          0.7,
++          0.65
++        ],
++        "color": "#905539",
++        "bottom_at_local_y0": true,
++        "label": "Freight Crate"
++      },
++      "collision": "static_box"
+     }
+   ]
+ }
+diff --git a/src/gameplay/power_grid.gd b/src/gameplay/power_grid.gd
+index 2c6be93..aac7312 100644
+--- a/src/gameplay/power_grid.gd
++++ b/src/gameplay/power_grid.gd
+@@ -42,12 +42,34 @@ func can_link(source: Vector3, target: Vector3, types: Dictionary, current: Dict
+ 	return load_watts<=yard.specs.generator.power_produced
+ 
+ 
+-func connect_wire(source: Vector3, target: Vector3) -> bool:
++func piece_types() -> Dictionary:
+ 	var types := {}
+ 	for point in yard.placed:
+ 		types[point] = yard.placed[point].get_meta("piece")
+-	if not can_link(source,target,types,links):
++	return types
++
++
++func connect_wire(source: Vector3, target: Vector3) -> bool:
++	if not can_link(source,target,piece_types(),links):
+ 		return false
++	attach_wire(source,target)
++	return true
++
++
++# Transfer only after validating the complete proposed grid. No failed move cuts power.
++func transfer_wire(source: Vector3, target: Vector3) -> bool:
++	if not links.has(target) or links[target]==source:
++		return false
++	var proposed := links.duplicate()
++	proposed.erase(target)
++	if not can_link(source,target,piece_types(),proposed):
++		return false
++	disconnect_wire(target)
++	attach_wire(source,target)
++	return true
++
++
++func attach_wire(source: Vector3, target: Vector3) -> void:
+ 	var consumer: StaticBody3D = yard.placed[target]
+ 	var wire := Catenary.new()
+ 	wire.name = "Wire"
+@@ -67,7 +89,6 @@ func connect_wire(source: Vector3, target: Vector3) -> bool:
+ 	consumer.set_meta("powered",true)
+ 	if consumer.has_node("Lamp"):
+ 		consumer.get_node("Lamp").show()
+-	return true
+ 
+ 
+ func disconnect_wire(target: Vector3) -> void:
+@@ -95,10 +116,13 @@ func wire_action() -> void:
+ 		game.notify("Aim at generator, then turret or light")
+ 	elif body.get_meta("piece")=="generator":
+ 		selected = body.position
+-		game.notify("Power source selected   •   Aim at destination and press Y")
++		game.notify("Power source selected   •   Y to connect or transfer")
+ 	elif links.has(body.position):
+-		disconnect_wire(body.position)
+-		game.notify("Disconnected")
++		if selected != Vector3.INF and selected != links[body.position]:
++			game.notify("Power transferred" if transfer_wire(selected,body.position) else "Transfer blocked   ·   Existing wire kept")
++		else:
++			disconnect_wire(body.position)
++			game.notify("Disconnected")
+ 	else:
+ 		game.notify("Powered" if connect_wire(selected,body.position) else "Check generator, range and load")
+ 
+diff --git a/src/world/asset_tag_resolver.gd b/src/world/asset_tag_resolver.gd
+index b6195ba..e05c555 100644
+--- a/src/world/asset_tag_resolver.gd
++++ b/src/world/asset_tag_resolver.gd
+@@ -1,5 +1,15 @@
+ extends RefCounted
+ 
++const PROCEDURAL_ROADSIDE_ROLES := {
++	"prop.roadside_275a49":"sign_face",
++	"prop.roadside_594639":"sign_post",
++	"prop.roadside_776957":"sign_crossbar"
++}
++
++const PUMP_ART=preload("res://world/procedural_pump_art.gd")
++var pump_shell_mesh: ArrayMesh
++var pump_shell_materials := {}
++
+ var slots: Dictionary
+ var references: Dictionary
+ var sequence := 0
+@@ -30,6 +40,10 @@ func scan(folder: String) -> void:
+ 
+ 
+ func lookup(item: Dictionary) -> String:
++	# One archived reference pack cannot replace unlike sign assembly parts.
++	# Their exact authored procedural geometry is the visual asset.
++	if PROCEDURAL_ROADSIDE_ROLES.has(item.get("asset_tag","")):
++		return ""
+ 	if mounted.is_empty() and item.mesh_path.begins_with("res://assets/archive/"):
+ 		return ""
+ 	var code: String = item.get("ls_tag","")
+@@ -54,6 +68,10 @@ func tag(body: Node, item: Dictionary, path: String) -> void:
+ 	body.set_meta("placeholder_pending",path.is_empty())
+ 	body.set_meta("resolved_path",path)
+ 	body.set_meta("fallback_greybox",item.fallback_greybox)
++	if PROCEDURAL_ROADSIDE_ROLES.has(item.asset_tag):
++		body.set_meta("procedural_only",true)
++		body.set_meta("procedural_role",PROCEDURAL_ROADSIDE_ROLES[item.asset_tag])
++		body.set_meta("reference_lead_only",true)
+ 	inventory[item.asset_tag] = path
+ 
+ 
+@@ -74,7 +92,7 @@ func create(item: Dictionary) -> Node3D:
+ 	body.add_child(visual)
+ 	if item.asset_tag.begins_with("npc."):
+ 		visual.rotation.y = PI
+-	var path: String = item.resolved if item.has("resolved") else lookup(item)
++	var path: String = "" if PROCEDURAL_ROADSIDE_ROLES.has(item.asset_tag) else (item.resolved if item.has("resolved") else lookup(item))
+ 	if path!="":
+ 		var model := (item.prefetched if item.has("prefetched") else load(path)) as PackedScene
+ 		if model:
+@@ -87,18 +105,27 @@ func create(item: Dictionary) -> Node3D:
+ 		preload("res://world/comanche.gd").new().dress(body,item.asset_tag)
+ 	elif path=="":
+ 		var mesh := MeshInstance3D.new()
+-		if not meshes.has(size):
+-			var box := BoxMesh.new()
+-			box.size = size
+-			meshes[size] = box
+-		mesh.mesh = meshes[size]
++		if PUMP_ART.matches(item,size,data.color):
++			if pump_shell_mesh==null:
++				pump_shell_mesh=PUMP_ART.build()
++			if not pump_shell_materials.has(data.color):
++				pump_shell_materials[data.color]=PUMP_ART.paint(Color(data.color))
++			mesh.mesh=pump_shell_mesh
++			mesh.material_override=pump_shell_materials[data.color]
++			body.set_meta("procedural_visual_variant","fuel_pump_shell_r002")
++		else:
++			if not meshes.has(size):
++				var box := BoxMesh.new()
++				box.size = size
++				meshes[size] = box
++			mesh.mesh = meshes[size]
++			if not materials.has(data.color):
++				var mat := StandardMaterial3D.new()
++				mat.albedo_color = Color(data.color)
++				mat.roughness = .93
++				materials[data.color] = mat
++			mesh.material_override = materials[data.color]
+ 		mesh.position.y = size.y*.5
+-		if not materials.has(data.color):
+-			var mat := StandardMaterial3D.new()
+-			mat.albedo_color = Color(data.color)
+-			mat.roughness = .93
+-			materials[data.color] = mat
+-		mesh.material_override = materials[data.color]
+ 		visual.add_child(mesh)
+ 		mesh.visibility_range_end = 900 if size.y>12 else 380
+ 		mesh.visibility_range_end_margin = 24
+@@ -106,6 +133,7 @@ func create(item: Dictionary) -> Node3D:
+ 		for part in visual.find_children("*","GeometryInstance3D",true,false):
+ 			part.visibility_range_end = 900 if size.y>12 else 380
+ 			part.visibility_range_end_margin = 24
++
+ 	if item.collision!="none":
+ 		var hit := CollisionShape3D.new()
+ 		if not shapes.has(size):
+diff --git a/src/world/landmarks.gd b/src/world/landmarks.gd
+index 2d1cf1f..4ac2fda 100644
+--- a/src/world/landmarks.gd
++++ b/src/world/landmarks.gd
+@@ -6,6 +6,7 @@ var terrain
+ var rng := RandomNumberGenerator.new()
+ var rejected := 0
+ var planted := 0
++var sign_rim_material: StandardMaterial3D
+ 
+ 
+ func _init(owner) -> void:
+@@ -14,7 +15,7 @@ func _init(owner) -> void:
+ 	terrain = zone.terrain
+ 
+ 
+-func box(root: Node3D, at: Vector3, size: Vector3, tint: String, solid := false) -> void:
++func box(root: Node3D, at: Vector3, size: Vector3, tint: String, solid := false) -> Node3D:
+ 	var item: Dictionary = zone.resolver.spec("prop.roadside_"+tint,size,Color(tint),"Roadside")
+ 	item.ls_tag = "LS-6858FE3896"
+ 	if tint in ["275a49","594639","776957"]:
+@@ -26,11 +27,52 @@ func box(root: Node3D, at: Vector3, size: Vector3, tint: String, solid := false)
+ 	var body: Node3D = zone.resolver.create(item)
+ 	body.position = at-Vector3.UP*size.y*.5
+ 	root.add_child(body)
++	return body
++
++
++# Keep exact face envelope, front plane and original material; add a shallow
++# desaturated metal rim instead of the original flat, unframed green box.
++func dress_sign_face(body: Node3D) -> void:
++	var visual := body.get_node_or_null("VisualRoot") as Node3D
++	if visual == null or visual.get_child_count()!=1:
++		return
++	var outer := visual.get_child(0) as MeshInstance3D
++	if outer == null or not outer.mesh is BoxMesh:
++		return
++	var original := outer.mesh as BoxMesh
++	if not original.size.is_equal_approx(Vector3(10,2.2,.22)):
++		return
++	var face_paint: Material = outer.material_override
++	if face_paint == null:
++		return
++	if sign_rim_material == null:
++		sign_rim_material=StandardMaterial3D.new()
++		sign_rim_material.albedo_color=Color("aca997")
++		sign_rim_material.metallic=.24
++		sign_rim_material.roughness=.79
++	# Two contiguous layers within the exact old AABB: rear z=-.11, front z=.11.
++	var rim := BoxMesh.new()
++	rim.size=Vector3(10,2.2,.212)
++	outer.name="SignRim"
++	outer.mesh=rim
++	outer.position.z=-.004
++	outer.material_override=sign_rim_material
++	var inset := BoxMesh.new()
++	inset.size=Vector3(9.78,1.98,.008)
++	var face := MeshInstance3D.new()
++	face.name="SignFaceInset"
++	face.mesh=inset
++	face.material_override=face_paint
++	face.position=Vector3(0,outer.position.y,.106)
++	face.visibility_range_end=outer.visibility_range_end
++	face.visibility_range_end_margin=outer.visibility_range_end_margin
++	visual.add_child(face)
+ 
+ 
+ func sign_at(root: Node3D, point: Vector3, text: String) -> void:
+ 	var panel := point+Vector3.UP*6.7
+-	box(root,panel,Vector3(10,2.2,.22),"275a49")
++	var face := box(root,panel,Vector3(10,2.2,.22),"275a49")
++	dress_sign_face(face)
+ 	for side in [-1,1]:
+ 		box(root,point+Vector3(8.8*side,3.5,0),Vector3(.21,7,.21),"594639")
+ 	box(root,panel-Vector3.BACK*.22,Vector3(18,.26,.2),"776957")
+diff --git a/src/world/procedural_pump_art.gd b/src/world/procedural_pump_art.gd
+new file mode 100644
+index 0000000..9189e1c
+--- /dev/null
++++ b/src/world/procedural_pump_art.gd
+@@ -0,0 +1,100 @@
++extends RefCounted
++
++const EXPECTED_SIZE := Vector3(.65,1.75,.5)
++const ALLOWED_COLORS := ["#ae3326","#d7ac63"]
++const TRIANGLES := 156
++const PALETTE = preload("res://world/procedural_pump_palette.gdshader")
++
++static func matches(item: Dictionary, size: Vector3, tint: String) -> bool:
++	return item.get("asset_tag","")=="prop.fuel_pump_row" and item.get("ls_tag","")=="LS-0FEAD66547" and size.is_equal_approx(EXPECTED_SIZE) and tint in ALLOWED_COLORS
++
++static func neutral(tint: Color) -> Color:
++	var linear:=tint.srgb_to_linear()
++	return Color(linear.r,linear.g,linear.b,0.0)
++
++static func accent_shade(shade: float) -> Color:
++	return Color(shade,shade,shade,1.0)
++
++static func paint(tint: Color) -> ShaderMaterial:
++	var m:=ShaderMaterial.new()
++	m.shader=PALETTE
++	m.set_shader_parameter("accent",tint)
++	return m
++
++# Source visual origin centered as the original BoxMesh; resolver unchanged y=size.y/2.
++static func ring(y: float, w: float, d: float, corner: float) -> PackedVector3Array:
++	var x:=w*.5
++	var z:=d*.5
++	var c:=minf(corner,minf(x,z)*.7)
++	var h:=y-EXPECTED_SIZE.y*.5
++	return PackedVector3Array([
++		Vector3(x-c,h,z),Vector3(-x+c,h,z),Vector3(-x,h,z-c),Vector3(-x,h,-z+c),
++		Vector3(-x+c,h,-z),Vector3(x-c,h,-z),Vector3(x,h,-z+c),Vector3(x,h,z-c)
++	])
++
++static func tri(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,color: Color) -> void:
++	st.set_color(color)
++	st.add_vertex(a)
++	st.set_color(color)
++	st.add_vertex(b)
++	st.set_color(color)
++	st.add_vertex(c)
++
++static func plate(st: SurfaceTool,side: float,cx: float,cy: float,width: float,height: float,depth: float,paint_color: Color) -> void:
++	var x0:=cx-width*.5
++	var x1:=cx+width*.5
++	var y0:=cy-height*.5-EXPECTED_SIZE.y*.5
++	var y1:=cy+height*.5-EXPECTED_SIZE.y*.5
++	var z:=depth*side
++	var a:=Vector3(x0,y0,z)
++	var b:=Vector3(x1,y0,z)
++	var c:=Vector3(x1,y1,z)
++	var d:=Vector3(x0,y1,z)
++	if side>0:
++		tri(st,a,c,b,paint_color)
++		tri(st,a,d,c,paint_color)
++	else:
++		tri(st,a,b,c,paint_color)
++		tri(st,a,c,d,paint_color)
++
++static func build() -> ArrayMesh:
++	var st:=SurfaceTool.new()
++	st.begin(Mesh.PRIMITIVE_TRIANGLES)
++	st.set_smooth_group(-1)
++	var steel:=neutral(Color("3c403b"))
++	var base:=neutral(Color("5d5a4e"))
++	var cream:=neutral(Color("c3b494"))
++	var glass:=neutral(Color("293c39"))
++	var ink:=neutral(Color("b6c6ac"))
++	var sections: Array[PackedVector3Array]=[
++		ring(0,.65,.50,.025),ring(.10,.65,.50,.025),
++		ring(.15,.60,.44,.032),ring(.31,.54,.39,.042),
++		ring(1.27,.54,.39,.045),ring(1.32,.57,.42,.045),
++		ring(1.66,.57,.42,.045),ring(1.715,.52,.40,.055),
++		ring(1.75,.47,.35,.07)
++	]
++	var bands: Array[Color]=[
++		steel,base,accent_shade(.76),accent_shade(.96),
++		accent_shade(.78),accent_shade(1),accent_shade(.94),base
++	]
++	for k in range(sections.size()-1):
++		var a:=sections[k]
++		var b:=sections[k+1]
++		for i in range(8):
++			var j:=(i+1)%8
++			tri(st,a[i],a[j],b[j],bands[k])
++			tri(st,a[i],b[j],b[i],bands[k])
++	var bottom:=sections[0]
++	var top:=sections[-1]
++	for i in range(1,7):
++		tri(st,bottom[0],bottom[i+1],bottom[i],steel)
++		tri(st,top[0],top[i],top[i+1],base)
++	# Four restrained fixed painted graphics on each face; no mechanism.
++	# All graphics lie under base depth bound ±.25, outside upper face z=.21.
++	for side: float in [-1.0,1.0]:
++		plate(st,side,0,1.49,.365,.245,.212,cream)
++		plate(st,side,0,1.515,.292,.142,.216,glass)
++		plate(st,side,0,1.53,.19,.014,.218,ink)
++		plate(st,side,0,1.437,.215,.023,.218,steel)
++	st.generate_normals()
++	return st.commit()
+diff --git a/src/world/procedural_pump_art.gd.uid b/src/world/procedural_pump_art.gd.uid
+new file mode 100644
+index 0000000..bf4d08e
+--- /dev/null
++++ b/src/world/procedural_pump_art.gd.uid
+@@ -0,0 +1 @@
++uid://dayk7y6vb0n
+diff --git a/src/world/procedural_pump_palette.gdshader b/src/world/procedural_pump_palette.gdshader
+new file mode 100644
+index 0000000..7ccc395
+--- /dev/null
++++ b/src/world/procedural_pump_palette.gdshader
+@@ -0,0 +1,9 @@
++shader_type spatial;
++render_mode cull_back;
++uniform vec4 accent : source_color = vec4(1.0);
++
++void fragment() {
++	ALBEDO = mix(COLOR.rgb, COLOR.rgb * accent.rgb, COLOR.a);
++	METALLIC = 0.12;
++	ROUGHNESS = 0.82;
++}
+diff --git a/src/world/procedural_pump_palette.gdshader.uid b/src/world/procedural_pump_palette.gdshader.uid
+new file mode 100644
+index 0000000..233f4cc
+--- /dev/null
++++ b/src/world/procedural_pump_palette.gdshader.uid
+@@ -0,0 +1 @@
++uid://dt8qlcuyku0eu
