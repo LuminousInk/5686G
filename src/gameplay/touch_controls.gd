@@ -53,10 +53,10 @@ func _ready() -> void:
 	layout()
 
 func current_mode() -> String:
+	if game.hp <= 0: return "dead"
 	if game.corridor.atlas.visible: return "atlas"
 	if game.overview.visible: return "overview"
 	if get_tree().paused: return "pause"
-	if game.hp <= 0: return "dead"
 	if game.car.bay.screen: return "bay"
 	if game.pad.tab >= 0: return "pad"
 	if game.armory.active: return "bench"
@@ -81,9 +81,42 @@ func cancel_touches() -> void:
 	fingers.clear()
 
 func _notification(what: int) -> void:
-	if enabled and what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+	if not enabled or not is_instance_valid(route): return
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		cancel_touches()
 		game.player.move(Vector2.ZERO)
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		cancel_touches()
+		game.player.move(Vector2.ZERO)
+		if game.hp <= 0:
+			dismiss_dead_panels()
+		else:
+			key(KEY_ESCAPE)
+
+
+# Death owns the recovery overlay regardless of the interrupted panel.
+# Close through the existing handlers before F9 can reach the input router.
+func dismiss_dead_panels() -> void:
+	cancel_touches()
+	game.player.move(Vector2.ZERO)
+	if game.corridor.atlas.visible: game.corridor.atlas.toggle()
+	if game.overview.visible: game.overview.toggle()
+	if game.car.bay.screen: game.car.bay.input_key(KEY_ESCAPE)
+	if game.pad.tab >= 0: game.pad.input_key(KEY_ESCAPE)
+	game.armory.active = false
+	game.ticket.close()
+	if game.yard.selected >= 0: game.yard.select(-1)
+	if get_tree().paused: game.player.set_paused(false)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func retry_dead() -> void:
+	dismiss_dead_panels()
+	# Same existing death-exit behavior as wasteland_vehicle.gd, if physics
+	# has not yet had a tick to perform it (for example after a paused atlas).
+	if game.car.driving:
+		game.car.leave(game.car.position+Vector3.UP*2)
+	key(KEY_F9)
 
 func _process(_dt: float) -> void:
 	if not enabled: return
@@ -228,6 +261,9 @@ func action(id: String, index: int) -> void:
 		"nextpiece": key(KEY_1+posmod(game.yard.selected+1,6))
 		"pause","resume","close": key(KEY_ESCAPE)
 		"save","load","openatlas":
+			if id=="load" and game.hp<=0:
+				retry_dead()
+				return
 			if mode=="pause": key(KEY_ESCAPE)
 			key(KEY_F5 if id=="save" else KEY_F9 if id=="load" else KEY_N)
 		"zoomin","zoomout": mouse_event(MOUSE_BUTTON_WHEEL_UP if id=="zoomin" else MOUSE_BUTTON_WHEEL_DOWN,true,map_pointer)
