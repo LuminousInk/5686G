@@ -46,13 +46,14 @@ func setup(profile) -> void:
 		code = code.replace("mix("+axis+", ground_level,",
 			"mix("+axis+", surveyed_height(v_vertex.xz"+offset+"),")
 	# Use terrain elevation for the alluvial lowlands, caliche and limestone bands.
-	var strata := Badlands.GROUND
+	var strata := Badlands.ground(profile)
 	# Shader coordinates are depot-local. Keep both washes registered to the terrain.
 	strata = strata.replace("__DIVIDE__",str(-6000.0-relief.depot.z))
 	for i in 2:
 		var center: Vector3 = relief.crossings[i]-relief.depot
 		strata = strata.replace("__SOUTH__" if i==0 else "__NORTH__","vec2(%f,%f)"%[center.x,center.z])
 	strata += Survey.streets(profile.urban)
+	strata += preload("res://world/pullout.gd").paint(profile)
 	shader.code = code.replace("// Repack final normal",strata+"// Repack final normal")
 	material.shader_override = shader
 	material.shader_override_enabled = true

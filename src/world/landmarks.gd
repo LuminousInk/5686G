@@ -6,12 +6,19 @@ var terrain
 var rng := RandomNumberGenerator.new()
 var rejected := 0
 var planted := 0
+var forecourts := {}
 
 
 func _init(owner) -> void:
 	zone = owner
 	roads = zone.roads
 	terrain = zone.terrain
+	for site in zone.stops:
+		var bin := floori(site.z/128.)
+		for i in range(bin-1,bin+2):
+			if not forecourts.has(i):
+				forecourts[i] = []
+			forecourts[i].append(Vector2(site.x,site.z))
 
 
 func box(root: Node3D, at: Vector3, size: Vector3, tint: String, solid := false) -> void:
@@ -54,7 +61,7 @@ func crossing(root: Node3D, point: Vector3) -> void:
 			var x := center+dx
 			var start := Vector3(x,level,zone.relief.channel(x,point))
 			var end := Vector3(x+4,level,zone.relief.channel(x+4,point))
-			var width := Vector3.BACK*22
+			var width := Vector3.BACK*(33 if point.z < -6000 else 22)
 			for v in [start-width,start+width,end-width,end-width,start+width,end+width]:
 				river.add_vertex(v)
 	river.generate_normals()
@@ -100,6 +107,9 @@ func build(root: Node3D, entry: Dictionary) -> void:
 
 
 func reserved(point: Vector3, margin: float) -> bool:
+	for stop in forecourts.get(floori(point.z/128.),[]):
+		if Vector2(point.x,point.z).distance_squared_to(stop)<pow(19+margin,2):
+			return true
 	var at := Vector2(point.x+zone.position.x,point.z+zone.position.z)
 	for site in zone.plan.sectors:
 		var radius := 205.0 if site.id in ["nukees","cota","wattz","dealey","poseidon"] else 97.0

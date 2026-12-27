@@ -51,16 +51,28 @@ static func streets(urban: Dictionary) -> String:
 		code += """
 		{
 			vec2 q = (pos-vec2(%f,%f))/vec2(%f,%f);
+			// Derivatives are undefined inside branches crossing a quadrant edge.
+			vec2 city_pixel = fwidth(q)*1017.;
 			if (min(q.x,q.y)>=0. && max(q.x,q.y)<=1.) {
 				float distance_m,blast=100.,fallout=5000.;
 				%s
 				vec2 street_uv = (q*1017.+vec2(%f,%f))/2048.;
-				float road = textureLod(city_grid,street_uv,0.).r;
-				float verge = smoothstep(.025,.58,road);
+				// The broad stroke follows a surveyed artery. Thin inferred block
+				// boundaries get a dusty trail, never a solid asphalt river crossing.
+				float map_lod = clamp(log2(max(1.,max(city_pixel.x,city_pixel.y))),0.,4.);
+				float road = textureLod(city_grid,street_uv,map_lod).r;
+				float apron_mask = textureLod(city_grid,street_uv,max(1.,map_lod)).r;
+				float grain_mask = (grit.b-.25)*.23+(clay.r-.28)*.18;
+				float verge = smoothstep(.27,.82,road*.59+apron_mask*.41+grain_mask);
+				float fringe = smoothstep(.018,.33,apron_mask)*(1.-verge);
+				float intact = (1.-smoothstep(.2,.91,wash))*(1.-smoothstep(.03,.17,slope));
 				vec2 metres = min(q,1.-q)*vec2(%f,%f);
 				float fade = smoothstep(22.,112.,min(metres.x,metres.y)+115.*(strata_mask-.5));
-				vec3 pavement = vec3(.043,.039,.033)*(.6+grit.g+seams*.3);
-				ALBEDO = mix(ALBEDO,pavement,verge*fade);
+				vec3 pavement = vec3(.043,.039,.033)*(.41+grit.g+.44*flakes);
+				vec3 shoulder = mix(vec3(.109,.084,.057),vec3(.223,.166,.105),seams);
+				ALBEDO = mix(ALBEDO,shoulder*(.55+.9*flakes),fringe*fade*intact*.76);
+				ALBEDO = mix(ALBEDO,pavement,verge*fade*intact);
+				ROUGHNESS = mix(ROUGHNESS,.68+.17*grit.g,verge*fade*intact);
 				float broken = 1.-smoothstep(.73,1.58,blast+grit.g*.26);
 				ALBEDO *= mix(1.,.115+.27*grit.r,broken);
 				float pit = blast+(seams-.5)*.31;

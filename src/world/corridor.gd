@@ -20,6 +20,8 @@ var cell := 999
 var last_tile_check := Vector3.INF
 var daylight: Sky3D
 var edges := StaticBody3D.new()
+var stops: Array = JSON.parse_string(FileAccess.get_file_as_string("res://world/waystops.json"))
+var wayside = preload("res://world/wayside.gd").new()
 var station := "temple"
 var active := false
 
@@ -29,6 +31,7 @@ func _ready() -> void:
 	plan = game.data("zones/i35_corridor")
 	relief = preload("res://world/relief.gd").new(plan)
 	position = -relief.depot
+	relief.prepare_pads(stops)
 	resolver = preload("res://world/asset_tag_resolver.gd").new(game.data("assets/archive_manifest"))
 	plan.sectors = game.data("zones/sector_index").sectors
 	add_child(sectors)
@@ -154,6 +157,7 @@ func refresh(at: Vector3) -> void:
 		last_tile_check = at
 		terrain.stream(at)
 	terrain.set_camera(get_viewport().get_camera_3d())
+	wayside.stream(self,at)
 	if cell==index:
 		return
 	cell = index
@@ -188,6 +192,7 @@ func refresh(at: Vector3) -> void:
 
 
 func shutdown() -> void:
+	wayside.clear()
 	for part in chunks.values():
 		part.queue_free()
 	chunks.clear()

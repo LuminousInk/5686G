@@ -63,3 +63,9 @@ CITY_PRINT=1 QA_DIR="$PWD/../prints" WORLD_VIEW=capitol,mission,stockyards,deale
   xvfb-run -a godot --fixed-fps 30 --path src --resolution 1920x1080 --audio-driver Dummy \
   --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- world
 ```
+
+## Precincts and highway frontages
+
+Thirteen fictional land-use zones follow the local street bearings. The Stockyards exchange and freight yards anchor the western approach to Dallas. New Austin has a banking core, market arcades and an eastern freight district. Waco pairs an exchange with a shipping district. San Antone separates its market, freight and exchange areas. The zone envelopes guide building choices within the existing street plan. They do not dictate a rectangular city boundary.
+
+The district plates in the [motor guide](MOTOR_GUIDE.md) use the same placement code as the game, including relocations around roadside sites. Their red marks denote ruins, independent of radioactive staining in the Metroplex. Regenerate them after changing the road survey, impact radii or parcel rules.

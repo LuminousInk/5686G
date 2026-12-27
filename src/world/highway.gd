@@ -8,6 +8,8 @@ var terrain_profile
 var bins := {}
 const BIN := 32.0
 var asphalt := StandardMaterial3D.new()
+var pavement: ShaderMaterial
+var stations := PackedFloat32Array()
 
 
 func build(points: Array, width: float, relief = null) -> void:
@@ -36,10 +38,13 @@ func build(points: Array, width: float, relief = null) -> void:
 	asphalt.roughness = .93
 	samples = curve.get_baked_points()
 	if relief:
+		stations.resize(samples.size())
 		for i in samples.size():
 			var point := samples[i]
 			point = drape(point)
 			samples[i] = point
+			if i>0:
+				stations[i] = stations[i-1]+samples[i-1].distance_to(point)
 			var key := Vector2i(floori(point.x/BIN),floori(point.z/BIN))
 			if not bins.has(key):
 				bins[key] = []
@@ -83,13 +88,17 @@ func drape(point: Vector3) -> Vector3:
 	return point
 
 
-func quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, paint: Color, faces: PackedVector3Array = PackedVector3Array(), solid := false) -> void:
+func quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, paint: Color, faces: PackedVector3Array = PackedVector3Array(), solid := false, lane := Vector4.ZERO) -> void:
 	var normal := (c-a).cross(b-a).normalized()
 	if normal.y<0:
 		normal = -normal
 	st.set_color(paint)
 	st.set_normal(normal)
-	for v in [a,b,c,c,b,d]:
+	var vertices := [a,b,c,c,b,d]
+	for k in 6:
+		var v: Vector3 = vertices[k]
+		if lane!=Vector4.ZERO:
+			st.set_uv(Vector2(lane.x if (k<2 or k==4) else lane.y,lane.z if (k==0 or k==2 or k==3) else lane.w))
 		st.add_vertex(v)
 		if solid:
 			faces.append(v)
@@ -97,6 +106,30 @@ func quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, paint
 
 func apron(st: SurfaceTool, a: Vector3, b: Vector3) -> void:
 	quad(st,a,b,a-Vector3.UP*.65,b-Vector3.UP*.65,Color("584b41"))
+
+
+# Non-colliding gravel feathers into the ground outside the existing Jolt deck.
+# The heights agree at shared sample indices even across independently loaded cells.
+func shoulder(edge: Vector3, outward: Vector3) -> Vector3:
+	var ground: float = terrain_profile.grade(edge.x,edge.z)
+	var bridge := smoothstep(.26,.65,edge.y-ground)
+	var width := lerpf(1.28,.018,bridge)
+	var outer := edge+outward*width
+	outer.y = lerpf(terrain_profile.grade(outer.x,outer.z)-.058,edge.y-.48,bridge)
+	return outer
+
+
+func road_finish() -> ShaderMaterial:
+	if not pavement:
+		pavement = ShaderMaterial.new()
+		pavement.shader = preload("res://world/pavement.gdshader")
+		pavement.set_shader_parameter("road_radius",half)
+		pavement.set_shader_parameter("wear",preload("res://world/materials/wash.png"))
+		pavement.set_shader_parameter("normal_tex",preload("res://rendering/materials/soil_normal.png"))
+		pavement.set_shader_parameter("flint",preload("res://rendering/materials/concrete_color.png"))
+		pavement.set_shader_parameter("chippings",preload("res://rendering/materials/concrete_normal.png"))
+		pavement.set_shader_parameter("earth",preload("res://rendering/materials/soil_color.png"))
+	return pavement
 
 
 func section(parent: Node3D, cell: int, span: float) -> void:
@@ -118,7 +151,9 @@ func section(parent: Node3D, cell: int, span: float) -> void:
 			var left_b := drape(b-next*.11)+lift
 			var right_a := drape(a+right*.11)+lift
 			var right_b := drape(b+next*.11)+lift
-			quad(st,left_a,left_b,right_a,right_b,Color("514d49"),faces,true)
+			var s := stations[i]
+			var end := stations[i+1]
+			quad(st,left_a,left_b,right_a,right_b,Color("514d49"),faces,true,Vector4(-.11,.11,s,end))
 			for side in [-1,1]:
 				var u := left_a if side<0 else right_a
 				var v := left_b if side<0 else right_b
@@ -131,13 +166,18 @@ func section(parent: Node3D, cell: int, span: float) -> void:
 						tint = Color("d9a53c")
 					elif j==cuts.size()-2 or (half>6 and j==5 and i%6<2):
 						tint = Color("ded4af")
+					var inner: float = cuts[j-1]*side
 					if side<0:
-						quad(st,r,t,u,v,tint,faces,true)
+						quad(st,r,t,u,v,tint,faces,true,Vector4(offset,inner,s,end))
 					else:
-						quad(st,u,v,r,t,tint,faces,true)
+						quad(st,u,v,r,t,tint,faces,true,Vector4(inner,offset,s,end))
 					u = r
 					v = t
-				apron(st,u,v)
+				var lip := half*float(side)
+				quad(st,u,v,shoulder(u,right*side),shoulder(v,next*side),Color("584b41"),
+					faces,false,Vector4(lip,lip+side*1.28,s,end))
+				quad(st,u,v,u-Vector3.UP*.65,v-Vector3.UP*.65,Color("584b41"),
+					faces,false,Vector4(lip,lip,s,end))
 		right = next
 	if faces.is_empty():
 		return
@@ -146,11 +186,7 @@ func section(parent: Node3D, cell: int, span: float) -> void:
 	parent.add_child(surface)
 	var strip := MeshInstance3D.new()
 	strip.mesh = st.commit()
-	var pavement := ShaderMaterial.new()
-	pavement.shader = preload("res://world/pavement.gdshader")
-	pavement.set_shader_parameter("wear",preload("res://world/materials/wash.png"))
-	pavement.set_shader_parameter("normal_tex",preload("res://rendering/materials/soil_normal.png"))
-	strip.material_override = pavement
+	strip.material_override = road_finish()
 	surface.add_child(strip)
 	var collider := CollisionShape3D.new()
 	var collision := ConcavePolygonShape3D.new()

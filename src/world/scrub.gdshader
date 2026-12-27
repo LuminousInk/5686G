@@ -2,7 +2,17 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D foliage : filter_linear_mipmap, repeat_disable;
 varying vec3 pos;
-void vertex(){pos=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
+void vertex(){
+	pos=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+	float tip=clamp(UV.y-step(1.5,UV.y)*2.,0.,1.);
+	float gust=sin(dot(pos.xz,vec2(.29,.17))-TIME*1.51);
+	float flutter=sin(dot(pos.xz,vec2(.93,.46))-TIME*3.8);
+	float bend=tip*tip*(.048+.044*gust+.017*flutter);
+	vec3 shift=vec3(bend,0.,bend*.38);
+	vec3 axis=vec3(dot(MODEL_MATRIX[0].xyz,MODEL_MATRIX[0].xyz),
+		dot(MODEL_MATRIX[1].xyz,MODEL_MATRIX[1].xyz),dot(MODEL_MATRIX[2].xyz,MODEL_MATRIX[2].xyz));
+	VERTEX+=(transpose(mat3(MODEL_MATRIX))*shift)/max(axis,vec3(.01));
+}
 float hash(float n){return fract(sin(n)*43758.5453);}
 void fragment(){
 	vec3 pigment=pow(COLOR.rgb,vec3(2.2));

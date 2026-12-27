@@ -1,6 +1,6 @@
 # Texas corridor atlas
 
-**N** pauses play and opens the regional map on foot or in the buggy. Scroll over a place to zoom, drag to move, hover for a name, press Home to fit and N or Escape to resume. **M** still opens the yard defense view. Cream dots mark Census places. Teal points locate selected real landmarks and the fictional depot. Pink tracks mark the railway. A red marker follows the player. Markers describe geography and do not promise a modeled building or a quest.
+**N** pauses play and opens the [illustrated motor guide](MOTOR_GUIDE.md) on foot or in the buggy. **P** swaps between the guide and shaded relief. Scroll over a place to zoom, drag to pan, hover for a name, press Home to fit and N or Escape to resume. Right-click an unlocked beacon to travel. **M** still opens the yard defense view. Cream dots mark Census places, teal points mark selected landmarks and pink tracks show railways. The red player marker follows your position. Red squares mark Red Rockets. Other roadside squares appear at 3× zoom. A map marker alone does not imply a quest or functioning shop.
 
 ## Coordinates
 

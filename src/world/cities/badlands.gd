@@ -36,38 +36,109 @@ const GROUND := """
 	float strata_mask = tx_relief(tx_turn(gps)*.014);
 	float seams = tx_relief(pos*.043+warp*2.);
 	float slope = 1.-abs(normalize(v_normal).y);
-	float height_band = v_vertex.y*.024+basin*1.35;
+	// Ecotone across the fault belt. The eastern flats accumulate darker
+	// Blackland loam. Exposed western shoulders retain chalkier substrate.
+	float prairie = smoothstep(-1280.,780.,gps.x-.095*gps.y+730.*(basin-.5));
 	float eroded = abs(tx_relief(gps*vec2(.005,.0095))-.515);
 	float drainage = 1.-smoothstep(.002,.045,eroded);
-	float frost = smoothstep(.58,.78,basin+.15*strata_mask);
 	float dist_m = length(CAMERA_POSITION_WORLD-v_vertex);
 	float near_mask = 1.-smoothstep(55.,290.,dist_m);
 	vec2 bent = pos+warp*3.;
 	vec3 grit = texture(_texture_array_albedo,vec3(bent*.215,3.)).rgb;
 	vec3 clay = texture(_texture_array_albedo,vec3(tx_turn(bent)*.063,3.)).rgb;
-	vec3 turf = texture(_texture_array_albedo,vec3(bent*.112,1.)).rgb;
-	vec3 stone = texture(_texture_array_albedo,vec3(tx_turn(bent)*.138,2.)).rgb;
 	float salt = smoothstep(.46,.74,seams+.2*strata_mask);
-	vec3 clay_pan = mix(vec3(.089,.042,.026),vec3(.239,.11,.055),strata_mask);
-	vec3 grass_pan = mix(vec3(.072,.067,.036),vec3(.265,.179,.079),basin);
-	vec3 soil = mix(clay_pan,grass_pan,smoothstep(.4,.61,seams*.39+basin*.61));
-	soil *= mix(.42+clay.g+grit.r,.62+turf.r*1.45,salt)*near_mask+(1.-near_mask);
-	float banks = .5+.5*sin(height_band*20.+strata_mask*7.);
-	vec3 shelf = mix(vec3(.221,.166,.104),vec3(.416,.338,.235),banks);
-	float breakline = smoothstep(.037,.135,slope+.03*seams);
-	float chalk = clamp(max(breakline,frost*.61)*(.54+salt*.65),0.,1.);
-	soil = mix(soil,shelf*mix(1.,.44+1.44*stone.g,near_mask),chalk);
+
+	// Break up the repeated field texture with a second cut at a different
+	// scale and bearing. Use fine grass and stone elevations at the margins.
+	vec3 turf = texture(_texture_array_albedo,vec3(bent*.112,1.)).rgb;
+	vec3 straw = texture(_texture_array_albedo,vec3(tx_turn(bent)*.193,1.)).rgb;
+	turf = mix(turf,straw,smoothstep(.30,.69,seams+.18*(clay.r-.28)));
+	vec2 earth_uv = bent*.157;
+	vec3 earth = texture(_texture_array_albedo,vec3(earth_uv,0.)).rgb;
+	vec2 earth_n = texture(_texture_array_normal,vec3(earth_uv,0.)).rg*2.-1.;
+	float flakes = clamp(.5+.73*(grit.b-.25)+.58*(clay.r-.28),0.,1.);
+	float grass_line = basin*.45+seams*.37+prairie*.13+.12*strata_mask;
+	float tuft = smoothstep(.39,.59,grass_line-slope*1.6+near_mask*(turf.g-.32)*.35);
+	vec3 clay_pan = mix(vec3(.105,.051,.034),vec3(.253,.137,.067),strata_mask);
+	clay_pan = mix(clay_pan,vec3(.083,.060,.042),.56*prairie*(1.-salt));
+	vec3 grass_pan = mix(vec3(.115,.097,.052),vec3(.291,.203,.092),basin);
+	vec3 earth_detail = earth*vec3(1.76,3.03,7.15);
+	clay_pan *= mix(vec3(1.),(.50+grit.r*.46+clay.g*.72)*mix(vec3(1.),earth_detail,.54),near_mask);
+	grass_pan *= mix(vec3(1.),.32+turf*vec3(1.95,2.1,5.35),near_mask);
+	vec3 soil = mix(clay_pan,grass_pan,tuft);
+
+	// Sedimentary beds of unequal thickness. Project the same Rock023
+	// pair on the two cliff axes only where the face starts to turn.
+	vec3 facing = normalize(v_normal);
+	vec3 side = pow(abs(facing),vec3(3.));
+	side /= max(dot(side,vec3(1.)),.001);
+	vec2 rock_uv = tx_turn(bent)*.138;
+	vec3 stone = texture(_texture_array_albedo,vec3(rock_uv,2.)).rgb;
+	vec2 rock_n = texture(_texture_array_normal,vec3(rock_uv,2.)).rg*2.-1.;
+	vec3 relief_n = vec3(.8*rock_n.x-.6*rock_n.y,0.,-.6*rock_n.x-.8*rock_n.y);
+	vec3 ledge = vec3(bent.x,-v_vertex.y+seams*.62,bent.y)*vec3(.107,.176,.113);
+	vec3 cut_x = dFdx(ledge);
+	vec3 cut_y = dFdy(ledge);
+	if (side.y<.99) {
+		vec2 flip = vec2(-sign(facing.x),1.);
+		vec2 turn_z = vec2(sign(facing.z),1.);
+		vec3 uv_x = vec3(ledge.zy*flip,2.);
+		vec3 uv_z = vec3(ledge.xy*turn_z,2.);
+		vec3 west = textureGrad(_texture_array_albedo,uv_x,cut_x.zy*flip,cut_y.zy*flip).rgb;
+		vec3 south = textureGrad(_texture_array_albedo,uv_z,cut_x.xy*turn_z,cut_y.xy*turn_z).rgb;
+		stone = stone*side.y+west*side.x+south*side.z;
+		vec2 nx = textureGrad(_texture_array_normal,uv_x,cut_x.zy*flip,cut_y.zy*flip).rg*2.-1.;
+		vec2 nz = textureGrad(_texture_array_normal,uv_z,cut_x.xy*turn_z,cut_y.xy*turn_z).rg*2.-1.;
+		relief_n = side.y*relief_n+side.x*vec3(0.,nx.y,nx.x*flip.x)+side.z*vec3(nz*turn_z,0.);
+	}
+	float layer = v_vertex.y*.35+basin*3.1+strata_mask*.89+seams*.38;
+	float beds = tx_noise(vec2(layer,4.1));
+	float joint_width = max(fwidth(layer),.018);
+	float ledge_line = 1.-smoothstep(.025,.065+joint_width,abs(fract(layer)-.5));
+	ledge_line *= 1.-smoothstep(.04,.35,joint_width);
+	vec3 shelf = mix(vec3(.193,.129,.081),vec3(.411,.344,.249),beds);
+	shelf *= (1.-.39*ledge_line)*mix(vec3(1.),.31+2.5*stone,near_mask);
+	float breakline = smoothstep(.025,.121,slope+.024*seams);
+	float rind = smoothstep(.60,.84,basin+.21*strata_mask-.073*prairie);
+	float chalk = max(breakline,rind*(.18+.56*salt));
+	chalk = smoothstep(.09,.88,chalk+near_mask*(stone.g-.27)*.77);
+	soil = mix(soil,shelf,chalk);
+
 	vec2 river = pos.y>__DIVIDE__ ? __SOUTH__ : __NORTH__;
 	float dx = pos.x-river.x;
 	float bed = abs(pos.y-river.y-sin(dx*.014)*42.-sin(dx*.039)*7.);
 	float wash = (1.-smoothstep(20.,48.,bed+seams*7.))*(1.-smoothstep(312.,440.,abs(dx)));
-	vec3 silt = mix(vec3(.055,.035,.022),vec3(.282,.193,.104),smoothstep(.25,.83,seams));
+	vec3 silt = mix(vec3(.058,.038,.024),vec3(.268,.177,.094),smoothstep(.22,.76,seams));
+	silt *= mix(1.,.52+flakes*.66+clay.g*.32,near_mask);
 	soil = mix(soil,silt,drainage*.64*(1.-breakline));
-	soil = mix(soil,silt*(.63+salt*.58),wash);
+	float gravel = smoothstep(.55,.76,flakes+.28*(stone.r-.27))*near_mask;
+	soil = mix(soil,mix(silt*(.63+salt*.58),shelf,gravel*.65),wash);
+
+	float damp = 0.;
+	__POOLS__
+	damp *= wash*(1.-smoothstep(14.,24.,bed));
 	float scorch = smoothstep(.59,.78,tx_relief(gps*.0091)+.22*seams);
-	ALBEDO = soil*(.73+.5*strata_mask)*(1.-.55*scorch);
-	ROUGHNESS = clamp(.92-.24*seams+.15*salt-.08*wash,.55,.99);
-	vec3 rock_n = texture(_texture_array_normal,vec3(tx_turn(bent)*.138,2.)).rgb*2.-1.;
-	normal_rough.xz = mix(normal_rough.xz,rock_n.xy,near_mask*chalk*.74);
-	normal_rough.xz += (grit.rb-.25)*.59*near_mask;
+	ALBEDO = soil*(.73+.5*strata_mask)*(1.-.55*scorch)*(1.-.47*damp);
+	ROUGHNESS = clamp(.92-.24*seams+.12*salt-.08*wash+.16*(flakes-.5)-.42*damp,.29,.99);
+	SPECULAR = .28+.20*damp;
+	// Transform the projected rock sample back to Terrain3D tangent space.
+	vec2 rock_xy = vec2(dot(TBN[0],relief_n),dot(TBN[1],relief_n));
+	float exposed = max(chalk,gravel*wash);
+	normal_rough.xz = mix(earth_n*(.53-.22*tuft),rock_xy*.78,exposed)*near_mask;
+	normal_rough.y = 1.;
 """
+
+
+# The same horizontal planes and pool lengths used by landmarks.crossing.
+# Damp silt fades out within 2.5 m of the waterline, preserving dry reaches.
+static func ground(profile) -> String:
+	var pools := ""
+	for center in profile.crossings:
+		for pool in profile.pools(center):
+			pools += """
+			damp = max(damp,(1.-smoothstep(%f,%f,abs(pos.x-(%f))))*
+				(1.-smoothstep(.13,2.5,v_vertex.y-(%f)+.23*(flakes-.5)))*
+				(1.-smoothstep(60.,85.,abs(pos.y-(%f)))));
+			""" % [pool.y,pool.y+10.,center.x-profile.depot.x+pool.x,
+				center.y+profile.WATER_Y-profile.depot.y,center.z-profile.depot.z]
+	return GROUND.replace("__POOLS__",pools)

@@ -13,9 +13,11 @@ const CENTRES := {
 const CROWNS := {Vector2i(-1003,-6330):133.,Vector2i(-1231,-6438):164.5,
 	Vector2i(-1368,-6299):112.,Vector2i(-1119,-6166):105.}
 const SLOTS := ["landmark.city_shell","landmark.city_ruin"]
+const PRECINCTS = preload("res://world/cities/precincts.gd")
 var roads := []
 var reserves := []
 var profile
+var stop_begin := 0
 
 
 func setup(world) -> void:
@@ -27,10 +29,14 @@ func setup(world) -> void:
 		var radius: int = {"dealey":183,"cota":232,"wattz":210,"robco":146,"stockyards":119,
 			"river_walk":120,"mission":118,"fort_hood":139,"capitol":178,"carswell":105}.get(site.id,92)
 		reserves.append(Vector3(site.xz[0],site.xz[1],radius))
+	stop_begin = reserves.size()
+	for stop in world.stops:
+		reserves.append(Vector3(stop.x-profile.depot.x,stop.z-profile.depot.z,34.))
 
 
-func reserved(p: Vector2) -> bool:
-	for site in reserves:
+func reserved(p: Vector2, include_stops := true) -> bool:
+	for i in range(reserves.size() if include_stops else stop_begin):
+		var site: Vector3 = reserves[i]
 		if p.distance_squared_to(Vector2(site.x,site.y))<site.z*site.z:
 			return true
 	var local := p+Vector2(profile.depot.x,profile.depot.z)
@@ -52,9 +58,11 @@ func generate(id: String, output: Dictionary, focus: Vector2) -> void:
 	var lots := []
 	var lattice := {}
 	var atlas: Dictionary = profile.urban[id]
+	var precincts := PRECINCTS.new()
+	precincts.setup(id,atlas)
 	for row in atlas.sites:
 		var p := Vector2(row[0],row[1])
-		if reserved(p):
+		if reserved(p,false):
 			continue
 		var rim := INF
 		for crater in atlas.impacts:
@@ -88,10 +96,33 @@ func generate(id: String, output: Dictionary, focus: Vector2) -> void:
 		lots[i][7] = id=="dfw" and i<lots.size()*7/10
 		lots[i][6] = minf(lots[i][6],210.)+rng.randf_range(0,460)
 	lots.sort_custom(func(a,b): return a[6]<b[6])
+	# Displace only affected sites, after sorting. A new road stop must not
+	# reroll an entire skyline or flip surviving tower and ruined lots.
+	var parcels := {}
+	for lot in lots:
+		index_site(parcels,Vector2(lot[0]))
+	for lot in lots:
+		var point := Vector2(lot[0])
+		if overlaps_stop(point):
+			relocate(id,lot,parcels,lattice,precincts)
 	var tiles := {}
 	for i in lots.size():
 		var lot: Array = lots[i]
 		lot[4] = i<lots.size()*7/10
+		precincts.zone_lot(lot)
+		if not CROWNS.has(lot[0]):
+			var size: Vector3 = lot[2]
+			match lot[8]:
+				"market":
+					size.y = minf(size.y,10.5+3.5*(lot[3]%3))
+				"freight":
+					size.y = minf(size.y,7.+3.5*(lot[3]%2))
+				"exchange":
+					size.y = minf(size.y,21.+3.5*(lot[3]%5))
+				"bank":
+					if size.y>24.:
+						size.y = snappedf(size.y*1.18,3.5)
+			lot[2] = size
 		var key := Vector2i((Vector2(lot[0])/185.).floor())
 		if not tiles.has(key):
 			tiles[key] = []
@@ -107,3 +138,59 @@ func generate(id: String, output: Dictionary, focus: Vector2) -> void:
 	output.queue = queue
 	output.tiles = tiles
 	output.total = lots.size()
+
+
+func overlaps_stop(p: Vector2) -> bool:
+	for i in range(stop_begin,reserves.size()):
+		var site: Vector3 = reserves[i]
+		if p.distance_squared_to(Vector2(site.x,site.y))<site.z*site.z:
+			return true
+	return false
+
+
+func index_site(index: Dictionary, p: Vector2) -> void:
+	var key := Vector2i((p/48.).floor())
+	if not index.has(key):
+		index[key] = []
+	index[key].append(p)
+
+
+func available(p: Vector2, index: Dictionary, gap: int) -> bool:
+	var key := Vector2i((p/48.).floor())
+	var nearest := INF
+	for i in range(-1,2):
+		for j in range(-1,2):
+			for other in index.get(key+Vector2i(i,j),[]):
+				nearest = minf(nearest,p.distance_squared_to(other))
+	return nearest>=gap*gap and nearest<48.*48.
+
+
+func relocate(id: String, lot: Array, parcels: Dictionary, lattice: Dictionary, precincts) -> void:
+	var gap := 19 if id=="dfw" else 22
+	var bounds: Rect2 = AREAS[id].grow(-16.)
+	var origin := Vector2(lot[0])
+	# Search outwards from the former address. Require a neighbour so an
+	# isolated meadow cannot acquire a stray warehouse or office tower.
+	for ring in range(2,49):
+		var n := ring*6
+		for j in n:
+			var delta := Vector2.from_angle(lot[5]+float(j)*TAU/n)*float(ring*11)
+			var p := (origin+delta).round()
+			if not bounds.has_point(p) or not available(p,parcels,gap):
+				continue
+			if reserved(p) or not precincts.buildable(p):
+				continue
+			var local := p+Vector2(profile.depot.x,profile.depot.z)
+			if id=="waco" and absf(local.x-profile.crossings[1].x)<448 and absf(local.y-profile.channel(local.x,profile.crossings[1]))<73:
+				continue
+			var clear := true
+			for crater in profile.urban[id].impacts:
+				if p.distance_to(Vector2(crater[0],crater[1]))<crater[2]+22:
+					clear = false
+					break
+			if clear:
+				lot[0] = Vector2i(p)
+				lot[1] = Vector3(p.x,profile.grade(local.x,local.y,lattice)-profile.depot.y,p.y)
+				index_site(parcels,p)
+				return
+	push_error("No safe frontage for %s at %s"%[id,origin])

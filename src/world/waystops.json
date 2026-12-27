@@ -1,0 +1,353 @@
+[
+	{
+		"caption": "RIVER WALK   /   SOUTH",
+		"kind": "board",
+		"rise": 0.29,
+		"route": "i35",
+		"x": 183.56,
+		"yaw": -1.9293,
+		"z": -513.88
+	},
+	{
+		"caption": "Alamo",
+		"kind": "rocket",
+		"rise": 1.48,
+		"route": "i35",
+		"x": 254.18,
+		"yaw": 1.0689,
+		"z": -749.58
+	},
+	{
+		"caption": "PECAN EXCHANGE",
+		"kind": "market",
+		"rise": 0.48,
+		"route": "i35",
+		"x": 776.86,
+		"yaw": -2.2873,
+		"z": -1399.52
+	},
+	{
+		"caption": "EDEN   /   KEEP WEST",
+		"kind": "board",
+		"rise": 0.25,
+		"route": "i35",
+		"x": 881.94,
+		"yaw": -1.9324,
+		"z": -1719.61
+	},
+	{
+		"caption": "SAN MARCOS SPRINGS",
+		"kind": "rest",
+		"rise": 0.32,
+		"route": "i35",
+		"x": 1103.88,
+		"yaw": -1.2461,
+		"z": -2804.73
+	},
+	{
+		"caption": "RANGERS   /   CAPITOL",
+		"kind": "board",
+		"rise": 1.02,
+		"route": "i35",
+		"x": 1049.54,
+		"yaw": 1.5918,
+		"z": -3218.71
+	},
+	{
+		"caption": "Congress",
+		"kind": "rocket",
+		"rise": 0.86,
+		"route": "i35",
+		"x": 1017.3,
+		"yaw": 1.6573,
+		"z": -3707.38
+	},
+	{
+		"caption": "LONE STAR SALVAGE",
+		"kind": "market",
+		"rise": 0.81,
+		"route": "i35",
+		"x": 1076.48,
+		"yaw": -1.639,
+		"z": -4354.4
+	},
+	{
+		"caption": "WATTZ   /   HIRING",
+		"kind": "board",
+		"rise": 0.88,
+		"route": "i35",
+		"x": 817.65,
+		"yaw": -1.1295,
+		"z": -4957.43
+	},
+	{
+		"caption": "CAVERN TRAIL",
+		"kind": "rest",
+		"rise": 0.39,
+		"route": "i35",
+		"x": 609.56,
+		"yaw": 1.631,
+		"z": -5395.07
+	},
+	{
+		"caption": "Salado",
+		"kind": "rocket",
+		"rise": 0.59,
+		"route": "i35",
+		"x": 614.72,
+		"yaw": -1.627,
+		"z": -6196.59
+	},
+	{
+		"caption": "BONEYARD   /   RAIL FREIGHT",
+		"kind": "board",
+		"rise": 0.45,
+		"route": "i35",
+		"x": 592.43,
+		"yaw": 1.1254,
+		"z": -6693.36
+	},
+	{
+		"caption": "BELTON BAIT",
+		"kind": "market",
+		"rise": 0.9,
+		"route": "i35",
+		"x": 1150.08,
+		"yaw": 1.3032,
+		"z": -7197.24
+	},
+	{
+		"caption": "TEMPLE MAIL RELAY",
+		"kind": "rest",
+		"rise": 0.26,
+		"route": "i35",
+		"x": 986.19,
+		"yaw": -1.0102,
+		"z": -7936.37
+	},
+	{
+		"caption": "BRAZOS   /   CHECKPOINT",
+		"kind": "board",
+		"rise": 0.38,
+		"route": "i35",
+		"x": 934.7,
+		"yaw": 1.4022,
+		"z": -8364.18
+	},
+	{
+		"caption": "Brazos",
+		"kind": "rocket",
+		"rise": 0.51,
+		"route": "i35",
+		"x": 907.25,
+		"yaw": 1.6788,
+		"z": -8777.25
+	},
+	{
+		"caption": "WACO IRON EXCHANGE",
+		"kind": "market",
+		"rise": 0.29,
+		"route": "i35",
+		"x": 927.13,
+		"yaw": -1.5026,
+		"z": -9515.43
+	},
+	{
+		"caption": "NUK-EE’S   /   NEXT EXIT",
+		"kind": "board",
+		"rise": 0.15,
+		"route": "i35",
+		"x": 653.82,
+		"yaw": -1.2395,
+		"z": -10084.9
+	},
+	{
+		"caption": "COTTON BELT",
+		"kind": "rest",
+		"rise": 0.21,
+		"route": "i35",
+		"x": 464.5,
+		"yaw": -0.9296,
+		"z": -10632.37
+	},
+	{
+		"caption": "Hillsboro",
+		"kind": "rocket",
+		"rise": 0.3,
+		"route": "i35",
+		"x": 367.65,
+		"yaw": 0.9393,
+		"z": -11314.93
+	},
+	{
+		"caption": "FORT WORTH   /   WEST",
+		"kind": "board",
+		"rise": 0.25,
+		"route": "i35",
+		"x": 526.52,
+		"yaw": -2.0674,
+		"z": -11475.25
+	},
+	{
+		"caption": "LAST CLEAN WATER",
+		"kind": "market",
+		"rise": 0.16,
+		"route": "i35",
+		"x": 614.96,
+		"yaw": -1.38,
+		"z": -12079.97
+	},
+	{
+		"caption": "STORM WATCH",
+		"kind": "rest",
+		"rise": 0.42,
+		"route": "i35",
+		"x": 383.21,
+		"yaw": -1.1246,
+		"z": -12683.66
+	},
+	{
+		"caption": "DALLAS   /   RAD ZONE",
+		"kind": "board",
+		"rise": 0.3,
+		"route": "i35",
+		"x": 307.69,
+		"yaw": 1.8473,
+		"z": -13045.01
+	},
+	{
+		"caption": "Trinity",
+		"kind": "rocket",
+		"rise": 0.32,
+		"route": "i35",
+		"x": 202.7,
+		"yaw": -1.1247,
+		"z": -13431.2
+	},
+	{
+		"caption": "CIRCUIT   /   RACE DAY",
+		"kind": "board",
+		"rise": 0.32,
+		"route": "sh130",
+		"x": 1360.97,
+		"yaw": 1.2883,
+		"z": -2583.14
+	},
+	{
+		"caption": "PIT CREW",
+		"kind": "rest",
+		"rise": 1.47,
+		"route": "sh130",
+		"x": 1519.26,
+		"yaw": -1.6831,
+		"z": -3237.74
+	},
+	{
+		"caption": "Blackland",
+		"kind": "rocket",
+		"rise": 0.52,
+		"route": "sh130",
+		"x": 1573.03,
+		"yaw": 1.5439,
+		"z": -4579.62
+	},
+	{
+		"caption": "TAYLOR PARTS",
+		"kind": "market",
+		"rise": 0.6,
+		"route": "sh130",
+		"x": 1597.26,
+		"yaw": -1.4283,
+		"z": -5204.83
+	},
+	{
+		"caption": "STOCKYARDS   /   AUCTION",
+		"kind": "board",
+		"rise": 0.33,
+		"route": "nw",
+		"x": -395.39,
+		"yaw": 2.4906,
+		"z": -11357.86
+	},
+	{
+		"caption": "CHISHOLM FEED",
+		"kind": "market",
+		"rise": 0.31,
+		"route": "nw",
+		"x": -844.15,
+		"yaw": -0.9711,
+		"z": -11851.5
+	},
+	{
+		"caption": "Stockyards",
+		"kind": "rocket",
+		"rise": 0.29,
+		"route": "nw",
+		"x": -1323.08,
+		"yaw": 2.0283,
+		"z": -12618.41
+	},
+	{
+		"caption": "DINOSAUR TRAIL",
+		"kind": "rest",
+		"rise": 0.44,
+		"route": "chalk",
+		"x": -716.23,
+		"yaw": 3.1157,
+		"z": -11197.27
+	},
+	{
+		"caption": "COMANCHE   /   KEEP OUT",
+		"kind": "board",
+		"rise": 0.69,
+		"route": "chalk",
+		"x": -1853.01,
+		"yaw": 0.1929,
+		"z": -11149.19
+	},
+	{
+		"caption": "POSEIDON   /   NIGHT SHIFT",
+		"kind": "board",
+		"rise": 0.48,
+		"route": "se",
+		"x": 1846.53,
+		"yaw": -0.774,
+		"z": -2096.69
+	},
+	{
+		"caption": "Oilfield",
+		"kind": "rocket",
+		"rise": 0.4,
+		"route": "se",
+		"x": 2114.55,
+		"yaw": -1.2086,
+		"z": -1650.58
+	},
+	{
+		"caption": "PIPELINE CAMP",
+		"kind": "rest",
+		"rise": 0.3,
+		"route": "se",
+		"x": 2337.03,
+		"yaw": -1.3608,
+		"z": -797.8
+	},
+	{
+		"caption": "CANYON DAM   /   DETOUR",
+		"kind": "board",
+		"rise": 1.29,
+		"route": "sw",
+		"x": 909.29,
+		"yaw": 1.2901,
+		"z": -1926.74
+	},
+	{
+		"caption": "GRUENE PRODUCE",
+		"kind": "market",
+		"rise": 0.8,
+		"route": "sw",
+		"x": 550.09,
+		"yaw": -0.663,
+		"z": -1669.89
+	}
+]

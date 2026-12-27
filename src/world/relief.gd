@@ -8,6 +8,8 @@ const STEP := 8
 const WATER_Y := -4.6
 var hills := FastNoiseLite.new()
 var route_nodes := {}
+var foundations := {}
+var pullouts: Array = []
 var grid := FileAccess.get_file_as_bytes("res://world/texas.bin")
 var depot: Vector3
 var urban: Dictionary
@@ -74,11 +76,35 @@ func land(x: float, z: float) -> float:
 # Offset along the old river and half-length of each remaining spring-fed pool.
 func pools(river: Vector3) -> Array[Vector2]:
 	if river.z < -6000:
-		return [Vector2(-156,58),Vector2(207,42)]
+		return [Vector2(-156,91),Vector2(207,64)]
 	return [Vector2(103,41)]
 
 
+# Level only the small construction pads before the terrain lattice is cached.
+# Keep the approach beyond the apron, the pavement and the rail bed untouched.
+func prepare_pads(stops:Array) -> void:
+	for site in stops:
+		if site.kind=="board":
+			continue
+		pullouts.append(site)
+		var center := Vector2(site.x,site.z)
+		var level := grade(center.x,center.y)
+		var grid := Vector2i((center/STEP).round())
+		for i in range(-3,4):
+			for j in range(-3,4):
+				var at := (grid+Vector2i(i,j))*STEP
+				var offset := (Vector2(at)-center).rotated(site.yaw).abs()
+				var fade := smoothstep(14,21,offset.x)
+				fade = maxf(fade,smoothstep(11.5,15.5,offset.y))
+				if fade<1:
+					foundations[at] = lerpf(level,ground(at.x,at.y),fade)
+	route_nodes.clear()
+
+
 func ground(x: float, z: float) -> float:
+	var node := Vector2i(x,z)
+	if foundations.has(node) and x==node.x and z==node.y:
+		return foundations[node]
 	var h := land(x,z)
 	var at := Vector2(x-depot.x,z-depot.z)
 	var key := Vector2i((at/256.).floor())
@@ -95,7 +121,7 @@ func ground(x: float, z: float) -> float:
 		var gravel := hills.get_noise_2d(x*9,z*9)
 		var bank := lerpf(river.y-3.8,river.y-.45,smoothstep(3,38,d))+gravel*.61
 		# The wider Brazos retains more water in its bends than the San Marcos.
-		var half_width := 20.0 if river == crossings[1] else 15.0
+		var half_width := 25.0 if river == crossings[1] else 15.0
 		for pool in pools(river):
 			var u := (x-river.x-pool.x)/pool.y
 			var v := (z-channel(x,river)-gravel*5)/half_width

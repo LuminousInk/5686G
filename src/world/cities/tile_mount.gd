@@ -12,6 +12,8 @@ var mesh := BoxMesh.new()
 var shapes: Dictionary[Vector3, BoxShape3D] = {}
 var bindings: Array[Dictionary] = []
 var fallback: Array[bool] = []
+var utility: Dictionary = {}
+var utility_cache: Dictionary = {}
 var district := ""
 var body: StaticBody3D
 var packet: Blocks.Packet
@@ -36,6 +38,13 @@ func setup(source: Resolver) -> void:
 				slot.resolved = ""
 		bindings.append(slot)
 		fallback.append(slot.resolved.is_empty())
+	if fallback[0]:
+		utility = Blocks.Front.bind(resolver)
+		if not utility.is_empty() and not utility.resolved.is_empty():
+			if ResourceLoader.load_threaded_request(utility.resolved,"PackedScene")!=OK:
+				utility.resolved = ""
+			else:
+				utility_cache = utility.duplicate()
 
 
 func discard() -> void:
@@ -59,6 +68,8 @@ func start(id: String, data: Blocks.Packet) -> void:
 	resolver.tag(body,spec,spec.resolved)
 	body.set_meta("irradiated",packet.hot)
 	body.set_meta("parcels",packet.parcels)
+	if not packet.sources.is_empty():
+		body.set_meta("parcel_sources",packet.sources)
 
 
 func place_collision() -> void:
@@ -89,14 +100,25 @@ func upload() -> void:
 
 
 func mount_model() -> bool:
-	var spec: Dictionary = bindings[int(packet.destroyed)]
+	var spec: Dictionary = utility_cache if packet.utility_model else bindings[int(packet.destroyed)]
 	if not spec.has("prefetched"):
 		var status := ResourceLoader.load_threaded_get_status(spec.resolved)
 		if status==ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			return false
 		spec.prefetched = ResourceLoader.load_threaded_get(spec.resolved) as PackedScene if status==ResourceLoader.THREAD_LOAD_LOADED else null
-	var item := spec.duplicate()
 	var address: String = packet.parcels.keys()[0]
+	if packet.utility_model:
+		var house: Dictionary = packet.sources[address]
+		var prefetched: PackedScene = spec.prefetched
+		if not prefetched:
+			house.resolved = ""
+		var instance := house.duplicate()
+		instance.prefetched = prefetched
+		var building: Node3D = resolver.create(instance)
+		building.transform = house.pose
+		body.add_child(building)
+		return true
+	var item := spec.duplicate()
 	item.instance_id = address
 	item.id = address
 	var size := packet.model_size

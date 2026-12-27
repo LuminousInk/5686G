@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lone Star • Texas motor guide</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#122726;color:#f8eac1;font:16px system-ui;display:grid;grid-template-columns:325px 1fr;height:100dvh;overflow:hidden}aside{background:#1b3737;display:flex;flex-direction:column;min-height:0;padding:20px;gap:12px}
+small{font:bold 12px monospace;text-transform:uppercase;letter-spacing:.12em;color:#f4b85f}h1{font:900 34px Georgia;margin:0}input,select,button{font:inherit;border:0;border-radius:3px;padding:10px;background:#f8eac1;color:#1b3737;min-width:0}button,select{cursor:pointer}
+#rows{overflow:auto;flex:1}#rows button{display:block;width:100%;background:none;color:#f8eac1;text-align:left;border-bottom:1px solid #46615c;font-weight:600}#rows small{display:block;margin-top:4px;font-size:10px}#rows button:hover,#rows button.active{background:#984029}
+main{position:relative;overflow:hidden;touch-action:none;cursor:grab}main:active{cursor:grabbing}#sheet{position:absolute;width:2020px;height:3480px;transform-origin:0 0;user-select:none}img{pointer-events:none;width:100%}
+nav{position:absolute;right:12px;top:12px;display:flex;gap:5px}nav button{font-weight:800;box-shadow:0 2px 6px #0005;min-width:40px}
+#pin{position:absolute;width:70px;height:70px;border:5px solid white;box-shadow:0 0 0 6px #bc4023,0 0 17px 9px #0008;border-radius:50%;pointer-events:none;translate:-50% -50%}
+footer{position:absolute;bottom:10px;left:50%;translate:-50% 0;background:#102626ee;color:#fff1c4;padding:10px 16px;border-radius:4px;text-align:center;font-size:14px;width:max-content;max-width:95%;pointer-events:none}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:170px 1fr}aside{padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px}h1{font-size:20px;grid-column:1/3}aside>small{display:none}#rows{grid-column:1/3;display:flex}#rows button{min-width:155px;font-size:13px;padding:5px}#rows small{font-size:9px}}
+</style>
+<aside><small>Texas &nbsp; / &nbsp; Interstate 35</small><h1>Lone Star</h1>
+<input id="query" type="search" placeholder="Find a stop…" aria-label="Search stops">
+<select id="kind" aria-label="Type of stop"><option value="">All 60 stops</option></select>
+<div id="rows"></div></aside>
+<main><div id="sheet"><img alt="Texas motor guide from San Antone to Dallas and Fort Worth" src="data:image/jpeg;base64,__ART__"><div hidden id="pin"></div></div>
+<nav><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button></nav>
+<footer id="info" aria-live="polite">Select a stop or map marker • Drag to pan</footer></main>
+<script>
+const sites=__SITES__, names={landmark:'Landmarks',rocket:'Red Rocket',market:'Trading posts',rest:'Rest areas',board:'Billboards'}
+const $=id=>document.getElementById(id),m=document.querySelector('main'),sheet=$('sheet'),pin=$('pin')
+let x=0,y=0,z=1,chosen=null,drag=null
+const fit=()=>Math.min(m.clientWidth/2020,m.clientHeight/3480)
+function draw(){
+ x=Math.min(m.clientWidth*.85,Math.max(m.clientWidth*.15-2020*z,x))
+ y=Math.min(m.clientHeight*.85,Math.max(m.clientHeight*.15-3480*z,y))
+ sheet.style.transform='translate('+x+'px,'+y+'px) scale('+z+')'
+}
+function focus(a,b,scale){z=scale;x=m.clientWidth/2-a*z;y=m.clientHeight/2-b*z;draw()}
+function home(){focus(1010,1740,fit());chosen=null;pin.hidden=true;$('info').textContent='Select a stop or map marker • Drag to pan';list()}
+function zoom(f,a=m.clientWidth/2,b=m.clientHeight/2){let s=Math.max(fit(),Math.min(3,z*f));x=a-(a-x)*s/z;y=b-(b-y)*s/z;z=s;draw()}
+function title(t){return (t[2]==='rocket'?'Red Rocket · ':t[9]?t[9]+' · ':'')+t[3]}
+function select(t){
+ chosen=t;focus(t[0],t[1],Math.min(1.6,Math.max(.75,m.clientWidth/760)))
+ pin.style.left=t[0]+'px';pin.style.top=t[1]+'px';pin.hidden=false
+ $('info').textContent=title(t)+'  •  '+t[4]+'  /  X '+t[5]+'   Z '+t[6]+' m'
+ list()
+}
+for(let [k,v] of Object.entries(names))$('kind').add(new Option(v+' ('+sites.filter(t=>t[2]===k).length+')',k))
+function list(){
+ let scroll=$('rows').scrollTop,left=$('rows').scrollLeft
+ $('rows').replaceChildren()
+ for(let t of [...sites].sort((a,b)=>a[1]-b[1])){
+ if(($('kind').value&&$('kind').value!==t[2])||!(title(t)+' '+t[4]+' '+names[t[2]]).toLowerCase().includes($('query').value.trim().toLowerCase()))continue
+ let b=document.createElement('button');b.textContent=title(t);let small=document.createElement('small');small.textContent=t[4];b.append(small)
+ b.onclick=()=>select(t);b.className=t===chosen?'active':'';$('rows').append(b)}
+ if(!$('rows').children.length)$('rows').textContent='No stops match.'
+ $('rows').scrollTop=scroll;$('rows').scrollLeft=left
+}
+$('kind').onchange=$('query').oninput=list
+$('plus').onclick=()=>zoom(1.5);$('minus').onclick=()=>zoom(1/1.5);$('fit').onclick=home
+m.onwheel=e=>{e.preventDefault();let r=m.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0016),e.clientX-r.left,e.clientY-r.top)}
+m.onpointerdown=e=>{if(e.target.closest('nav'))return;m.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,x,y]}
+m.onpointermove=e=>{if(!drag)return;x=drag[2]+e.clientX-drag[0];y=drag[3]+e.clientY-drag[1];draw()}
+m.onpointerup=e=>{if(!drag)return;let was=drag;drag=null;if(Math.hypot(e.clientX-was[0],e.clientY-was[1])>6)return
+ let r=sheet.getBoundingClientRect(),u=(e.clientX-r.left)/z,v=(e.clientY-r.top)/z,best=Math.max(24,12/z),hit
+ for(let t of sites){let d=Math.hypot(u-t[0],v-t[1]);if(d<best){hit=t;best=d}
+ if(t[9]&&Math.abs(u-t[7])<209&&Math.abs(v-t[8])<114){hit=t;break}}
+ if(hit)select(hit)}
+m.onpointercancel=()=>drag=null
+window.onresize=()=>chosen?select(chosen):home();home()
+</script></html>

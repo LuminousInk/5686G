@@ -111,6 +111,7 @@ func run() -> void:
 	await power_defense(game)
 	await preload("res://tests/highway_drive.gd").run(game,check)
 	var w = game.corridor
+	check(await preload("res://tests/wayside_trip.gd").run(w),"Waysides | visit all stops, verify ground and clearance, unload")
 	preload("res://tests/world_sector.gd").backbone(w,check)
 	await preload("res://tests/world_sector.gd").regions(w,check)
 	check(await preload("res://tests/city_tour.gd").run(w),"City tour | stream four districts, collision, bindings, 70 percent ruins and unload")

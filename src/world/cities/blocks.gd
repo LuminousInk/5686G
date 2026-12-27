@@ -3,7 +3,9 @@ extends RefCounted
 # A single instance belongs to one district worker. No nodes, scene-tree
 # lookups, physical shapes or rendering resources are created in this job.
 const Plan = preload("res://world/cities/plan.gd")
+const Front = preload("res://world/cities/streetfront.gd")
 const MAX_LOTS := 8
+const MAX_SHAPES := 24
 const TILES_PER_JOB := 16
 
 
@@ -17,6 +19,8 @@ class Packet:
 	var sizes := PackedVector3Array()
 	var buffer := PackedFloat32Array()
 	var bounds := AABB()
+	var sources: Dictionary[String, Dictionary] = {}
+	var utility_model := false
 	var model_yaw := 0.0
 	var model_size := Vector3.ONE
 
@@ -35,6 +39,7 @@ var id: String
 var focus: Vector2
 var layout: Plan
 var fallback: Array[bool] = []
+var utility: Dictionary = {}
 var total := 0
 var queue: Array = []
 var tiles: Dictionary = {}
@@ -72,7 +77,14 @@ func bake(key: Vector2i, lots: Array, destroyed: bool) -> void:
 	for lot: Array in lots:
 		if lot[4]!=destroyed:
 			continue
-		if packet==null or not proxy or packet.parcels.size()>=MAX_LOTS:
+		var district: String = lot[8]
+		var works: bool = proxy and not destroyed and district=="freight" and not utility.is_empty() and lot[3]%3!=0
+		var arcade: bool = proxy and not destroyed and district in ["market","exchange"] and lot[2].y>=7. and lot[3]%4!=0
+		var model: bool = not proxy or (works and not utility.resolved.is_empty())
+		var shapes := 5 if arcade else (3 if destroyed else 1)
+		# Isolate optional scene instances. Arcades use five colliders and
+		# cannot exceed the same attachment ceiling as the standard shells.
+		if packet==null or model or packet.utility_model or packet.parcels.size()>=MAX_LOTS or packet.sizes.size()+shapes>MAX_SHAPES:
 			packet = Packet.new()
 			packet.label = "%s_%d_%d_%d"%[id,key.x,key.y,int(destroyed)]
 			if chunk:
@@ -91,7 +103,12 @@ func bake(key: Vector2i, lots: Array, destroyed: bool) -> void:
 			packet.model_yaw = -lot[5]
 			packet.model_size = lot[2]
 			continue
-		shell(packet,packet,pivot,lot[2],lot[3],destroyed)
+		if works:
+			Front.utility(self,packet,pivot,lot[9],address)
+		elif arcade:
+			Front.arcade(self,packet,pivot,lot[2],lot[9],district)
+		else:
+			shell(packet,packet,pivot,lot[2],lot[3],destroyed)
 		if not destroyed and Plan.CROWNS.has(lot[0]):
 			spire(packet,pivot,lot[2],lot[0].x)
 

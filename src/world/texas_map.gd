@@ -15,6 +15,7 @@ var drag := false
 var selected: Array = []
 var routes: Array[PackedVector2Array]
 var relief: Texture2D
+var printed := true
 var previous_mouse: int
 var pointer := Vector2.ZERO
 
@@ -36,9 +37,13 @@ func setup(owner_world) -> void:
 		routes.append(route)
 
 
+func set_sheet() -> void:
+	relief = load("res://world/roadbook.webp" if printed else "res://world/texas.png")
+
+
 func toggle() -> void:
 	if not visible:
-		relief = load("res://world/texas.png")
+		set_sheet()
 		previous_mouse = Input.mouse_mode
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		world.game.player.move(Vector2.ZERO)
@@ -64,6 +69,9 @@ func handle(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed:
 		if event.physical_keycode in [KEY_N,KEY_ESCAPE]:
 			toggle()
+		elif event.physical_keycode==KEY_P and not event.echo:
+			printed = not printed
+			set_sheet()
 		elif event.physical_keycode==KEY_HOME:
 			zoom = 1
 			center = VIEW.get_center()
@@ -98,7 +106,7 @@ func label(point: Vector2, text: String, tint := CREAM, height := 16) -> void:
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),INK)
 	draw_texture_rect(relief,Rect2(project(VIEW.position),VIEW.size*ratio()),false)
-	for i in routes.size():
+	for i in (0 if printed and zoom<4 else routes.size()):
 		draw_set_transform(project(Vector2.ZERO),0,Vector2.ONE*ratio())
 		draw_polyline(routes[i],INK,5/ratio(),true)
 		draw_polyline(routes[i],[GOLD,MINT,GOLD,Color("ff9fa1"),Color("ff9fa1")][i] if i<5 else GOLD,2.6/ratio(),true)
@@ -113,6 +121,8 @@ func _draw() -> void:
 				continue
 			var major: bool = row[0] in HUBS
 			var landmark: bool = group=="poi"
+			if printed and zoom<5 and not major and not landmark:
+				continue
 			var radius: float = 5 if major else (4 if landmark else 1.7)
 			var tint := MINT if landmark else CREAM
 			draw_circle(pos,radius+1.4,INK)
@@ -122,6 +132,20 @@ func _draw() -> void:
 				closest = pos.distance_to(pointer)
 			if major or zoom>=18 or (landmark and zoom>=7):
 				labels.append([pos,row[0],tint])
+	for site in world.stops:
+		var pt := project(Vector2(site.x,site.z))
+		if not Rect2(Vector2.ZERO,size).has_point(pt):
+			continue
+		var title: String = world.wayside.name_of(site)
+		var color: Color = {"board":CREAM,"rest":MINT,"rocket":Color("ff643d"),"market":GOLD}[site.kind]
+		if zoom>=3 or site.kind=="rocket":
+			draw_rect(Rect2(pt-Vector2(5,5),Vector2(10,10)),INK)
+			draw_rect(Rect2(pt-Vector2(3,3),Vector2(6,6)),color)
+			if pt.distance_to(pointer)<closest:
+				selected = [title,world.wayside.NAMES[site.kind]]
+				closest = pt.distance_to(pointer)
+			if zoom>=8:
+				labels.push_front([pt,title,color])
 	var used: Array[Rect2] = []
 	for item in labels:
 		var rect := Rect2(item[0]+Vector2(8,-14),Vector2(item[1].length()*9+10,20))
@@ -140,11 +164,14 @@ func _draw() -> void:
 	var here := project(Vector2(player.x,player.z))
 	draw_circle(here,10,INK)
 	draw_circle(here,7,Color("ff6446"))
-	label(Vector2(24,40),"TEXAS   /   I-35",GOLD,23)
+	label(Vector2(24,40),"LONE STAR   /   ROAD GUIDE" if printed else "TEXAS   /   RELIEF",GOLD,23)
 	label(Vector2(24,69),"I-35   •   SH-130 in teal")
 	label(Vector2(24,95),"Cities and towns",CREAM)
 	label(Vector2(24,120),"Points of interest",MINT)
 	label(Vector2(24,145),"Temple rail lines",Color("ff9fa1"))
+	label(Vector2(24,223),"P   Switch map style")
+	label(Vector2(24,248),"Red squares   /   Red Rocket",Color("ff855c"))
+	label(Vector2(24,273),"Zoom for markets, rest stops and signs")
 	label(Vector2(24,170),"Your location",Color("ff8069"))
 	label(Vector2(24,195),"Gold rings   /   Right click to travel",GOLD)
 	label(Vector2(24,size.y-51),"Scroll to zoom   /   Drag to pan   /   Hover for names")

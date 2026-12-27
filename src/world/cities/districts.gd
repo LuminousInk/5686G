@@ -47,6 +47,7 @@ func request(at: Vector3) -> void:
 				source.worker.layout = layout
 				source.worker.focus = p
 				source.worker.fallback = kit.fallback.duplicate()
+				source.worker.utility = kit.utility.duplicate(true)
 				source.task = WorkerThreadPool.add_task(source.worker.survey)
 				jobs[id] = source
 		elif not bounds.grow(710).has_point(p):

@@ -46,3 +46,5 @@ Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) an
 | Live three-lane map | `src/gameplay/yard_map.gd`, `artifacts/yard/defense_map.png`, `src/tests/defense_checks.gd` |
 
 [City footprints, Census sources, atlas and aerial capture](docs/CITY_SURVEY.md)
+
+- [Lone Star motor guide](docs/MOTOR_GUIDE.md) — illustrated atlas, survey, archive-backed roadside kit and printable district plans.
