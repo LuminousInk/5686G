@@ -1,0 +1,112 @@
+--- a/src/gameplay/persistence.gd
++++ b/src/gameplay/persistence.gd
+@@ -122,20 +122,6 @@
+ 		if yard.site(row.building_id,point,true)!="":
+ 			return false
+ 		sites[point] = row
+-	if not yard.grid.valid(state.wires,sites):
+-		return false
+-	# Everything is validated before replacing live state.
+-	game.ticket.close()
+-	game.pad.tab = -1
+-	game.ticket.quest = quest
+-	game.ticket.pilot.visible = quest.flags.has("pilot_light_resolved")
+-	game.ticket.merchant = merchant
+-	game.bag = bag
+-	game.progress = progress
+-	deltas.sectors = state.sector_deltas.duplicate(true)
+-	deltas.parked_sector = ""
+-	game.corridor.sectors.clear()
+-	game.corridor.encounters.reset()
+ 	# Old depot saves already used yard-local coordinates. Preserve distant locations.
+ 	var origin: Vector3 = game.corridor.position
+ 	for pose_data in [state.pose,state.vehicle.pose if state.vehicle else null]:
+@@ -156,6 +142,20 @@
+ 			pose_data[1] += game.corridor.relief.grade(x,z)
+ 		pose_data[0] += origin.x
+ 		pose_data[2] += origin.z
++	if not yard.saved_car_clear(state.vehicle,sites) or not yard.grid.valid(state.wires,sites):
++		return false
++	# Everything is validated before replacing live state.
++	game.ticket.close()
++	game.pad.tab = -1
++	game.ticket.quest = quest
++	game.ticket.pilot.visible = quest.flags.has("pilot_light_resolved")
++	game.ticket.merchant = merchant
++	game.bag = bag
++	game.progress = progress
++	deltas.sectors = state.sector_deltas.duplicate(true)
++	deltas.parked_sector = ""
++	game.corridor.sectors.clear()
++	game.corridor.encounters.reset()
+ 	game.car.bay.restore(state.vehicle)
+ 	deltas.index_globals(doc.buildings,state.looted,nearest(game.car.position),game.car.bay.snapshot().pose)
+ 	game.bag.capacity = progress.bonus("capacity")
+--- a/src/gameplay/settlement.gd
++++ b/src/gameplay/settlement.gd
+@@ -75,6 +75,8 @@
+ 		return "Breach reserved"
+ 	var omitted: Array[RID] = []
+ 	if restoring:
++		# The live buggy will move to its saved pose after validation.
++		omitted.append(game.car.get_rid())
+ 		for old in placed.values():
+ 			omitted.append(old.get_rid())
+ 	var samples := [point]
+@@ -98,8 +100,6 @@
+ 	if restoring:
+ 		var excluded: Array[RID] = omitted
+ 		excluded.append(game.player.get_rid())
+-		if id=="boxcar_gate":
+-			excluded.append(game.car.get_rid())
+ 		for enemy in game.targets:
+ 			excluded.append(enemy.get_rid())
+ 		query.exclude = excluded
+@@ -108,6 +108,47 @@
+ 	if not restoring and not game.bag.accepts(cost(id)):
+ 		return "Insufficient materials"
+ 	return ""
++
++
++# Validate the prospective ordinary-piece boxes against the saved chassis, not
++# against the transient live buggy. Boxcar passage policy stays unchanged.
++func saved_car_clear(vehicle, sites: Dictionary) -> bool:
++	var car = game.car
++	var hull := car.get_child(0) as CollisionShape3D
++	if hull==null or not hull.shape is BoxShape3D:
++		return false
++	var pose: Array = vehicle.pose if vehicle else [car.HOME.x,car.HOME.y,car.HOME.z,0,0,0]
++	var body := Transform3D(Basis.from_euler(Vector3(pose[3],pose[4],pose[5]),car.rotation_order),Vector3(pose[0],pose[1],pose[2]))
++	var chassis := body*hull.transform
++	var half: Vector3 = hull.shape.size*.5
++	for point in sites:
++		var id: String = sites[point].building_id
++		if id=="boxcar_gate":
++			continue
++		var size := size_of(id)
++		if boxes_overlap(chassis,half,point+Vector3.UP*size.y*.5,size*.5):
++			return false
++	return true
++
++
++# Separating-axis test for a rotated chassis and the actual axis-aligned
++# construction collider. Allow 2 mm contact error for the saved .001 m/.0001 rad quantization.
++static func boxes_overlap(chassis: Transform3D, half: Vector3, center: Vector3, other: Vector3) -> bool:
++	var world := [Vector3.RIGHT,Vector3.UP,Vector3.BACK]
++	var local := [chassis.basis.x,chassis.basis.y,chassis.basis.z]
++	var axes := world+local
++	for a in world:
++		for b in local:
++			axes.append(a.cross(b))
++	for axis in axes:
++		if axis.length_squared()<1e-10:
++			continue
++		var n: Vector3 = axis.normalized()
++		var r1 := absf(n.dot(local[0]))*half.x+absf(n.dot(local[1]))*half.y+absf(n.dot(local[2]))*half.z
++		var r2 := absf(n.x)*other.x+absf(n.y)*other.y+absf(n.z)*other.z
++		if absf(n.dot(center-chassis.origin))>=r1+r2-.002:
++			return false
++	return true
+ 
+ 
+ func place(id: String, point: Vector3) -> bool:
