@@ -1,0 +1,5 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="PackedScene" path="res://assets/characters/ortnok/Ortnok-Medium-Source-CombatSamples.glb" id="1"]
+[node name="LicensedOrtnokCandidate" type="Node3D"]
+metadata/ortnok_motion_contract = 1
+[node name="SourceModel" parent="." instance=ExtResource("1")]
