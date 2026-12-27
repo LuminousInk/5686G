@@ -79,3 +79,8 @@
 - bec729a. Fitted the salvaged body and four rolling wheels, terminal and weapon bench. Made long film recordings resumable.
 - Booted Godot 4.6. Pack and original ZIP modes retained all 38,652 car faces, four wheel contacts and the same ride height.
 - Original art stays available for missing files. ZIP imports can warn about specular conversion. Existing exit warnings remain.
+
+## Depot crew and supplies
+- 4193087. Fitted an 18-joint suit, webbing, packs and sidearms to ambush actors. Added a porter, locker, bunk and field crates.
+- Import and boot passed. Three live actors mapped all 18 joints from both ZIP and pack. Reviewed the opening scene in Godot.
+- Kept the lighting reference for fallback and preserved loot and save IDs. Existing shutdown warnings remain.
