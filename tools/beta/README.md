@@ -56,6 +56,8 @@ the first four pays 10 caps and 10 XP, and the fifth pays 60 of each. The
 last one can be found at any station. Existing saves can start the route
 without migration. Saving on foot is manual.
 
+- N opens the atlas. P switches between the illustrated guide and relief.
+- F8 opens Claude’s weapon feel controls.
 - F1 opens the travel desk. A star marks each recovered dispatch.
 - F2 cycles tracking. Use the job setting to locate a nearby unread dispatch.
 - E reads a case. F3 opens the journal on foot. Use the arrow keys to browse

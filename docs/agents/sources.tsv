@@ -91,7 +91,7 @@ dot/w6-gameplay-fixes	f74f297b44c395526d3cb7c881f999a0b8e4fc27	22	feature/world-
 dot/w6-gameplay-only-review	1b93d4dd74e51e03b801ce3044cbbe811893d4c4	28	feature/world-locations-map	ported	364ae16	Record authored-bound review and actual player plus vehicle native proof
 dot/w6-integrated-render-proof	c78030974f966019f0b5f0718371b845871c5eb1			reference		Run one pinned W6 FPS21 fallback renderer proof on public standard runner
 dot/w6-reliability-review	09a772154c2a463deea777573a848a1c334c316b	18	feature/world-locations-map	reference		Package native-verified W6 reliability fixes for owner review
-dot/w6-ticket-advice	2daa73e9ceaba6b71bd12dc9181961cfec9cf95a	19	feature/world-locations-map	reference		Add verified Ticket advice for six-resource salvage sites
+dot/w6-ticket-advice	2daa73e9ceaba6b71bd12dc9181961cfec9cf95a	19	feature/world-locations-map	ancestor		Add verified Ticket advice for six-resource salvage sites
 dot/w6-world-data-review	9e55e813a415c87594ac05bfb1f47f009f486d93	20	feature/world-locations-map	reference		Package verified W6 world intake and Boneyard spawn correction
 dot/world-asset-intake	9c29bf59e27b27348b3019e173d6aa6a9cd63893	15	feature/world-locations-map	ancestor		Prepare first verified CC0 world prop intake with measured fallback envelopes
 dot/world-intake-safety	e94bb4985edf4d49bb968c3b0f8fee616c07db53	16	dot/world-asset-intake	ancestor		Validate circuit-board intake and reject mixed shared asset tags

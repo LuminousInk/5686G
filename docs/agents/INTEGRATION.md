@@ -10,13 +10,13 @@ Use the checked-out game. The original default branch at 0162d7c had no files. T
 | Game | Claude 9d1a363 integrated in 5abf94d | Preserve A0 sidearm when an authored viewmodel is absent. Keep its cached audio and apply Claude pitch and gain. |
 | World | f3a1e19 over A0 | Four city plans, 39 roadside sites and map. The physical stops have no merchant or fuel service. |
 | Dot reliability | PR 28 patch series in 364ae16, defense stagger and vehicle cover in c31d260 | Reconciled compact map layout with both map styles. Regression scenarios live with runtime tests. |
-| Story and data | Dot PR 25 and inherited narrative, audio, zones and RPG data | Keep current save schema and encounter IDs. Older wave catalogs are alternatives. |
+| Story and data | Dot PRs 19 and 25 and inherited narrative, audio, zones and RPG data | Keep current save schema and encounter IDs. Older wave catalogs are alternatives. |
 | Assets | Dot pipeline, intake safety, reference catalog, debug kit and relay. Claude df765ea builder scripts copied in b93845c | Offline tools require their own inputs. A catalog entry is no proof of a mounted model or redistribution rights. |
 | Mobile | Dot review documents, R5 through R7 handoffs, manifest validator and release profiles under tools/beta | Review patches describe other source layouts. Do not apply them wholesale to src. |
 
 ## Find another implementation
 
-[sources.tsv](sources.tsv) holds all 107 original branch tips and 28 then-open PRs. Status counts are by branch, including aliases. An ancestor has history in this tree, possibly with later edits. A port includes selected changes only. A reference remains isolated at its pinned SHA. Two unrelated heads are from the earlier Cuby project.
+[sources.tsv](sources.tsv) holds all 107 original branch tips and 28 then-open PRs. Counts by branch, including aliases, are 39 ancestors, 4 selective ports, 62 references and 2 unrelated heads. An ancestor has history in this tree, possibly with later edits. A port includes selected changes only. A reference remains isolated at its pinned SHA. Two unrelated heads are from the earlier Cuby project.
 
 ```sh
 python tools/source_ref.py 28
