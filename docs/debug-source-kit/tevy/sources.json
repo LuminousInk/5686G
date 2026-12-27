@@ -358,5 +358,75 @@
       "provider_reported_triangles": 53748,
       "source_decoded_triangles": 53748
     }
+  },
+  {
+    "id": "tevy-general-store-v1",
+    "name": "General Store",
+    "source_url": "https://tevy.dev/models/general-store",
+    "preview_url": "https://tevy.dev/models/general-store/v1/preview.webp",
+    "license": "CC0-1.0",
+    "source_file": "https://tevy.dev/models/general-store/v1/lod0.glb",
+    "bytes": 2803628,
+    "sha256": "0f7104b2d480860721fd97e99b79f8d4d7a52501ce4793ee50d25455b9e8e5dc",
+    "decoded_triangles": 33874,
+    "source_dimensions": {
+      "x": 8.818,
+      "y": 8.9,
+      "z": 12.655
+    },
+    "visual_review": "Publisher preview inspected: weathered clapboard storefront; native mesh/material/texture checks pass; static visual only, interior collision not validated.",
+    "provider_reported_triangles": 33874,
+    "derived_sha256": "b64e3f97366221e253e0d52aa592c1e4d015837259ada7626514dd98d3cb3f04",
+    "derived_bytes": 4845636,
+    "manifest_row": {
+      "id": "tevy-general-store-v1",
+      "name": "General Store",
+      "source_url": "https://tevy.dev/models/general-store",
+      "license": "CC0-1.0",
+      "visual_grade": "B-candidate",
+      "provenance": "Existing source CC0; format-only normalization",
+      "asset_path": "res://assets/tevy-general-store-v1/model.glb",
+      "sha256": "b64e3f97366221e253e0d52aa592c1e4d015837259ada7626514dd98d3cb3f04",
+      "source_sha256": "0f7104b2d480860721fd97e99b79f8d4d7a52501ce4793ee50d25455b9e8e5dc",
+      "display_scale": 1,
+      "bytes": 4845636,
+      "notes": "Publisher preview inspected: weathered clapboard storefront; native mesh/material/texture checks pass; static visual only, interior collision not validated.",
+      "provider_reported_triangles": 33874
+    }
+  },
+  {
+    "id": "tevy-wooden-crate-v1",
+    "name": "Weathered Wooden Crate",
+    "source_url": "https://tevy.dev/models/wooden-crate",
+    "preview_url": "https://tevy.dev/models/wooden-crate/v1/preview.webp",
+    "license": "CC0-1.0",
+    "source_file": "https://tevy.dev/models/wooden-crate/v1/lod0.glb",
+    "bytes": 747160,
+    "sha256": "fa5b82e8c4f52dd7436fcc3b900ecfd2ce23df1a2b357c5e7fa6fa0b809df554",
+    "decoded_triangles": 560,
+    "source_dimensions": {
+      "x": 0.603,
+      "y": 0.603,
+      "z": 0.602
+    },
+    "visual_review": "Native 560-triangle source-only crate; no collision or gameplay changes.",
+    "provider_reported_triangles": 560,
+    "derived_sha256": "c19525f8e89e85e9dbaa38c1edb0f4c840cc539561b9649ac0e9902c4df380ab",
+    "derived_bytes": 799220,
+    "manifest_row": {
+      "id": "tevy-wooden-crate-v1",
+      "name": "Weathered Wooden Crate",
+      "source_url": "https://tevy.dev/models/wooden-crate",
+      "license": "CC0-1.0",
+      "visual_grade": "C-candidate",
+      "provenance": "Existing source CC0; format-only normalization",
+      "asset_path": "res://assets/tevy-wooden-crate-v1/model.glb",
+      "sha256": "c19525f8e89e85e9dbaa38c1edb0f4c840cc539561b9649ac0e9902c4df380ab",
+      "source_sha256": "fa5b82e8c4f52dd7436fcc3b900ecfd2ce23df1a2b357c5e7fa6fa0b809df554",
+      "display_scale": 1,
+      "bytes": 799220,
+      "notes": "Native 560-triangle source-only crate; no collision or gameplay changes.",
+      "provider_reported_triangles": 560
+    }
   }
 ]
