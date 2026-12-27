@@ -50,7 +50,9 @@ func menu(shell) -> void:
 		describe("Press G in World Flythrough to advance between close-ups. Shift+G goes back.")
 	host.column.add_child(HSeparator.new())
 	if total:
+		host.entry("Play model tour",host.tour.bind(-1,true),Survey.has_sights())
 		host.entry("Visit a location",host.open.bind("model_views"),Survey.has_sights())
+		host.entry("Find a model",host.open.bind("model_index"))
 	if not Stock.packed:
 		host.entry("Change folder" if total else "Choose ZIP folder",pick)
 		if not Stock.preference().is_empty():

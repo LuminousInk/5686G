@@ -6,14 +6,16 @@ const Stock = preload("res://world/model_stock.gd")
 const BIND := {
 	"npc.bos_paladin":[23,0.,2.13,0.],
 	"npc.robobrain_dave":[36,0.,1.57,0.],
-	"npc.securitron_wattz":[37,0.,1.95,0.],
-	"npc.protectron":[35,0.,1.85,0.],
+	"npc.securitron_wattz":[37,0.,1.95,.021],
+	"npc.protectron":[35,0.,1.85,.021],
 	"npc.ironhide":[21,0.,1.92,0.],
 	"prop.t51_pool":[24,0.,2.16,0.],
 	"prop.patrol_car":[44,0.,5.04,-.045],
 	"prop.bike":[45,90.,2.37,0.],
+	"prop.atomic_v8":[44,0.,4.91,-.024],
+	"npc.cutter_rawls":[21,0.,1.86,0.],
 	"prop.war_rig":[38,0.,11.65,-.13],
-	"prop.vertibird_wreck":[43,0.,13.65,-.84],
+	"prop.vertibird_wreck":[43,0.,13.65,-1.04],
 	"prop.military_crate":[71,0.,.92,0.],
 	"prop.freight_crate":[71,0.,.87,0.],
 	"prop.fuel_pump_row":[50,0.,1.8,0.],
@@ -40,7 +42,7 @@ static func apply(visual: Node3D,item: Dictionary) -> String:
 	if item.asset_tag.begins_with("npc."):
 		visual.rotation.y = 0.
 	if slot==43:
-		part.rotation.z = -.18
+		part.rotation.z = -.315
 	elif slot==24:
 		Stock.place(visual,56,Vector3(0.,0.,-.27),0.,2.71)
 	return path

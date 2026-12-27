@@ -9,19 +9,20 @@ const Stock = preload("res://world/model_stock.gd")
 # A marker specifies a real subject in world or site coordinates. The offset
 # is relative to the subject's foot and the camera aims at the given height.
 const SIGHTS := [
-	["Brazos Boneyard  /  Ditch Dog","",80, -7.55,-12.35,.44,Vector3(1.28,1.11,2.23),35.],
+	["Brazos Boneyard  /  Ditch Dog","",80, -8.71,-12.35,.41,Vector3(.91,1.03,2.56),36.],
 	["Brazos Boneyard  /  Randy","",33, -8.,-17.,.91,Vector3(.98,2.03,2.66),43.],
 	["Sunset Service  /  Fuel island","",50, -307.,1598.4,1.25,Vector3(-3.47,2.5,7.1),55.],
 	["Sunset Service  /  Motor yard","",46, -300.,1596.,2.8,Vector3(-15.8,5.8,14.7),54.],
 	["Sunset Service  /  Windmill","",57, -289.3,1616.3,7.2,Vector3(-9.,4.4,16.9),54.],
-	["Fort Hood  /  Recon armory","fort_hood",24, 66.,17.,1.15,Vector3(-1.7,2.12,4.52),44.],
-	["Fort Hood  /  Equipment rack","fort_hood",4, 28.7,16.5,1.24,Vector3(-.96,1.81,4.04),46.],
-	["Wattz  /  Robot detail","wattz",37, 107.,1.,1.03,Vector3(2.6,2.27,9.8),54.],
+	["Fort Hood  /  Recon armory","fort_hood",24, 66.,17.,1.29,Vector3(-1.25,1.52,5.36),44.],
+	["Fort Hood  /  Equipment rack","fort_hood",4, 28.7,16.5,1.27,Vector3(-.68,1.58,4.56),42.],
+	["Wattz  /  Robot detail","wattz",37, 104.,1.,1.03,Vector3(.23,1.51,4.63),56.],
 	["San Antone  /  Mission clinic","mission",52, 49.,-22.,1.,Vector3(3.7,2.42,6.47),49.],
-	["Nuk-ee’s  /  Motorcycles","nukees",47, 31.5,-31.,.93,Vector3(-2.84,2.24,4.1),52.],
-	["Paluxy Canyon  /  Crash site","paluxy",43, -11.,10.,1.76,Vector3(8.31,4.07,13.8),52.],
+	["Nuk-ee’s  /  Motorcycles","nukees",47, 31.5,-31.,.85,Vector3(-1.24,1.61,6.46),46.],
+	["Paluxy Canyon  /  Crash site","paluxy",43, -11.,10.,1.71,Vector3(-2.93,2.63,14.17),50.],
 	["Round Rock  /  Store window","mart",51, 39.5,-5.1,1.15,Vector3(1.53,2.24,5.46),54.]]
 var selected := -1
+var lens := preload("res://ui/field_lens.gd").new()
 var host
 var world
 var atlas
@@ -32,6 +33,17 @@ var last := Vector3.INF
 var altitude := 0.
 var destination := ""
 var station := Vector3.INF
+var subject := Vector3.INF
+var rolling := false
+var travel := 0.
+const PASS_FRAMES := 60
+# Signed arc, dolly scale and vertical rise. Motor yard and windmill get
+# wider sweeps. Indoor display cases stay inside the entrance posts.
+const ARCS := [
+	Vector3(.21,.12,.09), Vector3(-.27,.11,.28), Vector3(.16,.19,-.54),
+	Vector3(-.33,.12,2.19),Vector3(-.28,.1,2.9), Vector3(.29,.14,.34),
+	Vector3(-.19,.17,-.27),Vector3(.18,.095,-.26),Vector3(.27,.16,.41),
+	Vector3(-.31,.13,.29),Vector3(.33,.18,1.36),Vector3(.18,.14,-.32)]
 
 
 static func has_sights() -> bool:
@@ -42,6 +54,10 @@ static func has_sights() -> bool:
 
 
 func mode_name() -> String:
+	if active and lens.selected>=0:
+		return lens.place(lens.selected).to_upper()
+	if rolling and active:
+		return "MODEL TOUR    /    %02d OF %02d"%[selected+1,SIGHTS.size()]
 	if selected>=0 and destination==SIGHTS[selected][0]:
 		return "CLOSE-UP    /    %02d OF %02d"%[selected+1,SIGHTS.size()]
 	return "FREE FLIGHT"
@@ -87,6 +103,8 @@ func map_input(event: InputEvent) -> void:
 
 
 func enter() -> void:
+	lens.selected = -1
+	rolling = false
 	station = Vector3.INF
 	active = true
 	host.held = false
@@ -102,7 +120,24 @@ func handle(event: InputEvent) -> bool:
 		return true
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
+			KEY_V:
+				if not has_sights():
+					return false
+				if rolling:
+					rolling = false
+				else:
+					play_from_here()
+				return true
+			KEY_B:
+				if not active or lens.selected<0:
+					return false
+				GameShell.reopen = lens.selected
+				host.leave()
+				return true
 			KEY_G:
+				if active and lens.selected>=0:
+					lens.move(self,-1 if event.shift_pressed else 1)
+					return true
 				if not has_sights():
 					return false
 				visit(-1 if event.shift_pressed else 1)
@@ -125,6 +160,10 @@ func handle(event: InputEvent) -> bool:
 			KEY_R:
 				if not active:
 					return false
+				rolling = false
+				if lens.selected>=0:
+					lens.visit(self,lens.selected)
+					return true
 				if station.is_finite():
 					compose(selected)
 					last = Vector3.INF
@@ -145,6 +184,7 @@ func handle(event: InputEvent) -> bool:
 		return false
 	if event is InputEventMouseButton:
 		if event.button_index==MOUSE_BUTTON_LEFT:
+			rolling = false
 			dragging = event.pressed
 		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 			camera.fov = clampf(camera.fov+(-4. if event.button_index==MOUSE_BUTTON_WHEEL_UP else 4.),24.,85.)
@@ -180,6 +220,9 @@ func compose(index: int) -> Vector3:
 	var target := Vector3(row[3],0.,row[4])
 	if row[1]!="":
 		target = world.sectors.location(row[1],[row[3],0.,row[4]])
+		if row[1]=="mart":
+			# Same permanent floor as the checkouts and room furnishings.
+			target.y = world.sectors.location("mart",[20.,3.2,-17.]).y
 	elif index>=2:
 		target.y = floor_at(target)
 	destination = row[0]
@@ -189,7 +232,40 @@ func compose(index: int) -> Vector3:
 	camera.look_at(target)
 	camera.fov = row[7]
 	station = camera.position
+	subject = target
 	return target
+
+
+func track(t: float) -> void:
+	var arc: Vector3 = ARCS[selected]
+	var u := t-.5
+	var arm := (station-subject).rotated(Vector3.UP,u*arc.x)
+	var eye := subject+arm*(1.-u*arc.y)+Vector3.UP*u*arc.z
+	eye.y = maxf(eye.y,floor_at(eye)+.85)
+	camera.position = eye
+	camera.look_at(subject)
+
+
+func play_from_here() -> void:
+	if not active or not station.is_finite() or lens.selected>=0:
+		selected = -1
+		visit(1)
+	rolling = true
+	travel = 0.
+	track(0.)
+
+
+func advance(delta: float) -> void:
+	travel = minf(1.,travel+minf(delta,.1)/5.)
+	track(travel)
+	altitude = camera.position.y-floor_at(camera.position)
+	if travel==1.:
+		for i: int in range(selected+1,SIGHTS.size()):
+			if Stock.available(SIGHTS[i][2]):
+				visit(1)
+				play_from_here()
+				return
+		rolling = false
 
 
 func floor_at(p: Vector3) -> float:
@@ -203,12 +279,17 @@ func axis(positive: Key,negative: Key) -> float:
 func tick(delta: float) -> void:
 	var p: Vector3 = camera.position
 	var v := Vector3(axis(KEY_D,KEY_A),axis(KEY_E,KEY_Q),axis(KEY_S,KEY_W))
+	if rolling and v.is_zero_approx():
+		advance(delta)
+		return
+	rolling = false
 	var speed := 105. if Input.is_physical_key_pressed(KEY_SHIFT) else 22.
 	p += v.limit_length().rotated(Vector3.UP,camera.rotation.y)*speed*minf(delta,.08)
 	p.x = clampf(p.x,-3458.,1538.)
 	p.z = clampf(p.z,-6828.,7757.)
 	var floor_y := floor_at(p)
-	p.y = clampf(p.y,floor_y+(.85 if station.is_finite() else 1.95),670.)
+	var clearance := .47 if lens.selected>=0 else .85
+	p.y = clampf(p.y,floor_y+(clearance if station.is_finite() else 1.95),670.)
 	if station.is_finite() and p.distance_squared_to(station)>3600.:
 		station = Vector3.INF
 		destination = "Free flight"
@@ -227,8 +308,11 @@ func draw(bottom: Vector2) -> void:
 	var position: Vector3 = camera.position
 	var region: String = REGIONS[world.director.region(position)]
 	var hint := "Drag to look    Scroll to zoom    R reset    H hide    Esc exit"
-	if has_sights():
-		hint += "    G next model    Shift G previous"
+	if lens.selected>=0:
+		hint += "    G next    Shift G previous    B list"
+	elif has_sights():
+		hint += "    G next    Shift G previous"
+		hint += "    V hold" if rolling else "    V play"
 	host.text_at(Vector2(38,43),hint,16,host.CREAM)
 	host.text_at(Vector2(39,-84),mode_name()+"    /    %.0f m above ground"%altitude,16,host.GOLD,bottom)
 	var caption := region

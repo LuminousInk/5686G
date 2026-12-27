@@ -4,8 +4,8 @@ extends Node3D
 # Its animation player drives the joints. The parent moves the whole character.
 const Stock = preload("res://world/model_stock.gd")
 const LOOP := 15.65
-const START := Vector3(-7.55,.026,-12.35)
-const RADIUS := Vector2(1.49,1.63)
+const START := Vector3(-8.71,.035,-12.35)
+const RADIUS := Vector2(1.04,1.11)
 var creature: Node3D
 var clock := 0.
 var walking := false

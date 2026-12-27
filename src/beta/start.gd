@@ -43,7 +43,7 @@ func _ready():
 func begin():
 	await launch(0)
 	if DisplayServer.get_name()!="headless" and not GameShell.greeted:
-		game.shell.open("title")
+		game.shell.welcome()
 
 
 func voice(id, loop):

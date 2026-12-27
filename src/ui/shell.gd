@@ -6,6 +6,7 @@ extends CanvasLayer
 const THEME := preload("res://ui/themes/lone_star_amber.tres")
 const WIDE := 430.0
 static var greeted := false
+static var reopen := -1
 var game
 var page := ""
 var root := Control.new()
@@ -15,6 +16,7 @@ var column := VBoxContainer.new()
 var values := {}
 var back := ""
 var feel_panel: FeelPanel
+var finder := preload("res://ui/model_finder.gd").new()
 var library := preload("res://ui/model_library.gd").new()
 
 
@@ -51,7 +53,12 @@ func _ready() -> void:
 func begin() -> void:
 	GameSettings.restore(game)
 	if not greeted and owns_scene():
-		open("title")
+		welcome()
+
+
+func welcome() -> void:
+	open("model_index" if reopen>=0 else "title")
+	reopen = -1
 
 
 func owns_scene() -> bool:
@@ -66,7 +73,9 @@ func opened() -> bool:
 func arrange() -> void:
 	var unit := clampf(minf(root.size.y/720,root.size.x/760),.7,2.4)
 	root.theme = THEME if is_equal_approx(unit,1) else scaled(unit)
-	var wide := minf((620 if page in ["settings","model_views"] else WIDE)*unit,root.size.x-40*unit)
+	if page=="model_index" and is_instance_valid(finder.options):
+		finder.arrange()
+	var wide := minf((620 if page in ["settings","model_views","model_index"] else WIDE)*unit,root.size.x-40*unit)
 	shade.size = Vector2(minf(wide+96*unit,root.size.x),root.size.y)
 	lines.queue_redraw()
 	column.position = Vector2(48*unit if root.size.x>wide+96*unit else 20*unit,0)
@@ -106,6 +115,8 @@ func open(id: String) -> void:
 			entry("Quit",func(): get_tree().quit())
 		"models":
 			library.menu(self)
+		"model_index":
+			finder.show_list(self,reopen)
 		"model_views":
 			library.locations(self)
 		"pause":
@@ -235,11 +246,13 @@ func describe() -> String:
 	return "Randy   %04d-%02d-%02d  %02d:%02d" % [stamp.year,stamp.month,stamp.day,stamp.hour,stamp.minute]
 
 
-func tour(start := -1) -> void:
+func tour(start := -1,motion := false,model := -1) -> void:
 	page = "tour"
 	root.hide()
 	var survey := preload("res://ui/world_tour.gd").new()
 	survey.start_view = start
+	survey.start_motion = motion
+	survey.start_model = model
 	add_child(survey)
 
 

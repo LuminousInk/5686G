@@ -4,7 +4,8 @@ extends RefCounted
 const Works = preload("res://world/oilworks.gd")
 const Landmarks = preload("res://world/cities/landmark_kit.gd")
 const Occupation = preload("res://world/cities/occupation.gd")
-const KINDS := ["vertibird_wreck","canal_bed","canal_arch","canal_span","capitol_dome","capitol_wing","capitol_column","ut_tower",
+const KINDS := ["humvee","radar","refinery_plans",
+	"vertibird_wreck","canal_bed","canal_arch","canal_span","capitol_dome","capitol_wing","capitol_column","ut_tower",
 	"mission_facade","bell_tower","cloister","stockyards_arch","neon_sign",
 	"mireles_shop","harkins_shop","navarro_shop","mireles_wall","harkins_wall",
 	"navarro_wall","tower_americas","robco_dome","reunion_tower","shattered_crown"]
@@ -123,6 +124,8 @@ func material(style: String) -> Material:
 func prepare(id: String, kind: String, size: Vector3, title: String) -> void:
 	slot = id
 	match kind:
+		"humvee","radar","refinery_plans":
+			preload("res://world/cities/motor_pool.gd").new().build(self,kind)
 		"vertibird_wreck":
 			preload("res://world/airframe.gd").new().build(self)
 		"canal_bed","canal_arch","canal_span":
@@ -151,6 +154,10 @@ func prepare(id: String, kind: String, size: Vector3, title: String) -> void:
 
 
 func publish(root: Node3D, kind: String, size: Vector3) -> void:
+	if kind=="humvee":
+		var gear := preload("res://world/model_stock.gd")
+		gear.place(root,78,Vector3(-.27,2.16,-.36),-.28,.82,152.)
+		gear.place(root,71,Vector3(.12,1.55,-1.88),.04,.74,96.)
 	if humanoid:
 		root.set_meta("profile",SkeletonProfileHumanoid.new())
 	if kind=="canal_bed":

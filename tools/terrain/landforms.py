@@ -168,6 +168,25 @@ def canyon_dam(heights):
     heights[area] = y
 
 
+def service_yards(heights):
+    # Work on small rectangles of the 8 m survey, with a separate shoulder
+    # for each slab. The east and west aprons of Fort Hood have different
+    # floor levels, as do production and receiving at the Wattz plant.
+    # Each row specifies the centre, half extents, grade and transition.
+    for x,z,w,d,y,blend in (
+        (53,-2297,19,22,-33.65,24),  # Fort Hood motor pool
+        (11,-2284,9,11,-30.08,16),  # Fort Hood recon depot
+        (672,1914,16,7,-7.62,8),  # Wattz intake
+        (672,1890,14,6,-5.9,10),  # Wattz returns
+        (663,3685,13,9,-16.88,18),  # Circuit of the Americas pit lane
+        (-680,-3559,15,18,1.43,14),  # Nuk-ee's forecourt
+        (-286,5729,9,6,-11.18,10),  # Gruene Hall entrance
+    ):
+        area = (abs(X-x)<w+blend)&(abs(Z-z)<d+blend)
+        radius = np.hypot(np.maximum(0,abs(X[area]-x)-w),np.maximum(0,abs(Z[area]-z)-d))
+        heights[area] += (y-heights[area])*ramp(blend,0,radius)
+
+
 def bake(work):
     rng = np.random.default_rng(18360302)
     survey = json.loads((work/'roads.json').read_text())
@@ -202,6 +221,7 @@ def bake(work):
     delta = gaussian_filter(delta,.52)*protection(survey,.8*fold+.2*flutes)
     heights = excavate(survey,original,original+delta,X,Z).astype('<f4')
     canyon_dam(heights)
+    service_yards(heights)
     heights.tofile(WORLD/'beds.bin')
     write_field(WORLD/'catchment.png',heights)
 

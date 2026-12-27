@@ -59,6 +59,8 @@ func build(id: String,entries: Array,corridor) -> void:
 	light.light_color = Color("ffab61")
 	root.add_child(light)
 	match id:
+		"wattz":
+			preload("res://world/intake_yard.gd").new().build(self)
 		"capitol":
 			preload("res://world/cities/campus.gd").new().build(self)
 			preload("res://world/cities/frontier.gd").new().build(self)

@@ -15,6 +15,8 @@ func _ready() -> void:
 		if node is ReflectionProbe:
 			node.position = $FloorCenter.position+Vector3.UP*room_size.y*.5
 			node.size = room_size
+	if anchor_tag=="blast_bunker":
+		preload("res://interiors/bunker_facing.gd").new().install(self)
 	var sector := marker.get_parent()
 	for part in sector.get_children():
 		align_part(part)

@@ -56,6 +56,7 @@ func build(site) -> void:
 		"paluxy":
 			rigging()
 			preload("res://world/mineworks.gd").new().build(self)
+			preload("res://world/crash_fan.gd").new().build(self)
 
 
 func refinery() -> void:

@@ -1,6 +1,7 @@
 """Assemble the PNGs from flythrough.gd. Requires FFmpeg with libass and NumPy.
 
 python tools/terrain/film.py tour.mp4 /tmp/tour
+python tools/terrain/film.py close-ups.mp4 /tmp/reel --model-tour
 """
 import argparse
 from pathlib import Path
@@ -43,8 +44,8 @@ def timestamp(seconds):
     return '0:%02d:%05.2f'%(seconds//60,seconds%60)
 
 
-def caption(index,shot,start,duration):
-    region,title,_ = SETS[shot]
+def caption(index,view,start,duration):
+    region,title,_ = view
     prefix = 'Dialogue: 0,'+timestamp(start+.08)+','+timestamp(start+min(duration-.26,2.99))+','
     effect = r'{\pos(53,%d)\fad(220,390)\blur0.6}'
     return (prefix+'Region,,0,0,0,,'+effect%606+f'{index:02d}   /   {region.upper()}\n'
@@ -80,20 +81,37 @@ def sound(path,frames,cuts):
         stream.writeframes(np.rint(mix*32767).astype('<i2').tobytes())
 
 
+def collection():
+    script = (ROOT/'src/ui/survey_flight.gd').read_text()
+    count = int(re.search(r'const PASS_FRAMES := (\d+)',script)[1])
+    names = re.findall(r'^\s*\["([^"]+?)  /  ([^"]+)"',script,re.M)
+    if not names:
+        raise ValueError('No close-up cameras found')
+    views = {f'spot{i:02d}': (area,title,None)
+             for i,(area,title) in enumerate(names,1)}
+    return views,dict.fromkeys(views,count)
+
+
 def build(args,work):
     shots = (ROOT/'src/world/flight_path.gd').read_text()
     numbers = dict(re.findall(r'^\s*"([a-z]+)": \["[^"]+",(\d+),',shots,re.M))
+    if args.model_tour:
+        views,numbers = collection()
+    else:
+        views = SETS
     frames,captions,cuts = 0,TITLES,[]
     chapters = [";FFMETADATA1"]
-    for i,key in enumerate(args.shots,1):
+    for i,key in enumerate(args.shots or views,1):
+        if key not in views:
+            raise ValueError('Unknown shot for this tour: '+key)
         n = int(numbers[key])
         captures = [p for p in args.folders if (p/(key+'-0000.png')).is_file()]
         if len(captures)!=1:
             raise ValueError('Provide one capture folder for '+key)
-        captions += caption(i,key,frames/FPS,n/FPS)
-        cuts.append((SETS[key][2],frames/FPS,n/FPS))
+        captions += caption(i,views[key],frames/FPS,n/FPS)
+        cuts.append((views[key][2],frames/FPS,n/FPS))
         chapters.extend(('[CHAPTER]',f'TIMEBASE=1/{FPS}',f'START={frames}',
-                         f'END={frames+n}',f'title={SETS[key][1]}'))
+                         f'END={frames+n}',f'title={views[key][1]}'))
         for f in range(n):
             image = captures[0]/f'{key}-{f:04d}.png'
             if not image.is_file():
@@ -108,13 +126,14 @@ def build(args,work):
     if not args.clean:
         fonts = ROOT/'src/addons/phantom_camera/fonts'
         video_filter = f'ass=labels.ass:fontsdir={fonts},'+video_filter
+    title = 'Model tour' if args.model_tour else 'Texas corridor'
     subprocess.run([
         'ffmpeg','-nostdin','-y','-v','error','-framerate',str(FPS),'-i','%04d.png',
         '-i','location.wav','-f','ffmetadata','-i','places.txt',
         '-map','0:v:0','-map','1:a:0','-map_chapters','2','-vf',video_filter,'-c:v','libx264','-crf','16','-threads','3',
         '-pix_fmt','yuv420p','-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709',
         '-c:a','aac','-ar','48000','-b:a','160k','-movflags','+faststart',
-        '-metadata','title=Lone Star | Texas corridor',str(args.output.resolve())],cwd=work,check=True)
+        '-metadata','title=Lone Star | '+title,str(args.output.resolve())],cwd=work,check=True)
 
 
 if __name__=='__main__':
@@ -122,6 +141,7 @@ if __name__=='__main__':
     parser.add_argument('output',type=Path)
     parser.add_argument('folders',type=Path,nargs='+')
     parser.add_argument('--clean',action='store_true',help='Omit location captions')
-    parser.add_argument('--shots',choices=list(SETS),nargs='+',default=list(SETS))
+    parser.add_argument('--model-tour',action='store_true',help='Use the local model close-ups')
+    parser.add_argument('--shots',nargs='+',help='Order the chosen locations by shot ID')
     with TemporaryDirectory() as tmp:
         build(parser.parse_args(),Path(tmp))

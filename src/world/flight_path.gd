@@ -3,6 +3,7 @@ extends Camera3D
 # The native title-screen tour and the offline recorder share these arcs.
 # Sample height at the six marks once, so the camera never bobs over gullies.
 const FPS := 24
+const GUIDE_LAYER := 9
 # Label, frame count, vertical field of view, three eye and three target marks.
 const SHOTS := {
 	"road": ["I-35 North",96,52.,
@@ -46,6 +47,7 @@ func select(corridor,key: String) -> void:
 	shot = SHOTS[key]
 	region = REGIONS[key]
 	far = 5500.
+	set_cull_mask_value(GUIDE_LAYER,false)
 	marks.clear()
 	for i in range(3,9):
 		var v: Array = shot[i]
@@ -89,9 +91,25 @@ func pump() -> void:
 
 
 func reveal() -> void:
+	# A short hop may remain in an already-streamed sector. Its approach
+	# markers normally listen for the player during physics ticks.
+	for entry in get_tree().get_nodes_in_group(&"room_approach"):
+		if not entry.room and not entry.is_queued_for_deletion():
+			entry.check()
 	world.terrain.set_camera(self)
 	world.terrain.process_mode = Node.PROCESS_MODE_ALWAYS
 	world.terrain.set_clipmap_target(self)
 	world.terrain.snap()
 	reset_physics_interpolation()
 	get_viewport().disable_3d = false
+
+
+# Move only the imported ambient animation clips while the title screen keeps
+# NPC logic, quest timers, enemies, the player and physics paused.
+func scenery(dt: float) -> void:
+	for clip: AnimationPlayer in get_tree().get_nodes_in_group(&"local_ambient"):
+		if not clip.is_playing() or clip.can_process():
+			continue
+		var pivot := clip.get_parent()
+		if pivot is Node3D and pivot.global_position.distance_squared_to(global_position)<600.*600.:
+			clip.advance(dt)

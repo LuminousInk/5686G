@@ -34,6 +34,8 @@ func install(session,room: Node3D,key: String) -> void:
 			prop("chair",Vector3(6,0,-1.6),Vector3(.7,1.,.7),PI)
 			game.hub.sign_at(floor_root,"FORT HOOD    /    RECON",Vector3(0,3,-5.8))
 		"mart_shell":
+			if preload("res://world/model_stock.gd").ready():
+				preload("res://world/field_collections.gd").new().in_store(floor_root)
 			for x in [-18.,-11.,11.,18.]:
 				prop("counter",Vector3(x,0,12),Vector3(3.1,1.2,1.2))
 				prop("shopping_cart",Vector3(x+2,0,12),Vector3(1.,1.4,1.35))

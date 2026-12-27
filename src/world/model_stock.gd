@@ -197,6 +197,9 @@ static func place(parent: Node3D,slot: int,foot: Vector3,yaw := 0.,metres := 0.,
 	root.transform = Transform3D(Basis(Vector3.UP,yaw),foot)
 	var pivot := Node3D.new()
 	var factor: float = (metres if metres>0. else SIZE[slot])/row.native_length
+	root.add_to_group(&"field_model")
+	root.set_meta("model_bounds",row.dimensions*factor)
+	root.set_meta("model_piece",piece)
 	pivot.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*factor),-row.pivot*factor)
 	pivot.add_child(asset)
 	root.add_child(pivot)
@@ -209,6 +212,7 @@ static func place(parent: Node3D,slot: int,foot: Vector3,yaw := 0.,metres := 0.,
 		mesh.visibility_range_end_margin = minf(distance*.1,14.)
 		if slot in [57,80]:
 			mesh.extra_cull_margin = 12.
+	preload("res://world/contact_patch.gd").add(root,slot,row.dimensions*factor)
 	parent.add_child(root)
 	if slot==57:
 		cycle(root,"")
@@ -223,6 +227,8 @@ static func cycle(model: Node3D,clip: String,rate := 1.,fade := .22) -> Animatio
 			if key==&"RESET" or (not clip.is_empty() and String(key)!=clip):
 				continue
 			player.get_animation(key).loop_mode = Animation.LOOP_LINEAR
+			if not player.is_in_group(&"local_ambient"):
+				player.add_to_group(&"local_ambient")
 			player.play(key,fade,rate)
 			player.advance(0.)
 			return player

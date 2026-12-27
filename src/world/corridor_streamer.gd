@@ -133,6 +133,7 @@ func place(id: String, entry: Dictionary) -> void:
 	if entry.asset_tag.begins_with("npc.") or (entry.get("sign",false) and not Civic.supports(entry.asset_tag.get_slice(".",1))):
 		var label := Label3D.new()
 		label.text = entry.fallback_greybox.label
+		label.layers = 1<<(preload("res://world/flight_path.gd").GUIDE_LAYER-1)
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.position.y = entry.fallback_greybox.size[1]+.5
 		label.pixel_size = .01

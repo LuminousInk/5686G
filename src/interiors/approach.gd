@@ -14,6 +14,7 @@ var requested := false
 
 
 func _ready() -> void:
+	add_to_group(&"room_approach")
 	path = "res://interiors/"+key+".tscn"
 	check()
 

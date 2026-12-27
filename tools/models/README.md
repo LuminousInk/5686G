@@ -4,11 +4,17 @@ The game uses the gallery's **Downloaded** collection. The GLBs, Drive index, re
 
 ## Playing
 
-Open **Local Models → Choose ZIP folder** and select the folder that contains the original downloads. Leave the 13 ZIPs intact. The game checks the files and reloads the title. With the full collection, the menu reads **Local Models    81 / 81**. Choose **Visit a location** to open any of the numbered views. Unavailable views are dimmed.
+On a prepared desktop build, keep `LoneStarModels.pck` beside the Windows or Linux executable. The title screen shows **Local Models    81 / 81** with the full pack. The private playtest contains creator credits, source terms and a record of changes in `Notices/Model-Credits.txt`. Keep it for the owner's use.
 
-For a prepared build, keep `LoneStarModels.pck` next to the Windows or Linux executable. The pack contains Godot resources for both desktop platforms. The private playtest archive also includes the source creators, licence information and changes in `Notices/Model-Credits.txt`. Keep this build for the owner's use.
+If you have the original downloads, choose **Local Models → Choose ZIP folder**. Select the folder containing the 12 original ZIPs and the separate Ditch Dog ZIP. Leave the archives intact. The game checks the files and reopens the title.
 
-From the title screen choose **World Flythrough**. Press **G** for a close-up at the Brazos Boneyard. Press it again to advance or **Shift+G** to go back. **Drag** to look around, **scroll** for a closer view, and use **WASD** to move. Press **H** to hide the controls, **F** to return to the original camera path and **Esc** to leave. The tour pauses the simulation. Start or resume a game to see the scavenger patrol.
+| From Local Models | What you can do |
+| --- | --- |
+| **Play model tour** | Watch 12 short camera passes. **V** holds the camera or starts a pass from the current stop. |
+| **Visit a location** | Jump straight to a stop. **G** goes forward and **Shift+G** goes back. Unavailable stops are dimmed. |
+| **Find a model** | Search installed models by title, number or place. Press **Enter** or double-click to see a placement. **G** and **Shift+G** step through the installed models in catalog order. **B** restores the list and your search. |
+
+**World Flythrough** starts the eight terrain routes. **G** goes to the close-ups and **V** starts the model tour. Drag to look around, scroll to zoom and use **WASD** to fly. Press **H** to hide the controls, **R** to reset a view, **F** to return to the landscape route and **Esc** to leave. Ambient clips such as the windmill and Ditch Dog's idle cycle play during the tour. The simulation stays paused. Start a game to see the dog's patrol.
 
 [Local model guide (PNG)](../../docs/local-model-map.png) · [Terrain and elevation profile (PNG)](../../docs/texas-corridor.png)
 
@@ -77,4 +83,23 @@ export LONESTAR_MODELS="$WORK/desktop"
 godot --path src --resolution 1280x720 --audio-driver Dummy --fixed-fps 24 \
   --script "$PWD/tools/terrain/flythrough.gd" -- "$WORK/after" models 1 3 9
 python tools/terrain/compare.py pack "$WORK/Collection.png" "$WORK/after/cameras.json" "$WORK/before" "$WORK/after"
+```
+
+## Record the model tour
+
+The recorder follows the same short camera paths as the title screen. Keep the frame rate at 24. Use separate output folders for stills and moving shots. Add `resume` to continue a stopped capture. The movie uses the game's wind effect.
+
+```sh
+export LONESTAR_MODELS="$WORK/desktop"
+godot --path src --resolution 1280x720 --audio-driver Dummy --fixed-fps 24 \
+  --script "$PWD/tools/terrain/flythrough.gd" -- "$WORK/reel" models reel
+python tools/terrain/film.py "$WORK/Local-Models.mp4" "$WORK/reel" --model-tour
+```
+
+## Find the installed models in the world
+
+The field index is a list of real streamed placements. Each entry records the camera, its target and the mounted model dimensions. Numbers follow the in-game finder, from 1 to 81. To take a PNG of each entry, remove `--headless` and set the resolution as above. To limit the selection, add the desired numbers after `index`. Keep the resulting files private.
+
+```sh
+godot --headless --path src --script "$PWD/tools/terrain/flythrough.gd" -- "$WORK/locations" models index
 ```

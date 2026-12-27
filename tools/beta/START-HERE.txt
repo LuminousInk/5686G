@@ -18,7 +18,12 @@ are in Notices/Model-Credits.txt. Leave the pack out of shared builds.
 Otherwise choose Local Models, then Choose ZIP folder. Select the folder
 containing the 12 original ZIPs and the separate Ditch Dog ZIP. Keep them
 zipped. The game remembers the folder. No index file is required to play.
-Choose Local Models, then Visit a location for the numbered close-ups.
+Open Local Models. Play model tour visits 12 stops. V holds the camera or
+starts a pass. Choose Visit a location to open a particular stop.
+
+Find a model searches the installed collection by name, number or place.
+Double-click an entry or press Enter to see it in the world. G advances to
+the next model, Shift+G goes back and B returns to the filtered list.
 
 WORLD FLYTHROUGH   /   TERRAIN MAP
 ------------------------------------------------------------------------------

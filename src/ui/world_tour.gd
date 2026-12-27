@@ -17,6 +17,8 @@ var phase := Phase.COVER
 var keys := Flight.SHOTS.keys()
 var index := 0
 var start_view := -1
+var start_motion := false
+var start_model := -1
 var t := 0.
 var stopped := false
 var overlay_hidden := false
@@ -47,7 +49,11 @@ func _ready() -> void:
 	resized.connect(arrange)
 	arrange()
 	load_view(0)
-	if start_view>=0:
+	if start_model>=0:
+		flight.lens.visit(flight,start_model)
+	elif start_motion:
+		flight.play_from_here()
+	elif start_view>=0:
 		flight.selected = start_view-1
 		flight.visit(1)
 
@@ -208,6 +214,8 @@ func _process(dt: float) -> void:
 					break
 				camera.pump()
 		Phase.SETTLE:
+			if flight.active and flight.lens.selected>=0:
+				flight.lens.frame(flight)
 			camera.reveal()
 			warm = 3
 			phase = Phase.SHOW
@@ -221,6 +229,8 @@ func _process(dt: float) -> void:
 				buttons.visible = not flight.active and not overlay_hidden
 				toggle.text = "Resume" if stopped else "Pause"
 		Phase.PLAY,Phase.FINISH:
+			if flight.active or (not stopped and not scrubbing):
+				camera.scenery(minf(dt,.1))
 			if flight.active:
 				flight.tick(dt)
 				queue_redraw()
@@ -316,5 +326,5 @@ func _draw() -> void:
 			draw_line(start,start+width*(t if i==index else 1.),GOLD,3.*unit)
 	var hint := "Drag to look    Scroll to zoom    1–8 scenes    F free flight    N map    R reset    H hide"
 	if Survey.has_sights():
-		hint += "    G models"
+		hint += "    G models    V play"
 	text_at(Vector2(38,43),hint,16,CREAM)
