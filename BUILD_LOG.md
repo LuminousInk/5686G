@@ -89,3 +89,8 @@
 - d4af4d8. Seven live roof options track targets from the car with moving weathering and matching guide numbers.
 - Headless import and boot exited 0. Checked fitted car, gun, pod and salvage variants in the native yard.
 - Built-in gunner stays available without the private models.
+
+## Freight hardware and work bay
+- 113679e. Added corrugated ribs, split doors, latch bars, paint marks, repair sign and stocked roofs.
+- Native yard views reviewed. Headless import and boot exited 0 with all 81 local records.
+- Suppress the hardware when replacement freight is present and keep cargo off absent stacks.
