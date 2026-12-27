@@ -1,0 +1,10 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+PASS one native deformation rig and authored animation player
+PASS original 55 bone rig retained
+PASS actual authored idle loaded
+PASS source clip duration retained
+IDLE_POSE_METRICS feet_delta_m=0.0 arm_angle_deg=8.54656277447089
+PASS feet remain stationary in actual native samples
+PASS authored upper body motion is not static
+AUTHORED_IDLE_NATIVE_PASS
