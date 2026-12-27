@@ -38,6 +38,7 @@ func setup(session) -> void:
 	game.add_child(layer)
 	layer.add_child(self)
 	home = game.player.transform
+	get_tree().auto_accept_quit = false
 	# The practice target would stand in the open like a broken enemy.
 	game.targets.erase(game.dummy)
 	game.dummy.collision_layer = 0
@@ -117,8 +118,21 @@ func take(event: InputEvent) -> bool:
 				show_state("")
 		KEY_Q:
 			if state!="falling":
-				get_tree().quit()
+				leave()
 	return true
+
+
+func _notification(what: int) -> void:
+	if what==NOTIFICATION_WM_CLOSE_REQUEST:
+		leave()
+
+
+# Windows builds corrupt the heap while tearing down leaked renderer objects (exit 0xC0000374).
+# Saves and settings are already on disk, so end the process before that teardown. Remove once the leak is fixed.
+func leave() -> void:
+	if OS.get_name()=="Windows" and OS.has_feature("template"):
+		OS.kill(OS.get_process_id())
+	get_tree().quit()
 
 
 # Pause page keys, from the keyboard or a click on the page.
@@ -126,7 +140,7 @@ func command(event: InputEvent) -> bool:
 	if not (event is InputEventKey and event.pressed) or game.hud.screen.current()!="pause":
 		return false
 	match event.physical_keycode if event.physical_keycode else event.keycode:
-		KEY_Q: get_tree().quit()
+		KEY_Q: leave()
 		KEY_G:
 			level = (level+1)%LEVELS.size()
 			apply()
