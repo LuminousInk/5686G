@@ -148,7 +148,7 @@ func garage(p: Vector3) -> void:
 
 
 func wrecks() -> void:
-	for wreck: Vector4 in [Vector4(-14.,-9.,.43,1.),Vector4(2.,-4.9,-1.22,2.),Vector4(16.,-20.,.04,4.)]:
+	for wreck: Vector4 in [Vector4(-14.,-9.,.43,1.),Vector4(2.,-4.9,-1.22,3.),Vector4(16.,-20.,.04,4.)]:
 		var at := ground(wreck.x,wreck.y)
 		var v := Vector3.FORWARD.rotated(Vector3.UP,wreck.z)
 		var ahead := ground(at.x+v.x*1.6,at.z+v.z*1.6)

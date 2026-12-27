@@ -31,8 +31,6 @@ func location(x: float,z: float) -> Vector3:
 
 
 func build(id: String,entries: Array,corridor) -> void:
-	if not SIGNS.has(id):
-		return
 	world = corridor
 	site = id
 	root = world.sectors.loaded[id]
@@ -40,6 +38,11 @@ func build(id: String,entries: Array,corridor) -> void:
 		preload("res://world/stock_bindings.gd").islands(root,entries)
 	if preload("res://world/model_stock.gd").ready():
 		preload("res://world/field_collections.gd").new().build(self)
+	# Mission San José has a furnished clinic and no roadside sign.
+	if not SIGNS.has(id):
+		root = null
+		world = null
+		return
 	kit = preload("res://world/civic.gd").new()
 	var row: Array = SIGNS[id]
 	var at := location(row[0],row[1])

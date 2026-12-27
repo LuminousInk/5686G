@@ -67,6 +67,37 @@
               "local_path"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "prop"
+              },
+              "mesh_path": {
+                "type": "string",
+                "pattern": "^res://archive/(?:[\\w.-]+/)*[\\w.-]+\\.glb$"
+              },
+              "cc0_path": {
+                "type": "string",
+                "pattern": "^res://archive/cc0/[\\w-]+\\.glb$"
+              },
+              "cc0_source": {
+                "type": "string",
+                "pattern": "^https://polyhaven\\.com/a/[A-Za-z0-9_-]+$"
+              },
+              "cc0_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "kind",
+              "cc0_path",
+              "cc0_source",
+              "cc0_sha256"
+            ],
+            "additionalProperties": false
           }
         ]
       },

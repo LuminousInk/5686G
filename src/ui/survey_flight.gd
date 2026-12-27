@@ -16,11 +16,11 @@ const SIGHTS := [
 	["Sunset Service  /  Windmill","",57, -289.3,1616.3,7.2,Vector3(-9.,4.4,16.9),54.],
 	["Fort Hood  /  Recon armory","fort_hood",24, 66.,17.,1.15,Vector3(-1.7,2.12,4.52),44.],
 	["Fort Hood  /  Equipment rack","fort_hood",4, 35.,14.8,1.11,Vector3(-1.26,2.16,4.1),48.],
-	["Wattz  /  Robot detail","wattz",37, 106.,1.,1.03,Vector3(-5.35,2.44,8.2),54.],
+	["Wattz  /  Robot detail","wattz",37, 107.,1.,1.03,Vector3(2.6,2.27,9.8),54.],
 	["San Antone  /  Mission clinic","mission",52, 49.,-22.,1.,Vector3(3.7,2.42,6.47),49.],
 	["Nuk-ee’s  /  Motorcycles","nukees",47, 31.5,-31.,.93,Vector3(-2.84,2.24,4.1),52.],
 	["Paluxy Canyon  /  Crash site","paluxy",43, -11.,10.,1.76,Vector3(8.31,4.07,13.8),52.],
-	["Round Rock  /  Store window","mart",51, 37.,-5.1,1.15,Vector3(1.53,2.24,5.46),54.]]
+	["Round Rock  /  Store window","mart",51, 39.5,-5.1,1.15,Vector3(1.53,2.24,5.46),54.]]
 var selected := -1
 var host
 var world

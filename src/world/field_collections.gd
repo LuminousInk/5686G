@@ -17,8 +17,9 @@ func build(details) -> void:
 			display(29.5,15.1,0.,[65,61,67])
 			post(30,57.,21.8,-.54)
 			post(19,40.3,15.4,.1)
-			at(77,59.,-6.,.66)
-			at(40,69.,-27.,-.61,14.5,380.)
+			at(77,56.5,-6.,.66)
+			var transport := at(40,68.,-8.4,-.61,14.5,380.)
+			Stock.solid(transport,Vector3(3.24,2.16,7.91))
 		"capitol":
 			rack(-36.,-47.,.16,"RANGER   /   EVIDENCE",[5,11,17])
 			post(22,-33.,-45.7,.34)
@@ -32,7 +33,7 @@ func build(details) -> void:
 			Stock.park(root,39,spot(86.,-13.),.23)
 		"mart":
 			storefront()
-			display(32.,6.,-.44,[74,20,26])
+			display(30.,6.,-.44,[74,20,26])
 			var cart := at(53,13.3,15.7,.28)
 			Stock.solid(cart,Vector3(2.3,1.26,1.35))
 			var pest := at(32,28.6,12.5,-1.2,.51,47.)
@@ -55,7 +56,7 @@ func build(details) -> void:
 			post(28,-45.1,18.6,.45)
 			at(58,-57.,11.,.1)
 		"eden":
-			display(22.7,-45.5,-.5,[69,25])
+			display(23.5,-44.8,-.5,[69,25])
 			at(79,12.,-41.,1.84,.76)
 			at(79,13.,-40.2,.49,.53)
 		"carswell":
@@ -68,7 +69,7 @@ func build(details) -> void:
 		"cota":
 			Stock.park(root,45,spot(68.,-58.),.64)
 			Stock.park(root,47,spot(70.6,-59.),.31)
-			Stock.park(root,42,spot(84.,-55.),.39)
+			Stock.park(root,42,spot(84.,-59.),.39)
 		"gruene":
 			display(-52.,-12.6,.22,[68,72,73])
 			at(58,-44.,-11.8,PI*.5)
@@ -165,7 +166,7 @@ func storefront() -> void:
 	# and a lintel at the mart's surviving shop window.
 	if not Stock.available(51):
 		return
-	var room := station(37.,-5.1,0.)
+	var room := station(39.5,-5.1,0.)
 	var kit := Civic.new()
 	kit.place("stone",Vector3(0.,-.12,0.),Vector3(7.4,.32,6.4),"807265")
 	kit.place("stone",Vector3(0.,1.71,-3.),Vector3(7.1,3.59,.24),"ac9276")
