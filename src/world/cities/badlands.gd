@@ -57,6 +57,8 @@ const GROUND := """
 	vec4 turf_tx = texture(_texture_array_albedo,vec3(bent*.28,1.));
 	vec4 tar_tx = texture(_texture_array_albedo,vec3(tx_turn(bent)*.17,3.));
 	float scorch = smoothstep(.62,.81,tx_relief(gps*.0091)+.22*seams);
+	float oilfield = 1.-smoothstep(75.,205.,length(pos-vec2(1410.,7000.)));
+	scorch = max(scorch,oilfield*smoothstep(.24,.67,seams+.14*grit.b));
 	float chalk = max(cliff_mix,max(smoothstep(.036,.163,slope),frost*.65));
 	float meadow = smoothstep(.39,.65,seams*.39+basin*.61);
 	vec4 tx_w = vec4((1.-meadow)*(1.-scorch),meadow*(1.-scorch),0.,scorch)*(1.-chalk);
@@ -83,5 +85,6 @@ const GROUND := """
 		+texture(_texture_array_normal,vec3(tx_uv.xz,2.))*tx_w.z
 		+texture(_texture_array_normal,vec3(tx_turn(bent)*.17,3.))*tx_w.w;
 	ROUGHNESS = mix(clamp(tx_n.a+.13*(grit.r-.5),.36,.98),.22,wet_tx);
+	ROUGHNESS = mix(ROUGHNESS,.17,oilfield*scorch*smoothstep(.42,.65,seams));
 	normal_rough.xz = ((tx_n.rg-.5)*1.3+(texture(_texture_array_normal,vec3(pos*.7,2.)).rg-.5)*.35)*near_mask;
 """

@@ -14,6 +14,7 @@ var plan: Dictionary
 var roads := []
 var terrain
 var south := preload("res://world/san_antone.gd").new()
+var signage := preload("res://world/site_details.gd").new()
 var scenery
 var chunks := {}
 var cell := 999
@@ -33,7 +34,7 @@ func _ready() -> void:
 	plan.sectors = game.data("zones/sector_index").sectors
 	add_child(sectors)
 	sectors.setup(self)
-	sectors.instantiated.connect(preload("res://world/garden.gd").interior)
+	sectors.instantiated.connect(preload("res://world/garden.gd").interior.bind(game))
 	sectors.instantiated.connect(game.saves.apply_delta)
 	sectors.sector_started.connect(game.saves.restore_drops)
 	preload("res://world/paluxy.gd").bind_site(self)
@@ -53,6 +54,7 @@ func _ready() -> void:
 	add_child(encounters)
 	encounters.setup(self)
 	south.setup(self)
+	sectors.sector_started.connect(signage.build.bind(self))
 	var layer := CanvasLayer.new()
 	layer.layer = 20
 	add_child(layer)

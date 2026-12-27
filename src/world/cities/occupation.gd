@@ -90,6 +90,7 @@ func resident(kind: String) -> void:
 	var rose := kind=="mother_superia"
 	var hat := kind=="marshal_pike" or kind=="harkins"
 	var coat: String = {"mother_superia":"8c2822","marshal_pike":"605441","mireles":"4f7978",
+		"odessa":"c4984c","scarlet":"992e42","cutter_rawls":"713b1c","bos_paladin":"737874",
 		"navarro":"a34429","harkins":"536479","hephaestus":"745946"}.get(kind,"63503a")
 	part(0,.93,0,.41,.35,.32,OIL,"round")
 	part(0,1.25,0,.54,.59,.38,coat,"round")

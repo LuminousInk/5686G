@@ -1,6 +1,6 @@
 # Corridor room shells
 
-These five editable PackedScenes occupy six sector anchors. The two Fort Hood-Waco bunkers share one scene. Each room has static box meshes with separate padded UV2 charts, solid Jolt slabs, a named threshold, a ramp, static work lights and a non-directional LightmapGI. They are greyboxes pending authored replacement geometry and editor bakes.
+These five editable PackedScenes occupy six sector anchors. The two Fort Hood-Waco bunkers share one scene. Each room has static box meshes with separate padded UV2 charts, solid Jolt slabs, a named threshold, a ramp, static work lights and a non-directional LightmapGI. The two bunkers, market, Vault 25 and corporate vault use nondirectional low-quality editor bakes. The Mission infirmary has its own bake. The refinery control room uses runtime lights.
 
 | File under res://interiors | Resolver anchor | Local slab height | Ramp run |
 |---|---|---:|---:|
@@ -12,9 +12,9 @@ These five editable PackedScenes occupy six sector anchors. The two Fort Hood-Wa
 
 The slabs and ramps fit the existing terrain. Their entrances face local +Z. The corporate vault entrance sits 5.5 m east of center to clear CALIX. Recheck the ramp approaches if the heightmap or POI transforms change. Keep a minimum of 2 m headroom along each route.
 
-The sector loader mounts the room under a sibling marker named Room_ followed by the resolver instance ID. The shell adjusts its probe to the slab height, keeps opened doors separate, and fits the original interaction bodies to the thresholds. Only the blocking bunker massing placeholder is hidden. Supermarket aisles, the cart, pickups, Odessa and reactor controls keep their existing identities. No swappable actor, drop or quest item belongs to a static bake.
+The sector loader mounts an approach marker named Room_ followed by the resolver instance ID. The four furnished shells start loading within 110 m of a threshold and attach within 58 m. The control room loads with the refinery to preserve the exterior plant assembly. The shell adjusts its probe to the slab height, keeps opened doors separate, and fits the original interaction bodies to the thresholds. Only the blocking bunker massing placeholder is hidden. Supermarket aisles, the cart, pickups, Odessa and reactor controls keep their existing identities. No swappable actor, drop or quest item belongs to a static bake.
 
-For lighting preparation follow [Garden](GARDEN.md). Save the bake alongside its scene. Before replacing anchor meshes inspect the mounting frame and entry direction. A future full bunker GLB must have an open entrance and matching collision instead of an enclosing massing box.
+For lighting preparation follow [Garden](GARDEN.md). Keep the EXR import metadata and LightmapGIData resource together when replacing a bake. Save the bake alongside its scene. Before replacing anchor meshes inspect the mounting frame and entry direction. A future full bunker GLB must have an open entrance and matching collision instead of an enclosing massing box.
 
 ## Poseidon refinery
 

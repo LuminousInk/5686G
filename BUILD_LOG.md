@@ -16,6 +16,11 @@
 - Archive 7aad2d6 contained no GLBs. Unmatched LS tags retain proxies. Two resources remained at shutdown.
 
 ## Phase 4
-- Base c6c4514. Godot 4.6 import and three-frame gameplay boot exited 0 without script or parse errors.
+- dc48496. Godot 4.6 import and three-frame gameplay boot exited 0 without script or parse errors.
 - Added Randy activation, yard signage and wires, baked infirmary, guards and a persistent River Walk watch with a Night Mail report.
 - Used low-quality nondirectional editor bake on software Vulkan. Editor and runtime reported shutdown errors. Encounter not playtested.
+
+## Phase 5
+- Base dc48496. Godot 4.6 import and gameplay boot exited 0 without script or parse errors.
+- Added threshold streaming, four furnished room bakes, landmark kits, regional vegetation, signs, refinery hazards and Dallas fog.
+- Used low-quality software Vulkan bakes and procedural substitutes. Shutdown resource warnings persist. Sector traversal unverified.

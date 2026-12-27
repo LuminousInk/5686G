@@ -93,25 +93,18 @@ static func configure(gi: LightmapGI) -> void:
 	gi.environment_mode = LightmapGI.ENVIRONMENT_MODE_DISABLED
 
 
-static func interior(_sector: String, part: Node3D) -> void:
+static func interior(_sector: String, part: Node3D, game) -> void:
 	var key: String = part.get_meta("asset_tag").get_slice(".",1)
 	if key in ROOMS:
 		var dims: Array = ROOMS[key]
 		# Keep the lighting anchor independent of removable doors and proxy swaps.
-		var anchor := Marker3D.new()
+		var anchor := preload("res://interiors/approach.gd").new()
+		anchor.game = game
+		anchor.key = key
 		anchor.name = "Room_"+str(part.get_meta("instance_id"))
 		anchor.transform = part.transform
-		part.get_parent().add_child(anchor)
 		probe(anchor,dims[0],dims[1])
-		if part.has_meta("prepared_room"):
-			var room: Node3D = part.get_meta("prepared_room")
-			configure(room.get_node("LightmapGI"))
-			anchor.add_child(room)
-		else:
-			var gi := LightmapGI.new()
-			gi.name = "LightmapGI"
-			configure(gi)
-			anchor.add_child(gi)
+		part.get_parent().add_child(anchor)
 	elif key.ends_with("_shop") or key in ["vehicle_bay","travel_store","military_hangar","wooden_hall"]:
 		if key in ["mireles_shop","harkins_shop","navarro_shop"]:
 			probe(part,Vector3(0,4,10),Vector3(30,8,18))

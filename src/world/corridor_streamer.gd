@@ -21,7 +21,6 @@ var total_us := 0
 var peak_stage := ""
 var failed := false
 var pending: Node3D
-var room: Node3D
 var sector := ""
 
 
@@ -75,11 +74,6 @@ func read_zone(id: String, output: Dictionary) -> void:
 				var kit := Civic.new()
 				kit.prepare(entry.id,tag,Vector3(dims[0],dims[1],dims[2]),entry.fallback_greybox.label)
 				entry.prepared_civic = kit
-			if not tag in preload("res://world/garden.gd").ROOMS:
-				continue
-			var room := "res://interiors/"+tag+".tscn"
-			if ResourceLoader.exists(room,"PackedScene"):
-				entry.room = load(room)
 		output.merge(decoded)
 
 
@@ -87,9 +81,6 @@ func discard_pending() -> void:
 	if pending:
 		pending.free()
 		pending = null
-	if room:
-		room.free()
-		room = null
 
 
 func _exit_tree() -> void:
@@ -132,8 +123,6 @@ func start_sector(id: String, data: Dictionary) -> void:
 func place(id: String, entry: Dictionary) -> void:
 	var part: Node3D = resolver.create(entry)
 	part.set_meta("sector_id",id)
-	if entry.has("room"):
-		part.set_meta("interior_scene",entry.room)
 	if entry.has("local_position"):
 		var pos: Array = entry.local_position
 		part.position = Vector3(pos[0],pos[1],pos[2])
@@ -177,25 +166,10 @@ func publish(start: int) -> String:
 		if not building.has(sector):
 			discard_pending()
 			return "cancel"
-		# A static room can contain dozens of physics and rendering nodes.
-		# Instantiate it detached, then publish it with its anchor on the next tick.
-		if pending.has_meta("interior_scene"):
-			room = pending.get_meta("interior_scene").instantiate()
-			pending.remove_meta("interior_scene")
-			return "room instantiation"
-		if room:
-			pending.set_meta("prepared_room",room)
 		loaded[sector].add_child(pending)
 		instantiated.emit(sector,pending)
 		if building[sector].is_empty():
 			building.erase(sector)
-		if room:
-			pending.remove_meta("prepared_room")
-			if not room.get_parent():
-				room.free()
-			room = null
-			pending = null
-			return "room attachment"
 		pending = null
 		if Time.get_ticks_usec()-start>=SLICE_US/8:
 			return "attachment"

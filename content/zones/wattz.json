@@ -401,15 +401,15 @@
     {
       "id": "assaultron_11",
       "instance_id": "wattz_assaultron_11",
-      "asset_tag": "npc.assaultron",
-      "archive_key": "npc/assaultron",
-      "ls_tag": "LS-98AF952AAA",
-      "tier": "B",
-      "mesh_path": "res://assets/archive/LS-98AF952AAA.glb",
+      "asset_tag": "npc.eyebot",
+      "archive_key": "npc/eyebot",
+      "ls_tag": "LS-45C8B581F8",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-45C8B581F8.glb",
       "transform": {
         "pos": [
           119,
-          0,
+          1.35,
           1
         ],
         "rot_y": 0,
@@ -423,12 +423,12 @@
         "shape": "box",
         "size": [
           0.8,
-          1.75,
-          0.7
+          0.8,
+          0.8
         ],
         "color": "#597679",
         "bottom_at_local_y0": true,
-        "label": "Assaultron"
+        "label": "Eyebot"
       },
       "collision": "static_box",
       "sign": true

@@ -7,15 +7,15 @@ const RUNS := {
 	"Ashen Rose":[0,30,3000,["sister","sister"],2.1],
 	"Half-Life Syndicate":[5,11000,13200,["merchant","merchant"],1.6],
 	"Texas Rangers":[0,4200,7200,["ranger","ranger"],3.2],
-	"Wattz":[1,3500,5250,["securitron","protectron","securitron","assaultron"],3.6],
+	"Wattz":[1,3500,5250,["securitron","protectron","securitron","eyebot"],3.6],
 	"Brotherhood":[0,9340,11300,["bos_recon","bos_recon"],2.4],
 	"Comanche outriders":[0,7700,10800,["buggy","buggy"],14.0]}
 const CODES := {
 	"buggy":"423B347222","ranger":"F0D00B198C","cleric":"24D93567C6",
 	"sister":"24D93567C6","merchant":"24D93567C6","bos_recon":"FA3265F9F9",
-	"securitron":"8C1B5B8FE6","protectron":"627DD7EC5B","assaultron":"98AF952AAA"}
+	"securitron":"8C1B5B8FE6","protectron":"627DD7EC5B","eyebot":"45C8B581F8"}
 const NESTS := {"belton":"feral_ghoul","mart":"feral_ghoul","cavern":"feral_ghoul",
-	"river_walk":"feral_ghoul","gruene":"feral_ghoul","nukees":"feral_ghoul",
+	"poseidon":"tar_ghoul","river_walk":"feral_ghoul","gruene":"feral_ghoul","nukees":"feral_ghoul",
 	"paluxy":"deathclaw","comanche_peak":"glowing_one","dealey":"glowing_one"}
 var world
 var game
@@ -54,7 +54,7 @@ func reset() -> void:
 
 func member(role: String, group: String) -> Node3D:
 	var vehicle := role=="buggy"
-	var key := "vehicle.comanche_buggy" if vehicle else "npc."+role
+	var key := "vehicle.comanche_buggy" if vehicle else ("npc.securitron_wattz" if role=="securitron" else "npc."+role)
 	var code: String = "LS-"+CODES[role]
 	var size: Array = world.resolver.references[code].size
 	var box := Vector3(size[0],size[1],size[2]) if size else Vector3(.75,1.8,.7)
@@ -87,6 +87,8 @@ func patrol(id: String, observer: Vector3) -> void:
 		var forward := point.direction_to(road.curve.sample_baked(dist+heading))
 		point += forward.cross(Vector3.UP)*2.5
 		state.members[i].position = road.drape(point)+world.position+Vector3.UP*.04
+		if row[3][i]=="eyebot":
+			state.members[i].position.y += 1.4+sin(elapsed)*.12
 		state.members[i].basis = Basis.looking_at(forward)
 
 
@@ -118,12 +120,14 @@ func nest(id: String, at: Vector3) -> void:
 	threats[id] = []
 	for i in (1 if apex else 2):
 		var pos: Vector3 = world.sectors.location(id,[rng.randf_range(-6,6),.3,-6-i*4])
+		if id=="poseidon":
+			pos = world.sectors.location(id,[-26-i*6,.35,9])
 		if id=="river_walk":
 			if world.south.defeated(i):
 				continue
 			pos = world.sectors.location(id,[-40,.55,6-11*i])
 		var spec: Dictionary = world.resolver.spec("npc."+kind,Vector3(1.5,2.8,1.9) if apex else Vector3(.68,1.8,.5),
-			Color("7f4731" if apex else ("90b252" if kind=="glowing_one" else "816453")),kind)
+			Color("7f4731" if apex else ("90b252" if kind=="glowing_one" else ("28221d" if kind=="tar_ghoul" else "816453"))),kind)
 		if apex:
 			spec.ls_tag = "LS-CE7566734D"
 			spec.instance_id = "paluxy_apex"

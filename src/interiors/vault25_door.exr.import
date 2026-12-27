@@ -1,0 +1,29 @@
+[remap]
+
+importer="2d_array_texture"
+type="CompressedTexture2DArray"
+uid="uid://4tk4m8s1mnxe"
+path.bptc="res://.godot/imported/vault25_door.exr-bf2d2f1fa5c788518e5a6b9576b1b74c.bptc.ctexarray"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://interiors/vault25_door.exr"
+dest_files=["res://.godot/imported/vault25_door.exr-bf2d2f1fa5c788518e5a6b9576b1b74c.bptc.ctexarray"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/channel_pack=1
+mipmaps/generate=false
+mipmaps/limit=-1
+slices/horizontal=1
+slices/vertical=6

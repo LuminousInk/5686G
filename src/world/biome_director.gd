@@ -21,6 +21,8 @@ func region(p: Vector3) -> String:
 		return "scorch"
 	if p.x>=-1100 and p.x<=100 and p.z>=4900 and p.z<=6300:
 		return "hollow"
+	if p.z<=-2950 and p.z>=-5200:
+		return "chalk"
 	if p.z>=1800 or p.z<=-2400:
 		return "blacktop"
 	return "iron"

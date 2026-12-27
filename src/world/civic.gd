@@ -1,13 +1,14 @@
 extends RefCounted
 
 # Each assembly belongs to exactly one replaceable slot. Only its trim is batched.
+const Landmarks = preload("res://world/cities/landmark_kit.gd")
 const Occupation = preload("res://world/cities/occupation.gd")
 const KINDS := ["canal_bed","canal_arch","canal_span","capitol_dome","capitol_wing","capitol_column","ut_tower",
 	"mission_facade","bell_tower","cloister","stockyards_arch","neon_sign",
 	"mireles_shop","harkins_shop","navarro_shop","mireles_wall","harkins_wall",
 	"navarro_wall","tower_americas","robco_dome","reunion_tower","shattered_crown"]
 static func supports(kind: String) -> bool:
-	return kind in KINDS or kind in Occupation.TYPES
+	return kind in KINDS or kind in Occupation.TYPES or kind in Landmarks.TYPES
 
 
 const STONE := "dfc194"
@@ -132,6 +133,8 @@ func prepare(id: String, kind: String, size: Vector3, title: String) -> void:
 			for x in [-7,7]:
 				place("stone",Vector3(x,size.y*.5,4.6),Vector3(.9,size.y,.9),STONE)
 			place("lamp",Vector3(0,size.y-2,4.6),Vector3(12,.24,.24),GOLD)
+		_ when kind in Landmarks.TYPES:
+			Landmarks.new().build(self,kind,size)
 		_ when kind in Occupation.TYPES:
 			Occupation.new().build(self,kind,size)
 		_:

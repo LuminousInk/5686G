@@ -1,0 +1,91 @@
+extends RefCounted
+
+# Local positions are resolved on the same terrain triangles as sector objects.
+const SIGNS := {
+	"belton":[-11,14,"BELTON    /    KEEP SPILLWAY CLEAR"],
+	"waco_bridge":[-6,70,"ORTHODOX BROTHERHOOD    /    HALT"],
+	"fort_hood":[51,20,"FORT HOOD    /    RECON COMMAND"],
+	"capitol":[-43,-55,"TEXAS RANGERS    /    WARRANTS"],
+	"wattz":[105,6,"WATTZ    /    SALES INTAKE"],
+	"mart":[29,26,"SUPER-DUPER MART"],
+	"cavern":[-20,18,"INNER SPACE    /    LOWER SHELTER"],
+	"cota":[78,-61,"COTA    /    PIT LANE"],
+	"poseidon":[-13,-15,"POSEIDON    /    IGNITION CONTROL"],
+	"eden":[17,-29,"25    /    WATER RECLAMATION"],
+	"gruene":[-43,-13,"GRUENE HALL    /    PILGRIM CAMP"],
+	"nukees":[35,-23,"ASPHALT COMANCHES    /    FUEL"],
+	"comanche_peak":[-28,-24,"COMANCHE PEAK    /    EXCLUSION ZONE"],
+	"carswell":[12,-2,"CARSWELL    /    IMPACT ZONE"],
+	"paluxy":[5,26,"PALUXY    /    NO SOLO CROSSING"],
+	"stockyards":[-5,13,"STOCKYARDS    /    NEUTRAL GROUND"],
+	"robco":[5,39,"ROBCO DOME    /    EXECUTIVE FREIGHT"],
+	"dealey":[48,14,"THE CRUCIBLE    /    IRONHIDE ONLY"]}
+var world
+var site: String
+var root: Node3D
+var kit
+
+
+func location(x: float,z: float) -> Vector3:
+	return world.sectors.location(site,[x,0,z])-root.global_position
+
+
+func build(id: String,_entries: Array,corridor) -> void:
+	if not SIGNS.has(id):
+		return
+	world = corridor
+	site = id
+	root = world.sectors.loaded[id]
+	kit = preload("res://world/civic.gd").new()
+	var row: Array = SIGNS[id]
+	var at := location(row[0],row[1])
+	var red := id in ["dealey","poseidon","carswell","comanche_peak"]
+	var tint := "8e3020" if red else "295653"
+	for x in [-2.6,2.6]:
+		kit.place("stone",at+Vector3(x,1.68,0),Vector3(.15,4.8,.17),"695349")
+	kit.place("stone",at+Vector3.UP*3.45,Vector3(6.4,1.15,.16),tint)
+	kit.labels.append([at+Vector3(0,3.45,.11),.005,51,Color("ffdb9b"),row[2]])
+	kit.place("lamp",at+Vector3(0,3.93,.11),Vector3(6.14,.04,.06),"ffa350")
+	var light := OmniLight3D.new()
+	light.position = at+Vector3(0,4.2,.8)
+	light.omni_range = 6.
+	light.light_color = Color("ffab61")
+	root.add_child(light)
+	match id:
+		"eden","gruene":
+			var rng := RandomNumberGenerator.new()
+			rng.seed = id.hash()
+			for i in 65:
+				var theta := rng.randf_range(0.,TAU)
+				var r := rng.randf_range(55.,116.)
+				var p := location(cos(theta)*r,sin(theta)*r-30.)
+				var h := rng.randf_range(6.,17.)
+				kit.place("bough",p+Vector3.UP*(h*.39-1),Vector3(1.4,h*.86,1.4),"553e33")
+				for j in 10:
+					var angle := j*2.4
+					var crown := p+Vector3(2*cos(angle),h*(.69+.19*sin(j)),2*sin(angle))
+					kit.place("sprig",crown,Vector3(8.,6.,1.),"ae2e38" if i%2 else "7f1a22",Basis(Vector3.UP,angle)*Basis(Vector3.RIGHT,.78))
+		"cota":
+			for i in 6:
+				kit.place("stone",at+Vector3(0,.5+i*.68,-2-i*1.4),Vector3(22.,1.,1.4),"b69c78")
+		"waco_bridge","fort_hood":
+			for i in 4:
+				var p := location(row[0]-6,row[1]+i*2)
+				kit.place("stone",p+Vector3.UP*.47,Vector3(1.3,1.,1.25),"5f674d")
+				kit.place("stone",p+Vector3.UP*.75,Vector3(1.36,.1,1.31),"efc172")
+		"dealey","robco","carswell":
+			var fog := FogVolume.new()
+			fog.size = Vector3(385,78,390)
+			fog.position.y = 24
+			var storm := FogMaterial.new()
+			storm.albedo = Color("51c66c")
+			storm.density = .012
+			storm.edge_fade = .8
+			fog.material = storm
+			root.add_child(fog)
+	var detail := Node3D.new()
+	root.add_child(detail)
+	kit.publish(detail,"wayfinding",Vector3.ONE)
+	kit = null
+	root = null
+	world = null

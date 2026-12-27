@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="LightmapGIData" path="res://interiors/corporate_vault.lmbake" id="Baked"]
+
 [ext_resource type="Script" path="res://interiors/shell_binding.gd" id="1"]
 
 [sub_resource type="StandardMaterial3D" id="Shell"]
@@ -473,7 +475,8 @@ distance_fade_begin = 75.0
 distance_fade_length = 25.0
 
 [node name="LightmapGI" type="LightmapGI" parent="."]
-quality = 2
+quality = 0
+light_data = ExtResource("Baked")
 bounces = 4
 directional = false
 interior = true
