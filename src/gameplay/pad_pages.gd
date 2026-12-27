@@ -1,0 +1,184 @@
+class_name PadPages
+extends RefCounted
+
+# Turns live game state into rows and details. Reads only; every action stays in its owner.
+const PERKS := {
+	"damage":"Weapon damage +%d","reload":"Faster reloads (%d)","metal":"+%d metal from every scrap run",
+	"capacity":"Carry %d more of each stack","turret":"Turret damage +%d","discount":"Prices better by %d caps",
+	"resist":"Take %d less damage per hit","max_hp":"Maximum HP +%d","vehicle_damage":"Vehicle weapon damage +%d",
+	"hull":"Truck hull +%d","healing":"Food heals %d more","ap":"Shots cost %d less AP"
+}
+const USES := {
+	"wood_scrap":"Yard walls, barricades and magazines.","metal_scrap":"Weapon mods, yard pieces and repairs.",
+	"circuitry":"Optics, turrets and vehicle guns.","rubber":"Receivers, compensators and repairs.",
+	"food":"Restores HP.  H to eat.","water":"Restores 45 AP.  J to drink."
+}
+
+
+const HELP := {"sensitivity":"How far the view turns for each move of the mouse.","fov":"Wider shows more at the edges. Aiming still narrows it.",
+	"master":"Everything at once.","sfx":"Weapons, vehicles, footsteps and menus.","music":"Score.","radio":"Broadcasts and signals.",
+	"window":"Borderless switches between windows faster.","vsync":"Stops tearing. Costs a little response.",
+	"quality":"Low turns off reflections, bounced light and fog.","fsr":"Draws a smaller picture and rebuilds it. Faster on most cards.",
+	"fsr_scale":"Share of the full picture that FSR 2 starts from."}
+
+
+static func row(text: String, value := "", dim := false, mark := false) -> Dictionary:
+	return {"text":text,"value":value,"dim":dim,"mark":mark}
+
+
+static func build(game, kind: String, cursor: int) -> Dictionary:
+	match kind:
+		"pad": return [items,resources,perks,quests,settings,travel][game.pad.tab].call(game,cursor)
+		"shop": return shop(game)
+		"bench": return bench(game,cursor)
+		"mounts","trunk": return bay(game,kind,cursor)
+	return {}
+
+
+static func price(game, cost: Dictionary) -> Array:
+	var stats := []
+	for id in cost:
+		var have: int = game.bag.count(id)
+		stats.append([label(id),"%d / %d" % [have,cost[id]],1 if have>=cost[id] else 2])
+	return stats
+
+
+static func label(id: String) -> String:
+	return id.replace("_"," ").capitalize().replace("Smg","SMG").replace("Mg","MG")
+
+
+static func affordable(game, cost: Dictionary) -> bool:
+	return game.bag.accepts(InventoryState.payment(cost))
+
+
+static func items(game, cursor: int) -> Dictionary:
+	var rows := []
+	for spec in game.armory.weapons:
+		var held: bool = spec.id==game.weapon.id
+		rows.append(row(spec.name,"",false,held))
+	for id in ["food","water"]:
+		rows.append(row("%s (%d)" % [label(id),game.bag.count(id)],"",game.bag.count(id)==0))
+	for id in game.pad.junk:
+		rows.append(row(game.pad.items[id].name))
+	var keys := [["Enter","Equip" if cursor<game.armory.weapons.size() else "Use"]]+([["X","Scrap junk"]] if game.pad.junk else [])
+	if cursor<game.armory.weapons.size():
+		var spec: Dictionary = game.armory.weapons[cursor]
+		var mods: Array = game.armory.upgrades[spec.id]
+		var damage: int = int(spec.game_damage)+game.progress.bonus("damage")+(5 if "heavy_receiver" in mods else 0)
+		var clip: int = 18 if "extended_mag" in mods else 12
+		var per_minute := roundi(3600.0/(int(spec.cooldown_ticks)))
+		return {"rows":rows,"keys":keys,"detail":{"title":spec.name,"stats":[["DAM",str(damage)],["DPS",str(damage*per_minute/60)],
+			["AP",str(maxi(0,int(spec.energy_cost)-game.progress.bonus("ap")))],["VAL",str(int(spec.value_caps))],["Ammo","%d/%d  (%d)" % [game.rounds if spec.id==game.weapon.id else game.armory.clips[spec.id],clip,game.bag.count(spec.ammo_id)]]],
+			"text":", ".join(mods.map(label))}}
+	if cursor<game.armory.weapons.size()+2:
+		var id: String = ["food","water"][cursor-game.armory.weapons.size()]
+		var gain := ["HP","+%d" % (int(game.bag.catalog.food.restore_hp)+game.progress.bonus("healing"))] if id=="food" else ["AP","+45"]
+		return {"rows":rows,"keys":keys,"detail":{"title":label(id),"stats":[["Carried",str(game.bag.count(id))],gain],"text":USES[id]}}
+	var junk: Dictionary = game.pad.items[game.pad.junk[cursor-game.armory.weapons.size()-2]]
+	return {"rows":rows,"keys":keys,"detail":{"title":junk.name,"stats":junk.yields.keys().map(func(id): return [label(id),"+%d" % junk.yields[id]]),"text":"Scraps into resources."}}
+
+
+static func resources(game, cursor: int) -> Dictionary:
+	var rows := []
+	for id in InventoryState.RESOURCES:
+		rows.append(row(label(id),str(game.bag.count(id)),game.bag.count(id)==0))
+	var id: String = InventoryState.RESOURCES[cursor]
+	return {"rows":rows,"keys":[["R","Drop one"],["H","Eat"],["J","Drink"]]+([["X","Scrap junk"]] if game.pad.junk else []),"detail":{"title":label(id),
+		"stats":[["Carried",str(game.bag.count(id))],["VAL",str(int(game.bag.catalog[id].value_caps))]],"text":USES[id]}}
+
+
+static func perks(game, cursor: int) -> Dictionary:
+	var stats = game.progress
+	var rows := []
+	for id in stats.catalog:
+		var perk: Dictionary = stats.catalog[id]
+		rows.append(row(perk.name,"" if id in stats.perks else str(int(perk.level)),stats.level()<perk.level,id in stats.perks))
+	var pick: Dictionary = stats.catalog.values()[cursor]
+	var state := "Owned" if pick.id in stats.perks else ("Reach level %d" % pick.level if stats.level()<pick.level else ("Ready to unlock" if stats.points()>0 else "No points left"))
+	return {"rows":rows,"keys":[["Enter","Unlock"]],"detail":{"title":pick.name,"stats":[["XP",str(stats.xp)],["Points",str(stats.points())],["Status",state]],"text":PERKS.get(pick.effect,"%d") % pick.amount}}
+
+
+static func quests(game,cursor: int) -> Dictionary:
+	var story = game.story
+	var rows := []
+	for key in story.quests:
+		var state := "Done" if story.has("done_"+key) else ("Locked" if story.locked(key) else "")
+		rows.append(row(story.quests[key].title,state,state!="",story.tracked==key))
+	var id: String = story.quests.keys()[cursor]
+	var info: PackedStringArray = story.journal(cursor)
+	var lead: String = story.locked(id)
+	if lead.is_empty():
+		lead = story.goal(story.next_step(id))
+	var text := info[0]+"\nK   Use tracked objective nearby"
+	if id=="switch" and story.has("ending"):
+		text = story.ending_text()
+	if id=="pens" and story.has("families"):
+		text = info[-2]
+	return {"rows":rows,"keys":[["Enter","Track"]],"detail":{"title":story.quests[id].title,"lead":lead,"stats":[],"text":text}}
+
+
+static func travel(game,cursor: int) -> Dictionary:
+	var rows := []
+	var catalog: Dictionary = game.corridor.sectors.catalog
+	for id in game.progress.beacons:
+		rows.append(row(catalog[id].title))
+	return {"rows":rows,"keys":[["Enter","Travel"]],"detail":{"title":rows[cursor].text,
+		"lead":"Surveyed beacons","stats":[],"text":"Drive to discover more stops. N opens the corridor atlas."}}
+
+
+static func settings(_game, cursor: int) -> Dictionary:
+	var rows := []
+	for option in GameSettings.ROWS:
+		rows.append(row(option[1],"< %s >" % GameSettings.text(option[0])))
+	var pick: Array = GameSettings.ROWS[cursor]
+	return {"rows":rows,"keys":[["Right","More"],["Left","Less"]],"detail":{"title":pick[1],"stats":[[pick[2],GameSettings.text(pick[0]),1]],"text":HELP[pick[0]]}}
+
+
+static func shop(game) -> Dictionary:
+	var ticket = game.ticket
+	var sides := [[],[]]
+	for id in ticket.GOODS:
+		sides[0].append(row("%s (%d)" % [label(id),game.bag.count(id)],str(ticket.unit_price(id,false)),game.bag.count(id)==0))
+		sides[1].append(row("%s (%d)" % [label(id),ticket.merchant.count(id)],str(ticket.unit_price(id,true)),game.bag.count("caps")<ticket.unit_price(id,true)))
+	return {"title":"BARTER","split":sides,"heads":["Sell","Buy (%d)" % ticket.merchant.count("caps")],
+		"note":ticket.note if ticket.note else ticket.cues.shop[0].trim_prefix("Randy: "),"keys":[["Enter","Confirm" if ticket.pending else "Trade 1"],["Esc","Leave"]]}
+
+
+static func bench(game, cursor: int) -> Dictionary:
+	var arm = game.armory
+	var rows := []
+	for id in arm.MODS:
+		var fitted: bool = arm.has_mod(id)
+		var ready := affordable(game,arm.MODS[id])
+		rows.append(row(label(id),"",not ready and not fitted,fitted))
+	var pick: String = arm.MODS.keys()[cursor]
+	var has: bool = arm.has_mod(pick)
+	var damage: int = game.gun_damage()
+	var change: Array = {"heavy_receiver":["Damage",damage,damage+5],"extended_mag":["Magazine",12,18],"optic":["Aim zoom",54,37],"compensator":["Recoil",100,40]}[pick]
+	var unit: String = {"optic":"°","compensator":"%"}.get(pick,"")
+	var result := "%d%s fitted" % [damage if pick=="heavy_receiver" else change[2],unit] if has else "%d%s to %d%s" % [change[1],unit,change[2],unit]
+	return {"title":"WORKBENCH","rows":rows,"keys":[["Enter","Fit"],["Esc","Leave"]],"detail":{"title":game.weapon.name+"  /  "+label(pick),
+		"stats":[[change[0],result,1]]+([] if has else price(game,arm.MODS[pick])),"text":"Already on this weapon." if has else "Parts carried / needed."}}
+
+
+static func bay(game, kind: String, cursor: int) -> Dictionary:
+	var car = game.car
+	var rows := []
+	var page := {"title":"VEHICLE" if kind=="mounts" else "TRUNK","rows":rows}
+	if kind=="trunk":
+		for id in game.bag.catalog:
+			rows.append(row(label(id),"%d | %d" % [game.bag.count(id),car.trunk.count(id)],game.bag.count(id)+car.trunk.count(id)==0))
+		var id: String = game.bag.catalog.keys()[cursor]
+		page.keys = [["F","Store"],["G","Take"],["R","Repair"],["Esc","Leave"]]
+		page.detail = {"title":label(id),"stats":[["Pack",str(game.bag.count(id))],["Trunk",str(car.trunk.count(id))],["Hull","%d / %d" % [car.hp,car.max_hull()]]],"text":"Repair uses 2 metal and 1 rubber."}
+		return page
+	for id in car.mods:
+		var fitted: bool = car.mounts[car.mods[id].slot]==id
+		var ready := affordable(game,car.mods[id].cost)
+		rows.append(row(label(id),"",not ready and not fitted,fitted))
+	var pick: String = car.mods.keys()[cursor]
+	var spec: Dictionary = car.mods[pick]
+	page.keys = [["Enter","Fit"],["X","Clear"],["R","Repair"],["Esc","Leave"]]
+	page.detail = {"title":label(pick),"stats":[["Slot",label(spec.slot)],["Damage",str(int(spec.damage))],["Hull","%d / %d" % [car.hp,car.max_hull()]]]+price(game,spec.cost),
+		"text":"Repair uses 2 metal and 1 rubber." if car.bay.near() else "Park the truck within six metres of the terminal."}
+	return page

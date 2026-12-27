@@ -15,6 +15,11 @@ var drive_axis := Vector2.ZERO
 var cameras := []
 var hood := false
 var impact_wait := 0
+var handbrake := false
+var feel: DriveFeel
+var gunner: RoofGunner
+var voice := EngineVoice.new()
+var trail := DriveTrail.new()
 
 
 func _ready() -> void:
@@ -77,6 +82,10 @@ func _ready() -> void:
 		cam.tween_resource.duration = .34
 		add_child(cam)
 		cameras.append(cam)
+	feel = DriveFeel.new(self)
+	gunner = RoofGunner.new(self)
+	voice.setup(self)
+	trail.setup(self)
 	bay = preload("res://vehicles/vehicle_bay.gd").new(self)
 
 
@@ -97,12 +106,16 @@ func enter_vehicle() -> bool:
 	game.player.hide()
 	game.yard.select(-1)
 	game.conversation.camera.make_current()
+	feel.start()
 	cameras[int(hood)].priority = 30
 	return true
 
 
 func exit_vehicle() -> bool:
-	if not driving or linear_velocity.length()>3:
+	if not driving:
+		return false
+	if linear_velocity.length()>3:
+		game.notify("Too fast   ·   Slow down to get out")
 		return false
 	for side in [-2.15,2.15]:
 		var point := to_global(Vector3(side,1,0))
@@ -120,6 +133,7 @@ func exit_vehicle() -> bool:
 func leave(at: Vector3) -> void:
 	driving = false
 	drive_axis = Vector2.ZERO
+	handbrake = false
 	cameras[int(hood)].priority = 0
 	game.player.position = at
 	game.player.velocity = Vector3.ZERO
@@ -133,11 +147,17 @@ func toggle_camera() -> void:
 	if driving:
 		cameras[int(hood)].priority = 0
 		hood = not hood
+		feel.gaze = Vector2.ZERO
 		cameras[int(hood)].priority = 30
 
 
-func drive(axis: Vector2) -> void:
+func drive(axis: Vector2, hold := false) -> void:
 	drive_axis = axis.clamp(Vector2(-1,-1),Vector2.ONE)
+	handbrake = hold
+
+
+func look(radians: Vector2) -> void:
+	feel.look(radians)
 
 
 func _physics_process(delta: float) -> void:
@@ -145,20 +165,25 @@ func _physics_process(delta: float) -> void:
 		cooldown[slot] = maxi(0,cooldown[slot]-1)
 	impact_wait = maxi(0,impact_wait-1)
 	var enabled: bool = driving and hp>0 and game.hp>0
-	var boost: bool = enabled and game.story.has("hijack") and Input.is_physical_key_pressed(KEY_SHIFT)
-	engine_force = drive_axis.y*(3150 if boost else 1700) if enabled and linear_velocity.length()<(42 if boost else 29) else 0.0
-	steering = move_toward(steering,drive_axis.x*.41 if enabled else 0.0,delta*2)
-	brake = 32.0 if not enabled or is_zero_approx(drive_axis.y) else 0.0
+	feel.drive(enabled,delta)
+	gunner.tick(delta)
 	if driving:
 		game.player.position = position
 		if game.hp<=0:
 			leave(position+Vector3.UP*2)
 
 
+func _process(delta: float) -> void:
+	feel.view(delta)
+	voice.tick(delta)
+	trail.tick()
+
+
 func impact(body: Node) -> void:
 	if impact_wait>0 or linear_velocity.length()<3:
 		return
 	var ram: bool = mounts.bumper_mount!=""
+	feel.crash(body)
 	if game.targets.has(body):
 		game.hurt(body,70 if ram else 22)
 	elif body.name==&"DepotYard":
@@ -187,20 +212,4 @@ func install_vehicle_mod(slot: String, id: String) -> bool:
 
 
 func fire_vehicle_weapon(slot: String) -> bool:
-	if not driving or hp<=0 or not cooldown.has(slot) or cooldown[slot]>0 or not mounts[slot]:
-		return false
-	if not game.bag.exchange({"ammo":-1}):
-		return false
-	var mod: Dictionary = mods[mounts[slot]]
-	cooldown[slot] = int(mod.cooldown)
-	var start: Vector3 = sockets[slot].global_position
-	var end := start+global_basis.z*90-Vector3.UP*(10 if slot=="roof_mount" else 3)
-	var hit: Dictionary = game.ray(start,end,[get_rid(),game.player.get_rid()])
-	game.audio.spatial("combat.gunshot",start)
-	if hit and game.targets.has(hit.collider):
-		game.hurt(hit.collider,int(mod.damage)+(16 if game.story.has("hijack") else 0)+game.progress.bonus("vehicle_damage"))
-		if mounts[slot]=="rocket_pod":
-			for other in game.targets.duplicate():
-				if other!=hit.collider and other.position.distance_to(hit.position)<4:
-					game.hurt(other,40)
-	return true
+	return gunner.fire(slot)

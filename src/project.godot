@@ -46,3 +46,7 @@ limbo_console_search_history={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"keycode":82,"ctrl_pressed":true)]
 }
+
+[gui]
+
+theme/custom="res://ui/themes/lone_star_amber.tres"

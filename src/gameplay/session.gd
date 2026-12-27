@@ -19,6 +19,9 @@ var story := preload("res://campaign/story.gd").new()
 var hub := preload("res://world/boneyard.gd").new()
 var corridor
 var armory
+var sounds := FeelSounds.new()
+var shake := CameraFeel.new(self)
+var shell
 var invincible := false
 var pad
 var progress := ProgressionState.new()
@@ -40,6 +43,7 @@ func data(path: String) -> Dictionary:
 
 
 func _ready() -> void:
+	Feel.start(self)
 	cover_stacks = data("zones/roundhouse_greybox").yard.stacks
 	player = get_parent().get_node("Player")
 	weapon = data("items/weapons").weapons[0]
@@ -75,6 +79,8 @@ func _ready() -> void:
 	resolver.bind_existing(get_parent().get_node("Locomotive6"),"landmark.locomotive","LS-2BF5EEFAF5",Vector3(3.2,4.6,18.5))
 	resolver.bind_existing(car.bay.terminal,"prop.vehicle_terminal","LS-FFF4104FE5",Vector3(.68,1.28,.52))
 	resolver.bind_existing(armory.bench,"prop.weapon_bench","LS-BFD9DDE9BF",Vector3(2,.93,.85))
+	shell = GameShell.new(self)
+	add_child(shell)
 
 
 func spawn_enemy(id: String, at: Vector3, mesh_path := "", proxy := {}) -> CharacterBody3D:
@@ -152,10 +158,13 @@ func pick_perk(id: String) -> bool:
 
 
 func shoot() -> bool:
-	if hp == 0 or modal or delay > 0 or ap < weapon.energy_cost:
+	if hp == 0 or modal or delay > 0:
 		return false
 	if rounds == 0:
-		notify("Empty   ·   R  Reload")
+		notify("Empty   ·   R  Reload" if bag.count(weapon.ammo_id)>0 else "No reserve ammo")
+		return false
+	if ap < weapon.energy_cost:
+		notify("Low AP   ·   Recover")
 		return false
 	delay = int(weapon.cooldown_ticks)
 	ap -= maxi(0,int(weapon.energy_cost)-progress.bonus("ap"))
@@ -165,12 +174,20 @@ func shoot() -> bool:
 
 
 func reload_weapon() -> bool:
+	if hp <= 0 or modal:
+		return false
+	if rounds >= armory.capacity():
+		notify("Magazine full")
+		return false
 	var n := mini(armory.capacity()-rounds,bag.count(weapon.ammo_id))
-	if hp <= 0 or modal or n == 0 or not bag.exchange({weapon.ammo_id:-n}):
+	if n <= 0 or not bag.exchange({weapon.ammo_id:-n}):
+		notify("No reserve ammo")
 		return false
 	rounds += n
 	audio.spatial("combat.reload",player.camera.global_position)
 	delay = 18-progress.bonus("reload")
+	armory.aiming = false
+	armory.view.begin_reload(n)
 	return true
 
 
@@ -201,7 +218,7 @@ func consume(id: String) -> bool:
 
 func focus() -> String:
 	if car.driving:
-		return "Exit   •   C  Camera   •   Hull %d   •   %d ammo" % [car.hp,bag.count("ammo")]
+		return "Exit    C) Camera    Space) Handbrake"
 	if player.position.distance_to(get_parent().get_node("Breach").position)<2.5:
 		return "Preview I-20 exit"
 	var body = aim(3.5)
@@ -219,7 +236,7 @@ func focus() -> String:
 	if body and body.has_meta("pickup"):
 		return "Collect "+pad.items[body.get_meta("pickup")].name
 	if body == car:
-		return "Drive     T   Trunk"
+		return "Drive    T) Trunk"
 	if body == car.bay.terminal:
 		return "Vehicle Bay"
 	if body == armory.bench:

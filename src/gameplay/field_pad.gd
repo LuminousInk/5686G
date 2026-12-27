@@ -1,13 +1,12 @@
 extends RefCounted
 
-const TABS := ["Inventory","Resources","Perks","Quests","Settings"]
+const TABS := ["Inventory","Resources","Perks","Quests","Settings","Map"]
 var game
 var items := {}
 var bodies := {}
 var junk := []
 var tab := -1
 var cursor := 0
-var selected_resource := 0
 
 
 func _init(session) -> void:
@@ -68,73 +67,58 @@ func open(index: int) -> void:
 		return
 	game.yard.select(-1)
 	tab = posmod(index,TABS.size())
-	var tabs := PackedStringArray()
-	for i in TABS.size():
-		tabs.append(("[ %s ]" if i==tab else "%s") % TABS[i])
-	var lines := PackedStringArray(["FIELD PAD     /     BRAZOS BONEYARD","   ".join(tabs),""])
-	match tab:
-		0:
-			lines.append("%s     •     %d rounds     •     %d caps" % [game.weapon.name,game.bag.count("ammo"),game.bag.count("caps")])
-			for id in junk:
-				lines.append(items[id].name+"   /   unsorted")
-			lines.append("Food %d    Water %d" % [game.bag.count("food"),game.bag.count("water")])
-		1:
-			for id in InventoryState.RESOURCES:
-				lines.append("%s %s      %d" % [">" if id==InventoryState.RESOURCES[selected_resource] else "",id.capitalize(),game.bag.count(id)])
-			lines.append("Up / Down    Select      R    Drop one at POI")
-		2:
-			var stats = game.progress
-			lines.append("Level %d    •    %d XP    •    %d points" % [stats.level(),stats.xp,stats.points()])
-			var ids: Array = stats.catalog.keys()
-			cursor = posmod(cursor,ids.size())
-			for i in range(cursor/6*6,cursor/6*6+6):
-				if i>=ids.size():
-					break
-				var perk: Dictionary = stats.catalog[ids[i]]
-				lines.append("%s %s     Lv %d    %s +%d   %s" % [">" if i==cursor else "",perk.name,perk.level,perk.effect.capitalize(),perk.amount,"Owned" if ids[i] in stats.perks else ""])
-			lines.append("Up / Down   Browse     Enter   Unlock")
-		3:
-			cursor = posmod(cursor,game.story.quests.size())
-			lines.append_array(game.story.journal(cursor))
-		4:
-			var settings = game.get_parent().garden
-			lines.append("Forward+   "+settings.LEVELS[settings.level]+"    /    G quality    Enter scaling")
-			lines.append("FSR 2 Quality    70%" if game.get_parent().garden.quality else "Native    100%")
-			lines.append("Reflections    Half resolution" if settings.level else "Reflections    Off")
-	if tab<2:
-		lines.append("X   Scrap junk      H   Eat      J   Drink")
-	lines.append("\nQ / E    Change tab       Tab    Close")
-	game.modal = "\n".join(lines)
+	cursor = posmod(cursor,row_count())
+	game.modal = "FIELD PAD / "+TABS[tab]
+
+
+func row_count() -> int:
+	return [game.armory.weapons.size()+2+junk.size(),InventoryState.RESOURCES.size(),game.progress.catalog.size(),game.story.quests.size(),GameSettings.ROWS.size(),game.progress.beacons.size()][tab]
+
+
+# Equip a listed weapon or use the selected supply.
+func use_row() -> void:
+	var arms: int = game.armory.weapons.size()
+	if cursor<arms:
+		game.armory.equip(cursor)
+	elif cursor<arms+2:
+		game.consume(["food","water"][cursor-arms])
 
 
 func input_key(key: int) -> void:
+	game.sounds.cue("move" if key in [KEY_UP,KEY_DOWN] else "click")
+	if tab==4 and key in [KEY_LEFT,KEY_RIGHT,KEY_ENTER]:
+		GameSettings.nudge(game,GameSettings.ROWS[cursor][0],-1 if key==KEY_LEFT else 1)
+		return
 	match key:
 		KEY_ESCAPE,KEY_TAB:
 			tab = -1
 			game.modal = ""
 			return
-		KEY_Q: tab -= 1
-		KEY_E: tab += 1
-		KEY_UP,KEY_DOWN:
-			var step := 1 if key==KEY_DOWN else -1
-			if tab==1:
-				selected_resource = posmod(selected_resource+step,InventoryState.RESOURCES.size())
-			else:
-				cursor += step
+		KEY_Q,KEY_LEFT:
+			tab -= 1
+			cursor = 0
+		KEY_E,KEY_RIGHT:
+			tab += 1
+			cursor = 0
+		KEY_UP: cursor -= 1
+		KEY_DOWN: cursor += 1
+		KEY_ENTER:
+			if tab==0:
+				use_row()
+			elif tab==3:
+				game.story.track(cursor)
+			elif tab==5:
+				var id: String = game.progress.beacons[cursor]
+				if game.corridor.travel(id):
+					game.modal = ""
+					tab = -1
+					return
+				game.notify("Travel unavailable during combat")
+			elif tab==2:
+				game.pick_perk(game.progress.catalog.keys()[cursor])
 		KEY_R:
 			if tab==1:
-				game.saves.drop(InventoryState.RESOURCES[selected_resource])
-		KEY_G:
-			if tab==4:
-				game.get_parent().garden.cycle_level()
-		KEY_ENTER:
-			if tab==3:
-				game.story.track(cursor)
-			if tab==4:
-				var garden = game.get_parent().garden
-				garden.apply_quality(not garden.quality,true)
-			if tab==2:
-				game.pick_perk(game.progress.catalog.keys()[cursor])
+				game.saves.drop(InventoryState.RESOURCES[cursor])
 		KEY_X: scrap_junk()
 		KEY_H: game.consume("food")
 		KEY_J: game.consume("water")

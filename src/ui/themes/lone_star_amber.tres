@@ -1,0 +1,104 @@
+[gd_resource type="Theme" load_steps=12 format=3]
+
+[sub_resource type="SystemFont" id="face"]
+font_names = PackedStringArray("Cascadia Mono", "Consolas", "DejaVu Sans Mono", "Liberation Mono", "Droid Sans Mono", "monospace")
+font_weight = 500
+font_stretch = 90
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+bg_color = Color(0.0784, 0.0863, 0.0706, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.7137, 0.2588, 0.8)
+content_margin_left = 22.0
+content_margin_top = 18.0
+content_margin_right = 22.0
+content_margin_bottom = 18.0
+
+[sub_resource type="StyleBoxFlat" id="plain"]
+bg_color = Color(1, 0.7137, 0.2588, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.7137, 0.2588, 0)
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="chosen"]
+bg_color = Color(1, 0.7137, 0.2588, 0.16)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.7137, 0.2588, 1)
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="pressed"]
+bg_color = Color(1, 0.7137, 0.2588, 0.9)
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="rail"]
+bg_color = Color(1, 0.7137, 0.2588, 0.22)
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="filled"]
+bg_color = Color(1, 0.7137, 0.2588, 1)
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+
+[sub_resource type="Gradient" id="solid"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(1, 0.8549, 0.5373, 1)
+
+[sub_resource type="GradientTexture2D" id="grip"]
+gradient = SubResource("solid")
+width = 8
+height = 22
+
+[sub_resource type="StyleBoxEmpty" id="none"]
+
+[sub_resource type="StyleBoxLine" id="rule"]
+color = Color(1, 0.7137, 0.2588, 0.7)
+thickness = 2
+
+[resource]
+default_font = SubResource("face")
+default_font_size = 20
+Button/colors/font_color = Color(1, 0.7137, 0.2588, 1)
+Button/colors/font_focus_color = Color(1, 0.8549, 0.5373, 1)
+Button/colors/font_hover_color = Color(1, 0.8549, 0.5373, 1)
+Button/colors/font_pressed_color = Color(0.0784, 0.0863, 0.0706, 1)
+Button/colors/font_hover_pressed_color = Color(0.0784, 0.0863, 0.0706, 1)
+Button/colors/font_disabled_color = Color(1, 0.7137, 0.2588, 0.35)
+Button/styles/normal = SubResource("plain")
+Button/styles/hover = SubResource("chosen")
+Button/styles/focus = SubResource("chosen")
+Button/styles/pressed = SubResource("pressed")
+Button/styles/disabled = SubResource("plain")
+Label/colors/font_color = Color(1, 0.7137, 0.2588, 1)
+PanelContainer/styles/panel = SubResource("panel")
+HSeparator/styles/separator = SubResource("rule")
+HSlider/icons/grabber = SubResource("grip")
+HSlider/icons/grabber_highlight = SubResource("grip")
+HSlider/icons/grabber_disabled = SubResource("grip")
+HSlider/styles/slider = SubResource("rail")
+HSlider/styles/grabber_area = SubResource("filled")
+HSlider/styles/grabber_area_highlight = SubResource("filled")
+HSlider/styles/focus = SubResource("chosen")
+VScrollBar/styles/scroll = SubResource("rail")
+VScrollBar/styles/grabber = SubResource("filled")
+VScrollBar/styles/grabber_highlight = SubResource("filled")
+VScrollBar/styles/grabber_pressed = SubResource("filled")
+ScrollContainer/styles/panel = SubResource("none")

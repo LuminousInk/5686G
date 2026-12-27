@@ -1,6 +1,9 @@
 class_name Visuals
 extends RefCounted
 
+# Render layer lit by the soft bounce lights.
+const BOUNCED := 2
+
 
 # Mount an optional authored scene. Return null when the caller must draw primitives.
 static func mount(root: Node3D, spec: Dictionary, required: Array = []) -> Node3D:
@@ -14,6 +17,8 @@ static func mount(root: Node3D, spec: Dictionary, required: Array = []) -> Node3
 		if not model.find_child(id,true,false) is Node3D:
 			model.free()
 			return null
+	for part in model.find_children("*","GeometryInstance3D",true,false):
+		part.layers |= BOUNCED
 	root.add_child(model)
 	return model
 

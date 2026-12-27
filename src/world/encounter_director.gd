@@ -33,6 +33,7 @@ func setup(corridor) -> void:
 
 
 func reset() -> void:
+	retire_truck()
 	for state in routes.values():
 		for member in state.members:
 			member.queue_free()
@@ -145,6 +146,7 @@ func update(at: Vector3, dt: float) -> void:
 	if seed_used!=game.progress.corridor_seed:
 		reset()
 	elapsed += dt
+	pursuit(at,dt)
 	for id in RUNS:
 		patrol(id,at)
 	if elapsed>=next_check:
@@ -168,3 +170,97 @@ func update(at: Vector3, dt: float) -> void:
 				enemy.velocity = (delta*Vector3(1,0,1)).normalized()*speed
 				enemy.velocity.y = -3
 				enemy.move_and_slide()
+
+
+var truck: CharacterBody3D
+var phase := "waypoint"
+var phase_time := 0.0
+var shot_delay := 0.0
+var next_spawn := 0.0
+var intercept := Vector3.ZERO
+
+
+func retire_truck():
+	if is_instance_valid(truck):
+		game.targets.erase(truck)
+		truck.queue_free()
+	truck = null
+	next_spawn = 0
+
+
+func transition(mode: String):
+	phase = mode
+	phase_time = 0
+
+
+func pursuit(at: Vector3, dt: float):
+	var road = world.roads[0]
+	var curve: Curve3D = road.curve
+	var local: Vector3 = at-world.position
+	var offset := curve.get_closest_offset(local)
+	if not is_instance_valid(truck):
+		if not game.car.driving or elapsed<next_spawn or absf(local.z)<850:
+			return
+		var near := curve.sample_baked(offset)
+		if Vector2(near.x-local.x,near.z-local.z).length()>32:
+			return
+		var ahead := offset+65 if offset+65<curve.get_baked_length() else offset-65
+		var spawn: Vector3 = road.drape(curve.sample_baked(ahead))+world.position
+		var spec: Dictionary = world.resolver.spec("vehicle.comanche_buggy",Vector3(2,1.9,5.2),Color("944134"),"Mutant Technical")
+		truck = game.spawn_enemy("raider_veteran",spawn,"",spec)
+		truck.set_meta("hp",185)
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(2,1.85,4.7)
+		truck.get_child(0).shape = shape
+		transition("waypoint")
+		shot_delay = 2
+	if not game.targets.has(truck):
+		next_spawn = elapsed+100
+		return
+	var distance := truck.position.distance_to(at)
+	if distance>180:
+		retire_truck()
+		next_spawn = elapsed+30
+		return
+	var muzzle := truck.position+Vector3.UP*2.2
+	var aim := at+Vector3.UP
+	var hit: Dictionary = game.ray(muzzle,aim,[truck.get_rid()])
+	var clear: bool = hit.is_empty() or hit.collider==game.car or hit.collider==game.player
+	phase_time += dt
+	shot_delay -= dt
+	var goal := at
+	var speed := 29.0
+	if phase=="waypoint":
+		goal = road.drape(curve.sample_baked(offset))+world.position
+		speed = 14
+		if clear and distance<72:
+			transition("pursuit")
+	elif phase=="pursuit":
+		if not clear:
+			transition("waypoint")
+		elif distance<18:
+			transition("orbit")
+	elif phase=="orbit":
+		var radial := (truck.position-at)*Vector3(1,0,1)
+		goal = at+radial.normalized().rotated(Vector3.UP,.66)*15
+		speed = 13
+		if distance>32:
+			transition("pursuit")
+		elif phase_time>3 and clear and game.car.driving:
+			intercept = at+game.car.linear_velocity*.36
+			transition("ram")
+	else:
+		goal = intercept
+		speed = 35
+		if distance<4.6 or phase_time>1.1:
+			if distance<4.6 and game.car.driving:
+				game.damage(23)
+			transition("orbit")
+	if clear and distance<46 and shot_delay<=0:
+		game.armory.vfx.shoot(muzzle,aim,Vector3.UP,"metal",false,Color("ffc579"),155)
+		game.damage(5)
+		shot_delay = 1.6
+	var step := (goal-truck.position)*Vector3(1,0,1)
+	if step.length()>.2:
+		truck.basis = Basis.looking_at(step)
+		truck.position = road.drape(truck.position-world.position+step.limit_length(speed*dt))+world.position

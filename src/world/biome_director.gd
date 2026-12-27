@@ -15,7 +15,7 @@ var clock := 0.0
 func region(p: Vector3) -> String:
 	if p.x>=-3400 and p.x<=-1500 and p.z>=-6100 and p.z<=-3000:
 		return "chalk"
-	if p.z<=-5200:
+	if p.z<=-5200+1850*pingpong(clock/150.0,1.0):
 		return "metro"
 	if p.x>=800 and p.x<=1500 and p.z>=4600 and p.z<=7200:
 		return "scorch"

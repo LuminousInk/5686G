@@ -7,7 +7,6 @@ var game
 var mail := preload("res://beta/dispatch.gd").new()
 var guide := preload("res://beta/compass.gd").new()
 var wind
-var engine
 var tick
 var cancelled := false
 var current := 0
@@ -31,15 +30,19 @@ func _ready():
 	tick = voice("click",false)
 	menu.sound.connect(tick.play.bind(0.0))
 	wind = voice("wind",true)
-	engine = voice("engine",true)
-	engine.volume_db = -80
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	var args := OS.get_cmdline_user_args()
 	if "--beta-smoke" in args or "--beta-capture" in args:
 		check=preload("res://beta/check.gd").new()
 		check.run.call_deferred(self,"--beta-capture" in args)
-	elif DisplayServer.get_name()=="headless" and args.is_empty():
-		launch.call_deferred(0)
+	else:
+		begin.call_deferred()
+
+
+func begin():
+	await launch(0)
+	if DisplayServer.get_name()!="headless" and not GameShell.greeted:
+		game.shell.open("title")
 
 
 func voice(id, loop):
@@ -58,13 +61,15 @@ func voice(id, loop):
 func _process(delta):
 	if not game:
 		return
-	var driving: bool = game.car.driving and not get_tree().paused
-	engine.volume_db = move_toward(engine.volume_db,-3 if driving else -80,delta*130)
-	engine.pitch_scale = clampf(.85+game.car.linear_velocity.length()*.038,.85,2.2)
+	if game.shell:
+		menu.visible = not game.shell.opened()
+		guide.visible = menu.visible and not menu.opened and not game.modal and not game.corridor.atlas.visible
 	wind.volume_db = -8 if menu.opened else 0
 
 
 func _input(event):
+	if game and game.shell and game.shell.opened():
+		return
 	var key = event.keycode if event is InputEventKey and event.pressed and not event.echo else 0
 	if menu.loading:
 		get_viewport().set_input_as_handled()
@@ -102,7 +107,7 @@ func _input(event):
 	if key==KEY_E and mail.read_mail():
 		get_viewport().set_input_as_handled()
 		return
-	if (key==KEY_F1 and ProjectSettings.get_setting("application/beta_demo_mode",true)) or (key==KEY_ESCAPE and game.yard.selected<0):
+	if (key==KEY_F1 and ProjectSettings.get_setting("application/beta_demo_mode",true)):
 		get_viewport().set_input_as_handled()
 		pause()
 	elif key==KEY_F2:
