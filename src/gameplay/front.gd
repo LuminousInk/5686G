@@ -19,7 +19,9 @@ var settle := 0.0
 var frames := 0
 var tuned := false
 var home: Transform3D
-var ambient := -1.0
+static var touch := false
+var thumbs: Thumbs
+var spots := []
 
 
 static func wanted() -> bool:
@@ -37,6 +39,12 @@ func setup(session) -> void:
 	layer.layer = 30
 	game.add_child(layer)
 	layer.add_child(self)
+	touch = OS.has_feature("mobile") or OS.get_environment("LONESTAR_TOUCH")!=""
+	if touch:
+		get_tree().quit_on_go_back = false
+		thumbs = Thumbs.new()
+		thumbs.setup(self)
+		layer.add_child(thumbs)
 	home = game.player.transform
 	get_tree().auto_accept_quit = false
 	# The practice target would stand in the open like a broken enemy.
@@ -48,9 +56,11 @@ func setup(session) -> void:
 		level = clampi(int(saved.get_value("video","level",2)),0,2)
 		feel = clampf(float(saved.get_value("input","feel",1.0)),.2,4)
 		tuned = true
+	elif Picture.simple():
+		level = 1
 	elif RenderingServer.get_video_adapter_type()!=RenderingDevice.DEVICE_TYPE_DISCRETE_GPU:
 		level = 0
-	ambient = game.get_parent().lighting.env.ambient_light_energy
+	Picture.ambient = game.get_parent().lighting.env.ambient_light_energy
 	apply()
 	show_state("title")
 
@@ -62,23 +72,7 @@ func show_state(next: String) -> void:
 
 
 func apply() -> void:
-	var env: Environment = game.get_parent().lighting.env
-	env.volumetric_fog_enabled = level==2
-	env.ssr_enabled = level==2
-	env.ssao_enabled = level>=1
-	env.sdfgi_enabled = level>=1
-	# Without bounced light the open sky would flood every shadow and the held weapon with blue.
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY if level>=1 else Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("c9ae90")
-	if level==0:
-		env.ambient_light_energy = .32
-	elif ambient>=0:
-		env.ambient_light_energy = ambient
-	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY if level>=1 else Environment.REFLECTION_SOURCE_DISABLED
-	var view := get_viewport()
-	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if level<2 else Viewport.SCALING_3D_MODE_BILINEAR
-	view.scaling_3d_scale = [.67,.8,1.0][level]
-	RenderingServer.directional_shadow_atlas_set_size([1024,2048,2048][level],true)
+	Picture.apply(game,level)
 
 
 func store() -> void:
@@ -98,6 +92,9 @@ func take(event: InputEvent) -> bool:
 		code = KEY_ENTER
 	elif event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 		code = KEY_ENTER
+		for spot in spots:
+			if spot.rect.has_point(event.position):
+				code = spot.key
 	if code==KEY_F11:
 		var full := get_window().mode in [Window.MODE_FULLSCREEN,Window.MODE_EXCLUSIVE_FULLSCREEN]
 		get_window().mode = Window.MODE_WINDOWED if full else Window.MODE_FULLSCREEN
@@ -125,6 +122,10 @@ func take(event: InputEvent) -> bool:
 func _notification(what: int) -> void:
 	if what==NOTIFICATION_WM_CLOSE_REQUEST:
 		leave()
+	elif thumbs and what==NOTIFICATION_WM_GO_BACK_REQUEST:
+		thumbs.key(KEY_ESCAPE)
+	elif thumbs and what==NOTIFICATION_APPLICATION_PAUSED and state.is_empty() and not get_tree().paused:
+		game.player.set_paused(true)
 
 
 # Windows builds corrupt the heap while tearing down leaked renderer objects (exit 0xC0000374).
@@ -141,6 +142,11 @@ func command(event: InputEvent) -> bool:
 		return false
 	match event.physical_keycode if event.physical_keycode else event.keycode:
 		KEY_Q: leave()
+		KEY_F5,KEY_B,KEY_M,KEY_F:
+			if not touch:
+				return false
+			game.player.set_paused(false)
+			return false
 		KEY_G:
 			level = (level+1)%LEVELS.size()
 			apply()
@@ -152,6 +158,8 @@ func command(event: InputEvent) -> bool:
 
 
 func rows() -> Array:
+	if touch:
+		return [["Graphics",LEVELS[level]],["Look speed","%.1f" % feel],["Move","Left thumb"],["Sprint","Push the stick far up"],["Look","Drag on the right"],["Fire","Hold to repeat, drag to steer"],["Aim","Tap on, tap off"]]
 	return [["Graphics",LEVELS[level]],["Mouse speed","%.1f" % feel],["Move","W A S D"],["Sprint / Jump","Shift / Space"],["Fire / Aim","LMB / RMB"],
 		["Reload","R"],["Interact","E"],["Field Pad","Tab"],["Eat","H"],["Build","B"],["Yard map","M"],["Headlamp","F"],["Save / Load","F5 / F9"],["Full screen","F11"]]
 
@@ -162,6 +170,8 @@ func saved_game() -> bool:
 
 func hint() -> String:
 	var defense = game.yard.defense
+	if touch and not defense.active:
+		return ""
 	if defense.active:
 		return "Wave %d\nHostiles %d" % [defense.completed+1,defense.attackers.size()]
 	if defense.completed<defense.waves.size():
@@ -178,6 +188,13 @@ func retry() -> void:
 			enemy.queue_free()
 	defense.attackers.clear()
 	defense.active = false
+	# A panel left open at the moment of death would swallow every key afterwards.
+	game.car.bay.screen = ""
+	game.pad.tab = -1
+	game.armory.active = false
+	game.yard.select(-1)
+	if game.modal:
+		game.ticket.close()
 	fighting = false
 	game.hp = game.progress.max_hp()
 	game.ap = 100
@@ -249,15 +266,8 @@ func tune(delta: float) -> void:
 
 func _draw() -> void:
 	if pain>0:
-		# Four smooth edges that meet on the diagonals.
-		var rim := size.y*.2
-		var outer := [Vector2.ZERO,Vector2(size.x,0),size,Vector2(0,size.y)]
-		var inner := [Vector2(rim,rim),Vector2(size.x-rim,rim),size-Vector2(rim,rim),Vector2(rim,size.y-rim)]
-		var red := Color(.55,.03,.01,pain*.5)
-		var clear := Color(.55,.03,.01,0)
-		for i in 4:
-			var j := (i+1)%4
-			draw_polygon(PackedVector2Array([outer[i],outer[j],inner[j],inner[i]]),PackedColorArray([red,red,clear,clear]))
+		Picture.rim(self,pain)
+	spots.clear()
 	if state in ["","falling"]:
 		return
 	var unit := clampf(size.y/720,.8,3)
@@ -274,6 +284,10 @@ func _draw() -> void:
 		"dead": lines = ["Wave %d got through." % (game.yard.defense.completed+1),"","Enter) Try again"]
 		"won": lines = ["That is the end of the beta. Thanks for playing.","","Enter) Stay in the yard"]
 	lines.append("Q) Quit")
+	if touch and state=="title":
+		lines[2] = "Left thumb  Move      Right thumb  Look"
+		lines[3] = "Hold FIRE to shoot. Tap AIM for the sights."
+		lines[4] = "Tap WAVE when you are ready."
 	var big := roundi(44*unit)
 	var text := roundi(20*unit)
 	var left := roundf(size.x*.12)
@@ -281,6 +295,12 @@ func _draw() -> void:
 	HudArt.write(self,Vector2(left,y),heads[state],big)
 	HudArt.line(self,Rect2(left,y+16*unit,minf(620*unit,size.x*.76),2*unit))
 	y += 56*unit
-	for line in lines:
-		HudArt.write(self,Vector2(left,roundf(y)),line,text)
-		y += 30*unit
+	for line: String in lines:
+		var choice := line.find(") ")==1 or line.begins_with("Enter)")
+		if choice and touch:
+			var box := Rect2(left,y-26*unit,300*unit,44*unit)
+			HudArt.line(self,Rect2(box.position,Vector2(box.size.x,2)))
+			HudArt.line(self,Rect2(box.position+Vector2(0,box.size.y),Vector2(box.size.x,2)))
+			spots.append({"rect":box.grow(5*unit),"key":OS.find_keycode_from_string(line.get_slice(")",0))})
+		HudArt.write(self,Vector2(left+(12*unit if choice and touch else 0.0),roundf(y+(3*unit if choice and touch else 0.0))),Thumbs.plain(line),text)
+		y += (58 if choice and touch else 30)*unit

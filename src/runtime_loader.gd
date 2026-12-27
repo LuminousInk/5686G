@@ -47,7 +47,7 @@ func _ready() -> void:
 	var game := preload("res://gameplay/session.gd").new()
 	game.name = "Game"
 	add_child(game)
-	if DisplayServer.get_name() != "headless":
+	if DisplayServer.get_name() != "headless" or Front.wanted():
 		player.add_child(Controls.new())
 		if Front.wanted():
 			Front.new().setup(game)

@@ -109,7 +109,7 @@ func press(spot: Dictionary) -> int:
 		game.car.bay.cursor = spot.row
 	else:
 		cursor = spot.row
-	return KEY_ENTER if same else KEY_NONE
+	return KEY_ENTER if same or (Front.touch and kind=="talk") else KEY_NONE
 
 
 # Numbered screens gain a cursor; their number keys keep working.
@@ -149,7 +149,7 @@ func _draw() -> void:
 	if (kind.is_empty() and parting<=0) or kind=="front" or (kind=="pad" and not base and game.wrist.up()):
 		return
 	var compact := narrow()
-	small = base if base else (14 if compact else (roundi(21*maxf(1,size.y/720)) if size.y>=700 else 17))
+	small = base if base else (14 if compact else (roundi((26 if Front.touch else 21)*maxf(1,size.y/720)) if size.y>=700 else 17))
 	if kind=="talk" or parting>0:
 		draw_talk()
 		return
@@ -240,15 +240,15 @@ func footer(box: Rect2, page: Dictionary) -> float:
 	var row := y-small-10-(6 if kind=="pad" else 0)
 	var x := box.end.x
 	for i in range(actions.size()-1,-1,-1):
-		var text := "%s) %s" % actions[i]
+		var text: String = actions[i][1] if Front.touch else "%s) %s" % actions[i]
 		var word := HudArt.font().get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,small).x
 		if x-word<box.position.x:
 			x = box.end.x
 			row -= small+8
 		x -= word
 		HudArt.write(self,Vector2(x,row),text,small)
-		spots.append({"rect":Rect2(x-4,row-small,word+8,small+8),"key":actions[i][0]})
-		x -= 24
+		spots.append({"rect":Rect2(x-4,row-small,word+8,small+8).grow(12 if Front.touch else 0),"key":actions[i][0]})
+		x -= 44 if Front.touch else 24
 	return row-small-12
 
 

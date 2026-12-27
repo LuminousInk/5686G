@@ -28,6 +28,7 @@ func _ready() -> void:
 
 func put(id: String, text: String, at: Vector2, width: float, points: int, side := HORIZONTAL_ALIGNMENT_LEFT) -> float:
 	var label: Label = labels[id]
+	text = Thumbs.plain(text)
 	label.visible = not text.is_empty()
 	# Two facts in one notice read as two lines.
 	text = text.replace("   ·   ","\n")

@@ -153,12 +153,13 @@ func pull_trigger() -> void:
 
 func _physics_process(_delta: float) -> void:
 	var free: bool = get_tree().paused or not game.hud.screen.current().is_empty()
-	var mode := Input.MOUSE_MODE_VISIBLE if free else Input.MOUSE_MODE_CAPTURED
+	var thumbs = game.front.thumbs if game.front else null
+	var mode := Input.MOUSE_MODE_VISIBLE if free or thumbs else Input.MOUSE_MODE_CAPTURED
 	if Input.mouse_mode!=mode and not get_node("/root/LimboConsole").is_open():
 		Input.mouse_mode = mode
 	trigger = maxi(0,trigger-1) if game.armory.can_aim() else 0
 	pull_trigger()
-	if not game.armory.can_aim() or not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+	if not game.armory.can_aim() or not (Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or (thumbs and thumbs.aim)):
 		game.armory.aiming = false
 	if get_tree().paused:
 		return
@@ -169,11 +170,13 @@ func _physics_process(_delta: float) -> void:
 		int(Input.is_physical_key_pressed(KEY_D)) - int(Input.is_physical_key_pressed(KEY_A)),
 		int(Input.is_physical_key_pressed(KEY_S)) - int(Input.is_physical_key_pressed(KEY_W))
 	)
+	if thumbs:
+		axis = (axis+thumbs.axis).limit_length()
 	if game.car.driving:
 		game.car.drive(Vector2(-axis.x,-axis.y))
-		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or (thumbs and thumbs.fire):
 			game.car.fire_vehicle_weapon("roof_mount")
-		if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or (thumbs and thumbs.aim):
 			game.car.fire_vehicle_weapon("hood_mount")
 	else:
-		player.move(axis,Input.is_key_pressed(KEY_SHIFT))
+		player.move(axis,Input.is_key_pressed(KEY_SHIFT) or (thumbs and thumbs.sprint))
