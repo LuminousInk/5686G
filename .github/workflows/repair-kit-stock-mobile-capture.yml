@@ -1,0 +1,140 @@
+name: Repair Kit actual owner-stock Mobile screenshot
+on:
+  workflow_dispatch:
+    inputs:
+      approved_public_stock_artifact:
+        description: "Root-approved public stock + CC0 screenshot artifact only"
+        required: true
+        type: boolean
+        default: false
+  push:
+    branches: [dot/repair-kit-stock-mobile-capture]
+    paths: [".github/workflows/repair-kit-stock-mobile-capture.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: repair-kit-stock-mobile-capture
+  cancel-in-progress: false
+jobs:
+  one-stock-capture:
+    if: ${{ github.ref == 'refs/heads/dot/repair-kit-stock-mobile-capture' && ((github.event_name == 'workflow_dispatch' && inputs.approved_public_stock_artifact == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[repairkit-capture-go]'))) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/checkout@v4
+        with:
+          repository: LuminousInk/5686G
+          ref: 83362f4fa230506856f134257d9965100212a708
+          path: owner-stock
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Existing hosted prerequisites and pinned official Godot only
+        shell: bash
+        run: |
+          set -euo pipefail
+          for c in Xvfb xauth xvfb-run python3 curl unzip timeout; do command -v "$c"; done
+          test -n "$(find /usr/share/vulkan/icd.d -name '*lvp*json' -print -quit)"
+          ldconfig -p | grep 'libvulkan.so.1'
+          if ! command -v godot >/dev/null; then
+            curl --fail --silent --show-error --location --retry 0 --max-time 150 -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+            echo "0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  $RUNNER_TEMP/godot.zip" | sha512sum -c -
+            unzip -p "$RUNNER_TEMP/godot.zip" Godot_v4.6-stable_linux.x86_64 > "$RUNNER_TEMP/godot"
+            chmod +x "$RUNNER_TEMP/godot"
+            export PATH="$RUNNER_TEMP:$PATH"
+            echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          fi
+          godot --version | grep -Fx '4.6.stable.official.89cea1439'
+      - name: Fresh original owner stock native gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          PACK="$GITHUB_WORKSPACE/tools/beta/repairkit-stock-capture"
+          STOCK="$GITHUB_WORKSPACE/owner-stock"
+          OUT="$RUNNER_TEMP/repairkit-stock-capture"
+          mkdir -p "$OUT"
+          python3 -m py_compile "$PACK/prepare_stock.py"
+          python3 "$PACK/prepare_stock.py" --stock "$STOCK" --capture "$PACK/repairkit_stock_capture.gd" --out "$OUT" --stock-only
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/repairkit-stock-gate-xdg/config"
+          export XDG_DATA_HOME="$RUNNER_TEMP/repairkit-stock-gate-xdg/data"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/repairkit-stock-gate-xdg/cache"
+          export ROUNDHOUSE_TEST_SAVE="$RUNNER_TEMP/repairkit-stock-gate-save.json"
+          mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
+          test ! -e "$ROUNDHOUSE_TEST_SAVE"
+          timeout 180s godot --headless --path "$STOCK/src" --import 2>&1 | tee "$OUT/stock-import.log"
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$OUT/stock-import.log"
+          timeout 150s godot --headless --path "$STOCK/src" --script res://tests/run_all.gd 2>&1 | tee "$OUT/stock-native-gate.log"
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error:|^FAIL ' "$OUT/stock-native-gate.log"
+          grep -Eq '^RESULT passed=[1-9][0-9]* failed=0$' "$OUT/stock-native-gate.log"
+      - name: Exact CC0 source intake and optional-only stock import
+        shell: bash
+        run: |
+          set -euo pipefail
+          PACK="$GITHUB_WORKSPACE/tools/beta/repairkit-stock-capture"
+          STOCK="$GITHUB_WORKSPACE/owner-stock"
+          OUT="$RUNNER_TEMP/repairkit-stock-capture"
+          python3 "$PACK/prepare_stock.py" --stock "$STOCK" --capture "$PACK/repairkit_stock_capture.gd" --out "$OUT"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/repairkit-capture-xdg/config"
+          export XDG_DATA_HOME="$RUNNER_TEMP/repairkit-capture-xdg/data"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/repairkit-capture-xdg/cache"
+          mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
+          timeout 180s godot --headless --path "$STOCK/src" --import 2>&1 | tee "$OUT/optional-import.log"
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$OUT/optional-import.log"
+          timeout 30s godot --headless --path "$STOCK/src" --check-only --script res://repairkit_stock_capture.gd 2>&1 | tee "$OUT/capture-parse-only.log"
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$OUT/capture-parse-only.log"
+      - name: One actual stock Mobile camera frame
+        shell: bash
+        run: |
+          set -euo pipefail
+          STOCK="$GITHUB_WORKSPACE/owner-stock"
+          OUT="$RUNNER_TEMP/repairkit-stock-capture"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/repairkit-capture-xdg/config"
+          export XDG_DATA_HOME="$RUNNER_TEMP/repairkit-capture-xdg/data"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/repairkit-capture-xdg/cache"
+          export VK_DRIVER_FILES="$(find /usr/share/vulkan/icd.d -name '*lvp*json' -print -quit)"
+          export LP_NUM_THREADS=4
+          export REPAIRKIT_CAPTURE_DIR="$OUT"
+          timeout 120s xvfb-run -a -s '-screen 0 1280x720x24' godot --path "$STOCK/src" --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --script res://repairkit_stock_capture.gd 2>&1 | tee "$OUT/native.log"
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error:|^HOLD ' "$OUT/native.log"
+          grep -q '^REPAIRKIT_OWNER_STOCK_GRAPHICS ' "$OUT/native.log"
+      - name: Exact one-PNG receipt and source parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$RUNNER_TEMP/repairkit-stock-capture" "$GITHUB_WORKSPACE/owner-stock/src" <<'PY'
+          import hashlib,json,pathlib,struct,sys
+          d=pathlib.Path(sys.argv[1]); project=pathlib.Path(sys.argv[2])
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          q=d/"receipt.json"; r=json.loads(q.read_text()); prep=json.loads((d/"preparation.json").read_text())
+          assert r["status"]==prep["status"]=="PASS" and r["renderer"]=="mobile" and r["display"]!="headless"
+          assert r["owner_stock_commit"]==prep["stock_commit"]=="83362f4fa230506856f134257d9965100212a708"
+          assert r["focus"]=="Collect Repair kit" and r["source_model_id"]=="LS-8750A8EC32"
+          assert [r["meshes"],r["triangles"],r["surfaces"],r["texture_slots"]]==[6,14228,6,24]
+          assert sha(project/"gameplay/field_pad.gd")==prep["patched_field_pad_sha256"]
+          assert sha(project/"archive/prop/repair_kit_source.tscn")==prep["wrapper_sha256"]
+          assert sha(project/"repairkit_stock_capture.gd")==prep["capture_script_sha256"]
+          assert all(sha(project/"private_repairkit"/x["path"])==x["sha256"] and (project/"private_repairkit"/x["path"]).stat().st_size==x["bytes"] for x in prep["files"])
+          p=d/"Roundhouse-Repair-Kit-Actual-Mobile.png"; b=p.read_bytes()
+          assert b[:8]==b"\x89PNG\r\n\x1a\n" and b[12:16]==b"IHDR" and struct.unpack(">II",b[16:24])==(1280,720)
+          assert sha(p)==r["image_sha256"] and len(list(d.glob("*.png")))==1
+          r["source_preparation"]=prep
+          r["fresh_stock_gate_sha256"]=sha(d/"stock-native-gate.log")
+          r["stock_import_sha256"]=sha(d/"stock-import.log")
+          r["optional_import_sha256"]=sha(d/"optional-import.log")
+          r["capture_parse_only_sha256"]=sha(d/"capture-parse-only.log")
+          r["capture_native_log_sha256"]=sha(d/"native.log")
+          r["visual_acceptance"]="UNREVIEWED: actual stock camera screenshot only; not phone performance"
+          q.write_text(json.dumps(r,indent=2)+"\n")
+          print("REPAIRKIT_ONE_PNG_VERIFIED",r["image_sha256"])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repairkit-stock-mobile-one-source-png
+          path: |
+            ${{ runner.temp }}/repairkit-stock-capture/Roundhouse-Repair-Kit-Actual-Mobile.png
+            ${{ runner.temp }}/repairkit-stock-capture/receipt.json
+          if-no-files-found: error
+          retention-days: 3
