@@ -1,6 +1,6 @@
 extends SceneTree
 # Pixelhouse exact original legacy FBX clips. Godot 4.6 native Mobile preview only.
-# --path <private diagnostic>/ --rendering-method mobile --resolution 640x480 --script res://capture_pixelhouse.gd -- <absolute exact original ZIP> <new absolute output directory>
+# --path <private diagnostic>/ --rendering-method mobile --resolution 640x480 --script res://capture_pixelhouse.gd -- <absolute exact original ZIP> <new absolute output directory> <absolute prior R002 receipt.json>
 const W = 640
 const H = 480
 const FPS = 12
@@ -49,11 +49,23 @@ func points_at(m: MeshInstance3D) -> Array[Vector3]:
    points.append(m.global_transform*v)
  if tris!=3574:return []
  return points
+func bone_index(s: Skeleton3D, identity: String) -> int:
+ # Exact source roles, with native import punctuation normalized only.
+ var match_id=-1
+ for i in range(s.get_bone_count()):
+  var label=str(s.get_bone_name(i)).to_lower().replace(" ","").replace("_","").replace(":","")
+  if label==identity:
+   if match_id>=0:return -1
+   match_id=i
+ return match_id
 func run() -> void:
  var args = OS.get_cmdline_user_args()
- if not require(args.size()==2,"exact ZIP and new output directory required"): quit(8);return
+ if not require(args.size()==3,"exact ZIP, new output directory and prior R002 receipt required"): quit(8);return
  var zip_path = args[0]
  var output = args[1]
+ if not require(FileAccess.get_sha256(args[2])=="a465174c03ff050d34a3f376f41f21f0eb8126bb01d6819fdb473ea6ed306cc3","exact prior R002 actual receipt"):quit(8);return
+ var prior=JSON.parse_string(FileAccess.get_file_as_string(args[2]))
+ if not require(prior is Dictionary and prior.get("status")=="ACTUAL_NATIVE_ORIGINAL_THREE_CLIPS_FRAME_CAPTURE_PASS_ART_REVIEW_PENDING" and prior.get("source_zip_sha256")==SHA_ZIP,"prior actual receipt status"):quit(8);return
  if not require(FileAccess.get_sha256(zip_path)==SHA_ZIP,"source ZIP pin"):quit(8);return
  if not require(not DirAccess.dir_exists_absolute(output) and not FileAccess.file_exists(output),"new output only"):quit(8);return
  if not require(RenderingServer.get_current_rendering_method()=="mobile" and DisplayServer.get_name()!="headless","actual visible Mobile renderer"):quit(8);return
@@ -83,8 +95,11 @@ func run() -> void:
  var fill = DirectionalLight3D.new()
  fill.light_energy=.5
  world.add_child(fill)
- var receipt = {"status":"HOLD-until-all-frames","source_zip_sha256":SHA_ZIP,"author":"Pixelhouse team","license":"CC BY 3.0; https://opengameart.org/content/zombie","renderer":"mobile","godot":Engine.get_version_info(),"fps":FPS,"resolution":[W,H],"visual_note":"original source geometry/rig/takes; one diagnostic diffuse-only role alias; normal/specular excluded; no added motion; no metric scale claim; no game-release claim","clips":[],"no_idle_run":true}
+ var receipt = {"status":"HOLD-until-all-frames","source_zip_sha256":SHA_ZIP,"author":"Pixelhouse team","license":"CC BY 3.0; https://opengameart.org/content/zombie","renderer":"mobile","godot":Engine.get_version_info(),"fps":FPS,"resolution":[W,H],"visual_note":"original source geometry/rig/takes; one diagnostic diffuse-only role alias; normal/specular excluded; no added motion; no metric scale claim; no game-release claim","clips":[],"prior_actual_R002_receipt_sha256":"a465174c03ff050d34a3f376f41f21f0eb8126bb01d6819fdb473ea6ed306cc3","all_pose_hashes_exact_prior_R002_required":true,"camera_correction":"90-degree camera roll only; prior forward unchanged; walk native head/feet projected upward proof; projected skinned AABB recalculated","no_idle_run":true}
  var rows: Array[Dictionary] = []
+ var prior_by_id: Dictionary={}
+ for row in prior["clips"]:prior_by_id[row["source_role"]]=row
+ if not require(prior_by_id.size()==3,"prior three clips"):quit(8);return
  # Native import and one preregistered camera for each independently authored clip.
  for id in ["walk","fury","dead"]:
   var path="res://assets/"+id+".fbx"
@@ -136,9 +151,27 @@ func run() -> void:
   # Choose diagnostic camera using actual native mapped body basis, not object rotation.
   var basis=body.global_transform.basis.orthonormalized()
   var front=(-basis.x-basis.y*.14+basis.z*.08).normalized()
-  var up=basis.z.normalized()
+  var old_up=basis.z.normalized()
+  var old_right=old_up.cross(front).normalized()
+  old_up=front.cross(old_right).normalized()
+  # Actual R002 contact shows head at image left, feet at right. Exact 90-degree
+  # camera roll: new up=-old right, new right=old up, viewing direction unchanged.
+  var up=-old_right
   var right=up.cross(front).normalized()
   up=front.cross(right).normalized()
+  if not require(right.dot(old_up)>.99999 and up.dot(-old_right)>.99999,id+" pure camera roll"):quit(8);return
+  var head_foot_dot=0.0
+  if id=="walk":
+   var head=bone_index(s,"bip01head")
+   var lf=bone_index(s,"bip01lfoot")
+   var rf=bone_index(s,"bip01rfoot")
+   if not require(head>=0 and lf>=0 and rf>=0,"exact imported head/feet bone roles"):quit(8);return
+   var foot_world=(s.global_transform*start[lf].origin+s.global_transform*start[rf].origin)*.5
+   var head_world=s.global_transform*start[head].origin
+   var axis=head_world-foot_world
+   var projected=(axis-front*axis.dot(front)).normalized()
+   head_foot_dot=projected.dot(up)
+   if not require(axis.length()>.1 and head_foot_dot>.75,"native standing walk head above feet under pure camera roll"):quit(8);return
   var lo=Vector3(INF,INF,INF)
   var hi=Vector3(-INF,-INF,-INF)
   var frame_count=int(ceil(a.length*FPS))
@@ -159,11 +192,16 @@ func run() -> void:
     lo=Vector3(minf(lo.x,pr.x),minf(lo.y,pr.y),minf(lo.z,pr.z))
     hi=Vector3(maxf(hi.x,pr.x),maxf(hi.y,pr.y),maxf(hi.z,pr.z))
   if not require(pose_geometry_hashes[0]!=pose_geometry_hashes[int(pose_geometry_hashes.size()/2)],id+" native baked start/mid deformed geometry differs"):quit(8);return
+  var previous=prior_by_id[id]
+  if not require(previous["frames"].size()==times.size(),id+" prior frame count"):quit(8);return
+  for i in range(times.size()):
+   var pf=previous["frames"][i]
+   if not require(absf(float(pf["source_time"])-times[i])<.000001 and pf["preflight_native_deformed_geometry_hash"]==pose_geometry_hashes[i],id+" prior native pose geometry exact at "+str(i)):quit(8);return
   var center=(hi+lo)*.5
   var target=right*center.x+up*center.y+front*center.z
   var size=maxf(hi.y-lo.y,(hi.x-lo.x)*float(H)/W)*1.42
   if not require(is_finite(size) and size>.01,id+" finite camera bounds"):quit(8);return
-  var transforms={"body_global":str(body.global_transform),"skeleton_global":str(s.global_transform),"body_aabb":str(body.get_aabb()),"source_front_diagnostic":str(front),"source_up_diagnostic":str(up),"baked_skinned_aabb_projected":str(AABB(lo,hi-lo))}
+  var transforms={"body_global":str(body.global_transform),"skeleton_global":str(s.global_transform),"body_aabb":str(body.get_aabb()),"source_front_diagnostic":str(front),"source_up_diagnostic":str(up),"prior_up_diagnostic":str(old_up),"prior_right_diagnostic":str(old_right),"walk_native_head_feet_projected_up_dot":head_foot_dot,"baked_skinned_aabb_projected":str(AABB(lo,hi-lo))}
   inst.visible=false
   rows.append({"id":id,"inst":inst,"body":body,"s":s,"p":p,"duration":a.length,"tracks":a.get_track_count(),"changed":changed,"times":times,"geometry_hashes":pose_geometry_hashes,"target":target,"front":front,"up":up,"size":size,"transforms":transforms,"sha":pin[0]})
  var shared_size=0.0
@@ -203,7 +241,7 @@ func run() -> void:
    frames.append({"file":id+"/"+filename,"source_time":t,"preflight_native_deformed_geometry_hash":row["geometry_hashes"][i],"sha256":FileAccess.get_sha256(path)})
   receipt.clips.append({"source_role":id,"native_name":"Take 001","duration_s":row["duration"],"tracks":row["tracks"],"triangles":3574,"bones":57,"skin_binds":44,"changed_bones_midpoint":row["changed"],"source_fbx_sha256":row["sha"],"native_hierarchy":row["transforms"],"camera_ortho_size":shared_size,"frame_count":frames.size(),"frames":frames,"plane_demo_hidden":id!="walk"})
   inst.visible=false
- receipt.status="ACTUAL_NATIVE_ORIGINAL_THREE_CLIPS_FRAME_CAPTURE_PASS_ART_REVIEW_PENDING"
+ receipt.status="ACTUAL_NATIVE_ORIGINAL_THREE_CLIPS_UPRIGHT_FRAME_CAPTURE_PASS_ART_REVIEW_PENDING"
  var fp=FileAccess.open(output.path_join("capture_receipt.json"),FileAccess.WRITE)
  if not require(fp!=null,"receipt output"):quit(8);return
  fp.store_string(JSON.stringify(receipt,"  "))

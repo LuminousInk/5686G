@@ -2,7 +2,7 @@ import json,hashlib,pathlib,subprocess,sys
 p=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2]);out.mkdir(exist_ok=False)
 H=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()
 r=json.loads((p/"capture_receipt.json").read_text())
-assert r["status"]=="ACTUAL_NATIVE_ORIGINAL_THREE_CLIPS_FRAME_CAPTURE_PASS_ART_REVIEW_PENDING"
+assert r["status"]=="ACTUAL_NATIVE_ORIGINAL_THREE_CLIPS_UPRIGHT_FRAME_CAPTURE_PASS_ART_REVIEW_PENDING"
 assert [c["source_role"] for c in r["clips"]]==["walk","fury","dead"]
 parts=[]
 for c in r["clips"]:

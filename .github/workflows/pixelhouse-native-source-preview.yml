@@ -1,4 +1,4 @@
-name: Original Pixelhouse native Mobile source animation preview
+name: Original Pixelhouse native upright source animation preview
 on:
   push:
     branches: [dot/pixelhouse-native-source-preview]
@@ -49,7 +49,7 @@ jobs:
           stage="$RUNNER_TEMP/pixelhouse"
           export XDG_CONFIG_HOME="$stage/xdg/config" XDG_DATA_HOME="$stage/xdg/data" XDG_CACHE_HOME="$stage/xdg/cache"
           export VK_DRIVER_FILES="$(find /usr/share/vulkan/icd.d -name '*lvp*json' -print -quit)"
-          timeout 360s xvfb-run -a -s '-screen 0 640x480x24' godot --path "$stage/project" --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --resolution 640x480 --script res://capture_pixelhouse.gd -- "$stage/zombie.zip" "$stage/frames" | tee native.log
+          timeout 360s xvfb-run -a -s '-screen 0 640x480x24' godot --path "$stage/project" --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --resolution 640x480 --script res://capture_pixelhouse.gd -- "$stage/zombie.zip" "$stage/frames" "$GITHUB_WORKSPACE/tools/beta/pixelhouse-source-proof/prior-R002-receipt.json" | tee native.log
           grep -q '^PIXELHOUSE_SOURCE_THREE_CLIPS_CAPTURE_PASS' native.log
           python tools/beta/pixelhouse-source-proof/finish.py "$stage/frames" pixelhouse-receipt
       - uses: actions/upload-artifact@v4
