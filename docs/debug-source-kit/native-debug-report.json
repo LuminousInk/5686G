@@ -2309,9 +2309,149 @@
       ],
       "status": "NATIVE_MESH_LOADED",
       "triangle_count": 560
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 44,
+      "bounds_xyz_m": [
+        3.46693658828735,
+        4.55824851989746,
+        21.0528373718262
+      ],
+      "display_scale": 1,
+      "id": "tevy-derelict-railcar-v1",
+      "material_surfaces": 16,
+      "max_texture_px": 2048,
+      "mesh_instances": 14,
+      "name": "Derelict Passenger Coach",
+      "placed_max_xyz_m": [
+        454.891265869141,
+        4.55824947357178,
+        10.5264186859131
+      ],
+      "placed_min_xyz_m": [
+        451.424346923828,
+        0,
+        -10.5264186859131
+      ],
+      "sha256": "c18c5f4d4614b319f6903192f1fa436c72c2f1c3131b4e9ce9122878733efa10",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        3.46693658828735,
+        4.55824851989746,
+        21.0528373718262
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 62394
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 36,
+      "bounds_xyz_m": [
+        25.2000007629395,
+        4.41359901428223,
+        25.2000007629395
+      ],
+      "display_scale": 1,
+      "id": "tevy-turntable-v2",
+      "material_surfaces": 15,
+      "max_texture_px": 2048,
+      "mesh_instances": 10,
+      "name": "Locomotive Turntable",
+      "placed_max_xyz_m": [
+        482.091278076172,
+        4.41359901428223,
+        12.6000003814697
+      ],
+      "placed_min_xyz_m": [
+        456.891265869141,
+        5.96046447753906e-8,
+        -12.6000003814697
+      ],
+      "sha256": "6a101308ec5eb1c8dc088cbf3b9b2f35788406b5dbcfce7c15f9eed3f37b893a",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        25.2000007629395,
+        4.41359901428223,
+        25.2000007629395
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 29356
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 5,
+      "bounds_xyz_m": [
+        0.319589138031006,
+        0.37315958738327,
+        0.306014329195023
+      ],
+      "display_scale": 1,
+      "id": "tevy-wooden-apple-bucket-v1",
+      "material_surfaces": 1,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Wooden Apple Bucket",
+      "placed_max_xyz_m": [
+        484.410858154297,
+        0.37315958738327,
+        0.153007164597511
+      ],
+      "placed_min_xyz_m": [
+        484.091278076172,
+        0,
+        -0.153007164597511
+      ],
+      "sha256": "38bb81cfa8be873d9d1ccbf3be79aee4428bbbf3169819ff6cfd5080bbbac10e",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.319589138031006,
+        0.37315958738327,
+        0.306014329195023
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 9742
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 5,
+      "bounds_xyz_m": [
+        0.935857713222504,
+        1.88999998569489,
+        0.317932069301605
+      ],
+      "display_scale": 1,
+      "id": "tevy-bookshelf-v1",
+      "material_surfaces": 1,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Painted Bookshelf",
+      "placed_max_xyz_m": [
+        487.346710205078,
+        1.88999998569489,
+        0.158966034650803
+      ],
+      "placed_min_xyz_m": [
+        486.410858154297,
+        0,
+        -0.158966034650803
+      ],
+      "sha256": "144b7591d788ef9c4560fdf706101e510d9bc5a50dd5b9d34d6ee2cc2931cd4f",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.935857713222504,
+        1.88999998569489,
+        0.317932069301605
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 4960
     }
   ],
-  "expected": 66,
+  "expected": 70,
   "held": [],
-  "loaded": 66
+  "loaded": 70
 }
