@@ -17,7 +17,7 @@
   "quests": [
     {
       "id": "act1_pilot_light",
-      "title": "A Light in the Roundhouse",
+      "title": "A Light in the Brazos Boneyard",
       "giver_id": "ticket",
       "initial_stage": "available",
       "terminal_stages": [
@@ -29,19 +29,19 @@
       "stages": [
         {
           "id": "available",
-          "objective": "Speak to Ticket at the Roundhouse."
+          "objective": "Speak to Randy at the Brazos Boneyard."
         },
         {
           "id": "inspect",
-          "objective": "Find the Locomotive No. 6 maintenance tag in the Roundhouse and check the fictional pilot-light status marker."
+          "objective": "Find the Locomotive No. 6 maintenance tag in the Brazos Boneyard and check the fictional pilot-light status marker."
         },
         {
           "id": "report",
-          "objective": "Return to Ticket with the maintenance tag."
+          "objective": "Return to Randy with the maintenance tag."
         },
         {
           "id": "clinic_priority",
-          "objective": "Roundhouse clinic given first access to auxiliary power."
+          "objective": "Brazos Boneyard clinic given first access to auxiliary power."
         },
         {
           "id": "freight_priority",
@@ -72,7 +72,7 @@
           },
           "terminal": false,
           "choice_id": null,
-          "summary": "Ticket entrusts the player with the maintenance report."
+          "summary": "Randy entrusts the player with the maintenance report."
         },
         {
           "id": "pilot_tag_found",
@@ -188,11 +188,11 @@
       "stages": [
         {
           "id": "locked",
-          "objective": "Settle Ticket's maintenance dispute."
+          "objective": "Settle Randy's maintenance dispute."
         },
         {
           "id": "available",
-          "objective": "Find the Dealer in Roundhouse."
+          "objective": "Find the Dealer in Brazos Boneyard."
         },
         {
           "id": "weigh",
@@ -351,11 +351,11 @@
         },
         {
           "id": "available",
-          "objective": "Speak to the Palo Pinto Ranch scout at the Roundhouse."
+          "objective": "Speak to the Palo Pinto Ranch scout at the Brazos Boneyard."
         },
         {
           "id": "survey",
-          "objective": "Read the scout's marked trail register at the Roundhouse outbound noticeboard."
+          "objective": "Read the scout's marked trail register at the Brazos Boneyard outbound noticeboard."
         },
         {
           "id": "report",
@@ -367,7 +367,7 @@
         },
         {
           "id": "roundhouse_copy",
-          "objective": "Roundhouse receives the first copy."
+          "objective": "Brazos Boneyard receives the first copy."
         },
         {
           "id": "joint_copy",
@@ -462,7 +462,7 @@
           },
           "terminal": true,
           "choice_id": "ranch_first",
-          "summary": "Ranch gains first chance to review; Roundhouse waits."
+          "summary": "Ranch gains first chance to review; Brazos Boneyard waits."
         },
         {
           "id": "scout_roundhouse",
@@ -488,7 +488,7 @@
           },
           "terminal": true,
           "choice_id": "roundhouse_first",
-          "summary": "Roundhouse takes priority; Ranch feels exposed."
+          "summary": "Brazos Boneyard takes priority; Ranch feels exposed."
         },
         {
           "id": "scout_joint",

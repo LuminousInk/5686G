@@ -66,7 +66,7 @@ func update_target():
 		caption="Inspect No. 6"
 	elif game.ticket.quest.stage in ["available","report"]:
 		target=game.get_parent().get_node("Ticket")
-		caption="Talk to Ticket"
+		caption="Talk to Randy"
 	else:
 		target=game.armory.bench
 		caption="Weapon bench"

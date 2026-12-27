@@ -38,6 +38,8 @@ func _ready():
 	if "--beta-smoke" in args or "--beta-capture" in args:
 		check=preload("res://beta/check.gd").new()
 		check.run.call_deferred(self,"--beta-capture" in args)
+	elif DisplayServer.get_name()=="headless" and args.is_empty():
+		launch.call_deferred(0)
 
 
 func voice(id, loop):

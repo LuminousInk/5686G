@@ -166,6 +166,7 @@ func inspection() -> void:
 
 
 func hospice() -> void:
+	avenue()
 	var p := point(61,-30)
 	canopy(p,"ASHEN ROSE   /   TONICS",RED)
 	bottles(p+Vector3(-1.47,.92,.84),6)
@@ -175,7 +176,7 @@ func hospice() -> void:
 		box(p+Vector3(x*2.35,.32,1.24),Vector3(.3,.086,.04),RED)
 		box(p+Vector3(x*2.35,.32,1.24),Vector3(.087,.31,.04),RED)
 	for i in 3:
-		var cot := point(43.5+1.7*i,-30)
+		var cot := point(42.1+1.36*i,-30)
 		box(cot+Vector3.UP*.55,Vector3(.92,.14,2.11),WHITE)
 		box(cot+Vector3(0,.66,.32),Vector3(.96,.104,1.34),TEAL)
 		kit.place("round",cot+Vector3(0,.693,-.74),Vector3(.77,.26,.48),WHITE)
@@ -259,3 +260,31 @@ func fallout() -> void:
 			post(b+Vector3.UP*.37,.626,.19,BLACK)
 			kit.place("lamp",b+Vector3(0,.462,.315),Vector3(.12,.09,.026),"aeff54")
 	garland(point(85,-8)+Vector3.UP*4.1,point(95,-8)+Vector3.UP*4.1,.53,["ff5635","fff486"])
+
+
+func avenue() -> void:
+	# Follow the diagonal from the Mission gate to the eastern bank.
+	var along := Vector3(-146,0,-135).normalized()
+	var right := along.cross(Vector3.UP)
+	var axis := Basis.looking_at(along)
+	for i in range(4,17):
+		var center := Vector3(54,0,-19)+along*i*10.
+		var side := 1 if i%2 else -1
+		var p := center+right*side*6.
+		var site_point := point(p.x,p.z)
+		if i%3==1:
+			var skew := axis.rotated(Vector3.UP,.14*side)
+			box(site_point+Vector3.UP*.51,Vector3(1.9,.71,4.6),RUST_CAR,skew)
+			box(site_point+Vector3.UP*1.04,Vector3(1.55,.56,2.06),BLACK,skew)
+			for x in [-.89,.89]:
+				for z in [-1.38,1.38]:
+					kit.place("drum",site_point+skew*Vector3(x,.34,z),Vector3(.68,.25,.68),BLACK,skew*Basis(Vector3.BACK,PI*.5))
+		else:
+			var width := rng.randf_range(4.,7.)
+			var tint: String = [RED,TEAL,WHITE,OAK][i%4]
+			box(site_point+Vector3.UP*3,Vector3(width,6.4,.42),tint,axis)
+			for j in 3:
+				box(site_point+axis*Vector3((j-1)*1.4,4.5,.27),Vector3(.88,1.6,.15),BLACK,axis)
+			box(site_point+axis*Vector3(0,2.8,.54),Vector3(width,.14,1.2),IRON,axis)
+
+const RUST_CAR := "874327"

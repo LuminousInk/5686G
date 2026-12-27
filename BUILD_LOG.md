@@ -11,6 +11,11 @@
 - Wind-driven procedural vegetation and wrecks stand in for archive meshes. Visual and hardware review deferred.
 
 ## Phase 3
-- Base 2819384. Godot 4.6 imported 17 models and booted with exit 0 and no script or parse errors.
+- c6c4514. Godot 4.6 imported 17 models and booted with exit 0 and no script or parse errors.
 - Bound 18 slots to verified Poly Haven CC0 sources, fitted to bottom pivots with stable collision envelopes.
 - Archive 7aad2d6 contained no GLBs. Unmatched LS tags retain proxies. Two resources remained at shutdown.
+
+## Phase 4
+- Base c6c4514. Godot 4.6 import and three-frame gameplay boot exited 0 without script or parse errors.
+- Added Randy activation, yard signage and wires, baked infirmary, guards and a persistent River Walk watch with a Night Mail report.
+- Used low-quality nondirectional editor bake on software Vulkan. Editor and runtime reported shutdown errors. Encounter not playtested.

@@ -15,6 +15,7 @@ var message := ""
 var ttl := 0
 var modal := ""
 var car
+var hub := preload("res://world/boneyard.gd").new()
 var corridor
 var armory
 var invincible := false
@@ -67,6 +68,7 @@ func _ready() -> void:
 	map_layer.add_child(overview)
 	corridor = preload("res://world/corridor.gd").new()
 	add_child(corridor)
+	hub.setup(self)
 	var resolver = corridor.resolver
 	resolver.bind_existing(get_parent().get_node("Locomotive6"),"landmark.locomotive","LS-2BF5EEFAF5",Vector3(3.2,4.6,18.5))
 	resolver.bind_existing(car.bay.terminal,"prop.vehicle_terminal","LS-FFF4104FE5",Vector3(.68,1.28,.52))
@@ -199,6 +201,8 @@ func focus() -> String:
 	if player.position.distance_to(get_parent().get_node("Breach").position)<2.5:
 		return "Preview I-20 exit"
 	var body = aim(3.5)
+	if body and body.has_meta("rose_contact"):
+		return "Talk to Sister Luz"
 	if body and body.get_meta("piece","")=="boxcar_gate":
 		return "Close boxcar gate" if body.get_meta("opened") else "Open boxcar gate"
 	if body and body.get_meta("asset_tag","") in ["landmark.vault25_door","landmark.corporate_vault"]:
@@ -219,7 +223,7 @@ func focus() -> String:
 	if body == conversation.dealer:
 		return "Talk to the Dealer"
 	if body and body.name == &"Ticket":
-		return "Talk to Ticket"
+		return "Talk to Randy" if hub.eye.visible else "Reactivate Randy"
 	if body and body.name in [&"Locomotive6",&"BoilerValves"] and ticket.quest.stage == "inspect":
 		return "Read No. 6 maintenance tag"
 	if body and body.name == &"SupplyLocker" and not looted.has("locker"):
@@ -233,6 +237,8 @@ func interact() -> bool:
 	if hp == 0 or modal:
 		return false
 	var gate = aim(3.5)
+	if gate and gate.has_meta("rose_contact"):
+		return corridor.south.talk()
 	if gate and gate.get_meta("piece","")=="boxcar_gate":
 		return yard.toggle_gate(gate)
 	if focus()=="Open vault":
@@ -261,7 +267,9 @@ func interact() -> bool:
 		return true
 	if focus() == "Talk to the Dealer":
 		return conversation.start("dealer")
-	if focus() == "Talk to Ticket":
+	if focus() in ["Reactivate Randy","Talk to Randy"]:
+		saves.deltas.record("boneyard","randy_awake",{"kind":"opened"})
+		hub.sync(self)
 		conversation.focus(get_parent().get_node("Ticket"))
 		return ticket.open_cue("start")
 	if focus() == "Read No. 6 maintenance tag":

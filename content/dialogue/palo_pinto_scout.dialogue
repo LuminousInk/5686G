@@ -1,5 +1,5 @@
 ~ start
-Scout: Palo Pinto Ranch sent me to the Roundhouse, not to sell tickets. What did you need?
+Scout: Palo Pinto Ranch sent me to the Brazos Boneyard, not to sell tickets. What did you need?
 - Ask about the marked trail register [if Act1Narrative.can_apply("scout_accept") /] => offer
 - Share the checked register [if Act1Narrative.can_apply("scout_ranch") /] => report
 - Ask where to check [if Act1Narrative.is_stage("act1_ranch_scout", "survey") /] => waiting
@@ -9,7 +9,7 @@ Scout: Palo Pinto Ranch sent me to the Roundhouse, not to sell tickets. What did
 
 ~ ranch_info
 Scout: West of the Brazos, water and shade count more than a flashy sign. Folks keep their word there, because the land remembers when they don't.
-Scout: Roundhouse is where you start. Whatever comes next, earn your way.
+Scout: Brazos Boneyard is where you start. Whatever comes next, earn your way.
 => start
 
 ~ offer
@@ -20,7 +20,7 @@ Scout: Don't promise anyone the route is safe. A record's only as good as the la
 
 ~ accept
 $> Act1Narrative.apply("scout_accept")
-Scout: The outbound noticeboard. Look for my marked entry. No need to leave the Roundhouse for this one.
+Scout: The outbound noticeboard. Look for my marked entry. No need to leave the Brazos Boneyard for this one.
 => END
 
 ~ waiting
@@ -29,9 +29,9 @@ Scout: The marked entry at the outbound noticeboard is what I need. Read it and 
 
 ~ report
 Scout: That's what I needed. We know where the accounts disagree, not which one is true.
-Scout: Ranch wants the first copy to check its own claim. Roundhouse wants the same. We can also send both the same provisional report.
+Scout: Ranch wants the first copy to check its own claim. Brazos Boneyard wants the same. We can also send both the same provisional report.
 - Ranch gets first review. => ranch
-- Roundhouse gets first review. => roundhouse
+- Brazos Boneyard gets first review. => roundhouse
 - Both get a provisional copy. Mark the disagreement. => joint
 - Let me think. => END
 
@@ -42,7 +42,7 @@ Scout: Twenty-five caps. The Ranch will appreciate the chance to answer before t
 
 ~ roundhouse
 $> Act1Narrative.apply("scout_roundhouse")
-Scout: Forty caps, from the Roundhouse's account. I'll be the one explaining why the Ranch comes second.
+Scout: Forty caps, from the Brazos Boneyard's account. I'll be the one explaining why the Ranch comes second.
 => END
 
 ~ joint
@@ -52,9 +52,9 @@ Scout: Thirty caps. Two copies, same caveats. A little less room for either side
 
 ~ aftermath
 if Act1Narrative.has_flag("report_ranch_first")
-	Scout: The Ranch has its copy. Roundhouse will see the same report after that review.
+	Scout: The Ranch has its copy. Brazos Boneyard will see the same report after that review.
 elif Act1Narrative.has_flag("report_roundhouse_first")
-	Scout: Roundhouse took first review. The Ranch still deserves a fair hearing.
+	Scout: Brazos Boneyard took first review. The Ranch still deserves a fair hearing.
 else
 	Scout: Both copies went out with the uncertainty written right there on them.
 => END

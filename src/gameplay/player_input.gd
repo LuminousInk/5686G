@@ -11,6 +11,10 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if game.corridor.south.speaking:
+		if event is InputEventKey and event.pressed and not event.echo:
+			game.corridor.south.answer(event.physical_keycode)
+		return
 	if game.corridor.atlas.visible:
 		game.corridor.atlas.handle(event)
 		get_viewport().set_input_as_handled()

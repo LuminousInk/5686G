@@ -131,6 +131,7 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 	game.bag = bag
 	game.progress = progress
 	deltas.sectors = state.sector_deltas.duplicate(true)
+	game.hub.sync(game)
 	deltas.parked_sector = ""
 	game.corridor.sectors.clear()
 	game.corridor.encounters.reset()

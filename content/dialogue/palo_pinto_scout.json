@@ -8,7 +8,7 @@
     {
       "id": "start",
       "lines": [
-        "Scout: Palo Pinto Ranch sent me to the Roundhouse, not to sell tickets. What did you need?",
+        "Scout: Palo Pinto Ranch sent me to the Brazos Boneyard, not to sell tickets. What did you need?",
         "- Ask about the marked trail register [if Act1Narrative.can_apply(\"scout_accept\") /] => offer",
         "- Share the checked register [if Act1Narrative.can_apply(\"scout_ranch\") /] => report",
         "- Ask where to check [if Act1Narrative.is_stage(\"act1_ranch_scout\", \"survey\") /] => waiting",
@@ -21,7 +21,7 @@
       "id": "ranch_info",
       "lines": [
         "Scout: West of the Brazos, water and shade count more than a flashy sign. Folks keep their word there, because the land remembers when they don't.",
-        "Scout: Roundhouse is where you start. Whatever comes next, earn your way.",
+        "Scout: Brazos Boneyard is where you start. Whatever comes next, earn your way.",
         "=> start"
       ]
     },
@@ -38,7 +38,7 @@
       "id": "accept",
       "lines": [
         "$> Act1Narrative.apply(\"scout_accept\")",
-        "Scout: The outbound noticeboard. Look for my marked entry. No need to leave the Roundhouse for this one.",
+        "Scout: The outbound noticeboard. Look for my marked entry. No need to leave the Brazos Boneyard for this one.",
         "=> END"
       ]
     },
@@ -53,9 +53,9 @@
       "id": "report",
       "lines": [
         "Scout: That's what I needed. We know where the accounts disagree, not which one is true.",
-        "Scout: Ranch wants the first copy to check its own claim. Roundhouse wants the same. We can also send both the same provisional report.",
+        "Scout: Ranch wants the first copy to check its own claim. Brazos Boneyard wants the same. We can also send both the same provisional report.",
         "- Ranch gets first review. => ranch",
-        "- Roundhouse gets first review. => roundhouse",
+        "- Brazos Boneyard gets first review. => roundhouse",
         "- Both get a provisional copy. Mark the disagreement. => joint",
         "- Let me think. => END"
       ]
@@ -72,7 +72,7 @@
       "id": "roundhouse",
       "lines": [
         "$> Act1Narrative.apply(\"scout_roundhouse\")",
-        "Scout: Forty caps, from the Roundhouse's account. I'll be the one explaining why the Ranch comes second.",
+        "Scout: Forty caps, from the Brazos Boneyard's account. I'll be the one explaining why the Ranch comes second.",
         "=> END"
       ]
     },
@@ -88,9 +88,9 @@
       "id": "aftermath",
       "lines": [
         "if Act1Narrative.has_flag(\"report_ranch_first\")",
-        "\tScout: The Ranch has its copy. Roundhouse will see the same report after that review.",
+        "\tScout: The Ranch has its copy. Brazos Boneyard will see the same report after that review.",
         "elif Act1Narrative.has_flag(\"report_roundhouse_first\")",
-        "\tScout: Roundhouse took first review. The Ranch still deserves a fair hearing.",
+        "\tScout: Brazos Boneyard took first review. The Ranch still deserves a fair hearing.",
         "else",
         "\tScout: Both copies went out with the uncertainty written right there on them.",
         "=> END"

@@ -6,17 +6,17 @@ Dealer: You can learn a lot from a man by what he won't put on the table.
 - Leave => END
 
 ~ ticket
-Ticket: Keep those barricades clear of the railheads.
+Randy: Keep those barricades clear of the railheads.
 - [Lead Slinger] Show me a firing position. [if has_lead] => tower
 - What about the crossing? => crossing
 - Leave => END
 
 ~ tower
-Ticket: West water tower. Put a gun just south of the track and you can sweep the whole lane.
+Randy: West water tower. Put a gun just south of the track and you can sweep the whole lane.
 => END
 
 ~ crossing
-Ticket: The stacks force them into the open. Leave a gap for the turret.
+Randy: The stacks force them into the open. Leave a gap for the turret.
 => END
 
 ~ east
@@ -28,5 +28,5 @@ Dealer: Watch the water tower. First one through there can flank the bridge.
 => END
 
 ~ tension
-Dealer: Lone Star wants a dependable rail line. Roundhouse wants a roof that isn't owned by a freight charter.
+Dealer: Lone Star wants a dependable rail line. Brazos Boneyard wants a roof that isn't owned by a freight charter.
 => END

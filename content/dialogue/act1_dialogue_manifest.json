@@ -4,7 +4,7 @@
   "dialogue_manager": "4.x",
   "godot_minimum": "4.6",
   "state_context": "Act1Narrative",
-  "scope": "Roundhouse sole playable origin; no zone placement changes",
+  "scope": "Brazos Boneyard sole playable origin; no zone placement changes",
   "adapter_contract": {
     "can_apply": {
       "args": [
@@ -47,7 +47,7 @@
       "file": "ticket.dialogue",
       "entry_cue": "start",
       "quest_id": "act1_pilot_light",
-      "display_name": "Ticket",
+      "display_name": "Randy",
       "cues": [
         "start",
         "offer",

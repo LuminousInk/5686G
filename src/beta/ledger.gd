@@ -51,6 +51,8 @@ func _draw():
 	label(842,152,"FILE  %02d / 05"%(page+1),19,RED)
 	label(310,218,mail.ROUTE[id][1] if found else "MISSING  DISPATCH",24)
 	var body:String=mail.ROUTE[id][2] if found else "No copy on file. Travel to "+STATIONS[page]+" and follow the gold pointer to the amber lamp. Face the box and press E."
+	if id=="river_walk" and mail.game.corridor.south.secured():
+		body += "\n\nWatch report   •   The sisters lit both lamps. The mailboat crossed safely."
 	draw_multiline_string(REG,Vector2(310,272),body,HORIZONTAL_ALIGNMENT_LEFT,655,23,-1,INK)
 	draw_rect(Rect2(310,512,660,2),INK)
 	label(310,557,"RECEIVED    %d / 5"%mail.count(),17,RED)

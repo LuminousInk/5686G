@@ -36,7 +36,7 @@ func _init(session) -> void:
 func inspect_tag() -> bool:
 	if not quest.advance("pilot_tag_found",game.bag):
 		return false
-	game.notify("No. 6 ready   ·   Return to Ticket")
+	game.notify("No. 6 ready   ·   Return to Randy")
 	return true
 
 
@@ -48,7 +48,7 @@ func close() -> void:
 	game.modal = ""
 
 
-# Interpret the three guard forms present in Ticket's JSON. Never evaluate source.
+# Interpret the three guard forms present in Randy's JSON. Never evaluate source.
 func allowed(line: String) -> bool:
 	var args := line.split('"')
 	if ".can_apply(" in line:
@@ -92,15 +92,15 @@ func open_cue(id: String) -> bool:
 		elif active and line.begins_with("- ") and allowed(line):
 			choices.append(line.get_slice("=> ",1))
 			lines.append("%d    %s" % [choices.size(),line.substr(2).get_slice(" [if",0).get_slice(" =>",0)])
-		elif active and line.begins_with("Ticket:"):
-			lines.append(line.trim_prefix("Ticket: "))
+		elif active and line.begins_with("Randy:"):
+			lines.append(line.trim_prefix("Randy: "))
 	if id=="start":
 		choices.append("advice")
 		lines.append("%d    Ask about the barricades" % choices.size())
 	if choices.is_empty():
 		choices.append("END")
 		lines.append("1    Leave")
-	game.modal = "T I C K E T\n\n"+"\n".join(lines)
+	game.modal = "R A N D Y\n\n"+"\n".join(lines)
 	return true
 
 
@@ -125,8 +125,8 @@ func trade(id: String, quantity: int, buying: bool) -> bool:
 
 
 func show_shop(note := "") -> void:
-	var greeting: String = cues.shop[0].trim_prefix("Ticket: ")
-	var text := greeting+"\n\nTICKET   /   TRADE       %d caps   •   %d merchant\n\n" % [game.bag.count("caps"),merchant.count("caps")]
+	var greeting: String = cues.shop[0].trim_prefix("Randy: ")
+	var text := greeting+"\n\nRANDY   /   TRADE       %d caps   •   %d merchant\n\n" % [game.bag.count("caps"),merchant.count("caps")]
 	for i in GOODS.size():
 		var id: String = GOODS[i]
 		text += "%s   %d owned   /   %d stocked     %d Buy    %d Sell\n" % [id.capitalize(),game.bag.count(id),merchant.count(id),2*i+1,2*i+2]

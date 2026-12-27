@@ -107,6 +107,8 @@ func nest(id: String, at: Vector3) -> void:
 		return
 	if dist>105 or not world.sectors.loaded.has(id):
 		return
+	if id=="river_walk" and world.south.secured():
+		return
 	var kind: String = NESTS[id]
 	var apex := kind=="deathclaw"
 	if apex and game.saves.deltas.sectors.get(id,{}).has("paluxy_apex"):
@@ -116,12 +118,19 @@ func nest(id: String, at: Vector3) -> void:
 	threats[id] = []
 	for i in (1 if apex else 2):
 		var pos: Vector3 = world.sectors.location(id,[rng.randf_range(-6,6),.3,-6-i*4])
+		if id=="river_walk":
+			if world.south.defeated(i):
+				continue
+			pos = world.sectors.location(id,[-40,.55,6-11*i])
 		var spec: Dictionary = world.resolver.spec("npc."+kind,Vector3(1.5,2.8,1.9) if apex else Vector3(.68,1.8,.5),
 			Color("7f4731" if apex else ("90b252" if kind=="glowing_one" else "816453")),kind)
 		if apex:
 			spec.ls_tag = "LS-CE7566734D"
 			spec.instance_id = "paluxy_apex"
 		var actor: CharacterBody3D = game.spawn_enemy("ghoul_hardened" if apex else "ghoul",pos,"",spec)
+		if id=="river_walk":
+			actor.set_meta("instance_id","boat_ghoul_"+str(i))
+			actor.set_meta("unique_sector",id)
 		if apex:
 			actor.set_meta("hp",260)
 			actor.set_meta("unique_sector",id)

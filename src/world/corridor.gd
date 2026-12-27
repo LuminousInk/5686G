@@ -13,6 +13,7 @@ var relief
 var plan: Dictionary
 var roads := []
 var terrain
+var south := preload("res://world/san_antone.gd").new()
 var scenery
 var chunks := {}
 var cell := 999
@@ -51,6 +52,7 @@ func _ready() -> void:
 	game.progress.corridor_seed = randi() & 0x7fffffff
 	add_child(encounters)
 	encounters.setup(self)
+	south.setup(self)
 	var layer := CanvasLayer.new()
 	layer.layer = 20
 	add_child(layer)
@@ -171,6 +173,7 @@ func _physics_process(_delta: float) -> void:
 	director.update(at,_delta)
 	if active:
 		encounters.update(at,_delta)
+		south.update(_delta)
 		if game.car.driving:
 			discover(at)
 

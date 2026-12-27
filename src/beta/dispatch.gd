@@ -52,8 +52,7 @@ func build(id, _entries):
 	root.add_child(box)
 	box.global_position=w.sectors.location(id,ROUTE[id][0])
 	boxes[id]=box
-	if box.get_meta("placeholder_pending"):
-		dress_box(box)
+	dress_box(box)
 	mark(box,recovered(id))
 	var sound:=AudioStreamPlayer3D.new()
 	var stream:AudioStreamWAV=load("res://beta/sound/"+id+".wav")
