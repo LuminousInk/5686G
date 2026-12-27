@@ -1,0 +1,17 @@
+{
+  "source":"UFO: Alien Invasion Team, source bare Ortnok",
+  "commit":"763173ed036ebbee32c2a7bf6aefa19748df89ff",
+  "official_base":"https://raw.githubusercontent.com/ufoaiorg/ufoai/763173ed036ebbee32c2a7bf6aefa19748df89ff/base/models/aliens/ortnok/",
+  "source_url":"https://github.com/ufoaiorg/ufoai/tree/763173ed036ebbee32c2a7bf6aefa19748df89ff/base/models/aliens/ortnok",
+  "license":"GPL-2.0 source; distribution HOLD pending complete notices/source obligations; private diagnostic only",
+  "license_url":"https://ufoai.org/licenses/models/license-gpl-20.html",
+  "credits":"Lukas Rastaman Beyeler, MCR textures, UFO:AI Team",
+  "files":{
+    "body01.md2":"922fa3d1a6ecb0f12a1b69f82b1b599b7accc8251dc1a4acd70c1c4093469de8",
+    "body01.tag":"6553a34e352b5fb75d43f2a9776e09fd191922f4786996fb157c1644bc13c098",
+    "body01.anm":"36f3b87084ba4d07790b3179c7f90cf75d6e83d537c6a8bf686263da24e37f56",
+    "body01a.png":"f76d08db52eab0db92f5c7863e51f3bd8852bae331e3302ef18910de60fbb90b",
+    "head01.md2":"1d70c43d646ae48bfac78faabedf34d74066dd4cb05200fd56d0932fc1919b18",
+    "head01.png":"6b9b59bdee55cb4ea81dfa5f4c5a4b1dc46b71e823f1f42c6c70081d6caf2c88"
+  }
+}

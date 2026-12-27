@@ -1,0 +1,100 @@
+name: Original bare Ortnok source-only Mobile fixed-plane A/B
+on:
+  push:
+    branches: [dot/ortnok-bare-floor-ab]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-ab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pin text pack and compile Python
+        run: |
+          set -euo pipefail
+          cd tools/beta/ortnok-bare-floor-ab
+          cat <<'PINS' | sha256sum -c -
+          bd1a5524f9359af1d7ab8214f3385acb3867e3af6b50a33d539bad7bb490aece  decode_ortnok.py
+          5135d31ede892b9b0b2857f22b042a72e81785a64de7398a785fb8129ef3735a  export_combat_samples.py
+          bf28987e059698fccd2daa6e97b5c1a7cc9f249e8c2e2de88518b66cd7a8d8ee  fetch_source.py
+          54ef519ad3d6649aa416ecd763af8dc5b31fdb8afb9945033beb48f481aa8fb6  project.godot
+          0b10546f27d2bbb101f45a0617a4b2083cc93319d6424548cd8a44604c0b1e02  floor_adapt.gd
+          60ffff42c92e385ddb289f6a3d6b05012be732e044f00280988e5eb177d42ff3  floor_probe.gd
+          69aaf4fa1269c6821f83132671524aa4913ab333e3758704e4a4e9c5da3c8dd5  floor-offset-proof.json
+          3ed42a68739e74277326a41c9e89589a75b61bbe4d506010621339a8de462185  floor-proof-native.log
+          ad065eb7417eaeff9247000576e571f0432e615a0cd186f8a243c9d22593c335  bare_ab_view.gd
+          PINS
+          python -m py_compile decode_ortnok.py export_combat_samples.py fetch_source.py finish_ab.py
+          ! git ls-files . | grep -Ei '\.(glb|gltf|md2|tag|anm|png|jpe?g|npz|zip|blend|mp4)$'
+      - name: Install only missing graphics utilities and pinned Godot
+        run: |
+          set -euo pipefail
+          missing=()
+          command -v Xvfb >/dev/null || missing+=(xvfb)
+          command -v xauth >/dev/null || missing+=(xauth)
+          command -v xvfb-run >/dev/null || missing+=(xvfb)
+          command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || missing+=(ffmpeg)
+          test -n "$(find /usr/share/vulkan/icd.d -name '*lvp*json' -print -quit 2>/dev/null)" || missing+=(mesa-vulkan-drivers)
+          ldconfig -p | grep 'libvulkan.so.1' >/dev/null || missing+=(libvulkan1)
+          if (( ${#missing[@]} )); then
+            timeout 150s sudo apt-get update -qq -o Acquire::Retries=0 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
+            timeout 240s sudo apt-get install -y --no-install-recommends -o Acquire::Retries=0 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 "${missing[@]}"
+          fi
+          python -m pip install --disable-pip-version-check numpy==2.3.5 Pillow==13.0.0
+          curl -fsSLo "$RUNNER_TEMP/godot.zip" --max-time 180 https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          echo "0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  $RUNNER_TEMP/godot.zip" | sha512sum -c -
+          unzip -p "$RUNNER_TEMP/godot.zip" Godot_v4.6-stable_linux.x86_64 > "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Fetch exact six GPL source files and rebuild byte-identical bare candidate
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          pack="$GITHUB_WORKSPACE/tools/beta/ortnok-bare-floor-ab"
+          stage="$RUNNER_TEMP/ortnok-bare-ab"
+          mkdir -p "$stage/work" "$stage/project"
+          python "$pack/fetch_source.py" "$stage/authorized-assets/ufoai-ortnok-bare"
+          cd "$stage/work"
+          python "$pack/decode_ortnok.py" > "$stage/decode.log"
+          echo 'a6100ec189e58be33d04a1992ac611db97a214e7cf0141c6ec1fc5be22c007a4  ortnok-exact-source-decoded.npz' | sha256sum -c -
+          python "$pack/export_combat_samples.py" | tee "$stage/export.log"
+          echo '91610fd37b0dbce7556759fe8039920e3643d2469029d85e7923ba32a22edddd  Ortnok-Bare-Source-CombatSamples.glb' | sha256sum -c -
+          cp Ortnok-Bare-Source-CombatSamples.glb "$stage/project/"
+          cp "$pack"/{project.godot,floor_adapt.gd,floor_probe.gd,floor-offset-proof.json,floor-proof-native.log,bare_ab_view.gd} "$stage/project/"
+      - name: Actual fresh native source proof and single bounded Mobile visual capture
+        env:
+          LP_NUM_THREADS: '4'
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/ortnok-bare-ab"
+          export XDG_CONFIG_HOME="$stage/xdg/config" XDG_DATA_HOME="$stage/xdg/data" XDG_CACHE_HOME="$stage/xdg/cache"
+          mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
+          timeout 90s godot --headless --path "$stage/project" --import 2>&1 | tee "$stage/import.log"
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$stage/import.log"
+          timeout 90s godot --headless --path "$stage/project" --script res://floor_probe.gd 2>&1 | tee "$stage/hosted-floor-native.log"
+          grep -q 'BARE_ALL_CLIPS_FIXED_PLANE_NATIVE_PASS' "$stage/hosted-floor-native.log"
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$stage/hosted-floor-native.log"
+          export VK_DRIVER_FILES="$(find /usr/share/vulkan/icd.d -name '*lvp*json' -print -quit)"
+          test -n "$VK_DRIVER_FILES"
+          export ORTNOK_BARE_AB_OUT="$stage/actual-capture"
+          timeout 300s xvfb-run -a -s '-screen 0 1100x720x24' godot --path "$stage/project" --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --resolution 1100x720 --script res://bare_ab_view.gd 2>&1 | tee "$stage/native.log"
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$stage/native.log"
+          python tools/beta/ortnok-bare-floor-ab/finish_ab.py "$ORTNOK_BARE_AB_OUT" "$stage/hosted-floor-native.log" "$stage/project/floor-offset-proof.json" "$GITHUB_WORKSPACE/bare-ab-review"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ortnok-bare-source-only-fixed-plane-ab
+          path: |
+            bare-ab-review/receipt.json
+            bare-ab-review/contact.png
+            bare-ab-review/terminal.png
+            bare-ab-review/Ortnok-Bare-walk0-Original-v-Upward-Only.mp4
+            bare-ab-review/Ortnok-Bare-death1-Original-v-Upward-Only.mp4
+          if-no-files-found: error
+          retention-days: 7
