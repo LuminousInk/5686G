@@ -47,7 +47,7 @@ static func decode(text: String) -> Dictionary:
 	var doc = parser.data
 	if not exact(doc,["schema_version","zone_id","day","wave_completed","player","buildings","runtime"]):
 		return {}
-	if not integer(doc.schema_version,VERSION,VERSION) or not doc.zone_id is String or doc.zone_id!="roundhouse" or not integer(doc.day,1,1) or not integer(doc.wave_completed,0,50):
+	if not integer(doc.schema_version,VERSION,VERSION) or not doc.zone_id is String or doc.zone_id!="roundhouse" or not integer(doc.day,1,60) or not integer(doc.wave_completed,0,50):
 		return {}
 	var p = doc.player
 	if not exact(p,["hp","equipped_weapon_id","inventory"]) or not p.equipped_weapon_id is String or not integer(p.hp,0,250):

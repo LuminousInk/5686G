@@ -121,6 +121,9 @@ func fire() -> void:
 	game.audio.spatial("combat.gunshot",muzzle.global_position)
 	var eye: Camera3D = game.player.camera
 	var aim := -eye.global_basis.z.rotated(eye.global_basis.x,kick*.22)
+	if game.story.ops.flame:
+		game.story.ops.burn(eye,aim)
+		return
 	var hit: Dictionary = game.ray(eye.global_position,eye.global_position+aim*90,[game.player.get_rid()])
 	if hit.is_empty():
 		return

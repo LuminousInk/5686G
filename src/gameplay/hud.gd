@@ -6,7 +6,7 @@ var bars := []
 
 
 func _ready() -> void:
-	for id in ["hp","ap","ammo","caps","bearing","prompt","cross","notice","panel","waves","supplies"]:
+	for id in ["hp","ap","ammo","caps","bearing","prompt","cross","notice","panel","objective","waves","supplies"]:
 		var label := Label.new()
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -57,6 +57,13 @@ func update_info(game) -> void:
 	place(labels.caps,"%d CAPS" % game.bag.count("caps"),20+w/2,size.y-29)
 	place(labels.supplies,"TAB   Field Pad     •     Food %d     Water %d     Junk %d" % [game.bag.count("food"),game.bag.count("water"),game.pad.junk.size()],mid,size.y-29)
 	var cardinal: String = ["N","W","S","E"][posmod(roundi(game.player.rotation.y/(PI/2)),4)]
+	var story = game.story
+	var hint: String = story.prompt
+	if not hint and not story.current.is_empty():
+		hint = story.goal(story.current)
+	if story.ops.flame:
+		hint += "   •   L   Holster Deliverance"
+	place(labels.objective,"Day %d    /    %s"%[story.day,hint] if not game.modal else "",mid,88)
 	place(labels.bearing,"·   —   "+cardinal+"   —   ·",mid,28)
 	var assault = game.yard.defense
 	var status := ""

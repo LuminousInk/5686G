@@ -32,13 +32,17 @@ func snapshot() -> Dictionary:
 	# Atlas X/Z and height above ground keep the existing v1 bounds valid on ridges.
 	var origin: Vector3 = game.corridor.position
 	var vehicle: Dictionary = game.car.bay.snapshot()
+	for key in game.story.quests:
+		deltas.forget("boneyard","track_"+key)
+	game.story.record("campaign_v1")
+	game.story.record("track_"+game.story.tracked)
 	deltas.index_globals(rows,game.looted.keys(),nearest(game.car.position),vehicle.pose)
 	vehicle.pose[0] -= origin.x
 	vehicle.pose[2] -= origin.z
 	vehicle.pose[1] -= game.corridor.relief.grade(vehicle.pose[0],vehicle.pose[2])
 	var at: Vector3 = p.position-origin
 	at.y -= game.corridor.relief.grade(at.x,at.z)
-	return {"schema_version":SaveManager.VERSION,"zone_id":"roundhouse","day":1,
+	return {"schema_version":SaveManager.VERSION,"zone_id":"roundhouse","day":game.story.day,
 		"wave_completed":yard.defense.completed,"buildings":rows,
 		"player":{"hp":game.hp,"equipped_weapon_id":game.weapon.id,"inventory":SaveManager.rows(game.bag)},
 		"runtime":{"sector_deltas":deltas.changes(),"pose":[at.x,at.y,at.z,p.rotation.y,p.camera.rotation.x],
@@ -180,6 +184,7 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 	defense.active = false
 	defense.completed = int(doc.wave_completed)
 	defense.attackers.clear()
+	game.story.restore(int(doc.day))
 	for target in game.targets:
 		target.collision_layer = 0
 		target.queue_free()

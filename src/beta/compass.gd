@@ -48,6 +48,10 @@ func update_target():
 				target=enemy
 				caption=enemy.get_meta("enemy").capitalize()
 		return
+	if track==0 and game.story.caption:
+		target=game.story.marker
+		caption=game.story.caption
+		return
 	if track==3 or game.car.driving:
 		return
 	if track==0 and mail:

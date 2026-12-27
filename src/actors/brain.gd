@@ -93,7 +93,7 @@ func act() -> bool:
 	if clear and distance<2.45:
 		attack(60)
 		return true
-	if spec.archetype=="bot" and not clear and clock<105:
+	if actor.has_meta("lane") and spec.archetype=="bot" and not clear and clock<105:
 		enter("patrol")
 		var lane: Dictionary = game.yard.defense.lanes[actor.get_meta("lane")]
 		var axis := patrol_origin.direction_to(Vector3(lane.end[0],0,lane.end[1]))

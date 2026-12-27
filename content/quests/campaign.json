@@ -1,0 +1,561 @@
+{
+  "throttle": {
+    "title": "Dead Man’s Throttle",
+    "requires": "",
+    "reward": {
+      "ammo": 36
+    },
+    "steps": [
+      {
+        "flag": "ambush",
+        "site": "boneyard",
+        "pos": [
+          4,
+          0,
+          12
+        ],
+        "goal": "Repel the convoy raiders at the yard",
+        "mode": "fight"
+      },
+      {
+        "flag": "randy_awake",
+        "site": "boneyard",
+        "pos": [
+          -8,
+          0,
+          -17
+        ],
+        "goal": "Face Randy and press E to restore power",
+        "mode": "randy"
+      },
+      {
+        "flag": "buggy",
+        "site": "boneyard",
+        "pos": [
+          15.5,
+          0,
+          15
+        ],
+        "goal": "Assemble the buggy at the vehicle bay",
+        "mode": "talk"
+      }
+    ]
+  },
+  "heart": {
+    "title": "Cold Iron Heart",
+    "requires": "throttle",
+    "reward": {
+      "caps": 65
+    },
+    "steps": [
+      {
+        "flag": "intel",
+        "site": "fort_hood",
+        "pos": [
+          51,
+          0,
+          15
+        ],
+        "goal": "Read the Brotherhood refinery plans at Fort Hood",
+        "mode": "talk"
+      },
+      {
+        "flag": "route",
+        "site": "poseidon",
+        "pos": [
+          -21,
+          0,
+          -15
+        ],
+        "goal": "Choose a way into Poseidon control",
+        "mode": "talk"
+      },
+      {
+        "flag": "module",
+        "site": "poseidon",
+        "pos": [
+          -19,
+          1.93,
+          -27
+        ],
+        "goal": "Recover the reactor module",
+        "mode": "module"
+      },
+      {
+        "flag": "reactor",
+        "site": "boneyard",
+        "pos": [
+          -3,
+          0,
+          -9
+        ],
+        "goal": "Install the module beside No. 6",
+        "mode": "talk"
+      }
+    ]
+  },
+  "ghost": {
+    "title": "Ghost in the Executive Suite",
+    "requires": "heart",
+    "reward": {
+      "circuitry": 3
+    },
+    "steps": [
+      {
+        "flag": "cipher",
+        "site": "robco",
+        "pos": [
+          -15,
+          0,
+          -67
+        ],
+        "goal": "Copy the freight cipher at RobCo Dome",
+        "mode": "talk"
+      },
+      {
+        "flag": "trace",
+        "site": "dealey",
+        "pos": [
+          69,
+          0,
+          -51
+        ],
+        "goal": "Trace the shipments at the Dallas CALIX core",
+        "mode": "talk"
+      },
+      {
+        "flag": "relay",
+        "site": "eden",
+        "pos": [
+          10,
+          0,
+          -37
+        ],
+        "goal": "Follow the executive signal to the Vault 25 relay",
+        "mode": "talk"
+      }
+    ]
+  },
+  "storm": {
+    "title": "The Sixty-Day Storm",
+    "requires": "ghost",
+    "reward": {
+      "caps": 100
+    },
+    "steps": [
+      {
+        "flag": "siege",
+        "site": "boneyard",
+        "pos": [
+          0,
+          0,
+          10
+        ],
+        "goal": "Hold the yard through day 60. V calls the next siege.",
+        "mode": "siege"
+      }
+    ]
+  },
+  "switch": {
+    "title": "Kill Switch at Dealey Crater",
+    "requires": "",
+    "reward": {
+      "caps": 125
+    },
+    "steps": [
+      {
+        "flag": "overlord",
+        "site": "dealey",
+        "pos": [
+          55,
+          0,
+          6
+        ],
+        "goal": "Defeat Overlord Hephaestus in Dallas or on day 60",
+        "mode": "fight"
+      },
+      {
+        "flag": "vault",
+        "site": "dealey",
+        "pos": [
+          74.5,
+          5.25,
+          -58.29
+        ],
+        "goal": "Open the Secret Corporate Vault with E",
+        "mode": "door"
+      },
+      {
+        "flag": "ending",
+        "site": "dealey",
+        "pos": [
+          69,
+          5.25,
+          -68
+        ],
+        "goal": "Decide the fate of CALIX inside the vault",
+        "mode": "talk"
+      }
+    ]
+  },
+  "ordo": {
+    "title": "Rite of Ignition",
+    "requires": "",
+    "reward": {
+      "circuitry": 4
+    },
+    "steps": [
+      {
+        "flag": "oath",
+        "site": "poseidon",
+        "pos": [
+          -21,
+          0,
+          -21
+        ],
+        "goal": "Speak with High Priestess Odessa",
+        "mode": "talk"
+      },
+      {
+        "flag": "ignite",
+        "site": "poseidon",
+        "pos": [
+          -30,
+          0,
+          15
+        ],
+        "goal": "Restart the south pumpjack",
+        "mode": "talk"
+      },
+      {
+        "flag": "ordination",
+        "site": "poseidon",
+        "pos": [
+          -21,
+          0,
+          -21
+        ],
+        "goal": "Return to Odessa for the module and energy plans",
+        "mode": "talk"
+      }
+    ]
+  },
+  "eden": {
+    "title": "Roots in the Mainframe",
+    "requires": "",
+    "reward": {
+      "food": 4,
+      "water": 4
+    },
+    "steps": [
+      {
+        "flag": "gardener",
+        "site": "eden",
+        "pos": [
+          10,
+          0,
+          -32
+        ],
+        "goal": "Meet Scarlet at Canyon Dam",
+        "mode": "talk"
+      },
+      {
+        "flag": "spring",
+        "site": "eden",
+        "pos": [
+          26,
+          0,
+          -23
+        ],
+        "goal": "Restore flow at the turquoise spring",
+        "mode": "talk"
+      },
+      {
+        "flag": "backdoor",
+        "site": "eden",
+        "pos": [
+          10,
+          0,
+          -37
+        ],
+        "goal": "Activate the Vault 25 backdoor at the relay",
+        "mode": "talk"
+      }
+    ]
+  },
+  "wattz": {
+    "title": "Hostile Takeover, Quarter Four",
+    "requires": "",
+    "reward": {
+      "circuitry": 6
+    },
+    "steps": [
+      {
+        "flag": "contract",
+        "site": "wattz",
+        "pos": [
+          108,
+          0,
+          -9
+        ],
+        "goal": "Negotiate with D.A.V.E. at the mega-fab",
+        "mode": "talk"
+      },
+      {
+        "flag": "compliance",
+        "site": "wattz",
+        "pos": [
+          103,
+          0,
+          12
+        ],
+        "goal": "Defeat the compliance bots",
+        "mode": "fight"
+      },
+      {
+        "flag": "invoice",
+        "site": "wattz",
+        "pos": [
+          108,
+          0,
+          -9
+        ],
+        "goal": "Collect the Wattz service order and defenders",
+        "mode": "talk"
+      }
+    ]
+  },
+  "rangers": {
+    "title": "Bounties of the Brazos",
+    "requires": "",
+    "reward": {
+      "caps": 110,
+      "ammo": 44
+    },
+    "steps": [
+      {
+        "flag": "badge",
+        "site": "capitol",
+        "pos": [
+          -29,
+          0,
+          -48
+        ],
+        "goal": "Take the warrants from Marshal Harlan Pike",
+        "mode": "talk"
+      },
+      {
+        "flag": "dam",
+        "site": "belton",
+        "pos": [
+          -14,
+          0,
+          8
+        ],
+        "goal": "Serve the Belton Dam warrant",
+        "mode": "fight"
+      },
+      {
+        "flag": "cave",
+        "site": "cavern",
+        "pos": [
+          -20,
+          0,
+          15
+        ],
+        "goal": "Clear the Inner Space Cavern warrant",
+        "mode": "fight"
+      },
+      {
+        "flag": "toll",
+        "site": "road",
+        "pos": [
+          1542,
+          0,
+          -3617
+        ],
+        "goal": "Break the illegal SH-130 toll patrol",
+        "mode": "fight"
+      },
+      {
+        "flag": "bounty",
+        "site": "capitol",
+        "pos": [
+          -29,
+          0,
+          -48
+        ],
+        "goal": "Claim the three bounties",
+        "mode": "talk"
+      }
+    ]
+  },
+  "chrome": {
+    "title": "Chrome & Dust",
+    "requires": "",
+    "reward": {
+      "rubber": 4,
+      "ammo": 38
+    },
+    "steps": [
+      {
+        "flag": "pack",
+        "site": "nukees",
+        "pos": [
+          34,
+          0,
+          -28
+        ],
+        "goal": "Join War-Chief Cutter Rawls at Nuk-ee’s",
+        "mode": "talk"
+      },
+      {
+        "flag": "race",
+        "site": "cota",
+        "pos": [
+          203,
+          0,
+          0
+        ],
+        "goal": "Drive the COTA gates in order before time runs out",
+        "mode": "race"
+      },
+      {
+        "flag": "convoy",
+        "site": "nukees",
+        "pos": [
+          19,
+          0,
+          -36
+        ],
+        "goal": "Defeat the Hillsboro convoy escort",
+        "mode": "fight"
+      },
+      {
+        "flag": "hijack",
+        "site": "nukees",
+        "pos": [
+          19,
+          0,
+          -36
+        ],
+        "goal": "Hotwire the convoy interceptor",
+        "mode": "talk"
+      }
+    ]
+  },
+  "ledger": {
+    "title": "The Rad-Ledger",
+    "requires": "",
+    "reward": {
+      "caps": 90
+    },
+    "steps": [
+      {
+        "flag": "smuggle",
+        "site": "stockyards",
+        "pos": [
+          -22,
+          0,
+          6
+        ],
+        "goal": "Accept a sealed ledger from Elena Mireles",
+        "mode": "talk"
+      },
+      {
+        "flag": "checkpoint",
+        "site": "road",
+        "pos": [
+          1050,
+          0,
+          -2370
+        ],
+        "goal": "Drive the contraband through San Marcos",
+        "mode": "drive"
+      },
+      {
+        "flag": "delivery",
+        "site": "stockyards",
+        "pos": [
+          12,
+          0,
+          6
+        ],
+        "goal": "Deliver the sealed ledger to Harkins",
+        "mode": "talk"
+      }
+    ]
+  },
+  "pens": {
+    "title": "Blood in the Pens",
+    "requires": "ledger",
+    "reward": {},
+    "steps": [
+      {
+        "flag": "families",
+        "site": "stockyards",
+        "pos": [
+          -22,
+          0,
+          -30
+        ],
+        "goal": "Settle the three-family war at Navarro’s pen",
+        "mode": "talk"
+      }
+    ]
+  },
+  "rose": {
+    "title": "Trial by Fire",
+    "requires": "",
+    "reward": {
+      "ammo": 60,
+      "food": 3
+    },
+    "steps": [
+      {
+        "flag": "vow",
+        "site": "mission",
+        "pos": [
+          52,
+          0,
+          -23
+        ],
+        "goal": "Find Mother Superia at Mission San José",
+        "mode": "talk"
+      },
+      {
+        "flag": "pilgrims",
+        "site": "gruene",
+        "pos": [
+          -43,
+          0,
+          -17
+        ],
+        "goal": "Rescue the pilgrimage at Gruene Hall",
+        "mode": "fight"
+      },
+      {
+        "flag": "slavers",
+        "site": "gruene",
+        "pos": [
+          -59,
+          0,
+          -30
+        ],
+        "goal": "Drive the slavers out of the vineyard",
+        "mode": "fight"
+      },
+      {
+        "flag": "deliverance",
+        "site": "mission",
+        "pos": [
+          52,
+          0,
+          -23
+        ],
+        "goal": "Return for Deliverance and the sisters’ aid",
+        "mode": "talk"
+      }
+    ]
+  }
+}

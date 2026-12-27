@@ -94,7 +94,8 @@ func open(index: int) -> void:
 				lines.append("%s %s     Lv %d    %s +%d   %s" % [">" if i==cursor else "",perk.name,perk.level,perk.effect.capitalize(),perk.amount,"Owned" if ids[i] in stats.perks else ""])
 			lines.append("Up / Down   Browse     Enter   Unlock")
 		3:
-			lines.append("No. 6   /   "+str(game.ticket.quest.stage).capitalize())
+			cursor = posmod(cursor,game.story.quests.size())
+			lines.append_array(game.story.journal(cursor))
 		4:
 			var settings = game.get_parent().garden
 			lines.append("Forward+   "+settings.LEVELS[settings.level]+"    /    G quality    Enter scaling")
@@ -127,6 +128,8 @@ func input_key(key: int) -> void:
 			if tab==4:
 				game.get_parent().garden.cycle_level()
 		KEY_ENTER:
+			if tab==3:
+				game.story.track(cursor)
 			if tab==4:
 				var garden = game.get_parent().garden
 				garden.apply_quality(not garden.quality,true)

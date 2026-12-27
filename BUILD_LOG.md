@@ -21,6 +21,11 @@
 - Used low-quality nondirectional editor bake on software Vulkan. Editor and runtime reported shutdown errors. Encounter not playtested.
 
 ## Phase 5
-- Base dc48496. Godot 4.6 import and gameplay boot exited 0 without script or parse errors.
+- 121a84f. Godot 4.6 import and gameplay boot exited 0 without script or parse errors.
 - Added threshold streaming, four furnished room bakes, landmark kits, regional vegetation, signs, refinery hazards and Dallas fog.
 - Used low-quality software Vulkan bakes and procedural substitutes. Shutdown resource warnings persist. Sector traversal unverified.
+
+## Phase 6
+- Base 121a84f. Godot 4.6 import and three-frame gameplay boot exited 0 with no script or parse errors.
+- Added 13 quest paths, faction pacts, campaign saves, 12 sieges through day 60, CALIX outcomes and quest tracking.
+- Two minutes per day, five days per siege. Race ambushes use scripted hits. Full campaign traversal unverified. Shutdown warnings persist.

@@ -85,6 +85,9 @@ func max_hull() -> int:
 
 
 func enter_vehicle() -> bool:
+	if not game.story.has("buggy"):
+		game.notify("Finish Dead Man’s Throttle at the Boneyard vehicle bay")
+		return false
 	if driving or game.hp<=0 or game.player.position.distance_to(position)>4 or game.modal:
 		return false
 	driving = true
@@ -142,7 +145,8 @@ func _physics_process(delta: float) -> void:
 		cooldown[slot] = maxi(0,cooldown[slot]-1)
 	impact_wait = maxi(0,impact_wait-1)
 	var enabled: bool = driving and hp>0 and game.hp>0
-	engine_force = drive_axis.y*1700 if enabled and linear_velocity.length()<29 else 0.0
+	var boost: bool = enabled and game.story.has("hijack") and Input.is_physical_key_pressed(KEY_SHIFT)
+	engine_force = drive_axis.y*(3150 if boost else 1700) if enabled and linear_velocity.length()<(42 if boost else 29) else 0.0
 	steering = move_toward(steering,drive_axis.x*.41 if enabled else 0.0,delta*2)
 	brake = 32.0 if not enabled or is_zero_approx(drive_axis.y) else 0.0
 	if driving:
@@ -194,7 +198,7 @@ func fire_vehicle_weapon(slot: String) -> bool:
 	var hit: Dictionary = game.ray(start,end,[get_rid(),game.player.get_rid()])
 	game.audio.spatial("combat.gunshot",start)
 	if hit and game.targets.has(hit.collider):
-		game.hurt(hit.collider,int(mod.damage)+game.progress.bonus("vehicle_damage"))
+		game.hurt(hit.collider,int(mod.damage)+(16 if game.story.has("hijack") else 0)+game.progress.bonus("vehicle_damage"))
 		if mounts[slot]=="rocket_pod":
 			for other in game.targets.duplicate():
 				if other!=hit.collider and other.position.distance_to(hit.position)<4:

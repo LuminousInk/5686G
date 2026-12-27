@@ -11,6 +11,10 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if game.story.speaking:
+		if event is InputEventKey and event.pressed and not event.echo:
+			game.story.answer(event.physical_keycode)
+		return
 	if game.corridor.south.speaking:
 		if event is InputEventKey and event.pressed and not event.echo:
 			game.corridor.south.answer(event.physical_keycode)
@@ -88,6 +92,11 @@ func _unhandled_input(event: InputEvent) -> void:
 					if player.position.distance_to(game.car.position)<4:
 						game.car.bay.open("trunk")
 				KEY_TAB: game.pad.open(0)
+				KEY_K: game.story.talk()
+				KEY_L:
+					if game.story.has("deliverance"):
+						game.story.ops.flame = not game.story.ops.flame
+						game.notify("Deliverance" if game.story.ops.flame else game.weapon.name)
 				KEY_M: game.overview.toggle()
 				KEY_B: game.yard.select(0 if game.yard.selected < 0 else -1)
 				KEY_6:

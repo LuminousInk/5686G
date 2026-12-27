@@ -17,6 +17,9 @@ func _ready() -> void:
 	yard = get_parent()
 	game = yard.game
 	waves = game.data("enemies/roundhouse_waves").waves
+	for i in range(waves.size(),12):
+		waves.append({"groups":[{"enemy_id":"raider_veteran","count":2+i/3},
+			{"enemy_id":"ghoul_hardened","count":i/2},{"enemy_id":"security_bot","count":1+i/5}]})
 	lanes = game.data("zones/roundhouse_greybox").yard.lanes
 	# Separate walkable strips keep each assault in its freight aisle.
 	var mesh := NavigationMesh.new()
@@ -59,6 +62,8 @@ func counts() -> Array:
 
 
 func start_wave() -> bool:
+	if game.story.has("ending") or game.player.position.length()>75:
+		return false
 	if active or completed >= waves.size() or game.hp<=0:
 		return false
 	var map := get_world_3d().navigation_map
@@ -77,6 +82,8 @@ func start_wave() -> bool:
 			var index := attackers.size()
 			var lane := (index+completed)%lanes.size()
 			var enemy = game.spawn_enemy(group.enemy_id,routes[lane][0],group.get("mesh_path",""))
+			if completed==11 and index==0 and not game.story.has("overlord"):
+				game.story.ops.boss(enemy)
 			enemy.set_meta("lane",lane)
 			enemy.set_meta("path",routes[lane])
 			enemy.set_meta("wait",floori(float(index)/lanes.size())*30)
@@ -86,6 +93,11 @@ func start_wave() -> bool:
 			enemy.visible = index<lanes.size()
 			enemy.collision_layer = 1 if enemy.visible else 0
 			attackers.append(enemy)
+	game.story.day = mini(60,(completed+1)*5)
+	game.story.clock = 0
+	if completed==11:
+		game.notify("Hephaestus has reached the yard")
+	game.story.grant({"ammo":36+completed*8,"food":2})
 	active = true
 	game.notify("Wave %d   ·   East + West + South" % (completed+1))
 	return true
@@ -189,3 +201,6 @@ func _physics_process(_delta: float) -> void:
 		active = false
 		completed += 1
 		game.notify("Wave %d clear" % completed)
+		if completed==12:
+			game.story.advance("siege")
+			game.notify("Day 60 held. Resolve CALIX in the Secret Corporate Vault.")

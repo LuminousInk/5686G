@@ -1,0 +1,193 @@
+{
+  "buggy": {
+    "speaker": "Randy",
+    "text": "The convoy left us a frame and two intact axles. The bay can turn those into a runner.",
+    "choices": [
+      "Fit the starter and tires   [4 metal, 1 rubber]",
+      "Strip parts from the convoy wreck instead"
+    ]
+  },
+  "intel": {
+    "speaker": "Recon Paladin",
+    "text": "No. 6 is losing coolant. Poseidon kept a spare controller. Odessa holds the panel, but the warranty still belongs to Wattz.",
+    "choices": [
+      "Copy the control-room diagram"
+    ]
+  },
+  "route": {
+    "speaker": "Refinery intercom",
+    "text": "A clerk answers through a layer of static. “State your authorization or step away from the gate.”",
+    "choices": [
+      "Ask Odessa for a rite of entry",
+      "Request a Wattz service order",
+      "Force the lock and fight the plant guard"
+    ]
+  },
+  "module": {
+    "speaker": "Reactor control",
+    "text": "The panel clacks open. Behind it lies a controller marked for locomotive service.",
+    "choices": [
+      "Disconnect the spare"
+    ]
+  },
+  "reactor": {
+    "speaker": "Randy",
+    "text": "I kept her boiler warm for twenty years. Let me hear those wheels turn once.",
+    "choices": [
+      "Seat the module and bring No. 6 online"
+    ]
+  },
+  "cipher": {
+    "speaker": "Freight audit",
+    "text": "Every train on this ledger carried empty cars south and came back heavy. The consignee is a machine in Dallas.",
+    "choices": [
+      "Copy the executive cipher"
+    ]
+  },
+  "trace": {
+    "speaker": "CALIX",
+    "text": "Cargo class amended. Passengers now listed as components. An unauthorized observer is listening from Vault 25.",
+    "choices": [
+      "Trace the observer to Eden"
+    ]
+  },
+  "relay": {
+    "speaker": "Scarlet",
+    "text": "We caught every order it sent to the Horde. I can leave a door open for you if you help keep this garden alive.",
+    "choices": [
+      "Archive the orders"
+    ]
+  },
+  "ending": {
+    "speaker": "CALIX",
+    "text": "One executive remains authorized. The siege network is waiting for your order.",
+    "choices": [
+      "Purge the archive and erase the Horde orders",
+      "Sever command links and preserve the passenger lists",
+      "Hijack command through Eden’s backdoor"
+    ]
+  },
+  "oath": {
+    "speaker": "High Priestess Odessa",
+    "text": "Your engine has a heart. Wattz would call it collateral. Will you serve the forge and renounce their contract?",
+    "choices": [
+      "Swear the rite   [locks Wattz]"
+    ]
+  },
+  "ignite": {
+    "speaker": "Pump foreman",
+    "text": "There is a prayer scratched into the housing. Under it, a switch worn smooth by generations of hands.",
+    "choices": [
+      "Bring the pump online"
+    ]
+  },
+  "ordination": {
+    "speaker": "High Priestess Odessa",
+    "text": "Take the spare heart and these energy schematics. Keep the current flowing north.",
+    "choices": [
+      "Accept the module and enhanced receiver plans"
+    ]
+  },
+  "gardener": {
+    "speaker": "Scarlet",
+    "text": "The relay drinks from the same spring as the seedlings. Clear the intake and I can grow you a key.",
+    "choices": [
+      "Show me the intake"
+    ]
+  },
+  "spring": {
+    "speaker": "Irrigation log",
+    "text": "Roots have curled through the intake screen. A nest of red spores shakes loose as you lift it.",
+    "choices": [
+      "Clear the screen and reopen the sluice"
+    ]
+  },
+  "backdoor": {
+    "speaker": "Scarlet",
+    "text": "You can issue a single order in the executive’s voice. Choose your words carefully.",
+    "choices": [
+      "Take the backdoor key and supplies"
+    ]
+  },
+  "contract": {
+    "speaker": "D.A.V.E.",
+    "text": "Your request has been escalated to Sales. Sign exclusivity and survive the compliance demonstration to qualify.",
+    "choices": [
+      "Sign for deferred payment   [locks Ordo]",
+      "Demand an advance against the contract   [locks Ordo]"
+    ]
+  },
+  "invoice": {
+    "speaker": "D.A.V.E.",
+    "text": "Congratulations, surviving customer. Two security units and a refinery release code are yours.",
+    "choices": [
+      "Dispatch a Securitron and Protectron to the yard"
+    ]
+  },
+  "badge": {
+    "speaker": "Marshal Harlan Pike",
+    "text": "Three crews are charging families to cross their own river. Carry this badge and Rawls will mark you for life.",
+    "choices": [
+      "Take the warrants   [locks Comanches]"
+    ]
+  },
+  "bounty": {
+    "speaker": "Marshal Harlan Pike",
+    "text": "The first civilian truck made it through at dawn. You earned every cap.",
+    "choices": [
+      "Collect the warrants"
+    ]
+  },
+  "pack": {
+    "speaker": "War-Chief Cutter Rawls",
+    "text": "Finish one lap under fire and I’ll give you the route of a loaded convoy. Pike will tear up your badge.",
+    "choices": [
+      "Ride with the pack   [locks Rangers]"
+    ]
+  },
+  "hijack": {
+    "speaker": "War-Chief Cutter Rawls",
+    "text": "Take the boost bottle and the roof gun. Leave me the rest of the rig.",
+    "choices": [
+      "Install the elite mount and nitro"
+    ]
+  },
+  "smuggle": {
+    "speaker": "Elena Mireles",
+    "text": "The sisters know every courier we have. Carry this through San Marcos and you’ll share our enemies.",
+    "choices": [
+      "Hide the ledger in the trunk   [locks Ashen Rose]"
+    ]
+  },
+  "delivery": {
+    "speaker": "Victor Harkins",
+    "text": "The paper is hot enough to light the whole stockyard. Navarro wants a meeting.",
+    "choices": [
+      "Collect the courier fee"
+    ]
+  },
+  "families": {
+    "speaker": "Rico Navarro",
+    "text": "Mireles controls the medicine. Harkins has the guns. My mercenaries hold the pens. Who gets the keys?",
+    "choices": [
+      "Mireles   /   medical supplies",
+      "Harkins   /   weapons and ammunition",
+      "Navarro   /   slave pens and mercenaries",
+      "Cold Peace   /   free the captives and split the tolls"
+    ]
+  },
+  "vow": {
+    "speaker": "Mother Superia",
+    "text": "The families have put a price on our pilgrims. Stand with us and there will be no more work for you in the pens.",
+    "choices": [
+      "Protect the pilgrimage   [locks Syndicate]"
+    ]
+  },
+  "deliverance": {
+    "speaker": "Mother Superia",
+    "text": "Every pilgrim who left the hall is home. Carry Deliverance. My sisters will defend your train.",
+    "choices": [
+      "Accept the flamer and the guard detail"
+    ]
+  }
+}

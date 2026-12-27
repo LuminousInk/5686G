@@ -15,6 +15,7 @@ var message := ""
 var ttl := 0
 var modal := ""
 var car
+var story := preload("res://campaign/story.gd").new()
 var hub := preload("res://world/boneyard.gd").new()
 var corridor
 var armory
@@ -69,6 +70,7 @@ func _ready() -> void:
 	corridor = preload("res://world/corridor.gd").new()
 	add_child(corridor)
 	hub.setup(self)
+	add_child(story)
 	var resolver = corridor.resolver
 	resolver.bind_existing(get_parent().get_node("Locomotive6"),"landmark.locomotive","LS-2BF5EEFAF5",Vector3(3.2,4.6,18.5))
 	resolver.bind_existing(car.bay.terminal,"prop.vehicle_terminal","LS-FFF4104FE5",Vector3(.68,1.28,.52))
@@ -133,11 +135,13 @@ func hurt(body: CharacterBody3D, amount: int) -> void:
 		targets.erase(body)
 		body.collision_layer = 0
 		progress.gain(20)
+		if body.get_meta("boss",false):
+			story.record("overlord")
 		notify("Target down   +20 XP")
 
 
 func gun_damage() -> int:
-	return int(weapon.game_damage)+progress.bonus("damage")+(5 if armory.has_mod("heavy_receiver") else 0)
+	return int(weapon.game_damage)+(5 if story.has("ordination") else 0)+(3 if story.has("families_2") else 0)+progress.bonus("damage")+(5 if armory.has_mod("heavy_receiver") else 0)
 
 
 func pick_perk(id: String) -> bool:
@@ -191,7 +195,7 @@ func consume(id: String) -> bool:
 	if id=="water":
 		ap = mini(100,ap+45)
 	else:
-		hp = mini(progress.max_hp(),hp+int(bag.catalog.food.restore_hp)+progress.bonus("healing"))
+		hp = mini(progress.max_hp(),hp+int(bag.catalog.food.restore_hp)+progress.bonus("healing")+(15 if story.has("families_1") else 0))
 	return true
 
 
