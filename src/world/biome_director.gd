@@ -1,8 +1,8 @@
 extends Node
 
 const CLIMATES := {
-	"iron":["dcb556",.0019],"metro":["54bc66",.005],"chalk":["c6a356",.0027],
-	"scorch":["c17a40",.0023],"hollow":["ba5965",.002],"blacktop":["deaf5b",.0023]}
+	"iron":["dec79e",.001],"metro":["54bc66",.005],"chalk":["b6a678",.0023],
+	"scorch":["c17a40",.0023],"hollow":["ba5965",.002],"blacktop":["dcc7a7",.0016]}
 var current := "iron"
 var exposure := 0.0
 var ambient := AudioStreamPlayer.new()
@@ -66,6 +66,12 @@ func update(at: Vector3, dt: float) -> void:
 			ambient.stream = load(path)
 			ambient.volume_db = -45
 			ambient.play()
+	var phase := fmod(clock,420.)
+	var sand := smoothstep(380.,392.,phase)*(1.-smoothstep(408.,420.,phase))
+	if world.daylight and current not in ["iron","blacktop","chalk"]:
+		sand = 0.
+	var lighting = world.game.get_parent().lighting
+	lighting.weather(world.daylight.environment if world.daylight else lighting.env,sand)
 	if not world.daylight:
 		local_fog.hide()
 		motes.emitting = false
@@ -78,16 +84,16 @@ func update(at: Vector3, dt: float) -> void:
 	local_fog.material.albedo = haze
 	local_fog.material.density = .024 if current=="metro" else .009
 	var density: float = CLIMATES[current][1]
-	if current=="iron" and fmod(clock,420)>390:
-		density = .004
+	density = lerpf(density,.009,sand)
+	haze = haze.lerp(Color("e9bb59"),sand)
 	var weight := 1.-exp(-dt*1.6)
 	env.fog_light_color = env.fog_light_color.lerp(haze,weight)
 	env.volumetric_fog_albedo = env.volumetric_fog_albedo.lerp(haze,weight)
 	env.volumetric_fog_density = lerpf(env.volumetric_fog_density,clampf(.004+density,.004,.01),weight)
 	env.fog_density = lerpf(env.fog_density,density,weight)
 	motes.global_position = at+Vector3.UP*3
-	motes.emitting = current in ["metro","hollow"]
-	motes.color = Color("ed4f44" if current=="hollow" else "bdc79c")
+	motes.emitting = sand>.2 or current in ["metro","hollow"]
+	motes.color = Color("ed4f44" if current=="hollow" else ("e6c08b" if sand>.2 else "bdc79c"))
 	var rad := current=="metro" or (current=="chalk" and (at.distance_to(Vector3(-3158,at.y,-3672))<210 or at.x< -2900 and at.z< -5500))
 	exposure = exposure+dt if rad else 0.
 	if exposure>=12:

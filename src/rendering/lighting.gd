@@ -18,16 +18,16 @@ func setup(root: Node3D, zone: Dictionary, camera: Camera3D) -> void:
 	sky.rayleigh_coefficient = 2.5
 	sky.mie_coefficient = 0.012
 	sky.mie_eccentricity = 0.82
-	sky.turbidity = 18
+	sky.turbidity = 14
 	sky.energy_multiplier = 1.65
-	sky.ground_color = Color("a27a43")
+	sky.ground_color = Color("99674c")
 	env.background_mode = Environment.BG_SKY
 	env.sky = Sky.new()
 	env.sky.sky_material = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 0.54
 	env.ambient_light_sky_contribution = 0.58
-	env.ambient_light_color = Color("d0c7b5")
+	env.ambient_light_color = Color("c4cfed")
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.ssao_enabled = true
 	env.ssao_radius = 1.45
@@ -68,7 +68,7 @@ func setup(root: Node3D, zone: Dictionary, camera: Camera3D) -> void:
 
 	sun.name = "Sun"
 	sun.rotation_degrees = root.vector(zone.sun.rotation)
-	sun.light_color = Color("ffd591")
+	sun.light_color = Color("ffcf8c")
 	sun.light_energy = zone.sun.energy
 	# Static solar bounce is already in the five-bounce atlases.
 	sun.light_indirect_energy = 0.0
@@ -83,7 +83,7 @@ func setup(root: Node3D, zone: Dictionary, camera: Camera3D) -> void:
 		var volume := FogVolume.new()
 		var dust := FogMaterial.new()
 		dust.density = 0.012
-		dust.albedo = Color("eec780")
+		dust.albedo = Color("ffdab0")
 		dust.edge_fade = 0.45
 		volume.material = dust
 		volume.size = Vector3(10,10,12)
@@ -161,16 +161,36 @@ func apply_mode() -> void:
 var finishes := {}
 
 
+var dust_curve := Gradient.new()
+var dust_level := -1
+const CLEAR := [Color.BLACK, Color("3b3b3a"), Color("8d8c88"), Color("d5d4ce"), Color("fffefa")]
+const STORM := [Color("030302"),Color("3b382e"),Color("90875f"),Color("dccf98"),Color("fff7d4")]
+
+
+func weather(target: Environment, strength: float) -> void:
+	var level := roundi(strength*64)
+	if dust_level != level:
+		dust_level = level
+		for i in CLEAR.size():
+			dust_curve.set_color(i,CLEAR[i].lerp(STORM[i],strength))
+	target.adjustment_saturation = lerpf(.98,.94,strength)
+	target.fog_sky_affect = lerpf(.18,.55,strength)
+	if target == env:
+		target.fog_density = lerpf(.0025,.008,strength)
+		target.fog_light_color = Color("efc895").lerp(Color("e9bb59"),strength)
+		target.volumetric_fog_albedo = Color("fffaf1").lerp(Color("ffdfa6"),strength)
+		target.volumetric_fog_density = lerpf(.003,.007,strength)
+
+
 func desert_air(root: Node3D) -> void:
 	# Keep the black point, warm the middle tones and roll bright sky into straw.
-	var curve := Gradient.new()
+	var curve := dust_curve
 	curve.offsets = PackedFloat32Array([0.,.23,.55,.83,1.])
-	curve.colors = PackedColorArray([Color("030302"),Color("3b382e"),Color("90875f"),
-		Color("dccf98"),Color("fff7d4")])
+	curve.colors = PackedColorArray(CLEAR)
 	var grade := GradientTexture1D.new()
 	grade.gradient = curve
 	env.adjustment_enabled = true
-	env.adjustment_saturation = .94
+	weather(env,0.)
 	env.adjustment_color_correction = grade
 	var drift := FogVolume.new()
 	drift.name = "BoneyardDust"

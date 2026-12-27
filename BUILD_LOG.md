@@ -36,6 +36,6 @@
 - Godot 4.6 import and three-frame boot exited 0. Shutdown allocation warning persists. Combat and travel need playtesting.
 
 ## Phase 8
-- Base f13aa91. Added F10 telemetry, restored physical exposure and shifted poles clear of No. 6.
-- Added moving ground dust, ochre haze and warm highlights. Captured three matched views in Godot 4.6.
+- bea6f70. Added F10 telemetry, restored physical exposure and shifted poles clear of No. 6.
+- Moving dust and pale daylight. Strong ochre fades in only during 40-second storms. Captured both states.
 - Linux and Windows x64 exported. Source and Linux boot exited 0 with shutdown warnings. Windows and Arc A750 untested.
