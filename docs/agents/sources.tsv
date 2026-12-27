@@ -1,0 +1,108 @@
+branch	sha	pr	pr_base	status	port	subject
+claude/fps-aer9-viewmodel	a509af899f9584fc3a31919c30a7d6250af67f6c	17	dot/fps-usability	reference		Refresh Phase 3 render evidence for the new HUD and viewmodel
+claude/fps-aer9-wip	df765ea9701accb9c0ff1918063007b2e901d120			ported	b93845c	Restart the flinch when a stunned ghoul is hit again
+claude/gate7-cleanup	e1679e88596bf05da399c6bdd384855198c5f63d	13	feature/gameplay-and-world-gates	reference		Make waves all-mutant, gate the console and add the QA audit
+claude/opencode-console-setup-wa7xho	d0afbf0d8760e8253905f2f7dad1028ffb33e844			unrelated		Gallery: last render from the final Cycles pass
+claude/windows-smoke	0ff0b56c4d6b4513c856f706222c2dc8f794791a			reference		Check that a packed build starts and closes on Windows
+cuby-studio-variant-a	d0afbf0d8760e8253905f2f7dad1028ffb33e844			unrelated		Gallery: last render from the final Cycles pass
+dev/overnight-base	8ca9b678811185fa15982b29477734e5bf824d69			ancestor		Validate merged catalogs separately from the Roundhouse yard
+dot/a0-density-witness	484cba013ae323dfef4c35ec77e35da43828a299			reference		Use dummy audio on isolated graphical density witness; retain all 86 native geometry checks
+dot/a0-mobile-ui-port	11d653646958015c9cba88d25dc4aeb51579313e			ancestor		Preserve native Godot UID files for A0 mobile integration
+dot/act1-narrative	ea789e420dc7e17061bc38df518d41aa42f2dd86	2	feature/roundhouse-foundation	ancestor		Act I narrative: branching dialogue, quest data and field papers
+dot/ambience-loop-native-fix	8424b949ba3dccd8ea1b0b82768d7e4ab743a018	29	feature/world-locations-map	reference		Record actual seven-ambience native source proof
+dot/android-manifest-release-gate	69f20ce20875227916910469622c3289fb42996c			ancestor		Add read-only Android unsigned binary manifest release validator
+dot/android-manifest-repair-review	e6ca4b982d8c3bee905c5a64dd5263c29ad244bb			ancestor		Publish verified unsigned Godot Android manifest repair and reproducibility receipt
+dot/asset-catalog-handoff	65f668a6d06e9cf31208c164a5f3db0c8797d07a			ancestor		Add complete text-only asset catalog and greybox placement tags for Codex handoff
+dot/asset-pipeline	691b19cdf3a6c7d25425f704d48b9f183eb87cf6	5	feature/roundhouse-foundation	ancestor		Asset pipeline: CC0 sourcing, catalog and real GLB lint
+dot/audio-hud-skills	3710f272848929188e2491c07ef2166675b0f1b9	7	feature/roundhouse-foundation	ancestor		Audio slots, HUD specification and Godot skill ports
+dot/beta-android-20261227	65e2f1577a6855f5e77f5402abf668d381a06b19			reference		Mobile friends beta: native touch routing, landscape HUD and Vulkan Mobile quality
+dot/beta-android-art-proof	932475b71308523c5c86b3e84f7066daeb699897			reference		Prove existing licensed civilian avatars in mobile beta without binary commits
+dot/beta-android-polish	9cd83fc75daad40c62a2b0cf76ea646cbabdc45d			reference		Polish mobile beta touch layout, dialogue UI, launcher icon and civilian visual fit
+dot/beta-sprint-20261227	796e174303ad128e8a28f2e95ac8d2edf6dab534			reference		Prepare isolated friends beta: reviewed gameplay corrections, amber HUD, live capture
+dot/big-guy-runtime-proof	3d2edeb0eb2a4b03e4f93207961aefb7504318c9			reference		Record actual Big Guy 1K Android ETC2 import canary [skip ci]
+dot/big-guy-world-proof	8193726b47473f1fde3f9f27f938aefec39c6110			reference		Fix YAML manifest newline before native encounter capture
+dot/capitol-bounty-board-review	3ff3a0cd7f204e119d0e8248bafc37a1dc2e97d8			ancestor		Record exact Capitol fallback label parity and source-only patch
+dot/char-factory	e6d5beba216b2adaab10744cadc6940b63e75938	4	feature/roundhouse-foundation	ancestor		Lock +Z character export and 2K texture import contract
+dot/city-reservation-index-review	558906a4e0b32693213cadb7ea2a32e370b4f037			ancestor		Record exact city worker and decision parity verification
+dot/debug-source-kit	848206babeb9eee3d757c4f5a579d4efa9093626			ancestor		Preserve exact source envelope and collision holds for four new native imports
+dot/debug-video-pilot	349c8f49e041192f5dce2a7f40d134b7076203fc			reference		Bounded source capture diagnostic: handle missing runner encoder
+dot/defense-stagger-consistency	73401cf859ac536238a25d0ffceb63c7292f6390			ported	c31d260	Stage tested enemy stagger structure consistency for native review
+dot/desk-touch-geometry	3ddcec45671c449abadc44a276e71ca38fe366f6	30	feature/world-locations-map	reference		Use actual packaged Window pixels and canvas transform for compact desk
+dot/desk-touch-window-proof	36965a2cda6a9a13a2b81d7cf17ef2c48284a7a6			reference		Prove compact desk against real packaged Window stretch before PR update
+dot/enemy-visual-intake-review	0858abcdf3f81304d108482ae24256f58a287a7d			reference		Record private repeated enemy animation replay native A/B proof
+dot/fps-demo-video	77d011106d93b280ca3563b358fbc2761abbbef5			reference		Capture actual scripted runtime gunplay on isolated video branch; no binary commits
+dot/fps-polish-preview	d7a194b4546dac1edadac9fa133447129c52d3d3			reference		Test native licensed laser rifle visual and authored laser SFX
+dot/fps-usability	7cbd112cfd130fbdcf331a25ce961626cc969186	14	feature/aaa-world-visuals	reference		Record verified native FPS twelve-frame report (158 tests and HUD checks passed)
+dot/gak-source-structural-proof	19825552c9a43cc431965d0b14ed15599e82bdc1			reference		Source-only original Gak IQM structural decode and guarded exporter [skip ci]
+dot/gameplay-world-masterplan	2613fb22dde4e3cf8f8f707cbb5d6995502ef652	11	main	reference		Record Diego's gameplay-first I-35 world masterplan
+dot/giant-prototype-visual	b661309ae8b276124370079b9b21d9638280bc0d			reference		Fix explicit bool type in isolated Giant prototype capture
+dot/highway-section-index-review	96c2d6dcc5aa737be1f524d169753b58345ed32d			ancestor		Record comment-only amendment and independent reviewer result [skip ci]
+dot/ledger-touch-fix	2b6fd9f2e9b48e2d0aad78f14a62c9d9fc795b16			reference		Expose exact native ledger import/witness diagnostics without changing assertions
+dot/mobile-death-retry-fix	642e8ff1aa21c9bcf88494c9938730dabf433bbb			reference		Docs: record stale archived render budget evidence separately from native touch checks [skip ci]
+dot/mobile-driving-trailer	d2e07994573a82e93546662bf3d29f4e99bca6c6			reference		Fix typed mobile joystick capture vectors
+dot/mobile-mutants-trailer	3912b3da87d3d898e12c2c5fd7208e029a350295			reference		Fix mutant movement facing and validate licensed character wrapper scene paths
+dot/mobile-native-quality-trailer	d5366e7e4e3f630fe0810930d8ffa34b3702751e			reference		Use pinned vendored source-only Rocketbox fetch manifest after raw GitHub 503
+dot/mobile-r5-source-handoff	0cfb1ba6ffadbcaddd0380ec5b8c139e99507d60			ancestor		Document exact private R5 mobile source integration and verified test receipts
+dot/mobile-r6-source-handoff	cdd771feec1d322d54a357e1bff17d63a6cf1886			ancestor		Keep release-version metadata separate from review runtime changes
+dot/mobile-r7-ui-review	4c587f0999bc144243459b28b291d69ba0c3aa29			ancestor		Add contextual mobile trunk review and full 168/0 native regression receipt
+dot/mobile-ranged-proof	af139f9f5fe2901a44b18ed0d9fc6a37fa913578			reference		Prove real source-derived ranged mutant animation and virtual damage in Mobile renderer
+dot/mobile-render-policy-review	fbb237ad003677db24cbe5995013004924b7372d			ancestor		Document verified explicit native Mobile render policy without changing desktop tests
+dot/mutant-empty-visual-fallback	877eb48a5e08ca275e6f3197d7880e4cfb6bcf76			reference		Stage exact empty enemy visual fallback for native review
+dot/mutant-fallback-resource-cache	6f34ee3cfd3465ca7db7059a51dfb97474348ce6			reference		Publish native verified immutable fallback resource cache review
+dot/mutant-kaykit-pose-proof	ce64df4b82fcf7988480de27f88c6420154fb1c7			reference		Source-only optional mutant punch retarget and actual native 9+16 witness [skip ci]
+dot/optional-visual-orphan-guard	3278268c705139167cd51cae78df7b2c27f03862			reference		Stage native verified optional wrong-root scene lifecycle guard
+dot/orchestrator-board	2439366423daf2a990b2f5e48b7602889a19660f	8	feature/roundhouse-foundation	ancestor		Track six production lanes and maintain one-page resource index
+dot/ortnok-bare-floor-ab	7d913e2a62042c0133714f2e3888e986a24f66e1			reference		Capture original bare source walk and death with exact private fixed-plane comparison
+dot/ortnok-floor-ab	6b8d074683ca4bfa67e14c8efdf655fd8ab091d2			reference		Verify two original Ortnok death takes with matched native floor visual adaptations
+dot/ortnok-mobile-stress	7646ea406b84a4de3ce6dc72b4668619ca7aa93f			reference		Measure native Mobile Ortnok shared resources in one-versus-eight visual stress gate
+dot/ortnok-native-combat-preview	83fc5b332358a840b1e4fdd068d71cef50e70a02			reference		Correct exact head vertex witness typo (native source 172)
+dot/ortnok-native-encounter	07f9f67453438a269e92a79a083d123fabca9b82			reference		Add isolated Ortnok native Roundhouse encounter visual proof
+dot/ortnok-native-encounter-minimal	142ebab09ba5e9a8783dd3a43f6e82d401695790			reference		Prepare minimal source-only Ortnok encounter contingency without Blender
+dot/ortnok-native-preview	7becf07266a25d111573477bb2245201d8a1ba5b			reference		Add source-only native Ortnok animation capture proof
+dot/ortnok-r005-native-encounter	6b371e4e0a0ac43007e5eb80e2cb9868925ba723			reference		Capture source-preserving original Ortnok death2 floor adaptation in native gameplay
+dot/ortnok-r006-native-encounter	ff95f78962121f41d7eaba369456f85dc756f6d7			reference		Render isolated original Ortnok ranged visual encounter against exact disposable existing game fixture
+dot/overnight-data	6677547f1dad75c9da9125af1d1499229f20fa0a	10	dev/overnight-base	reference		Expand Roundhouse data with three escalating defense waves
+dot/overnight-ops	5238e6d7309da9627f7f9f54b665fa5c8754c676			reference		Finish overnight heartbeat 20 and morning handoff
+dot/overnight-qa	6f027f29c5c326904667c6407ce47ca5cd964cf7	12	dev/overnight-base	ancestor		Add lean read-only overnight Codex contract audit
+dot/piacenti-big-guy-proof	5711862c292933595ddd05779854f7e28e190ed5			reference		Simplify native viewer workflow with explicit source preparation and encoding scripts
+dot/piacenti-troll-proof	b78511a58d0afb394a727b85a2070d8a802c749b			reference		Capture genuine original Troll Mauler movement in isolated native Mobile viewer
+dot/pixelhouse-idle-attack-full51-film	fd7c5551e6c965a152c1013a12a71efb99c05e68			reference		Render exact 51 original source-key upper-body ghoul retarget pose film
+dot/pixelhouse-idle-attack-source-poses	e8a191216e8707bd88d9fa72e65b52aaeb0ada62			reference		Compare one alternate original authored zombie attack source pose canary
+dot/pixelhouse-native-source-preview	14273f412a867403b400672ff8573a9ecf2a6fba			reference		Keep native Pixelhouse poses exact; correct diagnostic camera roll
+dot/pixelhouse-original-death-world-up	2f4ef868ebddf5faec1365c475a845316bdc7849			reference		Require exact decoded native cache parity before original source death capture
+dot/pixelhouse-punch-source-poses	fb8d577d07d12666f6dd3bd04f4bb125c7dab2cc			reference		Capture five actual source-driven Pixelhouse upper-body poses against original target control
+dot/private-release-profile-review	4dc1afec4615928ae4feb616024d4a6e324f4778			ancestor		Record exact R8 APK ARM64 ELF and 16KB structural audit
+dot/r6-private-hp-feedback-review	81ab8c281c6587933a24591110e109a1b06cc59a			ancestor		Record native verified private incoming damage HUD review patch
+dot/repair-kit-optional-art-review	4c748f008fa4319c6cd6775ffb61be583142002f			ancestor		Simplify optional toolbox mounting per Claude review; record 92 runtime and 65 offline checks
+dot/repair-kit-stock-mobile-capture	47f0c09c04ae20c9139ea1243614e3fedf9e310e			reference		Supply official missing Mesa Vulkan prerequisites for one bounded capture [repairkit-capture-go]
+dot/river-ground-channel-cache-review	8987e51c937abfc5035c5807a72fe2969b53fb74			ancestor		Record exact native river terrain redundant calculation removal
+dot/rpg-data	f299235a06ea0200306d6e25ffaeb7ac5413b727	3	feature/roundhouse-foundation	ancestor		RPG catalogs: strict schemas, references and save validation
+dot/slice-zones	edc6aaa3763512da0629e5cd2021a6d61fef353a	6	feature/roundhouse-foundation	ancestor		Vertical slice: schema-aligned I-20 and Palo Pinto layouts
+dot/thecubber-view-proof	ecd2923842f0d7fd1bd3583015a125cf0e14a914			reference		Add executed source-only armored mutant intake gate [skip ci]
+dot/tyrant-native-preview	321c65b6966e86acdf808882e1c7d730727e4a2f			reference		Use exact scalar resolution checks for JSON receipt comparison
+dot/tyrant-r004-native-preview	bb15533b8775beaea05de78238ca6636a03821a8			reference		Verify original Tyrant source material roles with exact matched native poses and lighting
+dot/v0-offline-relay	2d0a30e786ab58d6a0583940ace84a84a95e501e			ancestor		Expose pinned V0 relay as runner-local cache builder for CI without artifact download
+dot/vehicle-encounter-occlusion-review	dbcf2397f20e274725bca4bab96fa17c5a2940f2			ported	c31d260	Stage actual native vehicle encounter wall occlusion regression review
+dot/w6-art-settlement-polish	ca95e8fdd72c8d67c7a73f258fca9041ac0d018f	27	feature/world-locations-map	reference		Review W6 original pump and sign visuals, cavern arrival and power transfer
+dot/w6-current-reliability	95f408672dcd6603d03f649046a35b97c942e326	26	feature/world-locations-map	reference		Review current W6 persisted encounter, travel and save reliability reconciliation
+dot/w6-data-validator-polish	7df68b30b0ab684dbf67648dbcdf38c9898dda9d	25	feature/world-locations-map	ancestor		Polish live Act I dialogue and journal, avoid duplicate validator reads
+dot/w6-fps17-integration-review	f46b0307940cbe2bc494c373a6abb65d36b5b0bf	21	feature/world-locations-map	reference		Package full native W6 and FPS17 integration candidate for owner renderer
+dot/w6-gameplay-fixes	f74f297b44c395526d3cb7c881f999a0b8e4fc27	22	feature/world-locations-map	reference		Review-only W6 gameplay fixes: durable nests, Deathclaw identity and walking beacons
+dot/w6-gameplay-only-review	1b93d4dd74e51e03b801ce3044cbbe811893d4c4	28	feature/world-locations-map	ported	364ae16	Record authored-bound review and actual player plus vehicle native proof
+dot/w6-integrated-render-proof	c78030974f966019f0b5f0718371b845871c5eb1			reference		Run one pinned W6 FPS21 fallback renderer proof on public standard runner
+dot/w6-reliability-review	09a772154c2a463deea777573a848a1c334c316b	18	feature/world-locations-map	reference		Package native-verified W6 reliability fixes for owner review
+dot/w6-ticket-advice	2daa73e9ceaba6b71bd12dc9181961cfec9cf95a	19	feature/world-locations-map	reference		Add verified Ticket advice for six-resource salvage sites
+dot/w6-world-data-review	9e55e813a415c87594ac05bfb1f47f009f486d93	20	feature/world-locations-map	reference		Package verified W6 world intake and Boneyard spawn correction
+dot/world-asset-intake	9c29bf59e27b27348b3019e173d6aa6a9cd63893	15	feature/world-locations-map	ancestor		Prepare first verified CC0 world prop intake with measured fallback envelopes
+dot/world-intake-safety	e94bb4985edf4d49bb968c3b0f8fee616c07db53	16	dot/world-asset-intake	ancestor		Validate circuit-board intake and reject mixed shared asset tags
+feature/aaa-gate-a0-foundation	d86e3440b7decf6ea8e3a07b177e2d79b3ce755c			ancestor		Verify A0 desktop parity, travel rollback and packaging with diagnostic timing
+feature/aaa-world-visuals	808e03ddd0be637ef4bc624992d03fdefc048526			ancestor		Record V0 relay frame and repeated native renderer abort
+feature/claude-gunplay-ui-feel	9d1a3632dd0739fc4ece7accea27991819fd982a			ancestor		Gate A2: gunplay feel, vehicle feel and unified amber UI
+feature/gameplay-and-world-gates	ba3426f4ba465fc4ea2444960c515802ed6e67d5			ancestor		Record Gate 7 implementation SHA
+feature/phase2-lighting-proof	6f6789b37aafa08e7aba55b886ee6c89b97fbdb0			ancestor		Bake Roundhouse diffuse lighting and add Phase 2B materials, probes and renderer QA
+feature/phase3-gameplay-loop	37989b6578dfcbb1c0041ba8e642c1e1a6bc7417	9	dev/overnight-base	ancestor		Add Phase 4 asset hooks, melee-range pursuit and save hardening
+feature/roundhouse-foundation	493f4a87133ff95d286ec2c4a47dfb47f3f9fbf9			ancestor		Build JSON-driven Roundhouse greybox and tested Godot 4.6 Jolt FPS foundation
+feature/world-locations-map	83362f4fa230506856f134257d9965100212a708			ancestor		Seat Reunion Tower on the crater rim and finish city streaming before resuming travel
+integrate-fallout	86d57395ce0a520691095ff0230600da49640d3c			reference		Integrate W6 world and FPS polish
+integrate-fallout-v2	9de86a55bb87f41396fe4d728c4a211880ed7a84	24	dev/overnight-base	reference		Merge Gate 7 mutant wave cleanup
+main	0162d7c7dd56359cd2bfdd772c1c6740badb5300			ancestor		Clear disbanded team files from main for repurpose

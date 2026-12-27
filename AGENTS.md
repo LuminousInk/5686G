@@ -1,13 +1,19 @@
-# Roundhouse foundation
+# Working on Lone Star
 
-Read RESOURCE_INDEX.md first and open only the one to three files relevant to the task. Flag stale guidance and propose a correction before extending a system.
+Read the matching row of RESOURCE_INDEX.md and the nearest test before editing. Follow current user instructions. Historical reports in docs/history, review patches under tools/beta, and older branch instructions describe their own snapshots only.
 
-- Target Godot 4.6, Forward+, Jolt and AgX. Keep every script below 300 lines.
-- Use one metre per unit. Keep main.tscn a single scripted root. Author the Roundhouse in JSON and update its schema alongside it. Phase 2A permits generated architectural meshes and rendering shaders. Keep the depot playable alongside the streamed corridor. Regenerate depot.glb with tools/roundhouse.py and preserve UV2 islands.
-- Protect src/core/ from incidental edits. Only change these stubs for explicitly requested state work with tests. Keep state independent of scenes, physics and input. Lock core after Phase 1.
-- Route input through controller verbs. Exercise those same methods in headless tests.
-- Run bash tools/verify.sh from the repository root before committing. Keep script UIDs and exclude .godot/. Record reproducible failures with the command, error and affected feature. Change approach when a fix fails. Continue independent work while investigating. Keep performance measurements diagnostic. Retain functional checks and report any failures honestly.
+## Start here
 
-## Gameplay and world gates
-Read docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md and GATE_PROGRESS.md for the active gate.
-Keep the baseline regression suite. Add exactly one end-to-end integration scenario per gate in run_all.gd plus data schema validation. No utility tests, fuzz suites or extra negative matrices. Keep each gate reviewable. Verify and sync completed work separately so a failing task does not freeze independent work.
+- Use the integrated checkout. Check `git status -sb` first. For an older contribution run `python tools/source_ref.py <branch-or-PR>`. See docs/agents/INTEGRATION.md for provenance and remaining work.
+- Run from the repo root. Use Godot 4.6 stable, Forward+, Jolt, AgX, one metre per unit. Import with `godot --headless --path src --import`. Play with `godot --path src`.
+- src/project.godot owns startup. src/beta owns the desk, travel and Night Mail. src/main.tscn is the scripted world root. tools/beta/stage.py packages the same runtime. Never patch gameplay in staging.
+- Change gameplay through verbs called by both input handlers and tests. Keep authored GDScript below 300 lines. Keep src/core deterministic, independent of nodes, physics and input. Change it only for requested state work with tests. Preserve save IDs, receipts and migration behavior.
+- Keep metal_scrap, wood_scrap, food, water, circuitry and rubber plus caps and ammunition. Keep flat perks. Preserve archive slots, collision fallbacks and dynamic settlement swaps.
+- Edit content and its schema together. Author the depot in JSON. Preserve UV2 when regenerating depot.glb with tools/roundhouse.py. Keep Godot UIDs. Exclude .godot caches, private source assets, staged projects, local saves and release archives.
+
+## Verify changes
+
+1. Install Python jsonschema==4.26.0. Run `python tools/validate.py` for content. For a quick runtime pass after import use `godot --headless --path src -s res://tests/run_all.gd`. Use an isolated user directory for smoke testing.
+2. If renderer inputs change, regenerate evidence before the full check. See tools/evidence.py for inputs. Use `SKIP_WORLD_CAPTURE=1 bash tools/render_qa.sh` for the 12 gameplay frames and `bash tools/render_qa.sh world` for corridor changes. Requires Vulkan, Xvfb, Mesa, Pillow and NumPy. Never hand-edit evidence hashes.
+3. Run `bash tools/verify.sh` before committing. Check exit status and logs for SCRIPT ERROR, ERROR: and Parse Error. Preserve functional tests and prefer one end-to-end scenario per coherent feature. Treat timing as diagnostic.
+4. Record failed commands, errors and affected features. Change approach after a failed fix and continue independent work. Report outstanding failures accurately. Commit related changes together. Do not delete other agents’ branches or overwrite user work.

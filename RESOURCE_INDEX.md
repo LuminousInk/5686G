@@ -2,14 +2,19 @@
 
 [Private beta build and smoke checks](tools/beta/README.md) · [Player controls](tools/beta/START-HERE.txt)
 
-World map gates use [the archive handoff](docs/assets/reference_archive/HANDOFF.md) and follow [the world bible](docs/WORLD_BIBLE.md), [location plan](docs/WORLD_LOCATIONS_AND_MAP_MASTERPLAN.md) and [progress](WORLD_BUILD_PROGRESS.md). Run `python tools/sync_world_archive.py` to refresh optional archive slots.
+World map gates use [the archive handoff](docs/assets/reference_archive/HANDOFF.md) and follow [the world bible](docs/WORLD_BIBLE.md), [location plan](docs/WORLD_LOCATIONS_AND_MAP_MASTERPLAN.md) and [progress](docs/history/WORLD_BUILD_PROGRESS.md). Run `python tools/sync_world_archive.py` to refresh optional archive slots.
 
 [Garden settings and persistence](docs/GARDEN.md) · [Interior shells](docs/GARDEN_ROOMS.md) · [World asset staging](docs/WORLD_ASSET_INTAKE.md) · [Terrain survey](docs/TEXAS.md)
 
-Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) and [gate ledger](GATE_PROGRESS.md). Optional local imports use content/assets/archive_manifest.json and src/archive/.
+Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) and [gate ledger](docs/history/GATE_PROGRESS.md). Optional local imports use content/assets/archive_manifest.json and src/archive/.
 | Task | Read first |
 | --- | --- |
-| Engine settings and startup | `src/project.godot`, `src/main.tscn` |
+| Integration provenance and alternative implementations | `docs/agents/INTEGRATION.md`, `tools/source_ref.py` |
+| Engine and desktop startup | `src/project.godot`, `src/beta/start.gd`, `src/main.tscn` |
+| Travel, Night Mail and the F1 desk | `src/beta/transit.gd`, `src/beta/dispatch.gd`, `src/tests/desktop_trip.gd` |
+| Claude gunplay, truck and settings | `content/weapons/feel.json`, `src/gameplay/armory.gd`, `src/tests/feel_checks.gd` |
+| Sector save and restore | `src/gameplay/persistence.gd`, `src/world/sector_delta_validation.gd`, `src/tests/world_sector.gd` |
+| Route atlas, roadside stops and city plans | `docs/MOTOR_GUIDE.md`, `src/world/wayside.gd`, `src/world/cities/plan.gd` |
 | Metric layout and landmarks | `content/zones/roundhouse_greybox.json` |
 | Regional atlas, Census places and relief | `docs/TEXAS.md`, `tools/texas.py`, `src/world/texas_map.gd` |
 | Riverbanks, dry grass, distant ranges and CC0 materials | `src/world/woodland.gd`, `src/world/relief.gd`, `src/world/materials/README.md` |
