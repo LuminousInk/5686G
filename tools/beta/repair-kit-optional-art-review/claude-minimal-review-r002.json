@@ -1,0 +1,54 @@
+{
+  "status": "PRIVATE_NATIVE_ANALOG_PASS_OFFLINE_TECHNICAL_PASS_QUALIFICATION_HOLD",
+  "owner_base": "83362f4fa230506856f134257d9965100212a708",
+  "scope": "Source-only review. No actual owner adoption, no graphical or physical phone proof, no source art activation.",
+  "runtime": "Use existing Visuals.mount with wrong-root cleanup dependency; optional absent and trusted wrong-root fallback; vet trusted art offline only.",
+  "review": {
+    "stock_field_pad_before_sha256": "08c9146935c5628df9c06ab5cf5234d2865520dbd7ebba3b7227d714a6049f1d",
+    "stock_field_pad_candidate_sha256": "51c7b121575ca30317ace83dfce7bf4386aff006b3692a227004d675a944ad4a",
+    "private_analog_sha256": "df652ec5ffbb04513338441019eac0ab2efeae342fc7352be333ad32c5951096",
+    "offline_qa_sha256": "d1c1f17feb93768d3ca84b0b57fd0c16317f097e25be522de665aa3fb55fece1"
+  },
+  "native": {
+    "engine": "Godot 4.6.stable.official.89cea1439",
+    "mode": "private R5 analog, not full exact stock runtime",
+    "commands": [
+      "godot --headless --path <isolated project> --script res://repairkit_packedscene_witness.gd",
+      "godot --headless --path <isolated present project> --script res://offline-asset-qa.gd -- audit"
+    ],
+    "runtime": [
+      {
+        "mode": "absent",
+        "pass": 27,
+        "fail": 0,
+        "log_sha256": "e6c67defe90fcd3d990f96ef13cecc284eb7024398cc170fb83e1faefeb9c1c6"
+      },
+      {
+        "mode": "trusted wrong-root",
+        "pass": 31,
+        "fail": 0,
+        "log_sha256": "033820ab37206db2134d138aba67a532be904ac1a5416d89babd9442f21f045b"
+      },
+      {
+        "mode": "present",
+        "pass": 34,
+        "fail": 0,
+        "log_sha256": "75d2303dc27fa02330a7314cc6b465411e31592a360cfb3626c6002219b2b7a4"
+      }
+    ],
+    "offline": {
+      "pass": 65,
+      "fail": 0,
+      "log_sha256": "9b7ac8e389d88ad922915a78fadf1e7764da80821a80933157ae4b43d054efe3",
+      "technical": "PASS",
+      "qualification": "HOLD",
+      "triangles": 14228,
+      "mesh_count": 6,
+      "max_texture_px": 1024,
+      "enabled": false
+    }
+  },
+  "parity": "Original three ray hits, six crafting yields, collision, one-time pickup, save/reload and Field Crate unchanged. Wrong-root proven null with no leaked detached nodes.",
+  "source": "CC0 Poly Haven metal_toolbox, Mateusz Sadek; no binaries in this review.",
+  "review_order": "Apply visuals-dependency.patch only if the exact prior cleanup has not already been adopted; then apply generic-runtime-stock-owner-review.patch. Do not enable asset until qualification."
+}

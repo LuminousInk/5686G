@@ -23,6 +23,29 @@ func list_nodes(n: Node) -> Array[Node]:
 		all.append_array(list_nodes(child))
 	return all
 
+# Preflight serialized node roles and attached scripts before instantiate, for the
+# trusted static artifact only. This is not a sandbox for arbitrary resources.
+func scene_roles_ok(state: SceneState, depth := 0) -> bool:
+	if state==null or depth>8 or state.get_node_count()==0 or state.get_connection_count()!=0 or state.get_base_scene_state()!=null:
+		return false
+	for i in range(state.get_node_count()):
+		if state.is_node_instance_placeholder(i):
+			return false
+		var instance := state.get_node_instance(i)
+		var type_name: String = str(state.get_node_type(i))
+		if instance!=null:
+			if type_name!="" and not type_name in ["Node3D","MeshInstance3D","Marker3D"]:
+				return false
+			if not scene_roles_ok(instance.get_state(),depth+1):
+				return false
+		elif not type_name in ["Node3D","MeshInstance3D","Marker3D"]:
+			return false
+		for j in range(state.get_node_property_count(i)):
+			if state.get_node_property_name(i,j)==&"script" and state.get_node_property_value(i,j)!=null:
+				return false
+	return true
+
+
 func _initialize() -> void:
 	run.call_deferred()
 
@@ -49,9 +72,27 @@ func run() -> void:
 		quit(8)
 		return
 	var scene := load(MODEL) as PackedScene
-	var model := scene.instantiate() as Node3D
-	check(model!=null,"actual native source root")
+	check(scene!=null and scene_roles_ok(scene.get_state()),"serialized static visual roles before instantiate")
 	if failed:
+		quit(8)
+		return
+	var instance := scene.instantiate()
+	check(instance is Node3D,"actual native source root")
+	if failed:
+		if instance!=null:
+			instance.free()
+		quit(8)
+		return
+	var model := instance as Node3D
+	var mesh_nodes := 0
+	for n in list_nodes(model):
+		check(n.get_script()==null and n.get_class() in ["Node3D","MeshInstance3D","Marker3D"],"detached static visual node role "+str(n.name))
+		if n is MeshInstance3D:
+			check((n as MeshInstance3D).mesh!=null,"detached native mesh "+str(n.name))
+			mesh_nodes += 1
+	check(mesh_nodes>0,"detached source visual contains meshes")
+	if failed:
+		model.free()
 		quit(8)
 		return
 	root.add_child(model)
@@ -66,7 +107,6 @@ func run() -> void:
 	var geometry_digest := HashingContext.new()
 	geometry_digest.start(HashingContext.HASH_SHA256)
 	for n in list_nodes(model):
-		check(n.get_script()==null and n.get_class() in ["Node3D","MeshInstance3D","Marker3D"],"static visual node role "+str(n.name))
 		if not n is MeshInstance3D:
 			continue
 		var mi := n as MeshInstance3D

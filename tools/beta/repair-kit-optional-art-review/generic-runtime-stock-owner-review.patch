@@ -7,74 +7,10 @@
 -		if not Visuals.mount(body,spec):
 +		var art: Node3D = null
 +		if row.id=="toolbox":
-+			art = mount_repair_kit_visual(body)
++			art = Visuals.mount(body,{"mesh_path":"res://archive/prop/repair_kit_source.tscn"})
 +		if art==null:
 +			art = Visuals.mount(body,spec)
 +		if art==null:
  			for y in [.2,.43]:
  				var part := MeshInstance3D.new()
  				var mesh := BoxMesh.new()
-@@ -132,3 +137,63 @@
- 		KEY_H: game.consume("food")
- 		KEY_J: game.consume("water")
- 	open(tab)
-+
-+# Exact source geometry, texture budget and source-byte approval belong to the
-+# offline asset QA tool before packaging. This optional path is absent by default.
-+# Only trusted project-authored static visual scenes, never arbitrary user files.
-+func mount_repair_kit_visual(body: StaticBody3D) -> Node3D:
-+	var path := "res://archive/prop/repair_kit_source.tscn"
-+	if not ResourceLoader.exists(path,"PackedScene"):
-+		return null
-+	var scene := load(path) as PackedScene
-+	if scene==null or not repair_kit_scene_roles_ok(scene.get_state()):
-+		return null
-+	var candidate := scene.instantiate()
-+	if not candidate is Node3D:
-+		if candidate!=null:
-+			candidate.free()
-+		return null
-+	var work: Array[Node] = [candidate]
-+	var has_mesh := false
-+	while not work.is_empty():
-+		var node: Node = work.pop_back()
-+		# Validate while detached, before adding anything to the gameplay body.
-+		if node.get_script()!=null or not node.get_class() in ["Node3D","MeshInstance3D","Marker3D"]:
-+			candidate.free()
-+			return null
-+		if node is MeshInstance3D:
-+			var mi := node as MeshInstance3D
-+			if mi.mesh==null:
-+				candidate.free()
-+				return null
-+			has_mesh = true
-+		for child in node.get_children():
-+			work.append(child)
-+	if not has_mesh:
-+		candidate.free()
-+		return null
-+	body.add_child(candidate)
-+	return candidate as Node3D
-+
-+
-+# Preflight serialized node roles and attached scripts before instantiate, for the
-+# trusted static artifact only. This is not a sandbox for arbitrary resources.
-+func repair_kit_scene_roles_ok(state: SceneState, depth := 0) -> bool:
-+	if state==null or depth>8 or state.get_node_count()==0 or state.get_connection_count()!=0 or state.get_base_scene_state()!=null:
-+		return false
-+	for i in range(state.get_node_count()):
-+		if state.is_node_instance_placeholder(i):
-+			return false
-+		var instance := state.get_node_instance(i)
-+		var type_name: String = str(state.get_node_type(i))
-+		if instance!=null:
-+			if type_name!="" and not type_name in ["Node3D","MeshInstance3D","Marker3D"]:
-+				return false
-+			if not repair_kit_scene_roles_ok(instance.get_state(),depth+1):
-+				return false
-+		elif not type_name in ["Node3D","MeshInstance3D","Marker3D"]:
-+			return false
-+		for j in range(state.get_node_property_count(i)):
-+			if state.get_node_property_name(i,j)==&"script" and state.get_node_property_value(i,j)!=null:
-+				return false
-+	return true
