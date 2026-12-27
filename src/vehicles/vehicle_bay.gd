@@ -24,32 +24,13 @@ func near() -> bool:
 
 
 func refresh() -> void:
-	var steel := Color("464748")
 	for slot in car.mounts:
 		var socket: Node3D = car.sockets[slot]
 		for old in socket.get_children():
 			old.free()
 		var id: String = car.mounts[slot]
-		if not id or Visuals.mount(socket,car.mods[id]):
-			continue
-		match slot:
-			"chassis_armor":
-				for x in [-.92,.92]:
-					game.yard.block(socket,Vector3(.12,.65,3.74),Vector3.RIGHT*x,steel)
-			"bumper_mount":
-				game.yard.block(socket,Vector3(1.99,.45,.18),Vector3.ZERO,steel)
-				for i in range(-3,4):
-					game.yard.block(socket,Vector3(.09,.09,.47),Vector3(i*.27,0,.24),Color("8b5531"))
-			_:
-				var count := 1
-				if id=="rocket_pod":
-					count = 4
-				elif id in ["auto_turret","twin_smg"]:
-					count = 2
-				game.yard.block(socket,Vector3(.6,.32,.49),Vector3.ZERO,steel)
-				for i in count:
-					var size := .16 if count==4 else .085
-					game.yard.block(socket,Vector3(size,size,1.1),Vector3((i-(count-1)*.5)*.22,0,.46),Color("292629"))
+		if id:
+			VehicleRig.mount(socket,slot,id,car.mods[id],game.yard.block)
 
 
 func transfer(id: String, amount: int) -> bool:

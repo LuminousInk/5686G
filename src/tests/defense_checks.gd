@@ -54,5 +54,5 @@ static func run(game, check: Callable) -> void:
 		await game.get_tree().physics_frame
 		if not wave.active:
 			break
-	check.call(wave.shots==6 and game.hp==93,"three turrets intercept the ghouls")
+	check.call(wave.shots==6 and game.hp==93,"three turrets intercept the hounds")
 	check.call(wave.completed==1 and game.targets.is_empty() and not wave.active,"wave clear")

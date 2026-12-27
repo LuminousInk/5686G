@@ -19,7 +19,7 @@ def exercise(schemas,data,save):
     bad("noninteger quantity",lambda c,s:s["player"]["inventory"][0].update(quantity=2.5))
     bad("duplicate weapon ID",lambda c,s:c["weapons"]["weapons"].append(copy.deepcopy(c["weapons"]["weapons"][0])))
     bad("unknown ammo reference",lambda c,s:c["weapons"]["weapons"][0].update(ammo_id="unknown"))
-    bad("wrong ammo category",lambda c,s:c["weapons"]["weapons"][0].update(ammo_id="stim"))
+    bad("wrong ammo category",lambda c,s:c["weapons"]["weapons"][0].update(ammo_id="food"))
     bad("invalid loot weight",lambda c,s:c["consumables_loot"]["loot_tables"][0]["entries"][0].update(weight=49))
     bad("inverted loot quantity",lambda c,s:c["consumables_loot"]["loot_tables"][0]["entries"][0].update(min_quantity=5))
     bad("unknown enemy loot",lambda c,s:c["enemies"]["enemies"][0].update(loot_table_id="unknown"))
@@ -28,7 +28,7 @@ def exercise(schemas,data,save):
     bad("save invalid version",lambda c,s:s.update(schema_version=2))
     bad("save undefined weapon",lambda c,s:s["player"].update(equipped_weapon_id="unknown"))
     bad("save stack overflow",lambda c,s:s["player"]["inventory"][0].update(quantity=201))
-    bad("save invalid progress",lambda c,s:s.update(wave_completed=6))
+    bad("save invalid progress",lambda c,s:s.update(wave_completed=9))
     bad("duplicate stack",lambda c,s:s["player"]["inventory"].append(copy.deepcopy(s["player"]["inventory"][0])))
     def place(s,ident,building="well",x=1,y=1,hp=100):
         s["buildings"].append({"instance_id":ident,"building_id":building,"grid_x":x,"grid_y":y,"rotation_quarters":0,"hp":hp})

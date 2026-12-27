@@ -1,10 +1,12 @@
 extends Node3D
 
 const MAG := 12
+const DUMMY_HP := 45
 var player: FPSController
 var bag := InventoryState.new()
 var weapon: Dictionary
 var enemies := {}
+var car_mods := {}
 var hp := 100
 var ap := 100
 var rounds := MAG
@@ -44,12 +46,14 @@ func _ready() -> void:
 	bag.setup(data("items/consumables_loot").items, {"caps":15,"metal_scrap":30,"food":2,"ammo":24,"wood_scrap":4,"circuitry":9,"rubber":3,"water":2})
 	for enemy in data("enemies/enemies").enemies:
 		enemies[enemy.id] = enemy
+	car_mods = data("vehicles/vehicle_mods").mods
 	progress.setup(data("perks/perks").perks)
 	pad = preload("res://gameplay/field_pad.gd").new(self)
 	audio = preload("res://gameplay/audio_hooks.gd").new()
 	add_child(audio)
 	saves = preload("res://gameplay/persistence.gd").new(self)
-	dummy = spawn_enemy("raider",Vector3(4,0,12))
+	dummy = spawn_enemy("super_mutant_skirmisher",Vector3(4,0,12))
+	dummy.set_meta("hp",DUMMY_HP)
 	hud = preload("res://gameplay/hud.gd").new()
 	add_child(hud)
 	conversation = preload("res://gameplay/conversation.gd").new(self)
@@ -67,26 +71,28 @@ func _ready() -> void:
 	map_layer.add_child(overview)
 	corridor = preload("res://world/corridor.gd").new()
 	add_child(corridor)
-	var resolver = corridor.resolver
-	resolver.bind_existing(get_parent().get_node("Locomotive6"),"landmark.locomotive","LS-2BF5EEFAF5",Vector3(3.2,4.6,18.5))
-	resolver.bind_existing(car.bay.terminal,"prop.vehicle_terminal","LS-FFF4104FE5",Vector3(.68,1.28,.52))
-	resolver.bind_existing(armory.bench,"prop.weapon_bench","LS-BFD9DDE9BF",Vector3(2,.93,.85))
 
 
-func spawn_enemy(id: String, at: Vector3, mesh_path := "", proxy := {}) -> CharacterBody3D:
+func spawn_enemy(id: String, at: Vector3, mesh_path := "") -> CharacterBody3D:
 	var body := CharacterBody3D.new()
 	body.set_meta("enemy",id)
 	body.set_meta("hp",int(enemies[id].max_hp))
 	var shape := CollisionShape3D.new()
-	shape.shape = CapsuleShape3D.new()
-	shape.position.y = 1
+	if enemies[id].has("mounts"):
+		shape.shape = BoxShape3D.new()
+		shape.shape.size = Vector3(1.85,1.5,3.8)
+		shape.position.y = 1.05
+	else:
+		shape.shape = CapsuleShape3D.new()
+		shape.position.y = 1
+		if enemies[id].archetype=="hound":
+			shape.shape.radius = .45
+			shape.shape.height = 1.3
+			shape.position.y = .65
 	body.add_child(shape)
 	body.position = at
 	add_child(body)
-	if proxy.is_empty():
-		preload("res://actors/humanoid.gd").setup(body,enemies[id],mesh_path)
-	else:
-		corridor.resolver.equip_actor(body,proxy)
+	preload("res://actors/humanoid.gd").setup(body,enemies[id],mesh_path,car_mods)
 	var brain := preload("res://actors/brain.gd").new()
 	brain.name = "Brain"
 	body.add_child(brain)
@@ -144,13 +150,10 @@ func pick_perk(id: String) -> bool:
 
 
 func shoot() -> bool:
-	if hp == 0 or modal or delay > 0:
+	if hp == 0 or modal or delay > 0 or ap < weapon.energy_cost:
 		return false
 	if rounds == 0:
-		notify("Empty   ·   R  Reload" if bag.count(weapon.ammo_id)>0 else "No reserve ammo")
-		return false
-	if ap < weapon.energy_cost:
-		notify("Low AP   ·   Recover")
+		notify("Empty   ·   R  Reload")
 		return false
 	delay = int(weapon.cooldown_ticks)
 	ap -= maxi(0,int(weapon.energy_cost)-progress.bonus("ap"))
@@ -160,21 +163,12 @@ func shoot() -> bool:
 
 
 func reload_weapon() -> bool:
-	if hp <= 0 or modal:
-		return false
-	if rounds >= armory.capacity():
-		notify("Magazine full")
-		return false
 	var n := mini(armory.capacity()-rounds,bag.count(weapon.ammo_id))
-	if n <= 0 or not bag.exchange({weapon.ammo_id:-n}):
-		notify("No reserve ammo")
+	if hp <= 0 or modal or n == 0 or not bag.exchange({weapon.ammo_id:-n}):
 		return false
 	rounds += n
 	audio.spatial("combat.reload",player.camera.global_position)
 	delay = 18-progress.bonus("reload")
-	armory.aiming = false
-	armory.view.begin_reload()
-	notify("Reloaded   ·   %d / %d" % [rounds,armory.capacity()])
 	return true
 
 
@@ -205,19 +199,14 @@ func consume(id: String) -> bool:
 
 func focus() -> String:
 	if car.driving:
-		return "Exit    C) Camera    Ammo %d" % bag.count("ammo")
+		return "Exit   •   C  Camera   •   Hull %d   •   %d ammo" % [car.hp,bag.count("ammo")]
 	if player.position.distance_to(get_parent().get_node("Breach").position)<2.5:
 		return "Preview I-20 exit"
 	var body = aim(3.5)
-	if body and body.has_meta("resource_id"):
-		return "Salvage "+body.get_meta("resource_id")
-	if body and body.has_meta("asset_tag") and body.has_meta("label"):
-		if body.get_meta("asset_tag") in ["npc.mr_handy_randy","prop.reactor_core"]:
-			return "Check "+body.get_meta("label")
 	if body and body.has_meta("pickup"):
 		return "Collect "+pad.items[body.get_meta("pickup")].name
 	if body == car:
-		return "Drive    T) Trunk"
+		return "Drive     T   Trunk"
 	if body == car.bay.terminal:
 		return "Vehicle Bay"
 	if body == armory.bench:
@@ -238,11 +227,6 @@ func interact() -> bool:
 		return false
 	if hp == 0 or modal:
 		return false
-	if focus().begins_with("Salvage "):
-		return corridor.sectors.salvage(aim(3.5))
-	if focus().begins_with("Check "):
-		notify("Randy   ·   Brazos Boneyard   /   Reactor "+str(ticket.quest.stage)+"   /   Assaults held "+str(yard.defense.completed))
-		return true
 	if focus().begins_with("Collect "):
 		return pad.collect(aim(3.5).get_meta("pickup"))
 	if focus() == "Preview I-20 exit":

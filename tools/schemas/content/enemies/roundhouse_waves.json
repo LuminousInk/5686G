@@ -50,6 +50,11 @@
             },
             "minItems": 1,
             "maxItems": 10
+          },
+          "spacing": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 600
           }
         },
         "required": [

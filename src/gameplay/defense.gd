@@ -72,6 +72,7 @@ func start_wave() -> bool:
 		if path.size()<2 or path[0].distance_to(start)>.05 or path[-1].distance_to(end)>.05:
 			return false
 		routes.append(path)
+	var spacing := int(waves[completed].get("spacing",30))
 	for group in waves[completed].groups:
 		for i in int(group.count):
 			var index := attackers.size()
@@ -79,7 +80,7 @@ func start_wave() -> bool:
 			var enemy = game.spawn_enemy(group.enemy_id,routes[lane][0],group.get("mesh_path",""))
 			enemy.set_meta("lane",lane)
 			enemy.set_meta("path",routes[lane])
-			enemy.set_meta("wait",floori(float(index)/lanes.size())*30)
+			enemy.set_meta("wait",floori(float(index)/lanes.size())*spacing)
 			enemy.set_meta("next",1)
 			enemy.set_meta("repath",REPATH)
 			enemy.set_meta("attack",0)
@@ -105,18 +106,44 @@ func advance(enemy: CharacterBody3D) -> void:
 	var damage := int(game.enemies[enemy.get_meta("enemy")].game_damage)
 	var cooldown := maxi(0,int(enemy.get_meta("attack"))-1)
 	enemy.set_meta("attack",cooldown)
+	var reach := 2.6 if enemy.get_meta("enemy")=="mutant_rammer" else 1.1
 	for point in yard.placed.keys():
-		if enemy.position.distance_to(point)<1.1:
+		if enemy.position.distance_to(point)<reach:
 			if cooldown==0:
-				var body: StaticBody3D = yard.placed[point]
-				var hp := int(body.get_meta("hp"))-damage
-				body.set_meta("hp",hp)
-				if hp<=0:
-					yard.remove_piece(point)
+				batter(point,damage)
 				enemy.set_meta("attack",45)
 			return
 	if not enemy.get_node("Brain").act():
 		pursue(enemy)
+
+
+func batter(point: Vector3, damage: int) -> void:
+	var body: StaticBody3D = yard.placed[point]
+	var hp := int(body.get_meta("hp"))-damage
+	body.set_meta("hp",hp)
+	if hp<=0:
+		yard.remove_piece(point)
+
+
+# Nearest structure with a clear line from the muzzle, or null.
+func exposed(shooter: CharacterBody3D, muzzle: Vector3, reach: float):
+	var points: Array = yard.placed.keys().filter(func(p): return shooter.position.distance_to(p)<=reach)
+	points.sort_custom(func(a,b): return shooter.position.distance_squared_to(a)<shooter.position.distance_squared_to(b))
+	for point in points:
+		if game.ray(muzzle,point+Vector3.UP*.4,[shooter.get_rid()]).get("collider")==yard.placed[point]:
+			return point
+	return null
+
+
+# Hold behind another vehicle in the same lane.
+func queued(enemy: CharacterBody3D) -> bool:
+	for other in attackers:
+		if other==enemy:
+			return false
+		if is_instance_valid(other) and game.targets.has(other) and other.get_meta("lane")==enemy.get_meta("lane") \
+				and game.enemies[other.get_meta("enemy")].has("mounts") and enemy.position.distance_to(other.position)<4.6:
+			return true
+	return false
 
 
 func pursue(enemy: CharacterBody3D) -> void:

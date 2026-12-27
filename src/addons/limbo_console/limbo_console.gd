@@ -21,7 +21,7 @@ var enabled: bool = true:
 	set(value):
 		enabled = value
 		set_process_input(enabled)
-		if not enabled and _control.visible:
+		if not enabled and _control and _control.visible:
 			_is_open = false
 			set_process(false)
 			_hide_console()
@@ -68,6 +68,11 @@ func _init() -> void:
 	layer = 9999
 	process_mode = ProcessMode.PROCESS_MODE_ALWAYS
 
+	# Local patch: stay inert in release. No config, history, interface or commands.
+	if not OS.is_debug_build():
+		enabled = false
+		return
+
 	_options = ConsoleOptions.new()
 	ConfigMapper.load_from_config(_options)
 
@@ -89,6 +94,10 @@ func _init() -> void:
 
 func _ready() -> void:
 	set_process(false) # Note, if you do it in _init(), it won't actually stop it for some reason.
+	# Local patch: never register commands or run autoexec in release.
+	if not OS.is_debug_build():
+		set_process_input(false)
+		return
 	BuiltinCommands.register_commands()
 	if _options.greet_user:
 		_greet()
@@ -101,7 +110,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	if _options.persist_history:
+	if _options and _options.persist_history:
 		_history.trim(_options.history_lines)
 		_history.save()
 

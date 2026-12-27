@@ -54,17 +54,7 @@ func _ready() -> void:
 			wheel.use_as_traction = true
 			wheel.use_as_steering = z>0
 			add_child(wheel)
-			var tire := MeshInstance3D.new()
-			var rubber := CylinderMesh.new()
-			rubber.top_radius = .43
-			rubber.bottom_radius = .43
-			rubber.height = .31
-			var mat := StandardMaterial3D.new()
-			mat.albedo_color = Color("242325")
-			rubber.material = mat
-			tire.mesh = rubber
-			tire.rotation.z = PI/2
-			wheel.add_child(tire)
+			wheel.add_child(VehicleRig.tire())
 	sockets.roof_mount = Visuals.pivot(self,"RoofMount",Vector3(0,1.46,0))
 	sockets.hood_mount = Visuals.pivot(self,"HoodMount",Vector3(0,.65,1.4))
 	sockets.bumper_mount = Visuals.pivot(self,"BumperMount",Vector3(0,.07,2))

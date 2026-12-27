@@ -8,7 +8,6 @@ var states := {}
 var stagger := 0
 var clock := 0
 var cooldown := 0
-var patrol_origin: Vector3
 var cover := Vector3.INF
 
 
@@ -16,7 +15,6 @@ func setup(body: CharacterBody3D, session, profile: Dictionary) -> void:
 	actor = body
 	game = session
 	spec = profile
-	patrol_origin = body.position
 	for id in ["patrol","rush","attack","cover","stagger","dead"]:
 		var state := LimboState.new()
 		state.name = id
@@ -56,7 +54,7 @@ func enter(id: String) -> void:
 func hurt(remaining: int) -> void:
 	if remaining<=0:
 		enter("dead")
-	elif spec.archetype=="ghoul":
+	elif spec.archetype=="hound":
 		stagger = 11
 		enter("stagger")
 		if actor.has_meta("rag"):
@@ -90,17 +88,13 @@ func act() -> bool:
 	var target: Vector3 = game.player.position
 	var distance := actor.position.distance_to(target)
 	var clear: bool = distance<=spec.sight and game.ray(actor.position+Vector3.UP,target+Vector3.UP,[actor.get_rid()]).get("collider")==game.player
+	if spec.has("mounts"):
+		return crew(target,distance,clear)
 	if clear and distance<2.45:
 		attack(60)
 		return true
-	if spec.archetype=="bot" and not clear and clock<105:
-		enter("patrol")
-		var lane: Dictionary = game.yard.defense.lanes[actor.get_meta("lane")]
-		var axis := patrol_origin.direction_to(Vector3(lane.end[0],0,lane.end[1]))
-		actor.position = patrol_origin+axis*sin(clock*PI/105)*2
-		return true
-	if spec.archetype!="ghoul" and clear and distance<=spec.range:
-		if spec.archetype=="raider" and cooldown>12:
+	if spec.archetype!="hound" and clear and distance<=spec.range:
+		if spec.archetype=="skirmisher" and cooldown>12:
 			enter("cover")
 			if cover==Vector3.INF or clock%12==0:
 				cover = seek_cover()
@@ -109,10 +103,49 @@ func act() -> bool:
 			step.y = 0
 			actor.move_and_collide(step)
 		else:
-			attack(16 if spec.archetype=="bot" else 64)
+			attack(20 if spec.archetype=="brute" else 64)
 		return true
 	enter("rush")
 	return false
+
+
+# Vehicles keep to the lane. Technicals fire on the move and rammers charge from the apron.
+func crew(target: Vector3, distance: float, clear: bool) -> bool:
+	var defense = game.yard.defense
+	var arrived: bool = int(actor.get_meta("next"))>=actor.get_meta("path").size()
+	if spec.archetype=="rammer":
+		if clear and distance<2.9:
+			attack(75)
+			return true
+		if arrived and clear and distance<=spec.range:
+			enter("rush")
+			target.y = actor.position.y
+			actor.look_at(target)
+			actor.move_and_collide(actor.position.direction_to(target)*spec.speed/60.0)
+			return true
+	else:
+		gunner(target,clear and distance<=spec.range)
+	return arrived or defense.queued(actor)
+
+
+func gunner(target: Vector3, on_player: bool) -> void:
+	var gun: Node3D = actor.get_node("VisualRoot/RoofMount")
+	var piece = null if on_player else game.yard.defense.exposed(actor,gun.global_position,spec.range)
+	if not on_player and piece==null:
+		enter("rush")
+		return
+	enter("attack")
+	var aim: Vector3 = (target if on_player else piece)+Vector3.UP*.8
+	# Mounts point along +Z.
+	gun.look_at(aim,Vector3.UP,true)
+	if cooldown>0:
+		return
+	cooldown = 20
+	game.audio.spatial("combat.gunshot",gun.global_position)
+	if on_player:
+		game.damage(int(spec.game_damage))
+	else:
+		game.yard.defense.batter(piece,int(spec.game_damage))
 
 
 func attack(interval: int) -> void:

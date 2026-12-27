@@ -5,9 +5,10 @@
       "id": "roundhouse_1",
       "number": 1,
       "zone_id": "roundhouse",
+      "spacing": 30,
       "groups": [
         {
-          "enemy_id": "ghoul",
+          "enemy_id": "mutant_hound",
           "count": 3
         }
       ]
@@ -16,9 +17,10 @@
       "id": "roundhouse_2",
       "number": 2,
       "zone_id": "roundhouse",
+      "spacing": 30,
       "groups": [
         {
-          "enemy_id": "raider",
+          "enemy_id": "super_mutant_skirmisher",
           "count": 3
         }
       ]
@@ -27,17 +29,18 @@
       "id": "roundhouse_3",
       "number": 3,
       "zone_id": "roundhouse",
+      "spacing": 30,
       "groups": [
         {
-          "enemy_id": "ghoul",
+          "enemy_id": "mutant_hound",
           "count": 4
         },
         {
-          "enemy_id": "ghoul_hardened",
+          "enemy_id": "super_mutant_brute",
           "count": 1
         },
         {
-          "enemy_id": "security_bot",
+          "enemy_id": "super_mutant_skirmisher",
           "count": 1
         }
       ]
@@ -46,14 +49,19 @@
       "id": "roundhouse_4",
       "number": 4,
       "zone_id": "roundhouse",
+      "spacing": 60,
       "groups": [
         {
-          "enemy_id": "raider",
+          "enemy_id": "super_mutant_skirmisher",
           "count": 4
         },
         {
-          "enemy_id": "raider_veteran",
+          "enemy_id": "mutant_technical",
           "count": 1
+        },
+        {
+          "enemy_id": "mutant_hound",
+          "count": 3
         }
       ]
     },
@@ -61,18 +69,107 @@
       "id": "roundhouse_5",
       "number": 5,
       "zone_id": "roundhouse",
+      "spacing": 70,
       "groups": [
         {
-          "enemy_id": "ghoul",
+          "enemy_id": "mutant_hound",
+          "count": 5
+        },
+        {
+          "enemy_id": "super_mutant_brute",
+          "count": 2
+        },
+        {
+          "enemy_id": "mutant_rammer",
+          "count": 1
+        },
+        {
+          "enemy_id": "super_mutant_skirmisher",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "roundhouse_6",
+      "number": 6,
+      "zone_id": "roundhouse",
+      "spacing": 80,
+      "groups": [
+        {
+          "enemy_id": "mutant_hound",
           "count": 4
         },
         {
-          "enemy_id": "raider",
+          "enemy_id": "super_mutant_brute",
           "count": 3
         },
         {
-          "enemy_id": "raider_veteran",
+          "enemy_id": "mutant_technical",
           "count": 1
+        },
+        {
+          "enemy_id": "mutant_rammer",
+          "count": 1
+        },
+        {
+          "enemy_id": "super_mutant_skirmisher",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "roundhouse_7",
+      "number": 7,
+      "zone_id": "roundhouse",
+      "spacing": 90,
+      "groups": [
+        {
+          "enemy_id": "mutant_hound",
+          "count": 5
+        },
+        {
+          "enemy_id": "super_mutant_brute",
+          "count": 3
+        },
+        {
+          "enemy_id": "mutant_technical",
+          "count": 2
+        },
+        {
+          "enemy_id": "super_mutant_skirmisher",
+          "count": 5
+        },
+        {
+          "enemy_id": "mutant_rammer",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "roundhouse_8",
+      "number": 8,
+      "zone_id": "roundhouse",
+      "spacing": 120,
+      "groups": [
+        {
+          "enemy_id": "mutant_hound",
+          "count": 6
+        },
+        {
+          "enemy_id": "super_mutant_skirmisher",
+          "count": 6
+        },
+        {
+          "enemy_id": "super_mutant_brute",
+          "count": 5
+        },
+        {
+          "enemy_id": "mutant_rammer",
+          "count": 2
+        },
+        {
+          "enemy_id": "mutant_technical",
+          "count": 3
         }
       ]
     }

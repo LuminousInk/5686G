@@ -199,29 +199,33 @@ func hostile_encounter(game) -> void:
 	var start: int = game.bag.count("circuitry")
 	game.player.position = Vector3(0,.003,37)
 	var ok: bool = wave.start_wave()
-	var bot
-	var ghoul
+	var brute
+	var hound
+	var gunman
 	for actor in wave.attackers:
-		if actor.get_meta("enemy")=="security_bot":
-			bot = actor
-		elif actor.get_meta("enemy")=="ghoul" and not ghoul:
-			ghoul = actor
-	if not bot or not ghoul:
+		if actor.get_meta("enemy")=="super_mutant_brute":
+			brute = actor
+		elif actor.get_meta("enemy")=="super_mutant_skirmisher":
+			gunman = actor
+		elif not hound:
+			hound = actor
+	if not brute or not hound or not gunman:
 		check(false,"Gate 4 | third assault composition")
 		return
-	game.hurt(ghoul,5)
-	ok = ok and ghoul.get_meta("state")=="stagger"
-	game.hurt(ghoul,100)
-	ok = ok and ghoul.get_meta("state")=="dead" and ghoul.has_meta("rag")
-	game.player.position = bot.position-bot.position.direction_to(Vector3.ZERO)*6
+	game.hurt(hound,5)
+	ok = ok and hound.get_meta("state")=="stagger"
+	game.hurt(hound,100)
+	game.hurt(gunman,100)
+	ok = ok and hound.get_meta("state")=="dead" and gunman.get_meta("state")=="dead" and gunman.has_meta("rag")
+	game.player.position = brute.position-brute.position.direction_to(Vector3.ZERO)*6
 	var hp: int = game.hp
 	await ticks(38)
-	ok = ok and bot.get_meta("state")=="attack" and game.hp<hp
+	ok = ok and brute.get_meta("state")=="attack" and game.hp<hp
 	for actor in wave.attackers.duplicate():
 		game.hurt(actor,1000)
 	await ticks(85)
-	check(ok and not wave.active and not is_instance_valid(bot) and not is_instance_valid(ghoul)
-		and game.bag.count("circuitry")==start+3,"Gate 4 | stagger, collapse, suppression, recover parts and clean up")
+	check(ok and not wave.active and not is_instance_valid(brute) and not is_instance_valid(hound)
+		and game.bag.count("circuitry")==start+2,"Gate 4 | stagger, collapse, suppression, recover parts and clean up")
 
 
 func motor_pool(game) -> void:
@@ -235,7 +239,7 @@ func motor_pool(game) -> void:
 	await ticks(55)
 	car.drive(Vector2.ZERO)
 	await ticks(70)
-	var target = game.spawn_enemy("raider",Vector3(car.position.x,0,car.position.z+7))
+	var target = game.spawn_enemy("super_mutant_skirmisher",Vector3(car.position.x,0,car.position.z+7))
 	await ticks(2)
 	ok = ok and car.position.z>start.z+1 and car.fire_vehicle_weapon("roof_mount")
 	await ticks(11)
@@ -270,6 +274,8 @@ func power_defense(game) -> void:
 	ok = ok and yard.place("generator",source) and yard.place("auto_turret",gun) and yard.place("light",lamp)
 	ok = ok and not yard.placed[gun].get_meta("powered") and yard.grid.connect_wire(source,gun) and yard.grid.connect_wire(source,lamp)
 	ok = ok and yard.defense.start_wave()
+	var truck: Array = yard.defense.attackers.filter(func(e): return e.get_meta("enemy")=="mutant_technical")
+	ok = ok and truck.size()==1 and truck[0].has_node("VisualRoot/RoofMount")
 	for i in 930:
 		await physics_frame
 		if not yard.defense.active:
@@ -282,6 +288,6 @@ func power_defense(game) -> void:
 	await ticks(2)
 	check(ok and yard.grid.links.size()==4 and yard.placed[gun].get_meta("powered")
 		and yard.placed[gun].get_node("Socket/Wire") is Catenary and yard.placed[lamp].get_node("Lamp").visible,
-		"Gate 6 | wire turret and light, defeat assault and restore live power")
+		"Gate 6 | wire turret and light, defeat armored assault and restore live power")
 	if OS.get_environment("ROUNDHOUSE_TEST_SAVE").is_empty():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.saves.slot))
