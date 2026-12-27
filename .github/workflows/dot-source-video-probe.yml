@@ -21,8 +21,12 @@ jobs:
           record() { printf '%s\n' "$1" | tee -a "$OUT/status.txt"; }
           finish_hold() { record "HOLD: $1"; exit 0; }
           command -v xvfb-run >/dev/null || finish_hold "Xvfb missing"
-          command -v ffmpeg >/dev/null || finish_hold "ffmpeg missing"
-          command -v ffprobe >/dev/null || finish_hold "ffprobe missing"
+          # Runner image omitted ffmpeg on the first diagnostic. Install OS packages only when needed.
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            if ! timeout 100s sudo apt-get update > "$OUT/ffmpeg-install.log" 2>&1 || ! timeout 120s sudo apt-get install -y --no-install-recommends ffmpeg >> "$OUT/ffmpeg-install.log" 2>&1; then
+              record "Encoder unavailable; retain raw native movie if capture works"
+            fi
+          fi
           cp -a docs/debug-source-kit/. "$PILOT/"
           rm -f "$PILOT/.gdignore"
           python3 - "$PILOT/source-download-manifest.json" <<'PY' || finish_hold "pilot manifest selection failed"
@@ -51,6 +55,7 @@ jobs:
           if ! timeout 110s xvfb-run -a -s '-screen 0 1280x720x24' "$GODOT" --path "$PILOT" --rendering-method gl_compatibility --rendering-driver opengl3 --write-movie "$OUT/probe.avi" --fixed-fps 30 --quit-after 60 > "$OUT/probe.log" 2>&1; then
             finish_hold "native movie probe process failed or timed out"
           fi
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then finish_hold "encoder unavailable after native raw capture"; fi
           if ! ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration,nb_frames -of json "$OUT/probe.avi" > "$OUT/probe-frame-receipt.json"; then finish_hold "probe movie not decodable"; fi
           if ! ffmpeg -hide_banner -loglevel error -y -i "$OUT/probe.avi" -vf "scale=640:-2" -c:v libx264 -pix_fmt yuv420p -crf 24 -an -movflags +faststart "$OUT/probe.mp4"; then finish_hold "probe encode failed"; fi
           ffmpeg -hide_banner -loglevel error -y -ss 0.5 -i "$OUT/probe.mp4" -frames:v 1 "$OUT/probe-frame.png" || finish_hold "probe frame extract failed"
