@@ -54,3 +54,8 @@
 - badf1f4. Added a folder picker, ZIP-only loading and direct access to twelve locations. Verified all 81 file selectors against the original collection.
 - 6f161c8 passed Godot 4.6 import, three-frame boot and archive validation. Checked the ten synthesized effect files and aligned the older sound schema.
 - The owner can use the original ZIPs without a prepared pack. Native menu interaction and final placement captures await the desktop.
+
+## Corridor map and equipment displays
+- 9457108. Added the PNG corridor map, 8 m elevation profile and both offline guides to desktop packaging. Fitted the racks to loaded equipment.
+- c45ec73 passed Godot 4.6 import, three-frame boot and sound checks. Added missing campaign schemas and the Guadalupe crossing to validation.
+- Checked the map and location labels against sector and route data. Combined desktop exports and a playthrough remain unverified.
