@@ -2,11 +2,10 @@ extends Node3D
 
 const Controller = preload("res://gameplay/fps_controller.gd")
 const Controls = preload("res://gameplay/player_input.gd")
-const ZONE = "res://../content/zones/roundhouse_greybox.json"
 
 
 func _ready() -> void:
-	var path := ProjectSettings.globalize_path(ZONE)
+	var path := preload("res://gameplay/session.gd").content("zones/roundhouse_greybox.json")
 	var parser := JSON.new()
 	if not FileAccess.file_exists(path) or parser.parse(FileAccess.get_file_as_string(path)) != OK:
 		push_error("Cannot load %s: %s" % [path, parser.get_error_message()])
@@ -50,6 +49,8 @@ func _ready() -> void:
 	add_child(game)
 	if DisplayServer.get_name() != "headless":
 		player.add_child(Controls.new())
+		if Front.wanted():
+			Front.new().setup(game)
 
 
 func vector(values: Array) -> Vector3:

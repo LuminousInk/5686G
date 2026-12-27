@@ -21,6 +21,10 @@ func _notification(what: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if game.front and game.front.take(event):
+		trigger = 0
+		get_viewport().set_input_as_handled()
+		return
 	# The world atlas owns raw input while visible; the paused Field Pad must not translate it.
 	if game.corridor.atlas.visible:
 		trigger = 0
@@ -29,6 +33,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	event = game.hud.screen.translate(event)
+	if game.front and game.front.command(event):
+		return
 	# A queued shot belongs to the current input context, not a loaded save or another gun.
 	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE,KEY_N,KEY_T,KEY_TAB,KEY_M,KEY_B,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_F5,KEY_F9,KEY_R,KEY_E]):
 		trigger = 0
@@ -95,7 +101,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				trigger = EARLY_TICKS
 				pull_trigger()
 		elif event is InputEventMouseMotion:
-			player.look(event.screen_relative * SENSITIVITY)
+			player.look(event.screen_relative * SENSITIVITY * (game.front.feel if game.front else 1.0))
 		elif event is InputEventKey and event.physical_keycode == KEY_SPACE and event.pressed and not event.echo:
 			player.jump()
 		elif event is InputEventKey and event.pressed and not event.echo:

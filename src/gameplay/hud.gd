@@ -68,8 +68,10 @@ func update_info(game) -> void:
 	put("ammo","" if building else count,Vector2(size.x-edge-w,y+42*unit),w-10*unit,roundi(24*unit),HORIZONTAL_ALIGNMENT_RIGHT)
 	# Notices top left, target or alert top centre, actions below the reticle.
 	var news: String = game.message if game.ttl and clear else ""
-	if news.is_empty() and clear and not learned and game.armory.can_aim() and not game.armory.aiming:
+	if news.is_empty() and clear and not learned and not game.front and game.armory.can_aim() and not game.armory.aiming:
 		news = "Tab) Field Pad\nEsc) Controls"
+	if news.is_empty() and clear and game.front and not game.armory.aiming:
+		news = game.front.hint()
 	put("notice",news,Vector2(edge,(24 if compact else 40)*unit),minf(420*unit,size.x-edge*2),points)
 	var target = game.aim(40) if clear and not driving and not building else null
 	var alert := status(game) if clear else ""

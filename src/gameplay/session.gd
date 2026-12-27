@@ -29,13 +29,20 @@ var overview
 var audio
 var saves
 var dummy
+var front
 var destination := {}
 var targets := []
 var cover_stacks: Array
 
 
+# Packed builds carry the content folder inside; a checkout keeps it beside src.
+static func content(path: String) -> String:
+	var packed := "res://content/"+path
+	return packed if FileAccess.file_exists(packed) else ProjectSettings.globalize_path("res://../content/"+path)
+
+
 func data(path: String) -> Dictionary:
-	return JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://../content/"+path+".json")))
+	return JSON.parse_string(FileAccess.get_file_as_string(content(path+".json")))
 
 
 func _ready() -> void:

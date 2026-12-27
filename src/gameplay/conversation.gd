@@ -24,7 +24,7 @@ func _init(session) -> void:
 		if Visuals.mount(root,people[String(body.name).to_lower()]):
 			body.get_node("Mesh").hide()
 			preload("res://actors/humanoid.gd").animate(root,"idle")
-	var path := ProjectSettings.globalize_path("res://../content/dialogue/yard.dialogue")
+	var path: String = game.content("dialogue/yard.dialogue")
 	dialogue = Engine.get_singleton("DialogueManager").create_resource_from_text(FileAccess.get_file_as_string(path))
 	camera.fov = game.player.camera.fov
 	game.add_child(camera)

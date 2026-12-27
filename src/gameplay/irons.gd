@@ -11,6 +11,7 @@ var leaf := Node3D.new()
 func _init() -> void:
 	name = "Irons"
 	leaf.position = Vector3(0,TOP,-.03)
+	leaf.rotation.x = -1.5
 	add_child(leaf)
 	var steel := StandardMaterial3D.new()
 	steel.albedo_color = Color("2b2926")

@@ -26,6 +26,8 @@ func covers() -> bool:
 
 
 func current() -> String:
+	if game.front and game.front.state:
+		return "front"
 	if game.corridor and game.corridor.atlas.visible:
 		return ""
 	if get_tree().paused:
@@ -144,7 +146,7 @@ func choices() -> PackedStringArray:
 
 func _draw() -> void:
 	spots.clear()
-	if (kind.is_empty() and parting<=0) or (kind=="pad" and not base and game.wrist.up()):
+	if (kind.is_empty() and parting<=0) or kind=="front" or (kind=="pad" and not base and game.wrist.up()):
 		return
 	var compact := narrow()
 	small = base if base else (14 if compact else (roundi(21*maxf(1,size.y/720)) if size.y>=700 else 17))
