@@ -1,0 +1,33 @@
+name: Isolated A0 Android-density graphical witness
+on:
+  push:
+    branches: [dot/a0-density-witness]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-density:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 4
+      - name: Install pinned Godot 4.6 and Xvfb if absent
+        run: |
+          set -euo pipefail
+          if ! command -v xvfb-run >/dev/null; then sudo apt-get update && sudo apt-get install -y xvfb xauth libgl1-mesa-dri; fi
+          curl -fsSLo "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          echo "0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  $RUNNER_TEMP/godot.zip" | sha512sum -c -
+          unzip -p "$RUNNER_TEMP/godot.zip" Godot_v4.6-stable_linux.x86_64 > "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Actual graphical Android-density geometry proof
+        run: bash tools/beta/density_witness/verify.sh
+      - name: Retain actual native logs and debug geometry screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a0-density-graphical-witness
+          path: ${{ runner.temp }}/a0-density-artifacts/
+          if-no-files-found: warn
