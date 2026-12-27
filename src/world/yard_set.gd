@@ -64,7 +64,7 @@ func freight() -> bool:
 	for id in ["boxcar_oxide","boxcar_teal","boxcar_ochre","tankcar_bone","tankcar_soot","container_oxide","container_teal","container_ochre","container_bone"]:
 		if not ResourceLoader.exists(FREIGHT % id,"PackedScene"):
 			return false
-	for row in CARS:
+	for row in YardMoves.cars(game.plots.plan):
 		place(row[0],Vector3(row[1],0,row[2]),-row[3])
 	var stacks: Array = game.cover_stacks
 	for i in stacks.size():
@@ -129,5 +129,5 @@ func country() -> void:
 	add_child(YardLand.bluffs(zone.get_node("Bluffs/Mesh").mesh))
 	zone.get_node("Bluffs/Mesh").hide()
 	zone.get_node("Yucca/Mesh").hide()
-	for patch in YardLand.brush(zone.get_node("Sidings/Mesh").mesh,game.cover_stacks):
+	for patch in YardLand.brush(zone.get_node("Sidings/Mesh").mesh,game.cover_stacks+YardMoves.keep_clear(game.plots.plan)):
 		add_child(patch)

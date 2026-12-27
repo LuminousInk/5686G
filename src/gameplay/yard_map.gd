@@ -9,6 +9,7 @@ var game
 var camera := Camera3D.new()
 var rig
 var previous: Dictionary
+var board := PlotBoard.new()
 
 
 
@@ -22,6 +23,7 @@ func _ready() -> void:
 	camera.rotation.x = -atan2(105.0,43.0)
 	camera.size = 90
 	add_child(camera)
+	board.setup(self,game)
 
 
 func toggle() -> void:
@@ -122,11 +124,13 @@ func _draw() -> void:
 	for enemy in wave.attackers:
 		if is_instance_valid(enemy) and enemy.visible:
 			marker(project(enemy.position),ATTACK,5)
+	board.draw()
 	marker(project(game.player.position),PAPER,4)
 	caption(project(Vector3(65,0,33)),"DALLAS   →",PAPER,14)
 	caption(project(Vector3(-56,0,42)),"SAN ANTONIO   ↙",PAPER,14)
-	caption(Vector2(144,33),"TEMPLE    /    DEFENSE",AMBER,17)
-	caption(Vector2(view.x-144,33),"V   Start wave      M   Return",PAPER)
+	caption(Vector2(144,33),"TAP A PLOT TO BUILD" if Front.touch else "BRAZOS BONEYARD",AMBER,17)
+	if not Front.touch:
+		caption(Vector2(view.x-250,33),"1 - 9   Plot      B   Build by hand      V   Start wave      M   Return",PAPER)
 	caption(Vector2(92,view.y-32),"→   Approach",ATTACK)
 	caption(Vector2(228,view.y-32),"□   Fire zone",AMBER)
 	caption(Vector2(363,view.y-32),"+   Turret site",ALLY)

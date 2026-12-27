@@ -32,14 +32,14 @@ func bake() -> void:
 	if baking:
 		return
 	changed = false
-	if yard.placed.is_empty():
+	if yard.placed.is_empty() and not yard.game.plots.standing():
 		walls.navigation_mesh = null
 		return
 	baking = true
 	var source := NavigationMeshSourceGeometryData3D.new()
 	source.merge(ground_faces)
-	for body in yard.placed.values():
-		if body.get_meta("piece")=="campfire" or body.get_meta("open",false):
+	for body in yard.placed.values()+yard.game.plots.bodies.filter(is_instance_valid):
+		if body.get_meta("piece","")=="campfire" or body.get_meta("open",false):
 			continue
 		for shape in body.find_children("*","CollisionShape3D",false,false):
 			source.add_faces(shape.shape.get_debug_mesh().get_faces() if shape.shape is ConvexPolygonShape3D else box_faces(shape.shape.size),body.transform*shape.transform)
@@ -62,6 +62,7 @@ func start_wave() -> bool:
 		return false
 	yard.edit.history.clear()
 	bake()
+	yard.game.plots.guards.muster(yard.game.plots)
 	return true
 
 
@@ -158,3 +159,4 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 	if not active:
 		yard.uses.pump()
+		yard.game.plots.harvest()

@@ -55,6 +55,12 @@ func arrow(at: Vector2, way: int) -> void:
 # Item facts sit in ruled cells, two across, like a printed card.
 func draw_detail(box: Rect2, detail: Dictionary) -> void:
 	var y := box.position.y
+	if detail.has("flag"):
+		var high := small*3.0
+		draw_texture_rect(detail.flag,Rect2(box.position.x,y,high*1.5,high),false)
+		HudArt.write(self,Vector2(box.position.x+high*1.5+14,y+small+2),detail.title,small,1,box.size.x-high*1.5-14)
+		HudArt.write(self,Vector2(box.position.x+high*1.5+14,y+small*2.4+2),detail.owner,small,dim,box.size.x-high*1.5-14)
+		y += high+10
 	if detail.has("lead"):
 		y = paragraph(Vector2(box.position.x,y),detail.lead,box.size.x,1,box.end.y)+small
 	var cell := (box.size.x-14)*.5

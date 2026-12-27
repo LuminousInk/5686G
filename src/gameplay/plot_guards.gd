@@ -1,0 +1,150 @@
+class_name PlotGuards
+extends Node3D
+
+# Garrison figures and plot turrets. They hold a post, never leave it, and hostiles do not target them.
+# Borrowed figures until each faction has its own in res://archive/plots/guards.
+const LOOKS := {"brotherhood":"heavy.glb"}
+# Ticks from raising the rifle to the shot in the borrowed clip.
+const AIM := 24
+const Rig = preload("res://actors/humanoid.gd")
+var game
+var rows := []
+
+
+func clear() -> void:
+	for row in rows:
+		row.body.queue_free()
+	rows.clear()
+
+
+# Posts are shared by every garrison in plot order, so nobody stands inside anybody.
+func post(plots) -> void:
+	clear()
+	var used := 0
+	for i in plots.sites.size():
+		var tier: Dictionary = plots.tier(i)
+		if tier.is_empty() or tier.guards.is_empty():
+			continue
+		var spec: Dictionary = plots.catalog[plots.sites[i].building]
+		var small: bool = plots.plan.plots[i].size=="small"
+		for n in int(tier.guards.count):
+			var at: Vector3
+			if small:
+				var slot := Vector3((n-(tier.guards.count-1)*.5)*1.25,0,.9)
+				if tier.guards.has("turret") and n==2:
+					slot = Vector3(0,1.5,-1.1)
+				at = plots.bodies[i].transform*slot
+			else:
+				if used>=plots.plan.posts.size():
+					break
+				var spot: Array = plots.plan.posts[used]
+				at = Vector3(spot[0],0,spot[1])
+				used += 1
+			rows.append(figure(spec.faction,tier.guards,at,plots.plan.factions[spec.faction],i))
+
+
+func figure(faction: String, guard: Dictionary, at: Vector3, colours: Dictionary, plot: int) -> Dictionary:
+	var body := Node3D.new()
+	body.position = at
+	add_child(body)
+	var turret: bool = guard.has("turret")
+	var model: Node3D
+	if turret:
+		model = Visuals.mount(body,{"mesh_path":"res://archive/build/auto_turret.gltf"})
+	else:
+		model = Visuals.mount(body,{"mesh_path":PlotBuild.ART+"guards/%s.glb" % faction})
+		if not model:
+			model = Visuals.mount(body,{"mesh_path":"res://archive/characters/"+LOOKS.get(faction,"raider.gltf")})
+	if not model:
+		PlotBuild.part(body,[1,"cyl",0,0,0,.5,1.75 if not turret else 1.0,.5,0,"main"],colours)
+	var tag := Label3D.new()
+	tag.text = guard.title.to_upper()
+	tag.font = HudArt.font()
+	tag.font_size = 34
+	tag.pixel_size = .004
+	tag.modulate = HudArt.INK
+	tag.outline_size = 8
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.position.y = 1.5 if turret else 2.15
+	tag.visibility_range_end = 14
+	body.add_child(tag)
+	var glare: Node3D = Rig.barrel_flash()
+	if turret:
+		glare.position = Vector3(0,.85,.75)
+	body.add_child(glare)
+	Rig.animate(body,"idle")
+	body.rotation.y = atan2(at.x,at.z)
+	return {"body":body,"guard":guard,"wait":0,"dark":0,"fuse":-1,"target":null,"flash":glare,"high":.95 if turret else 1.5,"turret":turret,"plot":plot,"out":true}
+
+
+# Hired guns are paid when the raid starts. Unpaid ones stay in.
+func muster(plots) -> void:
+	for i in plots.sites.size():
+		var tier: Dictionary = plots.tier(i)
+		if tier.is_empty() or tier.guards.is_empty() or int(tier.guards.wage)==0:
+			continue
+		var paid: bool = game.bag.exchange({"caps":-int(tier.guards.wage)})
+		if not paid:
+			game.notify("%s want %d caps" % [plots.catalog[plots.sites[i].building].name,tier.guards.wage])
+		for row in rows:
+			if row.plot==i:
+				row.out = paid
+				row.body.visible = paid
+
+
+func dismiss() -> void:
+	for row in rows:
+		row.out = true
+		row.body.show()
+		row.flash.hide()
+
+
+func fight(attackers: Array) -> void:
+	for row in rows:
+		row.wait = maxi(0,row.wait-1)
+		row.dark = maxi(0,row.dark-1)
+		if row.dark==0:
+			row.flash.hide()
+		if row.fuse>0:
+			row.fuse -= 1
+			if row.fuse==0:
+				shoot(row)
+		if not row.out or row.wait>0:
+			continue
+		row.target = nearest(row,attackers)
+		if not row.target:
+			row.wait = 8
+			continue
+		var way: Vector3 = row.target.position-row.body.position
+		row.body.rotation.y = atan2(way.x,way.z)
+		row.wait = int(row.guard.ticks)
+		if row.turret:
+			shoot(row)
+		else:
+			row.wait = maxi(row.wait,AIM+4)
+			row.fuse = AIM
+			Rig.animate(row.body,"attack",true)
+
+
+func nearest(row: Dictionary, attackers: Array) -> CharacterBody3D:
+	var eye: Vector3 = row.body.position+Vector3.UP*row.high
+	var best: float = row.guard.range+(game.progress.bonus("turret_range") if row.turret else 0)
+	var found: CharacterBody3D
+	for enemy in attackers:
+		if not is_instance_valid(enemy) or not game.targets.has(enemy) or not enemy.visible:
+			continue
+		var chest: Vector3 = enemy.position+Vector3.UP
+		if eye.distance_to(chest)<best and game.ray(eye,chest,[game.player.get_rid()]).get("collider")==enemy:
+			best = eye.distance_to(chest)
+			found = enemy
+	return found
+
+
+func shoot(row: Dictionary) -> void:
+	row.fuse = -1
+	if not is_instance_valid(row.target) or not game.targets.has(row.target):
+		return
+	row.flash.show()
+	row.dark = 4
+	game.audio.spatial("combat.enemy_shot",row.flash.global_position)
+	game.hurt(row.target,int(row.guard.damage)+(game.progress.bonus("turret") if row.turret else 0))

@@ -26,6 +26,7 @@ static func build(game, kind: String, cursor: int) -> Dictionary:
 		"pad": return [items,resources,perks,quests][game.pad.tab].call(game,cursor)
 		"shop": return shop(game)
 		"bench": return bench(game,cursor)
+		"plot": return PlotPage.build(game,cursor)
 		"mounts","trunk": return bay(game,kind,cursor)
 		"pause":
 			return {"title":"PAUSE","rows":(game.front.rows() if game.front else CONTROLS).map(func(pair): return row(pair[0],pair[1])),"plain":true,"keys":[["Esc","Resume"]]+([["G","Graphics"],["Left","Slower"],["Right","Faster"],["Q","Quit"]]+([["F5","Save"],["B","Build"],["M","Map"],["F","Lamp"]] if Front.touch else []) if game.front else [])}

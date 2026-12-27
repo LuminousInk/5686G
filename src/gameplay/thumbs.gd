@@ -143,6 +143,9 @@ func lay() -> void:
 			pad("Escape","MENU",260,-62,38)
 		"map":
 			pad("Escape","CLOSE",70,-62,44)
+			pad("B","BY HAND",180,-62,44)
+			if not game.yard.defense.active and game.yard.defense.completed<game.yard.defense.waves.size():
+				pad("V","WAVE %d" % (game.yard.defense.completed+1),290,-62,44)
 		"pad":
 			pad("Up","UP",70,430,42)
 			pad("Down","DOWN",70,325,42)

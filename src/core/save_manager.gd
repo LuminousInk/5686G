@@ -65,7 +65,9 @@ static func decode(text: String) -> Dictionary:
 		state.wires = []
 	if state is Dictionary and not state.has("stock"):
 		state.stock = {}
-	if not exact(state,["wires","stock","vehicle","armory","progress","junk","pose","rounds","ap","looted","history","flags","merchant","dummy_hp"]):
+	if state is Dictionary and not state.has("plots"):
+		state.plots = []
+	if not exact(state,["plots","wires","stock","vehicle","armory","progress","junk","pose","rounds","ap","looted","history","flags","merchant","dummy_hp"]):
 		return {}
 	if not state.pose is Array or state.pose.size()!=5:
 		return {}

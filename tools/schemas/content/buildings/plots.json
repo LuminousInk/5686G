@@ -1,0 +1,821 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:ashfall:plots",
+ "type": "object",
+ "properties": {
+  "schema_version": {
+   "const": 1
+  },
+  "clear_yield": {
+   "type": "object",
+   "properties": {
+    "metal_scrap": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 999
+    },
+    "wood_scrap": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 999
+    },
+    "food": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 999
+    },
+    "water": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 999
+    },
+    "circuitry": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 999
+    },
+    "rubber": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 999
+    }
+   },
+   "additionalProperties": false
+  },
+  "refund": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "plots": {
+   "type": "array",
+   "minItems": 9,
+   "maxItems": 9,
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1
+     },
+     "size": {
+      "enum": [
+       "large",
+       "small"
+      ]
+     },
+     "position": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number"
+      }
+     },
+     "yaw": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "name",
+     "size",
+     "position",
+     "yaw"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "factions": {
+   "type": "object",
+   "properties": {
+    "chrome": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "rival": {
+       "type": "string"
+      },
+      "main": {
+       "type": "string",
+       "pattern": "^#[0-9a-f]{6}$"
+      },
+      "trim": {
+       "type": "string",
+       "pattern": "^#[0-9a-f]{6}$"
+      },
+      "emblem": {
+       "type": "string",
+       "pattern": "^<svg "
+      },
+      "flag_brief": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "name",
+      "rival",
+      "main",
+      "trim",
+      "emblem",
+      "flag_brief"
+     ],
+     "additionalProperties": false
+    },
+    "brotherhood": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "rival": {
+       "type": "string"
+      },
+      "main": {
+       "type": "string",
+       "pattern": "^#[0-9a-f]{6}$"
+      },
+      "trim": {
+       "type": "string",
+       "pattern": "^#[0-9a-f]{6}$"
+      },
+      "emblem": {
+       "type": "string",
+       "pattern": "^<svg "
+      },
+      "flag_brief": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "name",
+      "rival",
+      "main",
+      "trim",
+      "emblem",
+      "flag_brief"
+     ],
+     "additionalProperties": false
+    },
+    "ordo": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "rival": {
+       "type": "string"
+      },
+      "main": {
+       "type": "string",
+       "pattern": "^#[0-9a-f]{6}$"
+      },
+      "trim": {
+       "type": "string",
+       "pattern": "^#[0-9a-f]{6}$"
+      },
+      "emblem": {
+       "type": "string",
+       "pattern": "^<svg "
+      },
+      "flag_brief": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "name",
+      "rival",
+      "main",
+      "trim",
+      "emblem",
+      "flag_brief"
+     ],
+     "additionalProperties": false
+    },
+    "ledger": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "rival": {
+       "type": "string"
+      },
+      "main": {
+       "type": "string",
+       "pattern": "^#[0-9a-f]{6}$"
+      },
+      "trim": {
+       "type": "string",
+       "pattern": "^#[0-9a-f]{6}$"
+      },
+      "emblem": {
+       "type": "string",
+       "pattern": "^<svg "
+      },
+      "flag_brief": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "name",
+      "rival",
+      "main",
+      "trim",
+      "emblem",
+      "flag_brief"
+     ],
+     "additionalProperties": false
+    },
+    "rangers": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "rival": {
+       "type": "string"
+      },
+      "main": {
+       "type": "string",
+       "pattern": "^#[0-9a-f]{6}$"
+      },
+      "trim": {
+       "type": "string",
+       "pattern": "^#[0-9a-f]{6}$"
+      },
+      "emblem": {
+       "type": "string",
+       "pattern": "^<svg "
+      },
+      "flag_brief": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "name",
+      "rival",
+      "main",
+      "trim",
+      "emblem",
+      "flag_brief"
+     ],
+     "additionalProperties": false
+    },
+    "eden": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "rival": {
+       "type": "string"
+      },
+      "main": {
+       "type": "string",
+       "pattern": "^#[0-9a-f]{6}$"
+      },
+      "trim": {
+       "type": "string",
+       "pattern": "^#[0-9a-f]{6}$"
+      },
+      "emblem": {
+       "type": "string",
+       "pattern": "^<svg "
+      },
+      "flag_brief": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "name",
+      "rival",
+      "main",
+      "trim",
+      "emblem",
+      "flag_brief"
+     ],
+     "additionalProperties": false
+    },
+    "rose": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "rival": {
+       "type": "string"
+      },
+      "main": {
+       "type": "string",
+       "pattern": "^#[0-9a-f]{6}$"
+      },
+      "trim": {
+       "type": "string",
+       "pattern": "^#[0-9a-f]{6}$"
+      },
+      "emblem": {
+       "type": "string",
+       "pattern": "^<svg "
+      },
+      "flag_brief": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "name",
+      "rival",
+      "main",
+      "trim",
+      "emblem",
+      "flag_brief"
+     ],
+     "additionalProperties": false
+    },
+    "yard": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "rival": {
+       "type": "string"
+      },
+      "main": {
+       "type": "string",
+       "pattern": "^#[0-9a-f]{6}$"
+      },
+      "trim": {
+       "type": "string",
+       "pattern": "^#[0-9a-f]{6}$"
+      },
+      "emblem": {
+       "type": "string",
+       "pattern": "^<svg "
+      },
+      "flag_brief": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "name",
+      "rival",
+      "main",
+      "trim",
+      "emblem",
+      "flag_brief"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "chrome",
+    "brotherhood",
+    "ordo",
+    "ledger",
+    "rangers",
+    "eden",
+    "rose",
+    "yard"
+   ],
+   "additionalProperties": false
+  },
+  "buildings": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,63}$"
+     },
+     "faction": {
+      "enum": [
+       "chrome",
+       "brotherhood",
+       "ordo",
+       "ledger",
+       "rangers",
+       "eden",
+       "rose",
+       "yard"
+      ]
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1
+     },
+     "text": {
+      "type": "string",
+      "minLength": 1
+     },
+     "look": {
+      "type": "string",
+      "minLength": 1
+     },
+     "size": {
+      "enum": [
+       "large",
+       "small"
+      ]
+     },
+     "tiers": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string",
+         "minLength": 1
+        },
+        "cost": {
+         "type": "object",
+         "properties": {
+          "metal_scrap": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          },
+          "wood_scrap": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          },
+          "food": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          },
+          "water": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          },
+          "circuitry": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          },
+          "rubber": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          }
+         },
+         "additionalProperties": false
+        },
+        "bonus": {
+         "type": "object",
+         "properties": {
+          "damage": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          },
+          "reload": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          },
+          "capacity": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          },
+          "turret": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          },
+          "turret_range": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          },
+          "discount": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          },
+          "resist": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          },
+          "max_hp": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          },
+          "vehicle_damage": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          },
+          "hull": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          },
+          "healing": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          },
+          "ap": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          }
+         },
+         "additionalProperties": false
+        },
+        "yields": {
+         "type": "object",
+         "properties": {
+          "metal_scrap": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          },
+          "wood_scrap": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          },
+          "food": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          },
+          "water": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          },
+          "circuitry": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          },
+          "rubber": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          },
+          "caps": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 999
+          }
+         },
+         "additionalProperties": false
+        },
+        "guards": {
+         "anyOf": [
+          {
+           "type": "object",
+           "properties": {
+            "count": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 4
+            },
+            "damage": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 60
+            },
+            "range": {
+             "type": "integer",
+             "minimum": 5,
+             "maximum": 60
+            },
+            "ticks": {
+             "type": "integer",
+             "minimum": 10,
+             "maximum": 200
+            },
+            "wage": {
+             "type": "integer",
+             "minimum": 0,
+             "maximum": 100
+            },
+            "title": {
+             "type": "string",
+             "minLength": 1
+            },
+            "turret": {
+             "type": "boolean"
+            }
+           },
+           "required": [
+            "count",
+            "damage",
+            "range",
+            "ticks",
+            "wage",
+            "title"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "maxProperties": 0
+          }
+         ]
+        },
+        "heal": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 200
+        },
+        "mend": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 100
+        },
+        "look": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": [
+        "name",
+        "cost",
+        "bonus",
+        "yields",
+        "guards",
+        "heal",
+        "mend",
+        "look"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "blockout": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "array",
+       "minItems": 10,
+       "maxItems": 10,
+       "prefixItems": [
+        {
+         "enum": [
+          1,
+          2,
+          3
+         ]
+        },
+        {
+         "enum": [
+          "can",
+          "box",
+          "cyl",
+          "hcyl",
+          "cone",
+          "roof",
+          "slab",
+          "half",
+          "tent",
+          "ball",
+          "disc",
+          "dish",
+          "lattice",
+          "glow"
+         ]
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "enum": [
+          "main",
+          "trim",
+          "dark",
+          "steel",
+          "wood",
+          "sand",
+          "clay",
+          "red",
+          "green",
+          "glass",
+          "water",
+          "glow",
+          "oxide",
+          "teal",
+          "ochre",
+          "bone"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "required": [
+     "id",
+     "faction",
+     "name",
+     "text",
+     "look",
+     "size",
+     "tiers",
+     "blockout"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "posts": {
+   "type": "array",
+   "items": {
+    "type": "array",
+    "minItems": 2,
+    "maxItems": 2,
+    "items": {
+     "type": "number"
+    }
+   }
+  },
+  "yard": {
+   "type": "object",
+   "properties": {
+    "stacks_moved": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "cars_moved": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+       "type": "number"
+      }
+     }
+    }
+   },
+   "required": [
+    "stacks_moved",
+    "cars_moved"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "schema_version",
+  "clear_yield",
+  "refund",
+  "plots",
+  "factions",
+  "buildings",
+  "posts",
+  "yard"
+ ],
+ "additionalProperties": false
+}

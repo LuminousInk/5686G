@@ -45,10 +45,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not get_tree().paused and not game.modal and not game.overview.visible:
 			game.corridor.atlas.toggle()
 		return
-	if game.car.bay.screen:
-		if event is InputEventKey and event.pressed and not event.echo:
-			game.car.bay.input_key(event.physical_keycode)
-		return
+	for desk in [game.car.bay,game.plots.desk]:
+		if desk.screen:
+			if event is InputEventKey and event.pressed and not event.echo:
+				desk.input_key(event.physical_keycode)
+			return
 	if game.car.driving and not event.is_action_pressed("ui_cancel"):
 		if get_tree().paused:
 			return
@@ -88,6 +89,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				game.overview.toggle()
 			elif event.physical_keycode == KEY_V:
 				call_wave()
+			else:
+				game.overview.board.input_key(event.physical_keycode)
+		elif event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+			game.overview.board.click(event.position)
 		return
 	if game.pad.tab >= 0:
 		if event is InputEventKey and event.pressed and not event.echo:
@@ -116,7 +121,7 @@ func _unhandled_input(event: InputEvent) -> void:
 						game.car.bay.open("trunk")
 				KEY_TAB: game.pad.open(0)
 				KEY_M: game.overview.toggle()
-				KEY_B: game.yard.select(game.yard.last if game.yard.selected < 0 else -1)
+				KEY_B: game.plots.desk.build_key()
 				KEY_1,KEY_2,KEY_3,KEY_4,KEY_5:
 					if game.armory.equip(event.physical_keycode-KEY_1):
 						var hint: String = "Equipped"

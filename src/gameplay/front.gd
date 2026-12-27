@@ -195,6 +195,7 @@ func retry() -> void:
 	defense.active = false
 	# A panel left open at the moment of death would swallow every key afterwards.
 	game.car.bay.screen = ""
+	game.plots.desk.screen = ""
 	game.pad.tab = -1
 	game.armory.active = false
 	game.yard.select(-1)

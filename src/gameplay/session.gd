@@ -27,6 +27,7 @@ var conversation
 var hud
 var ticket
 var yard
+var plots
 var overview
 var audio
 var saves
@@ -65,10 +66,12 @@ func _ready() -> void:
 	add_child(hud)
 	conversation = preload("res://gameplay/conversation.gd").new(self)
 	ticket = preload("res://gameplay/ticket.gd").new(self)
+	plots = preload("res://gameplay/plots.gd").new(self)
 	yard = preload("res://gameplay/settlement.gd").new()
 	add_child(yard)
 	armory = preload("res://gameplay/armory.gd").new()
 	add_child(armory)
+	add_child(plots)
 	wrist.setup(self)
 	player.camera.add_child(wrist)
 	car = preload("res://vehicles/wasteland_vehicle.gd").new()
@@ -226,6 +229,8 @@ func focus() -> String:
 		return "Drive    T) Trunk"
 	if body == car.bay.terminal:
 		return "Vehicle Bay"
+	if body and body.has_meta("plot"):
+		return plots.desk.hint(body.get_meta("plot"))
 	if body == armory.bench:
 		return "Modify weapon"
 	if body == conversation.dealer:
@@ -258,6 +263,8 @@ func interact() -> bool:
 	if aim(3.5)==car.bay.terminal:
 		car.bay.open("mounts")
 		return true
+	if focus().begins_with("Plot"):
+		return plots.desk.open(aim(3.5).get_meta("plot"))
 	if focus() == "Modify weapon":
 		armory.open()
 		return true

@@ -5,6 +5,8 @@ var catalog := {}
 var xp := 0
 var perks := []
 var discovered := false
+# Totals from the buildings standing in the yard, on top of the perks.
+var extra := {}
 
 
 func setup(records: Array) -> void:
@@ -34,8 +36,8 @@ func pick(id: String) -> bool:
 func bonus(effect: String) -> int:
 	for id in perks:
 		if catalog[id].effect == effect:
-			return int(catalog[id].amount)
-	return 0
+			return int(catalog[id].amount)+int(extra.get(effect,0))
+	return int(extra.get(effect,0))
 
 
 func max_hp() -> int:

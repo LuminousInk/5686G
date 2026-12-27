@@ -36,7 +36,7 @@ func snapshot() -> Dictionary:
 		"wave_completed":yard.defense.completed,"buildings":rows,
 		"player":{"hp":game.hp,"equipped_weapon_id":game.weapon.id,"inventory":SaveManager.rows(game.bag)},
 		"runtime":{"pose":[at.x,at.y,at.z,p.rotation.y,p.camera.rotation.x],
-			"ap":game.ap,"vehicle":vehicle,"wires":yard.grid.snapshot(),"stock":yard.edit.stock.duplicate(true),"armory":game.armory.snapshot(),"progress":game.progress.snapshot(),"rounds":game.rounds,"dummy_hp":dummy_hp,"looted":game.looted.keys(),"junk":game.pad.junk.duplicate(),
+			"ap":game.ap,"vehicle":vehicle,"wires":yard.grid.snapshot(),"plots":game.plots.snapshot(),"stock":yard.edit.stock.duplicate(true),"armory":game.armory.snapshot(),"progress":game.progress.snapshot(),"rounds":game.rounds,"dummy_hp":dummy_hp,"looted":game.looted.keys(),"junk":game.pad.junk.duplicate(),
 			"history":quest.history.duplicate(),"flags":quest.flags.duplicate(),"merchant":SaveManager.rows(game.ticket.merchant)}}
 
 
@@ -88,6 +88,9 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 	var state: Dictionary = doc.runtime
 	var progress := ProgressionState.new()
 	progress.setup(game.progress.catalog.values())
+	if not PlotRows.valid(game.plots,state.plots):
+		return false
+	progress.extra = game.plots.sums(state.plots)
 	if not progress.restore(state.progress) or doc.player.hp>progress.max_hp():
 		return false
 	if not game.car.bay.valid(state.vehicle,progress):
@@ -149,6 +152,7 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 		pose_data[2] += origin.z
 	game.car.bay.restore(state.vehicle)
 	game.bag.capacity = progress.bonus("capacity")
+	game.plots.restore(state.plots)
 	game.looted.clear()
 	for id in state.looted:
 		game.looted[id] = true

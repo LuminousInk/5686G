@@ -34,8 +34,9 @@ func current() -> String:
 		return "" if get_node("/root/LimboConsole").is_open() else "pause"
 	if game.pad.tab>=0:
 		return "pad"
-	if game.car.bay.screen:
-		return game.car.bay.screen
+	for desk in [game.car.bay,game.plots.desk]:
+		if desk.screen:
+			return desk.screen
 	if game.armory.active:
 		return "bench"
 	if game.ticket.shopping and not game.conversation.active:
@@ -105,8 +106,8 @@ func press(spot: Dictionary) -> int:
 	pane = spot.get("pane",pane)
 	if kind=="pad":
 		game.pad.cursor = spot.row
-	elif kind in ["mounts","trunk"]:
-		game.car.bay.cursor = spot.row
+	elif kind in ["mounts","trunk","plot"]:
+		(game.plots.desk if kind=="plot" else game.car.bay).cursor = spot.row
 	else:
 		cursor = spot.row
 	return KEY_ENTER if same or (Front.touch and kind=="talk") else KEY_NONE
@@ -131,9 +132,7 @@ func narrow() -> bool:
 
 
 func at() -> int:
-	if kind=="pad":
-		return game.pad.cursor
-	return game.car.bay.cursor if kind in ["mounts","trunk"] else cursor
+	return {"pad":game.pad,"plot":game.plots.desk,"mounts":game.car.bay,"trunk":game.car.bay}.get(kind,self).cursor
 
 
 func choices() -> PackedStringArray:

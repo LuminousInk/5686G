@@ -163,7 +163,7 @@ func confirm(body: CharacterBody3D, at: Vector3, amount: int) -> void:
 func can_aim() -> bool:
 	return (not get_tree().paused and game.hp > 0 and not game.modal and not active
 		and game.pad.tab < 0 and game.yard.selected < 0 and not game.car.driving
-		and not game.car.bay.screen and not game.overview.visible and not game.corridor.atlas.visible
+		and not game.car.bay.screen and not game.plots.desk.screen and not game.overview.visible and not game.corridor.atlas.visible
 		and not get_node("/root/LimboConsole").is_open())
 
 
