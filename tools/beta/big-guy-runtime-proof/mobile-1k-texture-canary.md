@@ -1,0 +1,7 @@
+# Big Guy isolated Android texture canary
+
+Actual Godot 4.6 headless reimport of a disposable copy of the original model viewer, not production or physical-device performance. Checked exact original GLB SHA256 f32d58952d5af34f0f9767e1c7c9640c07b3f0f14e174d5494511596a9fde2b6 unchanged. Both source extracted PNGs also byte-identical (normal f691c1fd8ac86464800612584da69e750fd8073e7e5d84bceddfc9c3606a9fb8; albedo fc73589b2a895cf370e4beacd8f338c1e251d934c5a33a92425afd7b93f1e032).
+
+Only two isolated Godot texture imports changed compress/mode=0 → 2 and process/size_limit=0 → 1024; enabled Mobile ETC2/ASTC variant alongside S3TC fallback; invalidated those two cached textures. Exact source model remains 3,130 triangles and 81 joints.
+
+Actual material-bound albedo and normal both 1024×1024; normal reference enabled. Both import metadata vram_texture=true, actual ETC2 artifacts 1,398,180 bytes each, combined 2,796,360 bytes vs 8,509,618 baseline cached files (**67.14% lower Android-target cached texture size**, not actual measured device VRAM). Do not sum desktop S3TC fallback into Android-only payload. All ten actual native source action durations and animated midpoint bone-position deltas are byte-for-byte textual matches to prior 2K native probe. Visual 1K material/normal fidelity and mobile device measurement still pending. Do not install automatically into production; source and collider unchanged.
