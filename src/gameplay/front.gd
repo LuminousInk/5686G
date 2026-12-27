@@ -5,7 +5,7 @@ extends Control
 # Built only for shared builds (feature tag "beta") or when LONESTAR_FRONT is set, so tests and films stay bare.
 const SETTINGS := "user://settings.cfg"
 const LEVELS := ["Low","Medium","High"]
-const SUPPLIES := {"ammo":36,"food":2,"water":1}
+const SUPPLIES := {"ammo":48,"food":2,"water":1}
 const SLOW := 42.0
 var game
 var state := ""
@@ -76,7 +76,7 @@ func apply() -> void:
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY if level>=1 else Environment.REFLECTION_SOURCE_DISABLED
 	var view := get_viewport()
 	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if level<2 else Viewport.SCALING_3D_MODE_BILINEAR
-	view.scaling_3d_scale = [.6,.77,1.0][level]
+	view.scaling_3d_scale = [.67,.8,1.0][level]
 	RenderingServer.directional_shadow_atlas_set_size([1024,2048,2048][level],true)
 
 
@@ -188,10 +188,13 @@ func _physics_process(_delta: float) -> void:
 		fall()
 	if fighting and not defense.active and defense.completed==cleared+1:
 		var got: bool = game.bag.exchange(SUPPLIES)
-		game.notify("Wave %d clear   ·   %s" % [defense.completed,"+36 Ammo   +2 Food   +1 Water" if got else "Bag full"])
+		game.notify("Wave %d clear   ·   %s" % [defense.completed,"+48 Ammo   +2 Food   +1 Water" if got else "Bag full"])
 		game.saves.save_game()
 		if defense.completed==defense.waves.size():
 			get_tree().create_timer(3,false).timeout.connect(show_state.bind("won"))
+	# Nobody should be stranded with an empty gun halfway through a wave.
+	if defense.active and game.rounds==0 and game.bag.count("ammo")==0 and game.bag.exchange({"ammo":12}):
+		game.notify("Last cells   ·   +12 Ammo")
 	fighting = defense.active
 	cleared = defense.completed
 
@@ -232,8 +235,15 @@ func tune(delta: float) -> void:
 
 func _draw() -> void:
 	if pain>0:
-		for i in 24:
-			draw_rect(Rect2(Vector2.ONE*i*size.y*.006,size-Vector2.ONE*i*size.y*.012),Color(.62,.04,.01,pain*.5*pow(1-i/24.0,2)),false,size.y*.0062)
+		# Four smooth edges that meet on the diagonals.
+		var rim := size.y*.2
+		var outer := [Vector2.ZERO,Vector2(size.x,0),size,Vector2(0,size.y)]
+		var inner := [Vector2(rim,rim),Vector2(size.x-rim,rim),size-Vector2(rim,rim),Vector2(rim,size.y-rim)]
+		var red := Color(.55,.03,.01,pain*.5)
+		var clear := Color(.55,.03,.01,0)
+		for i in 4:
+			var j := (i+1)%4
+			draw_polygon(PackedVector2Array([outer[i],outer[j],inner[j],inner[i]]),PackedColorArray([red,red,clear,clear]))
 	if state in ["","falling"]:
 		return
 	var unit := clampf(size.y/720,.8,3)

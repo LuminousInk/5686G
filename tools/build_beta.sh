@@ -32,9 +32,34 @@ for wave in data["waves"]:
 path.write_text(json.dumps(data))
 path = root/"project.godot"
 text = path.read_text()
+brand = 'boot_splash/bg_color=Color(0.059, 0.039, 0.012, 1)\n'
+if (root/"archive/ui/terminal.woff2").is_file():
+    from PIL import Image, ImageDraw, ImageFont
+    font = lambda size: ImageFont.truetype(str(root/"archive/ui/terminal.woff2"), size)
+    amber, dark = (255, 182, 66), (15, 10, 3)
+    splash = Image.new("RGB", (1280, 720), dark)
+    pen = ImageDraw.Draw(splash)
+    pen.text((154, 300), "FALLOUT: LONE STAR", amber, font(44))
+    pen.rectangle((154, 362, 774, 363), amber)
+    pen.text((154, 380), "Loading. The first start takes longer.", amber, font(20))
+    splash.save(root/"splash.png")
+    icon = Image.new("RGB", (256, 256), dark)
+    pen = ImageDraw.Draw(icon)
+    pen.rectangle((10, 10, 245, 245), outline=amber, width=6)
+    pen.text((128, 124), "LS", amber, font(150), anchor="mm")
+    icon.save(root/"icon.png")
+    icon.save(root/"icon.ico", sizes=[(n, n) for n in (16, 32, 48, 64, 128, 256)])
+    brand += 'boot_splash/image="res://splash.png"\nboot_splash/use_filter=true\nconfig/icon="res://icon.png"\nconfig/windows_native_icon="res://icon.ico"\n'
+assert "[application]\n" in text
+text = text.replace("[application]\n", "[application]\n"+brand, 1)
 text += "\n[display]\nwindow/size/viewport_width=1280\nwindow/size/viewport_height=720\nwindow/size/mode=%d\nwindow/vsync/vsync_mode=1\n" % (3 if target == "windows" else 0)
 path.write_text(text)
 name, platform, out = {"windows":("Windows","Windows Desktop","LoneStarBeta.exe"),"linux":("Linux","Linux","LoneStarBeta.x86_64")}[target]
+resources = '''application/modify_resources=true
+application/icon="res://icon.ico"
+application/product_name="Fallout: Lone Star (fan-made beta)"
+application/file_description="Fallout: Lone Star (fan-made beta)"
+''' if target == "windows" and (root/"icon.ico").is_file() else ""
 (root/"export_presets.cfg").write_text(f'''[preset.0]
 name="{name}"
 platform="{platform}"
@@ -50,7 +75,7 @@ binary_format/embed_pck=false
 binary_format/architecture="x86_64"
 texture_format/s3tc_bptc=true
 texture_format/etc2_astc=false
-''')
+{resources}''')
 PY
 godot=${GODOT:-godot}
 "$godot" --headless --path "$stage/src" --import
