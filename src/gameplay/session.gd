@@ -18,6 +18,8 @@ var car
 var corridor
 var armory
 var wrist := WristPad.new()
+var sounds := FeelSounds.new()
+var shake := CameraFeel.new(self)
 var invincible := false
 var pad
 var progress := ProgressionState.new()
@@ -46,6 +48,7 @@ func data(path: String) -> Dictionary:
 
 
 func _ready() -> void:
+	Feel.start(self)
 	cover_stacks = data("zones/roundhouse_greybox").yard.stacks
 	player = get_parent().get_node("Player")
 	weapon = data("items/weapons").weapons[0]

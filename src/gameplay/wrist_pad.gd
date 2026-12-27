@@ -20,7 +20,7 @@ var glass: MeshInstance3D
 var tube := SubViewport.new()
 var page := Page.new()
 var crt := ShaderMaterial.new()
-var glow := OmniLight3D.new()
+var glow: OmniLight3D
 var needle: Node3D
 var knob: Node3D
 var wheel: Node3D

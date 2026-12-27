@@ -20,7 +20,7 @@ elif [ "$target" = windows ]; then
 	cp "$dlls"/libterrain.windows.*.x86_64.dll "$stage/src/addons/terrain_3d/bin/"
 fi
 python3 - "$stage/src" "$target" <<'PY'
-import json, os, pathlib, sys
+import json, os, pathlib, shutil, sys
 root, target = pathlib.Path(sys.argv[1]), sys.argv[2]
 # Only weapons and enemies with finished models go out.
 path = root/"content/items/weapons.json"
@@ -61,6 +61,12 @@ if (root/"archive/ui/terminal.woff2").is_file():
     icon.save(root/"icon.ico", sizes=[(n, n) for n in (16, 32, 48, 64, 128, 256)])
     brand += 'boot_splash/image="res://splash.png"\nboot_splash/use_filter=true\nconfig/icon="res://icon.png"\nconfig/windows_native_icon="res://icon.ico"\n'
 assert "[application]\n" in text
+# Friends get no developer console. The few callers only ask whether it is open.
+line = 'LimboConsole="*res://addons/limbo_console/limbo_console.gd"'
+assert line in text
+text = text.replace(line, 'LimboConsole="*res://no_console.gd"')
+(root/"no_console.gd").write_text("extends Node\n\n\nfunc is_open() -> bool:\n\treturn false\n")
+shutil.rmtree(root/"addons/limbo_console")
 text = text.replace("[application]\n", "[application]\n"+brand, 1)
 text += "\n[display]\nwindow/size/viewport_width=1280\nwindow/size/viewport_height=720\nwindow/size/mode=%d\nwindow/vsync/vsync_mode=1\n" % (3 if target != "linux" else 0)
 if target == "android":
@@ -98,11 +104,11 @@ architectures/armeabi-v7a=false
 architectures/arm64-v8a=true
 architectures/x86=false
 architectures/x86_64=false
-version/code=1
-version/name="0.1 beta"
+version/code=2
+version/name="0.2 beta"
 package/unique_name="com.luminousink.lonestar.yard"
 package/name="Lone Star Beta"
-package/signed=true
+package/signed=''' + os.environ.get("APK_SIGNED", "true") + '''
 launcher_icons/main_192x192="res://icon.png"
 launcher_icons/adaptive_foreground_432x432="res://icon_front.png"
 launcher_icons/adaptive_background_432x432="res://icon_back.png"

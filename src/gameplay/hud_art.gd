@@ -18,6 +18,7 @@ var sight := false
 var spread := 0.0
 var climb := 0.0
 var pulse := 0.0
+var mark := ""
 var foe := -1.0
 var foe_top := 0.0
 static var shade: GradientTexture2D
@@ -182,5 +183,9 @@ func draw_sight() -> void:
 	for box: Rect2 in [Rect2(c.x-gap-7,c.y-1,7,2),Rect2(c.x+gap,c.y-1,7,2),Rect2(c.x-1,c.y-gap-7,2,7),Rect2(c.x-1,c.y+gap,2,7)]:
 		line(self,box)
 	if pulse>0:
+		# Longer strokes for the head, red for a kill.
+		var far: int = {"head":15,"kill":14}.get(mark,11)
+		var ink := ALARM if mark=="kill" else INK
 		for way: Vector2 in [Vector2(1,1),Vector2(-1,1),Vector2(1,-1),Vector2(-1,-1)]:
-			draw_line(c+way*5,c+way*11,Color(INK,minf(1,.3+pulse)),2)
+			draw_line(c+way*5,c+way*far,Color(SHADOW,minf(.6,pulse)),4)
+			draw_line(c+way*5,c+way*far,Color(ink,minf(1,.3+pulse)),2)

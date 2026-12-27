@@ -96,6 +96,7 @@ func enter(id: String) -> void:
 
 
 func hurt(remaining: int) -> void:
+	HitReact.play(actor,game,remaining,actor.has_meta("rag") or bulk>0)
 	if remaining<=0:
 		enter("dead")
 	elif spec.archetype=="ghoul":

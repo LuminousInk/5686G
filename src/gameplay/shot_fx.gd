@@ -10,7 +10,7 @@ static var spray: ImageTexture
 var ribbon := MeshInstance3D.new()
 var paint := ShaderMaterial.new()
 var bounce := OmniLight3D.new()
-var burst := MeshInstance3D.new()
+var burst: MeshInstance3D
 var chips := CPUParticles3D.new()
 var flare: MeshInstance3D
 var flash: OmniLight3D

@@ -1,0 +1,116 @@
+{
+  "tuning": {
+    "recoil": 1.0,
+    "climb": 1.0,
+    "roll": 1.0,
+    "sway": 1.0,
+    "bob": 1.0,
+    "trauma": 1.0,
+    "ads_fov": 54.0,
+    "ads_speed": 15.0,
+    "bloom": 1.0,
+    "flinch": 1.0,
+    "sfx_gain": 0.0,
+    "pitch_jitter": 0.06
+  },
+  "weapons": {
+    "ember": {
+      "kick": 1.0,
+      "snap": 1.0,
+      "roll": 1.0,
+      "spread": 1.0,
+      "trauma": 0.1,
+      "speed": 150,
+      "tracer": "ff5a3c",
+      "voice": 1.0
+    },
+    "rattler": {
+      "kick": 0.9,
+      "snap": 0.85,
+      "roll": 1.35,
+      "spread": 1.25,
+      "trauma": 0.11,
+      "speed": 160,
+      "tracer": "ffb45a",
+      "voice": 0.96
+    },
+    "sundog": {
+      "kick": 1.2,
+      "snap": 1.15,
+      "roll": 0.9,
+      "spread": 0.9,
+      "trauma": 0.14,
+      "speed": 145,
+      "tracer": "ffd070",
+      "voice": 0.88
+    },
+    "arcwell": {
+      "kick": 1.1,
+      "snap": 1.0,
+      "roll": 0.8,
+      "spread": 0.8,
+      "trauma": 0.14,
+      "speed": 180,
+      "tracer": "7ce6ff",
+      "voice": 1.08
+    },
+    "zenith": {
+      "kick": 1.45,
+      "snap": 1.4,
+      "roll": 1.1,
+      "spread": 1.1,
+      "trauma": 0.19,
+      "speed": 135,
+      "tracer": "ff8a3c",
+      "voice": 0.76
+    }
+  },
+  "surfaces": {
+    "metal": [
+      "locomotive",
+      "boiler",
+      "turntable",
+      "rail",
+      "track",
+      "crane",
+      "truck",
+      "vehicle",
+      "terminal",
+      "turret",
+      "generator",
+      "gate",
+      "boxcar",
+      "car",
+      "tank",
+      "drum",
+      "humvee",
+      "radar",
+      "corrugated",
+      "locker",
+      "shed",
+      "metal",
+      "vault_door",
+      "pump",
+      "light"
+    ],
+    "wood": [
+      "cot",
+      "wood",
+      "barricade",
+      "bench",
+      "oak",
+      "crate",
+      "pallet",
+      "hall"
+    ],
+    "dirt": [
+      "depotyard",
+      "ground",
+      "terrain",
+      "escarpment",
+      "caliche",
+      "sand",
+      "well"
+    ]
+  }
+}

@@ -35,7 +35,7 @@ func cue(id: String) -> void:
 var emitters := {}
 
 
-func spatial(id: String, point: Vector3) -> void:
+func spatial(id: String, point: Vector3, pitch := 1.0) -> void:
 	if not slots.has(id):
 		return
 	counts[id] = counts.get(id,0)+1
@@ -59,6 +59,7 @@ func spatial(id: String, point: Vector3) -> void:
 	var emitter: SpatialAudio3D = emitters[id]
 	emitter.global_position = point
 	if emitter.stream:
+		emitter.pitch_scale = pitch*Feel.jitter()
 		emitter.do_play()
 
 

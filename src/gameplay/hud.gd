@@ -102,11 +102,12 @@ func update_info(game) -> void:
 		labels.prompt.position.y = roundf(game.yard.bar.box.position.y-20*unit-deep)
 	# Aimed, the irons do the pointing.
 	art.sight = clear and (game.car.guns.armed() if driving else game.armory.view.aim<.55 or not game.armory.view.sighted)
-	art.spread = game.car.guns.kick*9+5 if driving else game.armory.kick*110+(0.0 if game.armory.aiming else 3.0)
+	art.spread = game.car.guns.kick*9+5 if driving else 3+tan(game.armory.spread())/tan(deg_to_rad(game.player.camera.fov*.5))*size.y*.5
 	# The next shot leaves where recoil points it. Show that honestly.
 	var lens := tan(deg_to_rad(game.player.camera.fov*.5))
 	art.climb = tan(game.armory.kick*.22)/lens*size.y*.5
-	art.pulse = game.hit/9.0
+	art.pulse = game.hit/9.0 if driving else game.armory.mark_left/.26
+	art.mark = "" if driving else game.armory.mark
 	art.queue_redraw()
 
 

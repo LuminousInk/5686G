@@ -18,7 +18,7 @@ static func run(game, check: Callable) -> void:
 	check.call(game.targets.is_empty(),"dummy defeated")
 	check.call(game.reload_weapon() and game.rounds==12 and game.bag.count("ammo")==20,"reload from reserve")
 	var showing: bool = game.armory.view.reload_left>0
-	game.armory.view.fire(Vector3(4,1,12),false)
+	game.armory.view.fire(Vector3(4,1,12),false,Feel.guns[game.weapon.id])
 	check.call(showing and game.armory.view.reload_left==0 and game.rounds==12,"a shot cuts the reload pose without touching ammo")
 	game.damage(32)
 	check.call(game.hp==68 and game.heal() and game.hp==93 and game.bag.count("food")==1,"food recovery")

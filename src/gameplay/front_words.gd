@@ -2,18 +2,28 @@ class_name FrontWords
 extends RefCounted
 
 # What the title, death and end pages say. A line that starts "Key) " is a choice.
-const HEADS := {"title":"FALLOUT: LONE STAR","dead":"YOU DIED","won":"THE YARD HOLDS"}
+const HEADS := {"title":"FALLOUT: LONE STAR","dead":"YOU DIED","won":"THE YARD HOLDS","credits":"CREDITS"}
+# Licences ask for these wherever the game goes, so they are inside it and not only in a file beside it.
+const CREDITS := ["Fan-made. Not affiliated with or endorsed by Bethesda.",
+	"Tyrant: from Unvanquished, by Daniel \"DandoomBuggy\" McCarthy,","Vlad \"gavlig\" Gapchych and Gregstein. Converted and resized.",
+	"CC BY-SA 4.0, and so is our version: share it the same way.","creativecommons.org/licenses/by-sa/4.0",
+	"Laser rifle: AER9 by Sergey Khanin, adapted. CC BY 4.0","creativecommons.org/licenses/by/4.0",
+	"Hands: Handcraft by kevintngo, MIT","People: over MakeHuman CC0 work by MRT, Cortu, culturalibre","Laser sound: Lentikula, CC0. Font: Share Tech Mono, OFL 1.1",
+	"Godot Engine, LimboAI and Terrain3D, MIT","","Enter) Back"]
 
 
 static func lines(front) -> Array:
 	var list := []
+	if front.state=="credits":
+		return CREDITS
 	match front.state:
 		"title":
-			list = ["Fan-made beta. Hold the rail yard for five waves.","",
+			list = ["Fan-made beta. Hold the rail yard for six waves.","",
 				"WASD  Move      Mouse  Look      Shift  Sprint","Left click  Fire      Right click  Aim      R  Reload","V  Start a wave      E  Interact      Tab  Field Pad","",
 				"Enter) Start"]
 			if front.saved_game():
 				list.append("C) Continue")
+			list.append("K) Credits")
 		"dead": list = ["Wave %d got through." % (front.game.yard.defense.completed+1),"","Enter) Try again"]
 		"won": list = ["That is the end of the beta. Thanks for playing.","","Enter) Stay in the yard"]
 	list.append("Q) Quit")

@@ -106,15 +106,20 @@ func take(event: InputEvent) -> bool:
 		KEY_ENTER,KEY_KP_ENTER,KEY_SPACE:
 			if state=="dead":
 				retry()
-			if state!="falling":
+			if state=="credits":
+				show_state("title")
+			elif state!="falling":
 				show_state("")
 		KEY_C:
 			if state=="title" and saved_game() and game.saves.load_game():
 				cleared = game.yard.defense.completed
 				last_hp = game.hp
 				show_state("")
+		KEY_K:
+			if state=="title":
+				show_state("credits")
 		KEY_Q:
-			if state!="falling":
+			if state not in ["falling","credits"]:
 				leave()
 	return true
 

@@ -156,6 +156,10 @@ The people need Blender 4.5 with the MPFB 2 extension and the CC0 MakeHuman pack
 
 `tools/fps_demo.gd` plays the yard, a fight, the wrist computer and Ticket through real input events. Record it with `xvfb-run godot --path src --resolution 1280x720 --fixed-fps 30 --write-movie clip.avi -s "$PWD/tools/fps_demo.gd"`.
 
+### Gun feel
+
+`content/weapons/feel.json` sets kick, roll, spread, shake, tracer and pitch for each weapon. The first shot standing still is exact, then the reticle opens with fire and movement. Rounds, smoke, impact dust, holes and brass come from one reused pool. A head hit has its own mark and sound but no extra damage.
+
 ### Progression and conversations
 
 Kills pay 20 XP, resolving the pilot light pays 80, and surveying the east exit pays 40 once. Every 100 XP adds a level and three maximum HP. Even levels grant one perk point. In the Field Pad, press E twice for Perks, browse with the arrows and unlock with Enter. Lead Slinger adds three gun damage and opens tactical advice from Ticket and the Dealer at (−12, −13). Ask Ticket about the barricades to enter the advice branch.

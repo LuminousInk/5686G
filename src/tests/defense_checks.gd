@@ -2,6 +2,19 @@ extends RefCounted
 
 
 static func run(game, check: Callable) -> void:
+	# Actual actor spawn accepts a valid optional scene path, but empty geometry
+	# must preserve the ordinary visible actor instead of an invisible target.
+	var empty: CharacterBody3D = game.spawn_enemy("ghoul",Vector3(0,0,40),"res://tests/fixtures/empty_enemy_visual.tscn")
+	var visual := empty.get_node("VisualRoot")
+	var has_mesh := false
+	for part in visual.find_children("*","MeshInstance3D",true,false):
+		has_mesh = has_mesh or (part.mesh != null and part.mesh.get_surface_count()>0)
+	var collision := empty.get_child(0) as CollisionShape3D
+	check.call(game.targets.has(empty) and empty.get_meta("hp")==int(game.enemies.ghoul.max_hp)
+		and has_mesh and empty.has_meta("rag") and collision.shape is CapsuleShape3D,
+		"Gate 4 | empty optional enemy visual preserves ordinary fallback")
+	game.targets.erase(empty)
+	empty.queue_free()
 	var yard = game.yard
 	var wave = yard.defense
 	var p: FPSController = game.player

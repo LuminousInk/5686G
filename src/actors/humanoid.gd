@@ -61,11 +61,24 @@ static func animate(root: Node, action: String, again := false, pace := 1.0) -> 
 			return
 
 
+# Optional scenes without actual mesh geometry must not create invisible enemies.
+static func has_actor_mesh(model: Node3D) -> bool:
+	if model is MeshInstance3D and model.mesh and model.mesh.get_surface_count()>0:
+		return true
+	for instance in model.find_children("*","MeshInstance3D",true,false):
+		if instance.mesh and instance.mesh.get_surface_count()>0:
+			return true
+	return false
+
+
 static func setup(body: CharacterBody3D, spec: Dictionary, path: String) -> void:
 	var visual := Visuals.pivot(body,"VisualRoot")
 	visual.rotation.y = PI
 	visual.set_meta("profile",SkeletonProfileHumanoid.new())
 	var model := Visuals.mount(visual,spec if path.is_empty() else {"mesh_path":path})
+	if model and not has_actor_mesh(model):
+		model.free()
+		model = null
 	if not model:
 		if spec.archetype=="bot":
 			var mesh := MeshInstance3D.new()

@@ -131,14 +131,15 @@ func reset() -> void:
 	place_reload(0,1)
 
 
-func fire(finish: Vector3, soft: bool) -> void:
+func fire(finish: Vector3, soft: bool, feel: Dictionary) -> void:
 	reload_left = 0
 	swap_left = 0
 	calm = .45
-	push_speed = 1.7 if soft else 2.7
-	twist = randf_range(-.05,.05)
-	# Draw the already accepted shot; the hit was resolved before this call.
-	shot.fire(on_screen(muzzle.global_position),finish,laser)
+	push_speed = (1.7 if soft else 2.7)*feel.kick*Feel.live.recoil
+	twist = randf_range(-.05,.05)*feel.roll*Feel.live.roll
+	# Draw the already accepted shot; the hit was resolved before this call. Bullets are drawn by the pool.
+	if laser:
+		shot.fire(on_screen(muzzle.global_position),finish,true)
 
 
 func begin_reload(taken := 0) -> void:
