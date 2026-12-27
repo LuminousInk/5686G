@@ -74,8 +74,9 @@ func equip(index: int) -> bool:
 		child.free()
 	var root := Visuals.pivot(view,"VisualRoot")
 	if not Visuals.mount(root,game.weapon,["MuzzlePoint"]):
-		game.yard.block(root,Vector3(.065,.08,.35+index*.05),Vector3.ZERO,Color("483f36"))
-		game.yard.block(root,Vector3(.05,.08,.08),Vector3(0,-.075,.09),Color("90593c"))
+		if not OS.has_feature("android") and not "--touch-controls" in OS.get_cmdline_user_args():
+			game.yard.block(root,Vector3(.065,.08,.35+index*.05),Vector3.ZERO,Color("483f36"))
+			game.yard.block(root,Vector3(.05,.08,.08),Vector3(0,-.075,.09),Color("90593c"))
 		Visuals.pivot(root,"MuzzlePoint",Vector3(0,0,-.2-index*.025))
 	muzzle = root.find_child("MuzzlePoint",true,false)
 	flash = OmniLight3D.new()

@@ -3,6 +3,8 @@ config_version=5
 [application]
 config/name="Lone Star Friends Beta"
 config/icon="res://archive/ui/lone_star.svg"
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.086, 0.075, 0.047, 1)
 config/use_custom_user_dir=true
 config/custom_user_dir_name="LoneStarFriendsBeta"
 run/main_scene="res://main.tscn"

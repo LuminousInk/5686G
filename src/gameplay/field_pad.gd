@@ -81,7 +81,7 @@ func open(index: int) -> void:
 		1:
 			for id in InventoryState.RESOURCES:
 				lines.append("%s %s      %d" % [">" if id==InventoryState.RESOURCES[selected_resource] else "",id.capitalize(),game.bag.count(id)])
-			lines.append("Up / Down    Select      R    Drop one at POI")
+			lines.append("Select a resource to drop one at this location.")
 		2:
 			var stats = game.progress
 			lines.append("Level %d    •    %d XP    •    %d points" % [stats.level(),stats.xp,stats.points()])
@@ -92,7 +92,7 @@ func open(index: int) -> void:
 					break
 				var perk: Dictionary = stats.catalog[ids[i]]
 				lines.append("%s %s     Lv %d    %s +%d   %s" % [">" if i==cursor else "",perk.name,perk.level,perk.effect.capitalize(),perk.amount,"Owned" if ids[i] in stats.perks else ""])
-			lines.append("Up / Down   Browse     Enter   Unlock")
+			lines.append("Browse perks and unlock with Select.")
 		3:
 			lines.append("No. 6   /   "+str(game.ticket.quest.stage).capitalize())
 			lines.append(game.hud.objective(game).replace("OBJECTIVE  ·  ",""))
@@ -101,8 +101,8 @@ func open(index: int) -> void:
 			lines.append("Performance    70%" if game.get_parent().garden.quality else "Native    100%")
 			lines.append("Vulkan Mobile   /   30 FPS target")
 	if tab<2:
-		lines.append("X   Scrap junk      H   Eat      J   Drink")
-	lines.append("\nQ / E    Change tab       Tab    Close")
+		lines.append("Scrap collected junk, eat food, or drink water.")
+	lines.append("\nUse the touch buttons below.")
 	game.modal = "\n".join(lines)
 
 

@@ -45,6 +45,9 @@ func run() -> void:
 	player.rotation.y=0
 	player.camera.rotation.x=-.36
 	await frame()
+	if not shot("02-mobile-ticket-human"):
+		quit(5)
+		return
 	if game.focus()!="Talk to Ticket" or not await tap("interact") or not shot("02-mobile-dialogue"):
 		quit(3)
 		return

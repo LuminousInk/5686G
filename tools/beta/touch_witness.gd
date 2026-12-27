@@ -50,7 +50,7 @@ func run() -> void:
 		quit(1)
 		return
 	await frame(10)
-	check(touch.enabled and touch.mode=="walk" and touch.buttons.size()>=9,"touch overlay active, on-foot buttons")
+	check(touch.enabled and touch.mode=="walk" and touch.buttons.size()==8,"touch overlay active, on-foot buttons")
 	var first: Vector3=player.position
 	var rot: float=player.rotation.y
 	var pos: Vector2=touch.stick_center+Vector2(0,-32)
@@ -69,6 +69,11 @@ func run() -> void:
 	check(game.armory.aiming,"aim touches actual armory")
 	press(3,aim_point,false)
 	check(not game.armory.aiming,"aim release")
+	var loaded: int=game.rounds
+	await tap("fire")
+	check(game.rounds==loaded-1,"actual shot from touch Fire")
+	await tap("reload")
+	check(game.rounds==loaded,"actual touch reload")
 	var gun: String=game.weapon.id
 	await tap("weapon")
 	check(game.weapon.id!=gun,"weapon cycle")
@@ -82,6 +87,16 @@ func run() -> void:
 	check(paused and touch.mode=="pause","pause touch")
 	await tap("resume")
 	check(not paused and touch.mode=="walk","resume touch")
+	await tap("pause")
+	await tap("build")
+	check(not paused and touch.mode=="build" and game.yard.selected>=0,"build accessible from touch menu")
+	await tap("close")
+	check(touch.mode=="walk" and game.yard.selected<0,"build cancel touch")
+	await tap("pause")
+	await tap("openatlas")
+	check(touch.mode=="atlas" and game.corridor.atlas.visible,"atlas accessible from menu")
+	await tap("close")
+	check(touch.mode=="walk" and not game.corridor.atlas.visible,"atlas closes")
 	# Exact source test pose. Actual contextual ray and touch Use must advance.
 	player.position=Vector3(-8,.003,-15)
 	player.rotation.y=0

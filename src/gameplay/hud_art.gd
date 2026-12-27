@@ -19,6 +19,7 @@ var climb := 0.0
 var pulse := 0.0
 var foe := -1.0
 var tag := 30.0
+var stats_visible := true
 
 
 static func font() -> Font:
@@ -48,6 +49,7 @@ static func ticks(on: CanvasItem, box: Rect2, value: float, mirrored := false) -
 
 
 func _draw() -> void:
+	if not stats_visible: return
 	var gap := 30.0
 	ticks(self,Rect2(left.position.x+gap,left.position.y,left.size.x-gap,11),health)
 	line(self,Rect2(left.position.x,left.position.y+17,left.size.x,2))

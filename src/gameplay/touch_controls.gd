@@ -24,6 +24,7 @@ var map_pointer := Vector2.ZERO
 var mode := ""
 var buttons: Array[Dictionary] = []
 var fingers: Dictionary = {}
+var button_style: StyleBoxFlat
 const INK := Color("ffb642")
 const BG := Color("19150eaa")
 
@@ -112,21 +113,21 @@ func layout() -> void:
 	if not is_instance_valid(overlay): return
 	var s := overlay.size
 	if mode in ["walk","drive","build"]:
-		stick_center = Vector2(65.0,s.y-170.0)
+		stick_center = Vector2(82.0,s.y-211.0)
 		var rows: Array
 		match mode:
-			"walk": rows = [["fire","Fire"],["aim","Aim"],["reload","Reload"],["jump","Jump"],["interact","Use"],["pad","Pad"],["build","Build"],["weapon","Next gun"],["heal","Heal"],["atlas","Atlas"],["pause","Menu"]]
+			"walk": rows = [["fire","Fire"],["aim","Aim"],["reload","Reload"],["jump","Jump"],["interact","Use"],["pad","Pad"],["weapon","Next gun"],["pause","Menu"]]
 			"drive": rows = [["roof","Roof"],["hood","Hood"],["interact","Exit"],["camera","Camera"],["pause","Menu"],["atlas","Atlas"]]
 			_: rows = [["fire","Place"],["nextpiece","Next"],["jump","Jump"],["close","Cancel"],["overview","Yard"],["wire","Wire"],["pause","Menu"]]
-		var bw := minf(80.0,(s.x-132.0)/2.0)
+		var bw := minf(105.0,(s.x-172.0)/2.0)
 		for i in range(rows.size()):
-			add_button(rows[i][0],rows[i][1],Rect2(s.x-8.0-(2-i%2)*(bw+5.0),s.y-115.0-(ceili(float(rows.size())/2.0)-int(i/2))*48.0,bw,44.0))
+			add_button(rows[i][0],rows[i][1],Rect2(s.x-8.0-(2-i%2)*(bw+5.0),s.y-110.0-(ceili(float(rows.size())/2.0)-int(i/2))*61.0,bw,56.0))
 		# Menu opens Atlas/Save/Load via existing routes; no extra world action.
 		return
 	if mode == "atlas":
 		panel_buttons([["zoomin","+"],["zoomout","−"],["travel","Travel"],["close","Close"]])
 	elif mode == "pause":
-		panel_buttons([["resume","Resume"],["save","Save"],["load","Load"],["openatlas","Atlas"]])
+		panel_buttons([["resume","Resume"],["save","Save"],["load","Load"],["openatlas","Atlas"],["build","Build"],["heal","Heal"],["overview","Yard"]])
 	elif mode == "pad":
 		var entries := [["prev","Prev tab"],["next","Next tab"],["close","Close"]]
 		if game.pad.tab in [1,2]:
@@ -174,16 +175,21 @@ func paint(canvas: Control) -> void:
 	var font := ThemeDB.fallback_font
 	for b in buttons:
 		var rect: Rect2 = b.rect
-		canvas.draw_rect(rect,BG,true)
-		canvas.draw_rect(rect,INK,false,1.5)
-		var pts := 14
+		if button_style==null:
+			button_style = StyleBoxFlat.new()
+			button_style.bg_color = Color("17130dac")
+			button_style.border_color = INK
+			button_style.set_border_width_all(2)
+			button_style.set_corner_radius_all(7)
+		canvas.draw_style_box(button_style,rect)
+		var pts := 17
 		while pts>11 and font.get_string_size(b.caption,HORIZONTAL_ALIGNMENT_LEFT,-1,pts).x>rect.size.x-5:
 			pts -= 1
 		canvas.draw_string(font,rect.position+Vector2(0,rect.size.y*.68),b.caption,HORIZONTAL_ALIGNMENT_CENTER,rect.size.x,pts,INK)
 	if mode in ["walk","drive","build"]:
-		canvas.draw_circle(stick_center,48.0,BG)
-		canvas.draw_arc(stick_center,48.0,0.0,TAU,48,INK,2.0,true)
-		canvas.draw_circle(stick_center+axis*34.0,15.0,INK)
+		canvas.draw_circle(stick_center,60.0,BG)
+		canvas.draw_arc(stick_center,60.0,0.0,TAU,48,INK,2.0,true)
+		canvas.draw_circle(stick_center+axis*42.0,17.0,INK)
 
 func key(code: int) -> void:
 	var event := InputEventKey.new()
@@ -210,8 +216,13 @@ func action(id: String, index: int) -> void:
 				if game.armory.weapons[i].id==game.weapon.id:
 					key(KEY_1+posmod(i+1,game.armory.weapons.size()))
 					break
-		"heal": key(KEY_H)
+		"heal":
+			if mode=="pause": key(KEY_ESCAPE)
+			key(KEY_H)
 		"wire": key(KEY_Y)
+		"build","overview":
+			if mode=="pause": key(KEY_ESCAPE)
+			key(KEY_B if id=="build" else KEY_M)
 		"roof": roof_held = true
 		"hood": hood_held = true
 		"nextpiece": key(KEY_1+posmod(game.yard.selected+1,6))
@@ -244,9 +255,9 @@ func _input(event: InputEvent) -> void:
 				map_pointer = point
 				mouse_event(MOUSE_BUTTON_LEFT,true,point)
 			elif mode in ["walk","drive","build"]:
-				if stick_owner < 0 and point.distance_to(stick_center)<=65:
+				if stick_owner < 0 and point.distance_to(stick_center)<=76:
 					stick_owner = index
-					axis = ((point-stick_center)/48.0).limit_length()
+					axis = ((point-stick_center)/60.0).limit_length()
 				elif look_owner < 0 and point.x>overlay.size.x*.35 and mode!="drive":
 					look_owner = index
 		else:
@@ -259,7 +270,7 @@ func _input(event: InputEvent) -> void:
 			fingers.erase(index)
 	elif event is InputEventScreenDrag:
 		if index==stick_owner:
-			axis=((point-stick_center)/48.0).limit_length()
+			axis=((point-stick_center)/60.0).limit_length()
 			if axis.length()<.12: axis=Vector2.ZERO
 		elif index==look_owner and mode in ["walk","build"]:
 			game.player.look(event.relative*.002)

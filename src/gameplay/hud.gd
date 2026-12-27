@@ -61,6 +61,7 @@ func update_info(game) -> void:
 		modal = "LONE STAR   /   PAUSED\n\nWASD Move      Mouse Look\nShift Sprint      Space Jump\nLMB Shoot      RMB Aim      R Reload\nE Interact      Tab Field Pad      N Atlas\n1–5 Weapons      B Build      F5 / F9 Save / Load\n\nESC  Resume"
 		if mobile: modal = "LONE STAR   /   PAUSED\n\nMove with the stick. Drag to look.\nUse the action buttons to explore and fight."
 	var clear := modal.is_empty()
+	art.stats_visible = clear or not mobile
 	learned = learned or game.pad.tab>=0
 	art.left = Rect2(edge,y,w,50)
 	art.right = Rect2(size.x-edge-w,y,0.0 if building else w,50)
@@ -121,6 +122,9 @@ func update_info(game) -> void:
 	art.spread = game.armory.kick*110+(0.0 if game.armory.aiming else 3.0)
 	art.climb = 0.0
 	art.pulse = game.hit/9.0
+	if mobile and not clear:
+		for id in ["hp","ap","ammo","caps","supplies"]:
+			labels[id].hide()
 	art.queue_redraw()
 
 func objective(game) -> String:
