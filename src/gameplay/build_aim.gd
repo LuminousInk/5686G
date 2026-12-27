@@ -18,6 +18,8 @@ var snapped := false
 var stuck := Vector3.INF
 var problem := ""
 var beat := 0
+# Place is still held down, so a row keeps going as the eye moves along it.
+var pull := false
 
 
 func _init(owner) -> void:
@@ -90,18 +92,29 @@ func socket(id: String, from: Vector3, way: Vector3, far: float) -> bool:
 			if offer[2]>0:
 				var step := rad_to_deg(offer[2])
 				yaw += roundf(wrapf(turn-yaw,-180,180)/step)*step
+			# A row being pulled out stays straight.
+			if pull and BuildBook.RUNS.has(id) and absf(wrapf(turn-yaw,-180,180))>1:
+				continue
 			var score := off+along*.08+maxf(0,along-far-1.2)*.5+absf(wrapf(turn-yaw,-180,180))/180*.6-(GRIP if held else 0.0)
 			var key := spot.snapped(Vector3(.05,.05,.05))
 			if not found.has(key) or score<found[key][0]:
 				found[key] = [score,spot,BuildBook.angle(yaw)]
 	var list := found.values()
 	list.sort_custom(func(a,b): return a[0]<b[0])
+	var full := []
 	for row in list.slice(0,8):
-		if row[1].y>-.02 and not yard.support.clash(id,row[1],row[2]) and yard.support.held(id,row[1],row[2]):
+		if row[1].y>-.02 and not yard.support.clash(id,row[1],row[2]) and (BuildKits.has(id) or yard.support.held(id,row[1],row[2])):
+			# A plan needs a lot of room, so look past spots that cannot take it.
+			if BuildKits.has(id) and yard.site(id,row[1],false,row[2]):
+				full = row if full.is_empty() else full
+				continue
 			at = row[1]
 			angle = row[2]
 			return true
-	return false
+	if full:
+		at = full[1]
+		angle = full[2]
+	return not full.is_empty()
 
 
 # Straight down from the aimed point to the ground or a deck.

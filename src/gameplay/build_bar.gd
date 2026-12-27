@@ -62,22 +62,22 @@ func place() -> void:
 		share = .42
 	if not placing and not narrow:
 		wide = minf(wide,620*u)
-	var tall := (222 if narrow else (190 if placing else 140) if big else 176 if stacked and placing else 146)*u
-	box = Rect2(left,size.y-(346*u if narrow else tall+12*u),wide,tall)
+	var tall := (250 if narrow else (218 if placing else 168) if big else 200 if stacked and placing else 170)*u
+	box = Rect2(left,size.y-(374*u if narrow else tall+12*u),wide,tall)
 	var head := (56 if big else 24)*u
 	strip = Rect2(box.position+Vector2(0,head+6*u),Vector2(wide*share,(100 if big else 70)*u))
-	column = Rect2(box.position,Vector2(wide,box.size.y-20*u))
+	column = Rect2(box.position,Vector2(wide,box.size.y-46*u))
 	if narrow:
-		column = Rect2(Vector2(left,strip.end.y+2*u),Vector2(wide,box.end.y-strip.end.y-22*u))
+		column = Rect2(Vector2(left,strip.end.y+2*u),Vector2(wide,box.end.y-strip.end.y-50*u))
 	elif placing:
 		var down := head+8*u if stacked else 0.0
-		column = Rect2(strip.end.x+26*u,box.position.y+down,box.end.x-strip.end.x-26*u,box.size.y-down)
+		column = Rect2(strip.end.x+26*u,box.position.y+down,box.end.x-strip.end.x-26*u,box.size.y-down-34*u)
 	tabs.clear()
 	if not placing and not narrow:
 		return
 	var x := left
 	for i in BuildBook.GROUPS.size():
-		var span := (wide if stacked else strip.size.x)/4 if big else BuildFacts.wide(title(i),lettering())
+		var span := (wide if stacked else strip.size.x)/BuildBook.GROUPS.size() if big else BuildFacts.wide(title(i),lettering())
 		tabs.append(Rect2(x,box.position.y,span,head))
 		x += span+(0 if big else 14 if narrow else 30)*u
 
@@ -103,15 +103,21 @@ func _draw() -> void:
 	if tabs:
 		pieces(u)
 	facts.draw(column)
-	# Settlement size, as fine ticks along the foot of the bar.
-	var used: int = yard.placed.size()
-	var share := float(used)/BuildBook.LIMIT
+	# How the settlement is doing, along the foot of the bar.
 	var points := roundi(BuildFacts.type()[2]*u)
-	var text := "SIZE %d/%d" % [used,BuildBook.LIMIT]
-	var foot := Rect2(strip.position.x,box.end.y-9*u,maxf(40*u,minf(strip.size.x-BuildFacts.wide(text,points)-16*u,420*u)),6*u)
-	draw_rect(foot,Color(HudArt.INK,.22))
-	draw_rect(Rect2(foot.position,Vector2(foot.size.x*minf(1,share),foot.size.y)),HudArt.ALARM if share>=1 else HudArt.INK)
-	HudArt.write(self,foot.position+Vector2(foot.size.x+8*u,8*u),text,points,.85)
+	var parts := BuildFacts.status(yard)
+	var gap := 22*u
+	var span := -gap
+	for part in parts:
+		span += BuildFacts.wide(part[0],points)+gap
+	points = roundi(points*minf(1,box.size.x/span))
+	var x := box.position.x
+	HudArt.line(self,Rect2(x,box.end.y-(27 if Front.touch else 22)*u,box.size.x,u),.3)
+	for part in parts:
+		HudArt.write(self,Vector2(x,box.end.y-3*u),part[0],points,1.0 if part[1] else .8)
+		if part[1]:
+			HudArt.line(self,Rect2(x,box.end.y,BuildFacts.wide(part[0],points),2*u))
+		x += BuildFacts.wide(part[0],points)+gap*minf(1,box.size.x/span)
 
 
 func pieces(u: float) -> void:
@@ -161,7 +167,7 @@ func glyph(id: String, foot: Vector2, tall: float, fade: float) -> void:
 	var start := foot-Vector2(span.z*.35*.5*k,0)
 	if id=="gate_door":
 		start.x -= span.x*.5*k
-	for part in BuildBook.parts(id):
+	for part in looks(id):
 		var c: Vector3 = part[0]
 		var h: Vector3 = part[1]*.5
 		var at := func(x: float,y: float,z: float) -> Vector2: return start+Vector2(c.x+x*h.x-(c.z+z*h.z)*.35,-(c.y+y*h.y)+(c.z+z*h.z)*.3)*k
@@ -174,6 +180,19 @@ func glyph(id: String, foot: Vector2, tall: float, fade: float) -> void:
 				draw_colored_polygon(points,Color(HudArt.INK,face[1]*fade))
 			points.append(points[0])
 			draw_polyline(points,Color(HudArt.INK,.8*fade),maxf(1,1.1*unit()))
+
+
+# A plan shows all its pieces, the farthest first.
+func looks(id: String) -> Array:
+	if not BuildKits.has(id):
+		return BuildBook.parts(id)
+	var list := []
+	for row in BuildKits.rows(id,Vector3.ZERO,0):
+		for part in BuildBook.parts(row[0]):
+			var basis := Basis(Vector3.UP,deg_to_rad(row[2]))
+			list.append([row[1]+basis*part[0],(basis*part[1]).abs()])
+	list.sort_custom(func(a,b): return a[0].z-a[0].x*.2+a[0].y*.1<b[0].z-b[0].x*.2+b[0].y*.1)
+	return list
 
 
 func missing(id: String) -> Dictionary:

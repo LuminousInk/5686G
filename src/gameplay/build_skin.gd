@@ -35,6 +35,12 @@ static func quilt(id: String, at: Vector3) -> String:
 
 # Without a place it is the piece in hand: one plain model with no stand-ins.
 func dress(visual: Node3D, id: String, at := Vector3.INF) -> void:
+	if BuildKits.has(id):
+		for row in BuildKits.rows(id,Vector3.ZERO,0):
+			var part := Visuals.pivot(visual,"Part",row[1])
+			part.rotation.y = deg_to_rad(row[2])
+			dress(part,row[0])
+		return
 	var turret := id == "auto_turret"
 	var pivots := ["YawPivot","PitchPivot"] if turret else []
 	var look := quilt(id,at)

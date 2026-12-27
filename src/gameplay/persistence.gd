@@ -111,10 +111,10 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 	if doc.wave_completed>defense.waves.size():
 		return false
 	for row in doc.buildings:
-		if not yard.specs.has(row.building_id) or row.hp>yard.specs[row.building_id].max_hp:
+		if not yard.specs.has(row.building_id) or BuildKits.has(row.building_id) or row.hp>yard.specs[row.building_id].max_hp:
 			return false
 	for id in state.stock:
-		if not yard.specs.has(id) or state.stock[id].max()>yard.specs[id].max_hp:
+		if not yard.specs.has(id) or BuildKits.has(id) or state.stock[id].max()>yard.specs[id].max_hp:
 			return false
 	if not yard.grid.valid(state.wires,doc.buildings):
 		return false

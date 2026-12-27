@@ -2,10 +2,11 @@ extends "res://gameplay/build_aim.gd"
 
 # The tool in hand: place, edit or wire. Reads the build keys.
 const TOOLS := {KEY_Q:"left",KEY_E:"right",KEY_LEFT:"prev",KEY_RIGHT:"next",KEY_UP:"group_up",KEY_DOWN:"group_down",KEY_5:"edit",KEY_T:"snap",
-	KEY_R:"move",KEY_C:"store",KEY_X:"scrap",KEY_F:"repair",KEY_Z:"undo",KEY_Y:"wire",KEY_PAGEUP:"far",KEY_PAGEDOWN:"near",KEY_ENTER:"act"}
+	KEY_R:"move",KEY_C:"store",KEY_X:"scrap",KEY_F:"repair",KEY_Z:"undo",KEY_Y:"wire",KEY_PAGEUP:"far",KEY_PAGEDOWN:"near",KEY_ENTER:"act",KEY_G:"mend"}
 var tool := "place"
 var target := Vector3.INF
 var burden := 0
+var rest := 0
 
 
 func pick(id: String, fresh := false) -> void:
@@ -19,6 +20,7 @@ func pick(id: String, fresh := false) -> void:
 
 func set_tool(next: String) -> void:
 	tool = next
+	pull = false
 	target = Vector3.INF
 	beat = 0
 	yard.grid.selected = Vector3.INF
@@ -93,11 +95,17 @@ func update(commit := false) -> bool:
 		if commit:
 			yard.feel.refuse("Aim at ground")
 		return false
-	yard.ghost.aim(at if snapped else flow,angle,problem.is_empty())
+	# A plan that would close around the player only fills the view, so ask for room instead.
+	if BuildKits.has(id) and surrounds(id):
+		problem = "Step back to fit it"
+		yard.ghost.hide()
+	else:
+		yard.ghost.aim(at if snapped else flow,angle,problem.is_empty())
 	yard.hint = problem if problem else ("Click to place" if not carried() else "Click to set down")
 	if problem.is_empty() and yard.defense.on_lane(at):
 		yard.hint += "\nOn an attack lane"
-	if not commit:
+	rest = maxi(0,rest-1)
+	if not commit and not (pull and rest==0 and snapped and problem.is_empty() and not carried() and not BuildKits.has(id) and crosses(id)):
 		return false
 	if problem:
 		yard.feel.refuse(problem)
@@ -113,7 +121,30 @@ func update(commit := false) -> bool:
 		return true
 	var done: bool = yard.place(id,at,angle)
 	stuck = Vector3.INF
+	rest = 6
+	if done and BuildBook.RUNS.has(id):
+		turn = angle
+	pull = commit or pull
 	return done
+
+
+func surrounds(id: String) -> bool:
+	var local: Vector3 = (game.player.position-at).rotated(Vector3.UP,-deg_to_rad(angle))
+	var size: Vector3 = BuildBook.SIZE[id]
+	return absf(local.x)<size.x*.5+.6 and absf(local.z)<size.z*.5+.6
+
+
+# Is the eye on the very spot this piece would fill, with nothing nearer in the way?
+func crosses(id: String) -> bool:
+	var eye: Camera3D = game.player.camera
+	var into := Transform3D(Basis(Vector3.UP,deg_to_rad(angle)),at).affine_inverse()
+	var size: Vector3 = BuildBook.SIZE[id]
+	var from := into*eye.global_position
+	var hit = AABB(Vector3(-size.x*.5,0,-size.z*.5),size).intersects_segment(from,into*(eye.global_position-eye.global_basis.z*REACH))
+	if hit==null:
+		return false
+	var first: Dictionary = game.ray(eye.global_position,eye.global_position-eye.global_basis.z*REACH,[game.player.get_rid()])
+	return first.is_empty() or eye.global_position.distance_to(first.position)>from.distance_to(hit)-.05
 
 
 func look() -> void:
@@ -137,7 +168,7 @@ func look() -> void:
 func rotate(way: int) -> void:
 	var step := 15.0
 	if snapped:
-		step = 90.0 if current() in BuildBook.DECKS or current()=="stairs" else 180.0
+		step = 90.0 if current() in BuildBook.DECKS or current() in ["stairs","kit_shack"] else 180.0
 	turn = BuildBook.angle(turn+way*step)
 	beat = 0
 	yard.feel.tick()
@@ -160,6 +191,8 @@ func choose(id: String) -> void:
 
 # Returns true when building owns the event.
 func input(event: InputEvent) -> bool:
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and not event.pressed:
+		pull = false
 	if event is InputEventMouseButton and event.pressed:
 		var way: int = {MOUSE_BUTTON_WHEEL_UP:-1,MOUSE_BUTTON_WHEEL_DOWN:1}.get(event.button_index,0)
 		if way and event.shift_pressed:
@@ -178,6 +211,9 @@ func input(event: InputEvent) -> bool:
 	if not (event is InputEventKey and event.pressed) or (event.echo and event.physical_keycode not in [KEY_Q,KEY_E,KEY_LEFT,KEY_RIGHT]):
 		return false
 	var code: int = event.physical_keycode
+	if code==KEY_6:
+		choose(BuildBook.GROUPS[4][1][0])
+		return true
 	if code>=KEY_1 and code<=KEY_4:
 		choose(BuildBook.GROUPS[code-KEY_1][1][0])
 		return true
@@ -199,6 +235,7 @@ func act(what: String) -> void:
 		"far": hold = minf(REACH,hold+.75)
 		"act": yard.preview(true)
 		"undo": yard.edit.undo()
+		"mend": yard.edit.mend()
 		"snap":
 			free = not free
 			beat = 0

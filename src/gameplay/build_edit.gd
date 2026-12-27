@@ -101,6 +101,8 @@ func same(point: Vector3, row: Array) -> bool:
 
 
 func put(id: String, point: Vector3, turn: float) -> bool:
+	if BuildKits.has(id):
+		return BuildKits.put(yard,id,point,turn)
 	var before := record()
 	var health := int(yard.specs[id].max_hp)
 	if stock.has(id):
@@ -206,3 +208,32 @@ func repair(point: Vector3) -> bool:
 	commit(before,"Repaired "+yard.specs[body.get_meta("piece")].name)
 	yard.feel.land(body,true)
 	return true
+
+
+# Every damaged piece, worst first, for as long as the materials last. One undo takes it all back.
+func mend() -> int:
+	var hurt := []
+	for point in yard.placed:
+		var body: StaticBody3D = yard.placed[point]
+		var share: float = float(body.get_meta("hp"))/yard.specs[body.get_meta("piece")].max_hp
+		if share<1:
+			hurt.append([share,point])
+	if hurt.is_empty():
+		yard.feel.refuse("Nothing to repair")
+		return 0
+	hurt.sort_custom(func(a,b): return a[0]<b[0])
+	var before := record()
+	var done := 0
+	for row in hurt:
+		if yard.game.bag.exchange(InventoryState.payment(repair_price(row[1]))):
+			var body: StaticBody3D = yard.placed[row[1]]
+			body.set_meta("hp",int(yard.specs[body.get_meta("piece")].max_hp))
+			yard.feel.puff(body,Vector3.ZERO,BuildBook.SIZE[body.get_meta("piece")])
+			done += 1
+	if done==0:
+		yard.feel.refuse("Insufficient materials")
+		return 0
+	commit(before,"Repaired %d" % done)
+	yard.feel.lift()
+	yard.game.notify("%d repaired%s" % [done,"   ·   %d need more materials" % (hurt.size()-done) if done<hurt.size() else ""])
+	return done

@@ -54,6 +54,7 @@ func release() -> void:
 	stick = -1
 	gaze = -1
 	held.clear()
+	game.yard.hand.pull = false
 	game.armory.aiming = false
 
 
@@ -237,6 +238,8 @@ func lift(finger: int, at := Vector2.INF) -> void:
 		game.yard.bar.lift(at)
 	if held.get(finger,"")=="fire":
 		fire = false
+	if held.get(finger,"")=="act":
+		game.yard.hand.pull = false
 	held.erase(finger)
 	if finger==stick:
 		stick = -1

@@ -102,7 +102,7 @@ func level(id: String, point: Vector3, turn: float) -> bool:
 
 
 func clash(id: String, point: Vector3, turn: float) -> StaticBody3D:
-	var mine := BuildBook.boxes(id,point,turn,-.1 if id in BuildBook.FRAME else -.01)
+	var mine := BuildBook.boxes(id,point,turn,-.1 if id in BuildBook.FRAME or BuildKits.has(id) else -.01)
 	for at in yard.placed:
 		if at==yard.hand.carry or at.distance_squared_to(point)>36:
 			continue

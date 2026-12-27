@@ -76,6 +76,22 @@ func land(body: StaticBody3D, quiet := false) -> void:
 	puff(body,Vector3.ZERO,BuildBook.SIZE[id])
 
 
+# A plan goes up piece by piece, each dropping into place just after the last.
+func raise(bodies: Array) -> void:
+	yard.game.audio.cue("build.snap")
+	play("thunk",[.24,120,52,.4,5.0])
+	for i in bodies.size():
+		var visual: Node3D = bodies[i].get_node("VisualRoot")
+		visual.hide()
+		visual.position.y = .7
+		var tween: Tween = bodies[i].create_tween()
+		tween.tween_interval(.02+i*.05)
+		tween.tween_callback(visual.show)
+		tween.tween_property(visual,"position:y",0.0,.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		if bodies[i].position.y<.02:
+			tween.tween_callback(puff.bind(bodies[i],Vector3.ZERO,BuildBook.SIZE[bodies[i].get_meta("piece")]))
+
+
 func puff(parent: Node3D, at: Vector3, size: Vector3) -> void:
 	var dust := CPUParticles3D.new()
 	dust.position = at+Vector3.UP*.05

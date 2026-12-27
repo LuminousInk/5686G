@@ -7,12 +7,14 @@ const GROUPS := [
 	["Structure",["foundation","floor","wall","wall_window","doorway","gate_door","half_wall","roof","stairs","fence","post"]],
 	["Defence",["barricade","corrugated_wall","auto_turret"]],
 	["Power",["generator","light","pylon"]],
-	["Comforts",["bed","water_pump","campfire","crate_box"]]]
+	["Comforts",["bed","water_pump","campfire","crate_box"]],
+	["Kits",["kit_shack","kit_tower","kit_nest","kit_wall","kit_water"]]]
 const SIZE := {"floor":Vector3(2,.18,2),"foundation":Vector3(2,.6,2),"wall":Vector3(2,2.6,.14),"wall_window":Vector3(2,2.6,.14),
 	"doorway":Vector3(2,2.6,.14),"half_wall":Vector3(2,1.1,.14),"roof":Vector3(2,.18,2),"stairs":Vector3(2,2.6,4),"fence":Vector3(2,1.2,.12),
 	"post":Vector3(.16,2.6,.16),"gate_door":Vector3(1.05,2.1,.07),"barricade":Vector3(.96,1.05,.36),"corrugated_wall":Vector3(.96,2.5,.36),
 	"auto_turret":Vector3(.96,1.25,.78),"generator":Vector3(.96,1.12,.78),"light":Vector3(.5,2.5,.5),"pylon":Vector3(.5,3.4,.5),
-	"water_pump":Vector3(1,1.4,1),"bed":Vector3(1,.6,2),"crate_box":Vector3(1,.8,.7),"campfire":Vector3(.9,.35,.9)}
+	"water_pump":Vector3(1,1.4,1),"bed":Vector3(1,.6,2),"crate_box":Vector3(1,.8,.7),"campfire":Vector3(.9,.35,.9),
+	"kit_shack":Vector3(4,2.96,4),"kit_tower":Vector3(2,4.06,6),"kit_nest":Vector3(3,1.6,3.2),"kit_wall":Vector3(4,2.5,.36),"kit_water":Vector3(3.5,2.5,1)}
 const DECKS := ["floor","foundation","roof"]
 const WALLS := ["wall","wall_window","doorway","half_wall"]
 const FRAME := ["floor","foundation","roof","wall","wall_window","doorway","half_wall","stairs","fence","post","gate_door"]
@@ -45,7 +47,13 @@ static func parts(id: String) -> Array:
 static func offers(host: String, id: String) -> Array:
 	var h: float = SIZE[host].y
 	var list := []
-	if host in DECKS:
+	if id=="kit_shack":
+		# A shack lines up with floors already there.
+		if host=="floor":
+			for way in WAYS:
+				for side in [-1,1]:
+					list.append([way*3+Vector3(way.z,0,-way.x)*side,0.0,PI/2])
+	elif host in DECKS:
 		if id in DECKS:
 			# Foundations level their tops with whatever they join. Other decks share one underside.
 			var y: float = h-SIZE[id].y if "foundation" in [host,id] else 0.0

@@ -2,7 +2,8 @@ extends Node3D
 
 # Placed pieces and the rules for putting them down. BuildHand holds the current tool, BuildEdit changes what stands.
 const IDS := ["barricade","corrugated_wall","auto_turret","generator","light","foundation","floor","wall","wall_window","doorway",
-	"gate_door","half_wall","roof","stairs","fence","post","pylon","water_pump","bed","campfire","crate_box"]
+	"gate_door","half_wall","roof","stairs","fence","post","pylon","water_pump","bed","campfire","crate_box",
+	"kit_shack","kit_tower","kit_nest","kit_wall","kit_water"]
 var game
 var specs := {}
 var placed := {}
@@ -35,6 +36,8 @@ func _ready() -> void:
 	for spec in game.data("buildings/settlement_pieces").buildings:
 		if spec.id in IDS:
 			specs[spec.id] = spec
+	for id in BuildKits.PLANS:
+		specs[id] = BuildKits.spec(id,specs)
 	ghost.yard = self
 	add_child(ghost)
 	defense = preload("res://gameplay/build_defense.gd").new()
@@ -82,7 +85,11 @@ func site(id: String, point: Vector3, restoring := false, turn := 0.0) -> String
 	var other = support.clash(id,point,turn)
 	if other:
 		return "Blocked by "+str(specs[other.get_meta("piece")].name).to_lower()
-	if not support.held(id,point,turn):
+	if BuildKits.has(id):
+		var fault := BuildKits.ground(self,id,point,turn)
+		if fault:
+			return fault
+	elif not support.held(id,point,turn):
 		return "Requires level ground" if point.y<.02 else "Nothing holds it up"
 	var world := obstruction(id,point,turn,restoring)
 	if world:
@@ -94,7 +101,7 @@ func site(id: String, point: Vector3, restoring := false, turn := 0.0) -> String
 
 # The world itself, people and vehicles. Other pieces are compared by their own boxes.
 func obstruction(id: String, point: Vector3, turn: float, restoring := false) -> String:
-	var frame := id in BuildBook.FRAME
+	var frame := id in BuildBook.FRAME or BuildKits.has(id)
 	var excluded: Array[RID] = support.bodies()
 	if restoring:
 		excluded.append(game.player.get_rid())
@@ -114,7 +121,7 @@ func obstruction(id: String, point: Vector3, turn: float, restoring := false) ->
 		query.transform = Transform3D(basis,point+basis*part[0]+Vector3.UP*(low*.5 if id=="foundation" else low))
 		for hit in get_world_3d().direct_space_state.intersect_shape(query,4):
 			if hit.collider!=game.player:
-				return "Obstructed"
+				return "Truck in the way" if hit.collider==game.car else "Someone is in the way" if hit.collider in game.targets else "No room here"
 			if id not in BuildBook.DECKS or step_up(id,point)<0:
 				return "You are in the way"
 	return ""

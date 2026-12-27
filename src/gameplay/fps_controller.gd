@@ -5,6 +5,7 @@ const WALK := 4.5
 const SPRINT := 7.0
 const JUMP := 4.5
 const STEP := 0.35
+const HOME_STEP := 0.62
 const PITCH_LIMIT := deg_to_rad(88)
 var camera := Camera3D.new()
 var direction := Vector2.ZERO
@@ -64,10 +65,13 @@ func _physics_process(delta: float) -> void:
 
 
 func try_step(travel: Vector3) -> void:
-	if travel.is_zero_approx() or not test_move(global_transform, travel):
+	var bump := KinematicCollision3D.new()
+	if travel.is_zero_approx() or not test_move(global_transform, travel, bump):
 		return
+	# A house foundation is a tall step, but nobody should have to jump into their own home.
+	var most := HOME_STEP if bump.get_collider() and bump.get_collider().get_meta("piece", "") == "foundation" else STEP
 	# Require headroom, a clear forward sweep and a walkable landing.
-	var lift := Vector3.UP * (STEP + safe_margin)
+	var lift := Vector3.UP * (most + safe_margin)
 	if test_move(global_transform, lift):
 		return
 	var raised := global_transform.translated(lift)
@@ -78,5 +82,5 @@ func try_step(travel: Vector3) -> void:
 	if test_move(raised, probe) or not test_move(raised.translated(probe), -lift, hit):
 		return
 	var rise := lift.y + hit.get_travel().y
-	if rise > safe_margin and rise <= STEP + safe_margin and hit.get_normal().y >= cos(floor_max_angle):
+	if rise > safe_margin and rise <= most + safe_margin and hit.get_normal().y >= cos(floor_max_angle):
 		global_position.y += rise

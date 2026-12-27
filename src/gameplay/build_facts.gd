@@ -59,6 +59,38 @@ func price(cost: Dictionary, units: int) -> void:
 	pen += step
 
 
+# Pieces an attack has marked.
+static func worn(owner) -> int:
+	var count := 0
+	for body in owner.placed.values():
+		count += int(body.get_meta("hp")<owner.specs[body.get_meta("piece")].max_hp)
+	return count
+
+
+# [words, needs attention]
+static func status(owner) -> Array:
+	var sum := {"made":0,"used":0,"dark":0,"water":0,"guard":0,"beds":0}
+	for body in owner.placed.values():
+		var spec: Dictionary = owner.specs[body.get_meta("piece")]
+		var live: bool = body.get_meta("powered",false)
+		sum.made += int(spec.power_produced)
+		sum.beds += int(spec.id=="bed")
+		if live or not spec.power_used:
+			sum.used += int(spec.power_used)
+			sum.water += int(spec.water_per_day)
+			sum.guard += int(spec.defense_rating)
+		else:
+			sum.dark += 1
+	var list := [["SIZE %d/%d" % [owner.placed.size(),BuildBook.LIMIT],owner.placed.size()>=BuildBook.LIMIT],
+		["POWER %d/%d" % [sum.used,sum.made],false],["DEFENCE %d" % sum.guard,false],["WATER %d" % sum.water,false],["BEDS %d" % sum.beds,false]]
+	if sum.dark:
+		list.append(["%d UNPOWERED" % sum.dark,true])
+	var hurt := worn(owner)
+	if hurt:
+		list.append(["%d DAMAGED" % hurt,true])
+	return list
+
+
 func draw(area: Rect2) -> void:
 	column = area
 	pen = area.position.y
@@ -106,15 +138,15 @@ func tool_lines() -> Array:
 	if yard.hand.tool!="edit":
 		return ["One feed for each consumer.","A line reaches 14 m. Pylons extend it."]
 	if not yard.placed.has(point):
-		return ["Aim at a piece"]
+		return ["Aim at a piece"]+(["%d damaged   ·   Fix them all at once" % worn(yard)] if worn(yard) else [])
 	return ["Scrap gives   "+prices(yard.edit.refund(point)),"Repair costs   "+prices(yard.edit.repair_price(point)),"Store keeps it, free to place again"]
 
 
 func keys() -> Array:
 	if Front.touch or bar.size.x<=1000:
 		return []
-	return {"place":["Q E  Turn   Wheel  Piece   1-4  Group","T  %s   Right click  Edit   Y  Wire   Z  Undo" % ("Snap" if yard.hand.free else "Free")],
-		"edit":["Click  Move   C  Store   X  Scrap","F  Repair   Z  Undo   Right click  Build"],"wire":["Click  Link or cut","Right click  Edit   Esc  Back"]}[yard.hand.tool]
+	return {"place":["Q E  Turn   Wheel  Piece   1-4 6  Group","T  %s   Right click  Edit   Y  Wire   Z  Undo" % ("Snap" if yard.hand.free else "Free")],
+		"edit":["Click  Move   C  Store   X  Scrap","F  Repair   G  Fix all   Z  Undo   Right click  Build"],"wire":["Click  Link or cut","Right click  Edit   Esc  Back"]}[yard.hand.tool]
 
 
 static func prices(list: Dictionary) -> String:
