@@ -23,8 +23,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/rocketbox"
           cd "$RUNNER_TEMP/rocketbox"
-          base="https://raw.githubusercontent.com/LuminousInk/5686G/b7a602212ce04e16b85d8fd4ca35dcbc5ea4df7e/docs/debug-source-kit"
-          for name in fetch_rocketbox.py rocketbox_sources.json ROCKETBOX-LICENSE.md; do curl -fsSL "$base/$name" -o "$name"; done
+          cp "$GITHUB_WORKSPACE"/tools/beta/rocketbox/* .
           echo '65c77c1fc9f4966b6fcd257be2b993dfdd72c3564c6d5f19c9082e96d4dc8a74  fetch_rocketbox.py' | sha256sum -c -
           echo '383f40f49718778494e882dffcccf1861f8001db10df6d1a910e172616a4e815  rocketbox_sources.json' | sha256sum -c -
           printf '{"assets":[],"hold":[]}\n' > manifest.json
