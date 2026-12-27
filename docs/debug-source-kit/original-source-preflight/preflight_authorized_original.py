@@ -32,6 +32,10 @@ def require(condition, message):
     if not condition:
         raise ValueError(message)
 
+def strict_int(value, label):
+    require(type(value) is int, "Expected exact integer: "+label)
+    return value
+
 def strict_json(data):
     def pairs(items):
         out={}
@@ -85,7 +89,7 @@ def inspect_glb(path, expected=None):
     blob = data[28+n:]
     require(len(j.get("buffers", [])) == 1, "Only one self-contained BIN allowed")
     buf = j["buffers"][0]
-    require("uri" not in buf and 0 <= size-int(buf["byteLength"]) <= 3, "External or malformed source buffer")
+    require("uri" not in buf and 0 <= size-strict_int(buf["byteLength"],"buffer length") <= 3, "External or malformed source buffer")
     require(not j.get("skins") and not j.get("animations") and not j.get("cameras"), "First canary must be static; rigged assets need separate validation")
     all_ext = set(j.get("extensionsUsed", [])) | set(j.get("extensionsRequired", []))
     require(all_ext <= SAFE_EXTENSIONS, "Unsupported compression/extension")
@@ -101,8 +105,8 @@ def inspect_glb(path, expected=None):
     views = j.get("bufferViews", [])
     require(0 < len(views) <= 2000, "Buffer view count cap")
     for view in views:
-        start = int(view.get("byteOffset", 0))
-        length = int(view["byteLength"])
+        start = strict_int(view.get("byteOffset",0),"buffer view offset")
+        length = strict_int(view["byteLength"],"buffer view length")
         require(view["buffer"] == 0 and not view.get("extensions") and 0 <= start <= start+length <= buf["byteLength"], "Invalid bufferView range/extension")
     images = j.get("images", [])
     require(len(images) <= 32, "Image count cap")
@@ -111,8 +115,8 @@ def inspect_glb(path, expected=None):
     image_rows = []
     for image in images:
         require("uri" not in image and "bufferView" in image and image.get("mimeType") in ("image/png", "image/jpeg"), "External/unsupported image")
-        i = int(image["bufferView"]);require(0 <= i < len(views), "Invalid image view")
-        v = views[i];start = int(v.get("byteOffset",0));length=int(v["byteLength"])
+        i = strict_int(image["bufferView"],"image view");require(0 <= i < len(views), "Invalid image view")
+        v = views[i];start = strict_int(v.get("byteOffset",0),"view offset");length=strict_int(v["byteLength"],"view length")
         with Image.open(io.BytesIO(blob[start:start+length])) as im:
             w,h=im.size
             require(0 < w <= 2048 and 0 < h <= 2048, "Texture cap 2K exceeded; hold for separate format conversion")
@@ -127,15 +131,15 @@ def inspect_glb(path, expected=None):
     total_elements=0
     for ac in accessors:
         require("sparse" not in ac and "bufferView" in ac, "Sparse/unbound accessor requires separate review")
-        v=int(ac["bufferView"]);require(0 <= v < len(views), "Invalid accessor bufferView")
-        c=int(ac["count"]);require(0 < c <= 250000, "Accessor count cap")
+        v=strict_int(ac["bufferView"],"accessor view");require(0 <= v < len(views), "Invalid accessor bufferView")
+        c=strict_int(ac["count"],"accessor count");require(0 < c <= 250000, "Accessor count cap")
         total_elements+=c
         require(total_elements<=2_000_000,"Total accessor count cap")
-        typ=ac["type"];comp=int(ac["componentType"])
+        typ=ac["type"];comp=strict_int(ac["componentType"],"component type")
         sizes={5120:1,5121:1,5122:2,5123:2,5125:4,5126:4};counts={"SCALAR":1,"VEC2":2,"VEC3":3,"VEC4":4}
         require(comp in sizes and typ in counts, "Unsupported static accessor type")
-        elem=sizes[comp]*counts[typ];stride=int(views[v].get("byteStride",elem));start=int(ac.get("byteOffset",0))
-        require(elem<=stride<=252 and 0<=start<=start+(c-1)*stride+elem<=int(views[v]["byteLength"]), "Accessor data range outside bufferView")
+        elem=sizes[comp]*counts[typ];stride=strict_int(views[v].get("byteStride",elem),"accessor stride");start=strict_int(ac.get("byteOffset",0),"accessor offset")
+        require(elem<=stride<=252 and 0<=start<=start+(c-1)*stride+elem<=strict_int(views[v]["byteLength"],"accessor view length"), "Accessor data range outside bufferView")
         if comp==5126:
             base=int(views[v].get("byteOffset",0))+start;fmt="<"+"f"*counts[typ]
             require(all(math.isfinite(f) for q in range(c) for f in struct.unpack_from(fmt,blob,base+q*stride)),"Non-finite accessor float")
@@ -144,6 +148,10 @@ def inspect_glb(path, expected=None):
     parents={}
     for i,node in enumerate(nodes):
         require(not node.get("extensions") and "skin" not in node and "camera" not in node, "Nonstatic scene node")
+        require(not ("matrix" in node and any(x in node for x in ("translation","rotation","scale"))),"Conflicting node transforms")
+        for key,length in (("matrix",16),("translation",3),("rotation",4),("scale",3)):
+            if key in node:
+                val=node[key];require(isinstance(val,list) and len(val)==length and all(type(num) in (int,float) for num in val),"Malformed node transform")
         for child in node.get("children",[]):
             require(isinstance(child,int) and 0<=child<len(nodes) and child not in parents and child!=i, "Invalid or multiply-parented child")
             parents[child]=i
@@ -170,7 +178,10 @@ def inspect_glb(path, expected=None):
             refs=list(primitive["attributes"].values())+[primitive["indices"]] if "indices" in primitive else list(primitive["attributes"].values())
             require(all(isinstance(v,int) and 0<=v<len(accessors) for v in refs),"Invalid primitive accessor")
             pos=accessors[primitive["attributes"]["POSITION"]]
-            require(pos["type"]=="VEC3","Invalid position accessor")
+            require(pos["type"]=="VEC3" and pos["componentType"]==5126,"Invalid position accessor")
+            require(all(accessors[i]["count"]==pos["count"] for i in primitive["attributes"].values()),"Vertex attribute count mismatch")
+            if "material" in primitive:
+                mi=strict_int(primitive["material"],"material index");require(0<=mi<len(j.get("materials",[])),"Invalid material index")
             if "indices" in primitive:
                 idx=accessors[primitive["indices"]];require(idx["type"]=="SCALAR" and idx["componentType"] in (5121,5123,5125),"Invalid index accessor")
                 view=views[idx["bufferView"]];start=int(view.get("byteOffset",0))+int(idx.get("byteOffset",0))
@@ -219,7 +230,7 @@ def main():
     p.add_argument("--converted",type=pathlib.Path,required=True)
     args=p.parse_args()
     try:
-        receipt_path=safe_path(args.receipt,args.input_root);require(receipt_path.stat().st_size<=64*1024,"Receipt too large")
+        receipt_path=safe_path(args.receipt,args.input_root);require(receipt_path.is_file() and 0<receipt_path.stat().st_size<=64*1024,"Receipt is not bounded regular file")
         receipt=strict_json(receipt_path.read_text())
         original=safe_path(args.original,args.input_root);converted=safe_path(args.converted,args.input_root)
         print(json.dumps(verify_receipt(receipt,original,converted,args.input_root),indent=2))

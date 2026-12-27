@@ -1,0 +1,89 @@
+{
+  "after": {
+    "body_transform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+    "collision_offset": [
+      0.0,
+      0.125,
+      0.0
+    ],
+    "collision_size": [
+      0.699999988079071,
+      0.25,
+      0.699999988079071
+    ]
+  },
+  "baseline": {
+    "body_transform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+    "collision_offset": [
+      0.0,
+      0.125,
+      0.0
+    ],
+    "collision_size": [
+      0.699999988079071,
+      0.25,
+      0.699999988079071
+    ]
+  },
+  "collision_unchanged": true,
+  "foot_error": 3.27825546264648e-07,
+  "mesh_count": 1,
+  "proxy_size": [
+    0.699999988079071,
+    0.25,
+    0.699999988079071
+  ],
+  "scope": "Previously acquired exact source-derived GLB already oriented flat; isolated native visual fit against unchanged owner-authored proxy. Not an actual streamed route/gameplay adoption proof.",
+  "sha256": "94ff1c3ab2a04cc72a4d463bbe17ae05a2a561060ef9dc8a98bfe7f4626eae75",
+  "slot": {
+    "archive_key": "prop/rubber",
+    "asset_tag": "prop.rubber",
+    "collision": "static_box",
+    "fallback_greybox": {
+      "bottom_at_local_y0": true,
+      "color": "#774e31",
+      "label": "rubber",
+      "shape": "box",
+      "size": [
+        0.7,
+        0.25,
+        0.7
+      ]
+    },
+    "id": "rubber",
+    "instance_id": "nukees_rubber",
+    "ls_tag": "LS-4B89632273",
+    "mesh_path": "res://assets/archive/LS-4B89632273.glb",
+    "tier": "C",
+    "transform": {
+      "pos": [
+        -18.0,
+        0.0,
+        17.0
+      ],
+      "rot_y": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "status": "PASS_ISOLATED_NATIVE_VISUAL_FIT",
+  "triangles": 2880,
+  "visual_min": [
+    -0.300000011920929,
+    3.27825546264648e-07,
+    -0.300000011920929
+  ],
+  "visual_size": [
+    0.600000023841858,
+    0.16499999165535,
+    0.600000023841858
+  ],
+  "engine": "Godot 4.6.stable.official.89cea1439",
+  "native_log_sha256": "b81341df3c32a236b3be7d3d0b3421812840baed3b3cd48a2c75302440178476",
+  "underlying_source_sha256": "ba7b417eb3dc747c356ac3cd1f125754755684eb664737a9f1fc9e490c0b766e",
+  "source_url": "https://polyhaven.com/a/old_tyre",
+  "license": "CC0"
+}

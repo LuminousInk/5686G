@@ -41,5 +41,9 @@
       "actual": "HOLD",
       "result": "Missing exact source/provenance receipt field"
     }
-  ]
+  ],
+  "independent_stricter_regression": {
+    "scope": "Worker read-only independently executed stricter local version under Python -O using 9 existing exact fixture files; 6 expected pass, 3 expected hold, wrong zero and malformed SHA reject, template and explicit false permission reject. No original Fallout source samples.",
+    "current_script_sha256": "bb3f6f427b2eb75eb9b237fa4b8a176376c1fd4145934da5a262dadbd0a25a94"
+  }
 }
