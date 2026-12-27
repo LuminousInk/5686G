@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="PackedScene" path="res://assets/characters/quaternius/Zombie_Chubby_kaykit_punch_upperbody.gltf" id="1"]
+[node name="LicensedMeleePrototype" type="Node3D"]
+metadata/motion_attack_clip = "KayKit_Punch_UpperBody"
+[node name="SourceModel" parent="." instance=ExtResource("1")]
+position = Vector3(0,0.002,0)
+scale = Vector3(1.2,1.2,1.2)

@@ -1,0 +1,25 @@
+--- a/src/actors/humanoid.gd
++++ b/src/actors/humanoid.gd
+@@ -69,6 +69,13 @@
+ 	if mapped.has(action):
+ 		return mapped[action]
+ 	var selected := StringName()
++	# Only the audited optional wrapper can request the authored upper-body punch.
++	if action=="attack" and root.get_meta("motion_attack_clip","")=="KayKit_Punch_UpperBody":
++		var preferred := &"KayKit_Punch_UpperBody"
++		if animator.has_animation(preferred) and animator.get_animation(preferred).loop_mode==Animation.LOOP_NONE:
++			mapped[action] = preferred
++			root.set_meta("motion_clips",mapped)
++			return preferred
+ 	for alias in MOTIONS.get(action,[]):
+ 		var matches: Array[StringName] = []
+ 		for clip in animator.get_animation_list():
+@@ -136,6 +143,8 @@
+ 	visual.rotation.y = PI
+ 	visual.set_meta("profile",SkeletonProfileHumanoid.new())
+ 	var model := Visuals.mount(visual,spec if path.is_empty() else {"mesh_path":path})
++	if model and model.get_meta("motion_attack_clip","")=="KayKit_Punch_UpperBody":
++		body.set_meta("motion_attack_clip","KayKit_Punch_UpperBody")
+ 	if not model:
+ 		if spec.archetype=="bot":
+ 			var mesh := MeshInstance3D.new()

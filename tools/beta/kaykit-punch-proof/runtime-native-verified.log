@@ -1,0 +1,21 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+ROCKETBOX_ACTUAL_MOUNT_IDLE_PASS RocketboxExisting bones=81
+ROCKETBOX_ACTUAL_MOUNT_IDLE_PASS RocketboxExisting bones=80
+PASS unmodified canonical enemy still uses its own Punch
+PASS exact optional model wrapper mounted and opt-in observed
+PASS actual exact source-derived one-shot and original Punch both loaded
+PASS opt-in attack selection, actual entry idle
+PASS actual out-of-near-range rush uses original Run, no damage
+PASS actual near-range clear line of sight
+PASS actual first existing virtual damage event, unchanged interval
+PASS authored optional clip starts at existing damage event, not before
+PASS visual-only playback rate fits original game interval
+PASS next actual tick does not replay clip or damage
+PASS completed authored one-shot resumes original aim idle
+PASS all remaining cooldown ticks preserve HP and actor location
+PASS second actual authorized game event replays optional clip exactly once
+PASS actual nonfatal response uses original HitReact
+PASS actual original death and exactly one XP grant
+PASS unchanged corpse cleanup
+KAYKIT_OPTIONAL_RESULT passed=16 failed=0

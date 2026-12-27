@@ -1,0 +1,19 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+PASS actual native GLTF import of both exact models
+PASS one native animator and skeleton each
+PASS original and candidate 50-bone native target rig
+SOURCE_CLIPS ["Crawl", "Death", "HitReact", "Idle", "Idle_Attack", "Jump", "Jump_Idle", "Jump_Land", "No", "Punch", "Run", "Run_Arms", "Run_Attack", "Walk", "Wave", "Yes"]
+CANDIDATE_CLIPS ["Crawl", "Death", "HitReact", "Idle", "Idle_Attack", "Jump", "Jump_Idle", "Jump_Land", "KayKit_Punch_UpperBody", "No", "Punch", "Run", "Run_Arms", "Run_Attack", "Walk", "Wave", "Yes"]
+PASS all original clips preserved plus one genuine authored retarget
+PASS native imported authored clip duration
+PASS actual original native bone pose readable
+POSE_FRAME 0 upperarm_r (-0.265967, 1.163711, -0.088766) lowerarm_r (-0.544849, 0.948306, -0.098751) foot_l (0.20709, 0.021683, -0.147716)
+POSE_FRAME 12 upperarm_r (-0.242542, 1.1573, -0.304835) lowerarm_r (-0.593719, 1.131856, -0.287468) foot_l (0.20709, 0.021683, -0.147716)
+POSE_FRAME 24 upperarm_r (-0.073191, 1.122174, 0.145089) lowerarm_r (-0.173429, 1.018036, 0.466619) foot_l (0.20709, 0.021683, -0.147716)
+POSE_FRAME 37 upperarm_r (-0.265967, 1.163711, -0.088766) lowerarm_r (-0.544849, 0.948306, -0.098751) foot_l (0.20709, 0.021683, -0.147716)
+NATIVE_POSE_METRICS lower_position_m=0.00000015196262 lower_rotation_deg=0.0 source_reference_position_m=0.0000001418059 source_reference_rotation_deg=0.03956468205889 mapped_motion_deg=144.668791581101
+PASS actual unchanged lower body and independent feet through clip
+PASS native bone transforms equal source-derived quaternion/pose reference
+PASS actual substantial mapped body motion, not static
+POSE_RESULT passed=9 failed=0
