@@ -28,13 +28,22 @@ func setup(body: CharacterBody3D, session, profile: Dictionary) -> void:
 	set_active(true)
 
 
+func motion_for(id: String) -> String:
+	match id:
+		"rush","cover": return "run"
+		"patrol": return "walk" if spec.archetype=="bot" else "idle"
+		"attack": return "aim"
+		"stagger": return "hit"
+	return "idle"
+
 func enter_state(id: String) -> void:
 	actor.set_meta("state",id)
 	if id=="dead":
 		actor.collision_layer = 0
+		Rig.stop(actor)
 		if actor.has_meta("rag"):
 			actor.get_meta("rag").knock(&"UpperChest",actor.basis.z*20,"die")
-		else:
+		elif not Rig.animate(actor,"death",true,1.25):
 			actor.create_tween().tween_property(actor.get_node("VisualRoot"),"rotation:x",1.53,.35)
 		if actor.has_meta("lane"):
 			var loot := {}
@@ -44,8 +53,10 @@ func enter_state(id: String) -> void:
 				actor.set_meta("drop",loot)
 		actor.create_tween().tween_callback(actor.queue_free).set_delay(1.3)
 		return
-	var action := "run" if id in ["rush","cover"] else id
-	Rig.animate(actor,"idle" if id=="patrol" else action)
+	if id=="stagger":
+		Rig.animate(actor,"hit",true)
+	else:
+		Rig.animate(actor,motion_for(id))
 
 
 func enter(id: String) -> void:
@@ -61,6 +72,8 @@ func hurt(remaining: int) -> void:
 		enter("stagger")
 		if actor.has_meta("rag"):
 			actor.get_meta("rag").stagger(&"UpperChest",actor.basis.z*7)
+	else:
+		Rig.animate(actor,"hit",true)
 
 
 func seek_cover() -> Vector3:
@@ -84,6 +97,7 @@ func seek_cover() -> Vector3:
 func act() -> bool:
 	clock += 1
 	cooldown = maxi(0,cooldown-1)
+	Rig.resume(actor,motion_for(actor.get_meta("state","patrol")))
 	if stagger>0:
 		stagger -= 1
 		return true
@@ -123,4 +137,5 @@ func attack(interval: int) -> void:
 		actor.look_at(target)
 	if cooldown==0:
 		game.damage(int(spec.game_damage))
+		Rig.animate(actor,"attack" if spec.archetype in ["ghoul","deathclaw"] else "shoot",true,maxf(.1,float(interval-2)/60.0))
 		cooldown = interval

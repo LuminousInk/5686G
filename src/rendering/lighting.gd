@@ -71,7 +71,7 @@ func setup(root: Node3D, zone: Dictionary, camera: Camera3D) -> void:
 	# Static solar bounce is already in the five-bounce atlases.
 	sun.light_indirect_energy = 0.0
 	sun.light_angular_distance = 0.55
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if RenderingServer.get_current_rendering_method()=="mobile" else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_max_distance = 64
 	sun.directional_shadow_blend_splits = true
 	sun.shadow_enabled = true

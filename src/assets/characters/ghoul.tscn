@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="PackedScene" path="res://assets/characters/quaternius/Zombie_Basic.glb" id="1"]
+[node name="LicensedMutant" type="Node3D"]
+[node name="SourceModel" parent="." instance=ExtResource("1")]
+position = Vector3(0,0.007,0)
+scale = Vector3(1.3,1.3,1.3)

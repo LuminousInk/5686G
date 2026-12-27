@@ -1,0 +1,4 @@
+Source authored body animation: Luka Aleksic, Mutant Grunt, CC0, https://aleksicluka.itch.io/mutant-grunt
+Original concept art: Nmn, CC0, https://opengameart.org/content/monster-mutant-grunt-for-fps-game
+Target character: Quaternius Zombie Apocalypse Kit, CC0, https://quaternius.com/packs/zombieapocalypsekit.html
+Motion was adapted to the existing target rig only. No source gun geometry, texture, prop or weapon track transferred.

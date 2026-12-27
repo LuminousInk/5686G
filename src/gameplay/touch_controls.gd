@@ -102,7 +102,7 @@ func add_button(id: String, caption: String, rect: Rect2) -> void:
 
 func panel_buttons(entries: Array) -> void:
 	var s := overlay.size
-	var cols := mini(4, maxi(1, int(s.x/76.0)))
+	var cols := 2 if mode=="talk" and not game.ticket.shopping else mini(4, maxi(1, int(s.x/76.0)))
 	var bw: float = (s.x-16.0-(cols-1)*6.0)/cols
 	var rows := ceili(float(entries.size())/cols)
 	for i in range(entries.size()):
@@ -161,7 +161,7 @@ func layout() -> void:
 				var clean: String = str(line).strip_edges()
 				var token: String = clean.get_slice(" ",0)
 				if token.is_valid_int() and token.to_int()>=1 and token.to_int()<=9 and clean.begins_with(token+"    "):
-					entries.append([token,token])
+					entries.append([token,token+" · "+clean.substr(token.length()).strip_edges()])
 		entries.append(["close","Close"])
 		panel_buttons(entries)
 	elif mode == "overview":

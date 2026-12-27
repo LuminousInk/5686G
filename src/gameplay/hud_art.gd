@@ -93,4 +93,5 @@ func draw_sight() -> void:
 		line(self,box)
 	if pulse>0:
 		for way: Vector2 in [Vector2(1,1),Vector2(-1,1),Vector2(1,-1),Vector2(-1,-1)]:
-			draw_line(c+way*5,c+way*11,Color(INK,minf(1,.3+pulse)),2)
+			draw_line(c+way*5,c+way*11,Color(SHADOW,0.9),5)
+			draw_line(c+way*5,c+way*11,Color(INK,minf(1,.3+pulse)),3)

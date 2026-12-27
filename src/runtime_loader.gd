@@ -40,6 +40,8 @@ func _ready() -> void:
 	dummy.position = vector(zone.proxy)
 	dummy.rotation.y = 0.32
 	add_child(dummy)
+	# Keep QA probe in the scene contract, but do not display it in the friends beta.
+	if OS.has_feature("android") or "--touch-controls" in OS.get_cmdline_user_args(): dummy.hide()
 
 	var player := Controller.new()
 	player.name = "Player"

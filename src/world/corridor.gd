@@ -114,7 +114,7 @@ func sky_outside(outside: bool) -> void:
 		daylight.environment.adjustment_saturation = 1.08
 		daylight.sky_contribution = .24
 		daylight.cloud_intensity = .19
-		daylight.sun.directional_shadow_max_distance = 235
+		daylight.sun.directional_shadow_max_distance = 145 if RenderingServer.get_current_rendering_method()=="mobile" else 235
 		daylight.sun_energy = 2.85
 		daylight.ambient_energy = .66
 		daylight.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR

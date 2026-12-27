@@ -149,7 +149,7 @@ func shoot() -> bool:
 	if hp == 0 or modal or delay > 0 or ap < weapon.energy_cost:
 		return false
 	if rounds == 0:
-		notify("Empty   ·   R  Reload")
+		notify("Empty   ·   Reload")
 		return false
 	delay = int(weapon.cooldown_ticks)
 	ap -= maxi(0,int(weapon.energy_cost)-progress.bonus("ap"))
@@ -165,6 +165,7 @@ func reload_weapon() -> bool:
 	rounds += n
 	audio.spatial("combat.reload",player.camera.global_position)
 	delay = 18-progress.bonus("reload")
+	notify("Reloaded")
 	return true
 
 

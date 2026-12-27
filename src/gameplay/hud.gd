@@ -72,6 +72,7 @@ func update_info(game) -> void:
 	art.tag = 48.0 if driving else 30.0
 	art.foe = -1.0
 	put("hp","HP %d" % game.hp,Vector2(edge,y-23),w,points)
+	labels.hp.add_theme_color_override("font_color",Color("ff7960") if float(game.hp)/maxf(1.0,float(game.progress.max_hp()))<=0.25 else HudArt.INK)
 	put("ap","" if building else ("HULL %d" % game.car.hp if driving else "AP %d" % game.ap),Vector2(size.x-edge-w,y-23),w,points,HORIZONTAL_ALIGNMENT_RIGHT)
 	var count: String = "%d km/h" % roundi(game.car.linear_velocity.length()*3.6) if driving else "%s  %d/%d" % [game.weapon.name,game.rounds,game.bag.count(game.weapon.ammo_id)]
 	var ammo_points := 20 if not compact else 16
@@ -103,6 +104,14 @@ func update_info(game) -> void:
 		put("prompt",action if clear else "",Vector2(edge,143),minf(wide,size.x*.5),points)
 	else:
 		put("prompt",action if clear else "",Vector2((size.x-wide)*.5,size.y*(.70 if building or driving else .61)),wide,points,HORIZONTAL_ALIGNMENT_CENTER)
+	var mobile_talk: bool = mobile and not clear and game.get_node("TouchControls").mode=="talk" and not game.ticket.shopping
+	if mobile_talk:
+		var dialogue_lines := PackedStringArray()
+		for line in modal.split("\n"):
+			var clean: String = line.strip_edges()
+			var token: String = clean.get_slice(" ",0)
+			if not (token.is_valid_int() and clean.begins_with(token+"    ")): dialogue_lines.append(line)
+		modal = "\n".join(dialogue_lines).strip_edges()
 	var panel_width := minf(760.0,size.x-24.0)
 	var panel_text_width := panel_width-42.0
 	var panel_points := 20 if not compact else 15
@@ -116,7 +125,9 @@ func update_info(game) -> void:
 	panel.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	panel.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	panel.add_theme_font_size_override("font_size",panel_points)
-	panel.position=Vector2((size.x-panel_width)*.5,maxf(12,(size.y-(150 if mobile else 0)-panel_height)*.5))
+	var panel_y := maxf(12,(size.y-(150 if mobile else 0)-panel_height)*.5)
+	if mobile_talk: panel_y=maxf(12,size.y-150-panel_height-12)
+	panel.position=Vector2((size.x-panel_width)*.5,panel_y)
 	panel.size=Vector2(panel_width,panel_height)
 	art.sight = clear and not driving
 	art.spread = game.armory.kick*110+(0.0 if game.armory.aiming else 3.0)

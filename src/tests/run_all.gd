@@ -219,7 +219,8 @@ func hostile_encounter(game) -> void:
 	game.hurt(ghoul,5)
 	ok = ok and ghoul.get_meta("state")=="stagger"
 	game.hurt(ghoul,100)
-	ok = ok and ghoul.get_meta("state")=="dead" and ghoul.has_meta("rag")
+	var imported_death: bool = ghoul.has_meta("motion_event") and String(ghoul.get_meta("motion_event")).to_lower().ends_with("death")
+	ok = ok and ghoul.get_meta("state")=="dead" and (ghoul.has_meta("rag") or imported_death)
 	game.player.position = bot.position-bot.position.direction_to(Vector3.ZERO)*6
 	var hp: int = game.hp
 	await ticks(38)

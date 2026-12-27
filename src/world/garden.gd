@@ -55,7 +55,7 @@ static func exterior(sky: Sky3D) -> void:
 	eye.auto_exposure_scale = .33
 	sky.camera_attributes = eye
 	sky.sun.shadow_enabled = true
-	sky.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sky.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if RenderingServer.get_current_rendering_method()=="mobile" else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sky.environment.volumetric_fog_enabled = RenderingServer.get_current_rendering_method()=="forward_plus"
 	sky.environment.volumetric_fog_density = .00034
 	sky.environment.volumetric_fog_length = 122
