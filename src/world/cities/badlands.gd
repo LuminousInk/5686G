@@ -133,6 +133,8 @@ const GROUND := """
 		+texture(_texture_array_normal,vec3(tx_turn(bent)*.173,3.))*tx_w.w;
 	ROUGHNESS = mix(clamp(tx_n.a+.13*(grit.r-.5),.36,.98),.22,wet_tx);
 	ROUGHNESS = mix(ROUGHNESS,.17,oilfield*scorch*smoothstep(.42,.65,seams));
+	normal_rough.xz = ((tx_n.rg-.5)*1.3+(texture(_texture_array_normal,vec3(pos*.7,2.)).rg-.5)*.35)*near_mask;
+""" + preload("res://world/cities/outwash.gd").GROUND + """
 	// Upstream limestone carries two pale rings left by falling water.
 	vec2 lake = pos-vec2(-711.,5305.);
 	if (abs(lake.x)<134. && abs(lake.y)<67.) {
@@ -166,5 +168,4 @@ const GROUND := """
 		ALBEDO = mix(ALBEDO,vec3(.014,.012,.015)*(.57+.88*fleck),spill*.94);
 		ROUGHNESS = mix(ROUGHNESS,.153,spill);
 	}
-	normal_rough.xz = ((tx_n.rg-.5)*1.3+(texture(_texture_array_normal,vec3(pos*.7,2.)).rg-.5)*.35)*near_mask;
 """

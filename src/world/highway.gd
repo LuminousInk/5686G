@@ -173,6 +173,10 @@ func section(parent: Node3D, cell: int, span: float) -> void:
 	pavement.set_shader_parameter("road_width",half)
 	pavement.set_shader_parameter("aggregate",preload("res://world/materials/tarred_gravel_height.webp"))
 	pavement.set_shader_parameter("normal_tex",preload("res://world/materials/tarred_gravel_normal.webp"))
+	for scan in ["aerial_asphalt_01","dry_ground_rocks","rocky_trail_02"]:
+		var path: String = "res://world/materials/"+scan
+		pavement.set_shader_parameter(scan,load(path+"_height.webp"))
+		pavement.set_shader_parameter(scan+"_n",load(path+"_normal.webp"))
 	strip.material_override = pavement
 	surface.add_child(strip)
 	var collider := CollisionShape3D.new()

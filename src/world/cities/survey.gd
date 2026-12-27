@@ -67,6 +67,7 @@ static func streets(urban: Dictionary) -> String:
 				float verge = smoothstep(.025,.58,road);
 				vec2 metres = min(q,1.-q)*vec2(%f,%f);
 				float fade = smoothstep(22.,112.,min(metres.x,metres.y)+115.*(strata_mask-.5));
+				float concrete_mix=0., cracks=0., worn_oil=0., slab_joint=0., paving_mix=0.;
 				if (pavement.g>.03) {
 					vec2 slabs = pos/4.33;
 					slabs += .023*(grit.rg-.12);
@@ -81,6 +82,10 @@ static func streets(urban: Dictionary) -> String:
 					slab *= (.57+1.41*grit.g+.24*oil)*(1.-.32*fissure)*(1.-.51*joint);
 					ALBEDO = mix(ALBEDO,slab,cement*(.81-.63*damage));
 					ROUGHNESS = mix(ROUGHNESS,.69,cement);
+					concrete_mix = cement;
+					cracks = damage;
+					worn_oil = oil;
+					slab_joint = joint;
 				}
 				// Faded gutters follow the scanned street edges. Wind drifts
 				// break up long runs of pavement and expose the soil below.
@@ -94,9 +99,18 @@ static func streets(urban: Dictionary) -> String:
 					tar *= (.72+.79*grit.g+seams*.22)*mix(.55,1.,crust);
 					tar += vec3(.087,.068,.051)*rim*smoothstep(.3,.78,patches);
 					float cover = .99-.78*smoothstep(.66,1.04,drift);
-					ALBEDO = mix(ALBEDO,tar,verge*fade*cover);
+					paving_mix = verge*fade*cover;
+					ALBEDO = mix(ALBEDO,tar,paving_mix);
 				}
 				float broken = 1.-smoothstep(.73,1.58,blast+grit.g*.26);
+				if (max(concrete_mix,paving_mix)>.01 && dist_m<500. && tx_zone>0.) {
+					vec2 lifted = normal_rough.xz;
+					float near_st = .31*(1.-smoothstep(142.,500.,dist_m))+.69*tx_near;
+					tx_paving(tx_detail,tx_dx,tx_dy,tx_relief_uv,near_st,
+						concrete_mix*tx_zone,paving_mix*tx_zone,cracks,broken,worn_oil,slab_joint,
+						ALBEDO,lifted,ROUGHNESS,AO);
+					normal_rough.xz=lifted;
+				}
 				ALBEDO *= mix(1.,.115+.27*grit.r,broken);
 				float pit = blast+(seams-.5)*.31;
 				float hot = (1.-smoothstep(.07,.68,pit))*.52;

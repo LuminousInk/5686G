@@ -14,3 +14,24 @@ The 2048 px textures below are [Poly Haven CC0 assets](https://polyhaven.com/lic
 - [Withered Grass](https://polyhaven.com/a/withered_grass)
 - [Rocky Terrain 02](https://polyhaven.com/a/rocky_terrain_02)
 - [Tarred Gravel](https://polyhaven.com/a/tarred_gravel)
+
+## Alluvium and urban materials
+
+Follow the order in `world/cities/outwash.gd`. The pairs below use the same 2048 px
+packing and [CC0 license](https://polyhaven.com/license) as the corridor layers.
+From the project root, run `npm ci --prefix tools/models` and
+`node tools/models/ground.mjs /path/to/cache` to fetch, verify and repack them.
+Keep the roughness and displacement channels when Godot reimports these files.
+
+- 4. [Dry Ground Rocks](https://polyhaven.com/a/dry_ground_rocks) by Rob Tuytel
+- 5. [Mud Cracked Dry 03](https://polyhaven.com/a/mud_cracked_dry_03) by Dario Barresi, Dimitrios Savva
+- 6. [Dry River Pebbles](https://polyhaven.com/a/dry_river_pebbles) by Amal Kumar
+- 7. [Dry Riverbed Rock](https://polyhaven.com/a/dry_riverbed_rock) by Amal Kumar
+- 8. [Rock Face 03](https://polyhaven.com/a/rock_face_03) by Dario Barresi, Rico Cilliers
+- 9. [Concrete Debris](https://polyhaven.com/a/concrete_debris) by Amal Kumar
+- 10. [Cracked Concrete 02](https://polyhaven.com/a/cracked_concrete_02) by Charlotte Baglioni
+- 11. [Aerial Asphalt 01](https://polyhaven.com/a/aerial_asphalt_01) by Rob Tuytel
+- 12. [Dirt Aerial 03](https://polyhaven.com/a/dirt_aerial_03) by Rob Tuytel
+- 13. [Rocky Trail 02](https://polyhaven.com/a/rocky_trail_02) by Amal Kumar
+- 14. [Rubble](https://polyhaven.com/a/rubble) by Amal Kumar
+- 15. [Sandstone Cracks](https://polyhaven.com/a/sandstone_cracks) by Rob Tuytel

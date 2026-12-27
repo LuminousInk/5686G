@@ -9,6 +9,7 @@ var relief
 var elevation: ImageTexture
 var strata_heights: ImageTexture
 const Badlands = preload("res://world/cities/badlands.gd")
+const Outwash = preload("res://world/cities/outwash.gd")
 const Survey = preload("res://world/cities/survey.gd")
 
 
@@ -41,11 +42,11 @@ func setup(profile) -> void:
 		guadalupe.x,guadalupe.y+relief.WATER_Y,guadalupe.z])
 	strata = strata.replace("__SPLIT__",str(-1900.-relief.depot.z))
 	strata += Survey.streets(profile.urban)
-	shader.code = preload("res://world/terrace_surface.gd").assemble(Badlands.FUNCTIONS,strata)
+	shader.code = preload("res://world/terrace_surface.gd").assemble(Badlands.FUNCTIONS+Outwash.FUNCTIONS,strata)
 	material.shader_override = shader
 	material.shader_override_enabled = true
 	assets = Terrain3DAssets.new()
-	var sets := ["cracked_red_ground","withered_grass","rocky_terrain_02","tarred_gravel"]
+	var sets := ["cracked_red_ground","withered_grass","rocky_terrain_02","tarred_gravel"]+Outwash.SETS
 	for i in sets.size():
 		var layer := Terrain3DTextureAsset.new()
 		var prefix: String = "res://world/materials/"+sets[i]
