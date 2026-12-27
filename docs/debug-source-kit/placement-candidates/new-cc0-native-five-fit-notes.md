@@ -1,0 +1,11 @@
+# Five source additions: conservative fit notes (owner 6ea819b7)
+
+Native Godot 4.6 source-only imports, no owner scenery or collisions modified. All five sources have pinned public fetch manifests. Independent CC0 models, not original Fallout source files.
+
+- **Cash Register 01** (.60049 × .62136 × .62421 m, 9,927 native tris, 3 surfaces, 1K). Best authored envelope: Fort Worth Stockyards, `stockyards_counter_18`, `prop.counter`, tag LS-66992DD285, local (39,0,-11), yaw0/unit. Fallback static box 1.4 × .76 × .70 m. Register fits at 1:1, 3.7895cm depth margin on either side; suggested counter-relative (+.30, top+.005m, 0), center/base by actual mesh bounds, no added collider or interaction. Navarro decorative NPC center (39,-14); existing transaction is Ticket elsewhere. No native countertop/ray/contact or collision acceptance; visual only.
+- **General Store** (8.81876 × 8.90071 × 12.655m, 33,874 native tris, 36 surfaces, 1K). Closest authored physical envelope `stockyards_saloon_21`, tag LS-519D8D4866, local(-62,0,25), yaw0, static-box 21 × 9 × 24m. Side margins 6.09m / 5.67m, height .099m. HOLD direct swap (store not saloon; current static box would obstruct furnished interior). Nearest other authored object conservative gap 26.67m. Source-only visual reference, not gameplay placement.
+- **Vintage spacecraft instrument** (.41029 × .26929 × .20440m, 13,279 tris, 2 surfaces, 1K). Poseidon `poseidon_reactor_control_56`, tag LS-FFF4104FE5, local(-19,0,-27), .75×.60×.35m fallback; actual shell FloorCenter y1.93. Fits inside but smaller and Cyrillic spacecraft identity not refinery control. HOLD direct replacement, no machinery functionality.
+- **Modular airduct** 14,280 tris, 16 surfaces/instances, 1K; existing source separate pieces, do not instantiate whole collection per room without specific fit/visual review.
+- **Wooden crate** 560 tris, 1 surface, 1K; most practical repeatable clutter. Creator advertised 240- and 36-tri alternate LODs not yet natively tested. General Store lower LOD1 8,620 and LOD2 3,112 publisher counts unverified native. No new mesh generation or FPS/VRAM claim.
+
+Source quantities are isolated import totals, not draw calls/visible geometry or gameplay collision measurements.
