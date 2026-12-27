@@ -69,3 +69,8 @@
 - 35da08c. Added twelve moving views, direct model search, contact shadows and fitted service yards, bunker, workshop and impact site.
 - Godot 4.6 found all 81 models in 16 areas and passed import and three-frame startup. The title menu opened the moving tour.
 - The local pack and original ZIPs stay outside Git. Recovered from a workspace disconnect. Existing exit warnings remain.
+
+## First-person equipment and location guide
+- 4839bee. Fitted five held models, a separate foreground camera, seamed gloves, in-place finder and a 4096 × 3540 PNG map.
+- Godot 4.6 import and three-frame startup passed. The field index found 81 models in 16 areas. Direct ZIP mode opened Ditch Dog.
+- Kept the original equip IDs and fallback art. Source files and private map stayed out of Git. Existing exit warnings remain.
