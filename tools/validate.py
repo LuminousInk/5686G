@@ -31,13 +31,16 @@ content = ROOT / "content"
 files = sorted(content.rglob("*.json"))
 if content / "zones/roundhouse_greybox.json" not in files:
     raise SystemExit("Missing Roundhouse")
-sectors = read(content / "zones/sector_index.json")["sectors"]
+sector_index = read(content / "zones/sector_index.json")
+sectors = sector_index["sectors"]
 by_id = {row["id"]:row["xz"] for row in sectors}
 if len(by_id)!=len(sectors) or any(not (content / f"zones/{key}.json").is_file() for key in by_id):
     raise ValueError("Duplicate or missing sector")
 archive = read(content / "assets/archive_manifest.json")
+preloaded = {content / "zones/sector_index.json": sector_index, content / "assets/archive_manifest.json": archive}
 sector_schema = Draft202012Validator(read(ROOT / "tools/schemas/sector.json"))
 for path in files:
+    data = None
     relative = path.relative_to(content)
     # File-specific opt-in schemas allow each content lane to validate independently.
     # Roundhouse always retains the original schema and capsule check.
@@ -68,7 +71,7 @@ for path in files:
         validator = validators.get(str(relative.parent))
     if validator is None:
         raise SystemExit(f"No schema for {relative}")
-    zone = read(path)
+    zone = data if data is not None else (preloaded[path] if path in preloaded else read(path))
     validator.validate(zone)
     if not roundhouse:
         print(f"PASS {relative}")
