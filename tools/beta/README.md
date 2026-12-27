@@ -68,3 +68,15 @@ saved state and checks the payment and receipt. To capture the five approach
 views and journal, use the exported executable with
 `-- --beta-capture --cities` on a real Vulkan display. Images are saved next
 to the executable, so run from a writable directory.
+
+## Packaging integrity
+
+The stage command verifies scripts, scenes and project settings byte for byte
+against the source tree after copying the platform libraries and generating
+audio. It fails if staging adds, removes or changes any runtime source. Pass
+a folder with yard_overview.png and the five city captures to `--photos`
+when using existing QA images on a separate checkout.
+
+The A0 route requires successful publications from both queues. It logs
+elapsed times for diagnosis. An elapsed-time spike alone does not fail the
+functional test.

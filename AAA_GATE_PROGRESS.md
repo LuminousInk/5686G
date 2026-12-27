@@ -60,3 +60,39 @@ The second peak was 527 µs over the acceptance limit. City publication passed 2
 The two-failure stop rule takes precedence. Local diagnostic checkpoint only. No third run, full verify.sh, new renderer evidence, export.sh, push or A1 work. The historical yard budget check passed. The current gameplay evidence must be regenerated before full verification. Desktop and packaged equivalence, timeout behavior and hardware performance remain unverified.
 
 Staged diff whitespace and text-only checks passed. Longest touched GDScript was run_all.gd at 298 lines.
+
+## A0 resumed • functional acceptance
+
+The user removed timing as a release condition after a1ffa133. Both publishers must still do real work and report positive timings. Missing landmarks, failed sector loads, incorrect receipts, failed cancellation or watchdog recovery and absent telemetry fields still fail the route. The earlier performance target remains unproven. Under concurrent software rendering the standalone suite logged 9,259 µs sector and 14,604 µs city peaks.
+
+- Godot 4.6 imported src. The direct SceneTree suite passed 167 checks with no engine errors. F1 visited Temple, Mission San José, Dallas and Temple. The scenario also cancelled a transfer and forced the watchdog to expire. Both returned to Mission. F10 showed all required counters and the optional JSON file was written.
+- Packaging compared all 427 runtime scripts, scenes and project settings byte for byte. Both x64 exports and ZIP CRCs passed. The Linux release passed 73 smoke checks twice, including once from the extracted ZIP with a clean data directory. Windows EXE and DLL headers were checked for x86-64. No Windows runtime test.
+- The release used existing city and depot preview images. The development fallback remains the relief map and synthesized local sound when those media are absent. Vulkan llvmpipe captures of the staged build showed the desk, destination queue progress, Mission arrival, compass, courier tracker, sidearm and debug overlay. No hardware benchmark.
+- All modifications are confined to A0. No core scripts changed. Staging, logs, captures and packages remain external. The longest changed GDScript is 298 lines.
+
+Commands from the A0 worktree with the Godot 4.6 and Python dependencies on PATH
+
+```sh
+godot --headless --path src --import
+ROUNDHOUSE_TEST_SAVE=$(mktemp) godot --headless --path src --script res://tests/run_all.gd -- --perf-log /workspace/a0-release/perf.json
+python tools/beta/stage.py ../a0-release/project --windows ../beta/deps/addons --photos ../a0-release/photos
+bash tools/beta/export.sh ../a0-release
+SKIP_WORLD_CAPTURE=1 bash tools/render_qa.sh
+bash tools/verify.sh
+```
+
+## Final verification and known issue
+
+A separate Vulkan quit check exposed retained engine.wav and wind.wav playback. Routed menu and window-close requests through an audio shutdown handler, then rebuilt both packages and refreshed all 12 standard captures. Launch-menu Quit and window close both passed with clean shutdown in the staged project. The final staging and export commands used ../a0-final/project and ../a0-final with the same Windows libraries and ../a0-release/photos.
+
+- godot --headless --path src --import passed. SKIP_WORLD_CAPTURE=1 bash tools/render_qa.sh passed the 12 gameplay views including HUD and lighting comparisons. The extended world gallery was outside A0.
+- bash tools/verify.sh exited 0 with 167 passes, zero failures and no SCRIPT ERROR, ERROR: or Parse Error lines. Warm sector peak 2.930 ms and city peak 1.625 ms. Three frames over the shared slice. Timing is informational.
+- 427 runtime files matched byte for byte. Both final ZIPs passed CRC. Linux x64 passed 73 checks before packaging and 73 again from a fresh extraction. Windows x64 was exported and inspected only.
+- Separate display check under Xvfb and Mesa llvmpipe saved Desk, Travel and Arrival images. After travel into Mission San José, the scripted Vulkan process did not exit before timeout (124). At 640×360 the script logged Shutdown completed but the process stayed alive. A separate F1 desk attempt after that arrival also timed out. The cause is unresolved. Neither the standard renderer run nor the headless Linux game smoke route showed this behavior. Native GPU exit after travel remains unverified.
+
+Final package SHA-256
+
+```
+6e1751ada031135b6da3311929ae25bd593b6c1d7269a344fbfb8998d146fe71  Lone-Star-Linux.zip
+a15352b10749350bda442a115062c5dea0edf8a7c2faf5224d119dd8c1269e3d  Lone-Star-Windows.zip
+```

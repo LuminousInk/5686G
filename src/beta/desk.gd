@@ -2,6 +2,7 @@ extends Control
 
 signal picked(index: int)
 signal back
+signal quit_requested
 signal sound
 
 const STOPS = [
@@ -183,7 +184,7 @@ func handle(event):
 					hint="Unsaved progress will be lost. Click again to quit."
 					queue_redraw()
 				else:
-					get_tree().quit()
+					quit_requested.emit()
 	if event is InputEventKey and event.pressed and not event.echo:
 		confirming=false
 		match event.keycode:

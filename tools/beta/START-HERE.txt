@@ -11,6 +11,8 @@ and both shared libraries together. No editor, network or account required.
 Use a Vulkan-capable graphics card with a current driver. Allow a moment on
 the first visit while the renderer prepares shaders. F11 toggles fullscreen.
 F4 toggles sound. The Windows executable is unsigned.
+F10 toggles the frame and streaming counters. During F1 travel, press Esc
+to return to your previous position. A stalled route rolls back automatically.
 
 FIRST RUN   /   BRAZOS BONEYARD
 ------------------------------------------------------------------------------

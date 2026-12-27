@@ -12,6 +12,8 @@ var tick
 var current := 0
 @export var beta_demo_mode := true
 var check
+var closing := false
+var auto_quit := true
 var transit := preload("res://beta/transit.gd").new()
 
 
@@ -29,6 +31,10 @@ func _ready():
 	mail.ledger.mail=mail
 	menu.picked.connect(launch)
 	menu.back.connect(resume)
+	menu.quit_requested.connect(shutdown)
+	auto_quit = get_tree().auto_accept_quit
+	get_tree().auto_accept_quit = false
+	get_window().close_requested.connect(shutdown)
 	tick = voice("click",false)
 	menu.sound.connect(tick.play.bind(0.0))
 	wind = voice("wind",true)
@@ -63,6 +69,25 @@ func _process(delta):
 	engine.volume_db = move_toward(engine.volume_db,-3 if driving else -80,delta*130)
 	engine.pitch_scale = clampf(.85+game.car.linear_velocity.length()*.038,.85,2.2)
 	wind.volume_db = -8 if menu.opened else 0
+
+
+func shutdown() -> void:
+	if closing:
+		return
+	closing = true
+	set_process_input(false)
+	get_tree().paused = true
+	# Release looping playback while the mixer is still consuming commands.
+	for type in ["AudioStreamPlayer","AudioStreamPlayer3D","AudioStreamPlayer2D"]:
+		for source in find_children("*",type,true,false):
+			source.stop()
+			source.stream = null
+	await get_tree().create_timer(.18,true,false,true).timeout
+	get_tree().quit()
+
+
+func _exit_tree() -> void:
+	get_tree().auto_accept_quit = auto_quit
 
 
 func _input(event):
