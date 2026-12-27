@@ -1,0 +1,73 @@
+name: Pixelhouse full 51 original authored source key visual film
+on:
+  push:
+    branches: [dot/pixelhouse-idle-attack-full51-film]
+permissions:
+  contents: read
+jobs:
+  source-film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pinned minimal graphical runtime and exact text inputs
+        run: |
+          set -euo pipefail
+          pack="$GITHUB_WORKSPACE/tools/beta/pixelhouse-full51-proof"
+          (cd "$pack" && sha256sum -c READY-PINS.sha256)
+          missing=()
+          command -v Xvfb >/dev/null || missing+=(xvfb)
+          command -v xauth >/dev/null || missing+=(xauth)
+          command -v ffmpeg >/dev/null || missing+=(ffmpeg)
+          test -n "$(find /usr/share/vulkan/icd.d -name '*lvp*json' -print -quit 2>/dev/null)" || missing+=(mesa-vulkan-drivers)
+          if (( ${#missing[@]} )); then
+            timeout 120s sudo apt-get update -qq -o Acquire::Retries=0
+            timeout 180s sudo apt-get install -y --no-install-recommends -o Acquire::Retries=0 "${missing[@]}"
+          fi
+          curl -fsSLo "$RUNNER_TEMP/godot.zip" --max-time 180 https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          echo "0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  $RUNNER_TEMP/godot.zip" | sha512sum -c -
+          unzip -p "$RUNNER_TEMP/godot.zip" Godot_v4.6-stable_linux.x86_64 > "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Exact original source import and reconstruct pinned numeric source-key data
+        run: |
+          set -euo pipefail
+          pack="$GITHUB_WORKSPACE/tools/beta/pixelhouse-full51-proof"
+          stage="$RUNNER_TEMP/pixelhouse-full51"
+          mkdir -p "$stage/proof"
+          python "$pack/fetch_source.py" "$stage/project"
+          cp "$pack"/{project.godot,idle_attack_full51_graphical.gd} "$stage/project/"
+          cat "$pack"/candidate/*.txt > "$stage/proof/candidate.json"
+          cat "$pack"/reference/*.txt > "$stage/proof/source-reference.json"
+          echo "ddf60abfda3053055555838adbf80537f94c34c63a4dcb04c8918560c1f1ebec  $stage/proof/candidate.json" | sha256sum -c -
+          echo "9f113853b97aebd4b28029e869a359bb12937fc0973a6328ddcab1b7addb63f0  $stage/proof/source-reference.json" | sha256sum -c -
+          export XDG_CONFIG_HOME="$stage/xdg/config" XDG_DATA_HOME="$stage/xdg/data" XDG_CACHE_HOME="$stage/xdg/cache"
+          mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
+          godot --headless --path "$stage/project" --import 2>&1 | tee "$stage/import.log"
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$stage/import.log"
+      - name: Actual original source-key native graphical film
+        env:
+          LP_NUM_THREADS: '4'
+        run: |
+          set -euo pipefail
+          pack="$GITHUB_WORKSPACE/tools/beta/pixelhouse-full51-proof"
+          stage="$RUNNER_TEMP/pixelhouse-full51"
+          export XDG_CONFIG_HOME="$stage/xdg/config" XDG_DATA_HOME="$stage/xdg/data" XDG_CACHE_HOME="$stage/xdg/cache"
+          export VK_DRIVER_FILES="$(find /usr/share/vulkan/icd.d -name '*lvp*json' -print -quit)"
+          test -n "$VK_DRIVER_FILES"
+          timeout 420s xvfb-run -a -s '-screen 0 640x480x24' godot --path "$stage/project" --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --resolution 640x480 --script res://idle_attack_full51_graphical.gd -- "$stage/proof/candidate.json" "$pack/target.log" "$pack/idle-attack-full51-actual-native-receipt.json" "$pack/prior-upright-graphical-receipt.json" "$stage/frames" "$stage/proof/source-reference.json" "$pack/direct-native-key.log" 2>&1 | tee "$stage/native.log"
+          grep -q '^PRIVATE_IDLE_ATTACK_51_SOURCE_KEY_VISUAL_FILM_PASS' "$stage/native.log"
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$stage/native.log"
+          python "$pack/finish.py" "$stage/frames" "$GITHUB_WORKSPACE/pixelhouse-full51-receipt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pixelhouse-original-51-source-pose-film
+          path: |
+            pixelhouse-full51-receipt/receipt.json
+            pixelhouse-full51-receipt/original-walk0.png
+            pixelhouse-full51-receipt/Pixelhouse-51-Original-Source-Key-Attack.mp4
+          if-no-files-found: error
+          retention-days: 7
