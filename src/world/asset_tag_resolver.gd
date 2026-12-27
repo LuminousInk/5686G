@@ -5,7 +5,9 @@ const Civic = preload("res://world/civic.gd")
 var slots: Dictionary
 var references: Dictionary
 var sequence := 0
-var mounted := {}
+var mounted: Dictionary[String, bool] = {}
+var slot_paths: Dictionary[String, String] = {}
+var reference_paths: Dictionary[String, String] = {}
 var meshes := {}
 var shapes := {}
 var materials := {}
@@ -15,43 +17,54 @@ var inventory := {}
 func _init(manifest: Dictionary) -> void:
 	slots = manifest.slots
 	references = manifest.references
-	# Avoid filesystem probes during a sector's publication slice.
-	for folder in ["res://archive","res://assets/archive"]:
-		scan(folder)
+	# Build once. Sector workers only read these tables. Exported PCKs can
+	# contain an imported resource without the original .glb source file.
+	for folder: String in ["res://archive","res://assets/archive"]:
+		if DirAccess.dir_exists_absolute(folder):
+			scan(folder)
+	for key: String in slots:
+		var path: String = slots[key].get("mesh_path","")
+		if path.ends_with(".glb") and (mounted.has(path) or ("archive/" not in path and ResourceLoader.exists(path,"PackedScene"))):
+			mounted[path] = true
+			slot_paths[key] = path
+	for code: String in references:
+		var path := "res://assets/archive/"+code+".glb"
+		if mounted.has(path):
+			reference_paths[code] = path
 
 
 func scan(folder: String) -> void:
-	if not DirAccess.dir_exists_absolute(folder):
-		return
-	for file in DirAccess.get_files_at(folder):
-		var path := folder.path_join(file.trim_suffix(".import"))
-		if path.ends_with(".glb") and ResourceLoader.exists(path,"PackedScene"):
+	for file: String in ResourceLoader.list_directory(folder):
+		var path := folder.path_join(file)
+		if file.ends_with("/"):
+			scan(path.trim_suffix("/"))
+		elif path.ends_with(".glb") and ResourceLoader.exists(path,"PackedScene"):
 			mounted[path] = true
-	for child in DirAccess.get_directories_at(folder):
-		scan(folder.path_join(child))
 
 
 func lookup(item: Dictionary) -> String:
-	if mounted.is_empty() and item.mesh_path.begins_with("res://assets/archive/"):
+	if mounted.is_empty():
 		return ""
+	var direct: String = item.mesh_path
+	if mounted.has(direct):
+		return direct
 	var code: String = item.get("ls_tag","")
-	var local := "res://assets/archive/"+code+".glb" if references.has(code) else ""
-	for path: String in [item.mesh_path,local,slots.get(item.archive_key,{}).get("mesh_path",""),
-			slots.get(item.asset_tag,{}).get("mesh_path","")]:
-		if mounted.has(path) or (not "archive/" in path and path.ends_with(".glb") and ResourceLoader.exists(path,"PackedScene")):
-			return path
-	return ""
+	if reference_paths.has(code):
+		return reference_paths[code]
+	if slot_paths.has(item.archive_key):
+		return slot_paths[item.archive_key]
+	return slot_paths.get(item.asset_tag,"")
 
 
 func tag(body: Node, item: Dictionary, path: String) -> void:
-	for key in ["asset_tag","archive_key","mesh_path"]:
+	for key: String in ["asset_tag","archive_key","mesh_path"]:
 		body.set_meta(key,item[key])
 	sequence += 1
-	body.set_meta("instance_id",item.get("instance_id",str(item.id)+"_"+str(sequence)))
+	body.set_meta("instance_id",item.instance_id if item.has("instance_id") else str(item.id)+"_"+str(sequence))
 	var code: String = item.get("ls_tag","")
 	if references.has(code):
 		body.set_meta("ls_tag",code)
-		for key in ["provider_id","source_url","tier"]:
+		for key: String in ["provider_id","source_url","tier"]:
 			body.set_meta(key,references[code][key])
 	body.set_meta("placeholder_pending",path.is_empty())
 	body.set_meta("resolved_path",path)
@@ -66,7 +79,7 @@ func spec(key: String, size: Vector3, color: Color, label: String) -> Dictionary
 		"fallback_greybox":{"size":[size.x,size.y,size.z],"color":color.to_html(false),"label":label,"shape":"box"}}
 
 
-func create(item: Dictionary) -> Node3D:
+func create(item: Dictionary, steps: Variant = null) -> Node3D:
 	var data: Dictionary = item.fallback_greybox
 	var size: Vector3 = Vector3(data.size[0],data.size[1],data.size[2])
 	var body := StaticBody3D.new()
@@ -88,12 +101,12 @@ func create(item: Dictionary) -> Node3D:
 	if path=="" and item.asset_tag in ["landmark.red_rocket","vehicle.comanche_buggy","landmark.chop_shop"]:
 		preload("res://world/comanche.gd").new().dress(body,item.asset_tag)
 	elif path=="" and Civic.supports(item.asset_tag.get_slice(".",1)):
-		var kit = item.get("prepared_civic")
+		var kit: Civic = item.get("prepared_civic")
 		var kind: String = item.asset_tag.get_slice(".",1)
 		if not kit:
 			kit = Civic.new()
 			kit.prepare(item.id,kind,size,data.label)
-		kit.publish(visual,kind,size)
+		kit.publish(visual,kind,size,steps)
 		if item.asset_tag=="landmark.capitol_dome":
 			size.y += 4.15
 		if item.asset_tag=="landmark.mission_facade":
@@ -123,7 +136,7 @@ func create(item: Dictionary) -> Node3D:
 		mesh.visibility_range_end = 900 if size.y>12 else 380
 		mesh.visibility_range_end_margin = 24
 	else:
-		for part in visual.find_children("*","GeometryInstance3D",true,false):
+		for part: GeometryInstance3D in visual.find_children("*","GeometryInstance3D",true,false):
 			part.visibility_range_end = 900 if size.y>12 else 380
 			part.visibility_range_end_margin = 24
 	if item.collision!="none":
@@ -155,7 +168,7 @@ func bind_existing(body: Node3D, key: String, code: String, size: Vector3) -> vo
 	var model := load(path) as PackedScene
 	if not model:
 		return
-	for mesh in body.find_children("*","MeshInstance3D",true,false):
+	for mesh: MeshInstance3D in body.find_children("*","MeshInstance3D",true,false):
 		mesh.hide()
 	var pivot := Node3D.new()
 	pivot.name = "VisualRoot"
@@ -170,7 +183,7 @@ func equip_actor(actor: CharacterBody3D, spec_data: Dictionary) -> void:
 	shell.remove_child(visual)
 	actor.add_child(visual)
 	visual.set_meta("profile",SkeletonProfileHumanoid.new())
-	for key in shell.get_meta_list():
+	for key: StringName in shell.get_meta_list():
 		actor.set_meta(key,shell.get_meta(key))
 	var hit := actor.get_child(0) as CollisionShape3D
 	var box := shell.get_child(0) as CollisionShape3D

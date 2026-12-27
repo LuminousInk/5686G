@@ -1,89 +1,142 @@
 extends Node3D
 
-# Read sector payloads off the scene thread. Only the main thread attaches physics.
+# Workers own decoded data and geometry buffers until their task completes.
+# All scene instantiation, rendering resources and physics stay on the main thread.
 signal instantiated(id: String, part: Node3D)
 signal sector_started(id: String, entries: Array)
 
 const Civic = preload("res://world/civic.gd")
-const SLICE_US := 2000
-var catalog := {}
-var loaded := {}
-var jobs := {}
-var building := {}
-var wanted := {}
-var profile
+const ContentPath = preload("res://content_path.gd")
+const Budget = preload("res://world/publish_budget.gd")
+const Resolver = preload("res://world/asset_tag_resolver.gd")
+const Relief = preload("res://world/relief.gd")
+const SLICE_US := Budget.LIMIT_US
+var budget: Budget
+var prepare_sector: Callable
+var catalog: Dictionary[String, Dictionary] = {}
+var centers: Dictionary[String, Vector2] = {}
+var loaded: Dictionary[String, Node3D] = {}
+var jobs: Dictionary[String, Dictionary] = {}
+var building: Dictionary[String, Array] = {}
+var scenes: Dictionary[String, Dictionary] = {}
+var wanted: Dictionary[String, bool] = {}
+var rooms: Dictionary[String, String] = {}
+var profile: Relief
 var atlas_offset: Vector3
-var resolver
+var resolver: Resolver
 var peak_us := 0
 var published_frames := 0
 var overshoots := 0
 var total_us := 0
 var peak_stage := ""
 var failed := false
+var steps: Array[Callable] = []
 var pending: Node3D
 var room: Node3D
 var sector := ""
 
-
-func setup(owner_world) -> void:
+func setup(owner_world: Node3D) -> void:
 	profile = owner_world.relief
+	budget = owner_world.budget
 	atlas_offset = owner_world.position
 	top_level = true
 	global_transform = Transform3D.IDENTITY
 	resolver = owner_world.resolver
-	for entry in owner_world.plan.sectors:
+	for entry: Dictionary in owner_world.plan.sectors:
 		catalog[entry.id] = entry
-
+		centers[entry.id] = Vector2(entry.xz[0],entry.xz[1])
+	for tag: String in preload("res://world/garden.gd").ROOMS:
+		var path := "res://interiors/"+tag+".tscn"
+		if ResourceLoader.exists(path,"PackedScene"):
+			rooms[tag] = path
 
 func request(at: Vector3, radius := 900.) -> void:
 	var here := Vector2(at.x,at.z)
-	for id in catalog:
-		var p: Array = catalog[id].xz
-		var distance := here.distance_to(Vector2(p[0],p[1]))
-		if distance>radius+150:
+	for id: String in centers:
+		var distance := here.distance_squared_to(centers[id])
+		if distance>(radius+150.)*(radius+150.):
 			wanted.erase(id)
 			if loaded.has(id):
+				if sector==id:
+					discard_pending()
 				loaded[id].queue_free()
 				loaded.erase(id)
 				building.erase(id)
-		elif distance<radius and not wanted.has(id):
+				scenes.erase(id)
+		elif distance<radius*radius and not wanted.has(id):
 			wanted[id] = true
 			if not jobs.has(id):
 				var output := {}
-				var task := WorkerThreadPool.add_task(read_zone.bind(id,output))
-				jobs[id] = {"task":task,"output":output}
+				var task := WorkerThreadPool.add_task(read_zone.bind(id,output,prepare_sector))
+				jobs[id] = {"task":task,"output":output,"scenes":{}}
+
+func read_zone(id: String, output: Dictionary, prepare: Callable) -> void:
+	var file := ContentPath.file("zones/"+id+".json")
+	var decoded: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
+	if not decoded is Dictionary or decoded.get("id","")!=id or decoded.get("xz",[])!=catalog[id].xz:
+		return
+	var lattice := {}
+	decoded.origin = location(id,[0,0,0],lattice)
+	decoded.spawn_offset = location(id,decoded.vehicle_spawn,lattice)-decoded.origin
+	var paths: Dictionary[String, bool] = {}
+	for entry: Dictionary in decoded.objects:
+		entry.position_in_sector = location(id,entry.transform.pos,lattice)-decoded.origin
+		var path := resolver.lookup(entry)
+		entry.resolved = path
+		if not path.is_empty():
+			paths[path] = true
+		var tag: String = entry.asset_tag.get_slice(".",1)
+		if path.is_empty() and Civic.supports(tag):
+			var dims: Array = entry.fallback_greybox.size
+			var kit := Civic.new()
+			kit.prepare(entry.id,tag,Vector3(dims[0],dims[1],dims[2]),entry.fallback_greybox.label)
+			entry.prepared_civic = kit
+		if rooms.has(tag):
+			entry.room_path = rooms[tag]
+			paths[rooms[tag]] = true
+	if prepare.is_valid():
+		prepare.call(id,lattice,decoded.objects)
+	output.merge(decoded)
+	output.requests = paths.keys()
+	output.loading = []
 
 
-func read_zone(id: String, output: Dictionary) -> void:
-	var file := ProjectSettings.globalize_path("res://../content/zones/"+id+".json")
-	var decoded = JSON.parse_string(FileAccess.get_file_as_string(file))
-	if decoded is Dictionary and decoded.get("id","")==id and decoded.get("xz",[])==catalog[id].xz:
-		var lattice := {}
-		decoded.origin = location(id,[0,0,0],lattice)
-		decoded.spawn_offset = location(id,decoded.vehicle_spawn,lattice)-decoded.origin
-		# Keep the resources alive until publication. Parsing and disk I/O
-		# happen on the worker. Scene instantiation stays on the main thread.
-		for entry in decoded.get("objects",[]):
-			entry.position_in_sector = location(id,entry.transform.pos,lattice)-decoded.origin
-			var path: String = resolver.lookup(entry)
-			entry.resolved = path
-			if not path.is_empty():
-				entry.prefetched = load(path)
-			var tag: String = entry.asset_tag.get_slice(".",1)
-			if path.is_empty() and Civic.supports(tag):
-				var dims: Array = entry.fallback_greybox.size
-				var kit := Civic.new()
-				kit.prepare(entry.id,tag,Vector3(dims[0],dims[1],dims[2]),entry.fallback_greybox.label)
-				entry.prepared_civic = kit
-			if not tag in preload("res://world/garden.gd").ROOMS:
-				continue
-			var room := "res://interiors/"+tag+".tscn"
-			if ResourceLoader.exists(room,"PackedScene"):
-				entry.room = load(room)
-		output.merge(decoded)
-
+# Start one request or collect one completed resource per publication unit.
+# A sector with 120 identical pumps only acquires its model once.
+func poll(id: String, job: Dictionary) -> String:
+	if job.task!=-1:
+		if not WorkerThreadPool.is_task_completed(job.task):
+			return ""
+		WorkerThreadPool.wait_for_task_completion(job.task)
+		job.task = -1
+	var data: Dictionary = job.output
+	if wanted.has(id) and not data.is_empty() and not data.requests.is_empty():
+		var path: String = data.requests.pop_back()
+		if ResourceLoader.load_threaded_request(path,"PackedScene")==OK:
+			data.loading.append(path)
+		else:
+			failed = true
+		return "request"
+	if not data.is_empty() and not data.loading.is_empty():
+		var path: String = data.loading.back()
+		if ResourceLoader.load_threaded_get_status(path)==ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return ""
+		data.loading.pop_back()
+		var scene := ResourceLoader.load_threaded_get(path) as PackedScene
+		if scene:
+			job.scenes[path] = scene
+		else:
+			failed = true
+		return "prefetch"
+	jobs.erase(id)
+	if wanted.has(id):
+		if not data.is_empty():
+			scenes[id] = job.scenes
+		start_sector(id,data)
+	return "sector"
 
 func discard_pending() -> void:
+	steps.clear()
 	if pending:
 		pending.free()
 		pending = null
@@ -91,23 +144,24 @@ func discard_pending() -> void:
 		room.free()
 		room = null
 
-
 func _exit_tree() -> void:
 	discard_pending()
-	for job in jobs.values():
-		WorkerThreadPool.wait_for_task_completion(job.task)
-
+	for job: Dictionary in jobs.values():
+		if job.task!=-1:
+			WorkerThreadPool.wait_for_task_completion(job.task)
+		# Balance outstanding requests once, even when quitting during travel.
+		for path: String in job.output.get("loading",[]):
+			ResourceLoader.load_threaded_get(path)
 
 func location(id: String, offset: Array, lattice: Dictionary = profile.route_nodes) -> Vector3:
-	var origin: Array = catalog[id].xz
-	var at := Vector3(origin[0]+offset[0],0,origin[1]+offset[2])
-	var local: Vector3 = at-atlas_offset
+	var origin: Vector2 = centers[id]
+	var at := Vector3(origin.x+offset[0],0,origin.y+offset[2])
+	var local := at-atlas_offset
 	if id=="waco_bridge":
 		at.y = profile.deck(local.x,local.z,lattice)+.21+offset[1]
 	else:
 		at.y = profile.grade(local.x,local.z,lattice)+offset[1]
 	return at
-
 
 func start_sector(id: String, data: Dictionary) -> void:
 	if data.get("id","")!=id or data.get("xz",[])!=catalog[id].xz:
@@ -126,14 +180,16 @@ func start_sector(id: String, data: Dictionary) -> void:
 	root.add_child(marker)
 	loaded[id] = root
 	building[id] = data.objects
+	sector = id
 	sector_started.emit(id,data.objects)
 
-
 func place(id: String, entry: Dictionary) -> void:
-	var part: Node3D = resolver.create(entry)
+	if not entry.get("resolved","").is_empty():
+		entry.prefetched = scenes[id].get(entry.resolved)
+	var part := resolver.create(entry,steps)
 	part.set_meta("sector_id",id)
-	if entry.has("room"):
-		part.set_meta("interior_scene",entry.room)
+	if entry.has("room_path") and scenes[id].has(entry.room_path):
+		part.set_meta("interior_scene",scenes[id][entry.room_path])
 	if entry.has("local_position"):
 		var pos: Array = entry.local_position
 		part.position = Vector3(pos[0],pos[1],pos[2])
@@ -156,13 +212,25 @@ func place(id: String, entry: Dictionary) -> void:
 		lamp.omni_range = 14
 		part.add_child(lamp)
 
+func busy() -> bool:
+	return not jobs.is_empty() or not building.is_empty() or pending!=null
 
 func _process(_delta: float) -> void:
-	if jobs.is_empty() and building.is_empty() and pending==null:
+	if not busy():
+		return
+	var allowance := budget.begin()
+	if allowance<=0:
 		return
 	var start := Time.get_ticks_usec()
-	var stage := publish(start)
+	# Leave time for the city and street publishers while the world is live.
+	var limit := start+(allowance if budget.travel else mini(400,allowance))
+	var stage := ""
+	for step: int in (32 if budget.travel else 4):
+		stage = publish()
+		if stage in ["poll","room instantiation","room attachment"] or Time.get_ticks_usec()>=limit-100 or not busy() or (not budget.travel and stage in ["placement","sector"]):
+			break
 	var elapsed := Time.get_ticks_usec()-start
+	budget.finish(elapsed,false)
 	published_frames += 1
 	total_us += elapsed
 	if elapsed>SLICE_US:
@@ -171,14 +239,13 @@ func _process(_delta: float) -> void:
 		peak_us = elapsed
 		peak_stage = stage
 
-
-func publish(start: int) -> String:
+func publish() -> String:
+	if not steps.is_empty():
+		var action: Callable = steps.pop_front()
+		if action.is_valid():
+			action.call()
+		return "detail"
 	if pending:
-		if not building.has(sector):
-			discard_pending()
-			return "cancel"
-		# A static room can contain dozens of physics and rendering nodes.
-		# Instantiate it detached, then publish it with its anchor on the next tick.
 		if pending.has_meta("interior_scene"):
 			room = pending.get_meta("interior_scene").instantiate()
 			pending.remove_meta("interior_scene")
@@ -187,41 +254,37 @@ func publish(start: int) -> String:
 			pending.set_meta("prepared_room",room)
 		loaded[sector].add_child(pending)
 		instantiated.emit(sector,pending)
-		if building[sector].is_empty():
-			building.erase(sector)
 		if room:
 			pending.remove_meta("prepared_room")
+		if building[sector].is_empty():
+			building.erase(sector)
+			scenes.erase(sector)
+		pending = null
+		if room:
 			if not room.get_parent():
 				room.free()
 			room = null
-			pending = null
 			return "room attachment"
-		pending = null
-		if Time.get_ticks_usec()-start>=SLICE_US/8:
-			return "attachment"
-	for id in jobs.keys():
-		if not WorkerThreadPool.is_task_completed(jobs[id].task):
-			continue
-		WorkerThreadPool.wait_for_task_completion(jobs[id].task)
-		var data: Dictionary = jobs[id].output
-		jobs.erase(id)
-		if wanted.has(id):
-			start_sector(id,data)
-		return "sector"
-	for id in building.keys():
+		return "attachment"
+	for id: String in jobs.keys():
+		var stage := poll(id,jobs[id])
+		if not stage.is_empty():
+			return stage
+	for id: String in building.keys():
 		var entries: Array = building[id]
-		if not entries.is_empty() and Time.get_ticks_usec()-start<SLICE_US/8:
-			place(id,entries.pop_back())
-		if entries.is_empty() and not pending:
+		if entries.is_empty():
 			building.erase(id)
+			scenes.erase(id)
+		else:
+			place(id,entries.pop_back())
 		return "placement"
 	return "poll"
 
-
 func clear() -> void:
 	discard_pending()
-	for node in loaded.values():
+	for node: Node3D in loaded.values():
 		node.queue_free()
 	loaded.clear()
 	building.clear()
+	scenes.clear()
 	wanted.clear()

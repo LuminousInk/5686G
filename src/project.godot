@@ -1,9 +1,19 @@
 config_version=5
 
 [application]
-config/name="Fallout: Lone Star"
-run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
+config/name="Fallout: Lone Star"
+run/main_scene="res://beta/start.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="LoneStarPlaytest"
+boot_splash/bg_color=Color(0.055,0.071,0.078,1)
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
 
 [physics]
 3d/physics_engine="Jolt Physics"

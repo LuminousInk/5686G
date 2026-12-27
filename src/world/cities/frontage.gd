@@ -44,7 +44,7 @@ func detail(owner, kind: String) -> void:
 		"reunion_tower":
 			for i in 8:
 				var a := Basis(Vector3.UP,i*PI*.25)
-				k.place("stone",a*Vector3(0,5,8),Vector3(5,10,3),STEEL,a)
+				k.place("stone",a*Vector3(0,-1,8),Vector3(5,22,3),STEEL,a)
 				k.place("lamp",a*Vector3(0,9,9.6),Vector3(4,.12,.1),AMBER,a)
 
 

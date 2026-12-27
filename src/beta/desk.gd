@@ -24,6 +24,13 @@ var selected := 0
 var opened := true
 var running := false
 var loading := false
+var cancelled := false
+var returning := false
+var sector_count := Vector2i.ZERO
+var block_count := Vector2i.ZERO
+var planning := false
+var entries := 0
+var stage := ""
 var muted := false
 var hint := ""
 var hover := -10
@@ -35,7 +42,7 @@ func _ready():
 	mouse_filter = MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	for row in STOPS:
-		images.append(load("res://beta/"+row[0]+".jpg"))
+		images.append(preload("res://beta/media.gd").preview(row[0]))
 	shade.gradient = Gradient.new()
 	shade.gradient.colors = PackedColorArray([Color("10191b00"),Color("091013ff")])
 	shade.fill_to = Vector2.DOWN
@@ -85,6 +92,9 @@ func _draw():
 			star(Vector2(321,y+22),9,INK if selected==i else GOLD)
 		if selected == i:
 			label(353,y+29,">",20,INK)
+	if loading:
+		draw_transit(stop)
+		return
 	if running:
 		label(46,610,"[ ESC ]   Resume",18,GOLD if hover==-1 else MILK)
 	label(281 if running else 46,610,"Quit now?" if confirming else "Quit",18,GOLD if hover==-2 else DIM)
@@ -96,13 +106,51 @@ func _draw():
 	draw_rect(Rect2(0,660,1280,60),Color("091013"))
 	label(45,697,"ENTER   Travel        W / S   Browse        F11   Fullscreen        F4   Sound "+("off" if muted else "on"),17)
 	label(849,697,"ON FOOT     /     F5   Save      F9   Load",17,GOLD)
-	if loading or hint:
+	if hint:
 		draw_rect(Rect2(427,0,853,72),INK)
-		label(471,44,"IN TRANSIT     /     "+stop[1] if loading else hint,20,GOLD)
+		label(471,44,hint,20,GOLD)
+
+
+func begin_travel():
+	loading = true
+	returning = false
+	cancelled = false
+	confirming = false
+	sector_count = Vector2i.ZERO
+	block_count = Vector2i.ZERO
+	entries = 0
+	planning = true
+	stage = "Preparing route"
+	queue_redraw()
+
+
+func meter(y: int, title: String, counts: Vector2i, waiting := false):
+	label(524,y,title,17,DIM)
+	label(928,y,"PLANNING" if waiting else "%d  /  %d"%[counts.x,counts.y],17,GOLD)
+	draw_rect(Rect2(524,y+16,520,6),Color("415051"))
+	if not waiting:
+		var part := float(counts.x)/counts.y if counts.y else 1.
+		draw_rect(Rect2(524,y+16,520*part,6),GOLD)
+
+
+func draw_transit(stop):
+	draw_rect(Rect2(0,0,1280,720),Color("08141797"))
+	draw_rect(Rect2(475,170,655,370),INK)
+	draw_rect(Rect2(475,170,4,370),GOLD)
+	label(524,220,"RETURNING" if returning else "IN TRANSIT",16,GOLD)
+	label(522,268,stop[1],36)
+	meter(320,"SECTORS     /     %d objects queued"%entries,sector_count,stage=="Preparing route")
+	meter(390,"CITY BLOCKS",block_count,planning)
+	label(524,470,"Cancelling travel" if cancelled else stage,21,MILK,NORMAL)
+	if not returning and not cancelled:
+		label(524,514,"[ ESC ]   Cancel travel",17,GOLD)
 
 
 func handle(event):
 	if loading:
+		if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE and not returning:
+			cancelled = true
+			queue_redraw()
 		return
 	if event is InputEventMouse:
 		var pos: Vector2 = (event.position-(size-Vector2(1280,720)*ratio())*.5)/ratio()

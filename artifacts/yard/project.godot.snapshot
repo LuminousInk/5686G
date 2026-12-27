@@ -1,0 +1,37 @@
+config_version=5
+
+[application]
+config/name="Fallout: Lone Star"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.6", "Forward Plus")
+
+[physics]
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+renderer/rendering_method="forward_plus"
+lights_and_shadows/directional_shadow/size=2048
+environment/screen_space_reflection/half_size=true
+anti_aliasing/quality/use_taa=true
+environment/volumetric_fog/volume_size=96
+environment/volumetric_fog/volume_depth=96
+global_illumination/sdfgi/probe_ray_count=0
+
+[autoload]
+DialogueManager="*res://addons/dialogue_manager/dialogue_manager.gd"
+PhantomCameraManager="*res://addons/phantom_camera/scripts/managers/phantom_camera_manager.gd"
+LimboConsole="*res://addons/limbo_console/limbo_console.gd"
+
+[input]
+limbo_console_toggle={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":96)]
+}
+limbo_auto_complete_reverse={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":4194306,"shift_pressed":true)]
+}
+limbo_console_search_history={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":82,"ctrl_pressed":true)]
+}

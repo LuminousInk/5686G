@@ -100,4 +100,4 @@ static func streets(urban: Dictionary) -> String:
 			EMISSION *= 1.-paving*.9;
 		}
 	"""
-	return code
+	return code+preload("res://beta/blast.gd").FINISH

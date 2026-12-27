@@ -34,7 +34,7 @@ var cover_stacks: Array
 
 
 func data(path: String) -> Dictionary:
-	return JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://../content/"+path+".json")))
+	return JSON.parse_string(FileAccess.get_file_as_string(preload("res://content_path.gd").file(path+".json")))
 
 
 func _ready() -> void:

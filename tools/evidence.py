@@ -29,6 +29,27 @@ def yard_inputs():
                 continue
             if path.is_file() and path.suffix not in {".uid",".import"}:
                 digest.update(str(path).encode() + b"\0" + sha256(path.read_bytes()).digest())
-    for path in map(Path,["src/project.godot","src/main.tscn","src/gameplay/fps_controller.gd"]):
+    # Phase 2 captured main.tscn directly before the desktop bootstrap.
+    # Preserve its exact settings bytes and fail on any change outside the
+    # application bootstrap and the new window configuration.
+    snapshot = Path("artifacts/yard/project.godot.snapshot").read_bytes()
+    current = Path("src/project.godot").read_bytes()
+    def shared_settings(data):
+        section = b""
+        result = []
+        for line in data.splitlines():
+            if line.startswith(b"["):
+                section = line
+            if section == b"[display]" or line.startswith((
+                    b"run/main_scene=", b"config/use_custom_user_dir=",
+                    b"config/custom_user_dir_name=", b"boot_splash/bg_color=")):
+                continue
+            if line.strip():
+                result.append((section, line))
+        return sorted(result)
+    if shared_settings(snapshot) != shared_settings(current):
+        raise ValueError("Archived environment settings have changed")
+    digest.update(snapshot)
+    for path in map(Path,["src/main.tscn","src/gameplay/fps_controller.gd"]):
         digest.update(path.read_bytes())
     return digest.hexdigest()

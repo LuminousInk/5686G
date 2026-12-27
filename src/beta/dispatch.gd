@@ -13,12 +13,17 @@ var game
 var ledger:=preload("res://beta/ledger.gd").new()
 var boxes := {}
 var mail_open := false
+const Media = preload("res://beta/media.gd")
+const Streets = preload("res://beta/streets.gd")
 var chime := AudioStreamPlayer.new()
 
 
 func setup(session):
 	game=session
-	chime.stream=load("res://beta/sound/loot.wav")
+	chime.stream=Media.sound("loot")
+	for id in ROUTE:
+		Media.sound(id)
+	game.corridor.sectors.prepare_sector = Streets.prepare.bind(game.corridor.sectors,ROUTE)
 	game.corridor.sectors.sector_started.connect(build)
 
 
@@ -33,30 +38,38 @@ func count() -> int:
 	return n
 
 
-func build(id, _entries):
+func build(id, entries):
 	if not ROUTE.has(id):
 		return
 	var w=game.corridor
 	var root: Node3D=w.sectors.loaded[id]
-	var detail=preload("res://beta/streets.gd").new()
-	detail.streamer=w.sectors
+	var first: Dictionary = entries[0]
 	var dressing:=Node3D.new()
 	var spec:Dictionary=w.resolver.spec("landmark.city_ruin",Vector3.ONE,Color.WHITE,"Station approach")
 	w.resolver.tag(dressing,spec,"")
 	root.add_child(dressing)
-	detail.dress(dressing,id)
+	Streets.mount(dressing,first.furniture,w.sectors.steps)
+	w.sectors.steps.append(add_box.bind(id,root,first.mail_point))
+
+
+func add_box(id: String, root: Node3D, at: Vector3) -> void:
+	var w = game.corridor
 	var mail:Dictionary=w.resolver.spec("prop.military_crate",Vector3(.84,.86,.52),Color("284441"),"Night mail")
 	mail.instance_id=FILE
 	var box:Node3D=w.resolver.create(mail)
 	box.set_meta("sector_id",id)
 	root.add_child(box)
-	box.global_position=w.sectors.location(id,ROUTE[id][0])
+	box.global_position=at
 	boxes[id]=box
 	if box.get_meta("placeholder_pending"):
-		dress_box(box)
+		w.sectors.steps.append(dress_box.bind(box))
+	w.sectors.steps.append(finish_box.bind(id,box))
+
+
+func finish_box(id: String,box: Node3D) -> void:
 	mark(box,recovered(id))
 	var sound:=AudioStreamPlayer3D.new()
-	var stream:AudioStreamWAV=load("res://beta/sound/"+id+".wav")
+	var stream:AudioStreamWAV=Media.sound(id)
 	stream.loop_end=stream.data.size()/2
 	stream.loop_mode=AudioStreamWAV.LOOP_FORWARD
 	sound.stream=stream

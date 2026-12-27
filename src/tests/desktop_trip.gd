@@ -1,0 +1,98 @@
+extends RefCounted
+
+const InputDriver = preload("res://beta/check.gd")
+
+static func run(tree: SceneTree) -> bool:
+	var host = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	tree.root.add_child(host)
+	var passed: bool = await tour(tree,host)
+	tree.paused = false
+	tree.root.disable_3d = false
+	host.queue_free()
+	await tree.process_frame
+	return passed
+
+static func visit(tree: SceneTree, host, index: int, cancel := false) -> bool:
+	var driver := InputDriver.new()
+	driver.press(host,KEY_F1)
+	if not host.menu.opened:
+		return false
+	host.menu.choose(index)
+	driver.press(host,KEY_ENTER)
+	var sent := false
+	var until := Time.get_ticks_msec()+90000
+	while host.menu.loading and Time.get_ticks_msec()<until:
+		await tree.process_frame
+		if cancel and not sent and host.game.corridor.budget.travel:
+			driver.press(host,KEY_ESCAPE)
+			sent = true
+	var w = host.game.corridor
+	print("Desktop travel ",index," cancel=",sent," arrived=",host.current," loading=",host.menu.loading)
+	if tree.paused or w.budget.travel or host.loading_world(w) or w.sectors.failed:
+		return false
+	if cancel:
+		return sent and host.current!=index
+	if host.current!=index:
+		return false
+	if index==0:
+		return host.game.player.position.distance_to(Vector3(-3,0,11))<1
+	var id: String = host.IDS[index]
+	if not w.sectors.loaded.has(id):
+		return false
+	var sector: Node = w.sectors.loaded[id]
+	var expected: int = host.game.data("zones/"+id).objects.size()
+	return sector.has_node("VehicleSpawn") and sector.get_child_count()>=expected+1 and w.cities.active.size()>0
+
+static func tour(tree: SceneTree, host) -> bool:
+	await host.launch(0)
+	var g = host.game
+	var w = g.corridor
+	if not g.saves.restore(FileAccess.get_file_as_string("res://tests/legacy_83362f4.json")):
+		return false
+	await tree.physics_frame
+	if not await visit(tree,host,2):
+		return false
+	var box: Node3D = host.mail.boxes.mission
+	g.player.position = box.global_position+Vector3.BACK*1.65+Vector3.UP*.1
+	await tree.physics_frame
+	g.player.camera.look_at(box.global_position+Vector3.UP*.66)
+	var before: int = g.bag.count("caps")
+	if not host.mail.read_mail():
+		return false
+	host.mail.close_mail()
+	var saved := JSON.stringify(g.saves.snapshot())
+	if not g.saves.restore(saved):
+		return false
+	for i in 500:
+		await tree.process_frame
+		if not w.sectors.busy():
+			break
+	if w.sectors.busy():
+		return false
+	await tree.physics_frame
+	box = host.mail.boxes.mission
+	g.player.camera.look_at(box.global_position+Vector3.UP*.66)
+	if not host.mail.read_mail():
+		return false
+	host.mail.close_mail()
+	if g.bag.count("caps")!=before+10 or not host.mail.recovered("mission"):
+		return false
+	print("Desktop legacy and receipt OK")
+	var anchor: Vector3 = g.player.position
+	if not await visit(tree,host,5,true) or g.player.position.distance_to(anchor)>.5:
+		return false
+	if not await visit(tree,host,5) or not await visit(tree,host,0):
+		return false
+	# Exercise both live publishers on a warm return, away from the F1 pump.
+	w.set_physics_process(false)
+	var at: Vector3 = w.sectors.location("mission",[0,0,0])
+	w.sectors.request(at)
+	w.cities.request(at)
+	for i in 2400:
+		await tree.process_frame
+		if w.cities.active.has("antone") and w.cities.active.antone.get_child_count()>0 and not w.sectors.busy():
+			break
+	var b = w.budget
+	print("Desktop warm sector ",b.sector_peak," city ",b.city_peak," combined ",b.peak," us updates ",b.updates," over ",b.over)
+	return w.sectors.loaded.has("mission") and w.cities.active.has("antone") and w.cities.active.antone.get_child_count()>0 \
+		and not w.sectors.busy() and b.sector_peak>0 and b.city_peak>0 and b.sector_peak<=2000 and b.city_peak<=2000

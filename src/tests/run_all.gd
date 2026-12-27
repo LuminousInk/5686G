@@ -122,6 +122,9 @@ func run() -> void:
 	root.add_child(trial)
 	await ticks(15)
 	check(await preload("res://tests/garden_checks.gd").gate(trial.get_node("Game")),"Boneyard | place, open, reload and protect the gate passage")
+	trial.queue_free()
+	await process_frame
+	check(await preload("res://tests/desktop_trip.gd").run(self),"A0 | desktop, legacy receipt, travel, rollback and warm streaming")
 	OS.remove_logger(errors)
 	check(not errors.found, "clean runtime log")
 	print("RESULT passed=%d failed=%d" % [passed, failed])
@@ -194,7 +197,7 @@ func gunplay(game) -> void:
 	await ticks(20)
 	var shots: int = game.audio.counts["combat.gunshot"]
 	ok = ok and game.shoot() and game.audio.counts["combat.gunshot"]==shots+1
-	ok = ok and game.audio.emitters["combat.gunshot"] is SpatialAudio3D and game.saves.save_game()
+	ok = ok and game.audio.emitters["combat.gunshot"] is AudioStreamPlayer3D and game.audio.emitters["combat.gunshot"].stream!=null and game.saves.save_game()
 	game.armory.equip(0)
 	check(ok and game.saves.load_game() and game.weapon.id=="rattler" and game.gun_damage()==damage+5 and game.rounds==11,
 		"Gate 3 | switch, modify, reload, spatial gunshot and restore magazine")

@@ -1,4 +1,5 @@
 extends Node3D
+var budget := preload("res://world/publish_budget.gd").new()
 
 const Highway = preload("res://world/highway.gd")
 const Ground = preload("res://world/caliche.gd")

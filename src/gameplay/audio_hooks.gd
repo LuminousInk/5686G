@@ -4,11 +4,18 @@ signal triggered(id: String)
 var slots := {}
 var unresolved := {}
 var counts := {}
+var local := {}
 
 
 func _ready() -> void:
 	for slot in get_parent().data("audio/sfx_manifest").assets:
 		slots[slot.id] = slot
+		var path = slot.asset.local_path
+		if path is String and path.begins_with("res://") and ResourceLoader.exists(path,"AudioStream"):
+			local[slot.id] = load(path)
+		else:
+			unresolved[slot.id] = true
+			local[slot.id] = preload("res://beta/media.gd").sound(slot.id)
 
 
 func cue(id: String) -> void:
@@ -17,14 +24,10 @@ func cue(id: String) -> void:
 	counts[id] = counts.get(id,0)+1
 	triggered.emit(id)
 	var slot: Dictionary = slots[id]
-	var path = slot.asset.local_path
-	if not path is String or not path.begins_with("res://") or not ResourceLoader.exists(path,"AudioStream"):
-		unresolved[id] = true
-		return
 	if get_child_count()>=8:
 		return
 	var player := AudioStreamPlayer.new()
-	player.stream = load(path)
+	player.stream = local[id]
 	player.volume_db = slot.gain_db
 	if AudioServer.get_bus_index(slot.bus)>=0:
 		player.bus = slot.bus
@@ -42,19 +45,13 @@ func spatial(id: String, point: Vector3) -> void:
 	counts[id] = counts.get(id,0)+1
 	triggered.emit(id)
 	var slot: Dictionary = slots[id]
-	var path = slot.asset.local_path
 	if not emitters.has(id):
-		var source := SpatialAudio3D.new()
+		var source := AudioStreamPlayer3D.new()
 		source.volume_db = slot.gain_db
-		if path is String and path.begins_with("res://") and ResourceLoader.exists(path,"AudioStream"):
-			source.stream = load(path)
-		else:
-			unresolved[id] = true
-			source.reverb_enabled = false
-			source.process_mode = Node.PROCESS_MODE_DISABLED
+		source.stream = local[id]
 		emitters[id] = source
 		add_child(source)
-	var emitter: SpatialAudio3D = emitters[id]
+	var emitter: AudioStreamPlayer3D = emitters[id]
 	emitter.global_position = point
 	if emitter.stream:
-		emitter.do_play()
+		emitter.play()

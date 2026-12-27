@@ -1,7 +1,7 @@
 # Portable playtest
 
-This creates a separate release project. Main development saves and the
-renderer evidence remain independent. Use Godot 4.6 stable on Linux with
+Open src/project.godot to run the desktop game. Staging copies its scripts and
+scenes unchanged. Development and release share the LoneStarPlaytest save folder. Use Godot 4.6 stable on Linux with
 the matching Linux and Windows x86-64 release templates, Python 3 with
 NumPy and Pillow, and a fresh external output folder.
 
@@ -32,18 +32,23 @@ especially the supplied locomotive.
 
 ## Night Mail
 
-The portable project adds district dressing, alternate building silhouettes
-and a playable courier route to the base campaign. Use the staged project to
-edit or run these scenes. Opening the original src project directly still
-runs the foundation sandbox. For a Linux development build with the gameplay
-and city QA photos present, no Windows DLLs or export templates are required.
+District dressing, sidearm, compass, travel and dispatches live in src. The
+default scene uses beta_demo_mode. Disable that exported setting to begin at
+Temple without the desk. ContentPath resolves sibling content on the editor
+build and embedded resources in a release. Local QA images and generated WAV
+files are optional. Without them, the desk uses the Texas map and the game
+supplies short synthesized sounds.
 
 ```sh
-python tools/beta/stage.py ../mail-dev
-godot --headless --path ../mail-dev --import
-godot --headless --path ../mail-dev -- --beta-smoke
-godot --path ../mail-dev
+godot --headless --path src --import
+godot --path src -- --perf-log /tmp/lone-star.json
 ```
+
+F10 displays a rolling 600-frame active-play window. The optional log replaces
+one JSON snapshot every half second. Publisher peaks and counts accumulate
+through the session and exclude blocking travel. Renderer counters require a
+real display. Esc during transfer restores the previous anchor. The watchdog
+acts after 15 seconds without any queue progress.
 
 The courier cases use the existing prop.military_crate slot. Each recording of
 a delivery is a sector delta keyed by the sector ID and night_mail. Each of

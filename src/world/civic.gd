@@ -108,8 +108,8 @@ func material(style: String) -> Material:
 		var finish := ShaderMaterial.new()
 		finish.shader = preload("res://world/cities/patina.gdshader")
 		var surface := "brick" if style=="brick" else "concrete"
-		finish.set_shader_parameter("stone",load("res://rendering/materials/"+surface+"_color.png"))
-		finish.set_shader_parameter("grit",load("res://rendering/materials/"+surface+"_normal.png"))
+		finish.set_shader_parameter("stone",preload("res://rendering/materials/brick_color.png") if surface=="brick" else preload("res://rendering/materials/concrete_color.png"))
+		finish.set_shader_parameter("grit",preload("res://rendering/materials/brick_normal.png") if surface=="brick" else preload("res://rendering/materials/concrete_normal.png"))
 		finish.set_shader_parameter("fired",style=="brick")
 		mat = finish
 	materials[style] = mat
@@ -140,44 +140,67 @@ func prepare(id: String, kind: String, size: Vector3, title: String) -> void:
 		preload("res://world/cities/frontage.gd").new().detail(self,kind)
 
 
-func publish(root: Node3D, kind: String, size: Vector3) -> void:
+func publish(root: Node3D, kind: String, size: Vector3, steps: Variant = null) -> void:
+	var work: Array = [] if steps==null else steps
+	# Retain the worker-prepared kit until the last chunk has mounted.
+	root.set_meta("publication_kit",self)
 	if humanoid:
 		root.set_meta("profile",SkeletonProfileHumanoid.new())
 	if kind=="canal_bed":
 		preload("res://world/cities/paseo.gd").water(root)
-	for spec in labels:
-		var sign := Label3D.new()
-		sign.position = spec[0]
-		sign.pixel_size = spec[1]
-		sign.font_size = spec[2]
-		sign.outline_size = 6
-		sign.modulate = spec[3]
-		sign.text = spec[4]
-		sign.visibility_range_end = 165
-		root.add_child(sign)
-	for spec in boxes:
+	for spec: Array in labels:
+		work.append(add_sign.bind(root,spec))
+	for i in range(0,boxes.size(),4):
+		work.append(add_hits.bind(root,i))
+	for style: String in batches:
+		work.append(add_group.bind(root,kind,size,style))
+	work.append(root.remove_meta.bind("publication_kit"))
+	if steps==null:
+		for action: Callable in work:
+			action.call()
+
+
+func add_sign(root: Node3D, spec: Array) -> void:
+	var sign := Label3D.new()
+	sign.position = spec[0]
+	sign.pixel_size = spec[1]
+	sign.font_size = spec[2]
+	sign.outline_size = 6
+	sign.modulate = spec[3]
+	sign.text = spec[4]
+	sign.visibility_range_end = 165
+	root.add_child(sign)
+
+
+
+func add_hits(root: Node3D, first: int) -> void:
+	for index in range(first,mini(first+4,boxes.size())):
+		var spec: Array = boxes[index]
 		var hit := CollisionShape3D.new()
 		var shape := BoxShape3D.new()
 		shape.size = spec[1]
 		hit.position = spec[0]
 		hit.shape = shape
 		root.get_parent().add_child(hit)
-	for style in batches:
-		var mesh := MultiMesh.new()
-		mesh.transform_format = MultiMesh.TRANSFORM_3D
-		mesh.use_colors = true
-		mesh.mesh = template(style)
-		mesh.instance_count = batches[style].size()/16
-		mesh.buffer = batches[style]
-		var group := MultiMeshInstance3D.new()
-		group.name = "Masonry"
-		group.multimesh = mesh
-		group.material_override = material(style)
-		root.add_child(group)
-		group.visibility_range_end = 1650 if size.y>=14 or kind=="shattered_crown" else 430
-		if style=="sprig":
-			group.visibility_range_end = 146
-		group.visibility_range_end_margin = 35
+
+
+
+func add_group(root: Node3D, kind: String, size: Vector3, style: String) -> void:
+	var mesh := MultiMesh.new()
+	mesh.transform_format = MultiMesh.TRANSFORM_3D
+	mesh.use_colors = true
+	mesh.mesh = template(style)
+	mesh.instance_count = batches[style].size()/16
+	mesh.buffer = batches[style]
+	var group := MultiMeshInstance3D.new()
+	group.name = "Masonry"
+	group.multimesh = mesh
+	group.material_override = material(style)
+	root.add_child(group)
+	group.visibility_range_end = 1650 if size.y>=14 or kind=="shattered_crown" else 430
+	if style=="sprig":
+		group.visibility_range_end = 146
+	group.visibility_range_end_margin = 35
 
 
 func block(size: Vector3, tone: String, style := "stone") -> void:

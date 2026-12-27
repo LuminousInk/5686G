@@ -10,7 +10,9 @@ var wind
 var engine
 var tick
 var current := 0
+@export var beta_demo_mode := true
 var check
+var transit := preload("res://beta/transit.gd").new()
 
 
 func _ready():
@@ -37,12 +39,14 @@ func _ready():
 	if "--beta-smoke" in args or "--beta-capture" in args:
 		check=preload("res://beta/check.gd").new()
 		check.run.call_deferred(self,"--beta-capture" in args)
+	elif not beta_demo_mode:
+		launch.call_deferred(0)
 
 
 func voice(id, loop):
 	var node := AudioStreamPlayer.new()
 	add_child(node)
-	var stream: AudioStreamWAV = load("res://beta/sound/"+id+".wav")
+	var stream: AudioStreamWAV = preload("res://beta/media.gd").sound(id)
 	if loop:
 		stream.loop_end = stream.data.size()/2
 		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
@@ -94,6 +98,8 @@ func _input(event):
 	if key==KEY_E and mail.read_mail():
 		get_viewport().set_input_as_handled()
 		return
+	if not beta_demo_mode and key in [KEY_F1,KEY_ESCAPE]:
+		return
 	if key==KEY_F1 or (key==KEY_ESCAPE and game.yard.selected<0):
 		get_viewport().set_input_as_handled()
 		pause()
@@ -119,7 +125,7 @@ func pause():
 
 
 func resume():
-	if not game:
+	if not game or (not menu.running and not menu.loading):
 		return
 	guide.show()
 	menu.opened=false
@@ -142,12 +148,16 @@ func launch(index):
 		return
 	tick.play()
 	menu.selected=index
-	menu.loading=true
+	menu.begin_travel()
 	get_viewport().disable_3d=true
 	menu.queue_redraw()
 	get_tree().paused=true
 	if DisplayServer.get_name()!="headless":
 		await RenderingServer.frame_post_draw
+	await get_tree().process_frame
+	if menu.cancelled:
+		halt("Travel cancelled")
+		return
 	if not game:
 		var scene = load("res://main.tscn").instantiate()
 		scene.process_mode=Node.PROCESS_MODE_PAUSABLE
@@ -161,6 +171,10 @@ func launch(index):
 		menu.mail=mail
 		Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	var world = game.corridor
+	var reason: String = await transit.run(self,index)
+	if reason:
+		halt(reason)
+		return
 	var p = game.player
 	game.yard.select(-1)
 	if index==0:
@@ -181,23 +195,20 @@ func launch(index):
 	p.camera.rotation=Vector3(.03 if index==0 else .25 if index==5 else .11,0,0)
 	current=index
 	guide.track=0
-	# Front-load the destination before spending time on the distant skyline.
-	# Wall time is unreliable on a cold shader cache or a software renderer.
-	while loading_world(world):
-		var cutoff := Time.get_ticks_usec()+1650
-		for step in 32:
-			if world.sectors.jobs or world.sectors.building or world.sectors.pending:
-				world.sectors._process(.016)
-			elif world.cities.busy():
-				world.cities._process(.016)
-			else:
-				break
-			if Time.get_ticks_usec() >= cutoff:
-				break
-		await get_tree().process_frame
 	resume()
 	game.notify("E   Interact     •     B   Build     •     V   Start raid" if not index else menu.STOPS[index][1]+"    /    F1   Travel")
 
 
+func halt(reason: String):
+	menu.loading=false
+	menu.returning=false
+	if menu.running:
+		resume()
+		game.notify(reason)
+	else:
+		menu.hint=reason
+		menu.queue_redraw()
+
+
 func loading_world(world) -> bool:
-	return world.cities.busy() or not world.sectors.jobs.is_empty() or not world.sectors.building.is_empty() or world.sectors.pending != null
+	return transit.busy(world)

@@ -1,52 +1,117 @@
 extends RefCounted
 
+# A single instance belongs to one district worker. No nodes, scene-tree
+# lookups, physical shapes or rendering resources are created in this job.
 const Plan = preload("res://world/cities/plan.gd")
-const BATCH = preload("res://world/static_batch.gd")
-var material := ShaderMaterial.new()
-var mesh := BoxMesh.new()
-var shapes := {}
+const MAX_LOTS := 8
+const TILES_PER_JOB := 16
+
+
+class Packet:
+	var label: String
+	var origin: Vector3
+	var destroyed: bool
+	var hot := 0
+	var parcels: Dictionary[String, Transform3D] = {}
+	var poses: Array[Transform3D] = []
+	var sizes := PackedVector3Array()
+	var buffer := PackedFloat32Array()
+	var bounds := AABB()
+	var model_yaw := 0.0
+	var model_size := Vector3.ONE
+
+	# MultiMesh TRANSFORM_3D with COLOR, three affine rows followed by RGBA.
+	func add(pose: Transform3D, tint: Color) -> void:
+		var b := pose.basis
+		var p := pose.origin
+		var box := pose*AABB(Vector3.ONE*-.5, Vector3.ONE)
+		bounds = box if buffer.is_empty() else bounds.merge(box)
+		buffer.append_array(PackedFloat32Array([
+			b.x.x,b.y.x,b.z.x,p.x,b.x.y,b.y.y,b.z.y,p.y,
+			b.x.z,b.y.z,b.z.z,p.z,tint.r,tint.g,tint.b,tint.a]))
+
+
+var id: String
+var focus: Vector2
+var layout: Plan
+var fallback: Array[bool] = []
+var total := 0
+var queue: Array = []
+var tiles: Dictionary = {}
+var ready: Array[Packet] = []
 var bearing := Basis.IDENTITY
 var pivot := Vector3.ZERO
 var irradiated := false
-var resolver
-var bindings := []
-var palette := [Color("906852"),Color("b39278"),Color("735644"),Color("817364"),Color("c7ab86")]
+var palette: Array[Color] = [Color("906852"),Color("b39278"),Color("735644"),Color("817364"),Color("c7ab86")]
 
 
-func setup(source) -> void:
-	resolver = source
-	mesh.size = Vector3.ONE
-	material.shader = preload("res://world/cities/masonry.gdshader")
-	material.set_shader_parameter("concrete",preload("res://rendering/materials/concrete_color.png"))
-	material.set_shader_parameter("bricks",preload("res://rendering/materials/brick_color.png"))
-	material.set_shader_parameter("stone_n",preload("res://rendering/materials/concrete_normal.png"))
-	for key in Plan.SLOTS:
-		var slot: Dictionary = resolver.spec(key,Vector3.ONE,Color.WHITE,key)
-		slot.mesh_path = resolver.slots[slot.archive_key].mesh_path
-		slot.resolved = resolver.lookup(slot)
-		bindings.append(slot)
+func survey() -> void:
+	var data := {}
+	layout.generate(id,data,focus)
+	queue = data.queue
+	tiles = data.tiles
+	total = data.total
+	prepare()
 
 
-func solid(body: StaticBody3D, at: Vector3, size: Vector3) -> void:
-	if not shapes.has(size):
-		var shape := BoxShape3D.new()
-		shape.size = size
-		shapes[size] = shape
-	var owner := body.create_shape_owner(body)
-	body.shape_owner_set_transform(owner,Transform3D(bearing,pivot+bearing*(at-pivot)))
-	body.shape_owner_add_shape(owner,shapes[size])
+func prepare() -> void:
+	# The queue's tail is nearest the arrival point. Send a small page at
+	# a time so near streets appear before the outer district is complete.
+	for i in mini(TILES_PER_JOB,queue.size()):
+		var entry: Array = queue.pop_back()
+		bake(entry[1],tiles[entry[1]],entry[2])
+	ready.reverse()
+	if queue.is_empty():
+		tiles.clear()
 
 
-func box(batch, p: Vector3, size: Vector3, color: Color, angle := 0.) -> void:
+func bake(key: Vector2i, lots: Array, destroyed: bool) -> void:
+	var proxy: bool = fallback[int(destroyed)]
+	var chunk := 0
+	var packet: Packet
+	for lot: Array in lots:
+		if lot[4]!=destroyed:
+			continue
+		if packet==null or not proxy or packet.parcels.size()>=MAX_LOTS:
+			packet = Packet.new()
+			packet.label = "%s_%d_%d_%d"%[id,key.x,key.y,int(destroyed)]
+			if chunk:
+				packet.label += "_%d"%chunk
+			chunk += 1
+			packet.destroyed = destroyed
+			packet.origin = lots.front()[1]
+			ready.append(packet)
+		var address := "%s_%d_%d"%[id,lot[0].x,lot[0].y]
+		bearing = Basis(Vector3.UP,-lot[5])
+		pivot = lot[1]-packet.origin
+		irradiated = lot[7]
+		packet.parcels[address] = Transform3D(bearing*Basis.from_scale(lot[2]),pivot)
+		packet.hot += int(irradiated)
+		if not proxy:
+			packet.model_yaw = -lot[5]
+			packet.model_size = lot[2]
+			continue
+		shell(packet,packet,pivot,lot[2],lot[3],destroyed)
+		if not destroyed and Plan.CROWNS.has(lot[0]):
+			spire(packet,pivot,lot[2],lot[0].x)
+
+
+func solid(packet: Packet, at: Vector3, size: Vector3) -> void:
+	packet.poses.append(Transform3D(bearing,pivot+bearing*(at-pivot)))
+	packet.sizes.append(size)
+
+
+func box(batch: Packet, p: Vector3, size: Vector3, color: Color, angle := 0.) -> void:
 	if irradiated and color.a>.2:
 		color.a = .83 if color.a>.95 else .35
 	var rotation := bearing*Basis(Vector3.BACK,angle)
 	batch.add(Transform3D(rotation*Basis.from_scale(size),pivot+bearing*(p-pivot)),color)
 
 
-func shell(body, batch, p: Vector3, size: Vector3, seed_value: int, ruin: bool) -> void:
+func shell(body: Packet, batch: Packet, p: Vector3, size: Vector3, seed_value: int, ruin: bool) -> void:
 	var wall: Color = palette[seed_value%palette.size()]
 	var roof := Color(.21,.17,.13,.65)
+	preload("res://beta/facades.gd").detail(self,batch,p,size,seed_value,ruin,wall,roof)
 	var height := size.y
 	if not ruin:
 		var mass := size+Vector3.UP*7
@@ -91,56 +156,7 @@ func shell(body, batch, p: Vector3, size: Vector3, seed_value: int, ruin: bool) 
 	solid(body,p+Vector3(2*side,.4,end*(size.z*.25-2)),Vector3(11,1.2,7))
 
 
-func begin(id: String, key: Vector2i, lots: Array, destroyed: bool) -> Dictionary:
-	var spec: Dictionary = bindings[int(destroyed)].duplicate()
-	var batch := BATCH.new()
-	batch.template = mesh
-	var body := StaticBody3D.new()
-	body.name = "%s_%d_%d_%d"%[id,key.x,key.y,int(destroyed)]
-	body.position = lots.front()[1]
-	spec.instance_id = str(body.name)
-	resolver.tag(body,spec,spec.resolved)
-	return {"body":body,"batch":batch,"spec":spec,"parcels":{},"cursor":0,"hot":0}
-
-
-func advance(job: Dictionary, id: String, lots: Array, destroyed: bool, start: int) -> bool:
-	var body: StaticBody3D = job.body
-	var spec: Dictionary = job.spec
-	while job.cursor<lots.size():
-		if Time.get_ticks_usec()-start>560:
-			return false
-		var lot: Array = lots[job.cursor]
-		job.cursor += 1
-		if lot[4]!=destroyed:
-			continue
-		var local: Vector3 = body.basis.inverse()*(lot[1]-body.position)
-		var address := "%s_%d_%d"%[id,lot[0].x,lot[0].y]
-		bearing = Basis(Vector3.UP,-lot[5])
-		pivot = local
-		irradiated = lot[7]
-		job.parcels[address] = Transform3D(bearing*Basis.from_scale(lot[2]),local)
-		if irradiated:
-			job.hot += 1
-		if spec.resolved.is_empty():
-			shell(body,job.batch,local,lot[2],lot[3],destroyed)
-			if not destroyed and Plan.CROWNS.has(lot[0]):
-				spire(job.batch,local,lot[2],lot[0].x)
-		else:
-			var item := spec.duplicate(true)
-			item.instance_id = address
-			item.id = address
-			item.transform = {"scale":[lot[2].x,lot[2].y,lot[2].z]}
-			var model: Node3D = resolver.create(item)
-			model.rotation.y = -lot[5]
-			model.position = local
-			body.add_child(model)
-	body.set_meta("irradiated",job.hot)
-	body.set_meta("parcels",job.parcels)
-	job.batch.publish(body,"CityBlocks",material)
-	return true
-
-
-func skyline(batch, p: Vector3, size: Vector3, seed_value: int, roof: Color, stone: Color) -> void:
+func skyline(batch: Packet, p: Vector3, size: Vector3, seed_value: int, roof: Color, stone: Color) -> void:
 	var trim := Color(.28,.19,.12,.65)
 	var top := p+Vector3.UP*size.y
 	var canopy := Color("39635f") if seed_value%3 else Color("90482c")
@@ -173,7 +189,7 @@ func skyline(batch, p: Vector3, size: Vector3, seed_value: int, roof: Color, sto
 				box(batch,top+Vector3(-size.x*.35+i*2,3,3),Vector3(.81,8.,1.04),trim)
 
 
-func spire(batch, p: Vector3, size: Vector3, lon: int) -> void:
+func spire(batch: Packet, p: Vector3, size: Vector3, lon: int) -> void:
 	var rim := Color(.2,.22,.19,.62)
 	var neon := Color(.14,.89,.47,.13)
 	var accent := Color(.86,.61,.25,.13)

@@ -15,14 +15,24 @@ var streamer
 var kit
 var site: String
 var origin: Vector3
-var root_node: Node3D
+var lattice := {}
 var rng := RandomNumberGenerator.new()
 
 
-func dress(root: Node3D, id: String) -> void:
+static func prepare(id: String, grid: Dictionary, entries: Array, source, route: Dictionary) -> void:
+	if not route.has(id) or entries.is_empty():
+		return
+	var detail = new()
+	detail.streamer = source
+	detail.lattice = grid
+	detail.generate(id)
+	entries[0].furniture = detail.kit
+	entries[0].mail_point = source.location(id,route[id][0],grid)
+
+
+func generate(id: String) -> void:
 	site = id
-	root_node = root
-	origin = streamer.location(id,[0,0,0]) if streamer else root.global_position
+	origin = streamer.location(id,[0,0,0],lattice)
 	rng.seed = id.hash()
 	kit = Civic.new()
 	match id:
@@ -32,19 +42,21 @@ func dress(root: Node3D, id: String) -> void:
 		"stockyards": exchange()
 		"dealey": fallout()
 		_: return
+
+
+static func mount(root: Node3D, furniture, steps: Array) -> void:
 	var body := StaticBody3D.new()
 	body.name = "StreetFurniture"
 	root.add_child(body)
 	var detail := Node3D.new()
 	body.add_child(detail)
-	kit.publish(detail,"street",Vector3.ONE)
-	kit = null
+	furniture.publish(detail,"street",Vector3.ONE,steps)
 
 
 func point(x: float, z: float) -> Vector3:
 	var up := .38 if site=="river_walk" else 0.
 	if streamer:
-		return streamer.location(site,[x,up,z])-origin
+		return streamer.location(site,[x,up,z],lattice)-origin
 	return Vector3(x,up,z)
 
 
