@@ -97,9 +97,9 @@ func open(index: int) -> void:
 			lines.append("No. 6   /   "+str(game.ticket.quest.stage).capitalize())
 			lines.append(game.hud.objective(game).replace("OBJECTIVE  ·  ",""))
 		4:
-			lines.append("Forward+    /    Enter to switch")
-			lines.append("FSR 2 Quality    70%" if game.get_parent().garden.quality else "Native    100%")
-			lines.append("Reflections    Half resolution")
+			lines.append("Mobile graphics   /   Select to switch")
+			lines.append("Performance    70%" if game.get_parent().garden.quality else "Native    100%")
+			lines.append("Vulkan Mobile   /   30 FPS target")
 	if tab<2:
 		lines.append("X   Scrap junk      H   Eat      J   Drink")
 	lines.append("\nQ / E    Change tab       Tab    Close")

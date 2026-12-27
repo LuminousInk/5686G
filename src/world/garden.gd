@@ -36,6 +36,10 @@ func apply_quality(enabled: bool, persist := false) -> void:
 		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if enabled else Viewport.SCALING_3D_MODE_BILINEAR
 		viewport.scaling_3d_scale = .7 if enabled else 1.
 		viewport.use_taa = not enabled
+	elif RenderingServer.get_current_rendering_method()=="mobile" and DisplayServer.get_name()!="headless":
+		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+		viewport.scaling_3d_scale = .7 if enabled else 1.
+		viewport.use_taa = false
 	if persist:
 		var config := ConfigFile.new()
 		config.set_value("display","quality",enabled)
@@ -52,13 +56,13 @@ static func exterior(sky: Sky3D) -> void:
 	sky.camera_attributes = eye
 	sky.sun.shadow_enabled = true
 	sky.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sky.environment.volumetric_fog_enabled = true
+	sky.environment.volumetric_fog_enabled = RenderingServer.get_current_rendering_method()=="forward_plus"
 	sky.environment.volumetric_fog_density = .00034
 	sky.environment.volumetric_fog_length = 122
-	sky.environment.ssao_enabled = true
-	sky.environment.ssil_enabled = true
+	sky.environment.ssao_enabled = RenderingServer.get_current_rendering_method()=="forward_plus"
+	sky.environment.ssil_enabled = RenderingServer.get_current_rendering_method()=="forward_plus"
 	sky.environment.ssil_intensity = .28
-	sky.environment.ssr_enabled = true
+	sky.environment.ssr_enabled = RenderingServer.get_current_rendering_method()=="forward_plus"
 
 
 static func occlude(parent: Node3D, center: Vector3, size: Vector3) -> void:

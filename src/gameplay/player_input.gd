@@ -67,7 +67,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel"):
 		player.set_paused(not get_tree().paused)
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if get_tree().paused else Input.MOUSE_MODE_CAPTURED
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if get_tree().paused or OS.has_feature("android") else Input.MOUSE_MODE_CAPTURED
 	elif not get_tree().paused:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			if game.yard.selected >= 0:
@@ -121,11 +121,14 @@ func _physics_process(_delta: float) -> void:
 		int(Input.is_physical_key_pressed(KEY_D)) - int(Input.is_physical_key_pressed(KEY_A)),
 		int(Input.is_physical_key_pressed(KEY_S)) - int(Input.is_physical_key_pressed(KEY_W))
 	)
+	var touch = game.get_node_or_null("TouchControls")
+	if is_instance_valid(touch) and touch.enabled:
+		axis = touch.axis
 	if game.car.driving:
 		game.car.drive(Vector2(-axis.x,-axis.y))
-		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or (is_instance_valid(touch) and touch.enabled and touch.roof_held):
 			game.car.fire_vehicle_weapon("roof_mount")
-		if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or (is_instance_valid(touch) and touch.enabled and touch.hood_held):
 			game.car.fire_vehicle_weapon("hood_mount")
 	else:
 		player.move(axis,Input.is_key_pressed(KEY_SHIFT))

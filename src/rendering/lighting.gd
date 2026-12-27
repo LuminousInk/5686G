@@ -29,10 +29,10 @@ func setup(root: Node3D, zone: Dictionary, camera: Camera3D) -> void:
 	env.ambient_light_sky_contribution = 0.58
 	env.ambient_light_color = Color("c4cfed")
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.ssao_enabled = true
+	env.ssao_enabled = RenderingServer.get_current_rendering_method()=="forward_plus"
 	env.ssao_radius = 1.45
 	env.ssao_intensity = 2.4
-	env.ssr_enabled = true
+	env.ssr_enabled = RenderingServer.get_current_rendering_method()=="forward_plus"
 	env.glow_enabled = true
 	env.glow_intensity = 0.16
 	env.glow_hdr_luminance_cap = 2.4
@@ -40,7 +40,7 @@ func setup(root: Node3D, zone: Dictionary, camera: Camera3D) -> void:
 	env.fog_density = .0024
 	env.fog_light_color = Color("efc794")
 	env.fog_sky_affect = .15
-	env.volumetric_fog_enabled = true
+	env.volumetric_fog_enabled = RenderingServer.get_current_rendering_method()=="forward_plus"
 	env.volumetric_fog_length = 36
 	env.volumetric_fog_density = 0.003
 	env.volumetric_fog_anisotropy = 0.62
@@ -77,16 +77,17 @@ func setup(root: Node3D, zone: Dictionary, camera: Camera3D) -> void:
 	sun.shadow_enabled = true
 	sun.light_volumetric_fog_energy = 1.4
 	root.add_child(sun)
-	for point in zone.dust:
-		var volume := FogVolume.new()
-		var dust := FogMaterial.new()
-		dust.density = 0.012
-		dust.albedo = Color("ffdab0")
-		dust.edge_fade = 0.45
-		volume.material = dust
-		volume.size = Vector3(10,10,12)
-		volume.position = root.vector(point)
-		root.add_child(volume)
+	if RenderingServer.get_current_rendering_method()=="forward_plus":
+		for point in zone.dust:
+			var volume := FogVolume.new()
+			var dust := FogMaterial.new()
+			dust.density = 0.012
+			dust.albedo = Color("ffdab0")
+			dust.edge_fade = 0.45
+			volume.material = dust
+			volume.size = Vector3(10,10,12)
+			volume.position = root.vector(point)
+			root.add_child(volume)
 
 	lamp.name = "Amber"
 	lamp.position = root.vector(zone.amber.position)
@@ -124,16 +125,16 @@ func cycle() -> void:
 
 func apply_mode() -> void:
 	var bounce := mode <= 1
-	env.sdfgi_enabled = bounce
+	env.sdfgi_enabled = bounce and RenderingServer.get_current_rendering_method()=="forward_plus"
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY if bounce else Environment.AMBIENT_SOURCE_DISABLED
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY if bounce else Environment.REFLECTION_SOURCE_DISABLED
 	sun.light_cull_mask = 0 if mode == 1 else 1
 	sun.visible = mode != 3
 	lamp.visible = mode == 0
 	headlamp.visible = headlamp_on and mode == 0
-	env.volumetric_fog_enabled = mode == 0
-	env.ssr_enabled = mode == 0
-	env.ssao_enabled = mode == 0
+	env.volumetric_fog_enabled = mode == 0 and RenderingServer.get_current_rendering_method()=="forward_plus"
+	env.ssr_enabled = mode == 0 and RenderingServer.get_current_rendering_method()=="forward_plus"
+	env.ssao_enabled = mode == 0 and RenderingServer.get_current_rendering_method()=="forward_plus"
 	env.glow_enabled = mode == 0
 	for i in surfaces.size():
 		var instance := surfaces[i]

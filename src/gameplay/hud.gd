@@ -48,6 +48,7 @@ func _process(_delta: float) -> void:
 func update_info(game) -> void:
 	var size := get_viewport().get_visible_rect().size
 	var compact := size.x<=760
+	var mobile: bool = game.has_node("TouchControls") and game.get_node("TouchControls").enabled
 	var edge := 14.0 if compact else 36.0
 	var points := 14 if compact else 19
 	var w := roundf(minf(260,(size.x-edge*2-20)*.5))
@@ -58,6 +59,7 @@ func update_info(game) -> void:
 	var modal: String = game.modal
 	if paused:
 		modal = "LONE STAR   /   PAUSED\n\nWASD Move      Mouse Look\nShift Sprint      Space Jump\nLMB Shoot      RMB Aim      R Reload\nE Interact      Tab Field Pad      N Atlas\n1–5 Weapons      B Build      F5 / F9 Save / Load\n\nESC  Resume"
+		if mobile: modal = "LONE STAR   /   PAUSED\n\nMove with the stick. Drag to look.\nUse the action buttons to explore and fight."
 	var clear := modal.is_empty()
 	learned = learned or game.pad.tab>=0
 	art.left = Rect2(edge,y,w,50)
@@ -76,12 +78,12 @@ func update_info(game) -> void:
 		ammo_points -= 1
 	put("ammo","" if building else count,Vector2(size.x-edge-w,y+21),w-10,ammo_points,HORIZONTAL_ALIGNMENT_RIGHT)
 	put("caps","%d CAPS" % game.bag.count("caps"),Vector2(edge,y-45),w,points)
-	put("supplies","" if compact or not clear else "TAB Field Pad  ·  Food %d  ·  Water %d  ·  Junk %d" % [game.bag.count("food"),game.bag.count("water"),game.pad.junk.size()],Vector2(size.x*.25,size.y-edge-30),size.x*.5,points,HORIZONTAL_ALIGNMENT_CENTER)
+	put("supplies","" if mobile or compact or not clear else "TAB Field Pad  ·  Food %d  ·  Water %d  ·  Junk %d" % [game.bag.count("food"),game.bag.count("water"),game.pad.junk.size()],Vector2(size.x*.25,size.y-edge-30),size.x*.5,points,HORIZONTAL_ALIGNMENT_CENTER)
 	var headline := ""
 	if clear and not driving and not game.yard.defense.active:
 		headline = "LONE STAR  /  BETA\n"+objective(game)
 		if not learned:
-			headline += "\nWASD Move  ·  E Interact  ·  TAB Field Pad"
+			headline += ("\nMove stick  ·  Drag to look  ·  Use" if mobile else "\nWASD Move  ·  E Interact  ·  TAB Field Pad")
 	var head_height := put("objective",headline,Vector2(edge,20),minf(550,size.x-edge*2),points)
 	var news: String = game.message if game.ttl and clear else ""
 	put("notice",news,Vector2(edge,24+head_height),minf(550,size.x-edge*2),points)
@@ -93,15 +95,18 @@ func update_info(game) -> void:
 		status = "CORRIDOR  ·  %.1f km from San Antone" % ((game.corridor.position.z-game.car.position.z)/1000.0)
 	put("waves",status,Vector2(edge,18 if headline.is_empty() else 92),size.x-edge*2,points,HORIZONTAL_ALIGNMENT_CENTER)
 	var action: String = game.yard.hint if building else game.focus()
-	if action and not building:
+	if action and not building and not mobile:
 		action="E  "+action
 	var wide := minf(620,size.x-edge*2)
-	put("prompt",action if clear else "",Vector2((size.x-wide)*.5,size.y*(.70 if building or driving else .61)),wide,points,HORIZONTAL_ALIGNMENT_CENTER)
+	if mobile:
+		put("prompt",action if clear else "",Vector2(edge,143),minf(wide,size.x*.5),points)
+	else:
+		put("prompt",action if clear else "",Vector2((size.x-wide)*.5,size.y*(.70 if building or driving else .61)),wide,points,HORIZONTAL_ALIGNMENT_CENTER)
 	var panel_width := minf(760.0,size.x-24.0)
 	var panel_text_width := panel_width-42.0
 	var panel_points := 20 if not compact else 15
 	var panel_height := HudArt.font().get_multiline_string_size(modal,HORIZONTAL_ALIGNMENT_CENTER,panel_text_width,panel_points).y+46.0 if modal else 0.0
-	while panel_points>11 and panel_height>size.y-110:
+	while panel_points>11 and panel_height>size.y-(170 if mobile else 110):
 		panel_points-=1
 		panel_height=HudArt.font().get_multiline_string_size(modal,HORIZONTAL_ALIGNMENT_CENTER,panel_text_width,panel_points).y+46.0
 	var panel: Label = labels.panel
@@ -110,7 +115,7 @@ func update_info(game) -> void:
 	panel.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	panel.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	panel.add_theme_font_size_override("font_size",panel_points)
-	panel.position=Vector2((size.x-panel_width)*.5,maxf(12,(size.y-panel_height)*.5))
+	panel.position=Vector2((size.x-panel_width)*.5,maxf(12,(size.y-(150 if mobile else 0)-panel_height)*.5))
 	panel.size=Vector2(panel_width,panel_height)
 	art.sight = clear and not driving
 	art.spread = game.armory.kick*110+(0.0 if game.armory.aiming else 3.0)

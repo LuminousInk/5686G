@@ -1,0 +1,103 @@
+extends SceneTree
+var game
+var player
+var touch
+var failed := 0
+var passed := 0
+func _initialize() -> void:
+	run.call_deferred()
+func check(ok: bool, label: String) -> void:
+	if ok:
+		passed+=1
+		print("PASS ",label)
+	else:
+		failed+=1
+		push_error("FAIL "+label)
+func frame(n: int = 2) -> void:
+	for i in range(n):
+		await process_frame
+func press(idx: int, point: Vector2, down: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index=idx
+	e.position=point
+	e.pressed=down
+	touch._input(e)
+func drag(idx: int, point: Vector2, rel: Vector2) -> void:
+	var e := InputEventScreenDrag.new()
+	e.index=idx
+	e.position=point
+	e.relative=rel
+	touch._input(e)
+func center(id: String) -> Vector2:
+	for b in touch.buttons:
+		if b.id==id: return b.rect.get_center()
+	check(false,"missing button "+id)
+	return Vector2(-100,-100)
+func tap(id: String) -> void:
+	var point := center(id)
+	press(5,point,true)
+	press(5,point,false)
+	await frame()
+func run() -> void:
+	var zone := (load("res://main.tscn") as PackedScene).instantiate()
+	root.add_child(zone)
+	current_scene=zone
+	game=zone.get_node("Game")
+	player=zone.get_node("Player")
+	touch=game.get_node_or_null("TouchControls")
+	if not is_instance_valid(touch) or not touch.enabled:
+		check(false,"actual touch controls active")
+		quit(1)
+		return
+	await frame(10)
+	check(touch.enabled and touch.mode=="walk" and touch.buttons.size()>=9,"touch overlay active, on-foot buttons")
+	var first: Vector3=player.position
+	var rot: float=player.rotation.y
+	var pos: Vector2=touch.stick_center+Vector2(0,-32)
+	press(1,pos,true)
+	var look:=Vector2(touch.overlay.size.x*.55,touch.overlay.size.y*.4)
+	press(2,look,true)
+	drag(2,look+Vector2(20,4),Vector2(20,4))
+	await frame(30)
+	check(touch.axis.y<-.2 and player.position.distance_to(first)>.4,"actual controller moved from touch stick")
+	check(absf(player.rotation.y-rot)>.005,"independent second touch looked")
+	press(1,pos,false);press(2,look,false)
+	await frame()
+	check(touch.axis==Vector2.ZERO and touch.stick_owner==-1 and touch.look_owner==-1,"touch release clears held movement/look")
+	var aim_point:=center("aim")
+	press(3,aim_point,true)
+	check(game.armory.aiming,"aim touches actual armory")
+	press(3,aim_point,false)
+	check(not game.armory.aiming,"aim release")
+	var gun: String=game.weapon.id
+	await tap("weapon")
+	check(game.weapon.id!=gun,"weapon cycle")
+	await tap("pad")
+	check(game.pad.tab==0 and touch.mode=="pad","Field Pad opens")
+	await tap("next")
+	check(game.pad.tab==1,"Field Pad next tab")
+	await tap("close")
+	check(game.pad.tab==-1 and game.modal.is_empty() and touch.mode=="walk","Field Pad closes")
+	await tap("pause")
+	check(paused and touch.mode=="pause","pause touch")
+	await tap("resume")
+	check(not paused and touch.mode=="walk","resume touch")
+	# Exact source test pose. Actual contextual ray and touch Use must advance.
+	player.position=Vector3(-8,.003,-15)
+	player.rotation.y=0
+	player.camera.rotation.x=-.36
+	await frame(10)
+	check(game.focus()=="Talk to Ticket","actual Ticket ray")
+	await tap("interact")
+	check(not game.modal.is_empty() and touch.mode=="talk","touch contextual Ticket interaction")
+	var offer: int=game.ticket.choices.find("offer")+1
+	check(offer>0,"actual quest offer")
+	await tap(str(offer))
+	await tap("1")
+	check(game.ticket.quest.stage=="inspect","touch quest accepted")
+	if touch.mode=="talk": await tap("close")
+	check(touch.mode=="walk","close accepted quest dialogue")
+	await tap("pad")
+	check(game.pad.tab==0,"post-quest Field Pad accessible")
+	print("TOUCH_RESULT passed=",passed," failed=",failed)
+	quit(0 if failed==0 else 1)

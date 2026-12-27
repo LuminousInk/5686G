@@ -50,8 +50,13 @@ func _ready() -> void:
 	var game := preload("res://gameplay/session.gd").new()
 	game.name = "Game"
 	add_child(game)
-	if DisplayServer.get_name() != "headless":
+	var touch_enabled := OS.has_feature("android") or "--touch-controls" in OS.get_cmdline_user_args()
+	if DisplayServer.get_name() != "headless" or touch_enabled:
 		player.add_child(Controls.new())
+	if touch_enabled:
+		var touch := preload("res://gameplay/touch_controls.gd").new()
+		touch.name = "TouchControls"
+		game.add_child(touch)
 
 
 func vector(values: Array) -> Vector3:
