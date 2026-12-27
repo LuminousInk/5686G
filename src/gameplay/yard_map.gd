@@ -55,7 +55,7 @@ func toggle() -> void:
 func _process(_delta: float) -> void:
 	if visible:
 		var view := get_viewport_rect().size
-		camera.size = maxf(97,140*view.y/view.x)
+		camera.size = maxf(82,128*view.y/view.x)
 		queue_redraw()
 
 
@@ -87,8 +87,13 @@ func _draw() -> void:
 	board.draw()
 	for i in wave.lanes.size():
 		var lane: Dictionary = wave.lanes[i]
-		var start := project(wave.ground(lane.entry))
-		var end := project(wave.ground(lane.end))
+		var points: Array = wave.way(lane).map(func(point): return project(point))
+		var end: Vector2 = points[-1]
+		var start: Vector2 = points[-2]
+		var gate: Vector2 = points[0]
+		for n in points.size()-2:
+			draw_line(points[n],points[n+1],INK,7,true)
+			draw_line(points[n],points[n+1],ATTACK,4,true)
 		var axis := start.direction_to(end)
 		var side := axis.orthogonal()
 		# Highlight the open fire corridor between the choke and the apron.
@@ -108,13 +113,13 @@ func _draw() -> void:
 			var arrow := PackedVector2Array([a-axis*9-side*7,a,a-axis*9+side*7])
 			draw_polyline(arrow,INK,7,true)
 			draw_polyline(arrow,ATTACK,4,true)
-		marker(start,ATTACK,6)
+		marker(gate,ATTACK,6)
 		var tag: String = lane.name.to_upper()
 		if wave.active:
 			tag += "   /   %d" % counts[i]
-		var offset := Vector2(105,0) if i==2 else Vector2(0,-60)
-		draw_line(start,start+offset.normalized()*48,INK,2)
-		caption(start+offset,tag,PAPER)
+		var offset := Vector2(0,60) if i==2 else Vector2(0,-60)
+		draw_line(gate,gate+offset.normalized()*48,INK,2)
+		caption(gate+offset,tag,PAPER)
 		var pad := project(wave.ground(lane.pad))
 		marker(pad,INK,9)
 		draw_arc(pad,7,0,TAU,32,ALLY,2,true)
@@ -126,13 +131,13 @@ func _draw() -> void:
 		if is_instance_valid(enemy) and enemy.visible:
 			marker(project(enemy.position),ATTACK,5)
 	marker(project(game.player.position),PAPER,4)
-	caption(project(Vector3(65,0,33)),"DALLAS   →",PAPER,14)
-	caption(project(Vector3(-56,0,42)),"SAN ANTONIO   ↙",PAPER,14)
+	caption(project(Vector3(66,0,13)),"DALLAS   →",PAPER,14)
+	caption(project(Vector3(-60,0,20)),"SAN ANTONIO   ↙",PAPER,14)
 	caption(Vector2(144,33),"TAP A PLOT TO BUILD" if Front.touch else "BRAZOS BONEYARD",AMBER,17)
 	var power = game.plots.power
 	caption(Vector2(view.x*.5,33),"POWER   %d used of %d" % [power.used(),power.supply],AMBER if power.dark.is_empty() else ATTACK,17)
 	if not Front.touch:
-		caption(Vector2(view.x-250,33),"1 - 9   Plot      B   Build by hand      V   Start wave      M   Return",PAPER)
+		caption(Vector2(view.x-250,33),"1 - 6   Plot      B   Build by hand      V   Start wave      M   Return",PAPER)
 	caption(Vector2(92,view.y-32),"→   Approach",ATTACK)
 	caption(Vector2(228,view.y-32),"□   Fire zone",AMBER)
 	caption(Vector2(363,view.y-32),"+   Turret site",ALLY)

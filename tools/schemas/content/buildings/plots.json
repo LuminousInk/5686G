@@ -49,8 +49,8 @@
   },
   "plots": {
    "type": "array",
-   "minItems": 13,
-   "maxItems": 13,
+   "minItems": 14,
+   "maxItems": 14,
    "items": {
     "type": "object",
     "properties": {
@@ -98,6 +98,14 @@
        "items": {
         "type": "number"
        }
+      }
+     },
+     "stair": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number"
       }
      }
     },
@@ -903,12 +911,29 @@
      "minItems": 3,
      "maxItems": 3,
      "items": {
-      "type": "array",
-      "minItems": 2,
-      "maxItems": 2,
-      "items": {
-       "type": "number"
-      }
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "path": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "array",
+         "minItems": 2,
+         "maxItems": 2,
+         "items": {
+          "type": "number"
+         }
+        }
+       }
+      },
+      "required": [
+       "name",
+       "path"
+      ],
+      "additionalProperties": false
      }
     },
     "shifts": {
@@ -959,6 +984,34 @@
        }
       }
      }
+    },
+    "halls": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+       "type": [
+        "string",
+        "number"
+       ]
+      }
+     }
+    },
+    "hung": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+       "type": [
+        "string",
+        "number"
+       ]
+      }
+     }
     }
    },
    "required": [
@@ -970,7 +1023,9 @@
     "tracks",
     "shifts",
     "shed",
-    "filler"
+    "filler",
+    "halls",
+    "hung"
    ],
    "additionalProperties": false
   },

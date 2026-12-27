@@ -1,10 +1,12 @@
-"""Reduce Temple street furniture. Usage: blender -b --python reduce_props.py -- KITS OUT_DIR"""
+"""Reduce Temple street furniture, or the yard's. Usage: blender -b --python reduce_props.py -- KITS OUT_DIR [yard]"""
 import bpy,sys
-src,out=sys.argv[sys.argv.index('--')+1:]
+src,out,*which=sys.argv[sys.argv.index('--')+1:]
 JOBS={"street_lamp":("street_lamp_01",None,2200),"barrier":("concrete_road_barrier",None,500),"barrier_tall":("concrete_road_barrier_02",None,500),
 "hydrant":("fire_hydrant","aged",1400),"covered_car":("covered_car",None,2600),"power_pole":("modular_electricity_poles","preset_03",3500),
 "utility_box":("utility_box_01",None,700),"bench":("painted_wooden_bench",None,630)}
-for name,(model,part,tris) in JOBS.items():
+YARD={"crane_hoist":("overhead_crane",None,9000),"barrel":("barrel_03",None,900),"tyre":("old_tyre",None,900),"hand_truck":("hand_truck",None,2200),
+"gas_tank":("small_lpg_tank",None,2200),"generator":("portable_generator",None,3500)}
+for name,(model,part,tris) in (YARD if which else JOBS).items():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=f"{src}/{model}/{model}.gltf")
     obs=[o for o in bpy.context.scene.objects if o.type=='MESH' and (not part or part in o.name)]

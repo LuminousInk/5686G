@@ -92,7 +92,7 @@ static func apply(game, plan: Dictionary) -> void:
 	var middle: Vector3 = (shed.get_node("Mesh").global_transform*shed.get_node("Mesh").get_aabb()).get_center()
 	middle.y = 0
 	shed.global_transform = Transform3D(Basis(Vector3.UP,deg_to_rad(plan.yard.shed[2])),Vector3(plan.yard.shed[0],0,plan.yard.shed[1]))*Transform3D(Basis(),-middle)*shed.global_transform
-	clutter(game,plan)
+	YardDress.lay(game,plan)
 	var solid := ConcavePolygonShape3D.new()
 	solid.set_faces(faces)
 	fittings.get_node("Collider").shape = solid
@@ -113,31 +113,6 @@ static func box(body: Node3D, at: Vector3, size: Vector3, turn: float) -> void:
 # Whether something shifted now stands where a stack was.
 static func moved(plan: Dictionary, at: Vector3) -> bool:
 	return plan.yard.shifts.any(func(shift): return at.x>shift[0]+shift[4] and at.z>shift[1]+shift[5] and at.x<shift[2]+shift[4] and at.z<shift[3]+shift[5])
-
-
-# The loose layer between the plots and the train: wrecks, barriers, poles and crates.
-static func clutter(game, plan: Dictionary) -> void:
-	var heap := StaticBody3D.new()
-	heap.name = "Clutter"
-	game.get_parent().add_child.call_deferred(heap)
-	for row in plan.yard.filler:
-		var model := Visuals.mount(heap,{"mesh_path":"res://archive/%s.gltf" % row[0]})
-		if not model:
-			continue
-		var bounds := AABB()
-		for mesh in model.find_children("*","MeshInstance3D",true,false):
-			bounds = bounds.merge(mesh.get_aabb())
-		model.position = Vector3(row[1],0,row[2])
-		model.rotation_degrees.y = row[3]
-		# A fifth number tips it over, on its side.
-		if row.size()>4:
-			model.rotation_degrees.x = row[4]
-			model.position.y = 1.2
-			box(heap,model.position,Vector3(bounds.size.x,2.4,bounds.size.y),row[3])
-			continue
-		var tall: float = bounds.size.y if row[0]!="temple/power_pole" else 6.0
-		var wide := bounds.size if row[0]!="temple/power_pole" else Vector3(.4,6,.4)
-		box(heap,model.position+Vector3.UP*tall*.5,Vector3(wide.x,tall,wide.z),row[3])
 
 
 # Whether a point of the baked yard belongs to the container stack that stood there.

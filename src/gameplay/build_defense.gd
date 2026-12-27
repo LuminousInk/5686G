@@ -78,8 +78,10 @@ func on_lane(at: Vector3) -> bool:
 	if at.y>1:
 		return false
 	for lane in lanes:
-		if Geometry3D.get_closest_point_to_segment(at,ground(lane.entry),ground(lane.end)).distance_to(at)<1.6:
-			return true
+		var points := way(lane)
+		for n in points.size()-1:
+			if Geometry3D.get_closest_point_to_segment(at,points[n],points[n+1]).distance_to(at)<1.6:
+				return true
 	return false
 
 

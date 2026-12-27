@@ -20,19 +20,24 @@ func _ready() -> void:
 	lanes = game.data("zones/roundhouse_greybox").yard.lanes.duplicate(true)
 	# Raiders gather outside the ring, not in its gates.
 	for i in lanes.size():
-		lanes[i].entry = game.plots.plan.yard.entries[i]
+		var gate: Dictionary = game.plots.plan.yard.entries[i]
+		lanes[i].name = gate.name
+		lanes[i].entry = gate.path[0]
+		lanes[i].via = gate.path.slice(1)
 	# Separate walkable strips keep each assault in its freight aisle.
 	var mesh := NavigationMesh.new()
 	var vertices := PackedVector3Array()
 	for lane in lanes:
-		var a := ground(lane.entry)
-		var b := ground(lane.end)
-		var side := (b-a).normalized().cross(Vector3.UP)*.85
-		vertices.append_array([a-side,a+side,b+side,b-side])
+		var points := way(lane)
+		for n in points.size():
+			var before: Vector3 = (points[n]-points[maxi(n-1,0)]).normalized()
+			var after: Vector3 = (points[mini(n+1,points.size()-1)]-points[n]).normalized()
+			var side := (before+after).normalized().cross(Vector3.UP)*.85
+			if n>0:
+				var j := vertices.size()-2
+				mesh.add_polygon(PackedInt32Array([j,j+1,j+3,j+2]))
+			vertices.append_array([points[n]-side,points[n]+side])
 	mesh.vertices = vertices
-	for i in lanes.size():
-		var j := 4*i
-		mesh.add_polygon(PackedInt32Array([j,j+1,j+2,j+3]))
 	navigation_mesh = mesh
 	# Keep lane traffic on layer 1. Switch to the baked yard for pursuit at the apron.
 	var pursuit := NavigationRegion3D.new()
@@ -47,6 +52,11 @@ func _ready() -> void:
 	NavigationServer3D.bake_from_source_geometry_data(surface,source)
 	pursuit.navigation_mesh = surface
 	add_child(pursuit)
+
+
+# A lane's corners, from where raiders gather to the apron.
+func way(lane: Dictionary) -> Array:
+	return ([lane.entry]+lane.via+[lane.end]).map(func(point): return ground(point))
 
 
 func ground(point: Array) -> Vector3:
@@ -90,7 +100,7 @@ func start_wave() -> bool:
 			enemy.collision_layer = 1 if enemy.visible else 0
 			attackers.append(enemy)
 	active = true
-	game.notify("Wave %d   ·   East + West + South" % (completed+1))
+	game.notify("Wave %d   ·   East + West + Dallas line" % (completed+1))
 	return true
 
 

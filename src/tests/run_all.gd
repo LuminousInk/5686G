@@ -78,12 +78,13 @@ func run() -> void:
 		player.move(Vector2.DOWN)
 		await ticks(38)
 		check(absf(player.position.y - 0.35) < 0.01 and player.is_on_floor(), "35 cm step")
-		# The shed behind the north-west plot, met square on from the plaza.
-		var shed_at := Vector2(-32.4, -20.6)
-		player.position = Vector3(-27.8, 0.003, -17.7)
-		player.move(shed_at.normalized())
+		# The shed behind the north-west plot, met square on from inside the yard.
+		var shed_at := Vector2(-28.8, -24.2)
+		var inward := Vector2(-.363, .932)
+		player.position = Vector3(-30.8, 0.003, -19.0)
+		player.move(-inward)
 		await ticks(80)
-		var stopped := shed_at.length() - Vector2(player.position.x, player.position.z).length()
+		var stopped := (Vector2(player.position.x, player.position.z)-shed_at).dot(inward)
 		check(stopped > 4.2 and stopped < 5.0, "wall blocks movement")
 		player.look(Vector2(0.5, 4))
 		check(is_equal_approx(player.rotation.y, -0.5) and is_equal_approx(player.camera.rotation.x, deg_to_rad(-88)), "look and pitch clamp")
@@ -274,7 +275,7 @@ func power_defense(game) -> void:
 	ok = ok and yard.place("generator",source) and yard.place("auto_turret",gun) and yard.place("light",lamp)
 	ok = ok and not yard.placed[gun].get_meta("powered") and yard.grid.connect_wire(source,gun) and yard.grid.connect_wire(source,lamp)
 	ok = ok and yard.defense.start_wave()
-	for i in 930:
+	for i in 1500:
 		await physics_frame
 		if not yard.defense.active:
 			break

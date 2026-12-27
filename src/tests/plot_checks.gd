@@ -13,19 +13,19 @@ static func run(game, check: Callable) -> void:
 	for id in InventoryState.RESOURCES:
 		game.bag.stock[id] = 500
 	var large: int = plots.plan.plots.filter(func(plot): return plot.size=="large").size()
-	check.call(large==4 and plots.sites.size()==13 and plots.catalog.size()==20,"four outdoor plots, two in the shed, a powerhouse and six stretches of wall")
+	check.call(large==4 and plots.sites.size()==14 and plots.catalog.size()==20,"four outdoor plots, two in the shed, a powerhouse and seven stretches of wall")
 	var each := {}
 	for spec in plots.plan.buildings:
 		each[spec.faction] = each.get(spec.faction,0)+1
 	check.call(["chrome","brotherhood","ordo","ledger","rangers","eden","rose"].all(func(id): return each[id]==2),"two buildings for every faction asked for")
 	# Power decides what may open. Nothing made means one plot, one gun line, the wall and the powerhouse.
-	check.call(range(13).filter(func(i): return not plots.power.locked(i))==[0,4,5,6,7,8,9,10] and not plots.clear_site(3),"without power only the first plots and the wall are open")
+	check.call(range(14).filter(func(i): return not plots.power.locked(i))==[0,4,5,6,7,8,9,10,11] and not plots.clear_site(3),"without power only the first plots and the wall are open")
 	plots.clear_site(4)
 	plots.clear_site(0)
 	plots.power.settle()
 	var steps := [plots.fault(0,"repair_shop")!="",plots.build(4,"powerhouse"),plots.power.supply==14,not plots.power.locked(1),plots.power.locked(2),plots.build(0,"repair_shop"),plots.power.spare()==12]
 	steps.append(plots.improve_fault(0).contains("20 power"))
-	steps.append_array([plots.upgrade(4),plots.power.supply==34,plots.upgrade(0),plots.improve_fault(0).contains("45 power"),plots.upgrade(4),plots.power.supply==84,not plots.power.locked(3),not plots.power.locked(11)])
+	steps.append_array([plots.upgrade(4),plots.power.supply==34,plots.upgrade(0),plots.improve_fault(0).contains("45 power"),plots.upgrade(4),plots.power.supply==84,not plots.power.locked(3),not plots.power.locked(12)])
 	check.call(steps.all(func(ok): return ok),"a bigger powerhouse opens more plots and higher tiers")
 	plots.demolish(4)
 	steps = [plots.power.dark==[0],plots.tier(0).is_empty(),plots.build(4,"powerhouse"),plots.power.dark==[],plots.upgrade(4),plots.upgrade(4)]
@@ -78,7 +78,7 @@ static func run(game, check: Callable) -> void:
 	check.call(ok and SaveManager.decode(JSON.stringify(bad,"",true,true)).runtime.plots==[],"plots are saved, rival rows are refused and older saves still open")
 
 	# The garrison does its own shooting.
-	var foe = game.spawn_enemy("ghoul",plots.guards.rows[0].body.position+Vector3(6,0,0))
+	var foe = game.spawn_enemy("ghoul",plots.guards.rows[0].body.position+Vector3(6,0,-2.6))
 	await tree.physics_frame
 	var full: int = foe.get_meta("hp")
 	for i in 90:
@@ -93,24 +93,24 @@ static func run(game, check: Callable) -> void:
 	check.call(ok,"pulling down returns half and takes its bonus away")
 	var clean := true
 	for lane in yard.defense.lanes:
-		var from: Vector3 = yard.defense.ground(lane.entry)
-		var to: Vector3 = yard.defense.ground(lane.end)
+		var points: Array = yard.defense.way(lane)
 		for i in plots.sites.size():
 			for area in plots.areas(i):
-				for step in 21:
-					var local: Vector3 = area[0].affine_inverse()*from.lerp(to,step/20.0)
+				for step in 21*(points.size()-1):
+					var leg := floori(step/21.0)
+					var local: Vector3 = area[0].affine_inverse()*points[leg].lerp(points[leg+1],(step%21)/20.0)
 					clean = clean and (absf(local.x)>area[1].x*.5+.7 or absf(local.z)>area[1].z*.5+.7)
 	check.call(clean,"no plot blocks an approach")
 
 	# The wall: walk up the stairs, along the top, and out by the truck gate.
-	for i in range(5,11):
+	for i in range(5,12):
 		clean = clean and plots.build(i,"battlement")
 	await tree.physics_frame
 	await tree.physics_frame
 	var body: CharacterBody3D = game.player
 	var home := body.position
 	var line: Dictionary = plots.plan.plots[7]
-	var steps_up: Transform3D = PlotWall.frames(line)[PlotWall.STAIR]
+	var steps_up: Transform3D = PlotWall.frames(line)[PlotWall.STAIR[0]]
 	var stroll := [steps_up*Vector3(3.2,0,1.8),steps_up*Vector3(3.2,0,.2),PlotWall.frames(line)[2].origin,PlotWall.frames(line)[4].origin]
 	body.position = steps_up*Vector3(-4.6,.01,1.8)
 	for spot in stroll:
@@ -127,11 +127,11 @@ static func run(game, check: Callable) -> void:
 	body.position = home
 	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
 	var ring := PackedVector2Array()
-	for i in [6,7,8,9,10,5]:
-		var units: Array = plots.plan.plots[i].units.map(func(unit): return Vector2(unit[0],unit[1]))
-		if i in [7,8,10]:
-			units.reverse()
-		ring.append_array(units)
+	for plot in plots.plan.plots:
+		if plot.size=="wall":
+			ring.append_array(plot.units.map(func(unit): return Vector2(unit[0],unit[1])))
+	for row in plots.plan.yard.halls+[["shed"]+plots.plan.yard.shed]:
+		ring.append(Vector2(row[1],row[2]))
 	ring = Geometry2D.convex_hull(ring)
 	var inside := true
 	for i in plots.sites.size():
@@ -146,10 +146,12 @@ static func run(game, check: Callable) -> void:
 	check.call(inside,"every plot stands inside the ring")
 	var open_ways := true
 	for lane in yard.defense.lanes:
-		var from: Vector3 = yard.defense.ground(lane.entry)+Vector3.UP
-		for side in [-2.2,0,2.2]:
-			var shift: Vector3 = from.normalized().cross(Vector3.UP)*side
-			open_ways = open_ways and space.intersect_ray(PhysicsRayQueryParameters3D.create(from+shift,from*.8+shift+Vector3.UP*.2)).is_empty()
+		var points: Array = yard.defense.way(lane)
+		var from: Vector3 = points[0]+Vector3.UP
+		var ahead: Vector3 = points[0].direction_to(points[1])
+		for side in [-1.5,0,1.5]:
+			var shift: Vector3 = ahead.cross(Vector3.UP)*side
+			open_ways = open_ways and space.intersect_ray(PhysicsRayQueryParameters3D.create(from+shift,from+ahead*20+shift)).is_empty()
 	check.call(open_ways,"all three entrances stay open with the wall finished")
 	check.call(plots.guards.rows.any(func(row): return row.body.position.y>2),"garrisons man the wall")
 	game.saves.restore(JSON.stringify(kept,"",true,true))

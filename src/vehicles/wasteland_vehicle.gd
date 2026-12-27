@@ -1,9 +1,9 @@
 extends TruckChassis
 
 # The player's truck: who is in it, what it carries, what breaks it. The driving itself is in TruckChassis.
-const HOME := Vector3(12.4,0,14)
+const HOME := Vector3(21.4,0,16.4)
 # Nose to the open yard, so the first press of the gas goes somewhere.
-const HOME_YAW := -2.6
+const HOME_YAW := .75
 const REPAIR := {"metal_scrap":2,"rubber":1}
 const EXIT_SPEED := 3.0
 var game

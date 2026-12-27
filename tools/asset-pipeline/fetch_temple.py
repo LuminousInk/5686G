@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch the CC0 Poly Haven models Temple is built from. Usage: fetch_temple.py OUT_DIR"""
+"""Fetch the CC0 Poly Haven models Temple and the yard are built from. Usage: fetch_temple.py OUT_DIR [yard]"""
 import json,sys,urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -7,6 +7,7 @@ from pathlib import Path
 MODELS=["modular_urban_apartments_facade","modular_factory_facade",
  "street_lamp_01","modular_electricity_poles","concrete_road_barrier","concrete_road_barrier_02","fire_hydrant","covered_car",
  "utility_box_01","painted_wooden_bench"]
+YARD=["overhead_crane","barrel_03","old_tyre","hand_truck","small_lpg_tank","portable_generator"]
 SIZE="1k"
 
 def get(url):
@@ -28,4 +29,4 @@ def fetch(name,out):
 if __name__=="__main__":
     out=Path(sys.argv[1])
     with ThreadPoolExecutor(6) as pool:
-        for name,size in pool.map(lambda n:fetch(n,out),MODELS): print(name,size//1024,"KB")
+        for name,size in pool.map(lambda n:fetch(n,out),YARD if "yard" in sys.argv else MODELS): print(name,size//1024,"KB")

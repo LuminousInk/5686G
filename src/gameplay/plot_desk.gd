@@ -16,9 +16,9 @@ func _init(owner_plots) -> void:
 
 
 # The powerhouse sits tenth in the list but goes by name.
-# Plots 1 to 4 outdoors, 0 for the powerhouse, 5 and 6 in the shed. The six walls between them show none.
+# Plots 1 to 4 outdoors, 0 for the powerhouse, 5 and 6 in the shed. The seven walls between them show none.
 static func number(i: int) -> int:
-	return i+1 if i<4 else maxi(0,i-6)
+	return i+1 if i<4 else maxi(0,i-7)
 
 
 func title(i: int) -> String:

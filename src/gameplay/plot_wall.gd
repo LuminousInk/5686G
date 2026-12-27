@@ -7,7 +7,8 @@ extends RefCounted
 const NEAR := 26.0
 const BOXES := ["oxide","teal","ochre","oxide","bone","teal"]
 const CARS := ["boxcar_oxide","boxcar_teal","boxcar_oxide","boxcar_ochre"]
-const STAIR := 1
+# Which car the stairs stand against, and which way they climb along it.
+const STAIR := [1,1]
 
 
 # Length of one unit and the height of its roof.
@@ -17,11 +18,6 @@ static func span(plot: Dictionary) -> float:
 
 static func top(plot: Dictionary) -> float:
 	return 3.7 if plot.side=="cars" else 2.64
-
-
-# The far end of each train is tank cars, which nobody walks on.
-static func tank(plot: Dictionary, n: int) -> bool:
-	return plot.side=="cars" and n>=plot.units.size()-(2 if plot.units.size()>5 else 1)
 
 
 static func frames(plot: Dictionary) -> Array:
@@ -37,14 +33,14 @@ static func gate(plot: Dictionary) -> float:
 # Standing spots on top, nearest the gate first.
 static func posts(plot: Dictionary) -> Array:
 	var all := frames(plot)
-	return [all[0]*Vector3(-gate(plot)*.6,top(plot),-.35),all[2]*Vector3(0,top(plot),-.35)]
+	return [all[0]*Vector3(-gate(plot)*.6,top(plot),-.35),all[mini(2,all.size()-1)]*Vector3(0,top(plot),-.35)]
 
 
 static func hull(root: Node3D, plot: Dictionary, n: int, high := 0.0) -> Node3D:
 	var pick := absi(roundi(plot.units[n][0]*3+plot.units[n][1]))+n
 	var id: String = "container_"+BOXES[pick%BOXES.size()]
 	if plot.side=="cars":
-		id = ["tankcar_bone","tankcar_soot"][n%2] if tank(plot,n) else CARS[pick%CARS.size()]
+		id = CARS[pick%CARS.size()]
 	var model := Visuals.mount(root,{"mesh_path":YardSet.FREIGHT % id})
 	if not model:
 		model = PlotBuild.part(root,[1,"box",0,0,0,span(plot)-.4,top(plot)-.06,2.4,0,["red","green","steel"][pick%3]],{"main":"#6f6a5f","trim":"#b0742c"})
@@ -89,10 +85,9 @@ static func raise(body: StaticBody3D, plot: Dictionary, tier: int) -> Array:
 		body.add_child(root)
 		var tall: bool = plot.side=="boxes" and n%3==2
 		line(body,root,parts,plot,n,tall)
-		if tank(plot,n):
-			continue
-		if n==STAIR:
-			stairs(body,root,parts,top(plot))
+		var way: Array = plot.get("stair",STAIR)
+		if n==int(way[0]):
+			stairs(body,root,parts,top(plot),way[1])
 		if tier>1:
 			battlement(body,root,parts,plot,n,tall)
 		if tier>2 and n==0:
@@ -145,8 +140,6 @@ static func line(body: StaticBody3D, root: Node3D, parts: Array, plot: Dictionar
 	var high := top(plot)
 	solid(body,root,Vector3(0,high*.5,0),Vector3(wide,high,2.4))
 	keep(parts,hull(root,plot,n))
-	if tank(plot,n):
-		return
 	# Neighbours meet at an angle, so their boards overlap at slightly different heights.
 	for b in 3:
 		kit(parts,root,1,"floor",Vector3((b-1)*wide/3,high-.1+.012*(n%2),0),Vector3(wide/6+.02,.56,1.16),180.0*((b+n)%2))
@@ -157,7 +150,7 @@ static func line(body: StaticBody3D, root: Node3D, parts: Array, plot: Dictionar
 			back.rotation_degrees.y += 2.0*level-1.0
 			keep(parts,back)
 		solid(body,root,Vector3(0,2.58,-2.46),Vector3(6.06,5.16,2.4))
-	elif n%2==0 and plot.side=="boxes":
+	elif n%2==0 and n>0 and plot.side=="boxes":
 		var car := Visuals.mount(root,{"mesh_path":"res://archive/temple/covered_car.gltf"})
 		if car:
 			car.position = Vector3(.5-n*.2,0,-2.4)
@@ -166,18 +159,18 @@ static func line(body: StaticBody3D, root: Node3D, parts: Array, plot: Dictionar
 			solid(body,root,Vector3(car.position.x,.7,-2.4),Vector3(4.4,1.4,1.85))
 
 
-static func stairs(body: StaticBody3D, root: Node3D, parts: Array, high: float) -> void:
+static func stairs(body: StaticBody3D, root: Node3D, parts: Array, high: float, way: float) -> void:
 	# Drawn for a container roof and stretched for a boxcar, which keeps the slope.
 	var grow := high/2.64
-	kit(parts,root,1,"stairs",Vector3(-.3*grow,0,1.78),Vector3(.57,high/2.6,1.15*grow),-90)
-	kit(parts,root,1,"floor",Vector3(2.3*grow,high-.1,1.78),Vector3(.32*grow,.56,.57),0)
+	kit(parts,root,1,"stairs",Vector3(-.3*grow*way,0,1.78),Vector3(.57,high/2.6,1.15*grow),-90*way)
+	kit(parts,root,1,"floor",Vector3(2.3*grow*way,high-.1,1.78),Vector3(.32*grow,.56,.57),0)
 	for z in [1.28,2.3]:
-		kit(parts,root,1,"post",Vector3(2.5*grow,0,z),Vector3(1,(high-.08)/2.6,1),0)
+		kit(parts,root,1,"post",Vector3(2.5*grow*way,0,z),Vector3(1,(high-.08)/2.6,1),0)
 	var ramp := CollisionShape3D.new()
 	ramp.shape = ConvexPolygonShape3D.new()
 	var points := PackedVector3Array()
 	for z in [1.2,2.36]:
-		points.append_array([Vector3(-2.6*grow,0,z),Vector3(2.6*grow,0,z),Vector3(2.0*grow,high,z),Vector3(2.6*grow,high,z)])
+		points.append_array([Vector3(-2.6*grow*way,0,z),Vector3(2.6*grow*way,0,z),Vector3(2.0*grow*way,high,z),Vector3(2.6*grow*way,high,z)])
 	ramp.shape.points = points
 	ramp.transform = root.transform
 	body.add_child(ramp)

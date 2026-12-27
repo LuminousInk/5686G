@@ -52,18 +52,21 @@ static func run(game, check: Callable) -> void:
 	check.call(wave.counts()==[1,1,1],"simultaneous mutant approaches")
 	for i in wave.lanes.size():
 		var lane: Dictionary = wave.lanes[i]
-		var start: Vector3 = wave.ground(lane.entry)
-		var end: Vector3 = wave.ground(lane.end)
+		var points: Array = wave.way(lane)
+		var start: Vector3 = points[0]
+		var end: Vector3 = points[-1]
 		var clear := true
-		for side in [-.52,0,.52]:
-			var offset: Vector3 = Vector3.UP + start.direction_to(end).cross(Vector3.UP)*side
-			var result: Dictionary = game.ray(start+offset,end+offset,wave.attackers.map(func(e): return e.get_rid()))
-			if not result.is_empty():
-				clear = false
+		for leg in points.size()-1:
+			for side in [-.52,0,.52]:
+				var offset: Vector3 = Vector3.UP + points[leg].direction_to(points[leg+1]).cross(Vector3.UP)*side
+				var result: Dictionary = game.ray(points[leg]+offset,points[leg+1]+offset,wave.attackers.map(func(e): return e.get_rid()))
+				if not result.is_empty():
+					clear = false
 		check.call(clear and wave.routes[i][0].distance_to(start)<.001 and wave.routes[i][-1].distance_to(end)<.001,lane.name+" unobstructed to apron")
 	game.overview.toggle()
 	check.call(p.camera.is_current() and game.hud.visible,"return to first person")
-	for i in 540:
+	# The Dallas line is the longest walk in.
+	for i in 900:
 		await game.get_tree().physics_frame
 		if not wave.active:
 			break

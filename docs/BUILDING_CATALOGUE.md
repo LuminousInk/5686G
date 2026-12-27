@@ -1,22 +1,23 @@
 # Building catalogue: Brazos Boneyard plots
 
-The turntable is the plaza: four outdoor plots face it, one in each quarter, with the powerhouse set back beside the south lane. Wrecks, crates and containers fill the band behind them, out to the perimeter. Two endgame slots stand in the train shed, one on each side of the engine. The perimeter is strings of abandoned cars on straight old sidings to the south and west and loose container stacks on the east, with one car missing at each of three entrances; it only looks like a wall once it is upgraded. Clear one, choose what it is for, and the crew raises it. It upgrades itself after a raid when the materials are there, or at once by hand. Large buildings are one per yard. A building cannot stand while its faction's rival has one standing. Pulling a building down returns half of what went into it.
+The turntable is the plaza: four outdoor plots face it, one in each quarter, with rails and parked cars between them; the powerhouse stands to the south beside the water tower. Two endgame slots stand in the train shed, one on each side of the engine. The perimeter is strings of abandoned cars to the south and west, loose container stacks by the east and west gates, and two buildings in the north-west corner. The ways in are the east and west gates and the Dallas line; it only looks like a wall once it is upgraded. Clear one, choose what it is for, and the crew raises it. It upgrades itself after a raid when the materials are there, or at once by hand. Large buildings are one per yard. A building cannot stand while its faction's rival has one standing. Pulling a building down returns half of what went into it.
 
 Power opens the yard. Each plot opens once the yard makes enough of it, tiers 2 and 3 of any building need 20 and 45 power, and every building draws some. When there is too little, the later plots go dark: no bonus, yield, turret or crew until it is back. The powerhouse makes most of it; up to 4 hand-built generators add what their own wires do not use. Hand-built lights, turrets and pumps still need a wire to a generator.
 
 | Plot | Size | Opens at | Position |
 |---|---|---|---|
-| North-east corner | large | start | 26.98, -10.9 |
-| South-east corner | large | 14 | 22.75, 10.13 |
-| South-west corner | large | 34 | -15.21, 15.75 |
-| North-west corner | large | 34 | -23.2, -10.09 |
-| Powerhouse | power | start | 11.59, 26.04 |
-| Container row, north | wall | start | 45.01, -24.22 |
-| Container row, south | wall | start | 49.2, 13.65 |
-| South train, east | wall | start | 29.7, 44.79 |
-| South train, west | wall | start | -21.25, 45.0 |
-| West train, south | wall | start | -49.79, 22.1 |
-| West train, north | wall | start | -47.46, -21.64 |
+| Plot 1, north-east | large | start | 22.4, -8.6 |
+| Plot 2, south-east | large | 14 | 13.8, 9.0 |
+| Plot 3, south-west | large | 34 | -12.6, 10.6 |
+| Plot 4, north-west | large | 34 | -17.2, -8.7 |
+| Powerhouse | power | start | 1, 19.2 |
+| Container row, north | wall | start | 33.57, -15.13 |
+| Container row, south | wall | start | 38.6, 11.4 |
+| South train, east | wall | start | 31.25, 28.0 |
+| South train, west | wall | start | -19.01, 28.02 |
+| Siding cars, east | wall | start | 38.5, 20.0 |
+| West train | wall | start | -48.17, 11.78 |
+| Container row, west | wall | start | -38.8, -8.4 |
 | Train shed, left bays | major | 50 | -10.58, -23.75 |
 | Train shed, right bays | major | 50 | 13.39, -22.29 |
 
