@@ -1,0 +1,109 @@
+name: Original Tyrant R004 native source material comparison
+on:
+  push:
+    branches: [dot/tyrant-r004-native-preview]
+permissions:
+  contents: read
+jobs:
+  source-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fail closed on all exact source-only script and local view receipt pins
+        run: |
+          set -euo pipefail
+          pack="$GITHUB_WORKSPACE/tools/beta/tyrant-r004-proof"
+          cd "$pack"
+          for f in READY-PINS.sha256 source_manifest.json fetch_source.py export_tyrant.py patch_material.py source-sha.json prepare_reference_R004.py pose_witness_R004.gd material_quant_witness.gd project.godot source-attribution.json prior-R003-graphical-receipt.json view.gd finish.py; do test -s "$f"; done
+          sha256sum -c READY-PINS.sha256
+          for f in source_manifest.json fetch_source.py export_tyrant.py patch_material.py source-sha.json prepare_reference_R004.py pose_witness_R004.gd material_quant_witness.gd project.godot source-attribution.json prior-R003-graphical-receipt.json view.gd finish.py; do grep -Eq "^[0-9a-f]{64}  ${f//./\\.}$" READY-PINS.sha256; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install exact minimal graphical runtime and conversion dependencies
+        run: |
+          set -euo pipefail
+          missing=()
+          command -v Xvfb >/dev/null || missing+=(xvfb)
+          command -v xauth >/dev/null || missing+=(xauth)
+          command -v ffmpeg >/dev/null || missing+=(ffmpeg)
+          test -n "$(find /usr/share/vulkan/icd.d -name '*lvp*json' -print -quit 2>/dev/null)" || missing+=(mesa-vulkan-drivers)
+          if (( ${#missing[@]} )); then
+            timeout 120s sudo apt-get update -qq -o Acquire::Retries=0
+            timeout 180s sudo apt-get install -y --no-install-recommends -o Acquire::Retries=0 "${missing[@]}"
+          fi
+          python -m pip install --disable-pip-version-check numpy==2.3.5 scipy==1.17.0 Pillow==13.0.0
+          curl -fsSLo "$RUNNER_TEMP/godot.zip" --max-time 180 https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          echo "0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  $RUNNER_TEMP/godot.zip" | sha512sum -c -
+          unzip -p "$RUNNER_TEMP/godot.zip" Godot_v4.6-stable_linux.x86_64 > "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Exact source-only R001 conversion and R004 append-only material patch
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          pack="$GITHUB_WORKSPACE/tools/beta/tyrant-r004-proof"
+          stage="$RUNNER_TEMP/tyrant-r004"
+          mkdir -p "$stage/project" "$stage/work" "$GITHUB_WORKSPACE/tyrant-r004-receipt"
+          python "$pack/fetch_source.py" "$stage/authorized"
+          python "$pack/export_tyrant.py" "$stage/authorized" "$stage/work/Tyrant-Source-2k-Diagnostic.glb" --display-height-m 2.8
+          echo "d45c4a43d6d9029f2bc622a58735483b204eb69b766f3d291c140d0ac7775831  $stage/work/Tyrant-Source-2k-Diagnostic.glb" | sha256sum -c -
+          python "$pack/patch_material.py" "$stage/work/Tyrant-Source-2k-Diagnostic.glb" "$stage/authorized" "$pack/source-sha.json" "$stage/project/Tyrant-R004-Source-Material.glb" "$stage/project/R004-source-witness.json" | tee "$stage/patch.log"
+          echo "7189699b863e83599091ad7f69e0e8e9529aafc6586e3796742c01020141f55f  $stage/project/Tyrant-R004-Source-Material.glb" | sha256sum -c -
+          python "$pack/prepare_reference_R004.py" "$stage/authorized/level4.iqe" "$stage/project/Tyrant-R004-Source-Material.glb" --out "$stage/project/source-pose-reference.json"
+          cp "$pack"/{project.godot,pose_witness_R004.gd,material_quant_witness.gd,view.gd} "$stage/project/"
+      - name: Independent direct native material role and source weighted pose checks
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/tyrant-r004"
+          export XDG_CONFIG_HOME="$stage/xdg/config" XDG_DATA_HOME="$stage/xdg/data" XDG_CACHE_HOME="$stage/xdg/cache"
+          mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
+          timeout 180s godot --headless --path "$stage/project" --script res://material_quant_witness.gd 2>&1 | tee "$stage/material.log"
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$stage/material.log"
+          timeout 180s godot --headless --path "$stage/project" --script res://pose_witness_R004.gd 2>&1 | tee "$stage/pose.log"
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$stage/pose.log"
+          python - "$stage" <<'PY'
+          import pathlib,json,sys
+          p=pathlib.Path(sys.argv[1]);sha='7189699b863e83599091ad7f69e0e8e9529aafc6586e3796742c01020141f55f'
+          def row(path,prefix):
+              xs=[json.loads(x.split(' ',1)[1]) for x in path.read_text().splitlines() if x.startswith(prefix+' ')]
+              assert len(xs)==1,(prefix,len(xs));return xs[0]
+          pose=row(p/'pose.log','TYRANT_NATIVE_POSE')
+          assert pose['status']=='PASS_TYRANT_NATIVE_SOURCE_WEIGHTED_POSES' and pose['glb_sha256']==sha and pose['samples']==37830 and pose['frames']==970
+          assert pose['max_uv_sample_error']==0 and pose['max_pose_position_error_m']<0.0000011
+          assert pose['native_import']=='GLTFDocument runtime generate_scene(state,120,false,false)'
+          mat=row(p/'material.log','TYRANT_R004_TANGENT_ROLE_PASS')
+          assert mat['variant_sha256']==sha and mat['vertices']==6103 and mat['unmatched']==mat['sign_mismatch']==mat['residual_fail']==0
+          assert mat['max_predicted_normal_delta']==mat['max_predicted_tangent_delta']==mat['max_predicted_bitangent_delta']==0 and mat['octahedral_native_quantization_only'] is True
+          assert mat['original_shader_parity'] is False and abs(mat['head_alpha_cutoff']-128/255)<1e-12
+          (p/'actual-pose-receipt.json').write_bytes(next(x.removeprefix(b'TYRANT_NATIVE_POSE ') for x in (p/'pose.log').read_bytes().splitlines() if x.startswith(b'TYRANT_NATIVE_POSE ')))
+          (p/'actual-material-receipt.json').write_bytes(next(x.removeprefix(b'TYRANT_R004_TANGENT_ROLE_PASS ') for x in (p/'material.log').read_bytes().splitlines() if x.startswith(b'TYRANT_R004_TANGENT_ROLE_PASS ')))
+          PY
+      - name: Actual matched R004 native graphical capture
+        env:
+          LP_NUM_THREADS: '4'
+        run: |
+          set -euo pipefail
+          pack="$GITHUB_WORKSPACE/tools/beta/tyrant-r004-proof"
+          stage="$RUNNER_TEMP/tyrant-r004"
+          export XDG_CONFIG_HOME="$stage/xdg/config" XDG_DATA_HOME="$stage/xdg/data" XDG_CACHE_HOME="$stage/xdg/cache"
+          export VK_DRIVER_FILES="$(find /usr/share/vulkan/icd.d -name '*lvp*json' -print -quit)"
+          test -n "$VK_DRIVER_FILES"
+          pose="$stage/actual-pose-receipt.json"
+          mat="$stage/actual-material-receipt.json"
+          timeout 420s xvfb-run -a -s '-screen 0 640x480x24' godot --path "$stage/project" --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --resolution 640x480 --script res://view.gd -- "$pose" "$(sha256sum "$pose" | cut -d' ' -f1)" "$stage/frames" "$pack/prior-R003-graphical-receipt.json" "$mat" "$(sha256sum "$mat" | cut -d' ' -f1)" 2>&1 | tee "$stage/native.log"
+          grep -q '^ACTUAL_TYRANT_MOBILE_CAPTURE_PASS' "$stage/native.log"
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$stage/native.log"
+          python "$pack/finish.py" "$stage/frames" "$GITHUB_WORKSPACE/tyrant-r004-receipt" "$pose" "$pack/source-attribution.json" "$mat"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tyrant-r004-original-native-source-material
+          path: |
+            tyrant-r004-receipt/receipt.json
+            tyrant-r004-receipt/front.png
+            tyrant-r004-receipt/Tyrant-R004-Original-Source-Actions.mp4
+          if-no-files-found: error
+          retention-days: 7
