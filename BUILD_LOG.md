@@ -124,3 +124,8 @@
 - e79cfb1. Aligned expansion joints to parcel bearings, chipped the paving by exposure and added stairs with matched collision at named entries. A sideways ramp of steps fits the steep grain store.
 - Import and boot exited 0. Checked Dry Goods, the co-op and feed store in the Compatibility renderer. Found and guarded an unsupported local fog shader at Dealey.
 - City paving uses the existing survey and no extra sampler. The Metroplex keeps volume fog on Forward+ and distance fog on Compatibility. Usual exit warnings persist.
+
+## Ranger territory
+- 5273f58. Placed three field offices in New Austin and added two villages, three farms and a nine-stop Ranger map (N, T).
+- Import and boot exited 0 with no script errors. Visited eight contacts, spent caps at the clinic and reloaded saved farm claims.
+- Settlers use local rig variants where the collection has no matching resident. The windmill has a built-in fallback.
