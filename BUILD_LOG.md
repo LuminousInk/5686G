@@ -109,3 +109,8 @@
 - b651876. Layered three additional scans on the escarpments and local fields of sloped shale, pebbles and dry plants.
 - Godot 4.6 import and three-frame boot passed. Reviewed nine camera positions from Paluxy to Canyon Dam.
 - Kept the existing road, river and depot clearances. Existing allocator warning remains at exit.
+
+## Ruined streets and civic landmarks
+- c7f09de. Indexed 70 shared city pieces and eight additional surface scans. Rebuilt street frontages and the ranger plaza, including a single Capitol assembly. Added the Paluxy ledge settlement.
+- Godot 4.6 import and three-frame boot passed. Loaded all 70 meshes and checked 263 texture references, seven plaza passages, the marshal, the board and a solid outer wall. Reviewed native streets in multiple districts.
+- Private packs stay outside Git. Missing kits fall back to the previous buildings and the original location IDs remain intact. Existing exit warnings persist.
