@@ -1,0 +1,86 @@
+name: Original Ortnok native Mobile fixed-plane source A/B
+on:
+  push:
+    branches: [dot/ortnok-floor-ab]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-ab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install only missing graphics utilities, pinned Godot and source Python
+        run: |
+          set -euo pipefail
+          missing=()
+          command -v Xvfb >/dev/null || missing+=(xvfb)
+          command -v xauth >/dev/null || missing+=(xauth)
+          command -v xvfb-run >/dev/null || missing+=(xvfb)
+          command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || missing+=(ffmpeg)
+          test -n "$(find /usr/share/vulkan/icd.d -name '*lvp*json' -print -quit 2>/dev/null)" || missing+=(mesa-vulkan-drivers)
+          ldconfig -p | grep 'libvulkan.so.1' >/dev/null || missing+=(libvulkan1)
+          if (( ${#missing[@]} )); then
+            timeout 150s sudo apt-get update -qq -o Acquire::Retries=0 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
+            timeout 240s sudo apt-get install -y --no-install-recommends -o Acquire::Retries=0 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 "${missing[@]}"
+          fi
+          python -m pip install --disable-pip-version-check numpy==2.3.5 Pillow==13.0.0
+          curl -fsSLo "$RUNNER_TEMP/godot.zip" --max-time 180 https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          echo "0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  $RUNNER_TEMP/godot.zip" | sha512sum -c -
+          unzip -p "$RUNNER_TEMP/godot.zip" Godot_v4.6-stable_linux.x86_64 > "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Fetch exact GPL source and export both original animations
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          pack="$GITHUB_WORKSPACE/tools/beta/ortnok-floor-ab"
+          stage="$RUNNER_TEMP/ortnok-ab"
+          mkdir -p "$stage/work" "$stage/project" "$GITHUB_WORKSPACE/ortnok-ab-receipt"
+          python "$pack/fetch_source.py" "$stage/authorized-assets/ufoai-ortnok-medium"
+          cd "$stage/work"
+          python "$pack/decode_ortnok.py" > "$GITHUB_WORKSPACE/ortnok-ab-receipt/decode.log"
+          python "$pack/export_death1.py" | tee "$GITHUB_WORKSPACE/ortnok-ab-receipt/export-death1.log"
+          python "$pack/export_death2.py" | tee "$GITHUB_WORKSPACE/ortnok-ab-receipt/export-death2.log"
+          echo '32b94adc06304084d05a54ebae9161e5f2ad323ca5faebf396db8d3889a05a5f  Ortnok-Medium-Source-CombatSamples.glb' | sha256sum -c -
+          echo 'c0f52965a2de5918aff2acccea8edabf3a099864c63a899f72d073d396e772bc  Ortnok-Medium-Source-CombatSamples-Death2.glb' | sha256sum -c -
+          python "$pack/verify_source_common.py" | tee "$GITHUB_WORKSPACE/ortnok-ab-receipt/common-source-proof.json"
+          cp Ortnok-Medium-Source-CombatSamples*.glb "$stage/project/"
+          cp "$pack"/{project.godot,floor_adapt_death1.gd,floor_adapt_death2.gd,floor-offset-proof-death1.json,floor-offset-proof-death2.json,floor_probe_death1.gd,floor_probe_death2.gd,floor_ab_view.gd} "$stage/project/"
+      - name: Actual isolated native floor parity and matched Mobile renders
+        env:
+          LP_NUM_THREADS: '4'
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/ortnok-ab"
+          export XDG_CONFIG_HOME="$stage/xdg/config" XDG_DATA_HOME="$stage/xdg/data" XDG_CACHE_HOME="$stage/xdg/cache"
+          mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
+          godot --headless --path "$stage/project" --import 2>&1 | tee ortnok-ab-receipt/import.log
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' ortnok-ab-receipt/import.log
+          for n in 1 2; do
+            timeout 90s godot --headless --path "$stage/project" --script "res://floor_probe_death${n}.gd" 2>&1 | tee "ortnok-ab-receipt/death${n}-floor.log"
+            grep -q 'ORTNOK_FLOOR_NATIVE_PASS' "ortnok-ab-receipt/death${n}-floor.log"
+            ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "ortnok-ab-receipt/death${n}-floor.log"
+          done
+          export VK_DRIVER_FILES="$(find /usr/share/vulkan/icd.d -name '*lvp*json' -print -quit)"
+          test -n "$VK_DRIVER_FILES"
+          export ORTNOK_FLOOR_AB_OUT="$GITHUB_WORKSPACE/ortnok-ab-receipt"
+          timeout 300s xvfb-run -a -s '-screen 0 1100x720x24' godot --path "$stage/project" --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --resolution 1100x720 --script res://floor_ab_view.gd 2>&1 | tee ortnok-ab-receipt/native.log
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' ortnok-ab-receipt/native.log
+          python tools/beta/ortnok-floor-ab/finish_ab.py "$ORTNOK_FLOOR_AB_OUT" "$stage/work"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ortnok-original-death-floor-ab
+          path: |
+            ortnok-ab-receipt/receipt.json
+            ortnok-ab-receipt/contact.png
+            ortnok-ab-receipt/terminal.png
+            ortnok-ab-receipt/Ortnok-Floor-Adaptation-AB.mp4
+          if-no-files-found: error
+          retention-days: 7
