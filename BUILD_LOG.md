@@ -59,3 +59,8 @@
 - 9457108. Added the PNG corridor map, 8 m elevation profile and both offline guides to desktop packaging. Fitted the racks to loaded equipment.
 - c45ec73 passed Godot 4.6 import, three-frame boot and sound checks. Added missing campaign schemas and the Guadalupe crossing to validation.
 - Checked the map and location labels against sector and route data. Combined desktop exports and a playthrough remain unverified.
+
+## Desktop model preparation
+- 75fab52. Filtered showroom variants, split shed pieces and signs, fitted armor, outfits and foreground props and remapped 874 texture references.
+- Loaded all 81 cooked scenes in Godot and indexed all 13 original ZIPs. The full pack passed import and a three-frame boot. Content validation covered 47 files.
+- The source archives stayed intact. Shutdown resource warnings remain. A second connection loss interrupted the final three location captures.
