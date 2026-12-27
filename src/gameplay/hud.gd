@@ -1,84 +1,134 @@
 extends CanvasLayer
 
-const INK := Color("ffda89")
 var labels := {}
-var bars := []
-
+var art := HudArt.new()
+var learned := false
 
 func _ready() -> void:
-	for id in ["hp","ap","ammo","caps","bearing","prompt","cross","notice","panel","waves","supplies"]:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	art.set_anchors_preset(Control.PRESET_FULL_RECT)
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(art)
+	for id in ["hp","ap","ammo","caps","objective","prompt","notice","panel","waves","supplies"]:
 		var label := Label.new()
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.add_theme_color_override("font_color",INK)
-		label.add_theme_color_override("font_outline_color",Color("241810"))
-		label.add_theme_constant_override("outline_size",5)
-		label.add_theme_font_size_override("font_size",18)
+		label.add_theme_font_override("font",HudArt.font())
+		label.add_theme_color_override("font_color",HudArt.INK)
+		label.add_theme_color_override("font_outline_color",HudArt.SHADOW)
+		label.add_theme_constant_override("outline_size",4)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if id in ["objective","prompt","notice","panel","waves","supplies"]:
+			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if id == "panel":
 			var style := StyleBoxFlat.new()
-			style.bg_color = Color("141713ed")
-			style.set_content_margin_all(16)
+			style.bg_color = Color("100c07f2")
+			style.border_color = Color("b77932")
+			style.set_border_width_all(1)
+			style.set_content_margin_all(20)
 			label.add_theme_stylebox_override("normal",style)
-			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		add_child(label)
+		art.add_child(label)
 		labels[id] = label
-	for i in 2:
-		var bar := ProgressBar.new()
-		bar.show_percentage = false
-		for key in ["background","fill"]:
-			var style := StyleBoxFlat.new()
-			style.bg_color = INK if key == "fill" else Color("261d14")
-			bar.add_theme_stylebox_override(key,style)
-		add_child(bar)
-		bars.append(bar)
 
-
-func place(label: Label, text: String, x: float, y: float, width := 0.0) -> void:
+func put(id: String, text: String, at: Vector2, width: float, points: int, side := HORIZONTAL_ALIGNMENT_LEFT) -> float:
+	var label: Label = labels[id]
 	label.visible = not text.is_empty()
 	label.text = text
-	label.size = Vector2(width,0)
-	label.position = Vector2(x,y)-label.size*.5
+	label.horizontal_alignment = side
+	label.add_theme_font_size_override("font_size",points)
+	var tall := HudArt.font().get_multiline_string_size(text,side,width,points).y if text else 0.0
+	label.position = at.round()
+	label.size = Vector2(width,tall)
+	return tall
 
+func _process(_delta: float) -> void:
+	if get_tree().paused:
+		var game = get_parent()
+		if game.hud == self and is_instance_valid(game.car) and game.ticket != null:
+			update_info(game)
 
 func update_info(game) -> void:
 	var size := get_viewport().get_visible_rect().size
-	var mid := size.x/2
-	var w := minf(200,mid-32)
-	for i in 2:
-		var x := 20+w/2 if i == 0 else size.x-20-w/2
-		var value: int = game.hp if i == 0 else game.ap
-		bars[i].size = Vector2(w,7)
-		bars[i].position = Vector2(x-w/2,size.y-57)
-		bars[i].max_value = game.progress.max_hp() if i==0 else 100
-		bars[i].value = value
-		place(labels.hp if i == 0 else labels.ap,("HP   " if i == 0 else "AP   ")+str(value),x,size.y-77)
-	place(labels.ammo,"%s   %02d  |  %03d" % [game.weapon.name,game.rounds,game.bag.count("ammo")],size.x-20-w/2,size.y-29)
-	place(labels.caps,"%d CAPS" % game.bag.count("caps"),20+w/2,size.y-29)
-	place(labels.supplies,"TAB   Field Pad     •     Food %d     Water %d     Junk %d" % [game.bag.count("food"),game.bag.count("water"),game.pad.junk.size()],mid,size.y-29)
-	var cardinal: String = ["N","W","S","E"][posmod(roundi(game.player.rotation.y/(PI/2)),4)]
-	place(labels.bearing,"·   —   "+cardinal+"   —   ·",mid,28)
-	var assault = game.yard.defense
+	var compact := size.x<=760
+	var edge := 14.0 if compact else 36.0
+	var points := 14 if compact else 19
+	var w := roundf(minf(260,(size.x-edge*2-20)*.5))
+	var y := size.y-edge-50
+	var driving: bool = game.car.driving
+	var building: bool = game.yard.selected>=0
+	var paused := get_tree().paused
+	var modal: String = game.modal
+	if paused:
+		modal = "LONE STAR   /   PAUSED\n\nWASD Move      Mouse Look\nShift Sprint      Space Jump\nLMB Shoot      RMB Aim      R Reload\nE Interact      Tab Field Pad      N Atlas\n1–5 Weapons      B Build      F5 / F9 Save / Load\n\nESC  Resume"
+	var clear := modal.is_empty()
+	learned = learned or game.pad.tab>=0
+	art.left = Rect2(edge,y,w,50)
+	art.right = Rect2(size.x-edge-w,y,0.0 if building else w,50)
+	art.health = float(game.hp)/game.progress.max_hp()
+	art.energy = float(game.car.hp)/game.car.max_hull() if driving else game.ap/100.0
+	art.heading = -(game.car.rotation.y+PI if driving else game.player.rotation.y)
+	art.goal = bearing(game) if clear else null
+	art.tag = 48.0 if driving else 30.0
+	art.foe = -1.0
+	put("hp","HP %d" % game.hp,Vector2(edge,y-23),w,points)
+	put("ap","" if building else ("HULL %d" % game.car.hp if driving else "AP %d" % game.ap),Vector2(size.x-edge-w,y-23),w,points,HORIZONTAL_ALIGNMENT_RIGHT)
+	var count: String = "%d km/h" % roundi(game.car.linear_velocity.length()*3.6) if driving else "%s  %d/%d" % [game.weapon.name,game.rounds,game.bag.count(game.weapon.ammo_id)]
+	var ammo_points := 20 if not compact else 16
+	while ammo_points>12 and HudArt.font().get_string_size(count,HORIZONTAL_ALIGNMENT_LEFT,-1,ammo_points).x>w-10:
+		ammo_points -= 1
+	put("ammo","" if building else count,Vector2(size.x-edge-w,y+21),w-10,ammo_points,HORIZONTAL_ALIGNMENT_RIGHT)
+	put("caps","%d CAPS" % game.bag.count("caps"),Vector2(edge,y-45),w,points)
+	put("supplies","" if compact or not clear else "TAB Field Pad  ·  Food %d  ·  Water %d  ·  Junk %d" % [game.bag.count("food"),game.bag.count("water"),game.pad.junk.size()],Vector2(size.x*.25,size.y-edge-30),size.x*.5,points,HORIZONTAL_ALIGNMENT_CENTER)
+	var headline := ""
+	if clear and not driving and not game.yard.defense.active:
+		headline = "LONE STAR  /  BETA\n"+objective(game)
+		if not learned:
+			headline += "\nWASD Move  ·  E Interact  ·  TAB Field Pad"
+	var head_height := put("objective",headline,Vector2(edge,20),minf(550,size.x-edge*2),points)
+	var news: String = game.message if game.ttl and clear else ""
+	put("notice",news,Vector2(edge,24+head_height),minf(550,size.x-edge*2),points)
 	var status := ""
-	if assault.active:
-		var count: Array = assault.counts()
-		status = "WEST  %d     SOUTH  %d     EAST  %d" % [count[1],count[2],count[0]]
-	place(labels.waves,status,mid,58)
-	place(labels.cross,"×" if game.hit else "+",mid,size.y*.5)
-	var action: String = game.focus()
-	place(labels.prompt,"E   "+action if action else "",mid,size.y*.67)
-	place(labels.notice,game.message if game.ttl else "",mid,size.y*.74)
-	place(labels.panel,game.modal,mid,size.y*.5,minf(620,size.x-32))
-	if game.yard.selected >= 0:
-		labels.ammo.hide()
-		place(labels.prompt,game.yard.hint,mid,size.y*.67)
-	if game.car.driving:
-		var speed := roundi(game.car.linear_velocity.length()*3.6)
-		place(labels.ammo,"%d km/h" % speed,size.x-20-w/2,size.y-29)
-		var gear: Dictionary = game.car.mounts
-		place(labels.supplies,"LMB   %s     •     RMB   %s" % [gear.roof_mount.capitalize() if gear.roof_mount else "Empty roof",gear.hood_mount.capitalize() if gear.hood_mount else "Empty hood"],mid,size.y-29)
-		labels.cross.hide()
-		place(labels.prompt,game.focus(),mid,size.y*.82)
-		if game.corridor.active:
-			var north: float = (game.corridor.position.z-game.car.position.z)/1000.0
-			place(labels.waves,"Corridor    •    %.1f km from San Antone" % north,mid,58)
+	if clear and game.yard.defense.active:
+		var waves: Array = game.yard.defense.counts()
+		status = "WEST %d  ·  SOUTH %d  ·  EAST %d" % [waves[1],waves[2],waves[0]]
+	elif clear and game.corridor.active and driving:
+		status = "CORRIDOR  ·  %.1f km from San Antone" % ((game.corridor.position.z-game.car.position.z)/1000.0)
+	put("waves",status,Vector2(edge,18 if headline.is_empty() else 92),size.x-edge*2,points,HORIZONTAL_ALIGNMENT_CENTER)
+	var action: String = game.yard.hint if building else game.focus()
+	if action and not building:
+		action="E  "+action
+	var wide := minf(620,size.x-edge*2)
+	put("prompt",action if clear else "",Vector2((size.x-wide)*.5,size.y*(.70 if building or driving else .61)),wide,points,HORIZONTAL_ALIGNMENT_CENTER)
+	var panel_width := minf(760.0,size.x-24.0)
+	var panel_text_width := panel_width-42.0
+	var panel_points := 20 if not compact else 15
+	var panel_height := HudArt.font().get_multiline_string_size(modal,HORIZONTAL_ALIGNMENT_CENTER,panel_text_width,panel_points).y+46.0 if modal else 0.0
+	while panel_points>11 and panel_height>size.y-110:
+		panel_points-=1
+		panel_height=HudArt.font().get_multiline_string_size(modal,HORIZONTAL_ALIGNMENT_CENTER,panel_text_width,panel_points).y+46.0
+	var panel: Label = labels.panel
+	panel.visible=not clear
+	panel.text=modal
+	panel.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	panel.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	panel.add_theme_font_size_override("font_size",panel_points)
+	panel.position=Vector2((size.x-panel_width)*.5,maxf(12,(size.y-panel_height)*.5))
+	panel.size=Vector2(panel_width,panel_height)
+	art.sight = clear and not driving
+	art.spread = game.armory.kick*110+(0.0 if game.armory.aiming else 3.0)
+	art.climb = 0.0
+	art.pulse = game.hit/9.0
+	art.queue_redraw()
+
+func objective(game) -> String:
+	match game.ticket.quest.stage:
+		"available": return "OBJECTIVE  ·  Talk to Ticket"
+		"inspect": return "OBJECTIVE  ·  Read No. 6's maintenance tag"
+		"report": return "OBJECTIVE  ·  Report to Ticket"
+	return "POWER AGREED  ·  Explore or prepare the yard"
+
+func bearing(game):
+	var stage: String = game.ticket.quest.stage
+	if stage not in ["available","inspect","report"] or game.corridor.active:
+		return null
+	var there: Node3D = game.get_parent().get_node("Locomotive6" if stage=="inspect" else "Ticket")
+	var way: Vector3 = there.global_position-game.player.global_position
+	return atan2(way.x,-way.z)

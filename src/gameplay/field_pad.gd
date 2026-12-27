@@ -95,6 +95,7 @@ func open(index: int) -> void:
 			lines.append("Up / Down   Browse     Enter   Unlock")
 		3:
 			lines.append("No. 6   /   "+str(game.ticket.quest.stage).capitalize())
+			lines.append(game.hud.objective(game).replace("OBJECTIVE  ·  ",""))
 		4:
 			lines.append("Forward+    /    Enter to switch")
 			lines.append("FSR 2 Quality    70%" if game.get_parent().garden.quality else "Native    100%")

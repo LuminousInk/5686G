@@ -42,12 +42,34 @@ func can_link(source: Vector3, target: Vector3, types: Dictionary, current: Dict
 	return load_watts<=yard.specs.generator.power_produced
 
 
-func connect_wire(source: Vector3, target: Vector3) -> bool:
+func piece_types() -> Dictionary:
 	var types := {}
 	for point in yard.placed:
 		types[point] = yard.placed[point].get_meta("piece")
-	if not can_link(source,target,types,links):
+	return types
+
+
+func connect_wire(source: Vector3, target: Vector3) -> bool:
+	if not can_link(source,target,piece_types(),links):
 		return false
+	attach_wire(source,target)
+	return true
+
+
+# Transfer only after validating the complete proposed grid. No failed move cuts power.
+func transfer_wire(source: Vector3, target: Vector3) -> bool:
+	if not links.has(target) or links[target]==source:
+		return false
+	var proposed := links.duplicate()
+	proposed.erase(target)
+	if not can_link(source,target,piece_types(),proposed):
+		return false
+	disconnect_wire(target)
+	attach_wire(source,target)
+	return true
+
+
+func attach_wire(source: Vector3, target: Vector3) -> void:
 	var consumer: StaticBody3D = yard.placed[target]
 	var wire := Catenary.new()
 	wire.name = "Wire"
@@ -67,7 +89,6 @@ func connect_wire(source: Vector3, target: Vector3) -> bool:
 	consumer.set_meta("powered",true)
 	if consumer.has_node("Lamp"):
 		consumer.get_node("Lamp").show()
-	return true
 
 
 func disconnect_wire(target: Vector3) -> void:
@@ -95,10 +116,13 @@ func wire_action() -> void:
 		game.notify("Aim at generator, then turret or light")
 	elif body.get_meta("piece")=="generator":
 		selected = body.position
-		game.notify("Power source selected   •   Aim at destination and press Y")
+		game.notify("Power source selected   •   Y to connect or transfer")
 	elif links.has(body.position):
-		disconnect_wire(body.position)
-		game.notify("Disconnected")
+		if selected != Vector3.INF and selected != links[body.position]:
+			game.notify("Power transferred" if transfer_wire(selected,body.position) else "Transfer blocked   ·   Existing wire kept")
+		else:
+			disconnect_wire(body.position)
+			game.notify("Disconnected")
 	else:
 		game.notify("Powered" if connect_wire(selected,body.position) else "Check generator, range and load")
 

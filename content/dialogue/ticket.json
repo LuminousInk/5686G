@@ -3,7 +3,7 @@
   "npc_id": "ticket",
   "entry_cue": "start",
   "quest_id": "act1_pilot_light",
-  "source_sha256": "2b439bf3a7e136e200951f344fe6de6b75cee4869aaaf69bdaafba496238113c",
+  "source_sha256": "7f5bd9d49dad832d625e7917273db6ee6d4113e6daa652d729b2da314b2b51ba",
   "cues": [
     {
       "id": "start",
@@ -45,9 +45,9 @@
       "id": "report",
       "lines": [
         "Ticket: So the marker says the pilot light is ready for service. Good. The clinic has a waiting room full of cold feet. Freight says a delayed run means fewer caps for supplies.",
-        "- Clinic first. Keep the patients warm. => clinic",
-        "- Freight first. Supplies pay for tomorrow. => freight",
-        "- Rotate access. Neither gets everything. => share",
+        "- Clinic first: warm the patients (25 caps) => clinic",
+        "- Freight first: fund supplies (40 caps) => freight",
+        "- Rotate access: share the power (30 caps) => share",
         "- I need to think. => END"
       ]
     },

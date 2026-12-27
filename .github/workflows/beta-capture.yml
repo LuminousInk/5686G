@@ -1,0 +1,59 @@
+name: Friends beta native visual receipt
+on:
+  push:
+    branches: [dot/beta-sprint-20261227]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema==4.26.0
+      - name: Install pinned Godot 4.6 and graphical dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core ffmpeg
+          curl -fsSLo "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          echo "0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  $RUNNER_TEMP/godot.zip" | sha512sum -c -
+          unzip -p "$RUNNER_TEMP/godot.zip" Godot_v4.6-stable_linux.x86_64 > "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Import source and check runtime
+        run: |
+          set -o pipefail
+          python tools/validate.py
+          godot --headless --path src --import 2>&1 | tee beta-import.log
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' beta-import.log
+          ROUNDHOUSE_TEST_SAVE="$RUNNER_TEMP/beta-save.json" godot --headless --path src --script res://tests/run_all.gd 2>&1 | tee beta-native.log
+          grep -E '^RESULT passed=[1-9][0-9]* failed=0$' beta-native.log
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' beta-native.log
+      - name: Capture real first-person gameplay (scripted controller route)
+        env:
+          LP_NUM_THREADS: '4'
+          BETA_CAPTURE_FPS: '12'
+        run: |
+          set -o pipefail
+          mkdir -p beta_capture_frames beta_receipt
+          export BETA_CAPTURE_DIR="$PWD/beta_capture_frames"
+          export VK_DRIVER_FILES="$(find /usr/share/vulkan/icd.d -name '*lvp*json' | head -1)"
+          timeout 1000s xvfb-run -a -s '-screen 0 960x540x24' godot --path src --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 960x540 --fixed-fps 12 --script "$PWD/tools/beta/capture_gameplay.gd" 2>&1 | tee beta-capture.log
+          test -s beta_capture_frames/capture_receipt.json
+          cp beta_capture_frames/capture_receipt.json beta_receipt/
+          ffmpeg -hide_banner -loglevel error -framerate 12 -i beta_capture_frames/frame_%05d.png -c:v libx264 -crf 21 -pix_fmt yuv420p -an beta_receipt/Lone-Star-Beta-Gameplay.mp4
+          cp beta_capture_frames/frame_00000.png beta_receipt/first.png
+          cp beta_capture_frames/frame_00045.png beta_receipt/quest.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lone-star-beta-exact-native-receipt
+          path: |
+            beta_receipt/
+            beta_capture_frames/capture_receipt.json
+            beta_capture_frames/frame_00000.png
+            beta-*.log
+          retention-days: 7

@@ -81,6 +81,22 @@
         "circuitry": 3,
         "metal_scrap": 4
       }
+    },
+    {
+      "id": "deathclaw",
+      "name": "Deathclaw",
+      "archetype": "deathclaw",
+      "max_hp": 260,
+      "game_damage": 9,
+      "threat": 2,
+      "loot_table_id": "ghoul_cache",
+      "mesh_path": "res://archive/npc/deathclaw.glb",
+      "sight": 26,
+      "range": 2,
+      "speed": 6.5,
+      "drop": {
+        "rubber": 1
+      }
     }
   ]
 }

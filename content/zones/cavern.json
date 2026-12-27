@@ -287,6 +287,143 @@
         "label": "Vault Bunk"
       },
       "collision": "static_box"
+    },
+    {
+      "id": "shelter_entry_crate_08",
+      "instance_id": "cavern_shelter_entry_crate_08",
+      "asset_tag": "prop.freight_crate",
+      "archive_key": "prop/freight_crate",
+      "ls_tag": "LS-DF5CBBC069",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-DF5CBBC069.glb",
+      "transform": {
+        "pos": [
+          -23.2,
+          0,
+          16
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.85,
+          0.7,
+          0.65
+        ],
+        "color": "#905539",
+        "bottom_at_local_y0": true,
+        "label": "Freight Crate"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "shelter_entry_crate_09",
+      "instance_id": "cavern_shelter_entry_crate_09",
+      "asset_tag": "prop.freight_crate",
+      "archive_key": "prop/freight_crate",
+      "ls_tag": "LS-DF5CBBC069",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-DF5CBBC069.glb",
+      "transform": {
+        "pos": [
+          -16.8,
+          0,
+          16
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.85,
+          0.7,
+          0.65
+        ],
+        "color": "#905539",
+        "bottom_at_local_y0": true,
+        "label": "Freight Crate"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "shelter_checkin_10",
+      "instance_id": "cavern_shelter_checkin_10",
+      "asset_tag": "prop.counter",
+      "archive_key": "prop/counter",
+      "ls_tag": "LS-66992DD285",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-66992DD285.glb",
+      "transform": {
+        "pos": [
+          -18,
+          0,
+          10
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.4,
+          0.76,
+          0.7
+        ],
+        "color": "#834833",
+        "bottom_at_local_y0": true,
+        "label": "Shelter check-in"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "shelter_storage_11",
+      "instance_id": "cavern_shelter_storage_11",
+      "asset_tag": "prop.freight_crate",
+      "archive_key": "prop/freight_crate",
+      "ls_tag": "LS-DF5CBBC069",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-DF5CBBC069.glb",
+      "transform": {
+        "pos": [
+          -18,
+          0,
+          4
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.85,
+          0.7,
+          0.65
+        ],
+        "color": "#905539",
+        "bottom_at_local_y0": true,
+        "label": "Freight Crate"
+      },
+      "collision": "static_box"
     }
   ]
 }
