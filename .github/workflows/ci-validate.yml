@@ -1,5 +1,8 @@
 name: Roundhouse foundation
-on: [push, pull_request]
+on:
+  push:
+    branches-ignore: [dot/debug-video-pilot]
+  pull_request:
 permissions:
   contents: read
 jobs:
