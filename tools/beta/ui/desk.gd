@@ -41,6 +41,7 @@ func _ready():
 	shade.gradient.colors = PackedColorArray([Color("10191b00"),Color("091013ff")])
 	shade.fill_to = Vector2.DOWN
 	resized.connect(queue_redraw)
+	get_window().size_changed.connect(queue_redraw)
 
 
 func label(x, y, value, px := 16, color := MILK, font := HEAVY):
@@ -63,8 +64,11 @@ func _draw():
 		draw_rect(Rect2(20,16,376,28),Color("0d171acc"))
 		label(31,36,"F1   /   TRAVEL       F2   /   TRACK       F3   /   MAIL",14,GOLD)
 		return
-	if TOUCH_GEOMETRY.compact(size):
-		draw_compact()
+	var frame := TOUCH_GEOMETRY.window_metrics(self)
+	if frame.compact:
+		var pixel_to_canvas: Vector2 = Vector2.ONE/frame.scale
+		draw_set_transform(Vector2.ZERO,0,pixel_to_canvas)
+		draw_compact(frame.pixels)
 		return
 	draw_rect(Rect2(Vector2.ZERO,size),INK)
 	draw_set_transform((size-Vector2(1280,720)*ratio())*.5,0,Vector2.ONE*ratio())
@@ -110,9 +114,8 @@ func handle(event):
 		return
 	if event is InputEventMouse:
 		var row := -10
-		if TOUCH_GEOMETRY.compact(size):
-			var point: Vector2 = get_global_transform_with_canvas().affine_inverse()*event.position
-			row=TOUCH_GEOMETRY.hit(size,point,running)
+		if TOUCH_GEOMETRY.window_metrics(self).compact:
+			row=TOUCH_GEOMETRY.pointer_row(self,event.position,running)
 		else:
 			var pos: Vector2 = (event.position-(size-Vector2(1280,720)*ratio())*.5)/ratio()
 			if pos.x>=35 and pos.x<387:
@@ -167,11 +170,11 @@ func choose(i):
 
 # Same authored photos, destination names, selection and route copy. Only
 # the narrow landscape representation changes; desktop _draw is untouched.
-func draw_compact() -> void:
-	var g := TOUCH_GEOMETRY.layout(size)
+func draw_compact(pixels: Vector2) -> void:
+	var g := TOUCH_GEOMETRY.layout(pixels)
 	var pane: Rect2 = g.right
 	var stop = STOPS[selected]
-	draw_rect(Rect2(Vector2.ZERO,size),INK)
+	draw_rect(Rect2(Vector2.ZERO,pixels),INK)
 	var picture := Rect2(pane.position,Vector2(pane.size.x,minf(pane.size.y*.52,pane.size.y-145.0)))
 	# Stage provides the exact existing 1280x720 authored photos.
 	var source_width := minf(1280.0,720.0*picture.size.x/picture.size.y)
