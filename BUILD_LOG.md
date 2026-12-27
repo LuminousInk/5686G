@@ -44,3 +44,8 @@
 - 196051b. Rebuilt the relief, watersheds, road cuts, bridge approaches, city silhouettes and salvage stops.
 - Eight in-engine routes, free flight, PNG maps and matched captures. Source and Linux export booted with exit 0.
 - Kept the baked yard seam. Shutdown allocation warning remains. Windows and Arc A750 require hardware checks.
+
+## Downloaded models
+- 5e9fea7. Placed 81 gallery entries in source, including Ditch Dog. Added 12 close-ups and a PNG guide.
+- Verified all 81 original hashes, exported a 36-model trial pack and inspected four imports in Godot.
+- Workspace disconnected during film assembly. Final placements, rig repairs and full desktop builds await a native run.
