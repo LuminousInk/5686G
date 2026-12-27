@@ -1,0 +1,168 @@
+--- a/src/gameplay/hud.gd
++++ b/src/gameplay/hud.gd
+@@ -3,6 +3,16 @@
+ var labels := {}
+ var art := HudArt.new()
+ var learned := false
++var damage_hp := -1
++var damage_until := 0
++
++func flash_damage(hp: int) -> void:
++	damage_hp = hp
++	damage_until = Time.get_ticks_msec()+450
++
++func clear_damage_flash() -> void:
++	damage_hp = -1
++	damage_until = 0
+ 
+ func _ready() -> void:
+ 	process_mode = Node.PROCESS_MODE_ALWAYS
+@@ -73,7 +83,11 @@
+ 	art.tag = 48.0 if driving else 30.0
+ 	art.foe = -1.0
+ 	put("hp","HP %d" % game.hp,Vector2(edge,y-23),w,points)
+-	labels.hp.add_theme_color_override("font_color",Color("ff7960") if float(game.hp)/maxf(1.0,float(game.progress.max_hp()))<=0.25 else HudArt.INK)
++	if game.hp != damage_hp or driving or not clear or Time.get_ticks_msec() >= damage_until:
++		clear_damage_flash()
++	var flash := damage_until > 0
++	art.health_tint = HudArt.ALARM if flash else HudArt.INK
++	labels.hp.add_theme_color_override("font_color",HudArt.ALARM if flash or float(game.hp)/maxf(1.0,float(game.progress.max_hp()))<=0.25 else HudArt.INK)
+ 	put("ap","" if building else ("HULL %d" % game.car.hp if driving else "AP %d" % game.ap),Vector2(size.x-edge-w,y-23),w,points,HORIZONTAL_ALIGNMENT_RIGHT)
+ 	var count: String = "%d km/h" % roundi(game.car.linear_velocity.length()*3.6) if driving else "%s  %d/%d" % [game.weapon.name,game.rounds,game.bag.count(game.weapon.ammo_id)]
+ 	var ammo_points := 20 if not compact else 16
+--- a/src/gameplay/hud_art.gd
++++ b/src/gameplay/hud_art.gd
+@@ -3,6 +3,7 @@
+ 
+ # One amber ink on the bare world: tick bars, thin brackets, compass and reticle. No panels.
+ const INK := Color("ffb642")
++const ALARM := Color("ff7960")
+ const SHADOW := Color("140c02b8")
+ const POINTS := ["N","NE","E","SE","S","SW","W","NW"]
+ const FONT := "res://archive/ui/terminal.woff2"
+@@ -10,6 +11,7 @@
+ var left := Rect2()
+ var right := Rect2()
+ var health := 1.0
++var health_tint := INK
+ var energy := 1.0
+ var heading := 0.0
+ var goal = null
+@@ -39,19 +41,19 @@
+ 
+ 
+ # Three pixel ticks with one pixel gaps. The right bar drains toward its label.
+-static func ticks(on: CanvasItem, box: Rect2, value: float, mirrored := false) -> void:
++static func ticks(on: CanvasItem, box: Rect2, value: float, mirrored := false, ink: Color = INK) -> void:
+ 	var total := int(box.size.x/4)
+ 	var lit := ceili(clampf(value,0,1)*total)
+ 	on.draw_rect(box.grow(1),Color(SHADOW,SHADOW.a*.6))
+ 	for i in lit:
+ 		var x := box.end.x-3-i*4 if mirrored else box.position.x+i*4
+-		on.draw_rect(Rect2(x,box.position.y,3,box.size.y),INK)
++		on.draw_rect(Rect2(x,box.position.y,3,box.size.y),ink)
+ 
+ 
+ func _draw() -> void:
+ 	if not stats_visible: return
+ 	var gap := 30.0
+-	ticks(self,Rect2(left.position.x+gap,left.position.y,left.size.x-gap,11),health)
++	ticks(self,Rect2(left.position.x+gap,left.position.y,left.size.x-gap,11),health,false,health_tint)
+ 	line(self,Rect2(left.position.x,left.position.y+17,left.size.x,2))
+ 	line(self,Rect2(left.position.x,left.position.y+17,2,12))
+ 	line(self,Rect2(left.end.x-2,left.position.y+17,2,12))
+--- a/src/gameplay/persistence.gd
++++ b/src/gameplay/persistence.gd
+@@ -164,6 +164,8 @@
+ 		game.looted[id] = true
+ 	game.pad.restore(state.junk)
+ 	game.hp = int(doc.player.hp)
++	if is_instance_valid(game.hud):
++		game.hud.clear_damage_flash()
+ 	game.ap = int(state.ap)
+ 	game.armory.restore(state.armory,doc.player.equipped_weapon_id)
+ 	game.delay = 0
+--- a/src/gameplay/session.gd
++++ b/src/gameplay/session.gd
+@@ -175,7 +175,10 @@
+ 		return
+ 	if invincible:
+ 		return
++	var before := hp
+ 	hp = maxi(0,hp-maxi(amount-progress.bonus("resist"),0))
++	if hp < before and is_instance_valid(hud):
++		hud.flash_damage(hp)
+ 
+ 
+ func heal() -> bool:
+--- a/src/gameplay/touch_controls.gd
++++ b/src/gameplay/touch_controls.gd
+@@ -25,6 +25,11 @@
+ var buttons: Array[Dictionary] = []
+ var fingers: Dictionary = {}
+ var button_style: StyleBoxFlat
++# Android death Retry only; synthetic density is accepted only by forced headless QA.
++var retry_test_dpi := 0.0
++var retry_target_dp := -1.0
++var retry_target_capped := false
++var retry_target_status := "unchanged"
+ const INK := Color("ffb642")
+ const BG := Color("19150eaa")
+ 
+@@ -202,6 +207,56 @@
+ 	elif mode == "dead":
+ 		# Existing F9 handles revive/reload; no new game mechanism.
+ 		panel_buttons([["load","Load / Retry"]])
++		fit_retry_target()
++
++
++func fit_retry_target() -> void:
++	retry_target_dp = -1.0
++	retry_target_capped = false
++	retry_target_status = "unchanged"
++	var dpi := 0.0
++	if OS.has_feature("android"):
++		dpi = float(DisplayServer.screen_get_dpi())
++	elif DisplayServer.get_name().to_lower()=="headless" and OS.is_debug_build() and "--touch-controls" in OS.get_cmdline_user_args():
++		dpi = retry_test_dpi
++	else:
++		return
++	if dpi<=0.0 or buttons.size()!=1 or buttons[0].id!="load":
++		return
++	var view_scale := get_viewport().get_screen_transform().get_scale().abs()
++	if view_scale.x<=0.0 or view_scale.y<=0.0 or overlay.size.x<=0.0 or overlay.size.y<=0.0:
++		retry_target_status = "invalid_scale_hold"
++		retry_target_capped = true
++		return
++	var window_size := Vector2(get_tree().root.size)
++	# Canvas-items/expand root must map its actual logical overlay into the actual window.
++	if (overlay.size*view_scale-window_size).abs().length()>2.0:
++		retry_target_status = "scale_mismatch_hold"
++		retry_target_capped = true
++		return
++	var rect: Rect2 = buttons[0].rect
++	var required := maxf(rect.size.y,ceilf(48.0*(dpi/160.0)/view_scale.y))
++	var highest_top := maxf(0.0,overlay.size.y-150.0)
++	var panel: Label = game.hud.labels.get("panel")
++	if is_instance_valid(panel) and panel.is_visible_in_tree():
++		var panel_rect := panel.get_global_rect()
++		panel_rect.position -= overlay.get_global_rect().position
++		if panel_rect.position.x < rect.end.x and panel_rect.end.x > rect.position.x:
++			highest_top = maxf(highest_top,panel_rect.end.y+4.0)
++	var available := maxf(0.0,rect.end.y-highest_top)
++	if available<rect.size.y:
++		# Never make an already-existing Retry target unusable; report the layout HOLD.
++		retry_target_dp = minf(rect.size.x*view_scale.x,rect.size.y*view_scale.y)*160.0/dpi
++		retry_target_status = "baseline_panel_overlap_hold"
++		retry_target_capped = true
++		return
++	var h := minf(required,available)
++	rect.position.y = rect.end.y-h
++	rect.size.y = h
++	buttons[0].rect = rect
++	retry_target_dp = minf(rect.size.x*view_scale.x,rect.size.y*view_scale.y)*160.0/dpi
++	retry_target_capped = retry_target_dp<47.999
++	retry_target_status = "capped_by_layout" if retry_target_capped else "target_met"
+ 
+ func paint(canvas: Control) -> void:
+ 	if not enabled: return
