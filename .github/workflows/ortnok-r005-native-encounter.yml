@@ -1,0 +1,138 @@
+name: Ortnok original death2 visual floor-only R005 encounter
+on:
+  push:
+    branches: [dot/ortnok-r005-native-encounter]
+permissions:
+  contents: read
+jobs:
+  actual-encounter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned Godot and source conversion dependencies
+        run: |
+          set -euo pipefail
+          missing=()
+          command -v Xvfb >/dev/null || missing+=(xvfb)
+          command -v xauth >/dev/null || missing+=(xauth)
+          command -v xvfb-run >/dev/null || missing+=(xvfb)
+          command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || missing+=(ffmpeg)
+          test -n "$(find /usr/share/vulkan/icd.d -name '*lvp*json' -print -quit 2>/dev/null)" || missing+=(mesa-vulkan-drivers)
+          ldconfig -p | grep 'libvulkan.so.1' >/dev/null || missing+=(libvulkan1)
+          if (( ${#missing[@]} )); then
+            echo "Missing minimal graphics tools: ${missing[*]}"
+            timeout 150s sudo apt-get update -qq -o Acquire::Retries=0 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
+            timeout 240s sudo apt-get install -y --no-install-recommends -o Acquire::Retries=0 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 "${missing[@]}"
+          fi
+          python -m pip install jsonschema==4.26.0 numpy==2.3.5 Pillow==13.0.0
+          curl -fsSLo "$RUNNER_TEMP/godot.zip" --max-time 180 https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          echo "0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  $RUNNER_TEMP/godot.zip" | sha512sum -c -
+          unzip -p "$RUNNER_TEMP/godot.zip" Godot_v4.6-stable_linux.x86_64 > "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Validate existing game data and fetch original character dependencies
+        run: |
+          python tools/validate.py
+          mkdir -p "$RUNNER_TEMP/rocketbox"
+          cp tools/beta/rocketbox/* "$RUNNER_TEMP/rocketbox/"
+          cd "$RUNNER_TEMP/rocketbox"
+          echo '65c77c1fc9f4966b6fcd257be2b993dfdd72c3564c6d5f19c9082e96d4dc8a74  fetch_rocketbox.py' | sha256sum -c -
+          echo '383f40f49718778494e882dffcccf1861f8001db10df6d1a910e172616a4e815  rocketbox_sources.json' | sha256sum -c -
+          echo '{"assets":[],"hold":[]}' > manifest.json
+          python3 fetch_rocketbox.py
+          cp assets/RB-male-adult-05/model.glb "$GITHUB_WORKSPACE/src/assets/characters/ticket-rocketbox-existing.glb"
+          cp assets/RB-female-adult-04/model.glb "$GITHUB_WORKSPACE/src/assets/characters/dealer-rocketbox-existing.glb"
+          cd "$GITHUB_WORKSPACE"
+          python3 tools/beta/fetch_mutants.py
+      - name: Exclude unused Big Guy optional wrapper from disposable runner only
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/unused-optional" "$GITHUB_WORKSPACE/ortnok-game-receipt"
+          wrapper=src/assets/characters/piacenti_big_guy_candidate.tscn
+          echo '928b5a897ded3277cd991fb29186c91260a08f41a30460584442e7b916e398da  src/assets/characters/piacenti_big_guy_candidate.tscn' | sha256sum -c -
+          mv "$wrapper" "$RUNNER_TEMP/unused-optional/"
+          test ! -e "$wrapper"
+          # Exact optional asset is unavailable, not a missing canonical dependency.
+          test -s "$RUNNER_TEMP/unused-optional/piacenti_big_guy_candidate.tscn"
+      - name: Apply exact private R4 and R005 opt-in deltas and build both original source variants
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          pack="$GITHUB_WORKSPACE/tools/beta/ortnok-r005-proof"
+          echo '3c3c92170d5b68b3c46ceb41e8d6942f44e7638d664b66723d6f19330118fd33  src/actors/humanoid.gd' | sha256sum -c -
+          git apply --check "$pack/ortnok-visual-only.patch"
+          git apply "$pack/ortnok-visual-only.patch"
+          echo 'ff00b128e0f3476669edfbbed77b326dc42ef41483a101b3c0d26f7921c591da  src/actors/humanoid.gd' | sha256sum -c -
+          git apply --check "$pack/ortnok-r005-visual-only.patch"
+          git apply "$pack/ortnok-r005-visual-only.patch"
+          echo 'dce9ae357c0a3246bcdfd1d60c2b8652c1bb64fccb15e6c73228a34c0b24f0fa  src/actors/humanoid.gd' | sha256sum -c -
+          cp "$pack/ufoai_ortnok_candidate.tscn" src/assets/characters/ufoai_ortnok_candidate.tscn
+          cp "$pack/ufoai_ortnok_death2_floor_candidate.tscn" src/assets/characters/ufoai_ortnok_death2_floor_candidate.tscn
+          cp "$pack/ortnok_floor_adapt.gd" src/actors/
+          cp "$pack/ortnok_floor_visual_witness.gd" src/
+          cp "$pack/ortnok_floor_existing_event_probe.gd" src/tests/
+          stage="$RUNNER_TEMP/ortnok"
+          mkdir -p "$stage/work" "$stage/project" src/assets/characters/ortnok
+          python "$pack/fetch_source.py" "$stage/authorized-assets/ufoai-ortnok-medium"
+          cd "$stage/work"
+          python "$pack/decode_ortnok.py" > "$GITHUB_WORKSPACE/ortnok-game-receipt/decode.log"
+          python "$pack/export_death1.py" | tee "$GITHUB_WORKSPACE/ortnok-game-receipt/ortnok-converter-death1.log"
+          python "$pack/export_death2.py" | tee "$GITHUB_WORKSPACE/ortnok-game-receipt/ortnok-converter-death2.log"
+          echo '32b94adc06304084d05a54ebae9161e5f2ad323ca5faebf396db8d3889a05a5f  Ortnok-Medium-Source-CombatSamples.glb' | sha256sum -c -
+          echo 'c0f52965a2de5918aff2acccea8edabf3a099864c63a899f72d073d396e772bc  Ortnok-Medium-Source-CombatSamples-Death2.glb' | sha256sum -c -
+          python "$pack/verify_source_common.py" | tee "$GITHUB_WORKSPACE/ortnok-game-receipt/common-source-proof.json"
+          cp Ortnok-Medium-Source-CombatSamples*.glb "$GITHUB_WORKSPACE/src/assets/characters/ortnok/"
+          cp "$pack/floor-offset-proof-death2.json" "$GITHUB_WORKSPACE/src/assets/characters/ortnok/"
+          cp Ortnok-Medium-Source-CombatSamples-Death2.glb "$stage/project/"
+          python "$pack/prepare_poses.py" "$stage/project/poses.json"
+          cp "$pack"/{project.godot,probe.gd} "$stage/project/"
+          echo "BETA_ORTNOK_EXPECTED_GLBSHA=$(sha256sum Ortnok-Medium-Source-CombatSamples-Death2.glb | cut -d' ' -f1)" >> "$GITHUB_ENV"
+          cd "$GITHUB_WORKSPACE"
+          # Both original source renderer proof and game mapping are rechecked separately.
+          godot --headless --path "$stage/project" --import 2>&1 | tee ortnok-game-receipt/source-import.log
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' ortnok-game-receipt/source-import.log
+          timeout 120s godot --headless --path "$stage/project" --script res://probe.gd 2>&1 | tee ortnok-game-receipt/source-pose.log
+          grep -q 'NATIVE_EXACT_POSE_PASS' ortnok-game-receipt/source-pose.log
+      - name: Actual native import and isolated visual mapping checks
+        run: |
+          set -euo pipefail
+          godot --headless --path src --import 2>&1 | tee ortnok-game-receipt/import.log
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' ortnok-game-receipt/import.log
+          python tools/beta/optimize_mobile_textures.py
+          godot --headless --path src --import 2>&1 | tee ortnok-game-receipt/texture-import.log
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' ortnok-game-receipt/texture-import.log
+          timeout 120s godot --headless --path src --script res://ortnok_floor_visual_witness.gd 2>&1 | tee ortnok-game-receipt/optional-native.log
+          grep -q 'ORTNOK_R005_VISUAL_RESULT passed=16 failed=0' ortnok-game-receipt/optional-native.log
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' ortnok-game-receipt/optional-native.log
+          timeout 120s godot --headless --path src --script res://tests/ortnok_floor_existing_event_probe.gd 2>&1 | tee ortnok-game-receipt/existing-event.log
+          grep -q 'ORTNOK_R005_EXISTING_EVENT_RESULT passed=19 failed=0' ortnok-game-receipt/existing-event.log
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' ortnok-game-receipt/existing-event.log
+      - name: Capture actual optional R4 Mobile source-body encounter
+        env:
+          LP_NUM_THREADS: '4'
+        run: |
+          set -euo pipefail
+          mkdir -p game_frames
+          export VK_DRIVER_FILES="$(find /usr/share/vulkan/icd.d -name '*lvp*json' -print -quit)"
+          test -n "$VK_DRIVER_FILES"
+          export BETA_MUTANT_CAPTURE="$PWD/game_frames"
+          export BETA_MUTANT_ASSET="res://assets/characters/ufoai_ortnok_death2_floor_candidate.tscn"
+          export BETA_MUTANT_ENEMY_ID=ghoul_hardened
+          timeout 450s xvfb-run -a -s '-screen 0 960x540x24' godot --path src --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --resolution 960x540 --fixed-fps 12 --disable-vsync --script "$PWD/tools/beta/ortnok-r005-proof/capture_ortnok_r005.gd" -- --touch-controls 2>&1 | tee ortnok-game-receipt/render.log
+          python tools/beta/ortnok-r005-proof/finish_capture.py "$PWD/game_frames" "$PWD/ortnok-game-receipt" "$RUNNER_TEMP/ortnok/work"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ortnok-actual-r005-native-encounter
+          path: |
+            ortnok-game-receipt/receipt.json
+            ortnok-game-receipt/approach.png
+            ortnok-game-receipt/collapse.png
+            ortnok-game-receipt/Ortnok-Death2-Adapted-Roundhouse-Encounter.mp4
+          if-no-files-found: error
+          retention-days: 7
