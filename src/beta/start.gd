@@ -54,8 +54,7 @@ func voice(id, loop):
 	add_child(node)
 	var stream: AudioStreamWAV = preload("res://beta/media.gd").sound(id)
 	if loop:
-		stream.loop_end = stream.data.size()/2
-		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		preload("res://beta/ambience_loop.gd").configure(stream)
 	node.stream = stream
 	if loop:
 		node.play()
