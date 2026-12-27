@@ -74,3 +74,8 @@
 - 4839bee. Fitted five held models, a separate foreground camera, seamed gloves, in-place finder and a 4096 × 3540 PNG map.
 - Godot 4.6 import and three-frame startup passed. The field index found 81 models in 16 areas. Direct ZIP mode opened Ditch Dog.
 - Kept the original equip IDs and fallback art. Source files and private map stayed out of Git. Existing exit warnings remain.
+
+## Boneyard vehicle and workshop
+- bec729a. Fitted the salvaged body and four rolling wheels, terminal and weapon bench. Made long film recordings resumable.
+- Booted Godot 4.6. Pack and original ZIP modes retained all 38,652 car faces, four wheel contacts and the same ride height.
+- Original art stays available for missing files. ZIP imports can warn about specular conversion. Existing exit warnings remain.
