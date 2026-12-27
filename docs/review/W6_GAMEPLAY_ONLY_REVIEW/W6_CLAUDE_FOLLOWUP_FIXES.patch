@@ -1,0 +1,127 @@
+--- a/src/gameplay/persistence.gd
++++ b/src/gameplay/persistence.gd
+@@ -51,7 +51,7 @@
+ 		return false
+ 	var text := JSON.stringify(snapshot(),"",true,true)
+ 	var doc := SaveManager.decode(text)
+-	if doc.is_empty() or not game.car.bay.valid(doc.runtime.vehicle,game.progress):
++	if doc.is_empty() or not game.car.bay.valid(doc.runtime.vehicle,game.progress) or not game.yard.saved_car_clear(doc.runtime.vehicle,doc.buildings,true):
+ 		return false
+ 	if not preload("res://world/sector_delta_validation.gd").valid_world_changes(game,doc.runtime.sector_deltas,doc.runtime.progress.salvaged):
+ 		return false
+@@ -142,7 +142,7 @@
+ 			pose_data[1] += game.corridor.relief.grade(x,z)
+ 		pose_data[0] += origin.x
+ 		pose_data[2] += origin.z
+-	if not yard.saved_car_clear(state.vehicle,sites) or not yard.grid.valid(state.wires,sites):
++	if not yard.saved_car_clear(state.vehicle,doc.buildings) or not yard.grid.valid(state.wires,sites):
+ 		return false
+ 	# Everything is validated before replacing live state.
+ 	game.ticket.close()
+@@ -258,7 +258,8 @@
+ 	var root = game.corridor.sectors.loaded.get(sector)
+ 	if not root or resource not in InventoryState.RESOURCES:
+ 		return false
+-	var at: Vector3 = game.player.position-game.player.global_basis.z*1.2
++	var at: Variant = preload("res://world/drop_placement.gd").snap(game,game.player.position-game.player.global_basis.z*1.2)
++	if at==null: return false
+ 	var p: Vector3 = root.to_local(at)
+ 	if p.length()>990 or not preload("res://world/drop_placement.gd").can_place(game,at) or not game.bag.exchange({resource:-1}):
+ 		return false
+--- a/src/gameplay/settlement.gd
++++ b/src/gameplay/settlement.gd
+@@ -112,19 +112,28 @@
+ 
+ # Validate the prospective ordinary-piece boxes against the saved chassis, not
+ # against the transient live buggy. Boxcar passage policy stays unchanged.
+-func saved_car_clear(vehicle, sites: Dictionary) -> bool:
++func saved_car_clear(vehicle, rows: Array, atlas_pose := false) -> bool:
+ 	var car = game.car
+ 	var hull := car.get_child(0) as CollisionShape3D
+ 	if hull==null or not hull.shape is BoxShape3D:
+ 		return false
+-	var pose: Array = vehicle.pose if vehicle else [car.HOME.x,car.HOME.y,car.HOME.z,0,0,0]
++	var pose: Array = vehicle.pose.duplicate() if vehicle else [car.HOME.x,car.HOME.y,car.HOME.z,0,0,0]
++	# Prewrite checks the exact encoded atlas pose; restore has already converted it.
++	if atlas_pose and vehicle:
++		var origin: Vector3 = game.corridor.position
++		pose[1] += game.corridor.relief.grade(pose[0],pose[2])
++		pose[0] += origin.x
++		pose[2] += origin.z
+ 	var body := Transform3D(Basis.from_euler(Vector3(pose[3],pose[4],pose[5]),car.rotation_order),Vector3(pose[0],pose[1],pose[2]))
+ 	var chassis := body*hull.transform
+ 	var half: Vector3 = hull.shape.size*.5
+-	for point in sites:
+-		var id: String = sites[point].building_id
++	for row in rows:
++		var id: String = row.building_id
++		if not specs.has(id):
++			return false
+ 		if id=="boxcar_gate":
+ 			continue
++		var point := Vector3(row.grid_x-32,0,row.grid_y-32)+grid_offset(id)
+ 		var size := size_of(id)
+ 		if boxes_overlap(chassis,half,point+Vector3.UP*size.y*.5,size*.5):
+ 			return false
+--- a/src/world/drop_placement.gd
++++ b/src/world/drop_placement.gd
+@@ -1,9 +1,43 @@
+ extends RefCounted
+ 
+ const SIZE := Vector3(.42,.32,.42)
++const CLEARANCE := .025
+ 
+ 
+-# The existing drop point must be reachable and clear before inventory is charged.
++# Use actual physics support, never a predicted relief height.
++static func snap(game, at: Vector3) -> Variant:
++	var excluded: Array[RID] = [game.player.get_rid()]
++	var up := Vector3.UP*(FPSController.STEP+CLEARANCE)
++	var foot: Vector3 = game.player.global_position
++	var stand: Dictionary = game.ray(foot+up,foot-up,excluded)
++	var minimum := cos(game.player.floor_max_angle)
++	if stand.is_empty() or stand.normal.y<minimum:
++		return blocked(game)
++	var body = stand.get("collider")
++	var terrain = game.corridor.terrain
++	var terrain_rid: RID = terrain.collision.get_rid() if is_instance_valid(terrain) else RID()
++	var on_terrain: bool = is_instance_valid(terrain) and (body==terrain or stand.rid==terrain_rid)
++	if not on_terrain and not (body is StaticBody3D and not body.has_meta("resource_id") and not body.has_meta("dropped")):
++		return blocked(game)
++	var highest := -INF
++	for offset in [Vector3.ZERO,Vector3(-SIZE.x*.5,0,-SIZE.z*.5),Vector3(-SIZE.x*.5,0,SIZE.z*.5),Vector3(SIZE.x*.5,0,-SIZE.z*.5),Vector3(SIZE.x*.5,0,SIZE.z*.5)]:
++		var support: Dictionary = game.ray(at+offset+up,at+offset-up,excluded)
++		if support.is_empty() or support.normal.y<minimum:
++			return blocked(game)
++		# Same RID, or actual Terrain3D identity on both supports across collision cells.
++		if support.rid!=stand.rid and not (on_terrain and support.get("collider")==terrain):
++			return blocked(game)
++		highest = maxf(highest,support.position.y)
++	at.y = highest+CLEARANCE
++	return at
++
++
++static func blocked(game) -> Variant:
++	game.notify("Drop blocked · Face clear space")
++	return null
++
++
++# Exact spawned center; preserve eye reach and query mask/excluded player only.
+ static func can_place(game, at: Vector3) -> bool:
+ 	var center := at+Vector3.UP*SIZE.y*.5
+ 	var excluded: Array[RID] = [game.player.get_rid()]
+@@ -11,11 +45,11 @@
+ 	var box := BoxShape3D.new()
+ 	box.size = SIZE
+ 	query.shape = box
+-	# Same small ground clearance as the existing yard placement query.
+-	query.transform = Transform3D(Basis.IDENTITY,center+Vector3.UP*.025)
++	query.transform = Transform3D(Basis.IDENTITY,center)
+ 	query.collision_mask = 1
+ 	query.exclude = excluded
+ 	if not game.ray(game.player.camera.global_position,center,excluded).is_empty() or not game.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty():
+-		game.notify("Drop blocked · Face clear space")
++		blocked(game)
+ 		return false
+ 	return true
++
