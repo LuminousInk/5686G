@@ -1,0 +1,7 @@
+[gd_scene load_steps=3 format=3]
+[ext_resource type="PackedScene" path="res://assets/characters/ortnok-ranged/Ortnok-Ranged-OriginalHeldVisual.glb" id="1"]
+[ext_resource type="Script" path="res://actors/ortnok_ranged_visual.gd" id="2"]
+[node name="LicensedOrtnokRangedCandidate" type="Node3D"]
+script = ExtResource("2")
+metadata/ortnok_ranged_contract = 1
+[node name="SourceModel" parent="." instance=ExtResource("1")]

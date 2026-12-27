@@ -1,0 +1,85 @@
+--- a/src/actors/humanoid.gd
++++ b/src/actors/humanoid.gd
+@@ -42,6 +42,10 @@
+ 
+ 
+ const ORTNOK_PATH := "res://assets/characters/ufoai_ortnok_candidate.tscn"
++const ORTNOK_FLOOR_PATH := "res://assets/characters/ufoai_ortnok_death2_floor_candidate.tscn"
++const ORTNOK_FLOOR_GLB := "res://assets/characters/ortnok/Ortnok-Medium-Source-CombatSamples-Death2.glb"
++const ORTNOK_FLOOR_PROOF := "res://assets/characters/ortnok/floor-offset-proof-death2.json"
++const OrtnokFloor = preload("res://actors/ortnok_floor_adapt.gd")
+ const ORTNOK_MOTIONS := {
+ 	"idle": &"stand0", "walk": &"walk0", "run": &"walk0", "aim": &"stand0",
+ 	"attack": &"shoot_melee", "death": &"death1", "dead": &"dead1",
+@@ -51,8 +55,17 @@
+ 	&"death1": 30.0/18.0, &"dead1": 1.0/18.0,
+ }
+ 
+-static func ortnok_visual_valid(model: Node3D, spec: Dictionary) -> bool:
+-	if not is_instance_valid(model) or spec.get("archetype") != "ghoul" or model.get_meta("ortnok_motion_contract",0) != 1:
++const ORTNOK_FLOOR_MOTIONS := {
++	"idle": &"stand0", "walk": &"walk0", "run": &"walk0", "aim": &"stand0",
++	"attack": &"shoot_melee", "death": &"death2", "dead": &"dead2",
++}
++const ORTNOK_FLOOR_LENGTHS := {
++	&"stand0": 2.0, &"walk0": 16.0/22.0, &"shoot_melee": .4,
++	&"death2": 30.0/18.0, &"dead2": 1.0/18.0,
++}
++
++static func ortnok_visual_valid(model: Node3D, spec: Dictionary, floor_adapt := false) -> bool:
++	if not is_instance_valid(model) or spec.get("archetype") != "ghoul" or model.get_meta("ortnok_motion_contract",0) != (2 if floor_adapt else 1):
+ 		return false
+ 	if not model.find_children("*","Skeleton3D",true,false).is_empty() or not model.find_children("*","CollisionObject3D",true,false).is_empty() or not model.find_children("*","CollisionShape3D",true,false).is_empty():
+ 		return false
+@@ -69,17 +82,18 @@
+ 	if not (&"body" in names and &"head" in names):
+ 		return false
+ 	var animator: AnimationPlayer = animations[0]
+-	for clip in ORTNOK_LENGTHS:
++	var lengths: Dictionary = ORTNOK_FLOOR_LENGTHS if floor_adapt else ORTNOK_LENGTHS
++	for clip in lengths:
+ 		if not animator.has_animation(clip):
+ 			return false
+ 		var source := animator.get_animation(clip)
+-		if absf(source.length-ORTNOK_LENGTHS[clip])>.001 or source.get_track_count()!=106:
++		if absf(source.length-lengths[clip])>.001 or source.get_track_count()!=106:
+ 			return false
+ 		for ti in source.get_track_count():
+ 			var track_path := String(source.track_get_path(ti))
+ 			if source.track_get_type(ti)!=Animation.TYPE_BLEND_SHAPE or not (track_path.begins_with("body:source_f") or track_path.begins_with("head:source_f")):
+ 				return false
+-		if clip in [&"shoot_melee",&"death1",&"dead1"] and source.loop_mode!=Animation.LOOP_NONE:
++		if clip in [&"shoot_melee",&"death1",&"dead1",&"death2",&"dead2"] and source.loop_mode!=Animation.LOOP_NONE:
+ 			return false
+ 	return true
+ 
+@@ -120,7 +134,8 @@
+ 		return mapped[action]
+ 	var selected := StringName()
+ 	if root.has_meta("ortnok_motion"):
+-		var exact: StringName = ORTNOK_MOTIONS.get(action,StringName())
++		var motions: Dictionary = ORTNOK_FLOOR_MOTIONS if root.has_meta("ortnok_floor_motion") else ORTNOK_MOTIONS
++		var exact: StringName = motions.get(action,StringName())
+ 		if not exact.is_empty() and animator.has_animation(exact):
+ 			selected = exact
+ 		mapped[action] = selected
+@@ -202,9 +217,17 @@
+ 	visual.rotation.y = PI
+ 	visual.set_meta("profile",SkeletonProfileHumanoid.new())
+ 	var model := Visuals.mount(visual,spec if path.is_empty() else {"mesh_path":path})
+-	if path == ORTNOK_PATH:
+-		if ortnok_visual_valid(model,spec):
++	if path in [ORTNOK_PATH,ORTNOK_FLOOR_PATH]:
++		var floor_adapt: bool = path == ORTNOK_FLOOR_PATH
++		var valid: bool = ortnok_visual_valid(model,spec,floor_adapt)
++		if valid and floor_adapt:
++			var source_model := model.get_node_or_null("SourceModel") as Node3D
++			var source_player := model.find_children("*","AnimationPlayer",true,false)[0] as AnimationPlayer
++			valid = FileAccess.get_sha256(ORTNOK_FLOOR_GLB) == OrtnokFloor.SOURCE_SHA and OrtnokFloor.install(source_model,source_player,ORTNOK_FLOOR_PROOF)
++		if valid:
+ 			body.set_meta("ortnok_motion",true)
++			if floor_adapt:
++				body.set_meta("ortnok_floor_motion",true)
+ 		else:
+ 			if model:
+ 				model.free()

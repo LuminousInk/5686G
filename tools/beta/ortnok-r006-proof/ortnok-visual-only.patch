@@ -1,0 +1,91 @@
+--- a/src/actors/humanoid.gd
++++ b/src/actors/humanoid.gd
+@@ -41,6 +41,49 @@
+ 	return skeleton
+ 
+ 
++const ORTNOK_PATH := "res://assets/characters/ufoai_ortnok_candidate.tscn"
++const ORTNOK_MOTIONS := {
++	"idle": &"stand0", "walk": &"walk0", "run": &"walk0", "aim": &"stand0",
++	"attack": &"shoot_melee", "death": &"death1", "dead": &"dead1",
++}
++const ORTNOK_LENGTHS := {
++	&"stand0": 2.0, &"walk0": 16.0/22.0, &"shoot_melee": .4,
++	&"death1": 30.0/18.0, &"dead1": 1.0/18.0,
++}
++
++static func ortnok_visual_valid(model: Node3D, spec: Dictionary) -> bool:
++	if not is_instance_valid(model) or spec.get("archetype") != "ghoul" or model.get_meta("ortnok_motion_contract",0) != 1:
++		return false
++	if not model.find_children("*","Skeleton3D",true,false).is_empty() or not model.find_children("*","CollisionObject3D",true,false).is_empty() or not model.find_children("*","CollisionShape3D",true,false).is_empty():
++		return false
++	var animations := model.find_children("*","AnimationPlayer",true,false)
++	var meshes := model.find_children("*","MeshInstance3D",true,false)
++	if animations.size()!=1 or meshes.size()!=2:
++		return false
++	var names: Array[StringName] = []
++	for node in meshes:
++		var mi: MeshInstance3D = node
++		if not mi.mesh is ArrayMesh or mi.mesh.get_blend_shape_count()!=53 or mi.skin != null:
++			return false
++		names.append(mi.name)
++	if not (&"body" in names and &"head" in names):
++		return false
++	var animator: AnimationPlayer = animations[0]
++	for clip in ORTNOK_LENGTHS:
++		if not animator.has_animation(clip):
++			return false
++		var source := animator.get_animation(clip)
++		if absf(source.length-ORTNOK_LENGTHS[clip])>.001 or source.get_track_count()!=106:
++			return false
++		for ti in source.get_track_count():
++			var track_path := String(source.track_get_path(ti))
++			if source.track_get_type(ti)!=Animation.TYPE_BLEND_SHAPE or not (track_path.begins_with("body:source_f") or track_path.begins_with("head:source_f")):
++				return false
++		if clip in [&"shoot_melee",&"death1",&"dead1"] and source.loop_mode!=Animation.LOOP_NONE:
++			return false
++	return true
++
++
+ const BIG_GUY_PATH := "res://assets/characters/piacenti_big_guy_candidate.tscn"
+ const BIG_GUY_MOTIONS := {
+ 	"idle": &"idle", "walk": &"walk", "run": &"runnin", "aim": &"idle",
+@@ -76,6 +119,14 @@
+ 	if mapped.has(action):
+ 		return mapped[action]
+ 	var selected := StringName()
++	if root.has_meta("ortnok_motion"):
++		var exact: StringName = ORTNOK_MOTIONS.get(action,StringName())
++		if not exact.is_empty() and animator.has_animation(exact):
++			selected = exact
++		mapped[action] = selected
++		root.set_meta("motion_clips",mapped)
++		return selected
++
+ 	if root.has_meta("big_guy_motion"):
+ 		var exact: StringName = BIG_GUY_MOTIONS.get(action,StringName())
+ 		if animator.has_animation(exact):
+@@ -120,7 +171,7 @@
+ 	else:
+ 		# Only exact source-authored verified in-place cycle names; no loop of hit/punch/death.
+ 		var label := String(clip).get_file().to_lower().replace("-","_").replace(" ","_")
+-		var known_loop: bool = label in ["idle","giant_run","walk","run"] or (root.has_meta("big_guy_motion") and label=="runnin")
++		var known_loop: bool = label in ["idle","giant_run","walk","run"] or (root.has_meta("big_guy_motion") and label=="runnin") or (root.has_meta("ortnok_motion") and label in ["stand0","walk0"])
+ 		if known_loop and action in ["idle","walk","run","aim"]:
+ 			animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+ 		if animator.current_animation!=clip or not animator.is_playing():
+@@ -151,6 +202,14 @@
+ 	visual.rotation.y = PI
+ 	visual.set_meta("profile",SkeletonProfileHumanoid.new())
+ 	var model := Visuals.mount(visual,spec if path.is_empty() else {"mesh_path":path})
++	if path == ORTNOK_PATH:
++		if ortnok_visual_valid(model,spec):
++			body.set_meta("ortnok_motion",true)
++		else:
++			if model:
++				model.free()
++			model = Visuals.mount(visual,spec)
++
+ 	if path == BIG_GUY_PATH:
+ 		var valid := false
+ 		if model and spec.archetype == "ghoul" and model.get_meta("big_guy_motion_contract",0)==1:

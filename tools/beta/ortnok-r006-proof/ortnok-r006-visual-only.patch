@@ -1,0 +1,58 @@
+--- a/src/actors/humanoid.gd
++++ b/src/actors/humanoid.gd
+@@ -41,6 +41,8 @@
+ 	return skeleton
+ 
+ 
++const ORTNOK_RANGED_PATH := "res://assets/characters/ufoai_ortnok_ranged_candidate.tscn"
++const OrtnokRanged = preload("res://actors/ortnok_ranged_visual.gd")
+ const ORTNOK_PATH := "res://assets/characters/ufoai_ortnok_candidate.tscn"
+ const ORTNOK_FLOOR_PATH := "res://assets/characters/ufoai_ortnok_death2_floor_candidate.tscn"
+ const ORTNOK_FLOOR_GLB := "res://assets/characters/ortnok/Ortnok-Medium-Source-CombatSamples-Death2.glb"
+@@ -133,6 +135,14 @@
+ 	if mapped.has(action):
+ 		return mapped[action]
+ 	var selected := StringName()
++	if root.has_meta("ortnok_ranged_motion"):
++		var exact: StringName = OrtnokRanged.MOTIONS.get(action,StringName())
++		if not exact.is_empty() and animator.has_animation(exact):
++			selected = exact
++		mapped[action] = selected
++		root.set_meta("motion_clips",mapped)
++		return selected
++
+ 	if root.has_meta("ortnok_motion"):
+ 		var motions: Dictionary = ORTNOK_FLOOR_MOTIONS if root.has_meta("ortnok_floor_motion") else ORTNOK_MOTIONS
+ 		var exact: StringName = motions.get(action,StringName())
+@@ -182,15 +192,15 @@
+ 		animator.stop(true)
+ 		root.set_meta("motion_event",clip)
+ 		var rate := maxf(1.0,animator.get_animation(clip).length/event_window) if event_window>0.0 else 1.0
+-		animator.play(clip,.06,rate)
++		animator.play(clip,0.0 if root.has_meta("ortnok_ranged_motion") else .06,rate)
+ 	else:
+ 		# Only exact source-authored verified in-place cycle names; no loop of hit/punch/death.
+ 		var label := String(clip).get_file().to_lower().replace("-","_").replace(" ","_")
+-		var known_loop: bool = label in ["idle","giant_run","walk","run"] or (root.has_meta("big_guy_motion") and label=="runnin") or (root.has_meta("ortnok_motion") and label in ["stand0","walk0"])
++		var known_loop: bool = label in ["idle","giant_run","walk","run"] or (root.has_meta("big_guy_motion") and label=="runnin") or (root.has_meta("ortnok_motion") and label in ["stand0","walk0"]) or (root.has_meta("ortnok_ranged_motion") and label in ["stand1","walk1"])
+ 		if known_loop and action in ["idle","walk","run","aim"]:
+ 			animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+ 		if animator.current_animation!=clip or not animator.is_playing():
+-			animator.play(clip,.16,1.0)
++			animator.play(clip,0.0 if root.has_meta("ortnok_ranged_motion") else .16,1.0)
+ 	return true
+ 
+ 
+@@ -217,6 +227,12 @@
+ 	visual.rotation.y = PI
+ 	visual.set_meta("profile",SkeletonProfileHumanoid.new())
+ 	var model := Visuals.mount(visual,spec if path.is_empty() else {"mesh_path":path})
++	if path==ORTNOK_RANGED_PATH:
++		if model is OrtnokRanged and model.configure(spec):
++			body.set_meta("ortnok_ranged_motion",true)
++		else:
++			if model: model.free()
++			model=Visuals.mount(visual,spec)
+ 	if path in [ORTNOK_PATH,ORTNOK_FLOOR_PATH]:
+ 		var floor_adapt: bool = path == ORTNOK_FLOOR_PATH
+ 		var valid: bool = ortnok_visual_valid(model,spec,floor_adapt)
