@@ -1,0 +1,65 @@
+--- a/src/actors/humanoid.gd
++++ b/src/actors/humanoid.gd
+@@ -1,6 +1,42 @@
+ extends RefCounted
+ 
+ 
++# Only fixed fallback colors are cached. Visual resources immutable after creation;
++# actor nodes, bones and physics resources are never shared.
++static var _fallback_meshes: Dictionary = {}
++static var _fallback_materials: Dictionary = {}
++const _FALLBACK_BONES := ["Hips","Spine","Chest","UpperChest","Head",
++	"LeftUpperArm","LeftLowerArm","RightUpperArm","RightLowerArm",
++	"LeftUpperLeg","LeftLowerLeg","LeftFoot","RightUpperLeg","RightLowerLeg","RightFoot"]
++
++
++static func _fallback_capsule(id: String, part: Dictionary, end: Vector3, tint: Color) -> CapsuleMesh:
++	var cached := (tint==Color("ab4229") or tint==Color("74834e")) and id in _FALLBACK_BONES
++	var cohort: Dictionary = _fallback_meshes.get(tint,{}) if cached else {}
++	var existing: Dictionary = cohort.get(id,{})
++	# Exact source rest vector/radius, no quantization.
++	if cached and not existing.is_empty() and existing.end==end and existing.radius==part.radius:
++		return existing.mesh as CapsuleMesh
++	var mesh := CapsuleMesh.new()
++	mesh.radius = part.radius
++	mesh.height = maxf(mesh.radius*2,end.length()+mesh.radius)
++	var color := tint.darkened(.25) if "Leg" in id else tint
++	var material: StandardMaterial3D
++	if cached and _fallback_materials.has(color):
++		material = _fallback_materials[color] as StandardMaterial3D
++	else:
++		material = StandardMaterial3D.new()
++		material.albedo_color = color
++		if cached:
++			_fallback_materials[color] = material
++	mesh.material = material
++	# A changed rest pose does not grow or poison the original cache.
++	if cached and existing.is_empty():
++		cohort[id] = {"end":end,"radius":part.radius,"mesh":mesh}
++		_fallback_meshes[tint] = cohort
++	return mesh
++
++
+ # The fallback shares the profile, physical joints and death path of imported rigs.
+ static func mannequin(root: Node3D, tint: Color) -> Skeleton3D:
+ 	var skeleton := Skeleton3D.new()
+@@ -22,18 +58,12 @@
+ 		skeleton.add_child(attachment)
+ 		attachment.bone_name = id
+ 		var shape := MeshInstance3D.new()
+-		var mesh := CapsuleMesh.new()
+ 		var segment = parts[id].to
+ 		var end := Vector3.UP*.2
+ 		if segment is String:
+ 			var a := skeleton.get_bone_global_rest(skeleton.find_bone(id))
+ 			end = a.affine_inverse()*skeleton.get_bone_global_rest(skeleton.find_bone(segment)).origin
+-		mesh.radius = parts[id].radius
+-		mesh.height = maxf(mesh.radius*2,end.length()+mesh.radius)
+-		var material := StandardMaterial3D.new()
+-		material.albedo_color = tint.darkened(.25) if "Leg" in id else tint
+-		mesh.material = material
+-		shape.mesh = mesh
++		shape.mesh = _fallback_capsule(id,parts[id],end,tint)
+ 		shape.position = end*.5
+ 		if end.length()>.001:
+ 			shape.basis = Basis(Quaternion(Vector3.UP,end.normalized()))
