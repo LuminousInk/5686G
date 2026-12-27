@@ -21,7 +21,10 @@ const FINISH = """
 		vec3 slab = mix(vec3(.08,.069,.055),vec3(.215,.183,.149),variation);
 		slab *= (.37+.78*gravel)*(.27+.73*joint)*(1.-.57*vein);
 		vec3 surface = mix(ash,slab,apron*smoothstep(.15,.51,variation+grit.r*.53));
-		ALBEDO = mix(ALBEDO,surface,weight);
+		// Preserve the broken asphalt and fill channels under the ash.
+		float pile = clamp(.29+.39*seams+.18*apron+.23*spill,.26,.87);
+		vec3 charred = ALBEDO*mix(vec3(.56,.58,.56),vec3(.92,.86,.77),apron);
+		ALBEDO = mix(ALBEDO,mix(charred,surface,pile),weight);
 		EMISSION *= mix(1.,.006+spill,weight);
 		ROUGHNESS = mix(ROUGHNESS,.86-.39*spill,weight);
 	}

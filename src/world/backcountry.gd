@@ -2,6 +2,7 @@ extends Node3D
 
 # Road-independent, two-dimensional streaming. Each patch owns its own seed,
 # instance buffers and collision hulls, including off-road flanks of the map.
+const Wayside = preload("res://world/cities/wayside.gd")
 const Stone = preload("res://world/sediment.gd")
 const Plants = preload("res://world/dry_scrub.gd")
 const Batch = preload("res://world/static_batch.gd")
@@ -73,6 +74,8 @@ func clear_ground(at: Vector3, radius: float, solid: bool) -> bool:
 		if road.nearby(local,radius):
 			return false
 	if solid:
+		if Wayside.reserve(at,radius):
+			return false
 		for id in AREAS:
 			if AREAS[id].has_point(Vector2(at.x,at.z)):
 				return false
@@ -199,6 +202,7 @@ func build(key: Vector2i) -> void:
 		ridge(pick())
 	for i in 126:
 		scatter(pick())
+	Wayside.build(node,self)
 	for id: int in groups:
 		var mat := Plants.material() if id>=20 else Stone.material()
 		var limit := 590. if id<7 else (330. if id in [22,23,24] else 196.)

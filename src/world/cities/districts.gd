@@ -20,7 +20,7 @@ func setup(world) -> void:
 	top_level = true
 	global_transform = Transform3D.IDENTITY
 	layout.setup(world)
-	kit.setup(world.resolver)
+	kit.setup(world.resolver,world.relief)
 
 
 func request(at: Vector3) -> void:

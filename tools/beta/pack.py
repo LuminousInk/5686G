@@ -25,21 +25,28 @@ if args.models:
     models = args.models.resolve()
     if models.is_relative_to(here.parents[1]):
         raise SystemExit("Keep the private pack outside Git")
-    for file in ["LoneStarModels.pck","Model-Credits.txt"]:
+    contents = ["LoneStarModels.pck", "Model-Credits.txt"]
+    if (models/"LoneStarCities.pck").is_file():
+        contents.extend(["LoneStarCities.pck", "City-Credits.txt"])
+    for file in contents:
         if not (models/file).is_file():
             raise SystemExit("Missing "+file)
 dest = root/(name+".zip")
 with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED,compresslevel=5) as archive:
     for f in [build/program,build/"LoneStar.pck",*libraries,here/"START-HERE.txt"]:
         archive.write(f,name+"/"+f.name)
-    for sheet in ["texas-corridor.png","local-model-map.png"]:
+    for sheet in ["texas-corridor.png","local-model-map.png","factions.png"]:
         archive.write(here.parents[1]/"docs"/sheet,name+"/Maps/"+sheet,compress_type=zipfile.ZIP_STORED)
     if args.models:
-        archive.write(models/"LoneStarModels.pck",name+"/LoneStarModels.pck",compresslevel=2)
-        archive.write(models/"Model-Credits.txt",name+"/Notices/Model-Credits.txt")
-        atlas = models/"Model-Atlas.png"
-        if atlas.is_file():
-            archive.write(atlas,name+"/Maps/Model-Atlas.png",compress_type=zipfile.ZIP_STORED)
+        for file in contents:
+            if file.endswith(".pck"):
+                archive.write(models/file,name+"/"+file,compresslevel=2)
+            else:
+                archive.write(models/file,name+"/Notices/"+file)
+        for guide in ["Model-Atlas.png","Finder.png","In-World.png","City-Route.png"]:
+            path = models/guide
+            if path.is_file():
+                archive.write(path,name+"/Maps/"+guide,compress_type=zipfile.ZIP_STORED)
     for license in ["godot-COPYRIGHT.txt","godot-LICENSE.txt","Nunito-OFL.txt"]:
         archive.write(notices/license,name+"/Notices/"+license)
     for f in sorted((here.parents[1]/"src/addons").rglob("*LICENSE*")):

@@ -142,3 +142,24 @@ python tools/terrain/field_book.py "$WORK/photos" "$WORK/desktop/In-World.png" \
 ```
 
 The PNG lists all 81 installations. Its companion ZIP contains nine smaller sheets, the original captures, the measured camera records and the optional credits. The private desktop packer will copy `In-World.png`, `Model-Atlas.png` and an optional `Finder.png` beside the two public maps. Keep these captures with the owner's files.
+
+## Ruined streets and the Capitol
+
+The city pack has its own namespace, `res://texas_ruins/`. It works alongside the original 81-model collection. A full cook produces 70 placeable items from 20 source files, including 15 municipal shells, six stripped towers, two industrial compounds and the entire Texas State Capitol. The counts describe distinct assets. Street placement reuses these pieces across many lots.
+
+Use an inbox and an empty staging directory outside the checkout. Keep the R004 and R005 catalogs and their prefixed GLBs together. The large-buildings model can stay in its original `.glb.gz` wrapper. Keep `Lone-Star-Wasteland-4-Source-Models-1K.zip` and `Lone-Star-Wasteland-4-Source-Models-R002.zip` intact. The separate Capitol, wasteland props and vending-machine GLBs are optional. The cooker verifies their hashes and reads their author credits from the GLB metadata.
+
+```sh
+INBOX="$HOME/LoneStar-Sources"
+WORK="$HOME/LoneStar-Cook"
+npm ci --prefix tools/models
+python tools/models/cook_cities.py "$INBOX" "$WORK/cities"
+mkdir -p "$WORK/desktop"
+cp "$WORK/cities/LoneStarCities.pck" "$WORK/cities/City-Credits.txt" "$WORK/desktop/"
+export LONESTAR_MODELS="$WORK/desktop"
+godot --headless --path src --import && godot --headless --path src --quit-after 3
+```
+
+The game prints the number of city pieces indexed on startup. Each district keeps its existing lot IDs, street reservations and collision bodies. It shares one set of meshes and collision shapes across repeated instances. If the city pack is missing, the original construction kit serves those addresses. The Capitol falls back as a complete assembly.
+
+Keep the two packs and their credits in the same directory when creating the owner desktop ZIP. The private packer copies notices to `Notices/` and includes the optional `City-Route.png` in `Maps/`. Do not add these private packs, source files or private contact sheets to the game checkout.

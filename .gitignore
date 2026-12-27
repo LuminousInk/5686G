@@ -20,6 +20,8 @@ artifacts/phase3/
 # Local owner playtests. The distributable game only carries support code.
 LoneStar-Sources/
 LoneStarModels.pck
+LoneStarCities.pck
+Lone-Star-Wasteland-4-Source-Models*.zip
 Lone-Star-81-Downloaded-Asset-Index.*
 Lone-Star-private-intake-*.zip
 Lone-Star-supplement-*.zip

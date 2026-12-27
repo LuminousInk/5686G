@@ -145,6 +145,22 @@ static func streets(urban: Dictionary) -> String:
 			vec3 lime = mix(vec3(.24,.185,.125),vec3(.20,.077,.039),cattle);
 			vec3 surface = lime*(.51+.43*wear+.81*grit.r)*(1.-joint*.72);
 			float lost = smoothstep(.36,.68,wear*.3+seams*.54+grit.g*.6);
+			// Granite on Congress, lime around the mission, pressed bricks
+			// at the cattle exchange. Chipping follows the actual bed joints.
+			if (tx_near>0.) {
+				float height_st;
+				vec3 normal_st;
+				vec3 exposed = tx_sample(tx_detail*.346,10.,tx_dx*.346,tx_dy*.346,
+					tx_relief_uv*.32,height_st,normal_st);
+				float erosion = smoothstep(.414,.81,1.-height_st+.38*joint+.21*lost);
+				vec3 aggregate = mix(exposed*vec3(.715,.608,.497),exposed*vec3(.74,.383,.197),cattle);
+				float ink = mix(.24,.72,erosion)*tx_near;
+				surface = mix(surface,aggregate*(.781+.36*wear)*(1.-.62*joint),ink);
+				float showing = paving*tx_near;
+				normal_rough.xz = mix(normal_rough.xz,normal_st.xy*(.54+.5*erosion),showing);
+				AO *= 1.-.37*joint*showing;
+				ROUGHNESS = mix(ROUGHNESS,mix(.66,.95,erosion),showing);
+			}
 			ALBEDO = mix(ALBEDO,surface,paving*(1.-lost*.64));
 			EMISSION *= 1.-paving*.9;
 		}

@@ -21,6 +21,7 @@ var chunks := {}
 var cell := 999
 var last_tile_check := Vector3.INF
 var daylight: WorldEnvironment
+var horizon: CameraAttributesPractical
 var edges := StaticBody3D.new()
 var station := "temple"
 var active := false
@@ -94,11 +95,31 @@ func activate() -> void:
 	uplands.setup(self)
 
 
-func sky_outside(outside: bool) -> void:
+# Keep the physical rig's adaptation limits while focusing to the horizon.
+# Godot uses EV100 on the physical lens and ISO on the practical lens.
+func distant_focus(rig: CameraAttributesPhysical) -> CameraAttributesPractical:
+	if not horizon:
+		horizon = CameraAttributesPractical.new()
+	horizon.exposure_sensitivity = rig.exposure_sensitivity
+	horizon.exposure_multiplier = rig.exposure_multiplier
+	horizon.auto_exposure_min_sensitivity = 100.*pow(2.,rig.auto_exposure_min_exposure_value)
+	horizon.auto_exposure_max_sensitivity = 100.*pow(2.,rig.auto_exposure_max_exposure_value)
+	horizon.auto_exposure_speed = rig.auto_exposure_speed
+	horizon.auto_exposure_scale = rig.auto_exposure_scale
+	horizon.auto_exposure_enabled = rig.auto_exposure_enabled
+	return horizon
+
+
+func sky_outside(outside: bool,far_field := true) -> void:
 	var zone = game.get_parent()
+	var sky: WorldEnvironment = zone.get_node("Sky")
+	var distant := outside and far_field
+	if distant and (not horizon or sky.camera_attributes!=horizon):
+		sky.camera_attributes = distant_focus(zone.lighting.exposure)
+	elif not distant and horizon and sky.camera_attributes==horizon:
+		sky.camera_attributes = zone.lighting.exposure
 	if outside == (daylight != null):
 		return
-	var sky: WorldEnvironment = zone.get_node("Sky")
 	daylight = sky if outside else null
 	sky.environment = zone.lighting.env.duplicate() if outside else zone.lighting.env
 	zone.lighting.sun.directional_shadow_max_distance = 380 if outside else 64
@@ -133,7 +154,7 @@ func refresh(at: Vector3,observer := false) -> void:
 			return
 		activate()
 	var distance := Vector2(at.x,at.z).length()
-	sky_outside(observer or distance>165)
+	sky_outside(observer or distance>165,distance>165)
 	if not observer and distance<32 and not game.car.driving and game.car.position.length()<42:
 		shutdown()
 		return

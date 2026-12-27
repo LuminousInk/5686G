@@ -13,9 +13,17 @@ void fragment(){
 	if(UV.y>1.5){
 		vec2 local=UV-vec2(0.,2.);
 		vec4 leaf=texture(foliage,local);
-		if(leaf.a<.32)discard;
-		pigment*=mix(.65,2.4,leaf.r)*mix(.48,1.3,local.y);
-		NORMAL=normalize(mat3(VIEW_MATRIX)*vec3(local.x-.5,1.,.23));
+		// Forked, dusty foliage. Break up the opaque centre of crossed
+		// cards and retain the darker sheltered face of each branch.
+		float canopy = smoothstep(.18,.84,local.y);
+		float glint = hash(dot(floor(pos*13.1),vec3(11.3,7.1,1.8)));
+		if(leaf.a<.37+.18*glint || glint<.075+.11*canopy)discard;
+		float lobe = .5+.5*sin(dot(pos,vec3(7.16,.79,4.5))+.37*leaf.r);
+		vec3 sage = mix(vec3(.56,.52,.404),vec3(.60,.692,.59),lobe);
+		pigment = mix(pigment,pigment*sage,.82)*mix(.41,1.59,leaf.r)*mix(.36,1.14,local.y);
+		pigment *= .62+.55*glint;
+		AO = .38+.57*canopy;
+		NORMAL=normalize(mat3(VIEW_MATRIX)*vec3(1.7*local.x-.85,.52+canopy*.46,.18+.5*lobe));
 	}else if(UV.y>=0.){
 		// Fan individual blades apart, leaving a dark, dense basal rosette.
 		float x=(UV.x-.5)*12./max(.04,1.-UV.y*.69);

@@ -9,17 +9,20 @@ var bearing := Basis.IDENTITY
 var pivot := Vector3.ZERO
 var irradiated := false
 var resolver
+var ruins := preload("res://world/cities/ruins.gd").new()
 var bindings := []
 var palette := [Color("906852"),Color("b39278"),Color("735644"),Color("817364"),Color("c7ab86")]
 
 
-func setup(source) -> void:
+func setup(source,profile) -> void:
+	ruins.setup(profile)
 	resolver = source
 	mesh.size = Vector3.ONE
 	material.shader = preload("res://world/cities/masonry.gdshader")
 	material.set_shader_parameter("concrete",preload("res://rendering/materials/concrete_color.png"))
 	material.set_shader_parameter("bricks",preload("res://rendering/materials/brick_color.png"))
 	material.set_shader_parameter("stone_n",preload("res://rendering/materials/concrete_normal.png"))
+	preload("res://world/cities/finishes.gd").apply(material)
 	for key in Plan.SLOTS:
 		var slot: Dictionary = resolver.spec(key,Vector3.ONE,Color.WHITE,key)
 		slot.mesh_path = resolver.slots[slot.archive_key].mesh_path
@@ -110,7 +113,7 @@ func begin(id: String, key: Vector2i, lots: Array, destroyed: bool) -> Dictionar
 	body.position = lots.front()[1]
 	spec.instance_id = str(body.name)
 	resolver.tag(body,spec,spec.resolved)
-	return {"body":body,"batch":batch,"spec":spec,"parcels":{},"cursor":0,"hot":0}
+	return {"body":body,"batch":batch,"spec":spec,"parcels":{},"parts":{},"cursor":0,"hot":0}
 
 
 func advance(job: Dictionary, id: String, lots: Array, destroyed: bool, start: int) -> bool:
@@ -132,7 +135,10 @@ func advance(job: Dictionary, id: String, lots: Array, destroyed: bool, start: i
 		if irradiated:
 			job.hot += 1
 		if spec.resolved.is_empty():
-			shell(body,job.batch,local,lot[2],lot[3],destroyed)
+			var fitted := ruins.install(self,job,id,lot)
+			if not fitted:
+				shell(body,job.batch,local,lot[2],lot[3],destroyed)
+			ruins.front.scatter(ruins,self,job,id,lot,fitted)
 			if not destroyed and Plan.CROWNS.has(lot[0]):
 				spire(job.batch,local,lot[2],lot[0].x)
 		else:
@@ -146,6 +152,7 @@ func advance(job: Dictionary, id: String, lots: Array, destroyed: bool, start: i
 			body.add_child(model)
 	body.set_meta("irradiated",job.hot)
 	body.set_meta("parcels",job.parcels)
+	ruins.Parts.publish(job)
 	job.batch.publish(body,"CityBlocks",material,1220. if id=="dfw" else 780.)
 	return true
 

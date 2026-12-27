@@ -95,13 +95,13 @@ static func ready() -> bool:
 	return not records.is_empty()
 
 
-static func register_textures(textures: Dictionary) -> void:
+static func register_textures(textures: Dictionary,folder := "res://lone_kit/") -> void:
 	# The main game's UID table remains authoritative after a second pack mounts.
 	for key: String in textures:
 		var file: String = textures[key]
 		if file!=file.simplify_path() or file.is_absolute_path() or file.begins_with(".."):
 			continue
-		var path := "res://lone_kit/"+file
+		var path := folder+file
 		var id := ResourceUID.text_to_id(key)
 		if id!=ResourceUID.INVALID_ID and not ResourceUID.has_id(id) and ResourceLoader.exists(path):
 			ResourceUID.add_id(id,path)

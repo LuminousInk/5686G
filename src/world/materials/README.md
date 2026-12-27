@@ -35,3 +35,18 @@ Keep the roughness and displacement channels when Godot reimports these files.
 - 13. [Rocky Trail 02](https://polyhaven.com/a/rocky_trail_02) by Amal Kumar
 - 14. [Rubble](https://polyhaven.com/a/rubble) by Amal Kumar
 - 15. [Sandstone Cracks](https://polyhaven.com/a/sandstone_cracks) by Rob Tuytel
+
+## City walls
+
+The eight 2048 px pairs below are used on facades, exposed foundations and torn metal.
+Use `node tools/models/ground.mjs /path/to/cache /path/to/materials --walls` to reproduce
+the packed images. The source textures are [CC0](https://polyhaven.com/license).
+
+- Layer 0 uses [Brick Wall 07](https://polyhaven.com/a/brick_wall_07) by Dimitrios Savva
+- Layer 1 uses [Broken Wall](https://polyhaven.com/a/broken_wall) by Rob Tuytel
+- Layer 2 uses [Cracked Concrete Wall](https://polyhaven.com/a/cracked_concrete_wall) by Dimitrios Savva, Rico Cilliers
+- Layer 3 uses [Damaged Plaster](https://polyhaven.com/a/damaged_plaster) by Amal Kumar
+- Layer 4 uses [Dirty Concrete](https://polyhaven.com/a/dirty_concrete) by Rob Tuytel
+- Layer 5 uses [Concrete Layers](https://polyhaven.com/a/concrete_layers) by Amal Kumar
+- Layer 6 uses [Corrugated Iron 03](https://polyhaven.com/a/corrugated_iron_03) by Charlotte Baglioni
+- Layer 7 uses [Factory Brick](https://polyhaven.com/a/factory_brick) by Rob Tuytel

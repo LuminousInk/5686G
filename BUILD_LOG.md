@@ -106,6 +106,6 @@
 - The original four layers remain the base. The apron retains its existing surface. Exit warnings persist.
 
 ## Escarpments and gravel
-- b651876. Added four rock and soil scans to the escarpments and local fields of sloped shale, pebbles and dry plants.
+- b651876. Layered three additional scans on the escarpments and local fields of sloped shale, pebbles and dry plants.
 - Godot 4.6 import and three-frame boot passed. Reviewed nine camera positions from Paluxy to Canyon Dam.
 - Kept the existing road, river and depot clearances. Existing allocator warning remains at exit.

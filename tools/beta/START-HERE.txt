@@ -15,6 +15,9 @@ F4 toggles sound. The Windows executable is unsigned.
 If your copy includes LoneStarModels.pck, keep it beside the executable.
 That pack is for the owner's personal playtest. Credits and source terms
 are in Notices/Model-Credits.txt. Leave the pack out of shared builds.
+LoneStarCities.pck adds the owner's ruined buildings and roadside scenery.
+Keep it beside LoneStar.pck. Its credits are in Notices/City-Credits.txt.
+Without it, downtown uses the built-in shells and scanned wall finishes.
 Otherwise choose Local Models, then Choose ZIP folder. Select the folder
 containing the 12 original ZIPs and the separate Ditch Dog ZIP. Keep them
 zipped. The game remembers the folder. No index file is required to play.
@@ -38,7 +41,14 @@ WORLD FLYTHROUGH   /   TERRAIN MAP
 Open Maps/texas-corridor.png for the terrain and eight camera locations.
 Maps/local-model-map.png shows twelve more views with the collection loaded.
 If included, Maps/Model-Atlas.png lists all 81 models and their locations.
-The PNGs open offline in a photo viewer.
+Maps/Finder.png shows how to visit them, and Maps/In-World.png matches each
+number to a screenshot when the private photo guides are included.
+Maps/factions.png marks the seven alliance headquarters, the Texas Brotherhood,
+the Ironhide Horde and your home base. The PNGs open offline in a photo viewer.
+
+Press N to open the map. F or Show factions switches labels. Hover over
+a base to see its region. Looking it up will not unlock fast travel.
+Press F again for landmarks or N to close the map.
 
 Choose World Flythrough on the title screen. Space pauses the camera. Pick a
 stop with 1–8 or the left and right arrow keys. Click the progress bar to

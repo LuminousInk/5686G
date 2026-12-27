@@ -114,9 +114,9 @@ def manifest(source, work):
     print(len(rows), 'staged models,', sum(len(r['animations']) for r in rows.values()), 'clips')
 
 
-def resource_ids(work):
+def resource_ids(work, namespace="lone_kit"):
     """The base game owns uid_cache.bin. Give the sidecar its own texture map."""
-    folder = work / 'lone_kit'
+    folder = work / namespace
     assets = {}
     for file in sorted(folder.glob('*/*.import')):
         rel = file.with_suffix('').relative_to(folder)

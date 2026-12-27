@@ -1,6 +1,7 @@
 extends RefCounted
 
 # Wind-shaped live oaks, juniper thickets and dry prairie bunchgrass.
+const District = preload("res://world/cities/plan.gd")
 const OAK := ["68552e","5d5236","80683c","71623a","594630"]
 const CEDAR := ["493a2e","63512d","504027","594735"]
 const BARK := Color("594a38")
@@ -117,6 +118,14 @@ func plant(p: Vector3, height: float, oak: bool) -> void:
 	if not clear_site(p,height*.95):
 		return
 	landscape.planted += 1
+	# Urban stands grow through damaged pavement. Reduce the lateral
+	# reach of juniper on the street while keeping full-sized river oaks.
+	var local: Vector3 = p-relief.depot
+	if not oak:
+		for area: Rect2 in District.AREAS.values():
+			if area.has_point(Vector2(local.x,local.z)):
+				height *= .49
+				break
 	p.y = relief.grade(p.x,p.z)
 	if height < 2.1 and rng.randf()<.45:
 		# Yucca blades radiate from a buried rosette.

@@ -2,6 +2,7 @@ extends RefCounted
 
 const Bindings = preload("res://world/stock_bindings.gd")
 const Civic = preload("res://world/civic.gd")
+const StateHouse = preload("res://world/cities/state_house.gd")
 
 var slots: Dictionary
 var references: Dictionary
@@ -119,6 +120,10 @@ func create(item: Dictionary) -> Node3D:
 	body.add_child(visual)
 	if item.asset_tag.begins_with("npc."):
 		visual.rotation.y = PI
+	if StateHouse.install(item,body,visual):
+		tag(body,item,StateHouse.PATH)
+		body.set_meta("label",data.label)
+		return body
 	var path: String = Bindings.apply(visual,item)
 	if path.is_empty():
 		path = item.resolved if item.has("resolved") else lookup(item)
