@@ -29,3 +29,37 @@ launch the Linux executable with `-- --beta-capture` to write menu.png and
 game.png beside it. Keep all generated project files and archives outside
 the repository. Review third-party rights before distributing any build,
 especially the supplied locomotive.
+
+## Night Mail
+
+The portable project adds district dressing, alternate building silhouettes
+and a playable courier route to the base campaign. Use the staged project to
+edit or run these scenes. Opening the original src project directly still
+runs the foundation sandbox. For a Linux development build with the gameplay
+and city QA photos present, no Windows DLLs or export templates are required.
+
+```sh
+python tools/beta/stage.py ../mail-dev
+godot --headless --path ../mail-dev --import
+godot --headless --path ../mail-dev -- --beta-smoke
+godot --path ../mail-dev
+```
+
+The courier cases use the existing prop.military_crate slot. Each recording of
+a delivery is a sector delta keyed by the sector ID and night_mail. Each of
+the first four pays 10 caps and 10 XP, and the fifth pays 60 of each. The
+last one can be found at any station. Existing saves can start the route
+without migration. Saving on foot is manual.
+
+- F1 opens the travel desk. A star marks each recovered dispatch.
+- F2 cycles tracking. Use the job setting to locate a nearby unread dispatch.
+- E reads a case. F3 opens the journal on foot. Use the arrow keys to browse
+  the five letters and Esc to leave.
+- The five soundscapes are synthesized locally. No online assets are needed.
+
+The export smoke route walks from each landing to its case, uses the normal
+interaction key, checks journal navigation, reads twice, then reloads the
+saved state and checks the payment and receipt. To capture the five approach
+views and journal, use the exported executable with
+`-- --beta-capture --cities` on a real Vulkan display. Images are saved next
+to the executable, so run from a writable directory.

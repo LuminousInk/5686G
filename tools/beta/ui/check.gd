@@ -42,7 +42,8 @@ func run(host, render):
 	expect(host.menu.selected==1,"browse")
 	press(host,KEY_UP)
 	expect(host.menu.selected==0,"return")
-	for index in [0,1,2,3,4,5,0]:
+	var photos: bool = render and "--cities" in OS.get_cmdline_user_args()
+	for index in ([1,2,3,4,5] if photos else [0,1,2,3,4,5,0]):
 		if host.game:
 			press(host,KEY_F1)
 			expect(host.menu.opened and tree.paused,"pause")
@@ -53,7 +54,16 @@ func run(host, render):
 		if render:
 			for frame in 12:
 				await tree.process_frame
-			await capture(host,"game")
+			await capture(host,host.IDS[index] if photos else "game")
+			await tree.process_frame
+			if photos and index==1:
+				press(host,KEY_F3)
+				await tree.process_frame
+				await capture(host,"journal")
+				await tree.process_frame
+				press(host,KEY_F3)
+			if photos:
+				continue
 			break
 		for frame in 60:
 			await tree.physics_frame
@@ -74,12 +84,39 @@ func run(host, render):
 			expect(not tree.paused and not host.menu.opened,"resume")
 			expect(g.shoot() and g.reload_weapon(),"shoot and reload")
 			expect(g.audio.unresolved.is_empty(),"audio")
+		if index!=0:
+			var id = host.IDS[index]
+			var box = host.mail.boxes[id]
+			# Walk to the front of the cabinet along the public approach.
+			var stop:Vector3=box.global_position+Vector3.BACK*1.65
+			for step in 295:
+				var delta:Vector3=stop-p.position
+				if Vector2(delta.x,delta.z).length()<.12:
+					break
+				p.move(Vector2(delta.x,delta.z))
+				await tree.physics_frame
+			p.move(Vector2.ZERO)
+			p.camera.look_at(box.global_position+Vector3.UP*.66)
+			var before:int=g.bag.count("caps")
+			press(host,KEY_E)
+			print(id," box ",box.global_position," player ",p.global_position)
+			expect(host.mail.mail_open and host.mail.recovered(id),"read "+id)
+			press(host,KEY_RIGHT)
+			press(host,KEY_LEFT)
+			expect(tree.paused and host.mail.ledger.visible and host.mail.ROUTE.keys()[host.mail.ledger.page]==id,"journal navigation")
+			press(host,KEY_ESCAPE)
+			host.mail.read_mail()
+			host.mail.close_mail()
+			expect(g.bag.count("caps")==before+(60 if index==5 else 10),"single payment")
 		var hp = g.hp
 		expect(g.saves.save_game(),"save")
 		g.hp=1
 		expect(g.saves.load_game() and g.hp==hp,"load")
-		if failed:
-			break
+		if index!=0:
+			expect(not tree.paused and host.mail.recovered(host.IDS[index]),"dispatch persisted")
+			press(host,KEY_F3)
+			expect(host.mail.ledger.visible and host.mail.count()==index,"journal restored")
+			press(host,KEY_F3)
 	if not render and not failed:
 		expect(host.game.yard.defense.start_wave(),"start raid")
 		for frame in 25:

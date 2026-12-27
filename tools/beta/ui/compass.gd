@@ -6,6 +6,7 @@ const BONE := Color("fff3dc")
 const BASE := Color("0e171be9")
 const TYPE := preload("res://addons/phantom_camera/fonts/Nunito-Black.ttf")
 var game
+var mail
 var track := 0
 var target: Node3D
 var caption := ""
@@ -49,6 +50,11 @@ func update_target():
 		return
 	if track==3 or game.car.driving:
 		return
+	if track==0 and mail:
+		target=mail.nearest(300,true)
+		if target:
+			caption="Night Mail   %d/5"%mail.count()
+			return
 	if player.position.length()>75 or track==2:
 		target=game.car
 		caption="Find the truck"
@@ -76,6 +82,10 @@ func _draw():
 		return
 	if hurt>0:
 		draw_rect(Rect2(Vector2.ZERO,size),Color(1,.12,.06,hurt*.42))
+	if mail and mail.available():
+		var pos:=Vector2(size.x*.5,size.y*.60)
+		draw_rect(Rect2(pos-Vector2(113,19),Vector2(226,38)),BASE)
+		draw_string(TYPE,pos+Vector2(-110,6),"E    Read Night Mail",HORIZONTAL_ALIGNMENT_CENTER,220,18,GOLD)
 	if not is_instance_valid(target) or game.armory.aiming:
 		return
 	var direction: Vector3 = game.player.global_basis.inverse()*(target.global_position-game.player.global_position)

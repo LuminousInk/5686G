@@ -30,9 +30,49 @@ def envelope(t, decay, attack=.0006):
     return -np.expm1(-t / attack) * np.exp(-t / decay)
 
 
+STATIONS = ["mission","river_walk","capitol","stockyards","dealey"]
+
+
+def station(id, rng):
+    # Seamless local field beds with intermittent one-shot details.
+    t = clock(19)
+    phase = TAU*t/19
+    x = .018*band(rng,t,64,270)*(.6+.27*np.sin(3*phase))
+    def strike(at, frequency, decay, gain, spread):
+        u = np.maximum(0,t-at)
+        partial = sum(np.sin(TAU*frequency*u*f)/f for f in (1,1.61,2.91,4.24))
+        x[:] += gain*(partial+spread*rng.normal(size=len(t)))*envelope(u,decay)
+    if id == "mission":
+        # A loose bell in the crosswind. Slowly beating inharmonic overtones.
+        for at in (1.6,10.1,10.86):
+            strike(at,364,1.2,.14,.006)
+            strike(at+.002,362,.96,.11,.008)
+    elif id == "river_walk":
+        x += band(rng,t,350,3300)*(.052+.025*np.sin(11*phase)+.008*np.sin(61*phase))
+        for at in rng.uniform(.25,18,44):
+            strike(at,rng.uniform(400,1050),.019,.042,.2)
+    elif id == "stockyards":
+        for at in (1.3,6.8,10.1,15.6):
+            for j in range(5):
+                strike(at+j*.088,rng.uniform(900,1140),.045,.08,.19)
+    elif id == "capitol":
+        for at in (1.9,6.55,13.54):
+            u = np.maximum(t-at,0)
+            x += band(rng,t,600,2500)*envelope(u,.3)*.18
+            strike(at,707,.048,.15,.05)
+            strike(at+.63,321,.037,.24,.16)
+    else:
+        x += .08*band(rng,t,29,65)*(.5+.44*np.sin(5*phase))
+        for at in rng.uniform(.1,18.9,115):
+            strike(at,1770,.0015,.13,.4)
+    return x,.18
+
+
 def render(name):
     # Key each generator independently so manifest ordering cannot change the sound.
     rng = np.random.default_rng(list(name.encode()))
+    if name in STATIONS:
+        return station(name,rng)
     if name == 'wind':
         t = clock(16)
         p = TAU * t / 16
@@ -153,7 +193,7 @@ def bake(root):
     data = json.loads(manifest.read_text(encoding='utf8'))
     folder = root / 'beta/sound'
     folder.mkdir(parents=True, exist_ok=True)
-    for name in [s['id'] for s in data['assets']] + ['click', 'wind', 'engine', 'loot']:
+    for name in [s['id'] for s in data['assets']] + ['click', 'wind', 'engine', 'loot'] + STATIONS:
         x, peak = render(name)
         samples = np.rint(x * (peak * 32767 / np.max(np.abs(x)))).astype('<i2')
         with wave.open(str(folder / f'{name}.wav'), 'wb') as output:

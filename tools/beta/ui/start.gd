@@ -4,6 +4,7 @@ const LANDINGS := [[-3,.08,11],[-53,0,-52],[54.5,0,-16],[-43,0,28],[-5,0,43],[90
 const IDS := ["","capitol","mission","river_walk","stockyards","dealey"]
 var menu := preload("res://beta/desk.gd").new()
 var game
+var mail := preload("res://beta/dispatch.gd").new()
 var guide := preload("res://beta/compass.gd").new()
 var wind
 var engine
@@ -20,6 +21,10 @@ func _ready():
 	layer.add_child(guide)
 	guide.hide()
 	layer.add_child(menu)
+	add_child(mail)
+	mail.add_child(mail.chime)
+	layer.add_child(mail.ledger)
+	mail.ledger.mail=mail
 	menu.picked.connect(launch)
 	menu.back.connect(resume)
 	tick = voice("click",false)
@@ -72,7 +77,22 @@ func _input(event):
 		get_viewport().set_input_as_handled()
 		menu.handle(event)
 		return
+	if mail.mail_open:
+		get_viewport().set_input_as_handled()
+		if key in [KEY_LEFT,KEY_RIGHT]:
+			mail.ledger.show_file(mail.ledger.page+(-1 if key==KEY_LEFT else 1))
+			tick.play()
+		elif key in [KEY_ESCAPE,KEY_E,KEY_ENTER,KEY_F3]:
+			mail.close_mail()
+		return
 	if not game or game.modal or game.overview.visible or game.corridor.atlas.visible or game.car.bay.screen or game.pad.tab>=0 or game.armory.active or LimboConsole.is_open():
+		return
+	if key==KEY_F3 and not game.car.driving and game.hp>0:
+		get_viewport().set_input_as_handled()
+		mail.ledger.show_file(mail.ledger.page)
+		return
+	if key==KEY_E and mail.read_mail():
+		get_viewport().set_input_as_handled()
 		return
 	if key==KEY_F1 or (key==KEY_ESCAPE and game.yard.selected<0):
 		get_viewport().set_input_as_handled()
@@ -136,6 +156,9 @@ func launch(index):
 		scene.lighting.exposure.auto_exposure_scale=.87
 		game=scene.get_node("Game")
 		guide.game=game
+		guide.mail=mail
+		mail.setup(game)
+		menu.mail=mail
 		Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	var world = game.corridor
 	var p = game.player
@@ -157,6 +180,7 @@ func launch(index):
 	p.rotation=Vector3.ZERO
 	p.camera.rotation=Vector3(.03 if index==0 else .25 if index==5 else .11,0,0)
 	current=index
+	guide.track=0
 	var limit := Time.get_ticks_msec()+20000
 	while world.cities.busy() or world.sectors.jobs or world.sectors.building or world.sectors.pending:
 		world.cities._process(.016)

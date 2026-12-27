@@ -31,6 +31,13 @@ FIRST RUN   /   BRAZOS BONEYARD
     truck there. Resume with Esc. Travel on foot between raids. Finish any
     conversation or close the active panel first.
 
+NIGHT MAIL   /   FIVE LOST DISPATCHES
+------------------------------------------------------------------------------
+Visit the five city stops in any order. Follow the gold pointer to an amber
+lamp. Face the green mail box within three metres and press E. Left and
+right flip pages. F3 opens your collection on foot. Each dispatch pays once.
+F5 saves your collection. The travel desk marks recovered stops with stars.
+
 FIELD KEYS
 ------------------------------------------------------------------------------
 WASD / Shift / Space    Move, sprint, jump       Mouse       Look
@@ -44,7 +51,7 @@ F5 replaces one local save. F9 after a defeat reloads it, or restarts if
 there is no save. Launch any stop before pressing F9 to restore a prior run.
 Saves live in LoneStarPlaytest under %APPDATA% or ~/.local/share.
 
-The Boneyard has the main gameplay loop. City stops are exploration previews.
+The Boneyard has the main gameplay loop. City stops feature Night Mail.
 Look for the arches at Mission San José, the footbridges at River Walk and
 Reunion Tower in the Dallas storm. Some buildings are exterior shells and
 some people, vehicles and equipment still use temporary art.

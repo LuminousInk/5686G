@@ -85,3 +85,11 @@ end = script.index("\tmuzzle = root",start)
 script = script[:start]+'\t\tpreload("res://beta/sidearm.gd").fit(root,index)\n'+script[end:]
 armory.write_text(script.replace("Vector3(.22,-.2,-.35)","Vector3(.19,-.166,-.42)")
                   .replace("Vector3(0,-.07,-.33)","Vector3(0,-.067,-.39)"))
+
+# Install the portable district extension at the fallback boundary only.
+blocks = dest/"world/cities/blocks.gd"
+code = blocks.read_text()
+anchor = "\tvar height := size.y\n"
+if code.count(anchor)!=1:
+    raise RuntimeError("City shell interface changed")
+blocks.write_text(code.replace(anchor,'\tpreload("res://beta/facades.gd").detail(self,batch,p,size,seed_value,ruin,wall,roof)\n'+anchor))

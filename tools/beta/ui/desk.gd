@@ -19,6 +19,7 @@ const DIM = Color("a7b5ac")
 const HEAVY = preload("res://addons/phantom_camera/fonts/Nunito-Black.ttf")
 const NORMAL = preload("res://addons/phantom_camera/fonts/Nunito-Regular.ttf")
 var images := []
+var mail
 var selected := 0
 var opened := true
 var running := false
@@ -58,8 +59,8 @@ func ratio() -> float:
 
 func _draw():
 	if not opened:
-		draw_rect(Rect2(20,16,265,28),Color("0d171acc"))
-		label(31,36,"F1   /   TRAVEL       F2   /   TRACK",14,GOLD)
+		draw_rect(Rect2(20,16,376,28),Color("0d171acc"))
+		label(31,36,"F1   /   TRAVEL       F2   /   TRACK       F3   /   MAIL",14,GOLD)
 		return
 	draw_rect(Rect2(Vector2.ZERO,size),INK)
 	draw_set_transform((size-Vector2(1280,720)*ratio())*.5,0,Vector2.ONE*ratio())
@@ -73,13 +74,15 @@ func _draw():
 	label(38,141,"LONE STAR",65)
 	label(46,179,"TEXAS    /    FIELD EDITION     +     BETA",15,DIM)
 	draw_line(Vector2(46,203),Vector2(378,203),Color("415051"))
-	label(46,237,"SELECT A DESTINATION",15,GOLD)
+	label(46,237,"NIGHT MAIL     /     %d OF 5 FOUND"%mail.count() if mail else "SELECT A DESTINATION",15,GOLD)
 	for i in STOPS.size():
 		var y := 254+49*i
 		if selected == i:
 			draw_rect(Rect2(35,y,352,45),GOLD)
 		label(48,y+29,"0%d" % (i+1),15,INK if selected==i else DIM)
 		label(93,y+30,STOPS[i][1],21,INK if selected==i else MILK)
+		if i>0 and mail and mail.recovered("river_walk" if i==3 else STOPS[i][0]):
+			star(Vector2(321,y+22),9,INK if selected==i else GOLD)
 		if selected == i:
 			label(353,y+29,">",20,INK)
 	if running:
@@ -89,7 +92,7 @@ func _draw():
 	label(472,499,"0%d    /    %s" % [selected+1,stop[2]],17,GOLD)
 	label(470,555,stop[3],46)
 	label(473,592,stop[4],21,MILK,NORMAL)
-	label(473,620,stop[5],21,MILK,NORMAL)
+	label(473,620,stop[5] if selected==0 else "Look for the amber courier lamp. Press E to read.",21,MILK,NORMAL)
 	draw_rect(Rect2(0,660,1280,60),Color("091013"))
 	label(45,697,"ENTER   Travel        W / S   Browse        F11   Fullscreen        F4   Sound "+("off" if muted else "on"),17)
 	label(849,697,"ON FOOT     /     F5   Save      F9   Load",17,GOLD)
