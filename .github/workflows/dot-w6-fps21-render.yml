@@ -1,0 +1,136 @@
+name: W6 FPS21 one-pass fallback renderer proof
+on:
+  push:
+    branches: [dot/w6-integrated-render-proof]
+    paths:
+      - '.github/workflows/dot-w6-fps21-render.yml'
+permissions:
+  contents: read
+concurrency:
+  group: dot-w6-fps21-render-proof
+  cancel-in-progress: false
+jobs:
+  render-fallback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      LP_NUM_THREADS: '2'
+      V0_RELAY: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pin and apply reviewed text patch in runner checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/proof"
+          base=d925eb85976056b99fc70094672e9a4437d3874f
+          patch=docs/review/W6_FPS17_INTEGRATION/W6_FPS17_INTEGRATION.patch
+          git diff --quiet "$base" HEAD -- src content tools assets artifacts
+          echo 'd460d4ccd8c18f1edde7365aca89f03c6e4d3c5225dd539dd7a4f4be8f80b149  docs/review/W6_FPS17_INTEGRATION/W6_FPS17_INTEGRATION.patch' | sha256sum -c -
+          git apply --numstat "$patch" | tee "$RUNNER_TEMP/proof/patch-numstat.txt"
+          if grep -q $'^-\t-' "$RUNNER_TEMP/proof/patch-numstat.txt"; then exit 1; fi
+          git apply --check "$patch"
+          git apply "$patch"
+          git diff --check
+          test ! -e src/archive/weapon/ember.glb
+          test ! -e src/archive/viewmodel/handcraft_preview.glb
+          test ! -d src/assets/archive
+          test ! -d artifacts/phase3
+          test ! -d artifacts/visuals
+          printf 'Base %s\nReview patch %s\nFallback only, no optional art.\n' "$base" "$(sha256sum "$patch")" > "$RUNNER_TEMP/proof/provenance.txt"
+          PYTHONPATH=tools python -c 'import evidence;print(evidence.inputs())' > "$RUNNER_TEMP/proof/input-digest.txt"
+      - name: Install pinned verification dependencies and software Vulkan
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install jsonschema==4.26.0 Pillow==13.0.0
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Install Godot 4.6 official
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          echo '0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  Godot_v4.6-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Import actual merged fallback source
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --version | tee -a "$RUNNER_TEMP/proof/provenance.txt"
+          dpkg-query -W mesa-vulkan-drivers | tee -a "$RUNNER_TEMP/proof/provenance.txt"
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/proof/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/proof/import.log"; then exit 1; fi
+      - name: Capture required twelve gameplay frames
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset QA_DIR WORLD_QA_DIR WORLD_VIEW QA_DISPLAY_READY MESA_ROOT
+          export XDG_CACHE_HOME="$RUNNER_TEMP/w6-proof-cache"
+          mkdir -p "$XDG_CACHE_HOME"
+          timeout -k 30s 30m env SKIP_WORLD_CAPTURE=1 QA_TIMEOUT=1800s bash tools/render_qa.sh 2>&1 | tee "$RUNNER_TEMP/proof/phase3.log"
+          cp artifacts/phase3_budget.json "$RUNNER_TEMP/proof/phase3_budget.json"
+      - name: Capture seven isolated original world views
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset QA_DIR WORLD_QA_DIR WORLD_VIEW QA_DISPLAY_READY MESA_ROOT
+          export XDG_CACHE_HOME="$RUNNER_TEMP/w6-proof-cache"
+          timeout -k 30s 35m env ISOLATE_VIEWS=1 QA_TIMEOUT=360s bash tools/render_qa.sh world 2>&1 | tee "$RUNNER_TEMP/proof/world.log"
+          cp artifacts/visuals/world_budget.json "$RUNNER_TEMP/proof/world_budget.json"
+      - name: Confirm exact new evidence and verify entire game
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=tools python - <<'PY'
+          import json
+          from pathlib import Path
+          import evidence
+          base=Path("artifacts/phase3")
+          world=Path("artifacts/visuals")
+          a=json.load(open("artifacts/phase3_budget.json"))
+          b=json.load(open(world/"world_budget.json"))
+          digest=evidence.inputs()
+          assert a["pass"] is True and b["passed"] is True
+          assert a["render_inputs_sha256"]==b["render_inputs_sha256"]==digest
+          assert a["png_sha256"]==evidence.pngs(base)
+          assert b["png_sha256"]==evidence.pngs(world)
+          assert len(a["frames"])+len(a["extras"])+2==12
+          assert len(b["frames"])==7 and set(b["frames"])=={"highway_hero","river_bridge","ground_detail","skyline_approach","biome_contrast","nukees","dealey"}
+          assert a["hardware_tested"] is False and b["hardware_tested"] is False
+          print("PASS exact fresh fallback 12+7 evidence and input hashes",digest)
+          PY
+          cp artifacts/visuals/world_budget.json artifacts/world_budget.json
+          bash tools/verify.sh 2>&1 | tee "$RUNNER_TEMP/proof/verify.log"
+          grep -Fq 'RESULT passed=167 failed=0' "$RUNNER_TEMP/proof/verify.log"
+          grep -Fq 'PASS strict RPG data and references + save' "$RUNNER_TEMP/proof/verify.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/proof/verify.log"; then exit 1; fi
+          echo 'RENDER_AND_NATIVE_PASS'
+          echo 'PHASE3_REPORT_BEGIN'
+          cat artifacts/phase3_budget.json
+          echo 'PHASE3_REPORT_END'
+          echo 'WORLD_REPORT_BEGIN'
+          cat artifacts/world_budget.json
+          echo 'WORLD_REPORT_END'
+      - name: Upload actual fallback evidence and diagnostic logs (including partial on failure)
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: w6-fps21-fallback-proof
+          path: |
+            ${{ runner.temp }}/proof/
+            artifacts/phase3/*.png
+            artifacts/phase3/*.json
+            artifacts/visuals/*.png
+            artifacts/visuals/*.json
+          if-no-files-found: warn
+          retention-days: 1
