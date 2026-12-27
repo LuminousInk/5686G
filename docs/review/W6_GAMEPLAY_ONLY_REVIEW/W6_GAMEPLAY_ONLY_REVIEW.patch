@@ -1,0 +1,817 @@
+diff --git a/content/enemies/enemies.json b/content/enemies/enemies.json
+index e9bad49..f355537 100644
+--- a/content/enemies/enemies.json
++++ b/content/enemies/enemies.json
+@@ -81,6 +81,22 @@
+         "circuitry": 3,
+         "metal_scrap": 4
+       }
++    },
++    {
++      "id": "deathclaw",
++      "name": "Deathclaw",
++      "archetype": "deathclaw",
++      "max_hp": 260,
++      "game_damage": 9,
++      "threat": 2,
++      "loot_table_id": "ghoul_cache",
++      "mesh_path": "res://archive/npc/deathclaw.glb",
++      "sight": 26,
++      "range": 2,
++      "speed": 6.5,
++      "drop": {
++        "rubber": 1
++      }
+     }
+   ]
+ }
+diff --git a/content/zones/cavern.json b/content/zones/cavern.json
+index 3e0d355..427cf2c 100644
+--- a/content/zones/cavern.json
++++ b/content/zones/cavern.json
+@@ -287,6 +287,143 @@
+         "label": "Vault Bunk"
+       },
+       "collision": "static_box"
++    },
++    {
++      "id": "shelter_entry_crate_08",
++      "instance_id": "cavern_shelter_entry_crate_08",
++      "asset_tag": "prop.freight_crate",
++      "archive_key": "prop/freight_crate",
++      "ls_tag": "LS-DF5CBBC069",
++      "tier": "A-HOLD",
++      "mesh_path": "res://assets/archive/LS-DF5CBBC069.glb",
++      "transform": {
++        "pos": [
++          -23.2,
++          0,
++          16
++        ],
++        "rot_y": 0,
++        "scale": [
++          1,
++          1,
++          1
++        ]
++      },
++      "fallback_greybox": {
++        "shape": "box",
++        "size": [
++          0.85,
++          0.7,
++          0.65
++        ],
++        "color": "#905539",
++        "bottom_at_local_y0": true,
++        "label": "Freight Crate"
++      },
++      "collision": "static_box"
++    },
++    {
++      "id": "shelter_entry_crate_09",
++      "instance_id": "cavern_shelter_entry_crate_09",
++      "asset_tag": "prop.freight_crate",
++      "archive_key": "prop/freight_crate",
++      "ls_tag": "LS-DF5CBBC069",
++      "tier": "A-HOLD",
++      "mesh_path": "res://assets/archive/LS-DF5CBBC069.glb",
++      "transform": {
++        "pos": [
++          -16.8,
++          0,
++          16
++        ],
++        "rot_y": 0,
++        "scale": [
++          1,
++          1,
++          1
++        ]
++      },
++      "fallback_greybox": {
++        "shape": "box",
++        "size": [
++          0.85,
++          0.7,
++          0.65
++        ],
++        "color": "#905539",
++        "bottom_at_local_y0": true,
++        "label": "Freight Crate"
++      },
++      "collision": "static_box"
++    },
++    {
++      "id": "shelter_checkin_10",
++      "instance_id": "cavern_shelter_checkin_10",
++      "asset_tag": "prop.counter",
++      "archive_key": "prop/counter",
++      "ls_tag": "LS-66992DD285",
++      "tier": "A-HOLD",
++      "mesh_path": "res://assets/archive/LS-66992DD285.glb",
++      "transform": {
++        "pos": [
++          -18,
++          0,
++          10
++        ],
++        "rot_y": 0,
++        "scale": [
++          1,
++          1,
++          1
++        ]
++      },
++      "fallback_greybox": {
++        "shape": "box",
++        "size": [
++          1.4,
++          0.76,
++          0.7
++        ],
++        "color": "#834833",
++        "bottom_at_local_y0": true,
++        "label": "Shelter check-in"
++      },
++      "collision": "static_box",
++      "sign": true
++    },
++    {
++      "id": "shelter_storage_11",
++      "instance_id": "cavern_shelter_storage_11",
++      "asset_tag": "prop.freight_crate",
++      "archive_key": "prop/freight_crate",
++      "ls_tag": "LS-DF5CBBC069",
++      "tier": "A-HOLD",
++      "mesh_path": "res://assets/archive/LS-DF5CBBC069.glb",
++      "transform": {
++        "pos": [
++          -18,
++          0,
++          4
++        ],
++        "rot_y": 0,
++        "scale": [
++          1,
++          1,
++          1
++        ]
++      },
++      "fallback_greybox": {
++        "shape": "box",
++        "size": [
++          0.85,
++          0.7,
++          0.65
++        ],
++        "color": "#905539",
++        "bottom_at_local_y0": true,
++        "label": "Freight Crate"
++      },
++      "collision": "static_box"
+     }
+   ]
+ }
+diff --git a/src/actors/brain.gd b/src/actors/brain.gd
+index 76dab1b..477c5d7 100644
+--- a/src/actors/brain.gd
++++ b/src/actors/brain.gd
+@@ -56,7 +56,7 @@ func enter(id: String) -> void:
+ func hurt(remaining: int) -> void:
+ 	if remaining<=0:
+ 		enter("dead")
+-	elif spec.archetype=="ghoul":
++	elif spec.archetype in ["ghoul","deathclaw"]:
+ 		stagger = 11
+ 		enter("stagger")
+ 		if actor.has_meta("rag"):
+@@ -99,7 +99,7 @@ func act() -> bool:
+ 		var axis := patrol_origin.direction_to(Vector3(lane.end[0],0,lane.end[1]))
+ 		actor.position = patrol_origin+axis*sin(clock*PI/105)*2
+ 		return true
+-	if spec.archetype!="ghoul" and clear and distance<=spec.range:
++	if spec.archetype not in ["ghoul","deathclaw"] and clear and distance<=spec.range:
+ 		if spec.archetype=="raider" and cooldown>12:
+ 			enter("cover")
+ 			if cover==Vector3.INF or clock%12==0:
+diff --git a/src/gameplay/persistence.gd b/src/gameplay/persistence.gd
+index c8cd016..982cb3f 100644
+--- a/src/gameplay/persistence.gd
++++ b/src/gameplay/persistence.gd
+@@ -50,7 +50,10 @@ func save_game() -> bool:
+ 	if game.car.driving or game.yard.defense.active or game.hp==0:
+ 		return false
+ 	var text := JSON.stringify(snapshot(),"",true,true)
+-	if SaveManager.decode(text).is_empty():
++	var doc := SaveManager.decode(text)
++	if doc.is_empty() or not game.car.bay.valid(doc.runtime.vehicle,game.progress):
++		return false
++	if not preload("res://world/sector_delta_validation.gd").valid_world_changes(game,doc.runtime.sector_deltas,doc.runtime.progress.salvaged):
+ 		return false
+ 	var temp := slot+".tmp"
+ 	var file := FileAccess.open(temp,FileAccess.WRITE)
+@@ -79,9 +82,6 @@ func restore(text: String, legacy := false, temple := false) -> bool:
+ 	if doc.is_empty() or not game.armory.valid(doc.runtime,doc.player.equipped_weapon_id):
+ 		return false
+ 	var state: Dictionary = doc.runtime
+-	for sector in state.sector_deltas:
+-		if not game.corridor.sectors.catalog.has(sector):
+-			return false
+ 	var progress := ProgressionState.new()
+ 	progress.setup(game.progress.catalog.values())
+ 	if not progress.restore(state.progress) or doc.player.hp>progress.max_hp():
+@@ -89,6 +89,8 @@ func restore(text: String, legacy := false, temple := false) -> bool:
+ 	for id in progress.beacons:
+ 		if not game.corridor.sectors.catalog.has(id):
+ 			return false
++	if not preload("res://world/sector_delta_validation.gd").valid_world_changes(game,state.sector_deltas,progress.salvaged):
++		return false
+ 	if not game.car.bay.valid(state.vehicle,progress):
+ 		return false
+ 	var bag = SaveManager.inventory(doc.player.inventory,game.bag.catalog,progress.bonus("capacity"))
+@@ -208,16 +210,18 @@ func nearest(at: Vector3) -> String:
+ 
+ func apply_delta(sector: String, part: Node3D) -> void:
+ 	var id: String = part.get_meta("instance_id")
+-	var resource: String = part.get_meta("asset_tag").get_slice(".",1)
++	var role: String = part.get_meta("asset_tag")
++	var resource: String = role.get_slice(".",1)
+ 	if resource in InventoryState.RESOURCES:
+ 		part.set_meta("resource_id",resource)
+-	if id in game.progress.salvaged:
+-		deltas.record(sector,id,{"kind":"looted"})
+-		game.progress.salvaged.erase(id)
++		if id in game.progress.salvaged:
++			deltas.record(sector,id,{"kind":"looted"})
++			game.progress.salvaged.erase(id)
+ 	var row: Dictionary = deltas.sectors.get(sector,{}).get(id,{})
+-	if row.get("kind")=="drop":
++	var kind: String = row.get("kind","")
++	if kind=="drop":
+ 		part.set_meta("dropped",true)
+-	if row.get("kind") in ["looted","opened","killed"]:
++	if (kind=="looted" and resource in InventoryState.RESOURCES) or (kind=="opened" and role in ["landmark.vault25_door","landmark.corporate_vault"]) or (kind=="killed" and sector=="paluxy" and id=="paluxy_apex"):
+ 		part.hide()
+ 		part.collision_layer = 0
+ 		part.queue_free()
+@@ -226,7 +230,9 @@ func apply_delta(sector: String, part: Node3D) -> void:
+ func salvage(part: Node) -> bool:
+ 	if not part or part.is_queued_for_deletion() or not part.has_meta("resource_id"):
+ 		return false
+-	if not game.bag.exchange({part.get_meta("resource_id"):1}):
++	var resource: String = part.get_meta("resource_id")
++	if not game.bag.exchange({resource:1}):
++		game.notify("Pack full · "+resource.replace("_"," ").capitalize())
+ 		return false
+ 	var sector: String = part.get_meta("sector_id")
+ 	var key: String = part.get_meta("instance_id")
+@@ -235,6 +241,7 @@ func salvage(part: Node) -> bool:
+ 	else:
+ 		deltas.record(sector,key,{"kind":"looted"})
+ 	part.queue_free()
++	game.notify("Salvaged · +1 "+resource.replace("_"," ").capitalize())
+ 	return true
+ 
+ 
+@@ -251,8 +258,9 @@ func drop(resource: String) -> bool:
+ 	var root = game.corridor.sectors.loaded.get(sector)
+ 	if not root or resource not in InventoryState.RESOURCES:
+ 		return false
+-	var p: Vector3 = root.to_local(game.player.position-game.player.global_basis.z*1.2)
+-	if p.length()>990 or not game.bag.exchange({resource:-1}):
++	var at: Vector3 = game.player.position-game.player.global_basis.z*1.2
++	var p: Vector3 = root.to_local(at)
++	if p.length()>990 or not preload("res://world/drop_placement.gd").can_place(game,at) or not game.bag.exchange({resource:-1}):
+ 		return false
+ 	var id := "drop_0"
+ 	var i := 0
+@@ -276,7 +284,7 @@ func restore_drops(sector: String, entries: Array) -> void:
+ 
+ func drop_spec(id: String, row: Dictionary) -> Dictionary:
+ 	var resolver = game.corridor.resolver
+-	var item: Dictionary = resolver.spec("prop."+row.resource,Vector3(.42,.32,.42),Color("ad7743"),row.resource)
++	var item: Dictionary = resolver.spec("prop."+row.resource,preload("res://world/drop_placement.gd").SIZE,Color("ad7743"),row.resource)
+ 	item.instance_id = id
+ 	return item
+ 
+diff --git a/src/gameplay/power_grid.gd b/src/gameplay/power_grid.gd
+index 2c6be93..aac7312 100644
+--- a/src/gameplay/power_grid.gd
++++ b/src/gameplay/power_grid.gd
+@@ -42,12 +42,34 @@ func can_link(source: Vector3, target: Vector3, types: Dictionary, current: Dict
+ 	return load_watts<=yard.specs.generator.power_produced
+ 
+ 
+-func connect_wire(source: Vector3, target: Vector3) -> bool:
++func piece_types() -> Dictionary:
+ 	var types := {}
+ 	for point in yard.placed:
+ 		types[point] = yard.placed[point].get_meta("piece")
+-	if not can_link(source,target,types,links):
++	return types
++
++
++func connect_wire(source: Vector3, target: Vector3) -> bool:
++	if not can_link(source,target,piece_types(),links):
+ 		return false
++	attach_wire(source,target)
++	return true
++
++
++# Transfer only after validating the complete proposed grid. No failed move cuts power.
++func transfer_wire(source: Vector3, target: Vector3) -> bool:
++	if not links.has(target) or links[target]==source:
++		return false
++	var proposed := links.duplicate()
++	proposed.erase(target)
++	if not can_link(source,target,piece_types(),proposed):
++		return false
++	disconnect_wire(target)
++	attach_wire(source,target)
++	return true
++
++
++func attach_wire(source: Vector3, target: Vector3) -> void:
+ 	var consumer: StaticBody3D = yard.placed[target]
+ 	var wire := Catenary.new()
+ 	wire.name = "Wire"
+@@ -67,7 +89,6 @@ func connect_wire(source: Vector3, target: Vector3) -> bool:
+ 	consumer.set_meta("powered",true)
+ 	if consumer.has_node("Lamp"):
+ 		consumer.get_node("Lamp").show()
+-	return true
+ 
+ 
+ func disconnect_wire(target: Vector3) -> void:
+@@ -95,10 +116,13 @@ func wire_action() -> void:
+ 		game.notify("Aim at generator, then turret or light")
+ 	elif body.get_meta("piece")=="generator":
+ 		selected = body.position
+-		game.notify("Power source selected   •   Aim at destination and press Y")
++		game.notify("Power source selected   •   Y to connect or transfer")
+ 	elif links.has(body.position):
+-		disconnect_wire(body.position)
+-		game.notify("Disconnected")
++		if selected != Vector3.INF and selected != links[body.position]:
++			game.notify("Power transferred" if transfer_wire(selected,body.position) else "Transfer blocked   ·   Existing wire kept")
++		else:
++			disconnect_wire(body.position)
++			game.notify("Disconnected")
+ 	else:
+ 		game.notify("Powered" if connect_wire(selected,body.position) else "Check generator, range and load")
+ 
+diff --git a/src/tests/garden_checks.gd b/src/tests/garden_checks.gd
+index a9bce8d..a34c435 100644
+--- a/src/tests/garden_checks.gd
++++ b/src/tests/garden_checks.gd
+@@ -20,8 +20,29 @@ static func run(game) -> bool:
+ 	for part in mart.get_children():
+ 		if part.get_meta("resource_id","")=="food":
+ 			food = part
+-	game.car.leave(at)
++	# The current Garden floor is raised: exercise an accessible aisle, not terrain inside its foundation.
++	var floor := mart.get_node_or_null("Room_mart_mart_shell_02/PermanentShell/FloorCenter") as Marker3D
++	if floor==null:
++		print("Garden floor marker missing")
++		return false
++	var stand := floor.global_position+Vector3.UP*.03
++	game.car.leave(stand)
+ 	game.player.set_physics_process(false)
++	game.player.rotation.y = floor.global_rotation.y
++	game.player.camera.rotation.x = 0
++	game.player.force_update_transform()
++	game.player.camera.force_update_transform()
++	await tree.physics_frame
++	var drop_at: Vector3 = game.player.position-game.player.global_basis.z*1.2
++	var excluded: Array[RID] = [game.player.get_rid(),game.car.get_rid()]
++	for point in [stand,drop_at]:
++		var support: Dictionary = game.ray(point+Vector3.UP*.5,point-Vector3.UP*.5,excluded)
++		if support.is_empty() or support.collider.name!=&"Foundation" or support.normal.y<.99 or absf(support.position.y-floor.global_position.y)>.03:
++			print("Garden fixture floor support failed ",support)
++			return false
++	if not game.ray(game.player.camera.global_position,drop_at+Vector3.UP*.16,excluded).is_empty():
++		print("Garden fixture clear drop ray blocked")
++		return false
+ 	var initial: int = game.bag.count("food")
+ 	var taken: bool = saves.salvage(food)
+ 	var dropped: bool = saves.drop("food")
+diff --git a/src/world/corridor.gd b/src/world/corridor.gd
+index 2f19dba..d485ff5 100644
+--- a/src/world/corridor.gd
++++ b/src/world/corridor.gd
+@@ -20,6 +20,9 @@ var daylight: Sky3D
+ var edges := StaticBody3D.new()
+ var station := "temple"
+ var active := false
++var parked_stream_frozen := false
++const PARK_STREAM_DISTANCE := 250.0
++const PARK_WAKE_DISTANCE := 200.0
+ 
+ 
+ func _ready() -> void:
+@@ -132,7 +135,34 @@ func sky_outside(outside: bool) -> void:
+ 		zone.get_node("Sun").show()
+ 
+ 
++func protect_parked_car(at: Vector3) -> void:
++	var car = game.car
++	var p: Vector3 = car.position
++	var distance := Vector2(p.x-at.x,p.z-at.z).length()
++	if not car.driving and distance>PARK_STREAM_DISTANCE:
++		if not parked_stream_frozen and not car.freeze:
++			car.linear_velocity = Vector3.ZERO
++			car.angular_velocity = Vector3.ZERO
++			car.freeze = true
++			parked_stream_frozen = true
++		return
++	if not parked_stream_frozen or (not car.driving and distance>PARK_WAKE_DISTANCE):
++		return
++	var support: Dictionary = game.ray(p+Vector3.UP*3,p-Vector3.UP*5,[car.get_rid(),game.player.get_rid()])
++	if support.is_empty() or support.normal.y<.25 or not (support.collider is StaticBody3D or support.collider is Terrain3D):
++		return
++	var depot: bool = support.collider.name==&"DepotYard"
++	var tile := Vector2i(floori(p.x/Ground.TILE),floori(p.z/Ground.TILE))
++	var car_cell := clampi(floori((position.z-p.z)/plan.chunk),-1,28)
++	# Called before refresh; support newly restored this frame thaws next tick.
++	if depot or (active and terrain.tiles.has(tile) and chunks.has(car_cell)):
++		car.freeze = false
++		car.sleeping = false
++		parked_stream_frozen = false
++
++
+ func refresh(at: Vector3) -> void:
++	protect_parked_car(at)
+ 	sectors.request(at)
+ 	if not active:
+ 		if absf(at.x)<42 and absf(at.z)<48:
+@@ -196,16 +226,11 @@ func shutdown() -> void:
+ 
+ func _physics_process(_delta: float) -> void:
+ 	var at: Vector3 = game.car.position if game.car.driving else game.player.position
+-	# Park the singleton before its collision tile streams away.
+-	var distant: bool = not game.car.driving and game.car.position.distance_to(at)>600
+-	if distant!=game.car.freeze:
+-		game.car.freeze = distant
+ 	refresh(at)
+ 	director.update(at,_delta)
+ 	if active:
+ 		encounters.update(at,_delta)
+-		if game.car.driving:
+-			discover(at)
++		discover(at)
+ 
+ 
+ func discover(at: Vector3) -> void:
+@@ -215,15 +240,22 @@ func discover(at: Vector3) -> void:
+ 			game.notify("Discovered   ·   "+entry.title)
+ 
+ 
++func travel_block_reason(id: String) -> String:
++	if not id in game.progress.beacons or not sectors.catalog.has(id) or game.hp<=0:
++		return "Travel unavailable"
++	if game.yard.defense.active:
++		return "Travel locked · ongoing defense"
++	return ""
++
++
+ func travel(id: String) -> bool:
+-	if not id in game.progress.beacons or not sectors.catalog.has(id) or game.hp<=0 or game.yard.defense.active:
++	if not travel_block_reason(id).is_empty():
+ 		return false
+ 	var row: Dictionary = sectors.catalog[id]
+ 	var spawn: Vector3 = sectors.location(id,row.vehicle_spawn)
+ 	if sectors.loaded.has(id):
+ 		spawn = sectors.loaded[id].get_node("VehicleSpawn").global_position
+ 	refresh(spawn)
+-	game.car.freeze = false
+ 	game.car.drive(Vector2.ZERO)
+ 	game.car.linear_velocity = Vector3.ZERO
+ 	game.car.angular_velocity = Vector3.ZERO
+diff --git a/src/world/encounter_director.gd b/src/world/encounter_director.gd
+index 3d54c4e..c656988 100644
+--- a/src/world/encounter_director.gd
++++ b/src/world/encounter_director.gd
+@@ -98,6 +98,19 @@ func retire(id: String) -> void:
+ 	threats.erase(id)
+ 
+ 
++func member_key(id: String, index: int) -> String:
++	return "paluxy_apex" if NESTS.get(id)=="deathclaw" else "nest_member_%d" % index
++
++
++func valid_killed_member(sector: String, key: String) -> bool:
++	if not NESTS.has(sector):
++		return false
++	for i in (1 if NESTS[sector]=="deathclaw" else 2):
++		if key==member_key(sector,i):
++			return true
++	return false
++
++
+ func nest(id: String, at: Vector3) -> void:
+ 	var anchor: Vector3 = world.sectors.location(id,[0,0,0])
+ 	var dist := anchor.distance_to(at)
+@@ -107,24 +120,39 @@ func nest(id: String, at: Vector3) -> void:
+ 		return
+ 	if dist>105 or not world.sectors.loaded.has(id):
+ 		return
++	var mart_floor: Marker3D
++	if id=="mart":
++		# The Garden mart is raised above terrain. Wait until room and aisle
++		# publication is complete before placing the existing feral group.
++		if world.sectors.building.has(id):
++			return
++		mart_floor = world.sectors.loaded[id].get_node_or_null("Room_mart_mart_shell_02/PermanentShell/FloorCenter") as Marker3D
++		if mart_floor==null:
++			return
+ 	var kind: String = NESTS[id]
+ 	var apex := kind=="deathclaw"
+-	if apex and game.saves.deltas.sectors.get(id,{}).has("paluxy_apex"):
++	if apex and game.saves.deltas.sectors.get(id,{}).get("paluxy_apex",{}).get("kind")=="killed":
+ 		return
+ 	var rng := RandomNumberGenerator.new()
+ 	rng.seed = seed_used+id.hash()
+ 	threats[id] = []
+ 	for i in (1 if apex else 2):
+-		var pos: Vector3 = world.sectors.location(id,[rng.randf_range(-6,6),.3,-6-i*4])
++		var offset := rng.randf_range(-6,6)
++		# Keep the Belton second slot clear of the existing spillway face.
++		var z := -8.5 if id=="belton" and i==1 else float(-6-i*4)
++		var pos: Vector3 = world.sectors.location(id,[offset,.3,z])
++		if mart_floor!=null:
++			pos = mart_floor.to_global(Vector3(offset*.3,.3,-6-i*4))
++		var key := member_key(id,i)
++		if game.saves.deltas.sectors.get(id,{}).get(key,{}).get("kind")=="killed":
++			continue
+ 		var spec: Dictionary = world.resolver.spec("npc."+kind,Vector3(1.5,2.8,1.9) if apex else Vector3(.68,1.8,.5),
+ 			Color("7f4731" if apex else ("90b252" if kind=="glowing_one" else "816453")),kind)
+ 		if apex:
+ 			spec.ls_tag = "LS-CE7566734D"
+-			spec.instance_id = "paluxy_apex"
+-		var actor: CharacterBody3D = game.spawn_enemy("ghoul_hardened" if apex else "ghoul",pos,"",spec)
+-		if apex:
+-			actor.set_meta("hp",260)
+-			actor.set_meta("unique_sector",id)
++		spec.instance_id = key
++		var actor: CharacterBody3D = game.spawn_enemy("deathclaw" if apex else "ghoul",pos,"",spec)
++		actor.set_meta("unique_sector",id)
+ 		threats[id].append(actor)
+ 
+ 
+diff --git a/src/world/texas_map.gd b/src/world/texas_map.gd
+index 4a9a0e7..9f5aa1b 100644
+--- a/src/world/texas_map.gd
++++ b/src/world/texas_map.gd
+@@ -61,8 +61,12 @@ func project(point: Vector2) -> Vector2:
+ 
+ 
+ func handle(event: InputEvent) -> void:
++	if event is InputEventJoypadButton:
++		if visible and event.pressed and event.button_index in [JOY_BUTTON_B,JOY_BUTTON_START]:
++			toggle()
++		return
+ 	if event is InputEventKey and event.pressed:
+-		if event.physical_keycode in [KEY_N,KEY_ESCAPE]:
++		if event.physical_keycode in [KEY_N,KEY_ESCAPE] and not event.echo:
+ 			toggle()
+ 		elif event.physical_keycode==KEY_HOME:
+ 			zoom = 1
+@@ -73,9 +77,14 @@ func handle(event: InputEvent) -> void:
+ 			if event.pressed and event.button_index==MOUSE_BUTTON_RIGHT:
+ 				var id := nearest_beacon(pointer)
+ 				if not id.is_empty():
++					var reason: String = world.travel_block_reason(id)
++					if not reason.is_empty():
++						selected = [world.sectors.catalog[id].title,reason]
++						queue_redraw()
++						return
+ 					toggle()
+ 					if not world.travel(id):
+-						world.game.notify("Travel unavailable during combat")
++						world.game.notify("Travel unavailable")
+ 					return
+ 			if event.button_index==MOUSE_BUTTON_LEFT:
+ 				drag = event.pressed
+@@ -85,13 +94,16 @@ func handle(event: InputEvent) -> void:
+ 				zoom = clampf(zoom*(1.5 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1/1.5),1,96)
+ 				center = anchor-delta/ratio()
+ 		elif drag and event is InputEventMouseMotion:
+-			center -= event.relative/ratio()
++			if (event.button_mask & MOUSE_BUTTON_MASK_LEFT)!=0:
++				center -= event.relative/ratio()
++			else:
++				drag = false
+ 		center = center.clamp(VIEW.position,VIEW.end)
+ 	queue_redraw()
+ 
+ 
+-func label(point: Vector2, text: String, tint := CREAM, height := 16) -> void:
+-	draw_string_outline(ThemeDB.fallback_font,point,text,HORIZONTAL_ALIGNMENT_LEFT,-1,height,5,INK)
++func label(point: Vector2, text: String, tint := CREAM, height := 16, outline := 5) -> void:
++	draw_string_outline(ThemeDB.fallback_font,point,text,HORIZONTAL_ALIGNMENT_LEFT,-1,height,outline,INK)
+ 	draw_string(ThemeDB.fallback_font,point,text,HORIZONTAL_ALIGNMENT_LEFT,-1,height,tint)
+ 
+ 
+@@ -135,23 +147,65 @@ func _draw() -> void:
+ 		draw_circle(pt,2,GOLD)
+ 	var beacon := nearest_beacon(pointer)
+ 	if beacon!="":
+-		selected = [world.sectors.catalog[beacon].title,"Right click to travel"]
++		var reason: String = world.travel_block_reason(beacon)
++		selected = [world.sectors.catalog[beacon].title,"Right click to travel" if reason.is_empty() else reason]
+ 	var player: Vector3 = world.game.player.position-world.position
+ 	var here := project(Vector2(player.x,player.z))
+ 	draw_circle(here,10,INK)
+ 	draw_circle(here,7,Color("ff6446"))
+-	label(Vector2(24,40),"TEXAS   /   I-35",GOLD,23)
+-	label(Vector2(24,69),"I-35   •   SH-130 in teal")
+-	label(Vector2(24,95),"Cities and towns",CREAM)
+-	label(Vector2(24,120),"Points of interest",MINT)
+-	label(Vector2(24,145),"Temple rail lines",Color("ff9fa1"))
+-	label(Vector2(24,170),"Your location",Color("ff8069"))
+-	label(Vector2(24,195),"Gold rings   /   Right click to travel",GOLD)
+-	label(Vector2(24,size.y-51),"Scroll to zoom   /   Drag to pan   /   Hover for names")
+-	label(Vector2(24,size.y-25),"Home   Reset       N   Close       •       True north points upper left")
++	for entry in legend_layout():
++		label(entry[1],entry[0],entry[2],entry[3],3 if size.x<=760 else 5)
+ 	if selected:
+-		label(pointer.clamp(Vector2(12,90),size-Vector2(320,45))+Vector2(12,-30),
+-			selected[0]+"   •   "+selected[1],GOLD)
++		draw_tooltip(selected[0]+"   •   "+selected[1])
++
++
++# Compact copy keeps the same controls and map keys inside the actual viewport.
++func legend_layout() -> Array:
++	if size.x>760:
++		return [
++			["TEXAS   /   I-35",Vector2(24,40),GOLD,23],
++			["I-35   •   SH-130 in teal",Vector2(24,69),CREAM,16],
++			["Cities and towns",Vector2(24,95),CREAM,16],
++			["Points of interest",Vector2(24,120),MINT,16],
++			["Temple rail lines",Vector2(24,145),Color("ff9fa1"),16],
++			["Your location",Vector2(24,170),Color("ff8069"),16],
++			["Gold rings   /   Right click to travel",Vector2(24,195),GOLD,16],
++			["Scroll to zoom   /   Drag to pan   /   Hover for names",Vector2(24,size.y-51),CREAM,16],
++			["Home   Reset       N   Close       •       True north points upper left",Vector2(24,size.y-25),CREAM,16]]
++	var face := ThemeDB.fallback_font
++	var rows := []
++	var top := [["TEXAS / I-35",GOLD,20],["I-35 · SH-130 in teal",CREAM,14],
++		["Cities / towns",CREAM,14],["Points of interest",MINT,14],["Temple rail lines",Color("ff9fa1"),14],
++		["Your location",Color("ff8069"),14],["Gold rings · Right click travel",GOLD,14]]
++	var y := 12.0
++	for row in top:
++		var points: int = row[2]
++		rows.append([row[0],Vector2(16,y+face.get_ascent(points)),row[1],points])
++		y += face.get_height(points)+6.0
++	var bottom := ["Scroll: zoom · Drag: pan","Hover: names · Home: reset","N / Esc: close · True north ↖"]
++	y = size.y-12.0
++	for i in range(bottom.size()-1,-1,-1):
++		y -= face.get_height(14)
++		rows.append([bottom[i],Vector2(16,y+face.get_ascent(14)),CREAM,14])
++		y -= 6.0
++	return rows
++
++# Measure and wrap the actual source title/reason, not a fixed 320 px guess.
++func tooltip_rect(text: String, anchor: Vector2) -> Rect2:
++	var face := ThemeDB.fallback_font
++	var width := minf(maxf(1.0,size.x-36.0),ceilf(face.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x)+2.0)
++	var height := ceilf(face.get_multiline_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,width,16).y)
++	var at := Vector2(clampf(anchor.x+12.0,12.0,maxf(12.0,size.x-width-12.0)),
++		clampf(anchor.y-height-16.0,12.0,maxf(12.0,size.y-height-12.0)))
++	return Rect2(at,Vector2(width,height))
++
++
++func draw_tooltip(text: String) -> void:
++	var face := ThemeDB.fallback_font
++	var box := tooltip_rect(text,pointer)
++	draw_rect(box.grow(6),Color(INK,.94))
++	draw_multiline_string(face,box.position+Vector2(0,face.get_ascent(16)),text,HORIZONTAL_ALIGNMENT_LEFT,box.size.x,16,-1,GOLD)
++
+ 
+ func marker(id: String) -> Vector2:
+ 	var xy: Array = world.sectors.catalog[id].xz
+diff --git a/tools/schemas/content/enemies/enemies.json b/tools/schemas/content/enemies/enemies.json
+index 6df32bb..5cee561 100644
+--- a/tools/schemas/content/enemies/enemies.json
++++ b/tools/schemas/content/enemies/enemies.json
+@@ -24,7 +24,8 @@
+             "enum": [
+               "raider",
+               "ghoul",
+-              "bot"
++              "bot",
++              "deathclaw"
+             ]
+           },
+           "max_hp": {
+diff --git a/tools/schemas/enemies.v1.schema.json b/tools/schemas/enemies.v1.schema.json
+index 6df32bb..5cee561 100644
+--- a/tools/schemas/enemies.v1.schema.json
++++ b/tools/schemas/enemies.v1.schema.json
+@@ -24,7 +24,8 @@
+             "enum": [
+               "raider",
+               "ghoul",
+-              "bot"
++              "bot",
++              "deathclaw"
+             ]
+           },
+           "max_hp": {
+diff --git a/src/world/drop_placement.gd b/src/world/drop_placement.gd
+new file mode 100644
+index 0000000..67d1e0e
+--- /dev/null
++++ b/src/world/drop_placement.gd
+@@ -0,0 +1,21 @@
++extends RefCounted
++
++const SIZE := Vector3(.42,.32,.42)
++
++
++# The existing drop point must be reachable and clear before inventory is charged.
++static func can_place(game, at: Vector3) -> bool:
++	var center := at+Vector3.UP*SIZE.y*.5
++	var excluded: Array[RID] = [game.player.get_rid()]
++	var query := PhysicsShapeQueryParameters3D.new()
++	var box := BoxShape3D.new()
++	box.size = SIZE
++	query.shape = box
++	# Same small ground clearance as the existing yard placement query.
++	query.transform = Transform3D(Basis.IDENTITY,center+Vector3.UP*.025)
++	query.collision_mask = 1
++	query.exclude = excluded
++	if not game.ray(game.player.camera.global_position,center,excluded).is_empty() or not game.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty():
++		game.notify("Drop blocked · Face clear space")
++		return false
++	return true
+diff --git a/src/world/drop_placement.gd.uid b/src/world/drop_placement.gd.uid
+new file mode 100644
+index 0000000..8dba28e
+--- /dev/null
++++ b/src/world/drop_placement.gd.uid
+@@ -0,0 +1 @@
++uid://dwt538jeyakh7
+diff --git a/src/world/sector_delta_validation.gd b/src/world/sector_delta_validation.gd
+new file mode 100644
+index 0000000..c2c22a6
+--- /dev/null
++++ b/src/world/sector_delta_validation.gd
+@@ -0,0 +1,49 @@
++extends RefCounted
++
++
++# Validate authored mutations once on save/restore; never prefetch rooms or modify live state.
++static func valid_world_changes(game, changes: Dictionary, legacy_ids: Array) -> bool:
++	var catalog: Dictionary = game.corridor.sectors.catalog
++	for sector in changes:
++		if not catalog.has(sector):
++			return false
++	var remaining := {}
++	for id in legacy_ids:
++		remaining[id] = true
++	var scan: Array = changes.keys() if remaining.is_empty() else catalog.keys()
++	for sector in scan:
++		var file := ProjectSettings.globalize_path("res://../content/zones/"+String(sector)+".json")
++		var data = JSON.parse_string(FileAccess.get_file_as_string(file))
++		if not data is Dictionary or data.get("id","")!=sector or data.get("xz",[])!=catalog[sector].xz:
++			return false
++		var authored := {}
++		for item in data.get("objects",[]):
++			var role: String = item.asset_tag
++			authored[item.instance_id] = role
++			if role.get_slice(".",1) in InventoryState.RESOURCES:
++				remaining.erase(item.instance_id)
++		for id in changes.get(sector,{}):
++			var row: Dictionary = changes[sector][id]
++			var role: String = authored.get(id,"")
++			match row.kind:
++				"looted":
++					if role.get_slice(".",1) not in InventoryState.RESOURCES:
++						return false
++				"opened":
++					if role not in ["landmark.vault25_door","landmark.corporate_vault"]:
++						return false
++				"killed":
++					if not game.corridor.encounters.valid_killed_member(sector,id):
++						return false
++				"drop":
++					var suffix: String = String(id).trim_prefix("drop_")
++					if not role.is_empty() or not String(id).begins_with("drop_") or not suffix.is_valid_int():
++						return false
++					if int(suffix)<0 or str(int(suffix))!=suffix:
++						return false
++					var at: Array = row.pos
++					if Vector3(at[0],at[1],at[2]).length()>990.001:
++						return false
++				_:
++					return false
++	return remaining.is_empty()
+diff --git a/src/world/sector_delta_validation.gd.uid b/src/world/sector_delta_validation.gd.uid
+new file mode 100644
+index 0000000..76521e8
+--- /dev/null
++++ b/src/world/sector_delta_validation.gd.uid
+@@ -0,0 +1 @@
++uid://epxpcstlns3y
