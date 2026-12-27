@@ -1,0 +1,156 @@
+{
+  "source_url": "https://sketchfab.com/3d-models/old-gas-pump-57d1e0b37be24e22ba284d83ae1321b1",
+  "creator": "VoloshkovePole",
+  "license": "CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+  "source_1k_sha256": "14e45cd8959433db0c7c62cfc9888dbacccac823c5ce69d558a80118b238002f",
+  "source_1k_bytes": 4288652,
+  "source_4k_sha256": "608a1d877c991d32fbd156e6d225f91d21eb677335a6ca0f44355a6b13eee21d",
+  "source_4k_bytes": 20538992,
+  "derived_2k_sha256": "b40c92af81b830b3d2983b288c84ebbcfaeaa1fd86b28c3f0ebc704d4f315229",
+  "derived_2k_bytes": 21619376,
+  "conversion": "Only existing 4K maps resized to 2048px; original geometry, materials, nodes and original binary prefix verified exact; original source unchanged. Pillow and NumPy pinned versions",
+  "pillow_version": "13.0.0",
+  "numpy_version": "2.3.5",
+  "texture_receipt": {
+    "source_sha256": "608a1d877c991d32fbd156e6d225f91d21eb677335a6ca0f44355a6b13eee21d",
+    "output_sha256": "b40c92af81b830b3d2983b288c84ebbcfaeaa1fd86b28c3f0ebc704d4f315229",
+    "output_bytes": 21619376,
+    "source_bin_prefix_exact": true,
+    "source_geometry_materials_nodes_exact": true,
+    "images": [
+      {
+        "index": 0,
+        "source_size": [
+          2048,
+          2048
+        ],
+        "output_size": [
+          2048,
+          2048
+        ],
+        "changed": false,
+        "sha256": "6c962261bda287c5f42a8af8615ed93a3d2ee86d49e7d6e8680499494f27572c"
+      },
+      {
+        "index": 1,
+        "source_size": [
+          2048,
+          2048
+        ],
+        "output_size": [
+          2048,
+          2048
+        ],
+        "changed": false,
+        "sha256": "d543caf451c8b51adc4feb88101142c7da06964c05cf8bb6e85eeb540216a533"
+      },
+      {
+        "index": 2,
+        "source_size": [
+          2048,
+          2048
+        ],
+        "output_size": [
+          2048,
+          2048
+        ],
+        "changed": false,
+        "sha256": "cf404c9dd9aab154ec50de2ff55dbcf29a7f03f07ffe0824e1de679106010e26"
+      },
+      {
+        "index": 3,
+        "source_size": [
+          4096,
+          4096
+        ],
+        "output_size": [
+          2048,
+          2048
+        ],
+        "changed": true,
+        "role": "color",
+        "source_sha256": "412a5f2e0892600b9721b1d2aabd9909a5172e49a17a69edbf1c500d723593ac",
+        "output_sha256": "441aa83213c3e74892760618c008ece6875e70db50942fc1a8bba02782c4a1dd"
+      },
+      {
+        "index": 4,
+        "source_size": [
+          4096,
+          4096
+        ],
+        "output_size": [
+          2048,
+          2048
+        ],
+        "changed": true,
+        "role": "packed metallic roughness",
+        "source_sha256": "f266ad4a8fee6702752f993649429d3df7dda8b62648723e20a4a262fe2e80da",
+        "output_sha256": "62095faf1bcd713226e1cffbbcd343de2da77f4b5fbb34f8cba4eeb1092cf762"
+      },
+      {
+        "index": 5,
+        "source_size": [
+          4096,
+          4096
+        ],
+        "output_size": [
+          2048,
+          2048
+        ],
+        "changed": true,
+        "role": "normal",
+        "source_sha256": "749ef3cecfec5a1edf16c03c95ab207b5d407c0b513e44a5680db3135fead58f",
+        "output_sha256": "33640b9fc6a7917cb213189230330c60031ff1ad4385c85e9f600ab34d909d38"
+      }
+    ]
+  },
+  "display_scale_note": "Estimated outer preview normalization to 1.75m; original units and actual physical dimensions not verified. Do not use as production greybox dimensions without scale proof.",
+  "native_report": {
+    "blend_shapes": 0,
+    "bound_texture_slots": 219,
+    "bounds_xyz_m": [
+      1.29630327224731,
+      1.75,
+      1.29196262359619
+    ],
+    "display_scale": 0.00133599127505251,
+    "id": "LS-0FEAD66547",
+    "material_surfaces": 44,
+    "max_texture_px": 2048,
+    "mesh_instances": 44,
+    "name": "Old Gas Pump \u2014 VoloshkovePole",
+    "placed_max_xyz_m": [
+      424.821105957031,
+      1.75,
+      0.645981311798096
+    ],
+    "placed_min_xyz_m": [
+      423.524780273438,
+      2.51669973749813e-09,
+      -0.645981311798096
+    ],
+    "sha256": "b40c92af81b830b3d2983b288c84ebbcfaeaa1fd86b28c3f0ebc704d4f315229",
+    "skeleton_bones": 0,
+    "skinned_meshes": 0,
+    "source_bounds_xyz_m": [
+      970.293212890625,
+      1309.88879394531,
+      967.044189453125
+    ],
+    "status": "NATIVE_MESH_LOADED",
+    "triangle_count": 10781
+  },
+  "manifest_row": {
+    "id": "LS-0FEAD66547",
+    "name": "Old Gas Pump \u2014 VoloshkovePole",
+    "source_url": "https://sketchfab.com/3d-models/old-gas-pump-57d1e0b37be24e22ba284d83ae1321b1",
+    "license": "CC BY 4.0; credit VoloshkovePole",
+    "visual_grade": "B+",
+    "asset_path": "res://assets/LS-0FEAD66547/model.glb",
+    "sha256": "b40c92af81b830b3d2983b288c84ebbcfaeaa1fd86b28c3f0ebc704d4f315229",
+    "bytes": 21619376,
+    "display_scale": 0.0013359912750525182,
+    "notes": "Exact authorized 4K GLB source; texture maps only capped at 2K, original geometry/material/node data unchanged. Raw source units not verified: debug display normalized to illustrative 1.75m height only; actual physical scale HOLD.",
+    "source_sha256": "608a1d877c991d32fbd156e6d225f91d21eb677335a6ca0f44355a6b13eee21d"
+  }
+}

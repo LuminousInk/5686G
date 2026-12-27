@@ -1,16 +1,16 @@
 {
   "engine": "Godot 4.6.stable.official.89cea1439",
-  "native_test": "Pinned GLTFDocument source import; source and dependencies hash verified; 57 direct-source existing models plus 1 manually authorized exact Sketchfab model.",
-  "loaded": 58,
-  "public_automatic_sources": 57,
-  "manual_source_assets": 1,
-  "triangles_total": 1433177,
+  "native_test": "Pinned GLTFDocument isolated import, exact source/dependency and derived hashes; all 61 loaded.",
+  "loaded": 61,
+  "public_automatic_sources": 59,
+  "manual_source_assets": 2,
+  "triangles_total": 1485816,
   "max_bound_texture_px": 2048,
-  "material_surfaces": 852,
+  "material_surfaces": 905,
   "minimum_display_gap_m": 1.9999694824219887,
   "maximum_foot_alignment_error_m": 2.93832272291183e-06,
-  "native_log_sha256": "ab326d44bf65160d12ab5b5ed7505ca012e464497f598966ea98d552a2308f52",
-  "scope": "Existing 55 CC0, 2 MIT, 1 CC BY 4.0. Native loaded only; rendering, budgets and production art acceptance remain separate.",
+  "native_log_sha256": "360f5296ac10b625604ddce7860bbe7a579c3edb879ebe607809159f70d4861a",
+  "scope": "61 existing sources (57 CC0, 2 MIT, 2 CC BY 4.0). Native load only; original game asset count remains zero.",
   "assets": [
     {
       "blend_shapes": 0,
@@ -1588,6 +1588,76 @@
       "triangle_count": 49990
     },
     {
+      "blend_shapes": 0,
+      "bound_texture_slots": 16,
+      "bounds_xyz_m": [
+        2.95009183883667,
+        2.92865371704102,
+        0.0973364859819412
+      ],
+      "display_scale": 1.0,
+      "id": "large_iron_gate",
+      "material_surfaces": 4,
+      "max_texture_px": 1024,
+      "mesh_instances": 4,
+      "name": "Large Iron Gate",
+      "placed_max_xyz_m": [
+        243.421524047852,
+        2.92865371704102,
+        0.0486682429909706
+      ],
+      "placed_min_xyz_m": [
+        240.471420288086,
+        0.0,
+        -0.0486682429909706
+      ],
+      "sha256": "fd46dd0fc634c0529656dca3d275e4eb81fbfbb5105228dc9d4e215b0b4bec77",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        2.95009183883667,
+        2.92865371704102,
+        0.0973364859819412
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 38140
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 20,
+      "bounds_xyz_m": [
+        0.525481462478638,
+        0.0975121483206749,
+        0.350169271230698
+      ],
+      "display_scale": 1.0,
+      "id": "medical_box",
+      "material_surfaces": 5,
+      "max_texture_px": 1024,
+      "mesh_instances": 5,
+      "name": "Medical Box",
+      "placed_max_xyz_m": [
+        245.947006225586,
+        0.0975121483206749,
+        0.175084635615349
+      ],
+      "placed_min_xyz_m": [
+        245.421524047852,
+        0.0,
+        -0.175084635615349
+      ],
+      "sha256": "ae52391cf95b6ec6505530ad00c098a5bafb173f39371296da3ce9db6808f01f",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.525481462478638,
+        0.0975121483206749,
+        0.350169271230698
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 3718
+    },
+    {
       "blend_shapes": 175,
       "bound_texture_slots": 5,
       "bounds_xyz_m": [
@@ -1602,12 +1672,12 @@
       "mesh_instances": 1,
       "name": "Rocketbox Female Adult 04",
       "placed_max_xyz_m": [
-        240.827453613281,
+        248.303024291992,
         1.76592600345612,
         0.608620643615723
       ],
       "placed_min_xyz_m": [
-        240.471435546875,
+        247.947006225586,
         1.39628536999226e-06,
         -0.608620643615723
       ],
@@ -1637,12 +1707,12 @@
       "mesh_instances": 1,
       "name": "Rocketbox Male Adult 05",
       "placed_max_xyz_m": [
-        243.195358276367,
+        250.670928955078,
         1.81243419647217,
         0.674114346504211
       ],
       "placed_min_xyz_m": [
-        242.827453613281,
+        250.303024291992,
         -2.93832272291183e-06,
         -0.674114346504211
       ],
@@ -1672,12 +1742,12 @@
       "mesh_instances": 8,
       "name": "Abandoned Warehouse Interior",
       "placed_max_xyz_m": [
-        265.683837890625,
+        273.159393310547,
         9.60376167297363,
         15.1000003814697
       ],
       "placed_min_xyz_m": [
-        245.195343017578,
+        252.670928955078,
         0.0,
         -15.1000003814697
       ],
@@ -1707,12 +1777,12 @@
       "mesh_instances": 13,
       "name": "Steel Warehouse",
       "placed_max_xyz_m": [
-        309.883850097656,
+        317.359405517578,
         10.6298894882202,
         14.8260622024536
       ],
       "placed_min_xyz_m": [
-        267.683837890625,
+        275.159393310547,
         0.0,
         -14.8260622024536
       ],
@@ -1742,12 +1812,12 @@
       "mesh_instances": 11,
       "name": "Covered Freight Wagon",
       "placed_max_xyz_m": [
-        315.193481445312,
+        322.669036865234,
         4.18010520935059,
         8.25
       ],
       "placed_min_xyz_m": [
-        311.883850097656,
+        319.359405517578,
         0.0,
         -8.25
       ],
@@ -1777,12 +1847,12 @@
       "mesh_instances": 14,
       "name": "Diesel Locomotive",
       "placed_max_xyz_m": [
-        320.572601318359,
+        328.048156738281,
         4.66016864776611,
         9.95000076293945
       ],
       "placed_min_xyz_m": [
-        317.193511962891,
+        324.669067382812,
         0.0,
         -9.95000076293945
       ],
@@ -1812,12 +1882,12 @@
       "mesh_instances": 7,
       "name": "Rail Tank Wagon",
       "placed_max_xyz_m": [
-        325.642303466797,
+        333.117858886719,
         4.9797887802124,
         6.35000038146973
       ],
       "placed_min_xyz_m": [
-        322.572601318359,
+        330.048156738281,
         0.0,
         -6.35000038146973
       ],
@@ -1847,12 +1917,12 @@
       "mesh_instances": 7,
       "name": "Rusted Pickup Wreck",
       "placed_max_xyz_m": [
-        329.887939453125,
+        337.363494873047,
         1.83577251434326,
         2.82963919639587
       ],
       "placed_min_xyz_m": [
-        327.642272949219,
+        335.117828369141,
         0.0,
         -2.82963919639587
       ],
@@ -1882,12 +1952,12 @@
       "mesh_instances": 8,
       "name": "Burnt-Out Sedan",
       "placed_max_xyz_m": [
-        334.899566650391,
+        342.375152587891,
         1.73760449886322,
         2.33668804168701
       ],
       "placed_min_xyz_m": [
-        331.887969970703,
+        339.363555908203,
         0.0,
         -2.33668804168701
       ],
@@ -1917,12 +1987,12 @@
       "mesh_instances": 2,
       "name": "Abandoned Fuel Station",
       "placed_max_xyz_m": [
-        357.634063720703,
+        365.109649658203,
         6.56894874572754,
         6.36139583587646
       ],
       "placed_min_xyz_m": [
-        336.899566650391,
+        344.375152587891,
         0.0,
         -6.36139488220215
       ],
@@ -1952,12 +2022,12 @@
       "mesh_instances": 5,
       "name": "Roadside Diner",
       "placed_max_xyz_m": [
-        378.234069824219,
+        385.709625244141,
         4.80510902404785,
         6.12544918060303
       ],
       "placed_min_xyz_m": [
-        359.634094238281,
+        367.109649658203,
         0.0,
         -6.12544918060303
       ],
@@ -1987,12 +2057,12 @@
       "mesh_instances": 1,
       "name": "Ruined Apartment Shell",
       "placed_max_xyz_m": [
-        401.959228515625,
+        409.434814453125,
         13.1556386947632,
         8.86424350738525
       ],
       "placed_min_xyz_m": [
-        380.234069824219,
+        387.709655761719,
         0.0,
         -8.86424350738525
       ],
@@ -2022,12 +2092,12 @@
       "mesh_instances": 9,
       "name": "Old oil tank \u2014 Mouad Hsaine",
       "placed_max_xyz_m": [
-        414.049224853516,
+        421.524810791016,
         7.6431622505188,
         4.24545621871948
       ],
       "placed_min_xyz_m": [
-        403.959228515625,
+        411.434814453125,
         0.0,
         -4.24545621871948
       ],
@@ -2041,6 +2111,41 @@
       ],
       "status": "NATIVE_MESH_LOADED",
       "triangle_count": 12502
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 219,
+      "bounds_xyz_m": [
+        1.29630327224731,
+        1.75,
+        1.29196262359619
+      ],
+      "display_scale": 0.00133599127505251,
+      "id": "LS-0FEAD66547",
+      "material_surfaces": 44,
+      "max_texture_px": 2048,
+      "mesh_instances": 44,
+      "name": "Old Gas Pump \u2014 VoloshkovePole",
+      "placed_max_xyz_m": [
+        424.821105957031,
+        1.75,
+        0.645981311798096
+      ],
+      "placed_min_xyz_m": [
+        423.524780273438,
+        2.51669973749813e-09,
+        -0.645981311798096
+      ],
+      "sha256": "b40c92af81b830b3d2983b288c84ebbcfaeaa1fd86b28c3f0ebc704d4f315229",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        970.293212890625,
+        1309.88879394531,
+        967.044189453125
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 10781
     }
   ]
 }

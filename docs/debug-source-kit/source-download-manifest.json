@@ -1850,6 +1850,78 @@
           }
         }
       }
+    },
+    {
+      "id": "large_iron_gate",
+      "provider_id": "large_iron_gate",
+      "name": "Large Iron Gate",
+      "source_url": "https://polyhaven.com/a/large_iron_gate",
+      "license": "CC0",
+      "visual_grade": "B-candidate",
+      "gltf_1k": {
+        "include": {
+          "textures/large_iron_gate_nor_gl_1k.jpg": {
+            "size": 698636,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/large_iron_gate/large_iron_gate_nor_gl_1k.jpg",
+            "md5": "1fe340c4402bd9fa9989d85df59f87ea"
+          },
+          "textures/large_iron_gate_diff_1k.jpg": {
+            "size": 610309,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/large_iron_gate/large_iron_gate_diff_1k.jpg",
+            "md5": "8e76fe5edca3f7ac2409ebcd2e963d02"
+          },
+          "large_iron_gate.bin": {
+            "size": 971848,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/large_iron_gate/large_iron_gate.bin",
+            "md5": "fdd655246ec98282a4d2faafcf0b8317"
+          },
+          "textures/large_iron_gate_arm_1k.jpg": {
+            "size": 840287,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/large_iron_gate/large_iron_gate_arm_1k.jpg",
+            "md5": "0713e910c767c79e8d5d048d215a6763"
+          }
+        },
+        "size": 7101,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/large_iron_gate/large_iron_gate_1k.gltf",
+        "md5": "bb51d8c75ad83e0c54928e88a73ae490"
+      },
+      "notes": "B+ ornate 3m gate pair: actual rich rusted black iron and delicate silhouette; hero budget, source hinging/native collision unknown."
+    },
+    {
+      "id": "medical_box",
+      "provider_id": "medical_box",
+      "name": "Medical Box",
+      "source_url": "https://polyhaven.com/a/medical_box",
+      "license": "CC0",
+      "visual_grade": "B-candidate",
+      "gltf_1k": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/medical_box/medical_box_1k.gltf",
+        "md5": "8ffb8e133bdddb8d7647f3349ffe296f",
+        "size": 8820,
+        "include": {
+          "textures/medical_box_nor_gl_1k.jpg": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/medical_box/medical_box_nor_gl_1k.jpg",
+            "md5": "494d022a087d7b97be59b7d5c7138195",
+            "size": 358278
+          },
+          "textures/medical_box_diff_1k.jpg": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/medical_box/medical_box_diff_1k.jpg",
+            "md5": "671ae67229ffd836b6a5dc259cdae74f",
+            "size": 674432
+          },
+          "textures/medical_box_arm_1k.jpg": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/medical_box/medical_box_arm_1k.jpg",
+            "md5": "2eda0debe31e7bfc8dfd1066be399154",
+            "size": 805882
+          },
+          "medical_box.bin": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/medical_box/medical_box.bin",
+            "md5": "22d04371779d87a0e65ee97c4ad7389c",
+            "size": 127972
+          }
+        }
+      },
+      "notes": "Existing worn metal clinic supply box; no new gameplay or medical functionality."
     }
   ],
   "hold": [
