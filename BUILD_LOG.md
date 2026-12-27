@@ -49,3 +49,8 @@
 - 5e9fea7. Placed 81 gallery entries in source, including Ditch Dog. Added 12 close-ups and a PNG guide.
 - Verified all 81 original hashes, exported a 36-model trial pack and inspected four imports in Godot.
 - Workspace disconnected during film assembly. Final placements, rig repairs and full desktop builds await a native run.
+
+## Local model selection
+- badf1f4. Added a folder picker, ZIP-only loading and direct access to twelve locations. Verified all 81 file selectors against the original collection.
+- 6f161c8 passed Godot 4.6 import, three-frame boot and archive validation. Checked the ten synthesized effect files and aligned the older sound schema.
+- The owner can use the original ZIPs without a prepared pack. Native menu interaction and final placement captures await the desktop.
