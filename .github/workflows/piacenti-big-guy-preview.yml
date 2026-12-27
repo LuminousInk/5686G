@@ -24,25 +24,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/bigguy/project/assets" "$GITHUB_WORKSPACE/bigguy-receipt"
           curl -LfSs --max-time 120 'https://opengameart.org/sites/default/files/Big%20Guy.zip' -o "$RUNNER_TEMP/bigguy/Big-Guy.zip"
           echo "fdc32dabfd1a8fa09e4d4d28234280b2b0356d0b4e67b2ee5f170a3d9d0a1dc2  $RUNNER_TEMP/bigguy/Big-Guy.zip" | sha256sum -c -
-          python3 - "$RUNNER_TEMP/bigguy" <<'PY'
-          import sys,zipfile
-          from pathlib import Path
-          b=Path(sys.argv[1])
-          with zipfile.ZipFile(b/'Big-Guy.zip') as z:
-              for n in ('game muscle guy.blend','final texture.png','final normal.png','final specularity.png'):
-                  (b/n).write_bytes(z.read(n))
-          PY
-          /usr/bin/python3 - "$RUNNER_TEMP/bigguy" <<'PY'
-          from pathlib import Path
-          from PIL import Image
-          import sys
-          b=Path(sys.argv[1])
-          for n in ('final texture.png','final normal.png','final specularity.png'):
-              p=b/n
-              i=Image.open(p)
-              if max(i.size)>2048:i.thumbnail((2048,2048),Image.Resampling.LANCZOS)
-              i.save(b/(p.stem+'-mobile.png'))
-          PY
+          /usr/bin/python3 tools/beta/piacenti-big-guy-proof/prepare.py "$RUNNER_TEMP/bigguy"
       - name: Convert exact original authored rig and actions
         run: |
           set -o pipefail
@@ -61,19 +43,7 @@ jobs:
           export BIG_GUY_VIEW_OUT="$GITHUB_WORKSPACE/bigguy-receipt"
           timeout 450s xvfb-run -a -s '-screen 0 800x720x24' godot --path "$RUNNER_TEMP/bigguy/project" --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --resolution 800x720 --script "$RUNNER_TEMP/bigguy/project/view.gd" | tee bigguy-receipt/native.log
           test -s bigguy-receipt/receipt.json
-          python3 - <<'PY'
-          import json,subprocess
-          from pathlib import Path
-          b=Path('bigguy-receipt');r=json.loads((b/'receipt.json').read_text());parts=[]
-          for j,a in enumerate(r['captured_clips']):
-              dest=b/f'{j:02}-{a["folder"]}.mp4'
-              name=a['name']
-              vf=f"fps=24,drawtext=text='{name}':fontcolor=white:fontsize=25:box=1:boxcolor=black@0.6:x=(w-tw)/2:y=20,format=yuv420p"
-              subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-framerate',str(a['sample_fps']),'-i',str(b/a['folder']/'%04d.png'),'-frames:v',str(round(a['duration']*24)),'-vf',vf,'-c:v','libx264','-crf','18','-an',str(dest)],check=True)
-              parts.append(dest)
-          (b/'concat.txt').write_text(''.join(f"file '{p.resolve()}'\n" for p in parts))
-          subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-f','concat','-safe','0','-i',str(b/'concat.txt'),'-c','copy','-movflags','+faststart',str(b/'Big-Guy-Original-Actions.mp4')],check=True)
-          PY
+          python3 tools/beta/piacenti-big-guy-proof/encode.py
           cp bigguy-receipt/idle/0000.png bigguy-receipt/front.png
       - uses: actions/upload-artifact@v4
         if: always()
