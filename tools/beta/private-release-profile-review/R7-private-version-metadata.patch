@@ -1,0 +1,13 @@
+--- a/src/export_presets.cfg
++++ b/src/export_presets.cfg
+@@ -20,8 +20,8 @@
+ architectures/armeabi-v7a=false
+ architectures/x86=false
+ architectures/x86_64=false
+-version/code=6
+-version/name="0.1.5-friends-beta"
++version/code=7
++version/name="0.1.6-friends-beta"
+ package/unique_name="com.luminousink.lonestar.beta"
+ package/name="Lone Star Beta"
+ package/signed=false
