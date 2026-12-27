@@ -10,7 +10,7 @@ For a prepared build, keep `LoneStarModels.pck` next to the Windows or Linux exe
 
 From the title screen choose **World Flythrough**. Press **G** for a close-up at the Brazos Boneyard. Press it again to advance or **Shift+G** to go back. **Drag** to look around, **scroll** for a closer view, and use **WASD** to move. Press **H** to hide the controls, **F** to return to the original camera path and **Esc** to leave. The tour pauses the simulation. Start or resume a game to see the scavenger patrol.
 
-[Open the full-size PNG field guide](../../docs/local-model-map.png)
+[Local model guide (PNG)](../../docs/local-model-map.png) · [Terrain and elevation profile (PNG)](../../docs/texas-corridor.png)
 
 | Location | Selected details |
 | --- | --- |

@@ -115,7 +115,18 @@ func station(x: float,z: float,yaw: float) -> Node3D:
 	return pivot
 
 
-func display(x: float,z: float,yaw: float,items: Array) -> void:
+func stocked(items: Array) -> Array[int]:
+	var available: Array[int] = []
+	for slot: int in items:
+		if Stock.available(slot):
+			available.append(slot)
+	return available
+
+
+func display(x: float,z: float,yaw: float,selection: Array) -> void:
+	var items := stocked(selection)
+	if items.is_empty():
+		return
 	var table := station(x,z,yaw)
 	var kit := Civic.new()
 	var span := items.size()*.96+.21
@@ -131,15 +142,22 @@ func display(x: float,z: float,yaw: float,items: Array) -> void:
 	Stock.solid(table,Vector3(span,.89,1.04))
 
 
-func rack(x: float,z: float,yaw: float,title: String,items: Array) -> void:
+func rack(x: float,z: float,yaw: float,title: String,selection: Array) -> void:
+	var items := stocked(selection)
+	if items.is_empty():
+		return
 	var frame := station(x,z,yaw)
 	var kit := Civic.new()
 	var cols := ceili(items.size()*.5)
 	var width := cols*1.48+.24
+	var depth := .65
+	for slot: int in items:
+		var span := Stock.dimensions(slot)
+		depth = maxf(depth,minf(span.x,span.z)+.24)
 	kit.place("steel",Vector3(0.,1.29,-.27),Vector3(width,2.53,.15),"42514e")
 	for i in 3:
 		var h := .33+i*.83
-		kit.place("steel",Vector3(0.,h,0.),Vector3(width,.093,.65),"7b5b41")
+		kit.place("steel",Vector3(0.,h,depth*.5-.325),Vector3(width,.093,depth),"7b5b41")
 	for i in cols+1:
 		kit.place("steel",Vector3(-width*.5+.12+i*1.48,1.19,-.15),
 			Vector3(.094,2.92,.47),"773929")
@@ -147,10 +165,10 @@ func rack(x: float,z: float,yaw: float,title: String,items: Array) -> void:
 		var slot: int = items[i]
 		var dim := Stock.dimensions(slot)
 		var turn := PI*.5 if dim.z>dim.x else 0.
-		var foot := Vector3((i%cols-(cols-1)*.5)*1.48,.379+floorf(float(i)/cols)*.83,.073)
+		var foot := Vector3((i%cols-(cols-1)*.5)*1.48,.379+floorf(float(i)/cols)*.83,depth*.5-.25)
 		Stock.place(frame,slot,foot,turn,0.,81.)
 	kit.publish(frame,"wayfinding",Vector3.ONE)
-	Stock.solid(frame,Vector3(width,2.5,.62))
+	Stock.solid(frame,Vector3(width,2.5,depth-.03),Vector3(0.,0.,depth*.5-.325))
 	var sign := Label3D.new()
 	sign.text = title
 	sign.pixel_size = .0035

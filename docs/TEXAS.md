@@ -1,10 +1,20 @@
 # Texas corridor atlas
 
+[Open the corridor map in PNG](texas-corridor.png) · [Open the local model guide in PNG](local-model-map.png)
+
+The corridor map shows 21 travel sites, three roadside stops and the eight numbered views. Dallas is to the right. The compass marks geographic north. Each grid square is one game kilometre across. The lower chart shows the full range of heights at each cross section and the ground beneath the main road. The gold line follows the terrain under bridges. The map uses the shipped 8 m surface and its shaded relief.
+
+![Texas relief, sites and elevation profile](texas-corridor.png)
+
 Choose **World Flythrough** on the title screen to visit eight camera paths from the highway to Dallas. This loads the playable world and keeps the simulation paused. No save is required or written. Each stop loads behind a locator map. The film contains about 30 seconds of camera motion. In the game, streaming adds time between stops.
 
 - **Space** pauses or resumes the camera. **Left** and **Right** change stops. **1–8** go directly to a stop.
 - Click a segment at the bottom to jump to that point. Drag within the current segment to scrub through the view.
 - Drag the landscape to look around and scroll to zoom. **R** resets the view. **H** hides or restores the controls. **Esc** returns to the title.
+
+### Local model views
+
+With the owner's collection loaded, choose **Local Models → Visit a location** on the title screen. The [numbered field guide](local-model-map.png) lists twelve extra close-ups. **G** and **Shift+G** step between them in either direction, skipping missing subjects. **R** reframes the current subject and **F** returns to the terrain tour. The two sets of numbers are independent. See [local downloads](../tools/models/README.md) to use the original archives.
 
 ## Gameplay map
 

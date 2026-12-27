@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Quest locations and operation modes",
+  "type": "object",
+  "propertyNames": {
+    "type": "string",
+    "pattern": "^[a-z0-9_]+$"
+  },
+  "required": [
+    "throttle",
+    "heart",
+    "ghost",
+    "storm",
+    "switch",
+    "ordo",
+    "eden",
+    "wattz",
+    "rangers",
+    "chrome",
+    "ledger",
+    "pens",
+    "rose"
+  ],
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "requires": {
+        "enum": [
+          "",
+          "throttle",
+          "heart",
+          "ghost",
+          "storm",
+          "switch",
+          "ordo",
+          "eden",
+          "wattz",
+          "rangers",
+          "chrome",
+          "ledger",
+          "pens",
+          "rose"
+        ]
+      },
+      "reward": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "additionalProperties": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "steps": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/step"
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      }
+    },
+    "required": [
+      "title",
+      "requires",
+      "reward",
+      "steps"
+    ],
+    "additionalProperties": false
+  },
+  "$defs": {
+    "step": {
+      "type": "object",
+      "properties": {
+        "flag": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "site": {
+          "enum": [
+            "boneyard",
+            "belton",
+            "waco_bridge",
+            "fort_hood",
+            "capitol",
+            "wattz",
+            "mart",
+            "cavern",
+            "cota",
+            "poseidon",
+            "eden",
+            "gruene",
+            "mission",
+            "river_walk",
+            "nukees",
+            "stockyards",
+            "comanche_peak",
+            "paluxy",
+            "carswell",
+            "robco",
+            "dealey",
+            "road"
+          ]
+        },
+        "pos": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "goal": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "mode": {
+          "enum": [
+            "talk",
+            "fight",
+            "module",
+            "randy",
+            "siege",
+            "door",
+            "race",
+            "drive"
+          ]
+        }
+      },
+      "required": [
+        "flag",
+        "site",
+        "pos",
+        "goal",
+        "mode"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "talk",
+              "module"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "flag": {
+            "enum": [
+              "buggy",
+              "intel",
+              "route",
+              "module",
+              "reactor",
+              "cipher",
+              "trace",
+              "relay",
+              "ending",
+              "oath",
+              "ignite",
+              "ordination",
+              "gardener",
+              "spring",
+              "backdoor",
+              "contract",
+              "invoice",
+              "badge",
+              "bounty",
+              "pack",
+              "hijack",
+              "smuggle",
+              "delivery",
+              "families",
+              "vow",
+              "deliverance"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "flag": {
+            "not": {
+              "enum": [
+                "buggy",
+                "intel",
+                "route",
+                "module",
+                "reactor",
+                "cipher",
+                "trace",
+                "relay",
+                "ending",
+                "oath",
+                "ignite",
+                "ordination",
+                "gardener",
+                "spring",
+                "backdoor",
+                "contract",
+                "invoice",
+                "badge",
+                "bounty",
+                "pack",
+                "hijack",
+                "smuggle",
+                "delivery",
+                "families",
+                "vow",
+                "deliverance"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

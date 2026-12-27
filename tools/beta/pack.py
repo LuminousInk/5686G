@@ -32,6 +32,8 @@ dest = root/(name+".zip")
 with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED,compresslevel=5) as archive:
     for f in [build/program,build/"LoneStar.pck",*libraries,here/"START-HERE.txt"]:
         archive.write(f,name+"/"+f.name)
+    for sheet in ["texas-corridor.png","local-model-map.png"]:
+        archive.write(here.parents[1]/"docs"/sheet,name+"/Maps/"+sheet,compress_type=zipfile.ZIP_STORED)
     if args.models:
         archive.write(models/"LoneStarModels.pck",name+"/LoneStarModels.pck",compresslevel=2)
         archive.write(models/"Model-Credits.txt",name+"/Notices/Model-Credits.txt")
