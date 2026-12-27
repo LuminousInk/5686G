@@ -1,0 +1,71 @@
+{
+  "status": "HOLD",
+  "report": {
+    "signing_markers": {
+      "apk_signing_block_magic": true,
+      "v1_markers": [
+        "META-INF/LONESTAR.SF",
+        "META-INF/LONESTAR.RSA"
+      ]
+    },
+    "zip_crc": null,
+    "package": "com.luminousink.lonestar.beta",
+    "version_code": 4,
+    "version_name": "0.1.3-friends-beta",
+    "min_sdk": 24,
+    "target_sdk": 35,
+    "extract_native_libs": true,
+    "vulkan": {
+      "android.hardware.vulkan.level": {
+        "version": {
+          "id": 0,
+          "type": 3,
+          "value": "1",
+          "raw": "1"
+        },
+        "required": {
+          "id": 16843406,
+          "type": 3,
+          "value": "false",
+          "raw": "false"
+        }
+      },
+      "android.hardware.vulkan.version": {
+        "version": {
+          "id": 0,
+          "type": 3,
+          "value": "0x400003",
+          "raw": "0x400003"
+        },
+        "required": {
+          "id": 16843406,
+          "type": 3,
+          "value": "true",
+          "raw": "true"
+        }
+      }
+    },
+    "launcher": [
+      "com.godot.game.GodotAppLauncher"
+    ],
+    "native_libraries": {
+      "abis": [
+        "arm64-v8a"
+      ],
+      "arm64_libraries": [
+        "libc++_shared.so",
+        "libgodot_android.so",
+        "liblimboai.android.template_release.arm64.so",
+        "libterrain.android.release.arm64.so"
+      ]
+    }
+  },
+  "errors": [
+    "android.hardware.vulkan.level.version: uses-feature.version: resource id 0x00000000, type 0x03; expected 0x01010519, [16, 17]",
+    "android.hardware.vulkan.level.required: uses-feature.required: resource id 0x0101028e, type 0x03; expected 0x0101028e, [18]",
+    "android.hardware.vulkan.version.version: uses-feature.version: resource id 0x00000000, type 0x03; expected 0x01010519, [16, 17]",
+    "android.hardware.vulkan.version.required: uses-feature.required: resource id 0x0101028e, type 0x03; expected 0x0101028e, [18]",
+    "providers: duplicate provider authority com.luminousink.lonestar.beta.fileprovider"
+  ],
+  "scope": "read-only binary manifest and ZIP/ELF structural checks, not signing verification, install, rendering or phone test"
+}
