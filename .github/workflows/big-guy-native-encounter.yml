@@ -28,8 +28,7 @@ jobs:
           cd "$RUNNER_TEMP/rocketbox"
           echo '65c77c1fc9f4966b6fcd257be2b993dfdd72c3564c6d5f19c9082e96d4dc8a74  fetch_rocketbox.py' | sha256sum -c -
           echo '383f40f49718778494e882dffcccf1861f8001db10df6d1a910e172616a4e815  rocketbox_sources.json' | sha256sum -c -
-          printf '{"assets":[],"hold":[]}
-' > manifest.json
+          echo '{"assets":[],"hold":[]}' > manifest.json
           python3 fetch_rocketbox.py
           cp assets/RB-male-adult-05/model.glb "$GITHUB_WORKSPACE/src/assets/characters/ticket-rocketbox-existing.glb"
           cp assets/RB-female-adult-04/model.glb "$GITHUB_WORKSPACE/src/assets/characters/dealer-rocketbox-existing.glb"
