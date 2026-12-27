@@ -1,0 +1,19 @@
+{
+  "game_title": "Fallout 4",
+  "game_version": "",
+  "master_file": "",
+  "editor_id": "",
+  "form_id": "",
+  "archive_name": "",
+  "archive_member": "",
+  "original_sha256": "",
+  "converted_sha256": "",
+  "conversion_method": "",
+  "conversion_version": "",
+  "permission_scope": "private-local-godot-diagnostic",
+  "permission_reference": "",
+  "permission_human_reviewed": false,
+  "dependency_closure_human_reviewed": false,
+  "source_dependencies": [],
+  "no_external_dependencies_reason": ""
+}

@@ -1,0 +1,45 @@
+{
+  "scope": "Existing source fixture format preflight only; zero actual authorized original Fallout samples. Python optimized runtime.",
+  "tests": [
+    {
+      "source_fixture": "tevy-wrecked-pickup-v1",
+      "expected": "PASS",
+      "actual": "PASS",
+      "result": "PASS_LOCAL_STATIC_GLB_FORMAT_ONLY",
+      "triangles": 28352,
+      "max_texture_px": 2048
+    },
+    {
+      "source_fixture": "tevy-abandoned-fuel-station-v2",
+      "expected": "PASS",
+      "actual": "PASS",
+      "result": "PASS_LOCAL_STATIC_GLB_FORMAT_ONLY",
+      "triangles": 29799,
+      "max_texture_px": 2048
+    },
+    {
+      "source_fixture": "sketchfab-oil-tank",
+      "expected": "HOLD",
+      "actual": "HOLD",
+      "result": "Static triangle meshes only; morph targets HOLD"
+    },
+    {
+      "source_fixture": "tevy-diesel-locomotive-v1",
+      "expected": "HOLD",
+      "actual": "HOLD",
+      "result": "Static canary triangle cap 50K"
+    },
+    {
+      "case": "Python -O wrong SHA",
+      "expected": "HOLD",
+      "actual": "HOLD",
+      "result": "SHA256 mismatch"
+    },
+    {
+      "case": "Missing provenance/permission",
+      "expected": "HOLD",
+      "actual": "HOLD",
+      "result": "Missing exact source/provenance receipt field"
+    }
+  ]
+}
