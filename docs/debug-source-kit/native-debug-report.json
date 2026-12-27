@@ -1,16 +1,4 @@
 {
-  "engine": "Godot 4.6.stable.official.89cea1439",
-  "native_test": "Pinned GLTFDocument isolated import, exact source/dependency and derived hashes; all 61 loaded.",
-  "loaded": 61,
-  "public_automatic_sources": 59,
-  "manual_source_assets": 2,
-  "triangles_total": 1485816,
-  "max_bound_texture_px": 2048,
-  "material_surfaces": 905,
-  "minimum_display_gap_m": 1.9999694824219887,
-  "maximum_foot_alignment_error_m": 2.93832272291183e-06,
-  "native_log_sha256": "360f5296ac10b625604ddce7860bbe7a579c3edb879ebe607809159f70d4861a",
-  "scope": "61 existing sources (57 CC0, 2 MIT, 2 CC BY 4.0). Native load only; original game asset count remains zero.",
   "assets": [
     {
       "blend_shapes": 0,
@@ -20,7 +8,7 @@
         0.347105860710144,
         0.292328774929047
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "LS-8750A8EC32",
       "material_surfaces": 6,
       "max_texture_px": 1024,
@@ -32,8 +20,8 @@
         0.146164372563362
       ],
       "placed_min_xyz_m": [
-        1.49011611938477e-08,
-        0.0,
+        1.49011611938477e-8,
+        0,
         -0.146164372563362
       ],
       "sha256": "9b8d240f1e41e83119771a063e4f4b4bb9ddfefd47f9f5baeda998107aa135c5",
@@ -55,7 +43,7 @@
         0.600000023841858,
         0.16499999165535
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "LS-4B89632273",
       "material_surfaces": 1,
       "max_texture_px": 1024,
@@ -68,7 +56,7 @@
       ],
       "placed_min_xyz_m": [
         2.40000987052917,
-        0.0,
+        0,
         -0.0824999958276749
       ],
       "sha256": "ba7b417eb3dc747c356ac3cd1f125754755684eb664737a9f1fc9e490c0b766e",
@@ -90,7 +78,7 @@
         0.0782958939671516,
         0.397384434938431
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "LS-7E904C6F73",
       "material_surfaces": 2,
       "max_texture_px": 1024,
@@ -103,7 +91,7 @@
       ],
       "placed_min_xyz_m": [
         5.00001001358032,
-        0.0,
+        0,
         -0.198692217469215
       ],
       "sha256": "ecba88dcee1fbb42564b5f5fd6a1924af3c9fa7e6bf4f4d1c22dd2fa593b71eb",
@@ -125,7 +113,7 @@
         0.274492740631104,
         0.12635126709938
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "LS-6112B4C1B4",
       "material_surfaces": 1,
       "max_texture_px": 1024,
@@ -138,7 +126,7 @@
       ],
       "placed_min_xyz_m": [
         7.40351581573486,
-        0.0,
+        0,
         -0.0631756335496902
       ],
       "sha256": "1be99f87a6cb9e32917920a5ba4446e6ae83ef69433275b2eda95e8f887108a3",
@@ -160,7 +148,7 @@
         0.576923251152039,
         0.564000010490417
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "portable_generator",
       "material_surfaces": 5,
       "max_texture_px": 1024,
@@ -173,7 +161,7 @@
       ],
       "placed_min_xyz_m": [
         9.56979656219482,
-        0.0,
+        0,
         -0.282000005245209
       ],
       "sha256": "d5afe27834f824dfe753391713c45be03479e8100831f320796030531f61b848",
@@ -195,7 +183,7 @@
         0.787500023841858,
         0.947213530540466
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "metal_office_desk",
       "material_surfaces": 9,
       "max_texture_px": 1024,
@@ -208,7 +196,7 @@
       ],
       "placed_min_xyz_m": [
         12.3881368637085,
-        0.0,
+        0,
         -0.473606765270233
       ],
       "sha256": "f07032a5ee89aacceebf10fd9fa192c22775ae81861cfb0bdb1594497179373c",
@@ -230,7 +218,7 @@
         1.89999997615814,
         0.600000023841858
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "worn_metal_rack",
       "material_surfaces": 1,
       "max_texture_px": 1024,
@@ -243,7 +231,7 @@
       ],
       "placed_min_xyz_m": [
         16.3881359100342,
-        0.0,
+        0,
         -0.300000011920929
       ],
       "sha256": "e757448bd448460ecb6c7218e7857c8d071f271e3cdc2bd013ca63d824c0c308",
@@ -265,7 +253,7 @@
         1.85072457790375,
         0.30008590221405
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "rollershutter_window_01",
       "material_surfaces": 2,
       "max_texture_px": 1024,
@@ -278,7 +266,7 @@
       ],
       "placed_min_xyz_m": [
         19.3035526275635,
-        0.0,
+        0,
         -0.150042951107025
       ],
       "sha256": "fc80494f223d65c4c62ff3b163f8e51dd8d4d769ae1ad183383c0b6139495f42",
@@ -300,7 +288,7 @@
         0.429906606674194,
         0.140378445386887
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "industrial_wall_lamp",
       "material_surfaces": 2,
       "max_texture_px": 1024,
@@ -313,7 +301,7 @@
       ],
       "placed_min_xyz_m": [
         26.4035549163818,
-        0.0,
+        0,
         -0.0701892226934433
       ],
       "sha256": "5a2c0d8bdb52fe168727f4200818ac0c2adbded32f0b9dc09cfe224249f9e266",
@@ -335,7 +323,7 @@
         0.964644730091095,
         0.753630638122559
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "tool_cart",
       "material_surfaces": 1,
       "max_texture_px": 1024,
@@ -348,7 +336,7 @@
       ],
       "placed_min_xyz_m": [
         28.6770172119141,
-        0.0,
+        0,
         -0.376815319061279
       ],
       "sha256": "ba4290f62b37dc08d4f99da2b3c78d8cb584bd229e8805ce586ed3f3b5303759",
@@ -370,7 +358,7 @@
         1.95463967323303,
         0.307595610618591
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "modular_industrial_pipes_01",
       "material_surfaces": 8,
       "max_texture_px": 1024,
@@ -383,7 +371,7 @@
       ],
       "placed_min_xyz_m": [
         31.9504413604736,
-        0.0,
+        0,
         -0.153797805309296
       ],
       "sha256": "455d3a0fe95b7900a08cbebb23cfb2c341672fcb67ae7355d776e53cfa3d0688",
@@ -405,7 +393,7 @@
         1.12033343315125,
         0.431999981403351
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "utility_box_01",
       "material_surfaces": 1,
       "max_texture_px": 1024,
@@ -418,7 +406,7 @@
       ],
       "placed_min_xyz_m": [
         35.3532447814941,
-        0.0,
+        0,
         -0.215999990701675
       ],
       "sha256": "5b9f8c45f2640c9dd831dc3450529e45b24c987208ddcf73010fe717ce8c454e",
@@ -440,7 +428,7 @@
         0.801637172698975,
         0.219999998807907
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "vintage_oil_lamp",
       "material_surfaces": 3,
       "max_texture_px": 1024,
@@ -453,7 +441,7 @@
       ],
       "placed_min_xyz_m": [
         37.8732414245605,
-        0.0,
+        0,
         -0.109999999403954
       ],
       "sha256": "ae570b98ea30b0337f62d8e7f551c03a05de00b238f3fac8f1ca5a1f1dbd1add",
@@ -475,7 +463,7 @@
         1.3553501367569,
         0.549606442451477
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "hanging_industrial_lamp",
       "material_surfaces": 2,
       "max_texture_px": 1024,
@@ -488,7 +476,7 @@
       ],
       "placed_min_xyz_m": [
         40.0932426452637,
-        0.0,
+        0,
         -0.274803221225739
       ],
       "sha256": "97e31aac7c350bc40294e78f39f66d5aa998ac2703be1d09b5dab9ae7027876f",
@@ -510,7 +498,7 @@
         0.757252037525177,
         0.214504152536392
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "modular_electric_cables",
       "material_surfaces": 49,
       "max_texture_px": 1024,
@@ -523,7 +511,7 @@
       ],
       "placed_min_xyz_m": [
         42.6428489685059,
-        0.0,
+        0,
         -0.107252076268196
       ],
       "sha256": "f9292a9eff5bea32dde06356633da84615c508c9c0ee0246fc96c301cfd71fe8",
@@ -545,7 +533,7 @@
         0.0659702345728874,
         0.10662542283535
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "CheeseBox_01",
       "material_surfaces": 2,
       "max_texture_px": 1024,
@@ -558,7 +546,7 @@
       ],
       "placed_min_xyz_m": [
         46.719482421875,
-        0.0,
+        0,
         -0.053312711417675
       ],
       "sha256": "2d6fe3d6034f41fb724c6d4ef3016e0c9a8c6fc6d250aea1e2ce2e1317b32d45",
@@ -580,7 +568,7 @@
         0.278637498617172,
         0.202642261981964
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "retro_multimeter",
       "material_surfaces": 8,
       "max_texture_px": 1024,
@@ -593,7 +581,7 @@
       ],
       "placed_min_xyz_m": [
         48.9598770141602,
-        0.0,
+        0,
         -0.101321130990982
       ],
       "sha256": "47b51486a9fc1b5dab3449b3541e6bcbc3ae866e72372fcd8b67f3f45e803a97",
@@ -615,7 +603,7 @@
         0.567905128002167,
         0.239175513386726
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "vintage_suitcase",
       "material_surfaces": 8,
       "max_texture_px": 1024,
@@ -650,7 +638,7 @@
         0.434392780065536,
         0.417874068021774
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "vintage_radio_transceiver",
       "material_surfaces": 14,
       "max_texture_px": 1024,
@@ -663,7 +651,7 @@
       ],
       "placed_min_xyz_m": [
         54.7840347290039,
-        0.0,
+        0,
         -0.208937048912048
       ],
       "sha256": "556b668305968576b00d9f809070cb6b193b62d30c39e46b8c05cc34911757c3",
@@ -682,10 +670,10 @@
       "bound_texture_slots": 1052,
       "bounds_xyz_m": [
         53.3299980163574,
-        29.0,
+        29,
         5.35624980926514
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "modular_factory_facade",
       "material_surfaces": 263,
       "max_texture_px": 1024,
@@ -693,7 +681,7 @@
       "name": "Modular Factory Facade",
       "placed_max_xyz_m": [
         110.732215881348,
-        29.0,
+        29,
         2.67812514305115
       ],
       "placed_min_xyz_m": [
@@ -706,7 +694,7 @@
       "skinned_meshes": 0,
       "source_bounds_xyz_m": [
         53.3299980163574,
-        29.0,
+        29,
         5.35624980926514
       ],
       "status": "NATIVE_MESH_LOADED",
@@ -717,10 +705,10 @@
       "bound_texture_slots": 772,
       "bounds_xyz_m": [
         51.5299987792969,
-        17.0,
+        17,
         6.66499996185303
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "modular_urban_apartments_facade",
       "material_surfaces": 193,
       "max_texture_px": 1024,
@@ -728,7 +716,7 @@
       "name": "Modular Urban Apartments Facade",
       "placed_max_xyz_m": [
         164.26220703125,
-        17.0,
+        17,
         3.33249974250793
       ],
       "placed_min_xyz_m": [
@@ -741,7 +729,7 @@
       "skinned_meshes": 0,
       "source_bounds_xyz_m": [
         51.5299987792969,
-        17.0,
+        17,
         6.66499996185303
       ],
       "status": "NATIVE_MESH_LOADED",
@@ -755,7 +743,7 @@
         9.75655078887939,
         1.42076480388641
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "modular_fire_escape",
       "material_surfaces": 7,
       "max_texture_px": 1024,
@@ -768,7 +756,7 @@
       ],
       "placed_min_xyz_m": [
         166.26220703125,
-        5.96046447753906e-08,
+        5.96046447753906e-8,
         -0.710382461547852
       ],
       "sha256": "3a28e24cf2b6fc32c86f4fd378a372f9c3babfb9c2206036c6276d5bb47df2fd",
@@ -790,7 +778,7 @@
         1.41111302375793,
         4.38025426864624
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "covered_car",
       "material_surfaces": 5,
       "max_texture_px": 1024,
@@ -803,7 +791,7 @@
       ],
       "placed_min_xyz_m": [
         174.923416137695,
-        0.0,
+        0,
         -2.19012713432312
       ],
       "sha256": "80b210b08673833a8085812b9ee71286213b2af92654886e5a1a368977265aa7",
@@ -825,7 +813,7 @@
         1.37738442420959,
         1.1027455329895
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "industrial_storage_cart",
       "material_surfaces": 1,
       "max_texture_px": 1024,
@@ -838,7 +826,7 @@
       ],
       "placed_min_xyz_m": [
         178.712371826172,
-        0.0,
+        0,
         -0.551372766494751
       ],
       "sha256": "f420b66b2e56513542b9598f038eb5f5ce120746735997807e58552049884043",
@@ -860,7 +848,7 @@
         1.12033343315125,
         0.431999981403351
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "utility_box_02",
       "material_surfaces": 1,
       "max_texture_px": 1024,
@@ -873,7 +861,7 @@
       ],
       "placed_min_xyz_m": [
         182.315719604492,
-        0.0,
+        0,
         -0.215999990701675
       ],
       "sha256": "d3f87ce0852709498602f6a096be99a9e13f0ac2619f99edcebad9e89f9faf00",
@@ -895,7 +883,7 @@
         0.455159962177277,
         0.171743899583817
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "metal_jerrycan",
       "material_surfaces": 1,
       "max_texture_px": 1024,
@@ -908,7 +896,7 @@
       ],
       "placed_min_xyz_m": [
         185.235717773438,
-        0.0,
+        0,
         -0.0858719497919083
       ],
       "sha256": "7ae6f2aa0b7f35e38baa89c1c243312848391a9d1c0e67acf02aa7dac32599ff",
@@ -930,7 +918,7 @@
         0.912842273712158,
         0.389434576034546
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "industrial_caged_sconce",
       "material_surfaces": 11,
       "max_texture_px": 1024,
@@ -943,7 +931,7 @@
       ],
       "placed_min_xyz_m": [
         187.586059570312,
-        0.0,
+        0,
         -0.194717288017273
       ],
       "sha256": "a2fa6163a5eab0e3f00815a39d0be5f75985c899ca2ed60420e8d77f9c5e086b",
@@ -965,7 +953,7 @@
         0.463954538106918,
         1.16632580757141
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "wooden_crate_02",
       "material_surfaces": 2,
       "max_texture_px": 1024,
@@ -978,7 +966,7 @@
       ],
       "placed_min_xyz_m": [
         190.796234130859,
-        0.0,
+        0,
         -0.583162903785706
       ],
       "sha256": "e90985d317664668988cb95ce707784c94ab0ccc6d13c980ca789fa69a5cf7b6",
@@ -1000,7 +988,7 @@
         0.340985298156738,
         1.29915285110474
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "dry_branches_medium_01",
       "material_surfaces": 3,
       "max_texture_px": 1024,
@@ -1013,7 +1001,7 @@
       ],
       "placed_min_xyz_m": [
         193.325347900391,
-        0.0,
+        0,
         -0.649576425552368
       ],
       "sha256": "23f328ded9be1e151ccd7994b303c70221551544c4857a71474c1c01a14b8a22",
@@ -1035,7 +1023,7 @@
         0.237574577331543,
         0.113556563854218
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "long_life_food",
       "material_surfaces": 4,
       "max_texture_px": 1024,
@@ -1048,7 +1036,7 @@
       ],
       "placed_min_xyz_m": [
         196.384826660156,
-        0.0,
+        0,
         -0.0567782819271088
       ],
       "sha256": "c96276210b99df049253fdb4541215439eff7e5e1fb960a0f20fe68f6bc12b07",
@@ -1070,7 +1058,7 @@
         0.151377782225609,
         0.124675720930099
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "can_rusted",
       "material_surfaces": 1,
       "max_texture_px": 1024,
@@ -1083,7 +1071,7 @@
       ],
       "placed_min_xyz_m": [
         198.908599853516,
-        0.0,
+        0,
         -0.0623378604650497
       ],
       "sha256": "0014435958bacf2744a4a8e1d6aa180fbd4411533db59e5f80bc7c13bbd235c2",
@@ -1105,7 +1093,7 @@
         0.549862384796143,
         0.342221200466156
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "wooden_bucket_01",
       "material_surfaces": 2,
       "max_texture_px": 1024,
@@ -1118,7 +1106,7 @@
       ],
       "placed_min_xyz_m": [
         201.033111572266,
-        0.0,
+        0,
         -0.171110600233078
       ],
       "sha256": "f5338d760391b1f6183f09cbb3dfcb0d6b5d954d9a1d388e7debabce46fd999d",
@@ -1140,7 +1128,7 @@
         0.320414751768112,
         0.109295465052128
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "plastic_thermos",
       "material_surfaces": 1,
       "max_texture_px": 1024,
@@ -1153,7 +1141,7 @@
       ],
       "placed_min_xyz_m": [
         203.400085449219,
-        0.0,
+        0,
         -0.0546477325260639
       ],
       "sha256": "0b97530ae3e0ba3f5eddabd065fe554fe2634a5b97357c6b1e0f72774c5983d1",
@@ -1175,7 +1163,7 @@
         1.26377105712891,
         0.662097692489624
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "painted_wooden_chair_02",
       "material_surfaces": 1,
       "max_texture_px": 1024,
@@ -1188,7 +1176,7 @@
       ],
       "placed_min_xyz_m": [
         205.540649414062,
-        0.0,
+        0,
         -0.331048846244812
       ],
       "sha256": "e69f4558d236e0fcc9d31a85ab75117e75d224d21e04836aa438821ccf1fd2c1",
@@ -1210,7 +1198,7 @@
         0.41141477227211,
         0.350193917751312
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "television_02",
       "material_surfaces": 1,
       "max_texture_px": 1024,
@@ -1223,7 +1211,7 @@
       ],
       "placed_min_xyz_m": [
         208.180053710938,
-        0.0,
+        0,
         -0.175096958875656
       ],
       "sha256": "8e7d7cb6bbdb5713b7d4ed21ece7c0f9c41912359c2c0f5065b7e77f5bf4cdcf",
@@ -1245,7 +1233,7 @@
         0.501232147216797,
         0.192562997341156
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "vintage_telephone_wall_clock",
       "material_surfaces": 2,
       "max_texture_px": 1024,
@@ -1258,7 +1246,7 @@
       ],
       "placed_min_xyz_m": [
         210.579788208008,
-        0.0,
+        0,
         -0.096281498670578
       ],
       "sha256": "9fc4dae50897d030a7410f7b3f57df032be15d4535ece7492829ac3d99d4729c",
@@ -1280,7 +1268,7 @@
         0.892610669136047,
         0.613872587680817
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "desk_lamp_arm_01",
       "material_surfaces": 2,
       "max_texture_px": 1024,
@@ -1293,7 +1281,7 @@
       ],
       "placed_min_xyz_m": [
         212.922607421875,
-        0.0,
+        0,
         -0.306936293840408
       ],
       "sha256": "2ac8389afc1519449a9cfdf7efd9fa36780a2177bb47ab58f7a7dda7d247dc8c",
@@ -1315,7 +1303,7 @@
         0.855603933334351,
         0.592567384243011
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "barrel_stove",
       "material_surfaces": 1,
       "max_texture_px": 1024,
@@ -1328,7 +1316,7 @@
       ],
       "placed_min_xyz_m": [
         215.124328613281,
-        0.0,
+        0,
         -0.296283692121506
       ],
       "sha256": "33006d0166cda06b377b749553571220c9dcbb6f89d42d123d74d0308cf4df32",
@@ -1350,7 +1338,7 @@
         1.40251278877258,
         0.692527115345001
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "hand_truck",
       "material_surfaces": 1,
       "max_texture_px": 1024,
@@ -1363,7 +1351,7 @@
       ],
       "placed_min_xyz_m": [
         217.716888427734,
-        0.0,
+        0,
         -0.346263557672501
       ],
       "sha256": "303029ba829f2975ebed80f6f36e38d57cec87379e7214fcfb7d8e6e921c8e58",
@@ -1385,7 +1373,7 @@
         0.237418189644814,
         0.163062334060669
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "book_encyclopedia_set_01",
       "material_surfaces": 40,
       "max_texture_px": 1024,
@@ -1398,7 +1386,7 @@
       ],
       "placed_min_xyz_m": [
         220.310150146484,
-        0.0,
+        0,
         -0.0815311670303345
       ],
       "sha256": "89eb80fffd619ebbe5043d632bd8cf25b2d68a3614aee2f356e850c69ae498ba",
@@ -1420,7 +1408,7 @@
         0.830081641674042,
         0.57527756690979
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "WoodenTable_03",
       "material_surfaces": 6,
       "max_texture_px": 1024,
@@ -1433,7 +1421,7 @@
       ],
       "placed_min_xyz_m": [
         222.861450195312,
-        0.0,
+        0,
         -0.287638783454895
       ],
       "sha256": "d7e7fc5f8941a45c5135cdad7b449ef47447dafe093a1fa6ad4f0d1c5d5046b1",
@@ -1455,7 +1443,7 @@
         1.12734651565552,
         0.85477614402771
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "vintage_day_bed",
       "material_surfaces": 1,
       "max_texture_px": 1024,
@@ -1468,7 +1456,7 @@
       ],
       "placed_min_xyz_m": [
         226.188293457031,
-        0.0,
+        0,
         -0.427388072013855
       ],
       "sha256": "fb255992b6e651de9709b17c083a14b405e99cbc26774b31bf252e38cf9287fb",
@@ -1490,7 +1478,7 @@
         0.88929146528244,
         0.496543109416962
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "painted_wooden_bench",
       "material_surfaces": 1,
       "max_texture_px": 1024,
@@ -1503,7 +1491,7 @@
       ],
       "placed_min_xyz_m": [
         230.160858154297,
-        0.0,
+        0,
         -0.248271554708481
       ],
       "sha256": "2289ab82f3fe3045bf18f7b9541743d2c65b9f071cb34bbe424d2bc998f3e507",
@@ -1525,7 +1513,7 @@
         0.745986938476562,
         3.02232956886292
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "wooden_picnic_table",
       "material_surfaces": 2,
       "max_texture_px": 1024,
@@ -1538,7 +1526,7 @@
       ],
       "placed_min_xyz_m": [
         233.325805664062,
-        0.0,
+        0,
         -1.51116478443146
       ],
       "sha256": "6b0dd9916fd87dba2e5baad06e20c0badf68bc68a5761a13854fa9a215c6bd50",
@@ -1560,7 +1548,7 @@
         1.20148384571075,
         2.0017261505127
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "old_bed_frame",
       "material_surfaces": 1,
       "max_texture_px": 1024,
@@ -1573,7 +1561,7 @@
       ],
       "placed_min_xyz_m": [
         237.566787719727,
-        0.0,
+        0,
         -1.00086307525635
       ],
       "sha256": "661055e76d292ae5ec812f05077a6870414527c2d63947574ea8fc739e16de08",
@@ -1595,7 +1583,7 @@
         2.92865371704102,
         0.0973364859819412
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "large_iron_gate",
       "material_surfaces": 4,
       "max_texture_px": 1024,
@@ -1608,7 +1596,7 @@
       ],
       "placed_min_xyz_m": [
         240.471420288086,
-        0.0,
+        0,
         -0.0486682429909706
       ],
       "sha256": "fd46dd0fc634c0529656dca3d275e4eb81fbfbb5105228dc9d4e215b0b4bec77",
@@ -1630,7 +1618,7 @@
         0.0975121483206749,
         0.350169271230698
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "medical_box",
       "material_surfaces": 5,
       "max_texture_px": 1024,
@@ -1643,7 +1631,7 @@
       ],
       "placed_min_xyz_m": [
         245.421524047852,
-        0.0,
+        0,
         -0.175084635615349
       ],
       "sha256": "ae52391cf95b6ec6505530ad00c098a5bafb173f39371296da3ce9db6808f01f",
@@ -1665,7 +1653,7 @@
         1.76592469215393,
         1.21724116802216
       ],
-      "display_scale": 100.0,
+      "display_scale": 100,
       "id": "RB-female-adult-04",
       "material_surfaces": 3,
       "max_texture_px": 2048,
@@ -1678,7 +1666,7 @@
       ],
       "placed_min_xyz_m": [
         247.947006225586,
-        1.39628536999226e-06,
+        0.00000139628536999226,
         -0.608620643615723
       ],
       "sha256": "858eb5c32f7f885a5f139612a7f5ae22cd85acdc66e798a8d27b0fd9920bfaf8",
@@ -1700,7 +1688,7 @@
         1.81243419647217,
         1.34822869300842
       ],
-      "display_scale": 100.0,
+      "display_scale": 100,
       "id": "RB-male-adult-05",
       "material_surfaces": 3,
       "max_texture_px": 2048,
@@ -1713,7 +1701,7 @@
       ],
       "placed_min_xyz_m": [
         250.303024291992,
-        -2.93832272291183e-06,
+        -0.00000293832272291183,
         -0.674114346504211
       ],
       "sha256": "b25bbbb4e211003e3153ca090d4539cc50cbacd1abfa3154a6ebef26fe447506",
@@ -1735,7 +1723,7 @@
         9.60376167297363,
         30.2000007629395
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "tevy-abandoned-warehouse-v2",
       "material_surfaces": 35,
       "max_texture_px": 512,
@@ -1748,7 +1736,7 @@
       ],
       "placed_min_xyz_m": [
         252.670928955078,
-        0.0,
+        0,
         -15.1000003814697
       ],
       "sha256": "b8c1a19901fda0849bb4890cf7c9964d83bbb02848b7e945946055d10412a20a",
@@ -1770,7 +1758,7 @@
         10.6298904418945,
         29.6521244049072
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "tevy-warehouse-v2",
       "material_surfaces": 50,
       "max_texture_px": 1024,
@@ -1783,7 +1771,7 @@
       ],
       "placed_min_xyz_m": [
         275.159393310547,
-        0.0,
+        0,
         -14.8260622024536
       ],
       "sha256": "d3618f5a95f59dcd1242e2e9841e35050ccb6b838e981a54652c92f6d228060d",
@@ -1805,7 +1793,7 @@
         4.18010568618774,
         16.5
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "tevy-covered-freight-wagon-v1",
       "material_surfaces": 11,
       "max_texture_px": 2048,
@@ -1818,7 +1806,7 @@
       ],
       "placed_min_xyz_m": [
         319.359405517578,
-        0.0,
+        0,
         -8.25
       ],
       "sha256": "6e8632a48f4f5fd05e69659c68cb7172d0e2603d64485c3d7dea67045a877de8",
@@ -1840,7 +1828,7 @@
         4.66016864776611,
         19.9000015258789
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "tevy-diesel-locomotive-v1",
       "material_surfaces": 19,
       "max_texture_px": 2048,
@@ -1853,7 +1841,7 @@
       ],
       "placed_min_xyz_m": [
         324.669067382812,
-        0.0,
+        0,
         -9.95000076293945
       ],
       "sha256": "015f7fa458832e26e9ed395abdf97c4194756c6e2620ef424709a898911005ac",
@@ -1875,7 +1863,7 @@
         4.9797887802124,
         12.7000007629395
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "tevy-rail-tank-wagon-v1",
       "material_surfaces": 7,
       "max_texture_px": 2048,
@@ -1888,7 +1876,7 @@
       ],
       "placed_min_xyz_m": [
         330.048156738281,
-        0.0,
+        0,
         -6.35000038146973
       ],
       "sha256": "1eca3ccf6a40cca5929c13fd45192ae6bf5996857f0dd166c54fd17394c0c0d7",
@@ -1910,7 +1898,7 @@
         1.83577263355255,
         5.65927839279175
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "tevy-wrecked-pickup-v1",
       "material_surfaces": 19,
       "max_texture_px": 2048,
@@ -1923,7 +1911,7 @@
       ],
       "placed_min_xyz_m": [
         335.117828369141,
-        0.0,
+        0,
         -2.82963919639587
       ],
       "sha256": "5e7e010f42e478da45d4a3999af76b12ac60a03c4a7a9f019a945138959f0d42",
@@ -1945,7 +1933,7 @@
         1.73760437965393,
         4.67337608337402
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "tevy-wrecked-sedan-v1",
       "material_surfaces": 8,
       "max_texture_px": 2048,
@@ -1958,7 +1946,7 @@
       ],
       "placed_min_xyz_m": [
         339.363555908203,
-        0.0,
+        0,
         -2.33668804168701
       ],
       "sha256": "30b9e4d0ec19fe37228b564eacece4678fcba268d84964d4dfe8bf955276b8de",
@@ -1980,7 +1968,7 @@
         6.56894874572754,
         12.7227907180786
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "tevy-abandoned-fuel-station-v2",
       "material_surfaces": 3,
       "max_texture_px": 2048,
@@ -1993,7 +1981,7 @@
       ],
       "placed_min_xyz_m": [
         344.375152587891,
-        0.0,
+        0,
         -6.36139488220215
       ],
       "sha256": "72b30cb6aacfe8f226f6b984809208ff42eec638adfd20d1a99804da3df47c5c",
@@ -2015,7 +2003,7 @@
         4.80510902404785,
         12.2508983612061
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "tevy-roadside-diner-v2",
       "material_surfaces": 5,
       "max_texture_px": 2048,
@@ -2028,7 +2016,7 @@
       ],
       "placed_min_xyz_m": [
         367.109649658203,
-        0.0,
+        0,
         -6.12544918060303
       ],
       "sha256": "2d8ad826cf4cec9aee0e6df6eab4fb5ee3f7e6695e0b0ae0e6b0736c45e97acb",
@@ -2050,7 +2038,7 @@
         13.1556386947632,
         17.7284870147705
       ],
-      "display_scale": 1.0,
+      "display_scale": 1,
       "id": "tevy-ruined-apartment-shell-v2",
       "material_surfaces": 1,
       "max_texture_px": 2048,
@@ -2063,7 +2051,7 @@
       ],
       "placed_min_xyz_m": [
         387.709655761719,
-        0.0,
+        0,
         -8.86424350738525
       ],
       "sha256": "973c102cd6f2c2c024ef845a17e7893d2abe5a609a0c9ff23b313ee7d4aed431",
@@ -2090,7 +2078,7 @@
       "material_surfaces": 9,
       "max_texture_px": 512,
       "mesh_instances": 9,
-      "name": "Old oil tank \u2014 Mouad Hsaine",
+      "name": "Old oil tank — Mouad Hsaine",
       "placed_max_xyz_m": [
         421.524810791016,
         7.6431622505188,
@@ -2098,7 +2086,7 @@
       ],
       "placed_min_xyz_m": [
         411.434814453125,
-        0.0,
+        0,
         -4.24545621871948
       ],
       "sha256": "2f7d9695ea3d33eb450c56aadaeaaeb795cce632dab85bf59d9282a5d2d90917",
@@ -2125,7 +2113,7 @@
       "material_surfaces": 44,
       "max_texture_px": 2048,
       "mesh_instances": 44,
-      "name": "Old Gas Pump \u2014 VoloshkovePole",
+      "name": "Old Gas Pump — VoloshkovePole",
       "placed_max_xyz_m": [
         424.821105957031,
         1.75,
@@ -2133,7 +2121,7 @@
       ],
       "placed_min_xyz_m": [
         423.524780273438,
-        2.51669973749813e-09,
+        2.51669973749813e-9,
         -0.645981311798096
       ],
       "sha256": "b40c92af81b830b3d2983b288c84ebbcfaeaa1fd86b28c3f0ebc704d4f315229",
@@ -2146,6 +2134,184 @@
       ],
       "status": "NATIVE_MESH_LOADED",
       "triangle_count": 10781
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 12,
+      "bounds_xyz_m": [
+        0.600490689277649,
+        0.621355772018433,
+        0.624205112457275
+      ],
+      "display_scale": 1,
+      "id": "CashRegister_01",
+      "material_surfaces": 3,
+      "max_texture_px": 1024,
+      "mesh_instances": 2,
+      "name": "Cash Register 01",
+      "placed_max_xyz_m": [
+        427.421600341797,
+        0.621355772018433,
+        0.312102556228638
+      ],
+      "placed_min_xyz_m": [
+        426.821105957031,
+        0,
+        -0.312102556228638
+      ],
+      "sha256": "323992ca49ac5527e62029ec8e554d2bd74b618784209b5abdf2abf50b941559",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.600490689277649,
+        0.621355772018433,
+        0.624205112457275
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 9927
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 8,
+      "bounds_xyz_m": [
+        0.41028693318367,
+        0.269285500049591,
+        0.204401925206184
+      ],
+      "display_scale": 1,
+      "id": "vintage_spacecraft_instrument",
+      "material_surfaces": 2,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Vintage Spacecraft Instrument",
+      "placed_max_xyz_m": [
+        429.831878662109,
+        0.269285500049591,
+        0.102200962603092
+      ],
+      "placed_min_xyz_m": [
+        429.421600341797,
+        0,
+        -0.102200962603092
+      ],
+      "sha256": "2ba2b104710ea62a2e39815e86effd6f40a1bdd787902ed4f3dc91a0bea88f96",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.41028693318367,
+        0.269285500049591,
+        0.204401925206184
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 13279
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 64,
+      "bounds_xyz_m": [
+        4.17070579528809,
+        1.32414412498474,
+        1.46348118782043
+      ],
+      "display_scale": 1,
+      "id": "modular_airduct_circular_01",
+      "material_surfaces": 16,
+      "max_texture_px": 1024,
+      "mesh_instances": 16,
+      "name": "Modular Circular Airduct 01",
+      "placed_max_xyz_m": [
+        436.002563476562,
+        1.32414412498474,
+        0.731740593910217
+      ],
+      "placed_min_xyz_m": [
+        431.831878662109,
+        0,
+        -0.731740593910217
+      ],
+      "sha256": "7087958648acaa201fb3f1900e1ff61c2bfed7372f648346b4dc70d92b618274",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        4.17070579528809,
+        1.32414412498474,
+        1.46348118782043
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 14280
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 126,
+      "bounds_xyz_m": [
+        8.81875991821289,
+        8.90070915222168,
+        12.6550006866455
+      ],
+      "display_scale": 1,
+      "id": "tevy-general-store-v1",
+      "material_surfaces": 36,
+      "max_texture_px": 1024,
+      "mesh_instances": 36,
+      "name": "General Store",
+      "placed_max_xyz_m": [
+        446.821350097656,
+        8.90070915222168,
+        6.32750034332275
+      ],
+      "placed_min_xyz_m": [
+        438.002563476562,
+        0,
+        -6.32750034332275
+      ],
+      "sha256": "b64e3f97366221e253e0d52aa592c1e4d015837259ada7626514dd98d3cb3f04",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        8.81875991821289,
+        8.90070915222168,
+        12.6550006866455
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 33874
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 5,
+      "bounds_xyz_m": [
+        0.602980315685272,
+        0.603422284126282,
+        0.602317333221436
+      ],
+      "display_scale": 1,
+      "id": "tevy-wooden-crate-v1",
+      "material_surfaces": 1,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Weathered Wooden Crate",
+      "placed_max_xyz_m": [
+        449.42431640625,
+        0.603422284126282,
+        0.301158666610718
+      ],
+      "placed_min_xyz_m": [
+        448.821350097656,
+        0,
+        -0.301158666610718
+      ],
+      "sha256": "c19525f8e89e85e9dbaa38c1edb0f4c840cc539561b9649ac0e9902c4df380ab",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.602980315685272,
+        0.603422284126282,
+        0.602317333221436
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 560
     }
-  ]
+  ],
+  "expected": 66,
+  "held": [],
+  "loaded": 66
 }
