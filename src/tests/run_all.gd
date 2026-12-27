@@ -110,6 +110,7 @@ func run() -> void:
 	await motor_pool(game)
 	await power_defense(game)
 	await preload("res://tests/plot_checks.gd").run(game,check)
+	await preload("res://tests/town_checks.gd").run(game,check)
 	await preload("res://tests/build_checks.gd").run(game,check)
 	await preload("res://tests/highway_drive.gd").run(game,check)
 	OS.remove_logger(errors)

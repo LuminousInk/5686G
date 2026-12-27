@@ -15,7 +15,7 @@ const CREDITS := ["Fan-made. Not affiliated with or endorsed by Bethesda.",
 	"All converted, renamed and resized. Our versions keep the same licences: share alike.",
 	"creativecommons.org/licenses/by-sa/4.0 (also /3.0 and /2.5)",
 	"Laser rifle: AER9 by Sergey Khanin, adapted. CC BY 4.0","creativecommons.org/licenses/by/4.0",
-	"Hands: Handcraft by kevintngo, MIT. Laser sound: Lentikula, CC0. Font: Share Tech Mono, OFL","People: over MakeHuman CC0 work. Godot Engine, LimboAI and Terrain3D, MIT","","Enter) Back"]
+	"Hands: Handcraft by kevintngo, MIT. Laser sound: Lentikula, CC0. Font: Share Tech Mono, OFL","Temple: Poly Haven, CC0. People: over MakeHuman CC0 work. Godot Engine, LimboAI and Terrain3D, MIT","","Enter) Back"]
 
 
 static func lines(front) -> Array:

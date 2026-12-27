@@ -117,6 +117,8 @@ func build(root: Node3D, entry: Dictionary) -> void:
 
 func excluded(point: Vector3, margin := 0.0) -> bool:
 	point.y = 0
+	if zone.game.town and zone.game.town.covers(point+zone.position,maxf(1.5,margin)):
+		return true
 	for road in roads:
 		if not road.nearby(point,maxf(5,margin)):
 			continue

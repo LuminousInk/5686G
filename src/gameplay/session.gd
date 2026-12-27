@@ -27,6 +27,7 @@ var conversation
 var hud
 var ticket
 var yard
+var town
 var plots
 var overview
 var audio
@@ -86,6 +87,9 @@ func _ready() -> void:
 	var dressing := YardSet.new()
 	add_child(dressing)
 	dressing.setup(self)
+	town = Town.new()
+	add_child(town)
+	town.setup(self,data("towns/temple"))
 
 
 func spawn_enemy(id: String, at: Vector3, mesh_path := "") -> CharacterBody3D:
