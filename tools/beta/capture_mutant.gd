@@ -79,7 +79,9 @@ func fixture_tick() -> void:
 	if not brain.act():
 		var delta: Vector3 = player.position-enemy.position
 		var speed: float = 3.8 # Exact corridor ghoul/hardened pursuit branch, not record speed.
-		enemy.velocity = (delta*Vector3(1,0,1)).normalized()*speed
+		var heading := (delta*Vector3(1,0,1)).normalized()
+		if heading.length_squared()>.001: enemy.look_at(enemy.global_position+heading)
+		enemy.velocity = heading*speed
 		enemy.velocity.y = -3.0
 		enemy.move_and_slide()
 		if previous_enemy_pos.is_finite(): enemy_travel += enemy.global_position.distance_to(previous_enemy_pos)

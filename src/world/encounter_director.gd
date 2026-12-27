@@ -180,6 +180,8 @@ func update(at: Vector3, dt: float) -> void:
 				continue
 			if not brain.act():
 				var speed := 6.5 if id=="paluxy" else 3.8
-				enemy.velocity = (delta*Vector3(1,0,1)).normalized()*speed
+				var heading := (delta*Vector3(1,0,1)).normalized()
+				if heading.length_squared()>.001: enemy.look_at(enemy.global_position+heading)
+				enemy.velocity = heading*speed
 				enemy.velocity.y = -3
 				enemy.move_and_slide()

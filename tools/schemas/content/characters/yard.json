@@ -1,10 +1,20 @@
 {
   "type": "object",
-  "required": ["ticket","dealer"],
+  "required": [
+    "ticket",
+    "dealer"
+  ],
   "additionalProperties": {
     "type": "object",
-    "required": ["mesh_path"],
-    "properties": {"mesh_path":{"type":"string","pattern":"^res://assets/characters/[a-z_]+\\.glb$"}},
+    "required": [
+      "mesh_path"
+    ],
+    "properties": {
+      "mesh_path": {
+        "type": "string",
+        "pattern": "^res://assets/characters/[a-z][a-z0-9_-]*\\.(glb|gltf|tscn)$"
+      }
+    },
     "additionalProperties": false
   }
 }
