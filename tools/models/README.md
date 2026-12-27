@@ -22,7 +22,7 @@ During either tour, **B** opens the finder over your current view. Choose **Retu
 
 | Location | Selected details |
 | --- | --- |
-| Brazos Boneyard | Randy and Ditch Dog, with the dog's idle and walk cycles |
+| Brazos Boneyard | Randy, Ditch Dog's idle and walk cycles, the drivable salvage car, vehicle terminal and weapon bench |
 | I-35 and Sunset Service | Weathered vehicles, two bikes, fuel dispensers, windmill, snack machine, bench, billboards and salvage shed |
 | Guadalupe | Armoured bus, motorcycles, abandoned cars and saw |
 | Fort Hood | Aircraft, suit frame, suits, sentry, equipment table and weapon rack |
@@ -34,6 +34,8 @@ During either tour, **B** opens the finder over your current view. Choose **Retu
 | Round Rock | Shop furniture, window fittings, display figures, diner and animated pest |
 | Stockyards, Gruene Hall and Eden | Vendor displays, food, drinks, salvage and vault equipment |
 | RobCo and Dallas | War rigs, damaged high-rise, armour and sentries |
+
+At the Boneyard, finish **Dead Man’s Throttle** to drive the blue salvage car (#47). The game separates the four wheels from a local copy of the body and fits them to the steering and suspension. The bay terminal (#67) and the weapon bench keep their existing prompts. These changes leave the original handling, collision, upgrades and saves intact.
 
 The five playable weapons use the collection at the hip and when aiming. Each uses its own grip, sight line and muzzle position. Original stats, mods and save IDs stay the same. Any missing slot falls back to the game's original art.
 

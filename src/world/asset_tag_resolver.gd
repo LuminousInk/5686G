@@ -198,13 +198,15 @@ func bind_existing(body: Node3D, key: String, code: String, size: Vector3) -> vo
 	var item := spec(key,size,Color.GRAY,body.name)
 	item.ls_tag = code
 	item.instance_id = "boneyard_"+key.get_slice(".",1)
-	var path := lookup(item)
 	var pivot := Node3D.new()
-	var model := load(path) as PackedScene if not path.is_empty() else null
-	if not model or not mount(pivot,model,size):
-		pivot.free()
-		tag(body,item,"")
-		return
+	var path := preload("res://world/garage.gd").fit(pivot,key)
+	if path.is_empty():
+		path = lookup(item)
+		var model := load(path) as PackedScene if not path.is_empty() else null
+		if not model or not mount(pivot,model,size):
+			pivot.free()
+			tag(body,item,"")
+			return
 	tag(body,item,path)
 	for mesh in body.find_children("*","MeshInstance3D",true,false):
 		mesh.hide()

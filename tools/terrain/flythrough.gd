@@ -16,6 +16,36 @@ func _initialize() -> void:
 	record.call_deferred()
 
 
+# Interrupted recordings may resume in the middle of a long pass. Only give
+# a frame its final name once the PNG is complete.
+func frame_to(path: String) -> bool:
+	var staging := path+".part.png"
+	if root.get_texture().get_image().save_png(staging)==OK:
+		if DirAccess.rename_absolute(staging,path)==OK:
+			return true
+	push_error("Cannot write "+path)
+	return false
+
+
+func read_index(filename: String) -> Dictionary:
+	var path := output.path_join(filename)
+	if resume and FileAccess.file_exists(path):
+		var previous = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if previous is Dictionary:
+			return previous
+	return {}
+
+
+func write_index(filename: String,entries: Dictionary) -> bool:
+	var path := output.path_join(filename)
+	var file := FileAccess.open(path+".part",FileAccess.WRITE)
+	if not file:
+		return false
+	file.store_line(JSON.stringify(entries,"  ",false))
+	file.close()
+	return DirAccess.rename_absolute(path+".part",path)==OK
+
+
 func ready_scene(focus := Vector3.INF) -> bool:
 	camera.stage(focus)
 	var limit := Time.get_ticks_msec()+120000
@@ -60,9 +90,7 @@ func capture(key: String) -> bool:
 			for warmup in (3 if scout else 9):
 				await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
-		var image := root.get_texture().get_image()
-		if image.save_png(prefix%i)!=OK:
-			push_error("Cannot write "+prefix%i)
+		if not frame_to(prefix%i):
 			return false
 		if i%8==0 or scout or i==count-1:
 			print(key," ",i+1,"/",count,"  ",p,"  ",Time.get_ticks_msec())
@@ -76,7 +104,7 @@ func collection(args: PackedStringArray) -> bool:
 	guide.camera = camera
 	guide.world = world
 	camera.select(world,"road")
-	var marked: Dictionary = {}
+	var marked := read_index("cameras.json")
 	var motion := "reel" in args
 	var indices: Array[int] = []
 	for arg: String in args.slice(1):
@@ -114,18 +142,12 @@ func collection(args: PackedStringArray) -> bool:
 				for _warmup in (3 if scout else 6):
 					await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
-			if root.get_texture().get_image().save_png(prefix%frame)!=OK:
-				push_error("Cannot write "+prefix%frame)
+			if not frame_to(prefix%frame):
 				return false
 			if frame%12==0 or frame+1==count:
 				print("Saved ",prefix%frame)
 		await process_frame
-	var meta := FileAccess.open(output.path_join("cameras.json"),FileAccess.WRITE)
-	if not meta:
-		return false
-	meta.store_line(JSON.stringify(marked,"  ",false))
-	meta.close()
-	return true
+	return write_index("cameras.json",marked)
 
 
 # Photograph each nominated placement, keeping each district together so a
@@ -138,7 +160,7 @@ func catalogue(args: PackedStringArray) -> bool:
 	var lens = guide.lens
 	var district := ""
 	var include: Array[int] = []
-	var manifest: Dictionary = {}
+	var manifest := read_index("field.json")
 	var missing: Array[int] = []
 	var headless := DisplayServer.get_name()=="headless"
 	for value: String in args.slice(1):
@@ -153,7 +175,7 @@ func catalogue(args: PackedStringArray) -> bool:
 				continue
 			var key := "field%02d"%(slot+1)
 			var path := output.path_join(key+".png")
-			if resume and FileAccess.file_exists(path):
+			if resume and manifest.has(key) and (headless or FileAccess.file_exists(path)):
 				continue
 			lens.begin(guide,slot)
 			if region!=district:
@@ -162,6 +184,7 @@ func catalogue(args: PackedStringArray) -> bool:
 				if not await ready_scene(camera.position):
 					return false
 			if not lens.frame(guide):
+				manifest.erase(key)
 				missing.append(slot+1)
 				print("Absent ",slot+1," at ",region)
 				continue
@@ -177,15 +200,13 @@ func catalogue(args: PackedStringArray) -> bool:
 				world.terrain.snap()
 				for frame in (3 if scout else 5):
 					await RenderingServer.frame_post_draw
-				if root.get_texture().get_image().save_png(path)!=OK:
-					push_error("Cannot write "+path)
+				if not frame_to(path):
 					return false
 				await process_frame
-	var meta := FileAccess.open(output.path_join("field.json"),FileAccess.WRITE)
-	if not meta:
+			if not write_index("field.json",manifest):
+				return false
+	if not write_index("field.json",manifest):
 		return false
-	meta.store_line(JSON.stringify(manifest,"  "))
-	meta.close()
 	print("Indexed ",manifest.size(),"    Absent ",missing)
 	return missing.is_empty() and (resume or not manifest.is_empty())
 

@@ -41,7 +41,9 @@ func _ready() -> void:
 	shape.position.y = .32
 	add_child(shape)
 	var root := Visuals.pivot(self,"Chassis")
-	if not Visuals.mount(root,game.data("assets/archive_manifest").slots.buggy):
+	var refit := preload("res://vehicles/salvage_car.gd").new()
+	var rebuilt := refit.fit(root)
+	if not rebuilt and not Visuals.mount(root,game.data("assets/archive_manifest").slots.buggy):
 		game.yard.block(root,Vector3(1.8,.6,3.8),Vector3(0,.23,0),Color("8f4527"))
 		game.yard.block(root,Vector3(1.63,.7,1.75),Vector3(0,.84,-.26),Color("384244"))
 		game.yard.block(root,Vector3(1.76,.12,1.98),Vector3(0,1.21,-.26),Color("ac632d"))
@@ -60,6 +62,9 @@ func _ready() -> void:
 			wheel.use_as_traction = true
 			wheel.use_as_steering = z>0
 			add_child(wheel)
+			if rebuilt:
+				refit.attach(wheel,x,z)
+				continue
 			var tire := MeshInstance3D.new()
 			var rubber := CylinderMesh.new()
 			rubber.top_radius = .43

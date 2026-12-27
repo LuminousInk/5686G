@@ -29,6 +29,10 @@ over your current view. Esc closes the list and restores that camera.
 On foot, 1–5 equip Ember, Rattler, Sundog, Arcwell and Zenith. These use
 models 06, 07, 18, 11 and 09 respectively. Hold right mouse to aim.
 
+In Brazos Boneyard, look for the blue salvage car (#47) beside the tracks.
+Visit the terminal (#67) to use the vehicle bay. Finish Dead Man’s Throttle
+to drive. The workbench across the tracks still handles weapon upgrades.
+
 WORLD FLYTHROUGH   /   TERRAIN MAP
 ------------------------------------------------------------------------------
 Open Maps/texas-corridor.png for the terrain and eight camera locations.
