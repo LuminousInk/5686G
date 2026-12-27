@@ -1,0 +1,57 @@
+{
+  "status": "STRUCTURAL_16KB_PASS_DEVICE_RUNTIME_UNVERIFIED",
+  "apk": {
+    "version_code": 8,
+    "version_name": "0.1.7-friends-beta",
+    "sha256": "755d40316c301dc575b8691f2eac524b13da56f696a6cab864abf72c54e959cf",
+    "bytes": 186534799,
+    "architecture": "arm64-v8a",
+    "zipalign_16k": "PASS",
+    "signature_v2_v3": true
+  },
+  "criterion": "https://developer.android.com/guide/practices/page-sizes",
+  "actual_native_headers": {
+    "et_dyn_aarch64_count": 4,
+    "pt_load_count": 16,
+    "all_pt_load_align_hex": "0x4000",
+    "all_offset_vaddr_congruent": true,
+    "all_file_ranges_valid": true,
+    "relro_safe": true,
+    "libraries": [
+      {
+        "name": "libc++_shared.so",
+        "relro_end": "0x13a000",
+        "rounded_boundary_16k": "0x13c000",
+        "next_writable": "0x13d430",
+        "zip_compression": "deflated",
+        "extractNativeLibs": true
+      },
+      {
+        "name": "libgodot_android.so",
+        "relro_end": "0x4203000",
+        "rounded_boundary_16k": "0x4204000",
+        "next_writable": "0x42065b8",
+        "zip_compression": "deflated",
+        "extractNativeLibs": true
+      },
+      {
+        "name": "liblimboai.android.template_release.arm64.so",
+        "relro_end": "0x22a000",
+        "rounded_boundary_16k": "0x22c000",
+        "next_writable": "0x22d5f0",
+        "stored_zip_data_offset": "0x1904000",
+        "stored_16k_aligned": true
+      },
+      {
+        "name": "libterrain.android.release.arm64.so",
+        "relro_end": "0x2ad000",
+        "rounded_boundary_16k": "0x2b0000",
+        "next_writable": "0x2b0268",
+        "stored_zip_data_offset": "0x3174000",
+        "stored_16k_aligned": true
+      }
+    ]
+  },
+  "scope": "Read-only ELF program-header and APK member alignment audit of the exact signed private package. No actual Android device, install, Vulkan startup, page-size runtime, temperature or frame-rate proof.",
+  "next": "When approved device is available, inspect actual page size, install v0.1.6 with disposable checkpoint then upgrade signed v0.1.7 in place (keep data), verify real touch trunk, Atlas, driving Save/Load restrictions and load parity. No paid or unapproved external upload."
+}

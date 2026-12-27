@@ -1,0 +1,18 @@
+{
+  "src/project.godot": {
+    "base": "c861ccc926870b48a0d6f7496e15de5d3ecc9b70f56baf41d84b14d2daf18721",
+    "candidate": "77dd859dd0352b50e0b20987a63f8566b19bdc11b4580ddea8ed60050189d1a1"
+  },
+  "src/export_presets.cfg": {
+    "base": "1dde99537cf08998139c2d920e4045af6320a30df49c5cd7796415326a307c19",
+    "candidate": "b162100cedcda85f28205fb548299901fdb7544a00bd57a87779cbaf7217b07a"
+  },
+  "src/gameplay/session.gd": {
+    "base": "093a5754a2e0749b3009f86250a7bebebe98834d3738466a36926ce86f2a7af4",
+    "candidate": "24136492d70654f454960fdda35a85a9eed4ff3442446c21ba9135ee8eddf21b"
+  },
+  "src/gameplay/release_console_boundary.gd": {
+    "base": null,
+    "candidate": "5e9b305343e0d31122a6ac920e5bccebf7f087f7532bae5121d525daab5ad92e"
+  }
+}
