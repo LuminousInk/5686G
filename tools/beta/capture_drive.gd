@@ -143,10 +143,10 @@ func run() -> void:
 	var start_hull: int = car.hp
 	var start_hood: bool = car.hood
 	var start_physics := Engine.get_physics_frames()
-	var stick := touch.stick_center
-	var forward := stick+Vector2(0,-39)
-	var left := forward+Vector2(-4,0)
-	var right := forward+Vector2(4,0)
+	var stick: Vector2 = touch.stick_center
+	var forward: Vector2 = stick+Vector2(0,-39)
+	var left: Vector2 = forward+Vector2(-4,0)
+	var right: Vector2 = forward+Vector2(4,0)
 	press(1,forward,true)
 	controls.append("touch joystick forward")
 	if touch.stick_owner!=1 or touch.axis.y>-.5:
