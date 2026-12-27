@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Dispatch = preload("res://beta/dispatch.gd")
+
 
 # Validate authored mutations once on save/restore; never prefetch rooms or modify live state.
 static func valid_world_changes(game, changes: Dictionary, legacy_ids: Array) -> bool:
@@ -12,8 +14,7 @@ static func valid_world_changes(game, changes: Dictionary, legacy_ids: Array) ->
 		remaining[id] = true
 	var scan: Array = changes.keys() if remaining.is_empty() else catalog.keys()
 	for sector in scan:
-		var file := ProjectSettings.globalize_path("res://../content/zones/"+String(sector)+".json")
-		var data = JSON.parse_string(FileAccess.get_file_as_string(file))
+		var data = game.data("zones/"+String(sector))
 		if not data is Dictionary or data.get("id","")!=sector or data.get("xz",[])!=catalog[sector].xz:
 			return false
 		var authored := {}
@@ -27,6 +28,9 @@ static func valid_world_changes(game, changes: Dictionary, legacy_ids: Array) ->
 			var role: String = authored.get(id,"")
 			match row.kind:
 				"looted":
+					# Desktop receipts are dynamic, valid only at the five authored stops.
+					if id == Dispatch.FILE and Dispatch.ROUTE.has(sector):
+						continue
 					if role.get_slice(".",1) not in InventoryState.RESOURCES:
 						return false
 				"opened":

@@ -16,7 +16,7 @@ Use the checked-out game. The original default branch at 0162d7c had no files. T
 
 ## Find another implementation
 
-[sources.tsv](sources.tsv) holds all 107 original branch tips and 29 then-open PRs. Status counts are by branch, including aliases. An ancestor has history in this tree, possibly with later edits. A port includes selected changes only. A reference remains isolated at its pinned SHA. Two unrelated heads are from the earlier Cuby project.
+[sources.tsv](sources.tsv) holds all 107 original branch tips and 28 then-open PRs. Status counts are by branch, including aliases. An ancestor has history in this tree, possibly with later edits. A port includes selected changes only. A reference remains isolated at its pinned SHA. Two unrelated heads are from the earlier Cuby project.
 
 ```sh
 python tools/source_ref.py 28
