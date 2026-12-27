@@ -13,8 +13,9 @@ func build(details) -> void:
 	root = details.root
 	match details.site:
 		"fort_hood":
-			rack(35.,14.8,0.,"RECON   /   03",[0,3,4,7,16])
-			display(29.5,15.1,0.,[65,61,67])
+			# Leave the sloped entrance and the path to the plans unobstructed.
+			rack(28.7,16.5,0.,"RECON   /   03",[0,3,4,7,16])
+			display(24.65,16.53,0.,[65,61,67])
 			post(30,57.,21.8,-.54)
 			post(19,40.3,15.4,.1)
 			at(77,56.5,-6.,.66)
@@ -37,7 +38,7 @@ func build(details) -> void:
 			var cart := at(53,13.3,15.7,.28)
 			Stock.solid(cart,Vector3(2.3,1.26,1.35))
 			var pest := at(32,28.6,12.5,-1.2,.51,47.)
-			Stock.cycle(pest,"",.76)
+			Stock.cycle(pest,"giant_cockroach_armature|idle",.76)
 		"nukees":
 			rack(59.,-61.,-.24,"ROAD CREW   /   TRADE",[1,6,13,15])
 			Stock.park(root,47,spot(30.,-30.),-.95)
@@ -190,11 +191,14 @@ func storefront() -> void:
 	kit.place("stone",Vector3(0.,1.71,-3.),Vector3(7.1,3.59,.24),"ac9276")
 	kit.place("steel",Vector3(0.,3.51,0.),Vector3(7.47,.29,6.39),"665248")
 	Stock.solid(room,Vector3(7.1,3.49,.24),Vector3(0.,0.,-3.))
-	for side: float in [-1.,1.]:
-		var p := Vector3(side*3.48,0.,0.)
+	for x: float in [-2.36,2.66]:
+		var p := Vector3(x,0.,0.)
 		kit.place("stone",p+Vector3.UP*1.72,Vector3(.19,3.5,6.26),"917462")
 		Stock.solid(room,Vector3(.2,3.5,6.26),p)
+	kit.place("steel",Vector3(-.061,3.12,-.4),Vector3(.031,.66,.031),"4d453e")
 	kit.publish(room,"wayfinding",Vector3.ONE)
-	Stock.place(room,51,Vector3(0.,.04,-.1),0.,6.38,121.)
-	Stock.place(room,60,Vector3(3.32,1.74,0.),PI,3.77,128.)
-	Stock.solid(room,Vector3(4.27,.9,1.72),Vector3(.43,0.,-1.57))
+	# The original shelf and curtains share a 27.6-degree wall axis.
+	Stock.place(room,51,Vector3(0.,.04,-.1),-.482,6.38,121.)
+	Stock.place(room,60,Vector3(2.47,.83,0.),PI,3.77,128.)
+	Stock.solid(room,Vector3(4.09,.95,.31),Vector3(.32,0.,2.14))
+	Stock.solid(room,Vector3(2.6,.89,.76),Vector3(-.42,0.,-2.32))

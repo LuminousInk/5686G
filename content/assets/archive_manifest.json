@@ -371,6 +371,10 @@
       "kind": "prop",
       "mesh_path": "res://archive/npc/protectron.glb"
     },
+    "npc/eyebot": {
+      "kind": "prop",
+      "mesh_path": "res://archive/npc/eyebot.glb"
+    },
     "npc/assaultron": {
       "kind": "prop",
       "mesh_path": "res://archive/npc/assaultron.glb"

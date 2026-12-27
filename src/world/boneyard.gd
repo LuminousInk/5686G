@@ -38,6 +38,12 @@ func sign_at(parent: Node3D, text: String, at: Vector3) -> void:
 func setup(game) -> void:
 	var zone = game.get_parent()
 	var robot: Node3D = zone.get_node("Ticket")
+	var dealer: Node3D = zone.get_node("Dealer")
+	if dealer.get_node("Mesh").visible:
+		var coat := Stock.place(dealer,22,Vector3.DOWN,.46,1.79,105.)
+		if coat:
+			dealer.get_node("Mesh").hide()
+			dealer.set_meta("resolved_path",coat.get_meta("resolved_path"))
 	if Stock.available(80):
 		preload("res://world/ditch_dog.gd").new().setup(zone,game.player)
 	var handy := Stock.place(robot,33,Vector3.DOWN*.59,0.,1.38,175.)

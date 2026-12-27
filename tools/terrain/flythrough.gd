@@ -131,6 +131,7 @@ func record() -> void:
 	game = zone.get_node("Game")
 	paused = true
 	game.hud.hide()
+	game.player.hide()
 	game.armory.view.hide()
 	world = game.corridor
 	zone.add_child(camera)

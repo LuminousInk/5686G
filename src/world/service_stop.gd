@@ -173,16 +173,40 @@ func forecourt() -> void:
 	var bench := Stock.place(root,58,ground(1.38,-12.19),PI*.5)
 	Stock.solid(bench,Vector3(.76,.76,2.04))
 	var mast := Stock.place(root,57,ground(9.7,18.3)-Vector3.UP*.22,-.43,16.3,575.)
-	for x in [-1.65,1.65]:
-		for z in [-1.65,1.65]:
+	for x in [-2.47,2.47]:
+		for z in [-2.47,2.47]:
 			Stock.solid(mast,Vector3(.53,4.64,.53),Vector3(x,0.,z))
-	var board := Stock.place(root,48,ground(25.,8.3)-Vector3.UP*.51,-1.05,19.2,580.)
-	for x in [-6.5,-3.2,3.2,6.5]:
-		Stock.solid(board,Vector3(.61,4.31,.61),Vector3(x,0.,0.))
-	Stock.park(root,42,ground(24.,-30.)-Vector3.UP*.08,-.21,9.4)
-	var shed := Stock.place(root,54,ground(6.,-32.)-Vector3.UP*.1,-.07,15.,345.)
-	Stock.solid(shed,Vector3(.45,2.75,5.2),Vector3(-3.13,0.,0.))
-	Stock.solid(shed,Vector3(.45,2.75,5.2),Vector3(3.13,0.,0.))
+	billboard(25.,8.3,-1.05,"")
+	billboard(-12.7,-31.5,-.46,"east")
+	Stock.park(root,42,ground(24.,-30.)-Vector3.UP*.08,-.21,7.57)
+	workshop()
 	for i in 5:
 		var at := ground(15.1+i*1.47,6.5+sin(i*7.)*2.3)
 		Stock.place(root,79,at-Vector3.UP*.08,i*2.22,.43+.19*(i%3),82.)
+
+
+func billboard(x: float,z: float,yaw: float,piece: String) -> void:
+	var board := Stock.place(root,48,ground(x,z)-Vector3.UP*.39,yaw,9.65,580.,piece)
+	for post: float in [-3.35,3.35]:
+		Stock.solid(board,Vector3(.49,4.31,.49),Vector3(post,0.,0.))
+
+
+func workshop() -> void:
+	if not Stock.available(54):
+		return
+	var shed := Stock.place(root,54,ground(6.,-32.)-Vector3.UP*.18,-.07,8.31,345.)
+	for z: float in [-2.93,2.93]:
+		Stock.solid(shed,Vector3(7.9,2.1,.32),Vector3(0.,0.,z))
+	for i: int in 6:
+		var key := "BarbedFence_LOD2" if i%3 else "Corregated_Fence1"
+		var foot := ground(14.1+.08*i,-37.2+i*3.12)-Vector3.UP*.07
+		var post := Stock.place(root,54,foot,cos(i)*.035,3.14,239.,key)
+		Stock.solid(post,Vector3(.27,1.86,3.04))
+	for bin: Vector3 in [Vector3(-2.,0.,-12.3),Vector3(-2.81,0.,-11.96),
+			Vector3(12.2,0.,-28.7),Vector3(12.9,0.,-29.1),Vector3(11.8,0.,-29.4)]:
+		var key := "BlueBarrel_LOD2" if bin.x<0. or bin.x>12.6 else "RedBarrel_LOD2"
+		var barrel := Stock.place(root,54,ground(bin.x,bin.z),bin.x,.94,148.,key)
+		Stock.solid(barrel,Vector3(.58,.91,.58))
+	for i: int in 5:
+		var tire := ground(4.6,-10.6)+Vector3.UP*.242*i
+		Stock.place(root,54,tire,2.1*i,.763,124.,"Tyre_LOD2")

@@ -1,11 +1,11 @@
 extends Node3D
 
-# A local scavenger patrol beside the wash, outside the turntable and defence lanes.
+# The path crosses the apron between the dealer's post and the turntable.
 # Its animation player drives the joints. The parent moves the whole character.
 const Stock = preload("res://world/model_stock.gd")
 const LOOP := 15.65
-const START := Vector3(-12.37,.015,-14.15)
-const RADIUS := Vector2(1.65,2.22)
+const START := Vector3(-7.55,.026,-12.35)
+const RADIUS := Vector2(1.49,1.63)
 var creature: Node3D
 var clock := 0.
 var walking := false

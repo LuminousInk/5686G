@@ -3,6 +3,7 @@ extends RefCounted
 # Load the owner's external collection on demand. The optional resource pack
 # mounts under res://lone_kit and leaves the base game's resources authoritative.
 const Downloads = preload("res://world/model_downloads.gd")
+const Parts = preload("res://world/model_parts.gd")
 const PACK := "LoneStarModels.pck"
 const INDEX := "res://lone_kit/index.json"
 const CHOICE := "user://local-model-folder.txt"
@@ -68,6 +69,7 @@ static func ready() -> bool:
 			push_warning("Unsupported Lone Star model index")
 			return false
 		packed = true
+		register_textures(value.get("textures",{}))
 		for i: int in SIZE.size():
 			var row: Dictionary = value.models.get(str(i),{})
 			if not fit(i,row):
@@ -93,8 +95,20 @@ static func ready() -> bool:
 	return not records.is_empty()
 
 
+static func register_textures(textures: Dictionary) -> void:
+	# The main game's UID table remains authoritative after a second pack mounts.
+	for key: String in textures:
+		var file: String = textures[key]
+		if file!=file.simplify_path() or file.is_absolute_path() or file.begins_with(".."):
+			continue
+		var path := "res://lone_kit/"+file
+		var id := ResourceUID.text_to_id(key)
+		if id!=ResourceUID.INVALID_ID and not ResourceUID.has_id(id) and ResourceLoader.exists(path):
+			ResourceUID.add_id(id,path)
+
+
 static func fit(i: int,row: Dictionary) -> bool:
-	var bounds: Array = row.get("bounds",[])
+	var bounds: Array = Parts.primary(i,row.get("bounds",[]))
 	if bounds.size()!=6:
 		return false
 	var low := Vector3(bounds[0],bounds[1],bounds[2])
@@ -153,7 +167,7 @@ static func dimensions(slot: int, metres := 0.) -> Vector3:
 
 
 static func place(parent: Node3D,slot: int,foot: Vector3,yaw := 0.,metres := 0.,
-		distance := 155.) -> Node3D:
+		distance := 155.,piece := "") -> Node3D:
 	if not available(slot):
 		return null
 	var row: Dictionary = records[slot]
@@ -164,6 +178,13 @@ static func place(parent: Node3D,slot: int,foot: Vector3,yaw := 0.,metres := 0.,
 	if not asset is Node3D:
 		asset.free()
 		return null
+	var partial := Parts.select(asset,slot,piece)
+	if not partial.is_empty():
+		row = row.duplicate()
+		row.bounds = partial
+		if not fit(slot,row):
+			asset.free()
+			return null
 	var root := Node3D.new()
 	root.name = "Archive%02d"%slot
 	root.set_meta("model_slot",slot)
@@ -229,6 +250,6 @@ static func park(parent: Node3D,slot: int,foot: Vector3,yaw: float,metres := 0.)
 	if slot in [38,39,41,44,45,46,47]:
 		solid(object,dim*Vector3(.88,.77,.91))
 	elif slot==42:
-		for strip: float in [-.33,0.,.33]:
-			solid(object,dim*Vector3(.26,.84,.85),Vector3(strip*dim.x,0.,0.))
+		for offset: Vector2 in [Vector2(-.37,.135),Vector2(.018,-.117),Vector2(.335,.025)]:
+			solid(object,dim*Vector3(.26,.84,.69),Vector3(offset.x*dim.x,0.,offset.y*dim.z))
 	return object

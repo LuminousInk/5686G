@@ -9,13 +9,13 @@ const Stock = preload("res://world/model_stock.gd")
 # A marker specifies a real subject in world or site coordinates. The offset
 # is relative to the subject's foot and the camera aims at the given height.
 const SIGHTS := [
-	["Brazos Boneyard  /  Ditch Dog","",80, -12.37,-14.15,.41,Vector3(1.6,2.05,2.8),41.],
+	["Brazos Boneyard  /  Ditch Dog","",80, -7.55,-12.35,.44,Vector3(1.28,1.11,2.23),35.],
 	["Brazos Boneyard  /  Randy","",33, -8.,-17.,.91,Vector3(.98,2.03,2.66),43.],
 	["Sunset Service  /  Fuel island","",50, -307.,1598.4,1.25,Vector3(-3.47,2.5,7.1),55.],
 	["Sunset Service  /  Motor yard","",46, -300.,1596.,2.8,Vector3(-15.8,5.8,14.7),54.],
 	["Sunset Service  /  Windmill","",57, -289.3,1616.3,7.2,Vector3(-9.,4.4,16.9),54.],
 	["Fort Hood  /  Recon armory","fort_hood",24, 66.,17.,1.15,Vector3(-1.7,2.12,4.52),44.],
-	["Fort Hood  /  Equipment rack","fort_hood",4, 35.,14.8,1.11,Vector3(-1.26,2.16,4.1),48.],
+	["Fort Hood  /  Equipment rack","fort_hood",4, 28.7,16.5,1.24,Vector3(-.96,1.81,4.04),46.],
 	["Wattz  /  Robot detail","wattz",37, 107.,1.,1.03,Vector3(2.6,2.27,9.8),54.],
 	["San Antone  /  Mission clinic","mission",52, 49.,-22.,1.,Vector3(3.7,2.42,6.47),49.],
 	["Nuk-ee’s  /  Motorcycles","nukees",47, 31.5,-31.,.93,Vector3(-2.84,2.24,4.1),52.],
@@ -184,7 +184,7 @@ func compose(index: int) -> Vector3:
 		target.y = floor_at(target)
 	destination = row[0]
 	camera.position = target+row[6]
-	camera.position.y = maxf(camera.position.y,floor_at(camera.position)+1.95)
+	camera.position.y = maxf(camera.position.y,floor_at(camera.position)+.85)
 	target.y += float(row[5])
 	camera.look_at(target)
 	camera.fov = row[7]
@@ -208,7 +208,7 @@ func tick(delta: float) -> void:
 	p.x = clampf(p.x,-3458.,1538.)
 	p.z = clampf(p.z,-6828.,7757.)
 	var floor_y := floor_at(p)
-	p.y = clampf(p.y,floor_y+1.95,670.)
+	p.y = clampf(p.y,floor_y+(.85 if station.is_finite() else 1.95),670.)
 	if station.is_finite() and p.distance_squared_to(station)>3600.:
 		station = Vector3.INF
 		destination = "Free flight"

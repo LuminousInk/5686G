@@ -3,6 +3,7 @@ from argparse import ArgumentParser
 import hashlib
 import json
 from pathlib import Path
+import re
 from subprocess import run
 
 from geometry import read, extent
@@ -94,6 +95,28 @@ def manifest(source, work):
     print(len(rows), 'staged models,', sum(len(r['animations']) for r in rows.values()), 'clips')
 
 
+def resource_ids(work):
+    """The base game owns uid_cache.bin. Give the sidecar its own texture map."""
+    folder = work / 'lone_kit'
+    assets = {}
+    for file in sorted(folder.glob('*/*.import')):
+        rel = file.with_suffix('').relative_to(folder)
+        if rel.suffix.lower() not in {'.jpg', '.png', '.jpeg', '.webp'}:
+            continue
+        match = re.search(r'^uid="(uid://[a-z0-9]+)"', file.read_text(), re.MULTILINE)
+        if not match:
+            raise ValueError(f'Imported texture has no UID {rel}')
+        key = match[1]
+        if key in assets:
+            raise ValueError(f'Duplicate texture UID {rel} and {assets[key]}')
+        assets[key] = rel.as_posix()
+    index = folder / 'index.json'
+    data = json.loads(index.read_text())
+    data['textures'] = assets
+    index.write_text(json.dumps(data, indent=2)+'\n')
+    print(len(assets), 'texture references')
+
+
 def main():
     cli = ArgumentParser(description=__doc__)
     cli.add_argument('source', type=Path, help='Directory with verified.json and original/')
@@ -121,6 +144,7 @@ def main():
     for glb in folder.glob('*/model.glb'):
         if not glb.with_suffix('.glb.import').is_file():
             raise ValueError('Missing import for '+str(glb))
+    resource_ids(work)
     pack = output/'LoneStarModels.pck'
     run(exe + ['--export-pack', 'Linux', str(pack)], check=True)
     print(pack, pack.stat().st_size, 'bytes')
