@@ -7,6 +7,8 @@ const TILE := PIXELS*STEP
 var tiles := {}
 var relief
 var elevation: ImageTexture
+const Badlands = preload("res://world/cities/badlands.gd")
+const Survey = preload("res://world/cities/survey.gd")
 
 
 func setup(profile) -> void:
@@ -30,6 +32,7 @@ func setup(profile) -> void:
 	var dem := Image.create_from_data(449,705,false,Image.FORMAT_RG8,profile.grid)
 	elevation = ImageTexture.create_from_image(dem)
 	var extension := """
+	uniform sampler2D city_grid : filter_linear_mipmap, repeat_disable;
 	uniform sampler2D survey : filter_linear, repeat_disable;
 	float surveyed_height(vec2 world) {
 		vec2 grid = (world + vec2(%f,%f) + vec2(7168.,18432.)) / 32.;
@@ -37,45 +40,19 @@ func setup(profile) -> void:
 		return (dot(bytes,vec2(255.,65280.)) - %f) * %f;
 	}
 	""" % [profile.depot.x,profile.depot.z,profile.DATUM,profile.RELIEF/profile.SCALE]
-	code = code.replace("void vertex() {",extension+"void vertex() {")
+	code = code.replace("void vertex() {",extension+Badlands.FUNCTIONS+"void vertex() {")
 	for axis in ["h","u","v"]:
 		var offset: String = {"h":"", "u":"+vec2(_vertex_spacing,0.)","v":"+vec2(0.,_vertex_spacing)"}[axis]
 		code = code.replace("mix("+axis+", ground_level,",
 			"mix("+axis+", surveyed_height(v_vertex.xz"+offset+"),")
 	# Use terrain elevation for the alluvial lowlands, caliche and limestone bands.
-	var strata := """
-		vec2 pos = v_vertex.xz;
-		vec3 broad = texture(_texture_array_albedo,vec3(pos*.0031,3.)).rgb;
-		vec2 bent = pos + (broad.rb-.24)*.41;
-		vec3 grit = texture(_texture_array_albedo,vec3(bent*.22,3.)).rgb;
-		vec3 clay = texture(_texture_array_albedo,vec3(bent*.047,3.)).rgb;
-		float fleck = texture(_texture_array_albedo,vec3(bent*.093,1.)).g;
-		float slope = 1.-abs(normalize(v_normal).y);
-		vec2 uv_cliff = vec2(dot(pos,vec2(.71,.53)),v_vertex.y)*.086;
-		vec3 limestone = texture(_texture_array_albedo,vec3(uv_cliff,2.)).rgb;
-		float deposits = smoothstep(.12,.56,broad.r*.71+clay.r*.3+fleck*.23);
-		vec3 dust = mix(vec3(.37,.213,.103),vec3(.124,.063,.029),deposits);
-		float chips = clamp(.31+grit.b*1.4+.43*clay.b+.5*ALBEDO.r,.25,1.66);
-		float broken = mix(.58,1.,smoothstep(.04,.47,clay.g));
-		vec3 soil = dust*chips*mix(broken,1.,deposits);
-		vec2 river = pos.y>__DIVIDE__ ? __SOUTH__ : __NORTH__;
-		float dx = pos.x-river.x;
-		float bed = abs(pos.y-river.y-sin(dx*.014)*42.-sin(dx*.039)*7.);
-		float wash = (1.-smoothstep(24.,40.,bed+clay.r*8.))*(1.-smoothstep(315.,440.,abs(dx)));
-		float salt = smoothstep(.44,.7,.5*broad.r+.67*clay.r+.2*fleck);
-		vec3 crust = mix(vec3(.195,.122,.074),vec3(.61,.5,.325),salt);
-		crust *= chips*(.35+.8*smoothstep(.025,.56,grit.g));
-		float cliff = smoothstep(.024,.105,slope+fleck*.018);
-		ALBEDO = mix(mix(soil,crust,wash),limestone*vec3(.91,.66,.42)*chips,cliff);
-		ALBEDO *= mix(.69,1.06,smoothstep(.22,.72,broad.g+clay.g*.26));
-		ROUGHNESS = .74+.24*grit.r;
-		normal_rough.xz += (grit.rb-.25)*.42;
-	"""
+	var strata := Badlands.GROUND
 	# Shader coordinates are depot-local. Keep both washes registered to the terrain.
 	strata = strata.replace("__DIVIDE__",str(-6000.0-relief.depot.z))
 	for i in 2:
 		var center: Vector3 = relief.crossings[i]-relief.depot
 		strata = strata.replace("__SOUTH__" if i==0 else "__NORTH__","vec2(%f,%f)"%[center.x,center.z])
+	strata += Survey.streets(profile.urban)
 	shader.code = code.replace("// Repack final normal",strata+"// Repack final normal")
 	material.shader_override = shader
 	material.shader_override_enabled = true
@@ -102,6 +79,7 @@ func setup(profile) -> void:
 
 func _ready() -> void:
 	material.set_shader_param("survey",elevation)
+	material.set_shader_param("city_grid",Survey.raster(relief.urban))
 	material.set_shader_param("region_blend",.89)
 
 

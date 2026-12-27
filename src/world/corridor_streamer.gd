@@ -4,6 +4,7 @@ extends Node3D
 signal instantiated(id: String, part: Node3D)
 signal sector_started(id: String, entries: Array)
 
+const Civic = preload("res://world/civic.gd")
 const SLICE_US := 2000
 var catalog := {}
 var loaded := {}
@@ -34,18 +35,18 @@ func setup(owner_world) -> void:
 		catalog[entry.id] = entry
 
 
-func request(at: Vector3) -> void:
+func request(at: Vector3, radius := 900.) -> void:
 	var here := Vector2(at.x,at.z)
 	for id in catalog:
 		var p: Array = catalog[id].xz
 		var distance := here.distance_to(Vector2(p[0],p[1]))
-		if distance>1050:
+		if distance>radius+150:
 			wanted.erase(id)
 			if loaded.has(id):
 				loaded[id].queue_free()
 				loaded.erase(id)
 				building.erase(id)
-		elif distance<900 and not wanted.has(id):
+		elif distance<radius and not wanted.has(id):
 			wanted[id] = true
 			if not jobs.has(id):
 				var output := {}
@@ -69,6 +70,11 @@ func read_zone(id: String, output: Dictionary) -> void:
 			if not path.is_empty():
 				entry.prefetched = load(path)
 			var tag: String = entry.asset_tag.get_slice(".",1)
+			if path.is_empty() and Civic.supports(tag):
+				var dims: Array = entry.fallback_greybox.size
+				var kit := Civic.new()
+				kit.prepare(entry.id,tag,Vector3(dims[0],dims[1],dims[2]),entry.fallback_greybox.label)
+				entry.prepared_civic = kit
 			if not tag in preload("res://world/garden.gd").ROOMS:
 				continue
 			var room := "res://interiors/"+tag+".tscn"
@@ -135,13 +141,13 @@ func place(id: String, entry: Dictionary) -> void:
 		part.position = entry.position_in_sector
 	pending = part
 	sector = id
-	if entry.asset_tag.begins_with("npc.") or entry.get("sign",false):
+	if entry.asset_tag.begins_with("npc.") or (entry.get("sign",false) and not Civic.supports(entry.asset_tag.get_slice(".",1))):
 		var label := Label3D.new()
 		label.text = entry.fallback_greybox.label
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.position.y = entry.fallback_greybox.size[1]+.5
 		label.pixel_size = .01
-		label.visibility_range_end = 55
+		label.visibility_range_end = 6 if entry.asset_tag.begins_with("npc.") else 55
 		part.add_child(label)
 	if entry.has("light"):
 		var lamp := OmniLight3D.new()

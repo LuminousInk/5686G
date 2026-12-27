@@ -1,6 +1,6 @@
 # Corridor asset bindings
 
-0 resolved and 172 pending unique tags. Catalog IDs are reference leads. Existing baked yard art remains in place while replacement slots are pending.
+0 resolved and 174 pending unique tags. Catalog IDs are reference leads. Existing baked yard art remains in place while replacement slots are pending.
 
 Regenerate with `godot --headless --path src -s "$PWD/tools/pending_tags.gd"` after import.
 
@@ -23,6 +23,8 @@ Regenerate with `godot --headless --path src -s "$PWD/tools/pending_tags.gd"` af
 | landmark.chalk_ledge | LS-5AE0F45295 | Paluxy Deathclaw Canyons | Pending |
 | landmark.chip_fab | LS-B1F64CF85C | Wattz Taylor Mega-Fab | Pending |
 | landmark.chop_shop | LS-E4904FCDBD | Nuk-ee’s Atomic Travel Plaza | Pending |
+| landmark.city_ruin | local | Runtime | Pending |
+| landmark.city_shell | local | Runtime | Pending |
 | landmark.cloister | LS-1B85E7DB43 | Mission San José | Pending |
 | landmark.concrete_dam | LS-5AE0F45295 | Belton Dam | Pending |
 | landmark.containment_dome | LS-07E33CD3B3 | Comanche Peak Nuclear Plant | Pending |

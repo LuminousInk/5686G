@@ -95,23 +95,6 @@ func build(root: Node3D, entry: Dictionary) -> void:
 		sign_at(root,roads[0].at_north(entry.north-98),"I-35 N    •    "+entry.name.split("   /")[0].to_upper())
 	if entry.type in ["bridge","scrapyard"]:
 		crossing(root,p)
-	if entry.type in ["ruins","skyline","scrapyard"]:
-		for i in 44:
-			var high: bool = entry.type=="skyline"
-			var scrap: bool = entry.type=="scrapyard"
-			var height := rng.randf_range(18,110) if high else rng.randf_range(5,37)
-			if scrap:
-				height = rng.randf_range(2,7)
-			var at := p+Vector3(rng.randf_range(29,150)*(-1 if i%2 else 1),0,rng.randf_range(-195,195))
-			if scrap and absf(at.z-p.z)<83:
-				continue
-			at.y = zone.relief.grade(at.x,at.z)
-			if excluded(at,14):
-				continue
-			var width := 8.0 if scrap else rng.randf_range(10,21)
-			box(root,at+Vector3.UP*(height*.5-9),Vector3(width,height+18,width*.8),"984932" if scrap else "856d5e",true)
-			if not scrap:
-				box(root,at+Vector3.UP*(height-1),Vector3(width+.4,1.5,width*.8+.4),"413b36")
 	if entry.type=="bridge":
 		sign_at(root,roads[0].at_north(-roads[1].samples[0].z-100),"I-35   ↖      SH 130   ↗")
 

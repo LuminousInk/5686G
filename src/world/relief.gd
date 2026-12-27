@@ -10,10 +10,28 @@ var hills := FastNoiseLite.new()
 var route_nodes := {}
 var grid := FileAccess.get_file_as_bytes("res://world/texas.bin")
 var depot: Vector3
+var urban: Dictionary
+var blasts := {}
+# Courtyard foundations and half-widths in depot-relative metres.
+const PADS := [
+	Vector4(8,3308,42,34),Vector4(-771,7538,31,34),
+	Vector4(-972,7363,25,54),Vector4(-2614,-5959,81,59)]
+const LEVELS := [-7.,-4.5,-7.,-12.5]
 var crossings: Array[Vector3] = []
 
 
 func _init(plan: Dictionary) -> void:
+	var path := ProjectSettings.globalize_path("res://../content/zones/city_atlas.json")
+	urban = JSON.parse_string(FileAccess.get_file_as_string(path))
+	for city in urban.values():
+		for hit in city.impacts:
+			var bin := Vector2i(floori(hit[0]/256.),floori(hit[1]/256.))
+			for i in range(-1,2):
+				for j in range(-1,2):
+					var key := bin+Vector2i(i,j)
+					if not blasts.has(key):
+						blasts[key] = []
+					blasts[key].append(Vector3(hit[0],hit[1],hit[2]))
 	hills.seed = 1836
 	hills.noise_type = FastNoiseLite.TYPE_PERLIN
 	hills.frequency = .0024
@@ -62,6 +80,14 @@ func pools(river: Vector3) -> Array[Vector2]:
 
 func ground(x: float, z: float) -> float:
 	var h := land(x,z)
+	var at := Vector2(x-depot.x,z-depot.z)
+	var key := Vector2i((at/256.).floor())
+	if blasts.has(key):
+		for hit in blasts[key]:
+			var u: float = at.distance_to(Vector2(hit.x,hit.y))/hit.z
+			if u<1.24:
+				var rim := smoothstep(.60,.94,u)*(1.-smoothstep(.94,1.24,u))
+				h += hit.z*(.106*rim-.29*(1.-smoothstep(.16,.9,u)))
 	var river := crossings[0] if z > -6000 else crossings[1]
 	var dx := absf(x-river.x)
 	if dx<440 and absf(z-river.z)<175:
@@ -76,6 +102,12 @@ func ground(x: float, z: float) -> float:
 			bank -= 2.35*(1.-smoothstep(.12,1.,u*u+v*v))
 		var blend := maxf(smoothstep(38,115,d),smoothstep(315,440,dx))
 		h = lerpf(bank,h,blend)
+	for i in PADS.size():
+		var pad: Vector4 = PADS[i]
+		if absf(at.y-pad.y)>pad.w+37.:
+			continue
+		var d := Vector2(maxf(0.,absf(at.x-pad.x)-pad.z),maxf(0.,absf(at.y-pad.y)-pad.w))
+		h = lerpf(LEVELS[i],h,smoothstep(0.,36.,d.length()))
 	return h
 
 

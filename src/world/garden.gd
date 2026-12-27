@@ -45,9 +45,9 @@ func apply_quality(enabled: bool, persist := false) -> void:
 static func exterior(sky: Sky3D) -> void:
 	var eye := CameraAttributesPractical.new()
 	eye.auto_exposure_enabled = true
-	eye.auto_exposure_min_sensitivity = 65
-	eye.auto_exposure_max_sensitivity = 320
-	eye.auto_exposure_speed = 1.65
+	eye.auto_exposure_min_sensitivity = 132
+	eye.auto_exposure_max_sensitivity = 183
+	eye.auto_exposure_speed = .85
 	eye.auto_exposure_scale = .33
 	sky.camera_attributes = eye
 	sky.sun.shadow_enabled = true

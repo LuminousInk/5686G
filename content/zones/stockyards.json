@@ -131,11 +131,11 @@
       "mesh_path": "res://assets/archive/LS-C54D3D030C.glb",
       "transform": {
         "pos": [
-          -49,
+          -37,
           0,
-          -29
+          6
         ],
-        "rot_y": 0,
+        "rot_y": 90,
         "scale": [
           1,
           1,
@@ -166,11 +166,11 @@
       "mesh_path": "res://assets/archive/LS-C54D3D030C.glb",
       "transform": {
         "pos": [
-          -65,
+          -26,
           0,
-          -18
+          22
         ],
-        "rot_y": 0,
+        "rot_y": 90,
         "scale": [
           1,
           1,
@@ -200,11 +200,11 @@
       "mesh_path": "res://assets/archive/LS-C54D3D030C.glb",
       "transform": {
         "pos": [
-          -33,
+          -26,
           0,
-          -18
+          -10
         ],
-        "rot_y": 0,
+        "rot_y": 90,
         "scale": [
           1,
           1,
@@ -234,11 +234,11 @@
       "mesh_path": "res://assets/archive/LS-66992DD285.glb",
       "transform": {
         "pos": [
-          -49,
+          -19,
           0,
-          -11
+          6
         ],
-        "rot_y": 0,
+        "rot_y": 90,
         "scale": [
           1,
           1,
@@ -268,11 +268,11 @@
       "mesh_path": "res://assets/archive/LS-24D93567C6.glb",
       "transform": {
         "pos": [
-          -49,
+          -22,
           0,
-          -14
+          6
         ],
-        "rot_y": 0,
+        "rot_y": 90,
         "scale": [
           1,
           1,
@@ -303,11 +303,11 @@
       "mesh_path": "res://assets/archive/LS-F57ACDA57B.glb",
       "transform": {
         "pos": [
-          -49,
+          -17,
           5,
-          -9
+          6
         ],
-        "rot_y": 0,
+        "rot_y": 90,
         "scale": [
           1,
           1,
@@ -339,11 +339,11 @@
       "mesh_path": "res://assets/archive/LS-C54D3D030C.glb",
       "transform": {
         "pos": [
-          -5,
+          27,
           0,
-          -29
+          6
         ],
-        "rot_y": 0,
+        "rot_y": -90,
         "scale": [
           1,
           1,
@@ -374,11 +374,11 @@
       "mesh_path": "res://assets/archive/LS-C54D3D030C.glb",
       "transform": {
         "pos": [
-          -21,
+          16,
           0,
-          -18
+          -10
         ],
-        "rot_y": 0,
+        "rot_y": -90,
         "scale": [
           1,
           1,
@@ -408,11 +408,11 @@
       "mesh_path": "res://assets/archive/LS-C54D3D030C.glb",
       "transform": {
         "pos": [
-          11,
+          16,
           0,
-          -18
+          22
         ],
-        "rot_y": 0,
+        "rot_y": -90,
         "scale": [
           1,
           1,
@@ -442,11 +442,11 @@
       "mesh_path": "res://assets/archive/LS-66992DD285.glb",
       "transform": {
         "pos": [
-          -5,
+          9,
           0,
-          -11
+          6
         ],
-        "rot_y": 0,
+        "rot_y": -90,
         "scale": [
           1,
           1,
@@ -476,11 +476,11 @@
       "mesh_path": "res://assets/archive/LS-24D93567C6.glb",
       "transform": {
         "pos": [
-          -5,
+          12,
           0,
-          -14
+          6
         ],
-        "rot_y": 0,
+        "rot_y": -90,
         "scale": [
           1,
           1,
@@ -511,11 +511,11 @@
       "mesh_path": "res://assets/archive/LS-F57ACDA57B.glb",
       "transform": {
         "pos": [
-          -5,
+          7,
           5,
-          -9
+          6
         ],
-        "rot_y": 0,
+        "rot_y": -90,
         "scale": [
           1,
           1,
@@ -547,11 +547,11 @@
       "mesh_path": "res://assets/archive/LS-C54D3D030C.glb",
       "transform": {
         "pos": [
-          39,
+          -37,
           0,
-          -29
+          -30
         ],
-        "rot_y": 0,
+        "rot_y": 90,
         "scale": [
           1,
           1,
@@ -582,11 +582,11 @@
       "mesh_path": "res://assets/archive/LS-C54D3D030C.glb",
       "transform": {
         "pos": [
-          23,
+          -26,
           0,
-          -18
+          -14
         ],
-        "rot_y": 0,
+        "rot_y": 90,
         "scale": [
           1,
           1,
@@ -616,11 +616,11 @@
       "mesh_path": "res://assets/archive/LS-C54D3D030C.glb",
       "transform": {
         "pos": [
-          55,
+          -26,
           0,
-          -18
+          -46
         ],
-        "rot_y": 0,
+        "rot_y": 90,
         "scale": [
           1,
           1,
@@ -650,11 +650,11 @@
       "mesh_path": "res://assets/archive/LS-66992DD285.glb",
       "transform": {
         "pos": [
-          39,
+          -19,
           0,
-          -11
+          -30
         ],
-        "rot_y": 0,
+        "rot_y": 90,
         "scale": [
           1,
           1,
@@ -684,11 +684,11 @@
       "mesh_path": "res://assets/archive/LS-24D93567C6.glb",
       "transform": {
         "pos": [
-          39,
+          -22,
           0,
-          -14
+          -30
         ],
-        "rot_y": 0,
+        "rot_y": 90,
         "scale": [
           1,
           1,
@@ -719,11 +719,11 @@
       "mesh_path": "res://assets/archive/LS-F57ACDA57B.glb",
       "transform": {
         "pos": [
-          39,
+          -17,
           5,
-          -9
+          -30
         ],
-        "rot_y": 0,
+        "rot_y": 90,
         "scale": [
           1,
           1,

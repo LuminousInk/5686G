@@ -1,0 +1,53 @@
+L O N E   S T A R                                      TEXAS / FIELD EDITION
+==============================================================================
+PRIVATE PLAYTEST     •     Single player     •     Keyboard and mouse
+
+Extract the entire folder before launching. Keep the executable, LoneStar.pck
+and both shared libraries together. No editor, network or account required.
+
+    Windows x64     LoneStar.exe
+    Linux x64       ./LoneStar.x86_64   (chmod +x LoneStar.x86_64 if needed)
+
+Use a Vulkan-capable graphics card with a current driver. Allow a moment on
+the first visit while the renderer prepares shaders. F11 toggles fullscreen.
+F4 toggles sound. The Windows executable is unsigned.
+
+FIRST RUN   /   BRAZOS BONEYARD
+------------------------------------------------------------------------------
+01  Start in Temple. Follow the gold pointer to Ticket. Get within a few
+    steps, aim at the quartermaster and press E. Pick numbered responses.
+    Ask about Locomotive No. 6, read its maintenance tag and report back.
+
+02  Press F2 to track supplies or the truck. Visit the green locker beside
+    Ticket. Aim at it and press E to loot. Save on foot with F5 before a raid.
+
+03  Try B to build, then 1 for a barricade or 6 for the boxcar gate. Aim
+    toward open, level ground nearby and click. Esc ends build mode.
+    Press M to scout the three approaches. Close the map, then press V
+    when ready. Follow the red pointer toward incoming attackers.
+
+04  F1 opens the travel desk. Pick a destination with W/S and Enter, or
+    point and click. This playtest unlocks a selected stop and moves your
+    truck there. Resume with Esc. Travel on foot between raids. Finish any
+    conversation or close the active panel first.
+
+FIELD KEYS
+------------------------------------------------------------------------------
+WASD / Shift / Space    Move, sprint, jump       Mouse       Look
+Left / right mouse      Fire, hold to aim        R           Reload
+1–5 / H / F             Weapon, eat, lamp        E           Use or enter/exit
+Tab / N                 Field Pad, Texas map     C           Vehicle camera
+B / 1–6 / left click    Build, select, place     Y           Wire power
+F5 / F9                 Save, load               Esc         Back or pause
+
+F5 replaces one local save. F9 after a defeat reloads it, or restarts if
+there is no save. Launch any stop before pressing F9 to restore a prior run.
+Saves live in LoneStarPlaytest under %APPDATA% or ~/.local/share.
+
+The Boneyard has the main gameplay loop. City stops are exploration previews.
+Look for the arches at Mission San José, the footbridges at River Walk and
+Reunion Tower in the Dallas storm. Some buildings are exterior shells and
+some people, vehicles and equipment still use temporary art.
+
+Independent fan playtest. No affiliation with or endorsement by the rights
+holders. Keep private. Third-party notices are in the Notices directory.

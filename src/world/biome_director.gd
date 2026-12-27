@@ -1,8 +1,8 @@
 extends Node
 
 const CLIMATES := {
-	"iron":["e2bd86",.00055],"metro":["54bc66",.005],"chalk":["b5a264",.0014],
-	"scorch":["c17a40",.0023],"hollow":["ba5965",.002],"blacktop":["e2d3ad",.00038]}
+	"iron":["e2bd86",.00055],"metro":["54bc66",.005],"chalk":["b6a678",.0023],
+	"scorch":["c17a40",.0023],"hollow":["ba5965",.002],"blacktop":["e2c19c",.00168]}
 var current := "iron"
 var exposure := 0.0
 var ambient := AudioStreamPlayer.new()
@@ -69,12 +69,14 @@ func update(at: Vector3, dt: float) -> void:
 		density = .004
 	var weight := 1.-exp(-dt*1.6)
 	# Cut exposure as the bright scattering layer builds over the Metroplex.
-	env.tonemap_exposure = lerpf(env.tonemap_exposure,.21 if current=="metro" else .74,weight)
+	env.tonemap_exposure = lerpf(env.tonemap_exposure,.36 if current=="metro" else .74,weight)
 	env.fog_light_color = env.fog_light_color.lerp(haze,weight)
 	env.volumetric_fog_albedo = env.volumetric_fog_albedo.lerp(haze,weight)
-	env.volumetric_fog_density = lerpf(env.volumetric_fog_density,density*(.085 if current=="metro" else .26),weight)
+	env.volumetric_fog_density = lerpf(env.volumetric_fog_density,density*(.085 if current=="metro" else .18),weight)
 	env.fog_density = lerpf(env.fog_density,density,weight)
-	env.fog_aerial_perspective = .48
+	# Scatter the same green haze across the skydome below the horizon.
+	env.fog_sky_affect = lerpf(env.fog_sky_affect,.72 if current=="metro" else .08,weight)
+	env.fog_aerial_perspective = .30 if current=="metro" else .67
 	world.daylight.sky.ground_color = world.daylight.sky.ground_color.lerp(haze,weight)
 	world.daylight.sky.atm_horizon_light_tint = world.daylight.sky.atm_horizon_light_tint.lerp(haze,weight)
 	motes.global_position = at+Vector3.UP*3

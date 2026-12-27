@@ -1,5 +1,7 @@
 # Fallout: Lone Star resource index
 
+[Private beta build and smoke checks](tools/beta/README.md) · [Player controls](tools/beta/START-HERE.txt)
+
 World map gates use [the archive handoff](docs/assets/reference_archive/HANDOFF.md) and follow [the world bible](docs/WORLD_BIBLE.md), [location plan](docs/WORLD_LOCATIONS_AND_MAP_MASTERPLAN.md) and [progress](WORLD_BUILD_PROGRESS.md). Run `python tools/sync_world_archive.py` to refresh optional archive slots.
 
 [Garden settings and persistence](docs/GARDEN.md) · [Interior shells](docs/GARDEN_ROOMS.md) · [World asset staging](docs/WORLD_ASSET_INTAKE.md) · [Terrain survey](docs/TEXAS.md)
@@ -10,7 +12,7 @@ Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) an
 | Engine settings and startup | `src/project.godot`, `src/main.tscn` |
 | Metric layout and landmarks | `content/zones/roundhouse_greybox.json` |
 | Regional atlas, Census places and relief | `docs/TEXAS.md`, `tools/texas.py`, `src/world/texas_map.gd` |
-| Riverbanks, dry grass, distant ranges and CC0 materials | `src/world/woodland.gd`, `src/world/horizon.gd`, `src/world/materials/README.md` |
+| Riverbanks, dry grass, distant ranges and CC0 materials | `src/world/woodland.gd`, `src/world/relief.gd`, `src/world/materials/README.md` |
 | Temple rail junction and elevation | `tools/texas_rail.py`, `src/world/railway.gd`, `src/world/relief.gd`, `tools/texas_landmarks.tsv` |
 | Highway, streaming and road exclusions | `content/zones/i35_corridor.json`, `src/world/corridor.gd`, `src/world/highway.gd`, `src/world/caliche.gd`, `src/world/landmarks.gd`, `src/world/escarpments.gd` |
 | Meshes, collisions and lighting | `src/runtime_loader.gd` |
@@ -42,3 +44,5 @@ Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) an
 | Persistence and content schema | `src/gameplay/persistence.gd`, `src/core/save_manager.gd`, `tools/schemas/save_state.v1.schema.json` |
 | Sound triggers and exit preview | `src/gameplay/audio_hooks.gd`, `content/audio/sfx_manifest.json`, `content/zones/i20_corridor.json` |
 | Live three-lane map | `src/gameplay/yard_map.gd`, `artifacts/yard/defense_map.png`, `src/tests/defense_checks.gd` |
+
+[City footprints, Census sources, atlas and aerial capture](docs/CITY_SURVEY.md)

@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lone Star · Urban survey</title>
+<style>
+*{box-sizing:border-box}body{background:#141d20;color:#ffecd1;margin:0;font:15px system-ui,sans-serif}
+main{max-width:1500px;margin:auto;padding:24px 3vw 18px}
+header,nav,footer,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:10px 23px}
+header,footer{justify-content:space-between}header{border-bottom:1px solid #536058;padding-bottom:16px}
+h1{margin:5px 0 0;letter-spacing:-1px;font-family:Georgia,serif;font-size:clamp(25px,4vw,43px);font-weight:normal}
+small,nav,footer,b{font: bold 12px monospace;text-transform:uppercase;letter-spacing:1.5px;color:#ffbc6f}
+#counts{line-height:1.9;text-align:right;color:#cfdbd3}
+button{padding:10px 3px;cursor:pointer;border:0;background:none;color:#ddd4be;font:600 15px system-ui}
+button[aria-current=true],button:hover{color:#ffbf6c;box-shadow:inset 0 -2px}
+nav{padding:6px 0}nav span{margin-left:auto}nav span button{padding:7px 13px;font-size:18px}
+canvas{display:block;background:#0b1316;cursor:grab;width:100%;height:clamp(400px,65vh,1000px);touch-action:none}
+.legend{padding:16px 0;border-bottom:1px solid #536058;font-size:14px}
+input{accent-color:#e79949;margin:0 7px 0 0}label{cursor:pointer}
+i{display:inline-block;background:var(--c);width:10px;height:10px;margin-right:7px}
+footer{color:#b6c0b7;letter-spacing:.2px;text-transform:none;line-height:1.5;padding-top:13px;font-weight:normal}
+@media(max-width:700px){main{padding:14px}nav{gap:6px 12px}nav span{margin-left:0}#counts{text-align:left}button{font-size:13px}canvas{height:56vh}}
+</style>
+<main>
+<header><div><small>LONE STAR &nbsp; / &nbsp; URBAN SURVEY</small><h1></h1></div><div id="counts"></div></header>
+<nav><button data-city="dfw">Dallas–Fort Worth</button><button data-city="austin">New Austin</button><button data-city="waco">Waco</button><button data-city="antone">San Antone</button><span><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">+</button></span></nav>
+<canvas aria-label="Pan and zoom the in-game building plan"></canvas>
+<div class="legend"><label><input id="roads" type="checkbox" checked><i style="--c:#fac887"></i>Census roads</label><label><input id="edges" type="checkbox" checked>Block-group edges</label><label><input id="ruins" type="checkbox" checked><i style="--c:#d48765"></i>Ruins</label><label><input id="shells" type="checkbox" checked><i style="--c:#eae3c7"></i>Standing</label><label><input id="hot" type="checkbox" checked><i style="--c:#99f58b"></i>DFW fallout</label><label><input id="poi" type="checkbox" checked>Landmarks</label></div>
+<footer><span>Godot site plan · Drag to pan, scroll or tap + to zoom. Scale in game metres.</span><span>US Census TIGER/Line 2025 · 2018 block groups · Fictional buildings and impacts</span></footer>
+</main>
+<script>
+const data=ATLAS_DATA,cv=document.querySelector('canvas'),c=cv.getContext('2d'),el=id=>document.getElementById(id)
+let id='dfw',z=1,dx=0,dy=0,width,height,pan
+function show(name){
+ id=name
+ for(const b of document.querySelectorAll('[data-city]')){
+ b.setAttribute('aria-current',b.dataset.city==id)
+ if(b.dataset.city==id)document.querySelector('h1').textContent=b.textContent}
+ let a=data[id],num=a.buildings.length
+ el('counts').innerHTML='<b>'+num.toLocaleString('en')+' sites &nbsp; / &nbsp; '+a.impacts.length+' impact bowls</b><br>'+(.001*a.extent[2]).toFixed(2)+' × '+(.001*a.extent[3]).toFixed(2)+' km &nbsp; · &nbsp; '+a.buildings.filter(b=>b[5]).length.toLocaleString('en')+' ruined (70%)'
+ el('hot').parentNode.hidden=id!='dfw'
+ z=1;dx=dy=0;draw()
+}
+function draw(){
+ let a=data[id], [x,y,w,h]=a.extent
+ width=cv.clientWidth;height=cv.clientHeight
+ const dpi=Math.min(devicePixelRatio,2)
+ cv.width=width*dpi;cv.height=height*dpi
+ c.scale(dpi,dpi)
+ let s=Math.min((width-18)/w,(height-20)/h)*z
+ let ox=width/2+dx-(x+w/2)*s,oy=height/2+dy-(y+h/2)*s
+ c.save();c.translate(ox,oy);c.scale(s,s)
+ c.fillStyle='#182427';c.fillRect(-10000,-10000,20000,20000)
+ if(id=='dfw'&&el('hot').checked)for(let [u,v,r] of a.impacts){
+ let g=c.createRadialGradient(u,v,0,u,v,r+530)
+ g.addColorStop(0,'#95ff6f77');g.addColorStop(.81,'#70d04522');g.addColorStop(1,'#66cc4400')
+ c.fillStyle=g;c.fillRect(u-r-530,v-r-530,2*r+1060,2*r+1060)}
+ c.lineJoin='round'
+ for(let layer of ['edges','roads']){
+ if(!el(layer).checked)continue
+ c.beginPath()
+ for(let r of a[layer]){
+ c.moveTo(r[0],r[1]);for(let k=2;k<r.length;k+=2)c.lineTo(r[k],r[k+1])}
+ c.strokeStyle=layer=='roads'?'#fac887':'#809297a8';c.lineWidth=layer=='roads'?Math.max(1/s,4):Math.max(.5/s,1.8);c.stroke()}
+ for(let [u,v,b,d,t,r,hazard] of a.buildings){
+ if(!el(r?'ruins':'shells').checked)continue
+ c.save();c.translate(u,v);c.rotate(t*Math.PI/180)
+ c.fillStyle=hazard&&el('hot').checked?(r?'#79cb6b':'#c3ff9a'):(r?'#d48765':'#eae3c7')
+ if(r){c.fillRect(-b/2,-d/2,b,.32*d);c.fillRect(-b/2,-d/2,.28*b,d)}
+ else c.fillRect(-b/2,-d/2,b,d)
+ c.restore()}
+ for(let [u,v,r] of a.impacts){
+ c.beginPath();c.arc(u,v,r,0,Math.PI*2);c.fillStyle='#0b1010e5';c.fill()
+ c.strokeStyle=(id=='dfw'&&el('hot').checked)?'#b3ff72':'#ff8a54';c.lineWidth=4;c.stroke()
+ c.beginPath();c.arc(u,v,.22*r,0,Math.PI*2);c.fillStyle=c.strokeStyle;c.fill()}
+ c.restore()
+ if(el('poi').checked)for(let [name,[u,v]] of Object.entries(a.markers)){
+ let px=u*s+ox,py=v*s+oy
+ if(px<0||py<0||px>width||py>height)continue
+ c.font='bold 13px sans-serif';let m=c.measureText(name).width
+ let lx=Math.max(6,Math.min(width-m-18,px+11)),ly=py-30
+ if(name.includes('Carswell')||name.includes('Mission'))ly=py+10
+ if(ly<0)ly=py+5
+ c.fillStyle='#0a1013ed';c.fillRect(lx,ly,m+14,22)
+ c.fillStyle='#fff0cb';c.fillText(name,lx+7,ly+15)
+ c.beginPath();c.arc(px,py,5,0,2*Math.PI);c.fill();c.strokeStyle='#151616';c.lineWidth=2;c.stroke()}
+ let metres=z<2?250:50
+ c.fillStyle='#0a1013e5';c.fillRect(8,height-41,metres*s+22,33);c.fillStyle='#fcdfb1';c.fillRect(18,height-17,metres*s,2);c.font='bold 11px monospace';c.fillText(metres+' m',18,height-23)
+}
+function zoom(f,x=0,y=0){const old=z;z=Math.min(10,Math.max(1,z*f));dx=x+(dx-x)*z/old;dy=y+(dy-y)*z/old;if(z===1)dx=dy=0;draw()}
+cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?.83:1.2,e.offsetX-width/2,e.offsetY-height/2)}
+cv.onpointerdown=e=>{pan=[e.clientX-dx,e.clientY-dy];cv.setPointerCapture(e.pointerId)}
+cv.onpointermove=e=>{if(pan){dx=e.clientX-pan[0];dy=e.clientY-pan[1];draw()}}
+cv.onlostpointercapture=()=>pan=null
+el('fit').onclick=()=>show(id);el('plus').onclick=()=>zoom(1.55);el('minus').onclick=()=>zoom(.65)
+for(const b of document.querySelectorAll('[data-city]'))b.onclick=()=>show(b.dataset.city)
+for(const box of document.querySelectorAll('input'))box.onchange=draw
+window.onresize=draw
+show(Object.hasOwn(data,location.hash.slice(1))?location.hash.slice(1):'dfw')
+</script></html>

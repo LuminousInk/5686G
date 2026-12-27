@@ -106,8 +106,18 @@ def check(exe, data, group, manifest):
         model.write_bytes(data)
         (project / "project.godot").write_text("config_version=5\n")
         # Godot resolves even the fallback dressing preloads at parse time.
-        for path in ("world/asset_tag_resolver.gd", "world/comanche.gd", "world/static_batch.gd",
+        for path in ("world/asset_tag_resolver.gd", "world/comanche.gd", "world/civic.gd",
+                     "rendering/materials/concrete_color.png", "rendering/materials/brick_color.png", "world/static_batch.gd",
                      "rendering/materials/iron_color.png", "rendering/materials/iron_normal.png"):
+            (project / path).parent.mkdir(exist_ok=True, parents=True)
+            shutil.copy(SRC / path, project / path)
+        for filename in ("capitol.gd", "mission.gd", "metroplex.gd", "paseo.gd", "occupation.gd",
+                         "frontage.gd", "acequia.gdshader", "patina.gdshader"):
+            target = project / "world/cities" / filename
+            target.parent.mkdir(exist_ok=True, parents=True)
+            shutil.copy(SRC / "world/cities" / filename, target)
+        for path in ("world/woodland.gd", "world/brush_mask.gd", "world/scrub.gdshader", "world/materials/rock023_nrm_rgh.webp", "rendering/materials/concrete_normal.png",
+                     "rendering/materials/brick_normal.png"):
             (project / path).parent.mkdir(exist_ok=True, parents=True)
             shutil.copy(SRC / path, project / path)
         shutil.copy(ROOT / "tools/check_world_model.gd", project)

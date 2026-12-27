@@ -12,6 +12,14 @@
   },
   "ready": [],
   "slots": {
+    "landmark/city_shell": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/city_shell.glb"
+    },
+    "landmark/city_ruin": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/city_ruin.glb"
+    },
     "ember": {
       "kind": "weapon",
       "mesh_path": "res://archive/weapon/ember.glb"

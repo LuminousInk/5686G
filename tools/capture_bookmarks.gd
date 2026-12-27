@@ -3,7 +3,6 @@ extends SceneTree
 const SHOTS = preload("res://rendering/bookmarks.gd").SHOTS
 var folder := OS.get_environment("QA_DIR")
 
-
 func _initialize() -> void:
 	capture.call_deferred()
 
@@ -15,8 +14,7 @@ func capture() -> void:
 		return
 	var zone := (load("res://main.tscn") as PackedScene).instantiate()
 	root.add_child(zone)
-	# Reproducible rendering independent of a local Settings preference.
-	zone.garden.apply_quality(true)
+	zone.garden.apply_quality(OS.get_environment("CITY_PRINT")!="1")
 	print("Forward+ scale ",root.scaling_3d_scale," FSR2 ",root.scaling_3d_mode==Viewport.SCALING_3D_MODE_FSR2)
 	zone.get_node("Player").process_mode = Node.PROCESS_MODE_DISABLED
 	# Input uses PROCESS_MODE_ALWAYS so pausing the controller alone still brakes the car.
@@ -36,6 +34,7 @@ func capture() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.has("world"):
 		var success: bool = await corridor_views(zone,camera)
+		await process_frame
 		quit(0 if success else 1)
 		return
 	var rig = zone.lighting
@@ -138,6 +137,8 @@ func capture() -> void:
 			push_error("Highway camera did not capture the moving vehicle")
 			quit(1)
 			return
+	# Let the renderer release frame_post_draw before tearing down world resources.
+	await process_frame
 	quit(0)
 
 
@@ -158,7 +159,7 @@ func scene_counts(zone: Node) -> Dictionary:
 func save_frame(id: String,bounds: Dictionary) -> bool:
 	var image := root.get_texture().get_image()
 	var path := folder.path_join(id + ".png")
-	if image == null or image.get_size() != Vector2i(1280,720) or image.save_png(path) != OK:
+	if image == null or image.get_size() != (Vector2i(1920,1080) if OS.get_environment("CITY_PRINT")=="1" else Vector2i(1280,720)) or image.save_png(path) != OK:
 		push_error("Invalid capture " + path)
 		return false
 	var check := Image.load_from_file(path)
@@ -201,10 +202,21 @@ func corridor_views(zone: Node, camera: Camera3D) -> bool:
 		"skyline_approach":[road.at_north(13710)+Vector3.UP*9,road.at_north(14000)+Vector3.UP*32,54],
 		"biome_contrast":[bank,Vector3(x-140,waco.y+2,world.relief.channel(x-140,waco)),44],
 	}
-	for pose in [["nukees",Vector3(-9,56,74),Vector3(78,2,-10)],
-			["dealey",Vector3(1,74,135),Vector3(74,34,-27)]]:
+	for pose in [["nukees",Vector3(-9,56,74),Vector3(78,2,-10)]]:
 		var base: Vector3 = world.sectors.location(pose[0],[0,0,0])-world.position
 		views[pose[0]] = [base+pose[1],base+pose[2],51]
+	for shot in [["capitol",[-55,0,-87],Vector3(5,3.2,67),Vector3.UP*15,42],
+			["mission",[53,0,-42],Vector3(-3,3.2,36),Vector3(3,9,0),49],
+			["stockyards",[-5,8.8,35],Vector3(3,-6,25),Vector3(0,-2,0),45],
+			["dealey",[90,82,-24],Vector3(71,1,-74),Vector3(0,-17,0),51]]:
+		var base: Vector3 = world.sectors.location(shot[0],shot[1])-world.position
+		views[shot[0]] = [base+shot[2],base+shot[3],shot[4]]
+	var bed: Vector3 = world.sectors.location("river_walk",[-51,0,-37])-world.position
+	views.walk = [bed+Vector3(-2.7,1.98,40),bed+Vector3(2.4,2.8,22),65]
+	var a: Vector3 = world.sectors.location("capitol",[-55,0,-87])-world.position
+	views.entry = [a+Vector3(1.,1.65,22.),a+Vector3(0,4.1,7),62]
+	var c: Vector3 = world.sectors.location("mission",[53,0,-42])-world.position
+	views.chapel = [c+Vector3(-3.2,1.65,14.),c+Vector3(0,4.4,4),60]
 	var selected := OS.get_environment("WORLD_VIEW")
 	var plaza: Vector3 = world.sectors.location("nukees",[0,0,0])-world.position
 	views.rocket = [plaza+Vector3(10,5,-15),plaza+Vector3(26,5.25,-45),53]
@@ -232,7 +244,7 @@ func corridor_views(zone: Node, camera: Camera3D) -> bool:
 			return false
 		game.yard.remove_piece(gate)
 	for id in views:
-		if selected != "" and selected != id:
+		if selected != "" and not id in selected.split(","):
 			continue
 		var view: Array = views[id]
 		camera.fov = view[2]
@@ -242,14 +254,21 @@ func corridor_views(zone: Node, camera: Camera3D) -> bool:
 		world.refresh(camera.position)
 		world.director.update(camera.position,5)
 		RenderingServer.render_loop_enabled = false
-		for tick in 750:
-			if world.sectors.jobs.is_empty() and world.sectors.building.is_empty():
-				var plant_node := zone.find_child("RefinerySkyline",true,false)
-				if not plant_node or not plant_node.is_processing():
-					break
-			await process_frame
+		for tick in 10000:
+			if not world.cities.busy() and world.sectors.jobs.is_empty() and world.sectors.building.is_empty():
+				break
+			world.cities._process(.016)
+			world.sectors._process(.016)
+			OS.delay_msec(1)
+		# Publish the refinery's queued batches without rendering hundreds of hidden frames.
+		var plant_node := zone.find_child("RefinerySkyline",true,false)
+		for tick in 6000:
+			if not plant_node or not plant_node.is_processing():
+				break
+			plant_node.call("_process",.016)
+			OS.delay_msec(1)
 		RenderingServer.render_loop_enabled = true
-		if world.sectors.failed or not world.sectors.building.is_empty() or not world.sectors.jobs.is_empty():
+		if (plant_node and plant_node.is_processing()) or world.sectors.failed or world.cities.busy() or not world.sectors.building.is_empty() or not world.sectors.jobs.is_empty():
 			push_error("Unsettled sector "+id)
 			return false
 		print("Settling ",id)
@@ -258,6 +277,10 @@ func corridor_views(zone: Node, camera: Camera3D) -> bool:
 		await RenderingServer.frame_post_draw
 		if not save_frame(id,scene_counts(zone)):
 			return false
+		if OS.get_environment("TRAILER_DIR")!="" and id in ["river_bridge","walk","capitol","mission","stockyards","dealey","rocket","paluxy","poseidon","relief"]:
+			var tracker = load(get_script().resource_path.get_base_dir().path_join("trailer_track.gd"))
+			if not await tracker.track(camera,id,world.position+view[1]):
+				return false
 	if OS.get_environment("V0_RELAY")=="1" and selected in ["","relay_intake"]:
 		if selected == "relay_intake":
 			camera.position = world.position+bank

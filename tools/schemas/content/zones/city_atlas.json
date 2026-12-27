@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["dfw","austin","waco","antone"],
+  "propertyNames": {"enum":["dfw","austin","waco","antone"]},
+  "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["roads","edges","sites","impacts"],
+    "properties": {
+      "roads": {"$ref":"#/$defs/lines"},
+      "edges": {"$ref":"#/$defs/lines"},
+      "sites": {"type":"array","minItems":700,"items":{"$ref":"#/$defs/triple"}},
+      "impacts": {"type":"array","minItems":3,"items":{"$ref":"#/$defs/triple"}}
+    }
+  },
+  "$defs": {
+    "lines": {"type":"array","minItems":1,"items":{"type":"array","minItems":4,"items":{"type":"integer"}}},
+    "triple": {"type":"array","minItems":3,"maxItems":3,"items":{"type":"integer"}}
+  }
+}

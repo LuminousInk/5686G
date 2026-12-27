@@ -6,6 +6,7 @@ var atlas := preload("res://world/texas_map.gd").new()
 var encounters := preload("res://world/encounter_director.gd").new()
 var resolver
 var director := preload("res://world/biome_director.gd").new()
+var cities := preload("res://world/cities/districts.gd").new()
 var sectors := preload("res://world/corridor_streamer.gd").new()
 var game
 var relief
@@ -45,6 +46,8 @@ func _ready() -> void:
 		road.build(plan[id],16 if id=="i35" else 10,relief)
 		add_child(road)
 		roads.append(road)
+	add_child(cities)
+	cities.setup(self)
 	game.progress.corridor_seed = randi() & 0x7fffffff
 	add_child(encounters)
 	encounters.setup(self)
@@ -95,25 +98,25 @@ func sky_outside(outside: bool) -> void:
 		daylight.tod.game_time_enabled = false
 		daylight.tod.month = 10
 		daylight.tod.day = 14
-		daylight.current_time = 15.9
+		daylight.current_time = 16.62
 
 		# Use only Environment fog. The additional Sky3D screen pass veils the ridges.
 		daylight.fog_enabled = false
-		daylight.sky.atm_day_tint = Color("acc9f5")
+		daylight.sky.atm_day_tint = Color("d0d6d3")
 		daylight.sky.ground_color = Color("d2bd9f")
-		daylight.sky.atm_horizon_light_tint = Color("bad5f2")
+		daylight.sky.atm_horizon_light_tint = Color("f3cda9")
 		daylight.sky.atm_sun_mie_intensity = .28
 		daylight.sky.atm_sun_intensity = 29.
 		daylight.sky.cirrus_coverage = .28
-		daylight.skydome_energy = 1.45
+		daylight.skydome_energy = 1.16
 		daylight.environment.adjustment_enabled = true
 		daylight.environment.adjustment_contrast = 1.11
-		daylight.environment.adjustment_saturation = 1.08
+		daylight.environment.adjustment_saturation = .87
 		daylight.sky_contribution = .24
 		daylight.cloud_intensity = .19
 		daylight.sun.directional_shadow_max_distance = 235
 		daylight.sun_energy = 2.85
-		daylight.ambient_energy = .66
+		daylight.ambient_energy = .83
 		daylight.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 		daylight.environment.ambient_light_color = Color("e2e4ff")
 		daylight.environment.ambient_light_sky_contribution = .33
@@ -134,6 +137,7 @@ func sky_outside(outside: bool) -> void:
 
 func refresh(at: Vector3) -> void:
 	sectors.request(at)
+	cities.request(at)
 	if not active:
 		if absf(at.x)<42 and absf(at.z)<48:
 			return

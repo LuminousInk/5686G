@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Civic = preload("res://world/civic.gd")
+
 var slots: Dictionary
 var references: Dictionary
 var sequence := 0
@@ -85,6 +87,24 @@ func create(item: Dictionary) -> Node3D:
 	body.set_meta("label",data.label)
 	if path=="" and item.asset_tag in ["landmark.red_rocket","vehicle.comanche_buggy","landmark.chop_shop"]:
 		preload("res://world/comanche.gd").new().dress(body,item.asset_tag)
+	elif path=="" and Civic.supports(item.asset_tag.get_slice(".",1)):
+		var kit = item.get("prepared_civic")
+		var kind: String = item.asset_tag.get_slice(".",1)
+		if not kit:
+			kit = Civic.new()
+			kit.prepare(item.id,kind,size,data.label)
+		kit.publish(visual,kind,size)
+		if item.asset_tag=="landmark.capitol_dome":
+			size.y += 4.15
+		if item.asset_tag=="landmark.mission_facade":
+			size.y = 10.
+		if item.asset_tag.ends_with("_shop"):
+			var canopy := CollisionShape3D.new()
+			var roof := BoxShape3D.new()
+			roof.size = Vector3(31,.25,20)
+			canopy.shape = roof
+			canopy.position = Vector3(0,8,10)
+			body.add_child(canopy)
 	elif path=="":
 		var mesh := MeshInstance3D.new()
 		if not meshes.has(size):

@@ -44,6 +44,8 @@ func _initialize() -> void:
 				code = "B1F64CF85C"
 			extra[name.replace("/",".")] = code
 	extra.merge(preload("res://world/paluxy.gd").SOURCES)
+	for tag in preload("res://world/cities/plan.gd").SLOTS:
+		extra[tag] = ""
 	extra["prop.boxcar_gate"] = ""
 	for key in extra:
 		var item: Dictionary = resolver.spec(key,Vector3.ONE,Color.WHITE,key)

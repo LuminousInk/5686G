@@ -31,11 +31,14 @@ log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 # Allow a cold Mesa shader cache to populate once, then reuse the device.
 render() {
-    timeout "${QA_TIMEOUT:-4800s}" "${display[@]}" godot --path src --resolution 1280x720 --audio-driver Dummy \
+    local timing=()
+    # Advance particles and water on a fixed clock even on slow software Vulkan.
+    if [[ ${1:-} == world ]]; then timing=(--fixed-fps 30); fi
+    timeout "${QA_TIMEOUT:-14400s}" "${display[@]}" godot "${timing[@]}" --path src --resolution 1280x720 --audio-driver Dummy \
     --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- "$@" 2>&1 | tee -a "$log"
 }
 if [[ ${1:-} == world && ${ISOLATE_VIEWS:-0} == 1 ]]; then
-    views=(highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket poseidon paluxy relief boxcar_gate)
+    views=(highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket poseidon paluxy relief boxcar_gate capitol mission stockyards walk entry chapel)
     if [[ ${V0_RELAY:-0} == 1 ]]; then views=(relay_intake "${views[@]}"); fi
     for view in "${views[@]}"; do
         echo "Starting $view"
@@ -50,7 +53,7 @@ fi
 if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
 grep -qi llvmpipe "$log"
 if [[ ${1:-} == world ]]; then
-    for shot in highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket poseidon paluxy relief boxcar_gate; do
+    for shot in highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket poseidon paluxy relief boxcar_gate capitol mission stockyards walk entry chapel; do
         grep -Fq "$shot.png mean=" "$log"
         test -s "$QA_DIR/$shot.png"
     done

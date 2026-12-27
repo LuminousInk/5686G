@@ -1,0 +1,103 @@
+extends RefCounted
+
+const Plan = preload("res://world/cities/plan.gd")
+static var texture: ImageTexture
+
+
+# Each city has a quadrant. Main roads cover 5 texels, inferred edges one.
+static func raster(urban: Dictionary) -> ImageTexture:
+	if texture:
+		return texture
+	var atlas := Image.create(2048,2048,false,Image.FORMAT_R8)
+	var index := 0
+	for id in Plan.AREAS:
+		var zone: Rect2 = Plan.AREAS[id]
+		var origin := Vector2(index%2,index/2)*1024.+Vector2.ONE*3
+		for kind in ["edges","roads"]:
+			var radius := 2 if kind=="roads" else 0
+			var shade := Color.WHITE if radius else Color(.56,0,0)
+			for row in urban[id][kind]:
+				var prev := Vector2.ZERO
+				for i in range(0,row.size(),2):
+					var uv := (Vector2(row[i],row[i+1])-zone.position)/zone.size
+					var point := origin+uv*1017.
+					if i>0:
+						var steps := maxi(1,ceili(prev.distance_to(point)))
+						for k in steps+1:
+							var p := Vector2i(prev.lerp(point,float(k)/steps))
+							if radius:
+								atlas.fill_rect(Rect2i(p-Vector2i(2,2),Vector2i(5,5)),shade)
+							else:
+								atlas.set_pixelv(p,shade)
+					prev = point
+		index += 1
+	atlas.generate_mipmaps()
+	texture = ImageTexture.create_from_image(atlas)
+	return texture
+
+
+static func streets(urban: Dictionary) -> String:
+	var index := 0
+	var code := ""
+	for id in Plan.AREAS:
+		var r: Rect2 = Plan.AREAS[id]
+		var mask := ""
+		for hit in urban[id].impacts:
+			mask += """
+			distance_m = length(pos-vec2(%f,%f));
+			blast = min(blast,distance_m/%f);
+			fallout = min(fallout,distance_m-%f);
+			"""%[hit[0],hit[1],hit[2],hit[2]]
+		code += """
+		{
+			vec2 q = (pos-vec2(%f,%f))/vec2(%f,%f);
+			if (min(q.x,q.y)>=0. && max(q.x,q.y)<=1.) {
+				float distance_m,blast=100.,fallout=5000.;
+				%s
+				vec2 street_uv = (q*1017.+vec2(%f,%f))/2048.;
+				float road = textureLod(city_grid,street_uv,0.).r;
+				float verge = smoothstep(.025,.58,road);
+				vec2 metres = min(q,1.-q)*vec2(%f,%f);
+				float fade = smoothstep(22.,112.,min(metres.x,metres.y)+115.*(strata_mask-.5));
+				vec3 pavement = vec3(.043,.039,.033)*(.6+grit.g+seams*.3);
+				ALBEDO = mix(ALBEDO,pavement,verge*fade);
+				float broken = 1.-smoothstep(.73,1.58,blast+grit.g*.26);
+				ALBEDO *= mix(1.,.115+.27*grit.r,broken);
+				float pit = blast+(seams-.5)*.31;
+				float hot = (1.-smoothstep(.07,.68,pit))*.52;
+				hot += (1.-smoothstep(.0,.16,abs(pit-.82)))*(.07+.51*scorch);
+				float density = smoothstep(.0,240.,min(metres.x,metres.y)+(basin-.5)*460.);
+				float storm = %f*(1.-smoothstep(395.,645.,fallout+360.*(strata_mask-.5)))*density;
+				storm *= smoothstep(.17,.61,basin*.51+seams*.26+strata_mask*.31);
+				ALBEDO *= mix(vec3(1.),vec3(.25,.91,.18),storm*fade);
+				EMISSION += mix(vec3(.18,.041,.006),vec3(.16,1.,.019),%f)
+					*(hot*.61+storm*(.011+.061*seams)*(1.-.7*verge)*fade);
+			}
+		}
+		"""%[r.position.x,r.position.y,r.size.x,r.size.y,mask,
+			index%2*1024+3.5,index/2*1024+3.5,r.size.x,r.size.y,float(id=="dfw"),float(id=="dfw")]
+		index += 1
+	# Faded paving, alternating stretcher bond and spalled expansion joints.
+	code += """
+		vec2 congress = pos-vec2(8.,3289.);
+		vec2 patio = pos-vec2(-771.,7517.);
+		vec2 exchange = pos-vec2(-2614.,-5923.);
+		float court = max(1.-smoothstep(3.8,4.5,abs(congress.x)),1.-smoothstep(16.,17.,congress.y));
+		court *= 1.-smoothstep(.97,1.06,max(abs(congress.x)*.033,abs(congress.y-11.)*.026));
+		float plaza = 1.-smoothstep(.95,1.02,max(abs(patio.x)/16.,abs(patio.y-19.)/23.));
+		float cattle = 1.-smoothstep(.95,1.02,max(abs(exchange.x)/14.,abs(exchange.y+18.)/61.));
+		float paving = max(max(court,plaza),cattle);
+		if(paving>0.){
+			vec2 tile = pos*mix(vec2(.64),vec2(2.8,5.6),cattle);
+			tile.x+=.5*mod(floor(tile.y),2.);
+			float wear = tx_hash(floor(tile));
+			float edge = max(abs(fract(tile.x)-.5),abs(fract(tile.y)-.5));
+			float joint = smoothstep(.46,.5,edge)*(1.-smoothstep(.05,.42,length(fwidth(tile))));
+			vec3 lime = mix(vec3(.24,.185,.125),vec3(.20,.077,.039),cattle);
+			vec3 surface = lime*(.51+.43*wear+.81*grit.r)*(1.-joint*.72);
+			float lost = smoothstep(.36,.68,wear*.3+seams*.54+grit.g*.6);
+			ALBEDO = mix(ALBEDO,surface,paving*(1.-lost*.64));
+			EMISSION *= 1.-paving*.9;
+		}
+	"""
+	return code

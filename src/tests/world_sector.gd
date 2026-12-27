@@ -26,6 +26,10 @@ static func tour(world, route: Dictionary, required: Array) -> bool:
 			var key: String = item.get_meta("asset_tag")
 			seen[key] = seen.get(key,0)+1
 			var path: String = item.get_meta("resolved_path")
+			if path=="" and key in ["landmark.capitol_dome","landmark.bell_tower","prop.neon_sign","landmark.shattered_crown"]:
+				var group = item.get_node_or_null("VisualRoot/Masonry")
+				ok = ok and group is MultiMeshInstance3D and group.multimesh.instance_count>0
+				ok = ok and not item.find_children("*","CollisionShape3D",false,false).is_empty()
 			ok = ok and item.has_meta("ls_tag") and item.has_meta("provider_id")
 			ok = ok and item.get_node("VisualRoot").get_child_count()>0
 			ok = ok and ((path=="" and item.get_meta("placeholder_pending")) or ResourceLoader.exists(path))

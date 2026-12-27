@@ -113,6 +113,7 @@ func run() -> void:
 	var w = game.corridor
 	preload("res://tests/world_sector.gd").backbone(w,check)
 	await preload("res://tests/world_sector.gd").regions(w,check)
+	check(await preload("res://tests/city_tour.gd").run(w),"City tour | stream four districts, collision, bindings, 70 percent ruins and unload")
 	check(await preload("res://tests/world_sector.gd").travel(w),"W6 | discover, restore, travel with buggy and encounter a Deathclaw")
 	check(await preload("res://tests/garden_checks.gd").run(game),"Garden | sector mutations, interior GI, edge CCD and camera precision")
 	var trial = scene.instantiate()
