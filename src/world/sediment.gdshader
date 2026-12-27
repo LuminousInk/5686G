@@ -3,6 +3,12 @@ render_mode cull_disabled;
 uniform sampler2D escarpment : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D relief : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D ferric : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D rock_face_03 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rock_face_03_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D sandstone_cracks : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D sandstone_cracks_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D dry_riverbed_rock : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D dry_riverbed_rock_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 varying vec3 at;
 varying vec3 face;
 void vertex(){
@@ -41,5 +47,37 @@ void fragment(){
 	SPECULAR = .19;
 	vec2 grain = texture(relief,plane).rg-.5;
 	vec3 flake = tri.x*vec3(0.,grain.y,grain.x)+tri.y*vec3(grain.x,0.,grain.y)+tri.z*vec3(grain,0.);
+	// Recesses erode faster than caprock. Project onto all three planes
+	// rather than stretching the cap pattern down the walls of a cut.
+	float seen = smoothstep(158.,231.,max(abs(at.x),abs(at.z)))*(1.-smoothstep(111.,405.,length(VERTEX)));
+	if(seen>.0) {
+		vec3 pinch = at*vec3(.168,.247,.168)+vec3(.53,.18,.27)*mottling*.28;
+		vec4 ledge_x = texture(rock_face_03,pinch.zy);
+		vec4 ledge_z = texture(rock_face_03,pinch.xy);
+		vec4 lid = texture(sandstone_cracks,pinch.xz*1.87);
+		vec4 strata = texture(dry_riverbed_rock,vec2(crack_plane.x*.18,height*.21));
+		vec4 grain_x = texture(rock_face_03_n,pinch.zy);
+		vec4 grain_z = texture(rock_face_03_n,pinch.xy);
+		vec4 grain_y = texture(sandstone_cracks_n,pinch.xz*1.87);
+		vec4 fissures = texture(dry_riverbed_rock_n,vec2(crack_plane.x*.18,height*.21));
+		vec4 ledge = ledge_x*tri.x+ledge_z*tri.z+lid*vec4(.34,.405,.48,1.)*tri.y;
+		float incision = smoothstep(.4,.76,(1.-depth)*.38+.36*(1.-band)+.21*strata.a+.27*(1.-ledge.a));
+		incision *= 1.-top;
+		vec3 stain=mix(vec3(.9,.9,.93),vec3(1.19,.77,.68),shale*.78+(1.-shale)*.23);
+		vec3 colours = mix(ledge.rgb*.88,strata.rgb*vec3(1.19,1.04,.84),incision*.81)*stain;
+		colours *= (.57+.34*band+.28*depth+.13*mottling)*(1.-crack*.31);
+		colours *= clamp(.72+ledge.a*.51,.56,1.13)*COLOR.r;
+		ALBEDO=mix(ALBEDO,colours,.79*seen);
+		float steepness=1.-abs(face.y);
+		ROUGHNESS=mix(ROUGHNESS,mix(.91,clamp(fissures.a,.56,.92),steepness*incision),seen);
+		vec2 nx=grain_x.rg-.5;
+		vec2 ny=grain_y.rg-.537;
+		vec2 nz=grain_z.rg-.5;
+		vec2 ns=fissures.rg-.5;
+		vec3 facets=vec3(0.,nx.y,nx.x)*tri.x+vec3(ny.x,0.,ny.y)*tri.y+vec3(nz,0.)*tri.z;
+		vec3 cleft=vec3(0.,ns.y,ns.x)*tri.x+vec3(ns,0.)*tri.z;
+		flake=mix(flake,mix(facets,cleft,incision*.69)*1.57,seen);
+		AO=mix(1.,clamp(.45+.84*ledge.a-.14*incision,.24,1.),seen);
+	}
 	NORMAL = normalize(NORMAL+mat3(VIEW_MATRIX)*flake*.89);
 }

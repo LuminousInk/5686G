@@ -14,6 +14,7 @@ var queue: Array[Vector2i] = []
 var rng := RandomNumberGenerator.new()
 var patch := FastNoiseLite.new()
 var plants := Plants.new()
+var shingle := preload("res://world/shingle.gd").new()
 var groups := {}
 var faces := PackedVector3Array()
 var cache := {}
@@ -33,6 +34,7 @@ func setup(owner_world) -> void:
 
 
 func request(at: Vector3) -> void:
+	shingle.request(self,at)
 	var center := Vector2i(floori(at.x/SIZE),floori(at.z/SIZE))
 	if center==last:
 		return

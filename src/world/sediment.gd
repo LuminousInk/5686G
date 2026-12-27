@@ -13,6 +13,10 @@ static func material() -> Material:
 		surface.set_shader_parameter("escarpment",preload("res://world/materials/rock023_alb_ht.webp"))
 		surface.set_shader_parameter("relief",preload("res://world/materials/rock023_nrm_rgh.webp"))
 		surface.set_shader_parameter("ferric",preload("res://rendering/materials/soil_color.png"))
+		for layer in ["rock_face_03","sandstone_cracks","dry_riverbed_rock"]:
+			var file: String = "res://world/materials/"+layer
+			surface.set_shader_parameter(layer,load(file+"_height.webp"))
+			surface.set_shader_parameter(layer+"_n",load(file+"_normal.webp"))
 	return surface
 
 
