@@ -5,6 +5,23 @@ extends RefCounted
 const REGIONS := {
 	"iron":"Central Iron Belt","metro":"Glowing Metroplex","chalk":"Chalk Basin",
 	"blacktop":"Balcones Blacktop","hollow":"Crimson Hollow","scorch":"Brazos Scorch"}
+const Stock = preload("res://world/model_stock.gd")
+# A marker specifies a real subject in world or site coordinates. The offset
+# is relative to the subject's foot and the camera aims at the given height.
+const SIGHTS := [
+	["Brazos Boneyard  /  Ditch Dog","",80, -12.37,-14.15,.41,Vector3(1.6,2.05,2.8),41.],
+	["Brazos Boneyard  /  Randy","",33, -8.,-17.,.91,Vector3(.98,2.03,2.66),43.],
+	["Sunset Service  /  Fuel island","",50, -307.,1598.4,1.25,Vector3(-3.47,2.5,7.1),55.],
+	["Sunset Service  /  Motor yard","",46, -300.,1596.,2.8,Vector3(-15.8,5.8,14.7),54.],
+	["Sunset Service  /  Windmill","",57, -289.3,1616.3,7.2,Vector3(-9.,4.4,16.9),54.],
+	["Fort Hood  /  Recon armory","fort_hood",24, 66.,17.,1.15,Vector3(-1.7,2.12,4.52),44.],
+	["Fort Hood  /  Equipment rack","fort_hood",4, 35.,14.8,1.11,Vector3(-1.26,2.16,4.1),48.],
+	["Wattz  /  Robot detail","wattz",37, 106.,1.,1.03,Vector3(-5.35,2.44,8.2),54.],
+	["San Antone  /  Mission clinic","mission",52, 49.,-22.,1.,Vector3(3.7,2.42,6.47),49.],
+	["Nuk-ee’s  /  Motorcycles","nukees",47, 31.5,-31.,.93,Vector3(-2.84,2.24,4.1),52.],
+	["Paluxy Canyon  /  Crash site","paluxy",43, -11.,10.,1.76,Vector3(8.31,4.07,13.8),52.],
+	["Round Rock  /  Store window","mart",51, 37.,-5.1,1.15,Vector3(1.53,2.24,5.46),54.]]
+var selected := -1
 var host
 var world
 var atlas
@@ -70,6 +87,11 @@ func handle(event: InputEvent) -> bool:
 		return true
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
+			KEY_G:
+				if not Stock.ready():
+					return false
+				visit(-1 if event.shift_pressed else 1)
+				return true
 			KEY_N:
 				dragging = false
 				host.held = false
@@ -82,6 +104,7 @@ func handle(event: InputEvent) -> bool:
 				if active:
 					host.load_view(host.index,host.t)
 				else:
+					destination = "Free flight"
 					enter()
 				return true
 			KEY_R:
@@ -117,6 +140,38 @@ func handle(event: InputEvent) -> bool:
 	return false
 
 
+func visit(direction: int) -> void:
+	if selected<0 and direction<0:
+		selected = 0
+	for i: int in SIGHTS.size():
+		selected = posmod(selected+direction,SIGHTS.size())
+		var row: Array = SIGHTS[selected]
+		if not Stock.available(row[2]):
+			continue
+		enter()
+		dragging = false
+		compose(selected)
+		last = camera.position
+		host.cover()
+		return
+
+
+func compose(index: int) -> Vector3:
+	var row: Array = SIGHTS[index]
+	var target := Vector3(row[3],0.,row[4])
+	if row[1]!="":
+		target = world.sectors.location(row[1],[row[3],0.,row[4]])
+	elif index>=2:
+		target.y = floor_at(target)
+	destination = row[0]
+	camera.position = target+row[6]
+	camera.position.y = maxf(camera.position.y,floor_at(camera.position)+1.95)
+	target.y += float(row[5])
+	camera.look_at(target)
+	camera.fov = row[7]
+	return target
+
+
 func floor_at(p: Vector3) -> float:
 	return world.relief.grade(p.x-world.position.x,p.z-world.position.z)
 
@@ -148,8 +203,14 @@ func tick(delta: float) -> void:
 func draw(bottom: Vector2) -> void:
 	var position: Vector3 = camera.position
 	var region: String = REGIONS[world.director.region(position)]
-	host.text_at(Vector2(38,43),"Drag to look    Scroll to zoom    R reset    H hide    Esc exit",16,host.CREAM)
+	var hint := "Drag to look    Scroll to zoom    R reset    H hide    Esc exit"
+	if Stock.ready():
+		hint += "    G next model    Shift G previous"
+	host.text_at(Vector2(38,43),hint,16,host.CREAM)
 	host.text_at(Vector2(39,-84),"FREE FLIGHT    /    %.0f m above ground"%altitude,16,host.GOLD,bottom)
-	host.text_at(Vector2(38,-36),region,32,host.CREAM,bottom)
+	var caption := region
+	if selected>=0 and destination==SIGHTS[selected][0]:
+		caption = destination
+	host.text_at(Vector2(38,-36),caption,25,host.CREAM,bottom)
 	host.text_at(Vector2(545,-77),"WASD move     Q / E down / up     Shift fast",18,host.CREAM,bottom)
 	host.text_at(Vector2(545,-39),"N map         F return to tour",18,host.GOLD,bottom)

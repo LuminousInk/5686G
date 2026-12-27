@@ -16,8 +16,8 @@ func _initialize() -> void:
 	record.call_deferred()
 
 
-func ready_scene() -> bool:
-	camera.stage()
+func ready_scene(focus := Vector3.INF) -> bool:
+	camera.stage(focus)
 	var limit := Time.get_ticks_msec()+120000
 	while camera.busy():
 		if Time.get_ticks_msec()>limit:
@@ -66,6 +66,46 @@ func capture(key: String) -> bool:
 	return true
 
 
+# Use the title screen's G key camera markers for a pack-on / pack-off shoot.
+func collection(args: PackedStringArray) -> bool:
+	var guide := preload("res://ui/survey_flight.gd").new()
+	guide.camera = camera
+	guide.world = world
+	camera.select(world,"road")
+	var marked: Dictionary = {}
+	var indices: Array[int] = []
+	for arg: String in args.slice(1):
+		if arg.is_valid_int() and int(arg)>0 and int(arg)<=guide.SIGHTS.size():
+			indices.append(int(arg)-1)
+	for i: int in guide.SIGHTS.size():
+		if indices and i not in indices:
+			continue
+		var key := "spot%02d"%(i+1)
+		var path := output.path_join(key+"-0000.png")
+		var target := guide.compose(i)
+		var eye := camera.position
+		marked[key] = {"name":guide.destination,"region":"Local collection","fov":camera.fov,
+			"eye":[eye.x,eye.y,eye.z],"target":[target.x,target.y,target.z]}
+		if resume and FileAccess.file_exists(path):
+			continue
+		print("Stream ",guide.destination," ",eye)
+		if not await ready_scene(eye):
+			return false
+		for _warmup in 6:
+			await RenderingServer.frame_post_draw
+		if root.get_texture().get_image().save_png(path)!=OK:
+			push_error("Cannot write "+path)
+			return false
+		print("Saved ",path)
+		await process_frame
+	var meta := FileAccess.open(output.path_join("cameras.json"),FileAccess.WRITE)
+	if not meta:
+		return false
+	meta.store_line(JSON.stringify(marked,"  ",false))
+	meta.close()
+	return true
+
+
 func record() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty():
@@ -97,6 +137,12 @@ func record() -> void:
 	if not scout:
 		zone.garden.apply_quality(false)
 	await process_frame
+	if "models" in args:
+		if not await collection(args):
+			await process_frame
+			quit(1)
+			return
+		keys.clear()
 	for key in keys:
 		if not await capture(key):
 			await process_frame

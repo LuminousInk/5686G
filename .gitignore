@@ -16,3 +16,12 @@ artifacts/phase3/
 /src/archive/cc0/*
 !/src/archive/cc0/*.glb
 !/src/archive/cc0/*.glb.import
+
+# Local owner playtests. The distributable game only carries support code.
+LoneStar-Sources/
+LoneStarModels.pck
+Lone-Star-81-Downloaded-Asset-Index.*
+Lone-Star-private-intake-*.zip
+Lone-Star-supplement-*.zip
+Ditch-Dog-Independent-Source-*.zip
+Model-Credits.txt

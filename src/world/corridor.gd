@@ -28,6 +28,7 @@ var active := false
 
 func _ready() -> void:
 	game = get_parent()
+	preload("res://world/model_stock.gd").ready()
 	plan = game.data("zones/i35_corridor")
 	relief = preload("res://world/relief.gd").new(plan)
 	position = -relief.depot

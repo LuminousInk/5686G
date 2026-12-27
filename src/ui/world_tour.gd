@@ -309,4 +309,7 @@ func _draw() -> void:
 		draw_line(start,start+width,Color("776348"),3.*unit)
 		if i<=index:
 			draw_line(start,start+width*(t if i==index else 1.),GOLD,3.*unit)
-	text_at(Vector2(38,43),"Drag to look    Scroll to zoom    1–8 scenes    F free flight    N map    R reset    H hide",16,CREAM)
+	var hint := "Drag to look    Scroll to zoom    1–8 scenes    F free flight    N map    R reset    H hide"
+	if flight.Stock.ready():
+		hint += "    G models"
+	text_at(Vector2(38,43),hint,16,CREAM)

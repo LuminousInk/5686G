@@ -30,12 +30,16 @@ func location(x: float,z: float) -> Vector3:
 	return world.sectors.location(site,[x,0,z])-root.global_position
 
 
-func build(id: String,_entries: Array,corridor) -> void:
+func build(id: String,entries: Array,corridor) -> void:
 	if not SIGNS.has(id):
 		return
 	world = corridor
 	site = id
 	root = world.sectors.loaded[id]
+	if id=="nukees":
+		preload("res://world/stock_bindings.gd").islands(root,entries)
+	if preload("res://world/model_stock.gd").ready():
+		preload("res://world/field_collections.gd").new().build(self)
 	kit = preload("res://world/civic.gd").new()
 	var row: Array = SIGNS[id]
 	var at := location(row[0],row[1])

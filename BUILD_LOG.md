@@ -39,3 +39,8 @@
 - bea6f70. Added F10 telemetry, restored physical exposure and shifted poles clear of No. 6.
 - Moving dust and pale daylight. Strong ochre fades in only during 40-second storms. Captured both states.
 - Linux and Windows x64 exported. Source and Linux boot exited 0 with shutdown warnings. Windows and Arc A750 untested.
+
+## Texas terrain and flight
+- 196051b. Rebuilt the relief, watersheds, road cuts, bridge approaches, city silhouettes and salvage stops.
+- Eight in-engine routes, free flight, PNG maps and matched captures. Source and Linux export booted with exit 0.
+- Kept the baked yard seam. Shutdown allocation warning remains. Windows and Arc A750 require hardware checks.

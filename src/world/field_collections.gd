@@ -1,0 +1,181 @@
+extends RefCounted
+
+# Authored positions in the same metre coordinates as the sector JSON. These are
+# scenery, not new saveable loot, quest actors or weapon implementations.
+const Stock = preload("res://world/model_stock.gd")
+const Civic = preload("res://world/civic.gd")
+var layout
+var root: Node3D
+
+
+func build(details) -> void:
+	layout = details
+	root = details.root
+	match details.site:
+		"fort_hood":
+			rack(35.,14.8,0.,"RECON   /   03",[0,3,4,7,16])
+			display(29.5,15.1,0.,[65,61,67])
+			post(30,57.,21.8,-.54)
+			post(19,40.3,15.4,.1)
+			at(77,59.,-6.,.66)
+			at(40,69.,-27.,-.61,14.5,380.)
+		"capitol":
+			rack(-36.,-47.,.16,"RANGER   /   EVIDENCE",[5,11,17])
+			post(22,-33.,-45.7,.34)
+			at(29,-26.5,-46.,2.75)
+			Stock.park(root,41,spot(-18.,-28.6),.33)
+			at(78,-45.5,-43.,.02)
+		"wattz":
+			rack(99.,-25.,.1,"WATTZ   /   RETURNS",[2,8,10,14,18])
+			display(105.6,-24.,-.35,[63,66,62])
+			post(31,112.,-25.8,-.27)
+			Stock.park(root,39,spot(86.,-13.),.23)
+		"mart":
+			storefront()
+			display(32.,6.,-.44,[74,20,26])
+			var cart := at(53,13.3,15.7,.28)
+			Stock.solid(cart,Vector3(2.3,1.26,1.35))
+			var pest := at(32,28.6,12.5,-1.2,.51,47.)
+			Stock.cycle(pest,"",.76)
+		"nukees":
+			rack(59.,-61.,-.24,"ROAD CREW   /   TRADE",[1,6,13,15])
+			Stock.park(root,47,spot(30.,-30.),-.95)
+			Stock.park(root,38,spot(23.,-13.),-.28)
+			Stock.park(root,46,spot(36.,-14.),.11)
+			var mill := at(57,130.,-66.,-.34,17.,558.)
+			Stock.solid(mill,Vector3(3.,2.38,3.))
+		"mission":
+			post(34,47.3,-19.6,.35)
+			var lab := at(49,57.,-21.,-.54)
+			Stock.solid(lab,Vector3(2.25,1.14,1.13))
+			display(60.2,-20.,.21,[76,75,70])
+		"stockyards":
+			rack(-33.,-28.6,.24,"NAVARRO   /   EXCHANGE",[9,12])
+			display(-55.,13.,.19,[73,72,68])
+			post(28,-45.1,18.6,.45)
+			at(58,-57.,11.,.1)
+		"eden":
+			display(22.7,-45.5,-.5,[69,25])
+			at(79,12.,-41.,1.84,.76)
+			at(79,13.,-40.2,.49,.53)
+		"carswell":
+			var down := at(40,33.,26.,.8,13.,420.)
+			if down:
+				down.rotation.z = .37
+				down.position.y -= .82
+				Stock.solid(down,Vector3(3.23,2.24,7.9))
+			at(27,-34.,-21.,.35,2.95,198.)
+		"cota":
+			Stock.park(root,45,spot(68.,-58.),.64)
+			Stock.park(root,47,spot(70.6,-59.),.31)
+			Stock.park(root,42,spot(84.,-55.),.39)
+		"gruene":
+			display(-52.,-12.6,.22,[68,72,73])
+			at(58,-44.,-11.8,PI*.5)
+			at(29,-50.,-10.,-.73)
+		"dealey":
+			tower(163.,17.,.15,52.)
+		"robco":
+			tower(-86.,9.,-.36,42.)
+			at(78,-16.,-60.,-.69)
+		"paluxy":
+			at(65,-12.6,24.7,-.74)
+			at(61,-10.9,25.,.47)
+	layout = null
+	root = null
+
+
+func spot(x: float,z: float) -> Vector3:
+	return layout.location(x,z)
+
+
+func at(slot: int,x: float,z: float,yaw: float,size := 0.,distance := 159.) -> Node3D:
+	return Stock.place(root,slot,spot(x,z),yaw,size,distance)
+
+
+func post(slot: int,x: float,z: float,yaw: float) -> void:
+	Stock.solid(at(slot,x,z,yaw),Vector3(.56,1.41,.44))
+
+
+func tower(x: float,z: float,yaw: float,height: float) -> void:
+	var p := spot(x,z)
+	var local: Vector3 = p+root.global_position-layout.world.position
+	for road in layout.world.roads:
+		if road.nearby(local,height*.37):
+			return
+	var block := Stock.place(root,55,p-Vector3.UP*1.5,yaw,height,955.)
+	Stock.solid(block,Stock.dimensions(55,height)*Vector3(.92,.95,.86))
+
+
+func station(x: float,z: float,yaw: float) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.transform = Transform3D(Basis(Vector3.UP,yaw),spot(x,z))
+	root.add_child(pivot)
+	return pivot
+
+
+func display(x: float,z: float,yaw: float,items: Array) -> void:
+	var table := station(x,z,yaw)
+	var kit := Civic.new()
+	var span := items.size()*.96+.21
+	kit.place("steel",Vector3(0.,.81,0.),Vector3(span,.12,1.04),"926844")
+	for i: float in [-1.,1.]:
+		kit.place("steel",Vector3(i*(span*.5-.21),.33,0.),Vector3(.16,.94,.92),"38595a")
+	for i in items.size():
+		var slot: int = items[i]
+		var p := Vector3((i-(items.size()-1)*.5)*.96,.87,0.)
+		var size := .34 if slot in [20,25,26,62] else 0.
+		Stock.place(table,slot,p,sin(slot)*.42,size,63.)
+	kit.publish(table,"wayfinding",Vector3.ONE)
+	Stock.solid(table,Vector3(span,.89,1.04))
+
+
+func rack(x: float,z: float,yaw: float,title: String,items: Array) -> void:
+	var frame := station(x,z,yaw)
+	var kit := Civic.new()
+	var cols := ceili(items.size()*.5)
+	var width := cols*1.48+.24
+	kit.place("steel",Vector3(0.,1.29,-.27),Vector3(width,2.53,.15),"42514e")
+	for i in 3:
+		var h := .33+i*.83
+		kit.place("steel",Vector3(0.,h,0.),Vector3(width,.093,.65),"7b5b41")
+	for i in cols+1:
+		kit.place("steel",Vector3(-width*.5+.12+i*1.48,1.19,-.15),
+			Vector3(.094,2.92,.47),"773929")
+	for i in items.size():
+		var slot: int = items[i]
+		var dim := Stock.dimensions(slot)
+		var turn := PI*.5 if dim.z>dim.x else 0.
+		var foot := Vector3((i%cols-(cols-1)*.5)*1.48,.379+floorf(float(i)/cols)*.83,.073)
+		Stock.place(frame,slot,foot,turn,0.,81.)
+	kit.publish(frame,"wayfinding",Vector3.ONE)
+	Stock.solid(frame,Vector3(width,2.5,.62))
+	var sign := Label3D.new()
+	sign.text = title
+	sign.pixel_size = .0035
+	sign.font_size = 52
+	sign.position = Vector3(0.,2.25,-.17)
+	sign.modulate = Color("f7d9a6")
+	sign.visibility_range_end = 52.
+	frame.add_child(sign)
+
+
+func storefront() -> void:
+	# The furniture set has hanging fittings. Supply three supporting walls
+	# and a lintel at the mart's surviving shop window.
+	if not Stock.available(51):
+		return
+	var room := station(37.,-5.1,0.)
+	var kit := Civic.new()
+	kit.place("stone",Vector3(0.,-.12,0.),Vector3(7.4,.32,6.4),"807265")
+	kit.place("stone",Vector3(0.,1.71,-3.),Vector3(7.1,3.59,.24),"ac9276")
+	kit.place("steel",Vector3(0.,3.51,0.),Vector3(7.47,.29,6.39),"665248")
+	Stock.solid(room,Vector3(7.1,3.49,.24),Vector3(0.,0.,-3.))
+	for side: float in [-1.,1.]:
+		var p := Vector3(side*3.48,0.,0.)
+		kit.place("stone",p+Vector3.UP*1.72,Vector3(.19,3.5,6.26),"917462")
+		Stock.solid(room,Vector3(.2,3.5,6.26),p)
+	kit.publish(room,"wayfinding",Vector3.ONE)
+	Stock.place(room,51,Vector3(0.,.04,-.1),0.,6.38,121.)
+	Stock.place(room,60,Vector3(3.32,1.74,0.),PI,3.77,128.)
+	Stock.solid(room,Vector3(4.27,.9,1.72),Vector3(.43,0.,-1.57))

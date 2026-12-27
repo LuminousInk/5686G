@@ -2,6 +2,10 @@ extends RefCounted
 
 # A burned shell with open window frames, pressed steel fenders and exposed hubs.
 # Local -Z is forward. Geometry is shared by paint / damage variant.
+const Stock = preload("res://world/model_stock.gd")
+# Leave the signed taxi and a few torched shells in the mix. Imported wrecks
+# inherit the same road-normal basis and broad-phase footprint.
+const GARAGE := {1:44,2:41,3:46,4:39,5:44,7:41,8:46,10:39,11:44}
 const RUBBER := Color(.126,.114,.105,.03)
 const BURN := Color(.162,.123,.101,.17)
 const CHROME := Color(.62,.62,.6,.42)
@@ -217,6 +221,14 @@ func add(parent: Node3D,at: Vector3,direction: Vector3,id: int,up := Vector3.UP)
 	body.name = "SalvagedSedan"
 	parent.add_child(body)
 	body.transform = Transform3D(Basis.looking_at(direction,up),at)
+	var slot: int = GARAGE.get(id,-1)
+	var dim := Stock.dimensions(slot)
+	var turn := PI*.5 if dim.x>dim.z else 0.
+	if Stock.place(body,slot,Vector3.DOWN*.053,turn,0.,320.):
+		var width := clampf(minf(dim.x,dim.z),1.68,2.03)
+		var height := clampf(dim.y*.74,.7,1.2)
+		hull(body,Vector3(width,height,4.76))
+		return
 	var visual := MeshInstance3D.new()
 	visual.mesh = model(id)
 	visual.visibility_range_end = 320.
@@ -224,9 +236,13 @@ func add(parent: Node3D,at: Vector3,direction: Vector3,id: int,up := Vector3.UP)
 	stamp(body,Vector3(0,.553,2.569),"TX %03d"%posmod(roundi(at.x*11+at.z*13),1000),.0018)
 	if id==0:
 		stamp(body,Vector3(0,1.651,-.094),"TAXI",.0033)
+	hull(body,Vector3(1.94,.87,5.02))
+
+
+func hull(body: StaticBody3D,size: Vector3) -> void:
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(1.94,.87,5.02)
-	collision.position.y = .49
+	shape.size = size
+	collision.position.y = size.y*.5+.055
 	collision.shape = shape
 	body.add_child(collision)

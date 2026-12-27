@@ -2,6 +2,7 @@ extends RefCounted
 
 # Sunset Service was built in the shallow saddle above the east shoulder.
 # The northbound drive and the gap between the pumps are left open.
+const Stock = preload("res://world/model_stock.gd")
 const ORIGIN := Vector3(-299.,0.,1598.)
 const RUST := "843729"
 const IRON := "493834"
@@ -45,6 +46,7 @@ func build(parent: Node3D,survey) -> void:
 	rig.cable(terminal+Vector3.UP*10.7,tip,3.67,.062)
 	rig.cable(terminal+Vector3.UP*9.6,ground(.7,-18.)+Vector3.UP*6.8,3.42,.059)
 	wrecks()
+	forecourt()
 	kit.publish(root,"wayfinding",Vector3.ONE)
 
 
@@ -101,6 +103,10 @@ func island(p: Vector3) -> void:
 	rig.base(p-Vector3.UP*.34,Vector3(10.74,1.15,2.23),GRIT)
 	for i in 3:
 		var pump := p+Vector3(3.77*(i-1),.22,0.)
+		var meter := Stock.place(root,50,pump,-.12 if i==0 else .03,2.22,257.)
+		if meter:
+			Stock.solid(meter,Vector3(.72,1.85,.55))
+			continue
 		rig.base(pump+Vector3.UP*.52,Vector3(.84,1.13,.66),RUST,"steel")
 		kit.place("steel",pump+Vector3.UP*1.49,Vector3(1.01,.89,.8),IVORY)
 		kit.place("steel",pump+Vector3(0.,1.47,.41),Vector3(.8,.43,.08),INK)
@@ -154,3 +160,29 @@ func wrecks() -> void:
 		for j in 2:
 			var rim := p+Vector3.UP*(.21+.42*j)
 			rig.bar(rim,rim+Vector3.UP*.07,.754,GRIT,"patinated")
+
+
+func forecourt() -> void:
+	if not Stock.ready():
+		return
+	# The driver enters from the south. Keep the sign, garage and gas lanes clear.
+	Stock.park(root,47,ground(-3.4,4.8),-.86)
+	Stock.park(root,45,ground(11.,-8.5),-.19)
+	var diner := Stock.place(root,53,ground(6.7,-12.18),-.19)
+	Stock.solid(diner,Vector3(2.21,1.33,1.42))
+	var bench := Stock.place(root,58,ground(1.38,-12.19),PI*.5)
+	Stock.solid(bench,Vector3(.76,.76,2.04))
+	var mast := Stock.place(root,57,ground(9.7,18.3)-Vector3.UP*.22,-.43,16.3,575.)
+	for x in [-1.65,1.65]:
+		for z in [-1.65,1.65]:
+			Stock.solid(mast,Vector3(.53,4.64,.53),Vector3(x,0.,z))
+	var board := Stock.place(root,48,ground(25.,8.3)-Vector3.UP*.51,-1.05,19.2,580.)
+	for x in [-6.5,-3.2,3.2,6.5]:
+		Stock.solid(board,Vector3(.61,4.31,.61),Vector3(x,0.,0.))
+	Stock.park(root,42,ground(24.,-30.)-Vector3.UP*.08,-.21,9.4)
+	var shed := Stock.place(root,54,ground(6.,-32.)-Vector3.UP*.1,-.07,15.,345.)
+	Stock.solid(shed,Vector3(.45,2.75,5.2),Vector3(-3.13,0.,0.))
+	Stock.solid(shed,Vector3(.45,2.75,5.2),Vector3(3.13,0.,0.))
+	for i in 5:
+		var at := ground(15.1+i*1.47,6.5+sin(i*7.)*2.3)
+		Stock.place(root,79,at-Vector3.UP*.08,i*2.22,.43+.19*(i%3),82.)

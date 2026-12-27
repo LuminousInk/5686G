@@ -7,6 +7,7 @@ const IRON_TONE := "4d3d31"
 const RED := "8d3723"
 const RUST := "853e28"
 const SEAL := "382c28"
+const Stock = preload("res://world/model_stock.gd")
 const YELLOW := "c58430"
 const MOSS := "466662"
 const WOOD := "714d33"
@@ -39,6 +40,9 @@ func build(parent: Node3D,point: Vector3,profile) -> void:
 		var front := Vector3.FORWARD.rotated(Vector3.UP,.61+i*2.22)
 		var along := grade(at.x+front.x,at.z+front.z)
 		yard.add(root,at,at.direction_to(along),3+i*4)
+	Stock.park(root,38,grade(-84.,12.)-Vector3.UP*.19,-.21)
+	Stock.park(root,47,grade(-60.,9.)-Vector3.UP*.04,.57)
+	Stock.place(root,64,grade(-67.,3.8),.56,.89,64.)
 	for i in 18:
 		var p := grade(rng.randf_range(-74.,-61.),rng.randf_range(-3.,3.))
 		var color := RED if i%3==1 else MOSS
@@ -108,8 +112,6 @@ func hut() -> void:
 		var a := mast-Vector3.UP*.96*i
 		rig.bar(a-Vector3.RIGHT*1.47,a+Vector3.RIGHT*1.47,.086,IRON_TONE)
 	rig.cable(mast,grade(-54.,-14.)+Vector3.UP*9.5,3.86,.074)
-
-
 
 
 func jetty() -> void:

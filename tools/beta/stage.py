@@ -14,7 +14,7 @@ args = parser.parse_args()
 dest = args.out.resolve()
 if dest.is_relative_to(ROOT) or (dest.exists() and any(dest.iterdir())):
     raise SystemExit("Use a fresh staging directory outside the repository")
-shutil.copytree(ROOT/"src",dest,ignore=shutil.ignore_patterns(".godot","tests","*.tmp"))
+shutil.copytree(ROOT/"src",dest,ignore=shutil.ignore_patterns(".godot","tests","*.tmp","private","LoneStar-Sources","LoneStarModels.pck","Lone-Star-81-Downloaded-Asset-Index.json"))
 if args.windows:
     shutil.copytree(args.windows,dest/"addons",dirs_exist_ok=True)
 shutil.copytree(ROOT/"content",dest/"content")

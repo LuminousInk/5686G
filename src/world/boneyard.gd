@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Stock = preload("res://world/model_stock.gd")
+
 const METAL := "5a5350"
 const BRASS := "c89044"
 const RED := "873822"
@@ -36,7 +38,14 @@ func sign_at(parent: Node3D, text: String, at: Vector3) -> void:
 func setup(game) -> void:
 	var zone = game.get_parent()
 	var robot: Node3D = zone.get_node("Ticket")
-	if robot.get_node("Mesh").visible:
+	if Stock.available(80):
+		preload("res://world/ditch_dog.gd").new().setup(zone,game.player)
+	var handy := Stock.place(robot,33,Vector3.DOWN*.59,0.,1.38,175.)
+	if handy:
+		robot.get_node("Mesh").hide()
+		robot.set_meta("resolved_path",handy.get_meta("resolved_path"))
+		robot.set_meta("placeholder_pending",false)
+	elif robot.get_node("Mesh").visible:
 		robot.get_node("Mesh").hide()
 		part(robot,Vector3.ZERO,Vector3(.88,.74,.88),BRASS,true)
 		part(robot,Vector3.DOWN*.39,Vector3(.31,.27,.31),METAL,true)

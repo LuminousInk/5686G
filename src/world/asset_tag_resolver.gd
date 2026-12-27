@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Bindings = preload("res://world/stock_bindings.gd")
 const Civic = preload("res://world/civic.gd")
 
 var slots: Dictionary
@@ -118,11 +119,18 @@ func create(item: Dictionary) -> Node3D:
 	body.add_child(visual)
 	if item.asset_tag.begins_with("npc."):
 		visual.rotation.y = PI
-	var path: String = item.resolved if item.has("resolved") else lookup(item)
-	if path!="":
-		var model := (item.prefetched if item.has("prefetched") else load(path)) as PackedScene
-		if not model or not mount(visual,model,size):
-			path = ""
+	var path: String = Bindings.apply(visual,item)
+	if path.is_empty():
+		path = item.resolved if item.has("resolved") else lookup(item)
+		if path!="":
+			var model := (item.prefetched if item.has("prefetched") else load(path)) as PackedScene
+			if not model or not mount(visual,model,size):
+				path = ""
+	else:
+		match item.asset_tag:
+			"prop.vertibird_wreck": size = Vector3(3.17,2.46,9.1)
+			"prop.clinic": size = Vector3(3.8,1.08,1.65)
+			"prop.war_rig": size = Vector3(3.27,3.,11.35)
 	tag(body,item,path)
 	body.set_meta("label",data.label)
 	if path=="" and item.asset_tag in ["landmark.red_rocket","vehicle.comanche_buggy","landmark.chop_shop"]:
