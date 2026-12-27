@@ -1,0 +1,54 @@
+--- a/src/actors/humanoid.gd
++++ b/src/actors/humanoid.gd
+@@ -53,11 +53,24 @@
+ 			return
+ 
+ 
++# Optional scenes without actual mesh geometry must not create invisible enemies.
++static func has_actor_mesh(model: Node3D) -> bool:
++	if model is MeshInstance3D and model.mesh and model.mesh.get_surface_count()>0:
++		return true
++	for instance in model.find_children("*","MeshInstance3D",true,false):
++		if instance.mesh and instance.mesh.get_surface_count()>0:
++			return true
++	return false
++
++
+ static func setup(body: CharacterBody3D, spec: Dictionary, path: String) -> void:
+ 	var visual := Visuals.pivot(body,"VisualRoot")
+ 	visual.rotation.y = PI
+ 	visual.set_meta("profile",SkeletonProfileHumanoid.new())
+ 	var model := Visuals.mount(visual,spec if path.is_empty() else {"mesh_path":path})
++	if model and not has_actor_mesh(model):
++		model.free()
++		model = null
+ 	if not model:
+ 		if spec.archetype=="bot":
+ 			var mesh := MeshInstance3D.new()
+--- a/src/tests/defense_checks.gd
++++ b/src/tests/defense_checks.gd
+@@ -2,6 +2,19 @@
+ 
+ 
+ static func run(game, check: Callable) -> void:
++	# Actual actor spawn accepts a valid optional scene path, but empty geometry
++	# must preserve the ordinary visible actor instead of an invisible target.
++	var empty: CharacterBody3D = game.spawn_enemy("ghoul",Vector3(0,0,40),"res://tests/fixtures/empty_enemy_visual.tscn")
++	var visual := empty.get_node("VisualRoot")
++	var has_mesh := false
++	for part in visual.find_children("*","MeshInstance3D",true,false):
++		has_mesh = has_mesh or (part.mesh != null and part.mesh.get_surface_count()>0)
++	var collision := empty.get_child(0) as CollisionShape3D
++	check.call(game.targets.has(empty) and empty.get_meta("hp")==int(game.enemies.ghoul.max_hp)
++		and has_mesh and empty.has_meta("rag") and collision.shape is CapsuleShape3D,
++		"Gate 4 | empty optional enemy visual preserves ordinary fallback")
++	game.targets.erase(empty)
++	empty.queue_free()
+ 	var yard = game.yard
+ 	var wave = yard.defense
+ 	var p: FPSController = game.player
+--- /dev/null
++++ b/src/tests/fixtures/empty_enemy_visual.tscn
+@@ -0,0 +1,2 @@
++[gd_scene format=3]
++[node name="EmptyEnemyVisual" type="Node3D"]

@@ -1,0 +1,43 @@
+name: Mutant empty visual fallback isolated review
+on:
+  push:
+    branches: [dot/mutant-empty-visual-fallback]
+permissions:
+  contents: read
+jobs:
+  isolated-native-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema==4.26.0
+      - name: Install pinned Godot 4.6
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          echo '0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  Godot_v4.6-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Apply exact review patch in disposable checkout and validate
+        run: |
+          set -euo pipefail
+          echo '193fe164e91d83928aa8702f844f2592c39370eea4a79b23569ddf13ff91ba3d  tools/beta/empty-optional-enemy-visual-regression.patch' | sha256sum -c -
+          git apply --check tools/beta/empty-optional-enemy-visual-regression.patch
+          git apply tools/beta/empty-optional-enemy-visual-regression.patch
+          python tools/validate.py
+          python tools/check_uv.py
+          python tools/check_budget.py
+          export ROUNDHOUSE_TEST_SAVE="$(mktemp)"
+          trap 'rm -f "$ROUNDHOUSE_TEST_SAVE" "$ROUNDHOUSE_TEST_SAVE.tmp"' EXIT
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/import.log"
+          ! grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/import.log"
+          godot --headless --path src --script res://tests/run_all.gd 2>&1 | tee "$RUNNER_TEMP/native.log"
+          ! grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/native.log"
+          grep -F 'empty optional enemy visual preserves ordinary fallback' "$RUNNER_TEMP/native.log"
+          grep -Eq '^RESULT passed=[1-9][0-9]* failed=0$' "$RUNNER_TEMP/native.log"
+          python tools/validate_rpg_data.py --save "$ROUNDHOUSE_TEST_SAVE"
+          echo 'Native review only. New renderer evidence required after source patch; existing report untouched.'
