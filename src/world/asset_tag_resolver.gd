@@ -32,15 +32,54 @@ func scan(folder: String) -> void:
 
 
 func lookup(item: Dictionary) -> String:
-	if mounted.is_empty() and item.mesh_path.begins_with("res://assets/archive/"):
-		return ""
 	var code: String = item.get("ls_tag","")
-	var local := "res://assets/archive/"+code+".glb" if references.has(code) else ""
-	for path: String in [item.mesh_path,local,slots.get(item.archive_key,{}).get("mesh_path",""),
-			slots.get(item.asset_tag,{}).get("mesh_path","")]:
+	var slot: Dictionary = slots.get(item.archive_key,{})
+	var tier: String = references.get(code,{}).get("tier","")
+	var exact: Array = []
+	if not code.is_empty():
+		for root in ["res://assets/archive/","res://archive/"]:
+			exact.append(root+code+".glb")
+	var direct: Array = [item.mesh_path,slot.get("mesh_path",""),
+		slots.get(item.asset_tag,{}).get("mesh_path","")]
+	var candidates := exact+direct if tier in ["A-HOLD","B"] else direct+exact
+	candidates.append(slot.get("cc0_path",""))
+	for path: String in candidates:
 		if mounted.has(path) or (not "archive/" in path and path.ends_with(".glb") and ResourceLoader.exists(path,"PackedScene")):
 			return path
 	return ""
+
+
+# Measure in pivot space before attaching the model to the scene tree.
+func mount(pivot: Node3D, model: PackedScene, size: Vector3) -> bool:
+	var instance := model.instantiate()
+	if not instance is Node3D:
+		instance.free()
+		return false
+	var holder := Node3D.new()
+	holder.add_child(instance)
+	var bounds := AABB()
+	var found := false
+	for mesh: MeshInstance3D in holder.find_children("*","MeshInstance3D",true,false):
+		if not mesh.mesh:
+			continue
+		var transform := mesh.transform
+		var node := mesh.get_parent()
+		while node != holder:
+			if node is Node3D:
+				transform = node.transform*transform
+			node = node.get_parent()
+		var box: AABB = transform*mesh.get_aabb()
+		bounds = bounds.merge(box) if found else box
+		found = true
+	if not found or not bounds.size.is_finite() or bounds.size[bounds.size.min_axis_index()]<=.00001:
+		holder.free()
+		return false
+	var ratio := size/bounds.size
+	var factor := minf(ratio.x,minf(ratio.y,ratio.z))
+	holder.scale = Vector3.ONE*factor
+	holder.position = -Vector3(bounds.get_center().x,bounds.position.y,bounds.get_center().z)*factor
+	pivot.add_child(holder)
+	return true
 
 
 func tag(body: Node, item: Dictionary, path: String) -> void:
@@ -55,6 +94,9 @@ func tag(body: Node, item: Dictionary, path: String) -> void:
 			body.set_meta(key,references[code][key])
 	body.set_meta("placeholder_pending",path.is_empty())
 	body.set_meta("resolved_path",path)
+	if path.begins_with("res://archive/cc0/"):
+		body.set_meta("resolved_tier","C")
+		body.set_meta("resolved_source",slots.get(item.archive_key,{}).get("cc0_source",""))
 	body.set_meta("fallback_greybox",item.fallback_greybox)
 	inventory[item.asset_tag] = path
 
@@ -79,9 +121,7 @@ func create(item: Dictionary) -> Node3D:
 	var path: String = item.resolved if item.has("resolved") else lookup(item)
 	if path!="":
 		var model := (item.prefetched if item.has("prefetched") else load(path)) as PackedScene
-		if model:
-			visual.add_child(model.instantiate())
-		else:
+		if not model or not mount(visual,model,size):
 			path = ""
 	tag(body,item,path)
 	body.set_meta("label",data.label)
@@ -149,19 +189,18 @@ func bind_existing(body: Node3D, key: String, code: String, size: Vector3) -> vo
 	item.ls_tag = code
 	item.instance_id = "boneyard_"+key.get_slice(".",1)
 	var path := lookup(item)
+	var pivot := Node3D.new()
+	var model := load(path) as PackedScene if not path.is_empty() else null
+	if not model or not mount(pivot,model,size):
+		pivot.free()
+		tag(body,item,"")
+		return
 	tag(body,item,path)
-	if path.is_empty():
-		return
-	var model := load(path) as PackedScene
-	if not model:
-		return
 	for mesh in body.find_children("*","MeshInstance3D",true,false):
 		mesh.hide()
-	var pivot := Node3D.new()
 	pivot.name = "VisualRoot"
 	pivot.position.y = -size.y*.5
 	body.add_child(pivot)
-	pivot.add_child(model.instantiate())
 
 
 func equip_actor(actor: CharacterBody3D, spec_data: Dictionary) -> void:

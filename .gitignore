@@ -8,3 +8,11 @@ artifacts/phase3/
 /artifacts/visuals/
 
 /src/assets/archive/
+
+# Curated self-contained sources. Godot extracts textures on first import.
+!/src/archive/
+/src/archive/*
+!/src/archive/cc0/
+/src/archive/cc0/*
+!/src/archive/cc0/*.glb
+!/src/archive/cc0/*.glb.import

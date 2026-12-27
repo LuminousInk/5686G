@@ -6,6 +6,11 @@
 - Missing city stills use the yard photo. Two resources remain at headless shutdown.
 
 ## Phase 2
-- Base b0693ae. Godot 4.6 import and three-frame boot exited 0 without script or parse errors.
+- 2819384. Godot 4.6 import and three-frame boot exited 0 without script or parse errors.
 - Added physical sky, quality presets, four 2K CC0 terrain layers, Guadalupe crossing, water, shoulders and roadside batches.
 - Wind-driven procedural vegetation and wrecks stand in for archive meshes. Visual and hardware review deferred.
+
+## Phase 3
+- Base 2819384. Godot 4.6 imported 17 models and booted with exit 0 and no script or parse errors.
+- Bound 18 slots to verified Poly Haven CC0 sources, fitted to bottom pivots with stable collision envelopes.
+- Archive 7aad2d6 contained no GLBs. Unmatched LS tags retain proxies. Two resources remained at shutdown.

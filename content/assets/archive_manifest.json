@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/LuminousInk/Lone-Star-Asset-Archive",
-  "commit": "13ebcdcf5f6818d55f3d3e967a3b271e2874f108",
+  "commit": "7aad2d60bbcbd9e9c826b4d9f52eb0e60d165bf7",
   "records": 648,
   "grades": {
     "A": 0,
@@ -10,7 +10,26 @@
     "D": 229,
     "E": 3
   },
-  "ready": [],
+  "ready": [
+    "prop/generator",
+    "prop/freight_crate",
+    "prop/military_crate",
+    "prop/first_aid",
+    "prop/water",
+    "prop/rubber",
+    "prop/circuitry",
+    "prop/food",
+    "prop/shopping_cart",
+    "prop/welded_gate",
+    "prop/vault_bunk",
+    "prop/counter",
+    "prop/shelf",
+    "prop/lamp",
+    "prop/chair",
+    "prop/radio",
+    "prop/fuel_can",
+    "prop/toolbox"
+  ],
   "slots": {
     "landmark/city_shell": {
       "kind": "prop",
@@ -190,15 +209,24 @@
     },
     "prop/generator": {
       "kind": "prop",
-      "mesh_path": "res://archive/prop/generator.glb"
+      "mesh_path": "res://archive/prop/generator.glb",
+      "cc0_path": "res://archive/cc0/portable_generator.glb",
+      "cc0_source": "https://polyhaven.com/a/portable_generator",
+      "cc0_sha256": "7ffec8f85344a84c8f0b63498af70465f76ba72359baf18ce5b1ea16f8d5b199"
     },
     "prop/freight_crate": {
       "kind": "prop",
-      "mesh_path": "res://archive/prop/freight_crate.glb"
+      "mesh_path": "res://archive/prop/freight_crate.glb",
+      "cc0_path": "res://archive/cc0/wooden_crate_02.glb",
+      "cc0_source": "https://polyhaven.com/a/wooden_crate_02",
+      "cc0_sha256": "36cb50770079b143b1a30011af1e1d96abec68def99a0cf8d9831c1edf93ec4d"
     },
     "prop/welded_gate": {
       "kind": "prop",
-      "mesh_path": "res://archive/prop/welded_gate.glb"
+      "mesh_path": "res://archive/prop/welded_gate.glb",
+      "cc0_path": "res://archive/cc0/large_iron_gate.glb",
+      "cc0_source": "https://polyhaven.com/a/large_iron_gate",
+      "cc0_sha256": "5481cfdf0a7057bbc29210ce4db4fba89350adbd770ae6a2280c0bd6b72229f3"
     },
     "landmark/concrete_dam": {
       "kind": "prop",
@@ -218,7 +246,10 @@
     },
     "prop/water": {
       "kind": "prop",
-      "mesh_path": "res://archive/prop/water.glb"
+      "mesh_path": "res://archive/prop/water.glb",
+      "cc0_path": "res://archive/cc0/LS-6112B4C1B4.glb",
+      "cc0_source": "https://polyhaven.com/a/plastic_bottle_gallon",
+      "cc0_sha256": "04f627e11b8214b0e231995cdbf91780bddf6aeea8b83bf45703ad20c30071ff"
     },
     "prop/metal_scrap": {
       "kind": "prop",
@@ -358,11 +389,17 @@
     },
     "prop/shopping_cart": {
       "kind": "prop",
-      "mesh_path": "res://archive/prop/shopping_cart.glb"
+      "mesh_path": "res://archive/prop/shopping_cart.glb",
+      "cc0_path": "res://archive/cc0/industrial_storage_cart.glb",
+      "cc0_source": "https://polyhaven.com/a/industrial_storage_cart",
+      "cc0_sha256": "278e3b27f9f533065dadf3fd95934e43302aeb9039a712a78ccb6f5be0203f3a"
     },
     "prop/food": {
       "kind": "prop",
-      "mesh_path": "res://archive/prop/food.glb"
+      "mesh_path": "res://archive/prop/food.glb",
+      "cc0_path": "res://archive/cc0/long_life_food.glb",
+      "cc0_source": "https://polyhaven.com/a/long_life_food",
+      "cc0_sha256": "6b62ac2563642f2cbe0e0daec597690653f16d7e8ea742d3604855f0e9e251b6"
     },
     "landmark/cave_entrance": {
       "kind": "prop",
@@ -374,7 +411,10 @@
     },
     "prop/vault_bunk": {
       "kind": "prop",
-      "mesh_path": "res://archive/prop/vault_bunk.glb"
+      "mesh_path": "res://archive/prop/vault_bunk.glb",
+      "cc0_path": "res://archive/cc0/vintage_day_bed.glb",
+      "cc0_source": "https://polyhaven.com/a/vintage_day_bed",
+      "cc0_sha256": "32d09696825eed7bc407a65cdcf807cad553eddc98270131738539c3ab7d472f"
     },
     "landmark/race_track": {
       "kind": "prop",
@@ -490,7 +530,10 @@
     },
     "prop/first_aid": {
       "kind": "prop",
-      "mesh_path": "res://archive/prop/first_aid.glb"
+      "mesh_path": "res://archive/prop/first_aid.glb",
+      "cc0_path": "res://archive/cc0/medical_box.glb",
+      "cc0_source": "https://polyhaven.com/a/medical_box",
+      "cc0_sha256": "ecb72b4ad5873c1f84b87b80b72498a2fb85c97573465293f8d4b4e488dc4fcc"
     },
     "npc/mother_superia": {
       "kind": "prop",
@@ -562,7 +605,10 @@
     },
     "prop/counter": {
       "kind": "prop",
-      "mesh_path": "res://archive/prop/counter.glb"
+      "mesh_path": "res://archive/prop/counter.glb",
+      "cc0_path": "res://archive/cc0/metal_office_desk.glb",
+      "cc0_source": "https://polyhaven.com/a/metal_office_desk",
+      "cc0_sha256": "afc591a17be49bb928ba42738ab2d7a2951fa9c8849653d6d21599f426e648dd"
     },
     "npc/mireles": {
       "kind": "prop",
@@ -622,7 +668,10 @@
     },
     "prop/circuitry": {
       "kind": "prop",
-      "mesh_path": "res://archive/prop/circuitry.glb"
+      "mesh_path": "res://archive/prop/circuitry.glb",
+      "cc0_path": "res://archive/cc0/LS-7E904C6F73.glb",
+      "cc0_source": "https://polyhaven.com/a/circuit_board",
+      "cc0_sha256": "04cb258b39fc54457529114831f1a723e28438ff23efb25c31f0467d4200873d"
     },
     "landmark/chalk_ledge": {
       "kind": "prop",
@@ -634,7 +683,10 @@
     },
     "prop/military_crate": {
       "kind": "prop",
-      "mesh_path": "res://archive/prop/military_crate.glb"
+      "mesh_path": "res://archive/prop/military_crate.glb",
+      "cc0_path": "res://archive/cc0/wooden_crate_02.glb",
+      "cc0_source": "https://polyhaven.com/a/wooden_crate_02",
+      "cc0_sha256": "36cb50770079b143b1a30011af1e1d96abec68def99a0cf8d9831c1edf93ec4d"
     },
     "landmark/crater_rim": {
       "kind": "prop",
@@ -754,11 +806,50 @@
     },
     "prop/rubber": {
       "kind": "prop",
-      "mesh_path": "res://archive/prop/rubber.glb"
+      "mesh_path": "res://archive/prop/rubber.glb",
+      "cc0_path": "res://archive/cc0/LS-4B89632273.glb",
+      "cc0_source": "https://polyhaven.com/a/old_tyre",
+      "cc0_sha256": "c389217d855d68fb7d4cddb2952492aa9a4dde2530b9539c5c73087d5b8e2495"
     },
     "landmark/red_rocket": {
       "kind": "prop",
       "mesh_path": "res://archive/landmark/red_rocket.glb"
+    },
+    "prop/shelf": {
+      "kind": "prop",
+      "cc0_path": "res://archive/cc0/worn_metal_rack.glb",
+      "cc0_source": "https://polyhaven.com/a/worn_metal_rack",
+      "cc0_sha256": "7359f5e4c66921458243c1574c72a1fe0c98955a9ad9b91d3000df88662ffb91"
+    },
+    "prop/lamp": {
+      "kind": "prop",
+      "cc0_path": "res://archive/cc0/industrial_wall_lamp.glb",
+      "cc0_source": "https://polyhaven.com/a/industrial_wall_lamp",
+      "cc0_sha256": "e3417309e5c27c45f7800a7dce4b0d3f5b1b5b25dfc2bc79a9e69635009becce"
+    },
+    "prop/chair": {
+      "kind": "prop",
+      "cc0_path": "res://archive/cc0/painted_wooden_chair_02.glb",
+      "cc0_source": "https://polyhaven.com/a/painted_wooden_chair_02",
+      "cc0_sha256": "c805b0a7ba940a3176aa881cb4805a2fe89f38bbbe195d0a8c58caa465210e3c"
+    },
+    "prop/radio": {
+      "kind": "prop",
+      "cc0_path": "res://archive/cc0/vintage_radio_transceiver.glb",
+      "cc0_source": "https://polyhaven.com/a/vintage_radio_transceiver",
+      "cc0_sha256": "85549728340b45663aa1076bd50135ac3dd36ff5a52513f496355936fbeff9ce"
+    },
+    "prop/fuel_can": {
+      "kind": "prop",
+      "cc0_path": "res://archive/cc0/metal_jerrycan.glb",
+      "cc0_source": "https://polyhaven.com/a/metal_jerrycan",
+      "cc0_sha256": "ab18ea819ae590cfe370a4af835dd9a035b47bf87d3d067bcaf1b07d30579300"
+    },
+    "prop/toolbox": {
+      "kind": "prop",
+      "cc0_path": "res://archive/cc0/LS-8750A8EC32.glb",
+      "cc0_source": "https://polyhaven.com/a/metal_toolbox",
+      "cc0_sha256": "918abb89085c48f88f22b18b3c6cc3e7ba9065cf5c1638a22717a493e57722e1"
     }
   },
   "references": {
