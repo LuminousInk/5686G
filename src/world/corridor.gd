@@ -133,6 +133,9 @@ func sky_outside(outside: bool,far_field := true) -> void:
 		sky.environment.sky = Sky.new()
 		var clouds := ShaderMaterial.new()
 		clouds.shader = preload("res://world/high_plains.gdshader")
+		clouds.set_shader_parameter("fallout",0.)
+		clouds.set_shader_parameter("weather_map",preload("res://world/sky/sunflowers_puresky_2k.hdr"))
+		sky.environment.sky.process_mode = Sky.PROCESS_MODE_REALTIME
 		sky.environment.sky.sky_material = clouds
 		sky.environment.fog_aerial_perspective = .85
 		sky.environment.ambient_light_energy = .30

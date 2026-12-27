@@ -79,6 +79,11 @@ func update(at: Vector3, dt: float, observer := false) -> void:
 	ambient.volume_db = move_toward(ambient.volume_db,-16,dt*12)
 	var env: Environment = world.daylight.environment
 	var haze := Color(CLIMATES[current][0])
+	var sky := env.sky.sky_material as ShaderMaterial
+	if sky:
+		sky.set_shader_parameter("sandstorm",sand)
+		var previous := float(sky.get_shader_parameter("fallout"))
+		sky.set_shader_parameter("fallout",lerpf(previous,float(current=="metro"),1.-exp(-dt*1.6)))
 	local_fog.visible = current in ["metro","scorch","hollow"]
 	local_fog.global_position = at+Vector3.UP*5.
 	local_fog.material.albedo = haze
