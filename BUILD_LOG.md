@@ -64,3 +64,8 @@
 - 75fab52. Filtered showroom variants, split shed pieces and signs, fitted armor, outfits and foreground props and remapped 874 texture references.
 - Loaded all 81 cooked scenes in Godot and indexed all 13 original ZIPs. The full pack passed import and a three-frame boot. Content validation covered 47 files.
 - The source archives stayed intact. Shutdown resource warnings remain. A second connection loss interrupted the final three location captures.
+
+## Local model tour and service yards
+- 35da08c. Added twelve moving views, direct model search, contact shadows and fitted service yards, bunker, workshop and impact site.
+- Godot 4.6 found all 81 models in 16 areas and passed import and three-frame startup. The title menu opened the moving tour.
+- The local pack and original ZIPs stay outside Git. Recovered from a workspace disconnect. Existing exit warnings remain.
