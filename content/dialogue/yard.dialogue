@@ -3,7 +3,12 @@ Dealer: You can learn a lot from a man by what he won't put on the table.
 - [Lead Slinger] The east lane is a clear shot. [if has_lead] => east
 - [Level 2] Where would you hold? [if veteran] => west
 - Why the tension here? => tension
+- How do I reach other settlements? => travel_advice
 - Leave => END
+
+~ travel_advice
+Dealer: Drive close to a landmark to mark it. Press N for the atlas, then right-click a gold ring to travel. Not during a yard assault.
+=> END
 
 ~ ticket
 Ticket: Keep those barricades clear of the railheads.

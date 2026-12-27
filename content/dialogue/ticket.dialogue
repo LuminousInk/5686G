@@ -24,9 +24,9 @@ Ticket: It's a tag. It's on the big dead train. Take your time.
 
 ~ report
 Ticket: So the marker says the pilot light is ready for service. Good. The clinic has a waiting room full of cold feet. Freight says a delayed run means fewer caps for supplies.
-- Clinic first. Keep the patients warm. => clinic
-- Freight first. Supplies pay for tomorrow. => freight
-- Rotate access. Neither gets everything. => share
+- Clinic first: warm the patients (25 caps) => clinic
+- Freight first: fund supplies (40 caps) => freight
+- Rotate access: share the power (30 caps) => share
 - I need to think. => END
 
 ~ clinic

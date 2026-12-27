@@ -72,7 +72,7 @@
           },
           "terminal": false,
           "choice_id": null,
-          "summary": "Ticket entrusts the player with the maintenance report."
+          "summary": "Accepted Ticket's job: read No. 6's maintenance tag."
         },
         {
           "id": "pilot_tag_found",
@@ -93,7 +93,7 @@
           },
           "terminal": false,
           "choice_id": null,
-          "summary": "Read the fictional in-game status marker at Locomotive No. 6. No real locomotive procedure."
+          "summary": "Read No. 6's status marker. Return to Ticket with the report."
         },
         {
           "id": "pilot_clinic",
@@ -118,7 +118,7 @@
           },
           "terminal": true,
           "choice_id": "clinic",
-          "summary": "Clinic keeps its lights first; less freight available."
+          "summary": "Promised the clinic first access; freight takes the later slot."
         },
         {
           "id": "pilot_freight",
@@ -143,7 +143,7 @@
           },
           "terminal": true,
           "choice_id": "freight",
-          "summary": "Freight charter takes priority; clinic must make do."
+          "summary": "Promised freight first access; the clinic takes the later slot."
         },
         {
           "id": "pilot_share",
@@ -168,7 +168,7 @@
           },
           "terminal": true,
           "choice_id": "share",
-          "summary": "Rotation protects both, but rewards less output."
+          "summary": "Promised a rotation so the clinic and freight share access."
         }
       ]
     },
