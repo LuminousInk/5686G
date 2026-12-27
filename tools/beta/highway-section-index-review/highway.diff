@@ -16,10 +16,11 @@
  	terrain_profile = relief
  	half = width/2
  	curve = Curve3D.new()
-@@ -99,46 +103,57 @@
+@@ -99,46 +103,58 @@
  	quad(st,a,b,a-Vector3.UP*.65,b-Vector3.UP*.65,Color("584b41"))
  
  
++# Main-thread section() caller (corridor.gd:171); if moved to a worker, populate this cache in build() beforehand.
 +func _index_sections(span: float) -> void:
 +	if _section_span == span:
 +		return
