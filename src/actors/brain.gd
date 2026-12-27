@@ -57,7 +57,7 @@ func hurt(remaining: int) -> void:
 	HitReact.play(actor,game,remaining,spec.archetype=="ghoul")
 	if remaining<=0:
 		enter("dead")
-	elif spec.archetype=="ghoul":
+	elif spec.archetype in ["ghoul","deathclaw"]:
 		stagger = 11
 		enter("stagger")
 		if actor.has_meta("rag"):
@@ -100,7 +100,7 @@ func act() -> bool:
 		var axis := patrol_origin.direction_to(Vector3(lane.end[0],0,lane.end[1]))
 		actor.position = patrol_origin+axis*sin(clock*PI/105)*2
 		return true
-	if spec.archetype!="ghoul" and clear and distance<=spec.range:
+	if spec.archetype not in ["ghoul","deathclaw"] and clear and distance<=spec.range:
 		if spec.archetype=="raider" and cooldown>12:
 			enter("cover")
 			if cover==Vector3.INF or clock%12==0:

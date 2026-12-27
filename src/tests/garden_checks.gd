@@ -20,8 +20,29 @@ static func run(game) -> bool:
 	for part in mart.get_children():
 		if part.get_meta("resource_id","")=="food":
 			food = part
-	game.car.leave(at)
+	# The current Garden floor is raised: exercise an accessible aisle, not terrain inside its foundation.
+	var floor := mart.get_node_or_null("Room_mart_mart_shell_02/PermanentShell/FloorCenter") as Marker3D
+	if floor==null:
+		print("Garden floor marker missing")
+		return false
+	var stand := floor.global_position+Vector3.UP*.03
+	game.car.leave(stand)
 	game.player.set_physics_process(false)
+	game.player.rotation.y = floor.global_rotation.y
+	game.player.camera.rotation.x = 0
+	game.player.force_update_transform()
+	game.player.camera.force_update_transform()
+	await tree.physics_frame
+	var drop_at: Vector3 = game.player.position-game.player.global_basis.z*1.2
+	var excluded: Array[RID] = [game.player.get_rid(),game.car.get_rid()]
+	for point in [stand,drop_at]:
+		var support: Dictionary = game.ray(point+Vector3.UP*.5,point-Vector3.UP*.5,excluded)
+		if support.is_empty() or support.collider.name!=&"Foundation" or support.normal.y<.99 or absf(support.position.y-floor.global_position.y)>.03:
+			print("Garden fixture floor support failed ",support)
+			return false
+	if not game.ray(game.player.camera.global_position,drop_at+Vector3.UP*.16,excluded).is_empty():
+		print("Garden fixture clear drop ray blocked")
+		return false
 	var initial: int = game.bag.count("food")
 	var taken: bool = saves.salvage(food)
 	var dropped: bool = saves.drop("food")

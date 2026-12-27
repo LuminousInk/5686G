@@ -24,6 +24,9 @@ var stops: Array = JSON.parse_string(FileAccess.get_file_as_string("res://world/
 var wayside = preload("res://world/wayside.gd").new()
 var station := "temple"
 var active := false
+var parked_stream_frozen := false
+const PARK_STREAM_DISTANCE := 250.0
+const PARK_WAKE_DISTANCE := 200.0
 
 
 func _ready() -> void:
@@ -65,7 +68,7 @@ func _ready() -> void:
 	var half_width := float(plan.width)*.5
 	var length := float(plan.length)
 	for side in [-1,1]:
-		boundary(Vector3(half_width*side+40,0,-length*.5),Vector3(1,480,length+960))
+		boundary(Vector3(half_width*side+(40 if side<0 else 0),0,-length*.5),Vector3(1,480,length+960))
 	for z in [399,-length-190]:
 		boundary(Vector3(40,0,z),Vector3(plan.width,480,1))
 
@@ -139,7 +142,34 @@ func sky_outside(outside: bool) -> void:
 		zone.get_node("Sun").show()
 
 
+func protect_parked_car(at: Vector3) -> void:
+	var car = game.car
+	var p: Vector3 = car.position
+	var distance := Vector2(p.x-at.x,p.z-at.z).length()
+	if not car.driving and distance>PARK_STREAM_DISTANCE:
+		if not parked_stream_frozen and not car.freeze:
+			car.linear_velocity = Vector3.ZERO
+			car.angular_velocity = Vector3.ZERO
+			car.freeze = true
+			parked_stream_frozen = true
+		return
+	if not parked_stream_frozen or (not car.driving and distance>PARK_WAKE_DISTANCE):
+		return
+	var support: Dictionary = game.ray(p+Vector3.UP*3,p-Vector3.UP*5,[car.get_rid(),game.player.get_rid()])
+	if support.is_empty() or support.normal.y<.25 or not (support.collider is StaticBody3D or support.collider is Terrain3D):
+		return
+	var depot: bool = support.collider.name==&"DepotYard"
+	var tile := Vector2i(floori(p.x/Ground.TILE),floori(p.z/Ground.TILE))
+	var car_cell := clampi(floori((position.z-p.z)/plan.chunk),-1,28)
+	# Called before refresh; support newly restored this frame thaws next tick.
+	if depot or (active and terrain.tiles.has(tile) and chunks.has(car_cell)):
+		car.freeze = false
+		car.sleeping = false
+		parked_stream_frozen = false
+
+
 func refresh(at: Vector3) -> void:
+	protect_parked_car(at)
 	sectors.request(at)
 	cities.request(at)
 	if not active:
@@ -206,16 +236,11 @@ func shutdown() -> void:
 
 func _physics_process(_delta: float) -> void:
 	var at: Vector3 = game.car.position if game.car.driving else game.player.position
-	# Park the singleton before its collision tile streams away.
-	var distant: bool = not game.car.driving and game.car.position.distance_to(at)>600
-	if distant!=game.car.freeze:
-		game.car.freeze = distant
 	refresh(at)
 	director.update(at,_delta)
 	if active:
 		encounters.update(at,_delta)
-		if game.car.driving:
-			discover(at)
+		discover(at)
 
 
 func discover(at: Vector3) -> void:
@@ -225,15 +250,22 @@ func discover(at: Vector3) -> void:
 			game.notify("Discovered   ·   "+entry.title)
 
 
+func travel_block_reason(id: String) -> String:
+	if not id in game.progress.beacons or not sectors.catalog.has(id) or game.hp<=0:
+		return "Travel unavailable"
+	if game.yard.defense.active:
+		return "Travel locked · ongoing defense"
+	return ""
+
+
 func travel(id: String) -> bool:
-	if not id in game.progress.beacons or not sectors.catalog.has(id) or game.hp<=0 or game.yard.defense.active:
+	if not travel_block_reason(id).is_empty():
 		return false
 	var row: Dictionary = sectors.catalog[id]
 	var spawn: Vector3 = sectors.location(id,row.vehicle_spawn)
 	if sectors.loaded.has(id):
 		spawn = sectors.loaded[id].get_node("VehicleSpawn").global_position
 	refresh(spawn)
-	game.car.freeze = false
 	game.car.drive(Vector2.ZERO)
 	game.car.linear_velocity = Vector3.ZERO
 	game.car.angular_velocity = Vector3.ZERO

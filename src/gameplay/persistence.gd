@@ -50,7 +50,10 @@ func save_game() -> bool:
 	if game.car.driving or game.yard.defense.active or game.hp==0:
 		return false
 	var text := JSON.stringify(snapshot(),"",true,true)
-	if SaveManager.decode(text).is_empty():
+	var doc := SaveManager.decode(text)
+	if doc.is_empty() or not game.car.bay.valid(doc.runtime.vehicle,game.progress) or not game.yard.saved_car_clear(doc.runtime.vehicle,doc.buildings,true):
+		return false
+	if not preload("res://world/sector_delta_validation.gd").valid_world_changes(game,doc.runtime.sector_deltas,doc.runtime.progress.salvaged):
 		return false
 	var temp := slot+".tmp"
 	var file := FileAccess.open(temp,FileAccess.WRITE)
@@ -79,9 +82,6 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 	if doc.is_empty() or not game.armory.valid(doc.runtime,doc.player.equipped_weapon_id):
 		return false
 	var state: Dictionary = doc.runtime
-	for sector in state.sector_deltas:
-		if not game.corridor.sectors.catalog.has(sector):
-			return false
 	var progress := ProgressionState.new()
 	progress.setup(game.progress.catalog.values())
 	if not progress.restore(state.progress) or doc.player.hp>progress.max_hp():
@@ -89,6 +89,8 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 	for id in progress.beacons:
 		if not game.corridor.sectors.catalog.has(id):
 			return false
+	if not preload("res://world/sector_delta_validation.gd").valid_world_changes(game,state.sector_deltas,progress.salvaged):
+		return false
 	if not game.car.bay.valid(state.vehicle,progress):
 		return false
 	var bag = SaveManager.inventory(doc.player.inventory,game.bag.catalog,progress.bonus("capacity"))
@@ -120,20 +122,6 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 		if yard.site(row.building_id,point,true)!="":
 			return false
 		sites[point] = row
-	if not yard.grid.valid(state.wires,sites):
-		return false
-	# Everything is validated before replacing live state.
-	game.ticket.close()
-	game.pad.tab = -1
-	game.ticket.quest = quest
-	game.ticket.pilot.visible = quest.flags.has("pilot_light_resolved")
-	game.ticket.merchant = merchant
-	game.bag = bag
-	game.progress = progress
-	deltas.sectors = state.sector_deltas.duplicate(true)
-	deltas.parked_sector = ""
-	game.corridor.sectors.clear()
-	game.corridor.encounters.reset()
 	# Old depot saves already used yard-local coordinates. Preserve distant locations.
 	var origin: Vector3 = game.corridor.position
 	for pose_data in [state.pose,state.vehicle.pose if state.vehicle else null]:
@@ -154,6 +142,20 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 			pose_data[1] += game.corridor.relief.grade(x,z)
 		pose_data[0] += origin.x
 		pose_data[2] += origin.z
+	if not yard.saved_car_clear(state.vehicle,doc.buildings) or not yard.grid.valid(state.wires,sites):
+		return false
+	# Everything is validated before replacing live state.
+	game.ticket.close()
+	game.pad.tab = -1
+	game.ticket.quest = quest
+	game.ticket.pilot.visible = quest.flags.has("pilot_light_resolved")
+	game.ticket.merchant = merchant
+	game.bag = bag
+	game.progress = progress
+	deltas.sectors = state.sector_deltas.duplicate(true)
+	deltas.parked_sector = ""
+	game.corridor.sectors.clear()
+	game.corridor.encounters.reset()
 	game.car.bay.restore(state.vehicle)
 	deltas.index_globals(doc.buildings,state.looted,nearest(game.car.position),game.car.bay.snapshot().pose)
 	game.bag.capacity = progress.bonus("capacity")
@@ -208,16 +210,18 @@ func nearest(at: Vector3) -> String:
 
 func apply_delta(sector: String, part: Node3D) -> void:
 	var id: String = part.get_meta("instance_id")
-	var resource: String = part.get_meta("asset_tag").get_slice(".",1)
+	var role: String = part.get_meta("asset_tag")
+	var resource: String = role.get_slice(".",1)
 	if resource in InventoryState.RESOURCES:
 		part.set_meta("resource_id",resource)
-	if id in game.progress.salvaged:
-		deltas.record(sector,id,{"kind":"looted"})
-		game.progress.salvaged.erase(id)
+		if id in game.progress.salvaged:
+			deltas.record(sector,id,{"kind":"looted"})
+			game.progress.salvaged.erase(id)
 	var row: Dictionary = deltas.sectors.get(sector,{}).get(id,{})
-	if row.get("kind")=="drop":
+	var kind: String = row.get("kind","")
+	if kind=="drop":
 		part.set_meta("dropped",true)
-	if row.get("kind") in ["looted","opened","killed"]:
+	if (kind=="looted" and resource in InventoryState.RESOURCES) or (kind=="opened" and role in ["landmark.vault25_door","landmark.corporate_vault"]) or (kind=="killed" and sector=="paluxy" and id=="paluxy_apex"):
 		part.hide()
 		part.collision_layer = 0
 		part.queue_free()
@@ -226,7 +230,9 @@ func apply_delta(sector: String, part: Node3D) -> void:
 func salvage(part: Node) -> bool:
 	if not part or part.is_queued_for_deletion() or not part.has_meta("resource_id"):
 		return false
-	if not game.bag.exchange({part.get_meta("resource_id"):1}):
+	var resource: String = part.get_meta("resource_id")
+	if not game.bag.exchange({resource:1}):
+		game.notify("Pack full · "+resource.replace("_"," ").capitalize())
 		return false
 	var sector: String = part.get_meta("sector_id")
 	var key: String = part.get_meta("instance_id")
@@ -235,6 +241,7 @@ func salvage(part: Node) -> bool:
 	else:
 		deltas.record(sector,key,{"kind":"looted"})
 	part.queue_free()
+	game.notify("Salvaged · +1 "+resource.replace("_"," ").capitalize())
 	return true
 
 
@@ -251,8 +258,10 @@ func drop(resource: String) -> bool:
 	var root = game.corridor.sectors.loaded.get(sector)
 	if not root or resource not in InventoryState.RESOURCES:
 		return false
-	var p: Vector3 = root.to_local(game.player.position-game.player.global_basis.z*1.2)
-	if p.length()>990 or not game.bag.exchange({resource:-1}):
+	var at: Variant = preload("res://world/drop_placement.gd").snap(game,game.player.position-game.player.global_basis.z*1.2)
+	if at==null: return false
+	var p: Vector3 = root.to_local(at)
+	if p.length()>990 or not preload("res://world/drop_placement.gd").can_place(game,at) or not game.bag.exchange({resource:-1}):
 		return false
 	var id := "drop_0"
 	var i := 0
@@ -276,7 +285,7 @@ func restore_drops(sector: String, entries: Array) -> void:
 
 func drop_spec(id: String, row: Dictionary) -> Dictionary:
 	var resolver = game.corridor.resolver
-	var item: Dictionary = resolver.spec("prop."+row.resource,Vector3(.42,.32,.42),Color("ad7743"),row.resource)
+	var item: Dictionary = resolver.spec("prop."+row.resource,preload("res://world/drop_placement.gd").SIZE,Color("ad7743"),row.resource)
 	item.instance_id = id
 	return item
 

@@ -14,7 +14,7 @@ The sector worker reads JSON and loads any mounted PackedScene resources. The ma
 
 SaveManager holds a sparse sector → instance → change index. Loot, unique deaths, open entrances and remaining drops use runtime.sector_deltas. Drop positions are sector-local metres. Other changes need only a kind. The v1 buildings, looted and vehicle fields remain canonical on disk for the global yard and the single buggy. They populate the same in-memory index at save and restore. A parked vehicle freezes outside the terrain streaming radius. Legacy salvaged IDs migrate on encounter. Keep authored instance IDs stable across art swaps. Never use a transient node name as an ID.
 
-Ordinary feral nests can respawn. The named Paluxy apex has a stable death key. Mutable structures, actors and LS proxies keep separate nodes. Prairie, reed, small scree and sleeper batches belong to their road chunk.
+Each ordinary feral nest member has a stable per-sector killed key: a partial clear reloads only the surviving member slots, and fully cleared nests do not respawn or pay XP again after streaming or save/load. The named Paluxy apex retains its existing stable death key. Mutable structures, actors and LS proxies keep separate nodes. Prairie, reed, small scree and sleeper batches belong to their road chunk.
 
 ## Static room preparation
 

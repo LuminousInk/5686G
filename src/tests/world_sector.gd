@@ -77,6 +77,130 @@ static func regions(w, check: Callable) -> void:
 		["landmark.robco_dome", "prop.relay_cipher", "landmark.reunion_tower", "landmark.crucible", "landmark.corporate_vault", "prop.calix_core", "npc.hephaestus"]),"W5 | stream, resolve, climate and unload robco region")
 
 
+static func publish_nest(w, id: String) -> bool:
+	var stream = w.sectors
+	stream.request(stream.location(id,[0,0,0]))
+	for i in 550:
+		await w.get_tree().process_frame
+		if stream.failed:
+			return false
+		if stream.loaded.has(id) and not stream.building.has(id) and not (stream.pending!=null and stream.sector==id):
+			return true
+	return false
+
+
+static func live_nest(w, id: String) -> Array:
+	var members := []
+	for actor in w.encounters.threats.get(id,[]):
+		if is_instance_valid(actor) and w.game.targets.has(actor):
+			members.append(actor)
+	return members
+
+
+static func nest_slot(actor, sector: String, key: String) -> bool:
+	return actor.get_meta("unique_sector","")==sector and actor.get_meta("instance_id","")==key
+
+
+static func nest_checkpoint(game, expected: Dictionary, xp: int) -> bool:
+	# Exercise the real canonical save codec and restore, without overwriting the suite's save slot.
+	var text := JSON.stringify(game.saves.snapshot(),"",true,true)
+	var doc: Dictionary = SaveManager.decode(text)
+	return not doc.is_empty() and doc.runtime.sector_deltas==expected and game.saves.restore(text) \
+		and game.saves.deltas.changes()==expected and game.progress.xp==xp
+
+
+static func nest_lifecycle(w, target: Vector3, seed_phase: float) -> bool:
+	var game = w.game
+	var tree: SceneTree = w.get_tree()
+	var director = w.encounters
+	var belton: Vector3 = w.sectors.location("belton",[0,0,0])
+	var paluxy: Vector3 = w.sectors.location("paluxy",[0,0,0])
+	var expected: Dictionary = game.saves.deltas.changes()
+	var xp: int = game.progress.xp
+	director.nest("paluxy",target)
+	var apex := live_nest(w,"paluxy")
+	if apex.size()!=1 or not nest_slot(apex[0],"paluxy","paluxy_apex") or apex[0].get_meta("asset_tag")!="npc.deathclaw" or apex[0].get_meta("enemy")!="deathclaw" or apex[0].get_meta("hp")!=260:
+		return false
+	game.hurt(apex[0],int(apex[0].get_meta("hp")))
+	game.hurt(apex[0],1)
+	if not expected.has("paluxy"):
+		expected.paluxy = {}
+	expected.paluxy["paluxy_apex"] = {"kind":"killed"}
+	if game.progress.xp!=xp+20 or game.saves.deltas.changes()!=expected:
+		return false
+	# Use the existing safe yard fixture on foot; keep the real buggy parked at Paluxy.
+	game.car.leave(Vector3(4,.003,15))
+	game.player.set_physics_process(false)
+	game.player.move(Vector2.ZERO)
+	w.protect_parked_car(game.player.position)
+	w.sectors.request(belton)
+	director.nest("paluxy",belton)
+	await tree.process_frame
+	if w.sectors.loaded.has("paluxy") or director.threats.has("paluxy") or not await publish_nest(w,"belton"):
+		return false
+	director.nest("belton",belton)
+	var ordinary := live_nest(w,"belton")
+	if ordinary.size()!=2 or not nest_slot(ordinary[0],"belton","nest_member_0") or not nest_slot(ordinary[1],"belton","nest_member_1"):
+		return false
+	# Capture the CURRENT authored slot (including the new Belton -8.5 offset), not an obsolete coordinate.
+	var survivor: Vector3 = ordinary[1].position
+	game.hurt(ordinary[0],int(ordinary[0].get_meta("hp")))
+	game.hurt(ordinary[0],1)
+	if not expected.has("belton"):
+		expected.belton = {}
+	expected.belton["nest_member_0"] = {"kind":"killed"}
+	if game.progress.xp!=xp+40 or game.saves.deltas.changes()!=expected:
+		return false
+	w.sectors.request(paluxy)
+	director.nest("belton",paluxy)
+	await tree.process_frame
+	if w.sectors.loaded.has("belton") or director.threats.has("belton") or not await publish_nest(w,"paluxy"):
+		return false
+	director.nest("paluxy",paluxy)
+	if not live_nest(w,"paluxy").is_empty() or not await publish_nest(w,"belton"):
+		return false
+	director.nest("belton",belton)
+	var partial := live_nest(w,"belton")
+	if partial.size()!=1 or not nest_slot(partial[0],"belton","nest_member_1") or not partial[0].position.is_equal_approx(survivor) or game.progress.xp!=xp+40:
+		return false
+	if not nest_checkpoint(game,expected,xp+40):
+		return false
+	await tree.process_frame
+	if not await publish_nest(w,"belton"):
+		return false
+	director.nest("belton",belton)
+	var after_load := live_nest(w,"belton")
+	if after_load.size()!=1 or not nest_slot(after_load[0],"belton","nest_member_1") or not after_load[0].position.is_equal_approx(survivor):
+		return false
+	game.hurt(after_load[0],int(after_load[0].get_meta("hp")))
+	game.hurt(after_load[0],1)
+	expected.belton["nest_member_1"] = {"kind":"killed"}
+	if game.progress.xp!=xp+60 or game.saves.deltas.changes()!=expected:
+		return false
+	w.sectors.request(paluxy)
+	director.nest("belton",paluxy)
+	await tree.process_frame
+	if not await publish_nest(w,"paluxy"):
+		return false
+	director.nest("paluxy",paluxy)
+	if not live_nest(w,"paluxy").is_empty() or not await publish_nest(w,"belton"):
+		return false
+	director.nest("belton",belton)
+	if not live_nest(w,"belton").is_empty() or not nest_checkpoint(game,expected,xp+60):
+		return false
+	await tree.process_frame
+	if not await publish_nest(w,"belton"):
+		return false
+	director.nest("belton",belton)
+	if not live_nest(w,"belton").is_empty() or not await publish_nest(w,"paluxy"):
+		return false
+	director.nest("paluxy",paluxy)
+	var ok: bool = live_nest(w,"paluxy").is_empty() and game.progress.xp==xp+60 and game.saves.deltas.changes()==expected and director.routes.Wattz.phase==seed_phase
+	if ok:
+		print("W6 nest lifecycle: +60 XP exactly once, stable partial survivor, both sectors cleared across stream and codec/restore")
+	return ok
+
+
 static func travel(w) -> bool:
 	var game = w.game
 	var at: Vector3 = w.sectors.location("paluxy",[0,0,0])
@@ -86,20 +210,40 @@ static func travel(w) -> bool:
 	state.setup(game.progress.catalog.values())
 	ok = ok and state.restore(game.progress.snapshot()) and state.beacons.has("paluxy")
 	ok = ok and state.corridor_seed==game.progress.corridor_seed and w.travel("paluxy")
-	for i in 100:
-		await w.get_tree().process_frame
-		if w.sectors.loaded.has("paluxy"):
-			break
-	if not w.sectors.loaded.has("paluxy"):
+	if not await publish_nest(w,"paluxy"):
 		return false
 	var target: Vector3 = w.sectors.loaded.paluxy.get_node("VehicleSpawn").global_position
-	w.encounters.nest("paluxy",target)
-	var apex = w.encounters.threats.get("paluxy",[])
-	var had_beast: bool = apex.size()==1 and apex[0].get_meta("asset_tag")=="npc.deathclaw"
+	# Preserve the exact prior W6 fixture for subsequent Garden/Boneyard checks.
+	var baseline_text := JSON.stringify(game.saves.snapshot(),"",true,true)
+	var baseline: Dictionary = SaveManager.decode(baseline_text)
+	if baseline.is_empty():
+		return false
+	var was_driving: bool = game.car.driving
+	var was_player_physics: bool = game.player.is_physics_processing()
 	var seed_phase: float = w.encounters.routes.Wattz.phase
-	w.encounters.reset()
-	ok = ok and w.encounters.routes.Wattz.phase==seed_phase and had_beast
+	var lifecycle: bool = await nest_lifecycle(w,target,seed_phase)
+	var restored: bool = game.saves.restore(baseline_text)
+	if not restored:
+		return false
+	for i in 10:
+		if not game.car.freeze:
+			break
+		w.protect_parked_car(game.car.position)
+		await w.get_tree().physics_frame
+	if was_driving:
+		restored = not game.car.freeze and game.car.enter_vehicle()
+	else:
+		game.player.set_physics_process(was_player_physics)
+	# Compare exact decoded values; JSON numbers restore as native integers in several fields.
+	var current_rows := [game.progress.snapshot(),game.saves.deltas.changes(),SaveManager.rows(game.bag),game.car.mounts,SaveManager.rows(game.car.trunk)]
+	var baseline_rows := [baseline.runtime.progress,baseline.runtime.sector_deltas,baseline.player.inventory,baseline.runtime.vehicle.mounts,baseline.runtime.vehicle.trunk]
+	var canonical_ok := true
+	for i in current_rows.size():
+		var decoded = JSON.parse_string(JSON.stringify(current_rows[i],"",true,true))
+		canonical_ok = canonical_ok and decoded==baseline_rows[i]
+	restored = restored and canonical_ok and game.car.hp==baseline.runtime.vehicle.hp and game.car.driving==was_driving and game.car.position.distance_to(target)<4
 	for row in w.plan.sectors:
 		w.discover(w.sectors.location(row.id,[0,0,0]))
-		ok = ok and w.atlas.nearest_beacon(w.atlas.marker(row.id))==row.id
-	return ok and game.car.position.distance_to(target)<4 and game.progress.beacons.size()>=20
+		var marker_ok: bool = w.atlas.nearest_beacon(w.atlas.marker(row.id))==row.id
+		ok = ok and marker_ok
+	return ok and lifecycle and restored and w.encounters.routes.Wattz.phase==seed_phase and game.progress.beacons.size()>=20

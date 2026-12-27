@@ -66,8 +66,12 @@ func project(point: Vector2) -> Vector2:
 
 
 func handle(event: InputEvent) -> void:
+	if event is InputEventJoypadButton:
+		if visible and event.pressed and event.button_index in [JOY_BUTTON_B,JOY_BUTTON_START]:
+			toggle()
+		return
 	if event is InputEventKey and event.pressed:
-		if event.physical_keycode in [KEY_N,KEY_ESCAPE]:
+		if event.physical_keycode in [KEY_N,KEY_ESCAPE] and not event.echo:
 			toggle()
 		elif event.physical_keycode==KEY_P and not event.echo:
 			printed = not printed
@@ -81,9 +85,14 @@ func handle(event: InputEvent) -> void:
 			if event.pressed and event.button_index==MOUSE_BUTTON_RIGHT:
 				var id := nearest_beacon(pointer)
 				if not id.is_empty():
+					var reason: String = world.travel_block_reason(id)
+					if not reason.is_empty():
+						selected = [world.sectors.catalog[id].title,reason]
+						queue_redraw()
+						return
 					toggle()
 					if not world.travel(id):
-						world.game.notify("Travel unavailable during combat")
+						world.game.notify("Travel unavailable")
 					return
 			if event.button_index==MOUSE_BUTTON_LEFT:
 				drag = event.pressed
@@ -93,13 +102,16 @@ func handle(event: InputEvent) -> void:
 				zoom = clampf(zoom*(1.5 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1/1.5),1,96)
 				center = anchor-delta/ratio()
 		elif drag and event is InputEventMouseMotion:
-			center -= event.relative/ratio()
+			if (event.button_mask & MOUSE_BUTTON_MASK_LEFT)!=0:
+				center -= event.relative/ratio()
+			else:
+				drag = false
 		center = center.clamp(VIEW.position,VIEW.end)
 	queue_redraw()
 
 
-func label(point: Vector2, text: String, tint := CREAM, height := 16) -> void:
-	draw_string_outline(ThemeDB.fallback_font,point,text,HORIZONTAL_ALIGNMENT_LEFT,-1,height,5,INK)
+func label(point: Vector2, text: String, tint := CREAM, height := 16, outline := 5) -> void:
+	draw_string_outline(ThemeDB.fallback_font,point,text,HORIZONTAL_ALIGNMENT_LEFT,-1,height,outline,INK)
 	draw_string(ThemeDB.fallback_font,point,text,HORIZONTAL_ALIGNMENT_LEFT,-1,height,tint)
 
 
@@ -159,26 +171,68 @@ func _draw() -> void:
 		draw_circle(pt,2,GOLD)
 	var beacon := nearest_beacon(pointer)
 	if beacon!="":
-		selected = [world.sectors.catalog[beacon].title,"Right click to travel"]
+		var reason: String = world.travel_block_reason(beacon)
+		selected = [world.sectors.catalog[beacon].title,"Right click to travel" if reason.is_empty() else reason]
 	var player: Vector3 = world.game.player.position-world.position
 	var here := project(Vector2(player.x,player.z))
 	draw_circle(here,10,INK)
 	draw_circle(here,7,Color("ff6446"))
-	label(Vector2(24,40),"LONE STAR   /   ROAD GUIDE" if printed else "TEXAS   /   RELIEF",GOLD,23)
-	label(Vector2(24,69),"I-35   •   SH-130 in teal")
-	label(Vector2(24,95),"Cities and towns",CREAM)
-	label(Vector2(24,120),"Points of interest",MINT)
-	label(Vector2(24,145),"Temple rail lines",Color("ff9fa1"))
-	label(Vector2(24,223),"P   Switch map style")
-	label(Vector2(24,248),"Red squares   /   Red Rocket",Color("ff855c"))
-	label(Vector2(24,273),"Zoom for markets, rest stops and signs")
-	label(Vector2(24,170),"Your location",Color("ff8069"))
-	label(Vector2(24,195),"Gold rings   /   Right click to travel",GOLD)
-	label(Vector2(24,size.y-51),"Scroll to zoom   /   Drag to pan   /   Hover for names")
-	label(Vector2(24,size.y-25),"Home   Reset       N   Close       •       True north points upper left")
+	for entry in legend_layout():
+		label(entry[1],entry[0],entry[2],entry[3],3 if size.x<=760 else 5)
 	if selected:
-		label(pointer.clamp(Vector2(12,90),size-Vector2(320,45))+Vector2(12,-30),
-			selected[0]+"   •   "+selected[1],GOLD)
+		draw_tooltip(selected[0]+"   •   "+selected[1])
+
+
+# Compact copy keeps the same controls and map keys inside the actual viewport.
+func legend_layout() -> Array:
+	if size.x>760:
+		return [
+			["LONE STAR   /   ROAD GUIDE" if printed else "TEXAS   /   RELIEF",Vector2(24,40),GOLD,23],
+			["I-35   •   SH-130 in teal",Vector2(24,69),CREAM,16],
+			["Cities and towns",Vector2(24,95),CREAM,16],
+			["Points of interest",Vector2(24,120),MINT,16],
+			["Temple rail lines",Vector2(24,145),Color("ff9fa1"),16],
+			["Your location",Vector2(24,170),Color("ff8069"),16],
+			["Gold rings   /   Right click to travel",Vector2(24,195),GOLD,16],
+			["P   Switch map style",Vector2(24,223),CREAM,16],
+			["Red squares   /   Red Rocket",Vector2(24,248),Color("ff855c"),16],
+			["Zoom for markets, rest stops and signs",Vector2(24,273),CREAM,16],
+			["Scroll to zoom   /   Drag to pan   /   Hover for names",Vector2(24,size.y-51),CREAM,16],
+			["Home   Reset       N   Close       •       True north points upper left",Vector2(24,size.y-25),CREAM,16]]
+	var face := ThemeDB.fallback_font
+	var rows := []
+	var top := [["TEXAS / I-35",GOLD,20],["I-35 · SH-130 in teal",CREAM,14],
+		["Cities / towns",CREAM,14],["Points of interest",MINT,14],["Temple rail lines",Color("ff9fa1"),14],
+		["Your location",Color("ff8069"),14],["Gold rings · Right click travel",GOLD,14]]
+	var y := 12.0
+	for row in top:
+		var points: int = row[2]
+		rows.append([row[0],Vector2(16,y+face.get_ascent(points)),row[1],points])
+		y += face.get_height(points)+6.0
+	var bottom := ["Scroll: zoom · Drag: pan","P: style · Home: reset","N / Esc: close · True north ↖"]
+	y = size.y-12.0
+	for i in range(bottom.size()-1,-1,-1):
+		y -= face.get_height(14)
+		rows.append([bottom[i],Vector2(16,y+face.get_ascent(14)),CREAM,14])
+		y -= 6.0
+	return rows
+
+# Measure and wrap the actual source title/reason, not a fixed 320 px guess.
+func tooltip_rect(text: String, anchor: Vector2) -> Rect2:
+	var face := ThemeDB.fallback_font
+	var width := minf(maxf(1.0,size.x-36.0),ceilf(face.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x)+2.0)
+	var height := ceilf(face.get_multiline_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,width,16).y)
+	var at := Vector2(clampf(anchor.x+12.0,12.0,maxf(12.0,size.x-width-12.0)),
+		clampf(anchor.y-height-16.0,12.0,maxf(12.0,size.y-height-12.0)))
+	return Rect2(at,Vector2(width,height))
+
+
+func draw_tooltip(text: String) -> void:
+	var face := ThemeDB.fallback_font
+	var box := tooltip_rect(text,pointer)
+	draw_rect(box.grow(6),Color(INK,.94))
+	draw_multiline_string(face,box.position+Vector2(0,face.get_ascent(16)),text,HORIZONTAL_ALIGNMENT_LEFT,box.size.x,16,-1,GOLD)
+
 
 func marker(id: String) -> Vector2:
 	var xy: Array = world.sectors.catalog[id].xz

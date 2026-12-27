@@ -98,6 +98,19 @@ func retire(id: String) -> void:
 	threats.erase(id)
 
 
+func member_key(id: String, index: int) -> String:
+	return "paluxy_apex" if NESTS.get(id)=="deathclaw" else "nest_member_%d" % index
+
+
+func valid_killed_member(sector: String, key: String) -> bool:
+	if not NESTS.has(sector):
+		return false
+	for i in (1 if NESTS[sector]=="deathclaw" else 2):
+		if key==member_key(sector,i):
+			return true
+	return false
+
+
 func nest(id: String, at: Vector3) -> void:
 	var anchor: Vector3 = world.sectors.location(id,[0,0,0])
 	var dist := anchor.distance_to(at)
@@ -107,24 +120,39 @@ func nest(id: String, at: Vector3) -> void:
 		return
 	if dist>105 or not world.sectors.loaded.has(id):
 		return
+	var mart_floor: Marker3D
+	if id=="mart":
+		# The Garden mart is raised above terrain. Wait until room and aisle
+		# publication is complete before placing the existing feral group.
+		if world.sectors.building.has(id):
+			return
+		mart_floor = world.sectors.loaded[id].get_node_or_null("Room_mart_mart_shell_02/PermanentShell/FloorCenter") as Marker3D
+		if mart_floor==null:
+			return
 	var kind: String = NESTS[id]
 	var apex := kind=="deathclaw"
-	if apex and game.saves.deltas.sectors.get(id,{}).has("paluxy_apex"):
+	if apex and game.saves.deltas.sectors.get(id,{}).get("paluxy_apex",{}).get("kind")=="killed":
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_used+id.hash()
 	threats[id] = []
 	for i in (1 if apex else 2):
-		var pos: Vector3 = world.sectors.location(id,[rng.randf_range(-6,6),.3,-6-i*4])
+		var offset := rng.randf_range(-6,6)
+		# Keep the Belton second slot clear of the existing spillway face.
+		var z := -8.5 if id=="belton" and i==1 else float(-6-i*4)
+		var pos: Vector3 = world.sectors.location(id,[offset,.3,z])
+		if mart_floor!=null:
+			pos = mart_floor.to_global(Vector3(offset*.3,.3,-6-i*4))
+		var key := member_key(id,i)
+		if game.saves.deltas.sectors.get(id,{}).get(key,{}).get("kind")=="killed":
+			continue
 		var spec: Dictionary = world.resolver.spec("npc."+kind,Vector3(1.5,2.8,1.9) if apex else Vector3(.68,1.8,.5),
 			Color("7f4731" if apex else ("90b252" if kind=="glowing_one" else "816453")),kind)
 		if apex:
 			spec.ls_tag = "LS-CE7566734D"
-			spec.instance_id = "paluxy_apex"
-		var actor: CharacterBody3D = game.spawn_enemy("ghoul_hardened" if apex else "ghoul",pos,"",spec)
-		if apex:
-			actor.set_meta("hp",260)
-			actor.set_meta("unique_sector",id)
+		spec.instance_id = key
+		var actor: CharacterBody3D = game.spawn_enemy("deathclaw" if apex else "ghoul",pos,"",spec)
+		actor.set_meta("unique_sector",id)
 		threats[id].append(actor)
 
 

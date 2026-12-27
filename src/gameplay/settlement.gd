@@ -75,6 +75,8 @@ func site(id: String, point: Vector3, restoring := false) -> String:
 		return "Breach reserved"
 	var omitted: Array[RID] = []
 	if restoring:
+		# The live buggy will move to its saved pose after validation.
+		omitted.append(game.car.get_rid())
 		for old in placed.values():
 			omitted.append(old.get_rid())
 	var samples := [point]
@@ -98,8 +100,6 @@ func site(id: String, point: Vector3, restoring := false) -> String:
 	if restoring:
 		var excluded: Array[RID] = omitted
 		excluded.append(game.player.get_rid())
-		if id=="boxcar_gate":
-			excluded.append(game.car.get_rid())
 		for enemy in game.targets:
 			excluded.append(enemy.get_rid())
 		query.exclude = excluded
@@ -108,6 +108,56 @@ func site(id: String, point: Vector3, restoring := false) -> String:
 	if not restoring and not game.bag.accepts(cost(id)):
 		return "Insufficient materials"
 	return ""
+
+
+# Validate the prospective ordinary-piece boxes against the saved chassis, not
+# against the transient live buggy. Boxcar passage policy stays unchanged.
+func saved_car_clear(vehicle, rows: Array, atlas_pose := false) -> bool:
+	var car = game.car
+	var hull := car.get_child(0) as CollisionShape3D
+	if hull==null or not hull.shape is BoxShape3D:
+		return false
+	var pose: Array = vehicle.pose.duplicate() if vehicle else [car.HOME.x,car.HOME.y,car.HOME.z,0,0,0]
+	# Prewrite checks the exact encoded atlas pose; restore has already converted it.
+	if atlas_pose and vehicle:
+		var origin: Vector3 = game.corridor.position
+		pose[1] += game.corridor.relief.grade(pose[0],pose[2])
+		pose[0] += origin.x
+		pose[2] += origin.z
+	var body := Transform3D(Basis.from_euler(Vector3(pose[3],pose[4],pose[5]),car.rotation_order),Vector3(pose[0],pose[1],pose[2]))
+	var chassis := body*hull.transform
+	var half: Vector3 = hull.shape.size*.5
+	for row in rows:
+		var id: String = row.building_id
+		if not specs.has(id):
+			return false
+		if id=="boxcar_gate":
+			continue
+		var point := Vector3(row.grid_x-32,0,row.grid_y-32)+grid_offset(id)
+		var size := size_of(id)
+		if boxes_overlap(chassis,half,point+Vector3.UP*size.y*.5,size*.5):
+			return false
+	return true
+
+
+# Separating-axis test for a rotated chassis and the actual axis-aligned
+# construction collider. Allow 2 mm contact error for the saved .001 m/.0001 rad quantization.
+static func boxes_overlap(chassis: Transform3D, half: Vector3, center: Vector3, other: Vector3) -> bool:
+	var world := [Vector3.RIGHT,Vector3.UP,Vector3.BACK]
+	var local := [chassis.basis.x,chassis.basis.y,chassis.basis.z]
+	var axes := world+local
+	for a in world:
+		for b in local:
+			axes.append(a.cross(b))
+	for axis in axes:
+		if axis.length_squared()<1e-10:
+			continue
+		var n: Vector3 = axis.normalized()
+		var r1 := absf(n.dot(local[0]))*half.x+absf(n.dot(local[1]))*half.y+absf(n.dot(local[2]))*half.z
+		var r2 := absf(n.x)*other.x+absf(n.y)*other.y+absf(n.z)*other.z
+		if absf(n.dot(center-chassis.origin))>=r1+r2-.002:
+			return false
+	return true
 
 
 func place(id: String, point: Vector3) -> bool:
