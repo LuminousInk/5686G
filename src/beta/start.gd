@@ -14,6 +14,7 @@ var check
 
 
 func _ready():
+	add_child(preload("res://beta/telemetry.gd").new())
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var layer := CanvasLayer.new()
 	layer.layer=110
@@ -166,7 +167,6 @@ func launch(index):
 		var scene = preload("res://main.tscn").instantiate()
 		scene.process_mode=Node.PROCESS_MODE_PAUSABLE
 		add_child(scene)
-		scene.lighting.exposure.auto_exposure_scale=.87
 		game=scene.get_node("Game")
 		guide.game=game
 		guide.mail=mail

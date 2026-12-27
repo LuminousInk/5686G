@@ -11,6 +11,7 @@ const ROOMS := {
 const LEVELS := ["Low","Medium","High"]
 var level := 1
 var active_env: Environment
+var depot_env: Environment
 var quality := true
 var viewport: Viewport
 
@@ -49,6 +50,13 @@ func apply_quality(enabled: bool, persist := false) -> void:
 
 func apply_environment(env: Environment) -> void:
 	active_env = env
+	if env == depot_env:
+		env.sdfgi_enabled = level > 0
+		env.ssr_enabled = level > 0
+		env.ssil_enabled = false
+		env.volumetric_fog_enabled = level > 0
+		env.ssao_intensity = 2.4
+		return
 	env.sdfgi_enabled = level == 2
 	env.ssr_enabled = level > 0
 	env.ssil_enabled = level > 0

@@ -63,8 +63,8 @@ func setup(game) -> void:
 	rail.batch.template = BoxMesh.new()
 	for side in [-1,1]:
 		var last := Vector3.ZERO
-		for j in 5:
-			var foot := Vector3(-40+j*20,0,-16+side*6)
+		for j in 6:
+			var foot := Vector3(-50+j*20,0,-16+side*6)
 			var top := foot+Vector3.UP*7.6
 			rail.beam(foot,top,.2,.2,METAL)
 			rail.beam(top-Vector3.BACK*1.3,top+Vector3.BACK*1.3,.2,.19,RED)

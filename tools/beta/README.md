@@ -11,9 +11,9 @@ NumPy and Pillow, and a fresh external output folder.
 2. Provide godot-LICENSE.txt and godot-COPYRIGHT.txt from godotengine/godot
    tag 4.6-stable and Nunito-OFL.txt from google/fonts ofl/nunito in
    `../beta/notices/`. The packer collects the other notices from the repo.
-3. Run the gameplay and world render QA first to produce the preview photos.
+3. The project includes fallback travel photos.
    Optionally pass `--photos DIR` for higher-resolution versions of capitol,
-   mission, walk, stockyards and dealey. The yard overview comes from phase3.
+   mission, walk, stockyards and dealey.
 4. From the repository root run
 
    ```sh
@@ -21,28 +21,23 @@ NumPy and Pillow, and a fresh external output folder.
    bash tools/beta/export.sh ../beta
    ```
 
-The isolated project packs the data as resources, converts raw dialogue to
-text, links generated audio and uses native positional audio playback. The
-editor-only scatter presets reference absent demos and are excluded. Release
-smoke tests use a separate test-flight.json. With a real Vulkan renderer,
-launch the Linux executable with `-- --beta-capture` to write menu.png and
-game.png beside it. Keep all generated project files and archives outside
-the repository. Review third-party rights before distributing any build,
-especially the supplied locomotive.
+The staged project copies the runtime, materials and content files. The export
+script imports it, exports Linux, boots that binary headlessly for three frames,
+then exports Windows and verifies both ZIP archives. It does not run Windows.
+The full optional playtest is available with `-- --beta-smoke`. Press F10 to
+show frame time, draw calls and reported video memory on the target GPU.
+Review third-party rights before distributing any build, especially the
+supplied locomotive.
 
 ## Night Mail
 
-The portable project adds district dressing, alternate building silhouettes
-and a playable courier route to the base campaign. Use the staged project to
-edit or run these scenes. Opening the original src project directly still
-runs the foundation sandbox. For a Linux development build with the gameplay
-and city QA photos present, no Windows DLLs or export templates are required.
+The main project includes the courier route. F3 opens recovered dispatches.
+F1 opens the travel desk when beta demo mode is enabled. For an isolated
+development copy without Windows DLLs or export templates, run
 
 ```sh
 python tools/beta/stage.py ../mail-dev
-godot --headless --path ../mail-dev --import
-godot --headless --path ../mail-dev -- --beta-smoke
-godot --path ../mail-dev
+godot --path ../mail-dev --editor
 ```
 
 The courier cases use the existing prop.military_crate slot. Each recording of

@@ -26,11 +26,16 @@
 - Used low-quality software Vulkan bakes and procedural substitutes. Shutdown resource warnings persist. Sector traversal unverified.
 
 ## Phase 6
-- Base 121a84f. Godot 4.6 import and three-frame gameplay boot exited 0 with no script or parse errors.
+- 6b7354d. Godot 4.6 import and three-frame gameplay boot exited 0 with no script or parse errors.
 - Added 13 quest paths, faction pacts, campaign saves, 12 sieges through day 60, CALIX outcomes and quest tracking.
 - Two minutes per day, five days per siege. Race ambushes use scripted hits. Full campaign traversal unverified. Shutdown warnings persist.
 
 ## Phase 7
-- Base 6b7354d. Integrated gunplay and UI from 9d1a363 with campaign, Night Mail and map travel.
+- f13aa91. Integrated gunplay and UI from 9d1a363 with campaign, Night Mail and map travel.
 - Added road pursuit, orbit and ram behavior and a moving radiation front. Existing foot AI retains cover and rush tactics.
 - Godot 4.6 import and three-frame boot exited 0. Shutdown allocation warning persists. Combat and travel need playtesting.
+
+## Phase 8
+- Base f13aa91. Added F10 telemetry, restored physical exposure and shifted poles clear of No. 6.
+- Added moving ground dust, ochre haze and warm highlights. Captured three matched views in Godot 4.6.
+- Linux and Windows x64 exported. Source and Linux boot exited 0 with shutdown warnings. Windows and Arc A750 untested.

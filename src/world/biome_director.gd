@@ -1,8 +1,8 @@
 extends Node
 
 const CLIMATES := {
-	"iron":["e2bd86",.00055],"metro":["54bc66",.005],"chalk":["b6a678",.0023],
-	"scorch":["c17a40",.0023],"hollow":["ba5965",.002],"blacktop":["e2c19c",.00168]}
+	"iron":["dcb556",.0019],"metro":["54bc66",.005],"chalk":["c6a356",.0027],
+	"scorch":["c17a40",.0023],"hollow":["ba5965",.002],"blacktop":["deaf5b",.0023]}
 var current := "iron"
 var exposure := 0.0
 var ambient := AudioStreamPlayer.new()

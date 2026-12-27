@@ -14,12 +14,12 @@ F4 toggles sound. The Windows executable is unsigned.
 
 FIRST RUN   /   BRAZOS BONEYARD
 ------------------------------------------------------------------------------
-01  Start in Temple. Follow the gold pointer to Ticket. Get within a few
+01  Start in Temple. Follow the gold pointer to Randy. Get within a few
     steps, aim at the quartermaster and press E. Pick numbered responses.
     Ask about Locomotive No. 6, read its maintenance tag and report back.
 
 02  Press F2 to track supplies or the truck. Visit the green locker beside
-    Ticket. Aim at it and press E to loot. Save on foot with F5 before a raid.
+    Randy. Aim at it and press E to loot. Save on foot with F5 before a raid.
 
 03  Try B to build, then 1 for a barricade or 6 for the boxcar gate. Aim
     toward open, level ground nearby and click. Esc ends build mode.
@@ -46,6 +46,7 @@ Left / right mouse      Fire, hold to aim        R           Reload
 Tab / N                 Field Pad, Texas map     C           Vehicle camera
 B / 1–6 / left click    Build, select, place     Y           Wire power
 F5 / F9                 Save, load               Esc         Back or pause
+F8 / F10                Weapon tuning, hardware telemetry
 
 F5 replaces one local save. F9 after a defeat reloads it, or restarts if
 there is no save. Launch any stop before pressing F9 to restore a prior run.
