@@ -33,7 +33,7 @@ path = root/"content/enemies/roundhouse_waves.json"
 data = json.loads(path.read_text())
 for wave in data["waves"]:
     for group in wave["groups"]:
-        if group["enemy_id"] == "security_bot":
+        if group["enemy_id"] == "security_bot" and not (root/"archive/characters/signalman.glb").is_file():
             group["enemy_id"] = "raider"
 path.write_text(json.dumps(data))
 path = root/"project.godot"
@@ -65,7 +65,7 @@ assert "[application]\n" in text
 line = 'LimboConsole="*res://addons/limbo_console/limbo_console.gd"'
 assert line in text
 text = text.replace(line, 'LimboConsole="*res://no_console.gd"')
-(root/"no_console.gd").write_text("extends Node\n\n\nfunc is_open() -> bool:\n\treturn false\n")
+(root/"no_console.gd").write_text("extends Node\n\n\nfunc is_open() -> bool:\n\treturn false\n\n\nfunc register_command(_call = null, _name = null, _words = null) -> void:\n\tpass\n\n\nfunc unregister_command(_call = null) -> void:\n\tpass\n")
 shutil.rmtree(root/"addons/limbo_console")
 text = text.replace("[application]\n", "[application]\n"+brand, 1)
 text += "\n[display]\nwindow/size/viewport_width=1280\nwindow/size/viewport_height=720\nwindow/size/mode=%d\nwindow/vsync/vsync_mode=1\n" % (3 if target != "linux" else 0)
@@ -104,8 +104,8 @@ architectures/armeabi-v7a=false
 architectures/arm64-v8a=true
 architectures/x86=false
 architectures/x86_64=false
-version/code=2
-version/name="0.2 beta"
+version/code=3
+version/name="0.3 beta"
 package/unique_name="com.luminousink.lonestar.yard"
 package/name="Lone Star Beta"
 package/signed=''' + os.environ.get("APK_SIGNED", "true") + '''

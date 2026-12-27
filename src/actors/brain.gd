@@ -11,16 +11,12 @@ var cooldown := 0
 var patrol_origin: Vector3
 var cover := Vector3.INF
 # Ticks from the start of a swing or a raised rifle to the hit, matched to each clip.
-const WINDUP := {"raider":26,"ghoul":28,"bot":0,"beast":20}
+const WINDUP := {"raider":26,"ghoul":28,"bot":0}
 # The authored run covers its own ground at this speed.
-const STRIDE := {"beast":3.5}
 const WALKER := 2.57
-# How near a claw has to be, and how much room the body takes beyond a person's.
-const REACH := {"beast":3.1}
-const BULK := {"beast":.95}
 const CORPSE := 8.0
 # Ticks each authored swing lasts.
-const LENGTH := {"raider":72,"ghoul":60,"beast":74}
+const LENGTH := {"raider":72,"ghoul":60}
 var windup := -1
 # A raider holds its ground for three shots, then runs for new cover.
 var volley := 0
@@ -28,6 +24,8 @@ var relocate := 0
 var flash: Node3D
 var flash_until := 0
 var melee := false
+# What Creatures knows about this body. Empty for people and bots.
+var form := {}
 var reach := 2.45
 var bulk := 0.0
 # Health at which a beast next reels.
@@ -39,8 +37,9 @@ func setup(body: CharacterBody3D, session, profile: Dictionary) -> void:
 	game = session
 	spec = profile
 	melee = spec.archetype in ["ghoul","beast"]
-	reach = REACH.get(spec.archetype,reach)
-	bulk = BULK.get(spec.archetype,0.0)
+	form = Creatures.form(spec.id)
+	reach = form.get("reach",reach)
+	bulk = form.get("bulk",0.0)
 	brink = int(spec.max_hp)*3/4
 	patrol_origin = body.position
 	for id in ["patrol","rush","attack","cover","stagger","dead"]:
@@ -61,8 +60,10 @@ func enter_state(id: String) -> void:
 		actor.collision_layer = 0
 		if actor.has_meta("rag"):
 			fall()
-		elif spec.archetype=="beast":
-			Rig.animate(actor,"die2")
+		elif spec.archetype=="bot" and ResourceLoader.exists(spec.mesh_path):
+			Rig.animate(actor,"die")
+		elif form.has("die"):
+			Rig.animate(actor,form.die)
 		else:
 			actor.create_tween().tween_property(actor.get_node("VisualRoot"),"rotation:x",1.53,.35)
 		if actor.has_meta("lane"):
@@ -77,7 +78,7 @@ func enter_state(id: String) -> void:
 	var action: String = {"rush":"run","cover":"run","patrol":"idle","attack":"idle"}.get(id,id)
 	if id!="attack":
 		windup = -1
-	Rig.animate(actor,action,false,spec.speed/STRIDE.get(spec.archetype,WALKER) if action=="run" else 1.0)
+	Rig.animate(actor,action,false,spec.speed/form.get("stride",WALKER) if action=="run" else 1.0)
 
 
 # The blow carries the head and chest furthest and leaves the feet behind, so the body goes over backwards.
@@ -99,7 +100,7 @@ func hurt(remaining: int) -> void:
 	HitReact.play(actor,game,remaining,actor.has_meta("rag") or bulk>0)
 	if remaining<=0:
 		enter("dead")
-	elif spec.archetype=="ghoul":
+	elif spec.archetype=="ghoul" or (spec.archetype=="beast" and not bulk):
 		stagger = 11
 		# A second hit mid-flinch starts the flinch over.
 		if get_active_state()==states.stagger:
@@ -183,14 +184,16 @@ func attack(interval: int) -> void:
 	if windup>0:
 		windup -= 1
 	elif windup<0 and cooldown==0:
-		windup = WINDUP.get(spec.archetype,0)
-		if windup:
+		windup = form.get("windup",WINDUP.get(spec.archetype,0))
+		if windup and not form.has("muzzle"):
 			swing()
 	if windup!=0:
 		return
 	windup = -1
+	if form.has("muzzle") or spec.archetype=="bot":
+		swing()
 	# Let each swing finish before the next one starts.
-	cooldown = maxi(interval,LENGTH.get(spec.archetype,0))-int(WINDUP.get(spec.archetype,0))
+	cooldown = maxi(interval,form.get("length",LENGTH.get(spec.archetype,0)))-int(form.get("windup",WINDUP.get(spec.archetype,0)))
 	game.damage(int(spec.game_damage))
 	volley += 1
 	if spec.archetype=="raider" and volley%3==0:
@@ -205,7 +208,7 @@ func attack(interval: int) -> void:
 
 # A beast leads with one claw, then the other.
 func swing() -> void:
-	Rig.animate(actor,"attack2" if spec.archetype=="beast" and volley%2 else "attack",true)
+	Rig.animate(actor,"attack2" if spec.archetype=="beast" and volley%2 else "attack",true,form.get("swing",1.0))
 
 
 # Turn at a person's pace instead of snapping.

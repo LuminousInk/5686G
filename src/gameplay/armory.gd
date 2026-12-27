@@ -108,6 +108,13 @@ func fire() -> void:
 	game.shake.add(spec.trauma*(.5 if soft else 1.0))
 	var eye: Camera3D = game.player.camera
 	var aim := -eye.global_basis.z.rotated(eye.global_basis.x,lift)
+	var pellets: int = spec.get("pellets",1)
+	for i in pellets:
+		cast(eye,aim,off+deg_to_rad(spec.get("scatter",0.0)),spec,soft,pellets,i==0)
+
+
+# One ray of a shot. Pellets share the damage, and only the first throws brass and a flash.
+func cast(eye: Camera3D, aim: Vector3, off: float, spec: Dictionary, soft: bool, pellets: int, first: bool) -> void:
 	if off>0:
 		aim = aim.rotated(eye.global_basis.x,randfn(0,off*.4)).rotated(eye.global_basis.y,randfn(0,off*.4))
 	var far := eye.global_position+aim*90
@@ -117,7 +124,8 @@ func fire() -> void:
 	var kind := Feel.surface(body)
 	var normal: Vector3 = hit.get("normal",Vector3.UP)
 	var fixed: bool = (body is StaticBody3D and not body.has_meta("piece") and not body.has_meta("pickup")) or (body!=null and body.is_class("Terrain3D"))
-	view.fire(end,soft,spec)
+	if first:
+		view.fire(end,soft,spec)
 	if view.laser:
 		# Light arrives at once.
 		if kind:
@@ -128,12 +136,14 @@ func fire() -> void:
 	else:
 		var tip := view.on_screen(view.muzzle.global_position)
 		var tint := Color(String(spec.tracer))
-		vfx.muzzle(view.muzzle,tip,tint)
+		if first:
+			vfx.muzzle(view.muzzle,tip,tint)
 		vfx.shoot(tip,end,normal,kind,fixed,tint,spec.speed)
 		var right := eye.global_basis.x
-		vfx.eject(tip+eye.global_basis.z*.12+right*.02,right*randf_range(1.4,2.2)+Vector3.UP*randf_range(1.3,2)+game.player.velocity,game.player.global_position.y)
+		if first:
+			vfx.eject(tip+eye.global_basis.z*.12+right*.02,right*randf_range(1.4,2.2)+Vector3.UP*randf_range(1.3,2)+game.player.velocity,game.player.global_position.y)
 	if body!=null and game.targets.has(body):
-		confirm(body,hit.position,game.gun_damage())
+		confirm(body,hit.position,ceili(game.gun_damage()/float(pellets)))
 
 
 # Mark a hit on the reticle. A head hit has its own mark and sound but does no extra damage.

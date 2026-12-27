@@ -88,9 +88,10 @@ static func setup(body: CharacterBody3D, spec: Dictionary, path: String) -> void
 		elif spec.archetype=="beast":
 			var hulk := MeshInstance3D.new()
 			var block := BoxMesh.new()
-			block.size = Vector3(1.9,2.6,2.6)
+			var form := Creatures.form(spec.id)
+			block.size = Vector3(form.radius*2,form.height,form.radius*2.7)
 			hulk.mesh = block
-			hulk.position.y = 1.3
+			hulk.position.y = form.height*.5
 			visual.add_child(hulk)
 		else:
 			mannequin(visual,Color("ab4229" if spec.archetype=="raider" else "74834e"))
@@ -102,8 +103,10 @@ static func setup(body: CharacterBody3D, spec: Dictionary, path: String) -> void
 			rag.collision_layer = 1<<9
 			rag.collision_mask = 1
 			body.set_meta("rag",rag)
-	if spec.archetype=="raider":
-		visual.add_child(barrel_flash())
+	if spec.archetype!="ghoul" and spec.archetype!="beast":
+		var glare := barrel_flash()
+		glare.position = Creatures.form(spec.id).get("muzzle",Vector3(-.52,1.09,.82) if spec.archetype=="bot" else glare.position)
+		visual.add_child(glare)
 	animate(visual,"idle")
 
 

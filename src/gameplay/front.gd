@@ -279,6 +279,7 @@ func _draw() -> void:
 	var unit := clampf(size.y/720,.8,3)
 	draw_rect(Rect2(Vector2.ZERO,size),Color("1a0502c8") if state=="dead" else Color("0f0a03a8"))
 	var lines: Array = FrontWords.lines(self)
+	unit = minf(unit,size.y/(lines.size()*30+130))
 	var big := roundi(44*unit)
 	var text := roundi(20*unit)
 	var left := roundf(size.x*.12)

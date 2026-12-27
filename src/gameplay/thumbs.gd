@@ -115,6 +115,8 @@ func lay() -> void:
 			pad("fire","FIRE",165,265,66)
 			pad("aim","AIM",315,215,46)
 			pad("R","LOAD",325,325,40)
+			if game.armory.weapons.size()>1:
+				pad("swap","GUN",430,215,38)
 			pad("Space","JUMP",70,390,40)
 			if act:
 				pad("E","TALK" if act.begins_with("Talk") else "TAKE" if act.begins_with("Collect") or act.begins_with("Loot") else "DRIVE" if act.begins_with("Drive") else act.get_slice(" ",0).to_upper() if game.yard.focus() else "USE",230,405,46)
@@ -213,6 +215,7 @@ func press(finger: int, at: Vector2) -> void:
 					hold = 0
 				"aim": aim = not aim if mode=="walk" else true
 				"act": click(at)
+				"swap": key(KEY_1+(game.armory.weapons.find(game.weapon)+1)%game.armory.weapons.size())
 				"gas","brake","hand": pass
 				_: key(OS.find_keycode_from_string(item.id))
 			if item.id=="aim" and not aim:

@@ -67,13 +67,13 @@
     },
     {
       "id": "security_bot",
-      "name": "Security Bot",
+      "name": "Signalman",
       "archetype": "bot",
       "max_hp": 60,
       "game_damage": 4,
       "threat": 3,
       "loot_table_id": "raider_cache",
-      "mesh_path": "res://assets/characters/security_bot.glb",
+      "mesh_path": "res://archive/characters/signalman.glb",
       "sight": 26,
       "range": 17,
       "speed": 2.2,
@@ -98,6 +98,89 @@
         "metal_scrap": 10,
         "circuitry": 4,
         "rubber": 4
+      }
+    },
+    {
+      "id": "skitter",
+      "name": "Skitter",
+      "archetype": "beast",
+      "max_hp": 18,
+      "game_damage": 5,
+      "threat": 1,
+      "loot_table_id": "ghoul_cache",
+      "mesh_path": "res://archive/characters/skitter.glb",
+      "sight": 30,
+      "range": 2,
+      "speed": 5.0,
+      "drop": {
+        "rubber": 1
+      }
+    },
+    {
+      "id": "stalker",
+      "name": "Stalker",
+      "archetype": "beast",
+      "max_hp": 48,
+      "game_damage": 9,
+      "threat": 2,
+      "loot_table_id": "ghoul_cache",
+      "mesh_path": "res://archive/characters/stalker.glb",
+      "sight": 30,
+      "range": 2,
+      "speed": 4.8,
+      "drop": {
+        "rubber": 2
+      }
+    },
+    {
+      "id": "marauder",
+      "name": "Marauder",
+      "archetype": "beast",
+      "max_hp": 120,
+      "game_damage": 13,
+      "threat": 5,
+      "loot_table_id": "ghoul_cache",
+      "mesh_path": "res://archive/characters/marauder.glb",
+      "sight": 34,
+      "range": 3,
+      "speed": 4.4,
+      "drop": {
+        "rubber": 3,
+        "circuitry": 1
+      }
+    },
+    {
+      "id": "dragoon",
+      "name": "Dragoon",
+      "archetype": "beast",
+      "max_hp": 220,
+      "game_damage": 18,
+      "threat": 6,
+      "loot_table_id": "ghoul_cache",
+      "mesh_path": "res://archive/characters/dragoon.glb",
+      "sight": 36,
+      "range": 3,
+      "speed": 4.0,
+      "drop": {
+        "metal_scrap": 3,
+        "rubber": 4
+      }
+    },
+    {
+      "id": "heavy",
+      "name": "Heavy",
+      "archetype": "raider",
+      "max_hp": 160,
+      "game_damage": 14,
+      "threat": 6,
+      "loot_table_id": "raider_cache",
+      "mesh_path": "res://archive/characters/heavy.glb",
+      "sight": 32,
+      "range": 14,
+      "speed": 2.3,
+      "drop": {
+        "metal_scrap": 6,
+        "circuitry": 2
       }
     }
   ]

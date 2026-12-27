@@ -93,16 +93,7 @@ func spawn_enemy(id: String, at: Vector3, mesh_path := "") -> CharacterBody3D:
 	shape.shape = CapsuleShape3D.new()
 	shape.position.y = 1
 	body.add_child(shape)
-	if enemies[id].archetype=="beast":
-		shape.shape.radius = .95
-		shape.shape.height = 2.7
-		shape.position.y = 1.36
-		# The abdomen trails behind the legs.
-		var rear := CollisionShape3D.new()
-		rear.shape = SphereShape3D.new()
-		rear.shape.radius = .7
-		rear.position = Vector3(0,1.05,1.05)
-		body.add_child(rear)
+	Creatures.collide(body,shape,id)
 	body.position = at
 	add_child(body)
 	preload("res://actors/humanoid.gd").setup(body,enemies[id],mesh_path)
@@ -147,7 +138,8 @@ func hurt(body: CharacterBody3D, amount: int) -> void:
 	if remaining <= 0:
 		targets.erase(body)
 		body.collision_layer = 0
-		var xp := 120 if enemies[body.get_meta("enemy")].threat>7 else 20
+		var threat: int = enemies[body.get_meta("enemy")].threat
+		var xp := 120 if threat>7 else 45 if threat>4 else 20
 		progress.gain(xp)
 		notify("Target down   +%d XP" % xp)
 

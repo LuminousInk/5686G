@@ -5,11 +5,17 @@ extends RefCounted
 const HEADS := {"title":"FALLOUT: LONE STAR","dead":"YOU DIED","won":"THE YARD HOLDS","credits":"CREDITS"}
 # Licences ask for these wherever the game goes, so they are inside it and not only in a file beside it.
 const CREDITS := ["Fan-made. Not affiliated with or endorsed by Bethesda.",
-	"Tyrant: from Unvanquished, by Daniel \"DandoomBuggy\" McCarthy,","Vlad \"gavlig\" Gapchych and Gregstein. Converted and resized.",
-	"CC BY-SA 4.0, and so is our version: share it the same way.","creativecommons.org/licenses/by-sa/4.0",
+	"Creatures, heavy, their moves, gloves and four guns: Unvanquished (unvanquished.net).",
+	"Tyrant: Daniel McCarthy, gavlig, Gregstein. CC BY-SA 4.0",
+	"Skitter: Gregstein, DandoomBuggy, gavlig. Stalker: Sewer Hrehorowicz, Cupside, Stannum",
+	"Dragoon: Khaos, RXMT, Enneract, Viech, gavlig. Heavy: PhilZero, lhdc, Stannum, gavlig, Ishq",
+	"Rattler: AlexBo, Vlad Hristev, Burning Ice, Enneract. Gloves: Angelo, RXMT, Stannum",
+	"Sundog: Unvanquished team. Arcwell: Stannum, Ishq. Zenith: Stannum. All CC BY-SA 3.0",
+	"Marauder: Sewer Hrehorowicz, Osiris, Russ Briggeman Jr. CC BY-SA 2.5",
+	"All converted, renamed and resized. Our versions keep the same licences: share alike.",
+	"creativecommons.org/licenses/by-sa/4.0 (also /3.0 and /2.5)",
 	"Laser rifle: AER9 by Sergey Khanin, adapted. CC BY 4.0","creativecommons.org/licenses/by/4.0",
-	"Hands: Handcraft by kevintngo, MIT","People: over MakeHuman CC0 work by MRT, Cortu, culturalibre","Laser sound: Lentikula, CC0. Font: Share Tech Mono, OFL 1.1",
-	"Godot Engine, LimboAI and Terrain3D, MIT","","Enter) Back"]
+	"Hands: Handcraft by kevintngo, MIT. Laser sound: Lentikula, CC0. Font: Share Tech Mono, OFL","People: over MakeHuman CC0 work. Godot Engine, LimboAI and Terrain3D, MIT","","Enter) Back"]
 
 
 static func lines(front) -> Array:

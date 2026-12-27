@@ -147,6 +147,16 @@
               "type": "string",
               "pattern": "^[0-9a-f]{6}$"
             },
+            "pellets": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "scatter": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 12
+            },
             "voice": {
               "type": "number",
               "minimum": 0.5,
@@ -206,6 +216,16 @@
               "type": "number",
               "minimum": 0.5,
               "maximum": 1.5
+            },
+            "pellets": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "scatter": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 12
             }
           }
         },
@@ -261,6 +281,16 @@
               "type": "number",
               "minimum": 0.5,
               "maximum": 1.5
+            },
+            "pellets": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "scatter": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 12
             }
           }
         },
@@ -316,6 +346,16 @@
               "type": "number",
               "minimum": 0.5,
               "maximum": 1.5
+            },
+            "pellets": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "scatter": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 12
             }
           }
         },
@@ -371,6 +411,16 @@
               "type": "number",
               "minimum": 0.5,
               "maximum": 1.5
+            },
+            "pellets": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "scatter": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 12
             }
           }
         }
