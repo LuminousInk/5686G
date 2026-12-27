@@ -62,7 +62,7 @@ func enter_state(id: String) -> void:
 		if actor.has_meta("rag"):
 			fall()
 		elif spec.archetype=="beast":
-			Rig.animate(actor,"die")
+			Rig.animate(actor,"die2")
 		else:
 			actor.create_tween().tween_property(actor.get_node("VisualRoot"),"rotation:x",1.53,.35)
 		if actor.has_meta("lane"):
