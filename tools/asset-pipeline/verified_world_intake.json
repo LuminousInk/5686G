@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "source_repo_base": "1b92afb401eab9857e9d62eb2d7bcc8b113b961e",
+  "assets": [
+    {
+      "ls_tag": "LS-6112B4C1B4",
+      "provider_id": "polyhaven:plastic_bottle_gallon",
+      "creator": "Rahul Chaudhary",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_url": "https://polyhaven.com/a/plastic_bottle_gallon",
+      "source_api": "https://api.polyhaven.com/files/plastic_bottle_gallon",
+      "resolution": "1k",
+      "source_gltf": "plastic_bottle_gallon_1k.gltf",
+      "target_path": "src/assets/archive/LS-6112B4C1B4.glb",
+      "fallback_size_m": [
+        0.17,
+        0.3,
+        0.17
+      ],
+      "bindings": [
+        "content/zones/belton.json:water_07",
+        "content/zones/mart.json:water_09"
+      ],
+      "source_files": [
+        {
+          "file": "plastic_bottle_gallon_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_bottle_gallon/plastic_bottle_gallon_1k.gltf",
+          "bytes": 2868,
+          "md5": "a420cbcc75b865e4a0c4f5ee1e4ce684",
+          "sha256": "1be99f87a6cb9e32917920a5ba4446e6ae83ef69433275b2eda95e8f887108a3"
+        },
+        {
+          "file": "textures/plastic_bottle_gallon_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_bottle_gallon/plastic_bottle_gallon_arm_1k.jpg",
+          "bytes": 343990,
+          "md5": "8d1149d4c332907ccaf2fda0a4d343c0",
+          "sha256": "9586b0b81719f6a97213f59682822331e77dbf5291b29869413ee526b18403d4"
+        },
+        {
+          "file": "textures/plastic_bottle_gallon_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_bottle_gallon/plastic_bottle_gallon_diff_1k.jpg",
+          "bytes": 317396,
+          "md5": "e3655eb80c6bce520865a4f4a2b37bd9",
+          "sha256": "b763c4dd071baf9aa319eb3a94e8045614fa7f52404fda9e61c660164f8444f2"
+        },
+        {
+          "file": "textures/plastic_bottle_gallon_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_bottle_gallon/plastic_bottle_gallon_nor_gl_1k.jpg",
+          "bytes": 407414,
+          "md5": "9c8b20cae8a297d617ba3ec64ddb6209",
+          "sha256": "8cefc29b47a68200fa9c8b4330a6c76a9c21153d0e5e95ef45a4c45793d110a6"
+        },
+        {
+          "file": "plastic_bottle_gallon.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/plastic_bottle_gallon/plastic_bottle_gallon.bin",
+          "bytes": 313632,
+          "md5": "6c2ca21c091dade524b0ea318ce0a8da",
+          "sha256": "b1b6177d5f54389102442aeaef488364a685d0c2320aa8911abce9b7c97a15a8"
+        }
+      ],
+      "derived_sha256": "7bc2d66669883938606a29c165760f409232f7c8cde566d33db42ef56d811bce",
+      "derived_bytes": 1384260,
+      "source_planning_size_m": [
+        0.17,
+        0.3,
+        0.17
+      ],
+      "candidate_fallback_size_m": [
+        0.176,
+        0.275,
+        0.131
+      ],
+      "actual_native_size_m": [
+        0.166280388832092,
+        0.274492740631104,
+        0.12635126709938
+      ],
+      "actual_native_triangles": 13728,
+      "texture_sizes_px": [
+        [
+          1024,
+          1024
+        ],
+        [
+          1024,
+          1024
+        ],
+        [
+          1024,
+          1024
+        ]
+      ],
+      "native_fit_status": "PASS_NATIVE_LOCAL_IMPORT_COLLIDER_FIT_ONLY",
+      "source_planning_fit_status": "HOLD_depth_mismatch_0.0436487347",
+      "production_adoption": false,
+      "asset_tag": "prop.water"
+    },
+    {
+      "ls_tag": "LS-7E904C6F73",
+      "provider_id": "polyhaven:circuit_board",
+      "creator": "Benny Weimer",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_url": "https://polyhaven.com/a/circuit_board",
+      "source_api": "https://api.polyhaven.com/files/circuit_board",
+      "resolution": "1k",
+      "source_gltf": "circuit_board_1k.gltf",
+      "target_path": "src/assets/archive/LS-7E904C6F73.glb",
+      "asset_tag": "prop.circuitry",
+      "source_planning_size_m": [
+        0.42,
+        0.3,
+        0.4
+      ],
+      "candidate_fallback_size_m": [
+        0.414,
+        0.073,
+        0.398
+      ],
+      "actual_native_size_m": [
+        0.403505861759186,
+        0.0782958939671516,
+        0.397384434938431
+      ],
+      "actual_native_triangles": 14430,
+      "derived_bytes": 4142884,
+      "derived_sha256": "012f9fa7d520661d7c12f5e337eee1fa9ed4f110a737a9c8297075816c711ca0",
+      "bindings": [
+        "content/zones/comanche_peak.json:circuitry_06"
+      ],
+      "source_files": [
+        {
+          "file": "circuit_board_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/circuit_board/circuit_board_1k.gltf",
+          "bytes": 4682,
+          "md5": "843c41f2c60018c22c8226dbb2f576f7",
+          "sha256": "ecba88dcee1fbb42564b5f5fd6a1924af3c9fa7e6bf4f4d1c22dd2fa593b71eb"
+        },
+        {
+          "file": "textures/circuit_board_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/circuit_board/circuit_board_nor_gl_1k.jpg",
+          "bytes": 853499,
+          "md5": "4bd51f1630a546dc54e212325c08c6f6",
+          "sha256": "eeb181c69783c68e255f13294a98f63f720b43a10ca5065fc476491363057831"
+        },
+        {
+          "file": "textures/circuit_board_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/circuit_board/circuit_board_diff_1k.jpg",
+          "bytes": 855935,
+          "md5": "0fe13f1bc5ff853f4b7dd98a23db02d4",
+          "sha256": "c0481417d7cb35b5d6f2376a93ec8c7b609499b5f57a34d28e090e3ab9094544"
+        },
+        {
+          "file": "textures/circuit_board_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/circuit_board/circuit_board_arm_1k.jpg",
+          "bytes": 903261,
+          "md5": "62c30cacf27cffa18e54dd85d4d8ccfc",
+          "sha256": "f6f1b9136f52dd83e37632b5458649766f7ad4b3ff4e968f70ed26361af01dc5"
+        },
+        {
+          "file": "circuit_board.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/circuit_board/circuit_board.bin",
+          "bytes": 671316,
+          "md5": "3c80df445a368bf4a93207473a49c181",
+          "sha256": "66b45f7311906705cef1625085fa8413818e145773be3560bf8cee26cb5d4108"
+        }
+      ],
+      "native_fit_status": "PASS_NATIVE_LOCAL_IMPORT_COLLIDER_FIT_ONLY",
+      "source_planning_fit_status": "HOLD_height_mismatch",
+      "production_adoption": false
+    }
+  ]
+}

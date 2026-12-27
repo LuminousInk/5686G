@@ -1,0 +1,23 @@
+# Verified optional world intake
+
+First repeatable native-intake unit for two existing W5 location bindings: Belton `water_07` and Mart `water_09`. This is scenery only; it changes no water inventory, quest, location, route, spawn or gameplay verb. Asset is Rahul Chaudhary's Plastic Bottle Gallon, [Poly Haven](https://polyhaven.com/a/plastic_bottle_gallon), CC0 per [provider license](https://polyhaven.com/license). Source records and exact download hashes are in `tools/asset-pipeline/verified_world_intake.json`.
+
+```sh
+python tools/asset-pipeline/prepare_world_tagged_asset.py LS-6112B4C1B4
+```
+
+Downloads the exact five verified 1K source files into an ignored cache, packs original mesh and three JPEG texture byte streams into a deterministic 1,384,260-byte GLB (13,728 triangles). No geometry/scale/material modification. Output is ignored `src/assets/archive/LS-6112B4C1B4.glb`, exact SHA256 7bc2d66669883938606a29c165760f409232f7c8cde566d33db42ef56d811bce. The resolver already prioritizes this exact path; no code change needed. The raw cache is outside src under ignored .cache/world-intake. The actual optional GLB **is still included in render-evidence input hashing even though git ignores it**. Run intake in a disposable checkout for local review, or regenerate the real render evidence for an asset-enabled game build. Do not weaken or ignore the validation gate. This optional binary download does not belong in normal offline CI or git.
+
+Actual Godot 4.6 isolated import and both exact source resolver mounts: native dimensions approximately W0.16628 × H0.27449 × D0.12635 m; bottom offset -0.000125m, horizontal center within 2 cm; three actual decoded 1024px textures, one mesh/surface/material, no script/physics from the asset. Original fallback 0.17×0.30×0.17 was HOLD because depth differed 4.36 cm, outside the 2 cm fitting tolerance (no auto-fit).
+The proposed two data-only fallback boxes now conservatively enclose the actual model symmetrically (0.176×0.275×0.131m). This keeps original positions, IDs, tags, scales, yaw and collider type. Re-ran the exact resolver with candidate and no-asset fallback control; both pass geometry bounds and identical candidate collider relative to corrected fallback. See `LS-6112B4C1B4-native-receipt.json`. This is native resource/collider evidence, not in-world Forward+ screenshot, frame-rate or production adoption.
+
+## Reproduce isolated proof
+Copy exact candidate `src/world/asset_tag_resolver.gd`, the approved binding zone JSONs, `content/assets/archive_manifest.json` and `tools/asset-pipeline/verified_world_intake.json` into a new small Godot project preserving paths; place the approved GLB under `assets/archive/`. Copy `tools/asset-pipeline/verify_world_tagged_asset.gd` to its root. Run the raw validator on exact GLB and SHA, then Godot 4.6 headless import and the native script with approved LS tag and report path as user args: `godot --headless --path . --script res://verify_world_tagged_asset.gd -- LS-6112B4C1B4 /absolute/path/report.json`. No simulation, render workflow or permanent test suite changes. Before adopting, visually review one actual affected location and keep optional asset cache out of repository.
+
+## Circuit Board: Comanche Peak
+
+Benny Weimer’s [Poly Haven Circuit Board](https://polyhaven.com/a/circuit_board), CC0, tag `LS-7E904C6F73`, one binding `comanche_peak_circuitry_06`. Exact 4,142,884-byte deterministic GLB, 14,430 native triangles, one mesh/two surfaces, four decoded 1024px texture objects (three original image files). Native bounds W0.40351 × H0.07830 × D0.39738 m, bottom −0.00604m. The candidate fallback envelope 0.414 × 0.073 × 0.398 m conservatively covers the visible extent above ground, within the frozen fitting tolerance; the same fallback collider is used with and without the visual. Original fallback height 0.30m was rejected. See the exact local import receipt. Use the same packer and fixture with tag LS-7E904C6F73.
+
+## Shared-tag safety gate
+
+The W5 authored sector JSONs contain 499 explicit tagged placements across 66 unique LS tags; 30 tags have mixed semantic/path/envelope signatures. A shared filename must never be installed for a mixed or partially reviewed group (for example LS-2DD25CEA6B has 71 placements spanning unrelated visual classes). The packer now audits all authored sector bindings before download or write; it requires exact approved IDs and homogeneous semantics, path and fallback envelope. Run `python tools/asset-pipeline/audit_world_tag_bindings.py` for the current authored sector audit. Roadside runtime-generated tags are outside this audit and are not eligible for these two approved entries.

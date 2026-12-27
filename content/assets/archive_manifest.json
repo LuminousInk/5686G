@@ -8049,7 +8049,11 @@
       "provider_id": "polyhaven:circuit_board",
       "source_url": "https://polyhaven.com/a/circuit_board",
       "kind": "reference_or_unknown",
-      "size": []
+      "size": [
+        0.414,
+        0.073,
+        0.398
+      ]
     },
     "LS-73B535805C": {
       "tier": "C",
@@ -8068,9 +8072,9 @@
       "source_url": "https://polyhaven.com/a/plastic_bottle_gallon",
       "kind": "prop",
       "size": [
-        0.17,
-        0.3,
-        0.17
+        0.176,
+        0.275,
+        0.131
       ]
     },
     "LS-C0299F7034": {
