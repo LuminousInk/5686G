@@ -24,8 +24,9 @@ Edit the yard plan in `content/zones/roundhouse_greybox.json`. Each route uses a
 
 | Action | Input |
 | --- | --- |
-| Shoot Ember, reload, eat food | Left click, R, H |
-| Open or close Field Pad, change tab | Tab, Q or E |
+| Shoot, aim, reload, eat food | Left click, right click, R, H |
+| Open or close Field Pad, change tab | Tab, Q or E. Arrows or the mouse choose a row and Enter uses it. |
+| Pause and see every control | Escape |
 | Scrap collected kits, eat, drink in Field Pad | X, H, J |
 | Talk, loot, read the tag or inspect the exit | Aim and press E |
 | Choose a reply or review a trade | Number keys, repeat the same number to confirm a trade. Escape closes the conversation. |
@@ -100,7 +101,28 @@ Use `bash tools/verify.sh` to check the committed budget evidence, material impo
 
 The [archive](https://github.com/LuminousInk/Lone-Star-Asset-Archive) at ee10e1e is a research catalog. Its 357 entries include provider links and metadata. The scanned tree contains no approved runtime binaries. The grade counts and empty ready list in `content/assets/archive_manifest.json` describe that revision. Preview URLs are never runtime inputs.
 
-Place approved files under the ignored `src/archive/` paths listed in the manifest and run `godot --headless --path src --import`. Keep meshes in metres. Weapons need a MuzzlePoint node, and the turret needs nested YawPivot and PitchPivot nodes. Use a mono WAV for each sound slot. Missing imports keep primitive geometry and silent cues. The buggy, junk and metal slots reserve locations for their respective consumers. Document provenance and license before adopting a file.
+Place approved files under the ignored `src/archive/` paths listed in the manifest and run `godot --headless --path src --import`. Keep meshes in metres. Weapons need a MuzzlePoint node, and the turret needs nested YawPivot and PitchPivot nodes. Use a mono WAV for each sound slot. Missing models keep primitive geometry. Missing gunshot, reload and hit sounds use short synthesized cues. The buggy, junk and metal slots reserve locations for their respective consumers. Document provenance and license before adopting a file.
+
+### First-person weapon and interface assets
+
+These files stay on your machine under the ignored `src/archive/`. Never commit them: this repository is public. Without them the game still runs with its primitive weapon, no hands and Godot's default font.
+
+```sh
+python tools/asset-pipeline/prepare_aer9.py path/to/aer9.glb
+python tools/asset-pipeline/prepare_handcraft.py
+python tools/asset-pipeline/prepare_terminal_font.py
+godot --headless --path src --import
+```
+
+| Asset | Credit | License |
+| --- | --- | --- |
+| Ember rifle (fan-made AER9) | [Sergey Khanin](https://sketchfab.com/3d-models/aer9-laser-rifle-c3a088b9968a44ac99fedc1d092d8cf9), as recorded in the source file | CC BY 4.0 |
+| Hands | [Handcraft](https://github.com/kevintngo/handcraft) by kevintngo | MIT |
+| Interface font | Share Tech Mono by Carrois Apostrophe | SIL OFL 1.1 |
+
+For the laser shot, place a mono WAV at `src/archive/sfx/combat.gunshot.wav`. The demo uses a CC0 recording by Lentikula.
+
+`tools/fps_demo.gd` plays a short range session through real input events. Record it with `xvfb-run godot --path src --resolution 1280x720 --fixed-fps 30 --write-movie clip.avi -s "$PWD/tools/fps_demo.gd"`.
 
 ### Progression and conversations
 

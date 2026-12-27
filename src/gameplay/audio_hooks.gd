@@ -17,15 +17,14 @@ func cue(id: String) -> void:
 	counts[id] = counts.get(id,0)+1
 	triggered.emit(id)
 	var slot: Dictionary = slots[id]
-	var path = slot.asset.local_path
-	if not path is String or not path.begins_with("res://") or not ResourceLoader.exists(path,"AudioStream"):
-		unresolved[id] = true
+	var stream := resolve_stream(id, slot)
+	if not stream:
 		return
 	if get_child_count()>=8:
 		return
 	var player := AudioStreamPlayer.new()
-	player.stream = load(path)
-	player.volume_db = slot.gain_db
+	player.stream = stream
+	player.volume_db = slot.gain_db+(6.0 if synthesized.has(id) else 0.0)
 	if AudioServer.get_bus_index(slot.bus)>=0:
 		player.bus = slot.bus
 	add_child(player)
@@ -42,14 +41,17 @@ func spatial(id: String, point: Vector3) -> void:
 	counts[id] = counts.get(id,0)+1
 	triggered.emit(id)
 	var slot: Dictionary = slots[id]
-	var path = slot.asset.local_path
 	if not emitters.has(id):
 		var source := SpatialAudio3D.new()
 		source.volume_db = slot.gain_db
-		if path is String and path.begins_with("res://") and ResourceLoader.exists(path,"AudioStream"):
-			source.stream = load(path)
-		else:
-			unresolved[id] = true
+		source.stream = resolve_stream(id, slot)
+		if synthesized.has(id) or id == "combat.gunshot":
+			# Short fictional action cue stays dry, including a licensed local stream.
+			# This avoids an uninitialized reverb player on immediate first playback.
+			source.reverb_enabled = false
+		if synthesized.has(id):
+			source.volume_db += 8.0
+		if not source.stream:
 			source.reverb_enabled = false
 			source.process_mode = Node.PROCESS_MODE_DISABLED
 		emitters[id] = source
@@ -58,3 +60,73 @@ func spatial(id: String, point: Vector3) -> void:
 	emitter.global_position = point
 	if emitter.stream:
 		emitter.do_play()
+
+
+# Original abstract, deliberately non-realistic electronic game feedback.
+# No sampled audio and no music. Existing local approved streams take precedence.
+const FALLBACK_RATE := 24000
+const FALLBACK_LENGTHS := {
+	"combat.gunshot": 0.14,
+	"combat.reload": 0.24,
+	"combat.hit_confirm": 0.09,
+}
+var fallback_streams := {}
+var synthesized := {}
+
+
+func fallback_stream(id: String) -> AudioStreamWAV:
+	if not FALLBACK_LENGTHS.has(id):
+		return null
+	if fallback_streams.has(id):
+		return fallback_streams[id]
+	var duration: float = FALLBACK_LENGTHS[id]
+	var frames := roundi(duration * FALLBACK_RATE)
+	var bytes := PackedByteArray()
+	bytes.resize(frames * 2)
+	var state: int = 17309
+	for i in frames:
+		var t := float(i) / FALLBACK_RATE
+		var x := t / duration
+		var edge := minf(1.0, minf(t / 0.004, (duration - t) / 0.009))
+		var sample := 0.0
+		state = (state * 1103515245 + 12345) & 0x7fffffff
+		var grain := float(state) / 1073741823.5 - 1.0
+		match id:
+			"combat.gunshot":
+				# Clearly electronic, descending energy chirrup rather than a firearm recording.
+				sample = (0.52 * sin(TAU * (740.0*t - 1350.0*t*t)) +
+					0.18 * sin(TAU * (1110.0*t - 800.0*t*t)) +
+					0.10 * grain) * exp(-5.0*x)
+			"combat.reload":
+				# An abstract reset stutter, not a recording of physical mechanisms.
+				var pulse := maxf(0.0, 1.0 - absf(t - 0.035) / 0.035)
+				pulse += 0.65 * maxf(0.0, 1.0 - absf(t - 0.14) / 0.045)
+				sample = (0.38 * sin(TAU * 420.0*t) + 0.16 * grain) * pulse
+			"combat.hit_confirm":
+				sample = (0.42 * sin(TAU * (970.0*t - 950.0*t*t)) +
+					0.12 * grain) * exp(-4.0*x)
+		var value := roundi(clampf(sample * edge, -0.88, 0.88) * 32767.0)
+		bytes.encode_s16(i * 2, value)
+	var wave := AudioStreamWAV.new()
+	wave.format = AudioStreamWAV.FORMAT_16_BITS
+	wave.mix_rate = FALLBACK_RATE
+	wave.stereo = false
+	wave.loop_mode = AudioStreamWAV.LOOP_DISABLED
+	wave.data = bytes
+	fallback_streams[id] = wave
+	return wave
+
+
+func resolve_stream(id: String, slot: Dictionary) -> AudioStream:
+	var path = slot.asset.local_path
+	if path is String and path.begins_with("res://") and ResourceLoader.exists(path, "AudioStream"):
+		var original := load(path) as AudioStream
+		if original:
+			synthesized.erase(id)
+			return original
+	# The diagnostic deliberately remains true: an authored local file is absent.
+	unresolved[id] = true
+	var generated := fallback_stream(id)
+	if generated:
+		synthesized[id] = true
+	return generated

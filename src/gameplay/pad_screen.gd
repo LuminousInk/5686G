@@ -1,0 +1,256 @@
+class_name PadScreen
+extends PadInk
+
+# One terminal-style renderer for the Field Pad, trade, workbench, vehicle bay and talk.
+const JOY := {JOY_BUTTON_DPAD_UP:KEY_UP,JOY_BUTTON_DPAD_DOWN:KEY_DOWN,JOY_BUTTON_DPAD_LEFT:KEY_LEFT,JOY_BUTTON_DPAD_RIGHT:KEY_RIGHT,
+	JOY_BUTTON_A:KEY_ENTER,JOY_BUTTON_B:KEY_ESCAPE,JOY_BUTTON_X:KEY_X,JOY_BUTTON_Y:KEY_H,JOY_BUTTON_LEFT_SHOULDER:KEY_Q,
+	JOY_BUTTON_RIGHT_SHOULDER:KEY_E,JOY_BUTTON_BACK:KEY_TAB,JOY_BUTTON_START:KEY_ESCAPE}
+var game
+var kind := ""
+var cursor := 0
+var pane := 0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+# Full pages replace the HUD; talk leaves it up.
+func covers() -> bool:
+	return kind not in ["","talk"]
+
+
+func current() -> String:
+	if get_tree().paused:
+		return "" if get_node("/root/LimboConsole").is_open() else "pause"
+	if game.pad.tab>=0:
+		return "pad"
+	if game.car.bay.screen:
+		return game.car.bay.screen
+	if game.armory.active:
+		return "bench"
+	if game.ticket.shopping and not game.conversation.active:
+		return "shop"
+	return "talk" if game.modal else ""
+
+
+func _process(_delta: float) -> void:
+	var next := current()
+	if next!=kind:
+		cursor = 0
+		pane = 1
+		kind = next
+		queue_redraw()
+	elif kind:
+		queue_redraw()
+	game.hud.art.visible = not covers()
+
+
+# Gamepad and mouse become the keys each screen already understands.
+func translate(event: InputEvent) -> InputEvent:
+	kind = current()
+	var code := 0
+	if event is InputEventJoypadButton and event.pressed:
+		code = JOY.get(event.button_index,0)
+		if kind.is_empty() and code!=KEY_TAB and event.button_index!=JOY_BUTTON_START:
+			return event
+	elif event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and kind:
+		for spot in spots:
+			if spot.rect.has_point(event.position):
+				code = press(spot)
+	elif event is InputEventKey and event.pressed and not event.echo:
+		code = event.physical_keycode
+	if code==0:
+		return event
+	code = steer(code)
+	if event is InputEventKey and code==event.physical_keycode:
+		return event
+	var key := InputEventKey.new()
+	key.physical_keycode = code
+	key.keycode = code
+	key.pressed = true
+	return key
+
+
+func press(spot: Dictionary) -> int:
+	if spot.has("tab"):
+		game.pad.cursor = 0
+		game.pad.open(spot.tab)
+		return KEY_NONE
+	if spot.has("key"):
+		return OS.find_keycode_from_string(spot.key)
+	var same: bool = spot.row==at() and spot.get("pane",pane)==pane
+	pane = spot.get("pane",pane)
+	if kind=="pad":
+		game.pad.cursor = spot.row
+	elif kind in ["mounts","trunk"]:
+		game.car.bay.cursor = spot.row
+	else:
+		cursor = spot.row
+	return KEY_ENTER if same else KEY_NONE
+
+
+# Numbered screens gain a cursor; their number keys keep working.
+func steer(code: int) -> int:
+	if kind not in ["talk","shop","bench"]:
+		return code
+	var total: int = {"talk":choices().size(),"shop":game.ticket.GOODS.size(),"bench":game.armory.MODS.size()}[kind]
+	match code:
+		KEY_UP,KEY_W: cursor = posmod(cursor-1,maxi(1,total))
+		KEY_DOWN,KEY_S: cursor = posmod(cursor+1,maxi(1,total))
+		KEY_LEFT,KEY_RIGHT,KEY_A,KEY_D: pane = 1-pane
+		KEY_ENTER,KEY_KP_ENTER,KEY_E:
+			return KEY_1+(cursor*2+(0 if pane==1 else 1) if kind=="shop" else mini(cursor,maxi(0,total-1)))
+	return code
+
+
+func at() -> int:
+	if kind=="pad":
+		return game.pad.cursor
+	return game.car.bay.cursor if kind in ["mounts","trunk"] else cursor
+
+
+func choices() -> PackedStringArray:
+	var found := PackedStringArray()
+	for line in game.modal.split("\n"):
+		if line.length()>3 and line[0].is_valid_int() and line.substr(1,2)=="  ":
+			found.append(line.substr(1).strip_edges())
+	return found
+
+
+func _draw() -> void:
+	spots.clear()
+	if kind.is_empty():
+		return
+	var compact := size.x<=760
+	small = 14 if compact else (21 if size.y>=700 else 17)
+	if kind=="talk":
+		draw_talk()
+		return
+	draw_rect(Rect2(Vector2.ZERO,size),Color("0f0a03f2"))
+	for y in range(0,int(size.y),4):
+		draw_rect(Rect2(0,y,size.x,1),Color("00000038"))
+	var wide := minf(1080,size.x-(28 if compact else 100))
+	var high := minf(620,size.y-(28 if compact else 80))
+	var inner := Rect2(((size-Vector2(wide,high))*.5).floor(),Vector2(wide,high))
+	var page := PadPages.build(game,kind,at())
+	var top := header(inner,page)
+	var bottom := footer(inner,page)
+	var body := Rect2(inner.position.x,top,inner.size.x,bottom-top)
+	if page.has("split"):
+		draw_split(body,page)
+	elif page.get("plain",false):
+		draw_rows(Rect2(body.position,Vector2(minf(560,body.size.x),body.size.y)),page.rows,-1)
+	elif compact:
+		var share := minf(body.size.y*.52,page.rows.size()*(small+13.0))
+		draw_rows(Rect2(body.position,Vector2(body.size.x-14,share)),page.rows,at())
+		draw_detail(Rect2(body.position+Vector2(0,share+16),body.size-Vector2(0,share+16)),page.detail)
+	else:
+		draw_rows(Rect2(body.position,Vector2(body.size.x*.44,body.size.y)),page.rows,at())
+		draw_detail(Rect2(body.position+Vector2(body.size.x*.52,0),Vector2(body.size.x*.48,body.size.y)),page.detail)
+
+
+# Title and condition run along one ruled line.
+func header(box: Rect2, page: Dictionary) -> float:
+	var stats = game.progress
+	var title: String = page.get("title","ITEMS" if game.pad.tab<2 else "DATA")
+	var big := small+7
+	var start := HudArt.font().get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,big).x+22
+	var facts := [["LVL",str(stats.level())],["HP","%d/%d" % [game.hp,stats.max_hp()]],["AP","%d/100" % game.ap],["Caps",str(game.bag.count("caps"))]]
+	if size.x<=760:
+		facts = [["HP",str(game.hp)],["Caps",str(game.bag.count("caps"))]]
+	var y := box.position.y+10
+	HudArt.line(self,Rect2(box.position.x,y,8,2))
+	HudArt.line(self,Rect2(box.position.x,y,2,14))
+	HudArt.write(self,Vector2(box.position.x+14,y+big*.36),title,big)
+	var each := (box.size.x-start-10)/facts.size()
+	for i in facts.size():
+		var cell := Rect2(box.position.x+start+each*i,y,each-8,small+14)
+		bracket(cell,small+8.0)
+		HudArt.write(self,cell.position+Vector2(6,small+6),facts[i][0],small)
+		HudArt.write(self,cell.position+Vector2(0,small+6),facts[i][1],small,1,cell.size.x-10,HORIZONTAL_ALIGNMENT_RIGHT)
+	return y+small+34
+
+
+# Tabs sit on the bottom rule; the open one is boxed.
+func footer(box: Rect2, page: Dictionary) -> float:
+	var y := box.end.y-small-4
+	if kind=="pad":
+		var letters: int = "".join(game.pad.TABS).length()+8
+		var x := box.position.x
+		for i in game.pad.TABS.size():
+			var each: float = box.size.x*(game.pad.TABS[i].length()+2)/letters
+			var word := HudArt.font().get_string_size(game.pad.TABS[i],HORIZONTAL_ALIGNMENT_LEFT,-1,small).x+(14 if size.x<=760 else 28)
+			var tab := Rect2(roundf(x+(each-word)*.5),y-small*.5-7,roundf(word),small+14)
+			HudArt.line(self,Rect2(x,y,tab.position.x-x,2))
+			HudArt.line(self,Rect2(tab.end.x,y,x+each-tab.end.x,2))
+			HudArt.write(self,Vector2(tab.position.x,y+small*.36),game.pad.TABS[i],small,1,tab.size.x,HORIZONTAL_ALIGNMENT_CENTER)
+			spots.append({"rect":tab.grow(4),"tab":i})
+			if i==game.pad.tab:
+				draw_rect(tab,Color(HudArt.INK,.16))
+				box_line(tab)
+			x += each
+		for edge in [box.position.x,box.end.x-2]:
+			HudArt.line(self,Rect2(edge,y-10,2,12))
+	else:
+		HudArt.line(self,Rect2(box.position.x,y,box.size.x,2))
+		for edge in [box.position.x,box.end.x-2]:
+			HudArt.line(self,Rect2(edge,y-10,2,12))
+	# Actions line up at the right, above the rule.
+	var row := y-small-10
+	var x := box.end.x
+	for i in range(page.keys.size()-1,-1,-1):
+		var text := "%s) %s" % page.keys[i]
+		var word := HudArt.font().get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,small).x
+		if x-word<box.position.x:
+			x = box.end.x
+			row -= small+8
+		x -= word
+		HudArt.write(self,Vector2(x,row),text,small)
+		spots.append({"rect":Rect2(x-4,row-small,word+8,small+8),"key":page.keys[i][0]})
+		x -= 24
+	return row-small-12
+
+
+func draw_split(box: Rect2, page: Dictionary) -> void:
+	var half := box.size.x*.5-(8 if size.x<=760 else 30)
+	for side in 2:
+		var x := box.position.x+side*(box.size.x-half)
+		HudArt.write(self,Vector2(x,box.position.y+small),page.heads[side],small,1.0 if side==pane else dim,half)
+		var list := Rect2(x,box.position.y+small+14,half,page.split[side].size()*(small+13.0))
+		draw_rows(list,page.split[side],cursor if side==pane else -1,side)
+	var low: float = box.position.y+small+34+page.split[0].size()*(small+13.0)
+	paragraph(Vector2(box.position.x,low),page.note,box.size.x,1,box.end.y)
+
+
+# Speech stays on the picture: a soft fade, the line, then the replies.
+func draw_talk() -> void:
+	var options := choices()
+	var words: PackedStringArray = game.modal.split("\n")
+	var said := PackedStringArray()
+	for text in words.slice(1):
+		if text.strip_edges() and not (text[0].is_valid_int() and text.substr(1,2)=="  "):
+			said.append(text)
+	var wide := minf(720,size.x-28)
+	var x := roundf((size.x-wide)*.5)
+	var face := HudArt.font()
+	var speech := "\n".join(said)
+	var heights := []
+	for option in options:
+		heights.append(face.get_multiline_string_size(option,HORIZONTAL_ALIGNMENT_LEFT,wide-34,small).y+10)
+	var total: float = face.get_multiline_string_size(speech,HORIZONTAL_ALIGNMENT_CENTER,wide,small).y+small+34+heights.reduce(func(a,b): return a+b,0.0)
+	var y := maxf(8,size.y-total-(110 if size.x>760 else 86))
+	for i in 24:
+		draw_rect(Rect2(0,y-60+i*4,size.x,4),Color("0f0a03",.72*i/24.0))
+	draw_rect(Rect2(0,y+36,size.x,size.y-y-36),Color("0f0a03",.72))
+	HudArt.write(self,Vector2(x,y+small),words[0].replace(" ","").capitalize(),small,1,wide,HORIZONTAL_ALIGNMENT_CENTER)
+	y = paragraph(Vector2(x,y+small+8),speech,wide,1,size.y,HORIZONTAL_ALIGNMENT_CENTER)+16
+	for i in options.size():
+		var strip := Rect2(x,y,wide,heights[i]-3)
+		if i==cursor:
+			draw_rect(strip,Color(HudArt.INK,.16))
+			box_line(strip)
+		spots.append({"rect":strip,"row":i})
+		paragraph(strip.position+Vector2(17,3),options[i],wide-34,1,size.y)
+		y += heights[i]
