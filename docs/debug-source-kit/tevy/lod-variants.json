@@ -1,0 +1,622 @@
+[
+  {
+    "id": "tevy-general-store-v1-lod1",
+    "name": "General Store LOD1",
+    "source_url": "https://tevy.dev/models/general-store",
+    "source_file": "https://tevy.dev/models/general-store/v1/lod1.glb",
+    "sha256": "46ca154a43f1eb9572f83146e5f16329ff5b89b5e8ad8c6891a6e2f0067a7754",
+    "bytes": 762532,
+    "decoded_triangles": 8620,
+    "source_dimensions": {
+      "x": 8.818,
+      "y": 8.9,
+      "z": 12.655
+    },
+    "source_parts": [
+      "door_front",
+      "door_back"
+    ],
+    "lod": 1,
+    "preview_url": "https://tevy.dev/models/general-store/v1/preview.webp",
+    "license": "CC0-1.0",
+    "provider_reported_triangles": 8620,
+    "derived_sha256": "1cc7eaefb7c31c9933d8b1b07f63bd30317ce2b9b8aa227375cc28ee698a68b4",
+    "derived_bytes": 1314944,
+    "native_receipt": {
+      "blend_shapes": 0,
+      "bound_texture_slots": 116,
+      "bounds_xyz_m": [
+        8.81875991821289,
+        8.90015029907227,
+        12.6550006866455
+      ],
+      "display_scale": 1,
+      "id": "tevy-general-store-v1-lod1",
+      "material_surfaces": 31,
+      "max_texture_px": 512,
+      "mesh_instances": 31,
+      "name": "General Store LOD1",
+      "placed_max_xyz_m": [
+        8.81875991821289,
+        8.90014839172363,
+        6.32750034332275
+      ],
+      "placed_min_xyz_m": [
+        0,
+        0,
+        -6.32750034332275
+      ],
+      "sha256": "1cc7eaefb7c31c9933d8b1b07f63bd30317ce2b9b8aa227375cc28ee698a68b4",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        8.81875991821289,
+        8.90015029907227,
+        12.6550006866455
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 8620
+    },
+    "native_log_sha256": "64bee9f6d4a322762f6099f6870fe61e83ef421c5a58a0d6643786594deaed78",
+    "status": "Native load PASS; existing publisher LOD variant, no automatic switching, gameplay collision or frame rate proof."
+  },
+  {
+    "id": "tevy-general-store-v1-lod2",
+    "name": "General Store LOD2",
+    "source_url": "https://tevy.dev/models/general-store",
+    "source_file": "https://tevy.dev/models/general-store/v1/lod2.glb",
+    "sha256": "c3552d4d6152423864bb692d82162a79a356c1803c1dcaf4b8bfd020e774d643",
+    "bytes": 215588,
+    "decoded_triangles": 3112,
+    "source_dimensions": {
+      "x": 8.818,
+      "y": 8.9,
+      "z": 12.655
+    },
+    "source_parts": [
+      "door_front",
+      "door_back"
+    ],
+    "lod": 2,
+    "preview_url": "https://tevy.dev/models/general-store/v1/preview.webp",
+    "license": "CC0-1.0",
+    "provider_reported_triangles": 3112,
+    "derived_sha256": "f3a9bcdb456dd4d35915c177b5030cbdaae2267a418ea21c67712c3ee5e48b4d",
+    "derived_bytes": 414804,
+    "native_receipt": {
+      "blend_shapes": 0,
+      "bound_texture_slots": 66,
+      "bounds_xyz_m": [
+        8.77712059020996,
+        8.77036666870117,
+        12.6500005722046
+      ],
+      "display_scale": 1,
+      "id": "tevy-general-store-v1-lod2",
+      "material_surfaces": 23,
+      "max_texture_px": 256,
+      "mesh_instances": 23,
+      "name": "General Store LOD2",
+      "placed_max_xyz_m": [
+        19.5958805084229,
+        8.77036666870117,
+        6.32499933242798
+      ],
+      "placed_min_xyz_m": [
+        10.8187599182129,
+        0,
+        -6.32500028610229
+      ],
+      "sha256": "f3a9bcdb456dd4d35915c177b5030cbdaae2267a418ea21c67712c3ee5e48b4d",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        8.77712059020996,
+        8.77036666870117,
+        12.6500005722046
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 3112
+    },
+    "native_log_sha256": "64bee9f6d4a322762f6099f6870fe61e83ef421c5a58a0d6643786594deaed78",
+    "status": "Native load PASS; existing publisher LOD variant, no automatic switching, gameplay collision or frame rate proof."
+  },
+  {
+    "id": "tevy-wooden-crate-v1-lod1",
+    "name": "Wooden Crate LOD1",
+    "source_url": "https://tevy.dev/models/wooden-crate",
+    "source_file": "https://tevy.dev/models/wooden-crate/v1/lod1.glb",
+    "sha256": "349a512e502598d802b2c93bfdbdf6d27045d34126dc75409d58760725ce7034",
+    "bytes": 239768,
+    "decoded_triangles": 240,
+    "source_dimensions": {
+      "x": 0.603,
+      "y": 0.603,
+      "z": 0.602
+    },
+    "source_parts": [],
+    "lod": 1,
+    "preview_url": "https://tevy.dev/models/wooden-crate/v1/preview.webp",
+    "license": "CC0-1.0",
+    "provider_reported_triangles": 240,
+    "derived_sha256": "ed71a009d672c7ac58b01a0a76dc9380e1661da1beaf8c5d8e4c3306e11eaa00",
+    "derived_bytes": 280544,
+    "native_receipt": {
+      "blend_shapes": 0,
+      "bound_texture_slots": 5,
+      "bounds_xyz_m": [
+        0.603289008140564,
+        0.603510022163391,
+        0.60255229473114
+      ],
+      "display_scale": 1,
+      "id": "tevy-wooden-crate-v1-lod1",
+      "material_surfaces": 1,
+      "max_texture_px": 512,
+      "mesh_instances": 1,
+      "name": "Wooden Crate LOD1",
+      "placed_max_xyz_m": [
+        22.1991691589355,
+        0.603510022163391,
+        0.30127614736557
+      ],
+      "placed_min_xyz_m": [
+        21.5958786010742,
+        0,
+        -0.30127614736557
+      ],
+      "sha256": "ed71a009d672c7ac58b01a0a76dc9380e1661da1beaf8c5d8e4c3306e11eaa00",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.603289008140564,
+        0.603510022163391,
+        0.60255229473114
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 240
+    },
+    "native_log_sha256": "64bee9f6d4a322762f6099f6870fe61e83ef421c5a58a0d6643786594deaed78",
+    "status": "Native load PASS; existing publisher LOD variant, no automatic switching, gameplay collision or frame rate proof."
+  },
+  {
+    "id": "tevy-wooden-crate-v1-lod2",
+    "name": "Wooden Crate LOD2",
+    "source_url": "https://tevy.dev/models/wooden-crate",
+    "source_file": "https://tevy.dev/models/wooden-crate/v1/lod2.glb",
+    "sha256": "0c99b5483c076a6785950466dc73ab7d8b424c0a3f98473d313f825051b92ece",
+    "bytes": 76296,
+    "decoded_triangles": 36,
+    "source_dimensions": {
+      "x": 0.603,
+      "y": 0.603,
+      "z": 0.602
+    },
+    "source_parts": [],
+    "lod": 2,
+    "preview_url": "https://tevy.dev/models/wooden-crate/v1/preview.webp",
+    "license": "CC0-1.0",
+    "provider_reported_triangles": 36,
+    "derived_sha256": "a6493a00593c55b1287f4eb51b115ef3c365a5791540cbf308bb2ad27bec9f3a",
+    "derived_bytes": 85552,
+    "native_receipt": {
+      "blend_shapes": 0,
+      "bound_texture_slots": 5,
+      "bounds_xyz_m": [
+        0.601359963417053,
+        0.602169752120972,
+        0.603053152561188
+      ],
+      "display_scale": 1,
+      "id": "tevy-wooden-crate-v1-lod2",
+      "material_surfaces": 1,
+      "max_texture_px": 256,
+      "mesh_instances": 1,
+      "name": "Wooden Crate LOD2",
+      "placed_max_xyz_m": [
+        24.8005294799805,
+        0.602169752120972,
+        0.301526576280594
+      ],
+      "placed_min_xyz_m": [
+        24.1991691589355,
+        0,
+        -0.301526576280594
+      ],
+      "sha256": "a6493a00593c55b1287f4eb51b115ef3c365a5791540cbf308bb2ad27bec9f3a",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.601359963417053,
+        0.602169752120972,
+        0.603053152561188
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 36
+    },
+    "native_log_sha256": "64bee9f6d4a322762f6099f6870fe61e83ef421c5a58a0d6643786594deaed78",
+    "status": "Native load PASS; existing publisher LOD variant, no automatic switching, gameplay collision or frame rate proof."
+  },
+  {
+    "id": "tevy-warehouse-v2-lod1",
+    "name": "Steel Warehouse LOD1",
+    "source_url": "https://tevy.dev/models/warehouse",
+    "source_file": "https://tevy.dev/models/warehouse/v2/lod1.glb",
+    "sha256": "989912e784a1fc1a822df7ddc4e3b65be53149744cc40a6d66a7e548d9760fc4",
+    "bytes": 994280,
+    "decoded_triangles": 13974,
+    "source_dimensions": {
+      "x": 42.2,
+      "y": 10.628,
+      "z": 29.65
+    },
+    "source_parts": [
+      "shutter_1",
+      "shutter_2",
+      "shutter_3",
+      "door_1",
+      "door_2",
+      "door_3",
+      "door_4"
+    ],
+    "lod": 1,
+    "preview_url": "https://tevy.dev/models/warehouse/v2/preview.webp",
+    "license": "CC0-1.0",
+    "provider_reported_triangles": 13974,
+    "derived_sha256": "4c965cac51d6c1baba2fbe5df7b35888282de2fd06101329beeb003bae85b989",
+    "derived_bytes": 1443000,
+    "native_receipt": {
+      "blend_shapes": 0,
+      "bound_texture_slots": 104,
+      "bounds_xyz_m": [
+        42.1999969482422,
+        10.6298904418945,
+        29.6521244049072
+      ],
+      "display_scale": 1,
+      "id": "tevy-warehouse-v2-lod1",
+      "material_surfaces": 50,
+      "max_texture_px": 512,
+      "mesh_instances": 13,
+      "name": "Steel Warehouse LOD1",
+      "placed_max_xyz_m": [
+        42.1999969482422,
+        10.6298894882202,
+        14.8260622024536
+      ],
+      "placed_min_xyz_m": [
+        0,
+        0,
+        -14.8260622024536
+      ],
+      "sha256": "4c965cac51d6c1baba2fbe5df7b35888282de2fd06101329beeb003bae85b989",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        42.1999969482422,
+        10.6298904418945,
+        29.6521244049072
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 13974
+    },
+    "native_log_sha256": "d305aeb833aac0947783d61eb3613dae881746fde20f57b4dbbefcc8f46d608c",
+    "status": "Native load PASS; existing publisher LOD variant, no automatic switching, gameplay collision or frame rate proof."
+  },
+  {
+    "id": "tevy-warehouse-v2-lod2",
+    "name": "Steel Warehouse LOD2",
+    "source_url": "https://tevy.dev/models/warehouse",
+    "source_file": "https://tevy.dev/models/warehouse/v2/lod2.glb",
+    "sha256": "cac2c2bc9802f423126dbfd7fc2d4bc14eae152a6264f8db54de0774d6956e58",
+    "bytes": 291068,
+    "decoded_triangles": 1260,
+    "source_dimensions": {
+      "x": 42.2,
+      "y": 10.628,
+      "z": 29.65
+    },
+    "source_parts": [
+      "shutter_1",
+      "shutter_2",
+      "shutter_3",
+      "door_1",
+      "door_2",
+      "door_3",
+      "door_4"
+    ],
+    "lod": 2,
+    "preview_url": "https://tevy.dev/models/warehouse/v2/preview.webp",
+    "license": "CC0-1.0",
+    "provider_reported_triangles": 1260,
+    "derived_sha256": "749e878f8cbd946a0094c046524eac4934a8893b0f9dd3bb9ea5922b750c9f87",
+    "derived_bytes": 289636,
+    "native_receipt": {
+      "blend_shapes": 0,
+      "bound_texture_slots": 70,
+      "bounds_xyz_m": [
+        40.7999992370605,
+        10.6298904418945,
+        29.6521244049072
+      ],
+      "display_scale": 1,
+      "id": "tevy-warehouse-v2-lod2",
+      "material_surfaces": 24,
+      "max_texture_px": 256,
+      "mesh_instances": 11,
+      "name": "Steel Warehouse LOD2",
+      "placed_max_xyz_m": [
+        85,
+        10.6298894882202,
+        14.8260622024536
+      ],
+      "placed_min_xyz_m": [
+        44.1999969482422,
+        0,
+        -14.8260622024536
+      ],
+      "sha256": "749e878f8cbd946a0094c046524eac4934a8893b0f9dd3bb9ea5922b750c9f87",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        40.7999992370605,
+        10.6298904418945,
+        29.6521244049072
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 1260
+    },
+    "native_log_sha256": "d305aeb833aac0947783d61eb3613dae881746fde20f57b4dbbefcc8f46d608c",
+    "status": "Native load PASS; existing publisher LOD variant, no automatic switching, gameplay collision or frame rate proof."
+  },
+  {
+    "id": "tevy-wrecked-sedan-v1-lod1",
+    "name": "Burnt-Out Sedan LOD1",
+    "source_url": "https://tevy.dev/models/wrecked-sedan",
+    "source_file": "https://tevy.dev/models/wrecked-sedan/v1/lod1.glb",
+    "sha256": "72008a0c9d6457f85c7e74427c5a7be5b56d2b7a8e78598fbfda7e787483e645",
+    "bytes": 1367460,
+    "decoded_triangles": 16406,
+    "source_dimensions": {
+      "x": 3.012,
+      "y": 1.738,
+      "z": 4.673
+    },
+    "source_parts": [
+      "door_FL",
+      "door_FR",
+      "door_RL",
+      "door_RR",
+      "bonnet",
+      "boot"
+    ],
+    "lod": 1,
+    "preview_url": "https://tevy.dev/models/wrecked-sedan/v1/preview.webp",
+    "license": "CC0-1.0",
+    "provider_reported_triangles": 16406,
+    "derived_sha256": "81484f30cb4d8adab940865ee17e162012c2933eec05a24eb6920a9ec37a9d64",
+    "derived_bytes": 2241964,
+    "native_receipt": {
+      "blend_shapes": 0,
+      "bound_texture_slots": 28,
+      "bounds_xyz_m": [
+        3.01165676116943,
+        1.73869204521179,
+        4.67337608337402
+      ],
+      "display_scale": 1,
+      "id": "tevy-wrecked-sedan-v1-lod1",
+      "material_surfaces": 8,
+      "max_texture_px": 1024,
+      "mesh_instances": 8,
+      "name": "Burnt-Out Sedan LOD1",
+      "placed_max_xyz_m": [
+        90.0116500854492,
+        1.73869204521179,
+        2.33668804168701
+      ],
+      "placed_min_xyz_m": [
+        87,
+        0,
+        -2.33668804168701
+      ],
+      "sha256": "81484f30cb4d8adab940865ee17e162012c2933eec05a24eb6920a9ec37a9d64",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        3.01165676116943,
+        1.73869204521179,
+        4.67337608337402
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 16406
+    },
+    "native_log_sha256": "d305aeb833aac0947783d61eb3613dae881746fde20f57b4dbbefcc8f46d608c",
+    "status": "Native load PASS; existing publisher LOD variant, no automatic switching, gameplay collision or frame rate proof."
+  },
+  {
+    "id": "tevy-wrecked-sedan-v1-lod2",
+    "name": "Burnt-Out Sedan LOD2",
+    "source_url": "https://tevy.dev/models/wrecked-sedan",
+    "source_file": "https://tevy.dev/models/wrecked-sedan/v1/lod2.glb",
+    "sha256": "39a82ad8061a5cbda39209044cdd59debfdee291e6c7712caed4c5861ebbafcf",
+    "bytes": 213788,
+    "decoded_triangles": 5113,
+    "source_dimensions": {
+      "x": 3.012,
+      "y": 1.738,
+      "z": 4.673
+    },
+    "source_parts": [
+      "door_FL",
+      "door_FR",
+      "door_RL",
+      "door_RR",
+      "bonnet",
+      "boot"
+    ],
+    "lod": 2,
+    "preview_url": "https://tevy.dev/models/wrecked-sedan/v1/preview.webp",
+    "license": "CC0-1.0",
+    "provider_reported_triangles": 5113,
+    "derived_sha256": "35da71421fcd29a9f9b605e13e4ac317d13e4db81b29beac0df38b71b68e6c40",
+    "derived_bytes": 449640,
+    "native_receipt": {
+      "blend_shapes": 0,
+      "bound_texture_slots": 21,
+      "bounds_xyz_m": [
+        3.00960516929626,
+        1.72016024589539,
+        4.67546701431274
+      ],
+      "display_scale": 1,
+      "id": "tevy-wrecked-sedan-v1-lod2",
+      "material_surfaces": 8,
+      "max_texture_px": 512,
+      "mesh_instances": 8,
+      "name": "Burnt-Out Sedan LOD2",
+      "placed_max_xyz_m": [
+        95.0212631225586,
+        1.72016024589539,
+        2.33773374557495
+      ],
+      "placed_min_xyz_m": [
+        92.0116653442383,
+        0,
+        -2.33773326873779
+      ],
+      "sha256": "35da71421fcd29a9f9b605e13e4ac317d13e4db81b29beac0df38b71b68e6c40",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        3.00960516929626,
+        1.72016024589539,
+        4.67546701431274
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 5113
+    },
+    "native_log_sha256": "d305aeb833aac0947783d61eb3613dae881746fde20f57b4dbbefcc8f46d608c",
+    "status": "Native load PASS; existing publisher LOD variant, no automatic switching, gameplay collision or frame rate proof."
+  },
+  {
+    "id": "tevy-wrecked-pickup-v1-lod1",
+    "name": "Rusted Pickup Wreck LOD1",
+    "source_url": "https://tevy.dev/models/wrecked-pickup",
+    "source_file": "https://tevy.dev/models/wrecked-pickup/v1/lod1.glb",
+    "sha256": "9bf68d08650d024e43a8fec570294a6c8c70100e382e6cbfdc960511f8291602",
+    "bytes": 1225052,
+    "decoded_triangles": 9558,
+    "source_dimensions": {
+      "x": 2.246,
+      "y": 1.836,
+      "z": 5.659
+    },
+    "source_parts": [
+      "tailgate"
+    ],
+    "lod": 1,
+    "preview_url": "https://tevy.dev/models/wrecked-pickup/v1/preview.webp",
+    "license": "CC0-1.0",
+    "provider_reported_triangles": 14214,
+    "derived_sha256": "5b7186517b314444d08cd95aab1b059fd5cbd91100018a0fa4f0c35080becdca",
+    "derived_bytes": 1780528,
+    "native_receipt": {
+      "blend_shapes": 0,
+      "bound_texture_slots": 12,
+      "bounds_xyz_m": [
+        2.24031853675842,
+        1.83333873748779,
+        5.65226936340332
+      ],
+      "display_scale": 1,
+      "id": "tevy-wrecked-pickup-v1-lod1",
+      "material_surfaces": 19,
+      "max_texture_px": 1024,
+      "mesh_instances": 7,
+      "name": "Rusted Pickup Wreck LOD1",
+      "placed_max_xyz_m": [
+        99.2615814208984,
+        1.83333873748779,
+        2.82613444328308
+      ],
+      "placed_min_xyz_m": [
+        97.0212554931641,
+        0,
+        -2.82613492012024
+      ],
+      "sha256": "5b7186517b314444d08cd95aab1b059fd5cbd91100018a0fa4f0c35080becdca",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        2.24031853675842,
+        1.83333873748779,
+        5.65226936340332
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 14214
+    },
+    "native_log_sha256": "d305aeb833aac0947783d61eb3613dae881746fde20f57b4dbbefcc8f46d608c",
+    "status": "Native load PASS; existing publisher LOD variant, no automatic switching, gameplay collision or frame rate proof."
+  },
+  {
+    "id": "tevy-wrecked-pickup-v1-lod2",
+    "name": "Rusted Pickup Wreck LOD2",
+    "source_url": "https://tevy.dev/models/wrecked-pickup",
+    "source_file": "https://tevy.dev/models/wrecked-pickup/v1/lod2.glb",
+    "sha256": "6c94599f321c1ba0b2b447fbabd5e6f7b58c4064a53307b97140ae5a7bf1993e",
+    "bytes": 207392,
+    "decoded_triangles": 3180,
+    "source_dimensions": {
+      "x": 2.246,
+      "y": 1.836,
+      "z": 5.659
+    },
+    "source_parts": [
+      "tailgate"
+    ],
+    "lod": 2,
+    "preview_url": "https://tevy.dev/models/wrecked-pickup/v1/preview.webp",
+    "license": "CC0-1.0",
+    "provider_reported_triangles": 4308,
+    "derived_sha256": "131439b270cc00cd498fdd90043d2a930df1f476a54bf9f9442637c1d2ee1ceb",
+    "derived_bytes": 424068,
+    "native_receipt": {
+      "blend_shapes": 0,
+      "bound_texture_slots": 10,
+      "bounds_xyz_m": [
+        2.02024555206299,
+        1.83509480953217,
+        5.65287113189697
+      ],
+      "display_scale": 1,
+      "id": "tevy-wrecked-pickup-v1-lod2",
+      "material_surfaces": 14,
+      "max_texture_px": 512,
+      "mesh_instances": 7,
+      "name": "Rusted Pickup Wreck LOD2",
+      "placed_max_xyz_m": [
+        103.281829833984,
+        1.83509492874146,
+        2.82643556594849
+      ],
+      "placed_min_xyz_m": [
+        101.261581420898,
+        0,
+        -2.82643556594849
+      ],
+      "sha256": "131439b270cc00cd498fdd90043d2a930df1f476a54bf9f9442637c1d2ee1ceb",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        2.02024555206299,
+        1.83509480953217,
+        5.65287113189697
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 4308
+    },
+    "native_log_sha256": "d305aeb833aac0947783d61eb3613dae881746fde20f57b4dbbefcc8f46d608c",
+    "status": "Native load PASS; existing publisher LOD variant, no automatic switching, gameplay collision or frame rate proof."
+  }
+]
