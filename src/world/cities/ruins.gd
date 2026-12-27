@@ -83,7 +83,7 @@ func scale_for(key: String,parcel: Vector3,span: Vector3,n: int) -> float:
 	return minf(fit,1.14)*spread
 
 
-func foundation(host,job: Dictionary,centre: Vector3,span: Vector3,n: int) -> Vector3:
+func foundation(host,job: Dictionary,centre: Vector3,span: Vector3,n: int,has_entrance: bool) -> Vector3:
 	# Survey all four corners in local lot space. The retaining wall is taller
 	# on the low side. Limit the lift on a steep parcel to leave a buried ruin.
 	var at: Vector3 = centre
@@ -103,6 +103,8 @@ func foundation(host,job: Dictionary,centre: Vector3,span: Vector3,n: int) -> Ve
 	host.solid(job.body,heel,dims)
 	var cap := Vector3(span.x+.31,.139,span.z+.28)
 	host.box(job.batch,at-Vector3.UP*.075,cap,Color(.36,.32,.27,.63))
+	if has_entrance:
+		return at
 	var side := 1. if n&32 else -1.
 	var landing := at+Vector3(0,0,side*(span.z*.5+.32))
 	var street := grade(job,centre+host.bearing*(landing-centre))
@@ -125,7 +127,7 @@ func install(host,job: Dictionary,id: String,lot: Array) -> bool:
 	var dims := Parts.dimensions(key)
 	var k := scale_for(key,lot[2],dims,n)
 	var span := dims*k
-	var foot := foundation(host,job,host.pivot,span,n)
+	var foot := foundation(host,job,host.pivot,span,n,Shopfront.STORES.has(lot[0]))
 	var turn := 0. if CORNERS.has(lot[0]) or (n>>19)%2==0 else PI
 	var rotation: Basis = host.bearing*Basis(Vector3.UP,turn)
 	var tint: Color = TONES[id]
@@ -139,5 +141,5 @@ func install(host,job: Dictionary,id: String,lot: Array) -> bool:
 		offset = -k*7.53
 	Parts.add(job,key,Transform3D(rotation.scaled_local(Vector3.ONE*k),foot+Vector3.UP*offset),tint,true)
 	if Shopfront.STORES.has(lot[0]):
-		Shopfront.new().fit(job,lot[0],foot,span,rotation)
+		Shopfront.new().fit(self,job,lot[0],foot,span,rotation)
 	return true

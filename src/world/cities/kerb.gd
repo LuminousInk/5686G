@@ -127,7 +127,7 @@ func scatter(source,host,work: Dictionary,id: String,lot: Array,installed: bool)
 		var bay := Vector3(sign_x*1.3,-.48,wall_z*(z*.29))
 		var heap := "slabs_east" if n&128 else "slabs_west"
 		drop(heap,bay,rng.randf_range(-.26,.22),.91,true)
-	if lot[4] and (corner or (n>>11)%9==4):
+	if lot[4] and ((corner and at==Vector2i(-1033,-6342)) or (not corner and (n>>11)%17==4)):
 		drop("scrap_tiles",Vector3(sign_x*(x+1.14),-.165,sign_z*z*.49),.11*(n%7),.9)
 	job = {}
 	survey = null

@@ -100,15 +100,16 @@ func build(id: String,entries: Array,corridor) -> void:
 			if id=="dealey":
 				preload("res://world/cities/highline.gd").new().build(self)
 				preload("res://world/cities/frontier.gd").new().build(self)
-			var fog := FogVolume.new()
-			fog.size = Vector3(385,78,390)
-			fog.position.y = 24
-			var storm := FogMaterial.new()
-			storm.albedo = Color("51c66c")
-			storm.density = .0085
-			storm.edge_fade = .8
-			fog.material = storm
-			root.add_child(fog)
+			if RenderingServer.get_current_rendering_method()=="forward_plus":
+				var fog := FogVolume.new()
+				fog.size = Vector3(385,78,390)
+				fog.position.y = 24
+				var storm := FogMaterial.new()
+				storm.albedo = Color("51c66c")
+				storm.density = .0085
+				storm.edge_fade = .8
+				fog.material = storm
+				root.add_child(fog)
 	var detail := Node3D.new()
 	root.add_child(detail)
 	kit.publish(detail,"wayfinding",Vector3.ONE)

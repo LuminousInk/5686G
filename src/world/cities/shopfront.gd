@@ -23,7 +23,7 @@ const COPPER := "915437"
 var kit = Kit.new()
 
 
-func fit(job: Dictionary,corner: Vector2i,at: Vector3,span: Vector3,rotation: Basis) -> void:
+func fit(survey,job: Dictionary,corner: Vector2i,at: Vector3,span: Vector3,rotation: Basis) -> void:
 	var entry: Array = STORES[corner]
 	var side: int = entry[1]
 	var across := span.x if side%2==0 else span.z
@@ -34,6 +34,7 @@ func fit(job: Dictionary,corner: Vector2i,at: Vector3,span: Vector3,rotation: Ba
 	root.position = at+root.basis.z*(depth*.5+.038)
 	job.body.add_child(root)
 	var wide := minf(8.63,across*.82)
+	preload("res://world/cities/stoop.gd").new().build(survey,job,root,corner,across)
 	var y := minf(span.y-.21,3.64)
 	var mode: int = entry[3]
 	var ink: String = entry[2]
