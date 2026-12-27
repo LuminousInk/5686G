@@ -1,0 +1,53 @@
+--- a/src/gameplay/field_pad.gd
++++ b/src/gameplay/field_pad.gd
+@@ -52,7 +52,8 @@
+ 	game.looted[id] = true
+ 	junk.append(id)
+ 	restore(junk)
+-	game.notify(items[id].name+"   •   Tab to scrap")
++	var mobile: bool = game.has_node("TouchControls") and game.get_node("TouchControls").enabled
++	game.notify(items[id].name+"   •   "+("Pad > Scrap" if mobile else "Tab to scrap"))
+ 	return true
+ 
+ 
+--- a/src/gameplay/touch_controls.gd
++++ b/src/gameplay/touch_controls.gd
+@@ -23,6 +23,8 @@
+ var map_pointer := Vector2.ZERO
+ var mode := ""
+ var buttons: Array[Dictionary] = []
++var _static_layout_mode := ""
++var _static_layout_size := Vector2.ZERO
+ var fingers: Dictionary = {}
+ var button_style: StyleBoxFlat
+ # Android death Retry only; synthetic density is accepted only by forced headless QA.
+@@ -147,10 +149,17 @@
+ 		add_button(str(entries[i][0]),str(entries[i][1]),Rect2(8.0+(i%cols)*(bw+6.0),s.y-8.0-(rows-int(i/cols))*48.0,bw,44.0))
+ 
+ func layout() -> void:
++	if not is_instance_valid(overlay):
++		_static_layout_mode = ""
++		buttons.clear()
++		return
++	var s := overlay.size
++	var static_mode := mode=="walk" or mode=="drive" or mode=="build"
++	if static_mode and mode==_static_layout_mode and s==_static_layout_size:
++		return
++	_static_layout_mode = ""
+ 	buttons.clear()
+-	if not is_instance_valid(overlay): return
+-	var s := overlay.size
+-	if mode in ["walk","drive","build"]:
++	if static_mode:
+ 		stick_center = Vector2(82.0,s.y-211.0)
+ 		var rows: Array
+ 		match mode:
+@@ -161,6 +170,8 @@
+ 		for i in range(rows.size()):
+ 			add_button(rows[i][0],rows[i][1],Rect2(s.x-8.0-(2-i%2)*(bw+5.0),s.y-110.0-(ceili(float(rows.size())/2.0)-int(i/2))*61.0,bw,56.0))
+ 		# Menu opens Atlas/Save/Load via existing routes; no extra world action.
++		_static_layout_mode = mode
++		_static_layout_size = s
+ 		return
+ 	if mode == "atlas":
+ 		panel_buttons([["zoomin","+"],["zoomout","−"],["travel","Travel"],["close","Close"]])
