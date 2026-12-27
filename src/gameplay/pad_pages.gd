@@ -6,7 +6,7 @@ const PERKS := {
 	"damage":"Weapon damage +%d","reload":"Faster reloads (%d)","metal":"+%d metal from every scrap run",
 	"capacity":"Carry %d more of each stack","turret":"Turret damage +%d","discount":"Prices better by %d caps",
 	"resist":"Take %d less damage per hit","max_hp":"Maximum HP +%d","vehicle_damage":"Vehicle weapon damage +%d",
-	"hull":"Buggy hull +%d","healing":"Food heals %d more","ap":"Shots cost %d less AP"
+	"hull":"Truck hull +%d","healing":"Food heals %d more","ap":"Shots cost %d less AP"
 }
 const USES := {
 	"wood_scrap":"Yard walls, barricades and magazines.","metal_scrap":"Weapon mods, yard pieces and repairs.",
@@ -152,5 +152,5 @@ static func bay(game, kind: String, cursor: int) -> Dictionary:
 	var spec: Dictionary = car.mods[pick]
 	page.keys = [["Enter","Fit"],["X","Clear"],["R","Repair"],["Esc","Leave"]]
 	page.detail = {"title":label(pick),"stats":[["Slot",label(spec.slot)],["Damage",str(int(spec.damage))],["Hull","%d / %d" % [car.hp,car.max_hull()]]]+price(game,spec.cost),
-		"text":"Repair uses 2 metal and 1 rubber." if car.bay.near() else "Park the buggy within six metres of the terminal."}
+		"text":"Repair uses 2 metal and 1 rubber." if car.bay.near() else "Park the truck within seven metres of the terminal."}
 	return page

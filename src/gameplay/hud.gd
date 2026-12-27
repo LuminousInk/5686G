@@ -65,7 +65,7 @@ func update_info(game) -> void:
 	put("hp","HP",Vector2(edge+9*unit,y-6*unit),40*unit,roundi(18*unit))
 	put("ap","" if building else ("HULL" if driving else "AP"),Vector2(size.x-edge-69*unit,y-6*unit),60*unit,roundi(18*unit),HORIZONTAL_ALIGNMENT_RIGHT)
 	var held: int = game.armory.view.unseated()
-	var count: String = "%d km/h" % roundi(game.car.linear_velocity.length()*3.6) if driving else "%d/%d" % [game.rounds-held,game.bag.count(game.weapon.ammo_id)+held]
+	var count: String = "%s   %d km/h" % [game.car.gear_text(),roundi(absf(game.car.pace())*3.6)] if driving else "%d/%d" % [game.rounds-held,game.bag.count(game.weapon.ammo_id)+held]
 	put("ammo","" if building else count,Vector2(size.x-edge-w,y+42*unit),w-10*unit,roundi(24*unit),HORIZONTAL_ALIGNMENT_RIGHT)
 	# Notices top left, target or alert top centre, actions below the reticle.
 	var news: String = game.message if game.ttl and clear else ""
@@ -89,19 +89,35 @@ func update_info(game) -> void:
 	put("status",alert,Vector2(size.x*.5-150*unit,art.foe_top+40*unit if low else ((30.0 if news.is_empty() else 70.0) if compact else 40*unit)),300*unit,points,HORIZONTAL_ALIGNMENT_CENTER)
 	if compact:
 		art.foe = -1.0
-	var action: String = game.yard.hint if building else game.focus()
-	if action and not building:
+	var action: String = game.yard.hint if building else (game.yard.focus() if game.yard.focus() else game.focus())
+	if driving:
+		action = drive_hint(game)
+	elif action and not building:
 		action = "E) "+action
 	var wide := minf(620*unit,size.x-edge*2)
-	put("prompt",action if clear else "",Vector2((size.x-wide)*.5,size.y*(.74 if building or driving else .6)),wide,points,HORIZONTAL_ALIGNMENT_CENTER)
+	var deep := put("prompt",action if clear else "",Vector2((size.x-wide)*.5,size.y*((.54 if size.y>size.x else .74) if building else .91 if driving else .6)),wide,points,HORIZONTAL_ALIGNMENT_CENTER)
+	# Building, the last line stops short of the bar however many lines there are.
+	if building and clear and size.x>=size.y:
+		game.yard.bar.place()
+		labels.prompt.position.y = roundf(game.yard.bar.box.position.y-20*unit-deep)
 	# Aimed, the irons do the pointing.
-	art.sight = clear and not driving and (game.armory.view.aim<.55 or not game.armory.view.sighted)
-	art.spread = game.armory.kick*110+(0.0 if game.armory.aiming else 3.0)
+	art.sight = clear and (game.car.guns.armed() if driving else game.armory.view.aim<.55 or not game.armory.view.sighted)
+	art.spread = game.car.guns.kick*9+5 if driving else game.armory.kick*110+(0.0 if game.armory.aiming else 3.0)
 	# The next shot leaves where recoil points it. Show that honestly.
 	var lens := tan(deg_to_rad(game.player.camera.fov*.5))
 	art.climb = tan(game.armory.kick*.22)/lens*size.y*.5
 	art.pulse = game.hit/9.0
 	art.queue_redraw()
+
+
+# The controls show while the truck is new to the driver or standing still, then clear the road.
+func drive_hint(game) -> String:
+	if game.car.hp==0:
+		return "Hull wrecked   ·   E) Get out and repair"
+	var shells: String = "Ammo %d" % game.bag.count("ammo") if game.car.guns.armed() else ""
+	if Front.touch or absf(game.car.pace())>2:
+		return shells
+	return "W A S D) Drive    Space) Handbrake    C) Camera    F) Lamps    E) Exit"+("    "+shells if shells else "")
 
 
 # Hostiles close enough to hear show as red marks on the compass.
@@ -117,7 +133,7 @@ func threats(game) -> Array:
 
 
 func status(game) -> String:
-	if game.corridor.active:
+	if game.corridor.active and not Thumbs.in_yard(game):
 		var at: Vector3 = game.car.position if game.car.driving else game.player.position
 		return "San Antonio  %.1f km" % ((game.corridor.position.z-at.z)/1000.0)
 	return ""

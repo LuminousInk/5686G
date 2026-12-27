@@ -104,7 +104,7 @@ func spawn_enemy(id: String, at: Vector3, mesh_path := "") -> CharacterBody3D:
 func spawn_car() -> void:
 	if not car.driving:
 		car.position = car.HOME
-		car.rotation = Vector3.ZERO
+		car.rotation = Vector3(0,car.HOME_YAW,0)
 		car.linear_velocity = Vector3.ZERO
 		car.angular_velocity = Vector3.ZERO
 

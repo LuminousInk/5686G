@@ -63,7 +63,9 @@ static func decode(text: String) -> Dictionary:
 		state.vehicle = null
 	if state is Dictionary and not state.has("wires"):
 		state.wires = []
-	if not exact(state,["wires","vehicle","armory","progress","junk","pose","rounds","ap","looted","history","flags","merchant","dummy_hp"]):
+	if state is Dictionary and not state.has("stock"):
+		state.stock = {}
+	if not exact(state,["wires","stock","vehicle","armory","progress","junk","pose","rounds","ap","looted","history","flags","merchant","dummy_hp"]):
 		return {}
 	if not state.pose is Array or state.pose.size()!=5:
 		return {}
@@ -84,14 +86,67 @@ static func decode(text: String) -> Dictionary:
 			return {}
 	if not state.history is Array or not state.flags is Dictionary or not doc.buildings is Array:
 		return {}
+	return doc if buildings(doc) and stores(state.stock) else {}
+
+
+static func number(value, minimum, maximum) -> bool:
+	return (value is float or value is int) and is_finite(value) and value>=minimum and value<=maximum
+
+
+# Pieces in metres. Rows on the older one-metre grid, and wires between grid points, become the same shape.
+static func buildings(doc: Dictionary) -> bool:
+	if doc.buildings.size()>1000:
+		return false
 	var seen := {}
-	for row in doc.buildings:
-		if not exact(row,["instance_id","building_id","grid_x","grid_y","rotation_quarters","hp"]):
-			return {}
-		if not integer(row.grid_x,0,63) or not integer(row.grid_y,0,63) or not integer(row.rotation_quarters,0,0):
-			return {}
-		var key := "piece_%d_%d" % [row.grid_x,row.grid_y]
-		if not row.instance_id is String or row.instance_id!=key or seen.has(key) or not integer(row.hp,1,1000):
-			return {}
-		seen[key] = true
-	return doc
+	var places := {}
+	for i in doc.buildings.size():
+		var row = doc.buildings[i]
+		if exact(row,["instance_id","building_id","grid_x","grid_y","rotation_quarters","hp"]):
+			if not integer(row.grid_x,0,63) or not integer(row.grid_y,0,63) or not integer(row.rotation_quarters,0,0):
+				return false
+			if not row.instance_id is String or row.instance_id!="piece_%d_%d" % [row.grid_x,row.grid_y]:
+				return false
+			row = {"instance_id":row.instance_id,"building_id":row.building_id,"x":row.grid_x-32,"y":0,"z":row.grid_y-32,"turn":0.0,"hp":row.hp}
+			doc.buildings[i] = row
+		elif not exact(row,["instance_id","building_id","x","y","z","turn","hp"]) or not row.instance_id is String or row.instance_id!="piece_%d" % i:
+			return false
+		if not row.building_id is String or not integer(row.hp,1,1000):
+			return false
+		if not number(row.x,-40,40) or not number(row.y,-1,20) or not number(row.z,-40,40) or not number(row.turn,0,359.999):
+			return false
+		var place := Vector3(row.x,row.y,row.z)
+		if seen.has(row.instance_id) or places.has(place):
+			return false
+		seen[row.instance_id] = true
+		places[place] = i
+	return wires(doc.runtime,places,doc.buildings.size())
+
+
+static func wires(state: Dictionary, places: Dictionary, count: int) -> bool:
+	if not state.wires is Array or state.wires.size()>1000:
+		return false
+	for i in state.wires.size():
+		var row = state.wires[i]
+		if not row is Array or row.size() not in [2,4]:
+			return false
+		for value in row:
+			if not integer(value,0 if row.size()==2 else -32,count-1 if row.size()==2 else 31):
+				return false
+		if row.size()==4:
+			row = [places.get(Vector3(row[0],0,row[1]),-1),places.get(Vector3(row[2],0,row[3]),-1)]
+		if -1 in row or row[0]==row[1]:
+			return false
+		state.wires[i] = [int(row[0]),int(row[1])]
+	return true
+
+
+static func stores(stock) -> bool:
+	if not stock is Dictionary or stock.size()>64:
+		return false
+	for id in stock:
+		if not stock[id] is Array or stock[id].is_empty() or stock[id].size()>500:
+			return false
+		for hp in stock[id]:
+			if not integer(hp,1,1000):
+				return false
+	return true

@@ -4,18 +4,18 @@ extends RefCounted
 static func run(game, check: Callable) -> void:
 	var car = game.car
 	var world = game.corridor
-	game.player.position = car.position+Vector3(1.6,-.52,0)
+	game.player.position = car.position+Vector3(1.6,.003,0)
 	var ok: bool = car.mounts.roof_mount=="heavy_mg" and car.enter_vehicle()
 	# Stage at the last straight inside the depot. Cross the seam on live wheel forces.
-	car.position = Vector3(51,.65,35)
+	car.position = Vector3(51,.03,35)
 	car.rotation = Vector3(0,PI/2,0)
 	car.linear_velocity = Vector3.ZERO
 	car.angular_velocity = Vector3.ZERO
 	car.drive(Vector2(0,1))
-	for i in 255:
+	for i in 345:
 		await game.get_tree().physics_frame
 	car.drive(Vector2.ZERO)
-	ok = ok and car.position.x>95 and absf(car.position.z-35)<2 and car.position.y>.25
+	ok = ok and car.position.x>95 and absf(car.position.z-35)<2 and car.position.y>-.02 and car.position.y<.3 and car.engine.gear>1 and car.hp==160
 	ok = ok and world.active and world.terrain is Terrain3D and world.roads[0] is RoadLane
 	var ridge = world.chunks[world.cell].get_node_or_null("Escarpments")
 	ok = ok and ridge is StaticBody3D and ridge.get_child(0).mesh.get_aabb().size.x>100

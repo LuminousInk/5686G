@@ -24,6 +24,9 @@ func setup(profile) -> void:
 	for axis in ["x","y"]:
 		for variable in ["V","v"]:
 			code = code.replace("dFd"+axis+"Coarse("+variable,"dFd"+axis+"("+variable)
+	# Vertices beyond the region map must not read outside the lookup arrays.
+	code = code.replace("_region_map[pos.y * _region_map_size + pos.x]","_region_map[clamp(pos.y * _region_map_size + pos.x, 0, 1023)]")
+	code = code.replace("_region_locations[layer_index]","_region_locations[max(layer_index, 0)]")
 	# Use terrain elevation for the alluvial lowlands, caliche and limestone bands.
 	var strata := """
 		vec2 pos = v_vertex.xz;

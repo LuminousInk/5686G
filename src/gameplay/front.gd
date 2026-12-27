@@ -175,7 +175,7 @@ func hint() -> String:
 	if defense.active:
 		return "Wave %d\nHostiles %d" % [defense.completed+1,defense.attackers.size()]
 	if defense.completed<defense.waves.size():
-		return "V) Start wave %d\nTab) Field Pad\nEsc) Menu" % (defense.completed+1)
+		return ("V) Start wave %d\n" % (defense.completed+1) if Thumbs.in_yard(game) else "")+"Tab) Field Pad\nEsc) Menu"
 	return "Esc) Menu"
 
 
@@ -219,13 +219,14 @@ func _physics_process(_delta: float) -> void:
 		fall()
 	if fighting and not defense.active and defense.completed==cleared+1:
 		var got: bool = game.bag.exchange(SUPPLIES)
-		game.notify("Wave %d clear   ·   %s" % [defense.completed,"+48 Ammo   +2 Food   +1 Water" if got else "Bag full"])
-		game.saves.save_game()
+		game.saves.checkpoint()
+		game.notify("Wave %d clear   ·   %s" % [defense.completed,("+48 Ammo   +2 Food   +1 Water" if got else "Bag full")+("   ·   Get out to save" if game.saves.owed else "")])
 		if defense.completed==defense.waves.size():
 			get_tree().create_timer(3,false).timeout.connect(show_state.bind("won"))
 	# Nobody should be stranded with an empty gun halfway through a wave.
 	if defense.active and game.rounds==0 and game.bag.count("ammo")==0 and game.bag.exchange({"ammo":12}):
 		game.notify("Last cells   ·   +12 Ammo")
+	game.saves.settle()
 	fighting = defense.active
 	cleared = defense.completed
 
@@ -272,27 +273,12 @@ func _draw() -> void:
 		return
 	var unit := clampf(size.y/720,.8,3)
 	draw_rect(Rect2(Vector2.ZERO,size),Color("1a0502c8") if state=="dead" else Color("0f0a03a8"))
-	var heads := {"title":"FALLOUT: LONE STAR","dead":"YOU DIED","won":"THE YARD HOLDS"}
-	var lines := []
-	match state:
-		"title":
-			lines = ["Fan-made beta. Hold the rail yard for five waves.","",
-				"WASD  Move      Mouse  Look      Shift  Sprint","Left click  Fire      Right click  Aim      R  Reload","V  Start a wave      E  Interact      Tab  Field Pad","",
-				"Enter) Start"]
-			if saved_game():
-				lines.append("C) Continue")
-		"dead": lines = ["Wave %d got through." % (game.yard.defense.completed+1),"","Enter) Try again"]
-		"won": lines = ["That is the end of the beta. Thanks for playing.","","Enter) Stay in the yard"]
-	lines.append("Q) Quit")
-	if touch and state=="title":
-		lines[2] = "Left thumb  Move      Right thumb  Look"
-		lines[3] = "Hold FIRE to shoot. Tap AIM for the sights."
-		lines[4] = "Tap WAVE when you are ready."
+	var lines: Array = FrontWords.lines(self)
 	var big := roundi(44*unit)
 	var text := roundi(20*unit)
 	var left := roundf(size.x*.12)
 	var y := roundf(size.y*.5-(lines.size()*30+40)*unit*.5)
-	HudArt.write(self,Vector2(left,y),heads[state],big)
+	HudArt.write(self,Vector2(left,y),FrontWords.HEADS[state],big)
 	HudArt.line(self,Rect2(left,y+16*unit,minf(620*unit,size.x*.76),2*unit))
 	y += 56*unit
 	for line: String in lines:

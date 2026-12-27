@@ -35,7 +35,7 @@ static func run(game, check: Callable) -> void:
 	await game.get_tree().physics_frame
 	check.call(saves.load_game() and before==saves.snapshot(),"second load identical")
 	await game.get_tree().physics_frame
-	check.call(game.yard.placed.size()==8 and game.yard.get_child_count()==10 and game.yard.placed[Vector3(14,0,2)].has_node("VisualRoot/YawPivot/PitchPivot"),"eight live structures after reload")
+	check.call(game.yard.placed.size()==8 and game.yard.get_child_count()==10 and game.yard.placed[Vector3(14,0,2)].get_meta("yaw").is_ancestor_of(game.yard.placed[Vector3(14,0,2)].get_meta("pitch")),"eight live structures after reload")
 	check.call(game.ticket.quest.flags.has("shared_schedule_promised") and game.ticket.pilot.visible and game.bag.count("caps")==17,"quest retained without second reward")
 	game.player.position = Vector3(-10,.003,-16)
 	game.player.camera.rotation.x = 0
@@ -56,3 +56,36 @@ static func run(game, check: Callable) -> void:
 	check.call(defense.completed==2 and defense.shots-shots==9 and game.hp==93,"restored turret defeats raider wave")
 	if path.is_empty():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(saves.slot))
+
+
+static func settlement(game, check: Callable) -> void:
+	var yard = game.yard
+	yard.edit.shelve("wall",77)
+	var before: Dictionary = game.saves.snapshot()
+	var text := JSON.stringify(before,"",true,true)
+	var ok: bool = game.saves.restore(text)
+	check.call(ok and before==game.saves.snapshot() and yard.edit.stock.wall==[77],"heights, turns, wires and stock survive a load")
+	var hostile := 0
+	var edits := [
+		func(d): d.buildings[0].x = 1e30, func(d): d.buildings[0].y = "up", func(d): d.buildings[0].turn = -5,
+		func(d): d.buildings[0].building_id = "palace", func(d): d.buildings[0].hp = 100000, func(d): d.buildings[0].erase("z"),
+		func(d): d.buildings[0] = null, func(d): d.buildings = {}, func(d): d.runtime.wires = [[0,999]], func(d): d.runtime.wires = [[0]],
+		func(d): d.runtime.wires = [["a","b"]], func(d): d.runtime.wires = [[1.5,2]], func(d): d.runtime.wires = [null], func(d): d.runtime.stock = {"wall":[-1]},
+		func(d): d.runtime.stock = {"palace":[5]}, func(d): d.runtime.stock = {"wall":"x"}, func(d): d.runtime.stock = [], func(d): d.buildings[1] = d.buildings[0]]
+	for change in edits:
+		var doc: Dictionary = JSON.parse_string(text)
+		change.call(doc)
+		if game.saves.restore(JSON.stringify(doc)) or before!=game.saves.snapshot():
+			hostile += 1
+			print("ACCEPTED ",edits.find(change))
+	check.call(hostile==0,"hostile settlement data is refused and changes nothing")
+	# A save from before free placement, with a barricade standing where the yard now has a locker.
+	var old: Dictionary = JSON.parse_string(text)
+	old.runtime.erase("stock")
+	old.buildings = []
+	for row in [["generator",43,37],["auto_turret",46,34],["light",42,37],["barricade",22,14]]:
+		old.buildings.append({"instance_id":"piece_%d_%d" % [row[1],row[2]],"building_id":row[0],"grid_x":row[1],"grid_y":row[2],"rotation_quarters":0,"hp":50})
+	old.runtime.wires = [[11,5,14,2],[11,5,10,5]]
+	ok = game.saves.restore(JSON.stringify(old))
+	check.call(ok and yard.placed.has(Vector3(11,0,5)) and yard.placed[Vector3(14,0,2)].get_meta("powered") and yard.grid.links.size()==2
+		and yard.placed.size()+yard.edit.stock.size()==4,"grid saves with integer wires still load")

@@ -1,0 +1,224 @@
+class_name BuildBar
+extends Control
+
+# Amber category bar for build mode: categories, a sliding row of pieces, and the facts of the chosen one.
+var yard
+var slide := 0.0
+var box := Rect2()
+var strip := Rect2()
+var tabs := []
+var from := Vector2.INF
+var pull := 0.0
+var icons := {}
+var facts: BuildFacts
+var column := Rect2()
+
+
+func setup(owner) -> void:
+	yard = owner
+	facts = BuildFacts.new(self)
+	name = "BuildBar"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	hide()
+
+
+func unit() -> float:
+	return clampf(size.y/720,.8,3) if size.x>760 else 1.0
+
+
+func _process(delta: float) -> void:
+	var game = yard.game
+	visible = yard.selected>=0 and game.modal.is_empty() and not get_tree().paused and game.pad.tab<0
+	if not visible:
+		return
+	place()
+	var list: Array = BuildBook.GROUPS[group()][1]
+	var goal := float(list.find(yard.hand.current()))
+	slide = goal if absf(goal-slide)>4 else lerpf(slide,goal,1-exp(-16*delta))
+	queue_redraw()
+
+
+func group() -> int:
+	return BuildBook.group_of(yard.hand.current())
+
+
+func cell() -> float:
+	return clampf(strip.size.x/3,100*unit(),140*unit()) if Front.touch else 104*unit()
+
+
+# Between the health readout and the right edge; above both on a narrow screen.
+# When the facts would be squeezed, the groups take the whole width and the facts sit under them.
+func place() -> void:
+	var u := unit()
+	var narrow := size.x<=760
+	var big := Front.touch and not narrow
+	var placing: bool = yard.hand.tool=="place"
+	var left := 14.0 if narrow else (52+256+34)*u
+	var wide := size.x-left-14 if narrow else minf((1180 if big else 1060)*u,size.x-left-40*u)
+	var share := 1.0 if narrow else .5 if big else .58
+	var stacked := not narrow and wide*(1-share)-26*u<(400 if big else 330)*u
+	if stacked:
+		share = .42
+	if not placing and not narrow:
+		wide = minf(wide,620*u)
+	var tall := (222 if narrow else (190 if placing else 140) if big else 176 if stacked and placing else 146)*u
+	box = Rect2(left,size.y-(346*u if narrow else tall+12*u),wide,tall)
+	var head := (56 if big else 24)*u
+	strip = Rect2(box.position+Vector2(0,head+6*u),Vector2(wide*share,(100 if big else 70)*u))
+	column = Rect2(box.position,Vector2(wide,box.size.y-20*u))
+	if narrow:
+		column = Rect2(Vector2(left,strip.end.y+2*u),Vector2(wide,box.end.y-strip.end.y-22*u))
+	elif placing:
+		var down := head+8*u if stacked else 0.0
+		column = Rect2(strip.end.x+26*u,box.position.y+down,box.end.x-strip.end.x-26*u,box.size.y-down)
+	tabs.clear()
+	if not placing and not narrow:
+		return
+	var x := left
+	for i in BuildBook.GROUPS.size():
+		var span := (wide if stacked else strip.size.x)/4 if big else BuildFacts.wide(title(i),lettering())
+		tabs.append(Rect2(x,box.position.y,span,head))
+		x += span+(0 if big else 14 if narrow else 30)*u
+
+
+static func title(i: int) -> String:
+	return BuildBook.GROUPS[i][0].to_upper()
+
+
+func lettering() -> int:
+	return roundi((20 if Front.touch and size.x>760 else 17)*unit())
+
+
+func _draw() -> void:
+	var u := unit()
+	var narrow := size.x<=760
+	draw_rect(box.grow(10*u),Color(.05,.035,.015,.74))
+	var here := group()
+	for i in tabs.size():
+		var tab: Rect2 = tabs[i]
+		HudArt.write(self,Vector2(tab.position.x,tab.end.y-(tab.size.y-lettering()*.72)*.5),title(i),lettering(),1.0 if i==here else .6)
+		if i==here:
+			HudArt.line(self,Rect2(tab.position.x,tab.end.y,BuildFacts.wide(title(i),lettering()),2*u))
+	if tabs:
+		pieces(u)
+	facts.draw(column)
+	# Settlement size, as fine ticks along the foot of the bar.
+	var used: int = yard.placed.size()
+	var share := float(used)/BuildBook.LIMIT
+	var points := roundi(BuildFacts.type()[2]*u)
+	var text := "SIZE %d/%d" % [used,BuildBook.LIMIT]
+	var foot := Rect2(strip.position.x,box.end.y-9*u,maxf(40*u,minf(strip.size.x-BuildFacts.wide(text,points)-16*u,420*u)),6*u)
+	draw_rect(foot,Color(HudArt.INK,.22))
+	draw_rect(Rect2(foot.position,Vector2(foot.size.x*minf(1,share),foot.size.y)),HudArt.ALARM if share>=1 else HudArt.INK)
+	HudArt.write(self,foot.position+Vector2(foot.size.x+8*u,8*u),text,points,.85)
+
+
+func pieces(u: float) -> void:
+	var list: Array = BuildBook.GROUPS[group()][1]
+	var wide := cell()
+	var small := roundi(BuildFacts.type()[2]*u)
+	var art := strip.size.y-(28 if Front.touch else 18)*u
+	var middle := strip.get_center().x
+	var idle: bool = yard.hand.tool!="place"
+	for i in list.size():
+		var x := middle+(i-slide)*wide+pull
+		var fade := 1-smoothstep(strip.size.x*.36,strip.size.x*.5,absf(x-middle))
+		if fade<=.02:
+			continue
+		var chosen: bool = list[i]==yard.hand.current()
+		var ink := (1.0 if chosen else .72)*fade*(.45 if idle else 1.0)
+		picture(list[i],Vector2(x,strip.position.y+art*.5),art,ink)
+		var short: Dictionary = missing(list[i])
+		var kept: int = yard.edit.stock.get(list[i],[]).size()
+		if kept:
+			HudArt.write(self,Vector2(x+art*.4,strip.position.y+18*u),"x%d" % kept,small,ink)
+		# A name only shows whole, never hanging off the panel.
+		if absf(x-middle)>(strip.size.x-wide)*.5+wide*.12:
+			continue
+		var label: String = yard.specs[list[i]].name
+		HudArt.write(self,Vector2(x-wide*.5,strip.end.y-3*u),label,roundi(small*minf(1,(wide-4*u)/BuildFacts.wide(label,small))),ink*(.55 if short and not kept else 1.0),wide,HORIZONTAL_ALIGNMENT_CENTER)
+		if chosen and not idle:
+			for way in [-1,1]:
+				HudArt.line(self,Rect2(x+way*(wide*.5-3*u)-u,strip.position.y+8*u,2*u,strip.size.y-10*u),fade)
+
+
+# The traced icon when the local art is there, otherwise the plain glyph below.
+func picture(id: String, middle: Vector2, wide: float, fade: float) -> void:
+	if not icons.has(id):
+		var path := "res://archive/build/icons/%s.png" % id
+		icons[id] = load(path) if ResourceLoader.exists(path,"Texture2D") else null
+	if icons[id]:
+		draw_texture_rect(icons[id],Rect2(middle-Vector2.ONE*wide*.5,Vector2.ONE*wide),false,Color(1,1,1,fade))
+	else:
+		glyph(id,middle+Vector2(0,wide*.38),wide*.78,fade)
+
+
+# Drawn from the piece's own boxes, seen slightly from above, so every icon matches its model.
+func glyph(id: String, foot: Vector2, tall: float, fade: float) -> void:
+	var span: Vector3 = BuildBook.SIZE[id]
+	var k := tall/maxf(maxf(span.y+span.z*.3,span.x+span.z*.35),1.3)
+	var start := foot-Vector2(span.z*.35*.5*k,0)
+	if id=="gate_door":
+		start.x -= span.x*.5*k
+	for part in BuildBook.parts(id):
+		var c: Vector3 = part[0]
+		var h: Vector3 = part[1]*.5
+		var at := func(x: float,y: float,z: float) -> Vector2: return start+Vector2(c.x+x*h.x-(c.z+z*h.z)*.35,-(c.y+y*h.y)+(c.z+z*h.z)*.3)*k
+		var front := PackedVector2Array([at.call(-1,-1,1),at.call(1,-1,1),at.call(1,1,1),at.call(-1,1,1)])
+		var over := PackedVector2Array([at.call(-1,1,1),at.call(1,1,1),at.call(1,1,-1),at.call(-1,1,-1)])
+		var side := PackedVector2Array([at.call(1,-1,1),at.call(1,-1,-1),at.call(1,1,-1),at.call(1,1,1)])
+		for face in [[front,.34],[over,.75],[side,.18]]:
+			var points: PackedVector2Array = face[0]
+			if absf((points[2]-points[0]).cross(points[3]-points[1]))>1:
+				draw_colored_polygon(points,Color(HudArt.INK,face[1]*fade))
+			points.append(points[0])
+			draw_polyline(points,Color(HudArt.INK,.8*fade),maxf(1,1.1*unit()))
+
+
+func missing(id: String) -> Dictionary:
+	var short := {}
+	for key in yard.specs[id].cost:
+		if yard.game.bag.count(key)<yard.specs[id].cost[key]:
+			short[key] = true
+	return short
+
+
+# Fingers. Returns true when the bar takes the touch.
+func press(at: Vector2) -> bool:
+	if not visible or not box.grow(12*unit()).has_point(at):
+		return false
+	from = at
+	return true
+
+
+func drag(by: Vector2) -> void:
+	pull += by.x
+	if not tabs:
+		return
+	var wide := cell()
+	while absf(pull)>wide*.55:
+		var way := -int(signf(pull))
+		var list: Array = BuildBook.GROUPS[group()][1]
+		var next := list.find(yard.hand.current())+way
+		if next<0 or next>=list.size():
+			pull = signf(pull)*wide*.55
+			return
+		pull += way*wide
+		slide += way
+		yard.hand.choose(list[next])
+
+
+func lift(at: Vector2) -> void:
+	var u := unit()
+	if from.distance_to(at)<14*u:
+		for i in tabs.size():
+			if tabs[i].grow_individual(0 if Front.touch else 8*u,14*u,0 if Front.touch else 8*u,10*u if Front.touch else 4*u).has_point(at):
+				yard.hand.choose(BuildBook.GROUPS[i][1][0])
+		if tabs and strip.has_point(at):
+			var list: Array = BuildBook.GROUPS[group()][1]
+			var i := roundi((at.x-strip.get_center().x)/cell()+slide)
+			if i>=0 and i<list.size():
+				yard.hand.choose(list[i])
+	from = Vector2.INF
+	pull = 0

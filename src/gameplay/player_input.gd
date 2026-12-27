@@ -52,10 +52,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	if game.car.driving and not event.is_action_pressed("ui_cancel"):
 		if get_tree().paused:
 			return
-		if event is InputEventKey and event.pressed and not event.echo:
+		if event is InputEventMouseMotion:
+			game.car.look(event.screen_relative*SENSITIVITY*(game.front.feel if game.front else 1.0))
+		elif event is InputEventKey and event.pressed and not event.echo:
 			match event.physical_keycode:
 				KEY_E: game.car.exit_vehicle()
 				KEY_C: game.car.toggle_camera()
+				KEY_F: game.car.body.light(not game.car.body.lit)
+				KEY_F5: game.notify("Get out to save")
+				KEY_F9: game.notify("Get out to load")
+		return
+	var building: bool = game.yard.selected>=0 and not get_tree().paused and not game.modal and game.pad.tab<0 and not game.overview.visible and not game.armory.active
+	if building and event.is_action_pressed("ui_cancel"):
+		game.yard.hand.back()
+		return
+	if building and game.yard.hand.input(event):
 		return
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT:
 		game.armory.aiming = event.pressed and game.armory.can_aim()
@@ -76,10 +87,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if event.physical_keycode == KEY_M:
 				game.overview.toggle()
 			elif event.physical_keycode == KEY_V:
-				game.yard.defense.start_wave()
-		return
-	if not get_tree().paused and game.yard.selected >= 0 and event.is_action_pressed("ui_cancel"):
-		game.yard.select(-1)
+				call_wave()
 		return
 	if game.pad.tab >= 0:
 		if event is InputEventKey and event.pressed and not event.echo:
@@ -95,11 +103,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		player.set_paused(not get_tree().paused)
 	elif not get_tree().paused:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			if game.yard.selected >= 0:
-				game.yard.preview(true)
-			else:
-				trigger = EARLY_TICKS
-				pull_trigger()
+			trigger = EARLY_TICKS
+			pull_trigger()
 		elif event is InputEventMouseMotion:
 			player.look(event.screen_relative * SENSITIVITY * (game.front.feel if game.front else 1.0))
 		elif event is InputEventKey and event.physical_keycode == KEY_SPACE and event.pressed and not event.echo:
@@ -111,11 +116,9 @@ func _unhandled_input(event: InputEvent) -> void:
 						game.car.bay.open("trunk")
 				KEY_TAB: game.pad.open(0)
 				KEY_M: game.overview.toggle()
-				KEY_B: game.yard.select(0 if game.yard.selected < 0 else -1)
+				KEY_B: game.yard.select(game.yard.last if game.yard.selected < 0 else -1)
 				KEY_1,KEY_2,KEY_3,KEY_4,KEY_5:
-					if game.yard.selected >= 0:
-						game.yard.select(event.physical_keycode-KEY_1)
-					elif game.armory.equip(event.physical_keycode-KEY_1):
+					if game.armory.equip(event.physical_keycode-KEY_1):
 						var hint: String = "Equipped"
 						if game.rounds == 0:
 							hint = "R  Reload" if game.bag.count(game.weapon.ammo_id)>0 else "No reserve ammo"
@@ -129,9 +132,11 @@ func _unhandled_input(event: InputEvent) -> void:
 					else:
 						game.notify("No valid save")
 				KEY_Y: game.yard.grid.wire_action()
-				KEY_V: game.yard.defense.start_wave()
+				KEY_V: call_wave()
 				KEY_R: game.reload_weapon()
-				KEY_E: game.interact()
+				KEY_E:
+					if not game.yard.use():
+						game.interact()
 				KEY_H: game.heal()
 				KEY_F: player.get_parent().lighting.toggle_headlamp()
 				KEY_G: player.get_parent().lighting.cycle()
@@ -170,13 +175,25 @@ func _physics_process(_delta: float) -> void:
 		int(Input.is_physical_key_pressed(KEY_D)) - int(Input.is_physical_key_pressed(KEY_A)),
 		int(Input.is_physical_key_pressed(KEY_S)) - int(Input.is_physical_key_pressed(KEY_W))
 	)
-	if thumbs:
+	if thumbs and not game.car.driving:
 		axis = (axis+thumbs.axis).limit_length()
 	if game.car.driving:
-		game.car.drive(Vector2(-axis.x,-axis.y))
+		var pedals := Vector2(-axis.x,-axis.y)
+		var hand := Input.is_physical_key_pressed(KEY_SPACE)
+		if thumbs:
+			pedals += thumbs.pedals()
+			hand = hand or thumbs.held.values().has("hand")
+		game.car.drive(pedals,hand)
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or (thumbs and thumbs.fire):
 			game.car.fire_vehicle_weapon("roof_mount")
-		if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or (thumbs and thumbs.aim):
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or (thumbs and thumbs.fire):
 			game.car.fire_vehicle_weapon("hood_mount")
 	else:
 		player.move(axis,Input.is_key_pressed(KEY_SHIFT) or (thumbs and thumbs.sprint))
+
+
+func call_wave() -> void:
+	if Thumbs.in_yard(game):
+		game.yard.defense.start_wave()
+	else:
+		game.notify("Go back to the yard to start a wave")

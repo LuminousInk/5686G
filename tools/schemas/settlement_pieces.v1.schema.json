@@ -22,8 +22,10 @@
           },
           "category": {
             "enum": [
+              "structure",
               "defense",
-              "utility"
+              "power",
+              "comfort"
             ]
           },
           "grid_cells": {
@@ -111,6 +113,11 @@
           "mesh_path": {
             "type": "string",
             "pattern": "^res://.+\\.(glb|gltf|tscn)$"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
           }
         },
         "required": [

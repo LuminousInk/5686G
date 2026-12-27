@@ -30,7 +30,7 @@ Edit the yard plan in `content/zones/roundhouse_greybox.json`. Each route uses a
 | Scrap collected kits, eat, drink in Field Pad | X, H, J |
 | Talk, loot, read the tag or inspect the exit | Aim and press E |
 | Choose a reply or review a trade | Number keys, repeat the same number to confirm a trade. Escape closes the conversation. |
-| Toggle build mode | B, then 1 barricade, 2 wall, 3 turret, 4 generator or 5 light. Aim at level ground and click. Escape cancels. |
+| Toggle build mode | B or the BUILD button. See [Building](#building). |
 | Toggle the live overhead defense map | M |
 | Launch the next attack from three sides | V |
 | Save between attacks or load | F5 or F9 |
@@ -39,7 +39,7 @@ The practice target is east of spawn at (4, 12) in X/Z metres. Ticket stands to 
 
 ### Defending the yard
 
-Press M for the live map. Red arrows mark approaches, amber boxes mark clear firing lanes and turquoise crosses suggest turret locations. The attack continues while the map is open. Press V from either view to launch the next wave.
+Press M for the live map. Red arrows mark approaches, amber boxes mark clear firing lanes and turquoise crosses suggest turret locations. The attack continues while the map is open. Press V from either view to launch the next wave. Waves start only within 48 m of the turntable.
 
 | Approach | Cover and sightlines | Suggested turret (X, Z) |
 | --- | --- | --- |
@@ -47,9 +47,29 @@ Press M for the live map. Red arrows mark approaches, amber boxes mark clear fir
 | West water tower | Short service spurs lead past stacked containers and the water tower siding. | (−14, 2) |
 | South crossing | Enemies cross the main through a gap in the container stacks, then approach the turntable. | (−2, 15) |
 
-Use Y on a generator, then Y on a turret or light within 14 metres. A generator supplies six units. Turrets require three and lights one. Y on a wired consumer disconnects it. Older saves need new wiring. Keep the turquoise positions clear of barricades that block their firing lines. Enemies attack structures placed directly in their path. The HUD shows how many enemies remain in each lane.
+Use Y on a generator, then Y on a turret or light within 14 metres. A generator supplies six units. Turrets require three and lights one. Y on a wired consumer disconnects it. Pylons carry a line further. Keep the turquoise positions clear of barricades that block their firing lines. Enemies walk around walls and through open doorways once they leave their lane, and break through whatever blocks the way. The HUD shows how many enemies remain in each lane.
 
-Saves use `user://roundhouse.v1.json`. Grid indices are signed metre coordinates offset by 32. The runtime requires the optional v1 gameplay block. Older catalog fixtures are still valid data examples. Saves replace the world after validation and reapply quest history to a temporary inventory. The manifest currently contains unresolved SFX slots, so gameplay is silent.
+Saves use `user://roundhouse.v1.json`. Buildings are stored in metres with a turn in degrees, and wires name buildings by their order. Older saves with grid indices (signed metres offset by 32) and integer wires still load. A piece the yard no longer has room for shifts a little or goes into the workshop stock. The runtime requires the optional v1 gameplay block. Older catalog fixtures are still valid data examples. Saves replace the world after validation and reapply quest history to a temporary inventory. The manifest currently contains unresolved SFX slots, so gameplay is silent.
+
+### Building
+
+| Action | Keyboard and mouse | Touch |
+| --- | --- | --- |
+| Choose a category or piece | 1 to 4, wheel or arrow keys | Tap or swipe the bar |
+| Place, or do what the tool does | Click | The large button |
+| Turn | Q and E, or Shift and wheel | TURN L and TURN R |
+| Hold the piece nearer or further | Ctrl and wheel, Page Up and Page Down | NEAR and FAR |
+| Switch between snapping and free placement | T | FREE or SNAP |
+| Edit placed pieces | Right click or 5, then click to move, C store, X scrap, F repair | EDIT |
+| Wire | Y | WIRE |
+| Undo, up to eight steps | Z | UNDO |
+| Leave a tool, then build mode | Escape | BACK, DONE |
+
+One module is 2 m wide. Floors, walls, roofs, stairs, fences and doors offer each other sockets. Free pieces turn in steps of 15 degrees. A piece stands when a chain of touching structure reaches the ground, and loose items need the ground or a deck under them. Whatever loses its footing goes into the workshop stock, which is free to place again. Scrap returns half the price, less for damage. A settlement holds 120 pieces. E opens doors and rests in a bed once between waves. A powered water pump adds two water for every wave held.
+
+Models load from `src/archive/build/<id>.gltf`. Plain boxes of the same size stand in when they are missing. Sizes and sockets live in `src/gameplay/build_book.gd`, prices in `content/buildings/settlement_pieces.json`. On the phone renderer walls, roofs and foundations swap to `<id>_far.gltf` past 18 m and cast their shadow from it. Plain walls take turns at three patchworks by position. `tools/asset-pipeline/build_scrap_kit.py` builds all of them.
+
+Undo is cleared as soon as an attacker damages a piece, and refuses while something stands where a piece would return. A wave won at the wheel is saved when the driver gets out.
 
 ## Phase 2A
 
@@ -147,13 +167,17 @@ SpatialAudio3D (2709774) uses the optional local gunshot and reload WAVs. Limbo 
 
 ### Motor pool
 
-The orange Vehicle Bay terminal at (15.5, 15) sits beside the buggy. Park within six metres, face the terminal, press E and browse mounts with the arrow keys. Enter installs the selected part and X clears that slot. Replacing a part consumes the displayed recipe. The heavy MG, rapid turret and rocket pod use the roof. The twin guns and harpoon use the hood. All guns are driver-fired and use shared ammunition. The ram and welded plates are passive.
+The orange Vehicle Bay terminal at (15.5, 15) sits beside the truck, a 2.2 tonne armoured pickup. Park within seven metres, face the terminal, press E and browse mounts with the arrow keys. Enter installs the selected part and X clears that slot. Replacing a part consumes the displayed recipe. The heavy MG, rapid turret and rocket pod use the roof. The twin guns and harpoon use the hood. All guns are driver-fired and use shared ammunition. The ram and welded plates are passive.
 
-Face the vehicle and press E to drive. Use WASD, release the throttle to brake, C to change view, and the left and right mouse buttons to fire. Slow to 3 m/s or less and press E to step out. Near the parked buggy press T for the trunk, use the arrows to select a stack, F to store one and G to take one. R repairs up to 45 hull for two metal and one rubber. Exit before saving.
+Face the truck and press E to drive. W is the throttle, S brakes and then reverses, A and D steer, Space is the handbrake. The mouse looks around and the roof gun follows it within its arc, C changes view, F switches the lamps and the left and right mouse buttons fire. The truck coasts when you lift off and holds itself once it is nearly still. Slow to 3 m/s or less and press E to step out. An overturned truck rights itself after a second. During a wave hostiles attack the truck you sit in, and a wrecked hull no longer protects you. Near the parked truck press T for the trunk, use the arrows to select a stack, F to store one and G to take one. R repairs up to 45 hull for two metal and one rubber. Exit before saving.
+
+On a phone the left stick steers, and GAS, BRAKE (REV once stopped), HAND and FIRE sit under the right thumb. Pushing the stick far up or down also drives, so the right thumb is free to drag the view and the gun.
+
+Handling numbers live in `content/vehicles/truck.json`. `truck_chassis.gd` runs the body and driver aids, `truck_wheel.gd` the suspension and tyres, `truck_engine.gd` the torque curve and gears. The optional local model is `src/archive/vehicle/truck.gltf` with Body and Wheel nodes; boxes of the same size stand in without it.
 
 ### Powered yard capture
 
-Run `bash tools/render_qa.sh power_bay` to inspect a wired gun, lamp, generator and roof-mounted buggy together. Ralane/godot4-catenary is vendored at a4ec700 with one lifecycle fix in catenary.gd to attach meshes synchronously when configured off-tree.
+Run `bash tools/render_qa.sh power_bay` to inspect a wired gun, lamp, generator and roof-mounted truck together. Ralane/godot4-catenary is vendored at a4ec700 with one lifecycle fix in catenary.gd to attach meshes synchronously when configured off-tree.
 
 ### Leaving Temple
 
@@ -170,7 +194,7 @@ From the Vehicle Bay, head south across the tracks, then turn east between the d
 | 9.30 km | Waco scrapyard and parched Brazos crossing |
 | 14 km | Dallas skyline |
 
-Press **N** to open the [regional atlas](docs/TEXAS.md) on foot or in the buggy. Scroll to zoom, drag to pan and hover for names. Press Home to fit.
+Press **N** to open the [regional atlas](docs/TEXAS.md) on foot or in the truck. Scroll to zoom, drag to pan and hover for names. Press Home to fit.
 
 The 1:29 corridor is a five-kilometre-wide greybox. Locations represent gameplay distances. The route, fork and streaming stations live in `content/zones/i35_corridor.json`. Road Generator RoadLane splines drive the custom pavement and collision strips. Terrain3D streams 256 × 256 regions sampled every eight metres, with dry washes and three remnant pools. Roads and tracks follow the exaggerated relief without deforming it. Up to five 500 m chunks hold roads, landmarks and instanced scrub and rocks. ProtonScatter path masks exclude roads and tracks. Sky3D runs outside the yard and the original lighting returns inside the yard.
 

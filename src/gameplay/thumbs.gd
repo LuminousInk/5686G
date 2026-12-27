@@ -111,32 +111,33 @@ func lay() -> void:
 	pads.clear()
 	match mode:
 		"walk":
-			var act: String = game.focus()
+			var act: String = game.yard.focus() if game.yard.focus() else game.focus()
 			pad("fire","FIRE",165,265,66)
 			pad("aim","AIM",315,215,46)
 			pad("R","LOAD",325,325,40)
 			pad("Space","JUMP",70,390,40)
 			if act:
-				pad("E","TALK" if act.begins_with("Talk") else "TAKE" if act.begins_with("Collect") or act.begins_with("Loot") else "DRIVE" if act.begins_with("Drive") else "USE",230,405,46)
+				pad("E","TALK" if act.begins_with("Talk") else "TAKE" if act.begins_with("Collect") or act.begins_with("Loot") else "DRIVE" if act.begins_with("Drive") else act.get_slice(" ",0).to_upper() if game.yard.focus() else "USE",230,405,46)
 			if act.begins_with("Drive"):
 				pad("T","TRUNK",340,430,40)
 			pad("Escape","MENU",70,-62,38)
 			pad("Tab","PAD",165,-62,38)
+			pad("B","BUILD",260,-62,38)
 			if game.hp<game.progress.max_hp() and game.bag.count("food")>0:
-				pad("H","EAT",260,-62,38)
-			if not game.yard.defense.active and game.yard.defense.completed<game.yard.defense.waves.size():
+				pad("H","EAT",355,-62,38)
+			if in_yard(game) and not game.yard.defense.active and game.yard.defense.completed<game.yard.defense.waves.size():
 				pad("V","WAVE %d" % (game.yard.defense.completed+1),-1,-70,50)
 		"build":
-			pad("place","PLACE",165,265,66)
-			pad("next","NEXT",315,215,46)
-			pad("Y","WIRE",325,325,40)
-			pad("B","DONE",70,390,40)
+			preload("res://gameplay/build_pads.gd").lay(self)
 		"drive":
-			pad("fire","ROOF",165,265,60)
-			pad("aim","HOOD",310,215,46)
-			pad("E","EXIT",70,390,40)
-			pad("C","VIEW",325,325,40)
-			pad("Escape","MENU",70,-62,38)
+			pad("gas","GAS",140,205,72)
+			pad("brake","BRAKE" if game.car.pace()>.8 else "REV",305,182,54)
+			pad("hand","HAND",430,170,42)
+			if game.car.guns.armed():
+				pad("fire","FIRE",118,350,52)
+			pad("E","EXIT",70,-62,38)
+			pad("C","VIEW",165,-62,38)
+			pad("Escape","MENU",260,-62,38)
 		"map":
 			pad("Escape","CLOSE",70,-62,44)
 		"pad":
@@ -148,6 +149,13 @@ func lay() -> void:
 			pass
 		_:
 			pad("Escape","BACK" if mode!="pause" else "RESUME",70,-62,44)
+
+
+# Steering on the stick, pedals on the right. Pushing the stick far up or down also drives, which frees a thumb to aim.
+func pedals() -> Vector2:
+	var down := held.values()
+	var push := -signf(axis.y)*smoothstep(.55,.92,absf(axis.y))
+	return Vector2(-axis.x,clampf(int(down.has("gas"))-int(down.has("brake"))+push,-1,1))
 
 
 func _draw() -> void:
@@ -188,7 +196,7 @@ func _input(event: InputEvent) -> void:
 		if event.pressed and not event.canceled:
 			press(event.index,event.position)
 		else:
-			lift(event.index)
+			lift(event.index,event.position)
 	elif event is InputEventScreenDrag:
 		get_viewport().set_input_as_handled()
 		drag(event.index,event.position,event.relative)
@@ -204,13 +212,15 @@ func press(finger: int, at: Vector2) -> void:
 					fire = true
 					hold = 0
 				"aim": aim = not aim if mode=="walk" else true
-				"place": click(at)
-				"next": game.yard.select(posmod(game.yard.selected+1,5))
+				"act": click(at)
+				"gas","brake","hand": pass
 				_: key(OS.find_keycode_from_string(item.id))
 			if item.id=="aim" and not aim:
 				game.armory.aiming = false
 			return
-	if mode not in ["walk","build","drive"]:
+	if mode=="build" and game.yard.bar.press(at):
+		held[finger] = "bar"
+	elif mode not in ["walk","build","drive"]:
 		click(at)
 	elif at.x<size.x*.42 and stick<0:
 		stick = finger
@@ -219,11 +229,11 @@ func press(finger: int, at: Vector2) -> void:
 		gaze = finger
 
 
-func lift(finger: int) -> void:
+func lift(finger: int, at := Vector2.INF) -> void:
+	if held.get(finger,"")=="bar":
+		game.yard.bar.lift(at)
 	if held.get(finger,"")=="fire":
 		fire = false
-	if held.get(finger,"")=="aim" and mode=="drive":
-		aim = false
 	held.erase(finger)
 	if finger==stick:
 		stick = -1
@@ -241,12 +251,21 @@ func drag(finger: int, at: Vector2, by: Vector2) -> void:
 		# The ring follows a thumb that wanders, so turning back is immediate.
 		if pull.length()>1.7:
 			root = at-pull.limit_length(1.7)*(78*size.y/720)
-	elif finger==gaze or held.get(finger,"")=="fire":
-		if mode in ["walk","build"]:
+	elif held.get(finger,"")=="bar":
+		game.yard.bar.drag(by)
+	elif finger==gaze or held.get(finger,"") in ["fire","act"]:
+		if mode=="drive":
+			game.car.look(by*(2.2/size.y*front.feel))
+		elif mode in ["walk","build"]:
 			var rate: float = 2.5/size.y*front.feel*(.5 if aim else 1.0)
 			if game.targets.has(game.aim(40)):
 				rate *= .6
 			game.player.look(by*rate)
+
+
+# Assaults are called from the yard, not from down the highway.
+static func in_yard(game) -> bool:
+	return Vector2(game.player.position.x,game.player.position.z).length()<48
 
 
 # Touch players have no keys to be told about.
@@ -255,4 +274,4 @@ static func plain(text: String) -> String:
 		return text
 	if not keys:
 		keys = RegEx.create_from_string("\\b[A-Za-z0-9]+\\) |\\b[A-Z]  (?=[A-Z])")
-	return keys.sub(text,"",true).replace("Click to place","Clear to build")
+	return keys.sub(text,"",true).replace("Click to place","Clear to build").replace("Click to set down","Clear to set down")

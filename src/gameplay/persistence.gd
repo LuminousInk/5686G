@@ -5,6 +5,7 @@ const OLD_SLOT := "user://roundhouse.v1.json"
 const TEMPLE_SLOT := "user://temple.v1.json"
 const RELIEF_SLOT := "user://relief.v1.json"
 var slot := RELIEF_SLOT
+var owed := false
 
 
 func _init(session) -> void:
@@ -17,10 +18,8 @@ func snapshot() -> Dictionary:
 	var yard = game.yard
 	for point in yard.placed:
 		var body: StaticBody3D = yard.placed[point]
-		var x := int(point.x)+32
-		var y := int(point.z)+32
-		rows.append({"instance_id":"piece_%d_%d" % [x,y],"building_id":body.get_meta("piece"),
-			"grid_x":x,"grid_y":y,"rotation_quarters":0,"hp":body.get_meta("hp")})
+		rows.append({"instance_id":"piece_%d" % rows.size(),"building_id":body.get_meta("piece"),
+			"x":point.x,"y":point.y,"z":point.z,"turn":body.get_meta("turn"),"hp":body.get_meta("hp")})
 	var quest = game.ticket.quest
 	var dummy_hp := 0
 	if is_instance_valid(game.dummy) and game.targets.has(game.dummy):
@@ -37,7 +36,7 @@ func snapshot() -> Dictionary:
 		"wave_completed":yard.defense.completed,"buildings":rows,
 		"player":{"hp":game.hp,"equipped_weapon_id":game.weapon.id,"inventory":SaveManager.rows(game.bag)},
 		"runtime":{"pose":[at.x,at.y,at.z,p.rotation.y,p.camera.rotation.x],
-			"ap":game.ap,"vehicle":vehicle,"wires":yard.grid.snapshot(),"armory":game.armory.snapshot(),"progress":game.progress.snapshot(),"rounds":game.rounds,"dummy_hp":dummy_hp,"looted":game.looted.keys(),"junk":game.pad.junk.duplicate(),
+			"ap":game.ap,"vehicle":vehicle,"wires":yard.grid.snapshot(),"stock":yard.edit.stock.duplicate(true),"armory":game.armory.snapshot(),"progress":game.progress.snapshot(),"rounds":game.rounds,"dummy_hp":dummy_hp,"looted":game.looted.keys(),"junk":game.pad.junk.duplicate(),
 			"history":quest.history.duplicate(),"flags":quest.flags.duplicate(),"merchant":SaveManager.rows(game.ticket.merchant)}}
 
 
@@ -55,7 +54,20 @@ func save_game() -> bool:
 	file.flush()
 	var ok := file.get_error()==OK
 	file.close()
-	return ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(temp),ProjectSettings.globalize_path(slot))==OK
+	ok = ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(temp),ProjectSettings.globalize_path(slot))==OK
+	owed = owed and not ok
+	return ok
+
+
+# A wave won at the wheel cannot be saved there. Keep it owed and pay it once the driver is out.
+func checkpoint() -> void:
+	owed = not save_game() and game.car.driving
+
+
+func settle() -> void:
+	if owed and not game.car.driving and not game.yard.defense.active and game.hp>0:
+		game.notify("Progress saved" if save_game() else "Cannot save now")
+		owed = false
 
 
 func load_game() -> bool:
@@ -98,16 +110,15 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 	var defense = yard.defense
 	if doc.wave_completed>defense.waves.size():
 		return false
-	var sites := {}
 	for row in doc.buildings:
 		if not yard.specs.has(row.building_id) or row.hp>yard.specs[row.building_id].max_hp:
 			return false
-		var point := Vector3(row.grid_x-32,0,row.grid_y-32)
-		if yard.site(row.building_id,point,true)!="":
+	for id in state.stock:
+		if not yard.specs.has(id) or state.stock[id].max()>yard.specs[id].max_hp:
 			return false
-		sites[point] = row
-	if not yard.grid.valid(state.wires,sites):
+	if not yard.grid.valid(state.wires,doc.buildings):
 		return false
+	var spots: Array = yard.uses.fit(doc.buildings)
 	# Everything is validated before replacing live state.
 	game.ticket.close()
 	game.pad.tab = -1
@@ -157,6 +168,7 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 	p.jump_requested = false
 	p.move(Vector2.ZERO)
 	yard.select(-1)
+	owed = false
 	defense.active = false
 	defense.completed = int(doc.wave_completed)
 	defense.attackers.clear()
@@ -167,10 +179,5 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 	if state.dummy_hp>0:
 		game.dummy = game.spawn_enemy("raider",Vector3(4,0,12))
 		game.dummy.set_meta("hp",int(state.dummy_hp))
-	for point in yard.placed.keys():
-		yard.remove_piece(point)
-	for point in sites:
-		yard.construct(sites[point].building_id,point,int(sites[point].hp))
-	for row in state.wires:
-		yard.grid.connect_wire(Vector3(row[0],0,row[1]),Vector3(row[2],0,row[3]))
+	yard.uses.rebuild(doc.buildings,spots,state.wires,state.stock)
 	return true
