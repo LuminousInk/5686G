@@ -1,0 +1,22 @@
+{
+  "incremental_prior_R7_final4_to_final5": {
+    "src/gameplay/touch_controls.gd": {
+      "before": "1d324ed68e9f407976e150179dfbe83cea83ce82c188e832e25a22b71cf4bd31",
+      "after": "6b62a6f467e9f121946b39d0cbff91fb355f24c0847a88a3c8eca137250df365"
+    }
+  },
+  "consolidated_R6_to_final5": {
+    "src/gameplay/field_pad.gd": {
+      "before": "32e159e93c7207c578b3aa2f05dbeb432b13f429029bab577525e9b4774db174",
+      "after": "c8011f79c95b201e9277289ac6d366384cb7ea1b7d6f81150458779248650aee"
+    },
+    "src/gameplay/touch_controls.gd": {
+      "before": "fe6c1ad7cbc561498818ed7d89bb959628b8503c5c63dd6368c220b552e3c184",
+      "after": "6b62a6f467e9f121946b39d0cbff91fb355f24c0847a88a3c8eca137250df365"
+    },
+    "src/vehicles/vehicle_bay.gd": {
+      "before": "01b088b044d524fa9ab8053d1241c7bc5109a232eb5f5b5b45891757f95b99a6",
+      "after": "b76fc115bbfd3640cdba490778341f8b2f6aeb0f4efb6b8527a4714a899be766"
+    }
+  }
+}
