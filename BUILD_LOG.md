@@ -119,3 +119,8 @@
 - f69ca63. Registered a 2048 by 1024 CC0 panorama to the directional light and separated drifting sky layers, horizon dust and the existing storm cycle.
 - Godot 4.6 import and boot exited 0. Checked the Vulkan and OpenGL street views. Corrected the OpenGL cubemap shader scope during review.
 - Kept the base environment and the existing timing of weather and radiation. Existing exit warnings remain.
+
+## Streets on sloping lots
+- e79cfb1. Aligned expansion joints to parcel bearings, chipped the paving by exposure and added stairs with matched collision at named entries. A sideways ramp of steps fits the steep grain store.
+- Import and boot exited 0. Checked Dry Goods, the co-op and feed store in the Compatibility renderer. Found and guarded an unsupported local fog shader at Dealey.
+- City paving uses the existing survey and no extra sampler. The Metroplex keeps volume fog on Forward+ and distance fog on Compatibility. Usual exit warnings persist.
