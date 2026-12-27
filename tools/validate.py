@@ -1,4 +1,5 @@
 """Validate every content file, rejecting unknown categories and duplicate keys."""
+from hashlib import sha256
 import json
 import math
 import sys
@@ -70,6 +71,14 @@ for path in files:
         raise SystemExit(f"No schema for {relative}")
     zone = read(path)
     validator.validate(zone)
+    if relative.as_posix()=="audio/sfx_manifest.json" and zone["status"]=="SYNTHESIZED":
+        for cue in zone["assets"]:
+            wav = f"beta/sound/{cue['id']}.wav"
+            if cue["asset"]["local_path"]!="res://"+wav:
+                raise ValueError(f"Wrong project sound path for {cue['id']}")
+            payload = (ROOT / "src" / wav).read_bytes()
+            if payload[:4]!=b"RIFF" or payload[8:12]!=b"WAVE" or sha256(payload).hexdigest()!=cue["asset"]["sha256"]:
+                raise ValueError(f"Invalid synthesized sound or digest for {cue['id']}")
     if not roundhouse:
         print(f"PASS {relative}")
         continue

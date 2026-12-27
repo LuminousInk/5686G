@@ -31,6 +31,20 @@ var dragging := false
 var last := Vector3.INF
 var altitude := 0.
 var destination := ""
+var station := Vector3.INF
+
+
+static func has_sights() -> bool:
+	for view: Array in SIGHTS:
+		if Stock.available(view[2]):
+			return true
+	return false
+
+
+func mode_name() -> String:
+	if selected>=0 and destination==SIGHTS[selected][0]:
+		return "CLOSE-UP    /    %02d OF %02d"%[selected+1,SIGHTS.size()]
+	return "FREE FLIGHT"
 
 
 func setup(tour) -> void:
@@ -73,6 +87,7 @@ func map_input(event: InputEvent) -> void:
 
 
 func enter() -> void:
+	station = Vector3.INF
 	active = true
 	host.held = false
 	host.scrubbing = false
@@ -88,7 +103,7 @@ func handle(event: InputEvent) -> bool:
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_G:
-				if not Stock.ready():
+				if not has_sights():
 					return false
 				visit(-1 if event.shift_pressed else 1)
 				return true
@@ -110,6 +125,10 @@ func handle(event: InputEvent) -> bool:
 			KEY_R:
 				if not active:
 					return false
+				if station.is_finite():
+					compose(selected)
+					last = Vector3.INF
+					return true
 				camera.rotation = Vector3(-.31,0.,0.)
 				camera.fov = 57.
 				return true
@@ -169,6 +188,7 @@ func compose(index: int) -> Vector3:
 	target.y += float(row[5])
 	camera.look_at(target)
 	camera.fov = row[7]
+	station = camera.position
 	return target
 
 
@@ -189,6 +209,9 @@ func tick(delta: float) -> void:
 	p.z = clampf(p.z,-6828.,7757.)
 	var floor_y := floor_at(p)
 	p.y = clampf(p.y,floor_y+1.95,670.)
+	if station.is_finite() and p.distance_squared_to(station)>3600.:
+		station = Vector3.INF
+		destination = "Free flight"
 	altitude = p.y-floor_y
 	camera.position = p
 	if not last.is_finite() or last.distance_squared_to(p)>324.:
@@ -204,12 +227,12 @@ func draw(bottom: Vector2) -> void:
 	var position: Vector3 = camera.position
 	var region: String = REGIONS[world.director.region(position)]
 	var hint := "Drag to look    Scroll to zoom    R reset    H hide    Esc exit"
-	if Stock.ready():
+	if has_sights():
 		hint += "    G next model    Shift G previous"
 	host.text_at(Vector2(38,43),hint,16,host.CREAM)
-	host.text_at(Vector2(39,-84),"FREE FLIGHT    /    %.0f m above ground"%altitude,16,host.GOLD,bottom)
+	host.text_at(Vector2(39,-84),mode_name()+"    /    %.0f m above ground"%altitude,16,host.GOLD,bottom)
 	var caption := region
-	if selected>=0 and destination==SIGHTS[selected][0]:
+	if station.is_finite():
 		caption = destination
 	host.text_at(Vector2(38,-36),caption,25,host.CREAM,bottom)
 	host.text_at(Vector2(545,-77),"WASD move     Q / E down / up     Shift fast",18,host.CREAM,bottom)

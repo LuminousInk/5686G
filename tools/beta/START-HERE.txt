@@ -15,8 +15,10 @@ F4 toggles sound. The Windows executable is unsigned.
 If your copy includes LoneStarModels.pck, keep it beside the executable.
 That pack is for the owner's personal playtest. Credits and source terms
 are in Notices/Model-Credits.txt. Leave the pack out of shared builds.
-Without a pack, the game can read the owner's 81-model index JSON and
-13 original ZIPs together in LoneStar-Sources beside the executable.
+Otherwise choose Local Models, then Choose ZIP folder. Select the folder
+containing the 12 original ZIPs and the separate Ditch Dog ZIP. Keep them
+zipped. The game remembers the folder. No index file is required to play.
+Choose Local Models, then Visit a location for the numbered close-ups.
 
 WORLD FLYTHROUGH   /   TERRAIN MAP
 ------------------------------------------------------------------------------
@@ -29,7 +31,7 @@ Press F to leave the camera path. Use WASD to fly, Q and E to descend or
 climb, and Shift for speed. Drag to turn. Press N during the tour to pick
 any point on the map with the right mouse button. Gold rings mark local
 sites. F returns to the original shot. This camera can pass through scenery.
-With the local pack mounted, G takes you to Ditch Dog in the Brazos Boneyard.
+With the full collection, G takes you to Ditch Dog in the Brazos Boneyard.
 G advances to the next close-up. Shift+G goes back. F returns to the tour.
 
 During play, press N to open the terrain map. Scroll to zoom, drag to pan

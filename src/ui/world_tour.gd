@@ -2,6 +2,7 @@ extends Control
 
 # Launched from the title screen, before a save is loaded. The simulation
 # stays paused. Leaving discards the survey scene and restores the title.
+const Survey = preload("res://ui/survey_flight.gd")
 const Flight = preload("res://world/flight_path.gd")
 const MAP = preload("res://world/corridor_relief.png")
 const INK := Color("111715")
@@ -11,10 +12,11 @@ const MUTED := Color("c2c5af")
 enum Phase { COVER, PREPARE, STREAM, SETTLE, SHOW, PLAY, FINISH, EXIT }
 var shell
 var camera := Flight.new()
-var flight := preload("res://ui/survey_flight.gd").new()
+var flight := Survey.new()
 var phase := Phase.COVER
 var keys := Flight.SHOTS.keys()
 var index := 0
+var start_view := -1
 var t := 0.
 var stopped := false
 var overlay_hidden := false
@@ -45,6 +47,9 @@ func _ready() -> void:
 	resized.connect(arrange)
 	arrange()
 	load_view(0)
+	if start_view>=0:
+		flight.selected = start_view-1
+		flight.visit(1)
 
 
 func button(caption: String,action: Callable,hint: String) -> Button:
@@ -266,7 +271,7 @@ func locator() -> void:
 		var eye := mid+((uv-Vector2.ONE*.5)*span).rotated(PI*.5)
 		draw_circle(eye,6.*unit,GOLD)
 		draw_arc(eye,16.*unit,0,TAU,48,GOLD,3.*unit,true)
-		text_at(Vector2(57,77),"TEXAS    /    FREE FLIGHT",20,GOLD)
+		text_at(Vector2(57,77),"TEXAS    /    "+flight.mode_name(),20,GOLD)
 		text_at(Vector2(55,128),flight.destination,39,CREAM)
 		text_at(Vector2(57,-45),"Loading terrain",18,MUTED,Vector2.DOWN*size.y)
 		text_at(Vector2(-185,-45),"Esc   Exit",18,CREAM,size)
@@ -310,6 +315,6 @@ func _draw() -> void:
 		if i<=index:
 			draw_line(start,start+width*(t if i==index else 1.),GOLD,3.*unit)
 	var hint := "Drag to look    Scroll to zoom    1–8 scenes    F free flight    N map    R reset    H hide"
-	if flight.Stock.ready():
+	if Survey.has_sights():
 		hint += "    G models"
 	text_at(Vector2(38,43),hint,16,CREAM)

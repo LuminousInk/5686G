@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Lone Star audio sourcing slots (unresolved-only v1)",
-  "description": "Strict sourcing-only schema. An actual licensed asset requires a separately reviewed schema/manifest revision; no media files are authorized by this schema.",
+  "title": "Lone Star sound effect slots",
+  "description": "Unresolved slots carry no media. The synthesized set uses only the project's ten local WAV effects with checked paths and SHA-256. Music stays empty.",
   "type": "object",
   "properties": {
     "schema_version": {
@@ -11,7 +11,10 @@
       "const": "Ashfall / Lone Star"
     },
     "status": {
-      "const": "SOURCING_SLOTS_ONLY_NO_AUDIO_FILES"
+      "enum": [
+        "SOURCING_SLOTS_ONLY_NO_AUDIO_FILES",
+        "SYNTHESIZED"
+      ]
     },
     "license_checked_utc_date": {
       "type": "string",
@@ -267,7 +270,10 @@
             ]
           },
           "status": {
-            "const": "UNRESOLVED_NO_FILE"
+            "enum": [
+              "UNRESOLVED_NO_FILE",
+              "SYNTHESIZED"
+            ]
           },
           "source_candidates": {
             "type": "array",
@@ -304,14 +310,18 @@
                 "type": "null"
               },
               "sha256": {
-                "type": "null"
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{64}$"
               },
               "local_path": {
                 "type": [
                   "string",
                   "null"
                 ],
-                "pattern": "^res://.+\\.(wav|ogg|mp3)$"
+                "pattern": "^res://beta/sound/[a-z0-9._]+\\.wav$"
               }
             },
             "required": [
@@ -716,5 +726,61 @@
     "providers",
     "assets"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "status": {
+        "const": "SYNTHESIZED"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "assets": {
+        "items": {
+          "properties": {
+            "status": {
+              "const": "SYNTHESIZED"
+            },
+            "variant_count": {
+              "const": 1
+            },
+            "asset": {
+              "properties": {
+                "sha256": {
+                  "type": "string"
+                },
+                "local_path": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "assets": {
+        "items": {
+          "properties": {
+            "status": {
+              "const": "UNRESOLVED_NO_FILE"
+            },
+            "asset": {
+              "properties": {
+                "sha256": {
+                  "type": "null"
+                },
+                "local_path": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 }

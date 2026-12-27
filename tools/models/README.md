@@ -4,7 +4,9 @@ The game uses the gallery's **Downloaded** collection. The GLBs, Drive index, re
 
 ## Playing
 
-Keep `LoneStarModels.pck` next to the Windows or Linux executable. The pack contains Godot resources for both desktop platforms. The private playtest archive also includes the source creators, licence information and changes in `Notices/Model-Credits.txt`. Keep this build for the owner's use.
+Open **Local Models → Choose ZIP folder** and select the folder that contains the original downloads. Leave the 13 ZIPs intact. The game checks the files and reloads the title. With the full collection, the menu reads **Local Models    81 / 81**. Choose **Visit a location** to open any of the numbered views. Unavailable views are dimmed.
+
+For a prepared build, keep `LoneStarModels.pck` next to the Windows or Linux executable. The pack contains Godot resources for both desktop platforms. The private playtest archive also includes the source creators, licence information and changes in `Notices/Model-Credits.txt`. Keep this build for the owner's use.
 
 From the title screen choose **World Flythrough**. Press **G** for a close-up at the Brazos Boneyard. Press it again to advance or **Shift+G** to go back. **Drag** to look around, **scroll** for a closer view, and use **WASD** to move. Press **H** to hide the controls, **F** to return to the original camera path and **Esc** to leave. The tour pauses the simulation. Start or resume a game to see the scavenger patrol.
 
@@ -29,9 +31,13 @@ The equipment, suits, displays and most vehicles are static scenery. Original ga
 
 ## Use the original ZIPs directly
 
-The desktop game can read the owner's local downloads if a cooked pack is absent. Keep the 81-model index JSON and 13 model ZIPs together in a directory named `LoneStar-Sources` beside the executable. The exact index name is `Lone-Star-81-Downloaded-Asset-Index.json`. Keep the original ZIP filenames. During development, point `LONESTAR_MODELS` at that directory or its parent before launching the editor. The same directory can be placed under the game’s `user://` data directory.
+The original nine intake ZIPs, three supplement ZIPs and separate Ditch Dog ZIP are sufficient. The 81-model index JSON is optional in the game. If present under its original name, `Lone-Star-81-Downloaded-Asset-Index.json`, it supplies titles, names of creators and licence labels. The downloaded files determine which models are loaded, regardless of index contents. An archive set can be incomplete.
 
-The game checks the ZIP checksum once on first use and verifies each GLB's digest and size against the index. It loads the selected model in memory. No ZIP member is extracted onto disk. The first visit to a site can take longer in this mode. The cooked pack provides smaller static meshes and compressed desktop textures and takes precedence over the loose ZIPs.
+**Local Models** remembers a folder path in the game's data directory. **Forget saved folder** clears the selection and restores automatic lookup. Neither action touches the originals or your saved game. A cooked pack takes precedence. The folder picker reads ZIPs only and cannot install executable packages.
+
+For automatic lookup, use a directory named `LoneStar-Sources` beside the executable or in the game's data directory. During development, set `LONESTAR_MODELS` to the directory or its parent. To compare captures, clear the saved selection and remove any automatic copies first.
+
+Each ZIP is identified by byte count and checked against the original download's SHA-256 selector. ZIPs can be renamed on disk. The game looks up known members within verified ZIPs and checks the full SHA-256 and size of each GLB before importing it in memory. No ZIP member is extracted onto disk. The first visit to a site can take longer in this mode. The cooked pack provides smaller static meshes and compressed desktop textures.
 
 ## Rebuild from the owner's downloads
 

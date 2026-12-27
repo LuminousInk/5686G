@@ -1,22 +1,11 @@
 extends RefCounted
 
 # Optional direct path for the owner's existing ZIPs, with no repacking tool.
-# CRCs identify the slots only. The source catalog supplies the SHA-256 of
-# each complete ZIP and GLB. The game never executes archived scripts.
+# Both paths start with the same 81 slots. In direct mode, the index is
+# optional metadata. The download set itself determines what can be read.
+const SetData = preload("res://world/download_set.gd")
 const Repairs = preload("res://world/model_repairs.gd")
 const INDEX := "Lone-Star-81-Downloaded-Asset-Index.json"
-const SLOTS := [
-	0x8fdca10d, 0x5b3de43c, 0xfff1dc13, 0x4c2a6f3e, 0x2a49995c, 0x5be4ee00, 0xa486c277, 0x988b75df,
-	0x9e7fc2e2, 0x2ec2d444, 0x10fef641, 0x82086102, 0x62f78a6f, 0x96564ab7, 0xb3ca917e, 0xf51ea735,
-	0x2a71cfb1, 0x09973f4b, 0x9c75ee7f, 0xab07a468, 0x00716713, 0xa6800404, 0xa6fbb78f, 0x3a879ab6,
-	0x12120bd0, 0x7347cf2e, 0x45789903, 0x48ad981f, 0x1c34b855, 0xc6bd936a, 0x666bda31, 0x5f2520cf,
-	0x64d63234, 0x97736b64, 0x729ba3be, 0xd58d11bf, 0xa7e71d33, 0x90bb7b20, 0xac3fd1af, 0xbe480525,
-	0x4f4c1c4b, 0xa7a5d096, 0xdc3edb19, 0xed3afd5f, 0x5309ee11, 0xe2aacd3c, 0x0dea4969, 0xa6fd4c8e,
-	0x90683e68, 0x8dd390aa, 0xc9a85c87, 0x63c87b7f, 0x630abffa, 0x7cb828e1, 0x2fe3cc37, 0x6ee8321b,
-	0x6680e067, 0x68cb3cc9, 0x88757d5e, 0x458ffb3a, 0x5c534f32, 0xbf11119a, 0x6953d605, 0x5dcb6c61,
-	0xfa10b986, 0x8577dab7, 0xdcd0bea7, 0xa272e2d8, 0x04761bc7, 0xa6f73281, 0x1dc3fcf1, 0xf5c17081,
-	0x2fe13753, 0x71728c29, 0xad953a6c, 0x2de315f0, 0xe5ca481d, 0x1d4fd588, 0x579cae4c, 0x6fb1e417,
-	0x50dc88a4]
 # World-space rest bounds measured from all weighted vertices in the original
 # skins. AABB on a raw skinned mesh is in pre-bind coordinates.
 const REST := {
@@ -37,67 +26,99 @@ const REST := {
 static var checked_zips := {}
 
 
-static func slot_for(uid: String) -> int:
-	var crc := 0xffffffff
-	for b: int in uid.to_ascii_buffer():
-		crc = crc ^ b
-		for _bit in 8:
-			crc = (crc>>1) ^ (0xedb88320 if (crc & 1)!=0 else 0)
-	return SLOTS.find(crc ^ 0xffffffff)
+static func metadata(folder: String) -> Dictionary:
+	var path := folder.path_join(INDEX)
+	if not FileAccess.file_exists(path):
+		return {}
+	var source := FileAccess.open(path,FileAccess.READ)
+	if not source or source.get_length()>2000000:
+		return {}
+	var doc: Variant = JSON.parse_string(source.get_as_text())
+	if not doc is Dictionary or not doc.get("models") is Array:
+		return {}
+	var by_file := {}
+	for entry: Variant in doc.models:
+		if entry is Dictionary and entry.get("source_sha256") is String:
+			by_file[String(entry.source_sha256).sha256_text()] = entry
+	return by_file
+
+
+static func candidates(folder: String) -> Array[String]:
+	var result: Array[String] = []
+	if not DirAccess.dir_exists_absolute(folder):
+		return result
+	for name: String in DirAccess.get_files_at(folder):
+		if name.get_extension().to_lower()!="zip":
+			continue
+		var path := folder.path_join(name)
+		var file := FileAccess.open(path,FileAccess.READ)
+		if file and SetData.ARCHIVES.has(file.get_length()):
+			result.append(path)
+	return result
+
+
+static func approved(path: String) -> bool:
+	var file := FileAccess.open(path,FileAccess.READ)
+	if not file:
+		return false
+	var size := file.get_length()
+	file.close()
+	if not SetData.ARCHIVES.has(size):
+		return false
+	var stamp := FileAccess.get_modified_time(path)
+	if checked_zips.has(path) and checked_zips[path]==[size,stamp]:
+		return true
+	var digest := FileAccess.get_sha256(path)
+	if digest.is_empty() or digest.sha256_text()!=SetData.ARCHIVES[size]:
+		return false
+	checked_zips[path] = [size,stamp]
+	return true
+
+
+static func scan(path: String,details: Dictionary,rows: Dictionary) -> void:
+	if not approved(path):
+		return
+	var reader := ZIPReader.new()
+	if reader.open(path)!=OK:
+		return
+	for member: String in reader.get_files():
+		if member.get_extension().to_lower()!="glb":
+			continue
+		var key := member.get_file().sha256_text().left(20)
+		var spec: Array = SetData.MEMBERS.get(key,[])
+		if spec.is_empty() or rows.has(spec[0]):
+			continue
+		var info: Dictionary = details.get(spec[2],{})
+		var label := member.get_file().get_basename().replace("-"," ").capitalize()
+		rows[spec[0]] = {"name":str(info.get("title",label)),"zip":path,"member":member,
+			"bytes":spec[1],"selector":spec[2],"path":path.get_file()+"#"+member,
+			"creator":str(info.get("source_creator","")),"license":str(info.get("listing_license",""))}
+	reader.close()
 
 
 static func discover(folder: String) -> Dictionary:
-	var file := folder.path_join(INDEX)
-	if not FileAccess.file_exists(file):
-		return {}
-	var value: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
-	if not value is Dictionary or not value.get("models") is Array:
-		return {}
 	var rows := {}
-	for record: Dictionary in value.models:
-		var slot := slot_for(record.get("uid",""))
-		if slot<0 or not record.has("model_zip_path"):
-			continue
-		var name: String = record.model_zip_path
-		var count := int(record.get("source_bytes",0))
-		if count<=0 or count>150000000 or not name.to_lower().ends_with(".glb"):
-			continue
-		for bundle: Dictionary in record.get("archives",[]):
-			var archive := String(bundle.get("name","")).get_file()
-			var z := folder.path_join(archive)
-			if not archive.to_lower().ends_with(".zip") or not FileAccess.file_exists(z):
-				continue
-			rows[slot] = {"name":record.title,"zip":z,"member":name,"bytes":count,
-				"zip_hash":bundle.sha256,"sha256":record.source_sha256,
-				"path":archive+"#"+name,"creator":record.source_creator,
-				"license":record.listing_license}
-			break
+	var details := metadata(folder)
+	for path: String in candidates(folder):
+		scan(path,details,rows)
 	return rows
 
 
 static func payload(row: Dictionary) -> PackedByteArray:
 	var path: String = row.zip
-	if not checked_zips.has(path):
-		checked_zips[path] = FileAccess.get_sha256(path)
-	if checked_zips[path]!=row.zip_hash:
+	if not approved(path):
 		return PackedByteArray()
 	var reader := ZIPReader.new()
 	if reader.open(path)!=OK:
 		return PackedByteArray()
-	var file: String = row.member
-	if not reader.file_exists(file):
-		for entry: String in reader.get_files():
-			if entry.get_file()==file.get_file():
-				file = entry
-				break
-	var raw := reader.read_file(file)
+	var raw := reader.read_file(row.member)
 	reader.close()
 	if raw.size()!=row.bytes or raw.size()<28 or raw.decode_u32(0)!=0x46546c67:
 		return PackedByteArray()
 	var h := HashingContext.new()
 	h.start(HashingContext.HASH_SHA256)
 	h.update(raw)
-	if h.finish().hex_encode()!=row.sha256:
+	if h.finish().hex_encode().sha256_text()!=row.selector:
 		return PackedByteArray()
 	return raw
 

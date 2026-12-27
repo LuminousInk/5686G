@@ -12,7 +12,7 @@ Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) an
 | Engine settings and startup | `src/project.godot`, `src/main.tscn` |
 | Metric layout and landmarks | `content/zones/roundhouse_greybox.json` |
 | Regional atlas, Census places and relief | `docs/TEXAS.md`, `tools/texas.py`, `tools/terrain/`, `src/world/texas_map.gd`, `src/world/contours.gdshader` |
-| Private gallery model import and placement | `tools/models/README.md`, `src/world/model_stock.gd`, `src/world/stock_bindings.gd`, `src/world/field_collections.gd`, `src/world/ditch_dog.gd` |
+| Private gallery model import and placement | `tools/models/README.md`, `src/ui/model_library.gd`, `src/world/model_downloads.gd`, `src/world/model_stock.gd`, `src/world/stock_bindings.gd`, `src/world/field_collections.gd`, `src/world/ditch_dog.gd` |
 | Terrain tour and free flight | `src/ui/world_tour.gd`, `src/ui/survey_flight.gd`, `src/world/flight_path.gd` |
 | Flight recorder, matched screenshots and 3D map | `tools/terrain/flythrough.gd`, `tools/terrain/film.py`, `tools/terrain/route_card.py`, `tools/terrain/stills.gd`, `tools/terrain/compare.py`, `tools/terrain/atlas/` |
 | Terrain bake, road cuts and drainage | `tools/terrain/landforms.py`, `tools/terrain/grade.py`, `tools/terrain/weathering.py`, `src/world/beds.bin`, `src/world/terrace_surface.gd` |

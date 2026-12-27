@@ -15,6 +15,7 @@ var column := VBoxContainer.new()
 var values := {}
 var back := ""
 var feel_panel: FeelPanel
+var library := preload("res://ui/model_library.gd").new()
 
 
 func _init(session) -> void:
@@ -65,7 +66,7 @@ func opened() -> bool:
 func arrange() -> void:
 	var unit := clampf(minf(root.size.y/720,root.size.x/760),.7,2.4)
 	root.theme = THEME if is_equal_approx(unit,1) else scaled(unit)
-	var wide := minf((WIDE if page!="settings" else 620)*unit,root.size.x-40*unit)
+	var wide := minf((620 if page in ["settings","model_views"] else WIDE)*unit,root.size.x-40*unit)
 	shade.size = Vector2(minf(wide+96*unit,root.size.x),root.size.y)
 	lines.queue_redraw()
 	column.position = Vector2(48*unit if root.size.x>wide+96*unit else 20*unit,0)
@@ -99,9 +100,14 @@ func open(id: String) -> void:
 			entry("Continue",resume_save,has_save())
 			entry("New Game",new_game)
 			entry("World Flythrough",tour)
+			entry(library.title(),open.bind("models"))
 			entry("Load",open.bind("load"),has_save())
 			entry("Settings",open.bind("settings"))
 			entry("Quit",func(): get_tree().quit())
+		"models":
+			library.menu(self)
+		"model_views":
+			library.locations(self)
 		"pause":
 			back = "pause"
 			heading("Brazos Boneyard","PAUSED",34)
@@ -229,10 +235,12 @@ func describe() -> String:
 	return "Randy   %04d-%02d-%02d  %02d:%02d" % [stamp.year,stamp.month,stamp.day,stamp.hour,stamp.minute]
 
 
-func tour() -> void:
+func tour(start := -1) -> void:
 	page = "tour"
 	root.hide()
-	add_child(preload("res://ui/world_tour.gd").new())
+	var survey := preload("res://ui/world_tour.gd").new()
+	survey.start_view = start
+	add_child(survey)
 
 
 func new_game() -> void:
@@ -262,7 +270,7 @@ func to_title() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if page=="tour":
+	if page=="tour" or library.busy or is_instance_valid(library.dialog):
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_F8:
 		if get_tree().paused and not page and not feel_panel.visible:

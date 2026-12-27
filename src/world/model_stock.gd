@@ -5,6 +5,7 @@ extends RefCounted
 const Downloads = preload("res://world/model_downloads.gd")
 const PACK := "LoneStarModels.pck"
 const INDEX := "res://lone_kit/index.json"
+const CHOICE := "user://local-model-folder.txt"
 const HEIGHT := [19,20,21,22,23,24,25,26,27,28,29,30,31,33,34,35,36,37,50,53,
 	55,56,57,59,63,66,72,73,74,77,78,79,80]
 # Target lengths in metres. A mounted object only ever receives a uniform scale.
@@ -19,6 +20,31 @@ const SIZE := [
 	.18,.85,.32,.31,.42,.28,.26,.81,1.02,.67,.77]
 static var checked := false
 static var records: Dictionary = {}
+static var packed := false
+static var source := ""
+
+
+static func preference() -> String:
+	if FileAccess.file_exists(CHOICE):
+		return FileAccess.get_file_as_string(CHOICE).strip_edges()
+	return ""
+
+
+static func remember(folder: String,rows: Dictionary) -> bool:
+	if packed or (not folder.is_empty() and rows.is_empty()):
+		return false
+	var file := FileAccess.open(CHOICE,FileAccess.WRITE)
+	if not file:
+		return false
+	file.store_string(folder)
+	file.flush()
+	var ok := file.get_error()==OK
+	file.close()
+	if ok:
+		source = folder
+		records = rows
+		checked = not rows.is_empty()
+	return ok
 
 
 static func ready() -> bool:
@@ -41,6 +67,7 @@ static func ready() -> bool:
 		if not value is Dictionary or value.get("version")!=1 or not value.get("models") is Dictionary:
 			push_warning("Unsupported Lone Star model index")
 			return false
+		packed = true
 		for i: int in SIZE.size():
 			var row: Dictionary = value.models.get(str(i),{})
 			if not fit(i,row):
@@ -49,11 +76,17 @@ static func ready() -> bool:
 			if ResourceLoader.exists(row.path,"PackedScene"):
 				records[i] = row
 	else:
+		var folders: Array[String] = []
+		var choice := preference()
+		if choice.is_absolute_path():
+			folders.append(choice)
 		for directory in directories:
-			records = Downloads.discover(directory.path_join("LoneStar-Sources"))
-			if records.is_empty():
-				records = Downloads.discover(directory)
+			folders.append(directory.path_join("LoneStar-Sources"))
+			folders.append(directory)
+		for folder in folders:
+			records = Downloads.discover(folder)
 			if not records.is_empty():
+				source = folder
 				break
 	if not records.is_empty():
 		print("Lone Star • ",records.size()," local models indexed")
