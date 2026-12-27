@@ -94,3 +94,8 @@
 - 113679e. Added corrugated ribs, split doors, latch bars, paint marks, repair sign and stocked roofs.
 - Native yard views reviewed. Headless import and boot exited 0 with all 81 local records.
 - Suppress the hardware when replacement freight is present and keep cargo off absent stacks.
+
+## Faction map and printable guide
+- 1c167f9. Mapped all seven alliance bases, two additional powers and home from sector IDs. N then F also works on tour.
+- Headless import and boot exited 0. Checked ten native labels, hover, the normal layer and both PNG orientations.
+- No travel or save unlocks. Headquarters are fixed locations, not live patrol positions.
