@@ -23,8 +23,11 @@ func build(owner,kind: String,size: Vector3) -> void:
 	k = owner
 	s = size
 	match kind:
-		"spring","cooling_lake":
-			piece(Vector3.UP*s.y*.43,s,"278b84" if kind=="spring" else "49665d","drum")
+		"spring":
+			# The sector owns the flowing surface and the mineral banks.
+			piece(Vector3.DOWN*.38,s*Vector3(.78,2.,.84),"354f43","drum")
+		"cooling_lake":
+			piece(Vector3.UP*s.y*.43,s,"49665d","drum")
 		"crimson_banyan","crimson_vines":
 			tree()
 		"nukees_beaver_sign":

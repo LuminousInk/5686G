@@ -4,18 +4,27 @@ const Plan = preload("res://world/cities/plan.gd")
 static var texture: ImageTexture
 
 
-# Each city has a quadrant. Main roads cover 5 texels, inferred edges one.
+# Each city has a quadrant. Red holds street widths, green holds the
+# former paved lots. Both masks remain registered when a lot is destroyed.
 static func raster(urban: Dictionary) -> ImageTexture:
 	if texture:
 		return texture
-	var atlas := Image.create(2048,2048,false,Image.FORMAT_R8)
+	var atlas := Image.create(2048,2048,false,Image.FORMAT_RG8)
 	var index := 0
 	for id in Plan.AREAS:
 		var zone: Rect2 = Plan.AREAS[id]
 		var origin := Vector2(index%2,index/2)*1024.+Vector2.ONE*3
+		for site: Array in urban[id].sites:
+			var uv := (Vector2(site[0],site[1])-zone.position)/zone.size
+			var p := Vector2i(origin+uv*1017.)
+			var seed_value := posmod(int(site[0])*37+int(site[1])*131,251)
+			var pad := Vector2(11.+seed_value%8,10.+seed_value%13)
+			var radius := Vector2i((pad*1017./zone.size).ceil())
+			var ink := Color(0.,.57+.41*(seed_value/251.),0.)
+			atlas.fill_rect(Rect2i(p-radius,radius*2+Vector2i.ONE).intersection(Rect2i(Vector2i(origin),Vector2i(1018,1018))),ink)
 		for kind in ["edges","roads"]:
-			var radius := 2 if kind=="roads" else 0
-			var shade := Color.WHITE if radius else Color(.56,0,0)
+			var radius := 2 if kind=="roads" else 1
+			var shade := Color.WHITE if radius==2 else Color(.53,.82,0)
 			for row in urban[id][kind]:
 				var prev := Vector2.ZERO
 				for i in range(0,row.size(),2):
@@ -25,10 +34,8 @@ static func raster(urban: Dictionary) -> ImageTexture:
 						var steps := maxi(1,ceili(prev.distance_to(point)))
 						for k in steps+1:
 							var p := Vector2i(prev.lerp(point,float(k)/steps))
-							if radius:
-								atlas.fill_rect(Rect2i(p-Vector2i(2,2),Vector2i(5,5)),shade)
-							else:
-								atlas.set_pixelv(p,shade)
+							var r := Vector2i(radius,radius)
+							atlas.fill_rect(Rect2i(p-r,r*2+Vector2i.ONE),shade)
 					prev = point
 		index += 1
 	atlas.generate_mipmaps()
@@ -55,12 +62,40 @@ static func streets(urban: Dictionary) -> String:
 				float distance_m,blast=100.,fallout=5000.;
 				%s
 				vec2 street_uv = (q*1017.+vec2(%f,%f))/2048.;
-				float road = textureLod(city_grid,street_uv,0.).r;
+				vec2 pavement = textureLod(city_grid,street_uv,0.).rg;
+				float road = pavement.r;
 				float verge = smoothstep(.025,.58,road);
 				vec2 metres = min(q,1.-q)*vec2(%f,%f);
 				float fade = smoothstep(22.,112.,min(metres.x,metres.y)+115.*(strata_mask-.5));
-				vec3 pavement = vec3(.043,.039,.033)*(.6+grit.g+seams*.3);
-				ALBEDO = mix(ALBEDO,pavement,verge*fade);
+				if (pavement.g>.03) {
+					vec2 slabs = pos/4.33;
+					slabs += .023*(grit.rg-.12);
+					float cut = max(abs(fract(slabs.x)-.5),abs(fract(slabs.y)-.5));
+					float joint = smoothstep(.471,.491,cut)*(1.-smoothstep(.1,.41,length(fwidth(slabs))));
+					float piece = tx_hash(floor(slabs));
+					float oil = tx_noise(pos*.119)+.4*grit.b;
+					float cement = smoothstep(.27,.86,pavement.g)*fade;
+					float damage = smoothstep(.46,.79,seams*.6+piece*.32+.28*oil);
+					vec3 slab = mix(vec3(.075,.069,.062),vec3(.148,.136,.119),piece);
+					float fissure = 1.-smoothstep(.022,.071,abs(tx_noise(pos*.34+grit.gb*.24)-.54));
+					slab *= (.57+1.41*grit.g+.24*oil)*(1.-.32*fissure)*(1.-.51*joint);
+					ALBEDO = mix(ALBEDO,slab,cement*(.81-.63*damage));
+					ROUGHNESS = mix(ROUGHNESS,.69,cement);
+				}
+				// Faded gutters follow the scanned street edges. Wind drifts
+				// break up long runs of pavement and expose the soil below.
+				if (road>.025) {
+					float drift = tx_noise(pos*.067)+.25*grit.r+.12*seams;
+					float patches = tx_noise(pos*.287)+.12*grit.g;
+					float rim = 1.-smoothstep(.012,.12,abs(road-.43));
+					float joints = abs(tx_noise(pos*.49+.19*grit.gb)-.52);
+					float crust = smoothstep(.017,.047,joints);
+					vec3 tar = mix(vec3(.024,.022,.021),vec3(.072,.066,.061),patches);
+					tar *= (.72+.79*grit.g+seams*.22)*mix(.55,1.,crust);
+					tar += vec3(.087,.068,.051)*rim*smoothstep(.3,.78,patches);
+					float cover = .99-.78*smoothstep(.66,1.04,drift);
+					ALBEDO = mix(ALBEDO,tar,verge*fade*cover);
+				}
 				float broken = 1.-smoothstep(.73,1.58,blast+grit.g*.26);
 				ALBEDO *= mix(1.,.115+.27*grit.r,broken);
 				float pit = blast+(seams-.5)*.31;

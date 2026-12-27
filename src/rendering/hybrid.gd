@@ -75,7 +75,7 @@ func surface(instance: MeshInstance3D, mat: StandardMaterial3D) -> Material:
 		"soil_orm": texture("soil_orm"), "volume": probes,
 		"dynamic_probe": atlas.is_empty(), "dummy": id=="Dummy",
 		"train": train, "grille": id=="SteamLoco03", "tint": tint,
-		"ballast": id=="Ballast", "stone": stone, "weathered_paint": paint,
+		"bluff": atlas=="Bluffs", "ballast": id=="Ballast", "stone": stone, "weathered_paint": paint,
 		"apron": id=="Concrete", "pit": id=="Wet", "masonry": brick,
 		"steel": iron or id=="Truss", "scale_m": 5.5 if floor_mat else 3.2,
 		"label": 1 if id=="Stencil" else (2 if id=="Warning" else 0),

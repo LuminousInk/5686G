@@ -83,21 +83,23 @@ func drape(point: Vector3) -> Vector3:
 	return point
 
 
-func quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, paint: Color, faces: PackedVector3Array = PackedVector3Array(), solid := false) -> void:
+func quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, paint: Color, faces: PackedVector3Array = PackedVector3Array(), solid := false, inner := 0., outer := 0.) -> void:
 	var normal := (c-a).cross(b-a).normalized()
 	if normal.y<0:
 		normal = -normal
 	st.set_color(paint)
 	st.set_normal(normal)
-	for v in [a,b,c,c,b,d]:
-		st.set_uv(Vector2(0.,0.))
+	# UV.y is the distance from the centreline in metres, including bends.
+	for i in [0,1,2,2,1,3]:
+		var v: Vector3 = [a,b,c,d][i]
+		st.set_uv(Vector2(0.,inner if i<2 else outer))
 		st.add_vertex(v)
 		if solid:
 			faces.append(v)
 
 
 func apron(st: SurfaceTool, a: Vector3, b: Vector3) -> void:
-	quad(st,a,b,a-Vector3.UP*.65,b-Vector3.UP*.65,Color("584b41"))
+	quad(st,a,b,a-Vector3.UP*.65,b-Vector3.UP*.65,Color("584b41"),PackedVector3Array(),false,half,half)
 
 
 func shoulder(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,d: Vector3) -> void:
@@ -105,7 +107,7 @@ func shoulder(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,d: Vector3) -> vo
 	for i in [0,1,2,2,1,3]:
 		var weight := 0. if i<2 else 1.
 		st.set_color(Color(.32,.30,.29,weight))
-		st.set_uv(Vector2(weight,0.))
+		st.set_uv(Vector2(weight,half+2.9*weight))
 		st.add_vertex([a,b,c,d][i])
 
 
@@ -128,7 +130,7 @@ func section(parent: Node3D, cell: int, span: float) -> void:
 			var left_b := drape(b-next*.11)+lift
 			var right_a := drape(a+right*.11)+lift
 			var right_b := drape(b+next*.11)+lift
-			quad(st,left_a,left_b,right_a,right_b,Color("514d49"),faces,true)
+			quad(st,left_a,left_b,right_a,right_b,Color("514d49"),faces,true,.11,.11)
 			for side in [-1,1]:
 				var u := left_a if side<0 else right_a
 				var v := left_b if side<0 else right_b
@@ -142,14 +144,17 @@ func section(parent: Node3D, cell: int, span: float) -> void:
 					elif j==cuts.size()-2 or (half>6 and j==5 and i%6<2):
 						tint = Color("ded4af")
 					if side<0:
-						quad(st,r,t,u,v,tint,faces,true)
+						quad(st,r,t,u,v,tint,faces,true,cuts[j],cuts[j-1])
 					else:
-						quad(st,u,v,r,t,tint,faces,true)
+						quad(st,u,v,r,t,tint,faces,true,cuts[j-1],cuts[j])
 					u = r
 					v = t
-				var x := drape(a+right*(half+2.3)*side)-Vector3.UP*.14
-				var y := drape(b+next*(half+2.3)*side)-Vector3.UP*.14
-				shoulder(st,u,v,x,y)
+				var x := drape(a+right*(half+2.9)*side)-Vector3.UP*.235
+				var y := drape(b+next*(half+2.9)*side)-Vector3.UP*.235
+				if side<0:
+					shoulder(st,v,u,y,x)
+				else:
+					shoulder(st,u,v,x,y)
 				apron(st,u,v)
 		right = next
 	if faces.is_empty():
@@ -161,8 +166,13 @@ func section(parent: Node3D, cell: int, span: float) -> void:
 	strip.mesh = st.commit()
 	var pavement := ShaderMaterial.new()
 	pavement.shader = preload("res://world/pavement.gdshader")
+	if name in ["chalk","se","sw","nw"]:
+		var tail: Vector3 = samples[-1]-terrain_profile.depot
+		pavement.set_shader_parameter("terminus",Vector2(tail.x,tail.z))
 	pavement.set_shader_parameter("wear",preload("res://world/materials/wash.png"))
-	pavement.set_shader_parameter("normal_tex",preload("res://rendering/materials/soil_normal.png"))
+	pavement.set_shader_parameter("road_width",half)
+	pavement.set_shader_parameter("aggregate",preload("res://world/materials/tarred_gravel_height.webp"))
+	pavement.set_shader_parameter("normal_tex",preload("res://world/materials/tarred_gravel_normal.webp"))
 	strip.material_override = pavement
 	surface.add_child(strip)
 	var collider := CollisionShape3D.new()

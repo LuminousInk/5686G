@@ -74,16 +74,7 @@ func build(site, parent: Node3D, cell: int, span: float) -> void:
 	parent.add_child(body)
 	var crags := MeshInstance3D.new()
 	crags.mesh = mesh.commit()
-	var rock := StandardMaterial3D.new()
-	rock.albedo_texture = preload("res://world/materials/rock023_alb_ht.webp")
-	rock.normal_enabled = true
-	rock.normal_texture = preload("res://world/materials/rock023_nrm_rgh.webp")
-	rock.uv1_triplanar = true
-	rock.uv1_scale = Vector3.ONE*.12
-	rock.albedo_color = Color(1.7,1.42,1.11)
-	rock.vertex_color_use_as_albedo = true
-	rock.roughness = .96
-	rock.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var rock := preload("res://world/sediment.gd").material()
 	crags.material_override = rock
 	body.add_child(crags)
 	rubble.publish(body,"Scree",rock)

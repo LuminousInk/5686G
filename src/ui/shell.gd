@@ -98,6 +98,7 @@ func open(id: String) -> void:
 			heading("FALLOUT","LONE STAR",46)
 			entry("Continue",resume_save,has_save())
 			entry("New Game",new_game)
+			entry("World Flythrough",tour)
 			entry("Load",open.bind("load"),has_save())
 			entry("Settings",open.bind("settings"))
 			entry("Quit",func(): get_tree().quit())
@@ -228,6 +229,12 @@ func describe() -> String:
 	return "Randy   %04d-%02d-%02d  %02d:%02d" % [stamp.year,stamp.month,stamp.day,stamp.hour,stamp.minute]
 
 
+func tour() -> void:
+	page = "tour"
+	root.hide()
+	add_child(preload("res://ui/world_tour.gd").new())
+
+
 func new_game() -> void:
 	if greeted:
 		greeted = true
@@ -255,6 +262,8 @@ func to_title() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if page=="tour":
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_F8:
 		if get_tree().paused and not page and not feel_panel.visible:
 			return

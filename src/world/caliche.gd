@@ -7,6 +7,7 @@ const TILE := PIXELS*STEP
 var tiles := {}
 var relief
 var elevation: ImageTexture
+var strata_heights: ImageTexture
 const Badlands = preload("res://world/cities/badlands.gd")
 const Survey = preload("res://world/cities/survey.gd")
 
@@ -16,38 +17,19 @@ func setup(profile) -> void:
 	top_level = true
 	vertex_spacing = STEP
 	mesh_lods = 5
-	mesh_size = 32
+	mesh_size = 48
 	free_editor_textures = false
-	# Use the supplied lightweight terrain shader with portable derivatives on Mesa.
+	region_size = 256
 	tessellation_level = 0
 	material = Terrain3DMaterial.new()
 	var shader := Shader.new()
-	var source := preload("res://addons/terrain_3d/extras/shaders/lightweight.gdshader")
-	var code := source.code
-	for axis in ["x","y"]:
-		for variable in ["V","v"]:
-			code = code.replace("dFd"+axis+"Coarse("+variable,"dFd"+axis+"("+variable)
-	# Continue the real elevation lattice across Terrain3D's coarse clipmap rings.
-	# Two normalized bytes interpolate linearly even across a 256 m boundary.
 	var dem := Image.create_from_data(449,705,false,Image.FORMAT_RG8,profile.grid)
 	elevation = ImageTexture.create_from_image(dem)
-	var extension := """
-	uniform sampler2D city_grid : filter_linear_mipmap, repeat_disable;
-	uniform sampler2D survey : filter_linear, repeat_disable;
-	float surveyed_height(vec2 world) {
-		vec2 grid = (world + vec2(%f,%f) + vec2(7168.,18432.)) / 32.;
-		vec2 bytes = textureLod(survey,(grid+.5)/vec2(449.,705.),0.).rg;
-		return (dot(bytes,vec2(255.,65280.)) - %f) * %f;
-	}
-	""" % [profile.depot.x,profile.depot.z,profile.DATUM,profile.RELIEF/profile.SCALE]
-	code = code.replace("void vertex() {",extension+Badlands.FUNCTIONS+"void vertex() {")
-	for axis in ["h","u","v"]:
-		var offset: String = {"h":"", "u":"+vec2(_vertex_spacing,0.)","v":"+vec2(0.,_vertex_spacing)"}[axis]
-		code = code.replace("mix("+axis+", ground_level,",
-			"mix("+axis+", surveyed_height(v_vertex.xz"+offset+"),")
+	var height := Image.create_from_data(1024,2048,false,Image.FORMAT_RF,profile.heights)
+	strata_heights = ImageTexture.create_from_image(height)
 	# Use terrain elevation for the alluvial lowlands, caliche and limestone bands.
 	var strata := Badlands.GROUND
-	# Shader coordinates are depot-local. Keep both washes registered to the terrain.
+	# Shader coordinates are depot-local. Keep the three washes registered to the terrain.
 	strata = strata.replace("__DIVIDE__",str(-6000.0-relief.depot.z))
 	for i in 2:
 		var center: Vector3 = relief.crossings[i]-relief.depot
@@ -59,7 +41,7 @@ func setup(profile) -> void:
 		guadalupe.x,guadalupe.y+relief.WATER_Y,guadalupe.z])
 	strata = strata.replace("__SPLIT__",str(-1900.-relief.depot.z))
 	strata += Survey.streets(profile.urban)
-	shader.code = code.replace("// Repack final normal",strata+"// Repack final normal")
+	shader.code = preload("res://world/terrace_surface.gd").assemble(Badlands.FUNCTIONS,strata)
 	material.shader_override = shader
 	material.shader_override_enabled = true
 	assets = Terrain3DAssets.new()
@@ -76,7 +58,9 @@ func setup(profile) -> void:
 func _ready() -> void:
 	material.set_shader_param("survey",elevation)
 	material.set_shader_param("city_grid",Survey.raster(relief.urban))
-	material.set_shader_param("region_blend",.89)
+	material.set_shader_param("beds",strata_heights)
+	material.set_shader_param("yard_soil",preload("res://rendering/materials/soil_color.png"))
+	material.set_shader_param("catchment",preload("res://world/catchment.png"))
 
 
 func generate(tile: Vector2i) -> void:
@@ -89,8 +73,9 @@ func generate(tile: Vector2i) -> void:
 			var u := tile.x*PIXELS+x
 			var ax: float = u*STEP+relief.depot.x
 			var h: float = relief.ground(ax,az)
-			if abs(u*STEP)<116 and abs(z*STEP)<116:
-				h = -.27
+			var span := maxi(absi(u*STEP),absi(z*STEP))
+			if span<116:
+				h = -.27 if span<72 else -.026
 			image.set_pixel(x,y,Color(h,0,0))
 	region.height_map = image
 	region.height_range = Vector2(-140,350)

@@ -134,6 +134,8 @@ func create(item: Dictionary) -> Node3D:
 			kit = Civic.new()
 			kit.prepare(item.id,kind,size,data.label)
 		kit.publish(visual,kind,size)
+		if kind=="vertibird_wreck":
+			size = Vector3(3.17,2.46,10.4)
 		if item.asset_tag=="landmark.capitol_dome":
 			size.y += 4.15
 		if item.asset_tag=="landmark.mission_facade":

@@ -16,6 +16,7 @@ var terrain
 var south := preload("res://world/san_antone.gd").new()
 var signage := preload("res://world/site_details.gd").new()
 var scenery
+var uplands
 var chunks := {}
 var cell := 999
 var last_tile_check := Vector3.INF
@@ -48,6 +49,7 @@ func _ready() -> void:
 		road.build(plan[id],16 if id=="i35" else 10,relief)
 		add_child(road)
 		roads.append(road)
+	preload("res://world/yard_bluffs.gd").new().build(self)
 	add_child(cities)
 	cities.setup(self)
 	game.progress.corridor_seed = randi() & 0x7fffffff
@@ -86,6 +88,9 @@ func activate() -> void:
 	add_child(terrain)
 	terrain.set_camera(get_viewport().get_camera_3d())
 	scenery = preload("res://world/landmarks.gd").new(self)
+	uplands = preload("res://world/backcountry.gd").new()
+	add_child(uplands)
+	uplands.setup(self)
 
 
 func sky_outside(outside: bool) -> void:
@@ -95,23 +100,40 @@ func sky_outside(outside: bool) -> void:
 	var sky: WorldEnvironment = zone.get_node("Sky")
 	daylight = sky if outside else null
 	sky.environment = zone.lighting.env.duplicate() if outside else zone.lighting.env
-	zone.lighting.sun.directional_shadow_max_distance = 235 if outside else 64
+	zone.lighting.sun.directional_shadow_max_distance = 380 if outside else 64
+	zone.lighting.sun.light_color = Color("ffe2bf" if outside else "ffcf8c")
+	zone.lighting.sun.light_energy = 3.98 if outside else 7.
+	zone.lighting.sun.shadow_bias = .062 if outside else .1
+	zone.lighting.sun.shadow_normal_bias = 1.82 if outside else 2.
+	zone.lighting.sun.light_volumetric_fog_energy = .41 if outside else 1.4
 	zone.garden.apply_environment(sky.environment)
 	if outside:
+		sky.environment.sky = Sky.new()
+		var clouds := ShaderMaterial.new()
+		clouds.shader = preload("res://world/high_plains.gdshader")
+		sky.environment.sky.sky_material = clouds
+		sky.environment.fog_aerial_perspective = .85
+		sky.environment.ambient_light_energy = .30
+		sky.environment.adjustment_contrast = 1.165
+		sky.environment.tonemap_exposure = .78
+		sky.environment.glow_intensity = .063
+		sky.environment.volumetric_fog_sky_affect = .11
 		sky.environment.volumetric_fog_length = 122
 		sky.environment.fog_density = .00055
+		sky.environment.fog_light_energy = .71
+		sky.environment.fog_sun_scatter = .13
 
 
-func refresh(at: Vector3) -> void:
+func refresh(at: Vector3,observer := false) -> void:
 	sectors.request(at)
 	cities.request(at)
 	if not active:
-		if absf(at.x)<42 and absf(at.z)<48:
+		if not observer and absf(at.x)<42 and absf(at.z)<48:
 			return
 		activate()
 	var distance := Vector2(at.x,at.z).length()
-	sky_outside(distance>165)
-	if distance<32 and not game.car.driving and game.car.position.length()<42:
+	sky_outside(observer or distance>165)
+	if not observer and distance<32 and not game.car.driving and game.car.position.length()<42:
 		shutdown()
 		return
 	var north := position.z-at.z
@@ -120,6 +142,7 @@ func refresh(at: Vector3) -> void:
 		last_tile_check = at
 		terrain.stream(at)
 	terrain.set_camera(get_viewport().get_camera_3d())
+	uplands.request(at)
 	if cell==index:
 		return
 	cell = index
@@ -147,6 +170,8 @@ func refresh(at: Vector3) -> void:
 		for entry in plan.stations:
 			if entry.type!="depot" and floori(entry.north/plan.chunk)==k:
 				scenery.build(part,entry)
+	if observer:
+		return
 	for entry in plan.stations:
 		if absf(north-entry.north)<plan.chunk and station!=entry.id:
 			station = entry.id
@@ -157,6 +182,8 @@ func shutdown() -> void:
 	for part in chunks.values():
 		part.queue_free()
 	chunks.clear()
+	uplands.queue_free()
+	uplands = null
 	terrain.queue_free()
 	terrain = null
 	scenery = null

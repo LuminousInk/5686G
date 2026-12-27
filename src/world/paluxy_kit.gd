@@ -22,7 +22,15 @@ func build(body: StaticBody3D, data: Dictionary) -> void:
 	var arg: float = data.argument
 	var size := Vector3(data.size[0],data.size[1],data.size[2])
 	match data.section:
-		"shelf": shelf(size,int(arg))
+		"shelf":
+			if body.get_meta("placeholder_pending"):
+				var shelf := body.get_node("VisualRoot")
+				for child in shelf.get_children():
+					child.free()
+				preload("res://world/sediment.gd").ledge(body,size,int(arg))
+			else:
+				box(Vector3.DOWN*.23,Vector3(size.x,.46,size.z),STONE,ID,true)
+			return
 		"span": span(int(arg))
 		"bent": bent(arg)
 		"incline": incline(arg)
@@ -46,7 +54,7 @@ func build(body: StaticBody3D, data: Dictionary) -> void:
 		mat.uv1_world_triplanar = true
 		mat.uv1_scale = Vector3.ONE*(.09 if stone else .38)
 		mat.albedo_texture = preload("res://world/materials/rock023_alb_ht.webp") if stone else preload("res://rendering/materials/iron_color.png")
-		mat.albedo_color = Color(2.3,2.3,2.3)
+		mat.albedo_color = Color(.63,.51,.42) if stone else Color(.85,.82,.77)
 		mat.roughness = .94 if stone else .77
 		tile.material = mat
 		cubes[stone] = tile
@@ -63,6 +71,8 @@ func build(body: StaticBody3D, data: Dictionary) -> void:
 	visual.visibility_range_end = 680
 	visual.visibility_range_end_margin = 35
 	root.add_child(visual)
+	if data.section=="adit":
+		preload("res://world/sediment.gd").portal(body)
 
 
 func box(p: Vector3, size: Vector3, tint: Color, basis := ID, solid := false) -> void:
@@ -81,20 +91,6 @@ func bar(a: Vector3, b: Vector3, h: float, w: float, tint: Color, solid := false
 	var x := a.direction_to(b)
 	var z := x.cross(Vector3.UP).normalized()
 	box((a+b)*.5,Vector3(a.distance_to(b)+.02,h,w),tint,Basis(x,z.cross(x),z),solid)
-
-
-func shelf(size: Vector3, index: int) -> void:
-	# Set the cap flush with the deck. Offset bands recede toward the road.
-	var h := size.y
-	var phase := float(index)*1.31
-	box(Vector3(0,-h*.5,0),size,STONE,ID,true)
-	for i in 6:
-		var thick := h/6.
-		var angle := sin(i*1.6+phase)
-		box(Vector3(angle*.9,-(i+.53)*thick,0),Vector3(size.x+1.3+angle,thick*.93,size.z+.75),
-			[CHALK,SEAM,STONE,CHALK,SEAM,STONE][i],Basis(Vector3.UP,angle*.115))
-		box(Vector3(angle,-(i+.94)*thick,0),Vector3(size.x+2.1,.33,size.z+1.7),SEAM,
-			Basis(Vector3.UP,angle*.09))
 
 
 func sag(u: float) -> float:

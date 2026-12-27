@@ -71,6 +71,15 @@ static func setup(body: CharacterBody3D, spec: Dictionary, path: String) -> void
 		var sk: Skeleton3D = skeletons[0]
 		if sk.find_bone("UpperChest")>=0 and sk.find_bone("Hips")>=0:
 			var rag := ActiveRagdoll.create(sk,RagdollProfile.humanoid())
+			# A queued pose can arrive after a tour or sector leaves the tree.
+			# The plugin samples global transforms, which require a live skeleton.
+			var pose := rag._on_skeleton_updated
+			sk.tree_exiting.connect(func():
+				if sk.skeleton_updated.is_connected(pose):
+					sk.skeleton_updated.disconnect(pose))
+			sk.tree_entered.connect(func():
+				if pose.is_valid() and not sk.skeleton_updated.is_connected(pose):
+					sk.skeleton_updated.connect(pose))
 			rag.collision_layer = 1<<9
 			rag.collision_mask = 1
 			body.set_meta("rag",rag)

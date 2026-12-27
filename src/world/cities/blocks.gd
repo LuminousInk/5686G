@@ -47,6 +47,12 @@ func box(batch, p: Vector3, size: Vector3, color: Color, angle := 0.) -> void:
 func shell(body, batch, p: Vector3, size: Vector3, seed_value: int, ruin: bool) -> void:
 	var wall: Color = palette[seed_value%palette.size()]
 	var roof := Color(.21,.17,.13,.65)
+	# In ordinary neighbourhoods the blast can leave part of a penthouse,
+	# a service core or an open upper storey. Preserve the surveyed towers.
+	var cut := 0.
+	if not ruin and size.y>=24.5 and size.y<104. and (seed_value>>16)%5<3:
+		cut = minf(size.y-14.,3.5*(2.+float((seed_value>>19)%3)))
+		size.y -= cut
 	preload("res://beta/facades.gd").detail(self,batch,p,size,seed_value,ruin,wall,roof)
 	var height := size.y
 	if not ruin:
@@ -55,6 +61,9 @@ func shell(body, batch, p: Vector3, size: Vector3, seed_value: int, ruin: bool) 
 		box(batch,centre,mass,wall)
 		solid(body,centre,mass)
 		box(batch,p+Vector3.UP*height,Vector3(size.x+.35,.6,size.z+.35),roof)
+		if cut>0.:
+			remnant(body,batch,p+Vector3.UP*height,size,cut,seed_value,wall,roof)
+			return
 		box(batch,p+Vector3(3,height+1,-3),Vector3(5,2,4),roof)
 		if size.y<104.:
 			skyline(batch,p,size,seed_value,roof,wall)
@@ -137,7 +146,7 @@ func advance(job: Dictionary, id: String, lots: Array, destroyed: bool, start: i
 			body.add_child(model)
 	body.set_meta("irradiated",job.hot)
 	body.set_meta("parcels",job.parcels)
-	job.batch.publish(body,"CityBlocks",material)
+	job.batch.publish(body,"CityBlocks",material,1220. if id=="dfw" else 780.)
 	return true
 
 
@@ -199,3 +208,49 @@ func spire(batch, p: Vector3, size: Vector3, lon: int) -> void:
 			var step_h := 21.-j*2.55
 			box(batch,summit+Vector3((j-3.5)*1.6,step_h*.5,0),Vector3(1.65,step_h,size.z),rim)
 		box(batch,summit+Vector3.UP*12.25,Vector3(.54,24.,size.z+.4),accent,.56)
+
+
+func remnant(body,batch,top: Vector3,size: Vector3,h: float,key: int,wall: Color,roof: Color) -> void:
+	var east := 1. if key&8 else -1.
+	var rear := 1. if key&16 else -1.
+	var inset := (key>>16)%5
+	var iron := Color(.164,.117,.084,.63)
+	var steel := Color(.42,.23,.15,.63)
+	var floor_count := roundi(h/3.5)
+	if inset==0:
+		# Asymmetric office setbacks. The old parapets survive on one face.
+		for i in floor_count:
+			var dims := Vector3(size.x-2.2-1.21*i,3.5,size.z-1.5-.95*i)
+			var pos := top+Vector3(.47*i*east,i*3.5+1.75,.40*i*rear)
+			solid(body,pos,dims)
+			box(batch,pos,dims,wall)
+			box(batch,pos+Vector3.UP*1.64,dims*Vector3(1.09,.11,1.04),roof)
+		var mast := top+Vector3(east*2.2,h+2.76,rear*1.5)
+		box(batch,mast,Vector3(.24,6.1,.28),steel)
+		box(batch,mast+Vector3.UP*1.13,Vector3(2.43,.16,.21),iron)
+		return
+	var width := size.x*(.51 if inset==1 else .28)
+	var depth := size.z*.78
+	var core := top+Vector3(east*(size.x-width)*.45,h*.5,rear*.71)
+	var mass := Vector3(width,h,depth)
+	solid(body,core,mass)
+	box(batch,core,mass,wall.darkened(.24))
+	box(batch,core+Vector3.UP*h*.5,Vector3(width+.43,.51,depth+.34),roof)
+	# Projecting slabs are broken off at different depths. A few columns
+	# extend past the last floor. The lower street footprint is unchanged.
+	for i in floor_count:
+		var span := (size.x-width)*(.88-.13*i)
+		var edge := top+Vector3(east*(size.x*.5-width-span*.5-.49),3.5*(i+1),0.)
+		var slab := Vector3(span,.36,depth+.12)
+		if inset==1 or i<floor_count-1:
+			box(batch,edge,slab,roof,.0 if i<floor_count-1 else .23*east)
+		for side: float in [-1.,1.]:
+			var post := edge+Vector3(-east*span*.41,-1.66,side*(depth*.5-.32))
+			if i==floor_count-1:
+				post.y -= .26
+			box(batch,post,Vector3(.39,3.92,.41),iron)
+			if side==rear and inset==1:
+				box(batch,edge+Vector3(0.,-1.33,side*depth*.49),Vector3(span,1.91,.37),steel)
+	if inset==2:
+		var lintel := top+Vector3(-east*size.x*.22,h*.65,depth*.49)
+		box(batch,lintel,Vector3(size.x*.67,.67,.52),steel,east*.76)

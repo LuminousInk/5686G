@@ -12,6 +12,22 @@ Use a Vulkan-capable graphics card with a current driver. Allow a moment on
 the first visit while the renderer prepares shaders. F11 toggles fullscreen.
 F4 toggles sound. The Windows executable is unsigned.
 
+WORLD FLYTHROUGH   /   TERRAIN MAP
+------------------------------------------------------------------------------
+Choose World Flythrough on the title screen. Space pauses the camera. Pick a
+stop with 1–8 or the left and right arrow keys. Click the progress bar to
+jump, drag the scene to look around and scroll to zoom. R resets the view.
+H hides the controls. Esc returns to the title. Your save stays unchanged.
+
+Press F to leave the camera path. Use WASD to fly, Q and E to descend or
+climb, and Shift for speed. Drag to turn. Press N during the tour to pick
+any point on the map with the right mouse button. Gold rings mark local
+sites. F returns to the original shot. This camera can pass through scenery.
+
+During play, press N to open the terrain map. Scroll to zoom, drag to pan
+and point at the ground to read its elevation. R switches map layers.
+Home fits the whole corridor. Press N or Esc to close the map.
+
 FIRST RUN   /   BRAZOS BONEYARD
 ------------------------------------------------------------------------------
 01  Start in Temple. Follow the gold pointer to Randy. Get within a few

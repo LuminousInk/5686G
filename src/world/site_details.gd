@@ -52,7 +52,12 @@ func build(id: String,_entries: Array,corridor) -> void:
 	light.light_color = Color("ffab61")
 	root.add_child(light)
 	match id:
-		"eden","gruene":
+		"capitol":
+			preload("res://world/cities/campus.gd").new().build(self)
+			preload("res://world/cities/frontier.gd").new().build(self)
+		"poseidon","comanche_peak","paluxy","eden":
+			preload("res://world/worksites.gd").new().build(self)
+		"gruene":
 			var rng := RandomNumberGenerator.new()
 			rng.seed = id.hash()
 			for i in 65:
@@ -60,10 +65,19 @@ func build(id: String,_entries: Array,corridor) -> void:
 				var r := rng.randf_range(55.,116.)
 				var p := location(cos(theta)*r,sin(theta)*r-30.)
 				var h := rng.randf_range(6.,17.)
+				var local: Vector3 = p+root.global_position-world.position
+				if world.roads.any(func(lane): return lane.nearby(local,4.)):
+					continue
+				if absf(local.z-world.relief.channel(local.x,world.relief.crossings[2]))<22.:
+					continue
 				kit.place("bough",p+Vector3.UP*(h*.39-1),Vector3(1.4,h*.86,1.4),"553e33")
 				for j in 10:
 					var angle := j*2.4
 					var crown := p+Vector3(2*cos(angle),h*(.69+.19*sin(j)),2*sin(angle))
+					if j%2==0:
+						var foot := p+Vector3.UP*h*.42
+						var b := Basis(Quaternion(Vector3.UP,foot.direction_to(crown)))
+						kit.place("bough",(foot+crown)*.5,Vector3(.46,foot.distance_to(crown),.46),"61392a",b)
 					kit.place("sprig",crown,Vector3(8.,6.,1.),"ae2e38" if i%2 else "7f1a22",Basis(Vector3.UP,angle)*Basis(Vector3.RIGHT,.78))
 		"cota":
 			for i in 6:
@@ -74,12 +88,15 @@ func build(id: String,_entries: Array,corridor) -> void:
 				kit.place("stone",p+Vector3.UP*.47,Vector3(1.3,1.,1.25),"5f674d")
 				kit.place("stone",p+Vector3.UP*.75,Vector3(1.36,.1,1.31),"efc172")
 		"dealey","robco","carswell":
+			if id=="dealey":
+				preload("res://world/cities/highline.gd").new().build(self)
+				preload("res://world/cities/frontier.gd").new().build(self)
 			var fog := FogVolume.new()
 			fog.size = Vector3(385,78,390)
 			fog.position.y = 24
 			var storm := FogMaterial.new()
 			storm.albedo = Color("51c66c")
-			storm.density = .012
+			storm.density = .0085
 			storm.edge_fade = .8
 			fog.material = storm
 			root.add_child(fog)

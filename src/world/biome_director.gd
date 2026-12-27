@@ -1,8 +1,8 @@
 extends Node
 
 const CLIMATES := {
-	"iron":["dec79e",.001],"metro":["54bc66",.005],"chalk":["b6a678",.0023],
-	"scorch":["c17a40",.0023],"hollow":["ba5965",.002],"blacktop":["dcc7a7",.0016]}
+	"iron":["dcc9b4",.00066],"metro":["52c06e",.0032],"chalk":["d7c4ad",.00081],
+	"scorch":["b67452",.00122],"hollow":["bc9585",.00095],"blacktop":["dcc7a7",.00098]}
 var current := "iron"
 var exposure := 0.0
 var ambient := AudioStreamPlayer.new()
@@ -52,7 +52,7 @@ func setup(corridor) -> void:
 	motes.mesh = quad
 
 
-func update(at: Vector3, dt: float) -> void:
+func update(at: Vector3, dt: float, observer := false) -> void:
 	clock += dt
 	var next := region(at)
 	if next!=current or not ambient.has_meta("biome"):
@@ -82,18 +82,20 @@ func update(at: Vector3, dt: float) -> void:
 	local_fog.visible = current in ["metro","scorch","hollow"]
 	local_fog.global_position = at+Vector3.UP*5.
 	local_fog.material.albedo = haze
-	local_fog.material.density = .024 if current=="metro" else .009
+	local_fog.material.density = .0058 if current=="metro" else .0018
 	var density: float = CLIMATES[current][1]
 	density = lerpf(density,.009,sand)
 	haze = haze.lerp(Color("e9bb59"),sand)
 	var weight := 1.-exp(-dt*1.6)
 	env.fog_light_color = env.fog_light_color.lerp(haze,weight)
 	env.volumetric_fog_albedo = env.volumetric_fog_albedo.lerp(haze,weight)
-	env.volumetric_fog_density = lerpf(env.volumetric_fog_density,clampf(.004+density,.004,.01),weight)
+	env.volumetric_fog_density = lerpf(env.volumetric_fog_density,clampf(.00012+density*.59,.00043,.007),weight)
 	env.fog_density = lerpf(env.fog_density,density,weight)
 	motes.global_position = at+Vector3.UP*3
 	motes.emitting = sand>.2 or current in ["metro","hollow"]
 	motes.color = Color("ed4f44" if current=="hollow" else ("e6c08b" if sand>.2 else "bdc79c"))
+	if observer:
+		return
 	var rad := current=="metro" or (current=="chalk" and (at.distance_to(Vector3(-3158,at.y,-3672))<210 or at.x< -2900 and at.z< -5500))
 	exposure = exposure+dt if rad else 0.
 	if exposure>=12:

@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
+#include "res://rendering/shaders/yard_fill.gdshaderinc"
+uniform bool bluff = false;
 uniform sampler2D pigment : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D relief : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D orm : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -67,6 +69,15 @@ void fragment(){
 		base = tint*(.63 + .85*wear + .34*drift(flat_uv*1.4));
 		data.gb = stone ? vec2(.86+.09*wear,0.) : vec2(.51+.28*wear,.26);
 	}
+	if (bluff) {
+		float m = drift(pos.xz*.117)+.29*wear+sin(pos.x*.22+pos.z*.31)*.47;
+		float h = pos.y+pos.x*.031-pos.z*.036+.42*m;
+		float bands = sin(h*2.14)+.64*sin(h*5.37)+.28*sin(h*9.6);
+		float line = 1.-smoothstep(.007,.064,abs(fract(h*.264)-.4));
+		float shelf = .79+.27*smoothstep(-.42,.89,bands)-.17*line;
+		vec3 red = mix(vec3(.162,.066,.042),vec3(.203,.139,.093),smoothstep(.32,1.,m));
+		base = mix(base,red*(.65+wear*.84),.71)*shelf;
+	}
 	if (ballast){
 		float gravel = drift(pos.xz*16.);
 		base *= .48 + 1.42*gravel;
@@ -120,6 +131,14 @@ void fragment(){
 		base = mix(texture(plate,uv+.5).rgb,base,.16*rust);
 		data.gb = vec2(.54+.22*wear,.28);
 	}
+	float rim = 0.;
+	if (apron && n.y>.8) {
+		float d = max(abs(pos.x),abs(pos.z));
+		rim = smoothstep(53.,81.,d+14.*(drift(pos.xz*.072)-.5));
+		base = mix(base,yard_fill(pos.xz,soil),rim);
+		data = mix(data,vec3(1.,.88,0.),rim);
+		bump = mix(bump,vec3(.5,.5,1.),rim);
+	}
 	ALBEDO = clamp(base,vec3(0.),vec3(1.));
 	ROUGHNESS = data.g;
 	METALLIC = data.b;
@@ -129,6 +148,6 @@ void fragment(){
 	if (baked){
 		vec3 probe = ((pos-vec3(-21.,.25,-32.))/vec3(3.,1.75,3.)+.5)/vec3(15.,5.,11.);
 		vec3 light = dynamic_probe ? texture(volume,probe).rgb : texture(irradiance,UV2).rgb;
-		EMISSION = light*base*bounce_gain*AO*(1.-.68*METALLIC);
+		EMISSION = light*base*bounce_gain*AO*(1.-.68*METALLIC)*(1.-rim);
 	}
 }

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lone Star · Landscape comparisons</title>
+<style>
+*{box-sizing:border-box}
+html{color-scheme:dark;background:#101719;color:#fcf5e6}
+body{margin:0;min-height:100dvh;display:grid;align-items:center;font:15px system-ui,sans-serif;background:radial-gradient(ellipse at center,#23302f,#101719)}
+main{width:min(94vw,1350px,max(765px,(100dvh - 236px)*1.7778));margin:1.5rem auto}
+header,footer,nav,section{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer,section{justify-content:space-between}header{align-items:end;margin-bottom:16px}
+strong,.tag,output{font:bold 12px/1.3 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}
+strong,output{color:#eeba71}h1{font:normal clamp(32px,3.2vw,47px)/1.07 Georgia,serif;letter-spacing:-.035em;margin:.24em 0 0}
+p{margin:0;font-size:14px;line-height:1.45;color:#c8c3b9}
+button,select,a{font:600 14px system-ui;cursor:pointer;border:1px solid #63706c;color:inherit;background:#1b2727;text-decoration:none;outline-offset:3px;min-height:42px;display:inline-grid;align-items:center;border-radius:5px;padding:10px 14px}
+button:hover,select:hover,a:hover{background:#31443f;border-color:#ebba76}
+nav{gap:7px}header nav button{font:22px/1.1 sans-serif;padding:6px 12px}
+figure{margin:0;position:relative;aspect-ratio:16 / 9;overflow:hidden;--split:43%;isolation:isolate;background:#2c3838;touch-action:pan-y}
+img{position:absolute;inset:0;width:100%;height:100%;user-select:none}
+#before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.tag{position:absolute;top:16px;background:#0f1416bb;border:1px solid #fff2;font-size:11px;padding:7px 10px;border-radius:3px;pointer-events:none}
+#was{left:16px}#now{right:16px;color:#ffd99e}
+#rule{position:absolute;top:0;bottom:0;width:2px;left:var(--split);transform:translateX(-50%);background:#fcdeb0;box-shadow:0 0 4px #151617;pointer-events:none}
+#rule::after{content:'‹   ›';white-space:pre;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;font:bold 23px/1 sans-serif;width:49px;height:49px;border-radius:50%;background:#f6c478;color:#232820;box-shadow:0 2px 9px #0005}
+input{width:100%;height:100%;margin:0;position:absolute;inset:0;opacity:0;cursor:ew-resize}
+figure:focus-within{outline:3px solid #f5c678;outline-offset:4px}
+section{margin-top:15px}footer{margin-top:14px;padding-top:11px;border-top:1px solid #efdbbb28}
+footer a{display:inline;background:none;color:#efcc92;text-decoration:underline;text-underline-offset:3px;font-weight:500;border:none;padding:0;min-height:0}
+footer a:hover{background:none;color:#fff}
+button[aria-pressed=true]{border-color:#eeba71;color:#eeba71}
+@media(max-width:740px){main{width:100%;margin:1rem 0}header,footer,section{margin-left:4vw;margin-right:4vw}header{gap:19px}nav{width:100%;justify-content:space-between}select{flex:1;min-width:0;padding:8px}#rule::after{width:36px;height:36px;font-size:18px}.tag{top:7px;font-size:9px;padding:5px 6px}#was{left:7px}#now{right:7px}p{font-size:13px}section button{flex:1}section p{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><strong id="region">Texas</strong><h1 id="title" aria-live="polite">I-35 North</h1></div>
+<nav aria-label="Viewpoints">
+<output id="count"></output>
+<button id="prev" aria-label="Previous view">←</button>
+<select aria-label="Choose a location"></select>
+<button id="next" aria-label="Next view">→</button>
+</nav>
+</header>
+<figure>
+<img id="after" draggable="false" alt="Revised terrain">
+<img id="before" draggable="false" alt="Original terrain">
+<span id="was" class="tag">Before</span><span id="now" class="tag">After</span>
+<div id="rule"></div>
+<input type="range" min="0" max="100" value="43" step=".1" aria-label="Percentage of original view">
+</figure>
+<section>
+<p>Drag the divider to compare the two builds from the same camera.</p>
+<nav aria-label="Comparison mode">
+<button data-split="100">Before</button><button data-split="50">Split</button><button data-split="0">After</button>
+</nav></section>
+<footer><p>Lone Star &nbsp; / &nbsp; Godot 4.6 &nbsp; · &nbsp; 1280 × 720</p>
+<nav aria-label="Screenshots"><a id="old">Before PNG ↓</a><a id="new">After PNG ↓</a></nav></footer>
+</main>
+<script>
+const shots=/*VIEWS*/;
+const find = query => document.querySelector(query)
+const choose = find('select'),slider=find('input'),buttons=document.querySelectorAll('[data-split]')
+shots.forEach(([id,area,name],i)=>choose.add(new Option(name,i)))
+function show(index){
+ const i=(index+shots.length)%shots.length
+ const [key,region,title,first,last]=shots[i]
+ choose.selectedIndex=i
+ find('#region').textContent=region
+ find('#title').textContent=title
+ find('output').textContent=(i+1)+' / '+shots.length
+ for(const [id,link,url] of [['before','old',first],['after','new',last]]){
+   const img=find('#'+id),save=find('#'+link)
+   img.src=save.href='data:image/png;base64,'+url
+   img.alt=title+' — '+id
+   save.download=key+'-'+id+'.png'
+ }
+}
+function split(pct){
+ let value=Number(pct);slider.value=value
+ find('figure').style.setProperty('--split',value+'%')
+ find('#was').hidden=value<19
+ find('#now').hidden=value>81
+ find('#rule').hidden=value===0||value===100
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.split)===(value>0&&value<100?50:value))))
+}
+buttons.forEach(b=>b.onclick=()=>split(b.dataset.split))
+slider.oninput=()=>split(slider.value)
+choose.onchange=()=>show(choose.selectedIndex)
+find('#prev').onclick=()=>show(choose.selectedIndex-1)
+find('#next').onclick=()=>show(choose.selectedIndex+1)
+show(0);split(slider.value)
+</script>
+</body>
+</html>

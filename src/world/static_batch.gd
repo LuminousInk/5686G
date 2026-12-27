@@ -11,7 +11,7 @@ func add(pose: Transform3D, tint := Color.WHITE) -> void:
 	tints.append(tint)
 
 
-func publish(parent: Node3D, label: String, material: Material) -> void:
+func publish(parent: Node3D, label: String, material: Material, distance := 360.) -> void:
 	if poses.is_empty():
 		return
 	var group := MultiMesh.new()
@@ -24,7 +24,7 @@ func publish(parent: Node3D, label: String, material: Material) -> void:
 		group.set_instance_color(i,tints[i])
 	var node := MultiMeshInstance3D.new()
 	node.name = label
-	node.visibility_range_end = 65. if label=="Prairie" else 360.
+	node.visibility_range_end = 65. if label=="Prairie" else distance
 	node.visibility_range_end_margin = 8.
 	node.multimesh = group
 	node.material_override = material

@@ -11,8 +11,13 @@ Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) an
 | --- | --- |
 | Engine settings and startup | `src/project.godot`, `src/main.tscn` |
 | Metric layout and landmarks | `content/zones/roundhouse_greybox.json` |
-| Regional atlas, Census places and relief | `docs/TEXAS.md`, `tools/texas.py`, `src/world/texas_map.gd` |
-| Riverbanks, dry grass, distant ranges and CC0 materials | `src/world/woodland.gd`, `src/world/relief.gd`, `src/world/materials/README.md` |
+| Regional atlas, Census places and relief | `docs/TEXAS.md`, `tools/texas.py`, `tools/terrain/`, `src/world/texas_map.gd`, `src/world/contours.gdshader` |
+| Terrain tour and free flight | `src/ui/world_tour.gd`, `src/ui/survey_flight.gd`, `src/world/flight_path.gd` |
+| Flight recorder, matched screenshots and 3D map | `tools/terrain/flythrough.gd`, `tools/terrain/film.py`, `tools/terrain/route_card.py`, `tools/terrain/stills.gd`, `tools/terrain/compare.py`, `tools/terrain/atlas/` |
+| Terrain bake, road cuts and drainage | `tools/terrain/landforms.py`, `tools/terrain/grade.py`, `tools/terrain/weathering.py`, `src/world/beds.bin`, `src/world/terrace_surface.gd` |
+| Yard bluffs, reservoir and river jetty | `src/world/yard_bluffs.gd`, `src/rendering/shaders/yard_fill.gdshaderinc`, `src/world/impoundment.gd`, `src/world/landing.gd` |
+| Highway wrecks, industrial yards and settlement edges | `src/world/salvage.gd`, `src/world/service_stop.gd`, `src/world/tank_transfer.gd`, `src/world/cities/frontier.gd`, `src/world/cities/furnace.gd` |
+| Riverbanks, dry grass, distant ranges and CC0 materials | `src/world/backcountry.gd`, `src/world/woodland.gd`, `src/world/relief.gd`, `src/world/materials/README.md` |
 | Temple rail junction and elevation | `tools/texas_rail.py`, `src/world/railway.gd`, `src/world/relief.gd`, `tools/texas_landmarks.tsv` |
 | Highway, streaming and road exclusions | `content/zones/i35_corridor.json`, `src/world/corridor.gd`, `src/world/highway.gd`, `src/world/caliche.gd`, `src/world/landmarks.gd`, `src/world/escarpments.gd` |
 | Meshes, collisions and lighting | `src/runtime_loader.gd` |

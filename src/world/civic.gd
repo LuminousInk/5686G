@@ -1,14 +1,15 @@
 extends RefCounted
 
 # Each assembly belongs to exactly one replaceable slot. Only its trim is batched.
+const Works = preload("res://world/oilworks.gd")
 const Landmarks = preload("res://world/cities/landmark_kit.gd")
 const Occupation = preload("res://world/cities/occupation.gd")
-const KINDS := ["canal_bed","canal_arch","canal_span","capitol_dome","capitol_wing","capitol_column","ut_tower",
+const KINDS := ["vertibird_wreck","canal_bed","canal_arch","canal_span","capitol_dome","capitol_wing","capitol_column","ut_tower",
 	"mission_facade","bell_tower","cloister","stockyards_arch","neon_sign",
 	"mireles_shop","harkins_shop","navarro_shop","mireles_wall","harkins_wall",
 	"navarro_wall","tower_americas","robco_dome","reunion_tower","shattered_crown"]
 static func supports(kind: String) -> bool:
-	return kind in KINDS or kind in Occupation.TYPES or kind in Landmarks.TYPES
+	return kind in KINDS or kind in Works.TYPES or kind in Occupation.TYPES or kind in Landmarks.TYPES
 
 
 const STONE := "dfc194"
@@ -70,7 +71,7 @@ func template(style: String) -> Mesh:
 			sphere.radius = 5.67
 			sphere.height = 5.65
 		templates[style] = sphere
-	elif style=="drum":
+	elif style in ["drum","patinated"]:
 		var drum := CylinderMesh.new()
 		drum.height = 1
 		drum.radial_segments = 16
@@ -85,7 +86,9 @@ func material(style: String) -> Material:
 	if materials.has(style):
 		return materials[style]
 	var mat: Material
-	if style=="sprig":
+	if style in ["steel","patinated"]:
+		mat = preload("res://world/salvage.gd").material()
+	elif style=="sprig":
 		var shrub := StandardMaterial3D.new()
 		shrub.vertex_color_use_as_albedo = true
 		shrub.texture_repeat = false
@@ -120,6 +123,8 @@ func material(style: String) -> Material:
 func prepare(id: String, kind: String, size: Vector3, title: String) -> void:
 	slot = id
 	match kind:
+		"vertibird_wreck":
+			preload("res://world/airframe.gd").new().build(self)
 		"canal_bed","canal_arch","canal_span":
 			preload("res://world/cities/paseo.gd").new().build(self,kind)
 		"capitol_dome","capitol_column","capitol_wing","ut_tower":
@@ -133,6 +138,8 @@ func prepare(id: String, kind: String, size: Vector3, title: String) -> void:
 			for x in [-7,7]:
 				place("stone",Vector3(x,size.y*.5,4.6),Vector3(.9,size.y,.9),STONE)
 			place("lamp",Vector3(0,size.y-2,4.6),Vector3(12,.24,.24),GOLD)
+		_ when kind in Works.TYPES:
+			Works.new().build(self,kind,size)
 		_ when kind in Landmarks.TYPES:
 			Landmarks.new().build(self,kind,size)
 		_ when kind in Occupation.TYPES:
@@ -178,8 +185,10 @@ func publish(root: Node3D, kind: String, size: Vector3) -> void:
 		group.material_override = material(style)
 		root.add_child(group)
 		group.visibility_range_end = 1650 if size.y>=14 or kind=="shattered_crown" else 430
-		if style=="sprig":
-			group.visibility_range_end = 146
+		if kind=="wayfinding":
+			group.visibility_range_end = 570.
+		elif style=="sprig":
+			group.visibility_range_end = 215.
 		group.visibility_range_end_margin = 35
 
 

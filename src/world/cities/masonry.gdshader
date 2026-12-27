@@ -30,7 +30,13 @@ void fragment() {
 	float glass = 0.;
 	float lit = 0.;
 	if (abs(normal.y)<.3 && COLOR.a>.74) {
-		vec2 layout = wall / vec2(seed>.66 ? 2.35 : 3.4,3.5) + vec2(.5,0.);
+		// Vary the bay width, sill and framing by building rather than
+		// repeating the same square opening at every address.
+		bool curtain = seed>.78;
+		bool mill = seed<.18;
+		bool tenement = seed>.42 && seed<.57;
+		float bay = curtain ? 1.64 : (mill ? 4.25 : (tenement ? 2.11 : 3.4));
+		vec2 layout = wall/vec2(bay,3.5)+vec2(.5,0.);
 		vec2 pane = fract(layout);
 		vec2 edge = abs(pane-.5);
 		float state = hash21(floor(layout)+seed);
@@ -39,10 +45,22 @@ void fragment() {
 			tint *= .42+2.6*texture(bricks,wall*vec2(.28,.34)).rgb;
 		}
 		// Soot accumulates under sills. Some floors have lost every other pane.
-		vec2 frame = vec2(seed>.66 ? .432:.34,.31);
+		vec2 frame = vec2(.339,.31);
+		if (mill) {
+			frame = vec2(.437,.203);
+			tint *= vec3(.73,.61,.57);
+		} else if (curtain) {
+			frame = vec2(.481,.426);
+			tint = mix(tint,vec3(.053,.081,.073),.76);
+		} else if (tenement) {
+			frame = vec2(.273,.354);
+			tint *= vec3(.84,.71,.61);
+		}
 		float opening = max(edge.x-frame.x,edge.y-frame.y);
 		float recess = 1.-smoothstep(.01,.045,opening);
 		float muntin = min(edge.x,abs(pane.y-.63));
+		if (mill) muntin = min(abs(fract(layout.x*4.)-.5)*.25,abs(pane.y-.46));
+		if (curtain) muntin = abs(pane.y-.24);
 		glass = (1.-smoothstep(-.035,-.017,opening))*smoothstep(.007,.023,muntin);
 		glass *= step(.11,state);
 		vec3 pane_tint = mix(vec3(.007,.009,.009),vec3(.046,.076,.084),step(.42,state));
@@ -50,7 +68,13 @@ void fragment() {
 		tint *= (.52+.44*shell+.25*drip)*(.72+.28*smoothstep(.0,.08,pane.y));
 		tint *= 1.-.62*recess;
 		tint += vec3(.07,.05,.04)*step(.935,pane.y);
+		if (curtain) {
+			float reflection = smoothstep(.21,.89,hash21(floor(layout*vec2(.33,.2))+seed));
+			pane_tint += vec3(.035,.061,.074)*reflection;
+		}
 		tint = mix(tint,pane_tint+grain*.039,glass);
+		float scorch = smoothstep(.17,.34,soot+.13*drip);
+		tint *= mix(.51,1.08,scorch);
 		lit = glass*step(.966,state)*(.6+drip);
 	}
 	ALBEDO = tint*mix(vec3(.69),vec3(.34,.48,.27),hot);

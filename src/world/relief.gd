@@ -9,6 +9,7 @@ const WATER_Y := -4.6
 var hills := FastNoiseLite.new()
 var route_nodes := {}
 var grid := FileAccess.get_file_as_bytes("res://world/texas.bin")
+var heights := FileAccess.get_file_as_bytes("res://world/beds.bin")
 var depot: Vector3
 var urban: Dictionary
 var blasts := {}
@@ -92,11 +93,25 @@ func land(x: float, z: float) -> float:
 # Offset along the old river and half-length of each remaining spring-fed pool.
 func pools(river: Vector3) -> Array[Vector2]:
 	if river.z < -6000:
-		return [Vector2(0,62),Vector2(-156,58),Vector2(207,42)]
-	return [Vector2(0,58),Vector2(124,41)]
+		return [Vector2(0,100),Vector2(-179,63),Vector2(181,57)]
+	if river.z > -1900:
+		return [Vector2(-24,135),Vector2(176,52)]
+	return [Vector2(0,80),Vector2(146,47)]
 
 
+# Called on lattice vertices by grade(), collision tiles and the route cache.
+# Off-grid callers use the same diagonal split as the Jolt height field.
 func ground(x: float, z: float) -> float:
+	var u := (x-depot.x+4800.)/STEP
+	var v := (z-depot.z+7680.)/STEP
+	if u<0 or v<0 or u>=1024 or v>=2048 or heights.is_empty():
+		return natural(x,z)
+	if u!=floorf(u) or v!=floorf(v):
+		return grade(x,z)
+	return heights.decode_float(4*(int(v)*1024+int(u)))
+
+
+func natural(x: float, z: float) -> float:
 	var h := land(x,z)
 	var at := Vector2(x-depot.x,z-depot.z)
 	var key := Vector2i((at/256.).floor())
@@ -118,11 +133,12 @@ func ground(x: float, z: float) -> float:
 		var gravel := hills.get_noise_2d(x*9,z*9)
 		var bank := lerpf(river.y-3.8,river.y-.45,smoothstep(3,38,d))+gravel*.61
 		# The wider Brazos retains more water in its bends than the San Marcos.
-		var half_width := 20.0 if river == crossings[1] else 15.0
+		var half_width := 22. if river == crossings[1] else (20. if river==crossings[2] else 15.)
+		half_width += sin(x*.058+1.7)*3.+gravel*5.
 		for pool in pools(river):
 			var u := (x-river.x-pool.x)/pool.y
-			var v := (z-channel(x,river)-gravel*5)/half_width
-			bank -= 2.35*(1.-smoothstep(.12,1.,u*u+v*v))
+			var v := (z-channel(x,river)-gravel*6.5)/half_width
+			bank -= 2.87*(1.-smoothstep(.16,1.,u*u+v*v))
 		var blend := maxf(smoothstep(38,115,d),smoothstep(315,440,dx))
 		h = lerpf(bank,h,blend)
 	for i in PADS.size():

@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Service = preload("res://world/service_stop.gd")
+
 var zone
 var roads: Array
 var terrain
@@ -54,7 +56,7 @@ func crossing(root: Node3D, point: Vector3) -> void:
 			var x := center+dx
 			var start := Vector3(x,level,zone.relief.channel(x,point))
 			var end := Vector3(x+4,level,zone.relief.channel(x+4,point))
-			var width := Vector3.BACK*22
+			var width := Vector3.BACK*32
 			for v in [start-width,start+width,end-width,end-width,start+width,end+width]:
 				river.add_vertex(v)
 	river.generate_normals()
@@ -70,6 +72,7 @@ func crossing(root: Node3D, point: Vector3) -> void:
 	surface.set_shader_parameter("ripples",waves)
 	water.material_override = surface
 	root.add_child(water)
+	preload("res://world/waterline.gd").new().build(self,root,point)
 	box(root,point+Vector3.DOWN*.46,Vector3(15.9,.86,142),"69635b")
 	preload("res://world/garden.gd").occlude(root,point+Vector3.DOWN*.46,Vector3(15,.6,140))
 	for side in [-1,1]:
@@ -84,16 +87,9 @@ func crossing(root: Node3D, point: Vector3) -> void:
 			box(root,pier-Vector3.UP*depth*.5,Vector3(1.7,depth,2.6),"77746b",true)
 		var edge: Vector3 = point+Vector3.RIGHT*side*7.65
 		box(root,edge+Vector3.UP*.49,Vector3(.52,1,140),"c9bba4",true)
-		for z in range(-60,61,20):
-			box(root,edge+Vector3(0,1,z),Vector3(.52,12,.52),"833c23")
-			box(root,edge+Vector3(0,6.65,z),Vector3(.46,.48,20),"88462d")
-			var post := Node3D.new()
-			post.position = edge+Vector3(0,3.85,z+5)
-			post.rotation.x = .98
-			root.add_child(post)
-			box(post,Vector3.ZERO,Vector3(.32,.32,11.86),"984a2d")
-	for z in range(-60,61,20):
-		box(root,point+Vector3(0,6.8,z),Vector3(13,.46,.44),"6c3828")
+	preload("res://world/tied_truss.gd").new().build(root,point,zone.relief.crossings.find(point))
+	if point==zone.relief.crossings[2]:
+		preload("res://world/landing.gd").new().build(root,point,zone.relief)
 
 
 func build(root: Node3D, entry: Dictionary) -> void:
@@ -115,6 +111,8 @@ func build(root: Node3D, entry: Dictionary) -> void:
 
 func reserved(point: Vector3, margin: float) -> bool:
 	var at := Vector2(point.x+zone.position.x,point.z+zone.position.z)
+	if Service.PAD.grow(margin).has_point(at):
+		return true
 	for site in zone.plan.sectors:
 		var radius := 205.0 if site.id in ["nukees","cota","wattz","dealey","poseidon"] else 97.0
 		if at.distance_squared_to(Vector2(site.xz[0],site.xz[1]))<pow(radius+margin,2):
@@ -137,6 +135,8 @@ func excluded(point: Vector3, margin := 0.0) -> bool:
 
 
 func scatter(root: Node3D, cell: int, span: float) -> void:
+	if cell==floori((zone.position.z-Service.ORIGIN.z)/span):
+		Service.new().build(root,zone.relief)
 	preload("res://world/escarpments.gd").new().build(self,root,cell,span)
 	preload("res://world/woodland.gd").new().build(self,root,cell,span)
 	rng.seed = 50000+cell

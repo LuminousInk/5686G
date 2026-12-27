@@ -1,0 +1,15 @@
+#compare{border:1px solid #bc9b65;border-radius:4px;color:#ffd795;background:#1c2626;padding:8px 15px;font-size:13px;min-width:94px}
+#compare:hover,#compare[aria-pressed=true]{color:#181b19;background:#f6bc64}
+#splitView{position:absolute;z-index:2;inset:21% 0 22%;pointer-events:none}
+#swipe{position:absolute;top:0;left:50%;width:32px;transform:translateX(-50%);height:100%;pointer-events:auto;cursor:ew-resize;touch-action:none;outline:none}
+#swipe:before{content:'';position:absolute;top:0;left:15px;height:100%;width:2px;background:#ffdaa0;box-shadow:0 0 8px #291903}
+#swipe span{position:absolute;font:600 13px system-ui;border-radius:3px;background:#121b1cef;color:#ffefd6;padding:5px 10px}
+#swipe #leftTag{right:88%;top:2px}
+#swipe #rightTag{left:88%;top:2px}
+#swipe .knob{display:grid;place-content:center;white-space:nowrap;border-radius:50%;height:39px;width:39px;background:#ffd385;color:#181914;font:700 21px system-ui;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #342a21,0 1px 6px #131515aa}
+#swipe:focus-visible .knob{outline:3px solid white;outline-offset:3px}
+@media(max-width:830px){
+ #compare{font-size:12px;min-width:75px;padding:7px 8px}
+ #splitView{inset:23% 0 18%}
+}
+@media(max-width:355px){#legend i{width:9px;margin-right:3px}#legend{gap:7px}}

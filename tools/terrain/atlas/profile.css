@@ -1,0 +1,22 @@
+#transect{position:absolute;pointer-events:none;inset:0;width:100%;height:100%;z-index:1}
+#profile{position:absolute;z-index:4;bottom:12%;right:4%;width:min(344px,92%);background:#101b1af5;color:#fee6b9;border:1px solid #87938387;border-radius:6px;padding:16px 17px 12px;box-shadow:0 8px 24px #1017144a}
+#profile.left{left:4%;right:auto;bottom:22%}
+#profile button{position:absolute;top:3px;right:4px;padding:4px 8px;font-size:22px;background:transparent;border:0}
+#profile svg{display:block;margin:5px 0 3px;width:100%}
+#profile p{font-size:12px;margin-top:4px}
+#profile strong{font:23px Georgia,serif;color:#fff4d7}
+#profile p.ranges{display:flex;justify-content:space-between;font-weight:600;color:#ffbd59}
+#profile span{color:#afe1d9}
+#hint{display:none}
+@media(max-width:830px){
+ #hint{display:block;font-size:11px;color:#ffc77d}
+ #profile,#profile.left{width:min(330px,92vw);left:4%;right:auto;bottom:16%;padding:10px 12px 8px}
+ #profile.above{top:clamp(166px,22%,210px);bottom:auto}
+ #profile svg{max-height:78px}
+ #profile p{font-size:11px}
+}
+@media(max-height:590px){
+ #profile,#profile.left,#profile.above{top:35%;bottom:auto;width:min(270px,90vw);padding:6px 12px}
+ #profile svg{max-height:46px}
+ #profile p{font-size:10px}#profile strong{font-size:16px}
+}
