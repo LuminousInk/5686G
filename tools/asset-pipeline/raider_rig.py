@@ -40,7 +40,7 @@ def paints(asset):
         old = WHO=="ticket"
         table["Skin"] = material("Face",(.86,.70,.60) if old else (.62,.60,.58),.55,0,image=(asset("old_lightskinned_male_diffuse.png" if old else "middleage_darkskinned_male_diffuse.png"),None,0.0),grain=.10,grime=.5)
         table["Eye"] = material("Iris",(.95,.93,.90),.12,0,image=(asset("grey_eye.png" if old else "brown_eye.png"),None,0.0),grain=0)
-        table["Hair"] = material("Hair",(.30,.235,.165) if old else (.050,.042,.036),.8,0,grain=.1)
+        table["Hair"] = material("Hair",(.25,.150,.080) if old else (.050,.042,.036),.8,0,grain=.1)
     if WHO=="ticket":
         table["Cloth"] = material("Kerchief",(.150,.030,.020),.9,0,.6,bare=(.22,.09,.05),bare_metal=0,grain=.6,mud=.3,grime=.45)
         table["Shirt"] = material("Work",(.040,.060,.095),.92,0,.5,bare=(.10,.105,.11),bare_metal=0,image=sweater,grain=.3,mud=.3,grime=.45,folds=.5)

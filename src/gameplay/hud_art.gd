@@ -111,9 +111,9 @@ func smudge(box: Rect2, deep: float) -> void:
 
 
 func _draw() -> void:
-	smudge(left,.42)
+	smudge(left,.28)
 	if right.size.x>0:
-		smudge(right,.55)
+		smudge(right,.45)
 	bracket(left,health,false)
 	draw_compass()
 	if right.size.x>0:

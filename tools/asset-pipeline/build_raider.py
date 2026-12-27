@@ -237,7 +237,7 @@ if FACED:
         return add(name,bm,"head")
     down = lambda p: Vector((p.x*1.2,0,-1))
     ears = lambda p: p.y>head.y+(.012 if p.z<sight.z+.012 else -.040)+.016*noise.noise(p*55)
-    level = eye.z+.052
+    level = eye.z+(.038 if WHO=="ticket" else .052)
     # A close cap of hair under the tufts, so no scalp shows between them.
     grown = lambda p: ears(p) and level+.03>p.z>nose.z-.026+.5*max(0,head.y+.05-p.y) and not (abs(p.x)>.074 and p.y<head.y+.040 and p.z<sight.z+.010)
     long = .011 if WHO=="ticket" else .005
@@ -394,7 +394,7 @@ if WHO in ("ticket","dealer"):
     # Hats sit on the head, measured rather than guessed.
     shell = tree_of(skin)
     crown = shell.ray_cast(Vector((0,head.y-.01,top.z+.3)),Vector((0,0,-1)))[0]
-    level = eye.z+.052
+    level = eye.z+(.038 if WHO=="ticket" else .052)
     span = [(shell.ray_cast(Vector((0,head.y-.01,level))+way,-way)[0]-Vector((0,head.y-.01,level))).dot(way) for way in (Vector((1,0,0)),Vector((0,1,0)),Vector((0,-1,0)))]
     middle = Vector((0,head.y-.01+(span[1]-span[2])*.5,level))
     wide,deep = span[0]+.014,(span[1]+span[2])*.5+.014

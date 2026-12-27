@@ -128,7 +128,7 @@ func fight() -> void:
 	var ahead := -player.global_basis.z
 	var side := player.global_basis.x
 	var ghoul := hostile("ghoul",player.position+ahead*9.5+side*.6)
-	var raider := hostile("raider",player.position+ahead*7.2-side*2.4)
+	var raider := hostile("raider",player.position+ahead*7.6+side*3.4)
 	await follow(ghoul,1.1,1.5)
 	await still("2_rush")
 	var hp: int = ghoul.get_meta("hp")
