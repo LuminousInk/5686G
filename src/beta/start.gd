@@ -113,7 +113,7 @@ func _input(event):
 		elif key in [KEY_ESCAPE,KEY_E,KEY_ENTER,KEY_F3]:
 			mail.close_mail()
 		return
-	if not game or game.modal or game.overview.visible or game.corridor.atlas.visible or game.car.bay.screen or game.pad.tab>=0 or game.armory.active or LimboConsole.is_open():
+	if not game or game.shell.opened() or game.modal or game.overview.visible or game.corridor.atlas.visible or game.car.bay.screen or game.pad.tab>=0 or game.armory.active or LimboConsole.is_open():
 		return
 	if key==KEY_F3 and not game.car.driving and game.hp>0:
 		get_viewport().set_input_as_handled()

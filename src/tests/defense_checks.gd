@@ -15,6 +15,7 @@ static func run(game, check: Callable) -> void:
 	yard.select(-1)
 	check.call(not yard.place("auto_turret",Vector3(14.2,0,2.1)) and game.bag.count("metal_scrap")==20 and game.bag.count("caps")==45,"deduct exactly once")
 	check.call(yard.place("barricade",Vector3(12,0,4)) and yard.place("corrugated_wall",Vector3(12,0,6)),"build both defenses")
+	check.call(await stagger_structure(game,Vector3(12,0,4)),"Gate 4 | nonfatal stagger pauses actual structure damage then resumes")
 	check.call(not yard.place("barricade",Vector3(13,0,6)) and game.bag.count("metal_scrap")==4,"reject shortage")
 	# Buy the extra two turrets from actual quest proceeds and materials.
 	game.ticket.open_cue("shop")
@@ -56,3 +57,45 @@ static func run(game, check: Callable) -> void:
 			break
 	check.call(wave.shots==6 and game.hp==93,"three turrets intercept the ghouls")
 	check.call(wave.completed==1 and game.targets.is_empty() and not wave.active,"wave clear")
+
+
+# Reuse the real placed barricade and ordinary actor; restore the test fixture
+# before the existing wave scenario continues. No extra loot, rewards or costs.
+static func stagger_structure(game, point: Vector3) -> bool:
+	var yard = game.yard
+	var wave = yard.defense
+	if not yard.placed.has(point) or wave.active:
+		return false
+	var block: StaticBody3D = yard.placed[point]
+	var hp := int(block.get_meta("hp"))
+	var damage := int(game.enemies.ghoul.game_damage)
+	var player_hp := int(game.hp)
+	var stock: Dictionary = game.bag.stock.duplicate(true)
+	var progress: Dictionary = game.progress.snapshot()
+	var targets: Array = game.targets.duplicate()
+	var wave_state := [wave.active,wave.completed,wave.shots,wave.attackers.duplicate()]
+	var enemy: CharacterBody3D = game.spawn_enemy("ghoul",point+Vector3(0,.003,.85))
+	enemy.set_meta("wait",0)
+	enemy.set_meta("attack",0)
+	for i in 3:
+		await game.get_tree().physics_frame
+	var brain = enemy.get_node("Brain")
+	var enemy_hp := int(enemy.get_meta("hp"))
+	var floor_hit: Dictionary = game.ray(enemy.position+Vector3.UP*.6,enemy.position+Vector3.DOWN,[enemy.get_rid(),game.player.get_rid()])
+	var ok: bool = hp>damage and enemy.position.distance_to(point)<1.1 and not floor_hit.is_empty() and floor_hit.normal.y>.9
+	game.hurt(enemy,5)
+	ok = ok and enemy.get_meta("state")=="stagger" and brain.stagger==11 and enemy.get_meta("hp")==enemy_hp-5
+	for tick in 11:
+		wave.advance(enemy)
+		ok = ok and block.get_meta("hp")==hp and brain.stagger==10-tick and enemy.get_meta("attack")==0
+	wave.advance(enemy)
+	ok = ok and block.get_meta("hp")==hp-damage and brain.stagger==0 and enemy.get_meta("state")=="attack" and enemy.get_meta("attack")==45
+	wave.advance(enemy)
+	ok = ok and block.get_meta("hp")==hp-damage and enemy.get_meta("attack")==44 and enemy.get_meta("hp")==enemy_hp-5 and game.targets.has(enemy)
+	block.set_meta("hp",hp)
+	game.targets.erase(enemy)
+	enemy.collision_layer = 0
+	enemy.queue_free()
+	await game.get_tree().process_frame
+	await game.get_tree().process_frame
+	return ok and not is_instance_valid(enemy) and game.targets==targets and game.hp==player_hp and game.bag.stock==stock and game.progress.snapshot()==progress and [wave.active,wave.completed,wave.shots,wave.attackers]==wave_state and yard.placed.get(point)==block and block.get_meta("hp")==hp

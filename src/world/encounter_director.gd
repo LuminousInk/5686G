@@ -156,6 +156,14 @@ func nest(id: String, at: Vector3) -> void:
 		threats[id].append(actor)
 
 
+# Match ordinary encounter visibility: terrain and solid structures obstruct contact.
+func vehicle_reachable(enemy: CharacterBody3D) -> bool:
+	var hull := game.car.get_child(0) as CollisionShape3D
+	if not hull:
+		return false
+	return game.ray(enemy.global_position+Vector3.UP,hull.global_position,[enemy.get_rid(),game.player.get_rid()]).get("collider")==game.car
+
+
 func update(at: Vector3, dt: float) -> void:
 	if seed_used!=game.progress.corridor_seed:
 		reset()
@@ -172,7 +180,7 @@ func update(at: Vector3, dt: float) -> void:
 				continue
 			var delta: Vector3 = at-enemy.position
 			var brain = enemy.get_node("Brain")
-			if game.car.driving and delta.length()<3.4:
+			if game.car.driving and delta.length()<3.4 and vehicle_reachable(enemy):
 				if brain.cooldown<=0:
 					game.car.hp = maxi(0,game.car.hp-(25 if id=="paluxy" else 4))
 					brain.cooldown = 65

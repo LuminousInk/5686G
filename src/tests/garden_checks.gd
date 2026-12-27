@@ -143,3 +143,86 @@ static func gate(game) -> bool:
 	for i in 2:
 		await tree.physics_frame
 	return door.barrier.disabled and not yard.toggle_gate(door)
+
+
+# Final disposable trial only: actual wall, vehicle and ordinary encounter.
+# No economy adjustment, save-slot write or subsequent gameplay scenario.
+static func vehicle_occlusion(game) -> bool:
+	var tree: SceneTree = game.get_tree()
+	var yard = game.yard
+	var car = game.car
+	var player: FPSController = game.player
+	var encounter = game.corridor.encounters
+	var point := Vector3(12,0,4)
+	if car.driving or yard.placed.has(point) or not encounter.threats.is_empty():
+		return false
+	for route in encounter.routes.values():
+		if not route.members.is_empty():
+			return false
+	var car_before: Dictionary = car.bay.snapshot()
+	var player_before := player.transform
+	var camera_before := player.camera.rotation
+	var stock: Dictionary = game.bag.stock.duplicate(true)
+	var progress: Dictionary = game.progress.snapshot()
+	var targets: Array = game.targets.duplicate()
+	var buildings: Dictionary = yard.placed.duplicate()
+	var hull_hp := int(car.hp)
+	var player_hp := int(game.hp)
+	var elapsed := float(encounter.elapsed)
+	var next_check := float(encounter.next_check)
+	player.position = Vector3(14,.003,5)
+	player.move(Vector2.ZERO)
+	await tree.physics_frame
+	var site: String = yard.site("corrugated_wall",point)
+	if site not in ["","Insufficient materials"]:
+		return false
+	# The preceding gate test spent materials. Construct the same actual legal
+	# physical wall as a disposable QA fixture without granting/taking resources.
+	yard.construct("corrugated_wall",point,int(yard.specs.corrugated_wall.max_hp))
+	var wall: StaticBody3D = yard.placed[point]
+	car.transform = Transform3D(Basis.IDENTITY,Vector3(12,.62,6.25))
+	car.linear_velocity = Vector3.ZERO
+	car.angular_velocity = Vector3.ZERO
+	car.drive(Vector2.ZERO)
+	for i in 15: await tree.physics_frame
+	player.position = car.position+Vector3(2,-.53,0)
+	for i in 2: await tree.physics_frame
+	var ok: bool = car.enter_vehicle()
+	for i in 5: await tree.physics_frame
+	var blocked: CharacterBody3D = game.spawn_enemy("ghoul",Vector3(12,.003,3.14))
+	for i in 3: await tree.physics_frame
+	var brain = blocked.get_node("Brain")
+	var shape := car.get_child(0) as CollisionShape3D
+	var hit: Dictionary = game.ray(blocked.global_position+Vector3.UP,shape.global_position,[blocked.get_rid(),player.get_rid()])
+	ok = ok and blocked.position.distance_to(car.position)<3.4 and hit.get("collider")==wall and brain.cooldown==0
+	encounter.next_check = INF
+	encounter.threats = {"belton":[blocked]}
+	encounter.update(car.position,1./60.)
+	ok = ok and car.hp==hull_hp and brain.cooldown==0
+	encounter.threats.clear()
+	game.targets.erase(blocked)
+	blocked.collision_layer = 0
+	blocked.queue_free()
+	yard.remove_piece(point)
+	for i in 3: await tree.physics_frame
+	var control: CharacterBody3D = game.spawn_enemy("ghoul",Vector3(12,.003,3.14))
+	for i in 3: await tree.physics_frame
+	var control_brain = control.get_node("Brain")
+	var visible: Dictionary = game.ray(control.global_position+Vector3.UP,shape.global_position,[control.get_rid(),player.get_rid()])
+	ok = ok and control.position.distance_to(car.position)<3.4 and visible.get("collider")==car and control_brain.cooldown==0
+	var unblocked_hp := int(car.hp)
+	encounter.threats = {"belton":[control]}
+	encounter.update(car.position,1./60.)
+	ok = ok and car.hp==unblocked_hp-4 and control_brain.cooldown==64
+	encounter.update(car.position,1./60.)
+	ok = ok and car.hp==unblocked_hp-4 and control_brain.cooldown==63
+	# Remove all fixture threats/routing additions and restore original state.
+	encounter.reset()
+	encounter.elapsed = elapsed
+	encounter.next_check = next_check
+	car.bay.restore(car_before)
+	player.transform = player_before
+	player.camera.rotation = camera_before
+	await tree.process_frame
+	await tree.process_frame
+	return ok and not is_instance_valid(blocked) and not is_instance_valid(control) and game.targets==targets and yard.placed==buildings and game.bag.stock==stock and game.progress.snapshot()==progress and game.hp==player_hp and car.hp==hull_hp and not car.driving and encounter.threats.is_empty()

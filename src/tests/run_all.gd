@@ -121,6 +121,7 @@ func run() -> void:
 	root.add_child(trial)
 	await ticks(15)
 	check(await preload("res://tests/garden_checks.gd").gate(trial.get_node("Game")),"Boneyard | place, open, reload and protect the gate passage")
+	check(await preload("res://tests/garden_checks.gd").vehicle_occlusion(trial.get_node("Game")),"W6 | solid wall protects buggy from nearby mutant; clear encounter unchanged")
 	check(await preload("res://tests/feel_checks.gd").run(trial.get_node("Game")),"Gate A2 | tracer, hit marks, flinch, ammo, vehicle readout and settings")
 	trial.queue_free()
 	await process_frame

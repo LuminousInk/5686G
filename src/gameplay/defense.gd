@@ -105,6 +105,11 @@ func advance(enemy: CharacterBody3D) -> void:
 	var damage := int(game.enemies[enemy.get_meta("enemy")].game_damage)
 	var cooldown := maxi(0,int(enemy.get_meta("attack"))-1)
 	enemy.set_meta("attack",cooldown)
+	var brain = enemy.get_node("Brain")
+	# Consume the existing stagger before either player or structure actions.
+	if brain.stagger>0:
+		brain.act()
+		return
 	for point in yard.placed.keys():
 		var body: StaticBody3D = yard.placed[point]
 		var touching := enemy.position.distance_to(point)<1.1
@@ -112,13 +117,14 @@ func advance(enemy: CharacterBody3D) -> void:
 			touching = body.in_reach(enemy.global_position)
 		if touching:
 			if cooldown==0:
+				brain.enter("attack")
 				var hp := int(body.get_meta("hp"))-damage
 				body.set_meta("hp",hp)
 				if hp<=0:
 					yard.remove_piece(point)
 				enemy.set_meta("attack",45)
 			return
-	if not enemy.get_node("Brain").act():
+	if not brain.act():
 		pursue(enemy)
 
 
