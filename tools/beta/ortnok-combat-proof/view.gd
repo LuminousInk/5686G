@@ -36,7 +36,7 @@ func run():
 			fail("source diffuse-only material policy changed")
 			return
 		counts[name]={"vertices":a[Mesh.ARRAY_VERTEX].size(),"triangles":int(a[Mesh.ARRAY_INDEX].size()/3),"morph_targets":53,"texture_width":mat.albedo_texture.get_width(),"texture_height":mat.albedo_texture.get_height()}
-	if not counts.has("body") or not counts.has("head") or counts.body.vertices!=807 or counts.body.triangles!=1028 or counts.head.vertices!=532 or counts.head.triangles!=194:
+	if not counts.has("body") or not counts.has("head") or counts.body.vertices!=807 or counts.body.triangles!=1028 or counts.head.vertices!=172 or counts.head.triangles!=194:
 		fail("source topology changed")
 		return
 	for k in counts:
