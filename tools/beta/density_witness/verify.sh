@@ -42,7 +42,7 @@ mkdir -p "$XDG_DATA_HOME" "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME"
 godot --version | tee "$DENSITY_QA_DIR/version.log"
 timeout 120s godot --headless --path "$stage" --import 2>&1 | tee "$DENSITY_QA_DIR/import.log"
 timeout 60s godot --headless --path "$stage" --check-only --script res://beta/desk.gd 2>&1 | tee "$DENSITY_QA_DIR/desk-check-only.log"
-LIBGL_ALWAYS_SOFTWARE=1 timeout 240s xvfb-run -a -s '-screen 0 2560x1440x24' godot --path "$stage" --rendering-method gl_compatibility --script res://beta/desk_density_window_witness.gd 2>&1 | tee "$DENSITY_QA_DIR/window-proof.log"
+LIBGL_ALWAYS_SOFTWARE=1 timeout 240s xvfb-run -a -s '-screen 0 2560x1440x24' godot --path "$stage" --rendering-method gl_compatibility --audio-driver Dummy --script res://beta/desk_density_window_witness.gd 2>&1 | tee "$DENSITY_QA_DIR/window-proof.log"
 grep -Fqx 'DESK_DENSITY_WITNESS PASS 86/86' "$DENSITY_QA_DIR/window-proof.log"
 if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' "$DENSITY_QA_DIR/"*.log; then exit 1; fi
 python - <<'PY'
