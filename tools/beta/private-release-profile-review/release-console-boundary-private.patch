@@ -1,0 +1,51 @@
+--- a/src/project.godot
++++ b/src/project.godot
+@@ -48,18 +48,4 @@
+ [autoload]
+ DialogueManager="*res://addons/dialogue_manager/dialogue_manager.gd"
+ PhantomCameraManager="*res://addons/phantom_camera/scripts/managers/phantom_camera_manager.gd"
+-LimboConsole="*res://addons/limbo_console/limbo_console.gd"
+-
+-[input]
+-limbo_console_toggle={
+-"deadzone": 0.5,
+-"events": [Object(InputEventKey,"keycode":96)]
+-}
+-limbo_auto_complete_reverse={
+-"deadzone": 0.5,
+-"events": [Object(InputEventKey,"keycode":4194306,"shift_pressed":true)]
+-}
+-limbo_console_search_history={
+-"deadzone": 0.5,
+-"events": [Object(InputEventKey,"keycode":82,"ctrl_pressed":true)]
+-}
++LimboConsole="*res://gameplay/release_console_boundary.gd"
+--- a/src/export_presets.cfg
++++ b/src/export_presets.cfg
+@@ -6,7 +6,7 @@
+ custom_features=""
+ export_filter="all_resources"
+ include_filter="*.json,*.bin,*.txt,*.dialogue"
+-exclude_filter="tests/*,addons/proton_scatter/presets/grass.tscn,addons/proton_scatter/presets/scatter_default.tscn,addons/phantom_camera/examples/*,addons/terrain_3d/extras/particle_example/*"
++exclude_filter="tests/*,addons/proton_scatter/presets/grass.tscn,addons/proton_scatter/presets/scatter_default.tscn,addons/phantom_camera/examples/*,addons/terrain_3d/extras/particle_example/*,addons/limbo_console/*,addons/limbo_console.cfg,addons/limbo_console_theme.tres,gameplay/dev_console.gd,gameplay/dev_console.gd.uid"
+ export_path=""
+ encryption_include_filters=""
+ encryption_exclude_filters=""
+--- a/src/gameplay/session.gd
++++ b/src/gameplay/session.gd
+@@ -60,7 +60,6 @@
+ 	add_child(armory)
+ 	car = preload("res://vehicles/wasteland_vehicle.gd").new()
+ 	add_child(car)
+-	add_child(preload("res://gameplay/dev_console.gd").new())
+ 	overview = preload("res://gameplay/yard_map.gd").new()
+ 	var map_layer := CanvasLayer.new()
+ 	add_child(map_layer)
+--- /dev/null
++++ b/src/gameplay/release_console_boundary.gd
+@@ -0,0 +1,5 @@
++extends Node
++
++# Private Android release boundary: no console implementation or input handling.
++func is_open() -> bool:
++	return false
