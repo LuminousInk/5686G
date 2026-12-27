@@ -15,7 +15,7 @@ func _ready() -> void:
 		label.add_theme_font_override("font",HudArt.font())
 		label.add_theme_color_override("font_color",HudArt.INK)
 		label.add_theme_color_override("font_outline_color",HudArt.SHADOW)
-		label.add_theme_constant_override("outline_size",4)
+		label.add_theme_constant_override("outline_size",7)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if id in ["prompt","notice","status"]:
 			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -63,7 +63,8 @@ func update_info(game) -> void:
 	art.threats = threats(game)
 	put("hp","HP",Vector2(edge+9*unit,y-6*unit),40*unit,roundi(18*unit))
 	put("ap","" if building else ("HULL" if driving else "AP"),Vector2(size.x-edge-69*unit,y-6*unit),60*unit,roundi(18*unit),HORIZONTAL_ALIGNMENT_RIGHT)
-	var count: String = "%d km/h" % roundi(game.car.linear_velocity.length()*3.6) if driving else "%d/%d" % [game.rounds,game.bag.count(game.weapon.ammo_id)]
+	var held: int = game.armory.view.unseated()
+	var count: String = "%d km/h" % roundi(game.car.linear_velocity.length()*3.6) if driving else "%d/%d" % [game.rounds-held,game.bag.count(game.weapon.ammo_id)+held]
 	put("ammo","" if building else count,Vector2(size.x-edge-w,y+42*unit),w-10*unit,roundi(24*unit),HORIZONTAL_ALIGNMENT_RIGHT)
 	# Notices top left, target or alert top centre, actions below the reticle.
 	var news: String = game.message if game.ttl and clear else ""
@@ -88,7 +89,8 @@ func update_info(game) -> void:
 		action = "E) "+action
 	var wide := minf(620*unit,size.x-edge*2)
 	put("prompt",action if clear else "",Vector2((size.x-wide)*.5,size.y*(.74 if building or driving else .6)),wide,points,HORIZONTAL_ALIGNMENT_CENTER)
-	art.sight = clear and not driving
+	# Aimed, the irons do the pointing.
+	art.sight = clear and not driving and (game.armory.view.aim<.55 or not game.armory.view.sighted)
 	art.spread = game.armory.kick*110+(0.0 if game.armory.aiming else 3.0)
 	# The next shot leaves where recoil points it. Show that honestly.
 	var lens := tan(deg_to_rad(game.player.camera.fov*.5))
@@ -113,9 +115,6 @@ func status(game) -> String:
 	if game.corridor.active:
 		var at: Vector3 = game.car.position if game.car.driving else game.player.position
 		return "San Antonio  %.1f km" % ((game.corridor.position.z-at.z)/1000.0)
-	if game.yard.defense.active:
-		var count: Array = game.yard.defense.counts()
-		return "West %d   South %d   East %d" % [count[1],count[2],count[0]]
 	return ""
 
 

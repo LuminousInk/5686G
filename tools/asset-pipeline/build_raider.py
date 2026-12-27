@@ -40,13 +40,17 @@ if WHO=="ghoul":
     traits.update(age=.86,muscle=.44,weight=.20,height=.52)
 elif WHO=="ticket":
     traits.update(age=.78,muscle=.60,weight=.74,height=.50)
-traits["race"] = {"caucasian":.7,"african":.15,"asian":.15}
+elif WHO=="dealer":
+    traits.update(age=.70,muscle=.56,weight=.42,height=.60)
+traits["race"] = {"caucasian":.12,"african":.80,"asian":.08} if WHO=="dealer" else {"caucasian":.7,"african":.15,"asian":.15}
+# Ticket and the Dealer talk face to face, so they wear their own.
+FACED = WHO in ("ticket","dealer")
 body = HumanService.create_human(macro_detail_dict=traits,scale=.1232)
 rig = HumanService.add_builtin_rig(body,"game_engine")
 wear = {}
 for key,file in (("shirt","toigo_fisherman_sweater.mhclo"),("pants","cortu_cargo_pants.mhclo"),("boots","culturalibre_male_boots.mhclo")):
     wear[key] = HumanService.add_mhclo_asset(asset(file),body,subdiv_levels=1,material_type="MAKESKIN")
-if WHO=="ghoul":
+if WHO=="ghoul" or FACED:
     wear["eyes"] = HumanService.add_mhclo_asset(asset("low-poly.mhclo"),body,subdiv_levels=1,material_type="MAKESKIN")
 bpy.context.view_layer.update()
 print("RIG",rig.matrix_world.translation[:],body.dimensions[:],{k:v.name for k,v in wear.items()})
@@ -189,13 +193,63 @@ def strap(name, centre, normal, wide, thick, solid, gap=.003, sides=72, bone=Non
     return ob,[(way,s+gap+thick*1.25) for (way,_),s in zip(reach,smooth)]
 
 
+# Turn a smooth ring into gathered cloth.
+def rumple(wrap):
+    modify(wrap,"SUBSURF",levels=1)
+    apply(wrap)
+    for v in wrap.data.vertices:
+        a = math.atan2(v.co.x,v.co.y-neck.y)
+        v.co += v.normal*(.0042*math.sin(v.co.z*330+a*3+2*math.sin(a*4))+.004*noise.noise(v.co*42))
+
+
 head,top = BONES["head"]
 neck = BONES["neck_01"][0]
 chest = BONES["spine_03"][0]
 hip = BONES["pelvis"][0]
 hand = BONES["hand_l"][0]
 eye = Vector((0,0,head.z+(top.z-head.z)*.40))
-if WHO!="ghoul":
+if FACED:
+    solid = tree_of(skin)
+    trim(skin,lambda p: p.z<neck.z-.05 and abs(p.x)<abs(hand.x)-.075)
+    face = lambda x,z: solid.ray_cast(Vector((x,-1,z)),Vector((0,1,0)))[0]
+    # Landmarks: the nose tip is the most forward point, the mouth and brow sit off it.
+    nose = min((v.co for v in skin.data.vertices if abs(v.co.x)<.012 and eye.z-.07<v.co.z<eye.z+.02),key=lambda c: c.y).copy()
+    sight = sum((v.co for v in PARTS["Eyes"].data.vertices),Vector())/len(PARTS["Eyes"].data.vertices)
+    print("FACE nose",nose[:],"eyes",sight[:],"crown",top.z)
+    # Hair is short tufts combed along the skin, thick enough to break the outline.
+    def tufts(name, inside, count, length, fall, wide=.0011):
+        spots = [f for f in skin.data.polygons if inside(f.center)]
+        weigh = [f.area for f in spots]
+        bm = bmesh.new()
+        for f in random.choices(spots,weigh,k=count):
+            corner = [skin.data.vertices[i].co for i in f.vertices]
+            mix = [random.random() for c in corner]
+            root = sum((c*m for c,m in zip(corner,mix)),Vector())/sum(mix)
+            way = (fall(root)+f.normal*.45+Vector([random.uniform(-.28,.28) for _ in range(3)])).normalized()
+            side = way.cross(f.normal).normalized()
+            reach = length*random.uniform(.6,1.15)
+            tip = root+way*reach-f.normal*reach*.16
+            mid = root+way*reach*.55+f.normal*reach*.06
+            w = wide*random.uniform(.7,1.3)
+            a = [bm.verts.new(p) for p in (root-side*w-f.normal*.001,root+side*w-f.normal*.001,mid+side*w*.8,mid-side*w*.8,tip)]
+            bm.faces.new((a[0],a[1],a[2],a[3]))
+            bm.faces.new((a[3],a[2],a[4]))
+        return add(name,bm,"head")
+    down = lambda p: Vector((p.x*1.2,0,-1))
+    ears = lambda p: p.y>head.y+(.012 if p.z<sight.z+.012 else -.040)+.016*noise.noise(p*55)
+    level = eye.z+.052
+    # A close cap of hair under the tufts, so no scalp shows between them.
+    grown = lambda p: ears(p) and level+.03>p.z>nose.z-.026+.5*max(0,head.y+.05-p.y) and not (abs(p.x)>.074 and p.y<head.y+.040 and p.z<sight.z+.010)
+    long = .011 if WHO=="ticket" else .005
+    lift("HairCap",[skin],grown,.0022,2,0,.0016,60,"head")
+    tufts("HairBack",grown,6000 if WHO=="ticket" else 3600,long,down,.0008)
+    tufts("HairBrow",lambda p: .012<abs(p.x)<.050 and p.y<sight.y+.01 and sight.z+.013+.004*math.sin(min(1,abs(p.x)/.05)*math.pi)<p.z<sight.z+.024+.004*math.sin(min(1,abs(p.x)/.05)*math.pi),1200,.008,lambda p: Vector((math.copysign(1,p.x),0,.25)),.0008)
+    if WHO=="ticket":
+        tufts("HairLip",lambda p: abs(p.x)<.034 and p.y<sight.y and nose.z-.034+.10*abs(p.x)*0<p.z<nose.z-.011,2300,.020,lambda p: Vector((p.x*22,-.25,-1)),.0010)
+        tufts("HairJaw",lambda p: head.y-.034<p.y<head.y+.004 and abs(p.x)>.050 and nose.z-.022<p.z<sight.z+.020,2600,.007,down,.0007)
+    else:
+        tufts("HairChin",lambda p: abs(p.x)<.028+.0 and p.y<sight.y+.02 and nose.z-.088<p.z<nose.z-.056,1500,.013,down)
+elif WHO!="ghoul":
     # Sack mask: the head shape softened until features only hint through the cloth.
     mask = lift("Mask",[skin],lambda p: p.z>neck.z-.012+(p.y-neck.y)*.30 and abs(p.x)<.125,.0125,26,0,.0045,30,"head")
     modify(mask,"SUBSURF",levels=1)
@@ -241,6 +295,9 @@ else:
             v.co -= v.normal*.007
         elif abs(v.co.x)<.62:
             v.co += v.normal*.004*noise.noise(v.co*34)
+
+    # Scraps of a dark work vest give it an outline against pale ground.
+    lift("Vest",[shirt],lambda p: hip.z+.02+.07*noise.noise(p*12)<p.z<chest.z+.42 and abs(p.x)<.176 and noise.noise(p*9)+.4*noise.noise(p*25)<.34,.012,1,.003,.009,18)
 
 torso = tree_of(shirt,pants)
 if WHO=="raider":
@@ -334,14 +391,14 @@ if WHO=="raider":
         piece(box(name,Vector((0,-.022,.012)),(.006,.008,.026),bevel=.002))
     piece(box("Guard",Vector((0,-.030,-.002)),(.008,.062,.004),bevel=.0015))
 if WHO in ("ticket","dealer"):
-    # Hats sit on the mask, measured rather than guessed.
-    shell = tree_of(PARTS["Mask"])
+    # Hats sit on the head, measured rather than guessed.
+    shell = tree_of(skin)
     crown = shell.ray_cast(Vector((0,head.y-.01,top.z+.3)),Vector((0,0,-1)))[0]
     level = eye.z+.052
     span = [(shell.ray_cast(Vector((0,head.y-.01,level))+way,-way)[0]-Vector((0,head.y-.01,level))).dot(way) for way in (Vector((1,0,0)),Vector((0,1,0)),Vector((0,-1,0)))]
     middle = Vector((0,head.y-.01+(span[1]-span[2])*.5,level))
-    wide,deep = span[0]+.010,(span[1]+span[2])*.5+.010
-    rise = crown.z-level+.012
+    wide,deep = span[0]+.014,(span[1]+span[2])*.5+.014
+    rise = crown.z-level+.018
     rows = ([(1.0,0),(1.02,.02),(1.04,.35),(1.10,.62),(1.04,.86),(.70,1.02),(.2,1.05)] if WHO=="ticket"
         else [(1.86,-.06),(1.84,-.02),(1.45,-.05),(1.10,.0),(1.01,.05),(.99,.5),(.93,.95),(.78,1.12),(.40,1.02),(.05,.98)])
     bm = bmesh.new()
@@ -377,13 +434,33 @@ if WHO in ("ticket","dealer"):
         apply(peak)
         lift("Apron",[shirt,pants],lambda p: p.y<hip.y-.005 and hip.z-.33<p.z<chest.z+.235 and abs(p.x)<.165-.06*max(0,(p.z-chest.z)/.235),.016,34,.0035,.004,14)
         strap("BraceApron",Vector((0,hip.y,hip.z+.085)),(0,.05,1),.028,.004,tree_of(shirt,pants,PARTS["Apron"]),.002,bone="pelvis")
+        # Shop goggles pushed up on the cap.
+        cap = tree_of(hat)
+        band,_ = strap("GoggleBand",middle+Vector((0,0,.036)),(0,.10,1),.022,.0022,cap,.0015,60,"head",.3)
+        for s in (-1,1):
+            spot = cap.ray_cast(middle+Vector((s*.033,-1,.046)),Vector((0,1,0)))[0]
+            way = Vector((s*.30,-1,.22)).normalized()
+            turned("Goggle%d" % s,spot-way*.010,spot+way*.020,[(.029,0),(.029,.42),(.027,.5),(.0275,.9),(.0255,1),(.0215,1),(.0205,.86)],"head",28)
+            turned("Lens%d" % s,spot+way*.011,spot+way*.0165,[(.0212,0),(.0212,.5),(.015,.85),(.006,1)],"head",24)
+        high = max(PARTS["Apron"].data.vertices,key=lambda v: v.co.z-abs(v.co.x)*2).co
+        box("BuckleBib",high+Vector((0,-.008,-.010)),(.046,.008,.030),None,"spine_03",.003)
+        # A neckerchief covers the collar line, its point down the chest.
+        fall = lift("ScarfFall",[shirt],lambda p: p.y<neck.y-.02 and p.z>chest.z+.225 and abs(p.x)<.012+(p.z-chest.z-.225)*.85,.014,8,.004,.007,26)
+        for i in range(2):
+            wrap,_ = strap("Scarf%d" % i,neck+Vector((0,-.008-.006*i,.030-.024*i)),(.08*(-1)**i,-.22,1),.046,.004+.003*i,tree_of(skin,shirt),.002+.003*i,72,"neck_01")
+            rumple(wrap)
         for s in (-1,1):
             brace,_ = strap("BraceNeck%d" % s,Vector((s*.095,chest.y+.01,chest.z+.03)),(1,0,s*.30),.026,.003,tree_of(shirt,PARTS["Apron"]),.0015,sides=110,start=.5)
-            trim(brace,lambda p: p.z<chest.z+.17)
+            trim(brace,lambda p: p.z<chest.z+.17 or (p.z>chest.z+.245 and p.y<neck.y))
     else:
-        lift("Vest",[shirt],lambda p: hip.z+.03<p.z<chest.z+.44 and abs(p.x)<.182 and not (p.y<chest.y-.02 and abs(p.x)<.012+.075*max(0,(p.z-chest.z-.10)/.24)),.021,3,.004,.004,15)
+        lift("Vest",[shirt],lambda p: hip.z+.03<p.z<chest.z+.44 and abs(p.x)<.182 and not (p.y<chest.y-.02 and abs(p.x)<.50*(p.z-chest.z-.10)),.021,10,.004,.004,15)
+        front = tree_of(PARTS["Vest"])
+        for i in range(5):
+            at = front.ray_cast(Vector((.004,-1,chest.z+.085-i*.052)),Vector((0,1,0)))[0]
+            turned("Stud%d" % i,at+Vector((0,.003,0)),at+Vector((0,-.006,0)),[(.009,0),(.009,.6),(.006,1)],"spine_02",14)
         for i in range(3):
-            strap("Scarf%d" % i,neck+Vector((0,-.006-.004*i,.052-.026*i)),(.10*(-1)**i,-.34,1),.036,.012+.004*i,tree_of(PARTS["Mask"],shirt),.002+.004*i,64,"neck_01")
+            wrap,_ = strap("Scarf%d" % i,neck+Vector((0,-.006-.004*i,.046-.022*i)),(.10*(-1)**i,-.22,1),.046,.005+.003*i,tree_of(skin,shirt),.002+.004*i,72,"neck_01")
+            rumple(wrap)
 import raider_rig
 raider_rig.WHO = WHO
 raider_rig.finish(scene,rig,PARTS,RIGID,BONES,OPT,asset,SIZE,OUTPUT)

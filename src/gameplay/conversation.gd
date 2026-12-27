@@ -111,5 +111,9 @@ func close() -> void:
 	replies.clear()
 	if portrait.priority!=0:
 		portrait.priority = 0
+	# Ease back into the player's eyes, then hand the view over.
 	if camera.current:
-		game.player.camera.make_current()
+		var token := generation
+		await game.get_tree().create_timer(.34).timeout
+		if token==generation:
+			game.player.camera.make_current()

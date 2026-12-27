@@ -31,11 +31,18 @@ def paints(asset):
     jeans = (asset("cargo_pants_diff.png"),asset("cargo_pants_norm.png"),.12)
     if WHO=="ghoul":
         # Cooked skin: raw meat shows where the surface has split.
-        table["Skin"] = material("Rot",(.235,.195,.140),.5,0,1.0,bare=(.13,.030,.020),bare_metal=0,rust=1.15,image=mask,grain=1.6,mud=.7,grime=.4,folds=.35)
-        table["Shirt"] = material("Rag",(.120,.110,.085),.95,0,.8,bare=(.16,.13,.09),bare_metal=0,image=sweater,grain=.4,mud=1.0,grime=.45,folds=.6)
-        table["Pants"] = material("Denim",(.17,.22,.30),.95,0,.8,bare=(.13,.13,.12),bare_metal=0,image=jeans,grain=.4,mud=1.1,grime=.45)
+        table["Skin"] = material("Rot",(.205,.120,.075),.54,0,1.0,bare=(.115,.018,.012),bare_metal=0,rust=1.45,image=mask,grain=1.6,mud=.7,grime=.4,folds=.35)
+        table["Shirt"] = material("Rag",(.060,.050,.038),.95,0,.8,bare=(.16,.13,.09),bare_metal=0,image=sweater,grain=.4,mud=1.0,grime=.45,folds=.6)
+        table["Vest"] = material("Scraps",(.030,.024,.020),.8,0,1.0,bare=(.10,.06,.035),bare_metal=0,grain=.7,mud=.5,grime=.45,folds=.5)
+        table["Pants"] = material("Denim",(.070,.095,.135),.95,0,.8,bare=(.13,.13,.12),bare_metal=0,image=jeans,grain=.4,mud=1.1,grime=.45)
         table["Eye"] = material("Eye",(.33,.30,.20),.15,0,grain=0)
-    elif WHO=="ticket":
+    if WHO in ("ticket","dealer"):
+        old = WHO=="ticket"
+        table["Skin"] = material("Face",(.86,.70,.60) if old else (.62,.60,.58),.55,0,image=(asset("old_lightskinned_male_diffuse.png" if old else "middleage_darkskinned_male_diffuse.png"),None,0.0),grain=.10,grime=.5)
+        table["Eye"] = material("Iris",(.95,.93,.90),.12,0,image=(asset("grey_eye.png" if old else "brown_eye.png"),None,0.0),grain=0)
+        table["Hair"] = material("Hair",(.27,.245,.215) if old else (.050,.042,.036),.8,0,grain=.1)
+    if WHO=="ticket":
+        table["Cloth"] = material("Kerchief",(.150,.030,.020),.9,0,.6,bare=(.22,.09,.05),bare_metal=0,grain=.6,mud=.3,grime=.45)
         table["Shirt"] = material("Work",(.040,.060,.095),.92,0,.5,bare=(.10,.105,.11),bare_metal=0,image=sweater,grain=.3,mud=.3,grime=.45,folds=.5)
         table["Pants"] = material("Duck",(.42,.27,.15),.92,0,.8,bare=(.17,.125,.08),bare_metal=0,image=jeans,grain=.3,mud=.6,grime=.5)
         table["Hat"] = material("Cap",(.036,.052,.080),.9,0,.6,bare=(.10,.105,.11),bare_metal=0,grain=.9,mud=.2,grime=.4)
@@ -44,7 +51,7 @@ def paints(asset):
         table["Shirt"] = material("Linen",(.22,.195,.145),.92,0,.5,bare=(.26,.22,.16),bare_metal=0,image=sweater,grain=.3,mud=.4,grime=.45,folds=.5)
         table["Pants"] = material("Black",(.13,.115,.105),.92,0,.8,bare=(.09,.075,.06),bare_metal=0,image=jeans,grain=.3,mud=.6,grime=.5)
         table["Hat"] = material("Felt",(.030,.022,.017),.9,0,.6,bare=(.085,.06,.04),bare_metal=0,grain=.9,mud=.35,grime=.4)
-        table["Vest"] = material("Brocade",(.060,.026,.060),.6,0,1.0,bare=(.12,.075,.055),bare_metal=0,grain=.7,mud=.25,grime=.45)
+        table["Vest"] = material("Brocade",(.062,.034,.030),.6,0,1.0,bare=(.12,.075,.055),bare_metal=0,grain=.7,mud=.25,grime=.45)
         table["Cloth"] = material("Silk",(.175,.036,.020),.8,0,.8,bare=(.22,.09,.05),bare_metal=0,grain=.6,mud=.3,grime=.45)
     return table
 
@@ -71,7 +78,7 @@ def clothes(asset):
 
 
 def paint_for(name):
-    for start,title in (("Skin","Skin"),("Shirt","Shirt"),("Pants","Pants"),("Boots","Boots"),("Mask","Sack"),("Cord","Cloth"),("Wrap","Cloth"),("Scarf","Cloth"),("Eyes","Eye"),("Hat","Hat"),("Apron","Vest"),("Vest","Vest"),
+    for start,title in (("Skin","Skin"),("Shirt","Shirt"),("Pants","Pants"),("Boots","Boots"),("Mask","Sack"),("Cord","Cloth"),("Wrap","Cloth"),("Scarf","Cloth"),("Eyes","Eye"),("Hair","Hair"),("Hat","Hat"),("Apron","Vest"),("Vest","Vest"),
             ("GoggleBand","Leather"),("Goggle","Steel"),("Lens","Glass"),("Plate","Scrap"),("Rear","Scrap"),("Knee","Scrap"),("Tyre","Rubber"),
             ("Tape","Tape"),("Stock","Wood"),("Foregrip","Wood"),("Handle","Wood"),("Butt","Rubber")):
         if name.startswith(start):
@@ -354,7 +361,7 @@ def standing(ankle, hips, chest, wave):
     def idle(t):
         sway,breath = wave(t),wave(t,3,.1)
         spec = {"hips":((.014*sway,.0,-.012),(1,1.6*sway,-4)),"spine_01":(2,-.8*sway,1),"spine_02":(1+.7*breath,0,1),"spine_03":(2+.9*breath,0,2),
-            "neck_01":(2,0,3*wave(t,1,.2)),"head":(2+1.5*wave(t,2,.4),1.5*sway,6*wave(t,1,.15)),
+            "neck_01":(0,0,3*wave(t,1,.2)),"head":(-5+1.5*wave(t,2,.4),1.5*sway,6*wave(t,1,.15)),
             "foot_l":(Vector((.125,-.050,ankle)),0,12),"foot_r":(Vector((-.135,.045,ankle)),0,-20)}
         z = .004*breath
         if WHO=="ticket":
@@ -382,8 +389,10 @@ def feral(ankle, hips, chest, wave, run):
         spec = run(t)
         spec.pop("gun")
         reach = wave(t,1,.20)
-        spec["hips"] = (spec["hips"][0],(19,4*reach,12*reach))
-        spec["spine_01"],spec["spine_02"],spec["spine_03"] = (9,-2*reach,-6*reach),(9,0,-7*reach),(8,0,-5*reach)
+        spec["hips"] = (spec["hips"][0],(24,3*reach,6*reach))
+        for side,out in (("l",.115),("r",-.115)):
+            spec["foot_"+side][0].x = out
+        spec["spine_01"],spec["spine_02"],spec["spine_03"] = (10,-1.5*reach,-4*reach),(9,0,-5*reach),(8,0,-5*reach)
         spec["neck_01"],spec["head"] = (-12,0,4*reach),(-26,5*reach,5*reach)
         spec["curl"] = (26,34,20)
         spec["free"] = {"r":((-.20,-.56-.16*reach,chest-.12+.07*reach),(.10,-1,-.05),(.25,-.1,-1)),"l":((.20,-.56+.16*reach,chest-.12-.07*reach),(-.10,-1,-.05),(-.25,-.1,-1))}
@@ -409,9 +418,10 @@ def feral(ankle, hips, chest, wave, run):
     def stagger(t):
         hit = smooth(0,.2,t)*(1-smooth(.4,1,t))
         base = idle(0)
-        base["hips"] = ((0,.10*hit,-.075-.04*hit),(12-16*hit,0,-9-14*hit))
-        base["spine_02"],base["spine_03"] = (12-20*hit,0,3-10*hit),(11-20*hit,3,5-10*hit)
-        base["head"] = (-22+22*hit,10,4)
+        base["hips"] = ((0,.17*hit,-.075-.07*hit),(12-26*hit,0,-9-26*hit))
+        base["spine_02"],base["spine_03"] = (12-30*hit,0,3-22*hit),(11-30*hit,3,5-22*hit)
+        base["head"] = (-22+44*hit,10-14*hit,4+18*hit)
+        base["free"] = {"r":(tuple(Vector(base["free"]["r"][0])+Vector((-.22,.10,.30))*hit),(-.3,-.6,-.6),(1,-.2,0)),"l":(tuple(Vector(base["free"]["l"][0])+Vector((.24,.02,.36))*hit),(.3,-.7,-.5),(-1,-.2,0))}
         return base
     return {"idle":(idle,120),"run":(rush,20),"attack":(attack,30),"stagger":(stagger,14)}
 
@@ -472,7 +482,7 @@ def shoot(scene, opt, rig, whole, table):
     scene.cycles.use_denoising = True
     scene.render.resolution_x,scene.render.resolution_y = 480,720
     scene.view_settings.view_transform = "AgX"
-    views = {"front":((-.9,-3.6,1.35),(0,-.1,.98)),"side":((-3.7,-.5,1.3),(0,-.1,.98)),"back":((1.6,3.3,1.6),(0,0,.98)),"face":((-.45,-1.30,1.78),(0,-.06,1.70)),"gun":((-.85,-1.5,1.65),(-.05,-.3,1.50))}
+    views = {"front":((-.9,-3.6,1.35),(0,-.1,.98)),"side":((-3.7,-.5,1.3),(0,-.1,.98)),"back":((1.6,3.3,1.6),(0,0,.98)),"face":((-.45,-1.30,1.78),(0,-.06,1.70)),"eyes":((-.30,-.78,2.02),(0,-.06,1.97)),"gun":((-.85,-1.5,1.65),(-.05,-.3,1.50))}
     index = 0
     for spec in opt.get("--shots","idle:0:front,idle:0:face,idle:0:back,attack:20:front,attack:20:gun,run:0:side,run:5:side,run:10:front").split(","):
         clip,frame,view = spec.split(":")

@@ -13,6 +13,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0,str(Path(__file__).parent))
+import freight
 import shapes
 from shapes import PARTS, add, apply, modify
 from worn_paint import finish_atlas, material
@@ -56,7 +57,7 @@ def pipe(name, points, radius, paint, bend=.09):
     curve = bpy.data.curves.new(name,"CURVE")
     curve.dimensions = "3D"
     curve.bevel_depth = radius
-    curve.bevel_resolution = 3
+    curve.bevel_resolution = shapes.STEPS[0]
     curve.use_fill_caps = True
     points = [g(p) for p in points]
     path = [points[0]]
@@ -164,7 +165,7 @@ def bolts(name, spots, out, radius=.011, paint="Steel"):
         lathe("%s%d" % (name,i),Vector(p)-way*.004,Vector(p)+way*radius*.8,[(radius*1.5,0),(radius*1.5,.35),(radius,.36),(radius,1)],paint,6)
 
 
-def paints(size):
+def paints(size, livery):
     rows = {
         "Body":dict(color=(.060,.105,.095),rough=.5,metal=0,wear=1.0,bare=(.17,.15,.13),bare_metal=.85,rust=1.55,grain=.4),
         "Sign":dict(color=(.250,.130,.014),rough=.55,metal=0,wear=1.0,bare=(.17,.15,.13),bare_metal=.85,rust=1.3,grain=.4),
@@ -181,6 +182,12 @@ def paints(size):
         "Lamp":dict(color=(.34,.31,.24),rough=.12,metal=0,grain=0),
         "Copper":dict(color=(.25,.10,.040),rough=.35,metal=1,wear=.6,bare=(.45,.22,.10),grain=.2),
     }
+    if livery:
+        coat = dict(rough=.62,metal=0,wear=1.0,bare=(.15,.12,.10),bare_metal=.6,grain=.4,**{k:v for k,v in livery.items() if k!="letter"})
+        rows["Paint"] = coat
+        rows["Letter"] = dict(color=livery.get("letter",(.42,.39,.32)),rough=.7,metal=0,wear=1.0,bare=tuple(c*.8 for c in livery["color"]),bare_metal=0,rust=.95,grain=.3)
+        rows["Truck"] = dict(color=(.050,.032,.022),rough=.85,metal=.2,wear=1.0,bare=(.13,.11,.10),bare_metal=.6,rust=1.2,grain=.6,mud=.3)
+        rows["Wheel"] = dict(color=(.075,.050,.036),rough=.6,metal=.7,wear=1.0,bare=(.34,.32,.30),rust=1.1,grain=.4)
     for name,row in rows.items():
         PAINT[name] = material(name,size=size*(1 if name not in ("Wood","CrossWood","Leather") else .8),up="Z",**row)
 
@@ -483,7 +490,21 @@ def signpost():
     return {"Signpost":list(PARTS.values())}
 
 
-JOBS = {"locker":(locker,"prop/locker",1.6,1024),"cot":(cot,"prop/cot",1.6,1024),"crate":(crate,"prop/salvage_crate",.9,1024),"signpost":(signpost,"prop/breach_sign",1.4,1024),
+KIT = sys.modules[__name__]
+OXIDE,TEAL,OCHRE,BONE,SOOT = (dict(color=(.165,.040,.022),rust=1.10),dict(color=(.060,.120,.108),rust=1.08),dict(color=(.265,.145,.026),rust=1.08),
+    dict(color=(.330,.295,.225),rust=1.10,letter=(.020,.022,.022)),dict(color=(.030,.028,.026),rust=1.05))
+LIVERY = {"boxcar_oxide":OXIDE,"boxcar_teal":TEAL,"boxcar_ochre":OCHRE,"tankcar_bone":BONE,"tankcar_soot":SOOT,
+    "container_oxide":OXIDE,"container_teal":TEAL,"container_ochre":OCHRE,"container_bone":BONE}
+JOBS = {"boxcar_oxide":(lambda: freight.boxcar(KIT,"LS 4471"),"freight/boxcar_oxide",4.5,2048),
+    "boxcar_teal":(lambda: freight.boxcar(KIT,"LS 2093"),"freight/boxcar_teal",4.5,2048),
+    "boxcar_ochre":(lambda: freight.boxcar(KIT,"LS 7718"),"freight/boxcar_ochre",4.5,2048),
+    "tankcar_bone":(lambda: freight.tankcar(KIT,"LSX 318","WATER"),"freight/tankcar_bone",4.5,2048),
+    "tankcar_soot":(lambda: freight.tankcar(KIT,"LSX 702","FUEL OIL"),"freight/tankcar_soot",4.5,2048),
+    "container_oxide":(lambda: freight.container(KIT,"GULFLINE","GLFU 204417 6"),"freight/container_oxide",4.0,2048),
+    "container_teal":(lambda: freight.container(KIT,"BRAZOS","BRZU 118602 3"),"freight/container_teal",4.0,2048),
+    "container_ochre":(lambda: freight.container(KIT,"PECOS","PCSU 550931 0"),"freight/container_ochre",4.0,2048),
+    "container_bone":(lambda: freight.container(KIT,"COLD STORE","CSTU 330175 8"),"freight/container_bone",4.0,2048),
+    "locker":(locker,"prop/locker",1.6,1024),"cot":(cot,"prop/cot",1.6,1024),"crate":(crate,"prop/salvage_crate",.9,1024),"signpost":(signpost,"prop/breach_sign",1.4,1024),
     "buggy":(buggy,"vehicle/buggy",3.0,2048),"workbench":(workbench,"prop/workbench",1.7,2048),"terminal":(terminal,"prop/vehicle_terminal",1.5,1024)}
 
 
@@ -535,7 +556,7 @@ def preview(scene, objects, path, name):
     scene.view_settings.exposure = .3
     for i,way in enumerate((Vector((.75,.38,.9)),Vector((-.95,.55,-.55)))):
         eye.location = g(way.normalized()*span*1.62)
-        eye.rotation_euler = (g((0,.12*span*.3,0))-eye.location).to_track_quat("-Z","Y").to_euler()
+        eye.rotation_euler = (g((0,max(.036*span,sum((ob.matrix_world@Vector(c)).z for ob in objects for c in ob.bound_box)/8/len(objects)),0))-eye.location).to_track_quat("-Z","Y").to_euler()
         scene.render.filepath = path.replace(".png","_%s%d.png" % (name,i))
         bpy.ops.render.render(write_still=True)
 
@@ -545,7 +566,8 @@ for job,(build,target,size,pixels) in JOBS.items():
         continue
     bpy.ops.wm.read_factory_settings(use_empty=True)
     PARTS.clear()
-    paints(size)
+    shapes.STEPS[0] = 1 if job in LIVERY else 3
+    paints(size,LIVERY.get(job))
     groups = build()
     objects = [merge(name,parts) for name,parts in groups.items()]
     print("TRIANGLES",job,{ob.name:len(ob.data.polygons) for ob in objects},flush=True)

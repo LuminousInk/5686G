@@ -4,11 +4,15 @@ extends Node3D
 # Held weapon presentation. Armory owns aim, hits and state; nothing here feeds back.
 const HIP := Vector3(.185,-.229,-.245)
 const HIP_TURN := Vector3(.046,.165,-.05)
-const ADS := Vector3(0,-.193,-.125)
-const ADS_TURN := Vector3(.03,0,0)
+const ADS := Vector3(0,-.1835,-.17)
+const ADS_TURN := Vector3.ZERO
+# Height of the sight line over the weapon root.
+const SIGHT := .1835
 const LENS := 50.0
 const SWAP := .24
 const RELOAD := 1.1
+const SEATED := .66
+const HOLSTER := .24
 const LASER := Color("ff3a1c")
 const LASERS := ["ember"]
 const LAYER := 1<<10
@@ -17,10 +21,9 @@ var hands: HeldHands
 var cell: Node3D
 var cell_home: Vector3
 var muzzle: Node3D
-var flash: OmniLight3D
-var glow: MeshInstance3D
-var beam := Node3D.new()
+var shot := ShotFx.new()
 var laser := false
+var sighted := false
 var lamps := []
 var aim := 0.0
 var sprint := 0.0
@@ -32,8 +35,8 @@ var sway := Vector2.ZERO
 var stride := 0.0
 var clock := 0.0
 var reload_left := 0.0
+var loading := 0
 var swap_left := 0.0
-var beam_left := 0.0
 var stow := 0.0
 var shown := Vector4.ZERO
 var last_look := Basis.IDENTITY
@@ -43,15 +46,7 @@ func setup(session) -> void:
 	game = session
 	name = "WeaponView"
 	position = HIP
-	beam.add_child(tube(.0045,Color("fff0e4"),9))
-	beam.add_child(tube(.022,LASER,2.2,.3))
-	var bounce := OmniLight3D.new()
-	bounce.light_color = LASER
-	bounce.omni_range = 3.5
-	bounce.position.y = .485
-	beam.add_child(bounce)
-	beam.hide()
-	game.add_child(beam)
+	game.add_child(shot)
 	# A private key and rim keep the weapon readable without lighting the yard.
 	for spec in [[Vector3(-.5,.55,.35),Color("ffe2bd"),2.0,.12],[Vector3(.55,.35,-.5),Color("bcd4e6"),.7,.04]]:
 		var lamp := OmniLight3D.new()
@@ -88,6 +83,7 @@ func show_weapon(index: int, swapped: bool) -> void:
 		for lamp in lamps:
 			add_child(lamp)
 	cell = null
+	sighted = false
 	var root := Visuals.pivot(self,"VisualRoot")
 	var spec: Dictionary = game.weapon
 	laser = spec.id in LASERS
@@ -96,25 +92,13 @@ func show_weapon(index: int, swapped: bool) -> void:
 		cell = model.find_child("Cell",true,false)
 		if cell:
 			cell_home = cell.position
+			irons(root)
 	else:
 		game.yard.block(root,Vector3(.065,.08,.35+index*.05),Vector3(0,.09,0),Color("483f36"))
 		game.yard.block(root,Vector3(.05,.08,.08),Vector3(0,.015,.09),Color("90593c"))
 		Visuals.pivot(root,"MuzzlePoint",Vector3(0,.09,-.2-index*.025))
 	muzzle = root.find_child("MuzzlePoint",true,false)
-	flash = OmniLight3D.new()
-	flash.light_color = LASER if laser else Color("ffb364")
-	flash.omni_range = 3.5
-	flash.light_energy = 0
-	muzzle.add_child(flash)
-	glow = MeshInstance3D.new()
-	var ball := SphereMesh.new()
-	ball.radius = .03
-	ball.height = .06
-	ball.material = light_paint(flash.light_color,7)
-	glow.mesh = ball
-	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	glow.hide()
-	muzzle.add_child(glow)
+	shot.arm(muzzle,LASER if laser else Color("ffb364"))
 	dress(root)
 	if model:
 		if not hands:
@@ -139,8 +123,7 @@ func reset() -> void:
 	aim = 0
 	sprint = 0
 	sway = Vector2.ZERO
-	beam_left = 0
-	beam.hide()
+	shot.clear()
 	stow = 0
 	shown = Vector4.ZERO
 	last_look = game.player.camera.global_basis if game.player.is_inside_tree() else Basis.IDENTITY
@@ -151,30 +134,19 @@ func fire(finish: Vector3, soft: bool) -> void:
 	reload_left = 0
 	swap_left = 0
 	calm = .45
-	push_speed = 1.05 if soft else 1.7
-	twist = randf_range(-.035,.035)
-	flash.light_energy = 1.4
-	glow.show()
-	glow.scale = Vector3.ONE
-	if not laser:
-		return
+	push_speed = 1.7 if soft else 2.7
+	twist = randf_range(-.05,.05)
 	# Draw the already accepted shot; the hit was resolved before this call.
-	var start := on_screen(muzzle.global_position)
-	var span := finish-start
-	if span.length()<.05:
-		return
-	beam.global_transform = Transform3D(Basis(Quaternion(Vector3.UP,span.normalized())).scaled_local(Vector3(1,span.length(),1)),(start+finish)*.5)
-	beam_left = .11
-	beam.show()
+	shot.fire(on_screen(muzzle.global_position),finish,laser)
 
 
-func begin_reload() -> void:
+func begin_reload(taken := 0) -> void:
 	reload_left = RELOAD
+	loading = taken
 	swap_left = 0
 
 
 func _process(delta: float) -> void:
-	visible = not game.conversation.camera.current
 	clock += delta
 	calm = maxf(0,calm-delta)
 	var walker: FPSController = game.player
@@ -206,25 +178,50 @@ func _process(delta: float) -> void:
 	swap_left = maxf(0,swap_left-delta)
 	var tilt := place_reload(1-reload_left/RELOAD if reload_left>0 else 0.0,1-exp(-34*delta))
 	# Lower the weapon while placing yard pieces or driving.
-	stow = ease_to(stow,1.0 if game.yard.selected>=0 or game.car.driving or game.wrist.up() else 0.0,11,delta)
-	var drop := maxf(smoothstep(0,1,swap_left/SWAP),stow)
+	var away: bool = game.yard.selected>=0 or game.car.driving or game.wrist.up() or game.wrist.lift>.2 or game.conversation.portrait.priority>0
+	stow = move_toward(stow,1.0 if away else 0.0,delta/HOLSTER)
+	visible = stow<1
+	var drop := smoothstep(0,1,maxf(swap_left/SWAP,stow))
 	position = HIP.lerp(ADS,aim)+bob+Vector3(-sway.x*.5,sway.y*.4,push*lerpf(1,.6,aim))
 	position += Vector3(-.005,-.02,-.135)*tilt+Vector3(0,-.3,.08)*drop+Vector3(.02,-.015,-.12)*sprint
 	rotation = HIP_TURN.lerp(ADS_TURN,aim)+Vector3(sway.y,sway.x,-sway.x*.8)*hold
-	rotation += Vector3(push*lerpf(1.5,.5,aim),0,twist*lerpf(1,.4,aim))
+	rotation += Vector3(push*lerpf(2.1,.7,aim),0,twist*lerpf(1,.4,aim))
 	rotation += Vector3(.16,-.1,-.42)*tilt+Vector3(-.75,.1,0)*drop+Vector3(-.22,.62,.12)*sprint
-	flash.light_energy = move_toward(flash.light_energy,0,delta*30)
-	glow.scale *= exp(-26*delta)
-	glow.visible = glow.scale.x>.08
-	beam_left = maxf(0,beam_left-delta)
-	beam.visible = beam_left>0
-	if beam.visible:
-		var fade := beam_left/.11
-		for part in beam.get_children():
-			if part is OmniLight3D:
-				part.light_energy = 1.8*fade
-			else:
-				part.scale = Vector3(fade,1,fade)
+	shot.tick(delta)
+	follow()
+
+
+# Rear notch and front post, set so the post tip rests on the middle of the view.
+func irons(root: Node3D) -> void:
+	sighted = true
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color("2b2926")
+	steel.metallic = .55
+	steel.roughness = .6
+	HeldHands.worn(steel,Vector3.ONE*9)
+	var bead := light_paint(HudArt.INK,.8)
+	for row in [[Vector3(0,.158,-.10),Vector3(.040,.012,.026),steel],[Vector3(-.0135,.1715,-.10),Vector3(.013,.020,.008),steel],[Vector3(.0135,.1715,-.10),Vector3(.013,.020,.008),steel],
+			[Vector3(0,.159,-.515),Vector3(.030,.012,.034),steel],[Vector3(0,.1735,-.515),Vector3(.0046,SIGHT-.1635,.005),steel],[Vector3(0,SIGHT-.0035,-.5122),Vector3(.0030,.0036,.0006),bead],
+			[Vector3(-.0145,.172,-.515),Vector3(.0032,.022,.020),steel],[Vector3(.0145,.172,-.515),Vector3(.0032,.022,.020),steel]]:
+		var part := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = row[1]
+		box.material = row[2]
+		part.mesh = box
+		part.position = row[0]
+		root.add_child(part)
+
+
+# Rounds still in the hand. The bag moved them already; the counter waits for the cell to seat.
+func unseated() -> int:
+	return loading if reload_left>RELOAD*(1-SEATED) else 0
+
+
+# While a talk camera eases in or out, the weapon stays with the eye.
+func follow() -> void:
+	var talk: Camera3D = game.conversation.camera
+	if talk.current:
+		global_transform = talk.global_transform*Transform3D(basis,position)
 
 
 # Pull the spent cell clear, bring it back and return to the handguard.
@@ -283,16 +280,3 @@ static func light_paint(color: Color, energy: float, alpha := 1.0) -> StandardMa
 		paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		paint.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	return paint
-
-
-static func tube(radius: float, color: Color, energy: float, alpha := 1.0) -> MeshInstance3D:
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = radius
-	mesh.bottom_radius = radius
-	mesh.height = 1
-	mesh.radial_segments = 10
-	mesh.material = light_paint(color,energy,alpha)
-	var node := MeshInstance3D.new()
-	node.mesh = mesh
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return node

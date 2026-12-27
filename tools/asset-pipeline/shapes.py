@@ -7,6 +7,8 @@ from mathutils import Matrix, Vector
 
 PARTS = {}
 RIGID = {}
+# Rounding steps on every bevel. Freight stands far off in numbers, so it uses one.
+STEPS = [3]
 
 
 def add(name, bm, bone=None, smooth=True):
@@ -47,7 +49,7 @@ def box(name, at, size, turn=None, bone=None, bevel=.004, taper=1.0):
     bmesh.ops.transform(bm,matrix=Matrix.Translation(at)@(turn.to_4x4() if turn else Matrix()),verts=bm.verts)
     ob = add(name,bm,bone)
     if bevel:
-        modify(ob,"BEVEL",width=bevel,segments=3)
+        modify(ob,"BEVEL",width=bevel,segments=STEPS[0])
         apply(ob)
         ob.data.set_sharp_from_angle(angle=math.radians(40))
     return ob
