@@ -1,0 +1,268 @@
+diff --git a/content/enemies/enemies.json b/content/enemies/enemies.json
+index e9bad49..f355537 100644
+--- a/content/enemies/enemies.json
++++ b/content/enemies/enemies.json
+@@ -81,6 +81,22 @@
+         "circuitry": 3,
+         "metal_scrap": 4
+       }
++    },
++    {
++      "id": "deathclaw",
++      "name": "Deathclaw",
++      "archetype": "deathclaw",
++      "max_hp": 260,
++      "game_damage": 9,
++      "threat": 2,
++      "loot_table_id": "ghoul_cache",
++      "mesh_path": "res://archive/npc/deathclaw.glb",
++      "sight": 26,
++      "range": 2,
++      "speed": 6.5,
++      "drop": {
++        "rubber": 1
++      }
+     }
+   ]
+ }
+diff --git a/src/actors/brain.gd b/src/actors/brain.gd
+index 76dab1b..477c5d7 100644
+--- a/src/actors/brain.gd
++++ b/src/actors/brain.gd
+@@ -56,7 +56,7 @@ func enter(id: String) -> void:
+ func hurt(remaining: int) -> void:
+ 	if remaining<=0:
+ 		enter("dead")
+-	elif spec.archetype=="ghoul":
++	elif spec.archetype in ["ghoul","deathclaw"]:
+ 		stagger = 11
+ 		enter("stagger")
+ 		if actor.has_meta("rag"):
+@@ -99,7 +99,7 @@ func act() -> bool:
+ 		var axis := patrol_origin.direction_to(Vector3(lane.end[0],0,lane.end[1]))
+ 		actor.position = patrol_origin+axis*sin(clock*PI/105)*2
+ 		return true
+-	if spec.archetype!="ghoul" and clear and distance<=spec.range:
++	if spec.archetype not in ["ghoul","deathclaw"] and clear and distance<=spec.range:
+ 		if spec.archetype=="raider" and cooldown>12:
+ 			enter("cover")
+ 			if cover==Vector3.INF or clock%12==0:
+diff --git a/src/core/progression_state.gd b/src/core/progression_state.gd
+index 79984bc..b6d25c6 100644
+--- a/src/core/progression_state.gd
++++ b/src/core/progression_state.gd
+@@ -7,6 +7,7 @@ var perks := []
+ var discovered := false
+ var beacons := ["boneyard"]
+ var salvaged := []
++var defeated_nest_members := []
+ var corridor_seed := 1836
+ 
+ 
+@@ -47,17 +48,18 @@ func max_hp() -> int:
+ 
+ func snapshot() -> Dictionary:
+ 	return {"xp":xp,"level":level(),"perks":perks.duplicate(),"discovered":discovered,
+-		"beacons":beacons.duplicate(),"salvaged":salvaged.duplicate(),"corridor_seed":corridor_seed}
++		"beacons":beacons.duplicate(),"salvaged":salvaged.duplicate(),"corridor_seed":corridor_seed,
++		"defeated_nest_members":defeated_nest_members.duplicate()}
+ 
+ 
+ func restore(record) -> bool:
+ 	if not record is Dictionary:
+ 		return false
+ 	record = record.duplicate()
+-	record.merge({"beacons":["boneyard"],"salvaged":[],"corridor_seed":1836})
++	record.merge({"beacons":["boneyard"],"salvaged":[],"corridor_seed":1836,"defeated_nest_members":[]})
+ 	if not SaveManager.integer(record.corridor_seed,0,2147483647):
+ 		return false
+-	for list in [record.beacons,record.salvaged]:
++	for list in [record.beacons,record.salvaged,record.defeated_nest_members]:
+ 		if not list is Array or list.size()>512:
+ 			return false
+ 		for key in list:
+@@ -65,8 +67,9 @@ func restore(record) -> bool:
+ 				return false
+ 	beacons = record.beacons.duplicate()
+ 	salvaged = record.salvaged.duplicate()
++	defeated_nest_members = record.defeated_nest_members.duplicate()
+ 	corridor_seed = int(record.corridor_seed)
+-	if not SaveManager.exact(record,["xp","level","perks","discovered","beacons","salvaged","corridor_seed"]) or not SaveManager.integer(record.xp,0,1000000):
++	if not SaveManager.exact(record,["xp","level","perks","discovered","beacons","salvaged","corridor_seed","defeated_nest_members"]) or not SaveManager.integer(record.xp,0,1000000):
+ 		return false
+ 	xp = int(record.xp)
+ 	if not record.discovered is bool or record.level!=level() or not record.perks is Array:
+diff --git a/src/gameplay/persistence.gd b/src/gameplay/persistence.gd
+index df88cbf..7267a64 100644
+--- a/src/gameplay/persistence.gd
++++ b/src/gameplay/persistence.gd
+@@ -81,6 +81,8 @@ func restore(text: String, legacy := false, temple := false) -> bool:
+ 	for id in progress.beacons:
+ 		if not game.corridor.sectors.catalog.has(id):
+ 			return false
++	if not game.corridor.encounters.valid_defeated(progress.defeated_nest_members):
++		return false
+ 	if not game.car.bay.valid(state.vehicle,progress):
+ 		return false
+ 	var bag = SaveManager.inventory(doc.player.inventory,game.bag.catalog,progress.bonus("capacity"))
+diff --git a/src/gameplay/session.gd b/src/gameplay/session.gd
+index 894919f..d751150 100644
+--- a/src/gameplay/session.gd
++++ b/src/gameplay/session.gd
+@@ -128,8 +128,9 @@ func hurt(body: CharacterBody3D, amount: int) -> void:
+ 	if remaining <= 0:
+ 		targets.erase(body)
+ 		body.collision_layer = 0
+-		progress.gain(20)
+-		notify("Target down   +20 XP")
++		if corridor.encounters.claim_defeat(body):
++			progress.gain(20)
++			notify("Target down   +20 XP")
+ 
+ 
+ func gun_damage() -> int:
+diff --git a/src/tests/world_sector.gd b/src/tests/world_sector.gd
+index b7936d1..ea3369b 100644
+--- a/src/tests/world_sector.gd
++++ b/src/tests/world_sector.gd
+@@ -91,9 +91,19 @@ static func travel(w) -> bool:
+ 	var target: Vector3 = w.sectors.loaded.paluxy.get_node("VehicleSpawn").global_position
+ 	w.encounters.nest("paluxy",target)
+ 	var apex = w.encounters.threats.get("paluxy",[])
+-	var had_beast: bool = apex.size()==1 and apex[0].get_meta("asset_tag")=="npc.deathclaw"
++	var had_beast: bool = apex.size()==1 and apex[0].get_meta("asset_tag")=="npc.deathclaw" \
++		and apex[0].get_meta("enemy")=="deathclaw" and apex[0].get_meta("hp")==260
++	var xp: int = game.progress.xp
++	if had_beast:
++		game.hurt(apex[0],260)
++		game.hurt(apex[0],1)
++	var restored := ProgressionState.new()
++	restored.setup(game.progress.catalog.values())
++	ok = ok and restored.restore(game.progress.snapshot()) and restored.defeated_nest_members.has("paluxy:0")
+ 	var seed_phase: float = w.encounters.routes.Wattz.phase
+ 	w.encounters.reset()
++	w.encounters.nest("paluxy",target)
++	ok = ok and w.encounters.threats.get("paluxy",[]).is_empty() and game.progress.xp==xp+20
+ 	ok = ok and w.encounters.routes.Wattz.phase==seed_phase and had_beast
+ 	for row in w.plan.sectors:
+ 		w.discover(w.sectors.location(row.id,[0,0,0]))
+diff --git a/src/world/corridor.gd b/src/world/corridor.gd
+index d6fc7af..45fcddf 100644
+--- a/src/world/corridor.gd
++++ b/src/world/corridor.gd
+@@ -196,8 +196,7 @@ func _physics_process(_delta: float) -> void:
+ 	director.update(at,_delta)
+ 	if active:
+ 		encounters.update(at,_delta)
+-		if game.car.driving:
+-			discover(at)
++		discover(at)
+ 
+ 
+ func discover(at: Vector3) -> void:
+diff --git a/src/world/encounter_director.gd b/src/world/encounter_director.gd
+index 6b20cdc..74167d2 100644
+--- a/src/world/encounter_director.gd
++++ b/src/world/encounter_director.gd
+@@ -98,6 +98,34 @@ func retire(id: String) -> void:
+ 	threats.erase(id)
+ 
+ 
++# Stable member slots are independent of stream lifetime and patrol timing.
++func member_key(id: String, index: int) -> String:
++	return "%s:%d" % [id,index]
++
++
++func valid_defeated(keys: Array) -> bool:
++	var allowed := {}
++	for id in NESTS:
++		for i in (1 if NESTS[id]=="deathclaw" else 2):
++			allowed[member_key(id,i)] = true
++	if keys.size()>allowed.size():
++		return false
++	for key in keys:
++		if not key is String or not allowed.has(key) or keys.count(key)>1:
++			return false
++	return true
++
++
++func claim_defeat(body: CharacterBody3D) -> bool:
++	if not body.has_meta("nest_member"):
++		return true
++	var key: String = body.get_meta("nest_member")
++	if key in game.progress.defeated_nest_members or not valid_defeated([key]):
++		return false
++	game.progress.defeated_nest_members.append(key)
++	return true
++
++
+ func nest(id: String, at: Vector3) -> void:
+ 	var anchor: Vector3 = world.sectors.location(id,[0,0,0])
+ 	var dist := anchor.distance_to(at)
+@@ -114,13 +142,15 @@ func nest(id: String, at: Vector3) -> void:
+ 	threats[id] = []
+ 	for i in (1 if apex else 2):
+ 		var pos: Vector3 = world.sectors.location(id,[rng.randf_range(-6,6),.3,-6-i*4])
++		var key := member_key(id,i)
++		if key in game.progress.defeated_nest_members:
++			continue
+ 		var spec: Dictionary = world.resolver.spec("npc."+kind,Vector3(1.5,2.8,1.9) if apex else Vector3(.68,1.8,.5),
+ 			Color("7f4731" if apex else ("90b252" if kind=="glowing_one" else "816453")),kind)
+ 		if apex:
+ 			spec.ls_tag = "LS-CE7566734D"
+-		var actor: CharacterBody3D = game.spawn_enemy("ghoul_hardened" if apex else "ghoul",pos,"",spec)
+-		if apex:
+-			actor.set_meta("hp",260)
++		var actor: CharacterBody3D = game.spawn_enemy("deathclaw" if apex else "ghoul",pos,"",spec)
++		actor.set_meta("nest_member",key)
+ 		threats[id].append(actor)
+ 
+ 
+diff --git a/tools/schemas/content/enemies/enemies.json b/tools/schemas/content/enemies/enemies.json
+index 6df32bb..5cee561 100644
+--- a/tools/schemas/content/enemies/enemies.json
++++ b/tools/schemas/content/enemies/enemies.json
+@@ -24,7 +24,8 @@
+             "enum": [
+               "raider",
+               "ghoul",
+-              "bot"
++              "bot",
++              "deathclaw"
+             ]
+           },
+           "max_hp": {
+diff --git a/tools/schemas/enemies.v1.schema.json b/tools/schemas/enemies.v1.schema.json
+index 6df32bb..5cee561 100644
+--- a/tools/schemas/enemies.v1.schema.json
++++ b/tools/schemas/enemies.v1.schema.json
+@@ -24,7 +24,8 @@
+             "enum": [
+               "raider",
+               "ghoul",
+-              "bot"
++              "bot",
++              "deathclaw"
+             ]
+           },
+           "max_hp": {
+diff --git a/tools/schemas/save_state.v1.schema.json b/tools/schemas/save_state.v1.schema.json
+index f823a6f..154c1e1 100644
+--- a/tools/schemas/save_state.v1.schema.json
++++ b/tools/schemas/save_state.v1.schema.json
+@@ -262,6 +262,15 @@
+                 "type": "string"
+               },
+               "uniqueItems": true
++            },
++            "defeated_nest_members": {
++              "type": "array",
++              "items": {
++                "type": "string",
++                "pattern": "^[a-z][a-z0-9_]*:[01]$"
++              },
++              "uniqueItems": true,
++              "maxItems": 512
+             }
+           },
+           "additionalProperties": false
