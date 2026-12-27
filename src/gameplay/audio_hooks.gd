@@ -4,6 +4,8 @@ signal triggered(id: String)
 var slots := {}
 var unresolved := {}
 var counts := {}
+# Original stand-ins for slots whose licensed file is not on this machine.
+const STAND_IN := {"combat.gunshot":["report","crack"],"combat.reload":["mag"]}
 
 
 func _ready() -> void:
@@ -25,9 +27,12 @@ func cue(id: String) -> void:
 		return
 	var player := AudioStreamPlayer.new()
 	player.stream = load(path)
-	player.volume_db = slot.gain_db
+	player.volume_db = slot.gain_db+Feel.live.sfx_gain
+	player.pitch_scale = Feel.jitter()
 	if AudioServer.get_bus_index(slot.bus)>=0:
 		player.bus = slot.bus
+	else:
+		player.bus = "SFX"
 	add_child(player)
 	player.finished.connect(player.queue_free)
 	player.play()
@@ -36,7 +41,7 @@ func cue(id: String) -> void:
 var emitters := {}
 
 
-func spatial(id: String, point: Vector3) -> void:
+func spatial(id: String, point: Vector3, pitch := 1.0) -> void:
 	if not slots.has(id):
 		return
 	counts[id] = counts.get(id,0)+1
@@ -46,6 +51,7 @@ func spatial(id: String, point: Vector3) -> void:
 	if not emitters.has(id):
 		var source := SpatialAudio3D.new()
 		source.volume_db = slot.gain_db
+		source.bus = "SFX"
 		if path is String and path.begins_with("res://") and ResourceLoader.exists(path,"AudioStream"):
 			source.stream = load(path)
 		else:
@@ -57,4 +63,9 @@ func spatial(id: String, point: Vector3) -> void:
 	var emitter: SpatialAudio3D = emitters[id]
 	emitter.global_position = point
 	if emitter.stream:
+		emitter.pitch_scale = pitch*Feel.jitter()
+		emitter.volume_db = slot.gain_db+Feel.live.sfx_gain
 		emitter.do_play()
+	else:
+		for tone in STAND_IN.get(id,[]):
+			get_parent().sounds.at(tone,point,0,pitch)

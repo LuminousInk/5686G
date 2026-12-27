@@ -10,6 +10,7 @@ var actions := {}
 var choices := []
 var shopping := false
 var pending := 0
+var note := ""
 var pilot := OmniLight3D.new()
 
 
@@ -82,6 +83,7 @@ func open_cue(id: String) -> bool:
 		return true
 	choices.clear()
 	var lines := PackedStringArray()
+	var labels := []
 	var active := true
 	var matched := false
 	for raw in cues[id]:
@@ -91,15 +93,21 @@ func open_cue(id: String) -> bool:
 			matched = matched or active
 		elif active and line.begins_with("- ") and allowed(line):
 			choices.append(line.get_slice("=> ",1))
-			lines.append("%d    %s" % [choices.size(),line.substr(2).get_slice(" [if",0).get_slice(" =>",0)])
+			labels.append(line.substr(2).get_slice(" [if",0).get_slice(" =>",0))
 		elif active and line.begins_with("Ticket:"):
 			lines.append(line.trim_prefix("Ticket: "))
 	if id=="start":
-		choices.append("advice")
-		lines.append("%d    Ask about the barricades" % choices.size())
+		# Leaving stays the last thing on the list.
+		var last := choices.find("END")
+		if last<0:
+			last = choices.size()
+		choices.insert(last,"advice")
+		labels.insert(last,"Ask about the barricades")
 	if choices.is_empty():
 		choices.append("END")
-		lines.append("1    Leave")
+		labels.append("Leave")
+	for i in labels.size():
+		lines.append("%d    %s" % [i+1,labels[i]])
 	game.modal = "T I C K E T\n\n"+"\n".join(lines)
 	return true
 
@@ -124,13 +132,9 @@ func trade(id: String, quantity: int, buying: bool) -> bool:
 	return true
 
 
-func show_shop(note := "") -> void:
-	var greeting: String = cues.shop[0].trim_prefix("Ticket: ")
-	var text := greeting+"\n\nTICKET   /   TRADE       %d caps   •   %d merchant\n\n" % [game.bag.count("caps"),merchant.count("caps")]
-	for i in GOODS.size():
-		var id: String = GOODS[i]
-		text += "%s   %d owned   /   %d stocked     %d Buy    %d Sell\n" % [id.capitalize(),game.bag.count(id),merchant.count(id),2*i+1,2*i+2]
-	game.modal = text+"\n"+note+"    Esc   Leave"
+func show_shop(text := "") -> void:
+	note = text
+	game.modal = "TICKET / TRADE"
 
 
 func choose(index: int) -> bool:
@@ -143,7 +147,7 @@ func choose(index: int) -> bool:
 		var buy := index%2 == 1
 		if index != pending:
 			pending = index
-			show_shop("%s 1 %s for %d caps?   %d Confirm" % ["Buy" if buy else "Sell",id,unit_price(id,buy),index])
+			show_shop("%s 1 %s for %d caps?" % ["Buy" if buy else "Sell",PadPages.label(id),unit_price(id,buy)])
 			return true
 		pending = 0
 		var ok := trade(id,1,buy)

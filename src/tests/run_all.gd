@@ -122,6 +122,7 @@ func run() -> void:
 	root.add_child(trial)
 	await ticks(15)
 	check(await preload("res://tests/garden_checks.gd").gate(trial.get_node("Game")),"Boneyard | place, open, reload and protect the gate passage")
+	check(await preload("res://tests/feel_checks.gd").run(trial.get_node("Game")),"Gate A2 | tracer, hit marks, flinch, ammo, vehicle readout and settings")
 	OS.remove_logger(errors)
 	check(not errors.found, "clean runtime log")
 	print("RESULT passed=%d failed=%d" % [passed, failed])
