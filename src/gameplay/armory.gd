@@ -59,7 +59,9 @@ func equip(index: int) -> bool:
 	var root := Visuals.pivot(view,"VisualRoot")
 	view.hip = Vector3(.22,-.2,-.35)
 	view.ads = Vector3(0,-.07,-.33)
-	var authored := Visuals.mount(root,game.weapon,["MuzzlePoint"])!=null
+	var authored := preload("res://gameplay/held_collection.gd").fit(root,view,game.weapon.id)
+	if not authored:
+		authored = Visuals.mount(root,game.weapon,["MuzzlePoint"])!=null
 	if not authored:
 		preload("res://beta/sidearm.gd").fit(root,index)
 		view.hip = Vector3(.19,-.166,-.42)

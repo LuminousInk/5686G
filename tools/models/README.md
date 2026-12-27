@@ -12,7 +12,9 @@ If you have the original downloads, choose **Local Models → Choose ZIP folder*
 | --- | --- |
 | **Play model tour** | Watch 12 short camera passes. **V** holds the camera or starts a pass from the current stop. |
 | **Visit a location** | Jump straight to a stop. **G** goes forward and **Shift+G** goes back. Unavailable stops are dimmed. |
-| **Find a model** | Search installed models by title, number or place. Press **Enter** or double-click to see a placement. **G** and **Shift+G** step through the installed models in catalog order. **B** restores the list and your search. |
+| **Find a model** | Search by display name, source title, location or equipped weapon. Use **#81** for Ditch Dog or **#34** for Randy. Press **Enter** or double-click to visit. **G** and **Shift+G** step through installed models in catalog order. |
+
+During either tour, **B** opens the finder over your current view. Choose **Return to view** or press **Esc** to close the list without moving. Visiting another item streams its location. Your last filter is retained when returning to a matching item.
 
 **World Flythrough** starts the eight terrain routes. **G** goes to the close-ups and **V** starts the model tour. Drag to look around, scroll to zoom and use **WASD** to fly. Press **H** to hide the controls, **R** to reset a view, **F** to return to the landscape route and **Esc** to leave. Ambient clips such as the windmill and Ditch Dog's idle cycle play during the tour. The simulation stays paused. Start a game to see the dog's patrol.
 
@@ -33,7 +35,17 @@ If you have the original downloads, choose **Local Models → Choose ZIP folder*
 | Stockyards, Gruene Hall and Eden | Vendor displays, food, drinks, salvage and vault equipment |
 | RobCo and Dallas | War rigs, damaged high-rise, armour and sentries |
 
-The equipment, suits, displays and most vehicles are static scenery. Original game interactions, collision ownership, quests, saves and loot rules still apply. The dog is ambient wildlife.
+The five playable weapons use the collection at the hip and when aiming. Each uses its own grip, sight line and muzzle position. Original stats, mods and save IDs stay the same. Any missing slot falls back to the game's original art.
+
+| Key | Weapon | Collection number |
+| --- | --- | --- |
+| 1 | Ember | 06 |
+| 2 | Rattler | 07 |
+| 3 | Sundog | 18 |
+| 4 | Arcwell | 11 |
+| 5 | Zenith | 09 |
+
+Display racks, suits and most parked vehicles are scenery. Original interactions, collision ownership, quests and loot rules still apply. Ditch Dog is ambient wildlife.
 
 ## Use the original ZIPs directly
 
@@ -102,4 +114,12 @@ The field index is a list of real streamed placements. Each entry records the ca
 
 ```sh
 godot --headless --path src --script "$PWD/tools/terrain/flythrough.gd" -- "$WORK/locations" models index
+```
+
+For a full collection, build a printable 4096 × 3540 PNG from that index, the terrain and the road survey. Each letter marks the center of the selected placements in one district. The private packer includes this map when it is present beside the model pack.
+
+```sh
+godot --headless --path src --script "$PWD/tools/terrain/survey.gd" -- "$WORK/survey"
+python tools/terrain/field_map.py "$WORK/survey" "$WORK/locations/field.json" \
+  "$WORK/desktop/Model-Atlas.png" --browser /usr/bin/chromium
 ```

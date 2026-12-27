@@ -21,15 +21,20 @@ zipped. The game remembers the folder. No index file is required to play.
 Open Local Models. Play model tour visits 12 stops. V holds the camera or
 starts a pass. Choose Visit a location to open a particular stop.
 
-Find a model searches the installed collection by name, number or place.
-Double-click an entry or press Enter to see it in the world. G advances to
-the next model, Shift+G goes back and B returns to the filtered list.
+Find a model searches by name, number or place. Try #81 for Ditch Dog or
+#34 for Randy. Double-click an entry or press Enter to see it in the world.
+G advances and Shift+G goes back. Press B during a tour to open the list
+over your current view. Esc closes the list and restores that camera.
+
+On foot, 1–5 equip Ember, Rattler, Sundog, Arcwell and Zenith. These use
+models 06, 07, 18, 11 and 09 respectively. Hold right mouse to aim.
 
 WORLD FLYTHROUGH   /   TERRAIN MAP
 ------------------------------------------------------------------------------
 Open Maps/texas-corridor.png for the terrain and eight camera locations.
 Maps/local-model-map.png shows twelve more views with the collection loaded.
-Both PNGs open offline in a photo viewer.
+If included, Maps/Model-Atlas.png lists all 81 models and their locations.
+The PNGs open offline in a photo viewer.
 
 Choose World Flythrough on the title screen. Space pauses the camera. Pick a
 stop with 1–8 or the left and right arrow keys. Click the progress bar to

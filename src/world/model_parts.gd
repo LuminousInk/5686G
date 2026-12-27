@@ -2,18 +2,22 @@ extends RefCounted
 
 # A few downloads are turntables containing multiple variants. Select pieces
 # on a scene instance. The same filter runs on the original and the export.
-const CARS := {
+const BOUNDS := {
+	17:[-215.8626,-123.0273,-45.51863,443.7119,244.9527,93.30],
 	39:[-63.99292,-5.57326,-181.59685,127.98584,73.68456,346.31929],
 	42:[-3.67563,-.09396,-2.52188,7.06342,1.66986,6.39979]}
 
 
 static func primary(slot: int,bounds: Array) -> Array:
-	return CARS.get(slot,bounds)
+	return BOUNDS.get(slot,bounds)
 
 
 static func keep(slot: int,mesh: MeshInstance3D,which: String) -> bool:
 	var node := String(mesh.name)
 	match slot:
+		17:
+			# A loose round sits off to one side of the turntable.
+			return not node.to_lower().begins_with("bullet_lp")
 		39:
 			return node.begins_with("Object001") or node.begins_with("Object002")
 		42:
@@ -41,7 +45,7 @@ static func keep(slot: int,mesh: MeshInstance3D,which: String) -> bool:
 
 
 static func select(asset: Node3D,slot: int,which: String) -> Array:
-	if slot not in [39,42,43,48,54,77]:
+	if slot not in [17,39,42,43,48,54,77]:
 		return []
 	var parts := 0
 	var box := AABB()

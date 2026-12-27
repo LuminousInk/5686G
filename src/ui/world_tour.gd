@@ -326,5 +326,5 @@ func _draw() -> void:
 			draw_line(start,start+width*(t if i==index else 1.),GOLD,3.*unit)
 	var hint := "Drag to look    Scroll to zoom    1–8 scenes    F free flight    N map    R reset    H hide"
 	if Survey.has_sights():
-		hint += "    G models    V play"
+		hint += "    G models    V play    B list"
 	text_at(Vector2(38,43),hint,16,CREAM)

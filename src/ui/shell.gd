@@ -6,7 +6,7 @@ extends CanvasLayer
 const THEME := preload("res://ui/themes/lone_star_amber.tres")
 const WIDE := 430.0
 static var greeted := false
-static var reopen := -1
+var survey
 var game
 var page := ""
 var root := Control.new()
@@ -57,8 +57,7 @@ func begin() -> void:
 
 
 func welcome() -> void:
-	open("model_index" if reopen>=0 else "title")
-	reopen = -1
+	open("title")
 
 
 func owns_scene() -> bool:
@@ -116,7 +115,10 @@ func open(id: String) -> void:
 		"models":
 			library.menu(self)
 		"model_index":
-			finder.show_list(self,reopen)
+			if is_instance_valid(survey):
+				survey.process_mode = Node.PROCESS_MODE_DISABLED
+				survey.hide()
+			finder.show_list(self,survey.flight.lens.selected if is_instance_valid(survey) else -1)
 		"model_views":
 			library.locations(self)
 		"pause":
@@ -139,7 +141,7 @@ func open(id: String) -> void:
 	root.show()
 	arrange()
 	game.hud.hide()
-	if back=="title":
+	if back=="title" or id in ["models","model_views","model_index"]:
 		game.armory.view.hide()
 	for child in column.get_children():
 		var first: Control = child if child is Button else null
@@ -249,11 +251,27 @@ func describe() -> String:
 func tour(start := -1,motion := false,model := -1) -> void:
 	page = "tour"
 	root.hide()
-	var survey := preload("res://ui/world_tour.gd").new()
+	# Reuse the streamed district and imported models when browsing. Only
+	# leaving the tour entirely needs a fresh title scene.
+	if is_instance_valid(survey):
+		survey.process_mode = Node.PROCESS_MODE_ALWAYS
+		survey.show()
+		if model>=0:
+			survey.overlay_hidden = false
+			survey.flight.lens.visit(survey.flight,model)
+		return
+	survey = preload("res://ui/world_tour.gd").new()
 	survey.start_view = start
 	survey.start_motion = motion
 	survey.start_model = model
 	add_child(survey)
+
+
+func close_finder() -> void:
+	if is_instance_valid(survey):
+		tour()
+	else:
+		open("models")
 
 
 func new_game() -> void:
@@ -296,6 +314,8 @@ func _input(event: InputEvent) -> void:
 	elif page and event.is_action_pressed("ui_cancel"):
 		if page=="pause":
 			close()
+		elif page=="model_index":
+			close_finder()
 		elif page!="title":
 			open(back)
 		get_viewport().set_input_as_handled()

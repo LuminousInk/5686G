@@ -17,6 +17,7 @@ var hip := Vector3.ZERO
 var ads := Vector3.ZERO
 var long_gun := false
 var lamps := []
+var foreground
 var aim := 0.0
 var sprint := 0.0
 var shove := Vector2.ZERO
@@ -59,14 +60,26 @@ func adopt(root: Node3D, tip: Node3D, authored: bool, swapped: bool) -> void:
 	if long_gun:
 		hip = LONG_HIP
 		ads = LONG_ADS
-	dress(root)
+	elif root.get_meta("long_profile",false):
+		long_gun = true
+	if root.has_meta("long_profile") and DisplayServer.get_name()!="headless":
+		if not foreground:
+			foreground = preload("res://gameplay/foreground.gd").new()
+			add_child(foreground)
+			foreground.setup(self,LENS)
+		tip.reparent(self,true)
+		foreground.mount(root)
+	else:
+		dress(root)
 	reset()
 	swap_left = SWAP if swapped else 0.0
 
 
 func clear() -> void:
+	if foreground:
+		foreground.clear()
 	for child in get_children():
-		if child not in lamps:
+		if child not in lamps and child!=foreground:
 			child.free()
 
 
@@ -81,9 +94,13 @@ func reset() -> void:
 		set(id,Vector2.ZERO)
 	last_look = game.player.camera.global_basis if game.player.is_inside_tree() else Basis.IDENTITY
 	position = hip
+	if foreground:
+		foreground.align(transform,aim)
 
 
 func fire(soft: bool, spec: Dictionary) -> void:
+	if foreground and foreground.visible:
+		foreground.ignite(muzzle.position,Color(String(spec.tracer)))
 	reload_left = 0
 	swap_left = 0
 	calm = .45
@@ -139,6 +156,8 @@ func _process(delta: float) -> void:
 	stow = move_toward(stow,1.0 if away else 0.0,delta/HOLSTER)
 	visible = stow<1
 	pose(bob,hold)
+	if foreground:
+		foreground.align(transform,aim,delta)
 	lamps[0].light_energy = lerpf(2.0,4.6,aim)
 	follow()
 

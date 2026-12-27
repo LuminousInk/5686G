@@ -3,7 +3,8 @@ extends RefCounted
 # One nominated example of each download. The point is a streaming anchor,
 # in sector metres or (for the three roadside groups) in world metres.
 # The last three values are azimuth, elevation and distance in subject lengths.
-# Titles are read from the installed collection, never embedded in this table.
+# Short captions are consistent across ZIPs and packs. Search and tooltips
+# can also use the creator's title from the installed collection.
 const Stock = preload("res://world/model_stock.gd")
 const NAMES := {
 	"yard":"Brazos Boneyard",
@@ -22,6 +23,34 @@ const NAMES := {
 	"sunset":"Sunset Service",
 	"landing":"Guadalupe landing",
 	"paluxy":"Paluxy Canyon"}
+const LABELS := [
+	".308 machine gun", "9 mm submachine gun", "AEP 9",
+	"Caseless minigun", "DKS-501", "10 mm pistol",
+	"10 mm SMG", "Shotgun", "Gauss rifle",
+	"Laser musket", "Laser rifle", "Laser rifle, earlier model",
+	"Nuke grenade", "Pipe rifle", "Plasma caster",
+	"Shishkebab", "S.M.M.G.", "That Gun",
+	"Workshop laser pistol", "Stealth suit", "Fallout girl",
+	"Heavy combat armor", "Desert ranger", "T-45d power armor",
+	"T-51 power armor", "Vault Girl", "Vault Girl figurine",
+	"Deathclaw", "Robot gunslinger", "Shepherd",
+	"Sentry bot", "Assaultron", "Giant cockroach",
+	"Randy · Mister Handy", "Nursetron", "Protectron",
+	"D.A.V.E. · Robobrain", "Securitron", "Battle bus",
+	"Corvega", "Vertibird", "Salvaged sedan",
+	"Corvega salvage", "Downed Vertibird", "Highwayman",
+	"Motorcycle", "Weathered coupe", "Custom motorcycle",
+	"Highway billboards", "Chemistry lab", "Fuel pump",
+	"Shop furnishings", "Medical station", "Port-A-Diner",
+	"Shed and salvage", "High-rise", "Armor service rig",
+	"Windmill", "Station bench", "Vault door",
+	"Window fittings", "12.7 mm ammunition box", "Ampersand",
+	"Battery", "Chainsaw", "Tactical pack",
+	"Terminal", "Wrist computer", "Rations",
+	"Creation kit", "Grape Mentats", "Steel crate",
+	"Nuka-Cola bottle", "Nuka-Cola", "Plaid skirt",
+	"Psycho", "Stimpak", "Turret variants",
+	"Turret", "Fern", "Ditch Dog"]
 const ROWS := [
 	["fort_hood",28.7,16.5,0,8,1.01], # 00
 	["nukees",59,-61,-14,8,1.01], # 01
@@ -103,7 +132,7 @@ const ROWS := [
 	["fort_hood",56.5,-6,44,13,1.64], # 77
 	["capitol",-45.5,-42,11,14,1.54], # 78
 	["eden",12,-41,34,17,1.15], # 79
-	["yard",-8.71,-12.35,19,13,3.43]] # 80
+	["yard",-8.71,-12.35,19,12,3.73]] # 80
 var selected := -1
 var anchor := Vector3.ZERO
 var found := false
@@ -114,6 +143,10 @@ static func place(slot: int) -> String:
 
 
 static func title(slot: int) -> String:
+	return LABELS[slot]
+
+
+static func source_name(slot: int) -> String:
 	return str(Stock.records[slot].name).strip_edges()
 
 
@@ -186,7 +219,7 @@ func frame(guide) -> bool:
 	var target := item.to_global(Vector3.UP*size.y*.49)
 	var lens := 49.
 	if selected==80:
-		target = item.global_position+Vector3.UP*.41
+		target = item.global_position+Vector3.UP*.374
 		length = .77
 		lens = 37.
 	elif selected==24:

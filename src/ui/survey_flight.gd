@@ -129,10 +129,12 @@ func handle(event: InputEvent) -> bool:
 					play_from_here()
 				return true
 			KEY_B:
-				if not active or lens.selected<0:
+				if not Stock.ready():
 					return false
-				GameShell.reopen = lens.selected
-				host.leave()
+				dragging = false
+				host.held = false
+				host.scrubbing = false
+				host.shell.open("model_index")
 				return true
 			KEY_G:
 				if active and lens.selected>=0:
@@ -311,7 +313,7 @@ func draw(bottom: Vector2) -> void:
 	if lens.selected>=0:
 		hint += "    G next    Shift G previous    B list"
 	elif has_sights():
-		hint += "    G next    Shift G previous"
+		hint += "    G next    Shift G previous    B list"
 		hint += "    V hold" if rolling else "    V play"
 	host.text_at(Vector2(38,43),hint,16,host.CREAM)
 	host.text_at(Vector2(39,-84),mode_name()+"    /    %.0f m above ground"%altitude,16,host.GOLD,bottom)

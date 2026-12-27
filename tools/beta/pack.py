@@ -37,6 +37,9 @@ with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED,compresslevel=5) as archive
     if args.models:
         archive.write(models/"LoneStarModels.pck",name+"/LoneStarModels.pck",compresslevel=2)
         archive.write(models/"Model-Credits.txt",name+"/Notices/Model-Credits.txt")
+        atlas = models/"Model-Atlas.png"
+        if atlas.is_file():
+            archive.write(atlas,name+"/Maps/Model-Atlas.png",compress_type=zipfile.ZIP_STORED)
     for license in ["godot-COPYRIGHT.txt","godot-LICENSE.txt","Nunito-OFL.txt"]:
         archive.write(notices/license,name+"/Notices/"+license)
     for f in sorted((here.parents[1]/"src/addons").rglob("*LICENSE*")):
