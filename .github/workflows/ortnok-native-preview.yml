@@ -1,0 +1,67 @@
+name: Original Ortnok source-only native Mobile preview
+on:
+  push:
+    branches: [dot/ortnok-native-preview]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned Godot and source conversion dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 ffmpeg fonts-dejavu-core
+          python -m pip install --disable-pip-version-check numpy==2.3.5 Pillow==13.0.0
+          curl -fsSLo "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          echo "0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  $RUNNER_TEMP/godot.zip" | sha512sum -c -
+          unzip -p "$RUNNER_TEMP/godot.zip" Godot_v4.6-stable_linux.x86_64 > "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Fetch exact official GPL source, convert isolated stand and walk
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          pack="$GITHUB_WORKSPACE/tools/beta/ortnok-proof"
+          stage="$RUNNER_TEMP/ortnok"
+          mkdir -p "$stage/work" "$stage/project" "$GITHUB_WORKSPACE/ortnok-receipt"
+          python "$pack/fetch_source.py" "$stage/authorized-assets/ufoai-ortnok-medium"
+          cd "$stage/work"
+          python "$pack/decode_ortnok.py" > "$GITHUB_WORKSPACE/ortnok-receipt/decode.log"
+          python "$pack/export_stand_walk.py" | tee "$GITHUB_WORKSPACE/ortnok-receipt/converter.log"
+          cp Ortnok-Medium-Source-StandWalk.glb "$stage/project/"
+          python "$pack/prepare_poses.py" "$stage/project/poses.json"
+          cp "$pack"/{project.godot,probe.gd,view.gd} "$stage/project/"
+      - name: Verify actual native source poses and render actual isolated Mobile animation
+        env:
+          LP_NUM_THREADS: '4'
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/ortnok"
+          export XDG_CONFIG_HOME="$stage/xdg/config" XDG_DATA_HOME="$stage/xdg/data" XDG_CACHE_HOME="$stage/xdg/cache"
+          godot --headless --path "$stage/project" --import | tee ortnok-receipt/import.log
+          timeout 120s godot --headless --path "$stage/project" --script res://probe.gd | tee ortnok-receipt/pose.log
+          export VK_DRIVER_FILES="$(find /usr/share/vulkan/icd.d -name '*lvp*json' -print -quit)"
+          test -n "$VK_DRIVER_FILES"
+          export ORTNOK_VIEW_OUT="$GITHUB_WORKSPACE/ortnok-receipt"
+          timeout 450s xvfb-run -a -s '-screen 0 800x720x24' godot --path "$stage/project" --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --resolution 800x720 --script res://view.gd | tee ortnok-receipt/native.log
+          python tools/beta/ortnok-proof/finish.py "$ORTNOK_VIEW_OUT" "$stage/work"
+          test -s ortnok-receipt/receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ortnok-original-native-stand-walk
+          path: |
+            ortnok-receipt/receipt.json
+            ortnok-receipt/front.png
+            ortnok-receipt/Ortnok-Original-StandWalk.mp4
+          if-no-files-found: error
+          retention-days: 7
