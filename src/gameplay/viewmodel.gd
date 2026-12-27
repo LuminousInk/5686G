@@ -4,10 +4,10 @@ extends Node3D
 # Held weapon presentation. Armory owns aim, hits and state; nothing here feeds back.
 const HIP := Vector3(.185,-.229,-.245)
 const HIP_TURN := Vector3(.046,.165,-.05)
-const ADS := Vector3(0,-.1835,-.17)
+const ADS := Vector3(0,-.163,-.235)
 const ADS_TURN := Vector3.ZERO
 # Height of the sight line over the weapon root.
-const SIGHT := .1835
+const SIGHT := .163
 const LENS := 50.0
 const SWAP := .24
 const RELOAD := 1.1
@@ -187,11 +187,14 @@ func _process(delta: float) -> void:
 	rotation = HIP_TURN.lerp(ADS_TURN,aim)+Vector3(sway.y,sway.x,-sway.x*.8)*hold
 	rotation += Vector3(push*lerpf(2.1,.7,aim),0,twist*lerpf(1,.4,aim))
 	rotation += Vector3(.16,-.1,-.42)*tilt+Vector3(-.75,.1,0)*drop+Vector3(-.22,.62,.12)*sprint
+	# The back of the receiver faces the eye when aiming, so lift the key a little.
+	lamps[0].light_energy = lerpf(2.0,4.6,aim)
+	lamps[0].light_specular = lerpf(.12,.34,aim)
 	shot.tick(delta)
 	follow()
 
 
-# Rear notch and front post, set so the post tip rests on the middle of the view.
+# Rear peep and front post, set so the post tip rests on the middle of the view.
 func irons(root: Node3D) -> void:
 	sighted = true
 	var steel := StandardMaterial3D.new()
@@ -199,17 +202,29 @@ func irons(root: Node3D) -> void:
 	steel.metallic = .55
 	steel.roughness = .6
 	HeldHands.worn(steel,Vector3.ONE*9)
-	var bead := light_paint(HudArt.INK,.8)
-	for row in [[Vector3(0,.158,-.10),Vector3(.040,.012,.026),steel],[Vector3(-.0135,.1715,-.10),Vector3(.013,.020,.008),steel],[Vector3(.0135,.1715,-.10),Vector3(.013,.020,.008),steel],
-			[Vector3(0,.159,-.515),Vector3(.030,.012,.034),steel],[Vector3(0,.1735,-.515),Vector3(.0046,SIGHT-.1635,.005),steel],[Vector3(0,SIGHT-.0035,-.5122),Vector3(.0030,.0036,.0006),bead],
-			[Vector3(-.0145,.172,-.515),Vector3(.0032,.022,.020),steel],[Vector3(.0145,.172,-.515),Vector3(.0032,.022,.020),steel]]:
+	var ring := TorusMesh.new()
+	ring.inner_radius = .0112
+	ring.outer_radius = .0134
+	ring.rings = 40
+	ring.ring_segments = 10
+	# Each row is a part, its place and its paint; the feet sink a little into the receiver.
+	for row in [[slab(.022,.006,.030),Vector3(0,.1425,-.03),steel],[slab(.006,.010,.0045),Vector3(0,.1465,-.03),steel],[ring,Vector3(0,SIGHT,-.03),steel],
+			[slab(.026,.007,.034),Vector3(0,.142,-.505),steel],[slab(.0036,SIGHT-.143,.005),Vector3(0,(SIGHT+.143)*.5,-.505),steel],
+			[slab(.0022,.003,.0006),Vector3(0,SIGHT-.0024,-.5022),light_paint(HudArt.INK,.8)],
+			[slab(.0026,.021,.018),Vector3(-.0125,.1535,-.505),steel],[slab(.0026,.021,.018),Vector3(.0125,.1535,-.505),steel]]:
 		var part := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = row[1]
-		box.material = row[2]
-		part.mesh = box
-		part.position = row[0]
+		part.mesh = row[0]
+		part.material_override = row[2]
+		part.position = row[1]
+		if row[0]==ring:
+			part.rotation.x = PI/2
 		root.add_child(part)
+
+
+static func slab(x: float, y: float, z: float) -> BoxMesh:
+	var box := BoxMesh.new()
+	box.size = Vector3(x,y,z)
+	return box
 
 
 # Rounds still in the hand. The bag moved them already; the counter waits for the cell to seat.

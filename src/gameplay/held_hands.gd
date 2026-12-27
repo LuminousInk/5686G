@@ -11,7 +11,7 @@ const FINGERS := ["index","middle","ring","pinky"]
 # Wrist position, hand forward, hand back, forearm forward. Weapon space, metres.
 const GRIP := [Vector3(.047,.024,.094),Vector3(-.06,-.38,-.92),Vector3(1,-.02,-.08),Vector3(-.3,.3,-.9)]
 const GUARD := [Vector3(-.075,-.012,-.285),Vector3(.62,.06,-.78),Vector3(-.28,-.95,-.12),Vector3(.38,.42,-.82)]
-const CELL := [Vector3(-.13,.06,-.02),Vector3(.5,.45,-.74),Vector3(-.85,.4,-.3),Vector3(.3,.6,-.74)]
+const CELL := [Vector3(-.13,.06,-.02),Vector3(.5,.45,-.74),Vector3(-.85,.4,-.3),Vector3(.34,.84,-.42)]
 var rig: Skeleton3D
 
 
@@ -31,7 +31,8 @@ func mount() -> bool:
 			mesh.set_surface_override_material(i,paint)
 	add_child(scene)
 	for side in ["l","r"]:
-		sleeve("lowerarm_"+side)
+		# The right elbow stays behind the stock; a long sleeve there would swing back into view.
+		sleeve("lowerarm_"+side,.5 if side=="l" else .2)
 	curl("r",[.42,.55,.3],[1.05,1.35,.8],Vector3(.5,.2,-.35))
 	pose("r",GRIP)
 	support(0)
@@ -100,7 +101,7 @@ static func facing(forward: Vector3, back: Vector3) -> Basis:
 
 
 # Carry a creased canvas sleeve from the short source cuff past the screen edge.
-func sleeve(title: String) -> void:
+func sleeve(title: String, reach: float) -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for ring in 30:
@@ -110,7 +111,7 @@ func sleeve(title: String) -> void:
 			var fold := .0022*sin(ring*1.9+sin(turn_angle*2)*1.6)+.0012*sin(turn_angle*5+ring*.7)
 			var wide := lerpf(.041,.062,t)+fold+(.004 if ring<2 else 0.0)
 			tool.set_uv(Vector2(side/24.0*2,t*4))
-			tool.add_vertex(Vector3(-.105-t*.5,cos(turn_angle)*wide,sin(turn_angle)*wide))
+			tool.add_vertex(Vector3(-.105-t*reach,cos(turn_angle)*wide,sin(turn_angle)*wide))
 	for ring in 29:
 		for side in 24:
 			var a := ring*25+side

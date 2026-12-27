@@ -45,7 +45,7 @@ func enter_state(id: String) -> void:
 	if id=="dead":
 		actor.collision_layer = 0
 		if actor.has_meta("rag"):
-			actor.get_meta("rag").knock(&"UpperChest",actor.basis.z*20,"die")
+			actor.get_meta("rag").knock(&"UpperChest",actor.basis.z*34,"die")
 		else:
 			actor.create_tween().tween_property(actor.get_node("VisualRoot"),"rotation:x",1.53,.35)
 		if actor.has_meta("lane"):
@@ -74,7 +74,10 @@ func hurt(remaining: int) -> void:
 		stagger = 11
 		enter("stagger")
 		if actor.has_meta("rag"):
-			actor.get_meta("rag").stagger(&"UpperChest",actor.basis.z*7)
+			actor.get_meta("rag").stagger(&"UpperChest",actor.basis.z*9)
+	elif actor.has_meta("rag"):
+		# Tougher bodies keep fighting but still take the blow.
+		actor.get_meta("rag").stagger(&"UpperChest",actor.basis.z*5)
 
 
 func seek_cover() -> Vector3:

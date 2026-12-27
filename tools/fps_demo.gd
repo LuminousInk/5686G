@@ -125,9 +125,9 @@ func fight() -> void:
 	stand(Vector3(-8,.003,2),Vector3(0,1.5,-3))
 	var ahead := -player.global_basis.z
 	var side := player.global_basis.x
-	var ghoul := hostile("ghoul",player.position+ahead*11+side*1.0)
-	var raider := hostile("raider",player.position+ahead*8.5-side*2.6)
-	await follow(ghoul,1.1,1.25)
+	var ghoul := hostile("ghoul",player.position+ahead*9.5+side*.6)
+	var raider := hostile("raider",player.position+ahead*7.2-side*2.4)
+	await follow(ghoul,1.1,1.5)
 	await still("2_rush")
 	var hp: int = ghoul.get_meta("hp")
 	for i in 6:
@@ -137,7 +137,11 @@ func fight() -> void:
 		await still("3_hip%d" % i)
 		await follow(ghoul,1.1,.3,.5)
 	expect(ghoul.get_meta("hp")<hp and not game.targets.has(ghoul),"ghoul down from %d" % hp)
-	await follow(raider,1.2,.5)
+	# Stay on the body while it falls.
+	await follow(ghoul,.5,.9,.12)
+	key(KEY_W)
+	await follow(raider,1.2,.7)
+	key(KEY_W,false)
 	click(MOUSE_BUTTON_RIGHT,true)
 	await follow(raider,1.22,.8)
 	expect(game.armory.aiming,"aim held")
@@ -151,9 +155,11 @@ func fight() -> void:
 	click(MOUSE_BUTTON_RIGHT,false)
 	key(KEY_R)
 	key(KEY_R,false)
+	key(KEY_W)
 	for i in 4:
 		await follow(raider,1.2,.32,.15)
 		await still("6_reload%d" % i)
+	key(KEY_W,false)
 	await follow(raider,1.2,.4)
 	expect(game.rounds==game.armory.capacity(),"reloaded")
 	click(MOUSE_BUTTON_RIGHT,true)
@@ -165,10 +171,12 @@ func fight() -> void:
 		await still("7_final%d" % i)
 		await follow(raider,1.22,.4,.5)
 	expect(not game.targets.has(raider),"raider down")
-	await hold(.7)
-	await still("7_down")
+	# Keep watching until the body has settled.
+	await hold(.35)
 	click(MOUSE_BUTTON_RIGHT,false)
-	await hold(1)
+	await follow(raider,.35,1.7,.09)
+	await still("7_down")
+	await hold(.4)
 
 
 func wrist() -> void:

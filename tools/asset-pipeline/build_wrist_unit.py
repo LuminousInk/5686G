@@ -37,7 +37,7 @@ STEEL = material("Steel",(.25,.235,.21),.46,1,.6,bare=(.42,.40,.37),rust=.62,gra
 BRASS = material("Brass",(.29,.185,.075),.5,1,.6,bare=(.52,.36,.15),grain=.2)
 BLACK = material("Bakelite",(.014,.013,.012),.46,0,.3,bare=(.09,.08,.07),bare_metal=0,grain=.2)
 IVORY = material("Ivory",(.42,.31,.16),.55,0,.35,bare=(.62,.50,.31),bare_metal=0,grain=.2)
-LEATHER = material("Leather",(.062,.030,.017),.68,0,.8,bare=(.20,.11,.06),bare_metal=0,grain=.75)
+LEATHER = material("Leather",(.024,.014,.009),.62,0,.8,bare=(.085,.050,.030),bare_metal=0,grain=.75)
 WIRES = [material("Wire"+n,c,.5,0,.2,bare=c,bare_metal=0,grain=.1) for n,c in (("R",(.33,.022,.015)),("B",(.025,.07,.22)),("W",(.42,.38,.29)))]
 CREAM = material("Dial",(.62,.52,.34),.6,0,grain=.03)
 INKED = material("Ink",(.02,.016,.012),.6,0,grain=0)
@@ -209,10 +209,10 @@ def pad(name, x0, x1, thick, tufts, mat):
         ring = []
         for j in range(144):
             a = math.tau*j/144
-            puff = abs(math.sin(a*tufts/2))**.42
+            puff = abs(math.sin(a*tufts/2))**.16
             swell = math.sin(math.pi*t)**.5
-            wrinkle = .00035*math.sin(a*37+math.sin(t*9)*2.2)*math.sin(t*math.pi)
-            reach = r-.002+thick*swell*(.62+.38*puff)+wrinkle
+            wrinkle = .00045*math.sin(a*37+math.sin(t*9)*2.2)*math.sin(t*math.pi)
+            reach = r-.002+thick*swell*(.84+.16*puff)+wrinkle
             ring.append(bm.verts.new((x0+(x1-x0)*t,math.cos(a)*reach,math.sin(a)*reach)))
         rings.append(ring)
     for a,b in zip(rings,rings[1:]):
@@ -221,8 +221,8 @@ def pad(name, x0, x1, thick, tufts, mat):
     from_bm(name,bm,mat,group="Cuff").location = (0,0,ARM)
 
 
-pad("PadHand",.088,.109,.0105,13,LEATHER)
-pad("PadElbow",-.114,-.0905,.0120,13,LEATHER)
+pad("PadHand",.088,.109,.0085,9,LEATHER)
+pad("PadElbow",-.114,-.0905,.0095,9,LEATHER)
 for x in (-.046,.052):
     lathe("Band",[(r-.001,x-.006),(r+.0026,x-.006),(r+.0026,x+.006),(r-.001,x+.006),(r-.001,x-.006)],STEEL,(0,0,ARM),"X",72,.0006,group="Cuff")
 

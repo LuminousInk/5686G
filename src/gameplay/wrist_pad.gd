@@ -9,7 +9,7 @@ const GLASS := Vector2(.1,.0685)
 const CENTRE := Vector2(.012,.007)
 # Along the forearm bone, then out from it.
 const SEAT := Vector3(-.225,0,-.043)
-const RAISED := Vector3(-.0015,.0045,-.127)
+const RAISED := Vector3(-.0015,.0045,-.146)
 const LOW := Vector3(-.13,-.30,-.19)
 const RISE := .62
 const FALL := .36
@@ -104,7 +104,8 @@ func build_tube() -> void:
 	tube.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(tube)
 	page.game = game
-	page.base = 21
+	page.base = 24
+	page.dim = .7
 	page.size = PAGE
 	tube.add_child(page)
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE

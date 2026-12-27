@@ -83,6 +83,7 @@ func open_cue(id: String) -> bool:
 		return true
 	choices.clear()
 	var lines := PackedStringArray()
+	var labels := []
 	var active := true
 	var matched := false
 	for raw in cues[id]:
@@ -92,15 +93,21 @@ func open_cue(id: String) -> bool:
 			matched = matched or active
 		elif active and line.begins_with("- ") and allowed(line):
 			choices.append(line.get_slice("=> ",1))
-			lines.append("%d    %s" % [choices.size(),line.substr(2).get_slice(" [if",0).get_slice(" =>",0)])
+			labels.append(line.substr(2).get_slice(" [if",0).get_slice(" =>",0))
 		elif active and line.begins_with("Ticket:"):
 			lines.append(line.trim_prefix("Ticket: "))
 	if id=="start":
-		choices.append("advice")
-		lines.append("%d    Ask about the barricades" % choices.size())
+		# Leaving stays the last thing on the list.
+		var last := choices.find("END")
+		if last<0:
+			last = choices.size()
+		choices.insert(last,"advice")
+		labels.insert(last,"Ask about the barricades")
 	if choices.is_empty():
 		choices.append("END")
-		lines.append("1    Leave")
+		labels.append("Leave")
+	for i in labels.size():
+		lines.append("%d    %s" % [i+1,labels[i]])
 	game.modal = "T I C K E T\n\n"+"\n".join(lines)
 	return true
 

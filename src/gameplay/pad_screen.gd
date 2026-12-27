@@ -10,6 +10,7 @@ var kind := ""
 var cursor := 0
 var pane := 0
 var base := 0
+var hush := 0.0
 
 
 func _ready() -> void:
@@ -38,12 +39,18 @@ func current() -> String:
 	return "talk" if game.modal else ""
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var next := current()
+	# Words wait for the view to come round, then ease in.
+	hush = maxf(0,hush-delta)
+	modulate.a = 1-smoothstep(0,.24,hush) if kind=="talk" else 1.0
 	if next!=kind:
 		cursor = 0
 		pane = 1
 		kind = next
+		if kind=="talk":
+			hush = .42
+			modulate.a = 0
 		queue_redraw()
 	elif kind:
 		queue_redraw()
@@ -140,7 +147,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color("0f0a03f2"))
 	for y in range(0,int(size.y),4):
 		draw_rect(Rect2(0,y,size.x,1),Color("00000038"))
-	var wide := minf(1080*maxf(1,size.y/720),size.x-(28 if compact else (72 if base else 100)))
+	var wide := minf(1080*maxf(1,size.y/720),size.x-(28 if compact else (56 if base else 100)))
 	var high := minf(620*maxf(1,size.y/720),size.y-(28 if compact else (64 if base else 80)))
 	var inner := Rect2(((size-Vector2(wide,high))*.5).floor(),Vector2(wide,high))
 	var page := PadPages.build(game,kind,at())
@@ -156,8 +163,10 @@ func _draw() -> void:
 		draw_rows(Rect2(body.position,Vector2(body.size.x-14,share)),page.rows,at())
 		draw_detail(Rect2(body.position+Vector2(0,share+16),body.size-Vector2(0,share+16)),page.detail)
 	else:
-		draw_rows(Rect2(body.position,Vector2(body.size.x*.44,body.size.y)),page.rows,at())
-		draw_detail(Rect2(body.position+Vector2(body.size.x*.52,0),Vector2(body.size.x*.48,body.size.y)),page.detail)
+		var split := .5 if base else .44
+		var gap := .045 if base else .08
+		draw_rows(Rect2(body.position,Vector2(body.size.x*split,body.size.y)),page.rows,at())
+		draw_detail(Rect2(body.position+Vector2(body.size.x*(split+gap),0),Vector2(body.size.x*(1-split-gap),body.size.y)),page.detail)
 
 
 # Title and condition run along one ruled line.
@@ -173,9 +182,15 @@ func header(box: Rect2, page: Dictionary) -> float:
 	HudArt.line(self,Rect2(box.position.x,y,8,2))
 	HudArt.line(self,Rect2(box.position.x,y,2,14))
 	HudArt.write(self,Vector2(box.position.x+14,y+big*.36),title,big)
-	var each := (box.size.x-start-10)/facts.size()
+	# Each cell is as wide as its own words need.
+	var letters := 0
+	for fact in facts:
+		letters += (fact[0]+fact[1]).length()+2
+	var x := box.position.x+start
 	for i in facts.size():
-		var cell := Rect2(box.position.x+start+each*i,y,each-8,small+14)
+		var each: float = (box.size.x-start)*((facts[i][0]+facts[i][1]).length()+2)/letters
+		var cell := Rect2(x,y,each-(8 if i<facts.size()-1 else 0),small+14)
+		x += each
 		bracket(cell,small+8.0)
 		HudArt.write(self,cell.position+Vector2(6,small+6),facts[i][0],small)
 		HudArt.write(self,cell.position+Vector2(0,small+6),facts[i][1],small,1,cell.size.x-10,HORIZONTAL_ALIGNMENT_RIGHT)
@@ -247,7 +262,10 @@ func draw_talk() -> void:
 	for text in words.slice(1):
 		if text.strip_edges() and not (text[0].is_valid_int() and text.substr(1,2)=="  "):
 			said.append(text)
-	var wide := minf(720*maxf(1,size.y/720),size.x-28)
+	# Between the two readouts when there is room, above them otherwise.
+	var unit := maxf(1,size.y/720)
+	var between := size.x>=1240*unit
+	var wide := 640*unit if between else minf(720*unit,size.x-28)
 	var x := roundf((size.x-wide)*.5)
 	var face := HudArt.font()
 	var speech := "\n".join(said)
@@ -255,7 +273,7 @@ func draw_talk() -> void:
 	for option in options:
 		heights.append(face.get_multiline_string_size(option,HORIZONTAL_ALIGNMENT_LEFT,wide-34,small).y+10)
 	var total: float = face.get_multiline_string_size(speech,HORIZONTAL_ALIGNMENT_CENTER,wide,small).y+small+34+heights.reduce(func(a,b): return a+b,0.0)
-	var y := maxf(8,size.y-total-(110 if not narrow() else 86))
+	var y := maxf(8,size.y-total-(30*unit if between else (110.0 if not narrow() else 86.0)))
 	for i in 24:
 		draw_rect(Rect2(0,y-60+i*4,size.x,4),Color("0f0a03",.72*i/24.0))
 	draw_rect(Rect2(0,y+36,size.x,size.y-y-36),Color("0f0a03",.72))

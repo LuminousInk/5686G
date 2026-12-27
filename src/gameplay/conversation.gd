@@ -31,6 +31,7 @@ func _init(session) -> void:
 	camera.add_child(PhantomCameraHost.new())
 	eyes.priority = 10
 	eyes.tween_on_load = false
+	eyes.fov = camera.fov
 	portrait.tween_resource.duration = .32
 	portrait.tween_resource.transition = PhantomCameraTween.TransitionType.SINE
 	game.player.camera.add_child(eyes)
@@ -52,10 +53,13 @@ func focus(body: Node3D) -> void:
 		var heading := atan2(eye.x-body.position.x,eye.z-body.position.z)
 		game.create_tween().tween_property(figure,"rotation:y",figure.rotation.y+wrapf(heading-figure.rotation.y,-PI,PI),.45).set_trans(Tween.TRANS_SINE)
 	var face := Vector3(body.global_position.x,1.42,body.global_position.z)
-	portrait.global_position = face + face.direction_to(eye)*minf(1.2,face.distance_to(eye))
+	var gap := minf(2.1,face.distance_to(eye))
+	portrait.global_position = face + face.direction_to(eye)*gap
+	# A longer lens from further back keeps the face in proportion.
+	portrait.fov = clampf(rad_to_deg(2*atan(.5/maxf(gap,.1))),24,78)
 	if not face.is_equal_approx(portrait.global_position):
 		# Keep the face above the words.
-		portrait.look_at(face+Vector3.DOWN*.34)
+		portrait.look_at(face+Vector3.DOWN*.15)
 	camera.global_transform = game.player.camera.global_transform
 	camera.make_current()
 	glow.light_energy = 1.1

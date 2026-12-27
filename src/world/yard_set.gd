@@ -92,6 +92,15 @@ func _process(_delta: float) -> void:
 # Sky, bluffs and brush beyond the tracks.
 func country() -> void:
 	zone.get_node("LightProbeDummy").hide()
+	# Clearer, drier air: the far tracks keep their colour and the sand holds its grain.
+	var env: Environment = zone.lighting.env
+	env.fog_light_color = Color("dcc8a8")
+	env.fog_density = .0011
+	env.volumetric_fog_density = .0016
+	env.adjustment_enabled = true
+	env.adjustment_saturation = .9
+	env.adjustment_contrast = 1.05
+	zone.lighting.exposure.auto_exposure_scale = .78
 	dome = MeshInstance3D.new()
 	var ball := SphereMesh.new()
 	ball.radius = 900
