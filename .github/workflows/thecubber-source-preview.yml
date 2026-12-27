@@ -13,7 +13,7 @@ jobs:
       - name: Install Godot and Blender
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y blender xvfb xauth mesa-vulkan-drivers libvulkan1
+          sudo apt-get install -y blender python3-numpy xvfb xauth mesa-vulkan-drivers libvulkan1
           curl -fsSLo "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
           echo "0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  $RUNNER_TEMP/godot.zip" | sha512sum -c -
           unzip -p "$RUNNER_TEMP/godot.zip" Godot_v4.6-stable_linux.x86_64 > "$RUNNER_TEMP/godot"
