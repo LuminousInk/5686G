@@ -1,14 +1,16 @@
 {
   "engine": "Godot 4.6.stable.official.89cea1439",
-  "native_test": "Pinned Godot 4.6 GLTFDocument runtime import; exact SHA gates; all 54 loaded; clean exit after report write.",
-  "loaded": 54,
-  "triangles_total": 1314896,
+  "native_test": "Pinned Godot 4.6 GLTFDocument isolated source import; exact hash checks; 54 public direct sources plus 1 manually authorized Sketchfab CC BY source.",
+  "loaded": 55,
+  "public_automatic_sources": 54,
+  "manual_source_assets": 1,
+  "triangles_total": 1327398,
   "max_bound_texture_px": 2048,
-  "material_surfaces": 834,
+  "material_surfaces": 843,
   "minimum_display_gap_m": 1.9999694824219887,
   "maximum_foot_alignment_error_m": 2.93832272291183e-06,
-  "native_log_sha256": "e433b7b7004d4d054a49fb934412d649fd6e357e88084a97e562eb60d4a3a139",
-  "scope": "Existing source assets only; CC0 Poly Haven and Tevy, MIT Rocketbox, native mesh load and bounds only. Production appearance/render performance not certified.",
+  "native_log_sha256": "ddca0d3f651c550a266e71e0702deff6eb1f745e970374f5bb2fead0c3f79e51",
+  "scope": "Actual existing 52 CC0, 2 MIT, 1 CC BY 4.0; manual optional oil tank; no binary redistribution through Git. Production rendering and placement separate.",
   "assets": [
     {
       "blend_shapes": 0,
@@ -1899,6 +1901,41 @@
       ],
       "status": "NATIVE_MESH_LOADED",
       "triangle_count": 37308
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 5,
+      "bounds_xyz_m": [
+        10.0899858474731,
+        7.6431622505188,
+        8.49091243743896
+      ],
+      "display_scale": 0.0254,
+      "id": "LS-725DD5652A",
+      "material_surfaces": 9,
+      "max_texture_px": 512,
+      "mesh_instances": 9,
+      "name": "Old oil tank \u2014 Mouad Hsaine",
+      "placed_max_xyz_m": [
+        346.989562988281,
+        7.6431622505188,
+        4.24545621871948
+      ],
+      "placed_min_xyz_m": [
+        336.899566650391,
+        0.0,
+        -4.24545621871948
+      ],
+      "sha256": "2f7d9695ea3d33eb450c56aadaeaaeb795cce632dab85bf59d9282a5d2d90917",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        397.243560791016,
+        300.911895751953,
+        334.287902832031
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 12502
     }
   ]
 }

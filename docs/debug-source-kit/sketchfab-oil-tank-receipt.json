@@ -1,0 +1,63 @@
+{
+  "source_url": "https://sketchfab.com/3d-models/old-oil-tank-d8e9ced5cc11428280ffad57f96d8686",
+  "author": "Mouad Hsaine (ittoKubashi7)",
+  "license": "CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+  "acquisition": "Official authenticated Sketchfab free download, GLB and original archive; no source generation",
+  "glb_sha256": "2f7d9695ea3d33eb450c56aadaeaaeb795cce632dab85bf59d9282a5d2d90917",
+  "glb_bytes": 2611280,
+  "original_archive_sha256": "3a3285e7ce73b333c8df97fce67e167f90137dc1514c2a03fb6f2dcd4b36bc21",
+  "original_archive_bytes": 4700996,
+  "original_collada_unit": "inch (0.0254 meter)",
+  "geometry_changed": false,
+  "material_note": "Source model page says 4K, but actual original TIFFs and official GLB are 512px maximum. No upscaling or synthetic texture creation.",
+  "native": "Godot 4.6 exact single model import PASS",
+  "native_report": {
+    "blend_shapes": 0,
+    "bound_texture_slots": 5,
+    "bounds_xyz_m": [
+      10.0899858474731,
+      7.6431622505188,
+      8.49091243743896
+    ],
+    "display_scale": 0.0254,
+    "id": "LS-725DD5652A",
+    "material_surfaces": 9,
+    "max_texture_px": 512,
+    "mesh_instances": 9,
+    "name": "Old oil tank \u2014 Mouad Hsaine",
+    "placed_max_xyz_m": [
+      10.0899868011475,
+      7.6431622505188,
+      4.24545621871948
+    ],
+    "placed_min_xyz_m": [
+      0.0,
+      0.0,
+      -4.24545621871948
+    ],
+    "sha256": "2f7d9695ea3d33eb450c56aadaeaaeb795cce632dab85bf59d9282a5d2d90917",
+    "skeleton_bones": 0,
+    "skinned_meshes": 0,
+    "source_bounds_xyz_m": [
+      397.243560791016,
+      300.911895751953,
+      334.287902832031
+    ],
+    "status": "NATIVE_MESH_LOADED",
+    "triangle_count": 12502
+  },
+  "display_scale_only": 0.0254,
+  "production_status": "B+ visual source selected by user; final texture/UV review and world placement separate",
+  "manifest_row": {
+    "id": "LS-725DD5652A",
+    "name": "Old oil tank \u2014 Mouad Hsaine",
+    "source_url": "https://sketchfab.com/3d-models/old-oil-tank-d8e9ced5cc11428280ffad57f96d8686",
+    "license": "CC BY 4.0; credit Mouad Hsaine",
+    "visual_grade": "B+",
+    "asset_path": "res://assets/LS-725DD5652A/model.glb",
+    "sha256": "2f7d9695ea3d33eb450c56aadaeaaeb795cce632dab85bf59d9282a5d2d90917",
+    "bytes": 2611280,
+    "display_scale": 0.0254,
+    "notes": "Exact authenticated Sketchfab official free download converted GLB 512px, source model geometry unchanged. No binary Git; retain attribution. Original Collada asset unit explicitly inch (0.0254 meter), source GLB failed to convert source units; debug-only outer scale restores authored units; original GLB BIN untouched."
+  }
+}
