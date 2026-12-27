@@ -1,0 +1,89 @@
+name: Original Tyrant native source animation preview
+on:
+  push:
+    branches: [dot/tyrant-native-preview]
+permissions:
+  contents: read
+jobs:
+  source-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install exact minimal graphical runtime and conversion dependencies
+        run: |
+          set -euo pipefail
+          pack="$GITHUB_WORKSPACE/tools/beta/tyrant-proof"
+          (cd "$pack" && sha256sum -c READY-PINS.sha256)
+          missing=()
+          command -v Xvfb >/dev/null || missing+=(xvfb)
+          command -v xauth >/dev/null || missing+=(xauth)
+          command -v ffmpeg >/dev/null || missing+=(ffmpeg)
+          test -n "$(find /usr/share/vulkan/icd.d -name '*lvp*json' -print -quit 2>/dev/null)" || missing+=(mesa-vulkan-drivers)
+          if (( ${#missing[@]} )); then
+            timeout 120s sudo apt-get update -qq -o Acquire::Retries=0
+            timeout 180s sudo apt-get install -y --no-install-recommends -o Acquire::Retries=0 "${missing[@]}"
+          fi
+          python -m pip install --disable-pip-version-check numpy==2.3.5 scipy==1.17.0 Pillow==13.0.0
+          curl -fsSLo "$RUNNER_TEMP/godot.zip" --max-time 180 https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          echo "0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  $RUNNER_TEMP/godot.zip" | sha512sum -c -
+          unzip -p "$RUNNER_TEMP/godot.zip" Godot_v4.6-stable_linux.x86_64 > "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Exact official source conversion and independent source pose reference
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          pack="$GITHUB_WORKSPACE/tools/beta/tyrant-proof"
+          stage="$RUNNER_TEMP/tyrant"
+          mkdir -p "$stage/project" "$GITHUB_WORKSPACE/tyrant-receipt"
+          python "$pack/fetch_source.py" "$stage/authorized"
+          python "$pack/export_tyrant.py" "$stage/authorized" "$stage/project/Tyrant-Source-2k-Diagnostic.glb" --display-height-m 2.8
+          echo "d45c4a43d6d9029f2bc622a58735483b204eb69b766f3d291c140d0ac7775831  $stage/project/Tyrant-Source-2k-Diagnostic.glb" | sha256sum -c -
+          python "$pack/prepare_reference.py" "$stage/authorized/level4.iqe" "$stage/project/Tyrant-Source-2k-Diagnostic.glb" --out "$stage/project/source-pose-reference.json"
+          cp "$pack"/{project.godot,pose_witness.gd,view.gd} "$stage/project/"
+      - name: Actual independent source-pose gate via exact Godot runtime loader
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/tyrant"
+          export XDG_CONFIG_HOME="$stage/xdg/config" XDG_DATA_HOME="$stage/xdg/data" XDG_CACHE_HOME="$stage/xdg/cache"
+          mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
+          timeout 180s godot --headless --path "$stage/project" --script res://pose_witness.gd 2>&1 | tee "$stage/pose.log"
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$stage/pose.log"
+          python - "$stage" <<'PY'
+          import pathlib,json,sys
+          p=pathlib.Path(sys.argv[1])
+          row=json.loads(next(x.split(' ',1)[1] for x in (p/'pose.log').read_text().splitlines() if x.startswith('TYRANT_NATIVE_POSE ')))
+          assert row['status']=='PASS_TYRANT_NATIVE_SOURCE_WEIGHTED_POSES' and row['samples']==37830 and row['frames']==970
+          assert row['max_uv_sample_error']==0 and row['max_pose_position_error_m']<0.0000011
+          (p/'actual-pose-receipt.json').write_text(json.dumps(row,sort_keys=True,separators=(',',':'))+'\n')
+          PY
+      - name: Actual native five source clip captures and artifact
+        env:
+          LP_NUM_THREADS: '4'
+        run: |
+          set -euo pipefail
+          pack="$GITHUB_WORKSPACE/tools/beta/tyrant-proof"
+          stage="$RUNNER_TEMP/tyrant"
+          export XDG_CONFIG_HOME="$stage/xdg/config" XDG_DATA_HOME="$stage/xdg/data" XDG_CACHE_HOME="$stage/xdg/cache"
+          export VK_DRIVER_FILES="$(find /usr/share/vulkan/icd.d -name '*lvp*json' -print -quit)"
+          test -n "$VK_DRIVER_FILES"
+          proof="$stage/actual-pose-receipt.json"
+          timeout 420s xvfb-run -a -s '-screen 0 640x480x24' godot --path "$stage/project" --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --resolution 640x480 --script res://view.gd -- "$proof" "$(sha256sum "$proof" | cut -d' ' -f1)" "$stage/frames" 2>&1 | tee "$stage/native.log"
+          grep -q '^ACTUAL_TYRANT_MOBILE_CAPTURE_PASS' "$stage/native.log"
+          ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$stage/native.log"
+          python "$pack/finish.py" "$stage/frames" "$GITHUB_WORKSPACE/tyrant-receipt" "$proof" "$pack/source-attribution.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tyrant-original-native-source-actions
+          path: |
+            tyrant-receipt/receipt.json
+            tyrant-receipt/front.png
+            tyrant-receipt/Tyrant-Original-Source-Actions.mp4
+          if-no-files-found: error
+          retention-days: 7

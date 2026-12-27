@@ -1,0 +1,63 @@
+{
+  "status": "ACTUAL_LOCAL_RUNTIME120_SOURCE_POSE_PASS",
+  "source_commit": "bbf9e8f276b3cf3f4b3fab217f2c947d2dd25515",
+  "official_base": "https://raw.githubusercontent.com/UnvanquishedAssets/res-players_src.dpkdir/bbf9e8f276b3cf3f4b3fab217f2c947d2dd25515/models/players/level4/",
+  "source_attribution": "Unvanquished Tyrant; author McCarthy/Gapchych; CC BY-SA 4.0 per verified source credit (root must include exact credit receipt in final artifact)",
+  "files": {
+    "level4.iqe": {
+      "bytes": 8990749,
+      "sha256": "381ab456bdf931a40fed2cef33a4492c7006d45a2b4010d073cd92d4aa14855e",
+      "git_blob": "4c6c11402090510a45d1026efce833ae6c995554"
+    },
+    "level4b.png": {
+      "bytes": 17693644,
+      "sha256": "2711dd822547cde7145f189c5c90fa6c4a5dfb65e1d6a40316a6b93f4f574d1e",
+      "git_blob": "85f0b3cff5a086c123634a797d8ff671b57c3500"
+    },
+    "level4h.png": {
+      "bytes": 17233426,
+      "sha256": "f0a0c63c47c6845189749e201b8b4d99a28c0c6e6112098a4c44f6100845807e",
+      "git_blob": "3d18db46d5a626d9dc625f1202ae614e54b6e1c8"
+    }
+  },
+  "local_export": {
+    "exporter_sha256": "0809961a3b434733f9ddd761b218cb8a394463bef3a48e3614ac1edc01376247",
+    "glb_sha256": "d45c4a43d6d9029f2bc622a58735483b204eb69b766f3d291c140d0ac7775831",
+    "bytes": 13221864,
+    "source_display_height_m": 2.8,
+    "scale": 0.5308924991991609,
+    "mesh_triangles": [
+      4940,
+      4798
+    ],
+    "bones": 63,
+    "clips": 11,
+    "texture_dimensions": [
+      2048,
+      2048
+    ],
+    "derived_texture_sha256": [
+      "6c312dc39efa89753c61c72a98b1101c90b002cd34850e83be0eafe6d6bb29d4",
+      "0fd101067c58999e3356ddb483c85582a681ef5db9015187a32c9efc3d7d5f2b"
+    ]
+  },
+  "source_files_to_copy": {
+    "export_tyrant.py": "0809961a3b434733f9ddd761b218cb8a394463bef3a48e3614ac1edc01376247",
+    "project.godot": "e00c757fd1669130a24e99c094b27aa84744832b4fe782ff14f753902b96f1ba",
+    "native_inventory.gd": "a6f6492190d0090e7af954ee537051399aaa2b224e3b8754257bffcf90187656"
+  },
+  "godot": {
+    "version": "4.6-stable",
+    "sha512": "0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940"
+  },
+  "disclosure": "Exact geometry/source clip isolated diagnostic, source texture resize 4K→2K only, not texture pixel parity or true original shading; no runtime loop claim, physical size not source measurement, no game integration",
+  "native_pose": {
+    "status": "PASS_TYRANT_NATIVE_SOURCE_WEIGHTED_POSES",
+    "source_frames": 970,
+    "samples": 37830,
+    "max_position_error_m": 0.00000102026717740955,
+    "max_rest_error_m": 0,
+    "max_uv_error": 0,
+    "native_import": "GLTFDocument runtime generate_scene(state,120,false,false)"
+  }
+}

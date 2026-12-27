@@ -1,0 +1,6 @@
+config_version=5
+[application]
+config/name="Private Tyrant Original Source Diagnostic"
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"

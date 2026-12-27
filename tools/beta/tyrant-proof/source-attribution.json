@@ -1,0 +1,11 @@
+{
+  "asset": "Tyrant (Unvanquished)",
+  "model_texture": "Daniel “DandoomBuggy” McCarthy",
+  "animation": "Vlad “gavlig” Gapchych",
+  "concept": "Gregstein",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "credits": "https://wiki.unvanquished.net/wiki/Credits/Media",
+  "source": "https://github.com/UnvanquishedAssets/res-players_src.dpkdir/tree/bbf9e8f276b3cf3f4b3fab217f2c947d2dd25515/models/players/level4",
+  "changes": "Proper coordinate change and 2.8m diagnostic display scaling, two original diffuse textures resized from 4K to 2K, original source sample poses and timing retained; diagnostic rendered preview under same license as applicable. No mesh or source assets redistributed here."
+}
