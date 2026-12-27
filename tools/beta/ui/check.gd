@@ -43,14 +43,17 @@ func run(host, render):
 	press(host,KEY_UP)
 	expect(host.menu.selected==0,"return")
 	var photos: bool = render and "--cities" in OS.get_cmdline_user_args()
-	for index in ([1,2,3,4,5] if photos else [0,1,2,3,4,5,0]):
+	var stops: Array = [1,2,3,4,5] if photos else [0,1,2,3,4,5,0]
+	if photos and "--dallas" in OS.get_cmdline_user_args():
+		stops=[5]
+	for index in stops:
 		if host.game:
 			press(host,KEY_F1)
 			expect(host.menu.opened and tree.paused,"pause")
 		await host.launch(index)
 		var g = host.game
 		g.saves.slot="user://test-flight.json"
-		expect(host.current==index and not tree.paused and not g.corridor.sectors.failed,"arrival "+host.menu.STOPS[index][1])
+		expect(host.current==index and not tree.paused and not host.loading_world(g.corridor) and not g.corridor.sectors.failed,"arrival "+host.menu.STOPS[index][1])
 		if render:
 			for frame in 12:
 				await tree.process_frame

@@ -181,12 +181,23 @@ func launch(index):
 	p.camera.rotation=Vector3(.03 if index==0 else .25 if index==5 else .11,0,0)
 	current=index
 	guide.track=0
-	var limit := Time.get_ticks_msec()+20000
-	while world.cities.busy() or world.sectors.jobs or world.sectors.building or world.sectors.pending:
-		world.cities._process(.016)
-		world.sectors._process(.016)
-		if Time.get_ticks_msec()>limit:
-			break
+	# Front-load the destination before spending time on the distant skyline.
+	# Wall time is unreliable on a cold shader cache or a software renderer.
+	while loading_world(world):
+		var cutoff := Time.get_ticks_usec()+1650
+		for step in 32:
+			if world.sectors.jobs or world.sectors.building or world.sectors.pending:
+				world.sectors._process(.016)
+			elif world.cities.busy():
+				world.cities._process(.016)
+			else:
+				break
+			if Time.get_ticks_usec() >= cutoff:
+				break
 		await get_tree().process_frame
 	resume()
 	game.notify("E   Interact     •     B   Build     •     V   Start raid" if not index else menu.STOPS[index][1]+"    /    F1   Travel")
+
+
+func loading_world(world) -> bool:
+	return world.cities.busy() or not world.sectors.jobs.is_empty() or not world.sectors.building.is_empty() or world.sectors.pending != null

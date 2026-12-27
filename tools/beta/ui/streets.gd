@@ -229,6 +229,20 @@ func exchange() -> void:
 
 
 func fallout() -> void:
+	var tower := point(90,-24)
+	for i in 8:
+		var axis := Basis(Vector3.UP,i*PI/4.)
+		for y in [-3.,1.,5.]:
+			box(tower+axis*Vector3(0,y,9.52),Vector3(5.34,.31,.51),IRON,axis)
+		for x in [-1.93,1.93]:
+			box(tower+axis*Vector3(x,-.9,9.62),Vector3(.29,20,.41),OAK,axis)
+		for j in 6:
+			box(tower+axis*Vector3(0,1.88+.37*j,9.56),Vector3(3.42,.17,.18),BLACK,axis)
+	for side in [-1,1]:
+		for i in 28:
+			var at:=point(90+side*rng.randf_range(3.7,9.4),rng.randf_range(-13.,1.))
+			var s:=rng.randf_range(.09,.42)
+			box(at,Vector3(s*1.45,s,s*1.9),[IRON,OAK,"796751"][i%3],Basis(Vector3.UP,2.*s)*Basis(Vector3.RIGHT,s*1.6))
 	for side in [-1,1]:
 		var p := point(90+side*5,-8)
 		post(p,.41,4.12,IRON)

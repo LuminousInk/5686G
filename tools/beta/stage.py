@@ -93,3 +93,12 @@ anchor = "\tvar height := size.y\n"
 if code.count(anchor)!=1:
     raise RuntimeError("City shell interface changed")
 blocks.write_text(code.replace(anchor,'\tpreload("res://beta/facades.gd").detail(self,batch,p,size,seed_value,ruin,wall,roof)\n'+anchor))
+
+# Preserve the world survey at distance and seat the tower on the crater slope.
+survey = dest/"world/cities/survey.gd"
+survey.write_text(survey.read_text().replace("return code\n",'return code+preload("res://beta/blast.gd").FINISH\n'))
+front = dest/"world/cities/frontage.gd"
+old = "a*Vector3(0,5,8),Vector3(5,10,3)"
+if old not in front.read_text():
+    raise RuntimeError("Check Reunion Tower footing")
+front.write_text(front.read_text().replace(old,"a*Vector3(0,-1,8),Vector3(5,22,3)"))
