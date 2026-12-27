@@ -1,0 +1,46 @@
+--- a/src/gameplay/touch_controls.gd
++++ b/src/gameplay/touch_controls.gd
+@@ -27,6 +27,7 @@
+ var _static_layout_size := Vector2.ZERO
+ var fingers: Dictionary = {}
+ var button_style: StyleBoxFlat
++var held_button_style: StyleBoxFlat
+ # Android death Retry only; synthetic density is accepted only by forced headless QA.
+ var retry_test_dpi := 0.0
+ var retry_target_dp := -1.0
+@@ -276,18 +277,28 @@
+ 	retry_target_capped = retry_target_dp<47.999
+ 	retry_target_status = "capped_by_layout" if retry_target_capped else "target_met"
+ 
++# Derive feedback from existing captured fingers; no input or action changes.
++func visual_button_style(id: String) -> StyleBoxFlat:
++	if button_style==null:
++		button_style = StyleBoxFlat.new()
++		button_style.bg_color = Color("17130dac")
++		button_style.border_color = INK
++		button_style.set_border_width_all(2)
++		button_style.set_corner_radius_all(7)
++	if held_button_style==null:
++		held_button_style = button_style.duplicate() as StyleBoxFlat
++		held_button_style.bg_color = Color("513811e8")
++	for index in fingers:
++		if fingers[index]==id:
++			return held_button_style
++	return button_style
++
+ func paint(canvas: Control) -> void:
+ 	if not enabled: return
+ 	var font := ThemeDB.fallback_font
+ 	for b in buttons:
+ 		var rect: Rect2 = b.rect
+-		if button_style==null:
+-			button_style = StyleBoxFlat.new()
+-			button_style.bg_color = Color("17130dac")
+-			button_style.border_color = INK
+-			button_style.set_border_width_all(2)
+-			button_style.set_corner_radius_all(7)
+-		canvas.draw_style_box(button_style,rect)
++		canvas.draw_style_box(visual_button_style(b.id),rect)
+ 		var pts := 17
+ 		while pts>11 and font.get_string_size(b.caption,HORIZONTAL_ALIGNMENT_LEFT,-1,pts).x>rect.size.x-5:
+ 			pts -= 1
