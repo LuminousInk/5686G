@@ -1922,12 +1922,132 @@
         }
       },
       "notes": "Existing worn metal clinic supply box; no new gameplay or medical functionality."
+    },
+    {
+      "id": "CashRegister_01",
+      "provider_id": "CashRegister_01",
+      "name": "Cash Register 01",
+      "source_url": "https://polyhaven.com/a/CashRegister_01",
+      "license": "CC0-1.0",
+      "visual_grade": "B-candidate, provider preview inspected",
+      "gltf_1k": {
+        "include": {
+          "textures/CashRegister_01_arm_1k.jpg": {
+            "size": 207527,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/CashRegister_01/CashRegister_01_arm_1k.jpg",
+            "md5": "8f3266ec573baa42e166bf8f21062539"
+          },
+          "textures/CashRegister_01_nor_gl_1k.jpg": {
+            "size": 146745,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/CashRegister_01/CashRegister_01_nor_gl_1k.jpg",
+            "md5": "c45f9c81b08964a27f62e20b142a4fd9"
+          },
+          "textures/CashRegister_01_diff_1k.jpg": {
+            "size": 133109,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/CashRegister_01/CashRegister_01_diff_1k.jpg",
+            "md5": "bfa598c754195bfd8e639f169c58a379"
+          },
+          "textures/CashRegister_01_glass_arm_1k.jpg": {
+            "size": 72642,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/CashRegister_01/CashRegister_01_glass_arm_1k.jpg",
+            "md5": "daf5fe84e6ef58508d6527088248609c"
+          },
+          "CashRegister_01.bin": {
+            "size": 356396,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/CashRegister_01/CashRegister_01.bin",
+            "md5": "49c3cfeaf3b53d89cadab7875ffbd28a"
+          },
+          "textures/CashRegister_01_glass_nor_gl_1k.jpg": {
+            "size": 17077,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/CashRegister_01/CashRegister_01_glass_nor_gl_1k.jpg",
+            "md5": "6f835dd387298bbd5094706384e88a9e"
+          },
+          "textures/CashRegister_01_glass_diff_1k.jpg": {
+            "size": 99676,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/CashRegister_01/CashRegister_01_glass_diff_1k.jpg",
+            "md5": "1bf914670750e0a77cb21a84e0109807"
+          }
+        },
+        "size": 6300,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/CashRegister_01/CashRegister_01_1k.gltf",
+        "md5": "8fdef843898a54d6638f140b9737873b"
+      }
+    },
+    {
+      "id": "vintage_spacecraft_instrument",
+      "provider_id": "vintage_spacecraft_instrument",
+      "name": "Vintage Spacecraft Instrument",
+      "source_url": "https://polyhaven.com/a/vintage_spacecraft_instrument",
+      "license": "CC0-1.0",
+      "visual_grade": "C-candidate, native loaded; art review pending",
+      "gltf_1k": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/vintage_spacecraft_instrument/vintage_spacecraft_instrument_1k.gltf",
+        "md5": "0d8d58e130422d5d2d471809d0fb5e8c",
+        "size": 10361,
+        "include": {
+          "textures/vintage_spacecraft_instrument_nor_gl_1k.jpg": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_spacecraft_instrument/vintage_spacecraft_instrument_nor_gl_1k.jpg",
+            "md5": "d5070d599453e8d9ce6efad3e9f539ea",
+            "size": 546173
+          },
+          "textures/vintage_spacecraft_instrument_diff_1k.jpg": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_spacecraft_instrument/vintage_spacecraft_instrument_diff_1k.jpg",
+            "md5": "441b91da9b22dc1456b12e851c17b8cd",
+            "size": 629038
+          },
+          "textures/vintage_spacecraft_instrument_arm_1k.jpg": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_spacecraft_instrument/vintage_spacecraft_instrument_arm_1k.jpg",
+            "md5": "a2a0080685703928361c566b241a462b",
+            "size": 756316
+          },
+          "vintage_spacecraft_instrument.bin": {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/vintage_spacecraft_instrument/vintage_spacecraft_instrument.bin",
+            "md5": "7fc02e56699415527f86ac1aea9e55f3",
+            "size": 1723676
+          }
+        }
+      }
+    },
+    {
+      "id": "modular_airduct_circular_01",
+      "provider_id": "modular_airduct_circular_01",
+      "name": "Modular Circular Airduct 01",
+      "source_url": "https://polyhaven.com/a/modular_airduct_circular_01",
+      "license": "CC0-1.0",
+      "visual_grade": "C-candidate, native loaded; art review pending",
+      "gltf_1k": {
+        "include": {
+          "textures/modular_airduct_circular_01_arm_1k.jpg": {
+            "size": 620251,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_airduct_circular_01/modular_airduct_circular_01_arm_1k.jpg",
+            "md5": "fcf6c5d505bd8291412bf6f607980ce4"
+          },
+          "textures/modular_airduct_circular_01_diff_1k.jpg": {
+            "size": 542554,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_airduct_circular_01/modular_airduct_circular_01_diff_1k.jpg",
+            "md5": "832ee18e84ea80eab47b042e3440336a"
+          },
+          "textures/modular_airduct_circular_01_nor_gl_1k.jpg": {
+            "size": 317118,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_airduct_circular_01/modular_airduct_circular_01_nor_gl_1k.jpg",
+            "md5": "b9c78219a302fece6630135ef581bcd6"
+          },
+          "modular_airduct_circular_01.bin": {
+            "size": 485456,
+            "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/modular_airduct_circular_01/modular_airduct_circular_01.bin",
+            "md5": "89ddfff523c9edf478aa7441b69d1491"
+          }
+        },
+        "size": 26467,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modular_airduct_circular_01/modular_airduct_circular_01_1k.gltf",
+        "md5": "b4612872c97a576c1f2a3351c68d3514"
+      }
     }
   ],
   "hold": [
     {
       "id": "LS-725DD5652A",
-      "name": "Old oil tank \u2014 Mouad Hsaine",
+      "name": "Old oil tank — Mouad Hsaine",
       "visual_grade": "B+",
       "source_url": "https://sketchfab.com/3d-models/old-oil-tank-d8e9ced5cc11428280ffad57f96d8686",
       "license": "CC BY 4.0",
