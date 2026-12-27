@@ -1,22 +1,21 @@
 # Building catalogue: Brazos Boneyard plots
 
-Buildings stand inside the yard: seven large plots, three small ones by the turntable, and one kept for the powerhouse. Two endgame slots stand in the train shed, one on each side of the engine. The perimeter is a parked train on the south and west and loose container stacks on the east, with one car missing at each of three entrances; it only looks like a wall once it is upgraded. Clear one, choose what it is for, and the crew raises it. It upgrades itself after a raid when the materials are there, or at once by hand. Large buildings are one per yard. A building cannot stand while its faction's rival has one standing. Pulling a building down returns half of what went into it.
+The turntable is the plaza: six large plots and the powerhouse face it in a ring, with three small plots beside it. Wrecks, crates and containers fill the band behind them, out to the perimeter. Two endgame slots stand in the train shed, one on each side of the engine. The perimeter is a parked train on the south and west and loose container stacks on the east, with one car missing at each of three entrances; it only looks like a wall once it is upgraded. Clear one, choose what it is for, and the crew raises it. It upgrades itself after a raid when the materials are there, or at once by hand. Large buildings are one per yard. A building cannot stand while its faction's rival has one standing. Pulling a building down returns half of what went into it.
 
 Power opens the yard. Each plot opens once the yard makes enough of it, tiers 2 and 3 of any building need 20 and 45 power, and every building draws some. When there is too little, the later plots go dark: no bonus, yield, turret or crew until it is back. The powerhouse makes most of it; up to 4 hand-built generators add what their own wires do not use. Hand-built lights, turrets and pumps still need a wire to a generator.
 
 | Plot | Size | Opens at | Position |
 |---|---|---|---|
-| North sidings | large | 50 | -30, -20.5 |
-| East upper spur | large | start | 30, -9.5 |
-| East lower spur | large | 14 | 30, 9.5 |
-| West coal road | large | 14 | -27, 11 |
-| Freight yard west | large | 34 | -12.8, 31.8 |
-| Freight yard east | large | 34 | 12.8, 31.8 |
+| North-west side | large | 50 | -26.22, -11.67 |
+| North-east side | large | start | 26.61, -10.75 |
+| East side | large | 14 | 26.53, 10.94 |
+| West side | large | 14 | -26.42, 11.21 |
+| South-west side | large | 34 | -10.05, 26.88 |
+| South-east side | large | 34 | 9.77, 26.99 |
 | East line | small | start | 13.5, 5.8 |
 | West line | small | 14 | -13.5, 5.4 |
 | South line | small | 34 | -5.5, 12.3 |
-| Powerhouse | power | start | 25.2, 31.8 |
-| South-west corner | large | 66 | -25.2, 31.8 |
+| Powerhouse | power | start | 19.79, 20.78 |
 | Container row, north | wall | start | 39.82, -22.84 |
 | Container row, south | wall | start | 49.35, 13.56 |
 | South train, east | wall | start | 28.11, 42.36 |

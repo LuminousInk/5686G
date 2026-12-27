@@ -67,12 +67,19 @@ static func apply(game, plan: Dictionary) -> void:
 		var paint: bool = view.mesh.surface_get_material(i).resource_name in PAINT
 		var data := view.mesh.surface_get_arrays(i)
 		var spots: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+		# Sheds and the gantry stand back from the plaza, whole.
+		for n in spots.size():
+			for shift in plan.yard.shifts:
+				if spots[n].x>shift[0] and spots[n].z>shift[1] and spots[n].x<shift[2] and spots[n].z<shift[3] and not paint and not baked.any(func(row): return under(row,spots[n])):
+					spots[n] += Vector3(shift[4],0,shift[5])
+					break
+		data[Mesh.ARRAY_VERTEX] = spots
 		if not paint:
 			var kept := PackedInt32Array()
 			var order: PackedInt32Array = data[Mesh.ARRAY_INDEX]
 			for n in range(0,order.size(),3):
 				var middle := (spots[order[n]]+spots[order[n+1]]+spots[order[n+2]])/3
-				if baked.any(func(row): return under(row,middle)):
+				if baked.any(func(row): return under(row,middle)) and not moved(plan,middle):
 					continue
 				for k in 3:
 					kept.append(order[n+k])
@@ -83,6 +90,11 @@ static func apply(game, plan: Dictionary) -> void:
 		swept.surface_set_material(i,view.mesh.surface_get_material(i))
 	swept.lightmap_size_hint = view.mesh.lightmap_size_hint
 	view.mesh = swept
+	var shed: Node3D = zone.get_node("Shed9")
+	var middle: Vector3 = (shed.get_node("Mesh").global_transform*shed.get_node("Mesh").get_aabb()).get_center()
+	middle.y = 0
+	shed.global_transform = Transform3D(Basis(Vector3.UP,deg_to_rad(plan.yard.shed[2])),Vector3(plan.yard.shed[0],0,plan.yard.shed[1]))*Transform3D(Basis(),-middle)*shed.global_transform
+	clutter(game,plan)
 	var solid := ConcavePolygonShape3D.new()
 	solid.set_faces(faces)
 	fittings.get_node("Collider").shape = solid
@@ -98,6 +110,30 @@ static func box(body: Node3D, at: Vector3, size: Vector3, turn: float) -> void:
 	shape.position = at
 	shape.rotation_degrees.y = turn
 	body.add_child(shape)
+
+
+# Whether something shifted now stands where a stack was.
+static func moved(plan: Dictionary, at: Vector3) -> bool:
+	return plan.yard.shifts.any(func(shift): return at.x>shift[0]+shift[4] and at.z>shift[1]+shift[5] and at.x<shift[2]+shift[4] and at.z<shift[3]+shift[5])
+
+
+# The loose layer between the plots and the train: wrecks, barriers, poles and crates.
+static func clutter(game, plan: Dictionary) -> void:
+	var heap := StaticBody3D.new()
+	heap.name = "Clutter"
+	game.get_parent().add_child.call_deferred(heap)
+	for row in plan.yard.filler:
+		var model := Visuals.mount(heap,{"mesh_path":"res://archive/%s.gltf" % row[0]})
+		if not model:
+			continue
+		var bounds := AABB()
+		for mesh in model.find_children("*","MeshInstance3D",true,false):
+			bounds = bounds.merge(mesh.get_aabb())
+		model.position = Vector3(row[1],0,row[2])
+		model.rotation_degrees.y = row[3]
+		var tall: float = bounds.size.y if row[0]!="temple/power_pole" else 6.0
+		var wide := bounds.size if row[0]!="temple/power_pole" else Vector3(.4,6,.4)
+		box(heap,model.position+Vector3.UP*tall*.5,Vector3(wide.x,tall,wide.z),row[3])
 
 
 # Whether a point of the baked yard belongs to the container stack that stood there.

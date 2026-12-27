@@ -13,19 +13,19 @@ static func run(game, check: Callable) -> void:
 	for id in InventoryState.RESOURCES:
 		game.bag.stock[id] = 500
 	var large: int = plots.plan.plots.filter(func(plot): return plot.size=="large").size()
-	check.call(large==7 and plots.sites.size()==19 and plots.catalog.size()==22,"seven large plots, three small, a powerhouse, two in the shed and six stretches of wall")
+	check.call(large==6 and plots.sites.size()==18 and plots.catalog.size()==22,"six large plots, three small, a powerhouse, two in the shed and six stretches of wall")
 	var each := {}
 	for spec in plots.plan.buildings:
 		each[spec.faction] = each.get(spec.faction,0)+1
 	check.call(["chrome","brotherhood","ordo","ledger","rangers","eden","rose"].all(func(id): return each[id]==2),"two buildings for every faction asked for")
 	# Power decides what may open. Nothing made means one plot, one gun line, the wall and the powerhouse.
-	check.call(range(19).filter(func(i): return not plots.power.locked(i))==[1,6,9,11,12,13,14,15,16] and not plots.clear_site(0),"without power only the first plots and the wall are open")
+	check.call(range(18).filter(func(i): return not plots.power.locked(i))==[1,6,9,10,11,12,13,14,15] and not plots.clear_site(0),"without power only the first plots and the wall are open")
 	plots.clear_site(9)
 	plots.clear_site(1)
 	plots.power.settle()
 	var steps := [plots.fault(1,"repair_shop")!="",plots.build(9,"powerhouse"),plots.power.supply==14,not plots.power.locked(2),plots.power.locked(4),plots.build(1,"repair_shop"),plots.power.spare()==12]
 	steps.append(plots.improve_fault(1).contains("20 power"))
-	steps.append_array([plots.upgrade(9),plots.power.supply==34,plots.upgrade(1),plots.improve_fault(1).contains("45 power"),plots.upgrade(9),plots.power.supply==84,not plots.power.locked(10),not plots.power.locked(17)])
+	steps.append_array([plots.upgrade(9),plots.power.supply==34,plots.upgrade(1),plots.improve_fault(1).contains("45 power"),plots.upgrade(9),plots.power.supply==84,not plots.power.locked(0),not plots.power.locked(16)])
 
 	check.call(steps.all(func(ok): return ok),"a bigger powerhouse opens more plots and higher tiers")
 	plots.demolish(9)
@@ -104,14 +104,14 @@ static func run(game, check: Callable) -> void:
 	check.call(clean,"no plot blocks an approach")
 
 	# The wall: walk up the stairs, along the top, and out by the truck gate.
-	for i in range(11,17):
+	for i in range(10,16):
 
 		clean = clean and plots.build(i,"battlement")
 	await tree.physics_frame
 	await tree.physics_frame
 	var body: CharacterBody3D = game.player
 	var home := body.position
-	var line: Dictionary = plots.plan.plots[13]
+	var line: Dictionary = plots.plan.plots[12]
 	var steps_up: Transform3D = PlotWall.frames(line)[PlotWall.STAIR]
 	var stroll := [steps_up*Vector3(3.2,0,1.8),steps_up*Vector3(3.2,0,.2),PlotWall.frames(line)[2].origin,PlotWall.frames(line)[4].origin]
 	body.position = steps_up*Vector3(-4.6,.01,1.8)
@@ -129,9 +129,9 @@ static func run(game, check: Callable) -> void:
 	body.position = home
 	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
 	var ring := PackedVector2Array()
-	for i in [12,13,14,15,16,11]:
+	for i in [11,12,13,14,15,10]:
 		var units: Array = plots.plan.plots[i].units.map(func(unit): return Vector2(unit[0],unit[1]))
-		if i in [13,14,16]:
+		if i in [12,13,15]:
 			units.reverse()
 		ring.append_array(units)
 	ring = Geometry2D.convex_hull(ring)

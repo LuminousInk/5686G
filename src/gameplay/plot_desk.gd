@@ -17,7 +17,7 @@ func _init(owner_plots) -> void:
 
 # The powerhouse sits tenth in the list but goes by name.
 static func number(i: int) -> int:
-	return i+1 if i<9 else i if i<11 else i-6
+	return i+1 if i<9 else i-6
 
 
 func title(i: int) -> String:

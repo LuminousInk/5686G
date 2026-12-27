@@ -49,8 +49,8 @@
   },
   "plots": {
    "type": "array",
-   "minItems": 19,
-   "maxItems": 19,
+   "minItems": 18,
+   "maxItems": 18,
    "items": {
     "type": "object",
     "properties": {
@@ -922,6 +922,39 @@
        "type": "number"
       }
      }
+    },
+    "shifts": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "shed": {
+     "type": "array",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number"
+     }
+    },
+    "filler": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+       "type": [
+        "string",
+        "number"
+       ]
+      }
+     }
     }
    },
    "required": [
@@ -930,7 +963,10 @@
     "cars_gone",
     "stacks_gone",
     "entries",
-    "track"
+    "track",
+    "shifts",
+    "shed",
+    "filler"
    ],
    "additionalProperties": false
   },

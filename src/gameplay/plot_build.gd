@@ -16,6 +16,8 @@ static var flags := {}
 static func size_of(plot: Dictionary) -> Vector3:
 	if plot.size=="wall":
 		return Vector3(PlotWall.span(plot),0,2.4)
+	if plot.size=="power":
+		return Vector3(8,0,9)
 	if plot.size=="major":
 		return SHED
 	return SMALL if plot.size=="small" else FULL
