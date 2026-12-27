@@ -1,0 +1,87 @@
+name: Original animated Big Guy native Mobile source viewer
+on:
+  push:
+    branches: [dot/piacenti-big-guy-proof]
+permissions:
+  contents: read
+jobs:
+  source-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install verified Godot and source conversion dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender python3-numpy python3-pil xvfb xauth mesa-vulkan-drivers libvulkan1 ffmpeg
+          curl -fsSLo "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          echo "0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  $RUNNER_TEMP/godot.zip" | sha512sum -c -
+          unzip -p "$RUNNER_TEMP/godot.zip" Godot_v4.6-stable_linux.x86_64 > "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Retrieve exact original creator source
+        run: |
+          mkdir -p "$RUNNER_TEMP/bigguy/project/assets" "$GITHUB_WORKSPACE/bigguy-receipt"
+          curl -LfSs --max-time 120 'https://opengameart.org/sites/default/files/Big%20Guy.zip' -o "$RUNNER_TEMP/bigguy/Big-Guy.zip"
+          echo "fdc32dabfd1a8fa09e4d4d28234280b2b0356d0b4e67b2ee5f170a3d9d0a1dc2  $RUNNER_TEMP/bigguy/Big-Guy.zip" | sha256sum -c -
+          python3 - "$RUNNER_TEMP/bigguy" <<'PY'
+          import sys,zipfile
+          from pathlib import Path
+          b=Path(sys.argv[1])
+          with zipfile.ZipFile(b/'Big-Guy.zip') as z:
+              for n in ('game muscle guy.blend','final texture.png','final normal.png','final specularity.png'):
+                  (b/n).write_bytes(z.read(n))
+          PY
+          /usr/bin/python3 - "$RUNNER_TEMP/bigguy" <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import sys
+          b=Path(sys.argv[1])
+          for n in ('final texture.png','final normal.png','final specularity.png'):
+              p=b/n
+              i=Image.open(p)
+              if max(i.size)>2048:i.thumbnail((2048,2048),Image.Resampling.LANCZOS)
+              i.save(b/(p.stem+'-mobile.png'))
+          PY
+      - name: Convert exact original authored rig and actions
+        run: |
+          set -o pipefail
+          blender -b --disable-autoexec "$RUNNER_TEMP/bigguy/game muscle guy.blend" --python "$GITHUB_WORKSPACE/tools/beta/piacenti-big-guy-proof/convert.py" -- "$RUNNER_TEMP/bigguy" | tee bigguy-receipt/converter.log
+          test -s "$RUNNER_TEMP/bigguy/Piacenti-Big-Guy-Source.glb"
+          cp "$RUNNER_TEMP/bigguy/Piacenti-Big-Guy-Source.glb" "$RUNNER_TEMP/bigguy/project/assets/BigGuy.glb"
+          cp tools/beta/piacenti-big-guy-proof/view.gd "$RUNNER_TEMP/bigguy/project/"
+          printf 'config_version=5\n[application]\nconfig/name="Existing Big Guy Viewer"\n[rendering]\nrenderer/rendering_method="mobile"\n' > "$RUNNER_TEMP/bigguy/project/project.godot"
+      - name: Actual source actions in Godot Mobile
+        env:
+          LP_NUM_THREADS: '4'
+        run: |
+          set -o pipefail
+          godot --headless --path "$RUNNER_TEMP/bigguy/project" --import | tee bigguy-receipt/import.log
+          export VK_DRIVER_FILES="$(find /usr/share/vulkan/icd.d -name '*lvp*json' | head -1)"
+          export BIG_GUY_VIEW_OUT="$GITHUB_WORKSPACE/bigguy-receipt"
+          timeout 450s xvfb-run -a -s '-screen 0 800x720x24' godot --path "$RUNNER_TEMP/bigguy/project" --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --resolution 800x720 --script "$RUNNER_TEMP/bigguy/project/view.gd" | tee bigguy-receipt/native.log
+          test -s bigguy-receipt/receipt.json
+          python3 - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          b=Path('bigguy-receipt');r=json.loads((b/'receipt.json').read_text());parts=[]
+          for j,a in enumerate(r['captured_clips']):
+              dest=b/f'{j:02}-{a["folder"]}.mp4'
+              name=a['name']
+              vf=f"fps=24,drawtext=text='{name}':fontcolor=white:fontsize=25:box=1:boxcolor=black@0.6:x=(w-tw)/2:y=20,format=yuv420p"
+              subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-framerate',str(a['sample_fps']),'-i',str(b/a['folder']/'%04d.png'),'-frames:v',str(round(a['duration']*24)),'-vf',vf,'-c:v','libx264','-crf','18','-an',str(dest)],check=True)
+              parts.append(dest)
+          (b/'concat.txt').write_text(''.join(f"file '{p.resolve()}'\n" for p in parts))
+          subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-f','concat','-safe','0','-i',str(b/'concat.txt'),'-c','copy','-movflags','+faststart',str(b/'Big-Guy-Original-Actions.mp4')],check=True)
+          PY
+          cp bigguy-receipt/idle/0000.png bigguy-receipt/front.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: piacenti-big-guy-native-actions
+          path: |
+            bigguy-receipt/receipt.json
+            bigguy-receipt/Big-Guy-Original-Actions.mp4
+            bigguy-receipt/front.png
+            bigguy-receipt/*log
+          retention-days: 7
