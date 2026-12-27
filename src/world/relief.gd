@@ -18,6 +18,7 @@ const PADS := [
 	Vector4(-972,7363,25,54),Vector4(-2614,-5959,81,59)]
 const LEVELS := [-7.,-4.5,-7.,-12.5]
 var crossings: Array[Vector3] = []
+var cut_lines := {}
 
 
 func _init(plan: Dictionary) -> void:
@@ -44,6 +45,18 @@ func _init(plan: Dictionary) -> void:
 			if p[1]==-station.north:
 				crossings.append(Vector3(p[0],land(p[0],p[1]),p[1]))
 				break
+	# Preserve the two historical crossing indices used by the Waco survey.
+	for station in plan.stations:
+		if station.type == "river":
+			for p in plan.i35:
+				if p[1] == -station.north:
+					crossings.append(Vector3(p[0],land(p[0],p[1]),p[1]))
+	for i in range(1,plan.i35.size()):
+		var a: Array = plan.i35[i-1]
+		var b: Array = plan.i35[i]
+		for row in range(ceili(-a[1]/8.),ceili(-b[1]/8.)):
+			var x := lerpf(a[0],b[0],inverse_lerp(a[1],b[1],-row*8.))
+			cut_lines[row] = Vector2(x,land(x,-row*8.))
 
 
 # Bilinear lookup on the same signed 32 m grid as the offline atlas.
@@ -68,14 +81,19 @@ func land(x: float, z: float) -> float:
 	# The fault belt opens into gently rolling Blackland Prairie toward Dallas.
 	var prairie := smoothstep(6200,10800,-z)
 	var h := sample(x,z)*RELIEF+(38.0*broad+11.0*ridge-3.3)*lerpf(1.0,.42,prairie)
-	return h*smoothstep(116,370,radius)
+	# Preserve plateau tops while breaking the escarpment into limestone benches.
+	var ridges := pow(1.-absf(fold),2.) * (1.-absf(hills.get_noise_2d(x*4,z*4)))
+	var step_h := (h + ridges*4.) / 5.5
+	var bench := (floorf(step_h)+smoothstep(.35,.72,step_h-floorf(step_h)))*5.5
+	var arroyo := 1.-smoothstep(.008,.081,absf(fold+.27*broad))
+	return (lerpf(h,bench,.74-.49*prairie)-3.6*arroyo)*smoothstep(116,370,radius)
 
 
 # Offset along the old river and half-length of each remaining spring-fed pool.
 func pools(river: Vector3) -> Array[Vector2]:
 	if river.z < -6000:
-		return [Vector2(-156,58),Vector2(207,42)]
-	return [Vector2(103,41)]
+		return [Vector2(0,62),Vector2(-156,58),Vector2(207,42)]
+	return [Vector2(0,58),Vector2(124,41)]
 
 
 func ground(x: float, z: float) -> float:
@@ -88,7 +106,12 @@ func ground(x: float, z: float) -> float:
 			if u<1.24:
 				var rim := smoothstep(.60,.94,u)*(1.-smoothstep(.94,1.24,u))
 				h += hit.z*(.106*rim-.29*(1.-smoothstep(.16,.9,u)))
-	var river := crossings[0] if z > -6000 else crossings[1]
+	var row := roundi(-z/8.)
+	if cut_lines.has(row) and at.length()>160.:
+		var axis: Vector2 = cut_lines[row]
+		var shoulder := smoothstep(10.,26.,absf(x-axis.x))
+		h = lerpf(minf(h,axis.y+.25),h,shoulder)
+	var river := crossings[2] if z > -1900 else (crossings[0] if z > -6000 else crossings[1])
 	var dx := absf(x-river.x)
 	if dx<440 and absf(z-river.z)<175:
 		var d := absf(z-channel(x,river))

@@ -52,29 +52,25 @@ func setup(profile) -> void:
 	for i in 2:
 		var center: Vector3 = relief.crossings[i]-relief.depot
 		strata = strata.replace("__SOUTH__" if i==0 else "__NORTH__","vec2(%f,%f)"%[center.x,center.z])
+	strata = strata.replace("__LEVELS__","vec2(%f,%f)" % [
+		relief.crossings[0].y+relief.WATER_Y,relief.crossings[1].y+relief.WATER_Y])
+	var guadalupe: Vector3 = relief.crossings[2]-relief.depot
+	strata = strata.replace("__THIRD__","vec3(%f,%f,%f)" % [
+		guadalupe.x,guadalupe.y+relief.WATER_Y,guadalupe.z])
+	strata = strata.replace("__SPLIT__",str(-1900.-relief.depot.z))
 	strata += Survey.streets(profile.urban)
 	shader.code = code.replace("// Repack final normal",strata+"// Repack final normal")
 	material.shader_override = shader
 	material.shader_override_enabled = true
 	assets = Terrain3DAssets.new()
-	var soil := Terrain3DTextureAsset.new()
-	soil.albedo_texture = load("res://rendering/materials/soil_color.png")
-	soil.normal_texture = load("res://rendering/materials/soil_normal.png")
-	soil.uv_scale = .16
-	soil.albedo_color = Color("e2bd8a")
-	assets.set_texture_asset(0,soil)
-	var grass := Terrain3DTextureAsset.new()
-	grass.albedo_texture = preload("res://world/materials/ground037_alb_ht.webp")
-	grass.normal_texture = soil.normal_texture
-	assets.set_texture_asset(1,grass)
-	var cliff := Terrain3DTextureAsset.new()
-	cliff.albedo_texture = preload("res://world/materials/rock023_alb_ht.webp")
-	cliff.normal_texture = preload("res://world/materials/rock023_nrm_rgh.webp")
-	assets.set_texture_asset(2,cliff)
-	var wash := Terrain3DTextureAsset.new()
-	wash.albedo_texture = preload("res://world/materials/wash.png")
-	wash.normal_texture = soil.normal_texture
-	assets.set_texture_asset(3,wash)
+	var sets := ["cracked_red_ground","withered_grass","rocky_terrain_02","tarred_gravel"]
+	for i in sets.size():
+		var layer := Terrain3DTextureAsset.new()
+		var prefix: String = "res://world/materials/"+sets[i]
+		layer.albedo_texture = load(prefix+"_height.webp")
+		layer.normal_texture = load(prefix+"_normal.webp")
+		layer.uv_scale = .16
+		assets.set_texture_asset(i,layer)
 
 
 func _ready() -> void:

@@ -54,6 +54,11 @@ func section(parent: Node3D, cell: int, span: float) -> void:
 				u = r
 				v = t
 			apron(st,u,v)
+			for side in [-1.,1.]:
+				var edge: float = width*side
+				quad(st,drape(a+right*edge)+bed,drape(b+next*edge)+bed,
+					drape(a+right*(edge+side*1.5))-Vector3.UP*.16,
+					drape(b+next*(edge+side*1.5))-Vector3.UP*.16,Color("695747"))
 		carry = fposmod(carry-distance,.64)
 		right = next
 	if faces.is_empty():

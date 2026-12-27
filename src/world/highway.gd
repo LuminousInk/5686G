@@ -90,6 +90,7 @@ func quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, paint
 	st.set_color(paint)
 	st.set_normal(normal)
 	for v in [a,b,c,c,b,d]:
+		st.set_uv(Vector2(0.,0.))
 		st.add_vertex(v)
 		if solid:
 			faces.append(v)
@@ -97,6 +98,15 @@ func quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, paint
 
 func apron(st: SurfaceTool, a: Vector3, b: Vector3) -> void:
 	quad(st,a,b,a-Vector3.UP*.65,b-Vector3.UP*.65,Color("584b41"))
+
+
+func shoulder(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,d: Vector3) -> void:
+	st.set_normal(Vector3.UP)
+	for i in [0,1,2,2,1,3]:
+		var weight := 0. if i<2 else 1.
+		st.set_color(Color(.32,.30,.29,weight))
+		st.set_uv(Vector2(weight,0.))
+		st.add_vertex([a,b,c,d][i])
 
 
 func section(parent: Node3D, cell: int, span: float) -> void:
@@ -137,6 +147,9 @@ func section(parent: Node3D, cell: int, span: float) -> void:
 						quad(st,u,v,r,t,tint,faces,true)
 					u = r
 					v = t
+				var x := drape(a+right*(half+2.3)*side)-Vector3.UP*.14
+				var y := drape(b+next*(half+2.3)*side)-Vector3.UP*.14
+				shoulder(st,u,v,x,y)
 				apron(st,u,v)
 		right = next
 	if faces.is_empty():
@@ -158,3 +171,5 @@ func section(parent: Node3D, cell: int, span: float) -> void:
 	collision.set_faces(faces)
 	collider.shape = collision
 	surface.add_child(collider)
+	if name=="i35":
+		preload("res://world/verge.gd").new().section(self,parent,cell,span)

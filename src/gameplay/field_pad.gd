@@ -96,9 +96,10 @@ func open(index: int) -> void:
 		3:
 			lines.append("No. 6   /   "+str(game.ticket.quest.stage).capitalize())
 		4:
-			lines.append("Forward+    /    Enter to switch")
+			var settings = game.get_parent().garden
+			lines.append("Forward+   "+settings.LEVELS[settings.level]+"    /    G quality    Enter scaling")
 			lines.append("FSR 2 Quality    70%" if game.get_parent().garden.quality else "Native    100%")
-			lines.append("Reflections    Half resolution")
+			lines.append("Reflections    Half resolution" if settings.level else "Reflections    Off")
 	if tab<2:
 		lines.append("X   Scrap junk      H   Eat      J   Drink")
 	lines.append("\nQ / E    Change tab       Tab    Close")
@@ -122,6 +123,9 @@ func input_key(key: int) -> void:
 		KEY_R:
 			if tab==1:
 				game.saves.drop(InventoryState.RESOURCES[selected_resource])
+		KEY_G:
+			if tab==4:
+				game.get_parent().garden.cycle_level()
 		KEY_ENTER:
 			if tab==4:
 				var garden = game.get_parent().garden

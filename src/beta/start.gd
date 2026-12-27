@@ -156,10 +156,9 @@ func launch(index):
 	if DisplayServer.get_name()!="headless":
 		await RenderingServer.frame_post_draw
 	if not game:
-		var scene = load("res://main.tscn").instantiate()
+		var scene = preload("res://main.tscn").instantiate()
 		scene.process_mode=Node.PROCESS_MODE_PAUSABLE
 		add_child(scene)
-		scene.lighting.exposure.auto_exposure_min_exposure_value=3.65
 		scene.lighting.exposure.auto_exposure_scale=.87
 		game=scene.get_node("Game")
 		guide.game=game

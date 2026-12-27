@@ -56,6 +56,7 @@ func build(site, parent: Node3D, cell: int, span: float) -> void:
 					triangle(root-width,root+width,root+stem+width*side,Color("b8a266"),false,true)
 	var wood := MeshInstance3D.new()
 	wood.name = "OakSavanna"
+	wood.visibility_range_end = 540.
 	wood.mesh = mesh.commit()
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://world/scrub.gdshader")
@@ -117,6 +118,14 @@ func plant(p: Vector3, height: float, oak: bool) -> void:
 		return
 	landscape.planted += 1
 	p.y = relief.grade(p.x,p.z)
+	if height < 2.1 and rng.randf()<.45:
+		# Yucca blades radiate from a buried rosette.
+		for j in 22:
+			var axis := Vector3.RIGHT.rotated(Vector3.UP,j*2.4)
+			var edge := axis.cross(Vector3.UP)*.067
+			var tip := p+axis*rng.randf_range(.15,.66)+Vector3.UP*rng.randf_range(.28,1.04)
+			triangle(p-edge-Vector3.UP*.08,p+edge-Vector3.UP*.08,tip,Color("777844"))
+		return
 	if not oak:
 		var green := Color(CEDAR[rng.randi_range(0,CEDAR.size()-1)])
 		crown(p-Vector3.UP*.36,height*.88,height*.83,green)
@@ -133,7 +142,10 @@ func plant(p: Vector3, height: float, oak: bool) -> void:
 		var arm := Vector3.RIGHT.rotated(Vector3.UP,phase+TAU*k/3)
 		var tip := fork+(arm*rng.randf_range(.26,.52)+Vector3.UP*rng.randf_range(.19,.42))*height
 		limb(fork,tip,height*.026,false)
-		crown(tip-Vector3.UP*height*.22,height*.6,height*.73,tint)
+		if phase>.72:
+			crown(tip-Vector3.UP*height*.22,height*.6,height*.73,tint)
+		else:
+			limb(tip,tip+(arm+Vector3.UP)*height*.18,height*.012,false)
 
 
 func limb(a: Vector3, b: Vector3, width: float, solid: bool) -> void:

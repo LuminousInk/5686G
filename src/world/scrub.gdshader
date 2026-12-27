@@ -2,7 +2,11 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D foliage : filter_linear_mipmap, repeat_disable;
 varying vec3 pos;
-void vertex(){pos=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
+void vertex(){
+	pos=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+	float tip=UV.y>1.5 ? UV.y-2. : max(UV.y,0.);
+	VERTEX.x+=tip*tip*.095*sin(TIME*2.3+dot(pos.xz,vec2(.32,.19)));
+}
 float hash(float n){return fract(sin(n)*43758.5453);}
 void fragment(){
 	vec3 pigment=pow(COLOR.rgb,vec3(2.2));

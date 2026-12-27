@@ -8,6 +8,9 @@ const ROOMS := {
 	"corporate_vault":[Vector3(0,4,0),Vector3(19,8,19)],
 	"reactor_control":[Vector3(0,3,0),Vector3(13,6,12)],
 }
+const LEVELS := ["Low","Medium","High"]
+var level := 1
+var active_env: Environment
 var quality := true
 var viewport: Viewport
 
@@ -17,6 +20,7 @@ func setup(root: Node3D, yard: Dictionary) -> void:
 	viewport.use_occlusion_culling = true
 	var config := ConfigFile.new()
 	if FileAccess.file_exists(SETTINGS) and config.load(SETTINGS)==OK:
+		level = clampi(config.get_value("display","level",1),0,2)
 		quality = config.get_value("display","quality",true)
 	apply_quality(quality)
 	var angle := deg_to_rad(yard.pitch*.5)
@@ -38,27 +42,25 @@ func apply_quality(enabled: bool, persist := false) -> void:
 		viewport.use_taa = not enabled
 	if persist:
 		var config := ConfigFile.new()
+		config.set_value("display","level",level)
 		config.set_value("display","quality",enabled)
 		config.save(SETTINGS)
 
 
-static func exterior(sky: Sky3D) -> void:
-	var eye := CameraAttributesPractical.new()
-	eye.auto_exposure_enabled = true
-	eye.auto_exposure_min_sensitivity = 132
-	eye.auto_exposure_max_sensitivity = 183
-	eye.auto_exposure_speed = .85
-	eye.auto_exposure_scale = .33
-	sky.camera_attributes = eye
-	sky.sun.shadow_enabled = true
-	sky.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sky.environment.volumetric_fog_enabled = true
-	sky.environment.volumetric_fog_density = .00034
-	sky.environment.volumetric_fog_length = 122
-	sky.environment.ssao_enabled = true
-	sky.environment.ssil_enabled = true
-	sky.environment.ssil_intensity = .28
-	sky.environment.ssr_enabled = true
+func apply_environment(env: Environment) -> void:
+	active_env = env
+	env.sdfgi_enabled = level == 2
+	env.ssr_enabled = level > 0
+	env.ssil_enabled = level > 0
+	env.volumetric_fog_enabled = level > 0
+	env.ssao_enabled = true
+	env.ssao_intensity = 1.5 + .2 * level
+
+
+func cycle_level() -> void:
+	level = (level + 1) % LEVELS.size()
+	apply_environment(active_env)
+	apply_quality(quality,true)
 
 
 static func occlude(parent: Node3D, center: Vector3, size: Vector3) -> void:

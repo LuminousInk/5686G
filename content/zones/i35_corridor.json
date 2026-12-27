@@ -11,6 +11,12 @@
       "type": "terminus"
     },
     {
+      "id": "guadalupe",
+      "name": "New Braunfels   /   Guadalupe River",
+      "north": 1507,
+      "type": "river"
+    },
+    {
       "id": "san_marcos",
       "name": "San Marcos   /   River crossing",
       "north": 2370,
@@ -76,7 +82,15 @@
     ],
     [
       824,
+      -1415
+    ],
+    [
+      824,
       -1507
+    ],
+    [
+      824,
+      -1599
     ],
     [
       852,

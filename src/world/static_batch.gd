@@ -24,6 +24,8 @@ func publish(parent: Node3D, label: String, material: Material) -> void:
 		group.set_instance_color(i,tints[i])
 	var node := MultiMeshInstance3D.new()
 	node.name = label
+	node.visibility_range_end = 65. if label=="Prairie" else 360.
+	node.visibility_range_end_margin = 8.
 	node.multimesh = group
 	node.material_override = material
 	parent.add_child(node)

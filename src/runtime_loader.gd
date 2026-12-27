@@ -47,6 +47,7 @@ func _ready() -> void:
 	add_child(player)
 	lighting = preload("res://rendering/lighting.gd").new()
 	lighting.setup(self, zone, player.camera)
+	garden.apply_environment(lighting.env)
 	var game := preload("res://gameplay/session.gd").new()
 	game.name = "Game"
 	add_child(game)

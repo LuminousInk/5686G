@@ -44,30 +44,44 @@ const GROUND := """
 	float near_mask = 1.-smoothstep(55.,290.,dist_m);
 	vec2 bent = pos+warp*3.;
 	vec3 grit = texture(_texture_array_albedo,vec3(bent*.215,3.)).rgb;
-	vec3 clay = texture(_texture_array_albedo,vec3(tx_turn(bent)*.063,3.)).rgb;
-	vec3 turf = texture(_texture_array_albedo,vec3(bent*.112,1.)).rgb;
-	vec3 stone = texture(_texture_array_albedo,vec3(tx_turn(bent)*.138,2.)).rgb;
-	float salt = smoothstep(.46,.74,seams+.2*strata_mask);
-	vec3 clay_pan = mix(vec3(.089,.042,.026),vec3(.239,.11,.055),strata_mask);
-	vec3 grass_pan = mix(vec3(.072,.067,.036),vec3(.265,.179,.079),basin);
-	vec3 soil = mix(clay_pan,grass_pan,smoothstep(.4,.61,seams*.39+basin*.61));
-	soil *= mix(.42+clay.g+grit.r,.62+turf.r*1.45,salt)*near_mask+(1.-near_mask);
-	float banks = .5+.5*sin(height_band*20.+strata_mask*7.);
-	vec3 shelf = mix(vec3(.221,.166,.104),vec3(.416,.338,.235),banks);
-	float breakline = smoothstep(.037,.135,slope+.03*seams);
-	float chalk = clamp(max(breakline,frost*.61)*(.54+salt*.65),0.,1.);
-	soil = mix(soil,shelf*mix(1.,.44+1.44*stone.g,near_mask),chalk);
+	vec3 tx_axis = pow(abs(normalize(v_normal)),vec3(5.));
+	tx_axis /= dot(tx_axis,vec3(1.));
+	float cliff_mix = smoothstep(1.-cos(radians(32.)),.31,slope);
+	vec3 tx_uv = v_vertex*.205;
+	vec4 limestone = texture(_texture_array_albedo,vec3(tx_uv.xz,2.));
+	vec4 faces_tx = texture(_texture_array_albedo,vec3(tx_uv.zy,2.))*tx_axis.x
+		+ texture(_texture_array_albedo,vec3(tx_uv.xy,2.))*tx_axis.z + limestone*tx_axis.y;
+	limestone = mix(limestone,faces_tx,cliff_mix);
+	vec3 stone = limestone.rgb;
+	vec4 clay_tx = texture(_texture_array_albedo,vec3(tx_turn(bent)*.25,0.));
+	vec4 turf_tx = texture(_texture_array_albedo,vec3(bent*.28,1.));
+	vec4 tar_tx = texture(_texture_array_albedo,vec3(tx_turn(bent)*.17,3.));
+	float scorch = smoothstep(.62,.81,tx_relief(gps*.0091)+.22*seams);
+	float chalk = max(cliff_mix,max(smoothstep(.036,.163,slope),frost*.65));
+	float meadow = smoothstep(.39,.65,seams*.39+basin*.61);
+	vec4 tx_w = vec4((1.-meadow)*(1.-scorch),meadow*(1.-scorch),0.,scorch)*(1.-chalk);
+	tx_w.z = chalk;
+	vec4 tx_h = tx_w + .52*vec4(clay_tx.a,turf_tx.a,limestone.a,tar_tx.a);
+	float tx_top = max(max(tx_h.x,tx_h.y),max(tx_h.z,tx_h.w));
+	tx_w *= max(tx_h-tx_top+.24,vec4(0.));
+	tx_w /= max(.0001,dot(tx_w,vec4(1.)));
+	float bands = .87+.13*sin(height_band*20.+strata_mask*7.);
+	vec3 soil = clay_tx.rgb*vec3(1.1,.64,.46)*tx_w.x + turf_tx.rgb*tx_w.y
+		+ stone*vec3(1.38,1.2,.97)*bands*tx_w.z + tar_tx.rgb*.49*tx_w.w;
 	vec2 river = pos.y>__DIVIDE__ ? __SOUTH__ : __NORTH__;
+	if(pos.y>__SPLIT__) river = __THIRD__.xz;
 	float dx = pos.x-river.x;
 	float bed = abs(pos.y-river.y-sin(dx*.014)*42.-sin(dx*.039)*7.);
 	float wash = (1.-smoothstep(20.,48.,bed+seams*7.))*(1.-smoothstep(312.,440.,abs(dx)));
-	vec3 silt = mix(vec3(.055,.035,.022),vec3(.282,.193,.104),smoothstep(.25,.83,seams));
-	soil = mix(soil,silt,drainage*.64*(1.-breakline));
-	soil = mix(soil,silt*(.63+salt*.58),wash);
-	float scorch = smoothstep(.59,.78,tx_relief(gps*.0091)+.22*seams);
-	ALBEDO = soil*(.73+.5*strata_mask)*(1.-.55*scorch);
-	ROUGHNESS = clamp(.92-.24*seams+.15*salt-.08*wash,.55,.99);
-	vec3 rock_n = texture(_texture_array_normal,vec3(tx_turn(bent)*.138,2.)).rgb*2.-1.;
-	normal_rough.xz = mix(normal_rough.xz,rock_n.xy,near_mask*chalk*.74);
-	normal_rough.xz += (grit.rb-.25)*.59*near_mask;
+	float tx_water = pos.y>__DIVIDE__ ? __LEVELS__.x : __LEVELS__.y;
+	if(pos.y>__SPLIT__) tx_water = __THIRD__.y;
+	float wet_tx = wash*(1.-smoothstep(0.,1.8,v_vertex.y-tx_water));
+	soil = mix(soil,clay_tx.rgb*vec3(.82,.69,.5),max(wash,drainage)*.55);
+	ALBEDO = soil*mix(.78,1.15,tx_noise(pos/143.))*(1.-.55*wet_tx);
+	vec4 tx_n = texture(_texture_array_normal,vec3(tx_turn(bent)*.25,0.))*tx_w.x
+		+texture(_texture_array_normal,vec3(bent*.28,1.))*tx_w.y
+		+texture(_texture_array_normal,vec3(tx_uv.xz,2.))*tx_w.z
+		+texture(_texture_array_normal,vec3(tx_turn(bent)*.17,3.))*tx_w.w;
+	ROUGHNESS = mix(clamp(tx_n.a+.13*(grit.r-.5),.36,.98),.22,wet_tx);
+	normal_rough.xz = ((tx_n.rg-.5)*1.3+(texture(_texture_array_normal,vec3(pos*.7,2.)).rg-.5)*.35)*near_mask;
 """

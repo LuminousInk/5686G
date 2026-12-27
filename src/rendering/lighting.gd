@@ -6,7 +6,7 @@ var env := Environment.new()
 var sun := DirectionalLight3D.new()
 var lamp := OmniLight3D.new()
 var headlamp := SpotLight3D.new()
-var exposure := CameraAttributesPhysical.new()
+var exposure := CameraAttributesPractical.new()
 var headlamp_on := false
 var hybrid := preload("res://rendering/hybrid.gd").new()
 var surfaces: Array[MeshInstance3D] = []
@@ -19,19 +19,25 @@ func setup(root: Node3D, zone: Dictionary, camera: Camera3D) -> void:
 	sky.mie_coefficient = 0.012
 	sky.mie_eccentricity = 0.82
 	sky.turbidity = 14
-	sky.energy_multiplier = 1.65
+	sky.energy_multiplier = 1.4
 	sky.ground_color = Color("99674c")
 	env.background_mode = Environment.BG_SKY
 	env.sky = Sky.new()
 	env.sky.sky_material = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 0.54
-	env.ambient_light_sky_contribution = 0.58
+	env.ambient_light_sky_contribution = 0.35
 	env.ambient_light_color = Color("c4cfed")
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.ssao_enabled = true
-	env.ssao_radius = 1.45
-	env.ssao_intensity = 2.4
+	env.ssao_radius = .9
+	env.ssao_intensity = 1.7
+	env.tonemap_white = 7.
+	env.tonemap_exposure = 1.
+	env.ssil_enabled = true
+	env.ssil_intensity = .28
+	env.glow_bloom = .08
+	env.glow_hdr_threshold = 1.15
 	env.ssr_enabled = true
 	env.glow_enabled = true
 	env.glow_intensity = 0.16
@@ -39,10 +45,12 @@ func setup(root: Node3D, zone: Dictionary, camera: Camera3D) -> void:
 	env.fog_enabled = true
 	env.fog_density = .0024
 	env.fog_light_color = Color("efc794")
-	env.fog_sky_affect = .15
+	env.fog_sky_affect = 0.
+	env.fog_aerial_perspective = 1.
+	env.volumetric_fog_sky_affect = 0.
 	env.volumetric_fog_enabled = true
 	env.volumetric_fog_length = 36
-	env.volumetric_fog_density = 0.003
+	env.volumetric_fog_density = .004
 	env.volumetric_fog_anisotropy = 0.62
 	env.volumetric_fog_ambient_inject = 0.12
 	env.volumetric_fog_temporal_reprojection_enabled = true
@@ -53,11 +61,10 @@ func setup(root: Node3D, zone: Dictionary, camera: Camera3D) -> void:
 	env.sdfgi_read_sky_light = false
 	exposure.auto_exposure_enabled = true
 	# Bound gain across the dark depot and the bright west yard.
-	exposure.auto_exposure_min_exposure_value = 2.0
-	exposure.auto_exposure_max_exposure_value = 4.5
+	exposure.auto_exposure_min_sensitivity = 110
+	exposure.auto_exposure_max_sensitivity = 210
 	exposure.auto_exposure_speed = 1.8
 	exposure.auto_exposure_scale = 1.05
-	exposure.frustum_focal_length = 19
 	var sky_node := WorldEnvironment.new()
 	sky_node.name = "Sky"
 	sky_node.environment = env
@@ -66,11 +73,12 @@ func setup(root: Node3D, zone: Dictionary, camera: Camera3D) -> void:
 
 	sun.name = "Sun"
 	sun.rotation_degrees = root.vector(zone.sun.rotation)
-	sun.light_color = Color(zone.sun.color)
-	sun.light_energy = zone.sun.energy
+	sun.rotation_degrees.x = -20.
+	sun.light_color = Color("ffe6c7")
+	sun.light_energy = 2.8
 	# Static solar bounce is already in the five-bounce atlases.
 	sun.light_indirect_energy = 0.0
-	sun.light_angular_distance = 0.55
+	sun.light_angular_distance = 0.5
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_max_distance = 64
 	sun.directional_shadow_blend_splits = true
@@ -124,7 +132,7 @@ func cycle() -> void:
 
 func apply_mode() -> void:
 	var bounce := mode <= 1
-	env.sdfgi_enabled = bounce
+	env.sdfgi_enabled = mode == 1
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY if bounce else Environment.AMBIENT_SOURCE_DISABLED
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY if bounce else Environment.REFLECTION_SOURCE_DISABLED
 	sun.light_cull_mask = 0 if mode == 1 else 1

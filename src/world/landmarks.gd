@@ -63,13 +63,26 @@ func crossing(root: Node3D, point: Vector3) -> void:
 	water.mesh = river.commit()
 	var surface := ShaderMaterial.new()
 	surface.shader = preload("res://world/river.gdshader")
-	surface.set_shader_parameter("ripples",preload("res://rendering/materials/soil_normal.png"))
+	var waves := NoiseTexture2D.new()
+	waves.seamless = true
+	waves.as_normal_map = true
+	waves.noise = FastNoiseLite.new()
+	surface.set_shader_parameter("ripples",waves)
 	water.material_override = surface
 	root.add_child(water)
 	box(root,point+Vector3.DOWN*.46,Vector3(15.9,.86,142),"69635b")
 	preload("res://world/garden.gd").occlude(root,point+Vector3.DOWN*.46,Vector3(15,.6,140))
 	for side in [-1,1]:
-		var edge: Vector3 = point+Vector3.RIGHT*side*6.3
+		var footing := Node3D.new()
+		footing.position = point+Vector3(0,-2.15,side*69.)
+		footing.rotation.x = side*.22
+		root.add_child(footing)
+		box(footing,Vector3.ZERO,Vector3(16,3.3,6),"756f67")
+		for station in range(-48,49,24):
+			var pier := point+Vector3(4.8*side,0,station)
+			var depth: float = maxf(2.,pier.y-zone.relief.grade(pier.x,pier.z)+2.)
+			box(root,pier-Vector3.UP*depth*.5,Vector3(1.7,depth,2.6),"77746b",true)
+		var edge: Vector3 = point+Vector3.RIGHT*side*7.65
 		box(root,edge+Vector3.UP*.49,Vector3(.52,1,140),"c9bba4",true)
 		for z in range(-60,61,20):
 			box(root,edge+Vector3(0,1,z),Vector3(.52,12,.52),"833c23")
@@ -93,8 +106,9 @@ func build(root: Node3D, entry: Dictionary) -> void:
 		sign_at(marker,Vector3.ZERO,"I-35 S   /   SAN ANTONE")
 	else:
 		sign_at(root,roads[0].at_north(entry.north-98),"I-35 N    •    "+entry.name.split("   /")[0].to_upper())
-	if entry.type in ["bridge","scrapyard"]:
-		crossing(root,p)
+	if entry.type in ["bridge","scrapyard","river"]:
+		var slot := 2 if entry.type=="river" else (1 if entry.type=="scrapyard" else 0)
+		crossing(root,zone.relief.crossings[slot])
 	if entry.type=="bridge":
 		sign_at(root,roads[0].at_north(-roads[1].samples[0].z-100),"I-35   ↖      SH 130   ↗")
 

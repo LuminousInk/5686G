@@ -17,7 +17,7 @@ var scenery
 var chunks := {}
 var cell := 999
 var last_tile_check := Vector3.INF
-var daylight: Sky3D
+var daylight: WorldEnvironment
 var edges := StaticBody3D.new()
 var station := "temple"
 var active := false
@@ -86,53 +86,16 @@ func activate() -> void:
 
 func sky_outside(outside: bool) -> void:
 	var zone = game.get_parent()
-	if outside and not daylight:
-		zone.get_node("Sky").environment = null
-		zone.get_node("Sky").camera_attributes = null
-		zone.get_node("Sun").hide()
-		daylight = Sky3D.new()
-		add_child(daylight)
-		daylight.tod.latitude = deg_to_rad(30.3)
-		daylight.tod.longitude = deg_to_rad(-97.7)
-		daylight.tod.utc = -6.0
-		daylight.tod.game_time_enabled = false
-		daylight.tod.month = 10
-		daylight.tod.day = 14
-		daylight.current_time = 16.62
-
-		# Use only Environment fog. The additional Sky3D screen pass veils the ridges.
-		daylight.fog_enabled = false
-		daylight.sky.atm_day_tint = Color("d0d6d3")
-		daylight.sky.ground_color = Color("d2bd9f")
-		daylight.sky.atm_horizon_light_tint = Color("f3cda9")
-		daylight.sky.atm_sun_mie_intensity = .28
-		daylight.sky.atm_sun_intensity = 29.
-		daylight.sky.cirrus_coverage = .28
-		daylight.skydome_energy = 1.16
-		daylight.environment.adjustment_enabled = true
-		daylight.environment.adjustment_contrast = 1.11
-		daylight.environment.adjustment_saturation = .87
-		daylight.sky_contribution = .24
-		daylight.cloud_intensity = .19
-		daylight.sun.directional_shadow_max_distance = 235
-		daylight.sun_energy = 2.85
-		daylight.ambient_energy = .83
-		daylight.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-		daylight.environment.ambient_light_color = Color("e2e4ff")
-		daylight.environment.ambient_light_sky_contribution = .33
-		daylight.environment.fog_light_color = Color("e3c8b5")
-		daylight.environment.tonemap_mode = Environment.TONE_MAPPER_AGX
-		preload("res://world/garden.gd").exterior(daylight)
-		daylight.environment.fog_enabled = true
-		daylight.environment.fog_density = .00036
-		daylight.environment.fog_sky_affect = .08
-	elif not outside and daylight:
-		remove_child(daylight)
-		daylight.queue_free()
-		daylight = null
-		zone.get_node("Sky").environment = zone.lighting.env
-		zone.get_node("Sky").camera_attributes = zone.lighting.exposure
-		zone.get_node("Sun").show()
+	if outside == (daylight != null):
+		return
+	var sky: WorldEnvironment = zone.get_node("Sky")
+	daylight = sky if outside else null
+	sky.environment = zone.lighting.env.duplicate() if outside else zone.lighting.env
+	zone.lighting.sun.directional_shadow_max_distance = 235 if outside else 64
+	zone.garden.apply_environment(sky.environment)
+	if outside:
+		sky.environment.volumetric_fog_length = 122
+		sky.environment.fog_density = .00055
 
 
 func refresh(at: Vector3) -> void:
