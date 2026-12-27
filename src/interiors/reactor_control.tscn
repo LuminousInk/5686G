@@ -1,0 +1,553 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interiors/shell_binding.gd" id="1"]
+
+[ext_resource type="Script" path="res://interiors/refinery.gd" id="2"]
+[ext_resource type="Texture2D" path="res://rendering/materials/brick_color.png" id="3"]
+[ext_resource type="Texture2D" path="res://rendering/materials/brick_normal.png" id="4"]
+
+[sub_resource type="StandardMaterial3D" id="ExteriorSteel"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+roughness = 0.79
+metallic = 0.25
+
+[sub_resource type="StandardMaterial3D" id="ExteriorBrick"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_texture = ExtResource("3")
+normal_enabled = true
+normal_scale = 0.54
+normal_texture = ExtResource("4")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.15, 0.15, 0.15)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="ExteriorBeam"]
+material = SubResource("ExteriorSteel")
+
+[sub_resource type="BoxMesh" id="ExteriorFacade"]
+material = SubResource("ExteriorBrick")
+
+[sub_resource type="CylinderMesh" id="ExteriorPipe"]
+material = SubResource("ExteriorSteel")
+height = 1.0
+radial_segments = 20
+rings = 1
+
+[sub_resource type="SphereMesh" id="ExteriorDome"]
+material = SubResource("ExteriorSteel")
+rings = 7
+radial_segments = 20
+
+[sub_resource type="StandardMaterial3D" id="ControlGlass"]
+albedo_color = Color(0.1, 0.17, 0.17, 1)
+roughness = 0.42
+
+[sub_resource type="StandardMaterial3D" id="Shell"]
+albedo_color = Color(0.572549, 0.45098, 0.34902, 1)
+roughness = 0.87
+
+[sub_resource type="StandardMaterial3D" id="Rib"]
+albedo_color = Color(0.341176, 0.188235, 0.14902, 1)
+roughness = 0.87
+
+[sub_resource type="StandardMaterial3D" id="Band"]
+albedo_color = Color(0.807843, 0.454902, 0.215686, 1)
+roughness = 0.87
+
+[sub_resource type="StandardMaterial3D" id="Lamp"]
+albedo_color = Color(1.0, 0.74902, 0.537255, 1)
+roughness = 0.87
+emission_enabled = true
+emission = Color(1.0, 0.74902, 0.537255, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="StandardMaterial3D" id="Slab"]
+albedo_color = Color(0.439216, 0.407843, 0.360784, 1)
+roughness = 0.87
+
+[sub_resource type="StandardMaterial3D" id="Threshold"]
+albedo_color = Color(0.258824, 0.243137, 0.219608, 1)
+roughness = 0.87
+
+[sub_resource type="StandardMaterial3D" id="Underside"]
+albedo_color = Color(0.313725, 0.286275, 0.243137, 1)
+roughness = 0.87
+
+[sub_resource type="BoxMesh" id="Block0"]
+material = SubResource("Slab")
+add_uv2 = true
+uv2_padding = 4.0
+size = Vector3(13.84, 4.53, 12.84)
+
+[sub_resource type="BoxShape3D" id="Shape0"]
+size = Vector3(13.84, 4.53, 12.84)
+
+[sub_resource type="BoxMesh" id="Block1"]
+material = SubResource("Underside")
+add_uv2 = true
+uv2_padding = 4.0
+size = Vector3(13.84, 0.46, 12.84)
+
+[sub_resource type="BoxShape3D" id="Shape1"]
+size = Vector3(13.84, 0.46, 12.84)
+
+[sub_resource type="BoxMesh" id="Block2"]
+material = SubResource("ExteriorBrick")
+add_uv2 = true
+uv2_padding = 4.0
+size = Vector3(13.84, 6, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape2"]
+size = Vector3(13.84, 6, 0.42)
+
+[sub_resource type="BoxMesh" id="Block3"]
+material = SubResource("ExteriorBrick")
+add_uv2 = true
+uv2_padding = 4.0
+size = Vector3(3.6, 2.6, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape3"]
+size = Vector3(3.6, 2.6, 0.42)
+
+[sub_resource type="BoxMesh" id="Block4"]
+material = SubResource("ExteriorBrick")
+add_uv2 = true
+uv2_padding = 4.0
+size = Vector3(0.42, 6, 12)
+
+[sub_resource type="BoxShape3D" id="Shape4"]
+size = Vector3(0.42, 6, 12)
+
+[sub_resource type="BoxMesh" id="Block5"]
+material = SubResource("ExteriorBrick")
+add_uv2 = true
+uv2_padding = 4.0
+size = Vector3(5.12, 6, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape5"]
+size = Vector3(5.12, 6, 0.42)
+
+[sub_resource type="BoxMesh" id="Block6"]
+material = SubResource("Band")
+add_uv2 = true
+uv2_padding = 4.0
+size = Vector3(0.07, 0.5, 12)
+
+[sub_resource type="BoxMesh" id="Block7"]
+material = SubResource("Rib")
+add_uv2 = true
+uv2_padding = 4.0
+size = Vector3(0.48, 3.4, 0.26)
+
+[sub_resource type="BoxMesh" id="Block8"]
+material = SubResource("Band")
+add_uv2 = true
+uv2_padding = 4.0
+size = Vector3(0.47, 1.16, 0.04)
+
+[sub_resource type="BoxMesh" id="Block9"]
+material = SubResource("Band")
+add_uv2 = true
+uv2_padding = 4.0
+size = Vector3(0.16, 0.018, 10)
+
+[sub_resource type="BoxMesh" id="Block10"]
+material = SubResource("Rib")
+add_uv2 = true
+uv2_padding = 4.0
+size = Vector3(4.6, 0.42, 0.3)
+
+[sub_resource type="BoxMesh" id="Block11"]
+material = SubResource("Lamp")
+add_uv2 = true
+uv2_padding = 4.0
+size = Vector3(2.16, 0.13, 0.022)
+
+[sub_resource type="BoxMesh" id="Block12"]
+material = SubResource("Slab")
+add_uv2 = true
+uv2_padding = 4.0
+size = Vector3(3.6, 0.5, 10.459871)
+
+[sub_resource type="BoxShape3D" id="Shape6"]
+size = Vector3(3.6, 0.5, 10.459871)
+
+[sub_resource type="BoxMesh" id="Block13"]
+material = SubResource("Band")
+add_uv2 = true
+uv2_padding = 4.0
+size = Vector3(0.18, 0.14, 10.459871)
+
+[sub_resource type="BoxShape3D" id="Shape7"]
+size = Vector3(0.18, 0.14, 10.459871)
+
+[sub_resource type="BoxMesh" id="Block14"]
+material = SubResource("Rib")
+add_uv2 = true
+uv2_padding = 4.0
+size = Vector3(0.34, 6, 0.56)
+
+[sub_resource type="BoxShape3D" id="Shape8"]
+size = Vector3(0.34, 6, 0.56)
+
+[sub_resource type="BoxMesh" id="Block15"]
+material = SubResource("Rib")
+add_uv2 = true
+uv2_padding = 4.0
+size = Vector3(12.32, 0.42, 0.54)
+
+[sub_resource type="BoxMesh" id="Block16"]
+material = SubResource("Lamp")
+add_uv2 = true
+uv2_padding = 4.0
+size = Vector3(4.42, 0.09, 0.34)
+
+[sub_resource type="BoxMesh" id="Clerestory"]
+material = SubResource("ControlGlass")
+add_uv2 = true
+uv2_padding = 4.0
+size = Vector3(2.22, 1.42, 0.14)
+
+[sub_resource type="BoxMesh" id="ExternalTrim"]
+material = SubResource("Rib")
+add_uv2 = true
+uv2_padding = 4.0
+size = Vector3(14.16, 0.31, 13.14)
+
+[sub_resource type="BoxMesh" id="Sill"]
+material = SubResource("Band")
+add_uv2 = true
+uv2_padding = 4.0
+size = Vector3(5.72, 0.23, 0.27)
+
+[node name="PermanentShell" type="Node3D"]
+script = ExtResource("1")
+anchor_tag = "reactor_control"
+room_size = Vector3(13, 6, 12)
+opening = Vector2(3.6, 3.4)
+
+[node name="FloorCenter" type="Marker3D" parent="."]
+position = Vector3(0, 1.93, 0)
+
+[node name="Threshold" type="Marker3D" parent="."]
+position = Vector3(0, 1.93, 6.21)
+
+[node name="Approach" type="Marker3D" parent="."]
+position = Vector3(0, -3.4, 15.42)
+
+[node name="Foundation" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.335, 0)
+
+[node name="Collider" type="CollisionShape3D" parent="Foundation"]
+shape = SubResource("Shape0")
+
+[node name="Panel" type="MeshInstance3D" parent="Foundation"]
+gi_mode = 1
+mesh = SubResource("Block0")
+
+[node name="Deck" type="StaticBody3D" parent="."]
+position = Vector3(0, 8.16, 0)
+
+[node name="Collider" type="CollisionShape3D" parent="Deck"]
+shape = SubResource("Shape1")
+
+[node name="Panel" type="MeshInstance3D" parent="Deck"]
+gi_mode = 1
+mesh = SubResource("Block1")
+
+[node name="Rear" type="StaticBody3D" parent="."]
+position = Vector3(0, 4.93, -6.21)
+
+[node name="Collider" type="CollisionShape3D" parent="Rear"]
+shape = SubResource("Shape2")
+
+[node name="Panel" type="MeshInstance3D" parent="Rear"]
+gi_mode = 1
+mesh = SubResource("Block2")
+
+[node name="Lintel" type="StaticBody3D" parent="."]
+position = Vector3(0, 6.63, 6.21)
+
+[node name="Collider" type="CollisionShape3D" parent="Lintel"]
+shape = SubResource("Shape3")
+
+[node name="Panel" type="MeshInstance3D" parent="Lintel"]
+gi_mode = 1
+mesh = SubResource("Block3")
+
+[node name="LeftWall" type="StaticBody3D" parent="."]
+position = Vector3(-6.71, 4.93, 0)
+
+[node name="Collider" type="CollisionShape3D" parent="LeftWall"]
+shape = SubResource("Shape4")
+
+[node name="Panel" type="MeshInstance3D" parent="LeftWall"]
+gi_mode = 1
+mesh = SubResource("Block4")
+
+[node name="LeftFace" type="StaticBody3D" parent="."]
+position = Vector3(-4.36, 4.93, 6.21)
+
+[node name="Collider" type="CollisionShape3D" parent="LeftFace"]
+shape = SubResource("Shape5")
+
+[node name="Panel" type="MeshInstance3D" parent="LeftFace"]
+gi_mode = 1
+mesh = SubResource("Block5")
+
+[node name="LeftBand" type="MeshInstance3D" parent="."]
+position = Vector3(-6.465, 3.23, 0)
+gi_mode = 1
+mesh = SubResource("Block6")
+
+[node name="LeftJamb" type="MeshInstance3D" parent="."]
+position = Vector3(-2.04, 3.63, 6.55)
+gi_mode = 1
+mesh = SubResource("Block7")
+
+[node name="LeftPlinth" type="MeshInstance3D" parent="."]
+position = Vector3(-2.04, 2.51, 6.695)
+gi_mode = 1
+mesh = SubResource("Block8")
+
+[node name="LeftLane" type="MeshInstance3D" parent="."]
+position = Vector3(-1.38, 1.939, 1)
+gi_mode = 1
+mesh = SubResource("Block9")
+
+[node name="RightWall" type="StaticBody3D" parent="."]
+position = Vector3(6.71, 4.93, 0)
+
+[node name="Collider" type="CollisionShape3D" parent="RightWall"]
+shape = SubResource("Shape4")
+
+[node name="Panel" type="MeshInstance3D" parent="RightWall"]
+gi_mode = 1
+mesh = SubResource("Block4")
+
+[node name="RightFace" type="StaticBody3D" parent="."]
+position = Vector3(4.36, 4.93, 6.21)
+
+[node name="Collider" type="CollisionShape3D" parent="RightFace"]
+shape = SubResource("Shape5")
+
+[node name="Panel" type="MeshInstance3D" parent="RightFace"]
+gi_mode = 1
+mesh = SubResource("Block5")
+
+[node name="RightBand" type="MeshInstance3D" parent="."]
+position = Vector3(6.465, 3.23, 0)
+gi_mode = 1
+mesh = SubResource("Block6")
+
+[node name="RightJamb" type="MeshInstance3D" parent="."]
+position = Vector3(2.04, 3.63, 6.55)
+gi_mode = 1
+mesh = SubResource("Block7")
+
+[node name="RightPlinth" type="MeshInstance3D" parent="."]
+position = Vector3(2.04, 2.51, 6.695)
+gi_mode = 1
+mesh = SubResource("Block8")
+
+[node name="RightLane" type="MeshInstance3D" parent="."]
+position = Vector3(1.38, 1.939, 1)
+gi_mode = 1
+mesh = SubResource("Block9")
+
+[node name="Portal" type="MeshInstance3D" parent="."]
+position = Vector3(0, 5.54, 6.57)
+gi_mode = 1
+mesh = SubResource("Block10")
+
+[node name="Beacon" type="MeshInstance3D" parent="."]
+position = Vector3(0, 5.54, 6.731)
+gi_mode = 1
+mesh = SubResource("Block11")
+
+[node name="EntryRamp" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.950108, 10.792608)
+rotation = Vector3(0.534681, 0, 0)
+
+[node name="Collider" type="CollisionShape3D" parent="EntryRamp"]
+shape = SubResource("Shape6")
+
+[node name="Panel" type="MeshInstance3D" parent="EntryRamp"]
+gi_mode = 1
+mesh = SubResource("Block12")
+
+[node name="LeftCurb" type="StaticBody3D" parent="."]
+position = Vector3(-1.71, -0.67477, 10.95567)
+rotation = Vector3(0.534681, 0, 0)
+
+[node name="Collider" type="CollisionShape3D" parent="LeftCurb"]
+shape = SubResource("Shape7")
+
+[node name="Panel" type="MeshInstance3D" parent="LeftCurb"]
+gi_mode = 1
+mesh = SubResource("Block13")
+
+[node name="RightCurb" type="StaticBody3D" parent="."]
+position = Vector3(1.71, -0.67477, 10.95567)
+rotation = Vector3(0.534681, 0, 0)
+
+[node name="Collider" type="CollisionShape3D" parent="RightCurb"]
+shape = SubResource("Shape7")
+
+[node name="Panel" type="MeshInstance3D" parent="RightCurb"]
+gi_mode = 1
+mesh = SubResource("Block13")
+
+[node name="LeftWeb0" type="StaticBody3D" parent="."]
+position = Vector3(-6.33, 4.93, -3.0)
+
+[node name="Collider" type="CollisionShape3D" parent="LeftWeb0"]
+shape = SubResource("Shape8")
+
+[node name="Panel" type="MeshInstance3D" parent="LeftWeb0"]
+gi_mode = 1
+mesh = SubResource("Block14")
+
+[node name="RightWeb0" type="StaticBody3D" parent="."]
+position = Vector3(6.33, 4.93, -3.0)
+
+[node name="Collider" type="CollisionShape3D" parent="RightWeb0"]
+shape = SubResource("Shape8")
+
+[node name="Panel" type="MeshInstance3D" parent="RightWeb0"]
+gi_mode = 1
+mesh = SubResource("Block14")
+
+[node name="Beam0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 7.72, -3.0)
+gi_mode = 1
+mesh = SubResource("Block15")
+
+[node name="Strip0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 7.465, -3.0)
+gi_mode = 1
+mesh = SubResource("Block16")
+
+[node name="WorkLight0_0" type="OmniLight3D" parent="."]
+position = Vector3(0, 6.83, -3.0)
+light_color = Color(1.0, 0.74902, 0.537255, 1)
+light_energy = 4.8
+light_bake_mode = 1
+omni_range = 9.9
+omni_attenuation = 0.62
+distance_fade_enabled = true
+distance_fade_begin = 75.0
+distance_fade_length = 25.0
+
+[node name="LeftWeb1" type="StaticBody3D" parent="."]
+position = Vector3(-6.33, 4.93, 3.0)
+
+[node name="Collider" type="CollisionShape3D" parent="LeftWeb1"]
+shape = SubResource("Shape8")
+
+[node name="Panel" type="MeshInstance3D" parent="LeftWeb1"]
+gi_mode = 1
+mesh = SubResource("Block14")
+
+[node name="RightWeb1" type="StaticBody3D" parent="."]
+position = Vector3(6.33, 4.93, 3.0)
+
+[node name="Collider" type="CollisionShape3D" parent="RightWeb1"]
+shape = SubResource("Shape8")
+
+[node name="Panel" type="MeshInstance3D" parent="RightWeb1"]
+gi_mode = 1
+mesh = SubResource("Block14")
+
+[node name="Beam1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 7.72, 3.0)
+gi_mode = 1
+mesh = SubResource("Block15")
+
+[node name="Strip1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 7.465, 3.0)
+gi_mode = 1
+mesh = SubResource("Block16")
+
+[node name="WorkLight1_0" type="OmniLight3D" parent="."]
+position = Vector3(0, 6.83, 3.0)
+light_color = Color(1.0, 0.74902, 0.537255, 1)
+light_energy = 4.8
+light_bake_mode = 1
+omni_range = 9.9
+omni_attenuation = 0.62
+distance_fade_enabled = true
+distance_fade_begin = 75.0
+distance_fade_length = 25.0
+
+[node name="LightmapGI" type="LightmapGI" parent="."]
+quality = 2
+bounces = 4
+directional = false
+interior = true
+use_denoiser = true
+max_texture_size = 2048
+environment_mode = 0
+
+[node name="RefinerySkyline" type="Node" parent="."]
+script = ExtResource("2")
+shapes = {
+"Beam": SubResource("ExteriorBeam"),
+"Masonry": SubResource("ExteriorFacade"),
+"Pipe": SubResource("ExteriorPipe"),
+"Dome": SubResource("ExteriorDome")
+}
+
+[node name="Roofline" type="MeshInstance3D" parent="."]
+position = Vector3(0, 8.21, 0)
+gi_mode = 1
+mesh = SubResource("ExternalTrim")
+
+[node name="Transom0" type="MeshInstance3D" parent="."]
+position = Vector3(-4.35, 5.22, 6.47)
+gi_mode = 1
+mesh = SubResource("Clerestory")
+
+[node name="Transom1" type="MeshInstance3D" parent="."]
+position = Vector3(4.35, 5.22, 6.47)
+gi_mode = 1
+mesh = SubResource("Clerestory")
+
+[node name="SideLight0" type="MeshInstance3D" parent="."]
+position = Vector3(6.98, 5.22, -4.5)
+rotation = Vector3(0, 1.570796, 0)
+gi_mode = 1
+mesh = SubResource("Clerestory")
+
+[node name="SideLight1" type="MeshInstance3D" parent="."]
+position = Vector3(6.98, 5.22, -1.5)
+rotation = Vector3(0, 1.570796, 0)
+gi_mode = 1
+mesh = SubResource("Clerestory")
+
+[node name="SideLight2" type="MeshInstance3D" parent="."]
+position = Vector3(6.98, 5.22, 1.5)
+rotation = Vector3(0, 1.570796, 0)
+gi_mode = 1
+mesh = SubResource("Clerestory")
+
+[node name="SideLight3" type="MeshInstance3D" parent="."]
+position = Vector3(6.98, 5.22, 4.5)
+rotation = Vector3(0, 1.570796, 0)
+gi_mode = 1
+mesh = SubResource("Clerestory")
+
+[node name="Sill0" type="MeshInstance3D" parent="."]
+position = Vector3(7.02, 4.41, -3)
+rotation = Vector3(0, 1.570796, 0)
+gi_mode = 1
+mesh = SubResource("Sill")
+
+[node name="Sill1" type="MeshInstance3D" parent="."]
+position = Vector3(7.02, 4.41, 3)
+rotation = Vector3(0, 1.570796, 0)
+gi_mode = 1
+mesh = SubResource("Sill")

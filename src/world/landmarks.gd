@@ -67,6 +67,7 @@ func crossing(root: Node3D, point: Vector3) -> void:
 	water.material_override = surface
 	root.add_child(water)
 	box(root,point+Vector3.DOWN*.46,Vector3(15.9,.86,142),"69635b")
+	preload("res://world/garden.gd").occlude(root,point+Vector3.DOWN*.46,Vector3(15,.6,140))
 	for side in [-1,1]:
 		var edge: Vector3 = point+Vector3.RIGHT*side*6.3
 		box(root,edge+Vector3.UP*.49,Vector3(.52,1,140),"c9bba4",true)

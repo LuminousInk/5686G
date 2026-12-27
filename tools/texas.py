@@ -31,25 +31,28 @@ def features(file):
     return json.loads((cache / file).read_text())["features"]
 
 
-def tile(i):
+def tile(i, west=100):
     # Signed little-endian SRTM30 Plus metres in R/G.
-    rgb = np.array(Image.open(cache / f"n{i}w100.png"))
+    rgb = np.array(Image.open(cache / f"n{i}w{west}.png"))
     return rgb[:, :, :2].copy().view("<i2").squeeze()
 
 
 def elevation(x, north):
     utm = np.stack((x, north), -1) @ rotation + a
     lon, lat = proj.transform(utm[..., 0], utm[..., 1], direction="INVERSE")
-    assert lon.min() > -100 and lon.max() < -90
+    assert lon.min() > -110 and lon.max() < -90
     return map_coordinates(
-        dem, [(40 - lat) * 120 - 0.5, (lon + 100) * 120 - 0.5], order=1, output=float
+        dem, [(40 - lat) * 120 - 0.5, (lon + 110) * 120 - 0.5], order=1, output=float
     )
 
 
-dem = np.vstack([tile(30), tile(20)])
+dem = np.block([[tile(30,110),tile(30)], [tile(20,110),tile(20)]])
 grid = elevation(*np.meshgrid(np.arange(-2528, 2529, 32), np.arange(14208, -417, -32)))
 assert grid.shape == (458, 159) and 0 < grid.min() < 150 and 400 < grid.max() < 850
-grid.round().astype("<i2").tofile(root / "texas.bin")
+# Include the surrounding land for the distant Terrain3D clipmap.
+wide = elevation(*np.meshgrid(np.arange(-7168,7169,32), np.arange(18432,-4097,-32)))
+assert wide.shape == (705,449) and np.allclose(wide[132:590,145:304],grid)
+wide.clip(min=0).round().astype("<i2").tofile(root / "texas.bin")
 print("Source heights", grid.min(), grid.max(), "scale", scale)
 
 # Eight metre display samples. Hillshade is illustrative, not a change in game height.

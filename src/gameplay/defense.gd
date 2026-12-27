@@ -106,9 +106,12 @@ func advance(enemy: CharacterBody3D) -> void:
 	var cooldown := maxi(0,int(enemy.get_meta("attack"))-1)
 	enemy.set_meta("attack",cooldown)
 	for point in yard.placed.keys():
-		if enemy.position.distance_to(point)<1.1:
+		var body: StaticBody3D = yard.placed[point]
+		var touching := enemy.position.distance_to(point)<1.1
+		if body.get_meta("piece")=="boxcar_gate":
+			touching = body.in_reach(enemy.global_position)
+		if touching:
 			if cooldown==0:
-				var body: StaticBody3D = yard.placed[point]
 				var hp := int(body.get_meta("hp"))-damage
 				body.set_meta("hp",hp)
 				if hp<=0:

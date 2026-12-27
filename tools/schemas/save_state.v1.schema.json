@@ -95,6 +95,9 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 1000
+          },
+          "opened": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -105,7 +108,37 @@
           "rotation_quarters",
           "hp"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "if": {
+          "properties": {
+            "building_id": {
+              "const": "boxcar_gate"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "opened"
+          ],
+          "properties": {
+            "grid_x": {
+              "maximum": 53
+            },
+            "grid_y": {
+              "maximum": 61
+            },
+            "rotation_quarters": {
+              "const": 0
+            }
+          }
+        },
+        "else": {
+          "not": {
+            "required": [
+              "opened"
+            ]
+          }
+        }
       },
       "minItems": 0,
       "maxItems": 4096
@@ -486,6 +519,72 @@
               "type": "integer",
               "minimum": -32,
               "maximum": 31
+            }
+          }
+        },
+        "sector_deltas": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "propertyNames": {
+              "minLength": 1
+            },
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "kind"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "looted",
+                        "killed",
+                        "opened"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "resource",
+                    "pos"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "drop"
+                    },
+                    "resource": {
+                      "enum": [
+                        "metal_scrap",
+                        "wood_scrap",
+                        "food",
+                        "water",
+                        "circuitry",
+                        "rubber"
+                      ]
+                    },
+                    "pos": {
+                      "type": "array",
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "items": {
+                        "type": "number",
+                        "minimum": -1000,
+                        "maximum": 1000
+                      }
+                    }
+                  }
+                }
+              ]
             }
           }
         }

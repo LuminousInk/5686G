@@ -1,12 +1,13 @@
 extends RefCounted
 
-const TABS := ["Inventory","Resources","Perks","Quests"]
+const TABS := ["Inventory","Resources","Perks","Quests","Settings"]
 var game
 var items := {}
 var bodies := {}
 var junk := []
 var tab := -1
 var cursor := 0
+var selected_resource := 0
 
 
 func _init(session) -> void:
@@ -79,7 +80,8 @@ func open(index: int) -> void:
 			lines.append("Food %d    Water %d" % [game.bag.count("food"),game.bag.count("water")])
 		1:
 			for id in InventoryState.RESOURCES:
-				lines.append("%s      %d" % [id.capitalize(),game.bag.count(id)])
+				lines.append("%s %s      %d" % [">" if id==InventoryState.RESOURCES[selected_resource] else "",id.capitalize(),game.bag.count(id)])
+			lines.append("Up / Down    Select      R    Drop one at POI")
 		2:
 			var stats = game.progress
 			lines.append("Level %d    •    %d XP    •    %d points" % [stats.level(),stats.xp,stats.points()])
@@ -93,6 +95,10 @@ func open(index: int) -> void:
 			lines.append("Up / Down   Browse     Enter   Unlock")
 		3:
 			lines.append("No. 6   /   "+str(game.ticket.quest.stage).capitalize())
+		4:
+			lines.append("Forward+    /    Enter to switch")
+			lines.append("FSR 2 Quality    70%" if game.get_parent().garden.quality else "Native    100%")
+			lines.append("Reflections    Half resolution")
 	if tab<2:
 		lines.append("X   Scrap junk      H   Eat      J   Drink")
 	lines.append("\nQ / E    Change tab       Tab    Close")
@@ -107,9 +113,19 @@ func input_key(key: int) -> void:
 			return
 		KEY_Q: tab -= 1
 		KEY_E: tab += 1
-		KEY_UP: cursor -= 1
-		KEY_DOWN: cursor += 1
+		KEY_UP,KEY_DOWN:
+			var step := 1 if key==KEY_DOWN else -1
+			if tab==1:
+				selected_resource = posmod(selected_resource+step,InventoryState.RESOURCES.size())
+			else:
+				cursor += step
+		KEY_R:
+			if tab==1:
+				game.saves.drop(InventoryState.RESOURCES[selected_resource])
 		KEY_ENTER:
+			if tab==4:
+				var garden = game.get_parent().garden
+				garden.apply_quality(not garden.quality,true)
 			if tab==2:
 				game.pick_perk(game.progress.catalog.keys()[cursor])
 		KEY_X: scrap_junk()

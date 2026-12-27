@@ -1,6 +1,7 @@
 extends Node3D
 
-const IDS := ["barricade","corrugated_wall","auto_turret","generator","light"]
+const Gate = preload("res://gameplay/boxcar_gate.gd")
+const IDS := ["barricade","corrugated_wall","auto_turret","generator","light","boxcar_gate"]
 const HEIGHT := [1.05,2.5,1.25,1.12,.65]
 var game
 var specs := {}
@@ -44,32 +45,61 @@ func cost(id: String) -> Dictionary:
 	return InventoryState.payment(price)
 
 
+func grid_offset(id: String) -> Vector3:
+	# Grid rows use the minimum cell. In-game placement uses the middle of the lane.
+	var cells: Dictionary = specs[id].grid_cells
+	return Vector3((cells.width-1)*.5,0,(cells.depth-1)*.5)
+
+
+func overlaps(a: Vector3, id: String, b: Vector3, other: String) -> bool:
+	var reach := grid_offset(id)+grid_offset(other)
+	return absf(a.x-b.x)<=reach.x and absf(a.z-b.z)<=reach.z
+
+
 func size_of(id: String) -> Vector3:
+	if id=="boxcar_gate":
+		return Gate.SIZE
 	return Vector3(.96,HEIGHT[IDS.find(id)],.78 if id in ["auto_turret","generator"] else .36)
 
 
 func site(id: String, point: Vector3, restoring := false) -> String:
 	if id not in IDS or not point.is_finite() or point.length()>31 or point.length()<8.6 or absf(point.y)>.02:
 		return "Outside build area"
-	if placed.has(point) and not restoring:
-		return "Occupied"
+	if not restoring:
+		for other in placed:
+			if overlaps(point,id,other,placed[other].get_meta("piece")):
+				return "Occupied"
 	if not restoring and game.player.position.distance_to(point)>8.1:
 		return "Out of reach"
 	if point.distance_to(Vector3(26,0,0)) < 2:
 		return "Breach reserved"
-	var below: Dictionary = game.ray(point+Vector3.UP*.3,point-Vector3.UP*.3,[])
-	if below.is_empty() or below.collider.name != &"DepotYard" or absf(below.position.y)>.02 or below.normal.y < .98:
-		if not restoring or not placed.has(point):
-			return "Requires level ground"
+	var omitted: Array[RID] = []
+	if restoring:
+		for old in placed.values():
+			omitted.append(old.get_rid())
+	var samples := [point]
+	if id=="boxcar_gate":
+		for x in [-5,5]:
+			for z in [-1,1]:
+				var edge := point+Vector3(x,0,z)
+				if edge.length()>31 or edge.length()<8.6 or edge.distance_to(Vector3(26,0,0))<2:
+					return "Keep towers inside the build area"
+				samples.append(edge)
+	for foot in samples:
+		var below: Dictionary = game.ray(foot+Vector3.UP*.3,foot-Vector3.UP*.3,omitted)
+		if below.is_empty() or below.collider.name != &"DepotYard" or absf(below.position.y)>.02 or below.normal.y < .98:
+			if not restoring or not placed.has(point):
+				return "Requires level ground"
 	var query := PhysicsShapeQueryParameters3D.new()
 	var box := BoxShape3D.new()
 	box.size = size_of(id)
 	query.shape = box
 	query.transform = Transform3D(Basis.IDENTITY,point+Vector3.UP*(box.size.y*.5+.025))
 	if restoring:
-		var excluded: Array[RID] = [game.player.get_rid()]
-		for old in placed.values():
-			excluded.append(old.get_rid())
+		var excluded: Array[RID] = omitted
+		excluded.append(game.player.get_rid())
+		if id=="boxcar_gate":
+			excluded.append(game.car.get_rid())
 		for enemy in game.targets:
 			excluded.append(enemy.get_rid())
 		query.exclude = excluded
@@ -91,12 +121,17 @@ func place(id: String, point: Vector3) -> bool:
 	return true
 
 
-func construct(id: String, point: Vector3, health: int) -> void:
-	var body := StaticBody3D.new()
+func construct(id: String, point: Vector3, health: int, opened := false) -> void:
+	var body: StaticBody3D = Gate.new() if id=="boxcar_gate" else StaticBody3D.new()
 	body.position = point
 	body.set_meta("piece",id)
 	body.set_meta("hp",health)
 	body.set_meta("cooldown",0)
+	if id=="boxcar_gate":
+		body.setup(game.corridor.resolver,specs[id],opened)
+		add_child(body)
+		placed[point] = body
+		return
 	var size := size_of(id)
 	var collision := CollisionShape3D.new()
 	collision.shape = BoxShape3D.new()
@@ -118,6 +153,15 @@ func construct(id: String, point: Vector3, health: int) -> void:
 	add_child(body)
 	placed[point] = body
 	grid.attach(body,id)
+
+
+func toggle_gate(body) -> bool:
+	if not body is Gate or not placed.has(body.position) or placed[body.position]!=body:
+		return false
+	if not body.toggle():
+		game.notify("Gate moving or passage obstructed")
+		return false
+	return true
 
 
 func block(parent: Node3D, size: Vector3, offset: Vector3, color: Color) -> void:
@@ -146,7 +190,7 @@ func preview(commit := false) -> bool:
 	var hit: Dictionary = game.ray(eye.global_position,eye.global_position-eye.global_basis.z*8,[game.player.get_rid()])
 	var id: String = IDS[selected]
 	var price: Dictionary = specs[id].cost
-	hint = "BUILD   " + specs[id].name
+	hint = "BUILD   "+specs[id].name+("   /   6 Gate" if id!="boxcar_gate" else "")
 	for key in price:
 		hint += "   %s %d/%d" % [key.capitalize(),game.bag.count(key),price[key]]
 	ghost.visible = not hit.is_empty() and hit.collider.name == &"DepotYard"

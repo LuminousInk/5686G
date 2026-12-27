@@ -8,6 +8,7 @@ var rng := RandomNumberGenerator.new()
 var mesh := SurfaceTool.new()
 var trunks := PackedVector3Array()
 static var coverage: ImageTexture
+var grass := preload("res://world/static_batch.gd").new()
 var landscape
 var relief
 
@@ -63,6 +64,7 @@ func build(site, parent: Node3D, cell: int, span: float) -> void:
 	mat.set_shader_parameter("foliage",coverage)
 	wood.material_override = mat
 	parent.add_child(wood)
+	grass.publish(parent,"Prairie",mat)
 	if not trunks.is_empty():
 		var body := StaticBody3D.new()
 		var hit := CollisionShape3D.new()
@@ -159,10 +161,13 @@ func crown(at: Vector3, radius: float, depth: float, tint: Color) -> void:
 
 
 func triangle(a: Vector3, b: Vector3, c: Vector3, tint: Color, solid := false, blade := false) -> void:
+	if blade:
+		grass.blade(a,b,c,tint)
+		return
 	mesh.set_normal((c-a).cross(b-a).normalized())
 	mesh.set_color(tint)
 	for vertex in [a,b,c]:
-		mesh.set_uv(Vector2(0,-1) if not blade else (Vector2(.5,1) if vertex==c else Vector2(float(vertex==b),0)))
+		mesh.set_uv(Vector2(0,-1))
 		mesh.add_vertex(vertex)
 		if solid:
 			trunks.append(vertex)

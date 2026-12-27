@@ -126,6 +126,8 @@ func hurt(body: CharacterBody3D, amount: int) -> void:
 	body.set_meta("hp",maxi(remaining,0))
 	body.get_node("Brain").hurt(remaining)
 	if remaining <= 0:
+		if body.has_meta("unique_sector"):
+			saves.deltas.record(body.get_meta("unique_sector"),body.get_meta("instance_id"),{"kind":"killed"})
 		targets.erase(body)
 		body.collision_layer = 0
 		progress.gain(20)
@@ -197,6 +199,10 @@ func focus() -> String:
 	if player.position.distance_to(get_parent().get_node("Breach").position)<2.5:
 		return "Preview I-20 exit"
 	var body = aim(3.5)
+	if body and body.get_meta("piece","")=="boxcar_gate":
+		return "Close boxcar gate" if body.get_meta("opened") else "Open boxcar gate"
+	if body and body.get_meta("asset_tag","") in ["landmark.vault25_door","landmark.corporate_vault"]:
+		return "Open vault"
 	if body and body.has_meta("resource_id"):
 		return "Salvage "+body.get_meta("resource_id")
 	if body and body.has_meta("asset_tag") and body.has_meta("label"):
@@ -226,8 +232,13 @@ func interact() -> bool:
 		return false
 	if hp == 0 or modal:
 		return false
+	var gate = aim(3.5)
+	if gate and gate.get_meta("piece","")=="boxcar_gate":
+		return yard.toggle_gate(gate)
+	if focus()=="Open vault":
+		return saves.open_door(aim(3.5))
 	if focus().begins_with("Salvage "):
-		return corridor.sectors.salvage(aim(3.5))
+		return saves.salvage(aim(3.5))
 	if focus().begins_with("Check "):
 		notify("Randy   ·   Brazos Boneyard   /   Reactor "+str(ticket.quest.stage)+"   /   Assaults held "+str(yard.defense.completed))
 		return true

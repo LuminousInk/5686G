@@ -115,6 +115,27 @@
         "circuitry": 1
       },
       "mesh_path": "res://archive/prop/light.glb"
+    },
+    {
+      "id": "boxcar_gate",
+      "name": "Boxcar Gate",
+      "category": "defense",
+      "max_hp": 480,
+      "power_used": 0,
+      "power_produced": 0,
+      "defense_rating": 38,
+      "water_per_day": 0,
+      "grid_cells": {
+        "width": 11,
+        "depth": 3
+      },
+      "cost": {
+        "metal_scrap": 24,
+        "wood_scrap": 4,
+        "circuitry": 2,
+        "rubber": 2
+      },
+      "mesh_path": "res://archive/prop/boxcar_gate.glb"
     }
   ]
 }

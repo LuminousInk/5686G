@@ -114,6 +114,13 @@ func run() -> void:
 	preload("res://tests/world_sector.gd").backbone(w,check)
 	await preload("res://tests/world_sector.gd").regions(w,check)
 	check(await preload("res://tests/world_sector.gd").travel(w),"W6 | discover, restore, travel with buggy and encounter a Deathclaw")
+	check(await preload("res://tests/garden_checks.gd").run(game),"Garden | sector mutations, interior GI, edge CCD and camera precision")
+	var trial = scene.instantiate()
+	zone.queue_free()
+	await process_frame
+	root.add_child(trial)
+	await ticks(15)
+	check(await preload("res://tests/garden_checks.gd").gate(trial.get_node("Game")),"Boneyard | place, open, reload and protect the gate passage")
 	OS.remove_logger(errors)
 	check(not errors.found, "clean runtime log")
 	print("RESULT passed=%d failed=%d" % [passed, failed])

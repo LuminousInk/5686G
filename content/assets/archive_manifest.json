@@ -747,6 +747,10 @@
     "prop/rubber": {
       "kind": "prop",
       "mesh_path": "res://archive/prop/rubber.glb"
+    },
+    "landmark/red_rocket": {
+      "kind": "prop",
+      "mesh_path": "res://archive/landmark/red_rocket.glb"
     }
   },
   "references": {

@@ -32,7 +32,7 @@
               "width": {
                 "type": "integer",
                 "minimum": 1,
-                "maximum": 4
+                "maximum": 11
               },
               "depth": {
                 "type": "integer",
@@ -125,7 +125,35 @@
           "defense_rating",
           "water_per_day"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "if": {
+          "properties": {
+            "id": {
+              "const": "boxcar_gate"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "grid_cells": {
+              "const": {
+                "width": 11,
+                "depth": 3
+              }
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "grid_cells": {
+              "properties": {
+                "width": {
+                  "maximum": 4
+                }
+              }
+            }
+          }
+        }
       },
       "minItems": 1,
       "maxItems": 100

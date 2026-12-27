@@ -1,6 +1,6 @@
 # Corridor asset bindings
 
-0 resolved and 161 pending unique tags. Catalog IDs are reference leads. Existing baked yard art remains in place while replacement slots are pending.
+0 resolved and 172 pending unique tags. Catalog IDs are reference leads. Existing baked yard art remains in place while replacement slots are pending.
 
 Regenerate with `godot --headless --path src -s "$PWD/tools/pending_tags.gd"` after import.
 
@@ -52,9 +52,16 @@ Regenerate with `godot --headless --path src -s "$PWD/tools/pending_tags.gd"` af
 | landmark.navarro_shop | LS-C54D3D030C | Fort Worth Stockyards | Pending |
 | landmark.navarro_wall | LS-C54D3D030C | Fort Worth Stockyards | Pending |
 | landmark.nukees_beaver_sign | LS-D138D52371 | Nuk-ee’s Atomic Travel Plaza | Pending |
+| landmark.paluxy_adit | LS-5AE0F45295 | Runtime | Pending |
+| landmark.paluxy_headframe | LS-3DFCD31B32 | Runtime | Pending |
+| landmark.paluxy_incline | LS-712B022A68 | Runtime | Pending |
+| landmark.paluxy_shed | LS-E371205CAD | Runtime | Pending |
+| landmark.paluxy_shelf | LS-B5A30AE2E0 | Runtime | Pending |
+| landmark.paluxy_span | LS-8B2B6E8DB5 | Runtime | Pending |
 | landmark.pump_room | LS-DF68C9D117 | Belton Dam | Pending |
 | landmark.race_grandstand | LS-C4DABCA32B | Circuit of the Americas | Pending |
 | landmark.race_track | LS-2DD25CEA6B | Circuit of the Americas | Pending |
+| landmark.red_rocket | LS-E4904FCDBD | Nuk-ee’s Atomic Travel Plaza | Pending |
 | landmark.refinery_tower | LS-0EBD4812D0 | Poseidon Energy Refinery | Pending |
 | landmark.reunion_tower | LS-72B1F226AA | Dealey Crater & Reunion Tower | Pending |
 | landmark.robco_dome | LS-5AE0F45295 | RobCo Dome | Pending |
@@ -106,6 +113,7 @@ Regenerate with `godot --headless --path src -s "$PWD/tools/pending_tags.gd"` af
 | prop.bay_marker | LS-D138D52371 | Brazos Boneyard | Pending |
 | prop.bike | LS-FC27E63A44 | Nuk-ee’s Atomic Travel Plaza | Pending |
 | prop.bounty_board | LS-D138D52371 | New Austin Capitol | Pending |
+| prop.boxcar_gate | local | Runtime | Pending |
 | prop.calix_core | LS-83B47708AC | Dealey Crater & Reunion Tower | Pending |
 | prop.canal_arch | LS-B1F64CF85C | San Antone River Walk | Pending |
 | prop.circuitry | LS-7E904C6F73 | Comanche Peak Nuclear Plant | Pending |
@@ -128,6 +136,9 @@ Regenerate with `godot --headless --path src -s "$PWD/tools/pending_tags.gd"` af
 | prop.military_crate | LS-DF5CBBC069 | Paluxy Deathclaw Canyons | Pending |
 | prop.neon_sign | LS-F57ACDA57B | Fort Worth Stockyards | Pending |
 | prop.oil_tank | LS-725DD5652A | Poseidon Energy Refinery | Pending |
+| prop.paluxy_barricade | LS-5F5625DB66 | Runtime | Pending |
+| prop.paluxy_bent | LS-DBD3C6BE12 | Runtime | Pending |
+| prop.paluxy_scrap | LS-A716907476 | Runtime | Pending |
 | prop.patrol_car | LS-423B347222 | New Austin Capitol | Pending |
 | prop.pump_beam | LS-0EBD4812D0 | Poseidon Energy Refinery | Pending |
 | prop.pumpjack_rusted | LS-0EBD4812D0 | Poseidon Energy Refinery | Pending |
@@ -165,5 +176,5 @@ Regenerate with `godot --headless --path src -s "$PWD/tools/pending_tags.gd"` af
 | prop.welded_gate | LS-74ED4A1C7E | Brazos Boneyard | Pending |
 | prop.wood_scrap | LS-63D6322ACA | Gruene Hall & Landa Park | Pending |
 | prop.workshop | LS-ACF8E8BA9F | Brazos Boneyard | Pending |
-| vehicle.comanche_buggy | LS-423B347222 | Runtime | Pending |
+| vehicle.comanche_buggy | LS-423B347222 | Nuk-ee’s Atomic Travel Plaza, Runtime | Pending |
 | weapon.deliverance_flamer | LS-24D93567C6 | Mission San José | Pending |

@@ -15,6 +15,9 @@ func capture() -> void:
 		return
 	var zone := (load("res://main.tscn") as PackedScene).instantiate()
 	root.add_child(zone)
+	# Reproducible rendering independent of a local Settings preference.
+	zone.garden.apply_quality(true)
+	print("Forward+ scale ",root.scaling_3d_scale," FSR2 ",root.scaling_3d_mode==Viewport.SCALING_3D_MODE_FSR2)
 	zone.get_node("Player").process_mode = Node.PROCESS_MODE_DISABLED
 	# Input uses PROCESS_MODE_ALWAYS so pausing the controller alone still brakes the car.
 	for child in zone.get_node("Player").get_children():
@@ -144,6 +147,11 @@ func scene_counts(zone: Node) -> Dictionary:
 		if node.mesh and node.is_visible_in_tree():
 			counts.triangles += node.mesh.get_faces().size()/3
 			counts.surfaces += node.mesh.get_surface_count()
+	for node in zone.find_children("*","MultiMeshInstance3D",true,false):
+		var batch: MultiMesh = node.multimesh
+		if batch and batch.mesh and node.is_visible_in_tree():
+			counts.triangles += batch.mesh.get_faces().size()/3*batch.instance_count
+			counts.surfaces += batch.mesh.get_surface_count()
 	return counts
 
 
@@ -198,6 +206,31 @@ func corridor_views(zone: Node, camera: Camera3D) -> bool:
 		var base: Vector3 = world.sectors.location(pose[0],[0,0,0])-world.position
 		views[pose[0]] = [base+pose[1],base+pose[2],51]
 	var selected := OS.get_environment("WORLD_VIEW")
+	var plaza: Vector3 = world.sectors.location("nukees",[0,0,0])-world.position
+	views.rocket = [plaza+Vector3(10,5,-15),plaza+Vector3(26,5.25,-45),53]
+	var mesa: Vector3 = world.sectors.location("paluxy",[0,0,0])-world.position
+	views.paluxy = [mesa+Vector3(14,21.15,-26),mesa+Vector3(-45,20,-26),64]
+	var plant: Vector3 = world.sectors.location("poseidon",[0,0,0])-world.position
+	views.poseidon = [plant+Vector3(9,15,24),plant+Vector3(-53,20,-55),40]
+	var ridge: Vector3 = road.at_north(4510)
+	views.relief = [ridge+Vector3(45,155,30),ridge+Vector3(-900,-38,-125),64]
+	if selected in ["","boxcar_gate"]:
+		var gate := Vector3(0,0,25)
+		game.player.position = gate+Vector3(0,.01,4)
+		await physics_frame
+		if not game.yard.place("boxcar_gate",gate):
+			push_error("Gate placement")
+			return false
+		camera.position = gate+Vector3(-1.2,2.6,8.4)
+		camera.fov = 57
+		camera.look_at(gate+Vector3.UP*3.2)
+		game.yard.toggle_gate(game.yard.placed[gate])
+		for i in 18:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		if not save_frame("boxcar_gate",scene_counts(zone)):
+			return false
+		game.yard.remove_piece(gate)
 	for id in views:
 		if selected != "" and selected != id:
 			continue
@@ -209,9 +242,11 @@ func corridor_views(zone: Node, camera: Camera3D) -> bool:
 		world.refresh(camera.position)
 		world.director.update(camera.position,5)
 		RenderingServer.render_loop_enabled = false
-		for tick in 550:
+		for tick in 750:
 			if world.sectors.jobs.is_empty() and world.sectors.building.is_empty():
-				break
+				var plant_node := zone.find_child("RefinerySkyline",true,false)
+				if not plant_node or not plant_node.is_processing():
+					break
 			await process_frame
 		RenderingServer.render_loop_enabled = true
 		if world.sectors.failed or not world.sectors.building.is_empty() or not world.sectors.jobs.is_empty():

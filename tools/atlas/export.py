@@ -51,7 +51,7 @@ for key in ["main", "passing"]:
             path.append([round(x + ox, 2), round(-z - oz, 2)])
     routes.append(path)
 atlas = json.loads((source / "texas.json").read_text())
-heights = np.fromfile(source / "texas.bin", dtype="<i2").reshape(458, 159)
+heights = np.fromfile(source / "texas.bin", dtype="<i2").reshape(705, 449)[132:590, 145:304].copy()
 buf = io.BytesIO()
 Image.open(source / "texas.png").convert("RGB").save(buf, "JPEG", quality=96)
 html = (folder / "atlas.html").read_text()

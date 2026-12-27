@@ -63,7 +63,11 @@ static func decode(text: String) -> Dictionary:
 		state.vehicle = null
 	if state is Dictionary and not state.has("wires"):
 		state.wires = []
-	if not exact(state,["wires","vehicle","armory","progress","junk","pose","rounds","ap","looted","history","flags","merchant","dummy_hp"]):
+	if not state is Dictionary or not valid_deltas(state.get("sector_deltas",{})):
+		return {}
+	if not state.has("sector_deltas"):
+		state.sector_deltas = {}
+	if not exact(state,["sector_deltas","wires","vehicle","armory","progress","junk","pose","rounds","ap","looted","history","flags","merchant","dummy_hp"]):
 		return {}
 	if not state.pose is Array or state.pose.size()!=5:
 		return {}
@@ -86,12 +90,89 @@ static func decode(text: String) -> Dictionary:
 		return {}
 	var seen := {}
 	for row in doc.buildings:
-		if not exact(row,["instance_id","building_id","grid_x","grid_y","rotation_quarters","hp"]):
+		var keys := ["instance_id","building_id","grid_x","grid_y","rotation_quarters","hp"]
+		var gate: bool = row is Dictionary and row.get("building_id")=="boxcar_gate"
+		if gate:
+			keys.append("opened")
+			if not row.get("opened") is bool:
+				return {}
+		if not exact(row,keys):
 			return {}
 		if not integer(row.grid_x,0,63) or not integer(row.grid_y,0,63) or not integer(row.rotation_quarters,0,0):
+			return {}
+		if gate and (row.grid_x>53 or row.grid_y>61):
 			return {}
 		var key := "piece_%d_%d" % [row.grid_x,row.grid_y]
 		if not row.instance_id is String or row.instance_id!=key or seen.has(key) or not integer(row.hp,1,1000):
 			return {}
 		seen[key] = true
 	return doc
+
+
+# Sparse mutations only. Yard rows and the single buggy keep their v1 wire
+# format and are indexed in memory, never serialized a second time.
+var sectors := {}
+var parked_sector := ""
+
+
+func record(sector: String, id: String, change: Dictionary) -> void:
+	if not sectors.has(sector):
+		sectors[sector] = {}
+	sectors[sector][id] = change.duplicate(true)
+
+
+func forget(sector: String, id: String) -> void:
+	if sectors.has(sector):
+		sectors[sector].erase(id)
+		if sectors[sector].is_empty():
+			sectors.erase(sector)
+
+
+func index_globals(rows_data: Array, looted: Array, sector: String, pose: Array) -> void:
+	for key in sectors.get("boneyard",{}).keys():
+		if sectors.boneyard[key].kind in ["structure","container"]:
+			forget("boneyard",key)
+	for row in rows_data:
+		record("boneyard",row.instance_id,{"kind":"structure","piece":row})
+	for id in looted:
+		record("boneyard",id,{"kind":"container"})
+	forget(parked_sector,"@buggy")
+	parked_sector = sector
+	if pose:
+		record(sector,"@buggy",{"kind":"parked","pose":pose})
+
+
+func changes() -> Dictionary:
+	var result := {}
+	for sector in sectors:
+		for id in sectors[sector]:
+			var mutation: Dictionary = sectors[sector][id]
+			if mutation.kind in ["structure","container","parked"]:
+				continue
+			if not result.has(sector):
+				result[sector] = {}
+			result[sector][id] = mutation.duplicate(true)
+	return result
+
+
+static func valid_deltas(data) -> bool:
+	if not data is Dictionary:
+		return false
+	for sector in data:
+		if not sector.is_valid_identifier() or not data[sector] is Dictionary:
+			return false
+		for id in data[sector]:
+			var row = data[sector][id]
+			if id.is_empty() or not row is Dictionary:
+				return false
+			if row.get("kind")=="drop":
+				if not exact(row,["kind","resource","pos"]) or row.resource not in InventoryState.RESOURCES:
+					return false
+				if not row.pos is Array or row.pos.size()!=3:
+					return false
+				for component in row.pos:
+					if typeof(component) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(component) or absf(component)>1000:
+						return false
+			elif not exact(row,["kind"]) or row.kind not in ["looted","killed","opened"]:
+				return false
+	return true

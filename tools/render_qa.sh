@@ -16,6 +16,7 @@ fi
 icds=("$mesa"/usr/share/vulkan/icd.d/lvp*.json)
 export VK_DRIVER_FILES="${icds[0]}"
 export LIBGL_ALWAYS_SOFTWARE=1
+export LP_NUM_THREADS="${LP_NUM_THREADS:-4}"
 shots=(world yard_overview power_bay i35_drive 01_roundhouse_skylight_godrays 02_roundhouse_doorway_exposure 03_turntable_puddle_ssr 04_shed9_west_yard)
 if (( $# > 0 )); then
     if (( $# != 1 )) || ! printf "%s\n" "${shots[@]}" | grep -Fxq -- "$1"; then exit 2; fi
@@ -30,11 +31,11 @@ log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 # Allow a cold Mesa shader cache to populate once, then reuse the device.
 render() {
-    timeout "${QA_TIMEOUT:-2400s}" "${display[@]}" godot --path src --resolution 1280x720 --audio-driver Dummy \
+    timeout "${QA_TIMEOUT:-4800s}" "${display[@]}" godot --path src --resolution 1280x720 --audio-driver Dummy \
     --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- "$@" 2>&1 | tee -a "$log"
 }
 if [[ ${1:-} == world && ${ISOLATE_VIEWS:-0} == 1 ]]; then
-    views=(highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey)
+    views=(highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket poseidon paluxy relief boxcar_gate)
     if [[ ${V0_RELAY:-0} == 1 ]]; then views=(relay_intake "${views[@]}"); fi
     for view in "${views[@]}"; do
         echo "Starting $view"
@@ -49,7 +50,7 @@ fi
 if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
 grep -qi llvmpipe "$log"
 if [[ ${1:-} == world ]]; then
-    for shot in highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey; do
+    for shot in highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket poseidon paluxy relief boxcar_gate; do
         grep -Fq "$shot.png mean=" "$log"
         test -s "$QA_DIR/$shot.png"
     done

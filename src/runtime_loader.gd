@@ -1,5 +1,6 @@
 extends Node3D
 
+var garden := preload("res://world/garden.gd").new()
 const Controller = preload("res://gameplay/fps_controller.gd")
 const Controls = preload("res://gameplay/player_input.gd")
 const ZONE = "res://../content/zones/roundhouse_greybox.json"
@@ -34,6 +35,7 @@ func _ready() -> void:
 	spawn("Breach", vector(zone.breach), marker, Color.RED, null)
 	$Breach/Mesh.position.y = marker.size.y / 2
 	assemble_shell(zone.architecture)
+	garden.setup(self,zone.yard)
 	var dummy := preload("res://rendering/proxy.gd").new()
 	dummy.position = vector(zone.proxy)
 	dummy.rotation.y = 0.32

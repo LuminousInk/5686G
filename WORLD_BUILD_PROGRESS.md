@@ -61,10 +61,21 @@ Sector JSON loads on worker threads. Mesh and collision resources are reused, wi
 | W3 | 5fd96f5 | 160 |
 | W4 | 42fa837 | 161 |
 | W5 | 1b92afb | 162 |
-| W6 | git log -1 --grep='^W6:' | 163 |
+| W6 | d925eb8 | 163 |
 
 W6 verification on Godot 4.6 Forward+ with Vulkan llvmpipe
 
 - bash tools/render_qa.sh exited 0. All 12 gameplay and seven world frames passed. World peaks were 313 draws, 1,185,209 reported primitives and 2,315,237,003 estimated bytes including reserve. See artifacts/world_budget.json. No physical Arc A750 was available.
 - bash tools/verify.sh exited 0 with 163 passes, 0 failures. Both logs had zero SCRIPT ERROR, ERROR: or Parse Error lines.
 - The final headless sector tour peaked at 2,464 µs, missing the 2,000 µs ceiling by 464 µs. Earlier runs also exceeded the target. Stopping with the timing issue open under the retry cap.
+
+## Garden and landmark pass · base d925eb8
+
+- Replaced the camera-following silhouettes with a wider SRTM30 Plus elevation grid. The playable corridor retains its scale, relief exaggeration and local shaping. See docs/TEXAS.md.
+- Added the buildable sliding Boneyard boxcar gate, a Red Rocket motor pool for the Asphalt Comanches, the Poseidon tank tower and process plant, and the Paluxy suspension crossing and mine. These are replaceable blockouts. The archive has 0 resolved and 172 pending unique tags.
+- Added sparse sector mutations, asynchronous preparation, indoor probes and static shells, occlusion, practical eye adaptation and an FSR 2 Quality switch. See docs/GARDEN.md and docs/GARDEN_ROOMS.md. Interior lightmap baking remains an editor step.
+- The isolated model check initially timed out after 180 seconds because the resolver's dressing dependencies were missing from its temporary project. Included the dependencies, bounded the script lifetime and verified both prop.water slots using a disposable test GLB. No models staged.
+- Fixed the first Dallas capture (ERROR: Blank frame at /workspace/5686G/artifacts/visuals/skyline_approach.png) by reducing exterior exposure and storm scattering. Kept the original thresholds. Reframed the gate to clear a parked car.
+- Final bash tools/render_qa.sh exited 0 with 12 gameplay and 12 world views on Godot 4.6 Forward+ llvmpipe. World peaks were 440 draws, 1,060,989 reported primitives, 2,325,210,155 estimated bytes. Gameplay peaks were 808 draws, 1,334,371 reported primitives and 2,332,726,811 estimated bytes. No Arc hardware test.
+- bash tools/verify.sh exited 0 with 165 passed and 0 failed. Both final logs had zero SCRIPT ERROR, ERROR: or Parse Error lines. CCD passed at both endpoints with zero stationary drift and under 0.46 mm maximum camera/weapon error.
+- Open performance issue under the retry cap. Sector publication peak us 6256 stage sector mean us 283.690582959641 over budget 14/892. The 2 ms ceiling is still unmet. Separate terrain and road work is outside this counter.

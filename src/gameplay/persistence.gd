@@ -1,6 +1,7 @@
 extends RefCounted
 
 var game
+var deltas := SaveManager.new()
 const OLD_SLOT := "user://roundhouse.v1.json"
 const TEMPLE_SLOT := "user://temple.v1.json"
 const RELIEF_SLOT := "user://relief.v1.json"
@@ -17,10 +18,13 @@ func snapshot() -> Dictionary:
 	var yard = game.yard
 	for point in yard.placed:
 		var body: StaticBody3D = yard.placed[point]
-		var x := int(point.x)+32
-		var y := int(point.z)+32
+		var origin_cell: Vector3 = point-yard.grid_offset(body.get_meta("piece"))
+		var x := int(origin_cell.x)+32
+		var y := int(origin_cell.z)+32
 		rows.append({"instance_id":"piece_%d_%d" % [x,y],"building_id":body.get_meta("piece"),
 			"grid_x":x,"grid_y":y,"rotation_quarters":0,"hp":body.get_meta("hp")})
+		if body.get_meta("piece")=="boxcar_gate":
+			rows.back().opened = body.get_meta("opened")
 	var quest = game.ticket.quest
 	var dummy_hp := 0
 	if is_instance_valid(game.dummy) and game.targets.has(game.dummy):
@@ -28,6 +32,7 @@ func snapshot() -> Dictionary:
 	# Atlas X/Z and height above ground keep the existing v1 bounds valid on ridges.
 	var origin: Vector3 = game.corridor.position
 	var vehicle: Dictionary = game.car.bay.snapshot()
+	deltas.index_globals(rows,game.looted.keys(),nearest(game.car.position),vehicle.pose)
 	vehicle.pose[0] -= origin.x
 	vehicle.pose[2] -= origin.z
 	vehicle.pose[1] -= game.corridor.relief.grade(vehicle.pose[0],vehicle.pose[2])
@@ -36,7 +41,7 @@ func snapshot() -> Dictionary:
 	return {"schema_version":SaveManager.VERSION,"zone_id":"roundhouse","day":1,
 		"wave_completed":yard.defense.completed,"buildings":rows,
 		"player":{"hp":game.hp,"equipped_weapon_id":game.weapon.id,"inventory":SaveManager.rows(game.bag)},
-		"runtime":{"pose":[at.x,at.y,at.z,p.rotation.y,p.camera.rotation.x],
+		"runtime":{"sector_deltas":deltas.changes(),"pose":[at.x,at.y,at.z,p.rotation.y,p.camera.rotation.x],
 			"ap":game.ap,"vehicle":vehicle,"wires":yard.grid.snapshot(),"armory":game.armory.snapshot(),"progress":game.progress.snapshot(),"rounds":game.rounds,"dummy_hp":dummy_hp,"looted":game.looted.keys(),"junk":game.pad.junk.duplicate(),
 			"history":quest.history.duplicate(),"flags":quest.flags.duplicate(),"merchant":SaveManager.rows(game.ticket.merchant)}}
 
@@ -74,6 +79,9 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 	if doc.is_empty() or not game.armory.valid(doc.runtime,doc.player.equipped_weapon_id):
 		return false
 	var state: Dictionary = doc.runtime
+	for sector in state.sector_deltas:
+		if not game.corridor.sectors.catalog.has(sector):
+			return false
 	var progress := ProgressionState.new()
 	progress.setup(game.progress.catalog.values())
 	if not progress.restore(state.progress) or doc.player.hp>progress.max_hp():
@@ -105,7 +113,10 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 	for row in doc.buildings:
 		if not yard.specs.has(row.building_id) or row.hp>yard.specs[row.building_id].max_hp:
 			return false
-		var point := Vector3(row.grid_x-32,0,row.grid_y-32)
+		var point: Vector3 = Vector3(row.grid_x-32,0,row.grid_y-32)+yard.grid_offset(row.building_id)
+		for other in sites:
+			if yard.overlaps(point,row.building_id,other,sites[other].building_id):
+				return false
 		if yard.site(row.building_id,point,true)!="":
 			return false
 		sites[point] = row
@@ -119,6 +130,8 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 	game.ticket.merchant = merchant
 	game.bag = bag
 	game.progress = progress
+	deltas.sectors = state.sector_deltas.duplicate(true)
+	deltas.parked_sector = ""
 	game.corridor.sectors.clear()
 	game.corridor.encounters.reset()
 	# Old depot saves already used yard-local coordinates. Preserve distant locations.
@@ -142,6 +155,7 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 		pose_data[0] += origin.x
 		pose_data[2] += origin.z
 	game.car.bay.restore(state.vehicle)
+	deltas.index_globals(doc.buildings,state.looted,nearest(game.car.position),game.car.bay.snapshot().pose)
 	game.bag.capacity = progress.bonus("capacity")
 	game.looted.clear()
 	for id in state.looted:
@@ -175,7 +189,102 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 	for point in yard.placed.keys():
 		yard.remove_piece(point)
 	for point in sites:
-		yard.construct(sites[point].building_id,point,int(sites[point].hp))
+		yard.construct(sites[point].building_id,point,int(sites[point].hp),sites[point].get("opened",false))
 	for row in state.wires:
 		yard.grid.connect_wire(Vector3(row[0],0,row[1]),Vector3(row[2],0,row[3]))
 	return true
+
+
+func nearest(at: Vector3) -> String:
+	var closest := INF
+	var sector := "boneyard"
+	for entry in game.corridor.plan.sectors:
+		var d := Vector2(at.x,at.z).distance_squared_to(Vector2(entry.xz[0],entry.xz[1]))
+		if d<closest:
+			closest = d
+			sector = entry.id
+	return sector
+
+
+func apply_delta(sector: String, part: Node3D) -> void:
+	var id: String = part.get_meta("instance_id")
+	var resource: String = part.get_meta("asset_tag").get_slice(".",1)
+	if resource in InventoryState.RESOURCES:
+		part.set_meta("resource_id",resource)
+	if id in game.progress.salvaged:
+		deltas.record(sector,id,{"kind":"looted"})
+		game.progress.salvaged.erase(id)
+	var row: Dictionary = deltas.sectors.get(sector,{}).get(id,{})
+	if row.get("kind")=="drop":
+		part.set_meta("dropped",true)
+	if row.get("kind") in ["looted","opened","killed"]:
+		part.hide()
+		part.collision_layer = 0
+		part.queue_free()
+
+
+func salvage(part: Node) -> bool:
+	if not part or part.is_queued_for_deletion() or not part.has_meta("resource_id"):
+		return false
+	if not game.bag.exchange({part.get_meta("resource_id"):1}):
+		return false
+	var sector: String = part.get_meta("sector_id")
+	var key: String = part.get_meta("instance_id")
+	if part.has_meta("dropped"):
+		deltas.forget(sector,key)
+	else:
+		deltas.record(sector,key,{"kind":"looted"})
+	part.queue_free()
+	return true
+
+
+func open_door(part: Node) -> bool:
+	if not part or part.get_meta("asset_tag","") not in ["landmark.vault25_door","landmark.corporate_vault"]:
+		return false
+	deltas.record(part.get_meta("sector_id"),part.get_meta("instance_id"),{"kind":"opened"})
+	part.queue_free()
+	return true
+
+
+func drop(resource: String) -> bool:
+	var sector := nearest(game.player.position)
+	var root = game.corridor.sectors.loaded.get(sector)
+	if not root or resource not in InventoryState.RESOURCES:
+		return false
+	var p: Vector3 = root.to_local(game.player.position-game.player.global_basis.z*1.2)
+	if p.length()>990 or not game.bag.exchange({resource:-1}):
+		return false
+	var id := "drop_0"
+	var i := 0
+	while deltas.sectors.get(sector,{}).has(id):
+		i += 1
+		id = "drop_%d" % i
+	var row := {"kind":"drop","resource":resource,"pos":[p.x,p.y,p.z]}
+	deltas.record(sector,id,row)
+	spawn_drop(root,sector,id,row)
+	return true
+
+
+func restore_drops(sector: String, entries: Array) -> void:
+	for id in deltas.sectors.get(sector,{}):
+		var row: Dictionary = deltas.sectors[sector][id]
+		if row.kind=="drop":
+			var item := drop_spec(id,row)
+			item.local_position = row.pos
+			entries.append(item)
+
+
+func drop_spec(id: String, row: Dictionary) -> Dictionary:
+	var resolver = game.corridor.resolver
+	var item: Dictionary = resolver.spec("prop."+row.resource,Vector3(.42,.32,.42),Color("ad7743"),row.resource)
+	item.instance_id = id
+	return item
+
+
+func spawn_drop(root: Node3D, sector: String, id: String, row: Dictionary) -> void:
+	var part: Node3D = game.corridor.resolver.create(drop_spec(id,row))
+	part.set_meta("dropped",true)
+	part.set_meta("sector_id",sector)
+	part.position = Vector3(row.pos[0],row.pos[1],row.pos[2])
+	root.add_child(part)
+	apply_delta(sector,part)

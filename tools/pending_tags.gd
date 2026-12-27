@@ -43,6 +43,8 @@ func _initialize() -> void:
 			if tint in ["984932","856d5e","413b36"]:
 				code = "B1F64CF85C"
 			extra[name.replace("/",".")] = code
+	extra.merge(preload("res://world/paluxy.gd").SOURCES)
+	extra["prop.boxcar_gate"] = ""
 	for key in extra:
 		var item: Dictionary = resolver.spec(key,Vector3.ONE,Color.WHITE,key)
 		if extra[key]:

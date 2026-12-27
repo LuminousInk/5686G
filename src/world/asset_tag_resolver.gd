@@ -74,16 +74,18 @@ func create(item: Dictionary) -> Node3D:
 	body.add_child(visual)
 	if item.asset_tag.begins_with("npc."):
 		visual.rotation.y = PI
-	var path := lookup(item)
+	var path: String = item.resolved if item.has("resolved") else lookup(item)
 	if path!="":
-		var model := load(path) as PackedScene
+		var model := (item.prefetched if item.has("prefetched") else load(path)) as PackedScene
 		if model:
 			visual.add_child(model.instantiate())
 		else:
 			path = ""
 	tag(body,item,path)
 	body.set_meta("label",data.label)
-	if path=="":
+	if path=="" and item.asset_tag in ["landmark.red_rocket","vehicle.comanche_buggy","landmark.chop_shop"]:
+		preload("res://world/comanche.gd").new().dress(body,item.asset_tag)
+	elif path=="":
 		var mesh := MeshInstance3D.new()
 		if not meshes.has(size):
 			var box := BoxMesh.new()
@@ -98,9 +100,12 @@ func create(item: Dictionary) -> Node3D:
 			materials[data.color] = mat
 		mesh.material_override = materials[data.color]
 		visual.add_child(mesh)
-	for part in visual.find_children("*","GeometryInstance3D",true,false):
-		part.visibility_range_end = 900 if size.y>12 else 380
-		part.visibility_range_end_margin = 24
+		mesh.visibility_range_end = 900 if size.y>12 else 380
+		mesh.visibility_range_end_margin = 24
+	else:
+		for part in visual.find_children("*","GeometryInstance3D",true,false):
+			part.visibility_range_end = 900 if size.y>12 else 380
+			part.visibility_range_end_margin = 24
 	if item.collision!="none":
 		var hit := CollisionShape3D.new()
 		if not shapes.has(size):

@@ -8,6 +8,8 @@ const LAYERS := ["888070","aca492","716c60","c2bba9","d2c9ae","bdb79d"]
 var rng := RandomNumberGenerator.new()
 var mesh := SurfaceTool.new()
 var faces := PackedVector3Array()
+var rubble := preload("res://world/static_batch.gd").new()
+var chips := PackedVector3Array()
 var landscape
 
 
@@ -84,6 +86,7 @@ func build(site, parent: Node3D, cell: int, span: float) -> void:
 	rock.cull_mode = BaseMaterial3D.CULL_DISABLED
 	crags.material_override = rock
 	body.add_child(crags)
+	rubble.publish(body,"Scree",rock)
 	var shape := ConcavePolygonShape3D.new()
 	shape.backface_collision = true
 	shape.set_faces(faces)
@@ -108,6 +111,25 @@ func stone(p: Vector3, radius: float, rise: float, cliff: bool) -> void:
 		if lane.nearby(p,extent+4) and p.distance_to(lane.curve.get_closest_point(p))<extent+lane.half+4:
 			return
 	p.y = relief.grade(p.x,p.z)
+	# Reuse a small chip with matching transformed faces for Jolt.
+	if not cliff and radius<.65:
+		if not rubble.template:
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var ring := [Vector3(-.85,0,.55),Vector3(.4,0,.9),Vector3(.86,0,-.56),Vector3(-.32,0,-.94)]
+			for i in 4:
+				for tip in [Vector3(.17,1,.04),Vector3(0,-1,0)]:
+					for vertex in [ring[i],ring[(i+1)%4],tip]:
+						st.set_color(Color.WHITE)
+						st.add_vertex(vertex)
+						chips.append(vertex)
+			st.generate_normals()
+			rubble.template = st.commit()
+		var basis := Basis(Vector3.UP,rng.randf_range(0,TAU)).scaled(Vector3(radius,rise,radius))
+		var pose := Transform3D(basis,p)
+		rubble.add(pose,Color(LAYERS[rng.randi_range(0,5)]))
+		faces.append_array(pose*chips)
+		return
 	var profile := BLUFF if cliff else BLOCK
 	var count := 11 if cliff else 6
 	var rotation := rng.randf_range(0,TAU)

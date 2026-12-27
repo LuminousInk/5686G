@@ -86,6 +86,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_TAB: game.pad.open(0)
 				KEY_M: game.overview.toggle()
 				KEY_B: game.yard.select(0 if game.yard.selected < 0 else -1)
+				KEY_6:
+					if game.yard.selected >= 0:
+						game.yard.select(5)
 				KEY_1,KEY_2,KEY_3,KEY_4,KEY_5:
 					if game.yard.selected >= 0:
 						game.yard.select(event.physical_keycode-KEY_1)

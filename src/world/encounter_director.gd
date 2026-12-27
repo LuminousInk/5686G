@@ -109,6 +109,8 @@ func nest(id: String, at: Vector3) -> void:
 		return
 	var kind: String = NESTS[id]
 	var apex := kind=="deathclaw"
+	if apex and game.saves.deltas.sectors.get(id,{}).has("paluxy_apex"):
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_used+id.hash()
 	threats[id] = []
@@ -118,9 +120,11 @@ func nest(id: String, at: Vector3) -> void:
 			Color("7f4731" if apex else ("90b252" if kind=="glowing_one" else "816453")),kind)
 		if apex:
 			spec.ls_tag = "LS-CE7566734D"
+			spec.instance_id = "paluxy_apex"
 		var actor: CharacterBody3D = game.spawn_enemy("ghoul_hardened" if apex else "ghoul",pos,"",spec)
 		if apex:
 			actor.set_meta("hp",260)
+			actor.set_meta("unique_sector",id)
 		threats[id].append(actor)
 
 

@@ -31,6 +31,10 @@ func _ready() -> void:
 	plan.sectors = game.data("zones/sector_index").sectors
 	add_child(sectors)
 	sectors.setup(self)
+	sectors.instantiated.connect(preload("res://world/garden.gd").interior)
+	sectors.instantiated.connect(game.saves.apply_delta)
+	sectors.sector_started.connect(game.saves.restore_drops)
+	preload("res://world/paluxy.gd").bind_site(self)
 	add_child(director)
 	director.setup(self)
 	for id in ["i35","sh130","access","rail_south","rail_north","nw","chalk","se","sw"]:
@@ -92,10 +96,11 @@ func sky_outside(outside: bool) -> void:
 		daylight.tod.month = 10
 		daylight.tod.day = 14
 		daylight.current_time = 15.9
-		daylight.auto_exposure = false
+
 		# Use only Environment fog. The additional Sky3D screen pass veils the ridges.
 		daylight.fog_enabled = false
 		daylight.sky.atm_day_tint = Color("acc9f5")
+		daylight.sky.ground_color = Color("d2bd9f")
 		daylight.sky.atm_horizon_light_tint = Color("bad5f2")
 		daylight.sky.atm_sun_mie_intensity = .28
 		daylight.sky.atm_sun_intensity = 29.
@@ -107,7 +112,6 @@ func sky_outside(outside: bool) -> void:
 		daylight.sky_contribution = .24
 		daylight.cloud_intensity = .19
 		daylight.sun.directional_shadow_max_distance = 235
-		daylight.add_child(preload("res://world/horizon.gd").new())
 		daylight.sun_energy = 2.85
 		daylight.ambient_energy = .66
 		daylight.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -115,7 +119,7 @@ func sky_outside(outside: bool) -> void:
 		daylight.environment.ambient_light_sky_contribution = .33
 		daylight.environment.fog_light_color = Color("e3c8b5")
 		daylight.environment.tonemap_mode = Environment.TONE_MAPPER_AGX
-		daylight.environment.volumetric_fog_enabled = false
+		preload("res://world/garden.gd").exterior(daylight)
 		daylight.environment.fog_enabled = true
 		daylight.environment.fog_density = .00036
 		daylight.environment.fog_sky_affect = .08
@@ -192,6 +196,10 @@ func shutdown() -> void:
 
 func _physics_process(_delta: float) -> void:
 	var at: Vector3 = game.car.position if game.car.driving else game.player.position
+	# Park the singleton before its collision tile streams away.
+	var distant: bool = not game.car.driving and game.car.position.distance_to(at)>600
+	if distant!=game.car.freeze:
+		game.car.freeze = distant
 	refresh(at)
 	director.update(at,_delta)
 	if active:
@@ -215,6 +223,7 @@ func travel(id: String) -> bool:
 	if sectors.loaded.has(id):
 		spawn = sectors.loaded[id].get_node("VehicleSpawn").global_position
 	refresh(spawn)
+	game.car.freeze = false
 	game.car.drive(Vector2.ZERO)
 	game.car.linear_velocity = Vector3.ZERO
 	game.car.angular_velocity = Vector3.ZERO

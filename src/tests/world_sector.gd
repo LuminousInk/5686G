@@ -37,7 +37,7 @@ static func tour(world, route: Dictionary, required: Array) -> bool:
 		ok = ok and seen["prop.fuel_pump_row"]==120
 	stream.request(Vector3(0,0,-9000))
 	await world.get_tree().process_frame
-	print("Sector publication peak us ",stream.peak_us)
+	print("Sector publication peak us ",stream.peak_us," stage ",stream.peak_stage," mean us ",stream.total_us/maxf(stream.published_frames,1)," over budget ",stream.overshoots,"/",stream.published_frames)
 	return ok and stream.loaded.is_empty() and not stream.failed
 
 

@@ -4509,6 +4509,108 @@
         "shape": "box"
       },
       "collision": "static_box"
+    },
+    {
+      "id": "red_rocket_132",
+      "instance_id": "nukees_red_rocket_132",
+      "asset_tag": "landmark.red_rocket",
+      "archive_key": "landmark/red_rocket",
+      "ls_tag": "LS-E4904FCDBD",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-E4904FCDBD.glb",
+      "transform": {
+        "pos": [
+          26,
+          0,
+          -54
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          17,
+          6,
+          10
+        ],
+        "color": "#ad5435",
+        "bottom_at_local_y0": true,
+        "label": "Red Rocket  /  Asphalt Comanches"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "comanche_buggy_133",
+      "instance_id": "nukees_comanche_buggy_133",
+      "asset_tag": "vehicle.comanche_buggy",
+      "archive_key": "vehicle/comanche_buggy",
+      "ls_tag": "LS-423B347222",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-423B347222.glb",
+      "transform": {
+        "pos": [
+          19,
+          0,
+          -36
+        ],
+        "rot_y": 16,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2.0,
+          1.9,
+          5.2
+        ],
+        "color": "#ad5435",
+        "bottom_at_local_y0": true,
+        "label": "Comanche interceptor"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "comanche_buggy_134",
+      "instance_id": "nukees_comanche_buggy_134",
+      "asset_tag": "vehicle.comanche_buggy",
+      "archive_key": "vehicle/comanche_buggy",
+      "ls_tag": "LS-423B347222",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-423B347222.glb",
+      "transform": {
+        "pos": [
+          24,
+          0,
+          -39
+        ],
+        "rot_y": -12,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2.0,
+          1.9,
+          5.2
+        ],
+        "color": "#ad5435",
+        "bottom_at_local_y0": true,
+        "label": "Comanche patrol"
+      },
+      "collision": "static_box"
     }
   ]
 }

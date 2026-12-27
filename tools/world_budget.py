@@ -1,4 +1,4 @@
-"""Check the five corridor views separately from the fixed Phase 3 evidence."""
+"""Check the corridor and landmark views separately from the fixed Phase 3 evidence."""
 import os
 import json
 import sys
@@ -9,7 +9,7 @@ import evidence
 root = Path(sys.argv[1])
 base = json.loads(Path("artifacts/phase3_budget.json").read_text())
 frames = {}
-names = ["highway_hero", "river_bridge", "ground_detail", "skyline_approach", "biome_contrast", "nukees", "dealey"]
+names = ["highway_hero", "river_bridge", "ground_detail", "skyline_approach", "biome_contrast", "nukees", "dealey", "rocket", "poseidon", "paluxy", "relief", "boxcar_gate"]
 if os.getenv("V0_RELAY") == "1":
     names.append("relay_intake")
 for name in names:

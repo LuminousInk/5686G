@@ -68,8 +68,14 @@ func update(at: Vector3, dt: float) -> void:
 	if current=="iron" and fmod(clock,420)>390:
 		density = .004
 	var weight := 1.-exp(-dt*1.6)
+	# Cut exposure as the bright scattering layer builds over the Metroplex.
+	env.tonemap_exposure = lerpf(env.tonemap_exposure,.21 if current=="metro" else .74,weight)
 	env.fog_light_color = env.fog_light_color.lerp(haze,weight)
+	env.volumetric_fog_albedo = env.volumetric_fog_albedo.lerp(haze,weight)
+	env.volumetric_fog_density = lerpf(env.volumetric_fog_density,density*(.085 if current=="metro" else .26),weight)
 	env.fog_density = lerpf(env.fog_density,density,weight)
+	env.fog_aerial_perspective = .48
+	world.daylight.sky.ground_color = world.daylight.sky.ground_color.lerp(haze,weight)
 	world.daylight.sky.atm_horizon_light_tint = world.daylight.sky.atm_horizon_light_tint.lerp(haze,weight)
 	motes.global_position = at+Vector3.UP*3
 	motes.emitting = current in ["metro","hollow"]

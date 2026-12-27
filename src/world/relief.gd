@@ -30,12 +30,12 @@ func _init(plan: Dictionary) -> void:
 
 # Bilinear lookup on the same signed 32 m grid as the offline atlas.
 func sample(x: float, z: float) -> float:
-	var col := clampf((x+2528)/32,0,157.99999)
-	var row := clampf((z+14208)/32,0,456.99999)
-	var i := (int(row)*159+int(col))*2
+	var col := clampf((x+7168)/32,0,447.99999)
+	var row := clampf((z+18432)/32,0,703.99999)
+	var i := (int(row)*449+int(col))*2
 	var u := col-floorf(col)
 	var top := lerpf(grid.decode_s16(i),grid.decode_s16(i+2),u)
-	var bottom := lerpf(grid.decode_s16(i+318),grid.decode_s16(i+320),u)
+	var bottom := lerpf(grid.decode_s16(i+898),grid.decode_s16(i+900),u)
 	return (lerpf(top,bottom,row-floorf(row))-DATUM)/SCALE
 
 
@@ -50,11 +50,6 @@ func land(x: float, z: float) -> float:
 	# The fault belt opens into gently rolling Blackland Prairie toward Dallas.
 	var prairie := smoothstep(6200,10800,-z)
 	var h := sample(x,z)*RELIEF+(38.0*broad+11.0*ridge-3.3)*lerpf(1.0,.42,prairie)
-	# Continuous limestone benches along the outer flanks, with eroded breaks.
-	var flank := smoothstep(1650,2200,absf(x))
-	var rim := hills.get_noise_2d(x*.77,z*.54)
-	var cap := smoothstep(.075,.16,rim+fold*.08)
-	h += flank*(62+rim*110+cap*29+fold*9)
 	return h*smoothstep(116,370,radius)
 
 
@@ -85,27 +80,28 @@ func ground(x: float, z: float) -> float:
 
 
 # Cache only the lattice nodes queried by routes. Tiles use ground() directly.
-func node_height(x: int, z: int) -> float:
+func node_height(x: int, z: int, lattice: Dictionary) -> float:
 	var key := Vector2i(x,z)
-	if not route_nodes.has(key):
-		route_nodes[key] = ground(x,z)
-	return route_nodes[key]
+	if not lattice.has(key):
+		lattice[key] = ground(x,z)
+	return lattice[key]
 
 
-func grade(x: float, z: float) -> float:
+# Sector workers pass a private cache. Terrain inputs are immutable after setup.
+func grade(x: float, z: float, lattice: Dictionary = route_nodes) -> float:
 	var u := floori(x/STEP)*STEP
 	var v := floori(z/STEP)*STEP
 	var fx := (x-u)/STEP
 	var fz := (z-v)/STEP
-	var east := node_height(u+STEP,v)
-	var south := node_height(u,v+STEP)
+	var east := node_height(u+STEP,v,lattice)
+	var south := node_height(u,v+STEP,lattice)
 	if fx+fz<=1:
-		return node_height(u,v)*(1-fx-fz)+east*fx+south*fz
-	return node_height(u+STEP,v+STEP)*(fx+fz-1)+east*(1-fz)+south*(1-fx)
+		return node_height(u,v,lattice)*(1-fx-fz)+east*fx+south*fz
+	return node_height(u+STEP,v+STEP,lattice)*(fx+fz-1)+east*(1-fz)+south*(1-fx)
 
 
-func deck(x: float, z: float) -> float:
-	var h := grade(x,z)
+func deck(x: float, z: float, lattice: Dictionary = route_nodes) -> float:
+	var h := grade(x,z,lattice)
 	# Only the structure spans the cut. Blend the approaches above the banks.
 	for river in crossings:
 		var d := absf(z-river.z)
