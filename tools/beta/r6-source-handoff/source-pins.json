@@ -1,0 +1,30 @@
+{
+  "runtime": {
+    "src/gameplay/hud.gd": {
+      "R5": "41cf5d0aca70ea529f807ee709b413ecf8bfd1b5c73f045475b8fdd5c3724cce",
+      "R6": "66cdd88801fe14ccbbf55438ec5b40a17f865ebb72862d769376dfca128e47e4"
+    },
+    "src/gameplay/hud_art.gd": {
+      "R5": "b5756398afbd6f36e7fb121406183b6ba6660c2c72235d6e4aa4afdc1920d44f",
+      "R6": "6c622aca29b1f126dd662f01643d391f62c75b49ff16975bda309f2e5fa42554"
+    },
+    "src/gameplay/persistence.gd": {
+      "R5": "2a47d6d9192e57af9e7facfac183c68a3d9d7ba8b11b84249a139ba216e1f01e",
+      "R6": "413a145d3c46dd0fcc7e54ec1480cf168d6093b3ced032cf86c530c814aae337"
+    },
+    "src/gameplay/session.gd": {
+      "R5": "f555083f7936c7401524738752a9e26543e1356562ab88a204f96fce7399e1ac",
+      "R6": "093a5754a2e0749b3009f86250a7bebebe98834d3738466a36926ce86f2a7af4"
+    },
+    "src/gameplay/touch_controls.gd": {
+      "R5": "92ecb9b779831b986d5ffa1258f7464ac5fd57cfad8d4c91ec178a137f3a5310",
+      "R6": "fe6c1ad7cbc561498818ed7d89bb959628b8503c5c63dd6368c220b552e3c184"
+    }
+  },
+  "private_version_metadata": {
+    "src/export_presets.cfg": {
+      "R5": "0dea65c9e77ab2bc557c3fa53d2a81c2adcc8cd9ba82458dbefd5929dab72e0d",
+      "R6": "1dde99537cf08998139c2d920e4045af6320a30df49c5cd7796415326a307c19"
+    }
+  }
+}
