@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "report": {
+    "signing_markers": {
+      "apk_signing_block_magic": false,
+      "v1_markers": []
+    },
+    "unsigned_marker_check": [
+      false,
+      false
+    ],
+    "zip_crc": null,
+    "package": "com.godot.game",
+    "version_code": 1,
+    "version_name": "1.0",
+    "min_sdk": 24,
+    "target_sdk": 35,
+    "extract_native_libs": true,
+    "vulkan": {},
+    "providers": {
+      "androidx.core.content.FileProvider": "com.godot.game.fileprovider",
+      "androidx.startup.InitializationProvider": "com.godot.game.androidx-startup"
+    },
+    "launcher": [
+      "com.godot.game.GodotAppLauncher"
+    ],
+    "native_libraries": {
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "arm64_libraries": [
+        "libc++_shared.so",
+        "libgodot_android.so"
+      ]
+    }
+  },
+  "errors": [],
+  "scope": "read-only binary manifest and ZIP/ELF structural checks, not signing verification, install, rendering or phone test"
+}
