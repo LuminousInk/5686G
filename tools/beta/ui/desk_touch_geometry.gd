@@ -34,3 +34,27 @@ static func hit(size: Vector2, point:Vector2, running:bool) -> int:
 	if quit_rect.has_point(point):
 		return -2
 	return -10
+
+
+
+# Packaged game uses canvas_items/expand, so Control.size is logical and
+# may remain 1280x720 even when the real window is 640x360.
+static func window_metrics(control: Control) -> Dictionary:
+	var window := control.get_window()
+	var pixels := Vector2(DisplayServer.window_get_size(window.get_window_id()))
+	# Documented chain from CanvasItem-local to containing-window pixels.
+	var screen: Transform2D = control.get_viewport().get_screen_transform()*control.get_global_transform_with_canvas()
+	var scale := Vector2(screen.x.length(),screen.y.length())
+	var coverage := control.size*scale
+	var error := (coverage-pixels).abs()
+	var valid := scale.x>0.0 and scale.y>0.0 and screen.x.x>0.0 and screen.y.y>0.0 and absf(screen.x.y)<.0001 and absf(screen.y.x)<.0001 and error.x<=1.0 and error.y<=1.0
+	return {"pixels":pixels,"scale":scale,"coverage":coverage,"error":error,"valid":valid,
+		"compact":valid and compact(pixels)}
+
+
+static func pointer_row(control:Control, viewport_point:Vector2, running:bool) -> int:
+	var frame := window_metrics(control)
+	if not frame.compact:
+		return -10
+	var local:Vector2 = control.get_global_transform_with_canvas().affine_inverse()*viewport_point
+	return hit(frame.pixels,local*frame.scale,running)

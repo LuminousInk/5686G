@@ -1,0 +1,51 @@
+name: Portable desk actual packaged Window geometry
+on:
+  push:
+    branches: [dot/desk-touch-window-proof]
+permissions:
+  contents: read
+jobs:
+  actual-window:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Godot and graphical sandbox
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri libegl1
+          curl -fsSLo "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          echo "0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  $RUNNER_TEMP/godot.zip" | sha512sum -c -
+          unzip -p "$RUNNER_TEMP/godot.zip" Godot_v4.6-stable_linux.x86_64 > "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Actual packaged stretch geometry, native input and visible pixel strips
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/desk-window"
+          mkdir -p "$stage/beta" "$stage/addons/phantom_camera/fonts" "$stage/xdg/config" "$stage/xdg/data" "$stage/xdg/cache"
+          cp tools/beta/ui/{desk.gd,desk_touch_geometry.gd,desk_touch_geometry_witness.gd,desk_touch_window_witness.gd} "$stage/beta/"
+          cp src/addons/phantom_camera/fonts/{Nunito-Black.ttf,Nunito-Regular.ttf} "$stage/addons/phantom_camera/fonts/"
+          test "$(git hash-object "$stage/addons/phantom_camera/fonts/Nunito-Black.ttf")" = 1081731539aa811b4f0e69aa547cff7f7c2a3ecb
+          test "$(git hash-object "$stage/addons/phantom_camera/fonts/Nunito-Regular.ttf")" = dfd0fcb40ec761ccced488d783fc77a4276548db
+          cat > "$stage/project.godot" <<'EOF'
+          config_version=5
+          [application]
+          config/name="Actual Window desk geometry proof"
+          [display]
+          window/size/viewport_width=1280
+          window/size/viewport_height=720
+          window/stretch/mode="canvas_items"
+          window/stretch/aspect="expand"
+          [rendering]
+          renderer/rendering_method="gl_compatibility"
+          EOF
+          export XDG_CONFIG_HOME="$stage/xdg/config" XDG_DATA_HOME="$stage/xdg/data" XDG_CACHE_HOME="$stage/xdg/cache"
+          godot --headless --path "$stage" --import
+          godot --headless --path "$stage" --script res://beta/desk.gd --check-only
+          godot --headless --path "$stage" --script res://beta/desk_touch_geometry_witness.gd | tee geometry.log
+          grep -qx 'DESK_GEOMETRY_WITNESS PASS 255/255' geometry.log
+          timeout 120s xvfb-run -a -s '-screen 0 1600x900x24' godot --path "$stage" --rendering-method gl_compatibility --audio-driver Dummy --script res://beta/desk_touch_window_witness.gd 2>&1 | tee window.log
+          grep -qx 'DESK_STRETCH_WITNESS PASS 77/77' window.log
+          ! grep -E 'SCRIPT ERROR|Parse Error|ERROR:' window.log
