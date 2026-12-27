@@ -1,0 +1,1904 @@
+{
+  "engine": "Godot 4.6.stable.official.89cea1439",
+  "native_test": "Pinned Godot 4.6 GLTFDocument runtime import; exact SHA gates; all 54 loaded; clean exit after report write.",
+  "loaded": 54,
+  "triangles_total": 1314896,
+  "max_bound_texture_px": 2048,
+  "material_surfaces": 834,
+  "minimum_display_gap_m": 1.9999694824219887,
+  "maximum_foot_alignment_error_m": 2.93832272291183e-06,
+  "native_log_sha256": "e433b7b7004d4d054a49fb934412d649fd6e357e88084a97e562eb60d4a3a139",
+  "scope": "Existing source assets only; CC0 Poly Haven and Tevy, MIT Rocketbox, native mesh load and bounds only. Production appearance/render performance not certified.",
+  "assets": [
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 24,
+      "bounds_xyz_m": [
+        0.400009900331497,
+        0.347105860710144,
+        0.292328774929047
+      ],
+      "display_scale": 1.0,
+      "id": "LS-8750A8EC32",
+      "material_surfaces": 6,
+      "max_texture_px": 1024,
+      "mesh_instances": 6,
+      "name": "Weathered metal toolbox",
+      "placed_max_xyz_m": [
+        0.400009870529175,
+        0.347105860710144,
+        0.146164372563362
+      ],
+      "placed_min_xyz_m": [
+        1.49011611938477e-08,
+        0.0,
+        -0.146164372563362
+      ],
+      "sha256": "9b8d240f1e41e83119771a063e4f4b4bb9ddfefd47f9f5baeda998107aa135c5",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.400009900331497,
+        0.347105860710144,
+        0.292328774929047
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 14228
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 4,
+      "bounds_xyz_m": [
+        0.600000023841858,
+        0.600000023841858,
+        0.16499999165535
+      ],
+      "display_scale": 1.0,
+      "id": "LS-4B89632273",
+      "material_surfaces": 1,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Old tyre",
+      "placed_max_xyz_m": [
+        3.00000977516174,
+        0.600000023841858,
+        0.0824999958276749
+      ],
+      "placed_min_xyz_m": [
+        2.40000987052917,
+        0.0,
+        -0.0824999958276749
+      ],
+      "sha256": "ba7b417eb3dc747c356ac3cd1f125754755684eb664737a9f1fc9e490c0b766e",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.600000023841858,
+        0.600000023841858,
+        0.16499999165535
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 2880
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 8,
+      "bounds_xyz_m": [
+        0.403505861759186,
+        0.0782958939671516,
+        0.397384434938431
+      ],
+      "display_scale": 1.0,
+      "id": "LS-7E904C6F73",
+      "material_surfaces": 2,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Circuit board",
+      "placed_max_xyz_m": [
+        5.40351581573486,
+        0.0782958939671516,
+        0.198692217469215
+      ],
+      "placed_min_xyz_m": [
+        5.00001001358032,
+        0.0,
+        -0.198692217469215
+      ],
+      "sha256": "ecba88dcee1fbb42564b5f5fd6a1924af3c9fa7e6bf4f4d1c22dd2fa593b71eb",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.403505861759186,
+        0.0782958939671516,
+        0.397384434938431
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 14430
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 4,
+      "bounds_xyz_m": [
+        0.166280388832092,
+        0.274492740631104,
+        0.12635126709938
+      ],
+      "display_scale": 1.0,
+      "id": "LS-6112B4C1B4",
+      "material_surfaces": 1,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Plastic gallon bottle",
+      "placed_max_xyz_m": [
+        7.56979608535767,
+        0.274492740631104,
+        0.0631756335496902
+      ],
+      "placed_min_xyz_m": [
+        7.40351581573486,
+        0.0,
+        -0.0631756335496902
+      ],
+      "sha256": "1be99f87a6cb9e32917920a5ba4446e6ae83ef69433275b2eda95e8f887108a3",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.166280388832092,
+        0.274492740631104,
+        0.12635126709938
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 13728
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 20,
+      "bounds_xyz_m": [
+        0.81834077835083,
+        0.576923251152039,
+        0.564000010490417
+      ],
+      "display_scale": 1.0,
+      "id": "portable_generator",
+      "material_surfaces": 5,
+      "max_texture_px": 1024,
+      "mesh_instances": 4,
+      "name": "Portable Generator",
+      "placed_max_xyz_m": [
+        10.3881368637085,
+        0.576923251152039,
+        0.282000005245209
+      ],
+      "placed_min_xyz_m": [
+        9.56979656219482,
+        0.0,
+        -0.282000005245209
+      ],
+      "sha256": "d5afe27834f824dfe753391713c45be03479e8100831f320796030531f61b848",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.81834077835083,
+        0.576923251152039,
+        0.564000010490417
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 26419
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 36,
+      "bounds_xyz_m": [
+        2.00000047683716,
+        0.787500023841858,
+        0.947213530540466
+      ],
+      "display_scale": 1.0,
+      "id": "metal_office_desk",
+      "material_surfaces": 9,
+      "max_texture_px": 1024,
+      "mesh_instances": 9,
+      "name": "Metal Office Desk",
+      "placed_max_xyz_m": [
+        14.3881378173828,
+        0.787500023841858,
+        0.473606765270233
+      ],
+      "placed_min_xyz_m": [
+        12.3881368637085,
+        0.0,
+        -0.473606765270233
+      ],
+      "sha256": "f07032a5ee89aacceebf10fd9fa192c22775ae81861cfb0bdb1594497179373c",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        2.00000047683716,
+        0.787500023841858,
+        0.947213530540466
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 6898
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 4,
+      "bounds_xyz_m": [
+        0.915416657924652,
+        1.89999997615814,
+        0.600000023841858
+      ],
+      "display_scale": 1.0,
+      "id": "worn_metal_rack",
+      "material_surfaces": 1,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Worn Metal Rack",
+      "placed_max_xyz_m": [
+        17.3035526275635,
+        1.89999997615814,
+        0.300000011920929
+      ],
+      "placed_min_xyz_m": [
+        16.3881359100342,
+        0.0,
+        -0.300000011920929
+      ],
+      "sha256": "e757448bd448460ecb6c7218e7857c8d071f271e3cdc2bd013ca63d824c0c308",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.915416657924652,
+        1.89999997615814,
+        0.600000023841858
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 6372
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 8,
+      "bounds_xyz_m": [
+        5.10000133514404,
+        1.85072457790375,
+        0.30008590221405
+      ],
+      "display_scale": 1.0,
+      "id": "rollershutter_window_01",
+      "material_surfaces": 2,
+      "max_texture_px": 1024,
+      "mesh_instances": 2,
+      "name": "Rollershutter Window 01",
+      "placed_max_xyz_m": [
+        24.4035549163818,
+        1.85072457790375,
+        0.150042951107025
+      ],
+      "placed_min_xyz_m": [
+        19.3035526275635,
+        0.0,
+        -0.150042951107025
+      ],
+      "sha256": "fc80494f223d65c4c62ff3b163f8e51dd8d4d769ae1ad183383c0b6139495f42",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        5.10000133514404,
+        1.85072457790375,
+        0.30008590221405
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 1104
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 9,
+      "bounds_xyz_m": [
+        0.273460805416107,
+        0.429906606674194,
+        0.140378445386887
+      ],
+      "display_scale": 1.0,
+      "id": "industrial_wall_lamp",
+      "material_surfaces": 2,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Industrial Wall Lamp",
+      "placed_max_xyz_m": [
+        26.6770153045654,
+        0.429906606674194,
+        0.0701892226934433
+      ],
+      "placed_min_xyz_m": [
+        26.4035549163818,
+        0.0,
+        -0.0701892226934433
+      ],
+      "sha256": "5a2c0d8bdb52fe168727f4200818ac0c2adbded32f0b9dc09cfe224249f9e266",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.273460805416107,
+        0.429906606674194,
+        0.140378445386887
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 4446
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 4,
+      "bounds_xyz_m": [
+        1.27342534065247,
+        0.964644730091095,
+        0.753630638122559
+      ],
+      "display_scale": 1.0,
+      "id": "tool_cart",
+      "material_surfaces": 1,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Tool Cart",
+      "placed_max_xyz_m": [
+        29.9504413604736,
+        0.964644730091095,
+        0.376815319061279
+      ],
+      "placed_min_xyz_m": [
+        28.6770172119141,
+        0.0,
+        -0.376815319061279
+      ],
+      "sha256": "ba4290f62b37dc08d4f99da2b3c78d8cb584bd229e8805ce586ed3f3b5303759",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        1.27342534065247,
+        0.964644730091095,
+        0.753630638122559
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 29394
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 32,
+      "bounds_xyz_m": [
+        1.40280163288116,
+        1.95463967323303,
+        0.307595610618591
+      ],
+      "display_scale": 1.0,
+      "id": "modular_industrial_pipes_01",
+      "material_surfaces": 8,
+      "max_texture_px": 1024,
+      "mesh_instances": 8,
+      "name": "Modular Industrial Pipes 01",
+      "placed_max_xyz_m": [
+        33.3532409667969,
+        1.95463967323303,
+        0.153797805309296
+      ],
+      "placed_min_xyz_m": [
+        31.9504413604736,
+        0.0,
+        -0.153797805309296
+      ],
+      "sha256": "455d3a0fe95b7900a08cbebb23cfb2c341672fcb67ae7355d776e53cfa3d0688",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        1.40280163288116,
+        1.95463967323303,
+        0.307595610618591
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 12340
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 4,
+      "bounds_xyz_m": [
+        0.520000219345093,
+        1.12033343315125,
+        0.431999981403351
+      ],
+      "display_scale": 1.0,
+      "id": "utility_box_01",
+      "material_surfaces": 1,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Utility Box 01",
+      "placed_max_xyz_m": [
+        35.8732414245605,
+        1.12033343315125,
+        0.215999990701675
+      ],
+      "placed_min_xyz_m": [
+        35.3532447814941,
+        0.0,
+        -0.215999990701675
+      ],
+      "sha256": "5b9f8c45f2640c9dd831dc3450529e45b24c987208ddcf73010fe717ce8c454e",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.520000219345093,
+        1.12033343315125,
+        0.431999981403351
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 4404
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 10,
+      "bounds_xyz_m": [
+        0.219999998807907,
+        0.801637172698975,
+        0.219999998807907
+      ],
+      "display_scale": 1.0,
+      "id": "vintage_oil_lamp",
+      "material_surfaces": 3,
+      "max_texture_px": 1024,
+      "mesh_instances": 3,
+      "name": "Vintage Oil Lamp",
+      "placed_max_xyz_m": [
+        38.0932426452637,
+        0.801637172698975,
+        0.109999999403954
+      ],
+      "placed_min_xyz_m": [
+        37.8732414245605,
+        0.0,
+        -0.109999999403954
+      ],
+      "sha256": "ae570b98ea30b0337f62d8e7f551c03a05de00b238f3fac8f1ca5a1f1dbd1add",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.219999998807907,
+        0.801637172698975,
+        0.219999998807907
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 7208
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 6,
+      "bounds_xyz_m": [
+        0.549606502056122,
+        1.3553501367569,
+        0.549606442451477
+      ],
+      "display_scale": 1.0,
+      "id": "hanging_industrial_lamp",
+      "material_surfaces": 2,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Hanging Industrial Lamp",
+      "placed_max_xyz_m": [
+        40.6428489685059,
+        1.3553501367569,
+        0.274803221225739
+      ],
+      "placed_min_xyz_m": [
+        40.0932426452637,
+        0.0,
+        -0.274803221225739
+      ],
+      "sha256": "97e31aac7c350bc40294e78f39f66d5aa998ac2703be1d09b5dab9ae7027876f",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.549606502056122,
+        1.3553501367569,
+        0.549606442451477
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 9530
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 196,
+      "bounds_xyz_m": [
+        2.0766327381134,
+        0.757252037525177,
+        0.214504152536392
+      ],
+      "display_scale": 1.0,
+      "id": "modular_electric_cables",
+      "material_surfaces": 49,
+      "max_texture_px": 1024,
+      "mesh_instances": 49,
+      "name": "Modular Electric Cables",
+      "placed_max_xyz_m": [
+        44.719482421875,
+        0.757252037525177,
+        0.107252076268196
+      ],
+      "placed_min_xyz_m": [
+        42.6428489685059,
+        0.0,
+        -0.107252076268196
+      ],
+      "sha256": "f9292a9eff5bea32dde06356633da84615c508c9c0ee0246fc96c301cfd71fe8",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        2.0766327381134,
+        0.757252037525177,
+        0.214504152536392
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 42078
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 8,
+      "bounds_xyz_m": [
+        0.240395575761795,
+        0.0659702345728874,
+        0.10662542283535
+      ],
+      "display_scale": 1.0,
+      "id": "CheeseBox_01",
+      "material_surfaces": 2,
+      "max_texture_px": 1024,
+      "mesh_instances": 2,
+      "name": "CheeseBox_01",
+      "placed_max_xyz_m": [
+        46.9598808288574,
+        0.0659702345728874,
+        0.053312711417675
+      ],
+      "placed_min_xyz_m": [
+        46.719482421875,
+        0.0,
+        -0.053312711417675
+      ],
+      "sha256": "2d6fe3d6034f41fb724c6d4ef3016e0c9a8c6fc6d250aea1e2ce2e1317b32d45",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.240395575761795,
+        0.0659702345728874,
+        0.10662542283535
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 884
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 32,
+      "bounds_xyz_m": [
+        0.21597421169281,
+        0.278637498617172,
+        0.202642261981964
+      ],
+      "display_scale": 1.0,
+      "id": "retro_multimeter",
+      "material_surfaces": 8,
+      "max_texture_px": 1024,
+      "mesh_instances": 7,
+      "name": "Retro Multimeter",
+      "placed_max_xyz_m": [
+        49.175853729248,
+        0.278637528419495,
+        0.101321145892143
+      ],
+      "placed_min_xyz_m": [
+        48.9598770141602,
+        0.0,
+        -0.101321130990982
+      ],
+      "sha256": "47b51486a9fc1b5dab3449b3541e6bcbc3ae866e72372fcd8b67f3f45e803a97",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.21597421169281,
+        0.278637498617172,
+        0.202642261981964
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 8948
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 32,
+      "bounds_xyz_m": [
+        1.60818290710449,
+        0.567905128002167,
+        0.239175513386726
+      ],
+      "display_scale": 1.0,
+      "id": "vintage_suitcase",
+      "material_surfaces": 8,
+      "max_texture_px": 1024,
+      "mesh_instances": 8,
+      "name": "Vintage Suitcase",
+      "placed_max_xyz_m": [
+        52.7840309143066,
+        0.567905068397522,
+        0.119587764143944
+      ],
+      "placed_min_xyz_m": [
+        51.1758499145508,
+        1.40513378710239e-10,
+        -0.119587749242783
+      ],
+      "sha256": "5d040fdb26c5d97d5d60518ef4875cc72effcabe0a5f68f50e8970013e57a589",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        1.60818290710449,
+        0.567905128002167,
+        0.239175513386726
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 16474
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 56,
+      "bounds_xyz_m": [
+        0.618180334568024,
+        0.434392780065536,
+        0.417874068021774
+      ],
+      "display_scale": 1.0,
+      "id": "vintage_radio_transceiver",
+      "material_surfaces": 14,
+      "max_texture_px": 1024,
+      "mesh_instances": 14,
+      "name": "Vintage Radio Transceiver",
+      "placed_max_xyz_m": [
+        55.4022178649902,
+        0.434392780065536,
+        0.208937048912048
+      ],
+      "placed_min_xyz_m": [
+        54.7840347290039,
+        0.0,
+        -0.208937048912048
+      ],
+      "sha256": "556b668305968576b00d9f809070cb6b193b62d30c39e46b8c05cc34911757c3",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.618180334568024,
+        0.434392780065536,
+        0.417874068021774
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 42350
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 1052,
+      "bounds_xyz_m": [
+        53.3299980163574,
+        29.0,
+        5.35624980926514
+      ],
+      "display_scale": 1.0,
+      "id": "modular_factory_facade",
+      "material_surfaces": 263,
+      "max_texture_px": 1024,
+      "mesh_instances": 192,
+      "name": "Modular Factory Facade",
+      "placed_max_xyz_m": [
+        110.732215881348,
+        29.0,
+        2.67812514305115
+      ],
+      "placed_min_xyz_m": [
+        57.4022178649902,
+        -5.55111512312578e-17,
+        -2.67812466621399
+      ],
+      "sha256": "41ff58b722f9cb3e9db8bcacae3163946603ae99a1d42bb6f9045d7c4ec0f179",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        53.3299980163574,
+        29.0,
+        5.35624980926514
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 175014
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 772,
+      "bounds_xyz_m": [
+        51.5299987792969,
+        17.0,
+        6.66499996185303
+      ],
+      "display_scale": 1.0,
+      "id": "modular_urban_apartments_facade",
+      "material_surfaces": 193,
+      "max_texture_px": 1024,
+      "mesh_instances": 147,
+      "name": "Modular Urban Apartments Facade",
+      "placed_max_xyz_m": [
+        164.26220703125,
+        17.0,
+        3.33249974250793
+      ],
+      "placed_min_xyz_m": [
+        112.732208251953,
+        -1.02322691759063e-16,
+        -3.33250021934509
+      ],
+      "sha256": "1a5a17dffd27fb9e1236dea7e51c4e0393a9d88ed0885a0621e67a37f80b27eb",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        51.5299987792969,
+        17.0,
+        6.66499996185303
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 270045
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 28,
+      "bounds_xyz_m": [
+        6.66120100021362,
+        9.75655078887939,
+        1.42076480388641
+      ],
+      "display_scale": 1.0,
+      "id": "modular_fire_escape",
+      "material_surfaces": 7,
+      "max_texture_px": 1024,
+      "mesh_instances": 7,
+      "name": "Modular Fire Escape",
+      "placed_max_xyz_m": [
+        172.923400878906,
+        9.75655078887939,
+        0.710382342338562
+      ],
+      "placed_min_xyz_m": [
+        166.26220703125,
+        5.96046447753906e-08,
+        -0.710382461547852
+      ],
+      "sha256": "3a28e24cf2b6fc32c86f4fd378a372f9c3babfb9c2206036c6276d5bb47df2fd",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        6.66120100021362,
+        9.75655078887939,
+        1.42076480388641
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 11322
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 20,
+      "bounds_xyz_m": [
+        1.78896296024323,
+        1.41111302375793,
+        4.38025426864624
+      ],
+      "display_scale": 1.0,
+      "id": "covered_car",
+      "material_surfaces": 5,
+      "max_texture_px": 1024,
+      "mesh_instances": 5,
+      "name": "Covered Car",
+      "placed_max_xyz_m": [
+        176.712371826172,
+        1.41111302375793,
+        2.19012713432312
+      ],
+      "placed_min_xyz_m": [
+        174.923416137695,
+        0.0,
+        -2.19012713432312
+      ],
+      "sha256": "80b210b08673833a8085812b9ee71286213b2af92654886e5a1a368977265aa7",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        1.78896296024323,
+        1.41111302375793,
+        4.38025426864624
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 12592
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 4,
+      "bounds_xyz_m": [
+        1.60334873199463,
+        1.37738442420959,
+        1.1027455329895
+      ],
+      "display_scale": 1.0,
+      "id": "industrial_storage_cart",
+      "material_surfaces": 1,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Industrial Storage Cart",
+      "placed_max_xyz_m": [
+        180.315734863281,
+        1.37738442420959,
+        0.551372766494751
+      ],
+      "placed_min_xyz_m": [
+        178.712371826172,
+        0.0,
+        -0.551372766494751
+      ],
+      "sha256": "f420b66b2e56513542b9598f038eb5f5ce120746735997807e58552049884043",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        1.60334873199463,
+        1.37738442420959,
+        1.1027455329895
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 18902
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 4,
+      "bounds_xyz_m": [
+        0.920000195503235,
+        1.12033343315125,
+        0.431999981403351
+      ],
+      "display_scale": 1.0,
+      "id": "utility_box_02",
+      "material_surfaces": 1,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Utility Box 02",
+      "placed_max_xyz_m": [
+        183.235733032227,
+        1.12033343315125,
+        0.215999990701675
+      ],
+      "placed_min_xyz_m": [
+        182.315719604492,
+        0.0,
+        -0.215999990701675
+      ],
+      "sha256": "d3f87ce0852709498602f6a096be99a9e13f0ac2619f99edcebad9e89f9faf00",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.920000195503235,
+        1.12033343315125,
+        0.431999981403351
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 6268
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 4,
+      "bounds_xyz_m": [
+        0.350329875946045,
+        0.455159962177277,
+        0.171743899583817
+      ],
+      "display_scale": 1.0,
+      "id": "metal_jerrycan",
+      "material_surfaces": 1,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Metal Jerrycan",
+      "placed_max_xyz_m": [
+        185.586044311523,
+        0.455159962177277,
+        0.0858719497919083
+      ],
+      "placed_min_xyz_m": [
+        185.235717773438,
+        0.0,
+        -0.0858719497919083
+      ],
+      "sha256": "7ae6f2aa0b7f35e38baa89c1c243312848391a9d1c0e67acf02aa7dac32599ff",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.350329875946045,
+        0.455159962177277,
+        0.171743899583817
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 20022
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 55,
+      "bounds_xyz_m": [
+        1.21018123626709,
+        0.912842273712158,
+        0.389434576034546
+      ],
+      "display_scale": 1.0,
+      "id": "industrial_caged_sconce",
+      "material_surfaces": 11,
+      "max_texture_px": 1024,
+      "mesh_instances": 11,
+      "name": "Industrial Caged Sconce",
+      "placed_max_xyz_m": [
+        188.796234130859,
+        0.912842273712158,
+        0.194717288017273
+      ],
+      "placed_min_xyz_m": [
+        187.586059570312,
+        0.0,
+        -0.194717288017273
+      ],
+      "sha256": "a2fa6163a5eab0e3f00815a39d0be5f75985c899ca2ed60420e8d77f9c5e086b",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        1.21018123626709,
+        0.912842273712158,
+        0.389434576034546
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 26576
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 8,
+      "bounds_xyz_m": [
+        0.529100954532623,
+        0.463954538106918,
+        1.16632580757141
+      ],
+      "display_scale": 1.0,
+      "id": "wooden_crate_02",
+      "material_surfaces": 2,
+      "max_texture_px": 1024,
+      "mesh_instances": 2,
+      "name": "Wooden Crate 02",
+      "placed_max_xyz_m": [
+        191.325347900391,
+        0.463954567909241,
+        0.583162903785706
+      ],
+      "placed_min_xyz_m": [
+        190.796234130859,
+        0.0,
+        -0.583162903785706
+      ],
+      "sha256": "e90985d317664668988cb95ce707784c94ab0ccc6d13c980ca789fa69a5cf7b6",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.529100954532623,
+        0.463954538106918,
+        1.16632580757141
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 5176
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 12,
+      "bounds_xyz_m": [
+        1.05948615074158,
+        0.340985298156738,
+        1.29915285110474
+      ],
+      "display_scale": 1.0,
+      "id": "dry_branches_medium_01",
+      "material_surfaces": 3,
+      "max_texture_px": 1024,
+      "mesh_instances": 3,
+      "name": "Dry Branches Medium 01",
+      "placed_max_xyz_m": [
+        194.384826660156,
+        0.340985298156738,
+        0.649576425552368
+      ],
+      "placed_min_xyz_m": [
+        193.325347900391,
+        0.0,
+        -0.649576425552368
+      ],
+      "sha256": "23f328ded9be1e151ccd7994b303c70221551544c4857a71474c1c01a14b8a22",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        1.05948615074158,
+        0.340985298156738,
+        1.29915285110474
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 16803
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 16,
+      "bounds_xyz_m": [
+        0.523763418197632,
+        0.237574577331543,
+        0.113556563854218
+      ],
+      "display_scale": 1.0,
+      "id": "long_life_food",
+      "material_surfaces": 4,
+      "max_texture_px": 1024,
+      "mesh_instances": 4,
+      "name": "Long Life Food",
+      "placed_max_xyz_m": [
+        196.908599853516,
+        0.237574577331543,
+        0.0567782819271088
+      ],
+      "placed_min_xyz_m": [
+        196.384826660156,
+        0.0,
+        -0.0567782819271088
+      ],
+      "sha256": "c96276210b99df049253fdb4541215439eff7e5e1fb960a0f20fe68f6bc12b07",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.523763418197632,
+        0.237574577331543,
+        0.113556563854218
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 4712
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 4,
+      "bounds_xyz_m": [
+        0.124532923102379,
+        0.151377782225609,
+        0.124675720930099
+      ],
+      "display_scale": 1.0,
+      "id": "can_rusted",
+      "material_surfaces": 1,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Can Rusted",
+      "placed_max_xyz_m": [
+        199.033126831055,
+        0.151377782225609,
+        0.0623378604650497
+      ],
+      "placed_min_xyz_m": [
+        198.908599853516,
+        0.0,
+        -0.0623378604650497
+      ],
+      "sha256": "0014435958bacf2744a4a8e1d6aa180fbd4411533db59e5f80bc7c13bbd235c2",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.124532923102379,
+        0.151377782225609,
+        0.124675720930099
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 3520
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 8,
+      "bounds_xyz_m": [
+        0.366970837116241,
+        0.549862384796143,
+        0.342221200466156
+      ],
+      "display_scale": 1.0,
+      "id": "wooden_bucket_01",
+      "material_surfaces": 2,
+      "max_texture_px": 1024,
+      "mesh_instances": 2,
+      "name": "Wooden Bucket 01",
+      "placed_max_xyz_m": [
+        201.400085449219,
+        0.549862384796143,
+        0.171110600233078
+      ],
+      "placed_min_xyz_m": [
+        201.033111572266,
+        0.0,
+        -0.171110600233078
+      ],
+      "sha256": "f5338d760391b1f6183f09cbb3dfcb0d6b5d954d9a1d388e7debabce46fd999d",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.366970837116241,
+        0.549862384796143,
+        0.342221200466156
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 5116
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 4,
+      "bounds_xyz_m": [
+        0.140566289424896,
+        0.320414751768112,
+        0.109295465052128
+      ],
+      "display_scale": 1.0,
+      "id": "plastic_thermos",
+      "material_surfaces": 1,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Plastic Thermos",
+      "placed_max_xyz_m": [
+        203.540649414062,
+        0.320414751768112,
+        0.0546477325260639
+      ],
+      "placed_min_xyz_m": [
+        203.400085449219,
+        0.0,
+        -0.0546477325260639
+      ],
+      "sha256": "0b97530ae3e0ba3f5eddabd065fe554fe2634a5b97357c6b1e0f72774c5983d1",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.140566289424896,
+        0.320414751768112,
+        0.109295465052128
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 5514
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 4,
+      "bounds_xyz_m": [
+        0.639389514923096,
+        1.26377105712891,
+        0.662097692489624
+      ],
+      "display_scale": 1.0,
+      "id": "painted_wooden_chair_02",
+      "material_surfaces": 1,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Painted Wooden Chair 02",
+      "placed_max_xyz_m": [
+        206.180038452148,
+        1.26377105712891,
+        0.331048846244812
+      ],
+      "placed_min_xyz_m": [
+        205.540649414062,
+        0.0,
+        -0.331048846244812
+      ],
+      "sha256": "e69f4558d236e0fcc9d31a85ab75117e75d224d21e04836aa438821ccf1fd2c1",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.639389514923096,
+        1.26377105712891,
+        0.662097692489624
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 1246
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 4,
+      "bounds_xyz_m": [
+        0.399748474359512,
+        0.41141477227211,
+        0.350193917751312
+      ],
+      "display_scale": 1.0,
+      "id": "television_02",
+      "material_surfaces": 1,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Television 02",
+      "placed_max_xyz_m": [
+        208.579803466797,
+        0.41141477227211,
+        0.175096958875656
+      ],
+      "placed_min_xyz_m": [
+        208.180053710938,
+        0.0,
+        -0.175096958875656
+      ],
+      "sha256": "8e7d7cb6bbdb5713b7d4ed21ece7c0f9c41912359c2c0f5065b7e77f5bf4cdcf",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.399748474359512,
+        0.41141477227211,
+        0.350193917751312
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 2310
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 8,
+      "bounds_xyz_m": [
+        0.342805504798889,
+        0.501232147216797,
+        0.192562997341156
+      ],
+      "display_scale": 1.0,
+      "id": "vintage_telephone_wall_clock",
+      "material_surfaces": 2,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Vintage Telephone Wall Clock",
+      "placed_max_xyz_m": [
+        210.922592163086,
+        0.501232147216797,
+        0.096281498670578
+      ],
+      "placed_min_xyz_m": [
+        210.579788208008,
+        0.0,
+        -0.096281498670578
+      ],
+      "sha256": "9fc4dae50897d030a7410f7b3f57df032be15d4535ece7492829ac3d99d4729c",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.342805504798889,
+        0.501232147216797,
+        0.192562997341156
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 15864
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 8,
+      "bounds_xyz_m": [
+        0.201729327440262,
+        0.892610669136047,
+        0.613872587680817
+      ],
+      "display_scale": 1.0,
+      "id": "desk_lamp_arm_01",
+      "material_surfaces": 2,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Desk Lamp Arm 01",
+      "placed_max_xyz_m": [
+        213.124328613281,
+        0.892610669136047,
+        0.306936293840408
+      ],
+      "placed_min_xyz_m": [
+        212.922607421875,
+        0.0,
+        -0.306936293840408
+      ],
+      "sha256": "2ac8389afc1519449a9cfdf7efd9fa36780a2177bb47ab58f7a7dda7d247dc8c",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.201729327440262,
+        0.892610669136047,
+        0.613872587680817
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 24102
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 4,
+      "bounds_xyz_m": [
+        0.592567384243011,
+        0.855603933334351,
+        0.592567384243011
+      ],
+      "display_scale": 1.0,
+      "id": "barrel_stove",
+      "material_surfaces": 1,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Barrel Stove",
+      "placed_max_xyz_m": [
+        215.716888427734,
+        0.855603933334351,
+        0.296283692121506
+      ],
+      "placed_min_xyz_m": [
+        215.124328613281,
+        0.0,
+        -0.296283692121506
+      ],
+      "sha256": "33006d0166cda06b377b749553571220c9dcbb6f89d42d123d74d0308cf4df32",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.592567384243011,
+        0.855603933334351,
+        0.592567384243011
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 9216
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 4,
+      "bounds_xyz_m": [
+        0.593252897262573,
+        1.40251278877258,
+        0.692527115345001
+      ],
+      "display_scale": 1.0,
+      "id": "hand_truck",
+      "material_surfaces": 1,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Hand Truck",
+      "placed_max_xyz_m": [
+        218.310150146484,
+        1.40251278877258,
+        0.346263557672501
+      ],
+      "placed_min_xyz_m": [
+        217.716888427734,
+        0.0,
+        -0.346263557672501
+      ],
+      "sha256": "303029ba829f2975ebed80f6f36e38d57cec87379e7214fcfb7d8e6e921c8e58",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.593252897262573,
+        1.40251278877258,
+        0.692527115345001
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 13220
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 160,
+      "bounds_xyz_m": [
+        0.551297426223755,
+        0.237418189644814,
+        0.163062334060669
+      ],
+      "display_scale": 1.0,
+      "id": "book_encyclopedia_set_01",
+      "material_surfaces": 40,
+      "max_texture_px": 1024,
+      "mesh_instances": 20,
+      "name": "Book Encyclopedia Set 01",
+      "placed_max_xyz_m": [
+        220.861450195312,
+        0.237418189644814,
+        0.0815311670303345
+      ],
+      "placed_min_xyz_m": [
+        220.310150146484,
+        0.0,
+        -0.0815311670303345
+      ],
+      "sha256": "89eb80fffd619ebbe5043d632bd8cf25b2d68a3614aee2f356e850c69ae498ba",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.551297426223755,
+        0.237418189644814,
+        0.163062334060669
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 67306
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 24,
+      "bounds_xyz_m": [
+        1.3268529176712,
+        0.830081641674042,
+        0.57527756690979
+      ],
+      "display_scale": 1.0,
+      "id": "WoodenTable_03",
+      "material_surfaces": 6,
+      "max_texture_px": 1024,
+      "mesh_instances": 6,
+      "name": "Wooden Table 03",
+      "placed_max_xyz_m": [
+        224.188293457031,
+        0.830081641674042,
+        0.287638783454895
+      ],
+      "placed_min_xyz_m": [
+        222.861450195312,
+        0.0,
+        -0.287638783454895
+      ],
+      "sha256": "d7e7fc5f8941a45c5135cdad7b449ef47447dafe093a1fa6ad4f0d1c5d5046b1",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        1.3268529176712,
+        0.830081641674042,
+        0.57527756690979
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 2298
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 4,
+      "bounds_xyz_m": [
+        1.97255516052246,
+        1.12734651565552,
+        0.85477614402771
+      ],
+      "display_scale": 1.0,
+      "id": "vintage_day_bed",
+      "material_surfaces": 1,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Vintage Day Bed",
+      "placed_max_xyz_m": [
+        228.160858154297,
+        1.12734651565552,
+        0.427388072013855
+      ],
+      "placed_min_xyz_m": [
+        226.188293457031,
+        0.0,
+        -0.427388072013855
+      ],
+      "sha256": "fb255992b6e651de9709b17c083a14b405e99cbc26774b31bf252e38cf9287fb",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        1.97255516052246,
+        1.12734651565552,
+        0.85477614402771
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 2715
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 4,
+      "bounds_xyz_m": [
+        1.16494357585907,
+        0.88929146528244,
+        0.496543109416962
+      ],
+      "display_scale": 1.0,
+      "id": "painted_wooden_bench",
+      "material_surfaces": 1,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Painted Wooden Bench",
+      "placed_max_xyz_m": [
+        231.325805664062,
+        0.88929146528244,
+        0.248271554708481
+      ],
+      "placed_min_xyz_m": [
+        230.160858154297,
+        0.0,
+        -0.248271554708481
+      ],
+      "sha256": "2289ab82f3fe3045bf18f7b9541743d2c65b9f071cb34bbe424d2bc998f3e507",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        1.16494357585907,
+        0.88929146528244,
+        0.496543109416962
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 630
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 8,
+      "bounds_xyz_m": [
+        2.24097585678101,
+        0.745986938476562,
+        3.02232956886292
+      ],
+      "display_scale": 1.0,
+      "id": "wooden_picnic_table",
+      "material_surfaces": 2,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Wooden Picnic Table",
+      "placed_max_xyz_m": [
+        235.566772460938,
+        0.745986938476562,
+        1.51116478443146
+      ],
+      "placed_min_xyz_m": [
+        233.325805664062,
+        0.0,
+        -1.51116478443146
+      ],
+      "sha256": "6b0dd9916fd87dba2e5baad06e20c0badf68bc68a5761a13854fa9a215c6bd50",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        2.24097585678101,
+        0.745986938476562,
+        3.02232956886292
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 10210
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 4,
+      "bounds_xyz_m": [
+        0.90465784072876,
+        1.20148384571075,
+        2.0017261505127
+      ],
+      "display_scale": 1.0,
+      "id": "old_bed_frame",
+      "material_surfaces": 1,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Old Bed Frame",
+      "placed_max_xyz_m": [
+        238.471435546875,
+        1.20148384571075,
+        1.00086307525635
+      ],
+      "placed_min_xyz_m": [
+        237.566787719727,
+        0.0,
+        -1.00086307525635
+      ],
+      "sha256": "661055e76d292ae5ec812f05077a6870414527c2d63947574ea8fc739e16de08",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.90465784072876,
+        1.20148384571075,
+        2.0017261505127
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 49990
+    },
+    {
+      "blend_shapes": 175,
+      "bound_texture_slots": 5,
+      "bounds_xyz_m": [
+        0.35602006316185,
+        1.76592469215393,
+        1.21724116802216
+      ],
+      "display_scale": 100.0,
+      "id": "RB-female-adult-04",
+      "material_surfaces": 3,
+      "max_texture_px": 2048,
+      "mesh_instances": 1,
+      "name": "Rocketbox Female Adult 04",
+      "placed_max_xyz_m": [
+        240.827453613281,
+        1.76592600345612,
+        0.608620643615723
+      ],
+      "placed_min_xyz_m": [
+        240.471435546875,
+        1.39628536999226e-06,
+        -0.608620643615723
+      ],
+      "sha256": "858eb5c32f7f885a5f139612a7f5ae22cd85acdc66e798a8d27b0fd9920bfaf8",
+      "skeleton_bones": 81,
+      "skinned_meshes": 1,
+      "source_bounds_xyz_m": [
+        0.00356020056642592,
+        0.0176592469215393,
+        0.0121724121272564
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 9284
+    },
+    {
+      "blend_shapes": 175,
+      "bound_texture_slots": 5,
+      "bounds_xyz_m": [
+        0.367901653051376,
+        1.81243419647217,
+        1.34822869300842
+      ],
+      "display_scale": 100.0,
+      "id": "RB-male-adult-05",
+      "material_surfaces": 3,
+      "max_texture_px": 2048,
+      "mesh_instances": 1,
+      "name": "Rocketbox Male Adult 05",
+      "placed_max_xyz_m": [
+        243.195358276367,
+        1.81243419647217,
+        0.674114346504211
+      ],
+      "placed_min_xyz_m": [
+        242.827453613281,
+        -2.93832272291183e-06,
+        -0.674114346504211
+      ],
+      "sha256": "b25bbbb4e211003e3153ca090d4539cc50cbacd1abfa3154a6ebef26fe447506",
+      "skeleton_bones": 80,
+      "skinned_meshes": 1,
+      "source_bounds_xyz_m": [
+        0.00367901660501957,
+        0.0181243419647217,
+        0.0134822875261307
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 7836
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 100,
+      "bounds_xyz_m": [
+        20.4884796142578,
+        9.60376167297363,
+        30.2000007629395
+      ],
+      "display_scale": 1.0,
+      "id": "tevy-abandoned-warehouse-v2",
+      "material_surfaces": 35,
+      "max_texture_px": 512,
+      "mesh_instances": 8,
+      "name": "Abandoned Warehouse Interior",
+      "placed_max_xyz_m": [
+        265.683837890625,
+        9.60376167297363,
+        15.1000003814697
+      ],
+      "placed_min_xyz_m": [
+        245.195343017578,
+        0.0,
+        -15.1000003814697
+      ],
+      "sha256": "b8c1a19901fda0849bb4890cf7c9964d83bbb02848b7e945946055d10412a20a",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        20.4884796142578,
+        9.60376167297363,
+        30.2000007629395
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 24778
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 104,
+      "bounds_xyz_m": [
+        42.1999969482422,
+        10.6298904418945,
+        29.6521244049072
+      ],
+      "display_scale": 1.0,
+      "id": "tevy-warehouse-v2",
+      "material_surfaces": 50,
+      "max_texture_px": 1024,
+      "mesh_instances": 13,
+      "name": "Steel Warehouse",
+      "placed_max_xyz_m": [
+        309.883850097656,
+        10.6298894882202,
+        14.8260622024536
+      ],
+      "placed_min_xyz_m": [
+        267.683837890625,
+        0.0,
+        -14.8260622024536
+      ],
+      "sha256": "d3618f5a95f59dcd1242e2e9841e35050ccb6b838e981a54652c92f6d228060d",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        42.1999969482422,
+        10.6298904418945,
+        29.6521244049072
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 25130
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 44,
+      "bounds_xyz_m": [
+        3.30965328216553,
+        4.18010568618774,
+        16.5
+      ],
+      "display_scale": 1.0,
+      "id": "tevy-covered-freight-wagon-v1",
+      "material_surfaces": 11,
+      "max_texture_px": 2048,
+      "mesh_instances": 11,
+      "name": "Covered Freight Wagon",
+      "placed_max_xyz_m": [
+        315.193481445312,
+        4.18010520935059,
+        8.25
+      ],
+      "placed_min_xyz_m": [
+        311.883850097656,
+        0.0,
+        -8.25
+      ],
+      "sha256": "6e8632a48f4f5fd05e69659c68cb7172d0e2603d64485c3d7dea67045a877de8",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        3.30965328216553,
+        4.18010568618774,
+        16.5
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 42980
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 44,
+      "bounds_xyz_m": [
+        3.3791196346283,
+        4.66016864776611,
+        19.9000015258789
+      ],
+      "display_scale": 1.0,
+      "id": "tevy-diesel-locomotive-v1",
+      "material_surfaces": 19,
+      "max_texture_px": 2048,
+      "mesh_instances": 14,
+      "name": "Diesel Locomotive",
+      "placed_max_xyz_m": [
+        320.572601318359,
+        4.66016864776611,
+        9.95000076293945
+      ],
+      "placed_min_xyz_m": [
+        317.193511962891,
+        0.0,
+        -9.95000076293945
+      ],
+      "sha256": "015f7fa458832e26e9ed395abdf97c4194756c6e2620ef424709a898911005ac",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        3.3791196346283,
+        4.66016864776611,
+        19.9000015258789
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 61808
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 28,
+      "bounds_xyz_m": [
+        3.06967401504517,
+        4.9797887802124,
+        12.7000007629395
+      ],
+      "display_scale": 1.0,
+      "id": "tevy-rail-tank-wagon-v1",
+      "material_surfaces": 7,
+      "max_texture_px": 2048,
+      "mesh_instances": 7,
+      "name": "Rail Tank Wagon",
+      "placed_max_xyz_m": [
+        325.642303466797,
+        4.9797887802124,
+        6.35000038146973
+      ],
+      "placed_min_xyz_m": [
+        322.572601318359,
+        0.0,
+        -6.35000038146973
+      ],
+      "sha256": "1eca3ccf6a40cca5929c13fd45192ae6bf5996857f0dd166c54fd17394c0c0d7",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        3.06967401504517,
+        4.9797887802124,
+        12.7000007629395
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 32616
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 12,
+      "bounds_xyz_m": [
+        2.24566602706909,
+        1.83577263355255,
+        5.65927839279175
+      ],
+      "display_scale": 1.0,
+      "id": "tevy-wrecked-pickup-v1",
+      "material_surfaces": 19,
+      "max_texture_px": 2048,
+      "mesh_instances": 7,
+      "name": "Rusted Pickup Wreck",
+      "placed_max_xyz_m": [
+        329.887939453125,
+        1.83577251434326,
+        2.82963919639587
+      ],
+      "placed_min_xyz_m": [
+        327.642272949219,
+        0.0,
+        -2.82963919639587
+      ],
+      "sha256": "5e7e010f42e478da45d4a3999af76b12ac60a03c4a7a9f019a945138959f0d42",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        2.24566602706909,
+        1.83577263355255,
+        5.65927839279175
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 28352
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 28,
+      "bounds_xyz_m": [
+        3.01163148880005,
+        1.73760437965393,
+        4.67337608337402
+      ],
+      "display_scale": 1.0,
+      "id": "tevy-wrecked-sedan-v1",
+      "material_surfaces": 8,
+      "max_texture_px": 2048,
+      "mesh_instances": 8,
+      "name": "Burnt-Out Sedan",
+      "placed_max_xyz_m": [
+        334.899566650391,
+        1.73760449886322,
+        2.33668804168701
+      ],
+      "placed_min_xyz_m": [
+        331.887969970703,
+        0.0,
+        -2.33668804168701
+      ],
+      "sha256": "30b9e4d0ec19fe37228b564eacece4678fcba268d84964d4dfe8bf955276b8de",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        3.01163148880005,
+        1.73760437965393,
+        4.67337608337402
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 37308
+    }
+  ]
+}

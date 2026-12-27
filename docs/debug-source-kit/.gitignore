@@ -1,0 +1,8 @@
+assets/
+.godot/
+*.uid
+.source-cache/
+manifest.json
+
+tevy/node_modules/
+__pycache__/

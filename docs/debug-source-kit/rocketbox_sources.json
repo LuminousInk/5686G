@@ -1,0 +1,39 @@
+{
+  "source": "Microsoft Rocketbox MIT pinned source and existing CodePawl GLB conversion",
+  "assets": [
+    {
+      "id": "RB-female-adult-04",
+      "source_url": "https://huggingface.co/datasets/rxr1/rocketbox-avatars-glb/resolve/main/engine/female-adult-04/female-adult-04.glb",
+      "sha256": "752d8babe37aed75052d4436afa816751de3c4af285fa52f8112c87549c5945e",
+      "bytes": 37436128,
+      "license": "MIT Rocketbox/Microsoft; attribution retained via LICENSES.md",
+      "required_extensions": [],
+      "meshes": 1,
+      "nodes": 83,
+      "skins": 1,
+      "animations": 0,
+      "status": "HASH_VERIFIED",
+      "derived_sha256": "858eb5c32f7f885a5f139612a7f5ae22cd85acdc66e798a8d27b0fd9920bfaf8",
+      "source_sparse_subranges": 384,
+      "name": "Rocketbox Female Adult 04",
+      "display_scale": 100.0
+    },
+    {
+      "id": "RB-male-adult-05",
+      "source_url": "https://huggingface.co/datasets/rxr1/rocketbox-avatars-glb/resolve/main/engine/male-adult-05/male-adult-05.glb",
+      "sha256": "16b4b2bb6d2ef71c2dd326ff424e9a7daaa7a34bcb9de059d356f65d68cac937",
+      "bytes": 37857936,
+      "license": "MIT Rocketbox/Microsoft; attribution retained via LICENSES.md",
+      "required_extensions": [],
+      "meshes": 1,
+      "nodes": 82,
+      "skins": 1,
+      "animations": 0,
+      "status": "HASH_VERIFIED",
+      "derived_sha256": "b25bbbb4e211003e3153ca090d4539cc50cbacd1abfa3154a6ebef26fe447506",
+      "source_sparse_subranges": 346,
+      "name": "Rocketbox Male Adult 05",
+      "display_scale": 100.0
+    }
+  ]
+}
