@@ -124,6 +124,10 @@ func derrick(foot: Vector3) -> Vector3:
 
 
 func streamer(p: Vector3,extent: float) -> void:
+	pennant(rig.layout.root,p,extent)
+
+
+static func pennant(parent: Node3D,p: Vector3,extent: float) -> void:
 	var banner := MeshInstance3D.new()
 	var quad := PlaneMesh.new()
 	quad.orientation = PlaneMesh.FACE_Z
@@ -139,4 +143,4 @@ func streamer(p: Vector3,extent: float) -> void:
 	banner.position = p-Vector3.BACK*quad.size.x*.5-Vector3.UP*quad.size.y*.5
 	banner.visibility_range_end = 395.
 	banner.extra_cull_margin = 1.
-	rig.layout.root.add_child(banner)
+	parent.add_child(banner)
