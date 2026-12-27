@@ -1,0 +1,106 @@
+--- a/src/world/highway.gd
++++ b/src/world/highway.gd
+@@ -6,11 +6,15 @@
+ var half: float
+ var terrain_profile
+ var bins := {}
++var _section_span := NAN
++var _section_cells := {}
+ const BIN := 32.0
+ var asphalt := StandardMaterial3D.new()
+ 
+ 
+ func build(points: Array, width: float, relief = null) -> void:
++	_section_span = NAN
++	_section_cells.clear()
+ 	terrain_profile = relief
+ 	half = width/2
+ 	curve = Curve3D.new()
+@@ -99,46 +103,57 @@
+ 	quad(st,a,b,a-Vector3.UP*.65,b-Vector3.UP*.65,Color("584b41"))
+ 
+ 
++func _index_sections(span: float) -> void:
++	if _section_span == span:
++		return
++	_section_span = span
++	_section_cells.clear()
++	for i in range(samples.size()-1):
++		var section_cell := floori(-samples[i].z/span)
++		if not _section_cells.has(section_cell):
++			_section_cells[section_cell] = []
++		_section_cells[section_cell].append(i)
++
++
+ func section(parent: Node3D, cell: int, span: float) -> void:
+ 	var st := SurfaceTool.new()
+ 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+ 	var faces := PackedVector3Array()
+-	var right := samples[0].direction_to(samples[1]).cross(Vector3.UP).normalized()
++	_index_sections(span)
+ 	var level := .032 if half>6 else .024
+ 	# Paint shares the pavement vertices and therefore the wheel collision surface.
+ 	var cuts := [0.0,.11,.25,2.0,3.61,3.79,5.5,7.11,7.29,8.0] if half>6 else [0.0,.11,.25,2.0,4.11,4.29,5.0]
+-	for i in range(samples.size()-1):
++	for i in _section_cells.get(cell,[]):
+ 		var a := samples[i]
+ 		var b := samples[i+1]
++		var right := samples[0].direction_to(samples[1]).cross(Vector3.UP).normalized() if i==0 else samples[i-1].direction_to(samples[i+1]).cross(Vector3.UP).normalized()
+ 		var next := a.direction_to(samples[mini(i+2,samples.size()-1)]).cross(Vector3.UP).normalized()
+-		if floori(-a.z/span)==cell:
+-			# A single median strip avoids four coincident Jolt edges at chunk seams.
+-			var lift := Vector3.UP*level
+-			var left_a := drape(a-right*.11)+lift
+-			var left_b := drape(b-next*.11)+lift
+-			var right_a := drape(a+right*.11)+lift
+-			var right_b := drape(b+next*.11)+lift
+-			quad(st,left_a,left_b,right_a,right_b,Color("514d49"),faces,true)
+-			for side in [-1,1]:
+-				var u := left_a if side<0 else right_a
+-				var v := left_b if side<0 else right_b
+-				for j in range(2,cuts.size()):
+-					var offset: float = cuts[j]*side
+-					var r := drape(a+right*offset)+Vector3.UP*level
+-					var t := drape(b+next*offset)+Vector3.UP*level
+-					var tint := Color("514d49")
+-					if j==2:
+-						tint = Color("d9a53c")
+-					elif j==cuts.size()-2 or (half>6 and j==5 and i%6<2):
+-						tint = Color("ded4af")
+-					if side<0:
+-						quad(st,r,t,u,v,tint,faces,true)
+-					else:
+-						quad(st,u,v,r,t,tint,faces,true)
+-					u = r
+-					v = t
+-				apron(st,u,v)
+-		right = next
++		# A single median strip avoids four coincident Jolt edges at chunk seams.
++		var lift := Vector3.UP*level
++		var left_a := drape(a-right*.11)+lift
++		var left_b := drape(b-next*.11)+lift
++		var right_a := drape(a+right*.11)+lift
++		var right_b := drape(b+next*.11)+lift
++		quad(st,left_a,left_b,right_a,right_b,Color("514d49"),faces,true)
++		for side in [-1,1]:
++			var u := left_a if side<0 else right_a
++			var v := left_b if side<0 else right_b
++			for j in range(2,cuts.size()):
++				var offset: float = cuts[j]*side
++				var r := drape(a+right*offset)+Vector3.UP*level
++				var t := drape(b+next*offset)+Vector3.UP*level
++				var tint := Color("514d49")
++				if j==2:
++					tint = Color("d9a53c")
++				elif j==cuts.size()-2 or (half>6 and j==5 and i%6<2):
++					tint = Color("ded4af")
++				if side<0:
++					quad(st,r,t,u,v,tint,faces,true)
++				else:
++					quad(st,u,v,r,t,tint,faces,true)
++				u = r
++				v = t
++			apron(st,u,v)
+ 	if faces.is_empty():
+ 		return
+ 	var surface := StaticBody3D.new()
