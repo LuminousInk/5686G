@@ -1,0 +1,10 @@
+{
+  "src/vehicles/vehicle_bay.gd": {
+    "R6": "01b088b044d524fa9ab8053d1241c7bc5109a232eb5f5b5b45891757f95b99a6",
+    "R7": "b76fc115bbfd3640cdba490778341f8b2f6aeb0f4efb6b8527a4714a899be766"
+  },
+  "src/gameplay/touch_controls.gd": {
+    "R6": "fe6c1ad7cbc561498818ed7d89bb959628b8503c5c63dd6368c220b552e3c184",
+    "R7": "4fe3f3770bfb9db55ab1295ea166b9d1524fb0af647f2588b0f5325289b7d6d7"
+  }
+}

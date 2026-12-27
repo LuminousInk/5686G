@@ -1,0 +1,26 @@
+{
+  "incremental_prior_R7_to_final_R7": {
+    "src/gameplay/field_pad.gd": {
+      "before": "32e159e93c7207c578b3aa2f05dbeb432b13f429029bab577525e9b4774db174",
+      "after": "c8011f79c95b201e9277289ac6d366384cb7ea1b7d6f81150458779248650aee"
+    },
+    "src/gameplay/touch_controls.gd": {
+      "before": "4fe3f3770bfb9db55ab1295ea166b9d1524fb0af647f2588b0f5325289b7d6d7",
+      "after": "1d324ed68e9f407976e150179dfbe83cea83ce82c188e832e25a22b71cf4bd31"
+    }
+  },
+  "consolidated_R6_to_final_R7": {
+    "src/gameplay/field_pad.gd": {
+      "before": "32e159e93c7207c578b3aa2f05dbeb432b13f429029bab577525e9b4774db174",
+      "after": "c8011f79c95b201e9277289ac6d366384cb7ea1b7d6f81150458779248650aee"
+    },
+    "src/gameplay/touch_controls.gd": {
+      "before": "fe6c1ad7cbc561498818ed7d89bb959628b8503c5c63dd6368c220b552e3c184",
+      "after": "1d324ed68e9f407976e150179dfbe83cea83ce82c188e832e25a22b71cf4bd31"
+    },
+    "src/vehicles/vehicle_bay.gd": {
+      "before": "01b088b044d524fa9ab8053d1241c7bc5109a232eb5f5b5b45891757f95b99a6",
+      "after": "b76fc115bbfd3640cdba490778341f8b2f6aeb0f4efb6b8527a4714a899be766"
+    }
+  }
+}

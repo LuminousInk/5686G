@@ -1,0 +1,139 @@
+--- a/src/gameplay/field_pad.gd
++++ b/src/gameplay/field_pad.gd
+@@ -52,7 +52,8 @@
+ 	game.looted[id] = true
+ 	junk.append(id)
+ 	restore(junk)
+-	game.notify(items[id].name+"   •   Tab to scrap")
++	var mobile: bool = game.has_node("TouchControls") and game.get_node("TouchControls").enabled
++	game.notify(items[id].name+"   •   "+("Pad > Scrap" if mobile else "Tab to scrap"))
+ 	return true
+ 
+ 
+--- a/src/gameplay/touch_controls.gd
++++ b/src/gameplay/touch_controls.gd
+@@ -23,8 +23,11 @@
+ var map_pointer := Vector2.ZERO
+ var mode := ""
+ var buttons: Array[Dictionary] = []
++var _static_layout_mode := ""
++var _static_layout_size := Vector2.ZERO
+ var fingers: Dictionary = {}
+ var button_style: StyleBoxFlat
++var held_button_style: StyleBoxFlat
+ # Android death Retry only; synthetic density is accepted only by forced headless QA.
+ var retry_test_dpi := 0.0
+ var retry_target_dp := -1.0
+@@ -147,10 +150,17 @@
+ 		add_button(str(entries[i][0]),str(entries[i][1]),Rect2(8.0+(i%cols)*(bw+6.0),s.y-8.0-(rows-int(i/cols))*48.0,bw,44.0))
+ 
+ func layout() -> void:
++	if not is_instance_valid(overlay):
++		_static_layout_mode = ""
++		buttons.clear()
++		return
++	var s := overlay.size
++	var static_mode := mode=="walk" or mode=="drive" or mode=="build"
++	if static_mode and mode==_static_layout_mode and s==_static_layout_size:
++		return
++	_static_layout_mode = ""
+ 	buttons.clear()
+-	if not is_instance_valid(overlay): return
+-	var s := overlay.size
+-	if mode in ["walk","drive","build"]:
++	if static_mode:
+ 		stick_center = Vector2(82.0,s.y-211.0)
+ 		var rows: Array
+ 		match mode:
+@@ -161,6 +171,8 @@
+ 		for i in range(rows.size()):
+ 			add_button(rows[i][0],rows[i][1],Rect2(s.x-8.0-(2-i%2)*(bw+5.0),s.y-110.0-(ceili(float(rows.size())/2.0)-int(i/2))*61.0,bw,56.0))
+ 		# Menu opens Atlas/Save/Load via existing routes; no extra world action.
++		_static_layout_mode = mode
++		_static_layout_size = s
+ 		return
+ 	if mode == "atlas":
+ 		panel_buttons([["zoomin","+"],["zoomout","−"],["travel","Travel"],["close","Close"]])
+@@ -193,7 +205,14 @@
+ 	elif mode == "talk":
+ 		var entries := []
+ 		if game.ticket.shopping and not game.conversation.active:
+-			for i in range(6): entries.append([str(i+1),str(i+1)])
++			for i in range(6):
++				var choice := i+1
++				var verb := "Buy" if i%2==0 else "Sell"
++				var item: String = str(game.ticket.GOODS[i/2]).capitalize()
++				var caption := "%s %s" % [verb,item]
++				if game.ticket.pending==choice:
++					caption = "Confirm "+caption
++				entries.append([str(choice),caption])
+ 		else:
+ 			for line in game.modal.split("\n"):
+ 				var clean: String = str(line).strip_edges()
+@@ -258,18 +277,28 @@
+ 	retry_target_capped = retry_target_dp<47.999
+ 	retry_target_status = "capped_by_layout" if retry_target_capped else "target_met"
+ 
++# Derive feedback from existing captured fingers; no input or action changes.
++func visual_button_style(id: String) -> StyleBoxFlat:
++	if button_style==null:
++		button_style = StyleBoxFlat.new()
++		button_style.bg_color = Color("17130dac")
++		button_style.border_color = INK
++		button_style.set_border_width_all(2)
++		button_style.set_corner_radius_all(7)
++	if held_button_style==null:
++		held_button_style = button_style.duplicate() as StyleBoxFlat
++		held_button_style.bg_color = Color("513811e8")
++	for index in fingers:
++		if fingers[index]==id:
++			return held_button_style
++	return button_style
++
+ func paint(canvas: Control) -> void:
+ 	if not enabled: return
+ 	var font := ThemeDB.fallback_font
+ 	for b in buttons:
+ 		var rect: Rect2 = b.rect
+-		if button_style==null:
+-			button_style = StyleBoxFlat.new()
+-			button_style.bg_color = Color("17130dac")
+-			button_style.border_color = INK
+-			button_style.set_border_width_all(2)
+-			button_style.set_corner_radius_all(7)
+-		canvas.draw_style_box(button_style,rect)
++		canvas.draw_style_box(visual_button_style(b.id),rect)
+ 		var pts := 17
+ 		while pts>11 and font.get_string_size(b.caption,HORIZONTAL_ALIGNMENT_LEFT,-1,pts).x>rect.size.x-5:
+ 			pts -= 1
+--- a/src/vehicles/vehicle_bay.gd
++++ b/src/vehicles/vehicle_bay.gd
+@@ -64,13 +64,14 @@
+ 
+ func open(kind: String) -> void:
+ 	screen = kind
++	var mobile: bool = game.has_node("TouchControls") and game.get_node("TouchControls").enabled
+ 	var lines := PackedStringArray(["VEHICLE BAY    •    Hull %d / %d" % [car.hp,car.max_hull()]])
+ 	if screen=="trunk":
+ 		var ids: Array = game.bag.catalog.keys()
+ 		cursor = posmod(cursor,ids.size())
+ 		for i in ids.size():
+ 			lines.append("%s  %s      Pack %d     Trunk %d" % [">" if cursor==i else "",ids[i].capitalize(),game.bag.count(ids[i]),car.trunk.count(ids[i])])
+-		lines.append("Up / Down    Select       F   Store       G   Take")
++		lines.append("Up / Down   ·   Store / Take" if mobile else "Up / Down    Select       F   Store       G   Take")
+ 	else:
+ 		var ids: Array = car.mods.keys()
+ 		cursor = posmod(cursor,ids.size())
+@@ -80,10 +81,10 @@
+ 			for key in entry.cost:
+ 				price.append("%d %s" % [entry.cost[key],key.capitalize()])
+ 			lines.append("%s %s    %s" % [">" if cursor==i else "",ids[i].capitalize(),"Installed" if car.mounts[entry.slot]==ids[i] else ", ".join(price)])
+-		lines.append("Up / Down    Select      Enter   Install      X   Clear slot")
++		lines.append("Up / Down   ·   Fit / Clear" if mobile else "Up / Down    Select      Enter   Install      X   Clear slot")
+ 		if not near():
+ 			lines.append("Park the buggy within six metres of the terminal")
+-	game.modal = "\n".join(lines)+"\nR    Repair (2 metal, 1 rubber)     Esc    Leave"
++	game.modal = "\n".join(lines)+("\nRepair (2 metal, 1 rubber)   ·   Close" if mobile else "\nR    Repair (2 metal, 1 rubber)     Esc    Leave")
+ 
+ 
+ func input_key(key: int) -> void:
