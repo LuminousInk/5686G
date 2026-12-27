@@ -1,0 +1,7 @@
+# Explicit Mobile native renderer policy review
+
+Test-only patch against exact private R5 Mobile source; no owner/runtime/renderer changes. Existing desktop assertions remain literal default else branches; generic project verify unchanged. Explicit invocation `godot --headless --audio-driver Dummy --path src --script res://tests/run_all.gd -- --mobile-render-policy` checks the actual configured and native Mobile renderer, two existing sun cascades and ordinary fog, intentionally disabled desktop-only SSR/SSAO/volumetric fog/SDFGI, actual source inspection/hybrid transitions. This does not claim physical device FPS, graphical budget, real GPU or actual rendered image.
+
+Actual prior original R4 160/5 and combined R5 163/5 remain recorded and unmodified: exact A/B all165 original result labels identical, three new gameplay checks passed; five existing desktop-render assertions fail as expected on Mobile. This alternate explicit test-only mode replaces seven original policy check slots by intended Mobile checks; 161 existing non-policy result labels unchanged. Actual Mobile policy native PASS168/0, strict actual save PASS, zero errors/warnings, native log SHA a217af257489409101c7f2a2a523269a2f1cdc2172ca380556fb924c82f679a2. This is not a relabel of the earlier runs or a substitute for fresh authentic graphical renderer/device tests.
+
+Source-only review patch and actual logs; no runtime changes applied on this branch and no APK. Apply to exact private Mobile testing scope only after review; preserve original desktop behavior.

@@ -1,0 +1,95 @@
+--- a/src/tests/render_checks.gd
++++ b/src/tests/render_checks.gd
+@@ -3,20 +3,44 @@
+ const SHOTS = preload("res://rendering/bookmarks.gd").SHOTS
+ 
+ 
++# An explicitly requested native Mobile policy check, not a desktop test waiver.
++# Default without the flag retains every existing desktop assertion.
++static func mobile_expensive_effects_off(env: Environment) -> bool:
++	return not env.ssr_enabled and not env.ssao_enabled and not env.volumetric_fog_enabled and not env.sdfgi_enabled
++
++
+ static func run(zone: Node, check: Callable) -> void:
++	var mobile_policy := "--mobile-render-policy" in OS.get_cmdline_user_args()
+ 	var rig = zone.lighting
+ 	check_yard(zone,check)
+ 	var env: Environment = rig.env
+-	check.call(zone.find_children("*", "DirectionalLight3D", true, false).size() == 1
+-		and rig.sun.shadow_enabled and rig.sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+-		and rig.sun.rotation_degrees.x > -35 and rig.sun.rotation_degrees.x < -10, "single low four-cascade sun")
++	if mobile_policy:
++		check.call(RenderingServer.get_current_rendering_method()=="mobile"
++			and ProjectSettings.get_setting("rendering/renderer/rendering_method")=="mobile"
++			and zone.find_children("*","DirectionalLight3D",true,false).size()==1
++			and rig.sun.shadow_enabled and rig.sun.directional_shadow_mode==DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
++			and rig.sun.rotation_degrees.x>-35 and rig.sun.rotation_degrees.x<-10,
++			"Mobile policy | actual Mobile renderer and single low two-cascade sun")
++	else:
++		check.call(zone.find_children("*", "DirectionalLight3D", true, false).size() == 1
++			and rig.sun.shadow_enabled and rig.sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
++			and rig.sun.rotation_degrees.x > -35 and rig.sun.rotation_degrees.x < -10, "single low four-cascade sun")
+ 	check.call(env.sky.sky_material is PhysicalSkyMaterial and rig.exposure.auto_exposure_enabled
+ 		and env.tonemap_mode == Environment.TONE_MAPPER_AGX and env.glow_enabled, "physical sky and exposure")
+ 	check.call(rig.exposure.auto_exposure_min_exposure_value == 2.0 and rig.exposure.auto_exposure_max_exposure_value == 4.5, "bounded eye adaptation")
+-	check.call(env.ssr_enabled and env.ssao_enabled and ProjectSettings.get_setting(
+-		"rendering/environment/screen_space_reflection/half_size"), "half-size SSR and ambient occlusion")
+-	check.call(env.volumetric_fog_enabled and zone.find_children("*","FogVolume",true,false).size() >= 2,
+-		"localized dust")
++	if mobile_policy:
++		check.call(mobile_expensive_effects_off(env),
++			"Mobile policy | SSR, SSAO, volumetric fog and SDFGI disabled")
++	else:
++		check.call(env.ssr_enabled and env.ssao_enabled and ProjectSettings.get_setting(
++			"rendering/environment/screen_space_reflection/half_size"), "half-size SSR and ambient occlusion")
++	if mobile_policy:
++		check.call(env.fog_enabled and not env.volumetric_fog_enabled
++			and zone.find_children("*","FogVolume",true,false).is_empty(),
++			"Mobile policy | ordinary fog without volumetric dust nodes")
++	else:
++		check.call(env.volumetric_fog_enabled and zone.find_children("*","FogVolume",true,false).size() >= 2,
++			"localized dust")
+ 	for part in ["DepotYard","RoundhouseBays","Rails","Roof","TurntableOil","Locomotive6","Shed9"]:
+ 		var mesh: Mesh = zone.get_node(part + "/Mesh").mesh
+ 		check.call(valid_uv2(mesh), part + " UV2")
+@@ -35,14 +59,35 @@
+ 	rig.toggle_headlamp()
+ 	check.call(rig.headlamp.visible and rig.headlamp.get_parent() == zone.get_node("Player/Eyes"), "camera lamp")
+ 	rig.cycle()
+-	check.call(env.sdfgi_enabled and rig.sun.light_cull_mask == 0 and not rig.headlamp.visible, "bounce isolation")
++	if mobile_policy:
++		check.call(mobile_expensive_effects_off(env) and env.ambient_light_source==Environment.AMBIENT_SOURCE_SKY
++			and env.reflected_light_source==Environment.REFLECTION_SOURCE_SKY
++			and rig.sun.light_cull_mask==0 and not rig.headlamp.visible,
++			"Mobile policy | sky bounce isolation without SDFGI")
++	else:
++		check.call(env.sdfgi_enabled and rig.sun.light_cull_mask == 0 and not rig.headlamp.visible, "bounce isolation")
+ 	rig.cycle()
+-	check.call(not env.sdfgi_enabled and rig.sun.visible and not rig.lamp.visible, "direct sun isolation")
++	if mobile_policy:
++		check.call(mobile_expensive_effects_off(env) and env.ambient_light_source==Environment.AMBIENT_SOURCE_DISABLED
++			and rig.sun.visible and not rig.lamp.visible,
++			"Mobile policy | direct sun isolation")
++	else:
++		check.call(not env.sdfgi_enabled and rig.sun.visible and not rig.lamp.visible, "direct sun isolation")
+ 	rig.cycle()
+-	check.call(zone.get_node("TurntableOil/Mesh").get_active_material(0) is ShaderMaterial, "inspection shader")
++	if mobile_policy:
++		check.call(mobile_expensive_effects_off(env) and zone.get_node("TurntableOil/Mesh").get_active_material(0) is ShaderMaterial,
++			"Mobile policy | inspection shader")
++	else:
++		check.call(zone.get_node("TurntableOil/Mesh").get_active_material(0) is ShaderMaterial, "inspection shader")
+ 	rig.cycle()
+-	check.call(rig.mode == 0 and rig.headlamp.visible and env.sdfgi_enabled and
+-		zone.get_node("TurntableOil/Mesh").get_active_material(0) == oil, "hybrid restored")
++	if mobile_policy:
++		check.call(rig.mode==0 and rig.headlamp.visible and mobile_expensive_effects_off(env)
++			and env.glow_enabled and env.fog_enabled and env.ambient_light_source==Environment.AMBIENT_SOURCE_SKY
++			and zone.get_node("TurntableOil/Mesh").get_active_material(0)==oil,
++			"Mobile policy | hybrid restored with unsupported effects disabled")
++	else:
++		check.call(rig.mode == 0 and rig.headlamp.visible and env.sdfgi_enabled and
++			zone.get_node("TurntableOil/Mesh").get_active_material(0) == oil, "hybrid restored")
+ 	rig.toggle_headlamp()
+ 	var files := {}
+ 	for shot in SHOTS:
