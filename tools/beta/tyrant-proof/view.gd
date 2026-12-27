@@ -52,7 +52,7 @@ func run()->void:
  const OLD_SHA="349419b8b33c10d9cf1bb4d8b82565f37d6fe8d38458e0b7765bd99585918935"
  if not require(FileAccess.get_sha256(arg[3])==OLD_SHA,"actual prior graphical receipt SHA"):quit(8);return
  var old=JSON.parse_string(FileAccess.get_file_as_string(arg[3]))
- if not require(old is Dictionary and old.get("status")=="ACTUAL_TYRANT_ORIGINAL_FIVE_CLIPS_MOBILE_CAPTURE_PASS_ART_REVIEW_PENDING" and old.get("exact_private_glb_sha256")==GLB_SHA and old.get("source_iqe_sha256")==IQE_SHA and old.get("prior_native_pose_witness_sha256")==arg[1] and old.get("native_import")=="GLTFDocument runtime generate_scene(state,120,false,false)" and old.get("renderer")=="mobile" and old.get("fps")==FPS and old.get("resolution")==[W,H],"exact prior actual graphical scope"):quit(8);return
+ if not require(old is Dictionary and old.get("status")=="ACTUAL_TYRANT_ORIGINAL_FIVE_CLIPS_MOBILE_CAPTURE_PASS_ART_REVIEW_PENDING" and old.get("exact_private_glb_sha256")==GLB_SHA and old.get("source_iqe_sha256")==IQE_SHA and old.get("prior_native_pose_witness_sha256")==arg[1] and old.get("native_import")=="GLTFDocument runtime generate_scene(state,120,false,false)" and old.get("renderer")=="mobile" and old.get("fps")==FPS and old.get("resolution") is Array and old["resolution"].size()==2 and old["resolution"][0]==W and old["resolution"][1]==H,"exact prior actual graphical scope"):quit(8);return
  var old_by_id:Dictionary={}
  for row in old["clips"]:old_by_id[row["source_role"]]=row
  if not require(old_by_id.size()==5,"exact prior five clips"):quit(8);return
