@@ -12,6 +12,7 @@ const STOPS = [
 	["stockyards","Fort Worth","STOCKYARDS","Cattle country","Head north beneath the Stock Yards sign.","The truck is parked along the approach."],
 	["dealey","Dallas","DEALEY","Ground zero","Look up through the storm for Reunion Tower.","Explore the blast zone on foot."]
 ]
+const TOUCH_GEOMETRY = preload("res://beta/desk_touch_geometry.gd")
 const GOLD = Color("ffca72")
 const MILK = Color("f8efd8")
 const INK = Color("10191b")
@@ -62,6 +63,9 @@ func _draw():
 		draw_rect(Rect2(20,16,376,28),Color("0d171acc"))
 		label(31,36,"F1   /   TRAVEL       F2   /   TRACK       F3   /   MAIL",14,GOLD)
 		return
+	if TOUCH_GEOMETRY.compact(size):
+		draw_compact()
+		return
 	draw_rect(Rect2(Vector2.ZERO,size),INK)
 	draw_set_transform((size-Vector2(1280,720)*ratio())*.5,0,Vector2.ONE*ratio())
 	var stop = STOPS[selected]
@@ -105,17 +109,21 @@ func handle(event):
 	if loading:
 		return
 	if event is InputEventMouse:
-		var pos: Vector2 = (event.position-(size-Vector2(1280,720)*ratio())*.5)/ratio()
 		var row := -10
-		if pos.x>=35 and pos.x<387:
-			if pos.y>=254 and pos.y<548:
-				row = int((pos.y-254)/49)
-			elif pos.y>=583 and pos.y<623:
-				if running and pos.x<206:
-					row=-1
-				var left := 281 if running else 46
-				if pos.x>=left-8 and pos.x<left+(101 if confirming else 53):
-					row=-2
+		if TOUCH_GEOMETRY.compact(size):
+			var point: Vector2 = get_global_transform_with_canvas().affine_inverse()*event.position
+			row=TOUCH_GEOMETRY.hit(size,point,running)
+		else:
+			var pos: Vector2 = (event.position-(size-Vector2(1280,720)*ratio())*.5)/ratio()
+			if pos.x>=35 and pos.x<387:
+				if pos.y>=254 and pos.y<548:
+					row = int((pos.y-254)/49)
+				elif pos.y>=583 and pos.y<623:
+					if running and pos.x<206:
+						row=-1
+					var left := 281 if running else 46
+					if pos.x>=left-8 and pos.x<left+(101 if confirming else 53):
+						row=-2
 		if row!=hover:
 			if confirming and row!=-2:
 				confirming=false
@@ -154,3 +162,56 @@ func choose(i):
 		hint=""
 		sound.emit()
 		queue_redraw()
+
+
+
+# Same authored photos, destination names, selection and route copy. Only
+# the narrow landscape representation changes; desktop _draw is untouched.
+func draw_compact() -> void:
+	var g := TOUCH_GEOMETRY.layout(size)
+	var pane: Rect2 = g.right
+	var stop = STOPS[selected]
+	draw_rect(Rect2(Vector2.ZERO,size),INK)
+	var picture := Rect2(pane.position,Vector2(pane.size.x,minf(pane.size.y*.52,pane.size.y-145.0)))
+	# Stage provides the exact existing 1280x720 authored photos.
+	var source_width := minf(1280.0,720.0*picture.size.x/picture.size.y)
+	draw_texture_rect_region(images[selected],picture,Rect2((1280.0-source_width)*.5,0,source_width,720))
+	draw_rect(Rect2(pane.position,Vector2(pane.size.x,52)),Color("10191bcc"))
+	label(pane.position.x+10,25,"LONE STAR",19,GOLD)
+	label(pane.position.x+10,44,"NIGHT MAIL / %d OF 5"%mail.count() if mail else "SELECT A DESTINATION",12,MILK)
+	var y := picture.end.y+22
+	label(pane.position.x+10,y,stop[2],13,GOLD)
+	label(pane.position.x+10,y+24,stop[3],19)
+	var width := pane.size.x-20
+	draw_multiline_string(NORMAL,Vector2(pane.position.x+10,y+44),stop[4],
+		HORIZONTAL_ALIGNMENT_LEFT,width,14,2,MILK)
+	draw_multiline_string(NORMAL,Vector2(pane.position.x+10,y+80),
+		stop[5] if selected==0 else "Find the amber courier lamp. Press E to read.",
+		HORIZONTAL_ALIGNMENT_LEFT,width,14,2,MILK)
+	for i in STOPS.size():
+		var rect: Rect2 = g.rows[i]
+		var active := selected==i
+		draw_rect(rect,GOLD if active else Color("1b292a"))
+		draw_rect(rect,Color("415051"),false,1)
+		var mid := rect.get_center().y+5
+		label(rect.position.x+9,mid,"%02d"%(i+1),13,INK if active else DIM)
+		label(rect.position.x+35,mid,STOPS[i][1],16,INK if active else MILK)
+		if i>0 and mail and mail.recovered("river_walk" if i==3 else STOPS[i][0]):
+			star(Vector2(rect.end.x-17,rect.get_center().y),7,INK if active else GOLD)
+	if running:
+		draw_compact_button(g.resume,"Resume",hover==-1)
+	var quit_rect: Rect2 = g.quit_running if running else g.quit_initial
+	draw_compact_button(quit_rect,"Quit now?" if confirming else "Quit",hover==-2)
+	if loading or hint:
+		var banner := Rect2(pane.position,Vector2(pane.size.x,58))
+		draw_rect(banner,INK)
+		draw_multiline_string(HEAVY,pane.position+Vector2(10,20),
+			"IN TRANSIT / "+stop[1] if loading else hint,HORIZONTAL_ALIGNMENT_LEFT,
+			pane.size.x-20,14,2,GOLD)
+
+
+func draw_compact_button(rect: Rect2, caption: String, active: bool) -> void:
+	draw_rect(rect,GOLD if active else Color("1b292a"))
+	draw_rect(rect,Color("415051"),false,1)
+	var w := HEAVY.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x
+	label(rect.get_center().x-w*.5,rect.get_center().y+6,caption,17,INK if active else MILK)
