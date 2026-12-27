@@ -1,0 +1,57 @@
+name: Original Troll Mauler native animated source viewer
+on:
+  push:
+    branches: [dot/piacenti-troll-proof]
+permissions:
+  contents: read
+jobs:
+  source-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot and Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender python3-numpy xvfb xauth mesa-vulkan-drivers libvulkan1 ffmpeg
+          curl -fsSLo "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          echo "0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  $RUNNER_TEMP/godot.zip" | sha512sum -c -
+          unzip -p "$RUNNER_TEMP/godot.zip" Godot_v4.6-stable_linux.x86_64 > "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Retrieve exact public artist source
+        run: |
+          mkdir -p "$RUNNER_TEMP/troll/project/assets" "$GITHUB_WORKSPACE/troll-receipt"
+          curl -LfSs --max-time 120 'https://opengameart.org/sites/default/files/troll.blend' -o "$RUNNER_TEMP/troll/troll.blend"
+          echo "83fc5e524d31020d8b7c9641517f965cecd65840b3119582b4e984649f708c51  $RUNNER_TEMP/troll/troll.blend" | sha256sum -c -
+      - name: Convert exact original visible source and NLA track
+        run: |
+          set -o pipefail
+          blender -b --disable-autoexec "$RUNNER_TEMP/troll/troll.blend" --python "$GITHUB_WORKSPACE/tools/beta/piacenti-troll-proof/convert.py" -- "$RUNNER_TEMP/troll" | tee troll-receipt/converter.log
+          test -s "$RUNNER_TEMP/troll/Piacenti-Troll-Mauler-Source.glb"
+          cp "$RUNNER_TEMP/troll/Piacenti-Troll-Mauler-Source.glb" "$RUNNER_TEMP/troll/project/assets/Troll.glb"
+          cp tools/beta/piacenti-troll-proof/view.gd "$RUNNER_TEMP/troll/project/"
+          printf 'config_version=5\n[application]\nconfig/name="Existing Troll Viewer"\n[rendering]\nrenderer/rendering_method="mobile"\n' > "$RUNNER_TEMP/troll/project/project.godot"
+      - name: Native Mobile actual authored idle capture
+        env:
+          LP_NUM_THREADS: '4'
+        run: |
+          set -o pipefail
+          godot --headless --path "$RUNNER_TEMP/troll/project" --import | tee troll-receipt/import.log
+          export VK_DRIVER_FILES="$(find /usr/share/vulkan/icd.d -name '*lvp*json' | head -1)"
+          export TROLL_VIEW_OUT="$GITHUB_WORKSPACE/troll-receipt"
+          timeout 180s xvfb-run -a -s '-screen 0 800x900x24' godot --path "$RUNNER_TEMP/troll/project" --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --resolution 800x900 --script "$RUNNER_TEMP/troll/project/view.gd" | tee troll-receipt/native.log
+          test -s troll-receipt/receipt.json
+          fps=$(python -c 'import json; print(json.load(open("troll-receipt/receipt.json"))["sample_fps"])')
+          ffmpeg -hide_banner -loglevel error -framerate "$fps" -i troll-receipt/%04d.png -frames:v 16 -c:v libx264 -crf 19 -pix_fmt yuv420p -an troll-receipt/Original-Troll-Idle.mp4
+          cp troll-receipt/0000.png troll-receipt/front.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: piacenti-troll-native-idle
+          path: |
+            troll-receipt/receipt.json
+            troll-receipt/*mp4
+            troll-receipt/front.png
+            troll-receipt/*log
+          retention-days: 7

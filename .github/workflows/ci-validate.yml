@@ -1,7 +1,7 @@
 name: Roundhouse foundation
 on:
   push:
-    branches-ignore: [dot/beta-sprint-20261227, dot/beta-android-20261227, dot/beta-android-art-proof, dot/beta-android-polish, dot/mobile-mutants-trailer]
+    branches-ignore: [dot/beta-sprint-20261227, dot/beta-android-20261227, dot/beta-android-art-proof, dot/beta-android-polish, dot/mobile-mutants-trailer, dot/piacenti-troll-proof]
   pull_request:
 permissions:
   contents: read
