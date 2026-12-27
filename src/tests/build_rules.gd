@@ -6,6 +6,7 @@ const At := preload("res://tests/build_checks.gd")
 
 static func run(game, check: Callable) -> void:
 	await undo(game,check)
+	await stunned(game,check)
 	looks(game,check)
 	await ghost(game,check)
 	await words(game,check)
@@ -43,6 +44,28 @@ static func undo(game, check: Callable) -> void:
 	ok = ok and not yard.edit.undo() and game.message=="No room for the refund"
 	game.bag.exchange({"metal_scrap":-fill})
 	check.call(ok and yard.edit.undo() and not yard.placed.has(post),"a full bag is named as the reason")
+
+
+static func stunned(game, check: Callable) -> void:
+	var yard = game.yard
+	var post := Vector3(9,0,-21)
+	game.player.position = Vector3(11,.003,-24)
+	await game.get_tree().physics_frame
+	var ok: bool = yard.place("barricade",post)
+	var enemy = game.spawn_enemy("ghoul",post+Vector3(0,.003,.9))
+	for pair in [["lane",0],["wait",0],["next",9],["repath",99],["attack",0],["path",PackedVector3Array()]]:
+		enemy.set_meta(pair[0],pair[1])
+	var health: int = yard.placed[post].get_meta("hp")
+	game.hurt(enemy,5)
+	for i in 11:
+		yard.defense.advance(enemy)
+	ok = ok and yard.placed[post].get_meta("hp")==health
+	yard.defense.advance(enemy)
+	check.call(ok and yard.placed[post].get_meta("hp")<health,"a stunned hostile leaves the wall alone until it recovers")
+	game.targets.erase(enemy)
+	enemy.free()
+	yard.remove_piece(post)
+	yard.edit.history.clear()
 
 
 static func looks(game, check: Callable) -> void:

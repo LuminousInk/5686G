@@ -89,6 +89,10 @@ func advance(enemy: CharacterBody3D) -> void:
 	enemy.visible = true
 	enemy.collision_layer = 1
 	enemy.set_meta("attack",maxi(0,int(enemy.get_meta("attack"))-1))
+	# A hostile knocked off balance cannot hit a wall either.
+	if enemy.get_node("Brain").stagger>0:
+		enemy.get_node("Brain").act()
+		return
 	if (tick+enemy.get_index())%LOOK==0 or not enemy.has_meta("barrier"):
 		enemy.set_meta("barrier",barrier(enemy))
 	var point: Vector3 = enemy.get_meta("barrier")
