@@ -104,3 +104,8 @@
 - f4f0945. Packed 48 verified 2K maps into 12 terrain pairs. Erosion, water depth, impact damage and road wear drive placement outside the depot.
 - Import and three-frame boot passed. Inspected native views at Paluxy, the refinery, Sunset Service and Canyon Dam.
 - The original four layers remain the base. The apron retains its existing surface. Exit warnings persist.
+
+## Escarpments and gravel
+- b651876. Added four rock and soil scans to the escarpments and local fields of sloped shale, pebbles and dry plants.
+- Godot 4.6 import and three-frame boot passed. Reviewed nine camera positions from Paluxy to Canyon Dam.
+- Kept the existing road, river and depot clearances. Existing allocator warning remains at exit.
