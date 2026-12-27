@@ -1,0 +1,11 @@
+--- a/src/world/corridor.gd
++++ b/src/world/corridor.gd
+@@ -61,7 +61,7 @@
+ 	var half_width := float(plan.width)*.5
+ 	var length := float(plan.length)
+ 	for side in [-1,1]:
+-		boundary(Vector3(half_width*side+40,0,-length*.5),Vector3(1,480,length+960))
++		boundary(Vector3(half_width*side+(40 if side<0 else 0),0,-length*.5),Vector3(1,480,length+960))
+ 	for z in [399,-length-190]:
+ 		boundary(Vector3(40,0,z),Vector3(plan.width,480,1))
+ 
