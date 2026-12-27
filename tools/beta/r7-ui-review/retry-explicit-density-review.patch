@@ -1,0 +1,46 @@
+--- a/gameplay/touch_controls.gd
++++ b/gameplay/touch_controls.gd
+@@ -28,8 +28,7 @@
+ var fingers: Dictionary = {}
+ var button_style: StyleBoxFlat
+ var held_button_style: StyleBoxFlat
+-# Android death Retry only; synthetic density is accepted only by forced headless QA.
+-var retry_test_dpi := 0.0
++# Android death Retry diagnostics; synthetic density is a one-call test argument.
+ var retry_target_dp := -1.0
+ var retry_target_capped := false
+ var retry_target_status := "unchanged"
+@@ -149,7 +148,7 @@
+ 	for i in range(entries.size()):
+ 		add_button(str(entries[i][0]),str(entries[i][1]),Rect2(8.0+(i%cols)*(bw+6.0),s.y-8.0-(rows-int(i/cols))*48.0,bw,44.0))
+ 
+-func layout() -> void:
++func layout(synthetic_retry_dpi: float = 0.0) -> void:
+ 	if not is_instance_valid(overlay):
+ 		_static_layout_mode = ""
+ 		buttons.clear()
+@@ -226,10 +225,10 @@
+ 	elif mode == "dead":
+ 		# Existing F9 handles revive/reload; no new game mechanism.
+ 		panel_buttons([["load","Load / Retry"]])
+-		fit_retry_target()
+-
+-
+-func fit_retry_target() -> void:
++		fit_retry_target(synthetic_retry_dpi)
++
++
++func fit_retry_target(synthetic_retry_dpi: float = 0.0) -> void:
+ 	retry_target_dp = -1.0
+ 	retry_target_capped = false
+ 	retry_target_status = "unchanged"
+@@ -237,7 +236,7 @@
+ 	if OS.has_feature("android"):
+ 		dpi = float(DisplayServer.screen_get_dpi())
+ 	elif DisplayServer.get_name().to_lower()=="headless" and OS.is_debug_build() and "--touch-controls" in OS.get_cmdline_user_args():
+-		dpi = retry_test_dpi
++		dpi = synthetic_retry_dpi
+ 	else:
+ 		return
+ 	if dpi<=0.0 or buttons.size()!=1 or buttons[0].id!="load":
+
