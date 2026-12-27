@@ -12,11 +12,12 @@ var pitch := 0.28
 var report := []
 
 func _ready() -> void:
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://manifest.json"))
-	if data.is_empty():
-		push_error("Missing source manifest")
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://manifest.json"))
+	if not parsed is Dictionary or not parsed.get("assets") is Array or not parsed.get("hold") is Array:
+		push_error("Missing or malformed source manifest: expected assets and hold arrays")
 		get_tree().quit(2)
 		return
+	var data: Dictionary = parsed
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color("#1d2328")
@@ -113,11 +114,14 @@ func _ready() -> void:
 		push_error("Cannot write native debug report: %s" % FileAccess.get_open_error())
 		get_tree().quit(2)
 		return
-	out.store_string(JSON.stringify({"loaded":entries.size(),"expected":data.assets.size(),"assets":report,"held":data.hold}, "\t"))
+	var expected: int = data.assets.size() + data.hold.size()
+	out.store_string(JSON.stringify({"loaded":entries.size(),"expected":expected,"ready_expected":data.assets.size(),"assets":report,"held":data.hold}, "\t"))
 	out.close()
 	if "--verify" in OS.get_cmdline_user_args():
-		print("B_TIER_SUMMARY loaded=%d expected=%d" % [entries.size(),data.assets.size()])
-		get_tree().quit(0 if entries.size() == data.assets.size() else 1)
+		var allow_held := "--allow-held" in OS.get_cmdline_user_args()
+		var passed: bool = entries.size() > 0 and entries.size() == data.assets.size() and (allow_held or data.hold.is_empty())
+		print("B_TIER_SUMMARY loaded=%d expected=%d held=%d ready_expected=%d allow_held=%s" % [entries.size(),expected,data.hold.size(),data.assets.size(),allow_held])
+		get_tree().quit(0 if passed else 1)
 
 func verify_dependencies(row: Dictionary) -> bool:
 	for item in row.get("dependencies",[]):
