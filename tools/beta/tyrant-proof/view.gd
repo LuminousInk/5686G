@@ -1,6 +1,6 @@
 extends SceneTree
 # Exact author Unvanquished Tyrant private Mobile preview. No game/physics/wave/sound.
-# --path <isolated project> --rendering-method mobile --resolution 640x480 --script res://capture_tyrant.gd -- <actual native proof.json> <expected proof sha256> <new absolute out directory>
+# --path <isolated project> --rendering-method mobile --resolution 640x480 --script res://capture_tyrant.gd -- <actual native proof.json> <expected proof sha256> <new absolute out directory> <actual previous R002 graphical receipt.json>
 const W=640
 const H=480
 const FPS=12
@@ -46,9 +46,16 @@ func set_pose(ap:AnimationPlayer,sk:Skeleton3D,t:float)->void:
  sk.force_update_all_bone_transforms()
 func run()->void:
  var arg=OS.get_cmdline_user_args()
- if not require(arg.size()==3,"prior native witness JSON + exact proof SHA + fresh output"):quit(8);return
+ if not require(arg.size()==4,"prior native witness JSON + exact proof SHA + fresh output + exact R002 graphical receipt"):quit(8);return
  var proof_path=arg[0]
  var out=arg[2]
+ const OLD_SHA="349419b8b33c10d9cf1bb4d8b82565f37d6fe8d38458e0b7765bd99585918935"
+ if not require(FileAccess.get_sha256(arg[3])==OLD_SHA,"actual prior graphical receipt SHA"):quit(8);return
+ var old=JSON.parse_string(FileAccess.get_file_as_string(arg[3]))
+ if not require(old is Dictionary and old.get("status")=="ACTUAL_TYRANT_ORIGINAL_FIVE_CLIPS_MOBILE_CAPTURE_PASS_ART_REVIEW_PENDING" and old.get("exact_private_glb_sha256")==GLB_SHA and old.get("source_iqe_sha256")==IQE_SHA and old.get("prior_native_pose_witness_sha256")==arg[1] and old.get("native_import")=="GLTFDocument runtime generate_scene(state,120,false,false)" and old.get("renderer")=="mobile" and old.get("fps")==FPS and old.get("resolution")==[W,H],"exact prior actual graphical scope"):quit(8);return
+ var old_by_id:Dictionary={}
+ for row in old["clips"]:old_by_id[row["source_role"]]=row
+ if not require(old_by_id.size()==5,"exact prior five clips"):quit(8);return
  if not require(FileAccess.get_sha256(proof_path)==arg[1],"prior native proof SHA"):quit(8);return
  var prior=JSON.parse_string(FileAccess.get_file_as_string(proof_path))
  # Exact actual runtime pose witness, not failed editor import.
@@ -71,10 +78,10 @@ func run()->void:
  var env=WorldEnvironment.new()
  env.environment=Environment.new()
  env.environment.background_mode=Environment.BG_COLOR
- env.environment.background_color=Color(.065,.073,.08)
+ env.environment.background_color=Color(.19,.19,.19)
  env.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
- env.environment.ambient_light_color=Color(.79,.81,.82)
- env.environment.ambient_light_energy=.63
+ env.environment.ambient_light_color=Color(.9,.9,.9)
+ env.environment.ambient_light_energy=1.4
  world.add_child(env)
  # Same tested exact runtime route. Never use the editor-optimized PackedScene.
  var document=GLTFDocument.new()
@@ -119,11 +126,11 @@ func run()->void:
  var right=Vector3.UP.cross(front).normalized()
  var up=front.cross(right).normalized()
  var key=DirectionalLight3D.new()
- key.light_energy=1.2
+ key.light_energy=2.8
  key.shadow_enabled=false
  world.add_child(key)
  var fill=DirectionalLight3D.new()
- fill.light_energy=.52
+ fill.light_energy=1.2
  world.add_child(fill)
  # Exact native undeformed imported bind AABB, not inferred physical stature.
  var bind_points=PackedVector3Array()
@@ -165,6 +172,11 @@ func run()->void:
    hashes.append(pp.to_byte_array().hex_encode().sha256_text())
    aabbs.append(str(bb))
   if not require(hashes.size()>1 and hashes[0]!=hashes[int(hashes.size()/2)],id+" original source deformed geometry changes"):quit(8);return
+  var priorclip=old_by_id[id]
+  if not require(priorclip["frames"].size()==times.size() and priorclip["frame_count"]==nframes and absf(priorclip["duration_s"]-a.length)<.000001 and priorclip["original_pose_union"]==str(AABB(clip_lo,clip_hi-clip_lo)),id+" exact prior clip count/duration/deformed union"):quit(8);return
+  for i in range(times.size()):
+   var pf=priorclip["frames"][i]
+   if not require(absf(float(pf["source_time"])-times[i])<.000001 and pf["native_preflight_pose_sha256"]==hashes[i] and pf["native_deformed_projected_aabb"]==aabbs[i],id+" exact prior actual pose hash and AABB "+str(i)):quit(8);return
   all_lo=Vector3(minf(all_lo.x,clip_lo.x),minf(all_lo.y,clip_lo.y),minf(all_lo.z,clip_lo.z))
   all_hi=Vector3(maxf(all_hi.x,clip_hi.x),maxf(all_hi.y,clip_hi.y),maxf(all_hi.z,clip_hi.z))
   clips.append({"id":id,"duration_s":a.length,"frame_count":nframes,"times":times,"pose_hashes":hashes,"native_deformed_projected_aabbs":aabbs,"union_projected":str(AABB(clip_lo,clip_hi-clip_lo))})
@@ -172,6 +184,7 @@ func run()->void:
  var target=right*c.x+up*c.y+front*c.z
  var camera_size=maxf(all_hi.y-all_lo.y,(all_hi.x-all_lo.x)*float(H)/W)*1.28
  if not require(is_finite(camera_size) and camera_size>.1,"finite native deformed full preview bounds"):quit(8);return
+ if not require(old["native_bind_aabb"]==str(bind_aabb) and old["native_deformed_union_projected"]==str(AABB(all_lo,all_hi-all_lo)) and old["camera_view_direction"]==str(front) and absf(old["camera_ortho_size"]-camera_size)<.0000001,"actual prior exact framing and source bind/deformed bounds"):quit(8);return
  cam.size=camera_size
  cam.near=.01
  cam.far=maxf(camera_size*40,100.0)
@@ -182,7 +195,7 @@ func run()->void:
  fill.position=target+(front+right*.9+up*.2)*camera_size
  fill.look_at(target,up)
  if not require(DirAccess.make_dir_absolute(out)==OK,"fresh output dir"):quit(8);return
- var receipt={"status":"HOLD-until-complete","renderer":"mobile","godot":Engine.get_version_info(),"source_iqe_sha256":IQE_SHA,"exact_private_glb_sha256":GLB_SHA,"native_import":"GLTFDocument runtime generate_scene(state,120,false,false)","prior_native_pose_witness_sha256":arg[1],"source_license":"CC BY-SA 4.0; official Unvanquished asset; private preview; distribution HOLD","display_height_m":2.8,"display_scale_not_canonical":true,"original_source_triangles":9738,"native_bone_count":63,"native_bind_aabb":str(bind_aabb),"native_deformed_union_projected":str(AABB(all_lo,all_hi-all_lo)),"camera_view_direction":str(front),"camera_ortho_size":camera_size,"fps":FPS,"resolution":[W,H],"visual_note":"2K resized source diffuse only, original UV/orientation visual review pending; no original shader parity, no physics/floor/world, no model/animation edits or game release","clips":[]}
+ var receipt={"status":"HOLD-until-complete","renderer":"mobile","godot":Engine.get_version_info(),"source_iqe_sha256":IQE_SHA,"exact_private_glb_sha256":GLB_SHA,"native_import":"GLTFDocument runtime generate_scene(state,120,false,false)","prior_R002_graphical_receipt_sha256":OLD_SHA,"all101_prior_native_pose_hashes_AABB_and_camera_match":true,"lighting_only":{"background":[.19,.19,.19],"ambient_rgb":[.9,.9,.9],"ambient_energy":1.4,"key_energy":2.8,"fill_energy":1.2,"source_material_unchanged":true},"prior_native_pose_witness_sha256":arg[1],"source_license":"CC BY-SA 4.0; official Unvanquished asset; private preview; distribution HOLD","display_height_m":2.8,"display_scale_not_canonical":true,"original_source_triangles":9738,"native_bone_count":63,"native_bind_aabb":str(bind_aabb),"native_deformed_union_projected":str(AABB(all_lo,all_hi-all_lo)),"camera_view_direction":str(front),"camera_ortho_size":camera_size,"fps":FPS,"resolution":[W,H],"visual_note":"2K resized source diffuse only, original UV/orientation visual review pending; no original shader parity, no physics/floor/world, no model/animation edits or game release","clips":[]}
  for row in clips:
   var id: String=row["id"]
   var clipdir=out.path_join(id)
@@ -203,7 +216,7 @@ func run()->void:
    if not require(img.save_png(p)==OK and FileAccess.file_exists(p),id+" actual frame "+file):quit(8);return
    frames.append({"file":id+"/"+file,"source_time":t,"native_preflight_pose_sha256":row["pose_hashes"][i],"native_deformed_projected_aabb":row["native_deformed_projected_aabbs"][i],"sha256":FileAccess.get_sha256(p)})
   receipt.clips.append({"source_role":id,"duration_s":row["duration_s"],"frame_count":frames.size(),"source_rate":ALL[id][1],"source_samples":ALL[id][0],"original_pose_union":row["union_projected"],"frames":frames})
- receipt.status="ACTUAL_TYRANT_ORIGINAL_FIVE_CLIPS_MOBILE_CAPTURE_PASS_ART_REVIEW_PENDING"
+ receipt.status="ACTUAL_TYRANT_LIGHTING_ONLY_R003_MOBILE_CAPTURE_PASS_ART_REVIEW_PENDING"
  var f=FileAccess.open(out.path_join("capture_receipt.json"),FileAccess.WRITE)
  if not require(f!=null,"capture receipt"):quit(8);return
  f.store_string(JSON.stringify(receipt,"  "))

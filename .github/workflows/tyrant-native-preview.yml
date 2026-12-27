@@ -1,4 +1,4 @@
-name: Original Tyrant native source animation preview
+name: Original Tyrant native source lighting-only comparison
 on:
   push:
     branches: [dot/tyrant-native-preview]
@@ -74,7 +74,7 @@ jobs:
           export VK_DRIVER_FILES="$(find /usr/share/vulkan/icd.d -name '*lvp*json' -print -quit)"
           test -n "$VK_DRIVER_FILES"
           proof="$stage/actual-pose-receipt.json"
-          timeout 420s xvfb-run -a -s '-screen 0 640x480x24' godot --path "$stage/project" --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --resolution 640x480 --script res://view.gd -- "$proof" "$(sha256sum "$proof" | cut -d' ' -f1)" "$stage/frames" 2>&1 | tee "$stage/native.log"
+          timeout 420s xvfb-run -a -s '-screen 0 640x480x24' godot --path "$stage/project" --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --resolution 640x480 --script res://view.gd -- "$proof" "$(sha256sum "$proof" | cut -d' ' -f1)" "$stage/frames" "$pack/prior-R002-graphical-receipt.json" 2>&1 | tee "$stage/native.log"
           grep -q '^ACTUAL_TYRANT_MOBILE_CAPTURE_PASS' "$stage/native.log"
           ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$stage/native.log"
           python "$pack/finish.py" "$stage/frames" "$GITHUB_WORKSPACE/tyrant-receipt" "$proof" "$pack/source-attribution.json"

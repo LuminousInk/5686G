@@ -2,8 +2,9 @@ import hashlib,json,pathlib,subprocess,sys
 p=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2]);proof=pathlib.Path(sys.argv[3]);attr=pathlib.Path(sys.argv[4])
 H=lambda f: hashlib.sha256(f.read_bytes()).hexdigest()
 r=json.loads((p/"capture_receipt.json").read_text())
-assert r["status"]=="ACTUAL_TYRANT_ORIGINAL_FIVE_CLIPS_MOBILE_CAPTURE_PASS_ART_REVIEW_PENDING"
+assert r["status"]=="ACTUAL_TYRANT_LIGHTING_ONLY_R003_MOBILE_CAPTURE_PASS_ART_REVIEW_PENDING"
 assert r["prior_native_pose_witness_sha256"]==H(proof)
+assert r["all101_prior_native_pose_hashes_AABB_and_camera_match"] is True
 assert [c["source_role"] for c in r["clips"]]==["stand","walk","run","attack","die"]
 assert [c["frame_count"] for c in r["clips"]]==[48,12,4,6,31]
 assert r["native_import"]=="GLTFDocument runtime generate_scene(state,120,false,false)"
