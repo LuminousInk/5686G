@@ -1,0 +1,77 @@
+{
+  "scope": "8 exact native static source module placements; separate GLTFDocument import vs one PackedScene instance sharing. Headless CPU load timings only, no GPU/FPS/render parity. Reversed-order repeat mitigates storage cache skew; not general benchmark.",
+  "modes": {
+    "a1": {
+      "GLTFDocument_loads": 8,
+      "instantiated_triangles": 18224,
+      "load_and_place_ms": 9007.162,
+      "mode": "separate_GLTFDocument",
+      "native_mesh_instances": 16,
+      "placements": 8,
+      "scope": "headless CPU loading only; not FPS, draw calls, render parity or GPU memory.",
+      "source_sha256": "ecc55b4af74c11168176bce628f0c25ebb5fdf95932464a40e37b1754953f648",
+      "static_memory_bytes": 198927209,
+      "status": "PASS",
+      "surface_bindings": 24,
+      "unique_material_resources": 24,
+      "unique_mesh_resources": 16,
+      "unique_texture_resources": 56
+    },
+    "b1": {
+      "GLTFDocument_loads": 1,
+      "instantiated_triangles": 18224,
+      "load_and_place_ms": 1094.806,
+      "mode": "reuse_PackedScene",
+      "native_mesh_instances": 16,
+      "placements": 8,
+      "scope": "headless CPU loading only; not FPS, draw calls, render parity or GPU memory.",
+      "source_sha256": "ecc55b4af74c11168176bce628f0c25ebb5fdf95932464a40e37b1754953f648",
+      "static_memory_bytes": 44269785,
+      "status": "PASS",
+      "surface_bindings": 24,
+      "unique_material_resources": 3,
+      "unique_mesh_resources": 2,
+      "unique_texture_resources": 7
+    },
+    "a2": {
+      "GLTFDocument_loads": 8,
+      "instantiated_triangles": 18224,
+      "load_and_place_ms": 6517.523,
+      "mode": "separate_GLTFDocument",
+      "native_mesh_instances": 16,
+      "placements": 8,
+      "scope": "headless CPU loading only; not FPS, draw calls, render parity or GPU memory.",
+      "source_sha256": "ecc55b4af74c11168176bce628f0c25ebb5fdf95932464a40e37b1754953f648",
+      "static_memory_bytes": 198927209,
+      "status": "PASS",
+      "surface_bindings": 24,
+      "unique_material_resources": 24,
+      "unique_mesh_resources": 16,
+      "unique_texture_resources": 56
+    },
+    "b2": {
+      "GLTFDocument_loads": 1,
+      "instantiated_triangles": 18224,
+      "load_and_place_ms": 2676.314,
+      "mode": "reuse_PackedScene",
+      "native_mesh_instances": 16,
+      "placements": 8,
+      "scope": "headless CPU loading only; not FPS, draw calls, render parity or GPU memory.",
+      "source_sha256": "ecc55b4af74c11168176bce628f0c25ebb5fdf95932464a40e37b1754953f648",
+      "static_memory_bytes": 44269785,
+      "status": "PASS",
+      "surface_bindings": 24,
+      "unique_material_resources": 3,
+      "unique_mesh_resources": 2,
+      "unique_texture_resources": 7
+    }
+  },
+  "average_load_ms": {
+    "separate": 7762.342500000001,
+    "reuse": 1885.56
+  },
+  "static_memory_bytes": {
+    "separate": 198927209,
+    "reuse": 44269785
+  }
+}

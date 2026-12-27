@@ -1,0 +1,361 @@
+{
+  "scope": "Isolated source-only roadside visual composition plan, using five already-imported exact 61 debug sources. No new mesh geometry, no game-world or terrain/collision changes, no asset acquisition, no native scene/render launched.",
+  "receipt": {
+    "repo": "LuminousInk/5686G",
+    "commit": "b7a602212ce04e16b85d8fd4ca35dcbc5ea4df7e",
+    "file": "docs/debug-source-kit/native-debug-report.json",
+    "blob": "88c65f5d0f4ae9133c3f64aa8748a68e74969f94",
+    "loaded": 61
+  },
+  "axes": {
+    "units": "meters",
+    "up": "+Y",
+    "view_scene_origin": "Isolated local origin, unrelated to current 21 sector coordinates",
+    "placement": "Coordinates specify centered X/Z visual AABB and bottom at Y0 after right-angle visual rotation; not raw imported-root transforms. Derive translation from actual transformed AABB; preserve source scale1 and original source mesh/materials.",
+    "source_front": "Tevy source declares +Z front; yaw +90 and -90 face the abstract road from left and right respectively. Verify actual source opening and front aesthetic in viewport."
+  },
+  "reserved_lane": {
+    "shape": "Abstract planning strip only (no new road mesh or collider)",
+    "x_min": -8,
+    "x_max": 8,
+    "z_min": -36,
+    "z_max": 36,
+    "ground_y": 0,
+    "width_m": 16,
+    "required_extra_roadside_gap_m": 2,
+    "predicted_min_side_gap_m": 3.699999988079071,
+    "status": "All five predicted AABBs lie wholly outside lane and extra 2m buffer. This is geometry planning, not native traffic/physics/navigation proof."
+  },
+  "assets": [
+    {
+      "id": "tevy-abandoned-fuel-station-v2",
+      "name": "Abandoned Fuel Station",
+      "source_native_sha256": "72b30cb6aacfe8f226f6b984809208ff42eec638adfd20d1a99804da3df47c5c",
+      "native_bounds_xyz_m": [
+        20.7344913482666,
+        6.56894874572754,
+        12.7227907180786
+      ],
+      "center_base_xyz_m": [
+        -23,
+        0,
+        -16
+      ],
+      "visual_rotation_deg": {
+        "yaw_y": 90,
+        "pitch_x": 0,
+        "roll_z": 0
+      },
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "predicted_bounds_xyz_m": [
+        12.7227907180786,
+        6.56894874572754,
+        20.7344913482666
+      ],
+      "predicted_min_xyz_m": [
+        -29.3613953590393,
+        0,
+        -26.3672456741333
+      ],
+      "predicted_max_xyz_m": [
+        -16.6386046409607,
+        6.56894874572754,
+        -5.632754325866699
+      ],
+      "distance_from_lane_edge_m": 8.6386046409607,
+      "tri": 29799,
+      "surfaces": 3,
+      "texture_px": 2048
+    },
+    {
+      "id": "tevy-roadside-diner-v2",
+      "name": "Roadside Diner",
+      "source_native_sha256": "2d8ad826cf4cec9aee0e6df6eab4fb5ee3f7e6695e0b0ae0e6b0736c45e97acb",
+      "native_bounds_xyz_m": [
+        18.6000003814697,
+        4.80510902404785,
+        12.2508983612061
+      ],
+      "center_base_xyz_m": [
+        23,
+        0,
+        16
+      ],
+      "visual_rotation_deg": {
+        "yaw_y": -90,
+        "pitch_x": 0,
+        "roll_z": 0
+      },
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "predicted_bounds_xyz_m": [
+        12.2508983612061,
+        4.80510902404785,
+        18.6000003814697
+      ],
+      "predicted_min_xyz_m": [
+        16.87455081939695,
+        0,
+        6.699999809265149
+      ],
+      "predicted_max_xyz_m": [
+        29.12544918060305,
+        4.80510902404785,
+        25.30000019073485
+      ],
+      "distance_from_lane_edge_m": 8.874550819396951,
+      "tri": 22232,
+      "surfaces": 5,
+      "texture_px": 2048
+    },
+    {
+      "id": "tevy-wrecked-sedan-v1",
+      "name": "Burnt-Out Sedan",
+      "source_native_sha256": "30b9e4d0ec19fe37228b564eacece4678fcba268d84964d4dfe8bf955276b8de",
+      "native_bounds_xyz_m": [
+        3.01163148880005,
+        1.73760437965393,
+        4.67337608337402
+      ],
+      "center_base_xyz_m": [
+        -14,
+        0,
+        -2
+      ],
+      "visual_rotation_deg": {
+        "yaw_y": 0,
+        "pitch_x": 0,
+        "roll_z": 0
+      },
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "predicted_bounds_xyz_m": [
+        3.01163148880005,
+        1.73760437965393,
+        4.67337608337402
+      ],
+      "predicted_min_xyz_m": [
+        -15.505815744400024,
+        0,
+        -4.33668804168701
+      ],
+      "predicted_max_xyz_m": [
+        -12.494184255599976,
+        1.73760437965393,
+        0.33668804168700994
+      ],
+      "distance_from_lane_edge_m": 4.494184255599976,
+      "tri": 37308,
+      "surfaces": 8,
+      "texture_px": 2048
+    },
+    {
+      "id": "tevy-wrecked-pickup-v1",
+      "name": "Rusted Pickup Wreck",
+      "source_native_sha256": "5e7e010f42e478da45d4a3999af76b12ac60a03c4a7a9f019a945138959f0d42",
+      "native_bounds_xyz_m": [
+        2.24566602706909,
+        1.83577263355255,
+        5.65927839279175
+      ],
+      "center_base_xyz_m": [
+        14,
+        0,
+        4
+      ],
+      "visual_rotation_deg": {
+        "yaw_y": 0,
+        "pitch_x": 0,
+        "roll_z": 0
+      },
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "predicted_bounds_xyz_m": [
+        2.24566602706909,
+        1.83577263355255,
+        5.65927839279175
+      ],
+      "predicted_min_xyz_m": [
+        12.877166986465454,
+        0,
+        1.170360803604125
+      ],
+      "predicted_max_xyz_m": [
+        15.122833013534546,
+        1.83577263355255,
+        6.829639196395875
+      ],
+      "distance_from_lane_edge_m": 4.877166986465454,
+      "tri": 28352,
+      "surfaces": 19,
+      "texture_px": 2048
+    },
+    {
+      "id": "LS-4B89632273",
+      "name": "Old tyre",
+      "source_native_sha256": "ba7b417eb3dc747c356ac3cd1f125754755684eb664737a9f1fc9e490c0b766e",
+      "native_bounds_xyz_m": [
+        0.600000023841858,
+        0.600000023841858,
+        0.16499999165535
+      ],
+      "center_base_xyz_m": [
+        12,
+        0,
+        -1
+      ],
+      "visual_rotation_deg": {
+        "yaw_y": 0,
+        "pitch_x": 90,
+        "roll_z": 0
+      },
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "predicted_bounds_xyz_m": [
+        0.600000023841858,
+        0.16499999165535,
+        0.600000023841858
+      ],
+      "predicted_min_xyz_m": [
+        11.699999988079071,
+        0,
+        -1.300000011920929
+      ],
+      "predicted_max_xyz_m": [
+        12.300000011920929,
+        0.16499999165535,
+        -0.699999988079071
+      ],
+      "distance_from_lane_edge_m": 3.699999988079071,
+      "tri": 2880,
+      "surfaces": 1,
+      "texture_px": 1024
+    }
+  ],
+  "pairwise_footprint_clearance": [
+    {
+      "a": "tevy-abandoned-fuel-station-v2",
+      "b": "tevy-roadside-diner-v2",
+      "gap_m": 35.71034042777682,
+      "separation_x_m": 33.51315546035765,
+      "separation_z_m": 12.332754135131848
+    },
+    {
+      "a": "tevy-abandoned-fuel-station-v2",
+      "b": "tevy-wrecked-sedan-v1",
+      "gap_m": 1.72133625336786,
+      "separation_x_m": 1.132788896560676,
+      "separation_z_m": 1.2960662841796893
+    },
+    {
+      "a": "tevy-abandoned-fuel-station-v2",
+      "b": "tevy-wrecked-pickup-v1",
+      "gap_m": 30.289654178072247,
+      "separation_x_m": 29.515771627426155,
+      "separation_z_m": 6.803115129470824
+    },
+    {
+      "a": "tevy-abandoned-fuel-station-v2",
+      "b": "LS-4B89632273",
+      "gap_m": 28.6679136364342,
+      "separation_x_m": 28.33860462903977,
+      "separation_z_m": 4.33275431394577
+    },
+    {
+      "a": "tevy-roadside-diner-v2",
+      "b": "tevy-wrecked-sedan-v1",
+      "gap_m": 30.050196947054328,
+      "separation_x_m": 29.368735074996927,
+      "separation_z_m": 6.363311767578139
+    },
+    {
+      "a": "tevy-roadside-diner-v2",
+      "b": "tevy-wrecked-pickup-v1",
+      "gap_m": 1.7517178058624054,
+      "separation_x_m": 1.7517178058624054,
+      "separation_z_m": 0
+    },
+    {
+      "a": "tevy-roadside-diner-v2",
+      "b": "LS-4B89632273",
+      "gap_m": 8.699799543143165,
+      "separation_x_m": 4.574550807476022,
+      "separation_z_m": 7.39999979734422
+    },
+    {
+      "a": "tevy-wrecked-sedan-v1",
+      "b": "tevy-wrecked-pickup-v1",
+      "gap_m": 25.38504430018229,
+      "separation_x_m": 25.37135124206543,
+      "separation_z_m": 0.8336727619171151
+    },
+    {
+      "a": "tevy-wrecked-sedan-v1",
+      "b": "LS-4B89632273",
+      "gap_m": 24.194184243679047,
+      "separation_x_m": 24.194184243679047,
+      "separation_z_m": 0
+    },
+    {
+      "a": "tevy-wrecked-pickup-v1",
+      "b": "LS-4B89632273",
+      "gap_m": 1.957388874897033,
+      "separation_x_m": 0.5771669745445251,
+      "separation_z_m": 1.8703607916831961
+    }
+  ],
+  "minimum_pairwise_footprint_clearance_m": 1.72133625336786,
+  "scene_combined_bounds_xyz_m": [
+    [
+      -29.3613953590393,
+      29.12544918060305
+    ],
+    [
+      0,
+      6.56894874572754
+    ],
+    [
+      -26.3672456741333,
+      25.30000019073485
+    ]
+  ],
+  "predicted_loaded_triangles": 120571,
+  "predicted_material_surfaces": 36,
+  "max_reported_bound_texture_px": 2048,
+  "visual_priority": "Deteriorated canopy and boarded kiosk left as first landmark; intact retro diner right as contrasting second landmark. One wreck at each site's edge, one flat tyre on roadside gap, no indiscriminate clutter. Preserve original source lighting/materials; no new decoration, damage or road geometry. Use existing debug ground/light/camera only if already available; lane may remain blank conceptual.",
+  "optional_debug_camera": {
+    "position_xyz_m": [
+      0,
+      16,
+      -45
+    ],
+    "look_at_xyz_m": [
+      0,
+      0,
+      0
+    ],
+    "purpose": "Proposed one high oblique view to inspect both existing building fronts and clear central strip; exact framing not yet native-tested."
+  },
+  "acceptance": [
+    "Exact native source hashes and original mesh/material data unchanged; only per-instance rigid rotations and translation.",
+    "Measure post-transform visual AABBs natively; require all ten pairwise footprint separations >0 and preserve at least 2m lane edge buffer; minY ground alignment within .001m if flat existing stage.",
+    "If current imported front direction or pivot differs, adjust only visual instance transformation in isolated scene and recompute fit; no source alteration or main world edit.",
+    "Do not claim working gameplay, road collision, vehicle clearance under physics, performance or final B art acceptance; visual review only."
+  ]
+}
