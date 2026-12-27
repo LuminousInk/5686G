@@ -1,0 +1,240 @@
+{
+  "scope": "Native 4.6 exact source-only isolated display placement; no actual road mesh, collision, navigation, gameplay or game-original asset claim. Ground neutral viewer only.",
+  "status": "PASS_5_SOURCE_PLACEMENT",
+  "native_log_sha256": "7a5392bf425b2820cd5bba9fd14bba653aeac1f276d88ac8481f73ddd44a0e7e",
+  "assets": [
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 4,
+      "bounds_xyz_m": [
+        12.7227916717529,
+        6.56894874572754,
+        20.7344913482666
+      ],
+      "display_scale": 1.0,
+      "id": "tevy-abandoned-fuel-station-v2",
+      "material_surfaces": 3,
+      "max_texture_px": 2048,
+      "mesh_instances": 2,
+      "name": "Abandoned Fuel Station",
+      "placed_max_xyz_m": [
+        -16.6386051177979,
+        6.56894874572754,
+        -5.63275337219238
+      ],
+      "placed_min_xyz_m": [
+        -29.3613948822021,
+        0.0,
+        -26.367244720459
+      ],
+      "sha256": "72b30cb6aacfe8f226f6b984809208ff42eec638adfd20d1a99804da3df47c5c",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        20.7344913482666,
+        6.56894874572754,
+        12.7227907180786
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 29799
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 5,
+      "bounds_xyz_m": [
+        12.2508993148804,
+        4.80510902404785,
+        18.6000003814697
+      ],
+      "display_scale": 1.0,
+      "id": "tevy-roadside-diner-v2",
+      "material_surfaces": 5,
+      "max_texture_px": 2048,
+      "mesh_instances": 5,
+      "name": "Roadside Diner",
+      "placed_max_xyz_m": [
+        29.1254501342773,
+        4.80510902404785,
+        25.2999992370605
+      ],
+      "placed_min_xyz_m": [
+        16.8745498657227,
+        0.0,
+        6.69999933242798
+      ],
+      "sha256": "2d8ad826cf4cec9aee0e6df6eab4fb5ee3f7e6695e0b0ae0e6b0736c45e97acb",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        18.6000003814697,
+        4.80510902404785,
+        12.2508983612061
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 22232
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 28,
+      "bounds_xyz_m": [
+        3.01163148880005,
+        1.73760437965393,
+        4.67337608337402
+      ],
+      "display_scale": 1.0,
+      "id": "tevy-wrecked-sedan-v1",
+      "material_surfaces": 8,
+      "max_texture_px": 2048,
+      "mesh_instances": 8,
+      "name": "Burnt-Out Sedan",
+      "placed_max_xyz_m": [
+        -12.4941844940186,
+        1.73760449886322,
+        0.336688041687012
+      ],
+      "placed_min_xyz_m": [
+        -15.5058155059814,
+        0.0,
+        -4.33668804168701
+      ],
+      "sha256": "30b9e4d0ec19fe37228b564eacece4678fcba268d84964d4dfe8bf955276b8de",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        3.01163148880005,
+        1.73760437965393,
+        4.67337608337402
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 37308
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 12,
+      "bounds_xyz_m": [
+        2.24566602706909,
+        1.83577263355255,
+        5.65927839279175
+      ],
+      "display_scale": 1.0,
+      "id": "tevy-wrecked-pickup-v1",
+      "material_surfaces": 19,
+      "max_texture_px": 2048,
+      "mesh_instances": 7,
+      "name": "Rusted Pickup Wreck",
+      "placed_max_xyz_m": [
+        15.1228332519531,
+        1.83577251434326,
+        6.82963943481445
+      ],
+      "placed_min_xyz_m": [
+        12.8771667480469,
+        0.0,
+        1.17036080360413
+      ],
+      "sha256": "5e7e010f42e478da45d4a3999af76b12ac60a03c4a7a9f019a945138959f0d42",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        2.24566602706909,
+        1.83577263355255,
+        5.65927839279175
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 28352
+    },
+    {
+      "blend_shapes": 0,
+      "bound_texture_slots": 4,
+      "bounds_xyz_m": [
+        0.600000023841858,
+        0.165000021457672,
+        0.600000023841858
+      ],
+      "display_scale": 1.0,
+      "id": "LS-4B89632273",
+      "material_surfaces": 1,
+      "max_texture_px": 1024,
+      "mesh_instances": 1,
+      "name": "Old tyre",
+      "placed_max_xyz_m": [
+        12.3000001907349,
+        0.165000021457672,
+        -0.699999988079071
+      ],
+      "placed_min_xyz_m": [
+        11.6999998092651,
+        0.0,
+        -1.29999995231628
+      ],
+      "sha256": "ba7b417eb3dc747c356ac3cd1f125754755684eb664737a9f1fc9e490c0b766e",
+      "skeleton_bones": 0,
+      "skinned_meshes": 0,
+      "source_bounds_xyz_m": [
+        0.600000023841858,
+        0.600000023841858,
+        0.16499999165535
+      ],
+      "status": "NATIVE_MESH_LOADED",
+      "triangle_count": 2880
+    }
+  ],
+  "triangles_total": 120571,
+  "surfaces": 36,
+  "max_texture_px": 2048,
+  "min_pairwise_footprint_gap_m": 1.7213360060073617,
+  "min_lane_edge_gap_m": 3.6999998092650994,
+  "max_prediction_error_m": 9.536743483806731e-07,
+  "pairs": [
+    {
+      "a": "tevy-abandoned-fuel-station-v2",
+      "b": "tevy-roadside-diner-v2",
+      "gap_m": 35.71033948624393
+    },
+    {
+      "a": "tevy-abandoned-fuel-station-v2",
+      "b": "tevy-wrecked-sedan-v1",
+      "gap_m": 1.7213360060073617
+    },
+    {
+      "a": "tevy-abandoned-fuel-station-v2",
+      "b": "tevy-wrecked-pickup-v1",
+      "gap_m": 30.289654196202356
+    },
+    {
+      "a": "tevy-abandoned-fuel-station-v2",
+      "b": "LS-4B89632273",
+      "gap_m": 28.667913795907918
+    },
+    {
+      "a": "tevy-roadside-diner-v2",
+      "b": "tevy-wrecked-sedan-v1",
+      "gap_m": 30.050196147045707
+    },
+    {
+      "a": "tevy-roadside-diner-v2",
+      "b": "tevy-wrecked-pickup-v1",
+      "gap_m": 1.7517166137695988
+    },
+    {
+      "a": "tevy-roadside-diner-v2",
+      "b": "LS-4B89632273",
+      "gap_m": 8.699798542060373
+    },
+    {
+      "a": "tevy-wrecked-sedan-v1",
+      "b": "tevy-wrecked-pickup-v1",
+      "gap_m": 25.385044300182365
+    },
+    {
+      "a": "tevy-wrecked-sedan-v1",
+      "b": "LS-4B89632273",
+      "gap_m": 24.1941843032837
+    },
+    {
+      "a": "tevy-wrecked-pickup-v1",
+      "b": "LS-4B89632273",
+      "gap_m": 1.957388751869489
+    }
+  ]
+}

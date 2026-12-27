@@ -1,0 +1,48 @@
+{
+  "no_perk_grouped": {
+    "circuitry": 15,
+    "food": 5,
+    "metal_scrap": 43,
+    "rubber": 13,
+    "water": 5,
+    "wood_scrap": 16
+  },
+  "no_perk_separate": {
+    "circuitry": 15,
+    "food": 5,
+    "metal_scrap": 43,
+    "rubber": 13,
+    "water": 5,
+    "wood_scrap": 16
+  },
+  "scope": "Native core InventoryState.scrap and ProgressionState.bonus using exact authored data; not full Field Pad input/collection/save test.",
+  "scrounger_grouped": {
+    "circuitry": 15,
+    "food": 5,
+    "metal_scrap": 48,
+    "rubber": 13,
+    "water": 5,
+    "wood_scrap": 16
+  },
+  "scrounger_separate": {
+    "circuitry": 15,
+    "food": 5,
+    "metal_scrap": 53,
+    "rubber": 13,
+    "water": 5,
+    "wood_scrap": 16
+  },
+  "source_rule": "FieldPad scrap_junk passes ProgressionState.bonus once per scrap call.",
+  "status": "OBSERVED_BATCH_DEPENDENCE",
+  "engine": "Godot 4.6.stable.official.89cea1439",
+  "owner_base": "6ea819b7fe0e7c0cfcb3e39a3355df9a354267c0",
+  "native_log_sha256": "5a86768e0f7639fd21269a4413bcb6652563c6d8134c5faeb272d4eeae9ee599",
+  "exact_source_hashes": {
+    "consumables_loot.json": "d492be83e13b45ab985840010b431ebc5c532de11c81e17d4e57f5a710835f1b",
+    "perks.json": "87593a2b67ae359740b57203307a612d08a87664a80231f1685b31522d1aa3a2",
+    "progression_state.gd": "1cdd3b29325bfe2ef1c1e7cc26d0a5f745af594c8c3772c7d889844b3d33380e",
+    "save_manager.gd": "bb0e3994f73f17f0d209b5fbdb34adc3bf8c23d08b7166610ee1c923d45684ba",
+    "inventory_state.gd": "42f1a5d3c60b0fa0fa9479c13e2c8c035bf3b16c2acac9137be36947ae1e2e82"
+  },
+  "decision": "Per-scrap-action bonus may be intended. Preserve already obtainable maximum if changing batching semantics; owner review, no economy change made."
+}

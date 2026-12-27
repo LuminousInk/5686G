@@ -1,0 +1,17 @@
+; Separate asset viewing project. No changes to the Lone Star runtime.
+config_version=5
+
+[application]
+config/name="Lone Star | B-tier Source Model Debug World"
+run/main_scene="res://debug_world.tscn"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+environment/defaults/default_clear_color=Color(0.07,0.08,0.09,1)
