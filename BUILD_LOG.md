@@ -114,3 +114,8 @@
 - c7f09de. Indexed 70 shared city pieces and eight additional surface scans. Rebuilt street frontages and the ranger plaza, including a single Capitol assembly. Added the Paluxy ledge settlement.
 - Godot 4.6 import and three-frame boot passed. Loaded all 70 meshes and checked 263 texture references, seven plaza passages, the marshal, the board and a solid outer wall. Reviewed native streets in multiple districts.
 - Private packs stay outside Git. Missing kits fall back to the previous buildings and the original location IDs remain intact. Existing exit warnings persist.
+
+## Weather over the corridor
+- f69ca63. Registered a 2048 by 1024 CC0 panorama to the directional light and separated drifting sky layers, horizon dust and the existing storm cycle.
+- Godot 4.6 import and boot exited 0. Checked the Vulkan and OpenGL street views. Corrected the OpenGL cubemap shader scope during review.
+- Kept the base environment and the existing timing of weather and radiation. Existing exit warnings remain.
