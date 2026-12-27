@@ -35,7 +35,8 @@ func _ready():
 	mouse_filter = MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	for row in STOPS:
-		images.append(load("res://beta/"+row[0]+".jpg"))
+		var path: String = "res://beta/"+row[0]+".jpg"
+		images.append(load(path) if ResourceLoader.exists(path) else preload("res://beta/yard_overview.jpg"))
 	shade.gradient = Gradient.new()
 	shade.gradient.colors = PackedColorArray([Color("10191b00"),Color("091013ff")])
 	shade.fill_to = Vector2.DOWN
@@ -98,7 +99,7 @@ func _draw():
 	label(849,697,"ON FOOT     /     F5   Save      F9   Load",17,GOLD)
 	if loading or hint:
 		draw_rect(Rect2(427,0,853,72),INK)
-		label(471,44,"IN TRANSIT     /     "+stop[1] if loading else hint,20,GOLD)
+		label(471,44,"ESC  Cancel    /    "+stop[1] if loading else hint,20,GOLD)
 
 
 func handle(event):

@@ -3,11 +3,11 @@ extends Node3D
 var garden := preload("res://world/garden.gd").new()
 const Controller = preload("res://gameplay/fps_controller.gd")
 const Controls = preload("res://gameplay/player_input.gd")
-const ZONE = "res://../content/zones/roundhouse_greybox.json"
+const ZONE = "zones/roundhouse_greybox.json"
 
 
 func _ready() -> void:
-	var path := ProjectSettings.globalize_path(ZONE)
+	var path := ContentPath.resolve(ZONE)
 	var parser := JSON.new()
 	if not FileAccess.file_exists(path) or parser.parse(FileAccess.get_file_as_string(path)) != OK:
 		push_error("Cannot load %s: %s" % [path, parser.get_error_message()])

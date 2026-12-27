@@ -74,16 +74,14 @@ func equip(index: int) -> bool:
 		child.free()
 	var root := Visuals.pivot(view,"VisualRoot")
 	if not Visuals.mount(root,game.weapon,["MuzzlePoint"]):
-		game.yard.block(root,Vector3(.065,.08,.35+index*.05),Vector3.ZERO,Color("483f36"))
-		game.yard.block(root,Vector3(.05,.08,.08),Vector3(0,-.075,.09),Color("90593c"))
-		Visuals.pivot(root,"MuzzlePoint",Vector3(0,0,-.2-index*.025))
+		preload("res://beta/sidearm.gd").fit(root,index)
 	muzzle = root.find_child("MuzzlePoint",true,false)
 	flash = OmniLight3D.new()
 	flash.light_color = Color("ffb364")
 	flash.omni_range = 3
 	flash.light_energy = 0
 	muzzle.add_child(flash)
-	view.position = Vector3(.22,-.2,-.35)
+	view.position = Vector3(.19,-.166,-.42)
 	return true
 
 
@@ -151,7 +149,7 @@ func _process(delta: float) -> void:
 	var fov := 37.0 if has_mod("optic") else 54.0
 	var eye: Camera3D = game.player.camera
 	eye.fov = lerpf(eye.fov,fov if ads else 78.0,1-exp(-15*delta))
-	var offset := Vector3(0,-.07,-.33) if ads else Vector3(.22,-.2,-.35)
+	var offset := Vector3(0,-.067,-.39) if ads else Vector3(.19,-.166,-.42)
 	view.position = view.position.lerp(offset+Vector3.BACK*kick,1-exp(-23*delta))
 	view.rotation.x = kick
 	kick = move_toward(kick,0,delta*.32)

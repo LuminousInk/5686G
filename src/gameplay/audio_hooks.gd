@@ -44,17 +44,17 @@ func spatial(id: String, point: Vector3) -> void:
 	var slot: Dictionary = slots[id]
 	var path = slot.asset.local_path
 	if not emitters.has(id):
-		var source := SpatialAudio3D.new()
+		var source := AudioStreamPlayer3D.new()
 		source.volume_db = slot.gain_db
 		if path is String and path.begins_with("res://") and ResourceLoader.exists(path,"AudioStream"):
 			source.stream = load(path)
 		else:
 			unresolved[id] = true
-			source.reverb_enabled = false
+			source.stop()
 			source.process_mode = Node.PROCESS_MODE_DISABLED
 		emitters[id] = source
 		add_child(source)
-	var emitter: SpatialAudio3D = emitters[id]
+	var emitter: AudioStreamPlayer3D = emitters[id]
 	emitter.global_position = point
 	if emitter.stream:
-		emitter.do_play()
+		emitter.play()

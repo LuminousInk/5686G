@@ -47,6 +47,7 @@ func box(batch, p: Vector3, size: Vector3, color: Color, angle := 0.) -> void:
 func shell(body, batch, p: Vector3, size: Vector3, seed_value: int, ruin: bool) -> void:
 	var wall: Color = palette[seed_value%palette.size()]
 	var roof := Color(.21,.17,.13,.65)
+	preload("res://beta/facades.gd").detail(self,batch,p,size,seed_value,ruin,wall,roof)
 	var height := size.y
 	if not ruin:
 		var mass := size+Vector3.UP*7

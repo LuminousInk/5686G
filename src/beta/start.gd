@@ -9,6 +9,7 @@ var guide := preload("res://beta/compass.gd").new()
 var wind
 var engine
 var tick
+var cancelled := false
 var current := 0
 var check
 
@@ -63,6 +64,11 @@ func _process(delta):
 
 func _input(event):
 	var key = event.keycode if event is InputEventKey and event.pressed and not event.echo else 0
+	if menu.loading:
+		get_viewport().set_input_as_handled()
+		if key == KEY_ESCAPE:
+			cancelled = true
+		return
 	if key==KEY_F11 or key==KEY_F4:
 		get_viewport().set_input_as_handled()
 		if key==KEY_F11:
@@ -94,7 +100,7 @@ func _input(event):
 	if key==KEY_E and mail.read_mail():
 		get_viewport().set_input_as_handled()
 		return
-	if key==KEY_F1 or (key==KEY_ESCAPE and game.yard.selected<0):
+	if (key==KEY_F1 and ProjectSettings.get_setting("application/beta_demo_mode",true)) or (key==KEY_ESCAPE and game.yard.selected<0):
 		get_viewport().set_input_as_handled()
 		pause()
 	elif key==KEY_F2:
@@ -142,6 +148,7 @@ func launch(index):
 		return
 	tick.play()
 	menu.selected=index
+	cancelled=false
 	menu.loading=true
 	get_viewport().disable_3d=true
 	menu.queue_redraw()
@@ -162,6 +169,11 @@ func launch(index):
 		Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	var world = game.corridor
 	var p = game.player
+	var safe: Transform3D = p.transform
+	var truck: Transform3D = game.car.transform
+	var look: Vector3 = p.camera.rotation
+	var previous := current
+	var unlocked := false
 	game.yard.select(-1)
 	if index==0:
 		game.spawn_car()
@@ -170,8 +182,11 @@ func launch(index):
 	else:
 		var id = IDS[index]
 		if not id in game.progress.beacons:
+			unlocked = true
 			game.progress.beacons.append(id)
 		if not world.travel(id):
+			if unlocked:
+				game.progress.beacons.erase(id)
 			resume()
 			game.notify("Route unavailable")
 			return
@@ -183,7 +198,19 @@ func launch(index):
 	guide.track=0
 	# Front-load the destination before spending time on the distant skyline.
 	# Wall time is unreliable on a cold shader cache or a software renderer.
-	while loading_world(world):
+	var returning := false
+	while loading_world(world) or (cancelled and not returning):
+		if cancelled and not returning:
+			returning = true
+			if unlocked:
+				game.progress.beacons.erase(IDS[index])
+			p.transform = safe
+			p.camera.rotation = look
+			game.car.transform = truck
+			current = previous
+			menu.selected = previous
+			menu.queue_redraw()
+			world.refresh(p.position)
 		var cutoff := Time.get_ticks_usec()+1650
 		for step in 32:
 			if world.sectors.jobs or world.sectors.building or world.sectors.pending:
@@ -196,6 +223,9 @@ func launch(index):
 				break
 		await get_tree().process_frame
 	resume()
+	if returning:
+		game.notify("Travel cancelled")
+		return
 	game.notify("E   Interact     •     B   Build     •     V   Start raid" if not index else menu.STOPS[index][1]+"    /    F1   Travel")
 
 

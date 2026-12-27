@@ -21,7 +21,7 @@ var crossings: Array[Vector3] = []
 
 
 func _init(plan: Dictionary) -> void:
-	var path := ProjectSettings.globalize_path("res://../content/zones/city_atlas.json")
+	var path := ContentPath.resolve("zones/city_atlas.json")
 	urban = JSON.parse_string(FileAccess.get_file_as_string(path))
 	for city in urban.values():
 		for hit in city.impacts:

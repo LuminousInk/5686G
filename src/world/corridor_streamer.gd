@@ -55,7 +55,7 @@ func request(at: Vector3, radius := 900.) -> void:
 
 
 func read_zone(id: String, output: Dictionary) -> void:
-	var file := ProjectSettings.globalize_path("res://../content/zones/"+id+".json")
+	var file := ContentPath.resolve("zones/"+id+".json")
 	var decoded = JSON.parse_string(FileAccess.get_file_as_string(file))
 	if decoded is Dictionary and decoded.get("id","")==id and decoded.get("xz",[])==catalog[id].xz:
 		var lattice := {}

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Ashfall / Lone Star",
-  "status": "SOURCING_SLOTS_ONLY_NO_AUDIO_FILES",
+  "status": "SYNTHESIZED",
   "license_checked_utc_date": "2026-12-26",
   "music": {
     "policy": "No music specified, fetched, generated or embedded.",
@@ -49,7 +49,7 @@
       "id": "footstep.concrete",
       "bus": "Foley",
       "search_query": "dry concrete footsteps",
-      "variant_count": 6,
+      "variant_count": 1,
       "gain_db": -17,
       "pitch_scale": [
         0.94,
@@ -59,7 +59,7 @@
       "cooldown_ms": 110,
       "space": "3d",
       "playback": "one_shot",
-      "status": "UNRESOLVED_NO_FILE",
+      "status": "SYNTHESIZED",
       "source_candidates": [
         "cc0",
         "sonniss_gdc",
@@ -72,15 +72,15 @@
         "license_url": null,
         "license_version_or_date": null,
         "attribution": null,
-        "sha256": null,
-        "local_path": "res://archive/sfx/footstep.concrete.wav"
+        "sha256": "b2d05bd7b8717c192d5f7d80edd089fb08d4a83f9c24c53072e1178968cfd0ba",
+        "local_path": "res://beta/sound/footstep.concrete.wav"
       }
     },
     {
       "id": "footstep.caliche",
       "bus": "Foley",
       "search_query": "dry crunchy gravel/caliche footfalls",
-      "variant_count": 6,
+      "variant_count": 1,
       "gain_db": -18,
       "pitch_scale": [
         0.93,
@@ -90,7 +90,7 @@
       "cooldown_ms": 110,
       "space": "3d",
       "playback": "one_shot",
-      "status": "UNRESOLVED_NO_FILE",
+      "status": "SYNTHESIZED",
       "source_candidates": [
         "cc0",
         "sonniss_gdc",
@@ -103,15 +103,15 @@
         "license_url": null,
         "license_version_or_date": null,
         "attribution": null,
-        "sha256": null,
-        "local_path": "res://archive/sfx/footstep.caliche.wav"
+        "sha256": "2c16f613c22362ebc033290cbc4790e7d848e0916e6a3086ad571f2da7c6fee3",
+        "local_path": "res://beta/sound/footstep.caliche.wav"
       }
     },
     {
       "id": "footstep.metal",
       "bus": "Foley",
       "search_query": "hollow steel surface footfalls",
-      "variant_count": 6,
+      "variant_count": 1,
       "gain_db": -19,
       "pitch_scale": [
         0.95,
@@ -121,7 +121,7 @@
       "cooldown_ms": 110,
       "space": "3d",
       "playback": "one_shot",
-      "status": "UNRESOLVED_NO_FILE",
+      "status": "SYNTHESIZED",
       "source_candidates": [
         "cc0",
         "sonniss_gdc",
@@ -134,15 +134,15 @@
         "license_url": null,
         "license_version_or_date": null,
         "attribution": null,
-        "sha256": null,
-        "local_path": "res://archive/sfx/footstep.metal.wav"
+        "sha256": "1d2ef8cd6f51235df3dc3327a00d10fd5a442cc3a0b679c37871654c198667b2",
+        "local_path": "res://beta/sound/footstep.metal.wav"
       }
     },
     {
       "id": "combat.gunshot",
       "bus": "CombatCue",
       "search_query": "abstract fictional action game shot cue; not a real firearm recording",
-      "variant_count": 4,
+      "variant_count": 1,
       "gain_db": -15,
       "pitch_scale": [
         0.96,
@@ -152,7 +152,7 @@
       "cooldown_ms": 100,
       "space": "3d",
       "playback": "one_shot",
-      "status": "UNRESOLVED_NO_FILE",
+      "status": "SYNTHESIZED",
       "source_candidates": [
         "cc0",
         "sonniss_gdc",
@@ -165,15 +165,15 @@
         "license_url": null,
         "license_version_or_date": null,
         "attribution": null,
-        "sha256": null,
-        "local_path": "res://archive/sfx/combat.gunshot.wav"
+        "sha256": "56436c0f1645bd462411534f2aeb32f49f72f6688910542e6cc15309537755c8",
+        "local_path": "res://beta/sound/combat.gunshot.wav"
       }
     },
     {
       "id": "combat.reload",
       "bus": "CombatCue",
       "search_query": "fictional equipment reset UI/foley click",
-      "variant_count": 3,
+      "variant_count": 1,
       "gain_db": -20,
       "pitch_scale": [
         0.98,
@@ -183,7 +183,7 @@
       "cooldown_ms": 160,
       "space": "3d",
       "playback": "one_shot",
-      "status": "UNRESOLVED_NO_FILE",
+      "status": "SYNTHESIZED",
       "source_candidates": [
         "cc0",
         "sonniss_gdc",
@@ -196,15 +196,15 @@
         "license_url": null,
         "license_version_or_date": null,
         "attribution": null,
-        "sha256": null,
-        "local_path": "res://archive/sfx/combat.reload.wav"
+        "sha256": "24b834546f200baf8ea66ce4da1c72f359f0f8007b502bd5712f850571cd1752",
+        "local_path": "res://beta/sound/combat.reload.wav"
       }
     },
     {
       "id": "combat.hit_confirm",
       "bus": "UI",
       "search_query": "abstract short impact confirmation; no sampled game sound",
-      "variant_count": 3,
+      "variant_count": 1,
       "gain_db": -20,
       "pitch_scale": [
         0.98,
@@ -214,7 +214,7 @@
       "cooldown_ms": 100,
       "space": "2d",
       "playback": "one_shot",
-      "status": "UNRESOLVED_NO_FILE",
+      "status": "SYNTHESIZED",
       "source_candidates": [
         "cc0",
         "sonniss_gdc",
@@ -227,15 +227,15 @@
         "license_url": null,
         "license_version_or_date": null,
         "attribution": null,
-        "sha256": null,
-        "local_path": "res://archive/sfx/combat.hit_confirm.wav"
+        "sha256": "0355fd996c0d52681cf9ba5a523d6d130dc87da0d660063e0ce31480700c145c",
+        "local_path": "res://beta/sound/combat.hit_confirm.wav"
       }
     },
     {
       "id": "combat.turret_spinup",
       "bus": "CombatCue",
       "search_query": "fictional mechanical rising whir feedback",
-      "variant_count": 3,
+      "variant_count": 1,
       "gain_db": -22,
       "pitch_scale": [
         0.98,
@@ -245,7 +245,7 @@
       "cooldown_ms": 200,
       "space": "3d",
       "playback": "one_shot",
-      "status": "UNRESOLVED_NO_FILE",
+      "status": "SYNTHESIZED",
       "source_candidates": [
         "cc0",
         "sonniss_gdc",
@@ -258,15 +258,15 @@
         "license_url": null,
         "license_version_or_date": null,
         "attribution": null,
-        "sha256": null,
-        "local_path": "res://archive/sfx/combat.turret_spinup.wav"
+        "sha256": "db94fc0c14110221da13f3a5598c05ba946a067ca5e72436d60863469f6b59cd",
+        "local_path": "res://beta/sound/combat.turret_spinup.wav"
       }
     },
     {
       "id": "trade.cap",
       "bus": "UI",
       "search_query": "dry small metal token clink",
-      "variant_count": 4,
+      "variant_count": 1,
       "gain_db": -19,
       "pitch_scale": [
         0.95,
@@ -276,7 +276,7 @@
       "cooldown_ms": 120,
       "space": "2d",
       "playback": "one_shot",
-      "status": "UNRESOLVED_NO_FILE",
+      "status": "SYNTHESIZED",
       "source_candidates": [
         "cc0",
         "sonniss_gdc",
@@ -289,15 +289,15 @@
         "license_url": null,
         "license_version_or_date": null,
         "attribution": null,
-        "sha256": null,
-        "local_path": "res://archive/sfx/trade.cap.wav"
+        "sha256": "e3791a17031907b90f3e2d3f611abaee82e512881b5693ffcaa43da39d3e1ea4",
+        "local_path": "res://beta/sound/trade.cap.wav"
       }
     },
     {
       "id": "build.snap",
       "bus": "UI",
       "search_query": "short neutral construction placement click",
-      "variant_count": 3,
+      "variant_count": 1,
       "gain_db": -20,
       "pitch_scale": [
         0.98,
@@ -307,7 +307,7 @@
       "cooldown_ms": 100,
       "space": "2d",
       "playback": "one_shot",
-      "status": "UNRESOLVED_NO_FILE",
+      "status": "SYNTHESIZED",
       "source_candidates": [
         "cc0",
         "sonniss_gdc",
@@ -320,15 +320,15 @@
         "license_url": null,
         "license_version_or_date": null,
         "attribution": null,
-        "sha256": null,
-        "local_path": "res://archive/sfx/build.snap.wav"
+        "sha256": "84ced44f80709777ec47c35b2e7a22b04c490aa69f22debcfa6e590f4e937517",
+        "local_path": "res://beta/sound/build.snap.wav"
       }
     },
     {
       "id": "locomotive.no6.steam_hiss",
       "bus": "Ambience",
       "search_query": "generic steam release hiss; fictional locomotive No. 6 by event",
-      "variant_count": 3,
+      "variant_count": 1,
       "gain_db": -25,
       "pitch_scale": [
         0.98,
@@ -338,7 +338,7 @@
       "cooldown_ms": 300,
       "space": "3d",
       "playback": "loop_optional",
-      "status": "UNRESOLVED_NO_FILE",
+      "status": "SYNTHESIZED",
       "source_candidates": [
         "cc0",
         "sonniss_gdc",
@@ -351,8 +351,8 @@
         "license_url": null,
         "license_version_or_date": null,
         "attribution": null,
-        "sha256": null,
-        "local_path": "res://archive/sfx/locomotive.no6.steam_hiss.wav"
+        "sha256": "19e4d587fd6a4ae7b09f662bc315b852095681ba08d3d13f270cbd819a5037ec",
+        "local_path": "res://beta/sound/locomotive.no6.steam_hiss.wav"
       }
     }
   ]
