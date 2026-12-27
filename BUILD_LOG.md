@@ -99,3 +99,8 @@
 - 1c167f9. Mapped all seven alliance bases, two additional powers and home from sector IDs. N then F also works on tour.
 - Headless import and boot exited 0. Checked ten native labels, hover, the normal layer and both PNG orientations.
 - No travel or save unlocks. Headquarters are fixed locations, not live patrol positions.
+
+## Ground and pavement scans
+- f4f0945. Packed 48 verified 2K maps into 12 terrain pairs. Erosion, water depth, impact damage and road wear drive placement outside the depot.
+- Import and three-frame boot passed. Inspected native views at Paluxy, the refinery, Sunset Service and Canyon Dam.
+- The original four layers remain the base. The apron retains its existing surface. Exit warnings persist.
