@@ -41,7 +41,9 @@ func tick(delta: float) -> void:
 func meet(body: CharacterBody3D, delta: float) -> void:
 	var at: Vector3 = car.to_local(body.position)
 	var speed: float = car.pace()
-	var over := Vector2(HALF.x+.34-absf(at.x),HALF.y+.34+absf(speed)*delta*1.5-absf(at.z))
+	var brain = body.get_node("Brain")
+	var room: float = .34+brain.bulk*.65
+	var over := Vector2(HALF.x+room-absf(at.x),HALF.y+room+absf(speed)*delta*1.5-absf(at.z))
 	if over.x<=0 or over.y<=0 or at.y>1.6 or at.y<-2.5:
 		return
 	# Push out through the nearest face, and mostly forward when run down.
@@ -55,9 +57,9 @@ func meet(body: CharacterBody3D, delta: float) -> void:
 	struck[body] = .7
 	var spiked: bool = car.mounts.bumper_mount!="" and at.z>1.5
 	var damage := roundi((hard-1.2)*(9.0 if spiked else 4.6))
-	thrown[body] = out*(hard*1.05+1.5)
-	var brain = body.get_node("Brain")
+	# A beast gives ground but is not flung, and costs the truck most of its speed.
+	thrown[body] = out*(hard*1.05+1.5)*(.3 if brain.bulk else 1.0)
 	brain.stagger = maxi(brain.stagger,26)
-	car.linear_velocity *= .96
+	car.linear_velocity *= .45 if brain.bulk else .96
 	car.bumped(hard)
 	game.hurt(body,maxi(1,damage))

@@ -81,6 +81,24 @@
         "circuitry": 3,
         "metal_scrap": 4
       }
+    },
+    {
+      "id": "tyrant",
+      "name": "Tyrant",
+      "archetype": "beast",
+      "max_hp": 480,
+      "game_damage": 22,
+      "threat": 9,
+      "loot_table_id": "raider_cache",
+      "mesh_path": "res://archive/characters/tyrant.gltf",
+      "sight": 40,
+      "range": 3,
+      "speed": 3.6,
+      "drop": {
+        "metal_scrap": 10,
+        "circuitry": 4,
+        "rubber": 4
+      }
     }
   ]
 }

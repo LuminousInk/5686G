@@ -41,13 +41,17 @@ static func mannequin(root: Node3D, tint: Color) -> Skeleton3D:
 	return skeleton
 
 
+# Names other authors gave the same moves.
+const ALSO := {"idle":"stand","stagger":"pain"}
+
+
 static func animate(root: Node, action: String, again := false, pace := 1.0) -> void:
 	var players := root.find_children("*","AnimationPlayer",true,false)
 	if players.is_empty():
 		return
 	var animator: AnimationPlayer = players[0]
 	for clip in animator.get_animation_list():
-		if String(clip).to_lower().contains(action):
+		if String(clip).to_lower().contains(action) or ALSO.has(action) and String(clip).to_lower().contains(ALSO[action]):
 			animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if action in ["idle","run"] else Animation.LOOP_NONE
 			# Restart only a clip that is already running, so every other change keeps its blend.
 			if again and animator.current_animation==clip:
@@ -68,6 +72,13 @@ static func setup(body: CharacterBody3D, spec: Dictionary, path: String) -> void
 			mesh.mesh = BoxMesh.new()
 			mesh.position.y = 1
 			visual.add_child(mesh)
+		elif spec.archetype=="beast":
+			var hulk := MeshInstance3D.new()
+			var block := BoxMesh.new()
+			block.size = Vector3(1.9,2.6,2.6)
+			hulk.mesh = block
+			hulk.position.y = 1.3
+			visual.add_child(hulk)
 		else:
 			mannequin(visual,Color("ab4229" if spec.archetype=="raider" else "74834e"))
 	var skeletons := visual.find_children("*","Skeleton3D",true,false)

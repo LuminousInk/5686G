@@ -11,24 +11,37 @@ var cooldown := 0
 var patrol_origin: Vector3
 var cover := Vector3.INF
 # Ticks from the start of a swing or a raised rifle to the hit, matched to each clip.
-const WINDUP := {"raider":26,"ghoul":28,"bot":0}
+const WINDUP := {"raider":26,"ghoul":28,"bot":0,"beast":20}
 # The authored run covers its own ground at this speed.
-const STRIDE := 2.57
+const STRIDE := {"beast":3.5}
+const WALKER := 2.57
+# How near a claw has to be, and how much room the body takes beyond a person's.
+const REACH := {"beast":3.1}
+const BULK := {"beast":.95}
 const CORPSE := 8.0
 # Ticks each authored swing lasts.
-const LENGTH := {"raider":72,"ghoul":60}
+const LENGTH := {"raider":72,"ghoul":60,"beast":74}
 var windup := -1
 # A raider holds its ground for three shots, then runs for new cover.
 var volley := 0
 var relocate := 0
 var flash: Node3D
 var flash_until := 0
+var melee := false
+var reach := 2.45
+var bulk := 0.0
+# Health at which a beast next reels.
+var brink := 0
 
 
 func setup(body: CharacterBody3D, session, profile: Dictionary) -> void:
 	actor = body
 	game = session
 	spec = profile
+	melee = spec.archetype in ["ghoul","beast"]
+	reach = REACH.get(spec.archetype,reach)
+	bulk = BULK.get(spec.archetype,0.0)
+	brink = int(spec.max_hp)*3/4
 	patrol_origin = body.position
 	for id in ["patrol","rush","attack","cover","stagger","dead"]:
 		var state := LimboState.new()
@@ -48,6 +61,8 @@ func enter_state(id: String) -> void:
 		actor.collision_layer = 0
 		if actor.has_meta("rag"):
 			fall()
+		elif spec.archetype=="beast":
+			Rig.animate(actor,"die")
 		else:
 			actor.create_tween().tween_property(actor.get_node("VisualRoot"),"rotation:x",1.53,.35)
 		if actor.has_meta("lane"):
@@ -62,7 +77,7 @@ func enter_state(id: String) -> void:
 	var action: String = {"rush":"run","cover":"run","patrol":"idle","attack":"idle"}.get(id,id)
 	if id!="attack":
 		windup = -1
-	Rig.animate(actor,action,false,spec.speed/STRIDE if action=="run" else 1.0)
+	Rig.animate(actor,action,false,spec.speed/STRIDE.get(spec.archetype,WALKER) if action=="run" else 1.0)
 
 
 # The blow carries the head and chest furthest and leaves the feet behind, so the body goes over backwards.
@@ -91,6 +106,13 @@ func hurt(remaining: int) -> void:
 		enter("stagger")
 		if actor.has_meta("rag"):
 			actor.get_meta("rag").stagger(&"UpperChest",actor.basis.z*9)
+	elif spec.archetype=="beast":
+		# Small hits do nothing. Each lost quarter of its health makes it reel.
+		if remaining<=brink:
+			while brink>=remaining:
+				brink -= maxi(1,int(spec.max_hp)/4)
+			stagger = 40
+			enter("stagger")
 	elif actor.has_meta("rag"):
 		# Tougher bodies keep fighting but still take the blow.
 		actor.get_meta("rag").stagger(&"UpperChest",actor.basis.z*5)
@@ -125,7 +147,7 @@ func act() -> bool:
 	var target: Vector3 = game.player.position
 	var distance := actor.position.distance_to(target)
 	var clear: bool = distance<=spec.sight and game.ray(actor.position+Vector3.UP,target+Vector3.UP,[actor.get_rid()]).get("collider")==game.player
-	if clear and distance<2.45:
+	if clear and distance<reach:
 		attack(60)
 		return true
 	if spec.archetype=="bot" and not clear and clock<105:
@@ -134,7 +156,7 @@ func act() -> bool:
 		var axis := patrol_origin.direction_to(Vector3(lane.end[0],0,lane.end[1]))
 		actor.position = patrol_origin+axis*sin(clock*PI/105)*2
 		return true
-	if spec.archetype!="ghoul" and clear and distance<=spec.range:
+	if not melee and clear and distance<=spec.range:
 		# Nobody turns their back on a rifle at arm's length.
 		if relocate>0 and distance>5.5:
 			relocate -= 1
@@ -162,7 +184,7 @@ func attack(interval: int) -> void:
 	elif windup<0 and cooldown==0:
 		windup = WINDUP.get(spec.archetype,0)
 		if windup:
-			Rig.animate(actor,"attack",true)
+			swing()
 	if windup!=0:
 		return
 	windup = -1
@@ -180,8 +202,13 @@ func attack(interval: int) -> void:
 		game.audio.spatial("combat.enemy_shot",flash.global_position)
 
 
+# A beast leads with one claw, then the other.
+func swing() -> void:
+	Rig.animate(actor,"attack2" if spec.archetype=="beast" and volley%2 else "attack",true)
+
+
 # Turn at a person's pace instead of snapping.
 func face(point: Vector3) -> void:
 	var way := point-actor.position
 	if Vector2(way.x,way.z).length()>.01:
-		actor.rotation.y = rotate_toward(actor.rotation.y,atan2(-way.x,-way.z),.13)
+		actor.rotation.y = rotate_toward(actor.rotation.y,atan2(-way.x,-way.z),.07 if bulk else .13)

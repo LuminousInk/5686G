@@ -24,7 +24,8 @@
             "enum": [
               "raider",
               "ghoul",
-              "bot"
+              "bot",
+              "beast"
             ]
           },
           "max_hp": {

@@ -4,7 +4,7 @@ extends RefCounted
 # Hostiles cannot see a driver inside a cab, so they go for the truck instead: claws at the doors, rifles from range.
 const ARM := 1.15
 # Ticks between blows. Plate is slower work than a person in the open.
-const EVERY := {"raider":170,"bot":56,"ghoul":140}
+const EVERY := {"raider":170,"bot":56,"ghoul":140,"beast":120}
 var car
 var game
 
@@ -28,9 +28,9 @@ func in_reach(body: CharacterBody3D) -> bool:
 		return false
 	var at: Vector3 = car.to_local(body.position)
 	var gap := Vector3(maxf(0,absf(at.x)-TruckRam.HALF.x),maxf(0,maxf(-1.8-at.y,at.y-2)),maxf(0,absf(at.z)-TruckRam.HALF.y)).length()
-	if gap<ARM:
+	if gap<ARM+brain.bulk:
 		return true
-	if brain.spec.archetype=="ghoul" or gap>brain.spec.range:
+	if brain.melee or gap>brain.spec.range:
 		return false
 	var chest: Vector3 = car.global_transform*Vector3(0,1.2,0)
 	return game.ray(body.position+Vector3.UP,chest,[body.get_rid()]).get("collider")==car

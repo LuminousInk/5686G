@@ -100,6 +100,9 @@ func advance(enemy: CharacterBody3D) -> void:
 		enemy.get_node("Brain").face(point)
 		if int(enemy.get_meta("attack"))==0:
 			enemy.set_meta("attack",45)
+			if enemy.get_node("Brain").bulk:
+				enemy.get_node("Brain").enter("attack")
+				enemy.get_node("Brain").swing()
 			yard.damage(point,int(game.enemies[enemy.get_meta("enemy")].game_damage))
 		return
 	if not enemy.get_node("Brain").act():
@@ -108,8 +111,9 @@ func advance(enemy: CharacterBody3D) -> void:
 
 # The piece in this hostile's way, if any.
 func barrier(enemy: CharacterBody3D) -> Vector3:
+	var bulk: float = enemy.get_node("Brain").bulk
 	for point in yard.placed:
-		if enemy.position.distance_to(point)<1.1 and yard.placed[point].get_meta("piece") in HARD:
+		if enemy.position.distance_to(point)<1.1+bulk and yard.placed[point].get_meta("piece") in HARD:
 			return point
 	var path: PackedVector3Array = enemy.get_meta("path")
 	var next := int(enemy.get_meta("next"))
@@ -130,7 +134,7 @@ func barrier(enemy: CharacterBody3D) -> Vector3:
 		return Vector3.INF
 	var query := PhysicsShapeQueryParameters3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(.14,1.05,minf(.55,way.length()))
+	box.size = Vector3(.14+bulk,1.05,minf(.55+bulk,way.length()))
 	query.shape = box
 	query.transform = Transform3D(Basis.looking_at(way),enemy.position+way.normalized()*(.1+box.size.z*.5)+Vector3.UP*1.05)
 	query.exclude = [enemy.get_rid(),game.player.get_rid()]

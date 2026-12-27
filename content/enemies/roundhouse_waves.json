@@ -75,6 +75,21 @@
           "count": 1
         }
       ]
+    },
+    {
+      "id": "roundhouse_6",
+      "number": 6,
+      "zone_id": "roundhouse",
+      "groups": [
+        {
+          "enemy_id": "tyrant",
+          "count": 1
+        },
+        {
+          "enemy_id": "ghoul",
+          "count": 4
+        }
+      ]
     }
   ]
 }
