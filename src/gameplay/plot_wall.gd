@@ -1,7 +1,7 @@
 class_name PlotWall
 extends RefCounted
 
-# The perimeter. Nobody built it: a long train parked round the yard, loose container stacks where there is no track,
+# The perimeter. Nobody built it: strings of cars left on the old sidings, loose container stacks where there is no track,
 # and one car missing at each entrance. Upgrades turn it into a wall: boards and stairs, battlements and lamps, a gun post.
 # Every unit has its own spot on the ring. X follows the wall, +Z faces the yard, and unit 0 stands at the entrance.
 const NEAR := 26.0

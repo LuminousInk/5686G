@@ -1,27 +1,22 @@
 # Building catalogue: Brazos Boneyard plots
 
-The turntable is the plaza: six large plots and the powerhouse face it in a ring, with three small plots beside it. Wrecks, crates and containers fill the band behind them, out to the perimeter. Two endgame slots stand in the train shed, one on each side of the engine. The perimeter is a parked train on the south and west and loose container stacks on the east, with one car missing at each of three entrances; it only looks like a wall once it is upgraded. Clear one, choose what it is for, and the crew raises it. It upgrades itself after a raid when the materials are there, or at once by hand. Large buildings are one per yard. A building cannot stand while its faction's rival has one standing. Pulling a building down returns half of what went into it.
+The turntable is the plaza: four outdoor plots face it, one in each quarter, with the powerhouse set back beside the south lane. Wrecks, crates and containers fill the band behind them, out to the perimeter. Two endgame slots stand in the train shed, one on each side of the engine. The perimeter is strings of abandoned cars on straight old sidings to the south and west and loose container stacks on the east, with one car missing at each of three entrances; it only looks like a wall once it is upgraded. Clear one, choose what it is for, and the crew raises it. It upgrades itself after a raid when the materials are there, or at once by hand. Large buildings are one per yard. A building cannot stand while its faction's rival has one standing. Pulling a building down returns half of what went into it.
 
 Power opens the yard. Each plot opens once the yard makes enough of it, tiers 2 and 3 of any building need 20 and 45 power, and every building draws some. When there is too little, the later plots go dark: no bonus, yield, turret or crew until it is back. The powerhouse makes most of it; up to 4 hand-built generators add what their own wires do not use. Hand-built lights, turrets and pumps still need a wire to a generator.
 
 | Plot | Size | Opens at | Position |
 |---|---|---|---|
-| North-west side | large | 50 | -26.22, -11.67 |
-| North-east side | large | start | 26.61, -10.75 |
-| East side | large | 14 | 26.53, 10.94 |
-| West side | large | 14 | -26.42, 11.21 |
-| South-west side | large | 34 | -10.05, 26.88 |
-| South-east side | large | 34 | 9.77, 26.99 |
-| East line | small | start | 13.5, 5.8 |
-| West line | small | 14 | -13.5, 5.4 |
-| South line | small | 34 | -5.5, 12.3 |
-| Powerhouse | power | start | 19.79, 20.78 |
-| Container row, north | wall | start | 39.82, -22.84 |
-| Container row, south | wall | start | 49.35, 13.56 |
-| South train, east | wall | start | 28.11, 42.36 |
-| South train, west | wall | start | -21.45, 45.76 |
-| West train, south | wall | start | -46.43, 21.58 |
-| West train, north | wall | start | -43.55, -20.6 |
+| North-east corner | large | start | 26.98, -10.9 |
+| South-east corner | large | 14 | 22.75, 10.13 |
+| South-west corner | large | 34 | -15.21, 15.75 |
+| North-west corner | large | 34 | -23.2, -10.09 |
+| Powerhouse | power | start | 11.59, 26.04 |
+| Container row, north | wall | start | 45.01, -24.22 |
+| Container row, south | wall | start | 49.2, 13.65 |
+| South train, east | wall | start | 29.7, 44.79 |
+| South train, west | wall | start | -21.25, 45.0 |
+| West train, south | wall | start | -49.79, 22.1 |
+| West train, north | wall | start | -47.46, -21.64 |
 | Train shed, left bays | major | 50 | -10.58, -23.75 |
 | Train shed, right bays | major | 50 | 13.39, -22.29 |
 
@@ -250,26 +245,6 @@ People need roofs. People with roofs pay their way. Boxcar at street level, west
 | 1. Bunk car | 15 metal, 30 wood | max HP +5; each raid held: +8 caps | Boxcar with a porch and a stove. |
 | 2. Boarding house | 30 metal, 55 wood, 2 circuitry, 1 rubber | draws 2 power; max HP +10; each raid held: +16 caps | Two floors, outside stair and a washing line. |
 | 3. Rail hotel | 55 metal, 85 wood, 6 circuitry, 3 rubber | draws 4 power; max HP +15; each raid held: +26 caps, +2 food | Painted false front with a balcony. |
-
-### Gun Nest (`gun_nest`)
-
-Turrets on their own battery. Nothing to wire. Boiler plate and sandbags, amber warning stripe.
-
-| Tier | Cost | Does | Looks like |
-|---|---|---|---|
-| 1. Single mount | 25 metal, 10 wood, 3 circuitry, 1 rubber | draws 3 power; 1 turret (6 damage, 14 m) | Scrap ring with one turret. |
-| 2. Twin mount | 45 metal, 20 wood, 7 circuitry, 3 rubber | draws 5 power; 2 turrets (7 damage, 16 m) | Two turrets behind plate. |
-| 3. Battery | 75 metal, 30 wood, 14 circuitry, 5 rubber | draws 8 power; 3 turrets (9 damage, 18 m) | Three turrets and a raised rear mount. |
-
-### Watch Post (`watch_post`)
-
-Yard hands take turns on the line. Rail timber, tin roof, a brass bell.
-
-| Tier | Cost | Does | Looks like |
-|---|---|---|---|
-| 1. Sentry box | 10 metal, 25 wood | 1 yard hand (7 damage, 22 m) | One yard hand behind planks. |
-| 2. Double post | 25 metal, 45 wood, 2 circuitry, 1 rubber | draws 1 power; 2 yard hands (8 damage, 24 m) | Second hand and a lamp. |
-| 3. Watch platform | 45 metal, 75 wood, 5 circuitry, 2 rubber | draws 3 power; 2 lookouts (14 damage, 30 m) | Raised deck under a tin roof. |
 
 ### Powerhouse (`powerhouse`)
 

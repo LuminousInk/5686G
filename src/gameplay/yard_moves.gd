@@ -30,12 +30,10 @@ static func keep_clear(plan: Dictionary) -> Array:
 						var spot: Vector3 = frame*Vector3(x,0,z)
 						rows.append([spot.x,spot.z,absf(frame.basis.z.x)>.7])
 			continue
-		for x in ([-3.5,3.5] if plot.size!="small" else [0]):
-			for z in ([-3.0,0,3.0] if plot.size!="small" else [0]):
+		for x in [-3.5,3.5]:
+			for z in [-3.0,0,3.0]:
 				var at := Vector2(x,z).rotated(-deg_to_rad(plot.yaw))
 				rows.append([plot.position[0]+at.x,plot.position[1]+at.y,absf(plot.yaw)==90])
-	for point in plan.yard.track:
-		rows.append([point[0],point[1],false])
 	return rows
 
 
@@ -131,6 +129,12 @@ static func clutter(game, plan: Dictionary) -> void:
 			bounds = bounds.merge(mesh.get_aabb())
 		model.position = Vector3(row[1],0,row[2])
 		model.rotation_degrees.y = row[3]
+		# A fifth number tips it over, on its side.
+		if row.size()>4:
+			model.rotation_degrees.x = row[4]
+			model.position.y = 1.2
+			box(heap,model.position,Vector3(bounds.size.x,2.4,bounds.size.y),row[3])
+			continue
 		var tall: float = bounds.size.y if row[0]!="temple/power_pole" else 6.0
 		var wide := bounds.size if row[0]!="temple/power_pole" else Vector3(.4,6,.4)
 		box(heap,model.position+Vector3.UP*tall*.5,Vector3(wide.x,tall,wide.z),row[3])

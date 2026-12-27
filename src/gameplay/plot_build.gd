@@ -8,7 +8,6 @@ const SKINS := {"wood":"","sand":"cast","clay":"brick","red":"brick","dark":"iro
 const FULL := Vector3(11,0,9)
 # Two bays of the train shed, under the roof.
 const SHED := Vector3(11,0,7.4)
-const SMALL := Vector3(4,0,4)
 static var paints := {}
 static var flags := {}
 
@@ -20,7 +19,7 @@ static func size_of(plot: Dictionary) -> Vector3:
 		return Vector3(8,0,9)
 	if plot.size=="major":
 		return SHED
-	return SMALL if plot.size=="small" else FULL
+	return FULL
 
 
 static func paint(tone: String, faction: Dictionary) -> StandardMaterial3D:

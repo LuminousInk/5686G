@@ -35,16 +35,10 @@ func post(plots) -> void:
 		if tier.is_empty() or tier.guards.is_empty():
 			continue
 		var spec: Dictionary = plots.catalog[plots.sites[i].building]
-		var small: bool = plots.plan.plots[i].size=="small"
 		for n in int(tier.guards.count):
 			var at: Vector3
 			if plots.plan.plots[i].size=="wall":
 				at = PlotWall.frames(plots.plan.plots[i])[0]*Vector3(PlotWall.gate(plots.plan.plots[i])*1.9,PlotWall.top(plots.plan.plots[i]),0)
-			elif small:
-				var slot := Vector3((n-(tier.guards.count-1)*.5)*1.25,0,.9)
-				if tier.guards.has("turret") and n==2:
-					slot = Vector3(0,1.5,-1.1)
-				at = plots.bodies[i].transform*slot
 			else:
 				if used>=stands.size():
 					break

@@ -6,8 +6,8 @@ static func run(game, check: Callable) -> void:
 	var world = game.corridor
 	game.player.position = car.position+Vector3(1.6,.003,0)
 	var ok: bool = car.mounts.roof_mount=="heavy_mg" and car.enter_vehicle()
-	# Stage at the last straight inside the depot. Cross the seam on live wheel forces.
-	car.position = Vector3(51,.03,35)
+	# Stage on the last straight, past the cars left on the south siding. Cross the seam on live wheel forces.
+	car.position = Vector3(56,.03,35)
 	car.rotation = Vector3(0,PI/2,0)
 	car.linear_velocity = Vector3.ZERO
 	car.angular_velocity = Vector3.ZERO

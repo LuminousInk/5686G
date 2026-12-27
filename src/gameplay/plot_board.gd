@@ -83,7 +83,8 @@ func input_key(key: int) -> void:
 	if key==KEY_B:
 		map.toggle()
 		game.yard.select(game.yard.last)
-	elif key>=KEY_1 and key<=KEY_9:
-		open(key-KEY_1)
-	elif key==KEY_0:
-		open(9)
+	elif key>=KEY_0 and key<=KEY_9:
+		for i in game.plots.sites.size():
+			if PlotDesk.number(i)==key-KEY_0:
+				open(i)
+				return
