@@ -39,7 +39,10 @@ func _ready() -> void:
 	shape.size = top.size
 	zone.spawn("Workbench",Vector3(8,.465,14),top,Color("695341"),shape)
 	bench = zone.get_node("Workbench")
-	game.yard.block(bench,Vector3(.4,.22,.25),Vector3(.53,.57,0),Color("356073"))
+	if Visuals.mount(bench,{"mesh_path":"res://archive/prop/workbench.gltf"}):
+		bench.get_node("Mesh").hide()
+	else:
+		game.yard.block(bench,Vector3(.4,.22,.25),Vector3(.53,.57,0),Color("356073"))
 	for i in 8:
 		var spark := MeshInstance3D.new()
 		var mesh := SphereMesh.new()

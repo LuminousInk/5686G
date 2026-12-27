@@ -45,7 +45,7 @@ func spatial(id: String, point: Vector3) -> void:
 		var source := SpatialAudio3D.new()
 		source.volume_db = slot.gain_db
 		source.stream = resolve_stream(id, slot)
-		if synthesized.has(id) or id == "combat.gunshot":
+		if synthesized.has(id) or id in ["combat.gunshot","combat.enemy_shot"]:
 			# Short fictional action cue stays dry, including a licensed local stream.
 			# This avoids an uninitialized reverb player on immediate first playback.
 			source.reverb_enabled = false
@@ -67,6 +67,7 @@ func spatial(id: String, point: Vector3) -> void:
 const FALLBACK_RATE := 24000
 const FALLBACK_LENGTHS := {
 	"combat.gunshot": 0.14,
+	"combat.enemy_shot": 0.42,
 	"combat.reload": 0.24,
 	"combat.hit_confirm": 0.09,
 }
@@ -97,6 +98,10 @@ func fallback_stream(id: String) -> AudioStreamWAV:
 				sample = (0.52 * sin(TAU * (740.0*t - 1350.0*t*t)) +
 					0.18 * sin(TAU * (1110.0*t - 800.0*t*t)) +
 					0.10 * grain) * exp(-5.0*x)
+			"combat.enemy_shot":
+				# Synthesized noise crack over a falling thump, with a short tail.
+				sample = (0.80 * grain * exp(-34.0*x) + 0.62 * sin(TAU * (128.0*t - 120.0*t*t)) * exp(-9.0*x) +
+					0.16 * grain * exp(-5.0*x))
 			"combat.reload":
 				# An abstract reset stutter, not a recording of physical mechanisms.
 				var pulse := maxf(0.0, 1.0 - absf(t - 0.035) / 0.035)

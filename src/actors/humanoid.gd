@@ -41,7 +41,7 @@ static func mannequin(root: Node3D, tint: Color) -> Skeleton3D:
 	return skeleton
 
 
-static func animate(root: Node, action: String) -> void:
+static func animate(root: Node, action: String, again := false, pace := 1.0) -> void:
 	var players := root.find_children("*","AnimationPlayer",true,false)
 	if players.is_empty():
 		return
@@ -49,8 +49,10 @@ static func animate(root: Node, action: String) -> void:
 	for clip in animator.get_animation_list():
 		if String(clip).to_lower().contains(action):
 			animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if action in ["idle","run"] else Animation.LOOP_NONE
-			if animator.current_animation!=clip:
-				animator.play(clip,.16)
+			if again:
+				animator.stop(true)
+			if again or animator.current_animation!=clip:
+				animator.play(clip,.16,pace)
 			return
 
 
@@ -75,4 +77,38 @@ static func setup(body: CharacterBody3D, spec: Dictionary, path: String) -> void
 			rag.collision_layer = 1<<9
 			rag.collision_mask = 1
 			body.set_meta("rag",rag)
+	if spec.archetype=="raider":
+		visual.add_child(barrel_flash())
 	animate(visual,"idle")
+
+
+# Lit for a moment by the brain when a shot leaves the pipe rifle.
+static func barrel_flash() -> Node3D:
+	var root := Node3D.new()
+	root.name = "Flash"
+	root.position = Vector3(-.106,1.485,.88)
+	root.hide()
+	var light := OmniLight3D.new()
+	light.light_color = Color("ffb364")
+	light.light_energy = 1.2
+	light.light_specular = .1
+	light.omni_range = 4
+	root.add_child(light)
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	paint.albedo_color = Color("ff7a1c")*2.6
+	for size in [Vector3(.05,.05,.21),Vector3(.022,.12,.05),Vector3(.12,.022,.05)]:
+		var petal := MeshInstance3D.new()
+		var ball := SphereMesh.new()
+		ball.radius = .5
+		ball.height = 1
+		ball.radial_segments = 12
+		ball.rings = 6
+		ball.material = paint
+		petal.mesh = ball
+		petal.scale = size
+		petal.position.z = size.z*.5
+		petal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(petal)
+	return root

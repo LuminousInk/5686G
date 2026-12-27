@@ -7,6 +7,7 @@ var eyes := PhantomCamera3D.new()
 var portrait := PhantomCamera3D.new()
 var dialogue: DialogueResource
 var active := false
+var glow := OmniLight3D.new()
 var replies := []
 var generation := 0
 
@@ -19,7 +20,6 @@ func _init(session) -> void:
 	var people: Dictionary = game.data("characters/yard")
 	for body in [dealer,zone.get_node("Ticket")]:
 		var root := Visuals.pivot(body,"VisualRoot",Vector3.DOWN*body.position.y)
-		root.rotation.y = PI
 		root.set_meta("profile",SkeletonProfileHumanoid.new())
 		if Visuals.mount(root,people[String(body.name).to_lower()]):
 			body.get_node("Mesh").hide()
@@ -35,16 +35,30 @@ func _init(session) -> void:
 	portrait.tween_resource.transition = PhantomCameraTween.TransitionType.SINE
 	game.player.camera.add_child(eyes)
 	game.add_child(portrait)
+	glow.light_color = Color("ffd2a0")
+	glow.omni_range = 3.2
+	glow.light_specular = .3
+	glow.light_cull_mask = Visuals.BOUNCED
+	glow.position = Vector3(-.7,.45,.1)
+	glow.light_energy = 0
+	portrait.add_child(glow)
 
 
 func focus(body: Node3D) -> void:
 	var eye: Vector3 = game.player.camera.global_position
-	var face := body.global_position + Vector3.UP*.55
-	portrait.global_position = face + face.direction_to(eye)*minf(1.45,face.distance_to(eye))
+	# Turn the speaker to whoever is talking to them.
+	var figure: Node3D = body.get_node_or_null("VisualRoot")
+	if figure:
+		var heading := atan2(eye.x-body.position.x,eye.z-body.position.z)
+		game.create_tween().tween_property(figure,"rotation:y",figure.rotation.y+wrapf(heading-figure.rotation.y,-PI,PI),.45).set_trans(Tween.TRANS_SINE)
+	var face := Vector3(body.global_position.x,1.42,body.global_position.z)
+	portrait.global_position = face + face.direction_to(eye)*minf(1.2,face.distance_to(eye))
 	if not face.is_equal_approx(portrait.global_position):
-		portrait.look_at(face)
+		# Keep the face above the words.
+		portrait.look_at(face+Vector3.DOWN*.34)
 	camera.global_transform = game.player.camera.global_transform
 	camera.make_current()
+	glow.light_energy = 1.1
 	if portrait.priority!=20:
 		portrait.priority = 20
 

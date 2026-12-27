@@ -35,7 +35,11 @@ func _ready() -> void:
 	shape.position.y = .32
 	add_child(shape)
 	var root := Visuals.pivot(self,"Chassis")
-	if not Visuals.mount(root,game.data("assets/archive_manifest").slots.buggy):
+	var model := Visuals.mount(root,{"mesh_path":"res://archive/vehicle/buggy.gltf"},["Wheel"])
+	var hub: MeshInstance3D = model.get_node("Wheel") if model else null
+	if hub:
+		model.remove_child(hub)
+	elif not Visuals.mount(root,game.data("assets/archive_manifest").slots.buggy):
 		game.yard.block(root,Vector3(1.8,.6,3.8),Vector3(0,.23,0),Color("8f4527"))
 		game.yard.block(root,Vector3(1.63,.7,1.75),Vector3(0,.84,-.26),Color("384244"))
 		game.yard.block(root,Vector3(1.76,.12,1.98),Vector3(0,1.21,-.26),Color("ac632d"))
@@ -54,6 +58,11 @@ func _ready() -> void:
 			wheel.use_as_traction = true
 			wheel.use_as_steering = z>0
 			add_child(wheel)
+			if hub:
+				var copy := hub.duplicate()
+				copy.rotation.y = PI if x<0 else 0.0
+				wheel.add_child(copy)
+				continue
 			var tire := MeshInstance3D.new()
 			var rubber := CylinderMesh.new()
 			rubber.top_radius = .43
@@ -65,6 +74,8 @@ func _ready() -> void:
 			tire.mesh = rubber
 			tire.rotation.z = PI/2
 			wheel.add_child(tire)
+	if hub:
+		hub.free()
 	sockets.roof_mount = Visuals.pivot(self,"RoofMount",Vector3(0,1.46,0))
 	sockets.hood_mount = Visuals.pivot(self,"HoodMount",Vector3(0,.65,1.4))
 	sockets.bumper_mount = Visuals.pivot(self,"BumperMount",Vector3(0,.07,2))

@@ -60,6 +60,7 @@ func _ready() -> void:
 	armory = preload("res://gameplay/armory.gd").new()
 	add_child(armory)
 	wrist.setup(self)
+	dress_yard()
 	player.camera.add_child(wrist)
 	car = preload("res://vehicles/wasteland_vehicle.gd").new()
 	add_child(car)
@@ -70,6 +71,27 @@ func _ready() -> void:
 	map_layer.add_child(overview)
 	corridor = preload("res://world/corridor.gd").new()
 	add_child(corridor)
+
+
+# Authored stand-ins for the zone's plain boxes. The colliders stay as they are.
+func dress_yard() -> void:
+	# The yard's bounce lives in its baked maps, so moving things need their own in shade.
+	for row in [[Vector3(-45,150,70),"b9c6e0",.55],[Vector3(70,-150,-45),"e0a877",.5]]:
+		var bounce := OmniLight3D.new()
+		bounce.position = row[0]
+		bounce.light_color = Color(row[1])
+		bounce.light_energy = row[2]
+		bounce.omni_range = 700
+		bounce.omni_attenuation = 0
+		bounce.light_specular = 0
+		bounce.light_volumetric_fog_energy = 0
+		bounce.light_indirect_energy = 0
+		bounce.light_cull_mask = Visuals.BOUNCED
+		add_child(bounce)
+	for row in [["SupplyLocker","locker"],["SaveCot","cot"],["Breach","breach_sign"]]:
+		var body: Node3D = get_parent().get_node(row[0])
+		if Visuals.mount(body,{"mesh_path":"res://archive/prop/%s.gltf" % row[1]}):
+			body.get_node("Mesh").hide()
 
 
 func spawn_enemy(id: String, at: Vector3, mesh_path := "") -> CharacterBody3D:

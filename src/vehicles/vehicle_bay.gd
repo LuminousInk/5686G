@@ -16,7 +16,10 @@ func _init(vehicle) -> void:
 	shape.size = mesh.size
 	game.get_parent().spawn("VehicleBay",Vector3(15.5,.64,15),mesh,Color("ac7a2f"),shape)
 	terminal = game.get_parent().get_node("VehicleBay")
-	game.yard.block(terminal,Vector3(.54,.34,.56),Vector3.UP*.35,Color("24454a"))
+	if Visuals.mount(terminal,{"mesh_path":"res://archive/prop/vehicle_terminal.gltf"}):
+		terminal.get_node("Mesh").hide()
+	else:
+		game.yard.block(terminal,Vector3(.54,.34,.56),Vector3.UP*.35,Color("24454a"))
 
 
 func near() -> bool:

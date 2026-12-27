@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = "content/audio/sfx_manifest.json"
 SCHEMA = "tools/schemas/content/audio/sfx_manifest.json"
 SKILLS = ("character-rig", "game-vfx", "aaa-realism-persistence", "video-to-animations")
-EXPECTED = ["footstep.concrete","footstep.caliche","footstep.metal","combat.gunshot","combat.reload","combat.hit_confirm","combat.turret_spinup","trade.cap","build.snap","locomotive.no6.steam_hiss"]
+EXPECTED = ["footstep.concrete","footstep.caliche","footstep.metal","combat.gunshot","combat.enemy_shot","combat.reload","combat.hit_confirm","combat.turret_spinup","trade.cap","build.snap","locomotive.no6.steam_hiss"]
 REQUIRED = (MANIFEST, SCHEMA, "docs/ui/hud_layout_spec.md", "docs/ui/audio_hud_skills_README.md",
             *(f"skills/{n}/SKILL.md" for n in SKILLS))
 
@@ -56,7 +56,7 @@ def check(files):
         pass
     else:
         raise AssertionError("duplicate JSON keys accepted")
-    return "PASS audio/HUD/skills source-only: 10 slots, strict schema, 4 skills, HUD modes, 9 negative checks; no runtime/audio test"
+    return "PASS audio/HUD/skills source-only: 11 slots, strict schema, 4 skills, HUD modes, 9 negative checks; no runtime/audio test"
 
 if __name__ == "__main__":
     files = {}

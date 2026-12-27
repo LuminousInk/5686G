@@ -17,7 +17,7 @@ mipmaps/generate=true
 
 
 # Colour, roughness, metal, edge wear, bare edge colour, bare edge metal, grain.
-def material(name, color, rough, metal, wear=0.0, bare=(.42,.40,.37), bare_metal=1.0, grain=.12, rust=0.0, stripes=False, image=None, mud=0.0, folds=0.0, grime=1.0):
+def material(name, color, rough, metal, wear=0.0, bare=(.42,.40,.37), bare_metal=1.0, grain=.12, rust=0.0, stripes=False, image=None, mud=0.0, folds=0.0, grime=1.0, size=1.0, up="Y", planks=False):
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     tree = mat.node_tree
@@ -64,18 +64,18 @@ def material(name, color, rough, metal, wear=0.0, bare=(.42,.40,.37), bare_metal
         return node.outputs[2]
     where = new("ShaderNodeTexCoord").outputs["Object"]
     def noise(scale, detail=6, rough_by=.6):
-        node = value("ShaderNodeTexNoise",Scale=scale,Detail=detail,Roughness=rough_by)
+        node = value("ShaderNodeTexNoise",Scale=scale/size,Detail=detail,Roughness=rough_by)
         link(where,node.inputs["Vector"])
         return node.outputs["Fac"]
     broad = noise(38)
     fine = noise(420,4)
     grit = noise(1500,3)
     # Rounded shading normal against the true one marks exposed edges.
-    soft = value("ShaderNodeBevel",Radius=.0011,samples=8)
+    soft = value("ShaderNodeBevel",Radius=.0011*size,samples=8)
     shape = new("ShaderNodeNewGeometry")
     dot = new("ShaderNodeVectorMath")
     dot.operation = "DOT_PRODUCT"
-    wide = value("ShaderNodeBevel",Radius=.0034 if rust else .0011,samples=8)
+    wide = value("ShaderNodeBevel",Radius=(.0034 if rust else .0011)*size,samples=8)
     link(wide.outputs[0],dot.inputs[0])
     link(shape.outputs["Normal"],dot.inputs[1])
     edge = ramp(math_node("SUBTRACT",1.0,dot.outputs["Value"]),.003 if rust else .006,.05 if rust else .09)
@@ -88,9 +88,17 @@ def material(name, color, rough, metal, wear=0.0, bare=(.42,.40,.37), bare_metal
     else:
         halo = None
         chip = math_node("MULTIPLY",math_node("MULTIPLY",edge,ramp(mixed,.42,.56)),min(1,wear))
-    near = value("ShaderNodeAmbientOcclusion",Distance=.006,samples=12)
+    near = value("ShaderNodeAmbientOcclusion",Distance=.006*size,samples=12)
     dirt = math_node("MULTIPLY",math_node("SUBTRACT",1.0,near.outputs["AO"]),ramp(broad,.25,.6))
     tone = blend(ramp(broad,.3,.72),tuple(c*.80 for c in color),tuple(min(1,c*1.16) for c in color))
+    if planks:
+        # Boards run along X: long fibres, darker latewood and checks.
+        fibre = new("ShaderNodeMapping")
+        fibre.inputs["Scale"].default_value = (130,5,130) if planks=="cross" else (5,130,130)
+        link(where,fibre.inputs[0])
+        grain_map = value("ShaderNodeTexNoise",Scale=1,Detail=5,Distortion=.6)
+        link(fibre.outputs[0],grain_map.inputs["Vector"])
+        tone = blend(ramp(grain_map.outputs["Fac"],.38,.62),tuple(c*.34 for c in color),tone)
     if stripes:
         cell = new("ShaderNodeSeparateXYZ")
         link(where,cell.inputs[0])
@@ -106,7 +114,7 @@ def material(name, color, rough, metal, wear=0.0, bare=(.42,.40,.37), bare_metal
         crust = blend(ramp(fine,.35,.65),(.040,.017,.009),(.205,.070,.020))
         # Rain drags stain down from every opened patch.
         run_map = new("ShaderNodeMapping")
-        run_map.inputs["Scale"].default_value = (330,26,330)
+        run_map.inputs["Scale"].default_value = (330/size,26/size,330/size) if up=="Y" else (330/size,330/size,26/size)
         link(where,run_map.inputs[0])
         run = value("ShaderNodeTexNoise",Scale=1,Detail=4)
         link(run_map.outputs[0],run.inputs["Vector"])
@@ -130,7 +138,7 @@ def material(name, color, rough, metal, wear=0.0, bare=(.42,.40,.37), bare_metal
         paint = blend(math_node("MAXIMUM",caked,blot),paint,tuple(c*grime for c in (.115,.082,.050)))
     dusty = new("ShaderNodeSeparateXYZ")
     link(shape.outputs["Normal"],dusty.inputs[0])
-    dust = math_node("MULTIPLY",ramp(dusty.outputs["Y"],.25,1.0),ramp(broad,.42,.7))
+    dust = math_node("MULTIPLY",ramp(dusty.outputs[up],.25,1.0),ramp(broad,.42,.7))
     paint = blend(math_node("MULTIPLY",dust,.24),paint,tuple(c*grime for c in (.34,.26,.17)))
     crease = None
     if folds:
@@ -157,7 +165,7 @@ def material(name, color, rough, metal, wear=0.0, bare=(.42,.40,.37), bare_metal
     metal_mix.inputs[3].default_value = bare_metal
     metal_out = math_node("MULTIPLY",metal_mix.outputs[0],math_node("SUBTRACT",1.0,math_node("MULTIPLY",dirt,.8)))
     bump = new("ShaderNodeBump")
-    bump.inputs["Distance"].default_value = .00022
+    bump.inputs["Distance"].default_value = .00022*size
     bump.inputs["Strength"].default_value = grain
     height = math_node("SUBTRACT",math_node("ADD",math_node("MULTIPLY",fine,.4),math_node("MULTIPLY",grit,.2)),math_node("MULTIPLY",chip,.4))
     if rust:

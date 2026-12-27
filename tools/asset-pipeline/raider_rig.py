@@ -1,10 +1,12 @@
 """Materials, skinning, posed clips and export for build_raider.py."""
+import json
 import math
 
 import bpy
 import bmesh
 from mathutils import Euler, Matrix, Quaternion, Vector
 
+from resize_gltf import resize
 from worn_paint import finish_atlas, material
 
 SIDES = (("l","Left"),("r","Right"))
@@ -19,7 +21,35 @@ for low,high in SIDES:
 FPS = 30
 
 
+WHO = "raider"
+
+
 def paints(asset):
+    table = clothes(asset)
+    mask = (asset("middleage_lightskinned_male_diffuse.png"),None,0.0)
+    sweater = (asset("shirt-knit.png"),asset("shirt-knit-NORM.png"),.72)
+    jeans = (asset("cargo_pants_diff.png"),asset("cargo_pants_norm.png"),.12)
+    if WHO=="ghoul":
+        # Cooked skin: raw meat shows where the surface has split.
+        table["Skin"] = material("Rot",(.235,.195,.140),.5,0,1.0,bare=(.13,.030,.020),bare_metal=0,rust=1.15,image=mask,grain=1.6,mud=.7,grime=.4,folds=.35)
+        table["Shirt"] = material("Rag",(.120,.110,.085),.95,0,.8,bare=(.16,.13,.09),bare_metal=0,image=sweater,grain=.4,mud=1.0,grime=.45,folds=.6)
+        table["Pants"] = material("Denim",(.17,.22,.30),.95,0,.8,bare=(.13,.13,.12),bare_metal=0,image=jeans,grain=.4,mud=1.1,grime=.45)
+        table["Eye"] = material("Eye",(.33,.30,.20),.15,0,grain=0)
+    elif WHO=="ticket":
+        table["Shirt"] = material("Work",(.040,.060,.095),.92,0,.5,bare=(.10,.105,.11),bare_metal=0,image=sweater,grain=.3,mud=.3,grime=.45,folds=.5)
+        table["Pants"] = material("Duck",(.42,.27,.15),.92,0,.8,bare=(.17,.125,.08),bare_metal=0,image=jeans,grain=.3,mud=.6,grime=.5)
+        table["Hat"] = material("Cap",(.036,.052,.080),.9,0,.6,bare=(.10,.105,.11),bare_metal=0,grain=.9,mud=.2,grime=.4)
+        table["Vest"] = material("Hide",(.095,.045,.020),.62,0,1.0,bare=(.19,.11,.055),bare_metal=0,grain=.7,mud=.5,grime=.45)
+    elif WHO=="dealer":
+        table["Shirt"] = material("Linen",(.22,.195,.145),.92,0,.5,bare=(.26,.22,.16),bare_metal=0,image=sweater,grain=.3,mud=.4,grime=.45,folds=.5)
+        table["Pants"] = material("Black",(.13,.115,.105),.92,0,.8,bare=(.09,.075,.06),bare_metal=0,image=jeans,grain=.3,mud=.6,grime=.5)
+        table["Hat"] = material("Felt",(.030,.022,.017),.9,0,.6,bare=(.085,.06,.04),bare_metal=0,grain=.9,mud=.35,grime=.4)
+        table["Vest"] = material("Brocade",(.060,.026,.060),.6,0,1.0,bare=(.12,.075,.055),bare_metal=0,grain=.7,mud=.25,grime=.45)
+        table["Cloth"] = material("Silk",(.175,.036,.020),.8,0,.8,bare=(.22,.09,.05),bare_metal=0,grain=.6,mud=.3,grime=.45)
+    return table
+
+
+def clothes(asset):
     sweater = (asset("shirt-knit.png"),asset("shirt-knit-NORM.png"),.72)
     pants = (asset("cargo_pants_diff.png"),asset("cargo_pants_norm.png"),.12)
     return {
@@ -41,7 +71,7 @@ def paints(asset):
 
 
 def paint_for(name):
-    for start,title in (("Skin","Skin"),("Shirt","Shirt"),("Pants","Pants"),("Boots","Boots"),("Mask","Sack"),("Cord","Cloth"),("Wrap","Cloth"),
+    for start,title in (("Skin","Skin"),("Shirt","Shirt"),("Pants","Pants"),("Boots","Boots"),("Mask","Sack"),("Cord","Cloth"),("Wrap","Cloth"),("Scarf","Cloth"),("Eyes","Eye"),("Hat","Hat"),("Apron","Vest"),("Vest","Vest"),
             ("GoggleBand","Leather"),("Goggle","Steel"),("Lens","Glass"),("Plate","Scrap"),("Rear","Scrap"),("Knee","Scrap"),("Tyre","Rubber"),
             ("Tape","Tape"),("Stock","Wood"),("Foregrip","Wood"),("Handle","Wood"),("Butt","Rubber")):
         if name.startswith(start):
@@ -184,9 +214,11 @@ class Poser:
             self.rig.pose.bones[name].rotation_quaternion = rest.inverted()@spin@rest
 
     # Place both hands on the rifle.
-    def hold(self, gun, elbows, left=None):
+    def hold(self, gun, elbows, left=None, free=None):
         spots = {"r":(Vector((-.030,.092,.004)),Vector((.10,-.90,-.42)),Vector((1,0,0))),
                  "l":left or (Vector((.058,-.285,-.010)),Vector((-.62,-.76,.16)),Vector((-.30,0,1)))}
+        if free:
+            gun,spots = Matrix(),{s:tuple(Vector(v) for v in free[s]) for s in "lr"}
         for side,(at,fingers,palm) in spots.items():
             along = (gun.to_3x3()@fingers).normalized()
             face = gun.to_3x3()@palm
@@ -210,7 +242,7 @@ class Poser:
             at,pitch,toe = spec["foot_"+side]
             self.aims["Foot"+side].location = at
             self.aims["Knee"+side].location = Vector(at)+Vector((.10*(1 if side=="l" else -1),-1.2,.45))
-        self.hold(spec["gun"],spec["elbows"],spec.get("left"))
+        self.hold(spec.get("gun"),spec["elbows"],spec.get("left"),spec.get("free"))
         bpy.context.view_layer.update()
         for side in "lr":
             _,pitch,toe = spec["foot_"+side]
@@ -221,8 +253,13 @@ class Poser:
                 bone.matrix = place
                 bpy.context.view_layer.update()
             self.turn("ball_"+side,(spec.get("ball_"+side,0),0,0))
-        self.curl("r",((18,52,30),(58,72,44)),(24,16,14))
-        self.curl("l",((44,58,34),(50,62,38)),(10,18,14))
+        if "free" in spec:
+            bend = spec.get("curl",(16,24,14))
+            for side in "lr":
+                self.curl(side,(bend,tuple(a*1.2 for a in bend)),(8,10,8))
+        else:
+            self.curl("r",((18,52,30),(58,72,44)),(24,16,14))
+            self.curl("l",((44,58,34),(50,62,38)),(10,18,14))
         bpy.context.view_layer.update()
 
     # Read the solved pose back as plain bone channels.
@@ -305,8 +342,78 @@ def clips(bones):
         base["foot_r"] = (Vector((-.150,.125+.13*hit,ankle+.03*math.sin(math.pi*min(1,t*2)))),0,-34)
         base["gun"] = aimed((-.085,-.235+.07*hit,chest-.085+.05*hit),-27+30*hit,30+16*hit,-12)
         return base
+    if WHO in ("ticket","dealer"):
+        return {"idle":(standing(ankle,hips,chest,wave),150)}
+    if WHO=="ghoul":
+        return feral(ankle,hips,chest,wave,run)
     # Frame counts include the closing frame; the run covers its own stride at 3.1 m/s.
     return {"idle":(idle,120),"run":(run,20),"attack":(attack,36),"stagger":(stagger,14)}
+
+
+def standing(ankle, hips, chest, wave):
+    def idle(t):
+        sway,breath = wave(t),wave(t,3,.1)
+        spec = {"hips":((.014*sway,.0,-.012),(1,1.6*sway,-4)),"spine_01":(2,-.8*sway,1),"spine_02":(1+.7*breath,0,1),"spine_03":(2+.9*breath,0,2),
+            "neck_01":(2,0,3*wave(t,1,.2)),"head":(2+1.5*wave(t,2,.4),1.5*sway,6*wave(t,1,.15)),
+            "foot_l":(Vector((.125,-.050,ankle)),0,12),"foot_r":(Vector((-.135,.045,ankle)),0,-20)}
+        z = .004*breath
+        if WHO=="ticket":
+            spec["free"] = {"r":((-.232+.012*sway,-.045,hips.z+.075+z),(.60,-.52,-.60),(1,.35,.25)),"l":((.275+.012*sway,-.05,hips.z-.085+z),(-.05,-.16,-1),(-1,-.15,0))}
+            spec["elbows"] = {"r":Vector((-.95,.35,chest-.12)),"l":Vector((.65,.65,chest-.15))}
+        else:
+            spec["free"] = {"r":((-.105+.010*sway,-.235,hips.z+.105+z),(.90,-.18,-.28),(.12,1,0)),"l":((.095+.010*sway,-.262,hips.z+.085+z),(-.90,-.12,-.22),(-.12,1,0))}
+            spec["elbows"] = {"r":Vector((-.70,.35,chest-.32)),"l":Vector((.70,.35,chest-.32))}
+        return spec
+    return idle
+
+
+# Hunched and unarmed: it leads with the head and swings at whatever is close.
+def feral(ankle, hips, chest, wave, run):
+    down = {"r":Vector((-.60,.70,chest-.10)),"l":Vector((.60,.70,chest-.10))}
+
+    def idle(t):
+        sway,breath,twitch = wave(t),wave(t,4,.1),max(0,wave(t,3,.3))**9
+        return {"hips":((.022*sway,.02,-.075+.005*breath),(12,3*sway,-9)),"spine_01":(12,-2*sway,2),"spine_02":(12+1.5*breath,0,3),"spine_03":(11+1.5*breath,3,5),
+            "neck_01":(-8,8,4),"head":(-22+4*twitch,10-9*twitch,4+7*wave(t,1,.2)+16*twitch),
+            "foot_l":(Vector((.145,-.13,ankle)),0,16),"foot_r":(Vector((-.150,.12,ankle)),0,-30),"curl":(30,42,24),
+            "free":{"r":((-.27+.02*sway,-.36+.012*breath,hips.z-.06+.03*twitch),(.10,-.35,-1),(1,-.2,0)),"l":((.25+.02*sway,-.30,hips.z-.13),(-.05,-.22,-1),(-1,-.2,0))},"elbows":down}
+
+    def rush(t):
+        spec = run(t)
+        spec.pop("gun")
+        reach = wave(t,1,.20)
+        spec["hips"] = (spec["hips"][0],(19,4*reach,12*reach))
+        spec["spine_01"],spec["spine_02"],spec["spine_03"] = (9,-2*reach,-6*reach),(9,0,-7*reach),(8,0,-5*reach)
+        spec["neck_01"],spec["head"] = (-12,0,4*reach),(-26,5*reach,5*reach)
+        spec["curl"] = (26,34,20)
+        spec["free"] = {"r":((-.20,-.56-.16*reach,chest-.12+.07*reach),(.10,-1,-.05),(.25,-.1,-1)),"l":((.20,-.56+.16*reach,chest-.12-.07*reach),(-.10,-1,-.05),(-.25,-.1,-1))}
+        spec["elbows"] = {"r":Vector((-.75,.20,chest-.35)),"l":Vector((.75,.20,chest-.35))}
+        return spec
+
+    def attack(t):
+        base = idle(0)
+        up = smooth(0,.26,t)*(1-smooth(.34,.48,t))
+        hit = smooth(.32,.47,t)*(1-smooth(.62,1,t))
+        base["hips"] = ((.022*0,-.05*up*-1-.13*hit,-.075-.02*hit),(12-8*up+12*hit,0,-9-16*up+26*hit))
+        base["spine_02"] = (12-12*up+12*hit,0,3-14*up+20*hit)
+        base["spine_03"] = (11-12*up+10*hit,3,5-14*up+20*hit)
+        base["head"] = (-22+4*up-6*hit,10-10*hit,4+20*up-26*hit)
+        base["foot_l"] = (Vector((.145,-.13-.10*hit,ankle)),0,16)
+        rest = [Vector(v) for v in base["free"]["r"]]
+        high = [Vector((-.40,-.02,chest+.40)),Vector((.1,-.45,1)),Vector((.3,-1,-.2))]
+        low = [Vector((.16,-.66,chest-.16)),Vector((.55,-.75,-.35)),Vector((.5,.2,-1))]
+        base["free"]["r"] = tuple(a.lerp(b,up).lerp(c,hit) for a,b,c in zip(rest,high,low))
+        base["elbows"] = {"r":Vector((-.85,.25,chest+.05)),"l":down["l"]}
+        return base
+
+    def stagger(t):
+        hit = smooth(0,.2,t)*(1-smooth(.4,1,t))
+        base = idle(0)
+        base["hips"] = ((0,.10*hit,-.075-.04*hit),(12-16*hit,0,-9-14*hit))
+        base["spine_02"],base["spine_03"] = (12-20*hit,0,3-10*hit),(11-20*hit,3,5-10*hit)
+        base["head"] = (-22+22*hit,10,4)
+        return base
+    return {"idle":(idle,120),"run":(rush,20),"attack":(attack,30),"stagger":(stagger,14)}
 
 
 def animate(scene, rig, poser, table):
@@ -404,7 +511,7 @@ def finish(scene, rig, parts, rigid, bones, opt, asset, size, output):
         return
     modifier.show_render = modifier.show_viewport = False
     scene.render.engine = "CYCLES"
-    finish_atlas([whole],output.with_name("raider"),size,.05)
+    finish_atlas([whole],output.with_suffix(""),size,.05)
     modifier.show_render = modifier.show_viewport = True
     for bone in list(rig.data.bones):
         if bone.name in NAMES:
@@ -416,4 +523,12 @@ def finish(scene, rig, parts, rigid, bones, opt, asset, size, output):
     scene.render.fps = FPS
     bpy.ops.export_scene.gltf(filepath=str(output),export_format="GLTF_SEPARATE",use_selection=True,export_yup=True,export_tangents=True,
         export_animations=True,export_animation_mode="NLA_TRACKS",export_force_sampling=False,export_keep_originals=True)
+    # Full desert sun washes mid tones out, so the fighters are printed darker than their paint.
+    tint = {"raider":(.60,.57,.55),"ghoul":(.62,.54,.47)}.get(WHO,(1,1,1))
+    sheet = json.loads(output.read_text())
+    for row in sheet["materials"]:
+        row["pbrMetallicRoughness"]["baseColorFactor"] = [*tint,1]
+    output.write_text(json.dumps(sheet))
+    # The figure is modelled at 2.17 m; bring it to 1.80 m.
+    resize(output,.83)
     print("EXPORTED",output)

@@ -66,3 +66,48 @@ static func run(game, check: Callable) -> void:
 	game.message = prev[3]
 	game.ttl = prev[4]
 	game.hud.update_info(game)
+	await telegraph(game,check)
+	wrist(game,check)
+
+
+# A hostile shows its swing or raised rifle before the hit lands.
+static func telegraph(game, check: Callable) -> void:
+	var health: int = game.hp
+	var waits := []
+	for id in ["raider","ghoul"]:
+		var foe: CharacterBody3D = game.spawn_enemy(id,game.player.position+Vector3(0,0,-2))
+		await game.get_tree().physics_frame
+		game.hp = 90
+		var count := 0
+		while game.hp==90 and count<60:
+			foe.get_node("Brain").act()
+			count += 1
+		waits.append(count)
+		game.targets.erase(foe)
+		foe.free()
+	game.hp = health
+	check.call(waits==[27,29],"hostile wind-up before damage %s" % [waits])
+
+
+# The held screen maps a click back to the page. Without the asset the flat page takes over.
+static func wrist(game, check: Callable) -> void:
+	var pad: WristPad = game.wrist
+	if not pad.unit:
+		game.pad.tab = 0
+		check.call(not pad.ready_to_show() and not pad.up(),"flat Field Pad covers a missing wrist model")
+		game.pad.tab = -1
+		return
+	pad.lift = 1
+	pad.show()
+	pad.move_arm(0)
+	var frame: Vector2 = pad.get_viewport().get_visible_rect().size
+	var reach := tan(deg_to_rad(Viewmodel.LENS*.5))
+	var worst := 0.0
+	for spot in [Vector2.ZERO,Vector2(-.2,.25),Vector2(.2,-.2)]:
+		var local := Vector3(spot.x*WristPad.GLASS.x+WristPad.CENTRE.x,.0135,spot.y*WristPad.GLASS.y-WristPad.CENTRE.y)
+		var seen: Vector3 = game.player.camera.global_transform.affine_inverse()*(pad.glass.global_transform*local)
+		var point := Vector2((seen.x/-seen.z/reach*frame.y/frame.x+1)*.5,(1-seen.y/-seen.z/reach)*.5)*frame
+		worst = maxf(worst,pad.touch(point).distance_to((spot+Vector2(.5,.5))*WristPad.PAGE))
+	pad.lift = 0
+	pad.hide()
+	check.call(worst<6,"wrist screen click lands on the page, worst %.1f px" % worst)

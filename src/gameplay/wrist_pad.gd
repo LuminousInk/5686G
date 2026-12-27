@@ -118,8 +118,8 @@ func build_tube() -> void:
 	tube.add_child(face)
 	var paint := StandardMaterial3D.new()
 	paint.albedo_color = Color("0a0705")
-	paint.roughness = .16
-	paint.metallic_specular = .5
+	paint.roughness = .3
+	paint.metallic_specular = .22
 	paint.emission_enabled = true
 	paint.emission = Color.BLACK
 	paint.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
@@ -199,8 +199,8 @@ func move_controls(delta: float) -> void:
 	for i in 4:
 		var hot: float = power if i==game.pad.tab else 0.0
 		bulbs[i].emission_enabled = true
-		bulbs[i].emission = Color("ff4a04")
-		bulbs[i].emission_energy_multiplier = Viewmodel.ease_to(bulbs[i].emission_energy_multiplier,.02+hot*.95,24,delta)
+		bulbs[i].emission = Color("ff3000")
+		bulbs[i].emission_energy_multiplier = Viewmodel.ease_to(bulbs[i].emission_energy_multiplier,.02+hot*.55,24,delta)
 		bulbs[i].albedo_color = Color("4a1d05")
 	glow.light_energy = power*(.05+jolt*.02)
 

@@ -153,7 +153,7 @@ func fire(finish: Vector3, soft: bool) -> void:
 	calm = .45
 	push_speed = 1.05 if soft else 1.7
 	twist = randf_range(-.035,.035)
-	flash.light_energy = 2.4
+	flash.light_energy = 1.4
 	glow.show()
 	glow.scale = Vector3.ONE
 	if not laser:
@@ -174,6 +174,7 @@ func begin_reload() -> void:
 
 
 func _process(delta: float) -> void:
+	visible = not game.conversation.camera.current
 	clock += delta
 	calm = maxf(0,calm-delta)
 	var walker: FPSController = game.player
@@ -190,7 +191,6 @@ func _process(delta: float) -> void:
 	var hold := lerpf(1.0,.16,aim)
 	var bob := Vector3(sin(stride)*.0075,-absf(cos(stride))*.009,0)*minf(speed/4.5,1.4)*hold
 	bob += Vector3(sin(clock*.9)*.0014,sin(clock*1.7)*.0021,0)*hold
-	# Damped spring: sharp shove, then a heavier settle.
 	# Exact damped oscillator for the same 430/30 spring, stable through a long render frame.
 	var omega := sqrt(205.0)
 	var angle := omega*delta

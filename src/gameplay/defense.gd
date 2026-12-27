@@ -132,8 +132,7 @@ func pursue(enemy: CharacterBody3D) -> void:
 	if next >= path.size():
 		return
 	var goal := Vector3(path[next].x,enemy.position.y,path[next].z)
-	if enemy.position.distance_to(goal)>.01:
-		enemy.look_at(goal)
+	enemy.get_node("Brain").face(goal)
 	enemy.position = enemy.position.move_toward(goal,enemy.get_node("Brain").spec.speed/60.0)
 	# Navigation cells are coarse. Keep the feet on the actual collision surface.
 	var floor_hit: Dictionary = game.ray(enemy.position+Vector3.UP*.6,enemy.position+Vector3.DOWN,[enemy.get_rid(),game.player.get_rid()])

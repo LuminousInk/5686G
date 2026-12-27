@@ -185,8 +185,8 @@
     },
     "assets": {
       "type": "array",
-      "minItems": 10,
-      "maxItems": 10,
+      "minItems": 11,
+      "maxItems": 11,
       "items": {
         "type": "object",
         "properties": {
@@ -196,6 +196,7 @@
               "footstep.caliche",
               "footstep.metal",
               "combat.gunshot",
+              "combat.enemy_shot",
               "combat.reload",
               "combat.hit_confirm",
               "combat.turret_spinup",
@@ -450,6 +451,25 @@
             "if": {
               "properties": {
                 "id": {
+                  "const": "combat.enemy_shot"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "bus": {
+                  "const": "CombatCue"
+                },
+                "space": {
+                  "const": "3d"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
                   "const": "combat.reload"
                 }
               }
@@ -610,6 +630,20 @@
             "properties": {
               "id": {
                 "const": "combat.gunshot"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "id": {
+                "const": "combat.enemy_shot"
               }
             },
             "required": [

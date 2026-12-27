@@ -10,6 +10,17 @@ var clock := 0
 var cooldown := 0
 var patrol_origin: Vector3
 var cover := Vector3.INF
+# Ticks from the start of a swing or a raised rifle to the hit, matched to each clip.
+const WINDUP := {"raider":26,"ghoul":28,"bot":0}
+# The authored run covers its own ground at this speed.
+const STRIDE := 2.57
+const CORPSE := 8.0
+var windup := -1
+# A raider holds its ground for three shots, then runs for new cover.
+var volley := 0
+var relocate := 0
+var flash: Node3D
+var flash_until := 0
 
 
 func setup(body: CharacterBody3D, session, profile: Dictionary) -> void:
@@ -24,6 +35,7 @@ func setup(body: CharacterBody3D, session, profile: Dictionary) -> void:
 		states[id] = state
 		add_child(state)
 	initial_state = states.patrol
+	flash = actor.get_node_or_null("VisualRoot/Flash")
 	initialize(actor)
 	set_active(true)
 
@@ -42,10 +54,12 @@ func enter_state(id: String) -> void:
 				loot[key] = int(spec.drop[key])
 			if game.bag.exchange(loot):
 				actor.set_meta("drop",loot)
-		actor.create_tween().tween_callback(actor.queue_free).set_delay(1.3)
+		actor.create_tween().tween_callback(actor.queue_free).set_delay(CORPSE)
 		return
 	var action := "run" if id in ["rush","cover"] else id
-	Rig.animate(actor,"idle" if id=="patrol" else action)
+	if id!="attack":
+		windup = -1
+	Rig.animate(actor,"idle" if id=="patrol" else action,false,spec.speed/STRIDE if action=="run" else 1.0)
 
 
 func enter(id: String) -> void:
@@ -84,6 +98,8 @@ func seek_cover() -> Vector3:
 func act() -> bool:
 	clock += 1
 	cooldown = maxi(0,cooldown-1)
+	if flash and cooldown<flash_until:
+		flash.hide()
 	if stagger>0:
 		stagger -= 1
 		return true
@@ -100,11 +116,13 @@ func act() -> bool:
 		actor.position = patrol_origin+axis*sin(clock*PI/105)*2
 		return true
 	if spec.archetype!="ghoul" and clear and distance<=spec.range:
-		if spec.archetype=="raider" and cooldown>12:
+		if relocate>0:
+			relocate -= 1
 			enter("cover")
 			if cover==Vector3.INF or clock%12==0:
 				cover = seek_cover()
 			var dest := cover if cover!=Vector3.INF else actor.position+target.direction_to(actor.position)
+			face(dest)
 			var step := actor.position.direction_to(dest)*.04
 			step.y = 0
 			actor.move_and_collide(step)
@@ -118,9 +136,31 @@ func act() -> bool:
 func attack(interval: int) -> void:
 	enter("attack")
 	var target: Vector3 = game.player.position
-	target.y = actor.position.y
-	if actor.position.distance_to(target)>.01:
-		actor.look_at(target)
-	if cooldown==0:
-		game.damage(int(spec.game_damage))
-		cooldown = interval
+	face(target)
+	if windup>0:
+		windup -= 1
+	elif windup<0 and cooldown==0:
+		windup = WINDUP.get(spec.archetype,0)
+		if windup:
+			Rig.animate(actor,"attack",true)
+	if windup!=0:
+		return
+	windup = -1
+	cooldown = interval-int(WINDUP.get(spec.archetype,0))
+	game.damage(int(spec.game_damage))
+	volley += 1
+	if spec.archetype=="raider" and volley%3==0:
+		relocate = 80
+		cover = Vector3.INF
+	if flash:
+		flash.rotation.z = randf()*PI
+		flash.show()
+		flash_until = cooldown-3
+		game.audio.spatial("combat.enemy_shot",flash.global_position)
+
+
+# Turn at a person's pace instead of snapping.
+func face(point: Vector3) -> void:
+	var way := point-actor.position
+	if Vector2(way.x,way.z).length()>.01:
+		actor.rotation.y = rotate_toward(actor.rotation.y,atan2(-way.x,-way.z),.13)

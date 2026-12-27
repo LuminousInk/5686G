@@ -24,7 +24,7 @@ func _init(session) -> void:
 		shape.shape = box
 		shape.position.y = .23
 		body.add_child(shape)
-		if not Visuals.mount(body,spec):
+		if not Visuals.mount(body,{"mesh_path":"res://archive/prop/salvage_crate.gltf"}) and not Visuals.mount(body,spec):
 			for y in [.2,.43]:
 				var part := MeshInstance3D.new()
 				var mesh := BoxMesh.new()

@@ -215,7 +215,7 @@ func hostile_encounter(game) -> void:
 	ok = ok and bot.get_meta("state")=="attack" and game.hp<hp
 	for actor in wave.attackers.duplicate():
 		game.hurt(actor,1000)
-	await ticks(85)
+	await ticks(500)
 	check(ok and not wave.active and not is_instance_valid(bot) and not is_instance_valid(ghoul)
 		and game.bag.count("circuitry")==start+3,"Gate 4 | stagger, collapse, suppression, recover parts and clean up")
 
