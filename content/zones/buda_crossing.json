@@ -1,0 +1,125 @@
+{
+  "id": "buda_crossing",
+  "title": "Buda Crossing",
+  "xz": [
+    -63,
+    4396
+  ],
+  "vehicle_spawn": [
+    43.919,
+    0.92,
+    2.668
+  ],
+  "hooks": [
+    "Texas Rangers",
+    "Caravan clinic",
+    "Ranger village"
+  ],
+  "objects": [
+    {
+      "id": "clinic_00",
+      "instance_id": "buda_crossing_clinic_00",
+      "asset_tag": "prop.clinic",
+      "archive_key": "prop/clinic",
+      "ls_tag": "LS-7D6AC7BC75",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-7D6AC7BC75.glb",
+      "transform": {
+        "pos": [
+          -10.738,
+          0.0,
+          8.35
+        ],
+        "rot_y": 86.446,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1,
+          1,
+          2
+        ],
+        "color": "#ddd0ac",
+        "bottom_at_local_y0": true,
+        "label": "Clinic"
+      },
+      "collision": "static_box",
+      "sign": false
+    },
+    {
+      "id": "patrol_car_01",
+      "instance_id": "buda_crossing_patrol_car_01",
+      "asset_tag": "prop.patrol_car",
+      "archive_key": "prop/patrol_car",
+      "ls_tag": "LS-423B347222",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-423B347222.glb",
+      "transform": {
+        "pos": [
+          13.594,
+          0.0,
+          -12.381
+        ],
+        "rot_y": 164.446,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2.0,
+          1.9,
+          5.2
+        ],
+        "color": "#bc8374",
+        "bottom_at_local_y0": true,
+        "label": "Patrol Car"
+      },
+      "collision": "static_box",
+      "sign": false
+    },
+    {
+      "id": "water_02",
+      "instance_id": "buda_crossing_water_02",
+      "asset_tag": "prop.water",
+      "archive_key": "prop/water",
+      "ls_tag": "LS-6112B4C1B4",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-6112B4C1B4.glb",
+      "transform": {
+        "pos": [
+          -7.744,
+          0.0,
+          8.536
+        ],
+        "rot_y": 98.446,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.17,
+          0.3,
+          0.17
+        ],
+        "color": "#72aabe",
+        "bottom_at_local_y0": true,
+        "label": "Water"
+      },
+      "collision": "static_box",
+      "sign": false
+    }
+  ]
+}

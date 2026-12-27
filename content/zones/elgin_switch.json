@@ -1,0 +1,125 @@
+{
+  "id": "elgin_switch",
+  "title": "Elgin Switch",
+  "xz": [
+    774,
+    2490
+  ],
+  "vehicle_spawn": [
+    -43.941,
+    0.92,
+    2.269
+  ],
+  "hooks": [
+    "Texas Rangers",
+    "Grain exchange",
+    "Ranger village"
+  ],
+  "objects": [
+    {
+      "id": "military_crate_00",
+      "instance_id": "elgin_switch_military_crate_00",
+      "asset_tag": "prop.military_crate",
+      "archive_key": "prop/military_crate",
+      "ls_tag": "LS-DF5CBBC069",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-DF5CBBC069.glb",
+      "transform": {
+        "pos": [
+          10.569,
+          0.0,
+          -8.842
+        ],
+        "rot_y": -94.122,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.85,
+          0.7,
+          0.65
+        ],
+        "color": "#c1a584",
+        "bottom_at_local_y0": true,
+        "label": "Military Crate"
+      },
+      "collision": "static_box",
+      "sign": false
+    },
+    {
+      "id": "patrol_car_01",
+      "instance_id": "elgin_switch_patrol_car_01",
+      "asset_tag": "prop.patrol_car",
+      "archive_key": "prop/patrol_car",
+      "ls_tag": "LS-423B347222",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-423B347222.glb",
+      "transform": {
+        "pos": [
+          -17.076,
+          0.0,
+          10.871
+        ],
+        "rot_y": -22.122,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2.0,
+          1.9,
+          5.2
+        ],
+        "color": "#bc8374",
+        "bottom_at_local_y0": true,
+        "label": "Patrol Car"
+      },
+      "collision": "static_box",
+      "sign": false
+    },
+    {
+      "id": "food_02",
+      "instance_id": "elgin_switch_food_02",
+      "asset_tag": "prop.food",
+      "archive_key": "prop/food",
+      "ls_tag": "LS-4E15390A0F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-4E15390A0F.glb",
+      "transform": {
+        "pos": [
+          6.889,
+          0.0,
+          -10.359
+        ],
+        "rot_y": -91.122,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.5,
+          0.35,
+          0.5
+        ],
+        "color": "#ad5044",
+        "bottom_at_local_y0": true,
+        "label": "Food"
+      },
+      "collision": "static_box",
+      "sign": false
+    }
+  ]
+}

@@ -137,11 +137,11 @@ func plant(p: Vector3, height: float, oak: bool) -> void:
 		return
 	if not oak:
 		var green := Color(CEDAR[rng.randi_range(0,CEDAR.size()-1)])
-		crown(p-Vector3.UP*.36,height*.88,height*.83,green)
+		crown(p-Vector3.UP*.24,height*.66,height*.73,green)
 		for k in 3:
 			var q := p+Vector3.RIGHT.rotated(Vector3.UP,k*2.1)*height*.54
 			q.y = relief.grade(q.x,q.z)-.24
-			crown(q,height*.49,height*.48,green)
+			crown(q,height*.37,height*.34,green)
 		return
 	var fork := p+Vector3.UP*height*.34
 	limb(p-Vector3.UP*.42,fork,height*.054,true)

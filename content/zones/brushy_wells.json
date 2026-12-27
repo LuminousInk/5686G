@@ -1,0 +1,90 @@
+{
+  "id": "brushy_wells",
+  "title": "Brushy Wells",
+  "xz": [
+    -93,
+    2320
+  ],
+  "vehicle_spawn": [
+    -30.689,
+    0.92,
+    12.133
+  ],
+  "hooks": [
+    "Texas Rangers",
+    "Wind pump",
+    "Ranger farm"
+  ],
+  "objects": [
+    {
+      "id": "water_00",
+      "instance_id": "brushy_wells_water_00",
+      "asset_tag": "prop.water",
+      "archive_key": "prop/water",
+      "ls_tag": "LS-6112B4C1B4",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-6112B4C1B4.glb",
+      "transform": {
+        "pos": [
+          -0.692,
+          0.0,
+          3.979
+        ],
+        "rot_y": -72.532,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.17,
+          0.3,
+          0.17
+        ],
+        "color": "#72aabe",
+        "bottom_at_local_y0": true,
+        "label": "Water"
+      },
+      "collision": "static_box",
+      "sign": false
+    },
+    {
+      "id": "metal_scrap_01",
+      "instance_id": "brushy_wells_metal_scrap_01",
+      "asset_tag": "prop.metal_scrap",
+      "archive_key": "prop/metal_scrap",
+      "ls_tag": "LS-8750A8EC32",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-8750A8EC32.glb",
+      "transform": {
+        "pos": [
+          9.264,
+          0.0,
+          -9.231
+        ],
+        "rot_y": -52.532,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.45,
+          0.25,
+          0.23
+        ],
+        "color": "#897e6d",
+        "bottom_at_local_y0": true,
+        "label": "Metal scrap"
+      },
+      "collision": "static_box",
+      "sign": false
+    }
+  ]
+}

@@ -43,7 +43,8 @@ with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED,compresslevel=5) as archive
                 archive.write(models/file,name+"/"+file,compresslevel=2)
             else:
                 archive.write(models/file,name+"/Notices/"+file)
-        for guide in ["Model-Atlas.png","Finder.png","In-World.png","City-Route.png"]:
+        for guide in ["Model-Atlas.png","Finder.png","In-World.png","City-Route.png",
+                      "Ranger-Posts.png","Ranger-Route.png","Texas-Route.png"]:
             path = models/guide
             if path.is_file():
                 archive.write(path,name+"/Maps/"+guide,compress_type=zipfile.ZIP_STORED)

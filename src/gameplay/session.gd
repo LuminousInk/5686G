@@ -222,6 +222,8 @@ func focus() -> String:
 	if player.position.distance_to(get_parent().get_node("Breach").position)<2.5:
 		return "Preview I-20 exit"
 	var body = aim(3.5)
+	if body and body.has_meta("ranger_contact"):
+		return preload("res://world/rangers/commissary.gd").prompt(self,body)
 	if body and body.has_meta("rose_contact"):
 		return "Talk to Sister Luz"
 	if body and body.get_meta("piece","")=="boxcar_gate":
@@ -258,6 +260,8 @@ func interact() -> bool:
 	if hp == 0 or modal:
 		return false
 	var gate = aim(3.5)
+	if gate and gate.has_meta("ranger_contact"):
+		return preload("res://world/rangers/commissary.gd").report(self,gate)
 	if gate and gate.has_meta("rose_contact"):
 		return corridor.south.talk()
 	if gate and gate.get_meta("piece","")=="boxcar_gate":

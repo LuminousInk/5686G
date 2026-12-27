@@ -136,9 +136,8 @@ func handle(event: InputEvent) -> void:
 				observe(null)
 			else:
 				toggle()
-		elif event.physical_keycode==KEY_F:
-			factions.active = not factions.active
-			factions.boxes.clear()
+		elif factions.keys(self,event.physical_keycode):
+			queue_redraw()
 		elif event.physical_keycode==KEY_R:
 			surveyed = not surveyed
 			select_layer()
@@ -148,10 +147,7 @@ func handle(event: InputEvent) -> void:
 	elif event is InputEventMouse:
 		pointer = event.position
 		if event is InputEventMouseButton:
-			if event.pressed and event.button_index==MOUSE_BUTTON_LEFT and factions.button(size).has_point(pointer):
-				factions.active = not factions.active
-				factions.boxes.clear()
-				queue_redraw()
+			if event.pressed and event.button_index==MOUSE_BUTTON_LEFT and factions.pressed(self):
 				return
 			if event.pressed and not in_map(pointer):
 				return
@@ -277,14 +273,12 @@ func furniture() -> void:
 		draw_line(Vector2(34,y),Vector2(size.x-34,y),Color("796845"))
 	label(Vector2(38,36),"TEXAS   /   I-35",GOLD,23)
 	var layer := "TERRAIN RELIEF" if surveyed else "REGIONAL MAP"
-	label(Vector2(38,59),"FACTION HEADQUARTERS" if factions.active else layer,CREAM,13)
+	var view := "TEXAS RANGERS" if factions.district else "FACTION HEADQUARTERS"
+	label(Vector2(38,59),view if factions.active else layer,CREAM,13)
 	factions.control(self)
 	var at := survey_at(pointer)
 	if factions.active:
-		var info := "7 alliance bases    ·    Brotherhood    ·    Ironhide Horde"
-		if selected:
-			info = selected[0]+"    ·    "+selected[1]
-		label(Vector2(293,47),info,MUTED,15)
+		label(Vector2(256,47),factions.status(self),MUTED,15)
 	elif surveyed:
 		var h := "%d m contours"%int(interval())
 		if in_map(pointer) and VIEW.has_point(at):
@@ -333,7 +327,7 @@ func nearest_beacon(pt: Vector2) -> String:
 		return ""
 	if factions.active:
 		var id := factions.hit(pt)
-		if id in rings():
+		if id in rings() or (observer and factions.RangeBook.OFFICES.has(id)):
 			return id
 	var best := 13.0
 	var choice := ""

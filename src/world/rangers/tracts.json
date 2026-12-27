@@ -1,0 +1,52 @@
+{
+  "elgin_switch": {
+    "kind": "Village",
+    "road": [
+      595,
+      2499
+    ],
+    "duty": "Grain exchange",
+    "chief": "Alma Ruiz",
+    "note": "Grain and water for the northbound patrols."
+  },
+  "buda_crossing": {
+    "kind": "Village",
+    "road": [
+      98,
+      4406
+    ],
+    "duty": "Caravan clinic",
+    "chief": "Doc Renée Moss",
+    "note": "Sutures, clean sheets and a motor pool south of the Capitol."
+  },
+  "brushy_wells": {
+    "kind": "Farm",
+    "road": [
+      -182,
+      2355
+    ],
+    "duty": "Wind pump",
+    "chief": "Inez Reed",
+    "note": "The blades above the well lift water for thirsty travelers."
+  },
+  "bee_cave": {
+    "kind": "Farm",
+    "road": [
+      -857,
+      3398
+    ],
+    "duty": "Prickly pear",
+    "chief": "Nico León",
+    "note": "Stone terraces hold rain high on the west bank."
+  },
+  "creedmoor": {
+    "kind": "Farm",
+    "road": [
+      481,
+      4340
+    ],
+    "duty": "Maize and sunflower",
+    "chief": "June Bell",
+    "note": "Striped sunflower rows shelter maize from the southern wind."
+  }
+}

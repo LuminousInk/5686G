@@ -111,9 +111,13 @@ func build(root: Node3D, entry: Dictionary) -> void:
 
 func reserved(point: Vector3, margin: float) -> bool:
 	var at := Vector2(point.x+zone.position.x,point.z+zone.position.z)
+	if preload("res://world/rangers/range.gd").reserve(at,margin):
+		return true
 	if Service.PAD.grow(margin).has_point(at):
 		return true
 	for site in zone.plan.sectors:
+		if preload("res://world/rangers/range.gd").sites.has(site.id):
+			continue
 		var radius := 205.0 if site.id in ["nukees","cota","wattz","dealey","poseidon"] else 97.0
 		if at.distance_squared_to(Vector2(site.xz[0],site.xz[1]))<pow(radius+margin,2):
 			return true

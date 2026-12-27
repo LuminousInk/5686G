@@ -272,6 +272,71 @@
         0.92,
         30
       ]
+    },
+    {
+      "id": "elgin_switch",
+      "title": "Elgin Switch",
+      "xz": [
+        774,
+        2490
+      ],
+      "vehicle_spawn": [
+        -43.941,
+        0.92,
+        2.269
+      ]
+    },
+    {
+      "id": "buda_crossing",
+      "title": "Buda Crossing",
+      "xz": [
+        -63,
+        4396
+      ],
+      "vehicle_spawn": [
+        43.919,
+        0.92,
+        2.668
+      ]
+    },
+    {
+      "id": "brushy_wells",
+      "title": "Brushy Wells",
+      "xz": [
+        -93,
+        2320
+      ],
+      "vehicle_spawn": [
+        -30.689,
+        0.92,
+        12.133
+      ]
+    },
+    {
+      "id": "bee_cave",
+      "title": "Bee Cave Terraces",
+      "xz": [
+        -788,
+        3430
+      ],
+      "vehicle_spawn": [
+        -29.962,
+        0.92,
+        -13.829
+      ]
+    },
+    {
+      "id": "creedmoor",
+      "title": "Creedmoor Fields",
+      "xz": [
+        400,
+        4327
+      ],
+      "vehicle_spawn": [
+        32.593,
+        0.92,
+        5.17
+      ]
     }
   ]
 }

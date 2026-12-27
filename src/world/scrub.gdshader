@@ -15,14 +15,19 @@ void fragment(){
 		vec4 leaf=texture(foliage,local);
 		// Forked, dusty foliage. Break up the opaque centre of crossed
 		// cards and retain the darker sheltered face of each branch.
-		float canopy = smoothstep(.18,.84,local.y);
+		float canopy = smoothstep(.14,.87,local.y);
 		float glint = hash(dot(floor(pos*13.1),vec3(11.3,7.1,1.8)));
-		if(leaf.a<.37+.18*glint || glint<.075+.11*canopy)discard;
+		float rim = smoothstep(.21,.49,abs(local.x-.5));
+		float bare = smoothstep(.4,.83,local.y+rim*.23);
+		if(leaf.a<.39+.18*glint+.11*rim || glint<.105+.09*canopy+.11*rim+.18*bare)discard;
 		float lobe = .5+.5*sin(dot(pos,vec3(7.16,.79,4.5))+.37*leaf.r);
 		vec3 sage = mix(vec3(.56,.52,.404),vec3(.60,.692,.59),lobe);
-		pigment = mix(pigment,pigment*sage,.82)*mix(.41,1.59,leaf.r)*mix(.36,1.14,local.y);
+		vec3 straw = mix(vec3(.125,.071,.026),vec3(.21,.165,.084),lobe);
+		pigment = mix(pigment*sage,straw,.43)*mix(.69,1.46,leaf.r)*mix(.43,1.09,local.y);
 		pigment *= .62+.55*glint;
-		AO = .38+.57*canopy;
+		// Dry, thin leaves transmit some skylight even on a backlit branch.
+		EMISSION = vec3(.0048,.0036,.0023)+pigment*(.053+.064*canopy);
+		AO = .63+.34*canopy;
 		NORMAL=normalize(mat3(VIEW_MATRIX)*vec3(1.7*local.x-.85,.52+canopy*.46,.18+.5*lobe));
 	}else if(UV.y>=0.){
 		// Fan individual blades apart, leaving a dark, dense basal rosette.

@@ -35,6 +35,7 @@ func _ready() -> void:
 	position = -relief.depot
 	resolver = preload("res://world/asset_tag_resolver.gd").new(game.data("assets/archive_manifest"))
 	plan.sectors = game.data("zones/sector_index").sectors
+	preload("res://world/rangers/range.gd").setup(plan.sectors)
 	add_child(sectors)
 	sectors.setup(self)
 	sectors.instantiated.connect(preload("res://world/garden.gd").interior.bind(game))
@@ -230,11 +231,26 @@ func _physics_process(_delta: float) -> void:
 		south.update(_delta)
 		if game.car.driving:
 			discover(at)
+		else:
+			discover_holding(at)
+
+
+func discover_holding(at: Vector3) -> void:
+	if at.z<2200. or at.z>4550.:
+		return
+	for info: Dictionary in preload("res://world/rangers/range.gd").sites.values():
+		if info.id in game.progress.beacons:
+			continue
+		if Vector2(at.x,at.z).distance_squared_to(info.center)<pow(info.radius+8.,2):
+			game.progress.beacons.append(info.id)
+			game.notify("Discovered   ·   "+info.title)
+			return
 
 
 func discover(at: Vector3) -> void:
 	for entry in plan.sectors:
-		if not entry.id in game.progress.beacons and Vector2(at.x,at.z).distance_to(Vector2(entry.xz[0],entry.xz[1]))<=250:
+		var distance := 85. if preload("res://world/rangers/range.gd").sites.has(entry.id) else 250.
+		if not entry.id in game.progress.beacons and Vector2(at.x,at.z).distance_to(Vector2(entry.xz[0],entry.xz[1]))<=distance:
 			game.progress.beacons.append(entry.id)
 			game.notify("Discovered   ·   "+entry.title)
 

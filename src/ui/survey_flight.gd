@@ -81,7 +81,11 @@ func map_input(event: InputEvent) -> void:
 		var name: String = atlas.nearest_beacon(click)
 		var target: Vector3 = world.position+Vector3(spot.x,0.,spot.y)
 		destination = "Free flight"
-		if name!="":
+		if atlas.factions.RangeBook.OFFICES.has(name):
+			var pin: Vector2 = atlas.factions.anchor(name)
+			target = Vector3(pin.x,0.,pin.y)
+			destination = atlas.factions.RangeBook.OFFICES[name][0]
+		elif name!="":
 			target = world.sectors.location(name,[0.,0.,0.])
 			destination = world.sectors.catalog[name].title.split(" · ")[0]
 		target.y = floor_at(target)

@@ -24,6 +24,10 @@ func setup(world) -> void:
 		# Workers never access the active scene tree.
 		roads.append([lane.bins,lane.half+21.])
 	for site in world.plan.sectors:
+		if preload("res://world/rangers/range.gd").sites.has(site.id):
+			var span: float = preload("res://world/rangers/range.gd").sites[site.id].radius
+			reserves.append(Vector3(site.xz[0],site.xz[1],span+14.))
+			continue
 		var radius: int = {"dealey":183,"cota":232,"wattz":210,"robco":146,"stockyards":119,
 			"river_walk":120,"mission":118,"fort_hood":139,"capitol":178,"carswell":105}.get(site.id,92)
 		reserves.append(Vector3(site.xz[0],site.xz[1],radius))

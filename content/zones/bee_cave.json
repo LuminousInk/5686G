@@ -1,0 +1,90 @@
+{
+  "id": "bee_cave",
+  "title": "Bee Cave Terraces",
+  "xz": [
+    -788,
+    3430
+  ],
+  "vehicle_spawn": [
+    -29.962,
+    0.92,
+    -13.829
+  ],
+  "hooks": [
+    "Texas Rangers",
+    "Prickly pear",
+    "Ranger farm"
+  ],
+  "objects": [
+    {
+      "id": "food_00",
+      "instance_id": "bee_cave_food_00",
+      "asset_tag": "prop.food",
+      "archive_key": "prop/food",
+      "ls_tag": "LS-4E15390A0F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-4E15390A0F.glb",
+      "transform": {
+        "pos": [
+          -4.401,
+          0.0,
+          -7.387
+        ],
+        "rot_y": -114.88,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.5,
+          0.35,
+          0.5
+        ],
+        "color": "#ad5044",
+        "bottom_at_local_y0": true,
+        "label": "Food"
+      },
+      "collision": "static_box",
+      "sign": false
+    },
+    {
+      "id": "wood_scrap_01",
+      "instance_id": "bee_cave_wood_scrap_01",
+      "asset_tag": "prop.wood_scrap",
+      "archive_key": "prop/wood_scrap",
+      "mesh_path": "res://assets/archive/LS-63D6322ACA.glb",
+      "ls_tag": "LS-63D6322ACA",
+      "tier": "C",
+      "transform": {
+        "pos": [
+          14.155,
+          0.0,
+          -2.474
+        ],
+        "rot_y": -99.88,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "size": [
+          0.6,
+          0.45,
+          0.7
+        ],
+        "color": "#774e31",
+        "label": "wood_scrap",
+        "bottom_at_local_y0": true,
+        "shape": "box"
+      },
+      "collision": "static_box",
+      "sign": false
+    }
+  ]
+}

@@ -42,6 +42,7 @@ func setup(profile) -> void:
 		guadalupe.x,guadalupe.y+relief.WATER_Y,guadalupe.z])
 	strata = strata.replace("__SPLIT__",str(-1900.-relief.depot.z))
 	strata += Survey.streets(profile.urban)
+	strata += preload("res://world/rangers/range.gd").tracks()
 	shader.code = preload("res://world/terrace_surface.gd").assemble(Badlands.FUNCTIONS+Outwash.FUNCTIONS,strata)
 	material.shader_override = shader
 	material.shader_override_enabled = true

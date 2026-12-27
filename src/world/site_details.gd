@@ -34,6 +34,10 @@ func build(id: String,entries: Array,corridor) -> void:
 	world = corridor
 	site = id
 	root = world.sectors.loaded[id]
+	if id=="capitol":
+		preload("res://world/rangers/barracks.gd").deploy(world,root)
+	elif preload("res://world/rangers/range.gd").sites.has(id):
+		preload("res://world/rangers/holdings.gd").new().build(world,id)
 	if id=="nukees":
 		preload("res://world/stock_bindings.gd").islands(root,entries)
 	if preload("res://world/model_stock.gd").ready():

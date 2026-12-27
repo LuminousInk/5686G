@@ -1,0 +1,90 @@
+{
+  "id": "creedmoor",
+  "title": "Creedmoor Fields",
+  "xz": [
+    400,
+    4327
+  ],
+  "vehicle_spawn": [
+    32.593,
+    0.92,
+    5.17
+  ],
+  "hooks": [
+    "Texas Rangers",
+    "Maize and sunflower",
+    "Ranger farm"
+  ],
+  "objects": [
+    {
+      "id": "food_00",
+      "instance_id": "creedmoor_food_00",
+      "asset_tag": "prop.food",
+      "archive_key": "prop/food",
+      "ls_tag": "LS-4E15390A0F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-4E15390A0F.glb",
+      "transform": {
+        "pos": [
+          -3.86,
+          0.0,
+          -4.975
+        ],
+        "rot_y": 92.882,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.5,
+          0.35,
+          0.5
+        ],
+        "color": "#ad5044",
+        "bottom_at_local_y0": true,
+        "label": "Food"
+      },
+      "collision": "static_box",
+      "sign": false
+    },
+    {
+      "id": "food_01",
+      "instance_id": "creedmoor_food_01",
+      "asset_tag": "prop.food",
+      "archive_key": "prop/food",
+      "ls_tag": "LS-4E15390A0F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-4E15390A0F.glb",
+      "transform": {
+        "pos": [
+          -4.159,
+          0.0,
+          -5.326
+        ],
+        "rot_y": 65.882,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.5,
+          0.35,
+          0.5
+        ],
+        "color": "#ad5044",
+        "bottom_at_local_y0": true,
+        "label": "Food"
+      },
+      "collision": "static_box",
+      "sign": false
+    }
+  ]
+}
