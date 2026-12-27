@@ -1,0 +1,714 @@
+{
+  "all_pose_hashes_exact_prior_R002_required": true,
+  "author": "Pixelhouse team",
+  "camera_correction": "90-degree camera roll only; prior forward unchanged; walk native head/feet projected upward proof; projected skinned AABB recalculated",
+  "clips": [
+    {
+      "bones": 57,
+      "camera_ortho_size": 0.893863616287708,
+      "changed_bones_midpoint": 57,
+      "duration_s": 1.43333327770233,
+      "frame_count": 18,
+      "frames": [
+        {
+          "file": "walk/f000.png",
+          "preflight_native_deformed_geometry_hash": "6ad8547b08339d2983febf13f2a720e17babcfc7a37489aad808d1c9f0def3ca",
+          "sha256": "0b0bd999cde36773c803a2a2e76ae2d0dc43c6d3aabe518ba67144cf7a397e76",
+          "source_time": 0.0
+        },
+        {
+          "file": "walk/f001.png",
+          "preflight_native_deformed_geometry_hash": "7ccdedf5ab54b6466654cf38880171f7486c61eb967b8a3c35f5e91682d37bce",
+          "sha256": "7ec4230ad99997cf0bfdde71d93acbcf24642e2d277dd84b4153ae5e2a7190b5",
+          "source_time": 0.0833333333333333
+        },
+        {
+          "file": "walk/f002.png",
+          "preflight_native_deformed_geometry_hash": "74f1b4b2161354cf0791635c9340721c02c002950f41230732aede85da2b5063",
+          "sha256": "f7f87cf8dbe44f67bbbabb79aedb2698f58ce872207fc14e9db844e9b4b9d5fb",
+          "source_time": 0.166666666666667
+        },
+        {
+          "file": "walk/f003.png",
+          "preflight_native_deformed_geometry_hash": "18c7b657bb5d38374f778f7ee45cfdcf6f3bac205c045dcc20ad594f841d858b",
+          "sha256": "b8f7f22e36ebfbb79ecb3a5abc7b4a247eb032645dee466bd7da9f7b65137ba7",
+          "source_time": 0.25
+        },
+        {
+          "file": "walk/f004.png",
+          "preflight_native_deformed_geometry_hash": "f11107c7d6244f85a393e3bdec9f5e9666e1f9d4b7bb424f41f5b8d20f999812",
+          "sha256": "2a1a9ad72875feadd254665a6a718de73511337d6ea9293680296518d793ae85",
+          "source_time": 0.333333333333333
+        },
+        {
+          "file": "walk/f005.png",
+          "preflight_native_deformed_geometry_hash": "26dd284956b387e9f2f821c31cdd9298aab8a4b5ed051bb4133b850484eb194f",
+          "sha256": "31a8b0f1045ea920c726a89b576d7043f3e759fa70b686c66ae704c1a182ac72",
+          "source_time": 0.416666666666667
+        },
+        {
+          "file": "walk/f006.png",
+          "preflight_native_deformed_geometry_hash": "c21accb3f99d31aa3b5c86aa56d9cced0a099566360b9c419b6f2db0d818c7cc",
+          "sha256": "87ac8fa0deca4d08d62555bc0fe493a3fd3948bd186483e1fd5d2dc50c9f4f7e",
+          "source_time": 0.5
+        },
+        {
+          "file": "walk/f007.png",
+          "preflight_native_deformed_geometry_hash": "d5483e243af2c91dbb352e250426521750988ffd1bdf7dbb9211177225ea51e5",
+          "sha256": "36ba21ae6358bc126a3c614701aeb608f28fd06afe322a8863a060229f27344a",
+          "source_time": 0.583333333333333
+        },
+        {
+          "file": "walk/f008.png",
+          "preflight_native_deformed_geometry_hash": "c6511d2dd48b7a5391c84e472cb704e820eef8402c9d12e3f998082f3d19c39b",
+          "sha256": "830f2569287a0ca16d4c58c48f56f7679b34856b9e12ec40d7a5910709436751",
+          "source_time": 0.666666666666667
+        },
+        {
+          "file": "walk/f009.png",
+          "preflight_native_deformed_geometry_hash": "0cf9d59d6cf190018aff3e97ed9c657c939d58b45c9066a517ee0853464a9ac0",
+          "sha256": "1ee9b02f17691e3689a0ed32c5d808c731e4041089a382b46d5613ad5af7fa7c",
+          "source_time": 0.75
+        },
+        {
+          "file": "walk/f010.png",
+          "preflight_native_deformed_geometry_hash": "991bc0396e7a8e7819c5c735b4ba3fd5c33c2bf38973077270e4097013a8f984",
+          "sha256": "5ec21f0fa75d05a572856e33f926f4d48e2de01d12d1bc93589071f4128ca0d1",
+          "source_time": 0.833333333333333
+        },
+        {
+          "file": "walk/f011.png",
+          "preflight_native_deformed_geometry_hash": "b91bb4d6d48a57732c7ab4bc3e05ff3915147f0f867a5601208dc6da7e1a0f99",
+          "sha256": "ac7829a88678d1527b9ef17fd654b1601f5c349995b2775030cf83893d96241a",
+          "source_time": 0.916666666666667
+        },
+        {
+          "file": "walk/f012.png",
+          "preflight_native_deformed_geometry_hash": "763709283a1c8595f1ddbeb26b2f02d314aa96db30492766e67f40ca98187106",
+          "sha256": "8461d06c3af0deeb71581a1d38d2ac0c5e3bac6a25ccab0bcaf0c5105955c262",
+          "source_time": 1.0
+        },
+        {
+          "file": "walk/f013.png",
+          "preflight_native_deformed_geometry_hash": "1c4409c982a0495fb1b2f14b8480f83163174262c21e84de5e035c2a3e939329",
+          "sha256": "cc37eb19a15ff67cad3ec9c627561c8ca6ea9fb53102e3245b45a776e33960b5",
+          "source_time": 1.08333333333333
+        },
+        {
+          "file": "walk/f014.png",
+          "preflight_native_deformed_geometry_hash": "743d67a3120e100f809c9b06d1d4b2af3ac2f3e5960015cad1c4d18c9051163a",
+          "sha256": "a6d5de722931445e9ac999cd9476a89b104657b8e854d1fceaeea16853bdd6cf",
+          "source_time": 1.16666666666667
+        },
+        {
+          "file": "walk/f015.png",
+          "preflight_native_deformed_geometry_hash": "3ac62256233863e5f3e37f9545494336695cebf60ec0fddca225a4b9a1f6b5e3",
+          "sha256": "5be625657b9f7e6480bc22628edd1b5603164fc2dc5693f8e9a306aa30ac4c7b",
+          "source_time": 1.25
+        },
+        {
+          "file": "walk/f016.png",
+          "preflight_native_deformed_geometry_hash": "cb69ac06f240fcf75bcfcfc867a7743cb852951277e7ef0ab33c4c132121cd17",
+          "sha256": "dd374228b642d53eac9f2b1936a103d15cc169d0e07dbe7ea5e6d7866b85131f",
+          "source_time": 1.33333333333333
+        },
+        {
+          "file": "walk/f017.png",
+          "preflight_native_deformed_geometry_hash": "be72bb802db190ddfabb7ec0411222e0befcef6a81467e141e6d252c0f29acc9",
+          "sha256": "f486d6b7fdafd4417cc7bc5f8742f19bb8574e1ea8a6e1abc1e3823ea17b19b4",
+          "source_time": 1.41666666666667
+        }
+      ],
+      "native_hierarchy": {
+        "baked_skinned_aabb_projected": "[P: (-0.341867, -0.080035, -0.603273), S: (0.252438, 0.577198, 0.381608)]",
+        "body_aabb": "[P: (-0.049013, -0.281898, -0.290938), S: (0.098026, 0.563796, 0.581876)]",
+        "body_global": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+        "prior_right_diagnostic": "(0.138648, -0.990342, 0.0)",
+        "prior_up_diagnostic": "(0.078217, 0.01095, 0.996876)",
+        "skeleton_global": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+        "source_front_diagnostic": "(-0.987248, -0.138215, 0.07898)",
+        "source_up_diagnostic": "(-0.138648, 0.990342, 0.0)",
+        "walk_native_head_feet_projected_up_dot": 0.99934720993042
+      },
+      "native_name": "Take 001",
+      "plane_demo_hidden": false,
+      "skin_binds": 44,
+      "source_fbx_sha256": "b5a2f11c36432ec88a8aebf5e33cd79fe470d42e5f7ca98d6801bdec3a2c4bd9",
+      "source_role": "walk",
+      "tracks": 56,
+      "triangles": 3574
+    },
+    {
+      "bones": 57,
+      "camera_ortho_size": 0.893863616287708,
+      "changed_bones_midpoint": 57,
+      "duration_s": 2.56666660308838,
+      "frame_count": 31,
+      "frames": [
+        {
+          "file": "fury/f000.png",
+          "preflight_native_deformed_geometry_hash": "3a86688fc2ed1fa96fc9118923446872bd27876ef3c1f6665efcf76e1718aeb9",
+          "sha256": "4d636888f8efdc293674b5b6737eedf6182dcc03c09bb0d1dbd20bdb41cafb51",
+          "source_time": 0.0
+        },
+        {
+          "file": "fury/f001.png",
+          "preflight_native_deformed_geometry_hash": "69fccb29a30f43e004590225513ccb5b42ef496aeda32dd2a68d00cd7119b6dc",
+          "sha256": "b12b73e35a934118e5082ce684bcb74b67244a6047aa53afe4e49ae8590f4458",
+          "source_time": 0.0833333333333333
+        },
+        {
+          "file": "fury/f002.png",
+          "preflight_native_deformed_geometry_hash": "4679c15209f23af575d236f940031032cbd6eb511598f82d884aa68aca7b701c",
+          "sha256": "a1700e7791e67143790e5a52e7ee2e26950ef0bb860d4ce58cd6da31930525ef",
+          "source_time": 0.166666666666667
+        },
+        {
+          "file": "fury/f003.png",
+          "preflight_native_deformed_geometry_hash": "abb1e4a82a4c6e17f238c44de646574c2f013cf6e2e1984b0c74002415c87d5c",
+          "sha256": "5287a7af24d8940761b066507cb45cbaadef979a4a593a71fc0901ae34d9318d",
+          "source_time": 0.25
+        },
+        {
+          "file": "fury/f004.png",
+          "preflight_native_deformed_geometry_hash": "d60bbda930afc8d7c310b5795e5c2f45d9fe59472709bf8cf16778269d1c5b84",
+          "sha256": "fc083d4ddd45a6a1cb0037eb4e9db8c1b5b6d92a6399967982abf7177707dfd4",
+          "source_time": 0.333333333333333
+        },
+        {
+          "file": "fury/f005.png",
+          "preflight_native_deformed_geometry_hash": "8776461fb7eb526f88f54ffbc6c2aa82f60888c62fa8cfc5be23aa18cd308a57",
+          "sha256": "88cd0841a7ce9bf3ceb0b91b8063e9ddc6da9bc0584b5dbd753646f91ea2f0df",
+          "source_time": 0.416666666666667
+        },
+        {
+          "file": "fury/f006.png",
+          "preflight_native_deformed_geometry_hash": "3950cb8395d7100219bdfcb39fb7085a22c94c62f04d7012f095001ac8c14f74",
+          "sha256": "320e0a22478f71ed97f6acd646488cb5adeb9879208b0df6c6d07304662f5f30",
+          "source_time": 0.5
+        },
+        {
+          "file": "fury/f007.png",
+          "preflight_native_deformed_geometry_hash": "e26fbecc2854c9f52f9dce82460165465909f917808ad99af17d0a3a11a172f8",
+          "sha256": "8e48d50d22502243c3690bb06bacae6eb0f763bdc329892ae6363750fc8286a1",
+          "source_time": 0.583333333333333
+        },
+        {
+          "file": "fury/f008.png",
+          "preflight_native_deformed_geometry_hash": "10a6d563f14615b4a36f9a2e330050e6858d0aaaaef1769b3f02d29ad0409526",
+          "sha256": "5409d98a339ef3d656ff76cf209d2e8c0e1dfc1cb104c374373cf993ec408aee",
+          "source_time": 0.666666666666667
+        },
+        {
+          "file": "fury/f009.png",
+          "preflight_native_deformed_geometry_hash": "656c5c6c29ffab4c423a877dafebdd61516f5e277d658af291aead24a47b88b0",
+          "sha256": "ec613260254a57521df864d5308124628061f3fb6b5cffe6c1f802e8141469b3",
+          "source_time": 0.75
+        },
+        {
+          "file": "fury/f010.png",
+          "preflight_native_deformed_geometry_hash": "d154c6bae3b8fcd9aa2e4735c355ea9a84d17fb3402c55c07eaa1eb5bbd86118",
+          "sha256": "ef8efae6616c0d2408a078a60605a6d97cad0598997b30ad4f0fd60e2ae71eac",
+          "source_time": 0.833333333333333
+        },
+        {
+          "file": "fury/f011.png",
+          "preflight_native_deformed_geometry_hash": "1ba5ff5506021876eef1aaf6ba828d3bff373e4cf9fb98d2cb934c5cc53e2d9b",
+          "sha256": "eca38ce5bae04ef8cc5f6babdeb8ea78baf254b07a78e84903dfdf2af0017e35",
+          "source_time": 0.916666666666667
+        },
+        {
+          "file": "fury/f012.png",
+          "preflight_native_deformed_geometry_hash": "b8abbeb2fc8bbd0d84b762cd9714d01ec6d9caacf652714f1f4e33a63848db46",
+          "sha256": "3f28a2e6301dafc50882dccd655ab437b276d1f4de7a514d42db75b9524e7b89",
+          "source_time": 1.0
+        },
+        {
+          "file": "fury/f013.png",
+          "preflight_native_deformed_geometry_hash": "8efd27b89e50005434b3f03e9fc71777b2d4f22693578a683217720961095ca4",
+          "sha256": "1398dd6fcd376a128a1bd944832bbcae64a7756c5a385bbd6fe1861d06108b39",
+          "source_time": 1.08333333333333
+        },
+        {
+          "file": "fury/f014.png",
+          "preflight_native_deformed_geometry_hash": "9e248965fb5fad5dc37e934f5c42ab4e2dabad2b597c728f4927212e37e95a88",
+          "sha256": "cd200f997593679a21f52c4d48874cd59df876bc28d58a068d2a781afbdd472e",
+          "source_time": 1.16666666666667
+        },
+        {
+          "file": "fury/f015.png",
+          "preflight_native_deformed_geometry_hash": "fe65bae35a0c980ff2f142907fc7ba0475818fa86c5bdba69e159dcb80088d00",
+          "sha256": "bcde08ce0d7816558af77fd7d6a4e5810653d6aa7594b0a746bcafc5047c6c77",
+          "source_time": 1.25
+        },
+        {
+          "file": "fury/f016.png",
+          "preflight_native_deformed_geometry_hash": "c08672f56a80e6e4f9fe372a3bd206fe1889d15f6f60b1c479b332adc53ec1f3",
+          "sha256": "0d24e098eda0bd51eb70d79caaaaa26296a51bca5ba187e5650092d4f185f068",
+          "source_time": 1.33333333333333
+        },
+        {
+          "file": "fury/f017.png",
+          "preflight_native_deformed_geometry_hash": "a4409c80dfd039d36930f22ad7d9a472c6c63fc9362958e263477bd3a0791d7d",
+          "sha256": "614c5e274f5753835f391cee725d5cc9ea35c442731914154272f1b5045d461c",
+          "source_time": 1.41666666666667
+        },
+        {
+          "file": "fury/f018.png",
+          "preflight_native_deformed_geometry_hash": "8a9a10c2aa5d00797860fc2765b5e1526f3d8d2ea75bb757bb4759bec46b91e6",
+          "sha256": "a98305c3fc0c29727c1a32a3fb4ff6e67ec9998bf1f86f943bfc3f5b2eb36efa",
+          "source_time": 1.5
+        },
+        {
+          "file": "fury/f019.png",
+          "preflight_native_deformed_geometry_hash": "bf947de08f43529ef4e79959c8802cf0e5bb499ccb797811b100a250307d5f5f",
+          "sha256": "86694b0b8fa2ca588ac6cdf036bd8c3135e4556982d4869479db8eb3a5e4a291",
+          "source_time": 1.58333333333333
+        },
+        {
+          "file": "fury/f020.png",
+          "preflight_native_deformed_geometry_hash": "00bff67ad406ef341f8e2d43c23ece8277280e32658bd1e9cb9adf6847140d59",
+          "sha256": "01819d40c24edf446a66b8b8b46179ed07c10aa1c90ad98e66279441a6577b38",
+          "source_time": 1.66666666666667
+        },
+        {
+          "file": "fury/f021.png",
+          "preflight_native_deformed_geometry_hash": "454593344c546c39b9152e1c89f141a1cd9f58061f39b4e6f1fd34f1b00deff0",
+          "sha256": "910b874e54d4e774785c95154d7adf8e2ace68628208a64d4f0c4625f289bd89",
+          "source_time": 1.75
+        },
+        {
+          "file": "fury/f022.png",
+          "preflight_native_deformed_geometry_hash": "6416319d03396f6812c192e862235189f0c0883c3cfd1738bff32b508c57a4f6",
+          "sha256": "3fab54e2734ac79c960ec87f2c5562e2470ada085bc1f5e6bbfed0b3d933c8c8",
+          "source_time": 1.83333333333333
+        },
+        {
+          "file": "fury/f023.png",
+          "preflight_native_deformed_geometry_hash": "d6703f84d45624f1bfb962419f639034e2b0dbae1c5bb8f5d88641f77fac376f",
+          "sha256": "378af0797da7e34bc4cfa9538f5b6d52785b950cc39b2c305a1daadfaf1686c3",
+          "source_time": 1.91666666666667
+        },
+        {
+          "file": "fury/f024.png",
+          "preflight_native_deformed_geometry_hash": "bcee3cf8cfd57781e8f56fadc63ee2004c1db8060c952e9f64c5df1d7e408828",
+          "sha256": "8724e6e4f626c43a15193b285431f1a8deea809209bf38852feb912aed304a57",
+          "source_time": 2.0
+        },
+        {
+          "file": "fury/f025.png",
+          "preflight_native_deformed_geometry_hash": "5a5cea3faf04454ec6ea73f30ad881f848c5201a5800c9d67e4bd231f6fd2b6c",
+          "sha256": "e549166d197e30837956ecf13ce87e96173391aa6dd31de35fd1bfa7831cf14f",
+          "source_time": 2.08333333333333
+        },
+        {
+          "file": "fury/f026.png",
+          "preflight_native_deformed_geometry_hash": "a6b9aa539e03aab88756b0f8331ab45438f7a6b79dfdfa9aaaeb01f49d6ac5d1",
+          "sha256": "43f79d5d1cf592ecd2021f04a20f91fec7211bb0ee47f4add9622edb04a92ea1",
+          "source_time": 2.16666666666667
+        },
+        {
+          "file": "fury/f027.png",
+          "preflight_native_deformed_geometry_hash": "9f8913081c06a166b5e58fca122e7d7a9aadb1a4f7eacf1094eefcc8a16e9af5",
+          "sha256": "584b127c129b9e2d184713d19c3eacf7eb93f49ee1b5cd3a5626067dad2a2484",
+          "source_time": 2.25
+        },
+        {
+          "file": "fury/f028.png",
+          "preflight_native_deformed_geometry_hash": "b546e24556491db5e440753b385bba86066d37e9768f93306eea801c9689f385",
+          "sha256": "0afaf258f0598a9bebbdcea2d8b6d84540570b385b4a8b3b5fb916a5aeef6c35",
+          "source_time": 2.33333333333333
+        },
+        {
+          "file": "fury/f029.png",
+          "preflight_native_deformed_geometry_hash": "69ed95a09d0ff6623d4d653772f8fdbb0f5fcb468e11378770758d7eadf85221",
+          "sha256": "8714ae45e16a0b065873e211e1b49afc14ef352e4e8c10c867e8ab51f721abfe",
+          "source_time": 2.41666666666667
+        },
+        {
+          "file": "fury/f030.png",
+          "preflight_native_deformed_geometry_hash": "d8072b68a461ce24bcb4b2931624ca791fe95b8daa11cfb41cf5e42ddf5f4e05",
+          "sha256": "55f7a20e4b1ae278dd3e35488f7811587b8e2681db7da17b6c7d22e94cc1851b",
+          "source_time": 2.5
+        }
+      ],
+      "native_hierarchy": {
+        "baked_skinned_aabb_projected": "[P: (-0.369908, -0.065266, -0.670962), S: (0.368182, 0.526877, 0.37783)]",
+        "body_aabb": "[P: (-0.049013, -0.281898, -0.290938), S: (0.098026, 0.563796, 0.581876)]",
+        "body_global": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+        "prior_right_diagnostic": "(0.138648, -0.990342, 0.0)",
+        "prior_up_diagnostic": "(0.078217, 0.01095, 0.996876)",
+        "skeleton_global": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+        "source_front_diagnostic": "(-0.987248, -0.138215, 0.07898)",
+        "source_up_diagnostic": "(-0.138648, 0.990342, 0.0)",
+        "walk_native_head_feet_projected_up_dot": 0.0
+      },
+      "native_name": "Take 001",
+      "plane_demo_hidden": true,
+      "skin_binds": 44,
+      "source_fbx_sha256": "aa105d2165e3586ac995e48bceda9159a7f092b8c0a18352ceae0e2596be5076",
+      "source_role": "fury",
+      "tracks": 59,
+      "triangles": 3574
+    },
+    {
+      "bones": 57,
+      "camera_ortho_size": 0.893863616287708,
+      "changed_bones_midpoint": 57,
+      "duration_s": 4.19999980926514,
+      "frame_count": 51,
+      "frames": [
+        {
+          "file": "dead/f000.png",
+          "preflight_native_deformed_geometry_hash": "dcd9b4e1362ea31d2b459326ef129b71b4e1cb8eabe484d9c3d66f9d0867dc31",
+          "sha256": "f63659221524148dfef0005a2b18e50cc731d38eb1a1056f556135cb79fb3b12",
+          "source_time": 0.0
+        },
+        {
+          "file": "dead/f001.png",
+          "preflight_native_deformed_geometry_hash": "d2e83e1113a844d4383f7ceea83509a21ed717fef60dd421d9ff145279b9e3bc",
+          "sha256": "8a216af199f5b3d9dc99a84fa2a6fbc615448ac48aab1619f2b8d795dcd7af5d",
+          "source_time": 0.0833333333333333
+        },
+        {
+          "file": "dead/f002.png",
+          "preflight_native_deformed_geometry_hash": "548b55fc27b402c103ee9f04b31c26930296c00f030ae7b5f14903d3a4c3c0b6",
+          "sha256": "d805ee3f09096a478d2fb5a51b8527455da6b1a0ffdb8a4bce2507cc2bc82e21",
+          "source_time": 0.166666666666667
+        },
+        {
+          "file": "dead/f003.png",
+          "preflight_native_deformed_geometry_hash": "0d64fc04e37587cf40773c8f467fdac09a8de551031ca88b6b51551d9f99ef37",
+          "sha256": "ea966cd8572fa08f007672273fa8d685c900b750ec78fd59cb713b06ea66332f",
+          "source_time": 0.25
+        },
+        {
+          "file": "dead/f004.png",
+          "preflight_native_deformed_geometry_hash": "92026e0be77eaa4cca8e5c80a009767ea1fb9872516a41474d849a2f131d6567",
+          "sha256": "8fa6960ff2a98097fd8fbb6e504c2cee9cef975aafa1df3b824dbc9f60c1b7bd",
+          "source_time": 0.333333333333333
+        },
+        {
+          "file": "dead/f005.png",
+          "preflight_native_deformed_geometry_hash": "ad95a163474b5c6d11f9f9f372d4cf95e3ad2a0f9e16bc5d53f1dad1b6eca324",
+          "sha256": "db4cfac82b336ee4e2972457c6dab58ed3e5b6ebaf0d25e5478b7e8ffd7a3bac",
+          "source_time": 0.416666666666667
+        },
+        {
+          "file": "dead/f006.png",
+          "preflight_native_deformed_geometry_hash": "5132725b10e388a0fc45146c514410b9cf391d4a732ae6343059d73f145aed55",
+          "sha256": "ad96d316f311ffca742a6faa581e0704c0a27da9d0118c83e6813d6542ab0b73",
+          "source_time": 0.5
+        },
+        {
+          "file": "dead/f007.png",
+          "preflight_native_deformed_geometry_hash": "e1d393857762f5e555b0717c454bacee3f145868e7ed561e063ba75361ed312a",
+          "sha256": "79b413bb54b62c1f4a9aa60d3d8cf5e527507ba1633af375c893eb07fda0406b",
+          "source_time": 0.583333333333333
+        },
+        {
+          "file": "dead/f008.png",
+          "preflight_native_deformed_geometry_hash": "26ba35fe07fbea2acd4db6e45be41d2449a7525d5a8ce98463bae5f5afad98c1",
+          "sha256": "acb83f44becc35f3c3d8838e2a8100aaaecb8f8cdf2856fa8b27f156de959f85",
+          "source_time": 0.666666666666667
+        },
+        {
+          "file": "dead/f009.png",
+          "preflight_native_deformed_geometry_hash": "87b34bf02ca786ecf4cee6a825dd513e08cbb16774298ad733629e9b577af601",
+          "sha256": "2d363f7ce2133108fc308ac8a04c61e977b495c666d52a1b73d436896008ae12",
+          "source_time": 0.75
+        },
+        {
+          "file": "dead/f010.png",
+          "preflight_native_deformed_geometry_hash": "f42cb9dd5ba198a7d6a11971b81b13390e3f94b87b8a2399de207c53b46368a1",
+          "sha256": "8ea0315628f7aa8e855728725f9742089aac00d49891dfe22bf0f2993d3ef67e",
+          "source_time": 0.833333333333333
+        },
+        {
+          "file": "dead/f011.png",
+          "preflight_native_deformed_geometry_hash": "bb6b4dbc9eca0d1e012d8c65ea1946fa607332e9ad9cb1c45136d7dae098624d",
+          "sha256": "812bd6bfbfbe405b3cbfb19b54b6f8072961d28072367d6746f083c823d67753",
+          "source_time": 0.916666666666667
+        },
+        {
+          "file": "dead/f012.png",
+          "preflight_native_deformed_geometry_hash": "ed4e5a0d0520dbca21dad0079ed143309d4e6f0248798ef9ce8587b4d32b8d0b",
+          "sha256": "bf3fbcab9e0b58cf7296c7183d233937fd03a42a55801e4f626ae4881a8d3fb1",
+          "source_time": 1.0
+        },
+        {
+          "file": "dead/f013.png",
+          "preflight_native_deformed_geometry_hash": "57e13dd9c559813fa0f6b00f8e6b899bab8d770770ea77002f8adf83c57ef209",
+          "sha256": "d384e1194c10da204dd30f7ad5c83bd465cea12db844fd797aac98c9a73aa965",
+          "source_time": 1.08333333333333
+        },
+        {
+          "file": "dead/f014.png",
+          "preflight_native_deformed_geometry_hash": "a4af8382b53550891760683b0ed4bb16ade78597a97327c366f9ff1e162f666f",
+          "sha256": "21d9bf048b59c38ed00cd5631ec80d8ed02bc233447d453f340e8b18e1a6d2d6",
+          "source_time": 1.16666666666667
+        },
+        {
+          "file": "dead/f015.png",
+          "preflight_native_deformed_geometry_hash": "db332c15b360e37bdc76f0bc7eeea7e6dcf4b599f1fe8bc586f3aa46ce6bb582",
+          "sha256": "c33791534241ae408c62b7d42c4aa3e425eed1ffed2d8ba01dd4edbb50c408ca",
+          "source_time": 1.25
+        },
+        {
+          "file": "dead/f016.png",
+          "preflight_native_deformed_geometry_hash": "33126529034c16802448cfc93262ec64b6572c6e2597a8afd6b8f1bc6023ce31",
+          "sha256": "4d02b8e47e2031fd161d9dc66b4aaca5ca402fd611a43405189dc5fe6705bc71",
+          "source_time": 1.33333333333333
+        },
+        {
+          "file": "dead/f017.png",
+          "preflight_native_deformed_geometry_hash": "7e784797b4e6c76d0cdfa5f1bdcbd360919195833182259ebc97c6eedf61f3ae",
+          "sha256": "2ebafb4a26d8db2803d62d5f19b6f17aab1eb17ebbc4fae3a91b82d3a0c398f3",
+          "source_time": 1.41666666666667
+        },
+        {
+          "file": "dead/f018.png",
+          "preflight_native_deformed_geometry_hash": "f9eae0e3aa5c89835c5db273828c59a5469974859e6db3cf3133b4773f1e135c",
+          "sha256": "a928288118969e2e215b8efedfdd701f975bad3892d3c50433966bad339770f3",
+          "source_time": 1.5
+        },
+        {
+          "file": "dead/f019.png",
+          "preflight_native_deformed_geometry_hash": "a68db5738a4f9d3de0bbf96212c6cc730fdb909296c664cb1f2aef77e9d7be0a",
+          "sha256": "4c25ff6d6441b879cc0e9b45d695a739e3fbdb807fe5868b3bb06c9ac2e36de0",
+          "source_time": 1.58333333333333
+        },
+        {
+          "file": "dead/f020.png",
+          "preflight_native_deformed_geometry_hash": "710f81e606aa284a6b2e2ef351ec5e3e1de8f4e26c47a32858925ffb6703beb8",
+          "sha256": "adf288e28b41bb115c427e35d9fc68f81e7ea994c0de29f759fb4ecafdbd90d8",
+          "source_time": 1.66666666666667
+        },
+        {
+          "file": "dead/f021.png",
+          "preflight_native_deformed_geometry_hash": "af538006b6848b7b9bf91b168917fb94c1e3db4f459d8aa9fd743707cd265e0b",
+          "sha256": "ae44ca6bbc83897b0365c442602c69d1b41f16445dabef9c7090b01c2acd606f",
+          "source_time": 1.75
+        },
+        {
+          "file": "dead/f022.png",
+          "preflight_native_deformed_geometry_hash": "557e967ad1f383b8a21aef0582518f610bb81003278de40d9793e0928c797416",
+          "sha256": "5304b107a48a0051a0aaf2ead93bae7f9eb98257f764016f2a4eaf6642865c39",
+          "source_time": 1.83333333333333
+        },
+        {
+          "file": "dead/f023.png",
+          "preflight_native_deformed_geometry_hash": "f55fd47ac4dcfe5f492c9c5f810ede07e461b2d4493e5dfd5d2168fa992dfd69",
+          "sha256": "0e7dc41b17a88760f8e95e2180b6ed2c99cd6bf902e31f2011711515e05630d2",
+          "source_time": 1.91666666666667
+        },
+        {
+          "file": "dead/f024.png",
+          "preflight_native_deformed_geometry_hash": "ce819e5d0610f0b976390c09040ce3fe3ccbb4d40fbf5d98eceddafd51e7962b",
+          "sha256": "1637c95e462e347449a344b2b8476781a59ff5d8c09aaee0645718648a35f5e4",
+          "source_time": 2.0
+        },
+        {
+          "file": "dead/f025.png",
+          "preflight_native_deformed_geometry_hash": "ef41e2a5077b85e7f14bfdb72f98372cb36cf89035ce2ae1791480c87ce0c25a",
+          "sha256": "1c04fc5fc375efca32afa1ed67154a17eef119d9b875a065719e529528ccf3a2",
+          "source_time": 2.08333333333333
+        },
+        {
+          "file": "dead/f026.png",
+          "preflight_native_deformed_geometry_hash": "35eb8256e5fb943c6c97f633833f11e5257b1aae760323874594fb51c6a95b00",
+          "sha256": "c001cdbaef2dbef6c5b73216bf056918e9a96b18a21a775a6701fcc7f4942e94",
+          "source_time": 2.16666666666667
+        },
+        {
+          "file": "dead/f027.png",
+          "preflight_native_deformed_geometry_hash": "84a71af615d7bd344bd55db8ad53b4c2c019654f9021c6a562b0c0f252a198a3",
+          "sha256": "30769173c81dbce6eaab633ba9dc8aee2b532d4d91c422780da6c766d3ac3f61",
+          "source_time": 2.25
+        },
+        {
+          "file": "dead/f028.png",
+          "preflight_native_deformed_geometry_hash": "7df1cb7334f259b5acb5c36b6b70d452515996e4541fb48f14da00a385598fdf",
+          "sha256": "743a841c28f7897e48d4c1b2cdcc2b87efced7ed330f109720f23fca1d029bc9",
+          "source_time": 2.33333333333333
+        },
+        {
+          "file": "dead/f029.png",
+          "preflight_native_deformed_geometry_hash": "7e4814fb2ee1e5cda2f315667c36da360fc3f51ce44d0a41cd749ad59d2dd59f",
+          "sha256": "8b43a87f2cce177bad13498355f93fb9676fc5e1e81ba77bba616bdd5ff20db1",
+          "source_time": 2.41666666666667
+        },
+        {
+          "file": "dead/f030.png",
+          "preflight_native_deformed_geometry_hash": "3cd0ff4b4623771afde2cec8e76aaad3baf3e8d048618a4df7c07731e9cd627a",
+          "sha256": "f00054202e894b74ad44dd01a07cd9326e3bd9aae0ef6af3dda177d2462aa33c",
+          "source_time": 2.5
+        },
+        {
+          "file": "dead/f031.png",
+          "preflight_native_deformed_geometry_hash": "27ae8ecb031ac7b82bbbf0426bbdc0b788d4570b926d0f97030b7db84f607d61",
+          "sha256": "23566f8f9ae23dee01c50644a0df4d4e7669c614663373f986b9d6ea9949fee0",
+          "source_time": 2.58333333333333
+        },
+        {
+          "file": "dead/f032.png",
+          "preflight_native_deformed_geometry_hash": "f067b4e718c47e63511b8a651172bd80067c8dcac8a7534267cec7c0320aee21",
+          "sha256": "ce8232bd9d13f0e11378f41d210636e950dabd75c7bf221b8540d993da097912",
+          "source_time": 2.66666666666667
+        },
+        {
+          "file": "dead/f033.png",
+          "preflight_native_deformed_geometry_hash": "e571de964836781695cc534465552be0a785a764c0e28bb7f863261e968c0722",
+          "sha256": "b6a8deb30e7cdabb873cdd05d3c91ee089e8fd88fcbe276f8bd9e96d5e5d2bcf",
+          "source_time": 2.75
+        },
+        {
+          "file": "dead/f034.png",
+          "preflight_native_deformed_geometry_hash": "85834686adb7aee1e4183134036a837a80cc80dedf74913da257b2e002b9d18d",
+          "sha256": "4f72853e260b24ae3ffc426a63739a9019020abfb3bc4709dcdcc5093e4b069c",
+          "source_time": 2.83333333333333
+        },
+        {
+          "file": "dead/f035.png",
+          "preflight_native_deformed_geometry_hash": "9ca03d8ee05f8a658a74a3653cfffa299f5749f0cff8211baf56703157c173f2",
+          "sha256": "89b5dbbb0c9ec9497ac4e698b1fd7c45e7566d0cf7afcf66b17dd0e89c1bfc8b",
+          "source_time": 2.91666666666667
+        },
+        {
+          "file": "dead/f036.png",
+          "preflight_native_deformed_geometry_hash": "e0567bfbc7615ebcb1abb24f5cb9ff3ab7ea751b081cdde4dcda4e8ad85017f2",
+          "sha256": "6e9dd7c0a77c943117d1cf5cd24a961af424b375d5ce21372bcf3bd30068096b",
+          "source_time": 3.0
+        },
+        {
+          "file": "dead/f037.png",
+          "preflight_native_deformed_geometry_hash": "72e80f36f281c7a1160d4f61e80c973c44f649bd39b54fa31e0f58454d5fd18c",
+          "sha256": "eb14f75686a82c3e625e7cb2ec6e436474040a46dce7ee5639c0b0ed37ef220b",
+          "source_time": 3.08333333333333
+        },
+        {
+          "file": "dead/f038.png",
+          "preflight_native_deformed_geometry_hash": "37d8ae94b76d8f954dbc29ed53ced22c0edadc2c424f2f8728ccb35c047c50ae",
+          "sha256": "2c911fec75d5a3d8bb4393470ee239d7e3df071d89899ba929014b527b8665a0",
+          "source_time": 3.16666666666667
+        },
+        {
+          "file": "dead/f039.png",
+          "preflight_native_deformed_geometry_hash": "e25ce18df83e9df471286fd3da911f97515d7478a080ee09542705717a0c0f8d",
+          "sha256": "77c54996881340e5c258c38be8e4c5b469a2260bb805b1cf5df824acd87ef5fd",
+          "source_time": 3.25
+        },
+        {
+          "file": "dead/f040.png",
+          "preflight_native_deformed_geometry_hash": "ffc438d73924a1193e8cdb1e7030d22513227a28e2c67239cd81c588deaecb95",
+          "sha256": "0cebc6d239f526b7448a04543005e2c0f7359c33f33b5dfc5e8bd234269f8422",
+          "source_time": 3.33333333333333
+        },
+        {
+          "file": "dead/f041.png",
+          "preflight_native_deformed_geometry_hash": "54dc6620f75bf2e873b6cc63885e5d235f13eb2ae7704a984c8b942c637dd32b",
+          "sha256": "5b7d5f2a0a62c71615fe9a432d644a760c9c44c07d73066974bb01289f088b04",
+          "source_time": 3.41666666666667
+        },
+        {
+          "file": "dead/f042.png",
+          "preflight_native_deformed_geometry_hash": "106d018c653edbc1de0809b3e6cadd398818a82c62bd3bdf780c181ec79c8324",
+          "sha256": "5e75658a401ce729889f99fb4efd747249c3a9e032c7d96e204a2614bf2e6a15",
+          "source_time": 3.5
+        },
+        {
+          "file": "dead/f043.png",
+          "preflight_native_deformed_geometry_hash": "d56cd74b6d48269cb488de62c16ad16b0407bb50a6970da8ab83dcb672e445d8",
+          "sha256": "032b507606f3f42246766849aa36bf13f152881a3a9f61d248d60503546970dc",
+          "source_time": 3.58333333333333
+        },
+        {
+          "file": "dead/f044.png",
+          "preflight_native_deformed_geometry_hash": "501378cd09bfe4e4ab25a17c8fdd540f59bfdc35acd994736e176c70a6158bd5",
+          "sha256": "36126086223f1776707d22ca4b9a65ec5a5c8d40250734d880ff9f6a51734790",
+          "source_time": 3.66666666666667
+        },
+        {
+          "file": "dead/f045.png",
+          "preflight_native_deformed_geometry_hash": "520e250dfc8a55a172871961997fe14be0e2f5d7987cfa48edf25e29804204ab",
+          "sha256": "760172d712bf610b18772a8fb6b8500c8e03904d140c3f94eb69dcd4fb929dc0",
+          "source_time": 3.75
+        },
+        {
+          "file": "dead/f046.png",
+          "preflight_native_deformed_geometry_hash": "0e737761b0c85941ed17aacb210fdbf60bb364d195e3804efdac999a8471a359",
+          "sha256": "2224d0a64730771e207921a65e3ed031cd12f08e5127374b49a18b2b69c4aa98",
+          "source_time": 3.83333333333333
+        },
+        {
+          "file": "dead/f047.png",
+          "preflight_native_deformed_geometry_hash": "5eca6a2fab63c5bcaeb2365c0ff7d37ad63628a5a0daf9ca47ca8dc9ea28920f",
+          "sha256": "d6b03b4b56ab329f04daa7720fd52deb6d3a1f646eb61f677a7b8dd9014684a5",
+          "source_time": 3.91666666666667
+        },
+        {
+          "file": "dead/f048.png",
+          "preflight_native_deformed_geometry_hash": "be024b3858aceadc7199d38af7777aebb57c2bf077e7e0dd17e8e058dcdbfac3",
+          "sha256": "db677a991459ba6f27b8ceead1de817ddc658b82311c8810d8867011419f2ec2",
+          "source_time": 4.0
+        },
+        {
+          "file": "dead/f049.png",
+          "preflight_native_deformed_geometry_hash": "29af9805df05e5eb8bd46cf6655ad35119dd50a6d4514a9244f9d2bed360ffc8",
+          "sha256": "5affde485639316f80642e6485ba95f4c199a370e20d60f77b7100c429fc2acb",
+          "source_time": 4.08333333333333
+        },
+        {
+          "file": "dead/f050.png",
+          "preflight_native_deformed_geometry_hash": "73c263be1c29e168d23f34867c6a439a076379de2c92563b81e33bde9370425f",
+          "sha256": "d524b37e7086802faccc71fddb0bf0680ae51b7ba75d01694309ea1419cb307e",
+          "source_time": 4.16666666666667
+        }
+      ],
+      "native_hierarchy": {
+        "baked_skinned_aabb_projected": "[P: (-0.397162, -0.148831, -0.947584), S: (0.502935, 0.629481, 0.637725)]",
+        "body_aabb": "[P: (-0.049013, -0.281898, -0.290938), S: (0.098026, 0.563796, 0.581876)]",
+        "body_global": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+        "prior_right_diagnostic": "(0.138648, -0.990342, 0.0)",
+        "prior_up_diagnostic": "(0.078217, 0.01095, 0.996876)",
+        "skeleton_global": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+        "source_front_diagnostic": "(-0.987248, -0.138215, 0.07898)",
+        "source_up_diagnostic": "(-0.138648, 0.990342, 0.0)",
+        "walk_native_head_feet_projected_up_dot": 0.0
+      },
+      "native_name": "Take 001",
+      "plane_demo_hidden": true,
+      "skin_binds": 44,
+      "source_fbx_sha256": "bdd27d11c1c0e9b5fe799c4f13e86efc216f29c5ed6dde38b838814865888d9a",
+      "source_role": "dead",
+      "tracks": 53,
+      "triangles": 3574
+    }
+  ],
+  "fps": 12,
+  "godot": {
+    "build": "official",
+    "hash": "89cea143987d564363e15d207438530651d943ac",
+    "hex": 263680,
+    "major": 4,
+    "minor": 6,
+    "patch": 0,
+    "status": "stable",
+    "string": "4.6-stable (official)",
+    "timestamp": 0
+  },
+  "license": "CC BY 3.0; https://opengameart.org/content/zombie",
+  "no_idle_run": true,
+  "prior_actual_R002_receipt_sha256": "a465174c03ff050d34a3f376f41f21f0eb8126bb01d6819fdb473ea6ed306cc3",
+  "renderer": "mobile",
+  "resolution": [
+    640,
+    480
+  ],
+  "source_zip_sha256": "062733d16d1ac3146fd82de55ffadb71ab09fcad119c2f8002edae50b9d2a880",
+  "status": "ACTUAL_NATIVE_ORIGINAL_THREE_CLIPS_UPRIGHT_FRAME_CAPTURE_PASS_ART_REVIEW_PENDING",
+  "visual_note": "original source geometry/rig/takes; one diagnostic diffuse-only role alias; normal/specular excluded; no added motion; no metric scale claim; no game-release claim",
+  "video_sha256": "521fce0a140bffb821fe309a04075b63cbbd6812a2aeed52de4c80d09c90a5fb",
+  "front_sha256": "0b0bd999cde36773c803a2a2e76ae2d0dc43c6d3aabe518ba67144cf7a397e76",
+  "scope": "Original source geometry, native three author animation takes, diagnostic diffuse alias, no game/phone or source shader equivalence claim."
+}
