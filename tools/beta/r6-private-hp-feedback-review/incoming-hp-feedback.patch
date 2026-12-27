@@ -1,0 +1,98 @@
+--- a/gameplay/session.gd
++++ b/gameplay/session.gd
+@@ -175,7 +175,10 @@
+ 		return
+ 	if invincible:
+ 		return
++	var before := hp
+ 	hp = maxi(0,hp-maxi(amount-progress.bonus("resist"),0))
++	if hp < before and is_instance_valid(hud):
++		hud.flash_damage(hp)
+ 
+ 
+ func heal() -> bool:
+--- a/gameplay/hud.gd
++++ b/gameplay/hud.gd
+@@ -3,6 +3,16 @@
+ var labels := {}
+ var art := HudArt.new()
+ var learned := false
++var damage_hp := -1
++var damage_until := 0
++
++func flash_damage(hp: int) -> void:
++	damage_hp = hp
++	damage_until = Time.get_ticks_msec()+450
++
++func clear_damage_flash() -> void:
++	damage_hp = -1
++	damage_until = 0
+ 
+ func _ready() -> void:
+ 	process_mode = Node.PROCESS_MODE_ALWAYS
+@@ -73,7 +83,11 @@
+ 	art.tag = 48.0 if driving else 30.0
+ 	art.foe = -1.0
+ 	put("hp","HP %d" % game.hp,Vector2(edge,y-23),w,points)
+-	labels.hp.add_theme_color_override("font_color",Color("ff7960") if float(game.hp)/maxf(1.0,float(game.progress.max_hp()))<=0.25 else HudArt.INK)
++	if game.hp != damage_hp or driving or not clear or Time.get_ticks_msec() >= damage_until:
++		clear_damage_flash()
++	var flash := damage_until > 0
++	art.health_tint = HudArt.ALARM if flash else HudArt.INK
++	labels.hp.add_theme_color_override("font_color",HudArt.ALARM if flash or float(game.hp)/maxf(1.0,float(game.progress.max_hp()))<=0.25 else HudArt.INK)
+ 	put("ap","" if building else ("HULL %d" % game.car.hp if driving else "AP %d" % game.ap),Vector2(size.x-edge-w,y-23),w,points,HORIZONTAL_ALIGNMENT_RIGHT)
+ 	var count: String = "%d km/h" % roundi(game.car.linear_velocity.length()*3.6) if driving else "%s  %d/%d" % [game.weapon.name,game.rounds,game.bag.count(game.weapon.ammo_id)]
+ 	var ammo_points := 20 if not compact else 16
+--- a/gameplay/hud_art.gd
++++ b/gameplay/hud_art.gd
+@@ -3,6 +3,7 @@
+ 
+ # One amber ink on the bare world: tick bars, thin brackets, compass and reticle. No panels.
+ const INK := Color("ffb642")
++const ALARM := Color("ff7960")
+ const SHADOW := Color("140c02b8")
+ const POINTS := ["N","NE","E","SE","S","SW","W","NW"]
+ const FONT := "res://archive/ui/terminal.woff2"
+@@ -10,6 +11,7 @@
+ var left := Rect2()
+ var right := Rect2()
+ var health := 1.0
++var health_tint := INK
+ var energy := 1.0
+ var heading := 0.0
+ var goal = null
+@@ -39,19 +41,19 @@
+ 
+ 
+ # Three pixel ticks with one pixel gaps. The right bar drains toward its label.
+-static func ticks(on: CanvasItem, box: Rect2, value: float, mirrored := false) -> void:
++static func ticks(on: CanvasItem, box: Rect2, value: float, mirrored := false, ink: Color = INK) -> void:
+ 	var total := int(box.size.x/4)
+ 	var lit := ceili(clampf(value,0,1)*total)
+ 	on.draw_rect(box.grow(1),Color(SHADOW,SHADOW.a*.6))
+ 	for i in lit:
+ 		var x := box.end.x-3-i*4 if mirrored else box.position.x+i*4
+-		on.draw_rect(Rect2(x,box.position.y,3,box.size.y),INK)
++		on.draw_rect(Rect2(x,box.position.y,3,box.size.y),ink)
+ 
+ 
+ func _draw() -> void:
+ 	if not stats_visible: return
+ 	var gap := 30.0
+-	ticks(self,Rect2(left.position.x+gap,left.position.y,left.size.x-gap,11),health)
++	ticks(self,Rect2(left.position.x+gap,left.position.y,left.size.x-gap,11),health,false,health_tint)
+ 	line(self,Rect2(left.position.x,left.position.y+17,left.size.x,2))
+ 	line(self,Rect2(left.position.x,left.position.y+17,2,12))
+ 	line(self,Rect2(left.end.x-2,left.position.y+17,2,12))
+--- a/gameplay/persistence.gd
++++ b/gameplay/persistence.gd
+@@ -164,6 +164,8 @@
+ 		game.looted[id] = true
+ 	game.pad.restore(state.junk)
+ 	game.hp = int(doc.player.hp)
++	if is_instance_valid(game.hud):
++		game.hud.clear_damage_flash()
+ 	game.ap = int(state.ap)
+ 	game.armory.restore(state.armory,doc.player.equipped_weapon_id)
+ 	game.delay = 0
+

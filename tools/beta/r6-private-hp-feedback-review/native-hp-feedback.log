@@ -1,0 +1,30 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+ROCKETBOX_ACTUAL_MOUNT_IDLE_PASS RocketboxExisting bones=81
+ROCKETBOX_ACTUAL_MOUNT_IDLE_PASS RocketboxExisting bones=80
+PASS real mobile HUD path via --touch-controls
+PASS normal initial HP label/ticks
+PASS actual on-foot HP loss changes existing label and tick color
+PASS existing outgoing response unaffected
+PASS bounded pulse deadline
+PASS actual monotonic deadline expires to amber
+PASS invincible damage leaves HP and pulse unchanged
+PASS actual legal resistance perk setup
+PASS fully resisted actual damage does not flash
+PASS partly resisted actual loss does flash
+PASS existing food heal changes actual HP
+PASS actual heal cancels flash; no fake damage
+PASS fresh actual loss before checkpoint restore
+PASS actual in-memory checkpoint schema
+PASS rejected restore does not reset valid response
+PASS successful same-HP checkpoint restore explicitly clears transient response
+PASS same-HP restore amber after refresh
+PASS actual heal before lower-HP restore
+PASS second real heal stays amber
+PASS actual lower-HP restore sets saved HP
+PASS lower-HP restore is not incoming damage
+PASS actual vehicle enter
+PASS actual hull loss does not flash player HP
+PASS actual low-health damage triggers same short feedback
+PASS prior persistent low-HP label red with ordinary amber bar
+R6_HP_FEEDBACK_NATIVE_HEADLESS_RESULT passed=25 failed=0 graphical_device_proof=false
