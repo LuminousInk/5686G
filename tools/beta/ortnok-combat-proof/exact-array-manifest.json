@@ -1,0 +1,220 @@
+{
+  "body_frame_names": {
+    "dtype": "<U15",
+    "sha256": "7f7c364d4b64e83eab4d687bdc0a164e7e454412922dcf503be8f453c3adb951",
+    "shape": [
+      372
+    ]
+  },
+  "body_indices": {
+    "dtype": "<u4",
+    "sha256": "aab4fa1d85227a59a37ff2b1a970a57eafb52beb0f68471b1668556312eb4e02",
+    "shape": [
+      1028,
+      3
+    ]
+  },
+  "body_positions": {
+    "dtype": "<f4",
+    "sha256": "06f9eaec44dadc00016f4016616960c4946ab31f5e3ab4ad7141d1870748078d",
+    "shape": [
+      372,
+      544,
+      3
+    ]
+  },
+  "body_quantized_xyz": {
+    "dtype": "|u1",
+    "sha256": "c077ad2e171a6149d0809f96e4e8081e106fc7c16aea74991d0a0ed6a1ca6c40",
+    "shape": [
+      372,
+      544,
+      3
+    ]
+  },
+  "body_raw_st": {
+    "dtype": "<i2",
+    "sha256": "2c22ae4bf51b021a88b6fb31edb4f32465d86c8347bff76b90d4862949f895c3",
+    "shape": [
+      457,
+      2
+    ]
+  },
+  "body_raw_triangles": {
+    "dtype": "<u2",
+    "sha256": "896bab11b260e514bb1aefbfe014ef92a8a8419eca50aadd1f7b4c4befffcb24",
+    "shape": [
+      1028,
+      6
+    ]
+  },
+  "body_scales": {
+    "dtype": "<f4",
+    "sha256": "5b9158dc348252470192e71ae1950a528b9322059dea3c036848f8f09bf9d915",
+    "shape": [
+      372,
+      3
+    ]
+  },
+  "body_source_winding_indices": {
+    "dtype": "<u4",
+    "sha256": "6f6e220934d542ca4ee25bb32121743fc2f76e74baee7aafe96bd64e459e3923",
+    "shape": [
+      1028,
+      3
+    ]
+  },
+  "body_split_st": {
+    "dtype": "<i4",
+    "sha256": "e404ed6bc3680880c4e60f578dc1b9216426a0e8cb9bd4f70b743dd74251d0c0",
+    "shape": [
+      807,
+      2
+    ]
+  },
+  "body_split_vertex_orig": {
+    "dtype": "<i4",
+    "sha256": "b0afb1ac8829c1adfc5e4ca0543c33a16a0599bb62ac9bedd7e5f2f6dcdf56b7",
+    "shape": [
+      807
+    ]
+  },
+  "body_translations": {
+    "dtype": "<f4",
+    "sha256": "be05bc514c8f8aff5b3dd15ffd7c753366a7950138fb6d4b13924121f6c48c0a",
+    "shape": [
+      372,
+      3
+    ]
+  },
+  "body_uv": {
+    "dtype": "<f4",
+    "sha256": "351289e129881766e6c4dcf82486fbb7be1c21c4764761602400ccecdac19a53",
+    "shape": [
+      807,
+      2
+    ]
+  },
+  "head_attached_positions": {
+    "dtype": "<f4",
+    "sha256": "cceef7a963677c77dd09cae527bcf8997f7fab729b36255292b00a500df190d3",
+    "shape": [
+      372,
+      111,
+      3
+    ]
+  },
+  "head_frame_names": {
+    "dtype": "<U15",
+    "sha256": "ea33e36c396c1412faf7b1bcd7f515adf22d2c47918e4100c05e7a5d163a7aaa",
+    "shape": [
+      1
+    ]
+  },
+  "head_indices": {
+    "dtype": "<u4",
+    "sha256": "fee4c8c63c63d58f5f1bc804b467678a03e26c5b96f8e739f8b95b93525be382",
+    "shape": [
+      194,
+      3
+    ]
+  },
+  "head_positions": {
+    "dtype": "<f4",
+    "sha256": "9ff49a3a2b0a497b5c2dbffa604dfdf48581f1a7f21b41e2c8ebd1cc06a81a70",
+    "shape": [
+      1,
+      111,
+      3
+    ]
+  },
+  "head_quantized_xyz": {
+    "dtype": "|u1",
+    "sha256": "fdc167185db895d6e88b14b50982e3801e3b27aff2bc785686af69863b7b8976",
+    "shape": [
+      1,
+      111,
+      3
+    ]
+  },
+  "head_raw_st": {
+    "dtype": "<i2",
+    "sha256": "65a45d4edffefeab61ed39056ca102d8d9d7bdbb6addc1c4ecd4d45faa52648b",
+    "shape": [
+      99,
+      2
+    ]
+  },
+  "head_raw_triangles": {
+    "dtype": "<u2",
+    "sha256": "b220621f6a9bd58a5a8a2a8db925c1cfd3770291334ff342b54f3d0c4df54e66",
+    "shape": [
+      194,
+      6
+    ]
+  },
+  "head_scales": {
+    "dtype": "<f4",
+    "sha256": "0cad51befef485f85a3ba9868bd7ae0665b165af1927978f18fcd193d06ebe0f",
+    "shape": [
+      1,
+      3
+    ]
+  },
+  "head_source_winding_indices": {
+    "dtype": "<u4",
+    "sha256": "05d043de1869061d35f065f10db21aff33905ef312b826b6ae6b787d0022534a",
+    "shape": [
+      194,
+      3
+    ]
+  },
+  "head_split_st": {
+    "dtype": "<i4",
+    "sha256": "377e4d1c0c6256efe70041cc2d86afa515476c169c4bcb89cd44d3d949fc9030",
+    "shape": [
+      172,
+      2
+    ]
+  },
+  "head_split_vertex_orig": {
+    "dtype": "<i4",
+    "sha256": "d67e8feca56a53311c0d234526c1b2a3009c451ad21fc4d26aa7148fe69ef2df",
+    "shape": [
+      172
+    ]
+  },
+  "head_tag_axis": {
+    "dtype": "<f4",
+    "sha256": "4dfd86ef00e3ce0c938c0085b71891c21e44754312a8d47173a1b795a9915060",
+    "shape": [
+      372,
+      3,
+      3
+    ]
+  },
+  "head_tag_translation": {
+    "dtype": "<f4",
+    "sha256": "cef3f111b170c6ff9fd127c9231c188a8f83af034e56f9ef9095d361cd7a0d28",
+    "shape": [
+      372,
+      3
+    ]
+  },
+  "head_translations": {
+    "dtype": "<f4",
+    "sha256": "0534719ed6048b133b1ee32aeea5a3d8668537bf243943e191998f065f2151bf",
+    "shape": [
+      1,
+      3
+    ]
+  },
+  "head_uv": {
+    "dtype": "<f4",
+    "sha256": "d6653484a55ba6f289c1bdc91c5d4582583d2d8b48ac55c1f2dec2d165b4c0b4",
+    "shape": [
+      172,
+      2
+    ]
+  }
+}
