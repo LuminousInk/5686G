@@ -28,6 +28,7 @@ var surveyed := true
 var previous_mouse: int
 var pointer := Vector2.ZERO
 var observer: Camera3D
+var factions := preload("res://world/faction_layer.gd").new()
 
 
 func setup(owner_world) -> void:
@@ -135,6 +136,9 @@ func handle(event: InputEvent) -> void:
 				observe(null)
 			else:
 				toggle()
+		elif event.physical_keycode==KEY_F:
+			factions.active = not factions.active
+			factions.boxes.clear()
 		elif event.physical_keycode==KEY_R:
 			surveyed = not surveyed
 			select_layer()
@@ -144,6 +148,11 @@ func handle(event: InputEvent) -> void:
 	elif event is InputEventMouse:
 		pointer = event.position
 		if event is InputEventMouseButton:
+			if event.pressed and event.button_index==MOUSE_BUTTON_LEFT and factions.button(size).has_point(pointer):
+				factions.active = not factions.active
+				factions.boxes.clear()
+				queue_redraw()
+				return
 			if event.pressed and not in_map(pointer):
 				return
 			if not observer and event.pressed and event.button_index==MOUSE_BUTTON_RIGHT:
@@ -185,13 +194,40 @@ func _draw() -> void:
 		draw_polyline(routes[i],Color("242022cc"),(width+1.7)/ratio(),true)
 		draw_polyline(routes[i],pen,width/ratio(),true)
 	draw_set_transform(Vector2.ZERO)
+	selected = []
+	if factions.active:
+		factions.paint(self)
+	else:
+		landmarks()
+	var at: Vector3 = world.game.car.position if world.game.car.driving else world.game.player.position
+	if observer:
+		at = observer.position
+	var player: Vector3 = at-world.position
+	var here := project(Vector2(player.x,player.z))
+	draw_circle(here,10,INK)
+	draw_circle(here,6,SELF)
+	draw_arc(here,13,0,TAU,36,CREAM,1.6,true)
+	if observer:
+		var front := -observer.basis.z
+		var heading := Vector2(front.x,front.z).normalized().rotated(bearing())
+		draw_colored_polygon(PackedVector2Array([here+heading*25.,here+heading*10.+heading.orthogonal()*7.,
+			here+heading*10.-heading.orthogonal()*7.]),SELF)
+	furniture()
+	if selected and not factions.active:
+		var title: String = selected[0]+"   •   "+selected[1]
+		var w := ThemeDB.fallback_font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x
+		var point := (pointer+Vector2(14,-44)).clamp(Vector2(20,103),size-Vector2(w+26,108))
+		draw_rect(Rect2(point-Vector2(10,22),Vector2(w+20,33)),INK)
+		label(point,title,GOLD)
+
+
+func landmarks() -> void:
 	if zoom<2.1:
 		for region: String in REGIONS:
 			var pos := project(REGIONS[region]-Vector2(world.position.x,world.position.z))
 			var w := ThemeDB.fallback_font.get_string_size(region,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x
 			label(pos-Vector2(w*.5,0.),region,Color("f6dbbada"),13)
 	var closest := 18.0
-	selected = []
 	var labels := []
 	for group in ["places","poi"]:
 		for row in catalog[group]:
@@ -231,26 +267,6 @@ func _draw() -> void:
 	var beacon := nearest_beacon(pointer)
 	if beacon!="":
 		selected = [world.sectors.catalog[beacon].title,"Right click to fly" if observer else "Right click to travel"]
-	var at: Vector3 = world.game.car.position if world.game.car.driving else world.game.player.position
-	if observer:
-		at = observer.position
-	var player: Vector3 = at-world.position
-	var here := project(Vector2(player.x,player.z))
-	draw_circle(here,10,INK)
-	draw_circle(here,6,SELF)
-	draw_arc(here,13,0,TAU,36,CREAM,1.6,true)
-	if observer:
-		var front := -observer.basis.z
-		var heading := Vector2(front.x,front.z).normalized().rotated(bearing())
-		draw_colored_polygon(PackedVector2Array([here+heading*25.,here+heading*10.+heading.orthogonal()*7.,
-			here+heading*10.-heading.orthogonal()*7.]),SELF)
-	furniture()
-	if selected:
-		var title: String = selected[0]+"   •   "+selected[1]
-		var w := ThemeDB.fallback_font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x
-		var point := (pointer+Vector2(14,-44)).clamp(Vector2(20,103),size-Vector2(w+26,108))
-		draw_rect(Rect2(point-Vector2(10,22),Vector2(w+20,33)),INK)
-		label(point,title,GOLD)
 
 
 func furniture() -> void:
@@ -260,9 +276,16 @@ func furniture() -> void:
 	for y: float in [75.,bottom]:
 		draw_line(Vector2(34,y),Vector2(size.x-34,y),Color("796845"))
 	label(Vector2(38,36),"TEXAS   /   I-35",GOLD,23)
-	label(Vector2(38,59),"TERRAIN RELIEF" if surveyed else "REGIONAL MAP",CREAM,13)
+	var layer := "TERRAIN RELIEF" if surveyed else "REGIONAL MAP"
+	label(Vector2(38,59),"FACTION HEADQUARTERS" if factions.active else layer,CREAM,13)
+	factions.control(self)
 	var at := survey_at(pointer)
-	if surveyed:
+	if factions.active:
+		var info := "7 alliance bases    ·    Brotherhood    ·    Ironhide Horde"
+		if selected:
+			info = selected[0]+"    ·    "+selected[1]
+		label(Vector2(293,47),info,MUTED,15)
+	elif surveyed:
 		var h := "%d m contours"%int(interval())
 		if in_map(pointer) and VIEW.has_point(at):
 			h += "      ·      %+.1f m relative to yard"%world.relief.grade(at.x,at.y)
@@ -308,6 +331,10 @@ func marker(id: String) -> Vector2:
 func nearest_beacon(pt: Vector2) -> String:
 	if not in_map(pt):
 		return ""
+	if factions.active:
+		var id := factions.hit(pt)
+		if id in rings():
+			return id
 	var best := 13.0
 	var choice := ""
 	for id in rings():

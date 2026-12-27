@@ -1,0 +1,62 @@
+[
+  {
+    "id": "horde", "name": "The Ironhide Horde", "short": "Ironhide Horde",
+    "role": "enemy", "hq": "dealey", "base": "Dealey Crater", "area": "Dallas", "color": "#FF8464",
+    "note": "Hephaestus and CALIX direct the Horde from the vault below Reunion Tower. Their war rigs stage at RobCo Dome.",
+    "sites": {"robco": "RobCo Dome · War-rig pit"}
+  },
+  {
+    "id": "ledger", "name": "The Half-Life Syndicate", "short": "Half-Life Syndicate",
+    "role": "ally", "hq": "stockyards", "base": "Fort Worth Stockyards", "area": "Fort Worth", "color": "#D7AEFF",
+    "note": "The Mireles family runs the labs, Harkins controls the freight depot, and Navarro holds the auction pens. All three share the Stockyards.",
+    "sites": {}
+  },
+  {
+    "id": "chrome", "name": "The Asphalt Comanches", "short": "Asphalt Comanches",
+    "role": "ally", "hq": "nukees", "base": "Nuk-ee’s Atomic Travel Plaza", "area": "Hillsboro", "color": "#FFB45B",
+    "note": "Cutter Rawls turned the travel plaza at the I-35 split into a fortified chop shop. His crews race south of New Austin.",
+    "sites": {"cota": "Circuit of the Americas · Proving ground"}
+  },
+  {
+    "id": "brotherhood", "name": "Texas Brotherhood of Steel", "short": "Texas Brotherhood",
+    "role": "independent", "hq": "fort_hood", "base": "Fort Hood–Waco bunkers", "area": "Waco", "color": "#93C9FF",
+    "note": "The orthodox Brotherhood holds the old air base and inspects southbound traffic at Waco Bridge. Its paladins oppose the Ordo Machina splinter.",
+    "sites": {"waco_bridge": "Waco Bridge · Checkpoint"}
+  },
+  {
+    "id": "home", "name": "Brazos Boneyard", "short": "Brazos Boneyard",
+    "role": "home", "hq": "boneyard", "base": "Your rail yard", "area": "Temple", "color": "#FFF1BD",
+    "note": "Your starting point on I-35. Randy, the locomotive and the vehicle workshop are here.",
+    "sites": {}
+  },
+  {
+    "id": "wattz", "name": "Wattz Consumer Electronics", "short": "Wattz",
+    "role": "ally", "hq": "wattz", "base": "Taylor Mega-Fab", "area": "Taylor", "color": "#68E2ED",
+    "note": "D.A.V.E. directs District 7 from the factory northeast of New Austin. The Round Rock market is a target for expansion.",
+    "sites": {"mart": "Round Rock Mart · Trade target"}
+  },
+  {
+    "id": "rangers", "name": "Texas Rangers", "short": "Texas Rangers",
+    "role": "ally", "hq": "capitol", "base": "State Capitol", "area": "New Austin", "color": "#FFE071",
+    "note": "The Rangers run bounty boards at the Capitol and escort supply caravans between New Austin, Temple and Waco.",
+    "sites": {}
+  },
+  {
+    "id": "eden", "name": "Eden", "short": "Eden",
+    "role": "ally", "hq": "eden", "base": "Vault 25 · Canyon Dam", "area": "Crimson Hollow", "color": "#81EAB1",
+    "note": "Scarlet’s settlement shelters in the Guadalupe valley. Vault 25 still has a communications link to Dallas. Eden has no exclusive rival.",
+    "sites": {}
+  },
+  {
+    "id": "ordo", "name": "Ordo Machina", "short": "Ordo Machina",
+    "role": "ally", "hq": "poseidon", "base": "Poseidon Refinery", "area": "Luling oilfields", "color": "#FF9694",
+    "note": "High Priestess Odessa leads the splinter order of scribes and tech-clerics at the refinery southeast of Canyon Dam.",
+    "sites": {}
+  },
+  {
+    "id": "rose", "name": "Order of the Ashen Rose", "short": "Ashen Rose",
+    "role": "ally", "hq": "mission", "base": "Mission San José", "area": "San Antone", "color": "#FFB5DA",
+    "note": "Mother Superia’s order protects the southern missions. Its medical pilgrimage passes through Gruene Hall.",
+    "sites": {"gruene": "Gruene Hall · Pilgrimage"}
+  }
+]

@@ -16,6 +16,12 @@ Choose **World Flythrough** on the title screen to visit eight camera paths from
 
 With the owner's collection loaded, choose **Local Models → Visit a location** on the title screen. The [numbered field guide](local-model-map.png) lists twelve extra close-ups. **G** and **Shift+G** step between them in either direction, skipping missing subjects. **R** reframes the current subject and **F** returns to the terrain tour. The two sets of numbers are independent. See [local downloads](../tools/models/README.md) to use the original archives.
 
+## Faction headquarters
+
+[Open the faction map in PNG](factions.png). Each pin uses the headquarters sector in the world bible. The distances are straight lines from the yard. The three families share the Fort Worth Stockyards. The Circuit of the Americas is the Comanches’ proving ground, while their base is at Nuk-ee’s.
+
+In the game or the tour, press **N**, then **F** or **Show factions**. Point to a name or its marker for the region and type of power. Gold rings show travel availability. The map shows all headquarters without marking them as visited. Press **F** on the map to restore the place names. Free flight still uses **F** when the map is closed.
+
 ## Gameplay map
 
 Press **N** on foot or in the buggy to pause and open the terrain map. Use **R** to switch between relief and geographic imagery. Scroll to zoom around the cursor, drag to pan and press **Home** to fit the corridor. Hover over the relief for elevation relative to the Brazos Boneyard. Contours close from 20 m to 10 m to 5 m as you zoom in. The scale bar uses game metres. Right-click a discovered gold ring to travel when travel is available. Press **N** or **Esc** to return. **M** opens the yard defense view.
@@ -78,6 +84,7 @@ Install Python Playwright and Chromium. The first command draws a labelled plan 
 
 ```sh
 python tools/terrain/map_png.py /tmp/texas-survey /tmp/Texas-Terrain-4K.png
+python tools/terrain/faction_map.py /tmp/texas-survey /tmp
 npm ci --prefix tools/terrain/atlas
 python tools/terrain/atlas/print_map.py /tmp/texas-survey /tmp/Texas-Relief.png
 python tools/terrain/atlas/print_map.py /tmp/texas-survey /tmp/Texas-True-Height.png --true-height
