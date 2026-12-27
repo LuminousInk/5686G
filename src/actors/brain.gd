@@ -85,6 +85,9 @@ func hurt(remaining: int) -> void:
 		enter("dead")
 	elif spec.archetype=="ghoul":
 		stagger = 11
+		# A second hit mid-flinch starts the flinch over.
+		if get_active_state()==states.stagger:
+			Rig.animate(actor,"stagger",true)
 		enter("stagger")
 		if actor.has_meta("rag"):
 			actor.get_meta("rag").stagger(&"UpperChest",actor.basis.z*9)

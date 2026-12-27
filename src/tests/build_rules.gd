@@ -57,6 +57,12 @@ static func stunned(game, check: Callable) -> void:
 		enemy.set_meta(pair[0],pair[1])
 	var health: int = yard.placed[post].get_meta("hp")
 	game.hurt(enemy,5)
+	var players: Array = enemy.find_children("*","AnimationPlayer",true,false)
+	if players:
+		players[0].advance(.1)
+		var before: float = players[0].current_animation_position
+		game.hurt(enemy,5)
+		check.call(before>.09 and players[0].current_animation_position<.01,"a second hit restarts the flinch")
 	for i in 11:
 		yard.defense.advance(enemy)
 	ok = ok and yard.placed[post].get_meta("hp")==health
