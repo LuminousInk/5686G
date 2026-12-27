@@ -1,6 +1,7 @@
 extends RefCounted
 
 const TABS := ["Inventory","Resources","Perks","Quests","Settings","Map"]
+const Stock = preload("res://world/model_stock.gd")
 var game
 var items := {}
 var bodies := {}
@@ -24,7 +25,8 @@ func _init(session) -> void:
 		shape.shape = box
 		shape.position.y = .23
 		body.add_child(shape)
-		if not Visuals.mount(body,spec):
+		var contents := Stock.place(body,71,Vector3.ZERO,-.12 if row.id=="toolbox" else 2.95,.658,81.)
+		if not contents and not Visuals.mount(body,spec):
 			for y in [.2,.43]:
 				var part := MeshInstance3D.new()
 				var mesh := BoxMesh.new()

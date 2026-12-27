@@ -37,6 +37,8 @@ During either tour, **B** opens the finder over your current view. Choose **Retu
 
 At the Boneyard, finish **Dead Man’s Throttle** to drive the blue salvage car (#47). The game separates the four wheels from a local copy of the body and fits them to the steering and suspension. The bay terminal (#67) and the weapon bench keep their existing prompts. These changes leave the original handling, collision, upgrades and saves intact.
 
+The opening raiders wear the stealth suit (#20). Eighteen joints follow the existing gameplay skeleton through patrols, attacks and physical reactions. The pack (#66), pistol (#06) and cartridge straps are visual equipment. The nearby repair kit and field crate use #72 and keep their original contents. The maintenance robot beside Randy uses #36.
+
 The five playable weapons use the collection at the hip and when aiming. Each uses its own grip, sight line and muzzle position. Original stats, mods and save IDs stay the same. Any missing slot falls back to the game's original art.
 
 | Key | Weapon | Collection number |

@@ -38,6 +38,7 @@ func sign_at(parent: Node3D, text: String, at: Vector3) -> void:
 
 func setup(game) -> void:
 	var zone = game.get_parent()
+	preload("res://world/depot_fittings.gd").furnish(zone)
 	var robot: Node3D = zone.get_node("Ticket")
 	var dealer: Node3D = zone.get_node("Dealer")
 	if dealer.get_node("Mesh").visible:

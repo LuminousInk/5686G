@@ -123,5 +123,8 @@ func attack(interval: int) -> void:
 	if actor.position.distance_to(target)>.01:
 		actor.look_at(target)
 	if cooldown==0:
+		var suit := actor.get_node_or_null("VisualRoot/AmbushSuit")
+		if suit:
+			suit.recoil = 1.
 		game.damage(int(spec.game_damage))
 		cooldown = interval

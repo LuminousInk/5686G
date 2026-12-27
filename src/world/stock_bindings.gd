@@ -18,6 +18,7 @@ const BIND := {
 	"prop.vertibird_wreck":[43,0.,13.65,-1.04],
 	"prop.military_crate":[71,0.,.92,0.],
 	"prop.freight_crate":[71,0.,.87,0.],
+	"prop.workshop":[71,0.,1.126,0.],
 	"prop.fuel_pump_row":[50,0.,1.8,0.],
 	"prop.food":[68,0.,.58,0.],
 	"prop.clinic":[52,-90.,4.6,.011],

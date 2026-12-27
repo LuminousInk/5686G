@@ -83,4 +83,6 @@ static func setup(body: CharacterBody3D, spec: Dictionary, path: String) -> void
 			rag.collision_layer = 1<<9
 			rag.collision_mask = 1
 			body.set_meta("rag",rag)
+			if not model and spec.archetype=="raider":
+				preload("res://actors/ambush_suit.gd").dress(body,sk,spec.id=="raider_veteran")
 	animate(visual,"idle")

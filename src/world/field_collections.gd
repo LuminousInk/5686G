@@ -143,7 +143,8 @@ func display(x: float,z: float,yaw: float,selection: Array) -> void:
 		var slot: int = items[i]
 		var p := Vector3((i-(items.size()-1)*.5)*.96,.87,0.)
 		var size := .34 if slot in [20,25,26,62] else 0.
-		Stock.place(table,slot,p,sin(slot)*.42,size,63.)
+		var angle := -PI*.5 if slot==66 else sin(slot)*.42
+		Stock.place(table,slot,p,angle,size,63.)
 	kit.publish(table,"wayfinding",Vector3.ONE)
 	Stock.solid(table,Vector3(span,.89,1.04))
 
