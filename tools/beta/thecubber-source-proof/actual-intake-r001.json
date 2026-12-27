@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "scope": "private source-only optional mutant intake; no live admission nor physics change",
+  "source_stage": "beta-sprint-20261227/android-stage-R4-touch-fix/src",
+  "gate_script": "/agent_notes/lone-star-armored-mutant-raw-intake-preflight.py",
+  "cases": [
+    {
+      "path": "beta-sprint-20261227/authorized-assets/thecubber-mutant/Thecubber-Mutant-Armored.glb",
+      "permit": {
+        "sha256": "2de5f3a0f9010d521908a28c23448ace173eb7416df5c8a8194c2512a114eb8a",
+        "source_url": "https://opengameart.org/content/rigged-textured-mutant",
+        "license": "CC BY-SA 3.0",
+        "rights_verified": true,
+        "front_plus_z_evidence": "actual source render + GLB axis conversion",
+        "display_height": 2.1
+      },
+      "provenance": {
+        "creator": "thecubber",
+        "creator_page_sha256": "74dfb05ab72566da543ba2d3fb02e7833f95c8492c33d2cb96113f80c4159d93",
+        "source_blend_sha256": "ff9469523d904634c9a23ad4cb24d76c8929b67e3aea4e921ceabccd7a58dcfb",
+        "conversion_script_sha256": "bd7049812052b76b3c2304b10934b609fd4a5b58ff0826cac4261aebcd6c480c",
+        "conversion_log_sha256": "a45a806714dca5f23feed3ae17f69537bc87fa793dc80bc45e57d550af6ce749",
+        "actual_blender_source_png_sha256": "fa2bae36fb59fe95ecdea199e678407c8abb3cd74556aeee5bbad95d2c4dba6c",
+        "actual_godot_headless_receipt_sha256": "a4a2266a3d07280df0064719ed349a31e5492e320d29328f5c405037ee6924b7"
+      },
+      "actual": {
+        "tris": 3930,
+        "joints": 55,
+        "clips": 0,
+        "texture_dimensions": [
+          [
+            1024,
+            1024
+          ],
+          [
+            1024,
+            1024
+          ],
+          [
+            1024,
+            1024
+          ]
+        ],
+        "basis": "saved_skin_pose",
+        "bounds": [
+          [
+            -0.7081037948317744,
+            -0.014959125956341421,
+            -0.08052949325239231
+          ],
+          [
+            0.7096686709665364,
+            1.77531439590184,
+            0.39791333514872496
+          ]
+        ],
+        "visual_scale": 1.1730051159000239,
+        "visual_offset": [
+          -0.0009178038559128243,
+          0.017547131276181325,
+          -0.18614643512420126
+        ],
+        "runtime_admission": "HOLD",
+        "holds": [
+          "single degenerate body triangle needs native visual review",
+          "no verified idle & locomotion aliases"
+        ],
+        "headless_import": "PASS structure only",
+        "graphical_godot": "not measured by this worker"
+      }
+    },
+    {
+      "path": "beta-sprint-20261227/authorized-assets/giant-mutant/Giant_Mutant_mobile.glb",
+      "permit": {
+        "sha256": "96d373464f94527c9f746bb158229489bf70d35cc89357f8a370111caeecce26",
+        "source_url": "creator page pinned by parent",
+        "license": "parent source rights receipt",
+        "rights_verified": false,
+        "display_height": 2.3,
+        "derived_validated_triangles": 19656,
+        "derivation_hold": "Blender invalid mesh export warning; source clip duration changed +1/24s"
+      },
+      "provenance": {
+        "source_glb_sha256": "93a8cccdf316c66e7d86154caef9b9a55e838be1eaeb865fad5f1e4bb64698de",
+        "conversion_log_sha256": "14e22cc7eb7db482d6fbae68d3e84b571919c8f970fab186a242ead874135120",
+        "rights_verified_by_worker": false
+      },
+      "actual": {
+        "tris": 9828,
+        "joints": 22,
+        "clips": 6,
+        "texture_dimensions": [
+          [
+            1000,
+            800
+          ]
+        ],
+        "basis": "idle_first_key",
+        "bounds": [
+          [
+            -2.858914194236177,
+            -1.8267783221145022,
+            -0.8150151704050141
+          ],
+          [
+            2.118280535860011,
+            3.930155493629323,
+            2.025573165807196
+          ]
+        ],
+        "visual_scale": 0.39951822855945557,
+        "visual_offset": [
+          0.14794832360297738,
+          0.7298312392220004,
+          -0.24181999294578263
+        ],
+        "runtime_admission": "HOLD",
+        "holds": [
+          "front axis not proven by actual image",
+          "license/rights receipt not yet verified by worker",
+          "derivation emitted triangles differ from validated source",
+          "Blender invalid mesh export warning; source clip duration changed +1/24s"
+        ]
+      }
+    }
+  ]
+}
