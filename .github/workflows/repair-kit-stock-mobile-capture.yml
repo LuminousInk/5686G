@@ -32,13 +32,27 @@ jobs:
           path: owner-stock
           persist-credentials: false
           fetch-depth: 1
-      - name: Existing hosted prerequisites and pinned official Godot only
+      - name: Existing prerequisites, official Mesa Vulkan if missing, pinned Godot
         shell: bash
         run: |
           set -euo pipefail
           for c in Xvfb xauth xvfb-run python3 curl unzip timeout; do command -v "$c"; done
+          missing=()
+          if ! test -s /usr/share/vulkan/icd.d/lvp_icd.x86_64.json || ! test -s /usr/lib/x86_64-linux-gnu/libvulkan_lvp.so; then
+            missing+=(mesa-vulkan-drivers)
+          fi
+          if ! ldconfig -p | grep 'libvulkan.so.1' >/dev/null; then
+            missing+=(libvulkan1)
+          fi
+          if (( ${#missing[@]} )); then
+            timeout 120s sudo apt-get update -qq -o APT::Update::Error-Mode=any -o Acquire::Retries=0 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
+            timeout 180s sudo apt-get install -y --no-install-recommends -o Acquire::Retries=0 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 "${missing[@]}"
+          fi
+          test -s /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+          test -s /usr/lib/x86_64-linux-gnu/libvulkan_lvp.so
           test -n "$(find /usr/share/vulkan/icd.d -name '*lvp*json' -print -quit)"
           ldconfig -p | grep 'libvulkan.so.1'
+          dpkg-query -W -f='${Package}\t${Version}\n' mesa-vulkan-drivers libvulkan1
           if ! command -v godot >/dev/null; then
             curl --fail --silent --show-error --location --retry 0 --max-time 150 -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
             echo "0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  $RUNNER_TEMP/godot.zip" | sha512sum -c -
