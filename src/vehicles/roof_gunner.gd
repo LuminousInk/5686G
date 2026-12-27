@@ -43,6 +43,13 @@ func tick(delta: float) -> void:
 	yaw = wrapf(yaw+clampf(turn*(1-exp(-delta*16)),-SLEW*delta,SLEW*delta),-PI,PI)
 	pitch += clampf((want.y-pitch)*(1-exp(-delta*16)),-SLEW*delta,SLEW*delta)
 	car.sockets.roof_mount.rotation = Vector3(-pitch,yaw,0)
+	var roof = car.sockets.roof_mount.get_node_or_null("LocalMount")
+	if roof:
+		roof.align(car.sockets.roof_mount.basis,car.sockets.roof_mount.basis)
+	var hood = car.sockets.hood_mount.get_node_or_null("LocalMount")
+	if hood:
+		var forward: Vector3 = car.global_basis.inverse()*aim_line("hood_mount")
+		hood.align(car.sockets.hood_mount.basis,Basis.looking_at(forward,Vector3.UP,true))
 
 
 func victim():
@@ -94,6 +101,9 @@ func fire(slot: String) -> bool:
 	var way := aim_line(slot)
 	var base: Vector3 = car.sockets[slot].global_position
 	var tip := base+way*1.05
+	var visual = car.sockets[slot].get_node_or_null("LocalMount")
+	if visual and not visual.muzzles.is_empty():
+		tip = visual.muzzle()
 	var end := base+way*110
 	var hit: Dictionary = game.ray(base,end,[car.get_rid(),game.player.get_rid()])
 	var body = hit.get("collider")

@@ -32,6 +32,8 @@ func refresh() -> void:
 		var id: String = car.mounts[slot]
 		if not id or Visuals.mount(socket,car.mods[id]):
 			continue
+		if car.get_node("Chassis").has_meta("model_slot") and preload("res://vehicles/salvage_mount.gd").install(socket,id):
+			continue
 		match slot:
 			"chassis_armor":
 				for x in [-.92,.92]:

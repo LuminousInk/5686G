@@ -37,8 +37,7 @@ func dress(suit: Skeleton3D,at: Transform3D,index: int,style: int) -> void:
 		var tone: String = PAINT[style] if n!=2 else DARK
 		kit.place("drum",Vector3(0.,1.453+n*.022,-.051),Vector3(size,.037,size*.919),
 			tone,Basis(Vector3.RIGHT,.18)*Basis(Vector3.BACK,sin(n*2.)*.12))
-	# The shared textured metal uses local UVs and follows the moving rig.
-	preload("res://vehicles/coachwork.gd").publish(kit,self)
+	preload("res://vehicles/coachwork.gd").publish(kit,self,true)
 	kit = null
 
 

@@ -43,11 +43,29 @@ binary_format/embed_pck=false
 CREDITS = '''LONE STAR  /  Local collection
 Private owner playtest. No redistribution.
 Source creators and listing terms follow. Original files remain in the owner's collection.
+Numbers match Find a model and the printed field guide.
 Models are converted into Godot resources. Placement, lighting and scale are local to this game.
 Where indicated, the staging copies use lighter geometry, resized material maps or repaired rigging.
 Share-alike adaptations keep their listed terms. No endorsement is implied.
 '''
 ROOT = Path(__file__).resolve().parents[2]
+FITTINGS = {
+    0: 'Fitted to the optional roof mount.',
+    5: 'Fitted to the first-person rig and raider hands.',
+    6: 'Fitted to the first-person rig and paired on the hood mount.',
+    8: 'Fitted to the first-person rig.',
+    10: 'Fitted to the first-person rig.',
+    17: 'Separated the loose round from the display and fitted the first-person rig.',
+    19: 'Animated with the gameplay skeleton, with local tint and equipment variants.',
+    39: 'Selected a single vehicle from the archive display.',
+    42: 'Removed the presentation floor.',
+    43: 'Selected grounded parts for the crash site.',
+    46: 'Fitted a local copy to the vehicle, separating the four wheels and adding steelwork.',
+    48: 'Separated the signs for placement along the road.',
+    54: 'Placed the shed, tyres, barrels and fences separately.',
+    77: 'Separated the displayed turret variants.',
+    78: 'Mounted a copy of the upper assembly on the vehicle gimbal.',
+}
 
 
 def credit(slot, row, changes):
@@ -56,8 +74,9 @@ def credit(slot, row, changes):
     if terms.startswith('CC BY'):
         slug = terms.split(' 4.0')[0][3:].lower()
         license_url = 'https://creativecommons.org/licenses/'+slug+'/4.0/'
-    return '\n'.join(filter(None, [f"{slot:02}   {row['name']} — {row['author']}", row['source'],
-                                    terms, license_url, changes, 'Original SHA-256  '+row['sha256']]))
+    return '\n'.join(filter(None, [f"#{slot+1:02}   {row['name']} — {row['author']}", row['source'],
+                                    terms, license_url, changes, FITTINGS.get(slot),
+                                    'Original SHA-256  '+row['sha256']]))
 
 
 def manifest(source, work):

@@ -37,6 +37,8 @@ During either tour, **B** opens the finder over your current view. Choose **Retu
 
 At the Boneyard, finish **Dead Man’s Throttle** to drive the blue salvage car (#47). The game separates the four wheels from a local copy of the body and fits them to the steering and suspension. The bay terminal (#67) and the weapon bench keep their existing prompts. These changes leave the original handling, collision, upgrades and saves intact.
 
+For vehicle upgrades, the roof mount can carry the machine gun (#01) or the upper assembly of the tripod turret (#79). The hood mount uses two copies of #07. The swivel follows the gunner's aim and the muzzle flashes start at the fitted barrels. The winch, launcher, ram and side plates use fitted local geometry.
+
 The opening raiders wear the stealth suit (#20). Eighteen joints follow the existing gameplay skeleton through patrols, attacks and physical reactions. The pack (#66), pistol (#06) and cartridge straps are visual equipment. The nearby repair kit and field crate use #72 and keep their original contents. The maintenance robot beside Randy uses #36.
 
 The five playable weapons use the collection at the hip and when aiming. Each uses its own grip, sight line and muzzle position. Original stats, mods and save IDs stay the same. Any missing slot falls back to the game's original art.
@@ -127,3 +129,16 @@ godot --headless --path src --script "$PWD/tools/terrain/survey.gd" -- "$WORK/su
 python tools/terrain/field_map.py "$WORK/survey" "$WORK/locations/field.json" \
   "$WORK/desktop/Model-Atlas.png" --browser /usr/bin/chromium
 ```
+
+## Make a photo index
+
+Run the same finder with a display to photograph the actual installations. The recorder saves individual PNGs and a camera index. The `resume` option preserves finished views across runs. Use a fresh directory when the scene or the camera changes.
+
+```sh
+godot --path src --resolution 1280x720 --fixed-fps 24 --audio-driver Dummy \
+  --script "$PWD/tools/terrain/flythrough.gd" -- "$WORK/photos" models index resume
+python tools/terrain/field_book.py "$WORK/photos" "$WORK/desktop/In-World.png" \
+  --browser /usr/bin/chromium --credits "$WORK/desktop/Model-Credits.txt"
+```
+
+The PNG lists all 81 installations. Its companion ZIP contains nine smaller sheets, the original captures, the measured camera records and the optional credits. The private desktop packer will copy `In-World.png`, `Model-Atlas.png` and an optional `Finder.png` beside the two public maps. Keep these captures with the owner's files.

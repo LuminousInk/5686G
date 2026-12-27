@@ -7,7 +7,8 @@ const IRON := "47403b"
 const BLACK := "201f20"
 const MOSS := "45565c"
 const BRASS := "9c7542"
-static var finish: StandardMaterial3D
+static var finish: ShaderMaterial
+static var fabric: StandardMaterial3D
 
 
 static func bar(kit,a: Vector3,b: Vector3,r: float,tint: String) -> void:
@@ -54,16 +55,19 @@ static func frame(root: Node3D) -> void:
 	publish(kit,root)
 
 
-static func publish(kit,root: Node3D) -> void:
+static func publish(kit,root: Node3D,soft := false) -> void:
 	if not finish:
-		finish = StandardMaterial3D.new()
-		finish.vertex_color_use_as_albedo = true
-		finish.vertex_color_is_srgb = true
-		finish.normal_enabled = true
-		finish.normal_texture = preload("res://rendering/materials/iron_normal.png")
-		finish.normal_scale = .52
-		finish.metallic = .53
-		finish.roughness = .66
+		finish = preload("res://world/salvage.gd").material().duplicate() as ShaderMaterial
+		finish.set_shader_parameter("local_finish",true)
+	if soft and not fabric:
+		fabric = StandardMaterial3D.new()
+		fabric.vertex_color_use_as_albedo = true
+		fabric.vertex_color_is_srgb = true
+		fabric.normal_enabled = true
+		fabric.normal_texture = preload("res://rendering/materials/iron_normal.png")
+		fabric.normal_scale = .45
+		fabric.metallic = .19
+		fabric.roughness = .77
 	for style: String in kit.batches:
 		var mesh := MultiMesh.new()
 		mesh.transform_format = MultiMesh.TRANSFORM_3D
@@ -74,5 +78,5 @@ static func publish(kit,root: Node3D) -> void:
 		var surface := MultiMeshInstance3D.new()
 		surface.name = "Coachwork_"+style
 		surface.multimesh = mesh
-		surface.material_override = kit.material(style) if style in ["beacon","lamp"] else finish
+		surface.material_override = kit.material(style) if style in ["beacon","lamp"] else (fabric if soft else finish)
 		root.add_child(surface)
