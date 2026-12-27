@@ -31,6 +31,16 @@ func setup(session) -> void:
 		var body: Node3D = zone.get_node(row[0])
 		if Visuals.mount(body,{"mesh_path":"res://archive/prop/%s.gltf" % row[1]}):
 			body.get_node("Mesh").hide()
+	# Daylight through the depot doors, so Ticket is never only an outline.
+	var seat: Vector3 = zone.get_node("Ticket").position
+	var fill := OmniLight3D.new()
+	fill.position = Vector3(seat.x+1.1,2.5,seat.z+2.6)
+	fill.light_color = Color("f3e4cf")
+	fill.light_energy = .75
+	fill.omni_range = 5
+	fill.light_specular = .3
+	fill.light_cull_mask = Visuals.BOUNCED
+	add_child(fill)
 	if freight():
 		country()
 

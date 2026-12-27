@@ -15,6 +15,8 @@ const WINDUP := {"raider":26,"ghoul":28,"bot":0}
 # The authored run covers its own ground at this speed.
 const STRIDE := 2.57
 const CORPSE := 8.0
+# Ticks each authored swing lasts.
+const LENGTH := {"raider":72,"ghoul":60}
 var windup := -1
 # A raider holds its ground for three shots, then runs for new cover.
 var volley := 0
@@ -45,7 +47,7 @@ func enter_state(id: String) -> void:
 	if id=="dead":
 		actor.collision_layer = 0
 		if actor.has_meta("rag"):
-			actor.get_meta("rag").knock(&"UpperChest",actor.basis.z*34,"die")
+			fall()
 		else:
 			actor.create_tween().tween_property(actor.get_node("VisualRoot"),"rotation:x",1.53,.35)
 		if actor.has_meta("lane"):
@@ -56,10 +58,21 @@ func enter_state(id: String) -> void:
 				actor.set_meta("drop",loot)
 		actor.create_tween().tween_callback(actor.queue_free).set_delay(CORPSE)
 		return
-	var action := "run" if id in ["rush","cover"] else id
+	# Hold ready between swings; the swing itself starts in attack().
+	var action: String = {"rush":"run","cover":"run","patrol":"idle","attack":"idle"}.get(id,id)
 	if id!="attack":
 		windup = -1
-	Rig.animate(actor,"idle" if id=="patrol" else action,false,spec.speed/STRIDE if action=="run" else 1.0)
+	Rig.animate(actor,action,false,spec.speed/STRIDE if action=="run" else 1.0)
+
+
+# The blow carries the head and chest furthest and leaves the feet behind, so the body goes over backwards.
+func fall() -> void:
+	var rag: ActiveRagdoll = actor.get_meta("rag")
+	var away: Vector3 = game.player.position.direction_to(actor.position)
+	away.y = 0
+	rag.knock(&"UpperChest",away.normalized()*18,"die",away.normalized()*.5)
+	for body: PhysicalBone3D in rag.bones.values():
+		body.linear_velocity += away.normalized()*maxf(0,body.global_position.y-actor.global_position.y)*2.1
 
 
 func enter(id: String) -> void:
@@ -119,7 +132,8 @@ func act() -> bool:
 		actor.position = patrol_origin+axis*sin(clock*PI/105)*2
 		return true
 	if spec.archetype!="ghoul" and clear and distance<=spec.range:
-		if relocate>0:
+		# Nobody turns their back on a rifle at arm's length.
+		if relocate>0 and distance>5.5:
 			relocate -= 1
 			enter("cover")
 			if cover==Vector3.INF or clock%12==0:
@@ -149,7 +163,8 @@ func attack(interval: int) -> void:
 	if windup!=0:
 		return
 	windup = -1
-	cooldown = interval-int(WINDUP.get(spec.archetype,0))
+	# Let each swing finish before the next one starts.
+	cooldown = maxi(interval,LENGTH.get(spec.archetype,0))-int(WINDUP.get(spec.archetype,0))
 	game.damage(int(spec.game_damage))
 	volley += 1
 	if spec.archetype=="raider" and volley%3==0:

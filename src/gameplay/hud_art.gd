@@ -19,6 +19,8 @@ var spread := 0.0
 var climb := 0.0
 var pulse := 0.0
 var foe := -1.0
+var foe_top := 0.0
+static var shade: GradientTexture2D
 var unit := 1.0
 var threats := []
 
@@ -95,14 +97,30 @@ func bracket(box: Rect2, value: float, mirrored: bool) -> void:
 	wedge([Vector2(tip,rule-1*unit),Vector2(tip,rule-8*unit),Vector2(tip+way*8*unit,rule-1*unit)])
 
 
+# A soft smudge under the readouts, too faint to read as a panel, so amber holds on sand and steel.
+func smudge(box: Rect2, deep: float) -> void:
+	if not shade:
+		shade = GradientTexture2D.new()
+		shade.fill = GradientTexture2D.FILL_RADIAL
+		shade.fill_from = Vector2(.5,.5)
+		shade.fill_to = Vector2(1,.5)
+		shade.gradient = Gradient.new()
+		shade.gradient.offsets = PackedFloat32Array([0,.45,1])
+		shade.gradient.colors = PackedColorArray([Color.WHITE,Color(1,1,1,.72),Color(1,1,1,0)])
+	draw_texture_rect(shade,box.grow_individual(box.size.x*.2,box.size.y*.55,box.size.x*.2,box.size.y*.45),false,Color(.05,.035,.015,deep))
+
+
 func _draw() -> void:
+	smudge(left,.42)
+	if right.size.x>0:
+		smudge(right,.55)
 	bracket(left,health,false)
 	draw_compass()
 	if right.size.x>0:
 		bracket(right,energy,true)
 	if foe>=0:
 		var wide := 236*unit
-		var from := Vector2(roundf(size.x*.5)-wide*.5,left.position.y+34*unit)
+		var from := Vector2(roundf(size.x*.5)-wide*.5,foe_top+34*unit)
 		var mid := from+Vector2(wide*.5,0)
 		fade_line(mid,from,1.7*unit,ALARM)
 		fade_line(mid,from+Vector2(wide,0),1.7*unit,ALARM)

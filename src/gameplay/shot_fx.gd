@@ -6,6 +6,7 @@ const BEAM := .13
 const FLARE := .09
 const BURST := .2
 static var star: GradientTexture2D
+static var spray: ImageTexture
 var ribbon := MeshInstance3D.new()
 var paint := ShaderMaterial.new()
 var bounce := OmniLight3D.new()
@@ -30,13 +31,13 @@ func _init() -> void:
 	bounce.omni_range = 4
 	bounce.light_bake_mode = Light3D.BAKE_DISABLED
 	add_child(bounce)
-	burst = sprite(.42,Color("ff7a3c"),3)
+	burst = sprite(.3,Color("ff7a3c"),2.4,true)
 	add_child(burst)
 	var grain := BoxMesh.new()
-	grain.size = Vector3(.012,.012,.05)
+	grain.size = Vector3(.005,.07,.005)
 	grain.material = Viewmodel.light_paint(Color("ffb060"),3)
 	chips.mesh = grain
-	chips.amount = 14
+	chips.amount = 18
 	chips.lifetime = .38
 	chips.one_shot = true
 	chips.explosiveness = 1
@@ -45,8 +46,7 @@ func _init() -> void:
 	chips.spread = 62
 	chips.initial_velocity_min = 1.6
 	chips.initial_velocity_max = 5
-	chips.particle_flag_align_y = false
-	chips.particle_flag_rotate_y = false
+	chips.particle_flag_align_y = true
 	chips.scale_amount_curve = Curve.new()
 	chips.scale_amount_curve.add_point(Vector2(0,1))
 	chips.scale_amount_curve.add_point(Vector2(1,0))
@@ -55,7 +55,7 @@ func _init() -> void:
 
 
 # A soft disc turned to the eye, so it can never drift off its point.
-static func sprite(wide: float, color: Color, energy: float) -> MeshInstance3D:
+static func sprite(wide: float, color: Color, energy: float, torn := false) -> MeshInstance3D:
 	if not star:
 		star = GradientTexture2D.new()
 		star.fill = GradientTexture2D.FILL_RADIAL
@@ -69,7 +69,7 @@ static func sprite(wide: float, color: Color, energy: float) -> MeshInstance3D:
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE*wide
 	var glow := Viewmodel.light_paint(color,energy,.99)
-	glow.albedo_texture = star
+	glow.albedo_texture = splash() if torn else star
 	glow.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	glow.billboard_keep_scale = true
 	quad.material = glow
@@ -77,6 +77,29 @@ static func sprite(wide: float, color: Color, energy: float) -> MeshInstance3D:
 	node.mesh = quad
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return node
+
+
+# A ragged burst: hot core, uneven rays and no edge to read as a ball.
+static func splash() -> ImageTexture:
+	if not spray:
+		var dice := RandomNumberGenerator.new()
+		dice.seed = 90
+		var rays := []
+		for i in 26:
+			rays.append([dice.randf()*TAU,dice.randf_range(.35,1),dice.randf_range(.03,.10)])
+		var image := Image.create(128,128,false,Image.FORMAT_RGBA8)
+		for y in 128:
+			for x in 128:
+				var at := Vector2(x-63.5,y-63.5)/63.5
+				var far := at.length()
+				var heat := exp(-far*9.5)*1.3
+				for ray in rays:
+					heat += exp(-pow(angle_difference(at.angle(),ray[0])/ray[2],2))*maxf(0,1-far/ray[1])*.34*smoothstep(0,.12,far)
+				heat *= 1-smoothstep(.7,1,far)
+				image.set_pixel(x,y,Color(minf(1,heat*1.6),minf(1,heat*heat*1.3+heat*.3),minf(1,heat*heat*.8),clampf(heat,0,1)))
+		image.generate_mipmaps()
+		spray = ImageTexture.create_from_image(image)
+	return spray
 
 
 # Fit a fresh flare and light to the weapon that was just drawn.

@@ -84,11 +84,13 @@ func follow(body: Node3D, height: float, seconds: float, ease := .22) -> void:
 
 
 func stand(at: Vector3, toward: Vector3) -> void:
+	game.ttl = 0
 	player.position = at
 	player.velocity = Vector3.ZERO
 	var way := toward-(at+Vector3.UP*1.65)
 	player.rotation.y = atan2(-way.x,-way.z)
 	player.camera.rotation.x = atan2(way.y,Vector2(way.x,way.z).length())
+	await process_frame
 
 
 # Put one hostile on the assault lane's own code path, at a chosen spot.
@@ -109,10 +111,10 @@ func tap(code: Key) -> void:
 
 func yard() -> void:
 	# The yard: buggy, weapon bench, vehicle terminal.
-	stand(Vector3(4,.003,15.4),Vector3(13,1.1,14.4))
-	await hold(1)
+	await stand(Vector3(4,.003,15.4),Vector3(16,3.2,5))
+	await look(Vector3(13,1.5,9),.8)
 	key(KEY_W)
-	await look(Vector3(11,.95,14.8),.7)
+	await look(Vector3(11,.95,14.8),1.0)
 	key(KEY_W,false)
 	await still("1_yard")
 	await look(Vector3(8,.7,14),.9)
@@ -122,7 +124,7 @@ func yard() -> void:
 
 func fight() -> void:
 	# The turntable fight.
-	stand(Vector3(-8,.003,2),Vector3(0,1.5,-3))
+	await stand(Vector3(-8,.003,2),Vector3(0,1.5,-3))
 	var ahead := -player.global_basis.z
 	var side := player.global_basis.x
 	var ghoul := hostile("ghoul",player.position+ahead*9.5+side*.6)
@@ -140,7 +142,7 @@ func fight() -> void:
 	# Stay on the body while it falls.
 	await follow(ghoul,.5,.9,.12)
 	key(KEY_W)
-	await follow(raider,1.2,.7)
+	await follow(raider,1.2,.55)
 	key(KEY_W,false)
 	click(MOUSE_BUTTON_RIGHT,true)
 	await follow(raider,1.22,.8)
@@ -155,11 +157,9 @@ func fight() -> void:
 	click(MOUSE_BUTTON_RIGHT,false)
 	key(KEY_R)
 	key(KEY_R,false)
-	key(KEY_W)
 	for i in 4:
 		await follow(raider,1.2,.32,.15)
 		await still("6_reload%d" % i)
-	key(KEY_W,false)
 	await follow(raider,1.2,.4)
 	expect(game.rounds==game.armory.capacity(),"reloaded")
 	click(MOUSE_BUTTON_RIGHT,true)
@@ -180,7 +180,7 @@ func fight() -> void:
 
 
 func wrist() -> void:
-	stand(Vector3(-8,.003,2),Vector3(0,1.5,-3))
+	await stand(Vector3(-8,.003,2),Vector3(0,1.5,-3))
 	await hold(.4)
 	# Wrist computer.
 	await tap(KEY_TAB)
@@ -199,7 +199,7 @@ func wrist() -> void:
 
 func depot() -> void:
 	# The depot's quartermaster.
-	stand(Vector3(-7.4,.003,-13.4),Vector3(-8,1.3,-17))
+	await stand(Vector3(-7.4,.003,-13.4),Vector3(-8,1.3,-17))
 	await hold(.4)
 	key(KEY_W)
 	await hold(.45)
@@ -207,10 +207,15 @@ func depot() -> void:
 	await hold(.5)
 	await still("a_depot")
 	await tap(KEY_E)
-	await hold(2.6)
+	await hold(2)
 	expect(not game.modal.is_empty(),"Ticket answers")
 	await still("a_ticket")
-	game.ticket.close()
+	await tap(KEY_3)
+	await hold(2)
+	await still("a_advice")
+	expect("barricades" in game.modal,"Ticket gives advice")
+	await tap(KEY_ESCAPE)
+	expect(game.modal.is_empty(),"conversation closes")
 	await hold(.8)
 
 

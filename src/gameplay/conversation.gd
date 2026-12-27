@@ -32,11 +32,13 @@ func _init(session) -> void:
 	eyes.priority = 10
 	eyes.tween_on_load = false
 	eyes.fov = camera.fov
-	portrait.tween_resource.duration = .32
-	portrait.tween_resource.transition = PhantomCameraTween.TransitionType.SINE
+	for shot in [portrait,eyes]:
+		shot.tween_resource = PhantomCameraTween.new()
+		shot.tween_resource.duration = .34
+		shot.tween_resource.transition = PhantomCameraTween.TransitionType.SINE
 	game.player.camera.add_child(eyes)
 	game.add_child(portrait)
-	glow.light_color = Color("ffd2a0")
+	glow.light_color = Color("f4ece2")
 	glow.omni_range = 3.2
 	glow.light_specular = .3
 	glow.light_cull_mask = Visuals.BOUNCED
@@ -56,13 +58,13 @@ func focus(body: Node3D) -> void:
 	var gap := minf(2.1,face.distance_to(eye))
 	portrait.global_position = face + face.direction_to(eye)*gap
 	# A longer lens from further back keeps the face in proportion.
-	portrait.fov = clampf(rad_to_deg(2*atan(.5/maxf(gap,.1))),24,78)
+	portrait.fov = clampf(rad_to_deg(2*atan(.56/maxf(gap,.1))),24,78)
 	if not face.is_equal_approx(portrait.global_position):
 		# Keep the face above the words.
-		portrait.look_at(face+Vector3.DOWN*.15)
+		portrait.look_at(face+Vector3.DOWN*.12)
 	camera.global_transform = game.player.camera.global_transform
 	camera.make_current()
-	glow.light_energy = 1.1
+	glow.light_energy = .85
 	if portrait.priority!=20:
 		portrait.priority = 20
 
@@ -118,6 +120,6 @@ func close() -> void:
 	# Ease back into the player's eyes, then hand the view over.
 	if camera.current:
 		var token := generation
-		await game.get_tree().create_timer(.34).timeout
+		await game.get_tree().create_timer(.38).timeout
 		if token==generation:
 			game.player.camera.make_current()

@@ -49,7 +49,8 @@ static func animate(root: Node, action: String, again := false, pace := 1.0) -> 
 	for clip in animator.get_animation_list():
 		if String(clip).to_lower().contains(action):
 			animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if action in ["idle","run"] else Animation.LOOP_NONE
-			if again:
+			# Restart only a clip that is already running, so every other change keeps its blend.
+			if again and animator.current_animation==clip:
 				animator.stop(true)
 			if again or animator.current_animation!=clip:
 				animator.play(clip,.16,pace)
@@ -94,21 +95,9 @@ static func barrel_flash() -> Node3D:
 	light.light_specular = .1
 	light.omni_range = 4
 	root.add_child(light)
-	var paint := StandardMaterial3D.new()
-	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	paint.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	paint.albedo_color = Color("ff7a1c")*2.6
-	for size in [Vector3(.05,.05,.21),Vector3(.022,.12,.05),Vector3(.12,.022,.05)]:
-		var petal := MeshInstance3D.new()
-		var ball := SphereMesh.new()
-		ball.radius = .5
-		ball.height = 1
-		ball.radial_segments = 12
-		ball.rings = 6
-		ball.material = paint
-		petal.mesh = ball
-		petal.scale = size
-		petal.position.z = size.z*.5
-		petal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(petal)
+	# Two soft discs, a hot core and a forward tongue, always turned to the eye.
+	for row in [[.34,Color("ff8a34"),2.2,0.0],[.15,Color("ffd9a0"),3.4,.03],[.2,Color("ff6a1c"),1.5,.13]]:
+		var disc := ShotFx.sprite(row[0],row[1],row[2])
+		disc.position.z = row[3]
+		root.add_child(disc)
 	return root

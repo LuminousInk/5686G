@@ -37,7 +37,10 @@ func draw_rows(box: Rect2, rows: Array, chosen: int, side := -1) -> void:
 		if row.mark:
 			HudArt.line(self,Rect2(strip.position.x+8,roundf(strip.get_center().y)-4,8,8),fade)
 		var room := HudArt.font().get_string_size(row.value,HORIZONTAL_ALIGNMENT_LEFT,-1,small).x+18
-		HudArt.write(self,base+Vector2(24,0),row.text,small,fade,strip.size.x-room-26)
+		# A long name steps down a little before it is cut.
+		var fit_wide := strip.size.x-room-26
+		var long := HudArt.font().get_string_size(row.text,HORIZONTAL_ALIGNMENT_LEFT,-1,small).x
+		HudArt.write(self,base+Vector2(24,0),row.text,maxi(roundi(small*.72),mini(small,floori(small*fit_wide/maxf(1,long)))),fade,fit_wide)
 		HudArt.write(self,base,row.value,small,fade,strip.size.x-10,HORIZONTAL_ALIGNMENT_RIGHT)
 	if start>0:
 		arrow(Vector2(box.end.x+8,box.position.y+8),-1)

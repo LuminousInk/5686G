@@ -210,7 +210,7 @@ func irons(root: Node3D) -> void:
 	# Each row is a part, its place and its paint; the feet sink a little into the receiver.
 	for row in [[slab(.022,.006,.030),Vector3(0,.1425,-.03),steel],[slab(.006,.010,.0045),Vector3(0,.1465,-.03),steel],[ring,Vector3(0,SIGHT,-.03),steel],
 			[slab(.026,.007,.034),Vector3(0,.142,-.505),steel],[slab(.0036,SIGHT-.143,.005),Vector3(0,(SIGHT+.143)*.5,-.505),steel],
-			[slab(.0022,.003,.0006),Vector3(0,SIGHT-.0024,-.5022),light_paint(HudArt.INK,.8)],
+			[slab(.0034,.0046,.0006),Vector3(0,SIGHT-.0024,-.5022),light_paint(HudArt.INK,1.7)],
 			[slab(.0026,.021,.018),Vector3(-.0125,.1535,-.505),steel],[slab(.0026,.021,.018),Vector3(.0125,.1535,-.505),steel]]:
 		var part := MeshInstance3D.new()
 		part.mesh = row[0]

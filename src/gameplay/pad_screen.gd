@@ -11,6 +11,8 @@ var cursor := 0
 var pane := 0
 var base := 0
 var hush := 0.0
+var said := ""
+var parting := 0.0
 
 
 func _ready() -> void:
@@ -41,10 +43,12 @@ func current() -> String:
 
 func _process(delta: float) -> void:
 	var next := current()
-	# Words wait for the view to come round, then ease in.
+	# Words wait for the view to come round, ease in, and fade out after the last one.
 	hush = maxf(0,hush-delta)
+	parting = maxf(0,parting-delta)
 	modulate.a = 1-smoothstep(0,.24,hush) if kind=="talk" else 1.0
 	if next!=kind:
+		parting = .22 if kind=="talk" and next.is_empty() else 0.0
 		cursor = 0
 		pane = 1
 		kind = next
@@ -52,8 +56,11 @@ func _process(delta: float) -> void:
 			hush = .42
 			modulate.a = 0
 		queue_redraw()
-	elif kind:
+	elif kind or parting>0 or said:
 		queue_redraw()
+	said = game.modal if kind=="talk" else (said if parting>0 else "")
+	if parting>0:
+		modulate.a = parting/.22
 	game.hud.art.visible = not covers() and game.wrist.lift<.3
 
 
@@ -129,7 +136,7 @@ func at() -> int:
 
 func choices() -> PackedStringArray:
 	var found := PackedStringArray()
-	for line in game.modal.split("\n"):
+	for line in (said if parting>0 else game.modal).split("\n"):
 		if line.length()>3 and line[0].is_valid_int() and line.substr(1,2)=="  ":
 			found.append(line.substr(1).strip_edges())
 	return found
@@ -137,11 +144,11 @@ func choices() -> PackedStringArray:
 
 func _draw() -> void:
 	spots.clear()
-	if kind.is_empty() or (kind=="pad" and not base and game.wrist.up()):
+	if (kind.is_empty() and parting<=0) or (kind=="pad" and not base and game.wrist.up()):
 		return
 	var compact := narrow()
 	small = base if base else (14 if compact else (roundi(21*maxf(1,size.y/720)) if size.y>=700 else 17))
-	if kind=="talk":
+	if kind=="talk" or parting>0:
 		draw_talk()
 		return
 	draw_rect(Rect2(Vector2.ZERO,size),Color("0f0a03f2"))
@@ -257,18 +264,18 @@ func draw_split(box: Rect2, page: Dictionary) -> void:
 # Speech stays on the picture: a soft fade, the line, then the replies.
 func draw_talk() -> void:
 	var options := choices()
-	var words: PackedStringArray = game.modal.split("\n")
-	var said := PackedStringArray()
+	var words: PackedStringArray = (said if parting>0 else game.modal).split("\n")
+	var spoken := PackedStringArray()
 	for text in words.slice(1):
 		if text.strip_edges() and not (text[0].is_valid_int() and text.substr(1,2)=="  "):
-			said.append(text)
+			spoken.append(text)
 	# Between the two readouts when there is room, above them otherwise.
 	var unit := maxf(1,size.y/720)
 	var between := size.x>=1240*unit
 	var wide := 640*unit if between else minf(720*unit,size.x-28)
 	var x := roundf((size.x-wide)*.5)
 	var face := HudArt.font()
-	var speech := "\n".join(said)
+	var speech := "\n".join(spoken)
 	var heights := []
 	for option in options:
 		heights.append(face.get_multiline_string_size(option,HORIZONTAL_ALIGNMENT_LEFT,wide-34,small).y+10)
@@ -284,6 +291,7 @@ func draw_talk() -> void:
 		if i==cursor:
 			draw_rect(strip,Color(HudArt.INK,.16))
 			box_line(strip)
-		spots.append({"rect":strip,"row":i})
+		if parting<=0:
+			spots.append({"rect":strip,"row":i})
 		paragraph(strip.position+Vector2(17,3),options[i],wide-34,1,size.y)
 		y += heights[i]

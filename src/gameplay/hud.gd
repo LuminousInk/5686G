@@ -81,7 +81,9 @@ func update_info(game) -> void:
 	# A target reads in red between the brackets; assault status stays above the view.
 	var low: bool = art.foe>=0 and not compact
 	labels.status.add_theme_color_override("font_color",HudArt.ALARM if art.foe>=0 else HudArt.INK)
-	put("status",alert,Vector2(size.x*.5-150*unit,y+40*unit if low else ((30.0 if news.is_empty() else 70.0) if compact else 40*unit)),300*unit,points,HORIZONTAL_ALIGNMENT_CENTER)
+	# Aimed, the weapon covers the lower middle, so the target reads from the top.
+	art.foe_top = 14*unit if game.armory.view.aim>.5 and game.armory.view.sighted else y
+	put("status",alert,Vector2(size.x*.5-150*unit,art.foe_top+40*unit if low else ((30.0 if news.is_empty() else 70.0) if compact else 40*unit)),300*unit,points,HORIZONTAL_ALIGNMENT_CENTER)
 	if compact:
 		art.foe = -1.0
 	var action: String = game.yard.hint if building else game.focus()
