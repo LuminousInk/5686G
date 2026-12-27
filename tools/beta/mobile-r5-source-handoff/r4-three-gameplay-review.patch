@@ -1,0 +1,263 @@
+--- a/src/actors/humanoid.gd
++++ b/src/actors/humanoid.gd
+@@ -131,11 +131,24 @@
+ 		root.remove_meta("motion_event")
+ 
+ 
++# Optional scenes without actual mesh geometry must not create invisible enemies.
++static func has_actor_mesh(model: Node3D) -> bool:
++	if model is MeshInstance3D and model.mesh and model.mesh.get_surface_count()>0:
++		return true
++	for instance in model.find_children("*","MeshInstance3D",true,false):
++		if instance.mesh and instance.mesh.get_surface_count()>0:
++			return true
++	return false
++
++
+ static func setup(body: CharacterBody3D, spec: Dictionary, path: String) -> void:
+ 	var visual := Visuals.pivot(body,"VisualRoot")
+ 	visual.rotation.y = PI
+ 	visual.set_meta("profile",SkeletonProfileHumanoid.new())
+ 	var model := Visuals.mount(visual,spec if path.is_empty() else {"mesh_path":path})
++	if model and not has_actor_mesh(model):
++		model.free()
++		model = null
+ 	if not model:
+ 		if spec.archetype=="bot":
+ 			var mesh := MeshInstance3D.new()
+--- a/src/gameplay/defense.gd
++++ b/src/gameplay/defense.gd
+@@ -105,6 +105,11 @@
+ 	var damage := int(game.enemies[enemy.get_meta("enemy")].game_damage)
+ 	var cooldown := maxi(0,int(enemy.get_meta("attack"))-1)
+ 	enemy.set_meta("attack",cooldown)
++	var brain = enemy.get_node("Brain")
++	# Consume the existing stagger before either player or structure actions.
++	if brain.stagger>0:
++		brain.act()
++		return
+ 	for point in yard.placed.keys():
+ 		var body: StaticBody3D = yard.placed[point]
+ 		var touching := enemy.position.distance_to(point)<1.1
+@@ -112,13 +117,14 @@
+ 			touching = body.in_reach(enemy.global_position)
+ 		if touching:
+ 			if cooldown==0:
++				brain.enter("attack")
+ 				var hp := int(body.get_meta("hp"))-damage
+ 				body.set_meta("hp",hp)
+ 				if hp<=0:
+ 					yard.remove_piece(point)
+ 				enemy.set_meta("attack",45)
+ 			return
+-	if not enemy.get_node("Brain").act():
++	if not brain.act():
+ 		pursue(enemy)
+ 
+ 
+--- a/src/tests/defense_checks.gd
++++ b/src/tests/defense_checks.gd
+@@ -2,6 +2,19 @@
+ 
+ 
+ static func run(game, check: Callable) -> void:
++	# Actual actor spawn accepts a valid optional scene path, but empty geometry
++	# must preserve the ordinary visible actor instead of an invisible target.
++	var empty: CharacterBody3D = game.spawn_enemy("ghoul",Vector3(0,0,40),"res://tests/fixtures/empty_enemy_visual.tscn")
++	var visual := empty.get_node("VisualRoot")
++	var has_mesh := false
++	for part in visual.find_children("*","MeshInstance3D",true,false):
++		has_mesh = has_mesh or (part.mesh != null and part.mesh.get_surface_count()>0)
++	var collision := empty.get_child(0) as CollisionShape3D
++	check.call(game.targets.has(empty) and empty.get_meta("hp")==int(game.enemies.ghoul.max_hp)
++		and has_mesh and empty.has_meta("rag") and collision.shape is CapsuleShape3D,
++		"Gate 4 | empty optional enemy visual preserves ordinary fallback")
++	game.targets.erase(empty)
++	empty.queue_free()
+ 	var yard = game.yard
+ 	var wave = yard.defense
+ 	var p: FPSController = game.player
+@@ -15,6 +28,7 @@
+ 	yard.select(-1)
+ 	check.call(not yard.place("auto_turret",Vector3(14.2,0,2.1)) and game.bag.count("metal_scrap")==20 and game.bag.count("caps")==45,"deduct exactly once")
+ 	check.call(yard.place("barricade",Vector3(12,0,4)) and yard.place("corrugated_wall",Vector3(12,0,6)),"build both defenses")
++	check.call(await stagger_structure(game,Vector3(12,0,4)),"Gate 4 | nonfatal stagger pauses actual structure damage then resumes")
+ 	check.call(not yard.place("barricade",Vector3(13,0,6)) and game.bag.count("metal_scrap")==4,"reject shortage")
+ 	# Buy the extra two turrets from actual quest proceeds and materials.
+ 	game.ticket.open_cue("shop")
+@@ -56,3 +70,45 @@
+ 			break
+ 	check.call(wave.shots==6 and game.hp==93,"three turrets intercept the ghouls")
+ 	check.call(wave.completed==1 and game.targets.is_empty() and not wave.active,"wave clear")
++
++
++# Reuse the real placed barricade and ordinary actor; restore the test fixture
++# before the existing wave scenario continues. No extra loot, rewards or costs.
++static func stagger_structure(game, point: Vector3) -> bool:
++	var yard = game.yard
++	var wave = yard.defense
++	if not yard.placed.has(point) or wave.active:
++		return false
++	var block: StaticBody3D = yard.placed[point]
++	var hp := int(block.get_meta("hp"))
++	var damage := int(game.enemies.ghoul.game_damage)
++	var player_hp := int(game.hp)
++	var stock: Dictionary = game.bag.stock.duplicate(true)
++	var progress: Dictionary = game.progress.snapshot()
++	var targets: Array = game.targets.duplicate()
++	var wave_state := [wave.active,wave.completed,wave.shots,wave.attackers.duplicate()]
++	var enemy: CharacterBody3D = game.spawn_enemy("ghoul",point+Vector3(0,.003,.85))
++	enemy.set_meta("wait",0)
++	enemy.set_meta("attack",0)
++	for i in 3:
++		await game.get_tree().physics_frame
++	var brain = enemy.get_node("Brain")
++	var enemy_hp := int(enemy.get_meta("hp"))
++	var floor_hit: Dictionary = game.ray(enemy.position+Vector3.UP*.6,enemy.position+Vector3.DOWN,[enemy.get_rid(),game.player.get_rid()])
++	var ok: bool = hp>damage and enemy.position.distance_to(point)<1.1 and not floor_hit.is_empty() and floor_hit.normal.y>.9
++	game.hurt(enemy,5)
++	ok = ok and enemy.get_meta("state")=="stagger" and brain.stagger==11 and enemy.get_meta("hp")==enemy_hp-5
++	for tick in 11:
++		wave.advance(enemy)
++		ok = ok and block.get_meta("hp")==hp and brain.stagger==10-tick and enemy.get_meta("attack")==0
++	wave.advance(enemy)
++	ok = ok and block.get_meta("hp")==hp-damage and brain.stagger==0 and enemy.get_meta("state")=="attack" and enemy.get_meta("attack")==45
++	wave.advance(enemy)
++	ok = ok and block.get_meta("hp")==hp-damage and enemy.get_meta("attack")==44 and enemy.get_meta("hp")==enemy_hp-5 and game.targets.has(enemy)
++	block.set_meta("hp",hp)
++	game.targets.erase(enemy)
++	enemy.collision_layer = 0
++	enemy.queue_free()
++	await game.get_tree().process_frame
++	await game.get_tree().process_frame
++	return ok and not is_instance_valid(enemy) and game.targets==targets and game.hp==player_hp and game.bag.stock==stock and game.progress.snapshot()==progress and [wave.active,wave.completed,wave.shots,wave.attackers]==wave_state and yard.placed.get(point)==block and block.get_meta("hp")==hp
+--- /dev/null
++++ b/src/tests/fixtures/empty_enemy_visual.tscn
+@@ -0,0 +1,2 @@
++[gd_scene format=3]
++[node name="EmptyEnemyVisual" type="Node3D"]
+--- a/src/tests/garden_checks.gd
++++ b/src/tests/garden_checks.gd
+@@ -143,3 +143,86 @@
+ 	for i in 2:
+ 		await tree.physics_frame
+ 	return door.barrier.disabled and not yard.toggle_gate(door)
++
++
++# Final disposable trial only: actual wall, vehicle and ordinary encounter.
++# No economy adjustment, save-slot write or subsequent gameplay scenario.
++static func vehicle_occlusion(game) -> bool:
++	var tree: SceneTree = game.get_tree()
++	var yard = game.yard
++	var car = game.car
++	var player: FPSController = game.player
++	var encounter = game.corridor.encounters
++	var point := Vector3(12,0,4)
++	if car.driving or yard.placed.has(point) or not encounter.threats.is_empty():
++		return false
++	for route in encounter.routes.values():
++		if not route.members.is_empty():
++			return false
++	var car_before: Dictionary = car.bay.snapshot()
++	var player_before := player.transform
++	var camera_before := player.camera.rotation
++	var stock: Dictionary = game.bag.stock.duplicate(true)
++	var progress: Dictionary = game.progress.snapshot()
++	var targets: Array = game.targets.duplicate()
++	var buildings: Dictionary = yard.placed.duplicate()
++	var hull_hp := int(car.hp)
++	var player_hp := int(game.hp)
++	var elapsed := float(encounter.elapsed)
++	var next_check := float(encounter.next_check)
++	player.position = Vector3(14,.003,5)
++	player.move(Vector2.ZERO)
++	await tree.physics_frame
++	var site: String = yard.site("corrugated_wall",point)
++	if site not in ["","Insufficient materials"]:
++		return false
++	# The preceding gate test spent materials. Construct the same actual legal
++	# physical wall as a disposable QA fixture without granting/taking resources.
++	yard.construct("corrugated_wall",point,int(yard.specs.corrugated_wall.max_hp))
++	var wall: StaticBody3D = yard.placed[point]
++	car.transform = Transform3D(Basis.IDENTITY,Vector3(12,.62,6.25))
++	car.linear_velocity = Vector3.ZERO
++	car.angular_velocity = Vector3.ZERO
++	car.drive(Vector2.ZERO)
++	for i in 15: await tree.physics_frame
++	player.position = car.position+Vector3(2,-.53,0)
++	for i in 2: await tree.physics_frame
++	var ok: bool = car.enter_vehicle()
++	for i in 5: await tree.physics_frame
++	var blocked: CharacterBody3D = game.spawn_enemy("ghoul",Vector3(12,.003,3.14))
++	for i in 3: await tree.physics_frame
++	var brain = blocked.get_node("Brain")
++	var shape := car.get_child(0) as CollisionShape3D
++	var hit: Dictionary = game.ray(blocked.global_position+Vector3.UP,shape.global_position,[blocked.get_rid(),player.get_rid()])
++	ok = ok and blocked.position.distance_to(car.position)<3.4 and hit.get("collider")==wall and brain.cooldown==0
++	encounter.next_check = INF
++	encounter.threats = {"belton":[blocked]}
++	encounter.update(car.position,1./60.)
++	ok = ok and car.hp==hull_hp and brain.cooldown==0
++	encounter.threats.clear()
++	game.targets.erase(blocked)
++	blocked.collision_layer = 0
++	blocked.queue_free()
++	yard.remove_piece(point)
++	for i in 3: await tree.physics_frame
++	var control: CharacterBody3D = game.spawn_enemy("ghoul",Vector3(12,.003,3.14))
++	for i in 3: await tree.physics_frame
++	var control_brain = control.get_node("Brain")
++	var visible: Dictionary = game.ray(control.global_position+Vector3.UP,shape.global_position,[control.get_rid(),player.get_rid()])
++	ok = ok and control.position.distance_to(car.position)<3.4 and visible.get("collider")==car and control_brain.cooldown==0
++	var unblocked_hp := int(car.hp)
++	encounter.threats = {"belton":[control]}
++	encounter.update(car.position,1./60.)
++	ok = ok and car.hp==unblocked_hp-4 and control_brain.cooldown==64
++	encounter.update(car.position,1./60.)
++	ok = ok and car.hp==unblocked_hp-4 and control_brain.cooldown==63
++	# Remove all fixture threats/routing additions and restore original state.
++	encounter.reset()
++	encounter.elapsed = elapsed
++	encounter.next_check = next_check
++	car.bay.restore(car_before)
++	player.transform = player_before
++	player.camera.rotation = camera_before
++	await tree.process_frame
++	await tree.process_frame
++	return ok and not is_instance_valid(blocked) and not is_instance_valid(control) and game.targets==targets and yard.placed==buildings and game.bag.stock==stock and game.progress.snapshot()==progress and game.hp==player_hp and car.hp==hull_hp and not car.driving and encounter.threats.is_empty()
+--- a/src/tests/run_all.gd
++++ b/src/tests/run_all.gd
+@@ -121,6 +121,7 @@
+ 	root.add_child(trial)
+ 	await ticks(15)
+ 	check(await preload("res://tests/garden_checks.gd").gate(trial.get_node("Game")),"Boneyard | place, open, reload and protect the gate passage")
++	check(await preload("res://tests/garden_checks.gd").vehicle_occlusion(trial.get_node("Game")),"W6 | solid wall protects buggy from nearby mutant; clear encounter unchanged")
+ 	OS.remove_logger(errors)
+ 	check(not errors.found, "clean runtime log")
+ 	print("RESULT passed=%d failed=%d" % [passed, failed])
+--- a/src/world/encounter_director.gd
++++ b/src/world/encounter_director.gd
+@@ -156,6 +156,14 @@
+ 		threats[id].append(actor)
+ 
+ 
++# Match ordinary encounter visibility: terrain and solid structures obstruct contact.
++func vehicle_reachable(enemy: CharacterBody3D) -> bool:
++	var hull := game.car.get_child(0) as CollisionShape3D
++	if not hull:
++		return false
++	return game.ray(enemy.global_position+Vector3.UP,hull.global_position,[enemy.get_rid(),game.player.get_rid()]).get("collider")==game.car
++
++
+ func update(at: Vector3, dt: float) -> void:
+ 	if seed_used!=game.progress.corridor_seed:
+ 		reset()
+@@ -172,7 +180,7 @@
+ 				continue
+ 			var delta: Vector3 = at-enemy.position
+ 			var brain = enemy.get_node("Brain")
+-			if game.car.driving and delta.length()<3.4:
++			if game.car.driving and delta.length()<3.4 and vehicle_reachable(enemy):
+ 				if brain.cooldown<=0:
+ 					game.car.hp = maxi(0,game.car.hp-(25 if id=="paluxy" else 4))
+ 					brain.cooldown = 65
