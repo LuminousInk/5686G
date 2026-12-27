@@ -1,0 +1,20 @@
+--- a/src/world/relief.gd
++++ b/src/world/relief.gd
+@@ -91,14 +91,15 @@
+ 	var river := crossings[0] if z > -6000 else crossings[1]
+ 	var dx := absf(x-river.x)
+ 	if dx<440 and absf(z-river.z)<175:
+-		var d := absf(z-channel(x,river))
++		var channel_z := channel(x,river)
++		var d := absf(z-channel_z)
+ 		var gravel := hills.get_noise_2d(x*9,z*9)
+ 		var bank := lerpf(river.y-3.8,river.y-.45,smoothstep(3,38,d))+gravel*.61
+ 		# The wider Brazos retains more water in its bends than the San Marcos.
+ 		var half_width := 20.0 if river == crossings[1] else 15.0
+ 		for pool in pools(river):
+ 			var u := (x-river.x-pool.x)/pool.y
+-			var v := (z-channel(x,river)-gravel*5)/half_width
++			var v := (z-channel_z-gravel*5)/half_width
+ 			bank -= 2.35*(1.-smoothstep(.12,1.,u*u+v*v))
+ 		var blend := maxf(smoothstep(38,115,d),smoothstep(315,440,dx))
+ 		h = lerpf(bank,h,blend)
