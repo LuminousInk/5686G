@@ -23,6 +23,9 @@ func _init(session) -> void:
 		root.set_meta("profile",SkeletonProfileHumanoid.new())
 		if Visuals.mount(root,people[String(body.name).to_lower()]):
 			body.get_node("Mesh").hide()
+			# Face the entrance while preserving the +Z/VisualRoot contract.
+			var toward: Vector3=Vector3(-3,0,11)-body.position
+			body.rotation.y=atan2(-toward.x,-toward.z)
 			preload("res://actors/humanoid.gd").animate(root,"idle")
 	var path := ProjectSettings.globalize_path("res://../content/dialogue/yard.dialogue")
 	dialogue = Engine.get_singleton("DialogueManager").create_resource_from_text(FileAccess.get_file_as_string(path))
