@@ -6,13 +6,19 @@ const ART := "res://archive/plots/"
 const TONES := {"dark":"2f2a26","steel":"7d7a73","wood":"74573b","sand":"b7a27e","clay":"94523a","red":"8a3226","green":"4d6639","glass":"bcd6cf","water":"3f8f98","glow":"ffc46a"}
 const SKINS := {"wood":"","sand":"cast","clay":"brick","red":"brick","dark":"iron","steel":"iron","main":"cast","trim":"iron"}
 const FULL := Vector3(11,0,9)
+# Two bays of the train shed, under the roof.
+const SHED := Vector3(11,0,7.4)
 const SMALL := Vector3(4,0,4)
 static var paints := {}
 static var flags := {}
 
 
 static func size_of(plot: Dictionary) -> Vector3:
-	return FULL if plot.size=="large" else SMALL
+	if plot.size=="wall":
+		return Vector3(PlotWall.span(plot),0,2.4)
+	if plot.size=="major":
+		return SHED
+	return SMALL if plot.size=="small" else FULL
 
 
 static func paint(tone: String, faction: Dictionary) -> StandardMaterial3D:
@@ -205,7 +211,7 @@ static func raise(body: StaticBody3D, spec: Dictionary, faction: Dictionary, tie
 
 # A mast at the front corner; the cloth is drawn both ways round and hangs from its top edge.
 static func fly(root: Node3D, id: String, faction: Dictionary, size: Vector3, tier: int) -> void:
-	var tall := 4.2+tier*1.3 if size.x>6 else 3.0+tier*.3
+	var tall := 4.6 if size.z==SHED.z else 4.2+tier*1.3 if size.x>6 else 3.0+tier*.3
 	var foot := Vector3(size.x*.5-.45,0,size.z*.5-.45)
 	part(root,[1,"cyl",foot.x,0,foot.z,.09,tall,.09,0,"steel"],faction)
 	var cloth := MeshInstance3D.new()

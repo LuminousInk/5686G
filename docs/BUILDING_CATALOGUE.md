@@ -1,6 +1,30 @@
 # Building catalogue: Brazos Boneyard plots
 
-Six large plots around the turntable and three small ones on the lines. Clear one, choose what it is for, and the crew raises it. It upgrades itself after a raid when the materials are there, or at once by hand. Large buildings are one per yard. A building cannot stand while its faction's rival has one standing. Pulling a building down returns half of what went into it.
+Buildings stand inside the yard: seven large plots, three small ones by the turntable, and one kept for the powerhouse. Two endgame slots stand in the train shed, one on each side of the engine. The perimeter is a parked train on the south and west and loose container stacks on the east, with one car missing at each of three entrances; it only looks like a wall once it is upgraded. Clear one, choose what it is for, and the crew raises it. It upgrades itself after a raid when the materials are there, or at once by hand. Large buildings are one per yard. A building cannot stand while its faction's rival has one standing. Pulling a building down returns half of what went into it.
+
+Power opens the yard. Each plot opens once the yard makes enough of it, tiers 2 and 3 of any building need 20 and 45 power, and every building draws some. When there is too little, the later plots go dark: no bonus, yield, turret or crew until it is back. The powerhouse makes most of it; up to 4 hand-built generators add what their own wires do not use. Hand-built lights, turrets and pumps still need a wire to a generator.
+
+| Plot | Size | Opens at | Position |
+|---|---|---|---|
+| North sidings | large | 50 | -30, -20.5 |
+| East upper spur | large | start | 30, -9.5 |
+| East lower spur | large | 14 | 30, 9.5 |
+| West coal road | large | 14 | -27, 11 |
+| Freight yard west | large | 34 | -12.8, 31.8 |
+| Freight yard east | large | 34 | 12.8, 31.8 |
+| East line | small | start | 13.5, 5.8 |
+| West line | small | 14 | -13.5, 5.4 |
+| South line | small | 34 | -5.5, 12.3 |
+| Powerhouse | power | start | 25.2, 31.8 |
+| South-west corner | large | 66 | -25.2, 31.8 |
+| Container row, north | wall | start | 39.82, -22.84 |
+| Container row, south | wall | start | 49.35, 13.56 |
+| South train, east | wall | start | 28.11, 42.36 |
+| South train, west | wall | start | -21.45, 45.76 |
+| West train, south | wall | start | -46.43, 21.58 |
+| West train, north | wall | start | -43.55, -20.6 |
+| Train shed, left bays | major | 50 | -10.58, -23.75 |
+| Train shed, right bays | major | 50 | 13.39, -22.29 |
 
 All numbers live in `content/buildings/plots.json`; this page is generated from it by `tools/asset-pipeline/plot_catalogue.py`.
 
@@ -22,11 +46,12 @@ Phone budget per tier-3 building: about 25k triangles, two materials, 2K texture
 |---|---|---|
 | Asphalt Comanches (`chrome`) | Texas Rangers | Black road flag, burnt-orange spiked wheel split by a white lightning bolt. Tyre-tread border. No feathers, headdresses or tribal patterns. |
 | Texas Brotherhood (`brotherhood`) | none | Slate field, steel shield, single brass Texas star. An own design for this chapter: do not copy the published winged-sword emblem. |
-| Ordo Machina (`ordo`) | Wattz (no buildings yet) | Oil-dark crimson, brass valve wheel with a flame at the hub. Stencilled hymn numbers along the hoist. |
+| Ordo Machina (`ordo`) | Wattz Consumer Electronics | Oil-dark crimson, brass valve wheel with a flame at the hub. Stencilled hymn numbers along the hoist. |
 | Half-Life Syndicate (`ledger`) | Order of the Ashen Rose | Bottle green and black, a coin half eaten away, three dots for the three families. Buzzing green neon edge. |
 | Texas Rangers (`rangers`) | Asphalt Comanches | Navy field, bone star inside a peso ring, one red bar at the foot. Sun-faded canvas. |
 | Eden (`eden`) | none | Undyed cotton, one crimson leaf on a green stem. Hand-stitched edge. |
 | Order of the Ashen Rose (`rose`) | Half-Life Syndicate | Ash-white field, charcoal cross, dark red rose at the crossing. Singed lower edge. |
+| Wattz Consumer Electronics (`wattz`) | Ordo Machina | Showroom teal with a rising row of yellow signal bars over a cream shelf line. Clean pre-war retail graphics, sun-faded. |
 | Brazos Boneyard (`yard`) | none | Rail brown, amber locomotive wheel on a rail. The yard's own mark, for anything no faction owns. |
 
 ## Asphalt Comanches
@@ -37,9 +62,9 @@ Road crews strip, plate and tune your truck. Low and wide, drive-through front. 
 
 | Tier | Cost | Does | Looks like |
 |---|---|---|---|
-| 1. Chop shop | 35 metal, 15 wood, 2 circuitry, 5 rubber | truck hull +30 | One black container and a tyre-walled bay under a stretched tarp. |
-| 2. Rig bay | 60 metal, 20 wood, 5 circuitry, 10 rubber | truck hull +60; truck gun damage +6 | Second bay with a chain hoist, exhaust-pipe fence and a painted ramp. |
-| 3. Thunder garage | 95 metal, 25 wood, 9 circuitry, 16 rubber | truck hull +100; truck gun damage +12 | Raised cab-over office, flame stacks and a truck nose bolted over the door. |
+| 1. Chop shop | 130 metal, 50 wood, 12 circuitry, 24 rubber | draws 8 power; truck hull +60; truck gun damage +6 | One black container and a tyre-walled bay under a stretched tarp. |
+| 2. Rig bay | 210 metal, 70 wood, 24 circuitry, 45 rubber | draws 13 power; truck hull +120; truck gun damage +14 | Second bay with a chain hoist, exhaust-pipe fence and a painted ramp. |
+| 3. Thunder garage | 320 metal, 90 wood, 45 circuitry, 80 rubber | draws 19 power; truck hull +200; truck gun damage +25 | Raised cab-over office, flame stacks and a truck nose bolted over the door. |
 
 ### Steel Scrap Shelter (`scrap_shelter`)
 
@@ -47,9 +72,9 @@ Salvage runners drop a share of every haul here. Open-fronted, everything stacke
 
 | Tier | Cost | Does | Looks like |
 |---|---|---|---|
-| 1. Lean-to | 20 metal, 20 wood, 2 rubber | each raid held: +10 metal, +2 rubber | Corrugated lean-to over a sorted scrap heap. |
-| 2. Scrap hall | 45 metal, 30 wood, 2 circuitry, 4 rubber | each raid held: +18 metal, +4 rubber | Closed hall, magnet crane and a weigh-in window. |
-| 3. Breaker's yard | 75 metal, 40 wood, 6 circuitry, 6 rubber | each raid held: +28 metal, +6 rubber, +1 circuitry | Shredder tower with a chute into stacked bales. |
+| 1. Lean-to | 20 metal, 20 wood, 2 rubber | draws 2 power; each raid held: +10 metal, +2 rubber | Corrugated lean-to over a sorted scrap heap. |
+| 2. Scrap hall | 45 metal, 30 wood, 2 circuitry, 4 rubber | draws 4 power; each raid held: +18 metal, +4 rubber | Closed hall, magnet crane and a weigh-in window. |
+| 3. Breaker's yard | 75 metal, 40 wood, 6 circuitry, 6 rubber | draws 7 power; each raid held: +28 metal, +6 rubber, +1 circuitry | Shredder tower with a chute into stacked bales. |
 
 ## Texas Brotherhood
 
@@ -59,9 +84,9 @@ Frames, seals and plate fitted to your measure. Heavy, symmetrical, bolted steel
 
 | Tier | Cost | Does | Looks like |
 |---|---|---|---|
-| 1. Fitting bay | 45 metal, 10 wood, 5 circuitry, 3 rubber | 1 less damage per hit | Concrete-grey bunker front with one lit armour gantry. |
-| 2. Frame shop | 70 metal, 15 wood, 10 circuitry, 5 rubber | 2 less damage per hit; max HP +10 | Second gantry, overhead rail and a coolant tank. |
-| 3. Paladin forge | 110 metal, 20 wood, 18 circuitry, 8 rubber | 3 less damage per hit; max HP +25 | Armoured blast door, roof exhaust and a star in brass. |
+| 1. Fitting bay | 140 metal, 30 wood, 28 circuitry, 14 rubber | draws 9 power; 2 less damage per hit; max HP +15 | Concrete-grey bunker front with one lit armour gantry. |
+| 2. Frame shop | 220 metal, 45 wood, 55 circuitry, 24 rubber | draws 14 power; 4 less damage per hit; max HP +30 | Second gantry, overhead rail and a coolant tank. |
+| 3. Paladin forge | 330 metal, 60 wood, 95 circuitry, 36 rubber | draws 20 power; 6 less damage per hit; max HP +60 | Armoured blast door, roof exhaust and a star in brass. |
 
 ### Knight and Paladin Barracks (`knights_barracks`)
 
@@ -69,9 +94,9 @@ Knights stand your lines whenever a raid comes. Quonset roof, straight lines, ev
 
 | Tier | Cost | Does | Looks like |
 |---|---|---|---|
-| 1. Bunk room | 40 metal, 25 wood, 2 circuitry, 2 rubber | 1 knight (9 damage, 24 m) | Half-buried bunkhouse behind sandbags. |
-| 2. Knights' barracks | 70 metal, 40 wood, 6 circuitry, 4 rubber | 2 knights (11 damage, 26 m) | Second wing, weapons rack and a parade mast. |
-| 3. Paladin hall | 115 metal, 55 wood, 14 circuitry, 6 rubber | 3 paladins (15 damage, 28 m) | Watch room on the roof with armoured shutters. |
+| 1. Bunk room | 40 metal, 25 wood, 2 circuitry, 2 rubber | draws 2 power; 1 knight (9 damage, 24 m) | Half-buried bunkhouse behind sandbags. |
+| 2. Knights' barracks | 70 metal, 40 wood, 6 circuitry, 4 rubber | draws 4 power; 2 knights (11 damage, 26 m) | Second wing, weapons rack and a parade mast. |
+| 3. Paladin hall | 115 metal, 55 wood, 14 circuitry, 6 rubber | draws 6 power; 3 paladins (15 damage, 28 m) | Watch room on the roof with armoured shutters. |
 
 ## Ordo Machina
 
@@ -81,9 +106,9 @@ Clerics retune your guns and bless the cells. Half chapel, half switch room. Tal
 
 | Tier | Cost | Does | Looks like |
 |---|---|---|---|
-| 1. Bench shrine | 30 metal, 10 wood, 8 circuitry, 2 rubber | weapon damage +2 | Red-draped bench under a brass coil. |
-| 2. Coil house | 50 metal, 15 wood, 16 circuitry, 4 rubber | weapon damage +4; shots cost 1 less AP | Glass-fronted coil house with a cell-charging rack. |
-| 3. Lance chapel | 80 metal, 20 wood, 28 circuitry, 6 rubber | weapon damage +7; shots cost 1 less AP | Twin discharge spires over a round window. |
+| 1. Bench shrine | 30 metal, 10 wood, 8 circuitry, 2 rubber | draws 4 power; weapon damage +2 | Red-draped bench under a brass coil. |
+| 2. Coil house | 50 metal, 15 wood, 16 circuitry, 4 rubber | draws 7 power; weapon damage +4; shots cost 1 less AP | Glass-fronted coil house with a cell-charging rack. |
+| 3. Lance chapel | 80 metal, 20 wood, 28 circuitry, 6 rubber | draws 11 power; weapon damage +7; shots cost 1 less AP | Twin discharge spires over a round window. |
 
 ### Turret Control Centre (`turret_control`)
 
@@ -91,9 +116,9 @@ A choir of relays aims every turret in the yard. Vertical and wired. The mast is
 
 | Tier | Cost | Does | Looks like |
 |---|---|---|---|
-| 1. Relay hut | 30 metal, 10 wood, 10 circuitry, 2 rubber | turret damage +4; turret range +2 m | Hut of humming relays with one dish. |
-| 2. Fire control | 50 metal, 15 wood, 20 circuitry, 4 rubber | turret damage +8; turret range +4 m | Second storey, screen wall and a sweeping antenna. |
-| 3. Machine choir | 85 metal, 20 wood, 34 circuitry, 6 rubber | turret damage +14; turret range +7 m | Lattice mast with four dishes and a red beacon. |
+| 1. Relay hut | 30 metal, 10 wood, 10 circuitry, 2 rubber | draws 3 power; turret damage +4; turret range +2 m | Hut of humming relays with one dish. |
+| 2. Fire control | 50 metal, 15 wood, 20 circuitry, 4 rubber | draws 6 power; turret damage +8; turret range +4 m | Second storey, screen wall and a sweeping antenna. |
+| 3. Machine choir | 85 metal, 20 wood, 34 circuitry, 6 rubber | draws 10 power; turret damage +14; turret range +7 m | Lattice mast with four dishes and a red beacon. |
 
 ## Half-Life Syndicate
 
@@ -103,9 +128,9 @@ The families buy, sell and skim. You get a cut. Stacked containers like the two 
 
 | Tier | Cost | Does | Looks like |
 |---|---|---|---|
-| 1. Stall | 20 metal, 30 wood, 1 circuitry, 1 rubber | prices better by 1 caps; each raid held: +15 caps | Green awning on a cut-open container. |
-| 2. Exchange | 40 metal, 45 wood, 4 circuitry, 2 rubber | prices better by 2 caps; each raid held: +28 caps | Upper sales floor, stairs and a neon coin. |
-| 3. Night market | 65 metal, 65 wood, 10 circuitry, 4 rubber | prices better by 3 caps; each raid held: +45 caps | Third box on stilts, string lights and a cage till. |
+| 1. Stall | 20 metal, 30 wood, 1 circuitry, 1 rubber | draws 1 power; prices better by 1 caps; each raid held: +15 caps | Green awning on a cut-open container. |
+| 2. Exchange | 40 metal, 45 wood, 4 circuitry, 2 rubber | draws 3 power; prices better by 2 caps; each raid held: +28 caps | Upper sales floor, stairs and a neon coin. |
+| 3. Night market | 65 metal, 65 wood, 10 circuitry, 4 rubber | draws 5 power; prices better by 3 caps; each raid held: +45 caps | Third box on stilts, string lights and a cage till. |
 
 ### Mercenary Quarters (`mercenary_quarters`)
 
@@ -113,9 +138,9 @@ Hired guns. They turn out only if you can pay. Saloon with gun ports. Shabby, bu
 
 | Tier | Cost | Does | Looks like |
 |---|---|---|---|
-| 1. Flophouse | 25 metal, 30 wood, 1 circuitry, 1 rubber | 2 hired guns (7 damage, 22 m), 10 caps a raid | Two bunks, a bar and a price list. |
-| 2. Gun hall | 45 metal, 45 wood, 4 circuitry, 3 rubber | 3 hired guns (9 damage, 24 m), 18 caps a raid | Balcony, ammo cage and a boxing ring. |
-| 3. Company house | 75 metal, 60 wood, 9 circuitry, 5 rubber | 4 contractors (12 damage, 24 m), 28 caps a raid | Rooftop bar behind steel plate. |
+| 1. Flophouse | 25 metal, 30 wood, 1 circuitry, 1 rubber | draws 1 power; 2 hired guns (7 damage, 22 m), 10 caps a raid | Two bunks, a bar and a price list. |
+| 2. Gun hall | 45 metal, 45 wood, 4 circuitry, 3 rubber | draws 3 power; 3 hired guns (9 damage, 24 m), 18 caps a raid | Balcony, ammo cage and a boxing ring. |
+| 3. Company house | 75 metal, 60 wood, 9 circuitry, 5 rubber | draws 5 power; 4 contractors (12 damage, 24 m), 28 caps a raid | Rooftop bar behind steel plate. |
 
 ## Texas Rangers
 
@@ -125,9 +150,9 @@ Marksmen with long rifles watch the approaches. Frontier law office: timber, lim
 
 | Tier | Cost | Does | Looks like |
 |---|---|---|---|
-| 1. Outpost | 25 metal, 40 wood, 1 circuitry, 1 rubber | 1 ranger (24 damage, 38 m) | Timber hut and porch with a notice board. |
-| 2. Station house | 45 metal, 65 wood, 4 circuitry, 2 rubber | reload quicker (2); 1 ranger (34 damage, 42 m) | Stone foot, cells and a radio aerial. |
-| 3. Company station | 75 metal, 95 wood, 9 circuitry, 4 rubber | reload quicker (4); 2 rangers (38 damage, 46 m) | Timber lookout tower with a peaked roof. |
+| 1. Outpost | 25 metal, 40 wood, 1 circuitry, 1 rubber | draws 1 power; 1 ranger (24 damage, 38 m) | Timber hut and porch with a notice board. |
+| 2. Station house | 45 metal, 65 wood, 4 circuitry, 2 rubber | draws 3 power; reload quicker (2); 1 ranger (34 damage, 42 m) | Stone foot, cells and a radio aerial. |
+| 3. Company station | 75 metal, 95 wood, 9 circuitry, 4 rubber | draws 5 power; reload quicker (4); 2 rangers (38 damage, 46 m) | Timber lookout tower with a peaked roof. |
 
 ### Food Store and Mess Hall (`mess_hall`)
 
@@ -135,9 +160,9 @@ Dry stores and a hot meal after every raid. Long, low and warm. Chimney smoke, a
 
 | Tier | Cost | Does | Looks like |
 |---|---|---|---|
-| 1. Dry store | 15 metal, 40 wood | carry 50 more of each resource; each raid held: +4 food | Raised timber store with a loading step. |
-| 2. Mess hall | 35 metal, 60 wood, 2 circuitry, 2 rubber | carry 120 more of each resource; each raid held: +7 food | Long hall, brick chimney and outdoor tables. |
-| 3. Supply depot | 60 metal, 90 wood, 5 circuitry, 4 rubber | carry 250 more of each resource; each raid held: +11 food | Grain silo and a cold room. |
+| 1. Dry store | 15 metal, 40 wood | draws 1 power; carry 50 more of each resource; each raid held: +4 food | Raised timber store with a loading step. |
+| 2. Mess hall | 35 metal, 60 wood, 2 circuitry, 2 rubber | draws 3 power; carry 120 more of each resource; each raid held: +7 food | Long hall, brick chimney and outdoor tables. |
+| 3. Supply depot | 60 metal, 90 wood, 5 circuitry, 4 rubber | draws 6 power; carry 250 more of each resource; each raid held: +11 food | Grain silo and a cold room. |
 
 ## Eden
 
@@ -147,9 +172,9 @@ Springwater know-how from the Crimson Hollow. Round forms, clear blue water, cri
 
 | Tier | Cost | Does | Looks like |
 |---|---|---|---|
-| 1. Drip filter | 25 metal, 15 wood, 3 circuitry, 3 rubber | each raid held: +5 water | Clay filter drum and a hand pump. |
-| 2. Settling tanks | 45 metal, 20 wood, 7 circuitry, 6 rubber | each raid held: +9 water | Two open tanks with reed beds. |
-| 3. Purifier house | 75 metal, 25 wood, 14 circuitry, 10 rubber | food heals +3; each raid held: +15 water | Glazed tank tower with red vine up one side. |
+| 1. Drip filter | 25 metal, 15 wood, 3 circuitry, 3 rubber | draws 3 power; each raid held: +5 water | Clay filter drum and a hand pump. |
+| 2. Settling tanks | 45 metal, 20 wood, 7 circuitry, 6 rubber | draws 5 power; each raid held: +9 water | Two open tanks with reed beds. |
+| 3. Purifier house | 75 metal, 25 wood, 14 circuitry, 10 rubber | draws 8 power; food heals +3; each raid held: +15 water | Glazed tank tower with red vine up one side. |
 
 ### Hydroponics House (`hydroponics`)
 
@@ -157,9 +182,9 @@ Red-leaf crops under glass, whatever the dust does. Glass, white timber and red 
 
 | Tier | Cost | Does | Looks like |
 |---|---|---|---|
-| 1. Cold frame | 20 metal, 25 wood, 2 circuitry, 3 rubber | each raid held: +4 food | Low glass frames and seed trays. |
-| 2. Glasshouse | 40 metal, 40 wood, 6 circuitry, 6 rubber | food heals +4; each raid held: +8 food | Arched glasshouse with growing racks. |
-| 3. Garden dome | 70 metal, 55 wood, 12 circuitry, 10 rubber | food heals +8; each raid held: +13 food | Glass dome around one crimson tree. |
+| 1. Cold frame | 20 metal, 25 wood, 2 circuitry, 3 rubber | draws 3 power; each raid held: +4 food | Low glass frames and seed trays. |
+| 2. Glasshouse | 40 metal, 40 wood, 6 circuitry, 6 rubber | draws 6 power; food heals +4; each raid held: +8 food | Arched glasshouse with growing racks. |
+| 3. Garden dome | 70 metal, 55 wood, 12 circuitry, 10 rubber | draws 9 power; food heals +8; each raid held: +13 food | Glass dome around one crimson tree. |
 
 ## Order of the Ashen Rose
 
@@ -169,9 +194,9 @@ The Sisters patch you up after every raid. Mission limestone and clean canvas. R
 
 | Tier | Cost | Does | Looks like |
 |---|---|---|---|
-| 1. Aid tent | 15 metal, 25 wood, 2 circuitry, 2 rubber | food heals +3; restores 25 HP after a raid | White ridge tent with a red rose on the side. |
-| 2. Infirmary | 35 metal, 40 wood, 6 circuitry, 4 rubber | food heals +6; restores 50 HP after a raid | Limestone ward joined to the tent. |
-| 3. Surgery | 60 metal, 55 wood, 12 circuitry, 6 rubber | food heals +10; max HP +10; restores 100 HP after a raid | Arcaded front, lamp-lit theatre and a water tank. |
+| 1. Aid tent | 15 metal, 25 wood, 2 circuitry, 2 rubber | draws 2 power; food heals +3; restores 25 HP after a raid | White ridge tent with a red rose on the side. |
+| 2. Infirmary | 35 metal, 40 wood, 6 circuitry, 4 rubber | draws 5 power; food heals +6; restores 50 HP after a raid | Limestone ward joined to the tent. |
+| 3. Surgery | 60 metal, 55 wood, 12 circuitry, 6 rubber | draws 8 power; food heals +10; max HP +10; restores 100 HP after a raid | Arcaded front, lamp-lit theatre and a water tank. |
 
 ### Chapel of the Ashen Rose (`chapel`)
 
@@ -179,9 +204,21 @@ Stand a little longer than you should. Spanish colonial mission in miniature. Ca
 
 | Tier | Cost | Does | Looks like |
 |---|---|---|---|
-| 1. Shrine | 15 metal, 25 wood | max HP +10 | Limestone niche with candles. |
-| 2. Chapel | 40 metal, 45 wood, 3 circuitry, 2 rubber | max HP +20; 1 less damage per hit | Plain mission chapel with a round window. |
-| 3. Bell mission | 75 metal, 65 wood, 8 circuitry, 4 rubber | max HP +35; 1 less damage per hit; food heals +4 | Bell wall with three bells and a flame that never goes out. |
+| 1. Shrine | 15 metal, 25 wood | draws 1 power; max HP +10 | Limestone niche with candles. |
+| 2. Chapel | 40 metal, 45 wood, 3 circuitry, 2 rubber | draws 2 power; max HP +20; 1 less damage per hit | Plain mission chapel with a round window. |
+| 3. Bell mission | 75 metal, 65 wood, 8 circuitry, 4 rubber | draws 4 power; max HP +35; 1 less damage per hit; food heals +4 | Bell wall with three bells and a flame that never goes out. |
+
+## Wattz Consumer Electronics
+
+### Robot Works (`robot_works`)
+
+Wattz service machines, rebuilt to hold the wall. They need no wage and no sleep. Clean teal assembly cells behind glass, yellow gantries, robots on the line.
+
+| Tier | Cost | Does | Looks like |
+|---|---|---|---|
+| 1. Repair line | 120 metal, 25 wood, 40 circuitry, 14 rubber | draws 10 power; each raid held: +2 circuitry; 2 robots (14 damage, 20 m) | One glass-fronted cell and a parts conveyor. |
+| 2. Assembly line | 200 metal, 35 wood, 75 circuitry, 26 rubber | draws 15 power; each raid held: +3 circuitry; 3 robots (20 damage, 22 m) | Second cell, overhead gantry and a charging row. |
+| 3. Automaton plant | 300 metal, 50 wood, 120 circuitry, 40 rubber | draws 21 power; each raid held: +4 circuitry; 4 robots (30 damage, 25 m) | Full line under a yellow crane, with a control booth. |
 
 ## Brazos Boneyard
 
@@ -192,8 +229,8 @@ Pull usable metal and timber out of the wrecks. The yard's own work: rail timber
 | Tier | Cost | Does | Looks like |
 |---|---|---|---|
 | 1. Sorting pen | 10 metal, 10 wood | each raid held: +5 metal, +5 wood | Pallet pen of sorted junk. |
-| 2. Cutting shed | 25 metal, 25 wood, 1 circuitry, 1 rubber | each raid held: +9 metal, +10 wood | Saw shed and a hand crane. |
-| 3. Salvage line | 50 metal, 45 wood, 4 circuitry, 3 rubber | each raid held: +14 metal, +15 wood, +1 rubber | Conveyor between two containers. |
+| 2. Cutting shed | 25 metal, 25 wood, 1 circuitry, 1 rubber | draws 3 power; each raid held: +9 metal, +10 wood | Saw shed and a hand crane. |
+| 3. Salvage line | 50 metal, 45 wood, 4 circuitry, 3 rubber | draws 6 power; each raid held: +14 metal, +15 wood, +1 rubber | Conveyor between two containers. |
 
 ### Locomotive Repair Shop (`repair_shop`)
 
@@ -201,9 +238,9 @@ The yard gang patches your walls between raids. Red brick and riveted steel, big
 
 | Tier | Cost | Does | Looks like |
 |---|---|---|---|
-| 1. Tool shed | 20 metal, 20 wood, 1 circuitry, 1 rubber | repairs 20% of wall damage after a raid | Shed with a welding cart. |
-| 2. Smithy | 45 metal, 30 wood, 4 circuitry, 3 rubber | each raid held: +1 circuitry; repairs 45% of wall damage after a raid | Forge, anvil and a chimney. |
-| 3. Erecting shop | 75 metal, 45 wood, 8 circuitry, 5 rubber | each raid held: +3 circuitry; repairs 100% of wall damage after a raid | Tall bay with a gantry and half a boiler inside. |
+| 1. Tool shed | 20 metal, 20 wood, 1 circuitry, 1 rubber | draws 2 power; repairs 20% of wall damage after a raid | Shed with a welding cart. |
+| 2. Smithy | 45 metal, 30 wood, 4 circuitry, 3 rubber | draws 4 power; each raid held: +1 circuitry; repairs 45% of wall damage after a raid | Forge, anvil and a chimney. |
+| 3. Erecting shop | 75 metal, 45 wood, 8 circuitry, 5 rubber | draws 7 power; each raid held: +3 circuitry; repairs 100% of wall damage after a raid | Tall bay with a gantry and half a boiler inside. |
 
 ### Settlers' Bunkhouse (`bunkhouse`)
 
@@ -212,8 +249,8 @@ People need roofs. People with roofs pay their way. Boxcar at street level, west
 | Tier | Cost | Does | Looks like |
 |---|---|---|---|
 | 1. Bunk car | 15 metal, 30 wood | max HP +5; each raid held: +8 caps | Boxcar with a porch and a stove. |
-| 2. Boarding house | 30 metal, 55 wood, 2 circuitry, 1 rubber | max HP +10; each raid held: +16 caps | Two floors, outside stair and a washing line. |
-| 3. Rail hotel | 55 metal, 85 wood, 6 circuitry, 3 rubber | max HP +15; each raid held: +26 caps, +2 food | Painted false front with a balcony. |
+| 2. Boarding house | 30 metal, 55 wood, 2 circuitry, 1 rubber | draws 2 power; max HP +10; each raid held: +16 caps | Two floors, outside stair and a washing line. |
+| 3. Rail hotel | 55 metal, 85 wood, 6 circuitry, 3 rubber | draws 4 power; max HP +15; each raid held: +26 caps, +2 food | Painted false front with a balcony. |
 
 ### Gun Nest (`gun_nest`)
 
@@ -221,9 +258,9 @@ Turrets on their own battery. Nothing to wire. Boiler plate and sandbags, amber 
 
 | Tier | Cost | Does | Looks like |
 |---|---|---|---|
-| 1. Single mount | 25 metal, 10 wood, 3 circuitry, 1 rubber | 1 turret (6 damage, 14 m) | Scrap ring with one turret. |
-| 2. Twin mount | 45 metal, 20 wood, 7 circuitry, 3 rubber | 2 turrets (7 damage, 16 m) | Two turrets behind plate. |
-| 3. Battery | 75 metal, 30 wood, 14 circuitry, 5 rubber | 3 turrets (9 damage, 18 m) | Three turrets and a raised rear mount. |
+| 1. Single mount | 25 metal, 10 wood, 3 circuitry, 1 rubber | draws 3 power; 1 turret (6 damage, 14 m) | Scrap ring with one turret. |
+| 2. Twin mount | 45 metal, 20 wood, 7 circuitry, 3 rubber | draws 5 power; 2 turrets (7 damage, 16 m) | Two turrets behind plate. |
+| 3. Battery | 75 metal, 30 wood, 14 circuitry, 5 rubber | draws 8 power; 3 turrets (9 damage, 18 m) | Three turrets and a raised rear mount. |
 
 ### Watch Post (`watch_post`)
 
@@ -232,9 +269,29 @@ Yard hands take turns on the line. Rail timber, tin roof, a brass bell.
 | Tier | Cost | Does | Looks like |
 |---|---|---|---|
 | 1. Sentry box | 10 metal, 25 wood | 1 yard hand (7 damage, 22 m) | One yard hand behind planks. |
-| 2. Double post | 25 metal, 45 wood, 2 circuitry, 1 rubber | 2 yard hands (8 damage, 24 m) | Second hand and a lamp. |
-| 3. Watch platform | 45 metal, 75 wood, 5 circuitry, 2 rubber | 2 lookouts (14 damage, 30 m) | Raised deck under a tin roof. |
+| 2. Double post | 25 metal, 45 wood, 2 circuitry, 1 rubber | draws 1 power; 2 yard hands (8 damage, 24 m) | Second hand and a lamp. |
+| 3. Watch platform | 45 metal, 75 wood, 5 circuitry, 2 rubber | draws 3 power; 2 lookouts (14 damage, 30 m) | Raised deck under a tin roof. |
+
+### Powerhouse (`powerhouse`)
+
+Everything useful runs off this. More power opens more plots and higher tiers. Brick engine hall with tall stacks and a switchyard.
+
+| Tier | Cost | Does | Looks like |
+|---|---|---|---|
+| 1. Diesel shed | 25 metal, 15 wood, 2 circuitry, 2 rubber | **makes 14 power** | Two salvaged locomotive generators under a tin roof. |
+| 2. Boiler hall | 60 metal, 30 wood, 8 circuitry, 5 rubber | **makes 34 power** | Brick hall, a coal boiler and its stack. |
+| 3. Turbine hall | 110 metal, 45 wood, 18 circuitry, 8 rubber | **makes 84 power** | Long turbine hall, twin stacks and a humming switchyard. |
+
+### Yard Wall (`battlement`)
+
+Nobody would take it for a wall yet: just freight that never left. A parked train on the west and south, loose container stacks on the east, one car missing at each entrance.
+
+| Tier | Cost | Does | Looks like |
+|---|---|---|---|
+| 1. Boarded walk | 30 metal, 12 wood |  | Gaps closed, boards along the roofs and stairs up from the yard. |
+| 2. Battlements | 55 metal, 20 wood, 1 circuitry, 2 rubber | draws 1 power | Scrap-iron battlements and work lamps along the walk. |
+| 3. Gun wall | 90 metal, 25 wood, 8 circuitry, 4 rubber | draws 3 power; 1 turret (8 damage, 22 m) | A covered gun post beside the gate. |
 
 ## Left open
 
-Wattz Consumer Electronics is the only one of the seven world-bible factions without buildings here, because the request did not list any. Ordo Machina's rival rule already names it.
+Wattz Consumer Electronics has one building, the Robot Works, where the other factions have two.

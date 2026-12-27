@@ -15,10 +15,22 @@ func _init(owner_plots) -> void:
 	plots = owner_plots
 
 
+# The powerhouse sits tenth in the list but goes by name.
+static func number(i: int) -> int:
+	return i+1 if i<9 else i if i<11 else i-6
+
+
+func title(i: int) -> String:
+	return {"wall":plots.plan.plots[i].name,"power":"Powerhouse","major":plots.plan.plots[i].name}.get(plots.plan.plots[i].size,"Plot %d" % number(i))
+
+
 func hint(i: int) -> String:
+	var name := title(i)
+	if plots.power.locked(i):
+		return "%s    Opens at %d power" % [name,plots.plan.plots[i].needs]
 	if not plots.sites[i].clear:
-		return "Plot %d    Clear and build" % (i+1)
-	return "Plot %d    %s" % [i+1,plots.catalog[plots.sites[i].building].name if plots.sites[i].building else "Build"]
+		return name+"    Clear and build"
+	return "%s    %s" % [name,plots.catalog[plots.sites[i].building].name if plots.sites[i].building else "Build"]
 
 
 # B opens the board on the yard map; from there B again goes to placing pieces by hand.
@@ -63,7 +75,7 @@ func input_key(key: int) -> void:
 				cursor = 0
 			elif site.building:
 				if not plots.upgrade(at) and site.tier<3:
-					plots.game.notify("Not during a raid" if plots.game.yard.defense.active else "Not enough materials")
+					plots.game.notify(plots.improve_fault(at))
 				cursor = int(site.tier)-1
 			elif plots.build(at,plots.options(at)[cursor].id):
 				cursor = 0

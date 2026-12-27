@@ -159,4 +159,4 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 	if not active:
 		yard.uses.pump()
-		yard.game.plots.harvest()
+		PlotHarvest.harvest(yard.game.plots)

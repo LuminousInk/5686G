@@ -4,6 +4,7 @@ extends Node3D
 # Garrison figures and plot turrets. They hold a post, never leave it, and hostiles do not target them.
 # Borrowed figures until each faction has its own in res://archive/plots/guards.
 const LOOKS := {"brotherhood":"heavy.glb"}
+const ROBOT := "res://archive/robots/Enemy_QuadShell.gltf"
 # Ticks from raising the rifle to the shot in the borrowed clip.
 const AIM := 24
 const Rig = preload("res://actors/humanoid.gd")
@@ -21,6 +22,14 @@ func clear() -> void:
 func post(plots) -> void:
 	clear()
 	var used := 0
+	# The wall first, by the gates; the ground when nobody can get up there.
+	var stands := []
+	for i in plots.sites.size():
+		if plots.sites[i].building=="battlement":
+			stands += PlotWall.posts(plots.plan.plots[i])
+	stands.sort_custom(func(a,b): return minf(absf(a.x),absf(a.z))<minf(absf(b.x),absf(b.z))-.01)
+	for spot in plots.plan.posts:
+		stands.append(Vector3(spot[0],0,spot[1]))
 	for i in plots.sites.size():
 		var tier: Dictionary = plots.tier(i)
 		if tier.is_empty() or tier.guards.is_empty():
@@ -29,16 +38,17 @@ func post(plots) -> void:
 		var small: bool = plots.plan.plots[i].size=="small"
 		for n in int(tier.guards.count):
 			var at: Vector3
-			if small:
+			if plots.plan.plots[i].size=="wall":
+				at = PlotWall.frames(plots.plan.plots[i])[0]*Vector3(PlotWall.gate(plots.plan.plots[i])*1.9,PlotWall.top(plots.plan.plots[i]),0)
+			elif small:
 				var slot := Vector3((n-(tier.guards.count-1)*.5)*1.25,0,.9)
 				if tier.guards.has("turret") and n==2:
 					slot = Vector3(0,1.5,-1.1)
 				at = plots.bodies[i].transform*slot
 			else:
-				if used>=plots.plan.posts.size():
+				if used>=stands.size():
 					break
-				var spot: Array = plots.plan.posts[used]
-				at = Vector3(spot[0],0,spot[1])
+				at = stands[used]
 				used += 1
 			rows.append(figure(spec.faction,tier.guards,at,plots.plan.factions[spec.faction],i))
 
@@ -53,6 +63,11 @@ func figure(faction: String, guard: Dictionary, at: Vector3, colours: Dictionary
 		model = Visuals.mount(body,{"mesh_path":"res://archive/build/auto_turret.gltf"})
 	else:
 		model = Visuals.mount(body,{"mesh_path":PlotBuild.ART+"guards/%s.glb" % faction})
+		if not model and faction=="wattz":
+			model = Visuals.mount(body,{"mesh_path":ROBOT})
+			if model:
+				# Narrow enough to share the walk with the player.
+				model.scale = Vector3.ONE*.72
 		if not model:
 			model = Visuals.mount(body,{"mesh_path":"res://archive/characters/"+LOOKS.get(faction,"raider.gltf")})
 	if not model:

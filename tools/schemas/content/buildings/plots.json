@@ -49,8 +49,8 @@
   },
   "plots": {
    "type": "array",
-   "minItems": 9,
-   "maxItems": 9,
+   "minItems": 19,
+   "maxItems": 19,
    "items": {
     "type": "object",
     "properties": {
@@ -61,7 +61,10 @@
      "size": {
       "enum": [
        "large",
-       "small"
+       "small",
+       "power",
+       "wall",
+       "major"
       ]
      },
      "position": {
@@ -74,13 +77,36 @@
      },
      "yaw": {
       "type": "number"
+     },
+     "needs": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "side": {
+      "enum": [
+       "cars",
+       "boxes"
+      ]
+     },
+     "units": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+       "type": "array",
+       "minItems": 3,
+       "maxItems": 3,
+       "items": {
+        "type": "number"
+       }
+      }
      }
     },
     "required": [
      "name",
      "size",
      "position",
-     "yaw"
+     "yaw",
+     "needs"
     ],
     "additionalProperties": false
    }
@@ -383,6 +409,43 @@
       "flag_brief"
      ],
      "additionalProperties": false
+    },
+    "wattz": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "rival": {
+       "type": "string"
+      },
+      "main": {
+       "type": "string",
+       "pattern": "^#[0-9a-f]{6}$"
+      },
+      "trim": {
+       "type": "string",
+       "pattern": "^#[0-9a-f]{6}$"
+      },
+      "emblem": {
+       "type": "string",
+       "pattern": "^<svg "
+      },
+      "flag_brief": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "name",
+      "rival",
+      "main",
+      "trim",
+      "emblem",
+      "flag_brief"
+     ],
+     "additionalProperties": false
     }
    },
    "required": [
@@ -393,7 +456,8 @@
     "rangers",
     "eden",
     "rose",
-    "yard"
+    "yard",
+    "wattz"
    ],
    "additionalProperties": false
   },
@@ -415,7 +479,9 @@
        "rangers",
        "eden",
        "rose",
-       "yard"
+       "yard",
+       "wattz",
+       "wattz"
       ]
      },
      "name": {
@@ -433,7 +499,10 @@
      "size": {
       "enum": [
        "large",
-       "small"
+       "small",
+       "power",
+       "wall",
+       "major"
       ]
      },
      "tiers": {
@@ -657,6 +726,14 @@
         "look": {
          "type": "string",
          "minLength": 1
+        },
+        "power": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "output": {
+         "type": "integer",
+         "minimum": 1
         }
        },
        "required": [
@@ -667,14 +744,14 @@
         "guards",
         "heal",
         "mend",
-        "look"
+        "look",
+        "power"
        ],
        "additionalProperties": false
       }
      },
      "blockout": {
       "type": "array",
-      "minItems": 1,
       "items": {
        "type": "array",
        "minItems": 10,
@@ -798,11 +875,85 @@
        "type": "number"
       }
      }
+    },
+    "cars_gone": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "stacks_gone": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "entries": {
+     "type": "array",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "track": {
+     "type": "array",
+     "minItems": 2,
+     "items": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number"
+      }
+     }
     }
    },
    "required": [
     "stacks_moved",
-    "cars_moved"
+    "cars_moved",
+    "cars_gone",
+    "stacks_gone",
+    "entries",
+    "track"
+   ],
+   "additionalProperties": false
+  },
+  "power": {
+   "type": "object",
+   "properties": {
+    "tiers": {
+     "type": "array",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "generators": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "required": [
+    "tiers",
+    "generators"
    ],
    "additionalProperties": false
   }
@@ -815,7 +966,8 @@
   "factions",
   "buildings",
   "posts",
-  "yard"
+  "yard",
+  "power"
  ],
  "additionalProperties": false
 }

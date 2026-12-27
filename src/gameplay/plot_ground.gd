@@ -14,10 +14,12 @@ static func lay(body: StaticBody3D, plot: Dictionary, site: Dictionary, index: i
 			PlotBuild.part(body,[1,"box",x*(size.x-.12),.62,z*(size.z-.12),.13,.12,.13,0,"trim"],bare)
 	# The board stands at the front left, on the walk side.
 	var spot := Vector3(-size.x*.5+.75,0,size.z*.5+.25)
+	if plot.size=="wall":
+		spot = Vector3(-2.6,0,1.5)
 	PlotBuild.part(body,[1,"box",spot.x,0,spot.z,.1,1.35,.1,0,"wood"],bare)
 	PlotBuild.part(body,[1,"box",spot.x,1.0,spot.z+.06,.86,.56,.05,0,"main"],bare)
 	var words := Label3D.new()
-	words.text = "PLOT %d" % (index+1)
+	words.text = {"wall":"WALL","power":"POWER"}.get(plot.size,"PLOT %d" % PlotDesk.number(index))
 	words.font = HudArt.font()
 	words.font_size = 48
 	words.pixel_size = .0042
@@ -30,6 +32,10 @@ static func lay(body: StaticBody3D, plot: Dictionary, site: Dictionary, index: i
 	panel.shape.size = Vector3(.9,1.6,.2)
 	panel.position = spot+Vector3.UP*.8
 	body.add_child(panel)
+	if plot.size=="wall":
+		if not site.building:
+			PlotWall.found(body,plot)
+		return
 	if site.clear:
 		deck(body,size)
 	else:

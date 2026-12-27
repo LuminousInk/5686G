@@ -17,7 +17,10 @@ func _ready() -> void:
 	yard = get_parent()
 	game = yard.game
 	waves = game.data("enemies/roundhouse_waves").waves
-	lanes = game.data("zones/roundhouse_greybox").yard.lanes
+	lanes = game.data("zones/roundhouse_greybox").yard.lanes.duplicate(true)
+	# Raiders gather outside the ring, not in its gates.
+	for i in lanes.size():
+		lanes[i].entry = game.plots.plan.yard.entries[i]
 	# Separate walkable strips keep each assault in its freight aisle.
 	var mesh := NavigationMesh.new()
 	var vertices := PackedVector3Array()

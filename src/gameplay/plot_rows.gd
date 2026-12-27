@@ -3,8 +3,11 @@ extends RefCounted
 
 # Checks saved plots before anything live changes, and names their fields.
 static func valid(plots, rows) -> bool:
-	if not rows is Array or rows.size() not in [0,plots.sites.size()]:
+	if not rows is Array or rows.size()>plots.sites.size():
 		return false
+	# Saves from before the wall and powerhouse are shorter.
+	while rows and rows.size()<plots.sites.size():
+		rows.append([int(plots.plan.plots[rows.size()].size=="wall"),"",0,1])
 	var seen := []
 	for i in rows.size():
 		var row = rows[i]
@@ -21,7 +24,7 @@ static func valid(plots, rows) -> bool:
 			return false
 		var spec: Dictionary = plots.catalog[row.building]
 		for other in seen:
-			if (other.id==spec.id and spec.size=="large") or plots.plan.factions[spec.faction].rival==other.faction or plots.plan.factions[other.faction].rival==spec.faction:
+			if (other.id==spec.id and spec.size in ["large","major"]) or plots.plan.factions[spec.faction].rival==other.faction or plots.plan.factions[other.faction].rival==spec.faction:
 				return false
 		seen.append(spec)
 	return true

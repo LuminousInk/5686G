@@ -55,7 +55,7 @@ func toggle() -> void:
 func _process(_delta: float) -> void:
 	if visible:
 		var view := get_viewport_rect().size
-		camera.size = maxf(90,140*view.y/view.x)
+		camera.size = maxf(97,140*view.y/view.x)
 		queue_redraw()
 
 
@@ -84,6 +84,7 @@ func _draw() -> void:
 	var counts: Array = wave.counts()
 	var scale_m := view.y/camera.size
 	draw_rect(Rect2(Vector2.ZERO,view),Color(0.03,0.05,0.06,.17))
+	board.draw()
 	for i in wave.lanes.size():
 		var lane: Dictionary = wave.lanes[i]
 		var start := project(wave.ground(lane.entry))
@@ -124,11 +125,12 @@ func _draw() -> void:
 	for enemy in wave.attackers:
 		if is_instance_valid(enemy) and enemy.visible:
 			marker(project(enemy.position),ATTACK,5)
-	board.draw()
 	marker(project(game.player.position),PAPER,4)
 	caption(project(Vector3(65,0,33)),"DALLAS   →",PAPER,14)
 	caption(project(Vector3(-56,0,42)),"SAN ANTONIO   ↙",PAPER,14)
 	caption(Vector2(144,33),"TAP A PLOT TO BUILD" if Front.touch else "BRAZOS BONEYARD",AMBER,17)
+	var power = game.plots.power
+	caption(Vector2(view.x*.5,33),"POWER   %d used of %d" % [power.used(),power.supply],AMBER if power.dark.is_empty() else ATTACK,17)
 	if not Front.touch:
 		caption(Vector2(view.x-250,33),"1 - 9   Plot      B   Build by hand      V   Start wave      M   Return",PAPER)
 	caption(Vector2(92,view.y-32),"→   Approach",ATTACK)

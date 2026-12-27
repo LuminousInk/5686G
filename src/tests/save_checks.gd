@@ -49,7 +49,8 @@ static func run(game, check: Callable) -> void:
 	var shots: int = defense.shots
 	check.call(defense.start_wave() and defense.attackers[0].get_meta("enemy")=="raider","saved progress selects raiders")
 	check.call(not saves.save_game() and FileAccess.get_file_as_string(saves.slot)==text,"wave cannot overwrite checkpoint")
-	for i in 540:
+	# Raiders set out from beyond the parked train, so the walk is longer.
+	for i in 1000:
 		await game.get_tree().physics_frame
 		if not defense.active:
 			break
