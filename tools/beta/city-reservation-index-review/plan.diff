@@ -1,0 +1,36 @@
+--- a/src/world/cities/plan.gd
++++ b/src/world/cities/plan.gd
+@@ -15,6 +15,8 @@
+ const SLOTS := ["landmark.city_shell","landmark.city_ruin"]
+ var roads := []
+ var reserves := []
++const RESERVE_BIN := 256.0
++var _reserve_bins := {}
+ var profile
+ 
+ 
+@@ -26,11 +28,22 @@
+ 	for site in world.plan.sectors:
+ 		var radius: int = {"dealey":183,"cota":232,"wattz":210,"robco":146,"stockyards":119,
+ 			"river_walk":120,"mission":118,"fort_hood":139,"capitol":178,"carswell":105}.get(site.id,92)
+-		reserves.append(Vector3(site.xz[0],site.xz[1],radius))
++		var reserve := Vector3(site.xz[0],site.xz[1],radius)
++		reserves.append(reserve)
++		# Conservative tile coverage; the final circle test stays unchanged.
++		for x in range(floori((reserve.x-reserve.z-1.)/RESERVE_BIN),floori((reserve.x+reserve.z+1.)/RESERVE_BIN)+1):
++			for z in range(floori((reserve.y-reserve.z-1.)/RESERVE_BIN),floori((reserve.y+reserve.z+1.)/RESERVE_BIN)+1):
++				var key := Vector2i(x,z)
++				if not _reserve_bins.has(key):
++					_reserve_bins[key] = []
++				_reserve_bins[key].append(reserve)
+ 
+ 
+ func reserved(p: Vector2) -> bool:
+-	for site in reserves:
++	var candidates: Array = reserves
++	if is_finite(p.x) and is_finite(p.y) and maxf(absf(p.x),absf(p.y))<=100000.:
++		candidates = _reserve_bins.get(Vector2i((p/RESERVE_BIN).floor()),[])
++	for site in candidates:
+ 		if p.distance_squared_to(Vector2(site.x,site.y))<site.z*site.z:
+ 			return true
+ 	var local := p+Vector2(profile.depot.x,profile.depot.z)
