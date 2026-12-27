@@ -1,0 +1,74 @@
+name: Windows start check
+# Packs the code without any local art and starts it on real Windows. No artifact outlives the day.
+on:
+  push:
+    branches: [claude/windows-smoke]
+permissions:
+  contents: read
+jobs:
+  pack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          set -e
+          base=https://github.com/godotengine/godot/releases/download/4.6-stable
+          cd "$RUNNER_TEMP"
+          curl -fsSLO $base/Godot_v4.6-stable_linux.x86_64.zip
+          curl -fsSLO $base/Godot_v4.6-stable_export_templates.tpz
+          curl -fsSLO $base/SHA512-SUMS.txt
+          sha512sum --ignore-missing -c SHA512-SUMS.txt
+          unzip -q Godot_v4.6-stable_linux.x86_64.zip
+          mkdir -p ~/.local/share/godot/export_templates/4.6.stable
+          unzip -oqj Godot_v4.6-stable_export_templates.tpz 'templates/windows_*_x86_64.exe' templates/version.txt -d ~/.local/share/godot/export_templates/4.6.stable
+          curl -fsSL -o limbo.zip "https://github.com/limbonaut/limboai/releases/download/v1.7.1/limboai+v1.7.1.gdextension-4.6.zip"
+          curl -fsSL -o terrain.zip https://github.com/TokisanGames/Terrain3D/releases/download/v1.1.0-stable/Terrain3D_v1.1.0-stable.zip
+          echo "ceb1757103744454d87ef12884e9d30978ff6edda6b4f09ff8da4d88e11a814e  limbo.zip" | sha256sum -c
+          echo "51b78bc758f5759cbc8eaaab14e5cf4e8661717e265fdd760f5abf945f15b243  terrain.zip" | sha256sum -c
+          unzip -ojq limbo.zip '*windows*x86_64.dll' -d dll
+          unzip -ojq terrain.zip '*windows*x86_64.dll' -d dll
+      - name: Pack
+        run: CODE_ONLY=1 GODOT="$RUNNER_TEMP/Godot_v4.6-stable_linux.x86_64" bash tools/build_beta.sh "$RUNNER_TEMP/stage" "$RUNNER_TEMP/dll" windows 2>&1 | tail -40
+      - uses: actions/upload-artifact@v4
+        with:
+          name: code-only
+          path: ${{ runner.temp }}/stage/out/windows
+          retention-days: 1
+  start:
+    needs: pack
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: code-only
+      - name: Start without a window
+        shell: bash
+        run: |
+          timeout 120 ./LoneStarBeta.exe --headless --quit-after 200 > headless.log 2>&1; code=$?
+          cat headless.log; echo "exit $code"
+          test $code = 0 && ! grep -qE "SCRIPT ERROR|Can't open dynamic|Failed to load" headless.log
+      - name: Exit codes
+        if: always()
+        shell: pwsh
+        run: |
+          $p = Start-Process ./LoneStarBeta.exe -ArgumentList "--windowed --resolution 640x360" -PassThru -RedirectStandardOutput default.log -RedirectStandardError default.err.log
+          $h = $p.Handle
+          Start-Sleep 60
+          "running before close: $(-not $p.HasExited)  title: $($p.MainWindowTitle)"
+          $p.Refresh(); "close sent: $($p.CloseMainWindow())"
+          if (-not $p.WaitForExit(60000)) { $p.Kill(); "TIMEOUT"; exit 1 }
+          "exit 0x{0:X8}" -f $p.ExitCode
+          if ($p.ExitCode -ne 0) { exit 1 }
+          Get-Content default.log, default.err.log -Tail 15
+          Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Application Error'} -MaxEvents 4 -ErrorAction SilentlyContinue | Format-List Message
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-logs
+          path: |
+            *.log
+            shot*0003*.png
+          retention-days: 3
