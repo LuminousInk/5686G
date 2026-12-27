@@ -1,0 +1,64 @@
+--- a/src/actors/humanoid.gd
++++ b/src/actors/humanoid.gd
+@@ -41,6 +41,13 @@
+ 	return skeleton
+ 
+ 
++const BIG_GUY_PATH := "res://assets/characters/piacenti_big_guy_candidate.tscn"
++const BIG_GUY_MOTIONS := {
++	"idle": &"idle", "walk": &"walk", "run": &"runnin", "aim": &"idle",
++	"attack": &"right arm hit", "hit": &"take hit front", "death": &"die",
++}
++
++
+ const MOTIONS := {
+ 	"idle": ["idle", "standing_idle"],
+ 	"walk": ["walk", "walking", "giant_run", "idle"],
+@@ -69,6 +76,13 @@
+ 	if mapped.has(action):
+ 		return mapped[action]
+ 	var selected := StringName()
++	if root.has_meta("big_guy_motion"):
++		var exact: StringName = BIG_GUY_MOTIONS.get(action,StringName())
++		if animator.has_animation(exact):
++			selected = exact
++		mapped[action] = selected
++		root.set_meta("motion_clips",mapped)
++		return selected
+ 	for alias in MOTIONS.get(action,[]):
+ 		var matches: Array[StringName] = []
+ 		for clip in animator.get_animation_list():
+@@ -106,7 +120,8 @@
+ 	else:
+ 		# Only exact source-authored verified in-place cycle names; no loop of hit/punch/death.
+ 		var label := String(clip).get_file().to_lower().replace("-","_").replace(" ","_")
+-		if label in ["idle","giant_run","walk","run"] and action in ["idle","walk","run","aim"]:
++		var known_loop: bool = label in ["idle","giant_run","walk","run"] or (root.has_meta("big_guy_motion") and label=="runnin")
++		if known_loop and action in ["idle","walk","run","aim"]:
+ 			animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+ 		if animator.current_animation!=clip or not animator.is_playing():
+ 			animator.play(clip,.16,1.0)
+@@ -136,6 +151,23 @@
+ 	visual.rotation.y = PI
+ 	visual.set_meta("profile",SkeletonProfileHumanoid.new())
+ 	var model := Visuals.mount(visual,spec if path.is_empty() else {"mesh_path":path})
++	if path == BIG_GUY_PATH:
++		var valid := false
++		if model and spec.archetype == "ghoul" and model.get_meta("big_guy_motion_contract",0)==1:
++			var candidates := model.find_children("*","AnimationPlayer",true,false)
++			if candidates.size()==1:
++				var candidate: AnimationPlayer = candidates[0]
++				valid = true
++				for action in BIG_GUY_MOTIONS:
++					var clip: StringName = BIG_GUY_MOTIONS[action]
++					if not candidate.has_animation(clip) or (action in ["attack","hit","death"] and candidate.get_animation(clip).loop_mode != Animation.LOOP_NONE):
++						valid = false
++		if valid:
++			body.set_meta("big_guy_motion",true)
++		else:
++			if model:
++				model.free()
++			model = Visuals.mount(visual,spec)
+ 	if not model:
+ 		if spec.archetype=="bot":
+ 			var mesh := MeshInstance3D.new()

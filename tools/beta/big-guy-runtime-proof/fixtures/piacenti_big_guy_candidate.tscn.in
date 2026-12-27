@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="PackedScene" path="res://assets/characters/piacenti/Piacenti-Big-Guy-Source.glb" id="1"]
+[node name="LicensedBigGuyCandidate" type="Node3D"]
+metadata/big_guy_motion_contract = 1
+[node name="SourceModel" parent="." instance=ExtResource("1")]
+position = Vector3(0,0.0665,0)
+scale = Vector3(0.5,0.5,0.5)
