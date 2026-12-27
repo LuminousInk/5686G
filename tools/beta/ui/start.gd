@@ -79,10 +79,11 @@ func _input(event):
 		return
 	if mail.mail_open:
 		get_viewport().set_input_as_handled()
-		if key in [KEY_LEFT,KEY_RIGHT]:
-			mail.ledger.show_file(mail.ledger.page+(-1 if key==KEY_LEFT else 1))
+		var command: int = mail.ledger.command(event)
+		if command in [-1,1]:
+			mail.ledger.show_file(mail.ledger.page+command)
 			tick.play()
-		elif key in [KEY_ESCAPE,KEY_E,KEY_ENTER,KEY_F3]:
+		elif command==2:
 			mail.close_mail()
 		return
 	if not game or game.modal or game.overview.visible or game.corridor.atlas.visible or game.car.bay.screen or game.pad.tab>=0 or game.armory.active or LimboConsole.is_open():

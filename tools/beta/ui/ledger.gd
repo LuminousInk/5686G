@@ -9,6 +9,10 @@ const STATIONS := ["MISSION SAN JOSÉ","RIVER WALK","NEW AUSTIN","FORT WORTH","D
 var mail
 var page := 0
 var receipt := ""
+# Shared design-space rectangles for drawing and pointer hits.
+const NAV := [Rect2(264,603,242,96),Rect2(519,603,242,96),Rect2(774,603,242,96)]
+var pointer := -3
+var pressed_command := 0
 
 
 func _ready():
@@ -20,6 +24,8 @@ func _ready():
 func show_file(index:int, payment:=""):
 	page=posmod(index,STATIONS.size())
 	receipt=payment
+	pointer=-3
+	pressed_command=0
 	mail.game.player.set_paused(true)
 	mail.game.modal=" "
 	mail.mail_open=true
@@ -58,4 +64,63 @@ func _draw():
 	if note.is_empty():
 		note="All thirteen accounted for" if mail.count()==5 else "Brazos Boneyard   /   Dead letter office"
 	label(548,557,note,18)
-	label(350,648,"←   PREVIOUS          →   NEXT          F3   JOURNAL          ESC   CLOSE",17,PAPER)
+	for i in NAV.size():
+		var rect: Rect2 = NAV[i]
+		draw_rect(rect,Color("222c2ae6"))
+		draw_rect(rect,PAPER,false,2)
+		var copy: String = ["←  PREVIOUS","NEXT  →","ESC/F3  CLOSE"][i]
+		var width := HEAVY.get_string_size(copy,HORIZONTAL_ALIGNMENT_LEFT,-1,24).x
+		label(rect.get_center().x-width*.5,rect.get_center().y+8,copy,24,PAPER)
+
+
+# Input on release, so a synthesized release cannot also trigger gameplay.
+# Ignore Godot's emulated mouse/touch twins; accept physical mouse and touch.
+func command(event: InputEvent) -> int:
+	if event is InputEventKey:
+		if event.pressed and not event.echo:
+			if event.keycode in [KEY_LEFT,KEY_RIGHT]:
+				return -1 if event.keycode==KEY_LEFT else 1
+			if event.keycode in [KEY_ESCAPE,KEY_E,KEY_ENTER,KEY_F3]:
+				return 2
+		return 0
+	if event.device==InputEvent.DEVICE_ID_EMULATION:
+		return 0
+	var id := -3
+	var point := Vector2.ZERO
+	var down := false
+	var canceled := false
+	if event is InputEventScreenTouch:
+		id=event.index
+		point=event.position
+		down=event.pressed
+		canceled=event.canceled
+	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+		id=-2
+		point=event.position
+		down=event.pressed
+	else:
+		return 0
+	var hit := hit_command(point)
+	if down and not canceled:
+		if pointer==-3 and hit!=0:
+			pointer=id
+			pressed_command=hit
+		return 0
+	if pointer!=id:
+		return 0
+	var result := pressed_command if hit==pressed_command and not canceled else 0
+	pointer=-3
+	pressed_command=0
+	return result
+
+
+func hit_command(viewport_point: Vector2) -> int:
+	var k := minf(size.x/1280,size.y/720)
+	if k<=0:
+		return 0
+	var point := get_global_transform_with_canvas().affine_inverse()*viewport_point
+	point=(point-(size-Vector2(1280,720)*k)*.5)/k
+	for i in NAV.size():
+		if NAV[i].has_point(point):
+			return [-1,1,2][i]
+	return 0
