@@ -1,0 +1,637 @@
+{
+  "plan": {
+    "scope": "One coherent isolated repair/receiving stage composition, not an owner scene edit. Existing six source models only, no shell/ground geometry generation, no gameplay or original Fallout claims. User visual debug work.",
+    "receipt": {
+      "engine": "Godot 4.6.stable.official.89cea1439",
+      "commit": "b7a602212ce04e16b85d8fd4ca35dcbc5ea4df7e",
+      "file": "docs/debug-source-kit/native-debug-report.json",
+      "blob": "88c65f5d0f4ae9133c3f64aa8748a68e74969f94",
+      "loaded": 61
+    },
+    "owner_context": {
+      "head": "6ea819b7fe0e7c0cfcb3e39a3355df9a354267c0",
+      "file": "content/zones/boneyard.json",
+      "blob": "609bfc455c662230c3117a727f6114974b9dfe1b",
+      "owner_bay_id": "vehicle_bay_02",
+      "owner_bay_pose": [
+        -72,
+        0,
+        -86
+      ],
+      "owner_bay_fallback_xyz_m": [
+        30,
+        9,
+        24
+      ],
+      "owner_bay_collision": "static_box",
+      "owner_workshop_id": "workshop_04",
+      "workshop_pose": [
+        7,
+        0,
+        16
+      ],
+      "workshop_fallback_xyz_m": [
+        1.4,
+        0.8,
+        0.75
+      ],
+      "owner_generator_id": "generator_06",
+      "owner_generator_pose": [
+        -15,
+        0,
+        -21
+      ],
+      "owner_generator_fallback_xyz_m": [
+        0.7,
+        1.3,
+        0.6
+      ],
+      "actual_owner_spawn": [
+        27,
+        0.8,
+        35
+      ],
+      "interpretation": "Existing game depot has distinct vehicle-bay/workshop/generator roles. The bay is a solid proxy box, NOT proven navigable interior. Therefore the 30\u00d724 envelope is only a borrowed isolated flat display scale, not existing world floor or coordinate mapping. Do not place at the actual owner bay or change collision."
+    },
+    "isolated_envelope": {
+      "x": [
+        -15,
+        15
+      ],
+      "y": [
+        0,
+        9
+      ],
+      "z": [
+        -12,
+        12
+      ],
+      "clear_access_strip": {
+        "x": [
+          -2.5,
+          2.5
+        ],
+        "z": [
+          -12,
+          12
+        ],
+        "width_m": 5
+      },
+      "note": "Abstract placement constraints only, no new floor/road/walls. Source units retained, actual instance preflight required."
+    },
+    "placements": [
+      {
+        "id": "covered_car",
+        "name": "Covered Car",
+        "source_native_sha256": "80b210b08673833a8085812b9ee71286213b2af92654886e5a1a368977265aa7",
+        "source_bounds_xyz_m": [
+          1.78896296024323,
+          1.41111302375793,
+          4.38025426864624
+        ],
+        "base_aabb_center_xyz_m": [
+          -7,
+          0,
+          -1
+        ],
+        "yaw_y_deg": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "predicted_aabb_min_xyz_m": [
+          -7.894481480121615,
+          0,
+          -3.19012713432312
+        ],
+        "predicted_aabb_max_xyz_m": [
+          -6.105518519878385,
+          1.41111302375793,
+          1.1901271343231201
+        ],
+        "clear_lane_edge_m": 3.605518519878385,
+        "source_native_triangles": 12592,
+        "material_surfaces": 5,
+        "max_texture_px": 1024
+      },
+      {
+        "id": "tool_cart",
+        "name": "Tool Cart",
+        "source_native_sha256": "ba4290f62b37dc08d4f99da2b3c78d8cb584bd229e8805ce586ed3f3b5303759",
+        "source_bounds_xyz_m": [
+          1.27342534065247,
+          0.964644730091095,
+          0.753630638122559
+        ],
+        "base_aabb_center_xyz_m": [
+          -10,
+          0,
+          -1
+        ],
+        "yaw_y_deg": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "predicted_aabb_min_xyz_m": [
+          -10.636712670326235,
+          0,
+          -1.3768153190612795
+        ],
+        "predicted_aabb_max_xyz_m": [
+          -9.363287329673765,
+          0.964644730091095,
+          -0.6231846809387205
+        ],
+        "clear_lane_edge_m": 6.863287329673765,
+        "source_native_triangles": 29394,
+        "material_surfaces": 1,
+        "max_texture_px": 1024
+      },
+      {
+        "id": "portable_generator",
+        "name": "Portable Generator",
+        "source_native_sha256": "d5afe27834f824dfe753391713c45be03479e8100831f320796030531f61b848",
+        "source_bounds_xyz_m": [
+          0.81834077835083,
+          0.576923251152039,
+          0.564000010490417
+        ],
+        "base_aabb_center_xyz_m": [
+          -10,
+          0,
+          -6
+        ],
+        "yaw_y_deg": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "predicted_aabb_min_xyz_m": [
+          -10.409170389175415,
+          0,
+          -6.282000005245209
+        ],
+        "predicted_aabb_max_xyz_m": [
+          -9.590829610824585,
+          0.576923251152039,
+          -5.717999994754791
+        ],
+        "clear_lane_edge_m": 7.090829610824585,
+        "source_native_triangles": 26419,
+        "material_surfaces": 5,
+        "max_texture_px": 1024
+      },
+      {
+        "id": "metal_office_desk",
+        "name": "Metal Office Desk",
+        "source_native_sha256": "f07032a5ee89aacceebf10fd9fa192c22775ae81861cfb0bdb1594497179373c",
+        "source_bounds_xyz_m": [
+          2.00000047683716,
+          0.787500023841858,
+          0.947213530540466
+        ],
+        "base_aabb_center_xyz_m": [
+          8,
+          0,
+          2
+        ],
+        "yaw_y_deg": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "predicted_aabb_min_xyz_m": [
+          6.99999976158142,
+          0,
+          1.526393234729767
+        ],
+        "predicted_aabb_max_xyz_m": [
+          9.000000238418579,
+          0.787500023841858,
+          2.473606765270233
+        ],
+        "clear_lane_edge_m": 4.49999976158142,
+        "source_native_triangles": 6898,
+        "material_surfaces": 9,
+        "max_texture_px": 1024
+      },
+      {
+        "id": "worn_metal_rack",
+        "name": "Worn Metal Rack",
+        "source_native_sha256": "e757448bd448460ecb6c7218e7857c8d071f271e3cdc2bd013ca63d824c0c308",
+        "source_bounds_xyz_m": [
+          0.915416657924652,
+          1.89999997615814,
+          0.600000023841858
+        ],
+        "base_aabb_center_xyz_m": [
+          11,
+          0,
+          2
+        ],
+        "yaw_y_deg": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "predicted_aabb_min_xyz_m": [
+          10.542291671037674,
+          0,
+          1.699999988079071
+        ],
+        "predicted_aabb_max_xyz_m": [
+          11.457708328962326,
+          1.89999997615814,
+          2.300000011920929
+        ],
+        "clear_lane_edge_m": 8.042291671037674,
+        "source_native_triangles": 6372,
+        "material_surfaces": 1,
+        "max_texture_px": 1024
+      },
+      {
+        "id": "hand_truck",
+        "name": "Hand Truck",
+        "source_native_sha256": "303029ba829f2975ebed80f6f36e38d57cec87379e7214fcfb7d8e6e921c8e58",
+        "source_bounds_xyz_m": [
+          0.593252897262573,
+          1.40251278877258,
+          0.692527115345001
+        ],
+        "base_aabb_center_xyz_m": [
+          10,
+          0,
+          -2
+        ],
+        "yaw_y_deg": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "predicted_aabb_min_xyz_m": [
+          9.703373551368713,
+          0,
+          -2.3462635576725006
+        ],
+        "predicted_aabb_max_xyz_m": [
+          10.296626448631287,
+          1.40251278877258,
+          -1.6537364423274994
+        ],
+        "clear_lane_edge_m": 7.203373551368713,
+        "source_native_triangles": 13220,
+        "material_surfaces": 1,
+        "max_texture_px": 1024
+      }
+    ],
+    "pairwise_clearance": [
+      {
+        "a": "covered_car",
+        "b": "tool_cart",
+        "gap_m": 1.46880584955215
+      },
+      {
+        "a": "covered_car",
+        "b": "portable_generator",
+        "gap_m": 3.0442960071330876
+      },
+      {
+        "a": "covered_car",
+        "b": "metal_office_desk",
+        "gap_m": 13.109831589916013
+      },
+      {
+        "a": "covered_car",
+        "b": "worn_metal_rack",
+        "gap_m": 16.655616304411126
+      },
+      {
+        "a": "covered_car",
+        "b": "hand_truck",
+        "gap_m": 15.808892071247097
+      },
+      {
+        "a": "tool_cart",
+        "b": "portable_generator",
+        "gap_m": 4.341184675693512
+      },
+      {
+        "a": "tool_cart",
+        "b": "metal_office_desk",
+        "gap_m": 16.50387377697637
+      },
+      {
+        "a": "tool_cart",
+        "b": "worn_metal_rack",
+        "gap_m": 20.040690166756324
+      },
+      {
+        "a": "tool_cart",
+        "b": "hand_truck",
+        "gap_m": 19.068671753983985
+      },
+      {
+        "a": "portable_generator",
+        "b": "metal_office_desk",
+        "gap_m": 18.103503874324762
+      },
+      {
+        "a": "portable_generator",
+        "b": "worn_metal_rack",
+        "gap_m": 21.456218126582748
+      },
+      {
+        "a": "portable_generator",
+        "b": "hand_truck",
+        "gap_m": 19.5865995585027
+      },
+      {
+        "a": "metal_office_desk",
+        "b": "worn_metal_rack",
+        "gap_m": 1.5422914326190948
+      },
+      {
+        "a": "metal_office_desk",
+        "b": "hand_truck",
+        "gap_m": 3.256986149843257
+      },
+      {
+        "a": "worn_metal_rack",
+        "b": "hand_truck",
+        "gap_m": 3.362722029269768
+      }
+    ],
+    "min_pair_clearance_m": 1.46880584955215,
+    "min_clear_strip_gap_m": 3.605518519878385,
+    "combined_bounds_xyz_m": [
+      [
+        -10.636712670326235,
+        11.457708328962326
+      ],
+      [
+        0,
+        1.89999997615814
+      ],
+      [
+        -6.282000005245209,
+        2.473606765270233
+      ]
+    ],
+    "combined_dimensions_xyz_m": [
+      22.09442099928856,
+      1.89999997615814,
+      8.755606770515442
+    ],
+    "total_native_receipt_triangles": 94895,
+    "total_native_receipt_material_surfaces": 22,
+    "max_bound_texture_px": 1024,
+    "scene_art": "Left covered vehicle + worn tool cart + inert generator, right metal desk/admin bench + worn parts rack + hand truck. Clear service aisle centered. No overstuffed room, no new clutter or fabricated authentic Fallout model. Use existing editor/debug flat ground/light only. Generator is dormant prop, no simulated electrical equipment. Roles and clearances not gameplay guarantees.",
+    "optional_view": {
+      "position": [
+        0,
+        10,
+        -20
+      ],
+      "look_at": [
+        0,
+        0,
+        -1
+      ],
+      "purpose": "One oblique wide debug view; no camera created/render launched."
+    },
+    "acceptance": "Instantiate 1 each of exact existing source assets; center actual rotated/unrotated visual AABB x/z at listed position and bottom at y0 using translation only, preserve source scale and meshes. Recompute all 15 actual footprint pair gaps and 2m visual buffer beyond clear lane, ground alignment, image readability. No collision modification or live gameplay claims. Hold if any material/pose/source hash or geometry mismatch.",
+    "limitations": "Actual native model bounds already measured; scene composition and clearance mathematical only, no local model re-fetch, new geometry, shell, generation, render or owner edits."
+  },
+  "native": {
+    "assets": [
+      {
+        "blend_shapes": 0,
+        "bound_texture_slots": 20,
+        "bounds_xyz_m": [
+          1.78896296024323,
+          1.41111302375793,
+          4.38025426864624
+        ],
+        "display_scale": 1.0,
+        "id": "covered_car",
+        "material_surfaces": 5,
+        "max_texture_px": 1024,
+        "mesh_instances": 5,
+        "name": "Covered Car",
+        "placed_max_xyz_m": [
+          -6.10551881790161,
+          1.41111302375793,
+          1.19012713432312
+        ],
+        "placed_min_xyz_m": [
+          -7.89448165893555,
+          0.0,
+          -3.19012713432312
+        ],
+        "sha256": "80b210b08673833a8085812b9ee71286213b2af92654886e5a1a368977265aa7",
+        "skeleton_bones": 0,
+        "skinned_meshes": 0,
+        "source_bounds_xyz_m": [
+          1.78896296024323,
+          1.41111302375793,
+          4.38025426864624
+        ],
+        "status": "NATIVE_MESH_LOADED",
+        "triangle_count": 12592
+      },
+      {
+        "blend_shapes": 0,
+        "bound_texture_slots": 4,
+        "bounds_xyz_m": [
+          1.27342534065247,
+          0.964644730091095,
+          0.753630638122559
+        ],
+        "display_scale": 1.0,
+        "id": "tool_cart",
+        "material_surfaces": 1,
+        "max_texture_px": 1024,
+        "mesh_instances": 1,
+        "name": "Tool Cart",
+        "placed_max_xyz_m": [
+          -9.3632869720459,
+          0.964644730091095,
+          -0.623184680938721
+        ],
+        "placed_min_xyz_m": [
+          -10.6367130279541,
+          0.0,
+          -1.37681531906128
+        ],
+        "sha256": "ba4290f62b37dc08d4f99da2b3c78d8cb584bd229e8805ce586ed3f3b5303759",
+        "skeleton_bones": 0,
+        "skinned_meshes": 0,
+        "source_bounds_xyz_m": [
+          1.27342534065247,
+          0.964644730091095,
+          0.753630638122559
+        ],
+        "status": "NATIVE_MESH_LOADED",
+        "triangle_count": 29394
+      },
+      {
+        "blend_shapes": 0,
+        "bound_texture_slots": 20,
+        "bounds_xyz_m": [
+          0.81834077835083,
+          0.576923251152039,
+          0.564000010490417
+        ],
+        "display_scale": 1.0,
+        "id": "portable_generator",
+        "material_surfaces": 5,
+        "max_texture_px": 1024,
+        "mesh_instances": 4,
+        "name": "Portable Generator",
+        "placed_max_xyz_m": [
+          -9.59082984924316,
+          0.576923251152039,
+          -5.71799993515015
+        ],
+        "placed_min_xyz_m": [
+          -10.4091701507568,
+          0.0,
+          -6.28200006484985
+        ],
+        "sha256": "d5afe27834f824dfe753391713c45be03479e8100831f320796030531f61b848",
+        "skeleton_bones": 0,
+        "skinned_meshes": 0,
+        "source_bounds_xyz_m": [
+          0.81834077835083,
+          0.576923251152039,
+          0.564000010490417
+        ],
+        "status": "NATIVE_MESH_LOADED",
+        "triangle_count": 26419
+      },
+      {
+        "blend_shapes": 0,
+        "bound_texture_slots": 36,
+        "bounds_xyz_m": [
+          2.00000047683716,
+          0.787500023841858,
+          0.947213530540466
+        ],
+        "display_scale": 1.0,
+        "id": "metal_office_desk",
+        "material_surfaces": 9,
+        "max_texture_px": 1024,
+        "mesh_instances": 9,
+        "name": "Metal Office Desk",
+        "placed_max_xyz_m": [
+          9.00000095367432,
+          0.787500023841858,
+          2.47360682487488
+        ],
+        "placed_min_xyz_m": [
+          7.0,
+          0.0,
+          1.52639329433441
+        ],
+        "sha256": "f07032a5ee89aacceebf10fd9fa192c22775ae81861cfb0bdb1594497179373c",
+        "skeleton_bones": 0,
+        "skinned_meshes": 0,
+        "source_bounds_xyz_m": [
+          2.00000047683716,
+          0.787500023841858,
+          0.947213530540466
+        ],
+        "status": "NATIVE_MESH_LOADED",
+        "triangle_count": 6898
+      },
+      {
+        "blend_shapes": 0,
+        "bound_texture_slots": 4,
+        "bounds_xyz_m": [
+          0.915416657924652,
+          1.89999997615814,
+          0.600000023841858
+        ],
+        "display_scale": 1.0,
+        "id": "worn_metal_rack",
+        "material_surfaces": 1,
+        "max_texture_px": 1024,
+        "mesh_instances": 1,
+        "name": "Worn Metal Rack",
+        "placed_max_xyz_m": [
+          11.4577083587646,
+          1.89999997615814,
+          2.29999995231628
+        ],
+        "placed_min_xyz_m": [
+          10.5422916412354,
+          0.0,
+          1.70000004768372
+        ],
+        "sha256": "e757448bd448460ecb6c7218e7857c8d071f271e3cdc2bd013ca63d824c0c308",
+        "skeleton_bones": 0,
+        "skinned_meshes": 0,
+        "source_bounds_xyz_m": [
+          0.915416657924652,
+          1.89999997615814,
+          0.600000023841858
+        ],
+        "status": "NATIVE_MESH_LOADED",
+        "triangle_count": 6372
+      },
+      {
+        "blend_shapes": 0,
+        "bound_texture_slots": 4,
+        "bounds_xyz_m": [
+          0.593252897262573,
+          1.40251278877258,
+          0.692527115345001
+        ],
+        "display_scale": 1.0,
+        "id": "hand_truck",
+        "material_surfaces": 1,
+        "max_texture_px": 1024,
+        "mesh_instances": 1,
+        "name": "Hand Truck",
+        "placed_max_xyz_m": [
+          10.2966260910034,
+          1.40251278877258,
+          -1.65373635292053
+        ],
+        "placed_min_xyz_m": [
+          9.70337390899658,
+          0.0,
+          -2.34626340866089
+        ],
+        "sha256": "303029ba829f2975ebed80f6f36e38d57cec87379e7214fcfb7d8e6e921c8e58",
+        "skeleton_bones": 0,
+        "skinned_meshes": 0,
+        "source_bounds_xyz_m": [
+          0.593252897262573,
+          1.40251278877258,
+          0.692527115345001
+        ],
+        "status": "NATIVE_MESH_LOADED",
+        "triangle_count": 13220
+      }
+    ],
+    "expected": 6,
+    "held": [],
+    "loaded": 6
+  },
+  "command": "Godot 4.6.stable.official.89cea1439 --headless --path <isolated-project> -- --verify",
+  "native_log_sha256": "9e80f57b1f19b2d9da6f4607d59e8108491640de5b4f7b97f011b78393d6da07",
+  "max_bounds_prediction_error_m": 7.152557408574012e-07,
+  "min_clear_strip_gap_actual_m": 3.6055188179016104,
+  "min_pairwise_gap_actual_m": 1.4688053131103498,
+  "triangles": 94895,
+  "surfaces": 22,
+  "result": "PASS isolated placement only, no main-world placement/gameplay/collision"
+}
