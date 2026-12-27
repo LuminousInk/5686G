@@ -14,6 +14,8 @@ python3 fetch_rocketbox.py  # optional two existing MIT humanoids
 (cd tevy && npm ci --ignore-scripts --no-audit --no-fund)
 python3 fetch_tevy.py --ktx /path/to/KTX-Software-4.4.2/bin/ktx
 godot --headless --path . -- --verify
+# Explicit partial intake (manual sources still held; report includes held count):
+# godot --headless --path . -- --verify --allow-held
 godot --path .
 ```
 Use Left/Right to inspect models, Q/E orbit, W/S zoom. Source units preserved, centered and grounded for inspection only. The native report is saved at `user://native_debug_report.json`; actual model candidate visual approval and production optimization remain separate. The requested **Old oil tank by Mouad Hsaine** is B+ visual tier, CC BY 4.0; it has now been downloaded through authorized Sketchfab sign-in and verified in Godot 4.6. Manual optional intake below. Do not use a substitute. Owner-provided private models are intentionally excluded from this shared source kit. No main repo changes.
