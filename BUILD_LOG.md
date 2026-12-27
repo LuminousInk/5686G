@@ -84,3 +84,8 @@
 - 4193087. Fitted an 18-joint suit, webbing, packs and sidearms to ambush actors. Added a porter, locker, bunk and field crates.
 - Import and boot passed. Three live actors mapped all 18 joints from both ZIP and pack. Reviewed the opening scene in Godot.
 - Kept the lighting reference for fallback and preserved loot and save IDs. Existing shutdown warnings remain.
+
+## Salvage mounts and model numbers
+- d4af4d8. Seven live roof options track targets from the car with moving weathering and matching guide numbers.
+- Headless import and boot exited 0. Checked fitted car, gun, pod and salvage variants in the native yard.
+- Built-in gunner stays available without the private models.
