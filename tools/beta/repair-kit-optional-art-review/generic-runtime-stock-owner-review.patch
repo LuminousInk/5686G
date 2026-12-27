@@ -1,0 +1,16 @@
+--- a/src/gameplay/field_pad.gd
++++ b/src/gameplay/field_pad.gd
+@@ -25,7 +25,12 @@
+ 		shape.shape = box
+ 		shape.position.y = .23
+ 		body.add_child(shape)
+-		if not Visuals.mount(body,spec):
++		var art: Node3D = null
++		if row.id=="toolbox":
++			art = Visuals.mount(body,{"mesh_path":"res://archive/prop/repair_kit_source.tscn"})
++		if art==null:
++			art = Visuals.mount(body,spec)
++		if art==null:
+ 			for y in [.2,.43]:
+ 				var part := MeshInstance3D.new()
+ 				var mesh := BoxMesh.new()

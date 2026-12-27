@@ -1,0 +1,6 @@
+{
+  "status": "HISTORICAL_SUPERSEDED_NOT_FOR_APPLICATION",
+  "scope": "Earlier generic guard and offline audit",
+  "previous_commit": "62c959fb85183123065959caf4f3dd15ef8979f5",
+  "current_receipt": "claude-minimal-review-r002.json"
+}
