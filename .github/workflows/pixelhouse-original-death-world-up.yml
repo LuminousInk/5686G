@@ -40,12 +40,20 @@ jobs:
           cat "$pack"/trajectory/*.txt > "$stage/source-motion-trajectory.log"
           echo "a5cbdd432e4b84b140d03f7879b3dd13244a83207afb3ca6b37b6cde4f8f4b28  $stage/source-motion-trajectory.log" | sha256sum -c -
           python "$pack/fetch_source.py" "$stage/project"
-          cp "$pack"/{project.godot,dead_fixed_world_up.gd} "$stage/project/"
+          cp "$pack"/{project.godot,dead_fixed_world_up.gd,dead-cache-semantic.gd} "$stage/project/"
           export XDG_CONFIG_HOME="$stage/xdg/config" XDG_DATA_HOME="$stage/xdg/data" XDG_CACHE_HOME="$stage/xdg/cache"
           mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
           godot --headless --path "$stage/project" --import 2>&1 | tee "$stage/import.log"
           ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$stage/import.log"
           godot --headless --path "$stage/project" --check-only --script res://dead_fixed_world_up.gd
+          echo "4daeaebd0470a8d6325e01ff6214aee3dd7222b2820b540d94f8e6249efc1507  $pack/dead-cache-semantic-local-reference.json" | sha256sum -c -
+          godot --headless --path "$stage/project" --script res://dead-cache-semantic.gd -- verify "$pack/dead-cache-semantic-local-reference.json" 4daeaebd0470a8d6325e01ff6214aee3dd7222b2820b540d94f8e6249efc1507 2>&1 | tee "$stage/semantic.log"
+          python - "$stage" <<'PY'
+          import pathlib,json,sys
+          p=pathlib.Path(sys.argv[1]); l=next(x for x in (p/"semantic.log").read_text().splitlines() if x.startswith("PIXELHOUSE_DEAD_SEMANTIC_RECEIPT ")); s=l.split(" ",1)[1]; j=json.loads(s)
+          assert j["status"]=="HOSTED_DECODED_SEMANTIC_EXACT" and j["differences"]==[] and j["local_reference_sha256"]=="4daeaebd0470a8d6325e01ff6214aee3dd7222b2820b540d94f8e6249efc1507"
+          (p/"actual-semantic.json").write_text(s)
+          PY
       - name: Actual native original death frame capture
         env:
           LP_NUM_THREADS: '4'
@@ -56,7 +64,7 @@ jobs:
           export XDG_CONFIG_HOME="$stage/xdg/config" XDG_DATA_HOME="$stage/xdg/data" XDG_CACHE_HOME="$stage/xdg/cache"
           export VK_DRIVER_FILES="$(find /usr/share/vulkan/icd.d -name '*lvp*json' -print -quit)"
           test -n "$VK_DRIVER_FILES"
-          timeout 300s xvfb-run -a -s '-screen 0 640x480x24' godot --path "$stage/project" --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --resolution 640x480 --script res://dead_fixed_world_up.gd -- "$stage/zombie.zip" "$stage/frames" "$pack/prior-upright-graphical-receipt.json" "$stage/source-motion-trajectory.log" 2>&1 | tee "$stage/native.log"
+          timeout 300s xvfb-run -a -s '-screen 0 640x480x24' godot --path "$stage/project" --rendering-method mobile --rendering-driver vulkan --audio-driver Dummy --resolution 640x480 --script res://dead_fixed_world_up.gd -- "$stage/zombie.zip" "$stage/frames" "$pack/prior-upright-graphical-receipt.json" "${stage}/source-motion-trajectory.log" "$stage/actual-semantic.json" "$(sha256sum "$stage/actual-semantic.json" | cut -d" " -f1)" 2>&1 | tee "$stage/native.log"
           grep -q '^PIXELHOUSE_WORLD_UP_DEAD_CAPTURE_PASS' "$stage/native.log"
           ! grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$stage/native.log"
           python "$pack/finish.py" "$stage/frames" "$GITHUB_WORKSPACE/pixelhouse-death-receipt"

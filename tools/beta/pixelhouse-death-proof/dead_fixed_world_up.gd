@@ -30,7 +30,7 @@ func pose_at(p:AnimationPlayer,s:Skeleton3D,t:float):
  s.force_update_all_bone_transforms()
 func run():
  var args=OS.get_cmdline_user_args()
- if args.size()!=4:fail("ZIP, new output, prior R003 receipt, trajectory log required");return
+ if args.size()!=6:fail("ZIP, new output, prior R003 receipt, trajectory log, verified semantic receipt and SHA required");return
  if FileAccess.get_sha256(args[0])!=ZIP or FileAccess.get_sha256(args[2])!=PRIOR or FileAccess.get_sha256(args[3])!=TRAJ:
   fail("exact source/prior/trajectory pins");return
  var output=args[1]
@@ -38,8 +38,23 @@ func run():
   fail("new output only");return
  if RenderingServer.get_current_rendering_method()!="mobile" or DisplayServer.get_name()=="headless":
   fail("actual graphical Mobile required");return
- if FileAccess.get_sha256("res://assets/dead.fbx")!=FBX or FileAccess.get_sha256("res://.godot/imported/dead.fbx-126d4cb1b3db6c96410c70ecf4bf6a33.scn")!=CACHE or FileAccess.get_sha256("res://assets/difusse.jpg")!=DIFF:
-  fail("exact source FBX/native cache/diffuse");return
+ var raw_fbx_sha=FileAccess.get_sha256("res://assets/dead.fbx")
+ var diffuse_sha=FileAccess.get_sha256("res://assets/difusse.jpg")
+ if raw_fbx_sha!=FBX or diffuse_sha!=DIFF:
+  fail("exact raw FBX/diffuse");return
+ if FileAccess.get_sha256(args[4])!=args[5]:
+  fail("exact actual native semantic receipt SHA");return
+ var sem=JSON.parse_string(FileAccess.get_file_as_string(args[4]))
+ if not sem is Dictionary or sem.get("status")!="HOSTED_DECODED_SEMANTIC_EXACT" or sem.get("raw_source_sha256")!=FBX or sem.get("raw_diffuse_sha256")!=DIFF or sem.get("local_reference_sha256","").length()!=64 or not sem.get("differences",[]).is_empty():
+  fail("verified local-reference semantic equivalence required");return
+ var imp=ConfigFile.new()
+ if imp.load("res://assets/dead.fbx.import")!=OK or imp.get_value("deps","source_file","")!="res://assets/dead.fbx":
+  fail("current native source remap");return
+ var imported_path=String(imp.get_value("remap","path",""))
+ var actual_cache_sha=FileAccess.get_sha256(imported_path)
+ print("PIXELHOUSE_DEAD_CURRENT_CACHE "+JSON.stringify({"raw_fbx_sha256":raw_fbx_sha,"raw_diffuse_sha256":diffuse_sha,"current_cache_path":imported_path,"current_cache_sha256":actual_cache_sha,"local_cache_sha256":CACHE,"verified_semantic_receipt_sha256":args[5]}))
+ if imported_path!=sem.get("actual_cache_path","") or actual_cache_sha!=sem.get("actual_cache_sha256",""):
+  fail("current actual native cache differs from semantically proven cache");return
  var prior=JSON.parse_string(FileAccess.get_file_as_string(args[2]))
  var prior_dead={}
  for c in prior.clips:
@@ -164,7 +179,7 @@ func run():
   var path=output.path_join(filename)
   if im.save_png(path)!=OK:fail("actual frame save");return
   frames.append({"file":filename,"source_time":t,"pose_geometry_hash":prior_hashes[f],"sha256":FileAccess.get_sha256(path),"terminal_still_not_video_frame":f==51})
- var receipt={"status":"ACTUAL_NATIVE_ORIGINAL_DEAD_FIXED_WORLD_UP_CAPTURE_ART_REVIEW_PENDING","source_fbx_sha256":FBX,"prior_R003_receipt_sha256":PRIOR,"source_trajectory_sha256":TRAJ,"source_take":"Take 001","source_duration_s":a.length,"video_frame_count":51,"video_fps":12,"terminal_exact_still":frames[-1],"all_51_prior_native_geometry_hashes_exact":true,"source_head_feet_up_dot_start":traj.first.head_feet_up_dot,"source_head_feet_up_dot_end":traj.last.head_feet_up_dot,"source_height_start":traj.first.height_y,"source_height_end":traj.last.height_y,"camera_direction":xyz(front),"camera_world_up":xyz(up),"camera_target":xyz(target),"camera_ortho_size":size,"prior_R003_diagnostic_light_transforms_preserved":true,"no_material_normal_override":true,"no_model_pose_rotation_or_root_offset":true,"frames":frames,"license":"CC BY 3.0 Pixelhouse team https://opengameart.org/content/zombie"}
+ var receipt={"status":"ACTUAL_NATIVE_ORIGINAL_DEAD_FIXED_WORLD_UP_CAPTURE_ART_REVIEW_PENDING","verified_semantic_receipt_sha256":args[5],"actual_imported_cache_sha256":actual_cache_sha,"known_local_imported_cache_sha256":CACHE,"imported_cache_content_semantic_equivalence":true,"source_fbx_sha256":FBX,"prior_R003_receipt_sha256":PRIOR,"source_trajectory_sha256":TRAJ,"source_take":"Take 001","source_duration_s":a.length,"video_frame_count":51,"video_fps":12,"terminal_exact_still":frames[-1],"all_51_prior_native_geometry_hashes_exact":true,"source_head_feet_up_dot_start":traj.first.head_feet_up_dot,"source_head_feet_up_dot_end":traj.last.head_feet_up_dot,"source_height_start":traj.first.height_y,"source_height_end":traj.last.height_y,"camera_direction":xyz(front),"camera_world_up":xyz(up),"camera_target":xyz(target),"camera_ortho_size":size,"prior_R003_diagnostic_light_transforms_preserved":true,"no_material_normal_override":true,"no_model_pose_rotation_or_root_offset":true,"frames":frames,"license":"CC BY 3.0 Pixelhouse team https://opengameart.org/content/zombie"}
  var f=FileAccess.open(output.path_join("capture_receipt.json"),FileAccess.WRITE)
  if not f:fail("receipt output");return
  f.store_string(JSON.stringify(receipt,"  "));f.close()
