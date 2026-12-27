@@ -21,14 +21,20 @@ func _notification(what: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	event = game.hud.screen.translate(event)
-	# Releases must clear ADS even when an overlay consumes the event.
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and not event.pressed:
-		game.armory.aiming = false
+	# The world atlas owns raw input while visible; the paused Field Pad must not translate it.
 	if game.corridor.atlas.visible:
+		trigger = 0
+		game.armory.aiming = false
 		game.corridor.atlas.handle(event)
 		get_viewport().set_input_as_handled()
 		return
+	event = game.hud.screen.translate(event)
+	# A queued shot belongs to the current input context, not a loaded save or another gun.
+	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE,KEY_N,KEY_T,KEY_TAB,KEY_M,KEY_B,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_F5,KEY_F9,KEY_R,KEY_E]):
+		trigger = 0
+	# Releases must clear ADS even when an overlay consumes the event.
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and not event.pressed:
+		game.armory.aiming = false
 	if event is InputEventKey and event.physical_keycode==KEY_N and event.pressed and not event.echo:
 		if not get_tree().paused and not game.modal and not game.overview.visible:
 			game.corridor.atlas.toggle()
@@ -127,6 +133,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # Honour a click made just before the weapon is ready. Cadence stays with the session.
 func pull_trigger() -> void:
+	if not game.armory.can_aim():
+		trigger = 0
+		return
 	if trigger<=0 or game.delay>0:
 		return
 	trigger = 0

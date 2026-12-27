@@ -48,6 +48,7 @@ static func animate(root: Node, action: String) -> void:
 	var animator: AnimationPlayer = players[0]
 	for clip in animator.get_animation_list():
 		if String(clip).to_lower().contains(action):
+			animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if action in ["idle","run"] else Animation.LOOP_NONE
 			if animator.current_animation!=clip:
 				animator.play(clip,.16)
 			return

@@ -9,6 +9,7 @@ var game
 var kind := ""
 var cursor := 0
 var pane := 0
+var base := 0
 
 
 func _ready() -> void:
@@ -22,6 +23,8 @@ func covers() -> bool:
 
 
 func current() -> String:
+	if game.corridor and game.corridor.atlas.visible:
+		return ""
 	if get_tree().paused:
 		return "" if get_node("/root/LimboConsole").is_open() else "pause"
 	if game.pad.tab>=0:
@@ -44,7 +47,7 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 	elif kind:
 		queue_redraw()
-	game.hud.art.visible = not covers()
+	game.hud.art.visible = not covers() and game.wrist.lift<.3
 
 
 # Gamepad and mouse become the keys each screen already understands.
@@ -56,8 +59,10 @@ func translate(event: InputEvent) -> InputEvent:
 		if kind.is_empty() and code!=KEY_TAB and event.button_index!=JOY_BUTTON_START:
 			return event
 	elif event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and kind:
-		for spot in spots:
-			if spot.rect.has_point(event.position):
+		var worn: bool = kind=="pad" and game.wrist.up()
+		var point: Vector2 = game.wrist.touch(event.position) if worn else event.position
+		for spot in (game.wrist.page.spots if worn else spots):
+			if spot.rect.has_point(point):
 				code = press(spot)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		code = event.physical_keycode
@@ -105,6 +110,10 @@ func steer(code: int) -> int:
 	return code
 
 
+func narrow() -> bool:
+	return base==0 and size.x<=760
+
+
 func at() -> int:
 	if kind=="pad":
 		return game.pad.cursor
@@ -121,18 +130,18 @@ func choices() -> PackedStringArray:
 
 func _draw() -> void:
 	spots.clear()
-	if kind.is_empty():
+	if kind.is_empty() or (kind=="pad" and not base and game.wrist.up()):
 		return
-	var compact := size.x<=760
-	small = 14 if compact else (21 if size.y>=700 else 17)
+	var compact := narrow()
+	small = base if base else (14 if compact else (roundi(21*maxf(1,size.y/720)) if size.y>=700 else 17))
 	if kind=="talk":
 		draw_talk()
 		return
 	draw_rect(Rect2(Vector2.ZERO,size),Color("0f0a03f2"))
 	for y in range(0,int(size.y),4):
 		draw_rect(Rect2(0,y,size.x,1),Color("00000038"))
-	var wide := minf(1080,size.x-(28 if compact else 100))
-	var high := minf(620,size.y-(28 if compact else 80))
+	var wide := minf(1080*maxf(1,size.y/720),size.x-(28 if compact else (72 if base else 100)))
+	var high := minf(620*maxf(1,size.y/720),size.y-(28 if compact else (64 if base else 80)))
 	var inner := Rect2(((size-Vector2(wide,high))*.5).floor(),Vector2(wide,high))
 	var page := PadPages.build(game,kind,at())
 	var top := header(inner,page)
@@ -158,7 +167,7 @@ func header(box: Rect2, page: Dictionary) -> float:
 	var big := small+7
 	var start := HudArt.font().get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,big).x+22
 	var facts := [["LVL",str(stats.level())],["HP","%d/%d" % [game.hp,stats.max_hp()]],["AP","%d/100" % game.ap],["Caps",str(game.bag.count("caps"))]]
-	if size.x<=760:
+	if narrow():
 		facts = [["HP",str(game.hp)],["Caps",str(game.bag.count("caps"))]]
 	var y := box.position.y+10
 	HudArt.line(self,Rect2(box.position.x,y,8,2))
@@ -181,12 +190,14 @@ func footer(box: Rect2, page: Dictionary) -> float:
 		var x := box.position.x
 		for i in game.pad.TABS.size():
 			var each: float = box.size.x*(game.pad.TABS[i].length()+2)/letters
-			var word := HudArt.font().get_string_size(game.pad.TABS[i],HORIZONTAL_ALIGNMENT_LEFT,-1,small).x+(14 if size.x<=760 else 28)
+			var word := HudArt.font().get_string_size(game.pad.TABS[i],HORIZONTAL_ALIGNMENT_LEFT,-1,small).x+(14 if narrow() else 28)
 			var tab := Rect2(roundf(x+(each-word)*.5),y-small*.5-7,roundf(word),small+14)
 			HudArt.line(self,Rect2(x,y,tab.position.x-x,2))
 			HudArt.line(self,Rect2(tab.end.x,y,x+each-tab.end.x,2))
 			HudArt.write(self,Vector2(tab.position.x,y+small*.36),game.pad.TABS[i],small,1,tab.size.x,HORIZONTAL_ALIGNMENT_CENTER)
-			spots.append({"rect":tab.grow(4),"tab":i})
+			# Retain the larger touch target within its own allocated tab cell.
+			var hit_cell := Rect2(x,tab.position.y-4,each,tab.size.y+8)
+			spots.append({"rect":tab.grow(4).intersection(hit_cell),"tab":i})
 			if i==game.pad.tab:
 				draw_rect(tab,Color(HudArt.INK,.16))
 				box_line(tab)
@@ -198,23 +209,27 @@ func footer(box: Rect2, page: Dictionary) -> float:
 		for edge in [box.position.x,box.end.x-2]:
 			HudArt.line(self,Rect2(edge,y-10,2,12))
 	# Actions line up at the right, above the rule.
-	var row := y-small-10
+	var actions: Array = page.keys.duplicate()
+	if kind=="pad":
+		actions.append(["Tab","Close"])
+	# Keep the action hit rectangles separated from the enlarged tab hit rectangles.
+	var row := y-small-10-(6 if kind=="pad" else 0)
 	var x := box.end.x
-	for i in range(page.keys.size()-1,-1,-1):
-		var text := "%s) %s" % page.keys[i]
+	for i in range(actions.size()-1,-1,-1):
+		var text := "%s) %s" % actions[i]
 		var word := HudArt.font().get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,small).x
 		if x-word<box.position.x:
 			x = box.end.x
 			row -= small+8
 		x -= word
 		HudArt.write(self,Vector2(x,row),text,small)
-		spots.append({"rect":Rect2(x-4,row-small,word+8,small+8),"key":page.keys[i][0]})
+		spots.append({"rect":Rect2(x-4,row-small,word+8,small+8),"key":actions[i][0]})
 		x -= 24
 	return row-small-12
 
 
 func draw_split(box: Rect2, page: Dictionary) -> void:
-	var half := box.size.x*.5-(8 if size.x<=760 else 30)
+	var half := box.size.x*.5-(8 if narrow() else 30)
 	for side in 2:
 		var x := box.position.x+side*(box.size.x-half)
 		HudArt.write(self,Vector2(x,box.position.y+small),page.heads[side],small,1.0 if side==pane else dim,half)
@@ -232,7 +247,7 @@ func draw_talk() -> void:
 	for text in words.slice(1):
 		if text.strip_edges() and not (text[0].is_valid_int() and text.substr(1,2)=="  "):
 			said.append(text)
-	var wide := minf(720,size.x-28)
+	var wide := minf(720*maxf(1,size.y/720),size.x-28)
 	var x := roundf((size.x-wide)*.5)
 	var face := HudArt.font()
 	var speech := "\n".join(said)
@@ -240,7 +255,7 @@ func draw_talk() -> void:
 	for option in options:
 		heights.append(face.get_multiline_string_size(option,HORIZONTAL_ALIGNMENT_LEFT,wide-34,small).y+10)
 	var total: float = face.get_multiline_string_size(speech,HORIZONTAL_ALIGNMENT_CENTER,wide,small).y+small+34+heights.reduce(func(a,b): return a+b,0.0)
-	var y := maxf(8,size.y-total-(110 if size.x>760 else 86))
+	var y := maxf(8,size.y-total-(110 if not narrow() else 86))
 	for i in 24:
 		draw_rect(Rect2(0,y-60+i*4,size.x,4),Color("0f0a03",.72*i/24.0))
 	draw_rect(Rect2(0,y+36,size.x,size.y-y-36),Color("0f0a03",.72))

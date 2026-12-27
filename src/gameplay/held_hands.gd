@@ -26,6 +26,8 @@ func mount() -> bool:
 			var paint: StandardMaterial3D = mesh.mesh.surface_get_material(i).duplicate()
 			paint.albedo_color = PALETTE.get(paint.resource_name,Color("4a4a33"))
 			paint.roughness = maxf(paint.roughness,.62)
+			if paint.resource_name in ["Porcelain","Frost","Sole"]:
+				worn(paint,Vector3(5,5,5))
 			mesh.set_surface_override_material(i,paint)
 	add_child(scene)
 	for side in ["l","r"]:
@@ -68,6 +70,23 @@ func curl(side: String, index: Array, others: Array, thumb: Vector3) -> void:
 		turn("thumb_0%d_%s" % [joint+1,side],Quaternion.from_euler(thumb*Vector3(flip,flip,1)*(1.0 if joint==0 else .6)))
 
 
+# Buckle the wrist unit over the left sleeve.
+func wear(unit: Node3D) -> void:
+	var anchor := BoneAttachment3D.new()
+	rig.add_child(anchor)
+	anchor.bone_name = "lowerarm_l"
+	unit.transform = Transform3D(Basis(Vector3.RIGHT,Vector3.FORWARD,Vector3.UP),WristPad.SEAT)
+	anchor.add_child(unit)
+
+
+# Hold the unit so its glass centre sits at a point, with a loose resting hand.
+func present(at: Vector3, fore: Vector3, back: Vector3, hand: Vector3) -> void:
+	var arm := facing(fore,-back)
+	var glass := WristPad.SEAT+Vector3(WristPad.CENTRE.x,-WristPad.CENTRE.y,-.0135)
+	pose("l",[at-arm*glass,fore.normalized()+hand-Vector3.RIGHT,back,fore])
+	curl("l",[.32,.38,.2],[.42,.5,.28],Vector3(-.1,.12,-.2))
+
+
 func turn(title: String, by: Quaternion) -> void:
 	var bone := rig.find_bone(title)
 	rig.set_bone_pose_rotation(bone,rig.get_bone_rest(bone).basis.get_rotation_quaternion()*by)
@@ -99,11 +118,12 @@ func sleeve(title: String) -> void:
 				tool.add_index(a+offset)
 	tool.generate_normals()
 	var cloth := StandardMaterial3D.new()
-	cloth.albedo_color = Color("4b4630")
+	cloth.albedo_color = Color("5d5638")
 	cloth.roughness = .95
 	cloth.normal_enabled = true
 	cloth.normal_texture = weave()
 	cloth.uv1_scale = Vector3(3,3,1)
+	cloth.albedo_texture = grime()
 	cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var visual := MeshInstance3D.new()
 	visual.mesh = tool.commit()
@@ -114,7 +134,48 @@ func sleeve(title: String) -> void:
 	anchor.add_child(visual)
 
 
+# Scuffs, dust and rubbed high spots, so nothing on the arm reads as one flat colour.
+static func worn(paint: StandardMaterial3D, scale_by: Vector3) -> void:
+	paint.albedo_texture = grime()
+	paint.albedo_color = paint.albedo_color.lightened(.12)
+	paint.roughness_texture = grime()
+	paint.roughness = 1
+	paint.uv1_triplanar = true
+	paint.uv1_scale = scale_by
+	paint.normal_enabled = true
+	paint.normal_texture = pores
+	paint.normal_scale = .55
+
+
+static var dirt: ImageTexture
+static var pores: ImageTexture
 static var fabric: ImageTexture
+
+
+static func grime() -> ImageTexture:
+	if not dirt:
+		var coarse := FastNoiseLite.new()
+		coarse.frequency = .012
+		coarse.fractal_octaves = 5
+		var grain := FastNoiseLite.new()
+		grain.noise_type = FastNoiseLite.TYPE_CELLULAR
+		grain.frequency = .11
+		var a := coarse.get_seamless_image(256,256)
+		var b := grain.get_seamless_image(256,256)
+		var mix := Image.create(256,256,false,Image.FORMAT_RGB8)
+		for y in 256:
+			for x in 256:
+				var broad := smoothstep(.28,.72,a.get_pixel(x,y).r)
+				var fine := b.get_pixel(x,y).r
+				var tone := lerpf(.52,1,broad)*lerpf(.82,1,fine)
+				mix.set_pixel(x,y,Color(tone,tone*lerpf(.9,1,broad),tone*lerpf(.74,.98,broad)))
+		mix.generate_mipmaps()
+		dirt = ImageTexture.create_from_image(mix)
+		b.convert(Image.FORMAT_L8)
+		b.bump_map_to_normal_map(1.6)
+		b.generate_mipmaps(true)
+		pores = ImageTexture.create_from_image(b)
+	return dirt
 
 
 static func weave() -> ImageTexture:

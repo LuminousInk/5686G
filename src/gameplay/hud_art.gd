@@ -1,9 +1,10 @@
 class_name HudArt
 extends Control
 
-# One amber ink on the bare world: tick bars, thin brackets, compass and reticle. No panels.
+# Amber ink on the bare world: fading brackets, fine ticks, compass and reticle. Red means hostile. No panels.
 const INK := Color("ffb642")
 const SHADOW := Color("140c02b8")
+const ALARM := Color("ec3a22")
 const POINTS := ["N","NE","E","SE","S","SW","W","NW"]
 const FONT := "res://archive/ui/terminal.woff2"
 static var face: Font
@@ -18,7 +19,8 @@ var spread := 0.0
 var climb := 0.0
 var pulse := 0.0
 var foe := -1.0
-var tag := 30.0
+var unit := 1.0
+var threats := []
 
 
 static func font() -> Font:
@@ -37,51 +39,123 @@ static func line(on: CanvasItem, box: Rect2, fade := 1.0) -> void:
 	on.draw_rect(box,Color(INK,fade))
 
 
-# Three pixel ticks with one pixel gaps. The right bar drains toward its label.
-static func ticks(on: CanvasItem, box: Rect2, value: float, mirrored := false) -> void:
-	var total := int(box.size.x/4)
+# A rule that dies away toward one end, as every bracket on the glass does.
+func fade_line(from: Vector2, to: Vector2, thick: float, ink := INK, start := 1.0, finish := 0.0) -> void:
+	var side := (to-from).normalized().orthogonal()*thick*.5
+	var dark := side+side.normalized()*unit
+	var ends := [from.lerp(to,.72) if finish<start else from.lerp(to,.28)]
+	var mid: Vector2 = ends[0]
+	var solid := maxf(start,finish)
+	for part in [[from,mid,start,solid],[mid,to,solid,finish]]:
+		if part[0].distance_squared_to(part[1])<1:
+			continue
+		for coat in [[dark,SHADOW,SHADOW.a*.75],[side,ink,ink.a]]:
+			var one := Color(coat[1],coat[2]*part[2])
+			var two := Color(coat[1],coat[2]*part[3])
+			draw_polygon(PackedVector2Array([part[0]-coat[0],part[1]-coat[0],part[1]+coat[0],part[0]+coat[0]]),PackedColorArray([one,two,two,one]))
+
+
+# Fine upright ticks, brighter at the foot, standing on the rule.
+func ticks(box: Rect2, value: float, mirrored := false, ink := INK) -> void:
+	var step := box.size.x/roundf(box.size.x/(6*unit))
+	var total := roundi(box.size.x/step)
 	var lit := ceili(clampf(value,0,1)*total)
-	on.draw_rect(box.grow(1),Color(SHADOW,SHADOW.a*.6))
 	for i in lit:
-		var x := box.end.x-3-i*4 if mirrored else box.position.x+i*4
-		on.draw_rect(Rect2(x,box.position.y,3,box.size.y),INK)
+		var x := box.end.x-(i+1)*step if mirrored else box.position.x+i*step
+		x += step*.14
+		var wide := step*.68
+		for coat in [[unit,SHADOW,SHADOW.a*.55,.1],[0.0,ink,ink.a,.34]]:
+			var g: float = coat[0]
+			var foot := Color(coat[1],coat[2])
+			var head := Color(coat[1],coat[2]*coat[3])
+			draw_polygon(PackedVector2Array([Vector2(x-g,box.position.y-g),Vector2(x+wide+g,box.position.y-g),Vector2(x+wide+g,box.end.y+g),Vector2(x-g,box.end.y+g)]),PackedColorArray([head,head,foot,foot]))
+
+
+func wedge(points: Array, ink := INK) -> void:
+	var shape := PackedVector2Array(points)
+	var edge := shape.duplicate()
+	edge.append(shape[0])
+	draw_polyline(edge,SHADOW,2*unit)
+	draw_colored_polygon(shape,ink)
+
+
+# One post, a double rule running away from it, and the gauge standing on top.
+func bracket(box: Rect2, value: float, mirrored: bool) -> void:
+	var near := box.end.x if mirrored else box.position.x
+	var far := box.position.x if mirrored else box.end.x
+	var way := -1.0 if mirrored else 1.0
+	var rule := box.position.y+34*unit
+	fade_line(Vector2(near,rule),Vector2(near,box.position.y),1.7*unit)
+	fade_line(Vector2(near,rule),Vector2(near,box.position.y+72*unit),1.7*unit)
+	fade_line(Vector2(near,rule),Vector2(far,rule),1.7*unit)
+	fade_line(Vector2(near,rule+4*unit),Vector2(far,rule+4*unit),1.7*unit)
+	var length := box.size.x*.86
+	ticks(Rect2(near+5*unit if way>0 else near-5*unit-length,rule-17*unit,length,14*unit),value,mirrored)
+	var tip := near+way*(length+8*unit)
+	wedge([Vector2(tip,rule-1*unit),Vector2(tip,rule-8*unit),Vector2(tip+way*8*unit,rule-1*unit)])
 
 
 func _draw() -> void:
-	var gap := 30.0
-	ticks(self,Rect2(left.position.x+gap,left.position.y,left.size.x-gap,11),health)
-	line(self,Rect2(left.position.x,left.position.y+17,left.size.x,2))
-	line(self,Rect2(left.position.x,left.position.y+17,2,12))
-	line(self,Rect2(left.end.x-2,left.position.y+17,2,12))
+	bracket(left,health,false)
 	draw_compass()
 	if right.size.x>0:
-		ticks(self,Rect2(right.position.x,right.position.y,right.size.x-tag,11),energy,true)
-		line(self,Rect2(right.position.x,right.position.y+17,right.size.x,2))
-		line(self,Rect2(right.end.x-2,right.position.y+17,2,12))
+		bracket(right,energy,true)
 	if foe>=0:
-		ticks(self,Rect2(roundf(size.x*.5)-60,58,120,7),foe)
+		var wide := 236*unit
+		var from := Vector2(roundf(size.x*.5)-wide*.5,left.position.y+34*unit)
+		var mid := from+Vector2(wide*.5,0)
+		fade_line(mid,from,1.7*unit,ALARM)
+		fade_line(mid,from+Vector2(wide,0),1.7*unit,ALARM)
+		var bar := Rect2(from.x+30*unit,from.y-14*unit,wide-60*unit,11*unit)
+		ticks(bar,foe,false,ALARM)
+		for way in [-1,1]:
+			var tip: float = mid.x+way*(bar.size.x*.5+3*unit)
+			wedge([Vector2(tip,from.y-1*unit),Vector2(tip,from.y-7*unit),Vector2(tip+way*7*unit,from.y-1*unit)],ALARM)
 	if sight:
 		draw_sight()
 
 
 func draw_compass() -> void:
-	var mid := roundf(left.get_center().x)
-	var half := left.size.x*.5-14
-	var base := left.position.y+42
-	var reach := deg_to_rad(70 if half>90 else 50)
+	var rule := left.position.y+34*unit
+	var base := rule+24*unit
+	var span := left.size.x*.94
+	var from := left.position.x+7*unit
+	var reach := deg_to_rad(70 if span>180*unit else 50)
+	var words := []
 	for i in 24:
 		var away := wrapf(i*TAU/24-heading,-PI,PI)
-		if absf(away)>reach:
+		if absf(away)>reach*.985:
 			continue
-		var x := roundf(mid+away/reach*half)
+		var share := (away/reach+1)*.5
+		var x := from+share*span
+		var fade := 1-smoothstep(.80,1.0,share)
 		if i%3==0:
-			write(self,Vector2(x-20,base),POINTS[i/3],15,1,40,HORIZONTAL_ALIGNMENT_CENTER)
+			var wide := font().get_string_size(POINTS[i/3],HORIZONTAL_ALIGNMENT_LEFT,-1,roundi(16*unit)).x
+			if x-wide*.5<from-2*unit:
+				continue
+			words.append([x-wide*.5-3*unit,x+wide*.5+3*unit])
+			write(self,Vector2(x-wide*.5,base+5.5*unit).round(),POINTS[i/3],roundi(16*unit),fade)
 		else:
-			line(self,Rect2(x,base-9,1,5),.8)
+			draw_rect(Rect2(x-.7*unit,base-4*unit,1.5*unit,3*unit),Color(INK,fade))
+	# The scale runs between the letters.
+	var at := from
+	words.append([from+span,from+span])
+	for word in words:
+		if word[0]-at>2:
+			var a := 1-smoothstep(.80,1.0,(at-from)/span)
+			var b := 1-smoothstep(.80,1.0,(word[0]-from)/span)
+			draw_polygon(PackedVector2Array([Vector2(at,base-.8*unit),Vector2(word[0],base-.8*unit),Vector2(word[0],base+.8*unit),Vector2(at,base+.8*unit)]),PackedColorArray([Color(INK,a),Color(INK,b),Color(INK,b),Color(INK,a)]))
+		at = maxf(at,word[1])
+	var mid := from+span*.5
+	wedge([Vector2(mid-6*unit,rule+5*unit),Vector2(mid+6*unit,rule+5*unit),Vector2(mid,rule+12*unit)])
+	for way in threats:
+		var away := wrapf(way-heading,-PI,PI)
+		if absf(away)<reach:
+			draw_rect(Rect2(from+(away/reach+1)*.5*span-1.5*unit,rule+6*unit,3*unit,13*unit),ALARM)
 	if goal!=null:
-		var away := clampf(wrapf(float(goal)-heading,-PI,PI),-reach,reach)
-		var at := Vector2(mid+away/reach*half,left.position.y+21)
-		draw_colored_polygon(PackedVector2Array([at+Vector2(-5,0),at+Vector2(5,0),at+Vector2(0,8)]),INK)
+		var away := clampf(wrapf(float(goal)-heading,-PI,PI),-reach*.94,reach*.94)
+		var tip := Vector2(from+(away/reach+1)*.5*span,base+10*unit)
+		wedge([tip,tip+Vector2(5,6)*unit,tip+Vector2(5,20)*unit,tip+Vector2(0,17)*unit,tip+Vector2(-5,20)*unit,tip+Vector2(-5,6)*unit])
 
 
 func draw_sight() -> void:

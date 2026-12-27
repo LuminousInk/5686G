@@ -43,30 +43,33 @@ func put(id: String, text: String, at: Vector2, width: float, points: int, side 
 func update_info(game) -> void:
 	var size := get_viewport().get_visible_rect().size
 	var compact := size.x<=760
-	var edge := 14.0 if compact else 36.0
-	var points := 15 if compact else 19
-	var w := roundf(minf(260,(size.x-edge*2-20)*.5))
-	var y := size.y-edge-50
+	# Readouts keep their share of a taller window.
+	var unit := 1.0 if compact else clampf(size.y/720,.8,3)
+	var edge := 14.0 if compact else roundf(52*unit)
+	var points := 15 if compact else roundi(19*unit)
+	var w := roundf(minf(256*unit,(size.x-edge*2-20)*.5))
+	var y := roundf(size.y-(edge*.55 if not compact else edge)-84*unit)
 	var driving: bool = game.car.driving
 	var building: bool = game.yard.selected>=0
 	var clear: bool = game.modal.is_empty()
 	learned = learned or game.pad.tab>=0
-	art.left = Rect2(edge,y,w,50)
-	art.right = Rect2(size.x-edge-w,y,0.0 if building else w,50)
+	art.left = Rect2(edge,y,w,84*unit)
+	art.right = Rect2(size.x-edge-w,y,0.0 if building else w,84*unit)
 	art.health = float(game.hp)/game.progress.max_hp()
 	art.energy = float(game.car.hp)/game.car.max_hull() if driving else game.ap/100.0
 	art.heading = -(game.car.rotation.y+PI if driving else game.player.rotation.y)
 	art.goal = bearing(game)
-	art.tag = 48.0 if driving else 30.0
-	put("hp","HP",Vector2(edge,y-6),28,18)
-	put("ap","" if building else ("HULL" if driving else "AP"),Vector2(size.x-edge-48,y-6),48,18,HORIZONTAL_ALIGNMENT_RIGHT)
+	art.unit = unit
+	art.threats = threats(game)
+	put("hp","HP",Vector2(edge+9*unit,y-6*unit),40*unit,roundi(18*unit))
+	put("ap","" if building else ("HULL" if driving else "AP"),Vector2(size.x-edge-69*unit,y-6*unit),60*unit,roundi(18*unit),HORIZONTAL_ALIGNMENT_RIGHT)
 	var count: String = "%d km/h" % roundi(game.car.linear_velocity.length()*3.6) if driving else "%d/%d" % [game.rounds,game.bag.count(game.weapon.ammo_id)]
-	put("ammo","" if building else count,Vector2(size.x-edge-w,y+21),w-10,24,HORIZONTAL_ALIGNMENT_RIGHT)
+	put("ammo","" if building else count,Vector2(size.x-edge-w,y+42*unit),w-10*unit,roundi(24*unit),HORIZONTAL_ALIGNMENT_RIGHT)
 	# Notices top left, target or alert top centre, actions below the reticle.
 	var news: String = game.message if game.ttl and clear else ""
 	if news.is_empty() and clear and not learned and game.armory.can_aim() and not game.armory.aiming:
 		news = "Tab) Field Pad\nEsc) Controls"
-	put("notice",news,Vector2(edge,24),minf(420,size.x-edge*2),points)
+	put("notice",news,Vector2(edge,(24 if compact else 40)*unit),minf(420*unit,size.x-edge*2),points)
 	var target = game.aim(40) if clear and not driving and not building else null
 	var alert := status(game) if clear else ""
 	art.foe = -1.0
@@ -74,14 +77,16 @@ func update_info(game) -> void:
 		var record: Dictionary = game.enemies[target.get_meta("enemy")]
 		alert = record.name
 		art.foe = float(target.get_meta("hp"))/record.max_hp
-	put("status",alert,Vector2(size.x*.5-150,30 if not compact or news.is_empty() else 70),300,points,HORIZONTAL_ALIGNMENT_CENTER)
-	if compact and news and art.foe>=0:
+	# A target reads in red between the brackets; assault status stays above the view.
+	var low: bool = art.foe>=0 and not compact
+	labels.status.add_theme_color_override("font_color",HudArt.ALARM if art.foe>=0 else HudArt.INK)
+	put("status",alert,Vector2(size.x*.5-150*unit,y+40*unit if low else ((30.0 if news.is_empty() else 70.0) if compact else 40*unit)),300*unit,points,HORIZONTAL_ALIGNMENT_CENTER)
+	if compact:
 		art.foe = -1.0
-		labels.status.hide()
 	var action: String = game.yard.hint if building else game.focus()
 	if action and not building:
 		action = "E) "+action
-	var wide := minf(620,size.x-edge*2)
+	var wide := minf(620*unit,size.x-edge*2)
 	put("prompt",action if clear else "",Vector2((size.x-wide)*.5,size.y*(.74 if building or driving else .6)),wide,points,HORIZONTAL_ALIGNMENT_CENTER)
 	art.sight = clear and not driving
 	art.spread = game.armory.kick*110+(0.0 if game.armory.aiming else 3.0)
@@ -92,9 +97,22 @@ func update_info(game) -> void:
 	art.queue_redraw()
 
 
+# Hostiles close enough to hear show as red marks on the compass.
+func threats(game) -> Array:
+	var found := []
+	if game.car.driving:
+		return found
+	for body in game.targets:
+		if is_instance_valid(body) and body!=game.dummy and body.position.distance_to(game.player.position)<32:
+			var way: Vector3 = body.global_position-game.player.global_position
+			found.append(atan2(way.x,-way.z))
+	return found
+
+
 func status(game) -> String:
 	if game.corridor.active:
-		return "San Antonio  %.1f km" % ((game.corridor.position.z-game.car.position.z)/1000.0)
+		var at: Vector3 = game.car.position if game.car.driving else game.player.position
+		return "San Antonio  %.1f km" % ((game.corridor.position.z-at.z)/1000.0)
 	if game.yard.defense.active:
 		var count: Array = game.yard.defense.counts()
 		return "West %d   South %d   East %d" % [count[1],count[2],count[0]]

@@ -17,6 +17,7 @@ var modal := ""
 var car
 var corridor
 var armory
+var wrist := WristPad.new()
 var invincible := false
 var pad
 var progress := ProgressionState.new()
@@ -58,6 +59,8 @@ func _ready() -> void:
 	add_child(yard)
 	armory = preload("res://gameplay/armory.gd").new()
 	add_child(armory)
+	wrist.setup(self)
+	player.camera.add_child(wrist)
 	car = preload("res://vehicles/wasteland_vehicle.gd").new()
 	add_child(car)
 	add_child(preload("res://gameplay/dev_console.gd").new())
