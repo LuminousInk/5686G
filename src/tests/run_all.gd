@@ -13,11 +13,9 @@ class ErrorLog extends Logger:
 		if kind != Logger.ERROR_TYPE_WARNING:
 			found = true
 
-
 var errors := ErrorLog.new()
 var passed := 0
 var failed := 0
-
 
 func _initialize() -> void:
 	OS.add_logger(errors)
@@ -123,6 +121,7 @@ func run() -> void:
 	root.add_child(trial)
 	await ticks(15)
 	check(await preload("res://tests/garden_checks.gd").gate(trial.get_node("Game")),"Boneyard | place, open, reload and protect the gate passage")
+	check(await preload("res://tests/feel_checks.gd").run(trial.get_node("Game")),"Gate A2 | tracer, hit marks, flinch, ammo, vehicle readout and settings")
 	trial.queue_free()
 	await process_frame
 	check(await preload("res://tests/desktop_trip.gd").run(self),"A0 | desktop, legacy receipt, travel, rollback and warm streaming")

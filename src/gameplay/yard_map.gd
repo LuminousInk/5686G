@@ -1,15 +1,14 @@
 extends Control
 
-const INK := Color("131a1bf5")
-const PAPER := Color("fff1cf")
-const AMBER := Color("ffd16b")
-const ATTACK := Color("ff6948")
-const ALLY := Color("64efda")
+const INK := Color("141612e0")
+const PAPER := Color("ffd98a")
+const AMBER := Color("ffb642")
+const ATTACK := Color("ec3a22")
+const ALLY := Color("fff0cf")
 var game
 var camera := Camera3D.new()
 var rig
 var previous: Dictionary
-
 
 
 func _ready() -> void:
@@ -62,10 +61,12 @@ func project(point: Vector3) -> Vector2:
 
 
 func caption(at: Vector2, text: String, color: Color, font_size := 15) -> void:
-	var font := ThemeDB.fallback_font
+	var font := HudArt.font()
 	var width := font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
 	at = at.round()
-	draw_rect(Rect2(at-Vector2(width/2+11,15),Vector2(width+22,30)),INK)
+	var box := Rect2(at-Vector2(width/2+11,15),Vector2(width+22,30)).abs()
+	draw_rect(box,INK)
+	draw_rect(box,Color(AMBER,.7),false,1)
 	draw_string(font,at+Vector2(-width/2,5),text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,color)
 
 
@@ -125,8 +126,8 @@ func _draw() -> void:
 	marker(project(game.player.position),PAPER,4)
 	caption(project(Vector3(65,0,33)),"DALLAS   →",PAPER,14)
 	caption(project(Vector3(-56,0,42)),"SAN ANTONE   ↙",PAPER,14)
-	caption(Vector2(144,33),"TEMPLE    /    DEFENSE",AMBER,17)
-	caption(Vector2(view.x-144,33),"V   Start wave      M   Return",PAPER)
+	caption(Vector2(118,33),"BRAZOS BONEYARD",AMBER,17)
+	caption(Vector2(view.x-172,33),"V   Start wave      M   Return",PAPER)
 	caption(Vector2(92,view.y-32),"→   Approach",ATTACK)
-	caption(Vector2(228,view.y-32),"□   Fire zone",AMBER)
-	caption(Vector2(363,view.y-32),"+   Turret site",ALLY)
+	caption(Vector2(246,view.y-32),"□   Fire zone",AMBER)
+	caption(Vector2(416,view.y-32),"+   Turret site",ALLY)

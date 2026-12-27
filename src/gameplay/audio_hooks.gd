@@ -28,9 +28,12 @@ func cue(id: String) -> void:
 		return
 	var player := AudioStreamPlayer.new()
 	player.stream = local[id]
-	player.volume_db = slot.gain_db
+	player.volume_db = slot.gain_db+Feel.live.sfx_gain
+	player.pitch_scale = Feel.jitter()
 	if AudioServer.get_bus_index(slot.bus)>=0:
 		player.bus = slot.bus
+	else:
+		player.bus = "SFX"
 	add_child(player)
 	player.finished.connect(player.queue_free)
 	player.play()
@@ -39,7 +42,7 @@ func cue(id: String) -> void:
 var emitters := {}
 
 
-func spatial(id: String, point: Vector3) -> void:
+func spatial(id: String, point: Vector3, pitch := 1.0) -> void:
 	if not slots.has(id):
 		return
 	counts[id] = counts.get(id,0)+1
@@ -47,11 +50,13 @@ func spatial(id: String, point: Vector3) -> void:
 	var slot: Dictionary = slots[id]
 	if not emitters.has(id):
 		var source := AudioStreamPlayer3D.new()
-		source.volume_db = slot.gain_db
+		source.bus = "SFX"
 		source.stream = local[id]
 		emitters[id] = source
 		add_child(source)
 	var emitter: AudioStreamPlayer3D = emitters[id]
 	emitter.global_position = point
 	if emitter.stream:
+		emitter.pitch_scale = pitch*Feel.jitter()
+		emitter.volume_db = slot.gain_db+Feel.live.sfx_gain
 		emitter.play()

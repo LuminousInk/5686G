@@ -10,14 +10,18 @@ var game
 var weapons: Array
 var clips := {}
 var upgrades := {}
+signal fired(at: Vector3, kind: String)
+signal struck(kind: String)
 var aiming := false
 var kick := 0.0
-var view: Node3D
+var zoom := 78.0
+var bloom := 0.0
+# Last confirmed hit: body, head or kill, and how long its marker has left.
+var mark := ""
+var mark_left := 0.0
+var view := ViewmodelRig.new()
+var vfx := WeaponVfxPool.new()
 var muzzle: Node3D
-var flash: OmniLight3D
-var sparks := []
-var marks := []
-var cursor := 0
 var bench: StaticBody3D
 var active := false
 
@@ -28,7 +32,12 @@ func _ready() -> void:
 	for spec in weapons:
 		upgrades[spec.id] = []
 		clips[spec.id] = 0
-	view = Visuals.pivot(game.player.camera,"WeaponView")
+	add_child(vfx)
+	vfx.arrived.connect(func(kind, at): game.sounds.at(kind,at))
+	view.setup(game)
+	game.player.camera.add_child(view)
+	# The shared lens only drives depth of field. Keep held weapons in focus.
+	game.get_parent().lighting.exposure.frustum_focal_length = 4
 	equip(0)
 	var zone = game.get_parent()
 	var top := BoxMesh.new()
@@ -38,50 +47,28 @@ func _ready() -> void:
 	zone.spawn("Workbench",Vector3(8,.465,14),top,Color("695341"),shape)
 	bench = zone.get_node("Workbench")
 	game.yard.block(bench,Vector3(.4,.22,.25),Vector3(.53,.57,0),Color("356073"))
-	for i in 8:
-		var spark := MeshInstance3D.new()
-		var mesh := SphereMesh.new()
-		mesh.radius = .045
-		mesh.height = .09
-		var mat := StandardMaterial3D.new()
-		mat.emission_enabled = true
-		mat.emission = Color("ff9033")
-		mat.emission_energy_multiplier = 6
-		mesh.material = mat
-		spark.mesh = mesh
-		spark.visible = false
-		add_child(spark)
-		sparks.append(spark)
-		var mark := MeshInstance3D.new()
-		var quad := QuadMesh.new()
-		quad.size = Vector2(.052,.052)
-		var soot := StandardMaterial3D.new()
-		soot.albedo_color = Color("241e17")
-		quad.material = soot
-		mark.mesh = quad
-		mark.hide()
-		add_child(mark)
-		marks.append(mark)
 
 
 func equip(index: int) -> bool:
 	if index<0 or index>=weapons.size():
 		return false
+	var changed: bool = game.weapon.id!=weapons[index].id
 	clips[game.weapon.id] = game.rounds
 	game.weapon = weapons[index]
 	game.rounds = clips[game.weapon.id]
-	for child in view.get_children():
-		child.free()
+	aiming = aiming and not changed
+	view.clear()
 	var root := Visuals.pivot(view,"VisualRoot")
-	if not Visuals.mount(root,game.weapon,["MuzzlePoint"]):
+	view.hip = Vector3(.22,-.2,-.35)
+	view.ads = Vector3(0,-.07,-.33)
+	var authored := Visuals.mount(root,game.weapon,["MuzzlePoint"])!=null
+	if not authored:
 		preload("res://beta/sidearm.gd").fit(root,index)
+		view.ads.y = -.105
 	muzzle = root.find_child("MuzzlePoint",true,false)
-	flash = OmniLight3D.new()
-	flash.light_color = Color("ffb364")
-	flash.omni_range = 3
-	flash.light_energy = 0
-	muzzle.add_child(flash)
-	view.position = Vector3(.19,-.166,-.42)
+	view.adopt(root,muzzle,authored,changed)
+	if changed:
+		game.sounds.cue("click",3,.8)
 	return true
 
 
@@ -95,14 +82,9 @@ func capacity() -> int:
 
 func open() -> void:
 	active = true
+	aiming = false
 	game.conversation.focus(bench)
-	var lines := PackedStringArray(["WORKBENCH    /    "+game.weapon.name,"Damage %d    Magazine %d" % [game.gun_damage(),capacity()]])
-	for id in MODS:
-		var cost := PackedStringArray()
-		for key in MODS[id]:
-			cost.append("%d %s" % [MODS[id][key],key.capitalize()])
-		lines.append("%d   %s   •   %s" % [lines.size()-1,id.capitalize(),"Installed" if has_mod(id) else ", ".join(cost)])
-	game.modal = "\n\n".join(lines)+"\n\nEsc    Leave"
+	game.modal = "WORKBENCH / "+game.weapon.name
 
 
 func install(id: String) -> bool:
@@ -116,44 +98,80 @@ func install(id: String) -> bool:
 
 
 func fire() -> void:
-	flash.light_energy = 5
-	kick = minf(.14,kick+(.018 if has_mod("compensator") else .045))
-	game.audio.spatial("combat.gunshot",muzzle.global_position)
+	var soft := has_mod("compensator")
+	var spec := profile()
+	var off := spread()
+	# This round leaves where the reticle is. Its kick only moves the next one.
+	var lift := kick*.22
+	kick = minf(.14,kick+(.018 if soft else .045)*Feel.live.climb)
+	bloom = minf(1,bloom+.3*spec.spread)
+	game.audio.spatial("combat.gunshot",muzzle.global_position,spec.voice)
+	game.shake.add(spec.trauma*(.5 if soft else 1.0))
 	var eye: Camera3D = game.player.camera
-	var aim := -eye.global_basis.z.rotated(eye.global_basis.x,kick*.22)
-	var hit: Dictionary = game.ray(eye.global_position,eye.global_position+aim*90,[game.player.get_rid()])
-	if hit.is_empty():
-		return
-	var mark: MeshInstance3D = marks[cursor]
-	mark.visible = hit.collider is StaticBody3D and not hit.collider.has_meta("piece") and not hit.collider.has_meta("pickup")
-	if mark.visible:
-		var normal: Vector3 = hit.normal
-		mark.position = hit.position+normal*.004
-		mark.look_at(mark.position+normal,Vector3.RIGHT if abs(normal.y)>.98 else Vector3.UP,true)
-	var spark: MeshInstance3D = sparks[cursor]
-	cursor = (cursor+1)%sparks.size()
-	spark.position = hit.position+hit.normal*.04
-	spark.scale = Vector3.ONE
-	spark.show()
-	var tween := create_tween()
-	tween.tween_property(spark,"scale",Vector3.ONE*.03,.14)
-	tween.tween_callback(spark.hide)
-	if game.targets.has(hit.collider):
-		game.hurt(hit.collider,game.gun_damage())
-		game.hit = 9
-		game.audio.cue("combat.hit_confirm")
+	var aim := -eye.global_basis.z.rotated(eye.global_basis.x,lift)
+	if off>0:
+		aim = aim.rotated(eye.global_basis.x,randfn(0,off*.4)).rotated(eye.global_basis.y,randfn(0,off*.4))
+	var far := eye.global_position+aim*90
+	var hit: Dictionary = game.ray(eye.global_position,far,[game.player.get_rid()])
+	var end: Vector3 = hit.get("position",far)
+	var body = hit.get("collider")
+	var kind := Feel.surface(body)
+	var tip := view.on_screen(muzzle.global_position)
+	var tint := Color(String(spec.tracer))
+	var fixed: bool = body is StaticBody3D and not body.has_meta("piece") and not body.has_meta("pickup")
+	vfx.muzzle(muzzle,tip,tint)
+	vfx.shoot(tip,end,hit.get("normal",Vector3.UP),kind,fixed or (body!=null and body.is_class("Terrain3D")),tint,spec.speed)
+	view.fire(soft,spec)
+	if not view.long_gun:
+		var right := eye.global_basis.x
+		vfx.eject(tip-eye.global_basis.z*-.12+right*.02,right*randf_range(1.4,2.2)+Vector3.UP*randf_range(1.3,2)+game.player.velocity,game.player.global_position.y)
+	fired.emit(end,kind)
+	if body!=null and game.targets.has(body):
+		confirm(body,hit.position,game.gun_damage())
+
+
+# Mark a hit on the reticle. A head hit has its own mark and sound but does no extra damage.
+func confirm(body: CharacterBody3D, at: Vector3, amount: int) -> void:
+	var top: float = body.get_child(0).position.y*2
+	mark = "head" if at.y-body.global_position.y>top*.77 else "body"
+	game.hurt(body,amount)
+	if int(body.get_meta("hp"))<=0:
+		mark = "kill"
+	mark_left = .42 if mark=="kill" else .26
+	game.hit = 9
+	game.audio.cue("combat.hit_confirm")
+	game.sounds.cue({"body":"tick","head":"head","kill":"kill"}[mark])
+	struck.emit(mark)
+
+
+func profile() -> Dictionary:
+	return Feel.guns[game.weapon.id]
+
+
+# Half-angle of the shot cone in radians. A first shot standing still goes exactly where the reticle points.
+func spread() -> float:
+	var walk := Vector2(game.player.velocity.x,game.player.velocity.z).length()/7.0
+	var air := 0.0 if game.player.is_on_floor() else .6
+	return deg_to_rad((bloom*1.5+walk*1.3+air)*profile().spread*Feel.live.bloom)*(.12 if aiming else 1.0)
+
+
+func can_aim() -> bool:
+	return (not get_tree().paused and game.hp > 0 and not game.modal and not active
+		and game.pad.tab < 0 and game.yard.selected < 0 and not game.car.driving
+		and not game.car.bay.screen and not game.overview.visible and not game.corridor.atlas.visible
+		and not get_node("/root/LimboConsole").is_open())
 
 
 func _process(delta: float) -> void:
-	var ads: bool = aiming and not game.modal and game.yard.selected<0
-	var fov := 37.0 if has_mod("optic") else 54.0
-	var eye: Camera3D = game.player.camera
-	eye.fov = lerpf(eye.fov,fov if ads else 78.0,1-exp(-15*delta))
-	var offset := Vector3(0,-.067,-.39) if ads else Vector3(.19,-.166,-.42)
-	view.position = view.position.lerp(offset+Vector3.BACK*kick,1-exp(-23*delta))
-	view.rotation.x = kick
+	if not can_aim():
+		aiming = false
+	var base := GameSettings.fov
+	var sight := minf(base,37.0 if has_mod("optic") else Feel.live.ads_fov)
+	zoom = lerpf(zoom,sight if aiming else base,1-exp(-Feel.live.ads_speed*delta))
+	game.player.camera.fov = zoom+view.shove.x*22
 	kick = move_toward(kick,0,delta*.32)
-	flash.light_energy = move_toward(flash.light_energy,0,delta*69)
+	bloom = move_toward(bloom,0,delta*1.9)
+	mark_left = maxf(0,mark_left-delta)
 
 
 func snapshot() -> Dictionary:
@@ -183,8 +201,7 @@ func valid(state: Dictionary, id: String) -> bool:
 
 
 func restore(data: Dictionary, id: String) -> void:
-	for mark in marks:
-		mark.hide()
+	vfx.clear()
 	upgrades = data.mods
 	for key in clips:
 		clips[key] = int(data.clips[key])
@@ -192,3 +209,4 @@ func restore(data: Dictionary, id: String) -> void:
 	equip(clips.keys().find(id))
 	active = false
 	aiming = false
+	zoom = GameSettings.fov

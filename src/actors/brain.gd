@@ -54,6 +54,7 @@ func enter(id: String) -> void:
 
 
 func hurt(remaining: int) -> void:
+	HitReact.play(actor,game,remaining,spec.archetype=="ghoul")
 	if remaining<=0:
 		enter("dead")
 	elif spec.archetype=="ghoul":
