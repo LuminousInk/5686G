@@ -1,0 +1,13 @@
+{
+  "name": "ashfall-asset-pipeline",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test_lint_glb.mjs && node test_lint_glb_real.mjs"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1"
+  }
+}
