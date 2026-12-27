@@ -57,8 +57,7 @@ func build(id, _entries):
 	mark(box,recovered(id))
 	var sound:=AudioStreamPlayer3D.new()
 	var stream:AudioStreamWAV=load("res://beta/sound/"+id+".wav")
-	stream.loop_end=stream.data.size()/2
-	stream.loop_mode=AudioStreamWAV.LOOP_FORWARD
+	preload("res://beta/ambience_loop.gd").configure(stream)
 	sound.stream=stream
 	sound.unit_size=11
 	sound.max_distance=75
