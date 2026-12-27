@@ -99,7 +99,7 @@ func _draw() -> void:
 		# Highlight the open fire corridor between the choke and the apron.
 		var center := end-axis*scale_m*8
 		var length := scale_m*5.7
-		var width := scale_m*2
+		var width := scale_m*(4.2 if i==2 else 2.0)
 		var area := PackedVector2Array([center-axis*length-side*width,center+axis*length-side*width,
 			center+axis*length+side*width,center-axis*length+side*width])
 		draw_colored_polygon(area,Color(1,.52,.07,.32))
@@ -117,7 +117,9 @@ func _draw() -> void:
 		var tag: String = lane.name.to_upper()
 		if wave.active:
 			tag += "   /   %d" % counts[i]
-		var offset := Vector2(0,60) if i==2 else Vector2(0,-60)
+		# The front runs off the bottom of the map, so its name stands beside the road.
+		gate.y = minf(gate.y,view.y-60)
+		var offset := Vector2(100,0) if i==2 else Vector2(0,-60)
 		draw_line(gate,gate+offset.normalized()*48,INK,2)
 		caption(gate+offset,tag,PAPER)
 		var pad := project(wave.ground(lane.pad))

@@ -1,6 +1,6 @@
 # Building catalogue: Brazos Boneyard plots
 
-The turntable is the plaza: four outdoor plots face it, one in each quarter, with rails and parked cars between them; the powerhouse stands to the south beside the water tower. Two endgame slots stand in the train shed, one on each side of the engine. The perimeter is strings of abandoned cars to the south and west, loose container stacks by the east and west gates, and two buildings in the north-west corner. The ways in are the east and west gates and the Dallas line; it only looks like a wall once it is upgraded. Clear one, choose what it is for, and the crew raises it. It upgrades itself after a raid when the materials are there, or at once by hand. Large buildings are one per yard. A building cannot stand while its faction's rival has one standing. Pulling a building down returns half of what went into it.
+The turntable is the plaza: four outdoor plots face it, one in each quarter, with rails and parked cars between them; the powerhouse and the water tower stand on either side of the front corridor. Two endgame slots stand in the train shed, one on each side of the engine. The perimeter is strings of abandoned cars to the south and west, loose container stacks by the east and west gates, and two buildings in the north-west corner. The main way in is the wide front corridor, facing the shed, with smaller gates east and west; it only looks like a wall once it is upgraded. Clear one, choose what it is for, and the crew raises it. It upgrades itself after a raid when the materials are there, or at once by hand. Large buildings are one per yard. A building cannot stand while its faction's rival has one standing. Pulling a building down returns half of what went into it.
 
 Power opens the yard. Each plot opens once the yard makes enough of it, tiers 2 and 3 of any building need 20 and 45 power, and every building draws some. When there is too little, the later plots go dark: no bonus, yield, turret or crew until it is back. The powerhouse makes most of it; up to 4 hand-built generators add what their own wires do not use. Hand-built lights, turrets and pumps still need a wire to a generator.
 
@@ -8,13 +8,13 @@ Power opens the yard. Each plot opens once the yard makes enough of it, tiers 2 
 |---|---|---|---|
 | Plot 1, north-east | large | start | 22.4, -8.6 |
 | Plot 2, south-east | large | 14 | 13.8, 9.0 |
-| Plot 3, south-west | large | 34 | -12.6, 10.6 |
+| Plot 3, south-west | large | 34 | -11.5, 8.5 |
 | Plot 4, north-west | large | 34 | -17.2, -8.7 |
-| Powerhouse | power | start | 1, 19.2 |
+| Powerhouse | power | start | -13, 20.6 |
 | Container row, north | wall | start | 33.57, -15.13 |
 | Container row, south | wall | start | 38.6, 11.4 |
 | South train, east | wall | start | 31.25, 28.0 |
-| South train, west | wall | start | -19.01, 28.02 |
+| South train, west | wall | start | -23.45, 25.53 |
 | Siding cars, east | wall | start | 38.5, 20.0 |
 | West train | wall | start | -48.17, 11.78 |
 | Container row, west | wall | start | -38.8, -8.4 |

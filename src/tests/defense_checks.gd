@@ -65,7 +65,7 @@ static func run(game, check: Callable) -> void:
 		check.call(clear and wave.routes[i][0].distance_to(start)<.001 and wave.routes[i][-1].distance_to(end)<.001,lane.name+" unobstructed to apron")
 	game.overview.toggle()
 	check.call(p.camera.is_current() and game.hud.visible,"return to first person")
-	# The Dallas line is the longest walk in.
+	# The front corridor is the longest walk in.
 	for i in 900:
 		await game.get_tree().physics_frame
 		if not wave.active:

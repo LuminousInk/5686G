@@ -100,7 +100,7 @@ func start_wave() -> bool:
 			enemy.collision_layer = 1 if enemy.visible else 0
 			attackers.append(enemy)
 	active = true
-	game.notify("Wave %d   ·   East + West + Dallas line" % (completed+1))
+	game.notify("Wave %d   ·   Front + East + West" % (completed+1))
 	return true
 
 

@@ -14,7 +14,7 @@ func _init(vehicle) -> void:
 	mesh.size = Vector3(.68,1.28,.52)
 	var shape := BoxShape3D.new()
 	shape.size = mesh.size
-	game.get_parent().spawn("VehicleBay",car.HOME+Vector3(3.2,.64,-1),mesh,Color("ac7a2f"),shape)
+	game.get_parent().spawn("VehicleBay",car.HOME+Vector3(1.5,.64,-3),mesh,Color("ac7a2f"),shape)
 	terminal = game.get_parent().get_node("VehicleBay")
 	if Visuals.mount(terminal,{"mesh_path":"res://archive/prop/vehicle_terminal.gltf"}):
 		terminal.get_node("Mesh").hide()

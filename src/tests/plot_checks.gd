@@ -110,7 +110,7 @@ static func run(game, check: Callable) -> void:
 	var body: CharacterBody3D = game.player
 	var home := body.position
 	var line: Dictionary = plots.plan.plots[7]
-	var steps_up: Transform3D = PlotWall.frames(line)[PlotWall.STAIR[0]]
+	var steps_up: Transform3D = PlotWall.frames(line)[int(line.get("stair",PlotWall.STAIR)[0])]
 	var stroll := [steps_up*Vector3(3.2,0,1.8),steps_up*Vector3(3.2,0,.2),PlotWall.frames(line)[2].origin,PlotWall.frames(line)[4].origin]
 	body.position = steps_up*Vector3(-4.6,.01,1.8)
 	for spot in stroll:
@@ -152,6 +152,9 @@ static func run(game, check: Callable) -> void:
 		for side in [-1.5,0,1.5]:
 			var shift: Vector3 = ahead.cross(Vector3.UP)*side
 			open_ways = open_ways and space.intersect_ray(PhysicsRayQueryParameters3D.create(from+shift,from+ahead*20+shift)).is_empty()
+	# The front is the main way in, clear for nine metres across.
+	for x in [-4.5,0,4.5]:
+		open_ways = open_ways and space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x,1,42),Vector3(x,1,17))).is_empty()
 	check.call(open_ways,"all three entrances stay open with the wall finished")
 	check.call(plots.guards.rows.any(func(row): return row.body.position.y>2),"garrisons man the wall")
 	game.saves.restore(JSON.stringify(kept,"",true,true))
