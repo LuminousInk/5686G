@@ -10,6 +10,8 @@ Compare multiple outfits with the [private lineup viewer](lineup.md). Each weare
 
 Check [held equipment](equipment.md) on individual wearers, then use the [firing line](firing_line.md) to try the group dodge drill.
 
+For an equipped encounter, start with [close quarters](clash.md). It connects a chosen opponent's approach, swing, gunfire, weapon reload and defeat in one disposable session. The [group rehearsal](fall.md#playable-session-rehearsal) remains available with all six shooters.
+
 ## Run from a source checkout
 
 Use Godot 4.6 stable and the project renderer. In a private shell set `MUTANT_LAB_SOURCE` to the absolute path of an external, self-contained GLB and `MUTANT_LAB_SHA256` to its expected digest. Use real absolute filesystem paths outside Git for source, temporary files and captures. The lab rejects linked paths and Godot virtual paths. Do not place values in project settings or versioned scripts.

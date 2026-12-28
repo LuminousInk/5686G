@@ -174,6 +174,12 @@ func _lost(i: int) -> bool:
 	return false
 
 
+func _move_player(axis: float) -> void:
+	player.move(Vector2(clampf(axis, -1.0, 1.0), 0.0))
+	player._physics_process(STEP)
+	player.position.x = clampf(player.position.x, -SIDES, SIDES)
+
+
 func step(axis := 0.0) -> bool:
 	if not active or not is_finite(axis):
 		return false
@@ -187,9 +193,7 @@ func step(axis := 0.0) -> bool:
 		if not guns[i].gear.intact() or not is_instance_valid(shooters[i]):
 			return _lost(i)
 	clock += 1
-	player.move(Vector2(clampf(axis, -1.0, 1.0), 0.0))
-	player._physics_process(STEP)
-	player.position.x = clampf(player.position.x, -SIDES, SIDES)
+	_move_player(axis)
 	for i in guns.size():
 		if not _advance(i):
 			return _lost(i)
