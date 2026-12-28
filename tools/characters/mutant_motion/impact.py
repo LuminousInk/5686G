@@ -1,4 +1,4 @@
-"""Prepare one armed reaction and privately verify its source, grip and contact."""
+"""Prepare one armed reaction or sweep and privately verify its source, grip and contact."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -8,11 +8,13 @@ import numpy as np
 import calibration
 import contacts
 import donor_audit
-import impact_solve as solve
+import impact_solve
+import reaction
+import strike
+import sweep_solve
 import take_audit
 import take_io
 from prepare import checked, ENTRIES, read_motion
-from reaction import KEY, NAME
 from regions import surface
 from source import external, require
 from stride import dump, record
@@ -42,6 +44,8 @@ def measure(args, profile, take, data):
         report["display"] = display
     report["loop"] = take_audit.loop_quality(mesh, body[::take_io.SUBSTEPS])
     report["relative_hand_error"] = grip(profile, body)
+    if take.action == "sweep":
+        report["carrier"] = sweep_solve.carrier(profile, body).round(9).tolist()
     report["contact"] = contacts.evaluate(mesh, region, body, take_io.SUBSTEPS * take_io.RATE, args.blender)
     take_audit.intact(report)
     take_audit.planted_feet(report)
@@ -52,10 +56,13 @@ def run(args):
     folder = external(args.output)
     require(folder.parent.is_dir() and not folder.exists(), "Supply a new external output folder")
     raw = checked(external(args.style).read_bytes(), args.style_pin, "style")
+    if args.sweep:
+        require(args.rendered and args.detail and args.detail_pin, "Check a sweep on the detailed display")
+    solve, source = (sweep_solve, strike) if args.sweep else (impact_solve, reaction)
     style = solve.parse(raw)
     profile = calibration.load(args.roles, args.calibration)
-    donor = read_motion(KEY, external(args.motion).read_bytes())
-    errors = donor_audit.check(KEY, args.motion, args.godot, args.rendered)
+    donor = read_motion(source.KEY, external(args.motion).read_bytes())
+    errors = donor_audit.check(source.KEY, args.motion, args.godot, args.rendered)
     take = solve.solve(profile, style, external(args.hold).read_bytes(), donor)
     pin = solve.motion_pin(raw, donor)
     data = take_io.encode(profile, pin, take)
@@ -63,7 +70,7 @@ def run(args):
     report = {
         "action": style.action, "source": profile.target.model.digest, "calibration": profile.digest,
         "style_sha256": args.style_pin, "hold_sha256": style.hold_sha256,
-        "donor": KEY, "donor_action": NAME, "raw_motion": ENTRIES[KEY]["sha256"],
+        "donor": source.KEY, "donor_action": source.NAME, "raw_motion": ENTRIES[source.KEY]["sha256"],
         "decoded_motion": donor.digest, "donor_errors_mm_deg_relative_scale": errors.tolist(),
         "source_seconds": take.source_times.tolist(), "key_ticks": take.key_ticks.tolist(),
         "motion": pin, "graphical": args.rendered, "result": result,
@@ -86,6 +93,7 @@ def main():
     cli.add_argument("--godot", default="godot")
     cli.add_argument("--blender", default="blender")
     cli.add_argument("--rendered", action="store_true")
+    cli.add_argument("--sweep", action="store_true", help="Use the two-hand cross and measure its carrier")
     try:
         run(cli.parse_args())
     except (OSError, ValueError, KeyError, IndexError, TypeError, OverflowError,

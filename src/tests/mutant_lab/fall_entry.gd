@@ -66,7 +66,11 @@ func _walk(clock: float, distance: float) -> bool:
 func start(motion: Fall, gun: Fire) -> void:
 	track = motion
 	var reaction := gun.reaction
-	if gun.reload_phase > 0.0 and gun.reload_phase < 1.0:
+	if gun.melee.track:
+		previous = gun.melee.track.motion
+		path = gun.melee.track.path
+		phase = gun.melee.phase
+	elif gun.reload_phase > 0.0 and gun.reload_phase < 1.0:
 		previous = gun.gear.reload_take
 		path = gun.gear.return_path
 		phase = gun.reload_phase

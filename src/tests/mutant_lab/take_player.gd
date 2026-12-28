@@ -74,7 +74,7 @@ func _header(data: Dictionary) -> bool:
 	if not data.reference is String or not source.has_animation(data.reference) or not data.action is String:
 		return false
 	if data.action not in ["idle", "hurt", "strike", "hold", "reload", "patrol", "rush",
-			"flinch", "stagger", "defeat", "brake"]:
+			"flinch", "stagger", "defeat", "brake", "sweep"]:
 		return false
 	if not _integer(data.pelvis, skin.get_bind_count()):
 		return false

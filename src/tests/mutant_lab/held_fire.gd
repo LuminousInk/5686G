@@ -4,6 +4,7 @@ extends RefCounted
 
 const Equipment = preload("res://tests/mutant_lab/held.gd")
 const Reaction = preload("res://tests/mutant_lab/armed_reaction.gd")
+const Sweep = preload("res://tests/mutant_lab/sweep_action.gd")
 const Session = preload("res://gameplay/session.gd")
 const HZ := 60
 const WINDUP := 37
@@ -28,6 +29,7 @@ signal cue(name: StringName, position: Vector3)
 var game: Session
 var gear: Equipment
 var reaction: Reaction
+var melee := Sweep.new()
 var shooter: CharacterBody3D
 var pool: WeaponVfxPool
 var reach := 0.0
@@ -140,19 +142,32 @@ func _shoot() -> void:
 	fired.emit(from, to, kind, player_hit)
 
 
+func swing(track: Sweep.Track) -> bool:
+	if not _alive() or state != &"idle" or cooldown > 0 or not track or track.gear != gear:
+		return false
+	if tick - fired_at < interval or not melee.begin(track, game, shooter, tick / float(HZ)):
+		return false
+	_enter(&"sweep")
+	cue.emit(&"sweep_warn", track.point())
+	return true
+
+
 func interrupt(defeated: bool, frames := 21) -> void:
 	if state == &"defeat":
 		return
 	# A second short hit cannot shorten an interruption already in progress.
 	cooldown = maxi(cooldown if state == &"stagger" else 1, frames)
 	if defeated:
+		melee.clear()
 		_enter(&"defeat")
 	elif state != &"stagger":
 		interrupted_at = reload_phase if state == &"reload" else 0.0
-		return_ticks = 0
+		if melee.resolved:
+			cooldown = maxi(cooldown, melee.finish - elapsed)
+		return_ticks = melee.cancel()
 		if interrupted_at > 0.0:
 			return_ticks = maxi(gear.return_path.duration(interrupted_at), mini(cooldown, 21))
-			cooldown = maxi(cooldown, return_ticks)
+		cooldown = maxi(cooldown, return_ticks)
 		_enter(&"stagger")
 
 
@@ -181,11 +196,13 @@ func _pose() -> bool:
 	var distance := gear.wearer.body.global_position.distance_to(game.player.global_position)
 	var seconds := tick / float(HZ)
 	reload_phase = 0.0
+	if melee.track:
+		return melee.pose(elapsed, seconds, distance)
 	if gear.reload_take:
 		if state == &"reload":
 			reload_phase = clampf(elapsed / float(RELOAD), 0.0, 1.0)
 			return gear.refill(reload_phase, seconds, distance)
-		if state == &"stagger" and return_ticks > 0 and elapsed <= return_ticks:
+		if state == &"stagger" and interrupted_at > 0.0 and return_ticks > 0 and elapsed <= return_ticks:
 			# Retrace the tested motion. A cancelled reload never grants rounds.
 			reload_phase = gear.return_path.retract(interrupted_at, float(elapsed) / return_ticks)
 			return gear.refill(reload_phase, seconds, distance)
@@ -206,6 +223,14 @@ func advance(trigger: bool) -> bool:
 	if not _pose() or not gear.emitter.is_visible_in_tree():
 		return false
 	match state:
+		&"sweep":
+			var event := melee.resolve(game, shooter, damage, elapsed)
+			if not event.is_empty():
+				cue.emit(event, melee.track.point())
+			if state == &"sweep" and elapsed >= melee.finish:
+				gear.stance.begin()
+				melee.clear()
+				_enter(&"idle")
 		&"idle":
 			if rounds == 0:
 				_enter(&"reload")
