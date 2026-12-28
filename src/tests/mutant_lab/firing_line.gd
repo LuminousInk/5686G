@@ -20,14 +20,22 @@ var contacts := {}
 var shift := 0.0
 
 
+func _placement() -> Vector3:
+	return View.MARK
+
+
+func _controls() -> PanelUI:
+	return PanelUI.new()
+
+
 func _ready() -> void:
 	# A preview may be instantiated and released without entering a tree.
-	panel = PanelUI.new()
+	panel = _controls()
 	anchor = Node3D.new()
 	var overlay := CanvasLayer.new()
 	add_child(overlay)
 	overlay.add_child(panel)
-	anchor.position = View.MARK
+	anchor.position = _placement()
 	add_child(anchor)
 	var args := OS.get_cmdline_user_args()
 	if args.size() != 2 or not team.open(anchor, args[0], args[1]):
@@ -57,7 +65,7 @@ func _shot(_row: int, _start: Vector3, _end: Vector3, _kind: String, hit: bool) 
 
 func _focus() -> Vector3:
 	if selected < 0:
-		return View.MARK + Vector3(0, 1.85, 0.0)
+		return anchor.global_position + Vector3(0, 1.85, 0.0)
 	return team.arsenal.items[selected].wearer.body.global_position + Vector3(0, 1.73, 0.45)
 
 

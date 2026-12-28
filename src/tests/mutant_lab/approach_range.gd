@@ -17,7 +17,8 @@ func _frame() -> void:
 		super._frame()
 		return
 	var aspect := maxf(get_viewport().get_visible_rect().size.aspect(), 0.35)
-	var aim := View.MARK + Vector3(0, 1.75, 2)
+	var origin := anchor.global_position
+	var aim := origin + Vector3(0, 1.75, 2)
 	if eye:
 		team.player.camera.make_current()
 		team.player.camera.look_at(aim)
@@ -27,14 +28,14 @@ func _frame() -> void:
 	camera.make_current()
 	# Looking down the arc uses the long axis of a portrait screen.
 	if aspect < 0.9 and team.guns.size() >= 4:
-		camera.global_position = View.MARK + Vector3(-19, 17, 6)
-		camera.look_at(View.MARK + Vector3(-2.4, 1.5, 2.25))
+		camera.global_position = origin + Vector3(-19, 17, 6)
+		camera.look_at(origin + Vector3(-2.4, 1.5, 2.25))
 		camera.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(31)) * maxf(1.0, 0.54 / aspect)))
 		return
-	var width := absf(line.lanes[0].start.x - View.MARK.x) if not line.lanes.is_empty() else absf(
+	var width := absf(line.lanes[0].start.x - origin.x) if not line.lanes.is_empty() else absf(
 			team.guns[0].gear.wearer.body.position.x)
 	var span := maxf(6.8, (2.0 * width + 4.8) / aspect)
-	camera.global_position = View.MARK + Vector3(0, 1.94, 16.5)
+	camera.global_position = origin + Vector3(0, 1.94, 16.5)
 	camera.look_at(aim)
 	camera.fov = clampf(rad_to_deg(2 * atan(span * 0.5 / 12.6)), 24, 163)
 

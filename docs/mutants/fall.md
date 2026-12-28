@@ -45,3 +45,37 @@ godot --headless --path src --script res://tests/mutant_lab/fall_witness.gd -- \
 The witness rejects swapped or damaged rows and replays all 480 Hz samples, including heat fade, wrist separation, deterministic settling and restoration. An optional third argument names an existing external directory for new `row-N.bin` files. Each sample contains one skinning matrix per bind and then the two wrist frames and carrier frame. Each matrix stores four float32 vectors in visual-root space, ordered basis X, Y, Z, origin. Use those exports for independent geometry checks. No external geometry scanner runs inside the playback witness.
 
 For a 60 Hz presentation, start `FallPlayer.sample` at tick zero and advance by eight up to `duration`. Hold the last pose until reset. Call `restore` before rearming, then `FallSet.close` before removing the equipped actors. Check a full body side view as well as first person. A gun that clears the floor can still appear suspended.
+
+## Playable session rehearsal
+
+```sh
+godot --path src res://tests/mutant_lab/terminal_range.tscn -- "$PRIVATE_SET" "$SET_SHA256"
+godot --headless --path src --script res://tests/mutant_lab/terminal_witness.gd -- "$PRIVATE_SET" "$SET_SHA256"
+godot --headless --path src --script res://tests/mutant_lab/fall_join_witness.gd -- "$PRIVATE_SET" "$SET_SHA256"
+```
+
+The earlier [impact scene](impact.md) still exercises nonlethal responses. In this opt-in scene, W or **Walk** starts a patrol. Space or **Rush** starts a faster approach. The selected NPCs each warn and fire a burst. Use A and D to dodge, the arrows to select one NPC or the group, Tab to switch cameras, H to hide the panel, P to pause and R to reset. Desktop and touch share the same controls. A second press of Space requests another burst after recovery. Only living NPCs can accept orders.
+
+With the panel visible, tap or click an exposed target before the approach or after arrival. A double tap or right click requests a stronger response at the same damage. J and K remain motion checks without damage. **Next shooter** moves past a defeated selection. **Restart** restores the cast, clears the effects and discards the lab session's XP.
+
+Taps are test contacts. The scene uses the first existing weapon record for a damage amount and minimum cadence. It neither equips a player gun nor spends player resources. The first-person and inspection cameras are valid for this input. The ray must reach the ordinary NPC capsule and a visible surface through any cover. For gameplay integration, use the owner's confirmed damage path once and listen to the NPC callback. Do not submit a second ray or award a second reward.
+
+### Timing and space
+
+- The session removes a terminal target immediately. Its equipped animation may still be returning from a measured tick of recoil, reload, flinch or stagger. The meter returns to the last completed catch while the reserve stays unchanged. The rotor coasts under its own clock.
+- The live session callback also accepts a hit during a stride. This revision finishes the remaining verified stride path before the one-shot fall. That can take most of the approach if hit early. Pointer damage during travel stays disabled for this revision.
+- Every actor reserves a level lane that includes the full rear landing and forward prop extent. A newly blocked landing waits. An overhang check and a grid of floor rays cover the known stationary concrete. This is a lab check, with no guarantee on arbitrary terrain or moving platforms. The range uses a different station from the nonlethal drill to clear the rails. The depot itself is unchanged.
+- When tracking a sidestep, stop turning before two reserved rectangles overlap. A neighbor's reserved area survives the removal of its damage collider. Never use that rectangle as a new hitbox.
+- A release row may also include `contact`, a three-number vertex of the fixed prop in carrier coordinates. Transform it at the exact 480 Hz impact sample, check that it reaches the floor within 3.1 mm and project it onto the concrete. Without that field the impact cue uses the projected grip center and skips metal sparks. Include a separate swept-radius check for moving parts.
+
+### Events
+
+The existing lab cue carries an NPC index, an event name and a world point. Each event is emitted once on the first 60 Hz tick reaching its corresponding 480 Hz sample. The rigid flight stays in the actor's visual frame.
+
+| Cue | World point | Meaning |
+| --- | --- | --- |
+| `release` | Midpoint of both grips at separation | Attachment ends and the prop follows its own track |
+| `equipment_floor` | Projected equipment contact | First metal impact. A measured mark enables the pooled sparks. |
+| `body_floor` | Upper body projected onto the floor | Sustained support and the ground puff |
+
+These cues carry no damage or pickup effect. `health_changed` and the original session own the terminal event. The live witness checks same-tick cancellation, a single reward, independent survivors, cadence, cover behind a target, uneven ground, both extremes of the dodge lane, modal pause, cue times, reset and a lost attachment. The join witness tests each interruption tick independently and reports the maximum local joint change, marker travel and grip error.

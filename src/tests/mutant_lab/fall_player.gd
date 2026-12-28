@@ -18,6 +18,7 @@ var parts := Parts.new()
 var flight: Array[Transform3D] = []
 var release := 0
 var impact := 0
+var ground := Vector3.INF
 var landing := 0
 var duration := 0
 var handoff_error := 0.0
@@ -30,7 +31,11 @@ static func _frame(row: Array) -> Transform3D:
 
 
 static func valid(data: Dictionary, pin: String) -> bool:
-	if data.size() != FIELDS.size() or not data.has_all(FIELDS) or not data.format is String or data.format != FORMAT:
+	if data.size() != FIELDS.size() + int(data.has("contact")) or not data.has_all(FIELDS):
+		return false
+	if not data.format is String or data.format != FORMAT:
+		return false
+	if data.has("contact") and not Take._vector(data.contact, 3):
 		return false
 	if not Take._digest(data.loadout) or data.loadout != pin or not Source._reference(data.take):
 		return false
@@ -122,6 +127,13 @@ func attach(held: Held, path: String, pin: String, cache: Dictionary) -> bool:
 	landing = int(data.back)
 	for row in data.flight:
 		flight.append(_frame(row))
+	ground = Vector3.INF
+	if data.has("contact"):
+		var mark := Vector3(data.contact[0], data.contact[1], data.contact[2])
+		ground = flight[impact - release] * mark
+		if not ground.is_finite() or ground.length() > 10.0 or absf(ground.y + gear.wearer.fit.lift) > 0.0031:
+			detach()
+			return false
 	if not _mount(data) or not parts.mount(gear, data, cache):
 		detach()
 		return false

@@ -56,13 +56,25 @@ func _sidestep(at: Vector2, span: float) -> void:
 	draw_circle(Vector2(x, at.y + 67), 4.0, AMBER)
 
 
+func _action_label() -> String:
+	if hp <= 0:
+		return "Restart"
+	if not armed:
+		return "In progress"
+	return "Volley" if selected < 0 else "Fire"
+
+
+func _scale_ui(compact: bool) -> float:
+	return minf(size.x / (610.0 if compact else 1012.0), 2.1 if compact else 1.0)
+
+
 func _draw() -> void:
 	hits.clear()
 	if not problem.is_empty():
 		super._draw()
 		return
 	var compact := size.aspect() < 1.32
-	magnification = minf(size.x / (610.0 if compact else 1012.0), 2.1 if compact else 1.0)
+	magnification = _scale_ui(compact)
 	if magnification <= 0.0:
 		return
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE * magnification)
@@ -81,7 +93,4 @@ func _draw() -> void:
 		_key("patrol", "Walk", at + Vector2(9, 9), 110)
 		_key("rush", "Rush", at + Vector2(125, 9), 110, true)
 		return
-	var action := "Restart" if hp <= 0 else ("Volley" if selected < 0 else "Fire")
-	if hp > 0 and not armed:
-		action = "In progress"
-	_key("fire", action, at + Vector2(9, 9), 226, armed or hp <= 0)
+	_key("fire", _action_label(), at + Vector2(9, 9), 226, armed or hp <= 0)

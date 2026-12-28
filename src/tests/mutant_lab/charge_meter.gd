@@ -66,3 +66,11 @@ func show_level(remaining: int, capacity: int, cycles: int, progress: float, col
 	material.set_shader_parameter("tint", color)
 	material.set_shader_parameter("reserve", reading)
 	material.set_shader_parameter("activity", sin(PI * progress))
+
+
+func cancel(start: float, end: float, progress: float) -> void:
+	# A terminal interruption returns the dial to the last completed catch.
+	# Leave the visible reserve at the actual number of rounds.
+	angle = lerpf(start, end, smoothstep(0.0, 1.0, progress))
+	rotor.rotation.x = angle
+	material.set_shader_parameter("activity", 0.0)

@@ -42,6 +42,7 @@ func _inputs(plan: Dictionary) -> bool:
 		return false
 	for pair in [["loadout", 3], ["step", 7], ["back", 0], ["impact", 0], ["rate", 1],
 			["groups", null], ["format", 1], ["report", 4], ["indices", "bad"], ["extra", []],
+			["contact", null], ["contact", [0.0, 1.0]], ["contact", [0.0, NAN, 0.0]],
 			["flight", [[0.0], [0.0]]], ["take", {"path": "", "sha256": []}]]:
 		var broken := data.duplicate(false)
 		broken[pair[0]] = pair[1]
@@ -53,6 +54,10 @@ func _inputs(plan: Dictionary) -> bool:
 		if not _check(not Fall.valid(broken, gear.loadout_pin), "discontinuity"):
 			return false
 	var other := squad.items[1]
+	var legacy := data.duplicate(false)
+	legacy.erase("contact")
+	if not _check(Fall.valid(legacy, gear.loadout_pin), "optional floor cue"):
+		return false
 	var report := Take.read(data.report.path, data.report.sha256)
 	if not _check(Fall.binding(gear, data, report) and not Fall.binding(other, data, report), "wardrobe identity"):
 		return false

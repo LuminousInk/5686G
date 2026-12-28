@@ -12,6 +12,8 @@ var gear: Held
 var short := Take.new()
 var long := Take.new()
 var recoil := Join.new()
+var flinch_path := Join.new()
+var stagger_path := Join.new()
 var current: Take
 var age := 0
 var remaining := 0
@@ -26,17 +28,16 @@ static func duration(motion: Take) -> int:
 	return roundi(motion.animation.length * HZ)
 
 
-func _scan(motion: Take, recoil_path: bool) -> bool:
+func _scan(motion: Take, path: Join) -> bool:
 	var steps := roundi(motion.animation.length * Take.RATE)
-	if not recoil_path and steps % 2 != 0:
+	if path != recoil and steps % 2 != 0:
 		return false
 	motion.begin()
 	for i in steps + 1:
 		motion.seek(i / float(Take.RATE))
 		if not gear._align():
 			return false
-		if recoil_path:
-			recoil.add(gear.carrier.transform * gear.emitter.position)
+		path.add(gear.carrier.transform * gear.emitter.position)
 	return true
 
 
@@ -46,7 +47,7 @@ func attach(held: Held, data: Dictionary) -> bool:
 	gear = held
 	if not Bridge.mount(gear, short, data.flinch, &"flinch") or \
 			not Bridge.mount(gear, long, data.stagger, &"stagger") or duration(short) >= duration(long) or \
-			not _scan(gear.stance, true) or not _scan(short, false) or not _scan(long, false):
+			not _scan(gear.stance, recoil) or not _scan(short, flinch_path) or not _scan(long, stagger_path):
 		detach()
 		return false
 	gear.stance.begin()
@@ -133,5 +134,7 @@ func detach() -> void:
 			motion.player.free()
 	gear = null
 	recoil = Join.new()
+	flinch_path = Join.new()
+	stagger_path = Join.new()
 	short = Take.new()
 	long = Take.new()
