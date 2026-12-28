@@ -219,3 +219,8 @@
 - 35d18c6. Added the crossed pistons, Rawls court, damaged pump roofs, crews, weigh stand, casting hoist and pit lanes.
 - Godot 4.6 startup exited 0. Road-level captures show a clear western entrance with the survey tracks in both gates.
 - The first road overlay clipped through sloping ground. Godot and Quick drive now share tyre paths in the terrain shader.
+
+## Texas Brotherhood on Interstate 35
+- 677d02a. Built the two bunker approaches, recovery stand, tow crew, dispatch counter and Waco freight and water pullouts. Lowered both guided approaches.
+- Godot imported and booted with 81 models, exit 0. Checked 31 frames including the truck lane, both ramps and rotor clearance.
+- Portable edition uses a local recovery airframe when the archive helicopter is absent.
