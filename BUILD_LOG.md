@@ -229,3 +229,8 @@
 - a57930d. Clad the casting towers, built the south entrance, slag cut, gantry and ladle crane. Shifted the truck and tour to the south while keeping the airborne Reunion Tower view.
 - 81 models, exit 0 and zero script or parse errors. Reviewed 23 in-game views with five sentries, seven workers and the original arena and vault entrances.
 - Quick drive omits the translucent plume meshes. The full renderer retains the smoke.
+
+## Texas tour and vehicle handoffs
+- afdea26. Separated the terrain texture list from generated shader source. Corrected city map leader lines at Waco and Dallas.
+- All 33 WebAssembly blocks and 22 Quick drive assets verified. The exported WebAssembly truck drove at Waco, Hillsboro, Fort Worth and Dallas, switched to flight and exited 0.
+- Checked Quick drive with local WebGL 2. No real handset or Muse session was available.
