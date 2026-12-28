@@ -1,0 +1,7 @@
+# Gameplay reconciliation R013 — isolated review
+
+Supersedes R012 and all earlier cumulative/follow-on patches; apply only R013 to the same pristine canonical base after verifying current owner changes. No merge or owner ref movement.
+
+R012 already incorporates NPC visual fallback, input/HUD, inventory, vehicle and travel usability fixes. R013 additionally fixes the actual higher-layer travel desk losing F8/Escape input ownership to a hidden underlying Shell panel. Native baseline 10/14 reproduced four ownership failures; candidate 14/14 passed, including normal F8 access, beginning travel, cancelling preparation with one Escape, returning-state denial, same-location recovery and re-enabling controls on Resume. Three lines in beta/start.gd guard existing input routing; no travel/rollback, game state, action mechanics, art or world changes.
+
+Actual combined R013 candidate schema and UV validation, headless import, full Godot 4.6.0 native 174/174 and strict save passed with clean runtime log (no post-result warning in this run). Clean pristine apply plus all 25 resulting patch files exactly matched actual tested candidate. SHA-256 `5aa320b76c881ee32d949bdc5ad47a1196adf353403540f9943c1cfea07f16df`. Actual render and physical device remain unverified; new graphical evidence must be generated on supported graphical host before integration. Keep original owner branch safe; no binaries here.
