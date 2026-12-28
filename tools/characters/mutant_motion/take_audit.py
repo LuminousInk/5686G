@@ -88,7 +88,11 @@ def planted(report):
     require(max(report["entry_mm"], report["exit_mm"]) < 0.1, "Neutral endpoint mismatch")
     contact = report["contact"]
     require(not contact["cross_region_ticks"], "Inspect overlapping anatomical regions")
-    require(not contact["new_same_region_ticks"], "New internal triangle intersections")
+    raw = contact["new_same_region_ticks"]
+    fixed = contact.get("new_rigid_pair_ticks", 0)
+    deforming = contact.get("new_deforming_pair_ticks", raw)
+    require(max(fixed, deforming) <= raw <= fixed + deforming, "Inconsistent internal contact counts")
+    require(not deforming, "New internal triangle intersections")
     require((contact["peak_seam_mm"] or 0) < 0.1, "Check for split seams")
     for side, foot in contact["feet"].items():
         require(foot["contact_ranges"] == [[0, report["poses"] - 1]] and

@@ -21,6 +21,7 @@ class Surface:
     shared: np.ndarray
     seams: np.ndarray
     rest: np.ndarray
+    single_bone: np.ndarray
 
     def region(self, name):
         return np.unique(self.faces[self.labels == REGIONS.index(name)])
@@ -58,6 +59,28 @@ def assign(model, roles, influence):
     return votes
 
 
+def unit_faces(faces, native, source):
+    """Only admit a single full-weight bind in both original and imported data."""
+    dominant = native.argmax(axis=1)
+    unique = ((np.count_nonzero(native, axis=1) == 1) & (native.max(axis=1) == 1)
+              & np.all(native == source, axis=1))
+    by_face = np.where(unique, dominant, -1)[faces]
+    return np.where(np.all(by_face == by_face[:, :1], axis=1), by_face[:, 0], -1)
+
+
+def rigid_faces(binds, poses):
+    """Conservative classification for a constant, positive, uniform scale per bind."""
+    result = binds.copy()
+    for joint in np.unique(binds[binds >= 0]):
+        axes = poses[:, joint, :3, :3].astype(float)
+        gram = axes.swapaxes(-1, -2) @ axes
+        baseline = np.trace(gram[0]) / 3
+        if not (baseline > 1e-15 and np.all(np.linalg.det(axes) > 0) and
+                np.max(np.abs(gram / baseline - np.eye(3))) < 1e-5):
+            result[binds == joint] = -1
+    return result
+
+
 def surface(model, mesh, roles):
     faces = triangles(model)
     influence = weights(mesh, len(model.joints))
@@ -71,7 +94,8 @@ def surface(model, mesh, roles):
     seams = pairs[np.all(np.abs(difference) <= 0.00002, axis=1)]
     graph = coo_matrix((np.ones(len(seams)), seams.T), (len(rest), len(rest)))
     shared = connected_components(graph, directed=False)[1]
-    return Surface(faces, labels, shared, seams, rest)
+    single = unit_faces(faces, influence, weights(model.mesh(), len(model.joints)))
+    return Surface(faces, labels, shared, seams, rest, single)
 
 
 def runs(mask):

@@ -45,7 +45,7 @@ The native witness loads only typed position and quaternion tracks, samples the 
 ## Read the results
 
 - The initial and restored reference palettes must match exactly. The first and last take frames must each stay within 0.1 mm of the original weighted reference. The maximum weighted vertex difference from independent glTF sampling must stay under 0.25 mm. A graphical run also checks up to 25 mesh bakes against both reference and native-weight reconstructions within 0.4 mm.
-- The contact pass rejects cross-region intersections and new nonadjacent triangle pairs inside a region relative to the first frame. It reports pre-existing internal contacts separately. The test uses sampled triangle surfaces. Enclosed geometry and motion between samples still require inspection. Inspect armor separately where present.
+- The contact pass rejects cross-region intersections and new deforming contacts inside a region relative to the first frame. It retains all raw counts and [classifies same-bone geometry](README.md#measuring-floor-and-body-contacts) separately. The test uses sampled triangle surfaces. Enclosed geometry and motion between samples still require inspection. Inspect armor separately where present.
 - Both soles must retain contact. Minimum sole height must remain within −1 to +12 mm, with under 1 mm variation and under 1 mm peak stance travel. Equivalent seam pairs must stay within 0.1 mm.
 - For edges over 1 mm and triangles over 1 mm², the lab checks edge ratios between 0.5 and 2 and area ratios between 0.4 and 2.5. It also flags reversed normals against a local prediction from the triangle’s mean skin weights. These are screening thresholds. Review outliers, lighting and silhouette in motion before accepting a take visually.
 

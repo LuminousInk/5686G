@@ -8,14 +8,15 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from audit import RATE, capture, native_mesh, native_rig, palette, u32
-from regions import REGIONS, foot_trace, runs, seam_gap, surface
+from regions import REGIONS, foot_trace, rigid_faces, runs, seam_gap, surface
 from rig import SIDES, read_roles
 from source import external, pinned_source, require, skin_points
 
 
-def overlaps(folder, region, count, blender):
+def overlaps(folder, region, poses, blender):
+    count = len(poses)
     np.savez(folder / "geometry.npz", faces=region.faces, labels=region.labels,
-             shared=region.shared, size=len(REGIONS))
+             shared=region.shared, size=len(REGIONS), rigid=rigid_faces(region.single_bone, poses))
     script = Path(__file__).with_name("intersections.py")
     command = [blender, "-b", "--factory-startup", "--disable-autoexec", "--threads", "1",
                "--python-exit-code", "1", "--python", str(script), "--", str(folder)]
@@ -24,12 +25,13 @@ def overlaps(folder, region, count, blender):
     require(run.returncode == 0, f"Blender overlap check failed. {run.stdout[-1200:]}")
     result = np.load(folder / "counts.npy", allow_pickle=False)
     require(result.shape == (count, len(REGIONS), len(REGIONS)), "Unexpected overlap count shape")
-    additions = np.load(folder / "additions.npy", allow_pickle=False)
-    require(additions.shape == (count, len(REGIONS)), "Unexpected contact changes")
-    return result, additions
+    changes = np.load(folder / "additions.npy", allow_pickle=False)
+    require(changes.shape == (2, count, len(REGIONS)) and np.all(changes >= 0) and
+            np.all(changes[1] <= changes[0]), "Unexpected contact changes")
+    return result, changes[0], changes[1]
 
 
-def overlap_report(counts, additions):
+def overlap_report(counts, additions, fixed):
     cross = np.triu(counts, 1).sum(axis=(1, 2))
     details = {}
     for a, b in zip(*np.nonzero(counts.max(axis=0))):
@@ -39,10 +41,13 @@ def overlap_report(counts, additions):
                          "at_tick": int(series.argmax()), "ranges": runs(series > 0)}
         if a == b:
             details[name]["peak_new_pairs"] = int(additions[:, a].max())
+            details[name]["peak_new_rigid_pairs"] = int(fixed[:, a].max())
             details[name]["initial_pairs"] = int(series[0])
             details[name]["minimum_pairs"] = int(series.min())
     return {"cross_region_ticks": int(np.count_nonzero(cross)),
             "new_same_region_ticks": int(np.count_nonzero(additions.any(axis=1))),
+            "new_rigid_pair_ticks": int(np.count_nonzero(fixed.any(axis=1))),
+            "new_deforming_pair_ticks": int(np.count_nonzero((additions - fixed).any(axis=1))),
             "no_cross_region_overlap": runs(cross == 0), "pairs": details}
 
 
@@ -68,11 +73,11 @@ def evaluate(mesh, region, poses, rate, blender, travel=None):
             low_y = points[:, :, 1].min(axis=1) * 1000
         finally:
             del points
-        counts, additions = overlaps(folder, region, len(poses), blender)
+        counts, additions, fixed = overlaps(folder, region, poses, blender)
     return {"ticks": len(poses), "hz": rate, "feet": feet,
             "min_y_mm": [float(low_y.min()), float(low_y.max())],
             "seam_pairs": len(region.seams), "peak_seam_mm": seam_mm,
-            **overlap_report(counts, additions)}
+            **overlap_report(counts, additions, fixed)}
 
 
 def measure(godot, blender, profile):

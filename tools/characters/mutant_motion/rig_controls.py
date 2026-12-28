@@ -6,7 +6,10 @@ from io import BytesIO
 from pathlib import Path
 import subprocess
 
+import numpy as np
+
 from audit import capture, check_vectors, native_mesh, native_rig
+from regions import rigid_faces, triangles, unit_faces
 from rig import native_rest, read_roles, rest_skin, validate_roles, weights
 from source import pinned_source, require
 
@@ -111,8 +114,37 @@ def run(godot, profile):
     count = skeleton_controls(source, mesh, rest)
     count += orientation_controls(source)
     count += anatomy_controls(source, roles)
+    contact_controls(source, mesh)
     require(pinned_source().digest == source.digest, "Input changed during checks")
     print(f"PASS rig controls | {count} expected rejections")
+
+
+def contact_controls(model, mesh):
+    faces = triangles(model)
+    native = weights(mesh, len(model.joints))
+    original = weights(model.mesh(), len(model.joints))
+    ids = unit_faces(faces, native, original)
+    single = np.flatnonzero(ids >= 0)
+    if not len(single):
+        print("SKIP rigid contact controls | no full-weight triangle")
+        return
+    index = single[0]
+    bind = ids[index]
+    local = faces[[index]]
+    changed = original.copy()
+    changed[local[0, 0], bind] -= 1e-8
+    require(unit_faces(local, native, changed)[0] == -1, "Source weight mismatch overlooked")
+    require(unit_faces(local, changed, changed)[0] == -1, "Partial weight counted as rigid")
+    # Check classification through time, including a bad intermediate sample.
+    poses = np.tile(model.globals(model.rest)[model.joints] @ model.bind, (3, 1, 1, 1))
+    if rigid_faces(ids, poses)[index] < 0:
+        print("SKIP rigid transform controls | rest transform is ineligible")
+        return
+    for scale in ((1, 0, 1), (1, 2, 1), (-1, 1, 1), (2, 2, 2)):
+        invalid = poses.copy()
+        invalid[1, bind, :3, :3] *= scale
+        require(rigid_faces(ids, invalid)[index] == -1, "Invalid transform counted as rigid")
+    print("PASS rigid contact controls | six weight and transform changes rejected")
 
 
 if __name__ == "__main__":

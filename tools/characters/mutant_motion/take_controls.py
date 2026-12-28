@@ -94,6 +94,8 @@ def negative_controls(profile, donor, take, roles, config, result):
         for key in steps[:-1]:
             entry = entry[key]
         entry[steps[-1]] = value
+        if field == "contact/new_same_region_ticks":
+            entry["new_deforming_pair_ticks"] = 1
         total += rejects(field, reason, planted, bad)
     total += rejects("reflection", "reflection", orientation, np.diag([-1, 1, 1]))
     total += rejects("overreach", "unreachable", elbow, np.zeros(3), np.array([3., 0., 0.]),
