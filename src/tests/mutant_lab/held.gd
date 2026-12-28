@@ -17,6 +17,7 @@ const MAX_TWIST := 0.003
 
 var wearer: Wearer
 var stance := Take.new()
+var stance_pin := ""
 var reload_take: Take
 var meter: Meter
 var rotor: Rotor
@@ -85,6 +86,7 @@ func _setup(data: Dictionary, stock: Source) -> bool:
 	if not stance.prepare(wearer.visual, wearer.actor, pose.path, pose.sha256) or stance.action != &"hold":
 		return false
 	var original := wearer.fit.pair.idle
+	stance_pin = pose.sha256
 	if stance.calibration != original.calibration or stance.reference != original.reference or stance.tick != original.tick:
 		return false
 	if data.has("reload"):
@@ -248,6 +250,7 @@ func detach() -> void:
 	scales.clear()
 	wearer = null
 	stance = Take.new()
+	stance_pin = ""
 	carrier = null
 	item = null
 	support = null

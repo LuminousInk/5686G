@@ -74,3 +74,5 @@ The moving part turns around visual +Z through the pivot. It gains speed during 
 | `interrupt(true)` | Stop permanently. The encounter owner handles removal, drops and persistence. |
 
 Without a reload take the timer still works. Recoil uses the dedicated hold take. The player viewmodel, main HUD, ongoing AI and shared files are outside this experiment. These scripted trials do not measure phone performance.
+
+For an equipped walk or rush see the [movement witness](stride.md).

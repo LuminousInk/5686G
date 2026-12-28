@@ -52,6 +52,22 @@
       "clips": 1,
       "action": "Punch_Cross"
     },
+    "walk-large": {
+      "collection": "mesh2motion",
+      "file": "walk-large.glb",
+      "sha256": "434ff69d42b67a1ea5dcb2dc1d42b998bdb67788271b445597b29f5ea1cdeee0",
+      "decoded_sha256": "84223062d17ec213c65af1c5255dc3055a9efe15449338bff4753e537a3d6c85",
+      "clips": 1,
+      "action": "Walk_Large"
+    },
+    "zombie-run": {
+      "collection": "mesh2motion",
+      "file": "zombie-run.glb",
+      "sha256": "bdf3dcd3a1d9aca66d83a9f533e7c64a4626e1b22426621696d8bd41d1863298",
+      "decoded_sha256": "f39fd5e73aacfc32b0fdc585652b528e81b81062e0acb3058af7b1734fa6839f",
+      "clips": 1,
+      "action": "Zombie Run"
+    },
     "ual2-standard": {
       "collection": "quaternius",
       "file": "Quaternius-UAL2-Free-Standard-CC0-43-Animations.zip",
