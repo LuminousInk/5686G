@@ -32,7 +32,7 @@ func search(from: Vector3, wide: float, away := false) -> bool:
 		var cost := at.distance_to(body.position)+absf(gap-want)*1.2+crowded(at)*6
 		if cost<score:
 			var path: PackedVector3Array = brain.squad.host.route_between(body.position,at)
-			if path.size()>1 and path[-1].distance_to(at)<.8 and length(path)<wide*2:
+			if path.size()>1 and path[-1].distance_to(at)<.8 and hides(Vector3(path[-1].x,at.y,path[-1].z),from) and length(path)<wide*2:
 				score = cost
 				best = path[-1]
 	return tried>=ENOUGH

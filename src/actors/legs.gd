@@ -87,7 +87,7 @@ func follow(pace := 1.0, weave := 0.0) -> void:
 	settle()
 	gait(speed*60)
 	watch()
-	if ((path[next]-body.position)*Vector3(1,0,1)).length()<(.45 if drift.length()>.001 else .02):
+	if ((path[next]-body.position)*Vector3(1,0,1)).length()<(.4 if drift.length()>.001 and next<path.size()-1 else .05):
 		body.set_meta("next",next+1)
 
 

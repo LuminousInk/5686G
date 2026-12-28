@@ -76,7 +76,7 @@ func reinforce(groups: Array) -> void:
 
 # Height of the open ground, off the collision surface when it is there and off the land's own plan when it is not.
 func foot(at: Vector3) -> Vector3:
-	var hit: Dictionary = game.ray(at+Vector3.UP*3,at+Vector3.DOWN*8,[game.player.get_rid()])
+	var hit: Dictionary = game.ray(at+Vector3.UP*3,at+Vector3.DOWN*8,squad.rids+[game.player.get_rid()])
 	return hit.position if hit and hit.normal.y>.6 else Vector3(at.x,plan_height(at.x,at.z),at.z)
 
 

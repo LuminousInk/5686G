@@ -9,7 +9,7 @@ var fired := 0
 # Odds of one round. Distance, a target crossing the sights and a hurried first look all help the player.
 func chance(gap: float) -> float:
 	var brainy: float = brain.spec.range
-	var odds := lerpf(.8,.3,clampf((gap-4)/maxf(1,brainy*1.3-4),0,1))
+	var odds := lerpf(.9,.4,clampf((gap-4)/maxf(1,brainy*1.3-4),0,1))
 	if brain.eyes.prey==game.player:
 		var across: Vector3 = (game.player.velocity*Vector3(1,0,1)).slide(flat_to(game.player.position))
 		odds *= lerpf(1,.25,clampf(across.length()/6.0,0,1))

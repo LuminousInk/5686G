@@ -188,7 +188,7 @@ func shine(size: float, tint := Color("ff5a24")) -> void:
 		glint = ShotFx.sprite(1,tint,3)
 		body.add_child(glint)
 	glint.show()
-	glint.position = Vector3(0,brain.form.get("eye",brain.eyes.high),-.35-brain.bulk*.8)
+	glint.position = Vector3(0,brain.form.get("eye",brain.eyes.high),-.15-float(brain.form.get("radius",.2))*1.45)
 	glint.scale = Vector3.ONE*size
 	glint.mesh.material.albedo_color = tint
 

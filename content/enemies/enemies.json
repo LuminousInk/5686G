@@ -11,8 +11,8 @@
       "loot_table_id": "raider_cache",
       "mesh_path": "res://archive/characters/raider.gltf",
       "sight": 40,
-      "range": 16,
-      "speed": 3.1,
+      "range": 26,
+      "speed": 3.8,
       "drop": {
         "metal_scrap": 2
       }
@@ -27,8 +27,8 @@
       "loot_table_id": "raider_cache",
       "mesh_path": "res://archive/characters/raider.gltf",
       "sight": 42,
-      "range": 16,
-      "speed": 3.1,
+      "range": 26,
+      "speed": 3.9,
       "drop": {
         "metal_scrap": 2
       }
@@ -44,7 +44,7 @@
       "mesh_path": "res://archive/characters/ghoul.gltf",
       "sight": 34,
       "range": 2,
-      "speed": 4.4,
+      "speed": 5.2,
       "drop": {
         "rubber": 1
       }
@@ -60,7 +60,7 @@
       "mesh_path": "res://archive/characters/ghoul.gltf",
       "sight": 34,
       "range": 2,
-      "speed": 4.4,
+      "speed": 5.2,
       "drop": {
         "rubber": 1
       }
@@ -73,7 +73,7 @@
       "game_damage": 4,
       "threat": 3,
       "loot_table_id": "raider_cache",
-      "mesh_path": "res://archive/characters/signalman.glb",
+      "mesh_path": "res://archive/robots/Enemy_QuadShell.gltf",
       "sight": 34,
       "range": 17,
       "speed": 2.2,
@@ -86,14 +86,14 @@
       "id": "tyrant",
       "name": "Tyrant",
       "archetype": "beast",
-      "max_hp": 480,
+      "max_hp": 700,
       "game_damage": 22,
       "threat": 9,
       "loot_table_id": "raider_cache",
       "mesh_path": "res://archive/characters/tyrant.gltf",
       "sight": 46,
       "range": 3,
-      "speed": 3.6,
+      "speed": 4.2,
       "drop": {
         "metal_scrap": 10,
         "circuitry": 4,
@@ -111,7 +111,7 @@
       "mesh_path": "res://archive/characters/skitter.glb",
       "sight": 40,
       "range": 2,
-      "speed": 5.0,
+      "speed": 6.3,
       "drop": {
         "rubber": 1
       }
@@ -120,14 +120,14 @@
       "id": "stalker",
       "name": "Stalker",
       "archetype": "beast",
-      "max_hp": 48,
+      "max_hp": 60,
       "game_damage": 9,
       "threat": 2,
       "loot_table_id": "ghoul_cache",
       "mesh_path": "res://archive/characters/stalker.glb",
       "sight": 40,
       "range": 2,
-      "speed": 4.8,
+      "speed": 5.6,
       "drop": {
         "rubber": 2
       }
@@ -136,14 +136,14 @@
       "id": "marauder",
       "name": "Marauder",
       "archetype": "beast",
-      "max_hp": 120,
+      "max_hp": 150,
       "game_damage": 13,
       "threat": 5,
       "loot_table_id": "ghoul_cache",
       "mesh_path": "res://archive/characters/marauder.glb",
       "sight": 40,
       "range": 3,
-      "speed": 4.4,
+      "speed": 5.2,
       "drop": {
         "rubber": 3,
         "circuitry": 1
@@ -153,14 +153,14 @@
       "id": "dragoon",
       "name": "Dragoon",
       "archetype": "beast",
-      "max_hp": 220,
+      "max_hp": 300,
       "game_damage": 18,
       "threat": 6,
       "loot_table_id": "ghoul_cache",
       "mesh_path": "res://archive/characters/dragoon.glb",
       "sight": 40,
       "range": 3,
-      "speed": 4.0,
+      "speed": 4.4,
       "drop": {
         "metal_scrap": 3,
         "rubber": 4
@@ -170,7 +170,7 @@
       "id": "heavy",
       "name": "Ironhide",
       "archetype": "raider",
-      "max_hp": 160,
+      "max_hp": 220,
       "game_damage": 14,
       "threat": 6,
       "loot_table_id": "raider_cache",

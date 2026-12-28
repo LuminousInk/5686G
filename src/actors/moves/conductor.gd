@@ -92,6 +92,7 @@ func quake() -> void:
 		ring.queue_free()
 	ring = Rings.make(Color("ffa04a"))
 	game.add_child(ring)
+	body.tree_exiting.connect(ring.queue_free)
 	ring.global_position = body.position+Vector3.UP*.12
 	spread = .6
 	stung = false

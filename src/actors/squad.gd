@@ -29,6 +29,8 @@ var known := Vector3.INF
 # Ticks since anyone saw or heard the player.
 var fresh := 9999
 var holders := {"claws":{},"guns":{}}
+# Who has been refused a turn: since when, and when last.
+var waiting := {}
 var spoken := {}
 var started := 0
 var dead := 0
@@ -125,7 +127,7 @@ func search_point(brain) -> Vector3:
 	return known
 
 
-# Ask for a turn. A turn runs out by itself, so nobody can sit on it.
+# Ask for a turn. A turn runs out by itself, so nobody can sit on it, and whoever has waited two seconds goes first.
 func take(kind: String, brain, weight := 1.0, hold := 90) -> bool:
 	var table: Dictionary = holders[kind]
 	var used := 0.0
@@ -135,8 +137,18 @@ func take(kind: String, brain, weight := 1.0, hold := 90) -> bool:
 		elif key!=brain:
 			used += table[key][1]
 	var room: float = CLAWS if kind=="claws" else float(GUNS+(1 if started>7 else 0))
-	if used>0 and used+weight>room+.01:
+	var fits := used==0 or used+weight<=room+.01
+	if fits and not table.has(brain):
+		for key in waiting.keys():
+			var row: Array = waiting[key]
+			if not is_instance_valid(key) or now-row[1]>30:
+				waiting.erase(key)
+			elif key!=brain and row[2]==kind and now-row[0]>120 and (not waiting.has(brain) or row[0]<waiting[brain][0]):
+				fits = false
+	if not fits:
+		waiting[brain] = [waiting[brain][0] if waiting.has(brain) else now,now,kind]
 		return false
+	waiting.erase(brain)
 	table[brain] = [now+hold,weight]
 	peak[kind] = maxf(peak[kind],used+weight)
 	return true
@@ -155,6 +167,9 @@ func roles() -> void:
 	guns.sort_custom(func(a,b): return a.actor.position.distance_to(known)<b.actor.position.distance_to(known))
 	if guns.size()<2 or guns[0].actor.position.distance_to(known)>26:
 		return
+	for i in guns.size():
+		if i and guns[i].ploy.role=="hold":
+			guns[i].ploy.role = "push"
 	guns[0].ploy.hold()
 	for i in range(1,guns.size()):
 		var ploy = guns[i].ploy
