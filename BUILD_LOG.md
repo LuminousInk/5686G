@@ -224,3 +224,8 @@
 - 677d02a. Built the two bunker approaches, recovery stand, tow crew, dispatch counter and Waco freight and water pullouts. Lowered both guided approaches.
 - Godot imported and booted with 81 models, exit 0. Checked 31 frames including the truck lane, both ramps and rotor clearance.
 - Portable edition uses a local recovery airframe when the archive helicopter is absent.
+
+## The Crucible at Dealey Crater
+- a57930d. Clad the casting towers, built the south entrance, slag cut, gantry and ladle crane. Shifted the truck and tour to the south while keeping the airborne Reunion Tower view.
+- 81 models, exit 0 and zero script or parse errors. Reviewed 23 in-game views with five sentries, seven workers and the original arena and vault entrances.
+- Quick drive omits the translucent plume meshes. The full renderer retains the smoke.
