@@ -106,3 +106,23 @@ A set contains `stance`, the hold SHA-256, and `idle`, `flinch` and `stagger`. E
 Call `order(index)` on the physics clock. The guard returns along the breathing path, then checks the firing lane again before spin-up. A blocked lane cancels the order. Call `respond(index, strong)` on confirmed contact to interrupt the order. A stronger hit can escalate an existing reaction. Another guard can react independently. Distant idle sampling never skips a shot, reaction or return to the firing stance.
 
 For a disposable rehearsal use the same `run` call as the firing witness above with `post_motion_witness.gd`. It injects incoming cues and exercises outgoing player damage, interruptions during breath, spin-up and recoil, simultaneous hits, pause, phase recovery, ammo, sound and teardown. It expects a fresh player with 100 HP. It does not fire the player's weapon.
+
+## Return fire with the session weapon
+
+[PostDuel](../../src/tests/mutant_lab/post_duel.gd) adds damageable actors to the same outdoor watch. Use a **new, disposable session** without an active save, automatic saves or manual save controls. This test spends real session rounds, AP and HP, and can earn XP. No reward or resource is rolled back on close. Only the lab bodies and temporary enemy records are removed.
+
+Use the same post layout. Point its `encounter` reference to a document with exactly these fields.
+
+| Field | Value |
+| --- | --- |
+| `format` | `mutant-lab-post-duel-1` |
+| `motion` | Reference to the guarded post plan above |
+| `plates` | Reference to the [impact surface](impact.md) table for the armor in this roster |
+
+1. Deploy after sector loading and wait for physics registration. The lab body uses the stock capsule radius and a standing height measured once per hold on the displayed body, plus the footwear lift. The horns, flame and weapon grant no extra hit area. The shape stays fixed through breath and hits. Each row uses a temporary copy of the firing controller's existing opponent profile, with the row's name for the HUD. No actor receives a persistent sector identity.
+2. Keep normal player commands on `GameSession`. Call `order(i)` on a clear firing lane and call `step()` every physics tick. The player can dodge, fire back with `game.shoot()` and reload with `game.reload_weapon()`. Check `step()` and stop driving the post on failure. Close before changing sectors.
+3. The host ray and receiver decide damage. On a confirmed hit, the lab optionally places a surface cue at the first visible triangle along that ray. Only tagged plate gets a spark. A capsule hit in empty space still counts for the host. A miss creates no lab hit. Existing head marks do not change damage.
+4. Listen for `received(index, hp, terminal, tick)` after the host has applied HP, target membership and XP. Multiple hits before one active step coalesce to the strongest reaction with the latest HP. The lower half of the health bar uses stagger. A lethal hit stops further orders and spins down the rotor. This adapter locks the final pose. It does not animate a fall. Do not also call `respond` for the same shot.
+5. Call `close()` even after early exit. Callbacks disconnect, foreign target order and replacement records survive. No lab entry belongs in a saved sector.
+
+For the positive test use the same witness call with [post_duel_witness.gd](../../src/tests/mutant_lab/post_duel_witness.gd). Use the standard starting sidearm, a full reserve, no upgrades and six cleared marks. The witness takes one round from each post and fires five back, including high and body marks. It checks rewards, reloading, visible impacts, cessation of fire and cleanup. In another fresh session run [post_exit_witness.gd](../../src/tests/mutant_lab/post_exit_witness.gd) with a valid row. It checks a stale plan, a miss, pause, immediate actor removal, record replacement, listener counts and in-memory snapshots. Neither witness writes a save.
