@@ -49,6 +49,7 @@ func run() -> void:
 
 
 func check_loop(w) -> bool:
+	var dismount: Vector3 = game.player.position
 	var sector = w.sectors.loaded.get("boneyard")
 	if not sector:
 		return false
@@ -76,9 +77,19 @@ func check_loop(w) -> bool:
 		return false
 	if not take_part(sector,"return","metal_scrap"):
 		return false
-	for point in [Vector2(86,-90),Vector2(91,-84),Vector2(100,-80),Vector2(106,18)]:
+	for point in [Vector2(86,-90),Vector2(91,-84),Vector2(100,-80),Vector2(106,18),
+			Vector2(88,18),Vector2(88,35),Vector2(dismount.x,dismount.z)]:
 		if not await walk(point):
 			return false
+	# Prove the return reaches the parked car through the normal interaction ray.
+	game.player.camera.look_at(game.car.position+Vector3.UP*.32)
+	if not game.interact() or not game.car.driving:
+		return false
+	print("Re-entered parked buggy at ",game.car.position)
+	await physics_frame
+	if not game.car.exit_vehicle():
+		return false
+	game.player.camera.rotation = Vector3.ZERO
 	var expected: Dictionary = game.saves.deltas.changes()
 	for key in ["set","return"]:
 		if expected.get("boneyard",{}).get("boneyard_cutout_"+key,{}).get("kind")!="looted":
