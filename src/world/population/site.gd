@@ -3,6 +3,7 @@ extends "res://world/rangers/homestead.gd"
 const Cast = preload("res://world/population/cast.gd")
 const Resident = preload("res://world/population/resident.gd")
 const Wreck = preload("res://world/salvage.gd")
+var dust := preload("res://world/population/unpaved.gd").new()
 var people: Array[Resident] = []
 
 
@@ -43,6 +44,7 @@ func desk(x: float,z: float,yaw: float,role: String,goods: int,metal := false) -
 
 
 func stack(x: float,z: float,yaw := 0.,count := 3) -> void:
+	dust.gather(self,x,z,2.26,21)
 	var front := Basis(Vector3.UP,yaw)
 	var p := at(x,z)
 	var base := piece("pallets",p,1.47,yaw)
@@ -66,6 +68,7 @@ func stack(x: float,z: float,yaw := 0.,count := 3) -> void:
 
 func truck(key: String,x: float,z: float,yaw: float,scale_by := .781) -> void:
 	var b := Basis(Vector3.UP,yaw)
+	dust.park(self,x,z,yaw,1.44*scale_by,.828*scale_by,14.83)
 	var a := at(x+b.z.x*1.9,z+b.z.z*1.9)
 	var c := at(x-b.z.x*2.,z-b.z.z*2.)
 	var forward := c.direction_to(a)
@@ -84,6 +87,10 @@ func truck(key: String,x: float,z: float,yaw: float,scale_by := .781) -> void:
 
 func vehicle(slot: int,x: float,z: float,yaw: float) -> void:
 	var b := Basis(Vector3.UP,yaw)
+	if slot not in [45,47]:
+		dust.park(self,x,z,yaw,.786,.375,8.764)
+	else:
+		dust.gather(self,x,z,1.79,17)
 	var a := at(x+b.z.x*1.73,z+b.z.z*1.73)
 	var c := at(x-b.z.x*1.73,z-b.z.z*1.73)
 	var p := (a+c)*.5-Vector3.UP*.057
@@ -99,6 +106,7 @@ func vehicle(slot: int,x: float,z: float,yaw: float) -> void:
 
 
 func rubble(x: float,z: float,radius: float,stacks := 9,large := false) -> void:
+	dust.gather(self,x,z,radius*1.163,stacks*5)
 	for i in stacks:
 		var r := sqrt(rng.randf())*radius
 		var v := Vector2.from_angle(rng.randf()*TAU)*r
@@ -119,3 +127,7 @@ func rubble(x: float,z: float,radius: float,stacks := 9,large := false) -> void:
 func advance(dt: float,at_world: Vector3) -> void:
 	for unit: Resident in people:
 		unit.advance(world,dt,at_world)
+
+func finish() -> void:
+	dust.finish(body)
+	super.finish()

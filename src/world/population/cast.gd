@@ -69,6 +69,8 @@ static func place(parent: Node3D,key: String,at: Vector3,yaw := 0.,factor := 1.,
 		mesh.visibility_range_end = distance
 		mesh.visibility_range_end_margin = distance*.08
 		mesh.extra_cull_margin = 1. if person else .25
+		if key in TRUCKS:
+			mesh.material_override = weather(mesh.name.begins_with("Tire"))
 	pivot.set_meta("crew_bounds",(high-low)*factor)
 	if person:
 		Contact.add(pivot,22,high-low)
@@ -149,3 +151,19 @@ static func block(tool: SurfaceTool,center: Vector3,extent: Vector3,tone: String
 		tool.set_normal(verts[Mesh.ARRAY_NORMAL][k])
 		tool.set_color(Color(tone))
 		tool.add_vertex(center+verts[Mesh.ARRAY_VERTEX][k])
+
+
+static var finishes := {}
+
+
+static func weather(tire: bool) -> Material:
+	if not finishes.has(tire):
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://world/population/freight.gdshader")
+		mat.set_shader_parameter("tire",tire)
+		mat.set_shader_parameter("scars",preload("res://world/materials/ground037_alb_ht.webp"))
+		mat.set_shader_parameter("oxide",preload("res://rendering/materials/iron_color.png"))
+		mat.set_shader_parameter("flats",preload("res://rendering/materials/iron_normal.png"))
+		mat.set_shader_parameter("grit",preload("res://world/materials/wash.png"))
+		finishes[tire] = mat
+	return finishes[tire]
