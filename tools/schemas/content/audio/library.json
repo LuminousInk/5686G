@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Recorded sounds and music",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sounds",
+    "music"
+  ],
+  "properties": {
+    "sounds": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z_]+(\\.[a-z_]+)*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "files",
+          "gain",
+          "bus",
+          "credit"
+        ],
+        "properties": {
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^res://archive/audio/(sfx|music)/[a-z0-9_]+\\.ogg$"
+            }
+          },
+          "gain": {
+            "type": "number",
+            "minimum": -40,
+            "maximum": 6
+          },
+          "bus": {
+            "enum": [
+              "SFX",
+              "Ambience"
+            ]
+          },
+          "credit": {
+            "type": "string",
+            "minLength": 8
+          },
+          "loop": {
+            "type": "boolean"
+          },
+          "reach": {
+            "type": "number",
+            "minimum": 5,
+            "maximum": 1000
+          },
+          "spread": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.5
+          }
+        }
+      }
+    },
+    "music": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z_]+(\\.[a-z_]+)*$"
+      },
+      "required": [
+        "title",
+        "yard_calm",
+        "town",
+        "tension",
+        "raid",
+        "boss",
+        "road",
+        "aftermath"
+      ],
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "gain",
+          "credit"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "pattern": "^res://archive/audio/(sfx|music)/[a-z0-9_]+\\.ogg$"
+          },
+          "gain": {
+            "type": "number",
+            "minimum": -40,
+            "maximum": 6
+          },
+          "credit": {
+            "type": "string",
+            "minLength": 8
+          },
+          "loop": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

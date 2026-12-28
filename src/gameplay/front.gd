@@ -107,7 +107,7 @@ func take(event: InputEvent) -> bool:
 			if state=="dead":
 				retry()
 			if state=="credits":
-				show_state("title")
+				show_state("credits" if FrontWords.turn() else "title")
 			elif state!="falling":
 				var fresh := state=="title"
 				show_state("")

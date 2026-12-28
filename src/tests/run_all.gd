@@ -120,6 +120,7 @@ func run() -> void:
 	await preload("res://tests/town_checks.gd").run(game,check)
 	await preload("res://tests/build_checks.gd").run(game,check)
 	await preload("res://tests/story_checks.gd").run(game,check)
+	await preload("res://tests/sound_checks.gd").run(game,check)
 	await preload("res://tests/highway_drive.gd").run(game,check)
 	await preload("res://tests/road_checks.gd").run(game,check)
 	# Hostile behaviour wants a yard nobody has built on.

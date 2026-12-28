@@ -15,13 +15,18 @@ const CREDITS := ["Fan-made. Not affiliated with or endorsed by Bethesda.",
 	"All converted, renamed and resized. Our versions keep the same licences: share alike.",
 	"creativecommons.org/licenses/by-sa/4.0 (also /3.0 and /2.5)",
 	"Laser rifle: AER9 by Sergey Khanin, adapted. CC BY 4.0","creativecommons.org/licenses/by/4.0",
-	"Hands: Handcraft by kevintngo, MIT. Laser sound: Lentikula, CC0. Font: Share Tech Mono, OFL","Temple: Poly Haven, CC0. Robots: Quaternius, CC0. People: over MakeHuman CC0 work. Godot Engine, LimboAI and Terrain3D, MIT","","Enter) Back"]
+	"Hands: Handcraft by kevintngo, MIT. Laser sound: Lentikula, CC0. Font: Share Tech Mono, OFL","Temple: Poly Haven, CC0. Robots: Quaternius, CC0. People: over MakeHuman CC0 work. Godot Engine, LimboAI and Terrain3D, MIT"]
+const ROWS := 15
+const COLUMNS := 92
+static var book := []
+static var leaf := 0
 
 
 static func lines(front) -> Array:
 	var list := []
 	if front.state=="credits":
-		return CREDITS
+		return pages()[leaf]
+	leaf = 0
 	match front.state:
 		"title":
 			list = ["Fan-made. Act One: The Iron Timetable.","",
@@ -38,3 +43,32 @@ static func lines(front) -> Array:
 		list[3] = "Hold FIRE to shoot. Tap AIM for the sights."
 		list[4] = "Tap BELL when you are ready for a raid."
 	return list
+
+
+# Every borrowed thing by name, a page at a time.
+static func pages() -> Array:
+	if not book.is_empty():
+		return book
+	var rows := []
+	for text in CREDITS+extra():
+		var line := ""
+		for word in String(text).replace("https://","").split(" "):
+			if line.length()+word.length()>COLUMNS:
+				rows.append(line)
+				line = "   "
+			line += (" " if line.strip_edges() else "")+word
+		rows.append(line)
+	for i in range(0,rows.size(),ROWS):
+		book.append(rows.slice(i,i+ROWS)+["","Enter) Next" if i+ROWS<rows.size() else "Enter) Back"])
+	return book
+
+
+# Turns the page. False after the last one.
+static func turn() -> bool:
+	leaf = (leaf+1)%pages().size()
+	return leaf>0
+
+
+static func extra() -> Array:
+	var path := preload("res://gameplay/session.gd").content("credits/people_audio.json")
+	return JSON.parse_string(FileAccess.get_file_as_string(path)).lines if FileAccess.file_exists(path) else []
