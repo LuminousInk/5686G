@@ -85,11 +85,28 @@ func setup(session: Session, held: Equipment, actor: CharacterBody3D, vfx: Weapo
 
 
 func _indicator() -> void:
+	_warning()
 	if gear.meter:
 		var progress := reload_phase if state == &"reload" else 0.0
 		if state == &"stagger" and return_ticks > 0:
 			progress = interrupted_at * (1.0 - smoothstep(0.0, float(return_ticks), float(elapsed)))
 		gear.meter.show_level(rounds, capacity, cycles, progress, color)
+
+
+func _warning() -> void:
+	if not gear:
+		return
+	var age := tick - fired_at
+	var level := 0.0
+	if state == &"windup":
+		level = float(elapsed + 1) / windup
+	elif state == &"burst" and spent < burst and rounds > 0:
+		level = 0.82 * clampf(float(age) / interval, 0.0, 1.0)
+	if gear.meter:
+		gear.meter.set_warning(level)
+	if gear.finish:
+		var flash := 1.0 - smoothstep(0.0, 7.0, float(age)) if state == &"burst" else 0.0
+		gear.finish.drive(level, flash, color)
 
 
 func _enter(next: StringName) -> void:
@@ -169,6 +186,7 @@ func interrupt(defeated: bool, frames := 21) -> void:
 			return_ticks = maxi(gear.return_path.duration(interrupted_at), mini(cooldown, 21))
 		cooldown = maxi(cooldown, return_ticks)
 		_enter(&"stagger")
+	_warning()
 
 
 func react(strong: bool) -> bool:

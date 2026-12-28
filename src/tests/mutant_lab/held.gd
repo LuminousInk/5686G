@@ -6,6 +6,7 @@ const Take = preload("res://tests/mutant_lab/take_player.gd")
 const Join = preload("res://tests/mutant_lab/take_join.gd")
 const Meter = preload("res://tests/mutant_lab/charge_meter.gd")
 const Rotor = preload("res://tests/mutant_lab/prop_rotor.gd")
+const Finish = preload("res://tests/mutant_lab/equipment_finish.gd")
 const Source = preload("res://tests/mutant_lab/prop_source.gd")
 const Wearer = preload("res://tests/mutant_lab/wearer.gd")
 const Lineup = preload("res://tests/mutant_lab/lineup_source.gd")
@@ -22,6 +23,7 @@ var loadout_pin := ""
 var reload_take: Take
 var meter: Meter
 var rotor: Rotor
+var finish: Finish
 var return_path := Join.new()
 var carrier: Node3D
 var item: Node3D
@@ -191,6 +193,7 @@ func intact() -> bool:
 			is_instance_valid(carrier) and carrier.get_parent() == wearer.visual and \
 			(not meter or (is_instance_valid(meter.root) and meter.root.get_parent() == carrier and meter.intact())) and \
 			(not rotor or (rotor.display == item and rotor.intact())) and \
+			(not finish or finish.intact()) and \
 			is_instance_valid(emitter) and emitter.get_parent() == carrier and emitter.visible and \
 			is_instance_valid(item) and item.get_parent() == carrier and item.visible and \
 			is_instance_valid(support) and support.get_parent() == carrier and support.visible
@@ -224,6 +227,9 @@ func _sample(motion: Take, seconds: float, clock: float, distance: float) -> boo
 
 func detach() -> void:
 	ready = false
+	if finish:
+		finish.detach()
+		finish = null
 	if reload_take and is_instance_valid(reload_take.player):
 		reload_take.player.free()
 	reload_take = null

@@ -9,10 +9,12 @@ const Brakes = preload("res://tests/mutant_lab/brake_set.gd")
 const FORMAT := "mutant-lab-falls-1"
 var tracks: Array[Fall] = []
 var bounds: Array = []
+var coated: Array[Held] = []
 
 
 static func valid(data: Dictionary) -> bool:
-	if data.size() != 4 + int(data.has("stops")) or not data.get("format") is String or data.format != FORMAT:
+	var count := 4 + int(data.has("stops")) + int(data.has("finishes"))
+	if data.size() != count or not data.get("format") is String or data.format != FORMAT:
 		return false
 	if data.has("stops") and not Brakes.valid(data.stops):
 		return false
@@ -20,6 +22,12 @@ static func valid(data: Dictionary) -> bool:
 		return false
 	if not data.get("rows") is Array or data.rows.size() < 2 or data.rows.size() > Source.MAX_COUNT:
 		return false
+	if data.has("finishes"):
+		if not data.finishes is Array or data.finishes.is_empty() or data.finishes.size() > data.rows.size():
+			return false
+		for ref in data.finishes:
+			if not Source._reference(ref):
+				return false
 	for v in data.bounds:
 		if v <= 0.02 or v > 10.0:
 			return false
@@ -28,6 +36,32 @@ static func valid(data: Dictionary) -> bool:
 		if not Source._reference(ref) or pins.has(ref.sha256):
 			return false
 		pins[ref.sha256] = true
+	return true
+
+
+func _finish(items: Array[Held], refs: Array) -> bool:
+	var remaining := Held.Finish.PIXELS
+	for ref in refs:
+		var plan := Take.read(ref.path, ref.sha256)
+		var pixels := Held.Finish.cost(plan)
+		if not pixels or pixels > remaining:
+			return false
+		var found := false
+		for item in items:
+			if item.loadout_pin != plan.loadout:
+				continue
+			if item.finish or item.rotor:
+				return false
+			var finish := Held.Finish.new()
+			if not finish.attach(item.item, item.emitter, item.loadout_pin, plan):
+				return false
+			item.finish = finish
+			coated.append(item)
+			found = true
+			remaining -= pixels
+			break
+		if not found:
+			return false
 	return true
 
 
@@ -42,11 +76,19 @@ func mount(items: Array[Held], plan: Dictionary) -> bool:
 			close()
 			return false
 		tracks.append(motion)
+	if plan.has("finishes") and not _finish(items, plan.finishes):
+		close()
+		return false
 	bounds = plan.bounds.duplicate()
 	return true
 
 
 func close() -> void:
+	for item in coated:
+		if item.finish:
+			item.finish.detach()
+			item.finish = null
+	coated.clear()
 	for motion in tracks:
 		motion.detach()
 	tracks.clear()

@@ -23,6 +23,8 @@ Inspect the output report for donor and weighted skin discrepancies, display bak
 
 A `mutant-lab-falls-1` index contains a `reaction` reference to the response roster, an ordered `rows` array of unique release references, and `bounds` in metres as half width, height, distance behind and distance ahead of the visual root. Include the full flight, rotating barrel and both arms in the reservation. Each reference carries the absolute external `path` and lowercase `sha256`.
 
+An optional [`finishes` array](finish.md) binds approved surface treatments to specific loadouts. A released item keeps its appearance while its firing cue goes dark.
+
 Supply a separate private rigid motion study per loadout. Each `mutant-lab-release-1` row contains the following fields in addition to `format`.
 
 | Field | Meaning |

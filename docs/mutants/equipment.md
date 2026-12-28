@@ -75,4 +75,6 @@ The moving part turns around visual +Z through the pivot. It gains speed during 
 
 Without a reload take the timer still works. Recoil uses the dedicated hold take. The player viewmodel, main HUD, ongoing AI and shared files are outside this experiment. These scripted trials do not measure phone performance.
 
+The [warning strip and optional surface response](finish.md) follow the same fire clock. The centre of the meter shows remaining rounds while the rim shows the lead time to discharge.
+
 For an equipped walk or rush see the [movement witness](stride.md).

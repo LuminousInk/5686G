@@ -14,6 +14,7 @@ var housing: MeshInstance3D
 var material: ShaderMaterial
 var angle := 0.0
 var reading := 1.0
+var warning := 0.0
 
 
 func attach(parent: Node3D, stock: Props, entry: Dictionary) -> bool:
@@ -68,9 +69,16 @@ func show_level(remaining: int, capacity: int, cycles: int, progress: float, col
 	material.set_shader_parameter("activity", sin(PI * progress))
 
 
+func set_warning(value: float) -> void:
+	if warning != value:
+		warning = value
+		material.set_shader_parameter("warning", value)
+
+
 func cancel(start: float, end: float, progress: float) -> void:
 	# A terminal interruption returns the dial to the last completed catch.
 	# Leave the visible reserve at the actual number of rounds.
 	angle = lerpf(start, end, smoothstep(0.0, 1.0, progress))
 	rotor.rotation.x = angle
+	set_warning(0.0)
 	material.set_shader_parameter("activity", 0.0)
