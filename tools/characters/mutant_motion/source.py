@@ -58,7 +58,7 @@ def matrices(translation, quaternion, scale):
 
 
 class GLB:
-    def __init__(self, raw):
+    def __init__(self, raw, *, wearable=False):
         magic, version, size, length, label = struct.unpack_from("<4sIII4s", raw)
         require((magic, version, size, label) == (b"glTF", 2, len(raw), b"JSON"), "Invalid GLB header")
         self.digest = sha256(raw).hexdigest()
@@ -90,8 +90,13 @@ class GLB:
         self.joints = skin["joints"]
         self.bind = self.values(skin["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1)
         self.primitives = [p for m in self.gltf.get("meshes", []) for p in m["primitives"]]
-        self.clips = {clip["name"]: clip for clip in self.gltf["animations"]}
-        require(len(self.clips) == len(self.gltf["animations"]), "Expected unique clip names")
+        animations = self.gltf.get("animations", [])
+        if wearable:
+            require("animations" not in self.gltf, "A wearable cannot supply animation tracks")
+        else:
+            require(animations, "Expected an animated source")
+        self.clips = {clip["name"]: clip for clip in animations}
+        require(len(self.clips) == len(animations), "Expected unique clip names")
 
     def values(self, index):
         spec = self.gltf["accessors"][index]
