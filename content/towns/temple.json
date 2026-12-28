@@ -1,0 +1,61 @@
+{
+ "schema": "rh_town_v1",
+ "id": "temple",
+ "name": "Temple",
+ "bay": 3.0,
+ "floor": 3.0,
+ "skirt": 2.5,
+ "tints": ["d8d0c6", "c6b7a6", "a8a097", "d6c8b0", "b3a08f"],
+ "designs": {
+  "hotel": {"kit": "terrace", "bays": 5, "deep": 4, "front": [["shop", "window", "entry", "window", "shop"], ["wide", "wide", "wide", "wide", "wide"], ["pair", "tall", "wide", "tall", "pair"]], "side": [["-", "tall", "tall", "-"], ["-", "tall", "tall", "-"], ["-", "tall", "tall", "-"]], "fire_escape": false},
+  "shop_a": {"kit": "terrace", "bays": 4, "deep": 4, "front": [["shop", "shop_r", "entry", "window"], ["wide", "tall", "tall", "wide"]], "side": [["-", "-", "tall", "-"], ["-", "tall", "tall", "-"]]},
+  "shop_b": {"kit": "terrace", "bays": 5, "deep": 4, "front": [["window", "entry", "window", "shop", "window"], ["pair", "pair", "wide", "pair", "pair"]], "side": [["-", "-", "-", "-"], ["-", "tall", "-", "tall"]]},
+  "shop_c": {"kit": "works", "bays": 4, "deep": 4, "front": [["arch", "entry", "arch", "shop"], ["mid", "mid", "mid", "mid"]], "side": [["-", "-", "small", "-"], ["-", "mid", "mid", "-"]]},
+  "shop_d": {"kit": "works", "bays": 5, "deep": 4, "front": [["tallpane", "tallpane", "entry", "tallpane", "tallpane"], ["wide", "twin", "wide", "twin", "wide"], ["twin", "twin", "twin", "twin", "twin"]], "side": [["-", "-", "-", "-"], ["-", "mid", "mid", "-"], ["-", "mid", "mid", "-"]]},
+  "hall": {"kit": "terrace", "bays": 6, "deep": 4, "front": [["wide_low", "window", "entry_big", "entry_big", "window", "wide_low"], ["wide", "pair", "wide", "wide", "pair", "wide"], ["pair", "pair", "pair", "pair", "pair", "pair"]], "side": [["-", "tall", "tall", "-"], ["-", "tall", "tall", "-"], ["-", "tall", "tall", "-"]]},
+  "warehouse": {"kit": "works", "bays": 7, "deep": 5, "front": [["dock", "+", "shop", "dock", "+", "dock", "+"], ["tallpane", "tallpane", "-", "tallpane", "tallpane", "tallpane", "tallpane"]], "side": [["-", "tallpane", "tallpane", "tallpane", "-"], ["-", "tallpane", "tallpane", "tallpane", "-"]]},
+  "compress": {"kit": "works", "bays": 8, "deep": 5, "front": [["docks", "+", "+", "entry", "docks", "+", "+", "-"], ["arch", "arch", "arch", "arch", "arch", "arch", "arch", "arch"]], "side": [["-", "arch", "arch", "arch", "-"], ["-", "arch", "arch", "arch", "-"]]},
+  "machine_shop": {"kit": "works", "bays": 6, "deep": 3, "front": [["dock", "+", "shop", "wide", "dock", "+"]], "side": [["-", "mid", "-"]]},
+  "depot_store": {"kit": "works", "bays": 5, "deep": 4, "front": [["dock", "+", "tallpane", "entry", "tallpane"], ["arch", "arch", "arch", "arch", "arch"]], "side": [["-", "mid", "mid", "-"], ["-", "mid", "mid", "-"]]},
+  "house": {"kit": "terrace", "bays": 4, "deep": 3, "front": [["window", "entry", "window", "window"], ["pair", "tall", "tall", "pair"]], "side": [["-", "tall", "-"], ["-", "tall", "-"]]}
+ },
+ "lots": [
+  {"id": "lot_1", "design": "warehouse", "at": [113.5, 44], "turn": 180, "tint": 0, "sign": "BLACKLAND COLD STORAGE"},
+  {"id": "lot_2", "design": "machine_shop", "at": [113, 72.5], "turn": 0, "tint": 2, "sign": "KATY MACHINE WORKS"},
+  {"id": "lot_3", "design": "compress", "at": [114, 87.5], "turn": 180, "tint": 1, "sign": "TEMPLE COTTON COMPRESS"},
+  {"id": "lot_4", "design": "depot_store", "at": [119.5, 17], "turn": 0, "tint": 3, "sign": "FREIGHT DEPOT"},
+  {"id": "lot_5", "design": "shop_d", "at": [142.5, 51], "turn": 90, "tint": 0, "sign": "TEMPLE HARDWARE"},
+  {"id": "lot_6", "design": "shop_a", "at": [142.5, 64.6], "turn": 90, "tint": 4, "sign": "WILDFLOWER DINER"},
+  {"id": "lot_7", "design": "shop_c", "at": [157.5, 49.6], "turn": -90, "tint": 1, "sign": "BARBER"},
+  {"id": "lot_8", "design": "hotel", "at": [157.5, 63.2], "turn": -90, "tint": 0, "sign": "RAILHEAD HOTEL"},
+  {"id": "lot_9", "design": "shop_b", "at": [191.5, 51], "turn": -90, "tint": 3, "sign": "FEED AND SEED"},
+  {"id": "lot_10", "design": "shop_c", "at": [191.5, 64.6], "turn": -90, "tint": 2, "sign": "RADIO REPAIR"},
+  {"id": "lot_11", "design": "shop_a", "at": [135, 87.5], "turn": 180, "tint": 2, "sign": "DRUGS"},
+  {"id": "lot_12", "design": "hall", "at": [150, 87.5], "turn": 180, "tint": 1, "sign": "TEMPLE CITY HALL"},
+  {"id": "lot_13", "design": "shop_b", "at": [168, 87.5], "turn": 180, "tint": 0, "sign": "PICTURE HOUSE"},
+  {"id": "lot_14", "design": "shop_d", "at": [199, 87.5], "turn": 180, "tint": 4, "sign": "FIRST STATE BANK"},
+  {"id": "lot_15", "design": "shop_b", "at": [172, 26.5], "turn": 0, "tint": 1, "sign": "BUS STATION"},
+  {"id": "lot_16", "design": "shop_a", "at": [197, 26.5], "turn": 0, "tint": 3, "sign": "ROAD HOUSE"},
+  {"id": "lot_17", "design": "house", "at": [176.5, 108], "turn": 90, "tint": 4, "sign": ""},
+  {"id": "lot_18", "design": "house", "at": [191.5, 109], "turn": -90, "tint": 2, "sign": ""}
+ ],
+ "streets": [
+  {"name": "Main Street", "from": [150, 40], "to": [150, 75.3], "half": 4.7, "walk": 2.8},
+  {"name": "Avenue B", "from": [100, 80], "to": [208, 80], "half": 4.7, "walk": 2.8},
+  {"name": "Second Street", "from": [184, 40], "to": [184, 75.3], "half": 4.7, "walk": 2.8},
+  {"name": "Second Street South", "from": [184, 84.7], "to": [184, 120], "half": 4.7, "walk": 2.8},
+  {"name": "Access walks", "from": [112, 35], "to": [212, 35], "half": 5.2, "walk": 2.8, "walk_only": true}
+ ],
+ "props": {
+  "street_lamp": [[144.6, 47, 90], [155.4, 58, -90], [144.6, 70, 90], [178.6, 50, 90], [189.4, 66, -90], [128, 74.6, 180], [164, 74.6, 180], [203, 74.6, 180], [160, 85.4, 0], [130, 40.9, 0], [165, 29.1, 180], [207, 29.1, 180]],
+  "power_pole": [[106, 41.3, 90], [136, 41.3, 90], [166, 41.3, 90], [196, 41.3, 90], [104, 85.9, 90], [122, 85.9, 90], [178, 85.9, 90]],
+  "hydrant": [[144.8, 44.6, 0], [189, 85.3, 0], [158, 29, 0]],
+  "bench": [[144.2, 55.6, 90], [155.9, 68.5, -90], [172, 28.2, 0], [147, 86.4, 180]],
+  "utility_box": [[155.8, 45, -90], [178, 73.6, 180], [124, 85.8, 180]],
+  "covered_car": [[146.9, 60, 3], [153.2, 49.5, 178], [187.3, 55, 4], [180.6, 95, -6], [166, 82.6, 93], [134, 77.5, 86], [176, 39.1, 94], [107, 83.4, 86]],
+  "barrier": [[207, 76.5, 88], [207, 78.4, 95], [207.4, 80.4, 84], [206.8, 82.4, 92], [148, 42.2, 12], [149.8, 42, -6], [181, 118, 3], [183, 118.4, -8], [186.8, 118.1, 6]],
+  "barrier_tall": [[101, 77, 90], [101, 83, 86]]
+ },
+ "freight": [["container_oxide", 104.5, 52, 0, 0], ["container_teal", 104.5, 55, 3, 0], ["container_oxide", 104.6, 53.4, 1, 1], ["container_bone", 129, 56, 90, 0], ["container_ochre", 129.2, 64.5, 92, 0], ["container_teal", 109, 8, 88, 0], ["container_ochre", 206.5, 60, 90, 0], ["container_bone", 176, 57, 86, 0], ["container_oxide", 123, 109, 14, 0]],
+ "boarded": [[4, 1], [4, 3], [5, 0], [6, 2], [7, 1], [7, 3], [8, 3], [9, 2], [10, 3], [12, 0], [12, 2], [12, 4], [13, 4], [14, 1], [15, 3], [16, 2], [17, 0]]
+}

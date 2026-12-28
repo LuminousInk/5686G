@@ -1,0 +1,1289 @@
+{
+	"sounds": {
+		"shot.rifle": {
+			"gain": -2,
+			"credit": "Gunshot Sounds by Tabasco (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/shot_rifle_1.ogg",
+				"res://archive/audio/sfx/shot_rifle_2.ogg",
+				"res://archive/audio/sfx/shot_rifle_3.ogg",
+				"res://archive/audio/sfx/shot_rifle_4.ogg"
+			],
+			"bus": "SFX",
+			"reach": 140
+		},
+		"shot.sniper": {
+			"gain": -1,
+			"credit": "Gunshot Sounds by Tabasco (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/shot_sniper_1.ogg",
+				"res://archive/audio/sfx/shot_sniper_2.ogg",
+				"res://archive/audio/sfx/shot_sniper_3.ogg"
+			],
+			"bus": "SFX",
+			"reach": 160
+		},
+		"shot.pistol": {
+			"gain": -4,
+			"credit": "Gunshot Sounds by Tabasco (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/shot_pistol_1.ogg",
+				"res://archive/audio/sfx/shot_pistol_2.ogg",
+				"res://archive/audio/sfx/shot_pistol_3.ogg"
+			],
+			"bus": "SFX",
+			"reach": 110
+		},
+		"shot.shotgun": {
+			"gain": -1,
+			"credit": "Gunshot Sounds by Tabasco (CC0 1.0); Q009's weapon sounds by Q009 (CC-BY-SA 3.0)",
+			"files": [
+				"res://archive/audio/sfx/shot_shotgun_1.ogg",
+				"res://archive/audio/sfx/shot_shotgun_2.ogg",
+				"res://archive/audio/sfx/shot_shotgun_3.ogg"
+			],
+			"bus": "SFX",
+			"reach": 130
+		},
+		"shot.machinegun": {
+			"gain": -3,
+			"credit": "Light Machine Gun by KuraiWolf (CC-BY 4.0); Q009's weapon sounds by Q009 (CC-BY-SA 3.0)",
+			"files": [
+				"res://archive/audio/sfx/shot_machinegun_1.ogg",
+				"res://archive/audio/sfx/shot_machinegun_2.ogg",
+				"res://archive/audio/sfx/shot_machinegun_3.ogg",
+				"res://archive/audio/sfx/shot_machinegun_4.ogg"
+			],
+			"bus": "SFX",
+			"reach": 140
+		},
+		"shot.heavy": {
+			"gain": -1,
+			"credit": "Q009's weapon sounds by Q009 (CC-BY-SA 3.0)",
+			"files": [
+				"res://archive/audio/sfx/shot_heavy_1.ogg",
+				"res://archive/audio/sfx/shot_heavy_2.ogg",
+				"res://archive/audio/sfx/shot_heavy_3.ogg"
+			],
+			"bus": "SFX",
+			"reach": 160
+		},
+		"shot.distant": {
+			"gain": -10,
+			"credit": "Gunshot Sounds by Tabasco (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/shot_distant_1.ogg",
+				"res://archive/audio/sfx/shot_distant_2.ogg",
+				"res://archive/audio/sfx/shot_distant_3.ogg"
+			],
+			"bus": "SFX",
+			"reach": 300
+		},
+		"shot.laser": {
+			"gain": -4,
+			"credit": "Sci-Fi Sounds by Kenney (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/shot_laser_1.ogg",
+				"res://archive/audio/sfx/shot_laser_2.ogg",
+				"res://archive/audio/sfx/shot_laser_3.ogg",
+				"res://archive/audio/sfx/shot_laser_4.ogg"
+			],
+			"bus": "SFX",
+			"reach": 110
+		},
+		"shot.laser_small": {
+			"gain": -6,
+			"credit": "Sci-Fi Sounds by Kenney (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/shot_laser_small_1.ogg",
+				"res://archive/audio/sfx/shot_laser_small_2.ogg",
+				"res://archive/audio/sfx/shot_laser_small_3.ogg",
+				"res://archive/audio/sfx/shot_laser_small_4.ogg"
+			],
+			"bus": "SFX"
+		},
+		"shot.launcher": {
+			"gain": -2,
+			"credit": "Q009's weapon sounds by Q009 (CC-BY-SA 3.0)",
+			"files": [
+				"res://archive/audio/sfx/shot_launcher_1.ogg",
+				"res://archive/audio/sfx/shot_launcher_2.ogg",
+				"res://archive/audio/sfx/shot_launcher_3.ogg"
+			],
+			"bus": "SFX",
+			"reach": 130
+		},
+		"gun.empty": {
+			"gain": -10,
+			"credit": "Q009's weapon sounds by Q009 (CC-BY-SA 3.0); FPS Placeholder Sounds by Jack Menhorn (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/gun_empty_1.ogg",
+				"res://archive/audio/sfx/gun_empty_2.ogg"
+			],
+			"bus": "SFX"
+		},
+		"gun.reload": {
+			"gain": -10,
+			"credit": "Metal Interactions by qubodup (CC0 1.0); JC Sounds - Mechanical Pack Vol 1 by JC Sounds (CC-BY 4.0)",
+			"files": [
+				"res://archive/audio/sfx/gun_reload_1.ogg",
+				"res://archive/audio/sfx/gun_reload_2.ogg",
+				"res://archive/audio/sfx/gun_reload_3.ogg",
+				"res://archive/audio/sfx/gun_reload_4.ogg"
+			],
+			"bus": "SFX"
+		},
+		"impact.flesh": {
+			"gain": -6,
+			"credit": "Impact by qubodup (CC0 1.0); FPS Placeholder Sounds by Jack Menhorn (CC-BY 3.0); 100 CC0 SFX #2 by rubberduck (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/impact_flesh_1.ogg",
+				"res://archive/audio/sfx/impact_flesh_2.ogg",
+				"res://archive/audio/sfx/impact_flesh_3.ogg",
+				"res://archive/audio/sfx/impact_flesh_4.ogg"
+			],
+			"bus": "SFX"
+		},
+		"impact.metal": {
+			"gain": -7,
+			"credit": "Impact by qubodup (CC0 1.0); Sci-Fi Sounds by Kenney (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/impact_metal_1.ogg",
+				"res://archive/audio/sfx/impact_metal_2.ogg",
+				"res://archive/audio/sfx/impact_metal_3.ogg",
+				"res://archive/audio/sfx/impact_metal_4.ogg",
+				"res://archive/audio/sfx/impact_metal_5.ogg"
+			],
+			"bus": "SFX"
+		},
+		"impact.dirt": {
+			"gain": -7,
+			"credit": "Impact by qubodup (CC0 1.0); 100 CC0 SFX #2 by rubberduck (CC0 1.0); 80 CC0 RPG SFX by rubberduck (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/impact_dirt_1.ogg",
+				"res://archive/audio/sfx/impact_dirt_2.ogg",
+				"res://archive/audio/sfx/impact_dirt_3.ogg",
+				"res://archive/audio/sfx/impact_dirt_4.ogg",
+				"res://archive/audio/sfx/impact_dirt_5.ogg"
+			],
+			"bus": "SFX"
+		},
+		"impact.wood": {
+			"gain": -7,
+			"credit": "Impact by qubodup (CC0 1.0); 100 CC0 metal and wood SFX by rubberduck (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/impact_wood_1.ogg",
+				"res://archive/audio/sfx/impact_wood_2.ogg",
+				"res://archive/audio/sfx/impact_wood_3.ogg",
+				"res://archive/audio/sfx/impact_wood_4.ogg"
+			],
+			"bus": "SFX"
+		},
+		"impact.glass": {
+			"gain": -8,
+			"credit": "100 CC0 SFX #2 by rubberduck (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/impact_glass_1.ogg",
+				"res://archive/audio/sfx/impact_glass_2.ogg",
+				"res://archive/audio/sfx/impact_glass_3.ogg"
+			],
+			"bus": "SFX"
+		},
+		"explosion.big": {
+			"gain": 2,
+			"credit": "2 High Quality Explosions by Michel Baradari (CC-BY 3.0); Q009's weapon sounds by Q009 (CC-BY-SA 3.0); Sci-Fi Sounds by Kenney (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/explosion_big_1.ogg",
+				"res://archive/audio/sfx/explosion_big_2.ogg",
+				"res://archive/audio/sfx/explosion_big_3.ogg"
+			],
+			"bus": "SFX",
+			"reach": 220
+		},
+		"explosion.small": {
+			"gain": 0,
+			"credit": "2 High Quality Explosions by Michel Baradari (CC-BY 3.0); Sci-Fi Sounds by Kenney (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/explosion_small_1.ogg",
+				"res://archive/audio/sfx/explosion_small_2.ogg",
+				"res://archive/audio/sfx/explosion_small_3.ogg"
+			],
+			"bus": "SFX",
+			"reach": 150
+		},
+		"explosion.distant": {
+			"gain": -8,
+			"credit": "Sci-Fi Sounds by Kenney (CC0 1.0); 2 High Quality Explosions by Michel Baradari (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/explosion_distant_1.ogg",
+				"res://archive/audio/sfx/explosion_distant_2.ogg"
+			],
+			"bus": "SFX",
+			"reach": 400
+		},
+		"engine.idle": {
+			"gain": 0,
+			"credit": "Engine-loop heavy vehicle/tank by Nayckron and qubodup (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/engine_idle.ogg"
+			],
+			"bus": "SFX",
+			"reach": 70,
+			"loop": true
+		},
+		"engine.low": {
+			"gain": 1,
+			"credit": "Engine-loop heavy vehicle/tank by Nayckron and qubodup (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/engine_low.ogg"
+			],
+			"bus": "SFX",
+			"reach": 90,
+			"loop": true
+		},
+		"engine.mid": {
+			"gain": 2,
+			"credit": "Engine-loop heavy vehicle/tank by Nayckron and qubodup (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/engine_mid.ogg"
+			],
+			"bus": "SFX",
+			"reach": 100,
+			"loop": true
+		},
+		"engine.high": {
+			"gain": 3,
+			"credit": "Engine-loop heavy vehicle/tank by Nayckron and qubodup (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/engine_high.ogg"
+			],
+			"bus": "SFX",
+			"reach": 110,
+			"loop": true
+		},
+		"engine.buggy": {
+			"gain": 0,
+			"credit": "Car Sound Effects Pack (Low Quality) by GGBotNet (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/engine_buggy.ogg"
+			],
+			"bus": "SFX",
+			"reach": 110,
+			"loop": true
+		},
+		"engine.start": {
+			"gain": -6,
+			"credit": "Car engine start 01 by looneybits (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/engine_start_1.ogg",
+				"res://archive/audio/sfx/engine_start_2.ogg"
+			],
+			"bus": "SFX"
+		},
+		"engine.stop": {
+			"gain": -8,
+			"credit": "Car Sound Effects Pack (Low Quality) by GGBotNet (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/engine_stop.ogg"
+			],
+			"bus": "SFX"
+		},
+		"vehicle.boost": {
+			"gain": -3,
+			"credit": "Sci-Fi Sounds by Kenney (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/vehicle_boost_1.ogg",
+				"res://archive/audio/sfx/vehicle_boost_2.ogg"
+			],
+			"bus": "SFX",
+			"reach": 110
+		},
+		"vehicle.boost_loop": {
+			"gain": 2,
+			"credit": "Sci-Fi Sounds by Kenney (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/vehicle_boost_loop.ogg"
+			],
+			"bus": "SFX",
+			"reach": 100,
+			"loop": true
+		},
+		"vehicle.crash": {
+			"gain": -1,
+			"credit": "Crash Collision by qubodup (CC0 1.0); 100 CC0 metal and wood SFX by rubberduck (CC0 1.0); 100 CC0 SFX by rubberduck (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/vehicle_crash_1.ogg",
+				"res://archive/audio/sfx/vehicle_crash_2.ogg",
+				"res://archive/audio/sfx/vehicle_crash_3.ogg",
+				"res://archive/audio/sfx/vehicle_crash_4.ogg"
+			],
+			"bus": "SFX",
+			"reach": 120
+		},
+		"vehicle.scrape": {
+			"gain": -7,
+			"credit": "100 CC0 metal and wood SFX by rubberduck (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/vehicle_scrape_1.ogg",
+				"res://archive/audio/sfx/vehicle_scrape_2.ogg",
+				"res://archive/audio/sfx/vehicle_scrape_3.ogg"
+			],
+			"bus": "SFX"
+		},
+		"vehicle.door": {
+			"gain": -8,
+			"credit": "Car Sound Effects Pack (Low Quality) by GGBotNet (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/vehicle_door_1.ogg",
+				"res://archive/audio/sfx/vehicle_door_2.ogg"
+			],
+			"bus": "SFX"
+		},
+		"vehicle.horn": {
+			"gain": -4,
+			"credit": "Car Sound Effects Pack (Low Quality) by GGBotNet (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/vehicle_horn.ogg"
+			],
+			"bus": "SFX",
+			"reach": 130
+		},
+		"step.gravel": {
+			"gain": -16,
+			"credit": "Footsteps on different surfaces by congusbongus, from recordings by swuing, Eelke and Ali_6868 (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/step_gravel_1.ogg",
+				"res://archive/audio/sfx/step_gravel_2.ogg",
+				"res://archive/audio/sfx/step_gravel_3.ogg",
+				"res://archive/audio/sfx/step_gravel_4.ogg",
+				"res://archive/audio/sfx/step_gravel_5.ogg",
+				"res://archive/audio/sfx/step_gravel_6.ogg"
+			],
+			"bus": "SFX",
+			"reach": 30
+		},
+		"step.concrete": {
+			"gain": -17,
+			"credit": "Footsteps on different surfaces by congusbongus, from recordings by swuing, Eelke and Ali_6868 (CC-BY 3.0); Fantozzi's Footsteps (Grass/Sand & Stone) by Fantozzi (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/step_concrete_1.ogg",
+				"res://archive/audio/sfx/step_concrete_2.ogg",
+				"res://archive/audio/sfx/step_concrete_3.ogg",
+				"res://archive/audio/sfx/step_concrete_4.ogg",
+				"res://archive/audio/sfx/step_concrete_5.ogg",
+				"res://archive/audio/sfx/step_concrete_6.ogg"
+			],
+			"bus": "SFX",
+			"reach": 30
+		},
+		"step.sand": {
+			"gain": -17,
+			"credit": "Fantozzi's Footsteps (Grass/Sand & Stone) by Fantozzi (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/step_sand_1.ogg",
+				"res://archive/audio/sfx/step_sand_2.ogg",
+				"res://archive/audio/sfx/step_sand_3.ogg",
+				"res://archive/audio/sfx/step_sand_4.ogg",
+				"res://archive/audio/sfx/step_sand_5.ogg",
+				"res://archive/audio/sfx/step_sand_6.ogg"
+			],
+			"bus": "SFX",
+			"reach": 30
+		},
+		"step.wood": {
+			"gain": -16,
+			"credit": "Footsteps on different surfaces by congusbongus, from recordings by swuing, Eelke and Ali_6868 (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/step_wood_1.ogg",
+				"res://archive/audio/sfx/step_wood_2.ogg",
+				"res://archive/audio/sfx/step_wood_3.ogg",
+				"res://archive/audio/sfx/step_wood_4.ogg",
+				"res://archive/audio/sfx/step_wood_5.ogg"
+			],
+			"bus": "SFX",
+			"reach": 30
+		},
+		"step.metal": {
+			"gain": -16,
+			"credit": "Footsteps on different surfaces by congusbongus, from recordings by swuing, Eelke and Ali_6868 (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/step_metal_1.ogg",
+				"res://archive/audio/sfx/step_metal_2.ogg",
+				"res://archive/audio/sfx/step_metal_3.ogg",
+				"res://archive/audio/sfx/step_metal_4.ogg",
+				"res://archive/audio/sfx/step_metal_5.ogg"
+			],
+			"bus": "SFX",
+			"reach": 35
+		},
+		"step.heavy": {
+			"gain": -6,
+			"credit": "Robotic mechanic step sounds by Lee Barkovich (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/step_heavy_1.ogg",
+				"res://archive/audio/sfx/step_heavy_2.ogg",
+				"res://archive/audio/sfx/step_heavy_3.ogg",
+				"res://archive/audio/sfx/step_heavy_4.ogg"
+			],
+			"bus": "SFX",
+			"reach": 80
+		},
+		"creature.small.idle": {
+			"gain": -12,
+			"credit": "80 CC0 creture SFX #2 by rubberduck (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/creature_small_idle_1.ogg",
+				"res://archive/audio/sfx/creature_small_idle_2.ogg",
+				"res://archive/audio/sfx/creature_small_idle_3.ogg",
+				"res://archive/audio/sfx/creature_small_idle_4.ogg",
+				"res://archive/audio/sfx/creature_small_idle_5.ogg"
+			],
+			"bus": "SFX"
+		},
+		"creature.small.attack": {
+			"gain": -7,
+			"credit": "80 CC0 creture SFX #2 by rubberduck (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/creature_small_attack_1.ogg",
+				"res://archive/audio/sfx/creature_small_attack_2.ogg",
+				"res://archive/audio/sfx/creature_small_attack_3.ogg",
+				"res://archive/audio/sfx/creature_small_attack_4.ogg"
+			],
+			"bus": "SFX"
+		},
+		"creature.small.pain": {
+			"gain": -8,
+			"credit": "80 CC0 creature SFX by rubberduck (CC0 1.0); 80 CC0 creture SFX #2 by rubberduck (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/creature_small_pain_1.ogg",
+				"res://archive/audio/sfx/creature_small_pain_2.ogg",
+				"res://archive/audio/sfx/creature_small_pain_3.ogg",
+				"res://archive/audio/sfx/creature_small_pain_4.ogg"
+			],
+			"bus": "SFX"
+		},
+		"creature.small.die": {
+			"gain": -6,
+			"credit": "80 CC0 creture SFX #2 by rubberduck (CC0 1.0); 80 CC0 creature SFX by rubberduck (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/creature_small_die_1.ogg",
+				"res://archive/audio/sfx/creature_small_die_2.ogg"
+			],
+			"bus": "SFX"
+		},
+		"creature.medium.idle": {
+			"gain": -9,
+			"credit": "RPG Sound Pack by artisticdude (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/creature_medium_idle_1.ogg",
+				"res://archive/audio/sfx/creature_medium_idle_2.ogg",
+				"res://archive/audio/sfx/creature_medium_idle_3.ogg",
+				"res://archive/audio/sfx/creature_medium_idle_4.ogg"
+			],
+			"bus": "SFX"
+		},
+		"creature.medium.roar": {
+			"gain": -2,
+			"credit": "Monster Sound Pack, Volume 1 by Ogrebane (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/creature_medium_roar_1.ogg",
+				"res://archive/audio/sfx/creature_medium_roar_2.ogg",
+				"res://archive/audio/sfx/creature_medium_roar_3.ogg"
+			],
+			"bus": "SFX",
+			"reach": 120
+		},
+		"creature.medium.attack": {
+			"gain": -5,
+			"credit": "Monster Sound Pack, Volume 1 by Ogrebane (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/creature_medium_attack_1.ogg",
+				"res://archive/audio/sfx/creature_medium_attack_2.ogg",
+				"res://archive/audio/sfx/creature_medium_attack_3.ogg",
+				"res://archive/audio/sfx/creature_medium_attack_4.ogg"
+			],
+			"bus": "SFX"
+		},
+		"creature.medium.pain": {
+			"gain": -5,
+			"credit": "15 monster grunt/pain/death sounds by Michel Baradari (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/creature_medium_pain_1.ogg",
+				"res://archive/audio/sfx/creature_medium_pain_2.ogg",
+				"res://archive/audio/sfx/creature_medium_pain_3.ogg",
+				"res://archive/audio/sfx/creature_medium_pain_4.ogg"
+			],
+			"bus": "SFX"
+		},
+		"creature.medium.die": {
+			"gain": -3,
+			"credit": "15 monster grunt/pain/death sounds by Michel Baradari (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/creature_medium_die_1.ogg",
+				"res://archive/audio/sfx/creature_medium_die_2.ogg",
+				"res://archive/audio/sfx/creature_medium_die_3.ogg"
+			],
+			"bus": "SFX"
+		},
+		"creature.large.idle": {
+			"gain": -6,
+			"credit": "Big scary troll sounds by Darsycho (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/creature_large_idle_1.ogg",
+				"res://archive/audio/sfx/creature_large_idle_2.ogg",
+				"res://archive/audio/sfx/creature_large_idle_3.ogg"
+			],
+			"bus": "SFX",
+			"reach": 90
+		},
+		"creature.large.roar": {
+			"gain": 2,
+			"credit": "CC0 Deep Monster Roar by trazzz123 (CC0 1.0); Big scary troll sounds by Darsycho (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/creature_large_roar_1.ogg",
+				"res://archive/audio/sfx/creature_large_roar_2.ogg",
+				"res://archive/audio/sfx/creature_large_roar_3.ogg"
+			],
+			"bus": "SFX",
+			"reach": 200
+		},
+		"creature.large.attack": {
+			"gain": -1,
+			"credit": "Monster Sound Effects Pack by Ogrebane (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/creature_large_attack_1.ogg",
+				"res://archive/audio/sfx/creature_large_attack_2.ogg",
+				"res://archive/audio/sfx/creature_large_attack_3.ogg"
+			],
+			"bus": "SFX",
+			"reach": 100
+		},
+		"creature.large.pain": {
+			"gain": -2,
+			"credit": "Monster Sound Effects Pack by Ogrebane (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/creature_large_pain_1.ogg",
+				"res://archive/audio/sfx/creature_large_pain_2.ogg",
+				"res://archive/audio/sfx/creature_large_pain_3.ogg",
+				"res://archive/audio/sfx/creature_large_pain_4.ogg"
+			],
+			"bus": "SFX",
+			"reach": 100
+		},
+		"creature.large.die": {
+			"gain": 1,
+			"credit": "Big scary troll sounds by Darsycho (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/creature_large_die_1.ogg",
+				"res://archive/audio/sfx/creature_large_die_2.ogg"
+			],
+			"bus": "SFX",
+			"reach": 160
+		},
+		"creature.step": {
+			"gain": -5,
+			"credit": "80 CC0 creture SFX #2 by rubberduck (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/creature_step.ogg"
+			],
+			"bus": "SFX",
+			"reach": 80
+		},
+		"ghoul.moan": {
+			"gain": -7,
+			"credit": "Zombies Sound Pack by artisticdude (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/ghoul_moan_1.ogg",
+				"res://archive/audio/sfx/ghoul_moan_2.ogg",
+				"res://archive/audio/sfx/ghoul_moan_3.ogg",
+				"res://archive/audio/sfx/ghoul_moan_4.ogg",
+				"res://archive/audio/sfx/ghoul_moan_5.ogg"
+			],
+			"bus": "SFX"
+		},
+		"ghoul.attack": {
+			"gain": -4,
+			"credit": "Zombies Sound Pack by artisticdude (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/ghoul_attack_1.ogg",
+				"res://archive/audio/sfx/ghoul_attack_2.ogg",
+				"res://archive/audio/sfx/ghoul_attack_3.ogg",
+				"res://archive/audio/sfx/ghoul_attack_4.ogg"
+			],
+			"bus": "SFX"
+		},
+		"ghoul.pain": {
+			"gain": -6,
+			"credit": "Zombies Sound Pack by artisticdude (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/ghoul_pain_1.ogg",
+				"res://archive/audio/sfx/ghoul_pain_2.ogg",
+				"res://archive/audio/sfx/ghoul_pain_3.ogg",
+				"res://archive/audio/sfx/ghoul_pain_4.ogg"
+			],
+			"bus": "SFX"
+		},
+		"ghoul.die": {
+			"gain": -4,
+			"credit": "Zombies Sound Pack by artisticdude (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/ghoul_die_1.ogg",
+				"res://archive/audio/sfx/ghoul_die_2.ogg",
+				"res://archive/audio/sfx/ghoul_die_3.ogg"
+			],
+			"bus": "SFX"
+		},
+		"ghoul.screech": {
+			"gain": -3,
+			"credit": "RPG Sound Pack by artisticdude (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/ghoul_screech_1.ogg",
+				"res://archive/audio/sfx/ghoul_screech_2.ogg",
+				"res://archive/audio/sfx/ghoul_screech_3.ogg"
+			],
+			"bus": "SFX",
+			"reach": 110
+		},
+		"mutant.idle": {
+			"gain": -8,
+			"credit": "80 CC0 creture SFX #2 by rubberduck (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/mutant_idle_1.ogg",
+				"res://archive/audio/sfx/mutant_idle_2.ogg",
+				"res://archive/audio/sfx/mutant_idle_3.ogg",
+				"res://archive/audio/sfx/mutant_idle_4.ogg"
+			],
+			"bus": "SFX"
+		},
+		"mutant.roar": {
+			"gain": 0,
+			"credit": "Big scary troll sounds by Darsycho (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/mutant_roar_1.ogg",
+				"res://archive/audio/sfx/mutant_roar_2.ogg",
+				"res://archive/audio/sfx/mutant_roar_3.ogg"
+			],
+			"bus": "SFX",
+			"reach": 160
+		},
+		"mutant.attack": {
+			"gain": -3,
+			"credit": "RPG Sound Pack by artisticdude (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/mutant_attack_1.ogg",
+				"res://archive/audio/sfx/mutant_attack_2.ogg",
+				"res://archive/audio/sfx/mutant_attack_3.ogg",
+				"res://archive/audio/sfx/mutant_attack_4.ogg",
+				"res://archive/audio/sfx/mutant_attack_5.ogg"
+			],
+			"bus": "SFX",
+			"reach": 90
+		},
+		"mutant.pain": {
+			"gain": -3,
+			"credit": "15 monster grunt/pain/death sounds by Michel Baradari (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/mutant_pain_1.ogg",
+				"res://archive/audio/sfx/mutant_pain_2.ogg",
+				"res://archive/audio/sfx/mutant_pain_3.ogg"
+			],
+			"bus": "SFX",
+			"reach": 90
+		},
+		"mutant.die": {
+			"gain": 0,
+			"credit": "15 monster grunt/pain/death sounds by Michel Baradari (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/mutant_die_1.ogg",
+				"res://archive/audio/sfx/mutant_die_2.ogg"
+			],
+			"bus": "SFX",
+			"reach": 120
+		},
+		"human.male.pain": {
+			"gain": -5,
+			"credit": "11 male human pain/death sounds by Michel Baradari (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/human_male_pain_1.ogg",
+				"res://archive/audio/sfx/human_male_pain_2.ogg",
+				"res://archive/audio/sfx/human_male_pain_3.ogg",
+				"res://archive/audio/sfx/human_male_pain_4.ogg",
+				"res://archive/audio/sfx/human_male_pain_5.ogg",
+				"res://archive/audio/sfx/human_male_pain_6.ogg",
+				"res://archive/audio/sfx/human_male_pain_7.ogg",
+				"res://archive/audio/sfx/human_male_pain_8.ogg"
+			],
+			"bus": "SFX"
+		},
+		"human.male.die": {
+			"gain": -4,
+			"credit": "11 male human pain/death sounds by Michel Baradari (CC-BY 3.0); 7 male pain voices by remaxim (CC-BY-SA 3.0)",
+			"files": [
+				"res://archive/audio/sfx/human_male_die_1.ogg",
+				"res://archive/audio/sfx/human_male_die_2.ogg",
+				"res://archive/audio/sfx/human_male_die_3.ogg",
+				"res://archive/audio/sfx/human_male_die_4.ogg"
+			],
+			"bus": "SFX"
+		},
+		"human.male.shout": {
+			"gain": -3,
+			"credit": "Aargh! (male screams) by creativeheroes, thanvannispen and JohnsonBrandEditing, collected by congusbongus (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/human_male_shout_1.ogg",
+				"res://archive/audio/sfx/human_male_shout_2.ogg",
+				"res://archive/audio/sfx/human_male_shout_3.ogg",
+				"res://archive/audio/sfx/human_male_shout_4.ogg",
+				"res://archive/audio/sfx/human_male_shout_5.ogg"
+			],
+			"bus": "SFX",
+			"reach": 110
+		},
+		"human.male.effort": {
+			"gain": -9,
+			"credit": "15 vocal male strain/hurt/pain/jump sounds by qubodup (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/human_male_effort_1.ogg",
+				"res://archive/audio/sfx/human_male_effort_2.ogg",
+				"res://archive/audio/sfx/human_male_effort_3.ogg",
+				"res://archive/audio/sfx/human_male_effort_4.ogg"
+			],
+			"bus": "SFX"
+		},
+		"human.female.pain": {
+			"gain": -5,
+			"credit": "Female RPG Voice Starter Pack by cicifyre (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/human_female_pain_1.ogg",
+				"res://archive/audio/sfx/human_female_pain_2.ogg",
+				"res://archive/audio/sfx/human_female_pain_3.ogg",
+				"res://archive/audio/sfx/human_female_pain_4.ogg",
+				"res://archive/audio/sfx/human_female_pain_5.ogg",
+				"res://archive/audio/sfx/human_female_pain_6.ogg"
+			],
+			"bus": "SFX"
+		},
+		"human.female.die": {
+			"gain": -4,
+			"credit": "Female screams by tcrocker68, pushkin and Archeos, collected by congusbongus (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/human_female_die_1.ogg",
+				"res://archive/audio/sfx/human_female_die_2.ogg"
+			],
+			"bus": "SFX"
+		},
+		"human.female.shout": {
+			"gain": -3,
+			"credit": "Female screams by tcrocker68, pushkin and Archeos, collected by congusbongus (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/human_female_shout_1.ogg",
+				"res://archive/audio/sfx/human_female_shout_2.ogg"
+			],
+			"bus": "SFX",
+			"reach": 110
+		},
+		"human.female.effort": {
+			"gain": -8,
+			"credit": "Female RPG Voice Starter Pack by cicifyre (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/human_female_effort_1.ogg",
+				"res://archive/audio/sfx/human_female_effort_2.ogg",
+				"res://archive/audio/sfx/human_female_effort_3.ogg",
+				"res://archive/audio/sfx/human_female_effort_4.ogg",
+				"res://archive/audio/sfx/human_female_effort_5.ogg"
+			],
+			"bus": "SFX"
+		},
+		"robot.beep": {
+			"gain": -9,
+			"credit": "UI Sound Effects Library by Little Robot Sound Factory (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/robot_beep_1.ogg",
+				"res://archive/audio/sfx/robot_beep_2.ogg",
+				"res://archive/audio/sfx/robot_beep_3.ogg",
+				"res://archive/audio/sfx/robot_beep_4.ogg"
+			],
+			"bus": "SFX"
+		},
+		"robot.chatter": {
+			"gain": -9,
+			"credit": "Sci-Fi Sounds by Kenney (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/robot_chatter_1.ogg",
+				"res://archive/audio/sfx/robot_chatter_2.ogg",
+				"res://archive/audio/sfx/robot_chatter_3.ogg"
+			],
+			"bus": "SFX"
+		},
+		"robot.servo": {
+			"gain": -10,
+			"credit": "Robotic mechanic step sounds by Lee Barkovich (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/robot_servo_1.ogg",
+				"res://archive/audio/sfx/robot_servo_2.ogg",
+				"res://archive/audio/sfx/robot_servo_3.ogg"
+			],
+			"bus": "SFX"
+		},
+		"robot.step": {
+			"gain": -9,
+			"credit": "Robotic mechanic step sounds by Lee Barkovich (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/robot_step_1.ogg",
+				"res://archive/audio/sfx/robot_step_2.ogg",
+				"res://archive/audio/sfx/robot_step_3.ogg"
+			],
+			"bus": "SFX",
+			"reach": 60
+		},
+		"robot.start": {
+			"gain": -8,
+			"credit": "Robotic mechanic step sounds by Lee Barkovich (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/robot_start.ogg"
+			],
+			"bus": "SFX"
+		},
+		"robot.die": {
+			"gain": -4,
+			"credit": "Robotic mechanic step sounds by Lee Barkovich (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/robot_die_1.ogg",
+				"res://archive/audio/sfx/robot_die_2.ogg"
+			],
+			"bus": "SFX"
+		},
+		"train.horn": {
+			"gain": 2,
+			"credit": "AirChime K5LA by HarveyHenkelmann (CC0 1.0); Nathan M5 by HarveyHenkelmann (CC0 1.0); Leslie A200-156 by HarveyHenkelmann (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/train_horn_1.ogg",
+				"res://archive/audio/sfx/train_horn_2.ogg",
+				"res://archive/audio/sfx/train_horn_3.ogg"
+			],
+			"bus": "SFX",
+			"reach": 600
+		},
+		"train.horn_far": {
+			"gain": -9,
+			"credit": "AirChime K5LA by HarveyHenkelmann (CC0 1.0); Nathan M5 by HarveyHenkelmann (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/train_horn_far_1.ogg",
+				"res://archive/audio/sfx/train_horn_far_2.ogg"
+			],
+			"bus": "SFX",
+			"reach": 900
+		},
+		"train.whistle": {
+			"gain": 0,
+			"credit": "Steam whistle by bart (CC0 1.0); Parovoz sound by Alex Alex Lep (Public domain)",
+			"files": [
+				"res://archive/audio/sfx/train_whistle_1.ogg",
+				"res://archive/audio/sfx/train_whistle_2.ogg",
+				"res://archive/audio/sfx/train_whistle_3.ogg"
+			],
+			"bus": "SFX",
+			"reach": 500
+		},
+		"steam.hiss": {
+			"gain": -10,
+			"credit": "Steam release sounds by bart (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/steam_hiss_1.ogg",
+				"res://archive/audio/sfx/steam_hiss_2.ogg",
+				"res://archive/audio/sfx/steam_hiss_3.ogg",
+				"res://archive/audio/sfx/steam_hiss_4.ogg"
+			],
+			"bus": "SFX",
+			"reach": 60
+		},
+		"machine.press": {
+			"gain": -8,
+			"credit": "JC Sounds - Mechanical Pack Vol 1 by JC Sounds (CC-BY 4.0)",
+			"files": [
+				"res://archive/audio/sfx/machine_press_1.ogg",
+				"res://archive/audio/sfx/machine_press_2.ogg",
+				"res://archive/audio/sfx/machine_press_3.ogg"
+			],
+			"bus": "SFX",
+			"reach": 80
+		},
+		"machine.hum": {
+			"gain": -2,
+			"credit": "Steam boiler sound loop by bart (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/machine_hum.ogg"
+			],
+			"bus": "Ambience",
+			"reach": 60,
+			"loop": true
+		},
+		"machine.works": {
+			"gain": -4,
+			"credit": "JC Sounds - Mechanical Pack Vol 1 by JC Sounds (CC-BY 4.0)",
+			"files": [
+				"res://archive/audio/sfx/machine_works.ogg"
+			],
+			"bus": "Ambience",
+			"reach": 60,
+			"loop": true
+		},
+		"siren.raid": {
+			"gain": -1,
+			"credit": "Siren air raid sound effect loop by Tiskolin (CC-BY-SA 4.0)",
+			"files": [
+				"res://archive/audio/sfx/siren_raid.ogg"
+			],
+			"bus": "SFX",
+			"reach": 400,
+			"loop": true
+		},
+		"alarm.short": {
+			"gain": -4,
+			"credit": "Sirens and Alarm Noise by aquinn (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/alarm_short.ogg"
+			],
+			"bus": "SFX",
+			"reach": 250
+		},
+		"bell.big": {
+			"gain": -3,
+			"credit": "Church Bell by Ulrich Metzner, edited by qubodup (CC-BY-SA 3.0)",
+			"files": [
+				"res://archive/audio/sfx/bell_big.ogg"
+			],
+			"bus": "SFX",
+			"reach": 250
+		},
+		"bell.hand": {
+			"gain": -9,
+			"credit": "100 CC0 SFX by rubberduck (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/bell_hand_1.ogg",
+				"res://archive/audio/sfx/bell_hand_2.ogg"
+			],
+			"bus": "SFX"
+		},
+		"speaker.click": {
+			"gain": -9,
+			"credit": "JC Sounds - Mechanical Pack Vol 1 by JC Sounds (CC-BY 4.0); UI Sound Effects Library by Little Robot Sound Factory (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/speaker_click_1.ogg",
+				"res://archive/audio/sfx/speaker_click_2.ogg",
+				"res://archive/audio/sfx/speaker_click_3.ogg"
+			],
+			"bus": "SFX"
+		},
+		"speaker.static": {
+			"gain": -14,
+			"credit": "Frequency Static Sound Effects by bretbernhoft (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/speaker_static_1.ogg",
+				"res://archive/audio/sfx/speaker_static_2.ogg",
+				"res://archive/audio/sfx/speaker_static_3.ogg"
+			],
+			"bus": "SFX"
+		},
+		"radio.tuning": {
+			"gain": -13,
+			"credit": "Frequency Static Sound Effects by bretbernhoft (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/radio_tuning_1.ogg",
+				"res://archive/audio/sfx/radio_tuning_2.ogg",
+				"res://archive/audio/sfx/radio_tuning_3.ogg"
+			],
+			"bus": "SFX"
+		},
+		"radio.static": {
+			"gain": -8,
+			"credit": "Frequency Static Sound Effects by bretbernhoft (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/radio_static.ogg"
+			],
+			"bus": "Ambience",
+			"reach": 20,
+			"loop": true
+		},
+		"ambience.wind": {
+			"gain": -2,
+			"credit": "Red Eclipse sounds (waste wind) by Quinton \"quin\" Reeves and Alex \"blackshoe\" Anguix (CC-BY-SA 3.0)",
+			"files": [
+				"res://archive/audio/sfx/ambience_wind.ogg"
+			],
+			"bus": "Ambience",
+			"loop": true
+		},
+		"ambience.night": {
+			"gain": -9,
+			"credit": "Crickets Ambient Noise - loopable by Wolfgang_ (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/ambience_night.ogg"
+			],
+			"bus": "Ambience",
+			"loop": true
+		},
+		"ambience.highway": {
+			"gain": -6,
+			"credit": "100 CC0 SFX #2 by rubberduck (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/ambience_highway.ogg"
+			],
+			"bus": "Ambience",
+			"loop": true
+		},
+		"wind.gust": {
+			"gain": -12,
+			"credit": "Wind by IgnasD (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/wind_gust_1.ogg",
+				"res://archive/audio/sfx/wind_gust_2.ogg"
+			],
+			"bus": "Ambience"
+		},
+		"thunder.far": {
+			"gain": -7,
+			"credit": "Thunder / Lightning Ambience - Field Recording by Gregor Quendel (CC-BY 4.0)",
+			"files": [
+				"res://archive/audio/sfx/thunder_far_1.ogg",
+				"res://archive/audio/sfx/thunder_far_2.ogg",
+				"res://archive/audio/sfx/thunder_far_3.ogg",
+				"res://archive/audio/sfx/thunder_far_4.ogg"
+			],
+			"bus": "Ambience"
+		},
+		"thunder.near": {
+			"gain": -1,
+			"credit": "Thunder / Lightning Ambience - Field Recording by Gregor Quendel (CC-BY 4.0)",
+			"files": [
+				"res://archive/audio/sfx/thunder_near.ogg"
+			],
+			"bus": "Ambience"
+		},
+		"door.wood_open": {
+			"gain": -9,
+			"credit": "50 RPG sound effects by Kenney (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/door_wood_open_1.ogg",
+				"res://archive/audio/sfx/door_wood_open_2.ogg"
+			],
+			"bus": "SFX"
+		},
+		"door.wood_close": {
+			"gain": -8,
+			"credit": "50 RPG sound effects by Kenney (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/door_wood_close_1.ogg",
+				"res://archive/audio/sfx/door_wood_close_2.ogg",
+				"res://archive/audio/sfx/door_wood_close_3.ogg"
+			],
+			"bus": "SFX"
+		},
+		"door.metal_open": {
+			"gain": -8,
+			"credit": "100 CC0 metal and wood SFX by rubberduck (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/door_metal_open_1.ogg",
+				"res://archive/audio/sfx/door_metal_open_2.ogg"
+			],
+			"bus": "SFX"
+		},
+		"door.metal_close": {
+			"gain": -6,
+			"credit": "100 CC0 metal and wood SFX by rubberduck (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/door_metal_close_1.ogg",
+				"res://archive/audio/sfx/door_metal_close_2.ogg"
+			],
+			"bus": "SFX"
+		},
+		"door.rail": {
+			"gain": -7,
+			"credit": "JC Sounds - Mechanical Pack Vol 1 by JC Sounds (CC-BY 4.0)",
+			"files": [
+				"res://archive/audio/sfx/door_rail_1.ogg",
+				"res://archive/audio/sfx/door_rail_2.ogg"
+			],
+			"bus": "SFX"
+		},
+		"caps": {
+			"gain": -11,
+			"credit": "80 CC0 RPG SFX by rubberduck (CC0 1.0); 50 RPG sound effects by Kenney (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/caps_1.ogg",
+				"res://archive/audio/sfx/caps_2.ogg",
+				"res://archive/audio/sfx/caps_3.ogg",
+				"res://archive/audio/sfx/caps_4.ogg",
+				"res://archive/audio/sfx/caps_5.ogg"
+			],
+			"bus": "SFX"
+		},
+		"paper": {
+			"gain": -12,
+			"credit": "100 CC0 SFX by rubberduck (CC0 1.0); 50 RPG sound effects by Kenney (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/paper_1.ogg",
+				"res://archive/audio/sfx/paper_2.ogg",
+				"res://archive/audio/sfx/paper_3.ogg",
+				"res://archive/audio/sfx/paper_4.ogg",
+				"res://archive/audio/sfx/paper_5.ogg"
+			],
+			"bus": "SFX"
+		},
+		"pickup": {
+			"gain": -11,
+			"credit": "50 RPG sound effects by Kenney (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/pickup_1.ogg",
+				"res://archive/audio/sfx/pickup_2.ogg",
+				"res://archive/audio/sfx/pickup_3.ogg",
+				"res://archive/audio/sfx/pickup_4.ogg"
+			],
+			"bus": "SFX"
+		},
+		"pickup.metal": {
+			"gain": -12,
+			"credit": "80 CC0 RPG SFX by rubberduck (CC0 1.0); 100 CC0 metal and wood SFX by rubberduck (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/pickup_metal_1.ogg",
+				"res://archive/audio/sfx/pickup_metal_2.ogg",
+				"res://archive/audio/sfx/pickup_metal_3.ogg",
+				"res://archive/audio/sfx/pickup_metal_4.ogg",
+				"res://archive/audio/sfx/pickup_metal_5.ogg"
+			],
+			"bus": "SFX"
+		},
+		"work.hammer": {
+			"gain": -9,
+			"credit": "100 CC0 metal and wood SFX by rubberduck (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/work_hammer_1.ogg",
+				"res://archive/audio/sfx/work_hammer_2.ogg",
+				"res://archive/audio/sfx/work_hammer_3.ogg",
+				"res://archive/audio/sfx/work_hammer_4.ogg"
+			],
+			"bus": "SFX"
+		},
+		"work.wrench": {
+			"gain": -11,
+			"credit": "100 CC0 metal and wood SFX by rubberduck (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/work_wrench_1.ogg",
+				"res://archive/audio/sfx/work_wrench_2.ogg",
+				"res://archive/audio/sfx/work_wrench_3.ogg",
+				"res://archive/audio/sfx/work_wrench_4.ogg"
+			],
+			"bus": "SFX"
+		},
+		"ui.tick": {
+			"gain": -18,
+			"credit": "UI Sound Effects Library by Little Robot Sound Factory (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/ui_tick_1.ogg",
+				"res://archive/audio/sfx/ui_tick_2.ogg",
+				"res://archive/audio/sfx/ui_tick_3.ogg"
+			],
+			"bus": "SFX",
+			"spread": 0
+		},
+		"ui.click": {
+			"gain": -14,
+			"credit": "UI Sound Effects Library by Little Robot Sound Factory (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/ui_click_1.ogg",
+				"res://archive/audio/sfx/ui_click_2.ogg"
+			],
+			"bus": "SFX",
+			"spread": 0
+		},
+		"ui.confirm": {
+			"gain": -11,
+			"credit": "Metal Interactions by qubodup (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/ui_confirm.ogg"
+			],
+			"bus": "SFX",
+			"spread": 0
+		},
+		"ui.back": {
+			"gain": -14,
+			"credit": "UI Sound Effects Library by Little Robot Sound Factory (CC-BY 3.0)",
+			"files": [
+				"res://archive/audio/sfx/ui_back.ogg"
+			],
+			"bus": "SFX",
+			"spread": 0
+		},
+		"ui.error": {
+			"gain": -12,
+			"credit": "JC Sounds - Mechanical Pack Vol 1 by JC Sounds (CC-BY 4.0)",
+			"files": [
+				"res://archive/audio/sfx/ui_error.ogg"
+			],
+			"bus": "SFX",
+			"spread": 0
+		}
+	},
+	"music": {
+		"title": {
+			"gain": 0,
+			"credit": "\"Smoking Gun\" by Kevin MacLeod (incompetech.com) (CC-BY 4.0)",
+			"file": "res://archive/audio/music/title.ogg",
+			"loop": true
+		},
+		"yard_calm": {
+			"gain": -4,
+			"credit": "\"Anamalie\" by Kevin MacLeod (incompetech.com) (CC-BY 4.0)",
+			"file": "res://archive/audio/music/yard_calm.ogg",
+			"loop": true
+		},
+		"yard_night": {
+			"gain": -3,
+			"credit": "\"Crossing the Divide\" by Kevin MacLeod (incompetech.com) (CC-BY 4.0)",
+			"file": "res://archive/audio/music/yard_night.ogg",
+			"loop": true
+		},
+		"town": {
+			"gain": -5,
+			"credit": "\"Cattails\" by Kevin MacLeod (incompetech.com) (CC-BY 4.0)",
+			"file": "res://archive/audio/music/town.ogg",
+			"loop": true
+		},
+		"tension": {
+			"gain": -1,
+			"credit": "\"Western Streets\" by Kevin MacLeod (incompetech.com) (CC-BY 4.0)",
+			"file": "res://archive/audio/music/tension.ogg",
+			"loop": true
+		},
+		"raid": {
+			"gain": 1,
+			"credit": "\"Neo Western\" by Kevin MacLeod (incompetech.com) (CC-BY 4.0)",
+			"file": "res://archive/audio/music/raid.ogg",
+			"loop": true
+		},
+		"boss": {
+			"gain": 2,
+			"credit": "\"Undaunted\" by Kevin MacLeod (incompetech.com) (CC-BY 4.0)",
+			"file": "res://archive/audio/music/boss.ogg",
+			"loop": true
+		},
+		"road": {
+			"gain": 0,
+			"credit": "\"Robo-Western\" by Kevin MacLeod (incompetech.com) (CC-BY 4.0)",
+			"file": "res://archive/audio/music/road.ogg",
+			"loop": true
+		},
+		"wasteland": {
+			"gain": -4,
+			"credit": "\"Southern Gothic\" by Kevin MacLeod (incompetech.com) (CC-BY 4.0)",
+			"file": "res://archive/audio/music/wasteland.ogg",
+			"loop": true
+		},
+		"aftermath": {
+			"gain": -3,
+			"credit": "\"Anguish\" by Kevin MacLeod (incompetech.com) (CC-BY 4.0)",
+			"file": "res://archive/audio/music/aftermath.ogg",
+			"loop": true
+		}
+	}
+}

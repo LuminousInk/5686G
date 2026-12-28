@@ -1,0 +1,93 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "type": "object",
+ "additionalProperties": false,
+ "properties": {
+  "schema": {
+   "const": "rh_fixtures_v1"
+  },
+  "fixtures": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+     },
+     "at": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "yaw": {
+      "type": "number"
+     },
+     "post": {"type": "boolean"},
+     "title": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string"
+     },
+     "verb": {
+      "type": "string"
+     },
+     "event": {
+      "type": "string"
+     },
+     "keep": {
+      "type": "boolean"
+     },
+     "hidden": {
+      "type": "boolean"
+     },
+     "model": {
+      "type": "string"
+     },
+     "scale": {
+      "type": "number"
+     },
+     "size": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "talk": {
+      "type": "string"
+     },
+     "items": {
+      "type": "object"
+     },
+     "if": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "unless": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "id",
+     "at"
+    ]
+   }
+  }
+ },
+ "required": [
+  "schema",
+  "fixtures"
+ ]
+}

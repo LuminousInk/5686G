@@ -1,0 +1,146 @@
+class_name StoryWords
+extends Node
+
+# The story's memory, and the short words dialogue files use to read and change it.
+signal moved(quest: String, stage: String)
+signal fired(event: String)
+const FAITH := {"lone_star":"The railroad","roundhouse":"The yard","palo_pinto_ranch":"Palo Pinto","temple":"Temple"}
+var game
+var specs := {}
+var quests := {}
+var owners := {}
+var flags := {}
+var marks := {}
+var reputation := {}
+var regard := {}
+var order := []
+var tracked := ""
+var places := {}
+# Papers and labels a person has read. Not quest state, but remembered.
+var read := {}
+
+
+# Dialogue vocabulary. Short names, because writers type them.
+func has(flag: String) -> bool:
+	return flags.has(flag) or marks.has(flag)
+
+
+func can(id: String) -> bool:
+	return owners.has(id) and quests[owners[id]].available(id) and quests[owners[id]].transitions[id].get("needs",[]).all(has)
+
+
+func at(quest: String, stage: String) -> bool:
+	return quests[quest].stage==stage
+
+
+func finished(quest: String) -> bool:
+	return quests[quest].stage in specs[quest].terminal_stages
+
+
+func rep(who: String) -> int:
+	return int(reputation.get(who,0))+int(regard.get(who,0))
+
+
+func perk(id: String) -> bool:
+	return id in game.progress.perks
+
+
+func was(trade: String) -> bool:
+	return marks.has("was_"+trade)
+
+
+func carry(id: String) -> int:
+	return game.bag.count(id)
+
+
+func level() -> int:
+	return game.progress.level()
+
+
+# A building of this faction, or of any at all, standing on a plot.
+func built(faction := "") -> bool:
+	for site in game.plots.sites:
+		if site.building and game.plots.catalog[site.building].size!="wall" and (faction.is_empty() or game.plots.catalog[site.building].faction==faction):
+			return true
+	return false
+
+
+func mark(flag: String) -> bool:
+	if marks.has(flag):
+		return false
+	marks[flag] = true
+	fired.emit(flag)
+	return true
+
+
+func like(who: String, amount: int) -> void:
+	regard[who] = clampi(int(regard.get(who,0))+amount,-20,20)
+	game.notify("%s %s you" % [FAITH.get(who,who.capitalize()),"will remember that about" if amount>0 else "holds that against"])
+
+
+func give(id: String, amount: int) -> bool:
+	if not game.bag.exchange({id:amount}):
+		game.notify("No room for that" if amount>0 else "You do not have that")
+		return false
+	game.notify("%s%d %s" % ["+" if amount>0 else "",amount,PadPages.label(id)])
+	return true
+
+
+func learn(amount: int) -> void:
+	var before: int = game.progress.level()
+	game.progress.gain(amount)
+	if game.progress.level()>before:
+		game.notify("Level %d   ·   Tab) Pick a perk" % game.progress.level())
+
+
+# Ticket's shelves, opened from the conversation.
+func trade() -> void:
+	game.ticket.open_shop()
+
+
+func say(who: String, text: String) -> void:
+	game.news.say(who,text)
+
+
+# Told something worth remembering: a flag, and an event for any quest that was waiting for it.
+func hear(event: String) -> void:
+	mark(event)
+	fire(event)
+
+
+# The first neighbors settle a quest; later ones settle only themselves.
+func settle_in(kindly: bool) -> void:
+	if not apply("near_keep" if kindly else "near_break"):
+		give("caps",15 if kindly else 25)
+
+
+func hurt() -> bool:
+	return game.hp<game.progress.max_hp()
+
+
+func mend() -> void:
+	game.hp = game.progress.max_hp()
+	game.notify("Patched up")
+
+
+func ring() -> void:
+	game.conversation.close()
+	game.ticket.close()
+	game.director.ring()
+
+
+func loop() -> void:
+	game.director.sites.course()
+
+
+func apply(_id: String) -> bool:
+	return false
+
+
+func fire(event: String) -> void:
+	fired.emit(event)
+
+
+# Speakers' names arrive in capitals. Give them back their case and keep their spaces.
+static func title(text: String) -> String:
+	return " ".join(Array(text.split(" ")).map(func(word): return word.left(1)+word.substr(1).to_lower()))

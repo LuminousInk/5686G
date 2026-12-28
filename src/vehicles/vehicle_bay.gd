@@ -14,13 +14,16 @@ func _init(vehicle) -> void:
 	mesh.size = Vector3(.68,1.28,.52)
 	var shape := BoxShape3D.new()
 	shape.size = mesh.size
-	game.get_parent().spawn("VehicleBay",Vector3(15.5,.64,15),mesh,Color("ac7a2f"),shape)
+	game.get_parent().spawn("VehicleBay",car.HOME+Vector3(1.5,.64,-3),mesh,Color("ac7a2f"),shape)
 	terminal = game.get_parent().get_node("VehicleBay")
-	game.yard.block(terminal,Vector3(.54,.34,.56),Vector3.UP*.35,Color("24454a"))
+	if Visuals.mount(terminal,{"mesh_path":"res://archive/prop/vehicle_terminal.gltf"}):
+		terminal.get_node("Mesh").hide()
+	else:
+		game.yard.block(terminal,Vector3(.54,.34,.56),Vector3.UP*.35,Color("24454a"))
 
 
 func near() -> bool:
-	return not car.driving and car.position.distance_to(terminal.position)<6 and game.player.position.distance_to(terminal.position)<4
+	return not car.driving and car.position.distance_to(terminal.position)<7 and game.player.position.distance_to(terminal.position)<4
 
 
 func refresh() -> void:
@@ -28,32 +31,43 @@ func refresh() -> void:
 	for slot in car.mounts:
 		var socket: Node3D = car.sockets[slot]
 		for old in socket.get_children():
-			old.free()
+			if old.name!=&"Tip" and old.has_meta("mod"):
+				old.free()
 		var id: String = car.mounts[slot]
-		if not id or Visuals.mount(socket,car.mods[id]):
+		if slot=="roof_mount":
+			# The authored gun belongs to the machine guns. Rockets bring their own box.
+			for part in car.body.gun_parts:
+				part.visible = id in ["yard_mg","heavy_mg","auto_turret"]
+			if id in ["yard_mg","heavy_mg","auto_turret"] and car.body.gun_parts:
+				continue
+		if not id:
+			continue
+		var kit := Visuals.pivot(socket,"Mod")
+		kit.set_meta("mod",id)
+		if Visuals.mount(kit,car.mods[id]):
 			continue
 		match slot:
 			"chassis_armor":
-				for x in [-.92,.92]:
-					game.yard.block(socket,Vector3(.12,.65,3.74),Vector3.RIGHT*x,steel)
+				for x in [-1.04,1.04]:
+					game.yard.block(kit,Vector3(.07,.58,1.9),Vector3.RIGHT*x,steel)
 			"bumper_mount":
-				game.yard.block(socket,Vector3(1.99,.45,.18),Vector3.ZERO,steel)
+				game.yard.block(kit,Vector3(2.02,.34,.14),Vector3.ZERO,steel)
 				for i in range(-3,4):
-					game.yard.block(socket,Vector3(.09,.09,.47),Vector3(i*.27,0,.24),Color("8b5531"))
+					game.yard.block(kit,Vector3(.09,.09,.42),Vector3(i*.27,0,.24),Color("8b5531"))
 			_:
 				var count := 1
 				if id=="rocket_pod":
 					count = 4
 				elif id in ["auto_turret","twin_smg"]:
 					count = 2
-				game.yard.block(socket,Vector3(.6,.32,.49),Vector3.ZERO,steel)
+				game.yard.block(kit,Vector3(.5,.28,.49),Vector3.ZERO,steel)
 				for i in count:
 					var size := .16 if count==4 else .085
-					game.yard.block(socket,Vector3(size,size,1.1),Vector3((i-(count-1)*.5)*.22,0,.46),Color("292629"))
+					game.yard.block(kit,Vector3(size,size,1.1),Vector3((i-(count-1)*.5)*.2,0,.46),Color("292629"))
 
 
 func transfer(id: String, amount: int) -> bool:
-	if game.player.position.distance_to(car.position)>4 or amount==0 or absi(amount)>99999:
+	if game.player.position.distance_to(car.position)>4.6 or amount==0 or absi(amount)>99999:
 		return false
 	if not game.bag.accepts({id:-amount}) or not car.trunk.accepts({id:amount}):
 		return false
@@ -116,17 +130,30 @@ func restore(data) -> void:
 	if car.driving:
 		car.leave(game.player.position)
 	if data==null:
-		data = {"pose":[13,.62,15,0,0,0],"hp":160,"trunk":[],"mounts":{}}
+		data = {"pose":[car.HOME.x,car.HOME.y,car.HOME.z,0,car.HOME_YAW,0],"hp":160,"trunk":[],"mounts":{}}
 		for key in car.mounts:
 			data.mounts[key] = ""
 	car.mounts = data.mounts.duplicate()
+	# Trucks saved before the starter gun existed get theirs now.
+	if not car.mounts.roof_mount:
+		car.mounts.roof_mount = car.STARTER
 	car.hp = int(data.hp)
 	car.trunk = SaveManager.inventory(data.trunk,game.bag.catalog)
 	car.cooldown = {"roof_mount":0,"hood_mount":0}
 	car.impact_wait = 0
+	car.guns.reset()
+	car.lob.clear()
+	car.boost.reset()
+	car.boost.meter = 1.0
+	car.wreck.reset()
+	car.restored.emit()
 	car.linear_velocity = Vector3.ZERO
 	car.angular_velocity = Vector3.ZERO
 	var p = data.pose
 	car.position = Vector3(p[0],p[1],p[2])
 	car.rotation = Vector3(p[3],p[4],p[5])
+	car.settle()
+	car.body.snap()
+	car.seat = car.transform
+	car.landed = 3
 	refresh()

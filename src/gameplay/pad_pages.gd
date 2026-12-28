@@ -13,13 +13,14 @@ const USES := {
 	"circuitry":"Optics, turrets and vehicle guns.","rubber":"Receivers, compensators and repairs.",
 	"food":"Restores HP.  H to eat.","water":"Restores 45 AP.  J to drink."
 }
-
-
 const HELP := {"sensitivity":"How far the view turns for each move of the mouse.","fov":"Wider shows more at the edges. Aiming still narrows it.",
 	"master":"Everything at once.","sfx":"Weapons, vehicles, footsteps and menus.","music":"Score.","radio":"Broadcasts and signals.",
 	"window":"Borderless switches between windows faster.","vsync":"Stops tearing. Costs a little response.",
 	"quality":"Low turns off reflections, bounced light and fog.","fsr":"Draws a smaller picture and rebuilds it. Faster on most cards.",
 	"fsr_scale":"Share of the full picture that FSR 2 starts from."}
+
+const CONTROLS := [["Move","W A S D"],["Sprint / Jump","Shift / Space"],["Fire / Aim","LMB / RMB"],["Reload","R"],["Weapons","1 - 5"],
+	["Interact","E"],["Field Pad","Tab"],["Eat","H"],["Build","B"],["Yard map / Atlas","M / N"],["Start wave","V"],["Headlamp","F"],["Save / Load","F5 / F9"]]
 
 
 static func row(text: String, value := "", dim := false, mark := false) -> Dictionary:
@@ -31,7 +32,10 @@ static func build(game, kind: String, cursor: int) -> Dictionary:
 		"pad": return [items,resources,perks,quests,settings][game.pad.tab].call(game,cursor)
 		"shop": return shop(game)
 		"bench": return bench(game,cursor)
+		"plot": return PlotPage.build(game,cursor)
 		"mounts","trunk": return bay(game,kind,cursor)
+		"pause":
+			return {"title":"PAUSE","rows":(game.front.rows() if game.front else CONTROLS).map(func(pair): return row(pair[0],pair[1])),"plain":true,"keys":[["Esc","Resume"]]+([["G","Graphics"],["Left","Slower"],["Right","Faster"],["Q","Quit"]]+([["F5","Save"],["B","Build"],["M","Map"],["F","Lamp"]] if Front.touch else []) if game.front else [])}
 	return {}
 
 
@@ -98,23 +102,33 @@ static func perks(game, cursor: int) -> Dictionary:
 	return {"rows":rows,"keys":[["Enter","Unlock"]],"detail":{"title":pick.name,"stats":[["XP",str(stats.xp)],["Points",str(stats.points())],["Status",state]],"text":PERKS.get(pick.effect,"%d") % pick.amount}}
 
 
-static func quests(game, _cursor: int) -> Dictionary:
-	var quest: QuestEngine = game.ticket.quest
-	var spec: Dictionary = game.ticket.spec
-	var done: bool = quest.stage in spec.terminal_stages
+static func quests(game, cursor: int) -> Dictionary:
+	var list := known(game)
+	if list.is_empty():
+		return {"rows":[row("Nothing yet","",true)],"keys":[],"detail":{"title":"Quests","lead":"","stats":[],"text":"People in the yard will have work."}}
+	var rows := list.map(func(id): return row(game.story.specs[id].title,"Done" if game.story.finished(id) else "",game.story.finished(id),id==game.story.tracked))
+	var pick: String = list[mini(cursor,list.size()-1)]
+	var quest: QuestEngine = game.story.quests[pick]
 	var log := []
 	for id in quest.history:
-		log.append("- "+str(quest.transitions[id].summary))
-	return {"rows":[row(spec.title,"",done,not done)],"keys":[],"detail":{"title":"Outcome" if done else "Objective",
-		"lead":quest.objectives[quest.stage],"stats":[],"text":"\n".join(log)}}
+		if quest.transitions[id].summary:
+			log.push_front(quest.transitions[id].summary)
+	return {"rows":rows,"keys":[] if game.story.finished(pick) else [["Enter","Follow"]],"detail":{"title":"Outcome" if game.story.finished(pick) else "Objective",
+		"lead":game.story.objective(game.story.guide(pick)),"stats":[],"text":"\n\n".join(log)}}
 
 
-static func settings(_game, cursor: int) -> Dictionary:
+# Quests the player has been given, open ones first.
+static func known(game) -> Array:
+	var all: Array = game.story.specs.keys().filter(func(id): return game.story.quests[id].stage not in ["locked","available"])
+	return all.filter(func(id): return not game.story.finished(id))+all.filter(game.story.finished)
+
+
+static func settings(game, cursor: int) -> Dictionary:
 	var rows := []
 	for option in GameSettings.ROWS:
-		rows.append(row(option[1],"< %s >" % GameSettings.text(option[0])))
+		rows.append(row(option[1],"< %s >" % game.pad.setting_text(option[0])))
 	var pick: Array = GameSettings.ROWS[cursor]
-	return {"rows":rows,"keys":[["Right","More"],["Left","Less"]],"detail":{"title":pick[1],"stats":[[pick[2],GameSettings.text(pick[0]),1]],"text":HELP[pick[0]]}}
+	return {"rows":rows,"keys":[["Right","More"],["Left","Less"]],"detail":{"title":pick[1],"stats":[[pick[2],game.pad.setting_text(pick[0]),1]],"text":HELP[pick[0]]}}
 
 
 static func shop(game) -> Dictionary:
@@ -124,7 +138,7 @@ static func shop(game) -> Dictionary:
 		sides[0].append(row("%s (%d)" % [label(id),game.bag.count(id)],str(ticket.unit_price(id,false)),game.bag.count(id)==0))
 		sides[1].append(row("%s (%d)" % [label(id),ticket.merchant.count(id)],str(ticket.unit_price(id,true)),game.bag.count("caps")<ticket.unit_price(id,true)))
 	return {"title":"BARTER","split":sides,"heads":["Sell","Buy (%d)" % ticket.merchant.count("caps")],
-		"note":ticket.note if ticket.note else ticket.cues.shop[0].trim_prefix("Ticket: "),"keys":[["Enter","Confirm" if ticket.pending else "Trade 1"],["Esc","Leave"]]}
+		"note":ticket.note,"keys":[["Enter","Confirm" if ticket.pending else "Trade 1"],["Esc","Leave"]]}
 
 
 static func bench(game, cursor: int) -> Dictionary:
@@ -163,5 +177,5 @@ static func bay(game, kind: String, cursor: int) -> Dictionary:
 	var spec: Dictionary = car.mods[pick]
 	page.keys = [["Enter","Fit"],["X","Clear"],["R","Repair"],["Esc","Leave"]]
 	page.detail = {"title":label(pick),"stats":[["Slot",label(spec.slot)],["Damage",str(int(spec.damage))],["Hull","%d / %d" % [car.hp,car.max_hull()]]]+price(game,spec.cost),
-		"text":"Repair uses 2 metal and 1 rubber." if car.bay.near() else "Park the truck within six metres of the terminal."}
+		"text":"Repair uses 2 metal and 1 rubber." if car.bay.near() else "Park the truck within seven metres of the terminal."}
 	return page

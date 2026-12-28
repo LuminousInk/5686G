@@ -1,0 +1,484 @@
+{
+  "type": "object",
+  "required": [
+    "body",
+    "axles",
+    "suspension",
+    "tyre",
+    "surfaces",
+    "engine",
+    "brakes",
+    "steering"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "body": {
+      "type": "object",
+      "required": [
+        "mass",
+        "center",
+        "inertia",
+        "drag",
+        "boxes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "mass": {
+          "type": "number",
+          "minimum": 800,
+          "maximum": 6000
+        },
+        "center": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "inertia": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "drag": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "boxes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": [
+              "at",
+              "size"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "size": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          }
+        }
+      }
+    },
+    "axles": {
+      "type": "object",
+      "required": [
+        "front",
+        "rear",
+        "track",
+        "radius",
+        "width"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "front": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 3
+        },
+        "rear": {
+          "type": "number",
+          "minimum": -3,
+          "maximum": -0.5
+        },
+        "track": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 1
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 0.8
+        }
+      }
+    },
+    "suspension": {
+      "type": "object",
+      "required": [
+        "stiffness",
+        "bump",
+        "rebound",
+        "up",
+        "down",
+        "stop",
+        "sway_front",
+        "sway_rear"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "stiffness": {
+          "type": "number",
+          "minimum": 1000,
+          "maximum": 200000
+        },
+        "bump": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30000
+        },
+        "rebound": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30000
+        },
+        "up": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 0.5
+        },
+        "down": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 0.5
+        },
+        "stop": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 400000
+        },
+        "sway_front": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60000
+        },
+        "sway_rear": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60000
+        }
+      }
+    },
+    "tyre": {
+      "type": "object",
+      "required": [
+        "stiffness",
+        "relaxation",
+        "load_loss",
+        "slide_loss",
+        "inertia"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "stiffness": {
+          "type": "number",
+          "minimum": 20000,
+          "maximum": 300000
+        },
+        "relaxation": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 1
+        },
+        "load_loss": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5
+        },
+        "slide_loss": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5
+        },
+        "inertia": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 10
+        }
+      }
+    },
+    "surfaces": {
+      "type": "object",
+      "required": [
+        "pavement",
+        "yard",
+        "dirt",
+        "metal"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "pavement": {
+          "type": "object",
+          "required": [
+            "grip",
+            "rolling",
+            "loose"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "grip": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1.5
+            },
+            "rolling": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.2
+            },
+            "loose": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "yard": {
+          "type": "object",
+          "required": [
+            "grip",
+            "rolling",
+            "loose"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "grip": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1.5
+            },
+            "rolling": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.2
+            },
+            "loose": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "dirt": {
+          "type": "object",
+          "required": [
+            "grip",
+            "rolling",
+            "loose"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "grip": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1.5
+            },
+            "rolling": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.2
+            },
+            "loose": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "metal": {
+          "type": "object",
+          "required": [
+            "grip",
+            "rolling",
+            "loose"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "grip": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1.5
+            },
+            "rolling": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.2
+            },
+            "loose": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        }
+      }
+    },
+    "engine": {
+      "type": "object",
+      "required": [
+        "idle",
+        "redline",
+        "torque",
+        "drag",
+        "inertia",
+        "gears",
+        "reverse",
+        "efficiency",
+        "shift",
+        "front_share",
+        "limit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "idle": {
+          "type": "number",
+          "minimum": 300,
+          "maximum": 1500
+        },
+        "redline": {
+          "type": "number",
+          "minimum": 2000,
+          "maximum": 9000
+        },
+        "torque": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "drag": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "inertia": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 2
+        },
+        "gears": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 60
+          }
+        },
+        "reverse": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "efficiency": {
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 1
+        },
+        "shift": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 1
+        },
+        "front_share": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "limit": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 80
+        }
+      }
+    },
+    "brakes": {
+      "type": "object",
+      "required": [
+        "force",
+        "bias",
+        "hand",
+        "anti_lock"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "force": {
+          "type": "number",
+          "minimum": 1000,
+          "maximum": 80000
+        },
+        "bias": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "hand": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60000
+        },
+        "anti_lock": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 1.5
+        }
+      }
+    },
+    "steering": {
+      "type": "object",
+      "required": [
+        "lock",
+        "rate",
+        "return",
+        "counter"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "lock": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1
+        },
+        "rate": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 10
+        },
+        "return": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 12
+        },
+        "counter": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    }
+  }
+}

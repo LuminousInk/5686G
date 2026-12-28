@@ -73,9 +73,11 @@ static func jitter() -> float:
 static func surface(body: Object) -> String:
 	if body==null:
 		return ""
+	if body.has_meta("road"):
+		return "metal"
 	if body.has_meta("enemy"):
 		var kind := String(body.get_meta("enemy"))
-		return "metal" if "bot" in kind else "ichor" if "ghoul" in kind or "mutant" in kind or "claw" in kind else "blood"
+		return "metal" if "bot" in kind or kind=="heavy" else "ichor" if "ghoul" in kind or "mutant" in kind or "claw" in kind or Creatures.FORMS.has(kind) and kind!="heavy" else "blood"
 	if body.is_class("Terrain3D"):
 		return "dirt"
 	var text := (String(body.get_meta("asset_tag",""))+" "+String(body.get_meta("piece",""))+" "+String(body.name if body is Node else "")).to_lower()

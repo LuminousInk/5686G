@@ -12,7 +12,7 @@
     "day": {
       "type": "integer",
       "minimum": 1,
-      "maximum": 9999
+      "maximum": 1
     },
     "wave_completed": {
       "type": "integer",
@@ -66,82 +66,172 @@
     "buildings": {
       "type": "array",
       "items": {
-        "type": "object",
-        "properties": {
-          "instance_id": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9_]{1,63}$"
-          },
-          "building_id": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9_]{1,63}$"
-          },
-          "grid_x": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 63
-          },
-          "grid_y": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 63
-          },
-          "rotation_quarters": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 3
-          },
-          "hp": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1000
-          },
-          "opened": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "instance_id",
-          "building_id",
-          "grid_x",
-          "grid_y",
-          "rotation_quarters",
-          "hp"
-        ],
-        "additionalProperties": false,
-        "if": {
-          "properties": {
-            "building_id": {
-              "const": "boxcar_gate"
-            }
-          }
-        },
-        "then": {
-          "required": [
-            "opened"
-          ],
-          "properties": {
-            "grid_x": {
-              "maximum": 53
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "instance_id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{1,63}$"
+              },
+              "building_id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{1,63}$"
+              },
+              "x": {
+                "type": "number",
+                "minimum": -40,
+                "maximum": 40
+              },
+              "y": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 20
+              },
+              "z": {
+                "type": "number",
+                "minimum": -40,
+                "maximum": 40
+              },
+              "turn": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMaximum": 360
+              },
+              "hp": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              "opened": {
+                "type": "boolean"
+              }
             },
-            "grid_y": {
-              "maximum": 61
-            },
-            "rotation_quarters": {
-              "const": 0
-            }
-          }
-        },
-        "else": {
-          "not": {
             "required": [
-              "opened"
-            ]
+              "instance_id",
+              "building_id",
+              "x",
+              "y",
+              "z",
+              "turn",
+              "hp"
+            ],
+            "additionalProperties": false,
+            "if": {
+              "properties": {
+                "building_id": {
+                  "const": "boxcar_gate"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "opened"
+              ],
+              "properties": {
+                "x": {
+                  "type": "integer",
+                  "minimum": -27,
+                  "maximum": 26
+                },
+                "y": {
+                  "const": 0
+                },
+                "z": {
+                  "type": "integer",
+                  "minimum": -31,
+                  "maximum": 30
+                },
+                "turn": {
+                  "const": 0
+                }
+              }
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "opened"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "instance_id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{1,63}$"
+              },
+              "building_id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{1,63}$"
+              },
+              "grid_x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 63
+              },
+              "grid_y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 63
+              },
+              "rotation_quarters": {
+                "const": 0
+              },
+              "hp": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              "opened": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "instance_id",
+              "building_id",
+              "grid_x",
+              "grid_y",
+              "rotation_quarters",
+              "hp"
+            ],
+            "additionalProperties": false,
+            "if": {
+              "properties": {
+                "building_id": {
+                  "const": "boxcar_gate"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "opened"
+              ],
+              "properties": {
+                "grid_x": {
+                  "maximum": 53
+                },
+                "grid_y": {
+                  "maximum": 61
+                },
+                "rotation_quarters": {
+                  "const": 0
+                }
+              }
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "opened"
+                ]
+              }
+            }
           }
-        }
+        ]
       },
       "minItems": 0,
-      "maxItems": 4096
+      "maxItems": 1000
     },
     "runtime": {
       "type": "object",
@@ -190,7 +280,8 @@
               "pilot_tag_found",
               "pilot_clinic",
               "pilot_freight",
-              "pilot_share"
+              "pilot_share",
+              "pilot_rewire"
             ]
           }
         },
@@ -254,47 +345,6 @@
             },
             "discovered": {
               "type": "boolean"
-            },
-            "corridor_seed": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 2147483647
-            },
-            "beacons": {
-              "type": "array",
-              "items": {
-                "enum": [
-                  "boneyard",
-                  "belton",
-                  "waco_bridge",
-                  "fort_hood",
-                  "capitol",
-                  "wattz",
-                  "mart",
-                  "cavern",
-                  "cota",
-                  "poseidon",
-                  "eden",
-                  "gruene",
-                  "mission",
-                  "river_walk",
-                  "nukees",
-                  "stockyards",
-                  "comanche_peak",
-                  "paluxy",
-                  "carswell",
-                  "robco",
-                  "dealey"
-                ]
-              },
-              "uniqueItems": true
-            },
-            "salvaged": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "uniqueItems": true
             }
           },
           "additionalProperties": false
@@ -512,13 +562,45 @@
           "type": "array",
           "uniqueItems": true,
           "items": {
+            "oneOf": [
+              {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999
+                }
+              },
+              {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "integer",
+                  "minimum": -32,
+                  "maximum": 31
+                }
+              }
+            ]
+          },
+          "maxItems": 1000
+        },
+        "stock": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "maxProperties": 64,
+          "additionalProperties": {
             "type": "array",
-            "minItems": 4,
-            "maxItems": 4,
+            "minItems": 1,
+            "maxItems": 500,
             "items": {
               "type": "integer",
-              "minimum": -32,
-              "maximum": 31
+              "minimum": 1,
+              "maximum": 1000
             }
           }
         },
@@ -587,6 +669,91 @@
               ]
             }
           }
+        },
+        "plots": {
+          "type": "array",
+          "maxItems": 14,
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1
+              }
+            ],
+            "items": false
+          }
+        },
+        "story": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "order",
+                "marks",
+                "regard",
+                "read",
+                "tracked"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "order": {
+                  "type": "array",
+                  "maxItems": 400,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "marks": {
+                  "type": "array",
+                  "maxItems": 400,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 48
+                  }
+                },
+                "regard": {
+                  "type": "object",
+                  "maxProperties": 20,
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": -20,
+                    "maximum": 20
+                  }
+                },
+                "read": {
+                  "type": "array",
+                  "maxItems": 200,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 48
+                  }
+                },
+                "tracked": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
         }
       },
       "required": [
@@ -608,7 +775,9 @@
     "day",
     "wave_completed",
     "player",
-    "buildings"
+    "buildings",
+    "runtime"
   ],
   "additionalProperties": false
 }
+

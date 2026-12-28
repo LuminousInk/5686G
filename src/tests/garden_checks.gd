@@ -81,7 +81,7 @@ static func edge(game, point: Vector3) -> bool:
 	# A thin isolated Jolt test surface above the landscape. At 150 m/s the
 	# chassis travels 2.5 m in one tick, more than its height plus the slab.
 	var tree: SceneTree = game.get_tree()
-	var car: VehicleBody3D = game.car
+	var car: RigidBody3D = game.car
 	var player: FPSController = game.player
 	var slab := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
@@ -106,14 +106,22 @@ static func edge(game, point: Vector3) -> bool:
 	car.sleeping = false
 	car.linear_velocity = Vector3.DOWN*150
 	var low := INF
+	var origin_low := INF
 	for step in 12:
 		await tree.physics_frame
 		var eye: Transform3D = player.global_transform.affine_inverse()*player.camera.global_transform
 		var weapon: Transform3D = player.camera.global_transform.affine_inverse()*view.global_transform
 		drift = maxf(drift,player.camera.global_position.distance_to(fixed_eye))
 		worst = maxf(worst,maxf(eye.origin.distance_to(player.camera.position),weapon.origin.distance_to(view.position)))
-		low = minf(low,car.position.y-slab.position.y)
-	print("Jolt endpoint ",point," CCD=",car.continuous_cd," minimum center height=",low," max camera/weapon error mm=",worst*1000.," stationary drift mm=",drift*1000.)
+		origin_low = minf(origin_low,car.position.y-slab.position.y)
+		# TruckChassis uses a ground-frame origin; measure the actual lowest
+		# point of every rigid physical box, not that visual/coordinate origin.
+		for child in car.get_children():
+			if child is CollisionShape3D and not child.disabled and child.shape is BoxShape3D:
+				var half:Vector3=child.shape.size*.5
+				var bounds:AABB=child.global_transform*AABB(-half,half*2.)
+				low=minf(low,bounds.position.y-slab.global_position.y)
+	print("Jolt endpoint ",point," CCD=",car.continuous_cd," minimum actual hull height=",low," body origin=",origin_low," max camera/weapon error mm=",worst*1000.," stationary drift mm=",drift*1000.)
 	slab.queue_free()
 	return car.continuous_cd and low>=0 and low<1 and worst<.002 and drift<.002
 
@@ -125,6 +133,13 @@ static func gate(game) -> bool:
 	game.player.position = point+Vector3(0,.01,4)
 	game.player.rotation = Vector3.ZERO
 	game.player.camera.rotation = Vector3.ZERO
+	await tree.physics_frame
+	if yard.site("boxcar_gate",point)!="":
+		# Exact native full gate proof at the adjacent legal site in the baked
+		# yard with Claude's new plot markers. Actual placement must still pass.
+		point=Vector3(0,0,24)
+		game.player.position=point+Vector3(0,.01,4)
+		await tree.physics_frame
 	if not yard.place("boxcar_gate",point):
 		return false
 	await tree.physics_frame
@@ -174,20 +189,37 @@ static func vehicle_occlusion(game) -> bool:
 	player.move(Vector2.ZERO)
 	await tree.physics_frame
 	var site: String = yard.site("corrugated_wall",point)
-	if site not in ["","Insufficient materials"]:
+	if site != "":
 		return false
-	# The preceding gate test spent materials. Construct the same actual legal
-	# physical wall as a disposable QA fixture without granting/taking resources.
+	# Fresh independent trial: construct the actual legal disposable wall
+	# without granting/taking resources.
 	yard.construct("corrugated_wall",point,int(yard.specs.corrugated_wall.max_hp))
 	var wall: StaticBody3D = yard.placed[point]
-	car.transform = Transform3D(Basis.IDENTITY,Vector3(12,.62,6.25))
+	# Hold the parked vehicle for this isolated sight/damage check. The
+	# independent driving/CCD tests still use actual moving physics.
+	var prior_process:bool=car.is_physics_processing()
+	car.set_physics_process(false)
+	car.freeze=true
+	car.transform = Transform3D(Basis(Vector3.UP,PI/2),Vector3(12,.12,5.8))
+	var hull_clear:bool=true
+	var hull_count:int=0
+	for hull in car.get_children():
+		if hull is CollisionShape3D and hull.shape is BoxShape3D:
+			hull_count+=1
+			var q:=PhysicsShapeQueryParameters3D.new()
+			q.shape=hull.shape
+			q.transform=car.transform*hull.transform
+			q.exclude=[car.get_rid(),player.get_rid()]
+			hull_clear=hull_clear and game.get_world_3d().direct_space_state.intersect_shape(q,8).is_empty()
 	car.linear_velocity = Vector3.ZERO
 	car.angular_velocity = Vector3.ZERO
 	car.drive(Vector2.ZERO)
 	for i in 15: await tree.physics_frame
-	player.position = car.position+Vector3(2,-.53,0)
+	player.position = Vector3(car.position.x,.01,car.position.z+2.0)
 	for i in 2: await tree.physics_frame
 	var ok: bool = car.enter_vehicle()
+	car.freeze=true
+	ok=ok and hull_clear and hull_count==5
 	for i in 5: await tree.physics_frame
 	var blocked: CharacterBody3D = game.spawn_enemy("ghoul",Vector3(12,.003,3.14))
 	for i in 3: await tree.physics_frame
@@ -221,6 +253,7 @@ static func vehicle_occlusion(game) -> bool:
 	encounter.elapsed = elapsed
 	encounter.next_check = next_check
 	car.bay.restore(car_before)
+	car.set_physics_process(prior_process)
 	player.transform = player_before
 	player.camera.rotation = camera_before
 	await tree.process_frame

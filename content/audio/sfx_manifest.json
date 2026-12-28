@@ -170,6 +170,37 @@
       }
     },
     {
+      "id": "combat.enemy_shot",
+      "bus": "CombatCue",
+      "search_query": "improvised rifle report outdoors, dry and distant",
+      "variant_count": 4,
+      "gain_db": -15,
+      "pitch_scale": [
+        0.96,
+        1.04
+      ],
+      "max_voices": 4,
+      "cooldown_ms": 100,
+      "space": "3d",
+      "playback": "one_shot",
+      "status": "UNRESOLVED_NO_FILE",
+      "source_candidates": [
+        "cc0",
+        "sonniss_gdc",
+        "freesound"
+      ],
+      "asset": {
+        "source_url": null,
+        "creator": null,
+        "license_id": null,
+        "license_url": null,
+        "license_version_or_date": null,
+        "attribution": null,
+        "sha256": null,
+        "local_path": "res://archive/sfx/combat.enemy_shot.wav"
+      }
+    },
+    {
       "id": "combat.reload",
       "bus": "CombatCue",
       "search_query": "fictional equipment reset UI/foley click",

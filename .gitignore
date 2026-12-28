@@ -10,3 +10,5 @@ artifacts/phase3/
 /src/assets/archive/
 
 /.cache/world-intake/
+
+/.cache/claude-yard-kits/

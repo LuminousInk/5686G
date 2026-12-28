@@ -1,0 +1,79 @@
+~ start
+if not story.has("met_pilar")
+	do story.mark("met_pilar")
+	Pilar: Don't lean on her. She's just been washed, by which I mean shot at in the rain.
+	Pilar: Pilar Reyes. That's the truck. We're a package, but she's the nice one.
+elif story.has("pilar_beaten")
+	Pilar: Here comes the wind.
+elif story.has("act1_complete")
+	Pilar: Panel's straight, tank's full, and there's something in the grille I'm not going to describe.
+else
+	Pilar: If it's making a new noise, I don't want you to do the noise. Everyone does the noise.
+=> hub
+
+~ hub
+- Can I take the truck? => truck
+- I'm a good driver. [if story.can("loop_accept")] => offer
+- Start the clock again. [if story.at("side_sunday_driver","loop")] => again
+- I did your loop. [if story.can("loop_proven")] => done
+- [Settlers] She's running rich. You can smell it. [if story.was("driver") and not story.has("rich")] => rich
+- What do I do about the ones in cars? [if story.at("act1_ranch_scout","road") or story.has("gang_freed")] => cars
+- Can you get No. 6 moving, with the tanker on? [if story.at("act1_timetable","last_call") or story.at("act1_timetable","send")] => engine
+- Will you be here at 4:10? [if story.at("act1_timetable","last_call") or story.at("act1_timetable","hold")] => stand
+- Leave => END
+
+~ truck
+Pilar: You can take her. Everyone takes her. I'd just like her back with the same number of corners.
+Pilar: Right pedal goes. Shift goes more. Hit things with the front, not the sides. If she burns, get out, and I'll come and be sad at you with the tow rig.
+=> hub
+
+~ offer
+Pilar: Everyone's a good driver till there's a corner.
+Pilar: Out the front, round my poles, back to the gate. I do it in fifty-five. You get ninety, because I'm kind.
+- Start the clock. => accept
+- Some other time. => END
+
+~ accept
+do story.apply("loop_accept")
+do story.loop()
+Pilar: Clock starts at the first pole. I'll hear if you cheat.
+=> END
+
+~ again
+do story.loop()
+Pilar: Same poles. They haven't moved. You might try moving faster.
+=> END
+
+~ done
+if story.has("loop_record")
+	Pilar: That was... there was a tailwind. I felt it.
+	do story.apply("loop_beaten")
+	Pilar: Take these. They're for her, not for you. And don't tell Deacon the time.
+else
+	Pilar: She came back the same shape. I've counted.
+	do story.apply("loop_proven")
+	Pilar: Spares. Put them somewhere you'll find them upside down.
+=> END
+
+~ rich
+do story.mark("rich")
+do story.learn(30)
+do story.give("rubber",2)
+Pilar: ...She is running rich. I was going to fix that when I'd stopped being shot at.
+Pilar: Have some hose. I like you now. Don't make it strange.
+=> hub
+
+~ cars
+Pilar: They ram from the side, because the side's where you live. Turn into it. Take it on the nose, then hit the boost and give it back.
+Pilar: And don't chase the last one. The last one's always driving you somewhere.
+=> hub
+
+~ engine
+Pilar: Move her? She'll move. She'd move the shed. It's stopping that's the art.
+Pilar: Ticket will tell you it's only an engine. Ticket sings to her. I've heard it.
+=> hub
+
+~ stand
+do story.mark("pilar_stands")
+Pilar: I've parked nose out for nine years. Tonight I'll stand by the east gap with the big rifle. If I miss, I was aiming at something else.
+=> hub

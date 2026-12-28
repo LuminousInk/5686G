@@ -17,9 +17,9 @@ var modal := ""
 var car
 var corridor
 var armory
+var wrist := WristPad.new()
 var sounds := FeelSounds.new()
 var shake := CameraFeel.new(self)
-var shell
 var invincible := false
 var pad
 var progress := ProgressionState.new()
@@ -27,17 +27,35 @@ var conversation
 var hud
 var ticket
 var yard
+var town
+var plots
 var overview
 var audio
 var saves
+var story: Story
+var people: People
+var score: Score
+var fixtures: Fixtures
+var director: Director
+var news := News.new()
+var reach := Interact.new(self)
+# Townsfolk and guards hostiles may turn on.
+var allies := []
 var dummy
+var front
+var shell
 var destination := {}
 var targets := []
 var cover_stacks: Array
 
 
+# Packed builds carry the content folder inside; a checkout keeps it beside src.
+static func content(path: String) -> String:
+	return preload("res://content_path.gd").file(path)
+
+
 func data(path: String) -> Dictionary:
-	return JSON.parse_string(FileAccess.get_file_as_string(preload("res://content_path.gd").file(path+".json")))
+	return JSON.parse_string(FileAccess.get_file_as_string(content(path+".json")))
 
 
 func _ready() -> void:
@@ -56,12 +74,20 @@ func _ready() -> void:
 	dummy = spawn_enemy("raider",Vector3(4,0,12))
 	hud = preload("res://gameplay/hud.gd").new()
 	add_child(hud)
+	news.setup(self)
+	add_child(news)
+	story = Story.new(self)
+	add_child(story)
 	conversation = preload("res://gameplay/conversation.gd").new(self)
 	ticket = preload("res://gameplay/ticket.gd").new(self)
+	plots = preload("res://gameplay/plots.gd").new(self)
 	yard = preload("res://gameplay/settlement.gd").new()
 	add_child(yard)
 	armory = preload("res://gameplay/armory.gd").new()
 	add_child(armory)
+	add_child(plots)
+	wrist.setup(self)
+	player.camera.add_child(wrist)
 	car = preload("res://vehicles/wasteland_vehicle.gd").new()
 	add_child(car)
 	add_child(preload("res://gameplay/dev_console.gd").new())
@@ -75,8 +101,26 @@ func _ready() -> void:
 	resolver.bind_existing(get_parent().get_node("Locomotive6"),"landmark.locomotive","LS-2BF5EEFAF5",Vector3(3.2,4.6,18.5))
 	resolver.bind_existing(car.bay.terminal,"prop.vehicle_terminal","LS-FFF4104FE5",Vector3(.68,1.28,.52))
 	resolver.bind_existing(armory.bench,"prop.weapon_bench","LS-BFD9DDE9BF",Vector3(2,.93,.85))
-	shell = GameShell.new(self)
-	add_child(shell)
+	var dressing := YardSet.new()
+	add_child(dressing)
+	dressing.setup(self)
+	town = Town.new()
+	add_child(town)
+	town.setup(self,data("towns/temple"))
+	people = People.new(self)
+	add_child(people)
+	fixtures = Fixtures.new(self)
+	add_child(fixtures)
+	add_child(Sets.new(self))
+	director = Director.new(self)
+	add_child(director)
+	score = Score.new(self)
+	add_child(score)
+	sounds.score = score
+	# Only one title/pause owner; retain the existing GameShell outside Claude's Front mode.
+	if not Front.wanted():
+		shell = GameShell.new(self)
+		add_child(shell)
 
 
 func spawn_enemy(id: String, at: Vector3, mesh_path := "", proxy := {}) -> CharacterBody3D:
@@ -87,6 +131,8 @@ func spawn_enemy(id: String, at: Vector3, mesh_path := "", proxy := {}) -> Chara
 	shape.shape = CapsuleShape3D.new()
 	shape.position.y = 1
 	body.add_child(shape)
+	if proxy.is_empty():
+		Creatures.collide(body,shape,id)
 	body.position = at
 	add_child(body)
 	if proxy.is_empty():
@@ -104,7 +150,7 @@ func spawn_enemy(id: String, at: Vector3, mesh_path := "", proxy := {}) -> Chara
 func spawn_car() -> void:
 	if not car.driving:
 		car.position = car.HOME
-		car.rotation = Vector3.ZERO
+		car.rotation = Vector3(0,car.HOME_YAW,0)
 		car.linear_velocity = Vector3.ZERO
 		car.angular_velocity = Vector3.ZERO
 
@@ -128,7 +174,8 @@ func aim(distance: float):
 func hurt(body: CharacterBody3D, amount: int) -> void:
 	if not targets.has(body):
 		return
-	var remaining := int(body.get_meta("hp"))-amount
+	# A weakness on show counts for more.
+	var remaining := int(body.get_meta("hp"))-roundi(amount*body.get_node("Brain").open)
 	body.set_meta("hp",maxi(remaining,0))
 	body.get_node("Brain").hurt(remaining)
 	if remaining <= 0:
@@ -136,8 +183,12 @@ func hurt(body: CharacterBody3D, amount: int) -> void:
 			saves.deltas.record(body.get_meta("unique_sector"),body.get_meta("instance_id"),{"kind":"killed"})
 		targets.erase(body)
 		body.collision_layer = 0
-		progress.gain(20)
-		notify("Target down   +20 XP")
+		# A corpse still scans, and that alone would stop the truck dead.
+		body.add_collision_exception_with(car)
+		var threat: int = int(enemies[body.get_meta("enemy")].get("threat",1))
+		var xp := 120 if threat>7 else 45 if threat>4 else 20
+		progress.gain(xp)
+		notify("Target down   +%d XP" % xp)
 
 
 func gun_damage() -> int:
@@ -211,83 +262,11 @@ func consume(id: String) -> bool:
 
 
 func focus() -> String:
-	if car.driving:
-		return "Exit    C) Camera    Space) Handbrake"
-	if player.position.distance_to(get_parent().get_node("Breach").position)<2.5:
-		return "Preview I-20 exit"
-	var body = aim(3.5)
-	if body and body.get_meta("piece","")=="boxcar_gate":
-		return "Close boxcar gate" if body.get_meta("opened") else "Open boxcar gate"
-	if body and body.get_meta("asset_tag","") in ["landmark.vault25_door","landmark.corporate_vault"]:
-		return "Open vault"
-	if body and body.has_meta("resource_id"):
-		return "Salvage "+body.get_meta("resource_id")
-	if body and body.has_meta("asset_tag") and body.has_meta("label"):
-		if body.get_meta("asset_tag") in ["npc.mr_handy_randy","prop.reactor_core"]:
-			return "Check "+body.get_meta("label")
-	if body and body.has_meta("pickup"):
-		return "Collect "+pad.items[body.get_meta("pickup")].name
-	if body == car:
-		return "Drive    T) Trunk"
-	if body == car.bay.terminal:
-		return "Vehicle Bay"
-	if body == armory.bench:
-		return "Modify weapon"
-	if body == conversation.dealer:
-		return "Talk to the Dealer"
-	if body and body.name == &"Ticket":
-		return "Talk to Ticket"
-	if body and body.name in [&"Locomotive6",&"BoilerValves"] and ticket.quest.stage == "inspect":
-		return "Read No. 6 maintenance tag"
-	if body and body.name == &"SupplyLocker" and not looted.has("locker"):
-		return "Loot supply locker"
-	return ""
+	return reach.focus()
 
 
 func interact() -> bool:
-	if yard.selected >= 0:
-		return false
-	if hp == 0 or modal:
-		return false
-	var gate = aim(3.5)
-	if gate and gate.get_meta("piece","")=="boxcar_gate":
-		return yard.toggle_gate(gate)
-	if focus()=="Open vault":
-		return saves.open_door(aim(3.5))
-	if focus().begins_with("Salvage "):
-		return saves.salvage(aim(3.5))
-	if focus().begins_with("Check "):
-		notify("Randy   ·   Brazos Boneyard   /   Reactor "+str(ticket.quest.stage)+"   /   Assaults held "+str(yard.defense.completed))
-		return true
-	if focus().begins_with("Collect "):
-		return pad.collect(aim(3.5).get_meta("pickup"))
-	if focus() == "Preview I-20 exit":
-		if not progress.discovered:
-			progress.discovered = true
-			progress.gain(40)
-		destination = data("zones/i20_corridor")
-		notify("I-20 Corridor   ·   Route surveyed")
-		return destination.has("player") and destination.has("boxes")
-	if aim(3.5)==car:
-		return car.enter_vehicle()
-	if aim(3.5)==car.bay.terminal:
-		car.bay.open("mounts")
-		return true
-	if focus() == "Modify weapon":
-		armory.open()
-		return true
-	if focus() == "Talk to the Dealer":
-		return conversation.start("dealer")
-	if focus() == "Talk to Ticket":
-		conversation.focus(get_parent().get_node("Ticket"))
-		return ticket.open_cue("start")
-	if focus() == "Read No. 6 maintenance tag":
-		return ticket.inspect_tag()
-	if focus() == "Loot supply locker" and bag.exchange({"ammo":12,"metal_scrap":8,"food":1}):
-		looted["locker"] = true
-		notify("+12 Ammo   +8 Metal   +1 Food")
-		return true
-	return false
+	return reach.use()
 
 
 func _physics_process(_delta: float) -> void:
@@ -297,3 +276,4 @@ func _physics_process(_delta: float) -> void:
 	if delay == 0 and pad.tab < 0:
 		ap = mini(100,ap+1)
 	hud.update_info(self)
+

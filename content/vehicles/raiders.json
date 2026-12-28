@@ -1,0 +1,25 @@
+{
+  "vehicles": {
+    "buggy": {
+      "name": "Horde Buggy", "mesh_path": "res://archive/vehicle/raider_buggy.gltf", "scale": 0.82,
+      "half": [1.15, 2.35], "height": 1.5, "mass": 1100, "hp": 125,
+      "top": 37, "push": 15, "grip": 19, "ram": 1.0, "bullet": 2, "threat": 5,
+      "style": ["flank", "ram", "flank"],
+      "drop": {"metal_scrap": 3, "caps": 6}
+    },
+    "gunner": {
+      "name": "Horde Gun Truck", "mesh_path": "res://archive/vehicle/raider_gunner.gltf", "scale": 0.92,
+      "half": [1.2, 2.55], "height": 1.7, "mass": 1700, "hp": 190,
+      "top": 34, "push": 12, "grip": 17, "ram": 1.2, "bullet": 3, "threat": 6,
+      "style": ["shadow", "flank", "shadow"], "crew": [0, 0.95, -1.35],
+      "drop": {"metal_scrap": 5, "circuitry": 1, "caps": 9}
+    },
+    "rammer": {
+      "name": "Horde Rig", "mesh_path": "res://archive/vehicle/raider_rammer.gltf", "scale": 1.0,
+      "half": [1.42, 2.85], "height": 2.6, "mass": 3000, "hp": 340,
+      "top": 35, "push": 11, "grip": 15, "ram": 2.0, "bullet": 0, "threat": 8,
+      "style": ["ram"],
+      "drop": {"metal_scrap": 9, "rubber": 2, "caps": 14}
+    }
+  }
+}

@@ -35,14 +35,16 @@
       "voice": 0.96
     },
     "sundog": {
-      "kick": 1.2,
+      "kick": 1.9,
       "snap": 1.15,
       "roll": 0.9,
       "spread": 0.9,
-      "trauma": 0.14,
+      "trauma": 0.26,
       "speed": 145,
       "tracer": "ffd070",
-      "voice": 0.88
+      "voice": 0.7,
+      "pellets": 9,
+      "scatter": 5.0
     },
     "arcwell": {
       "kick": 1.1,
@@ -55,14 +57,14 @@
       "voice": 1.08
     },
     "zenith": {
-      "kick": 1.45,
+      "kick": 2.0,
       "snap": 1.4,
       "roll": 1.1,
       "spread": 1.1,
-      "trauma": 0.19,
+      "trauma": 0.3,
       "speed": 135,
       "tracer": "ff8a3c",
-      "voice": 0.76
+      "voice": 0.55
     }
   },
   "surfaces": {

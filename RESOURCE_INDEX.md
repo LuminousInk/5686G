@@ -23,6 +23,8 @@ Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) an
 | Meshes, collisions and lighting | `src/runtime_loader.gd` |
 | Jolt movement and step-up | `src/gameplay/fps_controller.gd` |
 | Keyboard and mouse bindings | `src/gameplay/player_input.gd` |
+| First-person rifle, hands and recoil | `src/gameplay/viewmodel.gd`, `src/gameplay/held_hands.gd`, `src/gameplay/armory.gd` |
+| HUD, Field Pad, barter and pause screens | `src/gameplay/hud.gd`, `src/gameplay/hud_art.gd`, `src/gameplay/pad_screen.gd`, `src/gameplay/pad_ink.gd`, `src/gameplay/pad_pages.gd` |
 | Gameplay state interfaces | `src/core/save_manager.gd`, `src/core/inventory_state.gd`, `src/core/quest_engine.gd` |
 | Humanoid GLBs, AI and Jolt reactions | `docs/TRIPO_NPC_IMPORT.md`, `src/actors/brain.gd`, `src/actors/humanoid.gd` |
 | Schema validation | `tools/validate.py`, `tools/schemas/zone.json` |

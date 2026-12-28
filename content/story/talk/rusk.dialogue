@@ -1,0 +1,33 @@
+~ start
+if not story.has("met_rusk")
+	do story.mark("met_rusk")
+	Rusk: Dell Rusk. I'm the local law in Temple, not Marshal Harlan Pike up at New Austin. It's a small law, but it's all in one piece.
+elif story.has("brazos_report_public")
+	Rusk: I walked Amos Teel to the edge of town. He asked if he should leave a forwarding address.
+elif story.has("act1_complete")
+	Rusk: Heard you had a loud night. We had a quiet one. I know those are the same night.
+else
+	Rusk: Keep it holstered on Main and we'll stay fond of each other.
+- Anything I should know about the town? => town
+- Will Temple send anyone to the wall at 4:10? [if story.at("act1_timetable","last_call") or story.at("act1_timetable","hold")] => stand
+- [Yard friend] Your clerk had help looking the other way. [if story.rep("roundhouse") >= 3 and story.has("met_teel") and not story.has("rusk_pressed")] => press
+- Leave => END
+
+~ town
+Rusk: Stay out of the alley by the drugstore. Tip Mabel. If a man on Avenue B offers to sell you the bank, it's not his, it's mine.
+=> END
+
+~ press
+do story.mark("rusk_pressed")
+do story.give("ammo",18)
+Rusk: I saw him drop those letters in the box. I figured he had a sweetheart.
+Rusk: Take these. I should've asked him. I didn't want to know.
+=> END
+
+~ stand
+if story.rep("temple") >= 2
+	do story.mark("temple_stands")
+	Rusk: For the yard? No. For you, I've got three people who owe you a meal and own a rifle.
+else
+	Rusk: You've done nothing for this town but walk through it. I'll wish you luck. I'm good for that.
+=> END

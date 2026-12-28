@@ -1,0 +1,107 @@
+class_name Senses
+extends RefCounted
+
+# Eyes and ears of one hostile. It knows only what it sees, hears or is told by its squad.
+const EVERY := 6
+var brain
+var game
+var serial := 0
+var prey: Node3D
+var sees := false
+# Ticks the target has been in view, and since it was last.
+var since := 0
+var unseen := 999
+var high := 1.5
+static var born := 0
+
+
+func _init(owner) -> void:
+	brain = owner
+	game = brain.game
+	born += 1
+	serial = born
+	high = clampf(brain.form.get("height",1.8)*.8,.6,1.9)
+	prey = game.player
+
+
+# The driver is out of sight in a cab, so the truck stands for the player.
+func body_of(target: Node3D) -> Node3D:
+	return game.car if target==game.player and game.car and game.car.driving else target
+
+
+func spot() -> Vector3:
+	return prey.position if is_instance_valid(prey) else game.player.position
+
+
+func eye() -> Vector3:
+	return brain.actor.position+Vector3.UP*high
+
+
+func tick() -> void:
+	if brain.clock==1 or (brain.clock+serial)%EVERY==0:
+		look()
+	if sees:
+		since += 1
+		unseen = 0
+	else:
+		unseen += 1
+		since = maxi(0,since-2)
+
+
+func look() -> void:
+	var best: Node3D
+	if game.hp>0 and views(game.player):
+		best = body_of(game.player)
+	for ally in friends():
+		if (not best or brain.actor.position.distance_to(ally.position)<brain.actor.position.distance_to(best.position)-1.5) and views(ally):
+			best = ally
+	sees = best!=null
+	if best:
+		if since==0 and brain.squad and brain.squad.fresh>240:
+			brain.say("spotted")
+		prey = best
+		if brain.squad and best==body_of(game.player):
+			brain.squad.sight(best.position)
+	elif not is_instance_valid(prey) or prey!=body_of(game.player):
+		prey = body_of(game.player)
+
+
+# People the story puts on the wall. The list may not exist yet.
+func friends() -> Array:
+	var list = game.get("allies")
+	return list.filter(func(a): return is_instance_valid(a) and int(a.get_meta("hp",0))>0) if list is Array else []
+
+
+func views(target: Node3D) -> bool:
+	var body := body_of(target)
+	var gap: float = brain.actor.position.distance_to(body.position)
+	var wary: bool = brain.squad==null or brain.squad.alert
+	if gap>brain.spec.sight*(1.0 if wary else .7):
+		return false
+	# Nobody expecting trouble sees behind himself.
+	if not wary and gap>4:
+		var way: Vector3 = brain.actor.position.direction_to(body.position)
+		if way.dot(-brain.actor.basis.z)<.3:
+			return false
+	return clear(eye(),body,1.0) or clear(eye(),body,1.6)
+
+
+# Squadmates never hide the player from each other.
+func clear(from: Vector3, body: Node3D, tall: float) -> bool:
+	var skip: Array = brain.squad.rids if brain.squad else [brain.actor.get_rid()]
+	return game.ray(from,body.position+Vector3.UP*tall,skip).get("collider")==body
+
+
+# Is this hostile somewhere the player can see it coming?
+func on_screen() -> bool:
+	var camera: Camera3D = game.player.camera
+	var way: Vector3 = camera.global_position.direction_to(brain.actor.position+Vector3.UP)
+	return way.dot(-camera.global_basis.z)>.62
+
+
+# How squarely the player is aiming at this body: 1 is dead on.
+func aimed_at() -> bool:
+	var camera: Camera3D = game.player.camera
+	var middle: Vector3 = brain.actor.position+Vector3.UP*high*.6
+	var gap := camera.global_position.distance_to(middle)
+	return camera.global_position.direction_to(middle).dot(-camera.global_basis.z)>cos(atan2(.75+brain.bulk*.5,gap))

@@ -493,11 +493,12 @@ def signpost():
 KIT = sys.modules[__name__]
 OXIDE,TEAL,OCHRE,BONE,SOOT = (dict(color=(.165,.040,.022),rust=1.10),dict(color=(.060,.120,.108),rust=1.08),dict(color=(.265,.145,.026),rust=1.08),
     dict(color=(.330,.295,.225),rust=1.10,letter=(.020,.022,.022)),dict(color=(.030,.028,.026),rust=1.05))
-LIVERY = {"boxcar_oxide":OXIDE,"boxcar_teal":TEAL,"boxcar_ochre":OCHRE,"tankcar_bone":BONE,"tankcar_soot":SOOT,
+LIVERY = {"boxcar_oxide":OXIDE,"boxcar_teal":TEAL,"boxcar_ochre":OCHRE,"tankcar_bone":BONE,"tankcar_soot":SOOT,"boxcar_gate":OXIDE,
     "container_oxide":OXIDE,"container_teal":TEAL,"container_ochre":OCHRE,"container_bone":BONE}
 JOBS = {"boxcar_oxide":(lambda: freight.boxcar(KIT,"LS 4471"),"freight/boxcar_oxide",4.5,2048),
     "boxcar_teal":(lambda: freight.boxcar(KIT,"LS 2093"),"freight/boxcar_teal",4.5,2048),
     "boxcar_ochre":(lambda: freight.boxcar(KIT,"LS 7718"),"freight/boxcar_ochre",4.5,2048),
+    "boxcar_gate":(lambda: freight.boxcar(KIT,"LS 5190",True),"freight/boxcar_gate",4.5,2048),
     "tankcar_bone":(lambda: freight.tankcar(KIT,"LSX 318","WATER"),"freight/tankcar_bone",4.5,2048),
     "tankcar_soot":(lambda: freight.tankcar(KIT,"LSX 702","FUEL OIL"),"freight/tankcar_soot",4.5,2048),
     "container_oxide":(lambda: freight.container(KIT,"GULFLINE","GLFU 204417 6"),"freight/container_oxide",4.0,2048),

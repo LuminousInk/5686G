@@ -19,7 +19,7 @@ var bloom := 0.0
 # Last confirmed hit: body, head or kill, and how long its marker has left.
 var mark := ""
 var mark_left := 0.0
-var view := ViewmodelRig.new()
+var view
 var vfx := WeaponVfxPool.new()
 var muzzle: Node3D
 var bench: StaticBody3D
@@ -34,8 +34,6 @@ func _ready() -> void:
 		clips[spec.id] = 0
 	add_child(vfx)
 	vfx.arrived.connect(func(kind, at): game.sounds.at(kind,at))
-	view.setup(game)
-	game.player.camera.add_child(view)
 	# The shared lens only drives depth of field. Keep held weapons in focus.
 	game.get_parent().lighting.exposure.frustum_focal_length = 4
 	equip(0)
@@ -46,7 +44,10 @@ func _ready() -> void:
 	shape.size = top.size
 	zone.spawn("Workbench",Vector3(8,.465,14),top,Color("695341"),shape)
 	bench = zone.get_node("Workbench")
-	game.yard.block(bench,Vector3(.4,.22,.25),Vector3(.53,.57,0),Color("356073"))
+	if Visuals.mount(bench,{"mesh_path":"res://archive/prop/workbench.gltf"}):
+		bench.get_node("Mesh").hide()
+	else:
+		game.yard.block(bench,Vector3(.4,.22,.25),Vector3(.53,.57,0),Color("356073"))
 
 
 func equip(index: int) -> bool:
@@ -57,19 +58,56 @@ func equip(index: int) -> bool:
 	game.weapon = weapons[index]
 	game.rounds = clips[game.weapon.id]
 	aiming = aiming and not changed
-	view.clear()
-	var root := Visuals.pivot(view,"VisualRoot")
-	view.hip = Vector3(.22,-.2,-.35)
-	view.ads = Vector3(0,-.07,-.33)
-	var authored := Visuals.mount(root,game.weapon,["MuzzlePoint"])!=null
-	if not authored:
-		preload("res://beta/sidearm.gd").fit(root,index)
-		view.ads.y = -.105
-	muzzle = root.find_child("MuzzlePoint",true,false)
-	view.adopt(root,muzzle,authored,changed)
+	var authored_mode := has_new_source(game.weapon)
+	if not is_instance_valid(view) or authored_mode != (view is Viewmodel):
+		if is_instance_valid(view):
+			if view is Viewmodel and is_instance_valid(view.shot):
+				view.shot.free()
+			view.free()
+		view = Viewmodel.new() if authored_mode else ViewmodelRig.new()
+		view.setup(game)
+		game.player.camera.add_child(view)
+	if view is Viewmodel:
+		view.show_weapon(index,changed)
+		muzzle = view.muzzle
+	else:
+		view.clear()
+		var root := Visuals.pivot(view,"VisualRoot")
+		view.hip = Vector3(.22,-.2,-.35)
+		view.ads = Vector3(0,-.07,-.33)
+		var authored := Visuals.mount(root,game.weapon,["MuzzlePoint"])!=null
+		if not authored:
+			preload("res://beta/sidearm.gd").fit(root,index)
+			view.ads.y = -.105
+		muzzle = root.find_child("MuzzlePoint",true,false)
+		view.adopt(root,muzzle,authored,changed)
 	if changed:
 		game.sounds.cue("click",3,.8)
 	return true
+
+
+# Do not select the newer authored view for an absent, empty or incompatible source.
+func has_new_source(spec: Dictionary) -> bool:
+	var path: String = spec.get("mesh_path","")
+	if path.is_empty() or not ResourceLoader.exists(path,"PackedScene"):
+		return false
+	var packed := load(path) as PackedScene
+	var raw: Node = packed.instantiate() if packed else null
+	var model := raw as Node3D
+	if not model:
+		if is_instance_valid(raw):raw.free()
+		return false
+	var meshes := model.find_children("*","MeshInstance3D",true,false)
+	if model is MeshInstance3D:
+		meshes.push_front(model)
+	var real_mesh: bool = meshes.any(func(part): return part.mesh and part.mesh.get_surface_count()>0)
+	var compatible: bool = real_mesh and (RiggedGun.fits(spec.id,model) or model.find_child("MuzzlePoint",true,false) is Node3D)
+	model.free()
+	return compatible
+
+
+func sighted() -> bool:
+	return bool(view.sighted) if view is Viewmodel else true
 
 
 func has_mod(id: String) -> bool:
@@ -97,6 +135,17 @@ func install(id: String) -> bool:
 	return true
 
 
+func profile() -> Dictionary:
+	return Feel.guns[game.weapon.id]
+
+
+# Half-angle of the shot cone in radians. A first shot standing still goes exactly where the reticle points.
+func spread() -> float:
+	var walk := Vector2(game.player.velocity.x,game.player.velocity.z).length()/7.0
+	var air := 0.0 if game.player.is_on_floor() else .6
+	return deg_to_rad((bloom*1.5+walk*1.3+air)*profile().spread*Feel.live.bloom)*(.12 if aiming else 1.0)
+
+
 func fire() -> void:
 	var soft := has_mod("compensator")
 	var spec := profile()
@@ -109,6 +158,13 @@ func fire() -> void:
 	game.shake.add(spec.trauma*(.5 if soft else 1.0))
 	var eye: Camera3D = game.player.camera
 	var aim := -eye.global_basis.z.rotated(eye.global_basis.x,lift)
+	var pellets: int = spec.get("pellets",1)
+	for i in pellets:
+		cast(eye,aim,off+deg_to_rad(spec.get("scatter",0.0)),spec,soft,pellets,i==0)
+
+
+# One ray of a shot. Pellets share the damage, and only the first throws brass and a flash.
+func cast(eye: Camera3D, aim: Vector3, off: float, spec: Dictionary, soft: bool, pellets: int, first: bool) -> void:
 	if off>0:
 		aim = aim.rotated(eye.global_basis.x,randfn(0,off*.4)).rotated(eye.global_basis.y,randfn(0,off*.4))
 	var far := eye.global_position+aim*90
@@ -116,18 +172,39 @@ func fire() -> void:
 	var end: Vector3 = hit.get("position",far)
 	var body = hit.get("collider")
 	var kind := Feel.surface(body)
-	var tip := view.on_screen(muzzle.global_position)
-	var tint := Color(String(spec.tracer))
-	var fixed: bool = body is StaticBody3D and not body.has_meta("piece") and not body.has_meta("pickup")
-	vfx.muzzle(muzzle,tip,tint)
-	vfx.shoot(tip,end,hit.get("normal",Vector3.UP),kind,fixed or (body!=null and body.is_class("Terrain3D")),tint,spec.speed)
-	view.fire(soft,spec)
-	if not view.long_gun:
+	var normal: Vector3 = hit.get("normal",Vector3.UP)
+	var fixed: bool = (body is StaticBody3D and not body.has_meta("piece") and not body.has_meta("pickup")) or (body!=null and body.is_class("Terrain3D"))
+	if first:
+		present_action(end,soft,spec)
+	if view is Viewmodel and view.laser:
+		# Light arrives at once.
+		if kind:
+			vfx.burst(kind,end,normal)
+			if fixed:
+				vfx.hole(kind,end,normal)
+			vfx.arrived.emit(kind,end)
+	else:
+		var tip: Vector3 = view.on_screen(muzzle.global_position)
+		var tint := Color(String(spec.tracer))
+		if first:
+			vfx.muzzle(muzzle,tip,tint)
+		vfx.shoot(tip,end,normal,kind,fixed,tint,spec.speed)
 		var right := eye.global_basis.x
-		vfx.eject(tip-eye.global_basis.z*-.12+right*.02,right*randf_range(1.4,2.2)+Vector3.UP*randf_range(1.3,2)+game.player.velocity,game.player.global_position.y)
-	fired.emit(end,kind)
+		if first and (view is Viewmodel or not view.long_gun):
+			vfx.eject(tip+eye.global_basis.z*.12+right*.02,right*randf_range(1.4,2.2)+Vector3.UP*randf_range(1.3,2)+game.player.velocity,game.player.global_position.y)
+	if first:
+		fired.emit(end,kind)
 	if body!=null and game.targets.has(body):
-		confirm(body,hit.position,game.gun_damage())
+		confirm(body,hit.position,ceili(game.gun_damage()/float(pellets)))
+
+
+# Both source presentation implementations have a single shared visual verb.
+# This does not spend inventory or apply gameplay damage.
+func present_action(end: Vector3, soft: bool, spec: Dictionary) -> void:
+	if view is Viewmodel:
+		view.fire(end,soft,spec)
+	else:
+		view.fire(soft,spec)
 
 
 # Mark a hit on the reticle. A head hit has its own mark and sound but does no extra damage.
@@ -140,25 +217,15 @@ func confirm(body: CharacterBody3D, at: Vector3, amount: int) -> void:
 	mark_left = .42 if mark=="kill" else .26
 	game.hit = 9
 	game.audio.cue("combat.hit_confirm")
-	game.sounds.cue({"body":"tick","head":"head","kill":"kill"}[mark])
+	if not view is Viewmodel or mark!="body":
+		game.sounds.cue({"body":"tick","head":"head","kill":"kill"}[mark])
 	struck.emit(mark)
-
-
-func profile() -> Dictionary:
-	return Feel.guns[game.weapon.id]
-
-
-# Half-angle of the shot cone in radians. A first shot standing still goes exactly where the reticle points.
-func spread() -> float:
-	var walk := Vector2(game.player.velocity.x,game.player.velocity.z).length()/7.0
-	var air := 0.0 if game.player.is_on_floor() else .6
-	return deg_to_rad((bloom*1.5+walk*1.3+air)*profile().spread*Feel.live.bloom)*(.12 if aiming else 1.0)
 
 
 func can_aim() -> bool:
 	return (not get_tree().paused and game.hp > 0 and not game.modal and not active
 		and game.pad.tab < 0 and game.yard.selected < 0 and not game.car.driving
-		and not game.car.bay.screen and not game.overview.visible and not game.corridor.atlas.visible
+		and not game.car.bay.screen and (not is_instance_valid(game.plots) or not game.plots.desk.screen) and not game.overview.visible and not game.corridor.atlas.visible
 		and not get_node("/root/LimboConsole").is_open())
 
 
@@ -168,7 +235,7 @@ func _process(delta: float) -> void:
 	var base := GameSettings.fov
 	var sight := minf(base,37.0 if has_mod("optic") else Feel.live.ads_fov)
 	zoom = lerpf(zoom,sight if aiming else base,1-exp(-Feel.live.ads_speed*delta))
-	game.player.camera.fov = zoom+view.shove.x*22
+	game.player.camera.fov = zoom+(view.push if view is Viewmodel else view.shove.x)*22
 	kick = move_toward(kick,0,delta*.32)
 	bloom = move_toward(bloom,0,delta*1.9)
 	mark_left = maxf(0,mark_left-delta)
@@ -210,3 +277,4 @@ func restore(data: Dictionary, id: String) -> void:
 	active = false
 	aiming = false
 	zoom = GameSettings.fov
+	view.reset()

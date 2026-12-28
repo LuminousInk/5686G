@@ -205,5 +205,6 @@
       "white_fraction": 0.0
     }
   },
-  "pass": true
+  "pass": false,
+  "reconciliation_status": "Historical b660 report retained for comparison only; fresh exact reconciled source Forward+ render evidence required before merge."
 }

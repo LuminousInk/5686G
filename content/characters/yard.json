@@ -1,4 +1,4 @@
 {
-  "ticket": {"mesh_path": "res://assets/characters/ticket.glb"},
-  "dealer": {"mesh_path": "res://assets/characters/dealer.glb"}
+  "ticket": {"mesh_path": "res://archive/characters/ticket.gltf"},
+  "dealer": {"mesh_path": "res://archive/characters/dealer.gltf"}
 }

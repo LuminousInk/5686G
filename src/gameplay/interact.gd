@@ -1,0 +1,116 @@
+class_name Interact
+extends RefCounted
+
+# What the thing in front of the player is called, and what happens when they use it.
+var game
+
+
+func _init(session) -> void:
+	game = session
+
+
+func focus() -> String:
+	if game.car.driving:
+		return "Exit    C) Camera    Space) Handbrake"
+	var body = game.aim(3.5)
+	if body and body.get_meta("piece","")=="boxcar_gate":
+		return "Close boxcar gate" if body.get_meta("opened") else "Open boxcar gate"
+	if body and body.get_meta("asset_tag","") in ["landmark.vault25_door","landmark.corporate_vault"]:
+		return "Open vault"
+	if body and body.has_meta("resource_id"):
+		return "Salvage "+body.get_meta("resource_id")
+	if body and body.has_meta("asset_tag") and body.has_meta("label"):
+		if body.get_meta("asset_tag") in ["npc.mr_handy_randy","prop.reactor_core"]:
+			return "Check "+body.get_meta("label")
+	if body and body.has_meta("person"):
+		return "Talk to "+casual(game.people.person_name(body.get_meta("person")))
+	if body and body.has_meta("fixture"):
+		return game.fixtures.hint(body.get_meta("fixture"))
+	if body and body.has_meta("pickup"):
+		return "Collect "+game.pad.items[body.get_meta("pickup")].name
+	if body==game.car:
+		return "Call for a tow    T) Repair" if game.car.wreck.offer() and game.car.hp==0 else "Drive    T) Trunk"
+	if body==game.car.bay.terminal:
+		return "Vehicle Bay"
+	if body and body.has_meta("plot"):
+		return game.plots.desk.hint(body.get_meta("plot"))
+	if body==game.armory.bench:
+		return "Modify weapon"
+	if body and body.name in [&"Locomotive6",&"BoilerValves"]:
+		if game.ticket.quest.stage=="inspect":
+			return "Read No. 6 maintenance tag"
+		if game.story.at("act1_timetable","send") and not game.story.has("governor_fitted"):
+			return "Prepare the tanker departure interlock"
+	if body and body.name==&"SupplyLocker" and not game.looted.has("locker"):
+		return "Loot supply locker"
+	if game.player.position.distance_to(game.get_parent().get_node("Breach").position)<2.5 and not game.front:
+		return "Preview I-20 exit"
+	return "Call for a tow" if game.car.wreck.offer() else ""
+
+
+func use() -> bool:
+	if game.yard.selected>=0 or game.hp==0 or game.modal:
+		return false
+	var doing := focus()
+	var body = game.aim(3.5)
+	if body and body.get_meta("piece","")=="boxcar_gate":
+		return game.yard.toggle_gate(body)
+	if doing=="Open vault":
+		return game.saves.open_door(body)
+	if doing.begins_with("Salvage "):
+		return game.saves.salvage(body)
+	if doing.begins_with("Check "):
+		game.notify("Randy   ·   Brazos Boneyard   /   Reactor "+str(game.ticket.quest.stage)+"   /   Assaults held "+str(game.yard.defense.completed))
+		return true
+	if doing.begins_with("Collect "):
+		return game.pad.collect(body.get_meta("pickup"))
+	if doing=="Preview I-20 exit":
+		if not game.progress.discovered:
+			game.progress.discovered = true
+			game.progress.gain(40)
+		game.destination = game.data("zones/i20_corridor")
+		game.notify("I-20 Corridor   ·   Route surveyed")
+		return game.destination.has("player") and game.destination.has("boxes")
+	if doing.begins_with("Talk to"):
+		if game.yard.defense.active and Thumbs.in_yard(game):
+			game.notify("Not during a raid")
+			return false
+		return talk(body)
+	if body and body.has_meta("fixture"):
+		return game.fixtures.use(body.get_meta("fixture"))
+	if doing.begins_with("Call for a tow"):
+		return game.car.wreck.call_tow()
+	if body==game.car:
+		return game.car.enter_vehicle()
+	if body==game.car.bay.terminal:
+		game.car.bay.open("mounts")
+		return true
+	if doing.begins_with("Plot"):
+		return game.plots.desk.open(body.get_meta("plot"))
+	if doing=="Modify weapon":
+		game.armory.open()
+		return true
+	if doing=="Read No. 6 maintenance tag":
+		game.modal = "MAINTENANCE TAG, NO. 6\n\n"+game.fixtures.row_of("no6_tag").text
+		return game.ticket.inspect_tag()
+	if doing=="Prepare the tanker departure interlock":
+		game.story.mark("governor_fitted")
+		game.notify("Interlock ready   ·   Ring the bell")
+		return true
+	if doing=="Loot supply locker" and game.bag.exchange({"ammo":12,"metal_scrap":8,"food":1}):
+		game.looted["locker"] = true
+		game.notify("+12 Ammo   +8 Metal   +1 Food")
+		return true
+	return false
+
+
+# Some people share a book with others and have a page of their own in it.
+func talk(body: Node3D) -> bool:
+	var page: Array = body.spec.get("talk",[body.spec.id,"start"]) if body is Person else [body.get_meta("person"),"start"]
+	return game.conversation.start(page[0],body,page[1])
+
+
+# "Talk to a woman with a cart", but "Talk to Jo Baca".
+static func casual(name: String) -> String:
+	return name[0].to_lower()+name.substr(1) if name.get_slice(" ",0) in ["A","An","The"] else name
+

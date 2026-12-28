@@ -50,8 +50,11 @@ func _ready() -> void:
 	var game := preload("res://gameplay/session.gd").new()
 	game.name = "Game"
 	add_child(game)
-	if DisplayServer.get_name() != "headless":
+	if DisplayServer.get_name() != "headless" or Front.wanted():
 		player.add_child(Controls.new())
+		if Front.wanted():
+			var host: Script = get_parent().get_script() if get_parent() else null
+			Front.new().setup(game,host!=null and host.resource_path=="res://beta/start.gd")
 
 
 func vector(values: Array) -> Vector3:
@@ -94,3 +97,4 @@ func assemble_shell(parts: Dictionary) -> void:
 		spawn(id, vector(part.position), mesh, Color.WHITE, shape)
 		get_node(NodePath(id)).rotation_degrees.y = part.get("yaw",0.0)
 	library.free()
+

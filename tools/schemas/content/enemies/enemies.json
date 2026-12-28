@@ -25,6 +25,7 @@
               "raider",
               "ghoul",
               "bot",
+              "beast",
               "deathclaw"
             ]
           },
@@ -99,6 +100,10 @@
                 "maximum": 999
               }
             }
+          },
+          "fallback_mesh_path": {
+            "type": "string",
+            "pattern": "^res://.+\\.(glb|gltf|tscn)$"
           }
         },
         "required": [

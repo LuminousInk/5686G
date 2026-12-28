@@ -1,6 +1,8 @@
 extends NavigationRegion3D
 
-const REPATH := 20
+# Raids on the yard: who comes, down which gate, and when it is over. How each one fights is in actors/.
+# A finished scripted raid names itself here.
+signal raid_done(label: String)
 
 var game
 var yard
@@ -11,25 +13,39 @@ var attackers := []
 var shots := 0
 var lanes: Array
 var routes := []
+var squad: Squad
+var label := ""
+# A scripted raid leaves the count of finished waves alone unless asked.
+var counted := true
+var scripted := false
 
 
 func _ready() -> void:
 	yard = get_parent()
 	game = yard.game
+	squad = Squad.new(self,game)
 	waves = game.data("enemies/roundhouse_waves").waves
-	lanes = game.data("zones/roundhouse_greybox").yard.lanes
+	lanes = game.data("zones/roundhouse_greybox").yard.lanes.duplicate(true)
+	# Raiders gather outside the ring, not in its gates.
+	for i in lanes.size():
+		var gate: Dictionary = game.plots.plan.yard.entries[i]
+		lanes[i].name = gate.name
+		lanes[i].entry = gate.path[0]
+		lanes[i].via = gate.path.slice(1)
 	# Separate walkable strips keep each assault in its freight aisle.
 	var mesh := NavigationMesh.new()
 	var vertices := PackedVector3Array()
 	for lane in lanes:
-		var a := ground(lane.entry)
-		var b := ground(lane.end)
-		var side := (b-a).normalized().cross(Vector3.UP)*.85
-		vertices.append_array([a-side,a+side,b+side,b-side])
+		var points := way(lane)
+		for n in points.size():
+			var before: Vector3 = (points[n]-points[maxi(n-1,0)]).normalized()
+			var after: Vector3 = (points[mini(n+1,points.size()-1)]-points[n]).normalized()
+			var side := (before+after).normalized().cross(Vector3.UP)*.85
+			if n>0:
+				var j := vertices.size()-2
+				mesh.add_polygon(PackedInt32Array([j,j+1,j+3,j+2]))
+			vertices.append_array([points[n]-side,points[n]+side])
 	mesh.vertices = vertices
-	for i in lanes.size():
-		var j := 4*i
-		mesh.add_polygon(PackedInt32Array([j,j+1,j+2,j+3]))
 	navigation_mesh = mesh
 	# Keep lane traffic on layer 1. Switch to the baked yard for pursuit at the apron.
 	var pursuit := NavigationRegion3D.new()
@@ -46,6 +62,11 @@ func _ready() -> void:
 	add_child(pursuit)
 
 
+# A lane's corners, from where raiders gather to the apron.
+func way(lane: Dictionary) -> Array:
+	return ([lane.entry]+lane.via+[lane.end]).map(func(point): return ground(point))
+
+
 func ground(point: Array) -> Vector3:
 	return Vector3(point[0],0,point[1])
 
@@ -59,7 +80,31 @@ func counts() -> Array:
 
 
 func start_wave() -> bool:
-	if active or completed >= waves.size() or game.hp<=0:
+	if completed>=waves.size():
+		return false
+	if not begin(waves[completed].groups,[]):
+		return false
+	game.notify("Wave %d   ·   Front + East + West" % (completed+1))
+	return true
+
+
+# A raid the story writes. Groups are rows of roundhouse_waves.json, each with an optional "lane" (0 east, 1 west,
+# 2 front) and "delay" in seconds. lane_filter lists the lanes, by number or gate name, that everyone else may use.
+func start_custom(groups: Array, lane_filter := [], title := "", counts_as_wave := false) -> bool:
+	var open := []
+	for i in lanes.size():
+		if i in lane_filter or float(i) in lane_filter or lanes[i].name in lane_filter:
+			open.append(i)
+	if not begin(groups,open):
+		return false
+	label = title
+	counted = counts_as_wave
+	scripted = true
+	return true
+
+
+func begin(groups: Array, open: Array) -> bool:
+	if active or game.hp<=0 or groups.is_empty():
 		return false
 	var map := get_world_3d().navigation_map
 	if NavigationServer3D.map_get_iteration_id(map) == 0:
@@ -72,23 +117,46 @@ func start_wave() -> bool:
 		if path.size()<2 or path[0].distance_to(start)>.05 or path[-1].distance_to(end)>.05:
 			return false
 		routes.append(path)
-	for group in waves[completed].groups:
+	squad = Squad.new(self,game)
+	label = ""
+	counted = true
+	scripted = false
+	if open.is_empty():
+		open = range(lanes.size())
+	send(groups,open)
+	active = true
+	return true
+
+
+# Put a list of groups on the lanes, spread out so nobody starts inside anybody.
+func send(groups: Array, open: Array, first := 0) -> void:
+	var queue := [0,0,0]
+	var index := 0
+	for group in groups:
 		for i in int(group.count):
-			var index := attackers.size()
-			var lane := (index+completed)%lanes.size()
+			var lane := int(group.get("lane",open[(index+completed)%open.size()]))
 			var enemy = game.spawn_enemy(group.enemy_id,routes[lane][0],group.get("mesh_path",""))
 			enemy.set_meta("lane",lane)
 			enemy.set_meta("path",routes[lane])
-			enemy.set_meta("wait",floori(float(index)/lanes.size())*30)
+			enemy.set_meta("wait",first+queue[lane]*30+roundi(float(group.get("delay",0))*60))
 			enemy.set_meta("next",1)
-			enemy.set_meta("repath",REPATH)
+			enemy.set_meta("repath",0)
 			enemy.set_meta("attack",0)
-			enemy.visible = index<lanes.size()
+			enemy.visible = int(enemy.get_meta("wait"))==0
 			enemy.collision_layer = 1 if enemy.visible else 0
+			queue[lane] += 1
+			index += 1
 			attackers.append(enemy)
-	active = true
-	game.notify("Wave %d   ·   East + West + South" % (completed+1))
-	return true
+			squad.enlist(enemy.get_node("Brain"))
+
+
+# Answer to a whistle: more of them, from the gate furthest from the player.
+func reinforce(groups: Array) -> void:
+	if not active:
+		return
+	var far := range(lanes.size())
+	far.sort_custom(func(a,b): return game.player.position.distance_to(routes[a][0])>game.player.position.distance_to(routes[b][0]))
+	send(groups,far.slice(0,2),40)
 
 
 func route_between(from: Vector3, to: Vector3) -> PackedVector3Array:
@@ -100,8 +168,7 @@ func advance(enemy: CharacterBody3D) -> void:
 	if wait > 0:
 		enemy.set_meta("wait",wait-1)
 		return
-	enemy.visible = true
-	enemy.collision_layer = 1
+	show_up(enemy)
 	var damage := int(game.enemies[enemy.get_meta("enemy")].game_damage)
 	var cooldown := maxi(0,int(enemy.get_meta("attack"))-1)
 	enemy.set_meta("attack",cooldown)
@@ -128,28 +195,22 @@ func advance(enemy: CharacterBody3D) -> void:
 		pursue(enemy)
 
 
+func show_up(enemy: CharacterBody3D) -> void:
+	enemy.visible = true
+	enemy.collision_layer = 1
+	if squad and not enemy.get_node("Brain").squad:
+		squad.enlist(enemy.get_node("Brain"))
+
+
+# Down the lane until someone sees the player or it runs out, then over open ground.
 func pursue(enemy: CharacterBody3D) -> void:
-	var repath := int(enemy.get_meta("repath"))-1
-	if repath <= 0 and (enemy.has_meta("pursuing") or int(enemy.get_meta("next")) >= enemy.get_meta("path").size()):
-		enemy.set_meta("pursuing",true)
-		enemy.set_meta("path",route_between(enemy.position,game.player.position))
-		enemy.set_meta("next",1)
-		repath = REPATH
-	enemy.set_meta("repath",repath)
-	var path: PackedVector3Array = enemy.get_meta("path")
-	var next := int(enemy.get_meta("next"))
-	if next >= path.size():
-		return
-	var goal := Vector3(path[next].x,enemy.position.y,path[next].z)
-	if enemy.position.distance_to(goal)>.01:
-		enemy.look_at(goal)
-	enemy.position = enemy.position.move_toward(goal,enemy.get_node("Brain").spec.speed/60.0)
-	# Navigation cells are coarse. Keep the feet on the actual collision surface.
-	var floor_hit: Dictionary = game.ray(enemy.position+Vector3.UP*.6,enemy.position+Vector3.DOWN,[enemy.get_rid(),game.player.get_rid()])
-	if not floor_hit.is_empty():
-		enemy.position.y = floor_hit.position.y
-	if enemy.position.distance_to(Vector3(goal.x,enemy.position.y,goal.z))<.01:
-		enemy.set_meta("next",next+1)
+	var brain = enemy.get_node("Brain")
+	var ploy: Ploy = brain.ploy
+	if enemy.has_meta("pursuing") or brain.eyes.sees or int(enemy.get_meta("next"))>=enemy.get_meta("path").size() \
+			or squad.known.distance_to(enemy.position)<20:
+		brain.legs.go(ploy.destination(),ploy.pace,ploy.weave)
+	else:
+		brain.legs.follow(ploy.pace,ploy.weave)
 
 
 func track(body: StaticBody3D) -> void:
@@ -161,7 +222,7 @@ func track(body: StaticBody3D) -> void:
 	for enemy in attackers:
 		if not game.targets.has(enemy) or not enemy.visible:
 			continue
-		var center: Vector3 = enemy.position+Vector3.UP
+		var center := Creatures.middle(enemy)
 		if origin.distance_to(center) >= best:
 			continue
 		if game.ray(origin,center,[body.get_rid()]).get("collider") == enemy:
@@ -170,7 +231,7 @@ func track(body: StaticBody3D) -> void:
 	var remaining := maxi(0,int(body.get_meta("cooldown"))-1)
 	body.set_meta("cooldown",remaining)
 	if target:
-		var aim := target.global_position+Vector3.UP
+		var aim := Creatures.middle(target)
 		yaw.look_at(Vector3(aim.x,yaw.global_position.y,aim.z))
 		pitch.look_at(aim)
 		if remaining==0:
@@ -183,6 +244,7 @@ func track(body: StaticBody3D) -> void:
 func _physics_process(_delta: float) -> void:
 	if not active:
 		return
+	squad.tick()
 	for enemy in attackers.duplicate():
 		if not is_instance_valid(enemy) or not game.targets.has(enemy):
 			attackers.erase(enemy)
@@ -192,6 +254,13 @@ func _physics_process(_delta: float) -> void:
 		if body.has_meta("yaw") and body.get_meta("powered",false):
 			track(body)
 	if attackers.is_empty():
-		active = false
+		finish()
+
+
+func finish() -> void:
+	active = false
+	if counted:
 		completed += 1
+	if not scripted:
 		game.notify("Wave %d clear" % completed)
+	raid_done.emit(label)

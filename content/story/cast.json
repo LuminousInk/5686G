@@ -1,0 +1,1808 @@
+{
+ "schema": "rh_cast_v1",
+ "people": [
+  {
+   "id": "deacon",
+   "name": "Deacon Shaw",
+   "look": "shaw",
+   "spots": [
+    {
+     "at": [
+      4.2,
+      21.5
+     ],
+     "face": 0,
+     "clip": "idle"
+    },
+    {
+     "at": [
+      -1,
+      23
+     ],
+     "face": 0,
+     "clip": "look"
+    },
+    {
+     "at": [
+      4.6,
+      18.5
+     ],
+     "face": 200,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     5.2,
+     17
+    ],
+    "face": 0,
+    "clip": "aim"
+   }
+  },
+  {
+   "id": "jo",
+   "name": "Jo Baca",
+   "look": "baca",
+   "spots": [
+    {
+     "at": [
+      -6.2,
+      21
+     ],
+     "face": 40,
+     "clip": "lean"
+    },
+    {
+     "at": [
+      -8,
+      13.8
+     ],
+     "face": 120,
+     "clip": "idle"
+    },
+    {
+     "at": [
+      -2.5,
+      16
+     ],
+     "face": 0,
+     "clip": "look"
+    }
+   ],
+   "raid": {
+    "at": [
+     -6.5,
+     15
+    ],
+    "face": 10,
+    "clip": "aim"
+   },
+   "if": [
+    "raid_915"
+   ]
+  },
+  {
+   "id": "vance",
+   "name": "Doc Vance",
+   "look": "vance",
+   "spots": [
+    {
+     "at": [
+      -9.5,
+      -5.5
+     ],
+     "face": 30,
+     "clip": "work"
+    },
+    {
+     "at": [
+      -6.5,
+      -7
+     ],
+     "face": 90,
+     "clip": "idle"
+    },
+    {
+     "at": [
+      -12,
+      -3
+     ],
+     "face": 60,
+     "clip": "work"
+    }
+   ],
+   "raid": {
+    "at": [
+     -10,
+     -12
+    ],
+    "face": 20,
+    "clip": "cower"
+   },
+   "full": true
+  },
+  {
+   "id": "pilar",
+   "name": "Pilar Reyes",
+   "look": "reyes",
+   "spots": [
+    {
+     "at": [
+      16.8,
+      16.2
+     ],
+     "face": 60,
+     "clip": "work"
+    },
+    {
+     "at": [
+      14,
+      15.5
+     ],
+     "face": 200,
+     "clip": "idle"
+    },
+    {
+     "at": [
+      17,
+      20.8
+     ],
+     "face": 130,
+     "clip": "work"
+    }
+   ],
+   "raid": {
+    "at": [
+     12,
+     -11
+    ],
+    "face": 200,
+    "clip": "cower"
+   },
+   "stand": {
+    "if": "pilar_stands",
+    "at": [
+     14,
+     3
+    ],
+    "face": 90,
+    "clip": "aim"
+   }
+  },
+  {
+   "id": "lyle",
+   "name": "Lyle",
+   "look": "town_g",
+   "spots": [
+    {
+     "at": [
+      -3.5,
+      -9
+     ],
+     "face": 20,
+     "clip": "work"
+    },
+    {
+     "at": [
+      3,
+      14
+     ],
+     "face": 80,
+     "clip": "work"
+    },
+    {
+     "at": [
+      -5,
+      8.5
+     ],
+     "face": 200,
+     "clip": "work"
+    }
+   ],
+   "raid": {
+    "at": [
+     -5,
+     -16
+    ],
+    "face": 0,
+    "clip": "cower"
+   },
+   "talk": [
+    "folk",
+    "start"
+   ]
+  },
+  {
+   "id": "nettie",
+   "name": "Nettie",
+   "look": "town_c",
+   "spots": [
+    {
+     "at": [
+      7,
+      -9
+     ],
+     "face": 300,
+     "clip": "sit"
+    },
+    {
+     "at": [
+      10,
+      -6
+     ],
+     "face": 60,
+     "clip": "idle"
+    },
+    {
+     "at": [
+      3,
+      -11.5
+     ],
+     "face": 10,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     5.5,
+     -14
+    ],
+    "face": 0,
+    "clip": "cower"
+   },
+   "talk": [
+    "folk",
+    "nettie"
+   ]
+  },
+  {
+   "id": "survivor",
+   "name": "Dale",
+   "look": "town_a",
+   "spots": [
+    {
+     "at": [
+      -12.5,
+      13.5
+     ],
+     "face": 90,
+     "clip": "sit"
+    },
+    {
+     "at": [
+      -5.5,
+      11
+     ],
+     "face": 45,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     -8,
+     -14
+    ],
+    "face": 0,
+    "clip": "cower"
+   },
+   "if": [
+    "convoy_home"
+   ]
+  },
+  {
+   "id": "ruth",
+   "name": "Ruth Teel",
+   "look": "ruth",
+   "spots": [
+    {
+     "at": [
+      6,
+      12.5
+     ],
+     "face": 200,
+     "clip": "idle"
+    },
+    {
+     "at": [
+      2.5,
+      15.5
+     ],
+     "face": 30,
+     "clip": "look"
+    }
+   ],
+   "raid": {
+    "at": [
+     8,
+     -14
+    ],
+    "face": 0,
+    "clip": "cower"
+   },
+   "if": [
+    "convoy_home"
+   ]
+  },
+  {
+   "id": "ruth_camp",
+   "name": "Ruth Teel",
+   "look": "ruth",
+   "spots": [
+    {
+     "at": [
+      -22.5,
+      -1186
+     ],
+     "face": 90,
+     "clip": "cower"
+    }
+   ],
+   "talk": [
+    "ruth",
+    "camp"
+   ],
+   "if": [
+    "camp_up"
+   ],
+   "unless": [
+    "convoy_home"
+   ]
+  },
+  {
+   "id": "dale_camp",
+   "name": "Dale",
+   "look": "town_a",
+   "spots": [
+    {
+     "at": [
+      -24,
+      -1188
+     ],
+     "face": 70,
+     "clip": "sit"
+    }
+   ],
+   "talk": [
+    "survivor",
+    "camp"
+   ],
+   "if": [
+    "camp_up"
+   ],
+   "unless": [
+    "convoy_home"
+   ]
+  },
+  {
+   "id": "camp3",
+   "name": "Convoy hand",
+   "look": "town_f",
+   "spots": [
+    {
+     "at": [
+      -23.5,
+      -1184.2
+     ],
+     "face": 110,
+     "clip": "sit"
+    }
+   ],
+   "talk": [
+    "survivor",
+    "camp"
+   ],
+   "if": [
+    "camp_up"
+   ],
+   "unless": [
+    "convoy_home"
+   ]
+  },
+  {
+   "id": "mabel",
+   "name": "Mabel Tran",
+   "look": "tran",
+   "spots": [
+    {
+     "at": [
+      143.9,
+      64.6
+     ],
+     "face": 90,
+     "clip": "work"
+    },
+    {
+     "at": [
+      146.5,
+      66.5
+     ],
+     "face": 60,
+     "clip": "idle"
+    }
+   ]
+  },
+  {
+   "id": "cass",
+   "name": "Cass Wheelock",
+   "look": "wheelock",
+   "spots": [
+    {
+     "at": [
+      144.4,
+      61.5
+     ],
+     "face": 90,
+     "clip": "lean"
+    }
+   ]
+  },
+  {
+   "id": "teel",
+   "name": "Amos Teel",
+   "look": "amos",
+   "spots": [
+    {
+     "at": [
+      172,
+      28.2
+     ],
+     "face": 0,
+     "clip": "sit",
+     "seated": true
+    }
+   ],
+   "unless": [
+    "brazos_report_public",
+    "brazos_report_rail"
+   ]
+  },
+  {
+   "id": "lottie",
+   "name": "Lottie Greer",
+   "look": "greer",
+   "spots": [
+    {
+     "at": [
+      155.9,
+      63.2
+     ],
+     "face": 270,
+     "clip": "idle"
+    },
+    {
+     "at": [
+      155.5,
+      60
+     ],
+     "face": 250,
+     "clip": "look"
+    }
+   ]
+  },
+  {
+   "id": "rusk",
+   "name": "Marshal Rusk",
+   "look": "rusk",
+   "spots": [
+    {
+     "at": [
+      150,
+      85.6
+     ],
+     "face": 180,
+     "clip": "idle"
+    },
+    {
+     "at": [
+      150,
+      79
+     ],
+     "face": 180,
+     "clip": "look"
+    },
+    {
+     "at": [
+      158,
+      79.5
+     ],
+     "face": 200,
+     "clip": "idle"
+    }
+   ]
+  },
+  {
+   "id": "hollis",
+   "name": "Hollis Pike",
+   "look": "pike",
+   "spots": [
+    {
+     "at": [
+      189.6,
+      64.6
+     ],
+     "face": 270,
+     "clip": "work"
+    }
+   ]
+  },
+  {
+   "id": "abernathy",
+   "name": "Mr. Abernathy",
+   "look": "ghoul",
+   "spots": [
+    {
+     "at": [
+      127,
+      37.5
+     ],
+     "face": 0,
+     "clip": "idle"
+    }
+   ],
+   "mesh_path": "res://archive/characters/ghoul.gltf",
+   "full": true,
+   "if": [
+    "locker_cleared"
+   ],
+   "unless": [
+    "abernathy_ratted"
+   ]
+  },
+  {
+   "id": "towns1",
+   "name": "A woman with a cart",
+   "look": "town_e",
+   "spots": [
+    {
+     "at": [
+      151.5,
+      44
+     ],
+     "face": 10,
+     "clip": "look"
+    },
+    {
+     "at": [
+      151.5,
+      56
+     ],
+     "face": 0,
+     "clip": "idle"
+    }
+   ],
+   "talk": [
+    "townsfolk",
+    "start"
+   ]
+  },
+  {
+   "id": "towns2",
+   "name": "A man with a hammer",
+   "look": "town_b",
+   "spots": [
+    {
+     "at": [
+      152,
+      72
+     ],
+     "face": 140,
+     "clip": "work"
+    }
+   ],
+   "talk": [
+    "townsfolk",
+    "hammer"
+   ]
+  },
+  {
+   "id": "towns3",
+   "name": "An old man",
+   "look": "town_f",
+   "spots": [
+    {
+     "at": [
+      168,
+      80
+     ],
+     "face": 300,
+     "clip": "lean"
+    },
+    {
+     "at": [
+      160,
+      81
+     ],
+     "face": 270,
+     "clip": "idle"
+    }
+   ],
+   "talk": [
+    "townsfolk",
+    "old"
+   ]
+  },
+  {
+   "id": "conductor",
+   "name": "The Tallyman",
+   "look": "heavy",
+   "spots": [
+    {
+     "at": [
+      0,
+      40
+     ],
+     "face": 180,
+     "clip": "idle"
+    }
+   ],
+   "mesh_path": "res://archive/characters/heavy.glb",
+   "model_scale": 1.2,
+   "eyes": 2.35,
+   "full": true,
+   "stay": true,
+   "if": [
+    "parley"
+   ],
+   "unless": [
+    "wendell_relieved"
+   ]
+  },
+  {
+   "id": "envoy_chrome",
+   "name": "Dutch Harlan",
+   "look": "town_f",
+   "spots": [
+    {
+     "at": [
+      12,
+      -1
+     ],
+     "face": 270,
+     "clip": "idle"
+    },
+    {
+     "at": [
+      9.600000000000001,
+      2.5
+     ],
+     "face": 200,
+     "clip": "look"
+    }
+   ],
+   "faction": "chrome",
+   "raid": {
+    "at": [
+     8.399999999999999,
+     -11
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "envoy",
+    "chrome"
+   ]
+  },
+  {
+   "id": "envoy_brotherhood",
+   "name": "Knight Okafor",
+   "look": "soldier_a",
+   "spots": [
+    {
+     "at": [
+      8,
+      4
+     ],
+     "face": 270,
+     "clip": "idle"
+    },
+    {
+     "at": [
+      6.4,
+      7.5
+     ],
+     "face": 200,
+     "clip": "look"
+    }
+   ],
+   "faction": "brotherhood",
+   "raid": {
+    "at": [
+     5.6,
+     -11
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "envoy",
+    "brotherhood"
+   ]
+  },
+  {
+   "id": "envoy_ordo",
+   "name": "Brother Ansel",
+   "look": "town_d",
+   "spots": [
+    {
+     "at": [
+      -9,
+      2
+     ],
+     "face": 90,
+     "clip": "idle"
+    },
+    {
+     "at": [
+      -7.2,
+      5.5
+     ],
+     "face": 200,
+     "clip": "look"
+    }
+   ],
+   "faction": "ordo",
+   "raid": {
+    "at": [
+     -6.3,
+     -11
+    ],
+    "face": 0,
+    "clip": "cower"
+   },
+   "talk": [
+    "envoy",
+    "ordo"
+   ]
+  },
+  {
+   "id": "envoy_ledger",
+   "name": "Miss Pryor",
+   "look": "town_c",
+   "spots": [
+    {
+     "at": [
+      10,
+      -3.5
+     ],
+     "face": 270,
+     "clip": "idle"
+    },
+    {
+     "at": [
+      8.0,
+      0.0
+     ],
+     "face": 200,
+     "clip": "look"
+    }
+   ],
+   "faction": "ledger",
+   "raid": {
+    "at": [
+     7.0,
+     -11
+    ],
+    "face": 0,
+    "clip": "cower"
+   },
+   "talk": [
+    "envoy",
+    "ledger"
+   ]
+  },
+  {
+   "id": "envoy_rangers",
+   "name": "Ranger Voss",
+   "look": "soldier_b",
+   "spots": [
+    {
+     "at": [
+      -7,
+      5
+     ],
+     "face": 90,
+     "clip": "idle"
+    },
+    {
+     "at": [
+      -5.6000000000000005,
+      8.5
+     ],
+     "face": 200,
+     "clip": "look"
+    }
+   ],
+   "faction": "rangers",
+   "raid": {
+    "at": [
+     -4.8999999999999995,
+     -11
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "envoy",
+    "rangers"
+   ]
+  },
+  {
+   "id": "envoy_eden",
+   "name": "Wren",
+   "look": "town_e",
+   "spots": [
+    {
+     "at": [
+      9,
+      1.5
+     ],
+     "face": 270,
+     "clip": "idle"
+    },
+    {
+     "at": [
+      7.2,
+      5.0
+     ],
+     "face": 200,
+     "clip": "look"
+    }
+   ],
+   "faction": "eden",
+   "raid": {
+    "at": [
+     6.3,
+     -11
+    ],
+    "face": 0,
+    "clip": "cower"
+   },
+   "talk": [
+    "envoy",
+    "eden"
+   ]
+  },
+  {
+   "id": "envoy_rose",
+   "name": "Sister Agnes",
+   "look": "vance",
+   "spots": [
+    {
+     "at": [
+      -10,
+      -1
+     ],
+     "face": 90,
+     "clip": "idle"
+    },
+    {
+     "at": [
+      -8.0,
+      2.5
+     ],
+     "face": 200,
+     "clip": "look"
+    }
+   ],
+   "faction": "rose",
+   "raid": {
+    "at": [
+     -7.0,
+     -11
+    ],
+    "face": 0,
+    "clip": "cower"
+   },
+   "talk": [
+    "envoy",
+    "rose"
+   ]
+  },
+  {
+   "id": "envoy_wattz",
+   "name": "Unit Gary",
+   "look": "town_b",
+   "spots": [
+    {
+     "at": [
+      8.5,
+      0
+     ],
+     "face": 270,
+     "clip": "idle"
+    },
+    {
+     "at": [
+      6.8,
+      4
+     ],
+     "face": 200,
+     "clip": "look"
+    }
+   ],
+   "faction": "wattz",
+   "raid": {
+    "at": [
+     7.699999999999999,
+     -11
+    ],
+    "face": 0,
+    "clip": "cower"
+   },
+   "talk": [
+    "envoy",
+    "wattz"
+   ]
+  },
+  {
+   "id": "envoy_yard",
+   "name": "Bo Tillery",
+   "look": "town_a",
+   "spots": [
+    {
+     "at": [
+      -8,
+      -2.5
+     ],
+     "face": 90,
+     "clip": "idle"
+    },
+    {
+     "at": [
+      -6.4,
+      1.0
+     ],
+     "face": 200,
+     "clip": "look"
+    }
+   ],
+   "faction": "yard",
+   "raid": {
+    "at": [
+     -5.6,
+     -11
+    ],
+    "face": 0,
+    "clip": "cower"
+   },
+   "talk": [
+    "envoy",
+    "yard"
+   ]
+  },
+  {
+   "id": "rider1",
+   "name": "Ranch rider",
+   "look": "town_b",
+   "spots": [
+    {
+     "at": [
+      -9.5,
+      17
+     ],
+     "face": 0,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     -9.5,
+     17
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "wall",
+    "rider"
+   ],
+   "if": [
+    "ranch_report_resolved",
+    "report_ranch_first"
+   ],
+   "unless": [
+    "act1_complete"
+   ]
+  },
+  {
+   "id": "rider2",
+   "name": "Ranch rider",
+   "look": "town_e",
+   "spots": [
+    {
+     "at": [
+      -11.5,
+      18.5
+     ],
+     "face": 0,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     -11.5,
+     18.5
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "wall",
+    "rider"
+   ],
+   "if": [
+    "ranch_report_resolved",
+    "report_ranch_first"
+   ],
+   "unless": [
+    "act1_complete"
+   ]
+  },
+  {
+   "id": "rider3",
+   "name": "Ranch rider",
+   "look": "town_f",
+   "spots": [
+    {
+     "at": [
+      -13,
+      1
+     ],
+     "face": 0,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     -13,
+     1
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "wall",
+    "rider"
+   ],
+   "if": [
+    "ranch_report_resolved",
+    "report_ranch_first"
+   ],
+   "unless": [
+    "act1_complete"
+   ]
+  },
+  {
+   "id": "rider4",
+   "name": "Ranch rider",
+   "look": "town_b",
+   "spots": [
+    {
+     "at": [
+      -10.5,
+      16
+     ],
+     "face": 0,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     -10.5,
+     16
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "wall",
+    "rider"
+   ],
+   "if": [
+    "ranch_report_resolved",
+    "report_joint_copy"
+   ],
+   "unless": [
+    "act1_complete"
+   ]
+  },
+  {
+   "id": "hand1",
+   "name": "Yard hand",
+   "look": "soldier_a",
+   "spots": [
+    {
+     "at": [
+      9,
+      17.5
+     ],
+     "face": 0,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     9,
+     17.5
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "wall",
+    "hand"
+   ],
+   "if": [
+    "ranch_report_resolved",
+    "report_roundhouse_first"
+   ],
+   "unless": [
+    "act1_complete"
+   ]
+  },
+  {
+   "id": "hand2",
+   "name": "Yard hand",
+   "look": "town_d",
+   "spots": [
+    {
+     "at": [
+      7.5,
+      5
+     ],
+     "face": 0,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     7.5,
+     5
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "wall",
+    "hand"
+   ],
+   "if": [
+    "ranch_report_resolved",
+    "report_roundhouse_first"
+   ],
+   "unless": [
+    "act1_complete"
+   ]
+  },
+  {
+   "id": "hand3",
+   "name": "Yard hand",
+   "look": "soldier_b",
+   "spots": [
+    {
+     "at": [
+      10.5,
+      16
+     ],
+     "face": 0,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     10.5,
+     16
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "wall",
+    "hand"
+   ],
+   "if": [
+    "ranch_report_resolved",
+    "report_joint_copy"
+   ],
+   "unless": [
+    "act1_complete"
+   ]
+  },
+  {
+   "id": "temple1",
+   "name": "Temple volunteer",
+   "look": "town_e",
+   "spots": [
+    {
+     "at": [
+      7,
+      18.5
+     ],
+     "face": 0,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     7,
+     18.5
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "wall",
+    "temple"
+   ],
+   "if": [
+    "temple_stands"
+   ],
+   "unless": [
+    "act1_complete"
+   ]
+  },
+  {
+   "id": "temple2",
+   "name": "Temple volunteer",
+   "look": "town_a",
+   "spots": [
+    {
+     "at": [
+      2.5,
+      18
+     ],
+     "face": 0,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     2.5,
+     18
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "wall",
+    "temple"
+   ],
+   "if": [
+    "temple_stands"
+   ],
+   "unless": [
+    "act1_complete"
+   ]
+  },
+  {
+   "id": "cousin",
+   "name": "Deacon's cousin",
+   "look": "town_f",
+   "spots": [
+    {
+     "at": [
+      -4.2,
+      20.5
+     ],
+     "face": 0,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     -4.2,
+     20.5
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "wall",
+    "cousin"
+   ],
+   "if": [
+    "deacon_stands"
+   ],
+   "unless": [
+    "act1_complete"
+   ]
+  }
+ ],
+ "barks": {
+  "deacon": {
+   "near": [
+    "Gate's shut. That's the good news.",
+    {
+     "if": [
+      "heard_conductor"
+     ],
+     "say": "I unplugged the loudspeaker. It made no difference."
+    },
+    {
+     "if": [
+      "act1_complete"
+     ],
+     "say": "Morning. Nobody knocked."
+    },
+    {
+     "if": [
+      "built_mess_hall"
+     ],
+     "say": "Beans, but hot. I ate mine standing up out of habit."
+    },
+    {
+     "if": [
+      "built_turret_control"
+     ],
+     "say": "The gun looked at me this morning. I said good morning. You never know."
+    },
+    {
+     "if": [
+      "built_ranger_station"
+     ],
+     "say": "Rangers saluted me. I looked behind me to see who it was for."
+    },
+    {
+     "if": [
+      "built_battlement"
+     ],
+     "say": "You can walk along the top now. I've been up there twice. It's just more of outside."
+    },
+    {
+     "if": [
+      "built_mercenary_quarters"
+     ],
+     "say": "New fellows charge by the shot. I've started counting for them."
+    },
+    {
+     "if": [
+      "built_power_armour_works"
+     ],
+     "say": "There's a suit in there the size of a door. I'd have that on the gate."
+    },
+    {
+     "if": [
+      "tanker_told"
+     ],
+     "say": "Fuel oil, he said. I've been smoking next to it."
+    }
+   ]
+  },
+  "jo": {
+   "near": [
+    "Wind's from the north. You can smell the slag.",
+    {
+     "if": [
+      "heard_conductor"
+     ],
+     "unless": [
+      "scout_job_taken"
+     ],
+     "say": "That voice. I've heard it before. Come here a minute."
+    },
+    {
+     "if": [
+      "convoy_home"
+     ],
+     "say": "Eleven home. I keep counting them like they'll change."
+    },
+    {
+     "if": [
+      "built_trading_post"
+     ],
+     "say": "Somebody offered to buy my horse. The horse wanted to hear the number."
+    },
+    {
+     "if": [
+      "built_ranger_station"
+     ],
+     "say": "My mother doesn't care for Rangers. I'll tell her they're tall."
+    },
+    {
+     "if": [
+      "built_robot_works"
+     ],
+     "say": "A machine asked if I was satisfied. Nobody's ever asked."
+    }
+   ]
+  },
+  "vance": {
+   "near": [
+    "Walk it off. If you can't, walk it here.",
+    {
+     "if": [
+      "clinic_stocked"
+     ],
+     "say": "I labelled a shelf today. A shelf!"
+    },
+    {
+     "if": [
+      "case_sold"
+     ],
+     "say": "Mind the empty cupboard."
+    },
+    {
+     "if": [
+      "freight_priority_promised"
+     ],
+     "say": "It's nineteen degrees in my operating room. I wrote it on the wall."
+    },
+    {
+     "if": [
+      "built_field_hospital"
+     ],
+     "say": "They've got a second pair of forceps. I'm not jealous. I held them for a while."
+    },
+    {
+     "if": [
+      "built_chapel"
+     ],
+     "say": "The Sisters pray over my patients. It hasn't hurt. I checked."
+    },
+    {
+     "if": [
+      "built_water_purifier"
+     ],
+     "say": "Clean water. I've been washing my hands all day for the pleasure of it."
+    }
+   ]
+  },
+  "pilar": {
+   "near": [
+    "Who's been leaning on this truck?",
+    {
+     "if": [
+      "convoy_home"
+     ],
+     "say": "You brought back the people AND the truck. Show-off."
+    },
+    {
+     "if": [
+      "built_powerhouse"
+     ],
+     "say": "Somebody plugged my kettle in without asking. I'm furious. Do you want tea?"
+    },
+    {
+     "if": [
+      "built_war_rig_garage"
+     ],
+     "say": "A proper lift. I cried a bit. Tell anyone and I'll drop something on you."
+    },
+    {
+     "if": [
+      "built_scrap_shelter"
+     ],
+     "say": "Those riders touched my truck. Then they fixed it. I don't know how to feel."
+    }
+   ]
+  },
+  "lyle": {
+   "near": [
+    "Watch your feet. Not there. There's fine.",
+    {
+     "if": [
+      "raid_on_time"
+     ],
+     "say": "6:40. I'd just done this bit."
+    },
+    {
+     "if": [
+      "heard_conductor"
+     ],
+     "say": "He said please. That's what got me."
+    },
+    {
+     "if": [
+      "built_powerhouse"
+     ],
+     "say": "Lights! I can see what I've been sweeping. I liked it better before."
+    },
+    {
+     "if": [
+      "built_scrap_shelter"
+     ],
+     "say": "The riders sharpen things at breakfast. I eat quicker now."
+    },
+    {
+     "if": [
+      "built_salvage_yard"
+     ],
+     "say": "It's a pile, but it's an organised pile. That's civilisation."
+    },
+    {
+     "if": [
+      "built_bunkhouse"
+     ],
+     "say": "I've got a bed with sides. I lay in it and thought about sides."
+    },
+    {
+     "if": [
+      "built_robot_works"
+     ],
+     "say": "The robot sweeps. It's better than me. We're not speaking."
+    },
+    {
+     "if": [
+      "built_repair_shop"
+     ],
+     "say": "They found a bolt for No. 6 that fits. First try. We had a moment's silence."
+    },
+    {
+     "if": [
+      "tanker_told"
+     ],
+     "say": "I swept round that tanker for six years. I used to lean on it."
+    }
+   ]
+  },
+  "nettie": {
+   "near": [
+    "That was the Hendersons' plot. And that was the other Hendersons'.",
+    {
+     "if": [
+      "radio_music"
+     ],
+     "say": "I know all the words now. God help me."
+    },
+    {
+     "if": [
+      "radio_news"
+     ],
+     "say": "The radio says we're here. It's nice to have it confirmed."
+    },
+    {
+     "if": [
+      "built_powerhouse"
+     ],
+     "say": "It hums. The Hendersons would have written a letter."
+    },
+    {
+     "if": [
+      "built_hydroponics"
+     ],
+     "say": "Lettuce! I'd forgotten it was a colour."
+    },
+    {
+     "if": [
+      "built_mess_hall"
+     ],
+     "say": "There's a table now. We don't know who sits where. It's thrilling."
+    },
+    {
+     "if": [
+      "built_knights_barracks"
+     ],
+     "say": "Those tin fellows clank in the night. It's like living inside a drawer."
+    },
+    {
+     "if": [
+      "built_energy_works"
+     ],
+     "say": "It smells like a storm in there. I hung the washing next to it."
+    },
+    {
+     "if": [
+      "tanker_told"
+     ],
+     "say": "We had picnics against that tanker. It was always warm. We thought that was nice."
+    }
+   ]
+  },
+  "survivor": {
+   "near": [
+    "They rang a bell for water. I keep listening for it."
+   ]
+  },
+  "ruth": {
+   "near": [
+    "Eleven hundred and six. Sorry. Counting.",
+    {
+     "if": [
+      "ending_relieved"
+     ],
+     "say": "He tipped his cap to me, on his way out."
+    }
+   ]
+  },
+  "mabel": {
+   "near": [
+    "Feet off the furniture. What's left of it.",
+    {
+     "if": [
+      "abernathy_partner"
+     ],
+     "say": "New brisket. Colder than sin."
+    }
+   ]
+  },
+  "cass": {
+   "near": [
+    "Not hiring. Not riding. Not talking.",
+    {
+     "if": [
+      "cass_told"
+     ],
+     "say": "You didn't get that from me."
+    }
+   ]
+  },
+  "teel": {
+   "near": [
+    "It's running a little late.",
+    {
+     "if": [
+      "teel_double"
+     ],
+     "say": "I gave them the wrong gate again. I used a ruler."
+    }
+   ]
+  },
+  "lottie": {
+   "near": [
+    "Wipe your feet.",
+    {
+     "if": [
+      "ending_relieved"
+     ],
+     "say": "I've closed up six. It's a nice big window, though."
+    }
+   ]
+  },
+  "rusk": {
+   "near": [
+    "Evening. Hands where I can like them.",
+    {
+     "if": [
+      "raid_on_time"
+     ],
+     "say": "We heard your 6:40. Sounded early from here."
+    }
+   ]
+  },
+  "hollis": {
+   "near": [
+    "Hello? Hello? Oh, you're a real one.",
+    {
+     "if": [
+      "has_crystal"
+     ],
+     "unless": [
+      "mast_live"
+     ],
+     "say": "Is it in yet? Is the sock all right?"
+    }
+   ]
+  },
+  "abernathy": {
+   "near": [
+    "Mind the step. There isn't one. That's why."
+   ]
+  },
+  "towns1": {
+   "near": [
+    "They come right down the road, bold as rent."
+   ]
+  },
+  "towns2": {
+   "near": [
+    "This wall will outlive me. That's not praise."
+   ]
+  },
+  "towns3": {
+   "near": [
+    "That used to be a street."
+   ]
+  },
+  "envoy_chrome": {
+   "near": [
+    "That truck's got good bones and a coward's gearbox."
+   ]
+  },
+  "envoy_brotherhood": {
+   "near": [
+    "Citizen. Is that weapon registered? I have to ask."
+   ]
+  },
+  "envoy_ordo": {
+   "near": [
+    "The regulator hums in B flat. It is content."
+   ]
+  },
+  "envoy_ledger": {
+   "near": [
+    "Everything here's got a price. Some of it's just shy."
+   ]
+  },
+  "envoy_rangers": {
+   "near": [
+    "Ma'am. Sir. Whichever's closest."
+   ]
+  },
+  "envoy_eden": {
+   "near": [
+    "Don't step there. That's a carrot. Or it will be."
+   ]
+  },
+  "envoy_rose": {
+   "near": [
+    "You're limping. I heard it before I saw it."
+   ]
+  },
+  "envoy_wattz": {
+   "near": [
+    "HELLO, VALUED PROSPECT."
+   ]
+  },
+  "envoy_yard": {
+   "near": [
+    "I found a whole door today. No house, just the door."
+   ]
+  },
+  "enemy_mutant": {
+   "spotted": [
+    "THERE. SMALL ONE.",
+    "MORE SCRAP!"
+   ],
+   "flanking": [
+    "GO ROUND. OVERLORD SAID ROUND.",
+    "SIDE DOOR!"
+   ],
+   "reloading": [
+    "HOT! TOO HOT!",
+    "VENTING!"
+   ],
+   "friend_down": [
+    "YOU BROKE HIM!",
+    "THAT WAS GARY!"
+   ],
+   "lost_him": [
+    "WHERE DID IT GO?",
+    "IT WAS RIGHT HERE."
+   ],
+   "search": [
+    "COME OUT. IT IS ONLY A FURNACE.",
+    "CHECK BEHIND THE CAR."
+   ],
+   "enrage": [
+    "NOW I HIT IT HARD!",
+    "HEPHAESTUS SEES ME!"
+   ],
+   "charge": [
+    "COMING THROUGH!",
+    "HAMMER DOWN!"
+   ]
+  },
+  "enemy_raider": {
+   "spotted": [
+    "There! By the car!",
+    "Got one! Got one!"
+   ],
+   "flanking": [
+    "Keep him busy, I'm going round!",
+    "Left side, left side!"
+   ],
+   "reloading": [
+    "I'm out! Somebody shoot at something!",
+    "Loading!"
+   ],
+   "friend_down": [
+    "They got Skeets!",
+    "Oh, come on, he owed me money!"
+   ],
+   "fall_back": [
+    "Nope. Nope. Back up!",
+    "They didn't say it'd shoot back!"
+   ],
+   "lost_him": [
+    "Where'd they go?",
+    "I had 'em a second ago."
+   ],
+   "search": [
+    "You check. No, you check.",
+    "Come on out, we're nice people."
+   ]
+  }
+ }
+}

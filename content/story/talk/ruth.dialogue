@@ -1,0 +1,42 @@
+~ start
+if story.has("brazos_report_public")
+	Ruth: They told me what he did. Then they told me he's gone. In that order, like it was good news twice.
+elif story.has("brazos_report_rail")
+	Ruth: The new clerk says my father's been "transferred." He smiled when he said it.
+elif story.has("teel_double")
+	Ruth: He came to the gate with a bag of clean socks. He'd ironed them.
+else
+	Ruth: He's on that bench. I sat down next to him and he said, "It's running a little late."
+- How are you holding up? => holding
+- What did you see up there? => saw
+- Your father sold us to them. You should hear it from somebody. [if not story.has("ruth_knows") and not story.has("brazos_report_public")] => knows
+- What was the Tallyman like? => boss
+- Take care. => END
+
+~ holding
+Ruth: I can't stop counting. Two hundred and twelve wrecks, the last day. Four doors each. I walked in here counting your doors.
+=> END
+
+~ saw
+Ruth: They don't beat you. That's what nobody tells you. You're scrap. You don't beat scrap. You sort it. And when we'd cleared the road, we were next. The strong ones were going to Dallas. They called it being poured.
+=> END
+
+~ knows
+do story.mark("ruth_knows")
+Ruth: I know. He punched a star on my letters. I saw the same star on the work orders.
+Ruth: I haven't worked out how to forgive it, so I've decided to be busy.
+=> END
+
+~ boss
+Ruth: He says "please." He checks a watch with no hands. When somebody died, he took off his cap and read out the time.
+Ruth: Once he asked me who had the watch tonight. I said I didn't know. He said, "Somebody must."
+=> END
+
+~ camp
+if story.has("gang_freed")
+	Ruth: Go on ahead. We know the way. We cleared most of it.
+elif story.has("camp_quiet")
+	Ruth: The bolt's on your side.
+else
+	Ruth: Not now! Get down!
+=> END

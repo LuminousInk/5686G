@@ -1,0 +1,135 @@
+extends RefCounted
+
+const POST := Vector3(3,.003,14)
+
+# The existing all-lane encounter test uses the original session and helper callbacks.
+static func run(game,tree:SceneTree,check:Callable,raid:Callable,stop:Callable)->void:
+	var wave = game.yard.defense
+	var kinds := ["raider","ghoul","security_bot","skitter","stalker","marauder","dragoon","tyrant","heavy","gandy"]
+	for lane in 3:
+		var done := [""]
+		var note := func(label: String): done[0] = label
+		wave.raid_done.connect(note)
+		var before: int = wave.completed
+		var ok: bool = raid.call(kinds.map(func(id): return {"enemy_id":id,"count":1}),POST,[lane])
+		ok = ok and wave.attackers.all(func(e): return e.get_meta("lane")==lane)
+		var got := {}
+		for i in 3600:
+			await tree.physics_frame
+			for enemy in wave.attackers:
+				var brain = enemy.get_node("Brain")
+				var gap: float = enemy.position.distance_to(game.player.position)
+				if brain.eyes.sees and gap<(5.0 if brain.melee else brain.spec.range) and (brain.windup>=0 or brain.ploy.step>=0 or brain.legs.airborne()):
+					got[enemy.get_meta("enemy")] = true
+			if got.size()==kinds.size():
+				break
+		var late := kinds.filter(func(id): return not got.has(id))
+		var limits: bool = wave.squad.peak.claws<=Squad.CLAWS and wave.squad.peak.guns<=Squad.GUNS+1
+		check.call(ok and late.is_empty(),"%s: every kind comes to grips with the player%s" % [wave.lanes[lane].name,"" if late.is_empty() else ", not "+str(late)])
+		check.call(limits,"%s: turns are kept, claws %.1f rifles %d" % [wave.lanes[lane].name,wave.squad.peak.claws,wave.squad.peak.guns])
+		await stop.call()
+		check.call(done[0]=="drill" and wave.completed==before and not wave.active,"%s: a scripted raid reports back and leaves the wave count alone" % wave.lanes[lane].name)
+		wave.raid_done.disconnect(note)
+
+
+# Actual occlusion query, not a chosen AI outcome. Both original sight heights must hit a static surface.
+static func blocked_at(game,wave,eye:Vector3,target:Vector3,blockers:Dictionary)->bool:
+	for tall in [1.0,1.6]:
+		var hit:Dictionary=game.ray(eye,target+Vector3.UP*tall,wave.squad.rids+[game.player.get_rid()])
+		if hit.is_empty() or not hit.collider is StaticBody3D:
+			return false
+		blockers[str(hit.collider.get_path())]=true
+	return true
+
+static func cover(game,wave)->Vector3:
+	var zone:Node3D=game.get_parent()
+	var origin:Vector3=wave.squad.known
+	var found:=Vector3.INF
+	var best:=INF
+	var samples:=0
+	var supported:=0
+	var hidden_count:=0
+	var known_hidden:=0
+	var route_ok:=0
+	var best_blockers:Dictionary={}
+	var shape:CollisionShape3D=game.player.find_children("*","CollisionShape3D",false,false)[0]
+	for enemy in wave.attackers:
+		print("AI_COVER_ACTOR start=",enemy.position," visible=",enemy.visible," eye=",enemy.get_node("Brain").eyes.eye())
+	# Fixed one-metre grid of the actual yard, within 24m of last genuine sight.
+	# No actor advances, cover is never selected from measured success/failure.
+	for x in range(-24,25):
+		for z in range(-24,25):
+			if x*x+z*z>24*24 or (x==0 and z==0): continue
+			var at:=origin+Vector3(x,0,z)
+			samples+=1
+			var grounded:Dictionary=game.ray(Vector3(at.x,3,at.z),Vector3(at.x,-2,at.z),[game.player.get_rid()]+wave.squad.rids)
+			if grounded.is_empty() or grounded.normal.y<.9 or absf(grounded.position.y)>.1: continue
+			at=grounded.position+Vector3.UP*.003
+			var query:=PhysicsShapeQueryParameters3D.new()
+			query.shape=shape.shape
+			query.transform=Transform3D(game.player.global_basis,at+game.player.global_basis*shape.position+Vector3.UP*.004)
+			query.collision_mask=1
+			query.exclude=[game.player.get_rid()]+wave.squad.rids
+			if not zone.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty(): continue
+			supported+=1
+			var blockers:Dictionary={}
+			var hidden:=true
+			for enemy in wave.attackers:
+				if not blocked_at(game,wave,enemy.get_node("Brain").eyes.eye(),at,blockers):
+					hidden=false
+					break
+			if not hidden: continue
+			hidden_count+=1
+			# Last-known point itself is also occluded: arrival there is not immediate reacquisition.
+			if not blocked_at(game,wave,origin+Vector3.UP*1.5,at,blockers): continue
+			known_hidden+=1
+			var route:PackedVector3Array=wave.route_between(origin,at)
+			if route.size()<2 or Vector2(route[-1].x-at.x,route[-1].z-at.z).length()>.7: continue
+			route_ok+=1
+			var gap:float=at.distance_to(origin)
+			if gap<best:
+				best=gap
+				found=at
+				best_blockers=blockers
+	print("AI_COVER samples=",samples," supported=",supported," actual_hidden=",hidden_count," known_also_hidden=",known_hidden," routed=",route_ok," chosen=",found," gap=",best," source_colliders=",best_blockers.keys())
+	return found
+
+
+# Actual source cover: both baked and fully dressed yards use measured collision,
+# not a stale name or coordinate. Original raid, limits and result labels remain.
+static func search(game,tree:SceneTree,check:Callable,raid:Callable,stop:Callable)->void:
+	var started:bool=raid.call([{"enemy_id":"ghoul","count":3}],POST,[2])
+	var wave=game.yard.defense
+	# In the dressed yard the first glimpse occurs far outside the plaza.
+	# Require the actual three pursuers to be present before testing loss of sight.
+	var assembled:=false
+	for i in 900:
+		await tree.physics_frame
+		if wave.squad.fresh==0:
+			assembled=wave.attackers.size()==3 and wave.attackers.all(func(e): return e.visible and e.has_meta("pursuing") and e.position.distance_to(wave.squad.known)<12.0)
+			if not YardMoves.ready() or assembled: break
+	var seen:bool=started and wave.squad.fresh==0 and (not YardMoves.ready() or assembled)
+	var known:Vector3=wave.squad.known
+	var target:=cover(game,wave) if seen else Vector3.INF
+	if not target.is_finite():
+		check.call(false,"out of sight, they only know where the player was")
+		check.call(false,"they search and find the player again")
+		await stop.call()
+		return
+	game.player.position=target
+	await tree.physics_frame
+	var honest:=true
+	for i in 90:
+		await tree.physics_frame
+		honest=honest and wave.squad.known.is_equal_approx(known)
+	honest=honest and wave.squad.fresh>=90
+	var looked:=false
+	var again:=false
+	for i in 3000:
+		await tree.physics_frame
+		looked=looked or wave.attackers.any(func(e): return e.get_node("Brain").ploy.hunting)
+		again=looked and wave.squad.fresh==0
+		if again: break
+	check.call(seen and honest,"out of sight, they only know where the player was")
+	check.call(looked and again,"they search and find the player again")
+	await stop.call()

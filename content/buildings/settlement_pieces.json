@@ -18,7 +18,8 @@
         "metal_scrap": 6,
         "wood_scrap": 2
       },
-      "mesh_path": "res://archive/prop/barricade.glb"
+      "mesh_path": "res://archive/prop/barricade.glb",
+      "note": "Waist-high cover"
     },
     {
       "id": "corrugated_wall",
@@ -37,7 +38,8 @@
         "metal_scrap": 10,
         "wood_scrap": 2
       },
-      "mesh_path": "res://archive/prop/corrugated_wall.glb"
+      "mesh_path": "res://archive/prop/corrugated_wall.glb",
+      "note": "Blocks a firing lane"
     },
     {
       "id": "auto_turret",
@@ -57,12 +59,13 @@
         "circuitry": 2,
         "rubber": 1
       },
-      "mesh_path": "res://archive/prop/auto_turret.glb"
+      "mesh_path": "res://archive/prop/auto_turret.glb",
+      "note": "Fires at 12 m"
     },
     {
       "id": "well",
       "name": "Well",
-      "category": "utility",
+      "category": "comfort",
       "max_hp": 100,
       "power_used": 1,
       "power_produced": 0,
@@ -81,7 +84,7 @@
     {
       "id": "generator",
       "name": "Generator",
-      "category": "utility",
+      "category": "power",
       "max_hp": 140,
       "power_used": 0,
       "power_produced": 6,
@@ -95,12 +98,13 @@
         "metal_scrap": 4,
         "circuitry": 1
       },
-      "mesh_path": "res://archive/prop/generator.glb"
+      "mesh_path": "res://archive/prop/generator.glb",
+      "note": "Feeds 6 units"
     },
     {
       "id": "light",
       "name": "Yard light",
-      "category": "utility",
+      "category": "power",
       "max_hp": 140,
       "power_used": 1,
       "power_produced": 0,
@@ -114,7 +118,320 @@
         "metal_scrap": 2,
         "circuitry": 1
       },
-      "mesh_path": "res://archive/prop/light.glb"
+      "mesh_path": "res://archive/prop/light.glb",
+      "note": "Lights 10 m"
+    },
+    {
+      "id": "foundation",
+      "name": "Foundation",
+      "category": "structure",
+      "max_hp": 300,
+      "power_used": 0,
+      "power_produced": 0,
+      "defense_rating": 0,
+      "water_per_day": 0,
+      "grid_cells": {
+        "width": 2,
+        "depth": 2
+      },
+      "cost": {
+        "metal_scrap": 3,
+        "wood_scrap": 1
+      },
+      "note": "Spans rails and low rubble",
+      "mesh_path": "res://archive/build/foundation.gltf"
+    },
+    {
+      "id": "floor",
+      "name": "Floor",
+      "category": "structure",
+      "max_hp": 160,
+      "power_used": 0,
+      "power_produced": 0,
+      "defense_rating": 0,
+      "water_per_day": 0,
+      "grid_cells": {
+        "width": 2,
+        "depth": 2
+      },
+      "cost": {
+        "metal_scrap": 2
+      },
+      "note": "Joins edges, walls and stairs",
+      "mesh_path": "res://archive/build/floor.gltf"
+    },
+    {
+      "id": "wall",
+      "name": "Wall",
+      "category": "structure",
+      "max_hp": 200,
+      "power_used": 0,
+      "power_produced": 0,
+      "defense_rating": 0,
+      "water_per_day": 0,
+      "grid_cells": {
+        "width": 2,
+        "depth": 1
+      },
+      "cost": {
+        "metal_scrap": 3
+      },
+      "note": "Stands on a floor edge or the ground",
+      "mesh_path": "res://archive/build/wall.gltf"
+    },
+    {
+      "id": "wall_window",
+      "name": "Window wall",
+      "category": "structure",
+      "max_hp": 180,
+      "power_used": 0,
+      "power_produced": 0,
+      "defense_rating": 0,
+      "water_per_day": 0,
+      "grid_cells": {
+        "width": 2,
+        "depth": 1
+      },
+      "cost": {
+        "metal_scrap": 3
+      },
+      "note": "Stands on a floor edge or the ground",
+      "mesh_path": "res://archive/build/wall_window.gltf"
+    },
+    {
+      "id": "doorway",
+      "name": "Doorway",
+      "category": "structure",
+      "max_hp": 200,
+      "power_used": 0,
+      "power_produced": 0,
+      "defense_rating": 0,
+      "water_per_day": 0,
+      "grid_cells": {
+        "width": 2,
+        "depth": 1
+      },
+      "cost": {
+        "metal_scrap": 3
+      },
+      "note": "Takes a door",
+      "mesh_path": "res://archive/build/doorway.gltf"
+    },
+    {
+      "id": "gate_door",
+      "name": "Door",
+      "category": "structure",
+      "max_hp": 140,
+      "power_used": 0,
+      "power_produced": 0,
+      "defense_rating": 0,
+      "water_per_day": 0,
+      "grid_cells": {
+        "width": 1,
+        "depth": 1
+      },
+      "cost": {
+        "metal_scrap": 2,
+        "wood_scrap": 1
+      },
+      "note": "Hangs in a doorway",
+      "mesh_path": "res://archive/build/gate_door.gltf"
+    },
+    {
+      "id": "half_wall",
+      "name": "Half wall",
+      "category": "structure",
+      "max_hp": 140,
+      "power_used": 0,
+      "power_produced": 0,
+      "defense_rating": 0,
+      "water_per_day": 0,
+      "grid_cells": {
+        "width": 2,
+        "depth": 1
+      },
+      "cost": {
+        "metal_scrap": 2
+      },
+      "note": "Shoot over it",
+      "mesh_path": "res://archive/build/half_wall.gltf"
+    },
+    {
+      "id": "roof",
+      "name": "Roof",
+      "category": "structure",
+      "max_hp": 140,
+      "power_used": 0,
+      "power_produced": 0,
+      "defense_rating": 0,
+      "water_per_day": 0,
+      "grid_cells": {
+        "width": 2,
+        "depth": 2
+      },
+      "cost": {
+        "metal_scrap": 2
+      },
+      "note": "Sits on walls and posts",
+      "mesh_path": "res://archive/build/roof.gltf"
+    },
+    {
+      "id": "stairs",
+      "name": "Stairs",
+      "category": "structure",
+      "max_hp": 200,
+      "power_used": 0,
+      "power_produced": 0,
+      "defense_rating": 0,
+      "water_per_day": 0,
+      "grid_cells": {
+        "width": 2,
+        "depth": 4
+      },
+      "cost": {
+        "metal_scrap": 4,
+        "wood_scrap": 1
+      },
+      "note": "One storey",
+      "mesh_path": "res://archive/build/stairs.gltf"
+    },
+    {
+      "id": "fence",
+      "name": "Fence",
+      "category": "structure",
+      "max_hp": 100,
+      "power_used": 0,
+      "power_produced": 0,
+      "defense_rating": 0,
+      "water_per_day": 0,
+      "grid_cells": {
+        "width": 2,
+        "depth": 1
+      },
+      "cost": {
+        "metal_scrap": 2
+      },
+      "note": "Runs in a line or around corners",
+      "mesh_path": "res://archive/build/fence.gltf"
+    },
+    {
+      "id": "post",
+      "name": "Post",
+      "category": "structure",
+      "max_hp": 120,
+      "power_used": 0,
+      "power_produced": 0,
+      "defense_rating": 0,
+      "water_per_day": 0,
+      "grid_cells": {
+        "width": 1,
+        "depth": 1
+      },
+      "cost": {
+        "metal_scrap": 1
+      },
+      "note": "Corners, fences and roofs",
+      "mesh_path": "res://archive/build/post.gltf"
+    },
+    {
+      "id": "pylon",
+      "name": "Power pylon",
+      "category": "power",
+      "max_hp": 140,
+      "power_used": 0,
+      "power_produced": 0,
+      "defense_rating": 0,
+      "water_per_day": 0,
+      "grid_cells": {
+        "width": 1,
+        "depth": 1
+      },
+      "cost": {
+        "metal_scrap": 3,
+        "rubber": 1
+      },
+      "note": "Carries a line another 14 m",
+      "mesh_path": "res://archive/build/pylon.gltf"
+    },
+    {
+      "id": "water_pump",
+      "name": "Water pump",
+      "category": "comfort",
+      "max_hp": 120,
+      "power_used": 1,
+      "power_produced": 0,
+      "defense_rating": 0,
+      "water_per_day": 2,
+      "grid_cells": {
+        "width": 1,
+        "depth": 1
+      },
+      "cost": {
+        "metal_scrap": 6,
+        "circuitry": 1,
+        "rubber": 1
+      },
+      "note": "2 water for every wave held",
+      "mesh_path": "res://archive/build/water_pump.gltf"
+    },
+    {
+      "id": "bed",
+      "name": "Bed",
+      "category": "comfort",
+      "max_hp": 80,
+      "power_used": 0,
+      "power_produced": 0,
+      "defense_rating": 0,
+      "water_per_day": 0,
+      "grid_cells": {
+        "width": 1,
+        "depth": 2
+      },
+      "cost": {
+        "metal_scrap": 2,
+        "wood_scrap": 1
+      },
+      "note": "Rest once between waves",
+      "mesh_path": "res://archive/build/bed.gltf"
+    },
+    {
+      "id": "campfire",
+      "name": "Campfire",
+      "category": "comfort",
+      "max_hp": 60,
+      "power_used": 0,
+      "power_produced": 0,
+      "defense_rating": 0,
+      "water_per_day": 0,
+      "grid_cells": {
+        "width": 1,
+        "depth": 1
+      },
+      "cost": {
+        "wood_scrap": 1
+      },
+      "note": "Warm light",
+      "mesh_path": "res://archive/build/campfire.gltf"
+    },
+    {
+      "id": "crate_box",
+      "name": "Crate",
+      "category": "comfort",
+      "max_hp": 90,
+      "power_used": 0,
+      "power_produced": 0,
+      "defense_rating": 0,
+      "water_per_day": 0,
+      "grid_cells": {
+        "width": 1,
+        "depth": 1
+      },
+      "cost": {
+        "metal_scrap": 1,
+        "wood_scrap": 1
+      },
+      "note": "Low cover",
+      "mesh_path": "res://archive/build/crate_box.gltf"
     },
     {
       "id": "boxcar_gate",
@@ -139,3 +456,4 @@
     }
   ]
 }
+

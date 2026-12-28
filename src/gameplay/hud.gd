@@ -1,6 +1,5 @@
 extends CanvasLayer
 
-# Reads the session and places words. HudArt draws everything that is not text.
 var labels := {}
 var art := HudArt.new()
 var screen := PadScreen.new()
@@ -11,147 +10,150 @@ func _ready() -> void:
 	art.set_anchors_preset(Control.PRESET_FULL_RECT)
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(art)
-	for id in ["hp","caps","supplies","ap","ammo","weapon","prompt","notice","status","foe"]:
+	for id in ["hp","caps","supplies","ap","ammo","weapon","prompt","notice","status"]:
 		var label := Label.new()
 		label.add_theme_font_override("font",HudArt.font())
-		label.add_theme_color_override("font_color",HudArt.GAUGE if id in ["hp","ammo","caps"] else HudArt.INK)
+		label.add_theme_color_override("font_color",HudArt.INK)
 		label.add_theme_color_override("font_outline_color",HudArt.SHADOW)
-		label.add_theme_constant_override("outline_size",6)
+		label.add_theme_constant_override("outline_size",7)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if id in ["prompt","notice","status"]:
 			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		art.add_child(label)
 		labels[id] = label
+	labels["foe"] = labels.status
 	screen.game = get_parent()
 	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(screen)
 
 
-func put(id: String, text: String, at: Vector2, width: float, points: float, side := HORIZONTAL_ALIGNMENT_LEFT) -> void:
+func put(id: String, text: String, at: Vector2, width: float, points: int, side := HORIZONTAL_ALIGNMENT_LEFT) -> float:
 	var label: Label = labels[id]
+	text = Thumbs.plain(text)
 	label.visible = not text.is_empty()
 	# Two facts in one notice read as two lines.
-	label.text = text.replace("   ·   ","\n") if id=="notice" else text
+	text = text.replace("   ·   ","\n")
+	label.text = text
 	label.horizontal_alignment = side
-	label.add_theme_font_size_override("font_size",roundi(points))
+	label.add_theme_font_size_override("font_size",points)
+	var tall := HudArt.font().get_multiline_string_size(text,side,width,points).y if text else 0.0
 	label.position = at.round()
-	label.size = Vector2(width,0)
+	label.size = Vector2(width,tall)
+	return tall
 
 
 func update_info(game) -> void:
 	var size := get_viewport().get_visible_rect().size
-	var unit := clampf(minf(size.y/720,size.x/900),.6,3)
+	var compact := size.x<=760
+	# Readouts keep their share of a taller window.
+	var unit := 1.0 if compact else clampf(size.y/720,.8,3)
+	var edge := 14.0 if compact else roundf(52*unit)
+	var points := 15 if compact else roundi(19*unit)
+	var w := roundf(minf(256*unit,(size.x-edge*2-20)*.5))
+	var y := roundf(size.y-(edge*.55 if not compact else edge)-84*unit)
 	var driving: bool = game.car.driving
 	var building: bool = game.yard.selected>=0
 	var clear: bool = game.modal.is_empty()
-	var low := size.y-57*unit
-	var wide := minf(200*unit,(size.x-60*unit)*.5)
-	var far := size.x-20*unit-wide
 	learned = learned or game.pad.tab>=0
-	art.unit = unit
-	art.driving = driving
+	art.left = Rect2(edge,y,w,84*unit)
+	art.right = Rect2(size.x-edge-w,y,0.0 if building else w,84*unit)
 	art.health = float(game.hp)/game.progress.max_hp()
 	art.energy = float(game.car.hp)/game.car.max_hull() if driving else game.ap/100.0
-	var seen: Vector3 = game.car.feel.line()[1] if driving else -game.player.global_basis.z
-	art.heading = atan2(seen.x,-seen.z)
-	art.marks = compass(game)
-	put("hp","HP  %d" % game.hp,Vector2(20*unit,low+13*unit),wide,17*unit)
-	put("caps","%d caps" % game.bag.count("caps"),Vector2(20*unit,low+13*unit),wide,17*unit,HORIZONTAL_ALIGNMENT_RIGHT)
+	art.heading = -(game.car.rotation.y+PI if driving else game.player.rotation.y)
+	art.goal = bearing(game)
+	art.unit = unit
+	art.threats = threats(game)
+	put("hp","HP %d" % game.hp,Vector2(edge+9*unit,y-6*unit),w*.58,roundi(16*unit))
+	put("caps","%d caps" % game.bag.count("caps"),Vector2(edge+w*.58,y-6*unit),w*.42-4*unit,roundi(14*unit),HORIZONTAL_ALIGNMENT_RIGHT)
 	var hurt: bool = game.hp<game.progress.max_hp() and game.hp>0
 	var food: int = game.bag.count("food")
-	put("supplies",("[H]  Eat   %d food" % food if food else "No food") if hurt and clear else "",Vector2(20*unit,low-30*unit),wide,15*unit)
-	put("ap","Hull  %d" % game.car.hp if driving else "AP  %d" % game.ap,Vector2(far,low+13*unit),wide,17*unit)
-	gun(game,driving,building,Vector2(far,low),wide,unit)
+	put("supplies",("H) Eat %d" % food if food else "No food") if hurt and clear else "",Vector2(edge,y-26*unit),w,roundi(14*unit))
+	put("ap","" if building else ("Hull %d" % game.car.hp if driving else "AP %d" % game.ap),Vector2(size.x-edge-w,y-6*unit),w-9*unit,roundi(16*unit),HORIZONTAL_ALIGNMENT_RIGHT)
+	var held: int = game.armory.view.unseated()
+	var count: String = "%s   %d km/h" % [game.car.gear_text(),roundi(absf(game.car.pace())*3.6)] if driving else "%d/%d" % [game.rounds-held,game.bag.count(game.weapon.ammo_id)+held]
+	put("ammo","" if building else count,Vector2(size.x-edge-w,y+42*unit),w-10*unit,roundi(24*unit),HORIZONTAL_ALIGNMENT_RIGHT)
+	put("weapon","" if building or driving else game.weapon.name,Vector2(size.x-edge-w,y-26*unit),w-4*unit,roundi(14*unit),HORIZONTAL_ALIGNMENT_RIGHT)
+	# Notices top left, target or alert top centre, actions below the reticle.
 	var news: String = game.message if game.ttl and clear else ""
-	if news.is_empty() and clear and not learned and game.armory.can_aim() and not game.armory.aiming:
-		news = "[Tab]  Field Pad"
-	put("notice",news,Vector2(20*unit,64*unit),380*unit,17*unit)
-	target(game,clear and not building,size,unit)
-	put("status",status(game) if clear else "",Vector2(size.x*.5-220*unit,64*unit if art.foe<0 else 116*unit),440*unit,15*unit,HORIZONTAL_ALIGNMENT_CENTER)
-	var action: String = game.yard.hint if building else game.focus()
-	if action and not building:
-		action = "[E]  "+action
-	var room := minf(620*unit,size.x-28*unit)
-	# Actions sit just under the reticle; the truck and the build ghost need that space.
-	put("prompt",action if clear else "",Vector2((size.x-room)*.5,size.y-38*unit if driving else size.y*(.76 if building else .5)+(0.0 if building else 46*unit)),room,(15 if driving else 17)*unit,HORIZONTAL_ALIGNMENT_CENTER)
-	aim_marks(game,clear and not building,size)
+	if news.is_empty() and clear and not learned and not game.front and game.armory.can_aim() and not game.armory.aiming:
+		news = "Tab) Field Pad\nEsc) Controls"
+	if news.is_empty() and clear and game.front and not game.armory.aiming:
+		news = game.front.hint()
+	put("notice",news,Vector2(edge,(24 if compact else 40)*unit),minf(420*unit,size.x-edge*2),points)
+	var target = null if not clear or building else game.car.guns.mark if driving else game.aim(40)
+	art.drive = [game.car.boost.meter,game.car.boost.on,maxf(game.car.guns.heat.roof_mount,game.car.guns.heat.hood_mount),game.car.guns.jammed.roof_mount,1-game.car.lob.wait/TruckLob.EVERY] if driving else []
+	var alert := status(game) if clear and not (target and game.targets.has(target)) else ""
+	art.foe = -1.0
+	art.heat = float(art.drive[2]) if driving and not art.drive.is_empty() else -1.0
+	if alert.is_empty() and target and game.targets.has(target):
+		var record: Dictionary = game.enemies[target.get_meta("enemy")]
+		alert = record.name
+		art.foe = float(target.get_meta("hp"))/record.max_hp
+	# A target reads in red between the brackets; assault status stays above the view.
+	var low: bool = art.foe>=0 and not compact
+	labels.status.add_theme_color_override("font_color",HudArt.ALARM if art.foe>=0 else HudArt.INK)
+	# Aimed, the weapon covers the lower middle, so the target reads from the top.
+	art.foe_top = 14*unit if game.armory.view.aim>.5 and game.armory.sighted() else y
+	put("status",alert,Vector2(size.x*.5-150*unit,art.foe_top+40*unit if low else ((30.0 if news.is_empty() else 70.0) if compact else 40*unit)),300*unit,points,HORIZONTAL_ALIGNMENT_CENTER)
+	if compact:
+		art.foe = -1.0
+	var action: String = game.yard.hint if building else (game.yard.focus() if game.yard.focus() else game.focus())
+	if driving:
+		action = drive_hint(game)
+	elif action and not building:
+		action = "E) "+action
+	var wide := minf(620*unit,size.x-edge*2)
+	var deep := put("prompt",action if clear else "",Vector2((size.x-wide)*.5,size.y*((.54 if size.y>size.x else .74) if building else .7 if driving else .6)),wide,points,HORIZONTAL_ALIGNMENT_CENTER)
+	# Building, the last line stops short of the bar however many lines there are.
+	if building and clear and size.x>=size.y:
+		game.yard.bar.place()
+		labels.prompt.position.y = roundf(game.yard.bar.box.position.y-20*unit-deep)
+	# Aimed, the irons do the pointing.
+	art.sight = clear and (game.car.guns.armed() if driving else game.armory.view.aim<.55 or not game.armory.sighted())
+	art.spread = game.car.guns.kick*9+5 if driving else 3+tan(game.armory.spread())/tan(deg_to_rad(game.player.camera.fov*.5))*size.y*.5
+	# The next shot leaves where recoil points it. Show that honestly.
+	var lens := tan(deg_to_rad(game.player.camera.fov*.5))
+	art.climb = tan(game.armory.kick*.22)/lens*size.y*.5
+	art.pulse = game.hit/9.0 if driving else game.armory.mark_left/.26
+	art.mark = "" if driving else game.armory.mark
 	art.queue_redraw()
 
 
-# The corner opposite health: magazine and reserve on foot, speed and roof gun in the truck.
-func gun(game, driving: bool, building: bool, at: Vector2, wide: float, unit: float) -> void:
-	art.heat = -1
-	art.jammed = false
-	if building:
-		put("ammo","",at,wide,1)
-		put("weapon","",at,wide,1)
-		return
-	if driving:
-		put("ammo","%d km/h" % roundi(game.car.linear_velocity.length()*3.6),at+Vector2(0,9*unit),wide,23*unit,HORIZONTAL_ALIGNMENT_RIGHT)
-		var roof: String = game.car.mounts.roof_mount
-		var gunner = game.car.gunner
-		art.heat = gunner.heat if roof else -1.0
-		art.jammed = gunner.jammed
-		put("weapon","" if not roof else "OVERHEATED" if gunner.jammed else "%s  %d" % [PadPages.label(roof),game.bag.count("ammo")],at-Vector2(0,56*unit),wide,16*unit,HORIZONTAL_ALIGNMENT_RIGHT)
-		return
-	var held: int = game.armory.view.unseated()
-	put("ammo","%d / %d" % [game.rounds-held,game.bag.count(game.weapon.ammo_id)+held],at+Vector2(0,9*unit),wide,23*unit,HORIZONTAL_ALIGNMENT_RIGHT)
-	put("weapon",game.weapon.name,at-Vector2(0,30*unit),wide,16*unit,HORIZONTAL_ALIGNMENT_RIGHT)
+# The controls show while the truck is new to the driver or standing still, then clear the road.
+func drive_hint(game) -> String:
+	if game.car.hp==0:
+		return "Hull wrecked   ·   E) Get out and repair"
+	if Front.touch or absf(game.car.pace())>2:
+		return ""
+	return "Shift) Boost    Left click) Guns    Right click) Bomb    Space) Handbrake    C) Camera    F) Lamps    E) Exit"
 
 
-# Name and health of whoever is under the reticle.
-func target(game, shown: bool, size: Vector2, unit: float) -> void:
-	art.foe = -1
-	var body = null
-	if shown:
-		body = game.car.gunner.victim() if game.car.driving else game.aim(60)
-	var title := ""
-	if body and game.targets.has(body):
-		var record: Dictionary = game.enemies[body.get_meta("enemy")]
-		title = record.name
-		art.foe = clampf(float(body.get_meta("hp"))/record.max_hp,0,1)
-	put("foe",title,Vector2(size.x*.5-150*unit,76*unit),300*unit,17*unit,HORIZONTAL_ALIGNMENT_CENTER)
-
-
-func aim_marks(game, shown: bool, size: Vector2) -> void:
-	var arm = game.armory
-	var driving: bool = game.car.driving
-	# In the sights, the sights do the pointing.
-	art.sight = shown and game.hp>0 and (game.car.mounts.roof_mount!="" if driving else arm.view.aim<.6)
-	var lens := tan(deg_to_rad(game.player.camera.fov*.5))
-	art.spread = 3+tan(arm.spread())/lens*size.y*.5
-	# The next shot leaves where recoil points it. Show that honestly.
-	art.climb = 0.0 if driving else tan(arm.kick*.22)/lens*size.y*.5
-	art.barrel = game.car.gunner.on_screen() if driving and art.sight else Vector2.INF
-	art.mark = arm.mark
-	art.mark_left = arm.mark_left
-
-
-func compass(game) -> Array:
-	var rows := []
-	var eye: Vector3 = game.car.global_position if game.car.driving else game.player.global_position
-	var add := func(at: Vector3, kind: String, reach: float):
-		var way := at-eye
-		way.y = 0
-		if way.length()<reach and way.length()>1:
-			rows.append([atan2(way.x,-way.z),kind,way.length()])
-	for entry in game.corridor.plan.sectors:
-		add.call(game.corridor.position+Vector3(entry.xz[0],0,entry.xz[1]),"place" if entry.id in game.progress.beacons else "unknown",3000.0)
-	if not game.car.driving:
-		add.call(game.car.global_position,"truck",400.0)
+# Hostiles close enough to hear show as red marks on the compass.
+func threats(game) -> Array:
+	var found := []
+	if game.car.driving:
+		return found
 	for body in game.targets:
-		if is_instance_valid(body) and body!=game.dummy:
-			add.call(body.global_position,"foe",36.0)
-	var stage: String = game.ticket.quest.stage
-	if stage in ["available","inspect","report"]:
-		add.call(game.get_parent().get_node("Locomotive6" if stage=="inspect" else "Ticket").global_position,"goal",INF)
-	return rows
+		if is_instance_valid(body) and body!=game.dummy and body.position.distance_to(game.player.position)<32:
+			var way: Vector3 = body.global_position-game.player.global_position
+			found.append(atan2(way.x,-way.z))
+	return found
 
 
 func status(game) -> String:
-	if game.yard.defense.active:
+	if game.yard.defense.active and not game.director.acting:
 		var count: Array = game.yard.defense.counts()
-		return "WEST  %d     SOUTH  %d     EAST  %d" % [count[1],count[2],count[0]]
-	if game.corridor.active and game.car.driving:
-		return "San Antone  %.1f km" % ((game.corridor.position.z-game.car.position.z)/1000.0)
+		return "WEST %d  SOUTH %d  EAST %d" % [count[1],count[2],count[0]]
+	if game.corridor.active and not game.director.acting and not Thumbs.in_yard(game):
+		var at: Vector3 = game.car.position if game.car.driving else game.player.position
+		return "San Antonio  %.1f km" % ((game.corridor.position.z-at.z)/1000.0)
 	return ""
+
+
+func bearing(game):
+	var spots: Array = game.story.goals()
+	if spots.is_empty():
+		return null
+	var from: Vector3 = game.car.global_position if game.car.driving else game.player.global_position
+	spots.sort_custom(func(a,b): return a.distance_squared_to(from)<b.distance_squared_to(from))
+	return atan2(spots[0].x-from.x,-(spots[0].z-from.z))

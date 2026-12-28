@@ -1,0 +1,91 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "sets"
+ ],
+ "properties": {
+  "schema": {
+   "const": "rh_sets_v1"
+  },
+  "sets": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "model",
+     "at"
+    ],
+    "properties": {
+     "model": {
+      "type": "string"
+     },
+     "at": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "yaw": {
+      "type": "number"
+     },
+     "tilt": {
+      "type": "number"
+     },
+     "roll": {
+      "type": "number"
+     },
+     "scale": {
+      "type": "number"
+     },
+     "small": {
+      "type": "boolean"
+     },
+     "if": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "unless": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "light": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "color",
+       "energy",
+       "range"
+      ],
+      "properties": {
+       "color": {
+        "type": "string"
+       },
+       "energy": {
+        "type": "number"
+       },
+       "range": {
+        "type": "number"
+       },
+       "high": {
+        "type": "number"
+       },
+       "flicker": {
+        "type": "boolean"
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

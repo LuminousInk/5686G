@@ -50,6 +50,9 @@ def yard_inputs():
     if shared_settings(snapshot) != shared_settings(current):
         raise ValueError("Archived environment settings have changed")
     digest.update(snapshot)
-    for path in map(Path,["src/main.tscn","src/gameplay/fps_controller.gd"]):
+    # The Phase 2 report predates the later interactive controller. Preserve its
+    # exact controller bytes as historical evidence; inputs() separately hashes
+    # the live controller for each new gameplay renderer report.
+    for path in map(Path,["src/main.tscn","artifacts/yard/fps_controller.gd.snapshot"]):
         digest.update(path.read_bytes())
     return digest.hexdigest()

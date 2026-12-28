@@ -1,0 +1,54 @@
+{
+  "body": {
+    "mass": 2200,
+    "center": [0, 0.74, 0.05],
+    "inertia": [5000, 5400, 1500],
+    "drag": 1.15,
+    "boxes": [
+      {"at": [0, 0.7, 0.03], "size": [1.96, 0.44, 5.2]},
+      {"at": [0, 0.98, 1.72], "size": [1.86, 0.44, 1.7]},
+      {"at": [0, 1.5, 0.05], "size": [1.78, 1.02, 1.95]},
+      {"at": [0, 1.05, -1.78], "size": [1.98, 0.6, 1.9]},
+      {"at": [0, 0.74, 2.7], "size": [1.7, 0.34, 0.34]}
+    ]
+  },
+  "axles": {"front": 1.7, "rear": -1.65, "track": 1.72, "radius": 0.46, "width": 0.34},
+  "suspension": {
+    "stiffness": 43000,
+    "bump": 5200,
+    "rebound": 7000,
+    "up": 0.16,
+    "down": 0.13,
+    "stop": 210000,
+    "sway_front": 9500,
+    "sway_rear": 5000
+  },
+  "tyre": {
+    "stiffness": 120000,
+    "relaxation": 0.35,
+    "load_loss": 0.16,
+    "slide_loss": 0.14,
+    "inertia": 2.2
+  },
+  "surfaces": {
+    "pavement": {"grip": 1.0, "rolling": 0.013, "loose": 0},
+    "yard": {"grip": 0.88, "rolling": 0.02, "loose": 0.45},
+    "dirt": {"grip": 0.72, "rolling": 0.045, "loose": 1},
+    "metal": {"grip": 0.7, "rolling": 0.013, "loose": 0}
+  },
+  "engine": {
+    "idle": 750,
+    "redline": 4300,
+    "torque": [[600, 245], [1400, 335], [2300, 360], [3300, 350], [4300, 290]],
+    "drag": 78,
+    "inertia": 0.22,
+    "gears": [20.5, 12.2, 8.3, 6.3],
+    "reverse": 17,
+    "efficiency": 0.88,
+    "shift": 0.24,
+    "front_share": 0.4,
+    "limit": 30.4
+  },
+  "brakes": {"force": 23000, "bias": 0.62, "hand": 14000, "anti_lock": 0.94},
+  "steering": {"lock": 0.6, "rate": 2.3, "return": 3.4, "counter": 0.45}
+}
