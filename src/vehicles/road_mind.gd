@@ -246,6 +246,12 @@ func unstick(dist: float, delta: float) -> void:
 		back = 1.2
 		tries += 1
 		side = -side
+		if tries%2==0:
+			# Backing out did not do it: bounce clear, toward the prey and up.
+			back = 0
+			var out := (at-car.position)*Vector3(1,0,1)
+			car.vel = out.normalized()*9+Vector3.UP*6
+			car.grounded = false
 	elif car.pace()>9:
 		tries = 0
 	lost = lost+delta if dist>95 else 0.0
