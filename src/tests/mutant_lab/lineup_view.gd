@@ -20,13 +20,10 @@ var height := 0.0
 func prepare(stage: Node3D) -> void:
 	camera = Camera3D.new()
 	edge = DirectionalLight3D.new()
-	Yard.build(stage)
 	# Only the detached review copy has a camera in the service lane.
-	# Keep its foreground equipment and foliage out of the sightline.
-	for id in ["Services", "Yucca"]:
-		var foreground := stage.get_node_or_null(NodePath(id)) as MeshInstance3D
-		if foreground:
-			foreground.hide()
+	# Omit the corresponding collider with each hidden mesh. Hiding the
+	# service equipment alone leaves invisible cover across the firing line.
+	Yard.build(stage, PackedStringArray(["Services", "Yucca"]))
 	var world := stage.find_children("*", "WorldEnvironment", true, false)[0] as WorldEnvironment
 	env = world.environment
 	var lights := stage.find_children("*", "DirectionalLight3D", true, false)

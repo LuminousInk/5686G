@@ -8,13 +8,15 @@ const Hybrid = preload("res://rendering/hybrid.gd")
 const SUBJECT_LAYER := 2
 
 
-static func build(root: Node3D) -> void:
+static func build(root: Node3D, omit := PackedStringArray()) -> void:
 	var zone: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
 		Content.file("zones/roundhouse_greybox.json")))
 	var library := Depot.instantiate()
 	var lit := DisplayServer.get_name() != "headless"
 	var surfaces = Hybrid.new() if lit else null
 	for id: String in zone.architecture:
+		if id in omit:
+			continue
 		var part: Dictionary = zone.architecture[id]
 		var source := library.find_child(part.mesh, true, false) as MeshInstance3D
 		var item := MeshInstance3D.new()

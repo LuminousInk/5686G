@@ -9,6 +9,8 @@ const Yard = preload("res://tests/mutant_lab/rail_yard.gd")
 const FIELDS := ["path", "sha256", "triangles", "offset", "rotation", "scale"]
 const EXT := "KHR_materials_pbrSpecularGlossiness"
 const MAX_TRIANGLES := 65000
+var originals := {}
+var reused := 0
 
 
 static func valid(entry: Variant) -> bool:
@@ -165,4 +167,25 @@ static func open(entry: Dictionary) -> Node3D:
 	pivot.scale = Vector3.ONE * float(entry.scale)
 	pivot.position = Vector3(p[0], p[1], p[2])
 	pivot.add_child(scene)
+	return pivot
+
+
+func instance(entry: Dictionary) -> Node3D:
+	# One assembly pass only. Entirely identical entries can share immutable
+	# mesh and texture resources while the transformed nodes remain separate.
+	if not valid(entry):
+		return null
+	if originals.has(entry.path):
+		var prior: Dictionary = originals[entry.path]
+		if prior.entry == entry and is_instance_valid(prior.pivot):
+			var copy := (prior.pivot as Node3D).duplicate(0) as Node3D
+			if copy and _inspect(copy) == int(entry.triangles) * 3:
+				reused += 1
+				return copy
+			if copy:
+				copy.free()
+			return null
+	var pivot := open(entry)
+	if pivot:
+		originals[entry.path] = {"entry": entry.duplicate(true), "pivot": pivot}
 	return pivot

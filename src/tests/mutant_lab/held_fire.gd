@@ -11,6 +11,14 @@ const RELOAD := 100
 const MAGAZINE := 8
 const BURST := 4
 const INTERVAL := 8
+# Lab rhythms in physics ticks. Session and enemy data still own damage and reach.
+const PATTERNS := {
+	"stream": [WINDUP, BURST, INTERVAL, "rattler"],
+	"charge": [58, 1, 24, "arcwell"],
+	"pulse": [44, 2, 16, "zenith"],
+	"double": [32, 2, 11, "ember"],
+	"salvo": [39, 3, 10, "sundog"],
+}
 
 signal changed(state: StringName, tick: int)
 signal fired(origin: Vector3, end: Vector3, kind: String, hit_player: bool)
@@ -31,15 +39,19 @@ var rounds := MAGAZINE
 var spent := 0
 var fired_at := -INTERVAL
 var cooldown := 0
+var windup := WINDUP
+var burst := BURST
+var interval := INTERVAL
+var capacity := MAGAZINE
 
 
 func setup(session: Session, held: Equipment, actor: CharacterBody3D, vfx: WeaponVfxPool,
-		profile: Dictionary, effect: Dictionary) -> bool:
+		profile: Dictionary, effect: Dictionary, pattern := "stream") -> bool:
 	if game or not session or not session.is_inside_tree() or not held or not held.ready:
 		return false
 	if not actor or not actor.is_inside_tree() or not session.player or not vfx or not vfx.is_inside_tree():
 		return false
-	if not profile.has_all(["game_damage", "range"]) or not effect.has_all(["speed", "tracer"]):
+	if not PATTERNS.has(pattern) or not profile.has_all(["game_damage", "range"]) or not effect.has_all(["speed", "tracer"]):
 		return false
 	reach = float(profile.range)
 	damage = int(profile.game_damage)
@@ -47,6 +59,13 @@ func setup(session: Session, held: Equipment, actor: CharacterBody3D, vfx: Weapo
 	color = Color(String(effect.tracer))
 	if not is_finite(reach) or not is_finite(speed) or reach <= 0.0 or speed <= 0.0 or damage < 1:
 		return false
+	var rhythm: Array = PATTERNS[pattern]
+	windup = rhythm[0]
+	burst = rhythm[1]
+	interval = rhythm[2]
+	capacity = burst * 2
+	rounds = capacity
+	fired_at = -interval
 	game = session
 	gear = held
 	shooter = actor
@@ -95,7 +114,7 @@ func _shoot() -> void:
 	rounds -= 1
 	spent += 1
 	fired_at = tick
-	cooldown = INTERVAL
+	cooldown = interval
 	pool.muzzle(marker, from, color, 1.17)
 	pool.shoot(from, to, hit.get("normal", Vector3.UP), kind, mark, color, speed)
 	if player_hit:
@@ -127,7 +146,7 @@ func advance(trigger: bool) -> bool:
 	tick += 1
 	elapsed += 1
 	cooldown = maxi(cooldown - 1, 0)
-	var phase := clampf(float(tick - fired_at) / INTERVAL, 0.0, 1.0)
+	var phase := clampf(float(tick - fired_at) / interval, 0.0, 1.0)
 	var distance := gear.wearer.body.global_position.distance_to(game.player.global_position)
 	if not gear.sample(phase * gear.stance.animation.length, tick / float(HZ), distance) or \
 			not gear.emitter.is_visible_in_tree():
@@ -143,13 +162,13 @@ func advance(trigger: bool) -> bool:
 		&"windup":
 			if not trigger:
 				_enter(&"idle")
-			elif elapsed >= WINDUP:
+			elif elapsed >= windup:
 				spent = 0
 				_enter(&"burst")
 				_shoot()
 		&"burst":
 			if cooldown == 0:
-				if spent == BURST or rounds == 0 or not trigger:
+				if spent == burst or rounds == 0 or not trigger:
 					_enter(&"recover")
 				else:
 					_shoot()
@@ -158,7 +177,7 @@ func advance(trigger: bool) -> bool:
 				_enter(&"idle")
 		&"reload":
 			if elapsed >= RELOAD:
-				rounds = MAGAZINE
+				rounds = capacity
 				_enter(&"idle")
 		&"stagger":
 			if cooldown == 0:

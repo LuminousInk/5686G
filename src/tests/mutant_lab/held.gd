@@ -65,7 +65,7 @@ static func valid(data: Dictionary, actor: String, kit: String, count: int) -> b
 			_vector(data.palms[0].point).distance_to(_vector(data.palms[1].point)) > 0.001
 
 
-func _setup(data: Dictionary) -> bool:
+func _setup(data: Dictionary, stock: Source) -> bool:
 	var pose: Dictionary = data.stance
 	if not stance.prepare(wearer.visual, wearer.actor, pose.path, pose.sha256) or stance.action != &"hold":
 		return false
@@ -85,11 +85,11 @@ func _setup(data: Dictionary) -> bool:
 	carrier = Node3D.new()
 	carrier.name = "HeldEquipment"
 	carrier.hide()
-	item = Source.open(data.item)
+	item = stock.instance(data.item)
 	if not item:
 		return false
 	carrier.add_child(item)
-	support = Source.open(data.support)
+	support = stock.instance(data.support)
 	if not support:
 		return false
 	carrier.add_child(support)
@@ -110,14 +110,14 @@ func _setup(data: Dictionary) -> bool:
 			carrier.quaternion.angle_to(Quaternion.IDENTITY) <= MAX_TWIST
 
 
-func attach(actor: Wearer, path: String, pin: String) -> bool:
+func attach(actor: Wearer, path: String, pin: String, stock: Source = null) -> bool:
 	if wearer or not actor or actor.holding or not actor._showing_detail() or not actor.fit.ready or not actor.fit.dressed:
 		return false
 	var data := Take.read(path, pin)
 	if not valid(data, actor.actor.source_digest, actor.fit.settings_pin, actor.actor.binds):
 		return false
 	wearer = actor
-	if not _setup(data):
+	if not _setup(data, stock if stock else Source.new()):
 		detach()
 		return false
 	ready = true
@@ -140,13 +140,19 @@ func _align() -> bool:
 	return true
 
 
+func intact() -> bool:
+	return ready and wearer and wearer.holding and wearer._showing_detail() and wearer.fit.ready and \
+			wearer.fit.dressed and is_instance_valid(stance.player) and is_instance_valid(stance.rig) and \
+			is_instance_valid(carrier) and carrier.get_parent() == wearer.visual and \
+			is_instance_valid(emitter) and emitter.get_parent() == carrier and emitter.visible and \
+			is_instance_valid(item) and item.get_parent() == carrier and item.visible and \
+			is_instance_valid(support) and support.get_parent() == carrier and support.visible
+
+
 func sample(seconds: float, clock: float, distance: float) -> bool:
 	if not ready or not is_instance_valid(carrier):
 		return false
-	if not is_finite(seconds) or seconds < 0.0 or seconds > stance.animation.length or \
-			not wearer.holding or not wearer._showing_detail() or not wearer.fit.ready or not wearer.fit.dressed or \
-			not is_instance_valid(stance.player) or not is_instance_valid(emitter) or \
-			not is_instance_valid(item) or not is_instance_valid(support):
+	if not intact() or not is_finite(seconds) or seconds < 0.0 or seconds > stance.animation.length:
 		carrier.hide()
 		return false
 	# The take includes costume clearance. Reapplying the original adjustment
@@ -173,7 +179,9 @@ func detach() -> void:
 				stance.rig.set_bone_pose_position(i, translations[i])
 				stance.rig.set_bone_pose_scale(i, scales[i])
 			stance.rig.force_update_all_bone_transforms()
-			if last_clock >= 0.0:
+			# A script launched as a main scene can receive PREDELETE after
+			# leaving the tree. No global heat transforms exist at that point.
+			if last_clock >= 0.0 and stance.rig.is_inside_tree():
 				wearer.heat.sample(last_clock, last_distance)
 	last_clock = -1.0
 	rotations.clear()

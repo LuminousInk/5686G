@@ -1,0 +1,75 @@
+extends WeaponVfxPool
+## Share the game's tracer, impact, smoke and light budget. Overlapping shots
+## keep their own brief muzzle sprites until the original flash time expires.
+
+var extras: Array[MeshInstance3D] = []
+var left := PackedFloat32Array()
+var slot := 0
+var impact: CPUParticles3D
+var fresh := false
+
+
+func reserve(count: int) -> void:
+	if not impact:
+		impact = VfxParts.puff(self, 4, 0.23, 0.018, 0.084)
+		impact.one_shot = true
+		impact.explosiveness = 1.0
+		impact.color = LOOK.blood.dust
+		impact.initial_velocity_min = 0.4
+		impact.initial_velocity_max = 1.2
+	while extras.size() < count - 1:
+		var copy := flare.duplicate(0) as MeshInstance3D
+		copy.mesh = flare.mesh.duplicate()
+		copy.mesh.material = flare.mesh.material.duplicate()
+		add_child(copy)
+		copy.hide()
+		extras.append(copy)
+		left.append(0.0)
+
+
+func muzzle(tip: Node3D, at: Vector3, tint: Color, size := 1.0) -> void:
+	if flash_left > 0.0 and not extras.is_empty():
+		var copy := extras[slot]
+		copy.global_transform = flare.global_transform
+		var paint := flare.mesh.material as ShaderMaterial
+		for param in ["tint", "spin"]:
+			copy.mesh.material.set_shader_parameter(param, paint.get_shader_parameter(param))
+		left[slot] = flash_left
+		copy.show()
+		slot = (slot + 1) % extras.size()
+	super.muzzle(tip, at, tint, size)
+
+
+func burst(kind: String, at: Vector3, normal: Vector3) -> void:
+	# The receiving capsule is at the camera. Six world-sized bursts on the
+	# same tick would obscure the next tell. Keep each hit event and one puff.
+	if kind != "blood" or not impact:
+		super.burst(kind, at, normal)
+	elif not fresh:
+		fresh = true
+		impact.global_position = at + normal * 0.03
+		impact.direction = normal
+		impact.restart()
+
+
+func clear() -> void:
+	super.clear()
+	fresh = false
+	if impact:
+		impact.emitting = false
+	flare.hide()
+	flash.light_energy = 0.0
+	for i in extras.size():
+		left[i] = 0.0
+		extras[i].hide()
+
+
+func _process(delta: float) -> void:
+	fresh = false
+	super._process(delta)
+	for i in extras.size():
+		if left[i] <= 0.0:
+			continue
+		left[i] = maxf(0.0, left[i] - delta)
+		if left[i] == 0.0:
+			extras[i].hide()
