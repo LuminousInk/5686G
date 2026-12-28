@@ -11,6 +11,7 @@ import calibration
 import donor_audit
 import idle
 import reaction
+import strike
 import take_audit
 import take_io
 from prepare import ENTRIES, read_motion
@@ -33,16 +34,21 @@ def prepare_take(args, profile):
             "donor_errors_mm_deg_relative_scale": errors, "motion": take.digest,
         }
         return take, take_io.encode(profile, take.digest, take), details
-    require(not args.arms and not args.style, "Use --action idle with --arms and --style")
-    key = reaction.KEY
+    require(not args.arms, "Only idle takes a second donor")
+    adapter = strike if args.action == "strike" else reaction
+    require((args.style is not None) == (adapter is strike), "Supply --style for a strike only")
+    key = adapter.KEY
+    style = (external(args.style).read_bytes(),) if args.style else ()
     donor = read_motion(key, external(args.motion).read_bytes())
     donor_errors = donor_audit.check(key, args.motion, args.godot, args.rendered)
-    take = reaction.solve(profile, donor)
+    take = adapter.solve(profile, donor, *style)
     details = {
         "donor": key, "raw_motion": ENTRIES[key]["sha256"], "decoded_motion": donor.digest,
-        "source_action": reaction.NAME, "donor_errors_mm_deg_relative_scale": donor_errors.tolist(),
+        "source_action": adapter.NAME, "donor_errors_mm_deg_relative_scale": donor_errors.tolist(),
         "source_seconds": take.source_times.tolist(), "take_ticks": take.key_ticks.tolist(),
     }
+    if style:
+        details["style_sha256"] = sha256(style[0]).hexdigest()
     return take, take_io.encode(profile, donor.digest, take), details
 
 
@@ -51,7 +57,8 @@ def run(args):
     require(folder.parent.is_dir() and not folder.exists(), "Supply a new external output folder")
     profile = calibration.load(args.roles, args.calibration)
     take, data, details = prepare_take(args, profile)
-    report = take_audit.measure(profile, take, data, args.godot, args.blender, args.rendered)
+    report = take_audit.measure(profile, take, data, args.godot, args.blender, args.rendered,
+                                args.detail, args.detail_pin)
     print("PRIVATE pose, strain and contacts", json.dumps(report, allow_nan=False))
     take_audit.planted(report)
     digest = sha256(data).hexdigest()
@@ -76,10 +83,12 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--roles", type=Path, required=True)
     cli.add_argument("--calibration", type=Path, required=True)
-    cli.add_argument("--action", choices=("hurt", "idle"), default="hurt")
-    cli.add_argument("--motion", type=Path, required=True, help="Prepared reaction or Standard library GLB")
+    cli.add_argument("--action", choices=("hurt", "idle", "strike"), default="hurt")
+    cli.add_argument("--motion", type=Path, required=True, help="Verified main motion GLB")
     cli.add_argument("--arms", type=Path, help="Prepared Mesh2Motion idle GLB")
-    cli.add_argument("--style", type=Path, help="Private settings for idle timing and weights")
+    cli.add_argument("--style", type=Path, help="Private settings for idle or strike")
+    cli.add_argument("--detail", type=Path, help="Optional private display plan")
+    cli.add_argument("--detail-pin", help="Required SHA-256 of the display plan when provided")
     cli.add_argument("--output", type=Path, required=True, help="New external private directory")
     cli.add_argument("--godot", default="godot")
     cli.add_argument("--blender", default="blender")

@@ -1,5 +1,6 @@
 """Require the native player and independent weighted solve to agree before export."""
 from hashlib import sha256
+import json
 from tempfile import TemporaryDirectory
 
 import numpy as np
@@ -7,30 +8,59 @@ import numpy as np
 import audit
 import contacts
 from deformation import Deformation
+from detail_audit import native_detail
 from kinematics import norm
 from regions import surface
 from source import external, require, skin_points
 from take_io import RATE, SUBSTEPS, oversample
 
 
-def fetch(model, data, godot, rendered):
+def display_inputs(path, pin):
+    """Pass one verified display plan to Godot and the independent reconstruction."""
+    if path is None and pin is None:
+        return (), None
+    require(path is not None and pin is not None, "Provide both display path and digest")
+    path = external(path)
+    raw = path.read_bytes()
+    require(sha256(raw).hexdigest() == pin, "Unexpected display digest")
+    settings = json.loads(raw)
+    require(isinstance(settings, dict), "Invalid display plan")
+    return (str(path), pin), settings
+
+
+def fetch(model, data, godot, rendered, detail=None, detail_pin=None):
+    inputs, plan = display_inputs(detail, detail_pin)
+    display = None
+    peak = 0.0
     with TemporaryDirectory(prefix="private-take-") as tmp:
         path = external(tmp) / "candidate.json"
         path.write_bytes(data)
-        args = (str(path), sha256(data).hexdigest())
+        args = (str(path), sha256(data).hexdigest(), *inputs)
         with audit.capture(godot, rendered, witness="take_witness", inputs=args) as stream:
             mesh = audit.native_mesh(stream, model)
+            if plan is not None:
+                display, faces = native_detail(stream, model, plan)
             audit.native_rig(stream, model)
             poses = audit.palette(stream, len(model.joints))
             bakes = {}
             count = audit.u32(stream)
             require(count == (min(24, len(poses) - 3) + 1 if rendered else 0), "Missing mesh bakes")
-            for _ in range(count):
+            for sample in range(count):
                 key = audit.u32(stream)
-                require(key not in bakes and key < len(poses) - 2, "Invalid bake timestamp")
+                expected = int(np.floor((len(poses) - 3) * sample / (count - 1) + 0.5))
+                require(key not in bakes and key == expected, "Invalid bake timestamp")
                 bakes[key] = audit.vector_data(stream, len(mesh.position), 3, "<f4")
+                if display is not None:
+                    baked = audit.vector_data(stream, len(display.position), 3, "<f4")
+                    error = norm(baked - skin_points(display, poses[key + 1])).max() * 1000
+                    require(np.isfinite(error) and error < 0.5, "Displayed skin mismatch")
+                    peak = max(peak, float(error))
             require(not stream.read(1), "Unexpected trailing motion data")
-    return mesh, poses, bakes
+    evidence = None
+    if display is not None:
+        evidence = {"plan": detail_pin, "vertices": len(display.position), "triangles": len(faces),
+                    "bakes": count, "bake_vs_native_weights_mm": peak if count else None}
+    return mesh, poses, bakes, evidence
 
 
 def compare(target, take, mesh, native, bakes, region):
@@ -74,11 +104,13 @@ def compare(target, take, mesh, native, bakes, region):
     }
 
 
-def measure(calibration, take, data, godot, blender, rendered):
+def measure(calibration, take, data, godot, blender, rendered, detail=None, detail_pin=None):
     target = calibration.target
-    mesh, poses, bakes = fetch(target.model, data, godot, rendered)
+    mesh, poses, bakes, display = fetch(target.model, data, godot, rendered, detail, detail_pin)
     region = surface(target.model, mesh, calibration.roles)
     results = compare(target, take, mesh, poses, bakes, region)
+    if display is not None:
+        results["display"] = display
     if take.action == "idle":
         results["loop"] = loop_quality(mesh, poses[1:-1:SUBSTEPS])
     results["contact"] = contacts.evaluate(mesh, region, poses[1:-1], RATE * SUBSTEPS, blender)

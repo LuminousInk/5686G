@@ -3,8 +3,12 @@ extends "res://tests/mutant_lab/range.gd"
 ## The original viewer never opens an external adaptation automatically.
 
 const Take = preload("res://tests/mutant_lab/take_player.gd")
+const Packet = preload("res://tests/mutant_lab/detail_packet.gd")
+const Display = preload("res://tests/mutant_lab/detail_display.gd")
+const TITLES := {&"idle": "Idle", &"hurt": "Hit reaction", &"strike": "Strike"}
 const REST_SECONDS := 0.55
 var take := Take.new()
+var display := Display.new()
 var available := false
 var reviewing := false
 var repeating := true
@@ -18,10 +22,14 @@ func _ready() -> void:
 		return
 	frozen = true
 	var args := OS.get_cmdline_user_args()
-	if args.size() < 2 or not take.attach(visual, cast, args[0], args[1]):
+	var ok := args.size() in [2, 3, 4, 5]
+	if ok and args.size() >= 4:
+		var packet := Packet.new()
+		ok = packet.load_packet(cast, args[2], args[3]) and display.attach(cast, packet)
+	if not ok or not take.attach(visual, cast, args[0], args[1]):
 		visual.hide()
-		readout.error("Supply an accepted external take and its SHA-256 after --")
-		readout.title = "Private take required"
+		readout.error("Check the external take, optional display and their SHA-256 pins.")
+		readout.title = "Private review unavailable"
 		return
 	available = true
 	replay()
@@ -53,7 +61,9 @@ func sample(seconds: float) -> void:
 	if reviewing:
 		elapsed = clampf(seconds, 0.0, take.animation.length)
 		take.seek(elapsed)
-		var title := "Idle" if take.action == &"idle" else "Hit reaction"
+		var title: String = TITLES[take.action]
+		if display.active:
+			title = "Detail · " + title
 		readout.describe(title, elapsed, take.animation.length, rate, frozen)
 	else:
 		super(seconds)
@@ -73,6 +83,14 @@ func step_frame(direction: int) -> void:
 	frozen = true
 	hold = 0.0
 	sample(float(roundi(elapsed * Take.RATE) + direction) / Take.RATE)
+
+
+func compare_surfaces() -> bool:
+	if not super():
+		return false
+	for i in display.meshes.size():
+		display.meshes[i].material_override = display.originals[i].get_active_material(0)
+	return true
 
 
 func repeat_delay() -> float:

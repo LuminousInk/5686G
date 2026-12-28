@@ -127,3 +127,26 @@ godot --headless --fixed-fps 30 --path src \
 - `acquire` requires the same original clip at the calibrated time, automatic processing, one player, zero blend shapes in use, an empty queue and every local bone pose matching the certificate. The caller must provide exclusive presentation control during the reaction. A miss leaves the original untouched.
 - The lease suspends the automatic mixer and drives only its private player. Call `advance` with nonnegative seconds. `release` interrupts immediately at the frozen source time. Playing the full take releases automatically. On interruption, the tester restores the prior pose directly. This abrupt return is a lifecycle test. A production transition needs separate visual approval.
 - The witness checks unmodified resources, player identity, exact phase retention, one automatic step on resume, paused playback, reverse speed, idle and physics callbacks. It rejects off-phase and altered poses, manual processing and competing players. No world or campaign API is involved.
+
+## Open-hand strike and display verification
+
+Prepare `punch-cross` from the pinned CC0 Mesh2Motion collection. Keep numeric fit settings in a private JSON object. Include the SHA-256 of the calibration bytes as `calibration_sha256` and one finite number for each key in [the style limits](../../tools/characters/mutant_motion/strike.py). Reject the fit if an articulation collapses. The limits bound the search, they cannot guarantee a successful pose.
+
+* The body, pelvis, guard and shoulder weights scale the donor gesture or shoulder lead. Angles in degrees set the lean, guard width and upper arm roll.
+* The reach, aim and load offsets adjust normalized segment directions in the +Z visual frame. Guard flex shapes the bent arm. The elbow arc opens the forward path. Withdrawal and elbow return control the path back.
+* The solver follows donor timing through a monotone time map and filters the sampled directions. The receipt stores the knots and style digest. Hand rotation follows the motion, with the reference finger curl retained. Inspect the hand visually before choosing a contact event.
+
+Set `plan` and `plan_pin` to the [detail plan](detail.md) and its approved digest. The optional pair works on idle and hurt as well. A graphical run also compares each displayed bake with independently weighted vertices. The source mesh remains the input for strain and anatomical contacts. Review armor separately.
+
+```sh
+out="$takes/private-strike"
+python "$tool/adapt.py" --action strike --motion "$takes/punch-cross.glb" \
+  --roles "$MUTANT_LAB_ROLES" --calibration "$MUTANT_LAB_CALIBRATION" \
+  --style "$strike_style" --detail "$plan" --detail-pin "$plan_pin" \
+  --output "$out" --rendered
+pin="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha256"])' "$out/report.json")"
+godot --path src -s res://tests/mutant_lab/review_witness.gd -- \
+  "$out/take.json" "$pin" "$plan" "$plan_pin" "$private_empty_folder"
+```
+
+The strike is available only in take review. It cannot replace an idle or reaction in a wardrobe profile. No gameplay event is scheduled by this tool.

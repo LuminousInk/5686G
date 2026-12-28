@@ -44,6 +44,14 @@
       "clips": 1,
       "action": "Hit_Chest"
     },
+    "punch-cross": {
+      "collection": "mesh2motion",
+      "file": "punch-cross.glb",
+      "sha256": "9de0e4dedb9aec65e261088fc4ef7873b5618ed125aa57a60fb12a5160048799",
+      "decoded_sha256": "3a4f8e7fa8284f1140a08221c37fae52e760c1aa89de622b3e715fdda900dcf2",
+      "clips": 1,
+      "action": "Punch_Cross"
+    },
     "ual2-standard": {
       "collection": "quaternius",
       "file": "Quaternius-UAL2-Free-Standard-CC0-43-Animations.zip",

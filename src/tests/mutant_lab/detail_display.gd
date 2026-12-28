@@ -60,6 +60,19 @@ func select(enabled: bool) -> void:
 	active = enabled
 
 
+func visible_on_rig() -> bool:
+	if not active or meshes.is_empty() or meshes.size() != originals.size() or not wearer:
+		return false
+	for i in meshes.size():
+		var item := meshes[i]
+		var base := originals[i]
+		if not is_instance_valid(item) or not is_instance_valid(base) or not item.is_visible_in_tree() or \
+				base.visible or not item.mesh or item.skin != base.skin or \
+				item.get_node_or_null(item.skeleton) != wearer.skeleton:
+			return false
+	return true
+
+
 func detach() -> void:
 	for mesh in meshes:
 		if is_instance_valid(mesh):

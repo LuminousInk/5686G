@@ -17,9 +17,9 @@ func _run() -> void:
 	await physics_frame
 	await physics_frame
 	var args := OS.get_cmdline_user_args()
-	var ok: bool = lab.available and _controls()
-	if ok and args.size() == 3:
-		ok = await _frames(args[2])
+	var ok: bool = lab.available and _display(args.size() >= 4) and _controls() and _display(args.size() >= 4)
+	if ok and args.size() in [3, 5]:
+		ok = await _frames(args[-1])
 	lab.free()
 	await process_frame
 	if ok:
@@ -27,6 +27,18 @@ func _run() -> void:
 	else:
 		push_error("Failed pose review. Supply a verified take, digest and optional fresh capture folder.")
 	quit(0 if ok else 1)
+
+
+func _display(expected: bool) -> bool:
+	if not expected:
+		return not lab.display.active
+	if not lab.display.visible_on_rig():
+		return false
+	for i in lab.display.meshes.size():
+		var original: MeshInstance3D = lab.cast.meshes[i]
+		if original.get_active_material(0) != lab.display.meshes[i].get_active_material(0):
+			return false
+	return true
 
 
 func _key(code: Key) -> void:
@@ -69,7 +81,7 @@ func _controls() -> bool:
 		return false
 	var materials: bool = lab.surfaces.enabled
 	_key(KEY_M)
-	if lab.surfaces.available and lab.surfaces.enabled == materials:
+	if (lab.surfaces.available and lab.surfaces.enabled == materials) or not _display(lab.display.active):
 		return false
 	_key(KEY_M)
 	if lab.surfaces.enabled != materials or _pose() != recoil:
@@ -121,6 +133,9 @@ func _frames(folder: String) -> bool:
 	if lab.take.action == &"idle":
 		views = {"reference": 0.0, "quarter": lab.take.animation.length * 0.25,
 			"half": lab.take.animation.length * 0.5}
+	elif lab.take.action == &"strike":
+		views = {"reference": 0.0, "guard": lab.take.animation.length * 0.29,
+				"extension": lab.take.animation.length * 0.5, "return": lab.take.animation.length * 0.8}
 	for key in views:
 		if key == "reference":
 			_key(KEY_SPACE)
