@@ -149,3 +149,8 @@
 - a8c49d6. Added workers, road guards, deliveries, a kitchen, a clinic orderly and dogs across five holdings and three posts. Residents follow local paths and respond to E.
 - Import and boot exit 0 with no script or parse errors. Visited 20 contacts in a separate save, traded goods and restored inventory. Moved two contacts clear of canopy poles.
 - The original farm services remain. The base game retains civilian figures and salvage geometry without the optional archives.
+
+## Street markets and freight
+- d8468e7. Placed 234 curbside stops and 15 authored yards, shops and market approaches. Added tread marks, gravel, grass and weathered cargo trucks.
+- Godot import and boot exit 0 without script or parse errors. Reviewed all 12 street layouts and 22 GL city views. Moved Dry Goods stand clear of the slope.
+- Standalone first GL test lacked the web renderer profile. Packaged GL settings restored the Elgin tower and gate.
