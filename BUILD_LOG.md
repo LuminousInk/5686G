@@ -134,3 +134,8 @@
 - 6db73bd. Encoded local and arterial centre lines at metre scale for four districts. Aligned gutters, cracked asphalt and worn paint and removed the glow from retaining walls.
 - Import and three-frame boot passed without script errors. Captured the road material in San Antone, New Austin, Waco and Dallas.
 - Block-group boundaries supply local paving only. Highway markings use the existing TIGER road network.
+
+## Three world routes
+- 6fd5c93. C cycles the corridor, cities and Ranger tours. The recorder, route cards and illustrated field book share their game cameras.
+- Godot 4.6 import and three-frame boot exited 0 with no script or parse errors. Reviewed GL routes and native outdoor light.
+- Shift+C cycles backward. The original tour stays first, with the existing exit allocator warning unchanged.
