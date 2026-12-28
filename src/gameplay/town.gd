@@ -188,22 +188,25 @@ func props(id: String, rows: Array) -> void:
 	var body := StaticBody3D.new()
 	body.name = id.to_pascal_case()
 	add_child(body)
-	var crowd := MultiMesh.new()
-	crowd.transform_format = MultiMesh.TRANSFORM_3D
-	if found:
-		crowd.mesh = found.values()[0]
-	crowd.instance_count = rows.size()
+	var crowd: MultiMesh
+	var mesh: Mesh = found.values()[0] if not found.is_empty() else null
+	if mesh:
+		crowd = MultiMesh.new()
+		crowd.transform_format = MultiMesh.TRANSFORM_3D
+		crowd.mesh = mesh
+		crowd.instance_count = rows.size()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(solid.x*2,solid.y,solid.z*2)
 	for i in rows.size():
 		var row: Array = rows[i]
 		var at := Transform3D(Basis(Vector3.UP,deg_to_rad(row[2])),Vector3(row[0],streets.height(row[0],row[1])+lift(row),row[1]))
-		crowd.set_instance_transform(i,at)
+		if crowd:
+			crowd.set_instance_transform(i,at)
 		var hit := CollisionShape3D.new()
 		hit.shape = shape
 		hit.transform = at.translated_local(Vector3.UP*solid.y*.5)
 		body.add_child(hit)
-	if found:
+	if crowd:
 		var view := MultiMeshInstance3D.new()
 		view.multimesh = crowd
 		view.layers |= Visuals.BOUNCED

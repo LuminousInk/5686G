@@ -95,8 +95,7 @@ func capture() -> void:
 			push_error("Powered yard setup failed")
 			quit(1)
 			return
-		game.player.position = Vector3(14.65,.003,15)
-		if not game.car.install_vehicle_mod("roof_mount","heavy_mg"):
+		if not preload("res://tests/render_bay_fixture.gd").place_for_bay(game,game.car) or not game.car.install_vehicle_mod("roof_mount","heavy_mg"):
 			push_error("Bay setup failed")
 			quit(1)
 			return
@@ -113,12 +112,11 @@ func capture() -> void:
 		await physics_frame
 		await process_frame
 		var car = driver.car
-		driver.player.position = Vector3(14.65,.003,15)
-		if not car.mounts.roof_mount and not car.install_vehicle_mod("roof_mount","heavy_mg"):
+		if not car.mounts.roof_mount and (not preload("res://tests/render_bay_fixture.gd").place_for_bay(driver,car) or not car.install_vehicle_mod("roof_mount","heavy_mg")):
 			push_error("Highway mount failed")
 			quit(1)
 			return
-		if not car.enter_vehicle():
+		if not preload("res://tests/render_bay_fixture.gd").place_for_boarding(driver,car) or not car.enter_vehicle():
 			push_error("Highway driver setup failed")
 			quit(1)
 			return
