@@ -7,18 +7,23 @@ const Held = preload("res://tests/mutant_lab/held.gd")
 const Source = preload("res://tests/mutant_lab/lineup_source.gd")
 const Brakes = preload("res://tests/mutant_lab/brake_set.gd")
 const FORMAT := "mutant-lab-falls-1"
+const POST_FORMAT := "mutant-lab-post-falls-1"
 var tracks: Array[Fall] = []
 var bounds: Array = []
 var coated: Array[Held] = []
 
 
-static func valid(data: Dictionary) -> bool:
+static func valid(data: Dictionary, outdoor := false) -> bool:
 	var count := 4 + int(data.has("stops")) + int(data.has("finishes"))
-	if data.size() != count or not data.get("format") is String or data.format != FORMAT:
+	var expected := POST_FORMAT if outdoor else FORMAT
+	if data.size() != count or not data.get("format") is String or data.format != expected:
+		return false
+	if outdoor and count != 4:
 		return false
 	if data.has("stops") and not Brakes.valid(data.stops):
 		return false
-	if not Source._reference(data.get("reaction")) or not Take._vector(data.get("bounds"), 4):
+	var key := "duel" if outdoor else "reaction"
+	if not Source._reference(data.get(key)) or not Take._vector(data.get("bounds"), 4):
 		return false
 	if not data.get("rows") is Array or data.rows.size() < 2 or data.rows.size() > Source.MAX_COUNT:
 		return false
@@ -65,17 +70,20 @@ func _finish(items: Array[Held], refs: Array) -> bool:
 	return true
 
 
-func mount(items: Array[Held], plan: Dictionary) -> bool:
-	if not tracks.is_empty() or not valid(plan) or items.size() != plan.rows.size():
+func mount(items: Array[Held], plan: Dictionary, outdoor := false) -> bool:
+	if not tracks.is_empty() or not valid(plan, outdoor) or items.size() != plan.rows.size():
 		return false
 	var cache := {}
 	for i in items.size():
 		var row: Dictionary = plan.rows[i]
 		var motion := Fall.new()
-		if not motion.attach(items[i], row.path, row.sha256, cache):
+		if not motion.attach(items[i], row.path, row.sha256, cache, plan.bounds if outdoor else []):
 			close()
 			return false
 		tracks.append(motion)
+		if motion.parts.whole != (outdoor and is_instance_valid(items[i].rotor)):
+			close()
+			return false
 	if plan.has("finishes") and not _finish(items, plan.finishes):
 		close()
 		return false

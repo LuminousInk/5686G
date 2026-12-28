@@ -19,6 +19,7 @@ var checks := 0
 var poses := 0
 var peak := 0.0
 var corners := 0
+var whole := 0
 var folder := ""
 
 
@@ -56,7 +57,8 @@ func _inputs(plan: Dictionary) -> bool:
 	var other := squad.items[1]
 	var legacy := data.duplicate(false)
 	legacy.erase("contact")
-	if not _check(Fall.valid(legacy, gear.loadout_pin), "optional floor cue"):
+	var intact_drop: bool = data.format == Parts.WHOLE
+	if not _check(Fall.valid(legacy, gear.loadout_pin) != intact_drop, "floor cue contract"):
 		return false
 	var report := Take.read(data.report.path, data.report.sha256)
 	if not _check(Fall.binding(gear, data, report) and not Fall.binding(other, data, report), "wardrobe identity"):
@@ -66,7 +68,23 @@ func _inputs(plan: Dictionary) -> bool:
 	if not _check(not Fall.binding(gear, wrong_take, report), "take swapped"):
 		return false
 	var mesh := falls.tracks[0].parts.original.mesh as ArrayMesh
-	if not _check(Parts.divide(mesh, data.groups, plan.reaction.sha256).is_empty(), "index digest"):
+	var wrong_pin := "0".repeat(64)
+	if intact_drop:
+		if not _check(not Parts.matches(mesh, wrong_pin), "changed whole mesh"):
+			return false
+		for field in ["release_tick", "release_sha256"]:
+			var stale := report.duplicate(false)
+			stale.erase(field)
+			if not _check(not Fall.binding(gear, data, stale), "missing control evidence"):
+				return false
+		var changed := data.duplicate(false)
+		changed.controls = wrong_pin
+		if not _check(not Fall.binding(gear, changed, report), "changed controls"):
+			return false
+		changed = data.duplicate(true)
+		changed.flight[-1][0] += 0.001
+		return _check(not Fall.valid(changed, gear.loadout_pin), "unsettled whole assembly")
+	if not _check(Parts.divide(mesh, data.groups, wrong_pin).is_empty(), "index digest"):
 		return false
 	var groups: Array = data.groups.duplicate()
 	groups[0] = 3
@@ -85,7 +103,10 @@ func _capture(track: Fall, out: FileAccess) -> bool:
 	var matrix := PackedVector3Array()
 	for i in 3:
 		var x := gear.carrier.transform
-		if i < 2 and track.parts.separated:
+		if i < 2 and track.parts.whole:
+			var relative := gear.wearer.visual.global_transform.affine_inverse() * track.motion.rig.global_transform
+			x = track._hand(i, relative)
+		elif i < 2 and track.parts.separated:
 			x = track.parts.pieces[i].transform * track.parts.neutral.affine_inverse()
 		matrix.append_array(PackedVector3Array([x.basis.x, x.basis.y, x.basis.z, x.origin]))
 	out.store_buffer(matrix.to_byte_array())
@@ -126,7 +147,8 @@ func _play(track: Fall, index: int) -> bool:
 	if out:
 		out.close()
 	peak = maxf(peak, track.handoff_error)
-	if not _check(not Bridge.matches(track.motion.rig, hold) and not track.parts.original.visible, "terminal hold"):
+	if not _check(not Bridge.matches(track.motion.rig, hold)
+			and track.parts.original.visible == track.parts.whole, "terminal hold"):
 		return false
 	if not _check(track.sample(track.release, 0, 1) and track.sample(track.duration, 0, 1)
 			and last.is_equal_approx(gear.carrier.transform), "repeatable release"):
@@ -145,10 +167,12 @@ func _exercise(args: PackedStringArray) -> bool:
 		if not Paths.folder(folder):
 			return false
 	var plan := Take.read(args[0], args[1])
-	if not _check(SetOfFalls.valid(plan), "roster"):
+	var posts := plan.has("duel")
+	if not _check(SetOfFalls.valid(plan, posts) and not SetOfFalls.valid(plan, not posts), "roster"):
 		return false
-	var entry: Dictionary = plan.reaction
-	for key in ["course", "arsenal"]:
+	var entry: Dictionary = plan.duel if posts else plan.reaction
+	var keys := ["motion", "fire", "arsenal"] if posts else ["course", "arsenal"]
+	for key in keys:
 		var data := Take.read(entry.path, entry.sha256)
 		if not Source._reference(data.get(key)):
 			return false
@@ -157,14 +181,25 @@ func _exercise(args: PackedStringArray) -> bool:
 		return false
 	var shuffled := plan.duplicate(true)
 	shuffled.rows.reverse()
-	if not _check(not falls.mount(squad.items, shuffled) and falls.tracks.is_empty(), "loadouts swapped"):
+	if not _check(not falls.mount(squad.items, shuffled, posts) and falls.tracks.is_empty(), "loadouts swapped"):
 		return false
-	if not _check(falls.mount(squad.items, plan), "mount") or not _inputs(plan):
+	if posts:
+		var small := plan.duplicate(true)
+		small.bounds[0] = 0.1
+		if not _check(not falls.mount(squad.items, small, posts) and falls.tracks.is_empty(), "narrow reservation"):
+			return false
+	if not _check(falls.mount(squad.items, plan, posts), "mount") or not _inputs(plan):
 		return false
 	var inspected := {}
 	for i in falls.tracks.size():
 		var parts := falls.tracks[i].parts
-		if not inspected.has(parts.original.mesh):
+		if parts.whole:
+			var row: Dictionary = plan.rows[i]
+			var input := Take.read(row.path, row.sha256)
+			if not _check(parts.pieces.is_empty() and Parts.matches(parts.original.mesh, input.indices), "whole mesh"):
+				return false
+			whole += 1
+		elif not inspected.has(parts.original.mesh):
 			var row: Dictionary = plan.rows[i]
 			var input := Take.read(row.path, row.sha256)
 			var count := CornerCheck.corners(parts, input.groups)
@@ -174,8 +209,11 @@ func _exercise(args: PackedStringArray) -> bool:
 			inspected[parts.original.mesh] = true
 		if not _play(falls.tracks[i], i):
 			return false
-	var guard := falls.tracks[0].parts.pieces[0]
-	guard.free()
+	var guard := falls.tracks[0].parts
+	if guard.whole:
+		guard.original.hide()
+	else:
+		guard.pieces[0].free()
 	if not _check(not falls.tracks[0].sample(0, 0, 3), "missing guard"):
 		return false
 	falls.close()
@@ -193,5 +231,6 @@ func _run() -> void:
 	stage.free()
 	await process_frame
 	if ok:
-		print("PASS equipped fall | checks=%d poses=%d handoff_mm=%.6f corners=%d" % [checks, poses, 1000 * peak, corners])
+		print("PASS equipped fall | checks=%d poses=%d handoff_mm=%.6f corners=%d whole=%d"
+				% [checks, poses, 1000 * peak, corners, whole])
 	quit(0 if ok else 1)

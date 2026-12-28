@@ -54,6 +54,18 @@ Supply a separate private rigid motion study per loadout. Each `mutant-lab-relea
 
 At release the three groups replace a single visible support mesh. Verify all reconstructed corners, inspect both wrists and check the carrier against the floor, costume and feet at every sample. Include the swept radius of a moving rotor. A held hinge can touch its seat until it separates. Seek by absolute tick so a pause or replay cannot launch another simulation.
 
+### Intact release at an outdoor post
+
+Use a `mutant-lab-post-falls-1` index with exactly `format`, `duel`, `bounds` and `rows`. The `duel` reference points to the same equipped response roster used for the outdoor exchange. Keep row order identical. The reservation must include the measured extrema of the body and outfit, with at most 1 mm of floor error. The reader checks both pairs of extrema before mounting each row. Verify the larger equipment sweep separately.
+
+Every rotary loadout here takes a `mutant-lab-whole-drop-1` row. Use the fields above with these changes.
+
+- Replace `groups` with `controls`, the digest of the hand release document. The report must match that digest and the exact release tick. Convert 120 Hz to 480 Hz by multiplying by four. The relative hand error must be below 0.0002.
+- Keep `indices`. The original support mesh remains visible on the carrier for the entire flight. Do not split it or place a duplicate on either hand.
+- Require a measured `contact` point as defined below. End the flight with a repeated transform. Check the ground for **every** rotor angle and test the actual exported grip and carrier frames against fingers, body, straps and plates.
+
+Other loadouts retain their fitted three-group rows. The indoor index still uses that format for every slot. Use the direct index for the native test below.
+
 ## Native acceptance
 
 ```sh
@@ -61,7 +73,7 @@ godot --headless --path src --script res://tests/mutant_lab/fall_witness.gd -- \
   "$PRIVATE_SET" "$SET_SHA256"
 ```
 
-The witness rejects swapped or damaged rows and replays all 480 Hz samples, including heat fade, wrist separation, deterministic settling and restoration. An optional third argument names an existing external directory for new `row-N.bin` files. Each sample contains one skinning matrix per bind and then the two wrist frames and carrier frame. Each matrix stores four float32 vectors in visual-root space, ordered basis X, Y, Z, origin. Use those exports for independent geometry checks. No external geometry scanner runs inside the playback witness.
+The witness rejects swapped or damaged rows and replays all 480 Hz samples, including heat fade, wrist separation, deterministic settling and restoration. An optional third argument names an existing external directory for new `row-N.bin` files. Each sample contains one skinning matrix per bind and then the two wrist frames and carrier frame. For intact drops both wrist frames follow the hands after separation. Each matrix stores four float32 vectors in visual-root space, ordered basis X, Y, Z, origin. Use those exports for independent geometry checks. No external geometry scanner runs inside the playback witness.
 
 For a 60 Hz presentation, start `FallPlayer.sample` at tick zero and advance by eight up to `duration`. Hold the last pose until reset. Call `restore` before rearming, then `FallSet.close` before removing the equipped actors. Check a full body side view as well as first person. A gun that clears the floor can still appear suspended.
 

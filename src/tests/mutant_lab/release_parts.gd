@@ -1,18 +1,21 @@
 extends RefCounted
-## Separate the two wrist pieces from the saddle after a terminal hit. Keep the
-## original import mounted for immediate restoration at the next rehearsal.
+## Legacy mounts detach the saddle. A whole release keeps the original
+## visible on the carrier while the two hands open and leave it.
 
 const Rotor = preload("res://tests/mutant_lab/prop_rotor.gd")
 const Held = preload("res://tests/mutant_lab/held.gd")
 const Take = preload("res://tests/mutant_lab/take_player.gd")
 const COUNT := 3
 const SADDLE := 2
+const WHOLE := "mutant-lab-whole-drop-1"
 const SUPPORTED := [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT,
 		Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2]
 var original: MeshInstance3D
 var neutral := Transform3D.IDENTITY
 var pieces: Array[MeshInstance3D] = []
 var separated := false
+var whole := false
+var retained: ArrayMesh
 
 
 static func _build(arrays: Array, used: PackedInt32Array, faces: PackedInt32Array,
@@ -90,6 +93,14 @@ static func divide(mesh: ArrayMesh, groups: Array, pin: String) -> Array[ArrayMe
 	return output
 
 
+static func matches(mesh: ArrayMesh, pin: String) -> bool:
+	if not mesh or mesh.get_surface_count() != 1 or mesh.surface_get_primitive_type(0) != Mesh.PRIMITIVE_TRIANGLES:
+		return false
+	var indices: Variant = mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
+	return indices is PackedInt32Array and not indices.is_empty() and indices.size() % 3 == 0 and \
+			Rotor.checksum(indices) == pin
+
+
 func mount(gear: Held, data: Dictionary, cache: Dictionary) -> bool:
 	if original or not gear.intact():
 		return false
@@ -100,6 +111,13 @@ func mount(gear: Held, data: Dictionary, cache: Dictionary) -> bool:
 	var mesh := sample.mesh as ArrayMesh
 	if not mesh or sample.skin or sample.material_override or sample.get_surface_override_material(0):
 		return false
+	if data.format == WHOLE:
+		if not gear.rotor or not gear.carrier.is_ancestor_of(sample) or not matches(mesh, data.indices):
+			return false
+		whole = true
+		original = sample
+		retained = mesh
+		return true
 	if not cache.has(mesh):
 		var split := divide(mesh, data.groups, data.indices)
 		if split.size() != COUNT:
@@ -131,6 +149,9 @@ func mount(gear: Held, data: Dictionary, cache: Dictionary) -> bool:
 
 
 func intact(gear: Held) -> bool:
+	if whole:
+		return is_instance_valid(original) and original.visible and original.mesh == retained and \
+				gear.carrier.is_ancestor_of(original) and pieces.is_empty()
 	if not is_instance_valid(original) or original.visible == separated or pieces.size() != COUNT:
 		return false
 	for i in COUNT:
@@ -144,7 +165,7 @@ func intact(gear: Held) -> bool:
 func display(active: bool) -> void:
 	separated = active
 	if is_instance_valid(original):
-		original.visible = not active
+		original.visible = whole or not active
 	for part in pieces:
 		if is_instance_valid(part):
 			part.visible = active
@@ -157,4 +178,6 @@ func detach() -> void:
 			part.free()
 	pieces.clear()
 	original = null
+	whole = false
+	retained = null
 	neutral = Transform3D.IDENTITY

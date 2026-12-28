@@ -10,7 +10,7 @@ const Parts = preload("res://tests/mutant_lab/release_parts.gd")
 const FORMAT := "mutant-lab-release-1"
 const RATE := 4 * Take.RATE
 const STRIDE := RATE / 60
-const FIELDS := ["format", "rate", "loadout", "take", "step", "impact", "back", "flight", "groups", "indices", "report"]
+const FIELDS := ["format", "rate", "loadout", "take", "step", "impact", "back", "flight", "indices", "report"]
 
 var gear: Held
 var motion := Take.new()
@@ -31,9 +31,14 @@ static func _frame(row: Array) -> Transform3D:
 
 
 static func valid(data: Dictionary, pin: String) -> bool:
-	if data.size() != FIELDS.size() + int(data.has("contact")) or not data.has_all(FIELDS):
+	if data.size() != FIELDS.size() + 1 + int(data.has("contact")) or not data.has_all(FIELDS):
 		return false
-	if not data.format is String or data.format != FORMAT:
+	if not data.format is String or data.format not in [FORMAT, Parts.WHOLE]:
+		return false
+	if data.format == Parts.WHOLE:
+		if not data.has("contact") or not Take._digest(data.get("controls")):
+			return false
+	elif not data.get("groups") is Array or data.groups.size() < Parts.COUNT:
 		return false
 	if data.has("contact") and not Take._vector(data.contact, 3):
 		return false
@@ -48,7 +53,7 @@ static func valid(data: Dictionary, pin: String) -> bool:
 			return false
 	if data.step < STRIDE or int(data.step) % STRIDE != 0 or data.back <= data.step:
 		return false
-	if not data.groups is Array or data.groups.size() < Parts.COUNT or not data.flight is Array:
+	if not data.flight is Array:
 		return false
 	if data.flight.size() < 2 or data.step + data.flight.size() > RATE * 10 + 1:
 		return false
@@ -69,11 +74,23 @@ static func valid(data: Dictionary, pin: String) -> bool:
 				q.angle_to(prior.basis.get_rotation_quaternion()) > 0.10):
 			return false
 		prior = frame
+	if data.format == Parts.WHOLE and not prior.is_equal_approx(_frame(data.flight[-2])):
+		return false
 	return true
 
 
 static func binding(held: Held, data: Dictionary, report: Dictionary) -> bool:
 	if not report.get("action") is String or report.action != "defeat" or not report.get("result") is Dictionary:
+		return false
+	if data.format == Parts.WHOLE:
+		if not held.rotor or not Take._digest(report.get("release_sha256")) or report.release_sha256 != data.controls:
+			return false
+		if not Take._integer(report.get("release_tick"), Take.RATE * 10) or report.release_tick * 4 != data.step:
+			return false
+		var error: Variant = report.result.get("relative_hand_error")
+		if not Take._scalar(error) or error < 0.0 or error >= 0.0002:
+			return false
+	elif report.has("release_sha256"):
 		return false
 	var support: Variant = report.result.get("support")
 	if not support is Dictionary or not Take._integer(support.get("back_contact_tick"), RATE * 10 + 1):
@@ -115,11 +132,33 @@ func _mount(data: Dictionary) -> bool:
 	return Bridge.matches(motion.rig, stop) and not Bridge.matches(motion.rig, start)
 
 
-func attach(held: Held, path: String, pin: String, cache: Dictionary) -> bool:
+static func covered(report: Dictionary, bounds: Array) -> bool:
+	# These extrema include the display mesh and dressed body at every native
+	# subframe. The free prop and moving rotor still require a separate sweep.
+	var measured: Variant = report.result.get("bounds")
+	if not measured is Dictionary or not Take._vector(bounds, 4):
+		return false
+	for key in ["actor", "outfit"]:
+		var pair: Variant = measured.get(key)
+		if not pair is Array or pair.size() != 2 or not Take._vector(pair[0], 3) or not Take._vector(pair[1], 3):
+			return false
+		for axis in 3:
+			if pair[0][axis] >= pair[1][axis]:
+				return false
+		if pair[0][0] < -bounds[0] or pair[1][0] > bounds[0] or pair[0][1] < -0.001 or \
+				pair[1][1] > bounds[1] or pair[0][2] < -bounds[2] or pair[1][2] > bounds[3]:
+			return false
+	return true
+
+
+func attach(held: Held, path: String, pin: String, cache: Dictionary, bounds: Array = []) -> bool:
 	if gear or not held or not held.intact():
 		return false
 	var data := Take.read(path, pin)
-	if not valid(data, held.loadout_pin) or not binding(held, data, Take.read(data.report.path, data.report.sha256)):
+	if not valid(data, held.loadout_pin):
+		return false
+	var report := Take.read(data.report.path, data.report.sha256)
+	if not binding(held, data, report) or (not bounds.is_empty() and not covered(report, bounds)):
 		return false
 	gear = held
 	release = int(data.step)
@@ -167,12 +206,13 @@ func sample(tick: int, clock: float, distance: float) -> bool:
 		if not gear._align():
 			return false
 	else:
-		var relative := gear.wearer.visual.global_transform.affine_inverse() * motion.rig.global_transform
-		for side in 2:
-			var frame := _hand(side, relative)
-			if not frame.is_finite():
-				return false
-			parts.pieces[side].transform = frame * parts.neutral
+		if not parts.whole:
+			var relative := gear.wearer.visual.global_transform.affine_inverse() * motion.rig.global_transform
+			for side in 2:
+				var frame := _hand(side, relative)
+				if not frame.is_finite():
+					return false
+				parts.pieces[side].transform = frame * parts.neutral
 		gear.carrier.transform = flight[mini(tick - release, flight.size() - 1)]
 		if not parts.separated:
 			parts.display(true)
