@@ -1,0 +1,60 @@
+name: Authored NPC presentation - fresh native renderer evidence
+on:
+  push:
+    branches: [dot/authored-person-presentation]
+    paths-ignore:
+      - artifacts/phase3_budget.json
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema==4.26.0 Pillow==13.0.0
+      - name: Install software Vulkan and Xvfb
+        run: sudo apt-get update -qq && sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Install pinned Godot 4.6
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          echo '0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  Godot_v4.6-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Exact tracked-only source render
+        run: |
+          set -o pipefail
+          godot --headless --path src --import 2>&1 | tee authored-person-import.log
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' authored-person-import.log; then exit 1; fi
+          SKIP_WORLD_CAPTURE=1 LP_NUM_THREADS=2 QA_TIMEOUT=3600s bash tools/render_qa.sh 2>&1 | tee authored-person-render.log
+      - name: Verify the authored presentation tracked-only runtime
+        run: |
+          set -o pipefail
+          bash tools/verify.sh 2>&1 | tee authored-person-verify.log
+          LONESTAR_DEFENDER_LIFECYCLE=1 bash tools/verify.sh 2>&1 | tee authored-person-optin.log
+        shell: bash
+      - name: Publish only refreshed report to the isolated authored presentation branch
+        if: github.ref == 'refs/heads/dot/authored-person-presentation'
+        run: |
+          git config user.name "Lone Star presentation CI"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts/phase3_budget.json
+          if git diff --cached --quiet; then exit 0; fi
+          test "$(git diff --cached --name-only)" = artifacts/phase3_budget.json
+          git commit -m "Record actual authored NPC presentation renderer evidence"
+          git push origin HEAD:refs/heads/dot/authored-person-presentation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: authored-person-render-proof
+          path: |
+            artifacts/phase3/
+            artifacts/phase3_budget.json
+            authored-person-*.log
+          retention-days: 7
