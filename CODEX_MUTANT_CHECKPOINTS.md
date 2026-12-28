@@ -2,6 +2,8 @@
 
 Owner coordination is on [Issue 1](https://github.com/LuminousInk/5686G/issues/1). The lane is `codex/mutant-animation-24h`, launched from `integration/lone-star` at `8847f387e197baad0f6d4d7ecfc0413e1ed6815d` on 2026-12-28 UTC. The launch ref matched the integrated checkout and main. Both [52138991692](https://github.com/LuminousInk/5686G/actions/runs/52138991692) and [52138700007](https://github.com/LuminousInk/5686G/actions/runs/52138700007) succeeded. Local baseline validation exited 0 with 44 PASS lines. The full suite exited 0 with `RESULT passed=171 failed=0`.
 
+**Current scope** — [The owner changed the target](https://github.com/LuminousInk/5686G/issues/1#issuecomment-8137726315). Entries 01 and 02 are historical only. Do not adopt those models, timings, maps or measurements. Since entry 03 this branch carries general inspection tools only. Asset evaluation and evidence remain in the private workspace.
+
 Each entry identifies its tested implementation. See [run instructions](docs/mutants/README.md). Keep all media and prepared files outside Git. All native tests here use Godot 4.6.stable.official.89cea1439. All screenshots so far use Forward+ on Mesa llvmpipe. No phone measurements.
 
 ## 01 · 2026-12-28 02:35 UTC · Owner rigs and isolated range
@@ -21,6 +23,15 @@ Each entry identifies its tested implementation. See [run instructions](docs/mut
 
 - `python tools/validate.py` exited 0 with 44 PASS lines. `bash tools/verify.sh` exited 0 with `RESULT passed=171 failed=0` and `PASS strict RPG data and references + save`. The implementation run and isolated witnesses logged no warnings or errors. The development run and a subsequent checkpoint-only rerun both repeated the baseline WAV exit warning and returned 171/0.
 - `audit.py` returned `PASS original motion | 8 rigs, 7 geometry hashes, 70755402 weighted vertex samples`. `stride.py` returned `PASS grounded March | 8 rigs, 576 physics intervals`. Forward+ with Austin-1 and Shale-2 returned `PASS grounded March | 2 rigs, 144 physics intervals`. Checked both heel strikes, one-frame reversal, camera restore and obstruction by the player. Scrubbing a live blend initially missed a joint by 174.9 mm. Cancelling the blend before stepping now matches all 20 native joint poses.
-- [Measurements](docs/mutants/source-audit.md#march-on-level-ground) — Austin-1 mean forward slip fell from 58.006 to 4.904 mm/s. Its worst horizontal shift over a stance was 13.707 mm. Contact is approximate during the heel transfer. The preview emits `footfall(side, at_metres)` on forward crossings of left key 8 and right key 26.
+- [Measurements](https://github.com/LuminousInk/5686G/blob/03a7335b74c4893a39f31a0e1d9c3e175df8e762/docs/mutants/source-audit.md#march-on-level-ground) — Austin-1 mean forward slip fell from 58.006 to 4.904 mm/s. Its worst horizontal shift over a stance was 13.707 mm. Contact is approximate during the heel transfer. The preview emits `footfall(side, at_metres)` on forward crossings of left key 8 and right key 26.
 - Captured two synchronized 960×540 takes, each 144 frames at a fixed 30 Hz. Four cycles cover 5.01883 m for Austin-1. The private stacked comparison `austin-1-stride.mp4` has SHA-256 `0fddbc6085919d7935b63d84f5d6a0df6a6fe0fb8a487964e4d19286cd93c3cb`. The earlier Shale-2 pass covered 4.40248 m. No timing benchmark is inferred.
 - **Next** — Compare the native rifle grips and armor contacts with the source surfaces, including interpolated poses. A donor intake probe hit `required extension 'EXT_meshopt_compression' is not supported` in Godot. Decoding separate copies with MIT meshoptimizer 1.3.0 restored native parsing of 14 Mesh2Motion candidates. Quaternius UAL2 Standard loaded 43 directly. No active intake blocker. Adaptation is still unproven.
+
+## 03 · 2026-12-28 03:28 UTC · External source boundary
+
+**Implementation** `9e49aad0b3a2577dd5df2cd4b1a12d1824f69cf3` · [Previous push CI passed](https://github.com/LuminousInk/5686G/actions/runs/52213923393) · [Coordination](https://github.com/LuminousInk/5686G/issues/1#issuecomment-8137664788)
+
+- Removed the roster, fixed bone names and gait assumptions from the active lab. The opt-in scene requires an external self-contained GLB and a separate expected SHA-256. No default actor, package, source URL or embedded credential.
+- Public checks on the implementation returned 44 PASS lines from `python tools/validate.py`, `RESULT passed=171 failed=0` and `PASS strict RPG data and references + save` from `bash tools/verify.sh`. Both exited 0. The shared suite repeated the known ObjectDB exit warning. Two negative controls rejected a missing source and a wrong digest before import.
+- Opus retains the shared gameplay, save and story code. Astra retains world, placement and environment evidence. Dot Primarch handles intake. No file overlap in the scoped directories at their inspected tips. The two active owner histories lacked a local merge base, so this was checked directly against their trees.
+- **Next** — Check generic material import and rest-aware motion interfaces. Any asset-specific assessment, measurements and captures stay private. Production adoption is on hold.
