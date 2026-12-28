@@ -169,3 +169,8 @@
 - bc92691. Added 52 local roles across twenty outdoor locations with deliveries, repair stalls, supply trade and the imported hangar, armor depot, windmill and industrial vault.
 - Godot 4.6 import and boot exit 0 without parse or script errors. Inspected each site in GL and moved the camp clear of the Paluxy shelf, the Capitol sign and the parked bus.
 - Uses existing movement clips only. Structures share civic parts when an optional model pack is missing.
+
+## Browser memory and debug launch
+- 2b6fde9. Replaced the typed-array preload in the site with direct file mounting. The single-thread template can reuse the read-only buffer. Added sound controls and desktop shortcuts.
+- Godot import and boot passed. Verified 33 blocks, no S3TC texture imports and the 27-stop index. Scripted a six-stop trip using the actual headless WebAssembly export.
+- The managed preview could not open its browser relay. Restored the original 2K sky. The full download now totals 193 MiB.
