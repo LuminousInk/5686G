@@ -1,6 +1,7 @@
 extends Node
 
-const LANDINGS := [[-3,.08,11],[-53,0,-52],[54.5,0,-16],[-43,0,28],[-5,0,43],[90,0,-1]]
+# Arrive just inside the bell gate, with the well to the right of the mail route.
+const LANDINGS := [[-3,.08,11],[-53,0,-52],[50.37,0,-11.74],[-43,0,28],[-5,0,43],[90,0,-1]]
 const IDS := ["","capitol","mission","river_walk","stockyards","dealey"]
 var menu := preload("res://beta/desk.gd").new()
 var game

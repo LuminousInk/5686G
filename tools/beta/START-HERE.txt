@@ -25,6 +25,11 @@ MISSION COURTYARD
     leaves you in free flight over the court. Press F to drive in from
     the south road. Drag or move to take over the camera at any time.
 
+    To walk the courtyard, start a regular game and use F1 on foot to
+    travel to Mission San José. You arrive inside the bell gate. Pass to
+    the left of the well for the infirmary and Night Mail. Follow the
+    covered walk on the other side for Sister Nena's table.
+
     To visit the stranded convoy at Gruene Hall, append
     -- --range-debug --visit --stop=gruene to the executable command.
 

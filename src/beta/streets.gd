@@ -175,18 +175,11 @@ func hospice() -> void:
 		crate(p+Vector3(x*2.35,0,.83),WHITE)
 		box(p+Vector3(x*2.35,.32,1.24),Vector3(.3,.086,.04),RED)
 		box(p+Vector3(x*2.35,.32,1.24),Vector3(.087,.31,.04),RED)
-	for i in 3:
-		var cot := point(42.1+1.36*i,-30)
-		box(cot+Vector3.UP*.55,Vector3(.92,.14,2.11),WHITE)
-		box(cot+Vector3(0,.66,.32),Vector3(.96,.104,1.34),TEAL)
-		kit.place("round",cot+Vector3(0,.693,-.74),Vector3(.77,.26,.48),WHITE)
-		for side in [-1,1]:
-			for z in [-1.,1.]:
-				beam(cot+Vector3(.43*side,0,z),cot+Vector3(-.43*side,.57,z),.062,IRON)
-		kit.boxes.append([cot+Vector3.UP*.356,Vector3(.92,.71,2.1)])
-	for x in [43.,63.]:
-		post(point(x,-31),.097,5.1,OAK)
-	garland(point(43,-31)+Vector3.UP*5,point(63,-31)+Vector3.UP*5,1.1,["ffcf83","ffa960"])
+	# The permanent ward occupies the west side. Hang the stall lights
+	# between its own posts, clear of the infirmary and chapel doors.
+	for x in [58.32,63.68]:
+		post(point(x,-31.04),.097,4.38,OAK)
+	garland(point(58.32,-31.04)+Vector3.UP*4.33,point(63.68,-31.04)+Vector3.UP*4.33,.69,["ffcf83","ffa960"])
 
 
 func cantina() -> void:

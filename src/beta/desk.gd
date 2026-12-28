@@ -7,7 +7,7 @@ signal sound
 const STOPS = [
 	["yard_overview","Brazos Boneyard","TEMPLE","Hold the line","Loot the depot and fortify three approaches.","Press V to start a raid when you're ready."],
 	["capitol","New Austin","CAPITOL","Capitol steps","Follow the avenue to the star on the facade.","Use F for your headlamp in the shadows."],
-	["mission","Mission San José","SAN ANTONE","Sanctuary","Cross the courtyard to the old bell tower.","Look for the enclosed cloister beyond the arch."],
+	["mission","Mission San José","SAN ANTONE","Sanctuary","Keep the stone well on your right.","Look for the amber lamp by the tonics stall."],
 	["walk","River Walk","SAN ANTONE","Below the streets","Take the lower path beside the water.","Look up for the footbridges across the channel."],
 	["stockyards","Fort Worth","STOCKYARDS","Cattle country","Head north beneath the Stock Yards sign.","The truck is parked along the approach."],
 	["dealey","Dallas","DEALEY","Ground zero","Look up through the storm for Reunion Tower.","Explore the blast zone on foot."]
