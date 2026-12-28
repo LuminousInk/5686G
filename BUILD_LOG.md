@@ -159,3 +159,8 @@
 - 8046407. Added opt-in driving, two cameras, 27 destinations, road recovery, free flight and reduced WebGL export. Published the owner-only site with touch and keyboard controls.
 - Godot import and boot passed. Drove and flew the actual single-thread WASM via a headless command-line loader. Checked all 42 download blocks and Linux GL views.
 - Managed browser relay unavailable. Reduced two embedded videos to fit the site archive limit. Published browser rendering still needs an in-browser check.
+
+## Faction crews and highway freight
+- 2787f7c. Assigned 17 local character models, outfitted patrols and scheduled 32 six-wheel trucks on six paved routes. Retained the existing campaign identifiers.
+- Import and boot passed. Checked the named posts, all eight patrols and a moving tanker. Watched the placed commander give way to the 450 HP campaign boss.
+- Free roam keeps the commander visible. Campaign encounter logic still retires his stand-in. Uses original clips only.
