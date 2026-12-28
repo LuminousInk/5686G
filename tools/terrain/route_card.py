@@ -17,7 +17,7 @@ HERO = dict(road=0, ridge=65, river=43, scorch=28, capitol=65, fault=43, span=16
 HERO.update(dict(mission=38, goods=31, lookout=27, grain=32, lift=36, packing=37, hotel=31, dealey=41,
                  brushy=26, elgin=32, radio=37, tower=30, pike=41, terraces=39, clinic=37, maize=44))
 LEADERS = dict(goods=(-38,-39),lookout=(47,20),packing=(-25,44),hotel=(-58,-23),
-               dealey=(29,48),radio=(-42,-42),tower=(-31,39),pike=(60,-17))
+               grain=(53,-54),dealey=(-44,-53),radio=(-42,-42),tower=(-31,39),pike=(60,-17))
 PLACES = [
     ('San Antonio', 'San Antone', 13, -15), ('Austin', 'New Austin', 28, -26),
     ('Brazos Boneyard', 'Brazos Boneyard', 12, -17), ('Waco','Waco',12,25),
@@ -110,7 +110,8 @@ def sheet(survey,folders,route="SHOTS"):
         a,b = project(x,z)
         if key in LEADERS or a>1984 or b>height-20:
             offset = LEADERS.get(key,(-38,-18) if a>1984 else (31,-35))
-            u,v = a+offset[0],b+offset[1]
+            u = max(21, min(2004 - 21, a + offset[0]))
+            v = max(21, min(height - 21, b + offset[1]))
             layers.append(f'<path d="M{a} {b}L{u} {v}" stroke="#ffce78" stroke-width="3"/>')
             layers.append(f'<circle cx="{a}" cy="{b}" r="4.5" fill="#ffce78"/>')
             a,b = u,v

@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto'
 import {gunzipSync,gzipSync} from 'node:zlib'
 import {dirname,join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {surfaces} from './landscape.mjs'
+import {surfaces} from './surfaces.mjs'
 
 const [, ,input,target]=process.argv
 if(!input||!target)throw Error('Expected two private asset directories')

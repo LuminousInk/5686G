@@ -3,7 +3,7 @@ import * as T from 'three'
 import * as s from './shaders.mjs'
 import {clamp} from './land.mjs'
 
-export const surfaces=['sky','rock','sand','gravel','bank','grit','noise','tar','road','wall','streets','brick','iron','ledge','grass','spall']
+export {surfaces} from './surfaces.mjs'
 
 export function environment(land,images){
   const scene=new T.Scene()
