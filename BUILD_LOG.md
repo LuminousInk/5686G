@@ -199,3 +199,8 @@
 - 72d617b. Added 29 camera paths, local drive handoffs, portable film capture and both Guided Tour launchers. Restored the mobile circuit and multiline signs.
 - Import and three-frame boot exited 0 with all 81 models and no script or parse errors. Reviewed all 29 mobile arrivals in both modes and drove the WebAssembly car through the start line.
 - Rendered the actual game with separate briefs for Muse. Shared browser control was unavailable. Existing shutdown allocator warning remains.
+
+## San Antone river landings
+- 18a2385. Built 12 street fronts, both flood controls, skiffs and a staffed tower. Moved the east bank contact and ambushes outside the shops. Camera cuts wait for the local landmark.
+- Godot import and boot exited 0 without parse or script errors. Compared nine camera positions and ran 386 headless tour frames from the River Walk with 81 models.
+- References came from the playable map and the boatman letter. The Night Mail encounter has not been played through. Existing shutdown warnings remain.
