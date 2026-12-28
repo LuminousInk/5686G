@@ -1,0 +1,7 @@
+# Mobile travel cancellation — isolated verified R002
+
+Apply [TRAVEL_CANCEL_TOUCH_R002.patch](TRAVEL_CANCEL_TOUCH_R002.patch) after [gameplay reconciliation R011](https://github.com/LuminousInk/5686G/blob/75a9edb8417260114190c840446b3070447549b6/docs/review/GAMEPLAY_RECONCILIATION_R011.patch). This independent review patch applies cleanly to the exact R011 scratch source; it is not merged.
+
+The actual beta desk displayed a keyboard Escape hint but dropped all mouse/direct touch events while loading. Baseline 5/7 failed both pointer inputs. The candidate uses one visible and clickable rectangle, retains Escape, ignores repeated/emulated events and forbids cancellation while rollback is returning. Existing travel, rollback and gameplay state code unchanged. Physical-size geometry samples 640×360 (180×44) and 390×844 (160×44), with readable 16px minimum text; when trusted display metadata is absent, actual small logical viewport uses 160×44 logical target instead of the previous 109×13. No physical phone/device claim.
+
+Actual expanded Godot 4.6.0 witness 17/17: direct mobile touch and mouse, desktop and actual resized 390×844 viewport, outside target denial, key handling and returning state denial. Schema, UV checks, clean headless import, full native 174/174 and strict RPG/save validation passed. One existing ObjectDB cleanup warning at exit; no SCRIPT ERROR or ERROR lines. Not render-tested. No owner branches or code files changed by Dot.

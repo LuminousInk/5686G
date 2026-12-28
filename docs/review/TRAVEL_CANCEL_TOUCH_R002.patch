@@ -1,0 +1,76 @@
+diff --git a/src/beta/desk.gd b/src/beta/desk.gd
+--- a/src/beta/desk.gd
++++ b/src/beta/desk.gd
+@@ -104,6 +104,14 @@
+ 			label(353,y+29,">",20,INK)
+ 	if loading:
+ 		draw_transit(stop)
++		if not returning and not cancelled:
++			draw_set_transform(Vector2.ZERO)
++			var cancel := TOUCH_GEOMETRY.cancel_geometry(self)
++			var rect: Rect2 = cancel.rect
++			draw_rect(rect,Color("1b292a"))
++			draw_rect(rect,GOLD,false,1)
++			var width := HEAVY.get_string_size(cancel.caption,HORIZONTAL_ALIGNMENT_LEFT,-1,cancel.font).x
++			label(rect.get_center().x-width*.5,rect.get_center().y+cancel.font*.34,cancel.caption,cancel.font,GOLD)
+ 		return
+ 	if running:
+ 		label(46,610,"[ ESC ]   Resume",18,GOLD if hover==-1 else MILK)
+@@ -152,13 +160,13 @@
+ 	meter(320,"SECTORS     /     %d objects queued"%entries,sector_count,stage=="Preparing route")
+ 	meter(390,"CITY BLOCKS",block_count,planning)
+ 	label(524,470,"Cancelling travel" if cancelled else stage,21,MILK,NORMAL)
+-	if not returning and not cancelled:
+-		label(524,514,"[ ESC ]   Cancel travel",17,GOLD)
+ 
+ 
+ func handle(event):
+ 	if loading:
+-		if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE and not returning:
++		var escape: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE
++		var pointer: bool = (event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT) or (event is InputEventScreenTouch and event.pressed)
++		if not returning and not cancelled and (escape or (pointer and TOUCH_GEOMETRY.cancel_hit(self,event.position))):
+ 			cancelled = true
+ 			queue_redraw()
+ 		return
+diff --git a/src/beta/desk_touch_geometry.gd b/src/beta/desk_touch_geometry.gd
+--- a/src/beta/desk_touch_geometry.gd
++++ b/src/beta/desk_touch_geometry.gd
+@@ -58,3 +58,37 @@
+ 		return -10
+ 	var local:Vector2 = control.get_global_transform_with_canvas().affine_inverse()*viewport_point
+ 	return hit(frame.pixels,local*frame.scale,running)
++
++
++# One visible Cancel target and one hit region in CanvasItem-local coordinates.
++# Preserve the original desktop location; on an actual smaller supported display
++# use physical pixels to give the button room below the transit panel.
++static func cancel_layout(size: Vector2, scale: Vector2, pixels: Vector2) -> Dictionary:
++	var ratio := minf(size.x/1280,size.y/720)
++	var offset := (size-Vector2(1280,720)*ratio)*.5
++	var rect := Rect2(offset+Vector2(514,484)*ratio,Vector2(360,44)*ratio)
++	var font := maxi(1,roundi(17*ratio))
++	var caption := "[ ESC ]   Cancel travel"
++	if pixels.x>=320 and pixels.y>=270 and scale.x>0 and scale.y>0 and rect.size.y*scale.y<44:
++		var extent := Vector2(maxf(rect.size.x,160/scale.x),44/scale.y)
++		var pos := offset+Vector2(800,540)*ratio+Vector2(-extent.x*.5,4/scale.y)
++		if extent.x<=size.x and extent.y<=size.y:
++			rect = Rect2(pos.clamp(Vector2.ZERO,size-extent),extent)
++			font = maxi(font,ceili(16/scale.y))
++			caption = "Cancel travel"
++	return {"rect":rect,"font":font,"caption":caption}
++
++
++static func cancel_geometry(control: Control) -> Dictionary:
++	var frame := window_metrics(control)
++	if frame.valid:
++		return cancel_layout(control.size,frame.scale,frame.pixels)
++	# Without trusted window pixels, enlarge a genuinely small logical viewport
++	# in logical units only. Do not infer a device scale from failed metadata.
++	var small := control.size.x>=320 and control.size.y>=270 and minf(control.size.x,control.size.y)<=480
++	return cancel_layout(control.size,Vector2.ONE,control.size if small else Vector2.ZERO)
++
++
++static func cancel_hit(control: Control, viewport_point: Vector2) -> bool:
++	var local := control.get_global_transform_with_canvas().affine_inverse()*viewport_point
++	return cancel_geometry(control).rect.has_point(local)
