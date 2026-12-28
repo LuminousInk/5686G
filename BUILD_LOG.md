@@ -154,3 +154,8 @@
 - d8468e7. Placed 234 curbside stops and 15 authored yards, shops and market approaches. Added tread marks, gravel, grass and weathered cargo trucks.
 - Godot import and boot exit 0 without script or parse errors. Reviewed all 12 street layouts and 22 GL city views. Moved Dry Goods stand clear of the slope.
 - Standalone first GL test lacked the web renderer profile. Packaged GL settings restored the Elgin tower and gate.
+
+## Free roam in Texas
+- 8046407. Added opt-in driving, two cameras, 27 destinations, road recovery, free flight and reduced WebGL export. Published the owner-only site with touch and keyboard controls.
+- Godot import and boot passed. Drove and flew the actual single-thread WASM via a headless command-line loader. Checked all 42 download blocks and Linux GL views.
+- Managed browser relay unavailable. Reduced two embedded videos to fit the site archive limit. Published browser rendering still needs an in-browser check.
