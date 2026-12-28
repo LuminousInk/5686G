@@ -3,6 +3,7 @@ extends RefCounted
 ## emitter, then let the project's visual pool draw the same shot.
 
 const Equipment = preload("res://tests/mutant_lab/held.gd")
+const Reaction = preload("res://tests/mutant_lab/armed_reaction.gd")
 const Session = preload("res://gameplay/session.gd")
 const HZ := 60
 const WINDUP := 37
@@ -26,6 +27,7 @@ signal cue(name: StringName, position: Vector3)
 
 var game: Session
 var gear: Equipment
+var reaction: Reaction
 var shooter: CharacterBody3D
 var pool: WeaponVfxPool
 var reach := 0.0
@@ -154,6 +156,22 @@ func interrupt(defeated: bool, frames := 21) -> void:
 		_enter(&"stagger")
 
 
+func react(strong: bool) -> bool:
+	if not reaction or reaction.gear != gear or state == &"defeat" or not _alive():
+		return false
+	if game.hp <= 0 or not game.modal.is_empty() or not shooter.is_visible_in_tree():
+		return false
+	var phase := clampf(float(tick - fired_at) / interval, 0.0, 1.0)
+	var count := reaction.request(strong, phase)
+	if count == 0:
+		return false
+	# Finish any previously started reload retraction before the hit pose.
+	# Only the existing reload completion path can grant ammunition.
+	interrupt(false, 1)
+	cooldown = maxi(cooldown, maxi(0, return_ticks - elapsed) + count)
+	return true
+
+
 func _alive() -> bool:
 	return gear and gear.ready and is_instance_valid(gear.emitter) and is_instance_valid(shooter) \
 			and is_instance_valid(game) and is_instance_valid(game.player) and is_instance_valid(pool)
@@ -171,6 +189,8 @@ func _pose() -> bool:
 			# Retrace the tested motion. A cancelled reload never grants rounds.
 			reload_phase = gear.return_path.retract(interrupted_at, float(elapsed) / return_ticks)
 			return gear.refill(reload_phase, seconds, distance)
+	if state == &"stagger" and reaction and reaction.current:
+		return reaction.step(seconds, distance)
 	var phase := clampf(float(tick - fired_at) / interval, 0.0, 1.0)
 	return gear.sample(phase * gear.stance.animation.length, seconds, distance)
 

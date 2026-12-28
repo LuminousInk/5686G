@@ -4,6 +4,7 @@ extends RefCounted
 
 const Take = preload("res://tests/mutant_lab/take_player.gd")
 const Held = preload("res://tests/mutant_lab/held.gd")
+const Bridge = preload("res://tests/mutant_lab/pose_bridge.gd")
 const Source = preload("res://tests/mutant_lab/lineup_source.gd")
 const FORMAT := "mutant-lab-stride-1"
 const FIELDS := ["format", "action", "take", "stance", "forward"]
@@ -31,48 +32,6 @@ static func valid(data: Dictionary, stance_pin: String) -> bool:
 	return steps[0] == 0.0 and steps[-1] > 0.0
 
 
-func _stance() -> Array[Transform3D]:
-	var pose: Array[Transform3D] = []
-	for i in motion.rig.get_bone_count():
-		pose.append(motion.rig.get_bone_pose(i))
-	return pose
-
-
-func _matches(hold: Array[Transform3D]) -> bool:
-	for i in hold.size():
-		var delta := hold[i].affine_inverse() * motion.rig.get_bone_pose(i)
-		if not delta.is_finite() or delta.origin.length() > 0.0001:
-			return false
-		for axis in 3:
-			if delta.basis[axis].distance_to(Basis.IDENTITY[axis]) > 0.0001:
-				return false
-	return true
-
-
-func _check_ends(data: Dictionary) -> bool:
-	var entry: Dictionary = data.take
-	var hold := gear.stance
-	if not motion.prepare(gear.wearer.visual, gear.wearer.actor, entry.path, entry.sha256):
-		return false
-	if motion.action != StringName(data.action) or motion.rig != hold.rig or motion.skin != hold.skin or \
-			motion.reference != hold.reference or motion.calibration != hold.calibration or motion.tick != hold.tick:
-		return false
-	if roundi(motion.animation.length * Take.RATE) + 1 != data.forward.size():
-		return false
-	if not motion.mount(gear.wearer.visual):
-		return false
-	# Extra leg tracks may be absent from the stance. Compare the entire
-	# evaluated skeleton at each seam, including channels without keys.
-	hold.begin()
-	var pose := _stance()
-	motion.begin()
-	var ok := _matches(pose)
-	motion.seek(motion.animation.length)
-	ok = ok and _matches(pose)
-	hold.begin()
-	return ok and gear._align()
-
-
 func attach(held: Held, path: String, pin: String) -> bool:
 	if gear or not held or not held.intact():
 		return false
@@ -80,7 +39,7 @@ func attach(held: Held, path: String, pin: String) -> bool:
 	if not valid(data, held.stance_pin):
 		return false
 	gear = held
-	if not _check_ends(data):
+	if not Bridge.mount(gear, motion, data.take, StringName(data.action), data.forward.size()):
 		detach()
 		return false
 	forward = PackedFloat64Array(data.forward)

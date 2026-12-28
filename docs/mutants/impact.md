@@ -27,3 +27,24 @@ The tool verifies the clip against the manifest and samples its native joint pos
 - Exercise entry, a hit during recoil, an interrupted refill, a second hit, modal pause, and return to fire before promoting the fit. Keep every input and capture outside the repository.
 
 Synthetic checks run with `python -m unittest discover -s tests/mutant_lab`. No gameplay, character library, save or player input changes are required.
+
+## Private range
+
+Start with a verified [approach course](approach.md) and its fitted equipment. The external reaction index has exactly five fields. `format` is `mutant-lab-reactions-1`. `stance` is the hold file SHA-256 used by every loadout. `course`, `flinch` and `stagger` are separate objects with `path` and `sha256`. Use the generated take files for both motions. Pin the index independently.
+
+```sh
+lab=res://tests/mutant_lab
+godot --path src "$lab/impact_range.tscn" -- "$REACTIONS" "$REACTIONS_SHA256"
+godot --headless --path src -s "$lab/impact_witness.gd" -- "$REACTIONS" "$REACTIONS_SHA256" --phases
+```
+
+Tap a stationary actor's torso. Tap again during the flinch, double tap or right-click for a stronger hit. A pointer uses the active camera, the session ray and the existing movement capsule. It cannot select through a wall. J and K rehearse flinch and stagger on the selected row or group. The walk and rush, camera, pause, dodge, selection and reset controls are unchanged. The rehearsal does not spend player ammunition, affect NPC health or award XP.
+
+The native witness sweeps both poses at 480 Hz on every outfit. It checks synchronized warning, independent refills, firing after a cancelled reload, modal freeze, reset and cleanup. Add `--phases` for a separate exhaustive pass. This seeds every discrete recoil and reload phase after the integration run, then advances the real controller. It checks no new shots, no ammo credit, the return path, grip error, endpoint and the first and last steps of the reaction. These checks assume a level floor and the approved course.
+
+## Integration notes
+
+- Call `respond(index, strong)` on the equipped line after a confirmed hit while ready or arrived. A false result signals that this reaction cannot currently play. Keep moving contacts and terminal damage with their own handlers. The lab does not write shared AI state.
+- Accepted hits emit `reacted(index, strong, tick)` and cancel pending shots on that actor. The existing fire state is `stagger` for the interruption. Motion names distinguish the flinch and stronger stagger. Count remaining time in 60 Hz ticks, independent of rendering.
+- The controller retracts the checked reload or recoil path before entering the reaction. It does not grant rounds for a cancelled reload. Repeated light hits cannot rewind a gesture. A heavy hit upgrades a queued flinch or schedules one stagger after a moving flinch. Defeat locks firing immediately.
+- Both motion boundaries compare all local bone transforms, including unkeyed legs. The held pose is re-entered on completion. Dispose the line with `close()` before freeing its parent whenever possible.
