@@ -103,14 +103,15 @@ func sample(seconds: float, clock: float, distance: float) -> bool:
 
 
 func restore(clock: float, distance: float) -> bool:
-	if not ready or not gear.intact():
+	if not ready or not gear.intact() or not gear.wearer.visual.is_inside_tree():
 		return false
 	gear.stance.begin()
 	return gear.sample(0.0, clock, distance)
 
 
 func detach() -> void:
-	if ready and gear.intact():
+	# Scene teardown may run after exit. Palm alignment reads world transforms.
+	if ready and gear.intact() and gear.wearer.visual.is_inside_tree():
 		restore(maxf(0.0, gear.last_clock), gear.last_distance)
 	if is_instance_valid(motion.player):
 		motion.player.free()

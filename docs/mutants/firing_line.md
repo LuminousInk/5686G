@@ -75,3 +75,5 @@ godot --headless --path src -s "$lab/rotor_witness.gd" -- "$arsenal" "$arsenal_s
 ```
 
 It compares every rendered triangle corner with the original import, including position, UVs, normals, tangents and material identity. It measures the pivot throughout one burst and checks for pause drift, motion on other rows, cancellation during the warning, reset and loss of a part. Compare rendered close-ups separately. Position and UV must match exactly. Normal and tangent checks allow a small packing error.
+
+For a walk or rush before the first burst see the [approach range](approach.md).

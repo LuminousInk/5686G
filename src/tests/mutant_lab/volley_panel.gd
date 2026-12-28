@@ -12,6 +12,7 @@ var armed := false
 var aiming := false
 var shots := 0
 var hits_taken := 0
+var choose_motion := false
 
 
 func _top(extent: Vector2, portrait: bool) -> void:
@@ -74,9 +75,13 @@ func _draw() -> void:
 	else:
 		_selector(Vector2((extent.x - 400) * 0.5, bottom), 400)
 		_sidestep(Vector2(22, bottom), 258)
+	var at := Vector2(extent.x - 266, bottom)
+	_plate(Rect2(at, Vector2(244, 78)), BASE)
+	if choose_motion and hp > 0:
+		_key("patrol", "Walk", at + Vector2(9, 9), 110)
+		_key("rush", "Rush", at + Vector2(125, 9), 110, true)
+		return
 	var action := "Restart" if hp <= 0 else ("Volley" if selected < 0 else "Fire")
 	if hp > 0 and not armed:
 		action = "In progress"
-	var at := Vector2(extent.x - 266, bottom)
-	_plate(Rect2(at, Vector2(244, 78)), BASE)
 	_key("fire", action, at + Vector2(9, 9), 226, armed or hp <= 0)

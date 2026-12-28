@@ -9,9 +9,9 @@ const KEYS := {
 	KEY_SPACE: "fire", KEY_R: "reset", KEY_H: "panel", KEY_P: "pause",
 }
 var team := Volley.new()
-var panel := PanelUI.new()
+var panel: PanelUI
 var view := View.new()
-var anchor := Node3D.new()
+var anchor: Node3D
 var selected := -1
 var eye := false
 var available := false
@@ -21,6 +21,9 @@ var shift := 0.0
 
 
 func _ready() -> void:
+	# A preview may be instantiated and released without entering a tree.
+	panel = PanelUI.new()
+	anchor = Node3D.new()
 	var overlay := CanvasLayer.new()
 	add_child(overlay)
 	overlay.add_child(panel)
