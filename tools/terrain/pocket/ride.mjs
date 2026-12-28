@@ -130,7 +130,8 @@ export class Ride{
     this.input=[steer,gas,rise,brake,boost]
     const p=this.position
     if(steer||gas||rise||brake||px||py||cmd==='mode'||cmd==='reset'||cmd?.startsWith('jump:'))this.tour.active=false
-    if(cmd==='tour'||cmd?.startsWith('tour:'))this.tour.play(this,cmd==='tour'?this.area:cmd.slice(5))
+    if(cmd?.startsWith('visit:'))this.tour.play(this,cmd.slice(6),true)
+    else if(cmd==='tour'||cmd?.startsWith('tour:'))this.tour.play(this,cmd==='tour'?this.area:cmd.slice(5))
     else if(cmd==='mode'&&!this.flying){
       this.flying=true
       p.copy(this.camera.position)

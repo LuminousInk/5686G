@@ -5,6 +5,7 @@ extends RefCounted
 const TRAVEL := 4.
 const PAUSE := .6
 var shots: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://ui/location_shots.json"))
+var visits: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://ui/pilgrimage.json"))
 var sequence := PackedStringArray()
 var marks := PackedVector3Array()
 var active := false
@@ -14,17 +15,25 @@ var settling := false
 var wait := 0.
 
 
-func play(view,start: String) -> void:
-	if active:
+func play(view,start: String,local := false) -> void:
+	if active and not local:
 		active = false
 		return
 	sequence.clear()
-	var stops := shots.keys()
-	var first := maxi(stops.find(start),0)
-	for i in stops.size():
-		var key: String = stops[(first+i)%stops.size()]
-		if view.atlas.has(key):
-			sequence.append(key)
+	if local and shots.has(start) and view.atlas.has(start):
+		# End in the air above the entrance so either flight or driving
+		# takes over at the chosen site. These angles share one map stop.
+		for key: String in visits:
+			if visits[key].stop==start:
+				sequence.append(key)
+		sequence.append(start)
+	else:
+		var stops := shots.keys()
+		var first := maxi(stops.find(start),0)
+		for i in stops.size():
+			var key: String = stops[(first+i)%stops.size()]
+			if view.atlas.has(key):
+				sequence.append(key)
 	if sequence.is_empty():
 		return
 	active = true
@@ -35,7 +44,7 @@ func play(view,start: String) -> void:
 
 func cut(view) -> void:
 	var key := sequence[index]
-	var shot: Dictionary = shots[key]
+	var shot: Dictionary = shots[key] if shots.has(key) else visits[key]
 	marks.clear()
 	for v: Array in shot.marks:
 		marks.append(Vector3(v[0],v[1],v[2]))
@@ -45,7 +54,7 @@ func cut(view) -> void:
 	view.eye.fov = shot.fov
 	frame(view.eye,0.)
 	view.stream(view.eye.position,true)
-	view.area = key
+	view.area = shot.get("stop",key)
 	view.arrival = Vector2(view.eye.position.x,view.eye.position.z)
 
 
@@ -80,7 +89,7 @@ func advance(view,dt: float) -> bool:
 		# Let the live streamer draw the new district before the dolly begins.
 		var sectors = view.world.sectors
 		wait += dt
-		var id: String = sequence[index]
+		var id: String = view.area
 		if view.stops.posts.has(id):
 			id = "capitol"
 		if wait<10. and (sectors.jobs.has(id) or sectors.building.has(id)):

@@ -69,7 +69,9 @@ func prepare(session) -> void:
 	for flag: String in OS.get_cmdline_user_args():
 		if flag.begins_with("--stop="):
 			requested = flag.trim_prefix("--stop=")
-	if "--tour" in OS.get_cmdline_user_args():
+	if "--visit" in OS.get_cmdline_user_args():
+		tour.play(self,requested if requested else "mission",true)
+	elif "--tour" in OS.get_cmdline_user_args():
 		tour.play(self,requested if requested else "sunset")
 	elif atlas.has(requested):
 		if "--fly" in OS.get_cmdline_user_args():
@@ -148,7 +150,9 @@ func navigate() -> void:
 		return
 	if not axes.is_zero_approx() or not tilt.is_zero_approx() or not is_zero_approx(rise) or brake:
 		tour.active = false
-	if action=="tour" or action.begins_with("tour:"):
+	if action.begins_with("visit:"):
+		tour.play(self,action.trim_prefix("visit:"),true)
+	elif action=="tour" or action.begins_with("tour:"):
 		tour.play(self,area if action=="tour" else action.trim_prefix("tour:"))
 	elif action=="sound":
 		AudioServer.set_bus_mute(0,not AudioServer.is_bus_mute(0))

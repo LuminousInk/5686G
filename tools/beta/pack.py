@@ -36,6 +36,7 @@ if args.models:
 dest = root/(name+".zip")
 with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED,compresslevel=5) as archive:
     for title,flags in [("Free Roam","--range-debug"),
+                        ("Mission Courtyard","--range-debug --visit --stop=mission"),
                         ("Guided Tour","--range-debug --tour --stop=capitol")]:
         if args.target=="Windows":
             archive.writestr(name+"/"+title+".cmd",
@@ -49,6 +50,9 @@ with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED,compresslevel=5) as archive
         archive.write(f,name+"/"+f.name)
     for sheet in ["texas-corridor.png","local-model-map.png","factions.png"]:
         archive.write(here.parents[1]/"docs"/sheet,name+"/Maps/"+sheet,compress_type=zipfile.ZIP_STORED)
+    courtyard = root/"Mission-Courtyard-Map.png"
+    if courtyard.is_file():
+        archive.write(courtyard,name+"/Maps/"+courtyard.name,compress_type=zipfile.ZIP_STORED)
     if args.models:
         for file in contents:
             if file.endswith(".pck"):

@@ -19,6 +19,15 @@ FREE ROAM
     brakes or slows flight. P parks, M toggles sound and Home returns to
     Sunset Service. Page Up and Page Down cycle through destinations.
 
+MISSION COURTYARD
+    Run Mission Courtyard to pass under the bell, see the well and dining
+    table, follow the covered walk and enter the infirmary. The last shot
+    leaves you in free flight over the court. Press F to drive in from
+    the south road. Drag or move to take over the camera at any time.
+
+    To visit the stranded convoy at Gruene Hall, append
+    -- --range-debug --visit --stop=gruene to the executable command.
+
 GUIDED TOUR
     Run Guided Tour to begin at the Capitol. The camera visits 29 locations
     and returns control to you in flight. Drag, move or press T to take over

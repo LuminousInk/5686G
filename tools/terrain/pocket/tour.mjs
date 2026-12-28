@@ -1,5 +1,7 @@
 import shots from '../../../src/ui/location_shots.json' with {type:'json'}
 
+import visits from '../../../src/ui/pilgrimage.json' with {type:'json'}
+
 // Same four-second quadratic dolly and aim curves as the 720p reference clips.
 // Prep the end frame before yielding control to the player at the final stop.
 function sample(rows,start,i,t){
@@ -14,14 +16,16 @@ export class Tour{
     this.active=false
   }
 
-  play(view,id){
-    if(this.active||!this.order.length){
+  play(view,id,local=false){
+    if((this.active&&!local)||!this.order.length){
       this.active=false
       return
     }
     this.active=true
-    this.index=Math.max(0,this.order.indexOf(id))
-    this.left=this.order.length
+    const stay=local&&this.order.includes(id)
+    this.sequence=stay?[...Object.keys(visits).filter(k=>visits[k].stop===id),id]:this.order
+    this.index=stay?0:Math.max(0,this.order.indexOf(id))
+    this.left=this.sequence.length
     view.flying=true
     view.speed=view.orbit=view.hold=0
     view.airMotion.set(0,0,0)
@@ -36,15 +40,16 @@ export class Tour{
         this.active=false
         return
       }
-      this.index=(this.index+1)%this.order.length
+      this.index=(this.index+1)%this.sequence.length
       this.elapsed=-hold
     }
     this.frame(view)
   }
 
   frame(view){
-    const id=this.order[this.index]
-    const {marks:m,fov}=shots[id]
+    const key=this.sequence[this.index]
+    const shot=shots[key]||visits[key],id=shot.stop||key
+    const {marks:m,fov}=shot
     const t=Math.max(0,Math.min(1,this.elapsed/duration))
     const p=view.position
     p.set(sample(m,0,0,t),sample(m,0,1,t),sample(m,0,2,t))
