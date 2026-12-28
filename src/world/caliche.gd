@@ -97,8 +97,10 @@ func generate(tile: Vector2i) -> void:
 			var u := tile.x*PIXELS+x
 			var ax: float = u*STEP+relief.depot.x
 			var h: float = relief.ground(ax,az)
-			if abs(u*STEP)<116 and abs(z*STEP)<116:
-				h = -.27
+			var radius := maxf(absf(u*STEP),absf(z*STEP))
+			if radius<116:
+				# Keep the pit/yard underlay and feather to just below the old apron edge.
+				h = lerpf(-.27,-.035,smoothstep(72.,88.,radius))*(1.-smoothstep(88.,116.,radius))
 			image.set_pixel(x,y,Color(h,0,0))
 	region.height_map = image
 	region.height_range = Vector2(-140,350)
