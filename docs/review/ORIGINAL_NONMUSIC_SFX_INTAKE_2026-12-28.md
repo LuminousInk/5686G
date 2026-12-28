@@ -22,3 +22,10 @@ These are original independent game cues, not the Fallout game recordings. Keep 
 | robot-boot-up-1.wav | 1.328 | Robot activation |
 
 Native log SHA-256 `ed4d74ed07a071510bd87b5c2d58438621ad6f87f0895b55c87a226f51dfce86`. No music, raw assets, licensing change, or owner branch edit. Use existing game's audio presentation slots only after actual auditory balance and bounded concurrent voices are verified.
+
+## MGW recorded footsteps (02:33 Pacific)
+
+[MGW Sound Design — Footsteps Mini Sound Pack](https://mgw-sound-design.itch.io/footsteps-mini-sound-pack): normal creator $0 acquisition of 8,674,097-byte ZIP (SHA-256 `06cd65263cfc2ff3d7a1b5e8c3dad44108e56668b2c4cc5d26d0c6db86b5014c`) and separate original 83,340-byte license PDF (SHA-256 `76cbf647daa94ca0ea2cfdc9dbdea14d262b7da630bf31c38d08eb95458b9d2d`). License permits personal/commercial game incorporation, edits and royalty-free project use; no standalone redistribution or sublicensing. Author says recorded effects, no generative AI. Source archive CRC, full FFmpeg, and Godot 4.6 native decode **90/90**; actual 70 16-bit/44.1 kHz and 20 24-bit/96 kHz, all stereo even files named Mono. No playback or subjective quality claim.
+
+Five original variants each: `DirtRoad_Mono_01..05.wav` (dry dirt approximation, not authenticated caliche), `PavementTiles_Mono_01..05.wav` (pavement, not authenticated concrete), `LowMetal_Mono_01..05.wav`, `MetalSteps_01..05.wav`, `Flats_Metal_Grate_001..005.wav`. Footstep durations ~0.5–0.69 s. Evaluate actual texture/surface mapping and convert to mono/48 kHz only on private project-use derivative after auditory verification. No binaries, no production integration or music.
+Native log SHA-256 `55e5038d307f4ae8f920eb3ae362fd51e2ab60dd24ec6015bb5e0728312e75ad`.
