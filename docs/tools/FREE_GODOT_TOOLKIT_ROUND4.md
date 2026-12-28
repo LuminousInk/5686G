@@ -1,0 +1,24 @@
+# Free Godot toolkit — round 4 (27 Dec 2026)
+
+Source-only scouting and isolated compatibility tests. No runtime, project settings, production assets, or owner branches changed. **Select tools case by case; do not install the entire list.**
+
+| Tool | Status / integration opportunity |
+|---|---|
+| [Animation Library Unique-ifier 1.0](https://godotengine.org/asset-library/asset/4844), [MIT source](https://github.com/Danikakes/unique-anim-lib) | **Isolated functional pass:** exact Godot 4.6.0 headless editor, 25/25 assertions against upstream helper. Selected embedded libraries deep-copy independently; an edited nested animation key did not alter the shared original. Unselected and external libraries remained unchanged; inverse replacement restored identity. Abrupt editor shutdown emitted RID/ObjectDB warnings, so clean editor lifecycle and Undo UI are still unverified. Editor-only tool for isolated derivatives, not a runtime optimization. |
+| [Grab3D GLB catalog](https://grab3d.com/3d-models-for-godot/) | **Isolated native import pass:** provider's CC0 [Cozy Farmer](https://grab3d.com/models/characters/cozy-villager-farmer/) GLB imported on Godot 4.6.0 with 12,968 triangles, 19 bones/materials, all five animations and real skinned motion across 25 sampled poses. It is a stylized procedural technical fixture, not canonical game art. Native forward-axis is -Z; 19 surfaces remain relevant to rendering cost. Physical floor contact, animation retargeting, render/phone performance not verified. |
+| [Grab3D Auto-Rig Studio](https://grab3d.com/tools/auto-rig/) | Free browser-local claimed humanoid rigging/export; 19 bones, GLB/FBX, manual markers, no published exact donor clip provenance. Actual cloud browser reported WebGL2 unsupported. **HOLD** pending one authorized, separate unrigged test, no upload of project assets. |
+| [Gameplay Tags 1.5.2](https://godotengine.org/asset-library/asset/5685), [MIT source](https://github.com/MuhammadElanany/gameplay_tag_godot) | Typed hierarchical flags, stack counts and deterministic packed state are attractive. Exact release source access failed, no native test. Evaluate registered IDs and atomic rejection of unknown IDs, never enable generated editor changes in the owner project. **HOLD.** |
+| [VirtualScrollContainer 1.0](https://godotengine.org/asset-library/asset/5677), [MIT source](https://github.com/LevineVali/virtual_scroll_container) | Visibility-based virtualized grids useful for a large inventory/catalog; preserve touch cancellation, selection and focus. Godot 4.6 listing; native acceptance pending. |
+| [AnimationPlayer Refactor 0.1.8](https://godotengine.org/asset-library/asset/1777), [MIT source](https://github.com/poohcom1/godot-animation-player-refactor) | Editor-only track-path remapping with Undo; use on isolated derivatives only, never mutate original clips. Godot 4.6 native untested. |
+| [Interactive 3D](https://godotengine.org/asset-library/asset/5144), Apache-2.0 | Mouse-oriented prop interaction reference; mobile tap/drag/cancel compliance required. |
+| [Universal Inventory System](https://github.com/Oen44/Godot-Inventory), MIT | UI tooltip/vendor reference only; three ordered autoloads make wholesale replacement inappropriate. |
+| [GodotLab](https://godotlab.org/en/assets) | Curated directory largely overlaps existing sources. Follow actual individual source licenses, rather than importing bulk or trusting aggregator license descriptions. [GodotShaders](https://godotshaders.com/license/) varies by shader. |
+| [Official Godot 4.6 occlusion culling](https://docs.godotengine.org/en/4.6/tutorials/3d/occlusion_culling.html), [background loading](https://docs.godotengine.org/en/4.6/tutorials/io/background_loading.html) | Prefer existing engine features: benchmark actual enclosed static buildings with/without occluders on identical camera path; never infer mobile FPS from headless. Prefetch by allowlisted resource paths and discard stale results. |
+
+## Geometry sourcing
+
+[Grab3D's origin disclosure](https://grab3d.com/how-we-make-models/) distinguishes procedural Blender/script-built meshes and AI-generated high-detail assets. Do not mislabel as authenticated game originals or use generated character art as a replacement. Potential stylized prototype/background references: [warehouse](https://grab3d.com/models/buildings/warehouse/), [motel](https://grab3d.com/models/buildings/roadside-motel/), [service station](https://grab3d.com/models/buildings/gas-station-building/), [pickup](https://grab3d.com/models/vehicles/1950s-pickup-truck/), [chimney](https://grab3d.com/models/buildings/chimney-stack/). No native import proof for these five.
+
+## Next step
+
+Keep exact engine/addon pins. Prioritize independent source-preserving animation work, then one representative mobile rendering or input canary. No new binary asset files included.
