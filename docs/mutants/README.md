@@ -120,3 +120,32 @@ The witness samples three moments at two headings per clip and sweeps a central 
 Only the graphical path checks against Godot’s baked mesh. The maximum accepted vertex difference is 0.4 mm. Headless rendering has no registered render skeleton for that operation. The full scan uses the original indices and unsnapped positions. Godot’s [TriangleMesh](https://github.com/godotengine/godot/blob/4.6-stable/core/math/triangle_mesh.cpp#L136) snaps positions, which can change a grazing hit.
 
 `skin_query.gd` is a lab helper for a single visible, opaque actor with one skin, four influences per vertex and no active blend shapes. It assumes immutable mesh and bind data after setup. It sorts nearby triangles once. For each camera shot, pass `shot(body, origin, end, world)` the nearest world hit with the movement body excluded. It refreshes the current skeleton and only deforms candidate vertices. Match the armory’s collision mask and exclude the shooter as usual. The result identifies one collider with a position and normal. There is no damage multiplier or body-part routing. Batch checks using `segment()` must first call `refresh()` and keep the pose fixed. Unsupported poses cannot provide a surface hit.
+
+## Preparing a motion library
+
+The [motion manifest](../../tools/characters/mutant_motion/motion_sources.json) identifies two CC0 sources and the optional MIT decoder. It includes the original and prepared digests. Download only the required files to a separate working directory. The helper works offline and refuses to overwrite a file. It never edits a source or searches for a character.
+
+- [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app/blob/342da14956893dab0d2a4687588c2ce09f423e01/LICENSE-CC0.MD) publishes compressed [motion data](https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/human/animations/hit-chest.glb). Godot 4.6 rejects the required meshopt extension. Supply the original GLB and [meshoptimizer 1.3.0 package](https://registry.npmjs.org/meshoptimizer/-/meshoptimizer-1.3.0.tgz). The script verifies the package, decoder module and license before running the decoder with Node.js in a temporary directory. No package installation or lifecycle scripts. Tested with Node 24.
+- [Quaternius](https://quaternius.com/packs/universalanimationlibrary2.html) supplies the Universal Animation Library 2 Standard ZIP. Use the free Standard archive. The helper checks its CC0 license and reads only the specified in-place Unreal/Godot GLB. Keep the library separate from the subject.
+
+Use absolute paths outside Git. Set `MOTION_DIR` to the directory holding your original files. Use a fresh output directory for each run.
+
+```sh
+tool=tools/characters/mutant_motion
+takes="$(mktemp -d)"
+python "$tool/prepare.py" hit-chest \
+  --original "$MOTION_DIR/hit-chest.glb" \
+  --decoder "$MOTION_DIR/meshoptimizer-1.3.0.tgz" --output "$takes/hit-chest.glb"
+python "$tool/donor_audit.py" hit-chest --motion "$takes/hit-chest.glb"
+
+python "$tool/prepare.py" ual2-standard \
+  --original "$MOTION_DIR/Quaternius-UAL2-Free-Standard-CC0-43-Animations.zip" \
+  --output "$takes/ual2-standard.glb"
+python "$tool/donor_audit.py" ual2-standard --motion "$takes/ual2-standard.glb"
+```
+
+Add `--rendered` to either audit to require a graphics device. The library stays hidden. Both modes compare the native skeleton with independent glTF sampling at 120 Hz, including 24 and 30 Hz source keys. The audit checks joint positions, basis rotations and relative scales at each sample. Limits are 0.25 mm, 0.05° and 0.0001 respectively. The reader respects STEP keys and uses quaternion spherical interpolation on LINEAR rotation tracks.
+
+Two import details matter. A 60 Hz bake missed some 24 Hz key times, producing up to 6.043 mm of error on the reaction. A 120 Hz bake retained the keys. Godot also inferred looping from clip names and wrapped exact endpoint seeks to zero on several Standard takes. The audit samples nonlooping copies to compare the final authored frames. Original resources keep their playback settings.
+
+An import check establishes only that the donor motion can be read. Direction, stature, limb length, contact, timing and the target's weighted surfaces all need separate checks before an action is suitable for the lab.

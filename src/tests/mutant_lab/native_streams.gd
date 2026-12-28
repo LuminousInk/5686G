@@ -71,3 +71,42 @@ static func pose(output: FileAccess, visual: Node3D, rig: Skeleton3D, skin: Skin
 		palette[4 * bind + 3] = x.origin
 	output.store_buffer(palette.to_byte_array())
 	return output.get_error() == OK
+
+
+static func record_clips(output: FileAccess, visual: Node3D, rig: Skeleton3D,
+		skin: Skin, player: AnimationPlayer, meshes: Array[MeshInstance3D], rate: float) -> bool:
+	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	if not rest_data(output, visual, rig, skin):
+		return false
+	var names := player.get_animation_list()
+	var samples := AnimationLibrary.new()
+	if player.add_animation_library(&"LabCapture", samples) != OK:
+		return false
+	for key in names:
+		var clip := player.get_animation(key)
+		var name_bytes := key.to_utf8_buffer()
+		output.store_32(name_bytes.size())
+		output.store_buffer(name_bytes)
+		var take := key
+		# Godot wraps a loop seek at its exact endpoint to time zero.
+		# Sample a detached copy so the source retains its playback settings.
+		if clip.loop_mode != Animation.LOOP_NONE:
+			var copy := clip.duplicate() as Animation
+			copy.loop_mode = Animation.LOOP_NONE
+			var local := "clip_%d" % samples.get_animation_list().size()
+			if samples.add_animation(local, copy) != OK:
+				return false
+			take = "LabCapture/" + local
+		player.play(take, 0.0)
+		var count := ceili(clip.length * rate - 0.0001) + 1
+		output.store_32(count)
+		for frame in count:
+			player.seek(minf(frame / rate, clip.length), true)
+			for item in meshes:
+				for shape in item.get_blend_shape_count():
+					if not is_zero_approx(item.get_blend_shape_value(shape)):
+						push_error("Nonzero morph weights need a morph-aware comparison.")
+						return false
+			if not pose(output, visual, rig, skin):
+				return false
+	return output.get_error() == OK

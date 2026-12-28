@@ -35,26 +35,5 @@ func _measure(actor: Node3D, path: String) -> bool:
 	var output := FileAccess.open(path, FileAccess.WRITE)
 	if not output or not Streams.surface_data(output, cast.meshes):
 		return false
-	var player := cast.animator
-	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-	var skin := cast.meshes[0].skin
-	if not Streams.rest_data(output, actor, cast.skeleton, skin):
-		return false
-	for key in player.get_animation_list():
-		var clip := player.get_animation(key)
-		var name_bytes := key.to_utf8_buffer()
-		output.store_32(name_bytes.size())
-		output.store_buffer(name_bytes)
-		player.play(key, 0.0)
-		var count := ceili(clip.length * Cast.RATE - 0.0001) + 1
-		output.store_32(count)
-		for frame in count:
-			player.seek(minf(frame / Cast.RATE, clip.length), true)
-			for item in cast.meshes:
-				for shape in item.get_blend_shape_count():
-					if not is_zero_approx(item.get_blend_shape_value(shape)):
-						push_error("Nonzero morph weights need a morph-aware comparison.")
-						return false
-			if not Streams.pose(output, actor, cast.skeleton, skin):
-				return false
-	return output.get_error() == OK
+	return Streams.record_clips(output, actor, cast.skeleton, cast.meshes[0].skin,
+		cast.animator, cast.meshes, Cast.RATE)

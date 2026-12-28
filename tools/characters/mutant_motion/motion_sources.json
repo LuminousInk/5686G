@@ -1,0 +1,48 @@
+{
+  "meshoptimizer": {
+    "version": "1.3.0",
+    "license": "MIT",
+    "url": "https://registry.npmjs.org/meshoptimizer/-/meshoptimizer-1.3.0.tgz",
+    "sha256": "6c3e8d653702333ce392cfa377065a9e38531285b74721d7ceffea53e025252b",
+    "decoder": "package/meshopt_decoder.mjs",
+    "decoder_sha256": "10b313edaa0e322b0c1b46443f6c8b186b42139fe1eca189d50c09511d0ebedc",
+    "license_member": "package/LICENSE.md",
+    "license_sha256": "f03037ca7bad1e3eb7f4a63fa6084a8baabd5ba30d3c239a9a7f35705d873e26"
+  },
+  "collections": {
+    "mesh2motion": {
+      "creator": "Mesh2Motion",
+      "license": "CC0-1.0",
+      "license_url": "https://github.com/Mesh2Motion/mesh2motion-app/blob/342da14956893dab0d2a4687588c2ce09f423e01/LICENSE-CC0.MD",
+      "license_sha256": "52fec1c484df708c16b4c27b2bf0d7f0d3994105c57adc4b9e6f95bcfd9de65f",
+      "source": "https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/human/animations/",
+      "format": "meshopt"
+    },
+    "quaternius": {
+      "creator": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://quaternius.com/packs/universalanimationlibrary2.html",
+      "license_member": "Universal Animation Library 2[Standard]/License.txt",
+      "license_sha256": "6d01f55c6e4c49a2c9963e147e561945ae2c83958c8ca667d90a6bffdbfac061",
+      "format": "zip"
+    }
+  },
+  "entries": {
+    "hit-chest": {
+      "collection": "mesh2motion",
+      "file": "hit-chest.glb",
+      "sha256": "7051f57eeb32dd6a0f64eb9926789d5653c1d0e0427bde9340e14cc41f0457fa",
+      "decoded_sha256": "57c320f9f3f49692722f4367977368b00cf6ad503d3edc963691b8f027dcd0d5",
+      "clips": 1,
+      "action": "Hit_Chest"
+    },
+    "ual2-standard": {
+      "collection": "quaternius",
+      "file": "Quaternius-UAL2-Free-Standard-CC0-43-Animations.zip",
+      "sha256": "4008ea208a604773a2b2177d965f0f5d3195498b5bf838c3f5785d68e95f2a68",
+      "member": "Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb",
+      "decoded_sha256": "8cee20ab1bc55130092447e810e26df22dd2803eccc54f52137a7d54d7ab88a8",
+      "clips": 43
+    }
+  }
+}

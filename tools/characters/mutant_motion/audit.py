@@ -74,12 +74,12 @@ def native_rig(stream, model):
 
 
 @contextmanager
-def capture(godot, rendered):
+def capture(godot, rendered, *, witness="source_witness", inputs=()):
     with TemporaryDirectory(prefix="private-motion-") as tmp:
         folder = external(Path(tmp))
         command = [godot, "--path", "src", "--audio-driver", "Dummy", "--fixed-fps", "60"]
         command += ["--resolution", "960x540"] if rendered else ["--headless"]
-        command += ["-s", "res://tests/mutant_lab/source_witness.gd", "--", str(folder)]
+        command += ["-s", f"res://tests/mutant_lab/{witness}.gd", "--", str(folder), *inputs]
         run = subprocess.run(command, cwd=ROOT, text=True, stdout=subprocess.PIPE,
                              stderr=subprocess.STDOUT, timeout=240)
         print(run.stdout, end="", flush=True)

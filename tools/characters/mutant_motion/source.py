@@ -123,13 +123,19 @@ class GLB:
             target = channel["target"]
             field = target["path"]
             item = clip["samplers"][channel["sampler"]]
-            require(item.get("interpolation", "LINEAR") == "LINEAR", "Expected LINEAR tracks")
+            interpolation = item.get("interpolation", "LINEAR")
+            require(interpolation in ("LINEAR", "STEP"), "Expected LINEAR or STEP tracks")
             stamps = self.values(item["input"]).ravel()
             values = self.values(item["output"])
             if field == "weights":
                 require(not np.any(values), "Active morph targets require a morph-aware comparison")
                 continue
-            if len(stamps) == 1:
+            require(len(stamps) == len(values) > 0 and np.all(np.diff(stamps) > 0),
+                    "Expected one value per increasing timestamp")
+            if interpolation == "STEP":
+                indices = np.searchsorted(stamps, times, side="right") - 1
+                output = values[np.clip(indices, 0, len(stamps) - 1)]
+            elif len(stamps) == 1:
                 output = values
             elif field == "rotation":
                 track = Slerp(stamps, Rotation.from_quat(values))

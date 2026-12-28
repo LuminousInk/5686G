@@ -20,6 +20,10 @@ var binds := 0
 func _source() -> PackedByteArray:
 	var path := OS.get_environment("MUTANT_LAB_SOURCE").simplify_path()
 	var expected := OS.get_environment("MUTANT_LAB_SHA256").strip_edges().to_lower()
+	return verify_file(path, expected)
+
+
+func verify_file(path: String, expected: String) -> PackedByteArray:
 	if not PrivatePaths.external(path) or path.get_extension().to_lower() != "glb":
 		problem = "Set MUTANT_LAB_SOURCE to a verified GLB outside the checkout."
 		return []
