@@ -94,6 +94,9 @@ func paragraph(from: Vector2, text: String, width: float, fade: float, limit: fl
 	var lines := maxi(0,int((limit-from.y)/high))
 	if text.is_empty() or lines==0:
 		return from.y
+	# What does not fit is dropped by the sentence, never mid-thought.
+	while face.get_multiline_string_size(text,side,width,small).y>lines*high+1 and text.rstrip(".").rfind(". ")>0:
+		text = text.left(text.rstrip(".").rfind(". ")+1)
 	var base := from+Vector2(0,face.get_ascent(small))
 	draw_multiline_string(face,base+Vector2.ONE,text,side,width,small,lines,Color(HudArt.SHADOW,HudArt.SHADOW.a*fade))
 	draw_multiline_string(face,base,text,side,width,small,lines,Color(HudArt.INK,fade))
