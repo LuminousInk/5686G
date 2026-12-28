@@ -139,3 +139,8 @@
 - 6fd5c93. C cycles the corridor, cities and Ranger tours. The recorder, route cards and illustrated field book share their game cameras.
 - Godot 4.6 import and three-frame boot exited 0 with no script or parse errors. Reviewed GL routes and native outdoor light.
 - Shift+C cycles backward. The original tour stays first, with the existing exit allocator warning unchanged.
+
+## Texas field crew
+- 4271172. Added 44 characters, 12 courier variants and 13 supply and landmark models through an optional private pack. Replaced Ranger stand-ins at their existing desks.
+- Godot 4.6 import and boot exited 0 without parse or script errors. Inspected parcel sockets, traces of the original Watch and March clips and all six wheels per truck.
+- Without this pack, contacts still use their previous models. The motion experiment is excluded. Replaced two missing parcel meshes with shared boxes.
