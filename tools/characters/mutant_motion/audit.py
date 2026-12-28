@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
+from rig import native_rest, rest_skin
 from source import ROOT, Mesh, external, pinned_source, require, skin_points
 
 RATE = 60
@@ -19,15 +20,40 @@ def u32(stream):
     return int.from_bytes(raw, "little")
 
 
+def vector_data(stream, size, width, dtype):
+    nbytes = u32(stream)
+    require(nbytes == size * width * np.dtype(dtype).itemsize, "Native attribute size changed")
+    data = stream.read(nbytes)
+    require(len(data) == nbytes, "Truncated attribute data")
+    return np.frombuffer(data, dtype).reshape(-1, width)
+
+
+def check_vectors(stream, model, primitive):
+    """Surface vectors are packed by Godot. Preserve signs exactly and allow quantization."""
+    for key, width in (("NORMAL", 3), ("TANGENT", 4)):
+        if key not in primitive["attributes"]:
+            stream.read(u32(stream))
+            continue
+        source = model.values(primitive["attributes"][key])
+        native = vector_data(stream, len(source), width, "<f4")
+        delta = np.linalg.norm(native[:, :3] - source[:, :3], axis=1)
+        require(np.all(delta < 0.0004), f"{key} changed at import")
+        if width == 4:
+            require(np.array_equal(native[:, 3], source[:, 3]), "Tangent handedness changed")
+
+
 def native_mesh(stream, model):
+    require(stream.read(4) == b"MLW2", "Different native witness version")
     require(u32(stream) == len(model.primitives), "Surface count changed")
     arrays = []
     for primitive in model.primitives:
-        buffers = []
-        for dtype, width in [("<f4", 3), ("<f4", 2), ("<i4", 4), ("<f4", 4), ("<i4", 3)]:
-            buffers.append(np.frombuffer(stream.read(u32(stream)), dtype).reshape(-1, width))
+        count = model.gltf["accessors"][primitive["attributes"]["POSITION"]]["count"]
+        buffers = [vector_data(stream, count, width, dtype)
+                   for dtype, width in [("<f4", 3), ("<f4", 2), ("<i4", 4), ("<f4", 4)]]
         # Godot front faces wind clockwise.
-        indices = buffers.pop()[:, [0, 2, 1]]
+        triangle_count = model.gltf["accessors"][primitive["indices"]]["count"] // 3
+        indices = vector_data(stream, triangle_count, 3, "<i4")[:, [0, 2, 1]]
+        check_vectors(stream, model, primitive)
         require(np.array_equal(indices, model.values(primitive["indices"]).reshape(-1, 3)),
                 "Triangle indices changed")
         arrays.append(buffers)
@@ -38,6 +64,13 @@ def native_mesh(stream, model):
     require(np.array_equal(original.joints, mesh.joints), "Different skin palette indices")
     require(np.max(np.abs(original.weights - mesh.weights)) <= 2e-5, "Excessive weight drift")
     return mesh
+
+
+def native_rig(stream, model):
+    info = json.loads(stream.read(u32(stream)))
+    print("PRIVATE rest", json.dumps(native_rest(model, info)))
+    print("PRIVATE bind pose", json.dumps(rest_skin(model)))
+    return info
 
 
 @contextmanager
@@ -97,13 +130,14 @@ def run(godot, rendered):
     model = pinned_source()
     total = 0
     with capture(godot, rendered) as stream:
-        mesh = native_mesh(stream, model)
+        native = native_mesh(stream, model)
+        native_rig(stream, model)
         remaining = set(model.clips)
         while remaining:
             name = stream.read(u32(stream)).decode()
             require(name in remaining, "Missing or duplicate clip")
             remaining.remove(name)
-            report = compare(stream, model, mesh, name)
+            report = compare(stream, model, native, name)
             print("PRIVATE", name, json.dumps(report))
             total += report["vertex_samples"]
         require(not stream.read(1), "Unexpected extra clips")
@@ -117,5 +151,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         run(args.godot, args.rendered)
-    except (ValueError, OSError, subprocess.SubprocessError) as error:
+    except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Source check failed. {error}\n")

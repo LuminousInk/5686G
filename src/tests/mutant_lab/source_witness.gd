@@ -38,6 +38,8 @@ func _measure(actor: Node3D, path: String) -> bool:
 	var player := cast.animator
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	var skin := cast.meshes[0].skin
+	if not Streams.rest_data(output, actor, cast.skeleton, skin):
+		return false
 	for key in player.get_animation_list():
 		var clip := player.get_animation(key)
 		var name_bytes := key.to_utf8_buffer()

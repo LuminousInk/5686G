@@ -61,6 +61,7 @@ class GLB:
     def __init__(self, raw):
         magic, version, size, length, label = struct.unpack_from("<4sIII4s", raw)
         require((magic, version, size, label) == (b"glTF", 2, len(raw), b"JSON"), "Invalid GLB header")
+        self.digest = sha256(raw).hexdigest()
         self.gltf = json.loads(raw[20:20 + length])
         size, label = struct.unpack_from("<I4s", raw, 20 + length)
         self.buffer = memoryview(raw)[28 + length:]

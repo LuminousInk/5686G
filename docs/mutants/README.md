@@ -63,3 +63,27 @@ python tools/characters/mutant_motion/audit.py --rendered
 Run the material check only on a supported specular/glossiness source. It decodes the embedded PNG or JPEG data a second time, compares every base pixel and checks mip levels. It exercises the viewer’s material key twice and verifies the surface references, skeleton and camera throughout. The optional images are for human comparison. Temporal antialiasing can vary between frames.
 
 The fixed simulation rate makes captures repeatable. Use real elapsed time on the intended hardware to measure performance.
+
+## Checking a custom rig
+
+`audit.py` validates the full native bone hierarchy and global rests, including helper nodes outside the skin palette. It checks inverse binds separately, then tests each positive vertex influence and the blended rest surface against the authored mesh transform. Unweighted controls still matter for the hierarchy. The comparator also checks original normals and tangents when supplied. Godot packs these directions, so the vector tolerance is 0.0004 and tangent signs must match exactly.
+
+Use a private terminal to inspect the palette. Do not paste its output into a public review.
+
+```sh
+python tools/characters/mutant_motion/rig.py --list
+python tools/characters/mutant_motion/rig.py --roles "$MUTANT_LAB_ROLES"
+python tools/characters/mutant_motion/rig_controls.py --roles "$MUTANT_LAB_ROLES"
+```
+
+Set `MUTANT_LAB_ROLES` to the absolute path of a private JSON object. The `expected` field holds the source SHA-256. The `roles` object maps each anatomical role to the zero-based `skin` index printed by the list command. Node and native bone indices can differ from skin indices. Review left and right in the source’s +Z forward, +Y up frame before assigning roles.
+
+| Group | Roles |
+| --- | --- |
+| Torso and head | `hips`, `spine`, optional `mid_spine`, `chest`, `neck`, optional `neck_end`, `head` |
+| Each arm | `scapula`, `upperarm`, `forearm`, `hand` |
+| Each leg | `thigh`, `calf`, `foot`, `toe` |
+| Optional twists | Add `_twist1` and `_twist2` to an upperarm, forearm, thigh or calf role |
+| Optional digits | `thumb`, `index`, `mid`, `ring` or `pinky`, followed by 1, 2 and 3 |
+
+Prefix each limb, twist and digit role with `l_` or `r_`. A supplied twist or finger chain needs all its segments. Each role must be unique and descend from its anatomical parent. The validator cannot infer the correct role from a name or certify motion quality. The optional controls exercise the validator using in-memory changes after a native import. They require authored normals and tangents.
