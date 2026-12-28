@@ -136,6 +136,8 @@ func lay() -> void:
 			pad("gas","GAS",140,205,72)
 			pad("brake","BRAKE" if game.car.pace()>.8 else "REV",305,182,54)
 			pad("hand","HAND",430,170,42)
+			pad("boost","BOOST",275,330,54)
+			pad("bomb","BOMB",70,470,42)
 			if game.car.guns.armed():
 				pad("fire","FIRE",118,350,52)
 			pad("E","EXIT",70,-62,38)
@@ -220,7 +222,7 @@ func press(finger: int, at: Vector2) -> void:
 				"aim": aim = not aim if mode=="walk" else true
 				"act": click(at)
 				"swap": key(KEY_1+(game.armory.weapons.find(game.weapon)+1)%game.armory.weapons.size())
-				"gas","brake","hand": pass
+				"gas","brake","hand","boost","bomb": pass
 				_: key(OS.find_keycode_from_string(item.id))
 			if item.id=="aim" and not aim:
 				game.armory.aiming = false

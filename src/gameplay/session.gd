@@ -223,14 +223,14 @@ func consume(id: String) -> bool:
 
 func focus() -> String:
 	if car.driving:
-		return "Exit    C) Camera    Ammo %d" % bag.count("ammo")
+		return "Exit    C) Camera"
 	if player.position.distance_to(get_parent().get_node("Breach").position)<2.5:
 		return "Preview I-20 exit"
 	var body = aim(3.5)
 	if body and body.has_meta("pickup"):
 		return "Collect "+pad.items[body.get_meta("pickup")].name
 	if body == car:
-		return "Drive    T) Trunk"
+		return "Call for a tow    T) Repair" if car.wreck.offer() and car.hp==0 else "Drive    T) Trunk"
 	if body == car.bay.terminal:
 		return "Vehicle Bay"
 	if body and body.has_meta("plot"):
@@ -245,7 +245,7 @@ func focus() -> String:
 		return "Read No. 6 maintenance tag"
 	if body and body.name == &"SupplyLocker" and not looted.has("locker"):
 		return "Loot supply locker"
-	return ""
+	return "Call for a tow" if car.wreck.offer() else ""
 
 
 func interact() -> bool:
@@ -262,6 +262,8 @@ func interact() -> bool:
 		destination = data("zones/i20_corridor")
 		notify("I-20 Corridor   ·   Route surveyed")
 		return destination.has("player") and destination.has("boxes")
+	if focus().begins_with("Call for a tow"):
+		return car.wreck.call_tow()
 	if aim(3.5)==car:
 		return car.enter_vehicle()
 	if aim(3.5)==car.bay.terminal:
