@@ -194,3 +194,8 @@
 - 5d0180f. Added the Ironhide arena, Wattz works, 120 pump forecourt, open Comanche Peak towers, Waco barriers and common drive and fly stops.
 - Godot 4.6 import and boot exited 0 with all 81 stock models and no script or parse errors. Reviewed driver, crane and roof views.
 - No Muse browser session. Used in-game references. Existing allocator notice remains at shutdown.
+
+## Texas location studies and guided tour
+- 72d617b. Added 29 camera paths, local drive handoffs, portable film capture and both Guided Tour launchers. Restored the mobile circuit and multiline signs.
+- Import and three-frame boot exited 0 with all 81 models and no script or parse errors. Reviewed all 29 mobile arrivals in both modes and drove the WebAssembly car through the start line.
+- Rendered the actual game with separate briefs for Muse. Shared browser control was unavailable. Existing shutdown allocator warning remains.
