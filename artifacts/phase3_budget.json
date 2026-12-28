@@ -1,19 +1,19 @@
 {
-  "render_inputs_sha256": "ff498bd1ccff56149e2e41381fef9db31f586c51fe4148674f0a0d391ba0514f",
+  "render_inputs_sha256": "341ce9752d96e423c7d7e1a8057a949a5a02d44cfa94dbe7f179ec18292a2ab0",
   "png_sha256": {
     "01_roundhouse_skylight_godrays_gi_off.png": "0352ec584a6ea7122b4a560f7d7da676c288c57b167c45db495954eb5de029b1",
-    "01_roundhouse_skylight_godrays_gi_on.png": "448c5928cbfccad2b2c706333a44dee5c172e8b83b6ed7796067cefccef0fb9e",
+    "01_roundhouse_skylight_godrays_gi_on.png": "76c7b59d9963a46e9ecb496fde3485a205f9c070d42e59d15d6a93db4e9254f9",
     "02_roundhouse_doorway_exposure_gi_off.png": "a728c798f6e1f673d5f592bf9bd30bb4b1a247c7dd6b063e62ce3a401e8e9ded",
-    "02_roundhouse_doorway_exposure_gi_on.png": "f099f1bb705ee3b0ebdd1511a06444ee62b7110353214e3cad57249394d95866",
-    "03_turntable_puddle_ssr_gi_off.png": "1f0cbd99f93c5899b867ecf3db7a924bdafd86dc91508c5328e6024fe604f5c7",
+    "02_roundhouse_doorway_exposure_gi_on.png": "98dd61ceb20d24c559ab1adb15649934729aca95a8eda0a26ff4c9c1420647ab",
+    "03_turntable_puddle_ssr_gi_off.png": "e50f14181bbd7269ef5dbf3c2ff2b9cf6fcada8dec9755da28ec9f79ed75c1ee",
     "03_turntable_puddle_ssr_gi_on.png": "4d1b8ed2ea075e34f0b8ee25f4f0c7f417d504a3a2c6fbfe1377a42c8c40399e",
     "04_shed9_west_yard_gi_off.png": "ad14604cbd2ae89f3c7323aacd257a7de1ff34a85f36332b6198d9d2e176c21a",
     "04_shed9_west_yard_gi_on.png": "1658ed4766717957281870b266aead5d083bcf3fdabba87a5e2ae0427ef3f6bf",
-    "defense_map.png": "65da9ae27e663f6348061d114f46bbdd36e77f97f10512daeb7b4df0775dab32",
-    "gi_comparison_sheet.png": "d10d9694c027971cc3277807661fd4fb47e6b7c656cd4538a50c9a761af234f1",
-    "i35_drive.png": "23d60a30649ce2e4a0fd9444f93c8d6fda381ebed3b49327adac90cef9b13a55",
-    "power_bay.png": "b869c561b79c167ba63a5a3e05d43b3e43d2c32fd8b96a80f78f0a1ac19d4ac0",
-    "yard_overview.png": "d226b90c8cf40da7052c4404c61789a4202d6597e7c52a2d60d38988a0efc146"
+    "defense_map.png": "5b60ce0a71c261d293b84342206488bba07e9346b4be107c7cd1e1def9fad6bb",
+    "gi_comparison_sheet.png": "a33f9e85a8cb67982cdb07a0c84ad1a09763e99153cf70b1eca0ecca688a0fcf",
+    "i35_drive.png": "41556aa0d00962d7f263faa20ca9bf03611f13f98256f6271fb0c30e12f2bd88",
+    "power_bay.png": "a63b9fd78f7914e396d9b764a5801b230328a344a7ee988b776ce5aceb149f19",
+    "yard_overview.png": "f62d65ab38dc6989d663d1261ba6158bcb33382e138ff2366d58b5edbc094911"
   },
   "proxy_chest_mean_rgb_8bit": {
     "off": [
@@ -39,17 +39,17 @@
     "visible_triangles": 4500000
   },
   "observed_or_upper_bound": {
-    "estimated_vram_bytes": 2342791691,
+    "estimated_vram_bytes": 2342001419,
     "draw_calls": 1487,
     "visible_triangles": 1343461
   },
-  "estimated_vram_gb": 2.343,
+  "estimated_vram_gb": 2.342,
   "estimation": "Larger of peak reported allocation and asset/render buffer model plus driver reserve. Triangle upper bound uses larger of full mesh count and peak submitted primitives including extra passes.",
   "modeled_bytes": {
     "pbr_and_signs": 23767722,
     "lightmaps_and_probes": 128198316,
     "train_uncompressed_with_mips": 83886080,
-    "mesh_vertices_indices_and_shadow_meshes": 238841568,
+    "mesh_vertices_indices_and_shadow_meshes": 238051296,
     "forward_plus_attachments_ssr_ao_history": 206438400,
     "shadow_maps": 83886080,
     "four_sdfgi_cascades": 536870912,
@@ -62,7 +62,7 @@
   },
   "driver_reserve_bytes": 536870912,
   "peak_reported_bytes": 1357986384,
-  "full_mesh_triangles": 710838,
+  "full_mesh_triangles": 708486,
   "mean_absolute_rgb_delta_8bit": {
     "01_roundhouse_skylight_godrays": 2.238,
     "02_roundhouse_doorway_exposure": 2.911,
@@ -71,7 +71,7 @@
   },
   "overview": {
     "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-    "draw_calls": 728,
+    "draw_calls": 748,
     "primitives": 627863,
     "scene": {
       "surfaces": 372,
@@ -184,7 +184,7 @@
   "extras": {
     "power_bay": {
       "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-      "draw_calls": 1069,
+      "draw_calls": 1049,
       "primitives": 881614,
       "scene": {
         "surfaces": 337,
@@ -198,10 +198,10 @@
       "draw_calls": 480,
       "primitives": 1141404,
       "scene": {
-        "surfaces": 485,
-        "triangles": 710838
+        "surfaces": 472,
+        "triangles": 708486
       },
-      "video_bytes": 1217762416,
+      "video_bytes": 1217731440,
       "white_fraction": 0.0
     }
   },
