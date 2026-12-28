@@ -80,10 +80,10 @@ func attach(garment: Fitting, path: String, pin: String, assets: Assets = null) 
 	return true
 
 
-func _field(row: Dictionary, center: Vector3, clock: float, distance: float) -> void:
+func _field(row: Dictionary, center: Vector3, clock: float, distance: float, strength: float) -> void:
 	var t: float = clock + row.phase
 	var flick := 1.0 + 0.081 * sin(t * 7.37) + 0.084 * sin(t * 11.19) + 0.032 * sin(t * 23.0)
-	var h: float = row.height * flick
+	var h: float = row.height * flick * lerpf(0.35, 1.0, strength)
 	var radius: float = row.radius
 	if row.has("volume"):
 		var steps := 17 if distance < 6.0 else 9
@@ -98,13 +98,13 @@ func _field(row: Dictionary, center: Vector3, clock: float, distance: float) -> 
 		mat.set_shader_parameter("clock", clock)
 		mat.set_shader_parameter("drift", Vector2(0.074 * sin(t * 1.43), -0.132))
 		mat.set_shader_parameter("samples", steps)
-		mat.set_shader_parameter("opacity", 1.0 - smoothstep(14.0, CULL, distance))
+		mat.set_shader_parameter("opacity", strength * (1.0 - smoothstep(14.0, CULL, distance)))
 	var light: OmniLight3D = row.light
 	light.visible = quality == Quality.FULL and distance < 7.0
 	if light.visible:
 		var energy := 0.13 if row.kind == "cinders" else 0.57
 		light.position = center + Vector3.UP * h * 0.19
-		light.light_energy = energy * flick * flick * (1.0 - smoothstep(5.0, 7.0, distance))
+		light.light_energy = strength * energy * flick * flick * (1.0 - smoothstep(5.0, 7.0, distance))
 
 
 func _embers(row: Dictionary, p: Vector3, clock: float, start: int, visibility: float) -> int:
@@ -126,28 +126,28 @@ func _embers(row: Dictionary, p: Vector3, clock: float, start: int, visibility: 
 	return start + count
 
 
-func sample(clock: float, distance: float) -> bool:
+func sample(clock: float, distance: float, strength := 1.0) -> bool:
 	if not fit or not is_instance_valid(holder):
 		return false
 	if not fit.ready or not is_instance_valid(fit.garment.item) or not is_instance_valid(fit.pair.rig):
 		holder.hide()
 		return false
-	if not is_finite(clock) or not is_finite(distance) or distance < 0.0:
+	if not is_finite(clock) or not is_finite(distance) or distance < 0.0 or not (strength >= 0.0 and strength <= 1.0):
 		holder.hide()
 		return false
-	holder.visible = fit.dressed and fit.garment.item.visible and quality != Quality.OFF and distance < CULL
+	holder.visible = fit.dressed and fit.garment.item.visible and quality != Quality.OFF and distance < CULL and strength > 0.0
 	if not holder.visible:
 		return true
 	var skeleton := fit.pair.rig
 	var frame := holder.global_transform.affine_inverse() * skeleton.global_transform
-	var visible := 1.0 - smoothstep(6.0, 8.0, distance)
+	var visible := strength * (1.0 - smoothstep(6.0, 8.0, distance))
 	var count := 0
 	for jet in jets:
 		var center: Vector3 = frame * skeleton.get_bone_global_pose(jet.joint) * jet.socket
 		if not center.is_finite():
 			holder.hide()
 			return false
-		_field(jet, center, clock, distance)
+		_field(jet, center, clock, distance, strength)
 		count = _embers(jet, center, clock, count, visible)
 	if sparks:
 		sparks.visible = count > 0

@@ -18,6 +18,7 @@ const MAX_TWIST := 0.003
 var wearer: Wearer
 var stance := Take.new()
 var stance_pin := ""
+var loadout_pin := ""
 var reload_take: Take
 var meter: Meter
 var rotor: Rotor
@@ -164,6 +165,7 @@ func attach(actor: Wearer, path: String, pin: String, stock: Source = null) -> b
 		return false
 	ready = true
 	wearer.holding = true
+	loadout_pin = pin
 	carrier.show()
 	return true
 
@@ -251,6 +253,7 @@ func detach() -> void:
 	wearer = null
 	stance = Take.new()
 	stance_pin = ""
+	loadout_pin = ""
 	carrier = null
 	item = null
 	support = null

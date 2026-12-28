@@ -101,3 +101,5 @@ python tools/characters/mutant_motion/donor_audit.py death-d --motion "$DECODED_
 ```
 
 A fall starts at the equipped hold and ends on the ground. It cannot use the returning flinch or stagger seam. Verify actual skinning, heel roll, body and outfit contact, the rear clearance of the lane and where the prop comes to rest. Watching the side view is important. A raised gun can clear every surface and still look weightless. The session callback is the authority for stopping fire even during presentation. Never loop this motion or allow it to trigger a second reward.
+
+See the [equipped fall review](fall.md) for the fitting command, release data and native witness.
