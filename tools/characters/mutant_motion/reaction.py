@@ -10,6 +10,7 @@ from kinematics import PoseBasis
 from prepare import ENTRIES
 from rig import LEG, SIDES
 from source import require
+from transfer import clear_arm, human_nodes, source_times
 
 KEY = "hit-chest"
 NAME = ENTRIES[KEY]["action"]
@@ -22,25 +23,6 @@ class Take:
     poses: dict
     source_times: np.ndarray
     key_ticks: np.ndarray
-
-
-def m2m_nodes(donor):
-    names = {"hips": "pelvis", "spine": "spine_01", "mid_spine": "spine_02",
-             "chest": "spine_03", "neck": "neck_01", "head": "head"}
-    for side in SIDES:
-        for role, name in {"scapula": "clavicle", "upperarm": "upperarm", "forearm": "lowerarm",
-                           "hand": "hand", "thigh": "thigh", "calf": "calf",
-                           "foot": "foot", "toe": "ball"}.items():
-            names[side + "_" + role] = name + "_" + side
-    require(all(donor.names.count(name) == 1 for name in names.values()), "Ambiguous donor joint")
-    nodes = {role: donor.names.index(name) for role, name in names.items()}
-    require(set(nodes.values()) <= set(donor.joints), "Motion refers to non-joint nodes")
-    return nodes
-
-
-def source_times(donor, name):
-    stamps = [donor.values(s["input"]).ravel() for s in donor.clips[name]["samplers"]]
-    return np.unique(np.concatenate(stamps)).astype(float)
 
 
 def smooth(keys, values, times):
@@ -66,19 +48,14 @@ def solve(calibration, donor):
     keys = np.r_[0, key_ticks] / RATE
     clock = np.arange(key_ticks[-1] + 1) / RATE
     motion = donor.sample(NAME, stamps)
-    source = PoseBasis(donor, m2m_nodes(donor), {k: row[-1:] for k, row in motion.items()})
+    source = PoseBasis(donor, human_nodes(donor), {k: row[-1:] for k, row in motion.items()})
     require(set(source.nodes) <= set(target.nodes), "This motion requires a middle spine control")
     result = target.fresh(len(clock))
     for role in source.nodes:
         if role.split("_")[-1] in LEG:
             continue
         gesture = source.local_delta(role, motion)
-        if role.endswith("_upperarm"):
-            # Symmetric outward adjustment in +Z model space. Smooth near zero.
-            epsilon = np.radians(0.8)
-            angle = np.hypot(gesture.magnitude(), epsilon) - epsilon
-            lateral = calibration.clearance * (1 if role.startswith("l_") else -1)
-            gesture = Rotation.from_rotvec(np.outer(angle, [0, 0, lateral])) * gesture
+        gesture = clear_arm(gesture, role, calibration.clearance)
         delta = Rotation.from_rotvec(smooth(keys, gesture.as_rotvec(), clock))
         target.apply_delta(result, role, delta)
     hips = donor.globals(motion)[:, source.nodes["hips"], :3, 3]

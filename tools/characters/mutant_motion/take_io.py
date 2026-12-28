@@ -20,7 +20,9 @@ def varying_rotations(target, poses):
             yield index, values
 
 
-def encode(calibration, donor, take):
+def encode(calibration, motion_digest, take):
+    require(len(motion_digest) == 64 and len(bytes.fromhex(motion_digest)) == 32,
+            "Invalid motion digest")
     target = calibration.target
     count = len(take.clock)
     require(1 < count <= 10 * RATE + 1 and
@@ -44,7 +46,7 @@ def encode(calibration, donor, take):
     require(rotations, "Empty rotation set")
     payload = {
         "format": FORMAT, "action": take.action, "rate": RATE,
-        "source": target.model.digest, "calibration": calibration.digest, "motion": donor.digest,
+        "source": target.model.digest, "calibration": calibration.digest, "motion": motion_digest,
         "reference": calibration.clip, "tick": calibration.tick,
         "pelvis": binds[hip], "translation": translation[:, hip].round(9).tolist(),
         "rotations": rotations,

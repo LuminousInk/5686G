@@ -79,13 +79,40 @@ def measure(calibration, take, data, godot, blender, rendered):
     mesh, poses, bakes = fetch(target.model, data, godot, rendered)
     region = surface(target.model, mesh, calibration.roles)
     results = compare(target, take, mesh, poses, bakes, region)
+    if take.action == "idle":
+        results["loop"] = loop_quality(mesh, poses[1:-1:SUBSTEPS])
     results["contact"] = contacts.evaluate(mesh, region, poses[1:-1], RATE * SUBSTEPS, blender)
     return results
+
+
+def loop_quality(mesh, keys):
+    """Compare each vertex's velocity jump across the seam to ordinary key intervals."""
+    require(len(keys) >= 5, "Need at least four key intervals for loop review")
+    first = previous = skin_points(mesh, keys[0])
+    outgoing = None
+    peak = 0.0
+    for key in keys[1:]:
+        current = skin_points(mesh, key)
+        velocity = (current - previous) * RATE * 1000
+        if outgoing is None:
+            outgoing = velocity
+        else:
+            peak = max(peak, float(norm(velocity - prior_velocity).max()))
+        previous = current
+        prior_velocity = velocity
+    return {"end_gap_mm": float(norm(current - first).max()),
+            "seam_velocity_change_mm_s": float(norm(outgoing - velocity).max()),
+            "interior_peak_velocity_change_mm_s": peak}
 
 
 def planted(report):
     """Strict review gates for a stationary, reversible first reaction."""
     require(max(report["entry_mm"], report["exit_mm"]) < 0.1, "Neutral endpoint mismatch")
+    if "loop" in report:
+        loop = report["loop"]
+        require(loop["end_gap_mm"] < 0.01, "Loop endpoint gap")
+        require(loop["seam_velocity_change_mm_s"] <= loop["interior_peak_velocity_change_mm_s"] + 0.5,
+                "Velocity discontinuity at wrap")
     contact = report["contact"]
     require(not contact["cross_region_ticks"], "Inspect overlapping anatomical regions")
     raw = contact["new_same_region_ticks"]

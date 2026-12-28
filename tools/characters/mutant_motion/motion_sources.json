@@ -28,6 +28,14 @@
     }
   },
   "entries": {
+    "idle-a": {
+      "collection": "mesh2motion",
+      "file": "idle-a.glb",
+      "sha256": "87b14d162867d6448bdf4f3e854e7fbd2901bcabafcc45aa06b64590c88eec15",
+      "decoded_sha256": "31e7883f2324c73b34651a1f02d6b0e896f3c17ced0b8ae62ea8a7abad77b1ab",
+      "clips": 1,
+      "action": "Idle_A"
+    },
     "hit-chest": {
       "collection": "mesh2motion",
       "file": "hit-chest.glb",

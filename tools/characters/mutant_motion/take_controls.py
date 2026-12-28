@@ -8,15 +8,17 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
 
+import idle
 from calibration import calibrate
 from kinematics import elbow, norm, orientation
 from prepare import read_motion
-from reaction import KEY, NAME, m2m_nodes, solve
+from reaction import KEY, NAME, solve
 from rig import LEG, SIDES
 from rig_controls import rejects
 from source import external, pinned_source, require
 from take_audit import planted
 from take_io import encode
+from transfer import human_nodes
 
 
 def check_keys(profile, donor, take):
@@ -26,7 +28,7 @@ def check_keys(profile, donor, take):
     original = donor.sample(NAME, take.source_times)
     reference = donor.globals(original)
     posed = target.model.globals(frames)
-    nodes = m2m_nodes(donor)
+    nodes = human_nodes(donor)
     count = 0
     for role, j in nodes.items():
         if role.split("_")[-1] in LEG:
@@ -58,7 +60,7 @@ def check_keys(profile, donor, take):
     print(f"PASS control keys | {count} segment samples, proportional hips and fixed ankles")
 
 
-def negative_controls(profile, donor, take, roles, config, result):
+def negative_controls(profile, motion_digest, take, roles, config, result):
     total = 0
     invalid = {"expected": ("", "another model"), "map_sha256": ("", "map digest"),
                "neutral_clip": ("", "reference tick"), "neutral_tick": (False, "reference tick"),
@@ -77,7 +79,7 @@ def negative_controls(profile, donor, take, roles, config, result):
             changed.poses["translation"][1, profile.target.nodes["head"]] += 1
         else:
             changed.poses["rotation"][1, 0, 0] = np.nan
-        total += rejects(label, reason, encode, profile, donor, changed)
+        total += rejects(label, reason, encode, profile, motion_digest, changed)
     for field, value, reason in [
         ("exit_mm", 2, "endpoint"), ("contact/cross_region_ticks", 1, "overlapping"),
         ("contact/new_same_region_ticks", 1, "internal"), ("contact/peak_seam_mm", 1.0, "seams"),
@@ -103,6 +105,35 @@ def negative_controls(profile, donor, take, roles, config, result):
     print(f"PASS adaptation controls | {total} expected rejections")
 
 
+def idle_controls(args, profile, receipt):
+    require(args.style and args.arms, "Supply --style and --arms for idle verification")
+    raw = external(args.style).read_bytes()
+    require(receipt["style_sha256"] == sha256(raw).hexdigest(), "Style digest changed")
+    body = read_motion(idle.BODY, external(args.motion).read_bytes())
+    arms = read_motion(idle.ARMS, external(args.arms).read_bytes())
+    take = idle.solve(profile, body, arms, raw)
+    require(receipt["layers"] == take.layers and receipt["motion"] == take.digest,
+            "Layer provenance changed")
+    a, b = (set(layer["rotation_roles"]) for layer in take.layers)
+    require(not a & b and len(a) == 6 and len(b) == 8, "Idle layers overlap or omit a role")
+    for values in take.poses.values():
+        require(np.allclose(values[0], values[-1], rtol=0, atol=1e-8), "Loop endpoints differ")
+    total = 0
+    for name, value, reason in [
+        ("calibration_sha256", "", "mismatch"), ("ticks", 0, "length"),
+        ("torso_weight", True, "weight"), ("hip_weight", -1, "weight"),
+        ("arm_weight", 1.1, "weight"),
+    ]:
+        changed = json.dumps({**json.loads(raw), name: value}).encode()
+        total += rejects(name, reason, idle.style_settings, changed, profile)
+    for name, reason in [("end_gap_mm", "gap"), ("seam_velocity_change_mm_s", "Velocity")]:
+        result = deepcopy(receipt["result"])
+        result["loop"][name] = 1e8
+        total += rejects(name, reason, planted, result)
+    print(f"PASS idle layers and closure | {total} expected rejections")
+    return take, take.digest
+
+
 def main(args):
     home = external(args.accepted)
     receipt = json.loads(external(home / "report.json").read_bytes())
@@ -111,18 +142,24 @@ def main(args):
     roles = external(args.roles).read_bytes()
     config = external(args.calibration).read_bytes()
     profile = calibrate(pinned_source(), roles, config)
-    donor = read_motion(KEY, external(args.motion).read_bytes())
-    take = solve(profile, donor)
-    require(data == encode(profile, donor, take), "The accepted take could not be reproduced")
     planted(receipt["result"])
-    check_keys(profile, donor, take)
-    negative_controls(profile, donor, take, roles, json.loads(config), receipt["result"])
+    if receipt["action"] == "idle":
+        take, digest = idle_controls(args, profile, receipt)
+    else:
+        require(receipt["action"] == "hurt" and not args.arms and not args.style, "Unsupported action")
+        donor = read_motion(KEY, external(args.motion).read_bytes())
+        take, digest = solve(profile, donor), donor.digest
+        check_keys(profile, donor, take)
+    require(data == encode(profile, digest, take), "The accepted take could not be reproduced")
+    negative_controls(profile, digest, take, roles, json.loads(config), receipt["result"])
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     for name in ("motion", "roles", "calibration", "accepted"):
         cli.add_argument("--" + name, type=Path, required=True)
+    cli.add_argument("--arms", type=Path)
+    cli.add_argument("--style", type=Path)
     try:
         main(cli.parse_args())
     except (OSError, KeyError, ValueError, TypeError, IndexError) as error:

@@ -63,3 +63,30 @@ godot --headless --path src -s res://tests/mutant_lab/review_witness.gd -- "$out
 Press **Enter** to play the take from its start. **Space** pauses and switches between the current take pose and the authored reference. You can inspect the original clip, then press Space again to return to exactly the same point in the take. **L** toggles repetition with a short hold. **P** pauses or resumes, **T** switches speed, and **← / →** step one key at 120 Hz on the take or 60 Hz on the source. Use the usual FPS range controls to move, turn the actor, compare materials or hide the display.
 
 For native screenshots, run the review witness with a display, drop `--headless` and append an existing private capture directory after the digest. The three output names must be unused. This route never writes to the checkout.
+
+## Build a continuous idle
+
+The optional idle uses the hips, spine, neck and head from Quaternius’s `Zombie_Idle_Loop` and the shoulders through wrists from Mesh2Motion’s [`Idle_A`](https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/human/animations/idle-a.glb). The two CC0 exports use different names for the head. The solver maps each explicitly and checks the entire hierarchy of both donors. The legs use the target’s calibrated neutral stance.
+
+Set `MUTANT_LAB_IDLE_STYLE` to the absolute path of a private JSON object. Use `calibration_sha256` for the SHA-256 of the calibration file and `ticks` for the duration in 120 Hz intervals. The lab accepts four to 1,200 intervals. Set `torso_weight`, `hip_weight` and `arm_weight` to positive numbers up to one. They scale torso rotation, pelvis displacement and arm rotation independently. Keep the stance and shoulder clearance under review as you adjust them.
+
+Prepare the [Standard library](README.md#preparing-a-motion-library) and use the same private paths as the reaction. Place the original CC0 idle GLB next to the original donor files.
+
+```sh
+python "$tool/prepare.py" idle-a --original "$MOTION_DIR/idle-a.glb" \
+  --decoder "$MOTION_DIR/meshoptimizer-1.3.0.tgz" --output "$takes/idle-a.glb"
+idle_out="$takes/private-idle"
+python "$tool/adapt.py" --action idle --roles "$MUTANT_LAB_ROLES" \
+  --calibration "$MUTANT_LAB_CALIBRATION" --style "$MUTANT_LAB_IDLE_STYLE" \
+  --motion "$takes/ual2-standard.glb" --arms "$takes/idle-a.glb" \
+  --output "$idle_out" --rendered
+python "$tool/take_controls.py" --roles "$MUTANT_LAB_ROLES" \
+  --calibration "$MUTANT_LAB_CALIBRATION" --style "$MUTANT_LAB_IDLE_STYLE" \
+  --motion "$takes/ual2-standard.glb" --arms "$takes/idle-a.glb" --accepted "$idle_out"
+idle_pin="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha256"])' "$idle_out/report.json")"
+godot --path src res://tests/mutant_lab/review.tscn -- "$idle_out/take.json" "$idle_pin"
+```
+
+The torso begins at its highest hip key and the arms at their first key. Each layer averages its endpoints, interpolates periodically and applies a circular Gaussian filter with a standard deviation of 42 ms in donor time. Both layers span a single cycle. The output retains the neutral start and end pose. The report records the source keys, phase, rotation assignments, input digests, filter width and settings digest.
+
+The reviewer repeats idle without a pause. Its witness captures the reference, quarter and half cycle poses. An accepted loop has a weighted endpoint gap below 0.01 mm. The largest change in vertex velocity across the seam must stay within 0.5 mm/s of the largest change between ordinary key intervals or below it. Retain the private report for both the original and the adapted clip.

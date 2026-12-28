@@ -78,7 +78,8 @@ func _controls() -> bool:
 	if lab.reviewing or not lab.frozen or lab.elapsed != lab.take.tick / lab.Cast.RATE:
 		return false
 	_key(KEY_LEFT)
-	if not is_equal_approx(lab.elapsed, (lab.take.tick - 1) / lab.Cast.RATE):
+	var previous := fposmod((lab.take.tick - 1) / lab.Cast.RATE, lab.animator.current_animation_length)
+	if not is_equal_approx(lab.elapsed, previous):
 		return false
 	_key(KEY_SPACE)
 	if not lab.reviewing or _pose() != recoil:
@@ -86,14 +87,19 @@ func _controls() -> bool:
 	_key(KEY_T)
 	_key(KEY_ENTER)
 	var length: float = lab.take.animation.length
-	lab._process(length + 0.14)
-	if lab.hold <= 0 or lab.frozen or _pose() != neutral:
-		return false
-	lab._process(lab.hold + 0.12)
+	if lab.repeat_delay() > 0:
+		lab._process(length + 0.14)
+		if lab.hold <= 0 or lab.frozen or _pose() != neutral:
+			return false
+		lab._process(lab.hold + 0.12)
+	else:
+		lab._process(length + 0.12)
+		if lab.hold > 0 or lab.frozen:
+			return false
 	if _pose() != recoil:
 		return false
 	_key(KEY_ENTER)
-	lab._process(3.0 * (length + lab.REST_SECONDS) + 0.12)
+	lab._process(3.0 * (length + lab.repeat_delay()) + 0.12)
 	if _pose() != recoil:
 		return false
 	_key(KEY_L)
@@ -111,13 +117,17 @@ func _frames(folder: String) -> bool:
 	lab.reset_view()
 	lab.player.camera.look_at(lab.body.global_position + Vector3.UP * 1.5)
 	lab.player.camera.fov = 76.0
-	for key in ["reference", "impact", "recovery"]:
+	var views := {"reference": 0.0, "impact": 0.12, "recovery": 0.33}
+	if lab.take.action == &"idle":
+		views = {"reference": 0.0, "quarter": lab.take.animation.length * 0.25,
+			"half": lab.take.animation.length * 0.5}
+	for key in views:
 		if key == "reference":
 			_key(KEY_SPACE)
 		else:
 			if not lab.reviewing:
 				_key(KEY_SPACE)
-			lab.sample(0.12 if key == "impact" else 0.33)
+			lab.sample(views[key])
 		for _i in 8:
 			await RenderingServer.frame_post_draw
 		var path := folder.path_join(key + ".png")

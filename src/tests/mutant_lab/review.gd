@@ -53,7 +53,8 @@ func sample(seconds: float) -> void:
 	if reviewing:
 		elapsed = clampf(seconds, 0.0, take.animation.length)
 		take.seek(elapsed)
-		readout.describe("Hit reaction", elapsed, take.animation.length, rate, frozen)
+		var title := "Idle" if take.action == &"idle" else "Hit reaction"
+		readout.describe(title, elapsed, take.animation.length, rate, frozen)
 	else:
 		super(seconds)
 	if not available:
@@ -74,6 +75,10 @@ func step_frame(direction: int) -> void:
 	sample(float(roundi(elapsed * Take.RATE) + direction) / Take.RATE)
 
 
+func repeat_delay() -> float:
+	return 0.0 if take.action == &"idle" else REST_SECONDS
+
+
 func _process(delta: float) -> void:
 	if not available or frozen:
 		return
@@ -87,9 +92,10 @@ func _process(delta: float) -> void:
 	hold = 0.0
 	var duration := take.animation.length / rate
 	if repeating:
-		clock = fposmod(clock, duration + REST_SECONDS)
+		var period := duration + repeat_delay()
+		clock = fposmod(clock, period)
 		if clock >= duration:
-			hold = duration + REST_SECONDS - clock
+			hold = period - clock
 	elif clock >= duration:
 		frozen = true
 	sample(clock * rate)
