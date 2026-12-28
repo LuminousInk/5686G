@@ -71,7 +71,7 @@ func focus(index: int) -> bool:
 func start(action: StringName, index := -1) -> bool:
 	if phase != &"ready" or index != opponent or index < 0 or not arcs.ready:
 		return false
-	lead = guards.tracks[index].duration() if guards.ready else 0
+	lead = guards.tracks[index].begin_return() if guards.ready else 0
 	if not super.start(action, index):
 		return false
 	# Start has primed the stride. Restore the observed idle inside this same

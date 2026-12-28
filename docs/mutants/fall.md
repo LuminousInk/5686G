@@ -56,7 +56,9 @@ godot --headless --path src --script res://tests/mutant_lab/terminal_witness.gd 
 godot --headless --path src --script res://tests/mutant_lab/fall_join_witness.gd -- "$PRIVATE_SET" "$SET_SHA256"
 ```
 
-The earlier [impact scene](impact.md) still exercises nonlethal responses. In this opt-in scene, W or **Walk** starts a patrol. Space or **Rush** starts a faster approach. The selected NPCs each warn and fire a burst. Use A and D to dodge, the arrows to select one NPC or the group, Tab to switch cameras, H to hide the panel, P to pause and R to reset. Desktop and touch share the same controls. A second press of Space requests another burst after recovery. Only living NPCs can accept orders.
+To enable [breathing and return to guard](guard.md#group-movement-and-follow-up-bursts), give the scene and terminal test the full encounter instead. Keep using the landing index for the fall, join and brake tests.
+
+The earlier [impact scene](impact.md) still exercises nonlethal responses. In this opt-in scene, W or **Walk** starts a patrol. Space or **Rush** starts a faster approach. The selected NPCs each warn and fire a burst. Use A and D to dodge, the arrows to select one NPC or the group, Tab to switch cameras, H to hide the panel, P or **Pause** to pause and R to reset. Desktop and touch share the same controls. A second press of Space requests another burst after recovery. Only living NPCs can accept orders.
 
 With the panel visible, tap or click an exposed target before the approach or after arrival. A roster with both [verified stops](stops.md) also accepts taps during travel and aiming. A double tap or right click requests a stronger response at the same damage. J and K remain motion checks without damage. **Next shooter** moves past a defeated selection. **Restart** restores the cast, clears the effects and discards the lab session's XP.
 

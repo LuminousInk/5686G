@@ -16,6 +16,8 @@ func _scale_ui(compact: bool) -> float:
 
 
 func _action_label() -> String:
+	if paused:
+		return "Resume"
 	if hp <= 0 or remaining == 0:
 		return "Restart"
 	if retired:

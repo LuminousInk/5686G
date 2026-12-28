@@ -57,18 +57,22 @@ func pose(at: float, time: float, distance: float) -> bool:
 	return gear._sample(motion, at * motion.animation.length, time, distance)
 
 
-func cycle(tick: int, time: float, distance: float) -> bool:
+func cycle(tick: int, time: float, distance: float, offset := 0) -> bool:
 	if tick < 0 or not intact():
 		return false
 	if tick == 0:
 		motion.begin()
-	var sample := (seed + tick * rate) % period
+	var sample := (seed + tick * rate - offset) % period
 	return pose(float(sample) / period, time, distance)
 
 
-func duration() -> int:
+func begin_return() -> int:
 	origin = phase
-	if origin == 0 or origin == 1:
+	return steps_to_hold()
+
+
+func steps_to_hold() -> int:
+	if phase == 0 or phase == 1:
 		return 0
 	# Give the counterturn time to read even if the muzzle barely moves.
 	return maxi(path.duration(phase), ceili(minf(phase, 1.0 - phase) * 20))

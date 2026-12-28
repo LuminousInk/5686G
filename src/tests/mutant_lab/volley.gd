@@ -152,11 +152,15 @@ func order(index := -1) -> bool:
 	return longest > 0
 
 
+func _track_player(i: int) -> void:
+	var body := guns[i].gear.wearer.body
+	body.rotation.y = rotate_toward(body.rotation.y, _target(i), TURN * STEP)
+
+
 func _advance(i: int) -> bool:
 	var gun := guns[i]
 	if gun.state == &"idle":
-		var body := gun.gear.wearer.body
-		body.rotation.y = rotate_toward(body.rotation.y, _target(i), TURN * STEP)
+		_track_player(i)
 	var trigger := pending[i] == 0
 	if not gun.advance(trigger):
 		return false

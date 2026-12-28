@@ -2,7 +2,7 @@ extends SceneTree
 ## Drive the same live targets, damage callback, depot colliders and floor
 ## checks as the opt-in scene. Never instantiate a saved world or player gun.
 
-const Line = preload("res://tests/mutant_lab/terminal_line.gd")
+const Line = preload("res://tests/mutant_lab/formation_line.gd")
 const RangeScene = preload("res://tests/mutant_lab/terminal_range.gd")
 const View = preload("res://tests/mutant_lab/lineup_view.gd")
 const Bridge = preload("res://tests/mutant_lab/pose_bridge.gd")

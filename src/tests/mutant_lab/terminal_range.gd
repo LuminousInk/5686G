@@ -2,9 +2,10 @@ extends "res://tests/mutant_lab/impact_range.gd"
 ## Only this opt-in scene drives a disposable target session from taps.
 
 const Targets = preload("res://tests/mutant_lab/terminal_line.gd")
+const Formation = preload("res://tests/mutant_lab/formation_line.gd")
 const Score = preload("res://tests/mutant_lab/terminal_panel.gd")
 const ORIGIN := View.MARK + Vector3(0, 0, 2.5)
-var live := Targets.new()
+var live: Targets = Formation.new()
 var score: Score
 var last := -1
 var until := 0
@@ -64,7 +65,9 @@ func _refresh() -> void:
 func act(command: String) -> void:
 	if not available:
 		return
-	if command == "fire" and not paused:
+	if command == "fire" and paused:
+		command = "pause"
+	if command == "fire":
 		if live.game.hp <= 0 or live.game.targets.is_empty():
 			command = "reset"
 		elif selected >= 0 and live.receivers[selected].stopped:

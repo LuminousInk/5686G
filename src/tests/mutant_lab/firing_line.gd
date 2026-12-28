@@ -102,6 +102,7 @@ func _frame() -> void:
 
 
 func _refresh() -> void:
+	panel.paused = paused
 	panel.hp = team.game.hp
 	panel.health = float(panel.hp) / team.game.progress.max_hp()
 	panel.lane = team.player.position.x / Volley.SIDES

@@ -73,7 +73,7 @@ func _transition(track: Guards.Track, base: Array[Transform3D], rest: Vector3) -
 	var gear := track.gear
 	var rig := track.motion.rig
 	var before := gear.emitter.global_position
-	var steps := track.duration()
+	var steps := track.begin_return()
 	lead = maxi(lead, steps)
 	if steps > 0:
 		if not track.return_to_hold(0.0, 0, 4.0) or before.distance_to(gear.emitter.global_position) > 0.0001:

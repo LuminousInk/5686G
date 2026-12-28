@@ -43,3 +43,22 @@ godot --headless --fixed-fps 60 --path src \
 ```
 
 This checks every measured starting phase against the complete hold pose and tests early defeat on the live station. It also checks that idle movement spends no rounds or rewards. Run the [ordinary encounter test](clash.md#native-witness) to verify both approaches, the swing and gunfire. Repeat both tests for every weapon arrangement. Use the graphical scene to inspect the face, muzzle, grip and foot placement.
+
+## Group movement and follow-up bursts
+
+For the [group rehearsal](fall.md#playable-session-rehearsal) pass the full encounter and its digest to the same scene that accepts the landing index. The group reads the landing and guard references. Its movement never starts the solo swing. Use the [solo witness](clash.md#native-witness) separately to check the swing data.
+
+```sh
+godot --path src res://tests/mutant_lab/terminal_range.tscn -- "$encounter" "$encounter_sha"
+godot --headless --fixed-fps 60 --path src \
+  -s res://tests/mutant_lab/formation_witness.gd -- "$encounter" "$encounter_sha"
+godot --headless --fixed-fps 60 --path src \
+  -s res://tests/mutant_lab/terminal_witness.gd -- "$encounter" "$encounter_sha"
+```
+
+1. Select one wearer and order a rush. Watch another wearer keep breathing. Tap that waiting wearer while the first approaches. Damage takes effect on contact. The queued reaction plays when the approach finishes.
+2. After the first shooter recovers, select everyone and press **Squad burst**. The slowest return to the hold sets the lead time. Each NPC still uses its own warning length. With clear sight and an unobstructed lane, the first rounds leave together.
+3. Try **Pause** during the warning, then **Play**. The clock and all marks should resume where they stopped. Interrupt one warning with a tap before discharge. Other NPCs keep their orders. The interrupted shooter keeps the chambered round.
+4. Reset and try a joint walk. The original offset between the front pair and outer pairs starts after the return to the hold. A terminal contact during that return leads into the equipped fall without taking the first step.
+
+The formation test needs the optional guard and a complete fitted roster. It checks the muzzle and hand transitions, queued and immediate responses, simultaneous cancellation, pause, regrouping and loss of the last idle player on the last step before a burst. The terminal test covers floor support, obstruction, counter timing, defeat, reset and cleanup. Passing a plain landing index to the terminal test or scene still selects the static hold.
