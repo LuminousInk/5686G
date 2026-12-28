@@ -16,6 +16,8 @@ const STREET := 4
 var posts: Array[Vector3] = []
 var street: Array[OmniLight3D] = []
 var beat := 0.0
+# A lantern's worth of light on whoever the player is close enough to read a face on.
+var lantern := OmniLight3D.new()
 var lit := false
 
 
@@ -69,7 +71,29 @@ func _ready() -> void:
 		var glow := ShotFx.sprite(.9,Color("ffcf8e"),1.6)
 		lamp.add_child(glow)
 		street.append(lamp)
+	lantern.light_color = Color("ffcf9a")
+	lantern.omni_range = 3.6
+	lantern.omni_attenuation = 1.3
+	lantern.light_specular = .2
+	lantern.light_energy = 0
+	lantern.light_cull_mask = 1|Visuals.BOUNCED
+	add_child(lantern)
 	set_dark(0)
+
+
+func show_face(at: Vector3, delta: float) -> void:
+	var who: Node3D = null
+	if amount>.3 and game.people:
+		for body in game.people.here.values():
+			if body.global_position.distance_to(at)<6.5 and (who==null or body.global_position.distance_to(at)<who.global_position.distance_to(at)):
+				who = body
+	lantern.light_energy = move_toward(lantern.light_energy,2.2 if who else 0.0,delta*4)
+	lantern.visible = lantern.light_energy>.01
+	if who:
+		# Held high and to one side, so a face keeps its shape.
+		var way: Vector3 = (at-who.global_position).slide(Vector3.UP).normalized()
+		var spot: Vector3 = who.global_position+way*1.1+way.cross(Vector3.UP)*.8+Vector3.UP*2.0
+		lantern.global_position = spot if lantern.light_energy<.2 else lantern.global_position.lerp(spot,1-exp(-6*delta))
 
 
 # 0 is day, 1 is the small hours. Lamps come on before the sky is fully dark.
@@ -99,6 +123,7 @@ func _process(delta: float) -> void:
 		add_child(moon)
 	elif not out and moon.is_inside_tree():
 		remove_child(moon)
+	show_face(at,delta)
 	beat -= delta
 	if beat>0:
 		return
@@ -106,10 +131,10 @@ func _process(delta: float) -> void:
 	var near := posts.duplicate()
 	near.sort_custom(func(a,b): return a.distance_squared_to(at)<b.distance_squared_to(at))
 	for i in street.size():
-		street[i].visible = amount>.4 and i<near.size() and near[i].distance_to(at)<90
+		street[i].visible = amount>.3 and i<near.size() and near[i].distance_to(at)<90
 		if street[i].visible:
 			street[i].position = near[i]
-			street[i].light_energy = 13*smoothstep(.4,.7,amount)
+			street[i].light_energy = 13*smoothstep(.25,.45,amount)
 	# Nobody drives this road at night without their lights on.
 	if game.car.driving and amount>.6 and not lit:
 		lit = true

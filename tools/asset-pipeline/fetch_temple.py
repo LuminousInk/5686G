@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch the CC0 Poly Haven models Temple and the yard are built from. Usage: fetch_temple.py OUT_DIR [yard]"""
+"""Fetch the CC0 Poly Haven models Temple and the yard are built from. Usage: fetch_temple.py OUT_DIR [yard|sets]"""
 import json,sys,urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -8,6 +8,12 @@ MODELS=["modular_urban_apartments_facade","modular_factory_facade",
  "street_lamp_01","modular_electricity_poles","concrete_road_barrier","concrete_road_barrier_02","fire_hydrant","covered_car",
  "utility_box_01","painted_wooden_bench"]
 YARD=["overhead_crane","barrel_03","old_tyre","hand_truck","small_lpg_tank","portable_generator"]
+# Things people left lying about: content/story/sets.json says where.
+SETS=["Lantern_01","vintage_suitcase","rubber_boots","metal_office_desk","WoodenChair_01","vintage_radio_transceiver","mantel_clock_01","wheelchair_01",
+ "medical_box","vintage_crutches_01","old_bed_frame","metal_tool_chest","rusted_wheel_rim_01","metal_jerrycan","barrel_stove","wooden_stool_01","dartboard",
+ "outdoor_table_chair_set_01","Television_01","boombox","rusted_spade_01","picke_dirty_01","sledgehammer_01","wooden_barrels_01","wooden_bucket_01","wooden_bowl_01",
+ "flood_lights","standing_chalkboard_01","wooden_picnic_table","SchoolDesk_01","trashbag","horse_statue_01","tea_set_01","wooden_crate_02","modular_chainlink_fence",
+ "garden_gnome","planter_box_01","plastic_monobloc_chair_01","street_rat"]
 SIZE="1k"
 
 def get(url):
@@ -29,4 +35,4 @@ def fetch(name,out):
 if __name__=="__main__":
     out=Path(sys.argv[1])
     with ThreadPoolExecutor(6) as pool:
-        for name,size in pool.map(lambda n:fetch(n,out),YARD if "yard" in sys.argv else MODELS): print(name,size//1024,"KB")
+        for name,size in pool.map(lambda n:fetch(n,out),SETS if "sets" in sys.argv else YARD if "yard" in sys.argv else MODELS): print(name,size//1024,"KB")
