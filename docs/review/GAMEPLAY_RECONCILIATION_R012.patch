@@ -1,0 +1,866 @@
+diff --git a/src/actors/humanoid.gd b/src/actors/humanoid.gd
+index e8cfcd2..3230b4c 100644
+--- a/src/actors/humanoid.gd
++++ b/src/actors/humanoid.gd
+@@ -1,6 +1,42 @@
+ extends RefCounted
+ 
+ 
++# Only fixed fallback colors are cached. Visual resources immutable after creation;
++# actor nodes, bones and physics resources are never shared.
++static var _fallback_meshes: Dictionary = {}
++static var _fallback_materials: Dictionary = {}
++const _FALLBACK_BONES := ["Hips","Spine","Chest","UpperChest","Head",
++	"LeftUpperArm","LeftLowerArm","RightUpperArm","RightLowerArm",
++	"LeftUpperLeg","LeftLowerLeg","LeftFoot","RightUpperLeg","RightLowerLeg","RightFoot"]
++
++
++static func _fallback_capsule(id: String, part: Dictionary, end: Vector3, tint: Color) -> CapsuleMesh:
++	var cached := (tint==Color("ab4229") or tint==Color("74834e")) and id in _FALLBACK_BONES
++	var cohort: Dictionary = _fallback_meshes.get(tint,{}) if cached else {}
++	var existing: Dictionary = cohort.get(id,{})
++	# Exact source rest vector/radius, no quantization.
++	if cached and not existing.is_empty() and existing.end==end and existing.radius==part.radius:
++		return existing.mesh as CapsuleMesh
++	var mesh := CapsuleMesh.new()
++	mesh.radius = part.radius
++	mesh.height = maxf(mesh.radius*2,end.length()+mesh.radius)
++	var color := tint.darkened(.25) if "Leg" in id else tint
++	var material: StandardMaterial3D
++	if cached and _fallback_materials.has(color):
++		material = _fallback_materials[color] as StandardMaterial3D
++	else:
++		material = StandardMaterial3D.new()
++		material.albedo_color = color
++		if cached:
++			_fallback_materials[color] = material
++	mesh.material = material
++	# A changed rest pose does not grow or poison the original cache.
++	if cached and existing.is_empty():
++		cohort[id] = {"end":end,"radius":part.radius,"mesh":mesh}
++		_fallback_meshes[tint] = cohort
++	return mesh
++
++
+ # The fallback shares the profile, physical joints and death path of imported rigs.
+ static func mannequin(root: Node3D, tint: Color) -> Skeleton3D:
+ 	var skeleton := Skeleton3D.new()
+@@ -22,18 +58,12 @@ static func mannequin(root: Node3D, tint: Color) -> Skeleton3D:
+ 		skeleton.add_child(attachment)
+ 		attachment.bone_name = id
+ 		var shape := MeshInstance3D.new()
+-		var mesh := CapsuleMesh.new()
+ 		var segment = parts[id].to
+ 		var end := Vector3.UP*.2
+ 		if segment is String:
+ 			var a := skeleton.get_bone_global_rest(skeleton.find_bone(id))
+ 			end = a.affine_inverse()*skeleton.get_bone_global_rest(skeleton.find_bone(segment)).origin
+-		mesh.radius = parts[id].radius
+-		mesh.height = maxf(mesh.radius*2,end.length()+mesh.radius)
+-		var material := StandardMaterial3D.new()
+-		material.albedo_color = tint.darkened(.25) if "Leg" in id else tint
+-		mesh.material = material
+-		shape.mesh = mesh
++		shape.mesh = _fallback_capsule(id,parts[id],end,tint)
+ 		shape.position = end*.5
+ 		if end.length()>.001:
+ 			shape.basis = Basis(Quaternion(Vector3.UP,end.normalized()))
+@@ -53,11 +83,24 @@ static func animate(root: Node, action: String) -> void:
+ 			return
+ 
+ 
++# Optional scenes without actual mesh geometry must not create invisible enemies.
++static func has_actor_mesh(model: Node3D) -> bool:
++	if model is MeshInstance3D and model.mesh and model.mesh.get_surface_count()>0:
++		return true
++	for instance in model.find_children("*","MeshInstance3D",true,false):
++		if instance.mesh and instance.mesh.get_surface_count()>0:
++			return true
++	return false
++
++
+ static func setup(body: CharacterBody3D, spec: Dictionary, path: String) -> void:
+ 	var visual := Visuals.pivot(body,"VisualRoot")
+ 	visual.rotation.y = PI
+ 	visual.set_meta("profile",SkeletonProfileHumanoid.new())
+ 	var model := Visuals.mount(visual,spec if path.is_empty() else {"mesh_path":path})
++	if model and not has_actor_mesh(model):
++		model.free()
++		model = null
+ 	if not model:
+ 		if spec.archetype=="bot":
+ 			var mesh := MeshInstance3D.new()
+diff --git a/src/addons/limbo_console/limbo_console.gd b/src/addons/limbo_console/limbo_console.gd
+index 6186f39..4038319 100644
+--- a/src/addons/limbo_console/limbo_console.gd
++++ b/src/addons/limbo_console/limbo_console.gd
+@@ -21,7 +21,7 @@ var enabled: bool = true:
+ 	set(value):
+ 		enabled = value
+ 		set_process_input(enabled)
+-		if not enabled and _control.visible:
++		if not enabled and _control and _control.visible:
+ 			_is_open = false
+ 			set_process(false)
+ 			_hide_console()
+@@ -68,6 +68,11 @@ func _init() -> void:
+ 	layer = 9999
+ 	process_mode = ProcessMode.PROCESS_MODE_ALWAYS
+ 
++	# Local patch: stay inert in release. No config, history, interface or commands.
++	if not OS.is_debug_build():
++		enabled = false
++		return
++
+ 	_options = ConsoleOptions.new()
+ 	ConfigMapper.load_from_config(_options)
+ 
+@@ -89,6 +94,10 @@ func _init() -> void:
+ 
+ func _ready() -> void:
+ 	set_process(false) # Note, if you do it in _init(), it won't actually stop it for some reason.
++	# Local patch: never register commands or run autoexec in release.
++	if not OS.is_debug_build():
++		set_process_input(false)
++		return
+ 	BuiltinCommands.register_commands()
+ 	if _options.greet_user:
+ 		_greet()
+@@ -101,7 +110,7 @@ func _ready() -> void:
+ 
+ 
+ func _exit_tree() -> void:
+-	if _options.persist_history:
++	if _options and _options.persist_history:
+ 		_history.trim(_options.history_lines)
+ 		_history.save()
+ 
+diff --git a/src/gameplay/audio_hooks.gd b/src/gameplay/audio_hooks.gd
+index e49e348..61a337c 100644
+--- a/src/gameplay/audio_hooks.gd
++++ b/src/gameplay/audio_hooks.gd
+@@ -24,7 +24,11 @@ func cue(id: String) -> void:
+ 	counts[id] = counts.get(id,0)+1
+ 	triggered.emit(id)
+ 	var slot: Dictionary = slots[id]
+-	if get_child_count()>=8:
++	var active_voices := 0
++	for child in get_children():
++		if child is AudioStreamPlayer or (child is AudioStreamPlayer3D and child.playing):
++			active_voices += 1
++	if active_voices>=8:
+ 		return
+ 	var player := AudioStreamPlayer.new()
+ 	player.stream = local[id]
+diff --git a/src/gameplay/field_pad.gd b/src/gameplay/field_pad.gd
+index 84e5745..c480d18 100644
+--- a/src/gameplay/field_pad.gd
++++ b/src/gameplay/field_pad.gd
+@@ -55,6 +55,17 @@ func collect(id: String) -> bool:
+ 	return true
+ 
+ 
++func loot_locker() -> bool:
++	if game.looted.has("locker"):
++		return false
++	if not game.bag.exchange({"ammo":12,"metal_scrap":8,"food":1}):
++		game.notify("Pack full · Make room for loot")
++		return false
++	game.looted["locker"] = true
++	game.notify("+12 Ammo   +8 Metal   +1 Food")
++	return true
++
++
+ func scrap_junk() -> bool:
+ 	if not game.bag.scrap(junk.map(func(id): return items[id].yields),game.progress.bonus("metal")):
+ 		return false
+diff --git a/src/gameplay/hud.gd b/src/gameplay/hud.gd
+index e980695..34c450c 100644
+--- a/src/gameplay/hud.gd
++++ b/src/gameplay/hud.gd
+@@ -33,7 +33,9 @@ func put(id: String, text: String, at: Vector2, width: float, points: float, sid
+ 	# Two facts in one notice read as two lines.
+ 	label.text = text.replace("   ·   ","\n") if id=="notice" else text
+ 	label.horizontal_alignment = side
+-	label.add_theme_font_size_override("font_size",roundi(points))
++	var font_points := roundi(points)
++	if not label.has_theme_font_size_override("font_size") or label.get_theme_font_size("font_size") != font_points:
++		label.add_theme_font_size_override("font_size",font_points)
+ 	label.position = at.round()
+ 	label.size = Vector2(width,0)
+ 
+@@ -68,6 +70,16 @@ func update_info(game) -> void:
+ 	put("notice",news,Vector2(20*unit,64*unit),380*unit,17*unit)
+ 	target(game,clear and not building,size,unit)
+ 	put("status",status(game) if clear else "",Vector2(size.x*.5-220*unit,64*unit if art.foe<0 else 116*unit),440*unit,15*unit,HORIZONTAL_ALIGNMENT_CENTER)
++	# Keep a route or assault status below an overlapping notice on narrow views.
++	# Leave the ordinary desktop layout and target readout untouched.
++	if art.foe<0 and labels.notice.visible and labels.status.visible:
++		var notice: Label = labels.notice
++		var status_label: Label = labels.status
++		var box := notice.get_rect()
++		box.size.y = maxf(box.size.y,HudArt.font().get_multiline_string_size(notice.text,HORIZONTAL_ALIGNMENT_LEFT,box.size.x,notice.get_theme_font_size("font_size")).y)
++		var status_box := status_label.get_rect()
++		if box.position.x<status_box.end.x and box.end.x>status_box.position.x:
++			status_label.position.y = ceilf(box.end.y+8*unit)
+ 	var action: String = game.yard.hint if building else game.focus()
+ 	if action and not building:
+ 		action = "[E]  "+action
+diff --git a/src/gameplay/pad_ink.gd b/src/gameplay/pad_ink.gd
+index 4958ebb..e48b03b 100644
+--- a/src/gameplay/pad_ink.gd
++++ b/src/gameplay/pad_ink.gd
+@@ -92,3 +92,37 @@ func paragraph(from: Vector2, text: String, width: float, fade: float, limit: fl
+ 	draw_multiline_string(face,base+Vector2.ONE,text,side,width,small,lines,Color(HudArt.SHADOW,HudArt.SHADOW.a*fade))
+ 	draw_multiline_string(face,base,text,side,width,small,lines,Color(HudArt.INK,fade))
+ 	return from.y+minf(face.get_multiline_string_size(text,side,width,small).y,lines*high)
++
++
++# Speech layout only: the caller owns dialogue timing, selection and source text.
++func draw_speech(words: PackedStringArray, options: PackedStringArray, selected: int, fading: bool, compact: bool) -> void:
++	var spoken := PackedStringArray()
++	for text in words.slice(1):
++		if text.strip_edges() and not (text[0].is_valid_int() and text.substr(1,2)=="  "):
++			spoken.append(text)
++	# Between the two readouts when there is room, above them otherwise.
++	var unit := maxf(1,size.y/720)
++	var between := size.x>=1240*unit
++	var wide := 640*unit if between else minf(720*unit,size.x-28)
++	var x := roundf((size.x-wide)*.5)
++	var face := HudArt.font()
++	var speech := "\n".join(spoken)
++	var heights := []
++	for option in options:
++		heights.append(face.get_multiline_string_size(option,HORIZONTAL_ALIGNMENT_LEFT,wide-34,small).y+10)
++	var total: float = face.get_multiline_string_size(speech,HORIZONTAL_ALIGNMENT_CENTER,wide,small).y+small+34+heights.reduce(func(a,b): return a+b,0.0)
++	var y := maxf(8,size.y-total-(30*unit if between else (110.0 if not compact else 86.0)))
++	for i in 24:
++		draw_rect(Rect2(0,y-60+i*4,size.x,4),Color("141612",.72*i/24.0))
++	draw_rect(Rect2(0,y+36,size.x,size.y-y-36),Color("141612",.72))
++	HudArt.write(self,Vector2(x,y+small),words[0].replace(" ","").capitalize(),small,1,wide,HORIZONTAL_ALIGNMENT_CENTER)
++	y = paragraph(Vector2(x,y+small+8),speech,wide,1,size.y,HORIZONTAL_ALIGNMENT_CENTER)+16
++	for i in options.size():
++		var strip := Rect2(x,y,wide,heights[i]-3)
++		if i==selected:
++			draw_rect(strip,Color(HudArt.INK,.16))
++			box_line(strip)
++		if not fading:
++			spots.append({"rect":strip,"row":i})
++		paragraph(strip.position+Vector2(17,3),options[i],wide-34,1,size.y)
++		y += heights[i]
+diff --git a/src/gameplay/pad_screen.gd b/src/gameplay/pad_screen.gd
+index 78dafaa..d914c35 100644
+--- a/src/gameplay/pad_screen.gd
++++ b/src/gameplay/pad_screen.gd
+@@ -12,6 +12,11 @@ var pane := 0
+ var hush := 0.0
+ var said := ""
+ var parting := 0.0
++var _talk_drawn := false
++var _talk_size := Vector2.ZERO
++var _talk_cursor := -1
++var _talk_text := ""
++var _talk_page := ""
+ 
+ 
+ func _ready() -> void:
+@@ -41,20 +46,14 @@ func current() -> String:
+ 
+ 
+ func _process(delta: float) -> void:
+-	var next := current()
+ 	# Words wait for the view to come round, ease in, and fade out after the last one.
+ 	hush = maxf(0,hush-delta)
+ 	parting = maxf(0,parting-delta)
+ 	modulate.a = 1-smoothstep(0,.24,hush) if kind=="talk" else 1.0
+-	if next!=kind:
+-		parting = .22 if kind=="talk" and next.is_empty() else 0.0
+-		cursor = 0
+-		pane = 1
+-		kind = next
+-		if kind=="talk":
+-			hush = .42
+-			modulate.a = 0
+-		queue_redraw()
++	sync_kind()
++	if kind=="talk" and parting<=0 and hush<=0:
++		if not _talk_drawn or _talk_size!=size or _talk_cursor!=cursor or _talk_text!=game.modal:
++			queue_redraw()
+ 	elif kind or parting>0 or said:
+ 		queue_redraw()
+ 	said = game.modal if kind=="talk" else (said if parting>0 else "")
+@@ -63,9 +62,32 @@ func _process(delta: float) -> void:
+ 	game.hud.art.visible = not covers()
+ 
+ 
++# Input events can arrive before the next process tick; both routes own the same transition.
++func sync_kind() -> void:
++	var next := current()
++	if next==kind:
++		if kind=="talk" and _talk_page!=game.modal:
++			_talk_page = game.modal
++			cursor = 0
++			spots.clear()
++			_talk_drawn = false
++		return
++	_talk_drawn = false
++	parting = .22 if kind=="talk" and next.is_empty() else 0.0
++	cursor = 0
++	pane = 1
++	kind = next
++	_talk_page = game.modal if kind=="talk" else ""
++	if kind=="talk":
++		hush = .42
++		modulate.a = 0
++	spots.clear()
++	queue_redraw()
++
++
+ # Gamepad and mouse become the keys each screen already understands.
+ func translate(event: InputEvent) -> InputEvent:
+-	kind = current()
++	sync_kind()
+ 	var code := 0
+ 	if event is InputEventJoypadButton and event.pressed:
+ 		code = JOY.get(event.button_index,0)
+@@ -104,6 +126,8 @@ func press(spot: Dictionary) -> int:
+ 		game.car.bay.cursor = spot.row
+ 	else:
+ 		cursor = spot.row
++	if kind=="shop" and not same:
++		game.ticket.cancel_confirmation()
+ 	return KEY_ENTER if same else KEY_NONE
+ 
+ 
+@@ -112,12 +136,15 @@ func steer(code: int) -> int:
+ 	if kind not in ["talk","shop","bench"]:
+ 		return code
+ 	var total: int = {"talk":choices().size(),"shop":game.ticket.GOODS.size(),"bench":game.armory.MODS.size()}[kind]
++	var previous := Vector2i(cursor,pane)
+ 	match code:
+ 		KEY_UP,KEY_W: cursor = posmod(cursor-1,maxi(1,total))
+ 		KEY_DOWN,KEY_S: cursor = posmod(cursor+1,maxi(1,total))
+ 		KEY_LEFT,KEY_RIGHT,KEY_A,KEY_D: pane = 1-pane
+ 		KEY_ENTER,KEY_KP_ENTER,KEY_E:
+ 			return KEY_1+(cursor*2+(0 if pane==1 else 1) if kind=="shop" else mini(cursor,maxi(0,total-1)))
++	if kind=="shop" and previous!=Vector2i(cursor,pane):
++		game.ticket.cancel_confirmation()
+ 	return code
+ 
+ 
+@@ -141,12 +168,18 @@ func choices() -> PackedStringArray:
+ 
+ func _draw() -> void:
+ 	spots.clear()
++	_talk_drawn = false
+ 	if (kind.is_empty() and parting<=0):
+ 		return
+ 	var compact := narrow()
+ 	small = (14 if compact else (roundi(21*maxf(1,size.y/720)) if size.y>=700 else 17))
+ 	if kind=="talk" or parting>0:
+ 		draw_talk()
++		if kind=="talk" and parting<=0:
++			_talk_drawn = true
++			_talk_size = size
++			_talk_cursor = cursor
++			_talk_text = game.modal
+ 		return
+ 	draw_rect(Rect2(Vector2.ZERO,size),Color("141612e0"))
+ 	for y in range(0,int(size.y),4):
+@@ -262,33 +295,4 @@ func draw_split(box: Rect2, page: Dictionary) -> void:
+ func draw_talk() -> void:
+ 	var options := choices()
+ 	var words: PackedStringArray = (said if parting>0 else game.modal).split("\n")
+-	var spoken := PackedStringArray()
+-	for text in words.slice(1):
+-		if text.strip_edges() and not (text[0].is_valid_int() and text.substr(1,2)=="  "):
+-			spoken.append(text)
+-	# Between the two readouts when there is room, above them otherwise.
+-	var unit := maxf(1,size.y/720)
+-	var between := size.x>=1240*unit
+-	var wide := 640*unit if between else minf(720*unit,size.x-28)
+-	var x := roundf((size.x-wide)*.5)
+-	var face := HudArt.font()
+-	var speech := "\n".join(spoken)
+-	var heights := []
+-	for option in options:
+-		heights.append(face.get_multiline_string_size(option,HORIZONTAL_ALIGNMENT_LEFT,wide-34,small).y+10)
+-	var total: float = face.get_multiline_string_size(speech,HORIZONTAL_ALIGNMENT_CENTER,wide,small).y+small+34+heights.reduce(func(a,b): return a+b,0.0)
+-	var y := maxf(8,size.y-total-(30*unit if between else (110.0 if not narrow() else 86.0)))
+-	for i in 24:
+-		draw_rect(Rect2(0,y-60+i*4,size.x,4),Color("141612",.72*i/24.0))
+-	draw_rect(Rect2(0,y+36,size.x,size.y-y-36),Color("141612",.72))
+-	HudArt.write(self,Vector2(x,y+small),words[0].replace(" ","").capitalize(),small,1,wide,HORIZONTAL_ALIGNMENT_CENTER)
+-	y = paragraph(Vector2(x,y+small+8),speech,wide,1,size.y,HORIZONTAL_ALIGNMENT_CENTER)+16
+-	for i in options.size():
+-		var strip := Rect2(x,y,wide,heights[i]-3)
+-		if i==cursor:
+-			draw_rect(strip,Color(HudArt.INK,.16))
+-			box_line(strip)
+-		if parting<=0:
+-			spots.append({"rect":strip,"row":i})
+-		paragraph(strip.position+Vector2(17,3),options[i],wide-34,1,size.y)
+-		y += heights[i]
++	draw_speech(words,options,cursor,not (parting<=0),narrow())
+diff --git a/src/gameplay/persistence.gd b/src/gameplay/persistence.gd
+index 291cbae..77d8de6 100644
+--- a/src/gameplay/persistence.gd
++++ b/src/gameplay/persistence.gd
+@@ -66,15 +66,15 @@ func save_game() -> bool:
+ 	return ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(temp),ProjectSettings.globalize_path(slot))==OK
+ 
+ 
++func available_slot() -> String:
++	return preload("res://gameplay/checkpoint_slot.gd").available(slot,RELIEF_SLOT,TEMPLE_SLOT,OLD_SLOT)
++
++
+ func load_game() -> bool:
+-	if slot==RELIEF_SLOT and not FileAccess.file_exists(slot):
+-		if FileAccess.file_exists(TEMPLE_SLOT):
+-			return restore(FileAccess.get_file_as_string(TEMPLE_SLOT),false,true)
+-		if FileAccess.file_exists(OLD_SLOT):
+-			return restore(FileAccess.get_file_as_string(OLD_SLOT),true)
+-	if not FileAccess.file_exists(slot):
++	var path := available_slot()
++	if path.is_empty():
+ 		return false
+-	return restore(FileAccess.get_file_as_string(slot))
++	return restore(FileAccess.get_file_as_string(path),slot==RELIEF_SLOT and path==OLD_SLOT,slot==RELIEF_SLOT and path==TEMPLE_SLOT)
+ 
+ 
+ func restore(text: String, legacy := false, temple := false) -> bool:
+diff --git a/src/gameplay/player_input.gd b/src/gameplay/player_input.gd
+index d4030df..ba018f6 100644
+--- a/src/gameplay/player_input.gd
++++ b/src/gameplay/player_input.gd
+@@ -55,6 +55,8 @@ func _unhandled_input(event: InputEvent) -> void:
+ 			match event.physical_keycode:
+ 				KEY_E: game.car.exit_vehicle()
+ 				KEY_C: game.car.toggle_camera()
++				KEY_F5: game.notify("Get out to save")
++				KEY_F9: game.notify("Get out to load")
+ 		return
+ 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT:
+ 		game.armory.aiming = event.pressed and game.armory.can_aim()
+@@ -169,6 +171,7 @@ func _physics_process(_delta: float) -> void:
+ 		return
+ 	if game.shell.opened() or game.overview.visible or game.modal or game.hp == 0 or get_node("/root/LimboConsole").is_open():
+ 		player.move(Vector2.ZERO)
++		if game.car.driving: game.car.drive(Vector2.ZERO)
+ 		return
+ 	var axis := Vector2(
+ 		int(Input.is_physical_key_pressed(KEY_D)) - int(Input.is_physical_key_pressed(KEY_A)),
+diff --git a/src/gameplay/session.gd b/src/gameplay/session.gd
+index 1e0f58b..fbf1f13 100644
+--- a/src/gameplay/session.gd
++++ b/src/gameplay/session.gd
+@@ -252,16 +252,17 @@ func interact() -> bool:
+ 	var gate = aim(3.5)
+ 	if gate and gate.get_meta("piece","")=="boxcar_gate":
+ 		return yard.toggle_gate(gate)
+-	if focus()=="Open vault":
++	var interaction := focus()
++	if interaction=="Open vault":
+ 		return saves.open_door(aim(3.5))
+-	if focus().begins_with("Salvage "):
++	if interaction.begins_with("Salvage "):
+ 		return saves.salvage(aim(3.5))
+-	if focus().begins_with("Check "):
++	if interaction.begins_with("Check "):
+ 		notify("Randy   ·   Brazos Boneyard   /   Reactor "+str(ticket.quest.stage)+"   /   Assaults held "+str(yard.defense.completed))
+ 		return true
+-	if focus().begins_with("Collect "):
++	if interaction.begins_with("Collect "):
+ 		return pad.collect(aim(3.5).get_meta("pickup"))
+-	if focus() == "Preview I-20 exit":
++	if interaction == "Preview I-20 exit":
+ 		if not progress.discovered:
+ 			progress.discovered = true
+ 			progress.gain(40)
+@@ -273,20 +274,18 @@ func interact() -> bool:
+ 	if aim(3.5)==car.bay.terminal:
+ 		car.bay.open("mounts")
+ 		return true
+-	if focus() == "Modify weapon":
++	if interaction == "Modify weapon":
+ 		armory.open()
+ 		return true
+-	if focus() == "Talk to the Dealer":
++	if interaction == "Talk to the Dealer":
+ 		return conversation.start("dealer")
+-	if focus() == "Talk to Ticket":
++	if interaction == "Talk to Ticket":
+ 		conversation.focus(get_parent().get_node("Ticket"))
+ 		return ticket.open_cue("start")
+-	if focus() == "Read No. 6 maintenance tag":
++	if interaction == "Read No. 6 maintenance tag":
+ 		return ticket.inspect_tag()
+-	if focus() == "Loot supply locker" and bag.exchange({"ammo":12,"metal_scrap":8,"food":1}):
+-		looted["locker"] = true
+-		notify("+12 Ammo   +8 Metal   +1 Food")
+-		return true
++	if interaction == "Loot supply locker":
++		return pad.loot_locker()
+ 	return false
+ 
+ 
+diff --git a/src/gameplay/ticket.gd b/src/gameplay/ticket.gd
+index dfac690..7bf2b6f 100644
+--- a/src/gameplay/ticket.gd
++++ b/src/gameplay/ticket.gd
+@@ -137,6 +137,13 @@ func show_shop(text := "") -> void:
+ 	game.modal = "TICKET / TRADE"
+ 
+ 
++# A different visible barter selection must receive its own confirmation.
++func cancel_confirmation() -> void:
++	if shopping and pending:
++		pending = 0
++		show_shop()
++
++
+ func choose(index: int) -> bool:
+ 	if game.conversation.active:
+ 		return game.conversation.choose(index)
+diff --git a/src/gameplay/visuals.gd b/src/gameplay/visuals.gd
+index 1d181b2..4da9958 100644
+--- a/src/gameplay/visuals.gd
++++ b/src/gameplay/visuals.gd
+@@ -10,9 +10,12 @@ static func mount(root: Node3D, spec: Dictionary, required: Array = []) -> Node3
+ 	var path = spec.get("mesh_path")
+ 	if not path is String or not path.begins_with("res://") or not ResourceLoader.exists(path,"PackedScene"):
+ 		return null
+-	var model := (load(path) as PackedScene).instantiate() as Node3D
+-	if not model:
++	var instance := (load(path) as PackedScene).instantiate()
++	if not instance is Node3D:
++		if instance:
++			instance.free()
+ 		return null
++	var model := instance as Node3D
+ 	for id in required:
+ 		if not model.find_child(id,true,false) is Node3D:
+ 			model.free()
+diff --git a/src/tests/defense_checks.gd b/src/tests/defense_checks.gd
+index 23b6ca0..0761c52 100644
+--- a/src/tests/defense_checks.gd
++++ b/src/tests/defense_checks.gd
+@@ -2,6 +2,19 @@ extends RefCounted
+ 
+ 
+ static func run(game, check: Callable) -> void:
++	# Actual actor spawn accepts a valid optional scene path, but empty geometry
++	# must preserve the ordinary visible actor instead of an invisible target.
++	var empty: CharacterBody3D = game.spawn_enemy("ghoul",Vector3(0,0,40),"res://tests/fixtures/empty_enemy_visual.tscn")
++	var visual := empty.get_node("VisualRoot")
++	var has_mesh := false
++	for part in visual.find_children("*","MeshInstance3D",true,false):
++		has_mesh = has_mesh or (part.mesh != null and part.mesh.get_surface_count()>0)
++	var collision := empty.get_child(0) as CollisionShape3D
++	check.call(game.targets.has(empty) and empty.get_meta("hp")==int(game.enemies.ghoul.max_hp)
++		and has_mesh and empty.has_meta("rag") and collision.shape is CapsuleShape3D,
++		"Gate 4 | empty optional enemy visual preserves ordinary fallback")
++	game.targets.erase(empty)
++	empty.queue_free()
+ 	var yard = game.yard
+ 	var wave = yard.defense
+ 	var p: FPSController = game.player
+diff --git a/src/tests/highway_drive.gd b/src/tests/highway_drive.gd
+index d8373bc..8e6049d 100644
+--- a/src/tests/highway_drive.gd
++++ b/src/tests/highway_drive.gd
+@@ -17,6 +17,38 @@ static func run(game, check: Callable) -> void:
+ 	car.drive(Vector2.ZERO)
+ 	ok = ok and car.position.x>95 and absf(car.position.z-35)<2 and car.position.y>.25
+ 	ok = ok and world.active and world.terrain is Terrain3D and world.roads[0] is RoadLane
++	# Actual highway status plus a normal two-line notice at three logical viewport sizes.
++	var window: Window = game.get_tree().root
++	var old_size := window.size
++	var old_scale := window.content_scale_size
++	var old_message: String = game.message
++	var old_ttl: int = game.ttl
++	var notice_ok: bool = car.driving and world.active
++	for dims in [Vector2i(320,568),Vector2i(390,844),Vector2i(1280,720)]:
++		window.content_scale_size = dims
++		window.size = dims
++		await game.get_tree().process_frame
++		game.notify("I-20 Corridor   ·   Route surveyed")
++		game.hud.update_info(game)
++		var notice: Label = game.hud.labels.notice
++		var route: Label = game.hud.labels.status
++		var n := notice.get_rect()
++		var r := route.get_rect()
++		notice_ok = notice_ok and game.hud.get_viewport().get_visible_rect().size==Vector2(dims) and notice.visible and route.visible and game.hud.art.foe<0 and route.text.begins_with("San Antone") and not n.intersects(r)
++		if dims.x<500:
++			notice_ok = notice_ok and r.position.y>=n.end.y+1
++		else:
++			notice_ok = notice_ok and r.position.y==n.position.y
++		game.message = ""
++		game.ttl = 0
++		game.hud.update_info(game)
++		notice_ok = notice_ok and not notice.visible and route.position.y==n.position.y
++	game.message = old_message
++	game.ttl = old_ttl
++	window.content_scale_size = old_scale
++	window.size = old_size
++	await game.get_tree().process_frame
++	check.call(notice_ok,"Highway status and notice are separate at compact and desktop sizes")
+ 	var ridge = world.chunks[world.cell].get_node_or_null("Escarpments")
+ 	ok = ok and ridge is StaticBody3D and ridge.get_child(0).mesh.get_aabb().size.x>100
+ 	ok = ok and world.chunks[world.cell].has_node("OakSavanna")
+diff --git a/src/tests/run_all.gd b/src/tests/run_all.gd
+index 4d99382..79c849f 100644
+--- a/src/tests/run_all.gd
++++ b/src/tests/run_all.gd
+@@ -242,7 +242,42 @@ func motor_pool(game) -> void:
+ 	var start: Vector3 = car.position
+ 	var metal: int = game.bag.count("metal_scrap")
+ 	var ok: bool = car.bay.transfer("wood_scrap",1) and car.install_vehicle_mod("roof_mount","heavy_mg")
+-	ok = ok and game.bag.count("metal_scrap")==metal-6 and car.enter_vehicle()
++	game.player.move(Vector2.ZERO)
++	await ticks(12)
++	game.player.move(Vector2.RIGHT,true)
++	game.player.jump()
++	ok = ok and game.player.jump_requested and game.player.sprinting and game.bag.count("metal_scrap")==metal-6 and car.enter_vehicle()
++	ok = ok and not game.player.jump_requested and game.player.direction==Vector2.ZERO and not game.player.sprinting
++	# Runtime deliberately skips its input node in headless runs. Mount the real handler for this witness only.
++	var test_controls = preload("res://gameplay/player_input.gd").new()
++	game.player.add_child(test_controls)
++	# Use the actual existing drive-input route; a HUD notice must not write or load.
++	var checkpoint: String = game.saves.slot
++	var existed := FileAccess.file_exists(checkpoint)
++	var saved_bytes := FileAccess.get_file_as_bytes(checkpoint) if existed else PackedByteArray()
++	var safe: bool = car.driving and (OS.get_environment("ROUNDHOUSE_TEST_SAVE").is_empty() or (existed and not SaveManager.decode(FileAccess.get_file_as_string(checkpoint)).is_empty()))
++	var old_message: String = game.message
++	var old_ttl: int = game.ttl
++	var old_hp: int = game.hp
++	var old_player: Transform3D = game.player.global_transform
++	var old_car: Transform3D = car.global_transform
++	for key in [KEY_F5,KEY_F9]:
++		game.notify("Drive input QA")
++		var ev := InputEventKey.new()
++		ev.physical_keycode = key
++		ev.pressed = true
++		root.push_input(ev)
++		game.hud.update_info(game)
++		var expected := "Get out to save" if key==KEY_F5 else "Get out to load"
++		safe = safe and game.message==expected and game.hud.labels.notice.text==expected and game.hud.labels.notice.visible and car.driving and game.hp==old_hp and game.player.global_transform==old_player and car.global_transform==old_car and FileAccess.file_exists(checkpoint)==existed and (not existed or FileAccess.get_file_as_bytes(checkpoint)==saved_bytes)
++		var released := InputEventKey.new()
++		released.physical_keycode = key
++		released.pressed = false
++		root.push_input(released)
++	test_controls.free()
++	game.message = old_message
++	game.ttl = old_ttl
++	check(safe,"Driving checkpoint keys give exit guidance without changing the checkpoint")
+ 	car.drive(Vector2(0,1))
+ 	await ticks(55)
+ 	car.drive(Vector2.ZERO)
+@@ -254,6 +289,7 @@ func motor_pool(game) -> void:
+ 	ok = ok and car.fire_vehicle_weapon("roof_mount") and not game.targets.has(target)
+ 	game.damage(35)
+ 	ok = ok and car.hp==125 and car.exit_vehicle() and car.repair()
++	ok = ok and not game.player.jump_requested and game.player.direction==Vector2.ZERO and not game.player.sprinting
+ 	var saved: Dictionary = car.bay.snapshot()
+ 	ok = ok and game.saves.save_game()
+ 	car.hp = 1
+diff --git a/src/ui/shell.gd b/src/ui/shell.gd
+index 55fc2f5..93fa38c 100644
+--- a/src/ui/shell.gd
++++ b/src/ui/shell.gd
+@@ -216,14 +216,15 @@ func refresh() -> void:
+ 
+ 
+ func has_save() -> bool:
+-	return FileAccess.file_exists(game.saves.slot)
++	return not game.saves.available_slot().is_empty()
+ 
+ 
+ func describe() -> String:
+-	if not has_save():
++	var path: String = game.saves.available_slot()
++	if path.is_empty():
+ 		return "No save yet"
+ 	var zone := int(Time.get_time_zone_from_system().bias)*60
+-	var stamp := Time.get_datetime_dict_from_unix_time(FileAccess.get_modified_time(game.saves.slot)+zone)
++	var stamp := Time.get_datetime_dict_from_unix_time(FileAccess.get_modified_time(path)+zone)
+ 	return "Randy   %04d-%02d-%02d  %02d:%02d" % [stamp.year,stamp.month,stamp.day,stamp.hour,stamp.minute]
+ 
+ 
+diff --git a/src/vehicles/vehicle_bay.gd b/src/vehicles/vehicle_bay.gd
+index b5bf179..79a35bc 100644
+--- a/src/vehicles/vehicle_bay.gd
++++ b/src/vehicles/vehicle_bay.gd
+@@ -63,6 +63,8 @@ func transfer(id: String, amount: int) -> bool:
+ 
+ 
+ func open(kind: String) -> void:
++	if game.hp<=0:
++		return
+ 	screen = kind
+ 	cursor = posmod(cursor,game.bag.catalog.size() if screen=="trunk" else car.mods.size())
+ 	game.modal = "VEHICLE BAY / "+screen
+@@ -73,6 +75,8 @@ func input_key(key: int) -> void:
+ 		screen = ""
+ 		game.modal = ""
+ 		return
++	if game.hp<=0:
++		return
+ 	if key==KEY_R:
+ 		car.repair()
+ 	elif key in [KEY_DOWN,KEY_UP]:
+diff --git a/src/vehicles/wasteland_vehicle.gd b/src/vehicles/wasteland_vehicle.gd
+index c464db5..9ec7572 100644
+--- a/src/vehicles/wasteland_vehicle.gd
++++ b/src/vehicles/wasteland_vehicle.gd
+@@ -97,6 +97,8 @@ func enter_vehicle() -> bool:
+ 	if driving or game.hp<=0 or game.player.position.distance_to(position)>4 or game.modal:
+ 		return false
+ 	driving = true
++	game.player.move(Vector2.ZERO)
++	game.player.jump_requested = false
+ 	sleeping = false
+ 	game.player.set_physics_process(false)
+ 	game.player.collision_layer = 0
+@@ -124,6 +126,7 @@ func exit_vehicle() -> bool:
+ 			if get_world_3d().direct_space_state.intersect_shape(query,1).is_empty():
+ 				leave(hit.position+Vector3.UP*.03)
+ 				return true
++	game.notify("No room to get out")
+ 	return false
+ 
+ 
+@@ -134,6 +137,8 @@ func leave(at: Vector3) -> void:
+ 	cameras[int(hood)].priority = 0
+ 	game.player.position = at
+ 	game.player.velocity = Vector3.ZERO
++	game.player.move(Vector2.ZERO)
++	game.player.jump_requested = false
+ 	game.player.collision_layer = 1
+ 	game.player.show()
+ 	game.player.set_physics_process(true)
+diff --git a/src/tests/fixtures/empty_enemy_visual.tscn b/src/tests/fixtures/empty_enemy_visual.tscn
+new file mode 100644
+index 0000000..7fd1d2b
+--- /dev/null
++++ b/src/tests/fixtures/empty_enemy_visual.tscn
+@@ -0,0 +1,2 @@
++[gd_scene format=3]
++[node name="EmptyEnemyVisual" type="Node3D"]
+diff --git a/src/gameplay/checkpoint_slot.gd b/src/gameplay/checkpoint_slot.gd
+new file mode 100644
+index 0000000..6def513
+--- /dev/null
++++ b/src/gameplay/checkpoint_slot.gd
+@@ -0,0 +1,14 @@
++extends RefCounted
++
++
++# Select by existence, not validity. A corrupt preferred checkpoint must not
++# silently roll the player back to an older save; custom slots never migrate.
++static func available(slot: String, relief: String, temple: String, old: String) -> String:
++	if FileAccess.file_exists(slot):
++		return slot
++	if slot==relief:
++		if FileAccess.file_exists(temple):
++			return temple
++		if FileAccess.file_exists(old):
++			return old
++	return ""
+diff --git a/src/gameplay/checkpoint_slot.gd.uid b/src/gameplay/checkpoint_slot.gd.uid
+new file mode 100644
+index 0000000..b927de2
+--- /dev/null
++++ b/src/gameplay/checkpoint_slot.gd.uid
+@@ -0,0 +1 @@
++uid://bcfa2mdsgu6kq
+diff --git a/src/beta/desk.gd b/src/beta/desk.gd
+index f5896fa..e9fa196 100644
+--- a/src/beta/desk.gd
++++ b/src/beta/desk.gd
+@@ -104,6 +104,14 @@ func _draw():
+ 			label(353,y+29,">",20,INK)
+ 	if loading:
+ 		draw_transit(stop)
++		if not returning and not cancelled:
++			draw_set_transform(Vector2.ZERO)
++			var cancel := TOUCH_GEOMETRY.cancel_geometry(self)
++			var rect: Rect2 = cancel.rect
++			draw_rect(rect,Color("1b292a"))
++			draw_rect(rect,GOLD,false,1)
++			var width := HEAVY.get_string_size(cancel.caption,HORIZONTAL_ALIGNMENT_LEFT,-1,cancel.font).x
++			label(rect.get_center().x-width*.5,rect.get_center().y+cancel.font*.34,cancel.caption,cancel.font,GOLD)
+ 		return
+ 	if running:
+ 		label(46,610,"[ ESC ]   Resume",18,GOLD if hover==-1 else MILK)
+@@ -152,13 +160,13 @@ func draw_transit(stop):
+ 	meter(320,"SECTORS     /     %d objects queued"%entries,sector_count,stage=="Preparing route")
+ 	meter(390,"CITY BLOCKS",block_count,planning)
+ 	label(524,470,"Cancelling travel" if cancelled else stage,21,MILK,NORMAL)
+-	if not returning and not cancelled:
+-		label(524,514,"[ ESC ]   Cancel travel",17,GOLD)
+ 
+ 
+ func handle(event):
+ 	if loading:
+-		if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE and not returning:
++		var escape: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE
++		var pointer: bool = (event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT) or (event is InputEventScreenTouch and event.pressed)
++		if not returning and not cancelled and (escape or (pointer and TOUCH_GEOMETRY.cancel_hit(self,event.position))):
+ 			cancelled = true
+ 			queue_redraw()
+ 		return
+diff --git a/src/beta/desk_touch_geometry.gd b/src/beta/desk_touch_geometry.gd
+index 27b4bca..78965b0 100644
+--- a/src/beta/desk_touch_geometry.gd
++++ b/src/beta/desk_touch_geometry.gd
+@@ -58,3 +58,37 @@ static func pointer_row(control:Control, viewport_point:Vector2, running:bool) -
+ 		return -10
+ 	var local:Vector2 = control.get_global_transform_with_canvas().affine_inverse()*viewport_point
+ 	return hit(frame.pixels,local*frame.scale,running)
++
++
++# One visible Cancel target and one hit region in CanvasItem-local coordinates.
++# Preserve the original desktop location; on an actual smaller supported display
++# use physical pixels to give the button room below the transit panel.
++static func cancel_layout(size: Vector2, scale: Vector2, pixels: Vector2) -> Dictionary:
++	var ratio := minf(size.x/1280,size.y/720)
++	var offset := (size-Vector2(1280,720)*ratio)*.5
++	var rect := Rect2(offset+Vector2(514,484)*ratio,Vector2(360,44)*ratio)
++	var font := maxi(1,roundi(17*ratio))
++	var caption := "[ ESC ]   Cancel travel"
++	if pixels.x>=320 and pixels.y>=270 and scale.x>0 and scale.y>0 and rect.size.y*scale.y<44:
++		var extent := Vector2(maxf(rect.size.x,160/scale.x),44/scale.y)
++		var pos := offset+Vector2(800,540)*ratio+Vector2(-extent.x*.5,4/scale.y)
++		if extent.x<=size.x and extent.y<=size.y:
++			rect = Rect2(pos.clamp(Vector2.ZERO,size-extent),extent)
++			font = maxi(font,ceili(16/scale.y))
++			caption = "Cancel travel"
++	return {"rect":rect,"font":font,"caption":caption}
++
++
++static func cancel_geometry(control: Control) -> Dictionary:
++	var frame := window_metrics(control)
++	if frame.valid:
++		return cancel_layout(control.size,frame.scale,frame.pixels)
++	# Without trusted window pixels, enlarge a genuinely small logical viewport
++	# in logical units only. Do not infer a device scale from failed metadata.
++	var small := control.size.x>=320 and control.size.y>=270 and minf(control.size.x,control.size.y)<=480
++	return cancel_layout(control.size,Vector2.ONE,control.size if small else Vector2.ZERO)
++
++
++static func cancel_hit(control: Control, viewport_point: Vector2) -> bool:
++	var local := control.get_global_transform_with_canvas().affine_inverse()*viewport_point
++	return cancel_geometry(control).rect.has_point(local)
+diff --git a/src/gameplay/armory.gd b/src/gameplay/armory.gd
+index 177e0d2..17754ca 100644
+--- a/src/gameplay/armory.gd
++++ b/src/gameplay/armory.gd
+@@ -157,6 +157,7 @@ func spread() -> float:
+ 
+ func can_aim() -> bool:
+ 	return (not get_tree().paused and game.hp > 0 and not game.modal and not active
++		and (game.shell==null or not game.shell.opened())
+ 		and game.pad.tab < 0 and game.yard.selected < 0 and not game.car.driving
+ 		and not game.car.bay.screen and not game.overview.visible and not game.corridor.atlas.visible
+ 		and not get_node("/root/LimboConsole").is_open())
