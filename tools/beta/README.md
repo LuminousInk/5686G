@@ -58,3 +58,38 @@ saved state and checks the payment and receipt. To capture the five approach
 views and journal, use the exported executable with
 `-- --beta-capture --cities` on a real Vulkan display. Images are saved next
 to the executable, so run from a writable directory.
+
+## Free roam
+
+Launch with `godot --path src -- --range-debug`, or pass `-- --range-debug`
+to a packaged desktop executable. This starts at Sunset Service without
+loading the campaign. WASD or the arrow keys drive. Drag to look around.
+Space brakes, C changes cameras, F toggles flight and R recovers on a
+road. In flight E rises, Q descends, Shift speeds up and Space slows down.
+P parks the vehicle. Home returns to the start. Page Up and Page Down cycle
+through locations. The browser also has a location picker, touch controls,
+resolution and weather settings.
+
+### Private browser export
+
+Use Godot 4.6 and its `web_dlink_nothreads_release.zip` template. Provide
+the Terrain3D 1.1.0 and LimboAI 1.7.1 Web extension archives. The three
+optional asset inputs point to directories prepared by the model cookers.
+Keep their output and the game export in private storage.
+
+```sh
+python tools/beta/web_stage.py "$OUT/project" \
+  --limbo "$LIB/limbo.zip" --terrain "$LIB/terrain.zip" \
+  --stock "$MODELS/lone_kit" --city "$MODELS/texas_ruins" --people "$MODELS/texas_people"
+godot --headless --path "$OUT/project" --import
+mkdir -p "$OUT/web"
+godot --headless --path "$OUT/project" --export-release Web "$OUT/web/lone.html"
+python tools/beta/web_bundle.py "$OUT/web" "$PRIVATE_SITE/dist/play"
+```
+
+The last command updates the existing private play page. Its launcher
+consumes `bundle.json`, verifies decompressed chunks, and starts the game
+with `--main-pack lone.pck -- --range-debug`. The browser profile uses
+WebGL 2, the main scene directly, the desktop terrain data, a smaller
+selection of vehicles and props, reduced texture sizes and distance fog.
+The production desktop export retains Forward+ and the full local pack.

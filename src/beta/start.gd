@@ -26,6 +26,13 @@ func _ready():
 	mail.add_child(mail.chime)
 	layer.add_child(mail.ledger)
 	mail.ledger.mail=mail
+	if "--range-debug" in OS.get_cmdline_user_args():
+		# Bypass the playtest desk, which takes control of travel and the camera.
+		layer.hide()
+		set_process(false)
+		set_process_input(false)
+		get_tree().change_scene_to_file.call_deferred("res://main.tscn")
+		return
 	menu.picked.connect(launch)
 	menu.back.connect(resume)
 	tick = voice("click",false)

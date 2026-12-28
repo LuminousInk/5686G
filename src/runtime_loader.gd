@@ -51,8 +51,16 @@ func _ready() -> void:
 	garden.apply_environment(lighting.env)
 	var game := preload("res://gameplay/session.gd").new()
 	game.name = "Game"
+	var explore := "--range-debug" in OS.get_cmdline_user_args()
+	if explore:
+		GameShell.greeted = true
 	add_child(game)
-	if DisplayServer.get_name() != "headless":
+	if explore:
+		var ride := preload("res://ui/range_drive.gd").new()
+		ride.name = "RangeDrive"
+		add_child(ride)
+		ride.prepare(game)
+	elif DisplayServer.get_name() != "headless":
 		player.add_child(Controls.new())
 
 
