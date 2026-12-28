@@ -14,6 +14,8 @@ var sweep := 0
 # Whether the defenders on the wall may fire. Checks that count turret shots turn it off.
 var armed := true
 var hits := 0
+# Review-only normal gameplay option while the new raid rules are tested.
+var defenders
 
 
 func _init(session) -> void:
@@ -41,7 +43,16 @@ func _init(session) -> void:
 func _ready() -> void:
 	game.story.fired.connect(func(_event): refresh())
 	Squad.said.connect(shout)
+	if OS.get_environment("LONESTAR_DEFENDER_LIFECYCLE")=="1":
+		defenders=preload("res://story/defender_roster.gd").new()
+		defenders.setup(game)
 	refresh.call_deferred()
+
+
+func _exit_tree() -> void:
+	if defenders:
+		defenders.close()
+		defenders=null
 
 
 func find(id: String) -> Node3D:
@@ -70,6 +81,8 @@ func refresh() -> void:
 		if here.has(row.id):
 			if here[row.id].busy:
 				continue
+			if defenders:
+				defenders.restore(here[row.id])
 			here[row.id].queue_free()
 			here.erase(row.id)
 			continue
@@ -142,3 +155,5 @@ func _physics_process(delta: float) -> void:
 		for body in here.values():
 			if absf(body.global_position.x)<60 and absf(body.global_position.z)<70:
 				body.alarm(raid)
+	if defenders:
+		defenders.update(raid,armed,here.values())
