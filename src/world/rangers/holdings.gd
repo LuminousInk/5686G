@@ -159,7 +159,7 @@ func village(north: bool) -> void:
 	var p := lot.at(-7.47,-.315)
 	lot.part("board",p+Vector3.UP*.391,Vector3(2.65,.795,.863),WOOD,Basis.IDENTITY,true)
 	lot.plank_sign(p+Vector3(0,.616,.509),"GRAIN" if north else "FIRST  AID",2.317,OXIDE,0.,.51)
-	Crew.add(lot,lot.at(-5.31,-.428),info.id,info.chief,"counter",.478,false)
+	Crew.add(lot,lot.at(-6.69,-1.383),info.id,info.chief,"counter",.204,false)
 	Crew.add(lot,lot.at(4.34,26.175),info.id,"Sam Reeve" if north else "Mae Nolan","greet",-.48,true,info.note)
 	Crew.add(lot,lot.at(-12.037,3.93),info.id,"Kit Brooks" if north else "Red Neal","greet",.765,false,
 		"Two measures of food earn seven caps here." if north else "Moss keeps five caps aside for every bandage.")

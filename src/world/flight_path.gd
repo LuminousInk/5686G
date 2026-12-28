@@ -185,6 +185,7 @@ func reveal() -> void:
 # Move only the imported ambient animation clips while the title screen keeps
 # NPC logic, quest timers, enemies, the player and physics paused.
 func scenery(dt: float) -> void:
+	world.population.advance(dt,global_position,true)
 	for clip: AnimationPlayer in get_tree().get_nodes_in_group(&"local_ambient"):
 		if not clip.is_playing() or clip.can_process():
 			continue

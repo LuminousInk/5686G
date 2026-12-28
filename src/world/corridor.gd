@@ -6,6 +6,7 @@ var atlas := preload("res://world/texas_map.gd").new()
 var encounters := preload("res://world/encounter_director.gd").new()
 var resolver
 var director := preload("res://world/biome_director.gd").new()
+var population := preload("res://world/population/population.gd").new()
 var cities := preload("res://world/cities/districts.gd").new()
 var sectors := preload("res://world/corridor_streamer.gd").new()
 var game
@@ -56,6 +57,8 @@ func _ready() -> void:
 	preload("res://world/yard_bluffs.gd").new().build(self)
 	add_child(cities)
 	cities.setup(self)
+	add_child(population)
+	population.setup(self)
 	game.progress.corridor_seed = randi() & 0x7fffffff
 	add_child(encounters)
 	encounters.setup(self)
@@ -173,6 +176,7 @@ func refresh(at: Vector3,observer := false) -> void:
 		terrain.stream(at)
 	terrain.set_camera(get_viewport().get_camera_3d())
 	uplands.request(at)
+	population.stream(at,observer)
 	if cell==index:
 		return
 	cell = index
@@ -209,6 +213,7 @@ func refresh(at: Vector3,observer := false) -> void:
 
 
 func shutdown() -> void:
+	population.close()
 	for part in chunks.values():
 		part.queue_free()
 	chunks.clear()
@@ -231,6 +236,7 @@ func _physics_process(_delta: float) -> void:
 	refresh(at)
 	director.update(at,_delta)
 	if active:
+		population.advance(_delta,at)
 		encounters.update(at,_delta)
 		south.update(_delta)
 		if game.car.driving:
