@@ -21,3 +21,5 @@ static func register(catalog,site: Dictionary) -> void:
 			catalog.register("casting_yard",at,0.,preload("res://world/population/iron_gate.gd").staff,466.)
 		"mission":
 			catalog.register("hospital",at,0.,preload("res://world/population/sanctuary.gd").staff,430.)
+		"gruene":
+			catalog.register("pilgrimage",at,0.,preload("res://world/population/refuge.gd").staff,399.)

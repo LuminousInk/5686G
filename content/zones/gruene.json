@@ -95,9 +95,9 @@
       "mesh_path": "res://assets/archive/LS-B8DD94617F.glb",
       "transform": {
         "pos": [
-          -59,
+          -63.6,
           0,
-          -30
+          -34.5
         ],
         "rot_y": 0,
         "scale": [
@@ -129,9 +129,9 @@
       "mesh_path": "res://assets/archive/LS-B8DD94617F.glb",
       "transform": {
         "pos": [
-          -51,
+          -53.53,
           0,
-          -30
+          -32.21
         ],
         "rot_y": 0,
         "scale": [
@@ -163,9 +163,9 @@
       "mesh_path": "res://assets/archive/LS-B8DD94617F.glb",
       "transform": {
         "pos": [
-          -43,
+          -38.3,
           0,
-          -30
+          -31.85
         ],
         "rot_y": 0,
         "scale": [
@@ -197,9 +197,9 @@
       "mesh_path": "res://assets/archive/LS-B8DD94617F.glb",
       "transform": {
         "pos": [
-          -35,
+          -31.77,
           0,
-          -30
+          -32.28
         ],
         "rot_y": 0,
         "scale": [
@@ -231,9 +231,9 @@
       "mesh_path": "res://assets/archive/LS-B8DD94617F.glb",
       "transform": {
         "pos": [
-          -27,
+          -25.27,
           0,
-          -30
+          -32.11
         ],
         "rot_y": 0,
         "scale": [

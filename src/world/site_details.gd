@@ -12,7 +12,7 @@ const SIGNS := {
 	"cota":[78,-61,"COTA    /    PIT LANE"],
 	"poseidon":[-13,-15,"POSEIDON    /    IGNITION CONTROL"],
 	"eden":[17,-29,"25    /    WATER RECLAMATION"],
-	"gruene":[-43,-13,"GRUENE HALL    /    PILGRIM CAMP"],
+	"gruene":[-52.412,-13.37,"GRUENE HALL    /    PILGRIM CAMP"],
 	"nukees":[41,30,"HILLSBORO    /    FUEL"],
 	"comanche_peak":[-28,-24,"COMANCHE PEAK    /    EXCLUSION ZONE"],
 	"carswell":[12,-2,"CARSWELL    /    IMPACT ZONE"],
@@ -87,6 +87,10 @@ func build(id: String,entries: Array,corridor) -> void:
 				var r := rng.randf_range(55.,116.)
 				var p := location(cos(theta)*r,sin(theta)*r-30.)
 				var h := rng.randf_range(6.,17.)
+				# The boarded hall, vineyard and lane below it use their own
+				# planting. Keep mature trees out of the building and tents.
+				if p.x> -78.6 and p.x< -19. and p.z> -50.8 and p.z< -2.:
+					continue
 				var local: Vector3 = p+root.global_position-world.position
 				if world.roads.any(func(lane): return lane.nearby(local,4.)):
 					continue

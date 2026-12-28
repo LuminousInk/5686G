@@ -17,6 +17,8 @@ const TRADES := {
 var job: String
 var speaker: String
 var words: PackedStringArray
+# Earlier entries take priority when more than one story flag is active.
+var reports: Dictionary = {}
 var turn := 0
 var role: String
 var model: Node3D
@@ -164,6 +166,10 @@ func respond(game) -> bool:
 	talk = 4.3
 	var note := words[turn%words.size()]
 	turn += 1
+	for flag: String in reports:
+		if game.story.has(flag):
+			note = reports[flag]
+			break
 	if TRADES.has(job):
 		var order: Dictionary = TRADES[job][1]
 		if game.bag.exchange(order):

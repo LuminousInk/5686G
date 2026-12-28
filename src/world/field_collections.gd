@@ -65,8 +65,8 @@ func build(details) -> void:
 			Stock.park(root,47,spot(70.6,-59.),.31)
 			Stock.park(root,42,spot(84.,-59.),.39)
 		"gruene":
-			display(-52.,-12.6,.22,[68,72,73])
-			at(58,-44.,-11.8,PI*.5)
+			display(-51.69,-11.12,.22,[68,72,73])
+			at(58,-55.8,-10.96,PI*.45)
 			at(29,-50.,-10.,-.73)
 		"dealey":
 			tower(227.,-41.,.15,52.)

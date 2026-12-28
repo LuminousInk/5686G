@@ -61,5 +61,18 @@ vec3 freight_access(vec2 point){
 		road = freight_path(p,vec2(62.36,28.02),vec2(68.66,23.04),12.04,4.52,road);
 		road = freight_path(p,vec2(68.66,23.04),vec2(69.81,9.86),20.07,4.24,road);
 	}
+	p = point-vec2(-237.,5742.);
+	if(max(abs(p.x+48.),abs(p.y+7.))<35.){
+		// The supply truck turned right off the road at the dance hall.
+		// Its wheel marks stop at the rail shoulder. A west spur climbs to the vines.
+		road = freight_path(p,vec2(-35.99,8.71),vec2(-35.18,.173),0.,4.102,road);
+		road = freight_path(p,vec2(-35.18,.173),vec2(-31.52,-7.72),8.58,4.392,road);
+		road = freight_path(p,vec2(-31.52,-7.72),vec2(-24.352,-17.521),17.28,3.955,road);
+		road = freight_path(p,vec2(-36.465,5.94),vec2(-41.307,-1.355),0.,3.336,road);
+		road = freight_path(p,vec2(-41.307,-1.355),vec2(-42.96,-11.711),8.76,3.543,road);
+		road = freight_path(p,vec2(-42.632,-1.31),vec2(-55.278,-3.36),0.,3.65,road);
+		road = freight_path(p,vec2(-55.278,-3.36),vec2(-61.628,-9.83),12.81,4.241,road);
+		road = freight_path(p,vec2(-61.628,-9.83),vec2(-65.71,-16.03),21.874,3.753,road);
+	}
 	return road;
 }
