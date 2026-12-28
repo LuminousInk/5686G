@@ -62,3 +62,32 @@ godot --headless --fixed-fps 60 --path src \
 4. Reset and try a joint walk. The original offset between the front pair and outer pairs starts after the return to the hold. A terminal contact during that return leads into the equipped fall without taking the first step.
 
 The formation test needs the optional guard and a complete fitted roster. It checks the muzzle and hand transitions, queued and immediate responses, simultaneous cancellation, pause, regrouping and loss of the last idle player on the last step before a burst. The terminal test covers floor support, obstruction, counter timing, defeat, reset and cleanup. Passing a plain landing index to the terminal test or scene still selects the static hold.
+
+## Native formation measurements
+
+Use the same six characters and the same guarded encounter file for each run. Stop other heavy jobs, keep the window focused and leave the controls untouched. The standalone script opens the actual group scene. It warms up for 30 steps, measures 360 idle steps and times the approach until the first synchronized burst. It requires a first round from every standing shooter on the same tick, with each trace starting at its live muzzle. Neither timing nor memory is a pass threshold.
+
+```sh
+probe=res://tests/mutant_lab/formation_profile.gd
+for mode in full mobile; do
+  MUTANT_LAB_PROFILE="$mode" godot --headless --fixed-fps 60 --path src \
+    -s "$probe" -- "$encounter" "$encounter_sha"
+  MUTANT_LAB_PROFILE="$mode" godot --disable-render-loop --fixed-fps 60 \
+    --resolution 1280x720 --audio-driver Dummy --path src \
+    -s "$probe" -- "$encounter" "$encounter_sha"
+done
+```
+
+The [mobile setting](wardrobe.md#optional-mobile-texture-profile) is local to the lab. It does not select a renderer. To compare Godot's Mobile renderer in isolation, add `--rendering-method mobile` to a graphical run. The project uses Forward+ and temporal anti-aliasing. Expect a warning about unavailable temporal anti-aliasing on Mobile. Inspect the resulting edges and effects separately.
+
+| Reading | Scope |
+| --- | --- |
+| `open_us` | Scene instantiation through initial assembly. Engine startup and the first rendered frame are separate. |
+| `median_us`, `p95_us`, `max_us` | Elapsed microseconds inside the scene's physics method. This excludes the physics server step between calls. |
+| `draw_readback_us` | Forced graphical draw plus a complete texture readback. The first can include cold shader compilation. |
+| `draws`, `primitives` | Rendering server totals for the frame, including the yard and overlay |
+| `textures`, `buffers` | Renderer memory counters in bytes. A backend may report zero. |
+| `garment_bytes` | Decoded or retained garment pixels for the selected profile, including allocated mip levels |
+| `static`, `high_water` | Godot's static memory monitor and its high-water mark in bytes |
+
+The graphical probe enables 3D only for the four samples. These measurements run at a fixed simulation step and deliberately skip most draws. Do not convert them into a frame rate. Use fresh processes in both orders, retain individual outliers and record the driver, viewport and test device. Verify real frame pacing and thermal behavior separately on target hardware.
