@@ -204,3 +204,8 @@
 - 18a2385. Built 12 street fronts, both flood controls, skiffs and a staffed tower. Moved the east bank contact and ambushes outside the shops. Camera cuts wait for the local landmark.
 - Godot import and boot exited 0 without parse or script errors. Compared nine camera positions and ran 386 headless tour frames from the River Walk with 81 models.
 - References came from the playable map and the boatman letter. The Night Mail encounter has not been played through. Existing shutdown warnings remain.
+
+## Ashen Rose river watch
+- 52a2ce8. Gutted four upper floors, added folded standards, a bridge watch, access stairs, five contacts and a working water counter.
+- Godot 4.6 import and three-frame boot exited 0 with 81 models and no parse or script errors. Inspected the river and stairs in engine.
+- The landing signs read the existing watch save. Full quest traversal is unverified. Shutdown allocation warnings remain.
