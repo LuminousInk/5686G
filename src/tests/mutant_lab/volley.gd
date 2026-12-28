@@ -119,16 +119,22 @@ func _cue(name: StringName, at: Vector3, index: int) -> void:
 	cue.emit(index, name, at)
 
 
+func _listed(i: int, index: int) -> bool:
+	return index < 0 or i == index
+
+
 func can_order(index := -1) -> bool:
 	if not active or index < -1 or index >= guns.size() or game.hp <= 0 or not game.modal.is_empty():
 		return false
+	var available := false
 	for i in guns.size():
-		if index >= 0 and i != index:
+		if not _listed(i, index):
 			continue
+		available = true
 		var gun := guns[i]
 		if pending[i] >= 0 or gun.state != &"idle" or gun.rounds == 0:
 			return false
-	return true
+	return available
 
 
 func order(index := -1) -> bool:
@@ -138,10 +144,10 @@ func order(index := -1) -> bool:
 		return false
 	var longest := 0
 	for i in guns.size():
-		if index == -1 or index == i:
+		if _listed(i, index):
 			longest = maxi(longest, guns[i].windup)
 	for i in guns.size():
-		if index == -1 or index == i:
+		if _listed(i, index):
 			pending[i] = longest - guns[i].windup
 	return longest > 0
 

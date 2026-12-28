@@ -80,34 +80,47 @@ func respond(index: int, strong: bool) -> bool:
 	return true
 
 
+func _can_trace() -> bool:
+	return mode in [&"ready", &"arrived"]
+
+
 # Preserve the project's capsule as the selection gate. In surface mode a
 # gap is a miss. A nearer world hit still wins even inside the capsule.
-func point(origin: Vector3, end: Vector3, strong: bool) -> bool:
+func trace(origin: Vector3, end: Vector3) -> Dictionary:
 	if not active or not origin.is_finite() or not end.is_finite() or origin == end:
-		return false
-	if mode not in [&"ready", &"arrived"] or game.hp <= 0 or not game.modal.is_empty():
-		return false
+		return {}
+	if not _can_trace() or game.hp <= 0 or not game.modal.is_empty():
+		return {}
 	var hit := game.ray(origin, end, [player.get_rid()])
 	var target := hit.get("collider") as CharacterBody3D
 	if not target or not target.is_visible_in_tree():
-		return false
+		return {}
 	var index := shooters.find(target)
 	if index < 0:
-		return false
+		return {}
 	var impact := {}
 	if surface.ready:
 		impact = surface.contact(index, origin, end)
 		if impact.is_empty():
-			return false
+			return {}
 		var world := game.ray(origin, end, [player.get_rid(), target.get_rid()])
 		if world and origin.distance_squared_to(world.position) <= origin.distance_squared_to(impact.position):
-			return false
-	if not respond(index, strong or responses[index].current != null):
-		return false
+			return {}
+	return {"index": index, "impact": impact}
+
+
+func _show_contact(index: int, impact: Dictionary) -> void:
 	if impact:
 		if impact.metal:
 			pool.burst("metal", impact.position, impact.normal)
 		contacted.emit(index, impact.position, impact.normal, impact.surface, impact.metal)
+
+
+func point(origin: Vector3, end: Vector3, strong: bool) -> bool:
+	var result := trace(origin, end)
+	if result.is_empty() or not respond(result.index, strong or responses[result.index].current != null):
+		return false
+	_show_contact(result.index, result.impact)
 	return true
 
 

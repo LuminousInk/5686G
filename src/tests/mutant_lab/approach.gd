@@ -76,7 +76,7 @@ func reset() -> bool:
 
 
 func _chosen(i: int) -> bool:
-	return selected < 0 or selected == i
+	return _listed(i, selected)
 
 
 func _delay(i: int) -> int:
@@ -181,6 +181,10 @@ func _aimed() -> bool:
 	return true
 
 
+func _on_arrival() -> bool:
+	return order(selected)
+
+
 func step(axis := 0.0) -> bool:
 	if not active or not is_finite(axis):
 		return false
@@ -205,7 +209,7 @@ func step(axis := 0.0) -> bool:
 		mode = &"aim"
 	if mode == &"aim" and _aimed():
 		mode = &"arrived"
-		return order(selected)
+		return _on_arrival()
 	return true
 
 

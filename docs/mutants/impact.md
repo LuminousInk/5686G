@@ -71,3 +71,23 @@ Call `point(origin, end, strong)` in a physics tick. The player ray must first r
 Accepted contacts emit `contacted(index, at, normal, category, metal)`. Categories are `body`, `armor` and `equipment`. Metal plate hits use the existing bounded spark pool. A prop, hand or soft layer in front blocks that cue. Unclassified props do not emit sparks. The category only affects presentation. J and K still rehearse a response without a ray or impact effect.
 
 The native witness needs a course exposing each category, a gap and a plate from the player's camera on each actor. It samples the capsule, moves a wall across both sides of its entry point and checks the effect position, invalid tags, pause and cleanup. It does not establish triangle-level accuracy for arbitrary art. For that, compare the query with a separate intersection against the graphical skin bakes and transformed prop triangles at the same physics tick. Use the unrounded positions as described in [the surface check](README.md).
+
+## Session hurt callback
+
+The [health line](../../src/tests/mutant_lab/health_line.gd) is a separate disposable fixture. The reaction range still rehearses hits without target health. Supply the same index with approved contact tags.
+
+```sh
+godot --headless --path src -s res://tests/mutant_lab/health_witness.gd \
+  -- "$REACTIONS" "$REACTIONS_SHA256"
+```
+
+Each lab capsule starts in its own session's target list with the session opponent's maximum HP. It has a local child named `Brain` to receive the normal `hurt(remaining)` callback. The owner keeps the production brain and the rest of its behavior. The fixture never loads that brain, a live save, loot, a lane reward or a world sector.
+
+| Input | Behavior |
+| --- | --- |
+| `receive_ray(start, end, amount, strong)` | Require the existing collider and current visible triangle. Apply the caller's positive integer damage and publish the contact effect. |
+| `receive(index, amount, strong)` | Use after an already confirmed hit. Skip the local ray and effect. |
+| The session's own `hurt(body, amount)` | Already deals damage. The callback observes it. Do not call either helper again for that hit. |
+| `health_changed(index, hp, terminal, tick)` | Emits after the session returns from damage processing. Direct session calls drain these notifications on the following step. |
+
+A flinch can upgrade to one stagger. During a stride, a surviving target takes damage immediately and waits for a planted pose to interrupt the queued burst. A terminal hit cancels pending fire immediately, prevents refill, lets the rotor slow down, and excludes that target from later squad orders. The session removes the collision layer and awards its usual XP once. Reset discards that rehearsal's rewards and rebuilds the target list. The witness checks these state transitions independently of any fall motion, player gun, ammunition cost, or saved progression.
