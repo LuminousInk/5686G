@@ -60,3 +60,18 @@ Freed at Milepost 9: Ruth Teel and the convoy. One person arrives with each fact
 Dry, short, Texan without costume. People want something in every line. Jokes come from people being serious.
 No speeches longer than three lines. No quest-giver voice. Nobody explains the plot to someone who already knows it.
 No text, names or characters from the Fallout games.
+
+## What each fight is made of
+
+The lists are in `content/story/pages.json` under `raids`; the road and the camp are in `src/story/sites.gd`.
+
+- Gandy: a mutant track hand. Heaves a fuel barrel (walk away from the ring, or shoot the barrel while it is over his head and it
+  goes off on him), and slams the ground close to (jump). Moves in `src/actors/moves/gandy.gd`, the barrel in `keg.gd`.
+- The Conductor carries a lantern, in his hand at the parley and on his belt in the fight.
+- After the act the bell first brings stragglers, then the yard's own waves, growing for as long as anyone rings.
+
+## Dressing
+
+`content/story/sets.json` places small finished props, some of them only before or after something has happened: the convoy's
+suitcases wait by the list of names and all but one are collected when the gang comes home. Nothing in it is solid.
+Night light is in `src/story/night_yard.gd`; a lantern's worth of light follows whoever the player is close enough to talk to.
