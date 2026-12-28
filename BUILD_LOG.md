@@ -249,3 +249,8 @@
 - 6eacb5f. Join four sides around the well, chapel, ward and meal counter. Add a bell gate and ten camera paths.
 - Boot passed. Walked 208 m with both packs. Drove in 42 m from the south road and stopped beside the well.
 - Forced desktop OpenGL missed walls. Checked the gate, court and gallery in desktop Vulkan and portable OpenGL.
+
+## Courtyard and convoy tours
+- 35b69a5. Add six angles at the mission and four at Gruene with a direct desktop launcher. Leave players in flight above the entrance.
+- Boot passed. Ran the WebAssembly game through both tours, drive handoffs and a River Walk jump. Checked the same camera paths in WebGL 2.
+- The smaller edition simplifies collision and materials. The original Android handset remains unverified.
