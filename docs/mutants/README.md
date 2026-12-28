@@ -152,3 +152,5 @@ Two import details matter. A 60 Hz bake missed some 24 Hz key times, producing u
 An import check establishes only that the donor motion can be read. Direction, stature, limb length, contact, timing and the target's weighted surfaces all need separate checks before an action is suitable for the lab.
 
 For the first stationary motion, see [Adapting a stationary reaction](reaction.md).
+
+See [private wearable fitting](wardrobe.md) for the optional neutral garment, comparison scene and contact witness.
