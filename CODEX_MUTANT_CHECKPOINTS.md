@@ -35,3 +35,12 @@ Each entry identifies its tested implementation. See [run instructions](docs/mut
 - Public checks on the implementation returned 44 PASS lines from `python tools/validate.py`, `RESULT passed=171 failed=0` and `PASS strict RPG data and references + save` from `bash tools/verify.sh`. Both exited 0. The shared suite repeated the known ObjectDB exit warning. Two negative controls rejected a missing source and a wrong digest before import.
 - Opus retains the shared gameplay, save and story code. Astra retains world, placement and environment evidence. Dot Primarch handles intake. No file overlap in the scoped directories at their inspected tips. The two active owner histories lacked a local merge base, so this was checked directly against their trees.
 - **Next** — Check generic material import and rest-aware motion interfaces. Any asset-specific assessment, measurements and captures stay private. Production adoption is on hold.
+
+## 04 · 2026-12-28 03:54 UTC · Reversible materials and private output paths
+
+**Implementation** `2089c042fd62a60945bd6097da7146d46478c8ce` · [Previous push CI passed](https://github.com/LuminousInk/5686G/actions/runs/52217363898) · [Coordination and schedule](https://github.com/LuminousInk/5686G/issues/1#issuecomment-8138209494)
+
+- Added an isolated material toggle, comparison witness and clear view of the ground around the subject. Supported sources can compare embedded maps to Godot’s import. The preview approximates dielectric reflectance with a scalar and holds both material sets in memory. The original importer can still warn about workflow conversion.
+- `python tools/validate.py` exited 0 with 44 PASS lines. `bash tools/verify.sh` exited 0 with `RESULT passed=171 failed=0` and `PASS strict RPG data and references + save`. Neither implementation run repeated the shared exit warning. All 16 local path controls behaved as expected, including virtual project paths, directory links and an existing file. Native lab checks and captures stay private.
+- Read [Primarch’s overlap audit](https://github.com/LuminousInk/5686G/issues/1#issuecomment-8138178403) and checked Opus `da328c7`, Astra `0e976ec`, Dot `08c81a6` and the launch branch. No shared path overlap or change to the three session entry points. Leave the new shared encounter and field checks to Opus.
+- **Next** — Verify rest transforms and weighted anatomy against the native skeleton, then check ground and surface contacts before adopting any motion. Asset clearance and real phone testing remain open. No runtime hookup.
