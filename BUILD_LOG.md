@@ -189,3 +189,8 @@
 - 23e2443. Built a continuous road with 48 existing race gates, an inclined scrap jump, pits, stands and a timing tower. Added timber dance hall, pump house, dam gates, shallow water and Waco guardhouses.
 - Godot 4.6 import and boot returned 0 with no script or parse errors. Fixed the interleaved stand indices seen during the first camera pass. Rechecked the starting grid and restored both missing stands.
 - The real ground and imported car wrecks remain in use. Hardware lap times are unmeasured. Unchanged shutdown messages remain.
+
+## Foundry, power station and roadside industry
+- 5d0180f. Added the Ironhide arena, Wattz works, 120 pump forecourt, open Comanche Peak towers, Waco barriers and common drive and fly stops.
+- Godot 4.6 import and boot exited 0 with all 81 stock models and no script or parse errors. Reviewed driver, crane and roof views.
+- No Muse browser session. Used in-game references. Existing allocator notice remains at shutdown.
