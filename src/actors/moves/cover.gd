@@ -1,0 +1,72 @@
+class_name Cover
+extends RefCounted
+
+# Looks for a spot where something solid stands between a body and the player's gun, a few tries a tick.
+const TRIES := 6
+const ENOUGH := 48
+var brain
+var best := Vector3.INF
+var score := INF
+var tried := 0
+var want := 10.0
+
+
+func _init(owner) -> void:
+	brain = owner
+
+
+# True when the search is over; best is INF when there is nothing.
+func search(from: Vector3, wide: float, away := false) -> bool:
+	var body: CharacterBody3D = brain.actor
+	for i in TRIES:
+		tried += 1
+		var angle := tried*2.39996
+		var at := body.position+Vector3(cos(angle),0,sin(angle))*lerpf(1.5,wide,fmod(tried*.37,1.0))
+		var gap := at.distance_to(from)
+		var mine := body.position.distance_to(from)
+		# Cover is for going forward, unless the point is to get away.
+		if gap<5 or (gap<mine if away else gap>mine+1.5):
+			continue
+		if not hides(at,from):
+			continue
+		var cost := at.distance_to(body.position)+absf(gap-want)*1.2+crowded(at)*6
+		if cost<score:
+			var path: PackedVector3Array = brain.squad.host.route_between(body.position,at)
+			if path.size()>1 and path[-1].distance_to(at)<.8 and length(path)<wide*2:
+				score = cost
+				best = path[-1]
+	return tried>=ENOUGH
+
+
+# Chest and head both behind something close by.
+func hides(at: Vector3, from: Vector3) -> bool:
+	for tall in [1.0,1.6]:
+		var hit: Dictionary = brain.game.ray(at+Vector3.UP*tall,from+Vector3.UP*1.6,brain.squad.rids+[brain.game.player.get_rid()])
+		if hit.is_empty() or hit.position.distance_to(at)>4.0 or not hit.collider is StaticBody3D:
+			return false
+	return true
+
+
+func crowded(at: Vector3) -> int:
+	var close := 0
+	for other in brain.squad.brains:
+		if other!=brain and is_instance_valid(other) and (other.actor.position.distance_to(at)<2 or other.ploy.post.distance_to(at)<2):
+			close += 1
+	return close
+
+
+static func length(path: PackedVector3Array) -> float:
+	var total := 0.0
+	for i in range(1,path.size()):
+		total += path[i-1].distance_to(path[i])
+	return total
+
+
+# The step out from cover that opens a line of fire.
+func peek(at: Vector3, from: Vector3) -> Vector3:
+	var side := at.direction_to(from).cross(Vector3.UP).normalized()
+	for reach in [1.2,-1.2,2.2,-2.2,3.2,-3.2]:
+		var spot: Vector3 = at+side*reach
+		if not hides(spot,from) and brain.game.ray(at+Vector3.UP,spot+Vector3.UP,brain.squad.rids).is_empty():
+			return spot
+	return Vector3.INF

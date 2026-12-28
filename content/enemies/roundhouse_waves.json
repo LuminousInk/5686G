@@ -29,23 +29,15 @@
       "zone_id": "roundhouse",
       "groups": [
         {
-          "enemy_id": "ghoul",
-          "count": 2
-        },
-        {
-          "enemy_id": "ghoul_hardened",
-          "count": 1
-        },
-        {
-          "enemy_id": "security_bot",
-          "count": 1
-        },
-        {
           "enemy_id": "skitter",
-          "count": 3
+          "count": 4
         },
         {
           "enemy_id": "stalker",
+          "count": 2
+        },
+        {
+          "enemy_id": "security_bot",
           "count": 1
         }
       ]
@@ -56,12 +48,12 @@
       "zone_id": "roundhouse",
       "groups": [
         {
-          "enemy_id": "raider",
-          "count": 3
+          "enemy_id": "marauder",
+          "count": 2
         },
         {
-          "enemy_id": "raider_veteran",
-          "count": 1
+          "enemy_id": "skitter",
+          "count": 4
         },
         {
           "enemy_id": "heavy",
@@ -75,15 +67,19 @@
       "zone_id": "roundhouse",
       "groups": [
         {
+          "enemy_id": "dragoon",
+          "count": 1
+        },
+        {
           "enemy_id": "stalker",
           "count": 3
         },
         {
           "enemy_id": "marauder",
-          "count": 2
+          "count": 1
         },
         {
-          "enemy_id": "raider_veteran",
+          "enemy_id": "heavy",
           "count": 1
         }
       ]
@@ -99,6 +95,10 @@
         },
         {
           "enemy_id": "dragoon",
+          "count": 1
+        },
+        {
+          "enemy_id": "heavy",
           "count": 1
         },
         {

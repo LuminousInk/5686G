@@ -17,14 +17,15 @@ func _init(vehicle) -> void:
 func tick() -> void:
 	if not car.driving or game.hp<=0:
 		return
-	for body in game.yard.defense.attackers:
+	for body in game.yard.defense.attackers+Skirmish.everyone(game):
 		if is_instance_valid(body) and game.targets.has(body) and int(body.get_meta("wait"))==0 and in_reach(body):
 			strike(body)
 
 
 func in_reach(body: CharacterBody3D) -> bool:
 	var brain = body.get_node("Brain")
-	if brain.stagger>0:
+	# A leap or a charge under way finishes by its own rules.
+	if brain.stagger>0 or brain.legs.airborne() or brain.ploy.step>=0:
 		return false
 	var at: Vector3 = car.to_local(body.position)
 	var gap := Vector3(maxf(0,absf(at.x)-TruckRam.HALF.x),maxf(0,maxf(-1.8-at.y,at.y-2)),maxf(0,absf(at.z)-TruckRam.HALF.y)).length()

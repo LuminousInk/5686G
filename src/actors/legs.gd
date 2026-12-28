@@ -1,0 +1,228 @@
+class_name Legs
+extends RefCounted
+
+# Moves one body: along the lane, over the navigation map, sideways against real colliders, or through the air.
+const REPATH := 24
+const LIFT := .42
+var brain
+var body: CharacterBody3D
+var push := Vector3.ZERO
+var goal := Vector3.INF
+# A leap in progress: from, to, ticks, high, age.
+var jump := {}
+var touched: Object
+# Progress watch.
+var anchor := Vector3.INF
+var wanted := 0
+var jam := 0
+var shove := 0
+var detour := 1.0
+var rescues := 0
+var blind := 0
+var fallen := 0.0
+
+
+func _init(owner) -> void:
+	brain = owner
+	body = brain.actor
+
+
+func airborne() -> bool:
+	return not jump.is_empty()
+
+
+# Walk towards a point over the host's map. True on arrival.
+func go(dest: Vector3, pace := 1.0, weave := 0.0, near := .5) -> bool:
+	var flat := (dest-body.position)*Vector3(1,0,1)
+	if flat.length()<near:
+		return true
+	var repath := int(body.get_meta("repath",0))-1
+	if repath<=0 or goal.distance_to(dest)>2.5 or not body.has_meta("pursuing"):
+		body.set_meta("pursuing",true)
+		body.set_meta("path",brain.squad.host.route_between(body.position,dest) if brain.squad else PackedVector3Array())
+		body.set_meta("next",1)
+		goal = dest
+		# Everyone thinks on a different tick.
+		repath = REPATH+brain.eyes.serial%9
+	body.set_meta("repath",repath)
+	var path: PackedVector3Array = body.get_meta("path")
+	if path.size()<2:
+		return steer(dest,pace)
+	if int(body.get_meta("next"))>=path.size():
+		# The map ends short of the point: stand under it.
+		brain.enter("patrol")
+		brain.face(dest)
+		return true
+	follow(pace,weave)
+	return false
+
+
+# One tick along the stored path.
+func follow(pace := 1.0, weave := 0.0) -> void:
+	var path: PackedVector3Array = body.get_meta("path")
+	var next := int(body.get_meta("next"))
+	if next>=path.size():
+		return
+	var speed: float = brain.spec.speed*pace*brain.ploy.haste/60.0
+	var way := (path[next]-body.position)*Vector3(1,0,1)
+	var side := way.normalized().cross(Vector3.UP)
+	crowd()
+	blind = maxi(0,blind-1)
+	var drift := side*weave*sin(brain.clock*.09+brain.eyes.serial)*speed
+	if blind or way.length()<1.2:
+		drift = Vector3.ZERO
+	drift += push*speed*.8 if not blind else Vector3.ZERO
+	if shove>0:
+		shove -= 1
+		drift = side*detour*speed
+	var step := way.limit_length(speed)
+	brain.face(body.position+way+drift*25)
+	if drift.length()>.001:
+		# Off the line only as far as the walls allow; a wall puts it back on the line.
+		var hit := slide((step+drift).limit_length(speed*1.15))
+		if hit and hit.get_collider() is StaticBody3D:
+			blind = 24
+	else:
+		body.position += step
+	settle()
+	gait(speed*60)
+	watch()
+	if ((path[next]-body.position)*Vector3(1,0,1)).length()<(.45 if drift.length()>.001 else .02):
+		body.set_meta("next",next+1)
+
+
+# Without a map: straight on, feeling left and right for walls.
+func steer(dest: Vector3, pace: float) -> bool:
+	var speed: float = brain.spec.speed*pace*brain.ploy.haste/60.0
+	var way := ((dest-body.position)*Vector3(1,0,1)).normalized()
+	if shove>0:
+		shove -= 1
+		way = way.rotated(Vector3.UP,1.35*detour)
+	brain.face(body.position+way*4)
+	var hit := slide(way*speed)
+	if hit and shove==0 and hit.get_collider() is StaticBody3D:
+		shove = 34
+		detour = -detour if jam%2 else detour
+		jam += 1
+	settle()
+	gait(speed*60)
+	watch()
+	return false
+
+
+# A free step that stops at walls and slides along them. Kerbs and rails are stepped over.
+func slide(step: Vector3) -> KinematicCollision3D:
+	step.y = 0
+	body.position.y += LIFT
+	var hit := body.move_and_collide(step)
+	if hit:
+		var rest := hit.get_remainder().slide(hit.get_normal())
+		rest.y = 0
+		body.move_and_collide(rest)
+	body.position.y -= LIFT
+	return hit
+
+
+# Sidestep, back off or circle: a free step with feet and gait.
+func shift(way: Vector3, speed: float, look: Vector3) -> KinematicCollision3D:
+	var hit := slide(way.normalized()*speed/60.0)
+	brain.face(look)
+	settle()
+	gait(speed)
+	return hit
+
+
+func others() -> Array:
+	return (brain.squad.rids if brain.squad else [body.get_rid()])+[brain.game.player.get_rid()]
+
+
+# Keep the feet on the actual collision surface. Navigation cells are coarse.
+func settle() -> void:
+	var skip := others()
+	var hit: Dictionary = brain.game.ray(body.position+Vector3.UP*.7,body.position+Vector3.DOWN*9,skip)
+	# Past the edge of the ground there is nothing to stand on but the lane itself.
+	if hit.is_empty():
+		return
+	var gap: float = hit.position.y-body.position.y
+	fallen = minf(fallen+.006,.3) if gap<-.7 else 0.0
+	body.position.y += maxf(gap,-fallen) if fallen else clampf(gap,-.14,.14)
+
+
+func gait(speed: float) -> void:
+	if brain.animator and brain.actor.get_meta("state","") in ["rush","cover"]:
+		brain.animator.speed_scale = speed/(brain.form.get("stride",brain.WALKER)*brain.form.get("scale",1.0))
+
+
+# Shoulder room between squadmates, looked at every few ticks.
+func crowd() -> void:
+	if not brain.squad or (brain.clock+brain.eyes.serial)%4:
+		return
+	push = Vector3.ZERO
+	for other in brain.squad.brains:
+		if other==brain or not is_instance_valid(other):
+			continue
+		var gap: Vector3 = (body.position-other.actor.position)*Vector3(1,0,1)
+		var room: float = 1.15+brain.bulk+other.bulk
+		if gap.length()<room:
+			push += (gap.normalized() if gap.length()>.05 else Vector3.RIGHT.rotated(Vector3.UP,brain.eyes.serial))*(1-gap.length()/room)
+	push = push.limit_length(1)
+
+
+# A body that wants to walk and does not gets a sidestep, then a new route, then a lift to the next corner.
+func watch() -> void:
+	wanted += 1
+	if wanted<50:
+		return
+	wanted = 0
+	if anchor!=Vector3.INF and body.position.distance_to(anchor)<.4:
+		jam += 1
+		body.set_meta("repath",0)
+		detour = -detour
+		shove = 26
+		if brain.squad:
+			brain.squad.stuck += 1
+		if jam>3:
+			rescue()
+	else:
+		jam = 0
+	anchor = body.position
+
+
+func rescue() -> void:
+	jam = 0
+	shove = 0
+	rescues += 1
+	var path: PackedVector3Array = body.get_meta("path",PackedVector3Array())
+	var next := int(body.get_meta("next",1))
+	if next<path.size():
+		body.position = body.position.move_toward(path[next],1.6)
+		blind = 40
+	else:
+		slide(Vector3.RIGHT.rotated(Vector3.UP,randf()*TAU)*1.2)
+
+
+# Throw the body along an arc. Whatever solid it meets first ends the flight.
+func leap(to: Vector3, ticks: int, high: float) -> void:
+	jump = {"from":body.position,"to":to,"ticks":ticks,"high":high,"age":0}
+	touched = null
+	body.set_meta("repath",0)
+
+
+func fly() -> void:
+	jump.age += 1
+	var t: float = float(jump.age)/jump.ticks
+	var at: Vector3 = jump.from.lerp(jump.to,t)+Vector3.UP*4*jump.high*t*(1-t)
+	var hit := body.move_and_collide(at-body.position)
+	if hit:
+		touched = hit.get_collider()
+	if (hit and not (hit.get_normal().y>.6 and t<.5)) or t>=1:
+		jump = {}
+		settle()
+		brain.ploy.landed(touched)
+
+
+# A place to come down near a point, or INF.
+func landing(at: Vector3, drop := 3.5) -> Vector3:
+	var skip := others()
+	var hit: Dictionary = brain.game.ray(at+Vector3.UP*1.2,at+Vector3.DOWN*drop,skip)
+	return hit.position if hit and hit.normal.y>.6 else Vector3.INF

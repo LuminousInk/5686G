@@ -10,8 +10,8 @@
       "threat": 2,
       "loot_table_id": "raider_cache",
       "mesh_path": "res://archive/characters/raider.gltf",
-      "sight": 26,
-      "range": 10,
+      "sight": 40,
+      "range": 16,
       "speed": 3.1,
       "drop": {
         "metal_scrap": 2
@@ -26,8 +26,8 @@
       "threat": 3,
       "loot_table_id": "raider_cache",
       "mesh_path": "res://archive/characters/raider.gltf",
-      "sight": 26,
-      "range": 10,
+      "sight": 42,
+      "range": 16,
       "speed": 3.1,
       "drop": {
         "metal_scrap": 2
@@ -42,7 +42,7 @@
       "threat": 1,
       "loot_table_id": "ghoul_cache",
       "mesh_path": "res://archive/characters/ghoul.gltf",
-      "sight": 26,
+      "sight": 34,
       "range": 2,
       "speed": 4.4,
       "drop": {
@@ -58,7 +58,7 @@
       "threat": 2,
       "loot_table_id": "ghoul_cache",
       "mesh_path": "res://archive/characters/ghoul.gltf",
-      "sight": 26,
+      "sight": 34,
       "range": 2,
       "speed": 4.4,
       "drop": {
@@ -74,7 +74,7 @@
       "threat": 3,
       "loot_table_id": "raider_cache",
       "mesh_path": "res://archive/characters/signalman.glb",
-      "sight": 26,
+      "sight": 34,
       "range": 17,
       "speed": 2.2,
       "drop": {
@@ -91,7 +91,7 @@
       "threat": 9,
       "loot_table_id": "raider_cache",
       "mesh_path": "res://archive/characters/tyrant.gltf",
-      "sight": 40,
+      "sight": 46,
       "range": 3,
       "speed": 3.6,
       "drop": {
@@ -109,7 +109,7 @@
       "threat": 1,
       "loot_table_id": "ghoul_cache",
       "mesh_path": "res://archive/characters/skitter.glb",
-      "sight": 30,
+      "sight": 40,
       "range": 2,
       "speed": 5.0,
       "drop": {
@@ -125,7 +125,7 @@
       "threat": 2,
       "loot_table_id": "ghoul_cache",
       "mesh_path": "res://archive/characters/stalker.glb",
-      "sight": 30,
+      "sight": 40,
       "range": 2,
       "speed": 4.8,
       "drop": {
@@ -141,7 +141,7 @@
       "threat": 5,
       "loot_table_id": "ghoul_cache",
       "mesh_path": "res://archive/characters/marauder.glb",
-      "sight": 34,
+      "sight": 40,
       "range": 3,
       "speed": 4.4,
       "drop": {
@@ -158,7 +158,7 @@
       "threat": 6,
       "loot_table_id": "ghoul_cache",
       "mesh_path": "res://archive/characters/dragoon.glb",
-      "sight": 36,
+      "sight": 40,
       "range": 3,
       "speed": 4.0,
       "drop": {
@@ -168,19 +168,36 @@
     },
     {
       "id": "heavy",
-      "name": "Heavy",
+      "name": "Ironhide",
       "archetype": "raider",
       "max_hp": 160,
       "game_damage": 14,
       "threat": 6,
       "loot_table_id": "raider_cache",
       "mesh_path": "res://archive/characters/heavy.glb",
-      "sight": 32,
-      "range": 14,
+      "sight": 42,
+      "range": 20,
       "speed": 2.3,
       "drop": {
         "metal_scrap": 6,
         "circuitry": 2
+      }
+    },
+    {
+      "id": "conductor",
+      "name": "The Conductor",
+      "archetype": "raider",
+      "max_hp": 900,
+      "game_damage": 16,
+      "threat": 10,
+      "loot_table_id": "raider_cache",
+      "mesh_path": "res://archive/characters/heavy.glb",
+      "sight": 50,
+      "range": 24,
+      "speed": 1.9,
+      "drop": {
+        "metal_scrap": 20,
+        "circuitry": 8
       }
     }
   ]

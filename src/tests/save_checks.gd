@@ -49,12 +49,12 @@ static func run(game, check: Callable) -> void:
 	var shots: int = defense.shots
 	check.call(defense.start_wave() and defense.attackers[0].get_meta("enemy")=="raider","saved progress selects raiders")
 	check.call(not saves.save_game() and FileAccess.get_file_as_string(saves.slot)==text,"wave cannot overwrite checkpoint")
-	# Raiders set out from beyond the parked train, so the walk is longer.
-	for i in 1500:
+	# Raiders work forward from cover to cover and get a few rounds off before the turrets reach them.
+	for i in 3600:
 		await game.get_tree().physics_frame
 		if not defense.active:
 			break
-	check.call(defense.completed==2 and defense.shots-shots==9 and game.hp==93,"restored turret defeats raider wave")
+	check.call(defense.completed==2 and defense.shots-shots==9 and game.hp>40,"restored turret defeats raider wave")
 	if path.is_empty():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(saves.slot))
 

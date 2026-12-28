@@ -56,9 +56,9 @@ static func box_faces(size: Vector3) -> PackedVector3Array:
 	return box.get_faces()
 
 
-func start_wave() -> bool:
+func begin(groups: Array, open: Array) -> bool:
 	yard.hand.drop()
-	if not super():
+	if not super(groups,open):
 		return false
 	yard.edit.history.clear()
 	bake()
@@ -89,11 +89,11 @@ func advance(enemy: CharacterBody3D) -> void:
 	if int(enemy.get_meta("wait"))>0 or yard.placed.is_empty():
 		super(enemy)
 		return
-	enemy.visible = true
-	enemy.collision_layer = 1
+	show_up(enemy)
 	enemy.set_meta("attack",maxi(0,int(enemy.get_meta("attack"))-1))
-	# A hostile knocked off balance cannot hit a wall either.
-	if enemy.get_node("Brain").stagger>0:
+	# A hostile knocked off balance, in the air or in the middle of a move cannot hit a wall either.
+	var brain = enemy.get_node("Brain")
+	if brain.stagger>0 or brain.legs.airborne() or brain.ploy.step>=0:
 		enemy.get_node("Brain").act()
 		return
 	if (tick+enemy.get_index())%LOOK==0 or not enemy.has_meta("barrier"):
