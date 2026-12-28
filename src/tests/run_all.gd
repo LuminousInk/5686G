@@ -112,7 +112,7 @@ func run() -> void:
 	await economy(game)
 	await progression(game)
 	await gunplay(game)
-	await hostile_encounter(game)
+	await preload("res://tests/encounter_checks.gd").run(game,check)
 	await motor_pool(game)
 	await power_defense(game)
 	await preload("res://tests/plot_checks.gd").run(game,check)
@@ -207,45 +207,6 @@ func gunplay(game) -> void:
 		"Gate 3 | switch, modify, reload, spatial gunshot and restore magazine")
 	if OS.get_environment("ROUNDHOUSE_TEST_SAVE").is_empty():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.saves.slot))
-
-
-func hostile_encounter(game) -> void:
-	var wave = game.yard.defense
-	var start: int = game.bag.count("circuitry")
-	game.player.position = Vector3(0,.003,37)
-	var ok: bool = wave.start_wave()
-	var bot
-	var hunter
-	for actor in wave.attackers:
-		if actor.get_meta("enemy")=="security_bot":
-			bot = actor
-		elif actor.get_meta("enemy")=="stalker" and not hunter:
-			hunter = actor
-	if not bot or not hunter:
-		check(false,"Gate 4 | third assault composition")
-		return
-	game.hurt(hunter,5)
-	ok = ok and hunter.get_meta("state")=="stagger"
-	game.hurt(hunter,100)
-	ok = ok and hunter.get_meta("state")=="dead"
-	# Shielded from the swarm, face the machine: it spins up, its first round goes wide, the stream then finds a still target.
-	for actor in wave.attackers.duplicate():
-		if actor!=bot:
-			game.hurt(actor,1000)
-	bot.set_meta("wait",0)
-	game.player.position = bot.position-bot.position.direction_to(Vector3.ZERO)*6
-	var hp: int = game.hp
-	await ticks(34)
-	ok = ok and bot.get_meta("state")=="attack" and game.hp==hp
-	for i in 6:
-		await ticks(60)
-		if game.hp<hp:
-			break
-	ok = ok and game.hp<hp
-	game.hurt(bot,1000)
-	await ticks(500)
-	check(ok and not wave.active and not is_instance_valid(bot) and not is_instance_valid(hunter)
-		and game.bag.count("circuitry")==start+3,"Gate 4 | stagger, collapse, suppression, recover parts and clean up")
 
 
 func motor_pool(game) -> void:
