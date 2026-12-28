@@ -6,6 +6,7 @@ const Site = preload("res://world/population/site.gd")
 const RangeBook = preload("res://world/rangers/range.gd")
 const Holdings = preload("res://world/population/holdings.gd")
 var world
+var traffic := preload("res://world/population/shipments.gd").new()
 var book := {}
 var active := {}
 var last := Vector3.INF
@@ -15,6 +16,7 @@ func setup(corridor) -> void:
 	top_level = true
 	global_transform = Transform3D.IDENTITY
 	world = corridor
+	traffic.setup(self)
 	preload("res://world/population/streets.gd").register(self)
 	preload("res://world/population/corners.gd").register(self)
 	for key: String in RangeBook.OFFICES:
@@ -40,6 +42,7 @@ func enter(key: String,row: Dictionary) -> void:
 
 
 func close() -> void:
+	traffic.close()
 	for site: Site in active.values():
 		site.body.queue_free()
 	active.clear()
@@ -64,6 +67,7 @@ func stream(at: Vector3,observer: bool) -> void:
 
 
 func advance(dt: float,at: Vector3,observer := false) -> void:
+	traffic.advance(dt,at,observer)
 	var visitor := Vector3.INF if observer or world.game.car.driving else at
 	for site: Site in active.values():
 		if at.distance_squared_to(site.datum)<211.*211.:

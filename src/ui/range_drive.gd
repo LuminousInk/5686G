@@ -30,6 +30,9 @@ func prepare(session) -> void:
 	world = game.corridor
 	car = game.car
 	game.invincible = true
+	# No boss battle runs in free roam. Keep the placed commander on his post.
+	if world.sectors.instantiated.is_connected(game.story.retire_proxy):
+		world.sectors.instantiated.disconnect(game.story.retire_proxy)
 	for node: Node in [game,game.story,game.player,game.yard,world,game.armory,game.shell]:
 		node.set_physics_process(false)
 		node.set_process_input(false)

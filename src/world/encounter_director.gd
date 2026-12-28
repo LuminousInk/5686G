@@ -1,5 +1,11 @@
 extends Node
 
+const Cast = preload("res://world/population/cast.gd")
+const MARCHERS := {
+	"ranger":["ranger","patrolmen-1"],"cleric":["carthage-1","witch"],
+	"sister":["warden","rose-1"],"merchant":["porter-pecos-2","los-2"],
+	"bos_recon":["patrol","tex_bos-1"]}
+
 # Lane index, north interval (metres), formation, speed in m/s.
 const RUNS := {
 	"Comanches":[1,2260,5200,["buggy","buggy","buggy"],15.0],
@@ -53,7 +59,17 @@ func reset() -> void:
 		routes[id] = {"start":minf(a,b),"span":maxf(1,absf(a-b)),"phase":rng.randf()*absf(a-b),"members":[]}
 
 
-func member(role: String, group: String) -> Node3D:
+func member(role: String, group: String, index: int) -> Node3D:
+	if MARCHERS.has(role):
+		var pivot := Node3D.new()
+		var kit: String = MARCHERS[role][index%MARCHERS[role].size()]
+		var walker := Cast.person(pivot,kit,group.hash()+index*13,true,"case")
+		if walker:
+			walker.rotate_y(PI)
+			pivot.set_meta("patrol",group)
+			add_child(pivot)
+			return pivot
+		pivot.free()
 	var vehicle := role=="buggy"
 	var key := "vehicle.comanche_buggy" if vehicle else ("npc.securitron_wattz" if role=="securitron" else "npc."+role)
 	var code: String = "LS-"+CODES[role]
@@ -81,12 +97,13 @@ func patrol(id: String, observer: Vector3) -> void:
 		state.members.clear()
 		return
 	if state.members.size()<row[3].size():
-		state.members.append(member(row[3][state.members.size()],id))
+		state.members.append(member(row[3][state.members.size()],id,state.members.size()))
 	for i in state.members.size():
 		var dist := clampf(offset-i*7*heading,1,road.curve.get_baked_length()-1)
 		var point: Vector3 = road.curve.sample_baked(dist)
 		var forward := point.direction_to(road.curve.sample_baked(dist+heading))
-		point += forward.cross(Vector3.UP)*2.5
+		var lane: float = 2.5 if row[3][i]=="buggy" else road.half-.48
+		point += forward.cross(Vector3.UP)*lane
 		state.members[i].position = road.drape(point)+world.position+Vector3.UP*.04
 		if row[3][i]=="eyebot":
 			state.members[i].position.y += 1.4+sin(elapsed)*.12

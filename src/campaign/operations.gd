@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Cast = preload("res://world/population/cast.gd")
+
 const BATTLES := {"ambush":2,"module":3,"compliance":2,"overlord":1,"dam":1,
 	"cave":2,"toll":3,"convoy":3,"pilgrims":2,"slavers":3}
 var story
@@ -54,7 +56,11 @@ func engage(flag: String,distance: float) -> void:
 		if flag=="ambush":
 			point = Vector3(6+i*3,.3,16+i*2)
 		var kind := "security_bot" if flag in ["compliance","module"] else ("raider" if flag=="ambush" else "raider_veteran")
-		var enemy: CharacterBody3D = game.spawn_enemy(kind,point)
+		var model := {}
+		if flag=="overlord" and Cast.ready() and Cast.records.has("foundry"):
+			model = game.corridor.resolver.spec("npc.hephaestus",Vector3(1.08,2.29,.81),Color("763325"),"Overlord Hephaestus")
+			model.instance_id = "dealey_hephaestus_22"
+		var enemy: CharacterBody3D = game.spawn_enemy(kind,point,"",model)
 		enemy.set_meta("unique_sector","boneyard")
 		enemy.set_meta("instance_id",uid)
 		enemies[uid] = enemy
@@ -70,6 +76,9 @@ func boss(actor: CharacterBody3D) -> void:
 	actor.set_meta("hp",450)
 	actor.set_meta("boss",true)
 	game.hub.sign_at(actor,"OVERLORD HEPHAESTUS",Vector3.UP*2.7)
+	if actor.has_node("VisualRoot/foundry"):
+		actor.get_node("VisualRoot").rotation.y = PI
+		return
 	for side in [-1,1]:
 		game.hub.part(actor,Vector3(side*.41,1.56,0),Vector3(.55,.48,.72),"743827",true)
 

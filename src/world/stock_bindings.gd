@@ -1,6 +1,20 @@
 extends RefCounted
 
 const Stock = preload("res://world/model_stock.gd")
+const Cast = preload("res://world/population/cast.gd")
+# Only named, placed characters. Other instances of the same tag (including
+# the yard crew and hostile encounter spawns) retain their own appearance.
+const LEADS := {
+	"capitol_marshal_pike_15":"lon_star-1", "mission_mother_superia_07":"halo",
+	"poseidon_odessa_57":"oracle", "eden_scarlet_16":"ribbon",
+	"stockyards_mireles_07":"marshal", "stockyards_harkins_13":"pecos-1",
+	"stockyards_navarro_19":"coalition-2", "nukees_cutter_rawls_130":"desperados-1",
+	"fort_hood_bos_paladin_08":"t51", "waco_bridge_bos_paladin_11":"recon",
+	"belton_demolitionist_09":"ironmongers-1", "dealey_hephaestus_22":"foundry",
+	"dealey_ironhide_23":"shale-1", "dealey_ironhide_24":"mohawk",
+	"dealey_ironhide_25":"tubeheads-2", "dealey_ironhide_26":"shale-1",
+	"dealey_ironhide_27":"ironmongers-1",
+}
 # Slot, yaw in degrees, size in metres, vertical offset. Keep actor IDs, quests,
 # prompts and save ownership on the original sector body.
 const BIND := {
@@ -26,6 +40,17 @@ const BIND := {
 
 
 static func apply(visual: Node3D,item: Dictionary) -> String:
+	var actor: String = item.get("instance_id","")
+	if LEADS.has(actor):
+		var key: String = LEADS[actor]
+		var person := Cast.person(visual,key,actor.hash())
+		if person:
+			visual.rotation.y = 0.
+			if key=="foundry":
+				person.scale *= 1.24
+			elif actor.begins_with("dealey_"):
+				person.scale *= 1.073
+			return Cast.ROOT+"models/"+key+".glb"
 	if not BIND.has(item.asset_tag):
 		return ""
 	var row: Array = BIND[item.asset_tag]
