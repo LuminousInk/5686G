@@ -20,9 +20,17 @@ godot --headless --path src -s "$lab/volley_witness.gd" -- "$arsenal" "$arsenal_
 | Eyes or Wide | Tab | Toggle the actual FPS camera and the external view |
 | Reset or Restart | R | Restore health and ammunition and return to the centre |
 | Corners icon | H | Hide the panel. Tap anywhere to restore it. |
-| — | P | Pause and resume the drill clock |
+| Pause or Play | P | Pause and resume the drill clock |
 
 The bar tracks each warning. HP, hits and shots apply to the entire drill. A new order for a shooter waits for recovery and reload to finish. Controls affect only this scene. The review yard skips the foreground services mesh and its collider together. Remaining visible yard cover still participates in Jolt queries.
+
+To check controls without actor files, run this from the project checkout after import.
+
+```sh
+godot --headless --fixed-fps 60 --path src -s res://tests/mutant_lab/panel_witness.gd
+```
+
+Godot redraws the firing line, squad and solo panels in portrait, landscape and square layouts, including both sides of the compact layout threshold. This checks that visible buttons register within their own bounds, leave the centre clear and stop intercepting input when hidden or unavailable. Check readability and thumb reach on the target device separately.
 
 ## Private manifest
 
