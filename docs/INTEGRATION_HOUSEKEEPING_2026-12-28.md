@@ -68,3 +68,17 @@ Already adopted separately: canonical vehicle wall occlusion, defense stagger, A
 ## Brazos world design update
 
 Owner resumed separate world-design lane on Dec 28. Dedicated Codex acknowledged first 400 m Boneyard salvage loop, preserve routes and existing interactions, tagged greyboxes only until verified assets: [acknowledgement](https://github.com/LuminousInk/5686G/issues/1#issuecomment-8145078945). Detail remains in owner-private project documents. No world changes performed on this branch.
+
+## R002 gameplay reconciliation — expanded native proof (01:12 Pacific)
+
+[Exact eight-file cumulative R002 patch](https://github.com/LuminousInk/5686G/blob/47cdd0cc013595717c3a709ad4b9cfd507662f94/docs/review/GAMEPLAY_RECONCILIATION_R002.patch) supersedes the R001 transport (do not stack them). SHA-256 `0f621d7dbf931e56d2ccd0b32e0d6f891786741b6203f068e93baeb5b1c6c384`. It adds a narrow HUD notice/calendar-free route-status overlap fix and resource sharing for immutable humanoid fallback meshes/materials. Actual existing logical viewports 320×568, 390×844, 1280×720: baseline test-only run reproduced the failure (173/1); candidate headless import + existing integration suite **174/0** and strict RPG data/refs/save PASS. Actual native log SHA-256 `4b76a5aedab78c916d081a5fd05f72e63f14a4c9d56de49e9dd7694b8dfa6738`. Prior ObjectDB warning same. Independent actual native cache A/B uses the same corrected actor/visual guard on both sides, original owner-authorized valid model: 120/120 exact mesh semantic comparisons; resource IDs 120→15 meshes, 120→2 materials across eight actors, physics nodes/colliders/rigs remain independent, lifecycle/reuse and second tint pass. No physical phone FPS or simulated physics timing claim. Full render gate still HOLD; actual graphical capture required before replacing production source.
+
+## Separate release console guard — actual Linux export witness
+
+[Exact one-file release-console patch](https://github.com/LuminousInk/5686G/blob/6f77b7bcbb050acf769c3d9be1f378c2de678689/docs/review/RELEASE_CONSOLE_GUARD_R001.patch) SHA-256 `97561f82ffc7a7d4e0a239f3ac5c645520511cc8d27f7af5a5ab61c786f5ace5`; preserves original #13 guard exactly (candidate Git blob 4038319c0c9b1bdd38a8e19367e689e81fd3b2c2). Actual official Godot 4.6 export template archive verified published SHA-256; isolated Linux export debug and release, different real debug/release binaries, same candidate pack. Four cases:
+- Baseline release with harmless planted test marker: false control, options/UI/15 commands present, marker executed. Exit 2 expected.
+- Candidate debug with marker: 16 commands, options/UI present, marker executed; exit 0.
+- Candidate release with planted marker: no options/UI/commands, console stays shut and marker does not execute; exit 0, file bytes unchanged.
+- Candidate release without marker: no autoexec file created, no commands/UI; exit 0.
+
+All cases ran in isolated temporary user data, no production data or actual malicious behavior tested. Current main source direct callers observed debug-gated or safe is_open reads. This guard is still review transport only; integrate in fresh source branch and repeat native/full release verification. No binaries committed, no owner refs moved.
