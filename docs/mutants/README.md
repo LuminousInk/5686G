@@ -105,3 +105,18 @@ The command only writes a report when given an unused path outside Git. Report r
 - The report separates same-region pairs from cross-region overlaps. Peaks count intersecting triangle pairs. A resting hand can intersect a hip, and internal facial geometry can overlap. Counts alone measure neither penetration depth nor visual severity. Regions can include clothing attached to the same surface. Separate armor needs its own fit check.
 - The ground plane is Y = 0. The sole sample includes vertices within 20 mm of each foot’s lowest rest vertex. A point within 12 mm of the plane contributes to contact. Horizontal slip uses consecutive samples of the same point and starts a new reference on each landing. Inspect minimum Y independently for floating or penetration.
 - Use the original timeline to choose a clear transition window. Test any derived take, including its blends and displacement, against the same measurements before expanding the move set.
+
+## Comparing camera hits to movement collision
+
+The movement capsule can disagree with a posed silhouette. This opt-in test leaves the shared controller, body shape and damage rules alone. Run both modes on the same input when a graphical renderer is available.
+
+```sh
+godot --headless --path src -s res://tests/mutant_lab/fit_witness.gd
+godot --path src --audio-driver Dummy -s res://tests/mutant_lab/fit_witness.gd
+```
+
+The witness samples three moments at two headings per clip and sweeps a central grid of camera rays. It checks the original triangle order against the partition, each posed corner against its bounds and the closest hit against a full triangle scan. It counts capsule misses and extra hits for review. Both modes use the existing session ray method with the world and Jolt active. Near cover and exact ties take priority over the subject. A wall behind the subject, a short segment, a hidden actor and a disabled collision layer exercise the other cases.
+
+Only the graphical path checks against Godot’s baked mesh. The maximum accepted vertex difference is 0.4 mm. Headless rendering has no registered render skeleton for that operation. The full scan uses the original indices and unsnapped positions. Godot’s [TriangleMesh](https://github.com/godotengine/godot/blob/4.6-stable/core/math/triangle_mesh.cpp#L136) snaps positions, which can change a grazing hit.
+
+`skin_query.gd` is a lab helper for a single visible, opaque actor with one skin, four influences per vertex and no active blend shapes. It assumes immutable mesh and bind data after setup. It sorts nearby triangles once. For each camera shot, pass `shot(body, origin, end, world)` the nearest world hit with the movement body excluded. It refreshes the current skeleton and only deforms candidate vertices. Match the armory’s collision mask and exclude the shooter as usual. The result identifies one collider with a position and normal. There is no damage multiplier or body-part routing. Batch checks using `segment()` must first call `refresh()` and keep the pose fixed. Unsupported poses cannot provide a surface hit.
