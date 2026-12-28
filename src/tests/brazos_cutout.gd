@@ -5,6 +5,7 @@ var game
 var steps := 0
 var trace: FileAccess
 var crown_samples := 0
+var tow := OS.get_environment("BRAZOS_TOW")=="1"
 
 
 func sample_route(mode: String, at: Vector3) -> void:
@@ -51,6 +52,9 @@ func run() -> void:
 
 func check_loop(w) -> bool:
 	var dismount: Vector3 = game.player.position
+	var before := {}
+	for resource in ["metal_scrap","rubber","circuitry"]:
+		before[resource] = game.bag.count(resource)
 	var sector = w.sectors.loaded.get("boneyard")
 	if not sector:
 		return false
@@ -72,9 +76,13 @@ func check_loop(w) -> bool:
 	var bluff := OS.get_environment("BRAZOS_BLUFF")=="1"
 	var crossing := 106 if bluff else 119
 	var mast: StaticBody3D = sector.get_node("cutout_mast")
-	for point in [Vector2(crossing,35),Vector2(crossing,18),Vector2(106,-98)]:
+	for point in [Vector2(crossing,35),Vector2(crossing,18)]:
 		if not await walk(point,null if bluff else mast):
 			return false
+	if tow and not await visit_tow(sector,w):
+		return false
+	if not await walk(Vector2(106,-98),null if bluff else mast):
+		return false
 	if not bluff:
 		print("Clear mast crown samples ",crown_samples)
 		if crown_samples==0:
@@ -82,11 +90,11 @@ func check_loop(w) -> bool:
 	for point in [Vector2(96,-98),Vector2(96,-94)]:
 		if not await walk(point):
 			return false
-	if not take_part(sector,"set","circuitry"):
+	if not take_part(sector,"cutout_set","circuitry"):
 		return false
 	if not await walk(Vector2(86,-94)):
 		return false
-	if not take_part(sector,"return","metal_scrap"):
+	if not take_part(sector,"cutout_return","metal_scrap"):
 		return false
 	for point in [Vector2(86,-90),Vector2(91,-84),Vector2(100,-80),Vector2(107,20)]:
 		if not await walk(point):
@@ -107,15 +115,58 @@ func check_loop(w) -> bool:
 		return false
 	game.player.camera.rotation = Vector3.ZERO
 	var expected: Dictionary = game.saves.deltas.changes()
-	for key in ["set","return"]:
-		if expected.get("boneyard",{}).get("boneyard_cutout_"+key,{}).get("kind")!="looted":
+	var looted := ["cutout_set","cutout_return"]
+	if tow:
+		looted.append_array(["tow_spare","tow_tools"])
+	for key in looted:
+		if expected.get("boneyard",{}).get("boneyard_"+key,{}).get("kind")!="looted":
 			return false
 	var text := JSON.stringify(game.saves.snapshot(),"",true,true)
-	return game.saves.restore(text) and game.saves.deltas.changes()==expected
+	if not game.saves.restore(text) or game.saves.deltas.changes()!=expected:
+		return false
+	var gains := {"metal_scrap":2 if tow else 1,"rubber":1 if tow else 0,"circuitry":1}
+	for resource in gains:
+		if game.bag.count(resource)!=before[resource]+gains[resource]:
+			printerr("Unexpected salvage after restore ",resource)
+			return false
+	print("Restored salvage gains ",gains)
+	return true
+
+
+func visit_tow(sector, w) -> bool:
+	for key in ["unit","notices","desk","courier","spare","tools"]:
+		var body = sector.get_node_or_null("tow_"+key)
+		if not body or not body.get_meta("placeholder_pending"):
+			return false
+		var size: Array = body.get_meta("fallback_greybox").size
+		for x in [-.5,.5]:
+			for z in [-.5,.5]:
+				var p: Vector3 = body.global_position+body.basis*Vector3(x*size[0],0,z*size[2])
+				for lane in w.roads:
+					if lane.nearby(p-w.position,11.4):
+						return false
+				var hit = game.ray(p+Vector3.UP*.1,p-Vector3.UP*.2,[body.get_rid()])
+				# The existing counter trim stands 65 mm above its collision box.
+				if key=="tools":
+					if hit.get("collider")!=sector.get_node("tow_desk") or absf(p.y-hit.position.y-.065)>.005:
+						return false
+				elif not hit or absf(p.y-hit.position.y)>.04:
+					return false
+	if not await walk(Vector2(118.7,-53),null,true) or not take_part(sector,"tow_spare","rubber"):
+		return false
+	for point in [Vector2(119,-57.6),Vector2(124.5,-58)]:
+		if not await walk(point,null,true):
+			return false
+	if not take_part(sector,"tow_tools","metal_scrap"):
+		return false
+	for point in [Vector2(119,-57.6),Vector2(116,-63)]:
+		if not await walk(point,null,true):
+			return false
+	return true
 
 
 func take_part(sector, key: String, resource: String) -> bool:
-	var part = sector.get_node("cutout_"+key)
+	var part = sector.get_node(key)
 	game.player.camera.look_at(part.global_position+Vector3.UP*.04)
 	var ok: bool = game.focus()=="Salvage "+resource and game.interact()
 	game.player.camera.rotation = Vector3.ZERO
@@ -129,7 +180,7 @@ func walk(goal: Vector2, mast: StaticBody3D = null, check_walls := false) -> boo
 			for index in player.get_slide_collision_count():
 				var contact = player.get_slide_collision(index)
 				if absf(contact.get_normal().y)<.7:
-					printerr("Rail shoulder blocked at ",player.position," by ",contact.get_collider())
+					printerr("Route blocked at ",player.position," by ",contact.get_collider())
 					return false
 		var delta: Vector2 = goal-Vector2(player.position.x,player.position.z)
 		if delta.length()<.12:

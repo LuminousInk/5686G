@@ -13,10 +13,38 @@ atlas coordinates. Northing increases toward Waco. The new work stays in cell 14
 | --- | --- | --- |
 | Roundhouse (0, 0) | Existing start, Randy and workshop | Prepare here. Leave the vehicle on the established service route. |
 | East approach (119, 35) | The mast rises just beyond the bluff | Cross north to (119, 18), then angle toward the east end of the windbreak. Keep the driveway open. |
+| Last Tow (122.5, −54) | The abandoned patrol car noses out toward the road | Slip past the spare on the driver’s side, take the tools from the desk, then follow the tow log to the mast. |
 | Cutout (99, −94) | A 17 m mast above an angled windbreak | Come around its east end and pass behind the mast, or approach from the west via the severed leads. Both ends stay open. |
 | Dispatch set (96, −92) | The screen hides the board from the yard | Salvage one circuitry. The crew message points west. Glare reduces its contrast. |
 | Leads (86, −96) | Follow the open west shoulder | Recover one metal scrap and round the screen at (86, −90), then turn southeast outside the rock wall. There is no direct west exit. |
 | Rail end (88, 20) | Stay west of the first sleeper at x 90 | Walk south to (88, 35), then east to the buggy. |
+
+## Last Tow
+
+The impound crew walked off the job. An abandoned courier bike still faces the
+release desk. Seven notices hang behind it, and the patrol car blocks the easy
+view of the tool case. The loose spare on the near side is the first reward.
+The desk is reachable through the gap behind the car or from the open road
+side. Coming back from the mast, the notices mark the far end of the stop.
+
+| Instance suffix after `boneyard_tow_` | Role | Keep clear |
+| --- | --- | --- |
+| `unit` | Angled patrol car makes the stop visible from the south | West shoulder and the lane behind the trunk |
+| `spare` | One rubber | Approach from (118.7, −53) |
+| `notices`, `courier` | Unclaimed bike and the paper trail | Gap between the bike and the car |
+| `desk`, `tools` | Tow log points up the spur. One metal scrap | Reach from (124.5, −58). Keep the case on the visible desk top. |
+
+On the eastern dirt shoulder, turn the buggy back before reaching the rock
+shelf. In a local low-speed test, heading north from (117, −16) and starting
+a right U-turn at z −21 kept all 160 hull points. Waiting until z −34 led to
+contact with the existing escarpment at (127, −40). The regular buggy route
+remains on the service lane at z 35.
+
+The loose tire and the case supply one rubber and one metal scrap. The cut
+leads at the spur supply the second metal scrap needed for a buggy repair.
+Players can skip the stop entirely. There is no new quest, vehicle or vendor.
+Retain the current individual fallback slots until an exact replacement passes
+review. A pack-level visual swap could replace unrelated instances elsewhere.
 
 ## Expansion survey
 
@@ -54,6 +82,9 @@ before adding a staffed shift. Keep the existing salvage verb and sector deltas.
 Run with Godot 4.6 after importing. Set BRAZOS_TRACE to a writable CSV path
 to record every sixth physics tick. Set BRAZOS_BLUFF=1 to walk the original
 approach at x 106 and compare it with the default crossing at x 119.
+Set BRAZOS_TOW=1 to include Last Tow on the east walk. This checks the
+corners of all six envelopes against the road margin and their supports,
+uses both new salvage prompts and verifies all four loot deltas after restore.
 
 ```sh
 godot --headless --fixed-fps 60 --path src -s res://tests/brazos_cutout.gd
@@ -74,6 +105,8 @@ south of the centre. Turning another metre south reduced that to 1.9 m.
 The regression fails on steep contacts during the westward turn.
 The east approach took 4,899 movement ticks (81.65 s) and the bluff took
 5,100 (85 s) at 60 Hz. The final leg from the throat took 16.25 s on both.
+Last Tow took 5,062 walking ticks (84.37 s), including the original Cutout.
+The detour added 2.72 s of motion. Reading and searching add time in play.
 
 The bluff blocked the original route's view of the mast crown for 6.7 seconds.
 On the east approach, all 299 rays from eye height to the upper mast were
@@ -94,7 +127,7 @@ check recorded hull loss before walking. The route test checks interaction
 and persistence only. Keep dismount safety, contrast, AI passage and target
 hardware performance open before extending the cluster.
 
-## Verification record
+## Initial Cutout verification record
 
 - `godot --headless --path src --import` and `python tools/validate.py` passed.
 - The first walk found the terrain offset and a blocked return at the rock wall.

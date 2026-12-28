@@ -507,6 +507,216 @@
       },
       "collision": "static_box",
       "sign": true
+    },
+    {
+      "id": "tow_unit",
+      "instance_id": "boneyard_tow_unit",
+      "asset_tag": "prop.patrol_car",
+      "archive_key": "prop/patrol_car",
+      "ls_tag": "LS-423B347222",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-423B347222.glb",
+      "transform": {
+        "pos": [
+          122.5,
+          0,
+          -54
+        ],
+        "rot_y": 29,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2.0,
+          1.9,
+          5.2
+        ],
+        "color": "#bc8374",
+        "bottom_at_local_y0": true,
+        "label": "Unit 6 · left on rims"
+      },
+      "collision": "static_box",
+      "sign": false
+    },
+    {
+      "id": "tow_notices",
+      "instance_id": "boneyard_tow_notices",
+      "asset_tag": "prop.bounty_board",
+      "archive_key": "prop/bounty_board",
+      "ls_tag": "LS-D138D52371",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-D138D52371.glb",
+      "transform": {
+        "pos": [
+          123,
+          0,
+          -62
+        ],
+        "rot_y": -24,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          4,
+          2,
+          0.5
+        ],
+        "color": "#bc8374",
+        "bottom_at_local_y0": true,
+        "label": "Unclaimed vehicles"
+      },
+      "collision": "static_box",
+      "sign": false
+    },
+    {
+      "id": "tow_desk",
+      "instance_id": "boneyard_tow_desk",
+      "asset_tag": "prop.counter",
+      "archive_key": "prop/counter",
+      "ls_tag": "LS-66992DD285",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-66992DD285.glb",
+      "transform": {
+        "pos": [
+          126,
+          0,
+          -58
+        ],
+        "rot_y": -62,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.4,
+          0.76,
+          0.7
+        ],
+        "color": "#834833",
+        "bottom_at_local_y0": true,
+        "label": "Night impound desk"
+      },
+      "collision": "static_box",
+      "sign": false
+    },
+    {
+      "id": "tow_courier",
+      "instance_id": "boneyard_tow_courier",
+      "asset_tag": "prop.bike",
+      "archive_key": "prop/bike",
+      "ls_tag": "LS-FC27E63A44",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-FC27E63A44.glb",
+      "transform": {
+        "pos": [
+          120.8,
+          0,
+          -60
+        ],
+        "rot_y": -41,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.85,
+          1.25,
+          2.25
+        ],
+        "color": "#ad5435",
+        "bottom_at_local_y0": true,
+        "label": "Courier bike"
+      },
+      "collision": "static_box",
+      "sign": false
+    },
+    {
+      "id": "tow_spare",
+      "instance_id": "boneyard_tow_spare",
+      "asset_tag": "prop.rubber",
+      "archive_key": "prop/rubber",
+      "mesh_path": "res://assets/archive/LS-4B89632273.glb",
+      "ls_tag": "LS-4B89632273",
+      "tier": "C",
+      "transform": {
+        "pos": [
+          120.4,
+          0,
+          -53
+        ],
+        "rot_y": -17,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "size": [
+          0.7,
+          0.25,
+          0.7
+        ],
+        "color": "#774e31",
+        "label": "Last spare",
+        "bottom_at_local_y0": true,
+        "shape": "box"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "tow_tools",
+      "instance_id": "boneyard_tow_tools",
+      "asset_tag": "prop.metal_scrap",
+      "archive_key": "prop/metal_scrap",
+      "ls_tag": "LS-8750A8EC32",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-8750A8EC32.glb",
+      "transform": {
+        "pos": [
+          126,
+          0.825,
+          -58
+        ],
+        "rot_y": -53,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.45,
+          0.25,
+          0.23
+        ],
+        "color": "#c77847",
+        "bottom_at_local_y0": true,
+        "label": "TOW LOG  /  Crew walked to mast"
+      },
+      "collision": "static_box",
+      "sign": true
     }
   ]
 }
