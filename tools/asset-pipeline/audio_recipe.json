@@ -1,0 +1,1506 @@
+{
+	"people": [
+		"Microsoft Rocketbox avatars by Microsoft, MIT licence, https://github.com/microsoft/Microsoft-Rocketbox. Changes: re-rigged, reduced, textures weathered and shrunk, motions resampled.",
+		"Universal Animation Library (Standard) by Quaternius, CC0 1.0, https://quaternius.com. Changes: aim, attack, stagger, die, fix and the brute's motions carried over to other bodies.",
+		"Troll Mauler by piacenti, CC-BY 3.0, https://opengameart.org/content/troll-mauler. Changes: hide and cloth recoloured, textures reduced, new motions applied."
+	],
+	"packs": {
+		"100-cc0-metal-and-wood-sfx": {
+			"title": "100 CC0 metal and wood SFX",
+			"author": "rubberduck",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx"
+		},
+		"100-cc0-sfx": {
+			"title": "100 CC0 SFX",
+			"author": "rubberduck",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/100-cc0-sfx"
+		},
+		"100-cc0-sfx-2": {
+			"title": "100 CC0 SFX #2",
+			"author": "rubberduck",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/100-cc0-sfx-2"
+		},
+		"11-male-human-paindeath-sounds": {
+			"title": "11 male human pain/death sounds",
+			"author": "Michel Baradari",
+			"licence": "CC-BY 3.0",
+			"url": "https://opengameart.org/content/11-male-human-paindeath-sounds"
+		},
+		"15-monster-gruntpaindeath-sounds": {
+			"title": "15 monster grunt/pain/death sounds",
+			"author": "Michel Baradari",
+			"licence": "CC-BY 3.0",
+			"url": "https://opengameart.org/content/15-monster-gruntpaindeath-sounds"
+		},
+		"15-vocal-male-strainhurtpainjump-sounds": {
+			"title": "15 vocal male strain/hurt/pain/jump sounds",
+			"author": "qubodup",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds"
+		},
+		"2-high-quality-explosions": {
+			"title": "2 High Quality Explosions",
+			"author": "Michel Baradari",
+			"licence": "CC-BY 3.0",
+			"url": "https://opengameart.org/content/2-high-quality-explosions"
+		},
+		"50-rpg-sound-effects": {
+			"title": "50 RPG sound effects",
+			"author": "Kenney",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/50-rpg-sound-effects"
+		},
+		"7-male-pain-voices": {
+			"title": "7 male pain voices",
+			"author": "remaxim",
+			"licence": "CC-BY-SA 3.0",
+			"url": "https://opengameart.org/content/7-male-pain-voices"
+		},
+		"80-cc0-creature-sfx": {
+			"title": "80 CC0 creature SFX",
+			"author": "rubberduck",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/80-cc0-creature-sfx"
+		},
+		"80-cc0-creture-sfx-2": {
+			"title": "80 CC0 creture SFX #2",
+			"author": "rubberduck",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/80-cc0-creture-sfx-2"
+		},
+		"80-cc0-rpg-sfx": {
+			"title": "80 CC0 RPG SFX",
+			"author": "rubberduck",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/80-cc0-rpg-sfx"
+		},
+		"aargh-male-screams": {
+			"title": "Aargh! (male screams)",
+			"author": "creativeheroes, thanvannispen and JohnsonBrandEditing, collected by congusbongus",
+			"licence": "CC-BY 3.0",
+			"url": "https://opengameart.org/content/aargh-male-screams"
+		},
+		"big-scary-troll-sounds": {
+			"title": "Big scary troll sounds",
+			"author": "Darsycho",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/big-scary-troll-sounds"
+		},
+		"car-engine-start-01": {
+			"title": "Car engine start 01",
+			"author": "looneybits",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/car-engine-start-01"
+		},
+		"car-sound-effects-pack-low-quality": {
+			"title": "Car Sound Effects Pack (Low Quality)",
+			"author": "GGBotNet",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/car-sound-effects-pack-low-quality"
+		},
+		"cc0-deep-monster-roar": {
+			"title": "CC0 Deep Monster Roar",
+			"author": "trazzz123",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/cc0-deep-monster-roar"
+		},
+		"church-bell": {
+			"title": "Church Bell",
+			"author": "Ulrich Metzner, edited by qubodup",
+			"licence": "CC-BY-SA 3.0",
+			"url": "https://opengameart.org/content/church-bell"
+		},
+		"crash-collision": {
+			"title": "Crash Collision",
+			"author": "qubodup",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/crash-collision"
+		},
+		"crickets-ambient-noise-loopable": {
+			"title": "Crickets Ambient Noise - loopable",
+			"author": "Wolfgang_",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/crickets-ambient-noise-loopable"
+		},
+		"engine-loop-heavy-vehicletank": {
+			"title": "Engine-loop heavy vehicle/tank",
+			"author": "Nayckron and qubodup",
+			"licence": "CC-BY 3.0",
+			"url": "https://opengameart.org/content/engine-loop-heavy-vehicletank"
+		},
+		"fantozzis-footsteps-grasssand-stone": {
+			"title": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+			"author": "Fantozzi",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone"
+		},
+		"female-rpg-voice-starter-pack": {
+			"title": "Female RPG Voice Starter Pack",
+			"author": "cicifyre",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/female-rpg-voice-starter-pack"
+		},
+		"female-screams": {
+			"title": "Female screams",
+			"author": "tcrocker68, pushkin and Archeos, collected by congusbongus",
+			"licence": "CC-BY 3.0",
+			"url": "https://opengameart.org/content/female-screams"
+		},
+		"fps-placeholder-sounds": {
+			"title": "FPS Placeholder Sounds",
+			"author": "Jack Menhorn",
+			"licence": "CC-BY 3.0",
+			"url": "https://opengameart.org/content/fps-placeholder-sounds"
+		},
+		"frequency-static-sound-effects": {
+			"title": "Frequency Static Sound Effects",
+			"author": "bretbernhoft",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/frequency-static-sound-effects"
+		},
+		"gunshot-sounds": {
+			"title": "Gunshot Sounds",
+			"author": "Tabasco",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/gunshot-sounds"
+		},
+		"impact": {
+			"title": "Impact",
+			"author": "qubodup",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/impact"
+		},
+		"jc-sounds-mechanical-pack-vol-1": {
+			"title": "JC Sounds - Mechanical Pack Vol 1",
+			"author": "JC Sounds",
+			"licence": "CC-BY 4.0",
+			"url": "https://opengameart.org/content/jc-sounds-mechanical-pack-vol-1"
+		},
+		"light-machine-gun": {
+			"title": "Light Machine Gun",
+			"author": "KuraiWolf",
+			"licence": "CC-BY 4.0",
+			"url": "https://opengameart.org/content/light-machine-gun"
+		},
+		"metal-interactions": {
+			"title": "Metal Interactions",
+			"author": "qubodup",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/metal-interactions"
+		},
+		"monster-sound-effects-pack": {
+			"title": "Monster Sound Effects Pack",
+			"author": "Ogrebane",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/monster-sound-effects-pack"
+		},
+		"monster-sound-pack-volume-1": {
+			"title": "Monster Sound Pack, Volume 1",
+			"author": "Ogrebane",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/monster-sound-pack-volume-1"
+		},
+		"q009s-weapon-sounds": {
+			"title": "Q009's weapon sounds",
+			"author": "Q009",
+			"licence": "CC-BY-SA 3.0",
+			"url": "https://opengameart.org/content/q009s-weapon-sounds"
+		},
+		"red-eclipse-sounds": {
+			"title": "Red Eclipse sounds (waste wind)",
+			"author": "Quinton \"quin\" Reeves and Alex \"blackshoe\" Anguix",
+			"licence": "CC-BY-SA 3.0",
+			"url": "https://opengameart.org/content/red-eclipse-sounds"
+		},
+		"robotic-mechanic-step-sounds": {
+			"title": "Robotic mechanic step sounds",
+			"author": "Lee Barkovich",
+			"licence": "CC-BY 3.0",
+			"url": "https://opengameart.org/content/robotic-mechanic-step-sounds"
+		},
+		"rpg-sound-pack": {
+			"title": "RPG Sound Pack",
+			"author": "artisticdude",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/rpg-sound-pack"
+		},
+		"sci-fi-sounds": {
+			"title": "Sci-Fi Sounds",
+			"author": "Kenney",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/sci-fi-sounds"
+		},
+		"siren-air-raid-sound-effect-loop": {
+			"title": "Siren air raid sound effect loop",
+			"author": "Tiskolin",
+			"licence": "CC-BY-SA 4.0",
+			"url": "https://opengameart.org/content/siren-air-raid-sound-effect-loop"
+		},
+		"sirens-and-alarm-noise": {
+			"title": "Sirens and Alarm Noise",
+			"author": "aquinn",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/sirens-and-alarm-noise"
+		},
+		"steam-boiler-sound-loop": {
+			"title": "Steam boiler sound loop",
+			"author": "bart",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/steam-boiler-sound-loop"
+		},
+		"steam-release-sounds": {
+			"title": "Steam release sounds",
+			"author": "bart",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/steam-release-sounds"
+		},
+		"steam-whistle": {
+			"title": "Steam whistle",
+			"author": "bart",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/steam-whistle"
+		},
+		"thunder-lightning-ambience-field-recording": {
+			"title": "Thunder / Lightning Ambience - Field Recording",
+			"author": "Gregor Quendel",
+			"licence": "CC-BY 4.0",
+			"url": "https://opengameart.org/content/thunder-lightning-ambience-field-recording"
+		},
+		"ui-sound-effects-library": {
+			"title": "UI Sound Effects Library",
+			"author": "Little Robot Sound Factory",
+			"licence": "CC-BY 3.0",
+			"url": "https://opengameart.org/content/ui-sound-effects-library"
+		},
+		"wind": {
+			"title": "Wind",
+			"author": "IgnasD",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/wind"
+		},
+		"zombies-sound-pack": {
+			"title": "Zombies Sound Pack",
+			"author": "artisticdude",
+			"licence": "CC0 1.0",
+			"url": "https://opengameart.org/content/zombies-sound-pack"
+		},
+		"footsteps": {
+			"title": "Footsteps on different surfaces",
+			"author": "congusbongus, from recordings by swuing, Eelke and Ali_6868",
+			"licence": "CC-BY 3.0",
+			"url": "https://opengameart.org/content/footsteps-on-different-surfaces"
+		},
+		"commons": {
+			"each": true
+		},
+		"commons:AirChime_K5LA.ogg": {
+			"title": "AirChime K5LA",
+			"author": "HarveyHenkelmann",
+			"licence": "CC0 1.0",
+			"url": "https://commons.wikimedia.org/wiki/File:AirChime_K5LA.ogg"
+		},
+		"commons:Nathan_M5.ogg": {
+			"title": "Nathan M5",
+			"author": "HarveyHenkelmann",
+			"licence": "CC0 1.0",
+			"url": "https://commons.wikimedia.org/wiki/File:Nathan_M5.ogg"
+		},
+		"commons:Leslie_A200-156.ogg": {
+			"title": "Leslie A200-156",
+			"author": "HarveyHenkelmann",
+			"licence": "CC0 1.0",
+			"url": "https://commons.wikimedia.org/wiki/File:Leslie_A200-156.ogg"
+		},
+		"commons:Parovoz_sound.ogg": {
+			"title": "Parovoz sound",
+			"author": "Alex Alex Lep",
+			"licence": "Public domain",
+			"url": "https://commons.wikimedia.org/wiki/File:Parovoz_sound.ogg"
+		},
+		"music": {
+			"each": true
+		},
+		"music:Smoking_Gun.mp3": {
+			"title": "\"Smoking Gun\"",
+			"author": "Kevin MacLeod (incompetech.com)",
+			"licence": "CC-BY 4.0",
+			"url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100345"
+		},
+		"music:Anamalie.mp3": {
+			"title": "\"Anamalie\"",
+			"author": "Kevin MacLeod (incompetech.com)",
+			"licence": "CC-BY 4.0",
+			"url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500007"
+		},
+		"music:Crossing_the_Divide.mp3": {
+			"title": "\"Crossing the Divide\"",
+			"author": "Kevin MacLeod (incompetech.com)",
+			"licence": "CC-BY 4.0",
+			"url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400034"
+		},
+		"music:Cattails.mp3": {
+			"title": "\"Cattails\"",
+			"author": "Kevin MacLeod (incompetech.com)",
+			"licence": "CC-BY 4.0",
+			"url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100743"
+		},
+		"music:Western_Streets.mp3": {
+			"title": "\"Western Streets\"",
+			"author": "Kevin MacLeod (incompetech.com)",
+			"licence": "CC-BY 4.0",
+			"url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100348"
+		},
+		"music:Neo_Western.mp3": {
+			"title": "\"Neo Western\"",
+			"author": "Kevin MacLeod (incompetech.com)",
+			"licence": "CC-BY 4.0",
+			"url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100615"
+		},
+		"music:Undaunted.mp3": {
+			"title": "\"Undaunted\"",
+			"author": "Kevin MacLeod (incompetech.com)",
+			"licence": "CC-BY 4.0",
+			"url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400025"
+		},
+		"music:Robo-Western.mp3": {
+			"title": "\"Robo-Western\"",
+			"author": "Kevin MacLeod (incompetech.com)",
+			"licence": "CC-BY 4.0",
+			"url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100675"
+		},
+		"music:Southern_Gothic.mp3": {
+			"title": "\"Southern Gothic\"",
+			"author": "Kevin MacLeod (incompetech.com)",
+			"licence": "CC-BY 4.0",
+			"url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN2300004"
+		},
+		"music:Anguish.mp3": {
+			"title": "\"Anguish\"",
+			"author": "Kevin MacLeod (incompetech.com)",
+			"licence": "CC-BY 4.0",
+			"url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400047"
+		}
+	},
+	"sounds": {
+		"shot.rifle": {
+			"from": [
+				"gunshot-sounds:sks.wav@2.27+1.0",
+				"gunshot-sounds:sks.wav@5.98+1.5",
+				"gunshot-sounds:sks.wav@7.68+1.8",
+				"gunshot-sounds:sks.wav@9.69+1.6"
+			],
+			"gain": -2,
+			"reach": 140
+		},
+		"shot.sniper": {
+			"from": [
+				"gunshot-sounds:mosin.wav@0.41+1.2",
+				"gunshot-sounds:mosin.wav@3.54+1.3",
+				"gunshot-sounds:mosin.wav@8.82+1.7"
+			],
+			"gain": -1,
+			"reach": 160
+		},
+		"shot.pistol": {
+			"from": [
+				"gunshot-sounds:cz.wav@2.8+1.1",
+				"gunshot-sounds:cz.wav@4.03+1.3",
+				"gunshot-sounds:cz.wav@5.52+1.2"
+			],
+			"gain": -4,
+			"reach": 110
+		},
+		"shot.shotgun": {
+			"from": [
+				"gunshot-sounds:shotty.wav",
+				"q009s-weapon-sounds:shotgun.ogg",
+				"q009s-weapon-sounds:shotgun2.ogg"
+			],
+			"gain": -1,
+			"reach": 130
+		},
+		"shot.machinegun": {
+			"from": [
+				"light-machine-gun:lmg_fire01.mp3",
+				"q009s-weapon-sounds:minigun.ogg",
+				"q009s-weapon-sounds:minigun2.ogg",
+				"q009s-weapon-sounds:minigun3.ogg"
+			],
+			"gain": -3,
+			"reach": 140
+		},
+		"shot.heavy": {
+			"from": [
+				"q009s-weapon-sounds:rifle.ogg",
+				"q009s-weapon-sounds:rifle2.ogg",
+				"q009s-weapon-sounds:rifle3.ogg"
+			],
+			"gain": -1,
+			"reach": 160
+		},
+		"shot.distant": {
+			"from": [
+				"gunshot-sounds:sks.wav@2.27+1.0",
+				"gunshot-sounds:mosin.wav@3.54+1.3",
+				"gunshot-sounds:sks.wav@7.68+1.8"
+			],
+			"gain": -10,
+			"low": 700,
+			"reach": 300
+		},
+		"shot.laser": {
+			"from": [
+				"sci-fi-sounds:laserLarge_000.ogg",
+				"sci-fi-sounds:laserLarge_002.ogg",
+				"sci-fi-sounds:laserLarge_003.ogg",
+				"sci-fi-sounds:laserLarge_004.ogg"
+			],
+			"gain": -4,
+			"reach": 110
+		},
+		"shot.laser_small": {
+			"from": [
+				"sci-fi-sounds:laserSmall_001.ogg",
+				"sci-fi-sounds:laserSmall_002.ogg",
+				"sci-fi-sounds:laserSmall_003.ogg",
+				"sci-fi-sounds:laserRetro_002.ogg"
+			],
+			"gain": -6
+		},
+		"shot.launcher": {
+			"from": [
+				"q009s-weapon-sounds:rlauncher.ogg",
+				"q009s-weapon-sounds:rlauncher2.ogg",
+				"q009s-weapon-sounds:rlauncher3.ogg"
+			],
+			"gain": -2,
+			"reach": 130
+		},
+		"gun.empty": {
+			"from": [
+				"q009s-weapon-sounds:outofammo.ogg",
+				"fps-placeholder-sounds:gun_outofammo_01.wav"
+			],
+			"gain": -10
+		},
+		"gun.reload": {
+			"from": [
+				"metal-interactions:metal_interaction1.wav",
+				"metal-interactions:metal_interaction2.wav",
+				"jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Lock Mechanism_Lock_01.wav",
+				"jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Lock Mechanism_Lock_02.wav"
+			],
+			"gain": -10
+		},
+		"impact.flesh": {
+			"from": [
+				"impact:qubodupImpactMeat01.flac",
+				"impact:qubodupImpactMeat02.flac",
+				"fps-placeholder-sounds:bodyimpact_jack_01.wav",
+				"100-cc0-sfx-2:sfx100v2_hit_01.ogg"
+			],
+			"gain": -6
+		},
+		"impact.metal": {
+			"from": [
+				"impact:qubodupImpactMetal.flac",
+				"sci-fi-sounds:impactMetal_000.ogg",
+				"sci-fi-sounds:impactMetal_001.ogg",
+				"sci-fi-sounds:impactMetal_002.ogg",
+				"sci-fi-sounds:impactMetal_003.ogg"
+			],
+			"gain": -7
+		},
+		"impact.dirt": {
+			"from": [
+				"impact:qubodupImpactStone.flac",
+				"100-cc0-sfx-2:sfx100v2_stones_01.ogg",
+				"100-cc0-sfx-2:sfx100v2_stones_02.ogg",
+				"100-cc0-sfx-2:sfx100v2_stones_03.ogg",
+				"80-cc0-rpg-sfx:stones_04.ogg"
+			],
+			"gain": -7
+		},
+		"impact.wood": {
+			"from": [
+				"impact:qubodupImpactWood.flac",
+				"100-cc0-metal-and-wood-sfx:wood_hit_01.ogg",
+				"100-cc0-metal-and-wood-sfx:wood_hit_02.ogg",
+				"100-cc0-metal-and-wood-sfx:wood_hit_03.ogg"
+			],
+			"gain": -7
+		},
+		"impact.glass": {
+			"from": [
+				"100-cc0-sfx-2:sfx100v2_glass_02.ogg",
+				"100-cc0-sfx-2:sfx100v2_glass_03.ogg",
+				"100-cc0-sfx-2:sfx100v2_glass_05.ogg"
+			],
+			"gain": -8
+		},
+		"explosion.big": {
+			"from": [
+				"2-high-quality-explosions:explode.wav",
+				"q009s-weapon-sounds:explosion.ogg",
+				"sci-fi-sounds:explosionCrunch_003.ogg"
+			],
+			"gain": 2,
+			"reach": 220
+		},
+		"explosion.small": {
+			"from": [
+				"2-high-quality-explosions:explodemini.wav",
+				"sci-fi-sounds:explosionCrunch_001.ogg",
+				"sci-fi-sounds:explosionCrunch_000.ogg"
+			],
+			"gain": 0,
+			"reach": 150
+		},
+		"explosion.distant": {
+			"from": [
+				"sci-fi-sounds:lowFrequency_explosion_000.ogg",
+				"2-high-quality-explosions:explode.wav"
+			],
+			"gain": -8,
+			"low": 500,
+			"reach": 400
+		},
+		"engine.idle": {
+			"from": [
+				"engine-loop-heavy-vehicletank:WAV/engine_heavy_loop.wav"
+			],
+			"gain": 0,
+			"loop": true,
+			"reach": 70
+		},
+		"engine.low": {
+			"from": [
+				"engine-loop-heavy-vehicletank:WAV/faster_speeds/engine_heavy_slow_loop.wav"
+			],
+			"gain": 1,
+			"loop": true,
+			"reach": 90
+		},
+		"engine.mid": {
+			"from": [
+				"engine-loop-heavy-vehicletank:WAV/faster_speeds/engine_heavy_average_loop.wav"
+			],
+			"gain": 2,
+			"loop": true,
+			"reach": 100
+		},
+		"engine.high": {
+			"from": [
+				"engine-loop-heavy-vehicletank:WAV/faster_speeds/engine_heavy_fast_loop.wav"
+			],
+			"gain": 3,
+			"loop": true,
+			"reach": 110
+		},
+		"engine.buggy": {
+			"from": [
+				"car-sound-effects-pack-low-quality:Car_Engine_Loop_2.ogg"
+			],
+			"gain": 0,
+			"loop": true,
+			"seam": 0.3,
+			"reach": 110
+		},
+		"engine.start": {
+			"from": [
+				"car-engine-start-01:generic_car_startengine.wav",
+				"car-engine-start-01:engine_start_02.mp3"
+			],
+			"gain": -6
+		},
+		"engine.stop": {
+			"from": [
+				"car-sound-effects-pack-low-quality:Car_Engine_Turning_Off.ogg"
+			],
+			"gain": -8
+		},
+		"vehicle.boost": {
+			"from": [
+				"sci-fi-sounds:thrusterFire_000.ogg@0+2.2",
+				"sci-fi-sounds:thrusterFire_002.ogg@0+2.2"
+			],
+			"gain": -3,
+			"fade": 1.2,
+			"reach": 110
+		},
+		"vehicle.boost_loop": {
+			"from": [
+				"sci-fi-sounds:thrusterFire_001.ogg"
+			],
+			"gain": 2,
+			"loop": true,
+			"seam": 0.6,
+			"reach": 100
+		},
+		"vehicle.crash": {
+			"from": [
+				"crash-collision:qubodup-crash.ogg",
+				"100-cc0-metal-and-wood-sfx:metal_falling_01.ogg",
+				"100-cc0-metal-and-wood-sfx:metal_slam_01.ogg",
+				"100-cc0-sfx:metal_12.ogg"
+			],
+			"gain": -1,
+			"reach": 120
+		},
+		"vehicle.scrape": {
+			"from": [
+				"100-cc0-metal-and-wood-sfx:metal_sheet_01.ogg",
+				"100-cc0-metal-and-wood-sfx:metal_sheet_03.ogg",
+				"100-cc0-metal-and-wood-sfx:metal_sheet_06.ogg"
+			],
+			"gain": -7
+		},
+		"vehicle.door": {
+			"from": [
+				"car-sound-effects-pack-low-quality:Car_Door_Close.ogg",
+				"car-sound-effects-pack-low-quality:Car_Hood_Close.ogg"
+			],
+			"gain": -8
+		},
+		"vehicle.horn": {
+			"from": [
+				"car-sound-effects-pack-low-quality:Car_Horn.ogg"
+			],
+			"gain": -4,
+			"reach": 130
+		},
+		"step.gravel": {
+			"from": [
+				"footsteps:gravel/0.ogg",
+				"footsteps:gravel/2.ogg",
+				"footsteps:gravel/4.ogg",
+				"footsteps:gravel/5.ogg",
+				"footsteps:gravel/7.ogg",
+				"footsteps:gravel/9.ogg"
+			],
+			"gain": -16,
+			"reach": 30
+		},
+		"step.concrete": {
+			"from": [
+				"footsteps:boots/0.ogg",
+				"footsteps:boots/2.ogg",
+				"footsteps:boots/4.ogg",
+				"footsteps:boots/6.ogg",
+				"fantozzis-footsteps-grasssand-stone:flac/Fantozzi-StoneL1.flac",
+				"fantozzis-footsteps-grasssand-stone:flac/Fantozzi-StoneR2.flac"
+			],
+			"gain": -17,
+			"reach": 30
+		},
+		"step.sand": {
+			"from": [
+				"fantozzis-footsteps-grasssand-stone:flac/Fantozzi-SandL1.flac",
+				"fantozzis-footsteps-grasssand-stone:flac/Fantozzi-SandL2.flac",
+				"fantozzis-footsteps-grasssand-stone:flac/Fantozzi-SandL3.flac",
+				"fantozzis-footsteps-grasssand-stone:flac/Fantozzi-SandR1.flac",
+				"fantozzis-footsteps-grasssand-stone:flac/Fantozzi-SandR2.flac",
+				"fantozzis-footsteps-grasssand-stone:flac/Fantozzi-SandR3.flac"
+			],
+			"gain": -17,
+			"reach": 30
+		},
+		"step.wood": {
+			"from": [
+				"footsteps:wood/0.ogg",
+				"footsteps:wood/2.ogg",
+				"footsteps:wood/4.ogg",
+				"footsteps:wood/6.ogg",
+				"footsteps:wood/8.ogg"
+			],
+			"gain": -16,
+			"reach": 30
+		},
+		"step.metal": {
+			"from": [
+				"footsteps:metal/0.ogg",
+				"footsteps:metal/1.ogg",
+				"footsteps:metal/2.ogg",
+				"footsteps:metal/5.ogg",
+				"footsteps:metal/6.ogg"
+			],
+			"gain": -16,
+			"reach": 35
+		},
+		"step.heavy": {
+			"from": [
+				"robotic-mechanic-step-sounds:robotstep1.wav",
+				"robotic-mechanic-step-sounds:robotstep2.wav",
+				"robotic-mechanic-step-sounds:robotstep3.wav",
+				"robotic-mechanic-step-sounds:robotstep4.wav"
+			],
+			"gain": -6,
+			"reach": 80
+		},
+		"creature.small.idle": {
+			"from": [
+				"80-cc0-creture-sfx-2:bug_05.ogg",
+				"80-cc0-creture-sfx-2:bug_06.ogg",
+				"80-cc0-creture-sfx-2:bug_08.ogg",
+				"80-cc0-creture-sfx-2:bug_10.ogg",
+				"80-cc0-creture-sfx-2:bug_11.ogg"
+			],
+			"gain": -12
+		},
+		"creature.small.attack": {
+			"from": [
+				"80-cc0-creture-sfx-2:attack_03.ogg",
+				"80-cc0-creture-sfx-2:attack_04.ogg",
+				"80-cc0-creture-sfx-2:alien_07.ogg",
+				"80-cc0-creture-sfx-2:alien_09.ogg"
+			],
+			"gain": -7
+		},
+		"creature.small.pain": {
+			"from": [
+				"80-cc0-creature-sfx:bug_04.ogg",
+				"80-cc0-creture-sfx-2:bug_12.ogg",
+				"80-cc0-creture-sfx-2:bug_13.ogg",
+				"80-cc0-creature-sfx:bug_03.ogg"
+			],
+			"gain": -8
+		},
+		"creature.small.die": {
+			"from": [
+				"80-cc0-creture-sfx-2:die_04.ogg",
+				"80-cc0-creature-sfx:scream_01.ogg"
+			],
+			"gain": -6
+		},
+		"creature.medium.idle": {
+			"from": [
+				"rpg-sound-pack:gutteral beast/mnstr3.wav",
+				"rpg-sound-pack:gutteral beast/mnstr5.wav",
+				"rpg-sound-pack:gutteral beast/mnstr9.wav",
+				"rpg-sound-pack:gutteral beast/mnstr11.wav"
+			],
+			"gain": -9
+		},
+		"creature.medium.roar": {
+			"from": [
+				"monster-sound-pack-volume-1:Monster-1.wav",
+				"monster-sound-pack-volume-1:Monster-2.wav",
+				"monster-sound-pack-volume-1:Monster-3.wav"
+			],
+			"gain": -2,
+			"reach": 120
+		},
+		"creature.medium.attack": {
+			"from": [
+				"monster-sound-pack-volume-1:Monster-4.wav",
+				"monster-sound-pack-volume-1:Monster-5.wav",
+				"monster-sound-pack-volume-1:Monster-6.wav",
+				"monster-sound-pack-volume-1:Monster-7.wav"
+			],
+			"gain": -5
+		},
+		"creature.medium.pain": {
+			"from": [
+				"15-monster-gruntpaindeath-sounds:painb.wav",
+				"15-monster-gruntpaindeath-sounds:paind.wav",
+				"15-monster-gruntpaindeath-sounds:paine.wav",
+				"15-monster-gruntpaindeath-sounds:pains.wav"
+			],
+			"gain": -5
+		},
+		"creature.medium.die": {
+			"from": [
+				"15-monster-gruntpaindeath-sounds:deathd.wav",
+				"15-monster-gruntpaindeath-sounds:deathe.wav",
+				"15-monster-gruntpaindeath-sounds:deaths.wav"
+			],
+			"gain": -3
+		},
+		"creature.large.idle": {
+			"from": [
+				"big-scary-troll-sounds:troll-idle-noises.ogg@0+3.6",
+				"big-scary-troll-sounds:troll-idle-noises.ogg@3.92+2.7",
+				"big-scary-troll-sounds:troll-idle-noises.ogg@16.72+4.5"
+			],
+			"gain": -6,
+			"reach": 90,
+			"soft": true
+		},
+		"creature.large.roar": {
+			"from": [
+				"cc0-deep-monster-roar:monster_roar.wav@0.1+4.6",
+				"big-scary-troll-sounds:troll-roars.ogg@7.06+1.8",
+				"big-scary-troll-sounds:troll-roars.ogg@3.6+1.4"
+			],
+			"gain": 2,
+			"reach": 200
+		},
+		"creature.large.attack": {
+			"from": [
+				"monster-sound-effects-pack:monster-1.wav",
+				"monster-sound-effects-pack:monster-8.wav",
+				"monster-sound-effects-pack:monster-10.wav"
+			],
+			"gain": -1,
+			"reach": 100
+		},
+		"creature.large.pain": {
+			"from": [
+				"monster-sound-effects-pack:monster-2.wav",
+				"monster-sound-effects-pack:monster-3.wav",
+				"monster-sound-effects-pack:monster-7.wav",
+				"monster-sound-effects-pack:monster-9.wav"
+			],
+			"gain": -2,
+			"reach": 100
+		},
+		"creature.large.die": {
+			"from": [
+				"big-scary-troll-sounds:scrapped-troll-sounds.ogg@1.64+2.4",
+				"big-scary-troll-sounds:scrapped-troll-sounds.ogg@5.78+2.2"
+			],
+			"gain": 1,
+			"reach": 160
+		},
+		"creature.step": {
+			"from": [
+				"80-cc0-creture-sfx-2:stomp_01.ogg"
+			],
+			"gain": -5,
+			"reach": 80
+		},
+		"ghoul.moan": {
+			"from": [
+				"zombies-sound-pack:zombie-16.wav",
+				"zombies-sound-pack:zombie-17.wav",
+				"zombies-sound-pack:zombie-18.wav",
+				"zombies-sound-pack:zombie-19.wav",
+				"zombies-sound-pack:zombie-21.wav"
+			],
+			"gain": -7
+		},
+		"ghoul.attack": {
+			"from": [
+				"zombies-sound-pack:zombie-1.wav",
+				"zombies-sound-pack:zombie-15.wav",
+				"zombies-sound-pack:zombie-8.wav",
+				"zombies-sound-pack:zombie-9.wav"
+			],
+			"gain": -4
+		},
+		"ghoul.pain": {
+			"from": [
+				"zombies-sound-pack:zombie-11.wav",
+				"zombies-sound-pack:zombie-13.wav",
+				"zombies-sound-pack:zombie-14.wav",
+				"zombies-sound-pack:zombie-5.wav"
+			],
+			"gain": -6
+		},
+		"ghoul.die": {
+			"from": [
+				"zombies-sound-pack:zombie-20.wav",
+				"zombies-sound-pack:zombie-23.wav",
+				"zombies-sound-pack:zombie-12.wav"
+			],
+			"gain": -4
+		},
+		"ghoul.screech": {
+			"from": [
+				"rpg-sound-pack:shade/shade6.wav",
+				"rpg-sound-pack:shade/shade8.wav",
+				"rpg-sound-pack:shade/shade10.wav"
+			],
+			"gain": -3,
+			"reach": 110
+		},
+		"mutant.idle": {
+			"from": [
+				"80-cc0-creture-sfx-2:grunt_06.ogg",
+				"80-cc0-creture-sfx-2:grunt_07.ogg",
+				"80-cc0-creture-sfx-2:grunt_08.ogg",
+				"80-cc0-creture-sfx-2:grunt_09.ogg"
+			],
+			"gain": -8
+		},
+		"mutant.roar": {
+			"from": [
+				"big-scary-troll-sounds:troll-roars.ogg@0+1.35",
+				"big-scary-troll-sounds:troll-roars.ogg@1.86+1.4",
+				"big-scary-troll-sounds:troll-roars.ogg@9.36+1.2"
+			],
+			"gain": 0,
+			"reach": 160
+		},
+		"mutant.attack": {
+			"from": [
+				"rpg-sound-pack:ogre/ogre1.wav",
+				"rpg-sound-pack:ogre/ogre2.wav",
+				"rpg-sound-pack:ogre/ogre3.wav",
+				"rpg-sound-pack:ogre/ogre4.wav",
+				"rpg-sound-pack:ogre/ogre5.wav"
+			],
+			"gain": -3,
+			"reach": 90
+		},
+		"mutant.pain": {
+			"from": [
+				"15-monster-gruntpaindeath-sounds:painp.wav",
+				"15-monster-gruntpaindeath-sounds:painr.wav",
+				"15-monster-gruntpaindeath-sounds:grunt2.wav"
+			],
+			"gain": -3,
+			"reach": 90
+		},
+		"mutant.die": {
+			"from": [
+				"15-monster-gruntpaindeath-sounds:deathr.wav",
+				"15-monster-gruntpaindeath-sounds:deathb.wav"
+			],
+			"gain": 0,
+			"reach": 120
+		},
+		"human.male.pain": {
+			"from": [
+				"11-male-human-paindeath-sounds:pain1.wav",
+				"11-male-human-paindeath-sounds:pain2.wav",
+				"11-male-human-paindeath-sounds:pain3.wav",
+				"11-male-human-paindeath-sounds:pain4.wav",
+				"11-male-human-paindeath-sounds:pain5.wav",
+				"11-male-human-paindeath-sounds:pain6.wav",
+				"11-male-human-paindeath-sounds:painh.wav",
+				"11-male-human-paindeath-sounds:paino.wav"
+			],
+			"gain": -5
+		},
+		"human.male.die": {
+			"from": [
+				"11-male-human-paindeath-sounds:die1.wav",
+				"11-male-human-paindeath-sounds:die2.wav",
+				"11-male-human-paindeath-sounds:deathh.wav",
+				"7-male-pain-voices:12.wav"
+			],
+			"gain": -4
+		},
+		"human.male.shout": {
+			"from": [
+				"aargh-male-screams:aargh0.ogg",
+				"aargh-male-screams:aargh1.ogg",
+				"aargh-male-screams:aargh3.ogg",
+				"aargh-male-screams:aargh4.ogg",
+				"aargh-male-screams:aargh5.ogg"
+			],
+			"gain": -3,
+			"reach": 110
+		},
+		"human.male.effort": {
+			"from": [
+				"15-vocal-male-strainhurtpainjump-sounds:slightscream-01.flac",
+				"15-vocal-male-strainhurtpainjump-sounds:slightscream-03.flac",
+				"15-vocal-male-strainhurtpainjump-sounds:slightscream-04.flac",
+				"15-vocal-male-strainhurtpainjump-sounds:slightscream-08.flac"
+			],
+			"gain": -9
+		},
+		"human.female.pain": {
+			"from": [
+				"female-rpg-voice-starter-pack:Type 1/damaged1.wav",
+				"female-rpg-voice-starter-pack:Type 1/damaged2.wav",
+				"female-rpg-voice-starter-pack:Type 1/damaged3.wav",
+				"female-rpg-voice-starter-pack:Type 3/damaged1.wav",
+				"female-rpg-voice-starter-pack:Type 3/damaged2.wav",
+				"female-rpg-voice-starter-pack:Type 3/damaged3.wav"
+			],
+			"gain": -5
+		},
+		"human.female.die": {
+			"from": [
+				"female-screams:4.ogg",
+				"female-screams:3.ogg"
+			],
+			"gain": -4
+		},
+		"human.female.shout": {
+			"from": [
+				"female-screams:1.ogg",
+				"female-screams:2.ogg"
+			],
+			"gain": -3,
+			"reach": 110
+		},
+		"human.female.effort": {
+			"from": [
+				"female-rpg-voice-starter-pack:Type 1/attack1.wav",
+				"female-rpg-voice-starter-pack:Type 1/attack2.wav",
+				"female-rpg-voice-starter-pack:Type 1/attack3.wav",
+				"female-rpg-voice-starter-pack:Type 3/attack1.wav",
+				"female-rpg-voice-starter-pack:Type 3/attack2.wav"
+			],
+			"gain": -8
+		},
+		"robot.beep": {
+			"from": [
+				"ui-sound-effects-library:Click_Electronic_02.mp3",
+				"ui-sound-effects-library:Click_Electronic_05.mp3",
+				"ui-sound-effects-library:Click_Electronic_09.mp3",
+				"ui-sound-effects-library:Click_Electronic_13.mp3"
+			],
+			"gain": -9
+		},
+		"robot.chatter": {
+			"from": [
+				"sci-fi-sounds:computerNoise_000.ogg@0+1.2",
+				"sci-fi-sounds:computerNoise_002.ogg@1+1.1",
+				"sci-fi-sounds:computerNoise_003.ogg@2+1.3"
+			],
+			"gain": -9,
+			"fade": 0.1
+		},
+		"robot.servo": {
+			"from": [
+				"robotic-mechanic-step-sounds:robot1.wav",
+				"robotic-mechanic-step-sounds:robot2.wav",
+				"robotic-mechanic-step-sounds:robot3.wav"
+			],
+			"gain": -10
+		},
+		"robot.step": {
+			"from": [
+				"robotic-mechanic-step-sounds:robotstep2.wav",
+				"robotic-mechanic-step-sounds:robotstep3.wav",
+				"robotic-mechanic-step-sounds:robotstep4.wav"
+			],
+			"gain": -9,
+			"reach": 60
+		},
+		"robot.start": {
+			"from": [
+				"robotic-mechanic-step-sounds:robotstand.wav"
+			],
+			"gain": -8
+		},
+		"robot.die": {
+			"from": [
+				"robotic-mechanic-step-sounds:robotstomp.wav",
+				"robotic-mechanic-step-sounds:robot4.wav"
+			],
+			"gain": -4
+		},
+		"train.horn": {
+			"from": [
+				"commons:AirChime_K5LA.ogg@0.45+4.6",
+				"commons:Nathan_M5.ogg@6.9+4.2",
+				"commons:Leslie_A200-156.ogg@2.3+2.6"
+			],
+			"gain": 2,
+			"reach": 600,
+			"fade": 0.6,
+			"soft": true
+		},
+		"train.horn_far": {
+			"from": [
+				"commons:AirChime_K5LA.ogg@0.45+7.0",
+				"commons:Nathan_M5.ogg@0.3+10.4"
+			],
+			"gain": -9,
+			"low": 900,
+			"reach": 900,
+			"fade": 1.5,
+			"soft": true
+		},
+		"train.whistle": {
+			"from": [
+				"steam-whistle:steam_whistle.wav",
+				"steam-whistle:steamwhistle_0.wav",
+				"commons:Parovoz_sound.ogg"
+			],
+			"gain": 0,
+			"reach": 500,
+			"fade": 0.15
+		},
+		"steam.hiss": {
+			"from": [
+				"steam-release-sounds:steam hisses - Marker #1.wav",
+				"steam-release-sounds:steam hisses - Marker #2.wav",
+				"steam-release-sounds:steam hisses - Marker #3.wav",
+				"steam-release-sounds:steam hisses - Marker #5.wav"
+			],
+			"gain": -10,
+			"reach": 60
+		},
+		"machine.press": {
+			"from": [
+				"jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Large Mechanical Press Hit and Pressure Release_01.wav",
+				"jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Large Mechanical Press Hit and Pressure Release_02.wav",
+				"jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Large Mechanical Press Hit and Pressure Release_03.wav"
+			],
+			"gain": -8,
+			"reach": 80
+		},
+		"machine.hum": {
+			"from": [
+				"steam-boiler-sound-loop:generator_loop.wav"
+			],
+			"gain": -2,
+			"loop": true,
+			"seam": 0.5,
+			"bus": "Ambience",
+			"reach": 60
+		},
+		"machine.works": {
+			"from": [
+				"jc-sounds-mechanical-pack-vol-1:Loop_Mechanical Pack Vol 1_Conveyor Belt Machine Running with Steam Release.wav"
+			],
+			"gain": -4,
+			"loop": true,
+			"bus": "Ambience",
+			"reach": 60
+		},
+		"siren.raid": {
+			"from": [
+				"siren-air-raid-sound-effect-loop:siren.ogg"
+			],
+			"gain": -1,
+			"loop": true,
+			"seam": 1.0,
+			"reach": 400
+		},
+		"alarm.short": {
+			"from": [
+				"sirens-and-alarm-noise:siren.mp3@8.6+3.3"
+			],
+			"gain": -4,
+			"reach": 250
+		},
+		"bell.big": {
+			"from": [
+				"church-bell:churchbell.flac"
+			],
+			"gain": -3,
+			"reach": 250
+		},
+		"bell.hand": {
+			"from": [
+				"100-cc0-sfx:bell_01.ogg",
+				"100-cc0-sfx:bell_03.ogg"
+			],
+			"gain": -9
+		},
+		"speaker.click": {
+			"from": [
+				"jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Clockwork Gear_Small_01.wav",
+				"ui-sound-effects-library:Click_Mechanical_00.mp3",
+				"ui-sound-effects-library:Click_Mechanical_01.mp3"
+			],
+			"gain": -9
+		},
+		"speaker.static": {
+			"from": [
+				"frequency-static-sound-effects:static2demo.mp3@4+.5",
+				"frequency-static-sound-effects:static2demo.mp3@11+.7",
+				"frequency-static-sound-effects:static7demo.mp3@6+.6"
+			],
+			"gain": -14,
+			"fade": 0.08
+		},
+		"radio.tuning": {
+			"from": [
+				"frequency-static-sound-effects:static5demo.mp3@3+2.2",
+				"frequency-static-sound-effects:static3demo.mp3@9+2.4",
+				"frequency-static-sound-effects:static7demo.mp3@15+2.0"
+			],
+			"gain": -13,
+			"fade": 0.2
+		},
+		"radio.static": {
+			"from": [
+				"frequency-static-sound-effects:static6demo.mp3@4+16"
+			],
+			"gain": -8,
+			"loop": true,
+			"seam": 1.0,
+			"bus": "Ambience",
+			"reach": 20
+		},
+		"ambience.wind": {
+			"from": [
+				"red-eclipse-sounds:ambience/wastewind.ogg"
+			],
+			"gain": -2,
+			"loop": true,
+			"seam": 1.5,
+			"bus": "Ambience",
+			"channels": 2
+		},
+		"ambience.night": {
+			"from": [
+				"crickets-ambient-noise-loopable:crickets-oneloop.mp3"
+			],
+			"gain": -9,
+			"loop": true,
+			"seam": 0.4,
+			"bus": "Ambience",
+			"channels": 2
+		},
+		"ambience.highway": {
+			"from": [
+				"100-cc0-sfx-2:sfx100v2_loop_highway.ogg"
+			],
+			"gain": -6,
+			"loop": true,
+			"bus": "Ambience",
+			"channels": 2
+		},
+		"wind.gust": {
+			"from": [
+				"wind:Wind.ogg",
+				"wind:Wind2.ogg"
+			],
+			"gain": -12,
+			"bus": "Ambience",
+			"fade": 0.8
+		},
+		"thunder.far": {
+			"from": [
+				"thunder-lightning-ambience-field-recording:gregor_quendel_-_free_thunder_ambience_-_mp3.mp3@290+9.5",
+				"thunder-lightning-ambience-field-recording:gregor_quendel_-_free_thunder_ambience_-_mp3.mp3@610+9.5",
+				"thunder-lightning-ambience-field-recording:gregor_quendel_-_free_thunder_ambience_-_mp3.mp3@170+9.5",
+				"thunder-lightning-ambience-field-recording:gregor_quendel_-_free_thunder_ambience_-_mp3.mp3@130+9.5"
+			],
+			"gain": -7,
+			"bus": "Ambience",
+			"fade": 2.5,
+			"soft": true
+		},
+		"thunder.near": {
+			"from": [
+				"thunder-lightning-ambience-field-recording:gregor_quendel_-_free_thunder_ambience_-_mp3.mp3@640+10"
+			],
+			"gain": -1,
+			"bus": "Ambience",
+			"fade": 3,
+			"soft": true
+		},
+		"door.wood_open": {
+			"from": [
+				"50-rpg-sound-effects:doorOpen_1.ogg",
+				"50-rpg-sound-effects:doorOpen_2.ogg"
+			],
+			"gain": -9
+		},
+		"door.wood_close": {
+			"from": [
+				"50-rpg-sound-effects:doorClose_1.ogg",
+				"50-rpg-sound-effects:doorClose_2.ogg",
+				"50-rpg-sound-effects:doorClose_3.ogg"
+			],
+			"gain": -8
+		},
+		"door.metal_open": {
+			"from": [
+				"100-cc0-metal-and-wood-sfx:metal_open_01.ogg",
+				"100-cc0-metal-and-wood-sfx:lock_open_01.ogg"
+			],
+			"gain": -8
+		},
+		"door.metal_close": {
+			"from": [
+				"100-cc0-metal-and-wood-sfx:metal_close_01.ogg",
+				"100-cc0-metal-and-wood-sfx:metal_slam_01.ogg"
+			],
+			"gain": -6
+		},
+		"door.rail": {
+			"from": [
+				"jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Heavy Wooden Door on Rails_Open_Long.wav",
+				"jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Heavy Wooden Door on Rails_Close_Long.wav"
+			],
+			"gain": -7
+		},
+		"caps": {
+			"from": [
+				"80-cc0-rpg-sfx:item_coins_01.ogg",
+				"80-cc0-rpg-sfx:item_coins_02.ogg",
+				"80-cc0-rpg-sfx:item_coins_03.ogg",
+				"50-rpg-sound-effects:handleCoins.ogg",
+				"50-rpg-sound-effects:handleCoins2.ogg"
+			],
+			"gain": -11
+		},
+		"paper": {
+			"from": [
+				"100-cc0-sfx:paper_01.ogg",
+				"100-cc0-sfx:paper_02.ogg",
+				"100-cc0-sfx:paper_04.ogg",
+				"50-rpg-sound-effects:bookFlip1.ogg",
+				"50-rpg-sound-effects:bookFlip2.ogg"
+			],
+			"gain": -12
+		},
+		"pickup": {
+			"from": [
+				"50-rpg-sound-effects:handleSmallLeather.ogg",
+				"50-rpg-sound-effects:handleSmallLeather2.ogg",
+				"50-rpg-sound-effects:cloth2.ogg",
+				"50-rpg-sound-effects:cloth4.ogg"
+			],
+			"gain": -11
+		},
+		"pickup.metal": {
+			"from": [
+				"80-cc0-rpg-sfx:item_misc_01.ogg",
+				"80-cc0-rpg-sfx:item_misc_02.ogg",
+				"80-cc0-rpg-sfx:item_misc_03.ogg",
+				"100-cc0-metal-and-wood-sfx:tools_02.ogg",
+				"100-cc0-metal-and-wood-sfx:tools_05.ogg"
+			],
+			"gain": -12
+		},
+		"work.hammer": {
+			"from": [
+				"100-cc0-metal-and-wood-sfx:hammer_01.ogg",
+				"100-cc0-metal-and-wood-sfx:hammer_02.ogg",
+				"100-cc0-metal-and-wood-sfx:hammer_03.ogg",
+				"100-cc0-metal-and-wood-sfx:hammer_04.ogg"
+			],
+			"gain": -9
+		},
+		"work.wrench": {
+			"from": [
+				"100-cc0-metal-and-wood-sfx:tools_01.ogg",
+				"100-cc0-metal-and-wood-sfx:tools_04.ogg",
+				"100-cc0-metal-and-wood-sfx:tools_08.ogg",
+				"100-cc0-metal-and-wood-sfx:tools_09.ogg"
+			],
+			"gain": -11
+		},
+		"ui.tick": {
+			"from": [
+				"ui-sound-effects-library:Click_Soft_00.mp3",
+				"ui-sound-effects-library:Click_Soft_01.mp3",
+				"ui-sound-effects-library:Click_Soft_02.mp3"
+			],
+			"gain": -18,
+			"spread": 0,
+			"bus": "SFX"
+		},
+		"ui.click": {
+			"from": [
+				"ui-sound-effects-library:Click_Standard_00.mp3",
+				"ui-sound-effects-library:Click_Standard_01.mp3"
+			],
+			"gain": -14,
+			"spread": 0,
+			"bus": "SFX"
+		},
+		"ui.confirm": {
+			"from": [
+				"metal-interactions:metal_button_press1.wav"
+			],
+			"gain": -11,
+			"spread": 0,
+			"bus": "SFX"
+		},
+		"ui.back": {
+			"from": [
+				"ui-sound-effects-library:Slide_Soft_00.mp3"
+			],
+			"gain": -14,
+			"spread": 0,
+			"bus": "SFX"
+		},
+		"ui.error": {
+			"from": [
+				"jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Misc Mechanical Device Lock_Close_01.wav"
+			],
+			"gain": -12,
+			"spread": 0,
+			"bus": "SFX"
+		}
+	},
+	"music": {
+		"title": {
+			"from": [
+				"music:Smoking_Gun.mp3"
+			],
+			"gain": 0,
+			"loop": true,
+			"channels": 2
+		},
+		"yard_calm": {
+			"from": [
+				"music:Anamalie.mp3"
+			],
+			"gain": -4,
+			"loop": true,
+			"channels": 2
+		},
+		"yard_night": {
+			"from": [
+				"music:Crossing_the_Divide.mp3"
+			],
+			"gain": -3,
+			"loop": true,
+			"channels": 2
+		},
+		"town": {
+			"from": [
+				"music:Cattails.mp3"
+			],
+			"gain": -5,
+			"loop": true,
+			"channels": 2
+		},
+		"tension": {
+			"from": [
+				"music:Western_Streets.mp3"
+			],
+			"gain": -1,
+			"loop": true,
+			"channels": 2
+		},
+		"raid": {
+			"from": [
+				"music:Neo_Western.mp3@44.98+101.3"
+			],
+			"gain": 1,
+			"loop": true,
+			"channels": 2
+		},
+		"boss": {
+			"from": [
+				"music:Undaunted.mp3"
+			],
+			"gain": 2,
+			"loop": true,
+			"channels": 2
+		},
+		"road": {
+			"from": [
+				"music:Robo-Western.mp3"
+			],
+			"gain": 0,
+			"loop": true,
+			"channels": 2
+		},
+		"wasteland": {
+			"from": [
+				"music:Southern_Gothic.mp3"
+			],
+			"gain": -4,
+			"loop": true,
+			"channels": 2
+		},
+		"aftermath": {
+			"from": [
+				"music:Anguish.mp3"
+			],
+			"gain": -3,
+			"loop": true,
+			"channels": 2
+		}
+	}
+}
