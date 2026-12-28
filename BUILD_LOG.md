@@ -259,3 +259,8 @@
 - 6b8f571. Start inside the gate, remove the extra cots and keep the tonics lights clear of the ward.
 - Boot passed with 81 models. Walked to Night Mail and into the ward. Rereading and reloading paid once.
 - Checked the desktop route in Godot on Linux. The driving and flight site uses its separate south approach.
+
+## Travel desk views
+- 7351fcb. Use in-game stills for each of the five city destinations. Point out the lamp beside the tonics stall at the mission.
+- Boot passed with 81 models. Opened the travel desk and reviewed all five images and the directions.
+- Kept the existing title artwork and optional photo overrides.
