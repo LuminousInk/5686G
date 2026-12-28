@@ -1,0 +1,67 @@
+// Window bays are measured in metres. Each footprint selects its own sash,
+// brick bond and reflectance, while the building keeps its surveyed rotation.
+export const frontage=`
+uniform sampler2D brickMap;
+uniform sampler2D wallMap;
+uniform sampler2D ironMap;
+uniform sampler2D spallMap;
+varying vec3 localWall;
+varying vec4 span;
+varying vec3 localView;
+vec3 blockFace(vec3 tint,vec3 n,vec3 eye,vec3 grain,vec3 coord,inout float occlusion){
+  float seed=span.w;
+  bool roof=abs(n.y)>.54;
+  bool east=abs(coord.x)>abs(coord.z);
+  vec2 wall=roof?wp.xz:vec2(east?localWall.z:localWall.x,localWall.y);
+  vec2 scale=vec2(east?span.z:span.x,span.y);
+  vec2 ray=vec2(east?localView.z:localView.x,localView.y)/max(.75,abs(east?localView.x:localView.z));
+  vec2 adr=wall*vec2(.319,.378)+seed*vec2(.384,1.485);
+  vec3 stucco=texture2D(wallMap,adr*.69).rgb;
+  vec3 brick=texture2D(brickMap,adr).rgb;
+  vec3 wear=texture2D(spallMap,wall*.21+seed).rgb;
+  vec3 leaks=texture2D(noiseMap,wall*vec2(.217,.034)+seed).rgb;
+  float sill=smoothstep(-1.6,-.16,wall.y);
+  float edge=1.-smoothstep(.05,.68,.5*scale.x-abs(wall.x));
+  float failure=smoothstep(.43,.742,.52*leaks.b+.35*wear.r+.25*grain.r+.08*edge+.087*sill);
+  float chip=smoothstep(.342,.79,stucco.g*.63+leaks.r*.43+.37*failure);
+  bool factory=seed<.237;
+  bool tall=seed>.776&&span.y>25.;
+  bool tenement=seed>.35&&seed<.616;
+  vec3 coat=roof?stucco:(factory||tenement?brick:stucco);
+  coat=mix(coat,wear,chip*.689);
+  vec3 color=tint*(.55+.936*coat+.12*grain.g);
+  color=mix(color,color*vec3(.726,.59,.516),failure*.66);
+  color*=(.768+.391*leaks.g)*(1.-.16*sill);
+  if(roof||scale.y<7.71||scale.x<2.19||min(span.x,span.z)<1.22)return color;
+  float bay=tall?1.72:(factory?4.25:(tenement?2.17:3.25));
+  vec2 bayCoord=wall/vec2(bay,3.5)+vec2(.5,0.);
+  vec2 pane=fract(bayCoord),cell=floor(bayCoord);
+  vec2 crossbar=abs(pane-.5);
+  vec2 size=tall?vec2(.474,.438):(factory?vec2(.433,.226):(tenement?vec2(.278,.339):vec2(.351,.29)));
+  float distanceToEdge=max(crossbar.x-size.x,crossbar.y-size.y);
+  float aa=clamp(max(fwidth(bayCoord.x),fwidth(bayCoord.y))*.6,.006,.177);
+  float state=hash(cell+seed*19.);
+  float recess=1.-smoothstep(-.007-aa,.019+aa,distanceToEdge);
+  float bar=min(crossbar.x,abs(pane.y-.64));
+  if(factory)bar=min(abs(fract(4.*bayCoord.x)-.5)*.25,abs(pane.y-.438));
+  if(tall)bar=abs(pane.y-.25);
+  float rim=1.-smoothstep(-.017-aa,-.01+aa,distanceToEdge);
+  float windowLight=smoothstep(.012-aa,.023+aa,bar)*rim;
+  vec2 inner=abs(pane-.5-ray*vec2(.274/bay,.079));
+  float inset=smoothstep(-.045-aa,.014+aa,max(inner.x-size.x,inner.y-size.y));
+  float smash=smoothstep(.414,.694,.35*grain.r+.52*wear.g+.37*state);
+  float intact=smoothstep(.225,.331,state)*(1.-.763*smash);
+  vec3 interior=vec3(.057,.051,.044)+.029*grain.r;
+  vec3 outside=mix(vec3(.142,.212,.219),vec3(.266,.34,.385),sat(eye.y*.71+leaks.r));
+  float reflection=smoothstep(.491,.862,texture2D(noiseMap,wall*.011-ray*.051).r);
+  vec3 glass=mix(interior,outside+reflection*vec3(.137,.135,.098),intact);
+  glass=mix(glass,vec3(.183,.137,.102)*(.612+leaks.g*.64),inset*.873);
+  float blind=1.-smoothstep(.003,.053,state);
+  if(tall)color=mix(color,vec3(.162,.22,.218),.48);
+  color*=.82+.274*smoothstep(.16,.65,pane.y+.22*leaks.r);
+  color*=1.-.67*recess;
+  color+=vec3(.064,.051,.036)*smoothstep(.934-aa,.96+aa,pane.y);
+  color=mix(color,glass,windowLight*(1.-blind));
+  occlusion*=1.-recess*.194;
+  return color;
+}`

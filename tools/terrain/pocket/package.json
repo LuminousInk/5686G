@@ -1,0 +1,12 @@
+{
+  "name": "lone-star-pocket",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "sharp": "0.35.5"
+  }
+}
