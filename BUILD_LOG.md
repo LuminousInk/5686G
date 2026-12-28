@@ -244,3 +244,8 @@
 - 8539428. Break up the roof and stage, place the clinic, ambulance and Navarro wagon and give the survivors rescue dialogue.
 - Godot boot passed. Checked 30 angles and moved vines, crates and loose cable clear of the stair and rails.
 - The full rescue fight still needs a campaign run. Missing cargo models use the existing freight fallback.
+
+## Courtyard at Mission San José
+- 6eacb5f. Join four sides around the well, chapel, ward and meal counter. Add a bell gate and ten camera paths.
+- Boot passed. Walked 208 m with both packs. Drove in 42 m from the south road and stopped beside the well.
+- Forced desktop OpenGL missed walls. Checked the gate, court and gallery in desktop Vulkan and portable OpenGL.
