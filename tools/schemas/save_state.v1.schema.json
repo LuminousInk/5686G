@@ -345,6 +345,27 @@
             },
             "discovered": {
               "type": "boolean"
+            },
+            "beacons": {
+              "type": "array",
+              "maxItems": 512,
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "salvaged": {
+              "type": "array",
+              "maxItems": 512,
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "corridor_seed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
             }
           },
           "additionalProperties": false
