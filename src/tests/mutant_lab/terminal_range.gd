@@ -4,9 +4,11 @@ extends "res://tests/mutant_lab/impact_range.gd"
 const Targets = preload("res://tests/mutant_lab/terminal_line.gd")
 const Formation = preload("res://tests/mutant_lab/formation_line.gd")
 const Score = preload("res://tests/mutant_lab/terminal_panel.gd")
+const Sound = preload("res://tests/mutant_lab/encounter_audio.gd")
 const ORIGIN := View.MARK + Vector3(0, 0, 2.5)
 var live: Targets = Formation.new()
 var score: Score
+var sound: Sound
 var last := -1
 var until := 0
 
@@ -30,6 +32,19 @@ func _ready() -> void:
 	super._ready()
 	if available:
 		live.health_changed.connect(_hit)
+		if OS.get_environment("MUTANT_LAB_SOUND") == "procedural":
+			sound = Sound.new()
+			add_child(sound)
+			if not sound.attach(live):
+				sound.free()
+				sound = null
+				push_warning("Lab sound disabled. Check the local cue settings.")
+
+
+func _fail() -> void:
+	if sound:
+		sound.reset()
+	super._fail()
 
 
 func _hit(index: int, _hp: int, _terminal: bool, tick: int) -> void:
@@ -82,7 +97,11 @@ func act(command: String) -> void:
 	if command == "reset":
 		last = -1
 		until = 0
+		if sound:
+			sound.reset()
 	super.act(command)
+	if sound:
+		sound.freeze(paused)
 
 
 func _frame() -> void:
@@ -117,3 +136,5 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if available and not paused and not eye and selected >= 0 and live.entries[selected]:
 		_frame()
+	if sound and available and not paused:
+		sound.step()

@@ -12,6 +12,8 @@ Check [held equipment](equipment.md) on individual wearers, then use the [firing
 
 For an equipped encounter, start with [close quarters](clash.md). It connects a chosen opponent's approach, swing, gunfire, weapon reload and defeat in one disposable session. The [group rehearsal](fall.md#playable-session-rehearsal) remains available with all six shooters.
 
+Enable [spatial sound](audio.md) to hear the five weapon patterns, armor contacts and landings in either scene. Turn on [mobile texture limits](wardrobe.md#optional-mobile-texture-profile) and [distance-based idle timing](guard.md#distant-idle-poses) with a separate setting.
+
 ## Run from a source checkout
 
 Use Godot 4.6 stable and the project renderer. In a private shell set `MUTANT_LAB_SOURCE` to the absolute path of an external, self-contained GLB and `MUTANT_LAB_SHA256` to its expected digest. Use real absolute filesystem paths outside Git for source, temporary files and captures. The lab rejects linked paths and Godot virtual paths. Do not place values in project settings or versioned scripts.

@@ -2,6 +2,8 @@
 
 This scene runs one opponent from the [equipped lineup](equipment.md) in a disposable session. It uses the existing FPS controller, session damage and hurt verbs, a single physics clock and one set of clips and equipment for the entire bout. The group [terminal range](fall.md#playable-session-rehearsal) is a separate entry point.
 
+Set `MUTANT_LAB_SOUND=procedural` to hear the [spatial effects](audio.md) during either rehearsal. The default is silent.
+
 ## Play
 
 Use a Godot 4.6 source checkout with the [private loader environment](README.md#run-from-a-source-checkout) and the owner's approved encounter index and digest. Keep all source and generated files outside the project. No source assets are included.
