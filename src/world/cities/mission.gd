@@ -179,9 +179,10 @@ func arcade(size: Vector3) -> void:
 
 func observation() -> void:
 	# Revolving restaurant on a fluted core with a sheared aluminum fascia.
-	roundel(Vector3.UP*26.,8.74,57.,UMBER)
+	var lean := Basis(Vector3.BACK,.027)
+	roundel(lean*Vector3.UP*26.,8.74,57.,UMBER,lean)
 	for i in 24:
-		var a := Basis(Vector3.UP,i*TAU/24.)
+		var a := lean*Basis(Vector3.UP,i*TAU/24.)
 		k.place("stone",a*Vector3(0,26.,4.22),Vector3(.48,56.,.69),LIME,a)
 		if i in [1,2,3,17]: continue
 		k.place("stone",a*Vector3(0,57.,9.32),Vector3(2.51,3.84,.55),ASH,a)
@@ -189,10 +190,11 @@ func observation() -> void:
 		k.place("stone",a*Vector3(0,57.,9.71),Vector3(.17,4.48,.22),IRON,a)
 		if i%5==0:
 			k.place("lamp",a*Vector3(.61,57.71,9.62),Vector3(.92,.46,.11),"ffc17a",a)
-	roundel(Vector3.UP*56.5,12.7,9.,IRON)
+	roundel(lean*Vector3.UP*56.5,12.7,9.,IRON,lean)
 	for y in [53.,54.63,59.4,62.]:
-		roundel(Vector3.UP*y,20.84,.54,LIME)
+		roundel(lean*Vector3.UP*y,20.84,.54,LIME,lean)
 	for i in 8:
-		roundel(Vector3.UP*(49.+i*.47),9.+i*1.48,.54,UMBER)
-	roundel(Vector3.UP*64.,1.61,4.,IRON)
-	roundel(Vector3.UP*69.,.44,10.,RED)
+		roundel(lean*Vector3.UP*(49.+i*.47),9.+i*1.48,.54,UMBER,lean)
+	roundel(lean*Vector3.UP*64.,1.61,4.,IRON,lean)
+	roundel(lean*Vector3.UP*69.,.44,10.,RED,lean)
+	preload("res://world/cities/river_tower.gd").new().build(k)

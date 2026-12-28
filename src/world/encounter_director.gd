@@ -143,7 +143,7 @@ func nest(id: String, at: Vector3) -> void:
 		if id=="river_walk":
 			if world.south.defeated(i):
 				continue
-			pos = world.sectors.location(id,[-40,.55,6-11*i])
+			pos = world.sectors.location(id,[world.south.EAST,.55,6-11*i])
 		var spec: Dictionary = world.resolver.spec("npc."+kind,Vector3(1.5,2.8,1.9) if apex else Vector3(.68,1.8,.5),
 			Color("7f4731" if apex else ("90b252" if kind=="glowing_one" else ("28221d" if kind=="tar_ghoul" else "816453"))),kind)
 		if apex:

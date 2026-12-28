@@ -329,7 +329,8 @@ func _physics_process(dt: float) -> void:
 		world.encounters.patrol(route,at)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	tour.prepare(self,delta)
 	if not flying and not parked:
 		chase()
 	if not eye.current:

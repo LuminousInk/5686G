@@ -60,6 +60,19 @@ func frame(eye: Camera3D,t: float) -> void:
 	eye.look_at(arc(3,t))
 
 
+func prepare(view,dt: float) -> void:
+	if not active or not settling or view.parked:
+		return
+	# A cut can cross an entire city. Publish the new sector before moving
+	# the lens, just as the movie recorder does when changing districts.
+	var world = view.world
+	for i in 6:
+		world.sectors._process(dt)
+		world.cities._process(dt)
+		if i<2 and not world.uplands.queue.is_empty():
+			world.uplands._process(dt)
+
+
 func advance(view,dt: float) -> bool:
 	if not active:
 		return false
@@ -67,8 +80,14 @@ func advance(view,dt: float) -> bool:
 		# Let the live streamer draw the new district before the dolly begins.
 		var sectors = view.world.sectors
 		wait += dt
-		if wait<10. and (view.world.cities.busy() or not sectors.jobs.is_empty()
-			or not sectors.building.is_empty() or sectors.pending!=null or not view.world.uplands.queue.is_empty()):
+		var id: String = sequence[index]
+		if view.stops.posts.has(id):
+			id = "capitol"
+		if wait<10. and (sectors.jobs.has(id) or sectors.building.has(id)):
+			return true
+		# Distant blocks continue streaming independently. A slow alley
+		# outside the shot should never hold the camera at a finished gate.
+		if wait<1.6 and (view.world.cities.busy() or not view.world.uplands.queue.is_empty()):
 			return true
 		settling = false
 	elapsed += dt

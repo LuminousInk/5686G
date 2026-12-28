@@ -16,6 +16,7 @@ func build(owner, kind: String) -> void:
 	index = (int(kit.slot.get_slice("_",2))-1)/4
 	match kind:
 		"canal_bed":
+			preload("res://world/cities/river_craft.gd").new().build(kit,index)
 			if index in [0,5]:
 				sluice(-1 if index==0 else 1)
 			for side in [-1,1]:
@@ -74,6 +75,7 @@ func terrace(side: int) -> void:
 	var building := Vector3(side*14.4,height*.5,0)
 	box(building,Vector3(8,height,13.95),STONE,Basis.IDENTITY,"brick" if lot%3==0 else "stone")
 	collision(building,Vector3(8,height,14))
+	preload("res://world/cities/river_market.gd").new().build(kit,index,side,height)
 	for floor_no in int(height/3.6):
 		var y := 2.+3.6*floor_no
 		for bay in range(-5,6,2):
@@ -112,6 +114,9 @@ func rail(start: Vector3, length: float) -> void:
 
 
 func bridge() -> void:
+	if index in [1,3,4]:
+		preload("res://world/cities/river_landing.gd").new().bridge(kit,index)
+		return
 	box(Vector3.UP*.53,Vector3(15,.94,3),STONE)
 	for j in range(-14,15):
 		var angle := j*PI/29.
@@ -127,6 +132,7 @@ func bridge() -> void:
 
 
 func sluice(end: int) -> void:
+	preload("res://world/cities/river_landing.gd").new().gate(kit,end)
 	# Terminate the pool at a barred flood control intake, clear of both footpaths.
 	var p := Vector3(0,0,6.88*end)
 	box(p+Vector3.UP*2.3,Vector3(10.1,5.4,.42),"242321")

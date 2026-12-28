@@ -2,6 +2,10 @@ extends RefCounted
 
 const WALK := "river_walk"
 const CLEAR := "rose_watch"
+# Canal center is -51 m from the sector origin. East piers reach +7 m,
+# counters start at +9.23 m and solid façades at +10.4 m.
+const EAST := -42.65
+const PAVERS := .38
 const Guard = preload("res://world/cities/occupation.gd")
 var world
 var game
@@ -69,7 +73,7 @@ func dress(id: String,_entries: Array) -> void:
 			body.global_position = world.sectors.location(id,[x+(-7 if x==49 else 7),0,-12])
 		return
 	patrol.clear()
-	guard(root,world.sectors.location(id,[-40,.38,22]),true).rotation.y = PI
+	guard(root,world.sectors.location(id,[EAST,PAVERS,22]),true).rotation.y = PI
 	if secured():
 		relight(root)
 
@@ -104,12 +108,12 @@ func answer(key: int) -> void:
 
 
 func relight(root: Node3D) -> void:
-	for z in [-8,12]:
-		var p: Vector3 = world.sectors.location(WALK,[-40,.38,z])
+	for z in [-6,16]:
+		var p: Vector3 = world.sectors.location(WALK,[EAST,PAVERS,z])
 		patrol.append(guard(root,p))
 		var pole := Node3D.new()
 		root.add_child(pole)
-		pole.global_position = p+Vector3.LEFT*2
+		pole.global_position = p+Vector3.LEFT*2.77
 		game.hub.part(pole,Vector3.UP*2.4,Vector3(.12,4.8,.12),"59483c")
 		game.hub.part(pole,Vector3.UP*4.8,Vector3(.68,.35,.41),"a4885b")
 		var lamp := SpotLight3D.new()
@@ -129,5 +133,5 @@ func update(dt: float) -> void:
 		if not is_instance_valid(unit):
 			continue
 		var phase := elapsed*.29+i*PI
-		unit.global_position = world.sectors.location(WALK,[-40+i*1.3,.38,2+sin(phase)*12])
+		unit.global_position = world.sectors.location(WALK,[EAST-.48+i*.96,PAVERS,-1.+sin(phase)*9.])
 		unit.rotation.y = PI if cos(phase)>0 else 0.
