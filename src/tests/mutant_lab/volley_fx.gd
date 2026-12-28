@@ -8,6 +8,7 @@ var left := PackedFloat32Array()
 var slot := 0
 var impact: CPUParticles3D
 var fresh := false
+var saved_speeds := {}
 
 
 func reserve(count: int) -> void:
@@ -51,6 +52,7 @@ func muzzle(tip: Node3D, at: Vector3, tint: Color, size := 1.0) -> void:
 		copy.show()
 		slot = (slot + 1) % extras.size()
 	var plume: CPUParticles3D = smokes[next.smoke]
+	plume.show()
 	super.muzzle(tip, at, tint, size)
 	# These props face +Z. Smoke drifts up and away from the wearer.
 	plume.direction = (Vector3.UP + tip.global_basis.z.normalized() * 0.57).normalized()
@@ -80,22 +82,37 @@ func burst(kind: String, at: Vector3, normal: Vector3) -> void:
 		super.burst(kind, at, normal)
 	elif not fresh:
 		fresh = true
+		impact.show()
 		impact.global_position = at + normal * 0.03
 		impact.direction = normal
 		impact.restart()
 
 
+func hold_particles(halt: bool) -> void:
+	# Tracers and flashes already follow the manual encounter tick.
+	# Godot advances the CPU particles separately on rendered frames.
+	if halt and saved_speeds.is_empty():
+		for node in get_children():
+			if node is CPUParticles3D:
+				saved_speeds[node] = node.speed_scale
+				node.speed_scale = 0.0
+	elif not halt:
+		for node in saved_speeds:
+			if is_instance_valid(node):
+				node.speed_scale = saved_speeds[node]
+		saved_speeds.clear()
+
+
 func clear() -> void:
+	hold_particles(false)
 	super.clear()
 	fresh = false
 	follow = null
 	slot = 0
-	for group: Array in bursts:
-		for particle: CPUParticles3D in group:
-			particle.emitting = false
-			particle.hide()
-	if impact:
-		impact.emitting = false
+	for node in get_children():
+		if node is CPUParticles3D:
+			node.emitting = false
+			node.hide()
 	flare.hide()
 	flash.light_energy = 0.0
 	for i in extras.size():

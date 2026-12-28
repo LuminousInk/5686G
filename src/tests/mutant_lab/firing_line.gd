@@ -148,6 +148,7 @@ func act(command: String) -> void:
 			eye = not eye
 		"pause":
 			paused = not paused
+			team.pool.hold_particles(paused)
 			contacts.clear()
 		"panel":
 			panel.visible = not panel.visible

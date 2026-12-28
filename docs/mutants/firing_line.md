@@ -60,6 +60,21 @@ Observe `shot(index, from, to, kind, hit)` and `cue(index, name, position)`. Hit
 
 The witness checks identity, mesh sharing, individual shot origins, warning and burst timing, health, reload, protected state, sidestepping over real physics ticks, loss of a late prop before a volley, and cleanup. For rollback coverage append a second file and digest with two otherwise valid loadout rows swapped. Check both exit status and engine output.
 
+## Pause in a burst
+
+The attack clock drives tracers and flashes. Godot advances smoke, sparks, dirt and hit particles on a separate clock. Pausing the lab stores each particle emitter's speed and sets it to zero. Resuming restores the stored speeds. Reset hides any remaining particles, including smoke that was still in the air, until the next firing or contact event restarts that effect.
+
+Use a [guarded encounter](clash.md#pair-the-inputs) with each six-shooter setup. This test pauses after the first simultaneous discharge, waits 90 frames, resumes through the next rounds, resets while paused and checks that the same emitters work again.
+
+```sh
+check=res://tests/mutant_lab/particle_pause_witness.gd
+godot --headless --fixed-fps 60 --path src -s "$check" -- "$encounter" "$encounter_sha"
+MUTANT_LAB_PROFILE=mobile MUTANT_LAB_SOUND=procedural godot --disable-render-loop \
+  --audio-driver Dummy --fixed-fps 60 --path src -s "$check" -- "$encounter" "$encounter_sha"
+```
+
+For visual review, pause with smoke crossing the muzzle, compare the same view after two seconds, then reset without resuming. Check for a stray puff before the next order. Keep all captures private.
+
 ## Inspect reloads
 
 Select a shooter and order two complete bursts. Watch the indicators drain as the shots land. The shooter shifts the weight of the prop while the dial turns twice. The lights refill at the end of the motion. The next order fires from the original stance.
