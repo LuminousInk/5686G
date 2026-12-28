@@ -16,6 +16,9 @@ func cue(id: String) -> void:
 		return
 	counts[id] = counts.get(id,0)+1
 	triggered.emit(id)
+	var score = get_parent().get("score")
+	if score and score.answer(id,null,1.0):
+		return
 	var slot: Dictionary = slots[id]
 	var stream := resolve_stream(id, slot)
 	if not stream:
@@ -40,6 +43,9 @@ func spatial(id: String, point: Vector3, pitch := 1.0) -> void:
 		return
 	counts[id] = counts.get(id,0)+1
 	triggered.emit(id)
+	var score = get_parent().get("score")
+	if score and score.answer(id,point,pitch):
+		return
 	var slot: Dictionary = slots[id]
 	if not emitters.has(id):
 		var source := SpatialAudio3D.new()

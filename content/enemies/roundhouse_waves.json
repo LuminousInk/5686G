@@ -20,6 +20,10 @@
         {
           "enemy_id": "raider",
           "count": 3
+        },
+        {
+          "enemy_id": "raider_veteran",
+          "count": 1
         }
       ]
     },
@@ -30,11 +34,11 @@
       "groups": [
         {
           "enemy_id": "skitter",
-          "count": 4
+          "count": 6
         },
         {
           "enemy_id": "stalker",
-          "count": 2
+          "count": 3
         },
         {
           "enemy_id": "security_bot",
@@ -53,7 +57,11 @@
         },
         {
           "enemy_id": "skitter",
-          "count": 4
+          "count": 5
+        },
+        {
+          "enemy_id": "stalker",
+          "count": 1
         },
         {
           "enemy_id": "heavy",
@@ -76,7 +84,7 @@
         },
         {
           "enemy_id": "marauder",
-          "count": 1
+          "count": 2
         },
         {
           "enemy_id": "heavy",
@@ -102,8 +110,12 @@
           "count": 1
         },
         {
+          "enemy_id": "marauder",
+          "count": 1
+        },
+        {
           "enemy_id": "skitter",
-          "count": 5
+          "count": 6
         }
       ]
     }

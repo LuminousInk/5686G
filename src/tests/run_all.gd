@@ -122,6 +122,13 @@ func run() -> void:
 	await preload("res://tests/story_checks.gd").run(game,check)
 	await preload("res://tests/highway_drive.gd").run(game,check)
 	await preload("res://tests/road_checks.gd").run(game,check)
+	# Hostile behaviour wants a yard nobody has built on.
+	zone.queue_free()
+	await ticks(3)
+	zone = scene.instantiate()
+	root.add_child(zone)
+	await ticks(30)
+	await preload("res://tests/ai_checks.gd").run(zone.get_node("Game"),check)
 	OS.remove_logger(errors)
 	check(not errors.found, "clean runtime log")
 	print("RESULT passed=%d failed=%d" % [passed, failed])

@@ -282,7 +282,7 @@ func draw_talk() -> void:
 	for i in 24:
 		draw_rect(Rect2(0,y-60+i*4,size.x,4),Color("0f0a03",.72*i/24.0))
 	draw_rect(Rect2(0,y+36,size.x,size.y-y-36),Color("0f0a03",.72))
-	HudArt.write(self,Vector2(x,y+small),words[0].replace(" ","").capitalize(),small,1,wide,HORIZONTAL_ALIGNMENT_CENTER)
+	HudArt.write(self,Vector2(x,y+small),StoryWords.title(words[0]),small,1,wide,HORIZONTAL_ALIGNMENT_CENTER)
 	y = paragraph(Vector2(x,y+small+8),speech,wide,1,size.y,HORIZONTAL_ALIGNMENT_CENTER)+16
 	if options.is_empty() and parting<=0:
 		# Nothing to answer. A tap anywhere goes on.

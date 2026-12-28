@@ -12,7 +12,7 @@ var hurt_once := false
 var fear := 0
 var seasoned := false
 # How close it means to get. Every exchange brings it nearer, so a siege does not turn into a stand-off.
-var want := 11.0
+var want := 16.0
 var bound := 0
 
 
@@ -87,7 +87,7 @@ func shooting() -> void:
 			brain.animator.seek(.17,true)
 		phase(AIM,17 if seasoned else 21)
 		return
-	want = maxf(5.5,want-(2.0 if role!="hold" else 1.2))
+	want = maxf(6,want-(2.5 if role!="hold" else 1.6))
 	rest = 40 if role=="hold" else 90
 	release()
 	hide()
@@ -113,7 +113,7 @@ func hiding() -> void:
 		else:
 			strafe(from)
 		return
-	if brain.legs.go(shelter,1.2,0,.6):
+	if brain.legs.go(shelter,1.2,0,.3):
 		brain.say("reloading")
 		phase(WAIT,randi_range(45,80) if seasoned else randi_range(70,130))
 	elif left<=0:
@@ -172,7 +172,7 @@ func plan_flank(side: float) -> bool:
 	var target: Vector3 = brain.squad.known
 	var out := ((body.position-target)*Vector3(1,0,1)).normalized()
 	for turned in [1.7,1.35,2.1]:
-		var at: Vector3 = target+out.rotated(Vector3.UP,turned*side)*brain.spec.range*.7
+		var at: Vector3 = target+out.rotated(Vector3.UP,turned*side)*11.0
 		var path: PackedVector3Array = brain.squad.host.route_between(body.position,at)
 		if path.size()>1 and path[-1].distance_to(at)<2.5 and Cover.length(path)<48:
 			role = "flank_left" if side>0 else "flank_right"
@@ -229,7 +229,7 @@ func flee() -> bool:
 			post = shelter
 			body.set_meta("repath",0)
 		return true
-	if not cover or brain.legs.go(shelter,1.35,0,.7):
+	if not cover or brain.legs.go(shelter,1.35,0,.4):
 		brain.enter("patrol")
 		brain.face(from)
 		# Found at once: turn and fight.

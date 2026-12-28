@@ -139,3 +139,8 @@ func apply(_id: String) -> bool:
 
 func fire(event: String) -> void:
 	fired.emit(event)
+
+
+# Speakers' names arrive in capitals. Give them back their case and keep their spaces.
+static func title(text: String) -> String:
+	return " ".join(Array(text.split(" ")).map(func(word): return word.left(1)+word.substr(1).to_lower()))

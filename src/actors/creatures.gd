@@ -15,9 +15,12 @@ const FORMS := {
 	"conductor":{"radius":.63,"height":2.62,"up":1.32,"bulk":.5,"reach":2.8,"windup":26,"length":84,"stride":2.2,"swing":1.0,"die":"die","muzzle":Vector3(-.165,1.687,1.15),"scale":1.25}
 }
 
+# Robots by other makers: only their size, stride and where the barrels end.
+const MACHINES := {"security_bot":{"radius":.62,"height":1.56,"up":.79,"stride":1.9,"muzzle":Vector3(-.23,1.14,.86)}}
+
 
 static func form(id: String) -> Dictionary:
-	return FORMS.get(id,{})
+	return FORMS.get(id,MACHINES.get(id,{}))
 
 
 static func collide(body: CharacterBody3D, shape: CollisionShape3D, id: String) -> void:

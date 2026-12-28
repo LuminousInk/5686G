@@ -54,7 +54,7 @@ static func run(game, check: Callable) -> void:
 		await game.get_tree().physics_frame
 		if not defense.active:
 			break
-	check.call(defense.completed==2 and defense.shots-shots==9 and game.hp>40,"restored turret defeats raider wave")
+	check.call(defense.completed==2 and defense.shots-shots==13 and game.hp>40,"restored turret defeats raider wave")
 	if path.is_empty():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(saves.slot))
 

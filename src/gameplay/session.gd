@@ -34,6 +34,7 @@ var audio
 var saves
 var story: Story
 var people: People
+var score: Score
 var fixtures: Fixtures
 var director: Director
 var news := News.new()
@@ -108,6 +109,9 @@ func _ready() -> void:
 	add_child(fixtures)
 	director = Director.new(self)
 	add_child(director)
+	score = Score.new(self)
+	add_child(score)
+	sounds.score = score
 
 
 func spawn_enemy(id: String, at: Vector3, mesh_path := "") -> CharacterBody3D:

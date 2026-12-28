@@ -126,6 +126,8 @@ func show_clip(action: String, again := false, pace := 1.0) -> void:
 
 func hurt(remaining: int) -> void:
 	HitReact.play(actor,game,remaining,actor.has_meta("rag") or bulk>0)
+	if game.score:
+		game.score.cry(actor,"die" if remaining<=0 else "pain")
 	if remaining<=0:
 		enter("dead")
 		return
@@ -194,9 +196,12 @@ func act() -> bool:
 	var distance := actor.position.distance_to(eyes.spot())
 	if ploy.crowded(distance):
 		return true
-	if eyes.sees and distance<reach and (windup>=0 or not squad or squad.take("claws",self,ploy.weight,90)):
-		attack(ploy.rhythm)
-		return true
+	if eyes.sees and distance<reach:
+		if windup>=0 or not squad or squad.take("claws",self,ploy.weight,90):
+			attack(ploy.rhythm)
+			return true
+		if melee:
+			return ploy.circle(reach+2.2,.8)
 	if ploy.act(distance):
 		return true
 	enter("rush")
@@ -222,8 +227,12 @@ func attack(interval: int) -> void:
 	cooldown = maxi(interval,form.get("length",LENGTH.get(spec.archetype,0)))-int(form.get("windup",WINDUP.get(spec.archetype,0)))
 	harm(eyes.prey,int(spec.game_damage))
 	volley += 1
+	# One blow is one turn. The next in line gets a chance before the arm comes back.
+	ploy.release()
 	if flash:
 		bang()
+	elif game.score:
+		game.score.cry(actor,"attack")
 
 
 func bang(pitch := 1.0) -> void:
