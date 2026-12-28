@@ -239,3 +239,8 @@
 - 4f66c5c. Add the west watch, broken gate, medical tent, supply trucks, eastern gallery and a furnished ward.
 - Godot booted with 81 models. Checked 25 views and moved the street tree, lamp and bench outside the ward.
 - Keep the baked room and door collision. The portable edition uses the existing substitutes for missing cargo.
+
+## Trial by Fire at Gruene Hall
+- 8539428. Break up the roof and stage, place the clinic, ambulance and Navarro wagon and give the survivors rescue dialogue.
+- Godot boot passed. Checked 30 angles and moved vines, crates and loose cable clear of the stair and rails.
+- The full rescue fight still needs a campaign run. Missing cargo models use the existing freight fallback.
