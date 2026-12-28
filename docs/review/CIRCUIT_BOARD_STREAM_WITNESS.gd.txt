@@ -1,0 +1,77 @@
+extends SceneTree
+# Isolated actual atlas publisher, two explicit bindings only. No graphical frame.
+const Settle=preload("res://tests/circuit_board_settle.gd")
+const TAG="LS-7E904C6F73"
+const ASSET="res://assets/archive/LS-7E904C6F73.glb"
+const HASH="012f9fa7d520661d7c12f5e337eee1fa9ed4f110a737a9c8297075816c711ca0"
+var failed:=0
+func _initialize():run.call_deferred()
+func need(ok:bool,label:String):
+ if not ok:
+  failed+=1
+  push_error("HOLD "+label)
+func vec(v:Vector3)->Array:
+ return [v.x,v.y,v.z]
+func run():
+ var args:=OS.get_cmdline_user_args()
+ need(args.size()==1 and args[0] in ["fallback","source"],"mode")
+ if failed:quit(2);return
+ var source:bool=args[0]=="source"
+ var zone:Node=(load("res://main.tscn") as PackedScene).instantiate()
+ root.add_child(zone)
+ var game=zone.get_node("Game")
+ game.player.process_mode=Node.PROCESS_MODE_DISABLED
+ game.hud.hide()
+ var world=game.corridor
+ world.set_physics_process(false)
+ need(FileAccess.get_sha256(ASSET)==HASH and world.resolver.mounted.has(ASSET),"exact source available")
+ if not source:
+  world.resolver.mounted.erase(ASSET)
+  world.resolver.reference_paths.erase(TAG)
+ need(not world.sectors.wanted.has("boneyard") and not world.sectors.wanted.has("comanche_peak"),"initial target sectors not requested yet")
+ if failed:
+  zone.free();quit(2);return
+ var start_stock:Dictionary=game.bag.stock.duplicate(true)
+ var result:={}
+ for row in [["boneyard","boneyard_cutout_set",[96,-.27,-92],14],["comanche_peak","comanche_peak_circuitry_06",[-29,0,-28],0]]:
+  var sector:String=row[0]
+  var target:Vector3=world.sectors.location(sector,row[2])
+  game.player.position=target+Vector3(0,1.8,0)
+  world.refresh(target)
+  var settle:={}
+  var good:bool=await Settle.run(self,world,zone,settle)
+  need(good and world.sectors.loaded.has(sector),"actual streamed sector "+sector)
+  if not good or not world.sectors.loaded.has(sector):break
+  var root_sector:Node3D=world.sectors.loaded[sector]
+  var parts:Array=[]
+  for child in root_sector.get_children():
+   if child.get_meta("instance_id","")==row[1]:parts.append(child)
+  need(parts.size()==1,"exact instance one "+sector)
+  if parts.size()!=1:break
+  var body:StaticBody3D=parts[0]
+  var shape:=body.get_node_or_null("CollisionShape3D") as CollisionShape3D
+  if shape==null:
+   var hits:=body.find_children("*","CollisionShape3D",false,false)
+   if hits.size()==1:shape=hits[0]
+  need(shape!=null and shape.shape is BoxShape3D,"exact collider "+sector)
+  if shape==null:break
+  var box:=shape.shape as BoxShape3D
+  var visual:Node3D=body.get_node("VisualRoot")
+  need(body.global_position.distance_to(target)<.002 and absf(body.rotation.y-deg_to_rad(row[3]))<.0001 and box.size.is_equal_approx(Vector3(.414,.073,.398)) and shape.position.is_equal_approx(Vector3(0,.0365,0)),"actual placed pose and original box "+sector)
+  need(body.get_meta("placeholder_pending")==not source and body.get_meta("resolved_path")== (ASSET if source else ""),"actual source selection "+sector)
+  need(visual.get_child_count()==1 and visual.transform==Transform3D.IDENTITY,"one exact visual child "+sector)
+  var count:=0
+  for m in visual.find_children("*","MeshInstance3D",true,false):
+   var mesh:Mesh=m.mesh
+   for i in mesh.get_surface_count():
+    var a: Array=mesh.surface_get_arrays(i)
+    var indices:Variant=a[Mesh.ARRAY_INDEX]
+    count+=int((indices.size() if indices!=null and not indices.is_empty() else a[Mesh.ARRAY_VERTEX].size())/3)
+  need(count==(14430 if source else 12),"expected source/fallback triangle count "+sector)
+  result[sector]={"id":row[1],"point":vec(body.global_position),"yaw":body.rotation.y,"collider_size":vec(box.size),"collider_center":vec(shape.position),"sector_objects":root_sector.get_child_count(),"triangles":count,"resolved":body.get_meta("resolved_path"),"frame":settle.last_engine_process_frame}
+ need(game.bag.stock==start_stock,"inventory unchanged")
+ print("CIRCUIT_STREAM_RESULT ",JSON.stringify({"mode":args[0],"data":result,"failures":failed,"headless":true}))
+ zone.queue_free()
+ await process_frame
+ await process_frame
+ quit(0 if failed==0 and result.size()==2 else 2)
