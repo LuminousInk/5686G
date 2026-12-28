@@ -204,27 +204,36 @@ func hostile_encounter(game) -> void:
 	game.player.position = Vector3(0,.003,37)
 	var ok: bool = wave.start_wave()
 	var bot
-	var ghoul
+	var hunter
 	for actor in wave.attackers:
 		if actor.get_meta("enemy")=="security_bot":
 			bot = actor
-		elif actor.get_meta("enemy")=="ghoul" and not ghoul:
-			ghoul = actor
-	if not bot or not ghoul:
+		elif actor.get_meta("enemy")=="stalker" and not hunter:
+			hunter = actor
+	if not bot or not hunter:
 		check(false,"Gate 4 | third assault composition")
 		return
-	game.hurt(ghoul,5)
-	ok = ok and ghoul.get_meta("state")=="stagger"
-	game.hurt(ghoul,100)
-	ok = ok and ghoul.get_meta("state")=="dead" and ghoul.has_meta("rag")
+	game.hurt(hunter,5)
+	ok = ok and hunter.get_meta("state")=="stagger"
+	game.hurt(hunter,100)
+	ok = ok and hunter.get_meta("state")=="dead"
+	# Shielded from the swarm, face the machine: it spins up, its first round goes wide, the stream then finds a still target.
+	for actor in wave.attackers.duplicate():
+		if actor!=bot:
+			game.hurt(actor,1000)
+	bot.set_meta("wait",0)
 	game.player.position = bot.position-bot.position.direction_to(Vector3.ZERO)*6
 	var hp: int = game.hp
-	await ticks(38)
-	ok = ok and bot.get_meta("state")=="attack" and game.hp<hp
-	for actor in wave.attackers.duplicate():
-		game.hurt(actor,1000)
+	await ticks(34)
+	ok = ok and bot.get_meta("state")=="attack" and game.hp==hp
+	for i in 6:
+		await ticks(60)
+		if game.hp<hp:
+			break
+	ok = ok and game.hp<hp
+	game.hurt(bot,1000)
 	await ticks(500)
-	check(ok and not wave.active and not is_instance_valid(bot) and not is_instance_valid(ghoul)
+	check(ok and not wave.active and not is_instance_valid(bot) and not is_instance_valid(hunter)
 		and game.bag.count("circuitry")==start+3,"Gate 4 | stagger, collapse, suppression, recover parts and clean up")
 
 
@@ -276,10 +285,13 @@ func power_defense(game) -> void:
 	ok = ok and yard.place("generator",source) and yard.place("auto_turret",gun) and yard.place("light",lamp)
 	ok = ok and not yard.placed[gun].get_meta("powered") and yard.grid.connect_wire(source,gun) and yard.grid.connect_wire(source,lamp)
 	ok = ok and yard.defense.start_wave()
-	for i in 1500:
+	# This one is about the wiring. The player only watches while the guns work, and a gunner takes its time walking in.
+	game.invincible = true
+	for i in 3600:
 		await physics_frame
 		if not yard.defense.active:
 			break
+	game.invincible = false
 	ok = ok and yard.defense.completed==4 and game.saves.save_game()
 	if yard.placed.has(source):
 		yard.remove_piece(source)

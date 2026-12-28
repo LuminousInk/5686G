@@ -42,7 +42,7 @@ static func mannequin(root: Node3D, tint: Color) -> Skeleton3D:
 
 
 # Names other authors gave the same moves.
-const ALSO := {"idle":"stand","stagger":"pain"}
+const ALSO := {"idle":["stand"],"stagger":["pain","hit"],"die":["turnoff"]}
 
 
 static func animate(root: Node, action: String, again := false, pace := 1.0) -> void:
@@ -51,7 +51,8 @@ static func animate(root: Node, action: String, again := false, pace := 1.0) -> 
 		return
 	var animator: AnimationPlayer = players[0]
 	for clip in animator.get_animation_list():
-		if String(clip).to_lower().contains(action) or ALSO.has(action) and String(clip).to_lower().contains(ALSO[action]):
+		var label := String(clip).to_lower()
+		if label.contains(action) or ALSO.get(action,[]).any(func(other): return label.contains(other)):
 			animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if action in ["idle","run"] else Animation.LOOP_NONE
 			# Restart only a clip that is already running, so every other change keeps its blend.
 			if again and animator.current_animation==clip:
@@ -74,6 +75,8 @@ static func has_actor_mesh(model: Node3D) -> bool:
 static func setup(body: CharacterBody3D, spec: Dictionary, path: String) -> void:
 	var visual := Visuals.pivot(body,"VisualRoot")
 	visual.rotation.y = PI
+	visual.scale = Vector3.ONE*Creatures.form(spec.id).get("scale",1.0)
+	visual.set_meta("size",visual.scale)
 	visual.set_meta("profile",SkeletonProfileHumanoid.new())
 	var model := Visuals.mount(visual,spec if path.is_empty() else {"mesh_path":path})
 	if model and not has_actor_mesh(model):

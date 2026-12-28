@@ -77,7 +77,7 @@ func seek() -> void:
 	for body in game.targets:
 		if not is_instance_valid(body) or not body.visible:
 			continue
-		var chest: Vector3 = body.global_position+Vector3.UP*1.05
+		var chest := Creatures.middle(body)
 		var off := way.angle_to(eye.direction_to(chest))
 		if off<best and mount("roof_mount").distance_to(chest)<95 and game.ray(mount("roof_mount"),chest,skip).get("collider")==body:
 			best = off

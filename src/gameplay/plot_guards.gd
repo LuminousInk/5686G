@@ -142,7 +142,7 @@ func nearest(row: Dictionary, attackers: Array) -> CharacterBody3D:
 	for enemy in attackers:
 		if not is_instance_valid(enemy) or not game.targets.has(enemy) or not enemy.visible:
 			continue
-		var chest: Vector3 = enemy.position+Vector3.UP
+		var chest := Creatures.middle(enemy)
 		if eye.distance_to(chest)<best and game.ray(eye,chest,[game.player.get_rid()]).get("collider")==enemy:
 			best = eye.distance_to(chest)
 			found = enemy

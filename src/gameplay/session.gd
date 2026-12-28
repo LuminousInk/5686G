@@ -157,7 +157,8 @@ func aim(distance: float):
 func hurt(body: CharacterBody3D, amount: int) -> void:
 	if not targets.has(body):
 		return
-	var remaining := int(body.get_meta("hp"))-amount
+	# A weakness on show counts for more.
+	var remaining := int(body.get_meta("hp"))-roundi(amount*body.get_node("Brain").open)
 	body.set_meta("hp",maxi(remaining,0))
 	body.get_node("Brain").hurt(remaining)
 	if remaining <= 0:
