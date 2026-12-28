@@ -75,9 +75,10 @@
   },
   {
    "id": "medical_case",
+   "drive_piece": "case",
    "at": [
     135,
-    0,
+    -0.215,
     103
    ],
    "model": "prop/salvage_crate",
@@ -235,11 +236,11 @@
   {
    "id": "note_alley",
    "at": [
-    133.2,
-    1.4,
-    101.4
+    134.98,
+    1.26,
+    99.68
    ],
-   "yaw": 90,
+   "yaw": 0,
    "title": "Scratched on the wall",
    "text": "WE WAITED FOR THE DOCTOR\nSHE SAID SHE'D COME BACK\nSHE LOOKED LIKE SHE MEANT IT\n\nLower down, in a worse hand:\nstill a nice lady"
   },

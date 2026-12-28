@@ -46,6 +46,7 @@
      "hidden": {
       "type": "boolean"
      },
+     "drive_piece": {"const": "case"},
      "model": {
       "type": "string"
      },

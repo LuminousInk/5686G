@@ -1,0 +1,127 @@
+extends SceneTree
+
+# Run against the live play scene with a fresh user directory. Each walking
+# camera is set 1.65 m above a physics hit after the real sectors are published.
+# Anchor, focus and vertical field of view in Temple local axes.
+const SHOTS := {
+	"countertop":[Vector3(134.7,1.85,102.24),Vector3(132.8,1.01,100.43),52],
+	"alley_note":[Vector3(135.34,1.82,100.93),Vector3(134.97,1.41,99.57),52],
+	"clinic":[Vector3(136.51,1.85,106.79),Vector3(134.14,0.92,100.44),50],
+	"dressing":[Vector3(134.89,1.91,103.97),Vector3(137.017,1.426,100.64),48],
+	"pharmacy":[Vector3(129.41,1.98,103.92),Vector3(132.46,1.25,100.78),53],
+	"loading":[Vector3(142.16,7.01,110.76),Vector3(133.91,1.42,99.98),50],
+	"alley":[Vector3(126.4,1.87,81.74),Vector3(130.37,1.57,91.54),53],
+	"delivery":[Vector3(131.29,1.82,105.35),Vector3(134.32,1.054,100.33),54],
+	"carhop":[Vector3(147.43,1.88,68.23),Vector3(142.79,1.86,65.71),58],
+	"mill":[Vector3(94.12,1.88,74.98),Vector3(98.62,1.845,65.06),53],
+	"pump":[Vector3(94.31,1.87,72.13),Vector3(98,1.63,66.44),59],
+	"regulator":[Vector3(97.61,1.944,66.89),Vector3(98.33,1.45,63.65),61],
+	"interchange":[Vector3(88.67,10.8,39.79),Vector3(109.86,1.37,65.66),53],
+	"exchange":[Vector3(113.003,1.822,63),Vector3(111.21,1.3,60.12),58],
+	"hardware":[Vector3(147.77,1.859,55.4),Vector3(143.45,1.89,52.47),58],
+	"matinee":[Vector3(158.71,1.921,77.85),Vector3(167.61,2.06,86.89),53],
+	"dispatch":[Vector3(109.04,1.9,37.23),Vector3(117.10,2.67,43.51),54],
+	"intake_car":[Vector3(104.02,1.95,36.81),Vector3(111.82,2.52,42.661),54],
+	"jack":[Vector3(107.5,1.949,73.98),Vector3(113.17,1.749,73.54),65],
+	"engine":[Vector3(92,1.876,77.31),Vector3(99.843,1.538,68.83),52],
+	"rack":[Vector3(95.39,1.98,68.04),Vector3(98.91,1.37,63.63),58],
+	"west":[Vector3(91.19,1.942,73.75),Vector3(99.76,1.71,68.04),56],
+	"forecourt":[Vector3(91.87,4.49,80.73),Vector3(98.17,1.4,68.92),53],
+	"break":[Vector3(115.74,1.88,21.32),Vector3(120.68,1.6,17.92),59],
+	"scrap":[Vector3(96.58,1.932,86.4),Vector3(99.91,1.72,96.85),55],
+	"west_shop":[Vector3(105.51,1.95,78.44),Vector3(109.9,1.997,72.93),54],
+	"street":[Vector3(150.04,1.88,54.62),Vector3(144.6,1.97,64.82),58],
+	"courts":[Vector3(82.46,16.6,90.07),Vector3(109.56,1.37,58.),55],
+	"garage":[Vector3(99.0,1.86,80.48),Vector3(97.8,1.7,65.54),52],
+	"apron":[Vector3(93.93,1.913,76.51),Vector3(98.18,1.45,70.67),57],
+	"hoist":[Vector3(98.74,1.81,69.08),Vector3(96.22,1.45,64.27),60],
+	"wide":[Vector3(86.75,8.6,86.64),Vector3(103.81,1.21,63.69),49],
+	"lane":[Vector3(93.97,1.87,81.61),Vector3(111.23,2.01,72.69),54],
+	"counter":[Vector3(144.89,1.94,68.8),Vector3(142.8,1.67,65.7),58],
+	"wildflower":[Vector3(151.92,1.955,71.76),Vector3(142.53,2.37,64.28),55],
+	"hotel":[Vector3(145.2,1.935,73.06),Vector3(157.58,4.45,63.72),58],
+	"depot":[Vector3(100.58,1.926,23.05),Vector3(116.8,2.49,16.99),53],
+	"intake":[Vector3(128.47,1.989,31.67),Vector3(115,2.83,44.73),56],
+	"transfer":[Vector3(104.59,1.862,61.47),Vector3(112.39,1.71,61.18),64],
+	"press":[Vector3(98.35,1.892,77.46),Vector3(112.8,3.12,87.5),50]
+}
+var game
+var world
+var camera: Camera3D
+
+
+func _initialize() -> void:
+	run.call_deferred()
+
+
+func run() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.is_empty() or not args[0].is_absolute_path() or DirAccess.make_dir_recursive_absolute(args[0])!=OK:
+		printerr("Expected an absolute output directory [optional view names]")
+		quit(1)
+		return
+	var zone = load("res://main.tscn").instantiate()
+	root.add_child(zone)
+	zone.garden.apply_quality(false)
+	game = zone.get_node("Game")
+	world = game.corridor
+	game.hud.hide()
+	game.news.hide()
+	game.player.process_mode = Node.PROCESS_MODE_DISABLED
+	for n in game.player.get_children():
+		if n.get_script()==preload("res://gameplay/player_input.gd"):
+			n.process_mode = Node.PROCESS_MODE_DISABLED
+	game.player.get_node("Eyes/WeaponView").hide()
+	world.set_physics_process(false)
+	camera = Camera3D.new()
+	root.add_child(camera)
+	camera.make_current()
+	var anchor: Node3D = game.town
+	var names := Array(args).slice(1) if args.size()>1 else SHOTS.keys()
+	if "clinic" in names or "delivery" in names:
+		if not game.story.apply("triage_accept"):
+			quit(1)
+			return
+		game.fixtures.refresh()
+	for id: String in names:
+		if not SHOTS.has(id) or not await shoot(id,anchor,SHOTS[id],args[0]):
+			printerr("Failed capture at ",id)
+			quit(1)
+			return
+	# Release the scene while the renderer and its texture cache are live.
+	await process_frame
+	print("Saved ",names.size()," Temple views")
+	zone.queue_free()
+	camera.queue_free()
+	await process_frame
+	preload("res://world/south/stock.gd").stock.clear()
+	preload("res://world/south/temple.gd").shapes.clear()
+	await process_frame
+	quit(0)
+
+
+func shoot(id: String, anchor: Node3D, pose: Array, folder: String) -> bool:
+	camera.fov = pose[2]
+	camera.position = anchor.to_global(pose[0])
+	game.player.position = camera.position
+	world.refresh(camera.position)
+	world.director.update(camera.position,5)
+	var loader = load(get_script().resource_path.get_base_dir().get_base_dir().path_join("capture_load.gd"))
+	if not loader.settle(world):
+		return false
+	await physics_frame
+	if pose[0].y<2:
+		var support: Dictionary = game.ray(camera.position,camera.position-Vector3.UP*6,[game.player.get_rid()])
+		if not support:
+			return false
+		camera.position = support.position+Vector3.UP*1.65
+		print(id," eye ",camera.position," over ",support.collider.name," ",support.position)
+	camera.look_at(anchor.to_global(pose[1]))
+	game.player.position = camera.position
+	for f in 5:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	var img := root.get_texture().get_image()
+	print(id," whole frame: draws ",RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+		" primitives ",RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+	return img.save_png(folder.path_join(id+".png"))==OK
