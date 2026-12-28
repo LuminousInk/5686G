@@ -1,0 +1,129 @@
+diff --git a/tools/capture_bookmarks.gd b/tools/capture_bookmarks.gd
+index 5b56313..1b0b738 100644
+--- a/tools/capture_bookmarks.gd
++++ b/tools/capture_bookmarks.gd
+@@ -253,22 +253,13 @@ func corridor_views(zone: Node, camera: Camera3D) -> bool:
+ 		game.player.position = camera.position
+ 		world.refresh(camera.position)
+ 		world.director.update(camera.position,5)
+-		RenderingServer.render_loop_enabled = false
+-		for tick in 10000:
+-			if not world.cities.busy() and world.sectors.jobs.is_empty() and world.sectors.building.is_empty():
+-				break
+-			world.cities._process(.016)
+-			world.sectors._process(.016)
+-			OS.delay_msec(1)
+-		# Publish the refinery's queued batches without rendering hundreds of hidden frames.
+-		var plant_node := zone.find_child("RefinerySkyline",true,false)
+-		for tick in 6000:
+-			if not plant_node or not plant_node.is_processing():
+-				break
+-			plant_node.call("_process",.016)
+-			OS.delay_msec(1)
+-		RenderingServer.render_loop_enabled = true
+-		if (plant_node and plant_node.is_processing()) or world.sectors.failed or world.cities.busy() or not world.sectors.building.is_empty() or not world.sectors.jobs.is_empty():
++		var settle = load(get_script().resource_path.get_base_dir().path_join("capture_settle.gd"))
++		if settle==null:
++			push_error("Missing capture settle helper")
++			return false
++		var settle_receipt := {}
++		if not await settle.run(self,world,zone,settle_receipt):
++			print(JSON.stringify(settle_receipt))
+ 			push_error("Unsettled sector "+id)
+ 			return false
+ 		print("Settling ",id)
+diff --git a/tools/capture_settle.gd b/tools/capture_settle.gd
+new file mode 100644
+index 0000000..c5a7481
+--- /dev/null
++++ b/tools/capture_settle.gd
+@@ -0,0 +1,89 @@
++extends RefCounted
++
++# Renderer QA only. Keep gameplay physics frozen while yielding real process
++# frames so the canonical shared publication budget resets normally.
++static func run(tree: SceneTree, world, zone: Node, audit: Dictionary = {}) -> bool:
++	var prior_pause := tree.paused
++	var prior_render := RenderingServer.render_loop_enabled
++	tree.paused = true
++	RenderingServer.render_loop_enabled = false
++	var initial := {"travel":world.budget.travel,"city_processing":world.cities.is_processing(),"sector_processing":world.sectors.is_processing(),"city_can_process":world.cities.can_process(),"sector_can_process":world.sectors.can_process()}
++	var safe: bool = not initial.travel and initial.city_processing and initial.sector_processing
++	safe = safe and not initial.city_can_process and not initial.sector_can_process
++	var skipped_initial_signal := false
++	var frame := Engine.get_process_frames()
++	var first_frame := frame
++	var sector_count: int = world.sectors.published_frames
++	var city_count: int = world.cities.ticks
++	var updates: int = world.budget.updates
++	var calls := 0
++	var plants := 0
++	var max_sector := 0
++	var max_city := 0
++	var max_updates := 0
++	if safe:
++		for tick in 10000:
++			if not world.cities.busy() and not world.sectors.busy():
++				break
++			OS.delay_msec(1)
++			await tree.process_frame
++			var next_frame := Engine.get_process_frames()
++			# No automatic calls may occur while paused; the previous explicit
++			# frame's publication counts must still be unchanged.
++			if not tree.paused or RenderingServer.render_loop_enabled or world.cities.can_process() or world.sectors.can_process() or world.sectors.published_frames!=sector_count or world.cities.ticks!=city_count or world.budget.updates!=updates:
++				safe = false
++				break
++			# Godot emits process_frame before incrementing Engine.process_frames.
++			# An initial invocation before that signal may see the same frame.
++			# Do not publish until a distinct frame; accept this only once.
++			if next_frame==frame and calls==0 and not skipped_initial_signal:
++				skipped_initial_signal = true
++				continue
++			if next_frame<=frame:
++				safe = false
++				break
++			frame = next_frame
++			world.cities._process(.016)
++			world.sectors._process(.016)
++			calls += 1
++			var sd: int = world.sectors.published_frames-sector_count
++			var cd: int = world.cities.ticks-city_count
++			var ud: int = world.budget.updates-updates
++			max_sector = maxi(max_sector,sd)
++			max_city = maxi(max_city,cd)
++			max_updates = maxi(max_updates,ud)
++			if sd<0 or sd>1 or cd<0 or cd>1 or ud!=sd+cd or (ud>0 and world.budget.frame!=frame):
++				safe = false
++				break
++			sector_count = world.sectors.published_frames
++			city_count = world.cities.ticks
++			updates = world.budget.updates
++			if world.sectors.failed:
++				safe = false
++				break
++	# Do not begin a secondary queue until ordinary publication settles.
++	var plant_node := zone.find_child("RefinerySkyline",true,false)
++	if safe and not world.cities.busy() and not world.sectors.busy():
++		for tick in 6000:
++			if not plant_node or not plant_node.is_processing():
++				break
++			OS.delay_msec(1)
++			await tree.process_frame
++			var next_frame := Engine.get_process_frames()
++			if next_frame<=frame or not tree.paused or RenderingServer.render_loop_enabled or plant_node.can_process() or world.cities.can_process() or world.sectors.can_process() or world.sectors.published_frames!=sector_count or world.cities.ticks!=city_count or world.budget.updates!=updates:
++				safe = false
++				break
++			frame = next_frame
++			plant_node.call("_process",.016)
++			plants += 1
++	var settled: bool = safe and not world.sectors.failed and not world.cities.busy() and not world.sectors.busy() and (not plant_node or not plant_node.is_processing())
++	RenderingServer.render_loop_enabled = prior_render
++	tree.paused = prior_pause
++	audit.merge({"initial_guard":initial,"skipped_initial_signal":skipped_initial_signal,"safe":safe,"settled":settled,"first_engine_process_frame":first_frame,"last_engine_process_frame":frame,
++		"manual_city_calls":calls,"manual_sector_calls":calls,"manual_refinery_calls":plants,
++		"max_sector_publication_per_frame":max_sector,"max_city_publication_per_frame":max_city,
++		"max_shared_budget_updates_per_frame":max_updates,"budget_travel":world.budget.travel,
++		"restored_pause":tree.paused==prior_pause,"restored_render_loop":RenderingServer.render_loop_enabled==prior_render},true)
++	return settled
++
++
