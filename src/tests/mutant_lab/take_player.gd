@@ -17,6 +17,7 @@ var tick: int
 var calibration: String
 var animation: Animation
 var action: StringName
+var prepared_for: Node3D
 
 
 static func _digest(value: Variant) -> bool:
@@ -136,14 +137,21 @@ func _build(root: Node3D, data: Dictionary) -> bool:
 	return true
 
 
-func attach(visual: Node3D, cast: Cast, path: String, expected: String) -> bool:
-	if player or not visual or not cast.skeleton or not visual.is_ancestor_of(cast.skeleton):
+func prepare(visual: Node3D, cast: Cast, path: String, expected: String) -> bool:
+	if player or prepared_for or not visual or not cast.skeleton or not visual.is_ancestor_of(cast.skeleton):
 		return false
 	rig = cast.skeleton
 	source = cast.animator
 	skin = cast.meshes[0].skin
 	var data := read(path, expected)
 	if not _header(data) or not _build(visual, data):
+		return false
+	prepared_for = visual
+	return true
+
+
+func mount(visual: Node3D) -> bool:
+	if player or not visual or visual != prepared_for or not animation or not visual.is_ancestor_of(rig):
 		return false
 	var library := AnimationLibrary.new()
 	if library.add_animation(action, animation) != OK:
@@ -155,6 +163,13 @@ func attach(visual: Node3D, cast: Cast, path: String, expected: String) -> bool:
 		player = null
 		return false
 	visual.add_child(player)
+	return true
+
+
+func attach(visual: Node3D, cast: Cast, path: String, expected: String) -> bool:
+	# This convenience method is only for a disposable preview instance.
+	if not prepare(visual, cast, path, expected) or not mount(visual):
+		return false
 	begin()
 	return true
 

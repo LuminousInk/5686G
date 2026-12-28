@@ -113,3 +113,17 @@ godot --headless --path src -s res://tests/mutant_lab/planted_witness.gd \
 ```
 
 The witness checks non-reentry and recovery, then starts a response every ten ticks of a 120 Hz cycle. It writes `blends.bin` in the private scratch directory. After the standard surface and rest sections, two little-endian unsigned 32-bit counts give the number of phases and ticks per phase. A single palette stream follows, ordered by phase then tick. Compare the source-weighted skin, both sole trajectories and contacts within each run before adopting a blend. This witness alone verifies sampling and playback controls.
+
+## Interrupting an automatic original
+
+The manual preview intentionally resets its disposable actor. Use `reaction_lease.gd` for the separate lifecycle experiment. The caller owns the lease and must release it when cancelling a reaction. Test it with the accepted hurt take from above and a nonzero neutral tick.
+
+```sh
+godot --headless --fixed-fps 30 --path src \
+  -s res://tests/mutant_lab/lifecycle_witness.gd -- "$out/take.json" "$pin"
+```
+
+- `prepare` reads the pinned take without seeking the original. A second, temporary import certifies both endpoints against the reference pose. This incurs a one-time extra import and is for isolated testing.
+- `acquire` requires the same original clip at the calibrated time, automatic processing, one player, zero blend shapes in use, an empty queue and every local bone pose matching the certificate. The caller must provide exclusive presentation control during the reaction. A miss leaves the original untouched.
+- The lease suspends the automatic mixer and drives only its private player. Call `advance` with nonnegative seconds. `release` interrupts immediately at the frozen source time. Playing the full take releases automatically. On interruption, the tester restores the prior pose directly. This abrupt return is a lifecycle test. A production transition needs separate visual approval.
+- The witness checks unmodified resources, player identity, exact phase retention, one automatic step on resume, paused playback, reverse speed, idle and physics callbacks. It rejects off-phase and altered poses, manual processing and competing players. No world or campaign API is involved.
