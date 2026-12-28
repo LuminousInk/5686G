@@ -143,30 +143,8 @@ func _stop(i: int) -> void:
 	super._stop(i)
 
 
-func _events(i: int, before: int) -> void:
-	var entry := entries[i]
-	var track := entry.track
-	var gear := track.gear
-	var center := gear.positions[0].lerp(gear.positions[1], 0.5)
-	if before < track.release and entry.tick >= track.release:
-		cue.emit(i, &"release", gear.wearer.visual.global_transform * (track.flight[0] * center))
-	if before < track.impact and entry.tick >= track.impact:
-		var mark := gear.carrier.global_transform * center
-		if track.ground.is_finite():
-			mark = gear.wearer.visual.global_transform * track.ground
-		mark.y = gear.wearer.body.global_position.y
-		if track.ground.is_finite():
-			pool.burst("metal", mark, Vector3.UP)
-		cue.emit(i, &"equipment_floor", mark)
-	if before < track.landing and entry.tick >= track.landing:
-		var body := gear.wearer.body
-		var at := body.global_position
-		if gear.wearer.fit.bindings.has("chest"):
-			var joint := track.motion.skin.get_bind_bone(int(gear.wearer.fit.bindings.chest))
-			at = track.motion.rig.global_transform * track.motion.rig.get_bone_global_pose(joint).origin
-		at.y = body.global_position.y
-		pool.burst("dirt", at, Vector3.UP)
-		cue.emit(i, &"body_floor", at)
+func _relay(i: int, event: StringName, at: Vector3) -> void:
+	cue.emit(i, event, at)
 
 
 func _advance(i: int) -> bool:
@@ -189,7 +167,7 @@ func _advance(i: int) -> bool:
 	if not entry.advance(clock * STEP, distance):
 		return false
 	if prior != entry.tick:
-		_events(i, prior)
+		entry.report(i, prior, pool, _relay)
 	return true
 
 

@@ -9,6 +9,7 @@ const Stride = preload("res://tests/mutant_lab/stride.gd")
 const Lane = preload("res://tests/mutant_lab/approach_lane.gd")
 const Fall = preload("res://tests/mutant_lab/fall_player.gd")
 const Bank = preload("res://tests/mutant_lab/brake_bank.gd")
+const Effects = preload("res://tests/mutant_lab/volley_fx.gd")
 
 var track: Fall
 var previous: Take
@@ -120,3 +121,28 @@ func advance(clock: float, distance: float) -> bool:
 	tick = mini(tick + Fall.STRIDE, track.duration)
 	settled = tick == track.duration
 	return track.sample(tick, clock, distance)
+
+
+## Emit each completed physical event once on the first eligible actor tick.
+func report(i: int, before: int, pool: Effects, emit: Callable) -> void:
+	var gear := track.gear
+	var center := gear.positions[0].lerp(gear.positions[1], 0.5)
+	if before < track.release and tick >= track.release:
+		emit.call(i, &"release", gear.wearer.visual.global_transform * (track.flight[0] * center))
+	if before < track.impact and tick >= track.impact:
+		var mark := gear.carrier.global_transform * center
+		if track.ground.is_finite():
+			mark = gear.wearer.visual.global_transform * track.ground
+		mark.y = gear.wearer.body.global_position.y
+		if track.ground.is_finite():
+			pool.burst("metal", mark, Vector3.UP)
+		emit.call(i, &"equipment_floor", mark)
+	if before < track.landing and tick >= track.landing:
+		var body := gear.wearer.body
+		var at := body.global_position
+		if gear.wearer.fit.bindings.has("chest"):
+			var joint := track.motion.skin.get_bind_bone(int(gear.wearer.fit.bindings.chest))
+			at = track.motion.rig.global_transform * track.motion.rig.get_bone_global_pose(joint).origin
+		at.y = body.global_position.y
+		pool.burst("dirt", at, Vector3.UP)
+		emit.call(i, &"body_floor", at)

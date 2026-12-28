@@ -35,6 +35,35 @@ func _check(ok: bool, activity: String) -> bool:
 	return ok
 
 
+func _fit(plan: Dictionary) -> bool:
+	var row: Dictionary = plan.rows[0]
+	var data := Take.read(row.path, row.sha256)
+	var report := Take.read(data.report.path, data.report.sha256)
+	var held := squad.items[0]
+	var count := falls.tracks[0].duration + 1
+	if not _check(Fall.Proof.accepts(held, report, count, plan.bounds), "measured landing"):
+		return false
+	for key in ["source", "calibration", "detail_sha256"]:
+		var copy := report.duplicate(false)
+		copy[key] = "0".repeat(64)
+		if not _check(not Fall.Proof.accepts(held, copy, count, plan.bounds), "stale " + key):
+			return false
+	for test in [
+		["display", "plan", false], ["contact", "new_deforming_pair_ticks", 1],
+		["support", "heel_drift_mm", 1.0], ["support", "last_gaps_mm", [0, 0, 1.0]],
+		["contact", "cross_region_ticks", 1], ["wardrobe", "body", {"samples": 1}],
+		["contact", "ticks", count - 1], ["display", "bakes", 0],
+		["display", "bake_vs_native_weights_mm", 0.5], ["bounds", "outfit", []],
+	]:
+		var copy := report.duplicate(true)
+		copy.result[test[0]][test[1]] = test[2]
+		if not _check(not Fall.Proof.accepts(held, copy, count, plan.bounds), "damaged " + str(test[1])):
+			return false
+	var duplicate := report.duplicate(true)
+	duplicate.result.bake_ticks[1] = 0
+	return _check(not Fall.Proof.accepts(held, duplicate, count, plan.bounds), "repeated bake")
+
+
 func _inputs(plan: Dictionary) -> bool:
 	var row: Dictionary = plan.rows[0]
 	var data := Take.read(row.path, row.sha256)
@@ -189,6 +218,8 @@ func _exercise(args: PackedStringArray) -> bool:
 		if not _check(not falls.mount(squad.items, small, posts) and falls.tracks.is_empty(), "narrow reservation"):
 			return false
 	if not _check(falls.mount(squad.items, plan, posts), "mount") or not _inputs(plan):
+		return false
+	if posts and not _fit(plan):
 		return false
 	var inspected := {}
 	for i in falls.tracks.size():

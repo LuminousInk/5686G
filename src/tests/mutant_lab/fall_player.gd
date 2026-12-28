@@ -7,6 +7,7 @@ const Bridge = preload("res://tests/mutant_lab/pose_bridge.gd")
 const Source = preload("res://tests/mutant_lab/lineup_source.gd")
 const Held = preload("res://tests/mutant_lab/held.gd")
 const Parts = preload("res://tests/mutant_lab/release_parts.gd")
+const Proof = preload("res://tests/mutant_lab/landing_proof.gd")
 const FORMAT := "mutant-lab-release-1"
 const RATE := 4 * Take.RATE
 const STRIDE := RATE / 60
@@ -132,25 +133,6 @@ func _mount(data: Dictionary) -> bool:
 	return Bridge.matches(motion.rig, stop) and not Bridge.matches(motion.rig, start)
 
 
-static func covered(report: Dictionary, bounds: Array) -> bool:
-	# These extrema include the display mesh and dressed body at every native
-	# subframe. The free prop and moving rotor still require a separate sweep.
-	var measured: Variant = report.result.get("bounds")
-	if not measured is Dictionary or not Take._vector(bounds, 4):
-		return false
-	for key in ["actor", "outfit"]:
-		var pair: Variant = measured.get(key)
-		if not pair is Array or pair.size() != 2 or not Take._vector(pair[0], 3) or not Take._vector(pair[1], 3):
-			return false
-		for axis in 3:
-			if pair[0][axis] >= pair[1][axis]:
-				return false
-		if pair[0][0] < -bounds[0] or pair[1][0] > bounds[0] or pair[0][1] < -0.001 or \
-				pair[1][1] > bounds[1] or pair[0][2] < -bounds[2] or pair[1][2] > bounds[3]:
-			return false
-	return true
-
-
 func attach(held: Held, path: String, pin: String, cache: Dictionary, bounds: Array = []) -> bool:
 	if gear or not held or not held.intact():
 		return false
@@ -158,7 +140,7 @@ func attach(held: Held, path: String, pin: String, cache: Dictionary, bounds: Ar
 	if not valid(data, held.loadout_pin):
 		return false
 	var report := Take.read(data.report.path, data.report.sha256)
-	if not binding(held, data, report) or (not bounds.is_empty() and not covered(report, bounds)):
+	if not binding(held, data, report):
 		return false
 	gear = held
 	release = int(data.step)
@@ -173,7 +155,10 @@ func attach(held: Held, path: String, pin: String, cache: Dictionary, bounds: Ar
 		if not ground.is_finite() or ground.length() > 10.0 or absf(ground.y + gear.wearer.fit.lift) > 0.0031:
 			detach()
 			return false
-	if not _mount(data) or not parts.mount(gear, data, cache):
+	if not _mount(data) or (not bounds.is_empty() and not Proof.accepts(held, report, duration + 1, bounds)):
+		detach()
+		return false
+	if not parts.mount(gear, data, cache):
 		detach()
 		return false
 	ready = true
