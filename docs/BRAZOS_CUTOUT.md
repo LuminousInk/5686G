@@ -12,7 +12,7 @@ atlas coordinates. Northing increases toward Waco. The new work stays in cell 14
 | Leg | Read from the ground | Decision or payoff |
 | --- | --- | --- |
 | Roundhouse (0, 0) | Existing start, Randy and workshop | Prepare here. Leave the vehicle on the established service route. |
-| East throat (106, 18) | The road at z 35 and double track at z 26 converge toward I-35 | The driveway stays open. On foot, turn north on the yard side of the tracks. |
+| East approach (119, 35) | The mast rises just beyond the bluff | Cross north to (119, 18), then angle toward the east end of the windbreak. Keep the driveway open. |
 | Cutout (99, −94) | A 17 m mast above an angled windbreak | Come around its east end and pass behind the mast, or approach from the west via the severed leads. Both ends stay open. |
 | Dispatch set (96, −92) | The screen hides the board from the yard | Salvage one circuitry. The crew message points west. Glare reduces its contrast. |
 | Leads (86, −96) | Follow the open west shoulder | Recover one metal scrap and round the screen at (86, −90), then turn southeast outside the rock wall. There is no direct west exit. |
@@ -52,7 +52,8 @@ before adding a staffed shift. Keep the existing salvage verb and sector deltas.
 ## Native route check
 
 Run with Godot 4.6 after importing. Set BRAZOS_TRACE to a writable CSV path
-to record every sixth physics tick.
+to record every sixth physics tick. Set BRAZOS_BLUFF=1 to walk the original
+approach at x 106 and compare it with the default crossing at x 119.
 
 ```sh
 godot --headless --fixed-fps 60 --path src -s res://tests/brazos_cutout.gd
@@ -60,13 +61,21 @@ godot --headless --fixed-fps 60 --path src -s res://tests/brazos_cutout.gd
 
 The buggy enters the east lane at (51, 35), brakes at x 93 and stops at x 127.
 The driver dismounts, walks to the spur, takes both parts through the normal
-interaction prompt and reaches (106, 18) after 4,117 movement ticks.
+interaction prompt and returns to the rail throat at (106, 18).
 The direct southbound walk stalled against the raised track at (106.02, 22.47).
 Turn west to (88, 18), round the rail end and walk along the service lane
 to the original dismount point. The test aims at the parked buggy, re-enters
 through the normal interaction, exits and restores the save snapshot.
-The complete walk took 5,112 movement ticks (85.2 seconds at 60 Hz).
+The east approach cut the walk from 5,112 to 4,912 movement ticks
+(85.2 to 81.9 seconds at 60 Hz).
 The last 16.6 seconds close the gap between the throat and vehicle entry.
+
+The bluff blocked the original route's view of the mast crown for 6.7 seconds.
+On the east approach, all 299 rays from eye height to the upper mast were
+clear through z −90. The crew message first had a clear line within its 55 m
+display range after 17.9 seconds, compared with 22.3 seconds on the original
+walk. Samples were taken every six movement ticks. These checks measure
+obstruction only. Glare and the player's viewing direction still matter.
 
 At the spur the live terrain tile is 0.27 m below the sector grade. Check the
 four corners against Terrain3D when moving any of these placements.
@@ -75,8 +84,10 @@ The first camera at (110, 1.7, 22) sees only the crown above the rock. A closer
 view at (111, 1.7, −81) reveals the screen, with low text contrast looking into
 the light. The third view looks down from (100, 190, 30). These diagnostic
 Forward+ views peaked at 517 draws and 1,540,182 primitives on llvmpipe.
-Confirm contrast, AI passage, turning off the access road and target hardware
-performance before extending the cluster.
+Both I-35 turns passed at the tested speed. A separate stationary dismount
+check recorded hull loss before walking. The route test checks interaction
+and persistence only. Keep dismount safety, contrast, AI passage and target
+hardware performance open before extending the cluster.
 
 ## Verification record
 

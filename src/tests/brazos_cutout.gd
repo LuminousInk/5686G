@@ -4,6 +4,7 @@ extends SceneTree
 var game
 var steps := 0
 var trace: FileAccess
+var crown_samples := 0
 
 
 func sample_route(mode: String, at: Vector3) -> void:
@@ -68,7 +69,17 @@ func check_loop(w) -> bool:
 				var floor_y: float = w.terrain.data.get_height(p+w.position)
 				if not is_finite(floor_y) or absf(floor_y-p.y)>.06:
 					return false
-	for point in [Vector2(106,35),Vector2(106,18),Vector2(106,-98),Vector2(96,-98),Vector2(96,-94)]:
+	var bluff := OS.get_environment("BRAZOS_BLUFF")=="1"
+	var crossing := 106 if bluff else 119
+	var mast: StaticBody3D = sector.get_node("cutout_mast")
+	for point in [Vector2(crossing,35),Vector2(crossing,18),Vector2(106,-98)]:
+		if not await walk(point,null if bluff else mast):
+			return false
+	if not bluff:
+		print("Clear mast crown samples ",crown_samples)
+		if crown_samples==0:
+			return false
+	for point in [Vector2(96,-98),Vector2(96,-94)]:
 		if not await walk(point):
 			return false
 	if not take_part(sector,"set","circuitry"):
@@ -106,7 +117,7 @@ func take_part(sector, key: String, resource: String) -> bool:
 	return ok
 
 
-func walk(goal: Vector2) -> bool:
+func walk(goal: Vector2, mast: StaticBody3D = null) -> bool:
 	var player = game.player
 	for i in 2100:
 		var delta: Vector2 = goal-Vector2(player.position.x,player.position.z)
@@ -118,6 +129,15 @@ func walk(goal: Vector2) -> bool:
 				await physics_frame
 			print("Reached ",player.position," tick ",steps)
 			return player.is_on_floor()
+		# Sample the upper box until the approach passes the windbreak.
+		if mast and player.position.z > -90 and steps%6==0:
+			var height: float = mast.get_meta("fallback_greybox").size[1]
+			var crown := mast.global_position+Vector3.UP*(height-.25)
+			var hit = game.ray(player.camera.global_position,crown,[player.get_rid()])
+			if hit.get("collider")!=mast:
+				printerr("Mast blocked at ",player.position," by ",hit.get("collider"))
+				return false
+			crown_samples += 1
 		player.move(delta.normalized())
 		sample_route("walk",player.position)
 		steps += 1
