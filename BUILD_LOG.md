@@ -164,3 +164,8 @@
 - 2787f7c. Assigned 17 local character models, outfitted patrols and scheduled 32 six-wheel trucks on six paved routes. Retained the existing campaign identifiers.
 - Import and boot passed. Checked the named posts, all eight patrols and a moving tanker. Watched the placed commander give way to the 450 HP campaign boss.
 - Free roam keeps the commander visible. Campaign encounter logic still retires his stand-in. Uses original clips only.
+
+## Local crews and outposts
+- bc92691. Added 52 local roles across twenty outdoor locations with deliveries, repair stalls, supply trade and the imported hangar, armor depot, windmill and industrial vault.
+- Godot 4.6 import and boot exit 0 without parse or script errors. Inspected each site in GL and moved the camp clear of the Paluxy shelf, the Capitol sign and the parked bus.
+- Uses existing movement clips only. Structures share civic parts when an optional model pack is missing.
