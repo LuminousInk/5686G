@@ -84,7 +84,9 @@ func follow(pace := 1.0, weave := 0.0) -> void:
 			blind = 24
 	else:
 		body.position += step
-	settle()
+	# Level going needs its floor looked up only every other step.
+	if (brain.clock+brain.eyes.serial)%2:
+		settle()
 	gait(speed*60)
 	watch()
 	if ((path[next]-body.position)*Vector3(1,0,1)).length()<(.4 if drift.length()>.001 and next<path.size()-1 else .05):
@@ -215,6 +217,9 @@ func fly() -> void:
 	var hit := body.move_and_collide(at-body.position)
 	if hit:
 		touched = hit.get_collider()
+		# Bounce off a person instead of coming to rest on his head.
+		if touched is CharacterBody3D:
+			slide(((jump.from-jump.to)*Vector3(1,0,1)).normalized()*.45)
 	if (hit and not (hit.get_normal().y>.6 and t<.5)) or t>=1:
 		jump = {}
 		settle()

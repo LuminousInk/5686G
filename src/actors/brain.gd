@@ -178,6 +178,8 @@ func act() -> bool:
 	if legs.airborne():
 		legs.fly()
 		return true
+	if clock%4==0:
+		legs.settle()
 	if stagger>0:
 		stagger -= 1
 		posture(Vector2.ZERO)
