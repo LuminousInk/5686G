@@ -56,7 +56,7 @@ static func places() -> void:
 	probe.shape.height = 1.3
 	probe.exclude = [game.player.get_rid(),game.car.get_rid()]
 	for row in game.people.cast:
-		var spots: Array = row.spots+([row.raid] if row.has("raid") else [])
+		var spots: Array = row.spots+([row.raid] if row.has("raid") else [])+([row.stand] if row.has("stand") else [])
 		for i in spots.size():
 			var a := Vector3(spots[i].at[0],0,spots[i].at[1])
 			var b := Vector3(spots[(i+1)%row.spots.size()].at[0],0,spots[(i+1)%row.spots.size()].at[1])
@@ -156,6 +156,7 @@ static func act(ending: String, way: Dictionary) -> void:
 	ok = Talk.with(game,"deacon",["Ring it"]) and await survive("raid_640") and story.at("act1_timetable","waybill") and ok
 	kept("the 6:40")
 	ok = Talk.with(game,"dealer",["off a dead raider","ask at the depot"]) and ok
+	ok = game.story.goals().size()>0 and ok
 	if way.spill:
 		ok = Talk.with(game,"cass",["waybill",way.spill]) and ok
 	else:
@@ -173,6 +174,7 @@ static func act(ending: String, way: Dictionary) -> void:
 	game.ticket.close()
 	story.mark("camp_up")
 	game.fixtures.refresh()
+	ok = game.story.goals().size()>0 and ok
 	kept("the road")
 	if way.call:
 		game.fixtures.use("call_box")
@@ -224,6 +226,11 @@ static func act(ending: String, way: Dictionary) -> void:
 			game.news.next_page()
 	kept("the end")
 	check.call(ok and not game.news.reading(),"act one ends "+ending)
+	if ending=="held":
+		ok = game.director.ring() and await survive("raid_after")
+		var before: int = game.yard.defense.completed
+		ok = ok and game.director.ring() and await survive("raid_endless") and game.yard.defense.completed==before+1
+		check.call(ok,"raids keep coming, and growing, after the act")
 
 
 # Every side job, one way each.

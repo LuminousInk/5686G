@@ -70,7 +70,10 @@ func ring() -> bool:
 	var next := due()
 	if next.is_empty():
 		if game.story.has("act1_complete"):
-			return raid("raid_after")
+			# First the stragglers, then the yard's own raids, which grow for as long as anyone wants them.
+			if not game.story.has("raid_after"):
+				return raid("raid_after")
+			return raid("raid_endless")
 		game.notify("Nothing is due yet")
 		return false
 	if next=="raid_410" and game.story.at("act1_timetable","send") and not game.story.has("governor_fitted"):
@@ -120,12 +123,14 @@ func raid(id: String) -> bool:
 			lanes = turn.get("lanes",lanes)
 			break
 	var defense = game.yard.defense
-	var ok: bool = defense.start_custom(groups,lanes,id) if groups and defense.has_method("start_custom") else defense.start_wave()
+	if groups.is_empty():
+		groups = defense.waves[mini(defense.completed+2,defense.waves.size()-1)].groups
+	var ok: bool = defense.start_custom(groups,lanes,id,id=="raid_endless" and defense.completed<defense.waves.size())
 	if not ok:
 		return false
 	label = id
 	fighting = true
-	game.notify(plan.get("title","Raid"))
+	game.notify(plan.get("title","They are back"))
 	speak("The Conductor",id)
 	game.story.fired.emit("bell")
 	return true
