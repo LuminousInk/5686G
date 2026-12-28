@@ -6,6 +6,7 @@ const Bridge = preload("res://tests/mutant_lab/pose_bridge.gd")
 const Held = preload("res://tests/mutant_lab/held.gd")
 const Take = preload("res://tests/mutant_lab/take_player.gd")
 const Join = preload("res://tests/mutant_lab/take_join.gd")
+const Schedule = preload("res://tests/mutant_lab/guard_schedule.gd")
 const RATE := 480
 
 var motion := Take.new()
@@ -16,6 +17,8 @@ var seed := 0
 var rate := 0
 var phase := 0.0
 var origin := 0.0
+var displayed := 0.0
+var schedule: Schedule
 
 
 func _measure() -> bool:
@@ -29,7 +32,7 @@ func _measure() -> bool:
 
 
 func attach(item: Held, entry: Dictionary, ticks: int, i: int, count: int) -> bool:
-	if gear or not item or ticks <= 0 or ticks % (RATE / Take.RATE) or i < 0 or i >= count:
+	if gear or not item or not item.intact() or ticks <= 0 or ticks % (RATE / Take.RATE) or i < 0 or i >= count:
 		return false
 	gear = item
 	period = ticks
@@ -37,6 +40,9 @@ func attach(item: Held, entry: Dictionary, ticks: int, i: int, count: int) -> bo
 	# subframes. Eight subframes per step is the source playback rate.
 	seed = floori(period * (i + 0.5) / count)
 	rate = 7 + i % 3
+	if gear.wearer.fit.garment.mobile:
+		schedule = Schedule.new()
+		schedule.row = i
 	var keys := period / (RATE / Take.RATE) + 1
 	var ok := Bridge.mount(gear, motion, entry, &"idle", keys) and _measure()
 	gear.stance.begin()
@@ -47,26 +53,45 @@ func attach(item: Held, entry: Dictionary, ticks: int, i: int, count: int) -> bo
 
 
 func intact() -> bool:
-	return gear and gear.intact() and is_instance_valid(motion.player)
+	return gear and gear.intact() and is_instance_valid(gear.wearer.body) and gear.wearer.body.is_inside_tree() and \
+			is_instance_valid(motion.player) and motion.player.is_inside_tree()
+
+
+func _show(at: float, time: float, distance: float) -> bool:
+	if not gear._sample(motion, at * motion.animation.length, time, distance):
+		return false
+	displayed = at
+	return true
 
 
 func pose(at: float, time: float, distance: float) -> bool:
 	if not intact() or not is_finite(at) or at < 0 or at > 1:
 		return false
+	if schedule:
+		schedule.last = -1
 	phase = at
-	return gear._sample(motion, at * motion.animation.length, time, distance)
+	return _show(at, time, distance)
 
 
 func cycle(tick: int, time: float, distance: float, offset := 0) -> bool:
-	if tick < 0 or not intact():
+	if tick < 0 or not intact() or not is_finite(time) or not is_finite(distance) or distance < 0:
 		return false
 	if tick == 0:
 		motion.begin()
 	var sample := (seed + tick * rate - offset) % period
-	return pose(float(sample) / period, time, distance)
+	if sample < 0:
+		return false
+	# Keep the firing and return deadlines independent of the view. At
+	# phase zero an order can start immediately, so always display the hold.
+	phase = float(sample) / period
+	if schedule and not schedule.due(tick, offset, distance, gear.wearer.body, sample == 0):
+		return gear._align() and gear._heat(time, distance)
+	return _show(phase, time, distance)
 
 
 func begin_return() -> int:
+	if schedule:
+		schedule.last = -1
 	origin = phase
 	return steps_to_hold()
 
@@ -83,6 +108,10 @@ func return_to_hold(progress: float, time: float, distance: float) -> bool:
 		return false
 	if progress == 0:
 		motion.begin()
+		# The approach primed a different clip. Restore exactly what was
+		# on screen at the order. The next tick rejoins the measured path.
+		if schedule and displayed != origin:
+			return _show(displayed, time, distance)
 	return pose(path.retract(origin, progress), time, distance)
 
 
@@ -94,3 +123,5 @@ func detach() -> void:
 	gear = null
 	period = 0
 	phase = 0
+	displayed = 0
+	schedule = null

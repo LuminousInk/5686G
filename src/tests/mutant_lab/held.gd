@@ -218,7 +218,14 @@ func _sample(motion: Take, seconds: float, clock: float, distance: float) -> boo
 	# The take includes costume clearance. Reapplying the original adjustment
 	# would rotate the shoulders twice and separate the hands.
 	motion.seek(seconds)
-	carrier.visible = _align() and wearer.heat.sample(clock, distance)
+	if not _align():
+		carrier.hide()
+		return false
+	return _heat(clock, distance)
+
+
+func _heat(clock: float, distance: float) -> bool:
+	carrier.visible = wearer.heat.sample(clock, distance)
 	if carrier.visible:
 		last_clock = clock
 		last_distance = distance

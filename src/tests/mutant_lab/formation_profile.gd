@@ -68,6 +68,16 @@ func _update() -> bool:
 	return line.available and not team.blocked and team.clock == tick + 1 and is_zero_approx(line.shift)
 
 
+func _counts() -> Vector2i:
+	var totals := Vector2i.ZERO
+	for track in team.guards.tracks:
+		if track.schedule:
+			totals += Vector2i(track.schedule.sampled, track.schedule.held)
+		else:
+			totals.x += team.clock
+	return totals
+
+
 func _exercise() -> bool:
 	var start := Time.get_ticks_usec()
 	line = Scene.instantiate()
@@ -101,10 +111,15 @@ func _exercise() -> bool:
 	samples.clear()
 	if not await _draw("warm"):
 		return false
+	var initial := _counts()
 	for i in GUARD:
 		if not await _update():
 			return false
 	_measure("guard")
+	var delta := _counts() - initial
+	print("PROFILE guard_poses=", delta.x, " held=", delta.y)
+	if delta.x <= 0 or delta.y < 0 or delta.x + delta.y != GUARD * team.guns.size():
+		return false
 	if first >= 0 or not await _draw("waiting"):
 		return false
 	line.act("rush")

@@ -63,6 +63,34 @@ godot --headless --fixed-fps 60 --path src \
 
 The formation test needs the optional guard and a complete fitted roster. It checks the muzzle and hand transitions, queued and immediate responses, simultaneous cancellation, pause, regrouping and loss of the last idle player on the last step before a burst. The terminal test covers floor support, obstruction, counter timing, defeat, reset and cleanup. Passing a plain landing index to the terminal test or scene still selects the static hold.
 
+## Distant idle poses
+
+The [mobile setting](wardrobe.md#optional-mobile-texture-profile) can hold an equipped idle pose between samples in the group and solo encounter. All six characters keep their detailed mesh. Set `MUTANT_LAB_PROFILE=full` or omit the variable for full-rate playback.
+
+| Effective distance | Idle updates per second at 60 physics ticks | Longest time on a held pose after its sample |
+| --- | ---: | ---: |
+| Under 7 m | 60 | 0 ticks |
+| 7 to under 11 m | 30 | 1 tick |
+| 11 to under 16 m | 20 | 2 ticks |
+| 16 m and beyond | 15 | 3 ticks |
+
+The nearer of the player and camera determines the band. The camera distance uses a point 1.4 m above the actor origin. Zooming below a 60° vertical field of view shortens the effective camera distance in proportion to the tangent of the half angle. A non-perspective camera requests every tick. The next tick after changing camera, band or starting offset always samples the current pose. Rows stagger their updates within each band.
+
+The logical idle phase, attachment checks, two-hand alignment, heat display and combat clock still advance every tick. The guard always samples the hold at phase zero. An order preserves the exact last visible pose on that tick and uses the logical phase to time the return. The return, approach, warning, shot, reload, reaction and fall run at full cadence. A disruption can therefore change which idle pose precedes a response, without delaying the response.
+
+Run the controls without an asset. Then compare the live equipment against full-rate playback on the same characters. Use a guarded encounter with all six shooters. Repeat with each set of weapons, both headless and with a graphical camera.
+
+```sh
+lab=res://tests/mutant_lab
+godot --headless --path src -s "$lab/guard_schedule_controls.gd"
+MUTANT_LAB_PROFILE=mobile godot --headless --fixed-fps 60 --path src \
+  -s "$lab/guard_schedule_witness.gd" -- "$encounter" "$encounter_sha"
+MUTANT_LAB_PROFILE=mobile godot --disable-render-loop --fixed-fps 60 --audio-driver Dummy \
+  --path src -s "$lab/guard_schedule_witness.gd" -- "$encounter" "$encounter_sha"
+```
+
+The witness compares muzzle positions, actual player seeks and deadlines through the repeating phase sequence. It also exercises the farthest band directly with the same equipment and a more distant lens. The screen difference uses projected muzzle positions normalized to a viewport height of 720 pixels. It measures movement of a point. Review silhouette, hands, shadows and effects in motion separately. Test zoom and a pause on the return, then verify that a displaced support hand and a missing idle player each stop the affected playback on a deferred tick.
+
 ## Native formation measurements
 
 Use the same six characters and the same guarded encounter file for each run. Stop other heavy jobs, keep the window focused and leave the controls untouched. The standalone script opens the actual group scene. It warms up for 30 steps, measures 360 idle steps and times the approach until the first synchronized burst. It requires a first round from every standing shooter on the same tick, with each trace starting at its live muzzle. Neither timing nor memory is a pass threshold.
@@ -84,6 +112,7 @@ The [mobile setting](wardrobe.md#optional-mobile-texture-profile) is local to th
 | --- | --- |
 | `open_us` | Scene instantiation through initial assembly. Engine startup and the first rendered frame are separate. |
 | `median_us`, `p95_us`, `max_us` | Elapsed microseconds inside the scene's physics method. This excludes the physics server step between calls. |
+| `guard_poses`, `held` | New idle poses and deferred evaluations during the measured guard window across all shooters |
 | `draw_readback_us` | Forced graphical draw plus a complete texture readback. The first can include cold shader compilation. |
 | `draws`, `primitives` | Rendering server totals for the frame, including the yard and overlay |
 | `textures`, `buffers` | Renderer memory counters in bytes. A backend may report zero. |

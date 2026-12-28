@@ -26,6 +26,8 @@ Each correction has a `role` and a three-number `degrees` array. List parents be
 
 The default import keeps each garment material at its original resolution. Set `MUTANT_LAB_PROFILE=mobile` for the fitted, lineup, group or solo scene. Omit the variable or use `full` to return to the original profile on the next launch. An unknown value stops the fitting.
 
+For equipped guards in the group and solo encounters, the setting also [spaces out distant idle poses](guard.md#distant-idle-poses). Compare wardrobe pixels with the same pose and camera. A distant guard can be several ticks behind the full-rate pose.
+
 The importer verifies the complete external file before decoding. For each garment it builds a temporary copy of the opaque material and keeps the following maximum edges. It never upscales an image.
 
 | Input | Maximum edge | Treatment |
