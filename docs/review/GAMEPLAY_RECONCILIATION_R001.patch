@@ -1,0 +1,134 @@
+diff --git a/src/actors/humanoid.gd b/src/actors/humanoid.gd
+index e8cfcd2..64d32ea 100644
+--- a/src/actors/humanoid.gd
++++ b/src/actors/humanoid.gd
+@@ -53,11 +53,24 @@ static func animate(root: Node, action: String) -> void:
+ 			return
+ 
+ 
++# Optional scenes without actual mesh geometry must not create invisible enemies.
++static func has_actor_mesh(model: Node3D) -> bool:
++	if model is MeshInstance3D and model.mesh and model.mesh.get_surface_count()>0:
++		return true
++	for instance in model.find_children("*","MeshInstance3D",true,false):
++		if instance.mesh and instance.mesh.get_surface_count()>0:
++			return true
++	return false
++
++
+ static func setup(body: CharacterBody3D, spec: Dictionary, path: String) -> void:
+ 	var visual := Visuals.pivot(body,"VisualRoot")
+ 	visual.rotation.y = PI
+ 	visual.set_meta("profile",SkeletonProfileHumanoid.new())
+ 	var model := Visuals.mount(visual,spec if path.is_empty() else {"mesh_path":path})
++	if model and not has_actor_mesh(model):
++		model.free()
++		model = null
+ 	if not model:
+ 		if spec.archetype=="bot":
+ 			var mesh := MeshInstance3D.new()
+diff --git a/src/gameplay/player_input.gd b/src/gameplay/player_input.gd
+index d4030df..d86aae3 100644
+--- a/src/gameplay/player_input.gd
++++ b/src/gameplay/player_input.gd
+@@ -55,6 +55,8 @@ func _unhandled_input(event: InputEvent) -> void:
+ 			match event.physical_keycode:
+ 				KEY_E: game.car.exit_vehicle()
+ 				KEY_C: game.car.toggle_camera()
++				KEY_F5: game.notify("Get out to save")
++				KEY_F9: game.notify("Get out to load")
+ 		return
+ 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT:
+ 		game.armory.aiming = event.pressed and game.armory.can_aim()
+diff --git a/src/gameplay/visuals.gd b/src/gameplay/visuals.gd
+index 1d181b2..4da9958 100644
+--- a/src/gameplay/visuals.gd
++++ b/src/gameplay/visuals.gd
+@@ -10,9 +10,12 @@ static func mount(root: Node3D, spec: Dictionary, required: Array = []) -> Node3
+ 	var path = spec.get("mesh_path")
+ 	if not path is String or not path.begins_with("res://") or not ResourceLoader.exists(path,"PackedScene"):
+ 		return null
+-	var model := (load(path) as PackedScene).instantiate() as Node3D
+-	if not model:
++	var instance := (load(path) as PackedScene).instantiate()
++	if not instance is Node3D:
++		if instance:
++			instance.free()
+ 		return null
++	var model := instance as Node3D
+ 	for id in required:
+ 		if not model.find_child(id,true,false) is Node3D:
+ 			model.free()
+diff --git a/src/tests/defense_checks.gd b/src/tests/defense_checks.gd
+index 23b6ca0..0761c52 100644
+--- a/src/tests/defense_checks.gd
++++ b/src/tests/defense_checks.gd
+@@ -2,6 +2,19 @@ extends RefCounted
+ 
+ 
+ static func run(game, check: Callable) -> void:
++	# Actual actor spawn accepts a valid optional scene path, but empty geometry
++	# must preserve the ordinary visible actor instead of an invisible target.
++	var empty: CharacterBody3D = game.spawn_enemy("ghoul",Vector3(0,0,40),"res://tests/fixtures/empty_enemy_visual.tscn")
++	var visual := empty.get_node("VisualRoot")
++	var has_mesh := false
++	for part in visual.find_children("*","MeshInstance3D",true,false):
++		has_mesh = has_mesh or (part.mesh != null and part.mesh.get_surface_count()>0)
++	var collision := empty.get_child(0) as CollisionShape3D
++	check.call(game.targets.has(empty) and empty.get_meta("hp")==int(game.enemies.ghoul.max_hp)
++		and has_mesh and empty.has_meta("rag") and collision.shape is CapsuleShape3D,
++		"Gate 4 | empty optional enemy visual preserves ordinary fallback")
++	game.targets.erase(empty)
++	empty.queue_free()
+ 	var yard = game.yard
+ 	var wave = yard.defense
+ 	var p: FPSController = game.player
+diff --git a/src/tests/run_all.gd b/src/tests/run_all.gd
+index 4d99382..2e4f2ee 100644
+--- a/src/tests/run_all.gd
++++ b/src/tests/run_all.gd
+@@ -243,6 +243,36 @@ func motor_pool(game) -> void:
+ 	var metal: int = game.bag.count("metal_scrap")
+ 	var ok: bool = car.bay.transfer("wood_scrap",1) and car.install_vehicle_mod("roof_mount","heavy_mg")
+ 	ok = ok and game.bag.count("metal_scrap")==metal-6 and car.enter_vehicle()
++	# Runtime deliberately skips its input node in headless runs. Mount the real handler for this witness only.
++	var test_controls = preload("res://gameplay/player_input.gd").new()
++	game.player.add_child(test_controls)
++	# Use the actual existing drive-input route; a HUD notice must not write or load.
++	var checkpoint: String = game.saves.slot
++	var existed := FileAccess.file_exists(checkpoint)
++	var saved_bytes := FileAccess.get_file_as_bytes(checkpoint) if existed else PackedByteArray()
++	var safe: bool = car.driving and (OS.get_environment("ROUNDHOUSE_TEST_SAVE").is_empty() or (existed and not SaveManager.decode(FileAccess.get_file_as_string(checkpoint)).is_empty()))
++	var old_message: String = game.message
++	var old_ttl: int = game.ttl
++	var old_hp: int = game.hp
++	var old_player: Transform3D = game.player.global_transform
++	var old_car: Transform3D = car.global_transform
++	for key in [KEY_F5,KEY_F9]:
++		game.notify("Drive input QA")
++		var ev := InputEventKey.new()
++		ev.physical_keycode = key
++		ev.pressed = true
++		root.push_input(ev)
++		game.hud.update_info(game)
++		var expected := "Get out to save" if key==KEY_F5 else "Get out to load"
++		safe = safe and game.message==expected and game.hud.labels.notice.text==expected and game.hud.labels.notice.visible and car.driving and game.hp==old_hp and game.player.global_transform==old_player and car.global_transform==old_car and FileAccess.file_exists(checkpoint)==existed and (not existed or FileAccess.get_file_as_bytes(checkpoint)==saved_bytes)
++		var released := InputEventKey.new()
++		released.physical_keycode = key
++		released.pressed = false
++		root.push_input(released)
++	test_controls.free()
++	game.message = old_message
++	game.ttl = old_ttl
++	check(safe,"Driving checkpoint keys give exit guidance without changing the checkpoint")
+ 	car.drive(Vector2(0,1))
+ 	await ticks(55)
+ 	car.drive(Vector2.ZERO)
+diff --git a/src/tests/fixtures/empty_enemy_visual.tscn b/src/tests/fixtures/empty_enemy_visual.tscn
+new file mode 100644
+index 0000000..7fd1d2b
+--- /dev/null
++++ b/src/tests/fixtures/empty_enemy_visual.tscn
+@@ -0,0 +1,2 @@
++[gd_scene format=3]
++[node name="EmptyEnemyVisual" type="Node3D"]
