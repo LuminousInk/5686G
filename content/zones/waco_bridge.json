@@ -426,6 +426,1094 @@
       },
       "collision": "static_box",
       "sign": true
+    },
+    {
+      "id": "exchange_coach",
+      "instance_id": "waco_bridge_exchange_coach",
+      "asset_tag": "prop.waco_derelict_railcar",
+      "archive_key": "prop/waco_derelict_railcar",
+      "ls_tag": "LS-7D2326D8E1",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-7D2326D8E1.glb",
+      "transform": {
+        "pos": [
+          30.4,
+          -0.21,
+          -213
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          3.46694,
+          4.55825,
+          21.05284
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Coach"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "exchange_inbound",
+      "instance_id": "waco_bridge_exchange_inbound",
+      "asset_tag": "prop.waco_wooden_crate",
+      "archive_key": "prop/waco_wooden_crate",
+      "ls_tag": "LS-9C39454851",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "transform": {
+        "pos": [
+          22.81508,
+          -0.09,
+          -206.4747
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.60298,
+          0.60342,
+          0.60232
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Inbound"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "exchange_sealed",
+      "instance_id": "waco_bridge_exchange_sealed",
+      "asset_tag": "prop.waco_wooden_crate",
+      "archive_key": "prop/waco_wooden_crate",
+      "ls_tag": "LS-9C39454851",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "transform": {
+        "pos": [
+          22.81508,
+          0.51342,
+          -206.4747
+        ],
+        "rot_y": -83.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.60298,
+          0.60342,
+          0.60232
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Sealed"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "exchange_outbound",
+      "instance_id": "waco_bridge_exchange_outbound",
+      "asset_tag": "prop.waco_wooden_crate",
+      "archive_key": "prop/waco_wooden_crate",
+      "ls_tag": "LS-9C39454851",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "transform": {
+        "pos": [
+          21.98361,
+          -0.09,
+          -206.46802
+        ],
+        "rot_y": -97.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.60298,
+          0.60342,
+          0.60232
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Outbound"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "exchange_returns",
+      "instance_id": "waco_bridge_exchange_returns",
+      "asset_tag": "salvage.wood_scrap",
+      "archive_key": "prop/waco_wooden_crate_salvage_wood_scrap",
+      "ls_tag": "LS-9C39454851",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "transform": {
+        "pos": [
+          23.94239,
+          -0.09,
+          -218.43933
+        ],
+        "rot_y": -79.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.60298,
+          0.60342,
+          0.60232
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Returns"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "exchange_dolly",
+      "instance_id": "waco_bridge_exchange_dolly",
+      "asset_tag": "prop.waco_hand_truck",
+      "archive_key": "prop/waco_hand_truck",
+      "ls_tag": "LS-9E7C3F1F0C",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-9E7C3F1F0C.glb",
+      "transform": {
+        "pos": [
+          23.93613,
+          -0.09,
+          -206.3508
+        ],
+        "rot_y": 67.90736,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.59325,
+          1.40251,
+          0.69253
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Dolly"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "exchange_register",
+      "instance_id": "waco_bridge_exchange_register",
+      "asset_tag": "prop.waco_cashregister_01",
+      "archive_key": "prop/waco_cashregister_01",
+      "ls_tag": "LS-24B0BBB21D",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-24B0BBB21D.glb",
+      "transform": {
+        "pos": [
+          21.75425,
+          0.67,
+          -214.96214
+        ],
+        "rot_y": 93.90736,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.60049,
+          0.62136,
+          0.62421
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Register"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "exchange_stock",
+      "instance_id": "waco_bridge_exchange_stock",
+      "asset_tag": "prop.waco_long_life_food",
+      "archive_key": "prop/waco_long_life_food",
+      "ls_tag": "LS-E7B5245E42",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-E7B5245E42.glb",
+      "transform": {
+        "pos": [
+          21.8659,
+          0.67,
+          -214.20799
+        ],
+        "rot_y": -93.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.52376,
+          0.23757,
+          0.11356
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Stock"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "exchange_meter",
+      "instance_id": "waco_bridge_exchange_meter",
+      "asset_tag": "prop.waco_retro_multimeter",
+      "archive_key": "prop/waco_retro_multimeter",
+      "ls_tag": "LS-4ABD27AAB2",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-4ABD27AAB2.glb",
+      "transform": {
+        "pos": [
+          22.0063,
+          0.67,
+          -210.09801
+        ],
+        "rot_y": -98.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.21597,
+          0.27864,
+          0.20264
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Meter"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "exchange_radio",
+      "instance_id": "waco_bridge_exchange_radio",
+      "asset_tag": "prop.waco_vintage_radio_transceiver",
+      "archive_key": "prop/waco_vintage_radio_transceiver",
+      "ls_tag": "LS-3314B191CF",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-3314B191CF.glb",
+      "transform": {
+        "pos": [
+          22.1855,
+          0.67,
+          -209.52889
+        ],
+        "rot_y": -92.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.57395,
+          0.43439,
+          0.41308
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Radio"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "exchange_water",
+      "instance_id": "waco_bridge_exchange_water",
+      "asset_tag": "prop.waco_plastic_bottle_gallon",
+      "archive_key": "prop/waco_plastic_bottle_gallon",
+      "ls_tag": "LS-C64C02443B",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-C64C02443B.glb",
+      "transform": {
+        "pos": [
+          22.03413,
+          0.67,
+          -210.571
+        ],
+        "rot_y": -82.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.16628,
+          0.27449,
+          0.12635
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Water"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "exchange_pickup",
+      "instance_id": "waco_bridge_exchange_pickup",
+      "asset_tag": "prop.waco_tevy_wrecked_pickup_v1",
+      "archive_key": "prop/waco_tevy_wrecked_pickup_v1",
+      "ls_tag": "LS-B2FB7274D1",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-B2FB7274D1.glb",
+      "transform": {
+        "pos": [
+          18.30358,
+          -0.21,
+          -222.92551
+        ],
+        "rot_y": 2.90736,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2.24567,
+          1.83577,
+          5.65928
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Pickup"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "exchange_cart",
+      "instance_id": "waco_bridge_exchange_cart",
+      "asset_tag": "prop.waco_tool_cart",
+      "archive_key": "prop/waco_tool_cart",
+      "ls_tag": "LS-2B9F6637B1",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-2B9F6637B1.glb",
+      "transform": {
+        "pos": [
+          21.3643,
+          -0.09,
+          -218.32338
+        ],
+        "rot_y": -8.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.27343,
+          0.96464,
+          0.75363
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Cart"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "exchange_jack_box",
+      "instance_id": "waco_bridge_exchange_jack_box",
+      "asset_tag": "salvage.metal_scrap",
+      "archive_key": "prop/waco_metal_toolbox_salvage_metal_scrap",
+      "ls_tag": "LS-6903686B3A",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-6903686B3A.glb",
+      "transform": {
+        "pos": [
+          20.30404,
+          -0.09,
+          -218.29105
+        ],
+        "rot_y": -108.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.40001,
+          0.34711,
+          0.29233
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Jack Box"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "exchange_fuel",
+      "instance_id": "waco_bridge_exchange_fuel",
+      "asset_tag": "prop.waco_metal_jerrycan",
+      "archive_key": "prop/waco_metal_jerrycan",
+      "ls_tag": "LS-12A826B8F7",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-12A826B8F7.glb",
+      "transform": {
+        "pos": [
+          21.07936,
+          -0.09,
+          -217.6524
+        ],
+        "rot_y": -0.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.35033,
+          0.45516,
+          0.17174
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Fuel"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "exchange_shelf_00",
+      "instance_id": "waco_bridge_exchange_shelf_00",
+      "asset_tag": "prop.waco_wooden_crate",
+      "archive_key": "prop/waco_wooden_crate",
+      "ls_tag": "LS-9C39454851",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "transform": {
+        "pos": [
+          25.13213,
+          0.74,
+          -216.57607
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.60298,
+          0.60342,
+          0.60232
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Shelf 00"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "exchange_shelf_01",
+      "instance_id": "waco_bridge_exchange_shelf_01",
+      "asset_tag": "prop.waco_wooden_crate",
+      "archive_key": "prop/waco_wooden_crate",
+      "ls_tag": "LS-9C39454851",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "transform": {
+        "pos": [
+          25.1771,
+          0.74,
+          -215.9176
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.60298,
+          0.60342,
+          0.60232
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Shelf 01"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "exchange_shelf_02",
+      "instance_id": "waco_bridge_exchange_shelf_02",
+      "asset_tag": "prop.waco_wooden_crate",
+      "archive_key": "prop/waco_wooden_crate",
+      "ls_tag": "LS-9C39454851",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "transform": {
+        "pos": [
+          25.13213,
+          1.57,
+          -216.57607
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.60298,
+          0.60342,
+          0.60232
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Shelf 02"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "exchange_shelf_03",
+      "instance_id": "waco_bridge_exchange_shelf_03",
+      "asset_tag": "prop.waco_wooden_crate",
+      "archive_key": "prop/waco_wooden_crate",
+      "ls_tag": "LS-9C39454851",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "transform": {
+        "pos": [
+          25.31543,
+          1.57,
+          -213.89232
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.60298,
+          0.60342,
+          0.60232
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Shelf 03"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "exchange_shelf_04",
+      "instance_id": "waco_bridge_exchange_shelf_04",
+      "asset_tag": "prop.waco_wooden_crate",
+      "archive_key": "prop/waco_wooden_crate",
+      "ls_tag": "LS-9C39454851",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "transform": {
+        "pos": [
+          25.65342,
+          0.74,
+          -208.94385
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.60298,
+          0.60342,
+          0.60232
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Shelf 04"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "exchange_shelf_05",
+      "instance_id": "waco_bridge_exchange_shelf_05",
+      "asset_tag": "prop.waco_wooden_crate",
+      "archive_key": "prop/waco_wooden_crate",
+      "ls_tag": "LS-9C39454851",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "transform": {
+        "pos": [
+          25.60845,
+          0.74,
+          -209.60232
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.60298,
+          0.60342,
+          0.60232
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Shelf 05"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "exchange_shelf_06",
+      "instance_id": "waco_bridge_exchange_shelf_06",
+      "asset_tag": "prop.waco_wooden_crate",
+      "archive_key": "prop/waco_wooden_crate",
+      "ls_tag": "LS-9C39454851",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "transform": {
+        "pos": [
+          25.50419,
+          0.74,
+          -211.12876
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.60298,
+          0.60342,
+          0.60232
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Shelf 06"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "exchange_shelf_07",
+      "instance_id": "waco_bridge_exchange_shelf_07",
+      "asset_tag": "prop.waco_wooden_crate",
+      "archive_key": "prop/waco_wooden_crate",
+      "ls_tag": "LS-9C39454851",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "transform": {
+        "pos": [
+          25.65342,
+          1.57,
+          -208.94385
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.60298,
+          0.60342,
+          0.60232
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Shelf 07"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "exchange_inventory_00",
+      "instance_id": "waco_bridge_exchange_inventory_00",
+      "asset_tag": "prop.waco_long_life_food",
+      "archive_key": "prop/waco_long_life_food",
+      "ls_tag": "LS-E7B5245E42",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-E7B5245E42.glb",
+      "transform": {
+        "pos": [
+          25.17176,
+          1.57,
+          -215.11537
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.52376,
+          0.23757,
+          0.11356
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Inventory 00"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "exchange_inventory_01",
+      "instance_id": "waco_bridge_exchange_inventory_01",
+      "asset_tag": "prop.waco_long_life_food",
+      "archive_key": "prop/waco_long_life_food",
+      "ls_tag": "LS-E7B5245E42",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-E7B5245E42.glb",
+      "transform": {
+        "pos": [
+          25.21469,
+          1.57,
+          -214.48684
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.52376,
+          0.23757,
+          0.11356
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Inventory 01"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "exchange_inventory_02",
+      "instance_id": "waco_bridge_exchange_inventory_02",
+      "asset_tag": "prop.waco_plastic_bottle_gallon",
+      "archive_key": "prop/waco_plastic_bottle_gallon",
+      "ls_tag": "LS-C64C02443B",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-C64C02443B.glb",
+      "transform": {
+        "pos": [
+          25.25898,
+          0.74,
+          -213.83835
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.16628,
+          0.27449,
+          0.12635
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Inventory 02"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "exchange_inventory_03",
+      "instance_id": "waco_bridge_exchange_inventory_03",
+      "asset_tag": "prop.waco_plastic_bottle_gallon",
+      "archive_key": "prop/waco_plastic_bottle_gallon",
+      "ls_tag": "LS-C64C02443B",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-C64C02443B.glb",
+      "transform": {
+        "pos": [
+          25.23922,
+          0.74,
+          -214.12768
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.16628,
+          0.27449,
+          0.12635
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Inventory 03"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "exchange_inventory_04",
+      "instance_id": "waco_bridge_exchange_inventory_04",
+      "asset_tag": "prop.waco_wooden_crate",
+      "archive_key": "prop/waco_wooden_crate",
+      "ls_tag": "LS-9C39454851",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "transform": {
+        "pos": [
+          25.14722,
+          2.41,
+          -215.47454
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.60298,
+          0.60342,
+          0.60232
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Inventory 04"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "exchange_inventory_05",
+      "instance_id": "waco_bridge_exchange_inventory_05",
+      "asset_tag": "prop.waco_retro_multimeter",
+      "archive_key": "prop/waco_retro_multimeter",
+      "ls_tag": "LS-4ABD27AAB2",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-4ABD27AAB2.glb",
+      "transform": {
+        "pos": [
+          25.44024,
+          1.57,
+          -211.18453
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.21597,
+          0.27864,
+          0.20264
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Inventory 05"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "exchange_inventory_06",
+      "instance_id": "waco_bridge_exchange_inventory_06",
+      "asset_tag": "prop.waco_metal_jerrycan",
+      "archive_key": "prop/waco_metal_jerrycan",
+      "ls_tag": "LS-12A826B8F7",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-12A826B8F7.glb",
+      "transform": {
+        "pos": [
+          25.4784,
+          1.57,
+          -210.62583
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.35033,
+          0.45516,
+          0.17174
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Inventory 06"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "exchange_inventory_07",
+      "instance_id": "waco_bridge_exchange_inventory_07",
+      "asset_tag": "prop.waco_metal_jerrycan",
+      "archive_key": "prop/waco_metal_jerrycan",
+      "ls_tag": "LS-12A826B8F7",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-12A826B8F7.glb",
+      "transform": {
+        "pos": [
+          25.52269,
+          1.57,
+          -209.97735
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.35033,
+          0.45516,
+          0.17174
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Inventory 07"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "exchange_inventory_08",
+      "instance_id": "waco_bridge_exchange_inventory_08",
+      "asset_tag": "prop.waco_wooden_crate",
+      "archive_key": "prop/waco_wooden_crate",
+      "ls_tag": "LS-9C39454851",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "transform": {
+        "pos": [
+          25.59288,
+          2.41,
+          -208.94974
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.60298,
+          0.60342,
+          0.60232
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Inventory 08"
+      },
+      "collision": "none"
     }
   ]
 }

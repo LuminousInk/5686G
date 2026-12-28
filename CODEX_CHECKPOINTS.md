@@ -1,30 +1,46 @@
-# North corridor · Waco Iron Exchange
+# North corridor
 
-Branch codex/brazos-dallas-north. Base 3660599a65dc09183296fa09883c452b69aa5ff5.
-Ownership starts north of the Brazos. Leave the Temple grade, crossing,
-travel markers, actors and settlement systems in their existing lanes.
+Branch `codex/brazos-dallas-north` from `3660599a65dc09183296fa09883c452b69aa5ff5`.
+The Roundhouse remains the start. The crossing, Temple grade, actors,
+vehicle systems and save code are unchanged.
 
-The first stop is the existing Iron Exchange on northbound I-35, station
-9515.43 m. The apron already supports a market. A stripped passenger coach
-marks the salvage business from the highway. Three incoming cases sit by
-the loading end and one stands across the aisle. All five placements use
-two existing CC0 source models without rescaling. These are visual placements
-with static collision. They add no loot or trading interactions.
+## Four stops north of the bridge
 
-- LS-7D2326D8E1, Tevy derelict-railcar v1, one coach, 62,394 triangles.
-- LS-9C39454851, Tevy wooden-crate v1, four cases, 560 triangles each.
+The five objects from the old optional Waco export now stream as regular
+sector records. At 9515.43 m the coach backs two counters, freight moves
+past the dolly and the repair cart faces a stripped pickup. Waco has 32
+placements. Fort Hood has six at a field-radio bench. Cotton Belt and
+Hillsboro each have five, at the picnic shelter and repair island. All
+six resource pickups use existing inventory and sector-delta verbs.
 
-Rebuild the optional export using tools/waco_exchange/README.md.
-The stock game remains unchanged without the export. Do not use prior
-procedural replacement bundles. Native checks verify mounts, collision,
-mapped surfaces, wheel elevations, stack support, the walk between
-counters and a northbound vehicle pass. Clean verification passed 357/357
-and strict save validation, with a navigation region edge warning.
+Rebuild the art-enabled export using `tools/waco_exchange/README.md`.
+The source tree alone shows collision fallbacks. Keep original models,
+installed exports, saves, screenshots and converted files out of Git.
 
-Next review the market's original shelf and counter stock with licensed
-source matches before extending the site. Recheck rear access, unloading
-and performance on hardware. No Arc or mobile measurements are claimed.
+* `python tools/validate.py` passed. The public 19-file rebuild passed
+  both source and normalized checksums. The resolver checked every model
+  in Godot 4.6 before installation.
+* `north_route.gd` passed bare and installed with 48 records and six
+  persistent pickups. Initial 47-count assertion corrected. One cold
+  stream outlasted the 1800-tick wait. The test now records readiness
+  and waits up to 6400 ticks without bypassing the stream.
+* `check.gd` passed the wheel and support probes, counters and northbound
+  buggy. `highway.gd` drove 2.401 km continuously with all four sites
+  loaded. The early hull assertion stopped on four points of damage.
+  The instrumented run caught a ghoul at 3.17 m with zero contacts on
+  that tick. Only a matching encounter cooldown accounts for that loss.
+* `SKIP_WORLD_CAPTURE=1 bash tools/render_qa.sh` passed all 12 clean
+  gameplay frames. Eleven separate installed Forward+ views peaked at
+  927 calls and 1,635,440 submitted primitives on llvmpipe. No target
+  hardware claim. The clean renderer report is separate.
+* `ISOLATE_VIEWS=1 bash tools/render_qa.sh world` exited 1 at
+  `Unsettled sector highway_hero`. Request renderer-owner review of
+  advancing the publication frame while settling. No shared capture,
+  streaming or renderer change in this branch.
 
-The isolated game export also passed 357/357. Four Forward+ software
-captures peaked at 774 calls and 1,647,911 primitives. No substitute models
-or raw source assets are tracked. The coach has exterior collision only.
+Next review first-person staging and roadside visibility on the installed build.
+
+`bash tools/verify.sh` passed 357/357 and the saved RPG data check.
+The first run missed the Tyrant sidestep check (356/357), and a second
+run lost its worker. The complete rerun passed on the same source.
+A navigation edge-merge warning remains. No AI or navigation code edits.

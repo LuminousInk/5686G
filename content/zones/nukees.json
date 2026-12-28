@@ -4611,6 +4611,346 @@
         "label": "Comanche patrol"
       },
       "collision": "static_box"
+    },
+    {
+      "id": "cotton_sedan",
+      "instance_id": "nukees_cotton_sedan",
+      "asset_tag": "prop.waco_tevy_wrecked_sedan_v1",
+      "archive_key": "prop/waco_tevy_wrecked_sedan_v1",
+      "ls_tag": "LS-833AE3636A",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-833AE3636A.glb",
+      "transform": {
+        "pos": [
+          214.41422,
+          0,
+          253.58687
+        ],
+        "rot_y": -49.26216,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          3.01163,
+          1.7376,
+          4.67338
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Sedan"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "cotton_aid",
+      "instance_id": "nukees_cotton_aid",
+      "asset_tag": "prop.waco_medical_box",
+      "archive_key": "prop/waco_medical_box",
+      "ls_tag": "LS-4CB9CF6F6D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-4CB9CF6F6D.glb",
+      "transform": {
+        "pos": [
+          215.88498,
+          0.88,
+          258.46627
+        ],
+        "rot_y": -58.26216,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.52548,
+          0.09751,
+          0.35017
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Aid"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "cotton_canteen",
+      "instance_id": "nukees_cotton_canteen",
+      "asset_tag": "salvage.water",
+      "archive_key": "prop/waco_plastic_bottle_gallon_salvage_water",
+      "ls_tag": "LS-C64C02443B",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-C64C02443B.glb",
+      "transform": {
+        "pos": [
+          216.24138,
+          0.88,
+          259.1611
+        ],
+        "rot_y": -44.26216,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.16628,
+          0.27449,
+          0.12635
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Canteen"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "cotton_ration",
+      "instance_id": "nukees_cotton_ration",
+      "asset_tag": "salvage.food",
+      "archive_key": "prop/waco_long_life_food_salvage_food",
+      "ls_tag": "LS-E7B5245E42",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-E7B5245E42.glb",
+      "transform": {
+        "pos": [
+          219.15352,
+          0.88,
+          262.57782
+        ],
+        "rot_y": -53.26216,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.52376,
+          0.23757,
+          0.11356
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Ration"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "cotton_tin",
+      "instance_id": "nukees_cotton_tin",
+      "asset_tag": "prop.waco_can_rusted",
+      "archive_key": "prop/waco_can_rusted",
+      "ls_tag": "LS-31E73A46DA",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-31E73A46DA.glb",
+      "transform": {
+        "pos": [
+          218.67802,
+          0.88,
+          262.35872
+        ],
+        "rot_y": -47.26216,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.12453,
+          0.15138,
+          0.12468
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Tin"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_wreck",
+      "instance_id": "nukees_pump_wreck",
+      "asset_tag": "prop.waco_tevy_wrecked_pickup_v1",
+      "archive_key": "prop/waco_tevy_wrecked_pickup_v1",
+      "ls_tag": "LS-B2FB7274D1",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-B2FB7274D1.glb",
+      "transform": {
+        "pos": [
+          118.44287,
+          0.12,
+          -414.84699
+        ],
+        "rot_y": 53.81793,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2.24567,
+          1.83577,
+          5.65928
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Wreck"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_cart",
+      "instance_id": "nukees_pump_cart",
+      "asset_tag": "prop.waco_tool_cart",
+      "archive_key": "prop/waco_tool_cart",
+      "ls_tag": "LS-2B9F6637B1",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-2B9F6637B1.glb",
+      "transform": {
+        "pos": [
+          118.50092,
+          0.12,
+          -420.00806
+        ],
+        "rot_y": 53.81793,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.27343,
+          0.96464,
+          0.75363
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Cart"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_spare",
+      "instance_id": "nukees_pump_spare",
+      "asset_tag": "salvage.rubber",
+      "archive_key": "prop/waco_old_tyre_salvage_rubber",
+      "ls_tag": "LS-05E05DF8C6",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-05E05DF8C6.glb",
+      "transform": {
+        "pos": [
+          118.44111,
+          0.12,
+          -418.82526
+        ],
+        "rot_y": 53.81793,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.6,
+          0.6,
+          0.165
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Spare"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_generator",
+      "instance_id": "nukees_pump_generator",
+      "asset_tag": "prop.waco_portable_generator",
+      "archive_key": "prop/waco_portable_generator",
+      "ls_tag": "LS-253B3DF48E",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-253B3DF48E.glb",
+      "transform": {
+        "pos": [
+          121.97243,
+          0.12,
+          -424.56807
+        ],
+        "rot_y": 53.81793,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.81834,
+          0.57692,
+          0.564
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Generator"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "pump_can",
+      "instance_id": "nukees_pump_can",
+      "asset_tag": "prop.waco_metal_jerrycan",
+      "archive_key": "prop/waco_metal_jerrycan",
+      "ls_tag": "LS-12A826B8F7",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-12A826B8F7.glb",
+      "transform": {
+        "pos": [
+          122.31617,
+          0.12,
+          -425.25824
+        ],
+        "rot_y": 47.81793,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.35033,
+          0.45516,
+          0.17174
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Can"
+      },
+      "collision": "static_box"
     }
   ]
 }

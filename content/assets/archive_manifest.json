@@ -759,6 +759,94 @@
     "landmark/red_rocket": {
       "kind": "prop",
       "mesh_path": "res://archive/landmark/red_rocket.glb"
+    },
+    "prop/waco_derelict_railcar": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_derelict_railcar.glb"
+    },
+    "prop/waco_wooden_crate": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_wooden_crate.glb"
+    },
+    "prop/waco_wooden_crate_salvage_wood_scrap": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_wooden_crate_salvage_wood_scrap.glb"
+    },
+    "prop/waco_hand_truck": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_hand_truck.glb"
+    },
+    "prop/waco_cashregister_01": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_cashregister_01.glb"
+    },
+    "prop/waco_long_life_food": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_long_life_food.glb"
+    },
+    "prop/waco_retro_multimeter": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_retro_multimeter.glb"
+    },
+    "prop/waco_vintage_radio_transceiver": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_vintage_radio_transceiver.glb"
+    },
+    "prop/waco_plastic_bottle_gallon": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_plastic_bottle_gallon.glb"
+    },
+    "prop/waco_tevy_wrecked_pickup_v1": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_tevy_wrecked_pickup_v1.glb"
+    },
+    "prop/waco_tool_cart": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_tool_cart.glb"
+    },
+    "prop/waco_metal_toolbox_salvage_metal_scrap": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_metal_toolbox_salvage_metal_scrap.glb"
+    },
+    "prop/waco_metal_jerrycan": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_metal_jerrycan.glb"
+    },
+    "prop/waco_metal_office_desk": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_metal_office_desk.glb"
+    },
+    "prop/waco_circuit_board_salvage_circuitry": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_circuit_board_salvage_circuitry.glb"
+    },
+    "prop/waco_portable_generator": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_portable_generator.glb"
+    },
+    "prop/waco_tevy_wrecked_sedan_v1": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_tevy_wrecked_sedan_v1.glb"
+    },
+    "prop/waco_medical_box": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_medical_box.glb"
+    },
+    "prop/waco_plastic_bottle_gallon_salvage_water": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_plastic_bottle_gallon_salvage_water.glb"
+    },
+    "prop/waco_long_life_food_salvage_food": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_long_life_food_salvage_food.glb"
+    },
+    "prop/waco_can_rusted": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_can_rusted.glb"
+    },
+    "prop/waco_old_tyre_salvage_rubber": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_old_tyre_salvage_rubber.glb"
     }
   },
   "references": {
@@ -11006,6 +11094,215 @@
         0.8,
         0.5,
         0.06
+      ]
+    },
+    "LS-7D2326D8E1": {
+      "provider_id": "tevy:derelict-railcar-v1",
+      "tier": "C",
+      "kind": "prop",
+      "source_url": "https://tevy.dev/models/derelict-railcar",
+      "size": [
+        3.46694,
+        4.55825,
+        21.05284
+      ]
+    },
+    "LS-9C39454851": {
+      "provider_id": "tevy:wooden-crate-v1",
+      "tier": "C",
+      "kind": "prop",
+      "source_url": "https://tevy.dev/models/wooden-crate",
+      "size": [
+        0.60298,
+        0.60342,
+        0.60232
+      ]
+    },
+    "LS-9E7C3F1F0C": {
+      "provider_id": "polyhaven:hand_truck",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/hand_truck",
+      "size": [
+        0.59325,
+        1.40251,
+        0.69253
+      ]
+    },
+    "LS-24B0BBB21D": {
+      "provider_id": "polyhaven:CashRegister_01",
+      "tier": "C",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/CashRegister_01",
+      "size": [
+        0.60049,
+        0.62136,
+        0.62421
+      ]
+    },
+    "LS-E7B5245E42": {
+      "provider_id": "polyhaven:long_life_food",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/long_life_food",
+      "size": [
+        0.52376,
+        0.23757,
+        0.11356
+      ]
+    },
+    "LS-4ABD27AAB2": {
+      "provider_id": "polyhaven:retro_multimeter",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/retro_multimeter",
+      "size": [
+        0.21597,
+        0.27864,
+        0.20264
+      ]
+    },
+    "LS-3314B191CF": {
+      "provider_id": "polyhaven:vintage_radio_transceiver",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/vintage_radio_transceiver",
+      "size": [
+        0.57395,
+        0.43439,
+        0.41308
+      ]
+    },
+    "LS-C64C02443B": {
+      "provider_id": "polyhaven:plastic_bottle_gallon",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/plastic_bottle_gallon",
+      "size": [
+        0.16628,
+        0.27449,
+        0.12635
+      ]
+    },
+    "LS-B2FB7274D1": {
+      "provider_id": "tevy:wrecked-pickup-v1",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://tevy.dev/models/wrecked-pickup",
+      "size": [
+        2.24567,
+        1.83577,
+        5.65928
+      ]
+    },
+    "LS-2B9F6637B1": {
+      "provider_id": "polyhaven:tool_cart",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/tool_cart",
+      "size": [
+        1.27343,
+        0.96464,
+        0.75363
+      ]
+    },
+    "LS-6903686B3A": {
+      "provider_id": "polyhaven:metal_toolbox",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/metal_toolbox",
+      "size": [
+        0.40001,
+        0.34711,
+        0.29233
+      ]
+    },
+    "LS-12A826B8F7": {
+      "provider_id": "polyhaven:metal_jerrycan",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/metal_jerrycan",
+      "size": [
+        0.35033,
+        0.45516,
+        0.17174
+      ]
+    },
+    "LS-C7DF539CF2": {
+      "provider_id": "polyhaven:metal_office_desk",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/metal_office_desk",
+      "size": [
+        2.0,
+        0.7875,
+        0.94721
+      ]
+    },
+    "LS-CBDF58DC61": {
+      "provider_id": "polyhaven:circuit_board",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/circuit_board",
+      "size": [
+        0.40351,
+        0.0783,
+        0.39738
+      ]
+    },
+    "LS-253B3DF48E": {
+      "provider_id": "polyhaven:portable_generator",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/portable_generator",
+      "size": [
+        0.81834,
+        0.57692,
+        0.564
+      ]
+    },
+    "LS-833AE3636A": {
+      "provider_id": "tevy:wrecked-sedan-v1",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://tevy.dev/models/wrecked-sedan",
+      "size": [
+        3.01163,
+        1.7376,
+        4.67338
+      ]
+    },
+    "LS-4CB9CF6F6D": {
+      "provider_id": "polyhaven:medical_box",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/medical_box",
+      "size": [
+        0.52548,
+        0.09751,
+        0.35017
+      ]
+    },
+    "LS-31E73A46DA": {
+      "provider_id": "polyhaven:can_rusted",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/can_rusted",
+      "size": [
+        0.12453,
+        0.15138,
+        0.12468
+      ]
+    },
+    "LS-05E05DF8C6": {
+      "provider_id": "polyhaven:old_tyre",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/old_tyre",
+      "size": [
+        0.6,
+        0.6,
+        0.165
       ]
     }
   }
