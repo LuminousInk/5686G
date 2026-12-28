@@ -1,0 +1,174 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "type": "object",
+ "additionalProperties": false,
+ "properties": {
+  "schema": {
+   "const": "rh_cast_v1"
+  },
+  "people": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "look": {
+      "type": "string"
+     },
+     "spots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "at": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "face": {
+         "type": "number"
+        },
+        "seated": {"type": "boolean"}, "clip": {
+         "type": "string"
+        },
+        "via": {
+         "type": "array"
+        }
+       },
+       "required": [
+        "at"
+       ]
+      }
+     },
+     "raid": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "at": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "face": {
+        "type": "number"
+       },
+       "seated": {"type": "boolean"}, "clip": {
+        "type": "string"
+       },
+       "via": {
+        "type": "array"
+       }
+      },
+      "required": [
+       "at"
+      ]
+     },
+     "full": {
+      "type": "boolean"
+     },
+     "stay": {
+      "type": "boolean"
+     },
+     "talk": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "mesh_path": {
+      "type": "string"
+     },
+     "model_scale": {
+      "type": "number"
+     },
+     "eyes": {
+      "type": "number"
+     },
+     "faction": {
+      "type": "string"
+     },
+     "if": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "unless": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "look",
+     "spots"
+    ]
+   }
+  },
+  "barks": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "say": {
+          "type": "string"
+         },
+         "if": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "unless": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "say"
+        ]
+       }
+      ]
+     }
+    }
+   }
+  }
+ },
+ "required": [
+  "schema",
+  "people",
+  "barks"
+ ]
+}

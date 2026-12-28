@@ -1,0 +1,51 @@
+~ start
+if not story.has("met_lottie")
+	do story.mark("met_lottie")
+	Lottie: Railhead Hotel. Nine rooms, four roofs. I'm Lottie Greer, and you'll wipe your feet even though there's no door.
+elif story.has("ending_relieved")
+	Lottie: He came by. He stood in the road a while with his cap off. I said, "Your room's ready, Mr. Oakes." He said he wouldn't fit.
+elif story.has("has_dispatch_book")
+	Lottie: I've aired out six. You never know.
+else
+	Lottie: Still nine rooms.
+- Anyone staying? => staying
+- Ticket says you're holding a room for somebody. [if story.can("six_hear") and story.has("heard_room_six")] => six
+- Who's in Room Six? [if story.can("six_hear") and story.has("asked_lottie") and not story.has("heard_room_six")] => six
+- About Mr. Oakes's bill. [if story.can("six_pay") or story.can("six_argue")] => bill
+- Leave => END
+
+~ staying
+do story.mark("asked_lottie")
+Lottie: Two drunks, a preacher, and Room Six. Six is out at present.
+=> start_again
+
+~ start_again
+- Out where? [if story.can("six_hear")] => six
+- Goodnight, Lottie. => END
+
+~ six
+do story.apply("six_hear")
+Lottie: Wendell Oakes. Night dispatcher over at your yard. Paid monthly, never a crumb. Went to work one evening nineteen years ago.
+Lottie: He's got one month owing. Forty caps. I don't open a room with money owing on it. It isn't the caps. It's that if I let it go, then he's not coming back.
+=> bill
+
+~ bill
+Lottie: Forty, and I'll fetch the key.
+- [40 Caps] Then he's paid up. [if story.can("six_pay") and story.carry("caps") >= 40] => pay
+- He's still on shift, Lottie. Nobody ever relieved him. You don't charge a man for a room while he's at work. [if story.has("heard_conductor") and story.can("six_argue")] => argue
+- [Silver Tongue] The railroad pays board for a man on duty. Send them the bill. [if story.perk("silver_tongue") and story.can("six_argue")] => argue
+- I'll come back. => END
+
+~ pay
+do story.apply("six_pay")
+=> room
+
+~ argue
+do story.apply("six_argue")
+Lottie: ...No. No, I suppose you don't.
+=> room
+
+~ room
+Lottie: One lamp. One clean shirt. And his rule book. He read it in bed. I used to hear the pages.
+Lottie: It's got his name in the front, and a line under Rule One Hundred. You'll bring it back, or you'll bring him.
+=> END

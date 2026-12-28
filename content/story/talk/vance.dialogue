@@ -1,0 +1,82 @@
+~ start
+if not story.has("met_vance")
+	do story.mark("met_vance")
+	Vance: Imogen Vance. Doctor, in the sense that nobody's stopped me. Are you bleeding on purpose?
+elif story.has("case_sold")
+	Vance: Oh, look. The market.
+elif story.has("act1_complete")
+	Vance: I ran out of thread before I ran out of people. I'm calling that a success.
+elif story.has("freight_priority_promised") and not story.has("clinic_stocked")
+	Vance: You'll forgive the cold. I'm told the crates needed it more.
+else
+	Vance: If it's a cough, stand over there. If it's a hole, sit.
+=> hub
+
+~ hub
+- Patch me up. [if story.hurt()] => patch
+- What do you need? [if story.can("triage_accept")] => offer
+- I've got your case. [if story.can("triage_give")] => case
+- [Medic] I can sew. Put me to work. [if story.was("medic") and not story.has("sewed")] => sew
+- How many have you lost? => lost
+- Will you be all right at 4:10? [if story.at("act1_timetable","last_call") or story.at("act1_timetable","hold")] => stand
+- Leave => END
+
+~ patch
+if story.has("clinic_priority_promised") or story.has("both_promised") or story.has("clinic_stocked")
+	do story.mend()
+	Vance: No charge. The lights are on, so I can see what I'm doing, which is a treat for both of us.
+elif story.carry("caps") >= 5
+	do story.give("caps",-5)
+	do story.mend()
+	Vance: Five caps. That's not for me, that's for the thread.
+else
+	Vance: It's five caps, and you haven't got five caps. Drink some water and be younger.
+=> END
+
+~ offer
+Vance: Everything. But there's one case, and I know where it is. Behind the drugstore in Temple, in the alley. I packed it myself.
+Vance: I put it down to run. You'll see why.
+- I'll fetch it. => accept
+- What's in the alley? => alley
+
+~ alley
+Vance: People I'd have liked to have treated earlier.
+- I'll fetch it. => accept
+- Maybe later. => END
+
+~ accept
+do story.apply("triage_accept")
+Vance: It has a red cross on it. So does the wall, now, but you'll know the case.
+=> END
+
+~ case
+Vance: Is it sealed? It is. You carried it past Cass Wheelock without selling it?
+- It's all there. => give
+- [Medic] I repacked the glass. It would've gone on the first pothole. [if story.was("medic")] => give
+- Not yet. Something's come up. => END
+
+~ give
+do story.apply("triage_give")
+Vance: Forty sulfa. Morphine. The lollipops, even. I'm going to need a minute, and I'm going to call it inventory.
+=> END
+
+~ sew
+do story.mark("sewed")
+do story.like("roundhouse",1)
+do story.learn(30)
+Vance: Hold this. Now hold it like it's attached to someone.
+Vance: Hm. You'll do. Your stitches look like a fence, but it's a good fence.
+=> hub
+
+~ lost
+Vance: This week or in general?
+Vance: I keep the names, not the number. A number sits there. A name you can be angry at.
+=> hub
+
+~ stand
+do story.mark("vance_stands")
+if story.has("clinic_stocked")
+	Vance: I've got forty sulfa and a grudge. Bring them to me before they stop swearing.
+else
+	Vance: I've got boiled sheets and a loud voice. We'll manage. We always say that.
+=> hub

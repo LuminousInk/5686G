@@ -1,0 +1,209 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "type": "object",
+ "additionalProperties": false,
+ "properties": {
+  "schema": {
+   "const": "rh_pages_v1"
+  },
+  "opening": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "head": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string"
+     },
+     "shade": {
+      "type": "number"
+     },
+     "if": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "unless": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "text"
+    ]
+   }
+  },
+  "ending": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "head": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string"
+     },
+     "shade": {
+      "type": "number"
+     },
+     "if": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "unless": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "text"
+    ]
+   }
+  },
+  "speaker": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "who": {
+       "type": "string"
+      },
+      "say": {
+       "type": "string"
+      },
+      "if": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "unless": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     "required": [
+      "say"
+     ]
+    }
+   }
+  },
+  "raids": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "title": {
+      "type": "string"
+     },
+     "groups": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "enemy_id": {
+         "type": "string"
+        },
+        "count": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "lane": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "enemy_id",
+        "count"
+       ]
+      }
+     },
+     "lanes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "turns": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "if": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "groups": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+           "enemy_id": {
+            "type": "string"
+           },
+           "count": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "lane": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "enemy_id",
+           "count"
+          ]
+         }
+        },
+        "lanes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "if"
+       ]
+      }
+     }
+    },
+    "required": [
+     "title",
+     "groups",
+     "lanes"
+    ]
+   }
+  }
+ },
+ "required": [
+  "schema",
+  "opening",
+  "ending",
+  "speaker",
+  "raids"
+ ]
+}

@@ -1,0 +1,35 @@
+~ start
+Voice: MILEPOST NINE. SAY WHO.
+- This is dispatch. => dispatch
+- [Forged order] Release form, freight, all hands. Number one-one-four-star. [if story.has("teel_double") or story.has("teel_turned")] => form
+- Hang up. => END
+
+~ dispatch
+Voice: DISPATCH IS THE BOSS. YOU ARE NOT THE BOSS. YOU ARE SMALL.
+- [Silver Tongue] The Boss is on the other line and he's timing this call. You're four minutes behind. Do you want to tell him why? [if story.perk("silver_tongue")] => fool
+- [Driver] This is Lone Star number two, northbound, and there's a truck on your left flank. Pull your men off the right. [if story.was("driver")] => split
+- I'm the one who's coming up the road. => threat
+- Hang up. => END
+
+~ form
+Voice: ONE. ONE. FOUR. STAR. ...IT IS THE STAR.
+Voice: FORM SAYS FREIGHT GOES SOUTH. FORM SAYS ESCORT GOES NORTH. WE DO NOT LIKE THE FORM.
+Voice: BUT IT IS THE FORM.
+do story.hear("camp_fooled")
+=> END
+
+~ fool
+Voice: FOUR MINUTES?
+Voice: TELL HIM THREE. PLEASE TELL HIM THREE. WE ARE MOVING.
+do story.hear("camp_fooled")
+=> END
+
+~ split
+Voice: LEFT FLANK. YES. GOOD. SMALL VOICE IS HELPFUL.
+do story.hear("camp_split")
+=> END
+
+~ threat
+Voice: GOOD. BRING LUNCH.
+do story.mark("camp_warned")
+=> END

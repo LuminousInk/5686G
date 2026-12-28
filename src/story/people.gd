@@ -1,0 +1,112 @@
+class_name People
+extends Node3D
+
+# Everybody who is not an enemy: who is here now, where they stand, and what they say in passing.
+var game
+var cast := []
+var looks := {}
+var here := {}
+var barks := {}
+var raid := false
+var pause := 0.0
+var sweep := 0
+
+
+func _init(session) -> void:
+	game = session
+	name = "People"
+	var book: Dictionary = game.data("story/cast")
+	cast = book.people
+	barks = book.barks
+	if FileAccess.file_exists(game.content("characters/people.json")):
+		looks = game.data("characters/people").people
+
+
+func _ready() -> void:
+	game.story.fired.connect(func(_event): refresh())
+	refresh.call_deferred()
+
+
+func find(id: String) -> Node3D:
+	if here.has(id):
+		return here[id]
+	if id=="envoy":
+		for key in here:
+			if key.begins_with("envoy_"):
+				return here[key]
+		return null
+	var fixed := {"ticket":"Ticket","dealer":"Dealer"}
+	return game.get_parent().get_node(fixed[id]) if fixed.has(id) else null
+
+
+func wanted(row: Dictionary) -> bool:
+	if row.has("faction") and not game.story.built(row.faction):
+		return false
+	return row.get("if",[]).all(game.story.has) and not row.get("unless",[]).any(game.story.has)
+
+
+# Bring in whoever the story has room for, and let go of whoever it does not.
+func refresh() -> void:
+	for row in cast:
+		if wanted(row)==here.has(row.id):
+			continue
+		if here.has(row.id):
+			if here[row.id].busy:
+				continue
+			here[row.id].queue_free()
+			here.erase(row.id)
+			continue
+		var body := Person.new()
+		body.setup(game,row,looks.get(row.look,{}))
+		add_child(body)
+		if absf(body.position.x)>60 or absf(body.position.z)>60:
+			body.position.y = game.corridor.relief.deck(body.position.x-game.corridor.position.x,body.position.z-game.corridor.position.z)+1
+		here[row.id] = body
+		body.ground.call_deferred()
+
+
+func person_name(id: String) -> String:
+	if here.has(id):
+		return here[id].spec.name
+	return {"ticket":"Ticket","dealer":"the Dealer"}.get(id,id.capitalize())
+
+
+# The most particular thing they could say right now.
+func line_for(id: String, moment: String) -> String:
+	var rows: Array = barks.get(id,{}).get(moment,[])
+	var fit := []
+	var best := 0
+	for row in rows:
+		var needs: Array = row.get("if",[]) if row is Dictionary else []
+		var bars: Array = row.get("unless",[]) if row is Dictionary else []
+		if needs.all(game.story.has) and not bars.any(game.story.has) and needs.size()>=best:
+			if needs.size()>best:
+				fit.clear()
+				best = needs.size()
+			fit.append(row.say if row is Dictionary else row)
+	return fit.pick_random() if fit else ""
+
+
+func greet(body: Person) -> void:
+	if pause>0 or game.modal or game.yard.defense.active or game.car.driving:
+		return
+	var text := line_for(body.spec.id,"near")
+	if text:
+		pause = 5
+		game.news.say(String(body.spec.name).split(" ")[0] if not body.spec.get("full",false) else body.spec.name,text)
+		if not body.walking and body.life and body.life.has_animation("wave") and randf()<.4:
+			body.play("wave")
+
+
+func _physics_process(delta: float) -> void:
+	pause = maxf(0,pause-delta)
+	sweep += 1
+	if sweep%30==0:
+		# Buildings come and go without a story event.
+		refresh()
+	var now: bool = game.yard.defense.active
+	if now!=raid:
+		raid = now
+		for body in here.values():
+			if absf(body.global_position.x)<60 and absf(body.global_position.z)<70:
+				body.alarm(raid)

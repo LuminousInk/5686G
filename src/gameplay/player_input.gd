@@ -21,6 +21,10 @@ func _notification(what: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if game.news.take(event):
+		trigger = 0
+		get_viewport().set_input_as_handled()
+		return
 	if game.front and game.front.take(event):
 		trigger = 0
 		get_viewport().set_input_as_handled()
@@ -198,6 +202,9 @@ func _physics_process(_delta: float) -> void:
 
 
 func call_wave() -> void:
+	if game.director.acting:
+		game.director.ring()
+		return
 	if Thumbs.in_yard(game):
 		game.yard.defense.start_wave()
 	else:

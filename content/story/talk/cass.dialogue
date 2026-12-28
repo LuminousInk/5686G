@@ -1,0 +1,45 @@
+~ start
+if not story.has("met_cass")
+	do story.mark("met_cass")
+	Cass: If you're collecting, I'm not her. If you're buying, I'm Cass Wheelock.
+elif story.has("cass_told")
+	Cass: I told you what I know. Now I have to go on knowing it.
+else
+	Cass: Still not her.
+- You carried a waybill with a star punched in it. [if story.at("act1_brazos_rumors","trail") and not story.has("cass_told")] => waybill
+- I've got a medical case. Sealed. [if story.can("triage_sell")] => case
+- What do you haul? => haul
+- Leave => END
+
+~ haul
+Cass: Whatever's in the envelope. The secret to a long life in freight is a total lack of interest.
+=> END
+
+~ waybill
+Cass: I carry a lot of paper. I don't read it. Reading's extra.
+- [10 Caps] Then here's the extra. [if story.carry("caps") >= 10] => pay
+- [Driver] You read it. Every driver reads it. You want to know if it's the kind you get shot for. [if story.was("driver")] => tell
+- [Silver Tongue] People died at 6:40, Cass. It was on the page. You can say it to me or to them. [if story.perk("silver_tongue")] => tell
+- [Yard friend] The yard's going to ask next. They won't be sitting down. [if story.rep("roundhouse") >= 3] => tell
+- I'll look elsewhere. => END
+
+~ pay
+do story.give("caps",-10)
+=> tell
+
+~ tell
+Cass: Amos Teel. He stamps it, he seals it, his hands shake like he's signing for his own coffin.
+Cass: I leave it in a mailbox at a mile marker, and in the morning there's an empty mailbox. I never saw who. I never slowed down enough to.
+do story.hear("cass_told")
+Cass: He's at the bus station. He's always at the bus station.
+=> END
+
+~ case
+Cass: Sealed? Lord. I could get that to San Antone by Thursday. Ninety caps, and neither of us ever had this conversation.
+- Deal. => sell
+- It belongs to the clinic. => END
+
+~ sell
+do story.apply("triage_sell")
+Cass: Pleasure. If that doctor asks, I'm not her.
+=> END

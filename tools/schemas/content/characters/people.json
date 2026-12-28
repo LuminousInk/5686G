@@ -1,0 +1,92 @@
+{
+  "type": "object",
+  "required": [
+    "clips",
+    "people"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "clips": {
+      "type": "object",
+      "required": [
+        "idle",
+        "talk",
+        "walk",
+        "run",
+        "sit",
+        "work",
+        "cower",
+        "wave",
+        "look",
+        "aim",
+        "attack",
+        "die"
+      ],
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+$"
+      }
+    },
+    "people": {
+      "type": "object",
+      "minProperties": 16,
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "mesh_path",
+          "clips",
+          "scale",
+          "credit"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "mesh_path": {
+            "type": "string",
+            "pattern": "^res://archive/people/[a-z_]+\\.glb$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "pattern": "^[a-z]+$"
+          },
+          "voice": {
+            "enum": [
+              "male",
+              "female"
+            ]
+          },
+          "clips": {
+            "type": "object",
+            "required": [
+              "idle"
+            ],
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+$"
+            }
+          },
+          "scale": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 2
+          },
+          "walk_speed": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "run_speed": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "credit": {
+            "type": "string",
+            "minLength": 4
+          }
+        }
+      }
+    }
+  }
+}

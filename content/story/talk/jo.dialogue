@@ -1,0 +1,98 @@
+~ start
+if not story.has("met_jo")
+	do story.mark("met_jo")
+	Jo: Josefina Baca. Palo Pinto Ranch. I'd have been here for the shooting, but my horse has opinions.
+elif story.has("act1_complete")
+	Jo: I told the ranch what I saw. They think I'm exaggerating. I took some out.
+elif story.has("gang_freed") and story.can("scout_ranch")
+	Jo: I counted ten coming down the road. I'd stopped expecting any.
+else
+	Jo: You need something, or are we both just looking at the wall?
+=> hub
+
+~ hub
+- What did you see up north? [if story.can("scout_accept")] => offer
+- Nine of ours, and Ruth Teel. They're home. [if story.can("scout_ranch")] => report
+- Which board was it? [if story.at("act1_ranch_scout","survey")] => waiting
+- Any advice for the road? [if story.at("act1_ranch_scout","road") or story.at("act1_ranch_scout","camp")] => road
+- Will the ranch stand with us at 4:10? [if story.at("act1_timetable","last_call") or story.at("act1_timetable","hold")] => stand
+- Did the ranch hear? [if story.has("ranch_report_resolved")] => aftermath
+- What's Palo Pinto like? => ranch_info
+- Leave => END
+
+~ ranch_info
+Jo: Dry. You'd like it. Everybody there knows how much water you're worth.
+Jo: We don't lock doors. We don't have to. There's nowhere to go with a stolen chair.
+=> hub
+
+~ offer
+Jo: Rail. New rail, on old ties. I followed it for forty miles, and it's straight. Mutants don't do straight.
+Jo: Before I say the next part, go and read the register on your own front gate. The page I folded down. Tell me I'm wrong.
+- I'll read it. => accept
+- Just tell me. => tell
+
+~ tell
+Jo: No. I've been wrong out loud before and people packed up a town over it. Read the page.
+- Fine. => accept
+
+~ accept
+do story.apply("scout_accept")
+Jo: Board by the front corridor. I folded the corner.
+=> END
+
+~ waiting
+Jo: By the front gate, where people sign out. There's more signing out than signing in.
+=> END
+
+~ road
+Jo: East gate, past Temple, up the ramp and turn north. Two minutes in a truck. You'll have company, so don't slow down for it.
+if story.has("teel_double")
+	Jo: There's a line-side call box just short of the camp. Your clerk's order might be worth more than your gun.
+else
+	Jo: There's a line-side call box short of the camp. They answer it. They think it's the railroad. You could try being the railroad.
+=> END
+
+~ report
+Jo: Alive. All right. Give me a second.
+Jo: Forty miles of rail, a slave gang, and a boss who books his murders ahead. Somebody has to be told first, because whoever's first gets to be ready. My people have riders. Your people have the wall.
+- Palo Pinto first. We'll need riders. => ranch
+- The yard first. We're the ones he's coming for. => roundhouse
+- Send both the same page at the same time. => joint
+- Let me think. => END
+
+~ ranch
+do story.apply("scout_ranch")
+Jo: Then you'll have riders. Not many. They'll complain about the coffee.
+=> clock
+
+~ roundhouse
+do story.apply("scout_roundhouse")
+Jo: I'd have picked the same, from in here. I'll be the one explaining to my mother why she read it second.
+=> clock
+
+~ joint
+do story.apply("scout_joint")
+Jo: Fair. Nobody will thank you for it. That's how you can tell it's fair.
+=> clock
+
+~ clock
+Jo: Did you see the speaker on the pole up there? It read out a time the whole way back. 4:10. Go tell Ticket.
+=> END
+
+~ stand
+if story.has("report_ranch_first")
+	Jo: Six riders behind the west boxcars. They don't do speeches, so don't.
+elif story.has("report_joint_copy")
+	Jo: Two of them, and me. The rest are still arguing about whose horse.
+else
+	Jo: Just me. You told us second, remember? I'm not sore. I'm just one person.
+=> hub
+
+~ aftermath
+if story.has("report_ranch_first")
+	Jo: They heard, they saddled. My mother says you've got manners.
+elif story.has("report_roundhouse_first")
+	Jo: They heard. Second. We're a long-memoried people and there isn't much on the radio.
+else
+	Jo: Both read it on the same day. History's first.
+=> hub

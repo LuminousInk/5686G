@@ -30,7 +30,7 @@ static func run(game, check: Callable) -> void:
 	check.call(yard.place("barricade",Vector3(12,0,4)) and yard.place("corrugated_wall",Vector3(12,0,6)),"build both defenses")
 	check.call(not yard.place("barricade",Vector3(13,0,6)) and game.bag.count("metal_scrap")==4,"reject shortage")
 	# Buy the extra two turrets from actual quest proceeds and materials.
-	game.ticket.open_cue("shop")
+	game.ticket.open_shop()
 	check.call(game.ticket.trade("food",2,false) and game.ticket.trade("metal_scrap",44,true),"fund the outer defenses")
 	game.ticket.close()
 	for i in [1,2]:

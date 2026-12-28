@@ -1,0 +1,281 @@
+~ start
+=> END
+
+~ chrome
+if not story.has("met_envoy_chrome")
+	do story.mark("met_envoy_chrome")
+	Dutch: Dutch Harlan. I come with the building. They bolted me on last.
+elif story.has("kept_chrome")
+	Dutch: We're settling in. Nobody's stolen anything back yet.
+elif story.has("sour_chrome")
+	Dutch: We're here for the walls. Let's leave it at that.
+elif story.has("heard_conductor")
+	Dutch: That voice last night. Is it always so well brought up?
+else
+	Dutch: Your yard's got character. I counted the holes.
+if story.can("near_keep") or not (story.has("kept_chrome") or story.has("sour_chrome"))
+	Dutch: My riders are thirsty and they fix things better drunk. I told them there'd be a drink in it.
+	- Fine. One drink. Then the wall. => chrome_keep
+	- No drinking till the wall's done. => chrome_sour
+	- Ask me later. => END
+=> END
+
+~ chrome_keep
+do story.mark("kept_chrome")
+do story.settle_in(true)
+Dutch: They'll remember that. Badly, but fondly.
+=> END
+
+~ chrome_sour
+do story.mark("sour_chrome")
+do story.settle_in(false)
+Dutch: You're no fun. I'll tell them it was an act of God.
+=> END
+
+~ brotherhood
+if not story.has("met_envoy_brotherhood")
+	do story.mark("met_envoy_brotherhood")
+	Knight Okafor: Knight Okafor. We're here to secure hazardous technology. There's a reactor in your shed.
+elif story.has("kept_brotherhood")
+	Knight Okafor: We're settling in. Nobody's stolen anything back yet.
+elif story.has("sour_brotherhood")
+	Knight Okafor: We're here for the walls. Let's leave it at that.
+elif story.has("heard_conductor")
+	Knight Okafor: That voice last night. Is it always so well brought up?
+else
+	Knight Okafor: Your yard's got character. I counted the holes.
+if story.can("near_keep") or not (story.has("kept_brotherhood") or story.has("sour_brotherhood"))
+	Knight Okafor: My orders are to seal it. My eyes say there's a clinic running off it. I'd like you to give me a reason.
+	- It stays on. Post a guard on it if that helps. => brotherhood_keep
+	- Tell your people it's a boiler. An ordinary boiler. => brotherhood_sour
+	- Ask me later. => END
+=> END
+
+~ brotherhood_keep
+do story.mark("kept_brotherhood")
+do story.settle_in(true)
+Knight Okafor: A guard. Yes. That's a form of sealing.
+=> END
+
+~ brotherhood_sour
+do story.mark("sour_brotherhood")
+do story.settle_in(false)
+Knight Okafor: I don't lie well, citizen. I'll have to stand near it and look bored.
+=> END
+
+~ ordo
+if not story.has("met_envoy_ordo")
+	do story.mark("met_envoy_ordo")
+	Brother Ansel: I am Ansel. I speak for the machines here, since nobody asked them.
+elif story.has("kept_ordo")
+	Brother Ansel: We're settling in. Nobody's stolen anything back yet.
+elif story.has("sour_ordo")
+	Brother Ansel: We're here for the walls. Let's leave it at that.
+elif story.has("heard_conductor")
+	Brother Ansel: That voice last night. Is it always so well brought up?
+else
+	Brother Ansel: Your yard's got character. I counted the holes.
+if story.can("near_keep") or not (story.has("kept_ordo") or story.has("sour_ordo"))
+	Brother Ansel: The engine is lonely. I should like to read to her at night. The foreman said no, and then a second word.
+	- Read to her. Quietly. => ordo_keep
+	- The foreman said no. Both words. => ordo_sour
+	- Ask me later. => END
+=> END
+
+~ ordo_keep
+do story.mark("kept_ordo")
+do story.settle_in(true)
+Brother Ansel: She will know who allowed it.
+=> END
+
+~ ordo_sour
+do story.mark("sour_ordo")
+do story.settle_in(false)
+Brother Ansel: Then I shall read to the pump. The pump is a gossip.
+=> END
+
+~ ledger
+if not story.has("met_envoy_ledger")
+	do story.mark("met_envoy_ledger")
+	Miss Pryor: Pryor. We're a reputable firm. I say it first, to save time.
+elif story.has("kept_ledger")
+	Miss Pryor: We're settling in. Nobody's stolen anything back yet.
+elif story.has("sour_ledger")
+	Miss Pryor: We're here for the walls. Let's leave it at that.
+elif story.has("heard_conductor")
+	Miss Pryor: That voice last night. Is it always so well brought up?
+else
+	Miss Pryor: Your yard's got character. I counted the holes.
+if story.can("near_keep") or not (story.has("kept_ledger") or story.has("sour_ledger"))
+	Miss Pryor: There's a crate coming that isn't on your books. You could look at the crate, or you could look at the sky.
+	- I run a clean gate. Open it. => ledger_keep
+	- It's a lovely sky. => ledger_sour
+	- Ask me later. => END
+=> END
+
+~ ledger_keep
+do story.mark("kept_ledger")
+do story.settle_in(true)
+Miss Pryor: How refreshing. It was only gin. Now everyone will want some.
+=> END
+
+~ ledger_sour
+do story.mark("sour_ledger")
+do story.settle_in(false)
+Miss Pryor: It is, isn't it? You'll do very well.
+=> END
+
+~ rangers
+if not story.has("met_envoy_rangers")
+	do story.mark("met_envoy_rangers")
+	Ranger Voss: Voss, Texas Rangers. I've a warrant for a man called Lyle. He stole a pie in Waco. It was eleven years ago.
+elif story.has("kept_rangers")
+	Ranger Voss: We're settling in. Nobody's stolen anything back yet.
+elif story.has("sour_rangers")
+	Ranger Voss: We're here for the walls. Let's leave it at that.
+elif story.has("heard_conductor")
+	Ranger Voss: That voice last night. Is it always so well brought up?
+else
+	Ranger Voss: Your yard's got character. I counted the holes.
+if story.can("near_keep") or not (story.has("kept_rangers") or story.has("sour_rangers"))
+	Ranger Voss: I've ridden a long way with this. I'd honestly like somebody to tell me to put it down.
+	- Put it down, Voss. => rangers_keep
+	- The law's the law. Give him a broom's length head start. => rangers_sour
+	- Ask me later. => END
+=> END
+
+~ rangers_keep
+do story.mark("kept_rangers")
+do story.settle_in(true)
+Ranger Voss: Thank you. That was a heavy piece of paper.
+=> END
+
+~ rangers_sour
+do story.mark("sour_rangers")
+do story.settle_in(false)
+Ranger Voss: He's sixty-one. I'll chase him at a walk.
+=> END
+
+~ eden
+if not story.has("met_envoy_eden")
+	do story.mark("met_envoy_eden")
+	Wren: I'm Wren. I brought eleven seedlings and a rule: nobody steps on the seedlings.
+elif story.has("kept_eden")
+	Wren: We're settling in. Nobody's stolen anything back yet.
+elif story.has("sour_eden")
+	Wren: We're here for the walls. Let's leave it at that.
+elif story.has("heard_conductor")
+	Wren: That voice last night. Is it always so well brought up?
+else
+	Wren: Your yard's got character. I counted the holes.
+if story.can("near_keep") or not (story.has("kept_eden") or story.has("sour_eden"))
+	Wren: They need water before people do, just this week. I know how that sounds.
+	- One week. Then people first. => eden_keep
+	- People first. Sorry about the carrots. => eden_sour
+	- Ask me later. => END
+=> END
+
+~ eden_keep
+do story.mark("kept_eden")
+do story.settle_in(true)
+Wren: I'll name one after you. The ugly one, but it's hardy.
+=> END
+
+~ eden_sour
+do story.mark("sour_eden")
+do story.settle_in(false)
+Wren: All right. I'll sing to them. It doesn't help, but I'll know I did it.
+=> END
+
+~ rose
+if not story.has("met_envoy_rose")
+	do story.mark("met_envoy_rose")
+	Sister Agnes: Agnes. We bury the dead and patch the rest, and we don't ask which side they were on.
+elif story.has("kept_rose")
+	Sister Agnes: We're settling in. Nobody's stolen anything back yet.
+elif story.has("sour_rose")
+	Sister Agnes: We're here for the walls. Let's leave it at that.
+elif story.has("heard_conductor")
+	Sister Agnes: That voice last night. Is it always so well brought up?
+else
+	Sister Agnes: Your yard's got character. I counted the holes.
+if story.can("near_keep") or not (story.has("kept_rose") or story.has("sour_rose"))
+	Sister Agnes: Two of the ones you shot this week are still breathing. I'd like to keep it that way.
+	- Patch them up. Then point them at the road. => rose_keep
+	- They came to kill people here. No. => rose_sour
+	- Ask me later. => END
+=> END
+
+~ rose_keep
+do story.mark("kept_rose")
+do story.settle_in(true)
+Sister Agnes: You're better than you shoot.
+=> END
+
+~ rose_sour
+do story.mark("sour_rose")
+do story.settle_in(false)
+Sister Agnes: Then I'll sit with them. You needn't watch.
+=> END
+
+~ wattz
+if not story.has("met_envoy_wattz")
+	do story.mark("met_envoy_wattz")
+	Gary: GREETINGS. I AM GARY. I HAVE BEEN SENT TO MEASURE YOUR SATISFACTION.
+elif story.has("kept_wattz")
+	Gary: We're settling in. Nobody's stolen anything back yet.
+elif story.has("sour_wattz")
+	Gary: We're here for the walls. Let's leave it at that.
+elif story.has("heard_conductor")
+	Gary: That voice last night. Is it always so well brought up?
+else
+	Gary: Your yard's got character. I counted the holes.
+if story.can("near_keep") or not (story.has("kept_wattz") or story.has("sour_wattz"))
+	Gary: ON A SCALE OF ONE TO FIVE, HOW LIKELY ARE YOU TO BE ALIVE NEXT QUARTER? PLEASE BE HONEST. I AM ALSO LONELY.
+	- Five. Stay for the quarter, Gary. => wattz_keep
+	- Three. Stop measuring people. => wattz_sour
+	- Ask me later. => END
+=> END
+
+~ wattz_keep
+do story.mark("kept_wattz")
+do story.settle_in(true)
+Gary: RECORDED. I HAVE UNDERLINED IT. IT IS THE FIRST FIVE.
+=> END
+
+~ wattz_sour
+do story.mark("sour_wattz")
+do story.settle_in(false)
+Gary: MEASURING DISABLED. I DO NOT KNOW WHAT TO DO WITH MY HANDS.
+=> END
+
+~ yard
+if not story.has("met_envoy_yard")
+	do story.mark("met_envoy_yard")
+	Bo: Bo Tillery. I live here now, I guess. I came with the scrap.
+elif story.has("kept_yard")
+	Bo: We're settling in. Nobody's stolen anything back yet.
+elif story.has("sour_yard")
+	Bo: We're here for the walls. Let's leave it at that.
+elif story.has("heard_conductor")
+	Bo: That voice last night. Is it always so well brought up?
+else
+	Bo: Your yard's got character. I counted the holes.
+if story.can("near_keep") or not (story.has("kept_yard") or story.has("sour_yard"))
+	Bo: I dug up a box under the plot. It's got letters in it. Somebody's. I haven't read them. I've read one.
+	- Give them to Nettie. She'll know whose. => yard_keep
+	- Burn them. Nobody needs more ghosts. => yard_sour
+	- Ask me later. => END
+=> END
+
+~ yard_keep
+do story.mark("kept_yard")
+do story.settle_in(true)
+Bo: She cried for about an hour and then gave me a hat.
+=> END
+
+~ yard_sour
+do story.mark("sour_yard")
+do story.settle_in(false)
+Bo: I kept the one. It's just about the weather. It's a good one, though.
+=> END

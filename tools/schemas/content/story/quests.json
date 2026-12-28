@@ -1,0 +1,159 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "type": "object",
+ "additionalProperties": false,
+ "properties": {
+  "schema": {
+   "const": "rh_story_v1"
+  },
+  "quests": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "main": {
+      "type": "boolean"
+     },
+     "giver": {
+      "type": "string"
+     },
+     "short": {
+      "type": "string"
+     },
+     "initial_stage": {
+      "type": "string"
+     },
+     "terminal_stages": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "stages": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "objective": {
+         "type": "string"
+        },
+        "at": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "id",
+        "objective",
+        "at"
+       ]
+      }
+     },
+     "transitions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "from": {
+         "type": "string"
+        },
+        "to": {
+         "type": "string"
+        },
+        "summary": {
+         "type": "string"
+        },
+        "requires": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "needs": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "set_flags": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "reward": {
+         "type": "object",
+         "additionalProperties": false,
+         "properties": {
+          "caps": {
+           "type": "integer"
+          },
+          "reputation": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "caps",
+          "reputation"
+         ]
+        },
+        "xp": {
+         "type": "integer"
+        },
+        "event": {
+         "type": "string"
+        },
+        "cost": {
+         "type": "object"
+        },
+        "items": {
+         "type": "object"
+        }
+       },
+       "required": [
+        "id",
+        "from",
+        "to",
+        "requires",
+        "set_flags",
+        "reward"
+       ]
+      }
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "initial_stage",
+     "terminal_stages",
+     "stages",
+     "transitions"
+    ]
+   }
+  }
+ },
+ "required": [
+  "schema",
+  "quests"
+ ]
+}

@@ -1,0 +1,50 @@
+~ start
+if not story.has("met_hollis")
+	do story.mark("met_hollis")
+	Hollis: You don't happen to have a radio? No. Nobody does. I fix radios. You see the shape of my week.
+elif story.has("radio_music")
+	Hollis: Hear that? That's my record. That's my record coming out of your sky.
+elif story.has("radio_news")
+	Hollis: Somebody from Belton wrote in. Wrote in! About the weather!
+else
+	Hollis: Testing. One, two. Just you, then.
+- What would it take to put the yard on the air? [if story.can("air_accept")] => offer
+- Four boards. As ordered. [if story.can("air_parts") and story.carry("circuitry") >= 4] => parts
+- The mast's live. [if story.can("air_news")] => choose
+- Ever hear anything out there? => hear
+- Leave => END
+
+~ hear
+Hollis: Mostly ovens. But there's a station north that reads out train times. No trains. Just times. He's got a lovely voice.
+Hollis: I set my clock by him. I don't love that about myself.
+=> END
+
+~ offer
+Hollis: Four circuit boards and somebody willing to climb a pole near people who shoot. I've got the crystal. I've had it nine years. I keep it in a sock.
+- I'll find the boards. => accept
+- Good luck. => END
+
+~ accept
+do story.apply("air_accept")
+Hollis: Four! Any four! I'm not proud!
+=> END
+
+~ parts
+do story.apply("air_parts")
+Hollis: Here. Don't drop the sock. There's a mast by your water tower. Push it in till it hums and your fillings feel sad.
+=> END
+
+~ choose
+Hollis: So what do we say? We could do the news. Raids, water, who's missing. Or I've got a record.
+- The news. People should know what's coming. => news
+- Play the record. => music
+
+~ news
+do story.apply("air_news")
+Hollis: The news. I'll need a serious voice. This isn't it. I'll work on it.
+=> END
+
+~ music
+do story.apply("air_music")
+Hollis: Side B. You won't regret it. You'll regret it by Thursday, but not today.
+=> END

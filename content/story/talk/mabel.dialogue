@@ -1,0 +1,86 @@
+~ start
+if not story.has("met_mabel")
+	do story.mark("met_mabel")
+	Mabel: Kitchen's open. Menu's short. It's short because I don't lie.
+elif story.has("abernathy_partner")
+	Mabel: The brisket's cold when I get it and I don't ask how. That's business.
+elif story.has("abernathy_ratted")
+	Mabel: I chased him as far as the tracks. He said thank you. Who says thank you?
+else
+	Mabel: You again. Sit, or eat standing up, it's the same price.
+- What's good? => good
+- You look like you want to hit someone. [if story.can("special_accept")] => offer
+- About your brisket. [if story.can("special_lie")] => tell
+- What do people here think of the yard? => yard
+- Leave => END
+
+~ good
+if story.carry("caps") >= 4
+	Mabel: Chili. Four caps. Don't ask what kind, because I'll tell you.
+	- Four caps. => eat
+	- Tell me what kind. => kind
+	- No thanks. => END
+else
+	Mabel: Water. It's free if you don't look at it.
+	=> END
+
+~ eat
+do story.give("caps",-4)
+do story.give("food",1)
+Mabel: There. That's the best thing that'll happen to you on this street.
+=> END
+
+~ kind
+Mabel: It had more legs than you'd like and fewer than you're thinking.
+=> END
+
+~ yard
+if story.has("brazos_report_public")
+	Mabel: You put Amos on a board. He paid his tab every Friday. I'm not saying you were wrong. I'm saying I've got a spare chair now.
+elif story.has("raid_on_time")
+	Mabel: You've got walls, so you're where the trouble goes. We're very grateful. Please keep doing it.
+else
+	Mabel: Loud neighbors. But it's the good kind of loud. Sounds like it's happening to someone else.
+=> END
+
+~ offer
+Mabel: Forty pounds of brisket. I hang it across the road at Blackland, because it's the last cold room in Bell County, and something is eating it.
+Mabel: Not taking it. Eating it. There. With, I think, a fork.
+- I'll have a look. => accept
+- A fork? => fork
+
+~ fork
+Mabel: I know bites. That isn't bites.
+- I'll have a look. => accept
+- Good luck with that. => END
+
+~ accept
+do story.apply("special_accept")
+Mabel: Loading dock, on the side facing the tracks. If it's dogs, shoo them. If it's not dogs, bring me the fork.
+=> END
+
+~ tell
+Mabel: Well?
+- Skitters. I cleared them out. It was dogs before that. => lie
+- There's a ghoul living in the cold store. His name's Abernathy. => rat
+- [Silver Tongue] There's a man who can keep that room cold for the next hundred years. He'd like to be paid in brisket. [if story.perk("silver_tongue")] => deal
+- [Temple friend] He owns the building, Mabel. He'd rather have you for a partner than a landlord. [if story.rep("temple") >= 1] => deal
+- Not yet. => END
+
+~ lie
+do story.apply("special_lie")
+Mabel: Dogs. With a fork.
+Mabel: All right. Thirty caps. I'm going to believe that because I've got onions on.
+=> END
+
+~ rat
+do story.apply("special_rat")
+Mabel: A ghoul. In with my meat. In a cardigan?
+Mabel: Hold this ladle. No, give it back, I'm taking the big pan.
+=> END
+
+~ deal
+do story.apply("special_deal")
+Mabel: ...Does he wash his hands?
+Mabel: Fine. A third of the brisket and he doesn't come in the front. Here, take some for the road, and tell him I want my fork.
+=> END

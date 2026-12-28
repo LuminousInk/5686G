@@ -20,7 +20,7 @@ func snapshot() -> Dictionary:
 		var body: StaticBody3D = yard.placed[point]
 		rows.append({"instance_id":"piece_%d" % rows.size(),"building_id":body.get_meta("piece"),
 			"x":point.x,"y":point.y,"z":point.z,"turn":body.get_meta("turn"),"hp":body.get_meta("hp")})
-	var quest = game.ticket.quest
+	var quest: QuestEngine = game.ticket.quest
 	var dummy_hp := 0
 	if is_instance_valid(game.dummy) and game.targets.has(game.dummy):
 		dummy_hp = int(game.dummy.get_meta("hp"))
@@ -37,7 +37,16 @@ func snapshot() -> Dictionary:
 		"player":{"hp":game.hp,"equipped_weapon_id":game.weapon.id,"inventory":SaveManager.rows(game.bag)},
 		"runtime":{"pose":[at.x,at.y,at.z,p.rotation.y,p.camera.rotation.x],
 			"ap":game.ap,"vehicle":vehicle,"wires":yard.grid.snapshot(),"plots":game.plots.snapshot(),"stock":yard.edit.stock.duplicate(true),"armory":game.armory.snapshot(),"progress":game.progress.snapshot(),"rounds":game.rounds,"dummy_hp":dummy_hp,"looted":game.looted.keys(),"junk":game.pad.junk.duplicate(),
-			"history":quest.history.duplicate(),"flags":quest.flags.duplicate(),"merchant":SaveManager.rows(game.ticket.merchant)}}
+			"history":quest.history.duplicate(),"flags":kept(quest),"story":game.story.snapshot(),"merchant":SaveManager.rows(game.ticket.merchant)}}
+
+
+# The flags this one quest has set. All quests share one set while the game runs.
+static func kept(quest: QuestEngine) -> Dictionary:
+	var flags := {}
+	for id in quest.history:
+		for flag in quest.transitions[id].set_flags:
+			flags[flag] = true
+	return flags
 
 
 func save_game() -> bool:
@@ -101,13 +110,13 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 		return false
 	# Replay transitions into disposable state. Never pay the saved player twice.
 	var quest := QuestEngine.new()
-	quest.setup(game.ticket.spec)
+	quest.setup(game.story.specs["act1_pilot_light"])
 	var scratch := InventoryState.new()
 	scratch.catalog = bag.catalog
 	for step in state.history:
 		if not step is String or not quest.advance(step,scratch):
 			return false
-	if quest.flags!=state.flags:
+	if quest.flags!=state.flags or not game.story.valid(state.story):
 		return false
 	var yard = game.yard
 	var defense = yard.defense
@@ -125,8 +134,7 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 	# Everything is validated before replacing live state.
 	game.ticket.close()
 	game.pad.tab = -1
-	game.ticket.quest = quest
-	game.ticket.pilot.visible = quest.flags.has("pilot_light_resolved")
+	game.story.restore(state.story,state.history)
 	game.ticket.merchant = merchant
 	game.bag = bag
 	game.progress = progress
@@ -184,4 +192,5 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 		game.dummy = game.spawn_enemy("raider",Vector3(4,0,12))
 		game.dummy.set_meta("hp",int(state.dummy_hp))
 	yard.uses.rebuild(doc.buildings,spots,state.wires,state.stock)
+	game.director.resume()
 	return true

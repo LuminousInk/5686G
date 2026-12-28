@@ -1,0 +1,233 @@
+~ start
+if not story.has("met_ticket")
+	do story.mark("met_ticket")
+	Ticket: You're the one who shot the three that followed you in. Good. I had the broom out already.
+	Ticket: Name's Ticket. I run this yard. Seventeen of you left Belton and six got to my gate, so I'm sorry, and also I'm out of blankets.
+	=> background
+elif story.has("act1_complete")
+	Ticket: Still here. Both of us. Don't read anything into it.
+elif story.at("act1_timetable","last_call")
+	Ticket: 4:10. He gave us a time. He always gives us a time.
+elif story.has("heard_conductor") and not story.has("knows_wendell")
+	Ticket: If it's about the voice on the speakers, I've got nothing for you.
+elif story.has("raid_on_time")
+	Ticket: 6:40, he said. 6:40 it was. I've worked with railroads that couldn't do that.
+else
+	Ticket: If it's bolted down, it's mine. If it isn't, it's for sale.
+=> hub
+
+~ background
+Ticket: What did you do on that convoy? I need to know which end of you is useful.
+- I drove the second truck. The one that didn't stop. => driver
+- I rode shotgun. I did the shooting. => gunhand
+- I kept people breathing. Mostly. => medic
+- I was a passenger. => passenger
+
+~ driver
+do story.mark("was_driver")
+Ticket: Then you've met our truck already, in spirit. Pilar will want to watch you park.
+=> job
+
+~ gunhand
+do story.mark("was_gunhand")
+Ticket: And how'd that go? No, sorry. That was the tired talking.
+=> job
+
+~ medic
+do story.mark("was_medic")
+Ticket: Doc Vance has been the only one who can sew for two years. Go be nice to her. It confuses her.
+=> job
+
+~ passenger
+do story.mark("was_passenger")
+Ticket: Well, you got off at the right stop. That's most of the skill.
+=> job
+
+~ job
+Ticket: Here's where we are. That big dead engine is No. 6, and she isn't dead. She's got a reactor in her the size of a pantry, still warm.
+Ticket: Her pilot light's gone out. There's a tag on her side. I want it read by somebody who isn't me, and then we fight about who gets the power.
+- I'll read your tag. => accept
+- Why not read it yourself? => why
+- Not my business. => refuse
+
+~ why
+Ticket: Because I read it last month, and the month before, and I didn't like it either time.
+- All right. I'll look. => accept
+- Then I don't like it either. => refuse
+
+~ refuse
+Ticket: It's a tag. It's eleven steps away. I'll be here, disappointed.
+=> END
+
+~ accept
+do story.apply("pilot_accept")
+Ticket: Big black engine, right behind me. Don't touch anything warm.
+=> END
+
+~ hub
+- I'll read that tag on No. 6. [if story.can("pilot_accept")] => accept
+- The tag's been punched. It says "Departs 6:40." [if story.can("pilot_clinic")] => report
+- What am I looking for, exactly? [if story.at("act1_pilot_light","inspect")] => waiting
+- What do you want built? [if story.at("act1_timetable","build")] => build
+- About No. 6 and the 4:10. [if story.at("act1_timetable","last_call")] => plan
+- I've changed my mind about the plan. [if story.can("t_unhold") or story.can("t_unsend") or story.can("t_untalk")] => rethink
+- You knew that voice. [if story.has("heard_conductor") and not story.has("knows_wendell")] => voice
+- Tell me about Wendell. [if story.has("knows_wendell") and not story.has("ticket_told")] => wendell
+- How's the power holding? [if story.has("pilot_light_resolved")] => aftermath
+- Where should I stand when they come? => advice
+- Show me what you're selling. => shop
+- See you, Ticket. => END
+
+~ waiting
+Ticket: A tag. On the engine. If you find two tags, read them both and lie to me about one.
+=> END
+
+~ report
+Ticket: Departs. Nothing's departed here in years.
+Ticket: That's a conductor's punch, that hole. Every railroad cuts a different shape so you know whose lie it is.
+Ticket: They hit us on the minute, every time. I started a list. I stopped keeping the list.
+Ticket: We'll come to that. First, there's enough spare in her for one good load. Doc Vance wants it for the clinic car. The freight dock wants it for the hoist, and the freight dock pays.
+- Clinic first. People, then boxes. => clinic
+- Freight. Boxes are what people eat out of. => freight
+- They take turns. => share
+- [3 Circuitry] Split the feed off the third bus. Run both. [if story.carry("circuitry") >= 3] => rewire
+- [Junkyard Mechanic] That's not a load problem, that's a wiring problem. [if story.perk("junkyard_mechanic") and story.carry("circuitry") >= 3] => rewire
+- Give me a minute. => END
+
+~ clinic
+do story.apply("pilot_clinic")
+Ticket: Clinic it is. I'll tell the dock. They'll take it like men, which is to say loudly.
+Ticket: Twenty-five caps. Now put something up on one of those plots. We've been a yard with a hole in it long enough.
+=> END
+
+~ freight
+do story.apply("pilot_freight")
+Ticket: Forty caps from the dock. You can be the one who walks past the clinic.
+Ticket: Now go put something up on one of those plots. Ground doesn't hold itself.
+=> END
+
+~ share
+do story.apply("pilot_share")
+Ticket: Turns. Fine. Everybody gets half of what they need, all of the time. It's practically a government.
+Ticket: Thirty caps. Now go raise something on one of those plots before somebody buries somebody in it.
+=> END
+
+~ rewire
+do story.apply("pilot_rewire")
+Ticket: Huh.
+Ticket: Six years I've been making those two hate each other over a jumper cable. Don't tell them that.
+Ticket: Go put something up on a plot. Anything. I want to see what else I've been wrong about.
+=> END
+
+~ build
+Ticket: There's four plots around the turntable. Clear one, pick a building, stand back.
+Ticket: Everybody who can hammer belongs to somebody. Rangers, Eden, the Brotherhood. You put up their building, you get their people. Some of them won't share a yard. You'll find out which.
+Ticket: If you can't stand any of them, a salvage yard doesn't have opinions.
+=> END
+
+~ advice
+if story.has("gang_freed")
+	Ticket: By 4:10? Anywhere you can shoot from and nobody can reach. If you find two of those, save me one.
+elif story.has("heard_conductor")
+	Ticket: The big ones in plate have to stop and blow off steam after a burst. When you see the vents open, that's your minute. The little ones, don't back into a corner. They like corners.
+else
+	Ticket: Front corridor's the wide one, so that's where they feel clever. East and west are narrower. Boxcars stop bullets. I don't, so I'll be back here.
+=> END
+
+~ shop
+do story.trade()
+=> END
+
+~ aftermath
+if story.has("clinic_priority_promised")
+	Ticket: Clinic's warm. The dock lifts by hand and tells me about it.
+elif story.has("freight_priority_promised")
+	Ticket: Hoist's running. Doc Vance boiled a scalpel on a campfire this morning. She made eye contact the whole time.
+elif story.has("both_promised")
+	Ticket: Both running. They've started a rumor I'm competent.
+else
+	Ticket: They take turns. Four hours each. They've both asked me for a clock, so they can prove the other one's cheating.
+=> hub
+
+~ voice
+Ticket: Lots of people have a voice.
+- He was polite about it. You went white before he said anything rude. => press
+- [Medic] Your hands haven't stopped since. That's not fear of a stranger. [if story.was("medic")] => press
+- Fine. Keep it. => END
+
+~ press
+Ticket: He says "folks." "Stand clear, folks." You know who used to say that? The night man. Every night. Into that same microphone.
+Ticket: There's a hotel in Temple he used to sleep at. Ask Lottie Greer who she's still holding a room for. I can't be the one to say it.
+do story.mark("heard_room_six")
+=> END
+
+~ wendell
+do story.mark("ticket_told")
+Ticket: Wendell Oakes. Night dispatcher. Eleven years I took the board from him at six in the morning, and it was never once a minute after.
+Ticket: They came up the north lead one night. He'd gone out to throw the switch by hand so the last train could get in. It got in.
+Ticket: Then I shut the gate.
+- With him outside. => outside
+- You had a yard full of people. => people
+- Did he see you do it? => saw
+
+~ outside
+Ticket: With him outside. He knocked. He knocked very politely.
+=> after_wendell
+
+~ people
+Ticket: That's what I say. It's a good sentence. I've had nineteen years to get it smooth.
+=> after_wendell
+
+~ saw
+Ticket: He waved. Like, go on. I've never decided if that was forgiveness or if he was just waving me to hurry up.
+=> after_wendell
+
+~ after_wendell
+Ticket: Whatever they put him through up there took the rest and left the timetable. So he keeps it. He thinks he's still on shift.
+if story.has("has_dispatch_book")
+	Ticket: Is that his rule book? Then you've got something I never had. Rule one hundred: nobody goes off duty until he's relieved. Somebody has to say it to him.
+=> END
+
+~ plan
+Ticket: He wants No. 6. With her he can pull forty miles of iron and people down here a trainload at a time. Without her he's just a lot of large friends and some rail.
+Ticket: So. I see it two ways.
+if story.has("knows_wendell")
+	Ticket: Three. But you'd have to be the one to walk out there.
+- We don't give him anything. We hold the yard. => hold
+- He wants an engine? Send him the engine. Reactor open. => send
+- I'll go out and relieve him. [if story.can("t_talk")] => talk
+- I need to get ready first. => END
+
+~ hold
+do story.apply("t_hold")
+Ticket: Good. Stupid, but good. Talk to people. See who'll stand with you.
+Ticket: When you're ready, Deacon rings the bell. He'll come at 4:10 whether we ring it or not, but it's nice to feel involved.
+=> END
+
+~ send
+Ticket: She'd have to run with nobody aboard. Here, take the governor. Fit it to her and she'll open up and stay open.
+Ticket: Thirty years I've kept her warm.
+- I'm sorry. => send_sure
+- She'll be the last thing he ever punches. => send_sure
+- Let's find another way. => plan
+
+~ send_sure
+do story.apply("t_send")
+Ticket: Don't be sorry. She's an engine. She wants to go somewhere. Fit it, then have Deacon ring the bell. We hold them till she's rolling.
+=> END
+
+~ talk
+if not story.has("has_dispatch_book")
+	Ticket: With what? You'll need more than his name. Lottie Greer kept his things. There's a rule book.
+	=> plan
+do story.apply("t_talk")
+Ticket: Take his book. Walk out the front. Don't shout. He hated shouting.
+Ticket: And tell him... No. Just tell him the board's clear.
+=> END
+
+~ rethink
+do story.apply("t_unhold")
+do story.apply("t_unsend")
+do story.apply("t_untalk")
+Ticket: Good. I'd worry about a person who was sure.
+=> plan

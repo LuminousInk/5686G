@@ -1,0 +1,214 @@
+class_name Director
+extends Node
+
+# Runs the act: the opening, the raids on the timetable, the voice on the loudspeakers, the road north and the end.
+const RAIDS := {"first_bell":"raid_640","second_bell":"raid_915","hold":"raid_410","send":"raid_410","talk":"raid_410"}
+var game
+var words := {}
+var acting := false
+var label := ""
+var fighting := false
+var clock := 0.0
+var cues := []
+var built := false
+var sites: Sites
+
+
+func _init(session) -> void:
+	game = session
+	name = "Director"
+	words = game.data("story/pages")
+
+
+func _ready() -> void:
+	sites = Sites.new(game)
+	add_child(sites)
+	game.story.fired.connect(heard)
+	game.story.moved.connect(moved)
+
+
+# A new game, from the first page.
+func begin() -> void:
+	acting = true
+	if game.story.order or game.story.has("old_save"):
+		return
+	game.news.show_pages(words.opening,opened)
+
+
+func opened() -> void:
+	game.player.rotation.y = PI
+	later(1.2,func(): speak("Loudspeaker","siren"))
+	later(5.0,func(): raid("raid_prologue"))
+
+
+func later(wait: float, what: Callable) -> void:
+	cues.append([clock+wait,what])
+
+
+# Lines the loudspeakers say, picked by what the player has done.
+func speak(who: String, set_name: String, gap := .4) -> void:
+	for row in words.speaker.get(set_name,[]):
+		if row.get("if",[]).all(game.story.has) and not row.get("unless",[]).any(game.story.has):
+			game.news.say(row.get("who",who),row.say,gap)
+
+
+func due() -> String:
+	return RAIDS.get(game.story.quests["act1_timetable"].stage,"")
+
+
+# The yard bell. It brings on whatever the timetable has next.
+func ring() -> bool:
+	if game.yard.defense.active or game.hp<=0:
+		return false
+	if not Thumbs.in_yard(game):
+		game.notify("Go back to the yard first")
+		return false
+	var next := due()
+	if next.is_empty():
+		if game.story.has("act1_complete"):
+			return raid("raid_after")
+		game.notify("Nothing is due yet")
+		return false
+	if next=="raid_410" and game.story.at("act1_timetable","send") and not game.story.has("governor_fitted"):
+		game.notify("Fit the governor to No. 6 first")
+		return false
+	if game.story.at("act1_timetable","talk") and not game.story.has("wendell_relieved"):
+		# He comes in alone, and waits to be spoken to.
+		if game.story.mark("parley"):
+			speak("Ticket","parley")
+		else:
+			game.notify("He is waiting at the front gate")
+		return true
+	return raid(next)
+
+
+func heard(event: String) -> void:
+	if event=="wendell_relieved":
+		game.story.mark("plan_talking")
+		later(4,func(): raid("raid_410"))
+	elif event=="quest:triage_accept":
+		game.story.mark("triage_open")
+
+
+func ready_to_ring() -> bool:
+	return Thumbs.in_yard(game) and (not due().is_empty() or game.story.has("act1_complete"))
+
+
+# Dead, and up again on the turntable. Nothing that was won is lost; the same fight is still owed.
+func again() -> void:
+	fighting = false
+	label = ""
+	cues.clear()
+	sites.clear()
+	if game.story.at("act1_timetable","wake"):
+		later(2.5,func(): raid("raid_prologue"))
+	elif due():
+		game.notify("Ring the bell to try again")
+
+
+func raid(id: String) -> bool:
+	var plan: Dictionary = words.raids.get(id,{})
+	var groups: Array = plan.get("groups",[])
+	var lanes: Array = plan.get("lanes",[])
+	for turn in plan.get("turns",[]):
+		if turn.get("if",[]).all(game.story.has):
+			groups = turn.get("groups",groups)
+			lanes = turn.get("lanes",lanes)
+			break
+	var defense = game.yard.defense
+	var ok: bool = defense.start_custom(groups,lanes,id) if groups and defense.has_method("start_custom") else defense.start_wave()
+	if not ok:
+		return false
+	label = id
+	fighting = true
+	game.notify(plan.get("title","Raid"))
+	speak("The Conductor",id)
+	game.story.fired.emit("bell")
+	return true
+
+
+func over() -> void:
+	var id := label
+	label = ""
+	if id.is_empty():
+		return
+	# Supplies first, so the news of what comes next is the last thing on the glass.
+	game.story.mark(id)
+	speak("Loudspeaker",id+"_after")
+	if id=="raid_410":
+		later(3.5,finale)
+	else:
+		game.story.fire(id)
+	if game.front:
+		var load_up: Dictionary = Front.SUPPLIES.duplicate()
+		if game.story.has("freight_priority_promised") or game.story.has("both_promised"):
+			load_up.metal_scrap = 12
+		if game.bag.exchange(load_up):
+			game.notify("Supplies in   ·   "+"   ".join(load_up.keys().map(func(id): return "+%d %s" % [load_up[id],PadPages.label(id)])))
+		game.saves.checkpoint()
+
+
+func finale() -> void:
+	var how: String = {"hold":"held","send":"sent","talk":"relieved"}.get(game.story.quests["act1_timetable"].stage,"held")
+	game.story.fire("raid_410")
+	var pages := []
+	for row in words.ending:
+		if row.get("if",[]).all(game.story.has) and not row.get("unless",[]).any(game.story.has):
+			pages.append(row)
+	if how=="sent":
+		send_engine()
+	game.news.show_pages(pages,func():
+		game.saves.checkpoint()
+		game.notify("Act One complete   ·   The yard is yours"))
+
+
+# No. 6 leaves for good. Loading a later save finds her stall empty as well.
+func send_engine() -> void:
+	for id in ["Locomotive6","BoilerValves"]:
+		var body: Node3D = game.get_parent().get_node_or_null(id)
+		if body:
+			body.hide()
+			for part in body.find_children("*","CollisionShape3D",true,false):
+				part.set_deferred("disabled",true)
+
+
+func moved(quest: String, stage: String) -> void:
+	if quest=="act1_timetable":
+		speak("Loudspeaker","at_"+stage)
+	if stage=="sent":
+		send_engine()
+
+
+func _physics_process(delta: float) -> void:
+	clock += delta
+	for cue in cues.duplicate():
+		if clock>=cue[0]:
+			cues.erase(cue)
+			cue[1].call()
+	var defense = game.yard.defense
+	if fighting and not defense.active:
+		fighting = false
+		if game.hp>0 and defense.attackers.is_empty():
+			over()
+		else:
+			label = ""
+	if not built and game.story.built():
+		built = true
+	if built and game.story.at("act1_timetable","build"):
+		game.story.fire("built")
+	if built and game.story.at("side_neighbors","locked") and game.story.has("raid_640"):
+		game.story.fire("envoy_here")
+
+
+# What is still owed when a save is loaded.
+func resume() -> void:
+	acting = game.front!=null
+	cues.clear()
+	label = ""
+	fighting = false
+	built = false
+	sites.clear()
+	if game.story.has("ending_sent"):
+		send_engine()
+	if acting and game.story.at("act1_timetable","wake"):
+		later(2,func(): raid("raid_prologue"))

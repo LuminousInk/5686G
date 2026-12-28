@@ -1,7 +1,5 @@
 class_name PadScreen
 extends PadInk
-
-# One terminal-style renderer for the Field Pad, trade, workbench, vehicle bay and talk.
 const JOY := {JOY_BUTTON_DPAD_UP:KEY_UP,JOY_BUTTON_DPAD_DOWN:KEY_DOWN,JOY_BUTTON_DPAD_LEFT:KEY_LEFT,JOY_BUTTON_DPAD_RIGHT:KEY_RIGHT,
 	JOY_BUTTON_A:KEY_ENTER,JOY_BUTTON_B:KEY_ESCAPE,JOY_BUTTON_X:KEY_X,JOY_BUTTON_Y:KEY_H,JOY_BUTTON_LEFT_SHOULDER:KEY_Q,
 	JOY_BUTTON_RIGHT_SHOULDER:KEY_E,JOY_BUTTON_BACK:KEY_TAB,JOY_BUTTON_START:KEY_ESCAPE}
@@ -20,7 +18,6 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-# Full pages replace the HUD; talk leaves it up.
 func covers() -> bool:
 	return kind not in ["","talk"]
 
@@ -280,13 +277,17 @@ func draw_talk() -> void:
 	var heights := []
 	for option in options:
 		heights.append(face.get_multiline_string_size(option,HORIZONTAL_ALIGNMENT_LEFT,wide-34,small).y+10)
-	var total: float = face.get_multiline_string_size(speech,HORIZONTAL_ALIGNMENT_CENTER,wide,small).y+small+34+heights.reduce(func(a,b): return a+b,0.0)
+	var total: float = (0.0 if options else small*1.4)+face.get_multiline_string_size(speech,HORIZONTAL_ALIGNMENT_CENTER,wide,small).y+small+34+heights.reduce(func(a,b): return a+b,0.0)
 	var y := maxf(8,size.y-total-(30*unit if between else (110.0 if not narrow() else 86.0)))
 	for i in 24:
 		draw_rect(Rect2(0,y-60+i*4,size.x,4),Color("0f0a03",.72*i/24.0))
 	draw_rect(Rect2(0,y+36,size.x,size.y-y-36),Color("0f0a03",.72))
 	HudArt.write(self,Vector2(x,y+small),words[0].replace(" ","").capitalize(),small,1,wide,HORIZONTAL_ALIGNMENT_CENTER)
 	y = paragraph(Vector2(x,y+small+8),speech,wide,1,size.y,HORIZONTAL_ALIGNMENT_CENTER)+16
+	if options.is_empty() and parting<=0:
+		# Nothing to answer. A tap anywhere goes on.
+		spots.append({"rect":Rect2(Vector2.ZERO,size),"row":cursor})
+		HudArt.write(self,Vector2(x,y+small),"Tap" if Front.touch else "E",roundi(small*.8),.6,wide,HORIZONTAL_ALIGNMENT_CENTER)
 	for i in options.size():
 		var strip := Rect2(x,y,wide,heights[i]-3)
 		if i==cursor:

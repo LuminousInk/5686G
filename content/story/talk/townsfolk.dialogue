@@ -1,0 +1,22 @@
+~ start
+if story.has("act1_complete")
+	Woman: You're from the yard. Here. It's a turnip. It's a good one.
+elif story.has("heard_conductor")
+	Woman: He came through on our speaker too. Said there'd be a short delay. I said thank you. I don't know why.
+else
+	Woman: I'd sell you something, but I've grown attached to it.
+=> END
+
+~ hammer
+if story.has("radio_news")
+	Man: Heard on the radio we've got a wall problem. That's how I found out I'm not finished.
+else
+	Man: Everybody wants a wall. Nobody wants to hold the other end.
+=> END
+
+~ old
+if story.has("brazos_report_public")
+	Old man: I sat next to Amos nine years. He never said a word about it. I'd have liked it if he had.
+else
+	Old man: You see that fellow at the bus station? Best-mannered man in Temple. Something's eating him.
+=> END

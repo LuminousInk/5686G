@@ -1,0 +1,411 @@
+{
+ "schema": "rh_pages_v1",
+ "opening": [
+  {
+   "text": "The convoy out of Belton had three trucks, seventeen people and one map.\n\nThe map said Temple was safe. It was a hundred and seventy-seven years old, and nobody had thought to ask it again."
+  },
+  {
+   "text": "They hit you three miles short, at twenty past five.\n\nNot raiders. Raiders shout. These ones got out of the way of the first truck, waited politely for the second, and then somebody blew a whistle."
+  },
+  {
+   "text": "Six of you made the gate.\n\nEleven people did not. You could hear them for a while.\n\nThen somebody inside the yard shut the gate."
+  },
+  {
+   "head": "Act One",
+   "text": "The Iron Timetable"
+  }
+ ],
+ "speaker": {
+  "siren": [
+   {
+    "who": "Deacon",
+    "say": "Gate! Three of the dead ones, right behind the convoy!"
+   },
+   {
+    "who": "Ticket",
+    "say": "You, by the turntable! You've got a rifle, so it's your job!"
+   }
+  ],
+  "raid_prologue_after": [
+   {
+    "who": "Deacon",
+    "say": "Clear! That's all of them. Go and see Ticket, back in the shed."
+   }
+  ],
+  "raid_640": [
+   {
+    "who": "Ticket",
+    "say": "6:40. Look at that. To the minute."
+   },
+   {
+    "who": "Deacon",
+    "say": "Raiders! Somebody's paid these ones!"
+   }
+  ],
+  "raid_640_after": [
+   {
+    "who": "Deacon",
+    "say": "One of them's got paper on him. Waybill, with a hole in it. The Dealer reads that sort of thing."
+   }
+  ],
+  "raid_915": [
+   {
+    "who": "The Conductor",
+    "say": "Good evening, folks. This is your 9:15. Please stand clear of the gates."
+   },
+   {
+    "who": "The Conductor",
+    "say": "We're only here to look at the engine. There's no need for anybody to be late."
+   }
+  ],
+  "raid_915_after": [
+   {
+    "who": "The Conductor",
+    "say": "Well. That's a delay. I'll make a note of it."
+   },
+   {
+    "who": "The Conductor",
+    "say": "Number Six is due out, folks. I've been very patient. Good night, Ticket."
+   },
+   {
+    "who": "Deacon",
+    "say": "...How does it know Ticket's name?"
+   }
+  ],
+  "raid_410": [
+   {
+    "who": "The Conductor",
+    "say": "4:10. All aboard, please. This is the last call.",
+    "unless": [
+     "plan_talking"
+    ]
+   },
+   {
+    "who": "The Conductor",
+    "say": "I've brought everybody. I hope that's all right.",
+    "unless": [
+     "plan_talking"
+    ]
+   },
+   {
+    "who": "Ticket",
+    "say": "Here come the rest of them! Nobody's holding their leash now!",
+    "if": [
+     "plan_talking"
+    ]
+   }
+  ],
+  "raid_410_after": [
+   {
+    "who": "Deacon",
+    "say": "They're running! They're actually running!",
+    "unless": [
+     "plan_talking"
+    ]
+   },
+   {
+    "who": "Deacon",
+    "say": "That's... that's it. That's all of them.",
+    "if": [
+     "plan_talking"
+    ]
+   }
+  ],
+  "parley": [
+   {
+    "who": "Ticket",
+    "say": "Hold fire! Hold FIRE! Nobody shoots!"
+   },
+   {
+    "who": "The Conductor",
+    "say": "Is there somebody I can speak to?"
+   }
+  ],
+  "raid_after_after": [
+   {
+    "who": "Deacon",
+    "say": "Clear. That one had no idea what time it was."
+   }
+  ],
+  "at_road": [
+   {
+    "who": "Pilar",
+    "say": "Truck's by the east gate, fuelled. Bring it back, would you?"
+   }
+  ],
+  "at_last_call": [
+   {
+    "who": "The Conductor",
+    "say": "Attention, please. The 4:10 is running as scheduled."
+   }
+  ],
+  "at_scout": [],
+  "road_near": [
+   {
+    "who": "Jo",
+    "say": "Dust ahead! That's not weather!"
+   }
+  ],
+  "camp_near": [
+   {
+    "who": "The Conductor",
+    "say": "Milepost 9, you have a visitor. Please be courteous."
+   }
+  ],
+  "camp_done": [
+   {
+    "who": "Ruth",
+    "say": "Is it finished? Is somebody... is the door just open?"
+   }
+  ],
+  "camp_home": [
+   {
+    "who": "Dale",
+    "say": "We'll walk. No, really. We've been in a truck before."
+   }
+  ]
+ },
+ "raids": {
+  "raid_prologue": {
+   "title": "Something at the front gate",
+   "groups": [
+    {
+     "enemy_id": "ghoul",
+     "count": 3
+    }
+   ],
+   "lanes": [
+    "Front gate"
+   ]
+  },
+  "raid_640": {
+   "title": "The 6:40",
+   "groups": [
+    {
+     "enemy_id": "raider",
+     "count": 5
+    }
+   ],
+   "lanes": []
+  },
+  "raid_915": {
+   "title": "The 9:15",
+   "groups": [
+    {
+     "enemy_id": "skitter",
+     "count": 5
+    },
+    {
+     "enemy_id": "stalker",
+     "count": 2
+    },
+    {
+     "enemy_id": "marauder",
+     "count": 2
+    }
+   ],
+   "lanes": [],
+   "turns": [
+    {
+     "if": [
+      "teel_double"
+     ],
+     "groups": [
+      {
+       "enemy_id": "skitter",
+       "count": 4
+      },
+      {
+       "enemy_id": "marauder",
+       "count": 2
+      }
+     ],
+     "lanes": [
+      "Front gate"
+     ]
+    }
+   ]
+  },
+  "raid_410": {
+   "title": "The 4:10",
+   "groups": [
+    {
+     "enemy_id": "skitter",
+     "count": 4
+    },
+    {
+     "enemy_id": "marauder",
+     "count": 3
+    },
+    {
+     "enemy_id": "heavy",
+     "count": 2
+    },
+    {
+     "enemy_id": "dragoon",
+     "count": 1
+    },
+    {
+     "enemy_id": "conductor",
+     "count": 1
+    }
+   ],
+   "lanes": [],
+   "turns": [
+    {
+     "if": [
+      "plan_talking"
+     ],
+     "groups": [
+      {
+       "enemy_id": "skitter",
+       "count": 4
+      },
+      {
+       "enemy_id": "marauder",
+       "count": 2
+      },
+      {
+       "enemy_id": "tyrant",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "if": [
+      "plan_send"
+     ],
+     "groups": [
+      {
+       "enemy_id": "skitter",
+       "count": 5
+      },
+      {
+       "enemy_id": "marauder",
+       "count": 3
+      },
+      {
+       "enemy_id": "heavy",
+       "count": 1
+      },
+      {
+       "enemy_id": "dragoon",
+       "count": 1
+      }
+     ]
+    }
+   ]
+  },
+  "raid_after": {
+   "title": "Stragglers",
+   "groups": [
+    {
+     "enemy_id": "skitter",
+     "count": 3
+    },
+    {
+     "enemy_id": "raider",
+     "count": 2
+    },
+    {
+     "enemy_id": "marauder",
+     "count": 1
+    }
+   ],
+   "lanes": []
+  }
+ },
+ "ending": [
+  {
+   "if": [
+    "ending_held"
+   ],
+   "head": "4:10",
+   "text": "The Conductor went down in the front corridor with his watch in his hand.\n\nIt had no hands on it. It had stopped nineteen years ago, at the minute somebody shut a gate."
+  },
+  {
+   "if": [
+    "ending_sent"
+   ],
+   "head": "4:10",
+   "text": "Number Six went north by herself with the throttle wired open.\n\nThey cheered when they saw her. You could hear it from the yard.\n\nThen, about forty miles up, there was a second sunset."
+  },
+  {
+   "if": [
+    "ending_relieved"
+   ],
+   "head": "4:11",
+   "text": "Wendell Oakes signed the book, one minute late, and walked out along the north lead with his cap under his arm.\n\nNobody shot him. Nobody quite knew why not."
+  },
+  {
+   "if": [
+    "ending_held"
+   ],
+   "unless": [
+    "knows_wendell"
+   ],
+   "text": "Ticket sat with the body until it got dark, and would not say why.\n\nYou never did find out his name."
+  },
+  {
+   "if": [
+    "ending_held",
+    "knows_wendell"
+   ],
+   "text": "Ticket went out with a blanket.\n\nThere is a new stone by the north lead. It says WENDELL OAKES, NIGHT DISPATCHER. Under that it says RELIEVED."
+  },
+  {
+   "if": [
+    "clinic_stocked"
+   ],
+   "head": "Afterwards",
+   "text": "Doc Vance had enough of everything. She lost nobody that night, and has been insufferable about it since."
+  },
+  {
+   "if": [
+    "case_sold"
+   ],
+   "head": "Afterwards",
+   "text": "Doc Vance ran out of sulfa at five. The case was in San Antone by Thursday.\n\nShe has not asked you about it. She has written two names on the wall by the cupboard."
+  },
+  {
+   "if": [
+    "brazos_report_public"
+   ],
+   "text": "Amos Teel was seen on the road south with a canteen and somebody else's hat.\n\nMabel keeps the chair."
+  },
+  {
+   "if": [
+    "brazos_report_rail"
+   ],
+   "text": "Nobody has seen Amos Teel.\n\nThe new clerk says the bus is running on time."
+  },
+  {
+   "if": [
+    "teel_double"
+   ],
+   "text": "The Horde went on receiving timetables for eleven days after the end of the timetable.\n\nThey attacked a lake."
+  },
+  {
+   "if": [
+    "brazos_report_sealed"
+   ],
+   "text": "The Dealer still has a name in a drawer.\n\nAmos Teel still waits for the bus. These days there are two of them on the bench."
+  },
+  {
+   "if": [
+    "abernathy_partner"
+   ],
+   "text": "The Wildflower does a cold brisket plate now. The sign says IF IT’S HERE, IT’S COLD.\n\nMabel says that was her idea."
+  },
+  {
+   "if": [
+    "gang_freed"
+   ],
+   "text": "Ten people walked back in through the gate.\n\nDeacon opened it before anyone knocked."
+  },
+  {
+   "head": "End of Act One",
+   "text": "A hundred and thirty miles north, in a foundry built inside a hole in Dallas, something enormous puts down a hammer.\n\n\"He was the only one of you,\" says Overlord Hephaestus, \"who was ever on time.\""
+  }
+ ]
+}

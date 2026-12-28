@@ -128,8 +128,8 @@ func lay() -> void:
 			pad("B","BUILD",260,-62,38)
 			if game.hp<game.progress.max_hp() and game.bag.count("food")>0:
 				pad("H","EAT",355,-62,38)
-			if in_yard(game) and not game.yard.defense.active and game.yard.defense.completed<game.yard.defense.waves.size():
-				pad("V","WAVE %d" % (game.yard.defense.completed+1),-1,-70,50)
+			if not game.yard.defense.active and game.director.ready_to_ring():
+				pad("V","BELL",-1,-70,50)
 		"build":
 			preload("res://gameplay/build_pads.gd").lay(self)
 		"drive":
@@ -144,8 +144,8 @@ func lay() -> void:
 		"map":
 			pad("Escape","CLOSE",70,-62,44)
 			pad("B","BY HAND",180,-62,44)
-			if not game.yard.defense.active and game.yard.defense.completed<game.yard.defense.waves.size():
-				pad("V","WAVE %d" % (game.yard.defense.completed+1),290,-62,44)
+			if not game.yard.defense.active and game.director.ready_to_ring():
+				pad("V","BELL",290,-62,44)
 		"pad":
 			pad("Up","UP",70,430,42)
 			pad("Down","DOWN",70,325,42)

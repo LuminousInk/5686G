@@ -109,7 +109,10 @@ func take(event: InputEvent) -> bool:
 			if state=="credits":
 				show_state("title")
 			elif state!="falling":
+				var fresh := state=="title"
 				show_state("")
+				if fresh:
+					game.director.begin()
 		KEY_C:
 			if state=="title" and saved_game() and game.saves.load_game():
 				cleared = game.yard.defense.completed
@@ -178,10 +181,8 @@ func hint() -> String:
 	if touch and not defense.active:
 		return ""
 	if defense.active:
-		return "Wave %d\nHostiles %d" % [defense.completed+1,defense.attackers.size()]
-	if defense.completed<defense.waves.size():
-		return ("V) Start wave %d\n" % (defense.completed+1) if Thumbs.in_yard(game) else "")+"Tab) Field Pad\nEsc) Menu"
-	return "Esc) Menu"
+		return "Hostiles %d" % defense.attackers.size()
+	return ("V) Ring the bell\n" if game.director.ready_to_ring() else "")+"Tab) Field Pad\nEsc) Menu"
 
 
 # The same wave again from the turntable, with what was built and carried still in place.
@@ -202,6 +203,7 @@ func retry() -> void:
 	if game.modal:
 		game.ticket.close()
 	fighting = false
+	game.director.again()
 	game.hp = game.progress.max_hp()
 	game.ap = 100
 	last_hp = game.hp
@@ -257,9 +259,7 @@ func tune(delta: float) -> void:
 	if tuned or get_tree().paused or level==0:
 		return
 	settle += delta
-	if settle<2:
-		return
-	frames += 1
+	frames += int(settle>=2)
 	if settle>=6:
 		if frames/(settle-2)<SLOW:
 			level -= 1

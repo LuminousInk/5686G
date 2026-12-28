@@ -116,6 +116,7 @@ func run() -> void:
 	await preload("res://tests/plot_checks.gd").run(game,check)
 	await preload("res://tests/town_checks.gd").run(game,check)
 	await preload("res://tests/build_checks.gd").run(game,check)
+	await preload("res://tests/story_checks.gd").run(game,check)
 	await preload("res://tests/highway_drive.gd").run(game,check)
 	OS.remove_logger(errors)
 	check(not errors.found, "clean runtime log")
@@ -161,7 +162,7 @@ func progression(game) -> void:
 	await ticks(2)
 	ok = ok and game.interact()
 	await ticks(4)
-	ok = ok and "east lane" in game.modal and game.conversation.camera.current and game.ticket.choose(1)
+	ok = ok and game.conversation.camera.current and preload("res://tests/talker.gd").says(game,"east lane")
 	await ticks(3)
 	ok = ok and "gantry" in game.modal
 	game.ticket.close()

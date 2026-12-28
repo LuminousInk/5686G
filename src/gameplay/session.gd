@@ -32,6 +32,14 @@ var plots
 var overview
 var audio
 var saves
+var story: Story
+var people: People
+var fixtures: Fixtures
+var director: Director
+var news := News.new()
+var reach := Interact.new(self)
+# Townsfolk and guards hostiles may turn on.
+var allies := []
 var dummy
 var front
 var destination := {}
@@ -65,6 +73,10 @@ func _ready() -> void:
 	dummy = spawn_enemy("raider",Vector3(4,0,12))
 	hud = preload("res://gameplay/hud.gd").new()
 	add_child(hud)
+	news.setup(self)
+	add_child(news)
+	story = Story.new(self)
+	add_child(story)
 	conversation = preload("res://gameplay/conversation.gd").new(self)
 	ticket = preload("res://gameplay/ticket.gd").new(self)
 	plots = preload("res://gameplay/plots.gd").new(self)
@@ -90,6 +102,12 @@ func _ready() -> void:
 	town = Town.new()
 	add_child(town)
 	town.setup(self,data("towns/temple"))
+	people = People.new(self)
+	add_child(people)
+	fixtures = Fixtures.new(self)
+	add_child(fixtures)
+	director = Director.new(self)
+	add_child(director)
 
 
 func spawn_enemy(id: String, at: Vector3, mesh_path := "") -> CharacterBody3D:
@@ -222,68 +240,11 @@ func consume(id: String) -> bool:
 
 
 func focus() -> String:
-	if car.driving:
-		return "Exit    C) Camera    Ammo %d" % bag.count("ammo")
-	if player.position.distance_to(get_parent().get_node("Breach").position)<2.5:
-		return "Preview I-20 exit"
-	var body = aim(3.5)
-	if body and body.has_meta("pickup"):
-		return "Collect "+pad.items[body.get_meta("pickup")].name
-	if body == car:
-		return "Drive    T) Trunk"
-	if body == car.bay.terminal:
-		return "Vehicle Bay"
-	if body and body.has_meta("plot"):
-		return plots.desk.hint(body.get_meta("plot"))
-	if body == armory.bench:
-		return "Modify weapon"
-	if body == conversation.dealer:
-		return "Talk to the Dealer"
-	if body and body.name == &"Ticket":
-		return "Talk to Ticket"
-	if body and body.name in [&"Locomotive6",&"BoilerValves"] and ticket.quest.stage == "inspect":
-		return "Read No. 6 maintenance tag"
-	if body and body.name == &"SupplyLocker" and not looted.has("locker"):
-		return "Loot supply locker"
-	return ""
+	return reach.focus()
 
 
 func interact() -> bool:
-	if yard.selected >= 0:
-		return false
-	if hp == 0 or modal:
-		return false
-	if focus().begins_with("Collect "):
-		return pad.collect(aim(3.5).get_meta("pickup"))
-	if focus() == "Preview I-20 exit":
-		if not progress.discovered:
-			progress.discovered = true
-			progress.gain(40)
-		destination = data("zones/i20_corridor")
-		notify("I-20 Corridor   ·   Route surveyed")
-		return destination.has("player") and destination.has("boxes")
-	if aim(3.5)==car:
-		return car.enter_vehicle()
-	if aim(3.5)==car.bay.terminal:
-		car.bay.open("mounts")
-		return true
-	if focus().begins_with("Plot"):
-		return plots.desk.open(aim(3.5).get_meta("plot"))
-	if focus() == "Modify weapon":
-		armory.open()
-		return true
-	if focus() == "Talk to the Dealer":
-		return conversation.start("dealer")
-	if focus() == "Talk to Ticket":
-		conversation.focus(get_parent().get_node("Ticket"))
-		return ticket.open_cue("start")
-	if focus() == "Read No. 6 maintenance tag":
-		return ticket.inspect_tag()
-	if focus() == "Loot supply locker" and bag.exchange({"ammo":12,"metal_scrap":8,"food":1}):
-		looted["locker"] = true
-		notify("+12 Ammo   +8 Metal   +1 Food")
-		return true
-	return false
+	return reach.use()
 
 
 func _physics_process(_delta: float) -> void:

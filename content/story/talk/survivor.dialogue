@@ -1,0 +1,30 @@
+~ start
+if story.has("act1_complete")
+	Dale: They've given me a broom. I've never been so happy to be handed a broom.
+else
+	Dale: I had the bunk by the window. You had the truck. I waved at you, going past. You didn't see. It's all right.
+- I saw. => saw
+- I didn't stop. I'm sorry. => sorry
+- We came back for you. => back
+
+~ saw
+do story.mark("told_dale")
+Dale: Oh. Well. Thank you for not saying so sooner.
+=> END
+
+~ sorry
+Dale: If you'd stopped there'd be seventeen of us laying rail. I've done that arithmetic every night. It always comes out the same, and I always do it again.
+=> END
+
+~ back
+Dale: You did. I'm going to be telling that one for years. I'm going to make you taller.
+=> END
+
+~ camp
+if story.has("gang_freed")
+	Dale: It's you. You were in the second truck. I waved.
+elif story.has("camp_quiet")
+	Dale: Is it over? Is it a trick? They don't usually do tricks.
+else
+	Dale: Behind you! No, the other behind you!
+=> END

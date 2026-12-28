@@ -1,0 +1,58 @@
+~ start
+if story.has("teel_double")
+	Teel: I told them your walls were painted cardboard. I added a drawing.
+	=> END
+if story.has("dealer_deal_resolved") and story.has("gang_freed")
+	Teel: She came to the bench. She sat right there. I told her it was running a little late.
+	=> END
+if story.has("teel_told")
+	Teel: Did you decide? You don't have to tell me. I'd rather it was a surprise.
+	=> END
+Teel: It's running a little late.
+- There's no bus, Mr. Teel. => bus
+- Star-shaped punch. Is that yours? [if story.has("knows_teel")] => punch
+- Leave => END
+
+~ bus
+Teel: No. But if you sit at a bus stop, people don't ask what you're doing. They just feel sorry for you, and go away.
+=> END
+
+~ punch
+Teel: Yes. Oh, I'm so glad. I thought it would be somebody with a dog.
+Teel: They took Ruth in the spring. My daughter. A voice rang the depot, very polite, and said she was in good hands and could we discuss scheduling.
+Teel: Every timetable buys her a week. I leave a letter in with it. I don't know if she gets them.
+- Where is she? => where
+- Eleven of mine are up there too. => where
+- You booked six dead people into my yard. => dead
+
+~ dead
+Teel: I know. I know their names. I look them up afterwards. I don't know if that's better or worse.
+=> where
+
+~ where
+Teel: Milepost 9, up the interstate. They're laying rail. She counts the ties, she always counted things.
+- [Silver Tongue] Then stop writing what's true. Write what I tell you. [if story.perk("silver_tongue")] => turn
+- [Medic] Look at me. Breathe. You can still help her, but not by telling them the truth. [if story.was("medic")] => turn
+- [Gunhand] I'm going up there with a rifle. You could make that easier, or harder. [if story.was("gunhand")] => turn
+- You'll keep sending them. But I'll write them. => ask_turn
+- I have to take this back. => done
+
+~ ask_turn
+Teel: They'll know. He'll know. He can smell a wrong minute.
+- [Driver] Then we'll keep the minutes right and get the gates wrong. [if story.was("driver")] => turn
+- [Temple friend] Mabel says you pay every Friday. People here would hide you. [if story.rep("temple") >= 1] => turn
+- We'll keep the times right. Only the gates will be wrong. [if story.was("passenger")] => turn
+- Never mind. => done
+
+~ turn
+do story.mark("teel_turned")
+Teel: The gates. Only the gates. I could... yes. I could draw a very convincing brick wall.
+Teel: And there's a release form. For freight. If somebody read the right number down the right telephone, they'd have to let it go. They're very particular about forms.
+do story.hear("teel_told")
+Teel: Tell whoever you have to. I'll be here. It's running a little late.
+=> END
+
+~ done
+do story.hear("teel_told")
+Teel: Yes. Well. You know where to find me. That was rather the point of the bench.
+=> END

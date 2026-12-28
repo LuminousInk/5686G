@@ -1,0 +1,135 @@
+class_name Fixtures
+extends Node3D
+
+# Things in the world that belong to the story: boards, crates, call boxes and the papers people left behind.
+var game
+var rows := []
+var here := {}
+
+
+func _init(session) -> void:
+	game = session
+	name = "Fixtures"
+	rows = game.data("story/fixtures").fixtures
+
+
+func _ready() -> void:
+	game.story.fired.connect(func(_event): refresh.call_deferred())
+	refresh()
+
+
+func refresh() -> void:
+	for row in rows:
+		var due: bool = row.get("if",[]).all(game.story.has) and not row.get("unless",[]).any(game.story.has)
+		if row.get("hidden",false) or due==here.has(row.id):
+			continue
+		if due:
+			here[row.id] = raise(row)
+		else:
+			here[row.id].queue_free()
+			here.erase(row.id)
+
+
+func raise(row: Dictionary) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = String(row.id).to_pascal_case()
+	body.set_meta("fixture",row.id)
+	var at := Vector3(row.at[0],row.at[1],row.at[2])
+	if absf(at.x)>60 or absf(at.z)>60:
+		at.y += ground(at)
+	body.position = at
+	body.rotation_degrees.y = row.get("yaw",0)
+	add_child(body)
+	var size := Vector3(.42,.56,.03)
+	if row.has("model"):
+		var model := Visuals.mount(body,{"mesh_path":"res://archive/%s.gltf" % row.model})
+		size = Vector3(row.size[0],row.size[1],row.size[2])
+		if model:
+			model.scale = Vector3.ONE*float(row.get("scale",1))
+		else:
+			box(body,size,Color("5b4b38"),size.y*.5)
+	else:
+		sheet(body,row)
+	var hit := CollisionShape3D.new()
+	hit.shape = BoxShape3D.new()
+	# Paper is easy to miss, so it catches the eye from a hand's width around it.
+	hit.shape.size = size if row.has("model") else size+Vector3(.24,.24,.1)
+	hit.position.y = size.y*.5 if row.has("model") else 0.0
+	body.add_child(hit)
+	return body
+
+
+func ground(at: Vector3) -> float:
+	var town: Town = game.town
+	if at.x>95 and at.x<212 and at.z>-8 and at.z<122:
+		return town.streets.height(at.x,at.z)
+	return game.corridor.relief.grade(at.x-game.corridor.position.x,at.z-game.corridor.position.z)
+
+
+func sheet(body: Node3D, row: Dictionary) -> void:
+	var page := MeshInstance3D.new()
+	page.mesh = QuadMesh.new()
+	page.mesh.size = Vector2(.3,.4)
+	page.rotation.z = (String(row.id).hash()%9-4)*.03
+	var paper := StandardMaterial3D.new()
+	paper.albedo_color = Color("c9b98f")
+	paper.roughness = 1
+	paper.cull_mode = BaseMaterial3D.CULL_DISABLED
+	page.material_override = paper
+	page.layers |= Visuals.BOUNCED
+	body.add_child(page)
+	var words := Label3D.new()
+	words.text = String(row.get("text","")).left(130)
+	words.font_size = 18
+	words.pixel_size = .0011
+	words.width = 240
+	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.modulate = Color("2b2116")
+	words.outline_size = 0
+	words.position.z = .004
+	words.double_sided = false
+	words.shaded = true
+	words.rotation.z = page.rotation.z
+	words.visibility_range_end = 6
+	body.add_child(words)
+
+
+func box(body: Node3D, size: Vector3, tint: Color, high: float) -> void:
+	var part := MeshInstance3D.new()
+	part.mesh = BoxMesh.new()
+	part.mesh.size = size
+	part.position.y = high
+	part.material_override = PlotBuild.paint("steel",{"main":tint})
+	body.add_child(part)
+
+
+func row_of(id: String) -> Dictionary:
+	for row in rows:
+		if row.id==id:
+			return row
+	return {}
+
+
+func hint(id: String) -> String:
+	return row_of(id).get("verb","Read")
+
+
+func use(id: String) -> bool:
+	var row := row_of(id)
+	if row.has("event"):
+		if row.event=="tag_read":
+			game.ticket.inspect_tag()
+		else:
+			if row.get("keep",true):
+				game.story.mark(row.event)
+			game.story.fire(row.event)
+	if row.has("talk"):
+		return game.conversation.start(row.talk,here[id])
+	if not game.story.read.has(id):
+		game.story.read[id] = true
+		game.story.learn(10)
+		if row.has("items"):
+			game.bag.exchange(row["items"])
+	if row.has("text"):
+		game.modal = String(row.title).to_upper()+"\n\n"+row.text
+	return true

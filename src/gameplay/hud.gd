@@ -141,9 +141,9 @@ func status(game) -> String:
 
 
 func bearing(game):
-	var stage: String = game.ticket.quest.stage
-	if stage not in ["available","inspect","report"] or game.corridor.active:
+	var spots: Array = game.story.goals()
+	if spots.is_empty():
 		return null
-	var there: Node3D = game.get_parent().get_node("Locomotive6" if stage=="inspect" else "Ticket")
-	var way: Vector3 = there.global_position-(game.car.global_position if game.car.driving else game.player.global_position)
-	return atan2(way.x,-way.z)
+	var from: Vector3 = game.car.global_position if game.car.driving else game.player.global_position
+	spots.sort_custom(func(a,b): return a.distance_squared_to(from)<b.distance_squared_to(from))
+	return atan2(spots[0].x-from.x,-(spots[0].z-from.z))

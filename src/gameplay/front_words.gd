@@ -24,17 +24,17 @@ static func lines(front) -> Array:
 		return CREDITS
 	match front.state:
 		"title":
-			list = ["Fan-made beta. Hold the rail yard for six waves.","",
-				"WASD  Move      Mouse  Look      Shift  Sprint","Left click  Fire      Right click  Aim      R  Reload","V  Start a wave      E  Interact      Tab  Field Pad","",
+			list = ["Fan-made. Act One: The Iron Timetable.","",
+				"WASD  Move      Mouse  Look      Shift  Sprint","Left click  Fire      Right click  Aim      R  Reload","V  Ring the bell      E  Interact      Tab  Field Pad","",
 				"Enter) Start"]
 			if front.saved_game():
 				list.append("C) Continue")
 			list.append("K) Credits")
-		"dead": list = ["Wave %d got through." % (front.game.yard.defense.completed+1),"","Enter) Try again"]
+		"dead": list = ["They were on time. You were not.","","Enter) Try again"]
 		"won": list = ["That is the end of the beta. Thanks for playing.","","Enter) Stay in the yard"]
 	list.append("Q) Quit")
 	if front.touch and front.state=="title":
 		list[2] = "Left thumb  Move      Right thumb  Look"
 		list[3] = "Hold FIRE to shoot. Tap AIM for the sights."
-		list[4] = "Tap WAVE when you are ready."
+		list[4] = "Tap BELL when you are ready for a raid."
 	return list
