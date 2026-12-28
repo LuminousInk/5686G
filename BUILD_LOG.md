@@ -144,3 +144,8 @@
 - 4271172. Added 44 characters, 12 courier variants and 13 supply and landmark models through an optional private pack. Replaced Ranger stand-ins at their existing desks.
 - Godot 4.6 import and boot exited 0 without parse or script errors. Inspected parcel sockets, traces of the original Watch and March clips and all six wheels per truck.
 - Without this pack, contacts still use their previous models. The motion experiment is excluded. Replaced two missing parcel meshes with shared boxes.
+
+## Ranger residents and trade
+- a8c49d6. Added workers, road guards, deliveries, a kitchen, a clinic orderly and dogs across five holdings and three posts. Residents follow local paths and respond to E.
+- Import and boot exit 0 with no script or parse errors. Visited 20 contacts in a separate save, traded goods and restored inventory. Moved two contacts clear of canopy poles.
+- The original farm services remain. The base game retains civilian figures and salvage geometry without the optional archives.
