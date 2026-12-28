@@ -149,3 +149,5 @@ Add `--rendered` to either audit to require a graphics device. The library stays
 Two import details matter. A 60 Hz bake missed some 24 Hz key times, producing up to 6.043 mm of error on the reaction. A 120 Hz bake retained the keys. Godot also inferred looping from clip names and wrapped exact endpoint seeks to zero on several Standard takes. The audit samples nonlooping copies to compare the final authored frames. Original resources keep their playback settings.
 
 An import check establishes only that the donor motion can be read. Direction, stature, limb length, contact, timing and the target's weighted surfaces all need separate checks before an action is suitable for the lab.
+
+For the first stationary motion, see [Adapting a stationary reaction](reaction.md).

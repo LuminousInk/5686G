@@ -24,10 +24,12 @@ def overlaps(folder, region, count, blender):
     require(run.returncode == 0, f"Blender overlap check failed. {run.stdout[-1200:]}")
     result = np.load(folder / "counts.npy", allow_pickle=False)
     require(result.shape == (count, len(REGIONS), len(REGIONS)), "Unexpected overlap count shape")
-    return result
+    additions = np.load(folder / "additions.npy", allow_pickle=False)
+    require(additions.shape == (count, len(REGIONS)), "Unexpected contact changes")
+    return result, additions
 
 
-def overlap_report(counts):
+def overlap_report(counts, additions):
     cross = np.triu(counts, 1).sum(axis=(1, 2))
     details = {}
     for a, b in zip(*np.nonzero(counts.max(axis=0))):
@@ -35,7 +37,12 @@ def overlap_report(counts):
         series = counts[:, a, b]
         details[name] = {"ticks": int(np.count_nonzero(series)), "peak": int(series.max()),
                          "at_tick": int(series.argmax()), "ranges": runs(series > 0)}
+        if a == b:
+            details[name]["peak_new_pairs"] = int(additions[:, a].max())
+            details[name]["initial_pairs"] = int(series[0])
+            details[name]["minimum_pairs"] = int(series.min())
     return {"cross_region_ticks": int(np.count_nonzero(cross)),
+            "new_same_region_ticks": int(np.count_nonzero(additions.any(axis=1))),
             "no_cross_region_overlap": runs(cross == 0), "pairs": details}
 
 
@@ -61,11 +68,11 @@ def evaluate(mesh, region, poses, rate, blender, travel=None):
             low_y = points[:, :, 1].min(axis=1) * 1000
         finally:
             del points
-        counts = overlaps(folder, region, len(poses), blender)
+        counts, additions = overlaps(folder, region, len(poses), blender)
     return {"ticks": len(poses), "hz": rate, "feet": feet,
             "min_y_mm": [float(low_y.min()), float(low_y.max())],
             "seam_pairs": len(region.seams), "peak_seam_mm": seam_mm,
-            **overlap_report(counts)}
+            **overlap_report(counts, additions)}
 
 
 def measure(godot, blender, profile):

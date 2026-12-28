@@ -21,6 +21,8 @@ def scan(points, faces, labels, shared, size):
     parts = partition(faces, labels)
     joined = shared[faces]
     counts = np.zeros((len(points), size, size), dtype=np.int32)
+    initial = {}
+    additions = np.zeros((len(points), size), dtype=np.int32)
     for tick, xyz in enumerate(points):
         trees = {key: BVHTree.FromPolygons(xyz[vertices].tolist(), local, all_triangles=True)
                  for key, (vertices, local, _) in parts.items()}
@@ -34,10 +36,17 @@ def scan(points, faces, labels, shared, size):
             adjacent = np.any(joined[a, :, None] == joined[b, None, :], axis=(1, 2))
             if left == right:
                 pairs = np.column_stack((a[~adjacent], b[~adjacent]))
-                counts[tick, left, right] = len(np.unique(np.sort(pairs, axis=1), axis=0))
+                low, high = np.sort(pairs, axis=1).T
+                keys = np.unique(low * len(faces) + high)
+                counts[tick, left, right] = len(keys)
+                if tick == 0:
+                    initial[left] = keys
+                else:
+                    base = initial.get(left, ())
+                    additions[tick, left] = len(np.setdiff1d(keys, base, assume_unique=True))
             else:
                 counts[tick, left, right] = np.count_nonzero(~adjacent)
-    return counts
+    return counts, additions
 
 
 def main(folder):
@@ -47,9 +56,11 @@ def main(folder):
         raise ValueError("Keep contact data outside Git")
     frames = np.load(folder / "frames.npy", mmap_mode="r", allow_pickle=False)
     with np.load(folder / "geometry.npz", allow_pickle=False) as geom:
-        result = scan(frames, geom["faces"], geom["labels"], geom["shared"], int(geom["size"]))
+        result, additions = scan(frames, geom["faces"], geom["labels"], geom["shared"], int(geom["size"]))
     with (folder / "counts.npy").open("xb") as stream:
         np.save(stream, result, allow_pickle=False)
+    with (folder / "additions.npy").open("xb") as stream:
+        np.save(stream, additions, allow_pickle=False)
 
 
 if __name__ == "__main__":
