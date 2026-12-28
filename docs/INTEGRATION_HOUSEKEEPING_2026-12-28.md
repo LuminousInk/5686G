@@ -55,3 +55,16 @@ The 118-branch scan found the following independently verified source gaps and r
 | [Closed PR #17](https://github.com/LuminousInk/5686G/pull/17), [#23](https://github.com/LuminousInk/5686G/pull/23), [#24](https://github.com/LuminousInk/5686G/pull/24) | Old FPS proof and viewmodel/hands retained in superseded integration candidate, current renamed runtime must be reviewed selectively. #9 already ancestor of main; do not reopen it. |
 
 Already adopted separately: canonical vehicle wall occlusion, defense stagger, A2 amber theme ([Opus commit](https://github.com/LuminousInk/5686G/commit/9d1a3632dd0739fc4ece7accea27991819fd982a), [canonical merge](https://github.com/LuminousInk/5686G/commit/5abf94d4691922d908bbc21285cb4e5d793706d6)). No repeat merges. Existing Opus screenshots were not retained by recent CI; native render measurements are not image files.
+
+## R001 reconciled gameplay patch — actual native receipt (Dec 28 01:04 Pacific)
+
+[Exact six-file patch](https://github.com/LuminousInk/5686G/blob/cb8665d184da15909de591164dbc02830ac32ff4/docs/review/GAMEPLAY_RECONCILIATION_R001.patch) preserves the prior optional-scene orphan cleanup and empty-NPC fallback, plus Opus' two-line save/load guidance when driving and actual regression assertions. SHA-256 `008b269b5b625a05a7f90a152ae16cdd4886b0c40791c4578fba7de843857799`. No production source modified: review transport only.
+
+- Exact canonical 8847f387 clean full `bash tools/verify.sh` exit 0, 171/0 and strict RPG/save. Candidate `git apply --check` and `git diff --check` pass; schema/UV/budget basic checks pass, full verify stops at expected stale renderer evidence because changed source requires fresh actual render.
+- Isolated Godot 4.6.0 native import and `--script res://tests/run_all.gd` actual result **173 passed, 0 failed**; strict RPG data/refs/save pass. Two added checks: empty optional enemy visual retains normal visible fallback; driving save/load keys show exit guidance without mutating checkpoint. Native log SHA-256 `ac25ebf1729e117657677c5ed92a8e6029e7fe0dad9e5e9f346b3c9581104dad`. Existing ObjectDB exit warning reproduced baseline and candidate; no new script errors.
+- Independent actual synthetic A/B, 23/23 both: eight invalid scene mounts leaked 16 nodes before, zero after; empty actor mesh 0→15 fallback instances, nested/direct valid scenes preserved. No production assets introduced.
+- Renderer gate is HOLD: cloud lacks accessible display; two normal Xvfb attempts failed to establish local display sockets. Re-run real `bash tools/render_qa.sh` on supported graphical runner, then full verify. Do not edit budget evidence to bypass. Do not apply this patch blindly after canonical changes, rerun checks. No main or integration changes, no new public screenshots/artifacts.
+
+## Brazos world design update
+
+Owner resumed separate world-design lane on Dec 28. Dedicated Codex acknowledged first 400 m Boneyard salvage loop, preserve routes and existing interactions, tagged greyboxes only until verified assets: [acknowledgement](https://github.com/LuminousInk/5686G/issues/1#issuecomment-8145078945). Detail remains in owner-private project documents. No world changes performed on this branch.
