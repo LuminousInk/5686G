@@ -2,7 +2,7 @@ extends SceneTree
 ## Exercise native Control redraw, resize and hit routing without private assets.
 
 const Volley = preload("res://tests/mutant_lab/volley_panel.gd")
-const Squad = preload("res://tests/mutant_lab/terminal_panel.gd")
+const TerminalPanel = preload("res://tests/mutant_lab/terminal_panel.gd")
 const Solo = preload("res://tests/mutant_lab/clash_panel.gd")
 const SIZES := [
 	Vector2(1280, 720), Vector2(720, 1280), Vector2(360, 800), Vector2(800, 360),
@@ -24,7 +24,7 @@ func _show(panel: Volley, state: String) -> Array:
 	panel.progress = 0.4
 	panel.hp = 0 if state == "down" else 100
 	panel.problem = "Unavailable" if state == "blocked" else ""
-	panel.choose_motion = panel is Squad and state == "ready"
+	panel.choose_motion = panel is TerminalPanel and state == "ready"
 	panel.queue_redraw()
 	if state == "blocked":
 		return []
@@ -47,7 +47,7 @@ func _valid(panel: Volley, expected: Array) -> bool:
 	var bounds := Rect2(Vector2.ZERO, panel.size)
 	if panel.hits.size() != expected.size() or panel.hit(bounds.get_center()) != "":
 		return false
-	if panel.paused and panel is Squad and panel._action_label() != "Resume":
+	if panel.paused and panel is TerminalPanel and panel._action_label() != "Resume":
 		return false
 	for id in expected:
 		var box: Rect2 = panel.hits.get(id, Rect2())
@@ -69,7 +69,7 @@ func _valid(panel: Volley, expected: Array) -> bool:
 func _run() -> void:
 	var parent := Control.new()
 	root.add_child(parent)
-	for script in [Volley, Squad, Solo]:
+	for script in [Volley, TerminalPanel, Solo]:
 		var panel: Volley = script.new()
 		parent.add_child(panel)
 		for extent in SIZES:

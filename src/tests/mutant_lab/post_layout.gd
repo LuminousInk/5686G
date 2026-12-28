@@ -43,6 +43,38 @@ static func _xz(v: Array) -> Vector3:
 	return Vector3(v[0], 0.0, v[1])
 
 
+static func valid_routes(paths: Variant) -> bool:
+	if not paths is Array or paths.is_empty() or paths.size() > 32:
+		return false
+	for route in paths:
+		if not route is Array or route.size() < 2 or route.size() > 128:
+			return false
+		for i in route.size():
+			if not Take._vector(route[i], 2) or _xz(route[i]).length() > 100000.0:
+				return false
+			if i > 0 and _xz(route[i]) == _xz(route[i - 1]):
+				return false
+	return true
+
+
+static func same_routes(pinned: Array, live: Array) -> bool:
+	# JSON decodes coordinates as floats. GDScript host routes can use
+	# integers at the same positions, which makes nested Array equality
+	# fail. Compare each number exactly before converting to Vector3.
+	if pinned.size() != live.size() or not valid_routes(pinned):
+		return false
+	for i in pinned.size():
+		if not live[i] is Array or pinned[i].size() != live[i].size():
+			return false
+		for j in pinned[i].size():
+			if not Take._vector(live[i][j], 2):
+				return false
+			for axis in 2:
+				if pinned[i][j][axis] != live[i][j][axis]:
+					return false
+	return true
+
+
 static func valid(plan: Dictionary) -> bool:
 	if plan.size() != FIELDS.size() or not plan.has_all(FIELDS) or not plan.format is String or plan.format != FORMAT:
 		return false
@@ -68,17 +100,7 @@ static func valid(plan: Dictionary) -> bool:
 			return false
 		labels[row.role.to_lower()] = true
 		admitted[row.loadout.to_lower()] = true
-	if not plan.routes is Array or plan.routes.is_empty() or plan.routes.size() > 32:
-		return false
-	for route in plan.routes:
-		if not route is Array or route.size() < 2 or route.size() > 128:
-			return false
-		for i in route.size():
-			if not Take._vector(route[i], 2) or _xz(route[i]).length() > 100000.0:
-				return false
-			if i > 0 and _xz(route[i]) == _xz(route[i - 1]):
-				return false
-	return true
+	return valid_routes(plan.routes)
 
 
 func _fail(message: String) -> bool:

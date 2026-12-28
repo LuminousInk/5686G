@@ -3,12 +3,12 @@ extends "res://tests/mutant_lab/impact_range.gd"
 
 const Targets = preload("res://tests/mutant_lab/terminal_line.gd")
 const Formation = preload("res://tests/mutant_lab/formation_line.gd")
-const Score = preload("res://tests/mutant_lab/terminal_panel.gd")
+const TerminalPanel = preload("res://tests/mutant_lab/terminal_panel.gd")
 const Sound = preload("res://tests/mutant_lab/encounter_audio.gd")
 const Shadows = preload("res://tests/mutant_lab/shadow_set.gd")
 const ORIGIN := View.MARK + Vector3(0, 0, 2.5)
 var live: Targets = Formation.new()
-var score: Score
+var score: TerminalPanel
 var sound: Sound
 var shadows: Shadows
 var last := -1
@@ -26,7 +26,7 @@ func _placement() -> Vector3:
 
 
 func _controls() -> PanelUI:
-	score = Score.new()
+	score = TerminalPanel.new()
 	return score
 
 

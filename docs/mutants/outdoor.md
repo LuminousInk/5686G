@@ -13,13 +13,15 @@ Keep the plan, equipment, references, images and measurements outside Git. Use t
 | `zone_sha256` | Digest of that revision of the sector JSON |
 | `encounter` | Existing private encounter reference with `path` and `sha256`, including armed idle and fall evidence |
 | `posts` | One ordered row per existing loadout |
-| `routes` | Approved protected paths as polylines of world XZ points, compared with the current host data |
+| `routes` | Approved protected paths as polylines of world XZ points, matched in order against the current host data before deployment |
 
 A post has exactly `anchor`, `role`, `loadout`, `offset`, `facing` and `range`. Use the existing permanent object's `instance_id`, the case-sensitive wearer label and its loadout digest. Two guards may use the same permanent landmark. Each wearer and equipment record occurs once. Pickups, salvage and editable building pieces cannot serve as anchors.
 
 `offset` is a horizontal displacement from the anchor on world X and Z in metres. `facing` is a nonzero world XZ vector. `range` places a test sightline point along that direction, 4 to 15 metres away. It never moves the player or changes weapon reach. Supply only the approved additional layer parents. They must share the session's World3D. Direct children of those parents and of the streamed sector form the anchor index. Ambiguous identities invalidate it.
 
 ## Run from an isolated host
+
+Use 1–32 protected routes, each with 2–128 points. Integer host coordinates and their JSON equivalents match exactly. Compare before reducing precision to engine vectors. A moved point, reversed segment, repeated adjacent point or missing route rejects deployment.
 
 Stage any optional owner layers using their own validation and source pins first. Use a fresh user directory, the real game scene and a physics boundary after sector construction. The caller owns the following variables. `game` is the existing session, `parents` is an array of approved layer roots and `routes` is the live protected route list. The source-only lab has no dependency on an unmerged layer or a production autoload.
 

@@ -14,6 +14,8 @@ For an equipped encounter, start with [close quarters](clash.md). It connects a 
 
 Enable [spatial sound](audio.md) to hear the five weapon patterns, armor contacts and landings in either scene. The separate mobile setting enables [texture limits](wardrobe.md#optional-mobile-texture-profile), [distance-based idle timing](guard.md#distant-idle-poses) and [lighter distant shadows](guard.md#distant-shadows).
 
+For the [outdoor rehearsal](outdoor.md), load a disposable host session with the approved sector and its current paths. The stationary [return-fire exercise](outdoor.md#return-fire-with-the-session-weapon) gives the player normal hit confirmation and allows the actors to respond to real shots.
+
 ## Run from a source checkout
 
 Use Godot 4.6 stable and the project renderer. In a private shell set `MUTANT_LAB_SOURCE` to the absolute path of an external, self-contained GLB and `MUTANT_LAB_SHA256` to its expected digest. Use real absolute filesystem paths outside Git for source, temporary files and captures. The lab rejects linked paths and Godot virtual paths. Do not place values in project settings or versioned scripts.
@@ -45,6 +47,13 @@ For supported opaque, double-sided materials, the graphical lab opens with the o
 The preview follows the [glTF specular/glossiness factors](https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Archived/KHR_materials_pbrSpecularGlossiness/README.md) for UV0 with repeating, trilinear sampling. It reads color channels in linear light and keeps gloss alpha linear. It accounts for emissive strength and builds mip chains without flipping the base image. The shader approximates colored reflectance using luminance and the [Forward+ dielectric equation](https://github.com/godotengine/godot/blob/4.6-stable/servers/rendering/renderer_rd/shaders/scene_forward_lights_inc.glsl#L56). It cannot retain specular tint or reflectance above 0.16. It keeps both material sets resident for comparison. Profile memory separately before any runtime handoff.
 
 ## Checks
+
+After importing, run these two checks on the intended host checkout. Neither requires private inputs. The first loads every lab script and packed scene under the host's global class list. It flags script aliases that shadow host types, even when a playthrough skips the affected panel. The second exercises native panel layout and controls. Treat parse or compile errors in the log as failures even if the editor import succeeded.
+
+```sh
+godot --headless --path src -s res://tests/mutant_lab/compile_witness.gd
+godot --headless --fixed-fps 60 --path src -s res://tests/mutant_lab/panel_witness.gd
+```
 
 The optional Python comparison requires NumPy and SciPy. Keep the system temporary directory outside the repository.
 

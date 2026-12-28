@@ -114,7 +114,7 @@ func deploy(host: Session, path: String, pin: String, layers: Array, protected_r
 		return false
 	issue = ""
 	var plan := Take.read(path, pin)
-	if not Layout.valid(plan) or plan.routes != protected_routes:
+	if not Layout.valid(plan) or not Layout.same_routes(plan.routes, protected_routes):
 		return _fail("Expected the private post plan and current protected paths.")
 	if not layout.bind(host, plan, layers):
 		return _fail(layout.reason)

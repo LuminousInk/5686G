@@ -36,6 +36,19 @@ func run(host: Session, path: String, pin: String, parents: Array, paths: Array,
 	var start: Dictionary = host.saves.snapshot()
 	var on_fire: int = host.armory.fired.get_connections().size()
 	var on_hit: int = host.armory.struck.get_connections().size()
+	var points := [[[1, 3], [8, 9]]]
+	var decoded: Array = JSON.parse_string(JSON.stringify(points))
+	_test(Layout.same_routes(decoded, points), "integer and JSON routes")
+	for changed in [[[[8, 9], [1, 3]]], [[[1.000000001, 3], [8, 9]]],
+			[[[true, 3], [8, 9]]], [[[1, 3]]], [[null, [8, 9]]], [], [null]]:
+		_test(not Layout.same_routes(decoded, changed), "reject changed route")
+	for invalid in [[[]], [[[1, 2]]], [[[1, 2], [1, 2]]]]:
+		_test(not Layout.same_routes(invalid, invalid), "reject degenerate paths")
+	if not Layout.valid_routes(paths):
+		return _test(false, "host routes before witness")
+	var moved := paths.duplicate(true)
+	moved[0][0][0] += 0.125
+	_test(not team.deploy(host, path, pin, parents, moved), "moved path before spawn")
 	_test(not team.deploy(host, path, "0".repeat(64), parents, paths), "stale plan pin")
 	_test(not team.ready and host.targets == targets and host.enemies == records, "early rollback")
 	if not team.deploy(host, path, pin, parents, paths):
