@@ -222,11 +222,13 @@ func record() -> void:
 	resume = "resume" in args
 	DirAccess.make_dir_recursive_absolute(output)
 	var keys: Array = []
+	var slot := 2 if "rangers" in args else (1 if "cities" in args else 0)
+	var route: Dictionary = Flight.ITINERARIES[slot]
 	for key in args:
-		if Flight.SHOTS.has(key):
+		if route.has(key):
 			keys.append(key)
 	if not keys:
-		keys = Flight.SHOTS.keys()
+		keys = route.keys()
 	GameShell.greeted = true
 	root.content_scale_size = root.size
 	root.disable_3d = true

@@ -50,7 +50,9 @@ Press N to open the map. F or Show factions switches labels. Hover over
 a base to see its region. Looking it up will not unlock fast travel.
 Press F again for landmarks or N to close the map.
 
-Choose World Flythrough on the title screen. Space pauses the camera. Pick a
+Choose World Flythrough on the title screen. Press C for Cities, again for
+Rangers and once more for Terrain. Shift+C cycles in reverse. The private
+kit includes a route PNG for each tour. Space pauses the camera. Pick a
 stop with 1–8 or the left and right arrow keys. Click the progress bar to
 jump, drag the scene to look around and scroll to zoom. R resets the view.
 H hides the controls. Esc returns to the title. Your save stays unchanged.

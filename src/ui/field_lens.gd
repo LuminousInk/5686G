@@ -64,7 +64,7 @@ const ROWS := [
 	["stockyards",-33,-28.6,14,8,1.01], # 09
 	["wattz",99,-25,6,8,1.01], # 10
 	["capitol",-36,-47,9,8,1.01], # 11
-	["stockyards",-33,-28.6,14,8,1.8], # 12
+	["stockyards",-33,-28.6,16,23,5.1], # 12
 	["nukees",59,-61,-14,8,1.01], # 13
 	["wattz",99,-25,6,8,1.01], # 14
 	["nukees",59,-61,-14,8,1.01], # 15
@@ -92,7 +92,7 @@ const ROWS := [
 	["wattz",101,1,19,13,1.44], # 37
 	["nukees",25,-16,61,14,0.94], # 38
 	["wattz",117,-21,52,14,0.95], # 39
-	["fort_hood",74,-9,31,14,1.04], # 40
+	["fort_hood",74,-9,-28,42,1.145], # 40
 	["capitol",-19,-34.6,-26,13,1.05], # 41
 	["cota",84,-59,27,33,0.98], # 42
 	["paluxy",-11,10,33,10,1.05], # 43
@@ -124,8 +124,8 @@ const ROWS := [
 	["eden",23.5,-44.8,-18,15,1.19], # 69
 	["mission",61.2,-20,18,16,1.37], # 70
 	["paluxy",-10,24,15,25,1.06], # 71
-	["stockyards",-55,11,25,7,1.45], # 72
-	["stockyards",-55,11,-8,9,1.4], # 73
+	["stockyards",-55,11,31,13,4.3], # 72
+	["stockyards",-55,11,-9,17,4.33], # 73
 	["mart",30,6,-16,15,1.4], # 74
 	["mission",61.2,-20,14,13,1.44], # 75
 	["mission",61.2,-20,27,22,1.38], # 76
@@ -222,6 +222,9 @@ func frame(guide) -> bool:
 		target = item.global_position+Vector3.UP*.374
 		length = .77
 		lens = 37.
+	elif selected in [12,72,73]:
+		# Small objects clear the front rail when viewed from above and farther back.
+		lens = 16. if selected==12 else 18.
 	elif selected==24:
 		target.y += .09
 	elif selected==51:

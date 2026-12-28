@@ -1,6 +1,8 @@
 """Assemble the PNGs from flythrough.gd. Requires FFmpeg with libass and NumPy.
 
 python tools/terrain/film.py tour.mp4 /tmp/tour
+python tools/terrain/film.py streets.mp4 /tmp/downtown --cities
+python tools/terrain/film.py rangers.mp4 /tmp/holdings --rangers
 python tools/terrain/film.py close-ups.mp4 /tmp/reel --model-tour
 """
 import argparse
@@ -24,6 +26,26 @@ SETS = {
     'fault': ('Chalk Basin','Comanche Peak',None),
     'span': ('Chalk Basin','Paluxy Canyon',None),
     'metro': ('Glowing Metroplex','Dallas','dealey'),
+}
+STREETS = {
+    'mission': ('San Antone', 'Mission Road', 'river_walk'),
+    'goods': ('New Austin', 'Dry Goods', 'capitol'),
+    'lookout': ('New Austin', 'East Watch', 'capitol'),
+    'grain': ('Waco', 'Brazos Co-op', None),
+    'lift': ('Paluxy Canyon', 'Quarry Road', None),
+    'packing': ('Fort Worth', 'Packing Company', None),
+    'hotel': ('Dallas', 'Old Hotel', 'dealey'),
+    'dealey': ('Glowing Metroplex', 'Dealey Crater', 'dealey'),
+}
+RANGERS = {
+    'brushy': ('Ranger farms', 'Brushy Wells', None),
+    'elgin': ('Grain exchange', 'Elgin Switch', None),
+    'radio': ('Ranger dispatch', 'Congress Radio', 'capitol'),
+    'tower': ('Supply post', 'UT Tower', 'capitol'),
+    'pike': ('Texas Capitol', 'Ranger Headquarters', 'capitol'),
+    'terraces': ('Ranger farms', 'Bee Cave Terraces', None),
+    'clinic': ('Caravan clinic', 'Buda Crossing', None),
+    'maize': ('Ranger farms', 'Creedmoor Fields', None),
 }
 TITLES = """[Script Info]
 ScriptType: v4.00+
@@ -98,7 +120,7 @@ def build(args,work):
     if args.model_tour:
         views,numbers = collection()
     else:
-        views = SETS
+        views = STREETS if args.cities else RANGERS if args.rangers else SETS
     frames,captions,cuts = 0,TITLES,[]
     chapters = [";FFMETADATA1"]
     for i,key in enumerate(args.shots or views,1):
@@ -126,7 +148,8 @@ def build(args,work):
     if not args.clean:
         fonts = ROOT/'src/addons/phantom_camera/fonts'
         video_filter = f'ass=labels.ass:fontsdir={fonts},'+video_filter
-    title = 'Model tour' if args.model_tour else 'Texas corridor'
+    title = ('Model tour' if args.model_tour else 'City streets' if args.cities else
+             'Ranger territory' if args.rangers else 'Texas corridor')
     subprocess.run([
         'ffmpeg','-nostdin','-y','-v','error','-framerate',str(FPS),'-i','%04d.png',
         '-i','location.wav','-f','ffmetadata','-i','places.txt',
@@ -141,7 +164,10 @@ if __name__=='__main__':
     parser.add_argument('output',type=Path)
     parser.add_argument('folders',type=Path,nargs='+')
     parser.add_argument('--clean',action='store_true',help='Omit location captions')
-    parser.add_argument('--model-tour',action='store_true',help='Use the local model close-ups')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--cities',action='store_true',help='Use the cities itinerary')
+    mode.add_argument('--rangers',action='store_true',help='Use Ranger territory')
+    mode.add_argument('--model-tour',action='store_true',help='Use the local model close-ups')
     parser.add_argument('--shots',nargs='+',help='Order the chosen locations by shot ID')
     with TemporaryDirectory() as tmp:
         build(parser.parse_args(),Path(tmp))

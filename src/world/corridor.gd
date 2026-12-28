@@ -123,11 +123,14 @@ func sky_outside(outside: bool,far_field := true) -> void:
 		return
 	daylight = sky if outside else null
 	sky.environment = zone.lighting.env.duplicate() if outside else zone.lighting.env
-	zone.lighting.sun.directional_shadow_max_distance = 380 if outside else 64
+	# Keep the panorama sun the same size. Over a long outdoor shadow
+	# cascade, use filtered shadows to keep thin poles and fences readable.
+	zone.lighting.sun.light_angular_distance = .025 if outside else .55
+	zone.lighting.sun.directional_shadow_max_distance = 290 if outside else 64
 	zone.lighting.sun.light_color = Color("ffe2bf" if outside else "ffcf8c")
 	zone.lighting.sun.light_energy = 3.98 if outside else 7.
-	zone.lighting.sun.shadow_bias = .062 if outside else .1
-	zone.lighting.sun.shadow_normal_bias = 1.82 if outside else 2.
+	zone.lighting.sun.shadow_bias = .045 if outside else .1
+	zone.lighting.sun.shadow_normal_bias = .92 if outside else 2.
 	zone.lighting.sun.light_volumetric_fog_energy = .41 if outside else 1.4
 	zone.garden.apply_environment(sky.environment)
 	if outside:

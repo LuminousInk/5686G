@@ -15,6 +15,8 @@ var camera := Flight.new()
 var flight := Survey.new()
 var phase := Phase.COVER
 var keys := Flight.SHOTS.keys()
+var itinerary := 0
+var switcher: Button
 var index := 0
 var start_view := -1
 var start_motion := false
@@ -45,6 +47,7 @@ func _ready() -> void:
 	button("←",jump.bind(-1),"Previous view  [Left]")
 	toggle = button("Pause",pause_tour,"Pause or resume  [Space]")
 	button("→",jump.bind(1),"Next view  [Right]")
+	switcher = button("Cities   C",cycle,"Change tour  [C]  ·  Terrain, cities, Rangers")
 	button("Exit",leave,"Back to title  [Esc]")
 	resized.connect(arrange)
 	arrange()
@@ -72,12 +75,13 @@ func arrange() -> void:
 	unit = clampf(minf(size.x/1280.,size.y/720.),.59,2.4)
 	var width := 0.
 	for item: Button in buttons.get_children():
-		var w := (114. if item==toggle else (89. if item.text=="Exit" else 59.))*unit
+		var w := 114. if item==toggle else (89. if item.text=="Exit" else 59.)
+		w = (137. if item==switcher else w)*unit
 		item.add_theme_font_size_override("font_size",roundi(18*unit))
 		item.custom_minimum_size = Vector2(w,46*unit)
 		width += w
 	buttons.add_theme_constant_override("separation",roundi(8*unit))
-	buttons.size = Vector2(width+24*unit,48*unit)
+	buttons.size = Vector2(width+32*unit,48*unit)
 	buttons.position = size-Vector2(buttons.size.x+39*unit,86*unit)
 	queue_redraw()
 
@@ -100,6 +104,16 @@ func cover() -> void:
 	curtain = 1.
 	buttons.hide()
 	queue_redraw()
+
+
+func cycle(direction := 1) -> void:
+	if phase not in [Phase.PLAY,Phase.FINISH] or flight.active or flight.atlas.visible:
+		return
+	itinerary = posmod(itinerary+direction,Flight.ITINERARIES.size())
+	keys = Flight.ITINERARIES[itinerary].keys()
+	switcher.text = Flight.TITLES[(itinerary+1)%Flight.TITLES.size()]+"   C"
+	stopped = false
+	load_view(0)
 
 
 func jump(step: int) -> void:
@@ -150,6 +164,7 @@ func _input(event: InputEvent) -> void:
 			KEY_LEFT: jump(-1)
 			KEY_RIGHT: jump(1)
 			KEY_SPACE: pause_tour()
+			KEY_C: cycle(-1 if event.shift_pressed else 1)
 			KEY_H:
 				overlay_hidden = not overlay_hidden
 				buttons.visible = not flight.active and not overlay_hidden and phase in [Phase.PLAY,Phase.FINISH]
@@ -287,14 +302,14 @@ func locator() -> void:
 		text_at(Vector2(-185,-45),"Esc   Exit",18,CREAM,size)
 		return
 	for i in keys.size():
-		var p: Array = Flight.SHOTS[keys[i]][3]
+		var p: Array = Flight.ITINERARIES[itinerary][keys[i]][3]
 		var uv := (Vector2(p[0],p[2])+Vector2(3460,6830))/Vector2(5000,14589)
 		var at := mid+((uv-Vector2.ONE*.5)*span).rotated(PI*.5)
 		draw_circle(at,8.*unit,INK)
 		draw_circle(at,5.*unit,GOLD if i==index else MUTED)
 		if i==index:
 			draw_arc(at,17*unit,0,TAU,48,GOLD,3.*unit,true)
-	text_at(Vector2(57,77),"TEXAS    /    %02d OF %02d"%[index+1,keys.size()],20,GOLD)
+	text_at(Vector2(57,77),"%s    /    %02d OF %02d"%[Flight.TITLES[itinerary].to_upper(),index+1,keys.size()],20,GOLD)
 	text_at(Vector2(55,128),camera.shot[0],39,CREAM)
 	text_at(Vector2(57,-45),"Loading terrain    /    "+camera.region,18,MUTED,Vector2.DOWN*size.y)
 	text_at(Vector2(-185,-45),"Esc   Exit",18,CREAM,size)
@@ -324,7 +339,7 @@ func _draw() -> void:
 		draw_line(start,start+width,Color("776348"),3.*unit)
 		if i<=index:
 			draw_line(start,start+width*(t if i==index else 1.),GOLD,3.*unit)
-	var hint := "Drag to look    Scroll to zoom    1–8 scenes    F free flight    N map    R reset    H hide"
+	var hint := "Drag to look    Scroll to zoom    1–8 scenes    C tour    F free flight    N map    R reset    H hide"
 	if Survey.has_sights():
 		hint += "    G models    V play    B list"
 	text_at(Vector2(38,43),hint,16,CREAM)

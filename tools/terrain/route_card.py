@@ -10,10 +10,14 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 from base64 import b64encode
 
-from film import ROOT, SETS, FPS
+from film import ROOT, SETS, STREETS, RANGERS, FPS
 
 # Pick one frame from each sequence so the route guide shows the landmark.
 HERO = dict(road=0, ridge=65, river=43, scorch=28, capitol=65, fault=43, span=16, metro=33)
+HERO.update(dict(mission=38, goods=31, lookout=27, grain=32, lift=36, packing=37, hotel=31, dealey=41,
+                 brushy=26, elgin=32, radio=37, tower=30, pike=41, terraces=39, clinic=37, maize=44))
+LEADERS = dict(goods=(-38,-39),lookout=(47,20),packing=(-25,44),hotel=(-58,-23),
+               dealey=(29,48),radio=(-42,-42),tower=(-31,39),pike=(60,-17))
 PLACES = [
     ('San Antonio', 'San Antone', 13, -15), ('Austin', 'New Austin', 28, -26),
     ('Brazos Boneyard', 'Brazos Boneyard', 12, -17), ('Waco','Waco',12,25),
@@ -47,24 +51,37 @@ i{width:46px;margin-right:14px;border-top:4px solid}
 """
 
 
-def project(x,z):
-    return (7759-z)*2004/14589,(x+3460)*687/5000
-
-
 def inline(file,mime='image/png'):
     return 'data:'+mime+';base64,'+b64encode(file.read_bytes()).decode()
 
 
-def sheet(survey,folders):
+def sheet(survey,folders,route="SHOTS"):
+    # Use a larger-scale crop for the Austin supply lines. Project the
+    # hillshade, camera pins, named places and vector roads together.
+    focus = route == 'RANGERS'
+    view = (-955.,5150.,3535.,1080) if focus else (-3460.,7759.,14589.,687)
+    x0,z1,span,height = view
+    ratio = 2004 / span
+
+    def project(x,z):
+        return (z1-z)*ratio,(x-x0)*ratio
+
+    tours = {
+        'SHOTS': (SETS,'Texas corridor','San Antone to Dallas','14.6 km corridor'),
+        'STREETS': (STREETS,'City streets','San Antone to Dallas','8 neighbourhoods'),
+        'RANGERS': (RANGERS,'Ranger territory','New Austin and the supply roads','8 stops')
+    }
+    shots_in_order,heading,subtitle,coverage = tours[route]
     atlas = json.loads((survey/'roads.json').read_text())
     gd = (ROOT/'src/world/flight_path.gd').read_text()
-    shots = ast.literal_eval(gd.split('const SHOTS := ')[1].split('const REGIONS')[0])
+    shots = ast.literal_eval(gd.split('const '+route+' := ')[1].split('\n}')[0]+'\n}')
     font = inline(ROOT/'src/addons/phantom_camera/fonts/Nunito-Black.ttf','font/ttf')
     markup = STYLE.replace('__FONT__',font)
     captions = []
     scale = []
     map_image = inline(ROOT/'src/world/corridor_relief.png')
-    layers = [f'<image href="{map_image}" width="687" height="2004" preserveAspectRatio="none" transform="translate(2004 0) rotate(90)"/>']
+    right,top = project(-3460,-6830)
+    layers = [f'<image href="{map_image}" width="{5000*ratio}" height="{14589*ratio}" preserveAspectRatio="none" transform="translate({right} {top}) rotate(90)"/>']
     for code,color,name in [('i35','#ffb745','I-35'),('branches','#74ddd1','Spurs'),('rail','#ffae92','Rail')]:
         scale.append(f'<span><i style="color:{color}"></i>{name}</span>')
         for lane,points in atlas['roads'].items():
@@ -78,19 +95,21 @@ def sheet(survey,folders):
     entries = json.loads((ROOT/'src/world/texas.json').read_text())['places']
     places = {row[0]:(row[2]-960,7360-row[3]) for row in entries}
     places['Brazos Boneyard'] = (0,0)
-    for key,title,dx,dy in PLACES:
+    places["East Watch"] = (244,3347)
+    towns = [("East Watch","East Watch",12,27)] if focus else PLACES
+    for key,title,dx,dy in towns:
         x,z = places[key]
         a,b = project(x,z)
         anchor = 'end' if dx<0 else 'start'
         layers.append(f'<circle cx="{a}" cy="{b}" r="6" fill="#ffefd1" stroke="#111c1d" stroke-width="2"/>')
         layers.append(f'<text x="{a+dx}" y="{b+dy}" text-anchor="{anchor}">{title}</text>')
     frames = 0
-    for i,key in enumerate(SETS,1):
+    for i,key in enumerate(shots_in_order,1):
         title,count,_,start,control,end,*_ = shots[key]
         x,z = [(start[c]+2*control[c]+end[c])/4 for c in (0,2)]
         a,b = project(x,z)
-        if a>1984 or b>667:
-            offset = (-38,-18) if a>1984 else (31,-35)
+        if key in LEADERS or a>1984 or b>height-20:
+            offset = LEADERS.get(key,(-38,-18) if a>1984 else (31,-35))
             u,v = a+offset[0],b+offset[1]
             layers.append(f'<path d="M{a} {b}L{u} {v}" stroke="#ffce78" stroke-width="3"/>')
             layers.append(f'<circle cx="{a}" cy="{b}" r="4.5" fill="#ffce78"/>')
@@ -109,20 +128,20 @@ def sheet(survey,folders):
     <path d="M-22 -8L29 0L-22 8L-5 0Z" fill="#ffbf5b" style="fill:#ffcd77" transform="rotate(-23)"/>
     <text y="-16" x="-12" text-anchor="middle" style="font-size:16px">N</text></g>""")
     return f"""<!doctype html><meta charset="utf-8"><style>{markup}</style><main>
-    <header><div><b>LONE STAR &nbsp; / &nbsp; WORLD FLYTHROUGH</b><h1>Texas corridor</h1></div>
-    <aside>San Antone to Dallas<br>14.6 km corridor &nbsp; · &nbsp; {frames/FPS:.0f} seconds</aside></header>
+    <header><div><b>LONE STAR &nbsp; / &nbsp; WORLD FLYTHROUGH</b><h1>{heading}</h1></div>
+    <aside>{subtitle}<br>{coverage} &nbsp; · &nbsp; {frames/FPS:.0f} seconds</aside></header>
     <section>{''.join(captions[:4])}</section>
-    <svg width="2004" height="687" viewBox="0 0 2004 687">{''.join(layers)}</svg>
+    <svg width="2004" height="{height}" viewBox="0 0 2004 {height}">{''.join(layers)}</svg>
     <section>{''.join(captions[4:])}</section>
     <footer>{''.join(scale)}<span>Camera locations &nbsp; 01–08</span>
-    <span><i style="width:137px;color:#efe6cc"></i>1 km</span><span>20 m contours</span></footer></main>"""
+    <span><i style="width:{ratio*(250 if focus else 1000)}px;color:#efe6cc"></i>{"250 m" if focus else "1 km"}</span><span>20 m contours</span></footer></main>"""
 
 
 def main(args):
     with sync_playwright() as engine:
         browser = engine.chromium.launch(executable_path=args.browser)
         page = browser.new_page(viewport={'width':2100,'height':1200})
-        page.set_content(sheet(args.survey,args.folders),timeout=90000)
+        page.set_content(sheet(args.survey,args.folders,args.tour),timeout=90000)
         page.wait_for_function('() => document.fonts.status==="loaded" && Array.from(document.images).every(el=>el.complete && el.naturalWidth>0)')
         page.screenshot(path=str(args.output),full_page=True,timeout=60000)
         browser.close()
@@ -133,5 +152,9 @@ if __name__=='__main__':
     p.add_argument('survey',type=Path)
     p.add_argument('output',type=Path)
     p.add_argument('folders',nargs='+',type=Path)
+    route = p.add_mutually_exclusive_group()
+    p.set_defaults(tour='SHOTS')
+    route.add_argument('--cities',dest='tour',action='store_const',const='STREETS')
+    route.add_argument('--rangers',dest='tour',action='store_const',const='RANGERS')
     p.add_argument('--browser',help='Path to the Chromium executable')
     main(p.parse_args())
