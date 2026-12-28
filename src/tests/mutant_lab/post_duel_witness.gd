@@ -95,6 +95,18 @@ func _fire_player(i: int, level: int) -> bool:
 	return _test(delivered == hits_before + 1, "one receipt per shot")
 
 
+func _incoming(i: int) -> bool:
+	var count := hits
+	if not _test(team.order(i), "start hostile tell"):
+		return false
+	for tick in 150:
+		if not await _wait_ticks(1):
+			return false
+		if hits > count:
+			return true
+	return _test(false, "hostile tell timed out")
+
+
 func _one(i: int) -> bool:
 	if not await _spawn(i):
 		return false
@@ -105,13 +117,8 @@ func _one(i: int) -> bool:
 	var gun := team.guns[i]
 	var body := team.bodies[i]
 	var start := team.ticks
-	if not _test(team.order(i), "start hostile tell"):
+	if not await _incoming(i):
 		return false
-	for tick in 150:
-		if not await _wait_ticks(1):
-			return false
-		if hits > count:
-			break
 	_test(hits == count + 1 and before - host.hp == gun.damage, "one incoming round")
 	for j in 5:
 		if not await _reload_player() or not await _fire_player(i, j):

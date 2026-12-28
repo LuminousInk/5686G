@@ -44,23 +44,28 @@ func coast(course: Stride, route: Lane, elapsed: int, end: int, stops: Bank = nu
 				frames = segment.entry - elapsed + segment.duration()
 
 
+func offset() -> float:
+	var at := walking + mini(since, frames)
+	if segment and at >= segment.entry:
+		return segment.forward[(at - segment.entry) * Bank.STEP]
+	return stride.offset(minf(at / float(Fire.HZ), stride.motion.animation.length))
+
+
 func _walk(clock: float, distance: float) -> bool:
 	var body := track.gear.wearer.body
 	var at := walking + since
+	var travel := offset()
+	if not is_finite(travel):
+		return false
+	body.global_position = lane.start + lane.axis * travel
 	if segment and at >= segment.entry:
 		var local := at - segment.entry
-		var travel := segment.forward[local * Bank.STEP]
-		body.global_position = lane.start + lane.axis * travel
 		# If the hit arrived exactly at the boundary, the incoming stride
 		# already supplied its first pose. Activate the indexed bank now.
 		if local == 1 and walking == segment.entry:
 			bank.motion.begin()
 		return bank.sample(segment, local, clock, distance)
 	var time := minf(at / float(Fire.HZ), stride.motion.animation.length)
-	var offset := stride.offset(time)
-	if not is_finite(offset):
-		return false
-	body.global_position = lane.start + lane.axis * offset
 	return stride.sample(time, clock, distance)
 
 

@@ -97,12 +97,17 @@ func _audible(event: Mix.Call) -> bool:
 	return game.hp > 0 and guns[event.actor].state == event.state
 
 
+func _origin(i: int) -> Vector3:
+	return layout.roots[i]
+
+
 func _planted(i: int) -> bool:
 	var body := bodies[i]
 	if not is_instance_valid(body) or not body.is_inside_tree() or body.is_queued_for_deletion():
 		return false
 	var gear := guns[i].gear
-	if not gear.intact() or body.global_position.distance_to(layout.roots[i]) > Layout.TOLERANCE:
+	var expected := _origin(i)
+	if not gear.intact() or not expected.is_finite() or body.global_position.distance_to(expected) > Layout.TOLERANCE:
 		return false
 	var visual := gear.wearer.visual
 	if visual.global_basis.z.normalized().dot(layout.axes[i]) < 0.99999:

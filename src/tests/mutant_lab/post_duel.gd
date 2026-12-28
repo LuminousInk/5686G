@@ -62,6 +62,10 @@ func _finish(i: int, _eye: Camera3D) -> bool:
 	return true
 
 
+func _live(i: int, eye: Camera3D) -> bool:
+	return super._perform(i, eye)
+
+
 func _perform(i: int, eye: Camera3D) -> bool:
 	if not roster.intact(i):
 		return false
@@ -69,7 +73,7 @@ func _perform(i: int, eye: Camera3D) -> bool:
 	if row.hit:
 		if row.lethal:
 			_stop(i)
-		elif not super.respond(i, row.hit > 1):
+		elif not respond(i, row.hit > 1):
 			return false
 		row.hit = 0
 		received.emit(i, int(row.body.get_meta("hp")), row.lethal, ticks)
@@ -77,7 +81,7 @@ func _perform(i: int, eye: Camera3D) -> bool:
 			return false
 	if row.stopped:
 		return _finish(i, eye)
-	return super._perform(i, eye)
+	return _live(i, eye)
 
 
 func close() -> void:

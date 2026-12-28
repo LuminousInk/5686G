@@ -76,6 +76,10 @@ func _one(i: int) -> bool:
 	audible = 0
 	if not await super._one(i):
 		return false
+	return await _landing_case(i)
+
+
+func _landing_case(i: int) -> bool:
 	var entry := posts.entries[i]
 	if not _test(entry and not entry.settled and entry.tick > 0, "interrupted and falling"):
 		return false
