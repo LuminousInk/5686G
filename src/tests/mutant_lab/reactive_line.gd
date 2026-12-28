@@ -84,6 +84,10 @@ func _can_trace() -> bool:
 	return mode in [&"ready", &"arrived"]
 
 
+func accepts_pointer() -> bool:
+	return mode in [&"ready", &"arrived"]
+
+
 # Preserve the project's capsule as the selection gate. In surface mode a
 # gap is a miss. A nearer world hit still wins even inside the capsule.
 func trace(origin: Vector3, end: Vector3) -> Dictionary:

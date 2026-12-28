@@ -74,10 +74,8 @@ def torso(target, stance_pose, style, drive, head=None):
     return pose
 
 
-def solve(profile, style, hold, donor):
+def equipped_pose(profile, style, base, pelvis, drive, legs):
     target = profile.target
-    base = stance(profile, style, hold)
-    pelvis, drive, legs, forward = plan(style, donor, target)
     pose = torso(target, base, style, drive)
     target.shift_hips(pose, pelvis)
     for side, offset in legs.items():
@@ -86,6 +84,14 @@ def solve(profile, style, hold, donor):
         pitch = Rotation.from_rotvec(offset[:, 3, None] * np.array([[1., 0., 0.]]), degrees=True)
         target.place_leg(pose, side, ankle=ankle, rotation=pitch * orientation(form))
     target.distribute_roll(pose, {k: v for k, v in profile.twist.items() if k[2:] in ("thigh", "calf")})
+    return pose
+
+
+def solve(profile, style, hold, donor):
+    target = profile.target
+    base = stance(profile, style, hold)
+    pelvis, drive, legs, forward = plan(style, donor, target)
+    pose = equipped_pose(profile, style, base, pelvis, drive, legs)
     # Compare whole transforms, including helper bones without named roles.
     edge = {k: values[[0, -1]] for k, values in pose.items()}
     require(np.allclose(target.model.globals(edge), target.model.globals(base), atol=1e-6, rtol=0),

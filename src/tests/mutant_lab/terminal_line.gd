@@ -5,7 +5,9 @@ extends "res://tests/mutant_lab/health_line.gd"
 const FallSet = preload("res://tests/mutant_lab/fall_set.gd")
 const Entry = preload("res://tests/mutant_lab/fall_entry.gd")
 const Area = preload("res://tests/mutant_lab/landing_area.gd")
+const Brakes = preload("res://tests/mutant_lab/brake_set.gd")
 var falls := FallSet.new()
+var stops := Brakes.new()
 var entries: Array[Entry] = []
 var contact_amount := 0
 var contact_delay := 0
@@ -25,11 +27,18 @@ func open(parent: Node3D, path: String, pin: String) -> bool:
 		issue = "The landing tracks do not match the verified equipment."
 		close()
 		return false
+	if plan.has("stops") and not stops.mount(course, walks, runs, plan.stops):
+		issue = "Check both stop sets against the running and walking tracks."
+		close()
+		return false
 	var profile: Dictionary = game.data("items/weapons").weapons[0]
 	contact_amount = int(profile.game_damage)
 	contact_delay = int(profile.cooldown_ticks)
 	for i in 4:
 		course.envelope[i] = maxf(course.envelope[i], falls.bounds[i])
+	if stops.ready:
+		course.envelope[2] += Brakes.Bank.MARGIN
+		course.envelope[3] += Brakes.Bank.MARGIN
 	var travel := maxf(walks[0].forward[-1], runs[0].forward[-1])
 	if contact_amount < 1 or contact_delay < 1 or not Lane.separate(course, guns.size(), travel) or not reset():
 		issue = "Check the landing area and spacing for the entire cast."
@@ -39,6 +48,10 @@ func open(parent: Node3D, path: String, pin: String) -> bool:
 
 
 func reset() -> bool:
+	if stops.ready:
+		for i in shooters.size():
+			if not stops.intact(i):
+				return false
 	for track in falls.tracks:
 		if not track.restore(0.0, LANE):
 			return false
@@ -48,10 +61,14 @@ func reset() -> bool:
 	return super.reset()
 
 
+func accepts_pointer() -> bool:
+	return super.accepts_pointer() or (stops.ready and _can_trace())
+
+
 func point(origin: Vector3, end: Vector3, strong: bool) -> bool:
 	# The tap is a test contact. Apply one existing damage amount at the
 	# corresponding cadence without equipping a player weapon or spending ammo.
-	if clock < next_contact or mode not in [&"ready", &"arrived"]:
+	if clock < next_contact or not accepts_pointer():
 		return false
 	if not receive_ray(origin, end, contact_amount, strong):
 		return false
@@ -62,7 +79,16 @@ func point(origin: Vector3, end: Vector3, strong: bool) -> bool:
 func _reserve(i: int, turn := 0.0, distance := 0.0) -> Area:
 	var area := Area.new()
 	var facing := guns[i].gear.wearer.visual.global_basis.z.normalized().rotated(Vector3.UP, turn)
-	if not area.prepare(shooters[i], facing, distance, course.envelope):
+	var bounds: Array = course.envelope
+	var entry := entries[i]
+	if entry and entry.stride and entry.since < entry.frames:
+		# The braking target can rock back onto the trailing foot. Retain the
+		# entire original lane until both feet are planted.
+		var travelled := (shooters[i].global_position - entry.lane.start).dot(entry.lane.axis)
+		bounds = bounds.duplicate()
+		bounds[2] += maxf(0.0, travelled)
+		distance = maxf(distance, entry.lane.length - travelled)
+	if not area.prepare(shooters[i], facing, distance, bounds):
 		return null
 	return area
 
@@ -108,7 +134,11 @@ func _stop(i: int) -> void:
 	var entry := Entry.new()
 	entry.start(falls.tracks[i], guns[i])
 	if _moving() and _chosen(i):
-		entry.coast(walks[i] if mode == &"patrol" else runs[i], lanes[i], elapsed - _delay(i), duration)
+		var walking := mode == &"patrol"
+		var bank: Brakes.Bank
+		if stops.ready:
+			bank = stops.patrol[i] if walking else stops.rush[i]
+		entry.coast(walks[i] if walking else runs[i], lanes[i], elapsed - _delay(i), duration, bank)
 	entries[i] = entry
 	super._stop(i)
 
@@ -149,10 +179,7 @@ func _advance(i: int) -> bool:
 		return false
 	if entry.settled:
 		return true
-	var remaining := 0.0
-	if entry.stride and entry.since < entry.frames:
-		remaining = maxf(0.0, entry.lane.length - entry.lane.start.distance_to(shooters[i].global_position))
-	var area := _reserve(i, 0.0, remaining)
+	var area := _reserve(i)
 	if not area:
 		return false
 	var inspect := entry.since == 0 or entry.waiting
@@ -170,12 +197,13 @@ func step(axis := 0.0) -> bool:
 	if not active or entries.size() != shooters.size():
 		return false
 	for i in entries.size():
-		if not falls.tracks[i].intact():
+		if not falls.tracks[i].intact() or not stops.intact(i):
 			return _lost(i)
 	return super.step(axis)
 
 
 func close() -> void:
 	entries.clear()
+	stops.close()
 	falls.close()
 	super.close()

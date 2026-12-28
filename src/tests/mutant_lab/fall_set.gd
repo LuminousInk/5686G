@@ -5,13 +5,16 @@ const Fall = preload("res://tests/mutant_lab/fall_player.gd")
 const Take = preload("res://tests/mutant_lab/take_player.gd")
 const Held = preload("res://tests/mutant_lab/held.gd")
 const Source = preload("res://tests/mutant_lab/lineup_source.gd")
+const Brakes = preload("res://tests/mutant_lab/brake_set.gd")
 const FORMAT := "mutant-lab-falls-1"
 var tracks: Array[Fall] = []
 var bounds: Array = []
 
 
 static func valid(data: Dictionary) -> bool:
-	if data.size() != 4 or not data.get("format") is String or data.format != FORMAT:
+	if data.size() != 4 + int(data.has("stops")) or not data.get("format") is String or data.format != FORMAT:
+		return false
+	if data.has("stops") and not Brakes.valid(data.stops):
 		return false
 	if not Source._reference(data.get("reaction")) or not Take._vector(data.get("bounds"), 4):
 		return false

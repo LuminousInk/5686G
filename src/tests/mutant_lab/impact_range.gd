@@ -44,7 +44,7 @@ func act(command: String) -> void:
 func _point(at: Vector2, strong: bool) -> bool:
 	if not available or paused or not panel.visible or not panel.hit(at).is_empty():
 		return false
-	if drill.game.hp <= 0 or drill.mode not in [&"ready", &"arrived"] or requests.size() >= 8:
+	if drill.game.hp <= 0 or not drill.accepts_pointer() or requests.size() >= 8:
 		return false
 	var camera := get_viewport().get_camera_3d()
 	if not camera or not at.is_finite() or not get_viewport().get_visible_rect().has_point(at):
