@@ -233,6 +233,7 @@ void main(){
     vec3 track=mix(gravel*vec3(.931,.817,.714),loose*vec3(1.06,.882,.69),press*.69);
     track*=.64+.22*b.r+.38*c.b;
     track*=1.-groove*(.213+.13*press+.11*block*(1.-smoothstep(9.,34.,r)));
+    if(p.y< -6100.)track*=vec3(.69,.732,.717);
     soil=mix(soil,track,.89*coverage);
   }
   float bump=dot(soil,vec3(.45,.36,.19));

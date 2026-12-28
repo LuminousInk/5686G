@@ -17,3 +17,5 @@ static func register(catalog,site: Dictionary) -> void:
 			catalog.register("air_recovery",at,0.,preload("res://world/population/connally.gd").staff,422.)
 		"waco_bridge":
 			catalog.register("vehicle_inspection",at,0.,preload("res://world/population/bridge_detail.gd").staff,383.)
+		"dealey":
+			catalog.register("casting_yard",at,0.,preload("res://world/population/iron_gate.gd").staff,466.)

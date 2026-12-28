@@ -71,7 +71,7 @@ func surface(mesh: Mesh,i: int,mat: Material,subject: String) -> int:
 		shader = mat.shader.resource_path.get_file()
 		if shader=="granite.gdshader":
 			image = texture(mat.get_shader_parameter("sandstone"))
-		if shader in ["pavement.gdshader","ruts.gdshader","scrub.gdshader","contact.gdshader"]:
+		if shader in ["pavement.gdshader","ruts.gdshader","scrub.gdshader","contact.gdshader","plume.gdshader"]:
 			return -1
 	var src := mesh.surface_get_arrays(i)
 	if src.is_empty() or src[Mesh.ARRAY_VERTEX]==null or not src[Mesh.ARRAY_VERTEX] is PackedVector3Array:

@@ -34,6 +34,7 @@ const STRIPS := """
 			stained *= 1.-.283*smoothstep(.47,.724,.47*lag+.38*fleck+.201*grit.g);
 			float tyre = rut*(.168+.227*press+.179*tread*land*(1.-smoothstep(7.,29.,dist_m)));
 			stained *= 1.-tyre+.161*berm*press;
+			if(pos.y < -6100.) stained *= vec3(.47,.526,.494);
 			ALBEDO = mix(ALBEDO,stained,edge*(.744+.224*press));
 			normal_rough.xz = mix(normal_rough.xz,mix(rough_n.xy,gravel_n.xy,loose)*1.167,edge*.928);
 			ROUGHNESS = mix(ROUGHNESS,clamp(.867+.19*grit_h-.37*tyre,.53,.996),edge);

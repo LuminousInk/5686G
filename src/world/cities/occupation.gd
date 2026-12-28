@@ -143,3 +143,5 @@ func industrial(kind: String, s: Vector3) -> void:
 		for x in [-2,2]:
 			part(x,s.y,0,1.9,14,1.9,OIL,"drum")
 			part(x,s.y+6,0,2.,.45,2.,"ff7925","lamp")
+	if kind in ["crucible","iron_rampart","fev_furnace","calix_core"]:
+		preload("res://world/cities/blast_furnace.gd").new().dress(k,kind,s)

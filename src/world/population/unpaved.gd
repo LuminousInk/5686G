@@ -26,7 +26,7 @@ func gather(s,x: float,z: float,r: float,count: int) -> void:
 		var scale := Vector3(w,w*rng.randf_range(.22,.72),w*rng.randf_range(.39,1.61))
 		var basis := Basis(Vector3.UP,theta)*Basis(Vector3.RIGHT,rng.randf_range(-.22,.22))
 		gravel.add(Transform3D(basis.scaled_local(scale),p),Color("c9bca6")*rng.randf_range(.76,1.18))
-		if i%8!=3:
+		if i%8!=3 or s.datum.z < -6050.:
 			continue
 		for j in rng.randi_range(4,9):
 			var center := p+Vector3(rng.randfn(0,.27),-.014,rng.randfn(0,.251))

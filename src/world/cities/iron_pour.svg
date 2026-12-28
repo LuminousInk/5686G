@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="1024" viewBox="0 0 512 1024">
+ <defs>
+  <linearGradient id="iron" x2="0" y2="1"><stop stop-color="#370e0c"/><stop offset=".29" stop-color="#973621"/><stop offset=".67" stop-color="#6d2419"/><stop offset=".95" stop-color="#231711"/></linearGradient>
+  <linearGradient id="cinder" x2="0" y2="1"><stop stop-color="#fff4c6"/><stop offset=".46" stop-color="#e8be86"/><stop offset="1" stop-color="#f36c22"/></linearGradient>
+  <linearGradient id="wear" x2=".039" y2=".002" spreadMethod="reflect"><stop stop-color="#1d180b" stop-opacity=".42"/><stop offset=".7" stop-color="#f28d46" stop-opacity=".18"/><stop offset="1" stop-color="#302116" stop-opacity=".06"/></linearGradient>
+  <path id="chain" d="M30 0V1024M79 0V1024" stroke="#291210" stroke-width="25"/>
+  <pattern id="scab" width="78" height="100" patternUnits="userSpaceOnUse">
+   <path d="M4 7H36L17 11L43 7L18 16ZM57 89L32 101L61 88L66 74Z" fill="#0a0402" opacity=".36"/>
+   <path d="M47 40L6 59L31 48Z" fill="#e4cf91" opacity=".57"/>
+  </pattern>
+ </defs>
+ <rect width="512" height="1024" fill="url(#iron)"/>
+ <use xlink:href="#chain"/><use xlink:href="#chain" transform="translate(403)"/>
+ <path d="M0 111L256 194L512 111V308L256 501L0 308Z" fill="#191718"/>
+ <path d="M5 0H507L256 159Z" fill="#201919"/>
+ <path d="M51 76L256 162L462 76L256 31Z" fill="#c87637"/>
+ <g stroke="#201510" stroke-width="8" stroke-linejoin="round" fill="url(#cinder)">
+  <path d="M97 230L235 276L230 338L88 297L45 216ZM415 230L277 276L282 338L424 297L467 216Z"/>
+  <path d="M169 171L235 189L257 222L288 166L332 142L334 235L276 311L246 463L221 288L173 254Z"/>
+  <path d="M76 373H208L238 420L285 367H425L397 420L341 450L328 501L390 558L247 531L102 558L164 487L159 441L118 433Z"/>
+ </g>
+ <path d="M139 590L256 638L397 590L306 655L256 887L226 757L221 657Z" fill="#181313"/>
+ <path d="M175 561L256 586L341 561L256 638Z" fill="#e1bd72"/>
+ <rect width="512" height="1024" fill="url(#scab)"/>
+ <rect width="512" height="1024" fill="url(#wear)"/>
+</svg>

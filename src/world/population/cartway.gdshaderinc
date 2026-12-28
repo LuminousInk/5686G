@@ -41,5 +41,14 @@ vec3 freight_access(vec2 point){
 		road = freight_path(p,vec2(-15.34,103.71),vec2(-16.03,84.82),14.2,4.13,road);
 		road = freight_path(p,vec2(-16.03,84.82),vec2(-20.71,78.38),33.1,4.17,road);
 	}
+	p = point-vec2(-993.,-6619.);
+	if(max(abs(p.x-47.),abs(p.y-24.))<65.){
+		road = freight_path(p,vec2(26.95,48.1),vec2(45.31,44.72),0.,6.13,road);
+		road = freight_path(p,vec2(45.31,44.72),vec2(54.61,30.97),18.67,6.47,road);
+		road = freight_path(p,vec2(54.61,30.97),vec2(55.2,3.9),35.27,5.87,road);
+		road = freight_path(p,vec2(55.2,3.9),vec2(54.1,-14.15),62.34,5.12,road);
+		road = freight_path(p,vec2(34.45,49.18),vec2(53.46,67.43),11.14,4.11,road);
+		road = freight_path(p,vec2(53.46,67.43),vec2(73.64,72.91),37.5,4.45,road);
+	}
 	return road;
 }
