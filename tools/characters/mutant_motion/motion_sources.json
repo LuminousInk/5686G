@@ -28,6 +28,14 @@
     }
   },
   "entries": {
+    "death-d": {
+      "collection": "mesh2motion",
+      "file": "death-d.glb",
+      "sha256": "7ff7e8336a622405d11ea3e13219e284d4f9930b71a01e52248388d56e46de8d",
+      "decoded_sha256": "dd614339b423ca4334bba4d00b25113e347c49205d7f2c5ebc653a7e3c678706",
+      "clips": 1,
+      "action": "Death_D"
+    },
     "idle-a": {
       "collection": "mesh2motion",
       "file": "idle-a.glb",

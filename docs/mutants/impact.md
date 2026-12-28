@@ -91,3 +91,13 @@ Each lab capsule starts in its own session's target list with the session oppone
 | `health_changed(index, hp, terminal, tick)` | Emits after the session returns from damage processing. Direct session calls drain these notifications on the following step. |
 
 A flinch can upgrade to one stagger. During a stride, a surviving target takes damage immediately and waits for a planted pose to interrupt the queued burst. A terminal hit cancels pending fire immediately, prevents refill, lets the rotor slow down, and excludes that target from later squad orders. The session removes the collision layer and awards its usual XP once. Reset discards that rehearsal's rewards and rebuilds the target list. The witness checks these state transitions independently of any fall motion, player gun, ammunition cost, or saved progression.
+
+## Terminal motion review
+
+The private take reader also recognizes `defeat` for single-take inspection. The [motion manifest](../../tools/characters/mutant_motion/motion_sources.json) pins the original and decoded CC0 Mesh2Motion `Death_D` clip. After [offline preparation](README.md), check the donor separately from the target.
+
+```sh
+python tools/characters/mutant_motion/donor_audit.py death-d --motion "$DECODED_FALL" --rendered
+```
+
+A fall starts at the equipped hold and ends on the ground. It cannot use the returning flinch or stagger seam. Verify actual skinning, heel roll, body and outfit contact, the rear clearance of the lane and where the prop comes to rest. Watching the side view is important. A raised gun can clear every surface and still look weightless. The session callback is the authority for stopping fire even during presentation. Never loop this motion or allow it to trigger a second reward.
