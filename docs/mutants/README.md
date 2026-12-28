@@ -154,3 +154,5 @@ An import check establishes only that the donor motion can be read. Direction, s
 For the first stationary motion, see [Adapting a stationary reaction](reaction.md).
 
 See [private wearable fitting](wardrobe.md) for the optional neutral garment, comparison scene and contact witness.
+
+See [heat effects](heat.md) for optional pinned garment sockets, distance controls and graphical verification.

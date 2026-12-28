@@ -17,6 +17,8 @@ var corrections := {}
 var axes: Basis
 var ready := false
 var dressed := true
+var settings_pin := ""
+var bindings := {}
 
 
 func _header(settings: Dictionary) -> bool:
@@ -77,6 +79,8 @@ func attach(root: Node3D, cast: Cast, path: String, pin: String) -> bool:
 		return false
 	axes = (root.global_transform.affine_inverse() * pair.rig.global_transform).basis.orthonormalized()
 	lift = settings.lift
+	settings_pin = pin
+	bindings = settings.bindings.duplicate()
 	ready = true
 	return sample(0.0, -1.0)
 
@@ -129,6 +133,8 @@ func detach() -> void:
 	if not ready:
 		return
 	ready = false
+	settings_pin = ""
+	bindings.clear()
 	garment.detach()
 	visual.transform = initial
 	pair.idle.reset_reference()
