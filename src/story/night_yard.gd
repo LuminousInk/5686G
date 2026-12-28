@@ -1,0 +1,111 @@
+class_name NightYard
+extends Node3D
+
+# What the yard does about the dark: a real night sky, and work lamps the crew left standing where people walk.
+const LAMPS := [[6.6,25.5],[-6.8,25.0],[7.2,12.5],[-7.4,2.5],[9.8,-4.6],[-5.6,-13.2]]
+const WARM := Color("ffb468")
+var game
+var dome := MeshInstance3D.new()
+var air := ShaderMaterial.new()
+var lights: Array[OmniLight3D] = []
+var amount := -1.0
+# Out on the open road the yard's own sun is hidden, so the moon does its work there.
+var moon := DirectionalLight3D.new()
+# Street lamps in Temple: a few real lights that follow the player from post to post.
+const STREET := 4
+var posts: Array[Vector3] = []
+var street: Array[OmniLight3D] = []
+var beat := 0.0
+var lit := false
+
+
+func _init(session) -> void:
+	game = session
+	name = "NightYard"
+
+
+func _ready() -> void:
+	var ball := SphereMesh.new()
+	ball.radius = 880
+	ball.height = 1760
+	ball.radial_segments = 32
+	ball.rings = 16
+	air.shader = preload("res://story/night_sky.gdshader")
+	air.render_priority = -99
+	ball.material = air
+	dome.mesh = ball
+	dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(dome)
+	for row in LAMPS:
+		var post := Node3D.new()
+		post.position = Vector3(row[0],0,row[1])
+		post.rotation.y = atan2(-row[0],-row[1])
+		add_child(post)
+		Visuals.mount(post,{"mesh_path":"res://archive/build/light.gltf"})
+		var lamp := OmniLight3D.new()
+		lamp.position = Vector3(0,2.3,.35)
+		lamp.light_color = WARM
+		lamp.omni_range = 16
+		lamp.omni_attenuation = 1.2
+		lamp.light_specular = .4
+		lamp.light_cull_mask = 1|Visuals.BOUNCED
+		post.add_child(lamp)
+		lights.append(lamp)
+	moon.rotation_degrees = Vector3(-34,150,0)
+	moon.light_color = Color("a9c2ff")
+	moon.light_energy = .55
+	moon.shadow_enabled = false
+	moon.hide()
+	add_child(moon)
+	for row in game.data("towns/temple").props.street_lamp:
+		posts.append(Vector3(row[0],game.town.streets.height(row[0],row[1])+game.town.lift(row)+3.35,row[1]) if game.town else Vector3(row[0],3.5,row[1]))
+	for i in STREET:
+		var lamp := OmniLight3D.new()
+		lamp.light_color = Color("ffc27a")
+		lamp.omni_range = 17
+		lamp.omni_attenuation = 1.1
+		lamp.light_specular = .3
+		lamp.light_cull_mask = 1|Visuals.BOUNCED
+		lamp.hide()
+		add_child(lamp)
+		var glow := ShotFx.sprite(.9,Color("ffcf8e"),1.6)
+		lamp.add_child(glow)
+		street.append(lamp)
+	set_dark(0)
+
+
+# 0 is day, 1 is the small hours. Lamps come on before the sky is fully dark.
+func set_dark(value: float) -> void:
+	if is_equal_approx(value,amount):
+		return
+	amount = value
+	air.set_shader_parameter("amount",smoothstep(.12,.95,value))
+	var on := smoothstep(.2,.6,value)
+	for lamp in lights:
+		lamp.visible = on>.01
+		lamp.light_energy = on*15
+
+
+func _process(delta: float) -> void:
+	var at: Vector3 = game.get_viewport().get_camera_3d().global_position if game.get_viewport().get_camera_3d() else game.player.global_position
+	dome.visible = amount>.12
+	dome.global_position = at
+	moon.visible = amount>.5 and game.corridor.daylight!=null
+	beat -= delta
+	if beat>0:
+		return
+	beat = .4
+	var near := posts.duplicate()
+	near.sort_custom(func(a,b): return a.distance_squared_to(at)<b.distance_squared_to(at))
+	for i in street.size():
+		street[i].visible = amount>.4 and i<near.size() and near[i].distance_to(at)<90
+		if street[i].visible:
+			street[i].position = near[i]
+			street[i].light_energy = 13*smoothstep(.4,.7,amount)
+	# Nobody drives this road at night without their lights on.
+	if game.car.driving and amount>.6 and not lit:
+		lit = true
+		if not game.car.body.lit:
+			game.car.body.light(true)
+	elif not game.car.driving:
+		lit = false

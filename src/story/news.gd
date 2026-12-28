@@ -108,7 +108,7 @@ func paint() -> void:
 		var wide := minf(760*unit,size.x-28)
 		var text: String = (said.who+": " if said.who else "")+said.text
 		var tall := HudArt.font().get_multiline_string_size(text,HORIZONTAL_ALIGNMENT_CENTER,wide,points).y
-		var y := size.y*.62-tall if Front.touch else size.y*(.8 if size.x>size.y else .7)-tall
+		var y := size.y*.575-tall if Front.touch else size.y*(.8 if size.x>size.y else .7)-tall
 		block(Vector2((size.x-wide)*.5,y),text,points,wide,clampf(said.left*3,0,1),HORIZONTAL_ALIGNMENT_CENTER)
 	if head and not game.modal:
 		var fade := clampf(head.left*2,0,1)*clampf((6.5-head.left)*3,0,1)

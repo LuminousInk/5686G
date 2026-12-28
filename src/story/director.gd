@@ -42,7 +42,7 @@ func opened() -> void:
 	game.player.rotation.y = PI
 	game.story.advertise("act1_timetable")
 	later(1.2,func(): speak("Loudspeaker","siren"))
-	later(5.0,func(): raid("raid_prologue"))
+	later(5.0,func(): insist("raid_prologue"))
 
 
 func later(wait: float, what: Callable) -> void:
@@ -89,7 +89,7 @@ func ring() -> bool:
 func heard(event: String) -> void:
 	if event=="wendell_relieved":
 		game.story.mark("plan_talking")
-		later(4,func(): raid("raid_410"))
+		later(4,func(): insist("raid_410"))
 	elif event=="quest:triage_accept":
 		game.story.mark("triage_open")
 
@@ -105,7 +105,7 @@ func again() -> void:
 	cues.clear()
 	sites.clear()
 	if game.story.at("act1_timetable","wake"):
-		later(2.5,func(): raid("raid_prologue"))
+		later(2.5,func(): insist("raid_prologue"))
 	elif due():
 		game.notify("Ring the bell to try again")
 
@@ -129,6 +129,12 @@ func raid(id: String) -> bool:
 	speak("The Conductor",id)
 	game.story.fired.emit("bell")
 	return true
+
+
+# The way in may still be being measured just after a load. A raid that is owed keeps asking until it starts.
+func insist(id: String) -> void:
+	if not game.yard.defense.active and game.hp>0 and not raid(id):
+		later(.5,func(): insist(id))
 
 
 func over() -> void:
@@ -213,4 +219,4 @@ func resume() -> void:
 	sites.clear()
 	send_engine(game.story.has("ending_sent"))
 	if acting and game.story.at("act1_timetable","wake"):
-		later(2,func(): raid("raid_prologue"))
+		later(2,func(): insist("raid_prologue"))

@@ -134,7 +134,7 @@ func threats(game) -> Array:
 
 
 func status(game) -> String:
-	if game.corridor.active and not Thumbs.in_yard(game):
+	if game.corridor.active and not game.director.acting and not Thumbs.in_yard(game):
 		var at: Vector3 = game.car.position if game.car.driving else game.player.position
 		return "San Antonio  %.1f km" % ((game.corridor.position.z-at.z)/1000.0)
 	return ""
