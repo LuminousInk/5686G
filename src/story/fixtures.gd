@@ -30,6 +30,13 @@ func refresh() -> void:
 			here.erase(row.id)
 
 
+# Lets go of a thing that is about to move by itself.
+func release(id: String) -> StaticBody3D:
+	var body: StaticBody3D = here.get(id)
+	here.erase(id)
+	return body
+
+
 func raise(row: Dictionary) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = String(row.id).to_pascal_case()

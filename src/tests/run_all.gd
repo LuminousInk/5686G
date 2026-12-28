@@ -117,7 +117,10 @@ func run() -> void:
 	await power_defense(game)
 	await preload("res://tests/plot_checks.gd").run(game,check)
 	await preload("res://tests/town_checks.gd").run(game,check)
+	# The build checks raise their hut on the tanker's patch of floor, so it stands aside for them.
+	game.fixtures.release("fev_tanker").free()
 	await preload("res://tests/build_checks.gd").run(game,check)
+	game.fixtures.refresh()
 	await preload("res://tests/story_checks.gd").run(game,check)
 	await preload("res://tests/sound_checks.gd").run(game,check)
 	await preload("res://tests/highway_drive.gd").run(game,check)

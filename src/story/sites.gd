@@ -67,7 +67,7 @@ func north(story: Story) -> void:
 			story.mark("road_clear"))
 	if story.at("act1_ranch_scout","road") and near(CAMP,150):
 		story.fire("reached_milepost")
-		game.director.speak("The Conductor","camp_near")
+		game.director.speak("The Tallyman","camp_near")
 	if story.at("act1_ranch_scout","camp") and not story.has("camp_quiet") and near(CAMP,95):
 		fight("camp",guards(story),CAMP,26,func():
 			story.mark("camp_quiet")

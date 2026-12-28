@@ -22,19 +22,19 @@ Teel: No. But if you sit at a bus stop, people don't ask what you're doing. They
 
 ~ punch
 Teel: Yes. Oh, I'm so glad. I thought it would be somebody with a dog.
-Teel: They took Ruth in the spring. My daughter. A voice rang the depot, very polite, and said she was in good hands and could we discuss scheduling.
+Teel: They took Ruth in the spring. My daughter. A voice rang the depot, very polite, and said she was in good hands, and could it have a copy of the yard's watch list.
 Teel: I sent your tag up with the freight, with the hole in it. I thought somebody might read it.
-Teel: Every timetable buys her a week. I leave a letter in with it. I don't know if she gets them.
+Teel: Every list buys her a week. I leave a letter in with it. I don't know if she gets them.
 - Where is she? => where
 - Eleven of mine were taken tonight. Same place? => where
-- You booked a raid on my yard. By the minute. => dead
+- You told them when nobody's at my gate. To the minute. => dead
 
 ~ dead
 Teel: I know. I listen for it. I sit here at the time I wrote down and I listen.
 => where
 
 ~ where
-Teel: Milepost 9, up the interstate. They're laying rail. She counts the ties, she always counted things.
+Teel: Milepost 9, up the interstate. They've got people breaking up the wrecks for iron. She'll be counting them. She always counted things.
 - [Silver Tongue] Then stop writing what's true. Write what I tell you. [if story.perk("silver_tongue")] => turn
 - [Medic] Look at me. Breathe. You can still help her, but not by telling them the truth. [if story.was("medic")] => turn
 - [Gunhand] I'm going up there with a rifle. You could make that easier, or harder. [if story.was("gunhand")] => turn
@@ -51,7 +51,7 @@ Teel: They'll know. He'll know. He can smell a wrong minute.
 ~ turn
 do story.mark("teel_turned")
 Teel: The gates. Only the gates. I could... yes. I could draw a very convincing brick wall.
-Teel: And there's a release form. For freight. If somebody read the right number down the right telephone, they'd have to let it go. They're very particular about forms.
+Teel: And there's a release form. For prisoners. They call it stock. If somebody read the right number down the right telephone, they'd have to let it go. They're very particular about forms.
 do story.hear("teel_told")
 Teel: Tell whoever you have to. I'll be here. It's running a little late.
 => END

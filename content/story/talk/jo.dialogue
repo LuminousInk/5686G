@@ -26,7 +26,8 @@ Jo: We don't lock doors. We don't have to. There's nowhere to go with a stolen c
 => hub
 
 ~ offer
-Jo: Rail. New rail, on old ties. I followed it for forty miles, and it's straight. Mutants don't do straight.
+Jo: The road. Somebody's cleaning it. Forty miles of dead cars shoved off I-35, both sides, neat as a hedge, and the good iron stripped out and gone north. Mutants don't do neat.
+Jo: You don't clear a road that wide to walk down it. Something's coming that needs both lanes.
 Jo: Before I say the next part, go and read the register on your own front gate. The page I folded down. Tell me I'm wrong.
 - I'll read it. => accept
 - Just tell me. => tell
@@ -47,16 +48,16 @@ Jo: By the front gate, where people sign out. There's more signing out than sign
 ~ road
 Jo: East gate, past Temple, up the ramp and turn north. Two minutes in a truck. You'll have company, so don't slow down for it.
 if story.has("teel_double")
-	Jo: There's a line-side call box just short of the camp. Your clerk's order might be worth more than your gun.
+	Jo: There's a roadside call box just short of the camp. Your clerk's order might be worth more than your gun.
 else
-	Jo: There's a line-side call box short of the camp. They answer it. They think it's the railroad. You could try being the railroad.
+	Jo: There's a roadside call box short of the camp. They answer it. They think it's the boss. You could try being the boss.
 => END
 
 ~ report
 Jo: Alive. All right. Give me a second.
-Jo: Forty miles of rail, a slave gang, and a boss who books his murders ahead. Somebody has to be told first, because whoever's first gets to be ready. My people have riders. Your people have the wall.
+Jo: Forty miles of clear road, a slave gang, and Hephaestus himself giving the orders. Somebody has to be told first, because whoever's first gets to be ready. My people have riders. Your people have the wall.
 - Palo Pinto first. We'll need riders. => ranch
-- The yard first. We're the ones he's coming for. => roundhouse
+- The yard first. We're the ones they're coming for. => roundhouse
 - Send both the same page at the same time. => joint
 - Let me think. => END
 
@@ -76,7 +77,7 @@ Jo: Fair. My mother'll hate it. She hates a tie.
 => clock
 
 ~ clock
-Jo: Did you see the speaker on the pole up there? It read out a time the whole way back. 4:10. Go tell Ticket.
+Jo: Did you see the speaker on the pole up there? It read out a time the whole way back. 4:10. They're sending something to collect that tanker. Go tell Ticket.
 => END
 
 ~ stand

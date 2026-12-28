@@ -168,7 +168,7 @@
     },
     {
       "id": "gandy",
-      "name": "Gandy",
+      "name": "Slagger",
       "archetype": "beast",
       "max_hp": 240,
       "game_damage": 15,
@@ -202,7 +202,7 @@
     },
     {
       "id": "conductor",
-      "name": "The Conductor",
+      "name": "The Tallyman",
       "archetype": "raider",
       "max_hp": 900,
       "game_damage": 16,

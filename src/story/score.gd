@@ -99,11 +99,10 @@ func event(id: String) -> void:
 		"bell":
 			bank.play("bell.big")
 			if game.director.label!="raid_prologue":
-				bank.play("train.horn_far",-2)
-				get_tree().create_timer(1.6).timeout.connect(func(): bank.play("siren.raid",-6))
+				bank.play("siren.raid",-6)
 			bank.duck(9,3)
-		"wendell_relieved": bank.play("train.whistle",-4)
-		"raid_410": bank.play("train.horn")
+		"wendell_relieved": bank.play("bell.hand",-2)
+		"raid_410": bank.play("bell.big")
 
 
 func _physics_process(delta: float) -> void:

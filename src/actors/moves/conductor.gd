@@ -1,6 +1,6 @@
 extends "res://actors/moves/ironhide.gd"
 
-# The rail boss. He walks in to a timetable, whistles for more, stamps when crowded, and vents like the rest of them.
+# The Tallyman, who counts for Hephaestus. He walks in, whistles for more, stamps when crowded, and vents like the rest of them.
 enum {WHISTLE=10,STAMP=11}
 const WAVE := 8.0
 var calls := 0

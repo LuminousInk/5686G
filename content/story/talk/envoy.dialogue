@@ -35,7 +35,7 @@ Dutch: You're no fun. I'll tell them it was an act of God.
 ~ brotherhood
 if not story.has("met_envoy_brotherhood")
 	do story.mark("met_envoy_brotherhood")
-	Knight Okafor: Knight Okafor. We're here to secure hazardous technology. There's a reactor in your shed.
+	Knight Okafor: Knight Okafor. We're here to secure hazardous technology. There's a reactor in your shed, and a tanker nobody will discuss.
 elif story.has("kept_brotherhood")
 	Knight Okafor: The guard is posted. He has named the reactor. I have asked him to stop.
 elif story.has("sour_brotherhood")

@@ -1,47 +1,47 @@
 ~ start
-Conductor: Good morning, folks. Stand clear, please. Oh. It's just the one of you.
-Conductor: I don't have you on the manifest.
+Tallyman: Good morning, folks. Stand clear, please. Oh. It's just the one of you.
+Tallyman: I don't have you on my tally.
 - Mr. Oakes. I'm your relief. => relief
 - Wendell. It's four-ten. You can stop. => name
 - [Medic] You're tired. You've been tired for nineteen years. [if story.was("medic")] => name
-- You're not getting that engine. => engine
+- Hephaestus isn't getting that tanker. => tanker
 
-~ engine
+~ tanker
 do story.mark("parley_rough")
-Conductor: ...Don't take that tone on my platform, please. They hear it, you know. The big ones. It upsets them.
-Conductor: She's due out. She's been due out for some time. I've had complaints.
-- She's been cancelled. Look at the book. => relief
-- From who? => who
+Tallyman: ...Don't take that tone at my gate, please. They hear it, you know. The big ones. It upsets them.
+Tallyman: I told him about it. He asked me what I used to look after, and I told him. He was so pleased. Nobody's been pleased with me in years.
+- You used to look after the gate. Look at the book. => relief
+- What does he do with the people? => who
 
 ~ who
-Conductor: ...From the platform. There are always people on the platform. They get so quiet.
+Tallyman: ...I only count them. I count them in. There's always one or two less coming out. They get so quiet.
 - Mr. Oakes. I'm your relief. => relief
 
 ~ name
-Conductor: Nobody uses that name on the wire. That's in the book.
+Tallyman: Nobody uses that name over the speakers. That's in the book.
 - I've got the book. It's yours. => relief
 
 ~ relief
-Conductor: That's my handwriting.
-Conductor: Rule One Hundred. "No man shall quit his post until properly relieved." I underlined that. I used to read it to... there was a hotel.
-Conductor: They shut the gate. I was going to be late in. I've never been late in.
+Tallyman: That's my handwriting.
+Tallyman: Rule One Hundred. "No man shall quit his post until properly relieved." I underlined that. I used to read it to... there was a hotel.
+Tallyman: They shut the gate. I was going to be late in. I've never been late in.
 - Ticket shut it. Ticket's been sorry every day since. [if story.has("ticket_told")] => ticket
-- The last train got in. You got it in. => train
-- I have the board, Mr. Oakes. => sign
+- The last wagon got in. You got them in. => train
+- I have the watch, Mr. Oakes. => sign
 
 ~ ticket
-Conductor: Did the train get in?
-- It got in. All of it. => train
+Tallyman: Did the wagon get in?
+- It got in. All of them. => train
 
 ~ train
-Conductor: Oh. Good. Nobody ever told me. I sent word, but nobody ever...
-- I have the board, Mr. Oakes. => sign
+Tallyman: Oh. Good. Nobody ever told me. I sent word, but nobody ever...
+- I have the watch, Mr. Oakes. => sign
 
 ~ sign
-Conductor: You'll want to watch the north lead. It sticks.
+Tallyman: You'll want to mind the front gate. The bolt sticks.
 if not (story.has("brazos_report_public") or story.has("brazos_report_rail"))
-	Conductor: And there's an old fellow at the bus station. Be kind about it.
-Conductor: Four-eleven. I'm a minute over. They can dock me.
-Conductor: The ones behind me don't keep a timetable, friend. I'd stand clear.
+	Tallyman: And there's an old fellow at the bus station. Be kind about it.
+Tallyman: Four-eleven. I'm a minute over. They can dock me.
+Tallyman: The ones behind me belong to Hephaestus. They won't stop for a book, friend. I'd stand clear.
 do story.hear("wendell_relieved")
 => END

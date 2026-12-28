@@ -25,7 +25,7 @@ func _process_modification() -> void:
 			bones.set_bone_global_pose(from,here)
 
 
-# The Conductor carries a railroad lantern: in his hand when he comes to talk, on his belt when he does not.
+# The Tallyman (id conductor) still carries his watchman's lantern: in his hand when he comes to talk, on his belt when he does not.
 static func lamp(figure: Node3D, talking: bool) -> void:
 	var found := figure.find_children("*","Skeleton3D",true,false)
 	if found.is_empty():

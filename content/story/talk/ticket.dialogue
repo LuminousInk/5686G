@@ -2,17 +2,17 @@
 if not story.has("met_ticket")
 	do story.mark("met_ticket")
 	Ticket: You're the one who shot the three that followed you in. Good. I had the broom out already.
-	Ticket: Name's Ticket. I run this yard. Seventeen of you left Belton and six got to my gate, so I'm sorry, and also I'm out of blankets.
+	Ticket: Name's Ticket. I run this yard. Fifteen of you left Belton and four got to my gate, so I'm sorry, and also I'm out of blankets.
 	Ticket: Nobody's ever found a body from a convoy, mind. I don't know if that's the good news.
 	=> background
 elif story.has("act1_complete")
 	Ticket: Still here. Both of us. Don't read anything into it.
 elif story.at("act1_timetable","last_call")
-	Ticket: 4:10. He gave us a time. He always gives us a time.
+	Ticket: 4:10. That's when the gate changes over. He knows it, I know it, and I've moved the gate change, and he'll still come at 4:10.
 elif story.has("heard_conductor") and not story.has("knows_wendell")
 	Ticket: If it's about the voice on the speakers, I've got nothing for you.
 elif story.has("raid_on_time")
-	Ticket: 6:40, he said. 6:40 it was. I've worked with railroads that couldn't do that.
+	Ticket: 6:40. The one minute there's nobody sat down at that gate. You don't guess a thing like that. Somebody told them.
 else
 	Ticket: If it's bolted down, it's mine. If it isn't, it's for sale.
 => hub
@@ -67,11 +67,12 @@ Ticket: Big black engine, right behind me. Don't touch anything warm.
 
 ~ hub
 - I'll read that tag on No. 6. [if story.can("pilot_accept")] => accept
-- The tag's been punched. It says "Departs 6:40." [if story.can("pilot_clinic")] => report
+- The tag's been punched. It says "Gate changes 6:40." [if story.can("pilot_clinic")] => report
 - What am I looking for, exactly? [if story.at("act1_pilot_light","inspect")] => waiting
 - What do you want built? [if story.at("act1_timetable","build")] => build
-- About No. 6 and the 4:10. [if story.at("act1_timetable","last_call")] => plan
+- About the tanker and the 4:10. [if story.at("act1_timetable","last_call")] => plan
 - I've changed my mind about the plan. [if story.can("t_unhold") or story.can("t_unsend") or story.can("t_untalk") and not story.has("parley")] => rethink
+- What's in the tanker? [if (story.has("heard_conductor") or story.has("tanker_read")) and not story.has("act1_complete") and not story.has("tanker_told")] => tanker
 - You knew that voice. [if story.has("heard_conductor") and not story.has("act1_complete") and not story.has("knows_wendell")] => voice
 - Tell me about Wendell. [if story.has("knows_wendell") and story.has("heard_conductor") and not story.has("ticket_told")] => wendell
 - How's the power holding? [if story.has("pilot_light_resolved")] => aftermath
@@ -84,9 +85,9 @@ Ticket: A tag. On the engine. If you find two tags, read them both and lie to me
 => END
 
 ~ report
-Ticket: Departs. Nothing's departed here in years.
-Ticket: That's a conductor's punch, that hole. Every railroad cuts a different shape so you know whose lie it is.
-Ticket: They hit us on the minute, every time. I started a list. I stopped keeping the list.
+Ticket: That's our watch list. That's when Deacon gets up and the next fellow hasn't sat down.
+Ticket: And that's a freight clerk's punch, that hole. Every depot cuts a different shape, so you know whose lie it is.
+Ticket: They hit us on the changeover, every time. I started a list. I stopped keeping the list.
 Ticket: We'll come to that. First, there's enough spare in her for one good load. Doc Vance wants it for the clinic car. The freight dock wants it for the hoist, and the freight dock pays.
 - Clinic first. People, then boxes. => clinic
 - Freight. Boxes are what people eat out of. => freight
@@ -163,15 +164,36 @@ Ticket: Lots of people have a voice.
 - Fine. Keep it. => END
 
 ~ press
-Ticket: He says "folks." "Stand clear, folks." You know who used to say that? The night man. Every night. Into that same microphone.
+Ticket: He says "folks." "Stand clear, folks." You know who used to say that? The night watchman. Every night. Into that same microphone.
 Ticket: There's a hotel in Temple he used to sleep at. Ask Lottie Greer who she's still holding a room for. I can't be the one to say it.
 do story.mark("heard_room_six")
 => END
 
+~ tanker
+do story.mark("tanker_told")
+Ticket: Fuel oil. It says so on the side. I should know, I painted it.
+- Hephaestus didn't send an army for fuel oil. => tanker_true
+- [Medic] There's a Vault-Tec seal on the valve. That's not oil, that's a biohazard. [if story.was("medic")] => tanker_true
+
+~ tanker_true
+Ticket: It's FEV. It's what they're made of. You put a person in it and you get one of those, if you're lucky, and if you're not lucky you get something they feed to the hounds.
+Ticket: It was on its way to Dallas when the bombs fell, and it stopped here. It's been here longer than the roof. You can't pour it out, you can't burn it, and you can't tell people.
+- You could have told me. => tanker_sorry
+- So what does he want with it? => tanker_why
+
+~ tanker_sorry
+Ticket: I could have told you while you were bleeding on my floor. "Welcome. Don't lick the tanker."
+=> tanker_why
+
+~ tanker_why
+Ticket: Hephaestus has a vat under Dallas. He calls it the Crucible. He thinks he's a blacksmith and we're the iron. And it's nearly empty.
+Ticket: So he can't make any more of them. Not one. Unless somebody lets him into my shed.
+=> END
+
 ~ wendell
 do story.mark("ticket_told")
-Ticket: Wendell Oakes. Night dispatcher. Eleven years I took the board from him at six in the morning, and it was never once a minute after.
-Ticket: They came up the north lead one night. He'd gone out to throw the switch by hand so the last train could get in. It got in.
+Ticket: Wendell Oakes. Night watchman. Eleven years I took the watch from him at six in the morning, and it was never once a minute after.
+Ticket: The Horde came down the road one night. There was a wagon still out there, with families in it. He went out to walk them in. They got in.
 Ticket: Then I shut the gate.
 - With him outside. => outside
 - You had a yard full of people. => people
@@ -190,46 +212,49 @@ Ticket: He waved. Like, go on. I've never decided if that was forgiveness or if 
 => after_wendell
 
 ~ after_wendell
-Ticket: Whatever they put him through up there took the rest and left the timetable. So he keeps it. He thinks he's still on shift.
+Ticket: They took him to Dallas and put him in the Crucible. That's what Hephaestus calls the vat. What climbed out does his counting for him. But it still thinks it's on shift.
+Ticket: Two people alive knew what was in that tanker. I'm one. That's how Hephaestus knows.
 if story.has("has_dispatch_book")
 	Ticket: Is that his rule book? Then you've got something I never had. Rule one hundred: nobody goes off duty until he's relieved. Somebody has to say it to him.
 => END
 
 ~ plan
-Ticket: He wants No. 6. With her he can pull forty miles of iron and people down here a trainload at a time. Without her he's just a lot of large friends and some rail.
+Ticket: Hephaestus wants that tanker. The Crucible's running dry, and there's enough in there to fill it. Every person he catches comes out the other side carrying a hammer.
+Ticket: There's a hauler coming down the interstate for it, wide as a house. That's what they cleared the road for.
 Ticket: So. I see it two ways.
 if story.has("knows_wendell")
 	Ticket: Three. But you'd have to be the one to walk out there.
 else
 	Ticket: There might be a third. Ask me about that voice, if you can stand it.
-- We don't give him anything. We hold the yard. => hold
-- He wants an engine? Send him the engine. Reactor open. => send
+- We don't give him a drop. We hold the yard. => hold
+- Heat kills it, doesn't it? Couple it to No. 6 and open the reactor. => send
 - I'll go out and relieve him. [if story.can("t_talk")] => talk
 - I need to get ready first. => END
 
 ~ hold
 do story.apply("t_hold")
 Ticket: Good. Stupid, but good. Talk to people. See who'll stand with you.
-Ticket: When you're ready, Deacon rings the bell. He'll come at 4:10 whether we ring it or not, but it's nice to feel involved.
+Ticket: When you're ready, Deacon rings the bell. They'll come at 4:10 whether we ring it or not, but it's nice to feel involved.
 => END
 
 ~ send
-Ticket: She'd have to run with nobody aboard. Here, take the governor. Fit it to her and she'll open up and stay open.
+Ticket: Doc says fire won't do it, but a reactor will. It couldn't be here. It'd have to be a long way from here.
+Ticket: The old main's good as far as the forty-mile post. After that it's a hole. She'd run it with nobody aboard, tanker and all. Take the governor. Fit it and she'll open up and stay open.
 Ticket: Thirty years I've kept her warm.
 - I'm sorry. => send_sure
-- She'll be the last thing he ever punches. => send_sure
+- He'll see it go by. That's the part I like. => send_sure
 - Let's find another way. => plan
 
 ~ send_sure
-Ticket: Ruth says there's another gang laying rail at the forty-mile camp. Somebody ought to say that out loud before you fit it.
-- [The Dealer's clerk] Teel can write them one more timetable. Get clear by four. [if story.has("teel_double")] => warn
+Ticket: Ruth says there's another gang at the forty-mile camp, breaking wrecks for the forge. Somebody ought to say that out loud before you fit it.
+- [The Dealer's clerk] Teel can send up one more list. Get clear by four. [if story.has("teel_double")] => warn
 - [The mast] Hollis can put it on the air. Slave gangs have ears. [if story.has("mast_live")] => warn
 - It's said. Give me the governor. => sent_anyway
 - Then no. Let's find another way. => plan
 
 ~ warn
 do story.mark("gang_warned")
-Ticket: That might do it. It might also tell him she's coming hot. I'd still rather you sent it.
+Ticket: That might do it. It might also tell them she's coming hot. I'd still rather you sent it.
 => send_go
 
 ~ sent_anyway
@@ -245,7 +270,7 @@ Ticket: Don't be sorry. She's an engine. She wants to go somewhere. Fit it, then
 ~ talk
 do story.apply("t_talk")
 Ticket: Take his book. Walk out the front. Don't shout. He hated shouting.
-Ticket: And tell him... No. Just tell him the board's clear.
+Ticket: And tell him... No. Just tell him I've got the watch.
 => END
 
 ~ rethink

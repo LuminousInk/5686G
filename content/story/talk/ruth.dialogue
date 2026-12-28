@@ -10,15 +10,15 @@ else
 - How are you holding up? => holding
 - What did you see up there? => saw
 - Your father sold us to them. You should hear it from somebody. [if not story.has("ruth_knows") and not story.has("brazos_report_public")] => knows
-- What was the Conductor like? => boss
+- What was the Tallyman like? => boss
 - Take care. => END
 
 ~ holding
-Ruth: I can't stop counting ties. Two thousand six hundred and forty to a mile. I walked in here counting the floor.
+Ruth: I can't stop counting. Two hundred and twelve wrecks, the last day. Four doors each. I walked in here counting your doors.
 => END
 
 ~ saw
-Ruth: They don't beat you. That's what nobody tells you. You're freight. You don't beat freight, you just move it, and if some of it breaks you write it down.
+Ruth: They don't beat you. That's what nobody tells you. You're scrap. You don't beat scrap. You sort it. And when we'd cleared the road, we were next. The strong ones were going to Dallas. They called it being poured.
 => END
 
 ~ knows
@@ -29,12 +29,12 @@ Ruth: I haven't worked out how to forgive it, so I've decided to be busy.
 
 ~ boss
 Ruth: He says "please." He checks a watch with no hands. When somebody died, he took off his cap and read out the time.
-Ruth: Once he asked me who had the board tonight. I said I didn't know. He said, "Somebody must."
+Ruth: Once he asked me who had the watch tonight. I said I didn't know. He said, "Somebody must."
 => END
 
 ~ camp
 if story.has("gang_freed")
-	Ruth: Go on ahead. We know the way. We built most of it.
+	Ruth: Go on ahead. We know the way. We cleared most of it.
 elif story.has("camp_quiet")
 	Ruth: The bolt's on your side.
 else

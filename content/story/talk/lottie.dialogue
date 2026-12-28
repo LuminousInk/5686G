@@ -25,7 +25,7 @@ Lottie: Two drunks, a preacher, and Room Six. Six is out at present.
 
 ~ six
 do story.apply("six_hear")
-Lottie: Wendell Oakes. Night dispatcher over at your yard. Paid monthly, never a crumb. Went to work one evening nineteen years ago.
+Lottie: Wendell Oakes. Night watchman over at your yard. Paid monthly, never a crumb. Went to work one evening nineteen years ago.
 Lottie: He's got one month owing. Forty caps. I don't open a room with money owing on it. It isn't the caps. It's that if I let it go, then he's not coming back.
 => bill
 

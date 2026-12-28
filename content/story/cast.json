@@ -624,7 +624,7 @@
   },
   {
    "id": "conductor",
-   "name": "The Conductor",
+   "name": "The Tallyman",
    "look": "heavy",
    "spots": [
     {
@@ -1361,6 +1361,12 @@
       "built_power_armour_works"
      ],
      "say": "There's a suit in there the size of a door. I'd have that on the gate."
+    },
+    {
+     "if": [
+      "tanker_told"
+     ],
+     "say": "Fuel oil, he said. I've been smoking next to it."
     }
    ]
   },
@@ -1522,6 +1528,12 @@
       "built_repair_shop"
      ],
      "say": "They found a bolt for No. 6 that fits. First try. We had a moment's silence."
+    },
+    {
+     "if": [
+      "tanker_told"
+     ],
+     "say": "I swept round that tanker for six years. I used to lean on it."
     }
    ]
   },
@@ -1569,6 +1581,12 @@
       "built_energy_works"
      ],
      "say": "It smells like a storm in there. I hung the washing next to it."
+    },
+    {
+     "if": [
+      "tanker_told"
+     ],
+     "say": "We had picnics against that tanker. It was always warm. We thought that was nice."
     }
    ]
   },
@@ -1725,10 +1743,10 @@
   "enemy_mutant": {
    "spotted": [
     "THERE. SMALL ONE.",
-    "ON THE MANIFEST!"
+    "MORE SCRAP!"
    ],
    "flanking": [
-    "GO ROUND. BOSS SAID ROUND.",
+    "GO ROUND. OVERLORD SAID ROUND.",
     "SIDE DOOR!"
    ],
    "reloading": [
@@ -1744,16 +1762,16 @@
     "IT WAS RIGHT HERE."
    ],
    "search": [
-    "COME OUT. WE ARE ON A SCHEDULE.",
+    "COME OUT. IT IS ONLY A FURNACE.",
     "CHECK BEHIND THE CAR."
    ],
    "enrage": [
-    "NO MORE TIMETABLE!",
-    "NOW IT IS PERSONAL FREIGHT!"
+    "NOW I HIT IT HARD!",
+    "HEPHAESTUS SEES ME!"
    ],
    "charge": [
     "COMING THROUGH!",
-    "MIND THE GAP!"
+    "HAMMER DOWN!"
    ]
   },
   "enemy_raider": {

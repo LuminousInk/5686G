@@ -2,17 +2,17 @@
  "schema": "rh_pages_v1",
  "opening": [
   {
-   "text": "The convoy out of Belton had three trucks, seventeen people and one map.\n\nThe map said Temple was safe. It was a hundred and seventy-seven years old, and nobody had thought to ask it again."
+   "text": "The convoy out of Belton had three trucks, fifteen people and one map.\n\nThe map said Temple was safe. It was a hundred and seventy-seven years old, and nobody had thought to ask it again."
   },
   {
-   "text": "They hit you three miles short, at twenty past five.\n\nNot raiders. Raiders shout. These ones got out of the way of the first truck, waited politely for the second, and then somebody blew a whistle."
+   "text": "They hit you three miles short, at five in the afternoon.\n\nTrucks hung with chain came down off the overpass and put the first rig through the rail without slowing down. Then you saw who was driving. Green, and the size of doors, and wearing the plate off other people's cars.\n\nThe Ironhide Horde."
   },
   {
-   "text": "Six of you made the gate.\n\nEleven people did not. You could hear them for a while.\n\nThen somebody inside the yard shut the gate."
+   "text": "Then the dust came in, brown and solid, and you drove into it, because it was the only thing out there that wasn't them.\n\nFour of you made the gate. Eleven people did not. You could hear them for a while.\n\nThen somebody inside the yard shut the gate."
   },
   {
    "head": "Act One",
-   "text": "The Iron Timetable"
+   "text": "What's in the Tank"
   }
  ],
  "speaker": {
@@ -35,7 +35,7 @@
   "raid_640": [
    {
     "who": "Ticket",
-    "say": "6:40. Look at that. To the minute."
+    "say": "6:40. Right on the gate change. Look at that."
    },
    {
     "who": "Deacon",
@@ -50,39 +50,39 @@
   ],
   "raid_915": [
    {
-    "who": "The Conductor",
-    "say": "Good evening, folks. This is your 9:15. Please stand clear of the gates."
+    "who": "The Tallyman",
+    "say": "Good evening, folks. 9:15, and nobody on your gate. Please stand clear."
    },
    {
-    "who": "The Conductor",
-    "say": "We're only here to look at the engine. There's no need for anybody to be late."
+    "who": "The Tallyman",
+    "say": "Overlord Hephaestus would like the tanker in your shed. Nobody has to be counted who doesn't want to be."
    }
   ],
   "raid_915_after": [
    {
-    "who": "The Conductor",
-    "say": "Well. That's a delay. I'll make a note of it."
+    "who": "The Tallyman",
+    "say": "Well. I'll put those down as losses. Good night, Ticket."
    },
    {
-    "who": "The Conductor",
-    "say": "Number Six is due out, folks. I've been very patient. Good night, Ticket."
+    "who": "Hephaestus",
+    "say": "I am Hephaestus. I have melted better walls than yours for nails. Keep the tanker warm for me."
    },
    {
     "who": "Deacon",
-    "say": "...How does it know Ticket's name?"
+    "say": "...What tanker? And how does it know Ticket's name?"
    }
   ],
   "raid_410": [
    {
-    "who": "The Conductor",
-    "say": "4:10. All aboard, please. This is the last call.",
+    "who": "The Tallyman",
+    "say": "4:10, folks. The hauler's here. Please stand clear of the tanker.",
     "unless": [
      "plan_talking"
     ]
    },
    {
-    "who": "The Conductor",
-    "say": "I've brought everybody. I hope that's all right.",
+    "who": "Hephaestus",
+    "say": "Bring me the tank whole. The rest you may break.",
     "unless": [
      "plan_talking"
     ]
@@ -124,7 +124,7 @@
     "say": "Hold fire! Hold FIRE! Nobody shoots!"
    },
    {
-    "who": "The Conductor",
+    "who": "The Tallyman",
     "say": "Is there somebody I can speak to?"
    }
   ],
@@ -142,8 +142,8 @@
   ],
   "at_last_call": [
    {
-    "who": "The Conductor",
-    "say": "Attention, please. The 4:10 is running as scheduled."
+    "who": "Hephaestus",
+    "say": "The road is open. At 4:10 my hauler comes for the tank. Stand aside and I will forget your names."
    }
   ],
   "at_scout": [],
@@ -155,7 +155,7 @@
   ],
   "camp_near": [
    {
-    "who": "The Conductor",
+    "who": "The Tallyman",
     "say": "Milepost 9, you have a visitor. Please be courteous."
    }
   ],
@@ -370,14 +370,14 @@
     "ending_held"
    ],
    "head": "4:10",
-   "text": "The Conductor went down in the front corridor with his watch in his hand.\n\nSomebody had taken the hands off it. He had scratched six o’clock into the glass himself. That was when his shift ended."
+   "text": "The Tallyman went down in the front corridor with his watch in his hand.\n\nSomebody had taken the hands off it. He had scratched six o’clock into the glass himself. That was when his shift ended."
   },
   {
    "if": [
     "ending_sent"
    ],
    "head": "4:10",
-   "text": "Number Six went north by herself with the throttle wired open.\n\nThey cheered when they saw her. You could hear it from the yard.\n\nThen, about forty miles up, there was a second sunset."
+   "text": "Number Six went north by herself, with the tanker behind her and the throttle wired open.\n\nThey cheered when they saw it coming. They thought we were giving it to them.\n\nThen, about forty miles up, there was a second sunset. Nobody will ever be made out of what was in that tank."
   },
   {
    "if": [
@@ -398,7 +398,7 @@
     "ending_sent",
     "knows_wendell"
    ],
-   "text": "He was on the platform when she came in. She was on time.\n\nHe took his cap off."
+   "text": "He was by the line when she came past. He could have stopped her. He knew how.\n\nHe took his cap off."
   },
   {
    "if": [
@@ -414,7 +414,7 @@
     "ending_relieved"
    ],
    "head": "4:11",
-   "text": "Wendell Oakes signed the book, one minute late, and walked out along the north lead with his cap under his arm.\n\nNobody shot him. Nobody quite knew why not."
+   "text": "Wendell Oakes signed the book, one minute late, and walked out of the front gate with his cap under his arm.\n\nNobody shot him. Nobody quite knew why not."
   },
   {
    "if": [
@@ -430,7 +430,7 @@
     "ending_held",
     "knows_wendell"
    ],
-   "text": "Ticket went out with a blanket.\n\nThere is a new stone by the north lead. It says WENDELL OAKES, NIGHT DISPATCHER. Under that it says RELIEVED."
+   "text": "Ticket went out with a blanket.\n\nThere is a new stone by the front gate. It says WENDELL OAKES, NIGHT WATCHMAN. Under that it says RELIEVED."
   },
   {
    "if": [
@@ -462,7 +462,7 @@
    "if": [
     "teel_double"
    ],
-   "text": "The Horde went on receiving timetables for eleven days after the end of the timetable.\n\nThey attacked a lake."
+   "text": "The Horde went on receiving our watch lists for eleven days, and went on believing them.\n\nThey attacked a lake."
   },
   {
    "if": [
@@ -483,8 +483,18 @@
    "text": "Eleven people walked back in through the gate.\n\nDeacon opened it before anyone knocked."
   },
   {
+   "unless": [
+    "ending_sent"
+   ],
+   "text": "The tanker is still in the shed. Ticket has put another tarp on it, as if that were the problem.\n\nIt can't be poured out, it can't be burned, and now everybody knows it's here."
+  },
+  {
+   "head": "Dallas",
+   "text": "A hundred and thirty miles north, in a foundry built inside a hole, something enormous puts down a hammer.\n\nThe Crucible is nearly dry. He looks into it for a while.\n\n\"Sixty days,\" says Overlord Hephaestus. \"Then I will go down there myself.\""
+  },
+  {
    "head": "End of Act One",
-   "text": "A hundred and thirty miles north, in a foundry built inside a hole in Dallas, something enormous puts down a hammer.\n\n\"He was the only one of you,\" says Overlord Hephaestus, \"who was ever on time.\""
+   "text": "Nobody in the foundry dares to answer him.\n\nThen somebody does, out of a grille in the wall, in a voice like cold silk.\n\n\"A very sensible timeframe,\" it says."
   }
  ]
 }

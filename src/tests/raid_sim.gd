@@ -52,7 +52,7 @@ func fight(number: int, chance: int, style: String) -> void:
 	game.player.position = Vector3(3,.1,14)
 	game.player.velocity = Vector3.ZERO
 	goal = game.player.position
-	# Wave 7 is not in the timetable: the Conductor himself with a small escort, down the front lane.
+	# Wave 7 is not one of the yard's own: the Tallyman himself with a small escort, down the front lane.
 	var ok: bool = wave.start_wave() if number<7 else wave.start_custom([{"enemy_id":"conductor","count":1,"lane":2,"delay":6},{"enemy_id":"skitter","count":3},{"enemy_id":"stalker","count":2}],[],"4:10")
 	var hurt := 0
 	var last := 100

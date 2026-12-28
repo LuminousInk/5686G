@@ -1,10 +1,10 @@
 class_name Departure
 extends Node
 
-# No. 6 leaves the way it came in: out of the stall, over the table, down the front road and gone.
+# No. 6 leaves the way it came in, with the tanker behind her: out of the stall, over the table, down the front road and gone.
 signal gone
 const PARTS := ["Locomotive6","BoilerValves"]
-const FAR := 96.0
+const FAR := 118.0
 var game
 var parts := []
 var homes := []
@@ -12,6 +12,7 @@ var run := 0.0
 var speed := 0.0
 var puff := 0.0
 var steam: GPUParticles3D
+var tanker: Node3D
 
 
 static func begin(session) -> Departure:
@@ -31,6 +32,12 @@ func start() -> void:
 			homes.append(body.transform)
 			for part in body.find_children("*","CollisionShape3D",true,false):
 				part.set_deferred("disabled",true)
+	tanker = game.fixtures.release("fev_tanker")
+	if tanker:
+		parts.append(tanker)
+		homes.append(tanker.transform)
+		for part in tanker.find_children("*","CollisionShape3D",true,false):
+			part.set_deferred("disabled",true)
 	if game.score:
 		game.score.bank.play("train.whistle")
 		game.score.bank.duck(12,8)
@@ -135,6 +142,8 @@ func leave() -> void:
 	# Her place is kept in the stall in case an earlier save is loaded.
 	for i in parts.size():
 		parts[i].transform = homes[i]
+	if tanker:
+		tanker.queue_free()
 	if steam:
 		steam.emitting = false
 	set_physics_process(false)

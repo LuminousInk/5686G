@@ -115,7 +115,7 @@ func shout(actor: Node3D, kind: String) -> void:
 	var text := line_for("enemy_raider" if id.begins_with("raider") else "enemy_mutant" if id in ["heavy","gandy"] else "",kind)
 	if text:
 		pause = 6
-		game.news.say("Raider" if id.begins_with("raider") else "Gandy" if id=="gandy" else "Ironhide",text)
+		game.news.say("Raider" if id.begins_with("raider") else "Slagger" if id=="gandy" else "Ironhide",text)
 
 
 func _physics_process(delta: float) -> void:

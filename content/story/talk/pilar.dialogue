@@ -18,7 +18,7 @@ else
 - I did your loop. [if story.can("loop_proven")] => done
 - [Driver] She's running rich. You can smell it. [if story.was("driver") and not story.has("rich")] => rich
 - What do I do about the ones in cars? [if story.at("act1_ranch_scout","road") or story.has("gang_freed")] => cars
-- Can you get No. 6 moving? [if story.at("act1_timetable","last_call") or story.at("act1_timetable","send")] => engine
+- Can you get No. 6 moving, with the tanker on? [if story.at("act1_timetable","last_call") or story.at("act1_timetable","send")] => engine
 - Will you be here at 4:10? [if story.at("act1_timetable","last_call") or story.at("act1_timetable","hold")] => stand
 - Leave => END
 
@@ -69,7 +69,7 @@ Pilar: And don't chase the last one. The last one's always driving you somewhere
 => hub
 
 ~ engine
-Pilar: Move her? She'll move. It's stopping that's the art.
+Pilar: Move her? She'll move. She'd move the shed. It's stopping that's the art.
 Pilar: Ticket will tell you it's only an engine. Ticket sings to her. I've heard it.
 => hub
 

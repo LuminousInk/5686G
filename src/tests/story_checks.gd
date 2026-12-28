@@ -12,10 +12,11 @@ static func run(session, tell: Callable) -> void:
 	check = tell
 	var before: String = JSON.stringify(game.saves.snapshot())
 	books()
+	lore()
 	await places()
 	await guards()
-	await act("held",{"power":"Clinic first","spill":"[10 Caps]","name":"Put it on the board","call":"","first":"Palo Pinto first","end":"We don't give him anything"})
-	await act("sent",{"power":"Freight","spill":"","name":"Lock it in your drawer","call":"I'm the one who's coming","first":"The yard first","end":"Send him the engine"})
+	await act("held",{"power":"Clinic first","spill":"[10 Caps]","name":"Put it on the board","call":"","first":"Palo Pinto first","end":"We don't give him a drop"})
+	await act("sent",{"power":"Freight","spill":"","name":"Lock it in your drawer","call":"I'm the one who's coming","first":"The yard first","end":"Couple it to No. 6"})
 	await act("relieved",{"power":"[6 Circuitry]","spill":"","turn":true,"name":"We write them","call":"[Forged order]","first":"same page","end":"I'll go out and relieve him","sides":true})
 	game.saves.restore(before)
 	game.modal = ""
@@ -44,6 +45,23 @@ static func books() -> void:
 		if not book or not book.titles.has(page[1]):
 			bad.append("nothing to say: "+row.id)
 	check.call(bad.is_empty(),"every conversation reads "+str(bad))
+
+
+# docs/WORLD_BIBLE.md decides who the enemy is. The Horde has no trains. It wants the FEV tanker in the shed.
+static func lore() -> void:
+	var text := ""
+	for file in ["pages","quests","fixtures","cast"]:
+		text += FileAccess.get_file_as_string(game.content("story/%s.json" % file))
+	for file in DirAccess.get_files_at(game.content("story/talk")):
+		if file.ends_with(".dialogue"):
+			text += FileAccess.get_file_as_string(game.content("story/talk/"+file))
+	var bad := []
+	for word in ["The Conductor","Conductor:","laying rail","new rail","timetable for","sell the timetable","wants No. 6","ispatcher","Gandy","All aboard"]:
+		if word in text:
+			bad.append(word)
+	check.call(bad.is_empty() and "Overlord Hephaestus" in text and "Ironhide Horde" in text and "Crucible" in text and "F.E.V." in text,"the story keeps to the World Bible "+str(bad))
+	game.fixtures.refresh()
+	check.call(game.fixtures.here.has("fev_tanker"),"the FEV tanker stands in the shed")
 
 
 # Nobody stands inside a wall, and nobody has to walk through one.
@@ -165,7 +183,7 @@ static func act(ending: String, way: Dictionary) -> void:
 		game.ticket.close()
 	ok = Talk.with(game,"teel",["Star-shaped","Where is she","[Medic]" if way.has("turn") else "take this back"]) and story.at("act1_brazos_rumors","weigh") and ok
 	kept("Teel")
-	ok = Talk.with(game,"dealer",["selling the timetable",way.name]) and story.at("act1_timetable","second_bell") and ok
+	ok = Talk.with(game,"dealer",["selling our watch list",way.name]) and story.at("act1_timetable","second_bell") and ok
 	ok = game.director.ring() and await survive("raid_915") and story.at("act1_timetable","scout") and ok
 	kept("the 9:15")
 	if way.has("sides"):
@@ -179,7 +197,7 @@ static func act(ending: String, way: Dictionary) -> void:
 	if way.call:
 		game.fixtures.use("call_box")
 		if "Forged" not in way.call:
-			ok = Talk.says(game,"This is dispatch") and ok
+			ok = Talk.says(game,"This is the office") and ok
 		ok = Talk.says(game,way.call) and ok
 		Talk.listen(game)
 		game.ticket.close()
@@ -193,7 +211,7 @@ static func act(ending: String, way: Dictionary) -> void:
 	kept("Milepost 9")
 	ok = Talk.with(game,"jo",["Ten of ours",way.first]) and story.at("act1_timetable","last_call") and ok
 	kept("last call")
-	ok = Talk.with(game,"ticket",["About No. 6",way.end]+(["last thing he ever","It's said"] if ending=="sent" else [])) and ok
+	ok = Talk.with(game,"ticket",["About the tanker",way.end]+(["He'll see it go by","It's said"] if ending=="sent" else [])) and ok
 	if ending=="sent":
 		game.player.position = Vector3(-1.95,.003,-14)
 		game.player.rotation.y = -PI/2
@@ -204,7 +222,7 @@ static func act(ending: String, way: Dictionary) -> void:
 	ok = game.director.ring() and ok
 	if ending=="relieved":
 		game.people.refresh()
-		ok = Talk.with(game,"conductor",["I'm your relief","Ticket shut it","It got in","I have the board"]) and story.has("wendell_relieved") and ok
+		ok = Talk.with(game,"conductor",["I'm your relief","Ticket shut it","It got in","I have the watch"]) and story.has("wendell_relieved") and ok
 		game.director.raid("raid_410")
 	ok = await survive("raid_410") and ok
 	game.director.cues.clear()
@@ -218,7 +236,7 @@ static func act(ending: String, way: Dictionary) -> void:
 			far = maxf(far,engine.position.z)
 			if game.news.reading():
 				break
-		ok = far>75 and not engine.visible and ok
+		ok = far>75 and not engine.visible and not game.fixtures.here.has("fev_tanker") and ok
 	ok = game.news.reading() and story.at("act1_timetable",ending) and story.has("act1_complete") and ok
 	for i in 20:
 		game.news.turn = 9
@@ -252,6 +270,7 @@ static func errands() -> void:
 	ok = game.fixtures.use("radio_mast") and ok
 	game.ticket.close()
 	ok = Talk.with(game,"hollis",["mast's live","Play the record"]) and ok
+	ok = Talk.with(game,"ticket",["in the tanker","didn't send an army","does he want with it"]) and story.has("tanker_told") and ok
 	ok = Talk.with(game,"ticket",["knew that voice","polite about it"]) and ok
 	ok = Talk.with(game,"lottie",["holding a room","still on shift"]) and story.has("knows_wendell") and ok
 	ok = Talk.with(game,"ticket",["Tell me about Wendell","full of people"]) and story.has("ticket_told") and ok

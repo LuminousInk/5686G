@@ -1,7 +1,7 @@
 class_name Director
 extends Node
 
-# Runs the act: the opening, the raids on the timetable, the voice on the loudspeakers, the road north and the end.
+# Runs the act: the opening, the raids, the voice on the loudspeakers, the road north and the end.
 const RAIDS := {"first_bell":"raid_640","second_bell":"raid_915","hold":"raid_410","send":"raid_410","talk":"raid_410"}
 var game
 var words := {}
@@ -60,7 +60,7 @@ func due() -> String:
 	return RAIDS.get(game.story.quests["act1_timetable"].stage,"")
 
 
-# The yard bell. It brings on whatever the timetable has next.
+# The yard bell. It brings on whatever is due next.
 func ring() -> bool:
 	if game.yard.defense.active or game.hp<=0:
 		return false
@@ -131,7 +131,7 @@ func raid(id: String) -> bool:
 	label = id
 	fighting = true
 	game.notify(plan.get("title","They are back"))
-	speak("The Conductor",id)
+	speak("The Tallyman",id)
 	game.story.fired.emit("bell")
 	return true
 

@@ -15,7 +15,7 @@ else
 
 ~ hub
 - I took this off a dead raider. [if story.can("dealer_accept")] => offer
-- I know who's selling the timetable. [if story.can("dealer_open")] => weigh
+- I know who's selling our watch list. [if story.can("dealer_open")] => weigh
 - Where was I looking? [if story.at("act1_brazos_rumors","trail") or story.at("act1_brazos_rumors","teel")] => where
 - What happened to Teel? [if story.has("dealer_deal_resolved")] => aftermath
 - [Lead Slinger] The east lane is a clear shot. [if story.perk("lead_slinger")] => east
@@ -55,8 +55,9 @@ Dealer: There's a gap behind the boxcars. I've measured it.
 => END
 
 ~ offer
-Dealer: Let me see. Waybill. Star punch. One consignment, "Roundhouse, 6:40 and 9:15," paid in advance.
-Dealer: That isn't a raid plan, friend. That's a freight order. Somebody booked us.
+Dealer: Let me see. Waybill. Star punch. "Roundhouse, gates change 6:40, 9:15 and 4:10." Paid in advance.
+Dealer: That's our watch list, friend. Every minute there's nobody sat at the gate. The depot has a copy, so the wagons know when to knock. Somebody sold it.
+Dealer: And raiders don't pay in advance. That's foundry slag on the corner. This was bought in Dallas.
 Dealer: Only one punch cuts a star, and it hangs on a nail in the Temple depot. East gate, follow the road, twenty minutes if you dawdle.
 - Who carried it? => carried
 - I'll go and ask at the depot. => accept
@@ -81,10 +82,10 @@ else
 Dealer: Amos Teel. He waters his neighbor's plants.
 Dealer: And they've got the girl. That's how it's always done. Nobody sells their neighbors for money. The money's just so they don't have to say it.
 Dealer: So what's it worth, and to who?
-- Put it on the board. Everybody should know who booked us. => open
+- Put it on the board. Everybody should know who sold us. => open
 - The railroad pays for this sort of thing. => rail
 - Lock it in your drawer. He's got enough trouble. => private
-- He keeps sending timetables. We write them. [if story.can("dealer_double")] => double
+- He keeps sending lists. We write them. [if story.can("dealer_double")] => double
 - I haven't decided. => END
 
 ~ open

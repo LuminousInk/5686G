@@ -3,7 +3,7 @@
  "quests": [
   {
    "id": "act1_timetable",
-   "title": "The Iron Timetable",
+   "title": "What's in the Tank",
    "main": true,
    "initial_stage": "wake",
    "terminal_stages": [
@@ -43,7 +43,7 @@
     },
     {
      "id": "first_bell",
-     "objective": "No. 6's tag says 6:40. Ask Deacon to ring the bell when you are ready for it.",
+     "objective": "The gate changes at 6:40, and somebody else knows it. Ask Deacon to ring the bell when you are ready for it.",
      "at": [
       "deacon"
      ]
@@ -57,31 +57,31 @@
     },
     {
      "id": "trail",
-     "objective": "Find out who in Temple has been selling the yard's timetable.",
+     "objective": "Find out who in Temple has been selling the yard's watch list.",
      "at": []
     },
     {
      "id": "second_bell",
-     "objective": "The waybill says 9:15. Ring the bell when you are ready.",
+     "objective": "The next gate change on the waybill is 9:15. Ring the bell when you are ready.",
      "at": [
       "deacon"
      ]
     },
     {
      "id": "scout",
-     "objective": "Whatever spoke on the loudspeakers wants No. 6. Jo Baca has seen where it came from.",
+     "objective": "Overlord Hephaestus wants the tanker in the shed. Jo Baca has seen his people getting ready to move it.",
      "at": [
       "jo"
      ]
     },
     {
      "id": "road",
-     "objective": "Go up I-35 with Jo's report and bring the work gang home.",
+     "objective": "Go up I-35 and bring the prisoners home.",
      "at": []
     },
     {
      "id": "last_call",
-     "objective": "It is coming at 4:10 for No. 6. Decide with Ticket what happens to the engine.",
+     "objective": "The Horde comes for the tanker at 4:10. Decide with Ticket what happens to it.",
      "at": [
       "ticket"
      ]
@@ -95,7 +95,7 @@
     },
     {
      "id": "send",
-     "objective": "Fit the governor to No. 6, then ring the bell.",
+     "objective": "Fit the governor to No. 6, then ring the bell. She takes the tanker with her.",
      "at": [
       "no6!governor_fitted",
       "deacon"
@@ -103,7 +103,7 @@
     },
     {
      "id": "talk",
-     "objective": "Ring the bell, then meet the Conductor at the front gate. Alone.",
+     "objective": "Ring the bell, then meet the Tallyman at the front gate. Alone.",
      "at": [
       "deacon"
      ]
@@ -115,12 +115,12 @@
     },
     {
      "id": "sent",
-     "objective": "No. 6 went north.",
+     "objective": "The tanker went north, and burned.",
      "at": []
     },
     {
      "id": "relieved",
-     "objective": "The night dispatcher clocked off.",
+     "objective": "The night watchman went off shift.",
      "at": []
     }
    ],
@@ -191,7 +191,7 @@
       "caps": 0,
       "reputation": {}
      },
-     "summary": "They came at 6:40. To the minute.",
+     "summary": "They came at 6:40, on the minute the gate changes.",
      "xp": 80,
      "event": "raid_640"
     },
@@ -218,7 +218,7 @@
       "caps": 0,
       "reputation": {}
      },
-     "summary": "Amos Teel sold the timetable. They have his daughter.",
+     "summary": "Amos Teel sold the watch list. The Horde has his daughter.",
      "event": "quest:dealer_done"
     },
     {
@@ -233,7 +233,7 @@
       "caps": 0,
       "reputation": {}
      },
-     "summary": "The first real raid, and a voice on the loudspeakers with very good manners.",
+     "summary": "The Ironhide Horde, and what it wants: the tanker behind No. 6.",
      "xp": 120,
      "event": "raid_915"
     },
@@ -247,7 +247,7 @@
       "caps": 0,
       "reputation": {}
      },
-     "summary": "Jo Baca has seen rail being laid at Milepost 9. By people.",
+     "summary": "Jo Baca has seen I-35 being cleared at Milepost 9. By people in chains.",
      "event": "quest:scout_accept"
     },
     {
@@ -260,7 +260,7 @@
       "caps": 0,
       "reputation": {}
      },
-     "summary": "The work gang is out. The Conductor has moved his timetable up.",
+     "summary": "The prisoners are out. Hephaestus is sending a hauler for the tanker anyway.",
      "event": "quest:scout_done"
     },
     {
@@ -275,7 +275,7 @@
       "caps": 0,
       "reputation": {}
      },
-     "summary": "Nobody gets No. 6. The yard stands and fights."
+     "summary": "Nobody gets the tanker. The yard stands and fights."
     },
     {
      "id": "t_send",
@@ -289,7 +289,7 @@
       "caps": 0,
       "reputation": {}
      },
-     "summary": "He wants No. 6. He is going to get all of her."
+     "summary": "The tanker goes north on No. 6, with the reactor open. Nobody gets it, ever."
     },
     {
      "id": "t_talk",
@@ -378,7 +378,7 @@
        "lone_star": 2
       }
      },
-     "summary": "No. 6 left on time, wide open, with nobody aboard.",
+     "summary": "No. 6 took the tanker north, wide open, with nobody aboard.",
      "xp": 300,
      "event": "raid_410"
     },
@@ -486,7 +486,7 @@
       "caps": 0,
       "reputation": {}
      },
-     "summary": "Reactor live. Pilot out. And a small star-shaped hole punched beside the words DEPARTS 6:40.",
+     "summary": "Reactor live. Pilot out. And a small star-shaped hole punched beside the words GATE CHANGES 6:40.",
      "event": "tag_read"
     },
     {
@@ -634,7 +634,7 @@
     },
     {
      "id": "double_agent",
-     "objective": "Teel still sells timetables. You write them now.",
+     "objective": "Teel still sells watch lists. You write them now.",
      "at": []
     }
    ],
@@ -649,7 +649,7 @@
       "caps": 0,
       "reputation": {}
      },
-     "summary": "A raider died holding a waybill for a train that does not run.",
+     "summary": "A raider died holding a waybill with our gate changes on it.",
      "event": "raid_640"
     },
     {
@@ -695,7 +695,7 @@
       "caps": 0,
       "reputation": {}
      },
-     "summary": "The depot ledger lists our raids as departures.",
+     "summary": "The depot ledger lists the minutes our gate stands empty.",
      "xp": 40,
      "event": "ledger_read"
     },
@@ -711,7 +711,7 @@
       "caps": 0,
       "reputation": {}
      },
-     "summary": "They have his daughter Ruth at Milepost 9. Every timetable buys her a week.",
+     "summary": "They have his daughter Ruth at Milepost 9. Every list buys her a week.",
      "xp": 40,
      "event": "teel_told"
     },
@@ -788,7 +788,7 @@
        "temple": 2
       }
      },
-     "summary": "Teel sends the Horde the timetable you wrote.",
+     "summary": "Teel sends the Horde the watch list you wrote.",
      "xp": 120,
      "needs": [
       "teel_turned"
@@ -836,7 +836,7 @@
     },
     {
      "id": "camp",
-     "objective": "Free the work gang at Milepost 9.",
+     "objective": "Free the prisoners at Milepost 9.",
      "at": [
       "milepost"
      ]
@@ -904,7 +904,7 @@
       "caps": 0,
       "reputation": {}
      },
-     "summary": "Forty miles of new rail, laid by people in chains. Two of them had tags from your convoy.",
+     "summary": "Forty miles of I-35, cleared by people in chains. Two of them had tags from your convoy.",
      "xp": 30,
      "event": "register_read"
     },
@@ -1196,7 +1196,7 @@
       "caps": 0,
       "reputation": {}
      },
-     "summary": "Night dispatcher. Paid monthly. Went to work nineteen years ago.",
+     "summary": "Night watchman. Paid monthly. Went to work nineteen years ago.",
      "xp": 20
     },
     {
