@@ -146,6 +146,8 @@ def main():
     parser.add_argument("--blender", default="blender")
     parser.add_argument("--workers", default=1, type=int, choices=range(1, 5))
     parser.add_argument("--rendered", action="store_true")
+    parser.add_argument("--refit", action="store_true", help="Compile the optional C++17 diagnostic in scratch")
+    parser.add_argument("--fail-on-contact", action="store_true", help="Exit 2 after reporting any sampled contact")
     args = parser.parse_args()
     destination = external(args.report)
     require(destination.parent.is_dir() and not destination.exists(), "Use a fresh report path")
@@ -161,13 +163,25 @@ def main():
     print("PRIVATE import and skin check", info["samples"], info["bakes"], flush=True)
     with TemporaryDirectory(prefix="private-fitting-") as name:
         folder = external(name)
-        np.savez(folder / "fit.npz", **arrays)
-        rows = segments(folder, args.workers, info["samples"], args.blender)
+        if args.refit:
+            from contact_refit import compile_scanner, scan
+            garment, _ = model_pair(settings, calibration)
+            roles = [garment.names[i] for i in garment.joints]
+            require(garment.digest == info["garment"], "Changed wardrobe inputs")
+            rows, info["refit"] = scan(compile_scanner(folder), arrays, roles, args.workers)
+        else:
+            np.savez(folder / "fit.npz", **arrays)
+            rows = segments(folder, args.workers, info["samples"], args.blender)
     info["contact"] = summarize(rows)
+    extra = info.get("refit", {}).get("between_garment_groups", {}).get("samples", 0)
     with destination.open("x", encoding="utf-8") as report:
         json.dump(info, report, indent=2, allow_nan=False)
         report.write("\n")
     print("PRIVATE geometry", info["contact"])
+    if args.refit:
+        print("PRIVATE inter-group contact samples", extra)
+    if args.fail_on_contact and (info["contact"]["intersecting_samples"] or extra):
+        raise SystemExit(2)
 
 
 if __name__ == "__main__":

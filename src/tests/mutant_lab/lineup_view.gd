@@ -4,7 +4,8 @@ extends RefCounted
 
 const Yard = preload("res://tests/mutant_lab/rail_yard.gd")
 const Roster = preload("res://tests/mutant_lab/lineup_roster.gd")
-const MARK := Vector3(-2.3, 0.0, 8.2)
+# Clear concrete between the two sidings and in front of the switch gear.
+const MARK := Vector3(0.0, 0.0, 12.5)
 var camera: Camera3D
 var edge: DirectionalLight3D
 var env: Environment
@@ -20,6 +21,12 @@ func prepare(stage: Node3D) -> void:
 	camera = Camera3D.new()
 	edge = DirectionalLight3D.new()
 	Yard.build(stage)
+	# Only the detached review copy has a camera in the service lane.
+	# Keep its foreground equipment and foliage out of the sightline.
+	for id in ["Services", "Yucca"]:
+		var foreground := stage.get_node_or_null(NodePath(id)) as MeshInstance3D
+		if foreground:
+			foreground.hide()
 	var world := stage.find_children("*", "WorldEnvironment", true, false)[0] as WorldEnvironment
 	env = world.environment
 	var lights := stage.find_children("*", "DirectionalLight3D", true, false)
@@ -71,11 +78,12 @@ func reset() -> void:
 func frame(roster: Roster, extent: Vector2) -> void:
 	var aspect := maxf(0.35, extent.x / maxf(extent.y, 1.0))
 	var count := 1 if roster.solo else roster.members.size()
-	var span := maxf(5.18, (Roster.GAP * count + 0.55) / aspect)
+	var margin := 2.55 if count == 8 else 0.55
+	var span := maxf(5.18, (Roster.GAP * count + margin) / aspect)
 	if aspect < 1.0:
 		# Allow for a second row of controls on short portrait screens.
 		span = maxf(span, lerpf(5.18, 6.48, smoothstep(0.56, 1.0, aspect)))
-	var distance := clampf(span * 1.26, 5.75, 7.45)
+	var distance := clampf(span * 1.26, 5.75, 7.45 if roster.solo else 16.0)
 	var target := Vector3(0, 1.77, 0)
 	var eye := Vector3(0, 1.47, distance)
 	if roster.solo:

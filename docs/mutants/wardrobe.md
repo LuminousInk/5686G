@@ -57,3 +57,24 @@ python tools/characters/mutant_motion/wardrobe_audit.py \
 ```
 
 The `display` field identifies the packet and body triangle count. Check it before accepting a report for any outfit. A pass on a different body or subdivision level does not establish clearance.
+
+## Recheck a repair
+
+The Blender scan remains the default. An optional C++17 diagnostic builds a bounding volume hierarchy for the first sampled pose, then updates its bounds on subsequent poses. This can speed up repeated fitting work. It also checks for contact between different groups on the garment. Both routes require the same pinned inputs, the same native stream and a fresh private output file.
+
+Install a local C++17 compiler available as `c++` for this diagnostic. The wrapper compiles the included source into an external temporary directory. It passes bounded binary records through standard input. The executable reads no project files. The implementation supports little-endian hosts with 32-bit floats. No compiled tool or generated assets belong in the checkout.
+
+```sh
+python tools/characters/mutant_motion/wardrobe_audit.py \
+  --roles "$MUTANT_LAB_ROLES" --calibration "$MUTANT_LAB_CALIBRATION" \
+  --settings "$kit" --pin "$kit_pin" --stream "$scratch/fitting.bin" \
+  --detail "$DETAIL/detail.json" --detail-pin "$DETAIL_PIN" \
+  --workers 2 --rendered --refit --fail-on-contact --report "$scratch/refit.json"
+python -m unittest discover -s tests/mutant_lab -v
+```
+
+- `--fail-on-contact` works with either scan. It exits 2 after a complete report if the selected checks found any contact. Argument errors can also exit 2. Confirm the expected report exists, matches the intended inputs and has the full sample count before interpreting results.
+- `contact` describes the body against all garment triangles. The optional `refit` object adds a triangle count for each equipment group, per-pair counts, inclusive frame ranges and face indices for the first affected sample. The numbers index the verified body and garment triangle lists. The first reported pair can differ between traversals when several triangles meet.
+- Each garment face votes by the sum of its corner skin weights. Head and neck form one group. The forearm, wrist and fingers form one group per side. The calf and foot form another per side. The torso group includes shoulder, upper arm, belt and thigh joints. Ties resolve in group order. This lets the test flag an arm passing through a body plate or a helmet reaching a shoulder.
+- Contact within one equipment group is outside this test, including collisions between separate panels in that group. Fasteners and overlapping straps may intentionally touch across groups. Inspect reported pairs at the sampled time before changing art. The scanner checks closed triangles at discrete poses, including edge touches. It cannot measure containment, continuous collision, clearance distance or clearance of live physics bodies. Very small and coplanar contacts can differ from Blender due to its overlap conventions and numeric precision.
+- Keep the failing stream as a positive control when refitting. Check correspondence on the failing pose and its neighbors, repeat the full set on the repaired equipment and retain both reports privately. A previous report cannot establish the fit of a new garment or display.

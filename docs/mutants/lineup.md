@@ -38,7 +38,7 @@ godot --path src --resolution 1280x720 --audio-driver Dummy --fixed-fps 30 \
   -s res://tests/mutant_lab/lineup_witness.gd -- "$lineup" "$lineup_pin"
 ```
 
-Repeat the graphical run at `540x960` for portrait controls. Headless adds malformed-input and mid-load rollback cases. Graphical mode checks camera framing, non-overlapping pointer regions and a change in the rendered center of the scene when the light changes. Both verify shared geometry, separate animation state, independent reactions, exact pose replay, touch handling, missing-detail failure and cleanup. Fixed-step captures describe playback. They cannot establish device frame rates.
+Repeat the graphical run at `540x960` for portrait controls. Headless adds malformed-input and mid-load rollback cases. Both variants probe the visible yard meshes for obstructions between the camera and each wearer, and sample ground under the boots in group and solo views. The detached viewer hides service equipment and nearby vegetation in its own copy to keep that camera lane clear. Graphical mode checks camera framing, non-overlapping pointer regions and a change in the rendered center of the scene when the light changes. Both verify shared geometry, separate animation state, independent reactions, exact pose replay, touch handling, missing-detail failure and cleanup. Fixed-step captures describe playback. They cannot establish device frame rates.
 
 ## Inspect
 

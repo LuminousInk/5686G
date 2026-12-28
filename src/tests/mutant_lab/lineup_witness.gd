@@ -2,6 +2,7 @@ extends SceneTree
 ## Check the actual lineup with external inputs. A graphical run also checks
 ## the rendered view and pointer areas. A headless run exercises rollback.
 
+const Sight = preload("res://tests/mutant_lab/lineup_sight.gd")
 const Scene = preload("res://tests/mutant_lab/lineup.tscn")
 const Controls = preload("res://tests/mutant_lab/lineup_controls.gd")
 const Take = preload("res://tests/mutant_lab/take_player.gd")
@@ -9,6 +10,7 @@ const Take = preload("res://tests/mutant_lab/take_player.gd")
 var lab
 var checks := 0
 var failed := ""
+var sight := Sight.new()
 
 
 func _initialize() -> void:
@@ -137,11 +139,15 @@ func _navigation() -> bool:
 	lab.choose(0, false)
 	for i in roster.members.size():
 		var wearer = roster.members[i]
+		if not _require(sight.inspect(wearer.body, lab.view.camera.global_position), "group clearance"):
+			return false
 		var point: Vector3 = wearer.body.global_position + Vector3.UP * 1.76
 		var pixel: Vector2 = lab.view.camera.unproject_position(point)
 		_touch(0, pixel, true)
 		_touch(0, pixel, false)
 		if not _require(roster.solo and roster.selected == i, "tap selects wearer"):
+			return false
+		if not _require(sight.inspect(wearer.body, lab.view.camera.global_position), "solo clearance"):
 			return false
 		for j in roster.members.size():
 			if not _require(roster.members[j].body.is_visible_in_tree() == (i == j), "solo visibility"):
@@ -228,7 +234,7 @@ func _run() -> void:
 	var ok := _require(lab.available and lab.stage.visible, "external lineup")
 	var invalid := Controls.new()
 	if ok:
-		ok = _roster(Take.read(args[0], args[1])) and _playback() and _navigation()
+		ok = _require(sight.prepare(lab), "review geometry") and _roster(Take.read(args[0], args[1])) and _playback() and _navigation()
 	if ok and DisplayServer.get_name() == "headless":
 		ok = _require(invalid.check(lab.stage, args[0], args[1]), "invalid input rollback")
 	elif ok:

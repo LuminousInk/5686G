@@ -7,7 +7,7 @@ const Template = preload("res://tests/mutant_lab/actor_template.gd")
 const Assets = preload("res://tests/mutant_lab/heat_assets.gd")
 const Source = preload("res://tests/mutant_lab/lineup_source.gd")
 const Take = preload("res://tests/mutant_lab/take_player.gd")
-const GAP := 2.04
+const GAP := 2.34
 
 var members: Array[Wearer] = []
 var issue := ""
@@ -68,7 +68,8 @@ func arrange(index: int, isolate: bool) -> bool:
 	for i in members.size():
 		var body := members[i].body
 		var lane := float(i) - (members.size() - 1) * 0.5
-		var stagger := 0.16 - absf(lane) * 0.27
+		# Pull the extreme lanes onto wider concrete when comparing eight.
+		var stagger := 0.08 - absf(lane) * 0.16 + maxf(0.0, absf(lane) - 3.0) * 2.4
 		body.position = Vector3.ZERO if solo else Vector3(lane * GAP, 0.0, stagger)
 		body.rotation.y = PI if solo else PI - clampf(lane * 0.16, -0.47, 0.47)
 		body.visible = not solo or selected == i
