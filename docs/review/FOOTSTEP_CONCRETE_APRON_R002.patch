@@ -1,0 +1,88 @@
+diff --git a/src/gameplay/fps_controller.gd b/src/gameplay/fps_controller.gd
+--- a/src/gameplay/fps_controller.gd
++++ b/src/gameplay/fps_controller.gd
+@@ -10,6 +10,10 @@
+ var direction := Vector2.ZERO
+ var sprinting := false
+ var jump_requested := false
++const FOOTSTEP_DISTANCE := PI / 1.9 # existing visual stride phase, abs(cos) period PI
++var footstep_travel := 0.0
++var footstep_last := Vector3.ZERO
++var footstep_last_valid := false
+ 
+ 
+ func _ready() -> void:
+@@ -31,6 +35,9 @@
+ func move(axis: Vector2, sprint: bool = false) -> void:
+ 	direction = axis.limit_length()
+ 	sprinting = sprint
++	if direction.is_zero_approx():
++		footstep_travel = 0.0
++		footstep_last_valid = false
+ 
+ 
+ func look(radians: Vector2) -> void:
+@@ -49,6 +56,8 @@
+ 
+ 
+ func _physics_process(delta: float) -> void:
++	var before_step := global_position
++	var was_grounded := is_on_floor()
+ 	var motion := basis * Vector3(direction.x, 0, direction.y) * (SPRINT if sprinting else WALK)
+ 	velocity.x = motion.x
+ 	velocity.z = motion.z
+@@ -61,6 +70,7 @@
+ 		velocity += get_gravity() * delta
+ 	jump_requested = false
+ 	move_and_slide()
++	footstep_update(before_step,was_grounded)
+ 
+ 
+ func try_step(travel: Vector3) -> void:
+@@ -80,3 +90,46 @@
+ 	var rise := lift.y + hit.get_travel().y
+ 	if rise > safe_margin and rise <= STEP + safe_margin and hit.get_normal().y >= cos(floor_max_angle):
+ 		global_position.y += rise
++
++
++func footstep_update(before_step: Vector3, was_grounded: bool) -> void:
++	# Movement capture is within the same physics operation. A teleport outside that
++	# operation cannot inflate the distance, and invalidates the previous phase.
++	if footstep_last_valid and before_step.distance_to(footstep_last) > .25:
++		footstep_travel = 0.0
++	footstep_last = global_position
++	footstep_last_valid = true
++	var game = get_parent().get_node_or_null("Game")
++	var console := get_node_or_null("/root/LimboConsole")
++	if game == null or game.audio == null or game.shell == null or game.corridor == null or game.car == null or game.overview == null or (console != null and console.is_open()) or get_tree().paused or game.hp <= 0 or game.car.driving or game.shell.opened() or game.overview.visible or game.corridor.atlas.visible or game.pad.tab >= 0 or not game.modal.is_empty() or not game.car.bay.screen.is_empty() or game.armory.active or direction.is_zero_approx() or not was_grounded or not is_on_floor() or not is_physics_processing():
++		footstep_travel = 0.0
++		return
++	var actual := Vector2(global_position.x-before_step.x,global_position.z-before_step.z).length()
++	if actual <= .0001:
++		footstep_travel = 0.0
++		return
++	footstep_travel += actual
++	if footstep_travel < FOOTSTEP_DISTANCE:
++		return
++	# One query per due step, no catch-up loop, including unknown supports.
++	footstep_travel = fmod(footstep_travel,FOOTSTEP_DISTANCE)
++	var contact := footstep_support(game)
++	if not contact.is_empty() and not game.audio.unresolved.has("footstep.concrete"):
++		game.audio.spatial("footstep.concrete",contact.position)
++
++
++func footstep_support(game) -> Dictionary:
++	var query := PhysicsRayQueryParameters3D.create(global_position+Vector3.UP*.16,global_position-Vector3.UP*.22,1,[get_rid()])
++	var contact := get_world_3d().direct_space_state.intersect_ray(query)
++	if contact.is_empty() or contact.normal.dot(up_direction) < cos(floor_max_angle):
++		return {}
++	var depot := get_parent().get_node_or_null("DepotYard") as StaticBody3D
++	if depot == null or contact.collider != depot:
++		return {}
++	var local_point := depot.to_local(contact.position)
++	# Exact authored Apron outer concrete face: radius >=7.8. Exclude rail/stone
++	# rings extending to 8.03 and the central iron/wet depression. Restrict to
++	# known flat apron height, not other surfaces on this same collision body.
++	if Vector2(local_point.x,local_point.z).length() < 8.05 or absf(local_point.y) > .025:
++		return {}
++	return contact
