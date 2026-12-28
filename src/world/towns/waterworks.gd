@@ -1,6 +1,6 @@
 extends "res://world/towns/fittings.gd"
 
-const TYPES := ["concrete_dam","spillway","pump_room","brazos_bridge","toll_gate"]
+const TYPES := ["concrete_dam","spillway","pump_room","brazos_bridge","toll_gate","jersey_barrier"]
 const SLATE := "666355"
 const CHALK := "c2b293"
 
@@ -13,6 +13,7 @@ func build(kit,kind: String,size: Vector3) -> void:
 		"pump_room": station()
 		"brazos_bridge": checkpoint()
 		"toll_gate": toll()
+		"jersey_barrier": barrier()
 
 
 func face() -> void:
@@ -200,3 +201,21 @@ func toll() -> void:
 	for i in [-1,1]:
 		box(i*5.63,.72,.21,1.21,1.21,.35,BLACK)
 		box(i*5.63,.72,.43,.56,.56,.19,LAMP,"beacon")
+
+
+func barrier() -> void:
+	# Each barrier sits sideways to traffic, with reflectors on both ends.
+	box(0,.22,0,2.99,.96,.64,SLATE)
+	box(0,1.32,0,2.94,1.52,.37,"89795f")
+	box(0,2.04,0,3.03,.14,.47,IRON,"steel")
+	for side: int in [-1,1]:
+		box(0,.69,.22*side,2.99,.54,.15,SAND,"stone",Basis(Vector3.RIGHT,-side*.34))
+		box(0,1.51,side*.2,2.82,.82,.064,BLACK)
+		for i in 5:
+			box(-1.01+.51*i,1.53,side*.26,.24,.8,.061,GOLD,"steel",Basis(Vector3.BACK,-.48*side))
+		box(1.48*side,1.31,0,.049,1.52,.37,RUST,"steel")
+		for j in 3:
+			box(1.51*side,1.1+.29*j,0,.055,.15,.34,GOLD if j!=1 else BONE,"steel")
+		if number%3:
+			box(.98*side,2.13,0,.16,.16,.36,LAMP,"lamp")
+		box(side*.84,.28,.32*side,.56,.16,.051,BLACK)

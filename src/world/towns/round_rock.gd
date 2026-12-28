@@ -209,7 +209,8 @@ func sales_floor() -> void:
 				var c := Vector3(x,7.72,z+.53)
 				beam(c+Vector3.UP*2.32,c,.07,IRON)
 				k.place("steel",c,Vector3(2.91,.91,.12),RED if j==2 else SEA)
-				label(c+Vector3.BACK*.082,.44,"PRODUCE" if j==2 else "DAIRY")
+				var category := ("PRODUCE" if side<0 else "BAKERY") if j==2 else ("DAIRY" if side<0 else "PHARMACY")
+				label(c+Vector3.BACK*.082,.44,category)
 	for j in 3:
 		var x := -4.1+j*.43
 		var p := Vector3(x,3.24,19.36-j*.84)

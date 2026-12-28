@@ -274,7 +274,7 @@ func capture() -> void:
 	await stream(drive.car.global_position)
 	if not "sunset" in args:
 		for id: String in drive.atlas:
-			if id in ["boneyard","sunset"]:continue
+			if id in ["boneyard","sunset"] or id in drive.stops.posts:continue
 			var row: Array = drive.atlas[id]
 			await stream(Vector3(row[1],0.,row[2]))
 		for k in range(0,29,4):

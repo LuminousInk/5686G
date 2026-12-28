@@ -48,6 +48,8 @@ func build(id: String,entries: Array,corridor) -> void:
 		world = null
 		return
 	kit = preload("res://world/civic.gd").new()
+	if id=="nukees":
+		preload("res://world/towns/travel_plaza.gd").new().islands(self,entries)
 	if id in ["mart","cavern","carswell","fort_hood","belton"]:
 		preload("res://world/towns/edges.gd").new().build(self)
 	var row: Array = SIGNS[id]
@@ -74,6 +76,8 @@ func build(id: String,entries: Array,corridor) -> void:
 			preload("res://world/cities/frontier.gd").new().build(self)
 		"poseidon","comanche_peak","paluxy","eden":
 			preload("res://world/worksites.gd").new().build(self)
+			if id=="comanche_peak":
+				preload("res://world/towns/power_station.gd").new().intakes(self)
 		"gruene":
 			var rng := RandomNumberGenerator.new()
 			rng.seed = id.hash()
@@ -104,6 +108,8 @@ func build(id: String,entries: Array,corridor) -> void:
 				kit.place("stone",p+Vector3.UP*.47,Vector3(1.3,1.,1.25),"5f674d")
 				kit.place("stone",p+Vector3.UP*.75,Vector3(1.36,.1,1.31),"efc172")
 		"dealey","robco","carswell":
+			if id=="robco":
+				preload("res://world/towns/arena.gd").new().yard(self)
 			if id=="dealey":
 				preload("res://world/cities/highline.gd").new().build(self)
 				preload("res://world/cities/frontier.gd").new().build(self)

@@ -10,12 +10,16 @@ const Airfields = preload("res://world/towns/airfields.gd")
 const Speedway = preload("res://world/towns/speedway.gd")
 const Hall = preload("res://world/towns/gruene.gd")
 const Waterworks = preload("res://world/towns/waterworks.gd")
-const TOWNS := [RoundRock,Shelter,Airfields,Speedway,Hall,Waterworks]
+const Plaza = preload("res://world/towns/travel_plaza.gd")
+const Wattz = preload("res://world/towns/wattz.gd")
+const Robotics = preload("res://world/towns/arena.gd")
+const Station = preload("res://world/towns/power_station.gd")
+const TOWNS := [RoundRock,Shelter,Airfields,Speedway,Hall,Waterworks,Plaza,Wattz,Robotics,Station]
 const KINDS := ["humvee","radar","refinery_plans",
 	"vertibird_wreck","canal_bed","canal_arch","canal_span","capitol_dome","capitol_wing","capitol_column","ut_tower",
 	"mission_facade","bell_tower","cloister","stockyards_arch","neon_sign",
 	"mireles_shop","harkins_shop","navarro_shop","mireles_wall","harkins_wall",
-	"navarro_wall","tower_americas","robco_dome","reunion_tower","shattered_crown"]
+	"navarro_wall","tower_americas","reunion_tower","shattered_crown"]
 static func supports(kind: String) -> bool:
 	for works in TOWNS:
 		if kind in works.TYPES:
@@ -65,7 +69,9 @@ func template(style: String) -> Mesh:
 		return st.commit()
 	if templates.has(style):
 		return templates[style]
-	if style=="sprig":
+	if style=="cooler_shell":
+		templates[style] = Station.profile()
+	elif style=="sprig":
 		var sprig := QuadMesh.new()
 		templates[style] = sprig
 	elif style=="bough":
@@ -158,13 +164,6 @@ func prepare(id: String, kind: String, size: Vector3, title: String) -> void:
 			preload("res://world/cities/capitol.gd").new().build(self,kind,size)
 		"mission_facade","bell_tower","cloister","tower_americas":
 			preload("res://world/cities/mission.gd").new().build(self,kind,size)
-		"robco_dome":
-			block(size,DARK)
-			for y in range(3,int(size.y),6):
-				place("stone",Vector3.UP*y,Vector3(size.x+.4,.7,size.z+.8),RUST)
-			for x in [-7,7]:
-				place("stone",Vector3(x,size.y*.5,4.6),Vector3(.9,size.y,.9),STONE)
-			place("lamp",Vector3(0,size.y-2,4.6),Vector3(12,.24,.24),GOLD)
 		_ when kind in Works.TYPES:
 			Works.new().build(self,kind,size)
 		_ when kind in Landmarks.TYPES:

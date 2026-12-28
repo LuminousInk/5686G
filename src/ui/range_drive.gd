@@ -11,6 +11,8 @@ var eye := Camera3D.new()
 var flying := false
 var settle := 0
 var atlas := {}
+var stops: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://ui/debug_stops.json"))
+var arrival := Vector2.INF
 var area := ""
 var window
 var axes := Vector2.ZERO
@@ -57,10 +59,21 @@ func prepare(session) -> void:
 	atlas["sunset"] = ["Sunset Service · I-35",START.x,START.z]
 	for entry: Dictionary in world.plan.sectors:
 		atlas[entry.id] = [entry.title,entry.xz[0],entry.xz[1]]
+		if entry.id=="capitol":
+			atlas.merge(stops.posts)
 	if OS.has_feature("web"):
 		window = JavaScriptBridge.get_interface("window")
 		window.loneAtlas(JSON.stringify(atlas))
-	park(START,Vector3.FORWARD)
+	var requested := ""
+	for flag: String in OS.get_cmdline_user_args():
+		if flag.begins_with("--stop="):
+			requested = flag.trim_prefix("--stop=")
+	if atlas.has(requested):
+		if "--fly" in OS.get_cmdline_user_args():
+			take_off()
+		jump(requested)
+	else:
+		park(START,Vector3.FORWARD)
 	if DisplayServer.get_name()!="headless":
 		game.get_parent().garden.apply_quality(false)
 
@@ -134,22 +147,9 @@ func navigate() -> void:
 	elif action.begins_with("sky:"):
 		weather = action.trim_prefix("sky:")
 	elif action.begins_with("jump:"):
-		var id := action.trim_prefix("jump:")
-		if atlas.has(id):
-			var point := Vector3(atlas[id][1],0.,atlas[id][2])
-			if flying:
-				orbit(point)
-			else:
-				park(point,Vector3.FORWARD)
+		jump(action.trim_prefix("jump:"))
 	elif action=="mode" and not flying:
-		car.drive(Vector2.ZERO,true)
-		car.driving = false
-		car.freeze = true
-		flying = true
-		eye.position.y += 4.
-		eye.fov = 68.
-		eye.rotation = Vector3(-.23,eye.rotation.y,0.)
-		settle = 0
+		take_off()
 	elif action=="reset" or action=="mode":
 		park(eye.position if flying else car.position,-eye.basis.z)
 	elif action=="camera" and not flying:
@@ -164,13 +164,43 @@ func navigate() -> void:
 	action = ""
 
 
-func orbit(point: Vector3) -> void:
-	point.y = grade(point)+4.
-	var start := point+Vector3(47.,51.,93.)
-	start.y = maxf(start.y,grade(start)+35.)
-	eye.position = start
-	eye.look_at(point)
-	stream(start,true)
+func take_off() -> void:
+	car.drive(Vector2.ZERO,true)
+	car.driving = false
+	car.freeze = true
+	flying = true
+	eye.position.y += 4.
+	eye.fov = 68.
+	eye.rotation = Vector3(-.23,eye.rotation.y,0.)
+	settle = 0
+
+
+func jump(id: String) -> void:
+	if not atlas.has(id):
+		return
+	var point := Vector3(atlas[id][1],0.,atlas[id][2])
+	if flying:
+		# Both endpoints follow their own terrain height, even over ravines.
+		var pose: Array = stops.arrivals.get(id,[point.x+47.,51.,point.z+93.,point.x,4.,point.z])
+		var start := Vector3(pose[0],pose[1],pose[2])
+		point = Vector3(pose[3],pose[4],pose[5])
+		start.y += grade(start)
+		point.y += grade(point)
+		eye.position = start
+		eye.look_at(point)
+		stream(start,true)
+	elif stops.gates.has(id):
+		var gate: Array = stops.gates[id]
+		var spot := Vector3(gate[0],0.,gate[1])
+		var v := spot.direction_to(Vector3(gate[2],0.,gate[3]))
+		spot.y = grade(spot)+1.05
+		if id=="waco_bridge":
+			spot = world.roads[0].drape(spot-world.position)+world.position+Vector3.UP*.86
+		spawn_at(spot,v)
+	else:
+		park(point,Vector3.FORWARD)
+	area = id
+	arrival = Vector2(last_stream.x,last_stream.z)
 
 
 func park(point: Vector3,facing: Vector3) -> void:
@@ -193,6 +223,11 @@ func park(point: Vector3,facing: Vector3) -> void:
 		v = -v
 	var road_point := curve.sample_baked(offset)+v.cross(Vector3.UP)*minf(road.half*.43,2.87)
 	var spot: Vector3 = road.drape(road_point)+world.position+Vector3.UP*.86
+	spawn_at(spot,v)
+
+
+func spawn_at(spot: Vector3,v: Vector3) -> void:
+	arrival = Vector2.INF
 	car.freeze = true
 	car.driving = true
 	flying = false
@@ -214,13 +249,17 @@ func stream(at: Vector3,warp := false) -> void:
 	if warp or last_stream.distance_squared_to(at)>16.:
 		last_stream = at
 		world.refresh(at,true)
-		var best := INF
-		for id: String in atlas:
-			var p := Vector2(atlas[id][1],atlas[id][2])
-			var d := p.distance_squared_to(Vector2(at.x,at.z))
-			if d<best:
-				best = d
-				area = id
+		var current := Vector2(at.x,at.z)
+		# Do not jump back to the neighboring sector while cycling stops.
+		if arrival.distance_squared_to(current)>=33.*33.:
+			arrival = Vector2.INF
+			var best := INF
+			for id: String in atlas:
+				var p := Vector2(atlas[id][1],atlas[id][2])
+				var d := p.distance_squared_to(current)
+				if d<best:
+					best = d
+					area = id
 	if warp:
 		world.director.update(at,4.,true)
 		world.terrain.set_camera(eye)
