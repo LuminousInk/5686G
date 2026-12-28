@@ -82,8 +82,10 @@ func _setup(args: PackedStringArray) -> bool:
 		expected += gun.burst
 		var entry: Dictionary = data.loadouts[i].ref
 		var record := Take.read(entry.path, entry.sha256)
-		for key in ["item", "support"]:
-			var piece: Node3D = gun.gear.get(key)
+		for key in ["item", "support", "meter"]:
+			if not record.has(key):
+				continue
+			var piece: Node3D = gun.gear.meter.root if key == "meter" else gun.gear.get(key)
 			var mesh := piece.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 			var source: String = record[key].path
 			if lookup.has(source) and lookup[source][0] == record[key]:

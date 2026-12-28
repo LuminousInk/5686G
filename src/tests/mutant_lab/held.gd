@@ -3,6 +3,8 @@ extends RefCounted
 ## The dominant hand drives the prop. Loss of support cancels the visible pose.
 
 const Take = preload("res://tests/mutant_lab/take_player.gd")
+const Join = preload("res://tests/mutant_lab/take_join.gd")
+const Meter = preload("res://tests/mutant_lab/charge_meter.gd")
 const Source = preload("res://tests/mutant_lab/prop_source.gd")
 const Wearer = preload("res://tests/mutant_lab/wearer.gd")
 const Lineup = preload("res://tests/mutant_lab/lineup_source.gd")
@@ -14,6 +16,9 @@ const MAX_TWIST := 0.003
 
 var wearer: Wearer
 var stance := Take.new()
+var reload_take: Take
+var meter: Meter
+var return_path := Join.new()
 var carrier: Node3D
 var item: Node3D
 var support: Node3D
@@ -37,11 +42,17 @@ static func _vector(row: Array) -> Vector3:
 
 
 static func valid(data: Dictionary, actor: String, kit: String, count: int) -> bool:
-	if data.size() != FIELDS.size() or not data.has_all(FIELDS) or not data.format is String or data.format != FORMAT:
+	var fields := FIELDS.size() + int(data.has("reload")) + int(data.has("meter"))
+	if data.size() != fields or not data.has_all(FIELDS) or not data.format is String or data.format != FORMAT:
 		return false
 	if not Take._digest(data.source) or data.source != actor or not Take._digest(data.kit) or data.kit != kit:
 		return false
 	if not Lineup._reference(data.stance) or not Source.valid(data.item) or not Source.valid(data.support):
+		return false
+	if data.has("reload") and (not Lineup._reference(data.reload) or data.reload.sha256 == data.stance.sha256):
+		return false
+	if data.has("meter") and (not data.has("reload") or not Source.valid(data.meter) or \
+			data.meter.sha256 in [data.item.sha256, data.support.sha256]):
 		return false
 	if not Take._vector(data.emitter, 3) or _vector(data.emitter).length() > 8.0 or \
 			data.item.sha256 == data.support.sha256 or not data.palms is Array or data.palms.size() != 2:
@@ -72,6 +83,12 @@ func _setup(data: Dictionary, stock: Source) -> bool:
 	var original := wearer.fit.pair.idle
 	if stance.calibration != original.calibration or stance.reference != original.reference or stance.tick != original.tick:
 		return false
+	if data.has("reload"):
+		reload_take = Take.new()
+		var refill: Dictionary = data.reload
+		if not reload_take.prepare(wearer.visual, wearer.actor, refill.path, refill.sha256) or \
+				reload_take.action != &"reload" or not Join.matches(stance, reload_take):
+			return false
 	for row in data.palms:
 		var joint := stance.skin.get_bind_bone(int(row.bind))
 		if joint < 0 or joint >= stance.rig.get_bone_count() or joint in joints:
@@ -93,6 +110,10 @@ func _setup(data: Dictionary, stock: Source) -> bool:
 	if not support:
 		return false
 	carrier.add_child(support)
+	if data.has("meter"):
+		meter = Meter.new()
+		if not meter.attach(carrier, stock, data.meter):
+			return false
 	emitter = Marker3D.new()
 	emitter.position = _vector(data.emitter)
 	carrier.add_child(emitter)
@@ -103,6 +124,16 @@ func _setup(data: Dictionary, stock: Source) -> bool:
 		rotations.append(stance.rig.get_bone_pose_rotation(i))
 		translations.append(stance.rig.get_bone_pose_position(i))
 		scales.append(stance.rig.get_bone_pose_scale(i))
+	if reload_take:
+		if not reload_take.mount(wearer.visual):
+			return false
+		reload_take.begin()
+		var steps := roundi(reload_take.animation.length * Take.RATE)
+		for i in steps + 1:
+			reload_take.seek(i / float(Take.RATE))
+			if not _align():
+				return false
+			return_path.add(carrier.transform * emitter.position)
 	stance.begin()
 	if not _align():
 		return false
@@ -143,21 +174,33 @@ func _align() -> bool:
 func intact() -> bool:
 	return ready and wearer and wearer.holding and wearer._showing_detail() and wearer.fit.ready and \
 			wearer.fit.dressed and is_instance_valid(stance.player) and is_instance_valid(stance.rig) and \
+			(not reload_take or is_instance_valid(reload_take.player)) and \
 			is_instance_valid(carrier) and carrier.get_parent() == wearer.visual and \
+			(not meter or (is_instance_valid(meter.root) and meter.root.get_parent() == carrier and meter.intact())) and \
 			is_instance_valid(emitter) and emitter.get_parent() == carrier and emitter.visible and \
 			is_instance_valid(item) and item.get_parent() == carrier and item.visible and \
 			is_instance_valid(support) and support.get_parent() == carrier and support.visible
 
 
 func sample(seconds: float, clock: float, distance: float) -> bool:
+	return _sample(stance, seconds, clock, distance)
+
+
+func refill(phase: float, clock: float, distance: float) -> bool:
+	if not reload_take:
+		return false
+	return _sample(reload_take, phase * reload_take.animation.length, clock, distance)
+
+
+func _sample(motion: Take, seconds: float, clock: float, distance: float) -> bool:
 	if not ready or not is_instance_valid(carrier):
 		return false
-	if not intact() or not is_finite(seconds) or seconds < 0.0 or seconds > stance.animation.length:
+	if not intact() or not is_finite(seconds) or seconds < 0.0 or seconds > motion.animation.length:
 		carrier.hide()
 		return false
 	# The take includes costume clearance. Reapplying the original adjustment
 	# would rotate the shoulders twice and separate the hands.
-	stance.seek(seconds)
+	motion.seek(seconds)
 	carrier.visible = _align() and wearer.heat.sample(clock, distance)
 	if carrier.visible:
 		last_clock = clock
@@ -167,6 +210,11 @@ func sample(seconds: float, clock: float, distance: float) -> bool:
 
 func detach() -> void:
 	ready = false
+	if reload_take and is_instance_valid(reload_take.player):
+		reload_take.player.free()
+	reload_take = null
+	return_path = Join.new()
+	meter = null
 	if is_instance_valid(carrier):
 		carrier.free()
 	if is_instance_valid(stance.player):

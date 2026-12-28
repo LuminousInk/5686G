@@ -43,6 +43,10 @@ var windup := WINDUP
 var burst := BURST
 var interval := INTERVAL
 var capacity := MAGAZINE
+var reload_phase := 0.0
+var interrupted_at := 0.0
+var return_ticks := 0
+var cycles := 0
 
 
 func setup(session: Session, held: Equipment, actor: CharacterBody3D, vfx: WeaponVfxPool,
@@ -70,7 +74,16 @@ func setup(session: Session, held: Equipment, actor: CharacterBody3D, vfx: Weapo
 	gear = held
 	shooter = actor
 	pool = vfx
+	_indicator()
 	return true
+
+
+func _indicator() -> void:
+	if gear.meter:
+		var progress := reload_phase if state == &"reload" else 0.0
+		if state == &"stagger" and return_ticks > 0:
+			progress = interrupted_at * (1.0 - smoothstep(0.0, float(return_ticks), float(elapsed)))
+		gear.meter.show_level(rounds, capacity, cycles, progress, color)
 
 
 func _enter(next: StringName) -> void:
@@ -126,16 +139,38 @@ func _shoot() -> void:
 func interrupt(defeated: bool, frames := 21) -> void:
 	if state == &"defeat":
 		return
-	cooldown = maxi(frames, 1)
+	# A second short hit cannot shorten an interruption already in progress.
+	cooldown = maxi(cooldown if state == &"stagger" else 1, frames)
 	if defeated:
 		_enter(&"defeat")
 	elif state != &"stagger":
+		interrupted_at = reload_phase if state == &"reload" else 0.0
+		return_ticks = 0
+		if interrupted_at > 0.0:
+			return_ticks = maxi(gear.return_path.duration(interrupted_at), mini(cooldown, 21))
+			cooldown = maxi(cooldown, return_ticks)
 		_enter(&"stagger")
 
 
 func _alive() -> bool:
 	return gear and gear.ready and is_instance_valid(gear.emitter) and is_instance_valid(shooter) \
 			and is_instance_valid(game) and is_instance_valid(game.player) and is_instance_valid(pool)
+
+
+func _pose() -> bool:
+	var distance := gear.wearer.body.global_position.distance_to(game.player.global_position)
+	var seconds := tick / float(HZ)
+	reload_phase = 0.0
+	if gear.reload_take:
+		if state == &"reload":
+			reload_phase = clampf(elapsed / float(RELOAD), 0.0, 1.0)
+			return gear.refill(reload_phase, seconds, distance)
+		if state == &"stagger" and return_ticks > 0 and elapsed <= return_ticks:
+			# Retrace the tested motion. A cancelled reload never grants rounds.
+			reload_phase = gear.return_path.retract(interrupted_at, float(elapsed) / return_ticks)
+			return gear.refill(reload_phase, seconds, distance)
+	var phase := clampf(float(tick - fired_at) / interval, 0.0, 1.0)
+	return gear.sample(phase * gear.stance.animation.length, seconds, distance)
 
 
 func advance(trigger: bool) -> bool:
@@ -146,10 +181,7 @@ func advance(trigger: bool) -> bool:
 	tick += 1
 	elapsed += 1
 	cooldown = maxi(cooldown - 1, 0)
-	var phase := clampf(float(tick - fired_at) / interval, 0.0, 1.0)
-	var distance := gear.wearer.body.global_position.distance_to(game.player.global_position)
-	if not gear.sample(phase * gear.stance.animation.length, tick / float(HZ), distance) or \
-			not gear.emitter.is_visible_in_tree():
+	if not _pose() or not gear.emitter.is_visible_in_tree():
 		return false
 	match state:
 		&"idle":
@@ -178,8 +210,10 @@ func advance(trigger: bool) -> bool:
 		&"reload":
 			if elapsed >= RELOAD:
 				rounds = capacity
+				cycles += 1
 				_enter(&"idle")
 		&"stagger":
 			if cooldown == 0:
 				_enter(&"idle")
+	_indicator()
 	return true

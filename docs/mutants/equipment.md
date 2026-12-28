@@ -20,7 +20,7 @@ Inspect both the process status and the engine log. In graphical mode the firing
 
 ## Private loadout
 
-Supply a digest-bound UTF-8 JSON object with exactly the following fields.
+Supply a digest-bound UTF-8 JSON object with the following fields. Only the last two are optional. Unknown fields fail the load.
 
 | Field | Meaning |
 | --- | --- |
@@ -30,12 +30,20 @@ Supply a digest-bound UTF-8 JSON object with exactly the following fields.
 | `palms` | Two grip records, dominant then supporting hand |
 | `item`, `support` | Two distinct rigid prop records, one for the original equipment and one for its fitted hand guards |
 | `emitter` | Three coordinates at the visible tip, in metres in the first pose’s visual frame. The firing direction is local +Z. |
+| `reload` | Optional, distinct `path` and `sha256` reference to a 120 Hz `reload` gesture on the hold rig |
+| `meter` | Optional, distinct rigid prop record for a charge indicator. Requires `reload`. |
 
 Each grip record has exactly `bind` (skin bind index), `wrist` (reference joint origin), `rotation` (reference joint xyzw unit quaternion), `local` (grasp in the joint’s orthonormal frame) and `point` (same grasp in the visual frame). The first sample includes all clearance and uses the fitted posture. The last sample must return to it. Keep the original byte and motion receipts, naming any separately authored posing work. A fitted recoil must never be described as a clip from a static prop.
 
 Each prop record has `path`, `sha256`, `triangles`, `offset`, `rotation` and `scale`. Place a uniformly scaled item in the visual frame with xyzw rotation and a metre offset. Use only verified static indexed triangles, one local GLB buffer, embedded PNGs up to 2K and no external URIs. The optional specular/glossiness material path can produce a conversion warning. Review the result under actual light. The source model and garment keep their own materials.
 
 Before approval, check the visible surface, expected triangle count and emitter against the original. Scan the complete movement against the body and garment. Do this again after any pose, kit or mount change. A runtime grip check alone cannot detect a plate passing through a shoulder.
+
+## Reload and readout
+
+Both motions must share a skin, calibration, reference sample and track set. Both ends of both motions must agree, including any translations. Equivalent quaternion signs are accepted. Mounting checks both hands at every authored reload sample and measures emitter travel. The lab plays the whole gesture over 100 physics ticks. On stagger it follows the shorter portion of the measured path back to a matching endpoint. A second hit cannot shorten the recovery. Only a completed reload grants rounds.
+
+The separate accessory has exactly three single-surface mesh nodes with identity local transforms, named `Housing`, `Rotor` and `Indicator`. Author the rotor around local X. Check clearance over a full turn, including the small overshoot on each index. For each indicator window, set U to its fill threshold in (0, 1] and V to its height in [0, 1]. Each instance has its own material. The visual follows ammunition and cannot change it. A cancelled reload rolls the dial back and leaves the lights empty.
 
 ## Integration boundary
 
@@ -51,4 +59,4 @@ Before approval, check the visible surface, expected triangle count and emitter 
 | `interrupt(false, frames)` | Stagger cancels the current attack. |
 | `interrupt(true)` | Stop permanently. The encounter owner handles removal, drops and persistence. |
 
-Reload and stagger in this initial witness are state transitions. The recoil uses the dedicated take. The player viewmodel, main HUD, ongoing AI and shared files are outside this experiment. These scripted trials do not measure phone performance.
+Without a reload take the timer still works. Recoil uses the dedicated hold take. The player viewmodel, main HUD, ongoing AI and shared files are outside this experiment. These scripted trials do not measure phone performance.

@@ -52,4 +52,16 @@ Observe `shot(index, from, to, kind, hit)` and `cue(index, name, position)`. Hit
 
 The witness checks identity, mesh sharing, individual shot origins, warning and burst timing, health, reload, protected state, sidestepping over real physics ticks, loss of a late prop before a volley, and cleanup. For rollback coverage append a second file and digest with two otherwise valid loadout rows swapped. Check both exit status and engine output.
 
-This drill is silent. Reload timing is functional. The recoil is a separate authored pose sequence. There is no player weapon, player inventory change, world spawn, persistence or device performance claim.
+## Inspect reloads
+
+Select a shooter and order two complete bursts. Watch the indicators drain as the shots land. The shooter shifts the weight of the prop while the dial turns twice. The lights refill at the end of the motion. The next order fires from the original stance.
+
+Use a group with [reload gestures](equipment.md#reload-and-readout) on every row for this additional witness.
+
+```sh
+godot --headless --path src -s "$lab/reload_witness.gd" -- "$arsenal" "$arsenal_sha"
+```
+
+The test samples both grips throughout each motion, interrupts every interior reload tick, and checks that no interrupted refill can grant a shot. It also exercises missing tracks, displaced endpoints, a second interruption and a complete retry. The final line reports how many actors had meters.
+
+This drill is silent. There is no player weapon, player inventory change, world spawn, persistence or device performance claim.

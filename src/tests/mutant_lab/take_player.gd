@@ -73,7 +73,7 @@ func _header(data: Dictionary) -> bool:
 		return false
 	if not data.reference is String or not source.has_animation(data.reference) or not data.action is String:
 		return false
-	if not data.action in ["idle", "hurt", "strike", "hold"] or not _integer(data.pelvis, skin.get_bind_count()):
+	if not data.action in ["idle", "hurt", "strike", "hold", "reload"] or not _integer(data.pelvis, skin.get_bind_count()):
 		return false
 	var original := source.get_animation(data.reference)
 	if not _integer(data.tick, ceili(original.length * Cast.RATE)) or data.tick / Cast.RATE >= original.length:
