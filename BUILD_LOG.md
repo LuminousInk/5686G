@@ -254,3 +254,8 @@
 - 35b69a5. Add six angles at the mission and four at Gruene with a direct desktop launcher. Leave players in flight above the entrance.
 - Boot passed. Ran the WebAssembly game through both tours, drive handoffs and a River Walk jump. Checked the same camera paths in WebGL 2.
 - The smaller edition simplifies collision and materials. The original Android handset remains unverified.
+
+## Mission San José on foot
+- 6b8f571. Start inside the gate, remove the extra cots and keep the tonics lights clear of the ward.
+- Boot passed with 81 models. Walked to Night Mail and into the ward. Rereading and reloading paid once.
+- Checked the desktop route in Godot on Linux. The driving and flight site uses its separate south approach.
