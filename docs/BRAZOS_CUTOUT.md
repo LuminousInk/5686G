@@ -16,7 +16,7 @@ atlas coordinates. Northing increases toward Waco. The new work stays in cell 14
 | Cutout (99, −94) | A 17 m mast above an angled windbreak | Come around its east end and pass behind the mast, or approach from the west via the severed leads. Both ends stay open. |
 | Dispatch set (96, −92) | The screen hides the board from the yard | Salvage one circuitry. The crew message points west. Glare reduces its contrast. |
 | Leads (86, −96) | Follow the open west shoulder | Recover one metal scrap and round the screen at (86, −90), then turn southeast outside the rock wall. There is no direct west exit. |
-| Rail end (88, 18) | Stay west of the first sleeper at x 90 | Walk south to (88, 35), then east to the buggy. |
+| Rail end (88, 20) | Stay west of the first sleeper at x 90 | Walk south to (88, 35), then east to the buggy. |
 
 ## Expansion survey
 
@@ -61,14 +61,19 @@ godot --headless --fixed-fps 60 --path src -s res://tests/brazos_cutout.gd
 
 The buggy enters the east lane at (51, 35), brakes at x 93 and stops at x 127.
 The driver dismounts, walks to the spur, takes both parts through the normal
-interaction prompt and returns to the rail throat at (106, 18).
+interaction prompt and returns to the rail throat at (107, 20).
 The direct southbound walk stalled against the raised track at (106.02, 22.47).
-Turn west to (88, 18), round the rail end and walk along the service lane
+Turn west to (88, 20), round the rail end and walk along the service lane
 to the original dismount point. The test aims at the parked buggy, re-enters
 through the normal interaction, exits and restores the save snapshot.
-The east approach cut the walk from 5,112 to 4,912 movement ticks
-(85.2 to 81.9 seconds at 60 Hz).
-The last 16.6 seconds close the gap between the throat and vehicle entry.
+The old turn at (106, 18) brushed the bluff for 15 movement ticks.
+Moving the turn south by two metres cleared the wall. On the westbound leg,
+the nearest sampled rock face was 1.79 m north of the player centre.
+Downward probes at 0.1 m intervals first hit the raised track at least 2.9 m
+south of the centre. Turning another metre south reduced that to 1.9 m.
+The regression fails on steep contacts during the westward turn.
+The east approach took 4,899 movement ticks (81.65 s) and the bluff took
+5,100 (85 s) at 60 Hz. The final leg from the throat took 16.25 s on both.
 
 The bluff blocked the original route's view of the mast crown for 6.7 seconds.
 On the east approach, all 299 rays from eye height to the upper mast were

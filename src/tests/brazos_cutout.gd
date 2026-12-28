@@ -88,8 +88,13 @@ func check_loop(w) -> bool:
 		return false
 	if not take_part(sector,"return","metal_scrap"):
 		return false
-	for point in [Vector2(86,-90),Vector2(91,-84),Vector2(100,-80),Vector2(106,18),
-			Vector2(88,18),Vector2(88,35),Vector2(dismount.x,dismount.z)]:
+	for point in [Vector2(86,-90),Vector2(91,-84),Vector2(100,-80),Vector2(107,20)]:
+		if not await walk(point):
+			return false
+	# The westbound shoulder must clear the bluff without sliding along it.
+	if not await walk(Vector2(88,20),null,true):
+		return false
+	for point in [Vector2(88,35),Vector2(dismount.x,dismount.z)]:
 		if not await walk(point):
 			return false
 	# Prove the return reaches the parked car through the normal interaction ray.
@@ -117,9 +122,15 @@ func take_part(sector, key: String, resource: String) -> bool:
 	return ok
 
 
-func walk(goal: Vector2, mast: StaticBody3D = null) -> bool:
+func walk(goal: Vector2, mast: StaticBody3D = null, check_walls := false) -> bool:
 	var player = game.player
 	for i in 2100:
+		if check_walls:
+			for index in player.get_slide_collision_count():
+				var contact = player.get_slide_collision(index)
+				if absf(contact.get_normal().y)<.7:
+					printerr("Rail shoulder blocked at ",player.position," by ",contact.get_collider())
+					return false
 		var delta: Vector2 = goal-Vector2(player.position.x,player.position.z)
 		if delta.length()<.12:
 			player.move(Vector2.ZERO)
