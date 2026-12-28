@@ -24,7 +24,8 @@ class Route{
   constructor(name,deltas){
     this.name=name
     this.rail=name.startsWith('rail')
-    this.half=this.rail?2.1:name==='i35'?8:5
+    this.circuit=name==='cota'
+    this.half=this.circuit?6.62:this.rail?2.1:name==='i35'?8:5
     this.paved=!this.rail&&name!=='access'
     this.path=[]
     this.length=0
@@ -36,7 +37,9 @@ class Route{
       this.path.push({x:x+=a,z:z+=b,d:this.length})
     }
     for(let i=0;i<this.path.length;i++){
-      const v=this.path[i],a=this.path[Math.max(0,i-1)],b=this.path[Math.min(this.path.length-1,i+1)]
+      const v=this.path[i],last=this.path.length-1
+      const a=this.path[i?i-1:this.circuit?last-1:0]
+      const b=this.path[i<last?i+1:this.circuit?1:last]
       const inv=1/Math.max(.001,Math.hypot(b.x-a.x,b.z-a.z))
       v.dx=(b.x-a.x)*inv
       v.dz=(b.z-a.z)*inv
@@ -68,7 +71,7 @@ class Land{
         const a=p[i],b=p[i+1]
         if(!road.paved)continue
         const leg={a,b,road,vx:b.x-a.x,vz:b.z-a.z,len:b.d-a.d}
-        this.legs.push(leg)
+        if(!road.circuit)this.legs.push(leg) // Highway recovery skips the track.
         const key=this.cell((a.x+b.x)/2,(a.z+b.z)/2)
         if(!this.tiles.has(key))this.tiles.set(key,[])
         this.tiles.get(key).push(leg)
@@ -121,6 +124,8 @@ class Land{
   roadHeight(x,z){return this.deck(x,z)+.18*smooth(90,116,Math.max(Math.abs(x),Math.abs(z)))}
   ground(x,z,near=this.closest(x,z)){
     if(!near||near.distance>near.road.half+2)return this.grade(x,z)
-    return mix(this.roadHeight(x,z)+.035,this.grade(x,z),smooth(near.road.half-.15,near.road.half+2,near.distance))
+    const height=this.grade(x,z)
+    if(near.road.circuit)return height+.113*(1-smooth(6.28,6.72,near.distance))
+    return mix(this.roadHeight(x,z)+.035,height,smooth(near.road.half-.15,near.road.half+2,near.distance))
   }
 }

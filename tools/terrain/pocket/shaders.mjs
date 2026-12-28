@@ -247,7 +247,8 @@ void main(){
   float r=length(cameraPosition-wp);
   vec2 q=wp.xz;
   float lateral=abs(lane.x);
-  float halfWidth=lane.z;
+  bool circuit=lane.z<0.;
+  float halfWidth=abs(lane.z);
   float edge=lateral-halfWidth;
   vec3 large=texture2D(noiseMap,q*.013).rgb;
   vec3 small=texture2D(noiseMap,q*.232).rgb;
@@ -273,10 +274,24 @@ void main(){
   float scuff=1.-smoothstep(.19,.789,abs(mod(lx+.09,3.897)-1.935));
   road*=.95+.072*scuff;
   vec3 yellow=vec3(.864,.578,.193)+tar*.24;
-  road=mix(road,yellow,paired*alpha);
+  road=mix(road,yellow,circuit?0.:paired*alpha);
   road=mix(road,vec3(.847,.809,.717),max(dash,stripeEdge)*alpha);
   vec3 berm=pebble*vec3(.932,.929,.986)*(.736+.38*large.r+.21*small.r);
   road=mix(road,berm,apron);
+  if(circuit){
+    float edgeStripe=stripe(lx-5.06,.16,spread);
+    float kerb=stripe(lx-5.75,.52,spread);
+    float red=step(.5,fract(lane.y/6.));
+    vec3 paint=mix(vec3(.83,.77,.677),vec3(.74,.167,.083),red);
+    float grip=1.-smoothstep(.18,.77,abs(abs(lx-1.91)-.81));
+    road*=.93-.16*grip;
+    road=mix(road,vec3(.85,.793,.683),edgeStripe*(.59+.38*rub));
+    road=mix(road,paint,kerb*(.61+.36*rub));
+    float lap=mod(lane.y+216.,432.)-216.;
+    float start=stripe(lap,.81,spread)*(1.-smoothstep(4.7,4.9,lx));
+    float square=mod(floor(lane.x*1.85)+floor(lap*1.85+.5),2.);
+    road=mix(road,vec3(.082)+vec3(.78,.74,.674)*square,start*(.58+.38*chip));
+  }
   // Fractures, tar seams and collapsed edges break up the paving.
   float knot=texture2D(noiseMap,q*.085+small.rg*.041).r;
   float eroded=smoothstep(.546,.728,.41*knot+.271*fine.r+.391*small.g+.21*large.b-.096);

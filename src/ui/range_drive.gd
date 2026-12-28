@@ -25,6 +25,7 @@ var last_stream := Vector3.INF
 var action := ""
 var tilt := Vector2.ZERO
 var announced := false
+var tour := preload("res://ui/range_tour.gd").new()
 
 
 func prepare(session) -> void:
@@ -68,7 +69,9 @@ func prepare(session) -> void:
 	for flag: String in OS.get_cmdline_user_args():
 		if flag.begins_with("--stop="):
 			requested = flag.trim_prefix("--stop=")
-	if atlas.has(requested):
+	if "--tour" in OS.get_cmdline_user_args():
+		tour.play(self,requested if requested else "sunset")
+	elif atlas.has(requested):
 		if "--fly" in OS.get_cmdline_user_args():
 			take_off()
 		jump(requested)
@@ -87,6 +90,7 @@ func _input(event: InputEvent) -> void:
 		match event.physical_keycode:
 			KEY_F: action = "mode"
 			KEY_C: action = "camera"
+			KEY_T: action = "tour"
 			KEY_R: action = "reset"
 			KEY_P: action = "pause"
 			KEY_M: action = "sound"
@@ -116,7 +120,7 @@ func controls() -> void:
 	var p: Vector3 = eye.global_position if flying else car.global_position
 	var value := p.y-grade(p) if flying else absf(car.feel.pace())*2.23694
 	var yaw := wrapf(-rad_to_deg(eye.rotation.y),0.,360.)
-	var raw: String = window.loneControl(flying,p.x,p.z,value,yaw,area,settle==0,car.hood,parked)
+	var raw: String = window.loneControl(flying,p.x,p.z,value,yaw,area,settle==0,car.hood,parked,tour.active)
 	if raw.is_empty():
 		return
 	var state: Array = JSON.parse_string(raw)
@@ -142,7 +146,11 @@ func navigate() -> void:
 		tilt = Vector2.ZERO
 		action = ""
 		return
-	if action=="sound":
+	if not axes.is_zero_approx() or not tilt.is_zero_approx() or not is_zero_approx(rise) or brake:
+		tour.active = false
+	if action=="tour" or action.begins_with("tour:"):
+		tour.play(self,area if action=="tour" else action.trim_prefix("tour:"))
+	elif action=="sound":
 		AudioServer.set_bus_mute(0,not AudioServer.is_bus_mute(0))
 	elif action.begins_with("sky:"):
 		weather = action.trim_prefix("sky:")
@@ -150,6 +158,10 @@ func navigate() -> void:
 		jump(action.trim_prefix("jump:"))
 	elif action=="mode" and not flying:
 		take_off()
+	elif action=="mode" and arrival.is_finite() and stops.gates.has(area):
+		# Let a passenger take the wheel at the entrance visible from the shot.
+		flying = false
+		jump(area)
 	elif action=="reset" or action=="mode":
 		park(eye.position if flying else car.position,-eye.basis.z)
 	elif action=="camera" and not flying:
@@ -178,6 +190,8 @@ func take_off() -> void:
 func jump(id: String) -> void:
 	if not atlas.has(id):
 		return
+	tour.active = false
+	eye.fov = 68.
 	var point := Vector3(atlas[id][1],0.,atlas[id][2])
 	if flying:
 		# Both endpoints follow their own terrain height, even over ravines.
@@ -227,6 +241,7 @@ func park(point: Vector3,facing: Vector3) -> void:
 
 
 func spawn_at(spot: Vector3,v: Vector3) -> void:
+	tour.active = false
 	arrival = Vector2.INF
 	car.freeze = true
 	car.driving = true
@@ -269,6 +284,9 @@ func stream(at: Vector3,warp := false) -> void:
 
 
 func fly(dt: float) -> void:
+	if tour.advance(self,dt):
+		return
+	eye.fov = move_toward(eye.fov,68.,dt*28.)
 	var move := -eye.basis.z*axes.y-eye.basis.x*axes.x+Vector3.UP*rise
 	var p := eye.position+move.limit_length()*(154. if boost else (6. if brake else 33.))*dt
 	var half := float(world.plan.width)*.5

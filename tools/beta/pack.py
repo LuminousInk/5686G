@@ -35,14 +35,16 @@ if args.models:
             raise SystemExit("Missing "+file)
 dest = root/(name+".zip")
 with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED,compresslevel=5) as archive:
-    if args.target=="Windows":
-        archive.writestr(name+"/Free Roam.cmd",
-                         '@echo off\r\n"%~dp0LoneStar.exe" -- --range-debug\r\n')
-    else:
-        launcher = zipfile.ZipInfo(name+"/Free Roam.sh")
-        launcher.create_system = 3
-        launcher.external_attr = 0o100755 << 16
-        archive.writestr(launcher, '#!/bin/sh\nexec "$(dirname "$0")/LoneStar.x86_64" -- --range-debug\n')
+    for title,flags in [("Free Roam","--range-debug"),
+                        ("Guided Tour","--range-debug --tour --stop=capitol")]:
+        if args.target=="Windows":
+            archive.writestr(name+"/"+title+".cmd",
+                             '@echo off\r\n"%~dp0LoneStar.exe" -- '+flags+'\r\n')
+        else:
+            launcher = zipfile.ZipInfo(name+"/"+title+".sh")
+            launcher.create_system = 3
+            launcher.external_attr = 0o100755 << 16
+            archive.writestr(launcher, '#!/bin/sh\nexec "$(dirname "$0")/LoneStar.x86_64" -- '+flags+'\n')
     for f in [build/program,build/"LoneStar.pck",*libraries,here/"START-HERE.txt"]:
         archive.write(f,name+"/"+f.name)
     for sheet in ["texas-corridor.png","local-model-map.png","factions.png"]:

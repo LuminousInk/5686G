@@ -31,26 +31,51 @@ def make_atlas(src,out,weights,data):
     sheet.save(out/"atlas.webp",quality=86,method=5)
     # These names come from the live Label3D nodes, including handwritten
     # counters and town boards. Repeated labels share one raster.
-    font=ImageFont.truetype(str(FONT),36)
-    rows=sorted(set(x[1] for x in data["decals"]),key=len,reverse=True)
-    labels=Image.new("L",(2048,2048))
-    cursorX=cursorY=0
-    addresses={}
-    for label in rows:
-        bounds=font.getbbox(label)
-        text=Image.new("L",(max(8,bounds[2]-bounds[0]+4),max(8,bounds[3]-bounds[1]+4)))
-        ImageDraw.Draw(text).text((2-bounds[0],2-bounds[1]),label,font=font,fill=255)
-        if text.width>920:
-            text=text.resize((920,round(920*text.height/text.width)),Image.Resampling.LANCZOS)
-        if cursorX+text.width+4>=2048:
-            cursorX=0
-            cursorY+=48
-        if cursorY+text.height>2048:
-            raise ValueError("Additional sign page required")
-        labels.paste(text,(cursorX,cursorY))
-        addresses[label]=[cursorX,cursorY,text.width,text.height,round((bounds[2]-bounds[0]+4)/36,4)]
-        cursorX+=text.width+6
+    unique=set(x[1] for x in data["decals"])
+    for size in (36,34,32,30,28,26,24):
+        page=bake_signs(unique,size)
+        if page:
+            labels,addresses=page
+            print(len(unique),"signs at",size,"px")
+            break
+    else:
+        raise ValueError("Additional sign page required")
     labels.save(out/"signs.webp",quality=88,method=5)
     for entry in data["decals"]:
         entry[0]=addresses[entry[1]]
     return result
+
+
+def bake_signs(unique,size):
+    """Keep stacked lettering centered, including the airfield warning boards."""
+    font=ImageFont.truetype(str(FONT),size)
+    page=Image.new("L",(2048,2048))
+    measure=ImageDraw.Draw(page)
+    tiles=[]
+    for label in sorted(unique):
+        bounds=measure.multiline_textbbox((0,0),label,font=font,align="center")
+        width=max(8,bounds[2]-bounds[0]+4)
+        height=max(8,bounds[3]-bounds[1]+4)
+        text=Image.new("L",(ceil(width),ceil(height)))
+        ImageDraw.Draw(text).multiline_text((2-bounds[0],2-bounds[1]),label,
+                                           font=font,align="center",fill=255)
+        if text.width>920:
+            text=text.resize((920,round(920*text.height/text.width)),Image.Resampling.LANCZOS)
+        tiles.append((label,text,round(width/size,4)))
+    # Shelf height follows the tallest sign on each row. Stable sorting
+    # prevents small labels from colliding with the second line of a sign.
+    tiles.sort(key=lambda t:(-t[1].height,-t[1].width,t[0]))
+    addresses={}
+    x=y=shelf=0
+    for label,text,span in tiles:
+        if x+text.width>page.width:
+            x=0
+            y+=shelf+6
+            shelf=0
+        if y+text.height>page.height:
+            return None
+        page.paste(text,(x,y))
+        addresses[label]=[x,y,text.width,text.height,span]
+        x+=text.width+6
+        shelf=max(shelf,text.height)
+    return page,addresses

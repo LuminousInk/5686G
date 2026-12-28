@@ -19,6 +19,16 @@ FREE ROAM
     brakes or slows flight. P parks, M toggles sound and Home returns to
     Sunset Service. Page Up and Page Down cycle through destinations.
 
+GUIDED TOUR
+    Run Guided Tour to begin at the Capitol. The camera visits 29 locations
+    and returns control to you in flight. Drag, move or press T to take over
+    anywhere. Press P to pause and F to return to a nearby road.
+
+    T also starts the tour from your current area in Free Roam. To open a
+    specific view, append -- --range-debug --fly --stop=robco to the game
+    executable. Replace --fly with --tour for a guided pass or omit it to
+    arrive by car. Try cota, paluxy, wattz, brushy_wells or river_walk.
+
 Use a Vulkan-capable graphics card with a current driver. Allow a moment on
 the first visit while the renderer prepares shaders. F11 toggles fullscreen.
 F4 toggles sound. The Windows executable is unsigned.

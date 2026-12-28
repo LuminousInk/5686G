@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {posts,arrivals,gates} from './arrivals.mjs'
+import {Tour} from './tour.mjs'
 import {clamp,mix} from './land.mjs'
 
 const {sin,cos,atan2,hypot,PI,abs}=Math
@@ -64,6 +65,7 @@ export class Ride{
     this.land=land
     this.places={...meta.places,...(meta.places.capitol?posts:{})}
     this.entries=Object.entries(this.places)
+    this.tour=new Tour(this.places)
     this.camera=new T.PerspectiveCamera(65,16/9,.13,4100)
     this.player={body:M(),wheels:[M(),M(),M(),M()],hide:false}
     this.traffic=freight(land,meta.freight)
@@ -127,7 +129,9 @@ export class Ride{
     if(this.paused)return
     this.input=[steer,gas,rise,brake,boost]
     const p=this.position
-    if(cmd==='mode'&&!this.flying){
+    if(steer||gas||rise||brake||px||py||cmd==='mode'||cmd==='reset'||cmd?.startsWith('jump:'))this.tour.active=false
+    if(cmd==='tour'||cmd?.startsWith('tour:'))this.tour.play(this,cmd==='tour'?this.area:cmd.slice(5))
+    else if(cmd==='mode'&&!this.flying){
       this.flying=true
       p.copy(this.camera.position)
       p.y+=4
@@ -135,6 +139,9 @@ export class Ride{
       this.orbit=0
       this.tilt=-.23
       this.speed=0
+    }else if(cmd==='mode'&&this.arrived&&gates[this.arrived.id]){
+      this.flying=false
+      this.jump(this.arrived.id)
     }else if(cmd==='mode'||cmd==='reset'){
       this.landCar(p.x,p.z,this.theta+this.orbit)
     }else if(cmd==='camera'&&!this.flying){
@@ -241,7 +248,8 @@ export class Ride{
       }
       this.value=abs(this.speed)*2.23694
     }
-    const fov=this.flying?68:this.hood?71:63+Math.min(7,abs(this.speed)*.19)
+    const fov=this.tour.active?this.tour.fov:this.flying?
+      (this.snap?68:mix(camera.fov,68,fade(5,dt))):this.hood?71:63+Math.min(7,abs(this.speed)*.19)
     if(abs(camera.fov-fov)>.02){
       camera.fov=fov
       camera.updateProjectionMatrix()
@@ -263,7 +271,8 @@ export class Ride{
     const p=this.position
     const count=Math.max(1,Math.ceil(dt*60))
     for(let i=0;i<count;i++){
-      if(this.flying)this.fly(dt/count)
+      if(this.tour.active)this.tour.advance(this,dt/count)
+      else if(this.flying)this.fly(dt/count)
       else this.drive(dt/count)
       const x=clamp(p.x,-3510,1625),z=clamp(p.z,-6960,7860)
       if(!this.flying&&(p.x!==x||p.z!==z))this.speed=0
@@ -293,7 +302,7 @@ export class Ride{
 
   controls(bridge){
     const {x,z}=this.position
-    const raw=bridge(this.flying,x,z,this.value,this.bearing,this.area,true,this.hood,this.paused)
+    const raw=bridge(this.flying,x,z,this.value,this.bearing,this.area,true,this.hood,this.paused,this.tour.active)
     return raw?JSON.parse(raw):null
   }
 }

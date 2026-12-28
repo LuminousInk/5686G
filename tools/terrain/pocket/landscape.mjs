@@ -62,8 +62,9 @@ export function environment(land,images){
   scene.add(terrain)
   const roadMaterial=material(s.roadVertex,s.roadFragment,{side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
   const roads=[]
-  function emit(path,half,first,last){
-    const cuts=half>7?[-10.1,-8,-6.1,-4,-2,0,2,4,6.1,8,10.1]:[-7.1,-5,-2.5,0,2.5,5,7.1]
+  function emit(route,first,last){
+    const {path,half,circuit}=route
+    const cuts=circuit?[-6.62,-6.28,-5.23,-4.9,-3.26,-1.83,0,1.83,3.26,4.9,5.23,6.28,6.62]:half>7?[-10.1,-8,-6.1,-4,-2,0,2,4,6.1,8,10.1]:[-7.1,-5,-2.5,0,2.5,5,7.1]
     const cols=cuts.length,count=(last-first+1)*cols
     const points=new Float32Array(count*3),uv=new Float32Array(count*3)
     const order=[]
@@ -73,9 +74,9 @@ export function environment(land,images){
       for(let k=0;k<cols;k++,j++){
         const across=cuts[k],x=v.x-across*v.dz,z=v.z+across*v.dx
         const margin=clamp((Math.abs(across)-half)/2.1,0,1)
-        const y=land.roadHeight(x,z)+.043-margin*.248
+        const y=circuit?land.grade(x,z)+.113:land.roadHeight(x,z)+.043-margin*.248
         points.set([x,y,z],j*3)
-        uv.set([across,v.d,half],j*3)
+        uv.set([across,circuit?v.d/route.length*432:v.d,circuit?-half:half],j*3)
         if(i<last&&k+1<cols)order.push(j,j+cols,j+1,j+1,j+cols,j+cols+1)
       }
     }
@@ -92,7 +93,7 @@ export function environment(land,images){
   for(const route of Object.values(land.roads)){
     if(route.rail)continue
     for(let first=0;first<route.path.length-1;first+=178){
-      emit(route.path,route.half,first,Math.min(route.path.length-1,first+178))
+      emit(route,first,Math.min(route.path.length-1,first+178))
     }
   }
   // RemnantPools from the scene follow the cut banks at all three bridge sites.

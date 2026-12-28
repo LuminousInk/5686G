@@ -31,6 +31,25 @@ for(let row=0;row<height;row++){
   }
 }
 const {rivers,roads}=JSON.parse(readFileSync(survey,'utf8'))
+// The race ribbon uses the normal road shader in Godot. Like other roads,
+// it is left out of the mesh archive and drawn here from the live gates.
+const circuit=JSON.parse(readFileSync(join(source,'../../content/zones/cota.json'),'utf8'))
+const gates=circuit.objects.filter(row=>row.asset_tag==='landmark.race_track')
+  .map(row=>[circuit.xz[0]+row.transform.pos[0],circuit.xz[1]+row.transform.pos[2]])
+if(gates.length<3)throw Error('The circuit has no complete racing line.')
+const gate=i=>gates[(i+gates.length)%gates.length]
+// Six Catmull–Rom segments per gate, as in towns/speedway.gd.
+roads.cota=[]
+for(let i=0;i<gates.length;i++){
+  for(let j=0;j<6;j++){
+    const t=j/6
+    roads.cota.push([0,1].map(k=>{
+      const a=gate(i-1)[k],b=gate(i)[k],c=gate(i+1)[k],d=gate(i+2)[k]
+      return .5*(2*b+t*((c-a)+t*((2*a-5*b+4*c-d)+t*(3*(b-c)-a+d))))
+    }))
+  }
+}
+roads.cota.push(gates[0])
 const routes=[]
 for(const [id,path] of Object.entries(roads)){
   const data=[]
