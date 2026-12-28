@@ -88,7 +88,7 @@ def run(args):
     raw = checked(external(args.style).read_bytes(), args.style_pin, "brake style")
     style = brake_plan.parse(raw)
     gait_raw = checked(external(args.gait).read_bytes(), style.gait, "gait style")
-    gait = stride_plan.parse(gait_raw)
+    gait = stride_plan.parse(gait_raw, braced=args.braced)
     profile = calibration.load(args.roles, args.calibration)
     donor = read_motion(gait.key, external(args.motion).read_bytes())
     hold = external(args.hold).read_bytes()
@@ -122,6 +122,7 @@ def main():
     cli.add_argument("--style-pin", required=True)
     cli.add_argument("--detail-pin", required=True)
     cli.add_argument("--godot", default="godot")
+    cli.add_argument("--braced", action="store_true", help="Match a staggered approach and its knee planes")
     cli.add_argument("--blender", default="blender")
     try:
         run(cli.parse_args())

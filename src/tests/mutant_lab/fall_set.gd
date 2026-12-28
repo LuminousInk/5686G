@@ -7,6 +7,7 @@ const Held = preload("res://tests/mutant_lab/held.gd")
 const Source = preload("res://tests/mutant_lab/lineup_source.gd")
 const Brakes = preload("res://tests/mutant_lab/brake_set.gd")
 const FORMAT := "mutant-lab-falls-1"
+const BRACED_FORMAT := "mutant-lab-braced-falls-1"
 const POST_FORMAT := "mutant-lab-post-falls-1"
 var tracks: Array[Fall] = []
 var bounds: Array = []
@@ -15,8 +16,12 @@ var coated: Array[Held] = []
 
 static func valid(data: Dictionary, outdoor := false) -> bool:
 	var count := 4 + int(data.has("stops")) + int(data.has("finishes"))
-	var expected := POST_FORMAT if outdoor else FORMAT
-	if data.size() != count or not data.get("format") is String or data.format != expected:
+	if data.size() != count or not data.get("format") is String:
+		return false
+	var braced: bool = data.format == BRACED_FORMAT
+	if braced and (outdoor or not data.has("stops")):
+		return false
+	if not braced and data.format != (POST_FORMAT if outdoor else FORMAT):
 		return false
 	if outdoor and count != 4:
 		return false
@@ -73,15 +78,21 @@ func _finish(items: Array[Held], refs: Array) -> bool:
 func mount(items: Array[Held], plan: Dictionary, outdoor := false) -> bool:
 	if not tracks.is_empty() or not valid(plan, outdoor) or items.size() != plan.rows.size():
 		return false
+	var braced: bool = plan.format == BRACED_FORMAT
+	var measured := outdoor or braced
 	var cache := {}
 	for i in items.size():
+		var rotating := is_instance_valid(items[i].rotor)
+		if braced and not rotating:
+			close()
+			return false
 		var row: Dictionary = plan.rows[i]
 		var motion := Fall.new()
-		if not motion.attach(items[i], row.path, row.sha256, cache, plan.bounds if outdoor else []):
+		if not motion.attach(items[i], row.path, row.sha256, cache, plan.bounds if measured else []):
 			close()
 			return false
 		tracks.append(motion)
-		if motion.parts.whole != (outdoor and is_instance_valid(items[i].rotor)):
+		if motion.parts.whole != (measured and rotating):
 			close()
 			return false
 	if plan.has("finishes") and not _finish(items, plan.finishes):

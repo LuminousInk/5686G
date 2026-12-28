@@ -107,7 +107,7 @@ func _settled(i: int) -> bool:
 		return false
 	var track := entry.track
 	var gun := team.guns[i]
-	return track.parts.separated and not track.parts.original.visible and not track.gear.wearer.heat.holder.visible and \
+	return track.parts.separated and track.parts.intact(track.gear) and not track.gear.wearer.heat.holder.visible and \
 		gun.state == &"defeat" and team.pending[i] == -1 and not team.can_order(i) and \
 		(not track.gear.rotor or track.gear.rotor.drive == 0.0)
 
@@ -256,8 +256,12 @@ func _run() -> void:
 	if ok and await _fresh():
 		ok = _check(team.receive(0, health) and _ticks(39) and team.reset() and not team.entries[0]
 			and team.falls.tracks[0].parts.original.visible, "reset during release")
-		team.falls.tracks[0].parts.pieces[0].free()
-		ok = ok and _check(not team.step() and not team.active and not team.reset(), "lost wrist")
+		var parts := team.falls.tracks[0].parts
+		if parts.whole:
+			parts.original.free()
+		else:
+			parts.pieces[0].free()
+		ok = ok and _check(not team.step() and not team.active and not team.reset(), "lost release mesh")
 	else:
 		ok = false
 	team.close()

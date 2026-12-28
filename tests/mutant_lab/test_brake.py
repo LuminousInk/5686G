@@ -8,8 +8,9 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/characters/mutant_motion"))
-from brake_plan import FORMAT, entries, lower, motion_pin, parse, plant
+from brake_plan import FORMAT, entries, knee_return, lower, motion_pin, parse, plant
 from rig import SIDES
+from stride_plan import envelope
 
 
 def style(**changes):
@@ -82,6 +83,34 @@ class Stops(unittest.TestCase):
         self.assertLess(hips[3, 1], 0)
         np.testing.assert_allclose(hips[:, ::2], 0, atol=1e-12)
         np.testing.assert_allclose(hips[[0, -1]], 0, atol=1e-12)
+
+    def test_bend_control_preserves_each_entry_and_hold(self):
+        gait = SimpleNamespace(duration=100, lead_ticks=12)
+        curve = knee_return(gait, [6, 50, 94], [11, 15, 17])
+        starts = [0, 11, 26]
+        self.assertEqual(len(curve), 43)
+        np.testing.assert_allclose(curve[starts], envelope(gait)[[6, 50, 94]])
+        for a, b in zip(starts, [11, 26, 43]):
+            self.assertEqual(curve[b - 1], 0)
+            self.assertTrue((np.diff(curve[a:b]) <= 0).all())
+            self.assertGreater(curve[(a + b - 1) // 2], curve[a] * 0.75)
+        with self.assertRaises(ValueError):
+            knee_return(gait, [6, 50], [11])
+
+    def test_brake_reach_uses_the_offset_hips(self):
+        target = rig()
+        held = target.world.copy()
+        for side, dz in zip(SIDES, (0.2, -0.25)):
+            for part in ("thigh", "calf", "foot"):
+                held[target.nodes[side + "_" + part], 2, 3] += dz
+        target.world = None
+        feet = {side: np.zeros((7, 4)) for side in SIDES}
+        feet["l"][2, 2] = 0.34
+        center = np.zeros((7, 3))
+        lower(target, feet, center, np.linspace(0, 1, 7), parse(style()).reach, reference=held)
+        self.assertLess(center[2, 1], 0)
+        np.testing.assert_allclose(center[[0, -1]], 0, atol=1e-12)
+        np.testing.assert_allclose(center[:, ::2], 0)
 
     def test_unsupported_reach_rejected(self):
         for tick, distance in ((2, 2), (0, 0.5), (-1, 0.5)):

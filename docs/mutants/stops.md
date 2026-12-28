@@ -14,6 +14,8 @@ python tools/characters/mutant_motion/brake.py \
   --detail "$detail" --detail-pin "$detail_sha" --output "$out"
 ```
 
+For a [staggered approach](stride.md#advance-in-a-firing-stance) add `--braced` to this command and use the same staggered gait recipe. Both the entry pose and the resting hold use the actual offset hip and ankle anchors. Each stop keeps its initial knee adjustment while the boot clears the ground and eases back to the exact closed hold. Never pair a neutral stop bank with this gait.
+
 The [solver](../../tools/characters/mutant_motion/brake_plan.py) rebuilds the original gait first. Its take hash and every distance must match the submitted track. For each exit it fixes the support foot in world space, lifts a grounded swing foot before moving it, checks hip reach and brings both hands and soles back to the equipped stance. These are authored exits from an adapted motion. No extra donor clip is required.
 
 Each control below belongs in the external style object. Use metres and 120 Hz pose ticks except where stated. Each digest is the lowercase SHA-256 of the exact file bytes.
@@ -34,6 +36,8 @@ Each control below belongs in the external style object. Use metres and 120 Hz p
 Inspect `report.json` for source-weighted error, display bake error, deformation, contact flags and support by exit. The pose comparison covers the complete packed data. Feet and contact checks omit interpolation between unrelated exits. Review the same-region rigid flags separately. The planner checks the source body. Independently sweep each dressed surface, wrist, prop and boot through the playable poses before accepting the index. Compare against the approved **hold**. The first packed key is already moving.
 
 ## Mount both sets
+
+Use `mutant-lab-braced-falls-1` for an indoor drill whose actors all carry complete rotating assemblies. This version requires both stop sets, the per-actor release reports and bounds for the dressed fall. Each row must resolve to the same equipped hold as its approach. Keep the legacy and outdoor plan formats on their own loaders.
 
 Add a `stops` object to the private `mutant-lab-falls-1` index. It has exactly two references named `patrol` and `rush`. Each contains an external absolute `path` to the corresponding `stops.json` and its `sha256`. Recompute the outer digest. The lab rejects an incomplete pair.
 

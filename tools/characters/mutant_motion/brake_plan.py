@@ -11,7 +11,7 @@ from kinematics import norm
 from reaction import Take
 from rig import SIDES
 from source import require
-from stride_plan import ease, plan, scalar, travel
+from stride_plan import Braced, ease, envelope, plan, scalar, travel
 from stride_solve import equipped_pose, stance
 from take_io import RATE
 
@@ -61,12 +61,13 @@ def entries(duration, interval):
     return result
 
 
-def lower(target, legs, center, u, reach):
+def lower(target, legs, center, u, reach, *, reference=None):
     """Smooth the extra hip drop, retaining each limb's hard reach limit."""
     margin, gain, sigma = reach
     needed = np.zeros(len(u))
+    world = target.world if reference is None else reference
     for side, foot in legs.items():
-        hip, knee, ankle = (target.world[target.nodes[side + "_" + k], :3, 3]
+        hip, knee, ankle = (world[target.nodes[side + "_" + k], :3, 3]
                             for k in ("thigh", "calf", "foot"))
         delta = hip + center - (ankle + foot[:, :3])
         radius = norm(hip - knee) + norm(knee - ankle) - margin
@@ -80,7 +81,7 @@ def lower(target, legs, center, u, reach):
     center[:, 1] -= np.maximum(needed, band * blend)
 
 
-def plant(target, s, gait, course, start):
+def plant(target, s, gait, course, start, *, reference=None):
     pelvis, drive, legs, path = course
     phase = (start - gait.lead_ticks) / gait.step_ticks
     step = int(np.clip(phase, 0, gait.steps - 1))
@@ -117,27 +118,39 @@ def plant(target, s, gait, course, start):
         free: np.column_stack((zero, lift, anchor + gap - forward, foot[3] * (1 - up))),
     }
     center = weight[:, None] * pelvis[start]
-    lower(target, offsets, center, u, s.reach)
+    lower(target, offsets, center, u, s.reach, reference=reference)
     return center, weight[:, None] * drive[start], offsets, forward, support
+
+
+def knee_return(gait, cuts, lengths):
+    """Keep the knee out while the free boot clears the floor, then ease back."""
+    amount = envelope(gait)
+    # Each branch starts at the knee angle of its stride sample. The cubic
+    # holds it longer without introducing angular velocity at either seam.
+    return np.concatenate([amount[i] * (1 - ease(np.linspace(0, 1, n))**3)
+                           for i, n in zip(cuts, lengths, strict=True)])
 
 
 def solve(profile, style, gait, hold, donor, original):
     """Pack independent windows. No interpolation across a window boundary."""
     target = profile.target
-    course = plan(gait, donor, target)
+    braced = isinstance(gait, Braced)
+    base = stance(profile, gait, hold, braced=braced)
+    reference = target.model.globals(base)[0] if braced else None
+    course = plan(gait, donor, target, reference=reference)
     cuts = entries(gait.duration, style.interval)
-    packets = [plant(target, style, gait, course, k) for k in cuts]
+    packets = [plant(target, style, gait, course, k, reference=reference) for k in cuts]
     marks = np.r_[0, np.cumsum([len(p[3]) for p in packets])]
     require(marks[-1] <= 10 * RATE + 1, "Reduce entry frequency or shorten stops")
-    base = stance(profile, gait, hold)
     legs = {side: np.concatenate([p[2][side] for p in packets]) for side in SIDES}
     pelvis = np.concatenate([p[0] for p in packets])
     drive = np.concatenate([p[1] for p in packets])
-    poses = equipped_pose(profile, gait, base, pelvis, drive, legs)
-    for slots, reference in ((marks[:-1], {k: a[cuts] for k, a in original.poses.items()}),
+    weight = knee_return(gait, cuts, [len(p[3]) for p in packets]) if braced else None
+    poses = equipped_pose(profile, gait, base, pelvis, drive, legs, reference=reference, weight=weight)
+    for slots, expected in ((marks[:-1], {k: a[cuts] for k, a in original.poses.items()}),
                              (marks[1:] - 1, base)):
         edge = {k: a[slots] for k, a in poses.items()}
-        require(np.allclose(target.model.globals(edge), target.model.globals(reference), atol=1e-6, rtol=0),
+        require(np.allclose(target.model.globals(edge), target.model.globals(expected), atol=1e-6, rtol=0),
                 "Stop does not match the gait or the equipped hold")
     rows = [{"entry": entry, "frame": int(first), "support": packet[4], "forward": packet[3].round(9).tolist()}
             for entry, first, packet in zip(cuts, marks[:-1], packets, strict=True)]

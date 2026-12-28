@@ -53,6 +53,17 @@ func _open(args: PackedStringArray) -> bool:
 
 func _inputs(args: PackedStringArray) -> bool:
 	var plan := Take.read(args[0], args[1])
+	var trial := plan.duplicate(false)
+	trial.format = Line.FallSet.BRACED_FORMAT
+	if not _check(Line.FallSet.valid(trial) and not Line.FallSet.valid(trial, true), "braced drill only"):
+		return false
+	trial.erase("stops")
+	if not _check(not Line.FallSet.valid(trial), "braced drill requires both stop banks"):
+		return false
+	if plan.format == Line.FallSet.BRACED_FORMAT:
+		for fall in team.falls.tracks:
+			if not _check(fall.parts.whole and is_instance_valid(fall.gear.rotor), "complete assembly"):
+				return false
 	var ref: Dictionary = plan.stops.patrol
 	var data := Take.read(ref.path, ref.sha256)
 	var pin: String = team.course.patrol.track.sha256
