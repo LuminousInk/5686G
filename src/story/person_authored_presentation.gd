@@ -11,6 +11,9 @@ var old_scale:Vector3
 var old_life_active:=false
 var old_player_callback:=0
 var old_flash_children:Dictionary={}
+var previous_position:Vector3
+var observed_walking:=false
+var stopped_ticks:=0
 var roles:Dictionary
 var base_shift:Vector3
 var state:=""
@@ -48,6 +51,8 @@ func install(body:Person,source:Node3D,bindings:Dictionary,offset:Vector3,unifor
  body.add_child(self)
  Squad.struck.connect(on_struck)
  active=true
+ previous_position=person.global_position
+ observed_walking=false;stopped_ticks=0
  choose("idle");pose(player,state,0.)
  return true
 
@@ -66,8 +71,23 @@ func choose(role:String)->void:
  var c:String=roles[role]
  if state!=c:state=c;clock=0.
 
+# Actual flat displacement, not merely a requested walking state. A blocked
+# Person can retain walking=true; use a small stop hysteresis to avoid flicker.
+func sample_locomotion(dt:float)->void:
+ var now:=person.global_position
+ var delta:=now-previous_position;previous_position=now
+ var speed:=Vector2(delta.x,delta.z).length()/maxf(dt,.0001)
+ if not person.walking:
+  observed_walking=false;stopped_ticks=0
+ elif speed>.08:
+  observed_walking=true;stopped_ticks=0
+ elif speed<.025:
+  stopped_ticks+=1
+  if stopped_ticks>=3:observed_walking=false
+
 func _physics_process(dt:float)->void:
  if not active or not is_instance_valid(person):return
+ sample_locomotion(dt)
  if terminal and not roster_terminal():
   terminal=false;hurt_pending=false;terminal_frames=0;choose("idle")
  var flash_visible:=is_instance_valid(person.flash) and person.flash.visible
@@ -88,7 +108,7 @@ func _physics_process(dt:float)->void:
   choose("aim" if aiming else "idle")
   if aiming:clock=player.get_animation(state).length
  elif state not in [roles.hurt,roles.action]:
-  choose("walk" if person.walking else ("aim" if aiming else "idle"))
+  choose("walk" if observed_walking else ("aim" if aiming else "idle"))
  var length:float=player.get_animation(state).length
  clock=fmod(clock+dt,length) if state in [roles.idle,roles.walk] else minf(clock+dt,length)
  holder.position=base_shift
