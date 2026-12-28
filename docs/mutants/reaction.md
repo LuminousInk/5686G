@@ -90,3 +90,26 @@ godot --path src res://tests/mutant_lab/review.tscn -- "$idle_out/take.json" "$i
 The torso begins at its highest hip key and the arms at their first key. Each layer averages its endpoints, interpolates periodically and applies a circular Gaussian filter with a standard deviation of 42 ms in donor time. Both layers span a single cycle. The output retains the neutral start and end pose. The report records the source keys, phase, rotation assignments, input digests, filter width and settings digest.
 
 The reviewer repeats idle without a pause. Its witness captures the reference, quarter and half cycle poses. An accepted loop has a weighted endpoint gap below 0.01 mm. The largest change in vertex velocity across the seam must stay within 0.5 mm/s of the largest change between ordinary key intervals or below it. Retain the private report for both the original and the adapted clip.
+
+## Checking a planted blend
+
+The optional `planted_player.gd` preview owns a disposable lab actor. The idle clock keeps running under a single hit. The whole-body rotation blend rises over 100 ms and drops over the final 220 ms with smoothstep weights. The player fixes the two ankles and solves each knee against its reference pole after interpolation. It rejects repeated requests during the reaction. The player has no world motion, combat or save authority.
+
+Create an external JSON object with the following fields and pin its exact bytes separately. Use the previously accepted reports as the digest source.
+
+| Key | Value |
+| --- | --- |
+| `format` | `mutant-lab-planted-1` |
+| `source` | GLB SHA-256 |
+| `calibration` | SHA-256 of the same calibration used in both reports |
+| `bindings` | The anatomical map's `roles` object |
+| `idle`, `hurt` | Each is an object with an absolute external `path` to the accepted take and its `sha256` |
+
+Use a new private output directory and a verified pin for the settings file. From the repository root run
+
+```sh
+godot --headless --path src -s res://tests/mutant_lab/planted_witness.gd \
+  -- "$blend_dir" "$pair_file" "$pair_pin"
+```
+
+The witness checks non-reentry and recovery, then starts a response every ten ticks of a 120 Hz cycle. It writes `blends.bin` in the private scratch directory. After the standard surface and rest sections, two little-endian unsigned 32-bit counts give the number of phases and ticks per phase. A single palette stream follows, ordered by phase then tick. Compare the source-weighted skin, both sole trajectories and contacts within each run before adopting a blend. This witness alone verifies sampling and playback controls.
