@@ -6,12 +6,12 @@ import re
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from kinematics import orientation
+from kinematics import dot, orientation, unit
 from prepare import checked, ENTRIES
 from reaction import Take
 from rig import LEG, SIDES
 from source import require
-from stride_plan import plan
+from stride_plan import Braced, envelope, plan
 from take_io import FORMAT, RATE, SUBSTEPS
 from transfer import source_times
 
@@ -99,24 +99,46 @@ def torso(target, stance_pose, style, drive, head=None):
     return pose
 
 
-def equipped_pose(profile, style, base, pelvis, drive, legs):
+def knee_plane(target, reference, side, degrees):
+    """Yaw the original bend plane around vertical as the weight moves onto a foot."""
+    a, b, c = (reference[target.nodes[side + "_" + role], :3, 3]
+               for role in ("thigh", "calf", "foot"))
+    axis = unit(c - a)
+    pole = b - a - dot(axis, b - a) * axis
+    return Rotation.from_euler("y", degrees[:, None], degrees=True).apply(pole)
+
+
+def equipped_pose(profile, style, base, pelvis, drive, legs, *, reference=None, weight=None):
     target = profile.target
     pose = torso(target, base, style, drive)
+    braced = isinstance(style, Braced)
+    if braced:
+        require(reference is not None and weight is not None and weight.shape == (len(drive),),
+                "Missing braced knee controls")
+    else:
+        reference = target.world
     target.shift_hips(pose, pelvis)
     for side, offset in legs.items():
-        form = target.world[target.nodes[side + "_foot"]]
+        form = reference[target.nodes[side + "_foot"]]
         ankle = form[:3, 3] + offset[:, :3]
         pitch = Rotation.from_rotvec(offset[:, 3, None] * np.array([[1., 0., 0.]]), degrees=True)
-        target.place_leg(pose, side, ankle=ankle, rotation=pitch * orientation(form))
+        pole = None
+        if braced:
+            pole = knee_plane(target, reference, side, weight * style.knee_deg[side])
+        target.place_leg(pose, side, ankle=ankle, rotation=pitch * orientation(form),
+                         pole=pole, reference=reference)
     target.distribute_roll(pose, {k: v for k, v in profile.twist.items() if k[2:] in ("thigh", "calf")})
     return pose
 
 
 def solve(profile, style, hold, donor):
     target = profile.target
-    base = stance(profile, style, hold)
-    pelvis, drive, legs, forward = plan(style, donor, target)
-    pose = equipped_pose(profile, style, base, pelvis, drive, legs)
+    braced = isinstance(style, Braced)
+    base = stance(profile, style, hold, braced=braced)
+    reference = target.model.globals(base)[0] if braced else None
+    pelvis, drive, legs, forward = plan(style, donor, target, reference=reference)
+    pose = equipped_pose(profile, style, base, pelvis, drive, legs, reference=reference,
+                         weight=envelope(style) if braced else None)
     # Compare whole transforms, including helper bones without named roles.
     edge = {k: values[[0, -1]] for k, values in pose.items()}
     require(np.allclose(target.model.globals(edge), target.model.globals(base), atol=1e-6, rtol=0),

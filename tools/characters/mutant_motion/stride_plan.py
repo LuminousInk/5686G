@@ -57,19 +57,33 @@ class Style:
         return DONORS[self.action]
 
 
+BRACED = "mutant-lab-staggered-gait-1"
+
+
+@dataclass(frozen=True)
+class Braced(Style):
+    knee_deg: dict
+
+
 def scalar(value):
     return type(value) in (int, float) and math.isfinite(value)
 
 
-def parse(raw):
+def parse(raw, *, braced=False):
     data = json.loads(raw)
-    require(isinstance(data, dict) and set(data) == {f.name for f in fields(Style)}, "Gait fields")
-    s = Style(**data)
-    require(s.format == FORMAT and isinstance(s.action, str) and s.action in DONORS, "Gait identity")
+    recipe = Braced if braced else Style
+    require(isinstance(data, dict) and set(data) == {f.name for f in fields(recipe)}, "Gait fields")
+    s = recipe(**data)
+    require(s.format == (BRACED if braced else FORMAT) and
+            isinstance(s.action, str) and s.action in DONORS, "Gait identity")
     require(isinstance(s.hold_sha256, str) and re.fullmatch("[0-9a-f]{64}", s.hold_sha256), "Hold digest")
     require(all(type(x) is int for x in (s.steps, s.step_ticks, s.lead_ticks)), "Whole ticks only")
     require(s.steps >= 2 and s.step_ticks >= 4 and s.lead_ticks >= 2 and s.duration <= 10 * RATE,
             "Gait duration")
+    if braced:
+        require(s.steps % 2 == 0, "Braced advance needs pairs of steps")
+        require(isinstance(s.knee_deg, dict) and set(s.knee_deg) == set(SIDES) and
+                all(scalar(v) and abs(v) <= 45 for v in s.knee_deg.values()), "Knee plane adjustment")
     for values, size in ((s.spine, 3), (s.neck, 2)):
         require(isinstance(values, list) and len(values) == size and
                 all(scalar(v) and 0 <= v <= 1 for v in values) and abs(sum(values) - 1) < 1e-8,
@@ -100,12 +114,17 @@ def travel(t, width):
     return np.where(t < width, start(t), centre) / (1 - width)
 
 
+def envelope(s):
+    ticks = np.arange(s.duration + 1)
+    weight = ease(ticks / (s.lead_ticks + 2))
+    return weight * weight[::-1]
+
+
 def anchors(s):
-    """The opening and closing swings cover one step. Interior swings cover two."""
+    """Alternate strides or keep a leading foot throughout a heavy advance."""
     ticks = np.arange(s.duration + 1)
     state = (ticks - s.lead_ticks) / s.step_ticks
-    envelope = ease(ticks / (s.lead_ticks + 2))
-    envelope *= envelope[::-1]
+    weight = envelope(s)
     progress = np.clip(state, 0, s.steps)
     step = np.minimum(progress.astype(int), s.steps - 1)
     u = progress - step
@@ -115,13 +134,17 @@ def anchors(s):
 
     distance = np.where(step == 0, ramp(u), step - 0.5 + u)
     distance = np.where(step == s.steps - 1, s.steps - 1 - ramp(1 - u), distance) * s.step_m
+    staggered = isinstance(s, Braced)
+    if staggered:
+        require(s.steps % 2 == 0, "Staggered travel must finish with the trailing foot")
+        distance = travel(progress / s.steps, 1 / s.steps) * (s.steps // 2) * s.step_m
     legs = {}
     for i, side in enumerate(SIDES):
         offset = np.zeros((len(state), 4))
         for k in range(i, s.steps, 2):
             part = np.clip((state - k - s.support) / (1 - 2 * s.support), 0, 1)
             swing = np.clip((part - s.lift_phase) / (1 - 2 * s.lift_phase), 0, 1)
-            length = s.step_m if k in (0, s.steps - 1) else 2 * s.step_m
+            length = s.step_m if staggered or k in (0, s.steps - 1) else 2 * s.step_m
             offset[:, 2] += length * travel(swing, s.ramp)
             rise = s.lift_phase * 2.35
             arch = 0.89 + 0.11 * np.sin(np.pi * part)**2
@@ -130,7 +153,7 @@ def anchors(s):
         # Place the foot in the moving actor frame, subtracting travel exactly once.
         offset[:, 2] -= distance
         legs[side] = offset
-    return state, envelope, legs, distance
+    return state, weight, legs, distance
 
 
 def rhythm(s, donor, state):
@@ -151,10 +174,11 @@ def rhythm(s, donor, state):
     return values[:, 0], values[:, 1:]
 
 
-def fit_reach(target, legs, pelvis, weight, sigma):
+def fit_reach(target, legs, pelvis, weight, sigma, *, reference=None):
     """Lower the hips enough to keep both two-link chains in reach without scaling."""
+    world = target.world if reference is None else reference
     for side, foot in legs.items():
-        hip, knee, ankle = (target.world[target.nodes[side + "_" + k], :3, 3]
+        hip, knee, ankle = (world[target.nodes[side + "_" + k], :3, 3]
                             for k in ("thigh", "calf", "foot"))
         delta = hip + pelvis - (ankle + foot[:, :3])
         reach = norm(knee - hip) + norm(ankle - knee) - 0.005
@@ -177,13 +201,14 @@ def fit_reach(target, legs, pelvis, weight, sigma):
     require(abs(pelvis[[0, -1]]).max() < 1e-7, "Standing pose has no reach margin")
 
 
-def plan(s, donor, target):
+def plan(s, donor, target, *, reference=None):
+    require((reference is not None) == isinstance(s, Braced), "Gait and stance do not match")
     state, weight, legs, distance = anchors(s)
     height, turn = rhythm(s, donor, state)
     phase = np.pi * np.clip(state, 0, s.steps)
     pelvis = np.column_stack((-s.sway_m * np.sin(phase), s.rise_m * height - s.crouch_m,
                               np.full_like(phase, -s.setback_m))) * weight[:, None]
-    fit_reach(target, legs, pelvis, weight, s.hip_filter * s.step_ticks)
+    fit_reach(target, legs, pelvis, weight, s.hip_filter * s.step_ticks, reference=reference)
     carrying = np.column_stack((s.lean_deg + s.nod_deg * height, s.turn_deg * np.cos(phase),
                                 s.bank_deg * np.sin(phase)))
     carrying = (carrying + turn * s.chest_gain) * weight[:, None]

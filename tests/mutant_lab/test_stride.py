@@ -120,6 +120,65 @@ class Gait(unittest.TestCase):
         with self.assertRaises(ValueError):
             plan.fit_reach(target, {"l": foot}, pelvis, np.ones(7), 0)
 
+    def test_explicit_brace_recipe(self):
+        recipe = dict(vars(settings()), format=plan.BRACED, knee_deg={"l": 4, "r": -5})
+        raw = json.dumps(recipe)
+        self.assertIsInstance(plan.parse(raw, braced=True), plan.Braced)
+        with self.assertRaises(ValueError):
+            plan.parse(raw)
+        with self.assertRaises(ValueError):
+            plan.parse(json.dumps(vars(settings())), braced=True)
+        for wrong in ({"steps": 3}, {"format": plan.FORMAT}, {"knee_deg": None},
+                      {"knee_deg": {"l": 0}}, {"knee_deg": {"l": False, "r": 3}},
+                      {"knee_deg": {"l": 0, "r": float("nan")}}, {"knee_deg": {"l": 46, "r": 3}}):
+            with self.subTest(value=wrong), self.assertRaises(ValueError):
+                plan.parse(json.dumps({**recipe, **wrong}), braced=True)
+
+    def test_staggered_feet_move_in_pairs(self):
+        for count in (2, 4, 6, 8):
+            s = plan.Braced(**dict(vars(settings(steps=count)), format=plan.BRACED,
+                                   knee_deg={"l": 0, "r": 0}))
+            _, weight, legs, distance = plan.anchors(s)
+            self.assertAlmostEqual(distance[-1], count / 2 * s.step_m)
+            self.assertTrue((np.diff(distance) >= -1e-12).all())
+            np.testing.assert_array_equal(weight[[0, -1]], 0)
+            paths = [offset[:, 2] + distance for offset in legs.values()]
+            # The leading foot keeps its initial advantage over the other foot.
+            self.assertTrue((paths[0] >= paths[1] - 1e-10).all())
+            self.assertLessEqual(np.max(paths[0] - paths[1]), s.step_m + 1e-10)
+            for k in range(0, count + 1, 2):
+                at = s.lead_ticks + k * s.step_ticks
+                for path in paths:
+                    self.assertAlmostEqual(path[at], k / 2 * s.step_m)
+            for row in legs.values():
+                np.testing.assert_allclose(row[[0, -1]], 0, atol=1e-10)
+            self.assertTrue((np.minimum(legs["l"][:, 1], legs["r"][:, 1]) == 0).all())
+
+    def test_knee_turn_uses_the_held_frame(self):
+        target = SimpleNamespace(nodes=dict(l_thigh=0, l_calf=1, l_foot=2))
+        base = np.tile(np.eye(4), (3, 1, 1))
+        base[:, :3, 3] = [[0.2, 2, 0.1], [0.2, 1.1, 0.4], [0.2, 0, 0.1]]
+        pole = solve.knee_plane(target, base, "l", np.array([0, 30, -30, 0]))
+        np.testing.assert_allclose(pole[[0, -1]], [[0, 0, .3]] * 2)
+        np.testing.assert_allclose(pole[1:3, 0], [.15, -.15])
+        np.testing.assert_allclose(np.linalg.norm(pole, axis=1), .3)
+
+    def test_braced_reach_cannot_use_neutral_anchors(self):
+        s = plan.Braced(**dict(vars(settings()), format=plan.BRACED, knee_deg={"l": 0, "r": 0}))
+        with self.assertRaisesRegex(ValueError, "Gait and stance"):
+            plan.plan(s, None, None)
+        with self.assertRaisesRegex(ValueError, "Gait and stance"):
+            plan.plan(settings(), None, None, reference=np.eye(4))
+        held = np.tile(np.eye(4), (3, 1, 1))
+        held[:, :3, 3] = [[.3, 1.8, -.2], [.3, .9, .1], [.3, 0, -.2]]
+        target = SimpleNamespace(nodes=dict(l_thigh=0, l_calf=1, l_foot=2), world=None)
+        foot = np.zeros((3, 4))
+        foot[1, 2] = 1
+        pelvis = np.zeros((3, 3))
+        plan.fit_reach(target, {"l": foot}, pelvis, np.array([0, 1, 0]), 0, reference=held)
+        self.assertLess(pelvis[1, 1], -.1)
+        np.testing.assert_array_equal(pelvis[[0, -1]], 0)
+
     def test_stance_and_recipe_pins(self):
         with self.assertRaisesRegex(ValueError, "hold SHA-256"):
             solve.stance(None, settings(), b"unapproved")

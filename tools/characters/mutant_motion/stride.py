@@ -35,7 +35,7 @@ def run(args):
     folder = external(args.output)
     require(folder.parent.is_dir() and not folder.exists(), "Supply a new external output folder")
     raw = checked(external(args.style).read_bytes(), args.style_pin, "style")
-    style = stride_plan.parse(raw)
+    style = stride_plan.parse(raw, braced=args.braced)
     hold = external(args.hold).read_bytes()
     profile = calibration.load(args.roles, args.calibration)
     donor = read_motion(style.key, external(args.motion).read_bytes())
@@ -59,6 +59,8 @@ def run(args):
         "forward_m": float(forward[-1]), "footfalls": events, "event_hz": results["contact"]["hz"],
         "graphical": args.rendered, "result": results,
     }
+    if args.braced:
+        receipt["braced"] = True
     folder.mkdir(mode=0o700)
     payload = record(folder, "take", data)
     track = record(folder, "track", dump({
@@ -85,6 +87,7 @@ def main():
     cli.add_argument("--output", type=Path, required=True, help="New external private directory")
     cli.add_argument("--godot", default="godot")
     cli.add_argument("--blender", default="blender")
+    cli.add_argument("--braced", action="store_true", help="Keep one leading foot and the closed firing pose")
     cli.add_argument("--rendered", action="store_true")
     try:
         run(cli.parse_args())
