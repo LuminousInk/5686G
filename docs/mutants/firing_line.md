@@ -48,7 +48,7 @@ Each object contains `ref`, a path and digest pair for a [loadout](equipment.md#
 
 Call `Volley.order(index)` for a zero-based row or `Volley.order()` for all. Call `step(axis)` once per physics tick at 60 Hz. The longest warning begins first. Each shorter warning starts late enough to align the opening shots. Each burst uses its own interval, including one interval after the final shot before recovery. Two bursts empty a lab magazine. The existing session supplies ranged NPC damage, reach and the player damage contract.
 
-Observe `shot(index, from, to, kind, hit)` and `cue(index, name, position)`. Hits have already been resolved. The shared visual pool keeps an independent flash sprite for each simultaneous shot, a single local light, and at most one near-camera hit puff per tick. `close()` releases only objects created by the drill.
+Observe `shot(index, from, to, kind, hit)` and `cue(index, name, position)`. Hits have already been resolved. The shared visual pool keeps an independent flash sprite for each simultaneous shot, a single local light, and at most one near-camera hit puff per tick. Each flash follows its own tip through recoil. The tracer and smoke leave from the original firing point. `close()` releases only objects created by the drill.
 
 The witness checks identity, mesh sharing, individual shot origins, warning and burst timing, health, reload, protected state, sidestepping over real physics ticks, loss of a late prop before a volley, and cleanup. For rollback coverage append a second file and digest with two otherwise valid loadout rows swapped. Check both exit status and engine output.
 
@@ -65,3 +65,13 @@ godot --headless --path src -s "$lab/reload_witness.gd" -- "$arsenal" "$arsenal_
 The test samples both grips throughout each motion, interrupts every interior reload tick, and checks that no interrupted refill can grant a shot. It also exercises missing tracks, displaced endpoints, a second interruption and a complete retry. The final line reports how many actors had meters.
 
 This drill is silent. There is no player weapon, player inventory change, world spawn, persistence or device performance claim.
+
+## Inspect moving equipment
+
+For an arsenal with at least one [rotating part](equipment.md#optional-rotating-part), use a stream pattern for the first rotating row and run the following witness.
+
+```sh
+godot --headless --path src -s "$lab/rotor_witness.gd" -- "$arsenal" "$arsenal_sha"
+```
+
+It compares every rendered triangle corner with the original import, including position, UVs, normals, tangents and material identity. It measures the pivot throughout one burst and checks for pause drift, motion on other rows, cancellation during the warning, reset and loss of a part. Compare rendered close-ups separately. Position and UV must match exactly. Normal and tangent checks allow a small packing error.

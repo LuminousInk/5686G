@@ -187,6 +187,7 @@ func step(axis := 0.0) -> bool:
 	for i in guns.size():
 		if not _advance(i):
 			return _lost(i)
+	pool.align_flashes()
 	return true
 
 

@@ -132,7 +132,18 @@ func _group() -> bool:
 			return false
 	if expected * damage >= hp:
 		team.game.invincible = true
-	if not _check(_steps(last + Volley.Fire.RECOVER) and shots.size() == expected, "burst size"):
+	if not _steps(1):
+		return false
+	for i in n:
+		var flash := team.pool.flare if i == n - 1 else team.pool.extras[i]
+		var emitter := team.guns[i].gear.emitter
+		if not flash.visible or flash.global_position.distance_to(emitter.global_position) > 0.001 or \
+				team.pool.rounds[i].from.distance_to(shots[i][2]) > 0.001:
+			return false
+	if not _check(team.pool.flash.global_position.distance_to(team.pool.flare.global_position) < 0.001,
+			"flashes follow each grip while tracers stay on the fired line"):
+		return false
+	if not _check(_steps(last + Volley.Fire.RECOVER - 1) and shots.size() == expected, "burst size"):
 		return false
 	var damage_events := n if team.game.invincible else expected
 	if not _check(team.game.hp == hp - damage_events * damage, "session HP"):

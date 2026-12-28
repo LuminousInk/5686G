@@ -20,7 +20,7 @@ Inspect both the process status and the engine log. In graphical mode the firing
 
 ## Private loadout
 
-Supply a digest-bound UTF-8 JSON object with the following fields. Only the last two are optional. Unknown fields fail the load.
+Supply a digest-bound UTF-8 JSON object with the following fields. Only the last three are optional. Unknown fields fail the load.
 
 | Field | Meaning |
 | --- | --- |
@@ -32,6 +32,7 @@ Supply a digest-bound UTF-8 JSON object with the following fields. Only the last
 | `emitter` | Three coordinates at the visible tip, in metres in the first pose’s visual frame. The firing direction is local +Z. |
 | `reload` | Optional, distinct `path` and `sha256` reference to a 120 Hz `reload` gesture on the hold rig |
 | `meter` | Optional, distinct rigid prop record for a charge indicator. Requires `reload`. |
+| `spin` | Optional visual rotation of a separable group of triangles on `item` |
 
 Each grip record has exactly `bind` (skin bind index), `wrist` (reference joint origin), `rotation` (reference joint xyzw unit quaternion), `local` (grasp in the joint’s orthonormal frame) and `point` (same grasp in the visual frame). The first sample includes all clearance and uses the fitted posture. The last sample must return to it. Keep the original byte and motion receipts, naming any separately authored posing work. A fitted recoil must never be described as a clip from a static prop.
 
@@ -44,6 +45,19 @@ Before approval, check the visible surface, expected triangle count and emitter 
 Both motions must share a skin, calibration, reference sample and track set. Both ends of both motions must agree, including any translations. Equivalent quaternion signs are accepted. Mounting checks both hands at every authored reload sample and measures emitter travel. The lab plays the whole gesture over 100 physics ticks. On stagger it follows the shorter portion of the measured path back to a matching endpoint. A second hit cannot shorten the recovery. Only a completed reload grants rounds.
 
 The separate accessory has exactly three single-surface mesh nodes with identity local transforms, named `Housing`, `Rotor` and `Indicator`. Author the rotor around local X. Check clearance over a full turn, including the small overshoot on each index. For each indicator window, set U to its fill threshold in (0, 1] and V to its height in [0, 1]. Each instance has its own material. The visual follows ammunition and cannot change it. A cancelled reload rolls the dial back and leaves the lights empty.
+
+## Optional rotating part
+
+Use only after inspecting the actual import. The item must have one static indexed surface. Identify a contiguous run of whole triangles that references one contiguous block of vertices. Every vertex in that block must be used and no fixed triangle may share it. Verify full-turn clearance, material orientation and the fit in motion before enabling this feature.
+
+| Field in `spin` | Required value |
+| --- | --- |
+| `first` | Zero-based starting triangle in Godot's imported index order |
+| `count` | Positive number of moving triangles, leaving a nonempty fixed part |
+| `indices` | SHA-256 of the complete native index array as little-endian 32-bit integers |
+| `pivot` | Three coordinates in metres in the same reference frame as `emitter`, within 5 cm of its centre |
+
+The moving part turns around visual +Z through the pivot. It gains speed during the warning and slows after release or interruption. The mounting code leaves the pinned file and original mesh resources intact. It hides the original pivot and builds two visible surfaces, retaining the imported material. Identical imports share the split meshes. A change in triangle order, shared vertices, or conflicting split plans on the same mesh stops assembly. Each active rotor costs one additional surface draw. Hidden originals retain their resources.
 
 ## Integration boundary
 

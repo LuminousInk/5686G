@@ -10,6 +10,7 @@ const FIELDS := ["path", "sha256", "triangles", "offset", "rotation", "scale"]
 const EXT := "KHR_materials_pbrSpecularGlossiness"
 const MAX_TRIANGLES := 65000
 var originals := {}
+var rotor_meshes := {}
 var reused := 0
 
 
@@ -180,6 +181,8 @@ func instance(entry: Dictionary) -> Node3D:
 		if prior.entry == entry and is_instance_valid(prior.pivot):
 			var copy := (prior.pivot as Node3D).duplicate(0) as Node3D
 			if copy and _inspect(copy) == int(entry.triangles) * 3:
+				# A rotating display hides only the first mount's original pivot.
+				copy.show()
 				reused += 1
 				return copy
 			if copy:

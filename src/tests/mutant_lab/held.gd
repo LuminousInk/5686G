@@ -5,6 +5,7 @@ extends RefCounted
 const Take = preload("res://tests/mutant_lab/take_player.gd")
 const Join = preload("res://tests/mutant_lab/take_join.gd")
 const Meter = preload("res://tests/mutant_lab/charge_meter.gd")
+const Rotor = preload("res://tests/mutant_lab/prop_rotor.gd")
 const Source = preload("res://tests/mutant_lab/prop_source.gd")
 const Wearer = preload("res://tests/mutant_lab/wearer.gd")
 const Lineup = preload("res://tests/mutant_lab/lineup_source.gd")
@@ -18,6 +19,7 @@ var wearer: Wearer
 var stance := Take.new()
 var reload_take: Take
 var meter: Meter
+var rotor: Rotor
 var return_path := Join.new()
 var carrier: Node3D
 var item: Node3D
@@ -42,12 +44,14 @@ static func _vector(row: Array) -> Vector3:
 
 
 static func valid(data: Dictionary, actor: String, kit: String, count: int) -> bool:
-	var fields := FIELDS.size() + int(data.has("reload")) + int(data.has("meter"))
+	var fields := FIELDS.size() + int(data.has("reload")) + int(data.has("meter")) + int(data.has("spin"))
 	if data.size() != fields or not data.has_all(FIELDS) or not data.format is String or data.format != FORMAT:
 		return false
 	if not Take._digest(data.source) or data.source != actor or not Take._digest(data.kit) or data.kit != kit:
 		return false
 	if not Lineup._reference(data.stance) or not Source.valid(data.item) or not Source.valid(data.support):
+		return false
+	if data.has("spin") and not Rotor.valid(data.spin, int(data.item.triangles)):
 		return false
 	if data.has("reload") and (not Lineup._reference(data.reload) or data.reload.sha256 == data.stance.sha256):
 		return false
@@ -106,6 +110,11 @@ func _setup(data: Dictionary, stock: Source) -> bool:
 	if not item:
 		return false
 	carrier.add_child(item)
+	if data.has("spin"):
+		rotor = Rotor.new()
+		if not rotor.mount(item, data.spin, stock.rotor_meshes, _vector(data.emitter)):
+			return false
+		item = rotor.display
 	support = stock.instance(data.support)
 	if not support:
 		return false
@@ -177,6 +186,7 @@ func intact() -> bool:
 			(not reload_take or is_instance_valid(reload_take.player)) and \
 			is_instance_valid(carrier) and carrier.get_parent() == wearer.visual and \
 			(not meter or (is_instance_valid(meter.root) and meter.root.get_parent() == carrier and meter.intact())) and \
+			(not rotor or (rotor.display == item and rotor.intact())) and \
 			is_instance_valid(emitter) and emitter.get_parent() == carrier and emitter.visible and \
 			is_instance_valid(item) and item.get_parent() == carrier and item.visible and \
 			is_instance_valid(support) and support.get_parent() == carrier and support.visible
@@ -215,6 +225,7 @@ func detach() -> void:
 	reload_take = null
 	return_path = Join.new()
 	meter = null
+	rotor = null
 	if is_instance_valid(carrier):
 		carrier.free()
 	if is_instance_valid(stance.player):

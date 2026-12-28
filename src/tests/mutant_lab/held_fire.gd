@@ -51,7 +51,7 @@ var cycles := 0
 
 func setup(session: Session, held: Equipment, actor: CharacterBody3D, vfx: WeaponVfxPool,
 		profile: Dictionary, effect: Dictionary, pattern := "stream") -> bool:
-	if game or not session or not session.is_inside_tree() or not held or not held.ready:
+	if game or not session or not session.is_inside_tree() or not held or not held.intact():
 		return false
 	if not actor or not actor.is_inside_tree() or not session.player or not vfx or not vfx.is_inside_tree():
 		return false
@@ -74,6 +74,8 @@ func setup(session: Session, held: Equipment, actor: CharacterBody3D, vfx: Weapo
 	gear = held
 	shooter = actor
 	pool = vfx
+	if gear.rotor:
+		gear.rotor.reset()
 	_indicator()
 	return true
 
@@ -215,5 +217,7 @@ func advance(trigger: bool) -> bool:
 		&"stagger":
 			if cooldown == 0:
 				_enter(&"idle")
+	if gear.rotor:
+		gear.rotor.step(state == &"windup" or state == &"burst")
 	_indicator()
 	return true

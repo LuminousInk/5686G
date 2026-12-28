@@ -3,6 +3,7 @@ extends WeaponVfxPool
 ## keep their own brief muzzle sprites until the original flash time expires.
 
 var extras: Array[MeshInstance3D] = []
+var tips: Array[Node3D] = []
 var left := PackedFloat32Array()
 var slot := 0
 var impact: CPUParticles3D
@@ -24,6 +25,7 @@ func reserve(count: int) -> void:
 		add_child(copy)
 		copy.hide()
 		extras.append(copy)
+		tips.append(null)
 		left.append(0.0)
 
 
@@ -35,9 +37,25 @@ func muzzle(tip: Node3D, at: Vector3, tint: Color, size := 1.0) -> void:
 		for param in ["tint", "spin"]:
 			copy.mesh.material.set_shader_parameter(param, paint.get_shader_parameter(param))
 		left[slot] = flash_left
+		tips[slot] = follow
 		copy.show()
 		slot = (slot + 1) % extras.size()
+	var plume: CPUParticles3D = smokes[next.smoke]
 	super.muzzle(tip, at, tint, size)
+	# These props face +Z. Smoke drifts up and away from the wearer.
+	plume.direction = (Vector3.UP + tip.global_basis.z.normalized() * 0.57).normalized()
+	plume.color = Color(0.62, 0.59, 0.55, 0.13)
+
+
+func align_flashes() -> void:
+	# Run after all poses. Only the short flash follows recoil. The ray,
+	# tracer and released smoke keep the actual firing position.
+	if flash_left > 0.0 and is_instance_valid(follow) and follow.is_inside_tree():
+		flare.global_position = follow.global_position
+		flash.global_position = follow.global_position
+	for i in extras.size():
+		if left[i] > 0.0 and is_instance_valid(tips[i]) and tips[i].is_inside_tree():
+			extras[i].global_position = tips[i].global_position
 
 
 func burst(kind: String, at: Vector3, normal: Vector3) -> void:
@@ -55,12 +73,15 @@ func burst(kind: String, at: Vector3, normal: Vector3) -> void:
 func clear() -> void:
 	super.clear()
 	fresh = false
+	follow = null
+	slot = 0
 	if impact:
 		impact.emitting = false
 	flare.hide()
 	flash.light_energy = 0.0
 	for i in extras.size():
 		left[i] = 0.0
+		tips[i] = null
 		extras[i].hide()
 
 
@@ -72,4 +93,5 @@ func _process(delta: float) -> void:
 			continue
 		left[i] = maxf(0.0, left[i] - delta)
 		if left[i] == 0.0:
+			tips[i] = null
 			extras[i].hide()
