@@ -7,6 +7,7 @@ const RATE := 60.0
 const MAX_EDGE := 2048
 
 var problem := ""
+var source_digest := ""
 var document: Dictionary
 var skeleton: Skeleton3D
 var animator: AnimationPlayer
@@ -20,7 +21,13 @@ var binds := 0
 func _source() -> PackedByteArray:
 	var path := OS.get_environment("MUTANT_LAB_SOURCE").simplify_path()
 	var expected := OS.get_environment("MUTANT_LAB_SHA256").strip_edges().to_lower()
-	return verify_file(path, expected)
+	var bytes := verify_file(path, expected)
+	if not bytes.is_empty():
+		if not source_digest.is_empty() and expected != source_digest:
+			problem = "Source changed after intake."
+			return []
+		source_digest = expected
+	return bytes
 
 
 func verify_file(path: String, expected: String) -> PackedByteArray:
