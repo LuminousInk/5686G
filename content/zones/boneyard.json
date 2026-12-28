@@ -468,7 +468,7 @@
         ],
         "color": "#52ab99",
         "bottom_at_local_y0": true,
-        "label": "Dispatch radio · stripped board"
+        "label": "Radio board"
       },
       "collision": "static_box",
       "sign": true
