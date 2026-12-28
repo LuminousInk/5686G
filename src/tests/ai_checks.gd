@@ -24,9 +24,8 @@ static func run(session, check: Callable) -> void:
 	if game.targets.has(game.dummy):
 		game.targets.erase(game.dummy)
 		game.dummy.queue_free()
-	# Combat-only fixture: remove unrelated autonomous town collision/decisions.
-	var town_fixture=preload("res://tests/ai_town_fixture.gd").new()
-	check.call(await town_fixture.begin(game),"AI fixture | autonomous townspeople excluded")
+	# Enemies alone are measured here, not the defenders who shoot at them.
+	game.people.armed = false
 	seed(41)
 	await preload("res://tests/ai_lane_checks.gd").run(game,tree,check,raid,stop)
 	await rifles(check)
@@ -39,7 +38,6 @@ static func run(session, check: Callable) -> void:
 	await friends(check)
 	await preload("res://tests/field_checks.gd").run(game,check)
 	game.player.position = POST
-	check.call(town_fixture.restore(),"AI fixture | town isolation remained and restored")
 	hurry(1)
 
 

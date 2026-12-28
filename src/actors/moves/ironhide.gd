@@ -18,7 +18,10 @@ func act(distance: float) -> bool:
 	rest = maxi(0,rest-1)
 	if not brain.eyes.sees or distance>brain.spec.range:
 		return false
-	if rest==0 and line() and turn("guns",220):
+	# A blocked ready actor must not park forever in the close hold state.
+	if rest==0 and not line():
+		return false
+	if rest==0 and turn("guns",220):
 		brain.enter("attack")
 		sound("mag",.6,2)
 		phase(RAISE,34)
