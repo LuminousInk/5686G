@@ -51,9 +51,18 @@ void tx_paving(vec2 p,vec2 dx_uv,vec2 dy_uv,vec2 parallax,float depth_fade,
 	vec3 grain = mix(cement_n,mix(debris_n,rubble_n,tilt),loose);
 	float collapse = mix(cement_h,mix(debris_h,rubble_h,tilt),loose);
 	float border = smoothstep(.1,.88,(1.-road)*.78+impact*.53+damage*.34);
-	vec3 paved = mix(tar_rgb*vec3(.49,.45,.395),pile,border*.81);
-	paved *= .63+.47*oil+.23*cement_h;
-	vec3 crown_n = mix(tar_n+vec3(cement_n.xy*.47,0.),debris_n,border);
+	// A coarse asphalt scan supplies tar repairs. The finer aggregate
+	// runs on a different bearing, with gravel exposed in the splits.
+	vec3 chip_n;
+	float chip_h;
+	vec3 chip_rgb = tx_sample(p*.616,3.,dx_uv*.616,dy_uv*.616,parallax*.61,chip_h,chip_n);
+	float sand = smoothstep(.21,.79,.46*oil+.13*damage+.42*debris_h+.25*chip_h-.18);
+	vec3 binder = tar_rgb*vec3(.397,.412,.429);
+	vec3 aggregate = chip_rgb*vec3(.42,.428,.44);
+	vec3 tar_seal = mix(binder,aggregate,(.26+.43*sand)*depth_fade);
+	vec3 paved = mix(tar_seal,pile,border*.72);
+	paved *= (.63+.47*oil+.23*cement_h)*mix(1.,clamp(.48+1.29*chip_h,.52,1.52),depth_fade);
+	vec3 crown_n = mix(tar_n+vec3(cement_n.xy*.32+chip_n.xy*.79,0.),debris_n,border);
 	float kind = smoothstep(.11,.85,road);
 	float visible = clamp(max(paving,road)*(.29+.61*depth_fade),0.,1.);
 	surface = mix(surface,mix(blocks,paved,kind),visible);

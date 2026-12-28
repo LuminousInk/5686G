@@ -4,9 +4,8 @@ const Plan = preload("res://world/cities/plan.gd")
 static var texture: ImageTexture
 
 
-# Each city has a quadrant. Red holds street widths, green holds the
-# former paved lots, blue the parcel bearing, and alpha the amount of shelter
-# from wind near the foundation. Road ink takes priority over all lot ink.
+# Each city has a quadrant. Green holds the former paved lots, blue
+# the building bearing, and alpha tracks shelter from wind by the footings.
 static func raster(urban: Dictionary) -> ImageTexture:
 	if texture:
 		return texture
@@ -31,23 +30,6 @@ static func raster(urban: Dictionary) -> ImageTexture:
 				ink.a = .49 if band>7. else .96
 				var footprint := Rect2i(p-half,half*2+Vector2i.ONE)
 				atlas.fill_rect(footprint.intersection(Rect2i(Vector2i(origin),Vector2i(1018,1018))),ink)
-		for kind in ["edges","roads"]:
-			var radius := 2 if kind=="roads" else 1
-			var shade := Color(1.,.88,0.,.0) if radius==2 else Color(.53,.82,0.,.0)
-			for row in urban[id][kind]:
-				var prev := Vector2.ZERO
-				for i in range(0,row.size(),2):
-					var uv := (Vector2(row[i],row[i+1])-zone.position)/zone.size
-					var point := origin+uv*1017.
-					if i>0:
-						var tangent := (point-prev)*zone.size
-						shade.b = fposmod(tangent.angle(),PI)/PI
-						var steps := maxi(1,ceili(prev.distance_to(point)))
-						for k in steps+1:
-							var p := Vector2i(prev.lerp(point,float(k)/steps))
-							var r := Vector2i(radius,radius)
-							atlas.fill_rect(Rect2i(p-r,r*2+Vector2i.ONE),shade)
-					prev = point
 		index += 1
 	atlas.generate_mipmaps()
 	texture = ImageTexture.create_from_image(atlas)
@@ -78,9 +60,14 @@ static func streets(urban: Dictionary) -> String:
 				vec2 axis = vec2(cos(angle),sin(angle));
 				vec2 concrete_uv = vec2(dot(pos,axis),dot(pos,vec2(-axis.y,axis.x)));
 				float shoulder = smoothstep(.3,.9,pavement.a);
-				float road = pavement.r;
-				float verge = smoothstep(.025,.58,road);
-				vec2 metres = min(q,1.-q)*vec2(%f,%f);
+				vec2 bounds_m = vec2(%f,%f);
+				vec3 lane = tx_street(street_uv*2048.,bounds_m/1017.);
+				float blow = tx_noise(pos*.118+vec2(14.28,-35.17));
+				float windsand = tx_noise(pos*.324+.14*fracture);
+				float edge_m = lane.x+.87*(windsand-.51)+.46*(grit.g-.24);
+				float road = 1.-smoothstep(-.41,.33,edge_m);
+				float verge = 1.-smoothstep(-.54,.96,edge_m);
+				vec2 metres = min(q,1.-q)*bounds_m;
 				float fade = smoothstep(22.,112.,min(metres.x,metres.y)+115.*(strata_mask-.5));
 				float broken = 1.-smoothstep(.73,1.58,blast+grit.g*.26);
 				float concrete_mix=0., cracks=0., worn_oil=0., slab_joint=0., paving_mix=0.;
@@ -113,16 +100,17 @@ static func streets(urban: Dictionary) -> String:
 				// Faded gutters follow the scanned street edges. Wind drifts
 				// break up long runs of pavement and expose the soil below.
 				if (road>.025) {
-					float drift = tx_noise(pos*.067)+.25*grit.r+.12*seams;
+					float drift = .66*blow+.4*windsand+.32*grit.r+.127*seams;
 					float patches = tx_noise(pos*.287)+.12*grit.g;
-					float rim = 1.-smoothstep(.012,.12,abs(road-.43));
+					float rim = 1.-smoothstep(.077,.43,abs(edge_m+.27));
 					float joints = abs(tx_noise(pos*.49+.19*grit.gb)-.52);
 					float crust = smoothstep(.017,.047,joints);
-					vec3 tar = mix(vec3(.024,.022,.021),vec3(.072,.066,.061),patches);
+					vec3 tar = mix(vec3(.012,.013,.014),vec3(.054,.051,.047),patches);
 					tar *= (.72+.79*grit.g+seams*.22)*mix(.55,1.,crust);
 					tar += vec3(.087,.068,.051)*rim*smoothstep(.3,.78,patches);
-					float cover = .99-.78*smoothstep(.66,1.04,drift);
-					paving_mix = verge*fade*cover;
+					float exposure = smoothstep(.52,.97,drift+.16*broken);
+					float cover = .99-(.76-.18*lane.z)*exposure;
+					paving_mix = road*fade*cover*(1.-broken*.62);
 					ALBEDO = mix(ALBEDO,tar,paving_mix);
 				}
 				if (max(concrete_mix,paving_mix)>.01 && dist_m<500. && tx_zone>0.) {
@@ -153,6 +141,7 @@ static func streets(urban: Dictionary) -> String:
 					AO *= 1.-mix_level*(.24*traces+.17*filth+.18*shoulder);
 					normal_rough.xz = lifted;
 				}
+				tx_stripes(pos,lane,cracks,broken,grit.r,fade*tx_zone,dist_m,blow,ALBEDO,ROUGHNESS);
 				ALBEDO *= mix(1.,.115+.27*grit.r,broken);
 				float pit = blast+(seams-.5)*.31;
 				float hot = (1.-smoothstep(.07,.68,pit))*.52;
@@ -160,7 +149,7 @@ static func streets(urban: Dictionary) -> String:
 				float density = smoothstep(.0,240.,min(metres.x,metres.y)+(basin-.5)*460.);
 				float storm = %f*(1.-smoothstep(395.,645.,fallout+360.*(strata_mask-.5)))*density;
 				storm *= smoothstep(.17,.61,basin*.51+seams*.26+strata_mask*.31);
-				ALBEDO *= mix(vec3(1.),vec3(.42,.78,.325),storm*fade);
+				ALBEDO *= mix(vec3(1.),vec3(.55,.71,.45),storm*fade*(1.-.61*verge));
 				EMISSION += mix(vec3(.18,.041,.006),vec3(.16,1.,.019),%f)
 					*(hot*.61+storm*(.006+.024*seams)*(1.-.7*verge)*fade);
 			}

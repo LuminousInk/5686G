@@ -147,8 +147,12 @@ void fragment() {
 		tint *= mix(.51,1.08,scorch);
 		lit = glass*step(.966,state)*(.6+drip);
 	}
-	ALBEDO = tint*mix(vec3(.69),vec3(.34,.48,.27),hot);
-	EMISSION = hot*vec3(.006,.022,.002)*(.4+grain.g+soot);
+	// Contamination gathers at leaking sills and in porous masonry.
+	// Retaining walls and stair plinths remain dull, non-emissive stone.
+	float fallout = hot*smoothstep(.18,.55,grain.g+.57*soot);
+	float staining = fallout*(.19+.78*lintel);
+	ALBEDO = tint*mix(vec3(.69),vec3(.38,.49,.31),staining);
+	EMISSION = staining*lintel*vec3(.003,.012,.001)*(.22+grain.g+soot);
 	EMISSION += mix(vec3(.85,.33,.076),vec3(.19,.93,.063),hot)*lit;
 	if(COLOR.a<.2) EMISSION = COLOR.rgb*2.8;
 	AO=mat_ao;

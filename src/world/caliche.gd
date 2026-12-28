@@ -10,6 +10,7 @@ var elevation: ImageTexture
 var strata_heights: ImageTexture
 const Badlands = preload("res://world/cities/badlands.gd")
 const Outwash = preload("res://world/cities/outwash.gd")
+const Lanes = preload("res://world/cities/lanes.gd")
 const Survey = preload("res://world/cities/survey.gd")
 
 
@@ -43,7 +44,7 @@ func setup(profile) -> void:
 	strata = strata.replace("__SPLIT__",str(-1900.-relief.depot.z))
 	strata += Survey.streets(profile.urban)
 	strata += preload("res://world/rangers/range.gd").tracks()
-	shader.code = preload("res://world/terrace_surface.gd").assemble(Badlands.FUNCTIONS+Outwash.FUNCTIONS,strata)
+	shader.code = preload("res://world/terrace_surface.gd").assemble(Badlands.FUNCTIONS+Outwash.FUNCTIONS+Lanes.FUNCTIONS,strata)
 	material.shader_override = shader
 	material.shader_override_enabled = true
 	assets = Terrain3DAssets.new()
@@ -59,6 +60,7 @@ func setup(profile) -> void:
 
 func _ready() -> void:
 	material.set_shader_param("survey",elevation)
+	material.set_shader_param("lane_map",preload("res://world/cities/lanes.png"))
 	material.set_shader_param("city_grid",Survey.raster(relief.urban))
 	material.set_shader_param("beds",strata_heights)
 	material.set_shader_param("yard_soil",preload("res://rendering/materials/soil_color.png"))
