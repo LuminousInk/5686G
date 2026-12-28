@@ -20,6 +20,8 @@ var detour := 1.0
 var rescues := 0
 var blind := 0
 var fallen := 0.0
+# Still above the ground it should stand on.
+var loft := false
 
 
 func _init(owner) -> void:
@@ -148,6 +150,7 @@ func settle() -> void:
 	var gap: float = hit.position.y-body.position.y
 	fallen = minf(fallen+.006,.3) if gap<-.7 else 0.0
 	body.position.y += maxf(gap,-fallen) if fallen else clampf(gap,-.14,.14)
+	loft = gap<-.15
 
 
 func gait(speed: float) -> void:

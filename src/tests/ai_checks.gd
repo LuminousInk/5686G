@@ -10,6 +10,15 @@ static var tree: SceneTree
 static func run(session, check: Callable) -> void:
 	game = session
 	tree = game.get_tree()
+	# No raid starts before the fresh yard's lanes are on the map, and that takes real time.
+	var gate: Dictionary = game.yard.defense.lanes[0]
+	var wave = game.yard.defense
+	for i in 200:
+		var path: PackedVector3Array = NavigationServer3D.map_get_path(wave.get_world_3d().navigation_map,wave.ground(gate.entry),wave.ground(gate.end),true)
+		if path.size()>1 and path[-1].distance_to(wave.ground(gate.end))<.05:
+			break
+		OS.delay_msec(10)
+		await tree.physics_frame
 	hurry(10)
 	await tree.physics_frame
 	if game.targets.has(game.dummy):
@@ -26,7 +35,8 @@ static func run(session, check: Callable) -> void:
 	await charge(check)
 	await jam(check)
 	await friends(check)
-	await away(check)
+	await preload("res://tests/field_checks.gd").run(game,check)
+	game.player.position = POST
 	hurry(1)
 
 
@@ -277,67 +287,3 @@ static func friends(check: Callable) -> void:
 	game.allies.erase(guard)
 	guard.queue_free()
 	await stop()
-
-
-static func away(check: Callable) -> void:
-	game.player.position = Vector3(150,1.2,36)
-	for i in 40:
-		await tree.physics_frame
-	game.invincible = true
-	var heard := []
-	var fight := Skirmish.begin(game,[{"enemy":"skitter","at":Vector3(148,.5,80)},{"enemy":"raider","at":Vector3(151,.5,78)},{"enemy":"stalker","at":Vector3(153,.5,80)}],Vector3(150,0,62),34)
-	fight.alerted.connect(func(): heard.append("alerted"))
-	fight.cleared.connect(func(): heard.append("cleared"))
-	for enemy in fight.attackers:
-		enemy.rotation.y = PI
-	for i in 60:
-		await tree.physics_frame
-	var calm: bool = heard.is_empty() and fight.attackers.all(func(e): return e.position.distance_to(e.get_node("Brain").ploy.home)<7)
-	var grounded: bool = fight.attackers.all(func(e): return absf(e.position.y-fight.foot(e.position).y)<.1)
-	game.hurt(fight.attackers[0],1)
-	var close := false
-	for i in 1800:
-		await tree.physics_frame
-		close = fight.attackers.any(func(e): return e.position.distance_to(game.player.position)<5)
-		if close:
-			break
-	var xp: int = game.progress.xp if "xp" in game.progress else 0
-	for enemy in fight.attackers.duplicate():
-		game.hurt(enemy,999)
-	for i in 3:
-		await tree.physics_frame
-	check.call(calm and grounded,"a field fight waits with its feet on the ground")
-	check.call(close and heard==["alerted","cleared"] and (not "xp" in game.progress or game.progress.xp>xp),"a field fight wakes, closes in and clears")
-	fight.end()
-	await tree.physics_frame
-	check.call(Skirmish.everyone(game).is_empty(),"a finished field fight leaves nothing behind")
-	game.invincible = false
-	await truck(check)
-	game.player.position = POST
-
-
-# In the field as in the yard, a manned truck is what they go for.
-static func truck(check: Callable) -> void:
-	var car = game.car
-	car.global_transform = Transform3D(Basis.IDENTITY,Vector3(150,game.town.streets.height(150,40)+.6,40))
-	car.linear_velocity = Vector3.ZERO
-	game.player.position = car.position+Vector3(2,.2,0)
-	for i in 30:
-		await tree.physics_frame
-	var aboard: bool = car.enter_vehicle()
-	var hull: int = car.hp
-	var fight := Skirmish.begin(game,[{"enemy":"ghoul","at":Vector3(149,.5,62)},{"enemy":"raider","at":Vector3(152,.5,64)}],Vector3(150,0,55),34)
-	fight.squad.rouse(car.position)
-	for i in 1800:
-		await tree.physics_frame
-		if car.hp<hull:
-			break
-	check.call(aboard and car.hp<hull,"field hostiles go for a manned truck")
-	# The engine aborts when it quits with a map still baking on its worker thread.
-	for i in 600:
-		if fight.region.navigation_mesh:
-			break
-		await tree.create_timer(.05).timeout
-	fight.end()
-	car.exit_vehicle()
-	await tree.physics_frame
