@@ -222,9 +222,14 @@ static func power(game, check: Callable) -> void:
 
 static func baked(wave) -> void:
 	for i in 240:
+		OS.delay_msec(2)
 		await wave.get_tree().physics_frame
 		if not wave.baking and i>5:
 			break
+	# The server swaps the new surface in on its own thread, in real time however fast the ticks run.
+	for i in 12:
+		OS.delay_msec(15)
+		await wave.get_tree().physics_frame
 
 
 static func assault(game, check: Callable) -> void:
