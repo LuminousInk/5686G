@@ -6,7 +6,7 @@ JOBS={"street_lamp":("street_lamp_01",None,2200),"barrier":("concrete_road_barri
 "utility_box":("utility_box_01",None,700),"bench":("painted_wooden_bench",None,630)}
 YARD={"crane_hoist":("overhead_crane",None,9000),"barrel":("barrel_03",None,900),"tyre":("old_tyre",None,900),"hand_truck":("hand_truck",None,2200),
 "gas_tank":("small_lpg_tank",None,2200),"generator":("portable_generator",None,3500)}
-SETS={n.lower().removesuffix("_01").removesuffix("_02"):(n,None,t) for n,t in {"Lantern_01":1400,"vintage_suitcase":900,"rubber_boots":900,"metal_office_desk":900,"WoodenChair_01":700,
+SETS={n.lower().removesuffix("_01").removesuffix("_02"):(n,None,t) for n,t in {"Lantern_01":1400,"vintage_suitcase":900,"rubber_boots":900,"metal_office_desk":900,"SchoolChair_01":700,
 "vintage_radio_transceiver":1800,"mantel_clock_01":1200,"wheelchair_01":2200,"medical_box":700,"vintage_crutches_01":700,"old_bed_frame":1600,"metal_tool_chest":1200,
 "rusted_wheel_rim_01":900,"metal_jerrycan":900,"barrel_stove":1600,"wooden_stool_01":500,"dartboard":700,"outdoor_table_chair_set_01":2200,"Television_01":900,"boombox":1400,
 "rusted_spade_01":600,"picke_dirty_01":600,"sledgehammer_01":500,"wooden_barrels_01":1800,"wooden_bucket_01":700,"wooden_bowl_01":300,"flood_lights":2600,
@@ -21,6 +21,8 @@ for name,(model,part,tris) in (SETS if 'sets' in which else YARD if which else J
     bpy.ops.object.select_all(action='DESELECT')
     for o in obs: o.select_set(True)
     bpy.context.view_layer.objects.active=obs[0]
+    for o in obs:
+        if o.data.shape_keys: o.shape_key_clear()
     if len(obs)>1: bpy.ops.object.join()
     o=bpy.context.view_layer.objects.active
     bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)

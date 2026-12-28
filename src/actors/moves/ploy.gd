@@ -3,7 +3,7 @@ extends RefCounted
 
 # The habits of one kind of hostile. act() decides, run() carries out a committed move phase by phase.
 const KINDS := {"raider":"raider","ghoul":"ghoul","bot":"signalman","skitter":"skitter","stalker":"stalker","marauder":"marauder",
-	"dragoon":"dragoon","tyrant":"tyrant","heavy":"ironhide","conductor":"conductor"}
+	"dragoon":"dragoon","gandy":"gandy","tyrant":"tyrant","heavy":"ironhide","conductor":"conductor"}
 var brain
 var game
 var body: CharacterBody3D

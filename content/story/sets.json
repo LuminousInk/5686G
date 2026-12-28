@@ -1,0 +1,680 @@
+{
+ "schema": "rh_sets_v1",
+ "sets": [
+  {
+   "model": "sets/vintage_suitcase",
+   "at": [
+    4.9,
+    0,
+    25.4
+   ],
+   "yaw": 20,
+   "unless": [
+    "convoy_home"
+   ]
+  },
+  {
+   "model": "sets/vintage_suitcase",
+   "at": [
+    6.6,
+    0,
+    24.7
+   ],
+   "yaw": 75,
+   "unless": [
+    "convoy_home"
+   ]
+  },
+  {
+   "model": "sets/rubber_boots",
+   "at": [
+    5.4,
+    0,
+    24.5
+   ],
+   "yaw": 200,
+   "small": true,
+   "unless": [
+    "convoy_home"
+   ]
+  },
+  {
+   "model": "sets/vintage_suitcase",
+   "at": [
+    5.2,
+    0,
+    25.4
+   ],
+   "yaw": 8,
+   "if": [
+    "convoy_home"
+   ]
+  },
+  {
+   "model": "sets/lantern",
+   "at": [
+    4.2,
+    0,
+    25.3
+   ],
+   "yaw": 30,
+   "small": true,
+   "light": {
+    "color": "ffb060",
+    "energy": 1.6,
+    "range": 4,
+    "high": 0.3
+   },
+   "if": [
+    "convoy_home"
+   ]
+  },
+  {
+   "model": "sets/metal_office_desk",
+   "at": [
+    -12.6,
+    0,
+    -12.4
+   ],
+   "yaw": 0
+  },
+  {
+   "model": "sets/vintage_radio_transceiver",
+   "at": [
+    -13.1,
+    0.79,
+    -12.5
+   ],
+   "yaw": 170
+  },
+  {
+   "model": "sets/mantel_clock",
+   "at": [
+    -12.3,
+    0.79,
+    -12.55
+   ],
+   "yaw": 10,
+   "small": true
+  },
+  {
+   "model": "sets/lantern",
+   "at": [
+    -11.95,
+    0.79,
+    -12.3
+   ],
+   "yaw": 0,
+   "small": true,
+   "light": {
+    "color": "ffb060",
+    "energy": 2.2,
+    "range": 5,
+    "high": 0.35
+   }
+  },
+  {
+   "model": "sets/schoolchair",
+   "at": [
+    -12.6,
+    0,
+    -11.5
+   ],
+   "yaw": 180
+  },
+  {
+   "model": "sets/old_bed_frame",
+   "at": [
+    -12.1,
+    0,
+    -6.3
+   ],
+   "yaw": 95
+  },
+  {
+   "model": "sets/wooden_crate",
+   "at": [
+    -10.7,
+    0,
+    -3.9
+   ],
+   "yaw": 15
+  },
+  {
+   "model": "sets/medical_box",
+   "at": [
+    -10.7,
+    0.47,
+    -4.1
+   ],
+   "yaw": 30,
+   "small": true
+  },
+  {
+   "model": "sets/wheelchair",
+   "at": [
+    -12.9,
+    0,
+    -8.6
+   ],
+   "yaw": 60
+  },
+  {
+   "model": "sets/vintage_crutches",
+   "at": [
+    -13.2,
+    0,
+    -5.0
+   ],
+   "yaw": 0,
+   "tilt": 12
+  },
+  {
+   "model": "sets/metal_tool_chest",
+   "at": [
+    18.3,
+    0,
+    18.0
+   ],
+   "yaw": 200
+  },
+  {
+   "model": "sets/rusted_wheel_rim",
+   "at": [
+    15.4,
+    0,
+    17.9
+   ],
+   "yaw": 0
+  },
+  {
+   "model": "sets/rusted_wheel_rim",
+   "at": [
+    15.45,
+    0.17,
+    17.88
+   ],
+   "yaw": 40
+  },
+  {
+   "model": "sets/metal_jerrycan",
+   "at": [
+    18.9,
+    0,
+    17.2
+   ],
+   "yaw": 25,
+   "small": true
+  },
+  {
+   "model": "sets/boombox",
+   "at": [
+    18.3,
+    0.66,
+    18.0
+   ],
+   "yaw": 200,
+   "small": true
+  },
+  {
+   "model": "sets/barrel_stove",
+   "at": [
+    6.7,
+    0,
+    22.4
+   ],
+   "yaw": 0,
+   "light": {
+    "color": "ff8a3c",
+    "energy": 2.6,
+    "range": 5.5,
+    "high": 0.75,
+    "flicker": true
+   }
+  },
+  {
+   "model": "sets/wooden_stool",
+   "at": [
+    5.7,
+    0,
+    22.9
+   ],
+   "yaw": 10,
+   "small": true
+  },
+  {
+   "model": "sets/wooden_stool",
+   "at": [
+    7.4,
+    0,
+    23.2
+   ],
+   "yaw": 70,
+   "small": true
+  },
+  {
+   "model": "sets/tea_set",
+   "at": [
+    7.7,
+    0,
+    22.2
+   ],
+   "yaw": 30,
+   "small": true
+  },
+  {
+   "model": "sets/planter_box",
+   "at": [
+    8.6,
+    0,
+    -9.6
+   ],
+   "yaw": 20
+  },
+  {
+   "model": "sets/planter_box",
+   "at": [
+    9.6,
+    0,
+    -9.2
+   ],
+   "yaw": 20
+  },
+  {
+   "model": "sets/garden_gnome",
+   "at": [
+    9.2,
+    0,
+    -8.7
+   ],
+   "yaw": 330,
+   "small": true
+  },
+  {
+   "model": "sets/schooldesk",
+   "at": [
+    6.5,
+    0,
+    -13.2
+   ],
+   "yaw": 180
+  },
+  {
+   "model": "sets/schooldesk",
+   "at": [
+    7.9,
+    0,
+    -13.2
+   ],
+   "yaw": 170
+  },
+  {
+   "model": "sets/standing_chalkboard",
+   "at": [
+    7.2,
+    0,
+    -15.0
+   ],
+   "yaw": 0
+  },
+  {
+   "model": "sets/horse_statue",
+   "at": [
+    6.5,
+    0.78,
+    -13.2
+   ],
+   "yaw": 40,
+   "small": true
+  },
+  {
+   "model": "sets/vintage_suitcase",
+   "at": [
+    173.1,
+    0,
+    28.9
+   ],
+   "yaw": 95
+  },
+  {
+   "model": "sets/television",
+   "at": [
+    189.7,
+    0,
+    62.9
+   ],
+   "yaw": 250
+  },
+  {
+   "model": "sets/television",
+   "at": [
+    189.8,
+    0.46,
+    62.95
+   ],
+   "yaw": 285
+  },
+  {
+   "model": "sets/boombox",
+   "at": [
+    189.6,
+    0,
+    66.3
+   ],
+   "yaw": 260,
+   "small": true
+  },
+  {
+   "model": "sets/television",
+   "at": [
+    189.5,
+    0,
+    61.9
+   ],
+   "yaw": 300
+  },
+  {
+   "model": "sets/outdoor_table_chair_set",
+   "at": [
+    147.6,
+    0,
+    69.2
+   ],
+   "yaw": 80
+  },
+  {
+   "model": "sets/trashbag",
+   "at": [
+    145.2,
+    0,
+    70.6
+   ],
+   "yaw": 10,
+   "small": true
+  },
+  {
+   "model": "sets/trashbag",
+   "at": [
+    145.6,
+    0,
+    71.2
+   ],
+   "yaw": 120,
+   "small": true
+  },
+  {
+   "model": "sets/wooden_bowl",
+   "at": [
+    -19.4,
+    0,
+    -1184.9
+   ],
+   "yaw": 0,
+   "small": true,
+   "if": [
+    "camp_up"
+   ]
+  },
+  {
+   "model": "sets/wooden_bowl",
+   "at": [
+    -18.98,
+    0,
+    -1184.9
+   ],
+   "yaw": 37,
+   "small": true,
+   "if": [
+    "camp_up"
+   ]
+  },
+  {
+   "model": "sets/wooden_bowl",
+   "at": [
+    -18.56,
+    0,
+    -1184.9
+   ],
+   "yaw": 74,
+   "small": true,
+   "if": [
+    "camp_up"
+   ]
+  },
+  {
+   "model": "sets/wooden_bowl",
+   "at": [
+    -18.14,
+    0,
+    -1184.9
+   ],
+   "yaw": 111,
+   "small": true,
+   "if": [
+    "camp_up"
+   ]
+  },
+  {
+   "model": "sets/wooden_bowl",
+   "at": [
+    -17.72,
+    0,
+    -1184.9
+   ],
+   "yaw": 148,
+   "small": true,
+   "if": [
+    "camp_up"
+   ]
+  },
+  {
+   "model": "sets/wooden_bowl",
+   "at": [
+    -17.3,
+    0,
+    -1184.9
+   ],
+   "yaw": 185,
+   "small": true,
+   "if": [
+    "camp_up"
+   ]
+  },
+  {
+   "model": "sets/wooden_bowl",
+   "at": [
+    -16.88,
+    0,
+    -1184.9
+   ],
+   "yaw": 222,
+   "small": true,
+   "if": [
+    "camp_up"
+   ]
+  },
+  {
+   "model": "sets/wooden_bowl",
+   "at": [
+    -16.46,
+    0,
+    -1184.9
+   ],
+   "yaw": 259,
+   "small": true,
+   "if": [
+    "camp_up"
+   ]
+  },
+  {
+   "model": "sets/wooden_bowl",
+   "at": [
+    -16.04,
+    0,
+    -1184.9
+   ],
+   "yaw": 296,
+   "small": true,
+   "if": [
+    "camp_up"
+   ]
+  },
+  {
+   "model": "sets/wooden_bowl",
+   "at": [
+    -15.62,
+    0,
+    -1184.9
+   ],
+   "yaw": 333,
+   "small": true,
+   "if": [
+    "camp_up"
+   ]
+  },
+  {
+   "model": "sets/wooden_bowl",
+   "at": [
+    -15.2,
+    0,
+    -1184.9
+   ],
+   "yaw": 370,
+   "small": true,
+   "if": [
+    "camp_up"
+   ]
+  },
+  {
+   "model": "sets/standing_chalkboard",
+   "at": [
+    -13.4,
+    0,
+    -1181.75
+   ],
+   "yaw": 180,
+   "if": [
+    "camp_up"
+   ]
+  },
+  {
+   "model": "sets/rusted_spade",
+   "at": [
+    -15.6,
+    0,
+    -1182.2
+   ],
+   "yaw": 20,
+   "tilt": 14,
+   "small": true,
+   "if": [
+    "camp_up"
+   ]
+  },
+  {
+   "model": "sets/picke_dirty",
+   "at": [
+    -16.2,
+    0,
+    -1182.1
+   ],
+   "yaw": 75,
+   "tilt": 12,
+   "small": true,
+   "if": [
+    "camp_up"
+   ]
+  },
+  {
+   "model": "sets/sledgehammer",
+   "at": [
+    -16.8,
+    0,
+    -1182.2
+   ],
+   "yaw": 10,
+   "tilt": 15,
+   "small": true,
+   "if": [
+    "camp_up"
+   ]
+  },
+  {
+   "model": "sets/rusted_spade",
+   "at": [
+    -17.3,
+    0,
+    -1182.1
+   ],
+   "yaw": 200,
+   "tilt": -12,
+   "small": true,
+   "if": [
+    "camp_up"
+   ]
+  },
+  {
+   "model": "sets/wooden_bucket",
+   "at": [
+    -20.6,
+    0,
+    -1184.2
+   ],
+   "yaw": 0,
+   "small": true,
+   "if": [
+    "camp_up"
+   ]
+  },
+  {
+   "model": "sets/barrel_stove",
+   "at": [
+    -11.6,
+    0,
+    -1186.6
+   ],
+   "yaw": 0,
+   "light": {
+    "color": "ff8a3c",
+    "energy": 4,
+    "range": 9,
+    "high": 0.75,
+    "flicker": true
+   },
+   "if": [
+    "camp_up"
+   ]
+  },
+  {
+   "model": "sets/rubber_boots",
+   "at": [
+    -24.6,
+    0,
+    -1185.4
+   ],
+   "yaw": 80,
+   "small": true,
+   "if": [
+    "camp_up"
+   ]
+  },
+  {
+   "model": "temple/street_lamp",
+   "at": [
+    -18,
+    0,
+    -1180
+   ],
+   "yaw": 0,
+   "light": {
+    "color": "ffe0b0",
+    "energy": 9,
+    "range": 17,
+    "high": 3.3
+   },
+   "if": [
+    "camp_up"
+   ]
+  }
+ ]
+}

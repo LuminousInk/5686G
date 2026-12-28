@@ -79,8 +79,8 @@ func guards(story: Story) -> Array:
 	if story.has("camp_fooled"):
 		return ["skitter","skitter","marauder"]
 	if story.has("camp_split"):
-		return ["skitter","skitter","skitter","marauder","heavy"]
-	var all := ["skitter","skitter","skitter","marauder","marauder","stalker","heavy"]
+		return ["skitter","skitter","skitter","marauder","gandy"]
+	var all := ["skitter","skitter","skitter","marauder","stalker","gandy","gandy"]
 	return all+["marauder"] if story.has("camp_warned") else all
 
 

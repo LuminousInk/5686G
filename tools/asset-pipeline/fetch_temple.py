@@ -9,7 +9,7 @@ MODELS=["modular_urban_apartments_facade","modular_factory_facade",
  "utility_box_01","painted_wooden_bench"]
 YARD=["overhead_crane","barrel_03","old_tyre","hand_truck","small_lpg_tank","portable_generator"]
 # Things people left lying about: content/story/sets.json says where.
-SETS=["Lantern_01","vintage_suitcase","rubber_boots","metal_office_desk","WoodenChair_01","vintage_radio_transceiver","mantel_clock_01","wheelchair_01",
+SETS=["Lantern_01","vintage_suitcase","rubber_boots","metal_office_desk","SchoolChair_01","vintage_radio_transceiver","mantel_clock_01","wheelchair_01",
  "medical_box","vintage_crutches_01","old_bed_frame","metal_tool_chest","rusted_wheel_rim_01","metal_jerrycan","barrel_stove","wooden_stool_01","dartboard",
  "outdoor_table_chair_set_01","Television_01","boombox","rusted_spade_01","picke_dirty_01","sledgehammer_01","wooden_barrels_01","wooden_bucket_01","wooden_bowl_01",
  "flood_lights","standing_chalkboard_01","wooden_picnic_table","SchoolDesk_01","trashbag","horse_statue_01","tea_set_01","wooden_crate_02","modular_chainlink_fence",

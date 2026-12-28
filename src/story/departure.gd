@@ -42,7 +42,7 @@ func start() -> void:
 # Soft white from the stack, light enough for a phone.
 func cloud() -> GPUParticles3D:
 	var made := GPUParticles3D.new()
-	made.amount = 48
+	made.amount = 72
 	made.lifetime = 3.2
 	made.local_coords = false
 	made.visibility_aabb = AABB(Vector3(-30,-5,-30),Vector3(60,30,60))
@@ -52,8 +52,10 @@ func cloud() -> GPUParticles3D:
 	way.initial_velocity_min = 2.5
 	way.initial_velocity_max = 5
 	way.gravity = Vector3(.6,.5,0)
-	way.scale_min = .8
-	way.scale_max = 1.6
+	way.angle_min = 0
+	way.angle_max = 360
+	way.scale_min = 1.1
+	way.scale_max = 2.4
 	var grow := Curve.new()
 	grow.add_point(Vector2(0,.35))
 	grow.add_point(Vector2(1,1))
@@ -61,8 +63,8 @@ func cloud() -> GPUParticles3D:
 	size.curve = grow
 	way.scale_curve = size
 	var fade := Gradient.new()
-	fade.set_color(0,Color(.9,.88,.84,.42))
-	fade.set_color(1,Color(.8,.78,.76,0))
+	fade.set_color(0,Color(.62,.63,.66,.34))
+	fade.set_color(1,Color(.4,.42,.48,0))
 	var ramp := GradientTexture1D.new()
 	ramp.gradient = fade
 	way.color_ramp = ramp
@@ -74,17 +76,26 @@ func cloud() -> GPUParticles3D:
 	skin.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	skin.vertex_color_use_as_albedo = true
 	skin.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	var dot := GradientTexture2D.new()
-	dot.fill = GradientTexture2D.FILL_RADIAL
-	dot.fill_from = Vector2(.5,.5)
-	dot.fill_to = Vector2(.5,0)
-	dot.gradient = Gradient.new()
-	dot.gradient.set_color(0,Color.WHITE)
-	dot.gradient.set_color(1,Color(1,1,1,0))
-	skin.albedo_texture = dot
+	skin.albedo_texture = wisp()
 	card.material = skin
 	made.draw_pass_1 = card
 	return made
+
+
+# A ragged scrap of cloud: a soft disc eaten away by noise, so no two puffs show the same edge.
+static func wisp() -> ImageTexture:
+	var noise := FastNoiseLite.new()
+	noise.seed = 6
+	noise.frequency = .022
+	noise.fractal_octaves = 2
+	var picture := Image.create(96,96,false,Image.FORMAT_RGBA8)
+	for y in 96:
+		for x in 96:
+			var out := Vector2(x-47.5,y-47.5).length()/48
+			var body := noise.get_noise_2d(x,y)*.7+.7
+			picture.set_pixel(x,y,Color(1,1,1,clampf((1-out*out)*1.25*body-out*.28,0,1)))
+	picture.generate_mipmaps()
+	return ImageTexture.create_from_image(picture)
 
 
 # Where she stands after so many metres: a straight run to the table, a slight turn on it, then straight south.

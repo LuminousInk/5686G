@@ -12,6 +12,8 @@ var left := 0.0
 var beat := 0
 var side := 1.0
 var stuck := 0.0
+# Seconds at a standstill, whatever the reason. Nobody sits still in a chase.
+var still := 0.0
 var back := 0.0
 var tries := 0
 var lost := 0.0
@@ -233,6 +235,15 @@ func shoot(dist: float, delta: float) -> void:
 
 # Wedged cars back out. Hopeless or outrun ones rejoin from the road behind, out of sight.
 func unstick(dist: float, delta: float) -> void:
+	still = still+delta if absf(car.pace())<1.5 else 0.0
+	if still>1.9:
+		still = 0
+		stuck = 0
+		back = 0
+		tries += 1
+		var free := (at-car.position)*Vector3(1,0,1)
+		car.vel = (free.normalized() if free.length()>.5 else car.basis.z)*10+Vector3.UP*7
+		car.grounded = false
 	if back>0:
 		back -= delta
 		car.throttle = -1

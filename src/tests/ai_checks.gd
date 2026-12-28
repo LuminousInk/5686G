@@ -32,6 +32,7 @@ static func run(session, check: Callable) -> void:
 	await search(check)
 	await nerve(check)
 	await slugs(check)
+	await barrels(check)
 	await charge(check)
 	await jam(check)
 	await friends(check)
@@ -91,7 +92,7 @@ static func remove(enemy: CharacterBody3D) -> void:
 
 static func lanes(check: Callable) -> void:
 	var wave = game.yard.defense
-	var kinds := ["raider","ghoul","security_bot","skitter","stalker","marauder","dragoon","tyrant","heavy"]
+	var kinds := ["raider","ghoul","security_bot","skitter","stalker","marauder","dragoon","tyrant","heavy","gandy"]
 	for lane in 3:
 		var done := [""]
 		var note := func(label: String): done[0] = label
@@ -223,6 +224,43 @@ static func slugs(check: Callable) -> void:
 	game.player.move(Vector2.ZERO)
 	game.hp = shield
 	check.call(taken[0]>40 and taken[1]<taken[0]*.6,"slow slugs punish standing still, %d against %d on the move" % taken)
+
+
+# A thrown barrel is beaten by walking away from it, and by shooting it while it is still over his head.
+static func barrels(check: Callable) -> void:
+	var taken := []
+	var shield: int = game.progress.max_hp()
+	for moving in [false,true]:
+		game.player.position = Vector3(0,.003,28)
+		var foe := lone("gandy",Vector3(0,.003,14))
+		var brain = foe.get_node("Brain")
+		brain.ploy.supply = 0
+		var total := 0
+		for i in 210:
+			game.hp = shield
+			game.player.move(Vector2(1,0) if moving and brain.ploy.step<0 and brain.ploy.supply>0 and game.player.position.x<5 else Vector2.ZERO)
+			brain.act()
+			await tree.physics_frame
+			total += shield-game.hp
+		taken.append(total)
+		remove(foe)
+	check.call(taken[0]>=8 and taken[1]==0,"a gandy's barrel hits whoever stands still and misses whoever moves, %d and %d" % taken)
+	game.player.position = Vector3(0,.003,28)
+	game.hp = shield
+	var foe := lone("gandy",Vector3(0,.003,14))
+	var brain = foe.get_node("Brain")
+	brain.ploy.supply = 0
+	for i in 120:
+		brain.act()
+		await tree.physics_frame
+		if brain.ploy.step==0 and brain.ploy.left<40:
+			game.hurt(foe,45)
+			break
+	await tree.physics_frame
+	await tree.physics_frame
+	check.call(int(foe.get_meta("hp"))<240-45-60 and not brain.ploy.barrel and game.hp==shield,"shooting the barrel over its head sets it off up there (%d left)" % int(foe.get_meta("hp")))
+	remove(foe)
+	game.player.move(Vector2.ZERO)
 
 
 static func charge(check: Callable) -> void:

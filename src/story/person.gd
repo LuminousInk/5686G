@@ -47,6 +47,8 @@ func setup(session, row: Dictionary, look: Dictionary) -> void:
 		Visuals.mount(figure,{"mesh_path":"res://archive/characters/%s.gltf" % ("dealer" if String(row.id).hash()%2 else "ticket")})
 	figure.scale = Vector3.ONE*float(look.get("scale",1.0))
 	set_meta("eyes",float(look.get("eyes",1.5)))
+	if row.id=="conductor":
+		Stance.lamp(figure,true)
 	var players := figure.find_children("*","AnimationPlayer",true,false)
 	if players:
 		life = players[0]

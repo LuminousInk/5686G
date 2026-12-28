@@ -98,6 +98,8 @@ static func setup(body: CharacterBody3D, spec: Dictionary, path: String) -> void
 			visual.add_child(hulk)
 		else:
 			mannequin(visual,Color("ab4229" if spec.archetype=="raider" else "74834e"))
+	if spec.id=="conductor":
+		Stance.lamp(visual,false)
 	var skeletons := visual.find_children("*","Skeleton3D",true,false)
 	if not skeletons.is_empty() and spec.archetype!="bot":
 		var sk: Skeleton3D = skeletons[0]

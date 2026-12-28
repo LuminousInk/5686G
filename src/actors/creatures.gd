@@ -12,6 +12,7 @@ const FORMS := {
 	"marauder":{"radius":.72,"height":1.7,"up":.87,"bulk":.5,"reach":2.7,"windup":12,"length":50,"stride":7.4,"swing":.75,"die":"die"},
 	"dragoon":{"radius":.85,"height":2.1,"up":1.07,"rear":[.6,1.1,.95],"bulk":.8,"reach":3.0,"windup":18,"length":60,"stride":2.3,"swing":.9,"die":"die"},
 	"heavy":{"radius":.5,"height":2.1,"up":1.06,"bulk":.3,"reach":2.45,"windup":22,"length":70,"stride":2.2,"swing":1.0,"die":"die","muzzle":Vector3(-.165,1.687,1.15)},
+	"gandy":{"radius":.72,"height":2.4,"up":1.21,"bulk":.7,"reach":3.0,"windup":24,"length":80,"stride":3.0,"swing":1.0,"die":"die","eye":2.2},
 	"conductor":{"radius":.63,"height":2.62,"up":1.32,"bulk":.5,"reach":2.8,"windup":26,"length":84,"stride":2.2,"swing":1.0,"die":"die","muzzle":Vector3(-.165,1.687,1.15),"scale":1.25}
 }
 

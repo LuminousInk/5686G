@@ -50,6 +50,8 @@ func raise(row: Dictionary) -> StaticBody3D:
 			box(body,size,Color("5b4b38"),size.y*.5)
 	else:
 		sheet(body,row)
+		if row.get("post",false):
+			stake(body,at.y)
 	var hit := CollisionShape3D.new()
 	hit.shape = BoxShape3D.new()
 	# Paper is easy to miss, so it catches the eye from a hand's width around it.
@@ -64,6 +66,19 @@ func ground(at: Vector3) -> float:
 	if at.x>95 and at.x<212 and at.z>-8 and at.z<122:
 		return town.streets.height(at.x,at.z)
 	return game.corridor.relief.grade(at.x-game.corridor.position.x,at.z-game.corridor.position.z)
+
+
+# Two old planks on a post, for paper with no wall to hang on.
+func stake(body: Node3D, high: float) -> void:
+	for part in [[Vector3(.09,high+.42,.09),Vector3(0,(.42-high)*.5,-.09)],[Vector3(.62,.27,.03),Vector3(0,.145,-.03)],[Vector3(.58,.27,.03),Vector3(.02,-.135,-.03)]]:
+		var plank := MeshInstance3D.new()
+		plank.mesh = BoxMesh.new()
+		plank.mesh.size = part[0]
+		plank.position = part[1]
+		plank.rotation.z = part[1].y*.09
+		plank.material_override = PlotBuild.paint("wood",{"main":Color("6b5238")})
+		plank.layers |= Visuals.BOUNCED
+		body.add_child(plank)
 
 
 func sheet(body: Node3D, row: Dictionary) -> void:

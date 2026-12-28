@@ -28,7 +28,8 @@
    "if": [
     "scout_job_taken"
    ],
-   "text": "OUT - J. Baca, Palo Pinto. North. One horse, one opinion.\nIN - J. Baca. No horse.\n\n\"New rail on old ties from the Falls road to Milepost 9. Work gang, ten head, HUMAN, chained in pairs. Two of them had Belton convoy tags.\nOne boss. Cap and coat. He stopped the gang so a turtle could cross.\nThen he looked at his wrist and said a time, and they came for me on the minute.\"\n\nThe last line is underlined twice. ELEVEN WERE TAKEN. I COUNTED TEN."
+   "text": "OUT - J. Baca, Palo Pinto. North. One horse, one opinion.\nIN - J. Baca. No horse.\n\n\"New rail on old ties from the Falls road to Milepost 9. Work gang, ten head, HUMAN, chained in pairs. Two of them had Belton convoy tags.\nOne boss. Cap and coat. He stopped the gang so a turtle could cross.\nThen he looked at his wrist and said a time, and they came for me on the minute.\"\n\nThe last line is underlined twice. ELEVEN WERE TAKEN. I COUNTED TEN.",
+   "post": true
   },
   {
    "id": "depot_ledger",
@@ -173,7 +174,8 @@
    ],
    "yaw": 180,
    "title": "List by the gate",
-   "text": "IF YOU ARE LOOKING FOR SOMEONE FROM THE BELTON CONVOY, WRITE THE NAME AND WE'LL TICK IT.\n\nDale Whitcomb\nH. Dobbs\nBoth Garza sisters\nDale Whitcomb (his mother asking again)\nMy dog, brown, answers to Senator"
+   "text": "IF YOU ARE LOOKING FOR SOMEONE FROM THE BELTON CONVOY, WRITE THE NAME AND WE'LL TICK IT.\n\nDale Whitcomb\nH. Dobbs\nBoth Garza sisters\nDale Whitcomb (his mother asking again)\nMy dog, brown, answers to Senator",
+   "post": true
   },
   {
    "id": "note_shed",
@@ -240,6 +242,42 @@
    "yaw": 90,
    "title": "Scratched on the wall",
    "text": "WE WAITED FOR THE DOCTOR\nSHE SAID SHE'D COME BACK\nSHE LOOKED LIKE SHE MEANT IT\n\nLower down, in a worse hand:\nstill a nice lady"
+  },
+  {
+   "id": "note_luggage",
+   "at": [
+    5.6,
+    0.62,
+    25.2
+   ],
+   "yaw": 180,
+   "title": "Tag on the last suitcase",
+   "if": [
+    "convoy_home"
+   ],
+   "text": "H. DOBBS, BELTON.\nIF FOUND PLEASE RETURN.\n\nEverybody else has been and collected theirs. Somebody has set a lantern next to this one."
+  },
+  {
+   "id": "note_desk",
+   "at": [
+    -12.6,
+    0.98,
+    -12.0
+   ],
+   "yaw": 0,
+   "title": "Taped to an empty desk",
+   "text": "DON'T SIT HERE. - T.\n\nThe chair has been dusted. So has the lamp, and the lamp is full.\nThe clock says ten past four. It isn't running."
+  },
+  {
+   "id": "note_school",
+   "at": [
+    7.2,
+    1.1,
+    -14.72
+   ],
+   "yaw": 0,
+   "title": "On the blackboard",
+   "text": "TODAY: IF A TRAIN LEAVES DALLAS AT 4:10, HOW LONG HAVE WE GOT?\n\nUnderneath, in small round letters:\nnot long miss"
   }
  ]
 }

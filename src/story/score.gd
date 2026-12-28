@@ -6,7 +6,7 @@ extends Node
 const GUNS := {"ember":"shot.laser","rattler":"shot.rifle","sundog":"shot.shotgun","arcwell":"shot.laser_small","zenith":"shot.heavy"}
 const CUES := {"combat.enemy_shot":"shot.rifle","combat.turret_spinup":"robot.servo","trade.cap":"caps","build.snap":"work.hammer","locomotive.no6.steam_hiss":"steam.hiss"}
 const FEEL := {"dry":"gun.empty","mag":"gun.reload","metal":"impact.metal","dirt":"impact.dirt","stone":"impact.dirt","wood":"impact.wood","blood":"impact.flesh"}
-const VOICES := {"ghoul":"ghoul","ghoul_hardened":"ghoul","raider":"human.male","raider_veteran":"human.male","heavy":"mutant","conductor":"mutant",
+const VOICES := {"ghoul":"ghoul","ghoul_hardened":"ghoul","raider":"human.male","raider_veteran":"human.male","heavy":"mutant","conductor":"mutant","gandy":"mutant",
 	"skitter":"creature.small","stalker":"creature.medium","marauder":"creature.medium","dragoon":"creature.large","tyrant":"creature.large"}
 const IDLE := {"ghoul":"ghoul.moan","human.male":"human.male.shout","mutant":"mutant.idle"}
 const GROUND := {"dirt":"step.gravel","stone":"step.concrete","wood":"step.wood","metal":"step.metal"}
@@ -143,7 +143,7 @@ func feet(delta: float) -> void:
 		var past: Array = paces.get(key,[body.global_position,0.0])
 		past[1] += past[0].distance_to(body.global_position)
 		past[0] = body.global_position
-		var big: bool = String(body.get_meta("enemy","")) in ["heavy","conductor","tyrant","dragoon"]
+		var big: bool = String(body.get_meta("enemy","")) in ["heavy","conductor","tyrant","dragoon","gandy"]
 		if past[1]>(2.4 if big else 1.9):
 			past[1] = 0.0
 			bank.at("step.heavy" if big else "robot.step" if body.get_meta("enemy","")=="security_bot" else "step.sand",body.global_position,0 if big else -5)

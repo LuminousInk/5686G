@@ -167,6 +167,23 @@
       }
     },
     {
+      "id": "gandy",
+      "name": "Gandy",
+      "archetype": "beast",
+      "max_hp": 240,
+      "game_damage": 15,
+      "threat": 5,
+      "loot_table_id": "ghoul_cache",
+      "mesh_path": "res://archive/characters2/brute.glb",
+      "sight": 42,
+      "range": 3,
+      "speed": 3.0,
+      "drop": {
+        "metal_scrap": 5,
+        "rubber": 2
+      }
+    },
+    {
       "id": "heavy",
       "name": "Ironhide",
       "archetype": "raider",

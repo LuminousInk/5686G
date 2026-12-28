@@ -208,7 +208,11 @@
     },
     {
      "enemy_id": "marauder",
-     "count": 2
+     "count": 1
+    },
+    {
+     "enemy_id": "gandy",
+     "count": 1
     }
    ],
    "lanes": [],
@@ -223,8 +227,8 @@
        "count": 4
       },
       {
-       "enemy_id": "marauder",
-       "count": 2
+       "enemy_id": "gandy",
+       "count": 1
       }
      ],
      "lanes": [
@@ -242,10 +246,14 @@
     },
     {
      "enemy_id": "marauder",
-     "count": 3
+     "count": 2
     },
     {
      "enemy_id": "heavy",
+     "count": 1
+    },
+    {
+     "enemy_id": "gandy",
      "count": 2
     },
     {
@@ -271,11 +279,15 @@
       },
       {
        "enemy_id": "marauder",
-       "count": 3
+       "count": 2
       },
       {
        "enemy_id": "stalker",
        "count": 2
+      },
+      {
+       "enemy_id": "gandy",
+       "count": 1
       },
       {
        "enemy_id": "tyrant",
@@ -294,7 +306,11 @@
       },
       {
        "enemy_id": "marauder",
-       "count": 2
+       "count": 1
+      },
+      {
+       "enemy_id": "gandy",
+       "count": 1
       },
       {
        "enemy_id": "tyrant",
@@ -311,11 +327,11 @@
       },
       {
        "enemy_id": "marauder",
-       "count": 3
+       "count": 2
       },
       {
-       "enemy_id": "heavy",
-       "count": 1
+       "enemy_id": "gandy",
+       "count": 2
       },
       {
        "enemy_id": "dragoon",

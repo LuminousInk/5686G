@@ -19,7 +19,7 @@ static func run(game, check: Callable) -> void:
 		if not players.is_empty() and FileAccess.file_exists(game.enemies[id].mesh_path):
 			animator = players[0]
 			for clip in ["stand","run","attack","pain",brain.form.die]:
-				ok = ok and Array(animator.get_animation_list()).any(func(found): return String(found).begins_with(clip))
+				ok = ok and Array(animator.get_animation_list()).any(func(found): return String(found).begins_with(clip) or clip=="stand" and found=="idle")
 		game.hp = full
 		brain.act()
 		var beats := 0

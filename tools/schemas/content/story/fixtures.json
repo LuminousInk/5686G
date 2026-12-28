@@ -27,6 +27,7 @@
      "yaw": {
       "type": "number"
      },
+     "post": {"type": "boolean"},
      "title": {
       "type": "string"
      },
