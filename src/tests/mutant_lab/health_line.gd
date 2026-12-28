@@ -10,6 +10,8 @@ class Receiver:
 	signal injured(remaining: int)
 
 	var layer: int
+	# Keep the neutral multiplier in sessions that support exposed weaknesses.
+	var open := 1.0
 	var heavy := false
 	var waiting := false
 	var queued_heavy := false
@@ -56,11 +58,15 @@ func reset() -> bool:
 	notices.clear()
 	for i in receivers.size():
 		var sink := receivers[i]
+		sink.open = 1.0
 		sink.heavy = false
 		sink.waiting = false
 		sink.queued_heavy = false
 		sink.stopped = false
 		var actor := shooters[i]
+		if game.car in actor.get_collision_exceptions():
+			actor.remove_collision_exception_with(game.car)
+		actor.set_meta("enemy", game.opponent.id)
 		actor.set_meta("hp", int(game.opponent.max_hp))
 		actor.set_meta("state", "idle")
 		actor.collision_layer = sink.layer

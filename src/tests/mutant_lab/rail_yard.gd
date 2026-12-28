@@ -3,14 +3,16 @@ extends RefCounted
 ## the desktop, game session, travel, other actors or any player's save.
 
 const Depot = preload("res://architecture/depot.glb")
-const Content = preload("res://content_path.gd")
+const ZONE := "content/zones/roundhouse_greybox.json"
 const Hybrid = preload("res://rendering/hybrid.gd")
 const SUBJECT_LAYER := 2
 
 
 static func build(root: Node3D, omit := PackedStringArray()) -> void:
-	var zone: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
-		Content.file("zones/roundhouse_greybox.json")))
+	var path := "res://" + ZONE
+	if OS.has_feature("editor") and not FileAccess.file_exists(path):
+		path = ProjectSettings.globalize_path("res://../" + ZONE)
+	var zone: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	var library := Depot.instantiate()
 	var lit := DisplayServer.get_name() != "headless"
 	var surfaces = Hybrid.new() if lit else null

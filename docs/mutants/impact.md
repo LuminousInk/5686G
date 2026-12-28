@@ -83,6 +83,8 @@ godot --headless --path src -s res://tests/mutant_lab/health_witness.gd \
 
 Each lab capsule starts in its own session's target list with the session opponent's maximum HP. It has a local child named `Brain` to receive the normal `hurt(remaining)` callback. The owner keeps the production brain and the rest of its behavior. The fixture never loads that brain, a live save, loot, a lane reward or a world sector.
 
+The lab also supplies the opponent's `enemy` ID and a neutral `Brain.open` multiplier for sessions that consult them. A shape-free static body with no collision layers or mask accepts a vehicle collision exception at defeat. It cannot drive, block rays or move the target. Reset removes any such exception and restores the ID and multiplier. Unmounted session helpers are disposed when the rehearsal ends. Use the same health witness on a candidate source checkout to check these assumptions, including the orphan count at exit. Inspect the log as well as the exit code.
+
 | Input | Behavior |
 | --- | --- |
 | `receive_ray(start, end, amount, strong)` | Require the existing collider and current visible triangle. Apply the caller's positive integer damage and publish the contact effect. |

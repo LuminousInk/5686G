@@ -65,6 +65,13 @@ func _step(n: int) -> bool:
 
 
 func _fresh() -> bool:
+	# Simulate a session that uses physics exceptions on a defeated target.
+	# Every reset must also be safe on the original session implementation.
+	var first := team.shooters[0]
+	if team.game.car not in first.get_collision_exceptions():
+		first.add_collision_exception_with(team.game.car)
+	team.receivers[0].open = 1.5
+	first.remove_meta("enemy")
 	if not team.reset() or team.game.targets.size() != rounds.size():
 		return false
 	await physics_frame
@@ -72,6 +79,8 @@ func _fresh() -> bool:
 	for i in team.guns.size():
 		var body := team.shooters[i]
 		if not _check(team.game.targets.count(body) == 1 and body.get_meta("hp") == health and
+				body.get_meta("enemy") == team.game.opponent.id and team.receivers[i].open == 1.0 and
+				team.game.car not in body.get_collision_exceptions() and
 				body.collision_layer == team.receivers[i].layer and not team.receivers[i].stopped and
 				not team.receivers[i].waiting and not team.responses[i].current, "reset actor"):
 			return false
@@ -195,9 +204,14 @@ func _last_one() -> bool:
 
 
 func _run() -> void:
+	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
 	var ok := _check(_setup(), "mount")
 	await physics_frame
 	await physics_frame
+	if ok:
+		var parked: StaticBody3D = team.game.car
+		ok = _check(parked.is_inside_tree() and parked.collision_layer == 0 and parked.collision_mask == 0 and
+				parked.get_shape_owners().is_empty(), "inert session body")
 	if ok:
 		team.game.modal = "pause"
 		ok = _check(not team.receive(0, damage), "modal")
@@ -230,6 +244,8 @@ func _run() -> void:
 	team.close()
 	world.free()
 	await process_frame
+	# The world itself was unparented when this witness started.
+	ok = ok and _check(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) < orphans, "helper cleanup")
 	if ok and valid and _check(team.receivers.is_empty() and team.notices.is_empty(), "released"):
 		var total := 0
 		for n in rounds:
