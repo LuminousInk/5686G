@@ -129,6 +129,11 @@ func may_charge(car: RoadCar) -> bool:
 	return true
 
 
+# One on the roof at a time. The rest run alongside and wait.
+func may_leap(beast: RoadBeast) -> bool:
+	return not beasts.any(func(other): return other!=beast and (other.leap or other.ride>0))
+
+
 # Two guns at a time, whichever are nearest.
 func may_shoot(car: RoadCar) -> bool:
 	var closer := 0

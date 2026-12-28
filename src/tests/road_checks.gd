@@ -221,6 +221,12 @@ static func beasts(game, check: Callable) -> void:
 			break
 	car.boost.held = false
 	check.call(rode and shaken and car.hp<car.max_hull(),"a marauder leaps onto the truck and boost shakes it off")
+	# Left far behind on rough ground, it must find its way back.
+	beast.body.position -= car.global_basis.z*260
+	for i in 420:
+		follow(game,.8)
+		await ticks(game,1)
+	check.call(beast.body.position.distance_to(car.position)<60,"an outrun beast rejoins the chase (%.0f m)" % beast.body.position.distance_to(car.position))
 	game.hurt(beast.body,5000)
 	await ticks(game,3)
 	check.call(not fight.live,"killing the last beast clears the fight")
