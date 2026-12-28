@@ -87,6 +87,22 @@ func _simulate() -> bool:
 	return lab.available and is_equal_approx(lab.heat_time, 0.1)
 
 
+func _display(args: PackedStringArray) -> bool:
+	if args.size() == 4:
+		return not lab.display.active
+	if args.size() != 6 or not lab.display.active or lab.display.digest != args[5]:
+		return false
+	var pose := _poses()
+	for cycle in 2:
+		_key(KEY_M)
+		for i in lab.cast.meshes.size():
+			var item: MeshInstance3D = lab.display.meshes[i]
+			var base: MeshInstance3D = lab.cast.meshes[i]
+			if base.visible or not item.visible or item.get_active_material(0) != base.get_active_material(0):
+				return false
+	return pose == _poses()
+
+
 func _detail(distance: float, steps: int, lit: bool, count: int) -> bool:
 	if not fx.sample(lab.heat_time, distance) or not fx.holder.visible:
 		return false
@@ -202,7 +218,7 @@ func _run() -> void:
 	lab.set_process(false)
 	lab.set_physics_process(false)
 	fx = lab.heat
-	var ok: bool = lab.available and args.size() == 4
+	var ok: bool = lab.available and _display(args)
 	if ok:
 		ok = controls.check(lab.fit, args[2], args[3]) and _simulate() and _limits()
 	if ok and DisplayServer.get_name() != "headless":
@@ -217,6 +233,8 @@ func _run() -> void:
 		lab.fit.detach()
 		ok = ok and not fx.sample(0.0, 3.0) and not fx.holder.visible
 		fx.detach()
+		lab.display.detach()
+		ok = ok and lab.cast.display_instance == 0
 	lab.free()
 	await process_frame
 	if ok:

@@ -2,7 +2,10 @@ extends "res://tests/mutant_lab/wardrobe.gd"
 ## Optional study of socket placement, pose response and distance detail.
 
 const Heat = preload("res://tests/mutant_lab/heat_rig.gd")
+const Packet = preload("res://tests/mutant_lab/detail_packet.gd")
+const Display = preload("res://tests/mutant_lab/detail_display.gd")
 var heat := Heat.new()
+var display := Display.new()
 var heat_time := 0.0
 var last_distance := -1.0
 
@@ -12,9 +15,16 @@ func _ready() -> void:
 	if not available:
 		return
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 4 or not heat.attach(fit, args[2], args[3]):
+	if args.size() not in [4, 6] or not heat.attach(fit, args[2], args[3]):
 		_error("Pass the private heat file and its verified SHA-256 after the fitting arguments.")
 		return
+	if args.size() == 6:
+		var packet := Packet.new()
+		if not packet.load_packet(cast, args[4], args[5]) or not display.attach(cast, packet):
+			heat.detach()
+			_error("The display packet does not match this actor.")
+			return
+		_describe()
 	_refresh()
 
 
@@ -26,6 +36,8 @@ func reset_view() -> void:
 
 func _describe() -> void:
 	super()
+	if display.active:
+		readout.title = "Detail / " + readout.title
 	readout.help = "F  Heat " + ["off", "economy", "full"][heat.quality] + "    " + readout.help
 
 
@@ -69,5 +81,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_ENTER, KEY_KP_ENTER:
 				heat_time = 0.0
 	super(event)
+	if display.active and event is InputEventKey and event.pressed and event.keycode == KEY_M:
+		for i in display.meshes.size():
+			display.meshes[i].material_override = cast.meshes[i].get_active_material(0)
 	if event is InputEventKey and event.pressed and not event.keycode in [KEY_LEFT, KEY_RIGHT]:
 		_refresh()

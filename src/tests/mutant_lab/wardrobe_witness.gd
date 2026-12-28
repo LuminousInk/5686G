@@ -5,11 +5,15 @@ extends SceneTree
 const Scene = preload("res://tests/mutant_lab/wardrobe.tscn")
 const Paths = preload("res://tests/mutant_lab/private_paths.gd")
 const Streams = preload("res://tests/mutant_lab/native_streams.gd")
+const Packet = preload("res://tests/mutant_lab/detail_packet.gd")
+const Display = preload("res://tests/mutant_lab/detail_display.gd")
 const RATE := 120
 const STEP := 10
 const BAKES := 13
 
 var lab
+var display := Display.new()
+var surfaces: Array[MeshInstance3D] = []
 var pieces: Array[MeshInstance3D] = []
 var baseline := []
 var rows := PackedVector2Array()
@@ -25,12 +29,16 @@ func _run() -> void:
 	lab = Scene.instantiate()
 	root.add_child(lab)
 	lab.set_process(false)
-	var ok: bool = lab.available and args.size() in [2, 3]
+	var ok: bool = lab.available and args.size() in [2, 3, 5]
+	if ok and args.size() == 5:
+		var packet := Packet.new()
+		ok = packet.load_packet(lab.cast, args[3], args[4]) and display.attach(lab.cast, packet)
 	if ok:
+		surfaces = display.meshes if display.active else lab.cast.meshes
 		pieces.append(lab.fit.garment.item)
 		baseline = _original()
 		ok = _controls()
-	if ok and args.size() == 3:
+	if ok and args.size() >= 3:
 		var path := args[2].path_join("fitting.bin")
 		ok = Paths.folder(args[2]) and Paths.unused(path)
 		if ok:
@@ -40,6 +48,7 @@ func _run() -> void:
 		var garment_id := pieces[0].get_instance_id()
 		lab.fit.detach()
 		ok = _original() == baseline and not is_instance_id_valid(garment_id) and 				visual.transform == lab.fit.initial and 				visual.find_children("*", "AnimationPlayer", true, false) == [lab.animator]
+	display.detach()
 	lab.free()
 	await process_frame
 	if ok:
@@ -108,7 +117,7 @@ func _controls() -> bool:
 func _write(path: String) -> bool:
 	var pair = lab.fit.pair
 	var file := FileAccess.open(path, FileAccess.WRITE)
-	if not file or not Streams.surface_data(file, lab.cast.meshes) or not Streams.surface_data(file, pieces):
+	if not file or not Streams.surface_data(file, surfaces) or not Streams.surface_data(file, pieces):
 		return false
 	if not Streams.rest_data(file, lab.visual, pair.rig, pieces[0].skin):
 		return false
@@ -140,7 +149,7 @@ func _write(path: String) -> bool:
 				return false
 			await RenderingServer.frame_post_draw
 			file.store_32(index)
-			if not _bake(file, lab.cast.meshes) or not _bake(file, pieces):
+			if not _bake(file, surfaces) or not _bake(file, pieces):
 				return false
 	var ok := file.get_error() == OK
 	file.close()

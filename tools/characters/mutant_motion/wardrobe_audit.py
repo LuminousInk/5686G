@@ -12,6 +12,7 @@ import numpy as np
 
 from audit import native_mesh, u32
 from calibration import load
+from detail_audit import native_detail
 from regions import runs, triangles
 from source import GLB, external, require, skin_points
 
@@ -76,10 +77,14 @@ def bakes(stream, meshes, matrices, rendered):
     return {"count": count, "peak_mm": peak if count else None}
 
 
-def read(stream, settings, calibration, rendered):
+def read(stream, settings, calibration, rendered, detail=None):
     actor = calibration.target.model
     model, slots = model_pair(settings, calibration)
-    original, clothing = native_mesh(stream, actor), native_mesh(stream, model)
+    if detail is None:
+        body_mesh, body_faces = native_mesh(stream, actor), triangles(actor)
+    else:
+        body_mesh, body_faces = native_detail(stream, actor, detail)
+    clothing = native_mesh(stream, model)
     rig = json.loads(stream.read(u32(stream)))
     require(len(rig["binds"]) == len(slots), "Incorrect skin size")
     cycle, phases, duration = u32(stream), u32(stream), u32(stream)
@@ -93,13 +98,13 @@ def read(stream, settings, calibration, rendered):
     poses = np.frombuffer(stream.read(amount), "<f4").reshape(count, width, 4, 3).transpose(0, 1, 3, 2)
     body, gear = poses[:, :len(actor.joints)], poses[:, len(actor.joints):]
     discrepancy = check_poses(body, gear, calibration, slots)
-    evidence = bakes(stream, [original, clothing], [body, gear], rendered)
+    evidence = bakes(stream, [body_mesh, clothing], [body, gear], rendered)
     info = {"actor": actor.digest, "garment": model.digest, "samples": count, "idle": cycle,
             "starts": phases, "ticks": duration, "lift_m": lift, "peak_palette_error": discrepancy,
             "bakes": evidence, "vertices": len(clothing.position), "triangles": len(triangles(model))}
     data = dict(body=body, gear=gear, lift=lift)
-    for key, surface, glb in [("a", original, actor), ("g", clothing, model)]:
-        fields = (surface.position, surface.joints, surface.weights, triangles(glb))
+    for key, surface, faces in [("a", body_mesh, body_faces), ("g", clothing, triangles(model))]:
+        fields = (surface.position, surface.joints, surface.weights, faces)
         for attr, values in zip("pjwt", fields, strict=True):
             data[key + "_" + attr] = values
     return info, data
@@ -136,6 +141,8 @@ def main():
     for key in ("roles", "calibration", "settings", "stream", "report"):
         parser.add_argument("--" + key, required=True, type=Path)
     parser.add_argument("--pin", required=True)
+    parser.add_argument("--detail", type=Path)
+    parser.add_argument("--detail-pin")
     parser.add_argument("--blender", default="blender")
     parser.add_argument("--workers", default=1, type=int, choices=range(1, 5))
     parser.add_argument("--rendered", action="store_true")
@@ -143,9 +150,14 @@ def main():
     destination = external(args.report)
     require(destination.parent.is_dir() and not destination.exists(), "Use a fresh report path")
     settings = json.loads(pinned(args.settings, args.pin))
+    require((args.detail is None) == (args.detail_pin is None), "Provide both detail path and pin")
+    detail = json.loads(pinned(args.detail, args.detail_pin)) if args.detail else None
+    require(not args.detail or isinstance(detail, dict), "Missing detail settings")
     calibration = load(args.roles, args.calibration)
     with external(args.stream).open("rb") as stream:
-        info, arrays = read(stream, settings, calibration, args.rendered)
+        info, arrays = read(stream, settings, calibration, args.rendered, detail)
+    if detail is not None:
+        info["display"] = {"sha256": args.detail_pin, "triangles": len(arrays["a_t"])}
     print("PRIVATE import and skin check", info["samples"], info["bakes"], flush=True)
     with TemporaryDirectory(prefix="private-fitting-") as name:
         folder = external(name)

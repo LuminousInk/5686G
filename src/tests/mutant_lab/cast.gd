@@ -8,6 +8,7 @@ const MAX_EDGE := 2048
 
 var problem := ""
 var source_digest := ""
+var display_instance := 0
 var document: Dictionary
 var skeleton: Skeleton3D
 var animator: AnimationPlayer

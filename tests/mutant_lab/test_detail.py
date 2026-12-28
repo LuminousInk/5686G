@@ -1,4 +1,5 @@
 """Small, synthetic opt-in geometry fixtures. No character data required."""
+from io import BytesIO
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -8,7 +9,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/characters/mutant_motion"))
 
-from detail import static_shapes
+from detail import FORMAT, encode, static_shapes
+from detail_audit import native_detail, unpack
 from surface_split import face_vectors, refine
 
 
@@ -108,6 +110,38 @@ class DetailTests(unittest.TestCase):
         model.values = lambda _: np.array([[0], [0.1]])
         with self.assertRaisesRegex(ValueError, "Animated morphs"):
             static_shapes(model)
+
+    def test_native_display_requires_matching_plan_and_all_influences(self):
+        primitive = {"attributes": {k: k for k in self.a}, "indices": "faces"}
+        model = SimpleNamespace(gltf={"meshes": [{}]}, nodes=[], clips={}, digest="fixture",
+                                joints=list(range(8)), primitives=[primitive])
+        model.values = lambda key: self.f.reshape(-1, 1) if key == "faces" else self.a[key]
+        blob, meta = encode(model, primitive, 1, 0.03)
+        p, n, t, uv, _, j, w, f = unpack(blob, meta)
+        packet = {"format": FORMAT, "source": model.digest, "surfaces": [meta]}
+
+        def stream():
+            data = BytesIO()
+            data.write(b"MLW2")
+            data.write((1).to_bytes(4, "little"))
+            for field in (p, uv, j, w, f, n, t):
+                data.write(field.nbytes.to_bytes(4, "little"))
+                data.write(field.tobytes())
+            data.seek(0)
+            return data
+
+        mesh, faces = native_detail(stream(), model, packet)
+        np.testing.assert_array_equal(mesh.weights, w)
+        np.testing.assert_array_equal(faces, f[:, [0, 2, 1]])
+        with self.assertRaisesRegex(ValueError, "format or source"):
+            native_detail(stream(), model, dict(packet, source="changed"))
+        w = w.copy()
+        w[:, 7] = 0.0
+        with self.assertRaisesRegex(ValueError, "skinning"):
+            native_detail(stream(), model, packet)
+        meta["limit"] = 0.0
+        with self.assertRaisesRegex(ValueError, "packet differs"):
+            native_detail(stream(), model, packet)
 
 
 if __name__ == "__main__":

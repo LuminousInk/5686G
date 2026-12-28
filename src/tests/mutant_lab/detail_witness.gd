@@ -60,6 +60,10 @@ func _prepare(args: PackedStringArray) -> bool:
 		return false
 	if a.display.attach(a.actor, packet) or Display.new().attach(a.actor, packet):
 		return false
+	a.display.select(false)
+	if Display.new().attach(a.actor, packet):
+		return false
+	a.display.select(true)
 	for i in a.display.meshes.size():
 		var first: MeshInstance3D = a.display.meshes[i]
 		var second: MeshInstance3D = b.display.meshes[i]
@@ -135,7 +139,7 @@ func _exercise() -> bool:
 	if not moved or (bakes > 0 and not deformed):
 		return false
 	a.display.detach()
-	if not b.display.active or not b.display.meshes[0].is_visible_in_tree():
+	if a.actor.display_instance != 0 or not b.display.active or not b.display.meshes[0].is_visible_in_tree():
 		return false
 	for wearer in instances:
 		wearer.display.detach()

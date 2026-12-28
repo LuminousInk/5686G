@@ -40,3 +40,20 @@ python tools/characters/mutant_motion/wardrobe_audit.py \
 - **G** compares the same pose with and without gear, removing only the sole allowance. **Space** starts a response. **Enter** restarts idle. **P** pauses, the left and right arrows step, **T** toggles quarter speed and **M** compares the body material. Use **Q/E**, **WASD**, mouse look and the wheel to inspect the fit. **R** resets the view. **H** hides the readout.
 - Omit the scratch argument for a short native control check. For CPU-only sampling use `--headless` and omit Python’s `--rendered`. The full audit compares UVs, indices, skinning, relative joint transforms and per-pose body-to-garment triangle contact in Blender. Graphical mode additionally requires 13 matching native skin bakes. Use `--workers 2` for two independent Blender partitions.
 - Review the overlap counts, first intersecting face pair, lowest vertex range and drift of vertices in the bottom 20 mm of the garment. This last measurement describes the soles only if footwear is present. A successful process exit confirms a complete report. Inspect reported contacts before accepting the fit. Discrete samples cannot rule out intersections between ticks. The test does not check garment-to-garment clipping or live locomotion.
+
+## Check the actual display geometry
+
+After verifying a [higher-detail display](detail.md), repeat the contact check with that display active. Use a **new** external scratch folder and the same approved source and fitting pins. The graphical witness writes the active eight-weight surfaces, all pose palettes and paired skin bakes. The Python audit regenerates the display from the source, checks topology, UVs, tangent frames and weights, then passes the native surfaces to the same contact scan.
+
+```sh
+godot --path src --fixed-fps 30 --audio-driver Dummy \
+  -s res://tests/mutant_lab/wardrobe_witness.gd -- "$kit" "$kit_pin" "$scratch" \
+  "$DETAIL/detail.json" "$DETAIL_PIN"
+python tools/characters/mutant_motion/wardrobe_audit.py \
+  --roles "$MUTANT_LAB_ROLES" --calibration "$MUTANT_LAB_CALIBRATION" \
+  --settings "$kit" --pin "$kit_pin" --stream "$scratch/fitting.bin" \
+  --detail "$DETAIL/detail.json" --detail-pin "$DETAIL_PIN" \
+  --workers 2 --rendered --report "$scratch/report.json"
+```
+
+The `display` field identifies the packet and body triangle count. Check it before accepting a report for any outfit. A pass on a different body or subdivision level does not establish clearance.

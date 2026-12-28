@@ -6,6 +6,7 @@ var originals: Array[MeshInstance3D] = []
 var meshes: Array[MeshInstance3D] = []
 var digest := ""
 var active := false
+var wearer: RefCounted
 
 
 static func _ready_to_attach(item: MeshInstance3D, actor) -> bool:
@@ -19,7 +20,7 @@ static func _ready_to_attach(item: MeshInstance3D, actor) -> bool:
 
 
 func attach(actor, packet) -> bool:
-	if not meshes.is_empty() or not packet or not actor:
+	if not meshes.is_empty() or not packet or not actor or actor.display_instance != 0:
 		return false
 	var matched: Array[ArrayMesh] = packet.resolve(actor)
 	if matched.is_empty():
@@ -46,6 +47,8 @@ func attach(actor, packet) -> bool:
 			detach()
 			return false
 	digest = packet.digest
+	wearer = actor
+	wearer.display_instance = get_instance_id()
 	select(true)
 	return true
 
@@ -66,5 +69,8 @@ func detach() -> void:
 			original.show()
 	originals.clear()
 	meshes.clear()
+	if wearer:
+		wearer.display_instance = 0
+		wearer = null
 	digest = ""
 	active = false

@@ -4,6 +4,8 @@ The isolated scene in `src/tests/mutant_lab` reads **one explicitly supplied loc
 
 Keep the model, source receipt, checksums, measurements, captures, clips and logs outside Git. The owner must supply the exact authorized file and expected digest through a private channel. A hash verifies identity. It cannot establish rights to distribute the artwork.
 
+For a denser surface on the verified rig, follow the [display guide](detail.md), then run the [equipped contact check](wardrobe.md#check-the-actual-display-geometry) and [interactive heat review](heat.md) with that same display pin.
+
 ## Run from a source checkout
 
 Use Godot 4.6 stable and the project renderer. In a private shell set `MUTANT_LAB_SOURCE` to the absolute path of an external, self-contained GLB and `MUTANT_LAB_SHA256` to its expected digest. Use real absolute filesystem paths outside Git for source, temporary files and captures. The lab rejects linked paths and Godot virtual paths. Do not place values in project settings or versioned scripts.

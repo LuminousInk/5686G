@@ -38,6 +38,8 @@ godot --path src --audio-driver Dummy --resolution 640x360 --fixed-fps 30 \
   -s res://tests/mutant_lab/heat_witness.gd -- "$kit" "$kit_pin" "$heat" "$heat_pin"
 ```
 
+For a [high-detail display](detail.md), append `"$DETAIL/detail.json" "$DETAIL_PIN"` after the heat pin on each command. The title starts with **Detail** only after all surfaces have matched the verified actor. A missing, mismatched or incomplete requested display hides the wearer and disables heat. With the two extra inputs the witness checks the display pin and repeats the material comparison on the displayed body.
+
 The [wardrobe controls](wardrobe.md#review-and-verify) still apply. **F** cycles through full, economy and off. **G** hides the garment and all its effects. Pause, stepping and quarter speed apply to the effect clock as well as the pose. Reset with **Enter**.
 
 | Detail | Ray samples per fragment | Spark instances per emitting socket | Light per socket |
