@@ -63,19 +63,17 @@ func _ready() -> void:
 	add_child(pursuit)
 
 
-# A solid authored container must not contain walkable floor within its collision shell.
-# Pilot covers only the independently verified two-level Canary stack; retain roof navigation.
+# Exclude ground inside every solid authored stack, while preserving roof navigation.
 func mark_solid_stack_floor(source: NavigationMeshSourceGeometryData3D) -> void:
 	for row in game.cover_stacks:
-		if float(row[0])!=3.0 or float(row[1])!=33.0 or not row[2] or int(row[3])!=2 or row[4]!="Canary":
-			continue
 		# assets/props/yard.py: container() solid core, 6 m long and 2.34 m wide.
 		var x: float = row[0]
 		var z: float = row[1]
-		var outline := PackedVector3Array([Vector3(x-1.17,0,z-3),Vector3(x+1.17,0,z-3),
-			Vector3(x+1.17,0,z+3),Vector3(x-1.17,0,z+3)])
+		var hx := 1.17 if row[2] else 3.0
+		var hz := 3.0 if row[2] else 1.17
+		var outline := PackedVector3Array([Vector3(x-hx,0,z-hz),Vector3(x+hx,0,z-hz),
+			Vector3(x+hx,0,z+hz),Vector3(x-hx,0,z+hz)])
 		source.add_projected_obstruction(outline,-.25,1.,false)
-		return
 
 
 # A lane's corners, from where raiders gather to the apron.
