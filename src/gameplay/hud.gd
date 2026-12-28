@@ -96,7 +96,7 @@ func update_info(game) -> void:
 	elif action and not building:
 		action = "E) "+action
 	var wide := minf(620*unit,size.x-edge*2)
-	var deep := put("prompt",action if clear else "",Vector2((size.x-wide)*.5,size.y*((.54 if size.y>size.x else .74) if building else .91 if driving else .6)),wide,points,HORIZONTAL_ALIGNMENT_CENTER)
+	var deep := put("prompt",action if clear else "",Vector2((size.x-wide)*.5,size.y*((.54 if size.y>size.x else .74) if building else .7 if driving else .6)),wide,points,HORIZONTAL_ALIGNMENT_CENTER)
 	# Building, the last line stops short of the bar however many lines there are.
 	if building and clear and size.x>=size.y:
 		game.yard.bar.place()

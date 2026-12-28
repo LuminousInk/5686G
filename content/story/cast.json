@@ -1325,6 +1325,42 @@
       "act1_complete"
      ],
      "say": "Morning. Nobody knocked."
+    },
+    {
+     "if": [
+      "built_mess_hall"
+     ],
+     "say": "Beans, but hot. I ate mine standing up out of habit."
+    },
+    {
+     "if": [
+      "built_turret_control"
+     ],
+     "say": "The gun looked at me this morning. I said good morning. You never know."
+    },
+    {
+     "if": [
+      "built_ranger_station"
+     ],
+     "say": "Rangers saluted me. I looked behind me to see who it was for."
+    },
+    {
+     "if": [
+      "built_battlement"
+     ],
+     "say": "You can walk along the top now. I've been up there twice. It's just more of outside."
+    },
+    {
+     "if": [
+      "built_mercenary_quarters"
+     ],
+     "say": "New fellows charge by the shot. I've started counting for them."
+    },
+    {
+     "if": [
+      "built_power_armour_works"
+     ],
+     "say": "There's a suit in there the size of a door. I'd have that on the gate."
     }
    ]
   },
@@ -1345,6 +1381,24 @@
       "convoy_home"
      ],
      "say": "Eleven home. I keep counting them like they'll change."
+    },
+    {
+     "if": [
+      "built_trading_post"
+     ],
+     "say": "Somebody offered to buy my horse. The horse wanted to hear the number."
+    },
+    {
+     "if": [
+      "built_ranger_station"
+     ],
+     "say": "My mother doesn't care for Rangers. I'll tell her they're tall."
+    },
+    {
+     "if": [
+      "built_robot_works"
+     ],
+     "say": "A machine asked if I was satisfied. Nobody's ever asked."
     }
    ]
   },
@@ -1368,6 +1422,24 @@
       "freight_priority_promised"
      ],
      "say": "It's nineteen degrees in my operating room. I wrote it on the wall."
+    },
+    {
+     "if": [
+      "built_field_hospital"
+     ],
+     "say": "They've got a second pair of forceps. I'm not jealous. I held them for a while."
+    },
+    {
+     "if": [
+      "built_chapel"
+     ],
+     "say": "The Sisters pray over my patients. It hasn't hurt. I checked."
+    },
+    {
+     "if": [
+      "built_water_purifier"
+     ],
+     "say": "Clean water. I've been washing my hands all day for the pleasure of it."
     }
    ]
   },
@@ -1379,6 +1451,24 @@
       "convoy_home"
      ],
      "say": "You brought back the people AND the truck. Show-off."
+    },
+    {
+     "if": [
+      "built_powerhouse"
+     ],
+     "say": "Somebody plugged my kettle in without asking. I'm furious. Do you want tea?"
+    },
+    {
+     "if": [
+      "built_war_rig_garage"
+     ],
+     "say": "A proper lift. I cried a bit. Tell anyone and I'll drop something on you."
+    },
+    {
+     "if": [
+      "built_scrap_shelter"
+     ],
+     "say": "Those riders touched my truck. Then they fixed it. I don't know how to feel."
     }
    ]
   },
@@ -1396,6 +1486,42 @@
       "heard_conductor"
      ],
      "say": "He said please. That's what got me."
+    },
+    {
+     "if": [
+      "built_powerhouse"
+     ],
+     "say": "Lights! I can see what I've been sweeping. I liked it better before."
+    },
+    {
+     "if": [
+      "built_scrap_shelter"
+     ],
+     "say": "The riders sharpen things at breakfast. I eat quicker now."
+    },
+    {
+     "if": [
+      "built_salvage_yard"
+     ],
+     "say": "It's a pile, but it's an organised pile. That's civilisation."
+    },
+    {
+     "if": [
+      "built_bunkhouse"
+     ],
+     "say": "I've got a bed with sides. I lay in it and thought about sides."
+    },
+    {
+     "if": [
+      "built_robot_works"
+     ],
+     "say": "The robot sweeps. It's better than me. We're not speaking."
+    },
+    {
+     "if": [
+      "built_repair_shop"
+     ],
+     "say": "They found a bolt for No. 6 that fits. First try. We had a moment's silence."
     }
    ]
   },
@@ -1413,6 +1539,36 @@
       "radio_news"
      ],
      "say": "The radio says we're here. It's nice to have it confirmed."
+    },
+    {
+     "if": [
+      "built_powerhouse"
+     ],
+     "say": "It hums. The Hendersons would have written a letter."
+    },
+    {
+     "if": [
+      "built_hydroponics"
+     ],
+     "say": "Lettuce! I'd forgotten it was a colour."
+    },
+    {
+     "if": [
+      "built_mess_hall"
+     ],
+     "say": "There's a table now. We don't know who sits where. It's thrilling."
+    },
+    {
+     "if": [
+      "built_knights_barracks"
+     ],
+     "say": "Those tin fellows clank in the night. It's like living inside a drawer."
+    },
+    {
+     "if": [
+      "built_energy_works"
+     ],
+     "say": "It smells like a storm in there. I hung the washing next to it."
     }
    ]
   },

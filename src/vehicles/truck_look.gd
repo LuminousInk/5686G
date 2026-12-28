@@ -106,10 +106,11 @@ func lamps() -> void:
 	# One shared beam without shadows is all a phone should pay for.
 	beam = SpotLight3D.new()
 	beam.position = Vector3(0,1.02,2.7)
-	beam.rotation = Vector3(-.09,PI,0)
-	beam.spot_range = 34
+	beam.rotation = Vector3(-.055,PI,0)
+	beam.spot_range = 75
+	beam.spot_attenuation = .7
 	beam.spot_angle = 33
-	beam.light_energy = 7
+	beam.light_energy = 24
 	beam.light_color = Color("ffe9c8")
 	beam.light_volumetric_fog_energy = .3
 	beam.hide()

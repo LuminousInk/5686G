@@ -8,6 +8,7 @@ var looks := {}
 var here := {}
 var barks := {}
 var raid := false
+var told := {}
 var pause := 0.0
 var sweep := 0
 # Whether the defenders on the wall may fire. Checks that count turret shots turn it off.
@@ -88,7 +89,11 @@ func line_for(id: String, moment: String) -> String:
 				fit.clear()
 				best = needs.size()
 			fit.append(row.say if row is Dictionary else row)
-	return fit.pick_random() if fit else ""
+	# Not the same thing twice running, when there is something else to say.
+	if fit.size()>1:
+		fit.erase(told.get(id,""))
+	told[id] = fit.pick_random() if fit else ""
+	return told[id]
 
 
 func greet(body: Person) -> void:

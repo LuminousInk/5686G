@@ -22,7 +22,7 @@ func begin() -> void:
 	supply = randi_range(30,120)
 	rest = 90
 	# The dye of the works: sallow green and grey, and no two quite the same.
-	var tint := Color(.66,.74,.55).lerp(Color(.72,.68,.62),randf())
+	var tint := Color(.5,.66,.42).lerp(Color(.62,.63,.55),randf())
 	for part in body.find_children("*","MeshInstance3D",true,false):
 		for i in part.mesh.get_surface_count() if part.mesh else 0:
 			var paint: Material = part.mesh.surface_get_material(i)

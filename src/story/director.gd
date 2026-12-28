@@ -175,7 +175,7 @@ func finale() -> void:
 		send_engine()
 	game.news.show_pages(pages,func():
 		game.saves.checkpoint()
-		game.notify("Act One complete   ·   The yard is yours"))
+		game.notify("Act One complete   ·   The yard is yours. Ring the bell when you want a fight"))
 
 
 # No. 6 leaves for good. Loading a later save finds her stall empty as well.
@@ -210,12 +210,21 @@ func _physics_process(delta: float) -> void:
 	if fighting and label=="raid_410" and game.hp>0 and game.hp<30 and game.story.has("vance_stands") and game.story.mark("vance_came"):
 		game.hp = mini(game.progress.max_hp(),game.hp+60)
 		game.news.say("Vance","Got you. Hold still. All right, stop holding still.")
+	if Engine.get_physics_frames()%90==0:
+		notice()
 	if not built and game.story.built():
 		built = true
 	if built and game.story.at("act1_timetable","build"):
 		game.story.fire("built")
 	if built and game.story.at("side_neighbors","locked") and game.story.has("raid_640"):
 		game.story.fire("envoy_here")
+
+
+# People talk about what goes up.
+func notice() -> void:
+	for site in game.plots.sites:
+		if site.building:
+			game.story.mark("built_"+site.building)
 
 
 # What is still owed when a save is loaded.
