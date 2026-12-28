@@ -87,3 +87,21 @@ Set `MUTANT_LAB_ROLES` to the absolute path of a private JSON object. The `expec
 | Optional digits | `thumb`, `index`, `mid`, `ring` or `pinky`, followed by 1, 2 and 3 |
 
 Prefix each limb, twist and digit role with `l_` or `r_`. A supplied twist or finger chain needs all its segments. Each role must be unique and descend from its anatomical parent. The validator cannot infer the correct role from a name or certify motion quality. The optional controls exercise the validator using in-memory changes after a native import. They require authored normals and tangents.
+
+## Measuring floor and body contacts
+
+Run the rig checks first. This optional measurement uses the same native palette and Blender’s triangle BVH. Provide a local Blender executable on PATH or use `--blender`. Allow temporary disk space for one clip of skinned points at 24 bytes per vertex per sampled pose.
+
+```sh
+private_run="$(mktemp -d)"
+python tools/characters/mutant_motion/contacts.py \
+  --roles "$MUTANT_LAB_ROLES" --report "$private_run/contacts.json"
+```
+
+The command only writes a report when given an unused path outside Git. Report ranges are inclusive, zero-based 60 Hz sample indices. A completed run means the measurement succeeded. Review contact results separately.
+
+- Each vertex contributes to body regions through its actual weights. Helper chains inherit the nearest mapped ancestor. The region with the most total influence across three corners owns the triangle.
+- Shared corners are excluded. Vertices split for UVs or materials qualify as a shared corner when their rest points are within 0.01 mm and the difference in every joint weight is at most 0.00002.
+- The report separates same-region pairs from cross-region overlaps. Peaks count intersecting triangle pairs. A resting hand can intersect a hip, and internal facial geometry can overlap. Counts alone measure neither penetration depth nor visual severity. Regions can include clothing attached to the same surface. Separate armor needs its own fit check.
+- The ground plane is Y = 0. The sole sample includes vertices within 20 mm of each foot’s lowest rest vertex. A point within 12 mm of the plane contributes to contact. Horizontal slip uses consecutive samples of the same point and starts a new reference on each landing. Inspect minimum Y independently for floating or penetration.
+- Use the original timeline to choose a clear transition window. Test any derived take, including its blends and displacement, against the same measurements before expanding the move set.
