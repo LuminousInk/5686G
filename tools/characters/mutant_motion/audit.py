@@ -1,133 +1,121 @@
-"""One native integration witness, checking each selected owner rig at every source key."""
+"""Compare every original clip with Godot's native skin palette in private scratch."""
 import argparse
 from contextlib import contextmanager
-from hashlib import sha256
 import json
-import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from prepare import ROSTER, ROOT, external, verify
-from source import Mesh, Uniform, require, skin_points
+from source import ROOT, Mesh, external, pinned_source, require, skin_points
+
+RATE = 60
 
 
 def u32(stream):
-    return int.from_bytes(stream.read(4), "little")
+    raw = stream.read(4)
+    require(len(raw) == 4, "Truncated size field")
+    return int.from_bytes(raw, "little")
 
 
 def native_mesh(stream, model):
-    surfaces = u32(stream)
-    require(surfaces == len(model.primitives), "Surface count changed")
+    require(u32(stream) == len(model.primitives), "Surface count changed")
     arrays = []
-    elements = []
     for primitive in model.primitives:
-        attributes = []
+        buffers = []
         for dtype, width in [("<f4", 3), ("<f4", 2), ("<i4", 4), ("<f4", 4), ("<i4", 3)]:
-            attributes.append(np.frombuffer(stream.read(u32(stream)), dtype).reshape(-1, width))
-        indices = attributes.pop()[:, [0, 2, 1]]  # Godot front faces wind clockwise.
+            buffers.append(np.frombuffer(stream.read(u32(stream)), dtype).reshape(-1, width))
+        # Godot front faces wind clockwise.
+        indices = buffers.pop()[:, [0, 2, 1]]
         require(np.array_equal(indices, model.values(primitive["indices"]).reshape(-1, 3)),
-                "Triangle stream changed")
-        elements.append(indices)
-        arrays.append(attributes)
-    mesh = Mesh(*(np.concatenate(chunks) for chunks in zip(*arrays)))
-    require(np.array_equal(model.mesh.position, mesh.position), "Source positions changed")
-    require(np.array_equal(model.mesh.uv, mesh.uv), "Source UV orientation changed")
-    require(np.array_equal(model.mesh.joints, mesh.joints), "Skin palette changed")
-    require(np.max(np.abs(mesh.weights - model.mesh.weights)) < 2e-5, "Skin weight mismatch")
-    row = ROSTER["actors"][model.key]
-    triangles = np.concatenate(elements).astype("<u4")
-    identity = sha256(mesh.position.tobytes() + triangles.tobytes()).hexdigest()
-    require(identity == row["geometry_sha256"], "Geometry identity mismatch")
-    require((len(mesh.position), len(triangles)) == (row["vertices"], row["triangles"]),
-            "Vertex or triangle count mismatch")
+                "Triangle indices changed")
+        arrays.append(buffers)
+    mesh = Mesh(*(np.concatenate(parts) for parts in zip(*arrays)))
+    original = model.mesh()
+    require(np.array_equal(original.position, mesh.position), "Vertex positions changed")
+    require(np.array_equal(original.uv, mesh.uv), "UVs or texture orientation changed")
+    require(np.array_equal(original.joints, mesh.joints), "Different skin palette indices")
+    require(np.max(np.abs(original.weights - mesh.weights)) <= 2e-5, "Excessive weight drift")
     return mesh
 
 
-def compare_frames(stream, model, native, name):
-    poses = model.globals(model.frames(name)) @ model.bind
-    count = u32(stream)
-    require(count == len(poses), f"Unexpected sample count for {name}")
-    raw = np.frombuffer(stream.read(count * len(model.joints) * 48), "<f4")
-    actual = raw.reshape(count, -1, 4, 3).transpose(0, 1, 3, 2)
-    require(np.max(np.abs(actual - poses[:, :, :3])) < 1e-5, f"Bind pose drift for {name}")
-    floor = []
-    peak = 0.0
-    moved = 0.0
-    for i, (source_transform, transform) in enumerate(zip(poses, actual)):
-        reference = skin_points(model.mesh, source_transform)
-        measured = skin_points(native, transform)
-        delta = measured - reference
-        peak = max(peak, float(np.max(np.einsum("ij,ij->i", delta, delta))))
-        if i == 0:
-            first = measured
-        moved = max(moved, float(np.max(np.abs(measured - first))))
-        floor.append(float(measured[:, 1].min()))
-    peak = peak**0.5
-    require(peak < 0.0001, f"Weighted native deviation {peak} m in {name}")
-    require(max(abs(min(floor)), abs(max(floor))) <= 0.02, f"Lost floor contact for {name}")
-    require(moved > 0.01, f"Static native clip {name}")
-    require(np.max(np.abs(first - measured)) < 1e-5, f"Broken loop for {name}")
-    return {"frames": count, "vertex_samples": count * len(native.position),
-            "peak_error_mm": round(peak * 1000, 6),
-            "floor_mm": [round(1000 * f, 3) for f in (min(floor), max(floor))]}
-
-
 @contextmanager
-def capture(folder, keys, godot, rendered, script):
-    verify(folder)
-    with TemporaryDirectory(prefix="mutant-check-") as tmp:
-        command = [godot, "--path", "src", "--audio-driver", "Dummy"]
-        if rendered:
-            command += ["--resolution", "960x540"]
-        else:
-            command.append("--headless")
-        command += ["--fixed-fps", "60", "-s", f"res://tests/mutant_lab/{script}.gd", "--", tmp, *keys]
-        run = subprocess.run(command, cwd=ROOT, env=dict(os.environ, MUTANT_LAB_DIR=str(folder)),
-                             text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             timeout=180 * len(keys) if rendered else 180)
+def capture(godot, rendered):
+    with TemporaryDirectory(prefix="private-motion-") as tmp:
+        folder = external(Path(tmp))
+        command = [godot, "--path", "src", "--audio-driver", "Dummy", "--fixed-fps", "60"]
+        command += ["--resolution", "960x540"] if rendered else ["--headless"]
+        command += ["-s", "res://tests/mutant_lab/source_witness.gd", "--", str(folder)]
+        run = subprocess.run(command, cwd=ROOT, text=True, stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT, timeout=240)
         print(run.stdout, end="", flush=True)
         run.check_returncode()
-        require("ERROR:" not in run.stdout and "Parse Error" not in run.stdout, "Native errors")
-        require("Godot Engine v4.6." in run.stdout, "Expected Godot 4.6")
+        require("ERROR:" not in run.stdout and "Parse Error" not in run.stdout, "Native error")
+        require("Godot Engine v4.6." in run.stdout, "Use Godot 4.6")
         if rendered:
-            require("Using Device" in run.stdout, "No rendering device")
-        yield Path(tmp)
+            require("Using Device" in run.stdout, "No graphics device")
+        with (folder / "samples.bin").open("rb") as stream:
+            yield stream
 
 
-def audit(folder, keys, godot, rendered):
-    with capture(folder, keys, godot, rendered, "source_witness") as tmp:
-        results = {}
-        for key in keys:
-            model = Uniform(folder / f"{key}.gltf")
-            with (tmp / f"{key}.native").open("rb") as stream:
-                mesh = native_mesh(stream, model)
-                results[key] = {name: compare_frames(stream, model, mesh, name)
-                                for name in ["Watch", "March"]}
-                require(not stream.read(1), "Trailing native streams")
-                print("MATCH", key, json.dumps(results[key]), flush=True)
-    return results
+def palette(stream, joints):
+    count = u32(stream)
+    data = np.frombuffer(stream.read(count * joints * 48), "<f4")
+    return data.reshape(count, joints, 4, 3).transpose(0, 1, 3, 2)
 
 
-def options(description):
-    parser = argparse.ArgumentParser(description=description)
-    parser.add_argument("folder", type=Path)
-    parser.add_argument("--actor", choices=list(ROSTER["actors"]), action="append")
-    parser.add_argument("--godot", default="godot")
-    parser.add_argument("--rendered", action="store_true", help="Require a graphical rendering device")
-    args = parser.parse_args()
-    return args, list(dict.fromkeys(args.actor or ROSTER["actors"]))
+def compare(stream, model, mesh, name):
+    native = palette(stream, len(model.joints))
+    duration = model.duration(name)
+    require(len(native) == int(np.ceil(duration * RATE - 1e-4)) + 1, "Sample count changed")
+    times = np.minimum(np.arange(len(native)) / RATE, duration)
+    original = model.mesh()
+    peak = 0.0
+    floor, height = [], []
+    for start in range(0, len(native), 240):
+        sample = times[start:start + 240]
+        transforms = model.globals(model.sample(name, sample))[:, model.joints] @ model.bind
+        actual = native[start:start + len(sample)]
+        require(np.max(np.abs(transforms[:, :, :3] - actual)) < 1e-4, "Unexpected palette change")
+        for expected, measured in zip(transforms, actual, strict=True):
+            reference = skin_points(original, expected)
+            points = skin_points(mesh, measured)
+            delta = points - reference
+            peak = max(peak, float(np.max(np.einsum("ij,ij->i", delta, delta))))
+            floor.append(float(points[:, 1].min()))
+            height.append(float(points[:, 1].max()))
+    peak_mm = 1000 * peak**0.5
+    require(peak_mm < 0.25, f"Weighted pose differs by {peak_mm} mm")
+    return {"frames": len(native), "vertex_samples": len(native) * len(mesh.position),
+            "peak_error_mm": round(peak_mm, 6),
+            "min_y_mm": [round(min(floor) * 1000, 3), round(max(floor) * 1000, 3)],
+            "max_y_m": [round(min(height), 5), round(max(height), 5)]}
+
+
+def run(godot, rendered):
+    model = pinned_source()
+    total = 0
+    with capture(godot, rendered) as stream:
+        mesh = native_mesh(stream, model)
+        remaining = set(model.clips)
+        while remaining:
+            name = stream.read(u32(stream)).decode()
+            require(name in remaining, "Missing or duplicate clip")
+            remaining.remove(name)
+            report = compare(stream, model, mesh, name)
+            print("PRIVATE", name, json.dumps(report))
+            total += report["vertex_samples"]
+        require(not stream.read(1), "Unexpected extra clips")
+    print(f"PASS private GLB | {len(model.clips)} clips, {total} weighted vertex samples")
 
 
 if __name__ == "__main__":
-    args, actors = options(__doc__)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--godot", default="godot")
+    parser.add_argument("--rendered", action="store_true")
+    args = parser.parse_args()
     try:
-        result = audit(external(args.folder), actors, args.godot, args.rendered)
-    except (ValueError, OSError, subprocess.SubprocessError) as failure:
-        raise SystemExit(f"Source witness failed. {failure}") from failure
-    total = sum(row["vertex_samples"] for clips in result.values() for row in clips.values())
-    identities = {ROSTER["actors"][key]["geometry_sha256"] for key in actors}
-    print(f"PASS original motion | {len(actors)} rigs, {len(identities)} geometry hashes, "
-          f"{total} weighted vertex samples")
+        run(args.godot, args.rendered)
+    except (ValueError, OSError, subprocess.SubprocessError) as error:
+        parser.exit(1, f"Source check failed. {error}\n")

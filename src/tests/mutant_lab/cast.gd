@@ -1,56 +1,82 @@
 extends RefCounted
-## Only verified owner files may enter this isolated scene. Original clip resources
-## stay untouched. An adapter can add its own library to the returned player.
+## Private, single-source intake. Never scan the project or choose a substitute.
+## Read once, check the exact bytes, and give those same bytes to GLTFDocument.
 
-const RECEIPT := "res://tests/mutant_lab/roster.json"
+const RATE := 60.0
+const MAX_EDGE := 2048
 
-var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RECEIPT))
-var directory := OS.get_environment("MUTANT_LAB_DIR").simplify_path()
 var problem := ""
+var document: Dictionary
+var skeleton: Skeleton3D
+var animator: AnimationPlayer
+var meshes: Array[MeshInstance3D] = []
+var texture_count := 0
+var triangles := 0
+var vertices := 0
+var binds := 0
 
 
-func _checked(path: String) -> bool:
-	var filename := directory.path_join(path)
-	if not FileAccess.file_exists(filename):
-		problem = "Missing %s. Run prepare.py with all three PBR Uniforms archives." % path
-		return false
-	if FileAccess.get_sha256(filename) != catalog.files[path]:
-		problem = "Source mismatch for %s. Use a fresh staging directory." % path
-		return false
-	return true
+func _source() -> PackedByteArray:
+	var path := OS.get_environment("MUTANT_LAB_SOURCE").simplify_path()
+	var expected := OS.get_environment("MUTANT_LAB_SHA256").strip_edges().to_lower()
+	var checkout := ProjectSettings.globalize_path("res://..").simplify_path()
+	if not path.is_absolute_path() or path.begins_with(checkout + "/") or path.get_extension().to_lower() != "glb":
+		problem = "Set MUTANT_LAB_SOURCE to a verified GLB outside the checkout."
+		return []
+	if expected.length() != 64 or not expected.is_valid_hex_number(false):
+		problem = "Set MUTANT_LAB_SHA256 to the expected source digest."
+		return []
+	if not FileAccess.file_exists(path):
+		problem = "Missing external source file."
+		return []
+	var bytes := FileAccess.get_file_as_bytes(path)
+	var hash := HashingContext.new()
+	hash.start(HashingContext.HASH_SHA256)
+	hash.update(bytes)
+	if hash.finish().hex_encode() != expected:
+		problem = "Source digest mismatch. Check the private handoff."
+		return []
+	if bytes.size() < 20 or bytes.decode_u32(0) != 0x46546c67 or bytes.decode_u32(4) != 2 \
+			or bytes.decode_u32(8) != bytes.size() or bytes.decode_u32(16) != 0x4e4f534a:
+		problem = "Expected a glTF 2.0 binary."
+		return []
+	var end := 20 + bytes.decode_u32(12)
+	if end > bytes.size():
+		problem = "Truncated JSON chunk."
+		return []
+	var parsed = JSON.parse_string(bytes.slice(20, end).get_string_from_utf8())
+	if not parsed is Dictionary or parsed.get("skins", []).size() != 1 or parsed.get("animations", []).is_empty():
+		problem = "Expected one skin and embedded motion."
+		return []
+	for item in parsed.get("buffers", []) + parsed.get("images", []):
+		if item.has("uri"):
+			problem = "Only self-contained files are accepted."
+			return []
+	document = parsed
+	return bytes
 
 
-func _sources(key: String) -> bool:
-	if not catalog.actors.has(key):
-		problem = "Unknown uniform %s." % key
-		return false
-	if not directory.is_absolute_path():
-		problem = "Set MUTANT_LAB_DIR to the absolute path prepared by prepare.py."
-		return false
-	for path: String in catalog.files:
-		if path.begins_with("textures/") or path in [key + ".gltf", key + ".bin"]:
-			if not _checked(path):
-				return false
-	return true
-
-
-func load_actor(key: String) -> Node3D:
-	problem = ""
-	if not _sources(key):
+func load_actor() -> Node3D:
+	var bytes := _source()
+	if bytes.is_empty():
 		return null
 	var doc := GLTFDocument.new()
 	var data := GLTFState.new()
-	var status := doc.append_from_file(directory.path_join(key + ".gltf"), data)
+	var status := doc.append_from_buffer(bytes, "", data)
 	if status != OK:
-		problem = "Godot glTF import failed for %s (%s)." % [key, error_string(status)]
+		problem = "Godot glTF import failed (%s)." % error_string(status)
 		return null
-	var model := doc.generate_scene(data, 30.0, false, false) as Node3D
-	if not model or not _valid(model, catalog.actors[key]):
+	texture_count = data.get_images().size()
+	for tex in data.get_images():
+		if not tex or maxi(tex.get_width(), tex.get_height()) > MAX_EDGE:
+			problem = "Missing texture or image exceeds the 2K limit."
+			return null
+	var model := doc.generate_scene(data, RATE, false, false) as Node3D
+	if not model or not _validate(model):
 		if model:
 			model.free()
-		problem = "%s failed native mesh, skin or clip checks." % key
+		problem = "Skin, animation or triangle coverage did not match the handoff."
 		return null
-	# The Godot body faces -Z. The model faces +Z. Rotate exactly once here.
 	var visual := Node3D.new()
 	visual.name = "VisualRoot"
 	visual.rotation.y = PI
@@ -58,27 +84,34 @@ func load_actor(key: String) -> Node3D:
 	return visual
 
 
-func _valid(model: Node3D, row: Dictionary) -> bool:
-	var skins := model.find_children("*", "Skeleton3D", true, false)
-	var meshes := model.find_children("*", "MeshInstance3D", true, false)
+func _validate(model: Node3D) -> bool:
+	var rigs := model.find_children("*", "Skeleton3D", true, false)
 	var players := model.find_children("*", "AnimationPlayer", true, false)
-	if skins.size() != 1 or meshes.size() != 1 or players.size() != 1:
+	if rigs.size() != 1 or players.size() != 1:
 		return false
-	var skeleton: Skeleton3D = skins[0]
-	var costume: MeshInstance3D = meshes[0]
-	var player: AnimationPlayer = players[0]
-	if skeleton.get_bone_count() != 20 or skeleton.get_bone_name(0) != row.root:
+	skeleton = rigs[0]
+	animator = players[0]
+	binds = document.skins[0].joints.size()
+	if animator.get_animation_list().size() != document.animations.size() or binds < 1:
 		return false
-	if not costume.skin or costume.skin.get_bind_count() != 20:
-		return false
-	if costume.get_node_or_null(costume.skeleton) != skeleton:
-		return false
-	if not costume.mesh or costume.mesh.get_surface_count() != int(row.surfaces):
-		return false
-	for name: String in ["Watch", "March"]:
-		if not player.has_animation(name):
+	var expected := 0
+	for mesh in document.meshes:
+		for part in mesh.primitives:
+			if part.get("mode", 4) != 4 or not part.has("indices"):
+				return false
+			expected += int(document.accessors[int(part.indices)].count) / 3
+	for item: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if not item.skin or item.get_node_or_null(item.skeleton) != skeleton or not item.mesh:
 			return false
-		var clip := player.get_animation(name)
-		if clip.get_track_count() != 40 or not is_equal_approx(clip.length, 4.0 if name == "Watch" else 1.2):
+		if item.skin.get_bind_count() != binds:
 			return false
-	return true
+		for bind in binds:
+			var joint := item.skin.get_bind_bone(bind)
+			if joint < 0 or joint >= skeleton.get_bone_count():
+				return false
+		for i in item.mesh.get_surface_count():
+			var arrays := item.mesh.surface_get_arrays(i)
+			vertices += arrays[Mesh.ARRAY_VERTEX].size()
+			triangles += arrays[Mesh.ARRAY_INDEX].size() / 3
+		meshes.append(item)
+	return triangles == expected and triangles > 0 and meshes.size() == document.meshes.size()

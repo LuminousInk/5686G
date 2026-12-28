@@ -1,9 +1,8 @@
 extends SceneTree
-## Single opt-in scenario. Omit the output directory for headless use.
-## For private native frames, append -- /absolute/external/folder [--walk|--boots] [uniform ...].
-## Each movie uses the actual G pass at 30 fps with two physics ticks per frame.
+## Run opt-in against the local, pinned source. An optional output directory
+## produces real private frames. Never place captures under the checkout.
 
-const RangeScene = preload("res://tests/mutant_lab/range.tscn")
+const RANGE = preload("res://tests/mutant_lab/range.tscn")
 var lab
 var folder := ""
 
@@ -16,12 +15,12 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if not args.is_empty():
 		folder = args[0].simplify_path()
-		var checkout := ProjectSettings.globalize_path("res://..").simplify_path()
+		var repo := ProjectSettings.globalize_path("res://..").simplify_path()
 		if DisplayServer.get_name() == "headless" or not folder.is_absolute_path() \
-				or not DirAccess.dir_exists_absolute(folder) or folder.begins_with(checkout):
-			_fail("Use a graphical device and an existing folder outside the checkout.")
+				or not DirAccess.dir_exists_absolute(folder) or folder.begins_with(repo + "/") or folder == repo:
+			_fail("Use a graphical device and a fresh external capture directory.")
 			return
-	lab = RangeScene.instantiate()
+	lab = RANGE.instantiate()
 	root.add_child(lab)
 	lab.frozen = true
 	if not lab.animator:
@@ -32,82 +31,72 @@ func _run() -> void:
 	if not lab.player.camera.is_current() or absf(lab.player.camera.global_position.y - 1.65) > 0.02:
 		_fail("The project FPS camera is not at eye level.")
 		return
-	var keys := args.slice(1)
-	var walk := not keys.is_empty() and keys[0] in ["--walk", "--boots"]
-	var boots := walk and keys[0] == "--boots"
-	if walk:
-		keys.remove_at(0)
-	if keys.is_empty():
-		keys = PackedStringArray(["austin-1", "austin-2"])
-	for key in keys:
-		var index: int = lab.keys.find(key)
-		if index < 0 or (lab.selected != index and not lab.select(index)):
-			_fail("Cannot select %s. %s" % [key, lab.cast.problem])
+	if lab.body.get_node("VisualRoot") != lab.visual \
+			or not lab.visual.basis.z.is_equal_approx(Vector3.FORWARD) \
+			or not lab.visual.scale.is_equal_approx(Vector3.ONE):
+		_fail("Unexpected facing or scale at the visual pivot.")
+		return
+	print("PRIVATE meshes=", lab.cast.meshes.size(), " vertices=", lab.cast.vertices,
+		" triangles=", lab.cast.triangles, " images=", lab.cast.texture_count,
+		" binds=", lab.cast.binds, " bones=", lab.cast.skeleton.get_bone_count())
+	for i in lab.clips.size():
+		if not _check_clip(i):
+			_fail("Review the imported clip and its skin binding.")
 			return
-		var visual: Node3D = lab.body.get_node("VisualRoot")
-		var player: AnimationPlayer = lab.animator
-		if visual != lab.visual or not visual.basis.z.is_equal_approx(Vector3.FORWARD):
-			_fail("Unexpected facing or stale actor.")
-			return
-		if walk:
-			if not await _film(key, boots):
-				_fail("Expected a fresh folder and 30 fps capture of the complete ground pass.")
+	lab.play(0)
+	if not folder.is_empty():
+		for view in ["front", "profile", "back"]:
+			if not await _capture(view):
+				_fail("Cannot save a native frame. Choose a fresh directory.")
 				return
-			continue
-		for action in ["Watch", "March"]:
-			lab.play(action, 0.0)
-			var loop: Animation = player.get_animation("preview/" + action)
-			player.advance(loop.length + 0.25)
-			if absf(player.current_animation_position - 0.25) > 0.001 \
-					or player.get_animation(action).loop_mode != Animation.LOOP_NONE:
-				_fail("Source clip was altered or its preview did not loop.")
-				return
-			if not folder.is_empty():
-				if not await _capture(key + "-" + action):
-					_fail("Cannot write native frame. Use a fresh external directory.")
-					return
-		print("PASS ", key, " | FPS camera, +Z visual, Watch and March preview loops")
+	print("PASS private source | FPS camera, unit visual pivot, skinned motion and reversible stepping")
 	lab.free()
 	await process_frame
 	quit()
 
 
-func _film(key: String, boots: bool) -> bool:
-	lab.ground_pass()
-	if boots:
-		lab.toggle_boot_view()
-		key += "-boots"
-	lab.frozen = true
-	for i in 6:
-		await RenderingServer.frame_post_draw
-	lab.frozen = false
-	var frames: int = 36 * lab.CYCLES
-	for i in frames:
-		await RenderingServer.frame_post_draw
-		var expected: float = (i + 1) * lab.stride.cycle_m / 36.0
-		if absf(lab.stride.distance - expected) > 0.0001 or not _save("%s-%04d" % [key, i]):
-			return false
-	print("CAPTURE ", key, " | ", frames, " frames, ", lab.stride.distance, " m")
-	return lab.frozen
-
-
-func _capture(stem: String) -> bool:
-	for frame in 6:
-		await RenderingServer.frame_post_draw
-	if not _save(stem):
+func _check_clip(index: int) -> bool:
+	lab.play(index)
+	var anim: Animation = lab.animator.get_animation(lab.clips[index])
+	var skeleton: Skeleton3D = lab.cast.skeleton
+	var loop := anim.loop_mode
+	var original := PackedVector3Array()
+	var movement := 0.0
+	for sample in 17:
+		lab.sample(anim.length * sample / 16.0)
+		for j in skeleton.get_bone_count():
+			var point := skeleton.to_global(skeleton.get_bone_global_pose(j).origin)
+			if not point.is_finite():
+				return false
+			if sample == 0:
+				original.append(point)
+			else:
+				movement = maxf(movement, original[j].distance_to(point))
+	lab.sample(0)
+	lab.step_frame(1)
+	if absf(lab.animator.current_animation_position - 1.0 / lab.Cast.RATE) > 0.00001:
 		return false
-	print("CAPTURE ", stem, " ", root.get_texture().get_size())
-	return true
+	lab.step_frame(-1)
+	print("PRIVATE clip=", index, " seconds=", anim.length, " tracks=", anim.get_track_count(),
+		" peak sampled joint travel m=", movement)
+	return movement > 0.001 and is_zero_approx(lab.elapsed) and anim.loop_mode == loop
 
 
-func _save(stem: String) -> bool:
-	var file := folder.path_join(stem + ".png")
-	if FileAccess.file_exists(file):
+func _capture(view: String) -> bool:
+	lab.reset_view()
+	lab.readout.hide()
+	lab.sample(0.0)
+	if view == "profile":
+		lab.body.rotation.y = PI * 0.5
+	if view == "back":
+		lab.body.rotation.y = 0.0
+	var path := folder.path_join(view + ".png")
+	if FileAccess.file_exists(path):
 		return false
+	for i in 8:
+		await RenderingServer.frame_post_draw
 	var pixels := root.get_texture().get_image()
-	if not pixels or pixels.is_empty() or pixels.save_png(file) != OK:
-		return false
-	return true
+	return pixels and not pixels.is_empty() and pixels.save_png(path) == OK
 
 
 func _fail(reason: String) -> void:
