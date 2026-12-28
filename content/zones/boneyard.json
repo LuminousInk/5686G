@@ -340,7 +340,7 @@
       "archive_key": "prop/radar",
       "ls_tag": "LS-831CB3B12B",
       "tier": "B",
-      "mesh_path": "res://assets/archive/LS-831CB3B12B.glb",
+      "mesh_path": "res://assets/archive/LS-8626281E50.glb",
       "transform": {
         "pos": [
           99,
@@ -375,7 +375,7 @@
       "archive_key": "prop/welded_gate",
       "ls_tag": "LS-74ED4A1C7E",
       "tier": "B",
-      "mesh_path": "res://assets/archive/LS-74ED4A1C7E.glb",
+      "mesh_path": "res://assets/archive/LS-ABBAEE682A.glb",
       "transform": {
         "pos": [
           94,
@@ -410,7 +410,7 @@
       "archive_key": "prop/generator",
       "ls_tag": "LS-8CFAE5E447",
       "tier": "B",
-      "mesh_path": "res://assets/archive/LS-8CFAE5E447.glb",
+      "mesh_path": "res://assets/archive/LS-D89719D903.glb",
       "transform": {
         "pos": [
           99,
@@ -445,7 +445,7 @@
       "archive_key": "prop/circuitry",
       "ls_tag": "LS-7E904C6F73",
       "tier": "C",
-      "mesh_path": "res://assets/archive/LS-7E904C6F73.glb",
+      "mesh_path": "res://assets/archive/LS-FF67558E33.glb",
       "transform": {
         "pos": [
           96,
@@ -480,7 +480,7 @@
       "archive_key": "prop/metal_scrap",
       "ls_tag": "LS-8750A8EC32",
       "tier": "C",
-      "mesh_path": "res://assets/archive/LS-8750A8EC32.glb",
+      "mesh_path": "res://assets/archive/LS-3864C26158.glb",
       "transform": {
         "pos": [
           86,
@@ -515,7 +515,7 @@
       "archive_key": "prop/patrol_car",
       "ls_tag": "LS-423B347222",
       "tier": "A-HOLD",
-      "mesh_path": "res://assets/archive/LS-423B347222.glb",
+      "mesh_path": "res://assets/archive/LS-CA0FFFE324.glb",
       "transform": {
         "pos": [
           122.5,
@@ -550,7 +550,7 @@
       "archive_key": "prop/bounty_board",
       "ls_tag": "LS-D138D52371",
       "tier": "B",
-      "mesh_path": "res://assets/archive/LS-D138D52371.glb",
+      "mesh_path": "res://assets/archive/LS-370964B0AD.glb",
       "transform": {
         "pos": [
           123,
@@ -585,7 +585,7 @@
       "archive_key": "prop/counter",
       "ls_tag": "LS-66992DD285",
       "tier": "A-HOLD",
-      "mesh_path": "res://assets/archive/LS-66992DD285.glb",
+      "mesh_path": "res://assets/archive/LS-718AD87478.glb",
       "transform": {
         "pos": [
           126,
@@ -620,7 +620,7 @@
       "archive_key": "prop/bike",
       "ls_tag": "LS-FC27E63A44",
       "tier": "A-HOLD",
-      "mesh_path": "res://assets/archive/LS-FC27E63A44.glb",
+      "mesh_path": "res://assets/archive/LS-65A3E741E7.glb",
       "transform": {
         "pos": [
           120.8,
@@ -653,7 +653,7 @@
       "instance_id": "boneyard_tow_spare",
       "asset_tag": "prop.rubber",
       "archive_key": "prop/rubber",
-      "mesh_path": "res://assets/archive/LS-4B89632273.glb",
+      "mesh_path": "res://assets/archive/LS-9B707D016A.glb",
       "ls_tag": "LS-4B89632273",
       "tier": "C",
       "transform": {
@@ -690,7 +690,7 @@
       "archive_key": "prop/metal_scrap",
       "ls_tag": "LS-8750A8EC32",
       "tier": "C",
-      "mesh_path": "res://assets/archive/LS-8750A8EC32.glb",
+      "mesh_path": "res://assets/archive/LS-B00265B53B.glb",
       "transform": {
         "pos": [
           126,

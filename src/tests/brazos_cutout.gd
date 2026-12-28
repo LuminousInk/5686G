@@ -50,6 +50,32 @@ func run() -> void:
 	quit()
 
 
+func valid_visual(body) -> bool:
+	if not body:
+		return false
+	var path: String = body.get_meta("mesh_path")
+	var loaded: String = body.get_meta("resolved_path")
+	if body.get_meta("placeholder_pending"):
+		return loaded.is_empty() and not ResourceLoader.exists(path) and OS.get_environment("BRAZOS_ART")!="1"
+	if loaded!=path:
+		printerr("Wrong replacement for ",body.name," ",loaded)
+		return false
+	var meshes := body.get_node("VisualRoot").find_children("*","MeshInstance3D",true,false) as Array
+	if meshes.is_empty():
+		return false
+	for mesh in meshes:
+		for index in mesh.mesh.get_surface_count():
+			var mat = mesh.get_active_material(index)
+			if not mat is BaseMaterial3D or not mat.albedo_texture:
+				printerr("Missing surface texture ",body.name," ",index)
+				return false
+			var tex: Texture2D = mat.albedo_texture
+			if maxi(tex.get_width(),tex.get_height())>2048 or mini(tex.get_width(),tex.get_height())<1:
+				return false
+	print("Resolved ",body.name," ",loaded)
+	return true
+
+
 func check_loop(w) -> bool:
 	var dismount: Vector3 = game.player.position
 	var before := {}
@@ -60,7 +86,7 @@ func check_loop(w) -> bool:
 		return false
 	for key in ["mast","screen","dynamo","set","return"]:
 		var body = sector.get_node_or_null("cutout_"+key)
-		if not body or not body.get_meta("placeholder_pending"):
+		if not valid_visual(body):
 			return false
 		var here: Vector3 = body.global_position-w.position
 		var size: Array = body.get_meta("fallback_greybox").size
@@ -136,7 +162,7 @@ func check_loop(w) -> bool:
 func visit_tow(sector, w) -> bool:
 	for key in ["unit","notices","desk","courier","spare","tools"]:
 		var body = sector.get_node_or_null("tow_"+key)
-		if not body or not body.get_meta("placeholder_pending"):
+		if not valid_visual(body):
 			return false
 		var size: Array = body.get_meta("fallback_greybox").size
 		for x in [-.5,.5]:
