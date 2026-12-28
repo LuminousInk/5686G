@@ -4,6 +4,8 @@ extends SceneTree
 
 const Cast = preload("res://tests/mutant_lab/cast.gd")
 
+const Streams = preload("res://tests/mutant_lab/native_streams.gd")
+
 var cast := Cast.new()
 
 
@@ -42,7 +44,7 @@ func _measure(actor: Node3D, path: String) -> bool:
 	if not sk.global_basis.z.is_equal_approx(Vector3.FORWARD) or not sk.global_position.is_zero_approx():
 		return false
 	var output := FileAccess.open(path, FileAccess.WRITE)
-	if not output or not _surfaces(costume.mesh, output):
+	if not output or not Streams.surfaces(costume.mesh, output, cast):
 		return false
 	var skin := costume.skin
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
@@ -53,47 +55,8 @@ func _measure(actor: Node3D, path: String) -> bool:
 		output.store_32(samples)
 		for frame in samples:
 			player.seek(minf(clip.length, frame / 30.0), true)
-			for i in skin.get_bind_count():
-				var joint := skin.get_bind_bone(i)
-				if joint < 0:
-					return false
-				var pose := sk.get_bone_global_pose(joint) * skin.get_bind_pose(i)
-				output.store_buffer(PackedVector3Array([
-					pose.basis.x, pose.basis.y, pose.basis.z, pose.origin
-				]).to_byte_array())
+			if not Streams.pose(output, sk, skin):
+				return false
 	var ok := output.get_error() == OK
 	output.close()
 	return ok
-
-
-func _surfaces(mesh: Mesh, output: FileAccess) -> bool:
-	var seen := {}
-	output.store_32(mesh.get_surface_count())
-	for i in mesh.get_surface_count():
-		var material := mesh.surface_get_material(i) as StandardMaterial3D
-		if not material:
-			return false
-		for texture: Texture2D in [material.albedo_texture, material.normal_texture,
-				material.roughness_texture, material.metallic_texture]:
-			if not texture or seen.has(texture):
-				continue
-			var file := texture.resource_name.replace(" • ", "-") + ".png"
-			var key := "textures/" + file
-			if not cast.catalog.files.has(key):
-				return false
-			var original := Image.load_from_file(cast.directory.path_join(key))
-			var loaded := texture.get_image()
-			if not loaded or loaded.get_size() != Vector2i(1024, 1024):
-				return false
-			original.convert(Image.FORMAT_RGBA8)
-			loaded.convert(Image.FORMAT_RGBA8)
-			if loaded.get_data() != original.get_data():
-				return false
-			seen[texture] = key
-		var streams := mesh.surface_get_arrays(i)
-		for index in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_BONES,
-				Mesh.ARRAY_WEIGHTS, Mesh.ARRAY_INDEX]:
-			var bytes: PackedByteArray = streams[index].to_byte_array()
-			output.store_32(bytes.size())
-			output.store_buffer(bytes)
-	return seen.size() == 9

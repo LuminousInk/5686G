@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from scipy.spatial.transform import Rotation
+from scipy.spatial.transform import Rotation, Slerp
 
 DTYPE = {5120: "i1", 5121: "u1", 5122: "<i2", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
 WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
@@ -92,6 +92,23 @@ class Uniform:
             if parent >= 0:
                 result[..., joint, :, :] = result[..., parent, :, :] @ result[..., joint, :, :]
         return result
+
+
+def interpolate(keys, frames):
+    """Evaluate LINEAR glTF TRS keys at fractional frame numbers."""
+    count = len(keys["translation"])
+    at = np.clip(frames, 0.0, count - 1)
+    low = np.minimum(at.astype(int), count - 2)
+    fraction = (at - low)[:, None, None]
+    result = {}
+    for field, values in keys.items():
+        if field == "rotation":
+            times = np.arange(count)
+            tracks = (Slerp(times, Rotation.from_quat(q)) for q in values.transpose(1, 0, 2))
+            result[field] = np.stack([track(at).as_quat() for track in tracks], axis=1)
+        else:
+            result[field] = values[low] * (1 - fraction) + values[low + 1] * fraction
+    return result
 
 
 def skin_points(mesh, transforms):

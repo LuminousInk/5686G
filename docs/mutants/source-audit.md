@@ -34,3 +34,16 @@ The audit uses the actual native AnimationPlayer, Skeleton3D transforms, Skin bi
 The project’s [standard humanoid contract](../TRIPO_NPC_IMPORT.md) assumes connected hips and torso, named head and toe bones and an UpperChest ragdoll. These rigs branch at the root. Field kit drives Hip and both leg chains. Chest drives Neck and a separately scaled Armament → Spine branch with the shoulders and a sibling Weapon joint. There is no standard UpperChest or toe chain.
 
 Keep a positive-X left side, maintain the supplied nonuniform rest scales, and preserve both hand contacts with the independent Weapon transform. A generic humanoid name substitution would distort the lower body and release the grip. Never enable the shared humanoid ragdoll on this palette. The source carries Watch and March only.
+
+## March on level ground
+
+March is an in-place cycle. The native preview moves the capsule forward, projects the actual displacement onto its forward axis and inverts a half-step distance curve to choose the animation time. The curve uses the depth scale on Field kit and a measured correction through the toe roll. Reproduce the calibration with `stride.py`. It evaluates the owner's weighted boot surfaces at eight substeps per source frame. No root keys or source clips change.
+
+| Uniform | Distance per cycle | Nominal speed | Mean forward slip, linear → matched | Peak stance shift, linear → matched |
+| --- | ---: | ---: | ---: | ---: |
+| Austin-1 | 1.25470 m | 1.046 m/s | 58.006 → 4.904 mm/s | 22.529 → 13.707 mm |
+| Shale-2 | 1.10062 m | 0.917 m/s | 51.017 → 4.395 mm/s | 19.682 → 11.864 mm |
+
+The witness compares the same displacement at 60 physics ticks per second. Mean slip weights each material point by proximity to the lowest boot surface, using a Gaussian with weight 1/e at 1 mm. Peak shift tracks horizontal displacement of a single material point from its first tick within 1 mm of grade, including plants that cross the loop boundary. During double support both boots briefly roll in different directions. Residual sliding is measurable. Across eight bodies the minimum boot height ranged from −0.196 to +0.090 mm. This test covers straight travel, a level floor and capsule contact.
+
+`Stride.footfall(side, at_metres)` emits once per forward crossing. The original first planted keys are left at frame 8 and right at frame 26 of 36 at 30 Hz, with frame 0 at the loop start. Use distance crossings for playback, since the corresponding time changes with speed and obstruction. Pause, manual frame stepping and a complete stop produce no sound events. No audio samples are included.

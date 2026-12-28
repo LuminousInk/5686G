@@ -1,6 +1,7 @@
 extends SceneTree
 ## Single opt-in scenario. Omit the output directory for headless use.
-## For private native frames, append -- /absolute/external/folder [uniform ...].
+## For private native frames, append -- /absolute/external/folder [--walk|--boots] [uniform ...].
+## Each movie uses the actual G pass at 30 fps with two physics ticks per frame.
 
 const RangeScene = preload("res://tests/mutant_lab/range.tscn")
 var lab
@@ -32,6 +33,10 @@ func _run() -> void:
 		_fail("The project FPS camera is not at eye level.")
 		return
 	var keys := args.slice(1)
+	var walk := not keys.is_empty() and keys[0] in ["--walk", "--boots"]
+	var boots := walk and keys[0] == "--boots"
+	if walk:
+		keys.remove_at(0)
 	if keys.is_empty():
 		keys = PackedStringArray(["austin-1", "austin-2"])
 	for key in keys:
@@ -44,6 +49,11 @@ func _run() -> void:
 		if visual != lab.visual or not visual.basis.z.is_equal_approx(Vector3.FORWARD):
 			_fail("Unexpected facing or stale actor.")
 			return
+		if walk:
+			if not await _film(key, boots):
+				_fail("Expected a fresh folder and 30 fps capture of the complete ground pass.")
+				return
+			continue
 		for action in ["Watch", "March"]:
 			lab.play(action, 0.0)
 			var loop: Animation = player.get_animation("preview/" + action)
@@ -62,16 +72,41 @@ func _run() -> void:
 	quit()
 
 
+func _film(key: String, boots: bool) -> bool:
+	lab.ground_pass()
+	if boots:
+		lab.toggle_boot_view()
+		key += "-boots"
+	lab.frozen = true
+	for i in 6:
+		await RenderingServer.frame_post_draw
+	lab.frozen = false
+	var frames: int = 36 * lab.CYCLES
+	for i in frames:
+		await RenderingServer.frame_post_draw
+		var expected: float = (i + 1) * lab.stride.cycle_m / 36.0
+		if absf(lab.stride.distance - expected) > 0.0001 or not _save("%s-%04d" % [key, i]):
+			return false
+	print("CAPTURE ", key, " | ", frames, " frames, ", lab.stride.distance, " m")
+	return lab.frozen
+
+
 func _capture(stem: String) -> bool:
+	for frame in 6:
+		await RenderingServer.frame_post_draw
+	if not _save(stem):
+		return false
+	print("CAPTURE ", stem, " ", root.get_texture().get_size())
+	return true
+
+
+func _save(stem: String) -> bool:
 	var file := folder.path_join(stem + ".png")
 	if FileAccess.file_exists(file):
 		return false
-	for frame in 6:
-		await RenderingServer.frame_post_draw
 	var pixels := root.get_texture().get_image()
 	if not pixels or pixels.is_empty() or pixels.save_png(file) != OK:
 		return false
-	print("CAPTURE ", stem, " ", pixels.get_size())
 	return true
 
 

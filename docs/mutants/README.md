@@ -20,7 +20,10 @@ The preparer needs only Python's standard library. It verifies all three archive
 | --- | --- |
 | 1–8, Tab, Shift+Tab | Select a uniform or step through the roster |
 | Space, P | Switch Watch/March or pause the preview |
-| Q / E | Turn the subject |
+| G | Track four walking cycles from the side. G restarts the pass. |
+| B | Switch the ground pass between full body and boot detail. The timeline marks both heel strikes. |
+| ← / →, T | Pause and step by one source frame, or switch between 1× and 0.25× speed |
+| Q / E | Turn the subject in the normal view |
 | Mouse, W A S D, Shift | Look, walk, sprint |
 | R, H | Reset framing or toggle the overlay |
 | Escape, left click | Release or recapture the mouse. Escape again exits. |
@@ -32,9 +35,10 @@ python tools/validate.py
 bash tools/verify.sh
 godot --headless --path src -s res://tests/mutant_lab/inspect.gd
 python tools/characters/mutant_motion/audit.py "$MUTANT_LAB_DIR" --actor austin-1
+python tools/characters/mutant_motion/stride.py "$MUTANT_LAB_DIR" --actor austin-1
 ```
 
-The last command uses NumPy and SciPy. Omit `--actor` to measure the full roster. Add `--rendered` to require a rendering device. The independent Python pass compares the Godot mesh and real animation transforms to the original glTF at each input key. The native stream dump exists only inside a temporary directory. See [source findings](source-audit.md) for results and limitations.
+The last two commands use NumPy and SciPy. Omit `--actor` to measure the full roster. Add `--rendered` to require a rendering device. The independent Python pass compares the Godot mesh and real animation transforms to the original glTF at each input key. The second measurement drives the actual body through a full cycle, checks both heel strikes and stops the subject against the player. Native stream dumps exist only inside a temporary directory. See [source findings](source-audit.md) for results and limitations.
 
 To capture actual paused Watch and March frames, choose a **fresh external directory** on a machine with a graphical display. On a software Vulkan host, prefix the Godot command with `xvfb-run -a`.
 
@@ -42,6 +46,16 @@ To capture actual paused Watch and March frames, choose a **fresh external direc
 frames="$(mktemp -d)"
 godot --path src --resolution 1280x720 --fixed-fps 30 --audio-driver Dummy \
   -s res://tests/mutant_lab/inspect.gd -- "$frames" austin-1 austin-2
+```
+
+For motion review, place `--walk` **after** the output folder. For a closer angle use `--boots` in place of `--walk`, then use `austin-1-boots-%04d.png` as the input pattern. Each take records 144 consecutive native frames from the tracking camera. The fixed rate controls simulation time for capture. Use a separate real-time run for performance measurements.
+
+```sh
+walk="$(mktemp -d)"
+godot --path src --resolution 960x540 --fixed-fps 30 --audio-driver Dummy \
+  -s res://tests/mutant_lab/inspect.gd -- "$walk" --walk austin-1
+ffmpeg -framerate 30 -i "$walk/austin-1-%04d.png" -an -c:v libx264 \
+  -crf 16 -pix_fmt yuv420p -movflags +faststart "$walk/austin-1-ground.mp4"
 ```
 
 Keep private assets, intermediate streams, captures, caches and derivative packages out of Git. Retain the supplied component notices with all local stages. The source manifest records file identities and public provenance, without private Drive links or temporary download addresses.

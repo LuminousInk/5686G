@@ -1,5 +1,6 @@
 """One native integration witness, checking each selected owner rig at every source key."""
 import argparse
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 import os
@@ -74,25 +75,34 @@ def compare_frames(stream, model, native, name):
             "floor_mm": [round(1000 * f, 3) for f in (min(floor), max(floor))]}
 
 
-def audit(folder, keys, godot, rendered):
+@contextmanager
+def capture(folder, keys, godot, rendered, script):
     verify(folder)
     with TemporaryDirectory(prefix="mutant-check-") as tmp:
         command = [godot, "--path", "src", "--audio-driver", "Dummy"]
-        if not rendered:
+        if rendered:
+            command += ["--resolution", "960x540"]
+        else:
             command.append("--headless")
-        command += ["-s", "res://tests/mutant_lab/source_witness.gd", "--", tmp, *keys]
+        command += ["--fixed-fps", "60", "-s", f"res://tests/mutant_lab/{script}.gd", "--", tmp, *keys]
         run = subprocess.run(command, cwd=ROOT, env=dict(os.environ, MUTANT_LAB_DIR=str(folder)),
-                             text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)
+                             text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             timeout=180 * len(keys) if rendered else 180)
         print(run.stdout, end="", flush=True)
         run.check_returncode()
         require("ERROR:" not in run.stdout and "Parse Error" not in run.stdout, "Native errors")
         require("Godot Engine v4.6." in run.stdout, "Expected Godot 4.6")
         if rendered:
             require("Using Device" in run.stdout, "No rendering device")
+        yield Path(tmp)
+
+
+def audit(folder, keys, godot, rendered):
+    with capture(folder, keys, godot, rendered, "source_witness") as tmp:
         results = {}
         for key in keys:
             model = Uniform(folder / f"{key}.gltf")
-            with (Path(tmp) / f"{key}.native").open("rb") as stream:
+            with (tmp / f"{key}.native").open("rb") as stream:
                 mesh = native_mesh(stream, model)
                 results[key] = {name: compare_frames(stream, model, mesh, name)
                                 for name in ["Watch", "March"]}
@@ -101,18 +111,22 @@ def audit(folder, keys, godot, rendered):
     return results
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+def options(description):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--actor", choices=list(ROSTER["actors"]), action="append")
     parser.add_argument("--godot", default="godot")
     parser.add_argument("--rendered", action="store_true", help="Require a graphical rendering device")
     args = parser.parse_args()
-    actors = list(dict.fromkeys(args.actor or ROSTER["actors"]))
+    return args, list(dict.fromkeys(args.actor or ROSTER["actors"]))
+
+
+if __name__ == "__main__":
+    args, actors = options(__doc__)
     try:
         result = audit(external(args.folder), actors, args.godot, args.rendered)
     except (ValueError, OSError, subprocess.SubprocessError) as failure:
-        parser.exit(1, f"Source witness failed. {failure}\n")
+        raise SystemExit(f"Source witness failed. {failure}") from failure
     total = sum(row["vertex_samples"] for clips in result.values() for row in clips.values())
     identities = {ROSTER["actors"][key]["geometry_sha256"] for key in actors}
     print(f"PASS original motion | {len(actors)} rigs, {len(identities)} geometry hashes, "
