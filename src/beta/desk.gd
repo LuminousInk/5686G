@@ -7,7 +7,7 @@ signal sound
 const STOPS = [
 	["yard_overview","Brazos Boneyard","TEMPLE","Hold the line","Loot the depot and fortify three approaches.","Press V to start a raid when you're ready."],
 	["capitol","New Austin","CAPITOL","Capitol steps","Follow the avenue to the star on the facade.","Use F for your headlamp in the shadows."],
-	["mission","Mission San José","SAN ANTONE","Sanctuary","Keep the stone well on your right.","Look for the amber lamp by the tonics stall."],
+	["mission","Mission San José","SAN ANTONE","Sanctuary","Keep the stone well on your right.","At the tonics stall, face the amber lamp and press E."],
 	["walk","River Walk","SAN ANTONE","Below the streets","Take the lower path beside the water.","Look up for the footbridges across the channel."],
 	["stockyards","Fort Worth","STOCKYARDS","Cattle country","Head north beneath the Stock Yards sign.","The truck is parked along the approach."],
 	["dealey","Dallas","DEALEY","Ground zero","Look up through the storm for Reunion Tower.","Explore the blast zone on foot."]
@@ -93,7 +93,7 @@ func _draw():
 	label(472,499,"0%d    /    %s" % [selected+1,stop[2]],17,GOLD)
 	label(470,555,stop[3],46)
 	label(473,592,stop[4],21,MILK,NORMAL)
-	label(473,620,stop[5] if selected==0 else "Look for the amber courier lamp. Press E to read.",21,MILK,NORMAL)
+	label(473,620,stop[5] if selected==0 or stop[0]=="mission" else "Look for the amber courier lamp. Press E to read.",21,MILK,NORMAL)
 	draw_rect(Rect2(0,660,1280,60),Color("091013"))
 	label(45,697,"ENTER   Travel        W / S   Browse        F11   Fullscreen        F4   Sound "+("off" if muted else "on"),17)
 	label(849,697,"ON FOOT     /     F5   Save      F9   Load",17,GOLD)
