@@ -36,13 +36,26 @@ static func stage(game, north: float) -> void:
 	await ticks(game,30)
 
 
-# Keep to the road.
+# Keep to the road the way a driver would: ease off for bends, back out of a bank.
 static func follow(game, pedal: float) -> void:
 	var car = game.car
 	var world = game.corridor
-	var ahead: Vector3 = world.position+world.roads[0].at_north(world.position.z-car.position.z+maxf(14,car.pace()*.9))
-	var to: Vector3 = car.to_local(ahead)
-	car.drive(Vector2(clampf(atan2(to.x,to.z)*2.2,-1,1),pedal))
+	var north: float = world.position.z-car.position.z
+	var pace: float = car.pace()
+	var to: Vector3 = car.to_local(world.position+world.roads[0].at_north(north+maxf(14,pace*.9)))
+	var far: Vector3 = car.to_local(world.position+world.roads[0].at_north(north+maxf(30,pace*2.2)))
+	var bend := absf(atan2(far.x,far.z))
+	if pace>lerpf(45,14,clampf(bend/.7,0,1)):
+		pedal = -.7
+	var wedged: int = car.get_meta("wedged",0)
+	wedged = wedged-1 if wedged<0 else wedged+1 if absf(pace)<1.5 and pedal>0 else 0
+	if wedged>45:
+		wedged = -1
+	elif wedged<-60:
+		wedged = 0
+	car.set_meta("wedged",wedged)
+	var steer := clampf(atan2(to.x,to.z)*2.2,-1,1)
+	car.drive(Vector2(-steer if wedged<0 else steer,-1.0 if wedged<0 else pedal))
 
 
 static func run(game, check: Callable) -> void:
@@ -190,13 +203,14 @@ static func minute(game, check: Callable) -> void:
 			longest[foe] = maxi(longest.get(foe,0),idle[foe])
 			modes[foe.mind.mode] = true
 	good = good and car.position.is_finite() and car.linear_velocity.is_finite() and car.pace()>10
+	var worst: int = longest.values().max()
 	var close := 0
 	for foe: RoadCar in fight.cars:
 		close += int(foe.position.distance_to(car.position)<90)
 		# Scraping the scenery may kill one. It must never hold one.
 		good = good and longest[foe]<240
 	var left := fight.cars.size()
-	check.call(good and left>=2 and close>=left-1 and modes.has("flank") and modes.has("ram") and modes.has("break"),"a minute of pursuit on I-35: %d of 4 still at it, %d close, none stuck" % [left,close])
+	check.call(good and left>=2 and close>=left-1 and modes.has("flank") and modes.has("ram") and modes.has("break"),"a minute of pursuit on I-35: %d of 4 still at it, %d close, longest halt %.1f s, truck at %.0f m/s" % [left,close,worst/60.0,car.pace()])
 	car.boost.held = false
 	fight.end()
 	await ticks(game,3)

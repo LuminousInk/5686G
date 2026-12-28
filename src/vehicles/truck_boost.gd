@@ -22,17 +22,21 @@ var voice := AudioStreamPlayer3D.new()
 
 func _init(vehicle) -> void:
 	car = vehicle
-	var tail: Node3D = car.body.marks.Exhaust
-	for row in [[.55,Color("ffd9a0"),4.0,.05],[.8,Color("ff8a2c"),3.0,.35],[.6,Color("ff5a14"),2.2,.8],[.4,Color("ff3a08"),1.6,1.2]]:
-		var flame := ShotFx.sprite(row[0],row[1],row[2])
-		flame.position.z = -row[3]
-		flame.hide()
-		tail.add_child(flame)
-		flames.append(flame)
+	# The model's own exhaust is a stack by the cab. Boost burns out of the back, where the chase camera looks.
+	var tail := Node3D.new()
+	tail.position = Vector3(0,.62,-2.95)
+	car.add_child(tail)
+	for side in [-.6,.6]:
+		for row in [[.7,Color("ffd9a0"),4.0,0],[1.05,Color("ffa040"),3.0,.22],[.95,Color("ff8a2c"),2.6,.48],[.8,Color("ff6a1c"),2.2,.76],[.6,Color("ff4a10"),1.8,1.04]]:
+			var flame := ShotFx.sprite(row[0],row[1],row[2])
+			flame.position = Vector3(side,0,-row[3])
+			flame.hide()
+			tail.add_child(flame)
+			flames.append(flame)
 	light.light_color = Color("ff8a3c")
 	light.omni_range = 6
 	light.light_energy = 0
-	light.position.z = -.6
+	light.position.z = -1.4
 	tail.add_child(light)
 	soot = VfxParts.puff(tail,8 if Picture.simple() else 16,.7,.3,1.5)
 	soot.color = Color(.16,.14,.12,.5)
@@ -85,6 +89,6 @@ func tick(delta: float) -> void:
 func draw() -> void:
 	for i in flames.size():
 		flames[i].visible = on
-		flames[i].scale = Vector3.ONE*randf_range(.7,1.3)
-	light.light_energy = randf_range(2.5,4) if on else 0.0
+		flames[i].scale = Vector3.ONE*randf_range(.85,1.25)
+	light.light_energy = randf_range(1.0,1.7) if on else 0.0
 	soot.emitting = on
