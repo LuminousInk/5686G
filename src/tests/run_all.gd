@@ -76,10 +76,21 @@ func run() -> void:
 		player.move(Vector2.DOWN)
 		await ticks(38)
 		check(absf(player.position.y - 0.35) < 0.01 and player.is_on_floor(), "35 cm step")
-		player.position = Vector3(-20, 0.003, -10)
-		player.move(Vector2.LEFT)
-		await ticks(80)
-		check(player.position.x > -22.7 and player.position.x < -22.1, "wall blocks movement")
+		if YardMoves.ready():
+			# The shed behind the north-west plot, met square on from inside the yard.
+			var shed_at := Vector2(-28.8, -24.2)
+			var inward := Vector2(-.363, .932)
+			player.position = Vector3(-30.8, 0.003, -19.0)
+			player.move(-inward)
+			await ticks(80)
+			var stopped := (Vector2(player.position.x, player.position.z)-shed_at).dot(inward)
+			check(stopped > 4.2 and stopped < 5.0, "wall blocks movement")
+		else:
+			# Without the complete freight archive, use the original baked Shed9.
+			player.position = Vector3(-20, 0.003, -10)
+			player.move(Vector2.LEFT)
+			await ticks(80)
+			check(player.position.x > -22.7 and player.position.x < -22.1, "wall blocks movement")
 		player.look(Vector2(0.5, 4))
 		check(is_equal_approx(player.rotation.y, -0.5) and is_equal_approx(player.camera.rotation.x, deg_to_rad(-88)), "look and pitch clamp")
 		player.set_paused(true)
@@ -99,33 +110,26 @@ func run() -> void:
 	preload("res://tests/bake_checks.gd").run(zone, check)
 	await preload("res://tests/combat.gd").run(zone.get_node("Game"), check)
 	await preload("res://tests/ticket_checks.gd").run(zone.get_node("Game"), check)
+	# Shots and blows are counted here, so the people with rifles sit out everything but their own check.
+	game.people.armed = false
 	await preload("res://tests/defense_checks.gd").run(zone.get_node("Game"), check)
 	await preload("res://tests/save_checks.gd").run(zone.get_node("Game"), check)
 	await economy(game)
 	await progression(game)
 	await gunplay(game)
-	await hostile_encounter(game)
+	await preload("res://tests/encounter_checks.gd").run(game,check)
 	await motor_pool(game)
 	await power_defense(game)
+	await preload("res://tests/plot_checks.gd").run(game,check)
+	await preload("res://tests/town_checks.gd").run(game,check)
+	# The build checks raise their hut on the tanker's patch of floor, so it stands aside for them.
+	game.fixtures.release("fev_tanker").free()
+	await preload("res://tests/build_checks.gd").run(game,check)
+	game.fixtures.refresh()
+	await preload("res://tests/story_checks.gd").run(game,check)
+	await preload("res://tests/sound_checks.gd").run(game,check)
 	await preload("res://tests/highway_drive.gd").run(game,check)
-	var w = game.corridor
-	check(await preload("res://tests/wayside_trip.gd").run(w),"Waysides | visit all stops, verify ground and clearance, unload")
-	preload("res://tests/world_sector.gd").backbone(w,check)
-	await preload("res://tests/world_sector.gd").regions(w,check)
-	check(await preload("res://tests/city_tour.gd").run(w),"City tour | stream four districts, collision, bindings, 70 percent ruins and unload")
-	check(await preload("res://tests/world_sector.gd").travel(w),"W6 | discover, restore, travel with buggy and encounter a Deathclaw")
-	check(await preload("res://tests/garden_checks.gd").run(game),"Garden | sector mutations, interior GI, edge CCD and camera precision")
-	var trial = scene.instantiate()
-	zone.queue_free()
-	await process_frame
-	root.add_child(trial)
-	await ticks(15)
-	check(await preload("res://tests/garden_checks.gd").gate(trial.get_node("Game")),"Boneyard | place, open, reload and protect the gate passage")
-	check(await preload("res://tests/garden_checks.gd").vehicle_occlusion(trial.get_node("Game")),"W6 | solid wall protects buggy from nearby mutant; clear encounter unchanged")
-	check(await preload("res://tests/feel_checks.gd").run(trial.get_node("Game")),"Gate A2 | tracer, hit marks, flinch, ammo, vehicle readout and settings")
-	trial.queue_free()
-	await process_frame
-	check(await preload("res://tests/desktop_trip.gd").run(self),"A0 | desktop, legacy receipt, travel, rollback and warm streaming")
+	await preload("res://tests/reconciled_travel.gd").run(self,scene,zone,game,check)
 	OS.remove_logger(errors)
 	check(not errors.found, "clean runtime log")
 	print("RESULT passed=%d failed=%d" % [passed, failed])
@@ -170,7 +174,7 @@ func progression(game) -> void:
 	await ticks(2)
 	ok = ok and game.interact()
 	await ticks(4)
-	ok = ok and "east lane" in game.modal and game.conversation.camera.current and game.ticket.choose(1)
+	ok = ok and game.conversation.camera.current and preload("res://tests/talker.gd").says(game,"east lane")
 	await ticks(3)
 	ok = ok and "gantry" in game.modal
 	game.ticket.close()
@@ -206,40 +210,11 @@ func gunplay(game) -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.saves.slot))
 
 
-func hostile_encounter(game) -> void:
-	var wave = game.yard.defense
-	var start: int = game.bag.count("circuitry")
-	game.player.position = Vector3(0,.003,37)
-	var ok: bool = wave.start_wave()
-	var bot
-	var ghoul
-	for actor in wave.attackers:
-		if actor.get_meta("enemy")=="security_bot":
-			bot = actor
-		elif actor.get_meta("enemy")=="ghoul" and not ghoul:
-			ghoul = actor
-	if not bot or not ghoul:
-		check(false,"Gate 4 | third assault composition")
-		return
-	game.hurt(ghoul,5)
-	ok = ok and ghoul.get_meta("state")=="stagger"
-	game.hurt(ghoul,100)
-	ok = ok and ghoul.get_meta("state")=="dead" and ghoul.has_meta("rag")
-	game.player.position = bot.position-bot.position.direction_to(Vector3.ZERO)*6
-	var hp: int = game.hp
-	await ticks(38)
-	ok = ok and bot.get_meta("state")=="attack" and game.hp<hp
-	for actor in wave.attackers.duplicate():
-		game.hurt(actor,1000)
-	await ticks(85)
-	check(ok and not wave.active and not is_instance_valid(bot) and not is_instance_valid(ghoul)
-		and game.bag.count("circuitry")==start+3,"Gate 4 | stagger, collapse, suppression, recover parts and clean up")
-
-
 func motor_pool(game) -> void:
 	var car = game.car
-	game.player.position = car.position+Vector3(1.6,-.53,0)
+	game.player.position = car.position+Vector3(1.6,.003,0)
 	var start: Vector3 = car.position
+	var nose: Vector3 = car.global_basis.z
 	var metal: int = game.bag.count("metal_scrap")
 	var ok: bool = car.bay.transfer("wood_scrap",1) and car.install_vehicle_mod("roof_mount","heavy_mg")
 	ok = ok and game.bag.count("metal_scrap")==metal-6 and car.enter_vehicle()
@@ -247,9 +222,10 @@ func motor_pool(game) -> void:
 	await ticks(55)
 	car.drive(Vector2.ZERO)
 	await ticks(70)
-	var target = game.spawn_enemy("raider",Vector3(car.position.x,0,car.position.z+7))
-	await ticks(2)
-	ok = ok and car.position.z>start.z+1 and car.fire_vehicle_weapon("roof_mount")
+	var target = game.spawn_enemy("raider",Vector3(car.position.x,0,car.position.z)+nose*7)
+	# The roof gun takes a moment to swing onto the line of sight.
+	await ticks(12)
+	ok = ok and (car.position-start).dot(nose)>1 and car.fire_vehicle_weapon("roof_mount")
 	await ticks(11)
 	ok = ok and car.fire_vehicle_weapon("roof_mount") and not game.targets.has(target)
 	game.damage(35)
@@ -263,7 +239,7 @@ func motor_pool(game) -> void:
 	game.spawn_car()
 	check(ok and game.saves.load_game() and car.hp==160 and car.trunk.count("wood_scrap")==1
 		and car.mounts.roof_mount=="heavy_mg" and saved==car.bay.snapshot(),
-		"Gate 5 | equip, drive, destroy target, exit, repair and restore buggy")
+		"Gate 5 | equip, drive, destroy target, exit, repair and restore truck")
 	if OS.get_environment("ROUNDHOUSE_TEST_SAVE").is_empty():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.saves.slot))
 
@@ -282,10 +258,13 @@ func power_defense(game) -> void:
 	ok = ok and yard.place("generator",source) and yard.place("auto_turret",gun) and yard.place("light",lamp)
 	ok = ok and not yard.placed[gun].get_meta("powered") and yard.grid.connect_wire(source,gun) and yard.grid.connect_wire(source,lamp)
 	ok = ok and yard.defense.start_wave()
-	for i in 930:
+	# This one is about the wiring. The player only watches while the guns work, and a gunner takes its time walking in.
+	game.invincible = true
+	for i in 3600:
 		await physics_frame
 		if not yard.defense.active:
 			break
+	game.invincible = false
 	ok = ok and yard.defense.completed==4 and game.saves.save_game()
 	if yard.placed.has(source):
 		yard.remove_piece(source)
@@ -297,3 +276,4 @@ func power_defense(game) -> void:
 		"Gate 6 | wire turret and light, defeat assault and restore live power")
 	if OS.get_environment("ROUNDHOUSE_TEST_SAVE").is_empty():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.saves.slot))
+

@@ -1,0 +1,500 @@
+{
+ "schema": "rh_pages_v1",
+ "opening": [
+  {
+   "text": "The refugee and salvage convoy on the I-35 run toward Temple had three trucks, fifteen people and one map.\n\nThe map said the Brazos Boneyard was safe. It was a hundred and seventy-seven years old, and nobody had thought to ask it again."
+  },
+  {
+   "text": "They hit you three miles short, at five in the afternoon.\n\nTrucks hung with chain came down off the overpass and put the first rig through the rail without slowing down. Then you saw who was driving. Green, and the size of doors, and wearing the plate off other people's cars.\n\nThe Ironhide Horde."
+  },
+  {
+   "text": "Then the haboob came in, brown and solid, and you drove into it, because it was the only thing out there that wasn't them.\n\nFour of you made the welded Brazos Boneyard gate. Eleven people did not. You could hear them for a while.\n\nThen somebody inside the yard shut the gate."
+  },
+  {
+   "head": "Act One",
+   "text": "Dead Man's Throttle — What's in the Tank"
+  }
+ ],
+ "speaker": {
+  "siren": [
+   {
+    "who": "Deacon",
+    "say": "Gate! Three of the dead ones, right behind the convoy!"
+   },
+   {
+    "who": "Ticket",
+    "say": "You, by the turntable! You've got a rifle, so it's your job!"
+   }
+  ],
+  "raid_prologue_after": [
+   {
+    "who": "Deacon",
+    "say": "Clear! That's all of them. See Ticket, the trader in the shed. Randy's our foreman, but he's still down."
+   }
+  ],
+  "raid_640": [
+   {
+    "who": "Ticket",
+    "say": "6:40. Right on the gate change. Look at that."
+   },
+   {
+    "who": "Deacon",
+    "say": "Raiders! Somebody's paid these ones!"
+   }
+  ],
+  "raid_640_after": [
+   {
+    "who": "Deacon",
+    "say": "One of them's got paper on him. Waybill, with a hole in it. The Dealer reads that sort of thing."
+   }
+  ],
+  "raid_915": [
+   {
+    "who": "The Tallyman",
+    "say": "Good evening, folks. 9:15, and nobody on your gate. Please stand clear."
+   },
+   {
+    "who": "The Tallyman",
+    "say": "Overlord Hephaestus would like the tanker in your shed. Nobody has to be counted who doesn't want to be."
+   }
+  ],
+  "raid_915_after": [
+   {
+    "who": "The Tallyman",
+    "say": "Well. I'll put those down as losses. Good night, Ticket."
+   },
+   {
+    "who": "Hephaestus",
+    "say": "I am Hephaestus. I have melted better walls than yours for nails. Keep the tanker warm for me."
+   },
+   {
+    "who": "Deacon",
+    "say": "...What tanker? And how does it know Ticket's name?"
+   }
+  ],
+  "raid_410": [
+   {
+    "who": "The Tallyman",
+    "say": "4:10, folks. The hauler's here. Please stand clear of the tanker.",
+    "unless": [
+     "plan_talking"
+    ]
+   },
+   {
+    "who": "Hephaestus",
+    "say": "Bring me the tank whole. The rest you may break.",
+    "unless": [
+     "plan_talking"
+    ]
+   },
+   {
+    "who": "Ticket",
+    "say": "Here come the rest of them! Nobody's holding their leash now!",
+    "if": [
+     "plan_talking"
+    ]
+   },
+   {
+    "who": "Vance",
+    "say": "I'm by the turntable! If you go down, go down near me!",
+    "if": [
+     "vance_stands"
+    ]
+   }
+  ],
+  "raid_410_after": [
+   {
+    "who": "Deacon",
+    "say": "They're running! They're actually running!",
+    "unless": [
+     "plan_talking"
+    ]
+   },
+   {
+    "who": "Deacon",
+    "say": "That's... that's it. That's all of them.",
+    "if": [
+     "plan_talking"
+    ]
+   }
+  ],
+  "parley": [
+   {
+    "who": "Ticket",
+    "say": "Hold fire! Hold FIRE! Nobody shoots!"
+   },
+   {
+    "who": "The Tallyman",
+    "say": "Is there somebody I can speak to?"
+   }
+  ],
+  "raid_after_after": [
+   {
+    "who": "Deacon",
+    "say": "Clear. That one had no idea what time it was."
+   }
+  ],
+  "at_road": [
+   {
+    "who": "Pilar",
+    "say": "Truck's by the east gate, fuelled. Bring it back, would you?"
+   }
+  ],
+  "at_last_call": [
+   {
+    "who": "Hephaestus",
+    "say": "The road is open. At 4:10 my hauler comes for the tank. Stand aside and I will forget your names."
+   }
+  ],
+  "at_scout": [],
+  "road_near": [
+   {
+    "who": "Jo",
+    "say": "Dust ahead! That's not weather!"
+   }
+  ],
+  "camp_near": [
+   {
+    "who": "The Tallyman",
+    "say": "Milepost 9, you have a visitor. Please be courteous."
+   }
+  ],
+  "camp_done": [
+   {
+    "who": "Ruth",
+    "say": "Is it finished? Is somebody... is the door just open?"
+   }
+  ],
+  "camp_home": [
+   {
+    "who": "Dale",
+    "say": "We'll walk. No, really. We've been in a truck before."
+   }
+  ]
+ },
+ "raids": {
+  "raid_prologue": {
+   "title": "Something at the front gate",
+   "groups": [
+    {
+     "enemy_id": "ghoul",
+     "count": 3
+    }
+   ],
+   "lanes": [
+    "Front gate"
+   ]
+  },
+  "raid_640": {
+   "title": "The 6:40",
+   "groups": [
+    {
+     "enemy_id": "raider",
+     "count": 5
+    }
+   ],
+   "lanes": []
+  },
+  "raid_915": {
+   "title": "The 9:15",
+   "groups": [
+    {
+     "enemy_id": "skitter",
+     "count": 5
+    },
+    {
+     "enemy_id": "stalker",
+     "count": 2
+    },
+    {
+     "enemy_id": "marauder",
+     "count": 1
+    },
+    {
+     "enemy_id": "gandy",
+     "count": 1
+    }
+   ],
+   "lanes": [],
+   "turns": [
+    {
+     "if": [
+      "teel_double"
+     ],
+     "groups": [
+      {
+       "enemy_id": "skitter",
+       "count": 4
+      },
+      {
+       "enemy_id": "gandy",
+       "count": 1
+      }
+     ],
+     "lanes": [
+      "Front gate"
+     ]
+    }
+   ]
+  },
+  "raid_410": {
+   "title": "The 4:10",
+   "groups": [
+    {
+     "enemy_id": "skitter",
+     "count": 4
+    },
+    {
+     "enemy_id": "marauder",
+     "count": 2
+    },
+    {
+     "enemy_id": "heavy",
+     "count": 1
+    },
+    {
+     "enemy_id": "gandy",
+     "count": 2
+    },
+    {
+     "enemy_id": "dragoon",
+     "count": 1
+    },
+    {
+     "enemy_id": "conductor",
+     "count": 1
+    }
+   ],
+   "lanes": [],
+   "turns": [
+    {
+     "if": [
+      "plan_talking",
+      "parley_rough"
+     ],
+     "groups": [
+      {
+       "enemy_id": "skitter",
+       "count": 5
+      },
+      {
+       "enemy_id": "marauder",
+       "count": 2
+      },
+      {
+       "enemy_id": "stalker",
+       "count": 2
+      },
+      {
+       "enemy_id": "gandy",
+       "count": 1
+      },
+      {
+       "enemy_id": "tyrant",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "if": [
+      "plan_talking"
+     ],
+     "groups": [
+      {
+       "enemy_id": "skitter",
+       "count": 4
+      },
+      {
+       "enemy_id": "marauder",
+       "count": 1
+      },
+      {
+       "enemy_id": "gandy",
+       "count": 1
+      },
+      {
+       "enemy_id": "tyrant",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "if": [],
+     "groups": [
+      {
+       "enemy_id": "skitter",
+       "count": 5
+      },
+      {
+       "enemy_id": "marauder",
+       "count": 2
+      },
+      {
+       "enemy_id": "gandy",
+       "count": 2
+      },
+      {
+       "enemy_id": "dragoon",
+       "count": 1
+      }
+     ],
+     "at": [
+      "act1_timetable",
+      "send"
+     ]
+    }
+   ]
+  },
+  "raid_after": {
+   "title": "Stragglers",
+   "groups": [
+    {
+     "enemy_id": "skitter",
+     "count": 3
+    },
+    {
+     "enemy_id": "raider",
+     "count": 2
+    },
+    {
+     "enemy_id": "marauder",
+     "count": 1
+    }
+   ],
+   "lanes": []
+  }
+ },
+ "ending": [
+  {
+   "if": [
+    "ending_held"
+   ],
+   "head": "4:10",
+   "text": "The Tallyman went down in the front corridor with his watch in his hand.\n\nSomebody had taken the hands off it. He had scratched six o’clock into the glass himself. That was when his shift ended."
+  },
+  {
+   "if": [
+    "ending_sent"
+   ],
+   "head": "4:10",
+   "text": "Number Six stayed in the engine bay. The yard could not afford to lose its stationary reactor.\n\nAfter the fight, the tanker was taken away sealed. Its destination stayed off the watch lists.\n\nThe Horde had come for one shipment. It left without it."
+  },
+  {
+   "if": [
+    "ending_sent",
+    "gang_warned"
+   ],
+   "text": "There was a camp at the forty-mile post. Somebody warned the people there to keep clear of the road before the tanker transfer.\n\nThose who escaped are still walking in. Deacon has stopped asking who is at the gate."
+  },
+  {
+   "if": [
+    "ending_sent",
+    "gang_not_warned"
+   ],
+   "text": "There was a camp at the forty-mile post. Ruth had said so.\n\nThe Horde was still on the road. Nobody has brought back word of everyone there. She keeps starting to count, and stopping."
+  },
+  {
+   "if": [
+    "ending_sent",
+    "knows_wendell"
+   ],
+   "text": "He was by the line when the tanker was taken away. He had spent nineteen years keeping its secret.\n\nThe watchman took his cap off."
+  },
+  {
+   "if": [
+    "ending_sent"
+   ],
+   "unless": [
+    "knows_wendell"
+   ],
+   "text": "Nobody has spoken on the loudspeakers since.\n\nTicket still looks up, every evening, at six."
+  },
+  {
+   "if": [
+    "ending_relieved"
+   ],
+   "head": "4:11",
+   "text": "Wendell Oakes signed the book, one minute late, and walked out of the front gate with his cap under his arm.\n\nNobody shot him. Nobody quite knew why not."
+  },
+  {
+   "if": [
+    "ending_held"
+   ],
+   "unless": [
+    "knows_wendell"
+   ],
+   "text": "Ticket sat with the body until it got light, and would not say why.\n\nYou never did find out his name."
+  },
+  {
+   "if": [
+    "ending_held",
+    "knows_wendell"
+   ],
+   "text": "Ticket went out with a blanket.\n\nThere is a new stone by the front gate. It says WENDELL OAKES, NIGHT WATCHMAN. Under that it says RELIEVED."
+  },
+  {
+   "if": [
+    "clinic_stocked"
+   ],
+   "head": "Afterwards",
+   "text": "Doc Vance had enough of everything. She lost nobody that night, and has been insufferable about it since."
+  },
+  {
+   "if": [
+    "case_sold"
+   ],
+   "head": "Afterwards",
+   "text": "Doc Vance ran out of sulfa at five. The case was in San Antone by Thursday.\n\nShe has not asked you about it. She has written two names on the wall by the cupboard."
+  },
+  {
+   "if": [
+    "brazos_report_public"
+   ],
+   "text": "Amos Teel was seen on the road south with a canteen and somebody else's hat.\n\nMabel keeps the chair."
+  },
+  {
+   "if": [
+    "brazos_report_rail"
+   ],
+   "text": "Nobody has seen Amos Teel.\n\nThe new clerk says the bus is running on time."
+  },
+  {
+   "if": [
+    "teel_double"
+   ],
+   "text": "The Horde went on receiving our watch lists for eleven days, and went on believing them.\n\nThey attacked a lake."
+  },
+  {
+   "if": [
+    "brazos_report_sealed"
+   ],
+   "text": "The Dealer still has a name in a drawer.\n\nAmos Teel still waits for the bus. These days there are two of them on the bench."
+  },
+  {
+   "if": [
+    "abernathy_partner"
+   ],
+   "text": "The Wildflower does a cold brisket plate now. The sign says IF IT’S HERE, IT’S COLD.\n\nMabel says that was her idea."
+  },
+  {
+   "if": [
+    "gang_freed"
+   ],
+   "text": "Eleven people walked back in through the gate.\n\nDeacon opened it before anyone knocked."
+  },
+  {
+   "unless": [
+    "ending_sent"
+   ],
+   "text": "The tanker is still in the shed. Ticket has put another tarp on it, as if that were the problem.\n\nIt stays sealed, and now everybody knows it's here."
+  },
+  {
+   "head": "Dallas",
+   "text": "North, in the foundry beneath the shattered Dallas towers, something enormous puts down a hammer.\n\nThe Crucible still burns. One shipment lost or withheld is not enough to break his Horde.\n\n\"Sixty days,\" says Overlord Hephaestus. \"Then I will go down there myself.\""
+  },
+  {
+   "head": "End of Act One",
+   "text": "Nobody in the foundry dares to answer him.\n\nThen somebody does, out of a grille in the wall, in a voice like cold silk.\n\n\"A very sensible timeframe,\" it says."
+  }
+ ]
+}

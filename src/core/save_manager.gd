@@ -67,7 +67,13 @@ static func decode(text: String) -> Dictionary:
 		return {}
 	if not state.has("sector_deltas"):
 		state.sector_deltas = {}
-	if not exact(state,["sector_deltas","wires","vehicle","armory","progress","junk","pose","rounds","ap","looted","history","flags","merchant","dummy_hp"]):
+	if not state.has("stock"):
+		state.stock = {}
+	if not state.has("plots"):
+		state.plots = []
+	if not state.has("story"):
+		state.story = null
+	if not exact(state,["sector_deltas","story","plots","wires","stock","vehicle","armory","progress","junk","pose","rounds","ap","looted","history","flags","merchant","dummy_hp"]):
 		return {}
 	if not state.pose is Array or state.pose.size()!=5:
 		return {}
@@ -88,25 +94,99 @@ static func decode(text: String) -> Dictionary:
 			return {}
 	if not state.history is Array or not state.flags is Dictionary or not doc.buildings is Array:
 		return {}
-	var seen := {}
-	for row in doc.buildings:
-		var keys := ["instance_id","building_id","grid_x","grid_y","rotation_quarters","hp"]
-		var gate: bool = row is Dictionary and row.get("building_id")=="boxcar_gate"
+	return doc if buildings(doc) and stores(state.stock) else {}
+
+
+static func number(value, minimum, maximum) -> bool:
+	return (value is float or value is int) and is_finite(value) and value>=minimum and value<=maximum
+
+
+# Canonical metre coordinates. Translate legacy minimum-grid cells to the
+# actual pre-merge center, including the old 2x2 well and 11x3 boxcar gate.
+static func buildings(doc: Dictionary) -> bool:
+	if doc.buildings.size()>1000:
+		return false
+	var places := {}
+	var old_keys := {}
+	var old_footprints := []
+	for i in doc.buildings.size():
+		var row = doc.buildings[i]
+		if not row is Dictionary or not row.get("building_id") is String:
+			return false
+		var gate: bool = row.building_id=="boxcar_gate"
+		var old := ["instance_id","building_id","grid_x","grid_y","rotation_quarters","hp"]
+		var modern := ["instance_id","building_id","x","y","z","turn","hp"]
 		if gate:
-			keys.append("opened")
+			old.append("opened")
+			modern.append("opened")
 			if not row.get("opened") is bool:
-				return {}
-		if not exact(row,keys):
-			return {}
-		if not integer(row.grid_x,0,63) or not integer(row.grid_y,0,63) or not integer(row.rotation_quarters,0,0):
-			return {}
-		if gate and (row.grid_x>53 or row.grid_y>61):
-			return {}
-		var key := "piece_%d_%d" % [row.grid_x,row.grid_y]
-		if not row.instance_id is String or row.instance_id!=key or seen.has(key) or not integer(row.hp,1,1000):
-			return {}
-		seen[key] = true
-	return doc
+				return false
+		if exact(row,old):
+			if row.building_id not in ["barricade","corrugated_wall","auto_turret","well","generator","light","boxcar_gate"]:
+				return false
+			if not integer(row.grid_x,0,63) or not integer(row.grid_y,0,63) or not integer(row.rotation_quarters,0,0):
+				return false
+			if gate and (row.grid_x>53 or row.grid_y>61):
+				return false
+			var key := "piece_%d_%d" % [row.grid_x,row.grid_y]
+			if row.instance_id!=key or old_keys.has(key):
+				return false
+			old_keys[key] = true
+			var offset := Vector2(5.,1.) if gate else (Vector2(.5,.5) if row.building_id=="well" else Vector2.ZERO)
+			var center := Vector2(row.grid_x-32+offset.x,row.grid_y-32+offset.y)
+			for footprint in old_footprints:
+				var reach: Vector2 = offset+footprint[1]
+				if absf(center.x-footprint[0].x)<=reach.x and absf(center.y-footprint[0].y)<=reach.y:
+					return false
+			old_footprints.append([center,offset])
+			var opened: bool = row.get("opened",false)
+			row = {"instance_id":"piece_%d" % i,"building_id":row.building_id,"x":row.grid_x-32+offset.x,"y":0,"z":row.grid_y-32+offset.y,"turn":0.0,"hp":row.hp}
+			if gate:
+				row.opened = opened
+			doc.buildings[i] = row
+		elif not exact(row,modern) or not row.instance_id is String or row.instance_id!="piece_%d" % i:
+			return false
+		if not integer(row.hp,1,1000) or not number(row.x,-40,40) or not number(row.y,-1,20) or not number(row.z,-40,40) or not number(row.turn,0,359.999):
+			return false
+		if gate and (row.turn!=0 or row.y!=0 or not integer(row.x,-27,26) or not integer(row.z,-31,30)):
+			return false
+		var place := Vector3(row.x,row.y,row.z)
+		if places.has(place):
+			return false
+		places[place] = i
+	return wires(doc.runtime,places,doc.buildings.size())
+
+
+static func wires(state: Dictionary, places: Dictionary, count: int) -> bool:
+	if not state.wires is Array or state.wires.size()>1000:
+		return false
+	var targets := {}
+	for i in state.wires.size():
+		var row = state.wires[i]
+		if not row is Array or row.size() not in [2,4]:
+			return false
+		for value in row:
+			if not integer(value,0 if row.size()==2 else -32,count-1 if row.size()==2 else 31):
+				return false
+		if row.size()==4:
+			row = [places.get(Vector3(row[0],0,row[1]),-1),places.get(Vector3(row[2],0,row[3]),-1)]
+		if -1 in row or row[0]==row[1] or targets.has(int(row[1])):
+			return false
+		targets[int(row[1])] = true
+		state.wires[i] = [int(row[0]),int(row[1])]
+	return true
+
+
+static func stores(stock) -> bool:
+	if not stock is Dictionary or stock.size()>64:
+		return false
+	for id in stock:
+		if not stock[id] is Array or stock[id].is_empty() or stock[id].size()>500:
+			return false
+		for hp in stock[id]:
+			if not integer(hp,1,1000):
+				return false
+	return true
 
 
 # Sparse mutations only. Yard rows and the single buggy keep their v1 wire
@@ -176,3 +256,4 @@ static func valid_deltas(data) -> bool:
 			elif not exact(row,["kind"]) or row.kind not in ["looted","killed","opened"]:
 				return false
 	return true
+

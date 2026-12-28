@@ -11,7 +11,7 @@ static func play(actor: CharacterBody3D, game, remaining: int, staggers: bool) -
 	if not look:
 		return
 	flash(actor,look,remaining<=0)
-	if remaining<=0 or Feel.live.flinch<=0:
+	if remaining<=0 or Feel.live.flinch<=0 or (staggers and not actor.has_meta("rag")):
 		return
 	# The model faces the other way inside its root, so a shove from the front leans it back.
 	var away: Vector3 = (game.player.global_position.direction_to(actor.global_position)*Vector3(1,0,1)).normalized()
@@ -40,7 +40,7 @@ static func flash(actor: CharacterBody3D, look: Node3D, down: bool) -> void:
 	var meshes := look.find_children("*","MeshInstance3D",true,false)
 	for mesh: MeshInstance3D in meshes:
 		mesh.material_overlay = paint
-	paint.albedo_color = Color(1,.42,.2,.62) if down else Color(1,.8,.55,.5)
+	paint.albedo_color = Color(1,.42,.2,.2) if down else Color(1,.75,.5,.13)
 	restart(actor,"flash",func(tween: Tween):
 		tween.tween_property(paint,"albedo_color:a",0.0,LIFE)
 		tween.tween_callback(func():

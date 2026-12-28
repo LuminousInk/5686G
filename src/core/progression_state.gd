@@ -8,6 +8,8 @@ var discovered := false
 var beacons := ["boneyard"]
 var salvaged := []
 var corridor_seed := 1836
+# Derived totals from built settlement plots; restored by Persistence, not stored twice.
+var extra := {}
 
 
 func setup(records: Array) -> void:
@@ -37,8 +39,8 @@ func pick(id: String) -> bool:
 func bonus(effect: String) -> int:
 	for id in perks:
 		if catalog[id].effect == effect:
-			return int(catalog[id].amount)
-	return 0
+			return int(catalog[id].amount)+int(extra.get(effect,0))
+	return int(extra.get(effect,0))
 
 
 func max_hp() -> int:
@@ -55,7 +57,9 @@ func restore(record) -> bool:
 		return false
 	record = record.duplicate()
 	record.merge({"beacons":["boneyard"],"salvaged":[],"corridor_seed":1836})
-	if not SaveManager.integer(record.corridor_seed,0,2147483647):
+	if not SaveManager.exact(record,["xp","level","perks","discovered","beacons","salvaged","corridor_seed"]):
+		return false
+	if not SaveManager.integer(record.xp,0,1000000) or not SaveManager.integer(record.corridor_seed,0,2147483647):
 		return false
 	for list in [record.beacons,record.salvaged]:
 		if not list is Array or list.size()>512:
@@ -63,16 +67,18 @@ func restore(record) -> bool:
 		for key in list:
 			if not key is String or list.count(key)>1:
 				return false
+	var candidate := ProgressionState.new()
+	candidate.catalog = catalog
+	candidate.xp = int(record.xp)
+	if not record.discovered is bool or record.level!=candidate.level() or not record.perks is Array:
+		return false
+	for id in record.perks:
+		if not id is String or not candidate.pick(id):
+			return false
+	xp = candidate.xp
+	perks = candidate.perks
+	discovered = record.discovered
 	beacons = record.beacons.duplicate()
 	salvaged = record.salvaged.duplicate()
 	corridor_seed = int(record.corridor_seed)
-	if not SaveManager.exact(record,["xp","level","perks","discovered","beacons","salvaged","corridor_seed"]) or not SaveManager.integer(record.xp,0,1000000):
-		return false
-	xp = int(record.xp)
-	if not record.discovered is bool or record.level!=level() or not record.perks is Array:
-		return false
-	discovered = record.discovered
-	for id in record.perks:
-		if not id is String or not pick(id):
-			return false
 	return true

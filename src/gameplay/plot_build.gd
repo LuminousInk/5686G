@@ -1,0 +1,231 @@
+class_name PlotBuild
+extends RefCounted
+
+# What stands on a plot. Finished art in res://archive/plots replaces these stand-in shapes file by file.
+const ART := "res://archive/plots/"
+const TONES := {"dark":"2f2a26","steel":"7d7a73","wood":"74573b","sand":"b7a27e","clay":"94523a","red":"8a3226","green":"4d6639","glass":"bcd6cf","water":"3f8f98","glow":"ffc46a"}
+const SKINS := {"wood":"","sand":"cast","clay":"brick","red":"brick","dark":"iron","steel":"iron","main":"cast","trim":"iron"}
+const FULL := Vector3(11,0,9)
+# Two bays of the train shed, under the roof.
+const SHED := Vector3(11,0,7.4)
+static var paints := {}
+static var flags := {}
+
+
+static func size_of(plot: Dictionary) -> Vector3:
+	if plot.size=="wall":
+		return Vector3(PlotWall.span(plot),0,2.4)
+	if plot.size=="power":
+		return Vector3(8,0,9)
+	if plot.size=="major":
+		return SHED
+	return FULL
+
+
+static func paint(tone: String, faction: Dictionary) -> StandardMaterial3D:
+	var key: String = tone+(faction.main if tone in ["main","trim"] else "")
+	if paints.has(key):
+		return paints[key]
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(faction[tone]) if tone in ["main","trim"] else Color(TONES[tone])
+	mat.roughness = .82
+	if SKINS.get(tone,""):
+		mat.normal_enabled = true
+		mat.normal_texture = load("res://rendering/materials/%s_normal.png" % SKINS[tone])
+		mat.uv1_triplanar = true
+		mat.uv1_world_triplanar = true
+		mat.uv1_scale = Vector3.ONE*.5
+	if tone=="glass":
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.albedo_color.a = .32
+		mat.roughness = .08
+	elif tone=="water":
+		mat.roughness = .06
+	elif tone=="glow":
+		mat.emission_enabled = true
+		mat.emission = mat.albedo_color
+		mat.emission_energy_multiplier = 2.2
+	paints[key] = mat
+	return mat
+
+
+static func flag(id: String, faction: Dictionary) -> Texture2D:
+	if not flags.has(id):
+		if ResourceLoader.exists(ART+"flags/%s.png" % id):
+			flags[id] = load(ART+"flags/%s.png" % id)
+		else:
+			var art := Image.new()
+			art.load_svg_from_string(faction.emblem,1.6)
+			art.generate_mipmaps()
+			flags[id] = ImageTexture.create_from_image(art)
+	return flags[id]
+
+
+static func form(kind: String, size: Vector3) -> Mesh:
+	match kind:
+		"cyl","hcyl","disc":
+			var tube := CylinderMesh.new()
+			tube.top_radius = .5
+			tube.bottom_radius = .5
+			tube.height = 1
+			tube.radial_segments = 20
+			tube.rings = 1
+			return tube
+		"cone","dish":
+			var cone := CylinderMesh.new()
+			cone.top_radius = .06
+			cone.bottom_radius = .5
+			cone.height = 1
+			cone.radial_segments = 20
+			cone.rings = 1
+			return cone
+		"ball":
+			var ball := SphereMesh.new()
+			ball.radius = .5
+			ball.height = 1
+			ball.radial_segments = 24
+			ball.rings = 12
+			return ball
+		"half":
+			var vault := CylinderMesh.new()
+			vault.top_radius = .5
+			vault.bottom_radius = .5
+			vault.height = 1
+			vault.radial_segments = 24
+			vault.rings = 1
+			return vault
+		"roof","tent":
+			return PrismMesh.new()
+	return BoxMesh.new()
+
+
+# One row: tier, kind, x, y of the underside, z, size, turn, tone. The front of a plot faces +Z.
+static func part(root: Node3D, row: Array, faction: Dictionary) -> Node3D:
+	var at := Vector3(row[2],row[3],row[4])
+	var size := Vector3(row[5],row[6],row[7])
+	if row[1]=="can":
+		var tone: String = row[9]
+		var can := Visuals.mount(root,{"mesh_path":YardSet.FREIGHT % ("container_"+tone)})
+		if can:
+			var along := size.x>=size.z
+			can.position = at
+			can.scale = Vector3((size.x if along else size.z)/6.06,size.y/2.59,(size.z if along else size.x)/2.44)
+			can.rotation_degrees.y = row[8]+(0.0 if along else 90.0)
+			return can
+		row = row.duplicate()
+		row[9] = "trim"
+	var node := MeshInstance3D.new()
+	node.mesh = form(row[1],size)
+	node.material_override = paint(row[9],faction)
+	node.position = at+Vector3.UP*size.y*.5
+	node.scale = size
+	node.rotation_degrees.y = row[8]
+	match row[1]:
+		# A slab's turn is its fall towards the front.
+		"slab": node.rotation_degrees = Vector3(row[8],0,0)
+		"roof","tent":
+			# The ridge runs along the longer side given.
+			if row[8]==0:
+				node.rotation_degrees.y = 90
+				node.scale = Vector3(size.z,size.y,size.x)
+			else:
+				node.rotation_degrees.y = 0
+		"half":
+			node.position.y = at.y
+			node.rotation_degrees = Vector3(0,0,90)
+			node.scale = Vector3(size.y*2,size.x,size.z)
+		"hcyl":
+			node.rotation_degrees = Vector3(0,0,90)
+			node.scale = Vector3(size.y,size.x,size.z)
+		"disc":
+			node.rotation_degrees = Vector3(90,0,0)
+			node.scale = Vector3(size.x,size.z,size.y)
+		"dish":
+			node.rotation_degrees = Vector3(-68,row[8],0)
+			node.scale = Vector3(size.x,size.y*.32,size.z)
+		"lattice":
+			node.mesh = lattice(size)
+			node.scale = Vector3.ONE
+	node.layers |= Visuals.BOUNCED
+	root.add_child(node)
+	return node
+
+
+static func lattice(size: Vector3) -> Mesh:
+	var tool := SurfaceTool.new()
+	var bar := BoxMesh.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var corners := [Vector3(-.5,0,-.5),Vector3(.5,0,-.5),Vector3(.5,0,.5),Vector3(-.5,0,.5)]
+	var steps := maxi(2,roundi(size.y/1.3))
+	for i in 4:
+		var a: Vector3 = corners[i]*Vector3(size.x,0,size.z)
+		var b: Vector3 = corners[(i+1)%4]*Vector3(size.x,0,size.z)
+		var top := Vector3.UP*size.y
+		strut(tool,bar,a,a+top,.12)
+		for k in steps:
+			var low := top*k/steps
+			var high := top*(k+1)/steps
+			strut(tool,bar,a+low,b+high,.06)
+			strut(tool,bar,a+high,b+high,.06)
+	var mesh := tool.commit()
+	var lift := SurfaceTool.new()
+	lift.append_from(mesh,0,Transform3D(Basis(),Vector3.DOWN*size.y*.5))
+	return lift.commit()
+
+
+static func strut(tool: SurfaceTool, bar: Mesh, from: Vector3, to: Vector3, wide: float) -> void:
+	var way := (to-from).normalized()
+	var side := way.cross(Vector3.RIGHT if absf(way.y)>.9 else Vector3.UP).normalized()
+	tool.append_from(bar,0,Transform3D(Basis(side*wide,way*from.distance_to(to),side.cross(way)*wide),(from+to)*.5))
+
+
+# Returns every visible part of the tier, lowest first, for the raising animation.
+static func raise(body: StaticBody3D, spec: Dictionary, faction: Dictionary, tier: int) -> Array:
+	var parts := []
+	var solid := false
+	var model := Visuals.mount(body,{"mesh_path":ART+"%s_%d.glb" % [spec.id,tier]})
+	if model:
+		parts.append(model)
+		for inner in model.find_children("*","StaticBody3D",true,false):
+			inner.set_meta("plot",body.get_meta("plot"))
+			solid = true
+	for row in spec.blockout:
+		if row[0]>tier:
+			continue
+		if not model:
+			parts.append(part(body,row,faction))
+			parts.back().set_meta("tier",row[0])
+		if not solid and row[1] not in ["glow","disc","dish","lattice"] and row[5]*row[7]*row[6]>.12 and row[3]<9:
+			var high: float = row[6]*(.5 if row[1] in ["roof","cone","tent"] else 1.0)
+			var shape := CollisionShape3D.new()
+			shape.shape = BoxShape3D.new()
+			shape.shape.size = Vector3(row[5],high,row[7])
+			shape.position = Vector3(row[2],row[3]+high*.5,row[4])
+			if row[1]=="slab":
+				shape.rotation_degrees.x = row[8]
+			elif row[1] not in ["roof","tent"]:
+				shape.rotation_degrees.y = row[8]
+			body.add_child(shape)
+	parts.sort_custom(func(a,b): return a.position.y<b.position.y)
+	return parts
+
+
+# A mast at the front corner; the cloth is drawn both ways round and hangs from its top edge.
+static func fly(root: Node3D, id: String, faction: Dictionary, size: Vector3, tier: int) -> void:
+	var tall := 4.6 if size.z==SHED.z else 4.2+tier*1.3 if size.x>6 else 3.0+tier*.3
+	var foot := Vector3(size.x*.5-.45,0,size.z*.5-.45)
+	part(root,[1,"cyl",foot.x,0,foot.z,.09,tall,.09,0,"steel"],faction)
+	var cloth := MeshInstance3D.new()
+	var sheet := PlaneMesh.new()
+	var wide := 2.0 if size.x>6 else 1.1
+	sheet.size = Vector2(wide,wide*2/3)
+	sheet.subdivide_width = 10
+	sheet.orientation = PlaneMesh.FACE_Z
+	cloth.mesh = sheet
+	var ink := ShaderMaterial.new()
+	ink.shader = preload("res://gameplay/plot_flag.gdshader")
+	ink.set_shader_parameter("art",flag(id,faction))
+	cloth.material_override = ink
+	cloth.layers |= Visuals.BOUNCED
+	cloth.position = foot+Vector3(-wide*.5-.05,tall-wide/3-.1,0)
+	root.add_child(cloth)

@@ -133,6 +133,10 @@ static func save() -> void:
 	if DisplayServer.get_name()=="headless":
 		return
 	var file := ConfigFile.new()
+	# Preserve Front's independent video/input sections in the shared config file.
+	if FileAccess.file_exists(FILE) and file.load(FILE)!=OK:
+		push_warning("Settings could not be read; preserving existing file")
+		return
 	for id in book:
 		file.set_value("options",id,book[id])
 	file.save(FILE)

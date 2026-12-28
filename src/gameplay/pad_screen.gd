@@ -1,7 +1,5 @@
 class_name PadScreen
 extends PadInk
-
-# One terminal-style renderer for the Field Pad, trade, workbench, vehicle bay and talk.
 const JOY := {JOY_BUTTON_DPAD_UP:KEY_UP,JOY_BUTTON_DPAD_DOWN:KEY_DOWN,JOY_BUTTON_DPAD_LEFT:KEY_LEFT,JOY_BUTTON_DPAD_RIGHT:KEY_RIGHT,
 	JOY_BUTTON_A:KEY_ENTER,JOY_BUTTON_B:KEY_ESCAPE,JOY_BUTTON_X:KEY_X,JOY_BUTTON_Y:KEY_H,JOY_BUTTON_LEFT_SHOULDER:KEY_Q,
 	JOY_BUTTON_RIGHT_SHOULDER:KEY_E,JOY_BUTTON_BACK:KEY_TAB,JOY_BUTTON_START:KEY_ESCAPE}
@@ -9,30 +7,33 @@ var game
 var kind := ""
 var cursor := 0
 var pane := 0
+var base := 0
 var hush := 0.0
 var said := ""
 var parting := 0.0
-
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-
-# Full pages replace the HUD; talk leaves it up.
 func covers() -> bool:
 	return kind not in ["","talk"]
 
 
 func current() -> String:
+	if game.shell and game.shell.opened():
+		return ""
+	if game.front and game.front.state:
+		return "front"
 	if game.corridor and game.corridor.atlas.visible:
 		return ""
 	if get_tree().paused:
-		return ""
+		return "" if get_node("/root/LimboConsole").is_open() else "pause"
 	if game.pad.tab>=0:
 		return "pad"
-	if game.car.bay.screen:
-		return game.car.bay.screen
+	for desk in [game.car.bay,game.plots.desk]:
+		if desk.screen:
+			return desk.screen
 	if game.armory.active:
 		return "bench"
 	if game.ticket.shopping and not game.conversation.active:
@@ -60,7 +61,7 @@ func _process(delta: float) -> void:
 	said = game.modal if kind=="talk" else (said if parting>0 else "")
 	if parting>0:
 		modulate.a = parting/.22
-	game.hud.art.visible = not covers()
+	game.hud.art.visible = not covers() and game.wrist.lift<.3 and not (game.shell and game.shell.opened())
 
 
 # Gamepad and mouse become the keys each screen already understands.
@@ -72,8 +73,10 @@ func translate(event: InputEvent) -> InputEvent:
 		if kind.is_empty() and code!=KEY_TAB and event.button_index!=JOY_BUTTON_START:
 			return event
 	elif event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and kind:
-		for spot in spots:
-			if spot.rect.has_point(event.position):
+		var worn: bool = kind=="pad" and game.wrist.up()
+		var point: Vector2 = game.wrist.touch(event.position) if worn else event.position
+		for spot in (game.wrist.page.spots if worn else spots):
+			if spot.rect.has_point(point):
 				code = press(spot)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		code = event.physical_keycode
@@ -100,11 +103,11 @@ func press(spot: Dictionary) -> int:
 	pane = spot.get("pane",pane)
 	if kind=="pad":
 		game.pad.cursor = spot.row
-	elif kind in ["mounts","trunk"]:
-		game.car.bay.cursor = spot.row
+	elif kind in ["mounts","trunk","plot"]:
+		(game.plots.desk if kind=="plot" else game.car.bay).cursor = spot.row
 	else:
 		cursor = spot.row
-	return KEY_ENTER if same else KEY_NONE
+	return KEY_ENTER if same or (Front.touch and kind=="talk") else KEY_NONE
 
 
 # Numbered screens gain a cursor; their number keys keep working.
@@ -122,13 +125,11 @@ func steer(code: int) -> int:
 
 
 func narrow() -> bool:
-	return size.x<=760
+	return base==0 and size.x<=760
 
 
 func at() -> int:
-	if kind=="pad":
-		return game.pad.cursor
-	return game.car.bay.cursor if kind in ["mounts","trunk"] else cursor
+	return {"pad":game.pad,"plot":game.plots.desk,"mounts":game.car.bay,"trunk":game.car.bay}.get(kind,self).cursor
 
 
 func choices() -> PackedStringArray:
@@ -141,18 +142,18 @@ func choices() -> PackedStringArray:
 
 func _draw() -> void:
 	spots.clear()
-	if (kind.is_empty() and parting<=0):
+	if (kind.is_empty() and parting<=0) or kind=="front" or (kind=="pad" and not base and game.wrist.up()):
 		return
 	var compact := narrow()
-	small = (14 if compact else (roundi(21*maxf(1,size.y/720)) if size.y>=700 else 17))
+	small = base if base else (14 if compact else (roundi((26 if Front.touch else 21)*maxf(1,size.y/720)) if size.y>=700 else 17))
 	if kind=="talk" or parting>0:
 		draw_talk()
 		return
-	draw_rect(Rect2(Vector2.ZERO,size),Color("141612e0"))
+	draw_rect(Rect2(Vector2.ZERO,size),Color("0f0a03f2"))
 	for y in range(0,int(size.y),4):
 		draw_rect(Rect2(0,y,size.x,1),Color("00000038"))
-	var wide := minf(1080*maxf(1,size.y/720),size.x-(28 if compact else 100))
-	var high := minf(620*maxf(1,size.y/720),size.y-(28 if compact else 80))
+	var wide := minf(1080*maxf(1,size.y/720),size.x-(28 if compact else (56 if base else 100)))
+	var high := minf(620*maxf(1,size.y/720),size.y-(28 if compact else (64 if base else 80)))
 	var inner := Rect2(((size-Vector2(wide,high))*.5).floor(),Vector2(wide,high))
 	var page := PadPages.build(game,kind,at())
 	var top := header(inner,page)
@@ -167,8 +168,8 @@ func _draw() -> void:
 		draw_rows(Rect2(body.position,Vector2(body.size.x-14,share)),page.rows,at())
 		draw_detail(Rect2(body.position+Vector2(0,share+16),body.size-Vector2(0,share+16)),page.detail)
 	else:
-		var split := .44
-		var gap := .08
+		var split := .5 if base else .44
+		var gap := .045 if base else .08
 		draw_rows(Rect2(body.position,Vector2(body.size.x*split,body.size.y)),page.rows,at())
 		draw_detail(Rect2(body.position+Vector2(body.size.x*(split+gap),0),Vector2(body.size.x*(1-split-gap),body.size.y)),page.detail)
 
@@ -235,15 +236,15 @@ func footer(box: Rect2, page: Dictionary) -> float:
 	var row := y-small-10-(6 if kind=="pad" else 0)
 	var x := box.end.x
 	for i in range(actions.size()-1,-1,-1):
-		var text := "%s) %s" % actions[i]
+		var text: String = actions[i][1] if Front.touch else "%s) %s" % actions[i]
 		var word := HudArt.font().get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,small).x
 		if x-word<box.position.x:
 			x = box.end.x
 			row -= small+8
 		x -= word
 		HudArt.write(self,Vector2(x,row),text,small)
-		spots.append({"rect":Rect2(x-4,row-small,word+8,small+8),"key":actions[i][0]})
-		x -= 24
+		spots.append({"rect":Rect2(x-4,row-small,word+8,small+8).grow(12 if Front.touch else 0),"key":actions[i][0]})
+		x -= 44 if Front.touch else 24
 	return row-small-12
 
 
@@ -276,13 +277,17 @@ func draw_talk() -> void:
 	var heights := []
 	for option in options:
 		heights.append(face.get_multiline_string_size(option,HORIZONTAL_ALIGNMENT_LEFT,wide-34,small).y+10)
-	var total: float = face.get_multiline_string_size(speech,HORIZONTAL_ALIGNMENT_CENTER,wide,small).y+small+34+heights.reduce(func(a,b): return a+b,0.0)
+	var total: float = (0.0 if options else small*1.4)+face.get_multiline_string_size(speech,HORIZONTAL_ALIGNMENT_CENTER,wide,small).y+small+34+heights.reduce(func(a,b): return a+b,0.0)
 	var y := maxf(8,size.y-total-(30*unit if between else (110.0 if not narrow() else 86.0)))
 	for i in 24:
-		draw_rect(Rect2(0,y-60+i*4,size.x,4),Color("141612",.72*i/24.0))
-	draw_rect(Rect2(0,y+36,size.x,size.y-y-36),Color("141612",.72))
-	HudArt.write(self,Vector2(x,y+small),words[0].replace(" ","").capitalize(),small,1,wide,HORIZONTAL_ALIGNMENT_CENTER)
+		draw_rect(Rect2(0,y-60+i*4,size.x,4),Color("0f0a03",.72*i/24.0))
+	draw_rect(Rect2(0,y+36,size.x,size.y-y-36),Color("0f0a03",.72))
+	HudArt.write(self,Vector2(x,y+small),StoryWords.title(words[0]),small,1,wide,HORIZONTAL_ALIGNMENT_CENTER)
 	y = paragraph(Vector2(x,y+small+8),speech,wide,1,size.y,HORIZONTAL_ALIGNMENT_CENTER)+16
+	if options.is_empty() and parting<=0:
+		# Nothing to answer. A tap anywhere goes on.
+		spots.append({"rect":Rect2(Vector2.ZERO,size),"row":cursor})
+		HudArt.write(self,Vector2(x,y+small),"Tap" if Front.touch else "E",roundi(small*.8),.6,wide,HORIZONTAL_ALIGNMENT_CENTER)
 	for i in options.size():
 		var strip := Rect2(x,y,wide,heights[i]-3)
 		if i==cursor:

@@ -1,5 +1,7 @@
 extends LimboHSM
 
+# One hostile's head: what it sees, where its legs go and which habit of its kind is running.
+# Kinds live in moves/, teamwork in squad.gd, the walk in legs.gd, eyes and ears in senses.gd.
 const Rig = preload("res://actors/humanoid.gd")
 var actor: CharacterBody3D
 var game
@@ -8,15 +10,50 @@ var states := {}
 var stagger := 0
 var clock := 0
 var cooldown := 0
-var patrol_origin: Vector3
-var cover := Vector3.INF
+# Ticks from the start of a swing or a raised rifle to the hit, matched to each clip.
+const WINDUP := {"raider":26,"ghoul":28,"bot":0}
+# The authored run covers its own ground at this speed.
+const WALKER := 2.57
+const CORPSE := 8.0
+# Ticks each authored swing lasts.
+const LENGTH := {"raider":72,"ghoul":60}
+var windup := -1
+var volley := 0
+var flash: Node3D
+var flash_until := 0
+var melee := false
+# What Creatures knows about this body. Empty for people and bots.
+var form := {}
+var reach := 2.45
+var bulk := 0.0
+# Health at which a beast next reels.
+var brink := 0
+var squad: Squad
+var eyes: Senses
+var legs: Legs
+var ploy: Ploy
+var animator: AnimationPlayer
+# Damage taken is multiplied by this while a weakness shows.
+var open := 1.0
+var open_left := 0
+var rage := false
+var lean := Vector2.ZERO
 
 
 func setup(body: CharacterBody3D, session, profile: Dictionary) -> void:
 	actor = body
 	game = session
 	spec = profile
-	patrol_origin = body.position
+	melee = spec.archetype in ["ghoul","beast","deathclaw"]
+	form = Creatures.form(spec.id)
+	reach = form.get("reach",reach)
+	bulk = form.get("bulk",0.0)
+	brink = int(spec.max_hp)*3/4
+	var players := actor.find_children("*","AnimationPlayer",true,false)
+	animator = players[0] if players else null
+	eyes = Senses.new(self)
+	legs = Legs.new(self)
+	ploy = Ploy.of(self)
 	for id in ["patrol","rush","attack","cover","stagger","dead"]:
 		var state := LimboState.new()
 		state.name = id
@@ -24,6 +61,7 @@ func setup(body: CharacterBody3D, session, profile: Dictionary) -> void:
 		states[id] = state
 		add_child(state)
 	initial_state = states.patrol
+	flash = actor.get_node_or_null("VisualRoot/Flash")
 	initialize(actor)
 	set_active(true)
 
@@ -31,21 +69,47 @@ func setup(body: CharacterBody3D, session, profile: Dictionary) -> void:
 func enter_state(id: String) -> void:
 	actor.set_meta("state",id)
 	if id=="dead":
-		actor.collision_layer = 0
-		if actor.has_meta("rag"):
-			actor.get_meta("rag").knock(&"UpperChest",actor.basis.z*20,"die")
-		else:
-			actor.create_tween().tween_property(actor.get_node("VisualRoot"),"rotation:x",1.53,.35)
-		if actor.has_meta("lane"):
-			var loot := {}
-			for key in spec.drop:
-				loot[key] = int(spec.drop[key])
-			if game.bag.exchange(loot):
-				actor.set_meta("drop",loot)
-		actor.create_tween().tween_callback(actor.queue_free).set_delay(1.3)
+		die()
 		return
-	var action := "run" if id in ["rush","cover"] else id
-	Rig.animate(actor,"idle" if id=="patrol" else action)
+	# Hold ready between swings; the swing itself starts in attack().
+	if id!="attack":
+		windup = -1
+	show_clip({"rush":"run","cover":"run","patrol":"idle","attack":"idle"}.get(id,id))
+
+
+func die() -> void:
+	actor.collision_layer = 0
+	ploy.cancel()
+	posture(Vector2.ZERO,1)
+	if animator:
+		animator.speed_scale = 1
+	if actor.has_meta("rag"):
+		fall()
+	elif spec.archetype=="bot" and animator:
+		Rig.animate(actor,"die")
+	elif form.has("die"):
+		Rig.animate(actor,form.die)
+	else:
+		actor.create_tween().tween_property(actor.get_node("VisualRoot"),"rotation:x",1.53,.35)
+	if actor.has_meta("lane"):
+		var loot := {}
+		for key in spec.drop:
+			loot[key] = int(spec.drop[key])
+		if game.bag.exchange(loot):
+			actor.set_meta("drop",loot)
+	if squad:
+		squad.lost(self)
+	actor.create_tween().tween_callback(actor.queue_free).set_delay(CORPSE)
+
+
+# The blow carries the head and chest furthest and leaves the feet behind, so the body goes over backwards.
+func fall() -> void:
+	var rag: ActiveRagdoll = actor.get_meta("rag")
+	var away: Vector3 = game.player.position.direction_to(actor.position)
+	away.y = 0
+	rag.knock(&"UpperChest",away.normalized()*18,"die",away.normalized()*.5)
+	for body: PhysicalBone3D in rag.bones.values():
+		body.linear_velocity += away.normalized()*maxf(0,body.global_position.y-actor.global_position.y)*2.1
 
 
 func enter(id: String) -> void:
@@ -53,75 +117,173 @@ func enter(id: String) -> void:
 		change_active_state(states[id])
 
 
+# Play one of the model's own clips. Pace also carries the run at the body's real ground speed.
+func show_clip(action: String, again := false, pace := 1.0) -> void:
+	if animator:
+		animator.speed_scale = pace
+	Rig.animate(actor,action,again)
+
+
 func hurt(remaining: int) -> void:
-	HitReact.play(actor,game,remaining,spec.archetype=="ghoul")
+	HitReact.play(actor,game,remaining,actor.has_meta("rag") or bulk>0)
+	if game.score:
+		game.score.cry(actor,"die" if remaining<=0 else "pain")
 	if remaining<=0:
 		enter("dead")
-	elif spec.archetype in ["ghoul","deathclaw"]:
-		stagger = 11
-		enter("stagger")
+		return
+	if squad:
+		squad.rouse(game.player.position)
+	ploy.struck(remaining)
+	# A body in the air or mid-charge keeps its course.
+	if legs.airborne():
+		return
+	if spec.archetype in ["ghoul","deathclaw"] or (spec.archetype=="beast" and not bulk):
+		reel(11)
 		if actor.has_meta("rag"):
-			actor.get_meta("rag").stagger(&"UpperChest",actor.basis.z*7)
+			actor.get_meta("rag").stagger(&"UpperChest",actor.basis.z*9)
+	elif spec.archetype=="beast":
+		# Small hits do nothing. Each lost quarter of its health makes it reel.
+		if remaining<=brink:
+			while brink>=remaining:
+				brink -= maxi(1,int(spec.max_hp)/4)
+			reel(40)
+	elif actor.has_meta("rag"):
+		# Tougher bodies keep fighting but still take the blow.
+		actor.get_meta("rag").stagger(&"UpperChest",actor.basis.z*5)
 
 
-func seek_cover() -> Vector3:
-	var closest := 9.0
-	var point := Vector3.INF
-	for row in game.cover_stacks:
-		var center := Vector3(row[0],0,row[1])
-		var dist := actor.position.distance_to(center)
-		if dist>=closest:
-			continue
-		var away: Vector3 = game.player.position.direction_to(center)
-		var candidate := center+away*3.9
-		var path: PackedVector3Array = game.yard.defense.route_between(actor.position,candidate)
-		if path.size()>1 and path[-1].distance_to(candidate)<1:
-			closest = dist
-			point = path[1]
-	return point
+func reel(ticks: int) -> void:
+	stagger = maxi(stagger,ticks)
+	ploy.cancel()
+	# A second hit mid-flinch starts the flinch over.
+	if get_active_state()==states.stagger:
+		Rig.animate(actor,"stagger",true)
+	enter("stagger")
+
+
+# Show a weakness for a while: shots count for more.
+func expose(factor: float, ticks: int) -> void:
+	open = factor
+	open_left = ticks
 
 
 # Return true while this state owns motion. Otherwise the assault lane drives it.
 func act() -> bool:
 	clock += 1
 	cooldown = maxi(0,cooldown-1)
+	if open_left>0:
+		open_left -= 1
+		if open_left==0:
+			open = 1.0
+	if flash and cooldown<flash_until:
+		flash.hide()
+	if legs.airborne():
+		legs.fly()
+		return true
+	if legs.loft or clock%4==0:
+		legs.settle()
 	if stagger>0:
 		stagger -= 1
+		posture(Vector2.ZERO)
 		return true
-	var target: Vector3 = game.player.position
-	var distance := actor.position.distance_to(target)
-	var clear: bool = distance<=spec.sight and game.ray(actor.position+Vector3.UP,target+Vector3.UP,[actor.get_rid()]).get("collider")==game.player
-	if clear and distance<2.45:
-		attack(60)
+	eyes.tick()
+	if squad and not squad.alert:
+		return ploy.idle()
+	if ploy.step>=0:
+		ploy.run()
 		return true
-	if spec.archetype=="bot" and not clear and clock<105:
-		enter("patrol")
-		var lane: Dictionary = game.yard.defense.lanes[actor.get_meta("lane")]
-		var axis := patrol_origin.direction_to(Vector3(lane.end[0],0,lane.end[1]))
-		actor.position = patrol_origin+axis*sin(clock*PI/105)*2
+	posture(Vector2.ZERO)
+	if not eyes.sees and ploy.seek():
 		return true
-	if spec.archetype not in ["ghoul","deathclaw"] and clear and distance<=spec.range:
-		if spec.archetype=="raider" and cooldown>12:
-			enter("cover")
-			if cover==Vector3.INF or clock%12==0:
-				cover = seek_cover()
-			var dest := cover if cover!=Vector3.INF else actor.position+target.direction_to(actor.position)
-			var step := actor.position.direction_to(dest)*.04
-			step.y = 0
-			actor.move_and_collide(step)
-		else:
-			attack(16 if spec.archetype=="bot" else 64)
+	var distance := actor.position.distance_to(eyes.spot())
+	if ploy.crowded(distance):
+		return true
+	if eyes.sees and distance<reach:
+		if windup>=0 or not squad or squad.take("claws",self,ploy.weight,90):
+			attack(ploy.rhythm)
+			return true
+		if melee:
+			return ploy.circle(reach+2.2,.8)
+	if spec.archetype!="deathclaw" and ploy.act(distance):
 		return true
 	enter("rush")
 	return false
 
 
+# A swing or a point-blank shot. Neither misses inside its reach, so stepping out during the wind-up is the answer.
 func attack(interval: int) -> void:
 	enter("attack")
-	var target: Vector3 = game.player.position
-	target.y = actor.position.y
-	if actor.position.distance_to(target)>.01:
-		actor.look_at(target)
-	if cooldown==0:
-		game.damage(int(spec.game_damage))
-		cooldown = interval
+	face(eyes.spot())
+	if windup>0:
+		windup -= 1
+	elif windup<0 and cooldown==0:
+		windup = form.get("windup",WINDUP.get(spec.archetype,0))
+		if windup and not form.has("muzzle"):
+			swing()
+	if windup!=0:
+		return
+	windup = -1
+	if form.has("muzzle") or spec.archetype in ["bot","deathclaw"]:
+		swing()
+	# Let each swing finish before the next one starts.
+	cooldown = maxi(interval,form.get("length",LENGTH.get(spec.archetype,0)))-int(form.get("windup",WINDUP.get(spec.archetype,0)))
+	harm(eyes.prey,int(spec.game_damage))
+	volley += 1
+	# One blow is one turn. The next in line gets a chance before the arm comes back.
+	ploy.release()
+	if flash:
+		bang()
+	elif game.score:
+		game.score.cry(actor,"attack")
+
+
+func bang(pitch := 1.0) -> void:
+	flash.rotation.z = randf()*PI
+	flash.show()
+	flash_until = maxi(0,cooldown-3)
+	game.audio.spatial("combat.enemy_shot",flash.global_position,pitch)
+
+
+# A beast leads with one claw, then the other.
+func swing() -> void:
+	show_clip("attack2" if spec.archetype=="beast" and volley%2 else "attack",true,form.get("swing",1.0))
+
+
+# The player and the truck share the session's own damage. Friends of the player carry their health in meta.
+func harm(body, amount: int) -> void:
+	if body==null or body==game.player or body==game.car:
+		game.damage(amount)
+	elif is_instance_valid(body) and body.has_meta("hp"):
+		body.set_meta("hp",maxi(0,int(body.get_meta("hp"))-amount))
+		Squad.struck.emit(body,amount)
+
+
+# Turn at a person's pace instead of snapping.
+func face(point: Vector3, rate := 0.0) -> void:
+	var way := point-actor.position
+	if Vector2(way.x,way.z).length()>.01:
+		actor.rotation.y = rotate_toward(actor.rotation.y,atan2(-way.x,-way.z),rate if rate else .07 if bulk else .13)
+
+
+# Lean (x, forward is positive) and crouch (y) tell the player what is coming.
+func posture(want: Vector2, rate := .16) -> void:
+	if lean==want:
+		return
+	lean = lean.lerp(want,rate)
+	if lean.distance_to(want)<.004:
+		lean = want
+	var look: Node3D = actor.get_node("VisualRoot")
+	# Physical bones may not be scaled, so people and ghouls only lean.
+	if not actor.has_meta("rag"):
+		look.scale = look.get_meta("size",Vector3.ONE)*Vector3(1+lean.y*.35,1-lean.y,1+lean.y*.35)
+	if bulk or melee:
+		look.rotation.x = lean.x
+
+
+func say(kind: String) -> void:
+	if squad:
+		squad.say(self,kind)
+
+
+func alive() -> bool:
+	return is_instance_valid(actor) and game.targets.has(actor)

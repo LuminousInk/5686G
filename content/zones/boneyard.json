@@ -332,6 +332,181 @@
         "label": "Welded Gate"
       },
       "collision": "static_box"
+    },
+    {
+      "id": "cutout_mast",
+      "instance_id": "boneyard_cutout_mast",
+      "asset_tag": "prop.radar",
+      "archive_key": "prop/radar",
+      "ls_tag": "LS-831CB3B12B",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-831CB3B12B.glb",
+      "transform": {
+        "pos": [
+          99,
+          -0.27,
+          -94
+        ],
+        "rot_y": -16,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          3,
+          17,
+          3
+        ],
+        "color": "#ac502c",
+        "bottom_at_local_y0": true,
+        "label": "Radar"
+      },
+      "collision": "static_box",
+      "sign": false
+    },
+    {
+      "id": "cutout_screen",
+      "instance_id": "boneyard_cutout_screen",
+      "asset_tag": "prop.welded_gate",
+      "archive_key": "prop/welded_gate",
+      "ls_tag": "LS-74ED4A1C7E",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-74ED4A1C7E.glb",
+      "transform": {
+        "pos": [
+          94,
+          -0.27,
+          -88
+        ],
+        "rot_y": -18,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          10,
+          3,
+          0.35
+        ],
+        "color": "#625d4b",
+        "bottom_at_local_y0": true,
+        "label": "NIGHT CREW   /   TAKE THE SET WEST"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "cutout_dynamo",
+      "instance_id": "boneyard_cutout_dynamo",
+      "asset_tag": "prop.generator",
+      "archive_key": "prop/generator",
+      "ls_tag": "LS-8CFAE5E447",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-8CFAE5E447.glb",
+      "transform": {
+        "pos": [
+          99,
+          -0.27,
+          -90
+        ],
+        "rot_y": 22,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.7,
+          1.3,
+          0.6
+        ],
+        "color": "#cd973a",
+        "bottom_at_local_y0": true,
+        "label": "Generator"
+      },
+      "collision": "static_box",
+      "sign": false
+    },
+    {
+      "id": "cutout_set",
+      "instance_id": "boneyard_cutout_set",
+      "asset_tag": "prop.circuitry",
+      "archive_key": "prop/circuitry",
+      "ls_tag": "LS-7E904C6F73",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-7E904C6F73.glb",
+      "transform": {
+        "pos": [
+          96,
+          -0.27,
+          -92
+        ],
+        "rot_y": 14,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.414,
+          0.073,
+          0.398
+        ],
+        "color": "#52ab99",
+        "bottom_at_local_y0": true,
+        "label": "Radio board"
+      },
+      "collision": "static_box",
+      "sign": true
+    },
+    {
+      "id": "cutout_return",
+      "instance_id": "boneyard_cutout_return",
+      "asset_tag": "prop.metal_scrap",
+      "archive_key": "prop/metal_scrap",
+      "ls_tag": "LS-8750A8EC32",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-8750A8EC32.glb",
+      "transform": {
+        "pos": [
+          86,
+          -0.27,
+          -96
+        ],
+        "rot_y": -24,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.45,
+          0.25,
+          0.23
+        ],
+        "color": "#c77847",
+        "bottom_at_local_y0": true,
+        "label": "Cut leads · yard return"
+      },
+      "collision": "static_box",
+      "sign": true
     }
   ]
 }

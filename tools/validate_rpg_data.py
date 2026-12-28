@@ -62,6 +62,8 @@ def validate(schemas, data, save=None):
     for p in index(save["buildings"],"instance_id").values():
         require(p["building_id"]in bs,"save building reference")
         b=bs[p["building_id"]];require(p["hp"]<=b["max_hp"],"save building health")
+        # Free-placed rows carry metres. Only grid rows from older saves use whole cells.
+        if "grid_x" not in p:continue
         w,d=(b["grid_cells"][a]for a in ("width","depth"))
         if p["rotation_quarters"]%2:w,d=d,w
         cells={(p["grid_x"]+x,p["grid_y"]+y)for x in range(w)for y in range(d)}

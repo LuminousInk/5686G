@@ -1,0 +1,117 @@
+class_name Hours
+extends Node
+
+# The act takes one night. Each beat has its hour, and the light eases from one to the next.
+# The yard's bounce light is baked for the afternoon, so it is turned down as the sun goes and a light grade does the rest.
+const LOOKS := {
+	# brightness, saturation, shadows, highlights, sun colour, sun strength, lamps, bounced light, darkness, clock out on the road
+	"noon":[1.0,.9,Color(0,0,0),Color(1,1,1),Color("ffe2b8"),1.0,1.0,1.0,0.0,15.9],
+	"late":[.97,.94,Color(.012,.006,0),Color(1,.96,.88),Color("ffd2a0"),1.0,1.1,1.0,0.0,16.4],
+	"sunset":[.94,.98,Color(.022,.01,.014),Color(1,.9,.78),Color("ffa765"),.95,1.5,.9,.1,17.5],
+	"dusk":[.92,.9,Color(.014,.012,.03),Color(.95,.92,1),Color("e58f7a"),.42,2.0,.55,.45,18.1],
+	"night":[1.0,.86,Color(.004,.008,.018),Color(.9,.95,1),Color("9fbcff"),.3,2.6,.36,1.0,20.0],
+	"small":[1.0,.82,Color(.003,.01,.018),Color(.88,.96,1),Color("8fb2f2"),.26,2.8,.32,1.0,20.0],
+	"dawn":[.98,.92,Color(.025,.014,.025),Color(1,.93,.86),Color("ffbf94"),.85,1.2,.85,.05,7.6]}
+const TIMES := {"wake":"late","meet":"late","pilot":"late","build":"late","first_bell":"sunset","waybill":"sunset","trail":"dusk","second_bell":"night",
+	"scout":"night","road":"night","last_call":"small","hold":"small","send":"small","talk":"small","held":"dawn","sent":"dawn","relieved":"dawn"}
+const CLOCK := {"wake":"5:24 pm","meet":"5:31 pm","pilot":"5:40 pm","build":"6:02 pm","first_bell":"6:38 pm","waybill":"6:55 pm","trail":"7:30 pm",
+	"second_bell":"9:12 pm","scout":"9:40 pm","road":"11:05 pm","last_call":"3:20 am","hold":"4:08 am","send":"4:08 am","talk":"4:08 am","held":"6:12 am","sent":"6:12 am","relieved":"6:12 am"}
+var game
+var now := []
+var goal := "noon"
+var ramp := GradientTexture1D.new()
+var strength := -1.0
+var lamp := 1.0
+var yard: NightYard
+# The hybrid shader's own default.
+const BOUNCE := 3.6
+var filled := 1.0
+var ambient := 1.0
+var bounced := {}
+var colour := Color.WHITE
+
+
+func _init(session) -> void:
+	game = session
+	name = "Hours"
+	ramp.gradient = Gradient.new()
+	ramp.width = 128
+	ramp.use_hdr = false
+	yard = NightYard.new(session)
+	add_child(yard)
+
+
+func clock() -> String:
+	return CLOCK.get(game.story.quests["act1_timetable"].stage,"")
+
+
+func _process(delta: float) -> void:
+	if not game.director.acting or not game.story:
+		return
+	goal = TIMES.get(game.story.quests["act1_timetable"].stage,"noon")
+	var to: Array = LOOKS[goal]
+	var light = game.get_parent().lighting
+	if strength<0:
+		strength = light.sun.light_energy
+		colour = light.sun.light_color
+		lamp = light.lamp.light_energy
+	if now.is_empty():
+		now = to.duplicate()
+	# Half a minute from one hour to the next, unless nobody is looking.
+	var ease_in := 1.0 if game.news.reading() else 1-exp(-delta*.16)
+	var still := true
+	for i in to.size():
+		if to[i] is Color:
+			still = still and now[i].is_equal_approx(to[i])
+			now[i] = now[i].lerp(to[i],ease_in)
+		else:
+			still = still and is_equal_approx(now[i],to[i])
+			now[i] = lerpf(now[i],to[i],ease_in)
+	light.sun.light_energy = strength*now[5]
+	light.sun.light_color = colour*now[4]
+	light.lamp.light_energy = lamp*now[6]
+	fill(light,now[7])
+	yard.set_dark(now[8])
+	if not still or Engine.get_process_frames()%30==0:
+		ramp.gradient.set_color(0,now[2])
+		ramp.gradient.set_color(1,now[3])
+		grade(light.env)
+		var outside = game.corridor.daylight
+		if outside and is_instance_valid(outside):
+			grade(outside.environment)
+			if not is_equal_approx(outside.current_time,now[9]):
+				outside.current_time = now[9]
+			outside.ambient_energy = lerpf(.66,.5,now[8])
+			# The far skyline is painted for daylight.
+			var ridge: Node3D
+			for child in outside.get_children():
+				if child is MeshInstance3D and child.material_override is ShaderMaterial and child.extra_cull_margin>9000:
+					ridge = child
+			if ridge:
+				ridge.visible = now[8]<.6
+
+
+func grade(env: Environment) -> void:
+	env.adjustment_enabled = true
+	env.adjustment_brightness = now[0]
+	env.adjustment_saturation = now[1]
+	env.adjustment_color_correction = ramp
+
+
+# The baked bounce, the open sky and the fill lights on moving things all fall together.
+func fill(light, level: float) -> void:
+	if is_equal_approx(level,filled):
+		return
+	filled = level
+	for skin in light.hybrid.cache.values():
+		if skin is ShaderMaterial:
+			skin.set_shader_parameter("bounce_gain",BOUNCE*level)
+	if bounced.is_empty():
+		ambient = light.env.ambient_light_energy
+		for lamp in game.get_node("YardSet").get_children():
+			if lamp is OmniLight3D:
+				bounced[lamp] = lamp.light_energy
+	light.env.ambient_light_energy = ambient*level
+	light.env.fog_light_energy = maxf(level,.12)
+	for lamp in bounced:
+		lamp.light_energy = bounced[lamp]*maxf(level,.3)

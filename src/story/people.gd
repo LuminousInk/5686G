@@ -1,0 +1,144 @@
+class_name People
+extends Node3D
+
+# Everybody who is not an enemy: who is here now, where they stand, and what they say in passing.
+var game
+var cast := []
+var looks := {}
+var here := {}
+var barks := {}
+var raid := false
+var told := {}
+var pause := 0.0
+var sweep := 0
+# Whether the defenders on the wall may fire. Checks that count turret shots turn it off.
+var armed := true
+var hits := 0
+
+
+func _init(session) -> void:
+	game = session
+	name = "People"
+	var book: Dictionary = game.data("story/cast")
+	# The baked yard keeps its original Services stock until the complete
+	# Claude archive can mount. Native capsule/ground survey verified these
+	# four coherent route translations (117 samples) on that fallback only.
+	cast = book.people.duplicate(true)
+	if not YardMoves.ready():
+		var fallback := {"deacon":Vector2(-2.5,.5),"jo":Vector2(-3.,-3.),"ruth":Vector2(3.,-1.),"temple2":Vector2(-.5,0.)}
+		for row:Dictionary in cast:
+			if not fallback.has(row.id):
+				continue
+			var d:Vector2 = fallback[row.id]
+			var spots:Array = row.spots+([row.raid] if row.has("raid") else [])+([row.stand] if row.has("stand") else [])
+			for spot:Dictionary in spots:
+				spot.at = [float(spot.at[0])+d.x,float(spot.at[1])+d.y]
+	barks = book.barks
+	if FileAccess.file_exists(game.content("characters/people.json")):
+		looks = game.data("characters/people").people
+
+
+func _ready() -> void:
+	game.story.fired.connect(func(_event): refresh())
+	Squad.said.connect(shout)
+	refresh.call_deferred()
+
+
+func find(id: String) -> Node3D:
+	if here.has(id):
+		return here[id]
+	if id=="envoy":
+		for key in here:
+			if key.begins_with("envoy_"):
+				return here[key]
+		return null
+	var fixed := {"ticket":"Ticket","dealer":"Dealer"}
+	return game.get_parent().get_node(fixed[id]) if fixed.has(id) else null
+
+
+func wanted(row: Dictionary) -> bool:
+	if row.has("faction") and not game.story.built(row.faction):
+		return false
+	return row.get("if",[]).all(game.story.has) and not row.get("unless",[]).any(game.story.has)
+
+
+# Bring in whoever the story has room for, and let go of whoever it does not.
+func refresh() -> void:
+	for row in cast:
+		if wanted(row)==here.has(row.id):
+			continue
+		if here.has(row.id):
+			if here[row.id].busy:
+				continue
+			here[row.id].queue_free()
+			here.erase(row.id)
+			continue
+		var body := Person.new()
+		body.setup(game,row,looks.get(row.look,{}))
+		add_child(body)
+		if absf(body.position.x)>60 or absf(body.position.z)>60:
+			body.position.y = game.corridor.relief.deck(body.position.x-game.corridor.position.x,body.position.z-game.corridor.position.z)+1
+		here[row.id] = body
+		body.ground.call_deferred()
+
+
+func person_name(id: String) -> String:
+	if here.has(id):
+		return here[id].spec.name
+	return {"ticket":"Ticket","dealer":"the Dealer"}.get(id,id.capitalize())
+
+
+# The most particular thing they could say right now.
+func line_for(id: String, moment: String) -> String:
+	var rows: Array = barks.get(id,{}).get(moment,[])
+	var fit := []
+	var best := 0
+	for row in rows:
+		var needs: Array = row.get("if",[]) if row is Dictionary else []
+		var bars: Array = row.get("unless",[]) if row is Dictionary else []
+		if needs.all(game.story.has) and not bars.any(game.story.has) and needs.size()>=best:
+			if needs.size()>best:
+				fit.clear()
+				best = needs.size()
+			fit.append(row.say if row is Dictionary else row)
+	# Not the same thing twice running, when there is something else to say.
+	if fit.size()>1:
+		fit.erase(told.get(id,""))
+	told[id] = fit.pick_random() if fit else ""
+	return told[id]
+
+
+func greet(body: Person) -> void:
+	if pause>0 or game.modal or game.yard.defense.active or game.car.driving:
+		return
+	var text := line_for(body.spec.id,"near")
+	if text:
+		pause = 5
+		game.news.say(String(body.spec.name),text)
+		if not body.walking and body.life and body.life.has_animation("wave") and randf()<.4:
+			body.play("wave")
+
+
+# What the other side yells. Only the ones with words, only near enough to hear, and never all at once.
+func shout(actor: Node3D, kind: String) -> void:
+	if pause>0 or not is_inside_tree() or not is_instance_valid(actor) or game.modal or actor.global_position.distance_to(game.player.global_position)>45:
+		return
+	var id := String(actor.get_meta("enemy",""))
+	var text := line_for("enemy_raider" if id.begins_with("raider") else "enemy_mutant" if id in ["heavy","gandy"] else "",kind)
+	if text:
+		pause = 6
+		game.news.say("Raider" if id.begins_with("raider") else "Slagger" if id=="gandy" else "Ironhide",text)
+
+
+func _physics_process(delta: float) -> void:
+	pause = maxf(0,pause-delta)
+	sweep += 1
+	if sweep%30==0:
+		# Buildings come and go without a story event.
+		refresh()
+	var now: bool = game.yard.defense.active
+	if now!=raid:
+		raid = now
+		for body in here.values():
+			if absf(body.global_position.x)<60 and absf(body.global_position.z)<70:
+				body.alarm(raid)

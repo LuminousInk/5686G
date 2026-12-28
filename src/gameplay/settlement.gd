@@ -1,43 +1,66 @@
 extends Node3D
 
 const Gate = preload("res://gameplay/boxcar_gate.gd")
-const IDS := ["barricade","corrugated_wall","auto_turret","generator","light","boxcar_gate"]
-const HEIGHT := [1.05,2.5,1.25,1.12,.65]
+
+# Placed pieces and the rules for putting them down. BuildHand holds the current tool, BuildEdit changes what stands.
+const IDS := ["barricade","corrugated_wall","auto_turret","generator","light","foundation","floor","wall","wall_window","doorway",
+	"gate_door","half_wall","roof","stairs","fence","post","pylon","water_pump","bed","campfire","crate_box",
+	"kit_shack","kit_tower","kit_nest","kit_wall","kit_water","boxcar_gate"]
 var game
+var rules = preload("res://gameplay/settlement_rules.gd").new(self)
 var specs := {}
 var placed := {}
 var selected := -1
-var ghost := MeshInstance3D.new()
+var last := IDS.find("foundation")
+var ghost := BuildGhost.new()
 var hint := ""
 var defense
 var grid
-var metal: Material
+var hand
+var edit
+var support
+var uses
+var wire
+var feel
+var bar
+var skin
 
 
 func _ready() -> void:
 	game = get_parent()
 	grid = preload("res://gameplay/power_grid.gd").new(self)
-	var path: String = game.data("assets/archive_manifest").slots.metal.local_path
-	if ResourceLoader.exists(path,"Material"):
-		metal = load(path)
+	wire = preload("res://gameplay/build_wire.gd").new(self)
+	hand = preload("res://gameplay/build_hand.gd").new(self)
+	support = preload("res://gameplay/build_support.gd").new(self)
+	uses = preload("res://gameplay/build_use.gd").new(self)
+	edit = preload("res://gameplay/build_edit.gd").new(self)
+	feel = preload("res://gameplay/build_feel.gd").new(self)
+	skin = preload("res://gameplay/build_skin.gd").new(self)
 	for spec in game.data("buildings/settlement_pieces").buildings:
 		if spec.id in IDS:
 			specs[spec.id] = spec
-	ghost.visible = false
-	ghost.mesh = BoxMesh.new()
-	ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var mat := StandardMaterial3D.new()
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	ghost.material_override = mat
+	for id in BuildKits.PLANS:
+		specs[id] = BuildKits.spec(id,specs)
+	ghost.yard = self
 	add_child(ghost)
-	defense = preload("res://gameplay/defense.gd").new()
+	defense = preload("res://gameplay/build_defense.gd").new()
 	add_child(defense)
+	bar = preload("res://gameplay/build_bar.gd").new()
+	bar.setup(self)
+	game.hud.add_child(bar)
 
 
+# Any selection means build mode is on; -1 leaves it.
 func select(index: int) -> void:
+	var fresh := selected<0
+	hand.drop()
 	selected = index if index >= 0 and index < IDS.size() else -1
-	ghost.visible = false
 	hint = ""
+	if selected>=0:
+		last = selected
+		hand.pick(IDS[selected],fresh)
+	else:
+		hand.leave()
 
 
 func cost(id: String) -> Dictionary:
@@ -46,163 +69,95 @@ func cost(id: String) -> Dictionary:
 
 
 func grid_offset(id: String) -> Vector3:
-	# Grid rows use the minimum cell. In-game placement uses the middle of the lane.
-	var cells: Dictionary = specs[id].grid_cells
-	return Vector3((cells.width-1)*.5,0,(cells.depth-1)*.5)
-
+	return rules.grid_offset(id)
 
 func overlaps(a: Vector3, id: String, b: Vector3, other: String) -> bool:
-	var reach := grid_offset(id)+grid_offset(other)
-	return absf(a.x-b.x)<=reach.x and absf(a.z-b.z)<=reach.z
-
+	return rules.overlaps(a,id,b,other)
 
 func size_of(id: String) -> Vector3:
-	if id=="boxcar_gate":
-		return Gate.SIZE
-	return Vector3(.96,HEIGHT[IDS.find(id)],.78 if id in ["auto_turret","generator"] else .36)
+	return BuildBook.SIZE[id]
 
+func site(id: String, point: Vector3, restoring := false, turn := 0.0) -> String:
+	return rules.site(id,point,restoring,turn)
 
-func site(id: String, point: Vector3, restoring := false) -> String:
-	if id not in IDS or not point.is_finite() or point.length()>31 or point.length()<8.6 or absf(point.y)>.02:
-		return "Outside build area"
-	if not restoring:
-		for other in placed:
-			if overlaps(point,id,other,placed[other].get_meta("piece")):
-				return "Occupied"
-	if not restoring and game.player.position.distance_to(point)>8.1:
-		return "Out of reach"
-	if point.distance_to(Vector3(26,0,0)) < 2:
-		return "Breach reserved"
-	var omitted: Array[RID] = []
-	if restoring:
-		# The live buggy will move to its saved pose after validation.
-		omitted.append(game.car.get_rid())
-		for old in placed.values():
-			omitted.append(old.get_rid())
-	var samples := [point]
-	if id=="boxcar_gate":
-		for x in [-5,5]:
-			for z in [-1,1]:
-				var edge := point+Vector3(x,0,z)
-				if edge.length()>31 or edge.length()<8.6 or edge.distance_to(Vector3(26,0,0))<2:
-					return "Keep towers inside the build area"
-				samples.append(edge)
-	for foot in samples:
-		var below: Dictionary = game.ray(foot+Vector3.UP*.3,foot-Vector3.UP*.3,omitted)
-		if below.is_empty() or below.collider.name != &"DepotYard" or absf(below.position.y)>.02 or below.normal.y < .98:
-			if not restoring or not placed.has(point):
-				return "Requires level ground"
-	var query := PhysicsShapeQueryParameters3D.new()
-	var box := BoxShape3D.new()
-	box.size = size_of(id)
-	query.shape = box
-	query.transform = Transform3D(Basis.IDENTITY,point+Vector3.UP*(box.size.y*.5+.025))
-	if restoring:
-		var excluded: Array[RID] = omitted
-		excluded.append(game.player.get_rid())
-		for enemy in game.targets:
-			excluded.append(enemy.get_rid())
-		query.exclude = excluded
-	if not get_world_3d().direct_space_state.intersect_shape(query,1).is_empty():
-		return "Obstructed"
-	if not restoring and not game.bag.accepts(cost(id)):
-		return "Insufficient materials"
-	return ""
+func gate_site(point: Vector3, restoring := false, turn := 0.0) -> String:
+	return rules.gate_site(point,restoring,turn)
 
+func obstruction(id: String, point: Vector3, turn: float, restoring := false) -> String:
+	return rules.obstruction(id,point,turn,restoring)
 
-# Validate the prospective ordinary-piece boxes against the saved chassis, not
-# against the transient live buggy. Boxcar passage policy stays unchanged.
 func saved_car_clear(vehicle, rows: Array, atlas_pose := false) -> bool:
-	var car = game.car
-	var hull := car.get_child(0) as CollisionShape3D
-	if hull==null or not hull.shape is BoxShape3D:
-		return false
-	var pose: Array = vehicle.pose.duplicate() if vehicle else [car.HOME.x,car.HOME.y,car.HOME.z,0,0,0]
-	# Prewrite checks the exact encoded atlas pose; restore has already converted it.
-	if atlas_pose and vehicle:
-		var origin: Vector3 = game.corridor.position
-		pose[1] += game.corridor.relief.grade(pose[0],pose[2])
-		pose[0] += origin.x
-		pose[2] += origin.z
-	var body := Transform3D(Basis.from_euler(Vector3(pose[3],pose[4],pose[5]),car.rotation_order),Vector3(pose[0],pose[1],pose[2]))
-	var chassis := body*hull.transform
-	var half: Vector3 = hull.shape.size*.5
-	for row in rows:
-		var id: String = row.building_id
-		if not specs.has(id):
-			return false
-		if id=="boxcar_gate":
-			continue
-		var point := Vector3(row.grid_x-32,0,row.grid_y-32)+grid_offset(id)
-		var size := size_of(id)
-		if boxes_overlap(chassis,half,point+Vector3.UP*size.y*.5,size*.5):
-			return false
-	return true
+	return rules.saved_car_clear(vehicle,rows,atlas_pose)
 
-
-# Separating-axis test for a rotated chassis and the actual axis-aligned
-# construction collider. Allow 2 mm contact error for the saved .001 m/.0001 rad quantization.
 static func boxes_overlap(chassis: Transform3D, half: Vector3, center: Vector3, other: Vector3) -> bool:
-	var world := [Vector3.RIGHT,Vector3.UP,Vector3.BACK]
-	var local := [chassis.basis.x,chassis.basis.y,chassis.basis.z]
-	var axes := world+local
-	for a in world:
-		for b in local:
-			axes.append(a.cross(b))
-	for axis in axes:
-		if axis.length_squared()<1e-10:
-			continue
-		var n: Vector3 = axis.normalized()
-		var r1 := absf(n.dot(local[0]))*half.x+absf(n.dot(local[1]))*half.y+absf(n.dot(local[2]))*half.z
-		var r2 := absf(n.x)*other.x+absf(n.y)*other.y+absf(n.z)*other.z
-		if absf(n.dot(center-chassis.origin))>=r1+r2-.002:
-			return false
-	return true
+	return preload("res://gameplay/settlement_rules.gd").boxes_overlap(chassis,half,center,other)
 
 
-func place(id: String, point: Vector3) -> bool:
-	var snapped := point.round()
-	if game.hp<=0 or absf(point.y)>.02 or site(id,snapped) != "":
+# How far a deck lifts the player standing on its site; negative when there is no room.
+func step_up(id: String, point: Vector3) -> float:
+	var p: FPSController = game.player
+	var rise: float = point.y+BuildBook.SIZE[id].y+.003-p.position.y
+	return rise if rise>=0 and rise<=.63 and not p.test_move(p.global_transform,Vector3.UP*rise) else -1.0
+
+
+func place(id: String, point: Vector3, turn := 0.0) -> bool:
+	var at := BuildBook.tidy(point)
+	if game.hp<=0 or site(id,at,false,turn) != "":
 		return false
-	if not game.bag.exchange(cost(id)):
-		return false
-	construct(id,snapped,int(specs[id].max_hp))
-	game.audio.cue("build.snap")
-	return true
+	return edit.put(id,at,BuildBook.angle(turn))
 
 
-func construct(id: String, point: Vector3, health: int, opened := false) -> void:
-	var body: StaticBody3D = Gate.new() if id=="boxcar_gate" else StaticBody3D.new()
+func construct(id: String, point: Vector3, health: int, turn := 0.0, opened := false) -> void:
+	var body:StaticBody3D = Gate.new() if id=="boxcar_gate" else StaticBody3D.new()
 	body.position = point
+	body.rotation.y = deg_to_rad(turn)
 	body.set_meta("piece",id)
 	body.set_meta("hp",health)
 	body.set_meta("cooldown",0)
 	if id=="boxcar_gate":
+		body.rotation.y=0.0
 		body.setup(game.corridor.resolver,specs[id],opened)
 		add_child(body)
-		placed[point] = body
+		placed[point]=body
+		settle_meta(body,point,0.)
+		grid.attach(body,id)
 		return
-	var size := size_of(id)
-	var collision := CollisionShape3D.new()
-	collision.shape = BoxShape3D.new()
-	collision.shape.size = size
-	collision.position.y = size.y/2
-	body.add_child(collision)
+	for part in BuildBook.parts(id) if id!="stairs" else []:
+		var collision := CollisionShape3D.new()
+		collision.shape = BoxShape3D.new()
+		collision.shape.size = part[1]
+		collision.position = part[0]
+		body.add_child(collision)
+	if id=="stairs":
+		# One smooth ramp underfoot, however the steps look.
+		var ramp := CollisionShape3D.new()
+		ramp.shape = ConvexPolygonShape3D.new()
+		ramp.shape.points = PackedVector3Array([Vector3(-1,0,2),Vector3(1,0,2),Vector3(-1,0,-2),Vector3(1,0,-2),Vector3(-1,2.6,-2),Vector3(1,2.6,-2)])
+		body.add_child(ramp)
 	var visual := Visuals.pivot(body,"VisualRoot")
-	var turret := id == "auto_turret"
-	if not Visuals.mount(visual,specs[id],["YawPivot","PitchPivot"] if turret else []):
-		block(visual,size,collision.position,Color("86563e") if id=="barricade" else Color("526062"))
-		if turret:
-			var yaw := Visuals.pivot(visual,"YawPivot",Vector3.UP*(size.y+.18))
-			var pitch := Visuals.pivot(yaw,"PitchPivot")
-			block(yaw,Vector3(.53,.36,.6),Vector3.ZERO,Color("be812e"))
-			block(pitch,Vector3(.13,.13,.8),Vector3(0,0,-.55),Color("282827"))
-	if turret:
+	skin.dress(visual,id,point)
+	if id=="auto_turret":
 		body.set_meta("yaw",visual.find_child("YawPivot",true,false))
 		body.set_meta("pitch",visual.find_child("PitchPivot",true,false))
+	if id=="campfire":
+		var glow := OmniLight3D.new()
+		glow.position.y = .6
+		glow.light_color = Color("ff9445")
+		glow.light_energy = 2.2
+		glow.omni_range = 6
+		body.add_child(glow)
 	add_child(body)
 	placed[point] = body
+	settle_meta(body,point,turn)
 	grid.attach(body,id)
+
+
+func settle_meta(body: StaticBody3D, point: Vector3, turn: float) -> void:
+	body.set_meta("at",point)
+	body.set_meta("turn",turn)
+	body.set_meta("boxes",BuildBook.boxes(body.get_meta("piece"),point,turn))
+	support.stale = true
+	defense.changed = true
 
 
 func toggle_gate(body) -> bool:
@@ -211,51 +166,106 @@ func toggle_gate(body) -> bool:
 	if not body.toggle():
 		game.notify("Gate moving or passage obstructed")
 		return false
+	defense.changed = true
+	# Opening disables the actual collision only after the leaves finish moving.
+	body.motion.finished.connect(func(): defense.changed = true,CONNECT_ONE_SHOT)
 	return true
 
 
 func block(parent: Node3D, size: Vector3, offset: Vector3, color: Color) -> void:
-	var mesh := MeshInstance3D.new()
-	mesh.mesh = BoxMesh.new()
-	mesh.mesh.size = size
-	mesh.position = offset
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mesh.material_override = metal if metal else mat
-	parent.add_child(mesh)
+	skin.block(parent,size,offset,color)
 
 
+# Take a piece away. Whatever loses its footing goes into the workshop stock.
 func remove_piece(point: Vector3) -> void:
+	erase(point)
+	edit.settle()
+
+
+func erase(point: Vector3) -> void:
 	var body: StaticBody3D = placed[point]
+	hand.forget(point)
 	grid.remove(point)
 	placed.erase(point)
+	support.stale = true
+	defense.changed = true
 	body.collision_layer = 0
 	body.queue_free()
 
 
+# An attack on a piece. It falls when nothing is left of it.
+func damage(point: Vector3, amount: int) -> void:
+	# Undo never takes back what an attacker did.
+	edit.history.clear()
+	var body: StaticBody3D = placed[point]
+	var left := int(body.get_meta("hp"))-amount
+	body.set_meta("hp",left)
+	if left<=0:
+		feel.puff(self,point,BuildBook.SIZE[body.get_meta("piece")])
+		remove_piece(point)
+
+
+func clear() -> void:
+	hand.drop()
+	for point in placed.keys():
+		erase(point)
+	edit.history.clear()
+
+
 func preview(commit := false) -> bool:
-	if selected == -1:
-		return false
+	return selected>=0 and hand.update(commit)
+
+
+func piece() -> StaticBody3D:
+	var body = game.aim(8)
+	return body if body is StaticBody3D and body.has_meta("piece") else framed()
+
+
+# Looking through a window or an empty doorway still means that piece when nothing else of ours is behind it.
+func framed() -> StaticBody3D:
 	var eye: Camera3D = game.player.camera
-	var hit: Dictionary = game.ray(eye.global_position,eye.global_position-eye.global_basis.z*8,[game.player.get_rid()])
-	var id: String = IDS[selected]
-	var price: Dictionary = specs[id].cost
-	hint = "BUILD   "+specs[id].name+("   /   6 Gate" if id!="boxcar_gate" else "")+"\n"
-	for key in price:
-		hint += "%s %d/%d   " % [key.capitalize(),game.bag.count(key),price[key]]
-	ghost.visible = not hit.is_empty() and hit.collider.name == &"DepotYard"
-	if not ghost.visible:
-		hint += "\nAim at ground"
-		return false
-	var point: Vector3 = hit.position.round()
-	var problem := site(id,point)
-	hint += "\n"+(problem if problem else "Click to place")
-	ghost.mesh.size = size_of(id)
-	ghost.position = point+Vector3.UP*size_of(id).y*.5
-	ghost.material_override.albedo_color = Color("7effbc82") if not problem else Color("ff584b82")
-	return commit and not problem and place(id,hit.position)
+	var best := 8.0
+	var found: StaticBody3D
+	for body: StaticBody3D in placed.values():
+		if body.get_meta("piece") not in ["doorway","wall_window"] or not body.visible:
+			continue
+		var size: Vector3 = BuildBook.SIZE[body.get_meta("piece")]
+		var into := body.global_transform.affine_inverse()
+		var from := into*eye.global_position
+		var hit = AABB(Vector3(-size.x*.5,0,-size.z*.5),size).intersects_segment(from,into*(eye.global_position-eye.global_basis.z*best))
+		if hit!=null:
+			best = from.distance_to(hit)
+			found = body
+	return found
+
+
+# What E does to the piece in view, or an empty string.
+func focus() -> String:
+	if selected>=0 or placed.is_empty() or game.car.driving:
+		return ""
+	var body = game.aim(3)
+	if not body or not body.has_meta("piece"):
+		return ""
+	match body.get_meta("piece"):
+		"boxcar_gate": return "Close boxcar gate" if body.get_meta("opened") else "Open boxcar gate"
+		"gate_door": return "Close door" if body.get_meta("open",false) else "Open door"
+		"bed": return "Rest" if uses.can_rest() else ""
+	return ""
+
+
+func use() -> bool:
+	match focus():
+		"Open boxcar gate","Close boxcar gate": return toggle_gate(game.aim(3))
+		"Open door","Close door": return uses.swing(game.aim(3))
+		"Rest": return uses.rest()
+	return false
 
 
 func _physics_process(_delta: float) -> void:
+	wire.trace()
 	if selected >= 0:
 		preview()
+	elif hint:
+		hint = ""
+
+

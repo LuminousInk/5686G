@@ -8,6 +8,7 @@
     "mods": {
       "type": "object",
       "required": [
+        "yard_mg",
         "heavy_mg",
         "auto_turret",
         "rocket_pod",
@@ -71,12 +72,18 @@
                 "maximum": 999
               }
             }
+          },
+          "heat": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
           }
         },
         "required": [
           "slot",
           "damage",
           "cooldown",
+          "heat",
           "cost"
         ],
         "additionalProperties": false

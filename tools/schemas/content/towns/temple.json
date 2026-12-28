@@ -1,0 +1,235 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "id",
+  "name",
+  "bay",
+  "floor",
+  "skirt",
+  "tints",
+  "designs",
+  "lots",
+  "streets",
+  "props",
+  "freight",
+  "boarded"
+ ],
+ "properties": {
+  "schema": {
+   "const": "rh_town_v1"
+  },
+  "id": {
+   "type": "string"
+  },
+  "name": {
+   "type": "string"
+  },
+  "bay": {
+   "type": "number"
+  },
+  "floor": {
+   "type": "number"
+  },
+  "skirt": {
+   "type": "number"
+  },
+  "tints": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^[0-9a-f]{6}$"
+   }
+  },
+  "designs": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "kit",
+     "bays",
+     "deep",
+     "front",
+     "side"
+    ],
+    "properties": {
+     "kit": {
+      "enum": [
+       "terrace",
+       "works"
+      ]
+     },
+     "bays": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "deep": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "front": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^([a-z_]+|-|\\+)$"
+       }
+      }
+     },
+     "side": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^([a-z_]+|-|\\+)$"
+       }
+      }
+     },
+     "fire_escape": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "lots": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "design",
+     "at",
+     "turn",
+     "tint",
+     "sign"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "design": {
+      "type": "string"
+     },
+     "at": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "turn": {
+      "type": "number"
+     },
+     "tint": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "sign": {
+      "type": "string",
+      "maxLength": 24
+     }
+    }
+   }
+  },
+  "streets": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "from",
+     "to",
+     "half",
+     "walk"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "from": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "to": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "half": {
+      "type": "number"
+     },
+     "walk": {
+      "type": "number"
+     },
+     "walk_only": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "props": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "array",
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 3,
+     "maxItems": 3
+    }
+   }
+  },
+  "freight": {
+   "type": "array",
+   "items": {
+    "type": "array",
+    "minItems": 5,
+    "maxItems": 5,
+    "prefixItems": [
+     {
+      "enum": [
+       "container_oxide",
+       "container_teal",
+       "container_ochre",
+       "container_bone"
+      ]
+     }
+    ],
+    "items": {
+     "type": "number"
+    }
+   }
+  },
+  "boarded": {
+   "type": "array",
+   "items": {
+    "type": "array",
+    "minItems": 2,
+    "maxItems": 2,
+    "items": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  }
+ }
+}

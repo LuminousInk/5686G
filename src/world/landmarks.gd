@@ -122,6 +122,8 @@ func excluded(point: Vector3, margin := 0.0) -> bool:
 	if reserved(point,margin):
 		return true
 	point.y = 0
+	if zone.game.town and zone.game.town.covers(point+zone.position,maxf(1.5,margin)):
+		return true
 	for road in roads:
 		if not road.nearby(point,maxf(5,margin)):
 			continue
@@ -136,3 +138,4 @@ func scatter(root: Node3D, cell: int, span: float) -> void:
 	preload("res://world/escarpments.gd").new().build(self,root,cell,span)
 	preload("res://world/woodland.gd").new().build(self,root,cell,span)
 	rng.seed = 50000+cell
+

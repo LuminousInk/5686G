@@ -1,0 +1,237 @@
+class_name Director
+extends Node
+
+# Runs the act: the opening, the raids, the voice on the loudspeakers, the road north and the end.
+const RAIDS := {"first_bell":"raid_640","second_bell":"raid_915","hold":"raid_410","send":"raid_410","talk":"raid_410"}
+var game
+var words := {}
+var acting := false
+var label := ""
+var fighting := false
+var clock := 0.0
+var cues := []
+var built := false
+var sites: Sites
+var hours: Hours
+
+
+func _init(session) -> void:
+	game = session
+	name = "Director"
+	words = game.data("story/pages")
+
+
+func _ready() -> void:
+	sites = Sites.new(game)
+	add_child(sites)
+	hours = Hours.new(game)
+	add_child(hours)
+	game.story.fired.connect(heard)
+	game.story.moved.connect(moved)
+
+
+# A new game, from the first page.
+func begin() -> void:
+	acting = true
+	if game.story.order or game.story.has("old_save"):
+		return
+	game.news.show_pages(words.opening,opened)
+
+
+func opened() -> void:
+	game.player.rotation.y = PI
+	game.story.advertise("act1_timetable")
+	later(1.2,func(): speak("Loudspeaker","siren"))
+	later(5.0,func(): insist("raid_prologue"))
+
+
+func later(wait: float, what: Callable) -> void:
+	cues.append([clock+wait,what])
+
+
+# Lines the loudspeakers say, picked by what the player has done.
+func speak(who: String, set_name: String, gap := .4) -> void:
+	for row in words.speaker.get(set_name,[]):
+		if row.get("if",[]).all(game.story.has) and not row.get("unless",[]).any(game.story.has):
+			game.news.say(row.get("who",who),row.say,gap)
+
+
+func due() -> String:
+	return RAIDS.get(game.story.quests["act1_timetable"].stage,"")
+
+
+# The yard bell. It brings on whatever is due next.
+func ring() -> bool:
+	if game.yard.defense.active or game.hp<=0:
+		return false
+	if not Thumbs.in_yard(game):
+		game.notify("Go back to the yard first")
+		return false
+	var next := due()
+	if next.is_empty():
+		if game.story.has("act1_complete"):
+			# First the stragglers, then the yard's own raids, which grow for as long as anyone wants them.
+			if not game.story.has("raid_after"):
+				return raid("raid_after")
+			return raid("raid_endless")
+		game.notify("Nothing is due yet")
+		return false
+	if next=="raid_410" and game.story.at("act1_timetable","send") and not game.story.has("governor_fitted"):
+		game.notify("Prepare the tanker departure interlock first")
+		return false
+	if game.story.at("act1_timetable","talk") and not game.story.has("wendell_relieved"):
+		# He comes in alone, and waits to be spoken to.
+		if game.story.mark("parley"):
+			speak("Ticket","parley")
+		else:
+			game.notify("He is waiting at the front gate")
+		return true
+	return raid(next)
+
+
+func heard(event: String) -> void:
+	if event=="wendell_relieved":
+		game.story.mark("plan_talking")
+		later(4,func(): insist("raid_410"))
+	elif event=="quest:triage_accept":
+		game.story.mark("triage_open")
+
+
+func ready_to_ring() -> bool:
+	return Thumbs.in_yard(game) and (not due().is_empty() or game.story.has("act1_complete"))
+
+
+# Dead, and up again on the turntable. Nothing that was won is lost; the same fight is still owed.
+func again() -> void:
+	fighting = false
+	label = ""
+	cues.clear()
+	sites.clear()
+	if game.story.at("act1_timetable","wake"):
+		later(2.5,func(): insist("raid_prologue"))
+	elif due():
+		game.notify("Ring the bell to try again")
+
+
+func raid(id: String) -> bool:
+	var plan: Dictionary = words.raids.get(id,{})
+	var groups: Array = plan.get("groups",[])
+	var lanes: Array = plan.get("lanes",[])
+	for turn in plan.get("turns",[]):
+		if turn.get("if",[]).all(game.story.has) and (not turn.has("at") or game.story.at(turn.at[0],turn.at[1])):
+			groups = turn.get("groups",groups)
+			lanes = turn.get("lanes",lanes)
+			break
+	var defense = game.yard.defense
+	if groups.is_empty():
+		groups = defense.waves[mini(defense.completed+2,defense.waves.size()-1)].groups
+	var ok: bool = defense.start_custom(groups,lanes,id,id=="raid_endless" and defense.completed<defense.waves.size())
+	if not ok:
+		return false
+	label = id
+	fighting = true
+	game.notify(plan.get("title","They are back"))
+	speak("The Tallyman",id)
+	game.story.fired.emit("bell")
+	return true
+
+
+# The way in may still be being measured just after a load. A raid that is owed keeps asking until it starts.
+func insist(id: String) -> void:
+	if not game.yard.defense.active and game.hp>0 and not raid(id):
+		later(.5,func(): insist(id))
+
+
+func over() -> void:
+	var id := label
+	label = ""
+	if id.is_empty():
+		return
+	# Supplies first, so the news of what comes next is the last thing on the glass.
+	game.story.mark(id)
+	speak("Loudspeaker",id+"_after")
+	if id=="raid_410":
+		later(3.5,finale)
+	else:
+		game.story.fire(id)
+	if game.front:
+		var load_up: Dictionary = Front.SUPPLIES.duplicate()
+		if game.story.has("freight_priority_promised") or game.story.has("both_promised"):
+			load_up.metal_scrap = 12
+		if game.bag.exchange(load_up):
+			game.notify("Supplies in   ·   "+"   ".join(load_up.keys().map(func(id): return "+%d %s" % [load_up[id],PadPages.label(id)])))
+		game.saves.checkpoint()
+
+
+func finale() -> void:
+	var how: String = {"hold":"held","send":"sent","talk":"relieved"}.get(game.story.quests["act1_timetable"].stage,"held")
+	game.story.fire("raid_410")
+	var pages := []
+	for row in words.ending:
+		if row.get("if",[]).all(game.story.has) and not row.get("unless",[]).any(game.story.has):
+			pages.append(row)
+	if how=="sent":
+		await Departure.begin(game).gone
+		sync_tanker()
+	game.news.show_pages(pages,func():
+		game.saves.checkpoint()
+		game.notify("Act One complete   ·   The yard is yours. Ring the bell when you want a fight"))
+
+
+# The tanker is the only departing fixture. Story flags control its availability.
+# No. 6 remains the stationary Boneyard reactor on every ending and load.
+func sync_tanker() -> void:
+	if game.fixtures:
+		game.fixtures.refresh()
+
+
+func moved(quest: String, stage: String) -> void:
+	if quest=="act1_timetable":
+		speak("Loudspeaker","at_"+stage)
+
+
+func _physics_process(delta: float) -> void:
+	clock += delta
+	for cue in cues.duplicate():
+		if clock>=cue[0]:
+			cues.erase(cue)
+			cue[1].call()
+	var defense = game.yard.defense
+	if fighting and not defense.active:
+		fighting = false
+		if game.hp>0 and defense.attackers.is_empty():
+			over()
+		else:
+			label = ""
+	# Doc Vance said she would come out once. She does.
+	if fighting and label=="raid_410" and game.hp>0 and game.hp<30 and game.story.has("vance_stands") and game.story.mark("vance_came"):
+		game.hp = mini(game.progress.max_hp(),game.hp+60)
+		game.news.say("Vance","Got you. Hold still. All right, stop holding still.")
+	if Engine.get_physics_frames()%90==0:
+		notice()
+	if not built and game.story.built():
+		built = true
+	if built and game.story.at("act1_timetable","build"):
+		game.story.fire("built")
+	if built and game.story.at("side_neighbors","locked") and game.story.has("raid_640"):
+		game.story.fire("envoy_here")
+
+
+# People talk about what goes up.
+func notice() -> void:
+	for site in game.plots.sites:
+		if site.building:
+			game.story.mark("built_"+site.building)
+
+
+# What is still owed when a save is loaded.
+func resume() -> void:
+	acting = game.front!=null
+	cues.clear()
+	label = ""
+	fighting = false
+	built = false
+	sites.clear()
+	sync_tanker()
+	if acting and game.story.at("act1_timetable","wake"):
+		later(2,func(): insist("raid_prologue"))

@@ -24,7 +24,7 @@ func _init(session) -> void:
 		shape.shape = box
 		shape.position.y = .23
 		body.add_child(shape)
-		if not Visuals.mount(body,spec):
+		if not Visuals.mount(body,{"mesh_path":"res://archive/prop/salvage_crate.gltf"}) and not Visuals.mount(body,spec):
 			for y in [.2,.43]:
 				var part := MeshInstance3D.new()
 				var mesh := BoxMesh.new()
@@ -72,7 +72,7 @@ func open(index: int) -> void:
 
 
 func row_count() -> int:
-	return [game.armory.weapons.size()+2+junk.size(),InventoryState.RESOURCES.size(),game.progress.catalog.size(),1,GameSettings.ROWS.size()][tab]
+	return [game.armory.weapons.size()+2+junk.size(),InventoryState.RESOURCES.size(),game.progress.catalog.size(),maxi(1,PadPages.known(game).size()),GameSettings.ROWS.size()][tab]
 
 
 # Equip a listed weapon or use the selected supply.
@@ -84,10 +84,34 @@ func use_row() -> void:
 		game.consume(["food","water"][cursor-arms])
 
 
+func setting_text(id: String) -> String:
+	if game.front:
+		if id=="sensitivity":
+			return "%.1f" % game.front.feel
+		if id=="quality":
+			return Front.LEVELS[game.front.level]
+	return GameSettings.text(id)
+
+
+func setting_nudge(id: String, way: int) -> void:
+	# Front and the stock shell use their existing independent input authorities.
+	if game.front:
+		if id=="sensitivity":
+			game.front.feel = clampf(game.front.feel+way*.1,.2,4.0)
+			game.front.store()
+			return
+		if id=="quality":
+			game.front.level = posmod(game.front.level+way,Front.LEVELS.size())
+			game.front.apply()
+			game.front.store()
+			return
+	GameSettings.nudge(game,id,way)
+
+
 func input_key(key: int) -> void:
 	game.sounds.cue("move" if key in [KEY_UP,KEY_DOWN] else "click")
 	if tab==4 and key in [KEY_LEFT,KEY_RIGHT,KEY_ENTER]:
-		GameSettings.nudge(game,GameSettings.ROWS[cursor][0],-1 if key==KEY_LEFT else 1)
+		setting_nudge(GameSettings.ROWS[cursor][0],-1 if key==KEY_LEFT else 1)
 		return
 	match key:
 		KEY_ESCAPE,KEY_TAB:
@@ -107,6 +131,8 @@ func input_key(key: int) -> void:
 				use_row()
 			elif tab==2:
 				game.pick_perk(game.progress.catalog.keys()[cursor])
+			elif tab==3 and PadPages.known(game) and not game.story.finished(PadPages.known(game)[cursor]):
+				game.story.tracked = PadPages.known(game)[cursor]
 		KEY_R:
 			if tab==1:
 				game.saves.drop(InventoryState.RESOURCES[cursor])

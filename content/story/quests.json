@@ -1,0 +1,1679 @@
+{
+ "schema": "rh_story_v1",
+ "quests": [
+  {
+   "id": "act1_timetable",
+   "title": "Dead Man's Throttle — What's in the Tank",
+   "main": true,
+   "initial_stage": "wake",
+   "terminal_stages": [
+    "held",
+    "sent",
+    "relieved"
+   ],
+   "stages": [
+    {
+     "id": "wake",
+     "objective": "Something followed the convoy in. Kill it before it finds the stragglers.",
+     "at": [
+      "gate"
+     ]
+    },
+    {
+     "id": "meet",
+     "objective": "Find Ticket, the yard trader, by No. 6. Randy, the Boneyard foreman, still needs reactivation.",
+     "at": [
+      "ticket"
+     ]
+    },
+    {
+     "id": "pilot",
+     "objective": "See to the light on Locomotive No. 6, then settle who gets its power.",
+     "at": [
+      "no6!tag_read",
+      "ticket"
+     ]
+    },
+    {
+     "id": "build",
+     "objective": "Put a building up. The north-east plot is ready now, or raise the powerhouse by the west train.",
+     "at": [
+      "plot"
+     ]
+    },
+    {
+     "id": "first_bell",
+     "objective": "The gate changes at 6:40, and somebody else knows it. Ask Deacon to ring the bell when you are ready for it.",
+     "at": [
+      "deacon"
+     ]
+    },
+    {
+     "id": "waybill",
+     "objective": "One of them was carrying a punched waybill. Show it to the Dealer.",
+     "at": [
+      "dealer"
+     ]
+    },
+    {
+     "id": "trail",
+     "objective": "Find out who in Temple has been selling the yard's watch list.",
+     "at": []
+    },
+    {
+     "id": "second_bell",
+     "objective": "The next gate change on the waybill is 9:15. Ring the bell when you are ready.",
+     "at": [
+      "deacon"
+     ]
+    },
+    {
+     "id": "scout",
+     "objective": "Overlord Hephaestus wants the tanker in the shed. Jo Baca has seen his people getting ready to move it.",
+     "at": [
+      "jo"
+     ]
+    },
+    {
+     "id": "road",
+     "objective": "Go up I-35 and bring the prisoners home.",
+     "at": []
+    },
+    {
+     "id": "last_call",
+     "objective": "The Horde comes for the tanker at 4:10. Decide with Ticket what happens to it.",
+     "at": [
+      "ticket"
+     ]
+    },
+    {
+     "id": "hold",
+     "objective": "Hold the yard. Ring the bell when everyone is where they should be.",
+     "at": [
+      "deacon"
+     ]
+    },
+    {
+     "id": "send",
+     "objective": "Prepare the tanker departure interlock at No. 6, then ring the bell. Keep the stationary reactor here.",
+     "at": [
+      "no6!governor_fitted",
+      "deacon"
+     ]
+    },
+    {
+     "id": "talk",
+     "objective": "Ring the bell, then meet the Tallyman at the front gate. Alone.",
+     "at": [
+      "deacon"
+     ]
+    },
+    {
+     "id": "held",
+     "objective": "The yard held.",
+     "at": []
+    },
+    {
+     "id": "sent",
+     "objective": "The sealed tanker was transferred out of the yard and denied to the Horde.",
+     "at": []
+    },
+    {
+     "id": "relieved",
+     "objective": "The night watchman went off shift.",
+     "at": []
+    }
+   ],
+   "transitions": [
+    {
+     "id": "t_followed",
+     "from": "wake",
+     "to": "meet",
+     "requires": [],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Three ghouls followed the convoy to the gate. They did not follow it any further.",
+     "xp": 60,
+     "event": "raid_prologue"
+    },
+    {
+     "id": "t_met",
+     "from": "meet",
+     "to": "pilot",
+     "requires": [],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Ticket keeps the trade ledger while Randy, the Boneyard foreman, is out of action.",
+     "event": "quest:pilot_accept"
+    },
+    {
+     "id": "t_lit",
+     "from": "pilot",
+     "to": "build",
+     "requires": [],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "No. 6 still has a live reactor. Somebody has punched a time in the tag.",
+     "event": "quest:pilot_done"
+    },
+    {
+     "id": "t_built",
+     "from": "build",
+     "to": "first_bell",
+     "requires": [],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "The yard has one more roof than it did.",
+     "xp": 40,
+     "event": "built"
+    },
+    {
+     "id": "t_640",
+     "from": "first_bell",
+     "to": "waybill",
+     "requires": [],
+     "set_flags": [
+      "raid_on_time"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "They came at 6:40, on the minute the gate changes.",
+     "xp": 80,
+     "event": "raid_640"
+    },
+    {
+     "id": "t_shown",
+     "from": "waybill",
+     "to": "trail",
+     "requires": [],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "The Dealer knows that punch. It comes from Temple.",
+     "event": "quest:dealer_accept"
+    },
+    {
+     "id": "t_named",
+     "from": "trail",
+     "to": "second_bell",
+     "requires": [],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Amos Teel sold the watch list. The Horde has his daughter.",
+     "event": "quest:dealer_done"
+    },
+    {
+     "id": "t_915",
+     "from": "second_bell",
+     "to": "scout",
+     "requires": [],
+     "set_flags": [
+      "heard_conductor"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "The Ironhide Horde, and what it wants: the tanker behind No. 6.",
+     "xp": 120,
+     "event": "raid_915"
+    },
+    {
+     "id": "t_hired",
+     "from": "scout",
+     "to": "road",
+     "requires": [],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Jo Baca has seen I-35 being cleared at Milepost 9. By people in chains.",
+     "event": "quest:scout_accept"
+    },
+    {
+     "id": "t_home",
+     "from": "road",
+     "to": "last_call",
+     "requires": [],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "The prisoners are out. Hephaestus is sending a hauler for the tanker anyway.",
+     "event": "quest:scout_done"
+    },
+    {
+     "id": "t_hold",
+     "from": "last_call",
+     "to": "hold",
+     "requires": [],
+     "set_flags": [
+      "plan_hold"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Nobody gets the tanker. The yard stands and fights."
+    },
+    {
+     "id": "t_send",
+     "from": "last_call",
+     "to": "send",
+     "requires": [],
+     "set_flags": [
+      "plan_send"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Arrange a sealed tanker handoff after the raid. No. 6 remains the Boneyard's stationary reactor."
+    },
+    {
+     "id": "t_talk",
+     "from": "last_call",
+     "to": "talk",
+     "requires": [
+      "knows_wendell"
+     ],
+     "set_flags": [
+      "plan_talk"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Somebody should have relieved Wendell Oakes nineteen years ago."
+    },
+    {
+     "id": "t_unhold",
+     "from": "hold",
+     "to": "last_call",
+     "requires": [],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Changed your mind."
+    },
+    {
+     "id": "t_unsend",
+     "from": "send",
+     "to": "last_call",
+     "requires": [],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Changed your mind."
+    },
+    {
+     "id": "t_untalk",
+     "from": "talk",
+     "to": "last_call",
+     "requires": [],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Changed your mind."
+    },
+    {
+     "id": "t_held",
+     "from": "hold",
+     "to": "held",
+     "requires": [],
+     "set_flags": [
+      "act1_complete",
+      "ending_held"
+     ],
+     "reward": {
+      "caps": 150,
+      "reputation": {
+       "roundhouse": 4
+      }
+     },
+     "summary": "The 4:10 came with everything it had, and the yard was still there afterwards.",
+     "xp": 300,
+     "event": "raid_410"
+    },
+    {
+     "id": "t_sent",
+     "from": "send",
+     "to": "sent",
+     "requires": [],
+     "set_flags": [
+      "act1_complete",
+      "ending_sent"
+     ],
+     "reward": {
+      "caps": 80,
+      "reputation": {
+       "roundhouse": -1,
+       "lone_star": 2
+      }
+     },
+     "summary": "The sealed tanker was taken away; No. 6 and the yard's reactor remain. Hephaestus did not get the shipment.",
+     "xp": 300,
+     "event": "raid_410"
+    },
+    {
+     "id": "t_relieved",
+     "from": "talk",
+     "to": "relieved",
+     "requires": [],
+     "set_flags": [
+      "act1_complete",
+      "ending_relieved"
+     ],
+     "reward": {
+      "caps": 40,
+      "reputation": {
+       "roundhouse": 3,
+       "temple": 2
+      }
+     },
+     "summary": "Wendell Oakes signed the book and went off shift.",
+     "xp": 350,
+     "event": "raid_410",
+     "needs": [
+      "wendell_relieved"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "act1_pilot_light",
+   "title": "A Light in the Roundhouse",
+   "giver": "ticket",
+   "initial_stage": "available",
+   "terminal_stages": [
+    "clinic_priority",
+    "freight_priority",
+    "shared_schedule",
+    "both_running"
+   ],
+   "stages": [
+    {
+     "id": "available",
+     "objective": "Speak to Ticket.",
+     "at": []
+    },
+    {
+     "id": "inspect",
+     "objective": "Read the maintenance tag on Locomotive No. 6.",
+     "at": [
+      "no6"
+     ]
+    },
+    {
+     "id": "report",
+     "objective": "Tell Ticket what the tag says.",
+     "at": [
+      "ticket"
+     ]
+    },
+    {
+     "id": "clinic_priority",
+     "objective": "The clinic car gets No. 6's spare power.",
+     "at": []
+    },
+    {
+     "id": "freight_priority",
+     "objective": "The freight dock gets No. 6's spare power.",
+     "at": []
+    },
+    {
+     "id": "shared_schedule",
+     "objective": "Clinic and freight take turns.",
+     "at": []
+    },
+    {
+     "id": "both_running",
+     "objective": "Rewired. Both run, and Ticket is annoyed he did not think of it.",
+     "at": []
+    }
+   ],
+   "transitions": [
+    {
+     "id": "pilot_accept",
+     "from": "available",
+     "to": "inspect",
+     "requires": [],
+     "set_flags": [
+      "pilot_light_job_taken"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Ticket wants the tag on No. 6 read."
+    },
+    {
+     "id": "pilot_tag_found",
+     "from": "inspect",
+     "to": "report",
+     "requires": [],
+     "set_flags": [
+      "locomotive6_status_reported"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Reactor live. Pilot out. And a small star-shaped hole punched beside the words GATE CHANGES 6:40.",
+     "event": "tag_read"
+    },
+    {
+     "id": "pilot_clinic",
+     "from": "report",
+     "to": "clinic_priority",
+     "requires": [],
+     "set_flags": [
+      "pilot_light_resolved",
+      "clinic_priority_promised"
+     ],
+     "reward": {
+      "caps": 25,
+      "reputation": {
+       "roundhouse": 3,
+       "lone_star": -1
+      }
+     },
+     "summary": "Clinic first.",
+     "xp": 80
+    },
+    {
+     "id": "pilot_freight",
+     "from": "report",
+     "to": "freight_priority",
+     "requires": [],
+     "set_flags": [
+      "pilot_light_resolved",
+      "freight_priority_promised"
+     ],
+     "reward": {
+      "caps": 40,
+      "reputation": {
+       "roundhouse": -1,
+       "lone_star": 3
+      }
+     },
+     "summary": "Freight first.",
+     "xp": 80
+    },
+    {
+     "id": "pilot_share",
+     "from": "report",
+     "to": "shared_schedule",
+     "requires": [],
+     "set_flags": [
+      "pilot_light_resolved",
+      "shared_schedule_promised"
+     ],
+     "reward": {
+      "caps": 30,
+      "reputation": {
+       "roundhouse": 1,
+       "lone_star": 1
+      }
+     },
+     "summary": "They take turns.",
+     "xp": 80
+    },
+    {
+     "id": "pilot_rewire",
+     "from": "report",
+     "to": "both_running",
+     "requires": [],
+     "set_flags": [
+      "pilot_light_resolved",
+      "both_promised"
+     ],
+     "reward": {
+      "caps": 30,
+      "reputation": {
+       "roundhouse": 2,
+       "lone_star": 2
+      }
+     },
+     "summary": "You split the feed yourself. Both run.",
+     "xp": 110,
+     "cost": {
+      "circuitry": 3
+     }
+    }
+   ],
+   "short": "pilot"
+  },
+  {
+   "id": "act1_brazos_rumors",
+   "title": "Weight of a Word",
+   "giver": "dealer",
+   "initial_stage": "locked",
+   "terminal_stages": [
+    "open_record",
+    "rail_record",
+    "private_record",
+    "double_agent"
+   ],
+   "stages": [
+    {
+     "id": "locked",
+     "objective": "Get through the 6:40.",
+     "at": []
+    },
+    {
+     "id": "available",
+     "objective": "Show the Dealer the waybill.",
+     "at": [
+      "dealer"
+     ]
+    },
+    {
+     "id": "trail",
+     "objective": "Follow the punched waybill to Temple. The driver drinks at the Wildflower Diner; the punch belongs to the Freight Depot.",
+     "at": [
+      "cass!cass_told",
+      "ledger!ledger_read"
+     ]
+    },
+    {
+     "id": "teel",
+     "objective": "Amos Teel is the clerk whose punch it is. Find him. People say he waits for a bus.",
+     "at": [
+      "teel"
+     ]
+    },
+    {
+     "id": "weigh",
+     "objective": "Take Teel's name back to the Dealer and decide what it is worth.",
+     "at": [
+      "dealer"
+     ]
+    },
+    {
+     "id": "open_record",
+     "objective": "Teel's name is on the board.",
+     "at": []
+    },
+    {
+     "id": "rail_record",
+     "objective": "The railroad has Teel's name.",
+     "at": []
+    },
+    {
+     "id": "private_record",
+     "objective": "Teel's name is in the Dealer's drawer.",
+     "at": []
+    },
+    {
+     "id": "double_agent",
+     "objective": "Teel still sells watch lists. You write them now.",
+     "at": []
+    }
+   ],
+   "transitions": [
+    {
+     "id": "dealer_unlock",
+     "from": "locked",
+     "to": "available",
+     "requires": [],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "A raider died holding a waybill with our gate changes on it.",
+     "event": "raid_640"
+    },
+    {
+     "id": "dealer_accept",
+     "from": "available",
+     "to": "trail",
+     "requires": [],
+     "set_flags": [
+      "dealer_intel_heard"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Star-shaped punch. Only the Temple depot has one.",
+     "xp": 20
+    },
+    {
+     "id": "dealer_cass",
+     "from": "trail",
+     "to": "teel",
+     "requires": [],
+     "set_flags": [
+      "knows_teel"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Cass Wheelock carried the papers and never asked.",
+     "xp": 40,
+     "event": "cass_told"
+    },
+    {
+     "id": "dealer_ledger",
+     "from": "trail",
+     "to": "teel",
+     "requires": [],
+     "set_flags": [
+      "knows_teel"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "The depot ledger lists the minutes our gate stands empty.",
+     "xp": 40,
+     "event": "ledger_read"
+    },
+    {
+     "id": "dealer_teel",
+     "from": "teel",
+     "to": "weigh",
+     "requires": [],
+     "set_flags": [
+      "met_teel"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "They have his daughter Ruth at Milepost 9. Every list buys her a week.",
+     "xp": 40,
+     "event": "teel_told"
+    },
+    {
+     "id": "dealer_open",
+     "from": "weigh",
+     "to": "open_record",
+     "requires": [],
+     "set_flags": [
+      "dealer_deal_resolved",
+      "brazos_report_public"
+     ],
+     "reward": {
+      "caps": 20,
+      "reputation": {
+       "roundhouse": 2,
+       "lone_star": -1,
+       "temple": -1
+      }
+     },
+     "summary": "You put his name on the board.",
+     "xp": 80
+    },
+    {
+     "id": "dealer_rail",
+     "from": "weigh",
+     "to": "rail_record",
+     "requires": [],
+     "set_flags": [
+      "dealer_deal_resolved",
+      "brazos_report_rail"
+     ],
+     "reward": {
+      "caps": 35,
+      "reputation": {
+       "roundhouse": -1,
+       "lone_star": 2
+      }
+     },
+     "summary": "You sold his name to the railroad.",
+     "xp": 80
+    },
+    {
+     "id": "dealer_private",
+     "from": "weigh",
+     "to": "private_record",
+     "requires": [],
+     "set_flags": [
+      "dealer_deal_resolved",
+      "brazos_report_sealed"
+     ],
+     "reward": {
+      "caps": 10,
+      "reputation": {
+       "roundhouse": 1
+      }
+     },
+     "summary": "You kept his name quiet.",
+     "xp": 80
+    },
+    {
+     "id": "dealer_double",
+     "from": "weigh",
+     "to": "double_agent",
+     "requires": [],
+     "set_flags": [
+      "dealer_deal_resolved",
+      "teel_double"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {
+       "roundhouse": 1,
+       "temple": 2
+      }
+     },
+     "summary": "Teel sends the Horde the watch list you wrote.",
+     "xp": 120,
+     "needs": [
+      "teel_turned"
+     ]
+    }
+   ],
+   "short": "dealer"
+  },
+  {
+   "id": "act1_ranch_scout",
+   "title": "What the Wind Knows",
+   "giver": "jo",
+   "initial_stage": "locked",
+   "terminal_stages": [
+    "ranch_copy",
+    "roundhouse_copy",
+    "joint_copy"
+   ],
+   "stages": [
+    {
+     "id": "locked",
+     "objective": "Get through the 9:15.",
+     "at": []
+    },
+    {
+     "id": "available",
+     "objective": "Speak to Jo Baca, the Palo Pinto scout.",
+     "at": [
+      "jo"
+     ]
+    },
+    {
+     "id": "survey",
+     "objective": "Read the entry Jo marked in the outbound register, on the board by the front gate.",
+     "at": [
+      "board"
+     ]
+    },
+    {
+     "id": "road",
+     "objective": "Take the truck north on I-35 to Milepost 9.",
+     "at": [
+      "milepost"
+     ]
+    },
+    {
+     "id": "camp",
+     "objective": "Free the prisoners at Milepost 9.",
+     "at": [
+      "milepost"
+     ]
+    },
+    {
+     "id": "report",
+     "objective": "Tell Jo what you found and decide who hears it first.",
+     "at": [
+      "jo"
+     ]
+    },
+    {
+     "id": "ranch_copy",
+     "objective": "The ranch heard first.",
+     "at": []
+    },
+    {
+     "id": "roundhouse_copy",
+     "objective": "The yard heard first.",
+     "at": []
+    },
+    {
+     "id": "joint_copy",
+     "objective": "Both heard at once.",
+     "at": []
+    }
+   ],
+   "transitions": [
+    {
+     "id": "scout_unlock",
+     "from": "locked",
+     "to": "available",
+     "requires": [],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Jo Baca rode in during the shooting and tied her horse to nothing.",
+     "event": "raid_915"
+    },
+    {
+     "id": "scout_accept",
+     "from": "available",
+     "to": "survey",
+     "requires": [],
+     "set_flags": [
+      "scout_job_taken"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Jo wants you to read the register before she says anything."
+    },
+    {
+     "id": "scout_register_read",
+     "from": "survey",
+     "to": "road",
+     "requires": [],
+     "set_flags": [
+      "ranch_register_checked"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Forty miles of I-35, cleared by people in chains. Two of them had tags from your convoy.",
+     "xp": 30,
+     "event": "register_read"
+    },
+    {
+     "id": "scout_there",
+     "from": "road",
+     "to": "camp",
+     "requires": [],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Milepost 9.",
+     "xp": 40,
+     "event": "reached_milepost"
+    },
+    {
+     "id": "scout_free",
+     "from": "camp",
+     "to": "report",
+     "requires": [],
+     "set_flags": [
+      "gang_freed"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Eleven went north. Ten came back, and Ruth Teel.",
+     "xp": 160,
+     "event": "camp_cleared"
+    },
+    {
+     "id": "scout_ranch",
+     "from": "report",
+     "to": "ranch_copy",
+     "requires": [],
+     "set_flags": [
+      "ranch_report_resolved",
+      "report_ranch_first"
+     ],
+     "reward": {
+      "caps": 25,
+      "reputation": {
+       "roundhouse": -1,
+       "palo_pinto_ranch": 3
+      }
+     },
+     "summary": "Palo Pinto sends riders.",
+     "xp": 60
+    },
+    {
+     "id": "scout_roundhouse",
+     "from": "report",
+     "to": "roundhouse_copy",
+     "requires": [],
+     "set_flags": [
+      "ranch_report_resolved",
+      "report_roundhouse_first"
+     ],
+     "reward": {
+      "caps": 40,
+      "reputation": {
+       "roundhouse": 3,
+       "palo_pinto_ranch": -1
+      }
+     },
+     "summary": "The yard keeps the news, and the freed men take rifles.",
+     "xp": 60
+    },
+    {
+     "id": "scout_joint",
+     "from": "report",
+     "to": "joint_copy",
+     "requires": [],
+     "set_flags": [
+      "ranch_report_resolved",
+      "report_joint_copy"
+     ],
+     "reward": {
+      "caps": 30,
+      "reputation": {
+       "roundhouse": 1,
+       "palo_pinto_ranch": 1
+      }
+     },
+     "summary": "Both know. Neither is quite ready.",
+     "xp": 60
+    }
+   ],
+   "short": "scout"
+  },
+  {
+   "id": "side_house_special",
+   "title": "House Special",
+   "giver": "mabel",
+   "initial_stage": "available",
+   "terminal_stages": [
+    "abernathy_stays",
+    "abernathy_gone",
+    "partners"
+   ],
+   "stages": [
+    {
+     "id": "available",
+     "objective": "Mabel at the Wildflower has a meat problem.",
+     "at": []
+    },
+    {
+     "id": "locker",
+     "objective": "Something is eating Mabel's brisket. Look behind Blackland Cold Storage.",
+     "at": [
+      "locker"
+     ]
+    },
+    {
+     "id": "found",
+     "objective": "The thing in the cold store is called Mr. Abernathy. Talk to him.",
+     "at": [
+      "abernathy"
+     ]
+    },
+    {
+     "id": "tell",
+     "objective": "Tell Mabel something.",
+     "at": [
+      "mabel"
+     ]
+    },
+    {
+     "id": "abernathy_stays",
+     "objective": "Mabel thinks it was dogs.",
+     "at": []
+    },
+    {
+     "id": "abernathy_gone",
+     "objective": "Mr. Abernathy moved on.",
+     "at": []
+    },
+    {
+     "id": "partners",
+     "objective": "The Wildflower has a new silent partner.",
+     "at": []
+    }
+   ],
+   "transitions": [
+    {
+     "id": "special_accept",
+     "from": "available",
+     "to": "locker",
+     "requires": [],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Forty pounds of brisket, gone. She counts."
+    },
+    {
+     "id": "special_clear",
+     "from": "locker",
+     "to": "found",
+     "requires": [],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Skitters, mostly. And one man in a cardigan.",
+     "xp": 80,
+     "event": "locker_cleared"
+    },
+    {
+     "id": "special_meet",
+     "from": "found",
+     "to": "tell",
+     "requires": [],
+     "set_flags": [
+      "met_abernathy"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "He owned the place. Technically he still does.",
+     "xp": 20,
+     "event": "abernathy_met"
+    },
+    {
+     "id": "special_lie",
+     "from": "tell",
+     "to": "abernathy_stays",
+     "requires": [],
+     "set_flags": [
+      "abernathy_hidden"
+     ],
+     "reward": {
+      "caps": 30,
+      "reputation": {
+       "temple": 1
+      }
+     },
+     "summary": "You blamed it on dogs.",
+     "xp": 60
+    },
+    {
+     "id": "special_rat",
+     "from": "tell",
+     "to": "abernathy_gone",
+     "requires": [],
+     "set_flags": [
+      "abernathy_ratted"
+     ],
+     "reward": {
+      "caps": 45,
+      "reputation": {
+       "temple": -1
+      }
+     },
+     "summary": "You told Mabel. She went over with the big pan.",
+     "xp": 60
+    },
+    {
+     "id": "special_deal",
+     "from": "tell",
+     "to": "partners",
+     "requires": [],
+     "set_flags": [
+      "abernathy_partner"
+     ],
+     "reward": {
+      "caps": 30,
+      "reputation": {
+       "temple": 3
+      }
+     },
+     "summary": "He supplies the cold. She supplies the meat. Nobody mentions the smell.",
+     "xp": 100,
+     "items": {
+      "food": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "side_room_six",
+   "title": "Room Six",
+   "giver": "lottie",
+   "initial_stage": "available",
+   "terminal_stages": [
+    "settled",
+    "argued"
+   ],
+   "stages": [
+    {
+     "id": "available",
+     "objective": "Lottie Greer at the Railhead Hotel keeps a room for somebody.",
+     "at": []
+    },
+    {
+     "id": "bill",
+     "objective": "Lottie will open Room Six when Wendell Oakes's bill is paid. Forty caps, or a better argument.",
+     "at": [
+      "lottie"
+     ]
+    },
+    {
+     "id": "settled",
+     "objective": "The bill is paid.",
+     "at": []
+    },
+    {
+     "id": "argued",
+     "objective": "The bill is forgiven.",
+     "at": []
+    }
+   ],
+   "transitions": [
+    {
+     "id": "six_hear",
+     "from": "available",
+     "to": "bill",
+     "requires": [],
+     "set_flags": [
+      "heard_room_six"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Night watchman. Paid monthly. Went to work nineteen years ago.",
+     "xp": 20
+    },
+    {
+     "id": "six_pay",
+     "from": "bill",
+     "to": "settled",
+     "requires": [],
+     "set_flags": [
+      "has_dispatch_book",
+      "knows_wendell"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {
+       "temple": 1
+      }
+     },
+     "summary": "His rule book, his lamp, and one clean shirt.",
+     "xp": 80,
+     "cost": {
+      "caps": 40
+     }
+    },
+    {
+     "id": "six_argue",
+     "from": "bill",
+     "to": "argued",
+     "requires": [],
+     "set_flags": [
+      "has_dispatch_book",
+      "knows_wendell"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {
+       "temple": 1
+      }
+     },
+     "summary": "A man taken on shift is still on shift. Lottie had to agree.",
+     "xp": 100
+    }
+   ]
+  },
+  {
+   "id": "side_dead_air",
+   "title": "Dead Air",
+   "giver": "hollis",
+   "initial_stage": "available",
+   "terminal_stages": [
+    "news",
+    "music"
+   ],
+   "stages": [
+    {
+     "id": "available",
+     "objective": "Hollis Pike fixes radios in Temple and has nobody to call.",
+     "at": []
+    },
+    {
+     "id": "parts",
+     "objective": "Bring Hollis 4 circuitry for the yard's transmitter.",
+     "at": [
+      "hollis"
+     ]
+    },
+    {
+     "id": "mast",
+     "objective": "Fit Hollis's crystal to the radio mast by the water tower in the yard.",
+     "at": [
+      "mast"
+     ]
+    },
+    {
+     "id": "choose",
+     "objective": "Tell Hollis what the yard should broadcast.",
+     "at": [
+      "hollis"
+     ]
+    },
+    {
+     "id": "news",
+     "objective": "The yard reads the news on the hour.",
+     "at": []
+    },
+    {
+     "id": "music",
+     "objective": "The yard plays music. Mostly the one record.",
+     "at": []
+    }
+   ],
+   "transitions": [
+    {
+     "id": "air_accept",
+     "from": "available",
+     "to": "parts",
+     "requires": [],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Four boards and he can put the yard on the air."
+    },
+    {
+     "id": "air_parts",
+     "from": "parts",
+     "to": "mast",
+     "requires": [],
+     "set_flags": [
+      "has_crystal"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "One crystal, wrapped in a sock.",
+     "xp": 40,
+     "cost": {
+      "circuitry": 4
+     }
+    },
+    {
+     "id": "air_mast",
+     "from": "mast",
+     "to": "choose",
+     "requires": [],
+     "set_flags": [
+      "mast_live"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "The mast hums. Dogs dislike it.",
+     "xp": 60,
+     "event": "mast_fitted"
+    },
+    {
+     "id": "air_news",
+     "from": "choose",
+     "to": "news",
+     "requires": [],
+     "set_flags": [
+      "radio_news"
+     ],
+     "reward": {
+      "caps": 20,
+      "reputation": {
+       "temple": 2
+      }
+     },
+     "summary": "Raid times, water prices, the names of the missing.",
+     "xp": 60
+    },
+    {
+     "id": "air_music",
+     "from": "choose",
+     "to": "music",
+     "requires": [],
+     "set_flags": [
+      "radio_music"
+     ],
+     "reward": {
+      "caps": 20,
+      "reputation": {
+       "roundhouse": 2
+      }
+     },
+     "summary": "Side A is scratched. Side B is the good one.",
+     "xp": 60
+    }
+   ]
+  },
+  {
+   "id": "side_triage",
+   "title": "Triage",
+   "giver": "vance",
+   "initial_stage": "available",
+   "terminal_stages": [
+    "delivered",
+    "sold"
+   ],
+   "stages": [
+    {
+     "id": "available",
+     "objective": "Doc Vance is out of nearly everything.",
+     "at": []
+    },
+    {
+     "id": "fetch",
+     "objective": "Get the medical case out of the drugstore's back lot in Temple.",
+     "at": [
+      "drugs"
+     ]
+    },
+    {
+     "id": "deliver",
+     "objective": "Bring the case to Doc Vance. Cass Wheelock would also pay for it.",
+     "at": [
+      "vance"
+     ]
+    },
+    {
+     "id": "delivered",
+     "objective": "The clinic is stocked.",
+     "at": []
+    },
+    {
+     "id": "sold",
+     "objective": "The case went to whoever could pay.",
+     "at": []
+    }
+   ],
+   "transitions": [
+    {
+     "id": "triage_accept",
+     "from": "available",
+     "to": "fetch",
+     "requires": [],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "There is a case behind the drugstore. There is also a reason nobody has fetched it."
+    },
+    {
+     "id": "triage_case",
+     "from": "fetch",
+     "to": "deliver",
+     "requires": [],
+     "set_flags": [
+      "has_case"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Morphine, sulfa, and a lollipop jar. All present.",
+     "xp": 60,
+     "event": "case_taken"
+    },
+    {
+     "id": "triage_give",
+     "from": "deliver",
+     "to": "delivered",
+     "requires": [],
+     "set_flags": [
+      "clinic_stocked"
+     ],
+     "reward": {
+      "caps": 15,
+      "reputation": {
+       "roundhouse": 3
+      }
+     },
+     "summary": "Doc counted it twice and did not say thank you, which is how you know.",
+     "xp": 90,
+     "items": {
+      "food": 2,
+      "water": 2
+     }
+    },
+    {
+     "id": "triage_sell",
+     "from": "deliver",
+     "to": "sold",
+     "requires": [],
+     "set_flags": [
+      "case_sold"
+     ],
+     "reward": {
+      "caps": 90,
+      "reputation": {
+       "roundhouse": -3
+      }
+     },
+     "summary": "Ninety caps. Don't get shot for a while.",
+     "xp": 40
+    }
+   ]
+  },
+  {
+   "id": "side_sunday_driver",
+   "title": "Sunday Driver",
+   "giver": "pilar",
+   "initial_stage": "available",
+   "terminal_stages": [
+    "proven",
+    "beaten"
+   ],
+   "stages": [
+    {
+     "id": "available",
+     "objective": "Pilar Reyes keeps the truck running and does not trust you with it.",
+     "at": []
+    },
+    {
+     "id": "loop",
+     "objective": "Drive Pilar's loop before the clock runs out. Take the truck out of the front gate to start.",
+     "at": [
+      "loop"
+     ]
+    },
+    {
+     "id": "report",
+     "objective": "Tell Pilar how it went.",
+     "at": [
+      "pilar"
+     ]
+    },
+    {
+     "id": "proven",
+     "objective": "Pilar trusts you with the truck.",
+     "at": []
+    },
+    {
+     "id": "beaten",
+     "objective": "Pilar's own record is gone. She is taking it well.",
+     "at": []
+    }
+   ],
+   "transitions": [
+    {
+     "id": "loop_accept",
+     "from": "available",
+     "to": "loop",
+     "requires": [],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Out the front, round the poles, back before she finishes her coffee."
+    },
+    {
+     "id": "loop_done",
+     "from": "loop",
+     "to": "report",
+     "requires": [],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Made it.",
+     "xp": 70,
+     "event": "loop_done"
+    },
+    {
+     "id": "loop_proven",
+     "from": "report",
+     "to": "proven",
+     "requires": [],
+     "set_flags": [
+      "pilar_trusts"
+     ],
+     "reward": {
+      "caps": 20,
+      "reputation": {
+       "roundhouse": 1
+      }
+     },
+     "summary": "She checked every wheel nut anyway.",
+     "xp": 60,
+     "items": {
+      "metal_scrap": 8,
+      "rubber": 3
+     }
+    },
+    {
+     "id": "loop_beaten",
+     "from": "report",
+     "to": "beaten",
+     "requires": [],
+     "set_flags": [
+      "pilar_trusts",
+      "pilar_beaten"
+     ],
+     "reward": {
+      "caps": 40,
+      "reputation": {
+       "roundhouse": 2
+      }
+     },
+     "summary": "You beat it. She says the wind helped.",
+     "xp": 90,
+     "items": {
+      "metal_scrap": 8,
+      "rubber": 3,
+      "circuitry": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "side_neighbors",
+   "title": "Good Neighbors",
+   "giver": "",
+   "initial_stage": "locked",
+   "terminal_stages": [
+    "kept",
+    "broken"
+   ],
+   "stages": [
+    {
+     "id": "locked",
+     "objective": "",
+     "at": []
+    },
+    {
+     "id": "owed",
+     "objective": "The people who moved in want something for their trouble.",
+     "at": [
+      "envoy"
+     ]
+    },
+    {
+     "id": "kept",
+     "objective": "The new neighbors are staying.",
+     "at": []
+    },
+    {
+     "id": "broken",
+     "objective": "The new neighbors are staying, but not for you.",
+     "at": []
+    }
+   ],
+   "transitions": [
+    {
+     "id": "near_arrive",
+     "from": "locked",
+     "to": "owed",
+     "requires": [],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "A building goes up and somebody comes with it.",
+     "event": "envoy_here"
+    },
+    {
+     "id": "near_keep",
+     "from": "owed",
+     "to": "kept",
+     "requires": [],
+     "set_flags": [
+      "envoy_friend"
+     ],
+     "reward": {
+      "caps": 30,
+      "reputation": {
+       "roundhouse": 2
+      }
+     },
+     "summary": "You did right by them.",
+     "xp": 70
+    },
+    {
+     "id": "near_break",
+     "from": "owed",
+     "to": "broken",
+     "requires": [],
+     "set_flags": [
+      "envoy_sour"
+     ],
+     "reward": {
+      "caps": 50,
+      "reputation": {
+       "roundhouse": -1
+      }
+     },
+     "summary": "You took their money and let it be known.",
+     "xp": 30
+    }
+   ]
+  }
+ ]
+}

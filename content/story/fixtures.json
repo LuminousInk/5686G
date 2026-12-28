@@ -1,0 +1,305 @@
+{
+ "schema": "rh_fixtures_v1",
+ "fixtures": [
+  {
+   "id": "no6_tag",
+   "at": [
+    -1.9,
+    1.5,
+    -8.9
+   ],
+   "yaw": 0,
+   "title": "Maintenance tag, No. 6",
+   "hidden": true,
+   "text": "BRAZOS BONEYARD — STATIONARY LOCOMOTIVE No. 6. REACTOR: WARM. PILOT: OUT.\nSpare output will carry ONE load. Clinic car or freight hoist. Not both. Foreman Randy (Unit #06-SFP) remains offline. - T.\n\nUnderneath, in neat small capitals, in different ink:\n\nGATE CHANGES 6:40.\n\nSomebody has punched the corner of the tag. The hole is shaped like a star."
+  },
+  {
+   "id": "outbound_register",
+   "at": [
+    -7.5,
+    1.55,
+    24
+   ],
+   "yaw": 0,
+   "title": "Outbound register",
+   "verb": "Read the register",
+   "event": "register_read",
+   "keep": false,
+   "if": [
+    "scout_job_taken"
+   ],
+   "text": "OUT - J. Baca, Palo Pinto. North. One horse, one opinion.\nIN - J. Baca. No horse.\n\n\"I-35 cleared of wrecks from the Falls road to Milepost 9, both lanes. The iron goes north. Work gang, ten head, HUMAN, chained in pairs. Two of them had Belton convoy tags.\nOne boss, a big one, carries a lantern. He stopped the gang so a turtle could cross.\nThen he looked at his wrist and said a time, and they came for me on the minute.\"\n\nThe last line is underlined twice. ELEVEN WERE TAKEN. I COUNTED TEN.",
+   "post": true
+  },
+  {
+   "id": "depot_ledger",
+   "at": [
+    112.6,
+    1.35,
+    20.2
+   ],
+   "yaw": 0,
+   "title": "Depot waybill ledger",
+   "verb": "Read the ledger",
+   "event": "ledger_read",
+   "keep": false,
+   "if": [
+    "dealer_intel_heard"
+   ],
+   "text": "FREIGHT DEPOT, TEMPLE. OUTBOUND WAYBILLS.\n\n\"Roundhouse gate changes, 6:40.\" Star punch. Paid.\n\"Roundhouse gate changes, 9:15.\" Star punch. Paid.\n\"Roundhouse gate changes, 4:10. FOR COLLECTION: one (1) tanker, sealed.\" Star punch. Not yet paid.\n\nEvery one of them is signed A. Teel, in a hand that gets worse as it goes down the page.\n\nUnder \"payment received,\" each time, the same two words: \"She's well.\""
+  },
+  {
+   "id": "radio_mast",
+   "at": [
+    -6.5,
+    0,
+    19.5
+   ],
+   "model": "temple/utility_box",
+   "size": [
+    0.8,
+    1.5,
+    0.6
+   ],
+   "verb": "Fit the crystal",
+   "event": "mast_fitted",
+   "keep": false,
+   "title": "Radio mast",
+   "if": [
+    "has_crystal"
+   ],
+   "unless": [
+    "mast_live"
+   ],
+   "text": "It goes in with a click. Something behind the panel hums, and your back teeth feel sad.\n\n\"-LLO? HELLO? Oh! Oh, that's me! That's me coming out of there!\"\n\nThen, underneath Hollis, very faint, another voice, counting."
+  },
+  {
+   "id": "medical_case",
+   "at": [
+    135,
+    0,
+    103
+   ],
+   "model": "prop/salvage_crate",
+   "scale": 0.55,
+   "size": [
+    0.7,
+    0.45,
+    0.5
+   ],
+   "verb": "Take the medical case",
+   "event": "case_taken",
+   "keep": false,
+   "title": "Medical case",
+   "if": [
+    "triage_open"
+   ],
+   "unless": [
+    "has_case"
+   ],
+   "text": "Red cross on the lid. Lead seal, unbroken. Somebody has written on the tape:\n\n\"I'M COMING BACK FOR THIS. DON'T TOUCH IT. THAT MEANS YOU, LYMAN. - I.V.\""
+  },
+  {
+   "id": "call_box",
+   "at": [
+    6,
+    0,
+    -1090
+   ],
+   "model": "temple/utility_box",
+   "size": [
+    0.8,
+    1.5,
+    0.6
+   ],
+   "verb": "Use the call box",
+   "talk": "callbox",
+   "if": [
+    "camp_up"
+   ],
+   "unless": [
+    "camp_fooled",
+    "camp_split",
+    "camp_warned",
+    "gang_freed"
+   ]
+  },
+  {
+   "id": "camp_pen",
+   "at": [
+    -20.4,
+    0,
+    -1186
+   ],
+   "yaw": 90,
+   "model": "build/gate_door",
+   "size": [
+    1.6,
+    2.2,
+    0.3
+   ],
+   "verb": "Open the pen",
+   "event": "camp_cleared",
+   "keep": false,
+   "title": "The pen",
+   "if": [
+    "camp_quiet"
+   ],
+   "unless": [
+    "gang_freed"
+   ],
+   "text": "The bolt is on the outside. It is not even locked. Nobody in there thought it would be worth checking.\n\nEleven people look at the open door for a while before the first one tries it."
+  },
+  {
+   "id": "camp_order",
+   "at": [
+    -13.4,
+    1.35,
+    -1181.8
+   ],
+   "yaw": 180,
+   "title": "Work order, Milepost 9",
+   "verb": "Read the order",
+   "if": [
+    "camp_up"
+   ],
+   "text": "MILEPOST 9. TODAY: 212 WRECKS CLEARED. YESTERDAY: 207.\nIron to the foundry. The Overlord says we are behind. Please do better. Nobody is in trouble.\n\nLOSSES: 1 (one). Name: H. Dobbs, Belton. 5:52 pm. Cap off, please.\n\nHAULER COMES THROUGH TONIGHT TO COLLECT THE TANKER, 4:10. HAVE BOTH LANES CLEAR.\nIT IS WIDE."
+  },
+  {
+   "id": "note_convoy",
+   "at": [
+    3.2,
+    1.3,
+    26.4
+   ],
+   "yaw": 180,
+   "title": "List by the gate",
+   "text": "IF YOU ARE LOOKING FOR SOMEONE FROM THE BELTON CONVOY, WRITE THE NAME AND WE'LL TICK IT.\n\nDale Whitcomb\nH. Dobbs\nBoth Garza sisters\nDale Whitcomb (his mother asking again)\nMy dog, brown, answers to Senator",
+   "post": true
+  },
+  {
+   "id": "note_shed",
+   "at": [
+    -10.6,
+    1.5,
+    -15.4
+   ],
+   "yaw": 90,
+   "title": "Night board",
+   "text": "NIGHT WATCHMAN: ________\n\nThe name has been rubbed out so many times the slate has a dent in it.\nEvery other line on the board is this week's. That one is nineteen years old."
+  },
+  {
+   "id": "note_diner",
+   "at": [
+    143.1,
+    1.5,
+    62.6
+   ],
+   "yaw": 90,
+   "title": "Diner specials",
+   "text": "TODAY: CHILI.\nTOMORROW: THE REST OF THE CHILI.\nIF YOU ASK WHAT KIND IT COMES WITH A LECTURE.\n\nTabs due Friday. A. Teel has paid. BE LIKE AMOS."
+  },
+  {
+   "id": "note_station",
+   "at": [
+    173.6,
+    1.5,
+    27.6
+   ],
+   "yaw": 0,
+   "title": "Bus timetable",
+   "text": "SOUTHBOUND, WACO TO SAN ANTONIO\nDeparts Temple 9:47 am, Oct 23.\n\nDELAYED.\n\nSomeone has kept it up to date. \"Delayed\" has been painted over, fresh, at least a dozen times."
+  },
+  {
+   "id": "note_hotel",
+   "at": [
+    156.9,
+    1.5,
+    64.4
+   ],
+   "yaw": 270,
+   "title": "Railhead Hotel, house rules",
+   "text": "1. Wipe your feet.\n2. No shooting after ten.\n3. Room Six is taken.\n4. If you hear Room Six, no you didn't."
+  },
+  {
+   "id": "note_cityhall",
+   "at": [
+    151.8,
+    1.6,
+    86.2
+   ],
+   "yaw": 180,
+   "title": "Notice, City of Temple",
+   "text": "THE CITY OF TEMPLE HAS GONE [ 6 ] DAYS WITHOUT BEING OVERRUN.\n\nOur record is 41. We were very proud and then it was day 42."
+  },
+  {
+   "id": "note_alley",
+   "at": [
+    133.2,
+    1.4,
+    101.4
+   ],
+   "yaw": 90,
+   "title": "Scratched on the wall",
+   "text": "WE WAITED FOR THE DOCTOR\nSHE SAID SHE'D COME BACK\nSHE LOOKED LIKE SHE MEANT IT\n\nLower down, in a worse hand:\nstill a nice lady"
+  },
+  {
+   "id": "note_luggage",
+   "at": [
+    5.6,
+    0.62,
+    25.2
+   ],
+   "yaw": 180,
+   "title": "Tag on the last suitcase",
+   "if": [
+    "convoy_home"
+   ],
+   "text": "H. DOBBS, BELTON.\nIF FOUND PLEASE RETURN.\n\nEverybody else has been and collected theirs. Somebody has set a lantern next to this one."
+  },
+  {
+   "id": "note_desk",
+   "at": [
+    -12.6,
+    0.98,
+    -12.0
+   ],
+   "yaw": 0,
+   "title": "Taped to an empty desk",
+   "text": "DON'T SIT HERE. - T.\n\nThe chair has been dusted. So has the lamp, and the lamp is full.\nThe clock says ten past four. It isn't running."
+  },
+  {
+   "id": "note_school",
+   "at": [
+    7.2,
+    1.1,
+    -14.72
+   ],
+   "yaw": 0,
+   "title": "On the blackboard",
+   "text": "TODAY: IF A HAULER LEAVES DALLAS AT TEN PAST ONE, HOW LONG HAVE WE GOT?\n\nUnderneath, in small round letters:\nnot long miss"
+  },
+  {
+   "id": "fev_tanker",
+   "at": [
+    2.39,
+    0,
+    -27.35
+   ],
+   "yaw": -95,
+   "model": "freight/tankcar_soot",
+   "size": [
+    6.8,
+    3.6,
+    2.36
+   ],
+   "verb": "Read the tanker's placard",
+   "event": "tanker_read",
+   "title": "Tanker, behind No. 6",
+   "unless": [
+    "ending_sent"
+   ],
+   "text": "FUEL OIL\n\nThe paint is fresh, and it has been fresh a lot of times. Where it has flaked, there is older lettering underneath:\n\nVAULT-TEC CORPORATION. CONSIGNEE: DALLAS.\nF.E.V. - DO NOT OPEN. DO NOT VENT. DO NOT TOUCH FACE.\n\nThe seal on the valve has never been broken. It is very slightly warm."
+  }
+ ]
+}

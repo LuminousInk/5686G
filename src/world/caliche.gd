@@ -27,6 +27,9 @@ func setup(profile) -> void:
 	for axis in ["x","y"]:
 		for variable in ["V","v"]:
 			code = code.replace("dFd"+axis+"Coarse("+variable,"dFd"+axis+"("+variable)
+	# Vertices beyond the region map must not read outside the lookup arrays.
+	code = code.replace("_region_map[pos.y * _region_map_size + pos.x]","_region_map[clamp(pos.y * _region_map_size + pos.x, 0, 1023)]")
+	code = code.replace("_region_locations[layer_index]","_region_locations[max(layer_index, 0)]")
 	# Continue the real elevation lattice across Terrain3D's coarse clipmap rings.
 	# Two normalized bytes interpolate linearly even across a 256 m boundary.
 	var dem := Image.create_from_data(449,705,false,Image.FORMAT_RG8,profile.grid)
@@ -120,3 +123,4 @@ func stream(at: Vector3) -> void:
 			dirty = true
 	if dirty:
 		data.update_maps()
+

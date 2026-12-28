@@ -1,0 +1,29 @@
+~ start
+=> rider
+
+~ rider
+if story.at("act1_timetable","last_call")
+	Rider: Palo Pinto. We were told there'd be coffee. We were told wrong.
+else
+	Rider: We've picked our spot. If it goes bad, we were never here.
+=> END
+
+~ hand
+if story.at("act1_timetable","last_call")
+	Yard hand: Ticket gave me a rifle and a talk. The rifle was shorter.
+else
+	Yard hand: I load wagons. This is the same thing, only the freight's got a hammer.
+=> END
+
+~ temple
+Volunteer: The marshal said you'd earned it. I said earned what? And then it was too late, I'd stood up.
+=> END
+
+~ cousin
+Cousin: WHAT?
+- Thanks for coming. => loud
+- Never mind. => END
+
+~ loud
+Cousin: NO, I'M FINE STANDING.
+=> END

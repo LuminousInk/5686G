@@ -1,0 +1,23 @@
+~ start
+if story.has("act1_complete")
+	Lyle: I found a tooth this morning. If it's yours, I put it on the ledge.
+elif story.has("heard_conductor")
+	Lyle: He asked us to stand clear, so I stood clear. I don't know what that says about me.
+elif story.has("raid_on_time")
+	Lyle: I sweep, they bleed, I sweep. It's steady.
+else
+	Lyle: You're the one from the convoy. You've got the look. It wears off. Mostly on other people.
+=> END
+
+~ nettie
+if story.built("eden")
+	Nettie: Somebody's growing something out there. On purpose. I went and stood next to it.
+elif story.built("rose")
+	Nettie: They sing at six in the morning. I don't mind it. It's nice to be woken by something on key.
+elif story.built("rangers")
+	Nettie: One of those Rangers called me ma'am. I've been thinking about it all day.
+elif story.built()
+	Nettie: New roof. I like a new roof. It means somebody thinks there's a next week.
+else
+	Nettie: Four empty plots. They used to be full. I could tell you who lived on every one of them, but you'd have to sit down.
+=> END

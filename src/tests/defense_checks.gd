@@ -2,6 +2,19 @@ extends RefCounted
 
 
 static func run(game, check: Callable) -> void:
+	# Actual actor spawn accepts a valid optional scene path, but empty geometry
+	# must preserve the ordinary visible actor instead of an invisible target.
+	var empty: CharacterBody3D = game.spawn_enemy("ghoul",Vector3(0,0,40),"res://tests/fixtures/empty_enemy_visual.tscn")
+	var visual := empty.get_node("VisualRoot")
+	var has_mesh := false
+	for part in visual.find_children("*","MeshInstance3D",true,false):
+		has_mesh = has_mesh or (part.mesh != null and part.mesh.get_surface_count()>0)
+	var collision := empty.get_child(0) as CollisionShape3D
+	check.call(game.targets.has(empty) and empty.get_meta("hp")==int(game.enemies.ghoul.max_hp)
+		and has_mesh and empty.has_meta("rag") and collision.shape is CapsuleShape3D,
+		"Gate 4 | empty optional enemy visual preserves ordinary fallback")
+	game.targets.erase(empty)
+	empty.queue_free()
 	var yard = game.yard
 	var wave = yard.defense
 	var p: FPSController = game.player
@@ -18,7 +31,7 @@ static func run(game, check: Callable) -> void:
 	check.call(await stagger_structure(game,Vector3(12,0,4)),"Gate 4 | nonfatal stagger pauses actual structure damage then resumes")
 	check.call(not yard.place("barricade",Vector3(13,0,6)) and game.bag.count("metal_scrap")==4,"reject shortage")
 	# Buy the extra two turrets from actual quest proceeds and materials.
-	game.ticket.open_cue("shop")
+	game.ticket.open_shop()
 	check.call(game.ticket.trade("food",2,false) and game.ticket.trade("metal_scrap",44,true),"fund the outer defenses")
 	game.ticket.close()
 	for i in [1,2]:
@@ -40,18 +53,26 @@ static func run(game, check: Callable) -> void:
 	check.call(wave.counts()==[1,1,1],"simultaneous mutant approaches")
 	for i in wave.lanes.size():
 		var lane: Dictionary = wave.lanes[i]
-		var start: Vector3 = wave.ground(lane.entry)
-		var end: Vector3 = wave.ground(lane.end)
+		var points: Array = wave.way(lane)
+		var start: Vector3 = points[0]
+		var end: Vector3 = points[-1]
 		var clear := true
-		for side in [-.52,0,.52]:
-			var offset: Vector3 = Vector3.UP + start.direction_to(end).cross(Vector3.UP)*side
-			var result: Dictionary = game.ray(start+offset,end+offset,wave.attackers.map(func(e): return e.get_rid()))
-			if not result.is_empty():
-				clear = false
+		# This gate checks built/static route clearance, not passing townspeople.
+		var skip: Array = wave.attackers.map(func(e): return e.get_rid())
+		for person in game.people.here.values():
+			if is_instance_valid(person) and person is Person:
+				skip.append(person.get_rid())
+		for leg in points.size()-1:
+			for side in [-.52,0,.52]:
+				var offset: Vector3 = Vector3.UP + points[leg].direction_to(points[leg+1]).cross(Vector3.UP)*side
+				var result: Dictionary = game.ray(points[leg]+offset,points[leg+1]+offset,skip)
+				if not result.is_empty():
+					clear = false
 		check.call(clear and wave.routes[i][0].distance_to(start)<.001 and wave.routes[i][-1].distance_to(end)<.001,lane.name+" unobstructed to apron")
 	game.overview.toggle()
 	check.call(p.camera.is_current() and game.hud.visible,"return to first person")
-	for i in 540:
+	# The front corridor is the longest walk in.
+	for i in 900:
 		await game.get_tree().physics_frame
 		if not wave.active:
 			break

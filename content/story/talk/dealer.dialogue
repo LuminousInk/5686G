@@ -1,0 +1,125 @@
+~ start
+if not story.has("met_dealer")
+	do story.mark("met_dealer")
+	Dealer: Sit down. You're standing like somebody who still thinks the worst part's over.
+	Dealer: I deal cards, and what people say while they're losing. The second one pays.
+elif story.has("act1_complete")
+	Dealer: You're alive. I had money on it. Not a lot.
+elif story.has("teel_double")
+	Dealer: Your clerk sent me a thank-you note. Punched it and everything.
+elif story.has("dealer_deal_resolved")
+	Dealer: Name's spent. How's it feel?
+else
+	Dealer: You can learn a lot about a person by what they won't put on the table.
+=> hub
+
+~ hub
+- I took this off a dead raider. [if story.can("dealer_accept")] => offer
+- I know who's selling our watch list. [if story.can("dealer_open")] => weigh
+- Where was I looking? [if story.at("act1_brazos_rumors","trail") or story.at("act1_brazos_rumors","teel")] => where
+- What happened to Teel? [if story.has("dealer_deal_resolved")] => aftermath
+- [Lead Slinger] The east lane is a clear shot. [if story.perk("lead_slinger")] => east
+- [Level 2] Where would you hold? [if story.level() >= 2] => west
+- Who's really in charge here? => tension
+- Bet you ten caps on a cut of the cards. [if story.carry("caps") >= 10 and not story.has("cut_cards")] => cards
+- Leave => END
+
+~ cards
+do story.mark("cut_cards")
+Dealer: Ten. Cut.
+Dealer: Seven for you. And for me... well, look at that lady.
+- [Silver Tongue] She was already on the bottom when I sat down. [if story.perk("silver_tongue")] => caught
+- Good game. => lost
+
+~ caught
+do story.give("caps",10)
+Dealer: Ten caps, for your eyesight. Nobody else has noticed in four years.
+=> END
+
+~ lost
+do story.give("caps",-10)
+Dealer: The best kind. Short.
+=> END
+
+~ tension
+Dealer: Ticket's in charge. The railroad thinks it is. The railroad's called Lone Star, and it's three men and a stamp.
+Dealer: They send a letter every month telling Ticket he's fired. He uses the backs.
+=> hub
+
+~ east
+Dealer: Until they duck behind the cars. Put your gun at the gantry end and make them come round it.
+=> END
+
+~ west
+Dealer: There's a gap behind the boxcars. I've measured it.
+=> END
+
+~ offer
+Dealer: Let me see. Waybill. Star punch. "Roundhouse, gates change 6:40, 9:15 and 4:10." Paid in advance.
+Dealer: That's our watch list, friend. Every minute there's nobody sat at the gate. The depot has a copy, so the wagons know when to knock. Somebody sold it.
+Dealer: And raiders don't pay in advance. That's foundry slag on the corner. This was bought in Dallas.
+Dealer: Only one punch cuts a star, and it hangs on a nail in the Temple depot. East gate, follow the road, twenty minutes if you dawdle.
+- Who carried it? => carried
+- I'll go and ask at the depot. => accept
+
+~ carried
+Dealer: A driver named Cass Wheelock moves the depot's paper. Drinks at the Wildflower. Doesn't ask what's in the envelope, and doesn't sleep.
+- Then I'll start there. => accept
+
+~ accept
+do story.apply("dealer_accept")
+Dealer: Find me the name. Don't shout it when you do. A name like that can only be spent once.
+=> END
+
+~ where
+if story.at("act1_brazos_rumors","teel")
+	Dealer: Amos Teel, then. Quiet man. They say he sits at the bus station every day. There hasn't been a bus since the war.
+else
+	Dealer: Temple. The driver's at the diner, the punch is at the depot. One of them will talk. Paper usually goes first.
+=> END
+
+~ weigh
+Dealer: Amos Teel. He waters his neighbor's plants.
+Dealer: And they've got the girl. That's how it's always done. Nobody sells their neighbors for money. The money's just so they don't have to say it.
+Dealer: So what's it worth, and to who?
+- Put it on the board. Everybody should know who sold us. => open
+- The railroad pays for this sort of thing. => rail
+- Lock it in your drawer. He's got enough trouble. => private
+- He keeps sending lists. We write them. [if story.can("dealer_double")] => double
+- I haven't decided. => END
+
+~ open
+do story.apply("dealer_open")
+Dealer: Twenty caps, from the hat. Temple will have him out by dark. They'll keep his plants.
+=> clock
+
+~ rail
+do story.apply("dealer_rail")
+Dealer: Thirty-five. The railroad will ask him some questions somewhere without windows. You didn't hear that from me, and you didn't ask.
+=> clock
+
+~ private
+do story.apply("dealer_private")
+Dealer: Ten caps. Silence is cheap till you need it back.
+=> clock
+
+~ double
+do story.apply("dealer_double")
+Dealer: Oh, that's lovely. That's the first thing anyone's said in this shed all year that I'd have paid for.
+Dealer: Nothing changes hands. He'll tell them the east and west gates are bricked up, and he'll tell them we're down to bad ammunition and prayer.
+=> clock
+
+~ clock
+Dealer: That waybill still says 9:15. I'd go and see Deacon about the bell.
+=> END
+
+~ aftermath
+if story.has("brazos_report_public")
+	Dealer: They walked him to the edge of town and gave him a canteen. Somebody spat, and then somebody else gave him a hat.
+elif story.has("brazos_report_rail")
+	Dealer: The depot's got a new clerk. He's very friendly. I wouldn't tell him your shoe size.
+elif story.has("teel_double")
+	Dealer: He writes a beautiful lie now. Confidence is all he ever needed.
+else
+	Dealer: He's still on that bench. I sent him a sandwich. Don't make a thing of it.
+=> hub

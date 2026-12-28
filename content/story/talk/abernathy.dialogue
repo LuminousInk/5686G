@@ -1,0 +1,23 @@
+~ start
+if story.has("abernathy_partner")
+	Abernathy: Partners. At my age. She sent me a napkin.
+	=> END
+if not story.has("abernathy_met")
+	Abernathy: Oh, thank goodness. Those things were in the brisket. I can't abide it.
+	Abernathy: Lyman Abernathy. Blackland Cold Storage. "If It's Here, It's Cold." That was mine. I wrote that.
+	do story.hear("abernathy_met")
+- You've been eating Mabel's meat. => eat
+- You own this place? => own
+- I have to tell her something. => ask
+
+~ eat
+Abernathy: I've been inspecting it. For a hundred and seventy-seven years. It's a very thorough business.
+=> ask
+
+~ own
+Abernathy: The deed's in the safe. The safe's in the wall. The wall's in the basement, and the basement is, at present, a pond. But yes.
+=> ask
+
+~ ask
+Abernathy: I can keep the compressors running. Nobody else living can, and I use the word loosely. I'd just rather not be hit with a pan.
+- I'll think about what to say. => END

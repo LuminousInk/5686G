@@ -4,7 +4,7 @@
   "additionalProperties": {
     "type": "object",
     "required": ["mesh_path"],
-    "properties": {"mesh_path":{"type":"string","pattern":"^res://assets/characters/[a-z_]+\\.glb$"}},
+    "properties": {"mesh_path":{"type":"string","pattern":"^res://(assets|archive)/characters/[a-z_]+\\.(glb|gltf)$"}},
     "additionalProperties": false
   }
 }

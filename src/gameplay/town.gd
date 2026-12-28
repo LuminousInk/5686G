@@ -1,0 +1,245 @@
+class_name Town
+extends Node3D
+
+# Temple: the small town the yard belongs to, laid along the road between the yard gate and I-35.
+# Shells come from res://archive/temple. Without them every lot is still a solid, plain block.
+const ART := "res://archive/temple/"
+# Half width, height and half depth of what a prop blocks; the rest is only scenery.
+const SOLID := {"covered_car":Vector3(.88,1.4,2.15),"barrier":Vector3(.76,.8,.3),"barrier_tall":Vector3(.78,1.1,.22),"street_lamp":Vector3(.12,3.8,.12),"power_pole":Vector3(.12,6,.12),"utility_box":Vector3(.26,1.1,.21),"hydrant":Vector3(.15,.8,.15),"bench":Vector3(.58,.5,.25)}
+const NEAR := 42.0
+const BOARDS := ["7b2f24","2f5358","3f4a31","8a6a2c","2e2c2b"]
+var game
+var plan := {}
+var streets: TownStreets
+var tones := {}
+
+
+func setup(session, town: Dictionary) -> void:
+	game = session
+	plan = town
+	name = "Temple"
+	streets = TownStreets.new(game.corridor.relief,-game.corridor.position,plan)
+	streets.build(self)
+	var shells := pieces("temple")
+	for i in plan.lots.size():
+		lot(plan.lots[i],shells,i)
+	freight()
+	boards()
+	for id in plan.props:
+		props(id,plan.props[id])
+
+
+func pieces(file: String) -> Dictionary:
+	var found := {}
+	var path := ART+file+".gltf"
+	if not ResourceLoader.exists(path,"PackedScene"):
+		return found
+	var scene: Node = (load(path) as PackedScene).instantiate()
+	for part in scene.find_children("*","MeshInstance3D",true,false):
+		found[String(part.name)] = part.mesh
+	scene.free()
+	return found
+
+
+# Brick and render share one set of maps; a handful of tints keep neighbours apart.
+func tone(mesh: Mesh, surface: int, tint: int) -> Material:
+	var source := mesh.surface_get_material(surface)
+	if tint==0 or source==null or not (source.resource_name.ends_with("brick") or source.resource_name.ends_with("plaster")):
+		return null
+	var key := "%s%d" % [source.resource_name,tint]
+	if not tones.has(key):
+		var copy: StandardMaterial3D = source.duplicate()
+		copy.albedo_color = Color(plan.tints[tint])
+		tones[key] = copy
+	return tones[key]
+
+
+func lot(row: Dictionary, shells: Dictionary, index: int) -> void:
+	var design: Dictionary = plan.designs[row.design]
+	var size := Vector3(design.bays*plan.bay,design.front.size()*plan.floor,design.deep*plan.bay)
+	var body := StaticBody3D.new()
+	body.name = row.id
+	body.position = Vector3(row.at[0],streets.height(row.at[0],row.at[1])+TownStreets.KERB,row.at[1])
+	body.rotation_degrees.y = row.turn
+	add_child(body)
+	var hit := CollisionShape3D.new()
+	hit.shape = BoxShape3D.new()
+	hit.shape.size = size+Vector3(.3,plan.skirt+.6,.3)
+	hit.position = Vector3(0,(size.y+.6-plan.skirt)*.5,-size.z*.5)
+	body.add_child(hit)
+	var shell := MeshInstance3D.new()
+	shell.layers |= Visuals.BOUNCED
+	if shells.has(row.design):
+		shell.mesh = shells[row.design]
+		for surface in shell.mesh.get_surface_count():
+			shell.set_surface_override_material(surface,tone(shell.mesh,surface,row.tint))
+	else:
+		shell.mesh = BoxMesh.new()
+		shell.mesh.size = hit.shape.size
+		shell.position = hit.position
+		shell.material_override = PlotBuild.paint("clay" if design.kit=="works" else "sand",{})
+	body.add_child(shell)
+	# Past a street's width the trim is smaller than a pixel, so a plain-walled twin takes over.
+	if shells.has(row.design+"_far"):
+		shell.visibility_range_end = NEAR
+		var far := MeshInstance3D.new()
+		far.mesh = shells[row.design+"_far"]
+		for surface in far.mesh.get_surface_count():
+			far.set_surface_override_material(surface,tone(far.mesh,surface,row.tint))
+		far.layers |= Visuals.BOUNCED
+		far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		far.visibility_range_begin = NEAR
+		body.add_child(far)
+	# A plain block throws the same shadow as a hundred windowsills.
+	shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var shade := MeshInstance3D.new()
+	shade.mesh = BoxMesh.new()
+	shade.mesh.size = size+Vector3(-.1,.66,-.1)
+	shade.position = Vector3(0,size.y*.5+.33,-size.z*.5)
+	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	body.add_child(shade)
+	if row.sign:
+		board(body,row.sign,size,index,design.kit=="works")
+
+
+func board(body: Node3D, text: String, size: Vector3, index: int, works: bool) -> void:
+	var panel := MeshInstance3D.new()
+	panel.mesh = BoxMesh.new()
+	var letter := .62 if works else .5
+	var wide := minf(size.x-1.2,text.length()*letter*.72+.9)
+	panel.mesh.size = Vector3(wide,letter+.42,.1)
+	panel.position = Vector3(0,3.05,.32)
+	panel.layers |= Visuals.BOUNCED
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = Color(BOARDS[index%BOARDS.size()])
+	paint.roughness = .8
+	paint.normal_enabled = true
+	paint.normal_texture = preload("res://rendering/materials/iron_normal.png")
+	paint.uv1_triplanar = true
+	panel.material_override = paint
+	body.add_child(panel)
+	var label := Label3D.new()
+	label.text = text
+	label.font_size = 96
+	label.pixel_size = letter/70.0
+	label.outline_size = 0
+	label.modulate = Color("d9cba8")
+	label.position = panel.position+Vector3(0,0,.06)
+	label.shaded = true
+	label.double_sided = false
+	label.visibility_range_end = 120
+	var room := wide-.4
+	var need := ThemeDB.fallback_font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,96).x*label.pixel_size
+	if need>room:
+		label.pixel_size *= room/need
+	body.add_child(label)
+
+
+func freight() -> void:
+	for row in plan.freight:
+		var body := StaticBody3D.new()
+		body.position = Vector3(row[1],streets.height(row[1],row[2])+row[4]*2.58-.05,row[2])
+		body.rotation_degrees.y = row[3]
+		add_child(body)
+		var can := Visuals.mount(body,{"mesh_path":YardSet.FREIGHT % row[0]})
+		var hit := CollisionShape3D.new()
+		hit.shape = BoxShape3D.new()
+		hit.shape.size = Vector3(6.06,2.58,2.44)
+		hit.position.y = 1.29
+		body.add_child(hit)
+		if not can:
+			var block := MeshInstance3D.new()
+			block.mesh = BoxMesh.new()
+			block.mesh.size = hit.shape.size
+			block.position = hit.position
+			block.material_override = PlotBuild.paint("steel",{})
+			body.add_child(block)
+
+
+# Rough planks across the ground-floor openings nobody is coming back to.
+func boards() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 254
+	var spots := []
+	for pair in plan.boarded:
+		var row: Dictionary = plan.lots[pair[0]]
+		var bay: float = (pair[1]+.5-plan.designs[row.design].bays*.5)*plan.bay
+		for k in 4:
+			var tilt := Basis(Vector3.BACK,rng.randf_range(-.16,.16))
+			spots.append(get_node(row.id).transform*Transform3D(tilt.scaled_local(Vector3(rng.randf_range(2.0,2.7),.2,.035)),Vector3(bay+rng.randf_range(-.15,.15),.75+k*.52+rng.randf_range(-.08,.08),.13+k%2*.04)))
+	var crowd := MultiMesh.new()
+	crowd.transform_format = MultiMesh.TRANSFORM_3D
+	crowd.mesh = BoxMesh.new()
+	crowd.instance_count = spots.size()
+	for i in spots.size():
+		crowd.set_instance_transform(i,spots[i])
+	var view := MultiMeshInstance3D.new()
+	view.name = "Boards"
+	view.multimesh = crowd
+	view.material_override = PlotBuild.paint("wood",{})
+	view.layers |= Visuals.BOUNCED
+	view.visibility_range_end = 130
+	add_child(view)
+
+
+func props(id: String, rows: Array) -> void:
+	var found := pieces(id)
+	var solid: Vector3 = SOLID[id]
+	var body := StaticBody3D.new()
+	body.name = id.to_pascal_case()
+	add_child(body)
+	var crowd: MultiMesh
+	var mesh: Mesh = found.values()[0] if not found.is_empty() else null
+	if mesh:
+		crowd = MultiMesh.new()
+		crowd.transform_format = MultiMesh.TRANSFORM_3D
+		crowd.mesh = mesh
+		crowd.instance_count = rows.size()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(solid.x*2,solid.y,solid.z*2)
+	for i in rows.size():
+		var row: Array = rows[i]
+		var at := Transform3D(Basis(Vector3.UP,deg_to_rad(row[2])),Vector3(row[0],streets.height(row[0],row[1])+lift(row),row[1]))
+		if crowd:
+			crowd.set_instance_transform(i,at)
+		var hit := CollisionShape3D.new()
+		hit.shape = shape
+		hit.transform = at.translated_local(Vector3.UP*solid.y*.5)
+		body.add_child(hit)
+	if crowd:
+		var view := MultiMeshInstance3D.new()
+		view.multimesh = crowd
+		view.layers |= Visuals.BOUNCED
+		body.add_child(view)
+
+
+# Nothing wild takes root on a street, a pavement or a building's ground.
+func covers(at: Vector3, margin: float) -> bool:
+	var flat := Vector2(at.x,at.z)
+	if not Rect2(90,-10,140,150).has_point(flat):
+		return false
+	for street in plan.streets:
+		if streets.band(street,street.half+street.walk+margin).has_point(flat):
+			return true
+	for row in plan.lots:
+		var design: Dictionary = plan.designs[row.design]
+		var local := get_node(row.id).transform.affine_inverse()*Vector3(at.x,0,at.z) as Vector3
+		if absf(local.x)<design.bays*plan.bay*.5+margin and local.z<margin and local.z>-design.deep*plan.bay-margin:
+			return true
+	return false
+
+
+# Pavement stands a kerb above the carriageway.
+func lift(row: Array) -> float:
+	for street in plan.streets:
+		var flat := Vector2(row[0],row[1])
+		if streets.band(street,street.half).has_point(flat):
+			return 0
+	return TownStreets.KERB if on_walk(row) else -.03
+
+
+func on_walk(row: Array) -> bool:
+	for street in plan.streets:
+		if streets.band(street,street.half+street.walk).has_point(Vector2(row[0],row[1])):
+			return true
+	return false

@@ -30,6 +30,8 @@ const RECIPES := {
 const LEVEL := {"tick":-9,"head":-6,"kill":-5,"click":-14,"move":-19,"brass":-17,"mag":-10,"dry":-9,"heal":-10,"crack":-4,"report":0}
 static var tones := {}
 var task := -1
+# Plays a recording in place of a tone when there is one.
+var score
 var flat := []
 var placed := []
 var cursor := 0
@@ -70,6 +72,8 @@ func ready_to_play() -> bool:
 
 func at(id: String, point: Vector3, gain := 0.0, pitch := 1.0) -> void:
 	counts[id] = counts.get(id,0)+1
+	if score and score.touch(id,point,gain+Feel.live.sfx_gain):
+		return
 	if ready_to_play() and tones.has(id):
 		var node: AudioStreamPlayer3D = placed[cursor%placed.size()]
 		cursor += 1
@@ -79,6 +83,8 @@ func at(id: String, point: Vector3, gain := 0.0, pitch := 1.0) -> void:
 
 func cue(id: String, gain := 0.0, pitch := 1.0) -> void:
 	counts[id] = counts.get(id,0)+1
+	if score and score.touch(id,null,gain+Feel.live.sfx_gain):
+		return
 	if ready_to_play() and tones.has(id):
 		var node: AudioStreamPlayer = flat[cursor%flat.size()]
 		cursor += 1
