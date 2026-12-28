@@ -30,7 +30,7 @@ Synthetic checks run with `python -m unittest discover -s tests/mutant_lab`. No 
 
 ## Private range
 
-Start with a verified [approach course](approach.md) and its fitted equipment. The external reaction index has exactly five fields. `format` is `mutant-lab-reactions-1`. `stance` is the hold file SHA-256 used by every loadout. `course`, `flinch` and `stagger` are separate objects with `path` and `sha256`. Use the generated take files for both motions. Pin the index independently.
+Start with a verified [approach course](approach.md) and its fitted equipment. The external reaction index has five required fields. `format` is `mutant-lab-reactions-1`. `stance` is the hold file SHA-256 used by every loadout. `course`, `flinch` and `stagger` are separate objects with `path` and `sha256`. Use the generated take files for both motions. Pin the index independently.
 
 ```sh
 lab=res://tests/mutant_lab
@@ -48,3 +48,26 @@ The native witness sweeps both poses at 480 Hz on every outfit. It checks synchr
 - Accepted hits emit `reacted(index, strong, tick)` and cancel pending shots on that actor. The existing fire state is `stagger` for the interruption. Motion names distinguish the flinch and stronger stagger. Count remaining time in 60 Hz ticks, independent of rendering.
 - The controller retracts the checked reload or recoil path before entering the reaction. It does not grant rounds for a cancelled reload. Repeated light hits cannot rewind a gesture. A heavy hit upgrades a queued flinch or schedules one stagger after a moving flinch. Defeat locks firing immediately.
 - Both motion boundaries compare all local bone transforms, including unkeyed legs. The held pose is re-entered on completion. Dispose the line with `close()` before freeing its parent whenever possible.
+
+## Optional armor contact
+
+Add a sixth field `plates` with `path` and `sha256` for the private tag file. Without this field the earlier capsule rehearsal remains available. With it, any invalid tag file or mismatch at mount stops the rehearsal.
+
+1. Export one flag byte per garment vertex in the final GLB vertex order. Use 1 for verified metal and 0 otherwise. Preserve splits at material boundaries. All three corners of each triangle must agree. Derive flags from the artist's material assignments before shading. A texture sample or metallic factor alone can misclassify trim, soft gear or a material seam.
+2. Prepare a private JSON object with `format` set to `mutant-lab-plate-input-1` and `wardrobes` in lineup order. Each entry contains `kit` for the wardrobe JSON and `tags` for the raw bytes. Both are external references with an absolute `path` and `sha256`. Pin the catalog.
+3. Run the preparation command, reference the resulting `tags.json` and its pin in the reaction index, then pin the updated index and run the witness.
+
+```sh
+python tools/characters/mutant_motion/plates.py \
+  --catalog "$CATALOG" --catalog-pin "$CATALOG_SHA256" --output "$NEW_DIRECTORY"
+godot --headless --path src -s res://tests/mutant_lab/surface_witness.gd \
+  -- "$REACTIONS" "$REACTIONS_SHA256"
+```
+
+The packed file has format `mutant-lab-plates-1`. Each wardrobe carries `kit` (settings digest), `shape` (SHA-256 of native position and index bytes) and `metal` (lowercase hex, low bit first, zero padding). The producer accounts for Godot reversing the last two corners of each glTF triangle. It keeps all original vertices and texture coordinates intact.
+
+Call `point(origin, end, strong)` in a physics tick. The player ray must first reach a visible live capsule, then intersect an actual triangle. A second world query excludes that capsule and rejects a closer obstruction. The result can still miss through an opening between armor or limbs. The call does not support targeting protrusions outside the existing capsule. It assumes static opaque topology, a common eight-weight or four-weight display, a four-weight rebinding for each garment and rigid prop submeshes. Runtime deformation occurs only on a query.
+
+Accepted contacts emit `contacted(index, at, normal, category, metal)`. Categories are `body`, `armor` and `equipment`. Metal plate hits use the existing bounded spark pool. A prop, hand or soft layer in front blocks that cue. Unclassified props do not emit sparks. The category only affects presentation. J and K still rehearse a response without a ray or impact effect.
+
+The native witness needs a course exposing each category, a gap and a plate from the player's camera on each actor. It samples the capsule, moves a wall across both sides of its entry point and checks the effect position, invalid tags, pause and cleanup. It does not establish triangle-level accuracy for arbitrary art. For that, compare the query with a separate intersection against the graphical skin bakes and transformed prop triangles at the same physics tick. Use the unrounded positions as described in [the surface check](README.md).

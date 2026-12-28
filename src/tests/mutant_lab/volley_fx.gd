@@ -12,6 +12,16 @@ var fresh := false
 
 func reserve(count: int) -> void:
 	if not impact:
+		var temper := Gradient.new()
+		temper.colors = PackedColorArray([Color(1.0, 0.92, 0.82), Color(0.38, 0.055, 0.008)])
+		for group: Array in bursts:
+			var sparks: CPUParticles3D = group[0]
+			sparks.color_ramp = temper
+			sparks.scale_amount_min = 0.68
+			sparks.scale_amount_max = 1.15
+			var grain := sparks.mesh as BoxMesh
+			grain.size = Vector3(0.011, 0.112, 0.011)
+			grain.material.albedo_color = Color(6.2, 3.1, 1.2)
 		impact = VfxParts.puff(self, 4, 0.23, 0.018, 0.084)
 		impact.one_shot = true
 		impact.explosiveness = 1.0
@@ -62,6 +72,11 @@ func burst(kind: String, at: Vector3, normal: Vector3) -> void:
 	# The receiving capsule is at the camera. Six world-sized bursts on the
 	# same tick would obscure the next tell. Keep each hit event and one puff.
 	if kind != "blood" or not impact:
+		if LOOK.has(kind):
+			var group: Array = bursts[next.burst]
+			group[0].visible = LOOK[kind].sparks > 0
+			group[1].visible = LOOK[kind].chips > 0
+			group[2].show()
 		super.burst(kind, at, normal)
 	elif not fresh:
 		fresh = true
@@ -75,6 +90,10 @@ func clear() -> void:
 	fresh = false
 	follow = null
 	slot = 0
+	for group: Array in bursts:
+		for particle: CPUParticles3D in group:
+			particle.emitting = false
+			particle.hide()
 	if impact:
 		impact.emitting = false
 	flare.hide()

@@ -4,16 +4,23 @@ extends "res://tests/mutant_lab/approach.gd"
 
 const Response = preload("res://tests/mutant_lab/armed_reaction.gd")
 const Source = preload("res://tests/mutant_lab/lineup_source.gd")
+const Surface = preload("res://tests/mutant_lab/equipped_surface.gd")
 const FORMAT := "mutant-lab-reactions-1"
 const FIELDS := ["format", "course", "stance", "flinch", "stagger"]
 
 signal reacted(index: int, strong: bool, tick: int)
+signal contacted(index: int, at: Vector3, normal: Vector3, category: StringName, metal: bool)
 
 var responses: Array[Response] = []
+var surface := Surface.new()
 
 
 static func valid(data: Dictionary) -> bool:
-	if data.size() != FIELDS.size() or not data.has_all(FIELDS) or not data.format is String or data.format != FORMAT:
+	if data.size() != FIELDS.size() + int(data.has("plates")) or not data.has_all(FIELDS):
+		return false
+	if not data.format is String or data.format != FORMAT:
+		return false
+	if data.has("plates") and not Source._reference(data.plates):
 		return false
 	if not Take._digest(data.stance) or not Source._reference(data.course):
 		return false
@@ -39,6 +46,10 @@ func open(parent: Node3D, path: String, pin: String) -> bool:
 			close()
 			return false
 		responses.append(response)
+	if data.has("plates") and not surface.open(arsenal.items, Take.read(data.plates.path, data.plates.sha256)):
+		issue = "Check the pinned garment tags against the current cast."
+		close()
+		return false
 	if not reset():
 		issue = "Cannot reset the equipped responses."
 		close()
@@ -69,6 +80,37 @@ func respond(index: int, strong: bool) -> bool:
 	return true
 
 
+# Preserve the project's capsule as the selection gate. In surface mode a
+# gap is a miss. A nearer world hit still wins even inside the capsule.
+func point(origin: Vector3, end: Vector3, strong: bool) -> bool:
+	if not active or not origin.is_finite() or not end.is_finite() or origin == end:
+		return false
+	if mode not in [&"ready", &"arrived"] or game.hp <= 0 or not game.modal.is_empty():
+		return false
+	var hit := game.ray(origin, end, [player.get_rid()])
+	var target := hit.get("collider") as CharacterBody3D
+	if not target or not target.is_visible_in_tree():
+		return false
+	var index := shooters.find(target)
+	if index < 0:
+		return false
+	var impact := {}
+	if surface.ready:
+		impact = surface.contact(index, origin, end)
+		if impact.is_empty():
+			return false
+		var world := game.ray(origin, end, [player.get_rid(), target.get_rid()])
+		if world and origin.distance_squared_to(world.position) <= origin.distance_squared_to(impact.position):
+			return false
+	if not respond(index, strong or responses[index].current != null):
+		return false
+	if impact:
+		if impact.metal:
+			pool.burst("metal", impact.position, impact.normal)
+		contacted.emit(index, impact.position, impact.normal, impact.surface, impact.metal)
+	return true
+
+
 func step(axis := 0.0) -> bool:
 	if not active:
 		return false
@@ -79,6 +121,7 @@ func step(axis := 0.0) -> bool:
 
 
 func close() -> void:
+	surface.close()
 	for response in responses:
 		response.detach()
 	responses.clear()

@@ -2,10 +2,13 @@ extends RefCounted
 ## Lab-only intersection against the current animated surface. No physics-body
 ## edits, damage classification, persistent meshes or per-frame GPU readback.
 
-const BATCH := 48
+const Order = preload("res://tests/mutant_lab/face_order.gd")
+const BATCH := 32
+const GROUP := 14
 const EPSILON := 0.0001
 
 class Batch:
+	var stamp := 0
 	var first: int
 	var end: int
 	var joints := PackedInt32Array()
@@ -22,13 +25,16 @@ var bones := PackedInt32Array()
 var weights := PackedFloat32Array()
 var transforms: Array[Transform3D] = []
 var batches: Array[Batch] = []
+var groups: Array[Batch] = []
 var points := PackedVector3Array()
 var updated := PackedInt32Array()
 var initialized := false
 var current := false
+var influences := 0
 var version := 0
 var checked := 0
 var skinned := 0
+var contact_vertex := -1
 
 
 func setup(root: Node3D, skeleton: Skeleton3D, parts: Array[MeshInstance3D]) -> bool:
@@ -45,7 +51,7 @@ func setup(root: Node3D, skeleton: Skeleton3D, parts: Array[MeshInstance3D]) -> 
 		if joint < 0 or joint >= rig.get_bone_count() or not skin.get_bind_pose(j).is_finite():
 			return false
 	for item in parts:
-		if not item or not root.is_ancestor_of(item) or item.skin != skin:
+		if not is_instance_valid(item) or not root.is_ancestor_of(item) or item.skin != skin:
 			return false
 		if item.get_node_or_null(item.skeleton) != rig:
 			return false
@@ -59,8 +65,38 @@ func setup(root: Node3D, skeleton: Skeleton3D, parts: Array[MeshInstance3D]) -> 
 		meshes.append(item)
 	points.resize(original.size())
 	updated.resize(original.size())
-	initialized = not batches.is_empty()
+	_groups()
+	initialized = not groups.is_empty()
 	return initialized
+
+
+# A lineup shares immutable display geometry. Reuse the index only when
+# both the actual meshes and ordered binding tables match. Pose caches
+# cannot be shared and refresh() is required after every switch.
+func reuse(root: Node3D, skeleton: Skeleton3D, parts: Array[MeshInstance3D]) -> bool:
+	current = false
+	if not initialized or not is_instance_valid(root) or not is_instance_valid(skeleton) or not root.is_ancestor_of(skeleton):
+		return false
+	if parts.size() != meshes.size() or not is_instance_valid(parts[0]) or not parts[0].skin:
+		return false
+	var next := parts[0].skin
+	if next.get_bind_count() != transforms.size():
+		return false
+	for i in parts.size():
+		var item := parts[i]
+		if not is_instance_valid(item) or not is_instance_valid(meshes[i]) or not root.is_ancestor_of(item) or item.skin != next:
+			return false
+		if item.mesh != meshes[i].mesh or item.get_node_or_null(item.skeleton) != skeleton:
+			return false
+	for i in transforms.size():
+		var joint := next.get_bind_bone(i)
+		if joint >= skeleton.get_bone_count() or joint != skin.get_bind_bone(i) or next.get_bind_pose(i) != skin.get_bind_pose(i):
+			return false
+	visual = root
+	rig = skeleton
+	skin = next
+	meshes.assign(parts)
+	return true
 
 
 func _append(arrays: Array) -> bool:
@@ -71,11 +107,15 @@ func _append(arrays: Array) -> bool:
 	var w: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
 	var links: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-	if w.size() != 4 * vertices.size() or links.size() != w.size() or indices.size() % 3:
+	if influences == 0:
+		influences = w.size() / vertices.size()
+	if influences not in [4, 8] or w.size() != influences * vertices.size():
+		return false
+	if links.size() != w.size() or indices.size() % 3:
 		return false
 	for j in vertices.size():
 		var total := 0.0
-		for k in range(4 * j, 4 * j + 4):
+		for k in range(influences * j, influences * (j + 1)):
 			if w[k] < 0.0 or not is_finite(w[k]) or links[k] < 0 or links[k] >= transforms.size():
 				return false
 			total += w[k]
@@ -89,38 +129,9 @@ func _append(arrays: Array) -> bool:
 	original.append_array(vertices)
 	weights.append_array(w)
 	bones.append_array(links)
-	_cluster(first, corners.size())
+	Order.arrange(original, corners, first, corners.size())
 	_partition(first, corners.size())
 	return true
-
-
-# Sort triangle centres into a single Morton order once. Vertex and skin
-# arrays remain in native order. Nearby faces are more likely to share bounds.
-static func _spread(n: int) -> int:
-	n = (n | n << 16) & 0x030000ff
-	n = (n | n << 8) & 0x0300f00f
-	n = (n | n << 4) & 0x030c30c3
-	return (n | n << 2) & 0x09249249
-
-
-func _cluster(first: int, end: int) -> void:
-	var bounds := AABB(original[corners[first]], Vector3.ZERO)
-	for i in range(first, end):
-		bounds = bounds.expand(original[corners[i]])
-	var scale := 1022.0 / maxf(bounds.get_longest_axis_size(), 0.000001)
-	var keys := PackedInt64Array()
-	for i in range(first, end, 3):
-		var centre := (original[corners[i]] + original[corners[i + 1]] +
-			original[corners[i + 2]]) / 3.0
-		var q := Vector3i((centre - bounds.position) * scale)
-		var key := _spread(q.x) | (_spread(q.y) << 1) | (_spread(q.z) << 2)
-		keys.append((key << 32) | i)
-	keys.sort()
-	var source := corners.slice(first, end)
-	for j in keys.size():
-		var i := (keys[j] & 0xffffffff) - first
-		for k in 3:
-			corners[first + j * 3 + k] = source[i + k]
 
 
 func _partition(first: int, end: int) -> void:
@@ -131,7 +142,7 @@ func _partition(first: int, end: int) -> void:
 		var supports := {}
 		for i in range(box.first, box.end):
 			var j := corners[i]
-			for link in range(4 * j, 4 * j + 4):
+			for link in range(influences * j, influences * (j + 1)):
 				if weights[link] <= 0:
 					continue
 				var bind := bones[link]
@@ -143,6 +154,37 @@ func _partition(first: int, end: int) -> void:
 			box.joints.append(bind)
 			box.boxes.append(supports[bind])
 		batches.append(box)
+
+
+func _groups() -> void:
+	# Merge each joint's unposed bounds over adjacent Morton batches.
+	for j in range(0, batches.size(), GROUP):
+		var group := Batch.new()
+		group.first = j
+		group.end = mini(j + GROUP, batches.size())
+		var merged := {}
+		for k in range(group.first, group.end):
+			var batch := batches[k]
+			for i in batch.joints.size():
+				var index := batch.joints[i]
+				var box := batch.boxes[i]
+				merged[index] = box if not merged.has(index) else merged[index].merge(box)
+		for joint: int in merged:
+			group.joints.append(joint)
+			group.boxes.append(merged[joint])
+		groups.append(group)
+
+
+# Refit a coarse group first, then only the candidate triangle batches.
+func bounds_for(box: Batch) -> AABB:
+	if box.stamp != version:
+		var bounds := transforms[box.joints[0]] * box.boxes[0]
+		for i in range(1, box.joints.size()):
+			bounds = bounds.merge(transforms[box.joints[i]] * box.boxes[i])
+		var padding := EPSILON * (1.0 + maxf(bounds.position.length(), bounds.end.length()))
+		box.bounds = bounds.grow(padding)
+		box.stamp = version
+	return box.bounds
 
 
 func refresh() -> bool:
@@ -164,11 +206,6 @@ func refresh() -> bool:
 		transforms[j] = root * rig.get_bone_global_pose(skin.get_bind_bone(j)) * skin.get_bind_pose(j)
 		if not transforms[j].is_finite():
 			return false
-	for box in batches:
-		var bounds := transforms[box.joints[0]] * box.boxes[0]
-		for i in range(1, box.joints.size()):
-			bounds = bounds.merge(transforms[box.joints[i]] * box.boxes[i])
-		box.bounds = bounds.grow(EPSILON * (1.0 + maxf(bounds.position.length(), bounds.end.length())))
 	version += 1
 	skinned = 0
 	current = true
@@ -180,7 +217,7 @@ func refresh() -> bool:
 func point(j: int) -> Vector3:
 	if updated[j] != version:
 		var xyz := Vector3.ZERO
-		for k in range(4 * j, 4 * j + 4):
+		for k in range(influences * j, influences * (j + 1)):
 			if weights[k] > 0.0:
 				xyz += (transforms[bones[k]] * original[j]) * weights[k]
 		updated[j] = version
@@ -190,6 +227,7 @@ func point(j: int) -> Vector3:
 
 
 func segment(origin: Vector3, end: Vector3) -> Dictionary:
+	contact_vertex = -1
 	checked = 0
 	if not current or not origin.is_finite() or not end.is_finite() or end == origin:
 		return {}
@@ -199,20 +237,25 @@ func segment(origin: Vector3, end: Vector3) -> Dictionary:
 	var nearest := INF
 	var face := -1
 	var hit := Vector3.ZERO
-	for box in batches:
-		if box.bounds.intersects_segment(a, b) == null:
+	for group in groups:
+		if bounds_for(group).intersects_segment(a, b) == null:
 			continue
-		checked += (box.end - box.first) / 3
-		for i in range(box.first, box.end, 3):
-			var contact = Geometry3D.segment_intersects_triangle(a, b,
-				point(corners[i]), point(corners[i + 1]), point(corners[i + 2]))
-			if contact != null and a.distance_squared_to(contact) < nearest:
-				nearest = a.distance_squared_to(contact)
-				face = i
-				hit = contact
+		for index in range(group.first, group.end):
+			var box := batches[index]
+			if bounds_for(box).intersects_segment(a, b) == null:
+				continue
+			checked += (box.end - box.first) / 3
+			for i in range(box.first, box.end, 3):
+				var contact = Geometry3D.segment_intersects_triangle(a, b,
+					point(corners[i]), point(corners[i + 1]), point(corners[i + 2]))
+				if contact != null and a.distance_squared_to(contact) < nearest:
+					nearest = a.distance_squared_to(contact)
+					face = i
+					hit = contact
 	if face == -1:
 		return {}
-	var v := points[corners[face]]
+	contact_vertex = corners[face]
+	var v := points[contact_vertex]
 	var n := (points[corners[face + 1]] - v).cross(points[corners[face + 2]] - v)
 	var normal := (inv.basis.transposed() * n).normalized()
 	if normal.dot(end - origin) > 0.0:

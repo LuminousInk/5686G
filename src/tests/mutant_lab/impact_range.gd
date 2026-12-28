@@ -58,13 +58,7 @@ func _point(at: Vector2, strong: bool) -> bool:
 func _physics_process(delta: float) -> void:
 	if available and not paused:
 		for request in requests:
-			var hit := drill.game.ray(request.origin, request.end, [drill.player.get_rid()])
-			var target: Object = hit.get("collider")
-			if target is CharacterBody3D:
-				var index := drill.shooters.find(target)
-				if index >= 0 and target.is_visible_in_tree():
-					var strong := bool(request.strong) or drill.responses[index].current != null
-					drill.respond(index, strong)
+			drill.point(request.origin, request.end, request.strong)
 	requests.clear()
 	super._physics_process(delta)
 

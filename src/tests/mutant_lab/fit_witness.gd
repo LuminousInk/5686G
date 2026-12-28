@@ -39,7 +39,7 @@ func _run() -> void:
 	lab.add_child(game)
 	lab.frozen = true
 	if not lab.animator or not query.setup(lab.visual, lab.cast.skeleton, lab.cast.meshes):
-		_fail("Supply an indexed, four-weight rig supported by the lab.")
+		_fail("Supply an indexed, four- or eight-weight rig supported by the lab.")
 		return
 	if not _check_indices():
 		_fail("Triangle duplication or loss during partitioning.")
@@ -98,8 +98,9 @@ func _check_indices() -> bool:
 
 func _check_pose() -> bool:
 	for box in query.batches:
+		var bounds := query.bounds_for(box)
 		for i in range(box.first, box.end):
-			if not box.bounds.has_point(query.point(query.corners[i])):
+			if not bounds.has_point(query.point(query.corners[i])):
 				return false
 	if not graphical:
 		return true
