@@ -19,6 +19,7 @@ func setup(corridor) -> void:
 	traffic.setup(self)
 	preload("res://world/population/streets.gd").register(self)
 	preload("res://world/population/corners.gd").register(self)
+	preload("res://world/population/posts.gd").register(self)
 	for key: String in RangeBook.OFFICES:
 		var row: Array = RangeBook.OFFICES[key]
 		register(key,Vector2(row[2],row[3]),row[4],Holdings.staff)
