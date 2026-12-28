@@ -113,6 +113,10 @@ func _planted(i: int) -> bool:
 	return point.is_finite() and AABB(-box.size * 0.5, box.size).has_point(point)
 
 
+func _sight(i: int) -> Transform3D:
+	return guns[i].gear.emitter.global_transform
+
+
 func order(i: int) -> bool:
 	# Only call on the physics clock. A clear line must exist before the tell.
 	# The player may leave that line at any time, including during spin-up.
@@ -127,9 +131,9 @@ func order(i: int) -> bool:
 	var gun := guns[i]
 	if gun.state != &"idle" or gun.rounds <= 0 or not gun._can_start():
 		return false
-	var tip := gun.gear.emitter
-	var end := tip.global_position + tip.global_basis.z.normalized() * gun.reach
-	var hit := game.ray(tip.global_position, end, [bodies[i].get_rid()])
+	var tip := _sight(i)
+	var end := tip.origin + tip.basis.z.normalized() * gun.reach
+	var hit := game.ray(tip.origin, end, [bodies[i].get_rid()])
 	if hit.get("collider") != game.player:
 		return false
 	active = i
@@ -157,22 +161,23 @@ func step() -> bool:
 	return super.step()
 
 
+func _perform(i: int, eye: Camera3D) -> bool:
+	if active == i:
+		return _advance(i)
+	var body := bodies[i]
+	var distance := body.global_position.distance_to(game.player.global_position)
+	if schedules[i].due(ticks, 0, distance, body, false):
+		return guns[i].gear.sample(0.0, ticks * STEP, _distance(i, eye))
+	return true
+
+
 func _pose(eye: Camera3D) -> bool:
 	if not is_instance_valid(pool) or not pool.is_inside_tree():
 		return false
 	pool._process(STEP)
 	for i in guns.size():
-		if not _planted(i):
+		if not _planted(i) or not _perform(i, eye):
 			return false
-		if active == i:
-			if not _advance(i):
-				return false
-		else:
-			var body := bodies[i]
-			var distance := body.global_position.distance_to(game.player.global_position)
-			if schedules[i].due(ticks, 0, distance, body, false):
-				if not guns[i].gear.sample(0.0, ticks * STEP, _distance(i, eye)):
-					return false
 	pool.align_flashes()
 	if sound:
 		var ear := eye.get_camera_transform().origin if eye else game.player.global_position

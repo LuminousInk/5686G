@@ -1,6 +1,7 @@
 """Fit a pair of planted legs beneath an externally approved two-hand stance."""
 from hashlib import sha256
 import json
+import re
 
 import numpy as np
 from scipy.spatial.transform import Rotation
@@ -22,8 +23,8 @@ def _channel(samples, width, count):
     return values
 
 
-def stance(profile, style, raw):
-    """Read tick zero from a known hold. Lower-body joints must start at calibration."""
+def stance(profile, style, raw, *, braced=False):
+    """Use a calibrated lower body for travel. A planted brace keeps the full closed hold."""
     take = json.loads(checked(raw, style.hold_sha256, "hold"))
     target = profile.target
     header = dict(format=FORMAT, action="hold", rate=RATE, source=target.model.digest,
@@ -39,7 +40,13 @@ def stance(profile, style, raw):
     pose = target.fresh(1)
     pelvis = _channel(take["translation"], 3, count)
     hip = target.nodes["hips"]
-    require(np.allclose(pelvis[0], pose["translation"][0, hip], atol=1e-8, rtol=0), "Shifted stance")
+    if braced:
+        require(isinstance(take["motion"], str) and re.fullmatch("[0-9a-f]{64}", take["motion"]),
+                "Missing brace provenance")
+        require(np.allclose(pelvis[0], pelvis[-1], atol=1e-8, rtol=0), "Open brace translation")
+        pose["translation"][0, hip] = pelvis[0]
+    else:
+        require(np.allclose(pelvis[0], pose["translation"][0, hip], atol=1e-8, rtol=0), "Shifted stance")
     indices = {str(i): target.nodes[name] for name, i in profile.roles.items()}
     rotations = take["rotations"]
     require(isinstance(rotations, dict) and rotations and rotations.keys() <= indices.keys(),
@@ -47,12 +54,30 @@ def stance(profile, style, raw):
     for key, samples in rotations.items():
         values = _channel(samples, 4, count)
         require(np.allclose(np.linalg.norm(values, axis=1), 1, atol=1e-6, rtol=0), "Hold quaternion")
+        if braced:
+            first, last = Rotation.from_quat(values[[0, -1]])
+            require((last * first.inv()).magnitude() < 1e-7, "Open brace rotation")
         pose["rotation"][0, indices[key]] = values[0]
+    if braced:
+        return pose
     # Check evaluated legs, including indirect movement from any keyed ancestor.
     legs = [target.nodes[side + "_" + bone] for side in SIDES for bone in LEG]
     frame = target.model.globals(pose)[0]
     require(np.allclose(frame[legs], target.world[legs], rtol=0, atol=1e-7), "Moving leg base")
     return pose
+
+
+def replant(profile, base, pose, *, braced=False):
+    """Anchor both feet and knee planes while the pelvis responds to a torso cue."""
+    target = profile.target
+    start = target.model.globals(base)[0] if braced else target.world
+    for side in SIDES:
+        target.place_leg(pose, side, reference=start)
+    target.distribute_roll(pose, {k: v for k, v in profile.twist.items() if k[2:] in ("thigh", "calf")})
+    if braced:
+        feet = [target.nodes[side + "_" + bone] for side in SIDES for bone in ("foot", "toe")]
+        require(np.allclose(target.model.globals(pose)[:, feet], start[feet], rtol=0, atol=1e-6),
+                "Brace contact changed after roll distribution")
 
 
 def torso(target, stance_pose, style, drive, head=None):

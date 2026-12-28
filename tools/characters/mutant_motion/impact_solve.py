@@ -10,10 +10,9 @@ from scipy.spatial.transform import Rotation
 from kinematics import orientation, unit
 from prepare import ENTRIES
 from reaction import KEY, NAME, Take, smooth
-from rig import SIDES
 from source import require
 from stride_plan import ease, scalar
-from stride_solve import stance, torso
+from stride_solve import replant, stance, torso
 from take_io import RATE
 from transfer import human_nodes, source_times
 
@@ -102,7 +101,7 @@ def roll_grip(target, pose, degrees):
         target.set_global(pose, joint, roll * orientation(frame[:, joint]))
 
 
-def solve(profile, style, hold, donor):
+def solve(profile, style, hold, donor, *, braced=False):
     require(donor.digest == ENTRIES[KEY]["decoded_sha256"], "Expected the verified reaction")
     source = source_times(donor, NAME)
     roles = human_nodes(donor)
@@ -117,18 +116,17 @@ def solve(profile, style, hold, donor):
     drive, head, offset, roll = response(style, keys, clock, rotation("chest"),
                                          rotation("head"), hips - hips[-1])
     target = profile.target
-    base = stance(profile, style, hold)
+    base = stance(profile, style, hold, braced=braced)
     pose = torso(target, base, style, drive, head)
     roll_grip(target, pose, roll)
     target.shift_hips(pose, offset)
-    for side in SIDES:
-        target.place_leg(pose, side)
-    target.distribute_roll(pose, {k: v for k, v in profile.twist.items() if k[2:] in ("thigh", "calf")})
+    replant(profile, base, pose, braced=braced)
     edge = {k: values[[0, -1]] for k, values in pose.items()}
     require(np.allclose(target.model.globals(edge), target.model.globals(base), atol=1e-6, rtol=0),
             "Impact endpoints must match the equipped hold")
     return Take(style.action, clock, pose, source, keys)
 
 
-def motion_pin(style_bytes, donor):
-    return sha256(b"impact-1\x00" + bytes.fromhex(donor.digest) + style_bytes).hexdigest()
+def motion_pin(style_bytes, donor, *, braced=False):
+    domain = b"impact-brace-1\x00" if braced else b"impact-1\x00"
+    return sha256(domain + bytes.fromhex(donor.digest) + style_bytes).hexdigest()

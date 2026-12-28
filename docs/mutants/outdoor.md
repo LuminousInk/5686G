@@ -79,3 +79,30 @@ func prove_fire(game, path, pin, parents, routes, braced_row) -> bool:
 ```
 
 The witness compares the barrel direction, emitter and hit on every round. It checks a pause, real player movement, an off-axis order, a second burst, reload, optional sound timing and a displaced lab actor. It also checks that the host target list and XP survive cleanup. The shot test is independent of the public game build.
+
+## Breathing and reaction on a firing post
+
+Use [post_motion.gd](../../src/tests/mutant_lab/post_motion.gd) for guards with different grips. It keeps the placement and order API above. It provides a visual response hook for the host and leaves target registration, health and rewards to the caller.
+
+### Prepare each stance
+
+1. Fit a two-hand hold. Pin the entire take and use it in each style that belongs to the grip.
+2. Prepare one [guard](guard.md) and two [reactions](impact.md), one flinch and one longer stagger. Use `impact.py --guard` for the idle. Add `--braced` to **all three** preparations only for a rotating weapon with offset feet. Include `--rendered --detail "$detail" --detail-pin "$detail_sha"` in every run. Use a separate output directory for each action.
+3. The brace must close at the pelvis and every keyed rotation. The solver uses the first loaded pose as the leg reference, reconstructs each knee plane and preserves the ankle and toe transforms. It rejects unreachable limbs. The two control paths have distinct motion digests. Walking and running retain their calibrated starts. Sweeps cannot use this option.
+4. Validate garments, props and spin clearance against the native samples for every wearer. Recalculate the entire swept volume before using the firing plan. A muzzle inside the box does not certify that the drum or shoulder spikes fit. Include footwear height, spinning parts and recoil in the reservation.
+
+### Mount and exercise
+
+Use the same sector plan with its `encounter` reference pointing to a new document. The document has exactly three fields.
+
+| Field | Value |
+| --- | --- |
+| `format` | `mutant-lab-post-motion-1` |
+| `fire` | Reference to the firing plan with the updated bounds |
+| `sets` | One set per distinct hold digest present in the arsenal |
+
+A set contains `stance`, the hold SHA-256, and `idle`, `flinch` and `stagger`. Each action has a `take` reference and a `report` reference from the same preparation run. References use the external path and SHA-256 convention above. The loader rejects unused and duplicate sets. It checks the display, source, calibration, brace mode, native sample counts, contact and hand measurements. It compares both endpoints with the full equipped skeleton.
+
+Call `order(index)` on the physics clock. The guard returns along the breathing path, then checks the firing lane again before spin-up. A blocked lane cancels the order. Call `respond(index, strong)` on confirmed contact to interrupt the order. A stronger hit can escalate an existing reaction. Another guard can react independently. Distant idle sampling never skips a shot, reaction or return to the firing stance.
+
+For a disposable rehearsal use the same `run` call as the firing witness above with `post_motion_witness.gd`. It injects incoming cues and exercises outgoing player damage, interruptions during breath, spin-up and recoil, simultaneous hits, pause, phase recovery, ammo, sound and teardown. It expects a fresh player with 100 HP. It does not fire the player's weapon.

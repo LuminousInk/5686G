@@ -117,20 +117,22 @@ class PoseBasis:
         parent = self.model.globals(poses)[:, self.parent(index)]
         poses["rotation"][:, index] = (orientation(parent).inv() * rotation).as_quat()
 
-    def place_leg(self, poses, side, ankle=None, rotation=None, pole=None):
+    def place_leg(self, poses, side, ankle=None, rotation=None, pole=None, *, reference=None):
+        """Solve from the calibrated frame or an already posed, planted chain."""
+        start = self.world if reference is None else reference
         thigh, calf, foot = (self.nodes[side + "_" + name] for name in ("thigh", "calf", "foot"))
-        a, b, c = self.world[[thigh, calf, foot], :3, 3]
+        a, b, c = start[[thigh, calf, foot], :3, 3]
         if ankle is None:
             ankle = c
         if rotation is None:
-            rotation = orientation(self.world[foot])
+            rotation = orientation(start[foot])
         if pole is None:
             axis = unit(c - a)
             pole = b - a - dot(axis, b - a) * axis
         root = self.model.globals(poses)[:, thigh, :3, 3]
         knee = elbow(root, ankle, pole, norm(b - a), norm(c - b))
-        self.set_global(poses, thigh, swing(b - a, knee - root) * orientation(self.world[thigh]))
-        self.set_global(poses, calf, swing(c - b, ankle - knee) * orientation(self.world[calf]))
+        self.set_global(poses, thigh, swing(b - a, knee - root) * orientation(start[thigh]))
+        self.set_global(poses, calf, swing(c - b, ankle - knee) * orientation(start[calf]))
         self.set_global(poses, foot, rotation)
         actual = self.model.globals(poses)[:, foot, :3, 3]
         require(np.all(norm(actual - ankle) < 0.0001), "Foot placement changed downstream")

@@ -57,7 +57,8 @@ def run(args):
     folder = external(args.output)
     require(folder.parent.is_dir() and not folder.exists(), "Supply a new external output folder")
     raw = checked(external(args.style).read_bytes(), args.style_pin, "style")
-    if args.sweep or args.guard:
+    require(not (args.braced and args.sweep), "A sweep requires its own calibrated stance")
+    if args.sweep or args.guard or args.braced:
         require(args.rendered and args.detail and args.detail_pin, "Check the motion on the detailed display")
     if args.guard:
         solve, source = guard_solve, guard_solve
@@ -67,8 +68,9 @@ def run(args):
     profile = calibration.load(args.roles, args.calibration)
     donor = read_motion(source.KEY, external(args.motion).read_bytes())
     errors = donor_audit.check(source.KEY, args.motion, args.godot, args.rendered)
-    take = solve.solve(profile, style, external(args.hold).read_bytes(), donor)
-    pin = solve.motion_pin(raw, donor)
+    options = {"braced": True} if args.braced else {}
+    take = solve.solve(profile, style, external(args.hold).read_bytes(), donor, **options)
+    pin = solve.motion_pin(raw, donor, **options)
     data = take_io.encode(profile, pin, take)
     result = measure(args, profile, take, data)
     report = {
@@ -79,6 +81,8 @@ def run(args):
         "source_seconds": take.source_times.tolist(), "key_ticks": take.key_ticks.tolist(),
         "motion": pin, "graphical": args.rendered, "result": result,
     }
+    if args.braced:
+        report["braced"] = True
     folder.mkdir(mode=0o700)
     payload = record(folder, "take", data)
     report["take_sha256"] = payload["sha256"]
@@ -97,6 +101,7 @@ def main():
     cli.add_argument("--godot", default="godot")
     cli.add_argument("--blender", default="blender")
     cli.add_argument("--rendered", action="store_true")
+    cli.add_argument("--braced", action="store_true", help="Plant the feet of a closed, offset hold")
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--sweep", action="store_true", help="Use the two-hand cross and measure its carrier")
     mode.add_argument("--guard", action="store_true", help="Fit the periodic torso layer to the equipped hold")

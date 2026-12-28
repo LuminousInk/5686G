@@ -10,10 +10,9 @@ from idle import BODY as KEY, Layer, TORSO_CLIP as NAME
 from impact_solve import roll_grip
 from kinematics import orientation
 from reaction import Take
-from rig import SIDES
 from source import require
 from stride_plan import scalar
-from stride_solve import stance, torso
+from stride_solve import replant, stance, torso
 from take_io import RATE
 
 FORMAT = "mutant-lab-guard-1"
@@ -67,20 +66,18 @@ def cues(layer):
     return turn("chest"), turn("head"), layer.periodic(layer.hips)
 
 
-def solve(profile, style, hold, donor):
+def solve(profile, style, hold, donor, *, braced=False):
     clock = np.arange(style.ticks + 1) / RATE
     layer = Layer(KEY, donor, NAME, clock)
     target = profile.target
-    base = stance(profile, style, hold)
+    base = stance(profile, style, hold, braced=braced)
     chest, head, hips = cues(layer)
     drive = chest * style.drive
     drive[:, 1:] += head[:, 1:] * style.follow
     pose = torso(target, base, style, drive, head * style.look)
     roll_grip(target, pose, head[:, 1] * style.tilt)
     target.shift_hips(pose, hips * style.move)
-    for side in SIDES:
-        target.place_leg(pose, side)
-    target.distribute_roll(pose, {k: v for k, v in profile.twist.items() if k[2:] in ("thigh", "calf")})
+    replant(profile, base, pose, braced=braced)
     sample = {k: values[[0, -1]] for k, values in pose.items()}
     require(np.allclose(target.model.globals(sample), target.model.globals(base), rtol=0, atol=1e-6),
             "The idle must return to the hold")
@@ -91,5 +88,6 @@ def solve(profile, style, hold, donor):
     return Take(style.action, clock, pose, stamps, positions)
 
 
-def motion_pin(raw, donor):
-    return sha256(b"guard-1\x00" + bytes.fromhex(donor.digest) + raw).hexdigest()
+def motion_pin(raw, donor, *, braced=False):
+    domain = b"guard-brace-1\x00" if braced else b"guard-1\x00"
+    return sha256(domain + bytes.fromhex(donor.digest) + raw).hexdigest()
