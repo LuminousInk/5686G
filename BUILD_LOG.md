@@ -184,3 +184,8 @@
 - 48e75d3. Regraded occupied sites. Built the Mart, Inner Space, Carswell and Fort Hood with authored exterior details, salvage and intact room anchors. Quick drive now resolves the rooms when collecting sectors.
 - Godot import and boot returned 0. No script or parse errors. Matched street cameras showed the exposed ramp and entrance. Original road and rail samples and Boneyard heights are unchanged.
 - Muse could not open in the shared browser. Used captured game views and supplied art for the detail pass. Existing shutdown diagnostic remains.
+
+## Circuit and river towns
+- 23e2443. Built a continuous road with 48 existing race gates, an inclined scrap jump, pits, stands and a timing tower. Added timber dance hall, pump house, dam gates, shallow water and Waco guardhouses.
+- Godot 4.6 import and boot returned 0 with no script or parse errors. Fixed the interleaved stand indices seen during the first camera pass. Rechecked the starting grid and restored both missing stands.
+- The real ground and imported car wrecks remain in use. Hardware lap times are unmeasured. Unchanged shutdown messages remain.
