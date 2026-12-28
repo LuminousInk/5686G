@@ -9,11 +9,12 @@ static func staff(yard,_key: String) -> void:
 func fill(yard) -> void:
 	begin(yard,163107)
 	parapets()
-	breach()
+	gate_watch()
 	watch()
 	procession()
 	preload("res://world/population/votives.gd").new().fill(site)
 	preload("res://world/population/dispensary.gd").new().fill(site)
+	preload("res://world/population/court_well.gd").new().fill(site)
 	end()
 
 
@@ -65,47 +66,27 @@ func parapets() -> void:
 		wreckage(x-1.69*side,-.67,2.1,19)
 
 
-func breach() -> void:
-	# Two courses of the arch are gone. A timber lintel now braces each spur.
+func gate_watch() -> void:
+	bags.run(site,Vector2(41.821,-12.618),Vector2(48.664,-12.181),4)
+	bags.run(site,Vector2(59.251,-12.164),Vector2(66.193,-12.74),4)
 	for side: int in [-1,1]:
-		var x := 54.+side*9.87
-		var pier := at(x,-3.6)
-		var angle := -.036*side
-		var span := 8 if side<0 else 11
-		for i in span:
-			var origin := pier+Vector3(0,i*.661+.19,0)
-			var w := 2.149 if i in [0,1,7,10] else 1.76
-			k.place("flaking",origin,Vector3(w,.681,2.05),QUARRY[(i+2)%7])
-			if i<7:
-				var block := origin+Vector3(2.747*side,-.078,-.012)
-				k.place("stone",block,Vector3(3.863,.724,1.364),QUARRY[i])
-		site.shape(pier+Vector3(1.997*side,1.908,-.08),Vector3(5.78,4.284,1.38))
-		var haunch := pier+Vector3.UP*(span*.661-.16)
-		var crown := haunch+Vector3(-side*2.235,1.579,.13)
-		for i in 4:
-			var p := haunch.lerp(crown,(i+.5)*.25)
-			var h := 1.831-.121*i
-			k.place("flaking",p,Vector3(.74,h,2.14-.067*i),QUARRY[i+1],Basis(Vector3.BACK,angle-side*.623))
-		beam(pier+Vector3(2.77*side,3.526,1.021),crown+Vector3(0,-1.,.91),.364,OAK,"timber")
-		beam(pier+Vector3(-.667*side,-.44,1.379),crown+Vector3(0,.167,1.22),.296,COAL,"timber")
-		var hanging := haunch+Vector3(-side*.488,-.341,1.66)
-		beam(haunch,hanging,.191,OAK,"timber")
-		beam(hanging,hanging+Vector3.DOWN*.9,.043,IRON)
-		lamp_cage(hanging+Vector3.DOWN*1.111,0.,.232)
-		if side<0:
-			k.place("flaking",pier+Vector3(2.038,.853,2.23),Vector3(3.428,1.38,2.141),
-				QUARRY[4],Basis.from_euler(Vector3(.293,-.468,.392)))
-		wreckage(x,-.749,3.38,29)
-	# No centre span. Do not obscure the belfry from the entry.
-	wire(at(42.68,-3.14,7.21),at(64.31,-3.45,8.55),1.577,.042,true)
-	wire(at(42.22,-3.52,6.26),at(64.22,-3.61,7.88),.916,.062)
-	for i in 7:
-		var p := at(42.68+(64.31-42.68)*(i+.5)/7.,-3.066,7.19)
-		var t := (i+.5)/7.
-		p.y += t*1.34-1.577*4.*t*(1.-t)
-		beam(p,p+Vector3(.14,.0,.281),.041,IRON)
-		k.place("timber",p+Vector3(.01,-.273,.225),Vector3(.432,.594,.052),
-			TABARD if i%2 else LINEN,Basis(Vector3.BACK,sin(i*1.379)*.2))
+		var x := 53.148+side*5.399
+		var hook := at(x,-2.557,7.527)
+		beam(hook-Vector3.BACK*1.74,hook+Vector3(0,.0,.682),.159,OAK,"timber")
+		fabric(hook+Vector3(.0,-.273,.697),side*.013,1.771,3.294,side+6)
+		var lamp := at(x,-2.144,3.259)
+		beam(hook,lamp,.049,IRON)
+		lamp_cage(lamp,0.,.234)
+		var rise := at(x,-9.776,6.754)
+		beam(rise,rise+Vector3.BACK*1.788,.157,OAK,"timber")
+		fabric(rise,.0+PI,1.74,4.154,side+4)
+		var inner_lamp := at(x,-9.89,1.981)
+		beam(inner_lamp,inner_lamp+Vector3(0,0.,1.355),.126,OAK,"timber")
+		lamp_cage(inner_lamp,.0,.193)
+		wreckage(53.71+side*12.741,-.917,1.687,14)
+	wire(at(36.23,-3.618,12.644),at(47.969,-3.476,8.582),1.349,.048,true)
+	wire(at(58.171,-3.292,8.38),at(71.481,-5.488,10.241),1.879,.049,true)
+	site.dust.gather(site,53.091,-6.614,4.871,55)
 
 
 func watch() -> void:
@@ -199,11 +180,13 @@ func procession() -> void:
 				wire(base-Vector3.UP*.1,base+Vector3(-.267,.123,-8.119),1.67,.028)
 	# Dressing remains on the outer two metres against the old stone arches.
 	for j in 5:
-		var z := -7.125-j*5.194
-		k.place("timber",at(66.35,z,.784),Vector3(.251,.321,3.223),SCRAP[j],Basis(Vector3.RIGHT,sin(j)*.219))
-		wreckage(66.181,z,1.51,9)
-	var ladder_top := p+Vector3(-11.9,7.04,-10.)
-	wire(ladder_top,at(42.11,-6.78,6.94),1.188,.056)
+		var z := -9.648-j*5.015
+		if j!=3:
+			var foot := at(67.313,z)
+			beam(foot,foot+Vector3(.493,1.172,.233),.149,SCRAP[j],"timber")
+			wreckage(67.031,z,.871,7)
+	var ladder_top := p+Vector3(-12.923,6.568,-10.269)
+	wire(ladder_top,at(40.261,-7.81,6.421),1.188,.056)
 	site.stack(43.69,-6.91,.03,2)
 	site.piece("barrels",at(64.16,-9.41),1.734,.62,true)
 	site.piece("cistern",at(78.8,-19.71),6.74,.481,true)

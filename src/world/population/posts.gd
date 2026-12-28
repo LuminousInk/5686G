@@ -228,7 +228,7 @@ static func aid(s) -> void:
 		"Hold still for the scanner. The needle hasn't worked in years.")
 	s.walk("rose-1","Sister Paloma",[Vector2(6.35,-3.26),Vector2(6.06,1.61),Vector2(.08,2.16),Vector2(-3.96,1.51)],
 		"Mother Superia keeps one bed open. Even during a siege.")
-	s.vehicle(41,-6.48,-.5,-.16)
+	s.vehicle(41,16.95,-20.34,.3)
 	s.stack(3.92,-3.57,.026,3)
 
 

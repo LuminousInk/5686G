@@ -186,8 +186,10 @@ func create(item: Dictionary) -> Node3D:
 		for part in visual.find_children("*","GeometryInstance3D",true,false):
 			part.visibility_range_end = 900 if size.y>12 else 380
 			part.visibility_range_end_margin = 24
-	# The local jump mesh installs one inclined collider with its deck.
-	if item.collision!="none" and not (path.is_empty() and item.asset_tag=="prop.scrap_ramp"):
+	# A solid bounding box would seal the walk under the arches. Mounted
+	# replacements keep the normal collision unless they also supply a kit.
+	var fitted: bool = path.is_empty() and item.asset_tag in ["prop.scrap_ramp","landmark.cloister"]
+	if item.collision!="none" and not fitted:
 		var hit := CollisionShape3D.new()
 		if not shapes.has(size):
 			var shape := BoxShape3D.new()

@@ -9,6 +9,8 @@ func fill(yard) -> void:
 	begin(yard,91241)
 	floor_at = at(45.,-30.)
 	limestone()
+	service_wall(-PI*.5)
+	service_wall(PI)
 	porch()
 	lining()
 	beds()
@@ -156,15 +158,19 @@ func apse() -> void:
 
 
 func east_arcade() -> void:
-	# Cover part of the undamaged plaster with the remnants of a roof gallery.
+	# Brace a broken lookout against the piers of the east walk.
 	var a := at(66.89,-35.661,6.036)
 	var b := at(66.89,-19.561,6.036)
 	beam(a,b,.198,OAK,"timber")
+	for j in 4:
+		var pier := at(67.891,-34.493+5.*j,5.94)
+		beam(pier,pier+Vector3(-2.91,.071,.0),.184,OAK,"timber")
+		beam(pier-Vector3.UP*1.013,pier+Vector3(-1.761,0,0),.173,OAK,"timber")
 	for j in 7:
 		var p := a.lerp(b,j/6.)
 		if j!=2:
 			beam(p,p+Vector3(-2.044,.036,.04),.218,SCRAP[j%6],"timber")
-			beam(p+Vector3(.2,-1.719,.0),p+Vector3(-1.616,0,.0),.142,COAL,"timber")
+			beam(p+Vector3(.991,-1.117,.0),p+Vector3(-1.616,0,.0),.142,COAL,"timber")
 			var mast := p+Vector3(-1.782,1.478-.269*sin(j),.11)
 			beam(p+Vector3(-1.796,0.,0),mast,.116,IRON)
 			if j in [0,3,4,5]:
@@ -177,7 +183,7 @@ func east_arcade() -> void:
 		k.place("timber",p,Vector3(2.289,.156,.504),SCRAP[j%6],Basis(Vector3.BACK,angle))
 	fabric(b+Vector3(-1.044,1.001,-2.35),-1.318,2.69,4.616,83)
 	wire(a+Vector3(-1.982,.82,0.),at(62.12,-39.,11.51),.812,.051)
-	wire(b+Vector3(-1.81,1.32,.0),at(67.56,-9.37,10.68),1.461,.047,true)
+	wire(b+Vector3(-1.81,1.32,.0),at(68.511,-8.545,11.697),1.461,.047,true)
 	wreckage(65.648,-31.114,1.971,14,false)
 
 
@@ -239,3 +245,53 @@ func lining() -> void:
 		var r := rng.randf_range(.019,.136)
 		var p := floor_at+Vector3(x,.112,z)
 		k.place("scree"+str(i%6),p,Vector3(r,r*.441,r*.769),tile[i%6],Basis(Vector3.UP,i*1.237))
+
+
+# The ward used to meet a solid wall. Both the west gallery and the new
+# return behind the altar can now see the other sides of the old shell.
+func service_wall(yaw: float) -> void:
+	var west := yaw<0.
+	var r := Basis(Vector3.UP,yaw)
+	var start_at := floor_at+r.z*4.207
+	for j in 8:
+		var y := .161+j*.527
+		for i in 8:
+			var q := start_at+r*Vector3((i-3.5)*1.039+.101*(j%2),y,.0)
+			var tint: String = QUARRY[(i+j*3)%7]
+			k.place("flaking",q,Vector3(1.034,.52,.173+.035*sin(i)),tint,r)
+		if j in [0,1,6]:
+			k.place("stone",start_at+r*Vector3(.0,y,.099),Vector3(8.513,.169,.181),LINEN,r)
+	for side: int in [-1,1]:
+		var corner := start_at+r.x*3.959*side
+		k.place("timber",corner+r.y*2.073,Vector3(.214,4.242,.362),OAK,r)
+		for i in 9:
+			var pier := corner+r*Vector3(.0,.117+.469*i,.141)
+			k.place("flaking",pier,Vector3(.429 if i%2 else .679,.453,.249),QUARRY[i%7],r)
+		var bay := start_at+r*Vector3(2.139*side,2.093,.136)
+		k.place("stone",bay,Vector3(2.465,2.123,.089),BLACK,r)
+		for sill: int in [-1,1]:
+			var lip := bay+r*Vector3(0,1.039*sill,.082)
+			k.place("stone",lip,Vector3(2.734,.218,.311),LINEN,r)
+			k.place("timber",bay+r*Vector3(1.181*sill,0,.052),Vector3(.147,2.071,.154),OAK,r)
+		for i in 9:
+			var bar := bay+r*Vector3(.248*(i-4),.0,.094)
+			k.place("steel",bar,Vector3(.048,1.964,.063),IRON,r)
+		if side>0 and west:
+			site.plank_sign(bay+r*Vector3(0,.73,.154),"DISPENSARY",2.031,TABARD,yaw,.423)
+			for i in 4:
+				var jar := bay+r*Vector3(-.797+i*.271,-.896,.104)
+				flask(jar,.138+.023*sin(i),i)
+			continue
+		for j in 6:
+			if j==1 and side==1:
+				continue
+			var plank := bay+r*Vector3(0,.293*(j-2.5),.164)
+			k.place("timber",plank,Vector3(2.304,.261,.086),SCRAP[j],r)
+		beam(bay+r*Vector3(-1.176,.872,.221),bay+r*Vector3(1.066,-.67,.237),.121,COAL,"timber")
+	var header := start_at+r*Vector3(.0,4.051,.051)
+	k.place("timber",header,Vector3(8.851,.227,.379),OAK,r)
+	var bracket := header+r*Vector3(0,-.214,.247)
+	beam(bracket-r.z*.52,bracket,.09,IRON)
+	beam(bracket,bracket-r.y*.779,.037,IRON)
+	lamp_cage(bracket-r.y*.801,yaw,.131)
+	crossing(start_at+r*Vector3(.0,1.926,.142),yaw,1.424,TABARD)

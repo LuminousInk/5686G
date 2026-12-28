@@ -16,8 +16,10 @@ var k
 func build(kit, kind: String, size: Vector3) -> void:
 	k = kit
 	match kind:
-		"mission_facade": chapel()
-		"cloister": arcade(size)
+		"mission_facade":
+			chapel()
+			preload("res://world/cities/gatehouse.gd").new().build(kit,size)
+		"cloister": preload("res://world/cities/cloister.gd").new().build(kit,size)
 		"bell_tower": belfry()
 		"tower_americas": observation()
 
@@ -151,30 +153,6 @@ func belfry() -> void:
 	for x in [-2.06,1.32]:
 		box(x,13.87,3.24,.151,.174,1.04,OAK)
 		box(x,13.34,3.41,.09,1.15,.11,IRON)
-
-
-func arcade(size: Vector3) -> void:
-	k.place("stone",Vector3.UP*2.,size+Vector3.UP*3.,UMBER)
-	for side in [-1,1]:
-		var a := Basis(Vector3.UP,side*PI*.5)
-		for j in 7:
-			var p := Vector3(3.54*side,3.06,j*5-15)
-			roundel(p,3.94,.14,ASH,a*Basis(Vector3.RIGHT,PI*.5))
-			k.place("stone",p-Vector3.UP*2.23,Vector3(3.94,4.47,.152),ASH,a)
-			voussoirs(p,2.03,a,.68,11)
-			if j in [0,3,5]:
-				k.place("stone",p-Vector3.UP*.97+a*Vector3.BACK*.14,Vector3(3.86,.28,.14),OAK,a*Basis(Vector3.BACK,.36*side))
-			elif j in [1,4]:
-				k.place("stone",p+a*Vector3.BACK*.19,Vector3(.91,3.14,.12),RED,a)
-				rose(p+a*Vector3.BACK*.29,a,.69)
-		for j in 8:
-			box(3.57*side,1.09,j*5-17.5,.72,4.96,.81,LIME)
-			box(3.57*side,3.,j*5-17.5,.98,.37,1.11,CHALK)
-	for y in [5.55,6.97]:
-		box(0,y,0,7.75,.33,36.39,LIME)
-	for i in 9:
-		if i!=3 and i!=4:
-			box(0,7.37,i*4-16,7.2,.7,3.94,LIME)
 
 
 func observation() -> void:

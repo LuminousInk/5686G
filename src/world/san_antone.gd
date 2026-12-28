@@ -76,10 +76,8 @@ func dress(id: String,_entries: Array) -> void:
 		for x in [49,59]:
 			var sentry := guard(root,world.sectors.location(id,[x,0,-14]))
 			sentry.rotation.y = PI
-			var wall: Dictionary = world.resolver.spec("prop.sandbag_wall",Vector3(18,1,1.1),Color("a38561"),"Rose barricade")
-			var body: Node3D = world.resolver.create(wall)
-			root.add_child(body)
-			body.global_position = world.sectors.location(id,[x+(-7 if x==49 else 7),0,-12])
+			# The courtyard owns the two short revetments. A full-width
+			# wall here would cut both colonnades in half.
 		return
 	patrol.clear()
 	signals.clear()
