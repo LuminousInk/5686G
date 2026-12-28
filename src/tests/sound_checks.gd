@@ -36,6 +36,9 @@ static func run(game, check: Callable) -> void:
 	bank.music("raid",.1)
 	bank.music("",.1)
 	bank.ambience("ambience.wind",.1)
+	# The game's own score shares the bus. Quiet it for this.
+	if game.score.bank.ducking:
+		game.score.bank.ducking.kill()
 	bank.duck(12,.05)
 	ok = bank.loop_at("engine.idle",post)==null and bank.counts["mutant.roar"]==1 and bank.counts["raid"]==1
 	# A machine without the recordings: a named file that is not there.

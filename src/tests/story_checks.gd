@@ -110,6 +110,7 @@ static func guards() -> void:
 	game.people.refresh()
 	game.player.position = Vector3(0,.003,-12)
 	game.people.hits = 0
+	game.people.armed = true
 	game.yard.defense.start_custom([{"enemy_id":"ghoul","count":2}],["Front gate"],"drill")
 	for i in 1500:
 		await game.get_tree().physics_frame
@@ -121,6 +122,7 @@ static func guards() -> void:
 			game.hurt(enemy,9999)
 	await game.get_tree().physics_frame
 	await game.get_tree().physics_frame
+	game.people.armed = false
 	check.call(game.people.hits>0,"defenders on the ground shoot back")
 
 
@@ -203,7 +205,18 @@ static func act(ending: String, way: Dictionary) -> void:
 		ok = Talk.with(game,"conductor",["I'm your relief","Ticket shut it","It got in","I have the board"]) and story.has("wendell_relieved") and ok
 		game.director.raid("raid_410")
 	ok = await survive("raid_410") and ok
+	game.director.cues.clear()
 	game.director.finale()
+	if ending=="sent":
+		# She rolls out under her own steam before the last page.
+		var engine: Node3D = game.get_parent().get_node("Locomotive6")
+		var far := 0.0
+		for i in 3000:
+			await game.get_tree().physics_frame
+			far = maxf(far,engine.position.z)
+			if game.news.reading():
+				break
+		ok = far>75 and not engine.visible and ok
 	ok = game.news.reading() and story.at("act1_timetable",ending) and story.has("act1_complete") and ok
 	for i in 20:
 		game.news.turn = 9

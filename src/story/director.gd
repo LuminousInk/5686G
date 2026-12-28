@@ -160,6 +160,7 @@ func finale() -> void:
 		if row.get("if",[]).all(game.story.has) and not row.get("unless",[]).any(game.story.has):
 			pages.append(row)
 	if how=="sent":
+		await Departure.begin(game).gone
 		send_engine()
 	game.news.show_pages(pages,func():
 		game.saves.checkpoint()
@@ -167,20 +168,18 @@ func finale() -> void:
 
 
 # No. 6 leaves for good. Loading a later save finds her stall empty as well.
-func send_engine() -> void:
+func send_engine(away := true) -> void:
 	for id in ["Locomotive6","BoilerValves"]:
 		var body: Node3D = game.get_parent().get_node_or_null(id)
 		if body:
-			body.hide()
+			body.visible = not away
 			for part in body.find_children("*","CollisionShape3D",true,false):
-				part.set_deferred("disabled",true)
+				part.set_deferred("disabled",away)
 
 
 func moved(quest: String, stage: String) -> void:
 	if quest=="act1_timetable":
 		speak("Loudspeaker","at_"+stage)
-	if stage=="sent":
-		send_engine()
 
 
 func _physics_process(delta: float) -> void:
@@ -212,7 +211,6 @@ func resume() -> void:
 	fighting = false
 	built = false
 	sites.clear()
-	if game.story.has("ending_sent"):
-		send_engine()
+	send_engine(game.story.has("ending_sent"))
 	if acting and game.story.at("act1_timetable","wake"):
 		later(2,func(): raid("raid_prologue"))
