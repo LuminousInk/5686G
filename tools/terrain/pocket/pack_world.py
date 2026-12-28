@@ -45,7 +45,7 @@ def kind(part):
     if shader=="sediment":return 3
     if title.startswith("Shoulder") or shader=="leaves":return 4
     if shader=="masonry":return 5
-    if shader in ("lumber","patina","freight","oxidation"):return 6
+    if shader in ("lumber","patina","river_spall","freight","oxidation"):return 6
     if "costume" in title:return 7
     if title.startswith("Coachwork_lamp"):return 8
     if shader in ("river","acequia"):return 9

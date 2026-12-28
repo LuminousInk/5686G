@@ -61,7 +61,13 @@ func gate(kit,end: int) -> void:
 	for i in 29:
 		if i%7==4: continue
 		for j in [-1.,1.]:
-			k.place("beacon" if i%5 else "round",Vector3(-4.38+i*.31,high+.808*j,z+.257*end),Vector3.ONE*.096,LAMP)
+			var intact: bool = (i<5 or i>17) and (i+int(j))%3!=1
+			k.place("beacon" if intact else "round",Vector3(-4.38+i*.31,high+.808*j,z+.257*end),Vector3.ONE*.096,LAMP if intact else IRON)
+	# Repair plates splice the old marquee where its first supports failed.
+	for x in [-4.02,3.98]:
+		box(x,high,z+end*.21,.586,1.81,.097,IRON,"steel",Basis(Vector3.BACK,.12*x))
+		for dy in [-.61,.61]:
+			k.place("round",Vector3(x-.13*x*dy,high+dy,z+.29*end),Vector3.ONE*.147,RUST)
 	label(Vector3(0,high,z+end*.215),1.01,"PASEO DEL RÍO" if end<0 else "RIVER WALK","ffe4ac",angle)
 	label(Vector3(0,high,z-end*.215),.88,"NORTH LANDING" if end<0 else "SOUTH LANDING",IVORY,PI-angle)
 	for side: int in [-1,1]:
@@ -83,8 +89,11 @@ func bridge(kit,index: int) -> void:
 		var z := 1.438*side
 		gantry(Vector3(-7.46,.116,z),Vector3(7.46,.116,z),.681,16,.133,tone)
 		box(0,.068,z,15,.189,.243,IRON,style)
-		box(0,2.13,z,15,.117,.136,tone,style)
+		var access := timber and side<0
+		box(0,2.13,z,8.52 if access else 15.,.117,.136,tone,style)
 		for i in 15:
+			if access and (i<3 or i>=12):
+				continue
 			var a := Vector3(i-7.5,1.02,z)
 			var b := a+Vector3.RIGHT
 			beam(a,a+Vector3.UP*1.12,.084,IRON,style)
@@ -92,6 +101,7 @@ func bridge(kit,index: int) -> void:
 			if not timber:
 				beam(b,a+Vector3.UP*1.04,.054,tone,style)
 		for x in [-6.,6.]:
+			if access: continue
 			box(x,1.72,z,.28,1.98,.28,IRON,style)
 			box(x,2.72,z,.44,.25,.44,IVORY)
 			k.place("beacon",Vector3(x,3.02,z),Vector3(.31,.45,.31),LAMP)

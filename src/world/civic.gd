@@ -109,6 +109,14 @@ func material(style: String) -> Material:
 		return preload("res://world/sediment.gd").material()
 	if style in ["steel","patinated"]:
 		mat = preload("res://world/salvage.gd").material()
+	elif style=="spall":
+		var bank := ShaderMaterial.new()
+		bank.shader = preload("res://world/cities/river_spall.gdshader")
+		bank.set_shader_parameter("plaster",preload("res://world/materials/damaged_plaster_height.webp"))
+		bank.set_shader_parameter("normal_scan",preload("res://world/materials/damaged_plaster_normal.webp"))
+		bank.set_shader_parameter("damp",preload("res://world/materials/dirty_concrete_height.webp"))
+		bank.set_shader_parameter("brick",preload("res://world/materials/brick_wall_07_height.webp"))
+		mat = bank
 	elif style=="timber":
 		var timber := ShaderMaterial.new()
 		timber.shader = preload("res://world/rangers/lumber.gdshader")
@@ -183,8 +191,15 @@ func publish(root: Node3D, kind: String, size: Vector3) -> void:
 		gear.place(root,71,Vector3(.12,1.55,-1.88),.04,.74,96.)
 	if humanoid:
 		root.set_meta("profile",SkeletonProfileHumanoid.new())
+	const Banner = preload("res://world/cities/river_standard.gd")
 	if kind=="canal_bed":
 		preload("res://world/cities/paseo.gd").water(root)
+		Banner.post(root,slot)
+	elif kind=="mission_facade":
+		for side in [-1,1]:
+			Banner.hang(root,Vector3(2.93*side,9.816,5.93),0.,1.39,5.69,2+side)
+	elif kind=="bell_tower":
+		Banner.hang(root,Vector3(-.39,13.81,3.73),0.,3.24,7.65,4)
 	for spec in labels:
 		var sign := Label3D.new()
 		sign.position = spec[0]

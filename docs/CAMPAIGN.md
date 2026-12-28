@@ -7,3 +7,9 @@ Open the Field Pad with Tab. Use Q and E to reach Quests, then ↑ and ↓ to br
 Each day lasts two minutes of active play. Every fifth day a siege waits at the yard. V at the yard advances to the next attack. Return with F1 if travelling. Day 60 brings the last siege. You can instead track Kill Switch at Dealey Crater early. Resolving CALIX ends future sieges. Hijacking it requires Scarlet’s backdoor.
 
 Signing a faction agreement closes its rival’s quest. The independent Eden contract stays available. After Trial by Fire, L toggles Deliverance. After Chrome & Dust, hold Shift in the buggy to boost. Follow each compass gate while driving the timed lap.
+
+## Ashen Rose watch at San Antone
+
+The Order holds both floodgates and the south bridge. Find the scarlet rose above the River Walk marquee. Sister Inés sells two canteens for five caps on the west bank. At the south bridge, take either wooden stair up from the north side to speak with the watch.
+
+On foot, face Sister Luz at the east end of the crossing and press E. Clear the two ferals at the landing, return to Luz and choose **Light the crossing and post the watch**. The Order changes the bridge signs, lights the lamps and posts a patrol. The crossing stays open in that save. Press F3 for Night Mail.

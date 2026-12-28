@@ -26,14 +26,17 @@ func local(x: float,y: float,z: float) -> Vector3:
 	return base+axis*Vector3(x,y,z)
 
 
-func panel(x: float,y: float,z: float,w: float,h: float,d: float,tone: String,finish := "stone",lean := 0.) -> void:
+func panel(x: float,y: float,z: float,w: float,h: float,d: float,tone: String,finish := "spall",lean := 0.) -> void:
 	k.place(finish,local(x,y,z),Vector3(w,h,d),tone,axis*Basis(Vector3.BACK,lean))
 
 
 func build(kit,block: int,side: int,height: float) -> void:
 	start(kit,Vector3.ONE)
 	lot = block*2+int(side>0)
-	paint = COLOR[lot]
+	var wreck := lot in preload("res://world/cities/river_ruin.gd").BURNT
+	if wreck:
+		height = 7.6
+	paint = COLOR[lot] if not wreck else "613828"
 	stucco = FACINGS[(lot*5)%FACINGS.size()]
 	face(Vector3(18.4*side,0,0),side*PI*.5)
 	facade(13.94,height,false)
@@ -53,7 +56,8 @@ func build(kit,block: int,side: int,height: float) -> void:
 		for i in int(round((height-adjacent)/3.6)):
 			for col: int in [-1,1]:
 				window(1.85*col,adjacent+1.86+3.6*i,1.01,(i+lot+col)%3==0)
-	roof(side,height)
+	if not wreck:
+		roof(side,height)
 
 
 func facade(width: float,height: float,end: bool) -> void:
@@ -74,7 +78,7 @@ func facade(width: float,height: float,end: bool) -> void:
 			panel(0,y-1.36,.085,width,.18,.3,paint)
 		for j in bays:
 			var cx := (j-(bays-1.)*.5)*(width-1.)/bays
-			window(cx,y,1.34 if bays!=5 else 1.63,(lot*3+i+j*5)%8==0)
+			window(cx,y,1.34 if bays!=5 else 1.63,(lot*3+i+j*5)%7<3)
 		if i==1 and (end or lot in [0,2,5,6,8,11]):
 			balcony(width*.7,y-1.29)
 	# Door thresholds and a narrow, collision-backed pavement outside the vehicles' line.
@@ -176,14 +180,14 @@ func marquee(w: float) -> void:
 	for y in [3.11,4.22]:
 		panel(0,y,2.49,w+.25,.155,.52,paint,"steel")
 		for i in int(w/.35):
-			if rng.randf()<.16: continue
+			if rng.randf()<.36: continue
 			k.place("beacon" if i%4 else "round",local(-w*.5+.18+i*.35,y,2.77),Vector3.ONE*.104,LAMP)
 
 
 func canvas(w: float,y: float) -> void:
 	var count := int(w/.45)
 	for i in count:
-		if (lot*3+i)%17==3:
+		if (lot*3+i)%13<3:
 			continue
 		var x := -w*.5+(i+.5)*w/count
 		var tint := paint if i%4 else BONE

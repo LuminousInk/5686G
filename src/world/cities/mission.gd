@@ -111,11 +111,9 @@ func chapel() -> void:
 		box(0,y,5.22,1.9,.08,.12,CHALK)
 	rose(Vector3(0,10.42,5.35),Basis.IDENTITY,1.62)
 	for s in [-1,1]:
-		box(s*2.93,6.35,5.51,.96,6.91,.1,RED)
-		box(s*2.93,9.85,5.28,1.42,.11,.74,IRON)
-		rose(Vector3(s*2.93,8.55,5.62),Basis.IDENTITY,.75)
-		for i in 4:
-			box(s*2.93+(i-1.5)*.24,2.89,5.51,.23,.24+(i%3)*.43,.094,RED)
+		box(s*2.93,9.85,5.49,1.71,.115,1.21,IRON)
+		for i in [-1,1]:
+			box(s*2.93+i*.65,9.83,5.71,.091,.41,.71,OAK)
 	# Exposed patches on the connecting wall.
 	for j in 7:
 		for i in range(j%3,4):
@@ -149,8 +147,10 @@ func belfry() -> void:
 	for s in [-1,1]:
 		box(s*2.84,6.22,2.83,.74,15.72,.74,UMBER)
 		box(s*2.84,13.5,2.83,1.,.35,1.,LIME)
-	box(-.53,10.84,3.05,2.08,6.41,.13,RED)
-	rose(Vector3(-.53,12.37,3.16),Basis.IDENTITY,1.58)
+	box(-.39,13.87,3.69,3.98,.174,.152,IRON)
+	for x in [-2.06,1.32]:
+		box(x,13.87,3.24,.151,.174,1.04,OAK)
+		box(x,13.34,3.41,.09,1.15,.11,IRON)
 
 
 func arcade(size: Vector3) -> void:

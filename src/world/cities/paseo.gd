@@ -3,9 +3,7 @@ extends RefCounted
 # Paired restaurant terraces occupy the banks of the shallow remnant canal.
 const IRON := "33312d"
 const STONE := "cbaf83"
-const WINDOW := "172023"
 const TILE := "9d4930"
-const PAINT := ["c25834","50857a","c48c31","6a8588","984135","dfaa51"]
 var kit
 var index: int
 static var ripples: ShaderMaterial
@@ -17,19 +15,22 @@ func build(owner, kind: String) -> void:
 	match kind:
 		"canal_bed":
 			preload("res://world/cities/river_craft.gd").new().build(kit,index)
+			preload("res://world/cities/river_watch.gd").new().build(kit,index)
 			if index in [0,5]:
 				sluice(-1 if index==0 else 1)
 			for side in [-1,1]:
 				terrace(side)
 			var side := 1 if index%2==0 else -1
-			var pole := Vector3(side*6.83,0,-4.15)
-			box(pole+Vector3.UP*1.4,Vector3(.064,2.8,.064),IRON)
-			kit.place("drum",pole+Vector3.UP*1.1,Vector3(1.33,.1,1.33),TILE)
-			collision(pole+Vector3.UP*.76,Vector3(1.,.78,1.))
-			for i in 12:
-				var a := Basis(Vector3.UP,i*TAU/12.)
-				box(pole+a*Vector3(0,2.78,.66),Vector3(.69,.054,1.33),
-					PAINT[index] if i%2 else STONE,a*Basis(Vector3.RIGHT,.31))
+			if index!=4:
+				var pole := Vector3(side*6.83,0,-4.15)
+				box(pole+Vector3.UP*1.4,Vector3(.064,2.8,.064),IRON)
+				kit.place("drum",pole+Vector3.UP*1.1,Vector3(1.33,.1,1.33),TILE)
+				collision(pole+Vector3.UP*.76,Vector3(1.,.78,1.))
+				for i in 12:
+					if (index*3+i)%8<3: continue
+					var a := Basis(Vector3.UP,i*TAU/12.)
+					box(pole+a*Vector3(0,2.78,.66),Vector3(.69,.054,1.33),
+						"6a4834" if i%2 else "937351",a*Basis(Vector3.RIGHT,.31))
 			if index in [1,4]:
 				var planting := preload("res://world/cities/frontage.gd").new()
 				planting.k = kit
@@ -37,7 +38,7 @@ func build(owner, kind: String) -> void:
 				planting.orchard(Vector3(-side*6,0,4),6.)
 		"canal_span": bridge()
 		"canal_arch":
-			box(Vector3(0,2,0),Vector3(2,4,3),STONE)
+			box(Vector3(0,2,0),Vector3(2,4,3),"a18561",Basis.IDENTITY,"spall")
 			for y in [.4,2.8,3.75]:
 				box(Vector3.UP*y,Vector3(2.28,.37,3.4),TILE)
 
@@ -68,41 +69,22 @@ func collision(p: Vector3, size: Vector3) -> void:
 func terrace(side: int) -> void:
 	var lot := index*2+int(side>0)
 	var height := 8.+(lot*7%4)*3.6
-	var trim: String = PAINT[(lot*5+1)%6]
 	var bank := Vector3(side*7.7,0,0)
-	box(bank,Vector3(5.4,.76,14),STONE)
+	box(bank,Vector3(5.4,.76,14),"947451",Basis.IDENTITY,"spall")
 	collision(bank,Vector3(5.4,.76,14))
-	var building := Vector3(side*14.4,height*.5,0)
-	box(building,Vector3(8,height,13.95),STONE,Basis.IDENTITY,"brick" if lot%3==0 else "stone")
-	collision(building,Vector3(8,height,14))
+	preload("res://world/cities/river_ruin.gd").new().build(kit,lot,side,height)
 	preload("res://world/cities/river_market.gd").new().build(kit,index,side,height)
-	for floor_no in int(height/3.6):
-		var y := 2.+3.6*floor_no
-		for bay in range(-5,6,2):
-			var p := Vector3(10.36*side,y,bay)
-			box(p,Vector3(.14,2.6,1.46),WINDOW)
-			box(p+Vector3.UP*1.36,Vector3(.33,.16,1.8),STONE)
-			if floor_no==0:
-				box(p-Vector3(side*.08,0,0),Vector3(.12,2.6,.1),trim)
-			elif (lot+bay+floor_no)%3!=0:
-				box(p+Vector3(-side*.08,0,.9),Vector3(.16,2.63,.34),trim)
-		if floor_no>0 and (lot+floor_no)%4!=0:
-			box(Vector3(9.7*side,y-1.5,0),Vector3(1.65,.21,13.5),TILE)
-			rail(Vector3(8.94*side,y-1.4,0),13)
-	box(Vector3(side*14.4,height,0),Vector3(8.6,.38,13.95),TILE)
-	# Individual strips break away from the canvas at the abandoned end.
-	for j in 19:
-		if (lot*7+j)%13==0:
-			continue
-		var fall := .78 if j==lot else .24
-		box(Vector3(side*9.,3.3-(fall-.24),.54*(j-9)),Vector3(3,.08,.54),
-			trim if j%4 else STONE,Basis(Vector3.BACK,side*fall))
-	rail(Vector3(side*5.12,.38,4.3),5.)
-	rail(Vector3(side*5.12,.38,-4.3),5.)
+	if index!=3:
+		rail(Vector3(side*5.12,.38,4.3),5.)
+	if index!=4:
+		rail(Vector3(side*5.12,.38,-4.3),5.)
 	for z in [-5.6,5.6]:
+		if (index==3 and z>0.) or (index==4 and z<0.):
+			continue
 		var foot := Vector3(side*5.32,0,z)
 		box(foot+Vector3.UP*1.86,Vector3(.11,3.72,.11),IRON)
-		box(foot+Vector3.UP*3.69,Vector3(.28,.55,.28),"ffca69",Basis.IDENTITY,"lamp")
+		var working := posmod(index*3+int(z)+side,6)==0
+		box(foot+Vector3.UP*3.69,Vector3(.28,.55,.28),"eda958" if working else "574f41",Basis.IDENTITY,"lamp" if working else "steel")
 		box(foot+Vector3.UP*4,Vector3(.46,.14,.46),IRON)
 
 
