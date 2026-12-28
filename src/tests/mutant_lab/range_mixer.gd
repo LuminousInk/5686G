@@ -228,6 +228,23 @@ func flush(tick: int, ear: Vector3, active: Callable) -> void:
 	queued.clear()
 
 
+func weapon_cue(i: int, pattern: String, event: StringName, at: Vector3) -> void:
+	match event:
+		&"windup":
+			offer(i, "combat.turret_spinup", "warn/" + pattern, at, &"windup")
+		&"combat.gunshot":
+			offer(i, "combat.gunshot", "shot/" + pattern, at)
+		&"combat.reload":
+			offer(i, "combat.reload", "load", at, &"reload")
+
+
+func weapon_impact(i: int, end: Vector3, kind: String, hit: bool) -> void:
+	if hit:
+		offer(i, "round.received", "catch", end)
+	elif kind in ["stone", "metal", "dirt", "wood"]:
+		offer(i, "round.surface", kind, end)
+
+
 func freeze(halt: bool) -> void:
 	if halt != paused:
 		paused = halt

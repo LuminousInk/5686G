@@ -76,6 +76,10 @@ func _body(i: int) -> CharacterBody3D:
 	return body
 
 
+func _bounds() -> Array:
+	return falls.bounds
+
+
 func _stand() -> bool:
 	var effects: Dictionary = game.data("weapons/feel").get("weapons", {})
 	var profile: Dictionary = game.enemies.get("security_bot", {})
@@ -87,7 +91,7 @@ func _stand() -> bool:
 		var body := _body(i)
 		var held := cast.items[i]
 		var facing := held.wearer.visual.global_basis.z.normalized()
-		if facing.dot(layout.axes[i]) < 0.99999 or not ground.reserve(layout, i, body, falls.bounds):
+		if facing.dot(layout.axes[i]) < 0.99999 or not ground.reserve(layout, i, body, _bounds()):
 			return false
 		var gun := Weapon.new()
 		var pattern := cast.patterns[i]

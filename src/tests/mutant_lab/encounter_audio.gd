@@ -22,14 +22,9 @@ func attach(team: Targets) -> bool:
 
 
 func _cue(i: int, event: StringName, at: Vector3) -> void:
-	var type := group.arsenal.patterns[i]
 	match event:
-		&"windup":
-			offer(i, "combat.turret_spinup", "warn/" + type, at, &"windup")
-		&"combat.gunshot":
-			offer(i, "combat.gunshot", "shot/" + type, at)
-		&"combat.reload":
-			offer(i, "combat.reload", "load", at, &"reload")
+		&"windup", &"combat.gunshot", &"combat.reload":
+			weapon_cue(i, group.arsenal.patterns[i], event, at)
 		&"sweep_warn":
 			offer(i, "sweep.draw", "strap", at, &"sweep")
 		&"sweep_hit":
@@ -46,10 +41,7 @@ func _cue(i: int, event: StringName, at: Vector3) -> void:
 
 
 func _shot(i: int, _a: Vector3, end: Vector3, kind: String, hit: bool) -> void:
-	if hit:
-		offer(i, "round.received", "catch", end)
-	elif kind in ["stone", "metal", "dirt", "wood"]:
-		offer(i, "round.surface", kind, end)
+	weapon_impact(i, end, kind, hit)
 
 
 func _counter(i: int, at: Vector3, _normal: Vector3, _surface: StringName, metal: bool) -> void:

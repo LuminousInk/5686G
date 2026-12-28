@@ -47,3 +47,35 @@ While deployed, call `watch.step()` once per physics tick at 60 Hz. A pause or m
 - For a composed route, repeat the owner's walking, salvage, buggy reentry and restore checks. Compare access surface rays and persistent landmarks. Allow the owner's normal removal of the collected salvage. Record whether actors were present during driving separately.
 
 This is outdoor-only sampling. A roof or overhang is intentionally outside the supported case. Revalidate after changing any anchor, route, equipment geometry or action envelope. A passing probe cannot grant distribution rights or authorize owner integration.
+
+## Braced fire at the same posts
+
+Use `post_fire.gd` in a separate disposable session for one ordered burst at a time. It inherits placement, route exclusion, dismount staging and teardown from the watch. It uses a planted stance between bursts. The mobile schedule holds distant samples. This exercise has no patrol, melee, death or target registration. Keep the quiet route witness on its own encounter pin.
+
+The outer layout remains the same. Change each `loadout` pin and supply a separate `encounter` reference for the firing pass. That file has four fields.
+
+| Field | Value |
+| --- | --- |
+| `format` | `mutant-lab-post-fire-1` |
+| `arsenal` | Private path and SHA-256 reference to the complete arsenal |
+| `bounds` | Positive metres in order of half-width, height, rear and forward extent |
+| `brace_sha256` | Pin of the approved hold take shared by the rotating weapons |
+
+Measure the entire equipped sweep, including the boots, armour, grips, muzzle, recoil and any reload. Pad the envelope outward. Use the union of the measured bounds when mixing weapons. The runtime checks the supplied reservation and muzzle. The private author still needs the full posed mesh checks before approving a new combination.
+
+The heavy hold keeps the rear right hand higher than the forward left support in +Z visual space. Both hands stay above the muzzle. The pin, actual rotor, stream firing profile and grip order must agree. Other guns keep their distinct holds. Do not reuse the walking or falling clips from a different grip. The tested heavy plan uses a timed ammo reset with an audio cue. It has no magazine handling animation.
+
+1. Add the private host layers, settle the stock player and wait for the sector to finish loading. Pass the current protected paths and the same extra roots used by the quiet watch. Set `MUTANT_LAB_SOUND=procedural` to enable the local effect bank.
+2. Call `deploy` on a fresh instance and wait for the next physics boundary. From the player's clear observation point, request `order(i)` with a zero-based row. A return of `true` accepts one burst request. Check the Boolean result of `step()` every physics tick. The host owns player input.
+3. Use the warning to sidestep. The shooter stays planted, so leaving the line can avoid every shot. Recovery and an empty magazine delay a new order. Entering a vehicle or obstructing the actor reservation stops further trigger demand. The existing session decides actual damage. Keep save writes disabled.
+4. The isolated test below spends HP and repositions the player at each test mark. Use a fresh unmodified session with 100 HP and no resistance. Disable manual input for this test. Supply a braced row whose observation point has space for a right strafe.
+
+```gdscript
+const Check = preload("res://tests/mutant_lab/post_fire_witness.gd")
+
+func prove_fire(game, path, pin, parents, routes, braced_row) -> bool:
+    var test := Check.new()
+    return await test.run(game, path, pin, parents, routes, braced_row)
+```
+
+The witness compares the barrel direction, emitter and hit on every round. It checks a pause, real player movement, an off-axis order, a second burst, reload, optional sound timing and a displaced lab actor. It also checks that the host target list and XP survive cleanup. The shot test is independent of the public game build.
