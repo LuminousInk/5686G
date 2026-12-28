@@ -104,3 +104,11 @@ All cases ran in isolated temporary user data, no production data or actual mali
 - Cohesive rendering extraction into PadInk leaves PadScreen 286 and PadInk 128 lines (both <300); the split candidate itself repeated both independent native witnesses and full integration/strict save.
 - Existing canonical Waco direct atlas landing validated 20/20 including first completed physics tick in a fully streamed-out destination, 120 follow-up support ticks and preservation of gameplay/save state. No world source changes; new raised/off-road arrival is not certified.
 - Fresh graphical capture and full project verification remain required. No main/owner ref change or render evidence bypass.
+
+## R006 cumulative gameplay reconciliation (01:45 Pacific)
+
+[Exact cumulative 13-file patch](https://github.com/LuminousInk/5686G/blob/235d7e17ae55d91bb883a19482b8247361e9bfc3/docs/review/GAMEPLAY_RECONCILIATION_R006.patch) supersedes R001–R005 and separate console patch; do not stack. SHA-256 `260b63a6e725b9305d718a2c59f0e608a50f29abe3647d290820349559b0e80c`, exact readback blob `e3325b2e348af14ec7a6614cab0473567f47680d`. Schema, UV, import, native suite **174/0** and strict RPG/refs/save passed. Strict log SHA `cc49b9c9e9f0846a1056b6bed13b38573e658d56456712c3422d165cabc4a6d1`; known baseline ObjectDB exit warning.
+
+- Actual F8 live panel input ownership: old latched axis (0.4,1) and handbrake persisted, engine force 1699.89 in existing fictional game physics. Candidate neutral axis/handbrake and zero powered acceleration on live modal; opening does not teleport/edit velocity. 9/11 baseline → 11/11 candidate under actual input/physics, health/hull/camera/checkpoint unchanged, fresh camera and normal exit pass. One-line source fix, no changes to direct pause or other mechanics.
+- Existing 161 m Boneyard access lane support verified in actual native collision: 97 source-derived baked samples, 579 support rays and 579 static shape queries, zero bad samples, 8/8 gates. Not a newly authored route or physical drive claim.
+- No new render evidence, no production changes or owner refs moved. Full graphical gate remains required.
