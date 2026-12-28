@@ -1,0 +1,74 @@
+[gd_scene load_steps=35 format=3]
+
+[ext_resource type="Script" path="res://archive/forecourts/capitol.gd" id="1"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/basket.glb" id="basket"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/beans.glb" id="beans"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/beer.glb" id="beer"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/bin.glb" id="bin"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/bottle.glb" id="bottle"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/box.glb" id="box"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/cart.glb" id="cart"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/case.glb" id="case"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/caution.glb" id="caution"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/checkout.glb" id="checkout"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/coffee.glb" id="coffee"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/debris.glb" id="debris"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/empty.glb" id="empty"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/endcap.glb" id="endcap"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/file.glb" id="file"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/isl1.glb" id="isl1"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/isl2.glb" id="isl2"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/jersey.glb" id="jersey"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/kit.glb" id="kit"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/lamp.glb" id="lamp"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/lane1.glb" id="lane1"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/lane2.glb" id="lane2"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/loose.glb" id="loose"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/papers.glb" id="papers"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/patty.glb" id="patty"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/phone.glb" id="phone"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/rail.glb" id="rail"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/seat.glb" id="seat"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/shop.glb" id="shop"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/shunt.glb" id="shunt"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/soda.glb" id="soda"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/table.glb" id="table"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/type.glb" id="type"]
+
+[node name="AustinSuperDuper" type="Marker3D"]
+script = ExtResource("1")
+models = {
+"basket": ExtResource("basket"),
+"beans": ExtResource("beans"),
+"beer": ExtResource("beer"),
+"bin": ExtResource("bin"),
+"bottle": ExtResource("bottle"),
+"box": ExtResource("box"),
+"cart": ExtResource("cart"),
+"case": ExtResource("case"),
+"caution": ExtResource("caution"),
+"checkout": ExtResource("checkout"),
+"coffee": ExtResource("coffee"),
+"debris": ExtResource("debris"),
+"empty": ExtResource("empty"),
+"endcap": ExtResource("endcap"),
+"file": ExtResource("file"),
+"isl1": ExtResource("isl1"),
+"isl2": ExtResource("isl2"),
+"jersey": ExtResource("jersey"),
+"kit": ExtResource("kit"),
+"lamp": ExtResource("lamp"),
+"lane1": ExtResource("lane1"),
+"lane2": ExtResource("lane2"),
+"loose": ExtResource("loose"),
+"papers": ExtResource("papers"),
+"patty": ExtResource("patty"),
+"phone": ExtResource("phone"),
+"rail": ExtResource("rail"),
+"seat": ExtResource("seat"),
+"shop": ExtResource("shop"),
+"shunt": ExtResource("shunt"),
+"soda": ExtResource("soda"),
+"table": ExtResource("table"),
+"type": ExtResource("type")
+}
