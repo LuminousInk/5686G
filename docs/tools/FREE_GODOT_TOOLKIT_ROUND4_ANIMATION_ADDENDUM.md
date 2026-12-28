@@ -1,0 +1,15 @@
+# Round 4 addendum — source animation and mobile tooling
+
+Source-only notes; no production assets, project settings or runtime files changed.
+
+## Verified new free resources
+
+- **[Blender Skin Deformation Validator](https://github.com/XinyiRan0001/Blender-Skin-Deformation-Validator/tree/c7e7c707716ab71255911696d02f48dc80583338)** (MIT, exact author source; Blender 4.5.9 native synthetic test passed). A two-bone weighted mesh with known weight defects and nonuniform transforms correctly returned unweighted vertex 8 and raw weight sum .7 at vertex 6. Source geometry, topology, weights, pose matrices, material slots and evaluated vertices preserved by the tested scan/read operations. **Important limitation:** mesh-local and world-space edge length ratios differed substantially under nonuniform transforms (maximum difference 1.450740 on the synthetic fixture). Treat local ratios as a diagnostic only, not as arbitrary-affine deformation proof. Heatmap/material operators were not exercised; use isolated copies. No runtime dependency.
+
+- **[HOLD Humanoid Omniskill Loco-manipulation Dataset](https://github.com/rai-opensource/hold/tree/f80b04d384d4ec8922c88deada878c88597a3cf9)** (RAI Institute/Boston Dynamics, original human performer Jonathan Foster, CC BY 4.0). Exact original 100% scale `push_recover_from_stand.bvh` obtained through the publisher's Git LFS endpoint; 18,052 frames at ~120 Hz, 29 joints and 90 channels. Native Blender 4.5.9 import preserved hierarchy and matched independent FK at seven sampled poses. Primary source span 122.995–126.495 seconds is a **translating recovery with actual stepping**, not a stationary reaction or ready gameplay clip. Estimated sole markers are not physical contact proof; attribution, explicit affine mapping, target rig suitability, source fit and native collision-tested movement remain required. No raw media committed.
+
+- **[Notchz Safe Area 1.2.1](https://godotengine.org/asset-library/asset/3926)** (MIT, [exact source](https://github.com/lunsokhasovan/notchz/tree/bf8b2e398b484535150626ff5d646073fa65bdf4)). Useful source reference for synthetic cutout tests but **HOLD adoption**: right-edge and bottom-edge cases subtract the wrong axis. Source arithmetic on a 390×844 portrait right-side 25px cutout yields 444px instead of 25px. No phone or native plugin proof. Prefer a tested minimal layout correction.
+
+## Godot 4.6.3 export readiness
+
+Official exact matching Linux and Web templates packaged a synthetic fixture, and compiled Linux release booted at 4.6.3. The synthetic Android mobile policy with SDK36 and ETC2/ASTC enabled produced an unsigned ARM64 APK; ZIP integrity and 16KiB alignment passed. **Do not ship:** binary manifest inspection still found string-valued Vulkan flags and duplicated content-provider authority, and badging reported a required attribute type error. No Android installation, device test, signing or version migration. Keep current editor/templates and verified build as rollback until structural checks and actual project export pass.
