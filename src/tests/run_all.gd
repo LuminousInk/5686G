@@ -117,6 +117,7 @@ func run() -> void:
 	await preload("res://tests/town_checks.gd").run(game,check)
 	await preload("res://tests/build_checks.gd").run(game,check)
 	await preload("res://tests/highway_drive.gd").run(game,check)
+	await preload("res://tests/road_checks.gd").run(game,check)
 	OS.remove_logger(errors)
 	check(not errors.found, "clean runtime log")
 	print("RESULT passed=%d failed=%d" % [passed, failed])

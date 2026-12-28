@@ -145,6 +145,8 @@ func hurt(body: CharacterBody3D, amount: int) -> void:
 	if remaining <= 0:
 		targets.erase(body)
 		body.collision_layer = 0
+		# A corpse still scans, and that alone would stop the truck dead.
+		body.add_collision_exception_with(car)
 		var threat: int = enemies[body.get_meta("enemy")].threat
 		var xp := 120 if threat>7 else 45 if threat>4 else 20
 		progress.gain(xp)
