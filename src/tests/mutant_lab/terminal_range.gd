@@ -5,10 +5,12 @@ const Targets = preload("res://tests/mutant_lab/terminal_line.gd")
 const Formation = preload("res://tests/mutant_lab/formation_line.gd")
 const Score = preload("res://tests/mutant_lab/terminal_panel.gd")
 const Sound = preload("res://tests/mutant_lab/encounter_audio.gd")
+const Shadows = preload("res://tests/mutant_lab/shadow_set.gd")
 const ORIGIN := View.MARK + Vector3(0, 0, 2.5)
 var live: Targets = Formation.new()
 var score: Score
 var sound: Sound
+var shadows: Shadows
 var last := -1
 var until := 0
 
@@ -32,6 +34,12 @@ func _ready() -> void:
 	super._ready()
 	if available:
 		live.health_changed.connect(_hit)
+		if OS.get_environment("MUTANT_LAB_PROFILE") == "mobile":
+			shadows = Shadows.new()
+			if not shadows.attach(live.arsenal):
+				shadows = null
+				push_warning("Keeping full shadows. Check the detailed surfaces.")
+			_shade()
 		if OS.get_environment("MUTANT_LAB_SOUND") == "procedural":
 			sound = Sound.new()
 			add_child(sound)
@@ -39,6 +47,17 @@ func _ready() -> void:
 				sound.free()
 				sound = null
 				push_warning("Lab sound disabled. Check the local cue settings.")
+
+
+func _shade() -> void:
+	if shadows and not shadows.step(get_viewport().get_camera_3d()):
+		shadows = null
+		push_warning("Restored full shadows after losing a caster.")
+
+
+func _exit_tree() -> void:
+	if shadows:
+		shadows.close()
 
 
 func _fail() -> void:
@@ -54,6 +73,7 @@ func _hit(index: int, _hp: int, _terminal: bool, tick: int) -> void:
 
 func _refresh() -> void:
 	super._refresh()
+	_shade()
 	score.remaining = live.game.targets.size()
 	score.maximum = live.game.opponent.max_hp
 	score.retired = selected >= 0 and live.receivers[selected].stopped

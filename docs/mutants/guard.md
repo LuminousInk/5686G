@@ -91,6 +91,29 @@ MUTANT_LAB_PROFILE=mobile godot --disable-render-loop --fixed-fps 60 --audio-dri
 
 The witness compares muzzle positions, actual player seeks and deadlines through the repeating phase sequence. It also exercises the farthest band directly with the same equipment and a more distant lens. The screen difference uses projected muzzle positions normalized to a viewport height of 720 pixels. It measures movement of a point. Review silhouette, hands, shadows and effects in motion separately. Test zoom and a pause on the return, then verify that a displaced support hand and a missing idle player each stop the affected playback on a deferred tick.
 
+## Distant shadows
+
+In the group and close encounters, `MUTANT_LAB_PROFILE=mobile` also changes which geometry casts a body shadow. Both settings draw the same detailed actor. Clothes, held equipment, heat, attack positions, contact geometry and colliders stay as they were. The private import remains hidden.
+
+The [shadow controller](../../src/tests/mutant_lab/shadow_set.gd) gives each detailed surface a shadow-only sibling. It references the original mesh on that wearer's skin and skeleton, with the same local transform and active material. It creates no new textures, saved meshes or gameplay nodes. The visible surface and its sibling never cast together.
+
+- Start casting from the original geometry at an effective camera distance of 9 m. Restore detailed casting below 7 m. Between these boundaries keep the previous choice to avoid flicker. The camera uses the same zoom adjustment as the idle scheduler. Shadows follow the render camera alone.
+- A close view, missing camera or orthographic view uses detailed casting. If preparation fails or a caster disappears, discard the optional set and restore the existing shadows. Leaving the scene releases the set.
+- Omit the profile setting to use the full-detail option for every distance.
+
+Run the [shadow test](../../src/tests/mutant_lab/shadow_witness.gd) with each six-shooter guarded encounter. The test exercises camera cuts, zoom, threshold crossings, a lost caster, a mismatched skin, a partial attachment and recovery. It compares all bone poses, visible mesh and material references, gun state, muzzle transform, rounds and player health around the switches.
+
+```sh
+shadow=res://tests/mutant_lab/shadow_witness.gd
+MUTANT_LAB_PROFILE=mobile godot --headless --fixed-fps 60 --path src \
+  -s "$shadow" -- "$encounter" "$encounter_sha"
+MUTANT_LAB_PROFILE=mobile godot --disable-render-loop --fixed-fps 60 \
+  --resolution 1280x720 --audio-driver Dummy --path src \
+  -s "$shadow" -- "$encounter" "$encounter_sha"
+```
+
+`saved_per_pass` counts the body triangles removed from one complete shadow pass over the selected surfaces. The renderer can cull a surface or draw it in more than one split. Inspect the total primitives and draw calls for the actual frame. Compare the feet, fingers, helmet and shadow edges at a single fixed pose. For a pixel comparison turn off temporal jitter in the check viewport and draw both settings before advancing particles or simulation. Repeat the first setting to measure variation in the renderer itself.
+
 ## Native formation measurements
 
 Use the same six characters and the same guarded encounter file for each run. Stop other heavy jobs, keep the window focused and leave the controls untouched. The standalone script opens the actual group scene. It warms up for 30 steps, measures 360 idle steps and times the approach until the first synchronized burst. It requires a first round from every standing shooter on the same tick, with each trace starting at its live muzzle. Neither timing nor memory is a pass threshold.

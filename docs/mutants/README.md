@@ -12,7 +12,7 @@ Check [held equipment](equipment.md) on individual wearers, then use the [firing
 
 For an equipped encounter, start with [close quarters](clash.md). It connects a chosen opponent's approach, swing, gunfire, weapon reload and defeat in one disposable session. The [group rehearsal](fall.md#playable-session-rehearsal) remains available with all six shooters.
 
-Enable [spatial sound](audio.md) to hear the five weapon patterns, armor contacts and landings in either scene. Turn on [mobile texture limits](wardrobe.md#optional-mobile-texture-profile) and [distance-based idle timing](guard.md#distant-idle-poses) with a separate setting.
+Enable [spatial sound](audio.md) to hear the five weapon patterns, armor contacts and landings in either scene. The separate mobile setting enables [texture limits](wardrobe.md#optional-mobile-texture-profile), [distance-based idle timing](guard.md#distant-idle-poses) and [lighter distant shadows](guard.md#distant-shadows).
 
 ## Run from a source checkout
 
