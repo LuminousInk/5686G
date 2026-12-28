@@ -16,6 +16,10 @@ const SITES := {
 
 static func register(catalog) -> void:
 	for site: Dictionary in catalog.world.plan.sectors:
+		if site.id=="stockyards":
+			const Exchange = preload("res://world/population/exchange.gd")
+			var at := Vector2(site.xz[0]-5.,site.xz[1])
+			catalog.register("exchange",at,0.,Exchange.staff,384.)
 		if not SITES.has(site.id):
 			continue
 		var row: Array = SITES[site.id]

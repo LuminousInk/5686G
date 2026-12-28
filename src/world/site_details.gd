@@ -17,7 +17,6 @@ const SIGNS := {
 	"comanche_peak":[-28,-24,"COMANCHE PEAK    /    EXCLUSION ZONE"],
 	"carswell":[12,-2,"CARSWELL    /    IMPACT ZONE"],
 	"paluxy":[5,26,"PALUXY    /    NO SOLO CROSSING"],
-	"stockyards":[-5,13,"STOCKYARDS    /    NEUTRAL GROUND"],
 	"robco":[5,39,"ROBCO DOME    /    EXECUTIVE FREIGHT"],
 	"dealey":[48,14,"THE CRUCIBLE    /    IRONHIDE ONLY"]}
 var world

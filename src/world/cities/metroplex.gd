@@ -200,7 +200,7 @@ func neon(size: Vector3, title: String) -> void:
 		beam(Vector3(x,1,0),Vector3(x,3,0),.16)
 	for y in [.08,1.22]:
 		piece(Vector3(0,y,.51),Vector3(10.9,.065,.08),light,"lamp")
-	kit.labels.append([Vector3(0,.65,.57),.0128,91,Color(light),"  ".join(title.to_upper().split(""))])
+	kit.labels.append([Vector3(0,.61,.61),.0101,91,Color(light),"  ".join(title.to_upper().split(""))])
 
 
 func wall(size: Vector3) -> void:
@@ -241,18 +241,24 @@ func stall(size: Vector3, kind: String) -> void:
 	for side in [-1,1]:
 		var x: float = side*14.
 		beam(Vector3(x,8,19.5),Vector3(side*15.4,4.4,19.5),.29)
-		for i in 5:
-			var p := Vector3(side*(6.5+i*1.7),5.62,19.83)
-			piece(p,Vector3(1.72,1.86,.14),FAMILIES[family] if i%2==0 else IVORY,"stone",Basis(Vector3.RIGHT,.44))
+		for i in 11:
+			if (i+family.length()+side)%9==0:
+				continue
+			var length := 1.61+.36*sin(i*1.63+side+family.length())
+			var p := Vector3(side*(6.12+i*.817),6.51-length*.445,19.83)
+			var tint: String = FAMILIES[family] if (i/2)%2==0 else IVORY
+			var skew := Basis(Vector3.RIGHT,.44+.07*sin(i*1.71))*Basis(Vector3.BACK,.023*side)
+			piece(p,Vector3(.826,length,.121),tint,"flaking",skew)
+			piece(p-skew.y*length*.388+skew.z*.061,Vector3(.805,.105,.066),DARK,"timber",skew)
 
 
 # The pennant weights drag the middle below the marquee. Some sockets have
 # lost their bulbs. Surviving ones stay steady even when seen through fog.
 func strand() -> void:
-	var cord := Vector3(-11.21,.32,.89)
+	var cord := Vector3(-11.21,.32,.27)
 	for i in range(1,25):
 		var t := i/24.
-		var p := Vector3(22.42*t-11.21,.32-8.2*t*(1.-t),.89+.65*t*(1.-t))
+		var p := Vector3(22.42*t-11.21,.32-8.2*t*(1.-t),.27-4.14*t*(1.-t))
 		beam(cord,p,.047,DARK)
 		cord = p
 		if i==24:

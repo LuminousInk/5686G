@@ -109,13 +109,15 @@ func material(style: String) -> Material:
 		return preload("res://world/sediment.gd").material()
 	if style in ["steel","patinated"]:
 		mat = preload("res://world/salvage.gd").material()
-	elif style=="spall":
+	elif style in ["spall","flaking"]:
 		var bank := ShaderMaterial.new()
 		bank.shader = preload("res://world/cities/river_spall.gdshader")
 		bank.set_shader_parameter("plaster",preload("res://world/materials/damaged_plaster_height.webp"))
 		bank.set_shader_parameter("normal_scan",preload("res://world/materials/damaged_plaster_normal.webp"))
 		bank.set_shader_parameter("damp",preload("res://world/materials/dirty_concrete_height.webp"))
 		bank.set_shader_parameter("brick",preload("res://world/materials/brick_wall_07_height.webp"))
+		if style=="flaking":
+			bank.set_shader_parameter("water_level",-1000.)
 		mat = bank
 	elif style=="timber":
 		var timber := ShaderMaterial.new()

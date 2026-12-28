@@ -48,7 +48,7 @@ def kind(part):
     if shader in ("lumber","patina","river_spall","freight","oxidation"):return 6
     if "costume" in title:return 7
     if title.startswith("Coachwork_lamp"):return 8
-    if shader in ("river","acequia"):return 9
+    if shader in ("river","acequia","cascade"):return 9
     if title=="SalvageBody" or title=="RoadWheel":return 10
     return 1
 
@@ -120,7 +120,7 @@ def compile_world(src,out):
     cuts=np.bincount(layout["id"],minlength=len(surfaces)).cumsum()
     for i,row in enumerate(surfaces):
         which=sorted_ids[(cuts[i-1] if i else 0):cuts[i]]
-        if not len(which) or row["shader"]=="plume.gdshader":continue
+        if not len(which) or row["shader"] in ("plume.gdshader","fall_spray.gdshader"):continue
         if "costume" in row["name"]:
             key=(row["name"],row["part"],row["texture"],row["lengths"][0])
         else:

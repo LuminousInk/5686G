@@ -6,6 +6,7 @@ uniform sampler2D plaster : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D brick : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D damp : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D normal_scan : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform float water_level = -6.79;
 varying vec3 surface;
 varying vec3 axis;
 
@@ -25,7 +26,7 @@ void fragment(){
 	float peeled = 1.-smoothstep(.388,.51,chalk.a+.36*(blot-.52)+.14*(moss.a-.51));
 	float stain = smoothstep(.46,.763,.39*moss.a+.61*rain+.26*(blot-.45));
 	// The pool sits at -6.79 m on the district datum.
-	float above = surface.y+6.79;
+	float above = surface.y-water_level;
 	float line = above + .86*(moss.a-.49) + .32*rain;
 	float flood = 1.-smoothstep(1.51,1.68,line);
 	float green = 1.-smoothstep(.1,1.29,line);

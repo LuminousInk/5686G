@@ -71,6 +71,19 @@ func build(owner, kind: String, s: Vector3) -> void:
 				part(x*.48,1.63,-.24,.65,.17,.31,RUST if x>0 else "277486")
 				part(x*.67,.66,2.52,.22,.22,.17,IVORY,"round")
 			part(0,.38,2.53,2,.18,.22,CANVAS)
+		"water_gardens":
+			# Four physics ledges are already authored in the sector plan.
+			# Face them with concrete and exposed runs of tile at the lip.
+			k.place("flaking",Vector3.UP*(s.y*.5-.21),s+Vector3.UP*.42,"817361")
+			for i in 16:
+				var x := -13.125+1.75*i
+				var tint: String = ["9d9077","92826c","776859","a19681"][(i+int(s.y))%4]
+				part(x,s.y-.247,2.,1.72,.471,.18,tint,"flaking")
+				part(x,s.y-.093,.04,1.728,.219,4.05,tint,"flaking")
+				for j in 3:
+					part(x+(j-1)*.53,s.y-.52,2.059,.511,.123,.069,"34685c","steel")
+			for side in [-1,1]:
+				part(side*13.76,s.y*.5,0,.42,s.y+.54,4.1,"716650","flaking")
 		"auction_pens":
 			for z in range(-12,13,3):
 				part(0,1,z,.26,2,.25,OIL)
