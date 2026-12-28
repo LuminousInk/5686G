@@ -209,3 +209,8 @@
 - 52a2ce8. Gutted four upper floors, added folded standards, a bridge watch, access stairs, five contacts and a working water counter.
 - Godot 4.6 import and three-frame boot exited 0 with 81 models and no parse or script errors. Inspected the river and stairs in engine.
 - The landing signs read the existing watch save. Full quest traversal is unverified. Shutdown allocation warnings remain.
+
+## Syndicate market and Water Gardens
+- cdaf9db. Fitted all three trading houses, two stock cars, twelve contacts and four cascades around the original quest counters. Moved the River Walk car off the footpath.
+- Godot 4.6 imported and booted with exit 0, 81 models and no parse or script errors. Inspected the gate and cascades. The WebAssembly car reached 30 mph on the west street.
+- Phone Quick drive uses simplified water without spray. The game still reports the allocator warning at shutdown.
