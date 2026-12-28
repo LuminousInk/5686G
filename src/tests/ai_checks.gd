@@ -312,4 +312,32 @@ static func away(check: Callable) -> void:
 	await tree.physics_frame
 	check.call(Skirmish.everyone(game).is_empty(),"a finished field fight leaves nothing behind")
 	game.invincible = false
+	await truck(check)
 	game.player.position = POST
+
+
+# In the field as in the yard, a manned truck is what they go for.
+static func truck(check: Callable) -> void:
+	var car = game.car
+	car.global_transform = Transform3D(Basis.IDENTITY,Vector3(150,game.town.streets.height(150,40)+.6,40))
+	car.linear_velocity = Vector3.ZERO
+	game.player.position = car.position+Vector3(2,.2,0)
+	for i in 30:
+		await tree.physics_frame
+	var aboard: bool = car.enter_vehicle()
+	var hull: int = car.hp
+	var fight := Skirmish.begin(game,[{"enemy":"ghoul","at":Vector3(149,.5,62)},{"enemy":"raider","at":Vector3(152,.5,64)}],Vector3(150,0,55),34)
+	fight.squad.rouse(car.position)
+	for i in 1800:
+		await tree.physics_frame
+		if car.hp<hull:
+			break
+	check.call(aboard and car.hp<hull,"field hostiles go for a manned truck")
+	# The engine aborts when it quits with a map still baking on its worker thread.
+	for i in 600:
+		if fight.region.navigation_mesh:
+			break
+		await tree.create_timer(.05).timeout
+	fight.end()
+	car.exit_vehicle()
+	await tree.physics_frame

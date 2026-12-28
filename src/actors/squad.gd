@@ -102,6 +102,11 @@ func rouse(at: Vector3) -> void:
 	fresh = mini(fresh,20)
 	if not alert:
 		alert = true
+		# Whatever stroll they were on is over.
+		for brain in brains:
+			brain.ploy.post = Vector3.INF
+			brain.ploy.gaze = 0
+			brain.ploy.left = 0
 		if host.has_signal("alerted"):
 			host.emit_signal("alerted")
 
