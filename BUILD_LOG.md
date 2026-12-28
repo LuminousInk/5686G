@@ -214,3 +214,8 @@
 - cdaf9db. Fitted all three trading houses, two stock cars, twelve contacts and four cascades around the original quest counters. Moved the River Walk car off the footpath.
 - Godot 4.6 imported and booted with exit 0, 81 models and no parse or script errors. Inspected the gate and cascades. The WebAssembly car reached 30 mph on the west street.
 - Phone Quick drive uses simplified water without spray. The game still reports the allocator warning at shutdown.
+
+## Asphalt Comanches at Hillsboro
+- 35d18c6. Added the crossed pistons, Rawls court, damaged pump roofs, crews, weigh stand, casting hoist and pit lanes.
+- Godot 4.6 startup exited 0. Road-level captures show a clear western entrance with the survey tracks in both gates.
+- The first road overlay clipped through sloping ground. Godot and Quick drive now share tyre paths in the terrain shader.
