@@ -1,0 +1,114 @@
+extends SceneTree
+# Actual canonical world publishers, real source data, headless only.
+# This does NOT call capture_bookmarks, bypass its graphical gate, or save images.
+const Settle = preload("res://tests/capture_settle.gd")
+const SOURCE_PINS := {
+	"res://world/publish_budget.gd":"bb979de824052cf9dc1a4617e65f7b1d1191358af07e4a2ef6e15a156c80a127",
+	"res://world/corridor.gd":"bf7f5ef3ca06582ec5240702e2df835f3b68541374584ac3becb0d444e7e7560",
+	"res://world/corridor_streamer.gd":"98353aa9e80bc498ea703ef906ce1e4eff9a273a284b20e687de16bedc35c844",
+	"res://world/cities/districts.gd":"7db5acd218e3d01405bd0c21d3ba1d9be1c7b133e2aa63eb86ddee0d753b9415"}
+var failures := 0
+var published := {}
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func need(ok: bool, label: String) -> void:
+	if not ok:
+		failures += 1
+		push_error("CAPTURE_SETTLE_HOLD "+label)
+
+func attached(sector_id: String, part: Node3D) -> void:
+	var key := sector_id+"/"+str(part.get_meta("instance_id",""))
+	need(part.has_meta("instance_id") and not published.has(key),"unique actual attached part "+key)
+	published[key]=true
+
+func gameplay(game) -> Dictionary:
+	return {"player_position":game.player.position,"player_velocity":game.player.velocity,
+		"car_transform":game.car.global_transform,"car_linear_velocity":game.car.linear_velocity,
+		"car_angular_velocity":game.car.angular_velocity,"hp":game.hp,"ap":game.ap,
+		"stock":game.bag.stock.duplicate(true),"quest_stage":game.ticket.quest.stage,
+		"quest_flags":game.ticket.quest.flags.duplicate(true),"quest_history":game.ticket.quest.history.duplicate(true),
+		"progress":game.progress.snapshot(),"wave_active":game.yard.defense.active,"wave_completed":game.yard.defense.completed}
+
+func roster(game,world) -> Dictionary:
+	var rows := {}
+	for id in world.sectors.wanted:
+		need(world.sectors.loaded.has(id),"requested sector present "+str(id))
+		if not world.sectors.loaded.has(id):
+			continue
+		var names := {}
+		for child in world.sectors.loaded[id].get_children():
+			if child.has_meta("sector_id") and child.get_meta("sector_id")==id and child.has_meta("instance_id"):
+				var key: String = child.get_meta("instance_id")
+				need(not names.has(key),"unique loaded source object "+id+"/"+key)
+				names[key]=true
+		var source: Dictionary = game.data("zones/"+id)
+		need(names.size()==source.objects.size(),"fresh source object count "+id)
+		var ids := names.keys()
+		ids.sort()
+		rows[id]={"count":names.size(),"ids":ids}
+	return rows
+
+func run() -> void:
+	need(DisplayServer.get_name()=="headless","headless streamer proof only")
+	need(Engine.get_version_info().major==4 and Engine.get_version_info().minor==6,"Godot 4.6")
+	for path in SOURCE_PINS:
+		need(FileAccess.get_sha256(path)==SOURCE_PINS[path],"exact publisher source "+path)
+	if failures:
+		quit(2)
+		return
+	var zone := (load("res://main.tscn") as PackedScene).instantiate()
+	root.add_child(zone)
+	var game = zone.get_node("Game")
+	var player: Node3D = zone.get_node("Player")
+	player.process_mode=Node.PROCESS_MODE_DISABLED
+	for child in player.get_children():
+		if child.get_script()==preload("res://gameplay/player_input.gd"):
+			child.process_mode=Node.PROCESS_MODE_DISABLED
+	var camera := Camera3D.new()
+	camera.fov=59
+	root.add_child(camera)
+	camera.make_current()
+	var world = game.corridor
+	game.hud.hide()
+	world.set_physics_process(false)
+	world.sectors.instantiated.connect(attached)
+	var road = world.roads[0]
+	var waco: Vector3 = world.relief.crossings[1]
+	var poses := [
+		["highway_hero",road.at_north(3510)+Vector3(2,3,0),road.at_north(3600)+Vector3.UP*5,59],
+		["river_bridge",waco+Vector3(-65,13,37),waco+Vector3.UP*2,54],
+		["skyline_approach",road.at_north(13710)+Vector3.UP*9,road.at_north(14000)+Vector3.UP*32,54],
+		["highway_repeat",road.at_north(3510)+Vector3(2,3,0),road.at_north(3600)+Vector3.UP*5,59]]
+	var reports := []
+	for pose in poses:
+		published.clear()
+		camera.fov=pose[3]
+		camera.position=world.position+pose[1]
+		camera.look_at(world.position+pose[2])
+		game.player.position=camera.position
+		world.refresh(camera.position)
+		world.director.update(camera.position,5)
+		var frozen := gameplay(game)
+		var receipt := {}
+		var result: bool = await Settle.run(self,world,zone,receipt)
+		need(result and receipt.safe and receipt.settled,"actual settle "+pose[0])
+		need(receipt.restored_pause and receipt.restored_render_loop and not world.budget.travel,"restore flags "+pose[0])
+		need(receipt.max_sector_publication_per_frame<=1 and receipt.max_city_publication_per_frame<=1 and receipt.max_shared_budget_updates_per_frame<=2,"publication limit "+pose[0])
+		need(gameplay(game)==frozen,"preserve gameplay "+pose[0])
+		var objects:=roster(game,world)
+		var totals := {}
+		for id in objects:
+			totals[id]=objects[id].count
+		var report := {"view":pose[0],"receipt":receipt,"source_object_counts":totals,"attached_unique":published.size(),"city_totals":world.cities.totals.duplicate(),"gameplay_state_equal":gameplay(game)==frozen}
+		reports.append(report)
+		print("CAPTURE_SEQUENCE_VIEW ",JSON.stringify(report))
+		if failures:
+			break
+	print("CAPTURE_SEQUENCE ",JSON.stringify({"status":"PASS" if failures==0 else "HOLD","nviews":reports.size(),"failures":failures,"headless_only":true,"rendered_frames":0}))
+	zone.queue_free()
+	camera.queue_free()
+	await process_frame
+	await process_frame
+	quit(0 if failures==0 else 2)
