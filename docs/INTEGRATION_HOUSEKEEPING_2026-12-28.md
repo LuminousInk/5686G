@@ -147,3 +147,10 @@ Second native isolated sequence [witness](https://github.com/LuminousInk/5686G/b
 
 - Actual ordinary dead-player trunk interaction: formerly the defeated player could store/take cargo or reopen the trunk. Real damage, keyboard, exact temporary checkpoint, Escape and F9 recovery witness **13/16 → 16/16**, alive transfers and save bytes unchanged. Four-line guard, vehicle bay136 lines. No shared source edits or current owner branch changes.
 - Fresh graphical evidence remains required; previous renderer evidence not refreshed. No art binaries, no new mechanics, no owner/main branch changes.
+
+## R011 cumulative gameplay reconciliation (02:58 Pacific)
+
+[Exact 21-file cumulative review patch](https://github.com/LuminousInk/5686G/blob/75a9edb8417260114190c840446b3070447549b6/docs/review/GAMEPLAY_RECONCILIATION_R011.patch) supersedes R001–R010, do not stack. SHA-256 `d7618cba44857e0425a9dd31cddda0ecb9e3d6b562d5bdfc74821580f73c484d`; all 21 files byte-exact following pristine baseline apply. Actual schema, UV, clean import, native **174/174** and strict save; native log SHA `79c8501c785a2eb77ed3271e7136dd5c077b1dd677356514ce5775cef186eb13`.
+
+- Actual supply locker interaction with a full pack previously rejected silently. Candidate displays existing-style Pack full · Make room for loot, retains exact atomic inventory reward and one-time collection, and successful true retry. Real input witness **6/7→7/7**, quest and stock unaffected when rejected. Session 298 lines, field pad127. Separate Pack Mule capacity and rejection proof 17/17 + strict save on R010 (no code change needed).
+- No owner/main changes, no art or binaries, no graphical evidence. Existing review remains pending fresh actual rendering and merge-owner review.
