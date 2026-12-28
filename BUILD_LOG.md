@@ -129,3 +129,8 @@
 - 5273f58. Placed three field offices in New Austin and added two villages, three farms and a nine-stop Ranger map (N, T).
 - Import and boot exited 0 with no script errors. Visited eight contacts, spent caps at the clinic and reloaded saved farm claims.
 - Settlers use local rig variants where the collection has no matching resident. The windmill has a built-in fallback.
+
+## City street surfaces
+- 6db73bd. Encoded local and arterial centre lines at metre scale for four districts. Aligned gutters, cracked asphalt and worn paint and removed the glow from retaining walls.
+- Import and three-frame boot passed without script errors. Captured the road material in San Antone, New Austin, Waco and Dallas.
+- Block-group boundaries supply local paving only. Highway markings use the existing TIGER road network.
