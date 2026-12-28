@@ -5,11 +5,13 @@ extends RefCounted
 const Cast = preload("res://tests/mutant_lab/cast.gd")
 const Take = preload("res://tests/mutant_lab/take_player.gd")
 const Source = preload("res://tests/mutant_lab/wearable_source.gd")
+const Maps = preload("res://tests/mutant_lab/wearable_maps.gd")
 const Yard = preload("res://tests/mutant_lab/rail_yard.gd")
 const TOLERANCE := 0.0002
 
 var item: MeshInstance3D
 var image_bytes := 0
+var mobile: Maps
 
 
 func _matches(a: Transform3D, b: Transform3D) -> bool:
@@ -100,6 +102,13 @@ func _import(scene: Node, root: Node3D, cast: Cast, bindings: Dictionary) -> boo
 	var bound := _rebind(frame, cast, garment.skin, carrier, bindings)
 	if not bound or not _attributes(garment.mesh, bindings.size()):
 		return false
+	if mobile:
+		var material := mobile.build(garment.mesh.surface_get_material(0) as StandardMaterial3D)
+		if not material:
+			return false
+		# This mesh belongs to a fresh GLTFDocument. Swap only its material
+		# before mounting, so the original maps can retire with the import.
+		garment.mesh.surface_set_material(0, material)
 	item = MeshInstance3D.new()
 	item.name = "Wearable"
 	item.layers = Yard.SUBJECT_LAYER
@@ -119,6 +128,10 @@ func mount(root: Node3D, cast: Cast, settings: Dictionary) -> bool:
 		return false
 	if not settings.get("bindings") is Dictionary:
 		return false
+	var profile := OS.get_environment("MUTANT_LAB_PROFILE")
+	if profile not in ["", "full", "mobile"]:
+		return false
+	mobile = Maps.new() if profile == "mobile" else null
 	var bytes := Source.load_bytes(settings.file, settings.sha256)
 	if bytes.is_empty():
 		return false
@@ -144,3 +157,4 @@ func detach() -> void:
 	if is_instance_valid(item):
 		item.free()
 	item = null
+	mobile = null

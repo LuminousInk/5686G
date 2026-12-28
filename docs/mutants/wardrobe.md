@@ -22,6 +22,42 @@ Keep an external JSON settings object with these fields. Pin the exact bytes ind
 
 Each correction has a `role` and a three-number `degrees` array. List parents before descendants. Each change applies X, then Y, then Z about model axes at that joint. The vector length cannot exceed 30 degrees. Only use joints sampled by the pair. The preview writes local rotations on top of every fresh pose. Inspect all added rotations against the body and the supplied motions.
 
+## Optional mobile texture profile
+
+The default import keeps each garment material at its original resolution. Set `MUTANT_LAB_PROFILE=mobile` for the fitted, lineup, group or solo scene. Omit the variable or use `full` to return to the original profile on the next launch. An unknown value stops the fitting.
+
+The importer verifies the complete external file before decoding. For each garment it builds a temporary copy of the opaque material and keeps the following maximum edges. It never upscales an image.
+
+| Input | Maximum edge | Treatment |
+| --- | ---: | --- |
+| Painted base colour | 2048 | Keep every source texel at level zero |
+| Occlusion, roughness, metallic | 1024 | Keep packed channels on one texture if they shared the input |
+| Tangent-space normal | 512 | Renormalize vectors when generating each mip |
+| Emission | 512 | Generate the native colour chain |
+
+Godot filters a full mip chain in the original RGB8 or RGBA8 format, then drops levels above the limit. The lab preserves UVs, channel selection and material factors. One garment may use at most four distinct images and 32 MiB of retained pixel data including mip levels. Unsupported slots, mixed roles on a single image, unsupported formats or excess bytes stop assembly. The lab applies the complete replacement only after all checks succeed. The original file, source animation, skin, full display body, equipment and colliders remain unchanged.
+
+### Verify the profile
+
+Run the first check after a native import. No character or equipment files are needed. It covers narrow and odd-sized images, source integrity, UV orientation, channel reuse, exact budgets and rejected materials.
+
+```sh
+godot --headless --path src -s res://tests/mutant_lab/wearable_map_controls.gd
+```
+
+For an [equipped encounter](clash.md#pair-the-inputs), launch a fresh process per profile and per roster. The comparison reopens each pinned garment, verifies every mesh array and every retained mip byte against the separate import, counts the shared slots once and checks release at teardown. Use a set with actual reductions and all embedded maps in use.
+
+```sh
+lab=res://tests/mutant_lab
+MUTANT_LAB_PROFILE=mobile godot --headless --fixed-fps 60 --path src \
+  -s "$lab/wearable_map_witness.gd" -- "$encounter" "$encounter_sha"
+MUTANT_LAB_PROFILE=mobile godot --headless --fixed-fps 60 --path src \
+  -s "$lab/clash_witness.gd" -- "$encounter" "$encounter_sha"
+MUTANT_LAB_PROFILE=mobile godot --path src "$lab/clash_range.tscn" -- "$encounter" "$encounter_sha"
+```
+
+Inspect the original and reduced profiles at the same simulation tick and camera, with the same history of rendered frames. Compare a distant formation, a detailed plate, the edge of an emissive part and a moving burst. Use the scene for memory measurements. The comparison test holds extra resources to verify the import. Decoded pixel totals exclude driver padding, skeletons, the world and transient full-resolution buffers. Record peak process memory and post-draw texture memory separately. Device frame time needs a real-time run on the target hardware.
+
 ## Review and verify
 
 Continue with the source variables from the [lab README](README.md). Set `kit` and `kit_pin` to the approved external file and digest. Set `scratch` to a fresh private directory outside Git.

@@ -11,6 +11,8 @@ godot --headless --path src --import
 godot --path src res://tests/mutant_lab/clash_range.tscn -- "$encounter" "$encounter_sha"
 ```
 
+For the [mobile profile](wardrobe.md#optional-mobile-texture-profile) prefix the launch command with `MUTANT_LAB_PROFILE=mobile`. Every row keeps the same high-detail actor.
+
 | Action | Keyboard or pointer |
 | --- | --- |
 | Choose one opponent before the start or after a finished round | Left and right arrows or selector chevrons |
