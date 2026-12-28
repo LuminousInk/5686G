@@ -112,3 +112,10 @@ All cases ran in isolated temporary user data, no production data or actual mali
 - Actual F8 live panel input ownership: old latched axis (0.4,1) and handbrake persisted, engine force 1699.89 in existing fictional game physics. Candidate neutral axis/handbrake and zero powered acceleration on live modal; opening does not teleport/edit velocity. 9/11 baseline → 11/11 candidate under actual input/physics, health/hull/camera/checkpoint unchanged, fresh camera and normal exit pass. One-line source fix, no changes to direct pause or other mechanics.
 - Existing 161 m Boneyard access lane support verified in actual native collision: 97 source-derived baked samples, 579 support rays and 579 static shape queries, zero bad samples, 8/8 gates. Not a newly authored route or physical drive claim.
 - No new render evidence, no production changes or owner refs moved. Full graphical gate remains required.
+
+## R007 cumulative gameplay reconciliation (01:53 Pacific)
+
+[Exact cumulative 14-file patch](https://github.com/LuminousInk/5686G/blob/64824cfb5a3221052f01c0cb477bcd689ed911e9/docs/review/GAMEPLAY_RECONCILIATION_R007.patch) supersedes R001–R006 and separate console patch; do not stack. SHA-256 `b28a29a27f21b4bd4b8cebffb275787a591dddd2500c316bae632e62bfe03023`, exact readback blob `dd2774e12f68cd096702462df51cbe01f0278d4b`, strict log SHA `5940c0262d33ea07071f4e0719979236c0e3a79030a00ce925899422170880a4`. Actual schema, UV, import, native suite **174/0** and strict RPG refs/save passed.
+
+- Actual barter confirmation bug: moving off a pending item or changing buy/sell pane could leave stale confirmation active. Candidate clears only on changed selection; same item two-press and numeric confirmation unchanged. Actual inventory/caps dictionaries, keyboard, actual drawn pointer row, away/back and close verified 9/16 baseline→16/16 candidate. Both changed scripts under 300 lines (291/163). No new economy, stock, or save rules.
+- Native full-render evidence still HOLD due absent supported display/Vulkan device. No stale hashes edited, no throwaway workflows, no owner/main change.
