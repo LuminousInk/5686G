@@ -37,6 +37,8 @@ def weather(image, cloth):
         return picture(face*(1-np.clip((grey-.62)*4,0,1)*(1-np.array([.74,.62,.47]))) if SCARF else face)
     # Bare hands and necks share the cloth map: warm mid tones are skin and are treated like the face.
     skin = np.clip((c[...,0]-c[...,2]-.10)*7,0,1)*np.clip((c[...,0]-c[...,1])*14,0,1)*np.clip((c[...,0]-.3)*6,0,1)
+    # Rubber boots and red plaid are no skin.
+    skin = skin*np.clip((.36-(c[...,1]-c[...,2]))*12,0,1)*np.clip((.40-(c[...,0]-c[...,1]))*12,0,1)
     if COVER:
         # A higher neckline: skin inside the box takes the shirt's colour and keeps its shading.
         h,w = skin.shape
@@ -86,7 +88,7 @@ for path in sorted(SOURCE.glob("*.tga")):
         rgba = np.asarray(image.convert("RGBA"),np.float32)
         solid = rgba[...,3:]>90
         mean = (rgba[...,:3]*solid).sum((0,1))/max(1,solid.sum())
-        rgb = np.where(solid,rgba[...,:3],mean)*np.array([.93,.90,.86])
+        rgb = np.where(solid,rgba[...,:3],mean)*(np.array([.70,.58,.44]) if SCARF else np.array([.93,.90,.86]))
         Image.fromarray(np.dstack([rgb,rgba[...,3]]).astype(np.uint8)).save(OUT/(part+".png"),optimize=True)
     else:
         weather(image,not part.startswith("head")).save(OUT/(part+".jpg"),quality=89)

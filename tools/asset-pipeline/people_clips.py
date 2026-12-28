@@ -73,7 +73,8 @@ def main():
     for track in rig.animation_data.nla_tracks:
         track.mute = True
     rest = {v:rig.matrix_world@rig.data.bones[k].matrix_local for k,v in UNREAL.items() if k in rig.data.bones}
-    for name in ("Pistol_Idle_Loop","Pistol_Aim_Neutral","Pistol_Shoot","Death01","Hit_Chest","Fixing_Kneeling","Crouch_Idle_Loop"):
+    for name in ("Pistol_Idle_Loop","Pistol_Aim_Neutral","Pistol_Shoot","Death01","Hit_Chest","Fixing_Kneeling","Crouch_Idle_Loop",
+            "Idle_Loop","Walk_Loop","Jog_Fwd_Loop","Punch_Cross","Sword_Attack","Hit_Head"):
         action = next(a for a in bpy.data.actions if a.name.startswith(name))
         rig.animation_data.action = action
         if action.slots:
