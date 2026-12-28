@@ -1,0 +1,126 @@
+extends SceneTree
+# Synthetic native 4.6 built-in IK canary: no art, terrain, import, or owner code.
+const EPS:float=0.0002
+var sk:Skeleton3D
+var ik:TwoBoneIK3D
+var target:Node3D
+var pole:Node3D
+var last:Array[Transform3D]=[]
+var calls:int=0
+var passed:int=0
+var failed:int=0
+func _initialize()->void:
+	run.call_deferred()
+func check(ok:bool,label:String)->void:
+	if ok:
+		passed+=1
+		print("PASS ",label)
+	else:
+		failed+=1
+		push_error("HOLD "+label)
+func capture()->void:
+	calls+=1
+	last.clear()
+	for i in sk.get_bone_count():
+		last.append(sk.global_transform*sk.get_bone_global_pose(i))
+func sample(local_target:Vector3,local_pole:Vector3)->Array[Transform3D]:
+	sk.reset_bone_poses()
+	target.position=local_target
+	pole.position=local_pole
+	var before:int=calls
+	last.clear()
+	sk.advance(1.0/60.0)
+	await process_frame
+	await process_frame
+	if calls<=before or last.size()!=4:
+		return []
+	return last.duplicate()
+func expected_knee(a:Vector3,b:Vector3,p:Vector3,l1:float,l2:float)->Vector3:
+	var d:float=a.distance_to(b)
+	var axis:Vector3=(b-a)/d
+	var pvec:Vector3=p-a
+	var along:float=(l1*l1-l2*l2+d*d)/(2.0*d)
+	return a+axis*along+(pvec-axis*pvec.dot(axis)).normalized()*sqrt(l1*l1-along*along)
+func run()->void:
+	var rig:=Node3D.new()
+	rig.name="Synthetic"
+	root.add_child(rig)
+	sk=Skeleton3D.new()
+	sk.name="Rig"
+	rig.add_child(sk)
+	sk.transform=Transform3D(Basis(Vector3.UP,.47).scaled(Vector3.ONE*1.35),Vector3(2.1,.4,-1.7))
+	sk.modifier_callback_mode_process=Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_MANUAL
+	for n in ["Thigh","Shin","Ankle","Unmapped"]:
+		sk.add_bone(n)
+	sk.set_bone_parent(1,0)
+	sk.set_bone_parent(2,1)
+	var rests:Array[Transform3D]=[
+		Transform3D(Basis.IDENTITY,Vector3(0,1.1,0)),
+		Transform3D(Basis.IDENTITY,Vector3(0,-.5,0)),
+		Transform3D(Basis.IDENTITY,Vector3(0,-.45,0)),
+		Transform3D(Basis(Vector3.RIGHT,.21),Vector3(.4,.9,.1))]
+	for i in rests.size(): sk.set_bone_rest(i,rests[i])
+	sk.reset_bone_poses()
+	target=Node3D.new()
+	target.name="Target"
+	sk.add_child(target)
+	pole=Node3D.new()
+	pole.name="Pole"
+	sk.add_child(pole)
+	ik=TwoBoneIK3D.new()
+	ik.name="NativeIK"
+	sk.add_child(ik)
+	ik.setting_count=1
+	ik.set_root_bone_name(0,"Thigh")
+	ik.set_middle_bone_name(0,"Shin")
+	ik.set_end_bone_name(0,"Ankle")
+	ik.set_extend_end_bone(0,false)
+	ik.set_use_virtual_end(0,false)
+	ik.set_target_node(0,ik.get_path_to(target))
+	ik.set_pole_node(0,ik.get_path_to(pole))
+	ik.influence=1.0
+	ik.modification_processed.connect(capture)
+	await process_frame
+	await process_frame
+	check(ik.get_skeleton()==sk and ik.get_root_bone(0)==0 and ik.get_middle_bone(0)==1 and ik.get_end_bone(0)==2 and ik.get_target_node(0)==ik.get_path_to(target) and ik.get_pole_node(0)==ik.get_path_to(pole),"exact named chain and paths")
+	var goal:=Vector3(.12,.35,.25)
+	var pole_a:=Vector3(0,.65,1)
+	var pole_b:=Vector3(0,.65,-1)
+	var first:Array[Transform3D]=await sample(goal,pole_a)
+	var second:Array[Transform3D]=await sample(goal,pole_b)
+	var repeat:Array[Transform3D]=await sample(goal,pole_a)
+	check(first.size()==4 and second.size()==4 and repeat.size()==4,"actual processed samples")
+	if first.size()!=4 or second.size()!=4 or repeat.size()!=4:
+		rig.free()
+		quit(2)
+		return
+	var a:Vector3=sk.global_transform*rests[0].origin
+	var b:Vector3=sk.global_transform*goal
+	var l1:float=.5*1.35
+	var l2:float=.45*1.35
+	var knee_a:Vector3=expected_knee(a,b,sk.global_transform*pole_a,l1,l2)
+	var knee_b:Vector3=expected_knee(a,b,sk.global_transform*pole_b,l1,l2)
+	var e1:float=first[2].origin.distance_to(b)
+	var e2:float=second[2].origin.distance_to(b)
+	var k1:float=first[1].origin.distance_to(knee_a)
+	var k2:float=second[1].origin.distance_to(knee_b)
+	check(maxf(e1,e2)<EPS and first[0].origin.distance_to(a)<EPS and second[0].origin.distance_to(a)<EPS,"world ankle targets and fixed thigh origin")
+	check(maxf(k1,k2)<EPS and knee_a.distance_to(knee_b)>.1,"correct analytic pole side for two opposite targets")
+	var length_error:float=0.0
+	for f in [first,second,repeat]:
+		length_error=maxf(length_error,absf(f[0].origin.distance_to(f[1].origin)-l1))
+		length_error=maxf(length_error,absf(f[1].origin.distance_to(f[2].origin)-l2))
+	check(length_error<EPS,"positive uniform-scale segment lengths retained")
+	var unrelated:Transform3D=sk.global_transform*rests[3]
+	check(first[3].is_equal_approx(unrelated) and second[3].is_equal_approx(unrelated) and repeat[3].is_equal_approx(unrelated),"unmapped independent bone unchanged")
+	var repeat_ok:bool=true
+	for i in 4:
+		repeat_ok=repeat_ok and first[i].is_equal_approx(repeat[i])
+	check(repeat_ok,"deterministic repeated same target after opposite pole")
+	var invariant:bool=sk.transform.is_equal_approx(Transform3D(Basis(Vector3.UP,.47).scaled(Vector3.ONE*1.35),Vector3(2.1,.4,-1.7)))
+	for i in rests.size():
+		invariant=invariant and sk.get_bone_rest(i)==rests[i]
+	check(invariant,"source hierarchy rest and skeleton transform unchanged")
+	print("NATIVE_TWO_BONE_IK ",JSON.stringify({"passed":passed,"failed":failed,"callbacks":calls,"ankle_error_m":[e1,e2],"pole_knee_error_m":[k1,k2],"segment_error_m":length_error,"scope":"synthetic positive uniform transform only, no terrain or mesh contact"}))
+	rig.free()
+	quit(0 if failed==0 else 2)
