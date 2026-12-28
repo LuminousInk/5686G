@@ -16,6 +16,7 @@ var armed := true
 var hits := 0
 # Review-only normal gameplay option while the new raid rules are tested.
 var defenders
+var authored_manifest
 
 
 func _init(session) -> void:
@@ -46,6 +47,12 @@ func _ready() -> void:
 	if OS.get_environment("LONESTAR_DEFENDER_LIFECYCLE")=="1":
 		defenders=preload("res://story/defender_roster.gd").new()
 		defenders.setup(game)
+	var owner_manifest := OS.get_environment("LONESTAR_AUTHORED_PERSON_MANIFEST")
+	if OS.has_feature("owner_preview") or not owner_manifest.is_empty():
+		var loader = preload("res://story/person_authored_manifest.gd").new()
+		var loaded: bool = loader.load_bundled_preview() if OS.has_feature("owner_preview") else loader.load_owner_file(owner_manifest)
+		if loaded:
+			authored_manifest = loader
 	refresh.call_deferred()
 
 
@@ -93,6 +100,8 @@ func refresh() -> void:
 			body.position.y = game.corridor.relief.deck(body.position.x-game.corridor.position.x,body.position.z-game.corridor.position.z)+1
 		here[row.id] = body
 		body.ground.call_deferred()
+		if authored_manifest:
+			authored_manifest.mount.call_deferred(body)
 
 
 func person_name(id: String) -> String:
