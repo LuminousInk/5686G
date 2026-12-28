@@ -8,7 +8,7 @@ const SITES := {
 	"belton":[37,64,-2.53],"waco_bridge":[23,70,-2.72],"fort_hood":[8,-58,-.16],
 	"capitol":[-38,-60,0.],"wattz":[102,73,-2.24],"mart":[71,1,-1.44],
 	"cavern":[19,64,-2.73],"cota":[10,97,-2.96],"poseidon":[98,3,-1.42],
-	"eden":[-2,-16,.28],"gruene":[19,15,-2.11],"mission":[54,5,-1.69],
+	"eden":[-2,-16,.28],"gruene":[19,15,-2.11],"mission":[56.26,5,-1.69],
 	"river_walk":[-28,37,2.48],"nukees":[-63,51,2.26],"stockyards":[53,53,-2.46],
 	"comanche_peak":[56,-1,-1.42],"paluxy":[-41,86,.54],"carswell":[-5,-71,.11],
 	"robco":[42,48,-2.36],"dealey":[37,-65,-.58]}
@@ -226,7 +226,7 @@ static func aid(s) -> void:
 		"Fill a cup before you stand. The heat catches you on the steps.","canteen","aid")
 	s.hire("medic","Mercy Unit",-1.21,-2.2,.16,
 		"Hold still for the scanner. The needle hasn't worked in years.")
-	s.walk("rose-1","Sister Paloma",[Vector2(6.35,-3.26),Vector2(6.06,2.99),Vector2(.08,3.66),Vector2(-3.96,1.76)],
+	s.walk("rose-1","Sister Paloma",[Vector2(6.35,-3.26),Vector2(6.06,1.61),Vector2(.08,2.16),Vector2(-3.96,1.51)],
 		"Mother Superia keeps one bed open. Even during a siege.")
 	s.vehicle(41,-6.48,-.5,-.16)
 	s.stack(3.92,-3.57,.026,3)

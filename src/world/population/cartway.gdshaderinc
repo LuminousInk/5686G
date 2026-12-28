@@ -50,5 +50,16 @@ vec3 freight_access(vec2 point){
 		road = freight_path(p,vec2(34.45,49.18),vec2(53.46,67.43),11.14,4.11,road);
 		road = freight_path(p,vec2(53.46,67.43),vec2(73.64,72.91),37.5,4.45,road);
 	}
+	p = point-vec2(-824.,7559.);
+	if(max(abs(p.x-45.),abs(p.y-8.))<47.){
+		// Ambulances turn up the central aisle. Water freight bypasses the infirmary.
+		road = freight_path(p,vec2(14.72,24.39),vec2(39.18,28.88),0.,4.54,road);
+		road = freight_path(p,vec2(39.18,28.88),vec2(49.89,24.96),24.87,4.66,road);
+		road = freight_path(p,vec2(49.89,24.96),vec2(51.13,12.07),36.27,4.017,road);
+		road = freight_path(p,vec2(51.13,12.07),vec2(51.83,-10.24),49.22,3.711,road);
+		road = freight_path(p,vec2(50.61,25.41),vec2(62.36,28.02),0.,4.13,road);
+		road = freight_path(p,vec2(62.36,28.02),vec2(68.66,23.04),12.04,4.52,road);
+		road = freight_path(p,vec2(68.66,23.04),vec2(69.81,9.86),20.07,4.24,road);
+	}
 	return road;
 }

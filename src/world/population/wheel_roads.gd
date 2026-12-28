@@ -47,6 +47,9 @@ const STRIPS := """
 # Leave pebbles, grease and blown grit in place, but no brush and boulders
 # through the oil change lane or between the starting lights at the ring.
 static func swept(p: Vector3) -> bool:
+	# A clear approach for the infirmary truck. Keep the brush on both verges.
+	if p.z>7548. and p.z<7588. and absf(p.x+772.88)<3.28:
+		return true
 	if p.z < -3590. or p.z > -3459. or p.x < -711. or p.x > -558.:
 		return false
 	if p.x < -590.:

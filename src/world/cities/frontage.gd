@@ -24,13 +24,20 @@ func detail(owner, kind: String) -> void:
 			for i in 3:
 				box(Vector3(0,.06-i*.03,16+i*.59),Vector3(8,.1,.6),LIME)
 		"mission_facade":
-			orchard(Vector3(-9,0,14),6.5)
-			for side in [-1,1]:
-				litter(Vector3(side*10,0,9),35)
-				litter(Vector3(side*9,0,26),23)
-				for z in [10,23]:
-					lantern(Vector3(side*8.8,0,z))
-				benches(Vector3(side*7,0,17),side)
+			# The western ward occupies x -12..-4, z 8..16 in this frame.
+			# Its entrance faces south. The tree shades the eastern bench.
+			orchard(Vector3(11.13,0,15.31),6.5)
+			for side: int in [-1,1]:
+				litter(Vector3(10. if side>0 else -14.3,0,6.03),35)
+				litter(Vector3(side*10,0,28.61),23)
+				if side<0:
+					lantern(Vector3(-9.19,0,5.6))
+					lantern(Vector3(-10.9,0,23.7))
+					benches(Vector3(-10.49,0,21.3),side)
+				else:
+					lantern(Vector3(8.8,0,10))
+					lantern(Vector3(8.8,0,23))
+					benches(Vector3(7.62,0,16.19),side)
 				for i in 7:
 					var foot := Vector3(side*(2.2+rng.randf_range(-.6,.6)),.0,5.8+rng.randf_range(0,1.1))
 					var h := rng.randf_range(.08,.33)
