@@ -15,6 +15,7 @@ F4 toggles sound. The Windows executable is unsigned.
 If your copy includes LoneStarModels.pck, keep it beside the executable.
 That pack is for the owner's personal playtest. Credits and source terms
 are in Notices/Model-Credits.txt. Leave the pack out of shared builds.
+LoneStarPeople.pck adds field crews, couriers and supply trucks.
 LoneStarCities.pck adds the owner's ruined buildings and roadside scenery.
 Keep it beside LoneStar.pck. Its credits are in Notices/City-Credits.txt.
 Without it, downtown uses the built-in shells and scanned wall finishes.

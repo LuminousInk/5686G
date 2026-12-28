@@ -28,6 +28,8 @@ if args.models:
     contents = ["LoneStarModels.pck", "Model-Credits.txt"]
     if (models/"LoneStarCities.pck").is_file():
         contents.extend(["LoneStarCities.pck", "City-Credits.txt"])
+    if (models/"LoneStarPeople.pck").is_file():
+        contents.extend(["LoneStarPeople.pck", "People-Credits.txt"])
     for file in contents:
         if not (models/file).is_file():
             raise SystemExit("Missing "+file)

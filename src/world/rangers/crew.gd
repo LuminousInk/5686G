@@ -3,6 +3,15 @@ extends RefCounted
 const Kit = preload("res://world/civic.gd")
 const Stock = preload("res://world/model_stock.gd")
 const Service = preload("res://world/rangers/commissary.gd")
+const Cast = preload("res://world/population/cast.gd")
+const DUTY := {
+	"Sgt. Vela":["ranger",""],"Ada Cruz":["porter-baggers-1","power"],"Cal Finch":["lon_star-2",""],
+	"Alma Ruiz":["porter-choctaw-2","food"],"Doc Renée Moss":["porter-eden-2","aid"],
+	"Inez Reed":["porter-bayou-1","power"],"Nico León":["porter-pecos-1","case"],
+	"June Bell":["porter-carthage-1","food"],"Kit Brooks":["porter-baggers-1","parts"],
+	"Red Neal":["porter-pecos-2","case"],"Sam Reeve":["lon_star-1",""],
+	"Mae Nolan":["ranger",""],"Ranger Clay":["patrolmen-2",""],"Ranger Lark":["flint",""],
+	"Ranger Ash":["lon_star-2",""],"Watchman":["patrolmen-1",""]}
 const BOOT := "413127"
 const TROUSERS := "454943"
 const HATS := ["8d693f","493729","a97840","4a3931"]
@@ -57,10 +66,11 @@ static func add(lot,p: Vector3,id: String,who: String,role: String,yaw := 0.,ran
 	actor.rotation.y = yaw
 	lot.body.add_child(actor)
 	var variant := posmod(who.hash(),4)
-	var model: Node3D
-	if ranger:
+	var outfit: Array = DUTY.get(who,["lon_star-2" if id=="elgin_switch" else "patrolmen-2",""])
+	var model := Cast.person(actor,outfit[0],(who+id).hash(),false,outfit[1])
+	if model==null and ranger:
 		model = Stock.place(actor,22,Vector3.ZERO,.0,1.81+.021*variant,145.)
-	elif who in ["Inez Reed","June Bell","Kit Brooks"]:
+	elif model==null and who in ["Inez Reed","June Bell","Kit Brooks"]:
 		model = Stock.place(actor,20,Vector3.ZERO,.0,1.71,93.)
 	if model==null:
 		worker(actor,variant,ranger)

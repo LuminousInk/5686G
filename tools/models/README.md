@@ -163,3 +163,16 @@ godot --headless --path src --import && godot --headless --path src --quit-after
 The game prints the number of city pieces indexed on startup. Each district keeps its existing lot IDs, street reservations and collision bodies. It shares one set of meshes and collision shapes across repeated instances. If the city pack is missing, the original construction kit serves those addresses. The Capitol falls back as a complete assembly.
 
 Keep the two packs and their credits in the same directory when creating the owner desktop ZIP. The private packer copies notices to `Notices/` and includes the optional `City-Route.png` in `Maps/`. Do not add these private packs, source files or private contact sheets to the game checkout.
+
+### People and supplies
+
+Run `python tools/models/cook_cast.py owner-archives private-output` with Godot 4.6
+and the Node dependencies above. The six original archives are verified by SHA-256.
+Put `LoneStarPeople.pck` beside the executable or in the editor's
+`LONESTAR_MODELS` folder. Include `People-Credits.txt` with any owner build.
+
+The pack uses the existing actor clips. A character update can keep the same
+model key, metre scale, Y-up feet, +Z facing, Watch and March clip names and
+Weapon socket. The porter cut omits the rifle and uses the same wrist pose for
+freight. No new skeletal animation or replacement motion library is required.
+The supply trucks keep their source colours and split each wheel at its axle.
