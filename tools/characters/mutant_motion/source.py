@@ -20,8 +20,12 @@ def require(condition, message):
 
 
 def external(path):
-    path = Path(path).resolve()
+    path = Path(path)
+    require(path.is_absolute() and ".." not in path.parts, "Use a full local path")
     require(not path.is_relative_to(ROOT), "Keep private inputs and outputs outside the checkout")
+    for part in [path, *path.parents]:
+        require(not part.is_symlink(), "Use the real private path, without links")
+        require(not (part / ".git").exists(), "Keep private inputs and outputs outside Git")
     return path
 
 

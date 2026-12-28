@@ -6,7 +6,7 @@ Keep the model, source receipt, checksums, measurements, captures, clips and log
 
 ## Run from a source checkout
 
-Use Godot 4.6 stable and the project renderer. In a private shell set `MUTANT_LAB_SOURCE` to the absolute path of an external, self-contained GLB and `MUTANT_LAB_SHA256` to its expected digest. Do not place values in project settings or versioned scripts.
+Use Godot 4.6 stable and the project renderer. In a private shell set `MUTANT_LAB_SOURCE` to the absolute path of an external, self-contained GLB and `MUTANT_LAB_SHA256` to its expected digest. Use real absolute filesystem paths outside Git for source, temporary files and captures. The lab rejects linked paths and Godot virtual paths. Do not place values in project settings or versioned scripts.
 
 ```sh
 godot --headless --path src --import
@@ -21,11 +21,18 @@ The loader reads the file once, verifies the bytes, checks the GLB header and re
 | Wheel, Q / E | Zoom or rotate the subject |
 | P, T | Pause or toggle quarter speed |
 | ← / → | Pause and move one 60 Hz sample |
+| M | Compare the specular/glossiness preview with the imported material when available |
 | Space | Select the next clip or restart the only one |
 | R, H | Restore the FPS view or hide the overlay |
 | Escape, left click | Release or recapture the mouse. Escape again exits. |
 
 The subject has the standard evaluation capsule. It is independent of the visual rig. Check fit before any gameplay handoff. The viewer seeks the original clips manually and wraps the preview clock without changing imported loop settings.
+
+## Source material review
+
+For supported opaque, double-sided materials, the graphical lab opens with the original diffuse, specular/glossiness, normal and optional emission maps. It uses an in-memory override per surface. Press **M** to restore Godot’s converted material. This leaves the GLB and imported materials unchanged. The glTF conversion warning can still appear during import. Unsupported configurations retain the imported material and omit the toggle.
+
+The preview follows the [glTF specular/glossiness factors](https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Archived/KHR_materials_pbrSpecularGlossiness/README.md) for UV0 with repeating, trilinear sampling. It reads color channels in linear light and keeps gloss alpha linear. It accounts for emissive strength and builds mip chains without flipping the base image. The shader approximates colored reflectance using luminance and the [Forward+ dielectric equation](https://github.com/godotengine/godot/blob/4.6-stable/servers/rendering/renderer_rd/shaders/scene_forward_lights_inc.glsl#L56). It cannot retain specular tint or reflectance above 0.16. It keeps both material sets resident for comparison. Profile memory separately before any runtime handoff.
 
 ## Checks
 
@@ -48,7 +55,11 @@ For private graphics checks, use a real rendering device and a fresh external di
 capture="$(mktemp -d)"
 godot --path src --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 \
   -s res://tests/mutant_lab/inspect.gd -- "$capture"
+godot --path src --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 \
+  -s res://tests/mutant_lab/material_witness.gd -- "$capture"
 python tools/characters/mutant_motion/audit.py --rendered
 ```
+
+Run the material check only on a supported specular/glossiness source. It decodes the embedded PNG or JPEG data a second time, compares every base pixel and checks mip levels. It exercises the viewer’s material key twice and verifies the surface references, skeleton and camera throughout. The optional images are for human comparison. Temporal antialiasing can vary between frames.
 
 The fixed simulation rate makes captures repeatable. Use real elapsed time on the intended hardware to measure performance.

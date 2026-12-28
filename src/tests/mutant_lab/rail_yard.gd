@@ -37,8 +37,8 @@ static func build(root: Node3D) -> void:
 
 static func _light(root: Node3D) -> void:
 	var sky := ProceduralSkyMaterial.new()
-	sky.sky_top_color = Color("13416b")
-	sky.sky_horizon_color = Color("97c8d7")
+	sky.sky_top_color = Color("214e70")
+	sky.sky_horizon_color = Color("e3c7a7")
 	sky.sky_curve = 0.14
 	sky.ground_bottom_color = Color("61453b")
 	sky.ground_horizon_color = sky.sky_horizon_color
@@ -52,11 +52,11 @@ static func _light(root: Node3D) -> void:
 	env.tonemap_exposure = 0.93
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_sky_contribution = 0.28
-	env.ambient_light_energy = 0.58
-	env.ambient_light_color = Color("9fc1e0")
+	env.ambient_light_energy = 0.65
+	env.ambient_light_color = Color("a0bbdb")
 	env.fog_enabled = true
 	env.fog_light_color = Color("9bacae")
-	env.fog_density = 0.012
+	env.fog_density = 0.010
 	env.fog_sky_affect = 0.04
 	if RenderingServer.get_current_rendering_method() == "forward_plus":
 		env.ssao_enabled = true
@@ -66,9 +66,9 @@ static func _light(root: Node3D) -> void:
 	world.environment = env
 	root.add_child(world)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-19, -63, 0)
-	sun.light_color = Color("ffca84")
-	sun.light_energy = 4.8
+	sun.rotation_degrees = Vector3(-18, -63, 0)
+	sun.light_color = Color("ffd4a1")
+	sun.light_energy = 3.8
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 36
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
@@ -80,5 +80,8 @@ static func _light(root: Node3D) -> void:
 	rim.light_cull_mask = SUBJECT_LAYER
 	rim.rotation_degrees = Vector3(-22, 137, 0)
 	rim.light_color = Color("d0efff")
-	rim.light_energy = 2.0
+	rim.light_energy = 1.6
+	# A broad bounce contributes diffuse light. Keep one sun in the sky.
+	rim.light_specular = 0.0
+	rim.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	root.add_child(rim)

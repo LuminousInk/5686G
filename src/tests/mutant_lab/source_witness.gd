@@ -1,6 +1,7 @@
 extends SceneTree
 ## Invoked by audit.py. Never use the main scene or an existing player save.
 
+const PrivatePaths = preload("res://tests/mutant_lab/private_paths.gd")
 const Cast = preload("res://tests/mutant_lab/cast.gd")
 const Streams = preload("res://tests/mutant_lab/native_streams.gd")
 var cast := Cast.new()
@@ -12,19 +13,18 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	var repo := ProjectSettings.globalize_path("res://..").simplify_path()
-	if args.size() != 1 or not args[0].is_absolute_path() or args[0].simplify_path().begins_with(repo):
+	if args.size() != 1 or not PrivatePaths.folder(args[0].simplify_path()):
 		push_error("Use audit.py with an external system temporary directory.")
 		quit(1)
 		return
-	var path := args[0].path_join("samples.bin")
+	var path := args[0].simplify_path().path_join("samples.bin")
 	var actor := cast.load_actor()
 	if not actor:
 		push_error(cast.problem)
 		quit(1)
 		return
 	root.add_child(actor)
-	var ok := not FileAccess.file_exists(path) and _measure(actor, path)
+	var ok := PrivatePaths.unused(path) and _measure(actor, path)
 	actor.free()
 	if not ok:
 		push_error("Could not capture the original, shared skin palette and surfaces.")

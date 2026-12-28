@@ -2,6 +2,7 @@ extends SceneTree
 ## Run opt-in against the local, pinned source. An optional output directory
 ## produces real private frames. Never place captures under the checkout.
 
+const PrivatePaths = preload("res://tests/mutant_lab/private_paths.gd")
 const RANGE = preload("res://tests/mutant_lab/range.tscn")
 var lab
 var folder := ""
@@ -15,9 +16,7 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if not args.is_empty():
 		folder = args[0].simplify_path()
-		var repo := ProjectSettings.globalize_path("res://..").simplify_path()
-		if DisplayServer.get_name() == "headless" or not folder.is_absolute_path() \
-				or not DirAccess.dir_exists_absolute(folder) or folder.begins_with(repo + "/") or folder == repo:
+		if DisplayServer.get_name() == "headless" or not PrivatePaths.folder(folder):
 			_fail("Use a graphical device and a fresh external capture directory.")
 			return
 	lab = RANGE.instantiate()
@@ -91,7 +90,7 @@ func _capture(view: String) -> bool:
 	if view == "back":
 		lab.body.rotation.y = 0.0
 	var path := folder.path_join(view + ".png")
-	if FileAccess.file_exists(path):
+	if not PrivatePaths.unused(path):
 		return false
 	for i in 8:
 		await RenderingServer.frame_post_draw

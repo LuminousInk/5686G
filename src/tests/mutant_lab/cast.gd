@@ -2,6 +2,7 @@ extends RefCounted
 ## Private, single-source intake. Never scan the project or choose a substitute.
 ## Read once, check the exact bytes, and give those same bytes to GLTFDocument.
 
+const PrivatePaths = preload("res://tests/mutant_lab/private_paths.gd")
 const RATE := 60.0
 const MAX_EDGE := 2048
 
@@ -19,8 +20,7 @@ var binds := 0
 func _source() -> PackedByteArray:
 	var path := OS.get_environment("MUTANT_LAB_SOURCE").simplify_path()
 	var expected := OS.get_environment("MUTANT_LAB_SHA256").strip_edges().to_lower()
-	var checkout := ProjectSettings.globalize_path("res://..").simplify_path()
-	if not path.is_absolute_path() or path.begins_with(checkout + "/") or path.get_extension().to_lower() != "glb":
+	if not PrivatePaths.external(path) or path.get_extension().to_lower() != "glb":
 		problem = "Set MUTANT_LAB_SOURCE to a verified GLB outside the checkout."
 		return []
 	if expected.length() != 64 or not expected.is_valid_hex_number(false):
@@ -56,7 +56,7 @@ func _source() -> PackedByteArray:
 	return bytes
 
 
-func load_actor() -> Node3D:
+func load_actor(review: RefCounted = null) -> Node3D:
 	var bytes := _source()
 	if bytes.is_empty():
 		return null
@@ -77,6 +77,8 @@ func load_actor() -> Node3D:
 			model.free()
 		problem = "Skin, animation or triangle coverage did not match the handoff."
 		return null
+	if review:
+		review.prepare(document, data, meshes)
 	var visual := Node3D.new()
 	visual.name = "VisualRoot"
 	visual.rotation.y = PI

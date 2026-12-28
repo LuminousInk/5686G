@@ -1,12 +1,14 @@
 extends Node3D
 ## Isolated review only. No game startup, persistence or replacement meshes.
 
+const SurfaceReview = preload("res://tests/mutant_lab/surface_review.gd")
 const Cast = preload("res://tests/mutant_lab/cast.gd")
 const Yard = preload("res://tests/mutant_lab/rail_yard.gd")
 const Readout = preload("res://tests/mutant_lab/readout.gd")
 const Controller = preload("res://gameplay/fps_controller.gd")
 const MARK := Vector3(-2.3, 0.0, 10.2)
 
+var surfaces := SurfaceReview.new()
 var cast := Cast.new()
 var body := CharacterBody3D.new()
 var player := Controller.new()
@@ -34,8 +36,8 @@ func _ready() -> void:
 		var focus := CameraAttributesPractical.new()
 		focus.dof_blur_far_enabled = true
 		focus.dof_blur_far_distance = 4.0
-		focus.dof_blur_far_transition = 11.0
-		focus.dof_blur_amount = 0.035
+		focus.dof_blur_far_transition = 14.0
+		focus.dof_blur_amount = 0.018
 		player.camera.attributes = focus
 	body.name = "Subject"
 	var shape := CollisionShape3D.new()
@@ -44,13 +46,15 @@ func _ready() -> void:
 	body.add_child(shape)
 	add_child(body)
 	reset_view()
-	visual = cast.load_actor()
+	visual = cast.load_actor(surfaces)
 	if not visual:
 		readout.error(cast.problem)
 		return
 	body.add_child(visual)
 	for mesh in cast.meshes:
 		mesh.layers = Yard.SUBJECT_LAYER
+	if surfaces.available and surfaces.select(true):
+		readout.material_label = "Spec/gloss preview"
 	animator = cast.animator
 	animator.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	clips = animator.get_animation_list()
@@ -68,7 +72,7 @@ func reset_view() -> void:
 	player.move(Vector2.ZERO)
 	player.camera.position = eye
 	player.camera.fov = fov
-	player.camera.rotation.x = -0.023
+	player.camera.rotation.x = -0.049
 
 
 func play(index: int) -> void:
@@ -88,6 +92,14 @@ func step_frame(direction: int) -> void:
 	frozen = true
 	var tick := roundi(elapsed * Cast.RATE) + direction
 	sample(fposmod(tick / Cast.RATE, animator.current_animation_length))
+
+
+func compare_surfaces() -> bool:
+	if not surfaces.select(not surfaces.enabled):
+		return false
+	readout.material_label = "Spec/gloss preview" if surfaces.enabled else "Godot import"
+	sample(elapsed)
+	return true
 
 
 func _process(delta: float) -> void:
@@ -141,6 +153,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_P:
 			frozen = not frozen
 			sample(elapsed)
+		KEY_M:
+			compare_surfaces()
 		KEY_H:
 			readout.visible = not readout.visible
 
