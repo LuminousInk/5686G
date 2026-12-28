@@ -4,12 +4,19 @@ extends RefCounted
 const Works = preload("res://world/oilworks.gd")
 const Landmarks = preload("res://world/cities/landmark_kit.gd")
 const Occupation = preload("res://world/cities/occupation.gd")
+const RoundRock = preload("res://world/towns/round_rock.gd")
+const Shelter = preload("res://world/towns/shelter.gd")
+const Airfields = preload("res://world/towns/airfields.gd")
+const TOWNS := [RoundRock,Shelter,Airfields]
 const KINDS := ["humvee","radar","refinery_plans",
 	"vertibird_wreck","canal_bed","canal_arch","canal_span","capitol_dome","capitol_wing","capitol_column","ut_tower",
 	"mission_facade","bell_tower","cloister","stockyards_arch","neon_sign",
 	"mireles_shop","harkins_shop","navarro_shop","mireles_wall","harkins_wall",
 	"navarro_wall","tower_americas","robco_dome","reunion_tower","shattered_crown"]
 static func supports(kind: String) -> bool:
+	for works in TOWNS:
+		if kind in works.TYPES:
+			return true
 	return kind in KINDS or kind in Works.TYPES or kind in Occupation.TYPES or kind in Landmarks.TYPES
 
 
@@ -42,6 +49,8 @@ func place(style: String, p: Vector3, dimensions: Vector3, tone: String, basis :
 
 
 func template(style: String) -> Mesh:
+	if style.begins_with("outcrop") or style.begins_with("scree"):
+		return preload("res://world/sediment.gd").build(int(style.right(1)),style.begins_with("scree"))
 	if style=="star":
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -87,6 +96,8 @@ func material(style: String) -> Material:
 	if materials.has(style):
 		return materials[style]
 	var mat: Material
+	if style.begins_with("outcrop") or style.begins_with("scree"):
+		return preload("res://world/sediment.gd").material()
 	if style in ["steel","patinated"]:
 		mat = preload("res://world/salvage.gd").material()
 	elif style=="sprig":
@@ -123,6 +134,10 @@ func material(style: String) -> Material:
 
 func prepare(id: String, kind: String, size: Vector3, title: String) -> void:
 	slot = id
+	for works in TOWNS:
+		if kind in works.TYPES:
+			works.new().build(self,kind,size)
+			return
 	match kind:
 		"humvee","radar","refinery_plans":
 			preload("res://world/cities/motor_pool.gd").new().build(self,kind)
@@ -170,6 +185,8 @@ func publish(root: Node3D, kind: String, size: Vector3) -> void:
 		sign.outline_size = 6
 		sign.modulate = spec[3]
 		sign.text = spec[4]
+		if spec.size()>5:
+			sign.rotation.y = spec[5]
 		sign.visibility_range_end = 165
 		root.add_child(sign)
 	for spec in boxes:

@@ -173,7 +173,7 @@ func collect(obj: Node3D) -> void:
 			place(indices,t,tint,node.visibility_range_end)
 			placed += 1
 	for text: Label3D in obj.find_children("*","Label3D",true,false):
-		if text.visible and text.pixel_size>0 and not text.text.is_empty():
+		if text.is_visible_in_tree() and text.pixel_size>0 and not text.text.is_empty():
 			var c := text.modulate
 			manifest.decals.append([group_name,text.text,axes(isolated*text.global_transform),
 				text.font_size*text.pixel_size,[c.r,c.g,c.b]])
@@ -190,6 +190,19 @@ func record_once(key: String,node: Node3D) -> void:
 	written[key] = true
 
 
+# Streaming a sector from its highway marker can leave the room shells
+# unloaded. Use the normal approach path once per door in the paused export.
+func enter_rooms(sector: Node3D) -> void:
+	for marker in sector.get_children():
+		if not marker.is_in_group(&"room_approach") or marker.room:
+			continue
+		var viewer: Node3D = marker.game.car if marker.game.car.driving else marker.game.player
+		var prior := viewer.global_transform
+		viewer.global_position = marker.to_global(marker.ENTRY[marker.key])
+		marker.check()
+		viewer.global_transform = prior
+
+
 func stream(at: Vector3) -> void:
 	drive.eye.position = at+Vector3.UP*8.
 	drive.stream(at,true)
@@ -202,7 +215,8 @@ func stream(at: Vector3) -> void:
 	for key: int in world.chunks:
 		record_once("strip"+str(key),world.chunks[key])
 	for key: String in world.sectors.loaded:
-		if key!="boneyard":
+		if key!="boneyard" and not written.has("sector_"+key):
+			enter_rooms(world.sectors.loaded[key])
 			record_once("sector_"+key,world.sectors.loaded[key])
 	for key: String in world.population.active:
 		record_once("work_"+key,world.population.active[key].body)

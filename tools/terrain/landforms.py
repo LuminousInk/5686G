@@ -6,6 +6,7 @@ The source DEM and the rail and highway rights of way are protected.
 from pathlib import Path
 
 from grade import excavate
+from survey_lots import align
 from weathering import write_field
 import argparse
 import json
@@ -222,6 +223,7 @@ def bake(work):
     heights = excavate(survey,original,original+delta,X,Z).astype('<f4')
     canyon_dam(heights)
     service_yards(heights)
+    align(heights,X,Z,survey['roads'])
     heights.tofile(WORLD/'beds.bin')
     write_field(WORLD/'catchment.png',heights)
 

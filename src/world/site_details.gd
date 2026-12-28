@@ -7,8 +7,8 @@ const SIGNS := {
 	"fort_hood":[51,20,"FORT HOOD    /    RECON COMMAND"],
 	"capitol":[-43,-55,"TEXAS RANGERS    /    WARRANTS"],
 	"wattz":[105,6,"WATTZ    /    SALES INTAKE"],
-	"mart":[29,26,"SUPER-DUPER MART"],
-	"cavern":[-20,18,"INNER SPACE    /    LOWER SHELTER"],
+	"mart":[45,32,"SUPER-DUPER MART"],
+	"cavern":[-9,22,"I-35     /     SURFACE EXIT"],
 	"cota":[78,-61,"COTA    /    PIT LANE"],
 	"poseidon":[-13,-15,"POSEIDON    /    IGNITION CONTROL"],
 	"eden":[17,-29,"25    /    WATER RECLAMATION"],
@@ -48,6 +48,8 @@ func build(id: String,entries: Array,corridor) -> void:
 		world = null
 		return
 	kit = preload("res://world/civic.gd").new()
+	if id in ["mart","cavern","carswell","fort_hood"]:
+		preload("res://world/towns/edges.gd").new().build(self)
 	var row: Array = SIGNS[id]
 	var at := location(row[0],row[1])
 	var red := id in ["dealey","poseidon","carswell","comanche_peak"]
