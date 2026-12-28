@@ -208,7 +208,7 @@ func walk(delta: float, away: float) -> void:
 
 # The ones with rifles pick a target they can see, take their time, and do not always hit.
 func stand(delta: float) -> void:
-	if spec.raid.get("clip","")!="aim":
+	if spec.raid.get("clip","")!="aim" or not game.people.armed:
 		return
 	reload -= delta
 	if flash and reload<float(get_meta("beat",1.6))-.07:
@@ -237,4 +237,5 @@ func stand(delta: float) -> void:
 	flash.show()
 	game.audio.spatial("combat.enemy_shot",eye)
 	if randf()<.65:
+		game.people.hits += 1
 		game.hurt(goal,7)

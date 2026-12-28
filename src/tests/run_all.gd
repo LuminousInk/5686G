@@ -105,8 +105,11 @@ func run() -> void:
 	preload("res://tests/bake_checks.gd").run(zone, check)
 	await preload("res://tests/combat.gd").run(zone.get_node("Game"), check)
 	await preload("res://tests/ticket_checks.gd").run(zone.get_node("Game"), check)
+	# Turrets are counted shot by shot, so the people with rifles sit these out.
+	game.people.armed = false
 	await preload("res://tests/defense_checks.gd").run(zone.get_node("Game"), check)
 	await preload("res://tests/save_checks.gd").run(zone.get_node("Game"), check)
+	game.people.armed = true
 	await economy(game)
 	await progression(game)
 	await gunplay(game)

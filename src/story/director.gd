@@ -12,6 +12,7 @@ var clock := 0.0
 var cues := []
 var built := false
 var sites: Sites
+var hours: Hours
 
 
 func _init(session) -> void:
@@ -23,6 +24,8 @@ func _init(session) -> void:
 func _ready() -> void:
 	sites = Sites.new(game)
 	add_child(sites)
+	hours = Hours.new(game)
+	add_child(hours)
 	game.story.fired.connect(heard)
 	game.story.moved.connect(moved)
 

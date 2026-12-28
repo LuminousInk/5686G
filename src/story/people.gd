@@ -10,6 +10,9 @@ var barks := {}
 var raid := false
 var pause := 0.0
 var sweep := 0
+# Whether the defenders on the wall may fire. Checks that count turret shots turn it off.
+var armed := true
+var hits := 0
 
 
 func _init(session) -> void:

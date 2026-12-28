@@ -5,6 +5,8 @@ var car: RoadCar
 var spec := {}
 var stagger := 0
 var bulk := 1.0
+# No weakness that comes and goes: a car takes what it is given.
+var open := 1.0
 var melee := false
 var volley := 0
 var clock := 0

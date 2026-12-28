@@ -1137,8 +1137,8 @@
    "spots": [
     {
      "at": [
-      12,
-      3
+      7.5,
+      5
      ],
      "face": 0,
      "clip": "idle"
@@ -1146,8 +1146,8 @@
    ],
    "raid": {
     "at": [
-     12,
-     3
+     7.5,
+     5
     ],
     "face": 0,
     "clip": "aim"
@@ -1433,7 +1433,7 @@
   },
   "rusk": {
    "near": [
-    "Afternoon. Hands where I can like them.",
+    "Evening. Hands where I can like them.",
     {
      "if": [
       "raid_on_time"

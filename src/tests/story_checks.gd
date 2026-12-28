@@ -13,6 +13,7 @@ static func run(session, tell: Callable) -> void:
 	var before: String = JSON.stringify(game.saves.snapshot())
 	books()
 	await places()
+	await guards()
 	await act("held",{"power":"Clinic first","spill":"[10 Caps]","name":"Put it on the board","call":"","first":"Palo Pinto first","end":"We don't give him anything"})
 	await act("sent",{"power":"Freight","spill":"","name":"Lock it in your drawer","call":"I'm the one who's coming","first":"The yard first","end":"Send him the engine"})
 	await act("relieved",{"power":"[3 Circuitry]","spill":"","turn":true,"name":"We write them","call":"[Forged order]","first":"same page","end":"I'll go out and relieve him","sides":true})
@@ -100,6 +101,27 @@ static func kept(step: String) -> void:
 	game.people.refresh()
 	game.fixtures.refresh()
 	check.call(ok and JSON.stringify(game.story.snapshot())==want and game.story.at("act1_timetable",at),"save and load at "+step)
+
+
+# The people with rifles are worth having.
+static func guards() -> void:
+	fresh()
+	game.story.mark("temple_stands")
+	game.people.refresh()
+	game.player.position = Vector3(0,.003,-12)
+	game.people.hits = 0
+	game.yard.defense.start_custom([{"enemy_id":"ghoul","count":2}],["Front gate"],"drill")
+	for i in 1500:
+		await game.get_tree().physics_frame
+		game.hp = 100
+		if game.people.hits or not game.yard.defense.active:
+			break
+	for enemy in game.yard.defense.attackers.duplicate():
+		if is_instance_valid(enemy) and game.targets.has(enemy):
+			game.hurt(enemy,9999)
+	await game.get_tree().physics_frame
+	await game.get_tree().physics_frame
+	check.call(game.people.hits>0,"defenders on the ground shoot back")
 
 
 static func survive(id: String) -> bool:
