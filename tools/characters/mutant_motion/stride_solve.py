@@ -55,12 +55,15 @@ def stance(profile, style, raw):
     return pose
 
 
-def torso(target, stance_pose, style, drive):
+def torso(target, stance_pose, style, drive, head=None):
     frame = target.model.globals(stance_pose)[0]
     pose = {k: np.repeat(row, len(drive), axis=0) for k, row in stance_pose.items()}
     # Slide both shoulders and both hands as one unit. Counterturn the head.
+    look = -style.counter * drive
+    if head is not None:
+        look = look + head
     groups = ((("spine", "mid_spine", "chest"), style.spine, drive),
-              (("neck", "head"), style.neck, -style.counter * drive))
+              (("neck", "head"), style.neck, look))
     for roles, weights, rotation in groups:
         for role, weight in zip(roles, weights, strict=True):
             index = target.nodes[role]

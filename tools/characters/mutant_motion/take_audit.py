@@ -164,7 +164,13 @@ def planted(report):
     """Strict review gates for a stationary, reversible first reaction."""
     require(max(report["entry_mm"], report["exit_mm"]) < 0.1, "Neutral endpoint mismatch")
     intact(report)
+    planted_feet(report)
+
+
+def planted_feet(report):
+    """Require full contact on both sides, including reactions in other stances."""
     contact = report["contact"]
+    require(set(contact["feet"]) == {"l", "r"}, "Expected both feet")
     for side, foot in contact["feet"].items():
         require(foot["contact_ranges"] == [[0, report["poses"] - 1]] and
                 foot["tracked_steps"] >= report["poses"] - 1, f"Lost {side} foot contact")

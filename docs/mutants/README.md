@@ -162,3 +162,7 @@ For the first stationary motion, see [Adapting a stationary reaction](reaction.m
 See [private wearable fitting](wardrobe.md) for the optional neutral garment, comparison scene and contact witness.
 
 See [heat effects](heat.md) for optional pinned garment sockets, distance controls and graphical verification.
+
+For the equipped lab, start with [the lineup](lineup.md) and [two-hand equipment](equipment.md).
+The [firing line](firing_line.md) and [approach range](approach.md) use the same actors.
+See the [stride](stride.md) and [impact](impact.md) guides for their offline fitting checks.
