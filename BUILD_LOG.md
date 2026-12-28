@@ -234,3 +234,8 @@
 - afdea26. Separated the terrain texture list from generated shader source. Corrected city map leader lines at Waco and Dallas.
 - All 33 WebAssembly blocks and 22 Quick drive assets verified. The exported WebAssembly truck drove at Waco, Hillsboro, Fort Worth and Dallas, switched to flight and exited 0.
 - Checked Quick drive with local WebGL 2. No real handset or Muse session was available.
+
+## Ashen Rose field hospital at Mission San José
+- 4f66c5c. Add the west watch, broken gate, medical tent, supply trucks, eastern gallery and a furnished ward.
+- Godot booted with 81 models. Checked 25 views and moved the street tree, lamp and bench outside the ward.
+- Keep the baked room and door collision. The portable edition uses the existing substitutes for missing cargo.
