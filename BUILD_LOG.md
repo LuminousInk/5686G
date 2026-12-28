@@ -174,3 +174,8 @@
 - 2b6fde9. Replaced the typed-array preload in the site with direct file mounting. The single-thread template can reuse the read-only buffer. Added sound controls and desktop shortcuts.
 - Godot import and boot passed. Verified 33 blocks, no S3TC texture imports and the 27-stop index. Scripted a six-stop trip using the actual headless WebAssembly export.
 - The managed preview could not open its browser relay. Restored the original 2K sky. The full download now totals 193 MiB.
+
+## Private Quick drive and flight
+- 5a8262b. Built a separate 14.7 MiB Three.js viewer for phones using the Godot height field, live sector captures, the street survey, job sites, freight and 29 travel options. Kept the other developer’s sector out of the capture. Only build tools are tracked here.
+- Godot import and boot exit 0 with no parse or script errors. Read native GLES 3 frames in drive and flight, reviewed every arrival, and verified all 22 viewer assets plus 33 full-build blocks. Quick drive follows terrain and permits travel through scenery.
+- The cloud browser could not initialize for Muse or live phone QA. No external reference generation ran. Used native camera frames, and built the offline simplifier with GCC after the default compiler failed. The Waco recorder stalled on teardown after saving all five checked frames. The next run exited cleanly.
