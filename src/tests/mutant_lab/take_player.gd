@@ -41,23 +41,33 @@ static func _vector(v: Variant, width: int) -> bool:
 	return true
 
 
-static func read(path: String, expected: String) -> Dictionary:
+static func _verified(path: String, expected: String) -> PackedByteArray:
 	if not Paths.external(path) or not _digest(expected):
-		return {}
+		return []
 	var file := FileAccess.open(path, FileAccess.READ)
 	if not file or file.get_length() > LIMIT or file.get_length() < 2:
-		return {}
+		return []
 	var bytes := file.get_buffer(file.get_length())
 	file.close()
 	var hash := HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
 	hash.update(bytes)
 	if hash.finish().hex_encode() != expected:
+		return []
+	return bytes
+
+
+static func _parse(bytes: PackedByteArray) -> Dictionary:
+	if bytes.is_empty():
 		return {}
 	var json := JSON.new()
 	if json.parse(bytes.get_string_from_utf8()) != OK or not json.data is Dictionary:
 		return {}
 	return json.data
+
+
+static func read(path: String, expected: String) -> Dictionary:
+	return _parse(_verified(path, expected))
 
 
 func _header(data: Dictionary) -> bool:
@@ -140,15 +150,50 @@ func _build(root: Node3D, data: Dictionary) -> bool:
 	return true
 
 
+func _share(pool: Cast.Clips, pin: String) -> void:
+	var clip := Cast.Clips.Clip.new()
+	clip.reference = reference
+	clip.tick = tick
+	clip.calibration = calibration
+	clip.animation = animation
+	clip.action = action
+	pool.keep(pin, clip, source)
+
+
+func _reuse(pool: Cast.Clips, pin: String) -> bool:
+	var clip := pool.records[pin]
+	if not clip.valid(source):
+		return false
+	reference = clip.reference
+	tick = clip.tick
+	calibration = clip.calibration
+	animation = clip.animation
+	action = clip.action
+	pool.hits += 1
+	return true
+
+
 func prepare(visual: Node3D, cast: Cast, path: String, expected: String) -> bool:
 	if player or prepared_for or not visual or not cast.skeleton or not visual.is_ancestor_of(cast.skeleton):
 		return false
 	rig = cast.skeleton
 	source = cast.animator
 	skin = cast.meshes[0].skin
-	var data := read(path, expected)
-	if not _header(data) or not _build(visual, data):
+	# Every reference must still resolve to the supplied bytes, including
+	# a second path that claims the same digest as a loaded take.
+	var bytes := _verified(path, expected)
+	var pool := cast.clips
+	if bytes.is_empty() or (pool and not pool.accepts(visual, rig, skin, cast.source_digest)):
 		return false
+	if pool and pool.records.has(expected):
+		if not _reuse(pool, expected):
+			return false
+	else:
+		var data := _parse(bytes)
+		if not _header(data) or not _build(visual, data):
+			return false
+		if pool:
+			_share(pool, expected)
 	prepared_for = visual
 	return true
 

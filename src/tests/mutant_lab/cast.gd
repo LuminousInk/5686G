@@ -2,12 +2,14 @@ extends RefCounted
 ## Private, single-source intake. Never scan the project or choose a substitute.
 ## Read once, check the exact bytes, and give those same bytes to GLTFDocument.
 
+const Clips = preload("res://tests/mutant_lab/take_store.gd")
 const PrivatePaths = preload("res://tests/mutant_lab/private_paths.gd")
 const RATE := 60.0
 const MAX_EDGE := 2048
 
 var problem := ""
 var source_digest := ""
+var clips: Clips
 var display_instance := 0
 var document: Dictionary
 var skeleton: Skeleton3D

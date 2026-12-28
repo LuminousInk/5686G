@@ -57,3 +57,18 @@ Landscape starts with the whole group. Portrait starts with the first wearer. Ta
 The detailed group intentionally keeps every outfit resident for comparison. Profile memory, animation and effects separately before any gameplay integration. This scene has no authority over gameplay distance settings, global render quality, touch bindings or a device budget.
 
 For an isolated NPC firing test with private equipment, see [held equipment](equipment.md).
+
+## Shared pose clips
+
+A lineup owns a single table of compiled poses. Wearers can share a Godot `Animation` when they load the same verified take. Each keeps its own `AnimationPlayer`, skeleton, skin, grip, playback position, damage state and magazine. Distinct take digests get separate resources even when an action name repeats. Treat compiled animations and the original reference clip as read-only.
+
+Every request still checks the external file and its hash. Before reuse the loader checks source identity, relative rig path, joint names and hierarchy, rest transforms, skin binding order and poses, original animation identity and length. An edit signalled by either animation invalidates future reuse. Closing the roster releases its table. Standalone single-actor preparation has no shared table.
+
+Use a complete [encounter](clash.md) with an [equipped guard](guard.md) to check this on the actual lineup.
+
+```sh
+godot --headless --fixed-fps 60 --path src \
+  -s res://tests/mutant_lab/clash_sharing_witness.gd -- "$encounter" "$encounter_sha"
+```
+
+The witness counts actual mounted players and keys across their non-source clips. It checks independent sampling, changed path, bytes and bindings, a fresh compilation of the idle, invalidation on a disposable edit and release after closing the scene. The printed key counts describe stored animation data. They do not measure per-frame playback cost or GPU memory.

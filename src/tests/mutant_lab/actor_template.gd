@@ -9,6 +9,7 @@ const Packet = preload("res://tests/mutant_lab/detail_packet.gd")
 var original := Cast.new()
 var preview := Preview.new()
 var packet := Packet.new()
+var clips := Cast.Clips.new()
 var template: Node3D
 
 
@@ -52,6 +53,7 @@ func instance(actor: Cast) -> Node3D:
 	var visual := template.duplicate(0) as Node3D
 	if not visual:
 		return null
+	actor.clips = clips
 	actor.document = original.document
 	actor.source_digest = original.source_digest
 	actor.texture_count = original.texture_count
@@ -68,6 +70,7 @@ func instance(actor: Cast) -> Node3D:
 
 
 func close() -> void:
+	clips = Cast.Clips.new()
 	if is_instance_valid(template):
 		template.free()
 	template = null
