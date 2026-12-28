@@ -68,7 +68,7 @@ def supports(ground, gaps, travel):
             "last_gaps_mm": (gaps[-1] * 1000).tolist()}
 
 
-def measure(args, profile, style, fitting_data, take, packet):
+def measure(args, profile, style, fitting_data, take, packet, *, release_tick=None):
     floor, data, roles = fitting_data
     target = profile.target
     mesh, poses, bakes, display = take_audit.fetch(
@@ -79,6 +79,12 @@ def measure(args, profile, style, fitting_data, take, packet):
     body = poses[1:-1]
     require(len(body) == style.duration * SUBSTEPS + 1, "Missing fall samples")
     require(np.max(np.abs(body[-(2 * SUBSTEPS + 1):] - body[-1])) < 1e-5, "Moving terminal pose")
+    if release_tick is not None:
+        # The two wrists remain on one rigid prop through separation,
+        # even while the individually mapped fingers begin to open.
+        end = release_tick * SUBSTEPS
+        require(0 < end < len(body) - 1, "Release lies outside the take")
+        report["relative_hand_error"] = take_audit.grip(profile, body[:end + 1])
     report["support"] = supports(*floor.measure(body))
     report["contact"] = contacts.evaluate(mesh, region, body, RATE * SUBSTEPS, args.blender)
     take_audit.intact(report)

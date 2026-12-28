@@ -19,6 +19,23 @@ python tools/characters/mutant_motion/fall.py \
 
 Inspect the output report for donor and weighted skin discrepancies, display bake error, heel travel, floor gap, steady back contact, self-contact flags, garment intersections and the swept bounds. Same-region rigid contact flags need review. These checks cover the actor and its outfit. The detached assembly requires its own flight and clearance review.
 
+### Turned fall with two grips
+
+For a [braced heavy stance](impact.md), append `--release "$PRIVATE_CONTROLS" --release-pin "$CONTROL_SHA256"` to the command above. This keeps the loaded hip turn, staggered boots and original arm reach through separation. The solver rotates the donor arc about the selected heading, follows the supporting heel on both horizontal axes, then returns the arms to the outfit-specific resting pose. Omitting both options preserves the previous fall solve and motion digest.
+
+Keep the [control document](../../tools/characters/mutant_motion/braced_fall.py) outside the checkout. Use exactly these fields.
+
+| Field | Meaning |
+|---|---|
+| `format` | `mutant-lab-hand-release-1` |
+| `hold_sha256` | The same hold as the style and the mounted loadout |
+| `yaw` | Degrees about visual +Y, from −90 to 90 |
+| `tick` | Even 120 Hz sample index before either arm relaxes |
+| `fingers` | 3–48 ordered keys. Each has `tick`, `l`, `r`. Each hand has 36 numbers in index, middle, ring, little finger order. For each finger, supply a local parent rotation vector in degrees for joint 1, then 2, then 3. Keep the thumb in its measured pose. |
+| `pullback` | 3–48 ordered keys of the same shape. Each hand has visual XYZ wrist offsets in metres and a roll in degrees about the upper arm. The solve preserves wrist orientation and link lengths. |
+
+Start both finger curves at zero. End both on the release tick. Start both wrist curves at zero on that same tick. Return to zero before the settled tail. The tool checks the clamped cubic curves at each authored tick and verifies the relative wrist transform on native subframes through release. A hand may be open while its palm still follows the handle. Prove actual finger clearance against the entire descending assembly, including the intervening frames. These adjustments are authored rig controls. They do not add an animation to the source file.
+
 ## Bind the equipment
 
 A `mutant-lab-falls-1` index contains a `reaction` reference to the response roster, an ordered `rows` array of unique release references, and `bounds` in metres as half width, height, distance behind and distance ahead of the visual root. Include the full flight, rotating barrel and both arms in the reservation. Each reference carries the absolute external `path` and lowercase `sha256`.

@@ -19,19 +19,7 @@ from prepare import checked, ENTRIES, read_motion
 from regions import surface
 from source import external, require
 from stride import dump, record
-
-
-def grip(profile, matrices):
-    """Check the relative hand transform on the native player, including subframes."""
-    model = profile.target.model
-    indices = [profile.roles[side + "_hand"] for side in ("r", "l")]
-    hands = matrices[:, indices] @ np.linalg.inv(model.bind[indices])
-    frames = np.tile(np.eye(4), (len(hands), 2, 1, 1))
-    frames[:, :, :3] = hands
-    relative = np.linalg.inv(frames[:, 0]) @ frames[:, 1]
-    error = float(np.max(np.abs(relative - relative[0])))
-    require(error < 0.0002, "Hands changed relative transform")
-    return error
+from take_audit import grip
 
 
 def measure(args, profile, take, data):

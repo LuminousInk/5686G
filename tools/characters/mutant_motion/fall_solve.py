@@ -5,6 +5,7 @@ import numpy as np
 from scipy.sparse import csr_matrix
 from scipy.spatial.transform import Rotation
 
+from braced_fall import open_hands
 from fall_plan import ARMS, drive
 from kinematics import orientation
 from reaction import Take
@@ -14,7 +15,10 @@ from stride_plan import ease
 from stride_solve import stance, torso
 
 
-def motion_pin(style_bytes, donor):
+def motion_pin(style_bytes, donor, *, release=None):
+    if release is not None:
+        prefix = b"turned-fall-1\x00" + bytes.fromhex(donor.digest) + sha256(release).digest()
+        return sha256(prefix + style_bytes).hexdigest()
     return sha256(b"fall-1\x00" + bytes.fromhex(donor.digest) + style_bytes).hexdigest()
 
 
@@ -87,25 +91,27 @@ class Floor:
                                   for axis in (0, 2)])
         return bottom + self.lift, gaps, travel
 
-    def correct(self, target, pose):
+    def correct(self, target, pose, *, lateral=False):
         model = target.model
         skin = (model.globals(pose)[:, model.joints] @ model.bind)[:, :, :3]
         heights, gaps, travel = self.measure(skin)
         require(abs(heights[0]) < 0.001 and gaps[:, 0].max() < 0.001, "Lost the supporting heel")
-        target.shift_hips(pose, np.column_stack([np.zeros(len(skin)), heights[0] - heights, travel[:, 1]]))
+        side = travel[:, 0] if lateral else np.zeros(len(skin))
+        target.shift_hips(pose, np.column_stack([side, heights[0] - heights, travel[:, 1]]))
 
 
-def place_legs(profile, pose, pelvis, ankles):
+def place_legs(profile, pose, pelvis, ankles, *, reference=None):
     target = profile.target
     target.shift_hips(pose, pelvis)
+    initial = target.world if reference is None else reference
     for side, delta in ankles.items():
-        base = target.world[target.nodes[side + "_foot"]]
+        base = initial[target.nodes[side + "_foot"]]
         angle = Rotation.from_rotvec(np.zeros_like(delta)) * orientation(base)
-        target.place_leg(pose, side, ankle=base[:3, 3] + delta, rotation=angle)
+        target.place_leg(pose, side, ankle=base[:3, 3] + delta, rotation=angle, reference=reference)
     target.distribute_roll(pose, {k: v for k, v in profile.twist.items() if k[2:] in ("thigh", "calf")})
 
 
-def relax(target, pose, style, clock):
+def relax(target, pose, style, clock, *, axis=(1, 0, 0)):
     # Leave the verified grip undisturbed until the mounted assembly has separated.
     for side in SIDES:
         start, end, down, degrees = style.relax[side]
@@ -121,23 +127,32 @@ def relax(target, pose, style, clock):
         top = target.nodes[side + "_upperarm"]
         current = orientation(target.model.globals(pose)[:, top])
         angle = degrees * ease((clock - start) / (down - start))
-        target.set_global(pose, top, Rotation.from_rotvec(np.outer(angle, [1, 0, 0]), degrees=True) * current)
+        target.set_global(pose, top, Rotation.from_rotvec(np.outer(angle, axis), degrees=True) * current)
 
 
-def solve(profile, style, hold, donor, floor):
+def solve(profile, style, hold, donor, floor, *, release=None):
     keys, clock, pelvis, chest, head, ankles, pitch = drive(style, donor)
     target = profile.target
-    base = stance(profile, style, hold)
+    base = stance(profile, style, hold, braced=release is not None)
+    axis, reference = (1, 0, 0), None
+    if release is not None:
+        reference = target.model.globals(base)[0]
+        turn = Rotation.from_euler("y", release.yaw, degrees=True)
+        axis = turn.apply(axis)
+        chest, head, pelvis = (turn.apply(v) for v in (chest, head, pelvis))
+        ankles = {side: turn.apply(v) for side, v in ankles.items()}
     pose = torso(target, base, style, chest, head)
-    place_legs(profile, pose, pelvis, ankles)
+    place_legs(profile, pose, pelvis, ankles, reference=reference)
     hip = target.nodes["hips"]
     world = target.model.globals(pose)[:, hip]
-    rotation = Rotation.from_rotvec(np.outer(-pitch, [1, 0, 0]), degrees=True)
+    rotation = Rotation.from_rotvec(np.outer(-pitch, axis), degrees=True)
     target.set_global(pose, hip, rotation * orientation(world))
     origin = world[:, :3, 3]
     target.shift_hips(pose, rotation.apply(origin) - origin)
-    floor.correct(target, pose)
-    relax(target, pose, style, clock)
+    floor.correct(target, pose, lateral=release is not None)
+    relax(target, pose, style, clock, axis=axis)
+    if release is not None:
+        open_hands(target, pose, release)
     first = {name: v[:1] for name, v in pose.items()}
     require(np.allclose(target.model.globals(first), target.model.globals(base), atol=1e-6, rtol=0),
             "Fall entry must match the equipped hold")
