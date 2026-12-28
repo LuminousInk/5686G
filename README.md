@@ -153,6 +153,8 @@ godot --headless --path src --import
 | Temple shopfronts, warehouses and street furniture | [Poly Haven](https://polyhaven.com/models): modular urban apartments and factory facades, street lamp, electricity poles, barriers, hydrant, covered car, utility box, bench. Changed: merged into buildings, reduced | CC0 |
 | Yard crane hoist, barrel, tyre, hand truck, gas tank, generator | [Poly Haven](https://polyhaven.com/models): overhead crane, barrel 03, old tyre, hand truck, small LPG tank, portable generator (CC0). Changed: fewer triangles; the hoist is tinted rust. Made with `fetch_temple.py KITS yard` and `reduce_props.py -- KITS src/archive/yard yard` |
 | Robot Works sentries | [Sci-Fi Essentials Kit](https://opengameart.org/content/sci-fi-essentials-kit) by Quaternius: QuadShell. Changed: scale only | CC0 |
+| Horde Buggy, Horde Rig and Horde Gun Truck | [Zombie Apocalypse Kit](https://quaternius.com/packs/zombieapocalypsekit.html) by Quaternius: Vehicle_Sports_Armored, Vehicle_Truck_Armored, Vehicle_Pickup_Armored. Changed: file names, scale | CC0 |
+| Vehicle blast, wreck and boost sounds | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) by Kenney: explosionCrunch_000, lowFrequency_explosion_000, thrusterFire_000 | CC0 |
 | Interface font | Share Tech Mono by Carrois Apostrophe | SIL OFL 1.1 |
 
 Convert the other creatures and the held guns with `tools/asset-pipeline/iqe2glb.py` into `src/archive/characters` and `src/archive/weapon`. `src/actors/creatures.gd` holds each body, reach and swing; `src/gameplay/rigged_gun.gd` lines up each gun's sights. Creatures start at wave 3.
