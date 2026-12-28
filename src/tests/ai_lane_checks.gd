@@ -14,6 +14,7 @@ static func run(game,tree:SceneTree,check:Callable,raid:Callable,stop:Callable)-
 		var ok: bool = raid.call(kinds.map(func(id): return {"enemy_id":id,"count":1}),POST,[lane])
 		ok = ok and wave.attackers.all(func(e): return e.get_meta("lane")==lane)
 		var got := {}
+		var observer := {"samples":0,"min_gap":INF,"visible_ticks":0,"seen_ticks":0,"near_seen_ticks":0,"match_ticks":0,"last_frame":-1,"active_rows":0,"targeted_rows":0,"turn_owned_ticks":0,"waiting_ticks":0,"other_prey_ticks":0,"near_without_turn_ticks":0,"max_jam":0,"state_counts":{},"initial_allies":game.allies.size(),"initial_placed":game.yard.placed.size()}
 		for i in 3600:
 			await tree.physics_frame
 			for enemy in wave.attackers:
@@ -21,8 +22,36 @@ static func run(game,tree:SceneTree,check:Callable,raid:Callable,stop:Callable)-
 				var gap: float = enemy.position.distance_to(game.player.position)
 				if brain.eyes.sees and gap<(5.0 if brain.melee else brain.spec.range) and (brain.windup>=0 or brain.ploy.step>=0 or brain.legs.airborne()):
 					got[enemy.get_meta("enemy")] = true
+				if lane==2 and enemy.get_meta("enemy")=="ghoul":
+					observer.active_rows+=1
+					observer.targeted_rows+=int(game.targets.has(enemy))
+					observer.turn_owned_ticks+=int(wave.squad.holders.claws.has(brain))
+					observer.waiting_ticks+=int(wave.squad.waiting.has(brain))
+					observer.other_prey_ticks+=int(is_instance_valid(brain.eyes.prey) and brain.eyes.prey!=game.player)
+					observer.near_without_turn_ticks+=int(brain.eyes.sees and gap<5. and not wave.squad.holders.claws.has(brain))
+					observer.max_jam=maxi(observer.max_jam,brain.legs.jam)
+					var state_label:String=enemy.get_meta("state","")
+					observer.state_counts[state_label]=int(observer.state_counts.get(state_label,0))+1
+					observer.min_gap=minf(observer.min_gap,gap)
+					observer.visible_ticks+=int(enemy.visible)
+					observer.seen_ticks+=int(brain.eyes.sees)
+					observer.near_seen_ticks+=int(brain.eyes.sees and gap<5.)
+					observer.match_ticks+=int(brain.eyes.sees and gap<5. and (brain.windup>=0 or brain.ploy.step>=0 or brain.legs.airborne()))
+					observer.last_frame=i
+					if i%300==0 or (observer.match_ticks==1 and brain.eyes.sees and gap<5. and (brain.windup>=0 or brain.ploy.step>=0 or brain.legs.airborne())):
+						observer.samples+=1
+						observe_ghoul(game,wave,enemy,brain,i)
 			if got.size()==kinds.size():
 				break
+		if lane==2:
+			for enemy in wave.attackers:
+				if enemy.get_meta("enemy")=="ghoul":
+					observe_ghoul(game,wave,enemy,enemy.get_node("Brain"),int(observer.last_frame))
+					if not got.has("ghoul"):
+						observe_terminal_support(game,wave,enemy)
+			observer["got"]=got.has("ghoul")
+			observer["engine"]=Engine.get_version_info().string
+			print("FRONT_GHOUL_AB_SUMMARY ",JSON.stringify(observer))
 		var late := kinds.filter(func(id): return not got.has(id))
 		var limits: bool = wave.squad.peak.claws<=Squad.CLAWS and wave.squad.peak.guns<=Squad.GUNS+1
 		check.call(ok and late.is_empty(),"%s: every kind comes to grips with the player%s" % [wave.lanes[lane].name,"" if late.is_empty() else ", not "+str(late)])
@@ -30,6 +59,41 @@ static func run(game,tree:SceneTree,check:Callable,raid:Callable,stop:Callable)-
 		await stop.call()
 		check.call(done[0]=="drill" and wave.completed==before and not wave.active,"%s: a scripted raid reports back and leaves the wave count alone" % wave.lanes[lane].name)
 		wave.raid_done.disconnect(note)
+
+	
+# Observer reads the exact existing virtual actor and navigation state; no new ray/path calls, no mutation.
+static func observe_ghoul(game,wave,enemy:CharacterBody3D,brain,frame:int)->void:
+	var path:PackedVector3Array=enemy.get_meta("path",PackedVector3Array())
+	var next:int=int(enemy.get_meta("next",-1))
+	var next_point:Variant=path[next] if next>=0 and next<path.size() else null
+	var tail:Variant=path[-1] if not path.is_empty() else null
+	var eye_target:Variant=str(brain.eyes.prey.get_path()) if is_instance_valid(brain.eyes.prey) else null
+	print("FRONT_GHOUL_AB_SAMPLE ",JSON.stringify({
+		"frame":frame,"position":enemy.position,"player":game.player.position,
+		"gap":enemy.position.distance_to(game.player.position),"state":enemy.get_meta("state",""),
+		"visible":enemy.visible,"sees":brain.eyes.sees,"since":brain.eyes.since,"unseen":brain.eyes.unseen,
+		"prey":eye_target,"wait":enemy.get_meta("wait",-1),"pursuing":enemy.has_meta("pursuing"),
+		"next":next,"path_count":path.size(),"next_point":next_point,"path_tail":tail,
+		"goal":brain.legs.goal,"repath":enemy.get_meta("repath",-1),"jam":brain.legs.jam,
+		"shove":brain.legs.shove,"rescues":brain.legs.rescues,"loft":brain.legs.loft,
+		"action_active":brain.windup>=0 or brain.ploy.step>=0 or brain.legs.airborne(),
+		"clock":brain.clock,"nav_iteration":NavigationServer3D.map_get_iteration_id(wave.get_world_3d().navigation_map),
+		"squad_tick":wave.squad.now,"squad_fresh":wave.squad.fresh,"squad_known":wave.squad.known,
+		"turn_owned":wave.squad.holders.claws.has(brain),"waiting":wave.squad.waiting.get(brain,[]),
+		"state_step":brain.ploy.step,"state_left":brain.ploy.left,"state_rest":brain.ploy.rest,
+		"actor_targeted":game.targets.has(enemy),"actor_hp":enemy.get_meta("hp",-1),
+		"vertical_gap":enemy.position.y-game.player.position.y}))
+
+
+# Read actual virtual collider only on terminal failing result, after original loop.
+static func observe_terminal_support(game,wave,enemy:CharacterBody3D)->void:
+	var brain=enemy.get_node("Brain")
+	var hits:Array=[]
+	for height in [1.0,1.6]:
+		var hit:Dictionary=game.ray(brain.eyes.eye(),game.player.position+Vector3.UP*height,wave.squad.rids)
+		var body:Node=hit.get("collider")
+		hits.append({"height":height,"hit":str(body.get_path()) if is_instance_valid(body) else null,"point":hit.get("position"),"normal":hit.get("normal")})
+	print("FRONT_GHOUL_TERMINAL_COLLIDERS ",JSON.stringify(hits))
 
 
 # Actual occlusion query, not a chosen AI outcome. Both original sight heights must hit a static surface.
