@@ -64,8 +64,8 @@ func _bind(gear: Held) -> bool:
 		return false
 	var group: Array[MeshInstance3D] = []
 	for piece: MeshInstance3D in gear.carrier.find_children("*", "MeshInstance3D", true, false):
-		# A rotating display hides its intact imported source.
-		if not piece.is_visible_in_tree():
+		# Exclude hidden imports and geometry used only for shadows.
+		if not piece.is_visible_in_tree() or piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 			continue
 		if not rigid.has(piece.mesh):
 			var part := RigidQuery.new()

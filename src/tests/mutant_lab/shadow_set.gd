@@ -3,6 +3,7 @@ extends RefCounted
 ## stay hidden. Only the high-detail meshes can contribute to the color pass.
 
 const Arsenal = preload("res://tests/mutant_lab/arsenal.gd")
+const Equipment = preload("res://tests/mutant_lab/equipment_shadow.gd")
 const Schedule = preload("res://tests/mutant_lab/guard_schedule.gd")
 const Wearer = preload("res://tests/mutant_lab/wearer.gd")
 const NORMAL := GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -14,6 +15,7 @@ const FAR := 9.0
 
 class Row:
 	var wearer: Wearer
+	var equipment: Equipment
 	var casters: Array[MeshInstance3D] = []
 	var distant := false
 
@@ -64,6 +66,9 @@ func attach(arsenal: Arsenal) -> bool:
 		if not _prepare(row):
 			close()
 			return false
+		var pack := Equipment.new()
+		if pack.mount(gear):
+			row.equipment = pack
 	return true
 
 
@@ -99,11 +104,15 @@ func step(eye: Camera3D) -> bool:
 		if not _change(row, far_enough(distance, row.distant)):
 			close()
 			return false
+		if row.equipment and not row.equipment.step(eye, row.distant):
+			row.equipment = null
 	return true
 
 
 func close() -> void:
 	for row in rows:
+		if row.equipment:
+			row.equipment.close()
 		for i in row.casters.size():
 			if is_instance_valid(row.casters[i]):
 				row.casters[i].free()

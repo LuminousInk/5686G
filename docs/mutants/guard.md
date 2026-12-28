@@ -93,7 +93,7 @@ The witness compares muzzle positions, actual player seeks and deadlines through
 
 ## Distant shadows
 
-In the group and close encounters, `MUTANT_LAB_PROFILE=mobile` also changes which geometry casts a body shadow. Both settings draw the same detailed actor. Clothes, held equipment, heat, attack positions, contact geometry and colliders stay as they were. The private import remains hidden.
+In the group and close encounters, `MUTANT_LAB_PROFILE=mobile` also changes which geometry casts a body shadow. Both settings draw the same detailed actor and equipment. Clothes, heat, attack positions, contact geometry and colliders stay as they were. The private import remains hidden.
 
 The [shadow controller](../../src/tests/mutant_lab/shadow_set.gd) gives each detailed surface a shadow-only sibling. It references the original mesh on that wearer's skin and skeleton, with the same local transform and active material. It creates no new textures, saved meshes or gameplay nodes. The visible surface and its sibling never cast together.
 
@@ -113,6 +113,22 @@ MUTANT_LAB_PROFILE=mobile godot --disable-render-loop --fixed-fps 60 \
 ```
 
 `saved_per_pass` counts the body triangles removed from one complete shadow pass over the selected surfaces. The renderer can cull a surface or draw it in more than one split. Inspect the total primitives and draw calls for the actual frame. Compare the feet, fingers, helmet and shadow edges at a single fixed pose. For a pixel comparison turn off temporal jitter in the check viewport and draw both settings before advancing particles or simulation. Repeat the first setting to measure variation in the renderer itself.
+
+### Held equipment
+
+For a distant wearer with a muzzle inside the view, the [equipment caster](../../src/tests/mutant_lab/equipment_shadow.gd) can combine multiple rigid, opaque pieces of a prop into a single shadow surface. This reduces submissions. It retains every triangle and adds a position, normal and index buffer at assembly. All material, lighting and contact queries continue to use the original surfaces.
+
+- The mount moves with both hands and follows the released equipment. Rotating assemblies, wrist supports, moving indicators and transparent surfaces retain their separate casters. Only the lab's opaque finish or a fixed, two-sided opaque standard material is eligible.
+- A close view, zoom or off-screen emitter restores separate casting. A combined bound can otherwise submit hidden triangles near the edge of the picture. Damaged bindings or internal motion discard only that prop's combined caster. The other rows can continue.
+- Inspect both draw count and total primitives with the same pose, camera and renderer. Compare frames before any simulation step. Check the CPU cost of validating the transforms and material bindings, especially on lower-end devices.
+
+Use the following test on a mixed group with an eligible prop and again on a group with only rotating assemblies. It extends the body test above. It also compares the packed triangles, world-space positions, normals and active material references, repeats the surface query setup, breaks a binding, and checks the fall and reset of one eligible prop.
+
+```sh
+probe=res://tests/mutant_lab/equipment_shadow_witness.gd
+MUTANT_LAB_PROFILE=mobile godot --headless --fixed-fps 60 --path src \
+  -s "$probe" -- "$encounter" "$encounter_sha"
+```
 
 ## Native formation measurements
 
