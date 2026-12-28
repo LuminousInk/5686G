@@ -36,6 +36,8 @@ func setup(owner_front) -> void:
 func current() -> String:
 	if front.state:
 		return "front"
+	if game.news.reading():
+		return "page"
 	if game.overview.visible:
 		return "map"
 	var page: String = game.hud.screen.current()

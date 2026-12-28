@@ -37,6 +37,7 @@ func begin() -> void:
 
 func opened() -> void:
 	game.player.rotation.y = PI
+	game.story.advertise("act1_timetable")
 	later(1.2,func(): speak("Loudspeaker","siren"))
 	later(5.0,func(): raid("raid_prologue"))
 
