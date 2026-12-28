@@ -123,7 +123,7 @@ void main(){
   cavity=clamp((wp.y-(w+e+s+n)*.25)*.116,-.22,.09);
   gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
 }`
-export const terrainFragment=common+`
+export const terrainFragment=common+__FREIGHT_ROADS__+`
 varying vec3 normalW;
 varying float cavity;
 uniform sampler2D gravelMap;
@@ -220,6 +220,20 @@ void main(){
     soil=mix(soil,worn,road*(.982-.67*gouge));
     soil*=1.-.325*gutter*(1.-erosion);
     vis=1.-district.b*.89*smoothstep(28.,72.,r);
+  }
+  vec3 accessLine=freight_access(p);
+  if(accessLine.x<accessLine.z+1.4){
+    float d=accessLine.x;
+    float run=accessLine.y;
+    float margin=d+2.1*(c.g-.5)+.52*(a.b-.5);
+    float coverage=(1.-smoothstep(.38,1.06,margin/accessLine.z))*(1.-smoothstep(260.,610.,r));
+    float press=smoothstep(.1,.69,.47*b.r+.46*c.b+.11*gravel.g);
+    float groove=1.-smoothstep(.055,.382,abs(d-.997+.157*(b.b-.5)));
+    float block=1.-smoothstep(.24,.43,abs(fract(5.473*run+.71*abs(d-.917))-.5));
+    vec3 track=mix(gravel*vec3(.931,.817,.714),loose*vec3(1.06,.882,.69),press*.69);
+    track*=.64+.22*b.r+.38*c.b;
+    track*=1.-groove*(.213+.13*press+.11*block*(1.-smoothstep(9.,34.,r)));
+    soil=mix(soil,track,.89*coverage);
   }
   float bump=dot(soil,vec3(.45,.36,.19));
   n=normalize(n+vec3(dFdx(bump),0.,dFdy(bump))*.875*(1.-smoothstep(12.,56.,r)));

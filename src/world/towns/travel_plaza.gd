@@ -2,7 +2,9 @@ extends "res://world/towns/fittings.gd"
 
 const TYPES := ["fuel_pump_row","travel_store","thunderdome"]
 const CARMINE := "ac3022"
+const ROOF_PATCH := ["8f3c22","e09b46","913021"]
 const PORCELAIN := "dbd3ad"
+const SCRAP_TIN := ["73402c","6a5a43","633927","484039"]
 const CANARY := "e5ab37"
 
 
@@ -79,10 +81,10 @@ func island(p: Vector3,column: int,row: int) -> void:
 	# Two exposed rows under each truss. Wind has taken roof panels over
 	# the scrap crew and twisted the northeast corner into the beams.
 	var index := 5*column+row
-	var collapsed := index in [6,13]
+	var collapsed := index in [3,6,13,16]
 	if index in [4,7,12,19]:
 		return
-	var frame := Basis(Vector3.BACK,.041)
+	var frame := Basis(Vector3.BACK,.041-.112*float(index==3)+.048*sin(index*1.916))
 	var center := p+Vector3(7.,7.68,4.)
 	for side: int in [-1,1]:
 		var foot := p+Vector3(7.+7.*side,0,1.86)
@@ -111,30 +113,48 @@ func island(p: Vector3,column: int,row: int) -> void:
 		if (index*7+j*3)%16==0 or collapsed and j>1:
 			continue
 		var roof := center+frame*Vector3((j-2)*3.96,.19,0)
+		var panel_bend := .0
+		if (index*7+j)%12==1:
+			panel_bend = -.14
+		var axes := frame*Basis(Vector3.RIGHT,panel_bend)
+		if panel_bend<0.:
+			roof.y -= .88
 		var panel := (j*11+index*7)%15
 		var tone := STEEL if panel<7 else IRON
-		k.place("steel",roof,Vector3(3.95,.33,14.48),RUST if panel==8 else tone,frame)
+		k.place("steel",roof,Vector3(3.95,.33,14.48),RUST if panel==8 else tone,axes)
 		for i in 4:
-			var rib := roof+frame*Vector3(-1.86+i*.99,.19,0)
-			k.place("steel",rib,Vector3(.058,.11,14.45),STEEL,frame)
+			var rib := roof+axes*Vector3(-1.86+i*.99,.19,0)
+			k.place("steel",rib,Vector3(.058,.11,14.45),STEEL,axes)
 		if panel in [3,7,10]:
-			solar(roof,frame,index)
+			solar(roof,axes,index)
 		elif panel in [8,12]:
-			cooler(roof+frame*Vector3(0,.22,-3.),.88)
+			cooler(roof+axes*Vector3(0,.22,-3.),.88)
 		elif index%4==0 and j==3:
 			var top := roof+Vector3.UP*3.
 			beam(roof,top,.087,STEEL)
 			for i in 5:
 				k.place("steel",top-Vector3.UP*i*.34,Vector3(1.22-.13*i,.046,.058),IRON)
 		for z in [-7.24,7.24]:
-			k.place("steel",roof+Vector3(0,-.27,z),Vector3(4.,1.08,.22),CARMINE,frame)
-			k.place("stone",roof+Vector3(0,.21,z*1.011),Vector3(3.966,.19,.18),CANARY,frame)
+			k.place("steel",roof+axes*Vector3(0,-.27,z),Vector3(4.,1.08,.22),CARMINE,axes)
+			k.place("stone",roof+axes*Vector3(0,.21,z*1.011),Vector3(3.966,.19,.18),CANARY,axes)
 	if collapsed:
 		wire(center+Vector3(-6.,-.76,5.4),center+Vector3(6.,-.54,5.4),2.96,.053)
 		k.place("steel",center+Vector3(3.4,-.98,1.6),Vector3(5.,.21,7.1),RUST,Basis.from_euler(Vector3(.17,.14,-.34)))
 	if column==0:
 		k.place("steel",center+Vector3(-9.88,-.41,0),Vector3(.32,1.68,14.51),RED)
-		label(center+Vector3(-10.09,-.39,0),1.12,"NUK-EE’S     /     "+str(row+1),BONE,-PI*.5)
+		label(center+Vector3(-10.11,-.39,0),1.12,"NUK-EE’S     /     "+str(row+1),BONE,-PI*.5)
+	if index in [2,5,7,11,13,17]:
+		var boom := center+Vector3(-4.,5.19,4.191)
+		beam(center+Vector3(-4.,-1.,4.63),boom,.158,IRON)
+		beam(boom,boom+Vector3(1.02,0,.0),.21,IRON)
+		wire(boom,center+Vector3(4.13,-.39,5.99),1.7,.082)
+		for j in 5:
+			var length := 2.21+.31*sin(j*1.27)
+			var q := boom+Vector3(.143+j*.191,-.5*length,0)
+			k.place("flaking",q,Vector3(.221,length,.073),ROOF_PATCH[j%3],Basis(Vector3.BACK,.024))
+	if row<4 and index%4==1:
+		var dark := center+Vector3(-5.2,-1.45,6.01)
+		wire(dark,dark+Vector3(6.,-.06,.071),1.43,.041,true)
 
 
 func solar(p: Vector3,frame: Basis,index: int) -> void:
@@ -167,7 +187,15 @@ func market() -> void:
 			box(20.46*side,6.61,z,1.49,.39,4.92,CARMINE,"steel")
 			box(20.67*side,6.31,z,1.54,.13,4.98,CANARY)
 			box(20.22*side,1.55,z,.51,.25,4.85,BONE)
-			if j%3==0:
+			if (j+side)%3==1 or j==6:
+				for n in 5:
+					var p := Vector3(20.511*side,2.01+.71*n,z)
+					var skew := .14*sin(n*1.35+j*.971)
+					k.place("timber",p,Vector3(.19,.59,4.08),ROOF_PATCH[(j+n)%3],Basis(Vector3.RIGHT,skew))
+				var bottom := Vector3(20.659*side,1.91,z-2.)
+				beam(bottom,bottom+Vector3(0,3.927,4.03),.169,RUST)
+				beam(bottom+Vector3(0,2.81,0),bottom+Vector3(0,1.97,4.03),.136,IRON)
+			elif j%3==0:
 				box(20.61*side,3.91,z,.24,1.56,1.66,CARMINE)
 				label(Vector3(20.84*side,3.88,z),.51,["FUEL","PIE","BBQ","ICE"][j/3],BONE,side*PI*.5)
 		box(side*20.49,8.16,0,.4,2.35,43.72,CARMINE,"steel")
@@ -178,10 +206,29 @@ func market() -> void:
 		shutter(Vector3(-14.7+9.83*j,.0,27.58),8.27,5.31,CARMINE,.5 if j==2 else .09)
 	label(Vector3(0,8.31,28.1),1.51,"ICE    /    DRY GOODS    /    ICE","60261c")
 	ladder(18.41,28.36,.3,10.4)
+	for j in 8:
+		var x := -17.6+j*5.04
+		beam(Vector3(x,9.61,27.31),Vector3(x,12.13,27.31),.114,IRON)
+		if j!=7:
+			wire(Vector3(x,12.13,27.31),Vector3(x+5.04,12.13,27.31),.532,.051)
+		if j%2==0:
+			box(x,10.94,27.42,2.12,1.716,.145,IRON,"steel")
+			for i in 3:
+				box(x-.651+.657*i,11.1,27.55,.467,.831,.177,LAMP if i==1 else CARMINE,"lamp")
 
 
 func arena() -> void:
 	var side := -1 if number==126 else 1
+	# Rotten spandrels and braces shear off in different bays each side.
+	for j in 8:
+		var phase := 2*j+side
+		var a := Vector3(2.54*side,4.71,-16.+4.*j)
+		beam(a-Vector3.UP*4.,a+Vector3(0,4.47,3.971),.218,RUST)
+		for i in 7:
+			if (i+phase)%11==2: continue
+			var h := rng.randf_range(2.69,5.81)
+			var v := Vector3(.17*side,-4.81+h*.5,(i+.4)*.57)
+			k.place("flaking",a+v,Vector3(.199,h,.57),ROOF_PATCH[(i+j)%3],Basis(Vector3.RIGHT,sin(i*.91+phase)*.127))
 	box(0,3.73,0,4.06,11.74,35.65,"724633","brick")
 	box(0,9.94,0,4.38,.45,35.74,STEEL,"steel")
 	for j in 9:
@@ -197,6 +244,13 @@ func arena() -> void:
 			if (j==2 or j==5) and i>3 and side==-1:
 				break
 			beam(a,b,.34,STEEL)
+			if j<8 and (j+side*2+2+2*i)%7 in [1,3] and i<4:
+				var normal := Basis(Vector3.BACK,-side*atan2(b.y-a.y,absf(b.x-a.x)))
+				var q2 := (a+b)*.5+Vector3.BACK*2.-Vector3.UP*.241
+				var pitch := normal*Basis(Vector3.RIGHT,.12*sin(i+2.28*j))
+				k.place("steel",q2,Vector3(a.distance_to(b),.134,3.928),SCRAP_TIN[(i+j)%4],pitch)
+				for rib in 4:
+					k.place("steel",q2+pitch*Vector3(0,.087,(rib-1.5)*.889),Vector3(a.distance_to(b),.063,.077),IRON,pitch)
 			if j<8 and i%2==0:
 				beam(a,a+Vector3.BACK*4.,.19,RUST)
 			if j<8 and (j+i)%3==0:

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="1024" viewBox="0 0 512 1024">
+ <defs>
+  <linearGradient id="jet" x2=".2" y2="1"><stop stop-color="#161814"/><stop offset=".5" stop-color="#333337"/><stop offset="1" stop-color="#141614"/></linearGradient>
+  <linearGradient id="thread" x2=".008" y2="0" spreadMethod="reflect"><stop stop-color="#020101" stop-opacity=".3"/><stop offset="1" stop-color="#dac9ac" stop-opacity=".1"/></linearGradient>
+  <linearGradient id="faded" x2=".16" y2="0" spreadMethod="reflect"><stop stop-color="#240f05" stop-opacity=".42"/><stop offset=".73" stop-color="#2b190f" stop-opacity=".03"/><stop offset="1" stop-color="#ffdfac" stop-opacity=".07"/></linearGradient>
+  <path id="cross" d="M-7 -91h14v62h-14zM-7 29h14v62h-14z" fill="#251e17"/>
+  <g id="wing">
+   <path d="M-95 -58L-219 -161L-202 -95L-107 -22Z M-116 -6L-196 -71L-182 -13L-111 34Z M-99 59L-172 9L-151 59L-84 94Z" fill="#f8e3ac" stroke="#302620" stroke-width="8" stroke-linejoin="round"/>
+   <path d="M-215 -158L-228 -199L-83 -79L-99 -58Z" fill="#d54d22"/>
+  </g>
+  <g id="piston" fill="#f9e8b5">
+   <path d="M-13 -192h26l-4 106h-18z"/>
+   <rect x="-37" y="-226" width="74" height="48" rx="6"/>
+   <path d="M-37 -218h74m-74 12h74" fill="none" stroke="#201b1a" stroke-width="6"/>
+  </g>
+  <path id="chip" fill="#171614" opacity=".7" d="M0 0l18 3-12 6-8-2z M45 7l2 10 17-3-7 8-18-3z M121 19l4 12-9-6z M135 31l27 2-11 3-13-1z M198 12l14-1-6 7-7-3z M236 12l13 4-11 16 2-11z M278 18l4 3-10 8 1-8zM321 25l67 2-40 5-7-3z"/>
+ </defs>
+ <rect width="512" height="1024" fill="url(#jet)"/>
+ <path d="M23 0V1024M489 0V1024" stroke="#cc471f" stroke-width="30"/>
+ <path d="M38 0V1024M474 0V1024" stroke="#eab85b" stroke-width="5"/>
+ <path d="M10 29H502M53 21V1024M459 21V1024" stroke="#b2a278" stroke-width="4" stroke-dasharray="8 5" fill="none"/>
+ <path d="M89 11l167 149L423 11M107 576l149 165 149-165M107 699l149 165 149-165" stroke="#bc421c" stroke-width="55" fill="none"/>
+ <path d="M113 643l143 163 143-163" stroke="#e3b653" stroke-width="11" fill="none"/>
+ <g transform="translate(256 363)">
+  <use xlink:href="#wing"/>
+  <use xlink:href="#wing" transform="scale(-1 1)"/>
+  <use xlink:href="#piston" transform="rotate(-31)"/>
+  <use xlink:href="#piston" transform="rotate(31)"/>
+  <circle r="123" fill="#231914" stroke="#bd3e1b" stroke-width="13"/>
+  <circle r="106" fill="#e6c28a" stroke="#fff0bf" stroke-width="7" stroke-dasharray="14 5"/>
+  <use xlink:href="#cross"/>
+  <use xlink:href="#cross" transform="rotate(45)"/>
+  <use xlink:href="#cross" transform="rotate(90)"/>
+  <use xlink:href="#cross" transform="rotate(135)"/>
+  <circle r="66" fill="#b93a16" stroke="#281b17" stroke-width="12"/>
+  <path d="M-43 -34h23L1 20 20-34h24L12 44h-24z" fill="#ffe3a3"/>
+  <path d="M-69 128L0 187 69 128 0 265z" fill="#e9bc69"/>
+ </g>
+ <use xlink:href="#chip" transform="translate(72 122) rotate(6)"/>
+ <use xlink:href="#chip" transform="translate(41 301) rotate(-8)"/>
+ <use xlink:href="#chip" transform="translate(444 462) rotate(193)"/>
+ <use xlink:href="#chip" transform="translate(24 536) rotate(4)"/>
+ <use xlink:href="#chip" transform="translate(87 712) rotate(-7)"/>
+ <rect width="512" height="1024" fill="url(#thread)"/>
+ <rect width="512" height="1024" fill="url(#faded)"/>
+</svg>

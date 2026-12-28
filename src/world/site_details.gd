@@ -13,7 +13,7 @@ const SIGNS := {
 	"poseidon":[-13,-15,"POSEIDON    /    IGNITION CONTROL"],
 	"eden":[17,-29,"25    /    WATER RECLAMATION"],
 	"gruene":[-43,-13,"GRUENE HALL    /    PILGRIM CAMP"],
-	"nukees":[35,-23,"ASPHALT COMANCHES    /    FUEL"],
+	"nukees":[41,30,"HILLSBORO    /    FUEL"],
 	"comanche_peak":[-28,-24,"COMANCHE PEAK    /    EXCLUSION ZONE"],
 	"carswell":[12,-2,"CARSWELL    /    IMPACT ZONE"],
 	"paluxy":[5,26,"PALUXY    /    NO SOLO CROSSING"],

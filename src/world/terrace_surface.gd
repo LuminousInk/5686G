@@ -4,6 +4,7 @@ extends RefCounted
 # morph coordinates. Only the height source, slope normals and fragment vary.
 const VERTEX := """
 #include "res://rendering/shaders/yard_fill.gdshaderinc"
+#include "res://world/population/cartway.gdshaderinc"
 uniform sampler2D yard_soil : source_color,filter_linear_mipmap,repeat_enable;
 uniform highp sampler2D beds : filter_linear, repeat_disable;
 uniform sampler2D city_grid : filter_linear_mipmap, repeat_disable;

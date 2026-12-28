@@ -70,16 +70,7 @@ func tree() -> void:
 
 
 func beaver() -> void:
-	for x in [-1.1,1.1]:
-		piece(Vector3(x,7,0),Vector3(.43,14,.43),OXIDE,"drum")
-	piece(Vector3(0,14,0),Vector3(8.,.72,8.),"edb723","drum",Basis(Vector3.RIGHT,PI*.5))
-	piece(Vector3(0,14,.62),Vector3(6.,5.3,1.4),"84412b","round")
-	for side in [-1,1]:
-		piece(Vector3(side*1.1,14.4,1.28),Vector3(.48,.74,.38),INK,"round")
-		piece(Vector3(side*.38,12.45,1.35),Vector3(.72,1.27,.34),CREAM)
-	piece(Vector3(0,13.47,1.42),Vector3(1.4,.82,.78),INK,"round")
-	piece(Vector3(0,16.4,1.),Vector3(5.,1.,1.8),"ab2424","round")
-	k.labels.append([Vector3(0,9.15,1.),.023,72,Color("ffce62"),"NUK-EE’S"])
+	preload("res://world/towns/mile_marker.gd").new().build(k,s)
 
 
 func robot(kind: String) -> void:

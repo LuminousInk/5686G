@@ -153,7 +153,8 @@ func sow(owner,key: Vector2i) -> void:
 				if not close and absf(soil)>.21 and rng.randf()<.19:
 					leaf = 9
 				var size := rng.randf_range(.14,.52)
-				add(owner,leaf,a,Vector3.ONE*size,Color(.73,.66,.54))
+				if not preload("res://world/population/wheel_roads.gd").swept(a+origin):
+					add(owner,leaf,a,Vector3.ONE*size,Color(.73,.66,.54))
 			else:
 				var w := .027+pow(rng.randf(),3.17)*(.188 if wash else .127)
 				var h := w*rng.randf_range(.31,.84)

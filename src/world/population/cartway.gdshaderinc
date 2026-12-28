@@ -1,0 +1,45 @@
+// Positions are in survey metres in both renderers. The first component
+// gives distance to the worn centre line, the second measures wheel travel
+// and the third is the spread of the aggregate at this section of the road.
+vec3 freight_path(vec2 point, vec2 a, vec2 b, float length_already, float radius, vec3 old){
+	vec2 line = b-a;
+	float t = clamp(dot(point-a,line)/dot(line,line),0.,1.);
+	float station = length_already+t*length(line);
+	float wander = .185*sin(station*.178)+.069*sin(station*.491);
+	vec2 side = vec2(-line.y,line.x)/length(line);
+	float d = length(point-a-t*line+side*wander);
+	return d < old.x ? vec3(d,station,radius) : old;
+}
+
+vec3 freight_access(vec2 point){
+	vec3 road = vec3(200.,0.,0.);
+	vec2 p = point-vec2(-713.,-3533.);
+	if(max(abs(p.x-93.),abs(p.y-29.))<104.){
+		// West checkpoint, pump lane and the transfer line at the north shops.
+		road = freight_path(p,vec2(4.,-10.81),vec2(24.1,-9.84),0.,4.76,road);
+		road = freight_path(p,vec2(24.1,-9.84),vec2(116.1,-9.91),20.13,4.31,road);
+		road = freight_path(p,vec2(26.9,-52.1),vec2(109.5,-51.36),4.,4.56,road);
+		road = freight_path(p,vec2(6.1,-25.3),vec2(33.31,-24.96),22.,3.74,road);
+		// Pits, south slope and the road to the recovery sling.
+		road = freight_path(p,vec2(150.18,7.3),vec2(150.47,44.1),0.,6.87,road);
+		road = freight_path(p,vec2(150.47,44.1),vec2(150.13,75.82),36.8,6.15,road);
+		road = freight_path(p,vec2(150.13,75.82),vec2(157.7,97.8),68.53,5.31,road);
+		road = freight_path(p,vec2(157.7,97.8),vec2(188.4,109.),91.78,4.38,road);
+		road = freight_path(p,vec2(107.7,73.14),vec2(134.13,67.05),11.,4.74,road);
+		road = freight_path(p,vec2(134.13,67.05),vec2(145.65,50.2),38.12,3.71,road);
+	}
+	p = point-vec2(-19.,-2299.);
+	if(max(abs(p.x-46.),abs(p.y-13.))<56.){
+		road = freight_path(p,vec2(5.16,36.11),vec2(19.56,-3.73),0.,4.68,road);
+		road = freight_path(p,vec2(19.56,-3.73),vec2(27.68,-10.65),42.36,4.47,road);
+		road = freight_path(p,vec2(27.68,-10.65),vec2(47.8,-10.41),53.03,4.07,road);
+		road = freight_path(p,vec2(47.8,-10.41),vec2(69.21,-.45),73.15,4.48,road);
+	}
+	p = point-vec2(-56.,-1943.);
+	if(max(abs(p.x+16.),abs(p.y-97.))<26.){
+		road = freight_path(p,vec2(-8.41,116.11),vec2(-15.34,103.71),0.,4.73,road);
+		road = freight_path(p,vec2(-15.34,103.71),vec2(-16.03,84.82),14.2,4.13,road);
+		road = freight_path(p,vec2(-16.03,84.82),vec2(-20.71,78.38),33.1,4.17,road);
+	}
+	return road;
+}

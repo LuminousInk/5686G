@@ -176,7 +176,8 @@ func groundcover(p: Vector3,side: Vector3,forward: Vector3) -> void:
 		var scale_xyz := Vector3(r,r*rng.randf_range(.38,1.),r)
 		var axis := Basis(Vector3.UP,rng.randf()*TAU).scaled_local(scale_xyz)
 		var tint := Color(.79,.71,.61) if j<6 else Color.WHITE*rng.randf_range(.61,1.05)
-		litter[id].add(Transform3D(axis,at),tint)
+		if not preload("res://world/population/wheel_roads.gd").swept(at-lane.terrain_profile.depot):
+			litter[id].add(Transform3D(axis,at),tint)
 
 
 func reserved(at: Vector3) -> bool:

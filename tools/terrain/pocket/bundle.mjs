@@ -33,9 +33,10 @@ for(const key of dests){
 }
 copyFileSync(resolve(here,'node_modules/three/LICENSE'),join(dir,'Three-LICENSE.txt'))
 const script=resolve(dir,'../quick.js')
+const roads=readFileSync(resolve(here,'../../../src/world/population/cartway.gdshaderinc'),'utf8')
 await build({
   entryPoints:[join(here,'entry.mjs')],bundle:true,format:'esm',target:'es2021',outfile:script,
-  minify:true,legalComments:'inline',define:{__RENDER_ASSETS__:JSON.stringify(files)}
+  minify:true,legalComments:'inline',define:{__FREIGHT_ROADS__:JSON.stringify(roads),__RENDER_ASSETS__:JSON.stringify(files)}
 })
 const total=Object.values(files).flatMap(x=>x.parts).reduce((sum,p)=>sum+p.bytes,0)
 console.log('Packed viewer with 3D assets',total+readFileSync(script).length,'bytes')

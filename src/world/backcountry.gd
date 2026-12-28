@@ -97,6 +97,8 @@ func grade(at: Vector3) -> float:
 
 
 func add(id: int, at: Vector3, dims: Vector3, color: Color, rotation: float, solid := false) -> void:
+	if preload("res://world/population/wheel_roads.gd").swept(at):
+		return
 	if not groups.has(id):
 		var batch := Batch.new()
 		batch.template = plants.mesh(id-20) if id>=20 else Stone.build(id%7,id>=7)

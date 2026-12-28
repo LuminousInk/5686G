@@ -35,7 +35,7 @@ func build(details) -> void:
 		"nukees":
 			rack(59.,-61.,-.24,"ROAD CREW   /   TRADE",[1,6,13,15])
 			Stock.park(root,47,spot(30.,-30.),-.95)
-			Stock.park(root,38,spot(25.,-16.),-.28)
+			Stock.park(root,38,spot(11.84,-25.72),.09)
 			Stock.park(root,46,spot(36.,-14.),.11)
 			var mill := at(57,137.,-65.,-.34,17.,558.)
 			Stock.solid(mill,Vector3(3.,2.38,3.))

@@ -44,6 +44,7 @@ func setup(profile) -> void:
 	strata = strata.replace("__SPLIT__",str(-1900.-relief.depot.z))
 	strata += Survey.streets(profile.urban)
 	strata += preload("res://world/rangers/range.gd").tracks()
+	strata += preload("res://world/population/wheel_roads.gd").STRIPS
 	shader.code = preload("res://world/terrace_surface.gd").assemble(Badlands.FUNCTIONS+Outwash.FUNCTIONS+Lanes.FUNCTIONS,strata)
 	material.shader_override = shader
 	material.shader_override_enabled = true
