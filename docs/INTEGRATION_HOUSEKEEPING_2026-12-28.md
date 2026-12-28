@@ -119,3 +119,10 @@ All cases ran in isolated temporary user data, no production data or actual mali
 
 - Actual barter confirmation bug: moving off a pending item or changing buy/sell pane could leave stale confirmation active. Candidate clears only on changed selection; same item two-press and numeric confirmation unchanged. Actual inventory/caps dictionaries, keyboard, actual drawn pointer row, away/back and close verified 9/16 baseline→16/16 candidate. Both changed scripts under 300 lines (291/163). No new economy, stock, or save rules.
 - Native full-render evidence still HOLD due absent supported display/Vulkan device. No stale hashes edited, no throwaway workflows, no owner/main change.
+
+## R008 cumulative gameplay reconciliation (02:07 Pacific)
+
+[Exact cumulative 18-file review patch](https://github.com/LuminousInk/5686G/blob/2a7bfe5c832a9168196dfad7d9dbf572a0f96255/docs/review/GAMEPLAY_RECONCILIATION_R008.patch) supersedes all earlier transports; do not stack. SHA-256 `df64e50ea04b32b7cb8bca118e3daaf77db6b5f59c26ad6a522b9d80c3fa79b4`, exact readback blob `827caa9ba1a2055b9b604ae7174be176fa7acccb`, strict native log SHA `a5812996b7b39ba40b6bb917ee6b95cbc6b362cb0350e9978f022e5695a1fdf6`. Actual schema, UV, import, existing native suite **174/0**, strict RPG refs/save passed; intermittent existing ObjectDB warning. Genuine generated helper UID retained.
+
+- Legacy save title menu: actual disposable representative old and temple checkpoint tests 14/17 baseline→17/17 candidate, title Continue/Load enabled when a supported legacy save is the preferred existing path, correct date and actual stock/pose restored. Existing priority current→temple→old, corrupt preferred fail-closed, custom slot no default fallback unchanged. No real user save touched; title-menu scope only. Cohesive helper extraction keeps persistence299/14-line helper and shell269 lines under300.
+- Graphical render gate remains HOLD, no stale hash/evidence edits or owner/main updates. Separate capture harness investigation not included in this patch.
