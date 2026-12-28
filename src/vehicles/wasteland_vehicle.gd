@@ -6,13 +6,17 @@ const HOME := Vector3(22.5,0,18.5)
 const HOME_YAW := -1.25
 const REPAIR := {"metal_scrap":2,"rubber":1}
 const EXIT_SPEED := 3.0
+signal towed
+signal restored
 var game
 var bay
 var driving := false
 var hp := 160
 var trunk := InventoryState.new()
 var mods: Dictionary
-var mounts := {"roof_mount":"","hood_mount":"","bumper_mount":"","chassis_armor":""}
+# A light machine gun is bolted on from the first day. The bay sells better.
+const STARTER := "yard_mg"
+var mounts := {"roof_mount":STARTER,"hood_mount":"","bumper_mount":"","chassis_armor":""}
 var sockets := {}
 var cooldown := {"roof_mount":0,"hood_mount":0}
 var impact_wait := 0
@@ -25,6 +29,9 @@ var guns: TruckGuns
 var ram: TruckRam
 var space: TruckSpace
 var siege: TruckSiege
+var boost: TruckBoost
+var lob: TruckLob
+var wreck: TruckWreck
 var sound := TruckSound.new()
 var trail := TruckTrail.new()
 
@@ -42,6 +49,9 @@ func _ready() -> void:
 	ram = TruckRam.new(self)
 	space = TruckSpace.new(self)
 	siege = TruckSiege.new(self)
+	boost = TruckBoost.new(self)
+	lob = TruckLob.new(self)
+	wreck = TruckWreck.new(self)
 	sound.setup(self)
 	trail.setup(self)
 	sockets.roof_mount = Visuals.pivot(body.pitch,"RoofMount")
@@ -98,6 +108,7 @@ func exit_vehicle() -> bool:
 func leave(at: Vector3) -> void:
 	driving = false
 	running = false
+	boost.reset()
 	drive(Vector2.ZERO)
 	view.stop()
 	game.player.position = at
@@ -152,9 +163,12 @@ func _physics_process(delta: float) -> void:
 		if parting==0:
 			remove_collision_exception_with(game.player)
 	running = driving and hp>0 and game.hp>0
+	boost.tick(delta)
 	super(delta)
 	ram.tick(delta)
 	siege.tick()
+	lob.tick(delta)
+	wreck.tick(delta)
 	body.advance()
 	guns.tick(delta)
 	if landing>1.6:
@@ -174,6 +188,8 @@ func _process(delta: float) -> void:
 	body.tick(delta)
 	sound.tick(delta)
 	trail.tick()
+	boost.draw()
+	wreck.draw()
 	if driving:
 		view.tick(delta)
 
@@ -189,10 +205,25 @@ func impact(severity: float, way: Vector3, _struck: Node) -> void:
 		cost *= .4 if mounts.bumper_mount else .85
 	elif from<.6:
 		cost *= 1.2
+	if boost.on:
+		cost *= .5
 	if mounts.chassis_armor:
 		cost *= .7
 	hp = maxi(0,hp-maxi(1,roundi(cost)))
 	impact_wait = 18
+
+
+# A blow from an enemy vehicle. A boosting truck shrugs most of it off.
+func rammed(severity: float, amount: float) -> void:
+	bumped(severity)
+	var share := (.4 if boost.on else 1.0)*(.7 if mounts.chassis_armor else 1.0)
+	hp = maxi(0,hp-roundi(amount*share))
+
+
+# Scrap torn off a wreck patches the hull on the move.
+func patch(amount: int) -> void:
+	if hp>0:
+		hp = mini(max_hull(),hp+amount)
 
 
 # A wreck stops nothing: the blow goes through to the driver.
@@ -222,7 +253,7 @@ func install_vehicle_mod(slot: String, id: String) -> bool:
 	if id and (not mods.has(id) or mods[id].slot!=slot or not game.bag.exchange(InventoryState.payment(mods[id].cost))):
 		return false
 	var before := max_hull()
-	mounts[slot] = id
+	mounts[slot] = id if id or slot!="roof_mount" else STARTER
 	hp = clampi(hp+maxi(0,max_hull()-before),0,max_hull())
 	bay.refresh()
 	return true

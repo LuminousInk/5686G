@@ -37,8 +37,8 @@ func refresh() -> void:
 		if slot=="roof_mount":
 			# The authored gun belongs to the machine guns. Rockets bring their own box.
 			for part in car.body.gun_parts:
-				part.visible = id in ["heavy_mg","auto_turret"]
-			if id in ["heavy_mg","auto_turret"] and car.body.gun_parts:
+				part.visible = id in ["yard_mg","heavy_mg","auto_turret"]
+			if id in ["yard_mg","heavy_mg","auto_turret"] and car.body.gun_parts:
 				continue
 		if not id:
 			continue
@@ -134,10 +134,19 @@ func restore(data) -> void:
 		for key in car.mounts:
 			data.mounts[key] = ""
 	car.mounts = data.mounts.duplicate()
+	# Trucks saved before the starter gun existed get theirs now.
+	if not car.mounts.roof_mount:
+		car.mounts.roof_mount = car.STARTER
 	car.hp = int(data.hp)
 	car.trunk = SaveManager.inventory(data.trunk,game.bag.catalog)
 	car.cooldown = {"roof_mount":0,"hood_mount":0}
 	car.impact_wait = 0
+	car.guns.reset()
+	car.lob.clear()
+	car.boost.reset()
+	car.boost.meter = 1.0
+	car.wreck.reset()
+	car.restored.emit()
 	car.linear_velocity = Vector3.ZERO
 	car.angular_velocity = Vector3.ZERO
 	var p = data.pose

@@ -74,8 +74,9 @@ func update_info(game) -> void:
 	if news.is_empty() and clear and game.front and not game.armory.aiming:
 		news = game.front.hint()
 	put("notice",news,Vector2(edge,(24 if compact else 40)*unit),minf(420*unit,size.x-edge*2),points)
-	var target = game.aim(40) if clear and not driving and not building else null
-	var alert := status(game) if clear else ""
+	var target = null if not clear or building else game.car.guns.mark if driving else game.aim(40)
+	art.drive = [game.car.boost.meter,game.car.boost.on,maxf(game.car.guns.heat.roof_mount,game.car.guns.heat.hood_mount),game.car.guns.jammed.roof_mount,1-game.car.lob.wait/TruckLob.EVERY] if driving else []
+	var alert := status(game) if clear and not (target and game.targets.has(target)) else ""
 	art.foe = -1.0
 	if alert.is_empty() and target and game.targets.has(target):
 		var record: Dictionary = game.enemies[target.get_meta("enemy")]
@@ -115,10 +116,9 @@ func update_info(game) -> void:
 func drive_hint(game) -> String:
 	if game.car.hp==0:
 		return "Hull wrecked   ·   E) Get out and repair"
-	var shells: String = "Ammo %d" % game.bag.count("ammo") if game.car.guns.armed() else ""
 	if Front.touch or absf(game.car.pace())>2:
-		return shells
-	return "W A S D) Drive    Space) Handbrake    C) Camera    F) Lamps    E) Exit"+("    "+shells if shells else "")
+		return ""
+	return "Shift) Boost    Left click) Guns    Right click) Bomb    Space) Handbrake    C) Camera    F) Lamps    E) Exit"
 
 
 # Hostiles close enough to hear show as red marks on the compass.

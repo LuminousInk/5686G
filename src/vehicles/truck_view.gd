@@ -19,6 +19,7 @@ var lag := Vector3.ZERO
 var swift := 0.0
 var shake := 0.0
 var clock := 0.0
+var surge := 0.0
 var ball := SphereShape3D.new()
 var query := PhysicsShapeQueryParameters3D.new()
 
@@ -45,6 +46,7 @@ func start() -> void:
 	swift = absf(car.pace())
 	slope = 0
 	shake = 0
+	surge = 0
 	tick(0)
 	shot.priority = 30
 
@@ -93,17 +95,18 @@ func tick(delta: float) -> void:
 	swift = lerpf(swift,absf(speed),1-exp(-delta*5))
 	var turn := Basis(Vector3.UP,heading+gaze.x+PI)*Basis(Vector3.RIGHT,TILT+gaze.y+slope*.6)
 	var pivot := frame.origin+Vector3.UP*2.95-lag
-	var want := 6.7+clampf(swift,0,30)*.045
+	surge = move_toward(surge,float(car.boost.on),delta*(4.5 if car.boost.on else 1.8))
+	var want := 6.7+clampf(swift,0,30)*.045+surge*.9
 	var near := lerpf(reach,want,1-exp(-delta*2.2))
 	reach = minf(clear(pivot,turn.z,near),near)
 	var chase := Transform3D(turn,pivot+turn.z*reach)
 	var seat := Transform3D(frame.basis*Basis(Vector3.UP,PI+gaze.x)*Basis(Vector3.RIGHT,-.05+gaze.y),frame*HOOD)
 	var blend := smoothstep(0,1,mix)
 	var pose := chase.interpolate_with(seat,blend) if blend>0 and blend<1 else seat if blend>=1 else chase
-	var rough: float = shake*shake*.035+clampf(swift/30,0,1)*.0016*(1+2*car.roughness())
+	var rough: float = shake*shake*.035+surge*.0022+clampf(swift/30,0,1)*.0016*(1+2*car.roughness())
 	pose.basis = pose.basis*Basis.from_euler(Vector3(sin(clock*41)*rough,sin(clock*33+1)*rough*.7,sin(clock*27+2)*rough*.6))
 	shot.global_transform = pose.orthonormalized()
-	shot.fov = lerpf(70,84,pow(clampf(swift/29,0,1),1.4))+blend*4
+	shot.fov = lerpf(70,84,pow(clampf(swift/29,0,1),1.4))+blend*4+smoothstep(0,1,surge)*12
 
 
 # Pull in front of walls before they cut the view.

@@ -11,7 +11,7 @@ func _init(session) -> void:
 
 func focus() -> String:
 	if game.car.driving:
-		return "Exit    C) Camera    Ammo %d" % game.bag.count("ammo")
+		return "Exit    C) Camera"
 	var body = game.aim(3.5)
 	if body and body.has_meta("person"):
 		return "Talk to "+game.people.person_name(body.get_meta("person"))
@@ -20,7 +20,7 @@ func focus() -> String:
 	if body and body.has_meta("pickup"):
 		return "Collect "+game.pad.items[body.get_meta("pickup")].name
 	if body==game.car:
-		return "Drive    T) Trunk"
+		return "Call for a tow    T) Repair" if game.car.wreck.offer() and game.car.hp==0 else "Drive    T) Trunk"
 	if body==game.car.bay.terminal:
 		return "Vehicle Bay"
 	if body and body.has_meta("plot"):
@@ -36,7 +36,7 @@ func focus() -> String:
 		return "Loot supply locker"
 	if game.player.position.distance_to(game.get_parent().get_node("Breach").position)<2.5 and not game.front:
 		return "Preview I-20 exit"
-	return ""
+	return "Call for a tow" if game.car.wreck.offer() else ""
 
 
 func use() -> bool:
@@ -60,6 +60,8 @@ func use() -> bool:
 		return talk(body)
 	if body and body.has_meta("fixture"):
 		return game.fixtures.use(body.get_meta("fixture"))
+	if doing.begins_with("Call for a tow"):
+		return game.car.wreck.call_tow()
 	if body==game.car:
 		return game.car.enter_vehicle()
 	if body==game.car.bay.terminal:

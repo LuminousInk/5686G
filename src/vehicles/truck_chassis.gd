@@ -6,7 +6,7 @@ extends RigidBody3D
 signal crashed(severity: float, way: Vector3, body: Node)
 signal stranded
 
-const FLIP_WAIT := 1.1
+const FLIP_WAIT := .7
 const FLIP_TIME := 3.2
 var spec: Dictionary
 var wheels: Array[TruckWheel] = []
@@ -43,7 +43,7 @@ func build(config: Dictionary) -> void:
 	max_contacts_reported = 6
 	freeze_mode = FREEZE_MODE_STATIC
 	physics_material_override = PhysicsMaterial.new()
-	physics_material_override.friction = .28
+	physics_material_override.friction = .16
 	body_entered.connect(func(body): touching = body)
 	for box in spec.body.boxes:
 		var shape := CollisionShape3D.new()
@@ -118,6 +118,11 @@ func feel(delta: float) -> void:
 		var hard := flat.length()
 		if hard>1.1:
 			crashed.emit(hard,flat/hard,touching)
+			# A glancing blow turns the truck. It must not also take its speed.
+			var course := (last_velocity*Vector3(1,0,1)).normalized()
+			var lost := -flat.dot(course)
+			if lost>0 and lost<hard*.75:
+				linear_velocity += course*lost*.6
 		# Clipping a kerb or a beam must not throw two tonnes into the air.
 		var rise := jolt.dot(Vector3.UP)
 		if linear_velocity.y>1.2 and rise>1:
@@ -247,6 +252,9 @@ func steady(up: Vector3) -> void:
 	elif ground==0:
 		# Fall flat instead of nose first.
 		apply_torque(up.cross(Vector3.UP)*mass*2.2-(turn-up*turn.dot(up))*mass*1.1)
+		if running:
+			# A nudge of the nose in the air, enough to straighten a landing.
+			apply_torque((global_basis.x*axis.y*.8+up*axis.x*1.6)*mass)
 
 
 # On its side or roof and going nowhere: lift, roll the wheels under and set it down.

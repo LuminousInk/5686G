@@ -24,6 +24,8 @@ var foe_top := 0.0
 static var shade: GradientTexture2D
 var unit := 1.0
 var threats := []
+# Boost left, boosting, gun heat, gun locked and how ready the bomb is. Empty on foot.
+var drive := []
 
 
 static func font() -> Font:
@@ -119,6 +121,8 @@ func _draw() -> void:
 	draw_compass()
 	if right.size.x>0:
 		bracket(right,energy,true)
+		if drive:
+			draw_drive()
 	if foe>=0:
 		var wide := 236*unit
 		var from := Vector2(roundf(size.x*.5)-wide*.5,foe_top+34*unit)
@@ -132,6 +136,24 @@ func _draw() -> void:
 			wedge([Vector2(tip,from.y-1*unit),Vector2(tip,from.y-7*unit),Vector2(tip+way*7*unit,from.y-1*unit)],ALARM)
 	if sight:
 		draw_sight()
+
+
+# Two thin gauges under the hull: boost, then heat. A square lights when a bomb is ready.
+func draw_drive() -> void:
+	var wide := right.size.x*.86
+	var from := Vector2(right.end.x-5*unit-wide,right.position.y+74*unit)
+	for row in [[drive[0],INK,1.0 if drive[1] or drive[0]>=TruckBoost.START else .4,"BOOST"],[drive[2],ALARM if drive[3] or drive[2]>.8 else INK,1.0,"HEAT"]]:
+		var bar := Rect2(from+Vector2(46*unit,0),Vector2(wide-46*unit,5*unit))
+		draw_rect(bar.grow(unit),Color(SHADOW,.5))
+		draw_rect(bar,Color(INK,.2))
+		draw_rect(Rect2(bar.position,Vector2(bar.size.x*clampf(row[0],0,1),bar.size.y)),Color(row[1],row[2]))
+		write(self,from+Vector2(0,6*unit),row[3],roundi(12*unit),.85)
+		from.y += 12*unit
+	var pip := Rect2(right.end.x-5*unit-wide,right.position.y+50*unit,11*unit,11*unit)
+	draw_rect(pip.grow(unit),Color(SHADOW,.5))
+	draw_rect(pip,Color(INK,.2))
+	draw_rect(Rect2(pip.position+Vector2(0,pip.size.y*(1-clampf(drive[4],0,1))),Vector2(pip.size.x,pip.size.y*clampf(drive[4],0,1))),Color(INK,1.0 if drive[4]>=1 else .55))
+	write(self,pip.position+Vector2(17*unit,10*unit),"BOMB",roundi(12*unit),1.0 if drive[4]>=1 else .55)
 
 
 func draw_compass() -> void:

@@ -187,16 +187,7 @@ func _physics_process(_delta: float) -> void:
 	if thumbs and not game.car.driving:
 		axis = (axis+thumbs.axis).limit_length()
 	if game.car.driving:
-		var pedals := Vector2(-axis.x,-axis.y)
-		var hand := Input.is_physical_key_pressed(KEY_SPACE)
-		if thumbs:
-			pedals += thumbs.pedals()
-			hand = hand or thumbs.held.values().has("hand")
-		game.car.drive(pedals,hand)
-		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or (thumbs and thumbs.fire):
-			game.car.fire_vehicle_weapon("roof_mount")
-		if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or (thumbs and thumbs.fire):
-			game.car.fire_vehicle_weapon("hood_mount")
+		DriveInput.poll(game,thumbs,axis)
 	else:
 		player.move(axis,Input.is_key_pressed(KEY_SHIFT) or (thumbs and thumbs.sprint))
 
