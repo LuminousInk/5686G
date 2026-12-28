@@ -76,6 +76,7 @@ func _input(event: InputEvent) -> void:
 			KEY_C: action = "camera"
 			KEY_R: action = "reset"
 			KEY_P: action = "pause"
+			KEY_M: action = "sound"
 			KEY_HOME: action = "jump:sunset"
 			KEY_PAGEUP,KEY_PAGEDOWN:
 				var keys := atlas.keys()
@@ -128,7 +129,9 @@ func navigate() -> void:
 		tilt = Vector2.ZERO
 		action = ""
 		return
-	if action.begins_with("sky:"):
+	if action=="sound":
+		AudioServer.set_bus_mute(0,not AudioServer.is_bus_mute(0))
+	elif action.begins_with("sky:"):
 		weather = action.trim_prefix("sky:")
 	elif action.begins_with("jump:"):
 		var id := action.trim_prefix("jump:")

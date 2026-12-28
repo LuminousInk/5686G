@@ -19,7 +19,7 @@ platform="Web"
 runnable=true
 export_filter="all_resources"
 include_filter="*.json,*.bin,*.txt,*.dialogue"
-exclude_filter="*.psd,*.blend,addons/proton_scatter/presets/*"
+exclude_filter="*.psd,*.blend,addons/proton_scatter/presets/*,addons/phantom_camera/examples/*"
 export_path=""
 script_export_mode=2
 
@@ -97,7 +97,7 @@ def display(root):
 def materials(root):
     for path in root.rglob('*.import'):
         name = path.relative_to(root).as_posix()
-        if name.startswith(('.godot/', 'addons/')) or name.endswith('.glb.import'):
+        if name.startswith('.godot/') or name.endswith('.glb.import'):
             continue
         text = path.read_text()
         if 'importer="texture"' not in text:
@@ -106,9 +106,20 @@ def materials(root):
                             'world/corridor_relief.png.', 'world/catchment.png.')):
             continue
         limit = 512
+        # Android WebGL generally lacks desktop S3TC compression. Some
+        # add-ons include sample textures with a desktop-only import mode.
+        if name.startswith('addons/'):
+            if 'compress/mode=2' not in text:
+                continue
+            limit = 256
+            text = text.replace('compress/mode=2', 'compress/mode=1')
         if name.startswith('texas_ruins/') and not any(x in name for x in ('capitol', '/city/', 'large-buildings')):
             limit = 256
         if name.startswith('lone_kit/') and int(name.split('/')[1]) not in (44, 46, 80):
+            limit = 256
+        # On phones the renderer still draws the same landscape and buildings.
+        # Preserve height and lane fields. Lower the cost of static lightmaps.
+        if name.startswith('rendering/baked/'):
             limit = 256
         if name.startswith('rendering/') and 'target' in name:
             limit = 128
@@ -118,8 +129,11 @@ def materials(root):
             text = re.sub(r'compress/mode=\d+', 'compress/mode=1', text)
             text = re.sub(r'compress/lossy_quality=[\d.]+', f'compress/lossy_quality={quality}', text)
         if name.startswith('world/materials/'):
-            text = re.sub(r'compress/mode=\d+', 'compress/mode=0', text)
-        path.write_text(text)
+            mode = 1 if name.endswith('_normal.webp.import') else 0
+            text = re.sub(r'compress/mode=\d+', f'compress/mode={mode}', text)
+            text = re.sub(r'compress/lossy_quality=[\d.]+', 'compress/lossy_quality=0.95', text)
+        if text != path.read_text():
+            path.write_text(text)
 
 
 def scenery(args, root):

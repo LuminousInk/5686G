@@ -66,7 +66,7 @@ to a packaged desktop executable. This starts at Sunset Service without
 loading the campaign. WASD or the arrow keys drive. Drag to look around.
 Space brakes, C changes cameras, F toggles flight and R recovers on a
 road. In flight E rises, Q descends, Shift speeds up and Space slows down.
-P parks the vehicle. Home returns to the start. Page Up and Page Down cycle
+P parks the vehicle. M toggles sound. Home returns to the start. Page Up and Page Down cycle
 through locations. The browser also has a location picker, touch controls,
 resolution and weather settings.
 
@@ -93,3 +93,11 @@ with `--main-pack lone.pck -- --range-debug`. The browser profile uses
 WebGL 2, the main scene directly, the desktop terrain data, a smaller
 selection of vehicles and props, reduced texture sizes and distance fog.
 The production desktop export retains Forward+ and the full local pack.
+
+
+The private launcher calls `game.init('lone')`, hands the exact unpacked
+ArrayBuffer to `game.copyToFS('lone.pck', buffer)` once, releases its reference
+and calls `game.start()`. Passing the typed array to `preloadFile` in this
+engine version tries to look up a filename made from every byte of the game.
+Only the matching single-thread template may take ownership of that buffer.
+Other templates use the engine's normal file copy.

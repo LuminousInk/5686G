@@ -33,6 +33,23 @@ def bundle(path, target):
     return dict(name=path.name, size=size, parts=pieces)
 
 
+def engine_script(source, target):
+    """Let single-threaded MEMFS adopt the final read-only world buffer.
+
+    Ownership is safe only for lone.pck, which the launcher releases after
+    copyToFS. Other files retain normal Godot copy semantics. An unfamiliar
+    template falls back to an ordinary copy.
+    """
+    text = source.read_text()
+    write = 'FS.writeFile(path,new Uint8Array(buffer))'
+    own = 'FS.writeFile(path,new Uint8Array(buffer),{canOwn:path==="lone.pck"})'
+    if text.count(write) == 1 and 'if(canOwn)' in text and 'opts.canOwn' in text:
+        text = text.replace(write, own)
+    else:
+        print('Using the original template file copy')
+    target.write_text(text)
+
+
 def build(source, output):
     html = (source/'lone.html').read_text()
     config = json.loads(re.search(r'^const GODOT_CONFIG = (\{.*\});', html, re.M)[1])
@@ -40,7 +57,8 @@ def build(source, output):
         raise ValueError('Expected a Lone Star Web export with Terrain3D and LimboAI')
     target = output/'chunks'
     target.mkdir(parents=True, exist_ok=True)
-    scripts = ['lone.js', 'lone.audio.position.worklet.js', 'lone.audio.worklet.js']
+    engine_script(source/'lone.js', output/'lone.js')
+    scripts = ['lone.audio.position.worklet.js', 'lone.audio.worklet.js']
     for f in scripts:
         shutil.copy2(source/f,output/f)
     libs = config['gdextensionLibs']

@@ -8,6 +8,17 @@ and both shared libraries together. No editor, network or account required.
     Windows x64     LoneStar.exe
     Linux x64       ./LoneStar.x86_64   (chmod +x LoneStar.x86_64 if needed)
 
+FREE ROAM
+    For an isolated driving and flight session, run the included Free Roam
+    launcher. You can also append -- --range-debug to the executable command.
+    This mode never loads or writes a campaign save.
+
+    WASD or arrows drive. Drag to look around. C switches between hood and
+    chase cameras. F switches between driving and flying. R resets on a road.
+    In flight use E to rise, Q to descend and Shift to accelerate. Space
+    brakes or slows flight. P parks, M toggles sound and Home returns to
+    Sunset Service. Page Up and Page Down cycle through destinations.
+
 Use a Vulkan-capable graphics card with a current driver. Allow a moment on
 the first visit while the renderer prepares shaders. F11 toggles fullscreen.
 F4 toggles sound. The Windows executable is unsigned.
