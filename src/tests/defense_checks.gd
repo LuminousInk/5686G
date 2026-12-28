@@ -57,10 +57,15 @@ static func run(game, check: Callable) -> void:
 		var start: Vector3 = points[0]
 		var end: Vector3 = points[-1]
 		var clear := true
+		# This gate checks built/static route clearance, not passing townspeople.
+		var skip: Array = wave.attackers.map(func(e): return e.get_rid())
+		for person in game.people.here.values():
+			if is_instance_valid(person) and person is Person:
+				skip.append(person.get_rid())
 		for leg in points.size()-1:
 			for side in [-.52,0,.52]:
 				var offset: Vector3 = Vector3.UP + points[leg].direction_to(points[leg+1]).cross(Vector3.UP)*side
-				var result: Dictionary = game.ray(points[leg]+offset,points[leg+1]+offset,wave.attackers.map(func(e): return e.get_rid()))
+				var result: Dictionary = game.ray(points[leg]+offset,points[leg+1]+offset,skip)
 				if not result.is_empty():
 					clear = false
 		check.call(clear and wave.routes[i][0].distance_to(start)<.001 and wave.routes[i][-1].distance_to(end)<.001,lane.name+" unobstructed to apron")

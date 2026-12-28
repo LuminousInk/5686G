@@ -38,6 +38,14 @@ static func blocked_at(game,wave,eye:Vector3,target:Vector3,blockers:Dictionary)
 		var hit:Dictionary=game.ray(eye,target+Vector3.UP*tall,wave.squad.rids+[game.player.get_rid()])
 		if hit.is_empty() or not hit.collider is StaticBody3D:
 			return false
+		# Paper notes are StaticBody3D only because their interaction target
+		# is deliberately enlarged around the sheet. That is not architectural
+		# cover. Reject the candidate, not the ray or the actual game collider.
+		var fixture_id:String=hit.collider.get_meta("fixture","")
+		if not fixture_id.is_empty() and game.fixtures.here.get(fixture_id)==hit.collider:
+			var fixture:Dictionary=game.fixtures.row_of(fixture_id)
+			if not fixture.is_empty() and not fixture.has("model"):
+				return false
 		blockers[str(hit.collider.get_path())]=true
 	return true
 
@@ -121,7 +129,12 @@ static func search(game,tree:SceneTree,check:Callable,raid:Callable,stop:Callabl
 	var honest:=true
 	for i in 90:
 		await tree.physics_frame
-		honest=honest and wave.squad.known.is_equal_approx(known)
+		var unchanged:bool=wave.squad.known.is_equal_approx(known)
+		if honest and not unchanged:
+			search_trace(game,wave,"knowledge changed",i,known,target)
+		honest=honest and unchanged
+	if wave.squad.fresh<90:
+		search_trace(game,wave,"fresh did not decay",90,known,target)
 	honest=honest and wave.squad.fresh>=90
 	var looked:=false
 	var again:=false
@@ -130,6 +143,24 @@ static func search(game,tree:SceneTree,check:Callable,raid:Callable,stop:Callabl
 		looked=looked or wave.attackers.any(func(e): return e.get_node("Brain").ploy.hunting)
 		again=looked and wave.squad.fresh==0
 		if again: break
+	if not looked or not again:
+		search_trace(game,wave,"search incomplete",3000,known,target)
+		print("AI_SEARCH_ACTUAL_RESULT ",JSON.stringify({"looked":looked,"again":again,"honest":honest}))
 	check.call(seen and honest,"out of sight, they only know where the player was")
 	check.call(looked and again,"they search and find the player again")
 	await stop.call()
+
+# Read-only failure receipt of real combat sight, independent of cover selection.
+static func search_trace(game,wave,reason:String,tick:int,known:Vector3,target:Vector3)->void:
+	var rows:Array=[]
+	for enemy in wave.attackers:
+		if not is_instance_valid(enemy):continue
+		var brain=enemy.get_node("Brain")
+		var eye:Vector3=brain.eyes.eye()
+		var rays:Array=[]
+		for tall in [1.,1.6]:
+			var hit:Dictionary=game.ray(eye,game.player.position+Vector3.UP*tall,wave.squad.rids)
+			var c=hit.get("collider")
+			rays.append({"height":tall,"collider":str(c.get_path()) if c is Node else str(c),"hit":str(hit.get("position",Vector3.INF))})
+		rows.append({"position":str(enemy.position),"eye":str(eye),"sees":brain.eyes.sees,"since":brain.eyes.since,"unseen":brain.eyes.unseen,"hunting":brain.ploy.hunting,"post":str(brain.ploy.post),"goal":str(brain.legs.goal),"path_next":enemy.get_meta("next",-1),"rays":rays})
+	print("AI_SEARCH_ACTUAL_FAILURE ",JSON.stringify({"reason":reason,"tick":tick,"old_known":str(known),"known":str(wave.squad.known),"fresh":wave.squad.fresh,"chosen":str(target),"player":str(game.player.position),"actors":rows}))

@@ -13,6 +13,8 @@ jobs:
     timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -27,6 +29,17 @@ jobs:
           unzip -p Godot_v4.6-stable_linux.x86_64.zip > godot
           chmod +x godot
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Verify exact static plot batching on real Vulkan
+        run: |
+          set -o pipefail
+          git show HEAD^:src/gameplay/plot_ground.gd | sed 's/class_name PlotGround/class_name PlotGroundBaseline/' > src/tests/plot_ground_baseline.gd
+          trap 'rm -f src/tests/plot_ground_baseline.gd src/tests/plot_ground_baseline.gd.uid' EXIT
+          godot --headless --path src --import > reconciliation-plot-import.log 2>&1
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' reconciliation-plot-import.log; then exit 1; fi
+          export VK_DRIVER_FILES="$(ls /usr/share/vulkan/icd.d/lvp*.json | head -1)"
+          LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a godot --path src --rendering-method forward_plus --rendering-driver vulkan --resolution 640x360 --audio-driver Dummy --script "$PWD/tools/plot_batch_witness.gd" -- "$PWD/content/buildings/plots.json" 2>&1 | tee reconciliation-plot-batch.log
+          grep -Fq 'GROUND_BATCH_RESULT' reconciliation-plot-batch.log
+          if grep -E 'GROUND_BATCH_HOLD|SCRIPT ERROR|ERROR:|Parse Error' reconciliation-plot-batch.log; then exit 1; fi
       - name: Exact tracked-only source render
         run: |
           set -o pipefail
