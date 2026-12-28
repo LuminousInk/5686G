@@ -60,7 +60,8 @@ func north(story: Story) -> void:
 	story.mark("camp_up")
 	if not story.has("road_clear") and not live.has("road") and near(Vector3(-40,0,-500),130):
 		game.director.speak("Jo","road_near")
-		live["road"] = RoadFight.begin(game,[{"kind":"buggy","at":Vector3(-39,0,-640)},{"kind":"rammer","at":Vector3(-34,0,-660)}],Vector3(-38,0,-600))
+		live["road"] = RoadFight.begin(game,[{"kind":"gunner","at":Vector3(-3,0,-30)},{"kind":"rammer","at":Vector3(3,0,-48)},{"kind":"marauder","at":Vector3(9,0,-20)}],Vector3(-38,0,-610))
+		live["road"].lost.connect(func(): live.erase("road"))
 		live["road"].cleared.connect(func():
 			live.erase("road")
 			story.mark("road_clear"))

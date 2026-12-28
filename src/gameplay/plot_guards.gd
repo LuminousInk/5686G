@@ -3,7 +3,7 @@ extends Node3D
 
 # Garrison figures and plot turrets. They hold a post, never leave it, and hostiles do not target them.
 # Borrowed figures until each faction has its own in res://archive/plots/guards.
-const LOOKS := {"brotherhood":"heavy.glb"}
+const LOOKS := {"brotherhood":"people/soldier_a.glb","rangers":"people/soldier_b.glb","rose":"people/soldier_c.glb","ledger":"people/town_f.glb"}
 const ROBOT := "res://archive/robots/Enemy_QuadShell.gltf"
 # Ticks from raising the rifle to the shot in the borrowed clip.
 const AIM := 24
@@ -63,7 +63,7 @@ func figure(faction: String, guard: Dictionary, at: Vector3, colours: Dictionary
 				# Narrow enough to share the walk with the player.
 				model.scale = Vector3.ONE*.72
 		if not model:
-			model = Visuals.mount(body,{"mesh_path":"res://archive/characters/"+LOOKS.get(faction,"raider.gltf")})
+			model = Visuals.mount(body,{"mesh_path":"res://archive/"+LOOKS.get(faction,"characters/raider.gltf")})
 	if not model:
 		PlotBuild.part(body,[1,"cyl",0,0,0,.5,1.75 if not turret else 1.0,.5,0,"main"],colours)
 	var tag := Label3D.new()

@@ -23,6 +23,8 @@ var quiet := 0.0
 var greeted := false
 var life: AnimationPlayer
 var stuck := 0.0
+var reload := 0.0
+var flash: Node3D
 
 
 func setup(session, row: Dictionary, look: Dictionary) -> void:
@@ -157,6 +159,8 @@ func _physics_process(delta: float) -> void:
 	if walking:
 		walk(delta,away)
 		return
+	if hiding:
+		stand(delta)
 	if hiding or spec.get("stay",false):
 		return
 	if away<5 and not greeted and quiet<=0:
@@ -200,3 +204,37 @@ func walk(delta: float, away: float) -> void:
 	figure.rotation.y = lerp_angle(figure.rotation.y,atan2(way.x,way.z),1-exp(-delta*7))
 	if Engine.get_physics_frames()%6==get_index()%6:
 		ground()
+
+
+# The ones with rifles pick a target they can see, take their time, and do not always hit.
+func stand(delta: float) -> void:
+	if spec.raid.get("clip","")!="aim":
+		return
+	reload -= delta
+	if flash and reload<float(get_meta("beat",1.6))-.07:
+		flash.hide()
+	if reload>0:
+		return
+	reload = randf_range(1.3,2.1)
+	set_meta("beat",reload)
+	var eye := global_position+Vector3.UP*1.5
+	var best := 34.0
+	var goal: Node3D
+	for enemy in game.yard.defense.attackers:
+		if not is_instance_valid(enemy) or not game.targets.has(enemy) or not enemy.visible:
+			continue
+		var chest := Creatures.middle(enemy)
+		var away := eye.distance_to(chest)
+		if away<best and game.ray(eye,chest,[get_rid(),game.player.get_rid()]).get("collider")==enemy:
+			best = away
+			goal = enemy
+	if not goal:
+		return
+	figure.rotation.y = atan2(goal.global_position.x-eye.x,goal.global_position.z-eye.z)
+	if not flash:
+		flash = Rig.barrel_flash()
+		figure.add_child(flash)
+	flash.show()
+	game.audio.spatial("combat.enemy_shot",eye)
+	if randf()<.65:
+		game.hurt(goal,7)

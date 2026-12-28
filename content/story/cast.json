@@ -959,6 +959,310 @@
     "envoy",
     "yard"
    ]
+  },
+  {
+   "id": "rider1",
+   "name": "Ranch rider",
+   "look": "town_b",
+   "spots": [
+    {
+     "at": [
+      -9.5,
+      17
+     ],
+     "face": 0,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     -9.5,
+     17
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "wall",
+    "rider"
+   ],
+   "if": [
+    "ranch_report_resolved",
+    "report_ranch_first"
+   ],
+   "unless": [
+    "act1_complete"
+   ]
+  },
+  {
+   "id": "rider2",
+   "name": "Ranch rider",
+   "look": "town_e",
+   "spots": [
+    {
+     "at": [
+      -11.5,
+      18.5
+     ],
+     "face": 0,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     -11.5,
+     18.5
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "wall",
+    "rider"
+   ],
+   "if": [
+    "ranch_report_resolved",
+    "report_ranch_first"
+   ],
+   "unless": [
+    "act1_complete"
+   ]
+  },
+  {
+   "id": "rider3",
+   "name": "Ranch rider",
+   "look": "town_f",
+   "spots": [
+    {
+     "at": [
+      -13,
+      1
+     ],
+     "face": 0,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     -13,
+     1
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "wall",
+    "rider"
+   ],
+   "if": [
+    "ranch_report_resolved",
+    "report_ranch_first"
+   ],
+   "unless": [
+    "act1_complete"
+   ]
+  },
+  {
+   "id": "rider4",
+   "name": "Ranch rider",
+   "look": "town_b",
+   "spots": [
+    {
+     "at": [
+      -10.5,
+      16
+     ],
+     "face": 0,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     -10.5,
+     16
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "wall",
+    "rider"
+   ],
+   "if": [
+    "ranch_report_resolved",
+    "report_joint_copy"
+   ],
+   "unless": [
+    "act1_complete"
+   ]
+  },
+  {
+   "id": "hand1",
+   "name": "Yard hand",
+   "look": "soldier_a",
+   "spots": [
+    {
+     "at": [
+      9,
+      17.5
+     ],
+     "face": 0,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     9,
+     17.5
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "wall",
+    "hand"
+   ],
+   "if": [
+    "ranch_report_resolved",
+    "report_roundhouse_first"
+   ],
+   "unless": [
+    "act1_complete"
+   ]
+  },
+  {
+   "id": "hand2",
+   "name": "Yard hand",
+   "look": "town_d",
+   "spots": [
+    {
+     "at": [
+      12,
+      3
+     ],
+     "face": 0,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     12,
+     3
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "wall",
+    "hand"
+   ],
+   "if": [
+    "ranch_report_resolved",
+    "report_roundhouse_first"
+   ],
+   "unless": [
+    "act1_complete"
+   ]
+  },
+  {
+   "id": "hand3",
+   "name": "Yard hand",
+   "look": "soldier_b",
+   "spots": [
+    {
+     "at": [
+      10.5,
+      16
+     ],
+     "face": 0,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     10.5,
+     16
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "wall",
+    "hand"
+   ],
+   "if": [
+    "ranch_report_resolved",
+    "report_joint_copy"
+   ],
+   "unless": [
+    "act1_complete"
+   ]
+  },
+  {
+   "id": "temple1",
+   "name": "Temple volunteer",
+   "look": "town_e",
+   "spots": [
+    {
+     "at": [
+      7,
+      18.5
+     ],
+     "face": 0,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     7,
+     18.5
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "wall",
+    "temple"
+   ],
+   "if": [
+    "temple_stands"
+   ],
+   "unless": [
+    "act1_complete"
+   ]
+  },
+  {
+   "id": "temple2",
+   "name": "Temple volunteer",
+   "look": "town_a",
+   "spots": [
+    {
+     "at": [
+      2.5,
+      18
+     ],
+     "face": 0,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     2.5,
+     18
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "wall",
+    "temple"
+   ],
+   "if": [
+    "temple_stands"
+   ],
+   "unless": [
+    "act1_complete"
+   ]
   }
  ],
  "barks": {

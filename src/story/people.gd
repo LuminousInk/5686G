@@ -24,6 +24,7 @@ func _init(session) -> void:
 
 func _ready() -> void:
 	game.story.fired.connect(func(_event): refresh())
+	Squad.said.connect(shout)
 	refresh.call_deferred()
 
 
@@ -96,6 +97,17 @@ func greet(body: Person) -> void:
 		game.news.say(String(body.spec.name).split(" ")[0] if not body.spec.get("full",false) else body.spec.name,text)
 		if not body.walking and body.life and body.life.has_animation("wave") and randf()<.4:
 			body.play("wave")
+
+
+# What the other side yells. Only the ones with words, only near enough to hear, and never all at once.
+func shout(actor: Node3D, kind: String) -> void:
+	if pause>0 or not is_inside_tree() or not is_instance_valid(actor) or game.modal or actor.global_position.distance_to(game.player.global_position)>45:
+		return
+	var id := String(actor.get_meta("enemy",""))
+	var text := line_for("enemy_raider" if id.begins_with("raider") else "enemy_mutant" if id=="heavy" else "",kind)
+	if text:
+		pause = 6
+		game.news.say("Raider" if id.begins_with("raider") else "Ironhide",text)
 
 
 func _physics_process(delta: float) -> void:
