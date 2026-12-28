@@ -133,6 +133,8 @@ func _draw() -> void:
 		if is_instance_valid(enemy) and enemy.visible:
 			marker(project(enemy.position),ATTACK,5)
 	marker(project(game.player.position),PAPER,4)
+	var gate: Array = game.plots.plan.yard.through
+	caption(project(Vector3(gate[0]+6,0,gate[1]+9.5)),"BOXCAR GATE",PAPER,14)
 	caption(project(Vector3(66,0,13)),"DALLAS   →",PAPER,14)
 	caption(project(Vector3(-60,0,20)),"SAN ANTONIO   ↙",PAPER,14)
 	caption(Vector2(144,33),"TAP A PLOT TO BUILD" if Front.touch else "BRAZOS BONEYARD",AMBER,17)

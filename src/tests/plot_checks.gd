@@ -124,6 +124,21 @@ static func run(game, check: Callable) -> void:
 			await tree.physics_frame
 	var reached: Vector3 = stroll[-1]+Vector3.UP*PlotWall.top(line)
 	check.call(clean and body.position.distance_to(reached)<.5,"the train can be climbed and walked once it is boarded")
+	# Through the boxcar gate from outside, up one ramp and down the other.
+	var across: Array = plots.plan.yard.through
+	var car := Transform3D(Basis(Vector3.UP,deg_to_rad(across[2])),Vector3(across[0],0,across[1]))
+	body.position = car*Vector3(0,.01,4.4)
+	var climbed := 0.0
+	for n in 200:
+		var way: Vector3 = car*Vector3(0,0,-4.4)-body.position
+		way.y = 0
+		if way.length()<.25:
+			break
+		body.velocity = way.normalized()*4+Vector3.DOWN*3
+		body.move_and_slide()
+		climbed = maxf(climbed,body.position.y)
+		await tree.physics_frame
+	check.call(climbed>1.1 and body.position.distance_to(car*Vector3(0,0,-4.4))<.5,"the boxcar gate can be walked through")
 	body.position = home
 	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
 	var ring := PackedVector2Array()

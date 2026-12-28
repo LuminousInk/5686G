@@ -130,9 +130,33 @@ def hand_brake(kit, x, y):
     kit.pipe("Chain",[(x+.04,y,.62),(x+.04,1.0,.62)],.012,"Steel")
 
 
-def boxcar(kit, number):
+# The way through a boxcar: hollow, both doors slid back, and a board ramp up to each.
+def passage(kit):
+    for i in range(12):
+        kit.block("Floor%d" % i,(-2.67+i*.4855,1.18,0),(.47,.10,2.10),"Wood",(0,0,0),.006)
+    for e in (-1,1):
+        kit.block("CoreEnd%d" % e,(e*2.90,2.29,0),(.06,2.36,2.10),"Paint",bevel=.006)
+        for j in range(8):
+            kit.block("EndBoard%d%d" % (e,j),(e*2.855,1.38+j*.28,0),(.03,.265,1.98),"Wood",bevel=.005)
+    for s in (-1,1):
+        kit.block("CoreHead%d" % s,(0,3.38,s*1.025),(1.86,.18,.05),"Paint",bevel=.006)
+        for e in (-1,1):
+            kit.block("CoreSide%d%d" % (s,e),(e*1.93,2.29,s*1.025),(2.0,2.36,.05),"Paint",bevel=.006)
+            kit.block("Frame%d%dDoor" % (s,e),(e*.955,2.27,s*1.02),(.07,2.10,.14),"Steel",bevel=.01)
+            for j in range(8):
+                kit.block("Lining%d%d%d" % (s,e,j),(e*1.93,1.38+j*.28,s*.985),(1.9,.265,.03),"Wood",bevel=.005)
+        for i in range(6):
+            kit.block("Ramp%d%d" % (s,i),(-.71+i*.284,.60+.012*(i%2),s*2.25),(.27,.05,2.62),"Wood",(s*28,0,0),.008)
+        for x in (-.6,.6):
+            kit.block("Bearer%d%d" % (s,x*10),(x,.52,s*2.22),(.09,.10,2.4),"Steel",(s*28,0,0),.01)
+
+
+def boxcar(kit, number, way=False):
     running_gear(kit)
-    kit.block("Core",(0,2.29,0),(5.86,2.36,2.10),"Paint",bevel=.01)
+    if way:
+        passage(kit)
+    else:
+        kit.block("Core",(0,2.29,0),(5.86,2.36,2.10),"Paint",bevel=.01)
     for s in (-1,1):
         z = s*1.052
         for i in range(-6,7):
@@ -146,22 +170,24 @@ def boxcar(kit, number):
         kit.block("Chord%d" % s,(0,3.42,z+s*.030),(5.96,.10,.07),"Paint",bevel=.012)
         kit.block("Base%d" % s,(0,1.17,z+s*.030),(5.96,.12,.07),"Paint",bevel=.012)
         # Sliding door on its tracks, stood a hand's width open on one side.
-        slip = .0 if s>0 else .16
+        slip = s*1.80 if way else .0 if s>0 else .16
+        run = s*.88 if way else .45
         kit.block("Door%d" % s,(slip,2.27,z+s*.055),(1.72,2.02,.035),"Paint",bevel=.006)
         for j in range(5):
             kit.block("Stiff%d%d" % (s,j),(slip,1.45+j*.41,z+s*.085),(1.62,.085,.035),"Paint",bevel=.014)
         for w in (-1,1):
             kit.block("Jamb%d%d" % (s,w),(slip+w*.84,2.27,z+s*.082),(.06,2.02,.035),"Paint",bevel=.008)
             kit.block("Hanger%d%d" % (s,w),(slip+w*.6,3.31,z+s*.10),(.11,.13,.05),"Steel",bevel=.01)
-        kit.block("Track%d" % s,(.45,3.34,z+s*.085),(2.9,.045,.07),"Steel",bevel=.006)
-        kit.block("Guide%d" % s,(.45,1.22,z+s*.085),(2.9,.05,.07),"Steel",bevel=.006)
+        kit.block("Track%d" % s,(run,3.34,z+s*.085),(3.7 if way else 2.9,.045,.07),"Steel",bevel=.006)
+        kit.block("Guide%d" % s,(run,1.22,z+s*.085),(3.7 if way else 2.9,.05,.07),"Steel",bevel=.006)
         kit.pipe("Bar%d" % s,[(slip-.72,1.30,z+s*.11),(slip-.72,2.9,z+s*.11)],.016,"Steel")
         kit.block("Lock%d" % s,(slip-.72,2.0,z+s*.115),(.10,.16,.05),"Steel",bevel=.012)
-        ladder(kit,"Side%d" % s,s*2.72,z+s*.05,1.2,3.42)
+        ladder(kit,"Side%d" % s,(-s if way else s)*2.72,z+s*.05,1.2,3.42)
         lettering(kit,"Road%d" % s,"LONE STAR",(-s*1.93,2.86,s*1.069),.25,"Letter",s,.86)
         lettering(kit,"Number%d" % s,number,(-s*1.93,2.42,s*1.069),.24,"Letter",s)
         lettering(kit,"Data%d" % s,"CAPY 80000   LT WT 45200",(-s*1.93,1.42,s*1.069),.075,"Letter",s)
-        lettering(kit,"Yard%d" % s,"RETURN TO ROUNDHOUSE",(s*1.72,1.42,s*1.069),.075,"Letter",s)
+        if not way:
+            lettering(kit,"Yard%d" % s,"RETURN TO ROUNDHOUSE",(s*1.72,1.42,s*1.069),.075,"Letter",s)
     for e in (-1,1):
         for j in range(8):
             kit.lathe("Rib%d%d" % (e,j),(e*2.93,1.42+j*.26,-.98),(e*2.93,1.42+j*.26,.98),[(.004,0),(.055,.04),(.055,.96),(.004,1)],"Paint",12)

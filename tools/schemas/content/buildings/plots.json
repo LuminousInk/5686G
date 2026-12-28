@@ -1012,6 +1012,14 @@
        ]
       }
      }
+    },
+    "through": {
+     "type": "array",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number"
+     }
     }
    },
    "required": [
@@ -1025,7 +1033,8 @@
     "shed",
     "filler",
     "halls",
-    "hung"
+    "hung",
+    "through"
    ],
    "additionalProperties": false
   },

@@ -10,6 +10,7 @@ static func lay(game, plan: Dictionary) -> void:
 	game.get_parent().add_child.call_deferred(heap)
 	for row in plan.yard.halls:
 		hall(heap,row)
+	through(heap,plan.yard.through)
 	# The hoist under the gantry hangs over the road, so nobody can bump into it.
 	for row in plan.yard.hung:
 		var gear := Visuals.mount(heap,{"mesh_path":"res://archive/%s.gltf" % row[0]})
@@ -66,3 +67,28 @@ static func hall(heap: Node3D, row: Array) -> void:
 			heap.add_child(shell)
 		all.free()
 	YardMoves.box(heap,spot*Vector3(0,size.y*.5,-size.z*.5),size,row[3])
+
+
+# The boxcar gate: a car standing across the main line with both doors slid back, and a board ramp up to each.
+# Its floor, walls and roof are solid, so people climb through it instead of around it.
+static func through(heap: Node3D, row: Array) -> void:
+	var spot := Transform3D(Basis(Vector3.UP,deg_to_rad(row[2])),Vector3(row[0],0,row[1]))
+	var model := Visuals.mount(heap,{"mesh_path":YardSet.FREIGHT % "boxcar_gate"})
+	if model:
+		model.transform = spot
+	var blocks := [[Vector3(0,.665,0),Vector3(5.9,1.13,2.1)],[Vector3(0,3.5,0),Vector3(6,.24,2.2)]]
+	for side in [-1,1]:
+		blocks.append([Vector3(side*2.9,2.3,0),Vector3(.16,2.4,2.1)])
+		for end in [-1,1]:
+			blocks.append([Vector3(end*1.94,2.3,side*1.05),Vector3(2.0,2.4,.2)])
+	for block in blocks:
+		YardMoves.box(heap,spot*block[0],block[1],row[2])
+	for side in [-1,1]:
+		var ramp := CollisionShape3D.new()
+		var points := PackedVector3Array()
+		for x in [-.85,.85]:
+			points.append_array([Vector3(x,0,side*3.42),Vector3(x,1.23,side*1.05),Vector3(x,0,side*1.05)])
+		ramp.shape = ConvexPolygonShape3D.new()
+		ramp.shape.points = points
+		ramp.transform = spot
+		heap.add_child(ramp)
