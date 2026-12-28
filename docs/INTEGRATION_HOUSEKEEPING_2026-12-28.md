@@ -94,3 +94,13 @@ All cases ran in isolated temporary user data, no production data or actual mali
 - Vehicle input ownership: actual native entry/exit test 5/9 baseline, 9/9 candidate; stale sprint/jump caused .350m planar drift and .217m rise after exit; candidate zero planar drift and zero velocity (settles onto floor). Existing Gate 5 assertion extended, not a separate redundant gate.
 - Interaction classification: prior repeated synchronous focus queries now resolved once. Actual native A/B Ticket 11→4 ray calls, maintenance marker 12→4, modal 0→0, 32 empty interactions 416→128. Identical returned values and state on all tested paths after controlling random seed in diagnostic fixture only. No frame-rate claim; no diagnostic counters in candidate.
 - Same full-render gate HOLD; no direct source adoption, owner ref changes, or evidence bypass. Repeat proper graphical capture and full verification before integration.
+
+## R005 cumulative gameplay reconciliation (01:37 Pacific)
+
+[Exact 13-file cumulative patch](https://github.com/LuminousInk/5686G/blob/e74a7c0633de9a11ea10a13495ee0a0b522fd997/docs/review/GAMEPLAY_RECONCILIATION_R005.patch) supersedes R001–R004 and separate console patch; do not stack. SHA-256 `506940b3d42471370e38bc1deb7a358aad7842e9737ab4c1eb29f51769a9792e`, exact readback blob `0020a43d820459f546ca5ec5576d4bfd4c079e29`. Actual schema, UV, engine import, native suite **174/0**, plus strict RPG/refs/save pass. Strict log SHA `d373867a0198fd73115202f6db5790ff8fc3082d8174295eb56a7170e0199131`. Existing ObjectDB exit warning reproduced.
+
+- Field Pad transition ownership: actual native key and pointer same-frame press/release, stale hit regions and reopening baseline 6/11 → candidate 11/11. Real viewport-local coordinates used for headless stretch. No stale interaction regions when closing; legitimate subsequent tab selection succeeds.
+- Settled dialogue redraw: actual native callbacks 120→0 over 120 unchanged frames, eight full state hashes identical; text, selection, pointer, compact resize and fade/close/reopen behavior tested. Not a measured phone FPS increase.
+- Cohesive rendering extraction into PadInk leaves PadScreen 286 and PadInk 128 lines (both <300); the split candidate itself repeated both independent native witnesses and full integration/strict save.
+- Existing canonical Waco direct atlas landing validated 20/20 including first completed physics tick in a fully streamed-out destination, 120 follow-up support ticks and preservation of gameplay/save state. No world source changes; new raised/off-road arrival is not certified.
+- Fresh graphical capture and full project verification remain required. No main/owner ref change or render evidence bypass.
