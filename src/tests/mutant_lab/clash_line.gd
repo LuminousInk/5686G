@@ -4,15 +4,20 @@ extends "res://tests/mutant_lab/terminal_line.gd"
 
 const Arcs = preload("res://tests/mutant_lab/sweep_set.gd")
 const Foot = preload("res://tests/mutant_lab/clash_foot.gd")
+const Guards = preload("res://tests/mutant_lab/guard_set.gd")
 const PLAN := "mutant-lab-encounter-1"
 var arcs := Arcs.new()
+var guards := Guards.new()
+var lead := 0
 var foot := Foot.new()
 var opponent := -1
 var phase := &"ready"
 
 
 static func paired(data: Dictionary) -> bool:
-	return data.size() == 3 and data.get("format") is String and data.format == PLAN and \
+	if data.has("guard") and not Guards.valid(data.guard):
+		return false
+	return data.size() == 3 + int(data.has("guard")) and data.get("format") is String and data.format == PLAN and \
 			Source._reference(data.get("landing")) and Source._reference(data.get("sweeps"))
 
 
@@ -35,14 +40,23 @@ func open(parent: Node3D, path: String, pin: String) -> bool:
 			issue = "The close station does not support both approaches."
 			close()
 			return false
-	return focus((guns.size() - 1) / 2)
+	if data.has("guard") and not guards.mount(arsenal, data.guard):
+		issue = "Check the equipped idle against the hold and graphical report."
+		close()
+		return false
+	if not focus((guns.size() - 1) / 2) or not guards.restore(player):
+		issue = "Could not set the initial station or breathing poses."
+		close()
+		return false
+	return true
 
 
 func reset() -> bool:
 	phase = &"ready"
+	lead = 0
 	if not super.reset():
 		return false
-	return not arcs.ready or focus(opponent)
+	return not arcs.ready or (focus(opponent) and guards.restore(player))
 
 
 func focus(index: int) -> bool:
@@ -57,11 +71,69 @@ func focus(index: int) -> bool:
 func start(action: StringName, index := -1) -> bool:
 	if phase != &"ready" or index != opponent or index < 0 or not arcs.ready:
 		return false
+	lead = guards.tracks[index].duration() if guards.ready else 0
 	if not super.start(action, index):
 		return false
+	# Start has primed the stride. Restore the observed idle inside this same
+	# tick and follow it back to the hold before advancing the first foot.
+	if lead > 0 and not _settle(index):
+		return _lost(index)
 	foot.begin(lanes[index].length)
 	phase = &"advance"
 	return true
+
+
+func _delay(_i: int) -> int:
+	return lead
+
+
+func _distance(i: int) -> float:
+	return player.global_position.distance_to(shooters[i].global_position)
+
+
+func _settle(i: int) -> bool:
+	var guard := guards.tracks[i]
+	return guard.return_to_hold(float(elapsed) / lead, guns[i].tick * STEP, _distance(i))
+
+
+func _walk(i: int) -> bool:
+	if elapsed < lead:
+		guns[i].tick += 1
+		guns[i].elapsed += 1
+		return _settle(i)
+	if elapsed == lead and lead > 0:
+		var stride := walks[i] if mode == &"patrol" else runs[i]
+		stride.motion.begin()
+	return super._walk(i)
+
+
+func _advance(i: int) -> bool:
+	if not guards.ready or (phase != &"ready" and i == opponent):
+		return super._advance(i)
+	var gun := guns[i]
+	if gun.state != &"idle" or not guards.tracks[i].intact():
+		return false
+	gun.tick += 1
+	gun.elapsed += 1
+	return guards.tracks[i].cycle(gun.tick, gun.tick * STEP, _distance(i))
+
+
+func _stop(i: int) -> void:
+	var bracing := _moving() and i == opponent and elapsed < lead
+	super._stop(i)
+	if bracing:
+		# A terminal counter can arrive on the very first tick. Do not start
+		# the stride or skip the rest of the measured return.
+		var guard := guards.tracks[i]
+		var entry := entries[i]
+		entry.previous = guard.motion
+		entry.path = guard.path
+		entry.phase = guard.phase
+		entry.frames = maxi(entry.frames, lead - elapsed)
+
+
+func receive(index: int, amount: int, strong := false) -> bool:
+	return index == opponent and accepts_pointer() and super.receive(index, amount, strong)
 
 
 func _move_player(axis: float) -> void:
@@ -163,5 +235,7 @@ func close() -> void:
 	opponent = -1
 	phase = &"ready"
 	foot = Foot.new()
+	lead = 0
+	guards.close()
 	arcs.close()
 	super.close()

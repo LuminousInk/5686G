@@ -26,13 +26,14 @@ The warning bar counts up to the contact or discharge tick. After retreat the gu
 
 ## Pair the inputs
 
-Prepare the [short stops](stops.md), [landing set](fall.md) with both stops and surface tags, and [equipped close attack](sweep.md) from the same pinned arsenal, stance and wardrobe. The native loader verifies these references. The encounter file is an external JSON object with exactly three fields.
+Prepare the [short stops](stops.md), [landing set](fall.md) with both stops and surface tags, and [equipped close attack](sweep.md) from the same pinned arsenal, stance and wardrobe. The native loader verifies these references. The encounter file is an external JSON object with three required fields and one optional field.
 
 | Field | Value |
 | --- | --- |
 | `format` | `mutant-lab-encounter-1` |
 | `landing` | A `path` and `sha256` reference to the landing index |
 | `sweeps` | A `path` and `sha256` reference to the sweep index |
+| `guard` (optional) | The approved [equipped idle](guard.md#use-in-the-encounter) with `take` and `report` references |
 
 Use absolute external paths and approved lowercase SHA-256 digests. Confirm the finished index digest privately before launch. A digest ties the files together. It does not establish clearance for another loadout or another world.
 

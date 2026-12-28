@@ -1,0 +1,45 @@
+# Equipped idle
+
+The [close encounter](clash.md) can start with everyone breathing, looking around and shifting the weight of the weapon. The original source player stays intact. A separate manual player holds each pose. The hips and upper body follow changes measured in the CC0 `Zombie_Idle_Loop` in [ual2-standard](../../tools/characters/mutant_motion/motion_sources.json). The hold, the distribution of motion across the spine and the wrist response come from fitting the equipment. There is no locomotion or discharge in this loop.
+
+## Fit and inspect
+
+Use the [lab environment](README.md), an approved [hold](equipment.md), its calibration and the same pinned display plan as the lineup. Supply the decoded donor file from the motion manifest. Run in a graphical environment with a new private output directory. Keep the entire input and output tree outside the project.
+
+```sh
+python tools/characters/mutant_motion/impact.py --guard --rendered \
+  --roles "$MUTANT_LAB_ROLES" --calibration "$MUTANT_LAB_CALIBRATION" \
+  --motion "$decoded_idle" --hold "$hold" --style "$style" --style-pin "$style_sha" \
+  --detail "$detail" --detail-pin "$detail_sha" --output "$motion"
+```
+
+The [external style](../../tools/characters/mutant_motion/guard_solve.py) requires exactly these fields. All gains and weights are finite values in the closed interval from zero to one. Triples use glTF X, Y, Z order.
+
+| Fields | Meaning |
+| --- | --- |
+| `format`, `action`, `hold_sha256` | `mutant-lab-guard-1`, `idle` and the lowercase digest of the hold |
+| `ticks` | An even integer from 120 to 1200 at 120 Hz, excluding the repeated endpoint |
+| `drive`, `look`, `move` | Chest rotation, head rotation and hip translation gains. Chest X, head Y and hip Y must be positive |
+| `counter` | Fraction of the chest turn cancelled by the neck and head |
+| `follow`, `tilt` | Head Y and Z contribution to the chest turn, and head Y contribution to roll about the line between wrists |
+| `spine`, `neck` | Three spine weights and two neck and head weights. Each group sums to one |
+
+The donor cycle starts at its hip apex. Periodic interpolation makes both ends agree with the stance. The solve repositions each leg over its planted foot. Review the source-weighted comparisons, graphical bakes, feet and contacts in `report.json`. The loader checks the seam gap and change in velocity, plus the relative hand transform. A measured hand transform alone cannot certify clearance. Check every combination of actual clothing, supports, weapon parts and adjacent actors over the complete arc at 480 Hz. Compare any same-region rigid triangle flags to the approved hold.
+
+## Use in the encounter
+
+After approval, pair `take.json` and `report.json` with the digests from `take.sha256` and `report.sha256`. The optional `guard` object in the [encounter index](clash.md#pair-the-inputs) contains exactly two fields. Each is an external `path` and `sha256` reference.
+
+| Field | File |
+| --- | --- |
+| `take` | Verified equipped idle |
+| `report` | Graphical report for that take, source, calibration, hold and display |
+
+Each wearer starts at a different phase. At 60 Hz each step advances seven, eight or nine of the 480 Hz sample intervals. When an approach starts, the selected wearer follows the measured path to the hold before taking a step. Other wearers continue their loops. A terminal counter can interrupt the return without starting the stride. An omitted guard keeps the original static hold. An invalid guard rejects the encounter.
+
+```sh
+godot --headless --fixed-fps 60 --path src \
+  -s res://tests/mutant_lab/guard_witness.gd -- "$encounter" "$encounter_sha"
+```
+
+This checks every measured starting phase against the complete hold pose and tests early defeat on the live station. It also checks that idle movement spends no rounds or rewards. Run the [ordinary encounter test](clash.md#native-witness) to verify both approaches, the swing and gunfire. Repeat both tests for every weapon arrangement. Use the graphical scene to inspect the face, muzzle, grip and foot placement.

@@ -1,4 +1,4 @@
-"""Prepare one armed reaction or sweep and privately verify its source, grip and contact."""
+"""Prepare one planted armed motion and privately verify its source, grip and contact."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -8,6 +8,7 @@ import numpy as np
 import calibration
 import contacts
 import donor_audit
+import guard_solve
 import impact_solve
 import reaction
 import strike
@@ -56,9 +57,12 @@ def run(args):
     folder = external(args.output)
     require(folder.parent.is_dir() and not folder.exists(), "Supply a new external output folder")
     raw = checked(external(args.style).read_bytes(), args.style_pin, "style")
-    if args.sweep:
-        require(args.rendered and args.detail and args.detail_pin, "Check a sweep on the detailed display")
-    solve, source = (sweep_solve, strike) if args.sweep else (impact_solve, reaction)
+    if args.sweep or args.guard:
+        require(args.rendered and args.detail and args.detail_pin, "Check the motion on the detailed display")
+    if args.guard:
+        solve, source = guard_solve, guard_solve
+    else:
+        solve, source = (sweep_solve, strike) if args.sweep else (impact_solve, reaction)
     style = solve.parse(raw)
     profile = calibration.load(args.roles, args.calibration)
     donor = read_motion(source.KEY, external(args.motion).read_bytes())
@@ -93,7 +97,9 @@ def main():
     cli.add_argument("--godot", default="godot")
     cli.add_argument("--blender", default="blender")
     cli.add_argument("--rendered", action="store_true")
-    cli.add_argument("--sweep", action="store_true", help="Use the two-hand cross and measure its carrier")
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--sweep", action="store_true", help="Use the two-hand cross and measure its carrier")
+    mode.add_argument("--guard", action="store_true", help="Fit the periodic torso layer to the equipped hold")
     try:
         run(cli.parse_args())
     except (OSError, ValueError, KeyError, IndexError, TypeError, OverflowError,
