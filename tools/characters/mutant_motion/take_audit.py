@@ -104,16 +104,16 @@ def compare(target, take, mesh, native, bakes, region):
     }
 
 
-def measure(calibration, take, data, godot, blender, rendered, detail=None, detail_pin=None):
+def measure(calibration, take, data, godot, blender, rendered, detail=None, detail_pin=None, travel=None):
     target = calibration.target
     mesh, poses, bakes, display = fetch(target.model, data, godot, rendered, detail, detail_pin)
     region = surface(target.model, mesh, calibration.roles)
     results = compare(target, take, mesh, poses, bakes, region)
     if display is not None:
         results["display"] = display
-    if take.action == "idle":
+    if take.action == "idle" or travel is not None:
         results["loop"] = loop_quality(mesh, poses[1:-1:SUBSTEPS])
-    results["contact"] = contacts.evaluate(mesh, region, poses[1:-1], RATE * SUBSTEPS, blender)
+    results["contact"] = contacts.evaluate(mesh, region, poses[1:-1], RATE * SUBSTEPS, blender, travel)
     return results
 
 
@@ -137,9 +137,8 @@ def loop_quality(mesh, keys):
             "interior_peak_velocity_change_mm_s": peak}
 
 
-def planted(report):
-    """Strict review gates for a stationary, reversible first reaction."""
-    require(max(report["entry_mm"], report["exit_mm"]) < 0.1, "Neutral endpoint mismatch")
+def intact(report):
+    """Require continuous seams and the same strain and contact bounds for all poses."""
     if "loop" in report:
         loop = report["loop"]
         require(loop["end_gap_mm"] < 0.01, "Loop endpoint gap")
@@ -153,15 +152,22 @@ def planted(report):
     require(max(fixed, deforming) <= raw <= fixed + deforming, "Inconsistent internal contact counts")
     require(not deforming, "New internal triangle intersections")
     require((contact["peak_seam_mm"] or 0) < 0.1, "Check for split seams")
-    for side, foot in contact["feet"].items():
-        require(foot["contact_ranges"] == [[0, report["poses"] - 1]] and
-                foot["tracked_steps"] >= report["poses"] - 1, f"Lost {side} foot contact")
-        require(foot["peak_stance_excursion_mm"] < 1, f"Check sliding at {side} foot")
-        low, high = foot["min_y_mm"]
-        require(-1 <= low <= high <= 12 and high - low < 1, f"Inspect {side} sole height")
     shape = report["deformation"]
     require(shape["min_normal_cosine"] > 0, "Suspected local triangle inversion")
     require(min(shape["length_ratio"]) > 0.5 and max(shape["length_ratio"]) < 2,
             "Inspect excess edge deformation")
     require(min(shape["area_ratio"]) > 0.4 and max(shape["area_ratio"]) < 2.5,
             "Inspect excess area deformation")
+
+
+def planted(report):
+    """Strict review gates for a stationary, reversible first reaction."""
+    require(max(report["entry_mm"], report["exit_mm"]) < 0.1, "Neutral endpoint mismatch")
+    intact(report)
+    contact = report["contact"]
+    for side, foot in contact["feet"].items():
+        require(foot["contact_ranges"] == [[0, report["poses"] - 1]] and
+                foot["tracked_steps"] >= report["poses"] - 1, f"Lost {side} foot contact")
+        require(foot["peak_stance_excursion_mm"] < 1, f"Check sliding at {side} foot")
+        low, high = foot["min_y_mm"]
+        require(-1 <= low <= high <= 12 and high - low < 1, f"Inspect {side} sole height")
