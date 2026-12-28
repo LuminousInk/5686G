@@ -11,3 +11,15 @@ This source-only map identifies 69 existing model files in the [Afterworld sourc
 5. Review one pilot before considering wider adoption.
 
 Source references are not a runtime change or a distribution license. No binary files are included.
+
+## Existing Cast pilot
+
+The owner world already maps Ranger Ash to `lon_star-2` using `Cast.person` in `src/world/rangers/crew.gd`. Prepare that exact source in a **fresh staging directory outside the working repository**:
+
+```sh
+python docs/assets/afterworld-humanoid-intake/prepare_single_cast_pilot.py \
+  docs/assets/afterworld-humanoid-intake/source-map.json /tmp/lonestar-cast-pilot \
+  --key lon_star-2
+```
+
+The helper checks pinned source hashes, geometry and original clips and creates only `src/texas_people/models/lon_star-2.glb` and its one-key index in the fresh staging directory. Copy that staged namespace only into a disposable owner checkout that has no existing People kit, then run Godot 4.6 import and the existing Cast witness. Do not overwrite the full private kit, change the original interaction/capsule, or commit binaries. This prepares a pilot; native owner-world placement still requires verification.
