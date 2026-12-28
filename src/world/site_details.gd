@@ -48,7 +48,7 @@ func build(id: String,entries: Array,corridor) -> void:
 		world = null
 		return
 	kit = preload("res://world/civic.gd").new()
-	if id in ["mart","cavern","carswell","fort_hood"]:
+	if id in ["mart","cavern","carswell","fort_hood","belton"]:
 		preload("res://world/towns/edges.gd").new().build(self)
 	var row: Array = SIGNS[id]
 	var at := location(row[0],row[1])
@@ -65,6 +65,8 @@ func build(id: String,entries: Array,corridor) -> void:
 	light.light_color = Color("ffab61")
 	root.add_child(light)
 	match id:
+		"belton":
+			preload("res://world/towns/waterworks.gd").settling_pool(root)
 		"wattz":
 			preload("res://world/intake_yard.gd").new().build(self)
 		"capitol":
@@ -95,8 +97,7 @@ func build(id: String,entries: Array,corridor) -> void:
 						kit.place("bough",(foot+crown)*.5,Vector3(.46,foot.distance_to(crown),.46),"61392a",b)
 					kit.place("sprig",crown,Vector3(8.,6.,1.),"ae2e38" if i%2 else "7f1a22",Basis(Vector3.UP,angle)*Basis(Vector3.RIGHT,.78))
 		"cota":
-			for i in 6:
-				kit.place("stone",at+Vector3(0,.5+i*.68,-2-i*1.4),Vector3(22.,1.,1.4),"b69c78")
+			preload("res://world/towns/speedway.gd").new().course(self,entries)
 		"waco_bridge","fort_hood":
 			for i in 4:
 				var p := location(row[0]-6,row[1]+i*2)

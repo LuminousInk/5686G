@@ -119,6 +119,11 @@ export function verge({land,scene,material}){
         const distance=j===0?0:rng()*Math.min(edge-.27,2.23)
         const dir=tau*rng()
         const x=cx+Math.cos(dir)*distance,z=cz+Math.sin(dir)*distance
+        // Leave the 48-gate race surface clear, including the inner kerb.
+        if(Math.abs(x-704)<94&&Math.abs(z-3743)<60){
+          const u=(x-704)/81,v=(z-3743)/49,r=Math.hypot(u,v)
+          if(Math.abs(r-1)*r < 7.4*Math.hypot(u/81,v/49))continue
+        }
         const rock=gravel||rng()<.29
         const kind=rock?2:j===0&&rng()<.38?1:0
         let scale=rock?.085+.424*rng():.18+.411*rng()

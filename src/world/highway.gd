@@ -164,19 +164,10 @@ func section(parent: Node3D, cell: int, span: float) -> void:
 	parent.add_child(surface)
 	var strip := MeshInstance3D.new()
 	strip.mesh = st.commit()
-	var pavement := ShaderMaterial.new()
-	pavement.shader = preload("res://world/pavement.gdshader")
+	var pavement := road_finish(half)
 	if name in ["chalk","se","sw","nw"]:
 		var tail: Vector3 = samples[-1]-terrain_profile.depot
 		pavement.set_shader_parameter("terminus",Vector2(tail.x,tail.z))
-	pavement.set_shader_parameter("wear",preload("res://world/materials/wash.png"))
-	pavement.set_shader_parameter("road_width",half)
-	pavement.set_shader_parameter("aggregate",preload("res://world/materials/tarred_gravel_height.webp"))
-	pavement.set_shader_parameter("normal_tex",preload("res://world/materials/tarred_gravel_normal.webp"))
-	for scan in ["aerial_asphalt_01","dry_ground_rocks","rocky_trail_02"]:
-		var path: String = "res://world/materials/"+scan
-		pavement.set_shader_parameter(scan,load(path+"_height.webp"))
-		pavement.set_shader_parameter(scan+"_n",load(path+"_normal.webp"))
 	strip.material_override = pavement
 	surface.add_child(strip)
 	var collider := CollisionShape3D.new()
@@ -187,3 +178,17 @@ func section(parent: Node3D, cell: int, span: float) -> void:
 	surface.add_child(collider)
 	if name=="i35":
 		preload("res://world/verge.gd").new().section(self,parent,cell,span)
+
+
+static func road_finish(width: float) -> ShaderMaterial:
+	var pavement := ShaderMaterial.new()
+	pavement.shader = preload("res://world/pavement.gdshader")
+	pavement.set_shader_parameter("wear",preload("res://world/materials/wash.png"))
+	pavement.set_shader_parameter("road_width",width)
+	pavement.set_shader_parameter("aggregate",preload("res://world/materials/tarred_gravel_height.webp"))
+	pavement.set_shader_parameter("normal_tex",preload("res://world/materials/tarred_gravel_normal.webp"))
+	for scan in ["aerial_asphalt_01","dry_ground_rocks","rocky_trail_02"]:
+		var path: String = "res://world/materials/"+scan
+		pavement.set_shader_parameter(scan,load(path+"_height.webp"))
+		pavement.set_shader_parameter(scan+"_n",load(path+"_normal.webp"))
+	return pavement

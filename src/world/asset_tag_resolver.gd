@@ -140,6 +140,11 @@ func create(item: Dictionary) -> Node3D:
 	body.set_meta("label",data.label)
 	if path=="" and item.asset_tag in ["landmark.red_rocket","vehicle.comanche_buggy","landmark.chop_shop"]:
 		preload("res://world/comanche.gd").new().dress(body,item.asset_tag)
+	elif path=="" and item.get("instance_id","") in Civic.Waterworks.BANK:
+		var bank := Civic.new()
+		bank.slot = item.id
+		Civic.Waterworks.new().salvage(bank,item.instance_id,size)
+		bank.publish(visual,"shore",size)
 	elif path=="" and Civic.supports(item.asset_tag.get_slice(".",1)):
 		var kit = item.get("prepared_civic")
 		var kind: String = item.asset_tag.get_slice(".",1)
@@ -181,7 +186,8 @@ func create(item: Dictionary) -> Node3D:
 		for part in visual.find_children("*","GeometryInstance3D",true,false):
 			part.visibility_range_end = 900 if size.y>12 else 380
 			part.visibility_range_end_margin = 24
-	if item.collision!="none":
+	# The local jump mesh installs one inclined collider with its deck.
+	if item.collision!="none" and not (path.is_empty() and item.asset_tag=="prop.scrap_ramp"):
 		var hit := CollisionShape3D.new()
 		if not shapes.has(size):
 			var shape := BoxShape3D.new()

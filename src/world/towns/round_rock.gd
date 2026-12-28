@@ -75,6 +75,7 @@ func market() -> void:
 			box(x*side,1.26,37.68,.54,3.5,.54,SAND)
 			beam(Vector3(x*side,5.16,37.7),Vector3(x*side,7.1,35.57),.16,BONE)
 	header()
+	sales_floor()
 	ladder(24.25,34.59,.55,12.9)
 	blade()
 	beam(Vector3(-10.,11.9,33.96),Vector3(-10.,15.17,33.96),.16,IRON)
@@ -167,3 +168,50 @@ func trolley() -> void:
 			box(0,y,.47*side,.69,.035,.042,STEEL,"steel")
 	box(0,.52,0,.66,.053,.98,IRON,"steel")
 	box(0,1.11,.59,.84,.078,.08,RED)
+
+
+# A thin worn surface on the permanent lightmapped slab. Furnishings keep
+# their original collision and interactable IDs above this finish.
+func sales_floor() -> void:
+	box(0,3.198,17.,46.71,.022,30.84,"998f77")
+	for x in range(-22,23,2):
+		box(x,3.212,17.,.028,.005,30.61,"554c40")
+	for z in range(2,33,2):
+		box(0,3.212,z,46.37,.005,.026,"65544a")
+	for i in 51:
+		var p := Vector3(rng.randf_range(-22.,22.),3.216,rng.randf_range(2.22,32.1))
+		var r := rng.randf_range(.18,1.46)
+		k.place("drum",p,Vector3(r,.009,.57*r),"83735f",Basis(Vector3.UP,i*1.65))
+		if i%4:
+			k.place("timber",p+Vector3.UP*.014,Vector3(.19,.016,.26),BONE if i%3 else SAND,Basis(Vector3.UP,2.*i))
+	for j in 12:
+		var x := -21.46+j*3.91
+		var tint := "837759" if j%4==2 else "a49982"
+		box(x,6.6,1.57,3.86,6.83,.11,tint)
+		box(x,4.24,1.66,3.87,2.1,.12,SEA,"timber")
+		box(x,5.33,1.77,3.87,.16,.12,BONE)
+		box(x+1.89,7.14,1.73,.119,8.,.24,IRON,"steel")
+		if j%3!=2:
+			box(x,6.92,1.72,1.26,1.81,.17,RED if j%4 else SEA)
+			label(Vector3(x,7.04,1.86),.37,"SALE" if j%4 else "COLD")
+	shutter(Vector3(-.68,3.19,1.84),4.25,3.74,STEEL,.46)
+	box(-.67,7.78,2.12,6.33,1.08,.24,SEA)
+	label(Vector3(-.67,7.82,2.34),.63,"RECEIVING")
+	for j in 5:
+		var z := 5.+5.84*j
+		gantry(Vector3(-22.,9.86,z),Vector3(22.,9.86,z),.82,21,.092,IRON)
+		if j%2==1:
+			wire(Vector3(-7.,9.84,z),Vector3(3.67,9.84,z),1.51,.044)
+		for side: int in [-1,1]:
+			var x := side*3.28
+			box(x,10.11,z,.27,5.94,.27,SEA,"patinated",Basis(Vector3.RIGHT,PI*.5))
+			if j==2 or j==3:
+				var c := Vector3(x,7.72,z+.53)
+				beam(c+Vector3.UP*2.32,c,.07,IRON)
+				k.place("steel",c,Vector3(2.91,.91,.12),RED if j==2 else SEA)
+				label(c+Vector3.BACK*.082,.44,"PRODUCE" if j==2 else "DAIRY")
+	for j in 3:
+		var x := -4.1+j*.43
+		var p := Vector3(x,3.24,19.36-j*.84)
+		k.place("steel",p,Vector3(.56,.08,2.86),IRON,Basis(Vector3.UP,1.42))
+		k.place("drum",p+Vector3.UP*.12,Vector3(.18,.26,.18),RED)

@@ -7,7 +7,10 @@ const Occupation = preload("res://world/cities/occupation.gd")
 const RoundRock = preload("res://world/towns/round_rock.gd")
 const Shelter = preload("res://world/towns/shelter.gd")
 const Airfields = preload("res://world/towns/airfields.gd")
-const TOWNS := [RoundRock,Shelter,Airfields]
+const Speedway = preload("res://world/towns/speedway.gd")
+const Hall = preload("res://world/towns/gruene.gd")
+const Waterworks = preload("res://world/towns/waterworks.gd")
+const TOWNS := [RoundRock,Shelter,Airfields,Speedway,Hall,Waterworks]
 const KINDS := ["humvee","radar","refinery_plans",
 	"vertibird_wreck","canal_bed","canal_arch","canal_span","capitol_dome","capitol_wing","capitol_column","ut_tower",
 	"mission_facade","bell_tower","cloister","stockyards_arch","neon_sign",
@@ -100,6 +103,12 @@ func material(style: String) -> Material:
 		return preload("res://world/sediment.gd").material()
 	if style in ["steel","patinated"]:
 		mat = preload("res://world/salvage.gd").material()
+	elif style=="timber":
+		var timber := ShaderMaterial.new()
+		timber.shader = preload("res://world/rangers/lumber.gdshader")
+		timber.set_shader_parameter("wear",preload("res://world/materials/dirty_concrete_height.webp"))
+		timber.set_shader_parameter("spall",preload("res://world/materials/damaged_plaster_normal.webp"))
+		mat = timber
 	elif style=="sprig":
 		var shrub := StandardMaterial3D.new()
 		shrub.vertex_color_use_as_albedo = true
@@ -194,6 +203,8 @@ func publish(root: Node3D, kind: String, size: Vector3) -> void:
 		var shape := BoxShape3D.new()
 		shape.size = spec[1]
 		hit.position = spec[0]
+		if spec.size()>2:
+			hit.basis = spec[2]
 		hit.shape = shape
 		root.get_parent().add_child(hit)
 	for style in batches:

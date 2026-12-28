@@ -62,6 +62,8 @@ func _process(_dt: float) -> void:
 
 
 func clear_ground(at: Vector3, radius: float, solid: bool) -> bool:
+	if preload("res://world/relief.gd").on_circuit(at,radius):
+		return false
 	if preload("res://world/rangers/range.gd").reserve(Vector2(at.x,at.z),radius):
 		return false
 	if maxf(absf(at.x),absf(at.z))<120.+radius:

@@ -189,3 +189,14 @@ func deck(x: float, z: float, lattice: Dictionary = route_nodes) -> float:
 func channel(x: float, origin: Vector3) -> float:
 	var dx := x-origin.x
 	return origin.z+sin(dx*.014)*42.0+sin(dx*.039)*7.0
+
+
+# Follow the COTA gate ellipse. Use metres in the world frame so the same
+# footprint can be used by the low roadside scrub and the surface gravel.
+static func on_circuit(p: Vector3,margin := 0.) -> bool:
+	var d := Vector2(p.x-704.,p.z-3743.)
+	if absf(d.x)>93.+margin or absf(d.y)>59.+margin:
+		return false
+	var q := d/Vector2(81.,49.)
+	var distance := absf(q.length()-1.)/maxf(.012,(q.normalized()/Vector2(81.,49.)).length())
+	return distance<7.14+margin

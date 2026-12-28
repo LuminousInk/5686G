@@ -125,6 +125,25 @@ func build(site) -> void:
 					if last.is_finite() and j!=5:
 						wire(last+Vector3.UP,p+Vector3.UP,.22,.046)
 					last = p
+		"belton":
+			street(-437.,103.,1.4,14.6,3)
+			wreck(-381.7,119.,.52,8)
+			for j in 22:
+				var side := 1 if j%2 else -1
+				var z := 99.+1.57*j
+				var x := -403.+side*(9.1+1.73*sin(j*1.58))
+				bed(x,z,12,.94,1.17)
+				var a := rng.randf_range(.27,1.26)
+				k.place("scree"+str(j%4),point(x+side*a,z),Vector3(a,.64*a,a*1.35),"a89775")
+			for j in 6:
+				var p := point(-411.3+.26*j,103.+j*1.76)
+				k.place("timber",p+Vector3.UP*.72,Vector3(.16,2.6,.19),"806748",Basis(Vector3.BACK,.15*sin(j)))
+				k.place("steel",p+Vector3.UP*1.5,Vector3(.28,.17,.27),RUST)
+			for x in [-408.65,-397.35]:
+				var a := point(x,99.)
+				beam(a+Vector3.UP*.5,a+Vector3.UP*4.17,.31,BLUE,"patinated")
+				beam(a+Vector3.UP*4.,a+Vector3(0,4.,-5.),.31,BLUE,"patinated")
+				beam(a+Vector3.UP*.37,a+Vector3(0,-.73,6.3),.41,STEEL,"patinated")
 		"carswell":
 			wreck(-2886.,-5792.,.42,3)
 			wreck(-2855.,-5794.,2.04,6)

@@ -107,7 +107,7 @@ func sow(owner,key: Vector2i) -> void:
 	var world = owner.world
 	for i in 82:
 		var p := origin+Vector3(rng.randf()*WIDTH,0,rng.randf()*WIDTH)
-		if maxf(absf(p.x),absf(p.z))<161.:
+		if maxf(absf(p.x),absf(p.z))<161. or preload("res://world/relief.gd").on_circuit(p,2.4):
 			continue
 		var soil: float = owner.patch.get_noise_2d(p.x*1.43,p.z*1.43)
 		var often := clampf(.74+soil,.17,.98)
