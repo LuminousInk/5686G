@@ -5,14 +5,14 @@ if not story.has("met_jo")
 elif story.has("act1_complete")
 	Jo: I told the ranch what I saw. They think I'm exaggerating. I took some out.
 elif story.has("gang_freed") and story.can("scout_ranch")
-	Jo: I counted ten coming down the road. I'd stopped expecting any.
+	Jo: I counted eleven coming down the road. I'd stopped expecting any.
 else
 	Jo: You need something, or are we both just looking at the wall?
 => hub
 
 ~ hub
 - What did you see up north? [if story.can("scout_accept")] => offer
-- Nine of ours, and Ruth Teel. They're home. [if story.can("scout_ranch")] => report
+- Ten of ours, and Ruth Teel. They're home. [if story.can("scout_ranch")] => report
 - Which board was it? [if story.at("act1_ranch_scout","survey")] => waiting
 - Any advice for the road? [if story.at("act1_ranch_scout","road") or story.at("act1_ranch_scout","camp")] => road
 - Will the ranch stand with us at 4:10? [if story.at("act1_timetable","last_call") or story.at("act1_timetable","hold")] => stand
@@ -72,7 +72,7 @@ Jo: I'd have picked the same, from in here. I'll be the one explaining to my mot
 
 ~ joint
 do story.apply("scout_joint")
-Jo: Fair. Nobody will thank you for it. That's how you can tell it's fair.
+Jo: Fair. My mother'll hate it. She hates a tie.
 => clock
 
 ~ clock
@@ -94,5 +94,5 @@ if story.has("report_ranch_first")
 elif story.has("report_roundhouse_first")
 	Jo: They heard. Second. We're a long-memoried people and there isn't much on the radio.
 else
-	Jo: Both read it on the same day. History's first.
+	Jo: They both had it inside a minute. Each one asked if the other knew.
 => hub

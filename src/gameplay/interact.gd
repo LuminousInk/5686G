@@ -14,7 +14,7 @@ func focus() -> String:
 		return "Exit    C) Camera"
 	var body = game.aim(3.5)
 	if body and body.has_meta("person"):
-		return "Talk to "+game.people.person_name(body.get_meta("person"))
+		return "Talk to "+casual(game.people.person_name(body.get_meta("person")))
 	if body and body.has_meta("fixture"):
 		return game.fixtures.hint(body.get_meta("fixture"))
 	if body and body.has_meta("pickup"):
@@ -90,3 +90,8 @@ func use() -> bool:
 func talk(body: Node3D) -> bool:
 	var page: Array = body.spec.get("talk",[body.spec.id,"start"]) if body is Person else [body.get_meta("person"),"start"]
 	return game.conversation.start(page[0],body,page[1])
+
+
+# "Talk to a woman with a cart", but "Talk to Jo Baca".
+static func casual(name: String) -> String:
+	return name[0].to_lower()+name.substr(1) if name.get_slice(" ",0) in ["A","An","The"] else name

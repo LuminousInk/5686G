@@ -80,7 +80,8 @@ func _process(delta: float) -> void:
 	clock += delta
 	turn += delta
 	if not get_tree().paused:
-		if said:
+		# Nobody is talked over: what comes in during a conversation waits for the end of it.
+		if said and not game.conversation.active:
 			said.left -= delta
 			if said.left<=0:
 				said = {}
@@ -105,10 +106,12 @@ func paint() -> void:
 		paint_goals(size,unit)
 	if said and not game.conversation.active:
 		var points := roundi(20*unit)
-		var wide := minf(760*unit,size.x-28)
+		# On a phone the thumbs own the corners, so words keep to the middle, under the sights.
+		var flat := size.x>size.y
+		var wide := size.x*.5 if Front.touch and flat else minf(760*unit,size.x-28)
 		var text: String = (said.who+": " if said.who else "")+said.text
 		var tall := HudArt.font().get_multiline_string_size(text,HORIZONTAL_ALIGNMENT_CENTER,wide,points).y
-		var y := size.y*.575-tall if Front.touch else size.y*(.8 if size.x>size.y else .7)-tall
+		var y := size.y*((.8 if flat else .575) if Front.touch else (.8 if flat else .7))-tall
 		block(Vector2((size.x-wide)*.5,y),text,points,wide,clampf(said.left*3,0,1),HORIZONTAL_ALIGNMENT_CENTER)
 	if head and not game.modal:
 		var fade := clampf(head.left*2,0,1)*clampf((6.5-head.left)*3,0,1)

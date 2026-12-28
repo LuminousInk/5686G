@@ -36,7 +36,7 @@
     },
     {
      "id": "build",
-     "objective": "Put a building up on one of the plots around the turntable.",
+     "objective": "Put a building up. The north-east plot is ready now, or raise the powerhouse by the west train.",
      "at": [
       "plot"
      ]
@@ -904,7 +904,7 @@
       "caps": 0,
       "reputation": {}
      },
-     "summary": "Forty miles of new rail, and a sign-in sheet with eleven names from your convoy.",
+     "summary": "Forty miles of new rail, laid by people in chains. Two of them had tags from your convoy.",
      "xp": 30,
      "event": "register_read"
     },
@@ -934,7 +934,7 @@
       "caps": 0,
       "reputation": {}
      },
-     "summary": "Eleven went north. Nine came back, and Ruth Teel.",
+     "summary": "Eleven went north. Ten came back, and Ruth Teel.",
      "xp": 160,
      "event": "camp_cleared"
     },

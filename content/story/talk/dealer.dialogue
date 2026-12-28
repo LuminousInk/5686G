@@ -4,7 +4,7 @@ if not story.has("met_dealer")
 	Dealer: Sit down. You're standing like somebody who still thinks the worst part's over.
 	Dealer: I deal cards, and what people say while they're losing. The second one pays.
 elif story.has("act1_complete")
-	Dealer: You played a bad hand slowly. That's all winning is.
+	Dealer: You're alive. I had money on it. Not a lot.
 elif story.has("teel_double")
 	Dealer: Your clerk sent me a thank-you note. Punched it and everything.
 elif story.has("dealer_deal_resolved")
@@ -43,7 +43,7 @@ Dealer: The best kind. Short.
 
 ~ tension
 Dealer: Ticket's in charge. The railroad thinks it is. The railroad's called Lone Star, and it's three men and a stamp.
-Dealer: Same tracks, different destinations. That's most of politics.
+Dealer: They send a letter every month telling Ticket he's fired. He uses the backs.
 => hub
 
 ~ east
@@ -51,7 +51,7 @@ Dealer: Until they duck behind the cars. Put your gun at the gantry end and make
 => END
 
 ~ west
-Dealer: Somewhere with two ways out. Everybody who picked one way out is a rumor now.
+Dealer: There's a gap behind the boxcars. I've measured it.
 => END
 
 ~ offer
@@ -114,7 +114,7 @@ Dealer: That waybill still says 9:15. I'd go and see Deacon about the bell.
 
 ~ aftermath
 if story.has("brazos_report_public")
-	Dealer: They walked him to the edge of town and gave him a canteen. Somebody spat, and then somebody else gave him a hat. People aren't one thing.
+	Dealer: They walked him to the edge of town and gave him a canteen. Somebody spat, and then somebody else gave him a hat.
 elif story.has("brazos_report_rail")
 	Dealer: The depot's got a new clerk. He's very friendly. I wouldn't tell him your shoe size.
 elif story.has("teel_double")

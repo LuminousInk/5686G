@@ -115,7 +115,7 @@ func raid(id: String) -> bool:
 	var groups: Array = plan.get("groups",[])
 	var lanes: Array = plan.get("lanes",[])
 	for turn in plan.get("turns",[]):
-		if turn.get("if",[]).all(game.story.has):
+		if turn.get("if",[]).all(game.story.has) and (not turn.has("at") or game.story.at(turn.at[0],turn.at[1])):
 			groups = turn.get("groups",groups)
 			lanes = turn.get("lanes",lanes)
 			break
@@ -201,6 +201,10 @@ func _physics_process(delta: float) -> void:
 			over()
 		else:
 			label = ""
+	# Doc Vance said she would come out once. She does.
+	if fighting and label=="raid_410" and game.hp>0 and game.hp<30 and game.story.has("vance_stands") and game.story.mark("vance_came"):
+		game.hp = mini(game.progress.max_hp(),game.hp+60)
+		game.news.say("Vance","Got you. Hold still. All right, stop holding still.")
 	if not built and game.story.built():
 		built = true
 	if built and game.story.at("act1_timetable","build"):

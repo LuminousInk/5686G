@@ -79,4 +79,5 @@ if story.has("clinic_stocked")
 	Vance: I've got forty sulfa and a grudge. Bring them to me before they stop swearing.
 else
 	Vance: I've got boiled sheets and a loud voice. We'll manage. We always say that.
+Vance: If you go down out there, I'll come and get you. Once. I'm not made of sheets.
 => hub

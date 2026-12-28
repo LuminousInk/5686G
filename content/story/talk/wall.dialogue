@@ -18,3 +18,12 @@ else
 ~ temple
 Volunteer: The marshal said you'd earned it. I said earned what? And then it was too late, I'd stood up.
 => END
+
+~ cousin
+Cousin: WHAT?
+- Thanks for coming. => loud
+- Never mind. => END
+
+~ loud
+Cousin: NO, I'M FINE STANDING.
+=> END

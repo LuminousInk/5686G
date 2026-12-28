@@ -7,6 +7,8 @@ Conductor: I don't have you on the manifest.
 - You're not getting that engine. => engine
 
 ~ engine
+do story.mark("parley_rough")
+Conductor: ...Don't take that tone on my platform, please. They hear it, you know. The big ones. It upsets them.
 Conductor: She's due out. She's been due out for some time. I've had complaints.
 - She's been cancelled. Look at the book. => relief
 - From who? => who
@@ -36,7 +38,9 @@ Conductor: Oh. Good. Nobody ever told me. I sent word, but nobody ever...
 - I have the board, Mr. Oakes. => sign
 
 ~ sign
-Conductor: You'll want to watch the north lead. It sticks. And there's an old fellow at the bus station, be kind about it.
+Conductor: You'll want to watch the north lead. It sticks.
+if not (story.has("brazos_report_public") or story.has("brazos_report_rail"))
+	Conductor: And there's an old fellow at the bus station. Be kind about it.
 Conductor: Four-eleven. I'm a minute over. They can dock me.
 Conductor: The ones behind me don't keep a timetable, friend. I'd stand clear.
 do story.hear("wendell_relieved")

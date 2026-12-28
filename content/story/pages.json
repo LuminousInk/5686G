@@ -93,6 +93,13 @@
     "if": [
      "plan_talking"
     ]
+   },
+   {
+    "who": "Vance",
+    "say": "I'm by the turntable! If you go down, go down near me!",
+    "if": [
+     "vance_stands"
+    ]
    }
   ],
   "raid_410_after": [
@@ -254,6 +261,30 @@
    "turns": [
     {
      "if": [
+      "plan_talking",
+      "parley_rough"
+     ],
+     "groups": [
+      {
+       "enemy_id": "skitter",
+       "count": 5
+      },
+      {
+       "enemy_id": "marauder",
+       "count": 3
+      },
+      {
+       "enemy_id": "stalker",
+       "count": 2
+      },
+      {
+       "enemy_id": "tyrant",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "if": [
       "plan_talking"
      ],
      "groups": [
@@ -272,9 +303,7 @@
      ]
     },
     {
-     "if": [
-      "plan_send"
-     ],
+     "if": [],
      "groups": [
       {
        "enemy_id": "skitter",
@@ -292,6 +321,10 @@
        "enemy_id": "dragoon",
        "count": 1
       }
+     ],
+     "at": [
+      "act1_timetable",
+      "send"
      ]
     }
    ]
@@ -321,7 +354,7 @@
     "ending_held"
    ],
    "head": "4:10",
-   "text": "The Conductor went down in the front corridor with his watch in his hand.\n\nIt had no hands on it. It had stopped nineteen years ago, at the minute somebody shut a gate."
+   "text": "The Conductor went down in the front corridor with his watch in his hand.\n\nSomebody had taken the hands off it. He had scratched six o’clock into the glass himself. That was when his shift ended."
   },
   {
    "if": [
@@ -329,6 +362,36 @@
    ],
    "head": "4:10",
    "text": "Number Six went north by herself with the throttle wired open.\n\nThey cheered when they saw her. You could hear it from the yard.\n\nThen, about forty miles up, there was a second sunset."
+  },
+  {
+   "if": [
+    "ending_sent",
+    "gang_warned"
+   ],
+   "text": "There was a camp at the forty-mile post. It was empty. Somebody had told them to be in a ditch by four, and they had believed it.\n\nThey are still walking in. Deacon has stopped asking who is at the gate."
+  },
+  {
+   "if": [
+    "ending_sent",
+    "gang_not_warned"
+   ],
+   "text": "There was a camp at the forty-mile post. Ruth had said so.\n\nNobody in the yard has asked how many. She keeps starting to count, and stopping."
+  },
+  {
+   "if": [
+    "ending_sent",
+    "knows_wendell"
+   ],
+   "text": "He was on the platform when she came in. She was on time.\n\nHe took his cap off."
+  },
+  {
+   "if": [
+    "ending_sent"
+   ],
+   "unless": [
+    "knows_wendell"
+   ],
+   "text": "Nobody has spoken on the loudspeakers since.\n\nTicket still looks up, every evening, at six."
   },
   {
    "if": [
@@ -344,7 +407,7 @@
    "unless": [
     "knows_wendell"
    ],
-   "text": "Ticket sat with the body until it got dark, and would not say why.\n\nYou never did find out his name."
+   "text": "Ticket sat with the body until it got light, and would not say why.\n\nYou never did find out his name."
   },
   {
    "if": [
@@ -401,7 +464,7 @@
    "if": [
     "gang_freed"
    ],
-   "text": "Ten people walked back in through the gate.\n\nDeacon opened it before anyone knocked."
+   "text": "Eleven people walked back in through the gate.\n\nDeacon opened it before anyone knocked."
   },
   {
    "head": "End of Act One",

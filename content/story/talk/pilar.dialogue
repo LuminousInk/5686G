@@ -75,5 +75,5 @@ Pilar: Ticket will tell you it's only an engine. Ticket sings to her. I've heard
 
 ~ stand
 do story.mark("pilar_stands")
-Pilar: I've parked nose out for nine years. Tonight I'm going to stand behind something I welded.
+Pilar: I've parked nose out for nine years. Tonight I'll stand by the east gap with the big rifle. If I miss, I was aiming at something else.
 => hub

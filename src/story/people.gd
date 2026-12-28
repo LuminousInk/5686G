@@ -97,7 +97,7 @@ func greet(body: Person) -> void:
 	var text := line_for(body.spec.id,"near")
 	if text:
 		pause = 5
-		game.news.say(String(body.spec.name).split(" ")[0] if not body.spec.get("full",false) else body.spec.name,text)
+		game.news.say(String(body.spec.name),text)
 		if not body.walking and body.life and body.life.has_animation("wave") and randf()<.4:
 			body.play("wave")
 

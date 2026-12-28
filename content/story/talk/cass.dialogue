@@ -12,14 +12,14 @@ else
 - Leave => END
 
 ~ haul
-Cass: Whatever's in the envelope. The secret to a long life in freight is a total lack of interest.
+Cass: Envelopes. Once a goat. I didn't ask about the goat either.
 => END
 
 ~ waybill
 Cass: I carry a lot of paper. I don't read it. Reading's extra.
 - [10 Caps] Then here's the extra. [if story.carry("caps") >= 10] => pay
 - [Driver] You read it. Every driver reads it. You want to know if it's the kind you get shot for. [if story.was("driver")] => tell
-- [Silver Tongue] People died at 6:40, Cass. It was on the page. You can say it to me or to them. [if story.perk("silver_tongue")] => tell
+- [Silver Tongue] They came at 6:40, Cass. It was on the page. You can say it to me or to them. [if story.perk("silver_tongue")] => tell
 - [Yard friend] The yard's going to ask next. They won't be sitting down. [if story.rep("roundhouse") >= 3] => tell
 - I'll look elsewhere. => END
 

@@ -80,7 +80,7 @@ func advertise(quest: String) -> void:
 				tracked = id
 				break
 	if stage!="locked" and objective(quest):
-		game.news.quest(specs[quest].title,objective(quest),finished(quest))
+		game.news.quest(specs[quest].title,objective(guide(quest)),finished(quest))
 
 
 func live(quest: String) -> bool:
@@ -109,12 +109,21 @@ func fire(event: String) -> void:
 				break
 
 
+# The main line hands some legs to a side job. While it does, that job says what to do and where.
+func guide(quest: String) -> String:
+	if specs[quest].get("main",false) and stage_of(quest).get("at",[]).is_empty() and not finished(quest):
+		for id in specs:
+			if id.begins_with("act1_") and id!=quest and live(id) and stage_of(id).get("at",[]):
+				return id
+	return quest
+
+
 # Where the tracked objective is. Places are fixed points or people.
 func goals() -> Array:
 	var found := []
 	if tracked.is_empty() or not quests.has(tracked):
 		return found
-	for id in stage_of(tracked).get("at",[]):
+	for id in stage_of(guide(tracked)).get("at",[]):
 		if id.ends_with("?"):
 			continue
 		var spot = locate(id)

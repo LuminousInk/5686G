@@ -6,14 +6,14 @@ if not story.has("met_envoy_chrome")
 	do story.mark("met_envoy_chrome")
 	Dutch: Dutch Harlan. I come with the building. They bolted me on last.
 elif story.has("kept_chrome")
-	Dutch: We're settling in. Nobody's stolen anything back yet.
+	Dutch: They've named the forge. They've named the forge's sister. I've lost track.
 elif story.has("sour_chrome")
-	Dutch: We're here for the walls. Let's leave it at that.
+	Dutch: One lad's crying about the gin. He's forty.
 elif story.has("heard_conductor")
-	Dutch: That voice last night. Is it always so well brought up?
+	Dutch: That voice on the speaker. My mother would've had him to supper.
 else
 	Dutch: Your yard's got character. I counted the holes.
-if story.can("near_keep") or not (story.has("kept_chrome") or story.has("sour_chrome"))
+if story.has("raid_640") and not (story.has("kept_chrome") or story.has("sour_chrome"))
 	Dutch: My riders are thirsty and they fix things better drunk. I told them there'd be a drink in it.
 	- Fine. One drink. Then the wall. => chrome_keep
 	- No drinking till the wall's done. => chrome_sour
@@ -37,14 +37,14 @@ if not story.has("met_envoy_brotherhood")
 	do story.mark("met_envoy_brotherhood")
 	Knight Okafor: Knight Okafor. We're here to secure hazardous technology. There's a reactor in your shed.
 elif story.has("kept_brotherhood")
-	Knight Okafor: We're settling in. Nobody's stolen anything back yet.
+	Knight Okafor: The guard is posted. He has named the reactor. I have asked him to stop.
 elif story.has("sour_brotherhood")
-	Knight Okafor: We're here for the walls. Let's leave it at that.
+	Knight Okafor: I have now said "boiler" four times. My eye twitches.
 elif story.has("heard_conductor")
-	Knight Okafor: That voice last night. Is it always so well brought up?
+	Knight Okafor: That voice on the speaker. It asked permission. I found that worse.
 else
-	Knight Okafor: Your yard's got character. I counted the holes.
-if story.can("near_keep") or not (story.has("kept_brotherhood") or story.has("sour_brotherhood"))
+	Knight Okafor: Your east gap is wide enough for a truck. I paced it. Twice.
+if story.has("raid_640") and not (story.has("kept_brotherhood") or story.has("sour_brotherhood"))
 	Knight Okafor: My orders are to seal it. My eyes say there's a clinic running off it. I'd like you to give me a reason.
 	- It stays on. Post a guard on it if that helps. => brotherhood_keep
 	- Tell your people it's a boiler. An ordinary boiler. => brotherhood_sour
@@ -68,14 +68,14 @@ if not story.has("met_envoy_ordo")
 	do story.mark("met_envoy_ordo")
 	Brother Ansel: I am Ansel. I speak for the machines here, since nobody asked them.
 elif story.has("kept_ordo")
-	Brother Ansel: We're settling in. Nobody's stolen anything back yet.
+	Brother Ansel: She liked the chapter on valves.
 elif story.has("sour_ordo")
-	Brother Ansel: We're here for the walls. Let's leave it at that.
+	Brother Ansel: The pump has told everyone.
 elif story.has("heard_conductor")
-	Brother Ansel: That voice last night. Is it always so well brought up?
+	Brother Ansel: The speaker is not to blame for what is said through it. I have told it so.
 else
-	Brother Ansel: Your yard's got character. I counted the holes.
-if story.can("near_keep") or not (story.has("kept_ordo") or story.has("sour_ordo"))
+	Brother Ansel: There is a relay by the gate that clicks when it is sad.
+if story.has("raid_640") and not (story.has("kept_ordo") or story.has("sour_ordo"))
 	Brother Ansel: The engine is lonely. I should like to read to her at night. The foreman said no, and then a second word.
 	- Read to her. Quietly. => ordo_keep
 	- The foreman said no. Both words. => ordo_sour
@@ -99,14 +99,14 @@ if not story.has("met_envoy_ledger")
 	do story.mark("met_envoy_ledger")
 	Miss Pryor: Pryor. We're a reputable firm. I say it first, to save time.
 elif story.has("kept_ledger")
-	Miss Pryor: We're settling in. Nobody's stolen anything back yet.
+	Miss Pryor: The gin's gone. I've four marriages to notarise.
 elif story.has("sour_ledger")
-	Miss Pryor: We're here for the walls. Let's leave it at that.
+	Miss Pryor: Don't look up. It's still a lovely sky.
 elif story.has("heard_conductor")
-	Miss Pryor: That voice last night. Is it always so well brought up?
+	Miss Pryor: The gentleman on the speaker. Does he have representation?
 else
-	Miss Pryor: Your yard's got character. I counted the holes.
-if story.can("near_keep") or not (story.has("kept_ledger") or story.has("sour_ledger"))
+	Miss Pryor: You've eleven kinds of padlock here and one key.
+if story.has("raid_640") and not (story.has("kept_ledger") or story.has("sour_ledger"))
 	Miss Pryor: There's a crate coming that isn't on your books. You could look at the crate, or you could look at the sky.
 	- I run a clean gate. Open it. => ledger_keep
 	- It's a lovely sky. => ledger_sour
@@ -130,14 +130,14 @@ if not story.has("met_envoy_rangers")
 	do story.mark("met_envoy_rangers")
 	Ranger Voss: Voss, Texas Rangers. I've a warrant for a man called Lyle. He stole a pie in Waco. It was eleven years ago.
 elif story.has("kept_rangers")
-	Ranger Voss: We're settling in. Nobody's stolen anything back yet.
+	Ranger Voss: Lyle made me a pie. It was the same pie.
 elif story.has("sour_rangers")
-	Ranger Voss: We're here for the walls. Let's leave it at that.
+	Ranger Voss: He's got as far as the water tower. I stopped for coffee.
 elif story.has("heard_conductor")
-	Ranger Voss: That voice last night. Is it always so well brought up?
+	Ranger Voss: I've heard hanging judges with less courtesy than that speaker.
 else
-	Ranger Voss: Your yard's got character. I counted the holes.
-if story.can("near_keep") or not (story.has("kept_rangers") or story.has("sour_rangers"))
+	Ranger Voss: Which one of these gentlemen is Lyle? Don't point. Just look at him.
+if story.has("raid_640") and not (story.has("kept_rangers") or story.has("sour_rangers"))
 	Ranger Voss: I've ridden a long way with this. I'd honestly like somebody to tell me to put it down.
 	- Put it down, Voss. => rangers_keep
 	- The law's the law. Give him a broom's length head start. => rangers_sour
@@ -161,14 +161,14 @@ if not story.has("met_envoy_eden")
 	do story.mark("met_envoy_eden")
 	Wren: I'm Wren. I brought eleven seedlings and a rule: nobody steps on the seedlings.
 elif story.has("kept_eden")
-	Wren: We're settling in. Nobody's stolen anything back yet.
+	Wren: Yours came up already. It's looking at me.
 elif story.has("sour_eden")
-	Wren: We're here for the walls. Let's leave it at that.
+	Wren: Three wilted. I told the rest they'd gone travelling.
 elif story.has("heard_conductor")
-	Wren: That voice last night. Is it always so well brought up?
+	Wren: I moved the seedlings away from that speaker. They didn't like him.
 else
-	Wren: Your yard's got character. I counted the holes.
-if story.can("near_keep") or not (story.has("kept_eden") or story.has("sour_eden"))
+	Wren: Whoever swept here swept the topsoil. We'll be all right. We'll get more.
+if story.has("raid_640") and not (story.has("kept_eden") or story.has("sour_eden"))
 	Wren: They need water before people do, just this week. I know how that sounds.
 	- One week. Then people first. => eden_keep
 	- People first. Sorry about the carrots. => eden_sour
@@ -192,14 +192,14 @@ if not story.has("met_envoy_rose")
 	do story.mark("met_envoy_rose")
 	Sister Agnes: Agnes. We bury the dead and patch the rest, and we don't ask which side they were on.
 elif story.has("kept_rose")
-	Sister Agnes: We're settling in. Nobody's stolen anything back yet.
+	Sister Agnes: One of them's asked for soup. He'll be trouble. That's a good sign.
 elif story.has("sour_rose")
-	Sister Agnes: We're here for the walls. Let's leave it at that.
+	Sister Agnes: They went at dusk, a minute apart. I've said the words.
 elif story.has("heard_conductor")
-	Sister Agnes: That voice last night. Is it always so well brought up?
+	Sister Agnes: He says please, on that speaker. The worst ones often do.
 else
-	Sister Agnes: Your yard's got character. I counted the holes.
-if story.can("near_keep") or not (story.has("kept_rose") or story.has("sour_rose"))
+	Sister Agnes: You've a man limping by the engine who says he isn't.
+if story.has("raid_640") and not (story.has("kept_rose") or story.has("sour_rose"))
 	Sister Agnes: Two of the ones you shot this week are still breathing. I'd like to keep it that way.
 	- Patch them up. Then point them at the road. => rose_keep
 	- They came to kill people here. No. => rose_sour
@@ -223,14 +223,14 @@ if not story.has("met_envoy_wattz")
 	do story.mark("met_envoy_wattz")
 	Gary: GREETINGS. I AM GARY. I HAVE BEEN SENT TO MEASURE YOUR SATISFACTION.
 elif story.has("kept_wattz")
-	Gary: We're settling in. Nobody's stolen anything back yet.
+	Gary: SATISFACTION IS UP. I HAVE TOLD NO ONE. I HAVE NO ONE.
 elif story.has("sour_wattz")
-	Gary: We're here for the walls. Let's leave it at that.
+	Gary: I HAVE STOPPED MEASURING. I HAVE STARTED KNITTING. IT IS ALSO MEASURING.
 elif story.has("heard_conductor")
-	Gary: That voice last night. Is it always so well brought up?
+	Gary: THE SPEAKER VOICE SCORED VERY HIGHLY ON MANNERS. I HAVE DELETED THE RESULT.
 else
-	Gary: Your yard's got character. I counted the holes.
-if story.can("near_keep") or not (story.has("kept_wattz") or story.has("sour_wattz"))
+	Gary: YOUR FACILITY HAS NO SUGGESTION BOX. I SUGGEST ONE. I HAVE NOWHERE TO PUT THIS.
+if story.has("raid_640") and not (story.has("kept_wattz") or story.has("sour_wattz"))
 	Gary: ON A SCALE OF ONE TO FIVE, HOW LIKELY ARE YOU TO BE ALIVE NEXT QUARTER? PLEASE BE HONEST. I AM ALSO LONELY.
 	- Five. Stay for the quarter, Gary. => wattz_keep
 	- Three. Stop measuring people. => wattz_sour
@@ -254,14 +254,14 @@ if not story.has("met_envoy_yard")
 	do story.mark("met_envoy_yard")
 	Bo: Bo Tillery. I live here now, I guess. I came with the scrap.
 elif story.has("kept_yard")
-	Bo: We're settling in. Nobody's stolen anything back yet.
+	Bo: I've put the door up. It's not attached to anything. It's a comfort.
 elif story.has("sour_yard")
 	Bo: We're here for the walls. Let's leave it at that.
 elif story.has("heard_conductor")
-	Bo: That voice last night. Is it always so well brought up?
+	Bo: I found that speaker's wires once. They don't go anywhere. I put the lid back.
 else
 	Bo: Your yard's got character. I counted the holes.
-if story.can("near_keep") or not (story.has("kept_yard") or story.has("sour_yard"))
+if story.has("raid_640") and not (story.has("kept_yard") or story.has("sour_yard"))
 	Bo: I dug up a box under the plot. It's got letters in it. Somebody's. I haven't read them. I've read one.
 	- Give them to Nettie. She'll know whose. => yard_keep
 	- Burn them. Nobody needs more ghosts. => yard_sour

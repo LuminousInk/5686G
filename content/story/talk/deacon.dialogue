@@ -9,7 +9,7 @@ elif story.at("act1_timetable","hold") or story.at("act1_timetable","send") or s
 elif story.at("act1_timetable","first_bell") or story.at("act1_timetable","second_bell")
 	Deacon: I've got one hand on the rope. You say when.
 else
-	Deacon: Gate's fine. I looked at it all night.
+	Deacon: Gate's fine. I've been looking at it.
 => hub
 
 ~ hub
@@ -36,10 +36,10 @@ else
 
 ~ stand
 do story.mark("deacon_stands")
-Deacon: I was going to anyway. But it's nice, being asked.
+Deacon: I was going to anyway. But it's nice, being asked. I'll get my cousin up here too. He's deaf, so he won't hear the speech.
 => hub
 
 ~ job
-Deacon: The last fellow opened it when somebody knocked. I'm told it was a very polite knock.
-Deacon: I don't open it.
+Deacon: The last fellow quit. Said he kept hearing somebody knock after hours. Very polite knock.
+Deacon: I've never heard it. I've never asked Ticket, either.
 => hub

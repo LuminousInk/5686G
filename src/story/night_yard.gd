@@ -55,8 +55,6 @@ func _ready() -> void:
 	moon.light_color = Color("a9c2ff")
 	moon.light_energy = .55
 	moon.shadow_enabled = false
-	moon.hide()
-	add_child(moon)
 	for row in game.data("towns/temple").props.street_lamp:
 		posts.append(Vector3(row[0],game.town.streets.height(row[0],row[1])+game.town.lift(row)+3.35,row[1]) if game.town else Vector3(row[0],3.5,row[1]))
 	for i in STREET:
@@ -86,11 +84,21 @@ func set_dark(value: float) -> void:
 		lamp.light_energy = on*15
 
 
+func _exit_tree() -> void:
+	if not moon.is_inside_tree():
+		moon.queue_free()
+
+
 func _process(delta: float) -> void:
 	var at: Vector3 = game.get_viewport().get_camera_3d().global_position if game.get_viewport().get_camera_3d() else game.player.global_position
 	dome.visible = amount>.12
 	dome.global_position = at
-	moon.visible = amount>.5 and game.corridor.daylight!=null
+	# The yard has one sun. The moon joins the scene only out where that sun is put away.
+	var out: bool = amount>.5 and game.corridor.daylight!=null
+	if out and not moon.is_inside_tree():
+		add_child(moon)
+	elif not out and moon.is_inside_tree():
+		remove_child(moon)
 	beat -= delta
 	if beat>0:
 		return

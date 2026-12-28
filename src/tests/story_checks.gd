@@ -16,7 +16,7 @@ static func run(session, tell: Callable) -> void:
 	await guards()
 	await act("held",{"power":"Clinic first","spill":"[10 Caps]","name":"Put it on the board","call":"","first":"Palo Pinto first","end":"We don't give him anything"})
 	await act("sent",{"power":"Freight","spill":"","name":"Lock it in your drawer","call":"I'm the one who's coming","first":"The yard first","end":"Send him the engine"})
-	await act("relieved",{"power":"[3 Circuitry]","spill":"","turn":true,"name":"We write them","call":"[Forged order]","first":"same page","end":"I'll go out and relieve him","sides":true})
+	await act("relieved",{"power":"[6 Circuitry]","spill":"","turn":true,"name":"We write them","call":"[Forged order]","first":"same page","end":"I'll go out and relieve him","sides":true})
 	game.saves.restore(before)
 	game.modal = ""
 
@@ -189,9 +189,9 @@ static func act(ending: String, way: Dictionary) -> void:
 	story.mark("convoy_home")
 	game.people.refresh()
 	kept("Milepost 9")
-	ok = Talk.with(game,"jo",["Nine of ours",way.first]) and story.at("act1_timetable","last_call") and ok
+	ok = Talk.with(game,"jo",["Ten of ours",way.first]) and story.at("act1_timetable","last_call") and ok
 	kept("last call")
-	ok = Talk.with(game,"ticket",["About No. 6",way.end]+(["last thing he ever"] if ending=="sent" else [])) and ok
+	ok = Talk.with(game,"ticket",["About No. 6",way.end]+(["last thing he ever","It's said"] if ending=="sent" else [])) and ok
 	if ending=="sent":
 		game.player.position = Vector3(-1.95,.003,-14)
 		game.player.rotation.y = -PI/2

@@ -1,4 +1,7 @@
 ~ start
+if story.has("teel_double") and story.has("convoy_home")
+	Teel: She's home. I gave her the socks. I'm still writing to them. I've told them you have a moat.
+	=> END
 if story.has("teel_double")
 	Teel: I told them your walls were painted cardboard. I added a drawing.
 	=> END
@@ -20,13 +23,14 @@ Teel: No. But if you sit at a bus stop, people don't ask what you're doing. They
 ~ punch
 Teel: Yes. Oh, I'm so glad. I thought it would be somebody with a dog.
 Teel: They took Ruth in the spring. My daughter. A voice rang the depot, very polite, and said she was in good hands and could we discuss scheduling.
+Teel: I sent your tag up with the freight, with the hole in it. I thought somebody might read it.
 Teel: Every timetable buys her a week. I leave a letter in with it. I don't know if she gets them.
 - Where is she? => where
-- Eleven of mine are up there too. => where
-- You booked six dead people into my yard. => dead
+- Eleven of mine were taken tonight. Same place? => where
+- You booked a raid on my yard. By the minute. => dead
 
 ~ dead
-Teel: I know. I know their names. I look them up afterwards. I don't know if that's better or worse.
+Teel: I know. I listen for it. I sit here at the time I wrote down and I listen.
 => where
 
 ~ where

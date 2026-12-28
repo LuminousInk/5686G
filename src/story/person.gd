@@ -76,8 +76,14 @@ func seat(at: Vector3) -> void:
 	set_meta("seat",box)
 
 
+# Where they go in a raid. Being asked to stand can change it.
+func post() -> Dictionary:
+	var asked: Dictionary = spec.get("stand",{})
+	return asked if asked and game.story.has(asked["if"]) else spec.raid
+
+
 func settle() -> void:
-	var row: Dictionary = spec.raid if hiding and spec.has("raid") else spec.spots[spot]
+	var row: Dictionary = post() if hiding and spec.has("raid") else spec.spots[spot]
 	figure.rotation.y = deg_to_rad(row.get("face",0))
 	var pose: String = row.get("clip","idle")
 	play(["idle","idle2","idle3"][String(name).hash()%3] if pose=="idle" else pose)
@@ -137,7 +143,7 @@ func alarm(on: bool) -> void:
 	if hiding==on or not spec.has("raid"):
 		return
 	hiding = on
-	go(mark(spec.raid) if on else mark(spec.spots[spot]),spec.raid.get("via",[]) if on else [])
+	go(mark(post()) if on else mark(spec.spots[spot]),post().get("via",[]) if on else [])
 
 
 func go(to: Vector3, via := []) -> void:
@@ -208,7 +214,7 @@ func walk(delta: float, away: float) -> void:
 
 # The ones with rifles pick a target they can see, take their time, and do not always hit.
 func stand(delta: float) -> void:
-	if spec.raid.get("clip","")!="aim" or not game.people.armed:
+	if post().get("clip","")!="aim" or not game.people.armed:
 		return
 	reload -= delta
 	if flash and reload<float(get_meta("beat",1.6))-.07:

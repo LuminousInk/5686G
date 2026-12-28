@@ -3,6 +3,7 @@ if not story.has("met_ticket")
 	do story.mark("met_ticket")
 	Ticket: You're the one who shot the three that followed you in. Good. I had the broom out already.
 	Ticket: Name's Ticket. I run this yard. Seventeen of you left Belton and six got to my gate, so I'm sorry, and also I'm out of blankets.
+	Ticket: Nobody's ever found a body from a convoy, mind. I don't know if that's the good news.
 	=> background
 elif story.has("act1_complete")
 	Ticket: Still here. Both of us. Don't read anything into it.
@@ -40,7 +41,7 @@ Ticket: Doc Vance has been the only one who can sew for two years. Go be nice to
 
 ~ passenger
 do story.mark("was_passenger")
-Ticket: Well, you got off at the right stop. That's most of the skill.
+Ticket: Well, you got off at the right stop. Can you lift?
 => job
 
 ~ job
@@ -70,9 +71,9 @@ Ticket: Big black engine, right behind me. Don't touch anything warm.
 - What am I looking for, exactly? [if story.at("act1_pilot_light","inspect")] => waiting
 - What do you want built? [if story.at("act1_timetable","build")] => build
 - About No. 6 and the 4:10. [if story.at("act1_timetable","last_call")] => plan
-- I've changed my mind about the plan. [if story.can("t_unhold") or story.can("t_unsend") or story.can("t_untalk")] => rethink
-- You knew that voice. [if story.has("heard_conductor") and not story.has("knows_wendell")] => voice
-- Tell me about Wendell. [if story.has("knows_wendell") and not story.has("ticket_told")] => wendell
+- I've changed my mind about the plan. [if story.can("t_unhold") or story.can("t_unsend") or story.can("t_untalk") and not story.has("parley")] => rethink
+- You knew that voice. [if story.has("heard_conductor") and not story.has("act1_complete") and not story.has("knows_wendell")] => voice
+- Tell me about Wendell. [if story.has("knows_wendell") and story.has("heard_conductor") and not story.has("ticket_told")] => wendell
 - How's the power holding? [if story.has("pilot_light_resolved")] => aftermath
 - Where should I stand when they come? => advice
 - Show me what you're selling. => shop
@@ -90,8 +91,8 @@ Ticket: We'll come to that. First, there's enough spare in her for one good load
 - Clinic first. People, then boxes. => clinic
 - Freight. Boxes are what people eat out of. => freight
 - They take turns. => share
-- [3 Circuitry] Split the feed off the third bus. Run both. [if story.carry("circuitry") >= 3] => rewire
-- [Junkyard Mechanic] That's not a load problem, that's a wiring problem. [if story.perk("junkyard_mechanic") and story.carry("circuitry") >= 3] => rewire
+- [6 Circuitry] Split the feed off the third bus. Run both. [if story.carry("circuitry") >= 6 and not story.perk("junkyard_mechanic")] => rewire_dear
+- [Junkyard Mechanic, 3 Circuitry] That's not a load problem, that's a wiring problem. [if story.perk("junkyard_mechanic") and story.carry("circuitry") >= 3] => rewire
 - Give me a minute. => END
 
 ~ clinic
@@ -112,6 +113,10 @@ Ticket: Turns. Fine. Everybody gets half of what they need, all of the time. It'
 Ticket: Thirty caps. Now go raise something on one of those plots before somebody buries somebody in it.
 => END
 
+~ rewire_dear
+do story.give("circuitry",-3)
+=> rewire
+
 ~ rewire
 do story.apply("pilot_rewire")
 Ticket: Huh.
@@ -120,8 +125,8 @@ Ticket: Go put something up on a plot. Anything. I want to see what else I've be
 => END
 
 ~ build
-Ticket: There's four plots around the turntable. Clear one, pick a building, stand back.
-Ticket: Everybody who can hammer belongs to somebody. Rangers, Eden, the Brotherhood. You put up their building, you get their people. Some of them won't share a yard. You'll find out which.
+Ticket: Four plots round the turntable. Only the north-east one's any use till there's a powerhouse, over by the west train. Start with either.
+Ticket: Get the lights on and people come. Rangers, Eden, the Brotherhood. Some of them won't share a yard. You'll find out which.
 Ticket: If you can't stand any of them, a salvage yard doesn't have opinions.
 => END
 
@@ -139,10 +144,12 @@ do story.trade()
 => END
 
 ~ aftermath
-if story.has("clinic_priority_promised")
+if story.has("ending_sent")
+	Ticket: Off the powerhouse now. It isn't the same. She used to tick, cooling down. I keep waiting for the next tick.
+elif story.has("clinic_priority_promised")
 	Ticket: Clinic's warm. The dock lifts by hand and tells me about it.
 elif story.has("freight_priority_promised")
-	Ticket: Hoist's running. Doc Vance boiled a scalpel on a campfire this morning. She made eye contact the whole time.
+	Ticket: Hoist's running. Doc Vance is boiling a scalpel over a campfire. She makes eye contact the whole time.
 elif story.has("both_promised")
 	Ticket: Both running. They've started a rumor I'm competent.
 else
@@ -193,6 +200,8 @@ Ticket: He wants No. 6. With her he can pull forty miles of iron and people down
 Ticket: So. I see it two ways.
 if story.has("knows_wendell")
 	Ticket: Three. But you'd have to be the one to walk out there.
+else
+	Ticket: There might be a third. Ask me about that voice, if you can stand it.
 - We don't give him anything. We hold the yard. => hold
 - He wants an engine? Send him the engine. Reactor open. => send
 - I'll go out and relieve him. [if story.can("t_talk")] => talk
@@ -212,14 +221,28 @@ Ticket: Thirty years I've kept her warm.
 - Let's find another way. => plan
 
 ~ send_sure
+Ticket: Ruth says there's another gang laying rail at the forty-mile camp. Somebody ought to say that out loud before you fit it.
+- [The Dealer's clerk] Teel can write them one more timetable. Get clear by four. [if story.has("teel_double")] => warn
+- [The mast] Hollis can put it on the air. Slave gangs have ears. [if story.has("mast_live")] => warn
+- It's said. Give me the governor. => sent_anyway
+- Then no. Let's find another way. => plan
+
+~ warn
+do story.mark("gang_warned")
+Ticket: That might do it. It might also tell him she's coming hot. I'd still rather you sent it.
+=> send_go
+
+~ sent_anyway
+do story.mark("gang_not_warned")
+Ticket: All right. I just didn't want to be the only one who'd heard it.
+=> send_go
+
+~ send_go
 do story.apply("t_send")
 Ticket: Don't be sorry. She's an engine. She wants to go somewhere. Fit it, then have Deacon ring the bell. We hold them till she's rolling.
 => END
 
 ~ talk
-if not story.has("has_dispatch_book")
-	Ticket: With what? You'll need more than his name. Lottie Greer kept his things. There's a rule book.
-	=> plan
 do story.apply("t_talk")
 Ticket: Take his book. Walk out the front. Don't shout. He hated shouting.
 Ticket: And tell him... No. Just tell him the board's clear.

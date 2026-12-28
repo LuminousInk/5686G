@@ -77,7 +77,10 @@
     ],
     "face": 10,
     "clip": "aim"
-   }
+   },
+   "if": [
+    "raid_915"
+   ]
   },
   {
    "id": "vance",
@@ -156,6 +159,15 @@
     ],
     "face": 200,
     "clip": "cower"
+   },
+   "stand": {
+    "if": "pilar_stands",
+    "at": [
+     14,
+     3
+    ],
+    "face": 90,
+    "clip": "aim"
    }
   },
   {
@@ -1263,6 +1275,39 @@
    "unless": [
     "act1_complete"
    ]
+  },
+  {
+   "id": "cousin",
+   "name": "Deacon's cousin",
+   "look": "town_f",
+   "spots": [
+    {
+     "at": [
+      -4.2,
+      20.5
+     ],
+     "face": 0,
+     "clip": "idle"
+    }
+   ],
+   "raid": {
+    "at": [
+     -4.2,
+     20.5
+    ],
+    "face": 0,
+    "clip": "aim"
+   },
+   "talk": [
+    "wall",
+    "cousin"
+   ],
+   "if": [
+    "deacon_stands"
+   ],
+   "unless": [
+    "act1_complete"
+   ]
   }
  ],
  "barks": {
@@ -1299,7 +1344,7 @@
      "if": [
       "convoy_home"
      ],
-     "say": "Ten home. I keep counting them like they'll change."
+     "say": "Eleven home. I keep counting them like they'll change."
     }
    ]
   },
@@ -1373,7 +1418,7 @@
   },
   "survivor": {
    "near": [
-    "I still wake up at shift change."
+    "They rang a bell for water. I keep listening for it."
    ]
   },
   "ruth": {

@@ -5,7 +5,7 @@ if not story.has("met_hollis")
 elif story.has("radio_music")
 	Hollis: Hear that? That's my record. That's my record coming out of your sky.
 elif story.has("radio_news")
-	Hollis: Somebody from Belton wrote in. Wrote in! About the weather!
+	Hollis: Somebody in Belton answered! They said to turn it down!
 else
 	Hollis: Testing. One, two. Just you, then.
 - What would it take to put the yard on the air? [if story.can("air_accept")] => offer

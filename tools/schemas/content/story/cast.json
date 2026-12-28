@@ -40,7 +40,10 @@
         "face": {
          "type": "number"
         },
-        "seated": {"type": "boolean"}, "clip": {
+        "seated": {
+         "type": "boolean"
+        },
+        "clip": {
          "type": "string"
         },
         "via": {
@@ -67,7 +70,10 @@
        "face": {
         "type": "number"
        },
-       "seated": {"type": "boolean"}, "clip": {
+       "seated": {
+        "type": "boolean"
+       },
+       "clip": {
         "type": "string"
        },
        "via": {
@@ -115,6 +121,33 @@
       "items": {
        "type": "string"
       }
+     },
+     "stand": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "if": {
+        "type": "string"
+       },
+       "at": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "face": {
+        "type": "number"
+       },
+       "clip": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "if",
+       "at"
+      ]
      }
     },
     "required": [
