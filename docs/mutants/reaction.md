@@ -50,3 +50,16 @@ The native witness loads only typed position and quaternion tracks, samples the 
 - For edges over 1 mm and triangles over 1 mm², the lab checks edge ratios between 0.5 and 2 and area ratios between 0.4 and 2.5. It also flags reversed normals against a local prediction from the triangle’s mean skin weights. These are screening thresholds. Review outliers, lighting and silhouette in motion before accepting a take visually.
 
 The Python controls re-solve the take byte for byte, check donor gestures, hip displacement and fixed ankles, and reject bad calibrations, poses and reports. The Godot controls exercise malformed channels, unexpected fields, digest mismatch and repeated seeks in different orders. Neither test loads campaign data or writes a save.
+
+## Inspect the reaction interactively
+
+Keep the path and digest from the accepted run in the same private shell.
+
+```sh
+godot --path src res://tests/mutant_lab/review.tscn -- "$out/take.json" "$pin"
+godot --headless --path src -s res://tests/mutant_lab/review_witness.gd -- "$out/take.json" "$pin"
+```
+
+Press **Enter** to play the take from its start. **Space** pauses and switches between the current take pose and the authored reference. You can inspect the original clip, then press Space again to return to exactly the same point in the take. **L** toggles repetition with a short hold. **P** pauses or resumes, **T** switches speed, and **← / →** step one key at 120 Hz on the take or 60 Hz on the source. Use the usual FPS range controls to move, turn the actor, compare materials or hide the display.
+
+For native screenshots, run the review witness with a display, drop `--headless` and append an existing private capture directory after the digest. The three output names must be unused. This route never writes to the checkout.
