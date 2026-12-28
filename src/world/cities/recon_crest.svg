@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="1024" viewBox="0 0 512 1024">
+ <defs>
+  <linearGradient id="evening" x2="0.3" y2="1"><stop stop-color="#25425b"/><stop offset=".6" stop-color="#132638"/><stop offset="1" stop-color="#3a525d"/></linearGradient>
+  <linearGradient id="fade" x2=".024" y2="0" spreadMethod="reflect"><stop stop-color="#9ca285" stop-opacity=".21"/><stop offset=".72" stop-color="#020605" stop-opacity=".11"/><stop offset="1" stop-color="#0c0e08" stop-opacity=".08"/></linearGradient>
+  <path id="w" fill="#e8d5a0" stroke="#121b23" stroke-width="5" d="M-213-114L-48-81L-50-38L-194-76ZM-181-54L-57-22L-49 10L-164-19ZM-152 6L-48 27L-39 62L-120 40Z"/>
+  <path id="pin" d="M-17-152H17L19-94H-19Z"/>
+  <g id="unit">
+   <use xlink:href="#w"/><use xlink:href="#w" transform="scale(-1 1)"/>
+   <g fill="#c5d7d5">
+    <use xlink:href="#pin"/><use xlink:href="#pin" transform="rotate(30)"/><use xlink:href="#pin" transform="rotate(60)"/>
+    <use xlink:href="#pin" transform="rotate(90)"/><use xlink:href="#pin" transform="rotate(120)"/><use xlink:href="#pin" transform="rotate(150)"/>
+    <use xlink:href="#pin" transform="rotate(180)"/><use xlink:href="#pin" transform="rotate(210)"/><use xlink:href="#pin" transform="rotate(240)"/>
+    <use xlink:href="#pin" transform="rotate(270)"/><use xlink:href="#pin" transform="rotate(300)"/><use xlink:href="#pin" transform="rotate(330)"/>
+    <circle r="125"/><circle r="93" fill="#1e3442"/>
+   </g>
+   <path d="M0-88L22-29L87-25L36 15L52 77L0 42L-52 77L-36 15L-87-25L-22-29Z" fill="#f1db9d"/>
+   <path d="M0-88V0L87-25L36 15L0 0L52 77L0 42V0L-52 77L-36 15L0 0L-87-25L-22-29Z" fill="#b8804f"/>
+  </g>
+ </defs>
+ <rect width="512" height="1024" fill="url(#evening)"/>
+ <path d="M41 0V1024M471 0V1024" stroke="#86b5c6" stroke-width="49"/>
+ <path d="M75 0V1024M437 0V1024" stroke="#ebdbad" stroke-width="6"/>
+ <g fill="#90a9a9"><path d="M81 571L256 674L431 571V628L256 724L81 628Z"/><path d="M81 671L256 774L431 671V728L256 824L81 728Z"/></g>
+ <use xlink:href="#unit" transform="translate(256 283) scale(1.09)"/>
+ <path d="M152 501H360" stroke="#ebdbad" stroke-width="7"/>
+ <path d="M37 96L92 119L25 107ZM76 523L239 514L169 524ZM313 311L388 299L332 313ZM272 602L486 552L412 577ZM69 851L219 777L128 830ZM89 104L417 80L159 107ZM351 177L436 172L391 182Z" fill="#14202a" opacity=".92"/>
+ <rect width="512" height="1024" fill="url(#fade)"/>
+</svg>

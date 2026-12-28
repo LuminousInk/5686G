@@ -13,3 +13,7 @@ static func register(catalog,site: Dictionary) -> void:
 			catalog.register("exchange",at+Vector2.LEFT*5.,0.,EXCHANGE.staff,384.)
 		"nukees":
 			catalog.register("pit_lane",at,0.,ASPHALT.staff,465.)
+		"fort_hood":
+			catalog.register("air_recovery",at,0.,preload("res://world/population/connally.gd").staff,422.)
+		"waco_bridge":
+			catalog.register("vehicle_inspection",at,0.,preload("res://world/population/bridge_detail.gd").staff,383.)
