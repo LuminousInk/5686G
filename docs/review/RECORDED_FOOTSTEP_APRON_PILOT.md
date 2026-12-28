@@ -1,0 +1,11 @@
+# Optional recorded footsteps pilot — existing Roundhouse apron, not a new terrain system
+
+[Source-only R002 patch](https://github.com/LuminousInk/5686G/blob/2416a673d11b45c03fc7672de7ab74c472832eec/docs/review/FOOTSTEP_CONCRETE_APRON_R002.patch) is separate from R011 cumulative gameplay review. No source audio bytes, private source files, or owning branch changes are committed. Code-only schema/UV/import/native 174/174 and strict save pass. Patch SHA-256 06ecd58f56e73e1b59b6349c161b352c7b21be87096dc420fdaddca66e2c18a6.
+
+Actual baseline controller had three declared footstep slots but no dispatch. Candidate uses only same-tick actual grounded movement, one downward query when a step is due (no continuous rays), exact verified DepotYard outer apron radius >=8.05 m at flat authored level, and no guessed unknown surfaces. Suppressed in idle, pause, menus, death, airborne travel and vehicle entry. **Unresolved source slot remains silent**, no procedural replacement requested.
+
+Authorized original MGW PavementTiles_Mono_01.wav from [creator pack](https://mgw-sound-design.itch.io/footsteps-mini-sound-pack) original SHA4d6123175b8a0eaf8c8a0b42a76e1d47768c2a5643038bca2dd3fcd0e4afc247; recorded pavement proxy, not verified concrete or caliche. Private pilot mono average L/R and 48 kHz PCM16 resample, .625 s, derivative SHA15bea2ad9d5203845eff0b54ca86c9428c065f39146b9411d8f6978bd0e62ad2, loaded by existing res://archive/sfx/footstep.concrete.wav slot. Creator license allows game incorporation and edits, not standalone redistribution; acquire normally from author. No recording is committed here.
+
+- Original-controller route test 22/22 dispatch; actual private imported source and emitter identity + 3 tests: **25/25**.
+- No recorded byte installed: **12/12** real movement and unresolved silence.
+- Full code-only native174/174, strict save. Code-only full log SHA4c8fbe5a9780be68b17531c9c49ca526cabec70914b8559f324b91f6309c4a52; source pilot log SHAec70018604ae9c8f66d26e19212f815cd69138d8d8ff702d896bf3b40393ef46. Dummy audio device, no audible mix quality/device claim. Await actual auditory review with the private source and graphical owner acceptance; no terrain effects, no wholesale footstep replacement.
