@@ -55,3 +55,5 @@ Landscape starts with the whole group. Portrait starts with the first wearer. Ta
 | L / H | Toggle lighting, or hide the overlay. Tap again to restore it. |
 
 The detailed group intentionally keeps every outfit resident for comparison. Profile memory, animation and effects separately before any gameplay integration. This scene has no authority over gameplay distance settings, global render quality, touch bindings or a device budget.
+
+For an isolated NPC firing test with private equipment, see [held equipment](equipment.md).

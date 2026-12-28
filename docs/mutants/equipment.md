@@ -1,0 +1,54 @@
+# Held equipment and NPC firing
+
+These opt-in witnesses use the [private lineup](lineup.md). They create an isolated session and never start a world, spend player inventory, write saves or install a character in gameplay. The firing test runs the project's actual session ray queries and damage function, FPS capsule and pooled weapon effects. The only player control in this test is the scripted sidestep.
+
+## Run in Godot 4.6
+
+Use an authorized local installation and the [source variables](README.md). Keep the original character, equipment, derived display, wardrobe, pose data and all visual evidence outside Git. Check the acquisition record and rights independently. Every path below comes from the private handoff. `row` is zero-based. The final argument, if present, must point to an existing private folder with no files at the planned output names.
+
+```sh
+lab=res://tests/mutant_lab
+godot --headless --path src -s "$lab/held_witness.gd" -- \
+  "$lineup" "$lineup_sha" "$row" "$equipment" "$equipment_sha"
+godot --headless --path src -s "$lab/fire_witness.gd" -- \
+  "$lineup" "$lineup_sha" "$row" "$equipment" "$equipment_sha"
+godot --path src -s "$lab/fire_witness.gd" -- \
+  "$lineup" "$lineup_sha" "$row" "$equipment" "$equipment_sha" "$private_folder"
+```
+
+Inspect both the process status and the engine log. In graphical mode the firing witness captures `fire.png`, `eyes.png` and `kick.png`. The separate mount witness can capture `hold.png`, `response.png` and `hands.png` with the same arguments. No images are required for the headless checks.
+
+## Private loadout
+
+Supply a digest-bound UTF-8 JSON object with exactly the following fields.
+
+| Field | Meaning |
+| --- | --- |
+| `format` | `mutant-lab-loadout-1` |
+| `source`, `kit` | Digests of the supplied actor bytes and the selected wardrobe settings, respectively |
+| `stance` | Object with `path` and `sha256` for a 120 Hz pose-only take. Use the `hold` action on the same calibration, clip and reference tick. |
+| `palms` | Two grip records, dominant then supporting hand |
+| `item`, `support` | Two distinct rigid prop records, one for the original equipment and one for its fitted hand guards |
+| `emitter` | Three coordinates at the visible tip, in metres in the first pose’s visual frame. The firing direction is local +Z. |
+
+Each grip record has exactly `bind` (skin bind index), `wrist` (reference joint origin), `rotation` (reference joint xyzw unit quaternion), `local` (grasp in the joint’s orthonormal frame) and `point` (same grasp in the visual frame). The first sample includes all clearance and uses the fitted posture. The last sample must return to it. Keep the original byte and motion receipts, naming any separately authored posing work. A fitted recoil must never be described as a clip from a static prop.
+
+Each prop record has `path`, `sha256`, `triangles`, `offset`, `rotation` and `scale`. Place a uniformly scaled item in the visual frame with xyzw rotation and a metre offset. Use only verified static indexed triangles, one local GLB buffer, embedded PNGs up to 2K and no external URIs. The optional specular/glossiness material path can produce a conversion warning. Review the result under actual light. The source model and garment keep their own materials.
+
+Before approval, check the visible surface, expected triangle count and emitter against the original. Scan the complete movement against the body and garment. Do this again after any pose, kit or mount change. A runtime grip check alone cannot detect a plate passing through a shoulder.
+
+## Integration boundary
+
+`held.gd` owns pose playback until detach. While equipped, the ordinary lineup sampler and its local reaction request are disabled on that wearer. The second grip must follow the first within 1 mm and 0.003 radians. Detach restores the previous bone transforms, frees only the dedicated player and equipment, and leaves the shared source animation library intact.
+
+`held_fire.gd` exposes `advance(trigger)` at 60 physics ticks per second. The caller owns movement, target selection and facing. Each burst starts after a warning. A ray from the body to the emitter first checks for close obstructions. The shot then follows the posed +Z axis, so blocking the shot or leaving that line affects the result. Only the first hit on the session player invokes `damage`. The bench borrows existing ranged NPC balance values. Magazine, recovery and warning times are lab tuning. No additional economy keys or save fields exist.
+
+| Signal or command | Owner handoff |
+| --- | --- |
+| `changed(state, tick)` | Idle, windup, burst, recover, reload, stagger or defeat |
+| `fired(origin, end, kind, hit_player)` | World-space trace and resolved surface for the fired round. Damage is already resolved. |
+| `cue(name, position)` | Optional windup, combat gunshot and combat reload hooks. The automated bench is silent. |
+| `interrupt(false, frames)` | Stagger cancels the current attack. |
+| `interrupt(true)` | Stop permanently. The encounter owner handles removal, drops and persistence. |
+
+Reload and stagger in this initial witness are state transitions. The recoil uses the dedicated take. The player viewmodel, main HUD, ongoing AI and shared files are outside this experiment. These scripted trials do not measure phone performance.

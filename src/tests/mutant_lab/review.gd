@@ -5,7 +5,7 @@ extends "res://tests/mutant_lab/range.gd"
 const Take = preload("res://tests/mutant_lab/take_player.gd")
 const Packet = preload("res://tests/mutant_lab/detail_packet.gd")
 const Display = preload("res://tests/mutant_lab/detail_display.gd")
-const TITLES := {&"idle": "Idle", &"hurt": "Hit reaction", &"strike": "Strike"}
+const TITLES := {&"idle": "Idle", &"hurt": "Hit reaction", &"strike": "Strike", &"hold": "Equipment hold"}
 const REST_SECONDS := 0.55
 var take := Take.new()
 var display := Display.new()

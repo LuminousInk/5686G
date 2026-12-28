@@ -20,6 +20,7 @@ var phase := 0.0
 var shape := ""
 var impact := -1.0
 var active := false
+var holding := false
 var surfaces: Array[Mesh] = []
 
 
@@ -73,7 +74,7 @@ func _showing_detail() -> bool:
 
 
 func sample(clock: float, distance: float) -> bool:
-	if not _showing_detail() or not is_finite(clock) or clock < 0.0:
+	if holding or not _showing_detail() or not is_finite(clock) or clock < 0.0:
 		return false
 	var local := clock + phase
 	var hit := clock - impact if impact >= 0.0 else -1.0
@@ -83,7 +84,7 @@ func sample(clock: float, distance: float) -> bool:
 
 
 func react(clock: float) -> bool:
-	if not active or not is_finite(clock) or clock < 0.0:
+	if holding or not active or not is_finite(clock) or clock < 0.0:
 		return false
 	if impact >= 0.0 and clock >= impact and clock - impact < fit.pair.hurt.animation.length:
 		return false
@@ -92,6 +93,7 @@ func react(clock: float) -> bool:
 
 
 func close() -> void:
+	holding = false
 	active = false
 	surfaces.clear()
 	if is_instance_valid(body):

@@ -1,0 +1,166 @@
+extends RefCounted
+## Lab NPC only. Fire on the physics clock. Resolve each hit from the actual
+## emitter, then let the project's visual pool draw the same shot.
+
+const Equipment = preload("res://tests/mutant_lab/held.gd")
+const Session = preload("res://gameplay/session.gd")
+const HZ := 60
+const WINDUP := 37
+const RECOVER := 50
+const RELOAD := 100
+const MAGAZINE := 8
+const BURST := 4
+const INTERVAL := 8
+
+signal changed(state: StringName, tick: int)
+signal fired(origin: Vector3, end: Vector3, kind: String, hit_player: bool)
+signal cue(name: StringName, position: Vector3)
+
+var game: Session
+var gear: Equipment
+var shooter: CharacterBody3D
+var pool: WeaponVfxPool
+var reach := 0.0
+var damage := 0
+var color: Color
+var speed := 0.0
+var state := &"idle"
+var elapsed := 0
+var tick := 0
+var rounds := MAGAZINE
+var spent := 0
+var fired_at := -INTERVAL
+var cooldown := 0
+
+
+func setup(session: Session, held: Equipment, actor: CharacterBody3D, vfx: WeaponVfxPool,
+		profile: Dictionary, effect: Dictionary) -> bool:
+	if game or not session or not session.is_inside_tree() or not held or not held.ready:
+		return false
+	if not actor or not actor.is_inside_tree() or not session.player or not vfx or not vfx.is_inside_tree():
+		return false
+	if not profile.has_all(["game_damage", "range"]) or not effect.has_all(["speed", "tracer"]):
+		return false
+	reach = float(profile.range)
+	damage = int(profile.game_damage)
+	speed = float(effect.speed)
+	color = Color(String(effect.tracer))
+	if not is_finite(reach) or not is_finite(speed) or reach <= 0.0 or speed <= 0.0 or damage < 1:
+		return false
+	game = session
+	gear = held
+	shooter = actor
+	pool = vfx
+	return true
+
+
+func _enter(next: StringName) -> void:
+	state = next
+	elapsed = 0
+	changed.emit(state, tick)
+
+
+func _origin() -> Vector3:
+	return gear.wearer.visual.global_position + Vector3.UP * 1.2
+
+
+func _clear(to: Vector3) -> bool:
+	# A long prop can poke through a thin wall even though the muzzle ray is clear.
+	var hit := game.ray(_origin(), to, [shooter.get_rid()])
+	return hit.is_empty()
+
+
+func _can_start() -> bool:
+	var target := game.player.global_position + Vector3.UP
+	var start := _origin()
+	if start.distance_to(target) > reach or not _clear(gear.emitter.global_position):
+		return false
+	return game.ray(start, target, [shooter.get_rid()]).get("collider") == game.player
+
+
+func _shoot() -> void:
+	var marker := gear.emitter
+	var from := marker.global_position
+	if rounds == 0 or not _clear(from):
+		_enter(&"recover")
+		return
+	var direction := marker.global_basis.z.normalized()
+	var far := from + direction * reach
+	var hit := game.ray(from, far, [shooter.get_rid()])
+	var to: Vector3 = hit.get("position", far)
+	var target: Object = hit.get("collider")
+	var player_hit := target == game.player
+	var kind := "blood" if player_hit else Feel.surface(target)
+	var mark := target is StaticBody3D and not target.has_meta("piece") and not target.has_meta("pickup")
+	rounds -= 1
+	spent += 1
+	fired_at = tick
+	cooldown = INTERVAL
+	pool.muzzle(marker, from, color, 1.17)
+	pool.shoot(from, to, hit.get("normal", Vector3.UP), kind, mark, color, speed)
+	if player_hit:
+		game.damage(damage)
+	cue.emit(&"combat.gunshot", from)
+	fired.emit(from, to, kind, player_hit)
+
+
+func interrupt(defeated: bool, frames := 21) -> void:
+	if state == &"defeat":
+		return
+	cooldown = maxi(frames, 1)
+	if defeated:
+		_enter(&"defeat")
+	elif state != &"stagger":
+		_enter(&"stagger")
+
+
+func _alive() -> bool:
+	return gear and gear.ready and is_instance_valid(gear.emitter) and is_instance_valid(shooter) \
+			and is_instance_valid(game) and is_instance_valid(game.player) and is_instance_valid(pool)
+
+
+func advance(trigger: bool) -> bool:
+	if not _alive():
+		return false
+	if state == &"defeat" or game.hp <= 0 or not game.modal.is_empty() or not gear.wearer.body.is_visible_in_tree():
+		return true
+	tick += 1
+	elapsed += 1
+	cooldown = maxi(cooldown - 1, 0)
+	var phase := clampf(float(tick - fired_at) / INTERVAL, 0.0, 1.0)
+	var distance := gear.wearer.body.global_position.distance_to(game.player.global_position)
+	if not gear.sample(phase * gear.stance.animation.length, tick / float(HZ), distance) or \
+			not gear.emitter.is_visible_in_tree():
+		return false
+	match state:
+		&"idle":
+			if rounds == 0:
+				_enter(&"reload")
+				cue.emit(&"combat.reload", gear.emitter.global_position)
+			elif trigger and _can_start():
+				_enter(&"windup")
+				cue.emit(&"windup", gear.emitter.global_position)
+		&"windup":
+			if not trigger:
+				_enter(&"idle")
+			elif elapsed >= WINDUP:
+				spent = 0
+				_enter(&"burst")
+				_shoot()
+		&"burst":
+			if cooldown == 0:
+				if spent == BURST or rounds == 0 or not trigger:
+					_enter(&"recover")
+				else:
+					_shoot()
+		&"recover":
+			if elapsed >= RECOVER:
+				_enter(&"idle")
+		&"reload":
+			if elapsed >= RELOAD:
+				rounds = MAGAZINE
+				_enter(&"idle")
+		&"stagger":
+			if cooldown == 0:
+				_enter(&"idle")
+	return true
