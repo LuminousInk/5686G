@@ -2,6 +2,39 @@
 
 Original branch checkpoints preserved verbatim below. These are historical lane-specific receipts; the combined integration has not yet regenerated its own native or renderer evidence.
 
+## Fort Worth • Harkins Freight • 2026-12-29 UTC
+
+On `codex/dfw-highlines` after `34bf5f5a8c571a616c628d55cad066e54ac0e9f6`.
+Resolve with `git log -1 --format=%H --grep='^Connect Harkins Freight'`.
+
+- Stockyards (-2609, -5958). Enter from the pens via Lot 03 and
+  Collect or take the market route to Waybills (24, -32). Reclaim
+  shop, inspection bay, packing row, tower and truck lane. Keep
+  `stockyards_waybill_phone` with the save. No new combat spawns.
+- 99 additional GLBs from 47 selections and 18 providers.
+  231,434 full-detail triangles, 146 batch surfaces. Exact tags
+  and digests in the Metroplex sources CSV. Headless and Forward+
+  ledgers match for all 316 instances across both districts. Wheel
+  probe 32/32 within 0.472 mm. Walk 10/10 in 10,830 ticks including
+  salvaging and restoring the phone. Night Mail brass test passed
+  with 16 bodies and both existing pickups restored in 2,138 ticks.
+  Drive 156.43 / 156.51 m, 0 impacts and 160 HP both ways.
+- Corrected crate and fence obstructions, seat and shop overlaps,
+  and the survey origin over thin floors. Compared the stair at
+  21:18 before and after adding a hooded landing light. Private views
+  include lot, doors, press, packing, call and steps. At 1152 × 648
+  on software Vulkan with readback, 20-frame median seconds before
+  vs after were 2.118 vs 1.715 on Packing Row and 1.894 vs 2.606 at
+  the stair. Draws rose 690 to 1085 and 639 to 1020. No device claim.
+- Godot 4.6.3 public validate, 12 gameplay and 18 world captures
+  passed. First verify 356/1, Tyrant sidestep 0 vs 0. Unchanged
+  standalone rerun 357/0, 31 vs 0, strict save, Scarlet dialogue
+  and class 28/0. Navigation edge and texture RID warnings remain.
+  Recheck on canonical main. No test or combat modifications.
+- Issue #1 ACK 8183480702. Carry only DFW onto a691cee0 and rebuild
+  renderer evidence. Preserve South dispatch. Reduce the heavy tower
+  view, then finish the western market and Water Gardens approach.
+
 ## Dallas • Union Rooms and the signal walk • 2026-12-29 UTC
 
 On `codex/dfw-highlines` after `d462b2d4ae965fc4d27bf0e9e4ffda93bd1a04fc`.

@@ -23,6 +23,10 @@ from source_mesh import Part, Source, require
 # Material indices, not image indices. The exports keep opacity in the
 # trestles, rebar, splinters, awning fringes and window muntins.
 MASKS = {
+    "9530604898": {0, 3, 15},
+    "9599310299": {8, 12, 24},
+    "8603984443": {0},
+    "11574854937": {6, 7, 9, 17, 18, 27, 46, 47, 50},
     "85170450162138": {4},
     "13211718275": {3, 16, 18},
     "8587855708": {0, 3, 5},
@@ -50,6 +54,9 @@ class KitPart(Part):
             # Station glass has alpha .25 in the original baseColorFactor.
             mat.setdefault("alphaMode", "BLEND")
         if self.source.provider == "13211718275" and index in (19, 24):
+            mat.setdefault("alphaMode", "BLEND")
+        if self.source.provider == "9530604898" and index == 14:
+            # The glass house panes have continuous alpha in the export.
             mat.setdefault("alphaMode", "BLEND")
         return handle
 

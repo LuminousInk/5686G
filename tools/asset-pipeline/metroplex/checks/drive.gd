@@ -30,7 +30,7 @@ func run() -> void:
 		await physics_frame
 	var args := OS.get_cmdline_user_args()
 	var lane := args[0] if args else "local"
-	var key := "dealey"
+	var key := "stockyards" if lane.begins_with("yards") else "dealey"
 	start = w.sectors.location(key,[0,0,0])
 	start.y = 0.
 	plan(lane)
@@ -70,10 +70,13 @@ func run() -> void:
 
 
 func plan(lane: String) -> void:
-	if lane in ["loop","loop_back"]:
+	if lane in ["loop","loop_back","yards","yards_back"]:
 		var service := preload("res://archive/metroplex/street.gd").new()
-		service.station_loop()
-		if lane=="loop_back":
+		if lane.begins_with("yards"):
+			service.yards()
+		else:
+			service.station_loop()
+		if lane.ends_with("_back"):
 			service.path.reverse()
 		for p in service.path:
 			path.add_point(p)

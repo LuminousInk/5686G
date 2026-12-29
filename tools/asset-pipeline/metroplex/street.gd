@@ -20,6 +20,17 @@ func station_loop() -> void:
 	line(Vector2(123.,-96.28),Vector2(11.,-96.28))
 
 
+# Take deliveries off the west approach and past the last stock pen.
+# The lane ends in the dirt turnaround between the two trades.
+func yards() -> void:
+	breadth = .71
+	line(Vector2(30.,51.5),Vector2(59.,51.5))
+	turn(Vector2(59.,36.),15.5,PI*.5,0.)
+	line(Vector2(74.5,36.),Vector2(74.5,-.5))
+	turn(Vector2(59.5,-.5),15.,0.,-PI*.5)
+	line(Vector2(59.5,-15.5),Vector2(11.,-15.5))
+
+
 func line(a: Vector2, b: Vector2) -> void:
 	var count := ceili(a.distance_to(b)/1.5)
 	for i in count:

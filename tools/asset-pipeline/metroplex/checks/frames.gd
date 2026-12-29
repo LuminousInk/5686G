@@ -9,6 +9,40 @@ var eye := Camera3D.new()
 var folder := OS.get_environment("DFW_FRAMES")
 var failed := false
 const VIEWS := {
+	"stockyards": {
+		"lot":[[53.,1.65,29.],[53.,-10.1,-16.],52.,true],
+		"hold":[[71.5,1.65,-48.35],[57.,-9.37,-52.17],58.,true],
+		"stock_lane":[[37.,1.65,51.5],[61.,-10.2,40.],58.,true],
+		"loading":[[40.1,1.65,14.6],[37.,-11.,1.8],62.,true],
+		"dry_shed":[[43.,1.65,-8.6],[35.2,-11.3,-2.65],59.,true],
+		"trackside":[[74.5,1.65,6.],[55.,-10.,-28.],58.,true],
+		"packing":[[39.5,1.65,-45.],[56.8,-9.7,-54.6],62.,true],
+		"gate":[[52.55,1.65,11.],[52.55,-10.1,-31.],53.,true],
+		"near":[[65.,1.65,-16.],[34.,-9.5,-30.],56.,true],
+		"northeast":[[80.,17.,14.],[42.,-10.,-20.],59.],
+		"exchange":[[-5.,1.65,44.],[-5.,-9.,-1.],59.,true],
+		"market":[[-3.,1.65,18.],[-6.,-10.8,-17.],67.,true],
+		"barns":[[2.,21.,75.],[-15.,-12.,-9.],62.],
+		"west":[[-40.,1.65,12.7],[-60.,-9.,-5.],66.,true],
+		"arch":[[-33.,1.65,48.],[-58.,-9.,32.],58.,true],
+		"terrace":[[-7.,1.65,-18.],[-4.,-10.,-57.],64.,true],
+		"pens":[[37.,1.65,42.],[47.,-10.5,16.],63.,true],
+		"quay":[[12.,3.,-7.],[29.,-9.,-38.],48.],
+		"doors":[[24.,-9.55,-29.5],[24.,-9.76,-42.3],55.],
+		"weigh_in":[[24.,-9.55,-37.1],[26.2,-9.12,-40.17],69.],
+		"press":[[24.,-9.55,-43.5],[28.45,-9.97,-50.01],67.],
+		"stockroom":[[34.,-9.55,-57.],[29.,-9.47,-48.2],67.],
+		"freight_yard":[[7.,-2.,-9.],[39.,-10.,-31.],56.],
+		"west_gate":[[-8.,1.65,-19.],[27.,-9.6,-30.],63.,true],
+		"red_car":[[24.,1.65,-18.9],[24.,-10.,-32.],60.,true],
+		"receipt":[[24.,-9.54,-31.77],[20.98,-10.09,-32.1],59.],
+		"steel":[[48.33,1.65,-19.4],[43.,-9.94,-30.54],67.,true],
+		"crane":[[53.,-9.54,-35.25],[37.,-8.9,-34.13],68.],
+		"steps":[[52.55,-9.54,-35.24],[62.,-8.7,-40.12],60.],
+		"call":[[62.81,-6.27,-40.26],[61.61,-6.9,-42.07],59.],
+		"switch_in":[[63.23,-6.26,-40.74],[60.89,-6.9,-40.9],62.],
+		"end":[[60.,-2.,-52.],[31.,-11.,-30.],60.]
+	},
 	"dealey": {
 		"court":[[98.15,1.65,-145.9],[98.,-19.2,-158.57],64.,true],
 		"bend":[[136.7,1.65,-120.],[125.,-19.5,-144.15],62.,true],
@@ -127,6 +161,17 @@ func capture(key: String, id: String, shot: Array) -> bool:
 	var staged := OS.get_environment("DFW_SOURCE_ONLY")!="1"
 	if staged!=is_instance_valid(site) or (site and not site.done):
 		return false
+	# Only the witness can override the clock. Retain the exterior sky,
+	# weather, exposure and light settings from this build.
+	var clock := OS.get_environment("DFW_HOUR")
+	if not clock.is_empty():
+		if not world.daylight or not clock.is_valid_float() or float(clock)<0 or float(clock)>=24:
+			push_error("Need the outdoor sky and DFW_HOUR in [0,24)")
+			return false
+		world.daylight.current_time = float(clock)
+		for tick in 5:
+			await process_frame
+		print("SKY ",world.daylight.current_time," sun=",world.daylight.sun.light_energy)
 	eye.global_position = at
 	eye.look_at(look)
 	eye.fov = shot[2]

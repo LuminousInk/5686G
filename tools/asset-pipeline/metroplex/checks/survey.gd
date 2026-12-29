@@ -61,6 +61,8 @@ func visit(key: String) -> void:
 		return
 	for i in 5:
 		await physics_frame
+	if key=="stockyards" and not preload("siding.gd").verify(site):
+		failed += 1
 	var budget := [0,0,0]
 	var roles := {}
 	var sources := {}
@@ -86,7 +88,7 @@ func visit(key: String) -> void:
 			if part.get_meta("ls_tag","")!=index[role].ls_tag or part.get_meta("placeholder_pending"):
 				failed += 1
 			var model: MeshInstance3D = part.find_children("*","MeshInstance3D",true,false).back()
-			var gap := clearance(site,site.global_transform.affine_inverse()*part.global_transform,contacts(model.mesh))
+			var gap := clearance(site,site.global_transform.affine_inverse()*part.global_transform,contacts(model.mesh),part)
 			if gap>.045:
 				print("UNSUPPORTED recovery ",role," gap=",gap)
 				failed += 1
@@ -128,18 +130,34 @@ func contacts(mesh: Mesh) -> Array[Vector3]:
 	return points
 
 
-func clearance(site, pose: Transform3D, feet: Array[Vector3]) -> float:
+# Exclude the probed body's own shapes, including split triangle chunks.
+# Start just above its foot. A ray beginning below the feet can pass
+# through a thin authored floor and measure the entire storey instead.
+func clearance(site, pose: Transform3D, feet: Array[Vector3], pickup = null) -> float:
+	var ignore: Array[RID] = []
+	if pickup is CollisionObject3D:
+		ignore.append(pickup.get_rid())
+	for body in site.get_children():
+		if body is StaticBody3D:
+			for part in body.get_children():
+				if part is CollisionShape3D and part.transform.is_equal_approx(pose):
+					ignore.append(body.get_rid())
+					break
 	var best := INF
 	for v in feet:
 		var foot := pose*v
 		var p: Vector3 = site.to_global(foot)
-		var at: Vector3 = p-Vector3.UP*.017
-		var hit := rays.intersect_ray(PhysicsRayQueryParameters3D.create(at,at-Vector3.UP*25.))
+		var at: Vector3 = p+Vector3.UP*.035
+		var q := PhysicsRayQueryParameters3D.create(at,at-Vector3.UP*25.)
+		q.exclude = ignore
+		var hit := rays.intersect_ray(q)
 		var level: float = site.ground(foot.x,foot.z)
 		if hit:
 			level = maxf(level,hit.position.y)
 		# A low point on a plate can already be inside its support.
-		if rays.intersect_point(point_query(at),1).size():
+		var overlap := point_query(p-Vector3.UP*.017)
+		overlap.exclude = ignore
+		if rays.intersect_point(overlap,1).size():
 			return 0.
 		best = minf(best,maxf(0.,p.y-level))
 		if best<.018:
