@@ -1567,6 +1567,18 @@
 			"bus": "Ambience",
 			"loop": true,
 			"credit": "Red Eclipse sounds by Quinton \"quin\" Reeves and the Red Eclipse team (CC-BY-SA 3.0)"
+		},
+		"shot.snap": {
+			"files": [
+				"res://archive/feel/shot_snap_1.ogg",
+				"res://archive/feel/shot_snap_2.ogg",
+				"res://archive/feel/shot_snap_3.ogg",
+				"res://archive/feel/shot_snap_4.ogg",
+				"res://archive/feel/shot_snap_5.ogg"
+			],
+			"gain": -7,
+			"bus": "SFX",
+			"credit": "Gunshots by kurt (CC0 1.0)"
 		}
 	},
 	"music": {

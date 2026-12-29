@@ -155,6 +155,8 @@ for f, at, length in shots:
     keep("tail.yard", room(band(body, 50, 5200, 2), [.075 * k, .13 * k, .21 * k, .34 * k, .52 * k], 3.4, 2300, 2.4), ["gun"], -9, up=.02, down=.8, reach=160)
     keep("tail.shed", room(band(body, 70, 7000, 2), [.016 * k, .027 * k, .041 * k, .058 * k, .083 * k], 4.6, 4200, 1.5), ["gun"], -5, up=.004, down=.5, reach=120)
     keep("shot.far", room(band(body, 40, 900, 2), [.001, .09 * k, .24 * k, .47 * k], 3.2, 700, 2.6), ["gun"], -7, up=.003, down=.9, reach=420)
+for f, at in (("a.wav", .2), ("a.wav", .9), ("b.wav", .56), ("c.wav", .1), ("d.wav", 2.26)):
+    keep("shot.snap", band(trim(load(SRC / "gun" / f, at, .2), .05), 700, 16000, 2)[:int(.13 * RATE)], ["gun"], -7, up=.0003, down=.09, peak=.8)
 whizz = trim(load(red / "weapons/whizz.ogg"))
 snap = [load(SRC / "gun" / f, at, .05) for f, at in (("a.wav", .2), ("b.wav", .56), ("c.wav", .1), ("d.wav", 2.26))]
 for i, by in enumerate((.82, .95, 1.1, 1.26)):

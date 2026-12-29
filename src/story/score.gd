@@ -8,7 +8,7 @@ const CUES := {"combat.enemy_shot":"shot.rifle","combat.turret_spinup":"robot.se
 const FEEL := {"dry":"gun.empty","mag":"gun.reload","metal":"impact.metal","tin":"impact.sheet","dirt":"impact.dirt","stone":"impact.brick","brick":"impact.brick",
 	"wood":"impact.wood","blood":"impact.flesh","ichor":"impact.flesh","tick":"","head":"impact.flesh","kill":"body.land","click":"ui.click","move":"ui.tick"}
 # How much of the yard each gun wakes, in decibels.
-const ECHO := {"ember":-12,"rattler":-3,"sundog":0,"arcwell":-9,"zenith":3}
+const ECHO := {"ember":-12,"rattler":-7,"sundog":0,"arcwell":-9,"zenith":3}
 const VOICES := {"ghoul":"ghoul","ghoul_hardened":"ghoul","raider":"human.male","raider_veteran":"human.male","heavy":"mutant","conductor":"mutant","gandy":"mutant",
 	"skitter":"creature.small","stalker":"creature.medium","marauder":"creature.medium","dragoon":"creature.large","tyrant":"creature.large"}
 const IDLE := {"ghoul":"ghoul.moan","human.male":"human.male.shout","mutant":"mutant.idle"}
@@ -64,6 +64,8 @@ func answer(id: String, point: Variant, pitch: float) -> bool:
 		return false
 	if id=="combat.gunshot":
 		bank.play(name_for)
+		if name_for in ["shot.rifle","shot.shotgun","shot.heavy"]:
+			bank.play("shot.snap")
 		room.answer_shot(0.0 if game.car.driving else float(ECHO.get(game.weapon.id,0)))
 	elif point is Vector3:
 		if id=="combat.enemy_shot" and room.ear().distance_to(point)>48 and able("shot.far"):

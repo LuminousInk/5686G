@@ -31,11 +31,11 @@ func step(pace: float) -> void:
 	left = not left
 	under = ground()
 	var hard := clampf(pace/FPSController.SPRINT,0,1)
-	var gain := lerpf(-9,1.5,hard)-(7.0 if game.player.crouched else 0.0)
+	var gain := lerpf(-3,4,hard)-(7.0 if game.player.crouched else 0.0)
 	# One boot is always a touch heavier than the other.
 	bank.play(Surfaces.FEET.get(under,"step.dirt"),gain+(0.0 if left else -.9),lerpf(.94,1.04,hard)*(1.0 if left else 1.025))
 	if hard>.8 or left:
-		bank.play("gear.cloth",lerpf(-7,3,hard),lerpf(.9,1.1,hard))
+		bank.play("gear.cloth",lerpf(-4,4,hard),lerpf(.9,1.1,hard))
 	if hard>.8 and left:
 		bank.play("gear.rattle",-2)
 

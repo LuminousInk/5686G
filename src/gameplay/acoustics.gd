@@ -110,7 +110,7 @@ func place(voice: AudioStreamPlayer3D, point: Vector3) -> void:
 func answer_shot(gain: float) -> void:
 	if tail_wait>0:
 		return
-	tail_wait = .11
+	tail_wait = .2
 	var id := "tail.shed" if inside() else "tail.yard"
 	var stream := bank.pick(id)
 	if stream:

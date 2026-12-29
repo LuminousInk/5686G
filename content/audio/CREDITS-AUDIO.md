@@ -83,7 +83,7 @@ Cut, layered and filtered by `tools/asset-pipeline/build_feel_audio.py`.
 | Fantozzi's Footsteps (Grass/Sand & Stone) | Fantozzi | CC0 1.0 | https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | step.dirt, step.brick |
 | Footsteps on different surfaces | congusbongus, from recordings by swuing, Eelke and Ali_6868 | CC-BY 3.0 | https://opengameart.org/content/footsteps-on-different-surfaces | step.ballast, step.plank |
 | Footsteps, leather, cloth, armor | HaelDB | CC0 1.0 | https://opengameart.org/content/footsteps-leather-cloth-armor | step.dirt, step.brick, step.plank, body.land, prop.tyre |
-| Gunshots | kurt | CC0 1.0 | https://opengameart.org/content/gunshots | tail.yard, tail.shed, shot.far, near.crack, impact.sheet |
+| Gunshots | kurt | CC0 1.0 | https://opengameart.org/content/gunshots | tail.yard, tail.shed, shot.far, shot.snap, near.crack, impact.sheet |
 | Real Foley SFX: 20 Recorded Sounds | DailySounds | CC-BY 4.0 | https://opengameart.org/content/real-foley-sfx-20-recorded-sounds | case.hard |
 | Red Eclipse sounds | Quinton "quin" Reeves and the Red Eclipse team | CC-BY-SA 3.0 | https://opengameart.org/content/red-eclipse-sounds | near.crack, impact.ricochet, case.hard, case.soft, wind.shed |
 | Sound Effects Pack | OwlishMedia | CC0 1.0 | https://opengameart.org/content/sound-effects-pack | step.dirt, step.ballast, step.brick, step.plank, gear.cloth, body.land, breath.hard, breath.slow, impact.brick, case.soft, prop.bucket, prop.tyre, tin.creak |
