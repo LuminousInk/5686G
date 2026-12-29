@@ -19,7 +19,6 @@ func _ready() -> void:
 func covers() -> bool:
 	return kind not in ["","talk"]
 
-
 func current() -> String:
 	if game.shell and game.shell.opened():
 		return ""
@@ -98,7 +97,7 @@ func press(spot: Dictionary) -> int:
 		game.pad.open(spot.tab)
 		return KEY_NONE
 	if spot.has("key"):
-		return OS.find_keycode_from_string(spot.key)
+		return KEY_ESCAPE if spot.key=="Esc" else OS.find_keycode_from_string(spot.key)
 	var same: bool = spot.row==at() and spot.get("pane",pane)==pane
 	pane = spot.get("pane",pane)
 	if kind=="pad":
@@ -204,6 +203,7 @@ func header(box: Rect2, page: Dictionary) -> float:
 
 # Tabs sit on the bottom rule; the open one is boxed.
 func footer(box: Rect2, page: Dictionary) -> float:
+	if Front.touch and kind=="pause":return preload("res://gameplay/pad_pause_actions.gd").paint(self,box,page.keys)
 	var y := box.end.y-small-4
 	if kind=="pad":
 		var letters: int = "".join(game.pad.TABS).length()+game.pad.TABS.size()*2

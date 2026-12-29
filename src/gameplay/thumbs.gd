@@ -16,6 +16,7 @@ var stick := -1
 var gaze := -1
 var root := Vector2.ZERO
 var held := {}
+var decisions := preload("res://gameplay/thumb_decisions.gd").new()
 var pads := []
 var mode := ""
 static var keys: RegEx
@@ -58,6 +59,7 @@ func release() -> void:
 	stick = -1
 	gaze = -1
 	held.clear()
+	decisions.reset()
 	game.yard.hand.pull = false
 	game.armory.aiming = false
 
@@ -204,6 +206,7 @@ func click(at: Vector2) -> void:
 
 func _input(event: InputEvent) -> void:
 	if (event is InputEventScreenTouch or event is InputEventScreenDrag) and current()!=mode:release()
+	if decisions.advance(self,event):get_viewport().set_input_as_handled();return
 	if event is InputEventScreenTouch:
 		get_viewport().set_input_as_handled()
 		if mode=="page":

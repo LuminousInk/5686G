@@ -180,6 +180,11 @@ static func build(game,body:StaticBody3D)->bool:
  tool.index()
  var mesh:=tool.commit()
  if mesh==null or mesh.get_faces().size()!=count*3:return false
+ # Opt-in UV-derived tangent basis. Existing geometry and collider faces
+ # are preserved; retain original mesh if correction cannot be verified.
+ if OS.has_feature("yard_uv_tangents") or (DisplayServer.get_name()=="headless" and OS.get_environment("LONESTAR_YARD_UV_TANGENTS")=="1"):
+  var alternate:=preload("res://world/yard_uv_tangents.gd").correct(tool,mesh)
+  if alternate:mesh=alternate
  mesh.lightmap_size_hint=Vector2i(256,256)
  var uv2:PackedVector2Array=mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]
  if uv2.size()==0:return false

@@ -47,16 +47,73 @@ static func cell(id:String,size:Vector2,mode:String)->Dictionary:
   return {"at":Vector2(size.x-28.*u,28.*u),"r":22.*u}
  return {}
 static func apply(pads:Array,size:Vector2,mode:String)->void:
- if not portrait(size):return
+ if not portrait(size):
+  separate_bell(pads,size)
+  return
  var planned:Array=[]
  for p in pads:
   var c:=cell(p.id,size,mode)
-  if c.is_empty():return # unknown future mode/action; preserve existing list
+  if c.is_empty():
+   separate_bell(pads,size)
+   return # unknown future mode/action; preserve all other existing pads
   for q in planned:
-   if c.at.distance_to(q.at)<1.18*(c.r+q.r):return # no ambiguous hits
+   if c.at.distance_to(q.at)<1.18*(c.r+q.r):
+    separate_bell(pads,size)
+    return # do not install ambiguous portrait geometry
   planned.append(c)
  for i in pads.size():
   pads[i].at=planned[i].at;pads[i].r=planned[i].r
+ separate_bell(pads,size)
+
+
+# A square or rejected portrait layout keeps every other existing pad.
+# Reserve a disjoint visible Bell target using the exact hit-circle sizes.
+static func bell_clear(pads:Array,bell:Dictionary,at:Vector2,r:float,size:Vector2,gap:float)->bool:
+ var edge:=r*1.18
+ if at.x<edge or at.y<edge or at.x>size.x-edge or at.y>size.y-edge:return false
+ for other in pads:
+  if other==bell:continue
+  if at.distance_to(other.at)<(r+float(other.r))*1.18+gap:return false
+ return true
+
+
+static func separate_bell(pads:Array,size:Vector2)->void:
+ for bell in pads:
+  if bell.id!="V" or bell.text!="BELL":continue
+  var r:float=maxf(float(bell.r),22./1.18)
+  var origin:Vector2=bell.at
+  if bell_clear(pads,bell,origin,r,size,0.):
+   bell.r=r
+   return
+  var edge:=r*1.18
+  if minf(size.x,size.y)<edge*2.:return
+  var xs:Array[float]=[clampf(origin.x,edge,size.x-edge),size.x*.5,edge,size.x-edge]
+  var best:=Vector2.INF
+  var distance:=INF
+  var gap:=4.01
+  for other in pads:
+   if other==bell:continue
+   var need:float=(r+float(other.r))*1.18+gap
+   xs.append(clampf(other.at.x-need,edge,size.x-edge))
+   xs.append(clampf(other.at.x+need,edge,size.x-edge))
+  for x in xs:
+   var ys:Array[float]=[clampf(origin.y,edge,size.y-edge),edge,size.y-edge]
+   for other in pads:
+    if other==bell:continue
+    var need:float=(r+float(other.r))*1.18+gap
+    var dx:float=absf(x-other.at.x)
+    if dx>=need:continue
+    var dy:=sqrt(maxf(0.,need*need-dx*dx))
+    ys.append(clampf(other.at.y-dy,edge,size.y-edge))
+    ys.append(clampf(other.at.y+dy,edge,size.y-edge))
+   for y in ys:
+    var at:=Vector2(x,y)
+    var delta:=at.distance_squared_to(origin)
+    if delta<distance and bell_clear(pads,bell,at,r,size,4.):
+     best=at;distance=delta
+  if best.is_finite():
+   bell.at=best;bell.r=r
+  return
 
 
 static func page_touch(game,event: InputEventScreenTouch) -> void:
