@@ -56,7 +56,20 @@ func apply(id: String) -> bool:
 		var paid: int = game.bag.count("caps")-caps_before
 		var outcome: String = {"pilot_clinic":"clinic first agreed","pilot_freight":"freight hoist first agreed","pilot_share":"alternating schedule agreed","pilot_rewire":"both feeds agreed"}.get(id,"power schedule agreed")
 		game.notify("No. 6: "+outcome+("   ·   +%d caps"%paid if paid>0 else ""))
+	if id=="t_followed":
+		reconcile_opening_pilot()
 	return true
+
+
+# A player may complete the side job before approaching the hosted opening gate.
+# Once the real raid is won, advance only the main line's zero-reward edges that were missed.
+func reconcile_opening_pilot() -> void:
+	if not has("raid_prologue"):
+		return
+	if at("act1_timetable","meet") and has("pilot_light_job_taken") and not at("act1_pilot_light","available"):
+		apply("t_met")
+	if at("act1_timetable","pilot") and has("pilot_light_resolved") and finished("act1_pilot_light"):
+		apply("t_lit")
 
 
 # What a step costs and gives beyond caps. A replayed save skips this: the bag was saved too.
@@ -237,5 +250,6 @@ func replay(data: Dictionary, trial: bool) -> bool:
 
 
 func restore(data, history: Array) -> void:
-	replay(data if data!=null else {"order":history,"marks":["old_save"],"regard":{},"read":[],"tracked":""},false)
+	if replay(data if data!=null else {"order":history,"marks":["old_save"],"regard":{},"read":[],"tracked":""},false):
+		reconcile_opening_pilot()
 	fired.emit("restored")

@@ -36,7 +36,7 @@
     },
     {
      "id": "build",
-     "objective": "Build on the ready north-east plot or raise the west powerhouse.",
+     "objective": "Clear the marked plot, then build. A Salvage Yard earns metal and wood after raids.",
      "at": [
       "plot"
      ]
@@ -1692,7 +1692,7 @@
     },
     {
      "id": "inspected",
-     "objective": "Bring Randy 3 circuitry to restore his power.",
+     "objective": "Reactivate Randy: 3 circuitry. Scrap junk in the Field Pad if needed.",
      "at": [
       "randy"
      ]
