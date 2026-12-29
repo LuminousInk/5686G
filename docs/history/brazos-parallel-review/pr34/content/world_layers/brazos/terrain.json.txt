@@ -1,0 +1,200 @@
+{
+  "schema": "brazos-layer-v1",
+  "layer_id": "terrain_scatter",
+  "base_commit": "b660afa6eec0349d1b17e271ec54cdc5dc0c4b61",
+  "scope": "Opt-in visual-only native ground-cover sample; no terrain height, collision, road geometry, quest, save or owner loader modification.",
+  "coordinate_frame": "Brazos Boneyard depot-local metres; x/z only for brush centers, y resolved from actual loaded terrain support.",
+  "sources": [
+    {
+      "id": "native_bunchgrass",
+      "path": "res://world/static_batch.gd",
+      "sha256": "3c75c04e24e57bd7ef0334e04d5f36478f44e71c3284ef519d96bf53488ec0be",
+      "rights_status": "existing_project_procedural_geometry"
+    },
+    {
+      "id": "native_scrub_shader",
+      "path": "res://world/scrub.gdshader",
+      "sha256": "01797c0458ec753a4cd3cac87b9a4cc48f33d0907933776831884e74496f0c46",
+      "rights_status": "existing_project_shader"
+    },
+    {
+      "id": "native_brush",
+      "path": "res://world/brush_mask.gd",
+      "sha256": "b0a28085abf0c7e45f70165b5ab9a405e4ee1ba6ab751a2f81ee47b1b94dba55",
+      "rights_status": "existing_project_mask"
+    },
+    {
+      "id": "ambientcg_ground037",
+      "path": "res://world/materials/ground037_alb_ht.webp",
+      "sha256": "075c2587d6379f70606e0f7724f8b8b050cb2d4c2c05316a5a1ae6ceb24f1282",
+      "rights_status": "CC0_1.0_existing_terrain_map"
+    },
+    {
+      "id": "ambientcg_rock023",
+      "path": "res://world/materials/rock023_alb_ht.webp",
+      "sha256": "c1bce9901c9b683cfdce9e62447754387c4d5c6c59916b5158bb5e68b3ec9e5d",
+      "rights_status": "CC0_1.0_existing_terrain_map"
+    }
+  ],
+  "brushes": [
+    {
+      "id": "west_cutout_shelf",
+      "center_xz": [
+        76,
+        -55
+      ],
+      "radii": [
+        12,
+        19
+      ],
+      "step": 2.8,
+      "density": 0.7
+    },
+    {
+      "id": "east_cutout_open_scrub",
+      "center_xz": [
+        130,
+        -48
+      ],
+      "radii": [
+        13,
+        19
+      ],
+      "step": 3.2,
+      "density": 0.55
+    },
+    {
+      "id": "south_cutout_bare_break",
+      "center_xz": [
+        74,
+        -77
+      ],
+      "radii": [
+        10,
+        11
+      ],
+      "step": 3.1,
+      "density": 0.5
+    }
+  ],
+  "exclusions": {
+    "quest_path_margin_m": 5.2,
+    "road_margin_m": 5,
+    "object_margin_m": 3.5,
+    "max_slope_deg": 20,
+    "max_footprint_span_m": 0.18
+  },
+  "budget": {
+    "max_tufts": 84,
+    "max_blades_per_tuft": 3,
+    "max_triangles": 252,
+    "max_multimesh_nodes": 1
+  },
+  "protected_routes": [
+    [
+      [
+        106,
+        35
+      ],
+      [
+        106,
+        18
+      ],
+      [
+        106,
+        -98
+      ]
+    ],
+    [
+      [
+        119,
+        35
+      ],
+      [
+        119,
+        18
+      ],
+      [
+        106,
+        -98
+      ]
+    ],
+    [
+      [
+        106,
+        -98
+      ],
+      [
+        96,
+        -98
+      ],
+      [
+        96,
+        -94
+      ],
+      [
+        86,
+        -94
+      ],
+      [
+        86,
+        -90
+      ],
+      [
+        91,
+        -84
+      ],
+      [
+        100,
+        -80
+      ],
+      [
+        107,
+        20
+      ],
+      [
+        88,
+        20
+      ],
+      [
+        88,
+        35
+      ]
+    ],
+    [
+      [
+        88,
+        35
+      ],
+      [
+        145,
+        35
+      ]
+    ]
+  ],
+  "instances": [],
+  "instance_status": "Runtime witness populates exact supported placements. Empty manifest list is intentional; no guessed y or accepted placement.",
+  "private_diagnostic_refs": [
+    {
+      "asset_id": "1545699792",
+      "tag": "LS-CEBEECE611",
+      "grade": "B",
+      "native_triangles": 199920,
+      "status": "HOLD_not_adopted_high_budget"
+    },
+    {
+      "asset_id": "377135574",
+      "tag": "LS-51B24F2A35",
+      "grade": "B",
+      "native_triangles": 768,
+      "status": "HOLD_not_adopted_rights"
+    },
+    {
+      "asset_id": "13211718275",
+      "tag": "LS-6DF06BE788",
+      "grade": "A-HOLD",
+      "native_triangles": 136927,
+      "status": "HOLD_environment_group_reference_only"
+    }
+  ]
+}

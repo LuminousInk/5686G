@@ -1,0 +1,198 @@
+{
+  "canonical_main": "5aa5149b42787c741eace857c926f312b85e2759",
+  "purpose": "Preserve and reconcile exact historical work without reverting current runtime/main or copying raw third-party assets. All previous branch heads remain reachable.",
+  "prs": [
+    {
+      "number": 50,
+      "title": "Normalize mobile touch look and correct night-sky clip depth",
+      "head": "a2e0641d947fe3448ab8f3a2a8dc145c9fc5d655",
+      "branch": "dot/mobile-look-night-clip-review",
+      "base": "main",
+      "disposition": "Exact look scaling fix and exact night shader already in canonical main, stale report not reintroduced.",
+      "archive_kind": "existing exact commit and review record",
+      "active_runtime_merge": false
+    },
+    {
+      "number": 37,
+      "title": "Brazos: privately verified roadside prop placement references",
+      "head": "926df2b3d8e17de8b436310bb048a855ae403b2e",
+      "branch": "dot/brazos-road-props-reference",
+      "base": "codex/brazos-world-density",
+      "disposition": "Unique roadside reference prop fitting source preserved inactive.",
+      "archive_kind": "exact inactive blob copy",
+      "active_runtime_merge": false
+    },
+    {
+      "number": 36,
+      "title": "Brazos: isolated four-layer integration contract and native route gate",
+      "head": "c6b458e74b307c30b711f216f7ba7c80edfbdab5",
+      "branch": "dot/brazos-world-integration",
+      "base": "codex/brazos-world-density",
+      "disposition": "Unique four-layer integration contract/native validation tool preserved inactive; revalidate current content before use.",
+      "archive_kind": "exact inactive blob copy",
+      "active_runtime_merge": false
+    },
+    {
+      "number": 35,
+      "title": "Brazos: independent road planning and source references",
+      "head": "c5bed91dcf9ecff01393cadabeee33aa8167ab4d",
+      "branch": "dot/brazos-world-roads",
+      "base": "codex/brazos-world-density",
+      "disposition": "Unique old reserved-road/reference HOLD source preserved inactive; no claim currently usable.",
+      "archive_kind": "exact inactive blob copy",
+      "active_runtime_merge": false
+    },
+    {
+      "number": 34,
+      "title": "Brazos independent terrain placement layer",
+      "head": "f5587cfc4328b415a61caa8135992245613f63e5",
+      "branch": "dot/brazos-world-terrain",
+      "base": "codex/brazos-world-density",
+      "disposition": "Unique historical terrain scatter/witness source preserved inactive; revalidate against current terrain if reused.",
+      "archive_kind": "exact inactive blob copy",
+      "active_runtime_merge": false
+    },
+    {
+      "number": 33,
+      "title": "Brazos independent buildings placement layer",
+      "head": "d36a724c73fff6a255579109bc5aa06b55380791",
+      "branch": "dot/brazos-world-buildings",
+      "base": "codex/brazos-world-density",
+      "disposition": "Unique historical shelter/building prototype source preserved inactive; do not replace current authentic art.",
+      "archive_kind": "exact inactive blob copy",
+      "active_runtime_merge": false
+    },
+    {
+      "number": 32,
+      "title": "Brazos: instance-specific prop fit and archive mapping",
+      "head": "c2b7469bc40b404f22237b2ac33d9d298f957641",
+      "branch": "dot/brazos-world-props",
+      "base": "codex/brazos-world-density",
+      "disposition": "Unique historical isolated prop-fit source preserved inactive; current R024 source supersedes old placement review.",
+      "archive_kind": "exact inactive blob copy",
+      "active_runtime_merge": false
+    },
+    {
+      "number": 31,
+      "title": "Evaluate Godot 4.6.3 maintenance patch without gameplay changes",
+      "head": "60f8aaf0a18c19ead26ed6cd57bd0187ffb90887",
+      "branch": "dot/godot-4.6.3-eval",
+      "base": "integration/lone-star",
+      "disposition": "Superseded by canonical Godot4.6.3 official engine pin.",
+      "archive_kind": "existing exact commit and review record",
+      "active_runtime_merge": false
+    },
+    {
+      "number": 28,
+      "title": "W6 gameplay-only review: reliable NPC spawns, saves, drops, power and atlas | 165 native",
+      "head": "1b93d4dd74e51e03b801ce3044cbbe811893d4c4",
+      "branch": "dot/w6-gameplay-only-review",
+      "base": "feature/world-locations-map",
+      "disposition": "Historical most-complete review transport; current source carries prospective-car SAT/restore and validated world/gameplay fixes.",
+      "archive_kind": "existing exact commit and review record",
+      "active_runtime_merge": false
+    },
+    {
+      "number": 27,
+      "title": "W6 original environment & settlement polish | 165 native passes (review patch)",
+      "head": "ca95e8fdd72c8d67c7a73f258fca9041ac0d018f",
+      "branch": "dot/w6-art-settlement-polish",
+      "base": "feature/world-locations-map",
+      "disposition": "Superseded legitimate cavern/power changes; rejected generic procedural geometry not reintroduced.",
+      "archive_kind": "existing exact commit and review record",
+      "active_runtime_merge": false
+    },
+    {
+      "number": 26,
+      "title": "W6 current reliability | PR18/22 reconciliation, 165 native passes (review patch)",
+      "head": "95f408672dcd6603d03f649046a35b97c942e326",
+      "branch": "dot/w6-current-reliability",
+      "base": "feature/world-locations-map",
+      "disposition": "Superseded by #28; current saved-car clearance, atlas prewrite and sector validation retained.",
+      "archive_kind": "existing exact commit and review record",
+      "active_runtime_merge": false
+    },
+    {
+      "number": 24,
+      "title": "Complete Fallout: Lone Star integration — W6, FPS, and Gate 7",
+      "head": "9de86a55bb87f41396fe4d728c4a211880ed7a84",
+      "branch": "integrate-fallout-v2",
+      "base": "dev/overnight-base",
+      "disposition": "Old runtime integration diverges; exact five former mutant definitions, wave data, loot and tests preserved inactive. Old schema/archetype/mount/model paths incompatible; do not replace current authored waves. Future desired variants require exact actual models and current schema/lore.",
+      "archive_kind": "unique exact source copy",
+      "active_runtime_merge": false
+    },
+    {
+      "number": 22,
+      "title": "W6 gameplay fixes — durable nests, unique Deathclaw and on-foot discovery (review transport)",
+      "head": "f74f297b44c395526d3cb7c881f999a0b8e4fc27",
+      "branch": "dot/w6-gameplay-fixes",
+      "base": "feature/world-locations-map",
+      "disposition": "Superseded review transport: #26 reconciliation, current durable nest/sector ledger and Paluxy behavior.",
+      "archive_kind": "existing exact commit and review record",
+      "active_runtime_merge": false
+    },
+    {
+      "number": 21,
+      "title": "W6 + FPS17 integrated source candidate — 167 native checks, owner render gate",
+      "head": "f46b0307940cbe2bc494c373a6abb65d36b5b0bf",
+      "branch": "dot/w6-fps17-integration-review",
+      "base": "feature/world-locations-map",
+      "disposition": "Superseded consolidated FPS/world review transport; current source assets and evolved HUD/recoil preserved.",
+      "archive_kind": "existing exact commit and review record",
+      "active_runtime_merge": false
+    },
+    {
+      "number": 20,
+      "title": "W6 current-world intake and Boneyard fast-travel clearance (review bundle)",
+      "head": "9e55e813a415c87594ac05bfb1f47f009f486d93",
+      "branch": "dot/w6-world-data-review",
+      "base": "feature/world-locations-map",
+      "disposition": "Historical source-only world intake; unique tyre native-fit receipt preserved; do not place without current intake suitability.",
+      "archive_kind": "unique exact source copy",
+      "active_runtime_merge": false
+    },
+    {
+      "number": 18,
+      "title": "W6 reliability review bundle: parked-car loss, checkpoint, atlas, salvage IDs",
+      "head": "09a772154c2a463deea777573a848a1c334c316b",
+      "branch": "dot/w6-reliability-review",
+      "base": "feature/world-locations-map",
+      "disposition": "Superseded review transport: #26 reconciles #18/#22, current corridor parked-vehicle freeze/wake preserved.",
+      "archive_kind": "existing exact commit and review record",
+      "active_runtime_merge": false
+    },
+    {
+      "number": 11,
+      "title": "Gameplay-first and I-35 world masterplan (Diego's design locks)",
+      "head": "2613fb22dde4e3cf8f8f707cbb5d6995502ef652",
+      "branch": "dot/gameplay-world-masterplan",
+      "base": "main",
+      "disposition": "Historical owner masterplan preserved as exact dated documentation; newer scope and lore decisions remain authoritative.",
+      "archive_kind": "unique exact source copy",
+      "active_runtime_merge": false
+    },
+    {
+      "number": 10,
+      "title": "Overnight data: Act I junk and salvage component catalog",
+      "head": "6677547f1dad75c9da9125af1d1499229f20fa0a",
+      "branch": "dot/overnight-data",
+      "base": "dev/overnight-base",
+      "disposition": "Historical 13-component salvage design conflicts with current six-resource lock; exact data/schema/validator preserved inactive.",
+      "archive_kind": "unique exact source copy",
+      "active_runtime_merge": false
+    }
+  ],
+  "active_lanes": [
+    "DFW fe82ddc",
+    "North 630cde5 (requires matching private companion package)",
+    "Roadside f00cd3e",
+    "South 6479106 includes Austin 2a6b600 exactly once",
+    "Claude c3f89c46 (latest CI failure; separate semantic reconciliation)"
+  ],
+  "completed_boneyard": {
+    "R024": "Owner-private live, actual source handoff commit f85619d8c0a20f433f53b30b8187d0ee1a58a070",
+    "R025": "Native-verified completed detail/terrain candidate, raw PCK SHA b68cd2977be2aa41eda8623366b13db616494f65521ec10ac10648b0121e89d6, not published. Cloud workspace reset after export; local output currently unavailable. No further Boneyard work per owner."
+  },
+  "baseline_ci": "Same canonical SHA earlier green; latest run 52590554125 failed Front gate Gandy mixed-wave condition, 356 pass /1 fail. Resolve or verify deterministic cause before active gameplay merges."
+}
