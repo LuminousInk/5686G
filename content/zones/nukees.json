@@ -5121,6 +5121,74 @@
         "label": "Cone"
       },
       "collision": "static_box"
+    },
+    {
+      "id": "motor_ad_freight",
+      "instance_id": "nukees_motor_ad_freight",
+      "asset_tag": "prop.motor_ad_freight",
+      "archive_key": "prop/motor_ad_freight",
+      "ls_tag": "LS-207B061ED6",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-207B061ED6.glb",
+      "transform": {
+        "pos": [
+          131.80362,
+          2.55,
+          -26
+        ],
+        "rot_y": 90,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          9.27597,
+          5.80578,
+          0.39077
+        ],
+        "color": "#456a71",
+        "bottom_at_local_y0": true,
+        "label": "Pick-R-Up delivery entrance"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "motor_ad_race",
+      "instance_id": "nukees_motor_ad_race",
+      "asset_tag": "prop.motor_ad_race",
+      "archive_key": "prop/motor_ad_race",
+      "ls_tag": "LS-4224B02EB4",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-4224B02EB4.glb",
+      "transform": {
+        "pos": [
+          130.79193,
+          2.66,
+          19
+        ],
+        "rot_y": 90,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          9.82754,
+          6.15301,
+          0.41414
+        ],
+        "color": "#74493a",
+        "bottom_at_local_y0": true,
+        "label": "Cherry Bomb motor trials"
+      },
+      "collision": "static_box"
     }
   ]
 }

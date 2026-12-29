@@ -221,9 +221,11 @@ func route() -> bool:
 	if world.encounters.threats.get(SITE,[]).size()!=2:
 		printerr("Live nest did not publish")
 		return false
-	if not await go([[34,-12.4]]) or not await cross_nest():
+	# Enemies can reach the last metre of the bend while the sector
+	# finishes streaming. Engage from the shoulder, then walk the full bend.
+	if not await go([[42,-15.2]]) or not await cross_nest():
 		return false
-	if not await go([[20,-7],[11,-11],[3,-14],[-3,-21]]):
+	if not await go([[34,-12.4],[20,-7],[11,-11],[3,-14],[-3,-21]]):
 		return false
 	var loader=sector.get_node("transfer_skid_loader")
 	var hit=game.ray(actor.camera.global_position,loader.global_position+Vector3.UP*1.62,[actor.get_rid()])

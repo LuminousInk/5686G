@@ -5,14 +5,14 @@ extends SceneTree
 const Content = preload("res://content_path.gd")
 const Resolver = preload("res://world/asset_tag_resolver.gd")
 const BASELINE := {
-	"waco_bridge":42, "fort_hood":8, "nukees":136, "stockyards":33,
-	"comanche_peak":13, "paluxy":8, "dealey":16
+	"waco_bridge":57, "fort_hood":30, "nukees":138, "stockyards":52,
+	"comanche_peak":13, "paluxy":8, "dealey":34
 }
 const PREFIXES := [
-	"waco_bridge_exchange_", "nukees_cotton_", "nukees_pump_", "nukees_fuel_pump_row_",
-	"fort_hood_relay_", "dealey_payroll_", "stockyards_brass_", "comanche_peak_transfer_",
-	"comanche_peak_circuitry_06", "nukees_bike_129", "stockyards_counter_06",
-	"stockyards_counter_18", "stockyards_syndicate_", "stockyards_clinic_", "paluxy_lookout_"
+	"waco_bridge_exchange_", "waco_bridge_strip_", "waco_bridge_evac_", "nukees_cotton_", "nukees_pump_", "nukees_fuel_pump_row_",
+	"fort_hood_t51_pool_05", "fort_hood_relay_", "fort_hood_triage_", "dealey_payroll_", "dealey_approach_", "dealey_press_", "dealey_handoff_", "stockyards_brass_", "comanche_peak_transfer_",
+	"comanche_peak_circuitry_06", "nukees_motor_ad_", "nukees_bike_129", "stockyards_counter_06",
+	"stockyards_counter_18", "stockyards_syndicate_", "stockyards_clinic_", "paluxy_lookout_", "stockyards_roll_", "stockyards_freight_"
 ]
 # These surfaces have a source color or emissive value instead of an albedo map.
 const FLAT := {
@@ -267,7 +267,7 @@ func _initialize() -> void:
 	for zone in BASELINE:
 		if sectors.get(zone,0)<BASELINE[zone]:
 			bad("Missing placements in "+zone)
-	if models.size()<77:
+	if models.size()<83:
 		bad("North installation is incomplete")
 	for path in models:
 		var rec:Dictionary=models[path]

@@ -2139,6 +2139,652 @@
         "label": "Drinking glass"
       },
       "collision": "static_box"
+    },
+    {
+      "id": "roll_desk",
+      "instance_id": "stockyards_roll_desk",
+      "asset_tag": "prop.north_watch_desk",
+      "archive_key": "prop/north_watch_desk",
+      "ls_tag": "LS-062CA9C65E",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-062CA9C65E.glb",
+      "transform": {
+        "pos": [
+          -24.65,
+          0,
+          -25.74
+        ],
+        "rot_y": -2,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.98922,
+          0.85613,
+          1.95297
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Booking desk"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "roll_camera",
+      "instance_id": "stockyards_roll_camera",
+      "asset_tag": "prop.north_field_camera",
+      "archive_key": "prop/north_field_camera",
+      "ls_tag": "LS-1977AC695D",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-1977AC695D.glb",
+      "transform": {
+        "pos": [
+          -24.68,
+          0.85613,
+          -25.43
+        ],
+        "rot_y": -90,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.47162,
+          0.58517,
+          0.4019
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Identification camera"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "roll_lamp",
+      "instance_id": "stockyards_roll_lamp",
+      "asset_tag": "prop.mireles_reading_light",
+      "archive_key": "prop/mireles_reading_light",
+      "ls_tag": "LS-6632D1C7EE",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-6632D1C7EE.glb",
+      "transform": {
+        "pos": [
+          -24.53,
+          0.85613,
+          -26.42
+        ],
+        "rot_y": 67,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.21561,
+          0.40998,
+          0.25539
+        ],
+        "color": "#6b7865",
+        "bottom_at_local_y0": true,
+        "label": "Clerk light"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "roll_card",
+      "instance_id": "stockyards_roll_card",
+      "asset_tag": "prop.north_papers",
+      "archive_key": "prop/north_papers",
+      "ls_tag": "LS-3D3567FE91",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-3D3567FE91.glb",
+      "transform": {
+        "pos": [
+          -24.58,
+          0.85613,
+          -26.01
+        ],
+        "rot_y": 82,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.43498,
+          0.00384,
+          0.29662
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Unissued contract"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "roll_chair",
+      "instance_id": "stockyards_roll_chair",
+      "asset_tag": "prop.waco_clerk_chair",
+      "archive_key": "prop/waco_clerk_chair",
+      "ls_tag": "LS-76FEE05340",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-76FEE05340.glb",
+      "transform": {
+        "pos": [
+          -27.06,
+          0,
+          -25.507
+        ],
+        "rot_y": -90,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.53988,
+          1.07102,
+          0.61918
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Numbered seat"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "roll_stool",
+      "instance_id": "stockyards_roll_stool",
+      "asset_tag": "prop.north_watch_stool",
+      "archive_key": "prop/north_watch_stool",
+      "ls_tag": "LS-73CDA51821",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-73CDA51821.glb",
+      "transform": {
+        "pos": [
+          -23.36,
+          0,
+          -25.54
+        ],
+        "rot_y": -88,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.66682,
+          0.9333,
+          0.52648
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Operator stool"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "roll_dispatch",
+      "instance_id": "stockyards_roll_dispatch",
+      "asset_tag": "prop.waco_archive_files",
+      "archive_key": "prop/waco_archive_files",
+      "ls_tag": "LS-B6DC142DD6",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B6DC142DD6.glb",
+      "transform": {
+        "pos": [
+          -23.84,
+          0,
+          -32.73
+        ],
+        "rot_y": -90,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.61288,
+          1.64508,
+          1.0099
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Open contracts"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "roll_absent",
+      "instance_id": "stockyards_roll_absent",
+      "asset_tag": "prop.north_filing",
+      "archive_key": "prop/north_filing",
+      "ls_tag": "LS-325DA9C28D",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-325DA9C28D.glb",
+      "transform": {
+        "pos": [
+          -23.96,
+          0,
+          -33.43
+        ],
+        "rot_y": -90,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.61263,
+          1.64508,
+          1.19277
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Missing contracts"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "roll_sealed",
+      "instance_id": "stockyards_roll_sealed",
+      "asset_tag": "prop.waco_archive_empty",
+      "archive_key": "prop/waco_archive_empty",
+      "ls_tag": "LS-C5DB372938",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-C5DB372938.glb",
+      "transform": {
+        "pos": [
+          -23.81,
+          0,
+          -34.12
+        ],
+        "rot_y": -90,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.64247,
+          1.64508,
+          0.97861
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Closed accounts"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "roll_envelopes",
+      "instance_id": "stockyards_roll_envelopes",
+      "asset_tag": "prop.waco_archive_box",
+      "archive_key": "prop/waco_archive_box",
+      "ls_tag": "LS-83CC4E056E",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-83CC4E056E.glb",
+      "transform": {
+        "pos": [
+          -23.86,
+          1.64508,
+          -32.72
+        ],
+        "rot_y": 83,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.41618,
+          0.35954,
+          0.49489
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Undelivered notices"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "roll_floor",
+      "instance_id": "stockyards_roll_floor",
+      "asset_tag": "prop.waco_pay_slips",
+      "archive_key": "prop/waco_pay_slips",
+      "ls_tag": "LS-CFB45F6E79",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-CFB45F6E79.glb",
+      "transform": {
+        "pos": [
+          -22.96,
+          0.001,
+          -33.56
+        ],
+        "rot_y": 23,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.43498,
+          0.00384,
+          0.29662
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Unclaimed pay"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "freight_desk",
+      "instance_id": "stockyards_freight_desk",
+      "asset_tag": "prop.north_desk",
+      "archive_key": "prop/north_desk",
+      "ls_tag": "LS-DD6CA7808D",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-DD6CA7808D.glb",
+      "transform": {
+        "pos": [
+          23.66,
+          0,
+          5.96
+        ],
+        "rot_y": -90,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2.06637,
+          0.88143,
+          1.05695
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Freight desk"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "freight_chair",
+      "instance_id": "stockyards_freight_chair",
+      "asset_tag": "prop.waco_clerk_chair",
+      "archive_key": "prop/waco_clerk_chair",
+      "ls_tag": "LS-76FEE05340",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-76FEE05340.glb",
+      "transform": {
+        "pos": [
+          24.77,
+          0,
+          6.24
+        ],
+        "rot_y": 78,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.53988,
+          1.07102,
+          0.61918
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Freight clerk chair"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "freight_orders",
+      "instance_id": "stockyards_freight_orders",
+      "asset_tag": "prop.waco_archive_files",
+      "archive_key": "prop/waco_archive_files",
+      "ls_tag": "LS-B6DC142DD6",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B6DC142DD6.glb",
+      "transform": {
+        "pos": [
+          25.27,
+          0,
+          7.56
+        ],
+        "rot_y": 30,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.61288,
+          1.64508,
+          1.0099
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Shipping orders"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "freight_consignment",
+      "instance_id": "stockyards_freight_consignment",
+      "asset_tag": "prop.north_gear_crate",
+      "archive_key": "prop/north_gear_crate",
+      "ls_tag": "LS-69748A3666",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-69748A3666.glb",
+      "transform": {
+        "pos": [
+          21.11,
+          0,
+          5.19
+        ],
+        "rot_y": -86,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.08914,
+          0.8197,
+          1.56375
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Outbound consignment"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "freight_sample",
+      "instance_id": "stockyards_freight_sample",
+      "asset_tag": "prop.harkins_ammo_case",
+      "archive_key": "prop/harkins_ammo_case",
+      "ls_tag": "LS-5FD0FA4436",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5FD0FA4436.glb",
+      "transform": {
+        "pos": [
+          23.53,
+          0.88143,
+          5.425
+        ],
+        "rot_y": -86,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.76104,
+          0.34142,
+          0.48305
+        ],
+        "color": "#515944",
+        "bottom_at_local_y0": true,
+        "label": "Inspection case"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "freight_dossier",
+      "instance_id": "stockyards_freight_dossier",
+      "asset_tag": "prop.north_papers",
+      "archive_key": "prop/north_papers",
+      "ls_tag": "LS-3D3567FE91",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-3D3567FE91.glb",
+      "transform": {
+        "pos": [
+          23.762,
+          0.88143,
+          6.102
+        ],
+        "rot_y": -7,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.43498,
+          0.00384,
+          0.29662
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Confidential case file"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "freight_phone",
+      "instance_id": "stockyards_freight_phone",
+      "asset_tag": "prop.north_phone",
+      "archive_key": "prop/north_phone",
+      "ls_tag": "LS-6D8B5C1683",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-6D8B5C1683.glb",
+      "transform": {
+        "pos": [
+          23.694,
+          0.88143,
+          6.65
+        ],
+        "rot_y": 87,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.50354,
+          0.31155,
+          0.58844
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Order phone"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "freight_reserve",
+      "instance_id": "stockyards_freight_reserve",
+      "asset_tag": "prop.harkins_ammo_case",
+      "archive_key": "prop/harkins_ammo_case",
+      "ls_tag": "LS-5FD0FA4436",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5FD0FA4436.glb",
+      "transform": {
+        "pos": [
+          25.28,
+          1.64508,
+          7.58
+        ],
+        "rot_y": -60,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.76104,
+          0.34142,
+          0.48305
+        ],
+        "color": "#515944",
+        "bottom_at_local_y0": true,
+        "label": "Held consignment"
+      },
+      "collision": "static_box"
     }
   ]
 }

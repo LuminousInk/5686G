@@ -1091,6 +1091,26 @@
     "prop/mireles_glass": {
       "kind": "prop",
       "mesh_path": "res://archive/prop/mireles_glass.glb"
+    },
+    "prop/motor_ad_freight": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/motor_ad_freight.glb"
+    },
+    "prop/motor_ad_race": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/motor_ad_race.glb"
+    },
+    "prop/harkins_ammo_case": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/harkins_ammo_case.glb"
+    },
+    "prop/waco_wall": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_wall.glb"
+    },
+    "prop/waco_wreckseat": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_wreckseat.glb"
     }
   },
   "references": {
@@ -12185,6 +12205,72 @@
         0.18041,
         0.28449,
         0.18323
+      ]
+    },
+    "LS-207B061ED6": {
+      "tier": "B",
+      "provider_id": "roblox:8596329272",
+      "source_url": "https://create.roblox.com/store/asset/8596329272",
+      "kind": "prop",
+      "size": [
+        9.27597,
+        5.80578,
+        0.39077
+      ]
+    },
+    "LS-4224B02EB4": {
+      "tier": "B",
+      "provider_id": "roblox:8596329272",
+      "source_url": "https://create.roblox.com/store/asset/8596329272",
+      "kind": "prop",
+      "size": [
+        9.82754,
+        6.15301,
+        0.41414
+      ]
+    },
+    "LS-5FD0FA4436": {
+      "tier": "B",
+      "provider_id": "roblox:5676809254",
+      "source_url": "https://create.roblox.com/store/asset/5676809254",
+      "kind": "prop",
+      "size": [
+        0.76104,
+        0.34142,
+        0.48305
+      ]
+    },
+    "LS-B96FA0A837": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:9492830542",
+      "source_url": "https://create.roblox.com/store/asset/9492830542",
+      "kind": "prop",
+      "size": [
+        0.98028,
+        0.78047,
+        2.67747
+      ]
+    },
+    "LS-2080E0390C": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:9492830542",
+      "source_url": "https://create.roblox.com/store/asset/9492830542",
+      "kind": "prop",
+      "size": [
+        0.83853,
+        0.81064,
+        0.76725
+      ]
+    },
+    "LS-7771C79345": {
+      "tier": "B",
+      "provider_id": "roblox:17626551053",
+      "source_url": "https://create.roblox.com/store/asset/17626551053",
+      "kind": "prop",
+      "size": [
+        0.56146,
+        1.67934,
+        0.97804
       ]
     }
   }
