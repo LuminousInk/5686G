@@ -49,7 +49,10 @@ func _init(session) -> void:
 
 
 func _ready() -> void:
-	game.story.fired.connect(func(_event): refresh())
+	game.story.fired.connect(func(_event):
+		refresh()
+		for body in here.values():
+			preload("res://story/person_job.gd").review(body))
 	Squad.said.connect(shout)
 	if OS.get_environment("LONESTAR_DEFENDER_LIFECYCLE")=="1":
 		defenders=preload("res://story/defender_roster.gd").new()

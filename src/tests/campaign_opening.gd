@@ -62,7 +62,7 @@ func run()->void:
  for i in 120:
   await physics_frame
   if game.yard.defense.active:break
- if not require(game.yard.defense.active and game.director.label=="raid_prologue" and game.yard.defense.attackers.size()==3 and not game.director.opening_armed,"actual authored three-ghoul prologue starts once on approach; no synthetic payout"):
+ if not require(game.yard.defense.active and game.director.label=="raid_prologue" and coming(game)==3 and not game.director.opening_armed,"actual authored three-ghoul prologue starts once on approach; no synthetic payout"):
   quit(2);return
  if not require(not is_instance_valid(game.dummy),"fresh campaign retires the sandbox practice target"):
   quit(2);return
@@ -111,6 +111,11 @@ func run()->void:
  # Use the game's actual close lifecycle, not a forced scene free during live raid.
  for i in 30:await physics_frame
  await beta.shutdown()
+
+# Everyone in the raid, on foot already or still to come up the road.
+func coming(game)->int:
+ var late=game.yard.defense.get("arrival")
+ return game.yard.defense.attackers.size()+(late.rows.size() if late else 0)
 
 func keycode(key:Key)->void:
  var e=InputEventKey.new();e.keycode=key;e.physical_keycode=key;e.pressed=true;root.push_input(e)
@@ -288,7 +293,7 @@ func journey(game)->bool:
  for i in 60:
   if game.yard.defense.active:break
   await physics_frame
- if not require(game.yard.defense.active and game.director.label=="raid_640" and game.yard.defense.attackers.size()==5,"real five-raider attack triggered by the leader's conversation"):return false
+ if not require(game.yard.defense.active and game.director.label=="raid_640" and coming(game)==5,"real five-raider attack triggered by the leader's conversation"):return false
  return true
 
 

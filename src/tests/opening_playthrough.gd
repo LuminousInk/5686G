@@ -59,7 +59,18 @@ func turn() -> void:
 		await wait(.6+String(game.news.pages[game.news.page].text).length()/READ)
 		await press(KEY_ENTER)
 	elif game.hp<=0:
-		failed = "died in "+game.director.label
+		# Once is allowed when the run is about dying; then the same fight again, with everything kept.
+		if OS.get_environment("PLAY_DIE").is_empty() or seen.has("died"):
+			failed = "died at "+last_text
+			return
+		await wait(3.0)
+		await camera("dead")
+		await press(KEY_ENTER)
+		await wait(.5)
+		seen.died = true
+		if game.hp<=0 or paused:
+			failed = "no way back from dying"
+		note("BACK UP")
 	elif game.plots.desk.screen:
 		await camera("plot")
 		await wait(2.5)
@@ -105,6 +116,11 @@ func talk() -> void:
 
 
 func follow() -> void:
+	# A wire in the hand is put down by a load, as it should be.
+	if not seen.has("saved "+last_text) and game.yard.grid.selected==Vector3.INF and OS.get_environment("PLAY_SHOTS").is_empty():
+		seen["saved "+last_text] = true
+		await saving()
+		return
 	var goals: Array = game.story.goals()
 	if goals.is_empty():
 		await wait(.5)
@@ -136,6 +152,22 @@ func follow() -> void:
 		failed = "stuck by the marker for "+last_text
 
 
+# Out and back in at every new objective: the same story, the same yard and the same next step.
+func saving() -> void:
+	var was := [game.story.snapshot(),game.bag.stock.duplicate(),game.yard.grid.snapshot(),game.story.active_guidance(),game.plots.snapshot(),game.looted.keys()]
+	await press(KEY_F5)
+	if game.message!="Saved":
+		failed = "could not save at "+last_text
+		return
+	await press(KEY_F9)
+	await wait(.2)
+	var now := [game.story.snapshot(),game.bag.stock.duplicate(),game.yard.grid.snapshot(),game.story.active_guidance(),game.plots.snapshot(),game.looted.keys()]
+	saves += 1
+	for i in was.size():
+		if JSON.stringify(was[i])!=JSON.stringify(now[i]):
+			failed = "save changed part %d at %s: %s / %s" % [i,last_text,was[i],now[i]]
+
+
 func busy() -> bool:
 	return game.yard.defense.active or game.conversation.active or game.news.reading() or not game.modal.is_empty()
 
@@ -145,6 +177,9 @@ func progress() -> String:
 
 
 func fight() -> void:
+	if not seen.has("died") and OS.get_environment("PLAY_DIE")==game.director.label:
+		await wait(.5)
+		return
 	if game.rounds==0:
 		await camera("empty")
 		await press(KEY_R)
@@ -267,6 +302,8 @@ func stamp(at: float) -> String:
 func wait(seconds: float) -> void:
 	for i in maxi(1,roundi(seconds*60)):
 		if paused:
+			if stills.has("shot_title") and i>30:
+				break
 			await process_frame
 		else:
 			await physics_frame
@@ -308,14 +345,16 @@ func camera(id: String) -> void:
 	if folder.is_empty() or stills.has("shot_"+id):
 		return
 	stills["shot_"+id] = true
+	RenderingServer.render_loop_enabled = true
 	for i in 16:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("%s/%02d_%s.png" % [folder,stills.size(),id])
+	RenderingServer.render_loop_enabled = false
 
 
 func finish(why: String) -> void:
-	print("OPENING PLAYTHROUGH %s  %s  shots %d%s" % ["HELD" if why else "PASSED",stamp(clock),shots,"  "+why if why else ""])
+	print("OPENING PLAYTHROUGH %s  %s  shots %d  saves %d%s" % ["HELD" if why else "PASSED",stamp(clock),shots,saves,"  "+why if why else ""])
 	if is_instance_valid(beta) and why.is_empty():
 		await beta.shutdown()
 	else:

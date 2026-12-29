@@ -78,7 +78,12 @@ func later(wait: float, what: Callable) -> void:
 func speak(who: String, set_name: String, gap := .4) -> void:
 	for row in words.speaker.get(set_name,[]):
 		if row.get("if",[]).all(game.story.has) and not row.get("unless",[]).any(game.story.has):
-			game.news.say(row.get("who",who),row.say,gap,row.get("unless",[]))
+			var line := func(): game.news.say(row.get("who",who),row.say,gap,row.get("unless",[]))
+			# A line can wait for its moment, and is never said once the enemy is in plain sight or beaten.
+			if row.has("wait"):
+				later(row.wait,func(): if fighting and not opening.in_sight(): line.call())
+			else:
+				line.call()
 
 
 func due() -> String:
@@ -160,6 +165,7 @@ func raid(id: String) -> bool:
 	if id=="raid_prologue": opening_armed = false
 	fighting = true
 	game.notify(plan.get("title","They are back"))
+	game.news.hush()
 	speak("The Tallyman",id)
 	game.story.fired.emit("bell")
 	return true

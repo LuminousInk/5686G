@@ -89,13 +89,17 @@ func task(now: Dictionary) -> Dictionary:
 				now.objective = "Stop the ghouls at the front gate."
 		"first_bell":
 			if game.yard.defense.active:
-				now.objective = "Hold the yard."
+				now.objective = "Hold the yard." if in_sight() else "Get to the front gate. They are coming up the road."
 				now.at = []
 			elif wiring():
 				var holding: bool = game.yard.grid.selected!=Vector3.INF
 				now.objective = "Run the wire to the gate gun." if holding else "Take the wire from Randy's generator by the front gate."
 				now.at = ["gate_gun" if holding else "gate_power"]
 	return now
+
+
+func in_sight() -> bool:
+	return game.yard.defense.attackers.any(func(body): return is_instance_valid(body) and body.visible and body.global_position.distance_to(game.player.global_position)<48)
 
 
 func locate(id: String):

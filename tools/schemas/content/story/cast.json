@@ -148,6 +148,41 @@
        "if",
        "at"
       ]
+     },
+     "after": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "if": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "unless": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "at": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "face": {
+        "type": "number"
+       },
+       "clip": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "at"
+      ]
      }
     },
     "required": [

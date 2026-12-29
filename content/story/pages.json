@@ -60,12 +60,18 @@
   ],
   "raid_640": [
    {
+    "who": "Deacon",
+    "say": "That's the bell! Everybody under the shed!"
+   },
+   {
     "who": "Quartermaster",
-    "say": "6:40. The tag was right. Someone gave them our watch list."
+    "say": "6:40. On the minute. Somebody gave them our watch list.",
+    "wait": 4
    },
    {
     "who": "Deacon",
-    "say": "Raiders! Somebody's paid these ones!"
+    "say": "Dust on the road. That isn't weather.",
+    "wait": 9
    }
   ],
   "raid_640_after": [
