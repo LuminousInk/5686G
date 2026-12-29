@@ -1,3 +1,52 @@
+# Southern roads • San Antonio to the Brazos
+
+Branch `codex/drive-roads-south` · implementation `43371446267a6eb2e7d74450d197e73f54d9ea23` · based on the graded Temple branch `bb5fa99` · [board #1](https://github.com/LuminousInk/5686G/issues/1#issuecomment-8170039472).
+
+## Coverage
+
+The owner pack replaces visible road finishes. Nine source modules are sampled onto the existing curves and intersections. No new GLB instances, supports or colliders. Existing draped road triangles, grades, wheel contact, terrain, sidewalks, rail and saves remain in place. Published code falls back to the project materials without the verified private files.
+
+| Drive export | Archive status | Use in game |
+|---|---|---|
+| 8587855708 · LS-9688873186 · Fallout highway pack part 1 | B | 10,301 m of I‑35. The finish starts at the south abutment (depot-local z = −1,825) with a 4 m fade. |
+| 8603000671 · LS-41ADCB15CC · Fallout 4 countryside road pack | B | 8,442 m on SH‑130, SE, SW and the town access east of x = 93. Four straight sections follow the spline station. |
+| 9535840182 · LS-2DD25CEA6B · Fallout Road City Pack | A-HOLD | 214 m across Main, Avenue B, Second and Second South. Three straights and the intersection at (150,80) and (184,80). Unmarked asphalt on Austin and San Antonio's existing Terrain3D masks. |
+
+18,956.6 m of centreline includes boundary fades. The two city surveys have 516 and 1,622 input polylines respectively. They are additional masked terrain, with flood and impact gaps retained. No changes to the Boneyard interior, Waco or DFW street grids, Brazos bridge, northern routes, rail ballast or other owners' lots. The I‑35 view at station 3510 faces **north** toward Austin.
+
+## Private replay
+
+Keep the owner archive private. Grades describe the export catalog. They do not certify game provenance or redistribution rights. City is on hold. Do not add the exports, converted surfaces or screenshots to GitHub.
+
+1. Extract City from A-tier-priority-QC bundle01 and countryside from B-tier-priority-QC bundle10. Concatenate the highway B-tier-large-QC part01.glb and part02.bin in that order as `8587855708.glb`. Place one exact file per ID under an external `SOURCE` directory. Original export names or `<id>.glb` work.
+2. Run the converter below with Python, Pillow and NumPy. Alternatively use the owner's private `LoneStarRoads` directory as supplied. Its manifest pins the source hashes and records every node, crop and image hash. Four cached textures with mipmaps need roughly 35 MiB as RGBA8. No new road draw pass.
+3. Use `LONESTAR_ROADS` for an explicit path, or install `LoneStarRoads` under `LONESTAR_MODELS`. With neither variable set, an export from this branch checks beside the executable. Restart to change packs. Removing the pack restores the stock finish.
+
+```bash
+export XDG_DATA_HOME="$(mktemp -d)"
+export ROUNDHOUSE_TEST_SAVE="$XDG_DATA_HOME/roads.json"
+export LONESTAR_ROADS="$XDG_DATA_HOME/LoneStarRoads"
+OPENBLAS_NUM_THREADS=1 python tools/south/prepare_roads.py "$SOURCE" "$LONESTAR_ROADS"
+godot --headless --path src --import
+env -u LONESTAR_ROADS -u LONESTAR_MODELS godot --headless --fixed-fps 60 --path src -s res://tests/south_roads.gd
+for test in south_roads temple_drive temple_worksites temple_clinic; do
+    godot --headless --fixed-fps 60 --path src -s "res://tests/$test.gd" || exit 1
+done
+godot --path src --resolution 1280x720 --rendering-method forward_plus --rendering-driver vulkan --fixed-fps 30 -s "$PWD/tools/south/capture.gd" -- "$XDG_DATA_HOME/views" main i35 sh130 avenue crossroads overhead approach
+```
+
+## Checks and handoff
+
+- Native Godot 4.6 with the owner installation, without private files and with a deliberately damaged pack passed 30 streamed cells, 597,374 triangle matches and 174 Jolt road contacts. The damaged file triggered the expected warning and stock fallback. The test checks each spline interval exactly once. These results cover collision, UV continuity and material bindings.
+- The truck reached the apron at 160 HP with zero impacts. Temple walking routes passed at 1,323, 2,197 and 907 ticks including clue and pickup reloads. The seven paired Forward+ shots use the existing private Temple art from the earlier checkpoint. Main Street and both highway views kept their draw counts and primitive counts at the same cameras.
+- The first corridor capture failed at the occupied gate fixture. The capture tool now follows the existing native gate test's adjacent legal placement and uses the shared loading helper while frames are paused. An overlapping X11 retry failed to capture input. Both failed attempts were stopped before rerunning on a free display. The production yard and live publish budget are unchanged.
+- `bash tools/verify.sh` passed 357/357 and strict save checks. The 12 standard Forward+ gameplay frames passed budget and HUD checks. Existing warnings concern two navigation edges and seven texture RIDs at renderer shutdown. Tested with Mesa software Vulkan. No mobile or Arc A750 measurements.
+- For the two boundaries and city surfaces, use the same capture command with `abutment apron-edge austin san-antonio capitol-approach` in place of the seven names. The Capitol approach is an I‑35 shot. Its steep rise predates this change. The earlier San Antonio scout at (−827,7161) caught a building overhang on the slope in both builds. Keep any grade or structure correction separate from the road pass.
+- To reproduce the private corridor report, set only `LONESTAR_ROADS` for private content, then run `bash tools/render_qa.sh world`. The generated 18-view report lives in `artifacts/visuals/world_budget.json`. See [the road handoff on issue #1](https://github.com/LuminousInk/5686G/issues/1) for the result. Keep the historical public budget separate. Gameplay evidence uses the source-only checkout.
+- Next check drive feel and repeat visibility of the single I‑35 expansion-joint module on hardware. The current grade, lot edges and road width are deliberately preserved. Keep the original Drive receipts, especially the A-HOLD status, before considering any distribution.
+
+---
+
 # Temple • town side of the Roundhouse
 
 Branch `codex/south-brazos-corridor` · scene commit `e460f5d9443f7c51724864e3aeb3950b9867539c` · board [#1](https://github.com/LuminousInk/5686G/issues/1#issuecomment-8166946907).
