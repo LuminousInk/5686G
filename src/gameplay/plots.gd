@@ -2,6 +2,8 @@ class_name Plots
 extends Node3D
 
 # Yard plots. Clear one, choose what it is for, and it raises and improves itself after each raid held.
+signal struck(site_index: int)
+signal mended(site_index: int)
 const RISE := 2.6
 var game
 var plan: Dictionary
@@ -11,6 +13,8 @@ var bodies := []
 var guards := PlotGuards.new()
 var desk := PlotDesk.new(self)
 var power := PlotPower.new(self)
+var crew: PlotCrew
+var harm := PlotHarm.new(self)
 var pulse := 0
 
 
@@ -24,6 +28,7 @@ func _init(session) -> void:
 		sites.append(blank(plot))
 		bodies.append(null)
 	YardMoves.apply(game,plan)
+	crew = PlotCrew.new(self)
 	if YardMoves.ready():
 		YardTrack.lay(self,plan.yard.tracks,game.get_parent().get_node("Sidings/Mesh").mesh)
 
@@ -37,16 +42,26 @@ func _ready() -> void:
 
 # The outer wall goes up on open ground, so there is nothing to clear first.
 static func blank(plot: Dictionary) -> Dictionary:
-	return {"clear":plot.size=="wall","building":"","tier":0,"auto":true}
+	return {"clear":plot.size=="wall","building":"","tier":0,"auto":true,"crew":[],"growth":0.0,"condition":1.0}
 
 
 func level(i: int) -> Dictionary:
 	return catalog[sites[i].building].tiers[int(sites[i].tier)-1]
 
 
-# What a plot is doing now: nothing when it is empty or has no power.
+# A struck building keeps its tier but stops working once wrecked. struck and mended say when it changes.
+func strike(site_index: int, damage: int) -> void:
+	harm.strike(site_index,damage)
+
+
+# 1 is whole, 0 is a wreck.
+func condition(site_index: int) -> float:
+	return sites[site_index].condition
+
+
+# What a plot is doing now: nothing when it is empty, wrecked or has no power.
 func tier(i: int) -> Dictionary:
-	return level(i) if sites[i].building and i not in power.dark else {}
+	return level(i) if sites[i].building and i not in power.dark and not harm.wrecked(i) else {}
 
 
 func standing() -> bool:
@@ -152,9 +167,11 @@ func improve_fault(i: int) -> String:
 		return "Nothing to improve"
 	if game.yard.defense.active:
 		return "Not during a raid"
+	if sites[i].condition<1:
+		return "Damaged: mend it first"
 	var spec: Dictionary = catalog[sites[i].building]
 	var short := power.fault(i,spec,int(sites[i].tier)+1)
-	return short if short else "" if game.bag.accepts(price(spec.tiers[int(sites[i].tier)])) else "Not enough materials"
+	return short if short else PlotPage.missing(game,spec.tiers[int(sites[i].tier)].cost)
 
 
 func upgrade(i: int) -> bool:
@@ -163,6 +180,7 @@ func upgrade(i: int) -> bool:
 	if not game.bag.exchange(price(catalog[sites[i].building].tiers[int(sites[i].tier)])):
 		return false
 	sites[i].tier += 1
+	sites[i].growth = 0.0
 	settle(i,int(sites[i].tier))
 	game.notify("%s   ·   %s" % [catalog[sites[i].building].name,level(i).name])
 	return true
@@ -171,18 +189,14 @@ func upgrade(i: int) -> bool:
 func demolish(i: int) -> bool:
 	if not sites[i].building or game.yard.defense.active:
 		return false
-	var spec: Dictionary = catalog[sites[i].building]
 	var less := int(level(i).bonus.get("capacity",0))
 	for id in InventoryState.RESOURCES:
 		if game.bag.count(id)>game.bag.limit(id)-less:
 			game.notify("Carrying too much %s to lose this store" % PadPages.label(id))
 			return false
-	var back := {}
-	for level in int(sites[i].tier):
-		for id in spec.tiers[level].cost:
-			back[id] = back.get(id,0)+int(spec.tiers[level].cost[id]*plan.refund)
-	sites[i].building = ""
-	sites[i].tier = 0
+	var back := harm.scrap(i)
+	# The crew wait here for whatever goes up next.
+	sites[i].merge({"building":"","tier":0,"growth":0.0,"condition":1.0},true)
 	settle(i,0)
 	for id in back:
 		back[id] = mini(back[id],game.bag.limit(id)-game.bag.count(id))
@@ -193,15 +207,23 @@ func demolish(i: int) -> bool:
 
 # Everything that follows from a changed plot.
 func settle(i: int, fresh: int) -> void:
+	if fresh:
+		crew.raised[i] = crew.clock
+	show_site(i,fresh)
+	refit()
+	crew.fill()
+	crew.mood.measure()
+
+
+func refit() -> void:
 	power.settle()
 	apply()
-	show_site(i,fresh)
 	guards.post(self)
 	game.yard.defense.changed = true
 
 
 func apply() -> void:
-	game.progress.extra = sums(sites,power.dark)
+	game.progress.extra = sums(sites,harm.idle())
 	game.bag.capacity = game.progress.bonus("capacity")
 	game.hp = mini(game.hp,game.progress.max_hp())
 	game.car.hp = mini(game.car.hp,game.car.max_hull())
@@ -250,7 +272,7 @@ func show_site(i: int, fresh := 0) -> void:
 
 
 func snapshot() -> Array:
-	return sites.map(func(site): return [int(site.clear),site.building,int(site.tier),int(site.auto)]) if range(sites.size()).any(func(i): return sites[i]!=blank(plan.plots[i])) else []
+	return sites.map(PlotRows.pack) if range(sites.size()).any(func(i): return sites[i]!=blank(plan.plots[i])) else []
 
 
 # Rows have passed valid(), which also names their fields.
@@ -259,10 +281,8 @@ func restore(rows: Array) -> void:
 	for i in sites.size():
 		sites[i] = rows[i] if rows else blank(plan.plots[i])
 		show_site(i)
-	power.settle()
-	apply()
-	guards.post(self)
-	game.yard.defense.changed = true
+	crew.life.snap = true
+	refit()
 
 
 func _physics_process(_delta: float) -> void:
@@ -271,5 +291,7 @@ func _physics_process(_delta: float) -> void:
 	if pulse%20==0 and power.settle():
 		apply()
 		guards.post(self)
+	if pulse%60==0:
+		crew.tick()
 	if game.yard.defense.active:
 		guards.fight(game.yard.defense.attackers)

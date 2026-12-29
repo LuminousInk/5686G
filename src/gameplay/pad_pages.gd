@@ -29,7 +29,7 @@ static func row(text: String, value := "", dim := false, mark := false) -> Dicti
 
 static func build(game, kind: String, cursor: int) -> Dictionary:
 	match kind:
-		"pad": return [items,resources,perks,quests,settings][game.pad.tab].call(game,cursor)
+		"pad": return [items,resources,perks,quests,settings,YardPage.build][game.pad.tab].call(game,cursor)
 		"shop": return shop(game)
 		"bench": return bench(game,cursor)
 		"plot": return PlotPage.build(game,cursor)

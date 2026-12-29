@@ -1,0 +1,413 @@
+{
+ "schema_version": 1,
+ "beds": 6,
+ "hands": [
+  "lyle",
+  "nettie",
+  "survivor",
+  "ruth"
+ ],
+ "specialists": [
+  "vance",
+  "pilar"
+ ],
+ "gate": [
+  0,
+  31
+ ],
+ "supper": [
+  7,
+  -9
+ ],
+ "rest": [
+  [
+   -6.5,
+   11
+  ],
+  [
+   5,
+   8.5
+  ],
+  [
+   -7,
+   -7
+  ],
+  [
+   8,
+   14.5
+  ],
+  [
+   3,
+   14
+  ]
+ ],
+ "jobs": {
+  "war_rig_garage": {
+   "does": "fitting plate",
+   "knack": "mechanic",
+   "clips": [
+    "fix",
+    "work",
+    "work2"
+   ],
+   "fits": [
+    "pilar"
+   ],
+   "says": [
+    "Your truck had a dent. Now it has a plate over the dent."
+   ]
+  },
+  "scrap_shelter": {
+   "does": "sorting scrap",
+   "knack": "salvage",
+   "clips": [
+    "work",
+    "work2",
+    "fix"
+   ],
+   "fits": [
+    "lyle"
+   ],
+   "says": [
+    "We don't steal it. We find it before it's lost."
+   ]
+  },
+  "power_armour_works": {
+   "does": "fitting plate",
+   "knack": "mechanic",
+   "clips": [
+    "fix",
+    "work2",
+    "work"
+   ],
+   "fits": [],
+   "says": [
+    "Hold still and it fits. Move and it fits somebody else."
+   ]
+  },
+  "knights_barracks": {
+   "does": "cleaning rifles",
+   "knack": "guard",
+   "clips": [
+    "fix",
+    "look",
+    "work"
+   ],
+   "fits": [],
+   "says": [
+    "Clean rifle, clean conscience. We check the rifle more."
+   ]
+  },
+  "energy_works": {
+   "does": "tuning coils",
+   "knack": "mechanic",
+   "clips": [
+    "fix",
+    "work2",
+    "look"
+   ],
+   "fits": [],
+   "says": [
+    "Don't touch the blue one. It isn't blue yet."
+   ]
+  },
+  "turret_control": {
+   "does": "watching the relays",
+   "knack": "mechanic",
+   "clips": [
+    "look",
+    "fix",
+    "work"
+   ],
+   "fits": [],
+   "says": [
+    "It aims. I just tell it it's doing well."
+   ]
+  },
+  "trading_post": {
+   "does": "minding the counter",
+   "knack": "trade",
+   "clips": [
+    "talk",
+    "idle",
+    "work"
+   ],
+   "fits": [
+    "ruth",
+    "envoy_ledger"
+   ],
+   "says": [
+    "Everything's for sale. Not that. That's holding the roof up."
+   ]
+  },
+  "mercenary_quarters": {
+   "does": "playing cards",
+   "knack": "guard",
+   "clips": [
+    "talk2",
+    "idle",
+    "fix"
+   ],
+   "fits": [],
+   "says": [
+    "We're off the clock. The clock costs extra."
+   ]
+  },
+  "ranger_station": {
+   "does": "glassing the approach",
+   "knack": "guard",
+   "clips": [
+    "look",
+    "fix",
+    "idle"
+   ],
+   "fits": [],
+   "says": [
+    "Nothing out there. It was out there yesterday, too."
+   ]
+  },
+  "mess_hall": {
+   "does": "cooking",
+   "knack": "cook",
+   "clips": [
+    "work",
+    "work2",
+    "talk"
+   ],
+   "fits": [
+    "nettie",
+    "ruth"
+   ],
+   "says": [
+    "It's stew. Don't follow up."
+   ]
+  },
+  "water_purifier": {
+   "does": "checking the filters",
+   "knack": "cook",
+   "clips": [
+    "fix",
+    "work",
+    "look"
+   ],
+   "fits": [],
+   "says": [
+    "It goes in brown and comes out quiet."
+   ]
+  },
+  "hydroponics": {
+   "does": "tending the beds",
+   "knack": "cook",
+   "clips": [
+    "work",
+    "work2",
+    "look"
+   ],
+   "fits": [
+    "envoy_eden",
+    "nettie"
+   ],
+   "says": [
+    "Talk to them. Not about salad."
+   ]
+  },
+  "field_hospital": {
+   "does": "seeing patients",
+   "knack": "care",
+   "clips": [
+    "work",
+    "talk",
+    "look"
+   ],
+   "fits": [
+    "vance",
+    "envoy_rose"
+   ],
+   "says": [
+    "Stand here a minute. You're leaking."
+   ]
+  },
+  "chapel": {
+   "does": "keeping the candles",
+   "knack": "care",
+   "clips": [
+    "idle",
+    "talk",
+    "look"
+   ],
+   "fits": [
+    "envoy_rose"
+   ],
+   "says": [
+    "You don't have to believe it. The roof works either way."
+   ]
+  },
+  "robot_works": {
+   "does": "tightening bolts",
+   "knack": "mechanic",
+   "clips": [
+    "fix",
+    "work2",
+    "work"
+   ],
+   "fits": [
+    "envoy_wattz"
+   ],
+   "says": [
+    "It said good morning. We hadn't wired that bit."
+   ]
+  },
+  "salvage_yard": {
+   "does": "stripping wrecks",
+   "knack": "salvage",
+   "clips": [
+    "work",
+    "work2",
+    "fix"
+   ],
+   "fits": [
+    "lyle",
+    "survivor"
+   ],
+   "says": [
+    "Copper in the left pile. Regret in the right."
+   ]
+  },
+  "repair_shop": {
+   "does": "mending",
+   "knack": "mechanic",
+   "clips": [
+    "fix",
+    "work",
+    "work2"
+   ],
+   "fits": [
+    "pilar"
+   ],
+   "says": [
+    "If it's broke, bring it. If it isn't, wait a week."
+   ]
+  },
+  "bunkhouse": {
+   "does": "airing the beds",
+   "knack": "trade",
+   "clips": [
+    "work",
+    "talk",
+    "idle"
+   ],
+   "fits": [
+    "nettie"
+   ],
+   "says": [
+    "Beds are eight caps. The lice are complimentary."
+   ]
+  },
+  "powerhouse": {
+   "does": "stoking the boiler",
+   "knack": "mechanic",
+   "clips": [
+    "work",
+    "fix",
+    "look"
+   ],
+   "fits": [
+    "pilar",
+    "survivor"
+   ],
+   "says": [
+    "Lights are on. Ask me again in an hour."
+   ]
+  }
+ },
+ "settlers": [
+  {
+   "id": "settler_1",
+   "name": "Earl Dobbs",
+   "look": "town_f",
+   "knack": "salvage",
+   "at": [
+    -8,
+    -12.5
+   ],
+   "clip": "cower"
+  },
+  {
+   "id": "settler_2",
+   "name": "Inez Moya",
+   "look": "town_e",
+   "knack": "cook",
+   "at": [
+    8,
+    -13
+   ],
+   "clip": "cower"
+  },
+  {
+   "id": "settler_3",
+   "name": "Cal Whitlow",
+   "look": "town_b",
+   "knack": "mechanic",
+   "at": [
+    -6.8,
+    -13.6
+   ],
+   "clip": "cower"
+  },
+  {
+   "id": "settler_4",
+   "name": "Birdie Lott",
+   "look": "town_c",
+   "knack": "trade",
+   "at": [
+    6.6,
+    -12.6
+   ],
+   "clip": "cower"
+  },
+  {
+   "id": "settler_5",
+   "name": "Hank Suggs",
+   "look": "town_g",
+   "knack": "guard",
+   "at": [
+    3.5,
+    12.5
+   ],
+   "clip": "aim"
+  },
+  {
+   "id": "settler_6",
+   "name": "Opal Reyna",
+   "look": "town_d",
+   "knack": "care",
+   "at": [
+    9.6,
+    -13.4
+   ],
+   "clip": "cower"
+  },
+  {
+   "id": "settler_7",
+   "name": "Teague",
+   "look": "soldier_c",
+   "knack": "guard",
+   "at": [
+    -3.5,
+    12.5
+   ],
+   "clip": "aim"
+  },
+  {
+   "id": "settler_8",
+   "name": "Marlon Pike",
+   "look": "town_a",
+   "knack": "mechanic",
+   "at": [
+    -9.4,
+    -13.6
+   ],
+   "clip": "cower"
+  }
+ ]
+}

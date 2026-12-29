@@ -92,7 +92,7 @@ func use() -> bool:
 	if body==game.car.bay.terminal:
 		game.car.bay.open("mounts")
 		return true
-	if doing.begins_with("Plot"):
+	if body and body.has_meta("plot"):
 		return game.plots.desk.open(body.get_meta("plot"))
 	if doing=="Modify weapon":
 		game.armory.open()
