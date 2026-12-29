@@ -1,0 +1,81 @@
+name: Fort Hood optional art hook - isolated native QA
+on:
+  push:
+    branches: [dot/fort-hood-aircraft-validation]
+    paths: ['.github/workflows/fort-hood-aircraft-validation.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2af76b2cf4b19cc2af275cf74e4e156522653698
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema==4.26.0 Pillow==13.0.0
+      - name: Install software Vulkan and Xvfb
+        run: sudo apt-get update -qq && sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Install Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Pin candidate and verify no private asset inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 2af76b2cf4b19cc2af275cf74e4e156522653698
+          test "$(git hash-object src/world/corridor_streamer.gd)" = 6089d3ade8434e7681d1c3c2d29f6b94843ae1a6
+          test "$(git hash-object src/world/private_fort_hood_aircraft.gd)" = 7067bd28ff099c27756a5768d9923ede89b5ee7b
+          test "$(git hash-object src/world/private_fort_hood_aircraft.gd.uid)" = b9c6b356bfdbc931da451141bf4b3899fd53dbe9
+          test "$(git hash-object src/tests/fort_hood_aircraft_source_only_witness.gd)" = 373ecf219aceeb333089d3c9ad8a53682b4ef771
+          test "$(git hash-object src/tests/fort_hood_aircraft_source_only_witness.gd.uid)" = fd4096963909eb11b6445a507d997c8db57735a5
+          test "$(git hash-object content/zones/fort_hood.json)" = 56d87db76d361335a8dbee694c7d1aea1aacdf14
+          test "$(git hash-object src/project.godot)" = 759ca30f1e2f35e4cd649ad86af3c46711616d08
+          test ! -e src/owner_preview/fort_hood_aircraft
+          git log -1 --format='%H %s' | tee fort-hood-source-pin.log
+      - name: Actual source-only Fort Hood guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path src --import 2>&1 | tee fort-hood-import.log
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' fort-hood-import.log; then exit 1; fi
+          run="$(mktemp -d "$RUNNER_TEMP/fort-hood-XXXXXX")"
+          mkdir -p "$run"/{home,data,cache,conf}
+          trap 'rm -rf "$run"' EXIT
+          env -i PATH="$PATH" LANG=C.UTF-8 HOME="$run/home" XDG_DATA_HOME="$run/data" XDG_CACHE_HOME="$run/cache" XDG_CONFIG_HOME="$run/conf" \
+            timeout 900s godot --headless --path src --script res://tests/fort_hood_aircraft_source_only_witness.gd 2>&1 | tee fort-hood-guard.log
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|^FAIL |SOURCE_ONLY_HOLD' fort-hood-guard.log; then exit 1; fi
+          test "$(grep -c '^PASS ' fort-hood-guard.log)" = 6
+          grep -Fx 'FORT_HOOD_AIRCRAFT_SOURCE_ONLY_PASS' fort-hood-guard.log
+      - name: Regenerate actual renderer evidence from exact tracked candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          SKIP_WORLD_CAPTURE=1 LP_NUM_THREADS=2 QA_TIMEOUT=3600s bash tools/render_qa.sh 2>&1 | tee fort-hood-render.log
+          python tools/check_gameplay_report.py
+          test -s artifacts/phase3_budget.json
+          sha256sum artifacts/phase3_budget.json artifacts/phase3/*.png | tee fort-hood-render-receipt.log
+      - name: Normal repository verification with actual fresh evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash tools/verify.sh 2>&1 | tee fort-hood-verify.log
+          grep -Eq '^RESULT passed=[1-9][0-9]* failed=0$' fort-hood-verify.log
+          grep -Fx 'PASS Phase 3 gameplay render inputs and 12 frame budgets' fort-hood-verify.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fort-hood-aircraft-validation-proof
+          path: |
+            fort-hood-*.log
+            artifacts/phase3_budget.json
+          retention-days: 7
