@@ -4,16 +4,24 @@ extends Node3D
 # Every shot effect, built once and reused: rounds in flight, muzzle flash, smoke, impacts, holes and brass.
 # Hits are resolved before any of this runs. Only the picture waits for the round to arrive.
 signal arrived(kind: String, at: Vector3)
+signal passed(from: Vector3, to: Vector3)
 const ROUNDS := 16
-const HOLES := 64
+const HOLES := 96
+# Seconds a mark stays whole, then how long it takes to weather away.
+const STAY := 100.0
+const WEATHER := 20.0
 const BURSTS := 6
-const CASES := 10
+const CASES := 28
+const CASE_LIFE := 26.0
 const FLASH := .04
 const LOOK := {
 	"metal":{"sparks":14,"chips":0,"dust":Color(.5,.48,.45,.22),"grain":Color("6d6258"),"hole":Color(.09,.085,.08,.95),"wide":.075},
 	"stone":{"sparks":3,"chips":12,"dust":Color(.78,.74,.66,.5),"grain":Color("aca392"),"hole":Color(.2,.185,.165,.95),"wide":.12},
+	"brick":{"sparks":2,"chips":14,"dust":Color(.66,.42,.32,.55),"grain":Color("8c5341"),"hole":Color(.3,.14,.1,.95),"wide":.13},
+	"tin":{"sparks":9,"chips":0,"dust":Color(.52,.44,.38,.2),"grain":Color("6d6258"),"hole":Color(.05,.045,.04,.97),"wide":.06},
 	"dirt":{"sparks":0,"chips":14,"dust":Color(.68,.52,.35,.62),"grain":Color("8a6a45"),"hole":Color(.2,.14,.09,.8),"wide":.15},
-	"wood":{"sparks":0,"chips":12,"dust":Color(.62,.5,.36,.34),"grain":Color("8d6a42"),"hole":Color(.11,.07,.04,.95),"wide":.085},
+	"glass":{"sparks":0,"chips":14,"dust":Color(.7,.75,.7,.12),"grain":Color("5d7355"),"hole":Color.TRANSPARENT,"wide":0,"grit":Vector3(.018,.003,.03)},
+	"wood":{"sparks":0,"chips":12,"dust":Color(.62,.5,.36,.34),"grain":Color("8d6a42"),"grit":Vector3(.008,.006,.075),"hole":Color(.11,.07,.04,.95),"wide":.085},
 	"blood":{"sparks":0,"chips":5,"dust":Color(.42,.03,.02,.72),"grain":Color("5a0a06"),"hole":Color.TRANSPARENT,"wide":0},
 	"ichor":{"sparks":0,"chips":5,"dust":Color(.24,.36,.05,.72),"grain":Color("3c5a10"),"hole":Color.TRANSPARENT,"wide":0}}
 var rounds := []
@@ -24,7 +32,13 @@ var flash := OmniLight3D.new()
 var flare := MeshInstance3D.new()
 var follow: Node3D
 var flash_left := 0.0
+var glint := OmniLight3D.new()
+var glint_left := 0.0
 var holes := VfxParts.holes(HOLES)
+var scars: Array[Dictionary] = []
+var clock := 0.0
+var sweep := 0
+var brass := VfxParts.brass(CASES)
 var next := {"round":0,"burst":0,"case":0,"smoke":0,"hole":0}
 
 
@@ -47,6 +61,11 @@ func _init() -> void:
 	flash.light_energy = 0
 	flash.light_bake_mode = Light3D.BAKE_DISABLED
 	add_child(flash)
+	glint.light_color = Color("ffc27a")
+	glint.omni_range = 3.2
+	glint.light_energy = 0
+	glint.light_bake_mode = Light3D.BAKE_DISABLED
+	add_child(glint)
 	var glare := QuadMesh.new()
 	glare.size = Vector2.ONE*.3
 	var burn := ShaderMaterial.new()
@@ -66,8 +85,11 @@ func _init() -> void:
 		dust.one_shot = true
 		bursts.append([sparks,chips,dust])
 	add_child(holes)
+	add_child(brass)
+	for i in HOLES:
+		scars.append({"born":-1.0,"tone":Color.TRANSPARENT,"left":1.0})
 	for i in CASES:
-		cases.append(VfxParts.brass(self))
+		cases.append({"slot":i,"at":Vector3.ZERO,"turn":Vector3.ZERO,"way":Vector3.ZERO,"spin":Vector3.ZERO,"floor":0.0,"left":0.0,"rang":true,"still":true})
 
 
 func take(id: String, size: int) -> int:
@@ -85,6 +107,7 @@ func shoot(from: Vector3, to: Vector3, normal: Vector3, kind: String, mark: bool
 		land(shot)
 	shot.merge({"live":true,"from":from,"way":way,"far":far,"gone":0.0,"speed":clampf(speed,120,180),"normal":normal,"kind":kind,"mark":mark},true)
 	shot.paint.set_shader_parameter("tint",tint)
+	passed.emit(from,to)
 	# Flesh answers at once. Walls wait for the round.
 	if kind in ["blood","ichor"]:
 		burst(kind,to,normal)
@@ -129,7 +152,12 @@ func burst(kind: String, at: Vector3, normal: Vector3) -> void:
 	if look.sparks:
 		group[0].amount = look.sparks
 		group[0].restart()
+		if look.sparks>4:
+			glint.global_position = at+normal*.15
+			glint.light_energy = 1.1
+			glint_left = .05
 	if look.chips:
+		group[1].mesh.size = look.get("grit",Vector3(.022,.016,.026))
 		group[1].restart()
 	group[2].restart()
 
@@ -141,15 +169,21 @@ func hole(kind: String, at: Vector3, normal: Vector3) -> void:
 	var index := take("hole",HOLES)
 	holes.multimesh.set_instance_transform(index,Transform3D(face,at+normal*.006))
 	holes.multimesh.set_instance_color(index,look.hole)
+	scars[index].born = clock
+	scars[index].tone = look.hole
+	scars[index].left = 1.0
 	holes.multimesh.visible_instance_count = maxi(holes.multimesh.visible_instance_count,index+1)
 
 
 func eject(at: Vector3, way: Vector3, ground: float) -> void:
 	var item: Dictionary = cases[take("case",CASES)]
-	item.node.global_position = at
-	item.node.rotation = Vector3(randf()*TAU,randf()*TAU,0)
-	item.node.show()
-	item.merge({"way":way,"spin":Vector3(randf_range(9,24),randf_range(-14,14),randf_range(-9,9)),"floor":ground,"left":2.4,"rang":false},true)
+	item.merge({"at":at,"turn":Vector3(randf()*TAU,randf()*TAU,0),"way":way,"spin":Vector3(randf_range(9,24),randf_range(-14,14),randf_range(-9,9)),
+		"floor":ground,"left":CASE_LIFE,"rang":false,"still":false},true)
+	lay(item)
+
+
+func lay(item: Dictionary) -> void:
+	brass.multimesh.set_instance_transform(item.slot,Transform3D(Basis.from_euler(item.turn),item.at))
 
 
 func clear() -> void:
@@ -161,7 +195,19 @@ func clear() -> void:
 		shot.node.hide()
 	for item in cases:
 		item.left = 0
-		item.node.hide()
+		brass.multimesh.set_instance_transform(item.slot,VfxParts.GONE)
+
+
+# One mark a frame grows older, so the cost never changes however many there are.
+func weather() -> void:
+	sweep = (sweep+1)%HOLES
+	var scar := scars[sweep]
+	if sweep>=holes.multimesh.visible_instance_count or scar.born<0 or clock-scar.born<STAY:
+		return
+	var tone: Color = scar.tone
+	scar.left = 1-clampf((clock-scar.born-STAY)/WEATHER,0,1)
+	tone.a *= scar.left
+	holes.multimesh.set_instance_color(sweep,tone)
 
 
 func land(shot: Dictionary) -> void:
@@ -177,6 +223,11 @@ func land(shot: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
+	clock += delta
+	weather()
+	glint_left -= delta
+	if glint_left<=0:
+		glint.light_energy = 0
 	for shot in rounds:
 		if not shot.live:
 			continue
@@ -203,19 +254,21 @@ func _process(delta: float) -> void:
 func tumble(item: Dictionary, delta: float) -> void:
 	item.left -= delta
 	if item.left<=0:
-		item.node.hide()
+		brass.multimesh.set_instance_transform(item.slot,VfxParts.GONE)
+		return
+	if item.still:
 		return
 	item.way.y -= 9.8*delta
-	item.node.global_position += item.way*delta
-	item.node.rotation += item.spin*delta
-	if item.node.global_position.y<item.floor+.006 and item.way.y<0:
-		item.node.global_position.y = item.floor+.006
-		item.way = Vector3(item.way.x*.45,-item.way.y*.34,item.way.z*.45)
-		item.spin *= .4
+	item.at += item.way*delta
+	item.turn += item.spin*delta
+	if item.at.y<item.floor+.006 and item.way.y<0:
+		item.at.y = item.floor+.006
+		item.way = Vector3(item.way.x*.5+randf_range(-.15,.15),-item.way.y*.38,item.way.z*.5+randf_range(-.15,.15))
+		item.spin *= .55
 		if absf(item.way.y)<.25:
-			item.way = Vector3.ZERO
-			item.spin = Vector3.ZERO
-			item.node.rotation.x = PI/2
+			item.still = true
+			item.turn = Vector3(PI/2,item.turn.y,0)
 		if not item.rang:
 			item.rang = true
-			arrived.emit("brass",item.node.global_position)
+			arrived.emit("brass",item.at)
+	lay(item)

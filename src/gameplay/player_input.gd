@@ -133,7 +133,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event is InputEventMouseMotion:
 			player.look(event.screen_relative * SENSITIVITY * (game.front.feel if game.front else GameSettings.sensitivity*lerpf(1,game.armory.zoom/GameSettings.fov,game.armory.view.aim)))
 		elif event is InputEventKey and event.physical_keycode == KEY_SPACE and event.pressed and not event.echo:
+			player.crouch(false)
 			player.jump()
+		elif event is InputEventKey and event.physical_keycode == KEY_CTRL and not event.pressed:
+			player.crouch(false)
 		elif event is InputEventKey and event.pressed and not event.echo:
 			match event.physical_keycode:
 				KEY_T:
@@ -163,6 +166,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					if not game.yard.use():
 						game.interact()
 				KEY_H: game.heal()
+				KEY_C: player.crouch(not player.wants_low)
+				KEY_CTRL: player.crouch(true)
 				KEY_F: player.get_parent().lighting.toggle_headlamp()
 				KEY_G: player.get_parent().lighting.cycle()
 

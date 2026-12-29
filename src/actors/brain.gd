@@ -233,7 +233,7 @@ func swing() -> void:
 # The player and the truck share the session's own damage. Friends of the player carry their health in meta.
 func harm(body, amount: int) -> void:
 	if body==null or body==game.player or body==game.car:
-		game.damage(amount)
+		game.damage(amount,actor.global_position if is_instance_valid(actor) else null)
 	elif is_instance_valid(body) and body.has_meta("hp"):
 		body.set_meta("hp",maxi(0,int(body.get_meta("hp"))-amount))
 		Squad.struck.emit(body,amount)

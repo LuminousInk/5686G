@@ -6,6 +6,7 @@ const MODS := {
 	"optic":{"metal_scrap":2,"circuitry":2},
 	"compensator":{"metal_scrap":3,"rubber":2}
 }
+const HEAD_AP := 4
 var game
 var weapons: Array
 var clips := {}
@@ -38,6 +39,7 @@ func _ready() -> void:
 		upgrades[spec.id] = []
 		clips[spec.id] = 0
 	add_child(vfx)
+	add_child(LooseProps.new(game))
 	vfx.arrived.connect(func(kind, at): game.sounds.at(kind,at))
 	# The shared lens only drives depth of field. Keep held weapons in focus.
 	game.get_parent().lighting.exposure.frustum_focal_length = 4
@@ -87,6 +89,7 @@ func equip(index: int) -> bool:
 		muzzle = root.find_child("MuzzlePoint",true,false)
 		view.adopt(root,muzzle,authored,changed)
 	if changed:
+		game.seat = mini(game.seat,12)
 		game.sounds.cue("click",3,.8)
 	return true
 
@@ -157,7 +160,7 @@ func fire() -> void:
 	var off := spread()
 	# This round leaves where the reticle is. Its kick only moves the next one.
 	var lift := kick*.22
-	kick = minf(.14,kick+(.018 if soft else .045)*Feel.live.climb)
+	kick = minf(.14,kick+(.018 if soft else .045)*spec.kick*Feel.live.climb)
 	bloom = minf(1,bloom+.3*spec.spread)
 	game.audio.spatial("combat.gunshot",muzzle.global_position,spec.voice)
 	game.shake.add(spec.trauma*(.5 if soft else 1.0))
@@ -171,7 +174,9 @@ func fire() -> void:
 # One ray of a shot. Pellets share the damage, and only the first throws brass and a flash.
 func cast(eye: Camera3D, aim: Vector3, off: float, spec: Dictionary, soft: bool, pellets: int, first: bool) -> void:
 	if off>0:
-		aim = aim.rotated(eye.global_basis.x,randfn(0,off*.4)).rotated(eye.global_basis.y,randfn(0,off*.4))
+		# Thickest in the middle, and never outside what the reticle shows.
+		var stray := Vector2.from_angle(randf()*TAU)*off*randf()
+		aim = aim.rotated(eye.global_basis.x,stray.y).rotated(eye.global_basis.y,stray.x)
 	var far := eye.global_position+aim*90
 	var hit: Dictionary = game.ray(eye.global_position,far,[game.player.get_rid()])
 	var end: Vector3 = hit.get("position",far)
@@ -188,6 +193,7 @@ func cast(eye: Camera3D, aim: Vector3, off: float, spec: Dictionary, soft: bool,
 			if fixed:
 				vfx.hole(kind,end,normal)
 			vfx.arrived.emit(kind,end)
+		vfx.passed.emit(eye.global_position,end)
 	else:
 		var tip: Vector3 = view.on_screen(muzzle.global_position)
 		var tint := Color(String(spec.tracer))
@@ -220,6 +226,9 @@ func confirm(body: CharacterBody3D, at: Vector3, amount: int) -> void:
 	game.hurt(body,ceili(amount*1.5) if mark=="head" else amount)
 	if int(body.get_meta("hp"))<=0:
 		mark = "kill"
+	# A steady hand is repaid in breath, not in damage.
+	if mark=="head":
+		game.ap = mini(100,game.ap+HEAD_AP)
 	mark_left = .42 if mark=="kill" else .26
 	game.hit = 9
 	game.audio.cue("combat.hit_confirm")
@@ -242,7 +251,8 @@ func _process(delta: float) -> void:
 	var sight := minf(base,37.0 if has_mod("optic") else Feel.live.ads_fov)
 	zoom = lerpf(zoom,sight if aiming else base,1-exp(-Feel.live.ads_speed*delta))
 	game.player.camera.fov = zoom+(view.push if view is Viewmodel else view.shove.x)*22
-	kick = move_toward(kick,0,delta*.32)
+	# A heavy gun is thrown further and settles more slowly.
+	kick = move_toward(kick,0,delta*.34/sqrt(profile().mass))
 	bloom = move_toward(bloom,0,delta*1.9)
 	mark_left = maxf(0,mark_left-delta)
 

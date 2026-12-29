@@ -1222,6 +1222,363 @@
 			],
 			"bus": "SFX",
 			"spread": 0
+		},
+		"step.dirt": {
+			"files": [
+				"res://archive/feel/step_dirt_1.ogg",
+				"res://archive/feel/step_dirt_2.ogg",
+				"res://archive/feel/step_dirt_3.ogg",
+				"res://archive/feel/step_dirt_4.ogg",
+				"res://archive/feel/step_dirt_5.ogg",
+				"res://archive/feel/step_dirt_6.ogg"
+			],
+			"gain": -19,
+			"bus": "SFX",
+			"reach": 28,
+			"credit": "Fantozzi's Footsteps (Grass/Sand & Stone) by Fantozzi (CC0 1.0); Footsteps, leather, cloth, armor by HaelDB (CC0 1.0); Sound Effects Pack by OwlishMedia (CC0 1.0)"
+		},
+		"step.ballast": {
+			"files": [
+				"res://archive/feel/step_ballast_1.ogg",
+				"res://archive/feel/step_ballast_2.ogg",
+				"res://archive/feel/step_ballast_3.ogg",
+				"res://archive/feel/step_ballast_4.ogg",
+				"res://archive/feel/step_ballast_5.ogg",
+				"res://archive/feel/step_ballast_6.ogg"
+			],
+			"gain": -17,
+			"bus": "SFX",
+			"reach": 34,
+			"credit": "Footsteps on different surfaces by congusbongus, from recordings by swuing, Eelke and Ali_6868 (CC-BY 3.0); 100 CC0 SFX #2 by rubberduck (CC0 1.0); Sound Effects Pack by OwlishMedia (CC0 1.0)"
+		},
+		"step.brick": {
+			"files": [
+				"res://archive/feel/step_brick_1.ogg",
+				"res://archive/feel/step_brick_2.ogg",
+				"res://archive/feel/step_brick_3.ogg",
+				"res://archive/feel/step_brick_4.ogg",
+				"res://archive/feel/step_brick_5.ogg",
+				"res://archive/feel/step_brick_6.ogg"
+			],
+			"gain": -19,
+			"bus": "SFX",
+			"reach": 30,
+			"credit": "Sound Effects Pack by OwlishMedia (CC0 1.0); Footsteps, leather, cloth, armor by HaelDB (CC0 1.0); Fantozzi's Footsteps (Grass/Sand & Stone) by Fantozzi (CC0 1.0)"
+		},
+		"step.plank": {
+			"files": [
+				"res://archive/feel/step_plank_1.ogg",
+				"res://archive/feel/step_plank_2.ogg",
+				"res://archive/feel/step_plank_3.ogg",
+				"res://archive/feel/step_plank_4.ogg",
+				"res://archive/feel/step_plank_5.ogg",
+				"res://archive/feel/step_plank_6.ogg"
+			],
+			"gain": -18,
+			"bus": "SFX",
+			"reach": 32,
+			"credit": "Footsteps on different surfaces by congusbongus, from recordings by swuing, Eelke and Ali_6868 (CC-BY 3.0); Sound Effects Pack by OwlishMedia (CC0 1.0); Footsteps, leather, cloth, armor by HaelDB (CC0 1.0)"
+		},
+		"gear.cloth": {
+			"files": [
+				"res://archive/feel/gear_cloth_1.ogg",
+				"res://archive/feel/gear_cloth_2.ogg",
+				"res://archive/feel/gear_cloth_3.ogg",
+				"res://archive/feel/gear_cloth_4.ogg",
+				"res://archive/feel/gear_cloth_5.ogg",
+				"res://archive/feel/gear_cloth_6.ogg"
+			],
+			"gain": -27,
+			"bus": "SFX",
+			"reach": 10,
+			"credit": "Sound Effects Pack by OwlishMedia (CC0 1.0)"
+		},
+		"gear.rattle": {
+			"files": [
+				"res://archive/feel/gear_rattle_1.ogg",
+				"res://archive/feel/gear_rattle_2.ogg",
+				"res://archive/feel/gear_rattle_3.ogg",
+				"res://archive/feel/gear_rattle_4.ogg"
+			],
+			"gain": -32,
+			"bus": "SFX",
+			"reach": 10,
+			"credit": "100 CC0 metal and wood SFX by rubberduck (CC0 1.0)"
+		},
+		"body.land": {
+			"files": [
+				"res://archive/feel/body_land_1.ogg",
+				"res://archive/feel/body_land_2.ogg",
+				"res://archive/feel/body_land_3.ogg"
+			],
+			"gain": -12,
+			"bus": "SFX",
+			"reach": 24,
+			"credit": "Sound Effects Pack by OwlishMedia (CC0 1.0); Footsteps, leather, cloth, armor by HaelDB (CC0 1.0)"
+		},
+		"breath.hard": {
+			"files": [
+				"res://archive/feel/breath_hard_1.ogg",
+				"res://archive/feel/breath_hard_2.ogg",
+				"res://archive/feel/breath_hard_3.ogg",
+				"res://archive/feel/breath_hard_4.ogg",
+				"res://archive/feel/breath_hard_5.ogg",
+				"res://archive/feel/breath_hard_6.ogg"
+			],
+			"gain": -21,
+			"bus": "SFX",
+			"reach": 8,
+			"credit": "Sound Effects Pack by OwlishMedia (CC0 1.0)"
+		},
+		"breath.slow": {
+			"files": [
+				"res://archive/feel/breath_slow_1.ogg",
+				"res://archive/feel/breath_slow_2.ogg",
+				"res://archive/feel/breath_slow_3.ogg",
+				"res://archive/feel/breath_slow_4.ogg"
+			],
+			"gain": -27,
+			"bus": "SFX",
+			"reach": 8,
+			"credit": "Sound Effects Pack by OwlishMedia (CC0 1.0)"
+		},
+		"tail.yard": {
+			"files": [
+				"res://archive/feel/tail_yard_1.ogg",
+				"res://archive/feel/tail_yard_2.ogg",
+				"res://archive/feel/tail_yard_3.ogg",
+				"res://archive/feel/tail_yard_4.ogg",
+				"res://archive/feel/tail_yard_5.ogg"
+			],
+			"gain": -9,
+			"bus": "SFX",
+			"reach": 160,
+			"credit": "Gunshots by kurt (CC0 1.0)"
+		},
+		"tail.shed": {
+			"files": [
+				"res://archive/feel/tail_shed_1.ogg",
+				"res://archive/feel/tail_shed_2.ogg",
+				"res://archive/feel/tail_shed_3.ogg",
+				"res://archive/feel/tail_shed_4.ogg",
+				"res://archive/feel/tail_shed_5.ogg"
+			],
+			"gain": -5,
+			"bus": "SFX",
+			"reach": 120,
+			"credit": "Gunshots by kurt (CC0 1.0)"
+		},
+		"shot.far": {
+			"files": [
+				"res://archive/feel/shot_far_1.ogg",
+				"res://archive/feel/shot_far_2.ogg",
+				"res://archive/feel/shot_far_3.ogg",
+				"res://archive/feel/shot_far_4.ogg",
+				"res://archive/feel/shot_far_5.ogg"
+			],
+			"gain": -7,
+			"bus": "SFX",
+			"reach": 420,
+			"credit": "Gunshots by kurt (CC0 1.0)"
+		},
+		"near.crack": {
+			"files": [
+				"res://archive/feel/near_crack_1.ogg",
+				"res://archive/feel/near_crack_2.ogg",
+				"res://archive/feel/near_crack_3.ogg",
+				"res://archive/feel/near_crack_4.ogg"
+			],
+			"gain": -8,
+			"bus": "SFX",
+			"reach": 40,
+			"credit": "Gunshots by kurt (CC0 1.0); Red Eclipse sounds by Quinton \"quin\" Reeves and the Red Eclipse team (CC-BY-SA 3.0)"
+		},
+		"impact.ricochet": {
+			"files": [
+				"res://archive/feel/impact_ricochet_1.ogg",
+				"res://archive/feel/impact_ricochet_2.ogg",
+				"res://archive/feel/impact_ricochet_3.ogg",
+				"res://archive/feel/impact_ricochet_4.ogg"
+			],
+			"gain": -11,
+			"bus": "SFX",
+			"reach": 70,
+			"credit": "100 CC0 metal and wood SFX by rubberduck (CC0 1.0); Red Eclipse sounds by Quinton \"quin\" Reeves and the Red Eclipse team (CC-BY-SA 3.0)"
+		},
+		"impact.brick": {
+			"files": [
+				"res://archive/feel/impact_brick_1.ogg",
+				"res://archive/feel/impact_brick_2.ogg",
+				"res://archive/feel/impact_brick_3.ogg",
+				"res://archive/feel/impact_brick_4.ogg",
+				"res://archive/feel/impact_brick_5.ogg"
+			],
+			"gain": -8,
+			"bus": "SFX",
+			"credit": "100 CC0 SFX #2 by rubberduck (CC0 1.0); Sound Effects Pack by OwlishMedia (CC0 1.0)"
+		},
+		"impact.sheet": {
+			"files": [
+				"res://archive/feel/impact_sheet_1.ogg",
+				"res://archive/feel/impact_sheet_2.ogg",
+				"res://archive/feel/impact_sheet_3.ogg",
+				"res://archive/feel/impact_sheet_4.ogg"
+			],
+			"gain": -8,
+			"bus": "SFX",
+			"reach": 80,
+			"credit": "100 CC0 metal and wood SFX by rubberduck (CC0 1.0); Gunshots by kurt (CC0 1.0)"
+		},
+		"case.hard": {
+			"files": [
+				"res://archive/feel/case_hard_1.ogg",
+				"res://archive/feel/case_hard_2.ogg",
+				"res://archive/feel/case_hard_3.ogg",
+				"res://archive/feel/case_hard_4.ogg",
+				"res://archive/feel/case_hard_5.ogg",
+				"res://archive/feel/case_hard_6.ogg",
+				"res://archive/feel/case_hard_7.ogg"
+			],
+			"gain": -20,
+			"bus": "SFX",
+			"reach": 16,
+			"credit": "Red Eclipse sounds by Quinton \"quin\" Reeves and the Red Eclipse team (CC-BY-SA 3.0); Real Foley SFX: 20 Recorded Sounds by DailySounds (CC-BY 4.0)"
+		},
+		"case.soft": {
+			"files": [
+				"res://archive/feel/case_soft_1.ogg",
+				"res://archive/feel/case_soft_2.ogg",
+				"res://archive/feel/case_soft_3.ogg",
+				"res://archive/feel/case_soft_4.ogg"
+			],
+			"gain": -29,
+			"bus": "SFX",
+			"reach": 10,
+			"credit": "Red Eclipse sounds by Quinton \"quin\" Reeves and the Red Eclipse team (CC-BY-SA 3.0); Sound Effects Pack by OwlishMedia (CC0 1.0)"
+		},
+		"prop.can": {
+			"files": [
+				"res://archive/feel/prop_can_1.ogg",
+				"res://archive/feel/prop_can_2.ogg",
+				"res://archive/feel/prop_can_3.ogg",
+				"res://archive/feel/prop_can_4.ogg"
+			],
+			"gain": -13,
+			"bus": "SFX",
+			"reach": 45,
+			"credit": "100 CC0 SFX #2 by rubberduck (CC0 1.0)"
+		},
+		"prop.bucket": {
+			"files": [
+				"res://archive/feel/prop_bucket_1.ogg",
+				"res://archive/feel/prop_bucket_2.ogg",
+				"res://archive/feel/prop_bucket_3.ogg",
+				"res://archive/feel/prop_bucket_4.ogg"
+			],
+			"gain": -10,
+			"bus": "SFX",
+			"reach": 55,
+			"credit": "Sound Effects Pack by OwlishMedia (CC0 1.0)"
+		},
+		"prop.plank": {
+			"files": [
+				"res://archive/feel/prop_plank_1.ogg",
+				"res://archive/feel/prop_plank_2.ogg",
+				"res://archive/feel/prop_plank_3.ogg",
+				"res://archive/feel/prop_plank_4.ogg"
+			],
+			"gain": -12,
+			"bus": "SFX",
+			"reach": 45,
+			"credit": "100 CC0 metal and wood SFX by rubberduck (CC0 1.0)"
+		},
+		"prop.tyre": {
+			"files": [
+				"res://archive/feel/prop_tyre_1.ogg",
+				"res://archive/feel/prop_tyre_2.ogg",
+				"res://archive/feel/prop_tyre_3.ogg"
+			],
+			"gain": -12,
+			"bus": "SFX",
+			"reach": 30,
+			"credit": "Sound Effects Pack by OwlishMedia (CC0 1.0); Footsteps, leather, cloth, armor by HaelDB (CC0 1.0)"
+		},
+		"tin.creak": {
+			"files": [
+				"res://archive/feel/tin_creak_1.ogg",
+				"res://archive/feel/tin_creak_2.ogg",
+				"res://archive/feel/tin_creak_3.ogg",
+				"res://archive/feel/tin_creak_4.ogg",
+				"res://archive/feel/tin_creak_5.ogg",
+				"res://archive/feel/tin_creak_6.ogg",
+				"res://archive/feel/tin_creak_7.ogg"
+			],
+			"gain": -17,
+			"bus": "Ambience",
+			"reach": 45,
+			"credit": "100 CC0 metal and wood SFX by rubberduck (CC0 1.0); Sound Effects Pack by OwlishMedia (CC0 1.0)"
+		},
+		"wood.creak": {
+			"files": [
+				"res://archive/feel/wood_creak_1.ogg",
+				"res://archive/feel/wood_creak_2.ogg"
+			],
+			"gain": -19,
+			"bus": "Ambience",
+			"reach": 35,
+			"credit": "100 CC0 metal and wood SFX by rubberduck (CC0 1.0)"
+		},
+		"far.crow": {
+			"files": [
+				"res://archive/feel/far_crow_1.ogg",
+				"res://archive/feel/far_crow_2.ogg",
+				"res://archive/feel/far_crow_3.ogg"
+			],
+			"gain": -17,
+			"bus": "Ambience",
+			"reach": 260,
+			"credit": "Crow by fvcalderan (CC0 1.0)"
+		},
+		"far.dog": {
+			"files": [
+				"res://archive/feel/far_dog_1.ogg",
+				"res://archive/feel/far_dog_2.ogg",
+				"res://archive/feel/far_dog_3.ogg"
+			],
+			"gain": -18,
+			"bus": "Ambience",
+			"reach": 260,
+			"credit": "Dog barking (mono) by HaelDB (CC0 1.0)"
+		},
+		"wind.yard": {
+			"files": [
+				"res://archive/feel/wind_yard_1.ogg"
+			],
+			"gain": -9,
+			"bus": "Ambience",
+			"loop": true,
+			"credit": "Windy Ambient Noise by Some Weirdo (CC0 1.0)"
+		},
+		"wind.shed": {
+			"files": [
+				"res://archive/feel/wind_shed_1.ogg"
+			],
+			"gain": -15,
+			"bus": "Ambience",
+			"loop": true,
+			"credit": "Red Eclipse sounds by Quinton \"quin\" Reeves and the Red Eclipse team (CC-BY-SA 3.0)"
+		},
+		"shot.snap": {
+			"files": [
+				"res://archive/feel/shot_snap_1.ogg",
+				"res://archive/feel/shot_snap_2.ogg",
+				"res://archive/feel/shot_snap_3.ogg",
+				"res://archive/feel/shot_snap_4.ogg",
+				"res://archive/feel/shot_snap_5.ogg"
+			],
+			"gain": -7,
+			"bus": "SFX",
+			"credit": "Gunshots by kurt (CC0 1.0)"
 		}
 	},
 	"music": {

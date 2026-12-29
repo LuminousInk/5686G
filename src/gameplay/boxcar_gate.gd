@@ -69,6 +69,7 @@ func toggle() -> bool:
 		query.shape = barrier.shape
 		query.transform = barrier.global_transform
 		query.exclude = [get_rid()]
+		query.collision_mask = 1
 		if not get_world_3d().direct_space_state.intersect_shape(query,1).is_empty():
 			return false
 		barrier.disabled = false
