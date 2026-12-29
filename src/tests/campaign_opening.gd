@@ -51,10 +51,18 @@ func run()->void:
  print("FIRST_VIEW_RAY ",sight.get("collider","clear")," player=",game.player.global_position," camera=",arrival_eye)
  if not require(sight.is_empty() or arrival_eye.distance_to(sight.position)>8.,"actual authored arrival camera has eight metres of open sightline"):
   quit(2);return
- for i in 420:
+ # The leader can learn the controls at arrival; the actual gate approach starts the raid.
+ var ready_hp:int=game.hp
+ for i in 420:await physics_frame
+ if not require(game.director.opening_armed and not game.yard.defense.active and game.hp==ready_hp and game.story.at("act1_timetable","wake"),"seven seconds at arrival does not trigger the first defense"):
+  quit(2);return
+ var gate:Vector3=game.story.locate("gate")
+ if not require(await walk_toward(game,gate,9.0),"ordinary walking input reaches the actual front-gate objective"):
+  quit(2);return
+ for i in 120:
   await physics_frame
   if game.yard.defense.active:break
- if not require(game.yard.defense.active and game.director.label=="raid_prologue" and game.yard.defense.attackers.size()==3,"actual authored three-ghoul prologue triggers; no synthetic payout"):
+ if not require(game.yard.defense.active and game.director.label=="raid_prologue" and game.yard.defense.attackers.size()==3 and not game.director.opening_armed,"actual authored three-ghoul prologue starts once on approach; no synthetic payout"):
   quit(2);return
  if not require(not is_instance_valid(game.dummy),"fresh campaign retires the sandbox practice target"):
   quit(2);return
