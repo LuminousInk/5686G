@@ -40,6 +40,21 @@ static func dry(mesh: Mesh, tint: Color) -> Material:
 	return paint
 
 
+# Thin leaves let light through, and a scan's own hollows are too deep for a bush this small.
+static func leafy(paint: BaseMaterial3D) -> void:
+	paint.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+	paint.metallic = 0.0
+	paint.normal_enabled = false
+	paint.ao_enabled = false
+	paint.backlight_enabled = true
+	paint.backlight = Color(.42,.38,.24)
+	paint.emission_enabled = true
+	paint.emission_texture = paint.albedo_texture
+	paint.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+	paint.emission = Color(.85,.76,.48)
+	paint.emission_energy_multiplier = .30
+
+
 # `taken` holds the metre squares with rail in them; `boxes` the footprints weeds like to grow against.
 static func grow(root: Node3D, taken: Dictionary, blocked: Callable, boxes: Array, building := Callable()) -> void:
 	var dice := RandomNumberGenerator.new()
@@ -69,6 +84,11 @@ static func grow(root: Node3D, taken: Dictionary, blocked: Callable, boxes: Arra
 		# Grass gathers round the foot of a bush.
 		for i in dice.randi_range(1,4):
 			spots[0].append([at+Vector2(dice.randfn(0,.8),dice.randfn(0,.8)),dice.randf_range(.7,1.5)])
+	# Loose tufts on the open flats, thickest where the brush is.
+	for i in 5200:
+		var at := Vector2(dice.randf_range(-92,92),dice.randf_range(-84,92))
+		if at.length()>24 and clump.get_noise_2dv(at)>dice.randf_range(-.3,.35) and not blocked.call(at):
+			spots[0].append([at,dice.randf_range(.5,1.3)])
 	for i in 520:
 		var at := Vector2(dice.randf_range(-62,62),dice.randf_range(-46,62))
 		if at.length()>11:
@@ -77,9 +97,11 @@ static func grow(root: Node3D, taken: Dictionary, blocked: Callable, boxes: Arra
 		for i in spots.size():
 			spots[i] = spots[i].filter(func(spot): return not building.call(spot[0],1.6 if i==1 else .6))
 	scatter(root,"Bunchgrass",meshes("grass_medium_02",GRASS),spots[0],1.75,Color(1.75,1.5,1.05),34,dice)
-	scatter(root,"Sage",meshes("wild_rooibos_bush",BRUSH),spots[1],2.0,Color(1.5,1.35,1.05),NEAR,dice)
 	scatter(root,"Stones",meshes("namaqualand_stones_01",STONES),spots[2],1.6,Color(1.0,.93,.82),30,dice)
-	cards(root,spots[1],dice)
+	# The creosote and prickly pear out of the newer set take the place of this brush where they are installed.
+	if not YardWilds.ready():
+		scatter(root,"Sage",meshes("wild_rooibos_bush",BRUSH),spots[1],2.0,Color(2.3,2.0,1.45),NEAR,dice)
+		cards(root,spots[1],dice)
 
 
 static func scatter(root: Node3D, label: String, kinds: Array[Mesh], spots: Array, size: float, tint: Color, reach: float, dice: RandomNumberGenerator) -> void:
@@ -91,6 +113,8 @@ static func scatter(root: Node3D, label: String, kinds: Array[Mesh], spots: Arra
 			cells[key] = []
 		cells[key].append(spot)
 	var paints := kinds.map(func(mesh): return dry(mesh,tint))
+	if label=="Sage":
+		paints.map(leafy)
 	for key: Vector3i in cells:
 		var rows: Array = cells[key]
 		var batch := MultiMesh.new()

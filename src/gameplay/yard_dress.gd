@@ -28,6 +28,9 @@ static func lay(game, plan: Dictionary) -> void:
 		var model := Visuals.mount(heap,{"mesh_path":"res://archive/%s.gltf" % row[0]})
 		if not model:
 			continue
+		if str(row[0]).get_file().begins_with("railcar") or str(row[0]).get_file().begins_with("tanker") or str(row[0]).get_file().begins_with("flatcar"):
+			car(heap,model,row)
+			continue
 		var bounds := AABB()
 		for mesh in model.find_children("*","MeshInstance3D",true,false):
 			bounds = bounds.merge(mesh.get_aabb())
@@ -42,6 +45,22 @@ static func lay(game, plan: Dictionary) -> void:
 		var tall: float = bounds.size.y if row[0]!="temple/power_pole" else 6.0
 		var wide := bounds.size if row[0]!="temple/power_pole" else Vector3(.4,6,.4)
 		YardMoves.box(heap,model.position+Vector3.UP*tall*.5,Vector3(wide.x,tall,wide.z),row[3])
+
+
+# A long car off the rails, on its wheels or, with a fifth number, over on its side.
+static func car(heap: Node3D, model: Node3D, row: Array) -> void:
+	var id: String = str(row[0]).get_file()
+	var high := YardMoves.stature(id)
+	model.position = Vector3(row[1],-.10,row[2])
+	model.rotation_degrees.y = row[3]
+	YardShade.simplify(model,id)
+	if row.size()>4:
+		model.rotation_degrees.x = row[4]
+		model.position.y = 1.12
+		var out := Basis(Vector3.UP,deg_to_rad(row[3])).z
+		YardMoves.box(heap,Vector3(row[1],1.2,row[2])+out*high*.5,Vector3(14.0,2.4,high),row[3])
+		return
+	YardMoves.box(heap,Vector3(row[1],high*.5,row[2]),Vector3(14.0,high,2.4),row[3])
 
 
 # One of Temple's buildings, standing in the perimeter. Its front is at the given spot and faces +Z before turning.

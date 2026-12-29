@@ -796,28 +796,6 @@
       }
      }
     },
-    "cars_moved": {
-     "type": "array",
-     "items": {
-      "type": "array",
-      "minItems": 5,
-      "maxItems": 5,
-      "items": {
-       "type": "number"
-      }
-     }
-    },
-    "cars_gone": {
-     "type": "array",
-     "items": {
-      "type": "array",
-      "minItems": 2,
-      "maxItems": 2,
-      "items": {
-       "type": "number"
-      }
-     }
-    },
     "stacks_gone": {
      "type": "array",
      "items": {
@@ -943,12 +921,25 @@
      "items": {
       "type": "number"
      }
+    },
+    "stock": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+       "type": [
+        "string",
+        "number"
+       ]
+      }
+     }
     }
    },
    "required": [
     "stacks_moved",
-    "cars_moved",
-    "cars_gone",
+    "stock",
     "stacks_gone",
     "entries",
     "tracks",

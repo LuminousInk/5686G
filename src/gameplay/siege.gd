@@ -6,7 +6,10 @@ extends RefCounted
 const TAP := Vector3(-.9,0,-24.6)
 # The wall section that was never coupled up properly: its row and car in content/buildings/plots.json.
 const WEAK_PLOT := "South train, west"
-const WEAK_UNIT := 3
+const WEAK_UNIT := 2
+# They hit the car near one end, so it swings on the other like a gate.
+const HIT := Vector3(-4,0,0)
+const HINGE := Vector3(7,0,0)
 const WALL := 150
 # Ticks one pair of hands needs to break the seal alone.
 const SEAL := 2100
@@ -28,7 +31,7 @@ func _init(defense) -> void:
 	for i in game.plots.plan.plots.size():
 		if game.plots.plan.plots[i].get("name","")==WEAK_PLOT:
 			plot = i
-			frame = PlotWall.frames(game.plots.plan.plots[i])[WEAK_UNIT]
+			frame = PlotWall.frames(game.plots.plan.plots[i])[WEAK_UNIT]*Transform3D(Basis.IDENTITY,HIT)
 
 
 # A better wall takes longer.
@@ -131,15 +134,18 @@ func collapse() -> void:
 	game.shake.blast(frame.origin,.9,60)
 	host.arrival.puff(frame.origin,2.4)
 	var body: StaticBody3D = game.plots.bodies[plot]
-	var here := body.transform.affine_inverse()*frame
+	var here := body.transform.affine_inverse()*frame*Transform3D(Basis.IDENTITY,-HIT)
 	for part in body.get_children():
-		if not part is Node3D or ((part.position-here.origin)*Vector3(1,0,1)).length()>2.6:
+		if not part is Node3D:
+			continue
+		var spot: Vector3 = here.affine_inverse()*part.position
+		if absf(spot.x)>7.2 or absf(spot.z)>2.2:
 			continue
 		if part is CollisionShape3D:
 			part.disabled = true
 		else:
 			# Shoved in and over, clear of the gap.
-			var to: Transform3D = here*Transform3D(Basis(Vector3.UP,.5)*Basis(Vector3.FORWARD,.1),Vector3(6.1,-.25,3.6))*(here.affine_inverse()*part.transform)
+			var to: Transform3D = here*Transform3D(Basis.IDENTITY,HINGE)*Transform3D(Basis(Vector3.UP,.56),Vector3(0,-.12,0))*Transform3D(Basis.IDENTITY,-HINGE)*(here.affine_inverse()*part.transform)
 			part.create_tween().tween_property(part,"transform",to,.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 

@@ -114,10 +114,10 @@ static func run(game, check: Callable) -> void:
 	var home := body.position
 	var line: Dictionary = plots.plan.plots[7]
 	var steps_up: Transform3D = PlotWall.frames(line)[int(line.get("stair",PlotWall.STAIR)[0])]
-	var stroll := [steps_up*Vector3(3.2,0,1.8),steps_up*Vector3(3.2,0,.2),PlotWall.frames(line)[2].origin,PlotWall.frames(line)[4].origin]
+	var stroll := [steps_up*Vector3(3.2,0,1.8),steps_up*Vector3(3.2,0,.2),PlotWall.frames(line)[1].origin,PlotWall.frames(line)[2].origin]
 	body.position = steps_up*Vector3(-4.6,.01,1.8)
 	for spot in stroll:
-		for n in 300:
+		for n in 600:
 			var way: Vector3 = spot-body.position
 			way.y = 0
 			if way.length()<.25:

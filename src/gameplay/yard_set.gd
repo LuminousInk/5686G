@@ -5,13 +5,6 @@ extends Node3D
 # and without the local freight models the plain yard is left alone.
 const FREIGHT := "res://archive/freight/%s.gltf"
 const COLORS := {"Oxide":"oxide","Turquoise":"teal","Canary":"ochre","Ivory":"bone"}
-# Model, X, Z and heading in degrees, measured off the baked cars.
-const CARS := [["boxcar_ochre",21.63,-3.10,174.1],["boxcar_ochre",-26.12,3.98,179.2],["boxcar_ochre",-10.55,29.96,1.1],
-	["tankcar_bone",21.36,-8.10,161.4],["tankcar_bone",28.25,-3.64,176.6],["tankcar_bone",27.19,3.84,2.2],["tankcar_bone",-19.49,3.65,175.0],
-	["tankcar_bone",53.50,20.03,.7],["tankcar_bone",46.85,20.0,0],["boxcar_oxide",34.90,-3.91,178.6],["boxcar_oxide",22.81,9.25,7.4],
-	["boxcar_oxide",-20.58,-3.25,4.3],["boxcar_oxide",36.64,16.01,.3],["boxcar_oxide",-17.02,28.77,20.9],["tankcar_soot",27.76,-9.91,167.4],
-	["tankcar_soot",20.56,3.41,5.4],["tankcar_soot",33.84,3.98,.4],["tankcar_soot",-27.22,-3.55,1.1],["tankcar_soot",40.20,20.0,180],
-	["tankcar_soot",33.55,20.0,0],["boxcar_teal",29.43,9.81,2.6],["boxcar_teal",29.99,16.0,180]]
 const PROPS := [["SupplyLocker","locker"],["SaveCot","cot"],["Breach","breach_sign"]]
 var game
 var zone: Node3D
@@ -19,6 +12,8 @@ var services: MeshInstance3D
 var hollow := ShaderMaterial.new()
 var emptied := []
 var dome: MeshInstance3D
+var clear_of: Callable
+var valley: MeshInstance3D
 
 
 func setup(session) -> void:
@@ -47,6 +42,14 @@ func setup(session) -> void:
 	if not preload("res://world/yard_earthwork.gd").build(game,zone.get_node("Bluffs")):
 		# Fail closed: original baked visual and exact original concave collider remain together.
 		zone.get_node("Bluffs/Mesh").show()
+	if dome and clear_of.is_valid() and YardMesas.ready():
+		var relief = game.corridor.relief
+		var land := func(x: float, z: float) -> float: return relief.ground(x+relief.depot.x,z+relief.depot.z)
+		YardMesas.build(self,land)
+		valley = YardMesas.floor(land,zone.lighting.hybrid.soil())
+		add_child(valley)
+		if YardWilds.ready():
+			YardWilds.new().build(self,game,clear_of)
 
 
 # The yard's bounce lives in its baked maps, so moving things need their own in shade.
@@ -68,7 +71,8 @@ func freight() -> bool:
 	if not YardMoves.ready():
 		return false
 	for row in YardMoves.cars(game.plots.plan):
-		place(row[0],Vector3(row[1],0,row[2]),-row[3])
+		# The bay tracks are sunk level with the shed floor.
+		place(YardMoves.model(row[0]),Vector3(row[1],-YardBays.DROP if YardBays.inside(Vector3(row[1],0,row[2])) else 0.0,row[2]),row[3])
 	var stacks: Array = game.cover_stacks
 	for i in stacks.size():
 		var row: Array = stacks[i]
@@ -78,6 +82,7 @@ func freight() -> bool:
 			var turn := (90.0 if row[2] else 0.0)+(180.0 if (i+level)%2 else 0.0)+(.9 if level else 0.0)
 			place("container_"+tone,Vector3(row[0],level*2.58,row[1]),turn)
 	zone.get_node("RollingStock/Mesh").hide()
+	YardBays.pour(self,game.data("zones/roundhouse_greybox").yard.angles)
 	services = zone.get_node("Services/Mesh")
 	hollow.shader = Shader.new()
 	hollow.shader.code = "shader_type spatial;\nvoid vertex(){VERTEX=vec3(0.);}\nvoid fragment(){discard;}"
@@ -101,6 +106,8 @@ func _process(_delta: float) -> void:
 			services.set_surface_override_material(i,hollow)
 	if dome:
 		dome.visible = not game.corridor.active
+	if valley:
+		valley.visible = not is_instance_valid(game.corridor.terrain)
 
 
 # Sky, bluffs and brush beyond the tracks.
@@ -176,6 +183,7 @@ func dress() -> void:
 				if taken.has(Vector2i(floori(at.x)+x,floori(at.y)+y)):
 					return true
 		return clear.any(func(row): return absf(at.x-row[0])<(2.0 if row[2] else 3.8) and absf(at.y-row[1])<(3.8 if row[2] else 2.0))
+	clear_of = blocked
 	YardPlants.grow(self,taken,blocked,boxes,func(at: Vector2, spare: float) -> bool: return YardMoves.on_plot(game.plots.plan,at,spare))
 	YardFar.build(self,game)
 	loading_step()

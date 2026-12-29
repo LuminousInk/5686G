@@ -63,7 +63,7 @@ void yard_ground(vec2 p, float away, out vec3 color, out vec3 bumps, out vec3 da
 	float rim = max(abs(p.x), abs(p.y));
 	float wild = smoothstep(50.0, 86.0, rim + 22.0 * (broad - 0.5));
 	color = mix(color, color * vec3(0.66, 0.58, 0.50), wild);
-	color = mix(color, vec3(0.17, 0.145, 0.085) * (0.6 + packed.a), wild * smoothstep(0.42, 0.62, ground_drift(p * 0.06 + 13.0)) * 0.7);
+	color = mix(color, vec3(0.27, 0.215, 0.098) * (0.6 + packed.a), wild * smoothstep(0.36, 0.58, ground_drift(p * 0.06 + 13.0)) * 0.8);
 
 	// Wheels polish the crown pale and leave darker, broken edges.
 	float edge = mark.g * (1.0 - mark.g) * 4.0;
