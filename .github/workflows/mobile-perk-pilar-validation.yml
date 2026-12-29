@@ -1,0 +1,84 @@
+name: Mobile perk and Pilar copy - isolated QA
+on:
+  push:
+    branches: [dot/mobile-perk-pilar-validation-20261229]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f05de5d7d0922a6d258c62efb23f1db4d9b486d1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema==4.26.0 Pillow==13.0.0
+      - name: Install software Vulkan and Xvfb
+        run: sudo apt-get update -qq && sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Install Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Verify candidate and QA-only witness identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = f05de5d7d0922a6d258c62efb23f1db4d9b486d1
+          test "$(git hash-object src/story/words.gd)" = 0023f90776b2008560542f4c67d397b325977271
+          test "$(git hash-object src/story/director.gd)" = 8588a5f4527283d04beca915b09122d363ff226c
+          test "$(git hash-object content/story/talk/pilar.dialogue)" = 8eee0dac0862632794391734e70c4e03d1ea8f57
+          test "$(git hash-object src/tests/campaign_mobile_decisions.gd)" = bd76186df7780249ba320045e7d8e2821b59c02d
+          git log -1 --format='%H %s'
+      - name: Import exact tracked candidate and exercise actual mobile copy regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path src --import 2>&1 | tee perk-pilar-import.log
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' perk-pilar-import.log; then exit 1; fi
+          run="$(mktemp -d "$RUNNER_TEMP/perk-pilar-XXXXXX")"
+          mkdir -p "$run"/{home,data,cache,conf}
+          trap 'rm -rf "$run"' EXIT
+          env -i PATH="$PATH" LANG=C.UTF-8 HOME="$run/home" XDG_DATA_HOME="$run/data" XDG_CACHE_HOME="$run/cache" XDG_CONFIG_HOME="$run/conf" LONESTAR_FRONT=1 LONESTAR_TOUCH=1 \
+            timeout 900s godot --headless --fixed-fps 60 --resolution 390x844 --path src --script res://tests/campaign_mobile_decisions.gd 2>&1 | tee perk-pilar-campaign.log
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|OPENING_HOLD' perk-pilar-campaign.log; then exit 1; fi
+          grep -Fx 'OPENING_PASS actual prologue receipt includes mobile perk guidance and original committed supplies' perk-pilar-campaign.log
+          grep -Fx 'OPENING_PASS actual mobile HUD shows earned perk guidance and supplies' perk-pilar-campaign.log
+          grep -Fx 'OPENING_PASS original public Pilar DialogueResource imported' perk-pilar-campaign.log
+          grep -Fx 'OPENING_PASS actual original Pilar dialogue chooses touch labels and retains desktop wording' perk-pilar-campaign.log
+          grep -Fx 'OPENING_PASS copy-only dialogue read leaves story, resources and control mode unchanged' perk-pilar-campaign.log
+          grep -Fx 'OPENING_PASS origin first greeting marks meeting before selection' perk-pilar-campaign.log
+          grep -Fx 'OPENING_PASS early Back returns control without origin, rewards or progression' perk-pilar-campaign.log
+          grep -Fx 'OPENING_PASS origin reopen presents the original three choices without choosing for player' perk-pilar-campaign.log
+          test "$(grep -Fxc 'OPENING_PASS real resized canvas cancels old owners and rejects stale drag' perk-pilar-campaign.log)" = 2
+          test "$(grep -Fxc 'OPENING_PASS fresh two-finger owners work and release normally after resize' perk-pilar-campaign.log)" = 2
+          grep -Fx 'FIRST15_REAL_HOSTED_OPENING_AND_COMBAT_PASS' perk-pilar-campaign.log
+          grep -Fx 'FIRST15_ACTUAL_INTERACTION_ROUTE_PASS' perk-pilar-campaign.log
+          grep -Fx 'NEXT_RAID_AND_LEAD_PASS' perk-pilar-campaign.log
+      - name: Regenerate actual renderer evidence for this exact source
+        shell: bash
+        run: |
+          set -euo pipefail
+          SKIP_WORLD_CAPTURE=1 LP_NUM_THREADS=2 QA_TIMEOUT=3600s bash tools/render_qa.sh 2>&1 | tee perk-pilar-render.log
+      - name: Normal repository verification with actual fresh evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash tools/verify.sh 2>&1 | tee perk-pilar-verify.log
+          grep -Eq '^RESULT passed=[1-9][0-9]* failed=0$' perk-pilar-verify.log
+          grep -Fx 'PASS Phase 3 gameplay render inputs and 12 frame budgets' perk-pilar-verify.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perk-pilar-validation-proof
+          path: |
+            perk-pilar-*.log
+            artifacts/phase3_budget.json
+          retention-days: 7
