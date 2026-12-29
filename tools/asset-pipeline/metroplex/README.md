@@ -15,6 +15,15 @@ the pump islands. The hanging train marks the north approach. Its cars
 and the boarded hotel are landmarks. The ticket hall and the repair bay
 are explorable.
 
+Just east of I-35 a narrower service loop runs under the station.
+On the north side, step into **Union Rooms** under the warm light.
+Find the stairs left of the night clerk’s desk. Follow the new boards
+past the drop. Take the second stair for the last supper, or leave
+by the balcony. Cross to the signal house and follow the amber rail
+around its east face. Descend to the entrance of **Shelter 06**.
+The same route works in reverse. The switchback overlooks Reunion
+Tower. The three shutters by the dispensary mark the closed shops.
+
 ## Private inputs
 
 Use the owner's unmodified audited v2 CSV, the matching local GLBs or
@@ -58,7 +67,7 @@ run_witness() {
 DFW_LEDGER="$P/placements.csv" run_witness survey dealey
 run_witness walk
 run_witness pursuit
-for lane in local local_back north south spur return
+for lane in local local_back north south spur return loop loop_back
 do
   run_witness drive "$lane"
 done
@@ -69,6 +78,12 @@ done
 DFW_FRAMES="$P/frames" godot --path "$P/src" --resolution 1280x720 \
   --rendering-method forward_plus --fixed-fps 60 --disable-render-loop \
   --audio-driver Dummy -s "$PWD/$T/checks/frames.gd" -- bays frontage dispatch station
+DFW_FRAMES="$P/frames" godot --path "$P/src" --resolution 1152x648 \
+  --rendering-method forward_plus --fixed-fps 60 --disable-render-loop \
+  --audio-driver Dummy -s "$PWD/$T/checks/frames.gd" -- ward register triage attic signal exit control
+DFW_LEDGER="$P/graphics.csv" godot --path "$P/src" --resolution 320x180 \
+  --rendering-method forward_plus --fixed-fps 60 --disable-render-loop \
+  --audio-driver Dummy -s "$PWD/$T/checks/survey.gd" -- dealey
 ```
 
 On a headless Vulkan host run the frame command through xvfb-run. Pass
@@ -77,12 +92,15 @@ external camera script accepts DFW_SOURCE_ONLY=1 against a clean public
 checkout. Use outdoor views for comparisons because the public project
 has no archive interiors.
 
+Use the last command with a display or Xvfb to check actual MultiMesh
+transforms. Godot’s headless driver returns identity on readback. In
+that mode the check uses the transforms submitted to each batch.
 The survey checks live batch counts, groups source instances by role
 and tests low vertices against the terrain and scene collision. Bracketed
 signs and suspended spans need separate attachment review. A supporting
 contact does not rule out every intersection. The player witness checks
-continuous travel and floor heights. The receiver uses the interaction
-ray, existing circuitry inventory, a sector delta and full save restore.
+continuous travel and floor heights. The receiver and supper use the
+interaction ray, existing inventory, sector deltas and full save restore.
 The pursuit witness seeds the existing Dealey nest and measures two
 actors closing on the bridge, the coach stop and the western corner.
 It uses the normal encounter director, activation distance and attacks.
@@ -95,6 +113,7 @@ the north rail edge.
 The truck witness uses the game's chassis, steering, brake and exit.
 The two spur runs follow the north railway as truck clearance tests.
 The road runs use I-35 and the full local frontage in both directions.
+The two loop runs follow 260 m of service road around the station.
 Each driving launch starts at the selected approach. Timings report CPU
 work per assembly in microseconds and exclude prefetch. Run comparisons
 with other renders stopped. Renderer counters and timings on a software
@@ -104,18 +123,19 @@ GPU do not measure performance on a phone.
 
 The only shared runtime change registers optional scenes at sector setup.
 The owner pack travels through the existing threaded prefetch, publication
-queue and sector unload. Models are instanced by role. Static collision
+queue and sector unload. Models are instanced by role and distance.
+The bounds of a shared batch limit the spread of each group so a
+distant building cannot hide the table beneath a nearby prop. Static collision
 uses the imported mesh triangles, including the stair treads and openings.
 The geometry cache is local to this pack. The bake groups large triangle
 sets into smaller resources. Physics and visuals publish before the
 sector's persistent props.
 
-The terminal uses the existing six-resource economy. The new permanent
-key is dealey_last_coach_radio. Without the pack it is grounded in the
-sector and uses the existing visual resolution and fallback rules. With
-the pack, the same body appears on the upstairs desk. Removing private
-files leaves the save ID valid. Keep this zone record if reverting the
-visuals on a build that has already saved a pickup.
+The two permanent keys are `dealey_last_coach_radio` for circuitry on
+the upstairs desk and `dealey_union_supper` for food in the attic.
+Without the pack both are grounded in the sector and use the existing
+visual resolution and fallback rules. Keep both zone records if
+reverting the visuals after either item has been collected.
 
 No original intercity spline, travel spawn, quest, existing loot identity,
 city address or atmosphere setting changes here. Keep these scripts on

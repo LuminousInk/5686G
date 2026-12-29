@@ -70,7 +70,15 @@ func run() -> void:
 
 
 func plan(lane: String) -> void:
-	if lane.begins_with("local"):
+	if lane in ["loop","loop_back"]:
+		var service := preload("res://archive/metroplex/street.gd").new()
+		service.station_loop()
+		if lane=="loop_back":
+			service.path.reverse()
+		for p in service.path:
+			path.add_point(p)
+		service.free()
+	elif lane.begins_with("local"):
 		var service := preload("res://archive/metroplex/street.gd").new()
 		service.line(Vector2(-5.8,-4.43),Vector2(-129.,-4.43))
 		service.turn(Vector2(-129.,9.57),14.,-PI*.5,-PI)

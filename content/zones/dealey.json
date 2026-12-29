@@ -2176,6 +2176,40 @@
         "label": "Last coach dispatch receiver"
       },
       "collision": "static_box"
+    },
+    {
+      "id": "union_supper",
+      "instance_id": "dealey_union_supper",
+      "asset_tag": "salvage.food",
+      "archive_key": "prop/food",
+      "ls_tag": "LS-4E15390A0F",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-4E15390A0F.glb",
+      "transform": {
+        "pos": [
+          75.52,
+          0,
+          -151.35
+        ],
+        "rot_y": 90,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.16,
+          0.15,
+          0.16
+        ],
+        "color": "#906446",
+        "bottom_at_local_y0": true,
+        "label": "Union Rooms night shift supper"
+      },
+      "collision": "static_box"
     }
   ]
 }

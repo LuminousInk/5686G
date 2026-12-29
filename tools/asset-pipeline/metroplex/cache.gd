@@ -3,7 +3,7 @@ extends SceneTree
 # Cache the exact imported triangle sets, with no edits to the model. Keep
 # resource creation in threaded sector prefetch, out of the placement loop.
 const KIT := "res://archive/metroplex/"
-const VISUAL_ONLY := ["papers","radio","mug","bedroll","debris","refuse","autoparts","hotelblade","travel"]
+const VISUAL_ONLY := ["beans","bank_lamp","bottled_water","papers","radio","mug","bedroll","debris","refuse","autoparts","hotelblade","travel"]
 
 
 func _initialize() -> void:

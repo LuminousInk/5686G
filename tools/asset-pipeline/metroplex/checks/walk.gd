@@ -3,6 +3,32 @@ extends SceneTree
 # Enter at the surveyed terrain and use the real player controller all the
 # way to the destination. No position correction between waypoints.
 const DEALEY := {
+	"check_in":[[70.66,-138.2],[70.66,-150.41],[74.61,-150.85],[74.61,-151.96],
+		[70.37,-151.96],[70.,-154.47],[68.,-154.36],[70.66,-154.36],[70.66,-138.2]],
+	"court":[[98.,-136.17],[98.14,-141.52],[98.03,-145.59],[99.13,-153.31],
+		[99.13,-157.06,-21.43],[99.13,-154.17],[115.13,-162.18],[119.45,-162.18],
+		[119.45,-142.9],[119.45,-136.62],[125.44,-136.62],[125.44,-142.1,-22.71]],
+	"pharmacy":[[83.44,-136.5],[83.44,-140.86,-21.58],[85.64,-140.86],[88.25,-140.03],
+		[84.,-140.84],[83.44,-140.78],[83.44,-137.28],[98.37,-136.6],[98.27,-144.22,-21.98],
+		[98.27,-136.58],[111.82,-136.58],[111.82,-140.16,-22.22]],
+	"balcony":[[70.66,-138.2],[70.66,-143.8,-20.83],[70.66,-148.1],[70.66,-150.4],
+		[70.66,-155.5],[71.77,-155.5],[77.26,-155.5,-17.73],[77.26,-153.2],
+		[76.51,-152.76],[76.51,-150.4],[69.88,-150.4],[69.88,-151.],[67.43,-151.],[67.43,-147.14]],
+	"attic":[[70.66,-138.2],[70.66,-150.4],[70.66,-155.5],[71.77,-155.5],
+		[77.26,-155.5],[77.26,-153.2],[76.51,-152.76],[76.51,-150.4],
+		[70.46,-150.4],[70.46,-155.45],[77.14,-155.45,-14.64],[77.14,-151.5]],
+	"station":[[70.66,-138.2],[70.66,-143.8],[70.66,-148.1],[70.66,-150.4],
+		[70.66,-155.5],[71.77,-155.5],[77.26,-155.5],[77.26,-153.2],
+		[76.51,-152.76],[76.51,-150.4],[69.88,-150.4],[69.88,-151.],[67.43,-151.],[67.43,-147.14],
+		[67.43,-142.,-16.61],[51.23,-142.,-9.65],[51.23,-130.8,-6.03],
+		[66.1,-130.8],[75.,-130.8,-2.36],[84.28,-130.4],[84.28,-116.43,-2.36],
+		[86.05,-116.43],[101.2,-116.43],[117.23,-116.43,-15.97],[117.23,-106.82,-18.07],
+		[117.23,-101.64,-18.88],[106.91,-101.64,-22.64],[98.23,-101.64],
+		[98.23,-104.86,-22.64],[98.23,-101.62],[98.23,-96.28]],
+	"shelter":[[98.23,-96.28],[98.23,-104.69,-22.64],[99.22,-104.26],[101.,-104.26],
+		[103.42,-104.82],[104.23,-106.12],[103.33,-104.82],[100.,-104.26],[98.23,-104.26],[98.23,-96.28]],
+	"roof":[[98.23,-96.28],[98.23,-101.62],[106.91,-101.64,-22.64],
+		[117.23,-101.64,-18.88],[117.23,-106.82,-18.07],[106.74,-106.82],[101.15,-106.82]],
 	"dispatch":[[-10,30],[-29,17],[-43,6],[-55,-5],[-61,-7],[-61,-12,-24.43],
 		[-61,-15,-24.43],[-62,-15],[-67.28,-15,-21.844],[-67.28,-16.9],[-64,-16.9,-21.844]],
 	"escape":[[-61,-7],[-61,-15],[-67.28,-15],[-67.28,-16.9],
@@ -45,11 +71,17 @@ func run() -> void:
 		if n.get_script()==preload("res://gameplay/player_input.gd"):
 			n.process_mode = Node.PROCESS_MODE_DISABLED
 	var filter := OS.get_cmdline_user_args()
-	for label in DEALEY:
+	var routes := DEALEY.duplicate(true)
+	var back: Array = routes.station.duplicate(true)
+	back.reverse()
+	routes.from_shelter = back
+	for label in routes:
 		if filter.is_empty() or label in filter:
-			var ok := await walk("dealey",DEALEY[label])
+			var ok := await walk("dealey",routes[label])
 			if ok and label=="dispatch":
 				ok = await collect("dealey","last_coach_radio","circuitry")
+			if ok and label=="attic":
+				ok = await collect("dealey","union_supper","food")
 			print("ROUTE ",label," ",ok)
 			if not ok:
 				failed += 1
@@ -120,7 +152,11 @@ func collect(key: String, id: String, resource: String) -> bool:
 	if body==null or body.get_meta("placeholder_pending"):
 		return false
 	var had: int = game.bag.count(resource)
-	player.camera.look_at(body.global_position+Vector3.UP*.16)
+	var center := body.global_position+Vector3.UP*.16
+	for child in body.get_children():
+		if child is CollisionShape3D:
+			center = child.global_position
+	player.camera.look_at(center)
 	print("LOOT ",body.global_position," ",body.get_meta("resolved_path")," ",game.focus())
 	if game.focus()!="Salvage "+resource or not game.interact():
 		return false

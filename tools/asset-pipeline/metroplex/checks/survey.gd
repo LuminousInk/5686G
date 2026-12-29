@@ -19,7 +19,9 @@ func _initialize() -> void:
 
 
 func run() -> void:
+	RenderingServer.render_loop_enabled = false
 	root.disable_3d = true
+	print("VERIFY CLUSTERS ",DisplayServer.get_name()," ",RenderingServer.get_video_adapter_name())
 	index = JSON.parse_string(FileAccess.get_file_as_string(KIT+"index.json"))
 	if OS.has_environment("DFW_LEDGER"):
 		ledger = FileAccess.open(OS.get_environment("DFW_LEDGER"),FileAccess.WRITE)
@@ -66,10 +68,7 @@ func visit(key: String) -> void:
 		var mesh: Mesh = site.meshes[role]
 		var feet := contacts(mesh)
 		var poses: Array = site.batches[role]
-		var batch: MultiMeshInstance3D = site.get_node(role)
-		if batch.multimesh.mesh!=mesh or batch.multimesh.instance_count!=poses.size():
-			print("Batch mismatch ",role)
-			failed += 1
+		check_clusters(site,role,mesh,poses,budget)
 		for pose: Transform3D in poses:
 			var gap := -1.
 			if role not in BRACKETED:
@@ -80,7 +79,6 @@ func visit(key: String) -> void:
 			record(key,role,site.global_transform*pose,gap,budget)
 		roles[role] = poses.size()
 		sources[index[role].ls_tag] = true
-		budget[2] += mesh.get_surface_count()
 	for part in sector.get_children():
 		var path: String = part.get_meta("resolved_path","")
 		if path.begins_with(KIT) and path.ends_with(".glb"):
@@ -153,3 +151,39 @@ func point_query(at: Vector3) -> PhysicsPointQueryParameters3D:
 	var q := PhysicsPointQueryParameters3D.new()
 	q.position = at
 	return q
+
+
+# Test both membership and distance culling. The visible copy of each
+# placement must still be in range at a 16 m viewing distance.
+func check_clusters(site, role: String, source: Mesh, poses: Array, budget: Array) -> void:
+	var pending := poses.duplicate()
+	for child in site.get_children():
+		if not child.has_meta("source_role") or child.get_meta("source_role")!=role:
+			continue
+		var data: MultiMesh = child.multimesh
+		if data.mesh!=source or not child.visible or data.instance_count==0:
+			failed += 1
+			continue
+		var bounds := AABB()
+		for i in data.instance_count:
+			var pose := data.get_instance_transform(i)
+			if child.has_meta("headless_poses"):
+				if DisplayServer.get_name()!="headless":
+					failed += 1
+				pose = child.get_meta("headless_poses")[i]
+			var j := pending.find_custom(func(t): return pose.is_equal_approx(t))
+			if j<0:
+				print("Extra mesh instance ",role)
+				failed += 1
+				continue
+			pending.remove_at(j)
+			var box: AABB = pose*source.get_aabb()
+			bounds = bounds.merge(box) if i else box
+		var radius := bounds.size.length()*.5
+		if radius+16.>child.visibility_range_end-child.visibility_range_end_margin:
+			print("Near detail can disappear ",role," radius=",radius)
+			failed += 1
+		budget[2] += source.get_surface_count()
+	if pending:
+		print("Missing mesh instances ",role," count=",pending.size())
+		failed += 1

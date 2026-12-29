@@ -1,4 +1,4 @@
-extends "res://archive/metroplex/trinity.gd"
+extends "res://archive/metroplex/union.gd"
 
 # The south ridge is still high enough to board the old express lane.
 # It follows the west shoulder, crosses the freight spur, then breaks
@@ -28,6 +28,21 @@ func schedule() -> void:
 	stream.steps.append(rail_east)
 	stream.steps.append(repair_yard)
 	stream.steps.append(stores)
+	stream.steps.append(quarters)
+	stream.steps.append(fire_escape)
+	stream.steps.append(wire_run)
+	stream.steps.append(station_lane)
+	stream.steps.append(transfer)
+	stream.steps.append(refuge)
+	stream.steps.append(crew_sleepers)
+	stream.steps.append(register_desk)
+	stream.steps.append(overnight)
+	stream.steps.append(isolation)
+	stream.steps.append(lane_markers)
+	stream.steps.append(parapet)
+	stream.steps.append(roll_call)
+	stream.steps.append(dispensing_row)
+	stream.steps.append(freight_court)
 
 
 func approach() -> void:
@@ -92,6 +107,8 @@ func dispatch() -> void:
 
 
 func on_landmark(id: String, part: Node3D) -> void:
+	if id==area and part.get_meta("instance_id","")=="dealey_union_supper":
+		recovery(part,Vector3(75.52,HOUSE+9.625+.771,-151.35),"beans","LS-4E15390A0F")
 	if id==area and part.get_meta("instance_id","")=="dealey_last_coach_radio":
 		recovery(part,Vector3(-63.36,OPS+.771,-18.28),"radio","LS-BC44130B59")
 
@@ -205,3 +222,32 @@ func boards() -> void:
 		brace(Vector3(x,-21.,-21.66),Vector3(x,-14.63,-28.62),.18,RUST)
 		brace(Vector3(x,-20.,-28.62),Vector3(x,-12.,-35.61),.18,RUST)
 		brace(Vector3(x,-14.63,-28.62),Vector3(x,-20.,-35.61),.13,BEAM)
+
+
+func freight_court() -> void:
+	# The narrow passage beside the truck leads behind the dispensary
+	# to a printing house. Leave both ends of the cross alley open.
+	const Y := -21.43
+	item("flats",85.94,-21.01-2.99,-163.26,-90.)
+	item("bank",98.09,Y-3.29,-163.48,-90.)
+	sidewalk(104.62,-157.58,Y,2,0.)
+	ramp(99.13,Y-.012,-156.5,3.55,3.21,Y-ground(99.13,-153.29)+.067)
+	item("lamp",92.52,Y-.021,-156.99,180.)
+	item("papers",99.14,Y+.028,-157.65,-30.,false)
+	item("refuse",95.58,Y-.041,-157.47,13.,false)
+	item("box",102.63,Y-.018,-157.73,7.)
+	item("box",103.31,Y-.018,-157.68,-12.)
+	item("box",103.3,Y+.26,-157.7,8.)
+	# Boarded front faces the yard. The road behind is kept clear.
+	slab(Vector3(98.31,Y+3.1,-158.04),Vector3(6.86,.71,.22),BEAM,true,"iron")
+	lettering("M O R N I N G   •   P R E S S",Vector3(98.31,Y+3.1,-157.913),.294,MILK)
+	for x in [95.53,100.88]:
+		brace(Vector3(x,Y+3.47,-158.79),Vector3(x,Y+3.03,-158.14),.087,RUST)
+	# The corner and the service cut are visible through the station truss.
+	item("office",125.44,-22.64-3.2,-150.59)
+	item("hotel",141.99,-23.72-3.14,-151.46,-90.)
+	pad(125.44,-22.71,-142.33,9.77,2.59)
+	ramp(125.45,-22.73,-141.05,3.78,4.07,-22.71-ground(125.45,-136.98)+.042)
+	item("debris",122.13,-22.711,-142.24,-5.,false)
+	item("lamp",128.69,-22.72,-141.35,180.)
+	item("split",130.76,ground(130.76,-140.08)-.16,-140.08,-23.)

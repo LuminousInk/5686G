@@ -217,17 +217,44 @@ func physics_group() -> void:
 	add_child(group)
 
 
+# Godot applies visibility_range_end at the centre of a whole MultiMesh.
+# A desk in a second block must not pull the first one out of view.
 func show_batch(key: String) -> void:
+	var reach := clampf(meshes[key].get_aabb().size.length()*37,44,430)
+	var groups: Array = []
+	var bounds: Array[AABB] = []
+	for pose: Transform3D in batches[key]:
+		var box: AABB = pose*meshes[key].get_aabb()
+		var slot := -1
+		for i in bounds.size():
+			if bounds[i].merge(box).size.length()<=reach*.94:
+				slot = i
+				break
+		if slot<0:
+			slot = groups.size()
+			groups.append([])
+			bounds.append(box)
+		bounds[slot] = bounds[slot].merge(box)
+		groups[slot].append(pose)
+	for i in groups.size():
+		show_cluster(key,groups[i],reach,"" if i==0 else "_"+str(i))
+
+
+func show_cluster(key: String, poses: Array, reach: float, suffix: String) -> void:
 	var group := MultiMeshInstance3D.new()
 	var mesh := MultiMesh.new()
 	mesh.transform_format = MultiMesh.TRANSFORM_3D
 	mesh.mesh = meshes[key]
-	mesh.instance_count = batches[key].size()
+	mesh.instance_count = poses.size()
 	for i in mesh.instance_count:
-		mesh.set_instance_transform(i,batches[key][i])
-	group.name = key
+		mesh.set_instance_transform(i,poses[i])
+	group.name = key+suffix
+	group.set_meta("source_role",key)
+	# The dummy driver returns identity for all MultiMesh transforms.
+	if DisplayServer.get_name()=="headless":
+		group.set_meta("headless_poses",poses)
 	group.multimesh = mesh
-	group.visibility_range_end = clampf(mesh.mesh.get_aabb().size.length()*37,44,430)
+	group.visibility_range_end = reach
 	group.visibility_range_end_margin = 6
 	group.lod_bias = .7
 	add_child(group)
@@ -240,10 +267,10 @@ func show_batch(key: String) -> void:
 		opaque.mesh = shapes[key].get_meta("sun")
 		opaque.instance_count = mesh.instance_count
 		for i in opaque.instance_count:
-			opaque.set_instance_transform(i,batches[key][i])
+			opaque.set_instance_transform(i,poses[i])
 		proxy.multimesh = opaque
 		proxy.lod_bias = .48
-		proxy.name = "Shadow_"+key
+		proxy.name = "Shadow_"+key+suffix
 		proxy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		proxy.visibility_range_end = minf(group.visibility_range_end,265.)
 		proxy.visibility_range_end_margin = 6

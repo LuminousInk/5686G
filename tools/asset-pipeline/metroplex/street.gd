@@ -6,6 +6,18 @@ const Lane := preload("res://world/highway.gd")
 const WIDTHS := [-4.3,-3.64,-3.53,-1.9,-.07,.07,1.9,3.53,3.64,4.3]
 var path := PackedVector2Array()
 var crossing := false
+var breadth := 1.
+
+
+# Single service loop between the crew rooms, the hanging line and
+# the rampart. The western ends die into the existing I-35 shoulders.
+func station_loop() -> void:
+	breadth = .64
+	line(Vector2(23.5,-135.25),Vector2(120.85,-135.25))
+	turn(Vector2(120.85,-119.1),16.15,-PI*.5,0.)
+	line(Vector2(137.,-119.1),Vector2(137.,-110.28))
+	turn(Vector2(123.,-110.28),14.,0.,PI*.5)
+	line(Vector2(123.,-96.28),Vector2(11.,-96.28))
 
 
 func line(a: Vector2, b: Vector2) -> void:
@@ -27,7 +39,7 @@ func row(site, index: int) -> PackedVector3Array:
 	var right := -a.direction_to(b).orthogonal()
 	var out := PackedVector3Array()
 	for x: float in WIDTHS:
-		var at := path[index]+right*x
+		var at := path[index]+right*x*breadth
 		var y: float = site.ground(at.x,at.y)
 		var lift := lerpf(-.079,.091,smoothstep(0,4,edge))
 		if crossing and at.x>-44.:
@@ -52,7 +64,7 @@ func pave(site) -> void:
 	site.add_child(self)
 	lane = Lane.new()
 	lane.name = "Street"
-	lane.half = 4.3
+	lane.half = 4.3*breadth
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	surface.set_material(lane.road_finish())
 	edge_row = row(site,0)
@@ -71,9 +83,9 @@ func extend(site) -> void:
 			if i>6 and i<path.size()-6:
 				if j in [2,8]:
 					color = Color("ded4af")
-				if j==5 and i%6<3:
+				if j==5 and i%6<3 and breadth>.85:
 					color = Color("d9a53c")
-			var uv := Vector4(WIDTHS[j-1],WIDTHS[j],distance,next_distance)
+			var uv := Vector4(WIDTHS[j-1]*breadth,WIDTHS[j]*breadth,distance,next_distance)
 			lane.quad(surface,edge_row[j-1],b[j-1],edge_row[j],b[j],color,faces,true,uv)
 		distance = next_distance
 		edge_row = b

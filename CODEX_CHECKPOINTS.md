@@ -2,6 +2,43 @@
 
 Original branch checkpoints preserved verbatim below. These are historical lane-specific receipts; the combined integration has not yet regenerated its own native or renderer evidence.
 
+## Dallas • Union Rooms and the signal walk • 2026-12-29 UTC
+
+On `codex/dfw-highlines` after `d462b2d4ae965fc4d27bf0e9e4ffda93bd1a04fc`.
+Resolve with `git log -1 --format=%H --grep='^Connect Union Rooms'`.
+
+- At Dealey (-993, -6619), take the north side street east from I-35.
+  Enter Union Rooms at local (70.66, -147). Choose the attic food
+  pickup or cross the office roof and the hanging line to Shelter 06.
+  The boarded shops and Morning Press court frame a walkable alley.
+  Keep `dealey_union_supper` for saves. No edits to the intercity road.
+- [Build, route and witnesses](tools/asset-pipeline/metroplex/README.md)
+  and [selection ledger](tools/asset-pipeline/metroplex/sources.csv).
+  Verified 74 selections. The private scene contains 217 GLB instances
+  across 67 roles, plus seven poster designs. 818,021 model triangles at
+  full detail. Both headless and Forward+ surveys matched, zero errors.
+- Repaired a gallery gap, steep stair, balcony lip, crate contact and
+  narrow alley. A desk vanished in the first render because its group
+  also contained furniture across town. Split groups by proximity.
+  Checked the restored desk from the same camera and added a culling
+  test. Headless transform readback returns identity, so check submitted
+  poses there and actual GPU instance transforms under Forward+.
+- Fourteen continuous walks passed, 20,385 movement ticks. Collected,
+  saved and reloaded food and circuitry. Truck passed 260.11 m and
+  260.05 m with zero impacts and 160 health. 18 private 1152×648
+  Forward+ views include the street, room interiors and elevated route.
+  Attic view measured 1,165 calls and 2,005,899 primitives. Software
+  Vulkan only. No target hardware frame-rate result.
+- Public build passed 57 validation checks, 12 gameplay and 18 world
+  captures, `bash tools/verify.sh` 357/0, streamed dialogue and class
+  28/0. Seven texture RIDs, navigation edges, ObjectDB and SubViewport
+  warnings remain. Earlier hosted run 653 on d462b2d failed 355/357
+  twice at the Roundhouse cover search. The fixture found 0/853 then
+  0/769 hidden approaches. Local run here found 14/770. See Issue #1
+  comment 8182033640. Keep both assertions with the AI owner.
+- Next run the Stockyards signal box and both freight car traversals.
+  Keep all staging and image output private pending rights review.
+
 ## Dallas • Grade crossing • 2026-12-29 UTC
 
 On `codex/dfw-highlines`, following
