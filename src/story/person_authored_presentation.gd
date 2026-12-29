@@ -110,9 +110,12 @@ func _physics_process(dt:float)->void:
  elif state not in [roles.hurt,roles.action]:
   choose("walk" if observed_walking else ("aim" if aiming else "idle"))
  var length:float=player.get_animation(state).length
- clock=fmod(clock+dt,length) if state in [roles.idle,roles.walk] else minf(clock+dt,length)
+ var periodic:=state in [roles.idle,roles.walk]
+ clock=preload("res://story/authored_repeat.gd").clock(clock+dt,length) if periodic else minf(clock+dt,length)
  holder.position=base_shift
- pose(player,state,clock);seen[state]=seen.get(state,0)+1
+ if periodic:preload("res://story/authored_repeat.gd").pose(player,state,clock)
+ else:pose(player,state,clock)
+ seen[state]=seen.get(state,0)+1
  if state==roles.down:
   var b:=mesh_bounds(model,person)
   var p:=person.global_position

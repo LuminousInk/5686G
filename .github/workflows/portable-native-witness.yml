@@ -1,0 +1,57 @@
+name: Portable opening native witness
+on:
+  push:
+    branches: [dot/public-portable-opening-20261229]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema==4.26.0
+      - name: Install pinned Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Compile tracked source
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/portable-logs"
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/portable-logs/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/portable-logs/import.log"; then exit 1; fi
+      - name: Actual source-specific witnesses
+        run: |
+          set -euo pipefail
+          run_witness() {
+            local name="$1"
+            shift
+            local profile
+            profile="$(mktemp -d "$RUNNER_TEMP/portable-profile-XXXXXX")"
+            mkdir -p "$profile"/{home,data,cache,config}
+            env -i PATH="$PATH" LANG=C.UTF-8 HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" XDG_CONFIG_HOME="$profile/config" "$@" 2>&1 | tee "$RUNNER_TEMP/portable-logs/$name.log"
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/portable-logs/$name.log"; then return 1; fi
+          }
+          run_witness repeat godot --headless --path src --script res://tests/authored_repeat_native.gd
+          grep -q 'PUBLIC_REPEAT_SYNTHETIC 8 passed 0 held' "$RUNNER_TEMP/portable-logs/repeat.log"
+          run_witness tangents godot --headless --fixed-fps 60 --path src --script res://tests/yard_uv_tangent_native.gd
+          grep -q 'YARD_UV_TANGENT_TRACKED_PASS' "$RUNNER_TEMP/portable-logs/tangents.log"
+          run_witness mobile env LONESTAR_FRONT=1 LONESTAR_TOUCH=1 godot --headless --fixed-fps 60 --resolution 390x844 --path src --script res://tests/campaign_mobile_decisions.gd
+          grep -q 'FIRST15_ACTUAL_INTERACTION_ROUTE_PASS' "$RUNNER_TEMP/portable-logs/mobile.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portable-opening-native-logs
+          path: ${{ runner.temp }}/portable-logs/
+          if-no-files-found: warn
+          retention-days: 7

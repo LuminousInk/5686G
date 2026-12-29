@@ -1,0 +1,472 @@
+extends SceneTree
+func _initialize()->void:run.call_deferred()
+var arrival:=Vector3.ZERO
+func require(ok:bool,message:String)->bool:
+ print("OPENING_", "PASS " if ok else "HOLD ",message)
+ return ok
+func run()->void:
+ if change_scene_to_file("res://beta/start.tscn")!=OK:quit(2);return
+ await scene_changed
+ var beta=current_scene
+ await process_frame
+ if not beta.has_method("launch"):print("OPENING_HOLD no actual beta launch method");quit(2);return
+ # Actual title-menu keyboard action, not a direct launch call.
+ if not require(beta.menu.opened and beta.menu.selected==0 and beta.menu.display_stop(0)[1]=="Start story","fresh canonical title offers the real campaign entry"):
+  quit(2);return
+ await keycode(KEY_ENTER)
+ for i in range(18000):
+  if is_instance_valid(beta.game) and beta.game.news.reading() and not beta.menu.loading:break
+  await process_frame
+ var game=beta.game
+ if not require(is_instance_valid(game) and game.director.acting and game.news.reading() and game.news.pages.size()==4,"actual hosted fresh Brazos starts Director and real four-page opening"):
+  quit(2);return
+ if not require(paused and game.story.at("act1_timetable","wake") and game.story.order.is_empty(),"opening holds world, original wake state"):
+  quit(2);return
+ for n in range(4):
+  for f in range(35):await process_frame
+  if not require(not beta.menu.visible and game.front.thumbs.current()=="page" and game.front.thumbs.pads.is_empty(),"clean full-screen story with no unrelated controls"):
+   quit(2);return
+  if n in [0,2]:
+   var e=InputEventScreenTouch.new();e.index=0;e.position=Vector2(200,300);e.pressed=true;root.push_input(e)
+   await process_frame
+   var up=InputEventScreenTouch.new();up.index=0;up.position=e.position;up.pressed=false;root.push_input(up)
+  elif n==1:
+   var e=InputEventMouseButton.new();e.button_index=MOUSE_BUTTON_LEFT;e.position=Vector2(200,300);e.pressed=true;root.push_input(e)
+   await process_frame
+   var up=InputEventMouseButton.new();up.button_index=MOUSE_BUTTON_LEFT;up.position=e.position;up.pressed=false;root.push_input(up)
+  else:
+   var e=InputEventKey.new();e.keycode=KEY_ENTER;e.physical_keycode=KEY_ENTER;e.pressed=true;root.push_input(e)
+   await process_frame
+   var up=InputEventKey.new();up.keycode=KEY_ENTER;up.physical_keycode=KEY_ENTER;up.pressed=false;root.push_input(up)
+  await process_frame
+  if n<3 and not require(game.news.reading() and game.news.page==n+1,"actual touch/mouse/key advances page "+str(n+1)):
+   quit(2);return
+ if not require(not paused and not game.news.reading() and game.story.tracked=="act1_timetable","last input returns control and advertises actual main objective"):
+  quit(2);return
+ arrival=game.player.global_position
+ for i in 12:await physics_frame
+ # The first view should not be filled by a nearby boxcar.
+ var arrival_eye:Vector3=game.player.camera.global_position
+ var sight:Dictionary=game.ray(arrival_eye,arrival_eye-game.player.camera.global_basis.z*12.,[game.player.get_rid()])
+ print("FIRST_VIEW_RAY ",sight.get("collider","clear")," player=",game.player.global_position," camera=",arrival_eye)
+ if not require(sight.is_empty() or arrival_eye.distance_to(sight.position)>8.,"actual authored arrival camera has eight metres of open sightline"):
+  quit(2);return
+ for i in 420:
+  await physics_frame
+  if game.yard.defense.active:break
+ if not require(game.yard.defense.active and game.director.label=="raid_prologue" and game.yard.defense.attackers.size()==3,"actual authored three-ghoul prologue triggers; no synthetic payout"):
+  quit(2);return
+ if not require(not is_instance_valid(game.dummy),"fresh campaign retires the sandbox practice target"):
+  quit(2);return
+ var shots:=0
+ var positive_hits:=0
+ var initial_hp:int=game.hp
+ # Exercise actual virtual-game input/health/ammo path, with deterministic camera steering only in this test.
+ for i in 1500:
+  if game.story.at("act1_timetable","meet") or game.hp<=0:break
+  if game.delay==0:
+   if game.rounds==0:
+    var key=InputEventKey.new();key.keycode=KEY_R;key.physical_keycode=KEY_R;key.pressed=true;root.push_input(key)
+    await physics_frame
+   else:
+    var chosen:CharacterBody3D=null
+    var nearest:=INF
+    var eye:Vector3=game.player.camera.global_position
+    for body in game.yard.defense.attackers:
+     if not is_instance_valid(body) or not game.targets.has(body):continue
+     var center:Vector3=body.get_child(0).global_position if body.get_child_count()>0 else body.global_position+Vector3.UP
+     if game.ray(eye,center,[game.player.get_rid()]).get("collider")!=body:continue
+     var distance:=eye.distance_to(center)
+     if distance<nearest:nearest=distance;chosen=body
+    if is_instance_valid(chosen):
+     var center:Vector3=chosen.get_child(0).global_position
+     var delta:=center-eye
+     game.player.rotation.y=atan2(-delta.x,-delta.z)
+     game.player.camera.rotation.x=atan2(delta.y,Vector2(delta.x,delta.z).length())
+     await physics_frame
+     var before:int=game.rounds;var health:int=int(chosen.get_meta("hp",0)) if is_instance_valid(chosen) else 0
+     var press=InputEventMouseButton.new();press.button_index=MOUSE_BUTTON_LEFT;press.pressed=true;root.push_input(press)
+     await physics_frame
+     var release=InputEventMouseButton.new();release.button_index=MOUSE_BUTTON_LEFT;release.pressed=false;root.push_input(release)
+     if game.rounds<before:shots+=before-game.rounds
+     if not is_instance_valid(chosen) or int(chosen.get_meta("hp",health))<health:positive_hits+=1
+  await physics_frame
+ print("ACTUAL_VIRTUAL_COMBAT shots=",shots," successful_hits=",positive_hits," player_hp=",game.hp," initial_hp=",initial_hp," story=",game.story.quests["act1_timetable"].stage)
+ if not require(shots>0 and positive_hits>0 and game.hp>0 and game.story.at("act1_timetable","meet"),"normal virtual firing and reload defeat real prologue, advance story without direct health or flags"):
+  quit(2);return
+ print("FIRST15_REAL_HOSTED_OPENING_AND_COMBAT_PASS")
+ if not await mobile_disk(game):quit(2);return
+ if not await journey(game):
+  quit(2);return
+ print("FIRST15_ACTUAL_INTERACTION_ROUTE_PASS")
+ if not await next_raid_and_lead(game):quit(2);return
+ print("NEXT_RAID_AND_LEAD_PASS")
+ # Use the game's actual close lifecycle, not a forced scene free during live raid.
+ for i in 30:await physics_frame
+ await beta.shutdown()
+
+func keycode(key:Key)->void:
+ var e=InputEventKey.new();e.keycode=key;e.physical_keycode=key;e.pressed=true;root.push_input(e)
+ await process_frame
+ var u=InputEventKey.new();u.keycode=key;u.physical_keycode=key;u.pressed=false;root.push_input(u)
+ await process_frame
+
+func face(game,point:Vector3)->void:
+ var delta:Vector3=point-game.player.camera.global_position
+ game.player.rotation.y=atan2(-delta.x,-delta.z)
+ game.player.camera.rotation.x=atan2(delta.y,Vector2(delta.x,delta.z).length())
+
+func walk_toward(game,goal:Vector3,stop:float)->bool:
+ var start:Vector3=game.player.global_position
+ var flat:=Vector2(start.x-goal.x,start.z-goal.z)
+ if flat.length()<=stop:return true
+ var unit:=flat.normalized()
+ var target:=Vector3(goal.x+unit.x*stop,0,goal.z+unit.y*stop)
+ var nav:RID=game.get_world_3d().navigation_map
+ var route:=NavigationServer3D.map_get_path(nav,start,target,true,2)
+ if route.size()<2:route=PackedVector3Array([start,target])
+ print("FIRST15_ROUTE", " start=",start," target=",target," waypoints=",route.size())
+ var press=InputEventKey.new();press.keycode=KEY_W;press.physical_keycode=KEY_W;press.pressed=true;Input.parse_input_event(press);Input.flush_buffered_events()
+ var ok:=true
+ for i in range(1,route.size()):
+  var q:Vector3=route[i]
+  var reached:=false
+  for tick in 400:
+   var pos:Vector3=game.player.global_position
+   var d:=Vector2(q.x-pos.x,q.z-pos.z)
+   if d.length()<.6:reached=true;break
+   game.player.rotation.y=atan2(-d.x,-d.y);game.player.camera.rotation.x=0
+   await physics_frame
+  if not reached:
+   print("FIRST15_WALK_HOLD waypoint=",q," actual=",game.player.global_position);ok=false;break
+ var up=InputEventKey.new();up.keycode=KEY_W;up.physical_keycode=KEY_W;up.pressed=false;Input.parse_input_event(up);Input.flush_buffered_events()
+ for i in 4:await physics_frame
+ var end:Vector3=game.player.global_position
+ print("FIRST15_ROUTE_END ",end," distance walked net=",end.distance_to(start))
+ return ok and Vector2(end.x-goal.x,end.z-goal.z).length()<stop+1.2
+
+func choose_words(game,words:String)->bool:
+ for j in 24:
+  if not game.conversation.active:return false
+  var options:Array=Array(game.modal.split("\n")).filter(func(line):return line.length()>5 and line[0].is_valid_int() and line.substr(1,4)=="    ")
+  if not options.is_empty():
+   for i in options.size():
+    if words in options[i]:
+     await keycode(KEY_1+i)
+     return true
+   print("FIRST15_DIALOGUE_HOLD missing choice ",words," options=",options);return false
+  await keycode(KEY_1)
+ return false
+
+func finish_talk(game)->void:
+ for i in 24:
+  if not game.conversation.active:break
+  var options:Array=Array(game.modal.split("\n")).filter(func(line):return line.length()>5 and line[0].is_valid_int() and line.substr(1,4)=="    ")
+  if not options.is_empty():break
+  await keycode(KEY_1)
+ if game.modal:await keycode(KEY_ESCAPE)
+
+func meet_ticket(game,choices:Array)->bool:
+ var person=game.people.find("ticket")
+ if not is_instance_valid(person):return false
+ var point:Vector3=person.global_position
+ var guide:Dictionary=game.story.active_guidance()
+ if guide.get("guided_quest","")=="act1_pilot_light" and guide.get("stage","")=="report":
+  var goals:Array=game.story.goals()
+  if goals.size()!=1:return false
+  print("FIRST15_GUIDED_QUARTERMASTER_RETURN ",goals[0])
+  if not await walk_toward(game,goals[0],.12):return false
+ else:
+  if not await walk_toward(game,point,1.8):return false
+ var shapes=person.find_children("*","CollisionShape3D",true,false)
+ var center:Vector3=shapes[0].global_position if not shapes.is_empty() else person.global_position
+ face(game,center)
+ await physics_frame
+ var focus:String=game.focus();print("FIRST15_QUARTERMASTER_FOCUS ",focus," actual=",game.player.global_position," actor center=",center," ray=",game.aim(3.5))
+ if not focus.begins_with("Talk to the Quartermaster"):return false
+ await keycode(KEY_E)
+ if not game.conversation.active:return false
+ for words in choices:
+  if not await choose_words(game,words):return false
+ await finish_talk(game)
+ return true
+
+func journey(game)->bool:
+ if not require(await meet_ticket(game,["Settlers.","read your tag"]),"actual walk, focus and ordinary input talk to the Quartermaster and accept starter"):
+  return false
+ if not require(game.story.has("origin_settlers") and game.story.active_guidance().get("at",[])==["no6"],"one real No.6 goal after actual Quartermaster dialogue"):
+  return false
+ var tag:=Vector3(.2,1.6,-14)
+ if not require(await walk_toward(game,tag,2.1),"walk to the existing No.6 interaction"):
+  return false
+ face(game,tag);await physics_frame
+ var focus:String=game.focus();print("FIRST15_NO6_FOCUS ",focus," actual=",game.player.global_position)
+ if not require(focus=="Read No. 6 maintenance tag","actual player focus finds No.6 maintenance tag"):
+  return false
+ await keycode(KEY_E)
+ if not require(game.story.has("tag_read") and game.story.active_guidance().get("at",[])==["ticket"],"actual normal interaction reads tag and changes next goal to Quartermaster"):
+  return false
+ if game.modal:await keycode(KEY_ESCAPE)
+ var caps:int=game.bag.count("caps")
+ if not require(await meet_ticket(game,["punched","Clinic first"]),"return on foot and actual ordinary input makes clinic choice"):
+  return false
+ if not require(game.story.has("clinic_priority_promised") and game.bag.count("caps")-caps==25 and game.story.at("act1_timetable","build"),"real clinic decision, exactly +25 caps and build objective"):
+  return false
+ # Visit the actual existing model, not a synthetic actor or direct state write.
+ var sector=game.corridor.sectors.loaded.get("boneyard")
+ if not require(is_instance_valid(sector),"actual Boneyard sector available"):return false
+ var randy=sector.get_node_or_null("mr_handy_randy_00")
+ if not require(is_instance_valid(randy) and randy.get_meta("asset_tag","")=="npc.mr_handy_randy" and randy.get_meta("instance_id","")=="boneyard_mr_handy_randy_00","actual authored Randy sector body, not a fabricated substitute"):return false
+ var hits=randy.find_children("*","CollisionShape3D",true,false)
+ if not require(not hits.is_empty() and not hits[0].disabled and hits[0].shape!=null,"actual existing Randy ray collision is enabled"):return false
+ var randy_target:Vector3=hits[0].global_position
+ if not require(await walk_toward(game,randy_target,2.1),"walk to existing authored Randy"):return false
+ face(game,randy_target)
+ await physics_frame
+ var randy_focus:String=game.focus()
+ print("RANDY_FOCUS ",randy_focus," at=",game.player.global_position," target=",randy_target)
+ if not require(randy_focus=="Inspect Randy","actual normal input ray targets Randy"):return false
+ var circuitry:int=game.bag.count("circuitry")
+ await keycode(KEY_E)
+ if not require(game.story.at("act1_randy_recovery","inspected") and game.bag.count("circuitry")==circuitry,"inspection reveals cost without spending"):return false
+ await keycode(KEY_E)
+ if not require(game.story.has("randy_online") and game.bag.count("circuitry")==circuitry-3,"actual reactivation costs exactly 3 circuitry"):return false
+ await keycode(KEY_E)
+ if not require(game.bag.count("circuitry")==circuitry-3,"repeat status cannot charge again"):return false
+ # Walk to the actual authored build plot, select the real board, commit a normal build.
+ var plot_body=game.plots.bodies[0]
+ if not is_instance_valid(plot_body):return false
+ var shapes=plot_body.find_children("*","CollisionShape3D",true,false)
+ var target:Vector3=shapes[0].global_position if not shapes.is_empty() else plot_body.global_position+Vector3.UP
+ if not require(await walk_toward(game,target,2.2),"actual walk to first available settlement plot"):
+  return false
+ face(game,target);await physics_frame
+ print("FIRST15_PLOT_FOCUS ",game.focus()," ray=",game.aim(3.5)," at=",game.player.global_position," target=",target)
+ if not require(game.focus().begins_with("Plot"),"actual player ray finds existing plot board"):
+  return false
+ await keycode(KEY_E)
+ if not require(game.plots.desk.screen=="plot","ordinary input opens actual plot board"):
+  return false
+ var old_built:bool=not String(game.plots.sites[0].building).is_empty()
+ for tries in range(3):
+  if String(game.plots.sites[0].building)!="":break
+  await keycode(KEY_ENTER)
+ if not require(not old_built and String(game.plots.sites[0].building)!="" and game.story.at("act1_timetable","first_bell"),"actual build transaction creates first structure and unlocks readiness bell"):
+  return false
+ var crew_receipt:Array=game.news.queue.duplicate()
+ if not game.news.said.is_empty():crew_receipt.append(game.news.said)
+ if not require(crew_receipt.any(func(row):return String(row.get("text","")).begins_with("First thing we've built since the convoy") and String(row.get("who",""))=="Quartermaster"),"actual build transition generates one authored crew leadership reaction"):
+  return false
+ await keycode(KEY_ESCAPE)
+ if not require(await disk_roundtrip(game) and game.story.has("clinic_priority_promised") and game.bag.count("caps")==caps+25 and game.story.has("randy_online") and game.bag.count("circuitry")==circuitry-3,"ordinary disk save/reload preserves decision, payout and Randy status"):
+  return false
+ for i in 8:await physics_frame
+ if not require(game.director.due()=="raid_640" and game.director.ready_to_ring() and not game.yard.defense.active,"the crew waits for the leader's explicit decision before the next raid"):return false
+ if not await canceled_bell(game):return false
+ var deacon=game.people.find("deacon")
+ if not require(is_instance_valid(deacon),"actual gate crew member Deacon is present"):return false
+ var focused:=false
+ for i in 3:
+  var deacon_pos:Vector3=deacon.global_position
+  if not await walk_toward(game,deacon_pos,1.85):continue
+  var deacon_shapes=deacon.find_children("*","CollisionShape3D",true,false)
+  var deacon_target:Vector3=deacon_shapes[0].global_position if not deacon_shapes.is_empty() else deacon.global_position+Vector3.UP*.9
+  face(game,deacon_target)
+  await physics_frame
+  print("DEACON_FOCUS ",game.focus()," player=",game.player.global_position," actor=",deacon_target)
+  if game.focus().begins_with("Talk to Deacon Shaw"):focused=true;break
+ if not require(focused,"actual walk and line of sight to gate crew"):return false
+ await keycode(KEY_E)
+ if not require(game.conversation.active and await choose_words(game,"Ring it. I'm ready."),"ordinary conversation commands Deacon to ring the bell"):return false
+ await finish_talk(game)
+ for i in 60:
+  if game.yard.defense.active:break
+  await physics_frame
+ if not require(game.yard.defense.active and game.director.label=="raid_640" and game.yard.defense.attackers.size()==5,"real five-raider attack triggered by the leader's conversation"):return false
+ return true
+
+
+func next_raid_and_lead(game)->bool:
+ if not require(game.plots.sites[0].building=="salvage_yard","existing first plot is the actual salvage yard"):return false
+ var material:int=game.bag.count("metal_scrap")
+ var timber:int=game.bag.count("wood_scrap")
+ var cleared:bool=await completion_input(game,1500)
+ report_remaining(game,"initial")
+ if not cleared and game.hp>0 and game.yard.defense.active and game.story.at("act1_timetable","first_bell"):
+  # One previously proven ordinary walking destination, not an actor-derived teleport or new target rule.
+  if game.rounds+game.bag.count(game.weapon.ammo_id)>0:
+   if not require(await walk_toward(game,arrival,.8),"ordinary return to the verified open arrival point"):return false
+   cleared=await completion_input(game,1500)
+   report_remaining(game,"after_open_route")
+ if not require(cleared,"ordinary virtual game input completes existing 6:40 raid without state writes"):return false
+ if not require(game.story.has("raid_640") and game.story.has("raid_on_time") and game.story.order.has("t_640") and game.story.order.has("dealer_unlock"),"actual raid receipt unlocks authored waybill stage"):return false
+ if not require(game.bag.count("metal_scrap")>=material+5 and game.bag.count("wood_scrap")>=timber+5,"actual first salvage yard yields five metal and five wood"):return false
+ if not require(game.story.active_guidance().get("at",[])==["dealer"],"one actual Dealer goal after completed raid"):return false
+ var dealer=game.people.find("dealer")
+ if not require(is_instance_valid(dealer),"actual Dealer present"):return false
+ var shapes=dealer.find_children("*","CollisionShape3D",true,false)
+ var target:Vector3=shapes[0].global_position if not shapes.is_empty() else dealer.global_position
+ if not require(await walk_toward(game,target,1.85),"walk to actual Dealer"):return false
+ face(game,target)
+ await physics_frame
+ if not require(game.aim(3.5)==dealer and game.focus().begins_with("Talk to"),"actual Dealer interaction ray"):return false
+ await keycode(KEY_E)
+ if not require(game.conversation.active and await choose_words(game,"I took this off a dead raider."),"actual waybill conversation"):return false
+ if not require(await choose_words(game,"I'll go and ask at the depot."),"accept actual Temple lead"):return false
+ await finish_talk(game)
+ var guide:Dictionary=game.story.active_guidance()
+ if not require(game.story.at("act1_timetable","trail") and game.story.at("act1_brazos_rumors","trail") and game.story.has("dealer_intel_heard") and guide.get("guided_quest","")=="act1_brazos_rumors" and guide.get("at",[])==["cass!cass_told","ledger!ledger_read"],"actual next Temple objective has the two authored alternative leads"):return false
+ if not require(await disk_roundtrip(game) and game.story.has("dealer_intel_heard") and game.story.has("raid_on_time") and game.story.has("randy_online") and game.story.order.count("dealer_accept")==1,"actual disk reload restores crew, raid and accepted lead once"):return false
+ return true
+
+
+func completion_input(game,ticks:int)->bool:
+ var shots:=0
+ var positive_hits:=0
+ var initial_hp:int=game.hp
+ # Exercise actual virtual-game input/health/ammo path, with deterministic camera steering only in this test.
+ for i in ticks:
+  if game.story.at("act1_timetable","waybill") or game.hp<=0:break
+  if game.delay==0:
+   if game.rounds==0:
+    var key=InputEventKey.new();key.keycode=KEY_R;key.physical_keycode=KEY_R;key.pressed=true;root.push_input(key)
+    await physics_frame
+   else:
+    var chosen:CharacterBody3D=null
+    var nearest:=INF
+    var eye:Vector3=game.player.camera.global_position
+    for body in game.yard.defense.attackers:
+     if not is_instance_valid(body) or not game.targets.has(body):continue
+     var center:Vector3=body.get_child(0).global_position if body.get_child_count()>0 else body.global_position+Vector3.UP
+     if game.ray(eye,center,[game.player.get_rid()]).get("collider")!=body:continue
+     var distance:=eye.distance_to(center)
+     if distance<nearest:nearest=distance;chosen=body
+    if is_instance_valid(chosen):
+     var center:Vector3=chosen.get_child(0).global_position
+     var delta:=center-eye
+     game.player.rotation.y=atan2(-delta.x,-delta.z)
+     game.player.camera.rotation.x=atan2(delta.y,Vector2(delta.x,delta.z).length())
+     await physics_frame
+     var before:int=game.rounds;var health:int=int(chosen.get_meta("hp",0)) if is_instance_valid(chosen) else 0
+     var press=InputEventMouseButton.new();press.button_index=MOUSE_BUTTON_LEFT;press.pressed=true;root.push_input(press)
+     await physics_frame
+     var release=InputEventMouseButton.new();release.button_index=MOUSE_BUTTON_LEFT;release.pressed=false;root.push_input(release)
+     if game.rounds<before:shots+=before-game.rounds
+     if not is_instance_valid(chosen) or int(chosen.get_meta("hp",health))<health:positive_hits+=1
+  await physics_frame
+ print("ACTUAL_VIRTUAL_COMBAT shots=",shots," successful_hits=",positive_hits," player_hp=",game.hp," initial_hp=",initial_hp," story=",game.story.quests["act1_timetable"].stage)
+ return shots>0 and positive_hits>0 and game.hp>0 and game.story.at("act1_timetable","waybill")
+
+
+func report_remaining(game,phase:String)->void:
+ print("NEXT_RAID_STATE ",phase," active=",game.yard.defense.active," label=",game.director.label," HP=",game.hp," rounds=",game.rounds," reserve=",game.bag.count(game.weapon.ammo_id)," locker_looted=",game.looted.has("locker")," position=",game.player.global_position," remaining=",game.yard.defense.attackers.size())
+ var eye:Vector3=game.player.camera.global_position
+ for body in game.yard.defense.attackers:
+  if not is_instance_valid(body):continue
+  var center:Vector3=body.get_child(0).global_position if body.get_child_count()>0 else body.global_position+Vector3.UP
+  var hit:Dictionary=game.ray(eye,center,[game.player.get_rid()])
+  print("NEXT_RAID_ACTOR ",body.name," pos=",body.global_position," hp=",body.get_meta("hp",-1)," registered=",game.targets.has(body)," visible_ray=",hit.get("collider")==body," obstruction=",hit.get("collider","none"))
+
+func disk_roundtrip(game)->bool:
+ if game.modal or game.yard.defense.active or game.car.driving:return false
+ var before:Dictionary=game.story.snapshot()
+ var inventory:Dictionary=game.bag.stock.duplicate(true)
+ var yaw:float=game.player.rotation.y
+ await keycode(KEY_F5)
+ if game.message!="Saved" or not FileAccess.file_exists(game.saves.slot):return false
+ var saved:Dictionary=SaveManager.decode(FileAccess.get_file_as_string(game.saves.slot))
+ if saved.is_empty() or saved.runtime.story!=before:return false
+ # Prove F9 actually restored camera orientation; no quest, HP or inventory mutation.
+ game.player.rotation.y=yaw+.5
+ await keycode(KEY_F9)
+ if game.message!="Loaded":return false
+ return game.story.snapshot()==before and game.bag.stock==inventory and absf(angle_difference(game.player.rotation.y,yaw))<.0001
+
+# Supplemental actual public UI checks. Existing authored journey and Deacon
+# action remain untouched; no private source, no fixture state/health grants.
+func mobile_touch(i:int,at:Vector2,down:bool,cancel:=false)->void:
+ var e:=InputEventScreenTouch.new();e.index=i;e.position=at;e.pressed=down;e.canceled=cancel
+ root.push_input(e,true);await process_frame
+
+func mobile_drag(i:int,at:Vector2,delta:Vector2)->void:
+ var e:=InputEventScreenDrag.new();e.index=i;e.position=at;e.relative=delta
+ root.push_input(e,true);await process_frame
+
+func mobile_pad(game,id:String)->Vector2:
+ var t:Thumbs=game.front.thumbs
+ for p in t.pads:
+  if p.id==id:return t.get_global_transform_with_canvas()*p.at
+ return Vector2.INF
+
+func mobile_key(game,id:String)->Vector2:
+ var screen:PadScreen=game.hud.screen
+ for spot in screen.spots:
+  if spot.get("key","")==id:return screen.get_global_transform_with_canvas()*spot.rect.get_center()
+ return Vector2.INF
+
+func mobile_open(game)->bool:
+ var at:=mobile_pad(game,"Escape")
+ if not at.is_finite():return false
+ await mobile_touch(90,at,true);await mobile_touch(90,at,false)
+ for i in 8:await process_frame
+ return paused and game.hud.screen.kind=="pause"
+
+func mobile_look(game,i:int)->bool:
+ var t:Thumbs=game.front.thumbs
+ var at:=Vector2.INF
+ for x in [.68,.78,.88]:
+  for y in [.3,.4,.5]:
+   var q:=Vector2(t.size.x*x,t.size.y*y)
+   if not t.pads.any(func(p):return q.distance_to(p.at)<=p.r*1.18):at=q;break
+  if at.is_finite():break
+ if not at.is_finite():return false
+ var old:float=game.player.rotation.y
+ await mobile_touch(i,at,true);await mobile_drag(i,at+Vector2(42,0),Vector2(42,0));await mobile_touch(i,at+Vector2(42,0),false)
+ return absf(angle_difference(old,game.player.rotation.y))>.02
+
+func mobile_disk(game)->bool:
+ if not require(game.front.thumbs.current()=="walk" and not game.yard.defense.active and await mobile_look(game,91),"actual public mobile view moves after real prologue"):return false
+ var old_sha:String=FileAccess.get_sha256(game.saves.slot) if FileAccess.file_exists(game.saves.slot) else ""
+ var story:Dictionary=game.story.snapshot()
+ var stock:Dictionary=game.bag.stock.duplicate(true)
+ var yaw:float=game.player.rotation.y
+ if not require(await mobile_open(game),"actual public MENU opens stock pause"):return false
+ var screen:PadScreen=game.hud.screen
+ var controls:Array=[]
+ for spot in screen.spots:
+  if not spot.has("key"):continue
+  var rect:Rect2=spot.rect
+  if not require(minf(rect.size.x,rect.size.y)>=44 and Rect2(Vector2.ZERO,screen.size).encloses(rect) and not controls.any(func(p):return p.rect.intersects(rect)),"actual pause action geometry "+str(spot.key)):return false
+  controls.append(spot)
+ if not require(controls.size()==10,"actual ten mobile pause actions"):return false
+ var save:=mobile_key(game,"F5");var load_at:=mobile_key(game,"F9")
+ if not require(save.is_finite() and load_at.is_finite(),"both actual Save and Load touch targets are available"):return false
+ await mobile_touch(92,save,true);await mobile_touch(92,save,false,true)
+ if not require(paused and (FileAccess.get_sha256(game.saves.slot) if FileAccess.file_exists(game.saves.slot) else "")==old_sha,"canceled mobile save does not replace disk"):return false
+ await mobile_touch(93,save,true);await mobile_touch(93,save,false)
+ if not require(not paused and game.message=="Saved" and FileAccess.file_exists(game.saves.slot),"actual mobile Save commits existing ordinary persistence"):return false
+ var file_sha:String=FileAccess.get_sha256(game.saves.slot)
+ var saved:Dictionary=SaveManager.decode(FileAccess.get_file_as_string(game.saves.slot))
+ if not require(file_sha!=old_sha and not saved.is_empty() and saved.runtime.story==story and absf(angle_difference(float(saved.runtime.pose[3]),yaw))<.001,"real new disk contains actual mobile view and original story"):return false
+ if not require(await mobile_look(game,94) and await mobile_open(game),"actual unsaved view and real pause"):return false
+ load_at=mobile_key(game,"F9")
+ await mobile_touch(95,load_at,true);await mobile_touch(95,load_at,false,true)
+ if not require(paused and FileAccess.get_sha256(game.saves.slot)==file_sha and absf(angle_difference(game.player.rotation.y,yaw))>.02,"canceled actual Load preserves unsaved view"):return false
+ await mobile_touch(96,load_at,true);await mobile_touch(96,load_at,false)
+ if not require(game.message=="Loaded" and not paused and game.story.snapshot()==story and game.bag.stock==stock and absf(angle_difference(game.player.rotation.y,yaw))<.001,"actual mobile Load restores disk view, story, resources"):return false
+ for i in 8:await process_frame
+ if not require(await mobile_open(game),"actual pause before footer escape"):return false
+ var back:=mobile_key(game,"Esc")
+ if not require(back.is_finite(),"real abbreviated Esc footer target"):return false
+ await mobile_touch(97,back,true);await mobile_touch(97,back,false)
+ if not require(not paused and game.front.thumbs.current()=="walk","actual Esc footer resumes literal gameplay"):return false
+ return true
+
+func canceled_bell(game)->bool:
+ var at:=mobile_pad(game,"V")
+ if not require(at.is_finite() and not game.yard.defense.active,"actual public BELL control available"):return false
+ var order:Array=game.story.order.duplicate()
+ var stock:Dictionary=game.bag.stock.duplicate(true)
+ await mobile_touch(98,at,true);await mobile_touch(98,at,false,true)
+ if not require(not game.yard.defense.active and game.story.order==order and game.bag.stock==stock,"actual canceled mobile BELL preserves leader decision"):return false
+ return true
