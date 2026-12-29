@@ -559,6 +559,278 @@
         "label": "Military Crate"
       },
       "collision": "static_box"
+    },
+    {
+      "id": "lookout_watch_desk",
+      "instance_id": "paluxy_lookout_watch_desk",
+      "asset_tag": "prop.north_watch_desk",
+      "archive_key": "prop/north_watch_desk",
+      "ls_tag": "LS-062CA9C65E",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-062CA9C65E.glb",
+      "transform": {
+        "pos": [
+          -37.08,
+          16.69772,
+          -16.01
+        ],
+        "rot_y": -70,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.98922,
+          0.85613,
+          1.95297
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Canyon watch table"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "lookout_field_camera",
+      "instance_id": "paluxy_lookout_field_camera",
+      "asset_tag": "prop.north_field_camera",
+      "archive_key": "prop/north_field_camera",
+      "ls_tag": "LS-1977AC695D",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-1977AC695D.glb",
+      "transform": {
+        "pos": [
+          -37.474,
+          17.51921,
+          -15.793
+        ],
+        "rot_y": 34.716,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.47162,
+          0.58517,
+          0.4019
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Survey camera"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "lookout_vintage_radio_transceiver",
+      "instance_id": "paluxy_lookout_vintage_radio_transceiver",
+      "asset_tag": "scout.circuitry",
+      "archive_key": "prop/north_vintage_radio_transceiver_scout_circuitry",
+      "ls_tag": "LS-3314B191CF",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-3314B191CF.glb",
+      "transform": {
+        "pos": [
+          -36.69,
+          17.58511,
+          -16.235
+        ],
+        "rot_y": -153,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.57395,
+          0.43439,
+          0.41308
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Distress set"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "lookout_watch_stool",
+      "instance_id": "paluxy_lookout_watch_stool",
+      "asset_tag": "prop.north_watch_stool",
+      "archive_key": "prop/north_watch_stool",
+      "ls_tag": "LS-73CDA51821",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-73CDA51821.glb",
+      "transform": {
+        "pos": [
+          -37.6,
+          16.50406,
+          -17.12
+        ],
+        "rot_y": -44,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.66682,
+          0.9333,
+          0.52648
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Spotter seat"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "lookout_emergency_case",
+      "instance_id": "paluxy_lookout_emergency_case",
+      "asset_tag": "prop.north_emergency_case",
+      "archive_key": "prop/north_emergency_case",
+      "ls_tag": "LS-1BF2210495",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-1BF2210495.glb",
+      "transform": {
+        "pos": [
+          -37.26,
+          16.1657,
+          -20.7
+        ],
+        "rot_y": 6,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          3.0744,
+          1.95219,
+          1.89269
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Recovery locker"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "lookout_gear_crate",
+      "instance_id": "paluxy_lookout_gear_crate",
+      "asset_tag": "prop.north_gear_crate",
+      "archive_key": "prop/north_gear_crate",
+      "ls_tag": "LS-69748A3666",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-69748A3666.glb",
+      "transform": {
+        "pos": [
+          -38.93,
+          16.15015,
+          -18.64
+        ],
+        "rot_y": -6,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.08914,
+          0.8197,
+          1.56375
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Scout kit"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "lookout_operator_bed",
+      "instance_id": "paluxy_lookout_operator_bed",
+      "asset_tag": "prop.north_operator_bed",
+      "archive_key": "prop/north_operator_bed",
+      "ls_tag": "LS-EF04A377B7",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-EF04A377B7.glb",
+      "transform": {
+        "pos": [
+          -34.12,
+          16.97613,
+          -17.19
+        ],
+        "rot_y": -9,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.35704,
+          0.27437,
+          2.63078
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Cold bedroll"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "lookout_plastic_bottle_gallon",
+      "instance_id": "paluxy_lookout_plastic_bottle_gallon",
+      "asset_tag": "scout.water",
+      "archive_key": "prop/north_plastic_bottle_gallon_scout_water",
+      "ls_tag": "LS-C64C02443B",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-C64C02443B.glb",
+      "transform": {
+        "pos": [
+          -34.9,
+          16.73533,
+          -18.54
+        ],
+        "rot_y": 34,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.16628,
+          0.27449,
+          0.12635
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Last canteen"
+      },
+      "collision": "static_box"
     }
   ]
 }

@@ -327,6 +327,278 @@
       },
       "collision": "static_box",
       "sign": true
+    },
+    {
+      "id": "relay_bench",
+      "instance_id": "fort_hood_relay_bench",
+      "asset_tag": "prop.waco_metal_office_desk",
+      "archive_key": "prop/waco_metal_office_desk",
+      "ls_tag": "LS-C7DF539CF2",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-C7DF539CF2.glb",
+      "transform": {
+        "pos": [
+          26,
+          0,
+          -1.75
+        ],
+        "rot_y": 180,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2.0,
+          0.7875,
+          0.94721
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Bench"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "relay_receiver",
+      "instance_id": "fort_hood_relay_receiver",
+      "asset_tag": "prop.waco_vintage_radio_transceiver",
+      "archive_key": "prop/waco_vintage_radio_transceiver",
+      "ls_tag": "LS-3314B191CF",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-3314B191CF.glb",
+      "transform": {
+        "pos": [
+          26.55,
+          0.78861,
+          -1.68
+        ],
+        "rot_y": 176,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.57395,
+          0.43439,
+          0.41308
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Receiver"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "relay_voltmeter",
+      "instance_id": "fort_hood_relay_voltmeter",
+      "asset_tag": "prop.waco_retro_multimeter",
+      "archive_key": "prop/waco_retro_multimeter",
+      "ls_tag": "LS-4ABD27AAB2",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-4ABD27AAB2.glb",
+      "transform": {
+        "pos": [
+          25.94,
+          0.78663,
+          -1.85
+        ],
+        "rot_y": 174,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.21597,
+          0.27864,
+          0.20264
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Voltmeter"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "relay_spare",
+      "instance_id": "fort_hood_relay_spare",
+      "asset_tag": "salvage.circuitry",
+      "archive_key": "prop/waco_circuit_board_salvage_circuitry",
+      "ls_tag": "LS-CBDF58DC61",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-CBDF58DC61.glb",
+      "transform": {
+        "pos": [
+          25.45,
+          0.78574,
+          -1.9
+        ],
+        "rot_y": 190,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.40351,
+          0.0783,
+          0.39738
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Spare"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "relay_generator",
+      "instance_id": "fort_hood_relay_generator",
+      "asset_tag": "prop.waco_portable_generator",
+      "archive_key": "prop/waco_portable_generator",
+      "ls_tag": "LS-253B3DF48E",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-253B3DF48E.glb",
+      "transform": {
+        "pos": [
+          23.8,
+          -0.009,
+          -1.85
+        ],
+        "rot_y": 159,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.81834,
+          0.57692,
+          0.564
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Generator"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "relay_can",
+      "instance_id": "fort_hood_relay_can",
+      "asset_tag": "prop.north_gas_can",
+      "archive_key": "prop/north_gas_can",
+      "ls_tag": "LS-24BD0985C8",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-24BD0985C8.glb",
+      "transform": {
+        "pos": [
+          22.66,
+          -0.009,
+          -1.95
+        ],
+        "rot_y": 94,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.25761,
+          0.86249,
+          0.5717
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Gas Can"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "relay_apc",
+      "instance_id": "fort_hood_relay_apc",
+      "asset_tag": "prop.north_apc",
+      "archive_key": "prop/north_apc",
+      "ls_tag": "LS-CE961420AF",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-CE961420AF.glb",
+      "transform": {
+        "pos": [
+          32.2,
+          -0.012,
+          -3.4
+        ],
+        "rot_y": 113,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          3.22923,
+          3.67121,
+          7.96364
+        ],
+        "color": "#625d48",
+        "bottom_at_local_y0": true,
+        "label": "Armoured transport"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "relay_barrier",
+      "instance_id": "fort_hood_relay_barrier",
+      "asset_tag": "prop.north_barrier",
+      "archive_key": "prop/north_barrier",
+      "ls_tag": "LS-C6550D30F0",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-C6550D30F0.glb",
+      "transform": {
+        "pos": [
+          21.1,
+          -0.006,
+          -3.15
+        ],
+        "rot_y": 23,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.08518,
+          1.35788,
+          0.26943
+        ],
+        "color": "#625d48",
+        "bottom_at_local_y0": true,
+        "label": "Service barrier"
+      },
+      "collision": "static_box"
     }
   ]
 }

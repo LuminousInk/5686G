@@ -229,9 +229,9 @@
       "instance_id": "stockyards_counter_06",
       "asset_tag": "prop.counter",
       "archive_key": "prop/counter",
-      "ls_tag": "LS-66992DD285",
+      "ls_tag": "LS-DD6CA7808D",
       "tier": "A-HOLD",
-      "mesh_path": "res://assets/archive/LS-66992DD285.glb",
+      "mesh_path": "res://assets/archive/LS-DD6CA7808D.glb",
       "transform": {
         "pos": [
           -19,
@@ -248,9 +248,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          1.4,
-          0.76,
-          0.7
+          2.06637,
+          0.88143,
+          1.05695
         ],
         "color": "#834833",
         "bottom_at_local_y0": true,
@@ -645,9 +645,9 @@
       "instance_id": "stockyards_counter_18",
       "asset_tag": "prop.counter",
       "archive_key": "prop/counter",
-      "ls_tag": "LS-66992DD285",
+      "ls_tag": "LS-DD6CA7808D",
       "tier": "A-HOLD",
-      "mesh_path": "res://assets/archive/LS-66992DD285.glb",
+      "mesh_path": "res://assets/archive/LS-DD6CA7808D.glb",
       "transform": {
         "pos": [
           -19,
@@ -664,9 +664,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          1.4,
-          0.76,
-          0.7
+          2.06637,
+          0.88143,
+          1.05695
         ],
         "color": "#834833",
         "bottom_at_local_y0": true,
@@ -1083,6 +1083,1060 @@
         "color": "#638680",
         "bottom_at_local_y0": true,
         "label": "Water Gardens"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "brass_truck",
+      "instance_id": "stockyards_brass_truck",
+      "asset_tag": "prop.north_truck",
+      "archive_key": "prop/north_truck",
+      "ls_tag": "LS-0FFCFEB3E0",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-0FFCFEB3E0.glb",
+      "transform": {
+        "pos": [
+          20.1,
+          0,
+          -0.2
+        ],
+        "rot_y": 165,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          5.78674,
+          1.97355,
+          2.60665
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Brass truck"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "brass_cart",
+      "instance_id": "stockyards_brass_cart",
+      "asset_tag": "prop.waco_tool_cart",
+      "archive_key": "prop/waco_tool_cart",
+      "ls_tag": "LS-2B9F6637B1",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-2B9F6637B1.glb",
+      "transform": {
+        "pos": [
+          15.4,
+          0,
+          -1.15
+        ],
+        "rot_y": -67,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.27343,
+          0.96464,
+          0.75363
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Brass cart"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "brass_fuel",
+      "instance_id": "stockyards_brass_fuel",
+      "asset_tag": "prop.north_gas_can",
+      "archive_key": "prop/north_gas_can",
+      "ls_tag": "LS-24BD0985C8",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-24BD0985C8.glb",
+      "transform": {
+        "pos": [
+          16.14,
+          0,
+          -0.28
+        ],
+        "rot_y": -42,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.25761,
+          0.86249,
+          0.5717
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Brass fuel"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "brass_return",
+      "instance_id": "stockyards_brass_return",
+      "asset_tag": "prop.north_block",
+      "archive_key": "prop/north_block",
+      "ls_tag": "LS-26C5A7AA69",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-26C5A7AA69.glb",
+      "transform": {
+        "pos": [
+          16.48,
+          0,
+          -1.82
+        ],
+        "rot_y": -21,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.72698,
+          1.08041,
+          0.98328
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Brass return"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "brass_crate",
+      "instance_id": "stockyards_brass_crate",
+      "asset_tag": "prop.waco_wooden_crate",
+      "archive_key": "prop/waco_wooden_crate",
+      "ls_tag": "LS-9C39454851",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "transform": {
+        "pos": [
+          15.27,
+          0,
+          -2.75
+        ],
+        "rot_y": -9,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.60298,
+          0.60342,
+          0.60232
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Brass crate"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "brass_receiver",
+      "instance_id": "stockyards_brass_receiver",
+      "asset_tag": "salvage.circuitry",
+      "archive_key": "prop/waco_circuit_board_salvage_circuitry",
+      "ls_tag": "LS-CBDF58DC61",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-CBDF58DC61.glb",
+      "transform": {
+        "pos": [
+          15.27,
+          0.60342,
+          -2.75
+        ],
+        "rot_y": -15,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.40351,
+          0.0783,
+          0.39738
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Brass receiver"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "brass_bench",
+      "instance_id": "stockyards_brass_bench",
+      "asset_tag": "prop.waco_metal_office_desk",
+      "archive_key": "prop/waco_metal_office_desk",
+      "ls_tag": "LS-C7DF539CF2",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-C7DF539CF2.glb",
+      "transform": {
+        "pos": [
+          21.2,
+          0,
+          -5.8
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2.0,
+          0.7875,
+          0.94721
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Brass bench"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "brass_meter",
+      "instance_id": "stockyards_brass_meter",
+      "asset_tag": "prop.waco_retro_multimeter",
+      "archive_key": "prop/waco_retro_multimeter",
+      "ls_tag": "LS-4ABD27AAB2",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-4ABD27AAB2.glb",
+      "transform": {
+        "pos": [
+          21.08,
+          0.7875,
+          -5.75
+        ],
+        "rot_y": -3,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.21597,
+          0.27864,
+          0.20264
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Brass meter"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "brass_kit",
+      "instance_id": "stockyards_brass_kit",
+      "asset_tag": "prop.waco_metal_toolbox",
+      "archive_key": "prop/waco_metal_toolbox",
+      "ls_tag": "LS-6903686B3A",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-6903686B3A.glb",
+      "transform": {
+        "pos": [
+          21.81,
+          0.7875,
+          -5.79
+        ],
+        "rot_y": 12,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.40001,
+          0.34711,
+          0.29233
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Brass kit"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "brass_power",
+      "instance_id": "stockyards_brass_power",
+      "asset_tag": "prop.waco_portable_generator",
+      "archive_key": "prop/waco_portable_generator",
+      "ls_tag": "LS-253B3DF48E",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-253B3DF48E.glb",
+      "transform": {
+        "pos": [
+          23.11,
+          0,
+          -5.69
+        ],
+        "rot_y": 14,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.81834,
+          0.57692,
+          0.564
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Brass power"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "brass_donor",
+      "instance_id": "stockyards_brass_donor",
+      "asset_tag": "prop.north_coupe",
+      "archive_key": "prop/north_coupe",
+      "ls_tag": "LS-F4F14B58E9",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-F4F14B58E9.glb",
+      "transform": {
+        "pos": [
+          18.21,
+          0,
+          11.23
+        ],
+        "rot_y": 12,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          6.71257,
+          1.45634,
+          2.79307
+        ],
+        "color": "#665347",
+        "bottom_at_local_y0": true,
+        "label": "Donor"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "brass_casings",
+      "instance_id": "stockyards_brass_casings",
+      "asset_tag": "prop.north_tires",
+      "archive_key": "prop/north_tires",
+      "ls_tag": "LS-22374D5070",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-22374D5070.glb",
+      "transform": {
+        "pos": [
+          22.98,
+          0,
+          15.62
+        ],
+        "rot_y": -27,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.75108,
+          1.01317,
+          2.59788
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Casings"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "brass_tire_iron",
+      "instance_id": "stockyards_brass_tire_iron",
+      "asset_tag": "salvage.rubber",
+      "archive_key": "prop/waco_old_tyre_salvage_rubber",
+      "ls_tag": "LS-05E05DF8C6",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-05E05DF8C6.glb",
+      "transform": {
+        "pos": [
+          21.23,
+          0,
+          15.64
+        ],
+        "rot_y": 22,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.6,
+          0.6,
+          0.165
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Tire Iron"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "brass_lift",
+      "instance_id": "stockyards_brass_lift",
+      "asset_tag": "prop.north_forklift",
+      "archive_key": "prop/north_forklift",
+      "ls_tag": "LS-56B826BA9A",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-56B826BA9A.glb",
+      "transform": {
+        "pos": [
+          17.95,
+          0,
+          16.55
+        ],
+        "rot_y": 26,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.5394,
+          2.25382,
+          3.92776
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Lift"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "brass_parts_bin",
+      "instance_id": "stockyards_brass_parts_bin",
+      "asset_tag": "prop.north_iron_bin",
+      "archive_key": "prop/north_iron_bin",
+      "ls_tag": "LS-1BF2210495",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-1BF2210495.glb",
+      "transform": {
+        "pos": [
+          24.71,
+          0,
+          10.62
+        ],
+        "rot_y": -92,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          3.0744,
+          1.95219,
+          1.89269
+        ],
+        "color": "#665347",
+        "bottom_at_local_y0": true,
+        "label": "Parts Bin"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "brass_sign",
+      "instance_id": "stockyards_brass_sign",
+      "asset_tag": "prop.north_parts_sign",
+      "archive_key": "prop/north_parts_sign",
+      "ls_tag": "LS-A584B3D1EB",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-A584B3D1EB.glb",
+      "transform": {
+        "pos": [
+          25.653,
+          3.53,
+          6.0
+        ],
+        "rot_y": -90,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          4.08223,
+          2.13043,
+          0.694
+        ],
+        "color": "#665347",
+        "bottom_at_local_y0": true,
+        "label": "Sign"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "syndicate_sterilizer",
+      "instance_id": "stockyards_syndicate_sterilizer",
+      "asset_tag": "prop.north_burner",
+      "archive_key": "prop/north_burner",
+      "ls_tag": "LS-3A4CD37616",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-3A4CD37616.glb",
+      "transform": {
+        "pos": [
+          -18.965,
+          0.88143,
+          6.575
+        ],
+        "rot_y": 82,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.40287,
+          0.23143,
+          0.41495
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Sterilizer"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "syndicate_dressings",
+      "instance_id": "stockyards_syndicate_dressings",
+      "asset_tag": "prop.waco_medical_box",
+      "archive_key": "prop/waco_medical_box",
+      "ls_tag": "LS-4CB9CF6F6D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-4CB9CF6F6D.glb",
+      "transform": {
+        "pos": [
+          -18.823,
+          0.88143,
+          5.462
+        ],
+        "rot_y": 97,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.52548,
+          0.09751,
+          0.35017
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Dressings"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "syndicate_cleanser",
+      "instance_id": "stockyards_syndicate_cleanser",
+      "asset_tag": "prop.north_powder",
+      "archive_key": "prop/north_powder",
+      "ls_tag": "LS-425B2082AE",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-425B2082AE.glb",
+      "transform": {
+        "pos": [
+          -19.201,
+          0.88143,
+          5.382
+        ],
+        "rot_y": 84,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.40541,
+          0.54317,
+          0.1031
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Cleanser"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "syndicate_empties",
+      "instance_id": "stockyards_syndicate_empties",
+      "asset_tag": "prop.north_milk",
+      "archive_key": "prop/north_milk",
+      "ls_tag": "LS-2F1C712F35",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2F1C712F35.glb",
+      "transform": {
+        "pos": [
+          -19.18,
+          0.88143,
+          5.753
+        ],
+        "rot_y": 122,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.19998,
+          0.53027,
+          0.19998
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Empties"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "syndicate_contracts",
+      "instance_id": "stockyards_syndicate_contracts",
+      "asset_tag": "prop.stockyards_writer",
+      "archive_key": "prop/stockyards_writer",
+      "ls_tag": "LS-A162B74DE7",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-A162B74DE7.glb",
+      "transform": {
+        "pos": [
+          -18.985,
+          0.88143,
+          -29.407
+        ],
+        "rot_y": 90,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.51647,
+          0.21358,
+          0.45305
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Contracts"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "syndicate_auction_files",
+      "instance_id": "stockyards_syndicate_auction_files",
+      "asset_tag": "prop.waco_archive_box",
+      "archive_key": "prop/waco_archive_box",
+      "ls_tag": "LS-83CC4E056E",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-83CC4E056E.glb",
+      "transform": {
+        "pos": [
+          -19.092,
+          0.88143,
+          -30.61
+        ],
+        "rot_y": 102,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.41618,
+          0.35954,
+          0.49489
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Auction files"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "syndicate_receipts",
+      "instance_id": "stockyards_syndicate_receipts",
+      "asset_tag": "prop.waco_pay_slips",
+      "archive_key": "prop/waco_pay_slips",
+      "ls_tag": "LS-CFB45F6E79",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-CFB45F6E79.glb",
+      "transform": {
+        "pos": [
+          -18.92,
+          0.88143,
+          -30.01
+        ],
+        "rot_y": 81,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.43498,
+          0.00384,
+          0.29662
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Receipts"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "clinic_recovery",
+      "instance_id": "stockyards_clinic_recovery",
+      "asset_tag": "prop.mireles_hospital_bed",
+      "archive_key": "prop/mireles_hospital_bed",
+      "ls_tag": "LS-357C0314D9",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-357C0314D9.glb",
+      "transform": {
+        "pos": [
+          -25.27,
+          -0.006,
+          11.77
+        ],
+        "rot_y": -90,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.15573,
+          1.44149,
+          2.39932
+        ],
+        "color": "#6b7865",
+        "bottom_at_local_y0": true,
+        "label": "Recovery bed"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "clinic_dose",
+      "instance_id": "stockyards_clinic_dose",
+      "asset_tag": "prop.mireles_measurement_table",
+      "archive_key": "prop/mireles_measurement_table",
+      "ls_tag": "LS-DBCEF36BEF",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-DBCEF36BEF.glb",
+      "transform": {
+        "pos": [
+          -26.16,
+          -0.0068,
+          9.89
+        ],
+        "rot_y": -85,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.99222,
+          1.49676,
+          0.69438
+        ],
+        "color": "#6b7865",
+        "bottom_at_local_y0": true,
+        "label": "Dose station"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "clinic_stool",
+      "instance_id": "stockyards_clinic_stool",
+      "asset_tag": "prop.mireles_orderly_stool",
+      "archive_key": "prop/mireles_orderly_stool",
+      "ls_tag": "LS-13EDB493AA",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-13EDB493AA.glb",
+      "transform": {
+        "pos": [
+          -25.21,
+          -0.001,
+          10.73
+        ],
+        "rot_y": -12,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.49715,
+          0.78188,
+          0.48377
+        ],
+        "color": "#6b7865",
+        "bottom_at_local_y0": true,
+        "label": "Orderly stool"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "clinic_wash",
+      "instance_id": "stockyards_clinic_wash",
+      "asset_tag": "prop.mireles_supply_trolley",
+      "archive_key": "prop/mireles_supply_trolley",
+      "ls_tag": "LS-93378D5817",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-93378D5817.glb",
+      "transform": {
+        "pos": [
+          -24.35,
+          -0.003,
+          10.02
+        ],
+        "rot_y": 13,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.01918,
+          0.83978,
+          0.7446
+        ],
+        "color": "#6b7865",
+        "bottom_at_local_y0": true,
+        "label": "Wash trolley"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "clinic_basin",
+      "instance_id": "stockyards_clinic_basin",
+      "asset_tag": "prop.mireles_basin",
+      "archive_key": "prop/mireles_basin",
+      "ls_tag": "LS-22FDB335D1",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-22FDB335D1.glb",
+      "transform": {
+        "pos": [
+          -24.588,
+          0.83678,
+          10.21
+        ],
+        "rot_y": 13,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.29539,
+          0.1464,
+          0.29539
+        ],
+        "color": "#6b7865",
+        "bottom_at_local_y0": true,
+        "label": "Wash basin"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "clinic_locker",
+      "instance_id": "stockyards_clinic_locker",
+      "asset_tag": "prop.waco_clerk_return",
+      "archive_key": "prop/waco_clerk_return",
+      "ls_tag": "LS-C46CC1B681",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-C46CC1B681.glb",
+      "transform": {
+        "pos": [
+          -26.06,
+          0,
+          12.76
+        ],
+        "rot_y": -90,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.62088,
+          0.86655,
+          0.89991
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Counter file"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "clinic_light",
+      "instance_id": "stockyards_clinic_light",
+      "asset_tag": "prop.mireles_reading_light",
+      "archive_key": "prop/mireles_reading_light",
+      "ls_tag": "LS-6632D1C7EE",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-6632D1C7EE.glb",
+      "transform": {
+        "pos": [
+          -26.293,
+          0.86655,
+          12.78
+        ],
+        "rot_y": -16,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.21561,
+          0.40998,
+          0.25539
+        ],
+        "color": "#6b7865",
+        "bottom_at_local_y0": true,
+        "label": "Bedside light"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "clinic_water",
+      "instance_id": "stockyards_clinic_water",
+      "asset_tag": "prop.mireles_glass",
+      "archive_key": "prop/mireles_glass",
+      "ls_tag": "LS-474F91C216",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-474F91C216.glb",
+      "transform": {
+        "pos": [
+          -25.986,
+          0.86655,
+          12.68
+        ],
+        "rot_y": -30,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.18041,
+          0.28449,
+          0.18323
+        ],
+        "color": "#6b7865",
+        "bottom_at_local_y0": true,
+        "label": "Drinking glass"
       },
       "collision": "static_box"
     }

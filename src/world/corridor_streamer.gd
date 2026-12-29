@@ -21,6 +21,7 @@ var building: Dictionary[String, Array] = {}
 var scenes: Dictionary[String, Dictionary] = {}
 var wanted: Dictionary[String, bool] = {}
 var rooms: Dictionary[String, String] = {}
+var forecourts: Dictionary[String, String] = {}
 var profile: Relief
 var atlas_offset: Vector3
 var resolver: Resolver
@@ -45,6 +46,10 @@ func setup(owner_world: Node3D) -> void:
 	for entry: Dictionary in owner_world.plan.sectors:
 		catalog[entry.id] = entry
 		centers[entry.id] = Vector2(entry.xz[0],entry.xz[1])
+	for id in ["wattz","capitol"]:
+		var site := "res://archive/forecourts/%s.tscn" % id
+		if ResourceLoader.exists(site,"PackedScene"):
+			forecourts[id] = site
 	for tag: String in preload("res://world/garden.gd").ROOMS:
 		var path := "res://interiors/"+tag+".tscn"
 		if ResourceLoader.exists(path,"PackedScene"):
@@ -79,6 +84,8 @@ func read_zone(id: String, output: Dictionary, prepare: Callable) -> void:
 	decoded.origin = location(id,[0,0,0],lattice)
 	decoded.spawn_offset = location(id,decoded.vehicle_spawn,lattice)-decoded.origin
 	var paths: Dictionary[String, bool] = {}
+	if forecourts.has(id):
+		paths[forecourts[id]] = true
 	for entry: Dictionary in decoded.objects:
 		entry.position_in_sector = location(id,entry.transform.pos,lattice)-decoded.origin
 		var path := resolver.lookup(entry)
@@ -181,6 +188,8 @@ func start_sector(id: String, data: Dictionary) -> void:
 	loaded[id] = root
 	building[id] = data.objects
 	sector = id
+	if forecourts.has(id) and scenes[id].has(forecourts[id]):
+		root.add_child(scenes[id][forecourts[id]].instantiate())
 	sector_started.emit(id,data.objects)
 
 func place(id: String, entry: Dictionary) -> void:

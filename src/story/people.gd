@@ -14,6 +14,9 @@ var sweep := 0
 # Whether the defenders on the wall may fire. Checks that count turret shots turn it off.
 var armed := true
 var hits := 0
+# Review-only normal gameplay option while the new raid rules are tested.
+var defenders
+var authored_manifest
 
 
 func _init(session) -> void:
@@ -41,7 +44,22 @@ func _init(session) -> void:
 func _ready() -> void:
 	game.story.fired.connect(func(_event): refresh())
 	Squad.said.connect(shout)
+	if OS.get_environment("LONESTAR_DEFENDER_LIFECYCLE")=="1":
+		defenders=preload("res://story/defender_roster.gd").new()
+		defenders.setup(game)
+	var owner_manifest := OS.get_environment("LONESTAR_AUTHORED_PERSON_MANIFEST")
+	if OS.has_feature("owner_preview") or not owner_manifest.is_empty():
+		var loader = preload("res://story/person_authored_manifest.gd").new()
+		var loaded: bool = loader.load_bundled_preview() if OS.has_feature("owner_preview") else loader.load_owner_file(owner_manifest)
+		if loaded:
+			authored_manifest = loader
 	refresh.call_deferred()
+
+
+func _exit_tree() -> void:
+	if defenders:
+		defenders.close()
+		defenders=null
 
 
 func find(id: String) -> Node3D:
@@ -70,6 +88,8 @@ func refresh() -> void:
 		if here.has(row.id):
 			if here[row.id].busy:
 				continue
+			if defenders:
+				defenders.restore(here[row.id])
 			here[row.id].queue_free()
 			here.erase(row.id)
 			continue
@@ -80,6 +100,8 @@ func refresh() -> void:
 			body.position.y = game.corridor.relief.deck(body.position.x-game.corridor.position.x,body.position.z-game.corridor.position.z)+1
 		here[row.id] = body
 		body.ground.call_deferred()
+		if authored_manifest:
+			authored_manifest.mount.call_deferred(body)
 
 
 func person_name(id: String) -> String:
@@ -142,3 +164,5 @@ func _physics_process(delta: float) -> void:
 		for body in here.values():
 			if absf(body.global_position.x)<60 and absf(body.global_position.z)<70:
 				body.alarm(raid)
+	if defenders:
+		defenders.update(raid,armed,here.values())

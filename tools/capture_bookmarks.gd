@@ -228,6 +228,11 @@ func corridor_views(zone: Node, camera: Camera3D) -> bool:
 		var gate := Vector3(0,0,25)
 		game.player.position = gate+Vector3(0,.01,4)
 		await physics_frame
+		# Match garden_checks.gate when the plot markers occupy the old site.
+		if game.yard.site("boxcar_gate",gate)!="":
+			gate.z = 24.
+			game.player.position = gate+Vector3(0,.01,4)
+			await physics_frame
 		if not game.yard.place("boxcar_gate",gate):
 			push_error("Gate placement")
 			return false
@@ -252,12 +257,9 @@ func corridor_views(zone: Node, camera: Camera3D) -> bool:
 		world.refresh(camera.position)
 		world.director.update(camera.position,5)
 		RenderingServer.render_loop_enabled = false
-		for tick in 10000:
-			if not world.cities.busy() and world.sectors.jobs.is_empty() and world.sectors.building.is_empty():
-				break
-			world.cities._process(.016)
-			world.sectors._process(.016)
-			OS.delay_msec(1)
+		# The publisher budget cannot refill inside one manual frame.
+		var loader = load(get_script().resource_path.get_base_dir().path_join("capture_load.gd"))
+		var settled: bool = loader.settle(world)
 		# Publish the refinery's queued batches without rendering hundreds of hidden frames.
 		var plant_node := zone.find_child("RefinerySkyline",true,false)
 		for tick in 6000:
@@ -266,7 +268,7 @@ func corridor_views(zone: Node, camera: Camera3D) -> bool:
 			plant_node.call("_process",.016)
 			OS.delay_msec(1)
 		RenderingServer.render_loop_enabled = true
-		if (plant_node and plant_node.is_processing()) or world.sectors.failed or world.cities.busy() or not world.sectors.building.is_empty() or not world.sectors.jobs.is_empty():
+		if not settled or (plant_node and plant_node.is_processing()) or world.sectors.failed or world.cities.busy() or world.sectors.busy():
 			push_error("Unsettled sector "+id)
 			return false
 		print("Settling ",id)

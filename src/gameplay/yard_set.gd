@@ -43,6 +43,10 @@ func setup(session) -> void:
 	add_child(fill)
 	if freight():
 		country()
+	# Civil grade is independent of optional archive freight dressing.
+	if not preload("res://world/yard_earthwork.gd").build(game,zone.get_node("Bluffs")):
+		# Fail closed: original baked visual and exact original concave collider remain together.
+		zone.get_node("Bluffs/Mesh").show()
 
 
 # The yard's bounce lives in its baked maps, so moving things need their own in shade.
@@ -125,8 +129,6 @@ func country() -> void:
 	dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	dome.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	add_child(dome)
-	add_child(YardLand.bluffs(zone.get_node("Bluffs/Mesh").mesh))
-	zone.get_node("Bluffs/Mesh").hide()
 	zone.get_node("Yucca/Mesh").hide()
 	for patch in YardLand.brush(zone.get_node("Sidings/Mesh").mesh,game.cover_stacks+YardMoves.keep_clear(game.plots.plan)):
 		add_child(patch)

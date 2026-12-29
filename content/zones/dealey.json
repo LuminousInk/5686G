@@ -986,6 +986,550 @@
       },
       "collision": "static_box",
       "sign": true
+    },
+    {
+      "id": "payroll_desk",
+      "instance_id": "dealey_payroll_desk",
+      "asset_tag": "prop.north_desk",
+      "archive_key": "prop/north_desk",
+      "ls_tag": "LS-DD6CA7808D",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-DD6CA7808D.glb",
+      "transform": {
+        "pos": [
+          69,
+          5.04299,
+          -75.65
+        ],
+        "rot_y": 180,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2.06637,
+          0.88143,
+          1.05695
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Payroll desk"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "payroll_filing",
+      "instance_id": "dealey_payroll_filing",
+      "asset_tag": "prop.north_filing",
+      "archive_key": "prop/north_filing",
+      "ls_tag": "LS-325DA9C28D",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-325DA9C28D.glb",
+      "transform": {
+        "pos": [
+          67.06,
+          4.97596,
+          -75.51
+        ],
+        "rot_y": 180,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.61263,
+          1.64508,
+          1.19277
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Ransacked filing cabinet"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "payroll_paper_box",
+      "instance_id": "dealey_payroll_paper_box",
+      "asset_tag": "prop.north_paper_box",
+      "archive_key": "prop/north_paper_box",
+      "ls_tag": "LS-9A32BBCAED",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-9A32BBCAED.glb",
+      "transform": {
+        "pos": [
+          66.34,
+          4.96482,
+          -75.0
+        ],
+        "rot_y": 22,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.6187,
+          0.3979,
+          0.67933
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Box of pay slips"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "payroll_typewriter",
+      "instance_id": "dealey_payroll_typewriter",
+      "asset_tag": "payroll.metal_scrap",
+      "archive_key": "prop/north_typewriter",
+      "ls_tag": "LS-A162B74DE7",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-A162B74DE7.glb",
+      "transform": {
+        "pos": [
+          68.5,
+          5.90906,
+          -75.55
+        ],
+        "rot_y": 180,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.51647,
+          0.21358,
+          0.45305
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Payroll typewriter"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "payroll_papers",
+      "instance_id": "dealey_payroll_papers",
+      "asset_tag": "prop.north_papers",
+      "archive_key": "prop/north_papers",
+      "ls_tag": "LS-3D3567FE91",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-3D3567FE91.glb",
+      "transform": {
+        "pos": [
+          69.04,
+          5.93269,
+          -75.423
+        ],
+        "rot_y": -9,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.43498,
+          0.00384,
+          0.29662
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Unclaimed payroll"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "payroll_phone",
+      "instance_id": "dealey_payroll_phone",
+      "asset_tag": "payroll.circuitry",
+      "archive_key": "prop/north_phone",
+      "ls_tag": "LS-6D8B5C1683",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-6D8B5C1683.glb",
+      "transform": {
+        "pos": [
+          69.63,
+          5.94635,
+          -75.69
+        ],
+        "rot_y": -4,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.50354,
+          0.31155,
+          0.58844
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Payroll switchboard phone"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "payroll_coffee",
+      "instance_id": "dealey_payroll_coffee",
+      "asset_tag": "prop.north_coffee",
+      "archive_key": "prop/north_coffee",
+      "ls_tag": "LS-CEA9F83F42",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-CEA9F83F42.glb",
+      "transform": {
+        "pos": [
+          69.13,
+          5.9232,
+          -75.85
+        ],
+        "rot_y": 54,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.14079,
+          0.16426,
+          0.20679
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Clerk’s coffee"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "payroll_archive_box",
+      "instance_id": "dealey_payroll_archive_box",
+      "asset_tag": "prop.waco_archive_box",
+      "archive_key": "prop/waco_archive_box",
+      "ls_tag": "LS-83CC4E056E",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-83CC4E056E.glb",
+      "transform": {
+        "pos": [
+          65.5,
+          6.56062,
+          -75.615
+        ],
+        "rot_y": -8,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.41618,
+          0.35954,
+          0.49489
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Overdue envelopes"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "payroll_archive_empty",
+      "instance_id": "dealey_payroll_archive_empty",
+      "asset_tag": "prop.waco_archive_empty",
+      "archive_key": "prop/waco_archive_empty",
+      "ls_tag": "LS-C5DB372938",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-C5DB372938.glb",
+      "transform": {
+        "pos": [
+          64.81,
+          4.88885,
+          -75.61
+        ],
+        "rot_y": 179,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.64247,
+          1.64508,
+          0.97861
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Stripped file drawers"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "payroll_archive_files",
+      "instance_id": "dealey_payroll_archive_files",
+      "asset_tag": "prop.waco_archive_files",
+      "archive_key": "prop/waco_archive_files",
+      "ls_tag": "LS-B6DC142DD6",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B6DC142DD6.glb",
+      "transform": {
+        "pos": [
+          65.5,
+          4.91599,
+          -75.6
+        ],
+        "rot_y": 180,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.61288,
+          1.64508,
+          1.0099
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Unclaimed checks"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "payroll_claims_couch",
+      "instance_id": "dealey_payroll_claims_couch",
+      "asset_tag": "prop.waco_claims_couch",
+      "archive_key": "prop/waco_claims_couch",
+      "ls_tag": "LS-60012938F2",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-60012938F2.glb",
+      "transform": {
+        "pos": [
+          62.38,
+          4.82801,
+          -74.02
+        ],
+        "rot_y": -136,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2.10226,
+          1.08605,
+          1.11637
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Claims waiting bench"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "payroll_clerk_chair",
+      "instance_id": "dealey_payroll_clerk_chair",
+      "asset_tag": "prop.waco_clerk_chair",
+      "archive_key": "prop/waco_clerk_chair",
+      "ls_tag": "LS-76FEE05340",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-76FEE05340.glb",
+      "transform": {
+        "pos": [
+          70.41,
+          5.12473,
+          -74.65
+        ],
+        "rot_y": 55,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.53988,
+          1.07102,
+          0.61918
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Clerk chair"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "payroll_clerk_lamp",
+      "instance_id": "dealey_payroll_clerk_lamp",
+      "asset_tag": "prop.waco_clerk_lamp",
+      "archive_key": "prop/waco_clerk_lamp",
+      "ls_tag": "LS-9E58874B35",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-9E58874B35.glb",
+      "transform": {
+        "pos": [
+          70.43,
+          5.9562,
+          -75.845
+        ],
+        "rot_y": 122,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.4385,
+          0.30768,
+          0.27267
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Ledger lamp"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "payroll_clerk_mat",
+      "instance_id": "dealey_payroll_clerk_mat",
+      "asset_tag": "prop.waco_clerk_mat",
+      "archive_key": "prop/waco_clerk_mat",
+      "ls_tag": "LS-2209C17037",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2209C17037.glb",
+      "transform": {
+        "pos": [
+          68.93,
+          5.08508,
+          -74.16
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.76534,
+          0.01723,
+          1.77302
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Payroll mat"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "payroll_clerk_return",
+      "instance_id": "dealey_payroll_clerk_return",
+      "asset_tag": "prop.waco_clerk_return",
+      "archive_key": "prop/waco_clerk_return",
+      "ls_tag": "LS-C46CC1B681",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-C46CC1B681.glb",
+      "transform": {
+        "pos": [
+          70.42,
+          5.09213,
+          -75.75
+        ],
+        "rot_y": 180,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.62088,
+          0.86655,
+          0.89991
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Counter file"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "payroll_pay_slips",
+      "instance_id": "dealey_payroll_pay_slips",
+      "asset_tag": "prop.waco_pay_slips",
+      "archive_key": "prop/waco_pay_slips",
+      "ls_tag": "LS-CFB45F6E79",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-CFB45F6E79.glb",
+      "transform": {
+        "pos": [
+          66.52,
+          4.99181,
+          -74.32
+        ],
+        "rot_y": -29,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.43498,
+          0.00384,
+          0.29662
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Dropped pay slips"
+      },
+      "collision": "none"
     }
   ]
 }

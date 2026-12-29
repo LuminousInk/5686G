@@ -759,6 +759,338 @@
     "landmark/red_rocket": {
       "kind": "prop",
       "mesh_path": "res://archive/landmark/red_rocket.glb"
+    },
+    "prop/waco_derelict_railcar": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_derelict_railcar.glb"
+    },
+    "prop/waco_wooden_crate": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_wooden_crate.glb"
+    },
+    "prop/waco_wooden_crate_salvage_wood_scrap": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_wooden_crate_salvage_wood_scrap.glb"
+    },
+    "prop/waco_hand_truck": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_hand_truck.glb"
+    },
+    "prop/waco_cashregister_01": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_cashregister_01.glb"
+    },
+    "prop/waco_long_life_food": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_long_life_food.glb"
+    },
+    "prop/waco_retro_multimeter": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_retro_multimeter.glb"
+    },
+    "prop/waco_vintage_radio_transceiver": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_vintage_radio_transceiver.glb"
+    },
+    "prop/waco_plastic_bottle_gallon": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_plastic_bottle_gallon.glb"
+    },
+    "prop/waco_tevy_wrecked_pickup_v1": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_tevy_wrecked_pickup_v1.glb"
+    },
+    "prop/waco_tool_cart": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_tool_cart.glb"
+    },
+    "prop/waco_metal_toolbox_salvage_metal_scrap": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_metal_toolbox_salvage_metal_scrap.glb"
+    },
+    "prop/waco_metal_jerrycan": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_metal_jerrycan.glb"
+    },
+    "prop/waco_metal_office_desk": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_metal_office_desk.glb"
+    },
+    "prop/waco_circuit_board_salvage_circuitry": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_circuit_board_salvage_circuitry.glb"
+    },
+    "prop/waco_portable_generator": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_portable_generator.glb"
+    },
+    "prop/waco_medical_box": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_medical_box.glb"
+    },
+    "prop/waco_plastic_bottle_gallon_salvage_water": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_plastic_bottle_gallon_salvage_water.glb"
+    },
+    "prop/waco_long_life_food_salvage_food": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_long_life_food_salvage_food.glb"
+    },
+    "prop/waco_old_tyre_salvage_rubber": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_old_tyre_salvage_rubber.glb"
+    },
+    "prop/north_truck": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_truck.glb"
+    },
+    "prop/north_forklift": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_forklift.glb"
+    },
+    "prop/north_cargo": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_cargo.glb"
+    },
+    "prop/north_rack": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_rack.glb"
+    },
+    "prop/north_basket": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_basket.glb"
+    },
+    "prop/north_bottle_case": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_bottle_case.glb"
+    },
+    "prop/north_powder": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_powder.glb"
+    },
+    "prop/north_burner": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_burner.glb"
+    },
+    "prop/north_milk": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_milk.glb"
+    },
+    "prop/north_ration_tin": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_ration_tin.glb"
+    },
+    "prop/north_dented": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_dented.glb"
+    },
+    "prop/north_gas_can": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_gas_can.glb"
+    },
+    "prop/north_station_wagon": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_station_wagon.glb"
+    },
+    "prop/north_tires": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_tires.glb"
+    },
+    "prop/north_block": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_block.glb"
+    },
+    "prop/north_cone": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_cone.glb"
+    },
+    "prop/north_desk": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_desk.glb"
+    },
+    "prop/north_filing": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_filing.glb"
+    },
+    "prop/north_paper_box": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_paper_box.glb"
+    },
+    "prop/north_typewriter": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_typewriter.glb"
+    },
+    "prop/north_papers": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_papers.glb"
+    },
+    "prop/north_phone": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_phone.glb"
+    },
+    "prop/north_coffee": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_coffee.glb"
+    },
+    "prop/north_apc": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_apc.glb"
+    },
+    "prop/north_barrier": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_barrier.glb"
+    },
+    "prop/north_cola": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_cola.glb"
+    },
+    "prop/north_cooler": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_cooler.glb"
+    },
+    "prop/north_empty": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_empty.glb"
+    },
+    "prop/waco_archive_box": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_archive_box.glb"
+    },
+    "prop/waco_archive_empty": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_archive_empty.glb"
+    },
+    "prop/waco_archive_files": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_archive_files.glb"
+    },
+    "prop/waco_claims_couch": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_claims_couch.glb"
+    },
+    "prop/waco_clerk_chair": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_clerk_chair.glb"
+    },
+    "prop/waco_clerk_lamp": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_clerk_lamp.glb"
+    },
+    "prop/waco_clerk_mat": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_clerk_mat.glb"
+    },
+    "prop/waco_clerk_return": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_clerk_return.glb"
+    },
+    "prop/waco_pay_slips": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_pay_slips.glb"
+    },
+    "prop/north_coupe": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_coupe.glb"
+    },
+    "prop/north_iron_bin": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_iron_bin.glb"
+    },
+    "prop/north_parts_sign": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_parts_sign.glb"
+    },
+    "prop/waco_metal_toolbox": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_metal_toolbox.glb"
+    },
+    "prop/waco_caution": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_caution.glb"
+    },
+    "prop/waco_skid_loader": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_skid_loader.glb"
+    },
+    "prop/waco_jersey_break": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_jersey_break.glb"
+    },
+    "prop/waco_jersey_tip": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_jersey_tip.glb"
+    },
+    "prop/waco_rebar": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_rebar.glb"
+    },
+    "prop/waco_field_table": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/waco_field_table.glb"
+    },
+    "prop/stockyards_writer": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/stockyards_writer.glb"
+    },
+    "prop/north_watch_desk": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_watch_desk.glb"
+    },
+    "prop/north_field_camera": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_field_camera.glb"
+    },
+    "prop/north_vintage_radio_transceiver_scout_circuitry": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_vintage_radio_transceiver_scout_circuitry.glb"
+    },
+    "prop/north_watch_stool": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_watch_stool.glb"
+    },
+    "prop/north_emergency_case": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_emergency_case.glb"
+    },
+    "prop/north_gear_crate": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_gear_crate.glb"
+    },
+    "prop/north_operator_bed": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_operator_bed.glb"
+    },
+    "prop/north_plastic_bottle_gallon_scout_water": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_plastic_bottle_gallon_scout_water.glb"
+    },
+    "prop/mireles_hospital_bed": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/mireles_hospital_bed.glb"
+    },
+    "prop/mireles_measurement_table": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/mireles_measurement_table.glb"
+    },
+    "prop/mireles_orderly_stool": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/mireles_orderly_stool.glb"
+    },
+    "prop/mireles_supply_trolley": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/mireles_supply_trolley.glb"
+    },
+    "prop/mireles_basin": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/mireles_basin.glb"
+    },
+    "prop/mireles_reading_light": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/mireles_reading_light.glb"
+    },
+    "prop/mireles_glass": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/mireles_glass.glb"
     }
   },
   "references": {
@@ -11006,6 +11338,853 @@
         0.8,
         0.5,
         0.06
+      ]
+    },
+    "LS-7D2326D8E1": {
+      "provider_id": "tevy:derelict-railcar-v1",
+      "tier": "C",
+      "kind": "prop",
+      "source_url": "https://tevy.dev/models/derelict-railcar",
+      "size": [
+        3.46694,
+        4.55825,
+        21.05284
+      ]
+    },
+    "LS-9C39454851": {
+      "provider_id": "tevy:wooden-crate-v1",
+      "tier": "C",
+      "kind": "prop",
+      "source_url": "https://tevy.dev/models/wooden-crate",
+      "size": [
+        0.60298,
+        0.60342,
+        0.60232
+      ]
+    },
+    "LS-9E7C3F1F0C": {
+      "provider_id": "polyhaven:hand_truck",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/hand_truck",
+      "size": [
+        0.59325,
+        1.40251,
+        0.69253
+      ]
+    },
+    "LS-24B0BBB21D": {
+      "provider_id": "polyhaven:CashRegister_01",
+      "tier": "C",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/CashRegister_01",
+      "size": [
+        0.60049,
+        0.62136,
+        0.62421
+      ]
+    },
+    "LS-E7B5245E42": {
+      "provider_id": "polyhaven:long_life_food",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/long_life_food",
+      "size": [
+        0.52376,
+        0.23757,
+        0.11356
+      ]
+    },
+    "LS-4ABD27AAB2": {
+      "provider_id": "polyhaven:retro_multimeter",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/retro_multimeter",
+      "size": [
+        0.21597,
+        0.27864,
+        0.20264
+      ]
+    },
+    "LS-3314B191CF": {
+      "provider_id": "polyhaven:vintage_radio_transceiver",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/vintage_radio_transceiver",
+      "size": [
+        0.57395,
+        0.43439,
+        0.41308
+      ]
+    },
+    "LS-C64C02443B": {
+      "provider_id": "polyhaven:plastic_bottle_gallon",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/plastic_bottle_gallon",
+      "size": [
+        0.16628,
+        0.27449,
+        0.12635
+      ]
+    },
+    "LS-B2FB7274D1": {
+      "provider_id": "tevy:wrecked-pickup-v1",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://tevy.dev/models/wrecked-pickup",
+      "size": [
+        2.24567,
+        1.83577,
+        5.65928
+      ]
+    },
+    "LS-2B9F6637B1": {
+      "provider_id": "polyhaven:tool_cart",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/tool_cart",
+      "size": [
+        1.27343,
+        0.96464,
+        0.75363
+      ]
+    },
+    "LS-6903686B3A": {
+      "provider_id": "polyhaven:metal_toolbox",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/metal_toolbox",
+      "size": [
+        0.40001,
+        0.34711,
+        0.29233
+      ]
+    },
+    "LS-12A826B8F7": {
+      "provider_id": "polyhaven:metal_jerrycan",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/metal_jerrycan",
+      "size": [
+        0.35033,
+        0.45516,
+        0.17174
+      ]
+    },
+    "LS-C7DF539CF2": {
+      "provider_id": "polyhaven:metal_office_desk",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/metal_office_desk",
+      "size": [
+        2.0,
+        0.7875,
+        0.94721
+      ]
+    },
+    "LS-CBDF58DC61": {
+      "provider_id": "polyhaven:circuit_board",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/circuit_board",
+      "size": [
+        0.40351,
+        0.0783,
+        0.39738
+      ]
+    },
+    "LS-253B3DF48E": {
+      "provider_id": "polyhaven:portable_generator",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/portable_generator",
+      "size": [
+        0.81834,
+        0.57692,
+        0.564
+      ]
+    },
+    "LS-4CB9CF6F6D": {
+      "provider_id": "polyhaven:medical_box",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/medical_box",
+      "size": [
+        0.52548,
+        0.09751,
+        0.35017
+      ]
+    },
+    "LS-05E05DF8C6": {
+      "provider_id": "polyhaven:old_tyre",
+      "tier": "B",
+      "kind": "prop",
+      "source_url": "https://polyhaven.com/a/old_tyre",
+      "size": [
+        0.6,
+        0.6,
+        0.165
+      ]
+    },
+    "LS-0FFCFEB3E0": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:9492830542",
+      "source_url": "https://create.roblox.com/store/asset/9492830542",
+      "kind": "prop",
+      "size": [
+        5.78674,
+        1.97355,
+        2.60665
+      ]
+    },
+    "LS-56B826BA9A": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:8612743191",
+      "source_url": "https://create.roblox.com/store/asset/8612743191",
+      "kind": "prop",
+      "size": [
+        1.5394,
+        2.25382,
+        3.92776
+      ]
+    },
+    "LS-14628A181A": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:13206239330",
+      "source_url": "https://create.roblox.com/store/asset/13206239330",
+      "kind": "prop",
+      "size": [
+        2.47476,
+        2.36716,
+        6.06921
+      ]
+    },
+    "LS-D82CF66C18": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:10011663148",
+      "source_url": "https://create.roblox.com/store/asset/10011663148",
+      "kind": "prop",
+      "size": [
+        0.44831,
+        1.45755,
+        0.44831
+      ]
+    },
+    "LS-5B0C9BE611": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:13337984511",
+      "source_url": "https://create.roblox.com/store/asset/13337984511",
+      "kind": "prop",
+      "size": [
+        0.7112,
+        0.28882,
+        0.45738
+      ]
+    },
+    "LS-78D55595BB": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:13337984511",
+      "source_url": "https://create.roblox.com/store/asset/13337984511",
+      "kind": "prop",
+      "size": [
+        0.64292,
+        0.36156,
+        0.41566
+      ]
+    },
+    "LS-425B2082AE": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:13337984511",
+      "source_url": "https://create.roblox.com/store/asset/13337984511",
+      "kind": "prop",
+      "size": [
+        0.40541,
+        0.54317,
+        0.1031
+      ]
+    },
+    "LS-3A4CD37616": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:13337984511",
+      "source_url": "https://create.roblox.com/store/asset/13337984511",
+      "kind": "prop",
+      "size": [
+        0.40287,
+        0.23143,
+        0.41495
+      ]
+    },
+    "LS-2F1C712F35": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:13337984511",
+      "source_url": "https://create.roblox.com/store/asset/13337984511",
+      "kind": "prop",
+      "size": [
+        0.19998,
+        0.53027,
+        0.19998
+      ]
+    },
+    "LS-AD57461765": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:13337984511",
+      "source_url": "https://create.roblox.com/store/asset/13337984511",
+      "kind": "prop",
+      "size": [
+        0.19939,
+        0.27417,
+        0.19939
+      ]
+    },
+    "LS-C2BF8D39AA": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:13337984511",
+      "source_url": "https://create.roblox.com/store/asset/13337984511",
+      "kind": "prop",
+      "size": [
+        0.19939,
+        0.27417,
+        0.19939
+      ]
+    },
+    "LS-24BD0985C8": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:13337984511",
+      "source_url": "https://create.roblox.com/store/asset/13337984511",
+      "kind": "prop",
+      "size": [
+        0.25761,
+        0.86249,
+        0.5717
+      ]
+    },
+    "LS-DC0C8D7A70": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:9492830542",
+      "source_url": "https://create.roblox.com/store/asset/9492830542",
+      "kind": "prop",
+      "size": [
+        5.8196,
+        1.36259,
+        2.50934
+      ]
+    },
+    "LS-22374D5070": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:9492830542",
+      "source_url": "https://create.roblox.com/store/asset/9492830542",
+      "kind": "prop",
+      "size": [
+        1.75108,
+        1.01317,
+        2.59788
+      ]
+    },
+    "LS-26C5A7AA69": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:9492830542",
+      "source_url": "https://create.roblox.com/store/asset/9492830542",
+      "kind": "prop",
+      "size": [
+        0.72698,
+        1.08041,
+        0.98328
+      ]
+    },
+    "LS-FA98E22007": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:9528430690",
+      "source_url": "https://create.roblox.com/store/asset/9528430690",
+      "kind": "prop",
+      "size": [
+        0.38854,
+        0.57666,
+        0.38854
+      ]
+    },
+    "LS-DD6CA7808D": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:10492677716",
+      "source_url": "https://create.roblox.com/store/asset/10492677716",
+      "kind": "prop",
+      "size": [
+        2.06637,
+        0.88143,
+        1.05695
+      ]
+    },
+    "LS-325DA9C28D": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:10492677716",
+      "source_url": "https://create.roblox.com/store/asset/10492677716",
+      "kind": "prop",
+      "size": [
+        0.61263,
+        1.64508,
+        1.19277
+      ]
+    },
+    "LS-9A32BBCAED": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:10492677716",
+      "source_url": "https://create.roblox.com/store/asset/10492677716",
+      "kind": "prop",
+      "size": [
+        0.6187,
+        0.3979,
+        0.67933
+      ]
+    },
+    "LS-A162B74DE7": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:10492677716",
+      "source_url": "https://create.roblox.com/store/asset/10492677716",
+      "kind": "prop",
+      "size": [
+        0.51647,
+        0.21358,
+        0.45305
+      ]
+    },
+    "LS-3D3567FE91": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:10492677716",
+      "source_url": "https://create.roblox.com/store/asset/10492677716",
+      "kind": "prop",
+      "size": [
+        0.43498,
+        0.00384,
+        0.29662
+      ]
+    },
+    "LS-6D8B5C1683": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:13337984511",
+      "source_url": "https://create.roblox.com/store/asset/13337984511",
+      "kind": "prop",
+      "size": [
+        0.50354,
+        0.31155,
+        0.58844
+      ]
+    },
+    "LS-CEA9F83F42": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:10492677716",
+      "source_url": "https://create.roblox.com/store/asset/10492677716",
+      "kind": "prop",
+      "size": [
+        0.14079,
+        0.16426,
+        0.20679
+      ]
+    },
+    "LS-CE961420AF": {
+      "tier": "B",
+      "provider_id": "roblox:7908741502",
+      "source_url": "https://create.roblox.com/store/asset/7908741502",
+      "kind": "prop",
+      "size": [
+        3.22923,
+        3.67121,
+        7.96364
+      ]
+    },
+    "LS-C6550D30F0": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:9528430690",
+      "source_url": "https://create.roblox.com/store/asset/9528430690",
+      "kind": "prop",
+      "size": [
+        1.08518,
+        1.35788,
+        0.26943
+      ]
+    },
+    "LS-81EF8A562C": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:84839068691217",
+      "source_url": "https://create.roblox.com/store/asset/84839068691217",
+      "kind": "prop",
+      "size": [
+        0.11562,
+        0.3851,
+        0.11576
+      ]
+    },
+    "LS-75487AC33B": {
+      "tier": "B",
+      "provider_id": "roblox:93816830834174",
+      "source_url": "https://create.roblox.com/store/asset/93816830834174",
+      "kind": "prop",
+      "size": [
+        1.03123,
+        2.16535,
+        0.64665
+      ]
+    },
+    "LS-B4B45B521A": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:84839068691217",
+      "source_url": "https://create.roblox.com/store/asset/84839068691217",
+      "kind": "prop",
+      "size": [
+        0.11562,
+        0.38012,
+        0.11576
+      ]
+    },
+    "LS-83CC4E056E": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:10492677716",
+      "source_url": "https://create.roblox.com/store/asset/10492677716",
+      "kind": "prop",
+      "size": [
+        0.41618,
+        0.35954,
+        0.49489
+      ]
+    },
+    "LS-C5DB372938": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:10492677716",
+      "source_url": "https://create.roblox.com/store/asset/10492677716",
+      "kind": "prop",
+      "size": [
+        0.64247,
+        1.64508,
+        0.97861
+      ]
+    },
+    "LS-B6DC142DD6": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:10492677716",
+      "source_url": "https://create.roblox.com/store/asset/10492677716",
+      "kind": "prop",
+      "size": [
+        0.61288,
+        1.64508,
+        1.0099
+      ]
+    },
+    "LS-60012938F2": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:10492677716",
+      "source_url": "https://create.roblox.com/store/asset/10492677716",
+      "kind": "prop",
+      "size": [
+        2.10226,
+        1.08605,
+        1.11637
+      ]
+    },
+    "LS-76FEE05340": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:10492677716",
+      "source_url": "https://create.roblox.com/store/asset/10492677716",
+      "kind": "prop",
+      "size": [
+        0.53988,
+        1.07102,
+        0.61918
+      ]
+    },
+    "LS-9E58874B35": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:10492677716",
+      "source_url": "https://create.roblox.com/store/asset/10492677716",
+      "kind": "prop",
+      "size": [
+        0.4385,
+        0.30768,
+        0.27267
+      ]
+    },
+    "LS-2209C17037": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:13211718275",
+      "source_url": "https://create.roblox.com/store/asset/13211718275",
+      "kind": "prop",
+      "size": [
+        1.76534,
+        0.01723,
+        1.77302
+      ]
+    },
+    "LS-C46CC1B681": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:10492677716",
+      "source_url": "https://create.roblox.com/store/asset/10492677716",
+      "kind": "prop",
+      "size": [
+        0.62088,
+        0.86655,
+        0.89991
+      ]
+    },
+    "LS-CFB45F6E79": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:10492677716",
+      "source_url": "https://create.roblox.com/store/asset/10492677716",
+      "kind": "prop",
+      "size": [
+        0.43498,
+        0.00384,
+        0.29662
+      ]
+    },
+    "LS-F4F14B58E9": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:9492830542",
+      "source_url": "https://create.roblox.com/store/asset/9492830542",
+      "kind": "prop",
+      "size": [
+        6.71257,
+        1.45634,
+        2.79307
+      ]
+    },
+    "LS-1BF2210495": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:13206239330",
+      "source_url": "https://create.roblox.com/store/asset/13206239330",
+      "kind": "prop",
+      "size": [
+        3.0744,
+        1.95219,
+        1.89269
+      ]
+    },
+    "LS-A584B3D1EB": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:85170450162138",
+      "source_url": "https://create.roblox.com/store/asset/85170450162138",
+      "kind": "prop",
+      "size": [
+        4.08223,
+        2.13043,
+        0.694
+      ]
+    },
+    "LS-5921009A8D": {
+      "tier": "B",
+      "provider_id": "roblox:7924004700",
+      "source_url": "https://create.roblox.com/store/asset/7924004700",
+      "kind": "prop",
+      "size": [
+        1.078,
+        1.5932,
+        0.7384
+      ]
+    },
+    "LS-9C0D476B38": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:8642648636",
+      "source_url": "https://create.roblox.com/store/asset/8642648636",
+      "kind": "prop",
+      "size": [
+        0.49334,
+        1.63592,
+        0.01289
+      ]
+    },
+    "LS-36CBD85E03": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:9599310299",
+      "source_url": "https://create.roblox.com/store/asset/9599310299",
+      "kind": "prop",
+      "size": [
+        1.82397,
+        2.02622,
+        2.93845
+      ]
+    },
+    "LS-642A263AD8": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:9528430690",
+      "source_url": "https://create.roblox.com/store/asset/9528430690",
+      "kind": "prop",
+      "size": [
+        1.47136,
+        0.80378,
+        0.62167
+      ]
+    },
+    "LS-14BAFACE52": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:9528430690",
+      "source_url": "https://create.roblox.com/store/asset/9528430690",
+      "kind": "prop",
+      "size": [
+        0.59598,
+        0.80378,
+        0.62167
+      ]
+    },
+    "LS-BA2C716539": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:9492830542",
+      "source_url": "https://create.roblox.com/store/asset/9492830542",
+      "kind": "prop",
+      "size": [
+        1.57582,
+        0.46816,
+        0.50088
+      ]
+    },
+    "LS-AED94D1C54": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:9485641856",
+      "source_url": "https://create.roblox.com/store/asset/9485641856",
+      "kind": "prop",
+      "size": [
+        0.98922,
+        0.85613,
+        1.4619
+      ]
+    },
+    "LS-EA82C9F67B": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:18251532246",
+      "source_url": "https://create.roblox.com/store/asset/18251532246",
+      "kind": "prop",
+      "size": [
+        3.53174,
+        1.42291,
+        1.02663
+      ]
+    },
+    "LS-062CA9C65E": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:9485641856",
+      "source_url": "https://create.roblox.com/store/asset/9485641856",
+      "kind": "prop",
+      "size": [
+        0.98922,
+        0.85613,
+        1.95297
+      ]
+    },
+    "LS-1977AC695D": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:13337984511",
+      "source_url": "https://create.roblox.com/store/asset/13337984511",
+      "kind": "prop",
+      "size": [
+        0.47162,
+        0.58517,
+        0.4019
+      ]
+    },
+    "LS-73CDA51821": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:9485641856",
+      "source_url": "https://create.roblox.com/store/asset/9485641856",
+      "kind": "prop",
+      "size": [
+        0.66682,
+        0.9333,
+        0.52648
+      ]
+    },
+    "LS-69748A3666": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:13206239330",
+      "source_url": "https://create.roblox.com/store/asset/13206239330",
+      "kind": "prop",
+      "size": [
+        1.08914,
+        0.8197,
+        1.56375
+      ]
+    },
+    "LS-EF04A377B7": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:9484483417",
+      "source_url": "https://create.roblox.com/store/asset/9484483417",
+      "kind": "prop",
+      "size": [
+        1.35704,
+        0.27437,
+        2.63078
+      ]
+    },
+    "LS-357C0314D9": {
+      "tier": "B",
+      "provider_id": "roblox:13991950186",
+      "source_url": "https://create.roblox.com/store/asset/13991950186",
+      "kind": "prop",
+      "size": [
+        1.15573,
+        1.44149,
+        2.39932
+      ]
+    },
+    "LS-DBCEF36BEF": {
+      "tier": "B",
+      "provider_id": "roblox:13991950186",
+      "source_url": "https://create.roblox.com/store/asset/13991950186",
+      "kind": "prop",
+      "size": [
+        0.99222,
+        1.49676,
+        0.69438
+      ]
+    },
+    "LS-13EDB493AA": {
+      "tier": "B",
+      "provider_id": "roblox:13991950186",
+      "source_url": "https://create.roblox.com/store/asset/13991950186",
+      "kind": "prop",
+      "size": [
+        0.49715,
+        0.78188,
+        0.48377
+      ]
+    },
+    "LS-93378D5817": {
+      "tier": "B",
+      "provider_id": "roblox:13991950186",
+      "source_url": "https://create.roblox.com/store/asset/13991950186",
+      "kind": "prop",
+      "size": [
+        1.01918,
+        0.83978,
+        0.7446
+      ]
+    },
+    "LS-22FDB335D1": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:13337984511",
+      "source_url": "https://create.roblox.com/store/asset/13337984511",
+      "kind": "prop",
+      "size": [
+        0.29539,
+        0.1464,
+        0.29539
+      ]
+    },
+    "LS-6632D1C7EE": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:10492677716",
+      "source_url": "https://create.roblox.com/store/asset/10492677716",
+      "kind": "prop",
+      "size": [
+        0.21561,
+        0.40998,
+        0.25539
+      ]
+    },
+    "LS-474F91C216": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:13337984511",
+      "source_url": "https://create.roblox.com/store/asset/13337984511",
+      "kind": "prop",
+      "size": [
+        0.18041,
+        0.28449,
+        0.18323
       ]
     }
   }

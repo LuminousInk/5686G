@@ -12,6 +12,7 @@ var game
 var plan := {}
 var streets: TownStreets
 var tones := {}
+var industry = preload("res://world/south/temple.gd").new()
 
 
 func setup(session, town: Dictionary) -> void:
@@ -25,8 +26,13 @@ func setup(session, town: Dictionary) -> void:
 		lot(plan.lots[i],shells,i)
 	freight()
 	boards()
+	industry.prepare(self,plan)
 	for id in plan.props:
-		props(id,plan.props[id])
+		var rows: Array = plan.props[id]
+		if id=="covered_car":
+			rows = rows.filter(industry.retain)
+		if not rows.is_empty():
+			props(id,rows)
 
 
 func pieces(file: String) -> Dictionary:
@@ -135,11 +141,29 @@ func board(body: Node3D, text: String, size: Vector3, index: int, works: bool) -
 	body.add_child(label)
 
 
+# Containers sit on dirt outside the raised road ribbon. Fit both collision
+# and mesh to the same ground plane. Upper tiers share the base orientation.
+func container_base(row: Array) -> Transform3D:
+	var p := Vector3(row[1],0,row[2])
+	var spin := Basis(Vector3.UP,deg_to_rad(row[3]))
+	var along := spin.x*3.03
+	var across := spin.z*1.22
+	var slope := Vector3.ZERO
+	var height := 0.
+	for tip: Vector3 in [along,-along,across,-across]:
+		var point: Vector3 = p+streets.origin+tip
+		var h: float = streets.relief.grade(point.x,point.z)
+		height += h*.25
+		slope += tip*(.5*h/tip.length_squared())
+	var up := (Vector3.UP-slope).normalized()
+	p.y = height-.029
+	return Transform3D(Basis(Quaternion(Vector3.UP,up))*spin,p+up*(row[4]*2.58))
+
+
 func freight() -> void:
 	for row in plan.freight:
 		var body := StaticBody3D.new()
-		body.position = Vector3(row[1],streets.height(row[1],row[2])+row[4]*2.58-.05,row[2])
-		body.rotation_degrees.y = row[3]
+		body.transform = container_base(row)
 		add_child(body)
 		var can := Visuals.mount(body,{"mesh_path":YardSet.FREIGHT % row[0]})
 		var hit := CollisionShape3D.new()
@@ -184,6 +208,10 @@ func boards() -> void:
 
 func props(id: String, rows: Array) -> void:
 	var found := pieces(id)
+	# A partial owner installation may have the Drive kit without the old
+	# street furniture. Never put an invisible parked car in the lane.
+	if found.is_empty() and not industry.sites.is_empty():
+		return
 	var solid: Vector3 = SOLID[id]
 	var body := StaticBody3D.new()
 	body.name = id.to_pascal_case()

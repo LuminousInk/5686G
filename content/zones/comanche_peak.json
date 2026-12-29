@@ -232,7 +232,7 @@
       "archive_key": "prop/circuitry",
       "ls_tag": "LS-7E904C6F73",
       "tier": "C",
-      "mesh_path": "res://assets/archive/LS-7E904C6F73.glb",
+      "mesh_path": "res://assets/archive/LS-CBDF58DC61.glb",
       "transform": {
         "pos": [
           -29,
@@ -259,6 +259,414 @@
       },
       "collision": "static_box",
       "sign": true
+    },
+    {
+      "id": "transfer_medical_box",
+      "instance_id": "comanche_peak_transfer_medical_box",
+      "asset_tag": "prop.waco_medical_box",
+      "archive_key": "prop/waco_medical_box",
+      "ls_tag": "LS-4CB9CF6F6D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-4CB9CF6F6D.glb",
+      "transform": {
+        "pos": [
+          -29.01,
+          -0.09942,
+          -27.986
+        ],
+        "rot_y": -14,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.52548,
+          0.09751,
+          0.35017
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Insulated circuit case"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "transfer_caution",
+      "instance_id": "comanche_peak_transfer_caution",
+      "asset_tag": "prop.waco_caution",
+      "archive_key": "prop/waco_caution",
+      "ls_tag": "LS-9C0D476B38",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-9C0D476B38.glb",
+      "transform": {
+        "pos": [
+          -5.55,
+          -0.00445,
+          -26.56
+        ],
+        "rot_y": -145,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.49334,
+          1.63592,
+          0.01289
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Heavy equipment warning"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "transfer_skid_loader",
+      "instance_id": "comanche_peak_transfer_skid_loader",
+      "asset_tag": "prop.waco_skid_loader",
+      "archive_key": "prop/waco_skid_loader",
+      "ls_tag": "LS-36CBD85E03",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-36CBD85E03.glb",
+      "transform": {
+        "pos": [
+          -8.31,
+          0.00342,
+          -32.4
+        ],
+        "rot_y": 89,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.82397,
+          2.02622,
+          2.93845
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Stranded skid loader"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "transfer_jersey_break",
+      "instance_id": "comanche_peak_transfer_jersey_break",
+      "asset_tag": "prop.waco_jersey_break",
+      "archive_key": "prop/waco_jersey_break",
+      "ls_tag": "LS-642A263AD8",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-642A263AD8.glb",
+      "transform": {
+        "pos": [
+          -8.91,
+          0.00133,
+          -29.9
+        ],
+        "rot_y": -5,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.47136,
+          0.80378,
+          0.62167
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Cracked concrete barricade"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "transfer_jersey_tip",
+      "instance_id": "comanche_peak_transfer_jersey_tip",
+      "asset_tag": "prop.waco_jersey_tip",
+      "archive_key": "prop/waco_jersey_tip",
+      "ls_tag": "LS-14BAFACE52",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-14BAFACE52.glb",
+      "transform": {
+        "pos": [
+          -7.38,
+          0.00136,
+          -29.69
+        ],
+        "rot_y": -32,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.59598,
+          0.80378,
+          0.62167
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Split end"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "transfer_cone",
+      "instance_id": "comanche_peak_transfer_cone",
+      "asset_tag": "prop.north_cone",
+      "archive_key": "prop/north_cone",
+      "ls_tag": "LS-FA98E22007",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-FA98E22007.glb",
+      "transform": {
+        "pos": [
+          -10.23,
+          -0.01299,
+          -29.42
+        ],
+        "rot_y": 23,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.38854,
+          0.57666,
+          0.38854
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Edge of breach"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "transfer_rebar",
+      "instance_id": "comanche_peak_transfer_rebar",
+      "asset_tag": "prop.waco_rebar",
+      "archive_key": "prop/waco_rebar",
+      "ls_tag": "LS-BA2C716539",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-BA2C716539.glb",
+      "transform": {
+        "pos": [
+          -6.05,
+          0.00066,
+          -31.32
+        ],
+        "rot_y": 10,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.57582,
+          0.46816,
+          0.50088
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Exposed conduit"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "transfer_field_table",
+      "instance_id": "comanche_peak_transfer_field_table",
+      "asset_tag": "prop.waco_field_table",
+      "archive_key": "prop/waco_field_table",
+      "ls_tag": "LS-AED94D1C54",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-AED94D1C54.glb",
+      "transform": {
+        "pos": [
+          -14.28,
+          -0.03111,
+          -31.1
+        ],
+        "rot_y": 87,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.98922,
+          0.85613,
+          1.4619
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Field test station"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "transfer_retro_multimeter",
+      "instance_id": "comanche_peak_transfer_retro_multimeter",
+      "asset_tag": "prop.waco_retro_multimeter",
+      "archive_key": "prop/waco_retro_multimeter",
+      "ls_tag": "LS-4ABD27AAB2",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-4ABD27AAB2.glb",
+      "transform": {
+        "pos": [
+          -14.54,
+          0.81453,
+          -30.96
+        ],
+        "rot_y": -10,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.21597,
+          0.27864,
+          0.20264
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Continuity tester"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "transfer_metal_toolbox",
+      "instance_id": "comanche_peak_transfer_metal_toolbox",
+      "asset_tag": "salvage.metal_scrap",
+      "archive_key": "prop/waco_metal_toolbox_salvage_metal_scrap",
+      "ls_tag": "LS-6903686B3A",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-6903686B3A.glb",
+      "transform": {
+        "pos": [
+          -14.04,
+          0.82746,
+          -31.11
+        ],
+        "rot_y": -4,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.40001,
+          0.34711,
+          0.29233
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Panel tools"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "transfer_portable_generator",
+      "instance_id": "comanche_peak_transfer_portable_generator",
+      "asset_tag": "prop.waco_portable_generator",
+      "archive_key": "prop/waco_portable_generator",
+      "ls_tag": "LS-253B3DF48E",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-253B3DF48E.glb",
+      "transform": {
+        "pos": [
+          -15.69,
+          -0.02961,
+          -31.2
+        ],
+        "rot_y": 3,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.81834,
+          0.57692,
+          0.564
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Backup power"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "transfer_gas_can",
+      "instance_id": "comanche_peak_transfer_gas_can",
+      "asset_tag": "prop.north_gas_can",
+      "archive_key": "prop/north_gas_can",
+      "ls_tag": "LS-24BD0985C8",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-24BD0985C8.glb",
+      "transform": {
+        "pos": [
+          -16.51,
+          -0.02388,
+          -31.36
+        ],
+        "rot_y": 77,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.25761,
+          0.86249,
+          0.5717
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Emergency fuel"
+      },
+      "collision": "static_box"
     }
   ]
 }
