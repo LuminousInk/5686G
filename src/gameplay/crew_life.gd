@@ -36,8 +36,8 @@ func shift(k: int, at: float, clock: int) -> String:
 func direct() -> void:
 	var game = crew.game
 	var defense = game.yard.defense
-	# Paths have to know about anything that was just built.
-	if defense.changed and not defense.baking:
+	# Paths have to know about anything that was just built, once there is anybody to walk them.
+	if defense.changed and not defense.baking and crew.working():
 		defense.bake()
 	var at := hour()
 	var moves := 0
