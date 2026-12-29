@@ -151,16 +151,20 @@ static func cover(game,wave)->Vector3:
 static func search(game,tree:SceneTree,check:Callable,raid:Callable,stop:Callable)->void:
 	var started:bool=raid.call([{"enemy_id":"ghoul","count":3}],POST,[2])
 	var wave=game.yard.defense
-	# In the dressed yard the first glimpse occurs far outside the plaza.
-	# Require the actual three pursuers to be present before testing loss of sight.
+	# The route-band cover fixture needs the same real three-pursuer
+	# assembly before loss of sight in either yard layout.
 	var assembled:=false
+	var assembly_tick:=-1
 	# Raids walk in from well beyond the gates now, so give them the time that takes.
 	for i in 3600:
 		await tree.physics_frame
 		if wave.squad.fresh==0:
 			assembled=wave.attackers.size()==3 and wave.attackers.all(func(e): return e.visible and e.has_meta("pursuing") and e.position.distance_to(wave.squad.known)<12.0)
-			if not YardMoves.ready() or assembled: break
-	var seen:bool=started and wave.squad.fresh==0 and (not YardMoves.ready() or assembled)
+			if assembled:
+				assembly_tick=i
+				break
+	var seen:bool=started and wave.squad.fresh==0 and assembled
+	print("AI_SEARCH_ASSEMBLY tick=",assembly_tick," dressed=",YardMoves.ready()," seen=",seen," positions=",wave.attackers.map(func(e):return e.position))
 	var known:Vector3=wave.squad.known
 	var target:=cover(game,wave) if seen else Vector3.INF
 	if not target.is_finite():

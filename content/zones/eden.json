@@ -600,6 +600,74 @@
       },
       "collision": "static_box",
       "sign": true
+    },
+    {
+      "id": "governor_toolbox",
+      "instance_id": "eden_governor_toolbox",
+      "asset_tag": "salvage.metal_scrap",
+      "archive_key": "prop/waco_metal_toolbox_salvage_metal_scrap",
+      "ls_tag": "LS-6903686B3A",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-6903686B3A.glb",
+      "transform": {
+        "pos": [
+          12.49,
+          0.21,
+          -65.16
+        ],
+        "rot_y": 31,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.40001,
+          0.34711,
+          0.29233
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Pump tools"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "governor_board",
+      "instance_id": "eden_governor_board",
+      "asset_tag": "salvage.circuitry",
+      "archive_key": "prop/waco_circuit_board_salvage_circuitry",
+      "ls_tag": "LS-CBDF58DC61",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-CBDF58DC61.glb",
+      "transform": {
+        "pos": [
+          18.52,
+          0.21,
+          -60.72
+        ],
+        "rot_y": -37,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.40351,
+          0.0783,
+          0.39738
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Control board"
+      },
+      "collision": "static_box"
     }
   ]
 }

@@ -16,6 +16,7 @@ var stick := -1
 var gaze := -1
 var root := Vector2.ZERO
 var held := {}
+var decisions := preload("res://gameplay/thumb_decisions.gd").new()
 var pads := []
 var mode := ""
 static var keys: RegEx
@@ -29,6 +30,8 @@ func setup(owner_front) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	Input.emulate_mouse_from_touch = false
+	resized.connect(func():
+		if not mode.is_empty():release())
 	for child in game.player.get_children():
 		if child.has_method("pull_trigger"):
 			route = child
@@ -58,6 +61,7 @@ func release() -> void:
 	stick = -1
 	gaze = -1
 	held.clear()
+	decisions.reset()
 	game.yard.hand.pull = false
 	game.armory.aiming = false
 
@@ -204,6 +208,7 @@ func click(at: Vector2) -> void:
 
 func _input(event: InputEvent) -> void:
 	if (event is InputEventScreenTouch or event is InputEventScreenDrag) and current()!=mode:release()
+	if decisions.advance(self,event):get_viewport().set_input_as_handled();return
 	if event is InputEventScreenTouch:
 		get_viewport().set_input_as_handled()
 		if mode=="page":
@@ -276,7 +281,7 @@ func drag(finger: int, at: Vector2, by: Vector2) -> void:
 		if mode=="drive":
 			game.car.look(by*(2.2/size.y*front.feel))
 		elif mode in ["walk","build"]:
-			var rate: float = 2.5/size.y*front.feel*(.5 if aim else 1.0)
+			var rate: float = 2.5/maxf(size.x,size.y)*front.feel*(.5 if aim else 1.0)
 			if game.targets.has(game.aim(40)):
 				rate *= .6
 			game.player.look(by*rate)

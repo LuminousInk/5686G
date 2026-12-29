@@ -43,6 +43,7 @@ func _ready() -> void:
 	sectors.instantiated.connect(game.saves.apply_delta)
 	sectors.sector_started.connect(game.saves.restore_drops)
 	preload("res://world/paluxy.gd").bind_site(self)
+	preload("res://world/eden/hollow.gd").bind_site(self)
 	add_child(director)
 	director.setup(self)
 	for id in ["i35","sh130","access","rail_south","rail_north","nw","chalk","se","sw"]:

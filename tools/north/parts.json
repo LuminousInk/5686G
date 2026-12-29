@@ -1,0 +1,262 @@
+{
+  "packs": {
+    "9530604898": {
+      "sha256": "9ef96102b5de7a74eccda4bbdb970b371c1fa6a4313122a9240ae82518537379",
+      "grade": "A-HOLD",
+      "parts": {
+        "glasshouse": {"node": 280},
+        "tractor": {"node": 94},
+        "fence_bad": {"node": 13},
+        "fence_bent": {"node": 12},
+        "fence": {"node": 8},
+        "garden": {"node": 25, "collision": "none"},
+        "vine": {"node": 23, "collision": "none"},
+        "fruit": {"node": 24, "collision": "none"},
+        "pumpkin": {"node": 22, "collision": "none"},
+        "shovel": {"node": 20, "collision": "none"},
+        "hoe": {"node": 19, "collision": "none"},
+        "table_wood": {"node": 4},
+        "till": {"node": 2}
+      }
+    },
+    "17074785847": {
+      "sha256": "d881b31ec063c1aac53ed4496baf2c326a9ceae0aaacbf231642bf26d1180159",
+      "grade": "A-HOLD",
+      "parts": {
+        "diner_pier": {"node": 810, "omit": [575]}
+      }
+    },
+    "7730892469": {
+      "sha256": "2246da317672b6bf69388a2128b2e56cba64d7478d3269e278aa3a54a4e5e119",
+      "grade": "B",
+      "parts": {
+        "walkup": {"node": 316},
+        "rubble": {"node": 201},
+        "brick_pile": {"node": 187},
+        "wall_rubble": {"node": 57},
+        "lamp": {"node": 35},
+        "tin_van": {"node": 437},
+        "dumpster": {"node": 32},
+        "red_wagon": {"node": 408},
+        "wood": {"node": 476},
+        "workbench": {"node": 480},
+        "lot_b": {"node": 428}
+      }
+    },
+    "13991147764": {
+      "sha256": "05fd9ec64113a150bca5eda215a0dd0e5ace070d7a016a0995b3eafcc030ad82",
+      "grade": "A-HOLD",
+      "parts": {
+        "bench": {"node": 60},
+        "drinks": {"node": 787, "omit": [784]},
+        "car": {"node": 233},
+        "pickup": {"node": 238}
+      }
+    },
+    "8603984443": {
+      "sha256": "5aafd55066a99d82479ba7bfac17de3d731d5e291378237bd4e7352f731187f5",
+      "grade": "B",
+      "parts": {
+        "tower": {"node": 3},
+        "tower_b": {"node": 5},
+        "tower_down": {"node": 0}
+      }
+    },
+    "18250257707": {
+      "sha256": "06128993a80fc8eaa9c70485fc00d67bf908ef1dd537c09c2adeb6bf81a89f63",
+      "grade": "B",
+      "parts": {
+        "pressure": {"node": 29},
+        "storage": {"node": 26}
+      }
+    },
+    "9492830542": {
+      "sha256": "c9e501334fb63f5d6801185f1baa48134dbbc8a23180c4f7337838f7e4efd1be",
+      "grade": "A-HOLD",
+      "parts": {
+        "starter": {"node": 5}
+      }
+    },
+    "9528430690": {
+      "sha256": "7ab57d0dd6ce4def2c0b73c4efda8a31628278151d0e5320f5a1410fc5c72812",
+      "grade": "A-HOLD",
+      "parts": {
+        "rail_bent": {"node": 1},
+        "rail_short": {"node": 2}
+      }
+    },
+    "13206239330": {
+      "sha256": "4cc62f6cc678044eaaad18f65ca7c9314128307800fdffa99a23484d5b498d5f",
+      "grade": "A-HOLD",
+      "parts": {
+        "cargo": {"node": 34, "collision": "hull"},
+        "case": {"node": 73, "collision": "hull"}
+      }
+    },
+    "10492677716": {
+      "sha256": "8dfb43654d5d04136646a784226b67790ef4a13488812284d43805e546f896c3",
+      "grade": "A-HOLD",
+      "parts": {
+        "desk": {"node": 48},
+        "seat": {"node": 13}
+      }
+    },
+    "13337984511": {
+      "sha256": "f5c7708e7fbc47010fa28e52703c22da3e799bd2aa2de564fe2af6c3d8afcb38",
+      "grade": "A-HOLD",
+      "parts": {
+        "phone": {"node": 26, "collision": "none"},
+        "cans": {"node": 20},
+        "cup": {"node": 45, "collision": "none"},
+        "crate_beer": {"node": 16, "collision": "none"},
+        "fan": {"node": 55, "collision": "none"},
+        "coffeepot": {"node": 47, "collision": "none"}
+      }
+    },
+    "9484483417": {
+      "sha256": "9d1645dcb0801007b972c7e5217454aa3faca1030c45edb64d0e0107d6e3374c",
+      "grade": "A-HOLD",
+      "parts": {
+        "sleep": {"node": 0, "collision": "none"},
+        "shelter": {"node": 40, "omit": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]}
+      }
+    },
+    "8612743191": {
+      "sha256": "7c5878719f04c255cbbc3f051956260d9c13973013037551e8d87338c6703837",
+      "grade": "A-HOLD",
+      "parts": {
+        "lift": {"node": 22}
+      }
+    },
+    "8642648636": {
+      "sha256": "5f532c4f996ccaaaf930beeb42668941f0f03a62aa6143b2c72cff9068accdb2",
+      "grade": "A-HOLD",
+      "parts": {
+        "rr": {"node": 12}
+      }
+    },
+    "8605675662": {
+      "sha256": "2f438dc6acea018b1ca8e2664296d34ca185ae20aa529dc4deab27ff72b8a96b",
+      "grade": "B",
+      "parts": {
+        "oak": {"node": 32},
+        "old": {"node": 20},
+        "twig": {"node": 11},
+        "tall": {"node": 8},
+        "bent": {"node": 5},
+        "thin": {"node": 2}
+      }
+    },
+    "11574854937": {
+      "sha256": "d072ea0772dd41c37c78b2f9366ceeda9f42f5cfa798592c691150efb5bd485c",
+      "grade": "A-HOLD",
+      "parts": {
+        "rail_tank": {"node": 128},
+        "signal": {"node": 85}
+      }
+    },
+    "8837697132": {
+      "sha256": "2c895a303b35034143ed402b260582352bf80abae9603b9cec8d28beb4a3f273",
+      "grade": "B",
+      "parts": {
+        "hauler": {"node": 102}
+      }
+    },
+    "8046087880": {
+      "sha256": "71f15f4563ea048b9df50e48115aab76e176c7c9bd45affcf04713c9a492cc74",
+      "grade": "B",
+      "parts": {
+        "blue_hearse": {"node": 17}
+      }
+    },
+    "8603000671": {
+      "sha256": "7da5025460af68beb702cc09f1336389420aecbc26818521b10f8493831d03c0",
+      "grade": "B",
+      "parts": {
+        "five": {"node": 5},
+        "thin_base": {"node": 34}
+      }
+    },
+    "14081044642": {
+      "sha256": "5deceb94e6d4d5d81c2ca540bdc4172a08e9da7c6a885b2deddb2067d6a2a3a5",
+      "grade": "B",
+      "parts": {
+        "toolrack": {"node": 1}
+      }
+    },
+    "14090992432": {
+      "sha256": "eb5e9ae427ab197aa9764b07bf24df569a11a1df6ab27deae8f1df0719cf827b",
+      "grade": "B",
+      "parts": {
+        "toolslot": {"node": 6}
+      }
+    },
+    "13211718275": {
+      "sha256": "ad5cb24536051fd3e905cb1e94b724af556081c653dcfa9e021e30ce242225f4",
+      "grade": "A-HOLD",
+      "parts": {
+        "kit_wall": {"node": 508},
+        "kit_corner": {"node": 516},
+        "return_line": {"node": 187},
+        "sluice_leaf": {"node": 24},
+        "louvre": {"node": 208},
+        "standpipe": {"node": 493},
+        "shank": {"node": 497}
+      }
+    },
+    "9535850099": {
+      "sha256": "c2bf143cb8a9e9402483d41e0fee8949a1892db110bae446c59b1cbaf856307c",
+      "grade": "A-HOLD",
+      "parts": {
+        "top_deck": {"node": 32},
+        "pier": {"node": 43}
+      }
+    },
+    "11458749405": {
+      "sha256": "8bc5d491791e17020de5bcf338b274a78daefcae319d4f557298f88481cd8671",
+      "grade": "A-HOLD",
+      "parts": {
+        "dinghy": {"node": 188},
+        "valve_hatch": {"node": 86},
+        "control": {"node": 51}
+      }
+    },
+    "10025186043": {
+      "sha256": "f329c205fba4e276dd4f0148b6d3c82ee70d3bb7ff3c6eea22049311b4bb3e2f",
+      "grade": "B",
+      "parts": {
+        "monitor": {"node": 0}
+      }
+    }
+  },
+  "cutouts": {
+    "123d19bd897704e2a84478001c10e38024bfa66892a5439c226da374c3d0dfdb": 0.45,
+    "16fe74d3e1df9e624e4b8c41d51de9c67c406b35db0da6d702b1cdfee5f151ee": 0.45,
+    "2e34d40fb4011377b178296b281d7d35ac6038b9b4f0a5d4eb8b965cafe46241": 0.45,
+    "3441c655ecfce3898755cf7138b61bb41516984f3d29c04fac1fde8d33f19ad6": 0.45,
+    "39e5a841f901f522396d29b0aa55eeafd7fa293a02e6a1c15cdd86947af82a0a": 0.45,
+    "3b4128c83cbc78431597c7cfef612023576f43098f2253769eaaf3af52a7b67a": 0.36,
+    "4d3e27c06402b988792a227b20f2f0cde39fbeeb9a689b0c2e8cbaa615c9578d": 0.45,
+    "6034eb80ef1a2eb9c28c6a8316bcff49ce7ebe1f1ae33782d59666d09f95dd74": 0.45,
+    "66efe575316a958b48be6100892685ea1ef2f7752beac53a4a980477430dd2b7": 0.18,
+    "7ef5a10322d9530aaf8028fd3f7a38eb11fea27c7cee380f1f291e9db85eabcb": 0.45,
+    "8d47a8baa43116342b07edd9739a0e2a2be481125aec0ce5916024eb1efeed81": 0.45,
+    "91290d0fcff718f59df962fb5cc9b066a4ad22f3627a424a91a4c3e938987445": 0.45,
+    "a2a9748aeb5ae60bbec154f761de5237d65d06dff4b3a66f208014f0efc3ddd0": 0.45,
+    "a4515842dae1d34092444bc75e9ed4ab0f289d506a1d5530a193a4364772380c": 0.45,
+    "a6af3194da67d1f75f7ea7fe67da530a55bee7a32117da8efbf05a94032e446e": 0.45,
+    "ab44de0097faf2094be097429b615d62bd9dd34995d58a3a85da2ac9cd788ffd": 0.45,
+    "b209e26a2879d07a33b8fe7eeb348379d10c7bf1f30bd81637c0ff2d0c02a61e": 0.45,
+    "b2324ed7fc515d67d3cb975dea5335569412e16c086177d1f7cc03aa34546374": 0.45,
+    "b57a30d976bf8d5798be0d834ec603dc353e9914a32357f4cc1081d554ec5cef": 0.45,
+    "b5e9efa455634658c9bc7308a891b36421bd924c108a69c1d2dbb3e20df325c0": 0.45,
+    "bda630f0da9201ec8c8c9d97e5f2051ac13bb1f654d700a74f1f8233d6900eae": 0.45,
+    "dabe0d4c7bec671d021cb3aa93900199a6db130f2c4f35094d0c855a13051ad3": 0.45,
+    "dd4ea670a80a39cdca5cacf88b4e31c058d52b68ac7cd18e501c83f971955908": 0.45,
+    "de5a92c2c81219a5d5e5e9d478ab806ef5b2ae4cf2d86066ed10f13eecabcb0b": 0.45,
+    "df86c9e47b5fd5ee2ecb1e8adc064dd8ff8aa92b97ca98e02690d20f9b38773b": 0.45,
+    "dff092bb038cb32e3112600a77c78ee679404c84144796b89a636461f8886327": 0.45,
+    "fb571c328627d4b647be9d55b8fa49ad92594afc43e4e72b61cfd522843bca4e": 0.45,
+    "ff36a0deaaa75598bccab854cc87cd371c3ad434f72e87b097c005d7b760a773": 0.36
+  }
+}

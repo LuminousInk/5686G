@@ -4,11 +4,13 @@ These five editable PackedScenes occupy six sector anchors. The two Fort Hood-Wa
 
 | File under res://interiors | Resolver anchor | Local slab height | Ramp run |
 |---|---|---:|---:|
-| vault25_door.tscn | landmark.vault25_door | 1.20 m | 6 m |
+| vault25_door.tscn | landmark.vault25_door | 1.20 m | 5.568 m |
 | blast_bunker.tscn | landmark.blast_bunker | 3.15 m | 13 m |
 | mart_shell.tscn | landmark.mart_shell | 3.20 m | 19 m |
 | corporate_vault.tscn | landmark.corporate_vault | 5.25 m | 17 m |
 | reactor_control.tscn | prop.reactor_control | 1.93 m | 9 m |
+
+Vault 25 keeps its original sill. The inclined 6.119 m slab spans a 5.568 m horizontal run at 24.50346°. The [optional waterworks](../tools/north/README.md) mount fittings on the existing door and room. Both remain usable with only the shell.
 
 The slabs and ramps fit the existing terrain. Their entrances face local +Z. The corporate vault entrance sits 5.5 m east of center to clear CALIX. Recheck the ramp approaches if the heightmap or POI transforms change. Keep a minimum of 2 m headroom along each route.
 
