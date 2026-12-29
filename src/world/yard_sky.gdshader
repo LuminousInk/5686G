@@ -8,6 +8,7 @@ uniform sampler2D photo : source_color, filter_linear, repeat_enable;
 uniform bool pictured = false;
 uniform float photo_sun = 0.598;
 uniform float photo_span = 0.5234;
+uniform vec3 hour = vec3(1.0);
 varying vec3 way;
 
 void vertex() {
@@ -57,7 +58,7 @@ vec3 seen_sky(vec3 d) {
 void fragment() {
 	vec3 d = normalize(way);
 	if (pictured) {
-		ALBEDO = seen_sky(d);
+		ALBEDO = seen_sky(d) * hour;
 		ALPHA = 1.0;
 	} else {
 	float up = max(d.y, 0.0);
