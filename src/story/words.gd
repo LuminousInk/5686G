@@ -86,11 +86,16 @@ func give(id: String, amount: int) -> bool:
 	return true
 
 
+# Dialogue and notices refer to the same controls that are actually visible.
+func touch_controls() -> bool:
+	return Front.touch
+
+
 func learn(amount: int) -> void:
 	var before: int = game.progress.level()
 	game.progress.gain(amount)
 	if game.progress.level()>before:
-		game.notify("Level %d   ·   Tab) Pick a perk" % game.progress.level())
+		game.notify("Level %d   ·   %s" % [game.progress.level(),"PAD > Perks" if touch_controls() else "Tab) Pick a perk"])
 
 
 # Ticket's shelves, opened from the conversation.

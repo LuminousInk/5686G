@@ -174,6 +174,7 @@ func over() -> void:
 	if id.is_empty():
 		return
 	# Supplies first, so the news of what comes next is the last thing on the glass.
+	var before_level: int = game.progress.level()
 	game.story.mark(id)
 	speak("Loudspeaker",id+"_after")
 	if id=="raid_410":
@@ -185,7 +186,12 @@ func over() -> void:
 		if game.story.has("freight_priority_promised") or game.story.has("both_promised"):
 			load_up.metal_scrap = 12
 		if game.bag.exchange(load_up):
-			game.notify("Supplies in   ·   "+"   ".join(load_up.keys().map(func(id): return "+%d %s" % [load_up[id],PadPages.label(id)])))
+			var heading := "Supplies in"
+			# The ordinary reward receipt replaces the earlier level notice. Keep
+			# the mobile guidance on that same receipt, with no extra notice or reward.
+			if Front.touch and id=="raid_prologue" and game.progress.level()>before_level and game.progress.points()>0:
+				heading += " · Level %d: PAD > Perks" % game.progress.level()
+			game.notify(heading+"   ·   "+"   ".join(load_up.keys().map(func(id): return "+%d %s" % [load_up[id],PadPages.label(id)])))
 		game.saves.checkpoint()
 
 

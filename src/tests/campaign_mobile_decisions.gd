@@ -103,6 +103,7 @@ func run()->void:
  if not require(shots>0 and positive_hits>0 and game.hp>0 and game.story.at("act1_timetable","meet"),"normal virtual firing and reload defeat real prologue, advance story without direct health or flags"):
   quit(2);return
  print("FIRST15_REAL_HOSTED_OPENING_AND_COMBAT_PASS")
+ if not await mobile_perk_pilar_copy(game):quit(2);return
  if not await mobile_resize(game):quit(2);return
  if not await mobile_disk(game):quit(2);return
  if not await journey(game):
@@ -577,3 +578,35 @@ func resize_pair(game,initial:Vector2i,next:Vector2i)->bool:
  var fresh:bool=t.stick==182 and t.gaze==183 and game.player.global_position.distance_to(pos)>.04 and absf(angle_difference(yaw,game.player.rotation.y))>.01
  await mobile_touch(183,new_gaze,false,true);await mobile_touch(182,fresh_stick+fresh_step,false,true)
  return require(fresh and t.stick<0 and t.gaze<0 and t.axis==Vector2.ZERO,"fresh two-finger owners work and release normally after resize")
+
+# Copy-only public regression: actual earned prologue notification and actual
+# original Pilar DialogueResource branch. Private native route already proved
+# ordinary walking/TALK; this public check does not claim actor approach.
+func mobile_perk_pilar_copy(game)->bool:
+ var level:int=game.progress.level()
+ var guidance:="Level %d: PAD > Perks" % level
+ if not require(Front.touch and level==2 and game.progress.points()>0 and game.message.begins_with("Supplies in · "+guidance) and "+48 Ammo" in game.message and "+2 Food" in game.message and "+1 Water" in game.message,"actual prologue receipt includes mobile perk guidance and original committed supplies"):return false
+ await process_frame
+ var notice:Label=game.hud.labels.notice
+ if not require(notice.visible and guidance in notice.text and "+48 Ammo" in notice.text and "Tab)" not in notice.text,"actual mobile HUD shows earned perk guidance and supplies"):return false
+ var stock:Dictionary=game.bag.stock.duplicate(true)
+ var order:Array=game.story.order.duplicate()
+ var marks:Dictionary=game.story.marks.duplicate(true)
+ var xp:int=game.progress.xp
+ var book:DialogueResource=game.conversation.open_book("pilar")
+ if not require(book!=null,"original public Pilar DialogueResource imported"):return false
+ var mobile:=await pilar_copy_line(game,book)
+ var prior:bool=Front.touch
+ Front.touch=false
+ var desktop:=await pilar_copy_line(game,book)
+ Front.touch=prior
+ if not require("GAS goes. BOOST goes more." in mobile and not "Shift goes more." in mobile and "Right pedal goes. Shift goes more." in desktop and not "GAS goes." in desktop,"actual original Pilar dialogue chooses touch labels and retains desktop wording"):return false
+ return require(game.bag.stock==stock and game.story.order==order and game.story.marks==marks and game.progress.xp==xp and not game.conversation.active and Front.touch,"copy-only dialogue read leaves story, resources and control mode unchanged")
+
+func pilar_copy_line(game,book:DialogueResource)->String:
+ var first=await book.get_next_dialogue_line("truck",[{"story":game.story}])
+ for record in book.lines.values():record.erase("resource")
+ if not first or first.character!="Pilar" or not "same number of corners" in first.text:return ""
+ var second=await book.get_next_dialogue_line(first.next_id,[{"story":game.story}])
+ for record in book.lines.values():record.erase("resource")
+ return String(second.text) if second and second.character=="Pilar" else ""
