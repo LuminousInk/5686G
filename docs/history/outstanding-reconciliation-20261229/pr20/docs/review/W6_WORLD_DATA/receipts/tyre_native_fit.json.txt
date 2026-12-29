@@ -1,0 +1,158 @@
+{
+  "actual_visual_screenshot": false,
+  "engine": {
+    "build": "official",
+    "hash": "89cea143987d564363e15d207438530651d943ac",
+    "hex": 263680,
+    "major": 4,
+    "minor": 6,
+    "patch": 0,
+    "status": "stable",
+    "string": "4.6-stable (official)",
+    "timestamp": 0
+  },
+  "failures": [],
+  "fallback_dimensions_m": [
+    0.600000023841858,
+    0.165000006556511,
+    0.600000023841858
+  ],
+  "instances": [
+    {
+      "axis_error_m": [
+        0.0,
+        0.0000000149011611938477,
+        0.0
+      ],
+      "baseline_collider": {
+        "position": [
+          0.0,
+          0.0825000032782555,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "size": [
+          0.600000023841858,
+          0.165000006556511,
+          0.600000023841858
+        ],
+        "type": "BoxShape3D",
+        "yaw": 0.0
+      },
+      "candidate_collider": {
+        "position": [
+          0.0,
+          0.0825000032782555,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "size": [
+          0.600000023841858,
+          0.165000006556511,
+          0.600000023841858
+        ],
+        "type": "BoxShape3D",
+        "yaw": 0.0
+      },
+      "center": [
+        0.0,
+        0.0825003236532211,
+        0.0
+      ],
+      "instance_id": "nukees_rubber",
+      "materials": [
+        {
+          "class": "StandardMaterial3D",
+          "name": "old_tyre"
+        }
+      ],
+      "max": [
+        0.300000011920929,
+        0.165000319480896,
+        0.300000011920929
+      ],
+      "mesh_instances": 1,
+      "min": [
+        -0.300000011920929,
+        0.000000327825546264648,
+        -0.300000011920929
+      ],
+      "size": [
+        0.600000023841858,
+        0.16499999165535,
+        0.600000023841858
+      ],
+      "surfaces": 1,
+      "textures": [
+        {
+          "bindings": [
+            {
+              "material": "old_tyre",
+              "property": "albedo_texture"
+            }
+          ],
+          "class": "CompressedTexture2D",
+          "decoded": true,
+          "name": "",
+          "pixels": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "bindings": [
+            {
+              "material": "old_tyre",
+              "property": "metallic_texture"
+            },
+            {
+              "material": "old_tyre",
+              "property": "roughness_texture"
+            }
+          ],
+          "class": "CompressedTexture2D",
+          "decoded": true,
+          "name": "",
+          "pixels": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "bindings": [
+            {
+              "material": "old_tyre",
+              "property": "normal_texture"
+            }
+          ],
+          "class": "CompressedTexture2D",
+          "decoded": true,
+          "name": "",
+          "pixels": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "triangles": 2880
+    }
+  ],
+  "max_axis_error_m": [
+    0.0199999995529652,
+    0.0299999993294477,
+    0.0199999995529652
+  ],
+  "no_auto_scale": true,
+  "production_adoption": false,
+  "slot": "LS-4B89632273",
+  "source_sha256": "94ff1c3ab2a04cc72a4d463bbe17ae05a2a561060ef9dc8a98bfe7f4626eae75",
+  "status": "PASS_NATIVE_LOCAL_IMPORT_COLLIDER_FIT_ONLY"
+}

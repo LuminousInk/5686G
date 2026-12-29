@@ -24,15 +24,15 @@ func pad() -> void:
 	# Salvaged sheet metal shields the logbook from the prevailing wind.
 	slab(Vector3(4.63,1.08,-2.48),Vector3(.091,2.16,3.21),"876041")
 	for z in [-3.66,-2.46,-1.26]:
-		trim(Vector3(4.54,1.1,z),Vector3(.103,2.1,.081),IRON)
-	trim(Vector3(4.55,2.14,-2.46),Vector3(.17,.12,3.35),IRON)
+		trim(Vector3(4.54,1.1,z),Vector3(.103,2.1,.081),IRON,"enamel")
+	trim(Vector3(4.55,2.14,-2.46),Vector3(.17,.12,3.35),IRON,"enamel")
 	for x in [1.01,4.63]:
 		for z in [-4.14,-.83]:
-			slab(Vector3(x,1.43,z),Vector3(.112,2.86,.112),IRON)
-			trim(Vector3(x,.47,z),Vector3(.166,.94,.166),RED)
+			slab(Vector3(x,1.43,z),Vector3(.112,2.86,.112),IRON,true,"enamel")
+			trim(Vector3(x,.47,z),Vector3(.166,.94,.166),RED,"enamel")
 	slab(Vector3(2.82,2.91,-2.45),Vector3(4.25,.15,4.12),"a37645")
 	for x in [1.44,2.82,4.2]:
-		trim(Vector3(x,3.02,-2.45),Vector3(.067,.079,4.16),ZINC)
+		trim(Vector3(x,3.02,-2.45),Vector3(.067,.079,4.16),ZINC,"enamel")
 	trim(Vector3(2.82,2.67,-4.43),Vector3(4.13,.621,.17),RED)
 	lettering("S T O R M   W A T C H",Vector3(2.82,2.68,-4.526),.228,MILK,180)
 	fixture(Vector3(2.82,2.78,-2.74),"ffda9b")
@@ -51,15 +51,15 @@ func pad() -> void:
 func brace(a: Vector3, b: Vector3, width: float, color: String) -> void:
 	var delta := b-a
 	var axes := Basis.looking_at(delta,Vector3.UP)
-	slab((a+b)*.5,Vector3(width,width,delta.length()),color,false,"stone",axes)
+	slab((a+b)*.5,Vector3(width,width,delta.length()),color,false,"enamel",axes)
 
 
 func mast() -> void:
 	# Keep the lattice feet on a solid equipment cabinet, with the open
 	# bracing above head height. Each colour batches with the frame.
-	slab(TOWER+Vector3.UP*.985,Vector3(2.46,1.97,2.46),IRON)
+	slab(TOWER+Vector3.UP*.985,Vector3(2.46,1.97,2.46),IRON,true,"enamel")
 	for i in 8:
-		trim(TOWER+Vector3(0,.42+.163*i,-1.26),Vector3(1.6,.073,.12),ZINC)
+		trim(TOWER+Vector3(0,.42+.163*i,-1.26),Vector3(1.6,.073,.12),ZINC,"enamel")
 	lettering("KTX   /   130",TOWER+Vector3(0,1.79,-1.26),.22,MILK,180)
 	var feet := [Vector3(-1,0,-.92), Vector3(1,0,-.92), Vector3(0,0,1)]
 	for row in 7:
@@ -74,10 +74,10 @@ func mast() -> void:
 			brace(foot,crown,.134,color)
 			brace(foot,side,.09,IRON)
 			brace(side,crown,.074,color)
-	trim(TOWER+Vector3.UP*14.77,Vector3(1.42,.122,1.37),IRON)
+	trim(TOWER+Vector3.UP*14.77,Vector3(1.42,.122,1.37),IRON,"enamel")
 	trim(TOWER+Vector3.UP*16.82,Vector3(.12,4.18,.12),ZINC,"drum")
 	for i in 4:
-		trim(TOWER+Vector3(0,15.35+i*.85,0),Vector3(3.88-.75*i,.08,.1),IRON)
+		trim(TOWER+Vector3(0,15.35+i*.85,0),Vector3(3.88-.75*i,.08,.1),IRON,"enamel")
 	trim(TOWER+Vector3.UP*19.02,Vector3(.27,.33,.27),"ff521d","beacon")
 
 

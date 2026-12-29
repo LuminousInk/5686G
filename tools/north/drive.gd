@@ -27,19 +27,28 @@ func run() -> void:
 		if node.get_script()==preload("res://gameplay/player_input.gd"):
 			node.process_mode = Node.PROCESS_MODE_DISABLED
 	var yard := "--yard" in args
+	var metro := "--metro" in args
+	if metro and chalk:
+		printerr("Choose either --metro or --chalk")
+		quit(1)
+		return
 	var first = world.get_node("nw")
 	var spur = world.get_node("chalk")
-	plan(world.get_node("i35"),first.samples[0],8225. if yard else 10567.)
-	turns.append(route.size())
-	plan(first,spur.samples[0] if chalk else Vector3.INF)
+	var begin := 8225. if yard else (9560. if metro else 10567.)
+	plan(world.get_node("i35"),Vector3.INF if metro else first.samples[0],begin)
+	if not metro:
+		turns.append(route.size())
+		plan(first,spur.samples[0] if chalk else Vector3.INF)
 	if chalk:
 		turns.append(route.size())
 		plan(spur,Vector3.INF)
 	var data = JSON.parse_string(FileAccess.get_file_as_string("res://world/north/stops.json"))
+	var destination := "i35" if metro else ("chalk" if chalk else "nw")
 	for site in data:
-		if site.route==("chalk" if chalk else "nw") and not site.id.begins_with("grid_"):
+		if site.route==destination and not site.id.begins_with("grid_"):
 			var item: Array = site.items[0]
-			wanted[site.id+"_"+item[0]] = Vector2(item[2],-item[3])
+			if item[3]>=begin:
+				wanted[site.id+"_"+item[0]] = Vector2(item[2],-item[3])
 	var csv := OS.get_environment("NORTH_TRACE")
 	if not csv.is_empty():
 		trace = FileAccess.open(csv,FileAccess.WRITE)

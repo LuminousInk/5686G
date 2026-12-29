@@ -4,6 +4,8 @@ if not story.has("met_ticket")
 	Quartermaster: You got us through the gate, boss.
 	Quartermaster: Four mouths. I'll handle supplies. The decisions are yours.
 	Quartermaster: Randy, the Santa Fe maintenance Mr. Handy, is in Engine Bay 3. Circuitry brings his systems online.
+	if story.locker()
+		Quartermaster: The locker beside me has ammo, metal and food.
 	=> background
 elif story.at("act1_pilot_light","available") and not story.has("origin_settlers") and not story.has("origin_soldiers") and not story.has("origin_religious")
 	=> background
@@ -91,7 +93,7 @@ Quartermaster: A tag. On the engine. If you find two tags, read them both and li
 
 ~ report
 Quartermaster: 6:40. Our watch changes then. That star punch means somebody outside the yard knows our schedule.
-Quartermaster: One spare load: Vance needs the clinic; freight needs the hoist. Your call.
+Quartermaster: One spare load. Clinic power means free treatment from Vance. Freight adds twelve metal to raid supplies. Your call.
 - Clinic first. People, then boxes. => clinic
 - Freight. Boxes are what people eat out of. => freight
 - They take turns. => share

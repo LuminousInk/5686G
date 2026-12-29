@@ -2785,6 +2785,40 @@
         "label": "Held consignment"
       },
       "collision": "static_box"
+    },
+    {
+      "id": "waybill_phone",
+      "instance_id": "stockyards_waybill_phone",
+      "asset_tag": "salvage.circuitry",
+      "archive_key": "prop/circuitry",
+      "ls_tag": "LS-19CEA5689A",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-19CEA5689A.glb",
+      "transform": {
+        "pos": [
+          61.83,
+          0,
+          -42.03
+        ],
+        "rot_y": -6,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.16,
+          0.15,
+          0.16
+        ],
+        "color": "#906446",
+        "bottom_at_local_y0": true,
+        "label": "Waybill office telephone"
+      },
+      "collision": "static_box"
     }
   ]
 }

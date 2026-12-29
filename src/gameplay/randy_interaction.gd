@@ -15,7 +15,7 @@ static func hint(game) -> String:
 		return "Check Randy status"
 	if game.story.can(INSPECT):
 		return "Inspect Randy"
-	return "Reactivate Randy (3 Circuitry)"
+	return "Reactivate Randy (%d/3 Circuitry)" % game.bag.count("circuitry")
 
 static func use(game, body: Node) -> bool:
 	if not is_randy(body) or game.hp<=0 or game.modal or game.car.driving or game.yard.selected>=0 or game.yard.defense.active:
@@ -29,12 +29,12 @@ static func use(game, body: Node) -> bool:
 	if game.story.can(INSPECT):
 		if not game.story.apply(INSPECT):
 			return false
-		game.notify("Randy offline · 3 Circuitry required")
+		game.notify("Randy offline · %d/3 Circuitry" % game.bag.count("circuitry"))
 		return true
 	if not game.story.can(REPAIR):
 		return false
 	if game.bag.count("circuitry")<3:
-		game.notify("Need 3 Circuitry to reactivate Randy")
+		game.notify("Need 3 Circuitry to reactivate Randy · %d carried" % game.bag.count("circuitry"))
 		return false
 	if not game.story.apply(REPAIR):
 		return false

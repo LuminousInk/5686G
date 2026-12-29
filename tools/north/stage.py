@@ -7,9 +7,14 @@ import shutil
 import subprocess
 import tempfile
 
+import exchange
 from pack_io import ROOT, install, run, verify
 
-PICKUPS = {"LS-6903686B3A.glb": "metal_toolbox.glb", "LS-CBDF58DC61.glb": "circuit_board.glb"}
+PICKUPS = {
+    "LS-6903686B3A.glb": "metal_toolbox.glb",
+    "LS-CBDF58DC61.glb": "circuit_board.glb",
+    "LS-05E05DF8C6.glb": "old_tyre.glb",
+}
 
 
 def assemble(source: Path, target: Path) -> Path:
@@ -64,6 +69,7 @@ def stage(folder: Path, output: Path, godot: str) -> None:
             install(source, models, godot, loader, None)
         shutil.copytree(ROOT / "src", game / "src", ignore=shutil.ignore_patterns(".godot", "*.tmp"))
         shutil.copytree(ROOT / "content", game / "content")
+        exchange.unpack(folder, game / "src/assets/archive")
         pickups(folder, game / "src/assets/archive")
         run([godot, "--headless", "--path", "src", "--import"], game)
         game.rename(output)
@@ -73,7 +79,7 @@ def stage(folder: Path, output: Path, godot: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("files", type=Path, help="Folder with both packs and two verified salvage assets")
+    parser.add_argument("files", type=Path, help="Folder with both packs and the matching salvage assets")
     parser.add_argument("destination", type=Path, help="New folder outside this checkout")
     parser.add_argument("--godot", default="godot", help="Godot 4.6.3 executable on PATH or absolute path")
     parser.add_argument("--play", action="store_true", help="Open the normal game after a successful import")

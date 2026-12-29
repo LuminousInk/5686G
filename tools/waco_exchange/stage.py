@@ -13,6 +13,16 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import world_intake
 
+# These exact native pickups reuse the same checksum-bound CC0 models.
+# Keep unrelated consumers of a shared archive path outside the install.
+SHARED_SALVAGE = {
+    "eden_governor_toolbox": "LS-6903686B3A",
+    "eden_governor_board": "LS-CBDF58DC61",
+    "trinity_wash_transponder": "LS-CBDF58DC61",
+    "tin_wing_siphon_kit": "LS-6903686B3A",
+    "tin_wing_rim": "LS-05E05DF8C6",
+}
+
 
 def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
@@ -37,6 +47,8 @@ def bound_models(source, entries, manifest):
                 "stockyards_clinic_", "paluxy_lookout_", "stockyards_roll_", "stockyards_freight_")
     for path, rows in sorted(entries.items()):
         selected = [r for r in rows if r["instance_id"].startswith(prefixes) or
+                    (SHARED_SALVAGE.get(r["instance_id"]) == r["ls_tag"] == Path(path).stem
+                     and r["ls_tag"] in public) or
                     (r["instance_id"].startswith("nukees_fuel_pump_row_")
                      and r["ls_tag"] == "LS-5921009A8D")]
         if not selected:

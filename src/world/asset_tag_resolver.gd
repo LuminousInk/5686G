@@ -105,6 +105,8 @@ func create(item: Dictionary, steps: Variant = null) -> Node3D:
 			path = ""
 	tag(body,item,path)
 	body.set_meta("label",data.label)
+	if path=="" and item.id.begins_with("capitol_") and preload("res://world/south/congress.gd").seat(item,body,visual,steps):
+		return body
 	if path=="" and item.asset_tag in ["landmark.red_rocket","vehicle.comanche_buggy","landmark.chop_shop"]:
 		preload("res://world/comanche.gd").new().dress(body,item.asset_tag)
 	elif path=="" and Civic.supports(item.asset_tag.get_slice(".",1)):

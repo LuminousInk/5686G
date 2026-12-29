@@ -5,6 +5,8 @@ extends RefCounted
 const Library = preload("res://world/north/library.gd")
 const LANES := {"i35":8.0,"nw":5.0,"chalk":5.0}
 const CITY_LIMIT := 13610.0
+const CLEARINGS := ["tin_wing","trinity_wash"]
+const RECOVERY_STOPS := ["trinity","wingstop"]
 const Site = preload("res://world/north/site.gd")
 var decks := {}
 var stops := {}
@@ -34,6 +36,9 @@ func dress(section: Node3D, cell: int, corridor) -> void:
 	if stops.is_empty():
 		var data: Array = JSON.parse_string(FileAccess.get_file_as_string("res://world/north/stops.json"))
 		for site: Dictionary in data:
+			# Never partially stream a recovery site using the earlier exact private pack.
+			if site.id in RECOVERY_STOPS and not Library.recovery_sites:
+				continue
 			var home := floori(site.items[0][3]/corridor.plan.chunk)
 			if not stops.has(home):
 				stops[home] = []

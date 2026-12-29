@@ -51,17 +51,17 @@ func sign_at(root: Node3D, point: Vector3, text: String) -> void:
 	root.add_child(label)
 
 
-func crossing(root: Node3D, point: Vector3) -> void:
+static func pools(root: Node3D, point: Vector3, basins: Array, channel: Callable) -> void:
 	# Horizontal water intersects the sloped basin, leaving the rest of the bed dry.
 	var river := SurfaceTool.new()
 	river.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for pool in zone.relief.pools(point):
+	for pool in basins:
 		var center: float = point.x+pool.x
-		var level: float = point.y+zone.relief.WATER_Y
+		var level: float = point.y
 		for dx in range(-int(pool.y)-10,int(pool.y)+10,4):
 			var x := center+dx
-			var start := Vector3(x,level,zone.relief.channel(x,point))
-			var end := Vector3(x+4,level,zone.relief.channel(x+4,point))
+			var start := Vector3(x,level,channel.call(x,point))
+			var end := Vector3(x+4,level,channel.call(x+4,point))
 			var width := Vector3.BACK*(33 if point.z < -6000 else 22)
 			for v in [start-width,start+width,end-width,end-width,start+width,end+width]:
 				river.add_vertex(v)
@@ -74,6 +74,10 @@ func crossing(root: Node3D, point: Vector3) -> void:
 	surface.set_shader_parameter("ripples",preload("res://rendering/materials/soil_normal.png"))
 	water.material_override = surface
 	root.add_child(water)
+
+
+func crossing(root: Node3D, point: Vector3) -> void:
+	pools(root,point+Vector3.UP*zone.relief.WATER_Y,zone.relief.pools(point),zone.relief.channel)
 	box(root,point+Vector3.DOWN*.46,Vector3(15.9,.86,142),"69635b")
 	preload("res://world/garden.gd").occlude(root,point+Vector3.DOWN*.46,Vector3(15,.6,140))
 	for side in [-1,1]:
@@ -112,7 +116,13 @@ func reserved(point: Vector3, margin: float) -> bool:
 		if Vector2(point.x,point.z).distance_squared_to(stop)<pow(19+margin,2):
 			return true
 	var at := Vector2(point.x+zone.position.x,point.z+zone.position.z)
+	if zone.relief.antone and at.y>6700. and zone.relief.Antone.reserved(at):
+		return true
 	for site in zone.plan.sectors:
+		# Small salvage beacons use surveyed clearings. Reserving a whole
+		# hub would clear the roadside and reroll neighboring tree stands.
+		if site.id in approaches.CLEARINGS:
+			continue
 		var radius := 205.0 if site.id in ["nukees","cota","wattz","dealey","poseidon"] else 97.0
 		if at.distance_squared_to(Vector2(site.xz[0],site.xz[1]))<pow(radius+margin,2):
 			return true

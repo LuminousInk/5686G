@@ -1,0 +1,9 @@
+# Regional reconciliation verification — Dec 29, 2026
+
+Source candidate: `26062713147ec95cddae8118e1b6ae5c32d50b55` (155 selected source changes). Historical branches and their source archive remain intact.
+
+- Actual Godot 4.6.3 stable native `tools/verify.sh`: 357 passed, 0 failed; Scarlet streamed dialogue and class-pick witness passed. Official run [52600722785](https://github.com/LuminousInk/5686G/actions/runs/52600722785), Phase 3 artifact 18179600818.
+- Actual Forward+ Vulkan software rendering: 12 Phase 3 frames, 1,470 draw calls, 1,308,065 visible triangles and 2,343,572,555 estimated VRAM bytes. `artifacts/phase3_budget.json` is the exact generated report. No physical GPU or phone benchmark is claimed.
+- Independent world capture: all 18 requested native PNGs and counters were captured from the same source. 17 capture processes exited cleanly; River Walk wrote its PNG and counters, then timed out during shutdown (exit 124). A targeted retry [52606624810](https://github.com/LuminousInk/5686G/actions/runs/52606624810) reproduced the exact same PNG and metric hashes but again timed out on shutdown. This is a renderer teardown limitation; no clean full-world workflow pass is claimed.
+- `artifacts/world_budget.json` is the original `tools/world_budget.py` computation from all 18 genuine captured views and the newly verified Phase 3 report. It reports the measured budget only: 752 draw calls, 1,503,030 visible triangles, 2,559,711,275 estimated VRAM bytes. The River Walk capture's repeated byte-identical image and metrics are preserved in artifacts 18180004039 and 18182070521. The world budget pass is not a claim that every capture process shut down cleanly.
+- Only tracked public project source was rendered. No private asset payloads are included in this source integration or in its report.
