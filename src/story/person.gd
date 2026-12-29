@@ -106,6 +106,8 @@ func seat(at: Vector3) -> void:
 
 # Where they go in a raid. Being asked to stand can change it.
 func post() -> Dictionary:
+	if spec.has("opening_raid") and game.director.label=="raid_640":
+		return spec.opening_raid
 	var asked: Dictionary = spec.get("stand",{})
 	return asked if asked and game.story.has(asked["if"]) else spec.raid
 
@@ -223,8 +225,12 @@ func walk(delta: float, away: float) -> void:
 		settle()
 		return
 	var way := flat.normalized()
-	# Do not walk through the player.
-	if away<1.1 and way.dot(global_position.direction_to(game.player.global_position))>.3:
+	# Keep the ordinary no-walk-through-player rule for every existing role.
+	var blocked := away<1.1 and way.dot(global_position.direction_to(game.player.global_position))>.3
+	if hiding and spec.has("opening_raid") and game.director.label=="raid_640":
+		# The exact baked first-bell route uses actual capsule clearance, even in the proximity cone.
+		blocked = not preload("res://story/person_raid_detour.gd").step_clear(self,way*minf(HASTE*delta,flat.length()))
+	if blocked:
 		stuck += delta
 		if stuck>.2 and clip!="idle":
 			play("idle")

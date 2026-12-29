@@ -29,7 +29,19 @@
   "raid_prologue_after": [
    {
     "who": "Deacon",
-    "say": "Gate clear, boss. Four made it here; let's keep it four. The quartermaster's in the shed."
+    "say": "Gate clear. Your quartermaster's waiting in the shed by the black locomotive.",
+    "unless": ["pilot_light_job_taken"]
+   },
+   {
+    "who": "Deacon",
+    "say": "Gate clear. Finish the No. 6 power decision with your quartermaster.",
+    "if": ["pilot_light_job_taken"],
+    "unless": ["pilot_light_resolved"]
+   },
+   {
+    "who": "Deacon",
+    "say": "Gate clear. You've settled the power schedule. Time to start rebuilding.",
+    "if": ["pilot_light_resolved"]
    }
   ],
   "raid_640": [
