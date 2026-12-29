@@ -112,6 +112,7 @@ func fill(light, level: float) -> void:
 			if lamp is OmniLight3D:
 				bounced[lamp] = lamp.light_energy
 	light.env.ambient_light_energy = ambient*level
+	YardLight.dim(game.get_parent(),level)
 	light.env.fog_light_energy = maxf(level,.12)
 	for lamp in bounced:
 		lamp.light_energy = bounced[lamp]*maxf(level,.3)

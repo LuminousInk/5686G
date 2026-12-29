@@ -91,6 +91,7 @@ func place(id: String, at: Vector3, turn: float) -> void:
 	var model := Visuals.mount(self,{"mesh_path":FREIGHT % id})
 	model.position = at
 	model.rotation_degrees.y = turn
+	YardShade.simplify(model,id)
 
 
 # The lighting inspector hands surfaces their paint back, so keep the boxes under the containers empty.
@@ -114,6 +115,8 @@ func country() -> void:
 	env.adjustment_saturation = .9
 	env.adjustment_contrast = 1.05
 	zone.lighting.exposure.auto_exposure_scale = .78
+	if zone.lighting.hybrid.scanned:
+		YardLight.set_day(zone,self)
 	dome = MeshInstance3D.new()
 	var ball := SphereMesh.new()
 	ball.radius = 900
@@ -123,6 +126,9 @@ func country() -> void:
 	var air := ShaderMaterial.new()
 	air.shader = preload("res://world/yard_sky.gdshader")
 	air.set_shader_parameter("sun",zone.lighting.sun.global_basis.z)
+	if ResourceLoader.exists("res://archive/yardlook/sky.webp","Texture2D"):
+		air.set_shader_parameter("photo",load("res://archive/yardlook/sky.webp"))
+		air.set_shader_parameter("pictured",true)
 	air.render_priority = -100
 	ball.material = air
 	dome.mesh = ball
@@ -130,6 +136,45 @@ func country() -> void:
 	dome.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	add_child(dome)
 	zone.get_node("Yucca/Mesh").hide()
+	if zone.lighting.hybrid.scanned and YardPlants.ready():
+		dress()
+		return
 	for patch in YardLand.brush(zone.get_node("Sidings/Mesh").mesh,game.cover_stacks+YardMoves.keep_clear(game.plots.plan)):
 		add_child(patch)
 
+
+
+# Photographed soil, drifts, plants and a skyline, where that art is installed.
+func dress() -> void:
+	var marks := YardMarks.new(game.plots.plan,game.data("zones/roundhouse_greybox"))
+	add_child(marks)
+	var hybrid = zone.lighting.hybrid
+	hybrid.soil()
+	for skin in hybrid.cache.values():
+		if skin is ShaderMaterial:
+			skin.set_shader_parameter("marks",marks.get_texture())
+	var boxes := []
+	for row in game.cover_stacks:
+		boxes.append([Vector2(row[0],row[1]),Vector2(3.03,1.22),PI*.5 if row[2] else 0.0])
+	var bank := MeshInstance3D.new()
+	bank.name = "Drifts"
+	bank.mesh = YardDrift.against(boxes)
+	bank.material_override = hybrid.soil()
+	bank.layers |= Visuals.BOUNCED
+	bank.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(bank)
+	var taken := {}
+	for p in zone.get_node("Sidings/Mesh").mesh.get_faces():
+		taken[Vector2i(floori(p.x),floori(p.z))] = true
+	var clear: Array = game.cover_stacks+YardMoves.keep_clear(game.plots.plan)
+	var blocked := func(at: Vector2) -> bool:
+		if at.y<-9 and absf(at.x)<31 and at.y>-36 or at.distance_to(Vector2(8,14))<4 or at.distance_to(Vector2(13,14.4))<4.5:
+			return true
+		for x in [-1,0,1]:
+			for y in [-1,0,1]:
+				if taken.has(Vector2i(floori(at.x)+x,floori(at.y)+y)):
+					return true
+		return clear.any(func(row): return absf(at.x-row[0])<(2.0 if row[2] else 3.8) and absf(at.y-row[1])<(3.8 if row[2] else 2.0))
+	YardPlants.grow(self,taken,blocked,boxes)
+	YardFar.build(self,game)
+	hybrid.cache["scrub"] = YardFar.paint

@@ -3,6 +3,11 @@ render_mode unshaded, cull_front, fog_disabled, shadows_disabled, depth_draw_nev
 
 // Thin high cloud and a few broken banks over the physical sky.
 uniform vec3 sun = vec3(0.0, 0.4, 1.0);
+// A photographed fair-weather sky where the art is present; its own sun sits at `photo_sun` across the picture.
+uniform sampler2D photo : source_color, filter_linear, repeat_enable;
+uniform bool pictured = false;
+uniform float photo_sun = 0.598;
+uniform float photo_span = 0.5234;
 varying vec3 way;
 
 void vertex() {
@@ -35,8 +40,26 @@ float cloud(vec2 p, int octaves) {
 	return sum;
 }
 
+vec3 seen_sky(vec3 d) {
+	vec3 light = normalize(sun);
+	float turn = (atan(d.x, -d.z) - atan(light.x, -light.z)) / TAU + photo_sun;
+	float high = asin(clamp(d.y, -1.0, 1.0));
+	vec2 at = vec2(fract(turn), clamp((0.5 - high / PI) / photo_span, 0.002, 0.998));
+	vec3 sky = textureLod(photo, at, 0.0).rgb;
+	// Hot-country blue: paler and dustier than the picture, most of all low down.
+	sky = mix(vec3(dot(sky, vec3(0.2126, 0.7152, 0.0722))), sky, 0.80) * vec3(1.06, 1.0, 0.94);
+	float toward = max(dot(d, light), 0.0);
+	vec3 haze = mix(vec3(0.60, 0.63, 0.64), vec3(0.86, 0.78, 0.66), pow(toward, 3.0));
+	sky = mix(sky, haze, 0.88 * exp(-max(d.y, 0.0) * 15.0));
+	return sky + vec3(1.0, 0.86, 0.66) * (0.10 * pow(toward, 6.0) + 0.55 * pow(toward, 60.0) + 6.0 * smoothstep(0.99985, 0.99994, toward));
+}
+
 void fragment() {
 	vec3 d = normalize(way);
+	if (pictured) {
+		ALBEDO = seen_sky(d);
+		ALPHA = 1.0;
+	} else {
 	float up = max(d.y, 0.0);
 	vec3 light = normalize(sun);
 	float toward = max(dot(d, light), 0.0);
@@ -62,4 +85,5 @@ void fragment() {
 	sky = mix(sky, tone, bank * 0.90 * seen);
 	ALBEDO = sky * 1.0;
 	ALPHA = 1.0;
+	}
 }

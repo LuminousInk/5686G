@@ -199,8 +199,9 @@ static func build(game,body:StaticBody3D)->bool:
  # Clear original overrides while their indices are still valid; then install
  # matching new visual/collider and remove exactly the obsolete cache pair.
  for i in original.mesh.get_surface_count():original.set_surface_override_material(i,null)
- mesh.surface_set_material(0,soil)
- original.mesh=mesh;original.material_override=soil;original.layers|=Visuals.BOUNCED
+ var skin:Material=rig.hybrid.soil() if rig.hybrid.scanned else soil
+ mesh.surface_set_material(0,skin)
+ original.mesh=mesh;original.material_override=skin;original.layers|=Visuals.BOUNCED
  original.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  original.show();collider.shape=shape
  rig.surfaces.remove_at(old_slot);rig.originals.remove_at(old_slot)

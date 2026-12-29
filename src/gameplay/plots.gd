@@ -25,7 +25,7 @@ func _init(session) -> void:
 		bodies.append(null)
 	YardMoves.apply(game,plan)
 	if YardMoves.ready():
-		YardTrack.lay(self,plan.yard.tracks,game.get_parent().get_node("Sidings/Mesh").mesh)
+		YardTrack.lay(self,plan.yard.tracks,game.get_parent().get_node("Sidings/Mesh").mesh,game.get_parent().lighting.hybrid)
 
 
 func _ready() -> void:
