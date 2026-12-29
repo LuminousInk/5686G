@@ -5,8 +5,8 @@ extends Node
 # The yard's bounce light is baked for the afternoon, so it is turned down as the sun goes and a light grade does the rest.
 const LOOKS := {
 	# brightness, saturation, shadows, highlights, sun colour, sun strength, lamps, bounced light, darkness, clock out on the road
-	"noon":[1.0,.9,Color(0,0,0),Color(1,1,1),Color("ffe2b8"),1.0,1.0,1.0,0.0,15.9],
-	"late":[.97,.94,Color(.012,.006,0),Color(1,.96,.88),Color("ffd2a0"),1.0,1.1,1.0,0.0,16.4],
+	"noon":[1.0,.94,Color(0,0,0),Color(1,1,1),Color("fff3e2"),1.0,1.0,1.0,0.0,15.9],
+	"late":[.98,.95,Color(.006,.004,.002),Color(1,.985,.95),Color("ffe6c8"),1.0,1.1,1.0,0.0,16.4],
 	"sunset":[.94,.98,Color(.022,.01,.014),Color(1,.9,.78),Color("ffa765"),.95,1.5,.9,.1,17.5],
 	"dusk":[.92,.9,Color(.014,.012,.03),Color(.95,.92,1),Color("e58f7a"),.42,2.0,.55,.45,18.1],
 	"night":[1.0,.86,Color(.004,.008,.018),Color(.9,.95,1),Color("9fbcff"),.3,2.6,.36,1.0,20.0],
@@ -72,6 +72,11 @@ func _process(delta: float) -> void:
 	light.lamp.light_energy = lamp*now[6]
 	fill(light,now[7])
 	yard.set_dark(now[8])
+	var above = game.get_node("YardSet").dome
+	if above:
+		# The pictured sky takes the hour's colour with the sun.
+		var hue: Color = Color.WHITE.lerp(now[4],.55)*lerpf(.30,1.0,clampf(now[5],0,1))
+		above.mesh.material.set_shader_parameter("hour",Vector3(hue.r,hue.g,hue.b))
 	if not still or Engine.get_process_frames()%30==0:
 		ramp.gradient.set_color(0,now[2])
 		ramp.gradient.set_color(1,now[3])
@@ -112,6 +117,7 @@ func fill(light, level: float) -> void:
 			if lamp is OmniLight3D:
 				bounced[lamp] = lamp.light_energy
 	light.env.ambient_light_energy = ambient*level
+	YardLight.dim(game.get_parent(),level)
 	light.env.fog_light_energy = maxf(level,.12)
 	for lamp in bounced:
 		lamp.light_energy = bounced[lamp]*maxf(level,.3)

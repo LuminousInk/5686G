@@ -118,7 +118,7 @@ static func grade(game) -> void:
 		for i in EFFECTS.size():
 			sky.set(EFFECTS[i],full[sky][i] and (level==2 or (level==1 and i>=2)))
 	if DisplayServer.get_name()!="headless" and (level<2 or not full.is_empty()):
-		RenderingServer.directional_shadow_atlas_set_size([1024,2048,int(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size",4096))][level],true)
+		RenderingServer.directional_shadow_atlas_set_size([1024,2048,4096][level],true)
 		game.get_viewport().mesh_lod_threshold = [4.0,2.0,1.0][level]
 
 

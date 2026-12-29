@@ -44,6 +44,7 @@ static func hull(root: Node3D, plot: Dictionary, n: int, high := 0.0) -> Node3D:
 	var model := Visuals.mount(root,{"mesh_path":YardSet.FREIGHT % id})
 	if not model:
 		model = PlotBuild.part(root,[1,"box",0,0,0,span(plot)-.4,top(plot)-.06,2.4,0,["red","green","steel"][pick%3]],{"main":"#6f6a5f","trim":"#b0742c"})
+	YardShade.simplify(model,id)
 	model.position.y += high
 	model.rotation_degrees.y += 180.0*(pick%2)
 	return model
