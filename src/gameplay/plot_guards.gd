@@ -66,17 +66,6 @@ func figure(faction: String, guard: Dictionary, at: Vector3, colours: Dictionary
 			model = Visuals.mount(body,{"mesh_path":"res://archive/"+LOOKS.get(faction,"characters/raider.gltf")})
 	if not model:
 		PlotBuild.part(body,[1,"cyl",0,0,0,.5,1.75 if not turret else 1.0,.5,0,"main"],colours)
-	var tag := Label3D.new()
-	tag.text = guard.title.to_upper()
-	tag.font = HudArt.font()
-	tag.font_size = 34
-	tag.pixel_size = .004
-	tag.modulate = HudArt.INK
-	tag.outline_size = 8
-	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	tag.position.y = 1.5 if turret else 2.15
-	tag.visibility_range_end = 14
-	body.add_child(tag)
 	var glare: Node3D = Rig.barrel_flash()
 	if turret:
 		glare.position = Vector3(0,.85,.75)

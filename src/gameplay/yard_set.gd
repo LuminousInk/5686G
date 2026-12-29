@@ -158,7 +158,8 @@ func dress() -> void:
 		boxes.append([Vector2(row[0],row[1]),Vector2(3.03,1.22),PI*.5 if row[2] else 0.0])
 	var bank := MeshInstance3D.new()
 	bank.name = "Drifts"
-	bank.mesh = YardDrift.against(boxes)
+	# Sand does not bank up on ground that is kept clear for building.
+	bank.mesh = YardDrift.against(boxes.filter(func(box): return not YardMoves.on_plot(game.plots.plan,box[0],4.6)))
 	bank.material_override = hybrid.soil()
 	bank.layers |= Visuals.BOUNCED
 	bank.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -175,6 +176,23 @@ func dress() -> void:
 				if taken.has(Vector2i(floori(at.x)+x,floori(at.y)+y)):
 					return true
 		return clear.any(func(row): return absf(at.x-row[0])<(2.0 if row[2] else 3.8) and absf(at.y-row[1])<(3.8 if row[2] else 2.0))
-	YardPlants.grow(self,taken,blocked,boxes)
+	YardPlants.grow(self,taken,blocked,boxes,func(at: Vector2, spare: float) -> bool: return YardMoves.on_plot(game.plots.plan,at,spare))
 	YardFar.build(self,game)
+	loading_step()
 	hybrid.cache["scrub"] = YardFar.paint
+
+
+# The step by the mess hall plot is poured concrete, not a plain block.
+func loading_step() -> void:
+	var root := "res://archive/yardlook/concrete_"
+	if not ResourceLoader.exists(root+"color.webp","Texture2D"):
+		return
+	var skin := StandardMaterial3D.new()
+	skin.albedo_texture = load(root+"color.webp")
+	skin.albedo_color = Color(.62,.60,.56)
+	skin.normal_enabled = true
+	skin.normal_texture = load(root+"normal.webp")
+	skin.roughness = .95
+	skin.uv1_triplanar = true
+	skin.uv1_scale = Vector3.ONE*.5
+	zone.get_node("Step/Mesh").material_override = skin

@@ -41,7 +41,7 @@ static func dry(mesh: Mesh, tint: Color) -> Material:
 
 
 # `taken` holds the metre squares with rail in them; `boxes` the footprints weeds like to grow against.
-static func grow(root: Node3D, taken: Dictionary, blocked: Callable, boxes: Array) -> void:
+static func grow(root: Node3D, taken: Dictionary, blocked: Callable, boxes: Array, building := Callable()) -> void:
 	var dice := RandomNumberGenerator.new()
 	dice.seed = 5686
 	var clump := FastNoiseLite.new()
@@ -73,6 +73,9 @@ static func grow(root: Node3D, taken: Dictionary, blocked: Callable, boxes: Arra
 		var at := Vector2(dice.randf_range(-62,62),dice.randf_range(-46,62))
 		if at.length()>11:
 			spots[2].append([at,dice.randf_range(.5,1.8)*(2.4 if dice.randf()<.06 else 1.0)])
+	if building.is_valid():
+		for i in spots.size():
+			spots[i] = spots[i].filter(func(spot): return not building.call(spot[0],1.6 if i==1 else .6))
 	scatter(root,"Bunchgrass",meshes("grass_medium_02",GRASS),spots[0],1.75,Color(1.75,1.5,1.05),34,dice)
 	scatter(root,"Sage",meshes("wild_rooibos_bush",BRUSH),spots[1],2.0,Color(1.5,1.35,1.05),NEAR,dice)
 	scatter(root,"Stones",meshes("namaqualand_stones_01",STONES),spots[2],1.6,Color(1.0,.93,.82),30,dice)
@@ -97,6 +100,9 @@ static func scatter(root: Node3D, label: String, kinds: Array[Mesh], spots: Arra
 		var middle := Vector3((key.x+.5)*CELL,0,(key.z+.5)*CELL)
 		var box: AABB = batch.mesh.get_aabb()
 		var lift := -box.position.y-.015
+		var feet := PackedVector2Array()
+		for row in rows:
+			feet.append(row[0])
 		var foot := Vector3(box.get_center().x,0,box.get_center().z)
 		for i in rows.size():
 			var grown: float = rows[i][1]*size
@@ -104,6 +110,7 @@ static func scatter(root: Node3D, label: String, kinds: Array[Mesh], spots: Arra
 			batch.set_instance_transform(i,Transform3D(turn,Vector3(rows[i][0].x,lift*grown,rows[i][0].y)-middle-turn*foot))
 		var view := MultiMeshInstance3D.new()
 		view.name = label
+		view.set_meta("feet",feet)
 		view.multimesh = batch
 		view.material_override = paints[key.y]
 		view.position = middle

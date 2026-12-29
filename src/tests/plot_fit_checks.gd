@@ -23,8 +23,9 @@ static func run(game, check: Callable) -> void:
 	found.clear()
 	for view: MultiMeshInstance3D in zone.find_children("*","MultiMeshInstance3D",true,false):
 		if view.multimesh and view.is_visible_in_tree() and not ours(view,game):
-			for n in view.multimesh.instance_count:
-				var spot: Vector3 = view.global_transform*view.multimesh.get_instance_transform(n).origin
+			# Plants note where they stand; without a renderer a batch forgets its own transforms.
+			for foot in view.get_meta("feet",[]):
+				var spot := Vector3(foot.x,.1,foot.y)
 				for bed in beds:
 					var p: Vector3 = bed.back*spot
 					if absf(p.x)<bed.half.x and absf(p.z)<bed.half.y and p.y<HIGH:
@@ -88,6 +89,9 @@ static func run(game, check: Callable) -> void:
 
 static func ours(node: Node, game) -> bool:
 	while node:
+		# People walk on and off; crews are meant to be there.
+		if node==game.people:
+			return true
 		if node==game.plots or node==game.player:
 			return true
 		if node is StaticBody3D and node.has_meta("plot"):

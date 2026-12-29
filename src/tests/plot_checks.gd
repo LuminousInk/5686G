@@ -189,13 +189,17 @@ static func run(game, check: Callable) -> void:
 # test, for both full moved layout and fallback before/after wall.
 static func entrance_rays(yard,space:PhysicsDirectSpaceState3D)->Array:
 	var hits:Array=[]
+	# Somebody standing in a gate is not a wall.
+	var folk:Array[RID]=[]
+	for body in yard.game.people.find_children("*","CharacterBody3D",true,false)+yard.game.people.find_children("*","StaticBody3D",true,false):
+		folk.append(body.get_rid())
 	for lane in yard.defense.lanes:
 		var points:Array=yard.defense.way(lane)
 		var from:Vector3=points[0]+Vector3.UP
 		var ahead:Vector3=points[0].direction_to(points[1])
 		for side in [-1.5,0,1.5]:
 			var shift:Vector3=ahead.cross(Vector3.UP)*side
-			hits.append(space.intersect_ray(PhysicsRayQueryParameters3D.create(from+shift,from+ahead*20+shift)))
+			hits.append(space.intersect_ray(PhysicsRayQueryParameters3D.create(from+shift,from+ahead*20+shift,0xffffffff,folk)))
 	for x in [-4.5,0,4.5]:
-		hits.append(space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x,1,42),Vector3(x,1,17))))
+		hits.append(space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x,1,42),Vector3(x,1,17),0xffffffff,folk)))
 	return hits

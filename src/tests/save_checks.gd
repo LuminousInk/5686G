@@ -59,12 +59,25 @@ static func run(game, check: Callable) -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(saves.slot))
 
 
+# Say what did not come back, so a failure explains itself.
+static func changed(old, new, path := "") -> void:
+	if typeof(old)==typeof(new) and old is Dictionary:
+		for key in old.keys()+new.keys().filter(func(k): return not old.has(k)):
+			changed(old.get(key),new.get(key),path+"/"+str(key))
+	elif typeof(old)==typeof(new) and old is Array and old.size()==new.size():
+		for i in old.size():
+			changed(old[i],new[i],path+"/"+str(i))
+	elif typeof(old)!=typeof(new) or old!=new:
+		print("SAVE CHANGED ",path," ",str(old).left(160)," > ",str(new).left(160))
+
+
 static func settlement(game, check: Callable) -> void:
 	var yard = game.yard
 	yard.edit.shelve("wall",77)
 	var before: Dictionary = game.saves.snapshot()
 	var text := JSON.stringify(before,"",true,true)
 	var ok: bool = game.saves.restore(text)
+	changed(before,game.saves.snapshot())
 	check.call(ok and before==game.saves.snapshot() and yard.edit.stock.wall==[77],"heights, turns, wires and stock survive a load")
 	var hostile := 0
 	var edits := [

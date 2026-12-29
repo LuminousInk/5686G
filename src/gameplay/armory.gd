@@ -218,12 +218,12 @@ func present_action(end: Vector3, soft: bool, spec: Dictionary) -> void:
 		view.fire(soft,spec)
 
 
-# Mark a hit on the reticle. A head hit has its own mark and sound, and counts for half as much again.
+# Mark a hit on the reticle. A head hit has its own mark and sound, and shakes them harder; the damage is the same.
 func confirm(body: CharacterBody3D, at: Vector3, amount: int) -> void:
 	var top: float = body.get_child(0).position.y*2
 	mark = "head" if at.y-body.global_position.y>top*.77 else "body"
 	body.set_meta("head_hit",mark=="head")
-	game.hurt(body,ceili(amount*1.5) if mark=="head" else amount)
+	game.hurt(body,amount)
 	if int(body.get_meta("hp"))<=0:
 		mark = "kill"
 	# A steady hand is repaid in breath, not in damage.

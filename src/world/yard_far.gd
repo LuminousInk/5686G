@@ -123,6 +123,10 @@ static func poles(root: Node3D, ground: Callable) -> void:
 	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	dark.albedo_color = Color(.10,.10,.10,.65)
 	dark.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	# Gone before the posts are too thin to see, or the wire hangs from nothing.
+	dark.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	dark.distance_fade_min_distance = 130
+	dark.distance_fade_max_distance = 60
 	strung.material_override = dark
 	strung.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(strung)

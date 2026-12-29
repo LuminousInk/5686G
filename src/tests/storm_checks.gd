@@ -89,9 +89,13 @@ static func run(game, check: Callable) -> void:
 		await tree.physics_frame
 	var defense = game.yard.defense
 	var done: int = defense.completed
-	ok = defense.active and defense.label=="storm" and defense.attackers.size()==6 and storm.came
-	for i in 60:
+	ok = defense.active and defense.label=="storm" and defense.attackers.size()+defense.arrival.rows.size()==6 and storm.came
+	# The first few come straight in and the rest walk up behind them.
+	for i in 900:
 		await tree.physics_frame
+		if i>60 and defense.arrival.rows.is_empty():
+			break
+	ok = ok and defense.attackers.size()==6
 	var glows: int = storm.parts[3].eyes.size()
 	var moving: bool = defense.attackers[0].position.z<52.5
 	for enemy in defense.attackers.duplicate():

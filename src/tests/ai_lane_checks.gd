@@ -154,7 +154,8 @@ static func search(game,tree:SceneTree,check:Callable,raid:Callable,stop:Callabl
 	# In the dressed yard the first glimpse occurs far outside the plaza.
 	# Require the actual three pursuers to be present before testing loss of sight.
 	var assembled:=false
-	for i in 900:
+	# Raids walk in from well beyond the gates now, so give them the time that takes.
+	for i in 3600:
 		await tree.physics_frame
 		if wave.squad.fresh==0:
 			assembled=wave.attackers.size()==3 and wave.attackers.all(func(e): return e.visible and e.has_meta("pursuing") and e.position.distance_to(wave.squad.known)<12.0)

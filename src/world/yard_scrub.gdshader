@@ -10,6 +10,8 @@ void vertex() {
 	pick = INSTANCE_CUSTOM;
 	vec3 at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	VERTEX.xz += vec2(0.012, 0.006) * sin(TIME * 1.3 + at.x * 0.3) * (1.0 - UV.y) * (1.0 - UV.y);
+	// Seen from the overview the land ends well before the furthest brush does.
+	if (CAMERA_POSITION_WORLD.y > 12.0 && distance(at.xz, CAMERA_POSITION_WORLD.xz) > 120.0) { VERTEX *= 0.0; }
 	NORMAL = normalize(vec3(VERTEX.x * 1.4, 0.35 + VERTEX.y, VERTEX.z * 1.4));
 }
 

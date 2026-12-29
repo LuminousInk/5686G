@@ -39,7 +39,12 @@ static func flash(actor: CharacterBody3D, look: Node3D, down: bool) -> void:
 		paint.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 		paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		paints[actor.get_instance_id()] = paint
-		actor.tree_exiting.connect(func(): paints.erase(actor.get_instance_id()))
+		actor.tree_exiting.connect(func():
+			# Somebody can be cleared away mid-flash; take the paint off before it goes.
+			for mesh in look.find_children("*","MeshInstance3D",true,false):
+				if mesh.material_overlay==paint:
+					mesh.material_overlay = null
+			paints.erase(actor.get_instance_id()))
 	var meshes := look.find_children("*","MeshInstance3D",true,false)
 	for mesh: MeshInstance3D in meshes:
 		mesh.material_overlay = paint

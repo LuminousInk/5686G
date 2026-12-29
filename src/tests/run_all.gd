@@ -126,7 +126,14 @@ func run() -> void:
 	await preload("res://tests/town_checks.gd").run(game,check)
 	# The build checks raise their hut on the tanker's patch of floor, so it stands aside for them.
 	game.fixtures.release("fev_tanker").free()
+	# So do the markers of the two shed sites it shares the floor with.
+	var sites: Array = game.plots.bodies.filter(func(body): return body and body.position.z<-16)
+	for body in sites:
+		body.collision_layer = 0
 	await preload("res://tests/build_checks.gd").run(game,check)
+	for body in sites:
+		if is_instance_valid(body):
+			body.collision_layer = 1
 	game.fixtures.refresh()
 	await preload("res://tests/story_checks.gd").run(game,check)
 	await preload("res://tests/sound_checks.gd").run(game,check)
@@ -268,6 +275,11 @@ func power_defense(game) -> void:
 	game.invincible = true
 	for i in 7200:
 		await physics_frame
+		# The heavy gunner stands off beyond any turret and takes the wiring apart. He is the player's job.
+		if i>1500:
+			for foe in yard.defense.attackers.duplicate():
+				if is_instance_valid(foe) and foe.visible and foe.get_meta("enemy")=="riveter":
+					game.hurt(foe,20)
 		if not yard.defense.active:
 			break
 	game.invincible = false

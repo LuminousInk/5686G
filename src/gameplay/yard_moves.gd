@@ -42,6 +42,18 @@ static func keep_clear(plan: Dictionary) -> Array:
 	return rows
 
 
+# Whether a point lies on a building site, or within `spare` metres of one.
+static func on_plot(plan: Dictionary, at: Vector2, spare := 0.0) -> bool:
+	for plot in plan.plots:
+		if plot.size=="wall":
+			continue
+		var half := PlotBuild.size_of(plot)*.5
+		var here := (at-Vector2(plot.position[0],plot.position[1])).rotated(deg_to_rad(plot.yaw))
+		if absf(here.x)<half.x+spare and absf(here.y)<half.z+spare:
+			return true
+	return false
+
+
 static func apply(game, plan: Dictionary) -> void:
 	YardLift.apply(game.get_parent(),plan)
 	if not ready():

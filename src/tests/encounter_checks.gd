@@ -45,7 +45,13 @@ static func run(game, check: Callable) -> void:
 			break
 	ok = ok and game.hp<hp
 	game.hurt(bot,1000)
-	await ticks(game,500)
+	# The dead lie where they fell while anybody is looking, then go. Walk past them and look away.
+	game.player.position = Vector3(0,.003,62)
+	game.player.rotation.y = PI
+	for i in 60:
+		await ticks(game,50)
+		if not is_instance_valid(bot) and not is_instance_valid(hunter) and not is_instance_valid(ghoul):
+			break
 	check.call(ok and not wave.active and not is_instance_valid(bot) and not is_instance_valid(hunter) and not is_instance_valid(ghoul)
 		and game.bag.count("circuitry")==start+3,"Gate 4 | stagger, collapse, suppression, recover parts and clean up")
 
