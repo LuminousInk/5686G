@@ -4,9 +4,6 @@ permissions:
   contents: read
 jobs:
   validate:
-    # The isolated review branch runs the same verification after regenerating stale renderer evidence.
-    # Restore this ordinary workflow before the final merge; do not treat a skipped job as approval.
-    if: github.ref_name != 'dot/unified-integration-20261228' && github.head_ref != 'dot/unified-integration-20261228'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
