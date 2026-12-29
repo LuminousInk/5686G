@@ -1,0 +1,217 @@
+name: Portable exact combined renderer and full native evidence
+on:
+  push:
+    branches: [dot/portable-opening-combined-render-20261229]
+permissions:
+  contents: read
+concurrency:
+  group: portable-opening-combined-render-20261229
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 529e133e91dd998c68ee6dc34a4d955bf576121f
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema==4.26.0 Pillow==13.0.0
+      - name: Install software Vulkan and Xvfb
+        run: sudo apt-get update -qq && sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Install pinned Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Exact combined portable source and clean import
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 529e133e91dd998c68ee6dc34a4d955bf576121f
+          test "$(git hash-object src/gameplay/front.gd)" = 38f2ddb26b6d4afdfee9a9498bfd4ed03c031f71
+          test "$(git hash-object src/gameplay/pad_pages.gd)" = 062d820fe3e0591290a73f3d3dfe077144718578
+          test "$(git hash-object src/gameplay/pad_pause_actions.gd)" = 823435e0ce35ea39275dc08412a6026397454a5a
+          test "$(git hash-object src/gameplay/pad_screen.gd)" = 82579d6bced1da13d69c99c96831b8a282022a2b
+          test "$(git hash-object src/gameplay/thumb_decisions.gd)" = b282e7ee433986f90cf3cb9c6b7f92669a005d7b
+          test "$(git hash-object src/gameplay/thumbs.gd)" = 5aec5b2aad36082372cf399a8ada678a5e14cf8e
+          test "$(git hash-object src/gameplay/thumbs_portrait_layout.gd)" = c4e1cb07bc8a09bddaf57a718660f8a48c1d4cd7
+          test "$(git hash-object src/private_preview/source_quartermaster.gd)" = 9343e5d6dd952840174573df592b66929a543860
+          test "$(git hash-object src/story/authored_repeat.gd)" = cfdb81b25bad390e9e32fd1c03517b8141b4736c
+          test "$(git hash-object src/story/person_authored_presentation.gd)" = b4767112aafd4f594f39a68cdcb46fcbdccac53b
+          test "$(git hash-object src/tests/authored_repeat_native.gd)" = b13a6fc4de6c1383dbaf7f347761c546ebabcb1a
+          test "$(git hash-object src/tests/campaign_mobile_decisions.gd)" = 48bede8c216a8430bc4ca36f152e578db164ce97
+          test "$(git hash-object src/tests/yard_uv_tangent_native.gd)" = 8be535db0b660a2120939414f5da39a436504e42
+          test "$(git hash-object src/world/yard_earthwork.gd)" = eea6379ea4fef348803fb0564ca7f60428cc575a
+          test "$(git hash-object src/world/yard_uv_tangents.gd)" = f63ee8c4ebe7bf5d55e0a0da2c0c5c1b5f223c27
+          test "$(git hash-object tools/render_qa.sh)" = dd7ac057c74b741a54850985c1d0be93d9983c10
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test "$(git hash-object tools/capture_load.gd)" = 6b22711c95c53fc3b44127f5df97e5fd1dcb7532
+          test "$(git hash-object tools/world_budget.py)" = ca23cb10755a0fbea6e47bdb127a439f747e8fb5
+          test "$(git hash-object src/tests/campaign_opening.gd)" = 9beb7ae0b78537b0b4f557dc68eb31041a92a4f6
+          godot --headless --path src --import 2>&1 | tee unified-import.log
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' unified-import.log; then exit 1; fi
+          mkdir -p "$RUNNER_TEMP/portable-render"
+          cat > "$RUNNER_TEMP/portable-render/native-observer.sh" <<'SH'
+          #!/usr/bin/env bash
+          # QA-only native child/wrapper diagnostic. No process signal except stopping
+          # its own observer after genuine child exit. Outer timeout remains mandatory.
+          set -uo pipefail
+          : "${QA_NATIVE_VIEW_LOG:?fresh actual per-view tee log path}"
+          : "${QA_NATIVE_THREAD_LOG:?fresh actual thread diagnostic path}"
+          godot "$@" &
+          native=$!
+          echo "QA_NATIVE_PID $native"
+          (
+            seen=0
+            snapshots=0
+            while kill -0 "$native" 2>/dev/null; do
+              sleep 5
+              kill -0 "$native" 2>/dev/null || break
+              if grep -Fq "$WORLD_VIEW.png mean=" "$QA_NATIVE_VIEW_LOG" 2>/dev/null; then
+                ((seen+=5))
+                if (( seen>=20 && snapshots<3 && seen%20==0 )); then
+                  {
+                    echo "QA_NATIVE_STILL_ALIVE_AFTER_CAPTURE seconds_at_least=$seen"
+                    ps -L -p "$native" -o pid,tid,stat,pcpu,wchan:32,comm || true
+                    if [[ -r /proc/$native/status ]]; then
+                      grep -E '^(Name|State|Threads|VmRSS|VmSwap|voluntary_ctxt_switches|nonvoluntary_ctxt_switches):' "/proc/$native/status" || true
+                    fi
+                  } >> "$QA_NATIVE_THREAD_LOG"
+                  ((snapshots+=1))
+                fi
+              fi
+            done
+          ) >/dev/null 2>&1 &
+          observer=$!
+          wait "$native"
+          rc=$?
+          echo "QA_NATIVE_EXIT status=$rc"
+          kill "$observer" 2>/dev/null || true
+          wait "$observer" 2>/dev/null || true
+          exit "$rc"
+          SH
+          bash -n "$RUNNER_TEMP/portable-render/native-observer.sh"
+          git diff --exit-code
+      - name: Actual fresh Phase 3 budget, HUD and GI
+        run: |
+          set -euo pipefail
+          SKIP_WORLD_CAPTURE=1 LP_NUM_THREADS=2 QA_TIMEOUT=720s bash tools/render_qa.sh 2>&1 | tee unified-render.log
+      - name: Actual 18 independent world views, each clean child and wrapper exit
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/portable-render"
+          export QA_DIR="$out/visuals" LP_NUM_THREADS=2 LIBGL_ALWAYS_SOFTWARE=1
+          mkdir -p "$QA_DIR"
+          unset TRAILER_DIR V0_RELAY CITY_PRINT QA_EXPLICIT_TEARDOWN
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          export VK_DRIVER_FILES="${icds[0]}"
+          failed=()
+          # Independent genuine views are collected even if an earlier one fails:
+          # no retry and no aggregate if any actual exit or capture gate fails.
+          for view in highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket poseidon paluxy relief boxcar_gate capitol mission stockyards walk entry chapel; do
+            export WORLD_VIEW="$view"
+            export QA_NATIVE_VIEW_LOG="$out/$view.log" QA_NATIVE_THREAD_LOG="$out/$view-threads.log"
+            : > "$QA_NATIVE_THREAD_LOG"
+            echo "Starting $view"
+            set +e
+            timeout --kill-after=20s 420s xvfb-run -a bash "$out/native-observer.sh" --fixed-fps 30 --path src --resolution 1280x720 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- world 2>&1 | tee "$QA_NATIVE_VIEW_LOG"
+            codes=("${PIPESTATUS[@]}")
+            set -e
+            printf '%s outer=%s tee=%s\n' "$view" "${codes[0]}" "${codes[1]}" | tee -a "$out/native-exits.txt"
+            if [[ "${codes[0]}" != 0 || "${codes[1]}" != 0 ]] || \
+              ! grep -Fq 'QA_NATIVE_EXIT status=0' "$QA_NATIVE_VIEW_LOG" || \
+              ! grep -Fq "$view.png mean=" "$QA_NATIVE_VIEW_LOG" || \
+              ! grep -qi llvmpipe "$QA_NATIVE_VIEW_LOG" || \
+              grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$QA_NATIVE_VIEW_LOG" || \
+              [[ ! -s "$QA_DIR/$view.png" || ! -s "$QA_DIR/$view.json" ]]; then
+              failed+=("$view")
+              echo "::error::Unverified world capture $view"
+              continue
+            fi
+            echo "::notice::Captured $view"
+          done
+          if (( ${#failed[@]} > 0 )); then
+            printf 'Held world views: %s\n' "${failed[*]}"
+            exit 1
+          fi
+          test "$(wc -l < "$out/native-exits.txt")" = 18
+          python tools/world_budget.py "$QA_DIR"
+          cp "$QA_DIR/world_budget.json" artifacts/world_budget.json
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          from PIL import Image
+          phase=json.loads(Path('artifacts/phase3_budget.json').read_text())
+          world=json.loads(Path('artifacts/world_budget.json').read_text())
+          names=set('highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket poseidon paluxy relief boxcar_gate capitol mission stockyards walk entry chapel'.split())
+          root=Path(os.environ['RUNNER_TEMP'])/'portable-render'/'visuals'
+          assert phase['render_inputs_sha256']==world['render_inputs_sha256']
+          assert len(phase['png_sha256'])==13 and 'gi_comparison_sheet.png' in phase['png_sha256']
+          assert set(world['frames'])==names and set(world['png_sha256'])=={f'{n}.png' for n in names}
+          assert phase['pass'] is True and world['passed'] is True
+          assert all(f['device']=='llvmpipe (LLVM 20.1.2, 256 bits)' for f in world['frames'].values())
+          for n in names:
+              with Image.open(root/f'{n}.png') as im: assert im.size==(1280,720); im.verify()
+          print('PORTABLE_ALL_18_ACTUAL_VIEWS_PASS',world['peak'])
+          PY
+      - name: Verify integrated tracked-only runtime
+        run: |
+          set -o pipefail
+          bash tools/verify.sh 2>&1 | tee unified-verify.log
+      - name: Verify newly integrated North source routes
+        run: |
+          set -euo pipefail
+          root="$PWD"
+          work=$(mktemp -d)
+          mkdir -p "$work/user"
+          export XDG_DATA_HOME="$work/user"
+          for route in waco transfer triage motor_pool press handoff north_route brass; do
+            NORTH_MODELS=0 BRAZOS_TRACE="$work/$route.csv" NORTH_DRIVE="$work/drive.csv" timeout 180 godot --headless --fixed-fps 60 --path src -s "$root/tools/waco_exchange/$route.gd" 2>&1 | tee "unified-north-$route.log"
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "unified-north-$route.log"; then exit 1; fi
+          done
+      - name: Verify North highway and Eden documented source fallback
+        run: |
+          set -euo pipefail
+          unset LONESTAR_MODELS LONESTAR_ROADS || true
+          python tools/north/test_stage.py
+          python tools/north/check_layout.py --strict
+          python tools/eden/check_layout.py
+          root="$PWD"
+          for route in north/visit north/decks eden/works eden/threshold; do
+            work=$(mktemp -d)
+            mkdir -p "$work"/{home,cache,config,data}
+            log="unified-${route//\//-}.log"
+            HOME="$work/home" XDG_CACHE_HOME="$work/cache" XDG_CONFIG_HOME="$work/config" XDG_DATA_HOME="$work/data" timeout 300 godot --headless --fixed-fps 60 --path src -s "$root/tools/$route.gd" 2>&1 | tee "$log"
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
+          done
+      - name: Play actual canonical campaign and imported COGITO feedback
+        run: |
+          set -o pipefail
+          scratch=$(mktemp -d)
+          mkdir -p "$scratch"/{home,cache,config,data}
+          export HOME="$scratch/home" XDG_CACHE_HOME="$scratch/cache" XDG_CONFIG_HOME="$scratch/config" XDG_DATA_HOME="$scratch/data"
+          LONESTAR_FRONT=1 LONESTAR_TOUCH=1 timeout 240 godot --headless --fixed-fps 60 --path src -s res://tests/campaign_opening.gd 2>&1 | tee unified-campaign.log
+          grep -F 'NEXT_RAID_AND_LEAD_PASS' unified-campaign.log
+          if grep -E 'SCRIPT ERROR|Parse Error|OPENING_HOLD' unified-campaign.log; then exit 1; fi
+          wheel=$(mktemp -d)
+          mkdir -p "$wheel"/{home,cache,config,data}
+          HOME="$wheel/home" XDG_CACHE_HOME="$wheel/cache" XDG_CONFIG_HOME="$wheel/config" XDG_DATA_HOME="$wheel/data" LONESTAR_FRONT=1 LONESTAR_TOUCH=1 timeout 90 godot --headless --fixed-fps 60 --path src -s res://tests/cogito_reload_feedback.gd 2>&1 | tee unified-cogito.log
+          grep -F 'COGITO_WHEEL_NATIVE_RESULT 8/0' unified-cogito.log
+          if grep -E 'SCRIPT ERROR|Parse Error|COGITO_WHEEL_HOLD' unified-cogito.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portable-combined-render-native-evidence
+          path: |
+            ${{ runner.temp }}/portable-render/
+            artifacts/phase3/
+            artifacts/phase3_budget.json
+            artifacts/world_budget.json
+            unified-*.log
+          retention-days: 7
