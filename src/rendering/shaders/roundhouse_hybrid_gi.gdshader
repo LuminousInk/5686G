@@ -29,7 +29,7 @@ uniform bool steel = false;
 uniform int label = 0;
 uniform float bounce_gain = 3.6;
 // The atlases hold sunlight bounced off red sand and nothing from the sky, so their colour is read at part strength.
-uniform float bounce_color = 0.42;
+uniform float bounce_color = 0.62;
 uniform bool scanned = false;
 uniform bool sleeper = false;
 uniform bool rail = false;

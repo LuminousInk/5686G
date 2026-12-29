@@ -126,14 +126,16 @@ func run() -> void:
 	await preload("res://tests/town_checks.gd").run(game,check)
 	# The build checks raise their hut on the tanker's patch of floor, so it stands aside for them.
 	game.fixtures.release("fev_tanker").free()
-	# So do the markers of the two shed sites it shares the floor with.
-	var sites: Array = game.plots.bodies.filter(func(body): return body and body.position.z<-16)
-	for body in sites:
-		body.collision_layer = 0
+	# The two shed sites share this floor. Set them outside while the pieces are tried.
+	var rows: Array = game.plots.plan.plots
+	var indoor := range(rows.size()).filter(func(i): return rows[i].size=="major")
+	for i in indoor:
+		rows[i].position[1] -= 200
+		game.plots.show_site(i)
 	await preload("res://tests/build_checks.gd").run(game,check)
-	for body in sites:
-		if is_instance_valid(body):
-			body.collision_layer = 1
+	for i in indoor:
+		rows[i].position[1] += 200
+		game.plots.show_site(i)
 	game.fixtures.refresh()
 	await preload("res://tests/story_checks.gd").run(game,check)
 	await preload("res://tests/sound_checks.gd").run(game,check)

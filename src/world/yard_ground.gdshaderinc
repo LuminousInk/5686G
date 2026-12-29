@@ -82,6 +82,9 @@ void yard_ground(vec2 p, float away, out vec3 color, out vec3 bumps, out vec3 da
 	bumps = mix(bumps, texture(stone_normal, p / 1.35).rgb, bed);
 	data.r *= mix(1.0, 0.45 + 0.55 * crushed.a, bed);
 
+	// Iron in the soil: everything loose here is the colour of a paper bag.
+	color *= vec3(1.08, 0.91, 0.66);
+
 	// Old oil soaks in: dark in the middle, a brown halo round it.
 	float oil = smoothstep(0.18, 0.85, mark.b * (0.55 + 0.9 * patchy) + (0.5 - packed.a) * 0.12);
 	color *= mix(vec3(1.0), vec3(0.23, 0.20, 0.17), oil * 0.85);

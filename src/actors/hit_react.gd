@@ -41,13 +41,15 @@ static func flash(actor: CharacterBody3D, look: Node3D, down: bool) -> void:
 		paints[actor.get_instance_id()] = paint
 		actor.tree_exiting.connect(func():
 			# Somebody can be cleared away mid-flash; take the paint off before it goes.
-			for mesh in look.find_children("*","MeshInstance3D",true,false):
-				if mesh.material_overlay==paint:
+			# Hats and plates may have been knocked off him by then.
+			for mesh in paint.get_meta("on",[]):
+				if is_instance_valid(mesh) and mesh.material_overlay==paint:
 					mesh.material_overlay = null
 			paints.erase(actor.get_instance_id()))
 	var meshes := look.find_children("*","MeshInstance3D",true,false)
 	for mesh: MeshInstance3D in meshes:
 		mesh.material_overlay = paint
+	paint.set_meta("on",paint.get_meta("on",[])+meshes.filter(func(mesh): return mesh not in paint.get_meta("on",[])))
 	paint.albedo_color = Color(1,.42,.2,.2) if down else Color(1,.75,.5,.13)
 	restart(actor,"flash",func(tween: Tween):
 		tween.tween_property(paint,"albedo_color:a",0.0,LIFE)

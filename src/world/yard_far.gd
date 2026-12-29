@@ -85,6 +85,12 @@ static func poles(root: Node3D, ground: Callable) -> void:
 	var stock := (load(POLE) as PackedScene).instantiate()
 	var source := stock.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D
 	var way := Vector2(-.34,.94).normalized()
+	# The model carries its real size on the nodes above the mesh.
+	var stature := Transform3D()
+	var up: Node = source
+	while up is Node3D:
+		stature = up.transform*stature
+		up = up.get_parent()
 	var spots: Array[Vector3] = []
 	for i in 15:
 		var at := Vector2(30,74)+way*i*44.0
@@ -95,14 +101,14 @@ static func poles(root: Node3D, ground: Callable) -> void:
 	batch.instance_count = spots.size()
 	var turn := Basis(Vector3.UP,atan2(way.x,way.y))
 	for i in spots.size():
-		batch.set_instance_transform(i,Transform3D(turn,spots[i]))
+		batch.set_instance_transform(i,Transform3D(turn,spots[i])*stature)
 	var view := MultiMeshInstance3D.new()
 	view.name = "PoleLine"
 	view.multimesh = batch
 	view.layers |= Visuals.BOUNCED
 	view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(view)
-	var high := source.mesh.get_aabb().end.y-.55
+	var high := (stature*source.mesh.get_aabb()).end.y-.55
 	stock.free()
 	var wire := SurfaceTool.new()
 	wire.begin(Mesh.PRIMITIVE_LINES)
