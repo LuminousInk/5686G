@@ -11,7 +11,7 @@ const AIM := 24
 const SURE := 14.0
 const RIFLE := "res://archive/weapon/ember.glb"
 # From the wrist to the middle of the rifle, in the figure's own space.
-const GRIP := Vector3(.03,.03,.05)
+const GRIP := Vector3(.03,.03,-.18)
 const Rig = preload("res://actors/humanoid.gd")
 var game
 var rows := []

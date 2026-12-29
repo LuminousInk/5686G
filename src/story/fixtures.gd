@@ -62,6 +62,8 @@ func raise(row: Dictionary) -> StaticBody3D:
 			var model := Visuals.mount(body,{"mesh_path":"res://archive/%s.gltf" % row.model})
 			if model:
 				model.scale = Vector3.ONE*float(row.get("scale",1))
+				if String(row.model).begins_with("freight/"):
+					YardShade.simplify(model,String(row.model).get_file())
 			else:
 				box(body,size,Color("5b4b38"),size.y*.5)
 	else:

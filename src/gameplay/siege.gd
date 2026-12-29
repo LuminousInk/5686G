@@ -3,7 +3,7 @@ extends RefCounted
 
 # What a raid wants besides you: a way through the weak car in the south train, the generators, and the seal on the
 # tanker in the shed. How it arrives is in arrival.gd.
-const TAP := Vector3(-.9,0,-24.6)
+const TAP := Vector3(-33.6,0,-26.0)
 # The wall section that was never coupled up properly: its row and car in content/buildings/plots.json.
 const WEAK_PLOT := "South train, west"
 const WEAK_UNIT := 2
@@ -12,7 +12,7 @@ const HIT := Vector3(-4,0,0)
 const HINGE := Vector3(7,0,0)
 const WALL := 150
 # Ticks one pair of hands needs to break the seal alone.
-const SEAL := 2100
+const SEAL := 1500
 const TAKES := {"metal_scrap":6,"caps":25}
 var host
 var game
@@ -67,10 +67,14 @@ func assign(enemy: CharacterBody3D, group: Dictionary) -> void:
 
 # Owns the walk to the errand and the work. False hands the body back to the hunt.
 func lead(enemy: CharacterBody3D) -> bool:
+	var brain = enemy.get_node("Brain")
+	var door := ShedDoor.of(game)
+	if door and door.bars(enemy):
+		door.beat(enemy,brain)
+		return true
 	# First through the gate, then to work. The wall crew never gets that far.
 	if not enemy.has_meta("job") or enemy.has_meta("coming") and enemy.get_meta("job")!="wall":
 		return false
-	var brain = enemy.get_node("Brain")
 	match enemy.get_meta("job"):
 		"wall": return at_wall(enemy,brain)
 		"power": return at_power(enemy,brain)
@@ -151,6 +155,9 @@ func collapse() -> void:
 
 # After the raid the yard drags the car back.
 func mend() -> void:
+	var door := ShedDoor.of(game)
+	if door:
+		door.mend()
 	if not open:
 		return
 	open = false
@@ -225,7 +232,7 @@ func at_tanker(enemy: CharacterBody3D, brain) -> bool:
 		return false
 	if busy(brain,6):
 		return false
-	var spot := TAP+Vector3(brain.eyes.serial%3-1,0,.2*(brain.eyes.serial%2))*1.3
+	var spot := TAP+Vector3(.2*(brain.eyes.serial%2),0,brain.eyes.serial%3-1)*1.3
 	if enemy.position.distance_to(spot)>1.8:
 		brain.enter("rush")
 		brain.legs.go(spot,1.0,.2,1.2)
@@ -260,7 +267,8 @@ func tapped() -> void:
 			took[key] = -mini(held,TAKES[key])
 	if took:
 		game.bag.exchange(took)
-	game.notify("The seal is broken   ·   They took a drum, and helped themselves")
+	var fed := ShedDoor.drink(game,host.attackers,TAP)
+	game.notify("The seal is broken   ·   They took a drum, and helped themselves" if fed==0 else "The seal is broken   ·   %d of them drank it" % fed)
 	for enemy in host.attackers:
 		if is_instance_valid(enemy) and game.targets.has(enemy):
 			enemy.get_node("Brain").ploy.cheer(900)

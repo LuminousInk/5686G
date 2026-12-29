@@ -283,20 +283,20 @@
   {
    "id": "fev_tanker",
    "at": [
-    2.39,
-    -0.15,
-    -27.35
+    -31,
+    -0.1,
+    -28.2
    ],
-   "yaw": -95,
-   "model": "freight/tankcar_soot",
+   "yaw": 90,
+   "model": "freight/tanker_soot",
    "size": [
-    6.8,
+    14,
     3.6,
-    2.36
+    2.4
    ],
    "verb": "Read the tanker's placard",
    "event": "tanker_read",
-   "title": "Tanker, behind No. 6",
+   "title": "Tanker, Shed 9",
    "unless": [
     "ending_sent"
    ],

@@ -21,9 +21,10 @@ static func raise(heap: Node3D, game, row: Array) -> void:
 	heap.add_child(body)
 	var kit := BuildWorks.new(paint,"yard_shop",1)
 	shell(kit)
-	doors(kit)
+	rail(kit)
 	clutter(kit)
 	mount(body,kit,paint)
+	ShedDoor.hang(body,game,paint)
 	wreck(body)
 
 
@@ -92,29 +93,9 @@ static func shell(kit: BuildWorks) -> void:
 		kit.lamp(-2.8,4.7,z,"glow",1.6,9.0)
 
 
-# Riveted steel leaves hanging from a rail: one run right back, one stuck half way since the war.
-static func doors(kit: BuildWorks) -> void:
-	var front := DEEP*.5+.34
-	kit.box("iron",0,TALL+.22,front+.02,10.6,.16,.18)
-	for x: float in [-3.75,3.2]:
-		kit.push(x,.1,front)
-		kit.box("steel",0,0,0,2.6,TALL+.05,.07)
-		for i in 4:
-			kit.box("rust",-1.24+i*.827,0,.05,.12,TALL+.05,.04)
-		for y: float in [.02,1.65,3.3,TALL-.09]:
-			kit.box("rust",0,y,.06,2.6,.12,.05)
-		kit.beam("rust",Vector3(-1.2,.12,.075),Vector3(1.2,1.66,.075),.09,.03)
-		kit.beam("rust",Vector3(-1.2,1.78,.075),Vector3(1.2,3.3,.075),.09,.03)
-		for i in 4:
-			for y: float in [.08,1.71,3.36,TALL-.03]:
-				kit.ball("iron",Vector3(-1.24+i*.827,y,.095),Vector3(.06,.06,.04),0,3,6)
-		for side: float in [-.9,.9]:
-			kit.box("iron",side,TALL-.05,.02,.12,.34,.05)
-			kit.tube("iron",Vector3(side,TALL+.2,-.02),Vector3(side,TALL+.2,.1),.1,-1,10)
-		var grip := 1.05 if x<0 else -1.05
-		kit.tube("iron",Vector3(grip,1.2,.14),Vector3(grip,1.7,.14),.025,-1,6)
-		kit.solid(0,0,0,2.6,TALL,.12)
-		kit.pop()
+# The rail the two leaves run on. The leaves themselves are in shed_door.gd.
+static func rail(kit: BuildWorks) -> void:
+	kit.box("iron",0,TALL+.22,DEEP*.5+.36,10.6,.16,.18)
 
 
 static func clutter(kit: BuildWorks) -> void:

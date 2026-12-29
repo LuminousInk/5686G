@@ -237,7 +237,7 @@ func litter(game) -> void:
 			var at := middle+Vector2(dice.randfn(0,2.4),dice.randfn(0,2.4))
 			var kind: int = bag[dice.randi()%bag.size()]
 			var row: Array = JUNK[kind]
-			if blocked.call(at) or YardMoves.on_plot(game.plots.plan,at,1.0) or YardMesas.covers(at) or lanes.any(func(lane): return Geometry2D.get_closest_point_to_segment(at,lane[0],lane[1]).distance_to(at)<3.6):
+			if blocked.call(at) or YardMoves.on_plot(game.plots.plan,at,1.0) or YardMesas.covers(at) or Rect2(-34,-40,6,34).has_point(at) or lanes.any(func(lane): return Geometry2D.get_closest_point_to_segment(at,lane[0],lane[1]).distance_to(at)<3.6):
 				continue
 			var turn := Basis(Vector3.UP,dice.randf()*TAU)
 			var lift := .0

@@ -52,7 +52,12 @@ func _ready() -> void:
 			vertices.append_array([points[n]-side,points[n]+side])
 	mesh.vertices = vertices
 	navigation_mesh = mesh
-	# Keep lane traffic on layer 1. Switch to the baked yard for pursuit at the apron.
+	# The shed, wrecks and clutter join the yard at the end of this frame.
+	map_yard.call_deferred()
+
+
+# Lane traffic keeps to layer 1 and switches to this map for pursuit at the apron.
+func map_yard() -> void:
 	var pursuit := NavigationRegion3D.new()
 	pursuit.navigation_layers = 2
 	var surface := NavigationMesh.new()
@@ -60,6 +65,8 @@ func _ready() -> void:
 	surface.agent_height = 2
 	surface.agent_radius = .5
 	surface.agent_max_climb = .5
+	# By now the open country is there too, far more than anyone walks on foot.
+	surface.filter_baking_aabb = AABB(Vector3(-96,-4,-96),Vector3(192,20,192))
 	var source := NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(surface,source,game.get_parent())
 	mark_solid_stack_floor(source)
@@ -75,10 +82,8 @@ func mark_solid_stack_floor(source: NavigationMeshSourceGeometryData3D) -> void:
 		var x: float = row[0]
 		var z: float = row[1]
 		var hx := 1.17 if row[2] else 3.0
-		var hz := 3.0 if row[2] else 1.17
-		var outline := PackedVector3Array([Vector3(x-hx,0,z-hz),Vector3(x+hx,0,z-hz),
-			Vector3(x+hx,0,z+hz),Vector3(x-hx,0,z+hz)])
-		source.add_projected_obstruction(outline,-.25,1.,false)
+		var hz := 4.17-hx
+		source.add_projected_obstruction(PackedVector3Array([Vector3(x-hx,0,z-hz),Vector3(x+hx,0,z-hz),Vector3(x+hx,0,z+hz),Vector3(x-hx,0,z+hz)]),-.25,1.,false)
 
 
 # A lane's corners, from where raiders gather to the apron.
@@ -108,10 +113,9 @@ func start_wave() -> bool:
 	if active or completed>=waves.size():
 		return false
 	label = ""
-	var wave: Dictionary = waves[completed]
-	if not begin(heavier(wave.groups),[]):
+	if not begin(heavier(waves[completed].groups),[]):
 		return false
-	game.notify("Wave %d   ·   %s" % [completed+1,wave.get("title","Front + East + West")])
+	game.notify("Wave %d   ·   %s" % [completed+1,waves[completed].get("title","Front + East + West")])
 	return true
 
 
@@ -189,12 +193,10 @@ func route_between(from: Vector3, to: Vector3) -> PackedVector3Array:
 
 
 func advance(enemy: CharacterBody3D) -> void:
-	var wait := int(enemy.get_meta("wait"))
-	if wait > 0:
-		enemy.set_meta("wait",wait-1)
+	if int(enemy.get_meta("wait"))>0:
+		enemy.set_meta("wait",int(enemy.get_meta("wait"))-1)
 		return
 	show_up(enemy)
-	var damage := int(game.enemies[enemy.get_meta("enemy")].game_damage)
 	var cooldown := maxi(0,int(enemy.get_meta("attack"))-1)
 	enemy.set_meta("attack",cooldown)
 	var brain = enemy.get_node("Brain")
@@ -210,7 +212,7 @@ func advance(enemy: CharacterBody3D) -> void:
 		if touching:
 			if cooldown==0:
 				brain.enter("attack")
-				var hp := int(body.get_meta("hp"))-damage
+				var hp := int(body.get_meta("hp"))-int(game.enemies[enemy.get_meta("enemy")].game_damage)
 				body.set_meta("hp",hp)
 				if hp<=0:
 					yard.remove_piece(point)
