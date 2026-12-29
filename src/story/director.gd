@@ -11,6 +11,7 @@ var fighting := false
 var clock := 0.0
 var cues := []
 var built := false
+var opening_armed := false
 var sites: Sites
 var hours: Hours
 
@@ -42,7 +43,28 @@ func opened() -> void:
 	game.player.rotation.y = PI+atan2(1.,42.) if game.get_parent().get_meta("campaign_opening",false) else PI
 	game.story.advertise("act1_timetable")
 	later(1.2,func(): speak("Loudspeaker","siren"))
-	later(5.0,func(): insist("raid_prologue"))
+	if hosted_opening():
+		opening_armed = true
+	else:
+		later(5.0,func(): insist("raid_prologue"))
+
+
+# The hosted campaign starts when the leader reaches the actual gate objective,
+# not while learning controls. No new flag, quest, reward, countdown or input.
+func hosted_opening() -> bool:
+	return bool(game.get_parent().get_meta("campaign_opening",false))
+
+
+func opening_ready() -> bool:
+	if not opening_armed or not acting or not game.story.at("act1_timetable","wake"):
+		return false
+	if game.hp<=0 or game.yard.defense.active or game.car.driving or game.modal or game.news.reading() or game.yard.selected>=0 or not game.player.is_on_floor():
+		return false
+	var marker = game.story.locate("gate")
+	if not marker is Vector3:
+		return false
+	var here: Vector3 = game.player.global_position
+	return Vector2(here.x-marker.x,here.z-marker.z).length()<=10.0
 
 
 func later(wait: float, what: Callable) -> void:
@@ -108,7 +130,10 @@ func again() -> void:
 	cues.clear()
 	sites.clear()
 	if game.story.at("act1_timetable","wake"):
-		later(2.5,func(): insist("raid_prologue"))
+		if hosted_opening():
+			opening_armed = true
+		else:
+			later(2.5,func(): insist("raid_prologue"))
 	elif due():
 		game.notify("Ring the bell to try again")
 
@@ -129,6 +154,7 @@ func raid(id: String) -> bool:
 	if not ok:
 		return false
 	label = id
+	if id=="raid_prologue": opening_armed = false
 	fighting = true
 	game.notify(plan.get("title","They are back"))
 	speak("The Tallyman",id)
@@ -192,6 +218,9 @@ func moved(quest: String, stage: String) -> void:
 
 func _physics_process(delta: float) -> void:
 	clock += delta
+	if opening_ready():
+		opening_armed = false
+		insist("raid_prologue")
 	for cue in cues.duplicate():
 		if clock>=cue[0]:
 			cues.erase(cue)
@@ -233,5 +262,9 @@ func resume() -> void:
 	built = false
 	sites.clear()
 	sync_tanker()
+	opening_armed = false
 	if acting and game.story.at("act1_timetable","wake"):
-		later(2,func(): insist("raid_prologue"))
+		if hosted_opening():
+			opening_armed = true
+		else:
+			later(2,func(): insist("raid_prologue"))

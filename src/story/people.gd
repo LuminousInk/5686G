@@ -28,6 +28,7 @@ func _init(session) -> void:
 	# four coherent route translations (117 samples) on that fallback only.
 	cast = book.people.duplicate(true)
 	if not YardMoves.ready():
+		var opening_preview: bool = OS.has_feature("owner_opening_preview") or (DisplayServer.get_name()=="headless" and OS.get_environment("LONESTAR_OWNER_OPENING_PREVIEW")=="1")
 		var fallback := {"deacon":Vector2(-2.5,.5),"jo":Vector2(-3.,-3.),"ruth":Vector2(3.,-1.),"temple2":Vector2(-.5,0.)}
 		for row:Dictionary in cast:
 			if not fallback.has(row.id):
@@ -36,6 +37,12 @@ func _init(session) -> void:
 			var spots:Array = row.spots+([row.raid] if row.has("raid") else [])+([row.stand] if row.has("stand") else [])
 			for spot:Dictionary in spots:
 				spot.at = [float(spot.at[0])+d.x,float(spot.at[1])+d.y]
+			# In the baked opening yard Services occupies Deacon's old third mark and raid post.
+			# Use the already authored first patrol mark for the 6:40 only; other raids retain source roles.
+			if opening_preview and game.get_parent() and game.get_parent().get_meta("campaign_opening",false) and row.id=="deacon" and row.spots.size()==3:
+				row.opening_raid = row.raid.duplicate(true)
+				row.opening_raid.at = row.spots[0].at.duplicate()
+				row.spots.remove_at(2)
 	barks = book.barks
 	if FileAccess.file_exists(game.content("characters/people.json")):
 		looks = game.data("characters/people").people
