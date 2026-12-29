@@ -1,46 +1,59 @@
-# North corridor
+# North of the Brazos
 
-Branch `codex/brazos-dallas-north` from `3660599a65dc09183296fa09883c452b69aa5ff5`.
-The Roundhouse remains the start. The crossing, Temple grade, actors,
-vehicle systems and save code are unchanged.
+On `codex/brazos-dallas-north`, run `git rev-parse HEAD` for this checkout.
+Base `3660599a65dc09183296fa09883c452b69aa5ff5`. Prior four-stop
+checkpoint `5ec496f7a7a1eba2510d644982f905f945733141` passed 357/357
+on rerun and GitHub CI. Roundhouse remains the only playable start.
+Temple, the river crossing, shared actors, vehicles and save code are unchanged.
 
-## Four stops north of the bridge
+## Installed world
 
-The five objects from the old optional Waco export now stream as regular
-sector records. At 9515.43 m the coach backs two counters, freight moves
-past the dolly and the repair cart faces a stripped pickup. Waco has 32
-placements. Fort Hood has six at a field-radio bench. Cotton Belt and
-Hillsboro each have five, at the picnic shelter and repair island. All
-six resource pickups use existing inventory and sector-delta verbs.
+The active set uses 65 distinct models over 142 placements in six sectors.
+The regular streamer owns the records. In a source-only checkout the
+existing collision and interaction fallbacks remain visible. For the
+local install, directions, routes and exact commands see
+[tools/waco_exchange](tools/waco_exchange/README.md). All art stays outside Git.
 
-Rebuild the art-enabled export using `tools/waco_exchange/README.md`.
-The source tree alone shows collision fallbacks. Keep original models,
-installed exports, saves, screenshots and converted files out of Git.
+| Sector | Count | Scene and verification focus |
+| --- | ---: | --- |
+| Waco Bridge | 42 | Coach, freight lane, cold drinks and a working salvage counter. The 22 stock bounds must fit the shelf decks and clear the canopy. |
+| Fort Hood | 8 | A disabled transport shields a radio repair bench. Check both treads against the terrain. |
+| Nuk-ee’s | 38 | Cotton Belt shelter, Hillsboro repair island and the plaza. Only 22 of 120 pump positions passed ground fit. The parked bike is passive. |
+| Comanche Peak | 13 | A loader marks the route past a live nest to the service table. The existing board keeps its ID, transform, collision dimensions and reward. |
+| Stockyards | 25 | Follow Night Mail to the pickup repair bay. A donor car and tire recovery lane lead back out. Two counters serve treatment and auctions. The repair merchant can be targeted but the existing focus prompt is empty. |
+| Dealey | 16 | Open the vault. The filing bank and waiting area lead to the phone and typewriter. Recheck both salvage deltas after return. |
 
-* `python tools/validate.py` passed. The public 19-file rebuild passed
-  both source and normalized checksums. The resolver checked every model
-  in Godot 4.6 before installation.
-* `north_route.gd` passed bare and installed with 48 records and six
-  persistent pickups. Initial 47-count assertion corrected. One cold
-  stream outlasted the 1800-tick wait. The test now records readiness
-  and waits up to 6400 ticks without bypassing the stream.
-* `check.gd` passed the wheel and support probes, counters and northbound
-  buggy. `highway.gd` drove 2.401 km continuously with all four sites
-  loaded. The early hull assertion stopped on four points of damage.
-  The instrumented run caught a ghoul at 3.17 m with zero contacts on
-  that tick. Only a matching encounter cooldown accounts for that loss.
-* `SKIP_WORLD_CAPTURE=1 bash tools/render_qa.sh` passed all 12 clean
-  gameplay frames. Eleven separate installed Forward+ views peaked at
-  927 calls and 1,635,440 submitted primitives on llvmpipe. No target
-  hardware claim. The clean renderer report is separate.
-* `ISOLATE_VIEWS=1 bash tools/render_qa.sh world` exited 1 at
-  `Unsettled sector highway_hero`. Request renderer-owner review of
-  advancing the publication frame while settling. No shared capture,
-  streaming or renderer change in this branch.
+## Corrections and open items
 
-Next review first-person staging and roadside visibility on the installed build.
+- Moved the garage bin clear of pavement and widened the walk past the
+  donor. Narrowest measured garage clearance to the road edge is 2.14 m.
+  Removed a cone and can that added little to the route.
+- Shifted overlapping Waco stock and moved two crates off the top shelf.
+  Tested all 22 bounds pairwise and against the next shelf or roof.
+- Reused the circuit board through the per-instance mesh path. Changing
+  the original tag caused an envelope mismatch in validation. The original
+  tag and salvage volume remain in place.
+- The other 98 pumps exceed 25 mm of height variation at fixed positions.
+  The motorcycle uses two tire contacts (10.6 and 15.0 mm). An empty corner
+  of its box reaches 25.6 mm. A pickup and V8 failed actual wheel support.
+- Leave the bunker doorway and actor bindings alone. A whole-building swap
+  needs review of the existing interior shell and collision contract.
 
-`bash tools/verify.sh` passed 357/357 and the saved RPG data check.
-The first run missed the Tyrant sidestep check (356/357), and a second
-run lost its worker. The complete rerun passed on the same source.
-A navigation edge-merge warning remains. No AI or navigation code edits.
+## Verification
+
+- `python tools/validate.py` and `python tools/world_intake.py list` passed.
+  The public installer passed 17/17. A fresh local export with
+  `stage.py --bound` passed all 65 native model checks and all eight
+  routes listed in the guide. The buggy drove 2,490.88 m from 9,140 m
+  through the toll and four stops, with 0.84 m maximum lane deviation.
+  The 95 m pump run had no contacts or damage.
+- Standalone Forward+ captures passed for the garage, payroll and forecourt.
+  The first recording attempts exited 132 after a worker change. A new
+  Mesa shader cache recovered the first-person recording. Some bookmark
+  sessions reported resource leaks at shutdown.
+- Stock `ISOLATE_VIEWS=1 bash tools/render_qa.sh world` previously failed at
+  the unsettled highway view. Keep its publication review separate from
+  the live game. No shared capture change is included.
+- Fresh `SKIP_WORLD_CAPTURE=1 bash tools/render_qa.sh` passed the 12
+  gameplay frames on the clean tree. `bash tools/verify.sh` passed
+  357/357 and the strict RPG and save reference check.

@@ -1,59 +1,91 @@
 # Northbound from the Brazos
 
-These placements use the regular sector streamer in `src/main.tscn`. Enter
-through the Roundhouse. Take I-35 north across the Brazos to the striped
-awning at 9515.43 m. Turn onto the east apron and look behind the counters.
+Start at the Roundhouse and take I-35 north across the Brazos. The
+striped awning at 9515.43 m marks the east apron. Walk behind the
+counter, follow the coach to the unloading lane and exit by the cart.
 
-| Location | What to follow | What can be taken |
+| Location | Approach | Discovery |
 | --- | --- | --- |
-| Waco Iron Exchange | The coach marks the freight end. Follow the crate stack past the till to the repair cart. | Return case and toolbox |
-| Fort Hood | Take the west loop between the first bunker and hangar. Look for the generator feeding the field radio. | Loose circuit board |
-| Cotton Belt, 10632.37 m | Pull out at the shade shelter. The travelers have divided the picnic tables between care and food. | Water and food |
-| Hillsboro, 11314.93 m | The pickup occupies the outside bay. The broken tire is next to the cart. | Rubber |
+| Waco Iron Exchange | The coach and container mark the freight end. Approach from either counter or the loading lane. | Return case and mechanic’s toolbox |
+| Fort Hood | Take the west loop between bunker and hangar. Follow the parked transport to the radio bench. | Spare circuit board |
+| Cotton Belt, 10632.37 m | The wagon faces a picnic shelter. One table is for first aid and the other for cooking. | Water and food |
+| Hillsboro, 11314.93 m | Pull off by the stranded pickup at the outside of the repair island. | Spare tire |
+| Nuk-ee’s forecourt | Approach through the eastern aisles. The pumps are passive. | Existing rubber salvage at the entrance |
+| Comanche Peak | Watch the nest on the approach to the loader. Follow the broken barriers to the repair table. | Tools and the existing circuit board |
+| Stockyards | Walk from the mailbox to the merchant. The repair shop leads to a donor car. Across the lane are a treatment counter and an auction desk. | Circuit board and tire |
+| Dealey | Enter the vault and follow the filing cabinets to the clerk’s desk. | Phone and typewriter |
 
-A clean source checkout has the same placement IDs, support surfaces,
-collision, save deltas and interactions. Without local models it displays
-the existing fallback geometry. A fallback is not a completed art swap.
-Never mount a whole multi-object pack at a single slot.
+These places stream in the normal game. The source checkout keeps
+playable fallbacks when meshes are absent. Use empty directories outside
+Git for model installs. Removing the export reverses the installation.
 
-## Reproduce the public model set on Linux
+## Check the source checkout
 
-Use Godot 4.6 stable, Node.js 22 or later and the repository Python environment.
-Use new external directories. An interrupted installation does not change
-any world records or replace occupied files. Keep exports outside Git.
+Use Godot 4.6 stable and the repository Python environment. Run from the
+repository root on Linux.
 
 ```bash
 set -eu
 root="$PWD"
-stage=$(mktemp -d)
-assets=$(mktemp -d)
-git archive HEAD | tar -xC "$stage"
-python tools/waco_exchange/prepare.py "$assets"
-(cd "$assets" && sha256sum -c "$root/tools/waco_exchange/SHA256SUMS")
-python tools/waco_exchange/stage.py "$stage" "$assets/models"
-export XDG_DATA_HOME=$(mktemp -d)
-cd "$stage"
+tools="$root/tools/waco_exchange"
+work=$(mktemp -d)
+export XDG_DATA_HOME="$work/user"
 python tools/validate.py
 godot --headless --path src --import
-NORTH_MODELS=1 BRAZOS_TRACE="$assets/walk.csv" godot --headless --fixed-fps 60 --path src -s "$root/tools/waco_exchange/north_route.gd"
-godot --headless --fixed-fps 60 --path src -s "$root/tools/waco_exchange/check.gd"
-NORTH_DRIVE="$assets/drive.csv" godot --headless --fixed-fps 60 --path src -s "$root/tools/waco_exchange/highway.gd"
+for route in north_route brass; do
+  BRAZOS_TRACE="$work/$route.csv" godot --headless --fixed-fps 60 --path src -s "$tools/$route.gd"
+done
+```
+
+## Check the supplied local models
+
+Use a separate directory of approved, individual, metre-scale
+`LS-*.glb` components named in the active placements. Set `LOCAL_MODELS`
+to that directory. A collection or a thumbnail cannot fill a slot.
+Run the following after the source check.
+
+```bash
+stage="$work/game"
+mkdir "$stage"
+git archive HEAD | tar -xC "$stage"
+python "$tools/stage.py" --bound "$stage" "$LOCAL_MODELS"
+cd "$stage"
+godot --headless --path src --import
+for route in north_route brass counters records islands peak; do
+  NORTH_MODELS=1 BRAZOS_TRACE="$work/$route-installed.csv" godot --headless --fixed-fps 60 --path src -s "$tools/$route.gd"
+done
+godot --headless --fixed-fps 60 --path src -s "$tools/check.gd"
+NORTH_DRIVE="$work/drive.csv" godot --headless --fixed-fps 60 --path src -s "$tools/highway.gd"
 godot --path src
 ```
 
-The fetcher uses pinned CC0 packages from Tevy and Poly Haven. It unpacks
-meshopt, quantization and KTX2 where needed, retaining source geometry,
-maps and scale. The installer runs each file through the repository GLB
-and native resolver checks. Removing the export reverses the installation.
+The local installer checks each file with the native resolver before
+copying any files. It rejects occupied slots with different bytes. The
+model directory must already have passed source review. This mode works
+offline. The fixtures test gameplay verbs, saves and streaming. The
+highway test places the buggy once south of the bridge and drives on
+steering and throttle to 11380 m. Enemies stay active. Hull damage must
+match a nearby attack.
 
-The walking test starts at four independent fixtures. It walks between
-the counters, takes six items with the gameplay interaction, restores a
-snapshot and revisits streamed sectors. Omit `NORTH_MODELS` for the same
-test against the source checkout. The highway test stages the buggy once
-south of the bridge and drives continuously to 11380 m. It rejects blocked
-travel, loss of the lane and missing streams. The existing enemies remain
-active. It logs contact and checks for a matching attack on any hull loss.
+## Rebuild the public subset only
 
-Run renderer checks separately for the clean checkout and an installed
-export. The input digest includes installed files. Only the clean gameplay
-report belongs in Git.
+From the repository root with Node.js 22+, run the source check first.
+This smaller export exercises the five original Waco objects. Other
+placements can still display their collision fallbacks.
+
+```bash
+cd "$root"
+public="$work/public"
+mkdir "$public"
+git archive HEAD | tar -xC "$public"
+python "$tools/prepare.py" "$work/cache"
+(cd "$work/cache" && sha256sum -c "$tools/SHA256SUMS")
+python "$tools/stage.py" "$public" "$work/cache/models"
+cd "$public"
+godot --headless --path src --import
+godot --headless --fixed-fps 60 --path src -s "$tools/check.gd"
+```
+
+This rebuild uses pinned CC0 packages from Tevy and Poly Haven. It retains
+source geometry, maps and scale. Run renderer checks separately for the
+clean and installed trees. Only the clean gameplay report belongs in Git.

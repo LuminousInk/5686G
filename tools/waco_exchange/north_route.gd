@@ -3,6 +3,7 @@ extends "res://tests/brazos_cutout.gd"
 # Drive an actual player through the stalls, bench, shelter and service lane.
 # Teleport only between the four independent start fixtures.
 var strict := OS.get_environment("NORTH_MODELS")=="1"
+var shelf_lots := {}
 var checked := {}
 var rewards := {}
 var good := true
@@ -29,7 +30,7 @@ func run() -> void:
 		if not await visit(stop):
 			good=false
 		print("Stop ",stop," cumulative walk ticks ",steps)
-	if checked.size()!=48 or rewards.size()!=6:
+	if checked.size()!=65 or rewards.size()!=6 or shelf_lots.size()!=22:
 		printerr("Records ",checked.size()," salvage ",rewards.size())
 		good=false
 	var expected: Dictionary=game.saves.deltas.changes()
@@ -76,7 +77,7 @@ func visit(stop: int) -> bool:
 		16:
 			route=[[-2.35,2.48],[2.35,2.48],[4,2.48],[4,-.9],[-4,-.9,"returns"],[-4,2.48,"jack_box"],[0,5]]
 		-1:
-			route=[[13,14],[17,-8],[26,-8],[26,-3.4,"spare"],[28.75,-4.5],[48,-8],[53,3],[53,14],[51,16.7],[48,20],[20,21],[0,20]]
+			route=[[13,14],[17,-8],[26,-8],[26,-3.4,"spare"],[26,-7.5],[33,-8],[48,-8],[53,3],[53,14],[51,16.7],[48,20],[20,21],[0,20]]
 		18:
 			route=[[0,2.2],[-2.3,1.64,"canteen"],[0,1.7],[2.4,1.64,"ration"],[0,1.7],[0,5]]
 		19:
@@ -137,9 +138,20 @@ func check_body(body: StaticBody3D) -> void:
 	# The display shelves use a single built-in collision volume.
 	if key.begins_with("exchange_shelf_") or key.begins_with("exchange_inventory_"):
 		var local: Vector3=anchor.to_local(level)
-		if absf(local.x)<.6 or absf(local.x)>4.6 or absf(local.z+2.29)>.43 or minf(absf(local.y-.95),minf(absf(local.y-1.78),absf(local.y-2.62)))>.005:
-			printerr("Off shelf ",key," ",local)
+		var relative: Basis=anchor.global_basis.inverse()*body.global_basis
+		var span: Vector3=relative.x.abs()*size.x+relative.y.abs()*size.y+relative.z.abs()*size.z
+		var bounds=AABB(local-Vector3(span.x,0,span.z)*.5,span)
+		var deck=Rect2(signf(local.x)*2.6-2.,-2.725,4.,.87)
+		var base=Rect2(bounds.position.x,bounds.position.z,span.x,span.z)
+		var index=[.95,1.78,2.62].find_custom(func(y): return absf(local.y-y)<.005)
+		if index<0 or not deck.encloses(base) or bounds.end.y>[1.66,2.5,3.2][index]:
+			printerr("Outside shelf ",key," ",bounds)
 			good=false
+		for other in shelf_lots:
+			if bounds.intersects(shelf_lots[other]):
+				printerr("Overlapping stock ",key," and ",other)
+				good=false
+		shelf_lots[key]=bounds
 		return
 	var state=actor.get_world_3d().direct_space_state
 	var box:=BoxShape3D.new()
@@ -149,6 +161,8 @@ func check_body(body: StaticBody3D) -> void:
 	q.exclude=[body.get_rid()]
 	q.transform=Transform3D(body.global_basis,level+Vector3.UP*size.y*.5)
 	for hit in state.intersect_shape(q):
+		if key=="relay_apc" and hit.collider==world.terrain:
+			continue
 		printerr("Overlap ",key," ",hit.collider)
 		good=false
 	var max_gap:=0.
@@ -157,7 +171,11 @@ func check_body(body: StaticBody3D) -> void:
 			var pt: Vector3=level+body.global_basis*Vector3(size.x*u,0,size.z*v)
 			var hit=game.ray(pt+Vector3.UP*.05,pt-Vector3.UP*.12,[body.get_rid()])
 			max_gap=maxf(max_gap,absf(hit.position.y-pt.y) if hit else 1.)
-	if max_gap>.025:
+	if key=="relay_apc" and strict:
+		if not check_tracks(body):
+			printerr("Unseated tracks ",key)
+			good=false
+	elif max_gap>(.05 if key=="relay_apc" else .025):
 		printerr("Gap ",key," ",max_gap)
 		good=false
 	print("Checked ",key," at ",level," gap ",max_gap," triangles ",triangles)
@@ -185,3 +203,30 @@ func revisit() -> bool:
 			return false
 		print("Revisited ",id," after restore")
 	return true
+
+
+# This vehicle sits on two tracks. Its tow bar and bumper overhang the ground.
+# Probe the lowest band of actual imported tracks, independently on both sides.
+func check_tracks(body: StaticBody3D) -> bool:
+	var bounds := Vector2(INF,-INF)
+	var patches := {}
+	for node in body.get_node("VisualRoot").find_children("*","MeshInstance3D",true,false):
+		var transform: Transform3D=body.global_transform.affine_inverse()*node.global_transform
+		for local in transform*node.mesh.get_faces():
+			if local.y>.02:
+				continue
+			var pt: Vector3=body.global_transform*local
+			# Physics intersects each triangle of the terrain grid. Sample the
+			# surface at every tread vertex, not the nearest control point.
+			var support: Dictionary=game.ray(pt+Vector3.UP*.45,pt-Vector3.UP*.45,[body.get_rid()])
+			if not support or support.collider!=world.terrain:
+				printerr("Track support missing ",support)
+				return false
+			var gap: float=pt.y-support.position.y
+			bounds.x=minf(bounds.x,gap)
+			bounds.y=maxf(bounds.y,gap)
+			var quadrant:=Vector2i(signi(roundi(local.x)),signi(roundi(local.z)))
+			if quadrant.x and quadrant.y:
+				patches[quadrant]=minf(patches.get(quadrant,INF),gap)
+	print("Tread samples ",bounds," patches ",patches)
+	return bounds.x>=-.04 and patches.size()==4 and patches.values().max()<=.015

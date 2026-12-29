@@ -501,18 +501,18 @@
     {
       "id": "relay_can",
       "instance_id": "fort_hood_relay_can",
-      "asset_tag": "prop.waco_metal_jerrycan",
-      "archive_key": "prop/waco_metal_jerrycan",
-      "ls_tag": "LS-12A826B8F7",
-      "tier": "B",
-      "mesh_path": "res://assets/archive/LS-12A826B8F7.glb",
+      "asset_tag": "prop.north_gas_can",
+      "archive_key": "prop/north_gas_can",
+      "ls_tag": "LS-24BD0985C8",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-24BD0985C8.glb",
       "transform": {
         "pos": [
-          22.7,
+          22.66,
           -0.009,
-          -2
+          -1.95
         ],
-        "rot_y": 164,
+        "rot_y": 94,
         "scale": [
           1,
           1,
@@ -522,13 +522,81 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.35033,
-          0.45516,
-          0.17174
+          0.25761,
+          0.86249,
+          0.5717
         ],
         "color": "#735a48",
         "bottom_at_local_y0": true,
-        "label": "Can"
+        "label": "Gas Can"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "relay_apc",
+      "instance_id": "fort_hood_relay_apc",
+      "asset_tag": "prop.north_apc",
+      "archive_key": "prop/north_apc",
+      "ls_tag": "LS-CE961420AF",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-CE961420AF.glb",
+      "transform": {
+        "pos": [
+          32.2,
+          -0.012,
+          -3.4
+        ],
+        "rot_y": 113,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          3.22923,
+          3.67121,
+          7.96364
+        ],
+        "color": "#625d48",
+        "bottom_at_local_y0": true,
+        "label": "Armoured transport"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "relay_barrier",
+      "instance_id": "fort_hood_relay_barrier",
+      "asset_tag": "prop.north_barrier",
+      "archive_key": "prop/north_barrier",
+      "ls_tag": "LS-C6550D30F0",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-C6550D30F0.glb",
+      "transform": {
+        "pos": [
+          21.1,
+          -0.006,
+          -3.15
+        ],
+        "rot_y": 23,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.08518,
+          1.35788,
+          0.26943
+        ],
+        "color": "#625d48",
+        "bottom_at_local_y0": true,
+        "label": "Service barrier"
       },
       "collision": "static_box"
     }

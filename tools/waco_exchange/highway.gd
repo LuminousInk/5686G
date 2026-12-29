@@ -1,7 +1,7 @@
 extends "res://tests/brazos_cutout.gd"
 
 # Run the road on steering and throttle alone, logging each streamed half kilometre.
-const START=9230.0
+const START=9140.0
 const END=11380.0
 
 func run() -> void:
@@ -33,7 +33,11 @@ func run() -> void:
 	var traveled:=0.
 	var previous: Vector3=car.position
 	var expected_hp: int=car.hp
-	car.body_entered.connect(func(obstacle):print("Contact ",obstacle.get_path()," at ",car.position," speed ",car.pace()))
+	var toll_contacts: Array=[]
+	car.body_entered.connect(func(obstacle):
+		print("Contact ",obstacle.get_path()," at ",car.position," speed ",car.pace())
+		if world.position.z-car.position.z<9440.:
+			toll_contacts.append(obstacle.name))
 	var output:=OS.get_environment("NORTH_DRIVE")
 	var out=FileAccess.open(output if output else "user://north_drive.csv",FileAccess.WRITE)
 	out.store_line("tick,north,x,y,z,kmh,drift,chunks,hp,sector")
@@ -70,7 +74,7 @@ func run() -> void:
 			if car.hp==expected_hp-4*attackers:
 				print("Ghoul attack tick ",tick," damage ",4*attackers)
 				expected_hp=car.hp
-		if absf(drift)>3.4 or distance>1. or absf(pos.y-centre.y)>2.0 or world.chunks.size()>5 or car.hp<expected_hp:
+		if not toll_contacts.is_empty() or absf(drift)>3.4 or distance>1. or absf(pos.y-centre.y)>2.0 or world.chunks.size()>5 or car.hp<expected_hp:
 			printerr("Road test stopped ",tick," ",pos," north ",north," drift ",drift," delta ",distance," y ",pos.y-centre.y," chunks ",world.chunks.size()," hp ",car.hp)
 			break
 		for key in sites:

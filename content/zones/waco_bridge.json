@@ -645,7 +645,7 @@
           0.67,
           -214.96214
         ],
-        "rot_y": 93.90736,
+        "rot_y": -86.09264,
         "scale": [
           1,
           1,
@@ -804,18 +804,18 @@
     {
       "id": "exchange_pickup",
       "instance_id": "waco_bridge_exchange_pickup",
-      "asset_tag": "prop.waco_tevy_wrecked_pickup_v1",
-      "archive_key": "prop/waco_tevy_wrecked_pickup_v1",
-      "ls_tag": "LS-B2FB7274D1",
-      "tier": "B",
-      "mesh_path": "res://assets/archive/LS-B2FB7274D1.glb",
+      "asset_tag": "prop.north_truck",
+      "archive_key": "prop/north_truck",
+      "ls_tag": "LS-0FFCFEB3E0",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-0FFCFEB3E0.glb",
       "transform": {
         "pos": [
-          18.30358,
+          18.35235,
           -0.21,
-          -222.92551
+          -222.79854
         ],
-        "rot_y": 2.90736,
+        "rot_y": -86.09264,
         "scale": [
           1,
           1,
@@ -825,13 +825,13 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          2.24567,
-          1.83577,
-          5.65928
+          5.78674,
+          1.97355,
+          2.60665
         ],
         "color": "#735a48",
         "bottom_at_local_y0": true,
-        "label": "Pickup"
+        "label": "Truck"
       },
       "collision": "static_box"
     },
@@ -940,16 +940,16 @@
     {
       "id": "exchange_shelf_00",
       "instance_id": "waco_bridge_exchange_shelf_00",
-      "asset_tag": "prop.waco_wooden_crate",
-      "archive_key": "prop/waco_wooden_crate",
-      "ls_tag": "LS-9C39454851",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "asset_tag": "prop.north_basket",
+      "archive_key": "prop/north_basket",
+      "ls_tag": "LS-5B0C9BE611",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5B0C9BE611.glb",
       "transform": {
         "pos": [
-          25.13213,
+          25.11397,
           0.74,
-          -216.57607
+          -216.69511
         ],
         "rot_y": -86.09264,
         "scale": [
@@ -961,29 +961,29 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.60298,
-          0.60342,
-          0.60232
+          0.7112,
+          0.28882,
+          0.45738
         ],
         "color": "#735a48",
         "bottom_at_local_y0": true,
-        "label": "Shelf 00"
+        "label": "Basket"
       },
       "collision": "none"
     },
     {
       "id": "exchange_shelf_01",
       "instance_id": "waco_bridge_exchange_shelf_01",
-      "asset_tag": "prop.waco_wooden_crate",
-      "archive_key": "prop/waco_wooden_crate",
-      "ls_tag": "LS-9C39454851",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "asset_tag": "prop.north_bottle_case",
+      "archive_key": "prop/north_bottle_case",
+      "ls_tag": "LS-78D55595BB",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-78D55595BB.glb",
       "transform": {
         "pos": [
-          25.1771,
+          25.25657,
           0.74,
-          -215.9176
+          -215.92804
         ],
         "rot_y": -86.09264,
         "scale": [
@@ -995,29 +995,29 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.60298,
-          0.60342,
-          0.60232
+          0.64292,
+          0.36156,
+          0.41566
         ],
         "color": "#735a48",
         "bottom_at_local_y0": true,
-        "label": "Shelf 01"
+        "label": "Bottle Case"
       },
       "collision": "none"
     },
     {
       "id": "exchange_shelf_02",
       "instance_id": "waco_bridge_exchange_shelf_02",
-      "asset_tag": "prop.waco_wooden_crate",
-      "archive_key": "prop/waco_wooden_crate",
-      "ls_tag": "LS-9C39454851",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "asset_tag": "prop.north_powder",
+      "archive_key": "prop/north_powder",
+      "ls_tag": "LS-425B2082AE",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-425B2082AE.glb",
       "transform": {
         "pos": [
-          25.13213,
-          1.57,
-          -216.57607
+          25.28256,
+          2.41,
+          -215.69427
         ],
         "rot_y": -86.09264,
         "scale": [
@@ -1029,29 +1029,29 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.60298,
-          0.60342,
-          0.60232
+          0.40541,
+          0.54317,
+          0.1031
         ],
         "color": "#735a48",
         "bottom_at_local_y0": true,
-        "label": "Shelf 02"
+        "label": "Powder"
       },
       "collision": "none"
     },
     {
       "id": "exchange_shelf_03",
       "instance_id": "waco_bridge_exchange_shelf_03",
-      "asset_tag": "prop.waco_wooden_crate",
-      "archive_key": "prop/waco_wooden_crate",
-      "ls_tag": "LS-9C39454851",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "asset_tag": "prop.north_basket",
+      "archive_key": "prop/north_basket",
+      "ls_tag": "LS-5B0C9BE611",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5B0C9BE611.glb",
       "transform": {
         "pos": [
-          25.31543,
+          25.30502,
           1.57,
-          -213.89232
+          -213.75128
         ],
         "rot_y": -86.09264,
         "scale": [
@@ -1063,24 +1063,24 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.60298,
-          0.60342,
-          0.60232
+          0.7112,
+          0.28882,
+          0.45738
         ],
         "color": "#735a48",
         "bottom_at_local_y0": true,
-        "label": "Shelf 03"
+        "label": "Basket"
       },
       "collision": "none"
     },
     {
       "id": "exchange_shelf_04",
       "instance_id": "waco_bridge_exchange_shelf_04",
-      "asset_tag": "prop.waco_wooden_crate",
-      "archive_key": "prop/waco_wooden_crate",
-      "ls_tag": "LS-9C39454851",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "asset_tag": "prop.north_bottle_case",
+      "archive_key": "prop/north_bottle_case",
+      "ls_tag": "LS-78D55595BB",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-78D55595BB.glb",
       "transform": {
         "pos": [
           25.65342,
@@ -1097,29 +1097,29 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.60298,
-          0.60342,
-          0.60232
+          0.64292,
+          0.36156,
+          0.41566
         ],
         "color": "#735a48",
         "bottom_at_local_y0": true,
-        "label": "Shelf 04"
+        "label": "Bottle Case"
       },
       "collision": "none"
     },
     {
       "id": "exchange_shelf_05",
       "instance_id": "waco_bridge_exchange_shelf_05",
-      "asset_tag": "prop.waco_wooden_crate",
-      "archive_key": "prop/waco_wooden_crate",
-      "ls_tag": "LS-9C39454851",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "asset_tag": "prop.north_basket",
+      "archive_key": "prop/north_basket",
+      "ls_tag": "LS-5B0C9BE611",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5B0C9BE611.glb",
       "transform": {
         "pos": [
-          25.60845,
+          25.603,
           0.74,
-          -209.60232
+          -209.68213
         ],
         "rot_y": -86.09264,
         "scale": [
@@ -1131,24 +1131,24 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.60298,
-          0.60342,
-          0.60232
+          0.7112,
+          0.28882,
+          0.45738
         ],
         "color": "#735a48",
         "bottom_at_local_y0": true,
-        "label": "Shelf 05"
+        "label": "Basket"
       },
       "collision": "none"
     },
     {
       "id": "exchange_shelf_06",
       "instance_id": "waco_bridge_exchange_shelf_06",
-      "asset_tag": "prop.waco_wooden_crate",
-      "archive_key": "prop/waco_wooden_crate",
-      "ls_tag": "LS-9C39454851",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "asset_tag": "prop.north_bottle_case",
+      "archive_key": "prop/north_bottle_case",
+      "ls_tag": "LS-78D55595BB",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-78D55595BB.glb",
       "transform": {
         "pos": [
           25.50419,
@@ -1165,24 +1165,24 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.60298,
-          0.60342,
-          0.60232
+          0.64292,
+          0.36156,
+          0.41566
         ],
         "color": "#735a48",
         "bottom_at_local_y0": true,
-        "label": "Shelf 06"
+        "label": "Bottle Case"
       },
       "collision": "none"
     },
     {
       "id": "exchange_shelf_07",
       "instance_id": "waco_bridge_exchange_shelf_07",
-      "asset_tag": "prop.waco_wooden_crate",
-      "archive_key": "prop/waco_wooden_crate",
-      "ls_tag": "LS-9C39454851",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "asset_tag": "prop.north_burner",
+      "archive_key": "prop/north_burner",
+      "ls_tag": "LS-3A4CD37616",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-3A4CD37616.glb",
       "transform": {
         "pos": [
           25.65342,
@@ -1199,13 +1199,13 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.60298,
-          0.60342,
-          0.60232
+          0.40287,
+          0.23143,
+          0.41495
         ],
         "color": "#735a48",
         "bottom_at_local_y0": true,
-        "label": "Shelf 07"
+        "label": "Burner"
       },
       "collision": "none"
     },
@@ -1287,9 +1287,9 @@
       "mesh_path": "res://assets/archive/LS-C64C02443B.glb",
       "transform": {
         "pos": [
-          25.25898,
+          25.36376,
           0.74,
-          -213.83835
+          -213.62499
         ],
         "rot_y": -86.09264,
         "scale": [
@@ -1321,9 +1321,9 @@
       "mesh_path": "res://assets/archive/LS-C64C02443B.glb",
       "transform": {
         "pos": [
-          25.23922,
+          25.27484,
           0.74,
-          -214.12768
+          -213.89957
         ],
         "rot_y": -86.09264,
         "scale": [
@@ -1355,9 +1355,9 @@
       "mesh_path": "res://assets/archive/LS-9C39454851.glb",
       "transform": {
         "pos": [
-          25.14722,
-          2.41,
-          -215.47454
+          25.19487,
+          0.74,
+          -215.21719
         ],
         "rot_y": -86.09264,
         "scale": [
@@ -1423,9 +1423,9 @@
       "mesh_path": "res://assets/archive/LS-12A826B8F7.glb",
       "transform": {
         "pos": [
-          25.4784,
-          1.57,
-          -210.62583
+          25.55764,
+          2.41,
+          -209.75922
         ],
         "rot_y": -86.09264,
         "scale": [
@@ -1457,9 +1457,9 @@
       "mesh_path": "res://assets/archive/LS-12A826B8F7.glb",
       "transform": {
         "pos": [
-          25.52269,
-          1.57,
-          -209.97735
+          25.62957,
+          2.41,
+          -209.29304
         ],
         "rot_y": -86.09264,
         "scale": [
@@ -1491,9 +1491,9 @@
       "mesh_path": "res://assets/archive/LS-9C39454851.glb",
       "transform": {
         "pos": [
-          25.59288,
-          2.41,
-          -208.94974
+          25.5715,
+          0.74,
+          -210.43674
         ],
         "rot_y": -86.09264,
         "scale": [
@@ -1514,6 +1514,346 @@
         "label": "Inventory 08"
       },
       "collision": "none"
+    },
+    {
+      "id": "exchange_lift",
+      "instance_id": "waco_bridge_exchange_lift",
+      "asset_tag": "prop.north_forklift",
+      "archive_key": "prop/north_forklift",
+      "ls_tag": "LS-56B826BA9A",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-56B826BA9A.glb",
+      "transform": {
+        "pos": [
+          20.74787,
+          -0.21,
+          -204.3088
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.5394,
+          2.25382,
+          3.92776
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Forklift"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "exchange_container",
+      "instance_id": "waco_bridge_exchange_container",
+      "asset_tag": "prop.north_cargo",
+      "archive_key": "prop/north_cargo",
+      "ls_tag": "LS-14628A181A",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-14628A181A.glb",
+      "transform": {
+        "pos": [
+          24.16261,
+          -0.21,
+          -223.72662
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2.47476,
+          2.36716,
+          6.06921
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Cargo"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "exchange_soda",
+      "instance_id": "waco_bridge_exchange_soda",
+      "asset_tag": "prop.north_cola",
+      "archive_key": "prop/north_cola",
+      "ls_tag": "LS-81EF8A562C",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-81EF8A562C.glb",
+      "transform": {
+        "pos": [
+          21.57745,
+          0.67,
+          -214.46894
+        ],
+        "rot_y": 84.90736,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.11562,
+          0.3851,
+          0.11576
+        ],
+        "color": "#913D34",
+        "bottom_at_local_y0": true,
+        "label": "Cola"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "exchange_rack",
+      "instance_id": "waco_bridge_exchange_rack",
+      "asset_tag": "prop.north_rack",
+      "archive_key": "prop/north_rack",
+      "ls_tag": "LS-D82CF66C18",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-D82CF66C18.glb",
+      "transform": {
+        "pos": [
+          21.94173,
+          -0.09,
+          -213.39126
+        ],
+        "rot_y": -94.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.44831,
+          1.45755,
+          0.44831
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Rack"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "exchange_shelf_08",
+      "instance_id": "waco_bridge_exchange_shelf_08",
+      "asset_tag": "prop.north_powder",
+      "archive_key": "prop/north_powder",
+      "ls_tag": "LS-425B2082AE",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-425B2082AE.glb",
+      "transform": {
+        "pos": [
+          25.28159,
+          2.41,
+          -216.2956
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.40541,
+          0.54317,
+          0.1031
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Powder"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "exchange_shelf_09",
+      "instance_id": "waco_bridge_exchange_shelf_09",
+      "asset_tag": "prop.north_milk",
+      "archive_key": "prop/north_milk",
+      "ls_tag": "LS-2F1C712F35",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2F1C712F35.glb",
+      "transform": {
+        "pos": [
+          25.08112,
+          1.57,
+          -216.44228
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.19998,
+          0.53027,
+          0.19998
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Milk"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "exchange_shelf_10",
+      "instance_id": "waco_bridge_exchange_shelf_10",
+      "asset_tag": "prop.north_ration_tin",
+      "archive_key": "prop/north_ration_tin",
+      "ls_tag": "LS-AD57461765",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-AD57461765.glb",
+      "transform": {
+        "pos": [
+          25.15374,
+          1.57,
+          -215.96612
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.19939,
+          0.27417,
+          0.19939
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Ration Tin"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "exchange_shelf_11",
+      "instance_id": "waco_bridge_exchange_shelf_11",
+      "asset_tag": "prop.north_dented",
+      "archive_key": "prop/north_dented",
+      "ls_tag": "LS-C2BF8D39AA",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-C2BF8D39AA.glb",
+      "transform": {
+        "pos": [
+          25.17759,
+          1.57,
+          -215.61694
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.19939,
+          0.27417,
+          0.19939
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Dented"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "exchange_shelf_12",
+      "instance_id": "waco_bridge_exchange_shelf_12",
+      "asset_tag": "prop.north_bottle_case",
+      "archive_key": "prop/north_bottle_case",
+      "ls_tag": "LS-78D55595BB",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-78D55595BB.glb",
+      "transform": {
+        "pos": [
+          25.31343,
+          0.74,
+          -214.50862
+        ],
+        "rot_y": -86.09264,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.64292,
+          0.36156,
+          0.41566
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Bottle Case"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "exchange_cooler",
+      "instance_id": "waco_bridge_exchange_cooler",
+      "asset_tag": "prop.north_cooler",
+      "archive_key": "prop/north_cooler",
+      "ls_tag": "LS-75487AC33B",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-75487AC33B.glb",
+      "transform": {
+        "pos": [
+          25.37111,
+          -0.09,
+          -218.50684
+        ],
+        "rot_y": 93.90736,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.03123,
+          2.16535,
+          0.64665
+        ],
+        "color": "#913D34",
+        "bottom_at_local_y0": true,
+        "label": "Cooler"
+      },
+      "collision": "static_box"
     }
   ]
 }

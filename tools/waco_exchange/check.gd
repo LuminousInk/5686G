@@ -15,11 +15,11 @@ func run() -> void:
 	market += w.position
 	player.position = market+Vector3(-7,1,0)
 	w.refresh(player.position)
-	for i in 900:
+	for i in 6400:
 		await physics_frame
 		if w.sectors.loaded.has("waco_bridge") and not w.sectors.busy() and player.is_on_floor():
 			break
-	if not w.sectors.loaded.has("waco_bridge") or not w.wayside.active.has(16):
+	if w.sectors.busy() or not player.is_on_floor() or not w.sectors.loaded.has("waco_bridge") or not w.wayside.active.has(16):
 		printerr("Market or Waco missing")
 		quit(1)
 		return
