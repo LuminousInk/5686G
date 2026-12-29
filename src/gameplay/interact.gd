@@ -3,6 +3,7 @@ extends RefCounted
 
 # What the thing in front of the player is called, and what happens when they use it.
 var game
+const RandyInteraction = preload("res://gameplay/randy_interaction.gd")
 
 
 func _init(session) -> void:
@@ -19,8 +20,10 @@ func focus() -> String:
 		return "Open vault"
 	if body and body.has_meta("resource_id"):
 		return "Salvage "+body.get_meta("resource_id")
+	if RandyInteraction.is_randy(body):
+		return RandyInteraction.hint(game)
 	if body and body.has_meta("asset_tag") and body.has_meta("label"):
-		if body.get_meta("asset_tag") in ["npc.mr_handy_randy","prop.reactor_core"]:
+		if body.get_meta("asset_tag")=="prop.reactor_core":
 			return "Check "+body.get_meta("label")
 	if body and body.has_meta("person"):
 		return "Talk to "+casual(game.people.person_name(body.get_meta("person")))
@@ -59,8 +62,10 @@ func use() -> bool:
 		return game.saves.open_door(body)
 	if doing.begins_with("Salvage "):
 		return game.saves.salvage(body)
+	if RandyInteraction.is_randy(body):
+		return RandyInteraction.use(game,body)
 	if doing.begins_with("Check "):
-		game.notify("Randy   ·   Brazos Boneyard   /   Reactor "+str(game.ticket.quest.stage)+"   /   Assaults held "+str(game.yard.defense.completed))
+		game.notify("No. 6   ·   Brazos Boneyard   /   Reactor "+str(game.ticket.quest.stage)+"   /   Assaults held "+str(game.yard.defense.completed))
 		return true
 	if doing.begins_with("Collect "):
 		return game.pad.collect(body.get_meta("pickup"))

@@ -39,7 +39,7 @@ func begin() -> void:
 
 
 func opened() -> void:
-	game.player.rotation.y = PI
+	game.player.rotation.y = PI+atan2(1.,42.) if game.get_parent().get_meta("campaign_opening",false) else PI
 	game.story.advertise("act1_timetable")
 	later(1.2,func(): speak("Loudspeaker","siren"))
 	later(5.0,func(): insist("raid_prologue"))
@@ -82,7 +82,7 @@ func ring() -> bool:
 	if game.story.at("act1_timetable","talk") and not game.story.has("wendell_relieved"):
 		# He comes in alone, and waits to be spoken to.
 		if game.story.mark("parley"):
-			speak("Ticket","parley")
+			speak("Quartermaster","parley")
 		else:
 			game.notify("He is waiting at the front gate")
 		return true

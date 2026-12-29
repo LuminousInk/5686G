@@ -87,7 +87,9 @@ func _process(delta: float) -> void:
 				said = {}
 		if not said and queue:
 			said = queue.pop_front()
-		if head:
+		# Objective feedback is hidden while conversation owns the screen.
+		# Keep its remaining reading time until the player can actually see it.
+		if head and not game.conversation.active:
 			head.left -= delta
 			if head.left<=0:
 				head = {}
@@ -113,15 +115,59 @@ func paint() -> void:
 		var tall := HudArt.font().get_multiline_string_size(text,HORIZONTAL_ALIGNMENT_CENTER,wide,points).y
 		var y := size.y*((.8 if flat else .575) if Front.touch else (.8 if flat else .7))-tall
 		block(Vector2((size.x-wide)*.5,y),text,points,wide,clampf(said.left*3,0,1),HORIZONTAL_ALIGNMENT_CENTER)
-	if head and not game.modal:
-		var fade := clampf(head.left*2,0,1)*clampf((6.5-head.left)*3,0,1)
-		var small := roundi(19*unit)
-		var wide := minf(430*unit,size.x-28)
-		var x := size.x-wide-(14.0 if size.x<=760 else 52*unit)
-		var y := size.y*.17+30*unit if Front.touch else 52*unit
-		HudArt.write(art,Vector2(x,y),head.title,roundi(24*unit),fade,wide,HORIZONTAL_ALIGNMENT_RIGHT)
-		HudArt.line(art,Rect2(x+wide*.35,y+9*unit,wide*.65,1.6*unit),fade)
-		block(Vector2(x,y+16*unit),("Done. " if head.done else "")+head.text,small,wide,fade,HORIZONTAL_ALIGNMENT_RIGHT)
+	# One location for arrival guidance and actual quest-change feedback. Never takes input.
+	var card := objective_card(size,unit)
+	if not card.is_empty():
+		var box: Rect2 = card.box
+		var fade: float = card.fade
+		HudArt.write(art,box.position+Vector2(0,card.heading_size),card.heading,card.heading_size,fade,box.size.x,HORIZONTAL_ALIGNMENT_RIGHT)
+		HudArt.line(art,Rect2(box.position+Vector2(box.size.x*.35,card.heading_size+5*unit),Vector2(box.size.x*.65,1.6*unit)),fade)
+		block(box.position+Vector2(0,card.heading_size+10*unit),card.text,card.points,box.size.x,fade,HORIZONTAL_ALIGNMENT_RIGHT)
+
+
+# This is presentation only: the existing story owns every step, including the initial objective.
+# No page, pause, success, progress, or input is generated here.
+func objective_card(size: Vector2, unit: float) -> Dictionary:
+	if game.modal or game.overview.visible or game.corridor.atlas.visible or game.hud.screen.covers() or get_tree().paused or (game.has_method("observer_only") and game.observer_only()) or game.hp<=0 or game.car.driving or game.yard.selected>=0 or game.armory.aiming or (game.front and game.front.state) or reading():
+		return {}
+	var title := ""
+	var detail := ""
+	var fade := 1.0
+	if head:
+		title = "OBJECTIVE COMPLETE" if head.done else "OBJECTIVE UPDATED"
+		detail = String(head.text)
+		fade = clampf(head.left*2,0,1)*clampf((6.5-head.left)*3,0,1)
+	elif game.director.acting and not game.yard.defense.active and not said and not game.ttl and game.story.has_method("active_guidance"):
+		var active: Dictionary = game.story.active_guidance()
+		# Only the arrival and first assignment stay visible. Later updates use the existing event card.
+		if active.get("quest","")!="act1_timetable" or not active.get("stage","") in ["wake","meet","pilot","inspect","report"]:
+			return {}
+		detail = String(active.get("objective",""))
+		title = "OBJECTIVE"
+	if detail.is_empty():
+		return {}
+	var points := maxi(14,roundi(17*unit))
+	var heading_size := maxi(15,roundi(19*unit))
+	var inset := 14.0 if size.x<=760 else 52*unit
+	var wide := minf(430*unit,size.x-inset*2)
+	if wide<160:
+		return {}
+	var y := maxf(size.y*.17+16*unit,72*unit)
+	var tall := HudArt.font().get_multiline_string_size(detail,HORIZONTAL_ALIGNMENT_RIGHT,wide,points).y
+	var box := Rect2(size.x-wide-inset,y,wide,heading_size+10*unit+tall+3*unit)
+	if box.end.y>size.y*.46:
+		return {}
+	# If the actual HUD or a mobile button needs these pixels, the card yields.
+	for id in ["notice","status","prompt"]:
+		var label: Label = game.hud.labels.get(id)
+		if label and label.visible and label.get_rect().intersects(box):
+			return {}
+	if Front.touch and game.front and game.front.thumbs:
+		for item in game.front.thumbs.pads:
+			var r: float = item.r*1.18
+			if Rect2(item.at-Vector2.ONE*r,Vector2.ONE*r*2).intersects(box):
+				return {}
+	return {"box":box,"heading":title,"text":detail,"fade":fade,"points":points,"heading_size":heading_size}
 
 
 func block(at: Vector2, text: String, points: int, wide: float, fade: float, side: int) -> void:
@@ -168,5 +214,5 @@ func paint_page(size: Vector2, unit: float) -> void:
 		HudArt.write(art,Vector2(x,y-26*unit),row.head,roundi(34*unit),fade)
 		HudArt.line(art,Rect2(x,y-12*unit,wide*.6,1.8*unit),fade)
 	block(Vector2(x,y+4*unit),row.text,points,wide,fade,HORIZONTAL_ALIGNMENT_LEFT)
-	if turn>1:
-		HudArt.write(art,Vector2(x,size.y-54*unit),"Tap to go on" if Front.touch else "Enter) Go on",roundi(17*unit),.55+.25*sin(clock*3))
+	if turn>=.35:
+		HudArt.write(art,Vector2(x,size.y-54*unit),"Tap to continue" if Front.touch else "Enter) Continue",roundi(17*unit),.85)

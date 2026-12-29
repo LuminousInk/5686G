@@ -11,18 +11,18 @@ Dealer: Drive close to a landmark to mark it. Press N for the atlas, then right-
 => END
 
 ~ ticket
-Ticket: Keep those barricades clear of the railheads.
+Quartermaster: Keep those barricades clear of the railheads.
 - [Lead Slinger] Show me a firing position. [if has_lead] => tower
 - What about the crossing? => crossing
 - Where can I salvage supplies? => supplies
 - Leave => END
 
 ~ tower
-Ticket: West water tower. Put a gun just south of the track and you can sweep the whole lane.
+Quartermaster: West water tower. Put a gun just south of the track and you can sweep the whole lane.
 => END
 
 ~ crossing
-Ticket: The stacks force them into the open. Leave a gap for the turret.
+Quartermaster: The stacks force them into the open. Leave a gap for the turret.
 => END
 
 ~ east
@@ -38,5 +38,5 @@ Dealer: Lone Star wants a dependable rail line. Roundhouse wants a roof that isn
 => END
 
 ~ supplies
-Ticket: Try Belton for metal and water, Round Rock for food, Gruene for wood, Nuk-ee's for rubber, and Comanche Peak for circuitry.
+Quartermaster: Try Belton for metal and water, Round Rock for food, Gruene for wood, Nuk-ee's for rubber, and Comanche Peak for circuitry.
 => END

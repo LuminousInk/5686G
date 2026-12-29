@@ -48,10 +48,21 @@ func open(i: int, map := false) -> bool:
 	at = i
 	from_map = map
 	sure = false
-	cursor = maxi(0,int(plots.sites[i].tier)-1) if plots.sites[i].building else 0
+	cursor = maxi(0,int(plots.sites[i].tier)-1) if plots.sites[i].building else first_choice(i)
 	screen = "plot"
 	plots.game.modal = "PLOT / %d" % (i+1)
 	return true
+
+
+# Select an achievable first story plot option without buying it.
+func first_choice(i: int) -> int:
+	if i!=0 or not plots.sites[i].clear or not plots.game.story.at("act1_timetable","build"):
+		return 0
+	var list: Array = plots.options(i)
+	for n in list.size():
+		if plots.fault(i,list[n].id).is_empty():
+			return n
+	return 0
 
 
 func close() -> void:
@@ -73,7 +84,7 @@ func input_key(key: int) -> void:
 		KEY_ENTER,KEY_KP_ENTER,KEY_E:
 			if not site.clear:
 				plots.clear_site(at)
-				cursor = 0
+				cursor = first_choice(at)
 			elif site.building:
 				if not plots.upgrade(at) and site.tier<3:
 					plots.game.notify(plots.improve_fault(at))

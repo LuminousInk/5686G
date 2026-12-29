@@ -3,6 +3,7 @@ extends Control
 
 # Touch play for the shared phone build. Every button ends in the same input route as the keyboard.
 const REPEAT := 14
+const Layout = preload("res://gameplay/thumbs_portrait_layout.gd")
 var game
 var front
 var route
@@ -49,6 +50,7 @@ func current() -> String:
 
 
 func release() -> void:
+	mode = current()
 	axis = Vector2.ZERO
 	sprint = false
 	aim = false
@@ -66,15 +68,13 @@ func _notification(what: int) -> void:
 
 
 func _process(_delta: float) -> void:
-	var next := current()
-	if next!=mode:
-		mode = next
-		release()
+	if current()!=mode:release()
 	lay()
 	queue_redraw()
 
 
 func _physics_process(_delta: float) -> void:
+	if current()!=mode:release()
 	hold = maxi(0,hold-1)
 	if aim and mode=="walk":
 		game.armory.aiming = game.armory.can_aim()
@@ -155,10 +155,12 @@ func lay() -> void:
 			pad("Down","DOWN",70,325,42)
 			pad("Enter","SELECT",70,210,48)
 			pad("Tab","CLOSE",70,-62,44)
-		"front":
+			Layout.wrist_tabs(self)
+		"front","page":
 			pass
 		_:
 			pad("Escape","BACK" if mode!="pause" else "RESUME",70,-62,44)
+	Layout.apply(pads,size,mode)
 
 
 # Steering on the stick, pedals on the right. Pushing the stick far up or down also drives, which frees a thumb to aim.
@@ -169,7 +171,7 @@ func pedals() -> Vector2:
 
 
 func _draw() -> void:
-	var u := size.y/720
+	var u := Layout.ink_unit(size)
 	for item in pads:
 		var down: bool = held.values().has(item.id) or (item.id=="aim" and aim)
 		draw_circle(item.at,item.r,Color(HudArt.INK,.3) if down else Color("140c0266"))
@@ -178,10 +180,10 @@ func _draw() -> void:
 		var points := roundi(minf(21*u,item.r*2.9/maxf(3,item.text.length())))
 		HudArt.write(self,item.at+Vector2(-item.r,points*.36),item.text,points,1,item.r*2,HORIZONTAL_ALIGNMENT_CENTER)
 	if mode in ["walk","build","drive"]:
-		var at := root if stick>=0 else Vector2(165*u,size.y-265*u)
-		draw_circle(at,78*u,Color("140c0250"))
-		draw_arc(at,78*u,0,TAU,56,Color(HudArt.INK,.7 if stick>=0 else .4),2.2*u,true)
-		draw_circle(at+axis*(70 if sprint else 54)*u,27*u,Color(HudArt.INK,.75 if stick>=0 else .35))
+		var at := root if stick>=0 else Layout.stick_center(size)
+		draw_circle(at,Layout.stick_radius(size),Color("140c0250"))
+		draw_arc(at,Layout.stick_radius(size),0,TAU,56,Color(HudArt.INK,.7 if stick>=0 else .4),2.2*u,true)
+		draw_circle(at+axis*(70 if sprint else 54)*Layout.stick_draw_unit(size),27*Layout.stick_draw_unit(size),Color(HudArt.INK,.75 if stick>=0 else .35))
 
 
 func key(code: int) -> void:
@@ -201,8 +203,12 @@ func click(at: Vector2) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if (event is InputEventScreenTouch or event is InputEventScreenDrag) and current()!=mode:release()
 	if event is InputEventScreenTouch:
 		get_viewport().set_input_as_handled()
+		if mode=="page":
+			Layout.page_touch(game,event)
+			return
 		if event.pressed and not event.canceled:
 			press(event.index,event.position)
 		else:
@@ -258,12 +264,12 @@ func lift(finger: int, at := Vector2.INF) -> void:
 
 func drag(finger: int, at: Vector2, by: Vector2) -> void:
 	if finger==stick:
-		var pull := (at-root)/(78*size.y/720)
+		var pull := (at-root)/Layout.stick_radius(size)
 		axis = Vector2.ZERO if pull.length()<.16 else pull.limit_length()
 		sprint = pull.length()>1.35 and pull.y<-.8
 		# The ring follows a thumb that wanders, so turning back is immediate.
 		if pull.length()>1.7:
-			root = at-pull.limit_length(1.7)*(78*size.y/720)
+			root = at-pull.limit_length(1.7)*Layout.stick_radius(size)
 	elif held.get(finger,"")=="bar":
 		game.yard.bar.drag(by)
 	elif finger==gaze or held.get(finger,"") in ["fire","act"]:

@@ -107,7 +107,7 @@ func refresh() -> void:
 func person_name(id: String) -> String:
 	if here.has(id):
 		return here[id].spec.name
-	return {"ticket":"Ticket","dealer":"the Dealer"}.get(id,id.capitalize())
+	return {"ticket":"The Quartermaster","dealer":"the Dealer"}.get(id,id.capitalize())
 
 
 # The most particular thing they could say right now.

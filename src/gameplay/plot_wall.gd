@@ -54,6 +54,7 @@ static func found(body: StaticBody3D, plot: Dictionary) -> void:
 	var all := frames(plot)
 	var dice := RandomNumberGenerator.new()
 	dice.seed = 31+roundi(plot.units[0][0]*7+plot.units[0][1])
+	var pair_rows:Array=[]
 	for n in all.size():
 		var spots := [Transform3D.IDENTITY]
 		if plot.side=="boxes":
@@ -68,8 +69,13 @@ static func found(body: StaticBody3D, plot: Dictionary) -> void:
 			var root := Node3D.new()
 			root.transform = body.transform.affine_inverse()*all[n]*spots[k]
 			body.add_child(root)
-			hull(root,plot,(n+k*2)%all.size() if k else n)
+			var model := hull(root,plot,(n+k*2)%all.size() if k else n)
 			solid(body,root,Vector3(0,top(plot)*.5,0),Vector3(span(plot),top(plot)-.06,2.4))
+			preload("res://private_preview/source_gate_flank.gd").mount(body,root,model,plot,n,k)
+			if plot.side=="cars" and k==0:
+				pair_rows.append([root,model])
+	if plot.side=="cars":
+		preload("res://private_preview/source_gate_flank.gd").mount_pairs(body,plot,pair_rows)
 
 
 static func loose(dice: RandomNumberGenerator, turn: float, at: Vector3, slip: float) -> Transform3D:

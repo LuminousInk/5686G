@@ -13,7 +13,7 @@
       "id": "roundhouse_maintenance_log",
       "title": "Roundhouse Maintenance Log",
       "placement_hint": "roundhouse_locomotive6_maintenance_tag",
-      "text": "No. 6: status marker checked. Request for auxiliary service sent to Ticket. Clinic and freight both claim first access. Report the marker; do not touch the machinery. Ticket to record a first-use decision on the board.",
+      "text": "No. 6: status marker checked. Request for auxiliary service sent to Quartermaster. Clinic and freight both claim first access. Report the marker; do not touch the machinery. Quartermaster to record a first-use decision on the board.",
       "fictional": true
     },
     {

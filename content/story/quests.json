@@ -14,21 +14,21 @@
    "stages": [
     {
      "id": "wake",
-     "objective": "Something followed the convoy in. Kill it before it finds the stragglers.",
+     "objective": "Clear the three ghouls at the front gate. Protect the convoy survivors.",
      "at": [
       "gate"
      ]
     },
     {
      "id": "meet",
-     "objective": "Find Ticket, the yard trader, by No. 6. Randy, the Boneyard foreman, still needs reactivation.",
+     "objective": "Find your quartermaster in the shed by No. 6.",
      "at": [
       "ticket"
      ]
     },
     {
      "id": "pilot",
-     "objective": "See to the light on Locomotive No. 6, then settle who gets its power.",
+     "objective": "Read No. 6's maintenance tag. Return to your quartermaster and decide where spare power goes.",
      "at": [
       "no6!tag_read",
       "ticket"
@@ -36,28 +36,28 @@
     },
     {
      "id": "build",
-     "objective": "Put a building up. The north-east plot is ready now, or raise the powerhouse by the west train.",
+     "objective": "Build on the ready north-east plot or raise the west powerhouse.",
      "at": [
       "plot"
      ]
     },
     {
      "id": "first_bell",
-     "objective": "The gate changes at 6:40, and somebody else knows it. Ask Deacon to ring the bell when you are ready for it.",
+     "objective": "Someone knows the 6:40 gate change. Prepare, then ask Deacon to ring the bell.",
      "at": [
       "deacon"
      ]
     },
     {
      "id": "waybill",
-     "objective": "One of them was carrying a punched waybill. Show it to the Dealer.",
+     "objective": "Show the captured waybill to the Dealer. Find out who sold the watch list.",
      "at": [
       "dealer"
      ]
     },
     {
      "id": "trail",
-     "objective": "Find out who in Temple has been selling the yard's watch list.",
+     "objective": "Follow the Dealer's lead into Temple. Find who sold the yard's watch list.",
      "at": []
     },
     {
@@ -81,7 +81,7 @@
     },
     {
      "id": "last_call",
-     "objective": "The Horde comes for the tanker at 4:10. Decide with Ticket what happens to it.",
+     "objective": "The Horde comes for the tanker at 4:10. Decide what happens to it with your quartermaster.",
      "at": [
       "ticket"
      ]
@@ -149,7 +149,7 @@
       "caps": 0,
       "reputation": {}
      },
-     "summary": "Ticket keeps the trade ledger while Randy, the Boneyard foreman, is out of action.",
+     "summary": "The group looks to you. Your quartermaster keeps the supplies moving while Randy is offline.",
      "event": "quest:pilot_accept"
     },
     {
@@ -175,7 +175,7 @@
       "caps": 0,
       "reputation": {}
      },
-     "summary": "The yard has one more roof than it did.",
+     "summary": "The first new building stands. The yard can start to recover.",
      "xp": 40,
      "event": "built"
     },
@@ -421,7 +421,7 @@
    "stages": [
     {
      "id": "available",
-     "objective": "Speak to Ticket.",
+     "objective": "Speak to your quartermaster.",
      "at": []
     },
     {
@@ -433,7 +433,7 @@
     },
     {
      "id": "report",
-     "objective": "Tell Ticket what the tag says.",
+     "objective": "Report the tag to your quartermaster.",
      "at": [
       "ticket"
      ]
@@ -455,7 +455,7 @@
     },
     {
      "id": "both_running",
-     "objective": "Rewired. Both run, and Ticket is annoyed he did not think of it.",
+     "objective": "Rewired. Clinic and freight both have power.",
      "at": []
     }
    ],
@@ -472,7 +472,7 @@
       "caps": 0,
       "reputation": {}
      },
-     "summary": "Ticket wants the tag on No. 6 read."
+     "summary": "Your quartermaster needs a report on No. 6."
     },
     {
      "id": "pilot_tag_found",
@@ -1672,6 +1672,66 @@
      },
      "summary": "You took their money and let it be known.",
      "xp": 30
+    }
+   ]
+  },
+  {
+   "id": "act1_randy_recovery",
+   "title": "Bring the Foreman Back",
+   "initial_stage": "available",
+   "terminal_stages": [
+    "online"
+   ],
+   "stages": [
+    {
+     "id": "available",
+     "objective": "Inspect Randy, the Boneyard’s maintenance Mr. Handy.",
+     "at": [
+      "randy"
+     ]
+    },
+    {
+     "id": "inspected",
+     "objective": "Bring Randy 3 circuitry to restore his power.",
+     "at": [
+      "randy"
+     ]
+    },
+    {
+     "id": "online",
+     "objective": "Randy is back online. No. 6 still needs a proper reactor repair.",
+     "at": []
+    }
+   ],
+   "transitions": [
+    {
+     "id": "randy_inspect",
+     "from": "available",
+     "to": "inspected",
+     "requires": [],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Randy’s fusion supply is offline. His maintenance controls need 3 circuitry."
+    },
+    {
+     "id": "randy_reactivate",
+     "from": "inspected",
+     "to": "online",
+     "requires": [],
+     "set_flags": [
+      "randy_online"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "cost": {
+      "circuitry": 3
+     },
+     "summary": "Reactivated Unit #06-SFP. Randy can advise the group again."
     }
    ]
   }

@@ -87,7 +87,7 @@ func trade(id: String, quantity: int, buying: bool) -> bool:
 
 func show_shop(text := "") -> void:
 	note = text
-	game.modal = "TICKET / TRADE"
+	game.modal = "QUARTERMASTER / TRADE"
 
 
 func choose(index: int) -> bool:

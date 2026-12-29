@@ -42,8 +42,8 @@ Dealer: The best kind. Short.
 => END
 
 ~ tension
-Dealer: Ticket's in charge. The railroad thinks it is. The railroad's called Lone Star, and it's three men and a stamp.
-Dealer: They send a letter every month telling Ticket he's fired. He uses the backs.
+Dealer: Your group is looking to you. The railroad thinks it's in charge. Lone Star is three men and a stamp.
+Dealer: The railroad can stamp a piece of paper. It can't tell your people how to survive.
 => hub
 
 ~ east
@@ -55,10 +55,10 @@ Dealer: There's a gap behind the boxcars. I've measured it.
 => END
 
 ~ offer
-Dealer: Let me see. Waybill. Star punch. "Roundhouse, gates change 6:40, 9:15 and 4:10." Paid in advance.
-Dealer: That's our watch list, friend. Every minute there's nobody sat at the gate. The depot has a copy, so the wagons know when to knock. Somebody sold it.
-Dealer: And raiders don't pay in advance. That's foundry slag on the corner. This was bought in Dallas.
-Dealer: Only one punch cuts a star, and it hangs on a nail in the Temple depot. East gate, follow the road, twenty minutes if you dawdle.
+Dealer: Let me see. Same star punch as the tag. "Roundhouse, gates change 6:40, 9:15 and 4:10." Paid in advance.
+Dealer: That's our watch list. Somebody sold the times our gate changes. They already know the next two.
+Dealer: Foundry slag on the corner. This was bought in Dallas. The Horde has money behind it.
+Dealer: The star punch hangs in Temple's depot. East gate, follow the road. Find who sold the list before 9:15.
 - Who carried it? => carried
 - I'll go and ask at the depot. => accept
 

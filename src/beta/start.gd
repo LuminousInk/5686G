@@ -64,6 +64,8 @@ func voice(id, loop):
 func _process(delta):
 	if not game:
 		return
+	# Full-screen narrative pages own the canvas, without travel hints.
+	menu.visible = not game.news.reading()
 	var driving: bool = game.car.driving and not get_tree().paused
 	engine.volume_db = move_toward(engine.volume_db,-3 if driving else -80,delta*130)
 	engine.pitch_scale = clampf(.85+game.car.linear_velocity.length()*.038,.85,2.2)
@@ -104,6 +106,11 @@ func _input(event):
 	if menu.opened:
 		get_viewport().set_input_as_handled()
 		menu.handle(event)
+		return
+	# Authored story pages own their input; travel/pause must not eat the continue tap.
+	if is_instance_valid(game) and game.news.reading():
+		if game.news.take(event):
+			get_viewport().set_input_as_handled()
 		return
 	if mail.mail_open:
 		get_viewport().set_input_as_handled()
@@ -162,6 +169,8 @@ func resume():
 
 
 func launch(index):
+	# Preserve the existing free-travel demo and all subsequent travel. Start the authored campaign only once, upon a fresh Boneyard arrival.
+	var opening: bool = index==0 and not menu.running and check==null and (not is_instance_valid(game) or game.story.order.is_empty())
 	if menu.loading:
 		return
 	if game and (game.car.driving or game.yard.defense.active or game.hp<=0):
@@ -184,6 +193,7 @@ func launch(index):
 		return
 	if not game:
 		var scene = load("res://main.tscn").instantiate()
+		scene.set_meta("campaign_opening",opening)
 		scene.process_mode=Node.PROCESS_MODE_PAUSABLE
 		add_child(scene)
 		scene.lighting.exposure.auto_exposure_min_exposure_value=3.65
@@ -194,6 +204,8 @@ func launch(index):
 		mail.setup(game)
 		menu.mail=mail
 		Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+	if not menu.running:
+		game.get_parent().set_meta("campaign_opening",opening)
 	var world = game.corridor
 	var reason: String = await transit.run(self,index)
 	if reason:
@@ -203,7 +215,7 @@ func launch(index):
 	game.yard.select(-1)
 	if index==0:
 		game.spawn_car()
-		p.position=Vector3(-3,.08,11)
+		p.position=Vector3(-1,.08,11) if opening else Vector3(-3,.08,11)
 		world.refresh(p.position)
 	else:
 		var id = IDS[index]
@@ -219,8 +231,17 @@ func launch(index):
 	p.camera.rotation=Vector3(.03 if index==0 else .25 if index==5 else .11,0,0)
 	current=index
 	guide.track=0
+	# The sandbox practice raider is not part of the authored convoy attack.
+	if opening and is_instance_valid(game.dummy):
+		game.targets.erase(game.dummy)
+		game.dummy.collision_layer=0
+		game.dummy.queue_free()
+		game.dummy=null
 	resume()
-	game.notify("E   Interact     •     B   Build     •     V   Start raid" if not index else menu.STOPS[index][1]+"    /    F1   Travel")
+	if opening:
+		game.director.begin()
+	else:
+		game.notify("E   Interact     •     B   Build     •     V   Start raid" if not index else menu.STOPS[index][1]+"    /    F1   Travel")
 
 
 func halt(reason: String):

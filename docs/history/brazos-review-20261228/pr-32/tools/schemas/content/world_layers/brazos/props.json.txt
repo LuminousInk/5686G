@@ -1,0 +1,453 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Brazos existing prop placeholder layer",
+  "description": "Source hashes and raw geometry remain in private diagnostics. This layer retains exact authored matrices and collider envelopes; native fit receipt permits no production adoption.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "layer_id",
+    "base_commit",
+    "authored_zone",
+    "authored_zone_sha256",
+    "scope",
+    "instances"
+  ],
+  "properties": {
+    "schema": {
+      "const": "brazos-layer-v1"
+    },
+    "layer_id": {
+      "const": "props"
+    },
+    "base_commit": {
+      "const": "b660afa6eec0349d1b17e271ec54cdc5dc0c4b61"
+    },
+    "authored_zone": {
+      "const": "content/zones/boneyard.json"
+    },
+    "authored_zone_sha256": {
+      "const": "b56d71e06ba0fdad0b38cdb8cdd39969b1c3f27daaab18594f16aff00801f0ec"
+    },
+    "scope": {
+      "const": "Existing authored fallback poses and collision only. Private source subgroup fit receipts are metadata, not asset rights, runtime adoption, or new placement."
+    },
+    "instances": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "instance_id",
+          "authored_instance_id",
+          "asset_tag",
+          "ls_tag",
+          "source_id",
+          "source_sha256",
+          "position_m",
+          "rotation_y_deg",
+          "scale",
+          "bounds_local_min_m",
+          "bounds_local_max_m",
+          "collision_role",
+          "road_exclusion",
+          "rights_status",
+          "native_status",
+          "production_visual",
+          "label",
+          "sign",
+          "placement_mode",
+          "source_group"
+        ],
+        "properties": {
+          "instance_id": {
+            "type": "string",
+            "enum": [
+              "boneyard_bay_marker_03",
+              "boneyard_workshop_04",
+              "boneyard_engine_bay_3_05",
+              "boneyard_generator_06",
+              "boneyard_freight_crate_07",
+              "boneyard_cutout_dynamo",
+              "boneyard_cutout_set",
+              "boneyard_cutout_return"
+            ]
+          },
+          "authored_instance_id": {
+            "type": "string",
+            "enum": [
+              "boneyard_bay_marker_03",
+              "boneyard_workshop_04",
+              "boneyard_engine_bay_3_05",
+              "boneyard_generator_06",
+              "boneyard_freight_crate_07",
+              "boneyard_cutout_dynamo",
+              "boneyard_cutout_set",
+              "boneyard_cutout_return"
+            ]
+          },
+          "asset_tag": {
+            "type": "string",
+            "pattern": "^(prop|landmark)\\.[a-z0-9_]+$"
+          },
+          "ls_tag": {
+            "type": "string",
+            "pattern": "^LS-[A-F0-9]{10}$"
+          },
+          "source_id": {
+            "type": "string",
+            "pattern": "^([0-9]+|polyhaven:[a-z0-9_]+)$"
+          },
+          "source_sha256": {
+            "type": "null"
+          },
+          "position_m": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "rotation_y_deg": {
+            "type": "number",
+            "minimum": -360,
+            "maximum": 360
+          },
+          "scale": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "bounds_local_min_m": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "bounds_local_max_m": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "collision_role": {
+            "enum": [
+              "static_box",
+              "none"
+            ]
+          },
+          "road_exclusion": {
+            "const": "preserve_existing_footprint"
+          },
+          "rights_status": {
+            "enum": [
+              "HOLD_PRIVATE_QC_ONLY",
+              "CC0_REFERENCE_NO_ADOPTION"
+            ]
+          },
+          "native_status": {
+            "enum": [
+              "SOURCE_NATIVE_PASS_MEMBER_FIT_PASS",
+              "SOURCE_NATIVE_PASS_PLACEHOLDER_RETAINED",
+              "REFERENCE_ONLY"
+            ]
+          },
+          "production_visual": {
+            "const": "existing_authored_fallback"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "sign": {
+            "type": "boolean"
+          },
+          "placement_mode": {
+            "const": "existing_placeholder"
+          },
+          "source_group": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status",
+                  "gltf_node_index",
+                  "gltf_node_name",
+                  "source_triangle_count",
+                  "source_vertex_rows",
+                  "source_mesh_count",
+                  "fit",
+                  "proof_sha256",
+                  "native_fit"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "NATIVE_EXACT_GROUP_VERIFIED"
+                  },
+                  "gltf_node_index": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "gltf_node_name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "source_triangle_count": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "source_vertex_rows": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "source_mesh_count": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "fit": {
+                    "const": "uniform_contained_in_existing_fallback_center_xz_floor_y"
+                  },
+                  "proof_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "native_fit": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "uniform_scale",
+                      "bounds_min_m",
+                      "bounds_max_m"
+                    ],
+                    "properties": {
+                      "uniform_scale": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1
+                      },
+                      "bounds_min_m": {
+                        "type": "array",
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "bounds_max_m": {
+                        "type": "array",
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "native_status": {
+                  "const": "SOURCE_NATIVE_PASS_MEMBER_FIT_PASS"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "source_group": {
+                  "type": "object"
+                },
+                "rights_status": {
+                  "const": "HOLD_PRIVATE_QC_ONLY"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "source_group": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "instance_id",
+              "authored_instance_id"
+            ],
+            "properties": {
+              "instance_id": {
+                "const": "boneyard_bay_marker_03"
+              },
+              "authored_instance_id": {
+                "const": "boneyard_bay_marker_03"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "instance_id",
+              "authored_instance_id"
+            ],
+            "properties": {
+              "instance_id": {
+                "const": "boneyard_workshop_04"
+              },
+              "authored_instance_id": {
+                "const": "boneyard_workshop_04"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "instance_id",
+              "authored_instance_id"
+            ],
+            "properties": {
+              "instance_id": {
+                "const": "boneyard_engine_bay_3_05"
+              },
+              "authored_instance_id": {
+                "const": "boneyard_engine_bay_3_05"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "instance_id",
+              "authored_instance_id"
+            ],
+            "properties": {
+              "instance_id": {
+                "const": "boneyard_generator_06"
+              },
+              "authored_instance_id": {
+                "const": "boneyard_generator_06"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "instance_id",
+              "authored_instance_id"
+            ],
+            "properties": {
+              "instance_id": {
+                "const": "boneyard_freight_crate_07"
+              },
+              "authored_instance_id": {
+                "const": "boneyard_freight_crate_07"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "instance_id",
+              "authored_instance_id"
+            ],
+            "properties": {
+              "instance_id": {
+                "const": "boneyard_cutout_dynamo"
+              },
+              "authored_instance_id": {
+                "const": "boneyard_cutout_dynamo"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "instance_id",
+              "authored_instance_id"
+            ],
+            "properties": {
+              "instance_id": {
+                "const": "boneyard_cutout_set"
+              },
+              "authored_instance_id": {
+                "const": "boneyard_cutout_set"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "instance_id",
+              "authored_instance_id"
+            ],
+            "properties": {
+              "instance_id": {
+                "const": "boneyard_cutout_return"
+              },
+              "authored_instance_id": {
+                "const": "boneyard_cutout_return"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      ]
+    }
+  }
+}

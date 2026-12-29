@@ -7,7 +7,7 @@ elif story.has("act1_complete")
 elif story.at("act1_timetable","hold") or story.at("act1_timetable","send") or story.at("act1_timetable","talk")
 	Deacon: Everybody who's coming is here. Everybody who's leaving left.
 elif story.at("act1_timetable","first_bell") or story.at("act1_timetable","second_bell")
-	Deacon: I've got one hand on the rope. You say when.
+	Deacon: The bell's ready. Finish preparing before you ring it. You say when.
 else
 	Deacon: Gate's fine. I've been looking at it.
 => hub
@@ -21,7 +21,7 @@ else
 
 ~ ring
 if story.at("act1_timetable","send") and not story.has("governor_fitted")
-	Deacon: Ticket says prepare the tanker departure interlock first. No. 6 stays in the yard. I'll hold the rope, it's not heavy.
+	Deacon: Our quartermaster says prepare the tanker departure interlock first. No. 6 stays in the yard. I'll hold the rope, it's not heavy.
 	=> END
 Deacon: Here we go, then.
 do story.ring()
@@ -41,5 +41,5 @@ Deacon: I was going to anyway. But it's nice, being asked. I'll get my cousin up
 
 ~ job
 Deacon: The last fellow quit. Said he kept hearing somebody knock after hours. Very polite knock.
-Deacon: I've never heard it. I've never asked Ticket, either.
+Deacon: I've never heard it. I've never asked the quartermaster, either.
 => hub

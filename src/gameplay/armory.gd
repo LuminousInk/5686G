@@ -29,6 +29,11 @@ var active := false
 func _ready() -> void:
 	game = get_parent()
 	weapons = game.data("items/weapons").weapons
+	# Optional source-only visual; default and failed verification keep stock art.
+	if preload("res://private_preview/aer9_pack.gd").mount():
+		for spec in weapons:
+			if spec.id=="ember":
+				spec.mesh_path=preload("res://private_preview/aer9_pack.gd").SCENE
 	for spec in weapons:
 		upgrades[spec.id] = []
 		clips[spec.id] = 0

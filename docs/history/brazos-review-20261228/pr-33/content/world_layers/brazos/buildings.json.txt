@@ -1,0 +1,203 @@
+{
+  "schema": "brazos-layer-v1",
+  "layer_id": "buildings",
+  "base_commit": "b660afa6eec0349d1b17e271ec54cdc5dc0c4b61",
+  "coordinate_frame": "simulation metres east/south, atlas offset +960/-7360",
+  "integration_entrypoint": "res://world_layers/buildings/service_shelter.gd",
+  "integration_scope": "isolated review only, no production loader or quest/economy behavior",
+  "existing_anchors": [
+    {
+      "authored_instance_id": "boneyard_vehicle_bay_02",
+      "asset_tag": "landmark.vehicle_bay",
+      "ls_tag": "LS-B7D7D8423B",
+      "position_m": [
+        -72,
+        0,
+        -86
+      ],
+      "fallback_size_m": [
+        30,
+        9,
+        24
+      ],
+      "collision_role": "static_box",
+      "unchanged": true
+    }
+  ],
+  "instances": [
+    {
+      "instance_id": "brazos_east_service_shelter_01",
+      "source_id": "project-native:brazos-service-shelter-v1",
+      "source_sha256": "29e2fa9aacf6b6609bec933b2085f79787fed2d0b39be0417a2a838fe8b55821",
+      "placement_mode": "new_project_native",
+      "position_m": [
+        108,
+        -0.27,
+        55
+      ],
+      "rotation_y_deg": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "bounds_local_min_m": [
+        -4,
+        0,
+        -3
+      ],
+      "bounds_local_max_m": [
+        4,
+        3.4,
+        3
+      ],
+      "collision_role": "segmented_static",
+      "collision_boxes": [
+        {
+          "local_min_m": [
+            -3.68,
+            0,
+            -2.68
+          ],
+          "local_max_m": [
+            -3.32,
+            3.22,
+            -2.32
+          ]
+        },
+        {
+          "local_min_m": [
+            3.32,
+            0,
+            -2.68
+          ],
+          "local_max_m": [
+            3.68,
+            3.22,
+            -2.32
+          ]
+        },
+        {
+          "local_min_m": [
+            -3.68,
+            0,
+            2.32
+          ],
+          "local_max_m": [
+            -3.32,
+            3.22,
+            2.68
+          ]
+        },
+        {
+          "local_min_m": [
+            3.32,
+            0,
+            2.32
+          ],
+          "local_max_m": [
+            3.68,
+            3.22,
+            2.68
+          ]
+        },
+        {
+          "local_min_m": [
+            -4,
+            3.22,
+            -3
+          ],
+          "local_max_m": [
+            4,
+            3.4,
+            3
+          ]
+        }
+      ],
+      "road_exclusion": true,
+      "rights_status": "project_native_original_geometry",
+      "native_status": "PRIVATE_NATIVE_LAYOUT_PASS",
+      "label": "Brazos east service shelter",
+      "source_group": {
+        "status": "HOLD_REFERENCE_ONLY",
+        "asset_id": "9483167217",
+        "asset_tag": "LS-DEB49093C9",
+        "member_group": "Carport1",
+        "raw_source_extent_xyz": [
+          14.9422712326,
+          19.5542502403,
+          36.741645813
+        ],
+        "source_units": "unverified Roblox export units; no scale or geometry adoption"
+      },
+      "reference_options": [
+        {
+          "status": "HOLD_REFERENCE_ONLY",
+          "asset_id": "13991147764",
+          "asset_tag": "LS-E4904FCDBD",
+          "member_group": "Small Red rocket",
+          "raw_source_extent_xyz": [
+            54.7076216076,
+            20.9708768916,
+            53.4529652628
+          ]
+        },
+        {
+          "status": "HOLD_REFERENCE_ONLY",
+          "asset_id": "9530604898",
+          "asset_tag": "LS-B8DD94617F",
+          "member_group": "Green House",
+          "raw_source_extent_xyz": [
+            55.4188971829,
+            21.9065082967,
+            73.4363930164
+          ]
+        },
+        {
+          "status": "HOLD_REFERENCE_ONLY",
+          "asset_id": "10011663148",
+          "asset_tag": "LS-46308EAAA3",
+          "member_group": "SuperDuper Mart",
+          "raw_source_extent_xyz": [
+            79.6422042847,
+            43.3791566512,
+            64.53625230499
+          ]
+        },
+        {
+          "status": "HOLD_REFERENCE_ONLY",
+          "asset_id": "13211718275",
+          "asset_tag": "LS-6DF06BE788",
+          "member_group": "BunExtWall01",
+          "raw_source_extent_xyz": [
+            8.7364371356,
+            18.9816955917,
+            13.2040007936
+          ]
+        }
+      ],
+      "access_proof_plan": {
+        "route_polyline_sim_xz": [
+          [
+            108,
+            42
+          ],
+          [
+            108,
+            55
+          ],
+          [
+            108,
+            61
+          ]
+        ],
+        "purpose": "pedestrian open-through shelter with existing east lane shoulder access, no new driveway, trader or spawn",
+        "limits": {
+          "max_support_step_m": 0.12,
+          "max_footprint_floor_range_m": 0.1,
+          "road_margin_m": 2.0
+        }
+      }
+    }
+  ]
+}
