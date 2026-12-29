@@ -6,6 +6,9 @@ extends Node
 const GUN_SPOTS := [[2.6,24.4],[-2.6,24.4],[3.4,25.6],[-3.4,22.6],[2.6,22.4]]
 const POWER_SPOTS := [[7.0,20.2],[-6.4,22.4],[6.2,21.2],[-5.2,19.4],[5.6,24.6]]
 const TOLD_FOR := 9.0
+# Randy found one short belt: enough to show what a gate gun does, not enough to win the night for you.
+const BELT := 7
+const DRY := 1 << 20
 var game
 var from := Vector3.INF
 var walked := 0.0
@@ -13,6 +16,7 @@ var fired := false
 var reloaded := false
 var held := 0
 var gun_shots := 0
+var spent := 0
 
 
 func _init(session) -> void:
@@ -143,12 +147,30 @@ func _physics_process(_delta: float) -> void:
 	# The first time it earns its keep, somebody notices.
 	if game.yard.defense.active and game.yard.defense.shots>gun_shots and game.director.label=="raid_640" and game.story.mark("gate_gun_fired"):
 		game.director.speak("Deacon","gate_gun_fired")
+	var first_night: bool = game.yard.defense.active and game.director.label=="raid_640"
+	if first_night and spent<BELT:
+		spent += maxi(0,game.yard.defense.shots-gun_shots)
+		if spent>=BELT:
+			hold_fire(DRY)
+			game.director.speak("Deacon","gate_gun_dry")
+	elif not first_night and spent>0:
+		spent = 0
+		hold_fire(0)
 	gun_shots = game.yard.defense.shots
+
+
+# The gun still turns to follow them when it has nothing left to say.
+func hold_fire(ticks: int) -> void:
+	for body: StaticBody3D in game.yard.placed.values():
+		if body.get_meta("piece")=="auto_turret":
+			body.set_meta("cooldown",ticks)
 
 
 # What the power decision bought, on the first night it matters.
 func aftermath() -> void:
 	var story = game.story
+	spent = 0
+	hold_fire(0)
 	if story.has("clinic_priority_promised") or story.has("both_promised"):
 		game.hp = game.progress.max_hp()
 	game.director.speak("Vance","raid_640_choice",.8)

@@ -227,6 +227,12 @@
     "say": "That's the gate gun! That's YOUR gun, boss!"
    }
   ],
+  "gate_gun_dry": [
+   {
+    "who": "Deacon",
+    "say": "Gun's dry! One belt, that's all Randy had! The rest are yours!"
+   }
+  ],
   "raid_640_choice": [
    {
     "who": "Vance",

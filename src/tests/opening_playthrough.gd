@@ -18,6 +18,7 @@ var stills := {}
 var shots := 0
 var failed := ""
 var saves := 0
+var lowest := 100
 var heard := ""
 var choice := OS.get_environment("PLAY_CHOICE") if OS.get_environment("PLAY_CHOICE") else "Clinic first"
 
@@ -32,7 +33,7 @@ func play() -> void:
 	beta = current_scene
 	await process_frame
 	await camera("title")
-	await press(KEY_ENTER)
+	await pick("new")
 	for i in 20000:
 		if is_instance_valid(beta.game) and beta.game.news.reading() and not beta.menu.loading:
 			break
@@ -46,6 +47,18 @@ func play() -> void:
 	if failed.is_empty() and not over():
 		failed = "ran out of time at "+game.story.quests["act1_timetable"].stage
 	finish(failed)
+
+
+# Down the title page to a row, as a player would. Starting over an old save asks once more.
+func pick(id: String) -> void:
+	var page = beta.menu.front_page
+	for i in 6:
+		if page.rows()[page.at][1]==id:
+			break
+		await press(KEY_S)
+	await press(KEY_ENTER)
+	if page.sure:
+		await press(KEY_ENTER)
 
 
 func over() -> bool:
@@ -280,7 +293,9 @@ func watch() -> void:
 		note("NOTICE  "+last_note)
 	if game.yard.defense.active!=stills.get("raid",false):
 		stills.raid = game.yard.defense.active
-		note("RAID %s %s hp %d" % ["begins" if stills.raid else "ends",game.director.label,game.hp])
+		note("RAID %s %s hp %d  lowest %d" % ["begins" if stills.raid else "ends",game.director.label,game.hp,lowest])
+	# The clinic can heal the player as the raid closes, so what the fight cost is the lowest point in it.
+	lowest = mini(lowest,game.hp) if game.yard.defense.active else game.hp
 	if shots==1 and not seen.has("shot"):
 		seen.shot = clock
 		note("FIRST SHOT")
@@ -350,7 +365,8 @@ func camera(id: String) -> void:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("%s/%02d_%s.png" % [folder,stills.size(),id])
-	RenderingServer.render_loop_enabled = false
+	# Between pictures nothing is drawn, to save time; travelling needs a drawn frame, so not before the yard is up.
+	RenderingServer.render_loop_enabled = not is_instance_valid(game)
 
 
 func finish(why: String) -> void:

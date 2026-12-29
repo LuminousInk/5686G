@@ -27,6 +27,30 @@ Who do you leave outside the gate?
 9. At 4:10 the hauler comes for it, with everything Hephaestus can spare.
 10. Hold the yard, send the tanker north on No. 6 with the reactor open and burn it, or walk out and relieve Wendell of his watch.
 
+## The first quarter hour
+
+What a new player should be doing, minute by minute, and the situation that teaches each thing. "Bot" is when the scripted
+player in `src/tests/opening_playthrough.gd` gets there: it reads at 15 characters a second, never explores and rarely misses,
+so a person will take two or three times as long. The person column is a target, not a measurement.
+
+| Beat | Learns by | Target | Bot |
+| --- | --- | --- | --- |
+| Title, four short pages (Esc skips) | | 0:00 | 0:00 |
+| Walk to the front gate | moving, looking | 0:40 | 0:20 |
+| Three ghouls at the gate, first shot | fire, aim, reload named when needed | 1:15 | 0:25 |
+| Meet the quartermaster | talking; which convoy group you were | 2:15 | 0:45 |
+| Locker beside him, tag on No. 6 | looting, reading | 3:15 | 1:32 |
+| Clinic or freight | a choice that pays on the first night | 4:15 | 2:22 |
+| Wake Randy with three circuitry | repair | 5:15 | 2:41 |
+| Clear a plot and put something up | building | 6:30 | 2:52 |
+| Wire the gate gun Randy hauled out | power | 8:00 | 3:06 |
+| Tell Deacon to ring the bell | the raid is yours to call | 9:00 | 3:15 |
+| The 6:40: people run for cover, dust, then raiders; the gate gun fires | defending | 9:00 to 12:00 | 3:15 |
+| Aftermath: crates broken, people come out to mend them, the choice pays | | 12:00 | 3:48 |
+| The waybill, the Dealer, Temple | the next question | 14:00 | 4:37 |
+
+One objective at a time is on the glass until the waybill has been shown. The guidance lives in `src/story/opening.gd`.
+
 ## Beats
 
 | Beat | Place | Player does | Minutes |
