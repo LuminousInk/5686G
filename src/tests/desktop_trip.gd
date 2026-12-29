@@ -52,7 +52,26 @@ static func tour(tree: SceneTree, host) -> bool:
 	await host.launch(0)
 	var g = host.game
 	var w = g.corridor
+	# The real hosted title now opens the campaign. Finish its actual pages
+	# before replaying the legacy travel fixture; F1 belongs to News while reading.
+	if g.news.reading():
+		var opening_driver := InputDriver.new()
+		if not tree.paused or g.news.pages.size()!=4:
+			print("A0_OPENING_HOLD unexpected page state")
+			return false
+		for page in range(4):
+			if not g.news.reading() or g.news.page!=page:
+				print("A0_OPENING_HOLD page=",page," actual=",g.news.page)
+				return false
+			await tree.create_timer(.4,true,false,true).timeout
+			opening_driver.press(host,KEY_ENTER)
+			await tree.process_frame
+		if g.news.reading() or tree.paused:
+			print("A0_OPENING_HOLD reading=",g.news.reading()," paused=",tree.paused)
+			return false
+		print("A0_OPENING_COMPLETE actual pages continued before legacy restore")
 	if not g.saves.restore(FileAccess.get_file_as_string("res://tests/legacy_83362f4.json")):
+		print("A0_LEGACY_RESTORE_HOLD")
 		return false
 	await tree.physics_frame
 	if not await visit(tree,host,2):
