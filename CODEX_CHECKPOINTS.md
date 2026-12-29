@@ -1,5 +1,23 @@
 # Wattz and Austin checkpoint
 
+## Recovery yard and Poseidon stop
+
+[8a7fd43](https://github.com/LuminousInk/5686G/commit/8a7fd432cc8e7ee9dfe44ee93cf0c3e8c6c38efb) continues from e4b42ca on `codex/wattz-austin`. [Board update](https://github.com/LuminousInk/5686G/issues/1#issuecomment-8169561071) · [Launch commands and source IDs](tools/asset-pipeline/forecourts/README.md) · [Member selections](tools/asset-pipeline/forecourts/models.json) · [Hosted run](https://github.com/LuminousInk/5686G/actions/runs/52419615891)
+
+| Direct entry | Player feet in world metres | New scene | Increase | Sector total |
+| --- | --- | --- | ---: | ---: |
+| `recovery` | 657, −15.77, 1934 | Wattz intake, radio bench, disposal bay and stripped shuttle | 26 | 91 |
+| `poseidon` | 86, −34.09, 3390 | Austin pump islands, wreck queue, ice and open motorcycle bay north of the Mart | 26 | 80 |
+
+- The optional private pack now contains 61 members from 25 audited packs. All 44 original selections are unchanged. All 61 passed source and converted hash, mesh, UV and texture comparisons. 57 models have generated LODs. Maximum texture edge 512 px. Keep models, receipts and footage private pending rights review.
+- Local `python tools/validate.py` passed 57 checks. Clean `bash tools/verify.sh` returned `RESULT passed=357 failed=0` with the existing navigation warning. The privately staged game also passed 357/357 and strict RPG save validation. Hosted integration passed for the code commit.
+- Four playable starts discovered their beacons on solid ground. `visit.gd -- wattz capitol wattz` returned `FORECOURTS failures=0 movement_ticks=9881`. 151 item supports, 270 pavement probes, 127 parking checks, both existing drop checks and sector disposal passed. The headless walk and the fixed-view run each logged an ObjectDB leak warning at shutdown. Three verbose headless runs completed without that warning. They did list 284 unclaimed StringNames on exit. Track this before expanding the pack. `drive.gd` returned `DRIVE ok=true impacts=0` across four powered runs with full hull and normal exits.
+- Early checks found three blocked truck positions in Austin, a misplaced sign and daylight beneath the pump islands. Corrected the transition, clearances and footings. 44 of 270 sampled paving points failed the first survey. Using the Terrain3D diagonal instead of interpolating across the opposite diagonal cleared all 270. `checks/apron.gd` guards both aisles.
+- Eight private Forward+ frames and two live HUD frames at 1280×720. Use `FORECOURT_DETAIL=1` and `FORECOURT_HUD` as documented. Inspect `recovery-wide`, `recovery-hud`, `poseidon-wide` and `poseidon-hud` first. The new fixed views peaked at 796 draws and 1,711,596 primitives at the pumps on Mesa llvmpipe, including the city.
+- Next, run the direct entries on the target GPU and check streaming and frame costs on a combined owner head. This remains an optional world-art pack. Fuel pumps, garage tools and reclamation counters have no new gameplay verbs. No change to other owners’ sectors, NPCs or shared terrain. The older stock world-capture blocker below remains open.
+
+## Previous factory and Mart milestone
+
 Work on `codex/wattz-austin` started from `main` at `3660599a65dc09183296fa09883c452b69aa5ff5`. The source and regenerated yard evidence are in [17e05c1](https://github.com/LuminousInk/5686G/commit/17e05c103461d6a39debe82d149ef7c7a5ba6d15). [Replay, source IDs and staging instructions](tools/asset-pipeline/forecourts/README.md) · [Exact node and scale selections](tools/asset-pipeline/forecourts/models.json) · [Coordination](https://github.com/LuminousInk/5686G/issues/1#issuecomment-8167652299).
 
 | Site | First visit | Placed models | Evidence |
