@@ -1,18 +1,24 @@
-name: Lone Star integration
-on: [push, pull_request]
+name: Mobile look and night clip - fresh renderer verification
+on:
+  push:
+    branches: [dot/mobile-look-night-clip-review]
 permissions:
-  contents: read
+  contents: write
 jobs:
-  validate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+  render-and-verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install jsonschema==4.26.0
-      - name: Install Godot 4.6
+      - run: python -m pip install jsonschema==4.26.0 Pillow==13.0.0
+      - name: Install software Vulkan and Xvfb
+        run: sudo apt-get update -qq && sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Install canonical pinned Godot 4.6
         working-directory: ${{ runner.temp }}
         run: |
           curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
@@ -20,4 +26,35 @@ jobs:
           unzip -p Godot_v4.6-stable_linux.x86_64.zip > godot
           chmod +x godot
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-      - run: bash tools/verify.sh
+      - name: Exact tracked-only source render
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path src --import 2>&1 | tee mobile-look-import.log
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' mobile-look-import.log; then exit 1; fi
+          SKIP_WORLD_CAPTURE=1 LP_NUM_THREADS=2 QA_TIMEOUT=3600s bash tools/render_qa.sh 2>&1 | tee mobile-look-render.log
+      - name: Verify original tracked-only runtime gates
+        shell: bash
+        run: |
+          set -o pipefail
+          bash tools/verify.sh 2>&1 | tee mobile-look-verify.log
+      - name: Publish actual report and restore original normal CI on review branch
+        if: github.ref == 'refs/heads/dot/mobile-look-night-clip-review'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "Lone Star renderer CI"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git show 3660599a65dc09183296fa09883c452b69aa5ff5:.github/workflows/ci-validate.yml > .github/workflows/ci-validate.yml
+          git add artifacts/phase3_budget.json .github/workflows/ci-validate.yml
+          git commit -m "Record actual mobile look and night clip renderer evidence"
+          git push origin HEAD:refs/heads/dot/mobile-look-night-clip-review
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-look-night-render-proof
+          path: |
+            artifacts/phase3/
+            artifacts/phase3_budget.json
+            mobile-look-*.log
+          retention-days: 7
