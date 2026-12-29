@@ -1316,6 +1316,15 @@
     "Gate's shut. That's the good news.",
     {
      "if": [
+      "raid_on_time"
+     ],
+     "unless": [
+      "heard_conductor"
+     ],
+     "say": "Five of them. I counted twice, once while they were still standing."
+    },
+    {
+     "if": [
       "heard_conductor"
      ],
      "say": "I unplugged the loudspeaker. It made no difference."
@@ -1413,6 +1422,15 @@
     "Walk it off. If you can't, walk it here.",
     {
      "if": [
+      "raid_on_time"
+     ],
+     "unless": [
+      "heard_conductor"
+     ],
+     "say": "Nobody died. I keep saying it out loud to see if it sticks."
+    },
+    {
+     "if": [
       "clinic_stocked"
      ],
      "say": "I labelled a shelf today. A shelf!"
@@ -1454,6 +1472,15 @@
     "Who's been leaning on this truck?",
     {
      "if": [
+      "raid_on_time"
+     ],
+     "unless": [
+      "heard_conductor"
+     ],
+     "say": "Somebody bled on my truck. I'm choosing to be glad it wasn't us."
+    },
+    {
+     "if": [
       "convoy_home"
      ],
      "say": "You brought back the people AND the truck. Show-off."
@@ -1481,6 +1508,15 @@
   "lyle": {
    "near": [
     "Watch your feet. Not there. There's fine.",
+    {
+     "if": [
+      "raid_on_time"
+     ],
+     "unless": [
+      "heard_conductor"
+     ],
+     "say": "I've got a separate broom for this."
+    },
     {
      "if": [
       "raid_on_time"
@@ -1540,6 +1576,15 @@
   "nettie": {
    "near": [
     "That was the Hendersons' plot. And that was the other Hendersons'.",
+    {
+     "if": [
+      "raid_on_time"
+     ],
+     "unless": [
+      "heard_conductor"
+     ],
+     "say": "You put something up and we were all still here after. That's the right order."
+    },
     {
      "if": [
       "radio_music"

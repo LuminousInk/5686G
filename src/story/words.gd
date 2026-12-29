@@ -53,6 +53,11 @@ func carry(id: String) -> int:
 	return game.bag.count(id)
 
 
+# Whether the yard's supply locker still has anything in it.
+func locker() -> bool:
+	return not game.looted.has("locker")
+
+
 func level() -> int:
 	return game.progress.level()
 

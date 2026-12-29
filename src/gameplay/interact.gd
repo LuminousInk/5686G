@@ -18,6 +18,9 @@ func focus() -> String:
 		return "Close boxcar gate" if body.get_meta("opened") else "Open boxcar gate"
 	if body and body.get_meta("asset_tag","") in ["landmark.vault25_door","landmark.corporate_vault"]:
 		return "Open vault"
+	var wire: String = game.director.opening.wire_hint(body) if game.director else ""
+	if wire:
+		return wire
 	if body and body.has_meta("resource_id"):
 		return "Salvage "+body.get_meta("resource_id")
 	if RandyInteraction.is_randy(body):
@@ -62,6 +65,10 @@ func use() -> bool:
 		return game.yard.toggle_gate(body)
 	if doing=="Open vault":
 		return game.saves.open_door(body)
+	if doing in ["Take the wire","Wire up the gate gun"]:
+		game.yard.grid.wire_action()
+		game.notify("Now the gun" if doing=="Take the wire" else "Gate gun live")
+		return true
 	if doing.begins_with("Salvage "):
 		return game.saves.salvage(body)
 	if RandyInteraction.is_randy(body):

@@ -14,7 +14,7 @@
    "stages": [
     {
      "id": "wake",
-     "objective": "Clear the three ghouls at the front gate. Protect the convoy survivors.",
+     "objective": "Get to the front gate. Something followed you in.",
      "at": [
       "gate"
      ]
@@ -36,21 +36,21 @@
     },
     {
      "id": "build",
-     "objective": "Clear the marked plot, then build. A Salvage Yard earns metal and wood after raids.",
+     "objective": "Clear the marked plot and put something up. A Salvage Yard pays in metal and wood after every raid.",
      "at": [
       "plot"
      ]
     },
     {
      "id": "first_bell",
-     "objective": "Someone knows the 6:40 gate change. Prepare, then ask Deacon to ring the bell.",
+     "objective": "They will come at 6:40. When you are ready, tell Deacon to ring the bell.",
      "at": [
       "deacon"
      ]
     },
     {
      "id": "waybill",
-     "objective": "Show the captured waybill to the Dealer. Find out who sold the watch list.",
+     "objective": "Show the raider's waybill to the Dealer.",
      "at": [
       "dealer"
      ]
@@ -1685,14 +1685,14 @@
    "stages": [
     {
      "id": "available",
-     "objective": "Inspect Randy, the Boneyard’s maintenance Mr. Handy.",
+     "objective": "Look at Randy, the yard's foreman. He is the Mr. Handy who isn't moving.",
      "at": [
       "randy"
      ]
     },
     {
      "id": "inspected",
-     "objective": "Reactivate Randy: 3 circuitry. Scrap junk in the Field Pad if needed.",
+     "objective": "Wake Randy with 3 circuitry. Short of it? Scrap junk in the Field Pad.",
      "at": [
       "randy"
      ]

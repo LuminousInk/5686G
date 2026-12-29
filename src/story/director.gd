@@ -14,6 +14,7 @@ var built := false
 var opening_armed := false
 var sites: Sites
 var hours: Hours
+var opening: Opening
 
 
 func _init(session) -> void:
@@ -27,6 +28,8 @@ func _ready() -> void:
 	add_child(sites)
 	hours = Hours.new(game)
 	add_child(hours)
+	opening = Opening.new(game)
+	add_child(opening)
 	game.story.fired.connect(heard)
 	game.story.moved.connect(moved)
 
@@ -75,7 +78,7 @@ func later(wait: float, what: Callable) -> void:
 func speak(who: String, set_name: String, gap := .4) -> void:
 	for row in words.speaker.get(set_name,[]):
 		if row.get("if",[]).all(game.story.has) and not row.get("unless",[]).any(game.story.has):
-			game.news.say(row.get("who",who),row.say,gap)
+			game.news.say(row.get("who",who),row.say,gap,row.get("unless",[]))
 
 
 func due() -> String:
@@ -173,9 +176,13 @@ func over() -> void:
 	label = ""
 	if id.is_empty():
 		return
+	# Whatever was shouted during the fight is old news now.
+	game.news.hush()
 	# Supplies first, so the news of what comes next is the last thing on the glass.
 	game.story.mark(id)
 	speak("Loudspeaker",id+"_after")
+	if id=="raid_640":
+		opening.aftermath()
 	if id=="raid_410":
 		later(3.5,finale)
 	else:

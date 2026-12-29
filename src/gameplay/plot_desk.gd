@@ -60,6 +60,9 @@ func first_choice(i: int) -> int:
 		return 0
 	var list: Array = plots.options(i)
 	for n in list.size():
+		if list[n].id=="salvage_yard" and plots.fault(i,list[n].id).is_empty():
+			return n
+	for n in list.size():
 		if plots.fault(i,list[n].id).is_empty():
 			return n
 	return 0
