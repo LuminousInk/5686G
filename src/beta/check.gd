@@ -30,6 +30,14 @@ func run(host, render):
 	await tree.process_frame
 	if render:
 		await capture(host,"menu")
+	# The title comes first now; the travel desk is one choice in.
+	var front = host.menu.front_page
+	expect(front.rows().any(func(row): return row[1]=="new"),"title offers a new story")
+	press(host,KEY_DOWN)
+	expect(front.at==1,"title browse")
+	front.at = front.rows().find_custom(func(row): return row[1]=="explore")
+	front.act()
+	host.menu.selected = 0
 	press(host,KEY_F9)
 	expect("destination" in host.menu.hint,"load guidance")
 	var click := InputEventMouseButton.new()

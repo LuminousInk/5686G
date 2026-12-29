@@ -703,9 +703,9 @@
   {
    "model": "sets/wooden_barrels",
    "at": [
-    -7.2,
+    -6.8,
     0,
-    23.0
+    25.2
    ],
    "yaw": 40,
    "unless": [
@@ -739,9 +739,9 @@
   {
    "model": "sets/wooden_barrels",
    "at": [
-    -7.2,
+    -6.8,
     0,
-    23.0
+    25.2
    ],
    "yaw": 40,
    "if": [
@@ -783,9 +783,9 @@
   {
    "model": "sets/wooden_barrels",
    "at": [
-    -7.2,
+    -6.8,
     0,
-    23.0
+    25.2
    ],
    "yaw": 40,
    "if": [
