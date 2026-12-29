@@ -35,8 +35,12 @@ func land(speed: float) -> void:
 	knees.y -= minf(6.5,speed)
 
 
+func level() -> float:
+	return LEVELS[clampi(int(GameSettings.value("motion")),0,2)]
+
+
 func step(delta: float, aim: float) -> void:
-	var amount: float = LEVELS[clampi(int(GameSettings.value("motion")),0,2)]
+	var amount := level()
 	var hold := lerpf(1.0,.3,aim)
 	var flat := Vector3(player.velocity.x,0,player.velocity.z)
 	var pace := flat.length()
@@ -65,7 +69,7 @@ func step(delta: float, aim: float) -> void:
 	# Heavy breath lifts the view a little. At rest and rested there is none, so the picture can settle.
 	clock += delta*lerpf(1.6,4.6,player.effort)
 	var breath := sin(clock)*.0055*smoothstep(.3,1.0,player.effort)
-	shift = Vector2(side,drop+breath)*amount*hold+Vector2(0,knees.x*lerpf(.6,1.0,amount))
+	shift = Vector2(side,drop+breath)*amount*hold+Vector2(0,knees.x*minf(1,amount*1.6))
 	# Lean into a strafe and into a running turn.
 	var yaw := player.rotation.y
 	turn_rate = lerpf(turn_rate,angle_difference(last_yaw,yaw)/maxf(delta,.001),1-exp(-10*delta))

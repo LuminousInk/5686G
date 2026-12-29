@@ -117,6 +117,7 @@ func gate_site(point: Vector3, restoring := false, turn := 0.0) -> String:
 	if hand.carried() and placed.has(hand.carry):
 		omitted.append(placed[hand.carry].get_rid())
 	query.exclude = omitted
+	query.collision_mask = 1
 	if restoring:
 		var excluded: Array[RID] = omitted
 		excluded.append(game.player.get_rid())

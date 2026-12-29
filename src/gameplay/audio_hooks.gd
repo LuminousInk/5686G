@@ -79,7 +79,7 @@ func spatial(id: String, point: Vector3, pitch := 1.0) -> void:
 	counts[id] = counts.get(id,0)+1
 	triggered.emit(id)
 	var score = get_parent().get("score")
-	if unresolved.has(id) and score and score.answer(id,point,pitch):
+	if (unresolved.has(id) or id=="combat.gunshot") and score and score.answer(id,point,pitch):
 		return
 	var slot: Dictionary = slots[id]
 	if not local.get(id):

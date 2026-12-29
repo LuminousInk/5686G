@@ -216,6 +216,10 @@ func _process(delta: float) -> void:
 	follow()
 
 
+func seating() -> float:
+	return reload_time*SEATED
+
+
 # Rounds still in the hand. The bag moved them already; the counter waits for the cell to seat.
 func unseated() -> int:
 	return loading if reload_left>reload_time*(1-SEATED) else 0

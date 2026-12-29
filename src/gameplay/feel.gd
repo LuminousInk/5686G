@@ -81,6 +81,8 @@ static func surface(body: Object) -> String:
 	if body.is_class("Terrain3D"):
 		return "dirt"
 	var text := (String(body.get_meta("asset_tag",""))+" "+String(body.get_meta("piece",""))+" "+String(body.name if body is Node else "")).to_lower()
+	if "roundhousebays" in text:
+		return "brick"
 	if "pavement" in text:
 		return "stone"
 	if body is VehicleBody3D:

@@ -4,8 +4,11 @@ extends Node
 # Recorded sounds and music from content/audio/library.json. The files live outside the repository,
 # so every call stays silent and harmless when they are missing.
 const BOOK := "audio/library.json"
-const PLACED := 14
-const FLAT := 6
+const PLACED := 18
+const FLAT := 8
+# The same sound is never started twice inside this many milliseconds, nor by more than this many voices at once.
+const APART := 28
+const CROWD := 5
 const REACH := 90.0
 const LOUD := {"Music":-8.0,"SFX":0.0,"Ambience":-6.0}
 
@@ -22,6 +25,10 @@ var playing := ""
 var fading: Tween
 var ducking: Tween
 var mute := false
+# Set by Acoustics: decides how a placed sound reaches the ear.
+var room
+var began := {}
+var turned_away := 0
 
 
 func _init(book := {}) -> void:
@@ -80,16 +87,50 @@ func play(id: String, gain := 0.0, pitch := 1.0) -> void:
 		node.play()
 
 
-# A sound somewhere in the world.
+# A sound somewhere in the world. Too far to hear, or one of a crowd, and it takes no voice.
 func at(id: String, point: Vector3, gain := 0.0, pitch := 1.0) -> void:
 	var stream := pick(id)
-	if stream and placed.size()>0:
-		var node: AudioStreamPlayer3D = free_voice(placed)
-		node.global_position = point
-		node.max_distance = float(sounds[id].get("reach",REACH))
-		node.unit_size = clampf(node.max_distance/9.0,4.0,60.0)
-		dress(node,id,stream,gain,pitch)
-		node.play()
+	if not stream or placed.is_empty():
+		return
+	var reach := float(sounds[id].get("reach",REACH))
+	var far := 0.0
+	if room:
+		far = room.ear().distance_to(point)
+		if far>reach:
+			return
+	var now := Time.get_ticks_msec()
+	if room and (now-int(began.get(id,-APART))<APART or placed.filter(func(node): return node.playing and node.get_meta("id","")==id).size()>=CROWD):
+		turned_away += 1
+		return
+	var loud := float(sounds[id].get("gain",0))+gain-far*40/reach
+	var node: AudioStreamPlayer3D = quiet_voice(loud)
+	if not node:
+		turned_away += 1
+		return
+	began[id] = now
+	node.set_meta("id",id)
+	node.set_meta("loud",loud)
+	node.global_position = point
+	node.max_distance = reach
+	node.unit_size = clampf(reach/9.0,4.0,60.0)
+	dress(node,id,stream,gain,pitch)
+	if room:
+		room.place(node,point)
+	node.play()
+
+
+# An idle voice, else the faintest one sounding, unless the new sound would be fainter still.
+func quiet_voice(loud: float) -> AudioStreamPlayer3D:
+	var best: AudioStreamPlayer3D
+	var least := loud
+	for node in placed:
+		if not node.playing:
+			return node
+		var held: float = node.get_meta("loud",0.0)-node.get_playback_position()*9
+		if held<=least:
+			least = held
+			best = node
+	return best
 
 
 # A steady sound that follows a node and goes with it. Null when there is nothing to hear.
@@ -130,6 +171,8 @@ func ambience(id: String, fade := 3.0) -> void:
 		bed.name = "Bed"
 		bed.set_meta("id",id)
 		dress(bed,id,looped(id,stream),0.0,1.0)
+		if AudioServer.get_bus_index("Air")>=0:
+			bed.bus = "Air"
 		var full := bed.volume_db
 		bed.volume_db = -60
 		add_child(bed)
@@ -166,6 +209,11 @@ func music(id: String, fade := 2.0) -> void:
 		fading.tween_property(next,"volume_db",float(entry.get("gain",0)),fade*.7)
 
 
+# Where the music sits when nothing is ducking it: the mix as made, moved by the player's own slider.
+static func full() -> float:
+	return LOUD.Music+linear_to_db(maxf(.0001,GameSettings.value("music")/80.0))
+
+
 # Lowers the music for a line of speech or a blast, then lets it back up.
 func duck(db: float, seconds: float) -> void:
 	var bus := AudioServer.get_bus_index("Music")
@@ -174,18 +222,18 @@ func duck(db: float, seconds: float) -> void:
 	if ducking:
 		ducking.kill()
 	var turn := func(value: float): AudioServer.set_bus_volume_db(bus,value)
-	var full: float = LOUD.Music
+	var top := full()
 	ducking = create_tween()
-	ducking.tween_method(turn,AudioServer.get_bus_volume_db(bus),full-absf(db),.12)
+	ducking.tween_method(turn,AudioServer.get_bus_volume_db(bus),top-absf(db),.12)
 	ducking.tween_interval(maxf(seconds,.05))
-	ducking.tween_method(turn,full-absf(db),full,.7)
+	ducking.tween_method(turn,top-absf(db),top,.7)
 
 
 func _exit_tree() -> void:
 	var bus := AudioServer.get_bus_index("Music")
 	if ducking and bus>=0:
 		ducking.kill()
-		AudioServer.set_bus_volume_db(bus,LOUD.Music)
+		AudioServer.set_bus_volume_db(bus,full())
 
 
 # Counts the call, then returns a variant that is not the one heard last, or null.

@@ -4,16 +4,18 @@ extends Node
 # What the yard sounds like: recorded cues for the game's own events, voices for the hostiles, feet on the ground,
 # and music that follows the act. Everything here is optional. Without the recordings the synthesised cues still play.
 const GUNS := {"ember":"shot.laser","rattler":"shot.rifle","sundog":"shot.shotgun","arcwell":"shot.laser_small","zenith":"shot.heavy"}
-const CUES := {"combat.enemy_shot":"shot.rifle","combat.turret_spinup":"robot.servo","trade.cap":"caps","build.snap":"work.hammer","locomotive.no6.steam_hiss":"steam.hiss"}
-const FEEL := {"dry":"gun.empty","mag":"gun.reload","metal":"impact.metal","dirt":"impact.dirt","stone":"impact.dirt","wood":"impact.wood","blood":"impact.flesh"}
+const CUES := {"combat.enemy_shot":"shot.rifle","combat.turret_spinup":"robot.servo","trade.cap":"caps","build.snap":"work.hammer","locomotive.no6.steam_hiss":"steam.hiss","combat.reload":"gun.reload"}
+const FEEL := {"dry":"gun.empty","mag":"gun.reload","metal":"impact.metal","tin":"impact.sheet","dirt":"impact.dirt","stone":"impact.brick","brick":"impact.brick",
+	"wood":"impact.wood","blood":"impact.flesh","ichor":"impact.flesh","tick":"","head":"impact.flesh","kill":"body.land","click":"ui.click","move":"ui.tick"}
+# How much of the yard each gun wakes, in decibels.
+const ECHO := {"ember":-12,"rattler":-3,"sundog":0,"arcwell":-9,"zenith":3}
 const VOICES := {"ghoul":"ghoul","ghoul_hardened":"ghoul","raider":"human.male","raider_veteran":"human.male","heavy":"mutant","conductor":"mutant","gandy":"mutant",
 	"skitter":"creature.small","stalker":"creature.medium","marauder":"creature.medium","dragoon":"creature.large","tyrant":"creature.large"}
 const IDLE := {"ghoul":"ghoul.moan","human.male":"human.male.shout","mutant":"mutant.idle"}
-const GROUND := {"dirt":"step.gravel","stone":"step.concrete","wood":"step.wood","metal":"step.metal"}
 var game
 var bank: SoundBank
-var stride := 0.0
-var was := Vector3.ZERO
+var feet_of: FootSounds
+var room: Acoustics
 var paces := {}
 var growl := 3.0
 var hold := 0.0
@@ -26,6 +28,10 @@ func _init(session) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	bank = SoundBank.new()
 	add_child(bank)
+	feet_of = FootSounds.new(session,bank)
+	add_child(feet_of)
+	room = Acoustics.new(session,bank)
+	add_child(room)
 
 
 func _ready() -> void:
@@ -42,26 +48,49 @@ func able(id: String) -> bool:
 	return not files.is_empty() and bank.fetch(files[0])!=null
 
 
-func gun() -> String:
+func gun(pitch := 1.0) -> String:
+	if game.car.driving:
+		return "shot.heavy" if pitch<.7 else "shot.machinegun"
 	return GUNS.get(game.weapon.id,"shot.rifle")
 
 
 # The older cue names, answered with recordings.
 func answer(id: String, point: Variant, pitch: float) -> bool:
-	var name_for: String = gun() if id=="combat.gunshot" else CUES.get(id,"")
+	# A hit is heard where it lands, not as a chirp in the ear.
+	if id=="combat.hit_confirm":
+		return able("impact.flesh")
+	var name_for: String = gun(pitch) if id=="combat.gunshot" else CUES.get(id,"")
 	if name_for.is_empty() or not able(name_for):
 		return false
-	if point is Vector3 and id!="combat.gunshot":
+	if id=="combat.gunshot":
+		bank.play(name_for)
+		room.answer_shot(0.0 if game.car.driving else float(ECHO.get(game.weapon.id,0)))
+	elif point is Vector3:
+		if id=="combat.enemy_shot" and room.ear().distance_to(point)>48 and able("shot.far"):
+			name_for = "shot.far"
 		bank.at(name_for,point,0,pitch)
 	else:
-		bank.play(name_for,0,1.0)
+		bank.play(name_for)
 	return true
 
 
+# The player is struck: the blow itself, and a voice no oftener than breath allows.
+func pained(hard: float, voice: bool) -> void:
+	bank.play("impact.flesh",lerpf(-6,2,hard),.86)
+	if voice and game.hp>0:
+		bank.play("human.male.pain",lerpf(-7,0,hard))
+
+
 func touch(id: String, point: Variant, gain: float) -> bool:
+	if id=="tick":
+		return able("impact.flesh")
 	var other: String = FEEL.get(id,"")
+	if id=="brass":
+		other = "case.soft" if feet_of.ground() in ["dirt","ballast"] else "case.hard"
 	if other.is_empty() or not able(other):
 		return false
+	if point is Vector3 and id in ["metal","stone","brick"] and randf()<.24:
+		bank.at("impact.ricochet",point,gain)
 	if point is Vector3:
 		bank.at(other,point,gain)
 	else:
@@ -108,7 +137,7 @@ func event(id: String) -> void:
 func _physics_process(delta: float) -> void:
 	if get_tree().paused:
 		return
-	feet(delta)
+	feet()
 	growl -= delta
 	if growl<=0:
 		growl = randf_range(2.2,5.5)
@@ -120,20 +149,8 @@ func _physics_process(delta: float) -> void:
 			cry(near.pick_random(),"idle")
 
 
-func feet(delta: float) -> void:
-	var player: CharacterBody3D = game.player
-	var at := player.global_position
-	var step := Vector2(at.x-was.x,at.z-was.z).length()
-	was = at
-	if step>2:
-		stride = 0
-	elif player.is_on_floor() and not game.car.driving:
-		stride += step
-		var pace := step/maxf(delta,.001)
-		if stride>(2.25 if pace>6 else 1.65):
-			stride = 0
-			var under: Dictionary = game.ray(at+Vector3.UP*.3,at+Vector3.DOWN*.6,[player.get_rid()])
-			bank.play(GROUND.get(Feel.surface(under.get("collider")),"step.gravel"),-5 if pace>6 else -10)
+func feet() -> void:
+	var at: Vector3 = game.player.global_position
 	# Only the nearest few hostiles are heard walking.
 	for body in game.targets:
 		if not is_instance_valid(body) or body.global_position.distance_to(at)>26:
@@ -182,4 +199,4 @@ func _process(delta: float) -> void:
 		return
 	clock = .7
 	bank.music(mood(),3.0)
-	bank.ambience("ambience.night" if game.director.hours.goal in ["night","small"] else "ambience.wind")
+	bank.ambience("ambience.night" if game.director.hours.goal in ["night","small"] else "wind.yard" if able("wind.yard") else "ambience.wind")

@@ -73,6 +73,17 @@
     }
   },
   "surfaces": {
+    "tin": [
+      "roof",
+      "shed",
+      "corrugated",
+      "sheet",
+      "awning",
+      "plot"
+    ],
+    "brick": [
+      "brick"
+    ],
     "metal": [
       "locomotive",
       "boiler",
@@ -92,9 +103,10 @@
       "drum",
       "humvee",
       "radar",
-      "corrugated",
       "locker",
-      "shed",
+      "rollingstock",
+      "services",
+      "clutter",
       "metal",
       "vault_door",
       "pump",
@@ -113,6 +125,8 @@
     "dirt": [
       "depotyard",
       "ground",
+      "bluffs",
+      "rocks",
       "terrain",
       "escarpment",
       "caliche",

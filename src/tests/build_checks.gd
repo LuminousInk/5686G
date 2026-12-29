@@ -138,6 +138,7 @@ static func run(game, check: Callable) -> void:
 	await preload("res://tests/beast_checks.gd").run(game,check)
 	await preload("res://tests/creature_checks.gd").run(game,check)
 	await preload("res://tests/feel_checks.gd").run(game,check)
+	await preload("res://tests/body_checks.gd").run(game,check)
 	preload("res://tests/save_checks.gd").settlement(game,check)
 	yard.clear()
 	yard.edit.stock.clear()

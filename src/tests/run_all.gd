@@ -200,6 +200,9 @@ func gunplay(game) -> void:
 	game.ticket.close()
 	ok = ok and game.reload_weapon()
 	await ticks(20)
+	# Nothing fires until the magazine has gone home.
+	ok = ok and not game.shoot()
+	await ticks(45)
 	var shots: int = game.audio.counts["combat.gunshot"]
 	ok = ok and game.shoot() and game.audio.counts["combat.gunshot"]==shots+1
 	ok = ok and game.audio.emitters["combat.gunshot"] is AudioStreamPlayer3D and game.audio.emitters["combat.gunshot"].stream!=null and game.saves.save_game()

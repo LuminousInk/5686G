@@ -43,6 +43,7 @@ F5 saves your collection. The travel desk marks recovered stops with stars.
 FIELD KEYS
 ------------------------------------------------------------------------------
 WASD / Shift / Space    Move, sprint, jump       Mouse       Look
+C / hold Ctrl           Crouch
 Left / right mouse      Fire, hold to aim        R           Reload
 1–5 / H / F             Weapon, eat, lamp        E           Use or enter/exit
 Tab / N                 Field Pad, Texas map     C           Vehicle camera

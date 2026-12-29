@@ -2,6 +2,7 @@ class_name VfxParts
 extends RefCounted
 
 # Builders for pooled effect nodes, shared by weapons and vehicles.
+const GONE := Transform3D(Basis(Vector3.ZERO,Vector3.ZERO,Vector3.ZERO),Vector3.DOWN*500)
 static var soft: GradientTexture2D
 static var pit: ImageTexture
 
@@ -89,7 +90,7 @@ static func grit(parent: Node, amount: int, size: Vector3, hot: bool) -> CPUPart
 	return node
 
 
-# One draw call for all sixty-four holes. The oldest is overwritten.
+# One draw call for every hole. The oldest is overwritten.
 static func holes(count: int) -> MultiMeshInstance3D:
 	if not pit:
 		var dice := RandomNumberGenerator.new()
@@ -130,20 +131,26 @@ static func holes(count: int) -> MultiMeshInstance3D:
 	return node
 
 
-static func brass(parent: Node) -> Dictionary:
-	var node := MeshInstance3D.new()
+# Spent cases, also one draw call for the lot.
+static func brass(count: int) -> MultiMeshInstance3D:
+	var node := MultiMeshInstance3D.new()
 	var tube := CylinderMesh.new()
 	tube.top_radius = .0048
 	tube.bottom_radius = .0055
 	tube.height = .024
 	tube.radial_segments = 8
+	tube.rings = 1
 	var paint := StandardMaterial3D.new()
 	paint.albedo_color = Color("c39343")
 	paint.metallic = .8
 	paint.roughness = .32
 	tube.material = paint
-	node.mesh = tube
+	node.multimesh = MultiMesh.new()
+	node.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	node.multimesh.mesh = tube
+	node.multimesh.instance_count = count
+	for i in count:
+		node.multimesh.set_instance_transform(i,GONE)
+	node.custom_aabb = AABB(Vector3.ONE*-30000,Vector3.ONE*60000)
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.hide()
-	parent.add_child(node)
-	return {"node":node,"way":Vector3.ZERO,"spin":Vector3.ZERO,"floor":0.0,"left":0.0,"rang":true}
+	return node

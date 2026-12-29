@@ -83,7 +83,7 @@ static func apply(game, id: String) -> void:
 		"master","sfx","music","radio":
 			var bus := AudioServer.get_bus_index(BUSES[id])
 			if bus>=0:
-				AudioServer.set_bus_volume_db(bus,linear_to_db(maxf(.0001,book[id]*.01)))
+				AudioServer.set_bus_volume_db(bus,SoundBank.full() if id=="music" else linear_to_db(maxf(.0001,book[id]*.01)))
 				if id!="master":
 					AudioServer.set_bus_mute(bus,book[id]<=0)
 		"window":

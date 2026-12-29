@@ -102,6 +102,10 @@ func begin_reload(taken := 0) -> void:
 	swap_left = 0
 
 
+func seating() -> float:
+	return RELOAD*.66
+
+
 # Rounds still in the hand. The bag moved them already; the counter waits for the magazine to seat.
 func unseated() -> int:
 	return loading if reload_left>RELOAD*.34 else 0
