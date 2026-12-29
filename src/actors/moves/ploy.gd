@@ -3,7 +3,10 @@ extends RefCounted
 
 # The habits of one kind of hostile. act() decides, run() carries out a committed move phase by phase.
 const KINDS := {"raider":"raider","ghoul":"ghoul","bot":"signalman","skitter":"skitter","stalker":"stalker","marauder":"marauder",
-	"dragoon":"dragoon","gandy":"gandy","tyrant":"tyrant","heavy":"ironhide","conductor":"conductor"}
+	"dragoon":"dragoon","gandy":"gandy","tyrant":"tyrant","heavy":"ironhide","conductor":"conductor",
+	"sprue":"sprue","doorman":"doorman","riveter":"riveter","handler":"handler","hound":"hound","foreman":"foreman","rammer":"rammer","bessemer":"bessemer"}
+# These run for the gate when their leader falls. The big ones only lose heart.
+const FLIGHTY := ["sprue","handler","hound"]
 var brain
 var game
 var body: CharacterBody3D
@@ -26,6 +29,9 @@ var hunting := false
 var spin := 1.0
 var home := Vector3.INF
 var glint: MeshInstance3D
+# Ticks left of a foreman's encouragement, and whether this one is on its way home.
+var heart := 0
+var bolting := false
 
 
 static func of(owner) -> Ploy:
@@ -83,6 +89,42 @@ func enrage() -> void:
 	haste = 1.2
 
 
+# The horn: everyone moves quicker for a while.
+func cheer(ticks: int) -> void:
+	if heart==0:
+		haste *= 1.25
+	heart = ticks
+	rest = 0
+
+
+func hearten() -> void:
+	if heart>0:
+		heart -= 1
+		if heart==0:
+			haste /= 1.25
+
+
+func rout() -> void:
+	brain.rage = false
+	if body.get_meta("enemy","") in FLIGHTY and body.has_meta("lane"):
+		cancel()
+		bolting = true
+		haste = 1.2
+		post = brain.squad.host.routes[int(body.get_meta("lane"))][0]
+		body.set_meta("repath",0)
+	else:
+		brain.reel(70)
+		brain.expose(1.5,150)
+
+
+# Back the way it came. Past the gate it is somebody else's problem.
+func bolt() -> void:
+	brain.enter("rush")
+	left += 1
+	if brain.legs.go(post,1.0,.2,3.0) or left>1500 or body.position.length()>46:
+		brain.leave()
+
+
 func steady() -> bool:
 	return true
 
@@ -119,6 +161,8 @@ func destination() -> Vector3:
 
 # Lost him: walk the likely places, stop and look round at each.
 func seek() -> bool:
+	if body.has_meta("job"):
+		return false
 	if not brain.squad or brain.squad.fresh<brain.squad.LOST or not body.has_meta("pursuing"):
 		if hunting:
 			hunting = false
@@ -195,6 +239,11 @@ func shine(size: float, tint := Color("ff5a24")) -> void:
 
 func flat_to(point: Vector3) -> Vector3:
 	return ((point-body.position)*Vector3(1,0,1)).normalized()
+
+
+# How far he will have got by then, if he keeps running. Turning beats it.
+func ahead(ticks: int, share: float) -> Vector3:
+	return game.player.velocity*Vector3(1,0,1)*ticks/60.0*share if brain.eyes.prey==game.player else Vector3.ZERO
 
 
 # Did a leap or a charge catch the player, a friend or the truck?

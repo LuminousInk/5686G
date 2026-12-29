@@ -11,6 +11,8 @@ var shots := 0
 var landed := 0
 var goal := Vector3.ZERO
 var ticks := 0
+# A story raid from content/story/pages.json instead of a wave: raids=raid_640,raid_915
+var raid := ""
 
 
 func _initialize() -> void:
@@ -34,7 +36,12 @@ func run() -> void:
 		await physics_frame
 	game.targets.erase(game.dummy)
 	game.dummy.queue_free()
-	for number in option("waves","1,2,3,4,5,6").split(","):
+	for id in option("raids","").split(",",false):
+		for s in int(option("seeds","1")):
+			raid = id
+			await fight(1,s,option("style","move"))
+	raid = ""
+	for number in option("waves","1,2,3,4,5,6,7,8").split(",",false):
 		for s in int(option("seeds","1")):
 			await fight(int(number),s,option("style","move"))
 	quit()
@@ -43,7 +50,7 @@ func run() -> void:
 func fight(number: int, chance: int, style: String) -> void:
 	seed(number*100+chance)
 	var wave = game.yard.defense
-	wave.completed = mini(number-1,5)
+	wave.completed = mini(number-1,7)
 	game.hp = 100
 	game.ap = 100
 	game.rounds = 12
@@ -52,8 +59,17 @@ func fight(number: int, chance: int, style: String) -> void:
 	game.player.position = Vector3(3,.1,14)
 	game.player.velocity = Vector3.ZERO
 	goal = game.player.position
-	# Wave 7 is not one of the yard's own: the Tallyman himself with a small escort, down the front lane.
-	var ok: bool = wave.start_wave() if number<7 else wave.start_custom([{"enemy_id":"conductor","count":1,"lane":2,"delay":6},{"enemy_id":"skitter","count":3},{"enemy_id":"stalker","count":2}],[],"4:10")
+	# Wave 9 is not one of the yard's own: the Tallyman himself with a small escort, down the front lane.
+	var ok: bool = wave.start_wave() if number<9 else wave.start_custom([{"enemy_id":"conductor","count":1,"lane":2,"delay":6},{"enemy_id":"skitter","count":3},{"enemy_id":"stalker","count":2}],[],"4:10")
+	if raid:
+		wave.arrival.clear()
+		for enemy in wave.attackers:
+			game.targets.erase(enemy)
+			enemy.queue_free()
+		wave.attackers.clear()
+		wave.active = false
+		var row: Dictionary = game.data("story/pages").raids[raid]
+		ok = wave.start_custom(row.groups,row.lanes,raid)
 	var hurt := 0
 	var last := 100
 	var worst := 0.0
@@ -83,7 +99,7 @@ func fight(number: int, chance: int, style: String) -> void:
 			last = game.hp
 		if OS.get_cmdline_user_args().has("trace") and ticks%120==0:
 			print("LOOK   t%d hp%d %s %s" % [ticks/60,game.hp,Vector3i(game.player.position),wave.attackers.filter(func(e): return is_instance_valid(e)).map(func(e): return ("" if e.get_node("Brain").eyes.sees else "blind ")+"%s %s%s st%d %s hp%d" % [e.get_meta("enemy"),e.get_meta("state"),e.get_node("Brain").ploy.role.left(6) if e.get_node("Brain").ploy.can_flank else "",e.get_node("Brain").ploy.step,Vector3i(e.position),e.get_meta("hp")])])
-	print("LOOK wave %d %s #%d started %s %s in %.0fs  damage %d  low %d  ate %d  ammo %d  hits %d%%  stuck %d  peak claws %.1f guns %d  left %d" % [number,style,chance,ok,
+	print("LOOK "+raid+" wave %d %s #%d started %s %s in %.0fs  damage %d  low %d  ate %d  ammo %d  hits %d%%  stuck %d  peak claws %.1f guns %d  left %d" % [number,style,chance,ok,
 		"WON" if not wave.active else "DIED" if game.hp==0 else "TIMEOUT",ticks/60.0,hurt,low,eaten,72+spare-game.bag.count("ammo")-game.rounds,100*landed/maxi(1,shots),wave.squad.stuck,wave.squad.peak.claws,wave.squad.peak.guns,wave.attackers.size()])
 	for enemy in wave.attackers:
 		if is_instance_valid(enemy):

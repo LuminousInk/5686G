@@ -157,6 +157,7 @@ func track(body: StaticBody3D) -> void:
 
 func _physics_process(delta: float) -> void:
 	if not active:
+		Arrival.gather()
 		return
 	tick += 1
 	if changed and tick%30==0:

@@ -5,6 +5,7 @@ enum {COIL,SPRING,SLIP}
 const RING := 9.0
 # Losing patience brings it in from the front in the end.
 var patience := 420
+var lead := 0.0
 
 
 func begin() -> void:
@@ -43,6 +44,7 @@ func run() -> void:
 				brain.show_clip("attack",true,.8)
 				step = SPRING
 				var to: Vector3 = body.position-body.basis.z*(gap+.9)
+				to += ahead(int(gap*3.4),lead)
 				to.y = brain.eyes.spot().y
 				brain.legs.leap(to,maxi(18,int(gap*3.4)),.6)
 		SLIP:

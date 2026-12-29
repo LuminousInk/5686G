@@ -237,6 +237,138 @@
       "drop": {
         "rubber": 1
       }
+    },
+    {
+      "id": "sprue",
+      "name": "Sprue",
+      "archetype": "beast",
+      "max_hp": 50,
+      "game_damage": 7,
+      "threat": 1,
+      "loot_table_id": "raider_cache",
+      "mesh_path": "res://archive/horde/lank.glb",
+      "sight": 40,
+      "range": 2,
+      "speed": 5.4,
+      "drop": {
+        "metal_scrap": 1
+      }
+    },
+    {
+      "id": "hound",
+      "name": "Forge Hound",
+      "archetype": "beast",
+      "max_hp": 48,
+      "game_damage": 8,
+      "threat": 2,
+      "loot_table_id": "raider_cache",
+      "mesh_path": "res://archive/horde/hound.glb",
+      "sight": 40,
+      "range": 2,
+      "speed": 6.0,
+      "drop": {
+        "rubber": 1
+      }
+    },
+    {
+      "id": "handler",
+      "name": "Houndmaster",
+      "archetype": "beast",
+      "max_hp": 110,
+      "game_damage": 10,
+      "threat": 4,
+      "loot_table_id": "raider_cache",
+      "mesh_path": "res://archive/horde/lank.glb",
+      "sight": 44,
+      "range": 3,
+      "speed": 3.6,
+      "drop": {
+        "metal_scrap": 3,
+        "rubber": 1
+      }
+    },
+    {
+      "id": "doorman",
+      "name": "Doorman",
+      "archetype": "beast",
+      "max_hp": 150,
+      "game_damage": 13,
+      "threat": 4,
+      "loot_table_id": "raider_cache",
+      "mesh_path": "res://archive/horde/slab.glb",
+      "sight": 40,
+      "range": 3,
+      "speed": 2.3,
+      "drop": {
+        "metal_scrap": 6
+      }
+    },
+    {
+      "id": "riveter",
+      "name": "Riveter",
+      "archetype": "raider",
+      "max_hp": 150,
+      "game_damage": 6,
+      "threat": 5,
+      "loot_table_id": "raider_cache",
+      "mesh_path": "res://archive/horde/slab.glb",
+      "sight": 42,
+      "range": 24,
+      "speed": 2.2,
+      "drop": {
+        "metal_scrap": 4,
+        "circuitry": 1
+      }
+    },
+    {
+      "id": "foreman",
+      "name": "Shift Foreman",
+      "archetype": "beast",
+      "max_hp": 280,
+      "game_damage": 15,
+      "threat": 6,
+      "loot_table_id": "raider_cache",
+      "mesh_path": "res://archive/horde/slab.glb",
+      "sight": 44,
+      "range": 3,
+      "speed": 2.8,
+      "drop": {
+        "metal_scrap": 8,
+        "circuitry": 2
+      }
+    },
+    {
+      "id": "rammer",
+      "name": "Rammer",
+      "archetype": "beast",
+      "max_hp": 380,
+      "game_damage": 20,
+      "threat": 7,
+      "loot_table_id": "raider_cache",
+      "mesh_path": "res://archive/horde/slab.glb",
+      "sight": 42,
+      "range": 3,
+      "speed": 2.4,
+      "drop": {
+        "metal_scrap": 10
+      }
+    },
+    {
+      "id": "bessemer",
+      "name": "Bessemer",
+      "archetype": "beast",
+      "max_hp": 950,
+      "game_damage": 17,
+      "threat": 10,
+      "loot_table_id": "raider_cache",
+      "mesh_path": "res://archive/horde/slab.glb",
+      "sight": 50,
+      "range": 22,
+      "speed": 2.3,
+      "drop": {
+        "metal_scrap": 24,
+        "circuitry": 8
+      }
     }
   ]
 }

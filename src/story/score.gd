@@ -7,7 +7,10 @@ const GUNS := {"ember":"shot.laser","rattler":"shot.rifle","sundog":"shot.shotgu
 const CUES := {"combat.enemy_shot":"shot.rifle","combat.turret_spinup":"robot.servo","trade.cap":"caps","build.snap":"work.hammer","locomotive.no6.steam_hiss":"steam.hiss"}
 const FEEL := {"dry":"gun.empty","mag":"gun.reload","metal":"impact.metal","dirt":"impact.dirt","stone":"impact.dirt","wood":"impact.wood","blood":"impact.flesh"}
 const VOICES := {"ghoul":"ghoul","ghoul_hardened":"ghoul","raider":"human.male","raider_veteran":"human.male","heavy":"mutant","conductor":"mutant","gandy":"mutant",
-	"skitter":"creature.small","stalker":"creature.medium","marauder":"creature.medium","dragoon":"creature.large","tyrant":"creature.large"}
+	"skitter":"creature.small","stalker":"creature.medium","marauder":"creature.medium","dragoon":"creature.large","tyrant":"creature.large",
+	"sprue":"mutant","doorman":"mutant","riveter":"mutant","handler":"mutant","foreman":"mutant","rammer":"mutant","bessemer":"mutant","hound":"creature.medium"}
+# How deep each one talks.
+const PITCH := {"conductor":.82,"tyrant":.82,"sprue":1.28,"handler":1.14,"hound":1.12,"foreman":.92,"rammer":.76,"bessemer":.68}
 const IDLE := {"ghoul":"ghoul.moan","human.male":"human.male.shout","mutant":"mutant.idle"}
 const GROUND := {"dirt":"step.gravel","stone":"step.concrete","wood":"step.wood","metal":"step.metal"}
 var game
@@ -86,7 +89,7 @@ func cry(actor: Node3D, kind: String) -> void:
 	elif not bank.has(id):
 		id = {"ghoul.roar":"ghoul.screech","human.male.roar":"human.male.shout","human.male.attack":"human.male.effort","creature.small.roar":"creature.small.attack"}.get(id,"")
 	if id:
-		bank.at(id,actor.global_position+Vector3.UP*1.4,0,.82 if enemy in ["conductor","tyrant"] else 1.0)
+		bank.at(id,actor.global_position+Vector3.UP*1.4,0,PITCH.get(enemy,1.0))
 
 
 func call_out(actor: Node3D, kind: String) -> void:
@@ -142,7 +145,7 @@ func feet(delta: float) -> void:
 		var past: Array = paces.get(key,[body.global_position,0.0])
 		past[1] += past[0].distance_to(body.global_position)
 		past[0] = body.global_position
-		var big: bool = String(body.get_meta("enemy","")) in ["heavy","conductor","tyrant","dragoon","gandy"]
+		var big: bool = String(body.get_meta("enemy","")) in ["heavy","conductor","tyrant","dragoon","gandy","doorman","riveter","foreman","rammer","bessemer"]
 		if past[1]>(2.4 if big else 1.9):
 			past[1] = 0.0
 			bank.at("step.heavy" if big else "robot.step" if body.get_meta("enemy","")=="security_bot" else "step.sand",body.global_position,0 if big else -5)
@@ -156,7 +159,7 @@ func mood() -> String:
 	if game.front and game.front.state=="title":
 		return "title"
 	if game.yard.defense.active:
-		return "boss" if director.label=="raid_410" or game.yard.defense.attackers.any(func(body): return is_instance_valid(body) and body.get_meta("enemy","") in ["conductor","tyrant"]) else "raid"
+		return "boss" if director.label=="raid_410" or game.yard.defense.attackers.any(func(body): return is_instance_valid(body) and body.get_meta("enemy","") in ["conductor","tyrant","bessemer"]) else "raid"
 	if director.sites.live.has("road"):
 		return "road"
 	if director.sites.live.values().any(func(site): return site is Skirmish and site.squad and site.squad.alert):

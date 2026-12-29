@@ -6,12 +6,12 @@ const LIFE := .13
 static var paints := {}
 
 
-static func play(actor: CharacterBody3D, game, remaining: int, staggers: bool) -> void:
+static func play(actor: CharacterBody3D, game, remaining: int, staggers: bool, strength := .6) -> void:
 	var look: Node3D = actor.get_node_or_null("VisualRoot")
 	if not look:
 		return
 	flash(actor,look,remaining<=0)
-	if remaining<=0 or Feel.live.flinch<=0 or (staggers and not actor.has_meta("rag")):
+	if remaining<=0 or Feel.live.flinch<=0 or (staggers and not actor.has_meta("rag") and strength<=0):
 		return
 	# The model faces the other way inside its root, so a shove from the front leans it back.
 	var away: Vector3 = (game.player.global_position.direction_to(actor.global_position)*Vector3(1,0,1)).normalized()
@@ -19,6 +19,9 @@ static func play(actor: CharacterBody3D, game, remaining: int, staggers: bool) -
 		if not staggers:
 			actor.get_meta("rag").stagger(&"UpperChest",away*3.2*Feel.live.flinch)
 		return
+	if strength<=0 or Flinch.hit(actor,clampf(strength*Feel.live.flinch,0,1)):
+		return
+	# Something without a pain of its own rocks on its feet.
 	var local := away*look.global_basis.orthonormalized()
 	var lean := Vector3(local.z,0,-local.x)*.17*Feel.live.flinch
 	var home: Vector3 = look.get_meta("stance",look.rotation)

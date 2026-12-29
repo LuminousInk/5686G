@@ -18,13 +18,18 @@ var label := ""
 # A scripted raid leaves the count of finished waves alone unless asked.
 var counted := true
 var scripted := false
+var siege: Siege
+var arrival: Arrival
 
 
 func _ready() -> void:
 	yard = get_parent()
 	game = yard.game
 	squad = Squad.new(self,game)
+	siege = Siege.new(self)
+	arrival = Arrival.new(self)
 	waves = game.data("enemies/roundhouse_waves").waves
+	Arrival.warm(game.enemies,waves)
 	lanes = game.data("zones/roundhouse_greybox").yard.lanes.duplicate(true)
 	# Raiders gather outside the ring, not in its gates.
 	for i in lanes.size():
@@ -96,9 +101,13 @@ func counts() -> Array:
 func start_wave() -> bool:
 	if completed>=waves.size():
 		return false
-	if not begin(waves[completed].groups,[]):
+	if active:
 		return false
-	game.notify("Wave %d   ·   Front + East + West" % (completed+1))
+	label = ""
+	var wave: Dictionary = waves[completed]
+	if not begin(wave.groups,[]):
+		return false
+	game.notify("Wave %d   ·   %s" % [completed+1,wave.get("title","Front + East + West")])
 	return true
 
 
@@ -109,9 +118,11 @@ func start_custom(groups: Array, lane_filter := [], title := "", counts_as_wave 
 	for i in lanes.size():
 		if i in lane_filter or float(i) in lane_filter or lanes[i].name in lane_filter:
 			open.append(i)
-	if not begin(groups,open):
+	if active:
 		return false
 	label = title
+	if not begin(groups,open):
+		return false
 	counted = counts_as_wave
 	scripted = true
 	return true
@@ -132,12 +143,14 @@ func begin(groups: Array, open: Array) -> bool:
 			return false
 		routes.append(path)
 	squad = Squad.new(self,game)
-	label = ""
 	counted = true
 	scripted = false
 	if open.is_empty():
 		open = range(lanes.size())
+	siege.begin()
+	arrival.clear()
 	send(groups,open)
+	arrival.herald(open)
 	active = true
 	return true
 
@@ -149,19 +162,13 @@ func send(groups: Array, open: Array, first := 0) -> void:
 	for group in groups:
 		for i in int(group.count):
 			var lane := int(group.get("lane",open[(index+completed)%open.size()]))
-			var enemy = game.spawn_enemy(group.enemy_id,routes[lane][0],group.get("mesh_path",""))
-			enemy.set_meta("lane",lane)
-			enemy.set_meta("path",routes[lane])
-			enemy.set_meta("wait",first+queue[lane]*30+roundi(float(group.get("delay",0))*60))
-			enemy.set_meta("next",1)
-			enemy.set_meta("repath",0)
-			enemy.set_meta("attack",0)
-			enemy.visible = int(enemy.get_meta("wait"))==0
-			enemy.collision_layer = 1 if enemy.visible else 0
+			var row := {"group":group,"lane":lane,"out":Arrival.NEARER.get(label,Arrival.OUT),"due":Engine.get_physics_frames()+first+queue[lane]*30+roundi(float(group.get("delay",0))*60)}
+			if index<Arrival.FIRST and first==0:
+				arrival.bring(row)
+			else:
+				arrival.queue(row)
 			queue[lane] += 1
 			index += 1
-			attackers.append(enemy)
-			squad.enlist(enemy.get_node("Brain"))
 
 
 # Answer to a whistle: more of them, from the gate furthest from the player.
@@ -218,13 +225,15 @@ func show_up(enemy: CharacterBody3D) -> void:
 
 # Down the lane until someone sees the player or it runs out, then over open ground.
 func pursue(enemy: CharacterBody3D) -> void:
+	if siege.lead(enemy):
+		return
 	var brain = enemy.get_node("Brain")
 	var ploy: Ploy = brain.ploy
 	if enemy.has_meta("pursuing") or brain.eyes.sees or int(enemy.get_meta("next"))>=enemy.get_meta("path").size() \
 			or squad.known.distance_to(enemy.position)<20:
 		brain.legs.go(ploy.destination(),ploy.pace,ploy.weave)
 	else:
-		brain.legs.follow(ploy.pace,ploy.weave)
+		brain.legs.follow(maxf(ploy.pace,Arrival.HURRY/brain.spec.speed) if enemy.has_meta("coming") else ploy.pace,ploy.weave)
 
 
 func track(body: StaticBody3D) -> void:
@@ -257,8 +266,10 @@ func track(body: StaticBody3D) -> void:
 
 func _physics_process(_delta: float) -> void:
 	if not active:
+		Arrival.gather()
 		return
 	squad.tick()
+	arrival.step()
 	for enemy in attackers.duplicate():
 		if not is_instance_valid(enemy) or not game.targets.has(enemy):
 			attackers.erase(enemy)
@@ -267,12 +278,13 @@ func _physics_process(_delta: float) -> void:
 	for body in yard.placed.values():
 		if body.has_meta("yaw") and body.get_meta("powered",false):
 			track(body)
-	if attackers.is_empty():
+	if attackers.is_empty() and arrival.rows.is_empty():
 		finish()
 
 
 func finish() -> void:
 	active = false
+	siege.mend()
 	if counted:
 		completed += 1
 	if not scripted:
