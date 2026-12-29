@@ -1,0 +1,98 @@
+name: Combined 4.6.3 - actual gameplay renderer evidence
+on:
+  push:
+    branches: [dot/combined-integration-463]
+permissions:
+  contents: read
+jobs:
+  render:
+    if: github.ref == 'refs/heads/dot/combined-integration-463'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify exact source and base before rendering
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 3660599a65dc09183296fa09883c452b69aa5ff5
+          test "$(git rev-parse HEAD^{tree})" != e6558f839fba3a713fa1271ce83fcba3eface077
+          test "$(git rev-parse HEAD^^{tree})" = e6558f839fba3a713fa1271ce83fcba3eface077
+          test "$(git rev-parse HEAD:artifacts/phase3_budget.json)" = aad5c075fa1830755e2019663adc576022b53737
+          test ! -e src/archive
+          cat > "$RUNNER_TEMP/combined-source-pins.txt" <<'EOF'
+          bc75c927a4098feac56776788dae1044bfd72901 .github/workflows/ci-validate.yml
+          2b7d0d0d332479baf3eae3bbce6cde947360e4a9 .github/workflows/v0-render.yml
+          1f0655da6fad4de676448eb6bc012046a5540420 AGENTS.md
+          4e145e1e31cbe56467bc554ea94de8c83243a2a6 README.md
+          36800427b7f538094bb5ebb0b9086e0c05b0fce3 src/gameplay/build_defense.gd
+          43a44647983762c08808fdf0b15d031022e9979a src/gameplay/defense.gd
+          8e86f0886e1d07d240789786fb97c80dd08f9486 src/tests/run_all.gd
+          9214e04abcb374a1faf0e00e88978a607813328b tools/beta/README.md
+          05db40c4d3a48b58bc520408dc46d217ba2e1b2e tools/beta/export.sh
+          9568cd25bdc03d96bc74294c23e58fc654dbe1e2 src/gameplay/yard_set.gd
+          b870de9ae85a7c6aca06de241b64bbfb69b570d4 src/tests/ai_lane_checks.gd
+          758a912a1d7582f969876aa2716637f2c0ae6ed4 src/world/caliche.gd
+          3a02e866a3c39d0b415b061654aafeb884aea421 src/world/yard_earthwork.gd
+          f02e2fdd955699052e563df29fd62228226c9ea0 src/world/yard_set.gd
+          824b718c272a5d0def77bea99002aec803f6a73e src/story/defender_roster.gd
+          84340dc49d4b1e784a8c372c3f4e3f88273dc90c src/story/people.gd
+          750af8345bbbe1ded02bc704a13a3708e646f8d8 src/story/person.gd
+          53d5ea52e1975debf6154d4a63799d4620654d63 src/story/person_authored_manifest.gd
+          852507c18a8be7d5d60b0e166c59cd773b63412d src/story/person_authored_presentation.gd
+          EOF
+          while read -r hash path; do
+            test "$(git rev-parse "HEAD:$path")" = "$hash"
+            test "$(git hash-object "$path")" = "$hash"
+          done < "$RUNNER_TEMP/combined-source-pins.txt"
+          { cut -d' ' -f2- "$RUNNER_TEMP/combined-source-pins.txt"; echo .github/workflows/combined-integration-render.yml; } | sort > "$RUNNER_TEMP/expected-paths.txt"
+          git diff-tree --no-commit-id --name-only -r HEAD^ HEAD | sort > "$RUNNER_TEMP/actual-paths.txt"
+          diff -u "$RUNNER_TEMP/expected-paths.txt" "$RUNNER_TEMP/actual-paths.txt"
+          echo '678458e42f2d2a5073f073e74710220d341908130c08cc8700887ccbd2774e4a  tools/schemas/save_state.v1.schema.json' | sha256sum -c -
+          test "$(git rev-parse HEAD:tools/render_qa.sh)" = dd7ac057c74b741a54850985c1d0be93d9983c10
+          test "$(git rev-parse HEAD:tools/check_gameplay_report.py)" = b6797ca59ea10228ac97d48221aed6f65f541797
+          test "$(git rev-parse HEAD:tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          python -c 'import sys;sys.path.insert(0,"tools");import evidence;assert evidence.inputs()=="be84dfbddeaa718e5e4c1d3fc0c548fa6f0d739c2f7b9ef2d1687770aa6e46e8"'
+      - run: python -m pip install jsonschema==4.26.0 Pillow==13.0.0
+      - name: Install software Vulkan and Xvfb
+        run: sudo apt-get update -qq && sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Install pinned Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Exact tracked-only source render
+        run: |
+          set -o pipefail
+          godot --headless --path src --import 2>&1 | tee combined-import.log
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' combined-import.log; then exit 1; fi
+          SKIP_WORLD_CAPTURE=1 LP_NUM_THREADS=2 QA_TIMEOUT=3600s bash tools/render_qa.sh 2>&1 | tee combined-render.log
+      - name: Verify fresh report and full original runtime
+        shell: bash
+        run: |
+          set -o pipefail
+          bash tools/verify.sh 2>&1 | tee combined-verify.log
+          grep -Fx 'RESULT passed=357 failed=0' combined-verify.log
+          python -c 'import json; p=json.load(open("artifacts/phase3_budget.json")); assert p["pass"] and p["render_inputs_sha256"]=="be84dfbddeaa718e5e4c1d3fc0c548fa6f0d739c2f7b9ef2d1687770aa6e46e8"'
+          while read -r hash path; do test "$(git hash-object "$path")" = "$hash"; done < "$RUNNER_TEMP/combined-source-pins.txt"
+          git diff --name-only
+          sha256sum artifacts/phase3_budget.json | tee combined-report.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: combined-integration-render-proof
+          path: |
+            artifacts/phase3/
+            artifacts/phase3_budget.json
+            combined-*.log
+            combined-report.sha256
+          retention-days: 7

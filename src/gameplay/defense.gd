@@ -57,9 +57,23 @@ func _ready() -> void:
 	surface.agent_max_climb = .5
 	var source := NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(surface,source,game.get_parent())
+	mark_solid_stack_floor(source)
 	NavigationServer3D.bake_from_source_geometry_data(surface,source)
 	pursuit.navigation_mesh = surface
 	add_child(pursuit)
+
+
+# Exclude ground inside every solid authored stack, while preserving roof navigation.
+func mark_solid_stack_floor(source: NavigationMeshSourceGeometryData3D) -> void:
+	for row in game.cover_stacks:
+		# assets/props/yard.py: container() solid core, 6 m long and 2.34 m wide.
+		var x: float = row[0]
+		var z: float = row[1]
+		var hx := 1.17 if row[2] else 3.0
+		var hz := 3.0 if row[2] else 1.17
+		var outline := PackedVector3Array([Vector3(x-hx,0,z-hz),Vector3(x+hx,0,z-hz),
+			Vector3(x+hx,0,z+hz),Vector3(x-hx,0,z+hz)])
+		source.add_projected_obstruction(outline,-.25,1.,false)
 
 
 # A lane's corners, from where raiders gather to the apron.

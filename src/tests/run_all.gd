@@ -38,7 +38,7 @@ func ticks(count: int) -> void:
 
 func run() -> void:
 	var version := Engine.get_version_info()
-	check(version.major == 4 and version.minor == 6, "Godot 4.6")
+	check(version.major == 4 and version.minor == 6 and version.patch == 3, "Godot 4.6.3")
 	check(ProjectSettings.get_setting("physics/3d/physics_engine") == "Jolt Physics", "Jolt")
 	var scene := load("res://main.tscn") as PackedScene
 	var zone := scene.instantiate()

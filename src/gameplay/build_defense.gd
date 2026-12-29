@@ -38,6 +38,7 @@ func bake() -> void:
 	baking = true
 	var source := NavigationMeshSourceGeometryData3D.new()
 	source.merge(ground_faces)
+	mark_solid_stack_floor(source)
 	for body in yard.placed.values()+yard.game.plots.bodies.filter(is_instance_valid):
 		if body.get_meta("piece","")=="campfire" or body.get_meta("open",false):
 			continue
