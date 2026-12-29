@@ -50,6 +50,11 @@ func setup(owner_world: Node3D) -> void:
 		var site := "res://archive/forecourts/%s.tscn" % id
 		if ResourceLoader.exists(site,"PackedScene"):
 			forecourts[id] = site
+	# Optional owner scenes use the same prefetch, budget and unload path as Taylor.
+	for id in ["dealey","robco","stockyards","carswell"]:
+		var district := "res://archive/metroplex/%s.tscn" % id
+		if ResourceLoader.exists(district,"PackedScene"):
+			forecourts[id] = district
 	for tag: String in preload("res://world/garden.gd").ROOMS:
 		var path := "res://interiors/"+tag+".tscn"
 		if ResourceLoader.exists(path,"PackedScene"):

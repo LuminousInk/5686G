@@ -2,6 +2,45 @@
 
 Original branch checkpoints preserved verbatim below. These are historical lane-specific receipts; the combined integration has not yet regenerated its own native or renderer evidence.
 
+## Dallas • Trinity Coach • 2026-12-29 UTC
+
+Branch `codex/dfw-highlines` from combined owner base
+`a15fa729c3548cfd314b1d70a444a762e1ee6893`. Locate this change with
+`git log -1 --format=%H --grep='^Build the Trinity Coach'`. The loader
+adds four optional Metroplex scene paths. Only Dealey has a scene here.
+The existing highways, city slots, settlement and lighting stay intact.
+
+- Approach Dealey from the west. Follow the stranded bus into dispatch.
+  Cross the broken wall to the raised escape lane. Opposite, the pump
+  islands lead to the repair bay. The station and hotel are exteriors.
+- [Owner build and checks](tools/asset-pipeline/metroplex/README.md) and
+  [source IDs and hashes](tools/asset-pipeline/metroplex/sources.csv).
+  Private Godot 4.6.3 survey of Dealey at (-993, -6619) counted 143 model
+  instances from 54 selections, plus four distinct mounted signs.
+  715,724 full-detail model triangles. Low contact survey reported zero
+  errors. Suspended spans and mounted signs need visual review.
+- `python tools/validate.py` passed 57 checks. Fresh software Vulkan QA
+  passed 12 gameplay and 18 world frames on the source checkout.
+  `bash tools/verify.sh` exited 0 with `RESULT passed=357 failed=0`,
+  `SCARLET_STREAMED_DIALOGUE_PASS` and `CLASS_PICKER_SUMMARY 28/0`.
+  Warnings included seven texture RIDs, two navigation edges, ObjectDB
+  cleanup and a SubViewport parent. No script or parse errors.
+- The original evacuation queue blocked the ridge. One early road
+  probe read a changing stage and an X-only filter selected the wrong
+  spur. Corrected the queue, isolated the project and bounded both axes.
+  Clean owner rebuild passed all five walks in 9,968 physics ticks,
+  including receiver interaction and save restore. Six truck runs on
+  the frontage, I-35 and feeder ended with zero impacts and 160 health.
+- Private Forward+ views include frontage, dispatch, the elevated lane,
+  pumps and station. Reproduce with `frames.gd`. Keep owner art and
+  captures private. The public checkout has only the source recipe,
+  optional loader, a persistent salvage record and normal renderer data.
+- The frontage eye view rose from 275 to 1,075 draw calls on the
+  software renderer. Worst median setup step fell from 352 ms raw to
+  78 ms with split collision. Still over target. Next test the heavy
+  material and vehicle batches, then connect the station to its crew
+  quarters. No phone or Arc frame rate established.
+
 # North of the Brazos
 
 Run `git rev-parse HEAD` on `codex/brazos-dallas-north` for the exact checkout.

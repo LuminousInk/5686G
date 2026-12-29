@@ -1,0 +1,142 @@
+extends SceneTree
+
+# Enter at the surveyed terrain and use the real player controller all the
+# way to the destination. No position correction between waypoints.
+const DEALEY := {
+	"dispatch":[[-10,30],[-29,17],[-43,6],[-55,-5],[-61,-7],[-61,-12,-24.43],
+		[-61,-15,-24.43],[-62,-15],[-67.28,-15,-21.844],[-67.28,-16.9],[-64,-16.9,-21.844]],
+	"escape":[[-61,-7],[-61,-15],[-67.28,-15],[-67.28,-16.9],
+		[-65,-16.9],[-62,-17.31],[-61.2,-19.5],[-61.35,-21.63,-21.84],
+		[-58.43,-21.63],[-50,-21.63,-16.82],[-50,-35.6,-11.05],
+		[-44.68,-35.6,-11.53],[-44.68,-6],[-44.68,28],[-44.68,65],[-44.68,112,-11.53],[-44.68,129]],
+	"service":[[-104,-4.43],[-104,.1],[-104,5.24,-22.965],[-104,11.64],
+		[-107.76,13.35],[-107.76,16.58],[-107.76,18.56,-22.815],[-107.76,14.22],
+		[-108.,12.28],[-109.67,10.4],[-109.89,4.09],[-109.89,-4.4]],
+	"frontage":[[-146,66],[-143,54],[-143,29],[-143,9.6],[-141,2.5],
+		[-136,-2.58],[-129,-4.43],[-109,-4.43],[-88,-4.43],[-62,-4.43],[-34,-4.43]],
+	"ridge":[[-44.68,131],[-44.68,120],[-44.68,96,-11.53],[-44.68,79],
+		[-44.68,68],[-44.68,61],[-44.68,47],[-44.68,35],[-44.68,7,-11.53],
+		[-44.68,-21],[-44.68,-46],[-44.68,-72],[-44.68,-83,-11.53]]
+}
+var game
+var player
+var world
+var frames := 0
+var failed := 0
+
+
+func _initialize() -> void:
+	run.call_deferred()
+
+
+func run() -> void:
+	RenderingServer.render_loop_enabled = false
+	root.disable_3d = true
+	var zone = load("res://main.tscn").instantiate()
+	root.add_child(zone)
+	for tick in 14:
+		await physics_frame
+	game = zone.get_node("Game")
+	player = game.player
+	world = game.corridor
+	world.set_physics_process(false)
+	player.set_physics_process(false)
+	for n in player.get_children():
+		if n.get_script()==preload("res://gameplay/player_input.gd"):
+			n.process_mode = Node.PROCESS_MODE_DISABLED
+	var filter := OS.get_cmdline_user_args()
+	for label in DEALEY:
+		if filter.is_empty() or label in filter:
+			var ok := await walk("dealey",DEALEY[label])
+			if ok and label=="dispatch":
+				ok = await collect("dealey","last_coach_radio","circuitry")
+			print("ROUTE ",label," ",ok)
+			if not ok:
+				failed += 1
+	zone.queue_free()
+	await process_frame
+	print("DISTRICTS failures=",failed," ticks=",frames)
+	quit(int(failed!=0 or frames==0))
+
+
+func walk(key: String, path: Array) -> bool:
+	var s = world.sectors
+	player.global_position = s.location(key,[path[0][0],.16,path[0][1]])
+	player.velocity = Vector3.ZERO
+	player.rotation = Vector3.ZERO
+	world.refresh(player.global_position)
+	world.director.update(player.global_position,6.)
+	for tick in 7000:
+		await process_frame
+		if not world.cities.busy() and not s.busy():
+			break
+	if s.failed or s.busy() or world.cities.busy() or not s.loaded.has(key):
+		return false
+	var site = s.loaded[key].get_node_or_null("District_"+key)
+	if not site or not site.done:
+		return false
+	var origin: Vector3 = site.global_position
+	for tick in 8:
+		await physics_frame
+	for p in path:
+		if not await step(origin,Vector2(p[0],p[1])):
+			return false
+		if p.size()>2 and absf(player.global_position.y-p[2])>.1:
+			print("Wrong level ",player.global_position-origin)
+			return false
+	return true
+
+
+func step(origin: Vector3, point: Vector2) -> bool:
+	var best := INF
+	var stalls := 0
+	for tick in 900:
+		await physics_frame
+		var at: Vector3 = player.global_position-origin
+		var v := point-Vector2(at.x,at.z)
+		player.move(v.normalized() if v.length()>.14 else Vector2.ZERO)
+		player._physics_process(1./60.)
+		frames += 1
+		if v.length()<=.14 and player.is_on_floor():
+			print("REACHED ",point," level ",snappedf(at.y,.001))
+			return true
+		if v.length()<best-.015:
+			best = v.length()
+			stalls = 0
+		else:
+			stalls += 1
+		if stalls>55:
+			print("BLOCK ",at," seeking ",point)
+			for j in player.get_slide_collision_count():
+				var contact: KinematicCollision3D = player.get_slide_collision(j)
+				print(contact.get_collider()," ",contact.get_collider_shape()," ",contact.get_normal())
+			return false
+	print("TIMEOUT ",player.global_position-origin," seeking ",point)
+	return false
+
+
+func collect(key: String, id: String, resource: String) -> bool:
+	var body: Node3D = world.sectors.loaded[key].get_node_or_null(id)
+	if body==null or body.get_meta("placeholder_pending"):
+		return false
+	var had: int = game.bag.count(resource)
+	player.camera.look_at(body.global_position+Vector3.UP*.16)
+	print("LOOT ",body.global_position," ",body.get_meta("resolved_path")," ",game.focus())
+	if game.focus()!="Salvage "+resource or not game.interact():
+		return false
+	player.camera.rotation = Vector3.ZERO
+	if game.interact() or game.bag.count(resource)!=had+1:
+		return false
+	await process_frame
+	var expected: Dictionary = game.saves.deltas.changes()
+	if expected.get(key,{}).get(key+"_"+id,{}).get("kind")!="looted":
+		return false
+	var save := JSON.stringify(game.saves.snapshot(),"",true,true)
+	if not game.saves.restore(save) or game.saves.deltas.changes()!=expected:
+		return false
+	for i in 9000:
+		await process_frame
+		if not world.cities.busy() and not world.sectors.busy():
+			break
+	var sector = world.sectors.loaded.get(key)
+	return sector and not sector.has_node(id) and game.bag.count(resource)==had+1
