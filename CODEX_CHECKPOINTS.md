@@ -1,5 +1,23 @@
 # Wattz and Austin checkpoint
 
+## Blackland, Storm Watch and Drumlin
+
+[1948556](https://github.com/LuminousInk/5686G/commit/1948556e4e957f901ed2ca28b3033e24c5fcd80a) continues from c3ed5c7 on `codex/wattz-austin`. [Issue #1](https://github.com/LuminousInk/5686G/issues/1#issuecomment-8170420964) · [Replay and source IDs](tools/asset-pipeline/forecourts/README.md) · [Exact archive nodes](tools/asset-pipeline/forecourts/models.json) · [Hosted run](https://github.com/LuminousInk/5686G/actions/runs/52425047145)
+
+| Start | Centre X, Y, Z (m) | Approach and scene | New instances |
+| --- | --- | --- | ---: |
+| `seed` | 641, −16.92, 2016 | South of Wattz, two entrance ramps through the seed exchange to the crop rows and tractors | 52 |
+| `relay` | 505, 7.025, 1890.5 | SH-130 turnout, radio desk under the mast and sleeping area behind the camper | 24 |
+| `drumlin` | 40.2, −6.94, 3312 | West of I-35 in Austin, walk from the Rangers’ board to the diner, booths and patio | 20 |
+
+- 96 new placements, 267 total. The optional pack uses 89 models from 29 private packs. Four new sources supply the farm, patio, camp and pie. Existing IDs and sector discovery remain intact. No added inventory, encounters, individual map markers or save fields. Source rights remain under review.
+- Follow **both** imports in the README. The default lossless import missed the 180-frame sector limit and failed W2 and Garden (355/357). A second copy reproduced all 170 S3TC textures byte for byte. The final `stream.gd` returned `TOUR failures=0` for 13 requests, longest 114 frames. An earlier timing probe leaked one dummy material at exit. Draining requests before freeing the game cleared that diagnostic in the final run.
+- All 89 models matched source geometry, UVs and images. Godot found 172 surfaces, 163 albedo maps, 7 normal maps and 145 surfaces with reduced detail. Maximum edge 512 px. All 348 in-memory checks with altered surface counts, sizes or missing maps were rejected. `FORECOURT_AUDIT` writes each actual MultiMesh placement and hash to a private CSV.
+- `visit.gd -- wattz seed drumlin relay capitol wattz` returned `FORECOURTS failures=0 movement_ticks=15349`. 246 item supports, 25 additional foundation rays, 270 pavement samples and 255 parking positions passed across five assemblies. Both original drop checks passed. All seven starts discovered the expected sector on solid ground. Seven powered approaches ended with full hull, normal exits and `DRIVE ok=true impacts=0`.
+- `python tools/validate.py` passed 57 checks. First clean verify returned 355/357 on two AI search checks. Unchanged retry of `bash tools/verify.sh` returned `RESULT passed=357 failed=0` and passed strict save validation. First compressed full game run passed W2 and Garden but missed the sealed-wall check (356/357). The independently reimported copy passed 357/357 and strict save validation. Both final suites retained the existing two-edge navigation warning. Hosted integration passed on 1948556.
+- Private Godot 4.6 Forward+ capture on Mesa llvmpipe at 1280×720 produced 12 fixed views and three active HUD views. Inspect `seed-wide` and `seed-glass` for light through the greenhouse, `relay-hud` and `relay-camp` for the turnout, `drumlin-wide` and `drumlin-counter` for access. The `drumlin-pie` view had the highest full-frame load, 793 draws and 1,898,324 primitives.
+- Next, with the road owner, rerun the same drive and walk on the combined southern highway build. Profile the diner first on Arc and mobile. The stock world-capture placement issue below is still open. Keep all private GLBs, manifests with hashes and screenshots out of Git.
+
 ## Recovery yard and Poseidon stop
 
 [8a7fd43](https://github.com/LuminousInk/5686G/commit/8a7fd432cc8e7ee9dfe44ee93cf0c3e8c6c38efb) continues from e4b42ca on `codex/wattz-austin`. [Board update](https://github.com/LuminousInk/5686G/issues/1#issuecomment-8169561071) · [Launch commands and source IDs](tools/asset-pipeline/forecourts/README.md) · [Member selections](tools/asset-pipeline/forecourts/models.json) · [Hosted run](https://github.com/LuminousInk/5686G/actions/runs/52419615891)
