@@ -3,18 +3,16 @@ extends RefCounted
 
 # Where the crew are at this hour: at work, eating, resting or turned in. They walk between on the yard's own paths.
 const FRONT := [.1,.24,-.1,-.26,.4,-.38]
-var crew
+# Held weakly: the crew owns this.
+var link: WeakRef
+var crew: PlotCrew:
+	get: return link.get_ref()
 # After a load everyone is already where they should be.
 var snap := true
-var probe := PhysicsShapeQueryParameters3D.new()
 
 
 func _init(owner_crew) -> void:
-	crew = owner_crew
-	probe.shape = CapsuleShape3D.new()
-	probe.shape.radius = .3
-	probe.shape.height = 1.4
-	probe.collision_mask = 1
+	link = weakref(owner_crew)
 
 
 # The act has its own clock. Outside it the yard keeps day hours.
@@ -52,6 +50,9 @@ func direct() -> void:
 			# Counted by building, so one person changing jobs does not move anybody else.
 			var k: int = i*2+slot
 			var doing := shift(k,at,crew.clock)
+			# All hands to a building that is going up or needs mending, bar whoever is asleep.
+			if doing!="sleep" and crew.mending(i):
+				doing = "build"
 			posts[id] = [i,slot,doing,k,int(crew.plots.sites[i].tier)]
 			slot += 1
 	for id in game.people.here:
@@ -74,6 +75,7 @@ func places(post: Array) -> Array:
 	var k: int = post[3]
 	match post[2]:
 		"work": return bench(i,post[1])
+		"build": return bench(i,post[1],"hammer")
 		"sleep":
 			var home := i
 			for n in plots.sites.size():
@@ -93,7 +95,7 @@ func places(post: Array) -> Array:
 
 
 # Two marks along the front of a building, turned to the work, clear of whatever stands there.
-func bench(i: int, slot: int) -> Array:
+func bench(i: int, slot: int, tool := "") -> Array:
 	var plots = crew.plots
 	var frame: Transform3D = plots.place(i)
 	var size: Vector3 = PlotBuild.size_of(plots.plan.plots[i])
@@ -105,7 +107,7 @@ func bench(i: int, slot: int) -> Array:
 			var at: Vector3 = frame*Vector3(x,0,z)
 			if not clear(at) or found.any(func(row): return Vector2(row.at[0]-at.x,row.at[1]-at.z).length()<1):
 				continue
-			var clip: String = job.clips[(found.size()+slot)%job.clips.size()]
+			var clip: String = tool if tool else job.clips[(found.size()+slot)%job.clips.size()]
 			# Folk who talk or watch face out; everyone else faces the building.
 			var turn: float = plots.plan.plots[i].yaw+(0.0 if clip.begins_with("talk") or clip in ["look","idle"] else 180.0)
 			found.append({"at":[at.x,at.z],"face":turn,"clip":clip})
@@ -129,6 +131,11 @@ func clear(at: Vector3) -> bool:
 	var floor_hit: Dictionary = game.ray(at+Vector3.UP*2.4,at+Vector3.DOWN,[game.player.get_rid()])
 	if not floor_hit or floor_hit.position.y>.45 or floor_hit.position.y<-.4:
 		return false
+	var probe := PhysicsShapeQueryParameters3D.new()
+	probe.shape = CapsuleShape3D.new()
+	probe.shape.radius = .3
+	probe.shape.height = 1.4
+	probe.collision_mask = 1
 	probe.transform = Transform3D(Basis.IDENTITY,floor_hit.position+Vector3.UP*1.0)
 	return game.get_world_3d().direct_space_state.intersect_shape(probe,4).all(func(hit): return hit.collider is Person or hit.collider==game.player)
 

@@ -16,7 +16,7 @@ func _init(owner_plots) -> void:
 func made() -> int:
 	var total := 0
 	for i in plots.sites.size():
-		if plots.sites[i].building:
+		if plots.sites[i].building and not plots.harm.wrecked(i):
 			total += int(plots.level(i).get("output",0))
 	var yard = plots.game.yard
 	var types: Dictionary = yard.grid.types_now()

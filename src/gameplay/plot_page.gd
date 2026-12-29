@@ -64,7 +64,8 @@ static func standing(game, i: int, title: String, leave: Array) -> Dictionary:
 	var spec: Dictionary = plots.catalog[site.building]
 	var tier := int(site.tier)
 	var cursor: int = mini(plots.desk.cursor,crew.need(i))
-	var rows := [PadPages.row("Finished" if tier==3 else "Next: "+spec.tiers[tier].name,"" if tier==3 else "%d%%" % site.growth,tier==3)]
+	var hurt: bool = site.condition<1
+	var rows := [PadPages.row("Mend it","%d%%" % floori(site.condition*100)) if hurt else PadPages.row("Finished" if tier==3 else "Next: "+spec.tiers[tier].name,"" if tier==3 else "%d%%" % site.growth,tier==3)]
 	for n in crew.need(i):
 		var id: String = site.crew[n] if n<site.crew.size() else ""
 		rows.append(PadPages.row(crew.person_name(id) if id else "Empty place",crew.book.jobs[spec.id].does if id else "",id.is_empty()))
@@ -77,6 +78,10 @@ static func standing(game, i: int, title: String, leave: Array) -> Dictionary:
 	if cursor>0:
 		keys.push_front(["Enter","Change"])
 		text = "Put someone else in this place. Whoever had it takes their old job."
+	elif hurt:
+		keys.push_front(["Enter","Mend now"])
+		stats.append_array(PadPages.price(game,plots.harm.bill(i)))
+		text = why+".\nThe crew mend it for nothing. Stand by and it goes faster, or pay and it is done."
 	elif tier<3:
 		keys.push_front(["C","Auto: "+("on" if site.auto else "off")])
 		keys.push_front(["Enter","Improve" if crew.rush_price(i)==0 else "Rush: %d caps" % crew.rush_price(i)])

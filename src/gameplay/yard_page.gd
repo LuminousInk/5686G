@@ -38,7 +38,7 @@ static func build(game, cursor: int) -> Dictionary:
 		return page
 	var why := crew.blocked(pick)
 	page.detail = PlotPage.detail(plots,{"name":plots.catalog[site.building].name,"faction":plots.catalog[site.building].faction},
-		[["Tier","%d of 3" % site.tier],["Next tier","%d%%" % site.growth if site.tier<3 else "Finished"]]+([["Crew",", ".join(site.crew.map(crew.person_name)) if site.crew else "Nobody"]] if crew.need(pick) else [])+[["Blocked by",why if why else "Nothing"]],
+		[["Tier","%d of 3" % site.tier],["Condition","%d%%" % floori(site.condition*100)],["Next tier","%d%%" % site.growth if site.tier<3 else "Finished"]]+([["Crew",", ".join(site.crew.map(crew.person_name)) if site.crew else "Nobody"]] if crew.need(pick) else [])+[["Blocked by",why if why else "Nothing"]],
 		PlotPage.effects(plots.level(pick)))
 	return page
 

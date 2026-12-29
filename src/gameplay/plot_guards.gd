@@ -86,6 +86,13 @@ func figure(faction: String, guard: Dictionary, at: Vector3, colours: Dictionary
 	return {"body":body,"guard":guard,"wait":0,"dark":0,"fuse":-1,"target":null,"flash":glare,"high":.95 if turret else 1.5,"turret":turret,"plot":plot,"out":true}
 
 
+# A garrison with no roof or no power stands down at once; the rest keep their posts.
+func leave(plots_out: Array) -> void:
+	for row in rows.filter(func(row): return row.plot in plots_out):
+		row.body.queue_free()
+		rows.erase(row)
+
+
 # Hired guns are paid when the raid starts. Unpaid ones stay in.
 func muster(plots) -> void:
 	for i in plots.sites.size():

@@ -7,7 +7,7 @@ const Rig = preload("res://actors/humanoid.gd")
 const PACE := 1.25
 const HASTE := 3.4
 const NEAR := 60.0
-const NEAREST := {"lean":["nervous","idle3"],"work":["fix"],"look":["idle2"],"cower":["nervous"],"aim":["idle"],"talk2":["talk"],"talk3":["talk"]}
+const NEAREST := {"hammer":["work"],"lean":["nervous","idle3"],"work":["fix"],"look":["idle2"],"cower":["nervous"],"aim":["idle"],"talk2":["talk"],"talk3":["talk"]}
 var game
 var spec := {}
 var figure: Node3D
@@ -145,6 +145,7 @@ func settle() -> void:
 	var row: Dictionary = post() if hiding and spec.has("raid") else rounds()[spot]
 	figure.rotation.y = deg_to_rad(row.get("face",0))
 	var pose: String = row.get("clip","idle")
+	Hammer.hold(self,pose=="hammer")
 	if pose=="inside":
 		indoors(true)
 		return
@@ -219,6 +220,7 @@ func alarm(on: bool) -> void:
 func go(to: Vector3, via := []) -> void:
 	trail = via.map(func(p): return Vector3(p[0],0,p[1]))+[to]
 	going = trail.pop_front()
+	Hammer.hold(self,false)
 	walking = true
 	clip = ""
 	play("run" if hiding else "walk")

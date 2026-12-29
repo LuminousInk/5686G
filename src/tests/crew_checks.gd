@@ -123,11 +123,38 @@ static func run(game, check: Callable) -> void:
 	await tree.physics_frame
 	var away: Array = crew.working().filter(func(id): return game.people.here[id].hiding)
 	var hours: int = crew.clock
+	var food_before := 0
 	for enemy in game.yard.defense.attackers.duplicate():
 		game.hurt(enemy,9999)
 	for i in 4:
 		await tree.physics_frame
 	check.call(away.size()==crew.working().size() and crew.working().all(func(id): return not game.people.here[id].hiding) and crew.clock>=hours,"the crew take shelter in a raid and come back out")
+
+	# Stakes: a struck building stops paying but keeps its tier, and its crew put it right, faster with help or money.
+	var heard := []
+	var ear := func(i): heard.append(i)
+	plots.struck.connect(ear)
+	plots.strike(0,9999)
+	plots.struck.disconnect(ear)
+	ok = heard==[0] and plots.condition(0)==0 and plots.sites[0].tier==2 and plots.tier(0).is_empty() and not plots.upgrade(0) and crew.blocked(0).begins_with("Wrecked")
+	food_before = game.bag.count("food")
+	PlotHarvest.harvest(plots)
+	ok = ok and game.bag.count("food")==food_before
+	crew.life.snap = true
+	crew.tick()
+	var hammering: bool = crew.life.places([0,0,"build",0,2])[0].clip=="hammer"
+	var slow: float = plots.condition(0)
+	game.player.position = plots.place(0).origin+Vector3(0,.3,0)
+	crew.tick()
+	check.call(ok and hammering and slow>0 and plots.condition(0)-slow>slow*1.5,"a wrecked building pays nothing until its crew mend it, and help speeds them up")
+	game.player.position = Vector3(0,.003,6)
+	for id in ["metal_scrap","wood_scrap"]:
+		game.bag.stock[id] = 150
+	ok = plots.harm.pay(0) and plots.condition(0)==1 and not plots.tier(0).is_empty()
+	plots.strike(4,9999)
+	ok = ok and plots.power.supply==0 and 0 in plots.power.dark and plots.harm.pay(4) and plots.power.dark.is_empty()
+	check.call(ok,"paying mends it at once, and losing the powerhouse puts the lights out")
+	plots.strike(1,40)
 
 	# Kept in the four fields saves already had, and read back the same.
 	plots.sites[1].growth = 42.0
@@ -135,9 +162,9 @@ static func run(game, check: Callable) -> void:
 	var text := JSON.stringify(game.saves.snapshot(),"",true,true)
 	plots.sites[1].growth = 0.0
 	plots.sites[1].crew = []
-	ok = game.saves.restore(text) and plots.snapshot()==rows and rows.all(func(row): return row.size()==4) and plots.sites[1].growth==42
+	ok = game.saves.restore(text) and plots.snapshot()==rows and rows.all(func(row): return row.size()==4) and plots.sites[1].growth==42 and plots.condition(1)<1
 	var bad: Dictionary = JSON.parse_string(text)
-	bad.runtime.plots[1][1] = "field_hospital:900:nobody here"
+	bad.runtime.plots[1][1] = "field_hospital:900:nobody here:100"
 	ok = ok and not game.saves.restore(JSON.stringify(bad,"",true,true)) and plots.snapshot()==rows
 	check.call(ok,"crews and growth survive a save, and a spoiled row is refused")
 	var old: Dictionary = JSON.parse_string(text)

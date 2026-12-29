@@ -91,6 +91,8 @@ func input_key(key: int) -> void:
 			elif site.building:
 				if cursor>0:
 					plots.crew.swap(at,cursor-1)
+				elif site.condition<1:
+					plots.harm.pay(at)
 				elif site.tier<3:
 					plots.crew.rush(at)
 			elif plots.build(at,plots.options(at)[cursor].id):

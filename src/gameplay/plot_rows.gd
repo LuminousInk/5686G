@@ -1,12 +1,13 @@
 class_name PlotRows
 extends RefCounted
 
-# Growth and crew travel inside the building's own field, "mess_hall:42:nettie+settler_1", so a row keeps the four
+# Growth, crew and condition travel inside the building's own field, "mess_hall:42:nettie+settler_1:100", so a row keeps the four
 # fields older saves have. A bare name is an old row.
 static func pack(site: Dictionary) -> Array:
 	var words: String = site.building
-	if site.crew or int(site.growth):
-		words += ":%d:%s" % [int(site.growth),"+".join(site.crew)]
+	var whole := roundi(site.condition*100)
+	if site.crew or int(site.growth) or whole<100:
+		words += ":%d:%s:%d" % [int(site.growth),"+".join(site.crew),whole]
 	return [int(site.clear),words,int(site.tier),int(site.auto)]
 
 
@@ -15,11 +16,13 @@ static func unpack(words: String, row: Dictionary) -> bool:
 	row.building = parts[0]
 	row.crew = []
 	row.growth = 0.0
+	row.condition = 1.0
 	if parts.size()==1:
 		return true
-	if parts.size()!=3 or not parts[1].is_valid_int() or not SaveManager.integer(int(parts[1]),0,100):
+	if parts.size()!=4 or not [parts[1],parts[3]].all(func(n): return n.is_valid_int() and SaveManager.integer(int(n),0,100)):
 		return false
 	row.growth = float(parts[1])
+	row.condition = float(parts[3])/100
 	row.crew = Array(parts[2].split("+",false))
 	return row.crew.size()<=3 and row.crew.all(func(id): return id.is_valid_identifier() and row.crew.count(id)==1)
 

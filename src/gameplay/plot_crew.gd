@@ -16,6 +16,8 @@ var clock := 0
 var mood: PlotMood
 var coming := 0.0
 var tended := -100
+# When each site last went up a tier, so the crew are seen finishing it off.
+var raised := {}
 
 
 func _init(owner_plots) -> void:
@@ -153,6 +155,9 @@ func blocked(i: int) -> String:
 	var site: Dictionary = plots.sites[i]
 	if not site.building:
 		return ""
+	if site.condition<1:
+		var state := "%s, %d%% mended" % ["Wrecked" if plots.harm.wrecked(i) else "Damaged",floori(site.condition*100)]
+		return state+", nobody to mend it" if need(i) and site.crew.is_empty() else state
 	if i in plots.power.dark:
 		return "No power"
 	if need(i) and site.crew.is_empty():
@@ -197,7 +202,7 @@ func rush(i: int) -> bool:
 # A raid held puts heart into everyone.
 func held(i: int) -> bool:
 	var site: Dictionary = plots.sites[i]
-	if not site.building or site.tier>=3 or i in plots.power.dark:
+	if not site.building or site.tier>=3 or i in plots.harm.idle():
 		return false
 	if need(i)==0:
 		site.growth = 100.0
@@ -219,9 +224,10 @@ func tick() -> void:
 		return
 	fill()
 	mood.measure()
+	plots.harm.tick(self)
 	for i in plots.sites.size():
 		var site: Dictionary = plots.sites[i]
-		if need(i)==0 or i in plots.power.dark or site.crew.is_empty():
+		if need(i)==0 or site.condition<1 or i in plots.power.dark or site.crew.is_empty():
 			continue
 		serve(i,int(site.tier))
 		if site.tier<3:
@@ -274,6 +280,11 @@ func welcome() -> void:
 	body.position = Vector3(book.gate[0],0,book.gate[1])
 	body.ground.call_deferred()
 	game.notify("%s walked in looking for work" % person_name(best))
+
+
+# Something here is being put up or put right.
+func mending(i: int) -> bool:
+	return plots.sites[i].condition<1 or clock-int(raised.get(i,-100))<30
 
 
 func remark(id: String) -> String:

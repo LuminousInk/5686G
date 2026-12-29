@@ -2,13 +2,16 @@ class_name PlotMood
 extends RefCounted
 
 # How the yard feels: a quarter each for food, water, beds and safety.
-var crew
+# Held weakly: the crew owns this.
+var link: WeakRef
+var crew: PlotCrew:
+	get: return link.get_ref()
 var level := 100
 var needs := {}
 
 
 func _init(owner_crew) -> void:
-	crew = owner_crew
+	link = weakref(owner_crew)
 
 
 # Food, water, beds and safety, each what there is against what the crew wants.
