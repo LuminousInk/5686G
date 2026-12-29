@@ -36,13 +36,15 @@ func corner(street: Dictionary, along: float, side: float, lift: float) -> Vecto
 	return Vector3(x,height(x,z)+lift,z)
 
 
-func quad(st: SurfaceTool, points: Array, tint: Color) -> void:
+func quad(st: SurfaceTool, points: Array, tint: Color, lane := Vector4.ZERO) -> void:
 	var up: Vector3 = (points[2]-points[0]).cross(points[1]-points[0]).normalized()
 	var order := [0,1,2,2,1,3]
 	if up.y<-.01:
 		order = [0,2,1,1,2,3]
 		up = -up
 	for i in order:
+		if lane!=Vector4.ZERO:
+			st.set_uv(Vector2(lane.x if i%2==0 else lane.y,lane.z if i<2 else lane.w))
 		st.set_color(tint)
 		st.set_normal(up)
 		st.add_vertex(points[i])
@@ -50,7 +52,8 @@ func quad(st: SurfaceTool, points: Array, tint: Color) -> void:
 
 
 func strip(st: SurfaceTool, street: Dictionary, a: float, b: float, left: float, right: float, lift: float, tint: Color) -> void:
-	quad(st,[corner(street,a,left,lift),corner(street,a,right,lift),corner(street,b,left,lift),corner(street,b,right,lift)],tint)
+	quad(st,[corner(street,a,left,lift),corner(street,a,right,lift),corner(street,b,left,lift),corner(street,b,right,lift)],
+		tint,Vector4(left,right,a,b) if lift==0 else Vector4.ZERO)
 
 
 func cuts(street: Dictionary) -> Array:
@@ -115,6 +118,11 @@ func build(parent: Node3D) -> void:
 	tar.shader = preload("res://world/pavement.gdshader")
 	tar.set_shader_parameter("wear",preload("res://world/materials/wash.png"))
 	tar.set_shader_parameter("normal_tex",preload("res://rendering/materials/soil_normal.png"))
+	preload("res://world/south/roads.gd").bind_deck(tar,"Temple",4.7)
+	if tar.get_shader_parameter("road_deck"):
+		tar.set_shader_parameter("flint",preload("res://rendering/materials/concrete_color.png"))
+		tar.set_shader_parameter("chippings",preload("res://rendering/materials/concrete_normal.png"))
+		tar.set_shader_parameter("earth",preload("res://rendering/materials/soil_color.png"))
 	var slab := StandardMaterial3D.new()
 	slab.albedo_texture = preload("res://rendering/materials/concrete_color.png")
 	slab.albedo_color = Color("c9bda9")

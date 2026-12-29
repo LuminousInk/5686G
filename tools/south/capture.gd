@@ -3,7 +3,24 @@ extends SceneTree
 # Run against the live play scene with a fresh user directory. Each walking
 # camera is set 1.65 m above a physics hit after the real sectors are published.
 # Anchor, focus and vertical field of view in Temple local axes.
+const ROAD_SHOTS := {
+	"i35":[0,6560.,2.8,1.65,10.],
+	"overhead":[0,6552.,14.,14.,23.],
+	"abutment":[0,9166.,6.,11.,29.],
+	"sh130":[1,4676.,-1.32,1.65,10.]
+}
+# Survey centre lines in depot coordinates (Austin 421 and 326, San Antonio 700).
+const CITY_SHOTS := {
+	"austin":["austin",Vector2(289,3346),Vector2(246,3253)],
+	"capitol-approach":["austin",Vector2(73,3469),Vector2(57,3427)],
+	"san-antonio":["antone",Vector2(-1239,7463),Vector2(-1153,7468)]
+}
 const SHOTS := {
+	"avenue":[Vector3(127.87,1.95,78.77),Vector3(142.12,.05,80.46),63],
+	"main":[Vector3(149.27,1.98,72.72),Vector3(148.78,.19,60.76),62],
+	"approach":[Vector3(119.14,1.98,37.35),Vector3(105.2,.29,34.72),62],
+	"apron-edge":[Vector3(102.75,6.28,40.25),Vector3(93.,.14,35.),60],
+	"crossroads":[Vector3(142.23,8.45,83.66),Vector3(151,.45,74.68),61],
 	"countertop":[Vector3(134.7,1.85,102.24),Vector3(132.8,1.01,100.43),52],
 	"alley_note":[Vector3(135.34,1.82,100.93),Vector3(134.97,1.41,99.57),52],
 	"clinic":[Vector3(136.51,1.85,106.79),Vector3(134.14,0.92,100.44),50],
@@ -84,13 +101,16 @@ func run() -> void:
 			return
 		game.fixtures.refresh()
 	for id: String in names:
-		if not SHOTS.has(id) or not await shoot(id,anchor,SHOTS[id],args[0]):
+		var pose: Array = road_view(ROAD_SHOTS[id]) if ROAD_SHOTS.has(id) else SHOTS.get(id,[])
+		if CITY_SHOTS.has(id):
+			pose = city_view(CITY_SHOTS[id])
+		if pose.is_empty() or not await shoot(id,anchor,pose,args[0]):
 			printerr("Failed capture at ",id)
 			quit(1)
 			return
 	# Release the scene while the renderer and its texture cache are live.
 	await process_frame
-	print("Saved ",names.size()," Temple views")
+	print("Saved ",names.size()," southern views")
 	zone.queue_free()
 	camera.queue_free()
 	await process_frame
@@ -98,6 +118,26 @@ func run() -> void:
 	preload("res://world/south/temple.gd").shapes.clear()
 	await process_frame
 	quit(0)
+
+
+func road_view(row: Array) -> Array:
+	var road = world.roads[row[0]]
+	var start: Vector3 = world.position+road.at_north(row[1])
+	var end: Vector3 = world.position+road.at_north(row[1]+row[4])
+	var side := start.direction_to(end).cross(Vector3.UP).normalized()
+	return [start+side*row[2]+Vector3.UP*row[3],end+Vector3.UP*.38,61.]
+
+
+func city_view(row: Array) -> Array:
+	var from: Vector2 = row[1]
+	var direction := from.direction_to(row[2])
+	var points := []
+	for step in [8.,19.]:
+		var p: Vector2 = from+direction*step
+		var h: float = world.relief.grade(p.x-world.position.x,p.y-world.position.z)
+		points.append(Vector3(p.x,h+(2.5 if points.is_empty() else .22),p.y))
+	print(row[0]," survey ",points[0])
+	return [points[0],points[1],62.]
 
 
 func shoot(id: String, anchor: Node3D, pose: Array, folder: String) -> bool:
@@ -110,7 +150,7 @@ func shoot(id: String, anchor: Node3D, pose: Array, folder: String) -> bool:
 	if not loader.settle(world):
 		return false
 	await physics_frame
-	if pose[0].y<2:
+	if CITY_SHOTS.has(id) or (ROAD_SHOTS.has(id) and ROAD_SHOTS[id][3]<2.) or (not ROAD_SHOTS.has(id) and pose[0].y<2.):
 		var support: Dictionary = game.ray(camera.position,camera.position-Vector3.UP*6,[game.player.get_rid()])
 		if not support:
 			return false

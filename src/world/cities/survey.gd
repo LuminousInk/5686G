@@ -36,11 +36,22 @@ static func raster(urban: Dictionary) -> ImageTexture:
 	return texture
 
 
-static func streets(urban: Dictionary) -> String:
+static func streets(urban: Dictionary, owner_roads := false) -> String:
 	var index := 0
 	var code := ""
 	for id in Plan.AREAS:
 		var r: Rect2 = Plan.AREAS[id]
+		var asphalt := ""
+		# Use the unmarked Road City asphalt where the survey has no lane
+		# direction. Keep the survey mask, flood channels and impact damage.
+		if owner_roads and id in ["austin","antone"]:
+			asphalt = """
+				vec2 local_road = pos*.16667;
+				float lod_m = clamp(log2(max(1.,max(city_pixel.x,city_pixel.y)*156.)),0.,9.);
+				vec3 base_road = textureLod(road_city,local_road,lod_m).rgb;
+				vec3 alt_road = textureLod(road_city,vec2(-local_road.y,local_road.x)*.71,lod_m).rgb;
+				pavement = mix(base_road,alt_road,smoothstep(.28,.61,clay.g))*(.55+.24*grit.g+.16*flakes);
+			"""
 		var mask := ""
 		for hit in urban[id].impacts:
 			mask += """
@@ -69,6 +80,7 @@ static func streets(urban: Dictionary) -> String:
 				vec2 metres = min(q,1.-q)*vec2(%f,%f);
 				float fade = smoothstep(22.,112.,min(metres.x,metres.y)+115.*(strata_mask-.5));
 				vec3 pavement = vec3(.043,.039,.033)*(.41+grit.g+.44*flakes);
+				%s
 				vec3 shoulder = mix(vec3(.109,.084,.057),vec3(.223,.166,.105),seams);
 				ALBEDO = mix(ALBEDO,shoulder*(.55+.9*flakes),fringe*fade*intact*.76);
 				ALBEDO = mix(ALBEDO,pavement,verge*fade*intact);
@@ -87,7 +99,7 @@ static func streets(urban: Dictionary) -> String:
 			}
 		}
 		"""%[r.position.x,r.position.y,r.size.x,r.size.y,mask,
-			index%2*1024+3.5,index/2*1024+3.5,r.size.x,r.size.y,float(id=="dfw"),float(id=="dfw")]
+			index%2*1024+3.5,index/2*1024+3.5,r.size.x,r.size.y,asphalt,float(id=="dfw"),float(id=="dfw")]
 		index += 1
 	# Faded paving, alternating stretcher bond and spalled expansion joints.
 	code += """
