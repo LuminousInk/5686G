@@ -15,6 +15,7 @@ Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) an
 | Claude gunplay, truck and settings | `content/weapons/feel.json`, `src/gameplay/armory.gd`, `src/tests/feel_checks.gd` |
 | Sector save and restore | `src/gameplay/persistence.gd`, `src/world/sector_delta_validation.gd`, `src/tests/world_sector.gd` |
 | Route atlas, roadside stops and city plans | `docs/MOTOR_GUIDE.md`, `src/world/wayside.gd`, `src/world/cities/plan.gd` |
+| Laying out or lighting a town, interior, combat space or road stop | `skills/level-design/SKILL.md`, then the one chapter it names |
 | Metric layout and landmarks | `content/zones/roundhouse_greybox.json` |
 | Regional atlas, Census places and relief | `docs/TEXAS.md`, `tools/texas.py`, `src/world/texas_map.gd` |
 | Riverbanks, dry grass, distant ranges and CC0 materials | `src/world/woodland.gd`, `src/world/relief.gd`, `src/world/materials/README.md` |
