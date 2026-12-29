@@ -1,0 +1,91 @@
+name: North 52 walk-only teardown diagnostic
+on:
+  push:
+    branches: [dot/north52-walk-teardown-diagnostic-20261229]
+permissions:
+  contents: read
+concurrency:
+  group: north52-walk-teardown-diagnostic-20261229
+  cancel-in-progress: false
+jobs:
+  walk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # Keep the disposable diagnostic workflow branch separate from the
+      # immutable combined source. The ordinary validation job on the
+      # diagnostic branch remains unchanged current canonical main.
+      - uses: actions/checkout@v4
+        with:
+          ref: aa28e5f7e33b19228af85758c19e493bca634216
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema==4.26.0 Pillow==13.0.0
+      - name: Install software Vulkan and Xvfb
+        run: sudo apt-get update -qq && sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Install pinned Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Exact tracked-only source and marker instrumentation
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = aa28e5f7e33b19228af85758c19e493bca634216
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test "$(git hash-object tools/render_qa.sh)" = dd7ac057c74b741a54850985c1d0be93d9983c10
+          test "$(git hash-object tools/capture_load.gd)" = 6b22711c95c53fc3b44127f5df97e5fd1dcb7532
+          mkdir -p "$RUNNER_TEMP/walk-diagnostic"
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/walk-diagnostic/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$RUNNER_TEMP/walk-diagnostic/import.log"; then exit 1; fi
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("tools/capture_bookmarks.gd")
+          s=p.read_text()
+          before='\t\tvar success: bool = await corridor_views(zone,camera)\n\t\tawait process_frame\n\t\tquit(0 if success else 1)\n\t\treturn'
+          after='\t\tvar success: bool = await corridor_views(zone,camera)\n\t\tprint("WALK_DIAG_CORRIDOR_RETURN ",success," frame=",Engine.get_process_frames())\n\t\tprint("WALK_DIAG_BEFORE_FINAL_PROCESS_FRAME")\n\t\tawait process_frame\n\t\tprint("WALK_DIAG_AFTER_FINAL_PROCESS_FRAME frame=",Engine.get_process_frames())\n\t\tprint("WALK_DIAG_BEFORE_QUIT")\n\t\tquit(0 if success else 1)\n\t\tprint("WALK_DIAG_QUIT_RETURNED")\n\t\treturn'
+          assert s.count(before)==1
+          s=s.replace(before,after)
+          before='\t\tif not save_frame(id,scene_counts(zone)):\n\t\t\treturn false'
+          after=before+'\n\t\tif id=="walk":\n\t\t\tprint("WALK_DIAG_SAVE_RETURNED frame=",Engine.get_process_frames()," cities_busy=",world.cities.busy()," sectors_busy=",world.sectors.busy())'
+          assert s.count(before)==1
+          p.write_text(s.replace(before,after))
+          PY
+          git diff -- tools/capture_bookmarks.gd
+          test "$(git diff --name-only)" = tools/capture_bookmarks.gd
+      - name: Actual isolated walk capture only
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/walk-diagnostic"
+          export QA_DIR="$out"
+          export WORLD_VIEW=walk
+          export LP_NUM_THREADS=2
+          export LIBGL_ALWAYS_SOFTWARE=1
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          export VK_DRIVER_FILES="${icds[0]}"
+          set +e
+          timeout --kill-after=20s 300s xvfb-run -a godot --fixed-fps 30 --path src --resolution 1280x720 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- world 2>&1 | tee "$out/walk.log"
+          result=${PIPESTATUS[0]}
+          set -e
+          echo "ACTUAL_WALK_EXIT=$result" | tee "$out/exit.txt"
+          if [[ "$result" != 0 ]]; then exit "$result"; fi
+          grep -Fq 'WALK_DIAG_SAVE_RETURNED' "$out/walk.log"
+          grep -Fq 'WALK_DIAG_CORRIDOR_RETURN true' "$out/walk.log"
+          grep -Fq 'WALK_DIAG_AFTER_FINAL_PROCESS_FRAME' "$out/walk.log"
+          grep -Fq 'WALK_DIAG_QUIT_RETURNED' "$out/walk.log"
+          grep -qi llvmpipe "$out/walk.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$out/walk.log"; then exit 1; fi
+          test -s "$out/walk.png"
+          test -s "$out/walk.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: north52-walk-diagnostic-only
+          path: ${{ runner.temp }}/walk-diagnostic/
+          if-no-files-found: warn
+          retention-days: 7
