@@ -1,0 +1,78 @@
+name: Origin resume and held-touch resize - isolated QA
+on:
+  push:
+    branches: [dot/origin-resize-validation]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 30c9322001afccdf24da667a579647b92ea0ebf0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema==4.26.0 Pillow==13.0.0
+      - name: Install software Vulkan and Xvfb
+        run: sudo apt-get update -qq && sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Install Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Verify candidate and QA-only witness identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 30c9322001afccdf24da667a579647b92ea0ebf0
+          test "$(git hash-object content/story/talk/ticket.dialogue)" = b54724008f95c1fa30a4327e0800d703216aa43d
+          test "$(git hash-object src/gameplay/thumbs.gd)" = c6a6648a45ad19d4b265befdffe82ce769f2f768
+          test "$(git hash-object src/tests/campaign_mobile_decisions.gd)" = 940fa4768dfc3eaecbda1f9b3253ac323d579044
+          git log -1 --format='%H %s'
+      - name: Import exact tracked candidate and exercise both real regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path src --import 2>&1 | tee origin-resize-import.log
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' origin-resize-import.log; then exit 1; fi
+          run="$(mktemp -d "$RUNNER_TEMP/origin-resize-XXXXXX")"
+          mkdir -p "$run"/{home,data,cache,conf}
+          trap 'rm -rf "$run"' EXIT
+          env -i PATH="$PATH" LANG=C.UTF-8 HOME="$run/home" XDG_DATA_HOME="$run/data" XDG_CACHE_HOME="$run/cache" XDG_CONFIG_HOME="$run/conf" LONESTAR_FRONT=1 LONESTAR_TOUCH=1 \
+            timeout 900s godot --headless --fixed-fps 60 --resolution 390x844 --path src --script res://tests/campaign_mobile_decisions.gd 2>&1 | tee origin-resize-campaign.log
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|OPENING_HOLD' origin-resize-campaign.log; then exit 1; fi
+          grep -Fx 'OPENING_PASS origin first greeting marks meeting before selection' origin-resize-campaign.log
+          grep -Fx 'OPENING_PASS early Back returns control without origin, rewards or progression' origin-resize-campaign.log
+          grep -Fx 'OPENING_PASS origin reopen presents the original three choices without choosing for player' origin-resize-campaign.log
+          test "$(grep -Fxc 'OPENING_PASS real resized canvas cancels old owners and rejects stale drag' origin-resize-campaign.log)" = 2
+          test "$(grep -Fxc 'OPENING_PASS fresh two-finger owners work and release normally after resize' origin-resize-campaign.log)" = 2
+          grep -Fx 'FIRST15_REAL_HOSTED_OPENING_AND_COMBAT_PASS' origin-resize-campaign.log
+          grep -Fx 'FIRST15_ACTUAL_INTERACTION_ROUTE_PASS' origin-resize-campaign.log
+          grep -Fx 'NEXT_RAID_AND_LEAD_PASS' origin-resize-campaign.log
+      - name: Regenerate actual renderer evidence for this exact source
+        shell: bash
+        run: |
+          set -euo pipefail
+          SKIP_WORLD_CAPTURE=1 LP_NUM_THREADS=2 QA_TIMEOUT=3600s bash tools/render_qa.sh 2>&1 | tee origin-resize-render.log
+      - name: Normal repository verification with actual fresh evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash tools/verify.sh 2>&1 | tee origin-resize-verify.log
+          grep -Eq '^RESULT passed=[1-9][0-9]* failed=0$' origin-resize-verify.log
+          grep -Fx 'PASS Phase 3 gameplay render inputs and 12 frame budgets' origin-resize-verify.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: origin-resize-validation-proof
+          path: |
+            origin-resize-*.log
+            artifacts/phase3_budget.json
+          retention-days: 7
