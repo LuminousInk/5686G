@@ -1,0 +1,173 @@
+name: Reconciled source native renderer evidence
+on:
+  push:
+    branches: [dot/reconciled-native-evidence-20261229]
+    paths: [.github/workflows/dot-reconciled-native-evidence.yml]
+permissions:
+  contents: read
+concurrency:
+  group: reconciled-native-evidence-26062713
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 210
+    env:
+      SOURCE_SHA: 26062713147ec95cddae8118e1b6ae5c32d50b55
+      SOURCE_TREE: e7a4bbde736b9a9a287c8a87a7fb9c106d89f1e0
+      LP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 26062713147ec95cddae8118e1b6ae5c32d50b55
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned tooling and renderer
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test -z "$(git status --porcelain)"
+          test "$(git hash-object tools/render_qa.sh)" = dd7ac057c74b741a54850985c1d0be93d9983c10
+          test "$(git hash-object tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test "$(git hash-object tools/baker/report.py)" = 26b86334e1020d655e67fe7c3cb2eff74c5f9ab8
+          test "$(git hash-object tools/world_budget.py)" = ca23cb10755a0fbea6e47bdb127a439f747e8fb5
+          python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+          curl -fsSLo "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          (cd "$RUNNER_TEMP"; echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  godot.zip' | sha512sum -c -; unzip -p godot.zip > godot; chmod +x godot)
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/renderer-proof/logs"
+          python tools/check_budget.py
+      - name: Import exact candidate
+        run: |
+          set -euo pipefail
+          timeout --kill-after=20s 900s godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/renderer-proof/logs/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/renderer-proof/logs/import.log"; then exit 1; fi
+      - name: Genuine Phase 3 renderer reports
+        run: |
+          set -euo pipefail
+          unset QA_DIR WORLD_QA_DIR WORLD_VIEW V0_RELAY CITY_PRINT TRAILER_DIR MESA_ROOT QA_DISPLAY_READY ISOLATE_VIEWS
+          test ! -d /workspace/mesa/root/usr/bin
+          SKIP_WORLD_CAPTURE=1 QA_TIMEOUT=3600s bash tools/render_qa.sh 2>&1 | tee "$RUNNER_TEMP/renderer-proof/logs/yard.log"
+          cmp artifacts/phase3/budget_report.json artifacts/phase3_budget.json
+          python tools/check_gameplay_report.py
+          python tools/check_budget.py artifacts/phase3
+          python tools/check_hud.py artifacts/phase3
+          git diff --exit-code -- artifacts/yard
+          mkdir -p "$RUNNER_TEMP/renderer-proof/phase3"
+          cp artifacts/phase3/*.png artifacts/phase3/*.json "$RUNNER_TEMP/renderer-proof/phase3/"
+          cp artifacts/phase3_budget.json "$RUNNER_TEMP/renderer-proof/phase3_budget.json"
+          verify_status=0
+          timeout --kill-after=20s 1200s bash tools/verify.sh 2>&1 | tee "$RUNNER_TEMP/renderer-proof/logs/verify.log" || verify_status=$?
+          printf "%s\n" "$verify_status" > "$RUNNER_TEMP/renderer-proof/verify-exit-status.txt"
+          if (( verify_status != 0 )); then echo "::warning::Gameplay verify failed with actual exit $verify_status; independent renderer evidence continues"; fi
+          git diff --exit-code -- src tools content assets artifacts/yard
+          python - <<'PY'
+          import hashlib,json,os,pathlib,sys
+          sys.path.insert(0,"tools")
+          import evidence
+          proof=pathlib.Path(os.environ["RUNNER_TEMP"])/"renderer-proof"
+          report=proof/"phase3_budget.json"
+          phase=json.loads(report.read_text())
+          assert phase["pass"] and phase["render_inputs_sha256"]==evidence.inputs()
+          assert phase["png_sha256"]==evidence.pngs(proof/"phase3")
+          receipt=dict(source_commit=os.environ["SOURCE_SHA"],source_tree=os.environ["SOURCE_TREE"],engine="Godot 4.6.3 stable",renderer="native Forward+ Vulkan software llvmpipe",phase3_frames=12,hardware_tested=False,render_inputs_sha256=evidence.inputs(),phase3_report_sha256=hashlib.sha256(report.read_bytes()).hexdigest(),phase3_peak=phase["observed_or_upper_bound"],verify_exit_status=int((proof/"verify-exit-status.txt").read_text()),verify_passed=int((proof/"verify-exit-status.txt").read_text())==0,archive_unchanged=True)
+          (proof/"phase3-receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reconciled-phase3-proof-26062713
+          path: ${{ runner.temp }}/renderer-proof/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Independent genuine regional views
+        run: |
+          set -euo pipefail
+          unset V0_RELAY CITY_PRINT TRAILER_DIR QA_DISPLAY_READY
+          export LIBGL_ALWAYS_SOFTWARE=1
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          test -f "${icds[0]}"
+          export VK_DRIVER_FILES="${icds[0]}"
+          export QA_DIR="$RUNNER_TEMP/renderer-proof/world"
+          mkdir -p "$QA_DIR"
+          failed=0
+          for view in highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket poseidon paluxy relief boxcar_gate capitol mission stockyards walk entry chapel; do
+            echo "Starting $view"
+            export WORLD_VIEW="$view"
+            log="$RUNNER_TEMP/renderer-proof/logs/$view.log"
+            status=0
+            timeout --kill-after=20s 420s xvfb-run -a -s "-screen 0 1280x720x24 -nolisten tcp" godot --display-driver x11 --fixed-fps 30 --path src --resolution 1280x720 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- world 2>&1 | tee "$log" || status=$?
+            if (( status != 0 )) || grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log" || ! grep -qi llvmpipe "$log" || ! grep -Fq "$view.png mean=" "$log" || ! test -s "$QA_DIR/$view.png" || ! test -s "$QA_DIR/$view.json"; then
+              echo "::warning::View $view failed (native status $status)"
+              failed=1
+              continue
+            fi
+            echo "::notice::Captured $view (clean native exit)"
+          done
+          (( failed == 0 ))
+          python tools/world_budget.py "$QA_DIR" 2>&1 | tee "$RUNNER_TEMP/renderer-proof/logs/world-budget.log"
+      - name: Validate independent world evidence receipt
+        run: |
+          set -euo pipefail
+          git diff --exit-code -- src tools content assets artifacts/yard
+          python - <<'PY'
+          import hashlib,json,os,pathlib,sys
+          from PIL import Image
+          sys.path.insert(0, "tools")
+          import evidence
+          proof=pathlib.Path(os.environ["RUNNER_TEMP"])/"renderer-proof"
+          ph=proof/"phase3_budget.json"
+          wr=proof/"world"/"world_budget.json"
+          phase=json.loads(ph.read_text())
+          world=json.loads(wr.read_text())
+          expected=set("highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket poseidon paluxy relief boxcar_gate capitol mission stockyards walk entry chapel".split())
+          assert phase["pass"] and world["passed"]
+          assert phase["render_inputs_sha256"]==world["render_inputs_sha256"]==evidence.inputs()
+          assert len(phase["frames"])==8 and set(phase["extras"])=={"power_bay","i35_drive"}
+          assert set(world["frames"])==expected
+          assert world["png_sha256"]==evidence.pngs(proof/"world")
+          assert phase["png_sha256"]==evidence.pngs(proof/"phase3")
+          for name in expected:
+              with Image.open(proof/"world"/(name+".png")) as im:
+                  assert im.size==(1280,720)
+                  im.load()
+              assert world["frames"][name]==json.loads((proof/"world"/(name+".json")).read_text())
+          digest=lambda f: hashlib.sha256(f.read_bytes()).hexdigest()
+          receipt=dict(source_commit=os.environ["SOURCE_SHA"],source_tree=os.environ["SOURCE_TREE"],engine="Godot 4.6.3 stable",renderer="native Forward+ Vulkan software llvmpipe",phase3_frames=12,world_frames=18,hardware_tested=False,render_inputs_sha256=evidence.inputs(),phase3_report_sha256=digest(ph),world_report_sha256=digest(wr),phase3_peak=phase["observed_or_upper_bound"],world_peak=world["peak"],verify_exit_status=int((proof/"verify-exit-status.txt").read_text()),verify_passed=int((proof/"verify-exit-status.txt").read_text())==0,archive_unchanged=True)
+          (proof/"world-receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
+          print(json.dumps(receipt,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reconciled-world-render-proof-26062713
+          path: ${{ runner.temp }}/renderer-proof/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Final combined acceptance
+        run: |
+          set -euo pipefail
+          proof="$RUNNER_TEMP/renderer-proof"
+          test "$(cat "$proof/verify-exit-status.txt")" = 0
+          test -s "$proof/phase3-receipt.json"
+          test -s "$proof/world-receipt.json"
+          cp "$proof/world-receipt.json" "$proof/receipt.json"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: reconciled-native-evidence-26062713
+          path: ${{ runner.temp }}/renderer-proof/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: reconciled-native-diagnostics-26062713
+          path: |
+            ${{ runner.temp }}/renderer-proof/
+            artifacts/phase3/
+          if-no-files-found: warn
+          retention-days: 7
