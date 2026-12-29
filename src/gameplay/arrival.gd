@@ -10,7 +10,7 @@ const FIRST := 3
 const GAP := 3
 const BIRDS := 9
 # They come over the rise beyond the gate, not out of thin air. Slow ones hurry until they are through it.
-const OUT := 48.0
+const OUT := 36.0
 const NEARER := {"raid_prologue":24.0}
 const HURRY := 3.6
 static var kept := {}

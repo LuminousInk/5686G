@@ -19,14 +19,14 @@ static func set_day(zone: Node3D, dressing: Node3D) -> void:
 	env.sdfgi_enabled = false
 	env.ambient_light_sky_contribution = .35
 	env.ambient_light_color = SHADE
-	env.ambient_light_energy = .85
+	env.ambient_light_energy = .68
 	env.ssao_intensity = 1.6
 	env.fog_light_color = Color("dcb681")
-	env.fog_density = .0021
-	env.volumetric_fog_density = .0022
+	env.fog_density = .0013
+	env.volumetric_fog_density = .0014
 	env.volumetric_fog_albedo = Color("e8c594")
 	env.adjustment_saturation = 1.0
-	env.adjustment_contrast = 1.06
+	env.adjustment_contrast = 1.16
 	for probe in zone.get_node("RoundhouseBays").find_children("*","ReflectionProbe",true,false):
 		probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
 		probe.ambient_color = SHADE

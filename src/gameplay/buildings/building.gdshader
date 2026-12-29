@@ -3,6 +3,7 @@ render_mode cull_disabled;
 // Paints every solid part of a plot building. UV is in metres with U along the grain, UV2 holds the finish and a number of the part's own.
 uniform sampler2D iron_c : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D brick_c : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform bool photo_brick = false;
 uniform sampler2D brick_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D stone_c : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D stone_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -72,9 +73,15 @@ void fragment() {
 		n = texture(stone_n, at * vec2(.2, 1.2)).rgb;
 		rough = .9;
 	} else if (kind < 3.5) {
-		vec3 c = texture(brick_c, vec2(spot.x + spot.z, -spot.y) * .55).rgb;
-		ink *= mix(c, vec3(grey(c)), .45) * (1.15 + .9 * cloud);
-		n = texture(brick_n, vec2(spot.x + spot.z, -spot.y) * .55).rgb;
+		vec2 wall = vec2(spot.x + spot.z, -spot.y) * (photo_brick ? .333 : .55);
+		vec3 c = texture(brick_c, wall).rgb;
+		if (photo_brick) {
+			// The photograph has its own colour; keep only how far this block strays from the usual ink.
+			ink = c * ink / vec3(.434, .162, .102) * (.75 + .5 * cloud);
+		} else {
+			ink *= mix(c, vec3(grey(c)), .45) * (1.15 + .9 * cloud);
+		}
+		n = texture(brick_n, wall).rgb;
 		rough = .92;
 	} else if (kind < 4.5) {
 		vec3 c = texture(stone_c, at * .4).rgb;

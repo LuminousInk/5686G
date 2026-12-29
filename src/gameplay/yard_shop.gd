@@ -10,7 +10,7 @@ const HIGH := 6.0
 const GAP := 2.45
 const TALL := 5.0
 const WAY := [-GAP,0.0,GAP,TALL]
-const WRECK := Transform3D(Basis(Vector3(.9,0,.42),Vector3(-.02,1,.03),Vector3(-.42,0,.9)),Vector3(-4.5,-.48,13.4))
+const WRECK := Transform3D(Basis(Vector3(.9,0,.42),Vector3(-.02,1,.03),Vector3(-.42,0,.9)),Vector3(-4.5,-.72,13.4))
 
 
 static func raise(heap: Node3D, game, row: Array) -> void:
@@ -139,7 +139,7 @@ static func wreck(body: Node3D) -> void:
 		for i in part.mesh.get_surface_count():
 			var skin: Material = part.mesh.surface_get_material(i).duplicate()
 			if skin is BaseMaterial3D:
-				skin.albedo_color = Color(.46,.25,.15)
+				skin.albedo_color = Color(.74,.44,.29)
 				skin.roughness = 1.0
 				skin.metallic = .1
 				skin.emission_enabled = false

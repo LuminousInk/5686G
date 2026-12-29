@@ -5,7 +5,7 @@ extends Node
 # and music that follows the act. Everything here is optional. Without the recordings the synthesised cues still play.
 const GUNS := {"ember":"shot.laser","rattler":"shot.rifle","sundog":"shot.shotgun","arcwell":"shot.laser_small","zenith":"shot.heavy"}
 const CUES := {"combat.enemy_shot":"shot.rifle","combat.turret_spinup":"robot.servo","trade.cap":"caps","build.snap":"work.hammer","locomotive.no6.steam_hiss":"steam.hiss","combat.reload":"gun.reload"}
-const FEEL := {"dry":"gun.empty","mag":"gun.reload","metal":"impact.metal","tin":"impact.sheet","dirt":"impact.dirt","stone":"impact.brick","brick":"impact.brick",
+const FEEL := {"steel":"impact.sheet","blast":"explosion.small","dry":"gun.empty","mag":"gun.reload","metal":"impact.metal","tin":"impact.sheet","dirt":"impact.dirt","stone":"impact.brick","brick":"impact.brick",
 	"wood":"impact.wood","blood":"impact.flesh","ichor":"impact.flesh","tick":"","head":"impact.flesh","kill":"body.land","click":"ui.click","move":"ui.tick"}
 # How much of the yard each gun wakes, in decibels.
 const ECHO := {"ember":-12,"rattler":-7,"sundog":0,"arcwell":-9,"zenith":3}

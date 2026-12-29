@@ -36,6 +36,11 @@ func run() -> void:
 		await physics_frame
 	game.targets.erase(game.dummy)
 	game.dummy.queue_free()
+	# built=1 defends the finished yard, nests and all.
+	if option("built",""):
+		YardShow.raise(game)
+		print("LOOK posts ",game.plots.guards.rows.size())
+		game.saves.slot = "user://raid_sim.json"
 	for id in option("raids","").split(",",false):
 		for s in int(option("seeds","1")):
 			raid = id

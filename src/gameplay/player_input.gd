@@ -2,7 +2,10 @@ extends Node
 
 const SENSITIVITY := 0.002
 const EARLY_TICKS := 7
+# Guns that keep going while the trigger is held.
+const AUTO := ["ember","rattler"]
 var trigger := 0
+var held := false
 @onready var player: FPSController = get_parent()
 @onready var game = player.get_parent().get_node("Game")
 
@@ -17,12 +20,15 @@ func _notification(what: int) -> void:
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and game:
 		game.armory.aiming = false
 		trigger = 0
+		held = false
 		player.move(Vector2.ZERO)
 		if game.front and game.front.thumbs:
 			game.front.thumbs.release()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and not event.pressed:
+		held = false
 	# Release ADS at raw ingress, even when a shell/front/modal owns the event.
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT and not event.pressed:
 		game.armory.aiming = false
@@ -129,6 +135,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif not get_tree().paused:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			trigger = EARLY_TICKS
+			held = true
 			pull_trigger()
 		elif event is InputEventMouseMotion:
 			player.look(event.screen_relative * SENSITIVITY * (game.front.feel if game.front else GameSettings.sensitivity*lerpf(1,game.armory.zoom/GameSettings.fov,game.armory.view.aim)))
@@ -192,6 +199,8 @@ func _physics_process(_delta: float) -> void:
 	var mode := Input.MOUSE_MODE_VISIBLE if free or thumbs else Input.MOUSE_MODE_CAPTURED
 	if Input.mouse_mode!=mode and not get_node("/root/LimboConsole").is_open():
 		Input.mouse_mode = mode
+	if held and not free and game.weapon.id in AUTO and game.rounds>0:
+		trigger = maxi(trigger,2)
 	trigger = maxi(0,trigger-1) if not free and game.armory.can_aim() else 0
 	if not free:
 		pull_trigger()

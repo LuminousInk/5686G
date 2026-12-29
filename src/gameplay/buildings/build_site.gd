@@ -13,6 +13,8 @@ const MAKERS := {
 	"robot_works":preload("res://gameplay/buildings/wattz.gd"),
 	"salvage_yard":preload("res://gameplay/buildings/yard.gd"),"repair_shop":preload("res://gameplay/buildings/yard.gd"),
 	"bunkhouse":preload("res://gameplay/buildings/yard_homes.gd"),"powerhouse":preload("res://gameplay/buildings/yard_homes.gd")}
+# The yard's own photographed brick when it is there.
+const SCAN := "res://archive/yardlook/brick_%s.webp"
 const SURFACES := "res://rendering/materials/%s.png"
 static var plans := {}
 static var coats := {}
@@ -54,6 +56,10 @@ static func coat(kind: String, id: String, faction: Dictionary) -> Material:
 			paint.set_shader_parameter(row[0]+"_c",load(SURFACES % (row[1]+"_color")))
 			if row[0]!="iron":
 				paint.set_shader_parameter(row[0]+"_n",load(SURFACES % (row[1]+"_normal")))
+		if ResourceLoader.exists(SCAN % "color","Texture2D"):
+			paint.set_shader_parameter("brick_c",load(SCAN % "color"))
+			paint.set_shader_parameter("brick_n",load(SCAN % "normal"))
+			paint.set_shader_parameter("photo_brick",true)
 	else:
 		paint = StandardMaterial3D.new()
 		if kind=="glass":

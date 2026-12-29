@@ -7,9 +7,11 @@ const LOOKS := {"brotherhood":"people/soldier_a.glb","rangers":"people/soldier_b
 const ROBOT := "res://archive/robots/Enemy_QuadShell.gltf"
 # Ticks from raising the rifle to the shot in the borrowed clip.
 const AIM := 24
+# Metres inside which a guard does not miss.
+const SURE := 14.0
 const RIFLE := "res://archive/weapon/ember.glb"
 # From the wrist to the middle of the rifle, in the figure's own space.
-const GRIP := Vector3(.03,.05,.12)
+const GRIP := Vector3(.03,.03,.05)
 const Rig = preload("res://actors/humanoid.gd")
 var game
 var rows := []
@@ -175,6 +177,26 @@ func nearest(row: Dictionary, attackers: Array) -> CharacterBody3D:
 	return found
 
 
+# The gate gun's own flash, report and tracer.
+static func gunfire(game, barrel: Node3D, to: Vector3) -> void:
+	if not barrel.has_meta("glare"):
+		var made: Node3D = Rig.barrel_flash()
+		barrel.add_child(made)
+		made.position = Vector3(0,.05,-.9)
+		barrel.set_meta("glare",made)
+	var glare: Node3D = barrel.get_meta("glare")
+	glare.show()
+	var fade := glare.create_tween()
+	fade.tween_interval(.05)
+	fade.tween_callback(glare.hide)
+	game.audio.spatial("combat.enemy_shot",glare.global_position)
+	trace(game,glare.global_position,to)
+
+
+static func trace(game, from: Vector3, to: Vector3, kind := "blood") -> void:
+	game.armory.vfx.shoot(from,to,to.direction_to(from),kind,false,Color("ffcf7a"),150)
+
+
 func shoot(row: Dictionary) -> void:
 	row.fuse = -1
 	if not is_instance_valid(row.target) or not game.targets.has(row.target):
@@ -182,4 +204,11 @@ func shoot(row: Dictionary) -> void:
 	row.flash.show()
 	row.dark = 4
 	game.audio.spatial("combat.enemy_shot",row.flash.global_position)
+	var chest := Creatures.middle(row.target)
+	# Sure up close, hopeful at the far end of the lane.
+	var far: float = row.body.position.distance_to(row.target.position)
+	if not row.turret and randf()<clampf((far-SURE)/60,0,.6):
+		trace(game,row.flash.global_position,chest+Vector3(randf_range(-1,1),randf_range(-.6,1),randf_range(-1,1)),"")
+		return
+	trace(game,row.flash.global_position,chest)
 	game.hurt(row.target,int(row.guard.damage)+(game.progress.bonus("turret") if row.turret else 0))

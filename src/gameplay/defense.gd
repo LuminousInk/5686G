@@ -98,14 +98,18 @@ func counts() -> Array:
 	return totals
 
 
+# Word gets round. Every manned post beyond the first two brings more of the rank and file, never more bosses.
+func heavier(groups: Array) -> Array:
+	var more := minf(1.0+.12*maxi(0,game.plots.guards.rows.size()-2),2.4)
+	return groups.map(func(group): return group if group.enemy_id in Squad.LEADERS else group.merged({"count":roundi(int(group.count)*more)},true))
+
+
 func start_wave() -> bool:
-	if completed>=waves.size():
-		return false
-	if active:
+	if active or completed>=waves.size():
 		return false
 	label = ""
 	var wave: Dictionary = waves[completed]
-	if not begin(wave.groups,[]):
+	if not begin(heavier(wave.groups),[]):
 		return false
 	game.notify("Wave %d   ·   %s" % [completed+1,wave.get("title","Front + East + West")])
 	return true
@@ -262,6 +266,7 @@ func track(body: StaticBody3D) -> void:
 			body.set_meta("cooldown",18)
 			shots += 1
 			game.audio.cue("combat.turret_spinup")
+			PlotGuards.gunfire(game,pitch,aim)
 
 
 func _physics_process(_delta: float) -> void:

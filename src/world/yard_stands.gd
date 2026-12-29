@@ -17,6 +17,9 @@ static func dress(sector: String, body: Node3D) -> void:
 		"prop.reactor_core": made = cell()
 	if made.is_empty():
 		return
+	# What it is comes up under the sights; nothing in the yard floats its own name.
+	for sign in body.find_children("*","Label3D",true,false):
+		sign.hide()
 	for old in visual.find_children("*","GeometryInstance3D",true,false):
 		old.hide()
 	for part in made:

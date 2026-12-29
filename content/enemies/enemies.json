@@ -298,7 +298,7 @@
       "mesh_path": "res://archive/horde/slab.glb",
       "sight": 40,
       "range": 3,
-      "speed": 2.3,
+      "speed": 1.8,
       "drop": {
         "metal_scrap": 6
       }
@@ -314,7 +314,7 @@
       "mesh_path": "res://archive/horde/slab.glb",
       "sight": 42,
       "range": 24,
-      "speed": 2.2,
+      "speed": 1.7,
       "drop": {
         "metal_scrap": 4,
         "circuitry": 1
@@ -331,7 +331,7 @@
       "mesh_path": "res://archive/horde/slab.glb",
       "sight": 44,
       "range": 3,
-      "speed": 2.8,
+      "speed": 2.0,
       "drop": {
         "metal_scrap": 8,
         "circuitry": 2
@@ -348,7 +348,7 @@
       "mesh_path": "res://archive/horde/slab.glb",
       "sight": 42,
       "range": 3,
-      "speed": 2.4,
+      "speed": 2.0,
       "drop": {
         "metal_scrap": 10
       }
@@ -364,7 +364,7 @@
       "mesh_path": "res://archive/horde/slab.glb",
       "sight": 50,
       "range": 22,
-      "speed": 2.3,
+      "speed": 2.1,
       "drop": {
         "metal_scrap": 24,
         "circuitry": 8

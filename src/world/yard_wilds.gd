@@ -244,6 +244,11 @@ func litter(game) -> void:
 			if row[0]=="sheet":
 				turn *= Basis.from_euler(Vector3(dice.randf_range(-.08,.08),0,dice.randf_range(-.10,.10)))
 				lift = .05
+			elif row[0]=="yard/tyre":
+				# Tyres lie down, all but the odd one.
+				if dice.randf()<.88:
+					turn *= Basis(Vector3.RIGHT,PI*.5)
+					lift = .11
 			elif row[3] and dice.randf()<.55:
 				turn *= Basis(Vector3.RIGHT,PI*.5)
 				lift = {"yard/barrel":.29,"sets/wooden_crate":.24,"sets/metal_jerrycan":.09}.get(row[0],.04)

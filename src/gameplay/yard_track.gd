@@ -107,10 +107,10 @@ static func slab(tool: SurfaceTool, spot: Transform3D, half: Vector3) -> void:
 		var a: Vector3 = rim[i]*half
 		var b: Vector3 = rim[(i+1)%4]*half
 		var up := Vector3.UP*half.y
-		for p in [a-up,b+up,b-up,a-up,a+up,b+up]:
+		for p in [a-up,b-up,b+up,a-up,b+up,a+up]:
 			tool.set_uv(Vector2(p.x+p.y,p.z))
 			tool.add_vertex(spot*p)
-	for i in [0,2,1,0,3,2]:
+	for i in [0,1,2,0,2,3]:
 		var p: Vector3 = rim[i]*half+Vector3.UP*half.y
 		tool.set_uv(Vector2(p.x,p.z))
 		tool.add_vertex(spot*p)
@@ -131,13 +131,13 @@ static func tie(tool: SurfaceTool, spot: Transform3D, size: Vector3, dice: Rando
 		var a: Vector2 = ring[i]
 		var b: Vector2 = ring[i+1]
 		var wide := a.distance_to(b)
-		for p in [[-x,a,0],[x,b,wide],[x,a,0],[-x,a,0],[-x,b,wide],[x,b,wide]]:
+		for p in [[-x,a,0],[x,a,0],[x,b,wide],[-x,a,0],[x,b,wide],[-x,b,wide]]:
 			tool.set_uv(Vector2(along+p[2],p[0]+slip)/.9)
 			tool.add_vertex(spot*Vector3(p[0],p[1].y,p[1].x))
 		along += wide
 	for end in [-1,1]:
 		for i in range(1,ring.size()-1):
-			for p in ([ring[0],ring[i],ring[i+1]] if end>0 else [ring[0],ring[i+1],ring[i]]):
+			for p in ([ring[0],ring[i+1],ring[i]] if end>0 else [ring[0],ring[i],ring[i+1]]):
 				tool.set_uv(Vector2(p.x,p.y+slip)/.9)
 				tool.add_vertex(spot*Vector3(end*x,p.y,p.x))
 

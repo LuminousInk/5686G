@@ -90,6 +90,7 @@ func die() -> void:
 		Rig.animate(actor,"die")
 	elif form.has("die"):
 		Rig.animate(actor,form.die)
+		thrown()
 	else:
 		actor.create_tween().tween_property(actor.get_node("VisualRoot"),"rotation:x",1.53,.35)
 	if actor.has_meta("lane"):
@@ -101,6 +102,22 @@ func die() -> void:
 	if squad:
 		squad.lost(self)
 	Fallen.lay(self)
+
+
+# A body with one way of dying still goes where the shot sent it, light ones furthest, and never twice alike.
+func thrown() -> void:
+	if animator:
+		animator.speed_scale = randf_range(.88,1.2)
+	var away: Vector3 = game.player.position.direction_to(actor.position)*Vector3(1,0,1)
+	var far: float = lerpf(1.1,.25,form.bulk)*randf_range(.7,1.2)
+	var from: Vector3 = actor.position+Vector3.UP*.5
+	if away.length()<.1 or game.ray(from,from+away.normalized()*(far+form.radius),legs.others()):
+		return
+	var to := actor.position+away.normalized()*far
+	var slide := actor.create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	slide.tween_property(actor,"position:x",to.x,.45)
+	slide.tween_property(actor,"position:z",to.z,.45)
+	slide.tween_property(actor,"rotation:y",actor.rotation.y+randf_range(-.6,.6),.45)
 
 
 # The blow carries the head and chest furthest and leaves the feet behind, so the body goes over backwards.

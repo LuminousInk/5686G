@@ -34,6 +34,12 @@ static func lay(game, plan: Dictionary) -> void:
 			bounds = bounds.merge(mesh.get_aabb())
 		model.position = Vector3(row[1],0,row[2])
 		model.rotation_degrees.y = row[3]
+		# Tyres lie where they were dropped.
+		if row[0]=="yard/tyre":
+			model.rotation_degrees.x = 90
+			model.position.y = .085
+			YardMoves.box(heap,model.position,Vector3(.5,.17,.5),row[3])
+			continue
 		# A fifth number tips it over, on its side.
 		if row.size()>4:
 			model.rotation_degrees.x = row[4]

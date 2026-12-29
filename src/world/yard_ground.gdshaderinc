@@ -50,7 +50,7 @@ void yard_ground(vec2 p, float away, out vec3 color, out vec3 bumps, out vec3 da
 
 	// Loose sand settles where the packed ground is low and nobody drives.
 	float sand = smoothstep(0.47, 0.66, broad * 0.62 + patchy * 0.46 - (packed.a - 0.5) * 0.22 - mark.g * 0.30);
-	color = mix(packed.rgb, loose.rgb, sand);
+	color = mix(packed.rgb, loose.rgb * 0.80, sand);
 	bumps = mix(dirt_bump, loose_bump, sand);
 	data = texture(dirt_orm, near_uv).rgb;
 	data = vec3(mix(data.r, 1.0, sand * 0.6), mix(data.g, 0.93, 0.55), 0.0);
@@ -76,7 +76,7 @@ void yard_ground(vec2 p, float away, out vec3 color, out vec3 bumps, out vec3 da
 
 	// Crushed crushed, brown with brake dust, thinning into the packed at its shoulder.
 	vec4 crushed = texture(stone_color, p / 1.35);
-	float bed = smoothstep(0.42, 0.60, mark.r + (crushed.a - 0.55) * 0.42 - sand * 0.16);
+	float bed = smoothstep(0.33, 0.66, mark.r + (crushed.a - 0.55) * 0.42 - sand * 0.16);
 	vec3 rusty = crushed.rgb * mix(vec3(1.0), vec3(1.10, 0.84, 0.66), smoothstep(0.55, 1.0, mark.r) * 0.7);
 	color = mix(color, rusty * (0.80 + 0.45 * patchy), bed);
 	bumps = mix(bumps, texture(stone_normal, p / 1.35).rgb, bed);
@@ -84,6 +84,10 @@ void yard_ground(vec2 p, float away, out vec3 color, out vec3 bumps, out vec3 da
 
 	// Iron in the soil: everything loose here is the colour of a paper bag.
 	color *= vec3(1.08, 0.91, 0.66);
+
+	// Dry dirt never gets as bright as paper: the palest patches roll off.
+	float pale = dot(color, vec3(0.2126, 0.7152, 0.0722));
+	color *= 1.0 / (1.0 + max(pale - 0.24, 0.0) * 2.2);
 
 	// Old oil soaks in: dark in the middle, a brown halo round it.
 	float oil = smoothstep(0.18, 0.85, mark.b * (0.55 + 0.9 * patchy) + (0.5 - packed.a) * 0.12);
