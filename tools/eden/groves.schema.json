@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "Eden grove names map to immutable per-stem placements. Offsets are in the sector frame, east and south in metres.",
+  "required": ["sanctuary", "sentinels"],
+  "propertyNames": {"pattern": "^[a-z][a-z_]+$"},
+  "additionalProperties": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "prefixItems": [
+        {"type": "string", "pattern": "^[a-z0-9_]+$", "description": "Permanent ID within grove"},
+        {"type": "integer", "enum": [1, 2, 4, 5, 9, 10, 12, 13, 14], "description": "Polyy.AI tree number"},
+        {"type": "number", "minimum": -378, "maximum": 822, "description": "East from Vault 25 sector origin"},
+        {"type": "number", "minimum": -509, "maximum": 891, "description": "South from Vault 25 sector origin"},
+        {"type": "number", "minimum": 1.2, "maximum": 22, "description": "Uniform height in metres"},
+        {"type": "number", "minimum": -180, "maximum": 180, "description": "Godot yaw in degrees"},
+        {"type": "number", "exclusiveMinimum": 0, "maximum": 2.5, "description": "Root recess below sampled ground in metres"}
+      ]
+    }
+  }
+}

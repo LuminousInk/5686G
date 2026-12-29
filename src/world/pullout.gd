@@ -34,4 +34,4 @@ static func paint(profile) -> String:
 			ROUGHNESS=mix(ROUGHNESS,.81-.17*tread,scuff);
 		}
 	}
-	"""%zones
+	"""%zones + preload("res://world/eden/floor.gd").paint()
