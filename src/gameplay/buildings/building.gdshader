@@ -40,7 +40,7 @@ void fragment() {
 		bool sheet = kind > 9.5 && kind < 10.5;
 		bool thin = sheet || kind < .5 || (kind > 1.5 && kind < 2.5);
 		float burn = grey(texture(stone_c, vec2(spot.x + spot.z * .6, spot.y + spot.z * .4) * .23).rgb);
-		if ((sheet && own < harm * .3) || (thin && spot.y > .6 && burn < harm * .24)) {
+		if ((sheet && own < harm * .3) || (thin && spot.y > .6 && burn < harm * .18)) {
 			discard;
 		}
 	}
