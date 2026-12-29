@@ -1,3 +1,35 @@
+# Austin • Congress Avenue and the Capitol
+
+Branch `codex/austin-congress-approach`, scene `3cf686ce85a9778e12145b2b80ecdc504b8c9224`, from southern roads `5f07f49`. [Coordination](https://github.com/LuminousInk/5686G/issues/1#issuecomment-8176468942) and [lighting handoff](https://github.com/LuminousInk/5686G/issues/1#issuecomment-8176893531).
+
+Stand at (8,−10.33,3471) in Temple-local metres and face north (−Z). The private build uses a 57.04 m bridge across a remnant pool at z3456, passes the armoured Ranger picket at z3422, then the original curved rail at z3409. The exchange, loading alley and hotels flank the route to the State House at (8,−7.05,3290.25). The UT tower now stands behind it at (46,3239) in this build. The board, marshal, patrol, vehicle spawn, ten Capitol addresses and original sector IDs remain in place. This is an exterior pass. The old I-35 remains a graded causeway. Review distant repeated façades and the east embankment next. Leave Wattz's forecourt and market to their owner.
+
+## Private inventory
+
+The loaded sector has **171 placements from 20 source IDs**. These comprise one Texas State Capitol, 132 pieces across 14 groups in `congress_blocks.gd`, four Fallout 4 bridge modules (`9535850099`, LS-6858FE3896), 19 street pieces (`9528430690`, LS-302E78A0DD) and 15 vehicles. The core Capitol source is `aa83cc3a4cdb439a91f5dbf22361b8ad`. No legacy columns, existing town parcels, water or metadata markers are counted. Run the inventory below for every source ID, role, pivot, yaw, scale and collision count. Keep all Drive files and credits private. Rights and release clearance remain with the original owners.
+
+Use the approved `LoneStarCities.pck`, `LoneStarModels.pck`, `LoneStarRoads/` and `LoneStarCrossing/` together under `LONESTAR_MODELS`. The crossing can be rebuilt with `python tools/south/prepare_crossing.py "$EXTRACTED_BUNDLE04" "$LONESTAR_MODELS"` using the two original GLBs from Drive's `A-tier-priority-QC - bundle04.zip`. The city pack alone keeps a dry, driveable approach. Without the city pack the public game uses its original layout. No changes to the browser site.
+
+## Native replay
+
+Use Godot 4.6 stable from the repository root with fresh user data and an absolute output folder. Keep `LONESTAR_ROADS` unset unless testing the alternate road path.
+
+```sh
+godot --headless --path src --import
+godot --headless --path src --fixed-fps 60 -s res://tests/austin_crossing.gd -- --owner
+godot --headless --path src --fixed-fps 60 -s res://tests/austin_drive.gd -- --owner
+godot --headless --path src --fixed-fps 60 -s res://tests/south_roads.gd
+godot --headless --path src -s "$PWD/tools/south/austin_inventory.gd" -- "$OUT/placements.csv"
+godot --path src --resolution 1280x720 --fixed-fps 30 --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/south/capture.gd" -- "$OUT" congress-south landing bridge inspection approach-austin
+godot --path src --resolution 800x450 --fixed-fps 18 --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/south/capture.gd" -- "$OUT" crossing-film
+```
+
+- Two visits, 1,400 original parcels per visit. Owner, city-only and public runs passed 1,218, 746 and 744 Jolt rays respectively. The truck contacted all four sections both ways, dismounted with 160 hull and drifted at most 0.15 m. South roads passed 597,374 matching triangles and 174 contacts.
+- Earlier checks caught a float seam, terrain interpolation at the landing and a buried shoulder car. Adjacent modules now lap 1 mm, probes compare native ground with the damaged deck triangles, and the Highwayman sits at (57.7,3489). The first headless inventory read back identity transforms, corrected by checking the published transforms against live collisions. Typed the north ridge height after a parser failure. The old grade could not support a bridge-eye camera, so use the shared aerial `landing` shot for comparison.
+- Godot 4.6 Forward+ llvmpipe passed 12 public gameplay frames and 18 private corridor views. Corridor peaks were 1,325 draws, 2,765,753 primitives and 2.79 GB estimated working set. No Arc or mobile timing. Public `bash tools/verify.sh` passed 357/357 and strict save validation. The existing two navigation-edge warnings also appear in the prior roads run. After the shoulder correction both render suites used the same source hash. Keep the live private report separate from historical world evidence.
+
+---
+
 # Southern roads • San Antonio to the Brazos
 
 Branch `codex/drive-roads-south` · implementation `43371446267a6eb2e7d74450d197e73f54d9ea23` · based on the graded Temple branch `bb5fa99` · [board #1](https://github.com/LuminousInk/5686G/issues/1#issuecomment-8170039472).
