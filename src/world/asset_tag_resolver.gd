@@ -43,6 +43,13 @@ func scan(folder: String) -> void:
 
 
 func lookup(item: Dictionary) -> String:
+	# Scarlet's raw source is not the separately fit, approved static visual.
+	# Normal source builds retain the original labeled collider/fallback.
+	if item.get("instance_id","")=="eden_scarlet_16":
+		var prepared: String = item.mesh_path
+		if OS.has_feature("owner_preview") and mounted.has(prepared) and FileAccess.file_exists(prepared) and FileAccess.get_sha256(prepared)=="ef01d6ee1a4b6e0e1f605fc130b6e5c7373f50b0a9496f21b1c6e3b3dc11e098":
+			return prepared
+		return ""
 	if mounted.is_empty():
 		return ""
 	var direct: String = item.mesh_path

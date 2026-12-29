@@ -9,7 +9,7 @@ elif story.has("has_dispatch_book")
 else
 	Lottie: Still nine rooms.
 - Anyone staying? => staying
-- Ticket says you're holding a room for somebody. [if story.can("six_hear") and story.has("heard_room_six")] => six
+- Our quartermaster says you're holding a room for somebody. [if story.can("six_hear") and story.has("heard_room_six")] => six
 - Who's in Room Six? [if story.can("six_hear") and story.has("asked_lottie") and not story.has("heard_room_six")] => six
 - About Mr. Oakes's bill. [if story.can("six_pay") or story.can("six_argue")] => bill
 - Leave => END

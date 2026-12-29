@@ -1,6 +1,6 @@
 # Fallout: Lone Star resource index
 
-[Private beta build and smoke checks](tools/beta/README.md) · [Player controls](tools/beta/START-HERE.txt)
+[Godot resource status](docs/GODOT_RESOURCE_STATUS.md) · [Private beta build and smoke checks](tools/beta/README.md) · [Player controls](tools/beta/START-HERE.txt)
 
 World map gates use [the archive handoff](docs/assets/reference_archive/HANDOFF.md) and follow [the world bible](docs/WORLD_BIBLE.md), [location plan](docs/WORLD_LOCATIONS_AND_MAP_MASTERPLAN.md) and [progress](docs/history/WORLD_BUILD_PROGRESS.md). Run `python tools/sync_world_archive.py` to refresh optional archive slots.
 
@@ -46,7 +46,7 @@ Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) an
 | Desert ground, rocks and scrub | `assets/props/wastes.py`, `src/rendering/shaders/roundhouse_hybrid_gi.gdshader` |
 | Layout and eye-level views | `artifacts/yard/yard_overview.png`, `artifacts/yard/gi_comparison_sheet.png` |
 | Combat, inventory and HUD | `src/gameplay/session.gd`, `src/core/inventory_state.gd`, `src/gameplay/hud.gd` |
-| Ticket, quest choices and stock | `src/gameplay/ticket.gd`, `content/dialogue/ticket.json`, `content/quests/act1_quests.json` |
+| Quartermaster, quests and stock | `src/gameplay/ticket.gd`, `content/dialogue/ticket.json`, `content/quests/act1_quests.json` |
 | Defenses and waves | `src/gameplay/settlement.gd`, `src/gameplay/defense.gd`, `content/enemies/roundhouse_waves.json` |
 | Persistence and content schema | `src/gameplay/persistence.gd`, `src/core/save_manager.gd`, `tools/schemas/save_state.v1.schema.json` |
 | Sound triggers and exit preview | `src/gameplay/audio_hooks.gd`, `content/audio/sfx_manifest.json`, `content/zones/i20_corridor.json` |

@@ -15,6 +15,8 @@ var check
 var closing := false
 var auto_quit := true
 var transit := preload("res://beta/transit.gd").new()
+var class_picker := preload("res://beta/class_picker.gd").new()
+var pending_class := ""
 
 
 func _ready():
@@ -25,11 +27,14 @@ func _ready():
 	layer.add_child(guide)
 	guide.hide()
 	layer.add_child(menu)
+	layer.add_child(class_picker)
+	class_picker.setup()
+	class_picker.chosen.connect(choose_class)
 	add_child(mail)
 	mail.add_child(mail.chime)
 	layer.add_child(mail.ledger)
 	mail.ledger.mail=mail
-	menu.picked.connect(launch)
+	menu.picked.connect(request_destination)
 	menu.back.connect(resume)
 	menu.quit_requested.connect(shutdown)
 	auto_quit = get_tree().auto_accept_quit
@@ -64,6 +69,8 @@ func voice(id, loop):
 func _process(delta):
 	if not game:
 		return
+	# Full-screen narrative pages own the canvas, without travel hints.
+	menu.visible = not game.news.reading()
 	var driving: bool = game.car.driving and not get_tree().paused
 	engine.volume_db = move_toward(engine.volume_db,-3 if driving else -80,delta*130)
 	engine.pitch_scale = clampf(.85+game.car.linear_velocity.length()*.038,.85,2.2)
@@ -90,6 +97,9 @@ func _exit_tree() -> void:
 
 
 func _input(event):
+	if class_picker.handle(event):
+		get_viewport().set_input_as_handled()
+		return
 	var key = event.keycode if event is InputEventKey and event.pressed and not event.echo else 0
 	if key==KEY_F11 or key==KEY_F4:
 		get_viewport().set_input_as_handled()
@@ -104,6 +114,11 @@ func _input(event):
 	if menu.opened:
 		get_viewport().set_input_as_handled()
 		menu.handle(event)
+		return
+	# Authored story pages own their input; travel/pause must not eat the continue tap.
+	if is_instance_valid(game) and game.news.reading():
+		if game.news.take(event):
+			get_viewport().set_input_as_handled()
 		return
 	if mail.mail_open:
 		get_viewport().set_input_as_handled()
@@ -161,7 +176,24 @@ func resume():
 	game.player.set_paused(false)
 
 
+func request_destination(index: int) -> void:
+	if index==0 and not menu.running and not menu.loading and check==null and (OS.has_feature("owner_story_start") or OS.get_environment("LONESTAR_OWNER_STORY_START")=="1"):
+		pending_class = ""
+		class_picker.open()
+		return
+	launch(index)
+
+
+func choose_class(id: String) -> void:
+	if id not in class_picker.IDS:
+		return
+	pending_class = id
+	launch(0)
+
+
 func launch(index):
+	# Preserve the existing free-travel demo and all subsequent travel. Start the authored campaign only once, upon a fresh Boneyard arrival.
+	var opening: bool = index==0 and not menu.running and check==null and (not is_instance_valid(game) or game.story.order.is_empty())
 	if menu.loading:
 		return
 	if game and (game.car.driving or game.yard.defense.active or game.hp<=0):
@@ -184,6 +216,7 @@ func launch(index):
 		return
 	if not game:
 		var scene = load("res://main.tscn").instantiate()
+		scene.set_meta("campaign_opening",opening)
 		scene.process_mode=Node.PROCESS_MODE_PAUSABLE
 		add_child(scene)
 		scene.lighting.exposure.auto_exposure_min_exposure_value=3.65
@@ -194,6 +227,8 @@ func launch(index):
 		mail.setup(game)
 		menu.mail=mail
 		Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+	if not menu.running:
+		game.get_parent().set_meta("campaign_opening",opening)
 	var world = game.corridor
 	var reason: String = await transit.run(self,index)
 	if reason:
@@ -203,7 +238,7 @@ func launch(index):
 	game.yard.select(-1)
 	if index==0:
 		game.spawn_car()
-		p.position=Vector3(-3,.08,11)
+		p.position=Vector3(-1,.08,11) if opening else Vector3(-3,.08,11)
 		world.refresh(p.position)
 	else:
 		var id = IDS[index]
@@ -219,11 +254,25 @@ func launch(index):
 	p.camera.rotation=Vector3(.03 if index==0 else .25 if index==5 else .11,0,0)
 	current=index
 	guide.track=0
+	# The sandbox practice raider is not part of the authored convoy attack.
+	if opening and is_instance_valid(game.dummy):
+		game.targets.erase(game.dummy)
+		game.dummy.collision_layer=0
+		game.dummy.queue_free()
+		game.dummy=null
+	if opening and pending_class in class_picker.IDS and not preload("res://beta/class_starter.gd").commit(game,pending_class):
+		halt("Class supplies unavailable")
+		return
 	resume()
-	game.notify("E   Interact     •     B   Build     •     V   Start raid" if not index else menu.STOPS[index][1]+"    /    F1   Travel")
+	if opening:
+		pending_class = ""
+		game.director.begin()
+	else:
+		game.notify("E   Interact     •     B   Build     •     V   Start raid" if not index else menu.STOPS[index][1]+"    /    F1   Travel")
 
 
 func halt(reason: String):
+	pending_class = ""
 	menu.loading=false
 	menu.returning=false
 	if menu.running:

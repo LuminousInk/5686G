@@ -49,9 +49,45 @@ static func blocked_at(game,wave,eye:Vector3,target:Vector3,blockers:Dictionary)
 		blockers[str(hit.collider.get_path())]=true
 	return true
 
+# Static geometric fixture sampling, not actor movement or a successful search replay.
+# Initial and endpoint rays alone can miss an opening along the existing route.
+static func route_eyes(game,wave,origin:Vector3)->PackedVector3Array:
+	var eyes:=PackedVector3Array()
+	var excluded:Array=[game.player.get_rid()]+wave.squad.rids
+	for enemy in wave.attackers:
+		var actor:CharacterBody3D=enemy
+		var high:float=actor.get_node("Brain").eyes.high
+		var path:PackedVector3Array=wave.route_between(actor.position,origin)
+		if path.size()<2 or Vector2(path[-1].x-origin.x,path[-1].z-origin.z).length()>.7:
+			return PackedVector3Array()
+		var now:Vector3=actor.position
+		for point in path:
+			var delta:Vector3=(point-now)*Vector3(1,0,1)
+			var length:=delta.length()
+			var side:=delta.normalized().cross(Vector3.UP)
+			var count:=maxi(1,ceili(length/.5))
+			for i in range(count+1):
+				var sample:Vector3=now+delta*(float(i)/count)
+				# Existing virtual body drift can cross the centre line. Probe the grounded path band.
+				for off in [-1.,-.5,0.,.5,1.]:
+					var at:Vector3=sample+side*float(off)
+					var grounded:Dictionary=game.ray(Vector3(at.x,origin.y+.7,at.z),Vector3(at.x,origin.y-9,at.z),excluded)
+					if grounded.is_empty() or grounded.normal.y<.9 or absf(grounded.position.y-origin.y)>.1:
+						if off==0.:return PackedVector3Array()
+						continue
+					eyes.append(grounded.position+Vector3.UP*high)
+			now=Vector3(point.x,actor.position.y,point.z)
+	return eyes
+
+
 static func cover(game,wave)->Vector3:
 	var zone:Node3D=game.get_parent()
 	var origin:Vector3=wave.squad.known
+	var path_eyes:=route_eyes(game,wave,origin)
+	if path_eyes.is_empty():
+		print("AI_COVER_ROUTE no complete grounded approach sample")
+		return Vector3.INF
+	var path_hidden:=0
 	var found:=Vector3.INF
 	var best:=INF
 	var samples:=0
@@ -91,6 +127,13 @@ static func cover(game,wave)->Vector3:
 			# Last-known point itself is also occluded: arrival there is not immediate reacquisition.
 			if not blocked_at(game,wave,origin+Vector3.UP*1.5,at,blockers): continue
 			known_hidden+=1
+			var hidden_on_route:=true
+			for eye in path_eyes:
+				if not blocked_at(game,wave,eye,at,blockers):
+					hidden_on_route=false
+					break
+			if not hidden_on_route:continue
+			path_hidden+=1
 			var route:PackedVector3Array=wave.route_between(origin,at)
 			if route.size()<2 or Vector2(route[-1].x-at.x,route[-1].z-at.z).length()>.7: continue
 			route_ok+=1
@@ -99,7 +142,7 @@ static func cover(game,wave)->Vector3:
 				best=gap
 				found=at
 				best_blockers=blockers
-	print("AI_COVER samples=",samples," supported=",supported," actual_hidden=",hidden_count," known_also_hidden=",known_hidden," routed=",route_ok," chosen=",found," gap=",best," source_colliders=",best_blockers.keys())
+	print("AI_COVER samples=",samples," supported=",supported," actual_hidden=",hidden_count," known_also_hidden=",known_hidden," approach_eyes=",path_eyes.size()," approach_hidden=",path_hidden," routed=",route_ok," chosen=",found," gap=",best," source_colliders=",best_blockers.keys())
 	return found
 
 
@@ -108,15 +151,19 @@ static func cover(game,wave)->Vector3:
 static func search(game,tree:SceneTree,check:Callable,raid:Callable,stop:Callable)->void:
 	var started:bool=raid.call([{"enemy_id":"ghoul","count":3}],POST,[2])
 	var wave=game.yard.defense
-	# In the dressed yard the first glimpse occurs far outside the plaza.
-	# Require the actual three pursuers to be present before testing loss of sight.
+	# The route-band cover fixture needs the same real three-pursuer
+	# assembly before loss of sight in either yard layout.
 	var assembled:=false
+	var assembly_tick:=-1
 	for i in 900:
 		await tree.physics_frame
 		if wave.squad.fresh==0:
 			assembled=wave.attackers.size()==3 and wave.attackers.all(func(e): return e.visible and e.has_meta("pursuing") and e.position.distance_to(wave.squad.known)<12.0)
-			if not YardMoves.ready() or assembled: break
-	var seen:bool=started and wave.squad.fresh==0 and (not YardMoves.ready() or assembled)
+			if assembled:
+				assembly_tick=i
+				break
+	var seen:bool=started and wave.squad.fresh==0 and assembled
+	print("AI_SEARCH_ASSEMBLY tick=",assembly_tick," dressed=",YardMoves.ready()," seen=",seen," positions=",wave.attackers.map(func(e):return e.position))
 	var known:Vector3=wave.squad.known
 	var target:=cover(game,wave) if seen else Vector3.INF
 	if not target.is_finite():

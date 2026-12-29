@@ -225,7 +225,7 @@ static func act(ending: String, way: Dictionary) -> void:
 	ok = game.director.ring() and ok
 	if ending=="relieved":
 		game.people.refresh()
-		ok = Talk.with(game,"conductor",["I'm your relief","Ticket shut it","It got in","I have the watch"]) and story.has("wendell_relieved") and ok
+		ok = Talk.with(game,"conductor",["I'm your relief","quartermaster shut it","It got in","I have the watch"]) and story.has("wendell_relieved") and ok
 		game.director.raid("raid_410")
 	ok = await survive("raid_410") and ok
 	game.director.cues.clear()

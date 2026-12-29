@@ -1,7 +1,7 @@
 # Portable playtest
 
 Open src/project.godot to run the desktop game. Staging copies its scripts and
-scenes unchanged. Development and release share the LoneStarPlaytest save folder. Use Godot 4.6 stable on Linux with
+scenes unchanged. Development and release share the LoneStarPlaytest save folder. Use Godot 4.6.3 stable on Linux with
 the matching Linux and Windows x86-64 release templates, Python 3 with
 NumPy and Pillow, and a fresh external output folder.
 
@@ -9,7 +9,7 @@ NumPy and Pillow, and a fresh external output folder.
    `../beta/deps/addons/{terrain_3d,limboai}/bin` using their release names.
    The base project supplies the matching descriptors and Linux libraries.
 2. Provide godot-LICENSE.txt and godot-COPYRIGHT.txt from godotengine/godot
-   tag 4.6-stable and Nunito-OFL.txt from google/fonts ofl/nunito in
+   tag 4.6.3-stable and Nunito-OFL.txt from google/fonts ofl/nunito in
    `../beta/notices/`. The packer collects the other notices from the repo.
 3. Run the gameplay and world render QA first to produce the preview photos.
    Optionally pass `--photos DIR` for higher-resolution versions of capitol,

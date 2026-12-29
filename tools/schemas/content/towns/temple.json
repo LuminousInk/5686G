@@ -15,7 +15,8 @@
   "streets",
   "props",
   "freight",
-  "boarded"
+  "boarded",
+  "worksites"
  ],
  "properties": {
   "schema": {
@@ -229,6 +230,122 @@
      "type": "integer",
      "minimum": 0
     }
+   }
+  },
+  "worksites": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "KatyService": {
+     "$ref": "#/$defs/placementList"
+    },
+    "BlacklandDispatch": {
+     "$ref": "#/$defs/placementList"
+    },
+    "Wildflower": {
+     "$ref": "#/$defs/placementList"
+    },
+    "Railhead": {
+     "$ref": "#/$defs/placementList"
+    },
+    "FreightDepot": {
+     "$ref": "#/$defs/placementList"
+    },
+    "CompressSalvage": {
+     "$ref": "#/$defs/placementList"
+    },
+    "ColdIntake": {
+     "$ref": "#/$defs/placementList"
+    },
+    "TempleHardware": {
+     "$ref": "#/$defs/placementList"
+    },
+    "PictureHouse": {
+     "$ref": "#/$defs/placementList"
+    },
+    "Drugstore": {
+     "$ref": "#/$defs/placementList"
+    }
+   }
+  }
+ },
+ "$defs": {
+  "placementList": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "array",
+    "minItems": 6,
+    "maxItems": 8,
+    "prefixItems": [
+     {
+      "type": "string",
+      "enum": [
+       "bench",
+       "bike",
+       "blue",
+       "board",
+       "case",
+       "cell",
+       "chair",
+       "corvega",
+       "coupe",
+       "cup",
+       "diner",
+       "foot",
+       "grape",
+       "highwayman",
+       "lab",
+       "panel",
+       "radio",
+       "red",
+       "rig",
+       "saloon",
+       "service",
+       "shed",
+       "sign",
+       "soda",
+       "stand",
+       "stim",
+       "terminal",
+       "tyre",
+       "wire"
+      ]
+     },
+     {
+      "type": "string",
+      "minLength": 1
+     },
+     {
+      "type": "number"
+     },
+     {
+      "type": "number"
+     },
+     {
+      "type": "number",
+      "minimum": -360,
+      "maximum": 360
+     },
+     {
+      "type": "number",
+      "exclusiveMinimum": 0
+     },
+     {
+      "type": [
+       "string",
+       "number"
+      ]
+     },
+     {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number"
+      }
+     }
+    ]
    }
   }
  }

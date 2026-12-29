@@ -25,7 +25,7 @@ Tallyman: Nobody uses that name over the speakers. That's in the book.
 Tallyman: That's my handwriting.
 Tallyman: Rule One Hundred. "No man shall quit his post until properly relieved." I underlined that. I used to read it to... there was a hotel.
 Tallyman: They shut the gate. I was going to be late in. I've never been late in.
-- Ticket shut it. Ticket's been sorry every day since. [if story.has("ticket_told")] => ticket
+- The quartermaster shut it. He's been sorry every day since. [if story.has("ticket_told")] => ticket
 - The last wagon got in. You got them in. => train
 - I have the watch, Mr. Oakes. => sign
 

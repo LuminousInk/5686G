@@ -1,0 +1,46 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://archive/forecourts/seed.gd" id="1"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/box.glb" id="box"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/case.glb" id="case"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/feed.glb" id="feed"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/glasshouse.glb" id="glasshouse"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/gourd.glb" id="gourd"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/grain.glb" id="grain"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/loose.glb" id="loose"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/mug.glb" id="mug"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/orchard.glb" id="orchard"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/papers.glb" id="papers"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/spade.glb" id="spade"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/splitrail.glb" id="splitrail"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/station.glb" id="station"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/tato.glb" id="tato"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/tiller.glb" id="tiller"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/tractor.glb" id="tractor"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/tractor2.glb" id="tractor2"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/trellis.glb" id="trellis"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/wire.glb" id="wire"]
+
+[node name="BlacklandSeed" type="Marker3D"]
+script = ExtResource("1")
+models = {
+"box": ExtResource("box"),
+"case": ExtResource("case"),
+"feed": ExtResource("feed"),
+"glasshouse": ExtResource("glasshouse"),
+"gourd": ExtResource("gourd"),
+"grain": ExtResource("grain"),
+"loose": ExtResource("loose"),
+"mug": ExtResource("mug"),
+"orchard": ExtResource("orchard"),
+"papers": ExtResource("papers"),
+"spade": ExtResource("spade"),
+"splitrail": ExtResource("splitrail"),
+"station": ExtResource("station"),
+"tato": ExtResource("tato"),
+"tiller": ExtResource("tiller"),
+"tractor": ExtResource("tractor"),
+"tractor2": ExtResource("tractor2"),
+"trellis": ExtResource("trellis"),
+"wire": ExtResource("wire")
+}

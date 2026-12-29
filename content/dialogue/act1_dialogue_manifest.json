@@ -47,7 +47,7 @@
       "file": "ticket.dialogue",
       "entry_cue": "start",
       "quest_id": "act1_pilot_light",
-      "display_name": "Ticket",
+      "display_name": "Quartermaster",
       "cues": [
         "start",
         "offer",

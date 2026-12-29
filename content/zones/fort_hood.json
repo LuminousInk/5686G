@@ -52,6 +52,618 @@
       "sign": true
     },
     {
+      "id": "triage_waiting",
+      "instance_id": "fort_hood_triage_waiting",
+      "asset_tag": "prop.waco_claims_couch",
+      "archive_key": "prop/waco_claims_couch",
+      "ls_tag": "LS-60012938F2",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-60012938F2.glb",
+      "transform": {
+        "pos": [
+          82.19,
+          3.573778,
+          9.59
+        ],
+        "rot_y": 27,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2.10226,
+          1.08605,
+          1.11637
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Companions’ bench"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "triage_bottle",
+      "instance_id": "fort_hood_triage_bottle",
+      "asset_tag": "prop.north_milk",
+      "archive_key": "prop/north_milk",
+      "ls_tag": "LS-2F1C712F35",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-2F1C712F35.glb",
+      "transform": {
+        "pos": [
+          81.84,
+          3.558911,
+          5.78
+        ],
+        "rot_y": -16,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.19998,
+          0.53027,
+          0.19998
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Empty milk bottle"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "triage_effects",
+      "instance_id": "fort_hood_triage_effects",
+      "asset_tag": "prop.north_basket",
+      "archive_key": "prop/north_basket",
+      "ls_tag": "LS-5B0C9BE611",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-5B0C9BE611.glb",
+      "transform": {
+        "pos": [
+          81.22,
+          3.494519,
+          5.94
+        ],
+        "rot_y": -24,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.7112,
+          0.28882,
+          0.45738
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Evacuee’s basket"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "triage_cot_east",
+      "instance_id": "fort_hood_triage_cot_east",
+      "asset_tag": "prop.north_operator_bed",
+      "archive_key": "prop/north_operator_bed",
+      "ls_tag": "LS-EF04A377B7",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-EF04A377B7.glb",
+      "transform": {
+        "pos": [
+          83.22,
+          3.687245,
+          4.22
+        ],
+        "rot_y": 9,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.35704,
+          0.27437,
+          2.63078
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Second overflow bedroll"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "triage_cot",
+      "instance_id": "fort_hood_triage_cot",
+      "asset_tag": "prop.north_operator_bed",
+      "archive_key": "prop/north_operator_bed",
+      "ls_tag": "LS-EF04A377B7",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-EF04A377B7.glb",
+      "transform": {
+        "pos": [
+          80.99,
+          3.457054,
+          4.02
+        ],
+        "rot_y": -5,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.35704,
+          0.27437,
+          2.63078
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "First overflow bedroll"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "triage_folders",
+      "instance_id": "fort_hood_triage_folders",
+      "asset_tag": "prop.waco_archive_box",
+      "archive_key": "prop/waco_archive_box",
+      "ls_tag": "LS-83CC4E056E",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-83CC4E056E.glb",
+      "transform": {
+        "pos": [
+          74.21543,
+          4.332098,
+          1.19748
+        ],
+        "rot_y": 179,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.41618,
+          0.35954,
+          0.49489
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Unmatched casualty files"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "triage_files",
+      "instance_id": "fort_hood_triage_files",
+      "asset_tag": "prop.waco_archive_files",
+      "archive_key": "prop/waco_archive_files",
+      "ls_tag": "LS-B6DC142DD6",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-B6DC142DD6.glb",
+      "transform": {
+        "pos": [
+          74.23,
+          2.688817,
+          1.21
+        ],
+        "rot_y": 178,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.61288,
+          1.64508,
+          1.0099
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Intake records"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "triage_transfer_slip",
+      "instance_id": "fort_hood_triage_transfer_slip",
+      "asset_tag": "prop.north_papers",
+      "archive_key": "prop/north_papers",
+      "ls_tag": "LS-3D3567FE91",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-3D3567FE91.glb",
+      "transform": {
+        "pos": [
+          74.5861,
+          3.617773,
+          3.59361
+        ],
+        "rot_y": 6,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.43498,
+          0.00384,
+          0.29662
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Bridge evacuation roster"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "triage_tin",
+      "instance_id": "fort_hood_triage_tin",
+      "asset_tag": "prop.north_ration_tin",
+      "archive_key": "prop/north_ration_tin",
+      "ls_tag": "LS-AD57461765",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-AD57461765.glb",
+      "transform": {
+        "pos": [
+          75.07964,
+          3.668899,
+          3.29746
+        ],
+        "rot_y": 14,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.19939,
+          0.27417,
+          0.19939
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Boiling tin"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "triage_coil",
+      "instance_id": "fort_hood_triage_coil",
+      "asset_tag": "triage.circuitry",
+      "archive_key": "prop/north_burner",
+      "ls_tag": "LS-3A4CD37616",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-3A4CD37616.glb",
+      "transform": {
+        "pos": [
+          75.52562,
+          3.719373,
+          3.55398
+        ],
+        "rot_y": -13,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.40287,
+          0.23143,
+          0.41495
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Sterilizer coil"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "triage_bench",
+      "instance_id": "fort_hood_triage_bench",
+      "asset_tag": "prop.north_watch_desk",
+      "archive_key": "prop/north_watch_desk",
+      "ls_tag": "LS-062CA9C65E",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-062CA9C65E.glb",
+      "transform": {
+        "pos": [
+          75.05,
+          2.81011,
+          3.49
+        ],
+        "rot_y": -86,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.98922,
+          0.85613,
+          1.95297
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Instrument bench"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "triage_chair",
+      "instance_id": "fort_hood_triage_chair",
+      "asset_tag": "prop.north_watch_stool",
+      "archive_key": "prop/north_watch_stool",
+      "ls_tag": "LS-73CDA51821",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-73CDA51821.glb",
+      "transform": {
+        "pos": [
+          73.51,
+          2.669047,
+          9.95
+        ],
+        "rot_y": 65,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.66682,
+          0.9333,
+          0.52648
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Attendant’s chair"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "triage_cleaner",
+      "instance_id": "fort_hood_triage_cleaner",
+      "asset_tag": "prop.north_powder",
+      "archive_key": "prop/north_powder",
+      "ls_tag": "LS-425B2082AE",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-425B2082AE.glb",
+      "transform": {
+        "pos": [
+          74.71425,
+          3.617057,
+          6.63432
+        ],
+        "rot_y": -22,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.40541,
+          0.54317,
+          0.1031
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Scouring powder"
+      },
+      "collision": "none"
+    },
+    {
+      "id": "triage_basin",
+      "instance_id": "fort_hood_triage_basin",
+      "asset_tag": "prop.mireles_basin",
+      "archive_key": "prop/mireles_basin",
+      "ls_tag": "LS-22FDB335D1",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-22FDB335D1.glb",
+      "transform": {
+        "pos": [
+          74.19373,
+          3.567669,
+          6.84513
+        ],
+        "rot_y": -10,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.29539,
+          0.1464,
+          0.29539
+        ],
+        "color": "#6b7865",
+        "bottom_at_local_y0": true,
+        "label": "Rinse bowl"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "triage_cart",
+      "instance_id": "fort_hood_triage_cart",
+      "asset_tag": "prop.mireles_supply_trolley",
+      "archive_key": "prop/mireles_supply_trolley",
+      "ls_tag": "LS-93378D5817",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-93378D5817.glb",
+      "transform": {
+        "pos": [
+          74.51,
+          2.760754,
+          6.71
+        ],
+        "rot_y": -10,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.01918,
+          0.83978,
+          0.7446
+        ],
+        "color": "#6b7865",
+        "bottom_at_local_y0": true,
+        "label": "Wheeled wash stand"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "triage_lamp",
+      "instance_id": "fort_hood_triage_lamp",
+      "asset_tag": "prop.waco_clerk_lamp",
+      "archive_key": "prop/waco_clerk_lamp",
+      "ls_tag": "LS-9E58874B35",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-9E58874B35.glb",
+      "transform": {
+        "pos": [
+          72.40308,
+          3.409591,
+          7.11552
+        ],
+        "rot_y": -123,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.4385,
+          0.30768,
+          0.27267
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Bedside examination light"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "triage_drawer",
+      "instance_id": "fort_hood_triage_drawer",
+      "asset_tag": "prop.waco_clerk_return",
+      "archive_key": "prop/waco_clerk_return",
+      "ls_tag": "LS-C46CC1B681",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-C46CC1B681.glb",
+      "transform": {
+        "pos": [
+          72.51,
+          2.554484,
+          7.17
+        ],
+        "rot_y": -117,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.62088,
+          0.86655,
+          0.89991
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Dressing cabinet"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "triage_transfer",
+      "instance_id": "fort_hood_triage_transfer",
+      "asset_tag": "prop.mireles_hospital_bed",
+      "archive_key": "prop/mireles_hospital_bed",
+      "ls_tag": "LS-357C0314D9",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-357C0314D9.glb",
+      "transform": {
+        "pos": [
+          74.09,
+          2.718347,
+          8.19
+        ],
+        "rot_y": -77,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.15573,
+          1.44149,
+          2.39932
+        ],
+        "color": "#6b7865",
+        "bottom_at_local_y0": true,
+        "label": "Connally receiving bed"
+      },
+      "collision": "static_box"
+    },
+    {
       "id": "blast_bunker_01",
       "instance_id": "fort_hood_blast_bunker_01",
       "asset_tag": "landmark.blast_bunker",
@@ -194,9 +806,9 @@
       "instance_id": "fort_hood_t51_pool_05",
       "asset_tag": "prop.t51_pool",
       "archive_key": "prop/t51_pool",
-      "ls_tag": "LS-FA3265F9F9",
+      "ls_tag": "LS-7771C79345",
       "tier": "B",
-      "mesh_path": "res://assets/archive/LS-FA3265F9F9.glb",
+      "mesh_path": "res://assets/archive/LS-7771C79345.glb",
       "transform": {
         "pos": [
           66,
@@ -213,9 +825,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          2,
-          2.4,
-          2
+          0.56146,
+          1.67934,
+          0.97804
         ],
         "color": "#666855",
         "bottom_at_local_y0": true,
@@ -327,6 +939,380 @@
       },
       "collision": "static_box",
       "sign": true
+    },
+    {
+      "id": "relay_bench",
+      "instance_id": "fort_hood_relay_bench",
+      "asset_tag": "prop.waco_metal_office_desk",
+      "archive_key": "prop/waco_metal_office_desk",
+      "ls_tag": "LS-C7DF539CF2",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-C7DF539CF2.glb",
+      "transform": {
+        "pos": [
+          26,
+          0,
+          -1.75
+        ],
+        "rot_y": 180,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          2.0,
+          0.7875,
+          0.94721
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Bench"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "relay_receiver",
+      "instance_id": "fort_hood_relay_receiver",
+      "asset_tag": "prop.waco_vintage_radio_transceiver",
+      "archive_key": "prop/waco_vintage_radio_transceiver",
+      "ls_tag": "LS-3314B191CF",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-3314B191CF.glb",
+      "transform": {
+        "pos": [
+          26.55,
+          0.78861,
+          -1.68
+        ],
+        "rot_y": 176,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.57395,
+          0.43439,
+          0.41308
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Receiver"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "relay_voltmeter",
+      "instance_id": "fort_hood_relay_voltmeter",
+      "asset_tag": "prop.waco_retro_multimeter",
+      "archive_key": "prop/waco_retro_multimeter",
+      "ls_tag": "LS-4ABD27AAB2",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-4ABD27AAB2.glb",
+      "transform": {
+        "pos": [
+          25.94,
+          0.78663,
+          -1.85
+        ],
+        "rot_y": 174,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.21597,
+          0.27864,
+          0.20264
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Voltmeter"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "relay_spare",
+      "instance_id": "fort_hood_relay_spare",
+      "asset_tag": "salvage.circuitry",
+      "archive_key": "prop/waco_circuit_board_salvage_circuitry",
+      "ls_tag": "LS-CBDF58DC61",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-CBDF58DC61.glb",
+      "transform": {
+        "pos": [
+          25.45,
+          0.78574,
+          -1.9
+        ],
+        "rot_y": 190,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.40351,
+          0.0783,
+          0.39738
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Spare"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "relay_generator",
+      "instance_id": "fort_hood_relay_generator",
+      "asset_tag": "prop.waco_portable_generator",
+      "archive_key": "prop/waco_portable_generator",
+      "ls_tag": "LS-253B3DF48E",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-253B3DF48E.glb",
+      "transform": {
+        "pos": [
+          23.8,
+          -0.009,
+          -1.85
+        ],
+        "rot_y": 159,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.81834,
+          0.57692,
+          0.564
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Generator"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "relay_can",
+      "instance_id": "fort_hood_relay_can",
+      "asset_tag": "prop.north_gas_can",
+      "archive_key": "prop/north_gas_can",
+      "ls_tag": "LS-24BD0985C8",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-24BD0985C8.glb",
+      "transform": {
+        "pos": [
+          22.66,
+          -0.009,
+          -1.95
+        ],
+        "rot_y": 94,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.25761,
+          0.86249,
+          0.5717
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Gas Can"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "relay_apc",
+      "instance_id": "fort_hood_relay_apc",
+      "asset_tag": "prop.north_apc",
+      "archive_key": "prop/north_apc",
+      "ls_tag": "LS-CE961420AF",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-CE961420AF.glb",
+      "transform": {
+        "pos": [
+          32.2,
+          -0.012,
+          -3.4
+        ],
+        "rot_y": 113,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          3.22923,
+          3.67121,
+          7.96364
+        ],
+        "color": "#625d48",
+        "bottom_at_local_y0": true,
+        "label": "Armoured transport"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "relay_barrier",
+      "instance_id": "fort_hood_relay_barrier",
+      "asset_tag": "prop.north_barrier",
+      "archive_key": "prop/north_barrier",
+      "ls_tag": "LS-C6550D30F0",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-C6550D30F0.glb",
+      "transform": {
+        "pos": [
+          21.1,
+          -0.006,
+          -3.15
+        ],
+        "rot_y": 23,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.08518,
+          1.35788,
+          0.26943
+        ],
+        "color": "#625d48",
+        "bottom_at_local_y0": true,
+        "label": "Service barrier"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "triage_split",
+      "instance_id": "fort_hood_triage_split",
+      "asset_tag": "prop.north_barrier",
+      "archive_key": "prop/north_barrier",
+      "ls_tag": "LS-C6550D30F0",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-C6550D30F0.glb",
+      "transform": {
+        "pos": [
+          67,
+          0.003,
+          44.75
+        ],
+        "rot_y": -34,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.08518,
+          1.35788,
+          0.26943
+        ],
+        "color": "#625d48",
+        "bottom_at_local_y0": true,
+        "label": "East ramp diversion"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "triage_lane",
+      "instance_id": "fort_hood_triage_lane",
+      "asset_tag": "prop.north_cone",
+      "archive_key": "prop/north_cone",
+      "ls_tag": "LS-FA98E22007",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-FA98E22007.glb",
+      "transform": {
+        "pos": [
+          69.3,
+          0.00335,
+          42.65
+        ],
+        "rot_y": -40,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.38854,
+          0.57666,
+          0.38854
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Evacuation lane"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "triage_apron",
+      "instance_id": "fort_hood_triage_apron",
+      "asset_tag": "prop.north_cone",
+      "archive_key": "prop/north_cone",
+      "ls_tag": "LS-FA98E22007",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-FA98E22007.glb",
+      "transform": {
+        "pos": [
+          74.85,
+          0.00195,
+          36.65
+        ],
+        "rot_y": -43,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.38854,
+          0.57666,
+          0.38854
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Clear ramp approach"
+      },
+      "collision": "static_box"
     }
   ]
 }

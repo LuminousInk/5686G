@@ -29,7 +29,7 @@
       "stages": [
         {
           "id": "available",
-          "objective": "Speak to Ticket at the Roundhouse."
+          "objective": "Speak to Quartermaster at the Roundhouse."
         },
         {
           "id": "inspect",
@@ -37,7 +37,7 @@
         },
         {
           "id": "report",
-          "objective": "Return to Ticket with the maintenance tag."
+          "objective": "Return to Quartermaster with the maintenance tag."
         },
         {
           "id": "clinic_priority",
@@ -72,7 +72,7 @@
           },
           "terminal": false,
           "choice_id": null,
-          "summary": "Accepted Ticket's job: read No. 6's maintenance tag."
+          "summary": "Accepted Quartermaster's job: read No. 6's maintenance tag."
         },
         {
           "id": "pilot_tag_found",
@@ -93,7 +93,7 @@
           },
           "terminal": false,
           "choice_id": null,
-          "summary": "Read No. 6's status marker. Return to Ticket with the report."
+          "summary": "Read No. 6's status marker. Return to Quartermaster with the report."
         },
         {
           "id": "pilot_clinic",
@@ -188,7 +188,7 @@
       "stages": [
         {
           "id": "locked",
-          "objective": "Settle Ticket's maintenance dispute."
+          "objective": "Settle Quartermaster's maintenance dispute."
         },
         {
           "id": "available",

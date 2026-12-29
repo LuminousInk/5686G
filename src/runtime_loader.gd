@@ -50,6 +50,25 @@ func _ready() -> void:
 	var game := preload("res://gameplay/session.gd").new()
 	game.name = "Game"
 	add_child(game)
+	game.add_child(preload("res://gameplay/cogito/reload_feedback.gd").new(game))
+	if get_meta("campaign_opening",false) and preload("res://private_preview/source_quartermaster.gd").enabled():
+		add_child(preload("res://private_preview/source_quartermaster.gd").new())
+	if preload("res://private_preview/source_randy.gd").enabled():
+		add_child(preload("res://private_preview/source_randy.gd").new())
+	if preload("res://private_preview/source_crane.gd").enabled():
+		add_child(preload("res://private_preview/source_crane.gd").new())
+	if preload("res://private_preview/source_storage_container.gd").enabled():
+		add_child(preload("res://private_preview/source_storage_container.gd").new())
+	if preload("res://private_preview/source_open_shelter.gd").enabled():
+		add_child(preload("res://private_preview/source_open_shelter.gd").new())
+	if preload("res://private_preview/source_shelter_workbench.gd").enabled():
+		add_child(preload("res://private_preview/source_shelter_workbench.gd").new())
+	if preload("res://private_preview/source_pickr.gd").enabled():
+		add_child(preload("res://private_preview/source_pickr.gd").new())
+	if preload("res://private_preview/source_temple_street.gd").enabled():
+		add_child(preload("res://private_preview/source_temple_street.gd").new())
+	if preload("res://private_preview/source_temple_shelter.gd").enabled():
+		add_child(preload("res://private_preview/source_temple_shelter.gd").new())
 	if DisplayServer.get_name() != "headless" or Front.wanted():
 		player.add_child(Controls.new())
 		if Front.wanted():

@@ -39,7 +39,7 @@ func setup(session, hosted := false) -> void:
 	layer.layer = 30
 	game.add_child(layer)
 	layer.add_child(self)
-	touch = OS.has_feature("mobile") or OS.get_environment("LONESTAR_TOUCH")!=""
+	touch = OS.has_feature("mobile") or OS.get_environment("LONESTAR_TOUCH")!="" or (OS.has_feature("web") and OS.has_feature("owner_preview") and OS.has_feature("owner_web"))
 	if touch:
 		get_tree().quit_on_go_back = false
 		thumbs = Thumbs.new()
@@ -48,9 +48,8 @@ func setup(session, hosted := false) -> void:
 	home = game.player.transform
 	get_tree().auto_accept_quit = false
 	# The practice target would stand in the open like a broken enemy.
-	game.targets.erase(game.dummy)
-	game.dummy.collision_layer = 0
-	game.dummy.hide()
+	if is_instance_valid(game.dummy):
+		game.targets.erase(game.dummy);game.dummy.collision_layer=0;game.dummy.hide()
 	var saved := ConfigFile.new()
 	if saved.load(SETTINGS)==OK:
 		level = clampi(int(saved.get_value("video","level",2)),0,2)

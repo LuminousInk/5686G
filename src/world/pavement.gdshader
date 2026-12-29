@@ -9,6 +9,12 @@ uniform sampler2D flint : source_color, repeat_enable, filter_linear_mipmap_anis
 uniform sampler2D earth : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D chippings : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform sampler2D normal_tex : hint_normal, repeat_enable, filter_linear_mipmap;
+// 0 keeps the project finish, 1 countryside, 2 Temple, 3 divided highway.
+// The private images are UV transfers from the original Drive meshes.
+uniform int road_style = 0;
+uniform sampler2D road_deck : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform float road_south_z = -30000.;
+uniform float road_access_x = -30000.;
 varying vec2 ground;
 
 void vertex() {
@@ -19,6 +25,40 @@ float variation(vec2 id) {
 	vec3 p = fract(id.xyx * vec3(.1031, .1030, .0973));
 	p += dot(p, p.yzx + 33.33);
 	return fract((p.x + p.y) * p.z);
+}
+
+// Chainage stays continuous even where the streamer splits a bend.
+// Keep the footprint derivatives in metres across atlas and chunk seams.
+vec3 module_colour(vec2 lane, vec2 dx, vec2 dy, float section) {
+	float tile = floor(variation(vec2(section,2.31))*(road_style==2 ? 3. : 4.));
+	vec2 cell = vec2(mod(tile,2.),floor(tile*.5));
+	vec2 at = vec2(lane.x-section,lane.y);
+	if (variation(vec2(section,13.))>.5) at = 1.-at;
+	return textureGrad(road_deck,(cell+clamp(at,.003,.997))*.5,dx*.5,dy*.5).rgb;
+}
+
+vec3 source_surface(vec2 lane, vec2 dx, vec2 dy) {
+	if (road_style==3) {
+		return textureGrad(road_deck,vec2(lane.x,clamp(lane.y,.002,.998)),dx,dy).rgb;
+	}
+	float section = floor(lane.x);
+	vec3 result = module_colour(lane,dx,dy,section);
+	float gap = fract(lane.x)-.5;
+	if (abs(gap)>.474) {
+		vec3 next = module_colour(lane,dx,dy,section+sign(gap));
+		result = mix(result,next,.5*smoothstep(.474,.5,abs(gap)));
+	}
+	if (road_style==2) {
+		// Avenue B owns both intersection squares. The side streets terminate
+		// at its edges. The last atlas quadrant is Road4Way01Free.
+		vec2 corner = ground-vec2(ground.x<167. ? 150. : 184.,80.);
+		float radius = max(abs(corner.x),abs(corner.y));
+		if (radius<4.7) {
+			vec3 junction = textureGrad(road_deck,.75+corner/18.8,dx*.74,dy*.74).rgb;
+			result = mix(result,junction,1.-smoothstep(4.12,4.7,radius));
+		}
+	}
+	return result;
 }
 
 void fragment() {
@@ -71,6 +111,27 @@ void fragment() {
 	shoulder *= .58+.43*grit.b+.37*silt.g;
 	float flecks = smoothstep(.7,.97,grit.b)*detail;
 	shoulder = mix(shoulder,mineral*.83,.45*flecks);
+	// Use the source deck all the way out to the existing gravel lip. Keep
+	// the local wear and dust response, and leave the original physics intact.
+	vec2 deck_uv = vec2(UV.y/(road_style==3 ? 29.24 : 16.65),.5+UV.x/(2.*road_radius));
+	vec2 dx = dFdx(deck_uv);
+	vec2 dy = dFdy(deck_uv);
+	if (road_style!=0 && margin>=0. && ground.y>=road_south_z && ground.x>=road_access_x) {
+		float fade = smoothstep(road_south_z,road_south_z+4.,ground.y)
+			* smoothstep(road_access_x,road_access_x+2.,ground.x);
+		vec3 deck = source_surface(deck_uv,dx,dy);
+		float tone = (road_style==3 ? .62 : .80)*(.68+.3*grit.g+.32*broad.g+.14*silt.b);
+		deck *= tone*(1.-.27*polished)*(1.-.39*crack);
+		// Respect the alignment of the worn lane paint in the source.
+		float strength = road_style==3 ? .44 : .27;
+		if (road_style==2 && abs(ground.y-80.)<4.7 &&
+			min(abs(ground.x-150.),abs(ground.x-184.))<4.7) strength = 0.;
+		deck = mix(deck,pow(COLOR.rgb,vec3(2.2)),paint*strength);
+		surface = mix(surface,deck,fade);
+		if (road_style==2) dust *= .36;
+		seal *= 1.-fade;
+		repair *= 1.-fade;
+	}
 	ALBEDO = mix(surface,shoulder,dust);
 	ROUGHNESS = mix(clamp(.73+.21*grit.r-.18*polished-.24*seal-.09*repair,.34,.97),.93,dust);
 	SPECULAR = .28+.16*seal;

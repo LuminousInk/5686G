@@ -9,6 +9,7 @@ var game
 var mail
 var track := 0
 var target: Node3D
+var guided_point := Vector3.INF
 var caption := ""
 var last_hp := 100
 var hurt := 0.0
@@ -36,6 +37,7 @@ func _process(delta):
 
 func update_target():
 	target = null
+	guided_point = Vector3.INF
 	var player = game.player
 	if game.yard.defense.active:
 		var nearest := INF
@@ -50,6 +52,13 @@ func update_target():
 		return
 	if track==3 or game.car.driving:
 		return
+	if track==0 and game.director.acting:
+		var goals: Array = game.story.goals()
+		var task: Dictionary = game.story.active_guidance()
+		if not goals.is_empty():
+			guided_point=goals[0]
+			caption=String({"wake":"Defend the gate","meet":"Meet your crew","inspect":"Inspect No. 6","report":"Report to your crew","build":"Improve a plot","first_bell":"Ring the bell","waybill":"Find the Dealer"}.get(task.get("stage",""),"Current objective"))
+			return
 	if track==0 and mail:
 		target=mail.nearest(300,true)
 		if target:
@@ -66,14 +75,14 @@ func update_target():
 		caption="Inspect No. 6"
 	elif game.ticket.quest.stage in ["available","report"]:
 		target=game.get_parent().get_node("Ticket")
-		caption="Talk to Ticket"
+		caption="Meet your crew"
 	else:
 		target=game.armory.bench
 		caption="Weapon bench"
 
 
 func _draw():
-	if not game or game.modal or game.corridor.atlas.visible or game.overview.visible or game.pad.tab>=0:
+	if not game or game.news.reading() or game.modal or game.corridor.atlas.visible or game.overview.visible or game.pad.tab>=0:
 		return
 	if game.hp<=0:
 		draw_rect(Rect2(Vector2.ZERO,size),Color("100805aa"))
@@ -86,12 +95,25 @@ func _draw():
 		var pos:=Vector2(size.x*.5,size.y*.60)
 		draw_rect(Rect2(pos-Vector2(113,19),Vector2(226,38)),BASE)
 		draw_string(TYPE,pos+Vector2(-110,6),"E    Read Night Mail",HORIZONTAL_ALIGNMENT_CENTER,220,18,GOLD)
-	if not is_instance_valid(target) or game.armory.aiming:
+	if (not guided_point.is_finite() and not is_instance_valid(target)) or game.armory.aiming:
 		return
-	var direction: Vector3 = game.player.global_basis.inverse()*(target.global_position-game.player.global_position)
+	var point: Vector3 = guided_point if guided_point.is_finite() else target.global_position
+	var direction: Vector3 = game.player.global_basis.inverse()*(point-game.player.global_position)
 	var angle := atan2(direction.x,-direction.z)
 	var ink := ALERT if game.yard.defense.active else GOLD
 	var center := Vector2(size.x-277,38)
+	if Front.touch:
+		# The mobile controls own the upper right. Move the compass away
+		# from those real buttons; if the portrait rail is occupied, yield.
+		center = Vector2(42,76 if size.x<size.y else 38)
+		var card := Rect2(center-Vector2(22,20),Vector2(279,40))
+		if card.end.x>size.x:
+			return
+		if game.front and game.front.thumbs:
+			for item in game.front.thumbs.pads:
+				var r: float = item.r*1.18
+				if card.intersects(Rect2(item.at-Vector2.ONE*r,Vector2.ONE*r*2)):
+					return
 	draw_rect(Rect2(center-Vector2(22,20),Vector2(279,40)),BASE)
 	draw_circle(center,15,ink,false,1,true)
 	var points := PackedVector2Array()

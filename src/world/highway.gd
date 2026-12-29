@@ -129,6 +129,7 @@ func road_finish() -> ShaderMaterial:
 		pavement.set_shader_parameter("flint",preload("res://rendering/materials/concrete_color.png"))
 		pavement.set_shader_parameter("chippings",preload("res://rendering/materials/concrete_normal.png"))
 		pavement.set_shader_parameter("earth",preload("res://rendering/materials/soil_color.png"))
+		preload("res://world/south/roads.gd").bind_deck(pavement,name,half)
 	return pavement
 
 

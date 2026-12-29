@@ -10,7 +10,7 @@ else
 
 ~ hand
 if story.at("act1_timetable","last_call")
-	Yard hand: Ticket gave me a rifle and a talk. The rifle was shorter.
+	Yard hand: Our quartermaster gave me a rifle and a talk. The rifle was shorter.
 else
 	Yard hand: I load wagons. This is the same thing, only the freight's got a hammer.
 => END

@@ -1,4 +1,4 @@
-class_name YardSet
+# Historical duplicate only; res://gameplay/yard_set.gd owns the global YardSet class.
 extends Node3D
 
 # Authored dressing laid over the baked yard. Every collider and baked map underneath stays as it was,

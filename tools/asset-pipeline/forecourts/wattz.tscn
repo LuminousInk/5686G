@@ -1,0 +1,87 @@
+[gd_scene load_steps=42 format=3]
+
+[ext_resource type="Script" path="res://archive/forecourts/wattz.gd" id="1"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/arm.glb" id="arm"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/bar.glb" id="bar"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/bench.glb" id="bench"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/bike.glb" id="bike"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/bin.glb" id="bin"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/booth.glb" id="booth"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/box.glb" id="box"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/case.glb" id="case"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/chain.glb" id="chain"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/coach.glb" id="coach"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/coffee.glb" id="coffee"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/cone.glb" id="cone"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/debris.glb" id="debris"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/empty.glb" id="empty"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/fan.glb" id="fan"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/file.glb" id="file"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/fork.glb" id="fork"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/fuel.glb" id="fuel"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/jersey.glb" id="jersey"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/lamp.glb" id="lamp"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/locker.glb" id="locker"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/loose.glb" id="loose"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/moto.glb" id="moto"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/no_parking.glb" id="no_parking"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/papers.glb" id="papers"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/parts.glb" id="parts"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/phone.glb" id="phone"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/radio.glb" id="radio"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/screen.glb" id="screen"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/seat.glb" id="seat"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/shelter.glb" id="shelter"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/shipping.glb" id="shipping"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/soda.glb" id="soda"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/station.glb" id="station"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/stop.glb" id="stop"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/table.glb" id="table"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/terminal.glb" id="terminal"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/type.glb" id="type"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/seed.tscn" id="location_seed"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/relay.tscn" id="location_relay"]
+
+[node name="TaylorReceiving" type="Marker3D"]
+script = ExtResource("1")
+models = {
+"arm": ExtResource("arm"),
+"bar": ExtResource("bar"),
+"bench": ExtResource("bench"),
+"bike": ExtResource("bike"),
+"bin": ExtResource("bin"),
+"booth": ExtResource("booth"),
+"box": ExtResource("box"),
+"case": ExtResource("case"),
+"chain": ExtResource("chain"),
+"coach": ExtResource("coach"),
+"coffee": ExtResource("coffee"),
+"cone": ExtResource("cone"),
+"debris": ExtResource("debris"),
+"empty": ExtResource("empty"),
+"fan": ExtResource("fan"),
+"file": ExtResource("file"),
+"fork": ExtResource("fork"),
+"fuel": ExtResource("fuel"),
+"jersey": ExtResource("jersey"),
+"lamp": ExtResource("lamp"),
+"locker": ExtResource("locker"),
+"loose": ExtResource("loose"),
+"moto": ExtResource("moto"),
+"no_parking": ExtResource("no_parking"),
+"papers": ExtResource("papers"),
+"parts": ExtResource("parts"),
+"phone": ExtResource("phone"),
+"radio": ExtResource("radio"),
+"screen": ExtResource("screen"),
+"seat": ExtResource("seat"),
+"shelter": ExtResource("shelter"),
+"shipping": ExtResource("shipping"),
+"soda": ExtResource("soda"),
+"station": ExtResource("station"),
+"stop": ExtResource("stop"),
+"table": ExtResource("table"),
+"terminal": ExtResource("terminal"),
+"type": ExtResource("type")
+}
+neighbors = Array[PackedScene]([ExtResource("location_seed"), ExtResource("location_relay")])

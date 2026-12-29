@@ -5,7 +5,7 @@ Read the matching row of RESOURCE_INDEX.md and the nearest test before editing. 
 ## Start here
 
 - Use the integrated checkout. Check `git status -sb` first. For an older contribution run `python tools/source_ref.py <branch-or-PR>`. See docs/agents/INTEGRATION.md for provenance and remaining work.
-- Run from the repo root. Use Godot 4.6 stable, Forward+, Jolt, AgX, one metre per unit. Import with `godot --headless --path src --import`. Play with `godot --path src`.
+- Run from the repo root. Use Godot 4.6.3 stable, Forward+, Jolt, AgX, one metre per unit. Import with `godot --headless --path src --import`. Play with `godot --path src`.
 - src/project.godot owns startup. src/beta owns the desk, travel and Night Mail. src/main.tscn is the scripted world root. tools/beta/stage.py packages the same runtime. Never patch gameplay in staging.
 - Change gameplay through verbs called by both input handlers and tests. Keep authored GDScript below 300 lines. Keep src/core deterministic, independent of nodes, physics and input. Change it only for requested state work with tests. Preserve save IDs, receipts and migration behavior.
 - Keep metal_scrap, wood_scrap, food, water, circuitry and rubber plus caps and ammunition. Keep flat perks. Preserve archive slots, collision fallbacks and dynamic settlement swaps.

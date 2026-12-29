@@ -8,6 +8,7 @@ var tiles := {}
 var relief
 var elevation: ImageTexture
 const Badlands = preload("res://world/cities/badlands.gd")
+const Roads = preload("res://world/south/roads.gd")
 const Survey = preload("res://world/cities/survey.gd")
 
 
@@ -43,6 +44,8 @@ func setup(profile) -> void:
 		return (dot(bytes,vec2(255.,65280.)) - %f) * %f;
 	}
 	""" % [profile.depot.x,profile.depot.z,profile.DATUM,profile.RELIEF/profile.SCALE]
+	if Roads.city():
+		extension += "uniform sampler2D road_city : source_color, repeat_enable, filter_linear_mipmap_anisotropic;\n"
 	code = code.replace("void vertex() {",extension+Badlands.FUNCTIONS+"void vertex() {")
 	for axis in ["h","u","v"]:
 		var offset: String = {"h":"", "u":"+vec2(_vertex_spacing,0.)","v":"+vec2(0.,_vertex_spacing)"}[axis]
@@ -55,7 +58,7 @@ func setup(profile) -> void:
 	for i in 2:
 		var center: Vector3 = relief.crossings[i]-relief.depot
 		strata = strata.replace("__SOUTH__" if i==0 else "__NORTH__","vec2(%f,%f)"%[center.x,center.z])
-	strata += Survey.streets(profile.urban)
+	strata += Survey.streets(profile.urban,Roads.city()!=null)
 	strata += preload("res://world/pullout.gd").paint(profile)
 	shader.code = code.replace("// Repack final normal",strata+"// Repack final normal")
 	material.shader_override = shader
@@ -84,6 +87,8 @@ func setup(profile) -> void:
 func _ready() -> void:
 	material.set_shader_param("survey",elevation)
 	material.set_shader_param("city_grid",Survey.raster(relief.urban))
+	if Roads.city():
+		material.set_shader_param("road_city",Roads.city())
 	material.set_shader_param("region_blend",.89)
 
 
@@ -97,8 +102,10 @@ func generate(tile: Vector2i) -> void:
 			var u := tile.x*PIXELS+x
 			var ax: float = u*STEP+relief.depot.x
 			var h: float = relief.ground(ax,az)
-			if abs(u*STEP)<116 and abs(z*STEP)<116:
-				h = -.27
+			var radius := maxf(absf(u*STEP),absf(z*STEP))
+			if radius<116:
+				# Keep the pit/yard underlay and feather to just below the old apron edge.
+				h = lerpf(-.27,-.035,smoothstep(72.,88.,radius))*(1.-smoothstep(88.,116.,radius))
 			image.set_pixel(x,y,Color(h,0,0))
 	region.height_map = image
 	region.height_range = Vector2(-140,350)

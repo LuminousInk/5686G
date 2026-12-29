@@ -45,7 +45,7 @@ func build(root: Node3D, world, kind: String, caption: String, seed_id: int) -> 
 				pump(root,side,lane)
 	if kind in ["market","rest"]:
 		for side in [-1,1]:
-			counter(root,side,kind=="market")
+			counter(root,side,kind=="market",caption=="WACO IRON EXCHANGE")
 
 
 func begin(root: Node3D, kind: String, caption: String, at: Vector3, id: String) -> bool:
@@ -187,6 +187,9 @@ func market(caption: String) -> void:
 	for x in [-2.6,2.6]:
 		for y in [.89,1.72,2.56]:
 			part(Vector3(x,y,-2.29),Vector3(4,.12,.87),OIL)
+			# The Waco sector owns the individual shelf lots and till.
+			if caption=="WACO IRON EXCHANGE":
+				continue
 			for i in 6:
 				part(Vector3(x-1.6+i*.61,y+.24,-2.32),Vector3(.41,.36,.5),[IVORY,RED,STRAW][i%3])
 		kit.boxes.append([Vector3(x,1.54,-2.26),Vector3(4,2.82,.88)])
@@ -213,14 +216,14 @@ func rest(caption: String) -> void:
 	kit.boxes.append([Vector3(0,1.6,-2.1),Vector3(8.51,2.21,.13)])
 
 
-func counter(root: Node3D, side: int, trade: bool) -> void:
+func counter(root: Node3D, side: int, trade: bool, stocked: bool) -> void:
 	var at := Vector3(side*2.35,.12,1.2 if trade else 0.)
 	if not begin(root,"counter","Trading counter" if trade else "Picnic table",at,key+"_table_"+str(side)):
 		return
 	part(Vector3(0,.7,0),Vector3(1.78,.12,.82),IVORY,true)
 	for x in [-.72,.72]:
 		part(Vector3(x,.34,0),Vector3(.12,.68,.7),OIL,true)
-	if trade:
+	if trade and not stocked:
 		for i in 5:
 			part(Vector3((i-2)*.29,.89,0),Vector3(.18,.26,.18),STRAW if i%2 else RED,false,"drum")
 	kit.publish(pivot,"counter",SLOTS.counter[2])

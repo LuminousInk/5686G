@@ -2,13 +2,13 @@
  "schema": "rh_pages_v1",
  "opening": [
   {
-   "text": "The refugee and salvage convoy on the I-35 run toward Temple had three trucks, fifteen people and one map.\n\nThe map said the Brazos Boneyard was safe. It was a hundred and seventy-seven years old, and nobody had thought to ask it again."
+   "text": "Three trucks. Fifteen people. You led them toward Temple."
   },
   {
-   "text": "They hit you three miles short, at five in the afternoon.\n\nTrucks hung with chain came down off the overpass and put the first rig through the rail without slowing down. Then you saw who was driving. Green, and the size of doors, and wearing the plate off other people's cars.\n\nThe Ironhide Horde."
+   "text": "Three miles short, the Ironhide Horde came out of the dust. You drove into the haboob."
   },
   {
-   "text": "Then the haboob came in, brown and solid, and you drove into it, because it was the only thing out there that wasn't them.\n\nFour of you made the welded Brazos Boneyard gate. Eleven people did not. You could hear them for a while.\n\nThen somebody inside the yard shut the gate."
+   "text": "Four reached the Brazos Boneyard. Eleven didn't.\n\nThe dead are at the gate. Your people are inside."
   },
   {
    "head": "Act One",
@@ -19,23 +19,23 @@
   "siren": [
    {
     "who": "Deacon",
-    "say": "Gate! Three of the dead ones, right behind the convoy!"
+    "say": "Three ghouls at the gate! The convoy survivors are still inside!"
    },
    {
-    "who": "Ticket",
-    "say": "You, by the turntable! You've got a rifle, so it's your job!"
+    "who": "Quartermaster",
+    "say": "Leader! Keep the dead away from our people!"
    }
   ],
   "raid_prologue_after": [
    {
     "who": "Deacon",
-    "say": "Clear! That's all of them. See Ticket, the trader in the shed. Randy's our foreman, but he's still down."
+    "say": "Gate clear, boss. Four made it here; let's keep it four. The quartermaster's in the shed."
    }
   ],
   "raid_640": [
    {
-    "who": "Ticket",
-    "say": "6:40. Right on the gate change. Look at that."
+    "who": "Quartermaster",
+    "say": "6:40. The tag was right. Someone gave them our watch list."
    },
    {
     "who": "Deacon",
@@ -45,7 +45,7 @@
   "raid_640_after": [
    {
     "who": "Deacon",
-    "say": "One of them's got paper on him. Waybill, with a hole in it. The Dealer reads that sort of thing."
+    "say": "A punched waybill. Same star as the tag. Take it to the Dealer."
    }
   ],
   "raid_915": [
@@ -61,7 +61,7 @@
   "raid_915_after": [
    {
     "who": "The Tallyman",
-    "say": "Well. I'll put those down as losses. Good night, Ticket."
+    "say": "Well. I'll put those down as losses. Good night, old friend."
    },
    {
     "who": "Hephaestus",
@@ -69,7 +69,7 @@
    },
    {
     "who": "Deacon",
-    "say": "...What tanker? And how does it know Ticket's name?"
+    "say": "...What tanker? And how does it know our quartermaster?"
    }
   ],
   "raid_410": [
@@ -88,7 +88,7 @@
     ]
    },
    {
-    "who": "Ticket",
+    "who": "Quartermaster",
     "say": "Here come the rest of them! Nobody's holding their leash now!",
     "if": [
      "plan_talking"
@@ -120,7 +120,7 @@
   ],
   "parley": [
    {
-    "who": "Ticket",
+    "who": "Quartermaster",
     "say": "Hold fire! Hold FIRE! Nobody shoots!"
    },
    {
@@ -132,6 +132,12 @@
    {
     "who": "Deacon",
     "say": "Clear. That one had no idea what time it was."
+   }
+  ],
+  "at_first_bell": [
+   {
+    "who": "Quartermaster",
+    "say": "First thing we've built since the convoy, boss. Feels good not to be running for once."
    }
   ],
   "at_road": [
@@ -407,7 +413,7 @@
    "unless": [
     "knows_wendell"
    ],
-   "text": "Nobody has spoken on the loudspeakers since.\n\nTicket still looks up, every evening, at six."
+   "text": "Nobody has spoken on the loudspeakers since.\n\nThe quartermaster still looks up, every evening, at six."
   },
   {
    "if": [
@@ -423,14 +429,14 @@
    "unless": [
     "knows_wendell"
    ],
-   "text": "Ticket sat with the body until it got light, and would not say why.\n\nYou never did find out his name."
+   "text": "The quartermaster sat with the body until it got light, and would not say why.\n\nYou never did find out his name."
   },
   {
    "if": [
     "ending_held",
     "knows_wendell"
    ],
-   "text": "Ticket went out with a blanket.\n\nThere is a new stone by the front gate. It says WENDELL OAKES, NIGHT WATCHMAN. Under that it says RELIEVED."
+   "text": "The quartermaster went out with a blanket.\n\nThere is a new stone by the front gate. It says WENDELL OAKES, NIGHT WATCHMAN. Under that it says RELIEVED."
   },
   {
    "if": [
@@ -486,7 +492,7 @@
    "unless": [
     "ending_sent"
    ],
-   "text": "The tanker is still in the shed. Ticket has put another tarp on it, as if that were the problem.\n\nIt stays sealed, and now everybody knows it's here."
+   "text": "The tanker is still in the shed. the quartermaster has put another tarp on it, as if that were the problem.\n\nIt stays sealed, and now everybody knows it's here."
   },
   {
    "head": "Dallas",

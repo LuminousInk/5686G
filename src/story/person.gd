@@ -25,6 +25,7 @@ var life: AnimationPlayer
 var stuck := 0.0
 var reload := 0.0
 var flash: Node3D
+var authored_presentation: Node
 
 
 func setup(session, row: Dictionary, look: Dictionary) -> void:
@@ -58,6 +59,31 @@ func setup(session, row: Dictionary, look: Dictionary) -> void:
 			seat(mark(place))
 	settle()
 	wait = randf_range(3,9)
+
+
+# Optional source-bound visual, supplied only by a caller that has verified source and fit.
+# The stock visual and role remain the default; this never creates an NPC or changes gameplay.
+func install_authored_presentation(source: Node3D, bindings: Dictionary, offset: Vector3, scale_factor: float) -> bool:
+	if is_instance_valid(authored_presentation) or not is_inside_tree():
+		return false
+	var adapter: Node = load("res://story/person_authored_presentation.gd").new()
+	if not adapter.install(self,source,bindings,offset,scale_factor):
+		adapter.free()
+		return false
+	authored_presentation = adapter
+	return true
+
+
+# The caller receives its source back; it may free or reuse it. Stock visibility is restored.
+func clear_authored_presentation() -> Node3D:
+	if not is_instance_valid(authored_presentation):
+		return null
+	var adapter := authored_presentation
+	authored_presentation = null
+	var source: Node3D = adapter.stop()
+	remove_child(adapter)
+	adapter.queue_free()
+	return source
 
 
 func mark(row: Dictionary) -> Vector3:

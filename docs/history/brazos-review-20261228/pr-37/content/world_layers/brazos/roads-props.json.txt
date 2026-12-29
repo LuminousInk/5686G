@@ -1,0 +1,138 @@
+{
+  "schema": "brazos-layer-v1",
+  "layer_id": "roads-props",
+  "base_commit": "b660afa6eec0349d1b17e271ec54cdc5dc0c4b61",
+  "coordinate_frame": "Brazos simulation metres; x=east,z=south; atlas offset [960,-7360]",
+  "collision_policy": "Existing DepotYard and lane collision unchanged; source visual only in private diagnostic",
+  "instances": [
+    {
+      "instance_id": "road-prop-bus-stop-01",
+      "source_id": "LS-BE0811D387",
+      "source_sha256": null,
+      "source_group": {
+        "status": "HOLD_REFERENCE_ONLY",
+        "name": "BusStop",
+        "source_meshes": 5,
+        "source_triangles": 1272
+      },
+      "position_m": [
+        43,
+        0.006,
+        45
+      ],
+      "rotation_y_deg": 0,
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ],
+      "bounds_local_min_m": [
+        -7.2778525,
+        0,
+        -5.2706065
+      ],
+      "bounds_local_max_m": [
+        7.2778525,
+        10.01236,
+        5.2706065
+      ],
+      "collision_role": "none",
+      "road_exclusion": true,
+      "rights_status": "UNVERIFIED_HOLD",
+      "native_status": "PRIVATE_NATIVE_VISUAL_GROUND_AND_CUTOUT_PASS",
+      "placement_mode": "reference_only",
+      "grounding_status": "PRIVATE_ONLY; nine existing DepotYard support rays at y=0; no collision"
+    },
+    {
+      "instance_id": "road-prop-street-lamp-01",
+      "source_id": "LS-BE0811D387",
+      "source_sha256": null,
+      "source_group": {
+        "status": "HOLD_REFERENCE_ONLY",
+        "name": "LightPole1",
+        "source_meshes": 2,
+        "source_triangles": 460
+      },
+      "position_m": [
+        50,
+        0.006,
+        45
+      ],
+      "rotation_y_deg": 0,
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ],
+      "bounds_local_min_m": [
+        -0.933395,
+        0,
+        -4.401265
+      ],
+      "bounds_local_max_m": [
+        0.933395,
+        23.698637,
+        4.401265
+      ],
+      "collision_role": "none",
+      "road_exclusion": true,
+      "rights_status": "UNVERIFIED_HOLD",
+      "native_status": "PRIVATE_NATIVE_VISUAL_GROUND_AND_CUTOUT_PASS",
+      "placement_mode": "reference_only",
+      "grounding_status": "PRIVATE_ONLY; nine existing DepotYard support rays at y=0; no collision"
+    },
+    {
+      "instance_id": "road-prop-jersey-barricade-01",
+      "source_id": "LS-302E78A0DD",
+      "source_sha256": null,
+      "source_group": {
+        "status": "HOLD_REFERENCE_ONLY",
+        "name": "Barrier1",
+        "source_meshes": 1,
+        "source_triangles": 28
+      },
+      "position_m": [
+        36,
+        0.006,
+        49
+      ],
+      "rotation_y_deg": 0,
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ],
+      "bounds_local_min_m": [
+        -2.870605,
+        0,
+        -1.1101375
+      ],
+      "bounds_local_max_m": [
+        2.870605,
+        2.870626,
+        1.1101375
+      ],
+      "collision_role": "none",
+      "road_exclusion": true,
+      "rights_status": "UNVERIFIED_HOLD",
+      "native_status": "PRIVATE_NATIVE_VISUAL_GROUND_AND_CUTOUT_PASS",
+      "placement_mode": "reference_only",
+      "grounding_status": "PRIVATE_ONLY; nine existing DepotYard support rays at y=0; no collision"
+    }
+  ],
+  "private_native_receipt": {
+    "runtime": "Godot 4.6 stable headless",
+    "result": "PASS",
+    "group_count": 3,
+    "mesh_count": 8,
+    "triangle_count": 1760,
+    "apron_support_count": 27,
+    "unchanged_rid_point_normal_count": 11,
+    "cutout_walk_ticks": 4899,
+    "physics_hz": 60,
+    "salvage_save_reentry": true,
+    "display_capture": false,
+    "production_status": "No imported models, no collision replacements, and no runtime loader shipped."
+  },
+  "notes": "All local envelopes are source units centered in X/Z and grounded in Y; apply scale once. Production retains original authored geometry. This is metadata for rights clearance and future visual placement only."
+}

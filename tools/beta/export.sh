@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run after stage.py with matching 4.6 release templates installed.
+# Run after stage.py with matching 4.6.3 release templates installed.
 set -euo pipefail
 root=$(realpath "${1:?Pass the output root containing project/ and notices/}")
 cd "$(dirname "$0")/../.."

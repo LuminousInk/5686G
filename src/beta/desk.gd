@@ -14,6 +14,7 @@ const STOPS = [
 	["dealey","Dallas","DEALEY","Ground zero","Look up through the storm for Reunion Tower.","Explore the blast zone on foot."]
 ]
 const TOUCH_GEOMETRY = preload("res://beta/desk_touch_geometry.gd")
+const LOADING = preload("res://beta/desk_loading.gd")
 const GOLD = Color("ffca72")
 const MILK = Color("f8efd8")
 const INK = Color("10191b")
@@ -67,8 +68,18 @@ func ratio() -> float:
 	return minf(size.x/1280,size.y/720)
 
 
+func campaign_entry() -> bool:
+	return not running and not loading
+
+
+func display_stop(i: int) -> Array:
+	return LOADING.display_stop(STOPS,i,campaign_entry())
+
+
 func _draw():
 	if not opened:
+		if Front.touch:
+			return
 		draw_rect(Rect2(20,16,376,28),Color("0d171acc"))
 		label(31,36,"F1   /   TRAVEL       F2   /   TRACK       F3   /   MAIL",14,GOLD)
 		return
@@ -81,9 +92,15 @@ func _draw():
 		return
 	draw_rect(Rect2(Vector2.ZERO,size),INK)
 	draw_set_transform((size-Vector2(1280,720)*ratio())*.5,0,Vector2.ONE*ratio())
-	var stop = STOPS[selected]
+	var stop = display_stop(selected)
 	var image_rect := Rect2(427,0,853,660)
-	draw_texture_rect_region(images[selected], image_rect, Rect2(175,0,930,720))
+	var tex: Vector2 = images[selected].get_size()
+	if tex.x >= 1105.0 and tex.y >= 720.0:
+		draw_texture_rect_region(images[selected], image_rect, Rect2(175,0,930,720))
+	else:
+		var crop := Vector2(minf(tex.x,tex.y*image_rect.size.x/image_rect.size.y),
+			minf(tex.y,tex.x*image_rect.size.y/image_rect.size.x))
+		draw_texture_rect_region(images[selected],image_rect,Rect2((tex-crop)*.5,crop))
 	draw_texture_rect(shade,Rect2(427,334,853,326),false)
 	draw_rect(Rect2(423,0,4,660),GOLD)
 	star(Vector2(61,53),17,GOLD)
@@ -91,19 +108,23 @@ func _draw():
 	label(38,141,"LONE STAR",65)
 	label(46,179,"TEXAS    /    FIELD EDITION     +     BETA",15,DIM)
 	draw_line(Vector2(46,203),Vector2(378,203),Color("415051"))
-	label(46,237,"NIGHT MAIL     /     %d OF 5 FOUND"%mail.count() if mail else "SELECT A DESTINATION",15,GOLD)
+	label(46,237,"NIGHT MAIL     /     %d OF 5 FOUND"%mail.count() if mail else ("CAMPAIGN  /  FREE EXPLORE" if campaign_entry() else "SELECT A DESTINATION"),15,GOLD)
 	for i in STOPS.size():
 		var y := 254+49*i
 		if selected == i:
 			draw_rect(Rect2(35,y,352,45),GOLD)
 		label(48,y+29,"0%d" % (i+1),15,INK if selected==i else DIM)
-		label(93,y+30,STOPS[i][1],21,INK if selected==i else MILK)
+		label(93,y+30,display_stop(i)[1],21,INK if selected==i else MILK)
 		if i>0 and mail and mail.recovered("river_walk" if i==3 else STOPS[i][0]):
 			star(Vector2(321,y+22),9,INK if selected==i else GOLD)
 		if selected == i:
 			label(353,y+29,">",20,INK)
 	if loading:
 		draw_transit(stop)
+		# Keep the authored transit art and meters unchanged; add a separate touch action.
+		if LOADING.touch_loading() and not returning and not cancelled:
+			draw_set_transform(Vector2.ZERO)
+			LOADING.draw_cancel_target(self)
 		return
 	if running:
 		label(46,610,"[ ESC ]   Resume",18,GOLD if hover==-1 else MILK)
@@ -156,9 +177,15 @@ func draw_transit(stop):
 		label(524,514,"[ ESC ]   Cancel travel",17,GOLD)
 
 
+func cancel_target() -> Rect2:
+	return LOADING.cancel_target(self)
+
+
 func handle(event):
 	if loading:
-		if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE and not returning:
+		if returning or cancelled:
+			return
+		if LOADING.cancel_pressed(self,event):
 			cancelled = true
 			queue_redraw()
 		return
@@ -222,7 +249,7 @@ func choose(i):
 func draw_compact(pixels: Vector2) -> void:
 	var g := TOUCH_GEOMETRY.layout(pixels)
 	var pane: Rect2 = g.right
-	var stop = STOPS[selected]
+	var stop = display_stop(selected)
 	draw_rect(Rect2(Vector2.ZERO,pixels),INK)
 	var picture := Rect2(pane.position,Vector2(pane.size.x,minf(pane.size.y*.52,pane.size.y-145.0)))
 	# A0 media.preview may provide the actual photo, artifact or atlas texture.
@@ -233,7 +260,7 @@ func draw_compact(pixels: Vector2) -> void:
 	draw_texture_rect_region(texture,picture,Rect2((tex-crop)*.5,crop))
 	draw_rect(Rect2(pane.position,Vector2(pane.size.x,52)),Color("10191bcc"))
 	label(pane.position.x+10,25,"LONE STAR",19,GOLD)
-	label(pane.position.x+10,44,"NIGHT MAIL / %d OF 5"%mail.count() if mail else "SELECT A DESTINATION",12,MILK)
+	label(pane.position.x+10,44,"NIGHT MAIL / %d OF 5"%mail.count() if mail else ("CAMPAIGN  /  FREE EXPLORE" if campaign_entry() else "SELECT A DESTINATION"),12,MILK)
 	var y := picture.end.y+22
 	label(pane.position.x+10,y,stop[2],13,GOLD)
 	label(pane.position.x+10,y+24,stop[3],19)
@@ -250,7 +277,7 @@ func draw_compact(pixels: Vector2) -> void:
 		draw_rect(rect,Color("415051"),false,1)
 		var mid := rect.get_center().y+5
 		label(rect.position.x+9,mid,"%02d"%(i+1),13,INK if active else DIM)
-		label(rect.position.x+35,mid,STOPS[i][1],16,INK if active else MILK)
+		label(rect.position.x+35,mid,display_stop(i)[1],16,INK if active else MILK)
 		if i>0 and mail and mail.recovered("river_walk" if i==3 else STOPS[i][0]):
 			star(Vector2(rect.end.x-17,rect.get_center().y),7,INK if active else GOLD)
 	if running:

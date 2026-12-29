@@ -1,0 +1,48 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://archive/forecourts/relay.gd" id="1"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/beans.glb" id="beans"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/bedroll.glb" id="bedroll"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/box.glb" id="box"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/case.glb" id="case"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/coffee.glb" id="coffee"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/deckseat.glb" id="deckseat"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/empty.glb" id="empty"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/file.glb" id="file"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/firepit.glb" id="firepit"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/fuel.glb" id="fuel"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/locker.glb" id="locker"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/moto.glb" id="moto"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/mug.glb" id="mug"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/radio.glb" id="radio"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/rv.glb" id="rv"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/seat.glb" id="seat"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/splitrail.glb" id="splitrail"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/table.glb" id="table"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/type.glb" id="type"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/wire.glb" id="wire"]
+
+[node name="RelayHill" type="Marker3D"]
+script = ExtResource("1")
+models = {
+"beans": ExtResource("beans"),
+"bedroll": ExtResource("bedroll"),
+"box": ExtResource("box"),
+"case": ExtResource("case"),
+"coffee": ExtResource("coffee"),
+"deckseat": ExtResource("deckseat"),
+"empty": ExtResource("empty"),
+"file": ExtResource("file"),
+"firepit": ExtResource("firepit"),
+"fuel": ExtResource("fuel"),
+"locker": ExtResource("locker"),
+"moto": ExtResource("moto"),
+"mug": ExtResource("mug"),
+"radio": ExtResource("radio"),
+"rv": ExtResource("rv"),
+"seat": ExtResource("seat"),
+"splitrail": ExtResource("splitrail"),
+"table": ExtResource("table"),
+"type": ExtResource("type"),
+"wire": ExtResource("wire")
+}

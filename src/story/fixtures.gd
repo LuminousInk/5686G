@@ -1,6 +1,8 @@
 class_name Fixtures
 extends Node3D
 
+const Stock = preload("res://world/south/stock.gd")
+
 # Things in the world that belong to the story: boards, crates, call boxes and the papers people left behind.
 var game
 var rows := []
@@ -49,12 +51,19 @@ func raise(row: Dictionary) -> StaticBody3D:
 	add_child(body)
 	var size := Vector3(.42,.56,.03)
 	if row.has("model"):
-		var model := Visuals.mount(body,{"mesh_path":"res://archive/%s.gltf" % row.model})
 		size = Vector3(row.size[0],row.size[1],row.size[2])
-		if model:
-			model.scale = Vector3.ONE*float(row.get("scale",1))
+		# Keep the original quest body, verb and lifetime. The optional
+		# owner mesh and pickup volume disappear together on collection.
+		if row.has("drive_piece") and not Stock.read(row.drive_piece).is_empty():
+			var kit := Stock.new()
+			size = kit.place(row.drive_piece,row.id,Vector3.ZERO,size.x,0.,55.)
+			kit.publish(body)
 		else:
-			box(body,size,Color("5b4b38"),size.y*.5)
+			var model := Visuals.mount(body,{"mesh_path":"res://archive/%s.gltf" % row.model})
+			if model:
+				model.scale = Vector3.ONE*float(row.get("scale",1))
+			else:
+				box(body,size,Color("5b4b38"),size.y*.5)
 	else:
 		sheet(body,row)
 		if row.get("post",false):

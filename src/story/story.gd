@@ -39,6 +39,7 @@ func apply(id: String) -> bool:
 	for need in edge.get("cost",{}):
 		if game.bag.count(need)<int(edge.cost[need]):
 			return false
+	var caps_before: int = game.bag.count("caps")
 	if not quests[quest].advance(id,game.bag):
 		game.notify("Pockets full")
 		return false
@@ -49,6 +50,12 @@ func apply(id: String) -> bool:
 	fire("quest:"+edge.id)
 	if finished(quest) and specs[quest].has("short"):
 		fire("quest:"+specs[quest].short+"_done")
+	# The starter side job completes and hands the main line its next objective
+	# in the same event chain. A separate factual receipt survives that handoff.
+	if quest=="act1_pilot_light" and finished(quest):
+		var paid: int = game.bag.count("caps")-caps_before
+		var outcome: String = {"pilot_clinic":"clinic first agreed","pilot_freight":"freight hoist first agreed","pilot_share":"alternating schedule agreed","pilot_rewire":"both feeds agreed"}.get(id,"power schedule agreed")
+		game.notify("No. 6: "+outcome+("   ·   +%d caps"%paid if paid>0 else ""))
 	return true
 
 
@@ -111,6 +118,10 @@ func fire(event: String) -> void:
 
 # The main line hands some legs to a side job. While it does, that job says what to do and where.
 func guide(quest: String) -> String:
+	# During the starter job the side stage is the live authority: first the
+	# tag, then the quartermaster. Never display both destinations before reading the tag.
+	if quest=="act1_timetable" and at(quest,"pilot") and live("act1_pilot_light"):
+		return "act1_pilot_light"
 	if specs[quest].get("main",false) and stage_of(quest).get("at",[]).is_empty() and not finished(quest):
 		for id in specs:
 			if id.begins_with("act1_") and id!=quest and live(id) and stage_of(id).get("at",[]):
@@ -118,12 +129,35 @@ func guide(quest: String) -> String:
 	return quest
 
 
-# Where the tracked objective is. Places are fixed points or people.
+# Read-only current next objective, including a valid main-line fallback for
+# older or fresh states with no tracker. No flags/rewards/selection mutation.
+func active_guidance() -> Dictionary:
+	var quest := tracked
+	if quest.is_empty() or not quests.has(quest) or not live(quest):
+		# A free exploration preview must not invent a pending opening raid.
+		if not is_instance_valid(game.director) or not game.director.acting:
+			return {}
+		quest = "act1_timetable"
+		if not quests.has(quest) or not live(quest):
+			return {}
+	var next := guide(quest)
+	return {"quest":quest,"guided_quest":next,"stage":quests[next].stage,"title":specs[next].title,"objective":objective(next),"at":stage_of(next).get("at",[]).duplicate()}
+
+
+# Where the current objective is. Places are fixed points or people.
 func goals() -> Array:
 	var found := []
-	if tracked.is_empty() or not quests.has(tracked):
-		return found
-	for id in stage_of(guide(tracked)).get("at",[]):
+	var active := active_guidance()
+	# Return on the proven clear north-side crew approach, not through the bay wall.
+	if game.get_parent().get_meta("campaign_opening",false) and active.get("guided_quest","")=="act1_pilot_light" and active.get("stage","")=="report":
+		var ticket = game.people.find("ticket") if game.people else null
+		if is_instance_valid(ticket) and is_instance_valid(game.player):
+			var eye: Vector3 = game.player.camera.global_position
+			var shapes: Array[Node] = ticket.find_children("*","CollisionShape3D",true,false)
+			var center: Vector3 = shapes[0].global_position if not shapes.is_empty() else ticket.global_position
+			if eye.distance_to(center)>3.0 or game.ray(eye,center,[game.player.get_rid()]).get("collider")!=ticket:
+				return [Vector3(-7.600661,1.9,-14.76371)]
+	for id in active.get("at",[]):
 		if id.ends_with("?"):
 			continue
 		var spot = locate(id)

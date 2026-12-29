@@ -571,9 +571,9 @@
       "instance_id": "eden_scarlet_16",
       "asset_tag": "npc.scarlet",
       "archive_key": "npc/scarlet",
-      "ls_tag": "LS-24D93567C6",
+      "ls_tag": "LS-C7D93B1BA2",
       "tier": "A-HOLD",
-      "mesh_path": "res://assets/archive/LS-24D93567C6.glb",
+      "mesh_path": "res://assets/archive/LS-C7D93B1BA2.glb",
       "transform": {
         "pos": [
           10,
