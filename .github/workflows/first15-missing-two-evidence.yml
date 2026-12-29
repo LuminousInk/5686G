@@ -1,0 +1,232 @@
+name: First15 final missing-two view evidence recovery
+on:
+  push:
+    branches: [dot/first15-missing-two-evidence-20261229]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: first15-missing-two-evidence-20261229
+  cancel-in-progress: false
+jobs:
+  recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c176a23c8f87e6705a4ac5e3b77e20aa75580a19
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema==4.26.0 Pillow==13.0.0
+      - name: Install software Vulkan and Xvfb
+        run: sudo apt-get update -qq && sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Install pinned Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Exact immutable source and authoritative artifact chain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = c176a23c8f87e6705a4ac5e3b77e20aa75580a19
+          test "$(git hash-object content/story/pages.json)" = cf259522aed9c38dcf3a18f9baafc86fccb5c5d1
+          test "$(git hash-object content/story/quests.json)" = 40c795ae0e4946819a05803e308f5c31877ea7a9
+          test "$(git hash-object src/story/director.gd)" = 5e36e9e83cc07eb293ac203f1ec1a3d58831e946
+          test "$(git hash-object src/story/people.gd)" = ff35cc56188769d1c4a79a13818b27d18df87022
+          test "$(git hash-object src/story/person.gd)" = ae2435feede9748c385894ece413c037da7cf12a
+          test "$(git hash-object src/story/person_raid_detour.gd)" = 31805bf3ccab8e161db6ab3f280d81faf514bbd0
+          test "$(git hash-object src/story/story.gd)" = 56e29f75b11bf16b2b5964a638ebe57b2df00ff7
+          test "$(git hash-object src/tests/campaign_opening.gd)" = 9beb7ae0b78537b0b4f557dc68eb31041a92a4f6
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test "$(git hash-object tools/render_qa.sh)" = dd7ac057c74b741a54850985c1d0be93d9983c10
+          test "$(git hash-object tools/capture_load.gd)" = 6b22711c95c53fc3b44127f5df97e5fd1dcb7532
+          test "$(git hash-object tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          test "$(git hash-object tools/world_budget.py)" = ca23cb10755a0fbea6e47bdb127a439f747e8fb5
+          test "$(git hash-object tools/check_budget.py)" = ca570dfc7634c840086d77c4f606c27644db4ffb
+          test "$(git hash-object tools/check_hud.py)" = 4934656fde254e7f745f2b385866c5ae12437acf
+          mkdir -p "$RUNNER_TEMP/recovery"
+          for item in 'artifacts/18149895454/zip:prior.zip' 'artifacts/18149397294/zip:walk.zip' 'jobs/162523305216/logs:prior-job.log' 'jobs/162532928079/logs:walk-job.log'; do
+            endpoint=${item%:*}; file=${item#*:}
+            curl -fsSL --max-time 60 -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
+             "https://api.github.com/repos/LuminousInk/5686G/actions/$endpoint" -o "$RUNNER_TEMP/recovery/$file"
+          done
+          (cd "$RUNNER_TEMP/recovery"; echo '8531090a763a9869a64239a11dc3ca2994f320543d1cb1c3a8d6358ea76a1f2d  prior.zip' | sha256sum -c -; echo 'b76e95d2c134464bd61c3290b94bebc77340259099fd743fc1aaa9f806f70f97  walk.zip' | sha256sum -c -)
+          godot --headless --path src --import 2>&1 | tee unified-import.log
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' unified-import.log; then exit 1; fi
+      - name: Recover 15 actual clean views and diagnostic walk pair
+        run: |
+          set -euo pipefail
+          PYTHONPATH=tools python - <<'PY'
+          from pathlib import Path
+          import os,json,zipfile,hashlib,re
+          import evidence
+          from PIL import Image
+          from io import BytesIO
+          root=Path(os.environ['RUNNER_TEMP'])/'recovery'
+          a=zipfile.ZipFile(root/'prior.zip'); b=zipfile.ZipFile(root/'walk.zip')
+          for z in (a,b):
+              assert len(z.namelist())==len(set(z.namelist())) and z.testzip() is None
+          sha=lambda data:hashlib.sha256(data).hexdigest()
+          bad=re.compile(r'SCRIPT ERROR|ERROR:|Parse Error:')
+          prior='_temp/recovery/'
+          phase=a.read('5686G/5686G/artifacts/phase3_budget.json')
+          assert phase==a.read(prior+'phase3/budget_report.json')
+          report=json.loads(phase)
+          assert report['pass'] is True
+          assert report['render_inputs_sha256']==evidence.inputs()=='1e46efeb59e30d515d95c8fd2f15f3f1ed7d4e827d116927d33b37ecf9cc34c7'
+          oldproof=json.loads(a.read(prior+'recovered-pair-sha256.json'))
+          assert len(oldproof)==50 and all(sha(a.read(prior+n))==h for n,h in oldproof.items())
+          official=(root/'prior-job.log').read_text()
+          assert 'RECOVERY_SOURCE_AND_PRIOR_PAIRS_PASS 12 13' in official
+          assert all(re.search(r'##\[notice\]Captured '+n+r'\s*$',official,re.M) for n in ('mission','stockyards'))
+          assert not re.search(r'##\[notice\]Captured walk\s*$',official,re.M)
+          assert 'Process completed with exit code 124.' in official
+          for n in ('mission','stockyards'):
+              log=a.read(prior+n+'.log').decode()
+              assert f'{n}.png mean=' in log and 'llvmpipe' in log and not bad.search(log)
+          # Exact separately successful native teardown diagnostic. Original image/counters are byte-identical.
+          dl=b.read('walk.log').decode()
+          assert not bad.search(dl)
+          assert b.read('exit.txt').decode().strip()=='ACTUAL_OUTER_EXIT=0'
+          for marker in ('CAPTURE_EVIDENCE_COMMITTED walk','CAPTURE_TEARDOWN_ORIGINAL_FRAME_RETURNED','CAPTURE_TEARDOWN_QUIT_REQUEST original=true success=true','QA_NATIVE_EXIT status=0'):
+              assert marker in dl
+          assert 'sector_jobs=0 sector_building=0 sector_pending=false city_jobs=0 city_cancelled=0 city_pending=false defense_baking=false' in dl
+          assert sha(b.read('diagnostic.diff'))=='2f4e5c9df616c0610db5234c21a62fe72320cced834ea1cc8542bf5cdd842b64'
+          assert sha(b.read('native-observer.sh'))=='91c19eb7140f0dd99003a7ddaab6602748798145129363ccbc19dc67dbe4e4fc'
+          wl=(root/'walk-job.log').read_text()
+          assert 'QA_NATIVE_EXIT status=0' in wl and 'ACTUAL_OUTER_EXIT=0' in wl and 'CAPTURE_EVIDENCE_COMMITTED walk' in wl
+          for n,h in [('walk.png','1f4dcf3fa7b79e8d8ea51db062b37eb5137500e6ac511a1d876e141fa239a0af'),('walk.json','dbf8ff80525b6ff31ae3c4f72a4996dc60f49935b0e81e034e3c009b9d184976')]:
+              assert a.read(prior+'visuals/'+n)==b.read(n)
+              assert sha(b.read(n))==h
+          pnames=['defense_map','yard_overview','power_bay','i35_drive']+[f'{n}_gi_{state}' for n in ('01_roundhouse_skylight_godrays','02_roundhouse_doorway_exposure','03_turntable_puddle_ssr','04_shed9_west_yard') for state in ('on','off')]
+          names='highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket poseidon paluxy relief boxcar_gate capitol mission stockyards'.split()
+          assert set(report['png_sha256'])=={f'{n}.png' for n in pnames}|{'gi_comparison_sheet.png'}
+          device='llvmpipe (LLVM 20.1.2, 256 bits)'
+          proof={}
+          def pair(folder,name,z,prefix):
+              for ext in ('png','json'):
+                  n=f'{name}.{ext}'; data=z.read(prefix+n)
+                  if ext=='png':
+                      with Image.open(BytesIO(data)) as im: assert im.size==(1280,720); im.verify()
+                  else:
+                      d=json.loads(data)
+                      assert d['device']==device and min(d['draw_calls'],d['primitives'],d['video_bytes'])>0
+                  (folder/n).write_bytes(data)
+                  proof[f'{folder.name}/{n}']=sha(data)
+          p=root/'phase3';w=root/'visuals';p.mkdir();w.mkdir()
+          for n in pnames:pair(p,n,a,prior+'phase3/')
+          (p/'gi_comparison_sheet.png').write_bytes(a.read(prior+'phase3/gi_comparison_sheet.png'))
+          assert evidence.pngs(p)==report['png_sha256']
+          (p/'budget_report.json').write_bytes(phase)
+          Path('artifacts/phase3_budget.json').write_bytes(phase)
+          for n in names:pair(w,n,a,prior+'visuals/')
+          pair(w,'walk',b,'')
+          assert len(proof)==56 and all(proof[n]==h for n,h in oldproof.items())
+          assert set(w.glob('*.png'))=={w/f'{n}.png' for n in names+['walk']}
+          (root/'recovered-pair-sha256.json').write_text(json.dumps(proof,indent=2)+'\n')
+          print('RECOVERY_SOURCE_AND_PRIOR_PAIRS_PASS',len(pnames),len(names),1)
+          PY
+      - name: Actual final two missing views with clean exit
+        run: |
+          set -euo pipefail
+          export QA_DIR="$RUNNER_TEMP/recovery/visuals" LP_NUM_THREADS=2 LIBGL_ALWAYS_SOFTWARE=1
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          export VK_DRIVER_FILES="${icds[0]}"
+          for view in entry chapel; do
+            export WORLD_VIEW="$view"
+            timeout --kill-after=20s 420s xvfb-run -a godot --fixed-fps 30 --path src --resolution 1280x720 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- world 2>&1 | tee "$RUNNER_TEMP/recovery/$view.log"
+            grep -Fq "$view.png mean=" "$RUNNER_TEMP/recovery/$view.log"
+            grep -Fq 'llvmpipe (LLVM 20.1.2, 256 bits)' "$RUNNER_TEMP/recovery/$view.log"
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/recovery/$view.log"; then exit 1; fi
+            test -s "$QA_DIR/$view.png"; test -s "$QA_DIR/$view.json"
+            echo "::notice::Captured $view"
+          done
+      - name: Original unmodified render budgets and HUD gates
+        run: |
+          set -euo pipefail
+          python tools/check_budget.py "$RUNNER_TEMP/recovery/phase3"
+          python tools/check_hud.py "$RUNNER_TEMP/recovery/phase3"
+          python tools/world_budget.py "$RUNNER_TEMP/recovery/visuals"
+          cp "$RUNNER_TEMP/recovery/visuals/world_budget.json" artifacts/world_budget.json
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          from PIL import Image
+          root=Path(os.environ['RUNNER_TEMP'])/'recovery'/'visuals'
+          phase=json.loads(Path('artifacts/phase3_budget.json').read_text())
+          world=json.loads(Path('artifacts/world_budget.json').read_text())
+          names=set('highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket poseidon paluxy relief boxcar_gate capitol mission stockyards walk entry chapel'.split())
+          assert phase['render_inputs_sha256']==world['render_inputs_sha256']
+          assert set(world['frames'])==names
+          assert set(world['png_sha256'])=={f'{n}.png' for n in names}
+          assert world['passed'] is True
+          assert all(f['device']=='llvmpipe (LLVM 20.1.2, 256 bits)' for f in world['frames'].values())
+          for n in names:
+              with Image.open(root/f'{n}.png') as im: assert im.size==(1280,720); im.verify()
+          print('RECOVERY_ALL_18_ACTUAL_VIEWS_PASS',world['peak'])
+          PY
+      - name: Verify integrated tracked-only runtime
+        run: |
+          set -o pipefail
+          bash tools/verify.sh 2>&1 | tee unified-verify.log
+      - name: Verify newly integrated North source routes
+        run: |
+          set -euo pipefail
+          root="$PWD"
+          work=$(mktemp -d)
+          mkdir -p "$work/user"
+          export XDG_DATA_HOME="$work/user"
+          for route in waco transfer triage motor_pool press handoff north_route brass; do
+            NORTH_MODELS=0 BRAZOS_TRACE="$work/$route.csv" NORTH_DRIVE="$work/drive.csv" timeout 180 godot --headless --fixed-fps 60 --path src -s "$root/tools/waco_exchange/$route.gd" 2>&1 | tee "unified-north-$route.log"
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "unified-north-$route.log"; then exit 1; fi
+          done
+      - name: Verify North highway and Eden documented source fallback
+        run: |
+          set -euo pipefail
+          unset LONESTAR_MODELS LONESTAR_ROADS || true
+          python tools/north/test_stage.py
+          python tools/north/check_layout.py --strict
+          python tools/eden/check_layout.py
+          root="$PWD"
+          for route in north/visit north/decks eden/works eden/threshold; do
+            work=$(mktemp -d)
+            mkdir -p "$work"/{home,cache,config,data}
+            log="unified-${route//\//-}.log"
+            HOME="$work/home" XDG_CACHE_HOME="$work/cache" XDG_CONFIG_HOME="$work/config" XDG_DATA_HOME="$work/data" timeout 300 godot --headless --fixed-fps 60 --path src -s "$root/tools/$route.gd" 2>&1 | tee "$log"
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
+          done
+      - name: Play actual canonical campaign and imported COGITO feedback
+        run: |
+          set -o pipefail
+          scratch=$(mktemp -d)
+          mkdir -p "$scratch"/{home,cache,config,data}
+          export HOME="$scratch/home" XDG_CACHE_HOME="$scratch/cache" XDG_CONFIG_HOME="$scratch/config" XDG_DATA_HOME="$scratch/data"
+          LONESTAR_FRONT=1 LONESTAR_TOUCH=1 timeout 240 godot --headless --fixed-fps 60 --path src -s res://tests/campaign_opening.gd 2>&1 | tee unified-campaign.log
+          grep -F 'NEXT_RAID_AND_LEAD_PASS' unified-campaign.log
+          if grep -E 'SCRIPT ERROR|Parse Error|OPENING_HOLD' unified-campaign.log; then exit 1; fi
+          wheel=$(mktemp -d)
+          mkdir -p "$wheel"/{home,cache,config,data}
+          HOME="$wheel/home" XDG_CACHE_HOME="$wheel/cache" XDG_CONFIG_HOME="$wheel/config" XDG_DATA_HOME="$wheel/data" LONESTAR_FRONT=1 LONESTAR_TOUCH=1 timeout 90 godot --headless --fixed-fps 60 --path src -s res://tests/cogito_reload_feedback.gd 2>&1 | tee unified-cogito.log
+          grep -F 'COGITO_WHEEL_NATIVE_RESULT 8/0' unified-cogito.log
+          if grep -E 'SCRIPT ERROR|Parse Error|COGITO_WHEEL_HOLD' unified-cogito.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: first15-exact-missing-two-recovery
+          path: |
+            ${{ runner.temp }}/recovery/phase3/
+            ${{ runner.temp }}/recovery/visuals/
+            ${{ runner.temp }}/recovery/*.log
+            ${{ runner.temp }}/recovery/recovered-pair-sha256.json
+            artifacts/phase3_budget.json
+            artifacts/world_budget.json
+            unified-*.log
+          retention-days: 7
