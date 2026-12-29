@@ -26,9 +26,10 @@ func setup(session) -> void:
 
 
 # One line at a time, held as long as it takes to read.
-func say(who: String, text: String, extra := 0.0) -> void:
+# A line with an "unless" is dropped if that has happened by the time its turn comes.
+func say(who: String, text: String, extra := 0.0, unless := []) -> void:
 	if queue.size()<4:
-		queue.append({"who":who,"text":text,"left":1.6+text.length()*.052+extra})
+		queue.append({"who":who,"text":text,"left":1.6+text.length()*.052+extra,"unless":unless})
 
 
 func hush() -> void:
@@ -71,6 +72,8 @@ func next_page() -> void:
 func take(event: InputEvent) -> bool:
 	if not reading():
 		return false
+	if event is InputEventKey and event.pressed and event.physical_keycode==KEY_ESCAPE and turn>=.35:
+		page = pages.size()-1
 	if (event is InputEventKey and event.pressed and not event.echo) or (event is InputEventMouseButton and event.pressed) or (event is InputEventJoypadButton and event.pressed) or (event is InputEventScreenTouch and event.pressed):
 		next_page()
 	return true
@@ -87,6 +90,8 @@ func _process(delta: float) -> void:
 				said = {}
 		if not said and queue:
 			said = queue.pop_front()
+			if said.unless.any(game.story.has):
+				said = {}
 		# Objective feedback is hidden while conversation owns the screen.
 		# Keep its remaining reading time until the player can actually see it.
 		if head and not game.conversation.active:
@@ -106,6 +111,9 @@ func paint() -> void:
 		return
 	if not game.modal:
 		paint_goals(size,unit)
+	var lesson: String = game.director.opening.lesson() if not said else ""
+	if lesson and not game.hud.labels.prompt.visible:
+		HudArt.write(art,Vector2(0,size.y*.68),lesson,roundi(20*unit),1,size.x,HORIZONTAL_ALIGNMENT_CENTER)
 	if said and not game.conversation.active:
 		var points := roundi(20*unit)
 		# On a phone the thumbs own the corners, so words keep to the middle, under the sights.
@@ -139,8 +147,8 @@ func objective_card(size: Vector2, unit: float) -> Dictionary:
 		fade = clampf(head.left*2,0,1)*clampf((6.5-head.left)*3,0,1)
 	elif game.director.acting and not game.yard.defense.active and not said and not game.ttl and game.story.has_method("active_guidance"):
 		var active: Dictionary = game.story.active_guidance()
-		# Only the arrival and first assignment stay visible. Later updates use the existing event card.
-		if active.get("quest","")!="act1_timetable" or not active.get("stage","") in ["wake","meet","pilot","inspect","report"]:
+		# Only the first quarter hour's work stays visible. Later updates use the existing event card.
+		if active.get("quest","")!="act1_timetable" or not (game.director.opening.early() or game.story.at("act1_timetable","waybill")):
 			return {}
 		detail = String(active.get("objective",""))
 		title = "OBJECTIVE"
@@ -215,4 +223,4 @@ func paint_page(size: Vector2, unit: float) -> void:
 		HudArt.line(art,Rect2(x,y-12*unit,wide*.6,1.8*unit),fade)
 	block(Vector2(x,y+4*unit),row.text,points,wide,fade,HORIZONTAL_ALIGNMENT_LEFT)
 	if turn>=.35:
-		HudArt.write(art,Vector2(x,size.y-54*unit),"Tap to continue" if Front.touch else "Enter) Continue",roundi(17*unit),.85)
+		HudArt.write(art,Vector2(x,size.y-54*unit),"Tap to continue" if Front.touch else "Enter) Continue"+("    Esc) Skip" if page<pages.size()-1 else ""),roundi(17*unit),.85)

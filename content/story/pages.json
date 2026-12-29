@@ -5,10 +5,10 @@
    "text": "Three trucks. Fifteen people. You led them toward Temple."
   },
   {
-   "text": "Three miles short, the Ironhide Horde came out of the dust. You drove into the haboob."
+   "text": "Three miles short, the Ironhide Horde came out of the dust. You drove into the storm and hoped."
   },
   {
-   "text": "Four reached the Brazos Boneyard. Eleven didn't.\n\nThe dead are at the gate. Your people are inside."
+   "text": "Four of you reached the Brazos Boneyard. Eleven didn't.\n\nSomething followed you to the gate."
   },
   {
    "head": "Act One",
@@ -19,45 +19,65 @@
   "siren": [
    {
     "who": "Deacon",
-    "say": "Three ghouls at the gate! The convoy survivors are still inside!"
+    "say": "Three ghouls at the gate! They followed you in!",
+    "unless": [
+     "raid_prologue"
+    ]
    },
    {
     "who": "Quartermaster",
-    "say": "Leader! Keep the dead away from our people!"
+    "say": "Leader! Keep the dead away from our people!",
+    "unless": [
+     "raid_prologue"
+    ]
    }
   ],
   "raid_prologue_after": [
    {
     "who": "Deacon",
-    "say": "Gate clear. Your quartermaster's waiting in the shed by the black locomotive.",
-    "unless": ["pilot_light_job_taken"]
+    "say": "Gate clear. Nice to meet you. Your quartermaster's in the shed, by the black locomotive.",
+    "unless": [
+     "pilot_light_job_taken"
+    ]
    },
    {
     "who": "Deacon",
     "say": "Gate clear. Finish the No. 6 power decision with your quartermaster.",
-    "if": ["pilot_light_job_taken"],
-    "unless": ["pilot_light_resolved"]
+    "if": [
+     "pilot_light_job_taken"
+    ],
+    "unless": [
+     "pilot_light_resolved"
+    ]
    },
    {
     "who": "Deacon",
     "say": "Gate clear. You've settled the power schedule. Time to start rebuilding.",
-    "if": ["pilot_light_resolved"]
+    "if": [
+     "pilot_light_resolved"
+    ]
    }
   ],
   "raid_640": [
    {
+    "who": "Deacon",
+    "say": "That's the bell! Everybody under the shed!"
+   },
+   {
     "who": "Quartermaster",
-    "say": "6:40. The tag was right. Someone gave them our watch list."
+    "say": "6:40. On the minute. Somebody gave them our watch list.",
+    "wait": 4
    },
    {
     "who": "Deacon",
-    "say": "Raiders! Somebody's paid these ones!"
+    "say": "Dust on the road. That isn't weather.",
+    "wait": 9
    }
   ],
   "raid_640_after": [
    {
     "who": "Deacon",
-    "say": "A punched waybill. Same star as the tag. Take it to the Dealer."
+    "say": "Clear! This one had a punched waybill on him. Same star as the tag. Show the Dealer."
    }
   ],
   "raid_915": [
@@ -188,6 +208,60 @@
     "who": "Dale",
     "say": "We'll walk. No, really. We've been in a truck before."
    }
+  ],
+  "gate_gun_out": [
+   {
+    "who": "Randy",
+    "say": "I have put the gate gun and a generator out front. I would wire them, but one of my hands is a blowtorch."
+   }
+  ],
+  "gate_gun_live": [
+   {
+    "who": "Deacon",
+    "say": "She's awake. She looked right at me. Good evening, ma'am."
+   }
+  ],
+  "gate_gun_fired": [
+   {
+    "who": "Deacon",
+    "say": "That's the gate gun! That's YOUR gun, boss!"
+   }
+  ],
+  "gate_gun_dry": [
+   {
+    "who": "Deacon",
+    "say": "Gun's dry! One belt, that's all Randy had! The rest are yours!"
+   }
+  ],
+  "raid_640_choice": [
+   {
+    "who": "Vance",
+    "say": "The clinic's lit, so sit down and I'll patch you up. No charge. I can see what I'm doing.",
+    "if": [
+     "clinic_priority_promised"
+    ]
+   },
+   {
+    "who": "Vance",
+    "say": "Clinic's lit AND the hoist is running? Sit down, boss. I want to look at your head.",
+    "if": [
+     "both_promised"
+    ]
+   },
+   {
+    "who": "Lyle",
+    "say": "Hoist's running! Twice the scrap on the dock. The doc's sewing by candle, but twice the scrap!",
+    "if": [
+     "freight_priority_promised"
+    ]
+   },
+   {
+    "who": "Vance",
+    "say": "They hit us in my four hours. I have never been so grateful for a schedule.",
+    "if": [
+     "shared_schedule_promised"
+    ]
+   }
   ]
  },
  "raids": {
@@ -208,7 +282,20 @@
    "groups": [
     {
      "enemy_id": "raider",
-     "count": 5
+     "count": 3,
+     "lane": 2
+    },
+    {
+     "enemy_id": "raider",
+     "count": 1,
+     "lane": 0,
+     "delay": 5
+    },
+    {
+     "enemy_id": "raider",
+     "count": 1,
+     "lane": 1,
+     "delay": 10
     }
    ],
    "lanes": []

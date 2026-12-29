@@ -15,7 +15,7 @@ static func hint(game) -> String:
 		return "Check Randy status"
 	if game.story.can(INSPECT):
 		return "Inspect Randy"
-	return "Reactivate Randy (3 Circuitry)"
+	return "Wake Randy (3 circuitry, you have %d)" % game.bag.count("circuitry")
 
 static func use(game, body: Node) -> bool:
 	if not is_randy(body) or game.hp<=0 or game.modal or game.car.driving or game.yard.selected>=0 or game.yard.defense.active:
@@ -24,12 +24,12 @@ static func use(game, body: Node) -> bool:
 		game.notify("Randy offline")
 		return true
 	if game.story.has("randy_online"):
-		game.news.say("Randy","Maintenance Unit #06-SFP online. No. 6 is holding for now, boss. The reactor still needs work.")
+		game.news.say("Randy","No. 6 is holding, boss. She is holding a grudge, but she is holding.")
 		return true
 	if game.story.can(INSPECT):
 		if not game.story.apply(INSPECT):
 			return false
-		game.notify("Randy offline · 3 Circuitry required")
+		game.notify("Randy offline   ·   E  Fit 3 circuitry")
 		return true
 	if not game.story.can(REPAIR):
 		return false
@@ -38,5 +38,5 @@ static func use(game, body: Node) -> bool:
 		return false
 	if not game.story.apply(REPAIR):
 		return false
-	game.news.say("Randy","Santa Fe Maintenance Unit #06-SFP online. Good to have a crew again, boss.")
+	game.news.say("Randy","Santa Fe Maintenance Unit #06-SFP online. I have been off for some time. I notice nobody swept.")
 	return true

@@ -100,7 +100,10 @@ func advertise(quest: String) -> void:
 				tracked = id
 				break
 	if stage!="locked" and objective(quest):
-		game.news.quest(specs[quest].title,objective(guide(quest)),finished(quest))
+		var words := objective(guide(quest))
+		if quest==tracked and is_instance_valid(game.director) and not finished(quest):
+			words = String(active_guidance().get("objective",words))
+		game.news.quest(specs[quest].title,words,finished(quest))
 
 
 func live(quest: String) -> bool:
@@ -135,6 +138,9 @@ func guide(quest: String) -> String:
 	# tag, then the quartermaster. Never display both destinations before reading the tag.
 	if quest=="act1_timetable" and at(quest,"pilot") and live("act1_pilot_light"):
 		return "act1_pilot_light"
+	# The foreman comes before the building he is needed for. Building first is still allowed.
+	if quest=="act1_timetable" and at(quest,"build") and not finished("act1_randy_recovery"):
+		return "act1_randy_recovery"
 	if specs[quest].get("main",false) and stage_of(quest).get("at",[]).is_empty() and not finished(quest):
 		for id in specs:
 			if id.begins_with("act1_") and id!=quest and live(id) and stage_of(id).get("at",[]):
@@ -154,7 +160,8 @@ func active_guidance() -> Dictionary:
 		if not quests.has(quest) or not live(quest):
 			return {}
 	var next := guide(quest)
-	return {"quest":quest,"guided_quest":next,"stage":quests[next].stage,"title":specs[next].title,"objective":objective(next),"at":stage_of(next).get("at",[]).duplicate()}
+	var now := {"quest":quest,"guided_quest":next,"stage":quests[next].stage,"title":specs[next].title,"objective":objective(next),"at":stage_of(next).get("at",[]).duplicate()}
+	return game.director.opening.task(now) if is_instance_valid(game.director) else now
 
 
 # Where the current objective is. Places are fixed points or people.
@@ -168,7 +175,7 @@ func goals() -> Array:
 			var eye: Vector3 = game.player.camera.global_position
 			var shapes: Array[Node] = ticket.find_children("*","CollisionShape3D",true,false)
 			var center: Vector3 = shapes[0].global_position if not shapes.is_empty() else ticket.global_position
-			if eye.distance_to(center)>3.0 or game.ray(eye,center,[game.player.get_rid()]).get("collider")!=ticket:
+			if eye.distance_to(center)>9.0 or game.ray(eye,center,[game.player.get_rid()]).get("collider")!=ticket:
 				return [Vector3(-7.600661,1.9,-14.76371)]
 	for id in active.get("at",[]):
 		if id.ends_with("?"):
@@ -184,6 +191,12 @@ func locate(id: String):
 	if parts.size()>1 and has(parts[1]):
 		return null
 	id = parts[0]
+	if id.begins_with("gate_"):
+		return game.director.opening.locate(id)
+	# The sign at the edge of the first plot, not the wreckage in the middle of it.
+	if id=="plot" and is_instance_valid(game.plots.bodies[0]):
+		for shape in game.plots.bodies[0].find_children("*","CollisionShape3D",true,false):
+			return shape.global_position+Vector3.UP
 	if game.people:
 		var person = game.people.find(id)
 		if person:

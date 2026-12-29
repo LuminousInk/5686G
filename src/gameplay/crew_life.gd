@@ -58,7 +58,7 @@ func direct() -> void:
 	for id in game.people.here:
 		var body: Person = game.people.here[id]
 		var post: Array = posts.get(id,[])
-		if body.post_of==post or body.busy or body.hiding or (moves>=3 and not snap):
+		if body.post_of==post or body.busy or body.hiding or body.working or (moves>=3 and not snap):
 			continue
 		var spots := places(post) if post else []
 		if post and spots.is_empty():

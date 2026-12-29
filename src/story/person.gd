@@ -3,6 +3,7 @@ extends AnimatableBody3D
 
 # Somebody with a name, a job and somewhere to be. Walks a short round between marks known to be clear,
 # takes shelter in a raid, and says something in passing.
+const JOB := preload("res://story/person_job.gd")
 const Rig = preload("res://actors/humanoid.gd")
 const PACE := 1.25
 const HASTE := 3.4
@@ -16,6 +17,8 @@ var wait := 0.0
 var walking := false
 var busy := false
 var hiding := false
+var working := false
+var hurry := false
 var going := Vector3.INF
 var trail := []
 var clip := ""
@@ -142,7 +145,7 @@ func post() -> Dictionary:
 
 
 func settle() -> void:
-	var row: Dictionary = post() if hiding and spec.has("raid") else rounds()[spot]
+	var row: Dictionary = post() if hiding and spec.has("raid") else JOB.home(self)
 	figure.rotation.y = deg_to_rad(row.get("face",0))
 	var pose: String = row.get("clip","idle")
 	Hammer.hold(self,pose=="hammer")
@@ -213,8 +216,10 @@ func alarm(on: bool) -> void:
 	hiding = on
 	var worked := inside or not duty.is_empty()
 	indoors(false)
-	var goal := mark(post() if on else rounds()[spot])
-	go(goal,game.plots.crew.life.route(position,goal) if worked else post().get("via",[]) if on else [])
+	working = not on and JOB.due(self)
+	hurry = working
+	var goal := mark(post() if on else JOB.home(self))
+	go(goal,JOB.way(self,goal) if working else game.plots.crew.life.route(position,goal) if worked else post().get("via",[]) if on else [])
 
 
 func go(to: Vector3, via := []) -> void:
@@ -223,7 +228,7 @@ func go(to: Vector3, via := []) -> void:
 	Hammer.hold(self,false)
 	walking = true
 	clip = ""
-	play("run" if hiding else "walk")
+	play("run" if hiding or hurry else "walk")
 
 
 func _physics_process(delta: float) -> void:
@@ -239,7 +244,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if hiding:
 		preload("res://story/person_aim.gd").stand(self,delta)
-	if hiding or inside or spec.get("stay",false):
+	if hiding or inside or working or spec.get("stay",false):
 		return
 	if away<5 and not greeted and quiet<=0:
 		greeted = true
@@ -286,8 +291,8 @@ func walk(delta: float, away: float) -> void:
 	if stuck>0:
 		stuck = 0
 		clip = ""
-		play("run" if hiding else "walk")
-	var pace := HASTE if hiding else PACE
+		play("run" if hiding or hurry else "walk")
+	var pace := HASTE if hiding or hurry else PACE
 	global_position += way*minf(pace*delta,flat.length())
 	figure.rotation.y = lerp_angle(figure.rotation.y,atan2(way.x,way.z),1-exp(-delta*7))
 	if Engine.get_physics_frames()%6==get_index()%6:
