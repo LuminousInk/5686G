@@ -30,7 +30,7 @@
             "uniqueItems": true,
             "items": {
               "type": "string",
-              "pattern": "^res://archive/audio/(sfx|music)/[a-z0-9_]+\\.ogg$"
+              "pattern": "^res://archive/audio/(sfx|music|storm)/[a-z0-9_]+\\.ogg$"
             }
           },
           "gain": {

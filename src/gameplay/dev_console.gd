@@ -1,6 +1,6 @@
 extends Node
 
-const COMMANDS := ["give_res","grant_xp","spawn_wave","spawn_car","god"]
+const COMMANDS := ["give_res","grant_xp","spawn_wave","spawn_car","god","storm","storm_at","storm_off"]
 var game
 var console
 
@@ -41,3 +41,19 @@ func spawn_car() -> void:
 
 func god() -> void:
 	game.invincible = not game.invincible
+
+
+# storm: the whole thing from the horizon, raiders and all. storm_at 0: the moment it hits. storm_off: gone, dust and all.
+func storm() -> void:
+	game.storm.settle()
+	game.storm.begin(Weather.LEAD,true)
+
+
+func storm_at(seconds: float) -> void:
+	game.storm.seek(seconds)
+
+
+func storm_off() -> void:
+	game.storm.settle(false)
+	if game.storm.land:
+		game.storm.land.show_dust(0,false)

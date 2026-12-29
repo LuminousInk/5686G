@@ -128,6 +128,7 @@ func run() -> void:
 	game.fixtures.refresh()
 	await preload("res://tests/story_checks.gd").run(game,check)
 	await preload("res://tests/sound_checks.gd").run(game,check)
+	await preload("res://tests/storm_checks.gd").run(game,check)
 	await preload("res://tests/highway_drive.gd").run(game,check)
 	await preload("res://tests/reconciled_travel.gd").run(self,scene,zone,game,check)
 	OS.remove_logger(errors)

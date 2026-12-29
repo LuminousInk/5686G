@@ -85,7 +85,7 @@ func listen() -> void:
 	if loud==0:
 		return
 	for brain in brains:
-		if brain.actor.position.distance_to(game.player.position)<loud:
+		if brain.actor.position.distance_to(game.player.position)<loud*lerpf(.5,1.0,Weather.sight):
 			rouse(game.player.position)
 			return
 

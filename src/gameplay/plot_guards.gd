@@ -138,12 +138,13 @@ func fight(attackers: Array) -> void:
 func nearest(row: Dictionary, attackers: Array) -> CharacterBody3D:
 	var eye: Vector3 = row.body.position+Vector3.UP*row.high
 	var best: float = row.guard.range+(game.progress.bonus("turret_range") if row.turret else 0)
+	var clear := best
 	var found: CharacterBody3D
 	for enemy in attackers:
 		if not is_instance_valid(enemy) or not game.targets.has(enemy) or not enemy.visible:
 			continue
 		var chest := Creatures.middle(enemy)
-		if eye.distance_to(chest)<best and game.ray(eye,chest,[game.player.get_rid()]).get("collider")==enemy:
+		if eye.distance_to(chest)<minf(best,Weather.reach(clear,enemy.position)) and game.ray(eye,chest,[game.player.get_rid()]).get("collider")==enemy:
 			best = eye.distance_to(chest)
 			found = enemy
 	return found
