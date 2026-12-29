@@ -91,6 +91,8 @@ static func poles(root: Node3D, ground: Callable) -> void:
 	while up is Node3D:
 		stature = up.transform*stature
 		up = up.get_parent()
+	# However it was modelled, a line pole stands about ten metres.
+	stature = stature.scaled(Vector3.ONE*(10.0/maxf((stature*source.mesh.get_aabb()).size.y,.01)))
 	var spots: Array[Vector3] = []
 	for i in 15:
 		var at := Vector2(30,74)+way*i*44.0

@@ -9,6 +9,8 @@ var desk
 var at := 0
 var picture: Texture2D
 var sure := false
+# Page of the credits on show, or -1.
+var leaf := -1
 
 
 func _init(owner_desk) -> void:
@@ -25,6 +27,7 @@ func rows() -> Array:
 		list.append(["Continue","continue"])
 	list.append(["New story","new"])
 	list.append(["Explore Texas","explore"])
+	list.append(["Credits","credits"])
 	list.append(["Quit","quit"])
 	return list
 
@@ -35,12 +38,17 @@ func unit() -> float:
 
 func box(i: int) -> Rect2:
 	var u := unit()
-	return Rect2(84*u,desk.size.y*.5+(20+58*i)*u,420*u,54*u)
+	return Rect2(84*u,desk.size.y*.5+(14+54*i)*u,420*u,52*u)
 
 
 func draw() -> void:
 	var u := unit()
 	desk.draw_rect(Rect2(Vector2.ZERO,desk.size),INK)
+	if leaf>=0:
+		var words: Array = FrontWords.pages()[leaf]
+		for i in words.size():
+			desk.draw_string(HudArt.font(),Vector2(84*u,(90+34*i)*u),words[i],HORIZONTAL_ALIGNMENT_LEFT,desk.size.x-168*u,roundi(20*u),LIT if String(words[i]).begins_with("Enter)") else PLAIN)
+		return
 	if picture:
 		var tex := picture.get_size()
 		var crop := Vector2(minf(tex.x,tex.y*desk.size.x/desk.size.y),minf(tex.y,tex.x*desk.size.y/desk.size.x))
@@ -86,10 +94,24 @@ func act() -> void:
 			desk.exploring = true
 			desk.selected = 1
 			desk.queue_redraw()
+		"credits":
+			leaf = 0
+			desk.queue_redraw()
 		"quit": desk.quit_requested.emit()
 
 
+func turn_page(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE:
+		leaf = -1
+	elif (event is InputEventMouseButton and event.pressed) or (event is InputEventKey and event.pressed and not event.echo):
+		leaf = leaf+1 if leaf+1<FrontWords.pages().size() else -1
+	desk.queue_redraw()
+
+
 func handle(event: InputEvent) -> void:
+	if leaf>=0:
+		turn_page(event)
+		return
 	if event is InputEventMouse:
 		for i in rows().size():
 			if box(i).has_point(event.position):

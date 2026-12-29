@@ -48,7 +48,7 @@ vec3 seen_sky(vec3 d) {
 	vec2 at = vec2(fract(turn), clamp((0.5 - high / PI) / photo_span, 0.002, 0.998));
 	vec3 sky = textureLod(photo, at, 0.0).rgb;
 	// Dust in the air takes most of the blue and leaves the light yellow.
-	sky = mix(vec3(dot(sky, vec3(0.2126, 0.7152, 0.0722))), sky, 0.46) * vec3(1.13, 1.0, 0.70);
+	sky = mix(vec3(dot(sky, vec3(0.2126, 0.7152, 0.0722))), sky, 0.46) * vec3(1.16, 1.0, 0.60);
 	sky = mix(sky, vec3(0.72, 0.59, 0.36), 0.30);
 	float toward = max(dot(d, light), 0.0);
 	vec3 haze = mix(vec3(0.74, 0.61, 0.43), vec3(0.95, 0.77, 0.50), pow(toward, 3.0));

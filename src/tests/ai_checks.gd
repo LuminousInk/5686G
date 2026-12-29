@@ -218,6 +218,10 @@ static func charge(check: Callable) -> void:
 		var foe := lone("tyrant",Vector3(0,.003,15))
 		var brain = foe.get_node("Brain")
 		brain.ploy.roared = true
+		# Nobody left over from an earlier check still has a turn booked.
+		if brain.squad:
+			brain.squad.holders.claws.clear()
+			brain.squad.waiting.clear()
 		foe.rotation.y = PI
 		var hp: int = game.hp
 		for i in 260:
