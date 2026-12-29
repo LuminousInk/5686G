@@ -4,6 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+import exchange
 from pack_io import install
 from stage import ROOT, assemble, pickups, stage
 
@@ -56,6 +57,21 @@ class Staging(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unexpected content"):
             install(self.north, self.dest, "godot", "north/library.gd", None)
         self.assertEqual(previous.read_bytes(), b"previous")
+
+    def test_optional_exchange(self):
+        exchange.unpack(self.source, self.dest)
+        self.assertFalse(self.dest.exists())
+        (self.source / exchange.NAME).write_bytes(b"not a reviewed package")
+        with self.assertRaisesRegex(ValueError, "LoneStarIron"):
+            exchange.unpack(self.source, self.dest)
+        self.assertFalse(self.dest.exists())
+
+    def test_incomplete_exchange_bundle(self):
+        self.dest.mkdir()
+        (self.source / "LS-6903686B3A.glb").write_bytes(b"incomplete")
+        with self.assertRaisesRegex(ValueError, "Unexpected content"):
+            exchange.bundle(self.source, self.dest)
+        self.assertEqual(list(self.dest.iterdir()), [])
 
     def test_reject_mistagged_pickup(self):
         (self.source / "LS-6903686B3A.glb").write_bytes(b"unrecognized")

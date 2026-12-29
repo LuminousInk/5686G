@@ -3,7 +3,7 @@ extends RefCounted
 # This optional pack contains only meter-aligned PackedScenes and the
 # four verified 8603000671 transfers. Never replace project resources.
 const PACK := "LoneStarNorth.pck"
-const DIGEST := "46d48123ae93a99460d443095cf936369574b47ed5cd72a1d49ca5af30ce0a42"
+const DIGEST := "6ec5bd498c05705854a3c7bb6e9531aee28906fcda0f0cbd0ddeac05416c1a82"
 const ROOT := "res://archive/north_route/"
 static var checked := false
 static var country: Texture2D

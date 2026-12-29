@@ -37,6 +37,7 @@
         "lamp": {"node": 35},
         "tin_van": {"node": 437},
         "dumpster": {"node": 32},
+        "truck_red": {"node": 251},
         "red_wagon": {"node": 408},
         "wood": {"node": 476},
         "workbench": {"node": 480},
@@ -47,10 +48,24 @@
       "sha256": "05fd9ec64113a150bca5eda215a0dd0e5ace070d7a016a0995b3eafcc030ad82",
       "grade": "A-HOLD",
       "parts": {
+        "rocket": {"node": 2},
+        "pump": {"node": 5},
         "bench": {"node": 60},
         "drinks": {"node": 787, "omit": [784]},
         "car": {"node": 233},
         "pickup": {"node": 238}
+      }
+    },
+    "8581118227": {
+      "sha256": "9e473d69a5a4c7490eab0dd6b27ad7a21709d91bf48403d200a2e82a816e4b27",
+      "grade": "B",
+      "parts": {
+        "liner": {"node": 12},
+        "liner_b": {"node": 24},
+        "wing": {"node": 5},
+        "wing_b": {"node": 36},
+        "back": {"node": 17},
+        "fin": {"node": 30}
       }
     },
     "8603984443": {
@@ -62,10 +77,18 @@
         "tower_down": {"node": 0}
       }
     },
+    "8596329272": {
+      "sha256": "da9a122726c6f7167ae47c46d3ed6ff8f275b70dec392b4fa36f4cb82e8090b1",
+      "grade": "B",
+      "parts": {
+        "billboard": {"node": 47}
+      }
+    },
     "18250257707": {
       "sha256": "06128993a80fc8eaa9c70485fc00d67bf908ef1dd537c09c2adeb6bf81a89f63",
       "grade": "B",
       "parts": {
+        "bowser": {"node": 32},
         "pressure": {"node": 29},
         "storage": {"node": 26}
       }
@@ -74,6 +97,7 @@
       "sha256": "c9e501334fb63f5d6801185f1baa48134dbbc8a23180c4f7337838f7e4efd1be",
       "grade": "A-HOLD",
       "parts": {
+        "tire_wall": {"node": 2},
         "starter": {"node": 5}
       }
     },
@@ -81,6 +105,8 @@
       "sha256": "7ab57d0dd6ce4def2c0b73c4efda8a31628278151d0e5320f5a1410fc5c72812",
       "grade": "A-HOLD",
       "parts": {
+        "rail": {"node": 6},
+        "rail_end": {"node": 7},
         "rail_bent": {"node": 1},
         "rail_short": {"node": 2}
       }
@@ -132,6 +158,7 @@
       "sha256": "5f532c4f996ccaaaf930beeb42668941f0f03a62aa6143b2c72cff9068accdb2",
       "grade": "A-HOLD",
       "parts": {
+        "litter": {"node": 55},
         "rr": {"node": 12}
       }
     },
@@ -174,7 +201,9 @@
       "grade": "B",
       "parts": {
         "five": {"node": 5},
-        "thin_base": {"node": 34}
+        "worn": {"node": 22},
+        "thin_base": {"node": 34},
+        "cap": {"node": 64}
       }
     },
     "14081044642": {
@@ -235,6 +264,7 @@
     "2e34d40fb4011377b178296b281d7d35ac6038b9b4f0a5d4eb8b965cafe46241": 0.45,
     "3441c655ecfce3898755cf7138b61bb41516984f3d29c04fac1fde8d33f19ad6": 0.45,
     "39e5a841f901f522396d29b0aa55eeafd7fa293a02e6a1c15cdd86947af82a0a": 0.45,
+    "3a90b4a8623d985865363995342bff7a32e853fa13552c147e340148d07245df": 0.45,
     "3b4128c83cbc78431597c7cfef612023576f43098f2253769eaaf3af52a7b67a": 0.36,
     "4d3e27c06402b988792a227b20f2f0cde39fbeeb9a689b0c2e8cbaa615c9578d": 0.45,
     "6034eb80ef1a2eb9c28c6a8316bcff49ce7ebe1f1ae33782d59666d09f95dd74": 0.45,
@@ -242,12 +272,15 @@
     "7ef5a10322d9530aaf8028fd3f7a38eb11fea27c7cee380f1f291e9db85eabcb": 0.45,
     "8d47a8baa43116342b07edd9739a0e2a2be481125aec0ce5916024eb1efeed81": 0.45,
     "91290d0fcff718f59df962fb5cc9b066a4ad22f3627a424a91a4c3e938987445": 0.45,
+    "9afaf110c80eab1e76960c1a0672d6c26edca9e543fbd328a6e1bee42097ebbd": 0.45,
+    "9ca632dd3896ccc8ef74fc636c0ba784a15ec9b85d8c2608bc78a1f17380b242": 0.45,
     "a2a9748aeb5ae60bbec154f761de5237d65d06dff4b3a66f208014f0efc3ddd0": 0.45,
     "a4515842dae1d34092444bc75e9ed4ab0f289d506a1d5530a193a4364772380c": 0.45,
     "a6af3194da67d1f75f7ea7fe67da530a55bee7a32117da8efbf05a94032e446e": 0.45,
     "ab44de0097faf2094be097429b615d62bd9dd34995d58a3a85da2ac9cd788ffd": 0.45,
     "b209e26a2879d07a33b8fe7eeb348379d10c7bf1f30bd81637c0ff2d0c02a61e": 0.45,
     "b2324ed7fc515d67d3cb975dea5335569412e16c086177d1f7cc03aa34546374": 0.45,
+    "b4648019419297d84118f53beb77f8ff0ad7affb09f5daab10bdc010f245ace4": 0.45,
     "b57a30d976bf8d5798be0d834ec603dc353e9914a32357f4cc1081d554ec5cef": 0.45,
     "b5e9efa455634658c9bc7308a891b36421bd924c108a69c1d2dbb3e20df325c0": 0.45,
     "bda630f0da9201ec8c8c9d97e5f2051ac13bb1f654d700a74f1f8233d6900eae": 0.45,

@@ -113,6 +113,10 @@ func reserved(point: Vector3, margin: float) -> bool:
 			return true
 	var at := Vector2(point.x+zone.position.x,point.z+zone.position.z)
 	for site in zone.plan.sectors:
+		# Small salvage beacons use surveyed clearings. Reserving a whole
+		# hub would clear the roadside and reroll neighboring tree stands.
+		if site.id in approaches.CLEARINGS:
+			continue
 		var radius := 205.0 if site.id in ["nukees","cota","wattz","dealey","poseidon"] else 97.0
 		if at.distance_squared_to(Vector2(site.xz[0],site.xz[1]))<pow(radius+margin,2):
 			return true

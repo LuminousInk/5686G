@@ -1,4 +1,53 @@
-# North road and Eden
+# North road and Eden · build 02
+
+Branch `codex/north-highway`. Run `git rev-parse HEAD` for the matching source.
+[Private install and native routes](tools/north/README.md). The prior build was
+`97de3a569d32ab14f3d0e67d330bade305237128`. Roundhouse remains the only start.
+
+- **Trinity Wash** has 27 placements. Turn at the cut guardrail near
+  (410, 12569). The fallen pylon points downhill to the cargo door and
+  its salvageable transponder. Two paths climb aboard the upper deck.
+- **Tin Wing Filling Station** has 33 placements. Turn at the old price
+  sign around (−1052, 12124) on the Stockyards road. Pull under the wing
+  or walk around the fuselage to the spare tire and pump kit.
+- These are separate uses of aircraft pack 8581118227. The north now has
+  173 placements in 23 streaming groups. Eden retains 209 waterworks
+  placements and 6,594 stems. Both areas together use 95 selected parts
+  from 27 owner files plus nine tree sources. The local installer also
+  accepts the original 83 Iron Exchange models as a separate verified ZIP.
+  No preview-only sections or raw binaries accompany this commit.
+
+A fresh six-file install passed 18 native checks, including 16 walks
+(1,137.6 m), mapped returns, the E prompt, all five pickup receipts and
+save restoration. The two new beacons preserve all 2,780 DFW and 700 Waco
+lots. From Roundhouse the drive covered 1,198 m to I-35 and 6,300 m to the
+Metroplex. The other two drives continued 5,911 m northwest and 5,588 m
+along Chalk. The truck took threat and radiation damage without collisions.
+The Tin Wing turnoff, park, exit, reboard and departure covered 746 m.
+
+The earlier Iron Exchange installer refused the newly shared salvage paths.
+Its exception now requires an exact placement, tag and public checksum.
+The full install passed a native audit of 337 assignments across 83 models,
+then Waco, both aircraft recoveries, all 23 groups and Vault 25. Four older
+blend materials have opaque images. The audit reported zero failures.
+
+Godot 4.6.3 import, `python tools/validate.py`,
+`python tools/north/check_layout.py --strict`,
+`python tools/eden/check_layout.py`, `python tools/north/test_stage.py`
+and `python tools/waco_exchange/test_shared_salvage.py` passed.
+The two fresh source suites used `SKIP_WORLD_CAPTURE=1 bash tools/render_qa.sh`
+and `bash tools/render_qa.sh world`. Their 30 frames peaked at 1,163 calls,
+2,103,265 visible triangles and 2,559,707,243 modeled bytes on llvmpipe.
+Hardware checks on an Arc A750 and a phone are outstanding.
+
+`taskset -c 0,1 bash tools/verify.sh` passed 357/357, Scarlet and 28 class
+checks with an isolated profile. The same two navigation edge warnings,
+ObjectDB cleanup warning and SubViewport warning remain. The next pass
+covers the inspection lane near Abbott and a water point on Chalk.
+
+---
+
+# Earlier build 01 · North road and Eden
 
 Use `git rev-parse HEAD` on `codex/north-highway`. Base
 `a15fa729c3548cfd314b1d70a444a762e1ee6893` includes the integrated north
