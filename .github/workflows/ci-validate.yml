@@ -4,8 +4,6 @@ permissions:
   contents: read
 jobs:
   validate:
-    # The isolated review branch runs the same verification after regenerating renderer evidence.
-    if: github.ref_name != 'dot/unified-integration-20261228' && github.head_ref != 'dot/unified-integration-20261228'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
