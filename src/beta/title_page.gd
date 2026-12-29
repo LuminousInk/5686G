@@ -11,6 +11,8 @@ var picture: Texture2D
 var sure := false
 # Page of the credits on show, or -1.
 var leaf := -1
+# The finished yard was chosen, which keeps a save of its own.
+var built := false
 
 
 func _init(owner_desk) -> void:
@@ -26,6 +28,7 @@ func rows() -> Array:
 	if FileAccess.file_exists(SLOT):
 		list.append(["Continue","continue"])
 	list.append(["New story","new"])
+	list.append(["Built-up Boneyard","built"])
 	list.append(["Explore Texas","explore"])
 	list.append(["Credits","credits"])
 	list.append(["Quit","quit"])
@@ -38,7 +41,7 @@ func unit() -> float:
 
 func box(i: int) -> Rect2:
 	var u := unit()
-	return Rect2(84*u,desk.size.y*.5+(14+54*i)*u,420*u,52*u)
+	return Rect2(84*u,desk.size.y*.5+(4+50*i)*u,420*u,48*u)
 
 
 func draw() -> void:
@@ -65,9 +68,9 @@ func draw() -> void:
 		var place := box(i)
 		var on := i==at
 		if on:
-			desk.draw_rect(Rect2(place.position+Vector2(0,12*u),Vector2(4*u,30*u)),LIT)
+			desk.draw_rect(Rect2(place.position+Vector2(0,10*u),Vector2(4*u,30*u)),LIT)
 		var words: String = "Start over? This replaces your saved yard" if on and sure else list[i][0]
-		desk.draw_string(face,place.position+Vector2(20*u,38*u),words,HORIZONTAL_ALIGNMENT_LEFT,-1,roundi((20 if on and sure else 30)*u),LIT if on else Color(PLAIN,.8))
+		desk.draw_string(face,place.position+Vector2(20*u,36*u),words,HORIZONTAL_ALIGNMENT_LEFT,-1,roundi((20 if on and sure else 30)*u),LIT if on else Color(PLAIN,.8))
 	if desk.hint:
 		desk.draw_string(face,Vector2(88*u,desk.size.y-44*u),desk.hint,HORIZONTAL_ALIGNMENT_LEFT,-1,roundi(20*u),LIT)
 
@@ -82,7 +85,9 @@ func choose(i: int) -> void:
 
 func act() -> void:
 	match String(rows()[at][1]):
-		"continue": desk.resumed.emit()
+		"continue":
+			built = false
+			desk.resumed.emit()
 		"new":
 			if FileAccess.file_exists(SLOT) and not sure:
 				sure = true
@@ -90,6 +95,9 @@ func act() -> void:
 				return
 			sure = false
 			desk.picked.emit(0)
+		"built":
+			built = true
+			desk.resumed.emit()
 		"explore":
 			desk.exploring = true
 			desk.selected = 1
@@ -98,6 +106,13 @@ func act() -> void:
 			leaf = 0
 			desk.queue_redraw()
 		"quit": desk.quit_requested.emit()
+
+
+# What to do on arrival with a yard that already exists, and what to say.
+func welcome(game) -> String:
+	if built:
+		return YardShow.raise(game)
+	return "Welcome back" if game.saves.load_game() else "That save would not open"
 
 
 func turn_page(event: InputEvent) -> void:

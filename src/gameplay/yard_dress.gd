@@ -1,16 +1,14 @@
 class_name YardDress
 extends RefCounted
 
-const FAR := 60.0
-
 # The loose layer between the plots and the train: wrecks, barriers, poles and heaps of scrap.
 static func lay(game, plan: Dictionary) -> void:
 	var heap := StaticBody3D.new()
 	heap.name = "Clutter"
 	game.get_parent().add_child.call_deferred(heap)
-	for row in plan.yard.halls:
-		hall(heap,row)
+	YardShop.raise(heap,game,plan.yard.shed)
 	through(heap,plan.yard.through)
+	dock(heap,game,plan.factions.yard)
 	# The hoist under the gantry hangs over the road, so nobody can bump into it.
 	for row in plan.yard.hung:
 		var gear := Visuals.mount(heap,{"mesh_path":"res://archive/%s.gltf" % row[0]})
@@ -47,6 +45,22 @@ static func lay(game, plan: Dictionary) -> void:
 		YardMoves.box(heap,model.position+Vector3.UP*tall*.5,Vector3(wide.x,tall,wide.z),row[3])
 
 
+# Planks and a sleeper edge over the concrete loading step.
+static func dock(heap: Node3D, game, paint: Dictionary) -> void:
+	var step: Node3D = game.get_parent().get_node("Step")
+	var kit := BuildWorks.new(paint,"dock",1)
+	for n in 12:
+		kit.box("wood",(n+.5)*.25-1.5,.345,0,.235,.02,2.04)
+	for z: float in [-1.03,1.03]:
+		kit.box("tie",0,.02,z,3.04,.33,.08)
+	for x: float in [-1.52,1.52]:
+		kit.box("tie",x,.02,0,.08,.33,2.1)
+	var body := Node3D.new()
+	body.position = Vector3(step.position.x,0,step.position.z)
+	heap.add_child(body)
+	YardShop.mount(body,kit,paint)
+
+
 # A long car off the rails, on its wheels or, with a fifth number, over on its side.
 static func car(heap: Node3D, model: Node3D, row: Array) -> void:
 	var id: String = str(row[0]).get_file()
@@ -61,34 +75,6 @@ static func car(heap: Node3D, model: Node3D, row: Array) -> void:
 		YardMoves.box(heap,Vector3(row[1],1.2,row[2])+out*high*.5,Vector3(14.0,2.4,high),row[3])
 		return
 	YardMoves.box(heap,Vector3(row[1],high*.5,row[2]),Vector3(14.0,high,2.4),row[3])
-
-
-# One of Temple's buildings, standing in the perimeter. Its front is at the given spot and faces +Z before turning.
-static func hall(heap: Node3D, row: Array) -> void:
-	var stock := load("res://archive/temple/temple.gltf") as PackedScene if ResourceLoader.exists("res://archive/temple/temple.gltf","PackedScene") else null
-	var spot := Transform3D(Basis(Vector3.UP,deg_to_rad(row[3])),Vector3(row[1],0,row[2]))
-	var size := Vector3(18.4,6.8,9.4)
-	var mounted_near:=false
-	if stock:
-		var all := stock.instantiate()
-		for part in [row[0],row[0]+"_far"]:
-			var found := all.find_child(part,true,false) as MeshInstance3D
-			if not found:
-				continue
-			var shell := MeshInstance3D.new()
-			shell.mesh = found.mesh
-			shell.transform = spot
-			shell.layers |= Visuals.BOUNCED
-			if part==row[0]:
-				mounted_near=true
-				size = found.mesh.get_aabb().size
-				shell.visibility_range_end = FAR
-			else:
-				shell.visibility_range_begin = FAR
-			heap.add_child(shell)
-		all.free()
-	if mounted_near:
-		YardMoves.box(heap,spot*Vector3(0,size.y*.5,-size.z*.5),size,row[3])
 
 
 # The boxcar gate: a car standing across the main line with both doors slid back, and a board ramp up to each.

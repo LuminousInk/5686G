@@ -7,6 +7,7 @@ static func run(game, check: Callable) -> void:
 	var plots = game.plots
 	var yard = game.yard
 	var kept: Dictionary = game.saves.snapshot().duplicate(true)
+	await preload("res://tests/yard_show_checks.gd").run(game,check)
 	game.saves.restore(JSON.stringify(kept,"",true,true))
 	game.yard.clear()
 	await tree.physics_frame
@@ -153,7 +154,7 @@ static func run(game, check: Callable) -> void:
 	for plot in plots.plan.plots:
 		if plot.size=="wall":
 			ring.append_array(plot.units.map(func(unit): return Vector2(unit[0],unit[1])))
-	for row in plots.plan.yard.halls+[["shed"]+plots.plan.yard.shed]:
+	for row in [["shed"]+plots.plan.yard.shed]:
 		ring.append(Vector2(row[1],row[2]))
 	ring = Geometry2D.convex_hull(ring)
 	var inside := true

@@ -92,7 +92,8 @@ static func ours(node: Node, game) -> bool:
 		# People walk on and off; crews are meant to be there.
 		if node==game.people:
 			return true
-		if node==game.plots or node==game.player:
+		# Anybody walking about only happens to be there.
+		if node==game.plots or node is CharacterBody3D:
 			return true
 		if node is StaticBody3D and node.has_meta("plot"):
 			return true

@@ -112,10 +112,10 @@ static func apply(game, plan: Dictionary) -> void:
 		swept.surface_set_material(i,view.mesh.surface_get_material(i))
 	swept.lightmap_size_hint = view.mesh.lightmap_size_hint
 	view.mesh = swept
+	# The baked shed gives way to the brick shop.
 	var shed: Node3D = zone.get_node("Shed9")
-	var middle: Vector3 = (shed.get_node("Mesh").global_transform*shed.get_node("Mesh").get_aabb()).get_center()
-	middle.y = 0
-	shed.global_transform = Transform3D(Basis(Vector3.UP,deg_to_rad(plan.yard.shed[2])),Vector3(plan.yard.shed[0],0,plan.yard.shed[1]))*Transform3D(Basis(),-middle)*shed.global_transform
+	shed.get_node("Mesh").hide()
+	shed.get_node("Collider").set_deferred("disabled",true)
 	YardDress.lay(game,plan)
 	var solid := ConcavePolygonShape3D.new()
 	solid.set_faces(faces)

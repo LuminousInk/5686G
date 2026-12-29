@@ -49,11 +49,23 @@ static func build(game, cursor: int) -> Dictionary:
 	var list: Array = plots.options(i)
 	for spec in list:
 		var why: String = plots.fault(i,spec.id)
-		rows.append(PadPages.row(spec.name,"",why!=""))
+		rows.append(PadPages.row(spec.name,brief(why),why!=""))
 	var pick: Dictionary = list[mini(cursor,list.size()-1)]
 	var fault: String = plots.fault(i,pick.id)
-	return {"title":title,"rows":rows,"keys":[["Enter","Upgrade" if pick.size=="wall" else "Build"],leave],"detail":detail(plots,pick,PadPages.price(game,pick.tiers[0].cost),
+	var stats := PadPages.price(game,pick.tiers[0].cost)
+	if pick.size!="wall":
+		stats.append(["Power free",str(maxi(0,plots.power.spare()))])
+	var keys := [leave] if fault else [["Enter","Upgrade" if pick.size=="wall" else "Build"],leave]
+	return {"title":title,"rows":rows,"keys":keys,"detail":detail(plots,pick,stats,
 		(fault+".\n" if fault else "")+effects(pick.tiers[0])+"\n"+pick.text)}
+
+
+# A word or two for the list; the whole reason is beside it.
+static func brief(why: String) -> String:
+	for pair in [["Already","Built"],["will not work","Rival"],["power","Power"],["Needs","Materials"],["raid","Raid"],["Hand-built","Blocked"]]:
+		if pair[0] in why:
+			return pair[1]
+	return ""
 
 
 # What stands here: row one is its next tier, the rest are the people who work it.
@@ -75,7 +87,18 @@ static func standing(game, i: int, title: String, leave: Array) -> Dictionary:
 	if crew.need(i):
 		stats.append(["Crew","%d of %d" % [site.crew.size(),crew.need(i)]])
 	var text := (why+".\n" if why else "")+effects(plots.level(i))
-	if cursor>0:
+	if plots.power.supply and spec.size!="wall":
+		stats.append(["Power","%d of %d used" % [plots.power.used(),plots.power.supply]])
+	if plots.desk.sure:
+		var back: Dictionary = plots.harm.scrap(i)
+		stats = [["You get back",""]]
+		for id in back:
+			if back[id]:
+				stats.append([PadPages.label(id),"+%d" % back[id]])
+		text = "Press again to pull it down. The plot stays clear and the crew wait here for the next job."
+		if spec.id=="powerhouse":
+			text += " Everything that runs off it goes dark."
+	elif cursor>0:
 		keys.push_front(["Enter","Change"])
 		text = "Put someone else in this place. Whoever had it takes their old job."
 	elif hurt:
@@ -88,6 +111,9 @@ static func standing(game, i: int, title: String, leave: Array) -> Dictionary:
 		stats.append_array(PadPages.price(game,spec.tiers[tier].cost))
 		if cursor==0:
 			text += "\n\nNext: "+effects(spec.tiers[tier]).replace("\n",". ")
+			var nest := YardNests.of(plots.plan.plots[i])
+			if nest:
+				text += ". "+("Puts up the %s, with a marksman" if tier==1 else "A better rifle for the %s") % nest.name
 	return {"title":title,"rows":rows,"keys":keys,"detail":detail(plots,{"name":level_name(spec,tier),"faction":spec.faction},stats,text)}
 
 

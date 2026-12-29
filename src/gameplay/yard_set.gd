@@ -50,6 +50,7 @@ func setup(session) -> void:
 		add_child(valley)
 		if YardWilds.ready():
 			YardWilds.new().build(self,game,clear_of)
+		game.corridor.sectors.instantiated.connect(YardStands.dress)
 
 
 # The yard's bounce lives in its baked maps, so moving things need their own in shade.

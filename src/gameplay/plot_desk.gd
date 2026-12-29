@@ -93,7 +93,8 @@ func input_key(key: int) -> void:
 				cursor = first_choice(at)
 			elif site.building:
 				if cursor>0:
-					plots.crew.swap(at,cursor-1)
+					if not plots.crew.swap(at,cursor-1):
+						plots.game.notify("Not during a raid" if plots.game.yard.defense.active else "Nobody else is free to work here")
 				elif site.condition<1:
 					plots.harm.pay(at)
 				elif site.tier<3:
@@ -101,10 +102,13 @@ func input_key(key: int) -> void:
 			elif plots.build(at,plots.options(at)[cursor].id):
 				cursor = 0
 		KEY_C:
-			if site.building:
+			if site.building and site.tier<3:
 				site.auto = not site.auto
 		KEY_X:
 			if site.building:
+				if plots.game.yard.defense.active:
+					plots.game.notify("Not during a raid")
+					return
 				if sure and plots.demolish(at):
 					cursor = 0
 				sure = not sure and site.building!=""

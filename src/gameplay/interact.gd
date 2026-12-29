@@ -21,6 +21,8 @@ func focus() -> String:
 	var wire: String = game.director.opening.wire_hint(body) if game.director else ""
 	if wire:
 		return wire
+	if body and body.has_meta("climb"):
+		return "Climb up" if body.get_meta("up") else "Climb down"
 	if body and body.has_meta("resource_id"):
 		return "Salvage "+body.get_meta("resource_id")
 	if RandyInteraction.is_randy(body):
@@ -63,6 +65,8 @@ func use() -> bool:
 	var body = game.aim(3.5)
 	if body and body.get_meta("piece","")=="boxcar_gate":
 		return game.yard.toggle_gate(body)
+	if doing.begins_with("Climb "):
+		return YardNests.climb(game,body)
 	if doing=="Open vault":
 		return game.saves.open_door(body)
 	if doing in ["Take the wire","Wire up the gate gun"]:

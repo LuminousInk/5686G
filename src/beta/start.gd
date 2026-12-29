@@ -277,7 +277,7 @@ func launch(index):
 		game.director.begin()
 	elif continuing:
 		continuing = false
-		game.notify("Welcome back" if game.saves.load_game() else "That save would not open")
+		game.notify(menu.front_page.welcome(game))
 	else:
 		game.notify("E   Interact     •     B   Build     •     V   Start raid" if not index else menu.STOPS[index][1]+"    /    F1   Travel")
 

@@ -96,9 +96,7 @@ func fault(i: int, id: String) -> String:
 		return short
 	if occupied(i):
 		return "Hand-built pieces are in the way"
-	if not game.bag.accepts(price(spec.tiers[0])):
-		return "Not enough materials"
-	return ""
+	return PlotPage.missing(game,spec.tiers[0].cost)
 
 
 func occupied(i: int) -> bool:
@@ -130,7 +128,10 @@ static func price(level: Dictionary) -> Dictionary:
 
 
 func clear_site(i: int) -> bool:
-	if sites[i].clear or game.yard.defense.active:
+	if sites[i].clear:
+		return false
+	if game.yard.defense.active:
+		game.notify("Not during a raid")
 		return false
 	if power.locked(i):
 		game.notify("This plot opens at %d power" % plan.plots[i].needs)

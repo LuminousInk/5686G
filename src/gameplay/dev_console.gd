@@ -1,6 +1,6 @@
 extends Node
 
-const COMMANDS := ["give_res","grant_xp","spawn_wave","spawn_car","god","storm","storm_at","storm_off"]
+const COMMANDS := ["give_res","grant_xp","spawn_wave","spawn_car","god","storm","storm_at","storm_off","yard_built"]
 var game
 var console
 
@@ -17,6 +17,11 @@ func _exit_tree() -> void:
 	if is_instance_valid(console):
 		for id in COMMANDS:
 			console.unregister_command(id)
+
+
+# The whole yard finished, on its own save.
+func yard_built() -> void:
+	game.notify(YardShow.raise(game))
 
 
 func give_res(id: String, amount: int) -> void:

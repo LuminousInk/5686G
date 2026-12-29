@@ -77,14 +77,16 @@ func run() -> void:
 		await ticks(38)
 		check(absf(player.position.y - 0.35) < 0.01 and player.is_on_floor(), "35 cm step")
 		if YardMoves.ready():
-			# The shed behind the north-west plot, met square on from inside the yard.
-			var shed_at := Vector2(-28.8, -24.2)
-			var inward := Vector2(-.363, .932)
-			player.position = Vector3(-30.8, 0.003, -19.0)
+			# The brick shop beside the roundhouse, met square on from inside the yard, clear of the wreck.
+			var shed: Array = zone.get_node("Game").plots.plan.yard.shed
+			var shed_at := Vector2(shed[0], shed[1])
+			var inward := Vector2(0, 1).rotated(-deg_to_rad(shed[2]))
+			var beside := shed_at+inward*12.5+inward.orthogonal()*4.0
+			player.position = Vector3(beside.x, 0.003, beside.y)
 			player.move(-inward)
 			await ticks(80)
 			var stopped := (Vector2(player.position.x, player.position.z)-shed_at).dot(inward)
-			check(stopped > 4.2 and stopped < 5.0, "wall blocks movement")
+			check(stopped > 9.6 and stopped < 10.7, "wall blocks movement")
 		else:
 			# Without the complete freight archive, use the original baked Shed9.
 			player.position = Vector3(-20, 0.003, -10)
