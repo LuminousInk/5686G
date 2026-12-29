@@ -108,6 +108,21 @@ func brush(sector: String, x: float, z: float, height: float) -> void:
 		masonry.place("sprig",p,Vector3(height*1.92,height,1),"b59a62",turn)
 
 
+# Short-range task light. Only the crew benches still have power.
+func fixture(p: Vector3, tint: String) -> void:
+	trim(p,Vector3(1.53,.105,.28),"4e5650")
+	trim(p-Vector3.UP*.067,Vector3(1.43,.045,.21),tint,"lamp")
+	var bulb := OmniLight3D.new()
+	bulb.position = p-Vector3.UP*.28
+	bulb.light_color = Color(tint)
+	bulb.light_energy = 3.8
+	bulb.omni_range = 4.7
+	bulb.distance_fade_enabled = true
+	bulb.distance_fade_begin = 20.
+	bulb.distance_fade_length = 12.
+	add_child(bulb)
+
+
 func finish() -> void:
 	for style: String in masonry.batches:
 		# Explicit setters also populate the Compatibility renderer's packed

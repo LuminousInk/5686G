@@ -23,7 +23,11 @@ func run() -> void:
 		print("IMPACT ",body))
 	var ok := await drive("wattz",[Vector2(14,27),Vector2(43,20),Vector2(73,9.1),Vector2(91,8)])
 	if ok:
+		ok = await drive("wattz",[Vector2(74,24),Vector2(90,24),Vector2(103,24)])
+	if ok:
 		ok = await drive("capitol",[Vector2(15,21),Vector2(15,42),Vector2(15,60)])
+	if ok:
+		ok = await drive("capitol",[Vector2(13,21.84),Vector2(24,21.84),Vector2(35,22.61)])
 	print("DRIVE ok=",ok," impacts=",bumps)
 	quit(int(not ok or bumps>0))
 

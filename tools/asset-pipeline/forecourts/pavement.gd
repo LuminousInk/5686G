@@ -1,8 +1,10 @@
 extends RefCounted
 
 # A worn surfacing layer on the existing Terrain3D body. Intersect paint and
-# asphalt with each actual eight-metre relief triangle. The grade is affine
-# inside each triangle, including across the SH-130 approach.
+# asphalt with each eight-metre Terrain3D triangle. The height samples agree
+# with Relief at the grid nodes. The engine splits the squares from a to d,
+# while Relief.grade interpolates from b to c. Using grade inside the cell
+# would put patches of road under the terrain or leave them in midair.
 var stream
 var sector: String
 var host: Node3D
@@ -34,12 +36,17 @@ func paint(points: Array, tone: String, height := .019) -> void:
 			var b := Vector2(x+8,z)
 			var c := Vector2(x,z+8)
 			var d := Vector2(x+8,z+8)
-			for tri in [PackedVector2Array([a,b,c]),PackedVector2Array([c,b,d])]:
+			var va: Vector3 = stream.location(sector,[x,height,z],cache)
+			var vd: Vector3 = stream.location(sector,[x+8,height,z+8],cache)
+			for k in [b,c]:
+				var vk: Vector3 = stream.location(sector,[k.x,height,k.y],cache)
+				var tri := PackedVector2Array([a,k,d])
 				for poly in Geometry2D.intersect_polygons(rim,tri):
 					var idx := Geometry2D.triangulate_polygon(poly)
 					for i in idx:
 						var q: Vector2 = poly[i]
-						var v: Vector3 = stream.location(sector,[q.x,height,q.y],cache)
+						var uv := (q-a)/8.
+						var v := va+(vk-va)*absf(uv.x-uv.y)+(vd-va)*minf(uv.x,uv.y)
 						mesh.set_color(Color(tone))
 						mesh.set_uv(Vector2(v.x,v.z)*.16)
 						mesh.add_vertex(host.to_local(v))

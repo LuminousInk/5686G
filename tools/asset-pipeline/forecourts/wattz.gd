@@ -25,6 +25,7 @@ func schedule() -> void:
 	stream.steps.append(transfer)
 	stream.steps.append(dispatch)
 	stream.steps.append(bus_stop)
+	stream.steps.append(recovery)
 	stream.steps.append(road)
 	stream.steps.append(yard)
 	stream.steps.append(approaches)
@@ -188,6 +189,11 @@ func yard() -> void:
 		surface.rect(x-1.,.23,2.,1.59,"4e4a44",.028)
 	for i in 7:
 		surface.rect(123.,-12+i*2,.26,.8,"eedfbf")
+	# Loop behind the bus stop. Keep a clear two-way aisle at the counter.
+	surface.paint([[61,18.29],[72,14.79],[80,21],[95,20],[102,15],[116,14],
+		[111,23],[108,29],[104,30],[79,30],[74,28]],"796f65")
+	for x in [80.,84.,88.,92.,96.,100.,104.]:
+		surface.rect(x,26.2,.1,3.57,"dbbd76")
 	surface.publish()
 
 
@@ -222,3 +228,64 @@ func approaches() -> void:
 		slab(Vector3(x,-9.48,-23.44),Vector3(.33,1.04,.33),YELLOW,true,"drum")
 	lettering("DISTRICT   7",Vector3(167,11.98,-18.08),.77,CREAM)
 	lettering("INTAKE   /   02",Vector3(112,-3,-26.42),.5,CREAM)
+
+func recovery() -> void:
+	# District seizure desk. The licensed repair line faces the public queue.
+	const H := -15.64
+	slab(Vector3(87.5,H-.27,33),Vector3(17,.54,6),"aa9a82")
+	slab(Vector3(87.5,H+1.76,35.76),Vector3(16.94,3.52,.33),STEEL)
+	for x in [79.34,84.57,90.43,95.66]:
+		slab(Vector3(x,H+1.88,30.45),Vector3(.21,3.76,.21),STEEL)
+		trim(Vector3(x,H+.52,30.45),Vector3(.28,1.04,.28),YELLOW)
+		for y in [.29,.65]:
+			trim(Vector3(x,H+y,30.45),Vector3(.29,.13,.29),STEEL)
+		trim(Vector3(x,H+3.49,32.98),Vector3(.19,.27,5.45),OXIDE)
+	slab(Vector3(87.5,H+3.82,33),Vector3(17.84,.31,6.73),JADE)
+	trim(Vector3(87.5,H+3.64,29.62),Vector3(17.88,.13,.15),YELLOW)
+	trim(Vector3(87.5,H+4.64,30.16),Vector3(14.43,1.52,.31),CREAM)
+	lettering("W A T T Z     /     ASSET   RECOVERY",Vector3(87.5,H+4.65,29.984),.59,STEEL,180)
+	for sign in [[81.95,"03    DISPOSAL"],[87.45,"02    TEST"],[93.02,"01    INTAKE"]]:
+		var x: float = sign[0]
+		trim(Vector3(x,H+2.95,35.54),Vector3(4.18,.92,.08),JADE)
+		lettering(sign[1],Vector3(x,H+2.95,35.478),.38,CREAM,180)
+		trim(Vector3(x,H+.01,30.32),Vector3(3.92,.017,.1),YELLOW)
+	# Twin receiver whips, bonded to the bench through the rear wall.
+	for x in [85.34,89.79]:
+		trim(Vector3(x,H+4.77,35.39),Vector3(.121,9.54,.121),OXIDE,"drum")
+		for j in 4:
+			trim(Vector3(x,H+8.93-j*.61,35.39),Vector3(1.04+.31*j,.063,.069),STEEL)
+	trim(Vector3(87.56,H+6.19,35.39),Vector3(4.47,.11,.14),STEEL)
+	trim(Vector3(87.68,H+1.75,35.485),Vector3(11.32,.18,.23),OXIDE)
+	for x in [87.52,92.59]:
+		fixture(Vector3(x,H+3.611,33.21),"ffdeb2")
+	item("fan",85.56,H+.873,35.12,153,false)
+	item("coffee",93.94,H+.872,31.18,-19,false)
+	item("loose",84.85,H,33.62,-12)
+	item("locker",94.65,H,35.05,180)
+	item("station",92.9,H,31.07,180)
+	item("terminal",92.23,H+.872,31.08,175,false)
+	item("papers",93.33,H+.874,30.98,18,false)
+	item("seat",92.25,H,32.19,-12)
+	item("file",94.72,H,32.03,180)
+	item("box",91.59,H,34.95,14)
+	item("bench",88.93,H,34.81,180)
+	item("station",86.55,H,35.04,180)
+	item("radio",87.04,H+.872,35.01,90,false)
+	item("radio",86.41,H+.872,35.1,76,false)
+	item("bike",88.9,H,30.94,5)
+	item("parts",81.04,H,34.37,180)
+	item("loose",83.53,H,34.61,-16)
+	item("case",80.44,H,31.82,84)
+	for i in 2:
+		item("chain",79.12,H,31.55+i*2.9,90)
+	# A retired company shuttle provides parts for the live shift route.
+	const M := -15.35
+	slab(Vector3(103.5,M-.31,33),Vector3(11,.62,6),"8c8176")
+	item("coach",103.47,M-.04,34.05,0)
+	item("moto",105.57,M,31.14,-15)
+	item("fuel",104.32,M,31.76,33)
+	item("no_parking",98.35,M,30.32,177)
+	for x in [99.24,101.53]:
+		item("cone",x,M,30.89)
+	for at in [[78,32],[77.4,34],[86,36.5],[96.4,35.6],[103,36.5],[109.7,32]]:
+		brush("wattz",at[0],at[1],.73)

@@ -2,11 +2,18 @@ extends SceneTree
 
 # In a private, staged checkout. Run --headless or supply --resolution and
 # --disable-render-loop for real game captures via FORECOURT_VIEWS.
+const Apron = preload("apron.gd")
 const WALK := {
-	"wattz":[[14,27],[43,20],[74,10],[79,21],[89,20],[89,18],[93,17],[93,12],[103,12],[102.9,5],[103,-6],
+	"wattz":[[14,27],[43,20],[74,10],[79,21],
+		[86,26],[86,33],[93,33],[86,33],[86,26],[103,25],[102.8,31],[102.8,25],
+		[89,20],[89,18],[93,17],[93,12],[103,12],[102.9,5],[103,-6],
 		[106,-8],[112,-9],[112,-21],[112,-9],[117,-4],[121,0],[127,0],
 		[127,-12],[127,-17],[125,-18],[127,-18],[127,-22],[128,-18],[127,0]],
-	"capitol":[[13,50.5],[17,50.5],[21,50.5],[25,50.5],[26.4,50.6],[26.8,52],[26.8,50],[31,50],[38.65,50],[38.72,45.5],[33,45.5],[32,45.4],[32,42],[38.6,42],[38.6,37.9],[35,37.9],[29.5,37.9],[29.4,39.9],[24.9,39.9],[19,39.9],[15,39.9]]
+	"capitol":[[13,50.5],[17,50.5],[21,50.5],[25,50.5],[26.4,50.6],[26.8,52],[26.8,50],
+		[31,50],[38.65,50],[38.72,45.5],[33,45.5],[32,45.4],[32,42],
+		[38.6,42],[38.6,37.9],[35,37.9],[29.5,37.9],[29.4,39.9],[24.9,39.9],
+		[19,39.9],[15,39.9],
+		[15,23],[23,23],[32,23],[36,23],[36,26.3],[42,25.95],[36,26.3],[36,23],[24,23]]
 }
 var world
 var game
@@ -81,6 +88,8 @@ func visit(id: String) -> bool:
 	if not measure(site,id):
 		return false
 	var ok := check_bases(site)
+	if not Apron.check(site,id):
+		ok = false
 	if not truck_access(id):
 		ok = false
 	for at in points:
@@ -111,9 +120,9 @@ func visit(id: String) -> bool:
 func truck_access(id: String) -> bool:
 	var clear := 0
 	var tested := 0
-	var lanes := [[62,13,73,9.1],[73,9.1,92,8]]
+	var lanes := [[62,13,73,9.1],[73,9.1,92,8],[79,24,104,24]]
 	if id=="capitol":
-		lanes = [[15,22,15,34],[15,34,15,60],[15,60,21,60]]
+		lanes = [[15,22,15,34],[15,34,15,60],[15,60,21,60],[17,21.84,36,21.84]]
 	var space: TruckSpace = game.car.space
 	for lane in lanes:
 		var start := Vector2(lane[0],lane[1])
@@ -197,7 +206,7 @@ func measure(site, id: String) -> bool:
 		roles[tag] = roles.get(tag,0)+n
 	print("SITE ",id," models=",count," source_triangles=",tris," surfaces=",surfaces,
 		" max_texture=",biggest," placements=",roles," real_colliders=",site.support.get_child_count())
-	return count==(65 if id=="wattz" else 54) and biggest>0 and biggest<=2048 and site.models.size()==site.placements.size()
+	return count==(91 if id=="wattz" else 80) and biggest>0 and biggest<=2048 and site.models.size()==site.placements.size()
 
 
 func walk(base: Vector3, goal: Vector2) -> bool:
@@ -229,6 +238,20 @@ func walk(base: Vector3, goal: Vector2) -> bool:
 
 
 func views(id: String) -> Array:
+	if OS.get_environment("FORECOURT_DETAIL")=="1":
+		if id=="wattz":
+			return [
+				["recovery-wide",Vector3(103,-7.15,15),Vector3(93,-13.79,31.9),56],
+				["recovery-approach",Vector3(96,-14.119,20),Vector3(88,-13.48,31.56),58],
+				["recovery-test",Vector3(86.71,-13.99,31.87),Vector3(87.25,-14.58,35.32),69],
+				["recovery-shift",Vector3(103,-14.013,25),Vector3(95,-10.21,3),66]
+			]
+		return [
+			["poseidon-wide",Vector3(12,-25.34,9.5),Vector3(30,-31.27,28.7),66],
+			["poseidon-inlet",Vector3(23,-32.445,14),Vector3(36,-31.8,20.7),70],
+			["poseidon-pumps",Vector3(28.94,-32.77,22.5),Vector3(36,-32.89,23),74],
+			["poseidon-bay",Vector3(39.24,-32.77,26.26),Vector3(44,-33.05,26.42),74]
+		]
 	if id=="wattz":
 		return [
 			["wattz-wide",Vector3(88,-3,38),Vector3(120,-5.7,-18),55],

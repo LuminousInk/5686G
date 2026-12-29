@@ -18,6 +18,7 @@ func schedule() -> void:
 	stream.steps.append(arcade)
 	stream.steps.append(checkout)
 	stream.steps.append(aisles)
+	stream.steps.append(service)
 	stream.steps.append(verge)
 
 
@@ -159,6 +160,7 @@ func verge() -> void:
 		[30,65],[11,65],[11,52],[15,48],[15,35],[11,31]],"86817a")
 	for z in [22.,25.6,29.2,58.,61.6]:
 		surface.rect(22,z,6,.11,"f4d999")
+	surface.paint([[11,20],[11,12],[17,9],[32,9],[34,20]],"80766b")
 	surface.publish()
 	# A single wreck holds the empty parking row. Keep the right shoulder free.
 	slab(Vector3(-16.64,-1.4,7.54),Vector3(7.64,2.73,7.13),"978a78")
@@ -168,7 +170,61 @@ func verge() -> void:
 	item("shunt",-15.99,-.035,10.51)
 	item("jersey",-17.67,-.035,10.51)
 	slab(Vector3(15.65,-1.86,3.65),Vector3(6.9,2.33,6.39),"8f7e66")
-	for at in [[22,22],[24,21],[34,26],[39,30],[23,62],[29,63],[38,57]]:
+	for at in [[25.8,10.7],[28.2,29.75],[35,31],[44,31.3],[23,62],[29,63],[38,57]]:
 		brush("capitol",at[0],at[1],.53)
 	item("bin",14.55,-.695,3.6,90)
 	item("debris",15.51,-.675,4.12,90,false)
+
+
+func service() -> void:
+	# Poseidon station north of the Mart. Local -X follows the highway north.
+	# Bridge the crossfall between the pump islands and the back of the bay.
+	const PAD := -.74
+	slab(Vector3(-23.3,PAD-.89,-6),Vector3(20.22,1.78,18.8),"a49681")
+	item("poseidon",-23.3,PAD-.06,-4.5,180)
+	ramp(-26.98,PAD,3.4,12.53,3.07,-.058)
+	# Pump islands share a deck height, but the canopy is offset to the south.
+	for x in [-24.665,-17.337]:
+		# The imported kerbs sit 10 cm above the bottom of the signpost.
+		slab(Vector3(x,PAD+.05,1.24),Vector3(1.09,.15,4.12),IRON)
+		item("pump",x,PAD+.31,1.94,44)
+		item("pump",x,PAD+.31,.71,-136)
+		for edge in [-1.,1.]:
+			trim(Vector3(x+.97*edge,PAD+.009,-1.02),Vector3(.082,.015,7.52),HONEY)
+	item("v8",-27.37,PAD,-.54,-6)
+	item("ice",-20.27,PAD,-6.47,-3)
+	item("no_parking",-15.18,PAD,-6.21)
+	item("cone",-14.87,PAD,-5.12)
+	item("cone",-14.25,PAD,-4.52)
+	item("jersey",-14.13,PAD,-.41,7)
+	item("fuel",-25.14,PAD,-1.85,34)
+	# The bay is open on its west side. Keep its centre clear for the walk-in.
+	const BAY := PAD+.278
+	item("bench",-17.01,BAY,-13.39,0)
+	item("locker",-18.58,BAY,-13.37,0)
+	item("fuel",-16.64,BAY,-12.63,34)
+	item("box",-19.12,BAY,-11.9,5)
+	item("moto",-16.98,BAY,-10.51,95)
+	# Strip a van behind the north island. The coupe still holds its place in line.
+	item("fleet",-31.16,PAD,-1.17,-4)
+	for i in 5:
+		item("chain",-33.27,PAD,1.83-i*2.904,90)
+	item("fallen",-33.12,PAD,-12.71,87)
+	item("loose",-31.76,PAD,-10.52,38)
+	item("debris",-31.3,PAD+.01,-7.81,67,false)
+	for at in [[30,10.3],[36,10.2],[39,10.5],[47.46,12.1],[47.51,16.3]]:
+		brush("capitol",at[0],at[1],.69)
+	# Anchor the task light across the rails below the broken roof.
+	trim(Vector3(-17.63,BAY+2.61,-12.87),Vector3(3.68,.095,.21),IRON)
+	fixture(Vector3(-17.63,BAY+2.52,-12.87),"ffd6a1")
+	for x in [-19.6,-15.65]:
+		slab(Vector3(x,PAD+.46,-5.77),Vector3(.18,.92,.18),HONEY,true,"drum")
+		trim(Vector3(x,PAD+.7,-5.77),Vector3(.194,.18,.194),IRON,"drum")
+	trim(Vector3(-17.64,PAD+3.12,-7.58),Vector3(3.85,.49,.26),TILE)
+	lettering("S E R V I C E",Vector3(-17.64,PAD+3.12,-7.43),.283,MILK)
+	# The north wall doubles as an advertisement for passing motorists.
+	for z in [-3.,3.]:
+		trim(Vector3(-12.05,2.93,z),Vector3(.14,2.18,5.29),RED)
+		trim(Vector3(-12.07,1.88,z),Vector3(.16,.09,5.26),HONEY)
+	lettering("FRESH",Vector3(-12.14,2.99,-3),.98,MILK,-90)
+	lettering("DAILY",Vector3(-12.14,2.99,3),.98,MILK,-90)
