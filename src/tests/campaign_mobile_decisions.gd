@@ -103,6 +103,7 @@ func run()->void:
  if not require(shots>0 and positive_hits>0 and game.hp>0 and game.story.at("act1_timetable","meet"),"normal virtual firing and reload defeat real prologue, advance story without direct health or flags"):
   quit(2);return
  print("FIRST15_REAL_HOSTED_OPENING_AND_COMBAT_PASS")
+ if not await mobile_resize(game):quit(2);return
  if not await mobile_disk(game):quit(2);return
  if not await journey(game):
   quit(2);return
@@ -194,6 +195,8 @@ func meet_ticket(game,choices:Array)->bool:
  if not focus.begins_with("Talk to the Quartermaster"):return false
  await keycode(KEY_E)
  if not game.conversation.active:return false
+ if choices.size()>0 and choices[0]=="Settlers." and game.story.at("act1_pilot_light","available"):
+  if not await origin_resume(game,center):return false
  for words in choices:
   if not await choose_words(game,words):return false
  await finish_talk(game)
@@ -478,3 +481,99 @@ func canceled_bell(game)->bool:
  await mobile_touch(98,at,true);await mobile_touch(98,at,false,true)
  if not require(not game.yard.defense.active and game.story.order==order and game.bag.stock==stock,"actual canceled mobile BELL preserves leader decision"):return false
  return true
+
+# Independent first greeting abandonment canary; use actual public modal and
+# original speaker, no state injection or private checkpoint.
+func origin_resume(game,center:Vector3)->bool:
+ for i in 60:
+  await process_frame
+  if game.story.has("met_ticket") and String(game.modal).begins_with("QUARTERMASTER\n"):break
+ var before:Array=game.story.order.duplicate()
+ var stock:Dictionary=game.bag.stock.duplicate(true)
+ var xp:int=game.progress.xp
+ if not require(game.conversation.active and game.story.has("met_ticket") and origin_missing(game),"origin first greeting marks meeting before selection"):return false
+ var back:=mobile_pad(game,"Escape")
+ if not require(back.is_finite(),"actual public Back control"):return false
+ await mobile_touch(170,back,true);await mobile_touch(170,back,false)
+ for i in 120:
+  await process_frame
+  if not game.conversation.active and game.player.camera.current and game.hud.screen.current().is_empty():break
+ if not require(not game.conversation.active and game.player.camera.current and origin_missing(game) and game.story.order==before and game.bag.stock==stock and game.progress.xp==xp,"early Back returns control without origin, rewards or progression"):return false
+ face(game,center);await physics_frame
+ if not require(String(game.focus()).begins_with("Talk to the Quartermaster"),"ordinary original speaker still accessible"):return false
+ var talk:=mobile_pad(game,"E")
+ if not require(talk.is_finite(),"actual public Talk control"):return false
+ await mobile_touch(171,talk,true);await mobile_touch(171,talk,false)
+ for i in 24:
+  for n in 6:await process_frame
+  if not game.conversation.active:return false
+  var options:Array=Array(String(game.modal).split("\n")).filter(func(line):return line.length()>5 and line[0].is_valid_int() and line.substr(1,4)=="    ")
+  if not options.is_empty():
+   return require(options.size()==3 and "Settlers." in options[0] and "Soldiers." in options[1] and "Religious." in options[2] and origin_missing(game),"origin reopen presents the original three choices without choosing for player")
+  await keycode(KEY_1)
+ return false
+
+func origin_missing(game)->bool:
+ return not game.story.has("origin_settlers") and not game.story.has("origin_soldiers") and not game.story.has("origin_religious")
+
+# Deliberate two-finger actual ownership through real root viewport reflow.
+# Disable reference content stretching only within this test, restore original
+# window state afterwards. No claim about physical Android rotations.
+func mobile_resize(game)->bool:
+ var old_size:=root.size
+ var old_mode:=root.content_scale_mode
+ var old_content:=root.content_scale_size
+ root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED
+ root.content_scale_size=Vector2i.ZERO
+ var ok:bool=await resize_pair(game,Vector2i(390,844),Vector2i(844,390))
+ if ok:ok=await resize_pair(game,Vector2i(844,390),Vector2i(390,844))
+ root.content_scale_size=old_content
+ root.content_scale_mode=old_mode
+ root.size=old_size
+ for i in 8:await process_frame
+ return ok
+
+func resize_blank(t:Thumbs,which:int)->Vector2:
+ var layout=load("res://gameplay/thumbs_portrait_layout.gd")
+ var poss:Array=[layout.stick_center(t.size)] if which==0 else [t.size*Vector2(.72,.30),t.size*Vector2(.78,.40),t.size*Vector2(.88,.30)]
+ for p:Vector2 in poss:
+  if not t.pads.any(func(item):return p.distance_to(item.at)<=item.r*1.18):return p
+ return Vector2.INF
+
+func resize_pair(game,initial:Vector2i,next:Vector2i)->bool:
+ var t:Thumbs=game.front.thumbs
+ var layout=load("res://gameplay/thumbs_portrait_layout.gd")
+ root.size=initial
+ for i in 8:await process_frame
+ if not require(t.size==Vector2(initial) and t.current()=="walk","real canonical viewport "+str(initial)):return false
+ var stick:=resize_blank(t,0)
+ var gaze:=resize_blank(t,1)
+ if not require(stick.is_finite() and gaze.is_finite(),"actual unoccluded walk and camera regions"):return false
+ var step:=Vector2(0,layout.stick_radius(t.size)*.55)
+ var pos:Vector3=game.player.global_position
+ var yaw:float=game.player.rotation.y
+ await mobile_touch(180,stick,true);await mobile_drag(180,stick+step,step)
+ await mobile_touch(181,gaze,true);await mobile_drag(181,gaze+Vector2(20,0),Vector2(20,0))
+ for i in 10:await physics_frame
+ if not require(t.stick==180 and t.gaze==181 and t.axis.length()>.1 and game.player.global_position.distance_to(pos)>.04 and absf(angle_difference(yaw,game.player.rotation.y))>.01,"actual simultaneous walk and look before viewport resize"):return false
+ root.size=next
+ for i in 8:await process_frame
+ if not require(t.size==Vector2(next),"actual viewport reflow "+str(next)):return false
+ pos=game.player.global_position;yaw=game.player.rotation.y
+ var new_gaze:=resize_blank(t,1)
+ if not new_gaze.is_finite():return false
+ await mobile_drag(181,new_gaze+Vector2(38,0),Vector2(38,0))
+ for i in 12:await physics_frame
+ var clean:=t.stick<0 and t.gaze<0 and t.axis==Vector2.ZERO and game.player.global_position.distance_to(pos)<.005 and absf(angle_difference(yaw,game.player.rotation.y))<.00001
+ await mobile_touch(180,stick+step,false,true);await mobile_touch(181,new_gaze,false,true)
+ if not require(clean,"real resized canvas cancels old owners and rejects stale drag"):return false
+ var fresh_stick:=resize_blank(t,0)
+ if not fresh_stick.is_finite():return false
+ var fresh_step:=Vector2(0,layout.stick_radius(t.size)*.55)
+ pos=game.player.global_position;yaw=game.player.rotation.y
+ await mobile_touch(182,fresh_stick,true);await mobile_drag(182,fresh_stick+fresh_step,fresh_step)
+ await mobile_touch(183,new_gaze,true);await mobile_drag(183,new_gaze+Vector2(20,0),Vector2(20,0))
+ for i in 10:await physics_frame
+ var fresh:=t.stick==182 and t.gaze==183 and game.player.global_position.distance_to(pos)>.04 and absf(angle_difference(yaw,game.player.rotation.y))>.01
+ await mobile_touch(183,new_gaze,false,true);await mobile_touch(182,fresh_stick+fresh_step,false,true)
+ return require(fresh and t.stick<0 and t.gaze<0 and t.axis==Vector2.ZERO,"fresh two-finger owners work and release normally after resize")

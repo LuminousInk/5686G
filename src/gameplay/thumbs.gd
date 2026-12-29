@@ -30,6 +30,8 @@ func setup(owner_front) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	Input.emulate_mouse_from_touch = false
+	resized.connect(func():
+		if not mode.is_empty():release())
 	for child in game.player.get_children():
 		if child.has_method("pull_trigger"):
 			route = child
