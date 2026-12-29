@@ -1,0 +1,45 @@
+extends RefCounted
+# Read-only diagnostic: exact native stock mesh and concave collider triangle partition.
+static func classify(p:Vector3)->int:
+ var best:=INF
+ var index:=-1
+ for i:int in YardSet.CARS.size():
+  var row:Array=YardSet.CARS[i]
+  var xf:=Transform3D(Basis(Vector3.UP,-deg_to_rad(float(row[3]))),Vector3(row[1],0.,row[2]))
+  var q:Vector3=xf.affine_inverse()*p
+  var d:=maxf(absf(q.x)/3.4,absf(q.z)/1.2)
+  if d<best:best=d;index=i
+ return index if best<=1.1 else -1
+static func run(zone:Node3D)->bool:
+ var stock:StaticBody3D=zone.get_node_or_null("RollingStock")
+ if stock==null:return false
+ var mesh:MeshInstance3D=stock.get_node_or_null("Mesh")
+ var hit:CollisionShape3D=stock.get_node_or_null("Collider")
+ if mesh==null or hit==null or not hit.shape is ConcavePolygonShape3D:return false
+ var visual:=PackedInt32Array();visual.resize(22)
+ var collision:=PackedInt32Array();collision.resize(22)
+ var outside_visual:=0;var outside_collision:=0
+ for n:int in mesh.mesh.get_surface_count():
+  if mesh.mesh.surface_get_primitive_type(n)!=Mesh.PRIMITIVE_TRIANGLES:return false
+  var a:Array=mesh.mesh.surface_get_arrays(n)
+  var xs:PackedVector3Array=a[Mesh.ARRAY_VERTEX]
+  var ix:PackedInt32Array=a[Mesh.ARRAY_INDEX]
+  for i:int in range(0,ix.size() if not ix.is_empty() else xs.size(),3):
+   var v0:Vector3=xs[ix[i] if not ix.is_empty() else i]
+   var v1:Vector3=xs[ix[i+1] if not ix.is_empty() else i+1]
+   var v2:Vector3=xs[ix[i+2] if not ix.is_empty() else i+2]
+   var k:=classify(mesh.global_transform*((v0+v1+v2)/3.))
+   if k<0:outside_visual+=1
+   else:visual[k]+=1
+ var p:PackedVector3Array=hit.shape.get_faces()
+ for i:int in range(0,p.size(),3):
+  var k:=classify(hit.global_transform*((p[i]+p[i+1]+p[i+2])/3.))
+  if k<0:outside_collision+=1
+  else:collision[k]+=1
+ var ok:=outside_visual==0 and outside_collision==0
+ for i:int in visual.size():
+  var expected:=832 if str(YardSet.CARS[i][0]).begins_with("boxcar") else 652
+  if visual[i]!=expected or collision[i]==0:ok=false
+ print("BAKED_STOCK_NATIVE_PARTITION ",{"visual":visual,"collision":collision,"outside_visual":outside_visual,"outside_collision":outside_collision,"collision_faces":p.size()/3,"exact_visual_expected":ok})
+ return ok
+

@@ -1,0 +1,27 @@
+extends RefCounted
+# Read-only exact paused-state geometry proof. Prior real native ray receipt
+# establishes the original DepotYard physical top; now verify same source triangle.
+static func ground(zone:Node3D)->Array:
+ var c:CollisionShape3D=zone.get_node_or_null("DepotYard/Collider")
+ if c==null or c.disabled or not c.shape is ConcavePolygonShape3D:return []
+ var f:PackedVector3Array=c.shape.get_faces()
+ var out:Array=[]
+ for i:int in range(0,f.size(),3):
+  var a:Vector3=c.global_transform*f[i]
+  var b:Vector3=c.global_transform*f[i+1]
+  var d:Vector3=c.global_transform*f[i+2]
+  if maxf(absf(a.y),maxf(absf(b.y),absf(d.y)))>=.001:continue
+  if (b-a).cross(d-a).length_squared()<.00000001:continue
+  out.append([Vector2(a.x,a.z),Vector2(b.x,b.z),Vector2(d.x,d.z)])
+ return out
+static func contains(tris:Array,p:Vector3)->bool:
+ var v:=Vector2(p.x,p.z)
+ for tri:Array in tris:
+  var a:Vector2=tri[0];var b:Vector2=tri[1];var c:Vector2=tri[2]
+  var d:=b-a;var e:=c-a;var q:=v-a
+  var det:=d.cross(e)
+  if absf(det)<.000000001:continue
+  var u:=q.cross(e)/det;var w:=d.cross(q)/det
+  if u>=-0.000001 and w>=-0.000001 and u+w<=1.000001:return true
+ return false
+

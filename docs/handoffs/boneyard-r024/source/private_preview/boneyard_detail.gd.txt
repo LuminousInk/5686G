@@ -1,0 +1,226 @@
+extends RefCounted
+# Private exact archive detail only. No loot, story, plot, existing visual or route changes.
+const SOURCE:="res://owner_preview/world/boneyard-original-junk.bin"
+const SHA:="b64739b9be7ecc6d32465f9a923f31c1f43fa5eb8de5d506c93826f58adcb79b"
+const BARRELS:="res://owner_preview/world/boneyard-cc0-barrels.bin"
+const BARREL_SHA:="9877d128b297755d837f3055536bc2ce93bfb087781c40a6d26aa0e85ef8876c"
+const GRASS:="res://owner_preview/world/temple/beachgrass-small-alpha-mask.bin"
+const GRASS_SHA:="f3324b25cf56302e6221ed94f69f3d08e30ed1974ab4c70caa439591f933aafe"
+const FORECOURT:={"Parts":["parts","68123927bf1eef0a9f532875d41d81064f8234dbc00aa78f8df0bed6d3d2cfa3",1074],"Loose":["loose","b7c3b75ff2da11544aec24fb2aabf6cdc4149a483c576ad538fb26bd815330ec",576],
+ "Lamp":["lamp","347e056c9f9452d4d961cdcd537b68f6860e220439cc7e26f8d8a5b2225f196d",460],"TrashDebris":["debris","464eb0f1883ab2f4ab45c49fcbc7a049b1cc501d4028c881be53e91d1dc4d2e4",352],"Spade":["spade","cbd90fef4ee3f704bd9bed6d87302d807d631afb0d59e52c557576881e3048dc",244],"ServiceBin":["bin","5025c1e2c932128ee0122b0841c7509c9c6cd9cac066e0ac99531cd5c6a58069",478]}
+const GEOMETRY:={
+ "TirePileA":[7590,1,Vector3(5.728757,3.959988,11.757574)],
+ "TirePileB":[6572,1,Vector3(6.253861,3.618474,9.278139)],
+ "LowDebrisA":[380,1,Vector3(5.627925,1.671982,1.788859)],
+ "LowDebrisB":[368,1,Vector3(6.743121,1.379182,4.369880)],
+ "JunkPileB":[2111,2,Vector3(22.324886,4.432039,17.564379)],
+ "SmallTrashBin":[1090,2,Vector3(2.596391,3.770066,2.597073)],
+ "Parts":[1074,1,Vector3(3.074400,1.952192,1.892694)],
+ "Loose":[576,1,Vector3(1.089142,1.101079,1.196608)],
+ "Grass":[204,1,Vector3(9.730774,6.110328,6.227935)],
+ "Lamp":[460,2,Vector3(.522702,6.635618,2.464708)],
+ "TrashDebris":[352,1,Vector3(3.588772,.347988,1.239388)],
+ "Spade":[244,1,Vector3(1.857166,.081053,.337159)],
+ "ServiceBin":[478,1,Vector3(3.004350,1.414386,1.964534)],
+ "Barrel01":[196,1,Vector3(.707417,.997805,.743822)],
+ "Barrel02":[196,1,Vector3(.707417,.997805,.743822)]
+}
+# Each set is a deliberately authored service/reclamation cluster, no scatter.
+# Role, X, Z, yaw, uniform source scale, solid only when visually substantial.
+const CLUSTERS:={
+ "WestService":[["TirePileA",-49.5,-17.5,20.,.24,true],["LowDebrisA",-46.8,-18.7,-25.,.24,false],["SmallTrashBin",-50.7,-20.,13.,.25,true],["Parts",-47.5,-21.,-12.,.26,true],["Grass",-51.2,-15.2,40.,.10,false]],
+ "EastStorage":[["TirePileB",48.,-24.5,-15.,.24,true],["LowDebrisB",50.6,-24.2,-35.,.24,false],["Parts",47.6,-27.1,76.,.26,true],["SmallTrashBin",50.5,-27.3,24.,.25,true],["Grass",46.,-22.5,155.,.10,false]],
+ "SouthReclaim":[["LowDebrisA",-29.7,34.5,12.,.24,false],["Parts",-31.2,34.5,-16.,.22,true],["Loose",-28.6,36.,50.,.65,true],["Grass",-31.3,36.1,240.,.09,false],["SmallTrashBin",-29.5,38.5,18.,.25,true]],
+ "WestWallFoot":[["Lamp",-46.3,-12.,90.,.65,true],["TrashDebris",-45.6,-14.3,-30.,.50,false],["Grass",-47.9,-13.4,60.,.10,false],["Parts",-45.,-10.5,12.,.22,true]],
+ "EastYardFoot":[["ServiceBin",40.6,-25.3,-10.,.60,true],["TrashDebris",42.5,-23.5,80.,.50,false],["Parts",42.5,-27.,-12.,.22,true],["Grass",39.,-27.,130.,.10,false],["Spade",41.,-27.8,65.,.55,false]],
+ "SouthRailService":[["Parts",33.,31.8,12.,.22,true],["TrashDebris",35.1,31.8,-8.,.45,false],["Grass",37.2,31.8,200.,.10,false],["Lamp",39.4,31.8,90.,.65,true],["Spade",41.4,31.8,70.,.55,false]],
+ "SouthwestJunk":[["JunkPileB",-40.5,34.5,15.,.16,true],["TrashDebris",-37.2,35.5,90.,.50,false],["Parts",-42.9,32.,-14.,.25,true],["Grass",-43.7,36.5,220.,.10,false]],
+ "WestOilDrums":[["Barrel01",-46.3,-16.,10.,1.,true],["Barrel01",-44.95,-16.15,70.,1.,true]],
+ "EastOilDrums":[["Barrel01",45.,-28.4,22.,1.,true],["Barrel01",46.25,-29.,115.,1.,true]],
+ "SouthServiceDrums":[["Barrel01",43.2,31.8,-8.,1.,true],["Barrel01",44.5,31.8,78.,1.,true]],
+ "SouthwestDrums":[["Barrel01",-37.6,32.4,31.,1.,true],["Barrel01",-36.3,32.1,92.,1.,true]],
+ # Low-profile extensions of the four existing service pockets. Independent all-or-nothing groups.
+ "WestServiceBrush":[["Grass",-52.2,-20.1,30.,.095,false],["TrashDebris",-52.9,-17.4,65.,.38,false]],
+ "EastStorageBrush":[["Grass",52.4,-25.5,114.,.095,false],["TrashDebris",53.5,-27.8,-45.,.38,false]],
+ "SouthServiceBrush":[["Grass",46.1,31.8,185.,.10,false],["TrashDebris",47.7,31.65,18.,.40,false]],
+ "SouthwestBrush":[["Grass",-46.2,36.6,240.,.11,false],["LowDebrisA",-47.8,34.7,8.,.17,false]]
+
+}
+const EXTRA_ROUTES:=[
+ [[-1,11],[0,21],[0,53]], [[53,0],[24,0],[0,0],[-53,0]],
+ [[27,35],[95,35]], [[24,15.5],[27,35]], [[0,21],[-7.6,-14.8],[-8,-17]],
+ [[-7.6,-14.8],[1.4,-16.2]], [[-6,-11],[-3,-9]], [[-1,11],[8,14]], [[-1,11],[1.7,22]]
+]
+static func enabled()->bool:
+ return (DisplayServer.get_name()=="headless" and OS.get_environment("LONESTAR_PRIVATE_BONEYARD_DETAIL")=="1") or (OS.has_feature("owner_preview") and FileAccess.file_exists("res://owner_preview/world/boneyard-detail.txt") and FileAccess.get_file_as_string("res://owner_preview/world/boneyard-detail.txt").strip_edges()=="private_boneyard_detail_v1")
+static func glb(path:String,sha:String,bytes:int)->Node3D:
+ if FileAccess.get_sha256(path)!=sha:return null
+ var raw:=FileAccess.get_file_as_bytes(path)
+ if raw.size()!=bytes:return null
+ var doc:=GLTFDocument.new();var state:=GLTFState.new()
+ if doc.append_from_buffer(raw,"",state)!=OK:return null
+ return doc.generate_scene(state) as Node3D
+static func scan(n:Node3D,par:Transform3D,d:Dictionary)->void:
+ var tr:=par*n.transform
+ if n is MeshInstance3D:
+  var mesh_node:=n as MeshInstance3D
+  var m:Mesh=mesh_node.mesh
+  if not m:d.bad=true;return
+  for i in m.get_surface_count():
+   var a:Array=m.surface_get_arrays(i)
+   var vs:PackedVector3Array=a[Mesh.ARRAY_VERTEX]
+   var ix:PackedInt32Array=a[Mesh.ARRAY_INDEX]
+   var mat:=mesh_node.get_active_material(i) as StandardMaterial3D
+   if vs.is_empty() or ix.is_empty() or not mat or not mat.albedo_texture or mesh_node.skin!=null:d.bad=true;return
+   d.tris+=int(ix.size()/3);d.surfaces+=1
+   for p in vs:
+    var q:=tr*p
+    d.lo=d.lo.min(q);d.hi=d.hi.max(q)
+ for child in n.get_children():
+  if child is Node3D:scan(child,tr,d)
+static func geometry(n:Node3D)->Dictionary:
+ var out:Dictionary={"lo":Vector3.INF,"hi":-Vector3.INF,"tris":0,"surfaces":0,"bad":false}
+ scan(n,Transform3D.IDENTITY,out)
+ return out
+static func validate(role:String,n:Node3D)->bool:
+ var a:=geometry(n);var target:Array=GEOMETRY[role]
+ var lo:Vector3=a.lo;var hi:Vector3=a.hi
+ return not a.bad and a.tris==target[0] and a.surfaces==target[1] and (hi-lo).distance_to(target[2])<.003 and absf(lo.y)<.003 and absf((lo.x+hi.x)*.5)<.003 and absf((lo.z+hi.z)*.5)<.003
+static func templates()->Dictionary:
+ var root:=glb(SOURCE,SHA,1483612)
+ if not root:return {}
+ var barrels:=glb(BARRELS,BARREL_SHA,704388)
+ if not barrels:root.free();return {}
+ var result:Dictionary={}
+ for role in GEOMETRY:
+  var model:Node3D
+  if role.begins_with("Barrel"):
+   var barrel:=barrels.find_child(role,true,false) as Node3D
+   if barrel:model=barrel.duplicate() as Node3D
+  elif role=="Grass":
+   var grass:=glb(GRASS,GRASS_SHA,279768)
+   if grass:
+    var b:=geometry(grass);var lo:Vector3=b.lo;var hi:Vector3=b.hi
+    model=Node3D.new();model.name="Grass";grass.position-=Vector3((lo.x+hi.x)*.5,lo.y,(lo.z+hi.z)*.5);model.add_child(grass)
+  elif FORECOURT.has(role):
+   var info:Array=FORECOURT[role]
+   var path:="res://archive/forecourts/%s.glb"%info[0]
+   if FileAccess.file_exists(path) and FileAccess.get_sha256(path)!=info[1]:
+    for n in result.values():n.free()
+    root.free();barrels.free();return {}
+   var source:=ResourceLoader.load(path) as PackedScene
+   if source:model=source.instantiate() as Node3D
+  else:
+   var child:=root.find_child(role,true,false) as Node3D
+   if child:model=child.duplicate() as Node3D
+  if not model or not validate(role,model):
+   print("BONEYARD_DETAIL_SOURCE_HOLD ",role," ",geometry(model) if model else {})
+   if model:model.free()
+   for n in result.values():n.free()
+   root.free();barrels.free();return {}
+  result[role]=model
+ root.free();barrels.free()
+ return result
+static func paths(game)->Array:
+ var result:Array=game.plots.plan.yard.tracks.duplicate(true)
+ for lane in game.yard.defense.lanes:
+  var p:Array=[]
+  for v in game.yard.defense.way(lane):p.append([v.x,v.z])
+  result.append(p)
+ result+=EXTRA_ROUTES
+ return result
+static func route_gap(routes:Array,at:Vector2,radius:float)->float:
+ var gap:=INF
+ for path in routes:
+  for i in range(1,path.size()):
+   var a:=Vector2(path[i-1][0],path[i-1][1]);var b:=Vector2(path[i][0],path[i][1])
+   gap=minf(gap,at.distance_to(Geometry2D.get_closest_point_to_segment(at,a,b))-radius)
+ return gap
+static func plot_clear(game,p:Vector3,radius:float)->bool:
+ for i in game.plots.sites.size():
+  for area in game.plots.areas(i):
+   var local:Vector3=area[0].affine_inverse()*p
+   if absf(local.x)<area[1].x*.5+radius+1.0 and absf(local.z)<area[1].z*.5+radius+1.0:return false
+ return true
+static func preflight(game,route:Array,row:Array,others:Array)->Dictionary:
+ var role:String=row[0]
+ var dim:Vector3=GEOMETRY[role][2]*float(row[4])
+ var center:=Vector3(row[1],0,row[2]);var yaw:=Basis(Vector3.UP,deg_to_rad(row[3]));var radius:=Vector2(dim.x,dim.z).length()*.5
+ var rg:=route_gap(route,Vector2(center.x,center.z),radius)
+ if rg<2.:return {"hold":"protected route","gap":rg}
+ if not plot_clear(game,center,radius):return {"hold":"reserved plot"}
+ for entry in others:
+  if center.distance_to(entry.center)<radius+entry.radius+.15:return {"hold":"pair footprint"}
+ var hit:Dictionary=game.ray(center+Vector3.UP*4.,center-Vector3.UP*4.,[])
+ if hit.is_empty() or str(hit.collider.name)!="DepotYard" or hit.normal.y<.94 or absf(hit.position.y)>.08:return {"hold":"ground center","actual":str(hit.get("collider",""))}
+ center.y=hit.position.y
+ for x in [-.5,0.,.5]:
+  for z in [-.5,0.,.5]:
+   var q:=center+yaw*Vector3(dim.x*x,0,dim.z*z)
+   var h:Dictionary=game.ray(q+Vector3.UP*4.,q-Vector3.UP*4.,[])
+   if h.is_empty() or h.rid!=hit.rid or h.normal.y<.94 or absf(h.position.y-center.y)>.035:return {"hold":"ground footprint","actual":str(h.get("collider",""))}
+ var box:=BoxShape3D.new();box.size=Vector3(dim.x+.20,maxf(.02,dim.y-.04),dim.z+.20)
+ var query:=PhysicsShapeQueryParameters3D.new();query.shape=box;query.transform=Transform3D(yaw,center+Vector3.UP*(.04+box.size.y*.5));query.exclude=[hit.rid];query.collision_mask=4294967295
+ var occupied:Array=game.get_world_3d().direct_space_state.intersect_shape(query,8)
+ if not occupied.is_empty():return {"hold":"existing collision","actual":str(occupied[0].collider.name)}
+ return {"center":center,"radius":radius,"dim":dim,"yaw":yaw,"gap":rg,"role":role,"solid":bool(row[5]),"scale":float(row[4])}
+static func snapshot(zone:Node3D)->Dictionary:
+ var result:Dictionary={}
+ for shape:CollisionShape3D in zone.find_children("*","CollisionShape3D",true,false):
+  if shape.get_parent() is StaticBody3D and is_instance_valid(shape.shape):result[shape.get_instance_id()]=[shape.shape.get_instance_id(),shape.global_transform,shape.disabled]
+ return result
+static func install(game)->Dictionary:
+ if not enabled() or game.yard.defense.active or game.get_tree().paused:return {"hold":"not eligible"}
+ var zone:Node3D=game.get_parent()
+ if zone.has_node("PrivateBoneyardDetailClusters"):return {"hold":"already installed"}
+ var source:=templates()
+ if source.is_empty():return {"hold":"source template"}
+ var routes:=paths(game);var before:=snapshot(zone);var report:Dictionary={"accepted":[],"holds":{},"triangles":0,"colliders":0,"route_count":routes.size(),"route_segments":0,"minimum_gap":INF}
+ for p in routes:report.route_segments+=p.size()-1
+ var group:=Node3D.new();group.name="PrivateBoneyardDetailClusters";zone.add_child(group)
+ var mounted:Array=[]
+ for cluster in CLUSTERS:
+  var approved:Array=[]
+  for row:Array in CLUSTERS[cluster]:
+   var q:=preflight(game,routes,row,mounted+approved)
+   if q.has("hold"):
+    report.holds[cluster]={"row":row,"cause":q};break
+   approved.append(q)
+  if approved.size()!=CLUSTERS[cluster].size():continue
+  var anchor:=Node3D.new();anchor.name=cluster;group.add_child(anchor)
+  for q in approved:
+   var body:Node3D=StaticBody3D.new() if q.solid else Node3D.new()
+   body.name=q.role;anchor.add_child(body);body.global_transform=Transform3D(q.yaw,q.center)
+   if q.solid:
+    var solid:=body as StaticBody3D
+    solid.collision_layer=1;solid.collision_mask=0
+    var collider:=CollisionShape3D.new();var box:=BoxShape3D.new();box.size=q.dim
+    collider.position.y=q.dim.y*.5
+    if q.role=="Lamp":
+     # Exact original lower pole base rows, including foot. Leave overhead arm unblocked.
+     box.size=Vector3(.493874,5.8,.483517)*q.scale
+     collider.position=Vector3(.012860,2.9,.821425)*q.scale
+    if q.role.begins_with("Barrel"):
+     var drum:=CylinderShape3D.new();drum.radius=maxf(q.dim.x,q.dim.z)*.5;drum.height=q.dim.y;collider.shape=drum
+    else:collider.shape=box
+    body.add_child(collider);report.colliders+=1
+   var fit:=Node3D.new();fit.name="SourceScale";fit.scale=Vector3.ONE*q.scale;body.add_child(fit)
+   var model:Node3D=source[q.role].duplicate() as Node3D;fit.add_child(model)
+   var meshes:Array[Node]=model.find_children("*","MeshInstance3D",true,false)
+   if model is MeshInstance3D:meshes.append(model)
+   for mesh:MeshInstance3D in meshes:
+    mesh.visibility_range_end=105.;mesh.layers|=Visuals.BOUNCED
+    if not q.solid:mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+   report.triangles+=GEOMETRY[q.role][0];report.minimum_gap=minf(report.minimum_gap,q.gap)
+   mounted.append(q)
+  report.accepted.append(cluster)
+ for model in source.values():model.free()
+ var after:=snapshot(zone)
+ for id in before:
+  if not after.has(id) or after[id]!=before[id]:
+   group.free();return {"hold":"original collider changed"}
+ if report.accepted.is_empty():group.free();return report
+ if report.colliders>0:game.yard.defense.changed=true
+ report.placements=mounted.size()
+ print("BONEYARD_DETAIL_ACTUAL ",JSON.stringify(report))
+ return report

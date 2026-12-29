@@ -1,0 +1,56 @@
+extends Node
+# Optional after Game exists, after the exterior stock and ordinary detail.
+# Art transaction runs only on quiet on-foot approach and is serialized.
+const Stock=preload("res://private_preview/shed_stock_flush.gd")
+const Expansion=preload("res://private_preview/shed_expansion.gd")
+const LOCK:="private_yard_geometry_transaction"
+var quiet_ticks:=0
+var attempted:=false
+var result:Dictionary={}
+func _ready()->void:
+ name="PrivateRoundhouseShedRuntime"
+ process_mode=Node.PROCESS_MODE_PAUSABLE
+ if get_parent().name!="Roundhouse" or not Stock.enabled():set_physics_process(false)
+func eligible(game:Variant)->bool:
+ var zone:Node=get_parent()
+ if not is_instance_valid(game) or not game.is_inside_tree() or game.hp<=0 or game.observer_only() or game.car.driving or game.news.reading() or game.yard.defense.active or game.corridor.budget.travel or not game.modal.is_empty() or get_tree().paused:return false
+ if zone.get_meta(LOCK,false):return false
+ var q=zone.get_node_or_null("PrivateOpeningYardSourceQueue")
+ if is_instance_valid(q) and q.pending:return false
+ var detail=zone.get_node_or_null("PrivateBoneyardDetailRuntime")
+ if is_instance_valid(detail) and detail.is_physics_processing() and not detail.attempted:return false
+ var p:Vector3=game.player.global_position
+ if not game.player.is_on_floor():return false
+ # Real shed approach only; keep well outside all possible new slab/car volumes.
+ var horizontal:=Vector2(p.x,p.z)
+ var distance:=horizontal.distance_to(Vector2(0.,-25.))
+ if distance>48.:return false
+ for angle:float in [-39.,-28.,-17.,-6.,5.,16.,27.,38.,49.]:
+  var b:=Basis(Vector3.UP,PI-deg_to_rad(angle))
+  var local:Vector3=b.inverse()*p
+  if local.z>=14. and local.z<=36. and absf(local.x)<=local.z*tan(deg_to_rad(5.5))+3.5:return false
+ return true
+func _physics_process(_delta:float)->void:
+ if attempted:return
+ var zone:Node=get_parent()
+ var game=zone.get_node_or_null("Game")
+ if not eligible(game):quiet_ticks=0;return
+ quiet_ticks+=1
+ if quiet_ticks<45:return
+ attempted=true;set_physics_process(false)
+ if zone.has_node("PrivateShedStock"):return
+ zone.set_meta(LOCK,true)
+ var helper=Stock.new()
+ zone.add_child(helper)
+ var accepted:bool=await helper.install(zone)
+ if not is_inside_tree():return
+ result={"stock":accepted,"expansion":false}
+ if accepted and Expansion.expansion_enabled():
+  # No other geometry can mount while this lease is held.
+  var extension=Expansion.new()
+  zone.add_child(extension)
+  result.expansion=await extension.install_expansion(zone)
+  if not is_inside_tree():return
+ zone.remove_meta(LOCK)
+ print("ROUNDHOUSE_SHED_RUNTIME_ONCE ",JSON.stringify(result))
+

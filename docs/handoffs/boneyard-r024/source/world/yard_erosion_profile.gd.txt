@@ -1,0 +1,146 @@
+extends RefCounted
+# Owner-private local source-derived erosion, not a replacement world or mesa wall.
+const SIDE:=125
+const STEP:=2.
+const RADIUS:=124.
+const OUTER_CAP:=5.2
+static func enabled()->bool:
+ return OS.has_feature("owner_boneyard_outer_erosion") or (DisplayServer.get_name()=="headless" and OS.get_environment("LONESTAR_OWNER_BONEYARD_EROSION")=="1")
+static func margin(p:Vector2)->float:
+ # Keep actual existing active industrial apron and east/south access untouched.
+ # The original native source hill field is strongest behind the Roundhouse
+ # and in the western backdrop. Taper away from those real footprints.
+ var r:=maxf(-p.x,-p.y)
+ return smoothstep(72.,86.,r)*(1.-smoothstep(106.,120.,r))
+static func propose(old:PackedFloat32Array,authored:PackedFloat32Array,reserve:Callable)->PackedFloat32Array:
+ var result:=old.duplicate()
+ if result.size()!=SIDE*SIDE or authored.size()!=result.size():return PackedFloat32Array()
+ for zz in SIDE:
+  for xx in SIDE:
+   var i:=zz*SIDE+xx;var p:=Vector2(xx*STEP-RADIUS,zz*STEP-RADIUS)
+   if old[i]<=.06:continue # exact existing support/footprint
+   var band:=margin(p)*float(reserve.call(p))
+   if band<=0.:continue
+   # The old native source determines each hill mass. A smooth height response
+   # preserves existing low gullies; no unrelated artificial ridge or trench.
+   var h:=minf(OUTER_CAP,authored[i]*.26)
+   result[i]=lerpf(old[i],maxf(old[i],h),band)
+ return result
+static func validate(old:PackedFloat32Array,next:PackedFloat32Array,reserve:Callable)->Dictionary:
+ if old.size()!=SIDE*SIDE or next.size()!=old.size():return {}
+ var changed:=0;var peak:=0.;var delta:=0.;var slope:=0.;var protected:=0
+ for zz in SIDE:
+  for xx in SIDE:
+   var i:=zz*SIDE+xx;var p:=Vector2(xx*STEP-RADIUS,zz*STEP-RADIUS)
+   var a:float=old[i];var b:float=next[i]
+   if not is_finite(b) or b<a-.000001 or b>OUTER_CAP+.000001:return {}
+   if old[i]<=.06 or margin(p)==0. or float(reserve.call(p))==0.:
+    if a!=b:return {}
+    protected+=1
+   if (a>.06)!=(b>.06):return {} # exact old occupied lattice incl toe margins
+   peak=maxf(peak,b);delta=maxf(delta,b-a)
+   if b-a>.001:changed+=1
+   if xx>0:slope=maxf(slope,absf(b-next[i-1]))
+   if zz>0:slope=maxf(slope,absf(b-next[i-SIDE]))
+ if slope>.400001 or changed<50 or delta<.35:return {}
+ return {"changed_outer_source_cells":changed,"protected_exact":protected,"peak_rise":peak,"max_delta":delta,"max_axis_step":slope,"source_footprint_exact":true}
+static func material(soil:StandardMaterial3D,outcrop:=false)->ShaderMaterial:
+ var m:=ShaderMaterial.new()
+ m.shader=preload("res://world/yard_erosion_surface_r003.gdshader") if outcrop else preload("res://world/yard_erosion_surface.gdshader")
+ if outcrop:m.set_shader_parameter("owner_yard_continuous_soil",preload("res://world/yard_ground_zoning.gd").continuous_enabled())
+ m.set_shader_parameter("soil",soil.albedo_texture)
+ m.set_shader_parameter("soil_n",soil.normal_texture)
+ m.set_shader_parameter("rock",preload("res://world/materials/rock023_alb_ht.webp"))
+ m.set_shader_parameter("rock_n",preload("res://world/materials/rock023_nrm_rgh.webp"))
+ return m
+static func capture(before:Mesh,after:Mesh,soil:StandardMaterial3D,info:Dictionary)->bool:
+ var dir:=OS.get_environment("LONESTAR_YARD_EROSION_CAPTURE")
+ if not DirAccess.dir_exists_absolute(dir) or FileAccess.file_exists(dir.path_join("erosion-A.glb")):return false
+ for row:Array in [["A",before],["B",after]]:
+  var source:Mesh=row[1]
+  var body:=Node3D.new();body.name="ActualNativeEarthwork"+row[0]
+  var m:=MeshInstance3D.new();m.name="ActualBluffs";m.mesh=source;source.surface_set_material(0,soil);body.add_child(m)
+  var doc:=GLTFDocument.new();var state:=GLTFState.new()
+  var file:=dir.path_join("erosion-"+row[0]+".glb")
+  if doc.append_from_scene(body,state)!=OK or doc.write_to_filesystem(state,file)!=OK:body.free();return false
+  body.free()
+  var check_file:=FileAccess.open(file,FileAccess.READ)
+  if check_file==null or check_file.get_length()>8000000:return false
+  check_file.close()
+  info["geometry_"+row[0]+"_sha"]=FileAccess.get_sha256(file)
+  info["triangles_"+row[0]]=source.get_faces().size()/3
+ var f:=FileAccess.open(dir.path_join("receipt.json"),FileAccess.WRITE)
+ if f==null:return false
+ f.store_string(JSON.stringify(info));f.close()
+ return info.triangles_A==info.triangles_B
+
+const OUTCROP_CAP:=9.2
+static func outcrops_enabled()->bool:
+ return OS.has_feature("owner_boneyard_rock_outcrops") or (DisplayServer.get_name()=="headless" and OS.get_environment("LONESTAR_OWNER_BONEYARD_OUTCROPS")=="1")
+static func source_core(p:Vector2,which:int)->float:
+ # Actual original depot.glb Bluffs node7 top samples: (48,-78)=25.5479m;
+ # (-42,-92)=20.6681m. Deliberately separate irregular actual source masses,
+ # not arbitrary new rings or independent decorative meshes.
+ var center:=Vector2(48,-78) if which==0 else Vector2(-42,-92)
+ var radius:=Vector2(19,15) if which==0 else Vector2(16,19)
+ return 1.-smoothstep(.27,1.,((p-center)/radius).length())
+static func outcrops(old:PackedFloat32Array,authored:PackedFloat32Array,reserve:Callable)->Dictionary:
+ var field:=old.duplicate()
+ var active:=PackedByteArray();active.resize(SIDE*SIDE)
+ var changed:=0
+ for z in SIDE:
+  for x in SIDE:
+   var i:=z*SIDE+x;var p:=Vector2(x*STEP-RADIUS,z*STEP-RADIUS)
+   if old[i]<=.06 or margin(p)<=0. or float(reserve.call(p))<.999999:continue
+   var f:=maxf(source_core(p,0),source_core(p,1))
+   if f<=0.:continue
+   active[i]=1
+   var top:=maxf(old[i],minf(OUTCROP_CAP,authored[i]*.45))
+   field[i]=lerpf(old[i],top,f)
+ # Exact R002 old field is a valid lower bound. Edge grade is 0.4m/2m
+ # anywhere outside BOTH fully reserved neighboring rock outcrop cells.
+ # Inside these isolated source-positive remote rock faces only permit 1.15m/2m.
+ for pass_index in 3:
+  for reverse in [false,true]:
+   var offsets:Array[Vector2i]=[Vector2i(-1,0),Vector2i(0,-1),Vector2i(-1,-1),Vector2i(1,-1)]
+   if reverse:offsets=[Vector2i(1,0),Vector2i(0,1),Vector2i(1,1),Vector2i(-1,1)]
+   for rz in SIDE:
+    var z:=SIDE-1-rz if reverse else rz
+    for rx in SIDE:
+     var x:=SIDE-1-rx if reverse else rx
+     var i:=z*SIDE+x
+     for o:Vector2i in offsets:
+      var xx:=x+o.x;var zz:=z+o.y
+      if xx<0 or xx>=SIDE or zz<0 or zz>=SIDE:continue
+      var j:=zz*SIDE+xx
+      var step:float=1.15 if active[i] and active[j] else .40
+      if o.x!=0 and o.y!=0:step*=sqrt(2.)
+      field[i]=maxf(old[i],minf(field[i],field[j]+step))
+ var safe:=0;var far_step:=0.;var rock_step:=0.;var max_delta:=0.;var peak:=0.
+ var peaks:=Vector2.ZERO;var deltas:=Vector2.ZERO
+ for z in SIDE:
+  for x in SIDE:
+   var i:=z*SIDE+x;var p:=Vector2(x*STEP-RADIUS,z*STEP-RADIUS)
+   var a:float=old[i];var b:float=field[i]
+   if not is_finite(b) or b<a-.000001 or b>OUTCROP_CAP+.000001 or (a>.06)!=(b>.06):return {}
+   if not active[i]:
+    if a!=b:return {}
+    safe+=1
+   if b-a>.001:changed+=1
+   max_delta=maxf(max_delta,b-a);peak=maxf(peak,b)
+   for k in 2:
+    if source_core(p,k)>0.:
+     peaks[k]=maxf(peaks[k],b);deltas[k]=maxf(deltas[k],b-a)
+   for offset in [Vector2i(1,0),Vector2i(0,1),Vector2i(1,1),Vector2i(-1,1)]:
+    var xx:int=x+offset.x;var zz:int=z+offset.y
+    if xx<0 or xx>=SIDE or zz>=SIDE:continue
+    var j:=zz*SIDE+xx
+    var step:=absf(b-field[j])/(sqrt(2.) if offset.x!=0 and offset.y!=0 else 1.)
+    if active[i] and active[j]:
+     rock_step=maxf(rock_step,step)
+     if step>1.150001:return {}
+    else:
+     far_step=maxf(far_step,step)
+     if step>.400001:return {}
+ if changed<50 or peak<5.5 or deltas.x<.9 or deltas.y<.9:return {}
+ return {"field":field,"info":{"outcrop_active":true,"outcrop_changed":changed,"outcrop_protected_exact":safe,"outcrop_peak_1":peaks.x,"outcrop_peak_2":peaks.y,"outcrop_peak_rise":peak,"outcrop_max_delta":max_delta,"outcrop_safe_route_max_step":far_step,"outcrop_remote_rock_max_step":rock_step,"source_footprint_exact":true}}

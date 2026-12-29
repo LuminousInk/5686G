@@ -1,0 +1,101 @@
+extends Node
+# Actual native proven two CC0 source placements on the exact R004 receiver.
+# No per-frame model parsing, unrelated zones, player progression, terrain or route changes.
+const RECEIVER_SHA:="39af6a08cdc4b25afc8ba5191f93046096cbb2192e865980b4d45ad4d502724c"
+const PLAN_PINS:={"zones/roundhouse_greybox.json":"2490890cdd022dfd91fa707f60654d4076b0c4a8af04370d35a4bcb5857a84f4","zones/boneyard.json":"b56d71e06ba0fdad0b38cdb8cdd39969b1c3f27daaab18594f16aff00801f0ec","buildings/plots.json":"cdbce2066adf923bfe368aa5eec7512545953fc9ffbb23bf3a024474af4db1ab","zones/i35_corridor.json":"18bf38cd231b86c3a0695eff74e6f50174f48337e80b1689ee70004b883e04cf"}
+const SOURCES:=[{"name":"cliff","file":"namaqualand-authored-lod3.bin","sha":"29db183872dea729edf6fb073326444ba82aff33634b279bd11136f563e0db28","triangles":24258,"basis":[[0.796955764293671,0.0,0.0697245895862579],[0.0294668860733509,0.725046217441559,-0.336808055639267],[-0.0631919428706169,0.338094621896744,0.722287237644196]],"origin":[43.5862617492676,0.245653837919235,-73.2324905395508],"ground":[[39.6639976501465,2.98599044847151,-76.8924179077148],[49.7097434997559,3.97483354758788,-76.4987869262695],[43.4878768920898,1.7709086781947,-74.2283096313477],[42.4119720458984,3.00263009117771,-76.5254440307617],[40.4316673278809,1.57487217208518,-74.3276977539062],[44.6135597229004,2.52917737000462,-75.2598419189453],[46.2735595703125,2.74363152557089,-75.1111526489258],[42.5684471130371,1.22804349278749,-71.9756546020508],[45.7849731445312,1.81501040897501,-72.7538375854492],[39.1236953735352,1.52445843238365,-74.428466796875],[39.1296234130859,2.9552506462278,-76.9159469604492],[38.0907516479492,2.93133255315752,-77.0240249633789],[47.6669540405273,2.0137909367154,-72.4308471679688],[47.539436340332,2.098359434965,-73.370361328125]]},{"name":"rock","file":"rock-face-original.bin","sha":"432e68af96818da82dc0ec217dccea4cbcc097aa97aef866735f329a58978c57","triangles":20174,"basis":[[1.1471529006958,0.0,-1.63830411434174],[-0.692377269268036,1.81261551380157,-0.484807759523392],[1.48480772972107,0.845236539840698,1.03967356681824]],"origin":[-80.0886383056641,-0.646857619285583,26.176176071167],"ground":[[-83.2378616333008,1.72202873802416,24.3598251342773],[-86.4560546875,2.38861870194705,23.5645217895508],[-86.9686660766602,2.58082938470534,22.7198600769043],[-86.2529754638672,2.45621374522352,22.647424697876],[-87.0774917602539,2.35267573853662,25.2863655090332],[-83.1244888305664,1.79088423261146,23.4046440124512],[-84.9803161621094,2.55005443144273,19.4702262878418],[-85.6693649291992,2.39192291096788,22.207160949707],[-83.7325057983398,2.34379929279476,19.3988914489746],[-82.7294006347656,1.43161507229331,26.466646194458],[-82.0856628417969,1.11161902513004,28.2546157836914],[-80.3767623901367,0.982343202584957,26.3750019073486],[-78.3942489624023,1.18864003594308,22.9289817810059],[-78.983757019043,0.980148976653936,24.6316585540771]]}]
+const FOLDER:="res://owner_preview/boneyard-rock-outcrops/"
+var zone:Node3D
+var game
+var receiver:StaticBody3D
+var old_shape:Shape3D
+var cursor:=0
+var delay:=90
+var checked:=false
+static func enabled()->bool:
+ return OS.has_feature("owner_boneyard_source_outcrops") or (DisplayServer.get_name()=="headless" and OS.get_environment("LONESTAR_OWNER_BONEYARD_SOURCE_ROCKS")=="1")
+func _ready()->void:
+ process_mode=Node.PROCESS_MODE_PAUSABLE
+ receiver=get_parent() as StaticBody3D
+ zone=receiver.get_parent() as Node3D
+ game=zone.get_node_or_null("Game")
+func actual_receiver()->bool:
+ if not is_instance_valid(receiver) or not is_instance_valid(zone) or not receiver.get_meta("erosion_profile",{}).get("outcrop_active",false):return false
+ var mi:=receiver.get_node_or_null("Mesh") as MeshInstance3D
+ var col:=receiver.get_node_or_null("Collider") as CollisionShape3D
+ if mi==null or col==null or not col.shape is ConcavePolygonShape3D or mi.global_transform!=Transform3D.IDENTITY or col.global_transform!=Transform3D.IDENTITY:return false
+ var faces:PackedVector3Array=col.shape.get_faces()
+ if faces!=mi.mesh.get_faces():return false
+ var ctx:=HashingContext.new();ctx.start(HashingContext.HASH_SHA256);ctx.update(faces.to_byte_array())
+ if ctx.finish().hex_encode()!=RECEIVER_SHA:return false
+ for rel:String in PLAN_PINS:
+  if FileAccess.get_sha256(preload("res://content_path.gd").file(rel))!=PLAN_PINS[rel]:return false
+ old_shape=col.shape
+ return true
+func _physics_process(_d:float)->void:
+ if not enabled() or cursor>=SOURCES.size():set_physics_process(false);return
+ if not is_instance_valid(game):game=zone.get_node_or_null("Game")
+ if not is_instance_valid(game):return
+ if get_tree().paused or game.news.reading() or game.yard.defense.active or game.modal or game.car.driving or game.corridor.budget.travel or game.hp<=0:return
+ if zone.get_meta("opening_render_gate",false):return
+ if not game.player.is_on_floor():return
+ if delay>0:delay-=1;return
+ if not checked:
+  checked=true
+  if not actual_receiver():print("PRIVATE_CC0_SOURCE_ROCK_HOLD actual exact original receiver/plan");set_physics_process(false);return
+ var row:Dictionary=SOURCES[cursor]
+ var center:=vec(row.origin)
+ if Vector2(game.player.global_position.x-center.x,game.player.global_position.z-center.z).length()>130.:return
+ # Never hot-mount a physical source rock under the player/vehicle.
+ for actor in [game.player,game.car]:
+  var p:Vector3=actor.global_position
+  if Vector2(p.x-center.x,p.z-center.z).length()<22.:return
+ var ok:=mount_source(row)
+ cursor+=1;delay=60
+ if cursor==SOURCES.size() and has_node("Actual_cliff") and has_node("Actual_rock") and preload("res://world/private_boneyard_reclamation_grass.gd").enabled():
+  var grass:=preload("res://world/private_boneyard_reclamation_grass.gd").new()
+  grass.name="PrivateReclamationGrass";add_child(grass)
+ print("PRIVATE_CC0_SOURCE_ROCK_RUNTIME ",row.name," ",ok)
+func vec(a:Array)->Vector3:return Vector3(a[0],a[1],a[2])
+func mount_source(row:Dictionary)->bool:
+ var col:CollisionShape3D=receiver.get_node("Collider")
+ if col.shape!=old_shape:return false
+ var path:String=FOLDER+str(row.file)
+ if FileAccess.get_sha256(path)!=row.sha:return false
+ var space:PhysicsDirectSpaceState3D=game.player.get_world_3d().direct_space_state
+ # Real source receiver contact samples from accepted native proof; no guessed height.
+ for r:Array in row.ground:
+  var p:=vec(r)
+  var q:=PhysicsRayQueryParameters3D.create(p+Vector3.UP*2.,p-Vector3.UP)
+  q.exclude=[game.player.get_rid(),game.car.get_rid()]
+  var hit:=space.intersect_ray(q)
+  if hit.is_empty() or hit.collider!=receiver or absf(hit.position.y-p.y)>.005:return false
+ var doc:=GLTFDocument.new();var state:=GLTFState.new()
+ if doc.append_from_buffer(FileAccess.get_file_as_bytes(path),"",state)!=OK:return false
+ var obj:=doc.generate_scene(state) as Node3D
+ if obj==null:return false
+ var meshes:=obj.find_children("*","MeshInstance3D",true,false)
+ if obj is MeshInstance3D:meshes.push_front(obj)
+ if meshes.size()!=1:obj.free();return false
+ var mi:MeshInstance3D=meshes[0]
+ if mi.mesh.get_surface_count()!=1 or mi.transform!=Transform3D.IDENTITY or obj.transform!=Transform3D.IDENTITY:obj.free();return false
+ var a:Array=mi.mesh.surface_get_arrays(0)
+ if a[Mesh.ARRAY_INDEX].size()!=int(row.triangles)*3:obj.free();return false
+ var mat:=mi.get_active_material(0) as StandardMaterial3D
+ if mat==null or mat.albedo_texture==null or mat.normal_texture==null or mat.roughness_texture==null:obj.free();return false
+ for tex:Texture2D in [mat.albedo_texture,mat.normal_texture,mat.roughness_texture]:
+  if tex.get_width()!=1024 or tex.get_height()!=1024:obj.free();return false
+ var basis:=Basis(vec(row.basis[0]),vec(row.basis[1]),vec(row.basis[2]))
+ var pose:=Transform3D(basis,vec(row.origin))
+ var box:=pose*mi.mesh.get_aabb()
+ # Only dynamic body clearance under actual source bounds, no arbitrary static
+ # collision disable or old collider replacement.
+ var hull:=BoxShape3D.new();hull.size=box.size+Vector3.ONE*.2
+ var query:=PhysicsShapeQueryParameters3D.new();query.shape=hull;query.transform=Transform3D(Basis.IDENTITY,box.get_center())
+ for hit in space.intersect_shape(query,64):
+  if hit.collider is CharacterBody3D or hit.collider is RigidBody3D or hit.collider is AnimatableBody3D:obj.free();return false
+ var body:=StaticBody3D.new();var shape:ConcavePolygonShape3D=mi.mesh.create_trimesh_shape();shape.backface_collision=true
+ if shape.get_faces()!=mi.mesh.get_faces():obj.free();body.free();return false
+ var cs:=CollisionShape3D.new();cs.shape=shape;body.add_child(cs);mi.add_child(body)
+ add_child(obj);obj.name="Actual_"+row.name;obj.global_transform=pose;obj.set_meta("source_sha",row.sha);obj.set_meta("source_triangles",row.triangles)
+ return true

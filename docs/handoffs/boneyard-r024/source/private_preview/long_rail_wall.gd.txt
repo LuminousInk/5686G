@@ -1,0 +1,88 @@
+extends RefCounted
+# Explicit private alternative; never changes default plot catalog or save rows.
+const Source=preload("res://private_preview/source_gate_flank.gd")
+const LENGTH=14.4
+const LAYOUT={
+ "South train, east":{"units":[[56.4,28,-180],[41.95,28,-180],[27.5,28,-180],[13.1,28.65,-175.5]],"colors":[false,true,false,true],"stair":[2,1]},
+ "South train, west":{"units":[[-40.5,24.25,180],[-26.15,25.4,170],[-12.0,28.7,169.5]],"colors":[true,false,true],"stair":[1,-1]},
+ "Siding cars, east":{"units":[[49.375,20,-180],[34.875,20,-180]],"colors":[false,true]},
+ "West train":{"units":[[-39.353,6.125,22],[-48.20,16.28,80],[-50.45,30.50,82]],"colors":[false,true,false],"stair":[1,1]}
+}
+static var rust:Array=[]
+static var blue:Array=[]
+static func requested()->bool:
+ return OS.has_feature("owner_private_long_wall") or (DisplayServer.get_name()=="headless" and OS.get_environment("LONESTAR_PRIVATE_LONG_WALL")=="1")
+static func prepare()->bool:
+ if not rust.is_empty() and not blue.is_empty():return true
+ if not Source.enabled() or not Source.source_parts():return false
+ var src:Array=Source.source_cache.get(Source.prefix_for("Plot8",0),[])
+ var alt:Array=Source.source_cache.get(Source.prefix_for("Plot11",3),[])
+ if src.size()!=7 or alt.size()!=7:return false
+ var frame:=Transform3D(Basis(Vector3.UP,PI),Vector3(49.375,0,28))
+ var r:Array=[]
+ var b:Array=[]
+ var changed:=0
+ var lo:=Vector3.INF
+ var hi:=-Vector3.INF
+ for p:Dictionary in src:
+  var z:Dictionary=p.duplicate()
+  z.xf=frame.affine_inverse()*p.xf
+  var mesh:Mesh=z.mesh
+  for v:Vector3 in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+   var q:Vector3=z.xf*v
+   lo=lo.min(q);hi=hi.max(q)
+  r.append(z)
+  var other:Dictionary=z.duplicate()
+  if not str(p.name).contains("GenuineScavenged"):
+   var matches:Array=[]
+   for a:Dictionary in alt:
+    if str(a.name).contains("GenuineScavenged"):continue
+    if a.mesh.surface_get_arrays(0)==mesh.surface_get_arrays(0):
+     matches.append(a)
+   if matches.size()!=1:return false
+   var chosen:Dictionary=matches[0]
+   if chosen.mesh.surface_get_material(0)!=mesh.surface_get_material(0):changed+=1
+   other.mesh=chosen.mesh
+   other.override=chosen.override
+   other.surface=chosen.surface
+  b.append(other)
+ if changed!=3 or lo.distance_to(Vector3(-7.02714,.12902057,-1.192002))>.002 or hi.distance_to(Vector3(7.02714,3.6390004,1.192002))>.002:return false
+ rust=r;blue=b
+ print("PRIVATE_LONG_WALL_TEMPLATE_PASS seven_source_parts=true original_blue_materials=3 bounds=",lo," ",hi)
+ return true
+static func apply_plan(plan:Dictionary)->bool:
+ if not requested() or not prepare():return false
+ var count:=0
+ for p:Dictionary in plan.plots:
+  if not LAYOUT.has(p.name):continue
+  if p.side!="cars":return false
+  count+=1
+ if count!=4:return false
+ for p:Dictionary in plan.plots:
+  if not LAYOUT.has(p.name):continue
+  var row:Dictionary=LAYOUT[p.name]
+  p.units=row.units.duplicate(true)
+  p.long_source=true
+  p.long_colors=row.colors.duplicate()
+  if row.has("stair"):p.stair=row.stair.duplicate()
+ print("PRIVATE_LONG_WALL_PLAN candidate_long_cars=12 original_colliders=21 source_length=14.05428")
+ return true
+static func mount(root:Node3D,plot:Dictionary,n:int,high:float)->Node3D:
+ var wrap:=Node3D.new()
+ wrap.name="PrivateLongRailCar_"+str(n)
+ wrap.set_meta("long_source",true)
+ wrap.set_meta("blue",plot.long_colors[n])
+ root.add_child(wrap)
+ wrap.position.y=high
+ var parts:Array=blue if plot.long_colors[n] else rust
+ for p:Dictionary in parts:
+  var m:=MeshInstance3D.new()
+  m.name=p.name
+  m.mesh=p.mesh
+  m.material_override=p.override
+  if p.surface:m.set_surface_override_material(0,p.surface)
+  wrap.add_child(m)
+  m.transform=p.xf
+  m.layers|=Visuals.BOUNCED
+ return wrap
+

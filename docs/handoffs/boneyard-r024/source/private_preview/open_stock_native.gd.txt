@@ -1,0 +1,143 @@
+extends RefCounted
+# Isolated actual stock mount candidate. No new data until explicit witness invocation.
+const FLAT_SHA="b82548da23c19bbe8f9b331095ec190a0aa50ef85a8dcec9d08e5457d5ac2a1a"
+static func local_to(root:Node3D,n:Node3D)->Transform3D:
+ var t:=Transform3D.IDENTITY
+ while n!=root:
+  t=n.transform*t
+  n=n.get_parent() as Node3D
+ return t
+static func read_source(path:String,sha:String,meshes:int,tris:int)->Dictionary:
+ if sha.length()!=64 or FileAccess.get_sha256(path)!=sha:return {}
+ var f:=FileAccess.open(path,FileAccess.READ)
+ if not f:return {}
+ var data:=f.get_buffer(f.get_length());f.close()
+ var doc:=GLTFDocument.new();var state:=GLTFState.new()
+ if doc.append_from_buffer(data,"",state,64)!=OK:return {}
+ var source:=doc.generate_scene(state) as Node3D
+ if not source:return {}
+ var points:=PackedVector3Array()
+ var count:=0
+ var total:=0
+ for part:MeshInstance3D in source.find_children("*","MeshInstance3D",true,false):
+  count+=1
+  var xf:=local_to(source,part)
+  for k:int in part.mesh.get_surface_count():
+   var a:Array=part.mesh.surface_get_arrays(k)
+   var ps:PackedVector3Array=a[Mesh.ARRAY_VERTEX]
+   var ix:Variant=a[Mesh.ARRAY_INDEX]
+   var material:Material=part.get_active_material(k)
+   if not material is BaseMaterial3D or material.albedo_texture==null:source.free();return {}
+   if ps.is_empty():source.free();return {}
+   total+=int((ps.size() if ix==null or ix.is_empty() else ix.size())/3)
+   for p:Vector3 in ps:points.append(xf*p)
+ if count!=meshes or total!=tris or points.is_empty():source.free();return {}
+ var lo:=Vector3.INF;var hi:=-Vector3.INF
+ for p:Vector3 in points:lo=lo.min(p);hi=hi.max(p)
+ return {"source":source,"points":points,"lo":lo,"hi":hi}
+static func stage(zone:Node3D,path:String,sha:String,id:String,x:float,z:float,yaw:float,scale:float,meshes:int,tris:int,extent:Vector3,rail_override:StaticBody3D=null)->Dictionary:
+ var spec:=read_source(path,sha,meshes,tris)
+ if spec.is_empty():return {}
+ var source:Node3D=spec.source
+ var base:Vector3=spec.lo
+ var top:Vector3=spec.hi
+ var center:=Vector3(x,.155,z)
+ var basis:=Basis(Vector3.UP,deg_to_rad(yaw))*Basis.from_scale(Vector3.ONE*scale)
+ var mid:=Vector3((base.x+top.x)*.5,base.y,(base.z+top.z)*.5)
+ var xf:=Transform3D(basis,center-basis*mid)
+ var lo:=Vector3.INF;var hi:=-Vector3.INF
+ var space:=zone.get_world_3d().direct_space_state
+ var rail:StaticBody3D=rail_override if rail_override!=null else zone.get_node_or_null("Sidings")
+ if rail==null:source.free();return {}
+ var top_rail:Array=rail_top(zone) if rail==zone.get_node_or_null("Sidings") else []
+ var support:=0
+ var min_rows:=0
+ for v:Vector3 in spec.points:
+  var p:Vector3=xf*v
+  lo=lo.min(p);hi=hi.max(p)
+  # Exact original lowest wheel rows, native railhead support rather than terrain.
+  if v.y<=base.y+.01:
+   min_rows+=1
+   var h:Dictionary=space.intersect_ray(PhysicsRayQueryParameters3D.create(p+Vector3.UP*.023,p-Vector3.UP*.025))
+   if min_rows<=4:print("PRIVATE_WHEEL_SHORT_RAY ",p," ",h)
+   # The actual original Sidings native mesh may not expose its railhead as a
+   # collision surface. Require exact native indexed visible top triangles.
+   # Current real parked stock is static; verify physical support separately.
+   if rail==zone.get_node_or_null("Sidings"):
+    if not visual_rail_point(top_rail,p):continue
+    if not h.is_empty() and absf(h.position.y-.155)<.003 and (h.collider==rail or h.collider==zone.get_node_or_null("Rails")):
+     support+=1;continue
+    var deep:Dictionary=space.intersect_ray(PhysicsRayQueryParameters3D.create(p+Vector3.UP*.023,p-Vector3.UP*.65))
+    if min_rows<=4:print("PRIVATE_WHEEL_DEEP_RAY ",p," ",deep)
+    if not deep.is_empty() and deep.collider==zone.get_node_or_null("DepotYard") and absf(deep.position.y)<.001 and deep.normal.y>.98:
+     support+=1;continue
+   elif not h.is_empty() and h.collider==rail and absf(h.position.y-.155)<.003:
+    support+=1
+ if min_rows<16 or support!=min_rows or (hi-lo).distance_to(extent)>.012 or absf(lo.y-.155)>.001:
+  print("PRIVATE_OPEN_STOCK_HOLD ",id," support=",support,"/",min_rows," bounds=",lo," ",hi)
+  source.free();return {}
+ # Fully actual world-space bounds; exclude legitimate original rails.
+ # Broad query of the body above the railhead, no collision override.
+ var shape:=BoxShape3D.new()
+ shape.size=hi-lo-Vector3(.02,.12,.02)
+ var q:=PhysicsShapeQueryParameters3D.new()
+ q.shape=shape;q.transform=Transform3D(Basis.IDENTITY,(lo+hi)*.5+Vector3.UP*.06)
+ var ex:Array[RID]=[rail.get_rid()]
+ q.exclude=ex
+ var blockers:=space.intersect_shape(q,64)
+ if not blockers.is_empty():
+  print("PRIVATE_OPEN_STOCK_HOLD blockers ",id," ",blockers.map(func(h):return str(h.collider.name)))
+  source.free();return {}
+ var body:=StaticBody3D.new()
+ body.name=id
+ body.position=center
+ var collider:=CollisionShape3D.new();var hull:=BoxShape3D.new()
+ hull.size=hi-lo;collider.shape=hull
+ collider.position=(lo+hi)*.5-center
+ body.add_child(collider)
+ body.add_child(source)
+ source.transform=Transform3D(xf.basis,xf.origin-center)
+ print("PRIVATE_OPEN_STOCK_NATIVE_STAGE ",id," ",support," actual wheel-to-native-rail-top + physical support checks bounds=",lo," ",hi," tris=",tris)
+ return {"body":body,"lo":lo,"hi":hi,"supports":support,"tris":tris}
+static func mount_pair(zone:Node3D,flat:String,tanker:String,tanker_sha:String)->bool:
+ if zone.has_node("PrivateActualLongFlatbed") or zone.has_node("PrivateActualLongTanker"):return false
+ var a:=stage(zone,flat,FLAT_SHA,"PrivateActualLongFlatbed",70.1,28.,90.,.244193077897,2,10860,Vector3(12.211153,.922145,2.2800))
+ if a.is_empty():return false
+ var b:=stage(zone,tanker,tanker_sha,"PrivateActualLongTanker",83.3,28.,0.,.24723022,4,19376,Vector3(14.015625,3.76652,2.8135))
+ if b.is_empty():a.body.free();return false
+ if b.lo.x-a.hi.x<.03 or minf(a.lo.z,b.lo.z)<25.5:
+  a.body.free();b.body.free();return false
+ zone.add_child(a.body)
+ zone.add_child(b.body)
+ print("PRIVATE_OPEN_STOCK_PASS real original flatbed+tanker; gap=",b.lo.x-a.hi.x," native rail-model contact and physical support checks=",a.supports+b.supports," gate track clear; source geometry unchanged")
+ return true
+
+
+static func rail_top(zone:Node3D)->Array:
+ var out:Array=[]
+ var mesh:MeshInstance3D=zone.get_node_or_null("Sidings/Mesh")
+ if mesh==null or not mesh.mesh is ArrayMesh:return out
+ for k:int in mesh.mesh.get_surface_count():
+  if mesh.mesh.surface_get_material(k).resource_name!="Rail":continue
+  var a:Array=mesh.mesh.surface_get_arrays(k)
+  var ps:PackedVector3Array=a[Mesh.ARRAY_VERTEX]
+  var ix:PackedInt32Array=a[Mesh.ARRAY_INDEX]
+  for i:int in range(0,ix.size(),3):
+   var p:Vector3=mesh.global_transform*ps[ix[i]]
+   var q:Vector3=mesh.global_transform*ps[ix[i+1]]
+   var r:Vector3=mesh.global_transform*ps[ix[i+2]]
+   if absf(p.y-.155)<.0001 and absf(q.y-.155)<.0001 and absf(r.y-.155)<.0001:
+    out.append([Vector2(p.x,p.z),Vector2(q.x,q.z),Vector2(r.x,r.z)])
+ print("PRIVATE_STOCK_ORIGINAL_NATIVE_RAIL_TOP triangles=",out.size())
+ return out if out.size()==2596 else []
+static func visual_rail_point(tris:Array,p:Vector3)->bool:
+ if absf(p.y-.155)>=.003:return false
+ var v:=Vector2(p.x,p.z)
+ for tri:Array in tris:
+  var a:Vector2=tri[0];var b:Vector2=tri[1];var c:Vector2=tri[2]
+  var d:=b-a;var e:=c-a;var q:=v-a
+  var det:=d.cross(e)
+  if absf(det)<.000000001:continue
+  var u:=q.cross(e)/det;var w:=d.cross(q)/det
+  if u>=-0.000001 and w>=-0.000001 and u+w<=1.000001:return true
+ return false

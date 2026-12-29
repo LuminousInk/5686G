@@ -1,0 +1,20 @@
+extends Node
+# Tiny owner-preview scheduler: no title import, no raid/transition work.
+const Detail=preload("res://private_preview/boneyard_detail.gd")
+var quiet_ticks:=0
+var attempted:=false
+var result:Dictionary={}
+func _ready()->void:
+ name="PrivateBoneyardDetailRuntime"
+ process_mode=Node.PROCESS_MODE_PAUSABLE
+ if get_parent().name!="Roundhouse" or not Detail.enabled():set_physics_process(false)
+func _physics_process(_delta:float)->void:
+ if attempted:return
+ var game=get_parent().get_node_or_null("Game")
+ if not is_instance_valid(game) or game.hp<=0 or game.observer_only() or game.car.driving or game.news.reading() or game.yard.defense.active or game.corridor.budget.travel or not game.modal.is_empty():
+  quiet_ticks=0;return
+ quiet_ticks+=1
+ if quiet_ticks<90:return
+ attempted=true;set_physics_process(false)
+ result=Detail.install(game)
+ print("BONEYARD_DETAIL_RUNTIME_ONCE ",JSON.stringify(result))

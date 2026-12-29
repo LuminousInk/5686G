@@ -1,0 +1,150 @@
+extends RefCounted
+# Owner-only semantic terrain layer. No height, mesh, collider, physics, path or
+# source art changes. Technical mask from exact existing authored path points.
+const ZONE_SHA="2490890cdd022dfd91fa707f60654d4076b0c4a8af04370d35a4bcb5857a84f4"
+const PLOTS_SHA="cdbce2066adf923bfe368aa5eec7512545953fc9ffbb23bf3a024474af4db1ab"
+const SHADER=preload("res://rendering/shaders/roundhouse_hybrid_gi.gdshader")
+const MARKER="res://owner_preview/world/yard-ground-zoning.json"
+const R:=90
+const SIDE:=181
+static func enabled()->bool:
+ if OS.get_environment("LONESTAR_PRIVATE_YARD_ZONING")=="1":return true
+ if not OS.has_feature("owner_preview") or not FileAccess.file_exists(MARKER):return false
+ var f:=FileAccess.open(MARKER,FileAccess.READ)
+ if not f or f.get_length()>512:return false
+ var cfg=JSON.parse_string(f.get_as_text())
+ return cfg is Dictionary and cfg.get("schema")=="private_yard_ground_zoning_v1" and cfg.get("enabled",false)==true
+static func path_points(row:Array)->Array[Vector2]:
+ var points:Array[Vector2]=[]
+ for p in row:
+  if not p is Array or p.size()!=2:return []
+  var q:=Vector2(p[0],p[1])
+  if not q.is_finite():return []
+  points.append(q)
+ return points
+static func stamp(field:PackedFloat32Array,a:Vector2,b:Vector2,rail:bool)->void:
+ # Only nearby lattice texels; no world-distance query, no random.
+ var extent:=4.2 if rail else 4.0
+ var lo:=a.min(b)-Vector2.ONE*extent
+ var hi:=a.max(b)+Vector2.ONE*extent
+ for z in range(clampi(ceili(lo.y+R),0,SIDE-1),clampi(floori(hi.y+R),0,SIDE-1)+1):
+  for x in range(clampi(ceili(lo.x+R),0,SIDE-1),clampi(floori(hi.x+R),0,SIDE-1)+1):
+   var p:=Vector2(x-R,z-R)
+   var d:=p.distance_to(Geometry2D.get_closest_point_to_segment(p,a,b))
+   var v:=smoothstep(.85,1.35,d)*(1.-smoothstep(2.8,4.2,d)) if rail else 1.-smoothstep(1.8,4.,d)
+   var k:=z*SIDE+x
+   field[k]=maxf(field[k],v)
+static func build(zone:Dictionary,plots:Dictionary)->Dictionary:
+ if not zone.has("yard") or not plots.has("yard"):return {}
+ var yard:Dictionary=zone.yard;var plan:Dictionary=plots.yard
+ if yard.lanes.size()!=3 or plan.entries.size()!=3:return {}
+ var service:=PackedFloat32Array();service.resize(SIDE*SIDE)
+ var rail:=PackedFloat32Array();rail.resize(SIDE*SIDE)
+ var service_count:=0;var rail_count:=0
+ var expected_lanes:=[["East gantry","East gate"],["West water tower","West gate"],["South crossing","Front gate"]]
+ for i in 3:
+  var lane:Dictionary=yard.lanes[i]
+  var entry:Dictionary=plan.entries[i]
+  if lane.name!=expected_lanes[i][0] or entry.name!=expected_lanes[i][1] or entry.path.size()!=1:return {}
+  var points:=path_points([entry.path[0],lane.entry,lane.end])
+  if points.size()!=3:return {}
+  for j in 2:
+   stamp(service,points[j],points[j+1],false);service_count+=1
+ var routes:Array=yard.routes.values()
+ routes+=plan.tracks
+ for row in routes:
+  var points:=path_points(row)
+  if points.size()<2:return {}
+  for j in range(points.size()-1):
+   stamp(rail,points[j],points[j+1],true);rail_count+=1
+ var im:=Image.create(SIDE,SIDE,false,Image.FORMAT_RGBA8)
+ var active:=Vector3i.ZERO
+ for z in SIDE:
+  for x in SIDE:
+   var p:=Vector2(x-R,z-R)
+   var i:=z*SIDE+x
+   # Protect the existing turntable/ring as an untouched distinct authored surface.
+   var pit:=smoothstep(8.5,10.,p.length())
+   var s:=service[i]*pit
+   var r:=rail[i]*pit
+   var edge:=smoothstep(78.,90.,maxf(absf(p.x),absf(p.y)))
+   im.set_pixel(x,z,Color(s,r,edge,1.))
+   active+=Vector3i(int(s>.01),int(r>.01),int(edge>.01))
+ if service_count!=6 or rail_count!=120 or active!=Vector3i(1002,4489,8112):return {}
+ return {"image":im,"service_segments":service_count,"rail_segments":rail_count,"active":active}
+static func install(game,view:MeshInstance3D)->bool:
+ if not enabled() or not is_instance_valid(view) or not view.mesh is ArrayMesh:return false
+ if FileAccess.get_sha256(preload("res://content_path.gd").file("zones/roundhouse_greybox.json"))!=ZONE_SHA:return false
+ if FileAccess.get_sha256(preload("res://content_path.gd").file("buildings/plots.json"))!=PLOTS_SHA:return false
+ var mesh:ArrayMesh=view.mesh
+ if mesh.get_meta("atlas","")!="Apron" or mesh.get_surface_count()!=5:return false
+ var native:=mesh.surface_get_material(0)
+ var paint:=view.get_active_material(0) as ShaderMaterial
+ if not native or native.resource_name!="Concrete" or not paint or paint.shader!=SHADER or paint.get_shader_parameter("apron")!=true:return false
+ var raw:Array=mesh.surface_get_arrays(0)
+ var ps:PackedVector3Array=raw[Mesh.ARRAY_VERTEX]
+ var ix:PackedInt32Array=raw[Mesh.ARRAY_INDEX]
+ if ix.size()!=576:return false
+ var lo:=Vector3.INF;var hi:=-Vector3.INF
+ for p in ps:lo=lo.min(p);hi=hi.max(p)
+ if lo.distance_to(Vector3(-90,0,-90))>.002 or hi.distance_to(Vector3(90,0,90))>.002:return false
+ var data:=build(game.data("zones/roundhouse_greybox"),game.plots.plan)
+ if data.is_empty():return false
+ var tex:=ImageTexture.create_from_image(data.image)
+ if not tex:return false
+ # Same cached existing hybrid material, not a replacement or new plane.
+ paint.set_shader_parameter("yard_ground_zoning",tex)
+ paint.set_shader_parameter("yard_ground_zoning_on",true)
+ # Exact Apron atlas Concrete surface only; no shared atlas/material changes.
+ var rim_match:=OS.has_feature("owner_yard_rim_match") or (DisplayServer.get_name()=="headless" and OS.get_environment("LONESTAR_OWNER_YARD_RIM_MATCH")=="1")
+ paint.set_shader_parameter("owner_yard_rim_match",rim_match)
+ if gravel_enabled():bind_gravel(paint,data.image,game.plots.plan)
+ paint.set_shader_parameter("owner_yard_continuous_soil",continuous_enabled())
+ print("PRIVATE_YARD_ZONING_PASS source_apron_triangles=192 service_segments=",data.service_segments," rail_segments=",data.rail_segments," active=",data.active," geometry_and_collision_unchanged=true")
+ return true
+
+
+static func gravel_enabled()->bool:
+ return OS.has_feature("owner_yard_service_gravel") or (DisplayServer.get_name()=="headless" and OS.get_environment("LONESTAR_YARD_SERVICE_GRAVEL_NATIVE")=="1")
+static func gravel_mask(original:Image,plan:Dictionary)->Image:
+ if original.get_size()!=Vector2i(SIDE,SIDE) or original.get_format()!=Image.FORMAT_RGBA8:return null
+ if plan.yard.through!=[57.9,24.,87.]:return null
+ # Original actual native road crossing from the actual authored gate frame,
+ # then the ordinary grounded stock access route to the existing apron edge.
+ var gate:=Vector2(57.9,24.)+Vector2(sin(deg_to_rad(87.)),cos(deg_to_rad(87.)))*4.4
+ var lane:=PackedFloat32Array();lane.resize(SIDE*SIDE)
+ stamp(lane,gate,Vector2(62.3,35.),false)
+ stamp(lane,Vector2(62.3,35.),Vector2(90.,35.),false)
+ var candidate:=original.duplicate() as Image
+ for zz in SIDE:
+  for xx in SIDE:
+   var p:=original.get_pixel(xx,zz)
+   p.a=lane[zz*SIDE+xx]
+   candidate.set_pixel(xx,zz,p)
+ return candidate
+static func bind_gravel(paint:ShaderMaterial,original:Image,plan:Dictionary)->bool:
+ if not paint or paint.shader!=SHADER or paint.get_shader_parameter("apron")!=true:return false
+ var mask:=gravel_mask(original,plan)
+ if mask==null:return false
+ const PINS:={"diff":"98de56b46955d2a196a74b5bff9fa6e72e01b8e8f047f0217b82c3361e2c9db5","nor_gl":"4e20f2dd84237fb46b3ae7005b8134ec2f8f08c6dc57c69df7c24d28df7d83b0","arm":"22dc6fa66f1bac6446a25a1249c0624e93374f672c79491877f03795aa57aae5"}
+ const PARAMS:={"diff":"yard_gravel_diff","nor_gl":"yard_gravel_normal","arm":"yard_gravel_arm"}
+ var textures:Dictionary={}
+ for k:String in PINS:
+  var path:="res://owner_preview/gravel-ground01/"+k+".bin"
+  if FileAccess.get_sha256(path)!=PINS[k]:return false
+  var im:=Image.new()
+  if im.load_png_from_buffer(FileAccess.get_file_as_bytes(path))!=OK or im.get_size()!=Vector2i(1024,1024):return false
+  im.generate_mipmaps()
+  var tex:=ImageTexture.create_from_image(im)
+  if tex==null:return false
+  textures[k]=tex
+ var map:=ImageTexture.create_from_image(mask)
+ if map==null:return false
+ for k:String in textures:paint.set_shader_parameter(PARAMS[k],textures[k])
+ paint.set_shader_parameter("yard_ground_zoning",map)
+ paint.set_shader_parameter("owner_yard_service_gravel",true)
+ print("PRIVATE_YARD_SERVICE_GRAVEL_BOUND exact CC0 source maps=3, original RGB preserved, source access alpha")
+ return true
+
+static func continuous_enabled()->bool:
+ return OS.has_feature("owner_boneyard_continuous_soil") or (DisplayServer.get_name()=="headless" and OS.get_environment("LONESTAR_OWNER_BONEYARD_CONTINUOUS_SOIL")=="1")

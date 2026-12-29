@@ -1,0 +1,75 @@
+extends RefCounted
+const Floor=preload("res://private_preview/stock_prebake_ground.gd")
+# Private exact prior native rail-source subset, no produced terrain or guessed track.
+static func prepare(zone:Node3D,floor_faces:Array)->Dictionary:
+ var orig:MeshInstance3D=zone.get_node_or_null("Sidings/Mesh")
+ if orig==null or not orig.mesh is ArrayMesh:return {}
+ var source:ArrayMesh=orig.mesh
+ var result:=ArrayMesh.new()
+ var totals:={}
+ var cap:=0
+ for si:int in source.get_surface_count():
+  var original:Array=source.surface_get_arrays(si)
+  var points:PackedVector3Array=original[Mesh.ARRAY_VERTEX]
+  var ix:PackedInt32Array=original[Mesh.ARRAY_INDEX]
+  if ix.is_empty():return {}
+  var chosen:=PackedInt32Array()
+  for i:int in range(0,ix.size(),3):
+   var a:Vector3=orig.global_transform*points[ix[i]]
+   var b:Vector3=orig.global_transform*points[ix[i+1]]
+   var c:Vector3=orig.global_transform*points[ix[i+2]]
+   if minf(a.x,minf(b.x,c.x))<27.9998 or maxf(a.x,maxf(b.x,c.x))>72.0002 or minf(a.z,minf(b.z,c.z))<26.75 or maxf(a.z,maxf(b.z,c.z))>29.25:continue
+   chosen.append_array(PackedInt32Array([ix[i],ix[i+1],ix[i+2]]))
+   if source.surface_get_material(si).resource_name=="Rail" and absf(a.y-.155)<.0001 and absf(b.y-.155)<.0001 and absf(c.y-.155)<.0001:cap+=1
+  if chosen.is_empty():continue
+  var mat:Material=source.surface_get_material(si)
+  totals[mat.resource_name]=int(chosen.size()/3)
+  var remap:={}
+  var kept:=PackedInt32Array()
+  var mapped:=PackedInt32Array()
+  for idx:int in chosen:
+   if not remap.has(idx):remap[idx]=kept.size();kept.append(idx)
+   mapped.append(remap[idx])
+  var arr:Array=original.duplicate()
+  for ai:int in Mesh.ARRAY_MAX:
+   if ai==Mesh.ARRAY_INDEX:arr[ai]=mapped;continue
+   if original[ai]==null or original[ai].size()==0:continue
+   var stride:int=int(original[ai].size()/points.size())
+   if stride*points.size()!=original[ai].size():return {}
+   var dest=original[ai].slice(0,0)
+   for idx:int in kept:
+    for at:int in stride:dest.append(original[ai][idx*stride+at])
+   arr[ai]=dest
+  result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arr)
+  result.surface_set_material(result.get_surface_count()-1,mat)
+  var now:Array=result.surface_get_arrays(result.get_surface_count()-1)
+  for ai:int in Mesh.ARRAY_MAX:
+   if now[ai]!=arr[ai]:return {}
+ if totals!={"Rail":536,"Ballast":44,"Timber":818} or cap!=88:
+  print("PRIVATE_ANNEX_SOURCE_HOLD ",totals," cap=",cap);return {}
+ var shape:ConcavePolygonShape3D=result.create_trimesh_shape()
+ if shape==null or shape.get_faces().size()!=1398*3:return {}
+ var ground:StaticBody3D=zone.get_node_or_null("DepotYard")
+ if ground==null:return {}
+ var supports:=0
+ var bodies:Array=[]
+ for z:float in [56.,63.]:
+  for x:int in range(-52,-7,2):
+   for dz:float in [-1.5,0.,1.5]:
+    var at:=Vector3(float(x),0.,z+dz)
+    if not Floor.contains(floor_faces,at):
+     for n:Node in bodies:n.free()
+     return {}
+    supports+=1
+  var body:=StaticBody3D.new();body.name="PrivateActualAnnexTrack"+str(int(z))
+  body.transform=Transform3D(orig.global_basis,orig.global_position+Vector3(-80.,0.,z-28.))
+  var mesh:=MeshInstance3D.new();mesh.name="OriginalNativeTrack";mesh.mesh=result
+  body.add_child(mesh)
+  var hit:=CollisionShape3D.new();hit.shape=shape;body.add_child(hit)
+  bodies.append(body)
+ if supports!=138:
+  for n:Node in bodies:n.free()
+  return {}
+ print("PRIVATE_ANNEX_TRACKS_STAGE source_triangles=1398 per line source_attributes_exact=true pinned_original_ground_triangle_support=",supports)
+ return {"bodies":bodies,"supports":supports}
+

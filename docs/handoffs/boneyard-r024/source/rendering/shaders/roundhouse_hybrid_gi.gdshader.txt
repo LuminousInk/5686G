@@ -1,0 +1,223 @@
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
+
+uniform sampler2D pigment : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D relief : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D orm : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D soil : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D soil_normal : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D soil_orm : filter_linear_mipmap, repeat_enable;
+uniform sampler2D plate : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D irradiance : filter_linear, repeat_disable;
+uniform sampler3D volume : filter_linear, repeat_disable;
+uniform vec3 tint = vec3(1.0);
+uniform float scale_m = 3.2;
+uniform bool baked = true;
+uniform bool dynamic_probe = false;
+uniform bool train = false;
+uniform bool grille = false;
+uniform bool apron = false;
+// Optional authored route and apron-edge control, technical linear data.
+uniform sampler2D yard_ground_zoning : filter_linear, repeat_disable;
+uniform bool yard_ground_zoning_on = false;
+uniform bool owner_yard_rim_match = false;
+// Optional exact acquired source gravel, bound solely to the verified baked apron.
+uniform bool owner_yard_service_gravel = false;
+uniform bool owner_yard_continuous_soil = false;
+uniform sampler2D yard_gravel_diff : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D yard_gravel_normal : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D yard_gravel_arm : filter_linear_mipmap, repeat_enable;
+uniform bool pit = false;
+uniform bool masonry = false;
+uniform bool dummy = false;
+uniform bool weathered_paint = false;
+uniform bool service_weathered = false;
+uniform bool roof_weathered = false;
+uniform bool ballast = false;
+uniform bool stone = false;
+uniform bool steel = false;
+uniform int label = 0;
+uniform float bounce_gain = 3.6;
+varying vec3 pos;
+varying vec3 wn;
+varying vec2 apron_source_xz;
+
+void vertex(){
+	pos = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
+	wn = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	apron_source_xz = VERTEX.xz;
+	// Align normal-map axes across radial UV islands on horizontal slabs.
+	if ((apron || pit) && abs(wn.y)>.8) {
+		TANGENT = vec3(1.,0.,0.);
+		BINORMAL = vec3(0.,0.,1.);
+	}
+}
+
+float hash2(vec2 v){
+	vec3 a = fract(v.xyx*vec3(.1031,.1030,.0973));
+	a += dot(a,a.yzx+33.33);
+	return fract((a.x+a.y)*a.z);
+}
+
+float drift(vec2 v){
+	vec2 q = floor(v);
+	vec2 u = smoothstep(vec2(0.),vec2(1.),fract(v));
+	return mix(mix(hash2(q),hash2(q+vec2(1,0)),u.x),
+		mix(hash2(q+vec2(0,1)),hash2(q+1.),u.x),u.y);
+}
+
+vec3 continuous_yard_dust(vec2 xz){
+ vec2 uv=xz*.16;
+ vec2 broad=mat2(vec2(.8,.6),vec2(-.6,.8))*xz*.071;
+ vec3 primary=texture(soil,uv).rgb;
+ vec3 secondary=texture(soil,broad).rgb;
+ float edge=smoothstep(78.,90.,max(abs(xz.x),abs(xz.y)));
+ vec3 inner=mix(primary,secondary,.34)*vec3(.68,.58,.46);
+ return mix(inner,primary*vec3(.7605245,.5088813,.2541521),edge);
+}
+void fragment(){
+	vec3 n = abs(wn);
+	vec2 flat_uv = n.y > .7 ? pos.xz : vec2(n.x > n.z ? -pos.z : pos.x, -pos.y);
+	vec2 st = train ? UV : flat_uv / scale_m;
+	vec4 texel = texture(pigment, st);
+	if (grille && texel.a < .42) { discard; }
+	vec3 base = texel.rgb * tint;
+	vec3 material_data = texture(orm, st).rgb;
+	vec3 data = material_data;
+	vec3 bump = texture(relief, st).rgb;
+	float height_noise = texture(soil_orm,flat_uv*.28).g;
+	float wear = texture(soil,flat_uv*.45).r;
+	if (stone || weathered_paint){
+		base = tint*(.63 + .85*wear + .34*drift(flat_uv*1.4));
+		data.gb = stone ? vec2(.86+.09*wear,0.) : vec2(.51+.28*wear,.26);
+	}
+	// Preserve original paint hue but use the existing authored iron material
+	// rather than painting broad, almost uniform blocks with a soil scalar.
+	if (service_weathered && weathered_paint){
+		float luma = dot(tint,vec3(.2126,.7152,.0722));
+		vec3 aged_paint = mix(tint,vec3(luma),.22)*(.72+.30*wear);
+		float iron_luma = dot(texel.rgb,vec3(.2126,.7152,.0722));
+		float exposed = 1.-smoothstep(.065,.24,iron_luma);
+		base = mix(aged_paint,texel.rgb,.30+.30*exposed);
+		data.g = mix(data.g,.84,.30);
+		data.b *= .65;
+		// Existing iron normal map sampled above by the original shader.
+	}
+	// Exposed original iron sheet and rust maps, with a little surviving
+	// painted roof pigment. This affects only the exact opted-in roof surface.
+	if (roof_weathered && weathered_paint){
+		float luma = dot(tint,vec3(.2126,.7152,.0722));
+		vec3 aged_paint = mix(tint,vec3(luma),.22)*(.72+.30*wear);
+		float iron_luma = dot(texel.rgb,vec3(.2126,.7152,.0722));
+		float exposed = 1.-smoothstep(.065,.24,iron_luma);
+		base = mix(aged_paint,texel.rgb,.72+.16*exposed);
+		data = mix(data,material_data,.75);
+	}
+	if (ballast){
+		float gravel = drift(pos.xz*16.);
+		base *= .48 + 1.42*gravel;
+		bump = texture(soil_normal,pos.xz*1.8).rgb;
+	}
+	float source_rim = 0.;
+	if (apron && n.y>.7){
+		// Broken caliche shelves transition into iron-rich sand and fine dust.
+		vec2 warp = vec2(drift(pos.xz*.24),drift(pos.xz*.21+61.));
+		vec2 ground = pos.xz*.205 + .39*warp;
+		vec2 secondary = mat2(vec2(.8,.6),vec2(-.6,.8))*pos.xz*.324 - .25*warp;
+		float wind = drift(pos.xz*vec2(.051,.083)+31.)*.53
+			+ warp.x*.25 + drift(pos.xz*1.8)*.12 + .12*wear;
+		float crust = smoothstep(.36,.63,wind);
+		float detail = 1.-smoothstep(7.,39.,distance(CAMERA_POSITION_WORLD,pos));
+		vec3 sand = mix(texture(soil,ground).rgb,texture(soil,secondary).rgb,.22+.53*warp.y);
+		vec3 clay = mix(vec3(.31,.239,.157),base,detail*.58);
+		vec3 minerals = mix(sand*vec3(.56,.55,.60),clay*vec3(1.28,1.27,1.18),crust);
+		base = minerals*(.54+.59*drift(pos.xz*.128)+.22*height_noise+.18*warp.y);
+		data = mix(texture(soil_orm,ground).rgb,data,crust*detail*.62);
+		bump = mix(texture(soil_normal,ground).rgb,bump,crust*detail);
+		if (yard_ground_zoning_on){
+			// Existing authored lanes, rail shoulders, and apron edge. All geometry remains unchanged.
+			vec4 zones = texture(yard_ground_zoning,(apron_source_xz+vec2(90.5))/181.);
+			vec3 zone = zones.rgb;
+			if (owner_yard_rim_match) source_rim = zone.b;
+            if (owner_yard_continuous_soil){
+                // Match the texture phase and palette of the actual berm toe.
+                // Keep engineered ring, rail paths and service grit distinct.
+                float ring=smoothstep(8.6,12.5,length(apron_source_xz));
+                float undisturbed=ring*(1.-max(zone.r*.30,zone.g*.25));
+                base=mix(base,continuous_yard_dust(apron_source_xz),undisturbed);
+                data=mix(data,vec3(texture(soil_orm,apron_source_xz*.16).r,.94,0.),undisturbed);
+                bump=mix(bump,texture(soil_normal,apron_source_xz*.16).rgb,undisturbed);
+            }
+
+			float packed_share = max(zone.r*.25,zone.g*.16);
+			vec3 packed_soil = texture(soil,apron_source_xz*.24).rgb*vec3(.50,.49,.46);
+			base = mix(base,packed_soil,packed_share);
+			data.g = mix(data.g,.90,packed_share);
+			// Caliche uses this exact original soil texture, .16 UV scale and e2bd8a tint.
+			vec2 edge_uv = apron_source_xz*.16;
+			vec3 outer_soil = texture(soil,edge_uv).rgb*vec3(.7605245,.5088813,.2541521);
+			base = mix(base,outer_soil,zone.b);
+			data = mix(data,texture(soil_orm,edge_uv).rgb,zone.b);
+			bump = mix(bump,texture(soil_normal,edge_uv).rgb,zone.b);
+            // Keep the existing terrain rim and turntable fully protected.
+            // Use the original authored rail shoulders and service paths, plus
+            // the exact measured stock east access route from native gameplay.
+            if (owner_yard_service_gravel) {
+                float share = max(max(zone.r*.72,zone.g*.48),zones.a*.72)*(1.-zone.b);
+                vec2 guv = apron_source_xz/3.;
+                base = mix(base,texture(yard_gravel_diff,guv).rgb,share);
+                data = mix(data,texture(yard_gravel_arm,guv).rgb,share);
+                bump = mix(bump,texture(yard_gravel_normal,guv).rgb,share*.65);
+            }
+		}
+	}
+	// Rust runoff follows vertical drainage under the truss bays.
+	float streak = texture(soil,flat_uv*vec2(1.8,.075)).r;
+	float rust = smoothstep(.45,.77,streak+.07*height_noise) * (1.-n.y);
+	rust *= (steel || masonry) ? .55 : .12;
+	base = mix(base,vec3(.22,.052,.012),rust);
+	float dust = smoothstep(.39,.83,wear + .18*max(wn.y,0.) + .12*height_noise);
+	dust *= .14 + .28*max(wn.y,0.);
+	if (owner_yard_rim_match) dust *= 1.-source_rim;
+	if (owner_yard_continuous_soil && apron && yard_ground_zoning_on) dust *= 1.-smoothstep(8.6,12.5,length(apron_source_xz));
+	float grime = (1.-smoothstep(-.25,.74,pos.y+wear*.24))*(1.-n.y);
+	base = mix(base,vec3(.44,.282,.13),dust*.44) * (1.-.56*grime);
+	data.g = clamp(data.g+.14*dust+.12*rust,.085,.96);
+	data.b *= (1.-dust)*(1.-rust);
+	if (owner_yard_rim_match){
+		data.g = mix(data.g,.95,source_rim);
+		data.b *= 1.-source_rim;
+	}
+	if (dummy){
+		base = tint*(.94+.08*wear);
+		data = vec3(.97,.63+.12*wear,.02);
+	}
+	// World-space top projection on the concrete ring and the wet turntable.
+	if ((apron || pit) && n.y>.8){
+		float r = length(pos.xz);
+		float stripe = 1.-smoothstep(.074,.092,abs(r-8.29));
+		float chip = smoothstep(.25,.55,wear+height_noise*.16);
+		base = mix(base,vec3(.93,.49,.032),stripe*chip);
+		if (pit){
+			float drips = smoothstep(.52,.78,texture(soil,pos.xz*vec2(.38,1.3)).r);
+			base *= .46-.33*drips;
+			data.gb = vec2(.23-.14*drips,.27+.15*drips);
+		}
+	}
+	if (label>0 && wn.x>.8){
+		vec2 uv = label==1 ? vec2((-10.-pos.z)/4.4,(4.6-pos.y)/.78) : vec2((-8.34-pos.z)/1.56,(2.78-pos.y)/1.06);
+		base = mix(texture(plate,uv+.5).rgb,base,.16*rust);
+		data.gb = vec2(.54+.22*wear,.28);
+	}
+	ALBEDO = clamp(base,vec3(0.),vec3(1.));
+	ROUGHNESS = data.g;
+	METALLIC = data.b;
+	AO = train ? 1. : data.r;
+	NORMAL_MAP = bump;
+	NORMAL_MAP_DEPTH = dummy ? .055 : (train ? .88 : .52);
+	if (baked){
+		vec3 probe = ((pos-vec3(-21.,.25,-32.))/vec3(3.,1.75,3.)+.5)/vec3(15.,5.,11.);
+		vec3 light = dynamic_probe ? texture(volume,probe).rgb : texture(irradiance,UV2).rgb;
+		EMISSION = light*base*bounce_gain*AO*(1.-.68*METALLIC);
+	}
+}

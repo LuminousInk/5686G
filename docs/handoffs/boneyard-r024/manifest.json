@@ -1,0 +1,268 @@
+{
+  "scope": "Exact R024 source reference handoff. Non-runtime documentation path, no asset binaries. Not a canonical merge.",
+  "native_results": {
+    "long_wall_boxcars": 12,
+    "blue_wall_boxcars": 6,
+    "nonwall_stock": 9,
+    "shed_real_cars": 2,
+    "shed_flush_bays": 8,
+    "authentic_baked_containers": 49,
+    "authentic_wall_containers": 17,
+    "detail_props": 49,
+    "reclamation_grass": 28,
+    "real_source_outcrops": 2,
+    "normal_raid": {
+      "actors": 5,
+      "gate_lanes": 3,
+      "player_hp": 100,
+      "movement_m": [
+        13.3,
+        15.22
+      ]
+    }
+  },
+  "features": [
+    "owner_private_long_wall",
+    "owner_private_long_stock",
+    "owner_roundhouse_shed_stock",
+    "owner_roundhouse_shed_expansion",
+    "owner_boneyard_outer_erosion",
+    "owner_boneyard_rock_outcrops",
+    "owner_boneyard_source_outcrops",
+    "owner_yard_service_gravel",
+    "owner_boneyard_continuous_soil",
+    "owner_boneyard_reclamation_grass",
+    "owner_private_authentic_containers",
+    "owner_roof_weathered"
+  ],
+  "source_files": {
+    "content/buildings/plots.json": {
+      "sha256": "cdbce2066adf923bfe368aa5eec7512545953fc9ffbb23bf3a024474af4db1ab",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/content/buildings/plots.json.txt"
+    },
+    "content/zones/boneyard.json": {
+      "sha256": "b56d71e06ba0fdad0b38cdb8cdd39969b1c3f27daaab18594f16aff00801f0ec",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/content/zones/boneyard.json.txt"
+    },
+    "content/zones/roundhouse_greybox.json": {
+      "sha256": "2490890cdd022dfd91fa707f60654d4076b0c4a8af04370d35a4bcb5857a84f4",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/content/zones/roundhouse_greybox.json.txt"
+    },
+    "gameplay/plot_wall.gd": {
+      "sha256": "9341cb2653b59f30c9f7141d6abc2e8f5a6eb06c34e4b06bd5fabcd63155b089",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/gameplay/plot_wall.gd.txt"
+    },
+    "gameplay/plots.gd": {
+      "sha256": "dc0f13f7957a5bea7b733f28d66db18bd1f06b385860e6cf369777772758cb89",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/gameplay/plots.gd.txt"
+    },
+    "owner_preview/world/boneyard-detail.txt": {
+      "sha256": "affaf740f2611d52a1c17b8ffaa8988413f66d365ed025521662220d9ca857fa",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/owner_preview/world/boneyard-detail.txt.txt"
+    },
+    "owner_preview/world/long-stock-native-pins.json": {
+      "sha256": "a9ddbaf932e1941eaa632000a4e5e14ca93d8289c5ed5d15a41153e23ff0992d",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/owner_preview/world/long-stock-native-pins.json.txt"
+    },
+    "private_preview/annex_buffers_native.gd": {
+      "sha256": "d3583a77bd44da74fa4cfa4c20acc2ec00deee358bc7283c1605801c9ea68edb",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/private_preview/annex_buffers_native.gd.txt"
+    },
+    "private_preview/authentic_baked_containers.gd": {
+      "sha256": "becc2d12ab9502b4feddfd72c4db15ba2ea859c74dfbfb8e899110dfc94dc1ce",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/private_preview/authentic_baked_containers.gd.txt"
+    },
+    "private_preview/authentic_container_visual.gd": {
+      "sha256": "a5f7a73160076793ace0ba71c6a204cb4b81a8f4473668256392120d582a071f",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/private_preview/authentic_container_visual.gd.txt"
+    },
+    "private_preview/baked_stock_partition.gd": {
+      "sha256": "6dc0e70e977a2ede22c1e9c5ff6fedcdc554eaa2bc75060cf4ea2b9402e2a9c7",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/private_preview/baked_stock_partition.gd.txt"
+    },
+    "private_preview/boneyard_detail.gd": {
+      "sha256": "0e0fd8f5fc892512e4df20bbf83c9ce344d6707c9fc5b3555dbe02ef11aeac44",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/private_preview/boneyard_detail.gd.txt"
+    },
+    "private_preview/boneyard_detail_runtime.gd": {
+      "sha256": "ad480f5bf23a2fb9690025d298545c6e738d9b4cd2943693ebecb9a047bccec7",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/private_preview/boneyard_detail_runtime.gd.txt"
+    },
+    "private_preview/long_rail_wall.gd": {
+      "sha256": "7eb4d459ec0853a5acb9d8981e318c6a73a491ef87d6b20c6aa58f8b16e9229b",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/private_preview/long_rail_wall.gd.txt"
+    },
+    "private_preview/open_stock_native.gd": {
+      "sha256": "5dad320e1d67519ff2c2e02ce1290cc864863ac46143ec2fa6f0506019dafd81",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/private_preview/open_stock_native.gd.txt"
+    },
+    "private_preview/shed_expansion.gd": {
+      "sha256": "79d3c588694c3f41644ad334799830a9779bbef67e0690cf9628d09c8b6168f7",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/private_preview/shed_expansion.gd.txt"
+    },
+    "private_preview/shed_runtime.gd": {
+      "sha256": "3b2cf45b594ccf1cd7e6677ea354f7455c4f3f090e8961ac990506ee9a4bfced",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/private_preview/shed_runtime.gd.txt"
+    },
+    "private_preview/shed_stock_flush.gd": {
+      "sha256": "b860ce462c54a07cb0e2cb3cc2370248b28f4a33e4ccf1fd14d576eb604a4767",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/private_preview/shed_stock_flush.gd.txt"
+    },
+    "private_preview/stock_original_native_pins.gd": {
+      "sha256": "728c6388147cc9ff3b53bdd35700e8ebf8e9b3960cbf25d5d606401a2da0c1bd",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/private_preview/stock_original_native_pins.gd.txt"
+    },
+    "private_preview/stock_pre_game.gd": {
+      "sha256": "224eb6768c4d1b6c551195cf80213d4f5af99a8e9ec7c6bfb40792e091d7fb68",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/private_preview/stock_pre_game.gd.txt"
+    },
+    "private_preview/stock_prebake_ground.gd": {
+      "sha256": "712aceb0006b0c3bc5225afe2ea53c1394461037a2d4861c05e48dbddd8a9f27",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/private_preview/stock_prebake_ground.gd.txt"
+    },
+    "private_preview/stock_prebake_tracks.gd": {
+      "sha256": "50b6c6759723f6a8c7da7d3dad6dda2e281a4adea67ab75e55fb600450791cad",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/private_preview/stock_prebake_tracks.gd.txt"
+    },
+    "rendering/hybrid.gd": {
+      "sha256": "d0adddfbb8cf6f9d242e4cbfe3b909ff5e0c9877ca6479c30c56f652f0265220",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/rendering/hybrid.gd.txt"
+    },
+    "rendering/shaders/roundhouse_hybrid_gi.gdshader": {
+      "sha256": "998f20003cebd0d2202d5dfbe3cef69b8aea62378b62447136b55eb5c4f2f52f",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/rendering/shaders/roundhouse_hybrid_gi.gdshader.txt"
+    },
+    "runtime_loader.gd": {
+      "sha256": "f873774b4c8d9161800e3f8780bd5433f4656a1791b438918c2bfc6b3c35a0ae",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/runtime_loader.gd.txt"
+    },
+    "world/private_boneyard_reclamation_grass.gd": {
+      "sha256": "191830b3869b6dfc4f858a10aba65b976d6a26343533aa976fcae4286f6436ea",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/world/private_boneyard_reclamation_grass.gd.txt"
+    },
+    "world/private_boneyard_source_outcrops.gd": {
+      "sha256": "3b91d587cc482285bf681c1e2a62c1f1e7a4d9ddd33e335ca9438946ea16e19b",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/world/private_boneyard_source_outcrops.gd.txt"
+    },
+    "world/yard_earthwork.gd": {
+      "sha256": "685f0a2f5288cec5bcea20c13ead57fdddd4644694da9a3725dc7c115c9aafd6",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/world/yard_earthwork.gd.txt"
+    },
+    "world/yard_erosion_profile.gd": {
+      "sha256": "72780a4662668e5630ab881d479e4830c002ccacc667b990d504586e1f1d187b",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/world/yard_erosion_profile.gd.txt"
+    },
+    "world/yard_erosion_surface.gdshader": {
+      "sha256": "d215446f33e65b50616e20fed0c2f4f83069edb6040f2e0eac31054bb1f5e701",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/world/yard_erosion_surface.gdshader.txt"
+    },
+    "world/yard_erosion_surface_r003.gdshader": {
+      "sha256": "db796c35de49de24e154c67f7fb76202ded2abb5bd1dc3a00269b277f50dd2c0",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/world/yard_erosion_surface_r003.gdshader.txt"
+    },
+    "world/yard_ground_zoning.gd": {
+      "sha256": "168ef6849aaa4946047066ab7db61f5167ee6ab490a2d38ebb01f64e551cb85d",
+      "handoff_path": "docs/handoffs/boneyard-r024/source/world/yard_ground_zoning.gd.txt"
+    }
+  },
+  "raw_asset_requirements": {
+    "owner_preview/boneyard-rock-outcrops/namaqualand-authored-lod3.bin": {
+      "sha256": "29db183872dea729edf6fb073326444ba82aff33634b279bd11136f563e0db28",
+      "bytes": 3329712,
+      "included": false
+    },
+    "owner_preview/boneyard-rock-outcrops/rock-face-original.bin": {
+      "sha256": "432e68af96818da82dc0ec217dccea4cbcc097aa97aef866735f329a58978c57",
+      "bytes": 3048992,
+      "included": false
+    },
+    "owner_preview/gravel-ground01/arm.bin": {
+      "sha256": "22dc6fa66f1bac6446a25a1249c0624e93374f672c79491877f03795aa57aae5",
+      "bytes": 1545449,
+      "included": false
+    },
+    "owner_preview/gravel-ground01/diff.bin": {
+      "sha256": "98de56b46955d2a196a74b5bff9fa6e72e01b8e8f047f0217b82c3361e2c9db5",
+      "bytes": 2523579,
+      "included": false
+    },
+    "owner_preview/gravel-ground01/nor_gl.bin": {
+      "sha256": "4e20f2dd84237fb46b3ae7005b8134ec2f8f08c6dc57c69df7c24d28df7d83b0",
+      "bytes": 2422235,
+      "included": false
+    },
+    "owner_preview/world/boneyard-cc0-barrels.bin": {
+      "sha256": "9877d128b297755d837f3055536bc2ce93bfb087781c40a6d26aa0e85ef8876c",
+      "bytes": 704388,
+      "included": false
+    },
+    "owner_preview/world/boneyard-original-junk.bin": {
+      "sha256": "b64739b9be7ecc6d32465f9a923f31c1f43fa5eb8de5d506c93826f58adcb79b",
+      "bytes": 1483612,
+      "included": false
+    },
+    "owner_preview/world/container-orange-closed.bin": {
+      "sha256": "87ab7d6cd33e32e1a1cd976f855ef1d8325db9f3b4a19f41cb738a8da3979631",
+      "bytes": 1406800,
+      "included": false
+    },
+    "owner_preview/world/container-red-closed.bin": {
+      "sha256": "da36bdce22141481ceea26478102e8ffc5f48943493601c22ce09525ab7fe60a",
+      "bytes": 1406800,
+      "included": false
+    },
+    "owner_preview/world/container-tan-closed.bin": {
+      "sha256": "8075cbef1f4373507e5320de64f50cc9a80c175b6310a66dffb23dfe2dc7803c",
+      "bytes": 1406796,
+      "included": false
+    },
+    "owner_preview/world/container-turquoise-closed.bin": {
+      "sha256": "9f7b3b179a754389382d98136415a2f41152de61703e1dc78246b8261ccf8a82",
+      "bytes": 1406796,
+      "included": false
+    },
+    "owner_preview/world/shed-stock/cargo-a.bin": {
+      "sha256": "ca494fc4108a3d86aaf3c126eb6507c1734c3021d928cb28c11a6ee38fbb2cd0",
+      "bytes": 2175600,
+      "included": false
+    },
+    "owner_preview/world/shed-stock/flatbed.bin": {
+      "sha256": "b82548da23c19bbe8f9b331095ec190a0aa50ef85a8dcec9d08e5457d5ac2a1a",
+      "bytes": 631420,
+      "included": false
+    },
+    "owner_preview/world/stock-cargo-blue.bin": {
+      "sha256": "4984672ed8b15c33b110680c6a8c9fadd30bd5326862964fb70a46fb8889b8c9",
+      "bytes": 2127484,
+      "included": false
+    },
+    "owner_preview/world/stock-cargo-rust.bin": {
+      "sha256": "ca494fc4108a3d86aaf3c126eb6507c1734c3021d928cb28c11a6ee38fbb2cd0",
+      "bytes": 2175600,
+      "included": false
+    },
+    "owner_preview/world/stock-flatbed.bin": {
+      "sha256": "b82548da23c19bbe8f9b331095ec190a0aa50ef85a8dcec9d08e5457d5ac2a1a",
+      "bytes": 631420,
+      "included": false
+    },
+    "owner_preview/world/stock-tanker.bin": {
+      "sha256": "9fc29247a5c098f30e7564cf7d16122de6295c6b579c2b1a22b707c7b1ff95e1",
+      "bytes": 1515656,
+      "included": false
+    },
+    "owner_preview/world/temple/beachgrass-small-alpha-mask.bin": {
+      "sha256": "f3324b25cf56302e6221ed94f69f3d08e30ed1974ab4c70caa439591f933aafe",
+      "bytes": 279768,
+      "included": false
+    }
+  },
+  "existing_forecourt_scene_pins": {
+    "archive/forecourts/parts.glb": "68123927bf1eef0a9f532875d41d81064f8234dbc00aa78f8df0bed6d3d2cfa3",
+    "archive/forecourts/loose.glb": "b7c3b75ff2da11544aec24fb2aabf6cdc4149a483c576ad538fb26bd815330ec",
+    "archive/forecourts/lamp.glb": "347e056c9f9452d4d961cdcd537b68f6860e220439cc7e26f8d8a5b2225f196d",
+    "archive/forecourts/debris.glb": "464eb0f1883ab2f4ab45c49fcbc7a049b1cc501d4028c881be53e91d1dc4d2e4",
+    "archive/forecourts/spade.glb": "cbd90fef4ee3f704bd9bed6d87302d807d631afb0d59e52c557576881e3048dc",
+    "archive/forecourts/bin.glb": "5025c1e2c932128ee0122b0841c7509c9c6cd9cac066e0ac99531cd5c6a58069"
+  }
+}

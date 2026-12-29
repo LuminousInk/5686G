@@ -1,0 +1,437 @@
+extends Node3D
+# Private opt-in, actual source art and new game-world concrete maintenance deck.
+# Two eastern shed bays only. All prior architecture, rail geometry and collisions survive.
+const SCALE:=.24419307789737763
+const HEAD:=.155
+const CENTER:=25.
+const R0:=18.
+const R1:=18.8
+const R2:=31.35
+const SLOT_ROWS:=[{"angle":27.,"file":"res://owner_preview/world/shed-stock/cargo-a.bin","sha":"ca494fc4108a3d86aaf3c126eb6507c1734c3021d928cb28c11a6ee38fbb2cd0","tri":15114,"meshes":5,"extent":Vector3(2.477308,3.620045,12.211153)},{"angle":49.,"file":"res://owner_preview/world/shed-stock/flatbed.bin","sha":"b82548da23c19bbe8f9b331095ec190a0aa50ef85a8dcec9d08e5457d5ac2a1a","tri":10860,"meshes":2,"extent":Vector3(2.28,.922139,12.211153)}]
+var zone:Node3D
+var player:CharacterBody3D
+var space:PhysicsDirectSpaceState3D
+var source_floor:MeshInstance3D
+var floor_rows:PackedVector3Array
+var floor_ix:PackedInt32Array
+var floor_uv:PackedVector2Array
+var floor_uv2:PackedVector2Array
+var rail_tops:Array=[]
+var slab_mat:Material
+var staged_meshes:Array[MeshInstance3D]=[]
+var staged_shapes:Array[CollisionShape3D]=[]
+var original:Array=[]
+var person_control_motion:Dictionary={}
+var person_candidate_motion:Dictionary={}
+var actual_cast_roles:Dictionary={}
+var report:Dictionary={}
+static func enabled()->bool:
+ return OS.has_feature("owner_roundhouse_shed_stock") or (DisplayServer.get_name()=="headless" and OS.get_environment("LONESTAR_PRIVATE_SHED_STOCK")=="1")
+func _ready()->void:
+ name="PrivateShedStock"
+func basis_at(angle:float)->Basis:
+ return Basis(Vector3.UP,PI-deg_to_rad(angle))
+func point(angle:float,x:float,y:float,r:float)->Vector3:
+ return basis_at(angle)*Vector3(x,y,r)
+func half(r:float)->float:
+ return r*tan(deg_to_rad(5.5))-.32
+func fail(reason:String)->bool:
+ print("SHED_STOCK HOLD ",reason)
+ for c:CollisionShape3D in staged_shapes:
+  if is_instance_valid(c):c.disabled=true
+ hide();queue_free()
+ return false
+func bary(p:Vector2,a:Vector2,b:Vector2,c:Vector2)->Vector3:
+ var u:=b-a;var v:=c-a;var q:=p-a;var d:=u.cross(v)
+ if absf(d)<1e-12:return Vector3.INF
+ var k:=q.cross(v)/d;var l:=u.cross(q)/d
+ if k<-.00002 or l<-.00002 or k+l>1.00002:return Vector3.INF
+ return Vector3(1.-k-l,k,l)
+func uv_at(at:Vector3)->Array:
+ # Concrete slab top inherits original exact source location UV/UV2; side y
+ # uses same xz projection. Existing material maps, no invented atlas assets.
+ var p:=Vector2(at.x,at.z)
+ for i in range(0,floor_ix.size(),3):
+  var a:=floor_ix[i];var b:=floor_ix[i+1];var c:=floor_ix[i+2]
+  var v:=bary(p,Vector2(floor_rows[a].x,floor_rows[a].z),Vector2(floor_rows[b].x,floor_rows[b].z),Vector2(floor_rows[c].x,floor_rows[c].z))
+  if not v.is_finite():continue
+  return [floor_uv[a]*v.x+floor_uv[b]*v.y+floor_uv[c]*v.z,floor_uv2[a]*v.x+floor_uv2[b]*v.y+floor_uv2[c]*v.z]
+ return []
+func get_rail()->bool:
+ var mi:=zone.get_node("Sidings/Mesh") as MeshInstance3D
+ if not mi.mesh is ArrayMesh:return false
+ var found:=0
+ for i in mi.mesh.get_surface_count():
+  var material:Material=mi.mesh.surface_get_material(i)
+  if not material or material.resource_name!="Rail":continue
+  found+=1
+  var a:Array=mi.mesh.surface_get_arrays(i)
+  var v:PackedVector3Array=a[Mesh.ARRAY_VERTEX];var ix:PackedInt32Array=a[Mesh.ARRAY_INDEX]
+  for j in range(0,ix.size(),3):
+   var p:Vector3=mi.global_transform*v[ix[j]]
+   var q:Vector3=mi.global_transform*v[ix[j+1]]
+   var r:Vector3=mi.global_transform*v[ix[j+2]]
+   if absf(p.y-HEAD)<.00001 and absf(q.y-HEAD)<.00001 and absf(r.y-HEAD)<.00001:
+    rail_tops.append([Vector2(p.x,p.z),Vector2(q.x,q.z),Vector2(r.x,r.z)])
+ return found==1 and rail_tops.size()>=2596
+func on_rail(p:Vector3)->bool:
+ for t:Array in rail_tops:
+  if bary(Vector2(p.x,p.z),t[0],t[1],t[2]).is_finite():return true
+ return false
+func genuine_person_source(body:StaticBody3D)->bool:
+ if not body is Person or body.get_parent()!=zone.get_node("Game/People"):return false
+ var person:Person=body
+ var role:String=person.get_meta("person","")
+ return actual_cast_roles.has(role) and person.name==String(role).to_pascal_case() and person.spec.get("id","")==role
+func person_ground_probe(person:Person)->Dictionary:
+ var from:=person.global_position+Vector3.UP*2.5
+ var h:Dictionary=person.game.ray(from,from+Vector3.DOWN*7.,[person.get_rid(),person.game.player.get_rid()])
+ return {} if h.is_empty() else {"id":h.collider.get_instance_id(),"y":h.position.y,"normal":h.normal}
+func outside_new_shed(at:Vector3)->bool:
+ for row:Dictionary in SLOT_ROWS:
+  var p:Vector3=basis_at(row.angle).inverse()*at
+  if p.z>=R0-.6 and p.z<=R2+.6 and absf(p.x)<=half(clampf(p.z,R0,R2))+.6:return false
+ return true
+func old_collisions()->Array:
+ var rows:Array=[]
+ for shape:CollisionShape3D in zone.find_children("*","CollisionShape3D",true,false):
+  if shape.get_parent() is StaticBody3D and not is_ancestor_of(shape):
+   var body:=shape.get_parent() as StaticBody3D
+   var motion:Dictionary={}
+   if genuine_person_source(body):
+    var person:Person=body
+    var role:String=person.get_meta("person","")
+    motion={"role":role,"walking":person.walking,"hiding":person.hiding,"going":person.going,"body_pos":person.global_position}
+   rows.append([shape,shape.shape,shape.global_transform,shape.disabled,body.collision_layer,body.collision_mask,str(shape.get_path()),shape.get_instance_id(),body.get_instance_id(),motion,shape.transform])
+ return rows
+func ordinary_observed_person_motion(row:Array,c:CollisionShape3D,body:StaticBody3D,phase:String)->bool:
+ var control:=phase.begins_with("disabled_control_tick_")
+ var candidate:=phase.begins_with("enabled_candidate_tick_")
+ if not (control or candidate) or row[9].is_empty() or not genuine_person_source(body) or Engine.physics_ticks_per_second!=60:return false
+ var person:Person=body
+ var m:Dictionary=row[9];var role:String=m.role
+ if person.get_meta("person","")!=role or person.spec.get("id","")!=role:return false
+ if person.get_instance_id()!=row[8] or c.get_instance_id()!=row[7] or str(c.get_path())!=row[6] or c.transform!=row[10]:return false
+ if m.hiding or person.hiding:return false
+ var prior:Transform3D=row[2];var now:Transform3D=c.global_transform
+ if now.basis!=prior.basis:return false
+ var d:=now.origin-prior.origin
+ var origin:Vector3=m.body_pos
+ var body_delta:Vector3=person.global_position-origin
+ if not outside_new_shed(origin) or not outside_new_shed(person.global_position):return false
+ # Existing grounded Person.PACE is 1.25m/s, 20.833mm per native 60Hz tick.
+ # The source can turn, settle and re-ray ordinary floor during that tick;
+ # preserve collider identity, local pose, basis and independent movement
+ # bound, not arbitrary equality of two consecutive AI schedules. Original
+ # source-authenticated Person ground snapping is allowed outside every new
+ # footprint; fixed world geometry and protected routes remain exact.
+ var horizontal:=Vector3(d.x,0.,d.z)
+ var body_horizontal:=Vector3(body_delta.x,0.,body_delta.z)
+ if not d.is_finite() or not body_delta.is_finite():return false
+ if horizontal.length()>.022 or body_horizontal.length()>.022:return false
+ if control:
+  person_control_motion[role]=Vector3(person_control_motion.get(role,Vector3.ZERO))+horizontal
+ else:
+  person_candidate_motion[role]=Vector3(person_candidate_motion.get(role,Vector3.ZERO))+horizontal
+ print("SHED_NORMAL_PERSON_MOTION ",JSON.stringify({"phase":phase,"role":role,"original_shape_id":row[7],"body_id":row[8],"delta":str(d),"body_delta":str(body_delta),"source_PACE_mps":Person.PACE,"outside_both_footprints":true}))
+ return true
+func unchanged(phase:String)->bool:
+ var changed:=0
+ var normal_person:=0
+ for row:Array in original:
+  if not is_instance_valid(row[0]):
+   changed+=1
+   if changed<=24:print("SHED_ORIGINAL_COLLISION_CHANGE ",JSON.stringify({"phase":phase,"path":row[6],"id":row[7],"body_id":row[8],"missing_original_node":true}))
+   continue
+  var c:CollisionShape3D=row[0]
+  var body:=c.get_parent() as StaticBody3D
+  if body==null:
+   changed+=1
+   if changed<=24:print("SHED_ORIGINAL_COLLISION_CHANGE ",JSON.stringify({"phase":phase,"path":row[6],"id":row[7],"parent_no_longer_static":true}))
+   continue
+  var same_shape:bool=c.shape==row[1]
+  var same_pose:bool=c.global_transform==row[2]
+  var same_disabled:bool=c.disabled==row[3]
+  var same_layer:bool=body.collision_layer==row[4]
+  var same_mask:bool=body.collision_mask==row[5]
+  var same_identity:bool=c.get_instance_id()==row[7] and body.get_instance_id()==row[8] and str(c.get_path())==row[6] and c.transform==row[10]
+  if same_shape and same_pose and same_disabled and same_layer and same_mask and same_identity:continue
+  if same_shape and same_disabled and same_layer and same_mask and same_identity and ordinary_observed_person_motion(row,c,body,phase):
+   normal_person+=1
+   continue
+  changed+=1
+  if changed<=24:
+   var prior:Transform3D=row[2];var current:Transform3D=c.global_transform
+   print("SHED_ORIGINAL_COLLISION_CHANGE ",JSON.stringify({"phase":phase,"path":row[6],"current_path":str(c.get_path()),"id":row[7],"body_id":row[8],"current_body_id":body.get_instance_id(),"same_shape":same_shape,"shape_before_id":row[1].get_instance_id() if row[1]!=null else 0,"shape_after_id":c.shape.get_instance_id() if c.shape!=null else 0,"same_pose":same_pose,"before_pose":str(prior),"after_pose":str(current),"origin_delta":str(current.origin-prior.origin),"basis_delta":[str(current.basis.x-prior.basis.x),str(current.basis.y-prior.basis.y),str(current.basis.z-prior.basis.z)],"same_disabled":same_disabled,"before_disabled":row[3],"after_disabled":c.disabled,"same_layer":same_layer,"before_layer":row[4],"after_layer":body.collision_layer,"same_mask":same_mask,"before_mask":row[5],"after_mask":body.collision_mask}))
+ print("SHED_ORIGINAL_COLLISION_SUMMARY ",JSON.stringify({"phase":phase,"original_rows":original.size(),"changed_rows":changed,"bounded_original_person_rows":normal_person,"fixed_rows_exact":original.size()-normal_person-changed,"staged_shapes":staged_shapes.size(),"helper_new_collisions_excluded":true}))
+ return changed==0
+func support(at:Vector3,exclude:Array[RID]=[])->Dictionary:
+ var q:=PhysicsRayQueryParameters3D.create(at+Vector3.UP*2.,at-Vector3.UP*1.,1,exclude)
+ return space.intersect_ray(q)
+func cap_state(at:Vector3)->Array:
+ var h:=support(at,[player.get_rid()])
+ if h.is_empty():return []
+ var cap:=CapsuleShape3D.new();cap.radius=.32;cap.height=1.8
+ var q:=PhysicsShapeQueryParameters3D.new();q.shape=cap;q.transform=Transform3D(Basis.IDENTITY,h.position+Vector3.UP*.935);q.collision_mask=1;q.exclude=[player.get_rid()]
+ var hits:Array=space.intersect_shape(q,16);var ids:Array=[]
+ for x:Dictionary in hits:ids.append(x.collider_id)
+ ids.sort()
+ return [h.collider_id,h.position,h.normal,ids]
+func structural_probe(at:Vector3)->Dictionary:
+ # The old raw nearest ray / 16-hit sample is retained for diagnosis. This
+ # companion query removes ONLY genuine Person colliders whose movement is
+ # independently source-checked. All architectural bodies and shapes remain.
+ var people:Array[RID]=[player.get_rid()]
+ for node:Node in zone.get_node("Game/People").get_children():
+  if node is StaticBody3D and genuine_person_source(node):
+   people.append(node.get_rid())
+ var excludes:Array[RID]=people.duplicate()
+ var rays:Array=[]
+ var private_hit:=false
+ var top:float=-INF
+ for i in 32:
+  var h:=support(at,excludes)
+  if h.is_empty():break
+  if h.collider is Node and is_ancestor_of(h.collider):private_hit=true
+  rays.append([h.collider_id,h.shape,h.position,h.normal])
+  top=maxf(top,h.position.y)
+  excludes.append(h.rid)
+  if i==31:return {"invalid":true,"private_hit":private_hit}
+ rays.sort_custom(func(a,b):return a[0]<b[0])
+ var shape_hits:Array=[]
+ if not rays.is_empty():
+  var cap:=CapsuleShape3D.new();cap.radius=.32;cap.height=1.8
+  var q:=PhysicsShapeQueryParameters3D.new();q.shape=cap;q.transform=Transform3D(Basis.IDENTITY,Vector3(at.x,top+.935,at.z));q.collision_mask=1;q.exclude=people
+  var hits:Array=space.intersect_shape(q,256)
+  if hits.size()>=256:return {"invalid":true,"private_hit":private_hit}
+  for h:Dictionary in hits:
+   if h.collider is Node and is_ancestor_of(h.collider):private_hit=true
+   var key:=[h.collider_id,h.shape]
+   if not shape_hits.has(key):shape_hits.append(key)
+  shape_hits.sort_custom(func(a,b):return a[1]<b[1] if a[0]==b[0] else a[0]<b[0])
+ return {"invalid":false,"private_hit":private_hit,"supports":rays,"overlap_fixed_shapes":shape_hits,"top":top}
+func same_structural_route(old:Dictionary,now:Dictionary)->bool:
+ if old.get("invalid",true) or now.get("invalid",true) or old.private_hit or now.private_hit:return false
+ if old.overlap_fixed_shapes!=now.overlap_fixed_shapes:return false
+ var a:Array=old.supports;var b:Array=now.supports
+ if a.size()!=b.size():return false
+ if a.is_empty():return true
+ # Exact original shapes/poses have already matched every tick. At overlapping
+ # original triangle surfaces, ray tie and normal selection can differ while
+ # physical surface heights/actual capsule overlaps remain equivalent.
+ var floor_threshold:=cos(player.floor_max_angle)
+ if absf(old.top-now.top)>.00001:return false
+ for i in a.size():
+  if a[i][0]!=b[i][0] or Vector3(a[i][2]).distance_to(b[i][2])>.00001:return false
+  if (Vector3(a[i][3]).y>=floor_threshold)!=(Vector3(b[i][3]).y>=floor_threshold):return false
+ return true
+func route_pair_ok(index:int,at:Vector3,baseline:Array,struct_old:Dictionary,phase:String)->bool:
+ var raw_now:=cap_state(at)
+ var struct_now:=structural_probe(at)
+ # No protected rows may be in new shed geometry for this two-bay candidate.
+ if not outside_new_shed(at) or not same_structural_route(struct_old,struct_now):
+  print("SHED_ROUTE_CHANGE ",JSON.stringify({"phase":phase,"index":index,"at":str(at),"raw_before":str(baseline),"raw_after":str(raw_now),"fixed_before":str(struct_old),"fixed_after":str(struct_now),"outside_deck":outside_new_shed(at)}))
+  return false
+ if raw_now!=baseline:
+  print("SHED_ROUTE_QUERY_EQUIVALENT ",JSON.stringify({"phase":phase,"index":index,"at":str(at),"raw_before":str(baseline),"raw_after":str(raw_now),"fixed_before":str(struct_old),"fixed_after":str(struct_now),"actual_fixed_support_and_capsule_equivalent":true}))
+ return true
+func protected_rows()->Array:
+ var rows:Array=[]
+ for i in 27:rows.append(point(38.,0.,0.,17.5+float(i)*.5))
+ for x in range(-43,44,2):
+  if abs(x)>=9:rows.append(Vector3(x,0,0))
+ for z in range(9,45,2):rows.append(Vector3(0,0,z))
+ for x in [-12.,-10.,-8.,-6.,0.,4.]:
+  for z in [-18.,-16.,-14.]:rows.append(Vector3(x,0,z))
+ return rows
+func footprint_clear(spec:Dictionary)->bool:
+ var sh:=BoxShape3D.new();sh.size=spec.extent+Vector3(.08,.08,.08)
+ var q:=PhysicsShapeQueryParameters3D.new();q.shape=sh;q.transform=Transform3D(basis_at(spec.angle),point(spec.angle,0.,HEAD+spec.extent.y*.5,CENTER));q.collision_mask=1;q.exclude=[player.get_rid()]
+ return space.intersect_shape(q,16).is_empty()
+func slab_ground(angle:float)->bool:
+ var depot:Node3D=zone.get_node("DepotYard")
+ for i in 28:
+  var r:=R0+float(i)*(R2-R0)/27.
+  for ratio in [-.9,-.5,0.,.5,.9]:
+   var h:=support(point(angle,half(r)*ratio,0.,r),[player.get_rid()])
+   if h.is_empty() or h.collider!=depot or absf(h.position.y)>.01 or h.normal.y<.98:return false
+ return true
+func tri(st:SurfaceTool,p:Vector3,q:Vector3,r:Vector3)->bool:
+ var norm:Vector3=(r-p).cross(q-p).normalized()
+ if norm.length_squared()<.9:return true
+ for a:Vector3 in [p,q,r]:
+  var uv:=uv_at(a)
+  if uv.size()!=2:return false
+  # Exact original hybrid shader projects pigment by world metres, NOT
+  # baked radial UV1 (used by the old source-only offline exporter).
+  # Preserve original lightmap UV2, all geometry, and source material maps.
+  var u_axis:=Vector3.RIGHT
+  var v_axis:=Vector3.BACK
+  if absf(norm.y)<=.7:
+   u_axis=Vector3.FORWARD if absf(norm.x)>absf(norm.z) else Vector3.RIGHT
+   v_axis=Vector3.DOWN
+  var metres:=5.5
+  if slab_mat is ShaderMaterial:
+   metres=slab_mat.get_shader_parameter("scale_m")
+  if metres<=0. or not is_equal_approx(metres,5.5):return false
+  st.set_uv(Vector2(a.dot(u_axis),a.dot(v_axis))/metres)
+  st.set_uv2(uv[1]);st.set_normal(norm)
+  var tangent:Vector3=(u_axis-norm*norm.dot(u_axis)).normalized()
+  if tangent.length_squared()<.9:return false
+  var handedness:=1. if norm.cross(tangent).dot(v_axis)>=0. else -1.
+  st.set_tangent(Plane(tangent,handedness))
+  st.add_vertex(a)
+ return true
+func quad(st:SurfaceTool,p:Vector3,q:Vector3,r:Vector3,s:Vector3)->bool:
+ return tri(st,p,q,r) and tri(st,p,r,s)
+func slab_piece(angle:float,r0:float,r1:float,y0:float,y1:float,x0:Vector2,x1:Vector2,b:StaticBody3D,st:SurfaceTool)->bool:
+ var top:=[point(angle,x0.x,y0,r0),point(angle,x0.y,y0,r0),point(angle,x1.y,y1,r1),point(angle,x1.x,y1,r1)]
+ var low:Array=[]
+ for x:Vector3 in top:low.append(Vector3(x.x,0.,x.z))
+ # Clockwise top and vertical edges; original baked concrete substrate underneath.
+ if not quad(st,top[0],top[1],top[2],top[3]):return false
+ for i in 4:
+  var k:=(i+1)%4
+  if not quad(st,low[k],low[i],top[i],top[k]):return false
+ var shape:=ConvexPolygonShape3D.new()
+ var points:=PackedVector3Array()
+ for p:Vector3 in top+low:
+  if not points.has(p):points.append(p)
+ shape.points=points
+ var col:=CollisionShape3D.new();col.shape=shape;col.disabled=true;b.add_child(col);staged_shapes.append(col)
+ return true
+func slab(angle:float)->bool:
+ var b:=StaticBody3D.new();b.name="MaintenanceSlab_%d"%int(angle);add_child(b)
+ var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
+ # Existing exact rail centers +/- .57; 0.23m channel width per rail.
+ # Original .082m head remains visible at deck top, sleeper/ballast recessed below.
+ for segment:Array in [[R0,R1,0.,HEAD],[R1,R2,HEAD,HEAD]]:
+  var r0:float=segment[0];var r1:float=segment[1]
+  var ranges0:=[Vector2(-half(r0),-.685),Vector2(-.455,.455),Vector2(.685,half(r0))]
+  var ranges1:=[Vector2(-half(r1),-.685),Vector2(-.455,.455),Vector2(.685,half(r1))]
+  for i in 3:
+   if not slab_piece(angle,r0,r1,segment[2],segment[3],ranges0[i],ranges1[i],b,st):return false
+ var mi:=MeshInstance3D.new();mi.name="ConcreteDeckWithRecessedRailChannels";mi.mesh=st.commit();mi.material_override=slab_mat;mi.layers=source_floor.layers;mi.hide();b.add_child(mi);staged_meshes.append(mi)
+ return true
+func stock(spec:Dictionary)->Dictionary:
+ if not FileAccess.file_exists(spec.file) or FileAccess.get_sha256(spec.file)!=spec.sha:return {}
+ var doc:=GLTFDocument.new();var state:=GLTFState.new()
+ if doc.append_from_buffer(FileAccess.get_file_as_bytes(spec.file),"",state)!=OK:return {}
+ var model:=doc.generate_scene(state) as Node3D
+ if not model:return {}
+ var b:=StaticBody3D.new();b.name="StationarySourceStock_%d"%int(spec.angle);add_child(b)
+ var fit:=Node3D.new();b.add_child(fit);fit.transform=Transform3D(basis_at(spec.angle).scaled(Vector3.ONE*SCALE),point(spec.angle,0.,HEAD,CENTER));fit.add_child(model)
+ model.hide() # actual model shown only after whole transaction passes
+ var lo:=Vector3.INF;var hi:=-Vector3.INF
+ var count:=0;var ntri:=0;var materials:=0
+ var low:Array[Vector3]=[];var faces:=PackedVector3Array()
+ for mi:MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
+  if mi.skin!=null or not mi.mesh is ArrayMesh:return {}
+  count+=1
+  var tr:=b.global_transform.affine_inverse()*mi.global_transform
+  var inv:=fit.global_transform.affine_inverse()*mi.global_transform
+  for i in mi.mesh.get_surface_count():
+   if mi.mesh.surface_get_primitive_type(i)!=Mesh.PRIMITIVE_TRIANGLES:return {}
+   var m:=mi.get_active_material(i)
+   if m is BaseMaterial3D and m.albedo_texture!=null:materials+=1
+   var a:Array=mi.mesh.surface_get_arrays(i);var v:PackedVector3Array=a[Mesh.ARRAY_VERTEX];var ix:PackedInt32Array=a[Mesh.ARRAY_INDEX]
+   ntri+=ix.size()/3
+   for p:Vector3 in v:
+    var source:Vector3=inv*p;lo=lo.min(source);hi=hi.max(source)
+    if source.y<=.01001:low.append(mi.global_transform*p)
+   for j:int in ix:faces.append(tr*v[j])
+ if count!=spec.meshes or ntri!=spec.tri or materials<=0 or not ((hi-lo)*SCALE).is_equal_approx(spec.extent):return {}
+ if absf(lo.y)>.0001 or low.size()<16:return {}
+ var hits:=0
+ for p:Vector3 in low:
+  if p.y<HEAD-.00002 or p.y>HEAD+.00246 or not on_rail(p):return {}
+  hits+=1
+ var collider:=ConcavePolygonShape3D.new();collider.backface_collision=true;collider.set_faces(faces)
+ var col:=CollisionShape3D.new();col.shape=collider;col.disabled=true;b.add_child(col);staged_shapes.append(col)
+ return {"model":model,"tris":ntri,"meshes":count,"textured_surfaces":materials,"wheel_rows":hits}
+func verify_deck(angle:float)->bool:
+ # Ray support only: actual recessed channels still open to old substrate,
+ # original rail visual top exactly equals adjacent new slab top.
+ for r in [19.,21.,25.,29.,31.]:
+  for x in [-1.0,0.,1.0]:
+   var h:=support(point(angle,x,0.,r),[player.get_rid()])
+   # Source stock is intentionally over deck; ignore its exact body for deck proof.
+   if not h.is_empty() and str(h.collider.name).begins_with("StationarySourceStock_"):
+    h=support(point(angle,x,0.,r),[player.get_rid(),h.collider.get_rid()])
+   if h.is_empty() or not str(h.collider.name).begins_with("MaintenanceSlab_") or absf(h.position.y-HEAD)>.002:return false
+  for x in [-.57,.57]:
+   var p:=point(angle,x,HEAD,r)
+   if not on_rail(p):return false
+   var ray:=support(point(angle,x,0.,r),[player.get_rid()])
+   if not ray.is_empty() and str(ray.collider.name).begins_with("StationarySourceStock_"):
+    ray=support(point(angle,x,0.,r),[player.get_rid(),ray.collider.get_rid()])
+   if ray.is_empty() or ray.collider!=zone.get_node("DepotYard") or absf(ray.position.y)>.002:return false
+ return true
+func install(w:Node3D)->bool:
+ zone=w;player=zone.get_node("Player") as CharacterBody3D;space=zone.get_world_3d().direct_space_state
+ if not player or get_parent()!=zone or not zone.global_transform.is_equal_approx(Transform3D.IDENTITY):return fail("actual depot-local identity/player")
+ source_floor=zone.get_node("DepotYard/Mesh") as MeshInstance3D
+ if not source_floor.mesh is ArrayMesh or not source_floor.mesh.surface_get_material(0).resource_name=="Concrete":return fail("original concrete source")
+ var data:Array=source_floor.mesh.surface_get_arrays(0)
+ floor_rows=data[Mesh.ARRAY_VERTEX];floor_ix=data[Mesh.ARRAY_INDEX];floor_uv=data[Mesh.ARRAY_TEX_UV];floor_uv2=data[Mesh.ARRAY_TEX_UV2]
+ if floor_ix.size()!=576 or floor_uv.size()!=floor_rows.size() or floor_uv2.size()!=floor_rows.size():return fail("original 192 source slab triangles, UV/UV2")
+ slab_mat=source_floor.get_active_material(0).duplicate(false) as Material
+ if slab_mat is ShaderMaterial:
+  slab_mat.set_shader_parameter("apron",false) # same existing concrete pigment/maps; no dirt apron behavior
+ if not get_rail():return fail("existing exact rail cap source")
+ var authored:Dictionary=zone.get_node("Game").data("story/cast")
+ for person:Dictionary in authored.people:actual_cast_roles[person.id]=true
+ if actual_cast_roles.is_empty():return fail("exact authored Person cast required")
+ original=old_collisions()
+ var route:=protected_rows();var before:Array=[];var before_fixed:Array=[]
+ for p:Vector3 in route:
+  before.append(cap_state(p))
+  var fixed:=structural_probe(p)
+  if fixed.get("invalid",true) or fixed.private_hit or not outside_new_shed(p):return fail("original protected baseline structural query")
+  before_fixed.append(fixed)
+ for i in 27:
+  if before[i].size()!=4 or not before[i][3].is_empty():return fail("original open bay38 actual route")
+ var stocks:Array=[]
+ for spec:Dictionary in SLOT_ROWS:
+  if not footprint_clear(spec) or not slab_ground(spec.angle):return fail("native candidate footprint/support "+str(spec.angle))
+  if not slab(spec.angle):return fail("source-concrete slab UV fit")
+  var m:=stock(spec)
+  if m.is_empty():return fail("exact actual source wheel/material geometry "+str(spec.angle))
+  stocks.append(m)
+ # All art staged hidden or without new collision. Publish only after source parity.
+ if not unchanged("before_staged_enable"):return fail("original collision identities/pose changed before staged enable")
+ # True control: all staged deck/car shapes remain disabled; ordinary simulation runs.
+ for c:CollisionShape3D in staged_shapes:
+  if not c.disabled:return fail("control requires all candidate shapes disabled")
+ var ids_before:Array=[]
+ for row:Array in original:ids_before.append(row[7])
+ ids_before.sort()
+ for tick in 3:
+  await get_tree().physics_frame
+  if not unchanged("disabled_control_tick_"+str(tick)):return fail("original fixed collision changed in no-deck control")
+  original=old_collisions()
+  var ids_after:Array=[]
+  for row:Array in original:ids_after.append(row[7])
+  ids_after.sort()
+  if ids_after!=ids_before:return fail("original identity set changed in control")
+ for i in route.size():
+  if not route_pair_ok(i,route[i],before[i],before_fixed[i],"no_deck_control"):return fail("original protected route changed during no-deck control "+str(i))
+ for c:CollisionShape3D in staged_shapes:c.disabled=false
+ for tick in 3:
+  await get_tree().physics_frame
+  if not unchanged("enabled_candidate_tick_"+str(tick)):return fail("original collision identities/pose changed")
+  original=old_collisions()
+  var ids_after:Array=[]
+  for row:Array in original:ids_after.append(row[7])
+  ids_after.sort()
+  if ids_after!=ids_before:return fail("original identity set changed with deck enabled")
+ for i in route.size():
+  if not route_pair_ok(i,route[i],before[i],before_fixed[i],"deck_and_stock_enabled"):return fail("protected original route changed "+str(i))
+ for spec:Dictionary in SLOT_ROWS:
+  if not verify_deck(spec.angle):return fail("actual deck/groove railhead support")
+ for mesh:MeshInstance3D in staged_meshes:mesh.show()
+ for m:Dictionary in stocks:m.model.show()
+ report={"bays":[27,49],"open_bay":38,"source_stock":[{"triangles":stocks[0].tris,"wheel_rows":stocks[0].wheel_rows},{"triangles":stocks[1].tris,"wheel_rows":stocks[1].wheel_rows}],"original_fixed_collision_rows_exact":original.size()-person_candidate_motion.size(),"original_bounded_person_motion_roles":person_candidate_motion.keys(),"no_deck_control_motion_roles":person_control_motion.keys(),"protected_route_samples":route.size(),"source_railhead_y":HEAD,"actual_recessed_channels":4,"added_collision_shapes":staged_shapes.size()}
+ print("SHED_STOCK_NATIVE_PASS ",JSON.stringify(report))
+ return true
+

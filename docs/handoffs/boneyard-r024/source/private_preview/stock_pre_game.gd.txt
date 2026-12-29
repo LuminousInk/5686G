@@ -1,0 +1,198 @@
+extends RefCounted
+# Owner-private synchronous stock placement before Session is added.
+# Prior R002 actual native source, wheel/support, blocker, route and retirement
+# receipts required; recheck exact original native geometry and algebraic source
+# contacts while loader is paused. Never wait in _ready or create partial scenes.
+const Pins=preload("res://private_preview/stock_original_native_pins.gd")
+const Floor=preload("res://private_preview/stock_prebake_ground.gd")
+const Tracks=preload("res://private_preview/stock_prebake_tracks.gd")
+const Buffers=preload("res://private_preview/annex_buffers_native.gd")
+const Part=preload("res://private_preview/baked_stock_partition.gd")
+const Source=preload("res://private_preview/open_stock_native.gd")
+const LongWall=preload("res://private_preview/long_rail_wall.gd")
+const PIN_PATH="res://owner_preview/world/long-stock-native-pins.json"
+const PIN_SHA="a9ddbaf932e1941eaa632000a4e5e14ca93d8289c5ed5d15a41153e23ff0992d"
+const ZONE_SHA="2490890cdd022dfd91fa707f60654d4076b0c4a8af04370d35a4bcb5857a84f4"
+const PLOT_SHA="cdbce2066adf923bfe368aa5eec7512545953fc9ffbb23bf3a024474af4db1ab"
+const FLAT="res://owner_preview/world/stock-flatbed.bin"
+const TANKER="res://owner_preview/world/stock-tanker.bin"
+const RUST="res://owner_preview/world/stock-cargo-rust.bin"
+const BLUE="res://owner_preview/world/stock-cargo-blue.bin"
+const FLAT_SHA="b82548da23c19bbe8f9b331095ec190a0aa50ef85a8dcec9d08e5457d5ac2a1a"
+const TANKER_SHA="9fc29247a5c098f30e7564cf7d16122de6295c6b579c2b1a22b707c7b1ff95e1"
+const RUST_SHA="ca494fc4108a3d86aaf3c126eb6507c1734c3021d928cb28c11a6ee38fbb2cd0"
+const BLUE_SHA="4984672ed8b15c33b110680c6a8c9fadd30bd5326862964fb70a46fb8889b8c9"
+const COUNTS=[832,832,832,652,652,652,652,652,652,832,832,832,832,832,652,652,652,652,652,652,832,832]
+static func requested()->bool:
+ return OS.has_feature("owner_private_long_stock") or (DisplayServer.get_name()=="headless" and OS.get_environment("LONESTAR_PRIVATE_LONG_STOCK")=="1")
+static func forget(nodes:Array)->bool:
+ for n:Node in nodes:
+  if is_instance_valid(n):n.free()
+ return false
+static func guard(zone:Node3D)->bool:
+ print("PRIVATE_PRE_GAME_GUARD_FLAGS zone=",zone.name," opening=",zone.get_meta("campaign_opening",false)," stock=",requested()," wall=",LongWall.requested()," game_exists=",zone.has_node("Game")," transform=",zone.global_transform)
+ if zone.name!="Roundhouse" or not zone.get_meta("campaign_opening",false) or not requested() or not LongWall.requested():
+  print("PRIVATE_PRE_GAME_GUARD_HOLD feature/zone");return false
+ if zone.has_node("Game") or zone.has_meta("owner_private_long_stock_mounted"):
+  print("PRIVATE_PRE_GAME_GUARD_HOLD prior mount");return false
+ if not zone.global_transform.is_equal_approx(Transform3D.IDENTITY):
+  print("PRIVATE_PRE_GAME_GUARD_HOLD world transform");return false
+ var actual_pin_sha:=FileAccess.get_sha256(PIN_PATH)
+ print("PRIVATE_PRE_GAME_GUARD_PIN_FILE ",PIN_PATH," expected=",PIN_SHA," actual=",actual_pin_sha)
+ if PIN_SHA.length()!=64 or actual_pin_sha!=PIN_SHA:return false
+ var pins:Variant=JSON.parse_string(FileAccess.get_file_as_string(PIN_PATH))
+ var actual:=Pins.read(zone)
+ if not pins is Dictionary or pins.size()!=Pins.ORIGINAL_NAMES.size() or actual.size()!=Pins.ORIGINAL_NAMES.size():
+  print("PRIVATE_PRE_GAME_GUARD_HOLD pin dictionary role counts expected=",Pins.ORIGINAL_NAMES.size()," actual=",actual.size())
+  for role:String in Pins.ORIGINAL_NAMES:
+   var n:Node=zone.get_node_or_null(role)
+   var m:MeshInstance3D=n.get_node_or_null("Mesh") as MeshInstance3D if n else null
+   var c:CollisionShape3D=n.get_node_or_null("Collider") as CollisionShape3D if n else null
+   print("PRIVATE_PRE_GAME_GUARD_ROLE_STATE ",role," node=",n," mesh=",m.mesh if m else null," collider=",c.shape if c else null)
+  return false
+ var matched:=true
+ for role:String in Pins.ORIGINAL_NAMES:
+  if not pins.has(role) or not actual.has(role):matched=false;continue
+  var want:Dictionary=pins[role];var got:Dictionary=actual[role]
+  var exact:bool=want.mesh==got.mesh and want.transform==got.transform and want.mesh_transform==got.mesh_transform and int(want.surfaces)==int(got.surfaces) and float(want.surfaces)==float(got.surfaces) and want.collider==got.collider
+  if not exact:
+   matched=false
+   print("PRIVATE_PRE_GAME_GUARD_ROLE_MISMATCH ",role," expected=",JSON.stringify(want)," actual=",JSON.stringify(got))
+   var mesh:MeshInstance3D=zone.get_node(role+"/Mesh")
+   for k:int in mesh.mesh.get_surface_count():
+    var mat:Material=mesh.mesh.surface_get_material(k)
+    print("PRIVATE_PRE_GAME_GUARD_SURFACE_ACTUAL ",role," ",k," primitive=",mesh.mesh.surface_get_primitive_type(k)," material=",mat.resource_name if mat else ""," arrays=",Pins.digest(mesh.mesh.surface_get_arrays(k)))
+ if not matched:
+  print("PRIVATE_PRE_GAME_GUARD_HOLD exact native role mismatch");return false
+ print("PRIVATE_PRE_GAME_GUARD_13_NATIVE_PINS_PASS exact role mesh/transform/collider hashes, JSON integer surfaces explicit")
+ var resolver=preload("res://content_path.gd")
+ var zone_path:String=resolver.file("zones/roundhouse_greybox.json")
+ var plot_path:String=resolver.file("buildings/plots.json")
+ var zone_sha:=FileAccess.get_sha256(zone_path)
+ var plot_sha:=FileAccess.get_sha256(plot_path)
+ print("PRIVATE_PRE_GAME_GUARD_CONTENT ",zone_path," expected=",ZONE_SHA," actual=",zone_sha," ",plot_path," expected=",PLOT_SHA," actual=",plot_sha)
+ if zone_sha!=ZONE_SHA or plot_sha!=PLOT_SHA:return false
+ if not Part.run(zone):
+  print("PRIVATE_PRE_GAME_GUARD_HOLD original stock partition");return false
+ if not LongWall.prepare():
+  print("PRIVATE_PRE_GAME_GUARD_HOLD actual long wall source template");return false
+ var stock:StaticBody3D=zone.get_node("RollingStock")
+ var c:CollisionShape3D=stock.get_node("Collider")
+ if c.disabled or not c.shape is ConcavePolygonShape3D:
+  print("PRIVATE_PRE_GAME_GUARD_HOLD original collider role");return false
+ var count:=PackedInt32Array();count.resize(22)
+ var faces:PackedVector3Array=c.shape.get_faces()
+ for i:int in range(0,faces.size(),3):
+  var id:int=Part.classify(c.global_transform*((faces[i]+faces[i+1]+faces[i+2])/3.))
+  if id<0:print("PRIVATE_PRE_GAME_GUARD_HOLD unexpected triangle ",i);return false
+  count[id]+=1
+ for i:int in count.size():
+  if count[i]!=COUNTS[i]:
+   print("PRIVATE_PRE_GAME_GUARD_HOLD exact collision count ",i," actual=",count[i]," expected=",COUNTS[i]);return false
+ print("PRIVATE_PRE_GAME_GUARD_PASS all exact original pins, content, partition and long source template")
+ return true
+static func compile_source(path:String,sha:String,mesh_count:int,tris:int)->Dictionary:
+ var d:Dictionary=Source.read_source(path,sha,mesh_count,tris)
+ if d.is_empty():return {}
+ var original:Node3D=d.source
+ var parts:Array=[]
+ for m:MeshInstance3D in original.find_children("*","MeshInstance3D",true,false):
+  var overrides:Array=[]
+  for i:int in m.mesh.get_surface_count():overrides.append(m.get_surface_override_material(i))
+  parts.append({"name":m.name,"mesh":m.mesh,"transform":Source.local_to(original,m),"override":m.material_override,"surfaces":overrides,"layers":m.layers,"cast":m.cast_shadow,"gi":m.gi_mode})
+ original.free()
+ d.erase("source");d.parts=parts
+ return d
+static func instantiate_source(d:Dictionary)->Node3D:
+ var holder:=Node3D.new()
+ holder.name="ExactOriginalStockSource"
+ for p:Dictionary in d.parts:
+  var m:=MeshInstance3D.new()
+  m.name=p.name;m.mesh=p.mesh;m.material_override=p.override
+  for i:int in p.surfaces.size():
+   if p.surfaces[i]:m.set_surface_override_material(i,p.surfaces[i])
+  m.layers=p.layers;m.cast_shadow=p.cast;m.gi_mode=p.gi
+  holder.add_child(m);m.transform=p.transform
+ return holder
+static func exact_car(row:Array,d:Dictionary,rail:Array,floor_faces:Array)->Dictionary:
+ # Row is the exact prior native accepted source placement. All metres/gauge untouched.
+ var base:Vector3=d.lo;var top:Vector3=d.hi
+ var center:=Vector3(row[2],.155,row[3])
+ var basis:=Basis(Vector3.UP,deg_to_rad(float(row[4])))*Basis.from_scale(Vector3.ONE*float(row[5]))
+ var mid:=Vector3((base.x+top.x)*.5,base.y,(base.z+top.z)*.5)
+ var xf:=Transform3D(basis,center-basis*mid)
+ var lo:=Vector3.INF;var hi:=-Vector3.INF
+ var hits:=0
+ var moved:Vector3=Vector3(-80.,0.,row[3]-28.) if bool(row[9]) else Vector3.ZERO
+ for v:Vector3 in d.points:
+  var p:Vector3=xf*v;lo=lo.min(p);hi=hi.max(p)
+  if v.y<=base.y+.01:
+   if not Source.visual_rail_point(rail,p-moved) or not Floor.contains(floor_faces,p):return {}
+   hits+=1
+ if hits!=int(row[6]) or (hi-lo).distance_to(row[7])>.012 or absf(lo.y-.155)>.001:return {}
+ var body:=StaticBody3D.new();body.name=row[1];body.position=center
+ var c:=CollisionShape3D.new();var shape:=BoxShape3D.new();shape.size=hi-lo
+ c.shape=shape;c.position=(lo+hi)*.5-center;body.add_child(c)
+ var source:=instantiate_source(d);body.add_child(source)
+ source.transform=Transform3D(xf.basis,xf.origin-center)
+ return {"body":body,"bounds":AABB(lo,hi-lo),"supports":hits}
+static func mount(zone:Node3D)->bool:
+ if not requested():return false
+ if not guard(zone):
+  print("PRIVATE_LONG_STOCK_PRE_GAME_HOLD original native/source pin mismatch");return false
+ var rail:Array=Source.rail_top(zone)
+ var floor_faces:Array=Floor.ground(zone)
+ if rail.size()!=2596 or floor_faces.is_empty():return false
+ var cache:Dictionary={
+  "flat":compile_source(FLAT,FLAT_SHA,2,10860),
+  "tanker":compile_source(TANKER,TANKER_SHA,4,19376),
+  "rust":compile_source(RUST,RUST_SHA,5,15114),
+  "blue":compile_source(BLUE,BLUE_SHA,5,15114)
+ }
+ for d:Dictionary in cache.values():
+  if d.is_empty():return false
+ var tracks:=Tracks.prepare(zone,floor_faces)
+ if tracks.is_empty() or int(tracks.supports)!=138:return false
+ var nodes:Array=tracks.bodies.duplicate()
+ var buffers:Array=Buffers.prepare(zone)
+ if buffers.size()!=4:return forget(nodes)
+ nodes.append_array(buffers)
+ var flat_size:=Vector3(12.211153,.922139,2.28)
+ var tanker_size:=Vector3(14.015628,3.766523,2.813502)
+ var cargo_size:=Vector3(12.211153,3.620045,2.477308)
+ # [identity,node,x,z,yaw,source scale,exact lowest wheel rows, source bounds,
+ # source triangles, annex line?]. Literal actual R002 native receipt values.
+ var rows:Array=[
+  ["flat","PrivateActualLongFlatbed",70.1,28.,90.,.244193077897,50,flat_size,10860,false],
+  ["tanker","PrivateActualLongTanker",83.3,28.,0.,.24723022,64,tanker_size,19376,false],
+  ["tanker","PrivateAnnexTankerA",-44.716,56.,0.,.24723022,64,tanker_size,19376,true],
+  ["blue","PrivateAnnexBlueCargo",-30.,56.,90.,.244193077897,50,cargo_size,15114,true],
+  ["rust","PrivateAnnexRustCargo",-15.284,56.,90.,.244193077897,50,cargo_size,15114,true],
+  ["flat","PrivateAnnexFlatbed",-44.716,63.,90.,.244193077897,50,flat_size,10860,true],
+  ["tanker","PrivateAnnexTankerB",-30.,63.,0.,.24723022,64,tanker_size,19376,true],
+  ["tanker","PrivateAnnexTankerC",-15.284,63.,0.,.24723022,64,tanker_size,19376,true],
+  ["flat","PrivateActualLongFlatbedInterior",31.8,16.,90.,.244193077897,50,flat_size,10860,false]
+ ]
+ var bounds:Array=[]
+ var support:=0
+ for row:Array in rows:
+  var d:=exact_car(row,cache[row[0]],rail,floor_faces)
+  if d.is_empty():return forget(nodes)
+  for prior:AABB in bounds:
+   if prior.intersects(d.bounds):d.body.free();return forget(nodes)
+  if row[9] and (d.bounds.position.x< -51.875 or d.bounds.end.x> -8.125):
+   d.body.free();return forget(nodes)
+  bounds.append(d.bounds);nodes.append(d.body);support+=int(d.supports)
+ if nodes.size()!=15 or support!=506:return forget(nodes)
+ for n:Node in nodes:
+  if zone.has_node(NodePath(n.name)):return forget(nodes)
+ # No mutation before complete accepted source geometry transaction, even on error.
+ # Actual prior native collision/route witness under same original geometry
+ # is pinned. Fresh native launch and BELL still must independently verify.
+ for n:Node in nodes:zone.add_child(n)
+ var old:StaticBody3D=zone.get_node("RollingStock")
+ old.get_node("Mesh").hide();old.get_node("Collider").disabled=true
+ zone.set_meta("owner_private_long_stock_mounted",true)
+ print("PRIVATE_LONG_STOCK_PRE_GAME_PASS nine actual long source cars, two exact track meshes, four exact original buffers, 22 original groups retired before Defense nav caches, pinned floor/rail contacts=",support)
+ return true
+

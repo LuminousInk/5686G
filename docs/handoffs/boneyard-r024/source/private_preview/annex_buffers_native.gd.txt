@@ -1,0 +1,61 @@
+extends RefCounted
+# Exact existing authored straight buffer stop from current Sidings mesh at (25,0,16).
+static func prepare(zone:Node3D)->Array:
+ var orig:MeshInstance3D=zone.get_node_or_null("Sidings/Mesh")
+ if orig==null or not orig.mesh is ArrayMesh:return []
+ var source:ArrayMesh=orig.mesh
+ var result:=ArrayMesh.new()
+ var totals:={}
+ for si:int in source.get_surface_count():
+  var mat:Material=source.surface_get_material(si)
+  if mat.resource_name not in ["Oxide","Truss"]:continue
+  var data:Array=source.surface_get_arrays(si)
+  var points:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
+  var old:PackedInt32Array=data[Mesh.ARRAY_INDEX]
+  if old.is_empty():return []
+  var selected:=PackedInt32Array()
+  for i:int in range(0,old.size(),3):
+   var a:Vector3=orig.global_transform*points[old[i]]
+   var b:Vector3=orig.global_transform*points[old[i+1]]
+   var c:Vector3=orig.global_transform*points[old[i+2]]
+   if minf(a.x,minf(b.x,c.x))<24.86 or maxf(a.x,maxf(b.x,c.x))>25.14 or minf(a.z,minf(b.z,c.z))<14.99 or maxf(a.z,maxf(b.z,c.z))>17.01:continue
+   selected.append_array(PackedInt32Array([old[i],old[i+1],old[i+2]]))
+  if selected.is_empty():continue
+  totals[mat.resource_name]=int(selected.size()/3)
+  var remap:Dictionary={}
+  var kept:=PackedInt32Array()
+  var indices:=PackedInt32Array()
+  for id:int in selected:
+   if not remap.has(id):remap[id]=kept.size();kept.append(id)
+   indices.append(remap[id])
+  var arr:Array=data.duplicate()
+  for k:int in Mesh.ARRAY_MAX:
+   if k==Mesh.ARRAY_INDEX:arr[k]=indices;continue
+   if arr[k]==null or arr[k].size()==0:continue
+   var stride:int=int(arr[k].size()/points.size())
+   if stride*points.size()!=arr[k].size():return []
+   var target=data[k].slice(0,0)
+   for id:int in kept:
+    for j:int in stride:target.append(data[k][id*stride+j])
+   arr[k]=target
+  result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arr)
+  result.surface_set_material(result.get_surface_count()-1,mat)
+  var now:Array=result.surface_get_arrays(result.get_surface_count()-1)
+  for k:int in Mesh.ARRAY_MAX:
+   if now[k]!=arr[k]:return []
+ if totals!={"Oxide":12,"Truss":24}:return []
+ var hull:ConcavePolygonShape3D=result.create_trimesh_shape()
+ if hull==null or hull.get_faces().size()!=36*3:return []
+ var bodies:Array=[]
+ for z:float in [56.,63.]:
+  for x:float in [-52.,-8.]:
+   var body:=StaticBody3D.new()
+   body.name="PrivateActualBuffer_%s_%s"%[int(x),int(z)]
+   body.transform=Transform3D(orig.global_basis,orig.global_position+Vector3(x-25.,0.,z-16.))
+   var mesh:=MeshInstance3D.new();mesh.mesh=result;mesh.name="OriginalBufferSource"
+   body.add_child(mesh)
+   var shape:=CollisionShape3D.new();shape.shape=hull;body.add_child(shape)
+   bodies.append(body)
+ print("PRIVATE_ANNEX_BUFFER_STAGE 4 exact original source buffers, 36 tris each, native collision faces same")
+ return bodies
+

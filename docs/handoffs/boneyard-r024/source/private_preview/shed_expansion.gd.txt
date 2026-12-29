@@ -1,0 +1,196 @@
+extends "res://private_preview/shed_stock_flush.gd"
+# Additive isolated expansion after actual R007 installation. No duplicate cars.
+# Only actual clear native ground; independent source rails and new concrete.
+const EXPANSION_ROWS:=[{"angle":38.,"start":18.,"end":31.35,"required":true},{"angle":-39.,"start":27.,"end":31.1,"required":false},{"angle":-28.,"start":28.2,"end":31.1,"required":false},{"angle":-17.,"start":22.,"end":31.1,"required":false},{"angle":-6.,"start":24.,"end":31.1,"required":false},{"angle":16.,"start":24.,"end":31.1,"required":false}]
+const RAMP:=.8
+var planned:Array=[]
+var segment_nodes:Dictionary={}
+var held:Array=[]
+static func expansion_enabled()->bool:
+ return OS.has_feature("owner_roundhouse_shed_expansion") or (DisplayServer.get_name()=="headless" and OS.get_environment("LONESTAR_PRIVATE_SHED_EXPANSION")=="1")
+func _ready()->void:
+ name="PrivateShedExpansion"
+func in_segment(at:Vector3,s:Dictionary,pad:float=.6)->bool:
+ var p:Vector3=basis_at(s.angle).inverse()*at
+ return p.z>=float(s.start)-pad and p.z<=float(s.end)+pad and absf(p.x)<=half(clampf(p.z,s.start,s.end))+pad
+func outside_new_shed(at:Vector3)->bool:
+ for s:Dictionary in planned:
+  if in_segment(at,s):return false
+ return true
+func deck_y(s:Dictionary,r:float)->float:
+ return HEAD*clampf(minf((r-float(s.start))/RAMP,(float(s.end)-r)/RAMP),0.,1.)
+func segment_ground_result(s:Dictionary)->Dictionary:
+ var depot:Node=zone.get_node("DepotYard")
+ var n:=int(ceil((float(s.end)-float(s.start))/.25))
+ for i in n+1:
+  var r:float=lerpf(s.start,s.end,float(i)/float(n))
+  for ratio in [-.95,-.5,0.,.5,.95]:
+   var p:=point(s.angle,half(r)*ratio,0.,r)
+   var h:=support(p,[player.get_rid()])
+   if h.is_empty() or h.collider!=depot or absf(h.position.y)>.01 or h.normal.y<.98:
+    return {"reason":"native_ground","angle":s.angle,"radius":r,"ratio":ratio,"at":str(p),"hit":str(h)}
+  for x:float in [-.57,.57]:
+   if not on_rail(point(s.angle,x,HEAD,r)):
+    return {"reason":"original_railcap","angle":s.angle,"radius":r,"x":x}
+  var at:=point(s.angle,0.,0.,r)
+  var y:=deck_y(s,r)
+  var cap:=CapsuleShape3D.new();cap.radius=.32;cap.height=1.8
+  var q:=PhysicsShapeQueryParameters3D.new();q.shape=cap;q.transform=Transform3D(Basis.IDENTITY,Vector3(at.x,y+.935,at.z));q.collision_mask=1;q.exclude=[player.get_rid()]
+  var hits:Array=space.intersect_shape(q,256)
+  if not hits.is_empty():
+   var hit_names:Array=[]
+   for h:Dictionary in hits:hit_names.append(str(h.collider.get_path()) if h.collider is Node else str(h.collider_id))
+   return {"reason":"native_capsule","angle":s.angle,"radius":r,"at":str(at),"target_y":y,"hits":hit_names}
+ return {}
+func segment_allowed(s:Dictionary,route:Array)->bool:
+ var problem:=segment_ground_result(s)
+ if not problem.is_empty():
+  print("SHED_EXPANSION_GROUND_DIAGNOSTIC ",JSON.stringify(problem))
+  # Only measured obstruction at the far rear, beyond the already-proven
+  # ordinary center walk, permits the distinct bounded shorter physical deck.
+  # No source or protected-route test is waived; each full alternate rechecks.
+  if not s.required or float(problem.radius)<30.6 or problem.reason=="original_railcap":return false
+  for rear:float in [31.1,30.95,30.75]:
+   if rear>=float(problem.radius):continue
+   var alternative:Dictionary=s.duplicate();alternative.end=rear
+   var next:=segment_ground_result(alternative)
+   if next.is_empty():
+    s.end=rear
+    print("SHED_EXPANSION_REAR_CLEARANCE_SELECTED ",JSON.stringify(s))
+    break
+   print("SHED_EXPANSION_REAR_ALTERNATE_HOLD ",JSON.stringify(next))
+  if float(s.end)==31.35:return false
+ if s.required:return true
+ # No optional deck may intrude any protected original route/quest probe.
+ for p:Vector3 in route:
+  if in_segment(p,s):return false
+ return true
+func stage_segment(s:Dictionary)->bool:
+ var b:=StaticBody3D.new();b.name="ExpansionSlab_%d"%int(s.angle);add_child(b)
+ var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
+ var from:int=staged_shapes.size()
+ var start:float=s.start;var end:float=s.end
+ for span:Array in [[start,start+RAMP,0.,HEAD],[start+RAMP,end-RAMP,HEAD,HEAD],[end-RAMP,end,HEAD,0.]]:
+  var r0:float=span[0];var r1:float=span[1]
+  var ranges0:=[Vector2(-half(r0),-.685),Vector2(-.455,.455),Vector2(.685,half(r0))]
+  var ranges1:=[Vector2(-half(r1),-.685),Vector2(-.455,.455),Vector2(.685,half(r1))]
+  for i in 3:
+   if not slab_piece(s.angle,r0,r1,span[2],span[3],ranges0[i],ranges1[i],b,st):
+    while staged_shapes.size()>from:staged_shapes.pop_back()
+    remove_child(b);b.queue_free()
+    return false
+ # The actual new low-profile convex shape may overlap only the original
+ # supporting DepotYard (intended), never a fixture, car, wall or another body.
+ var excludes:Array[RID]=[player.get_rid(),zone.get_node("DepotYard").get_rid(),b.get_rid()]
+ for i in range(from,staged_shapes.size()):
+  var c:CollisionShape3D=staged_shapes[i]
+  var q:=PhysicsShapeQueryParameters3D.new();q.shape=c.shape;q.transform=c.global_transform;q.collision_mask=1;q.exclude=excludes
+  if not space.intersect_shape(q,256).is_empty():
+   print("SHED_EXPANSION_LOW_VOLUME_BLOCKED ",s.angle," shape=",i)
+   while staged_shapes.size()>from:staged_shapes.pop_back()
+   remove_child(b);b.queue_free()
+   return false
+ var mi:=MeshInstance3D.new();mi.name="ConcreteDeckWithRecessedRailChannels";mi.mesh=st.commit();mi.material_override=slab_mat;mi.layers=source_floor.layers;mi.hide();b.add_child(mi);staged_meshes.append(mi)
+ segment_nodes[int(s.angle)]=b
+ return true
+func old_ground_without_own(at:Vector3)->Dictionary:
+ var ex:Array[RID]=[player.get_rid()]
+ for body:StaticBody3D in segment_nodes.values():ex.append(body.get_rid())
+ return support(at,ex)
+func actual_clear_capsule(at:Vector3,top:float)->bool:
+ var cap:=CapsuleShape3D.new();cap.radius=.32;cap.height=1.8
+ var q:=PhysicsShapeQueryParameters3D.new();q.shape=cap;q.transform=Transform3D(Basis.IDENTITY,Vector3(at.x,top+.935,at.z));q.collision_mask=1;q.exclude=[player.get_rid()]
+ return space.intersect_shape(q,256).is_empty()
+func verify_expansion(s:Dictionary)->bool:
+ var depot:Node=zone.get_node("DepotYard")
+ var body:StaticBody3D=segment_nodes[int(s.angle)]
+ var start:float=s.start;var end:float=s.end
+ var n:=int(ceil((end-start)/.25))
+ for i in range(1,n):
+  var r:=lerpf(start,end,float(i)/float(n))
+  var y:=deck_y(s,r)
+  for x:float in [-1.,0.,1.]:
+   var p:=point(s.angle,x,0.,r)
+   var h:=support(p,[player.get_rid()])
+   if h.is_empty() or h.collider!=body or absf(h.position.y-y)>.002 or h.normal.y<cos(player.floor_max_angle):return false
+  for x:float in [-.57,.57]:
+   var p:=point(s.angle,x,0.,r)
+   var h:=support(p,[player.get_rid()])
+   if h.is_empty() or h.collider!=depot or absf(h.position.y)>.002 or not on_rail(point(s.angle,x,HEAD,r)):return false
+  var p:=point(s.angle,0.,0.,r)
+  if not actual_clear_capsule(p,y):return false
+ return true
+func center_route_ok(at:Vector3,baseline:Dictionary,s:Dictionary)->bool:
+ var old:=old_ground_without_own(at)
+ if old.is_empty() or old.collider!=zone.get_node("DepotYard") or absf(old.position.y)>.002:return false
+ var pre:Array=baseline.supports
+ if pre.size()!=1 or pre[0][0]!=old.collider_id or not baseline.overlap_fixed_shapes.is_empty():return false
+ var p:Vector3=basis_at(s.angle).inverse()*at
+ var h:=support(at,[player.get_rid()])
+ var target:=deck_y(s,p.z)
+ if h.is_empty() or absf(h.position.y-target)>.002:return false
+ if target>.002 and h.collider!=segment_nodes[38]:return false
+ if target<=.002 and h.collider!=zone.get_node("DepotYard") and h.collider!=segment_nodes[38]:return false
+ return actual_clear_capsule(at,target)
+func install_expansion(w:Node3D)->bool:
+ zone=w;player=zone.get_node("Player") as CharacterBody3D;space=zone.get_world_3d().direct_space_state
+ if not player or get_parent()!=zone or not zone.global_transform.is_equal_approx(Transform3D.IDENTITY):return fail("actual depot identity/player")
+ var existing:=zone.get_node_or_null("PrivateShedStock")
+ if not existing or not existing.get("report").get("actual_recessed_channels",0)==4:return fail("verified R007 base required")
+ source_floor=zone.get_node("DepotYard/Mesh") as MeshInstance3D
+ if not source_floor.mesh is ArrayMesh or not source_floor.mesh.surface_get_material(0).resource_name=="Concrete":return fail("original concrete source")
+ var data:Array=source_floor.mesh.surface_get_arrays(0)
+ floor_rows=data[Mesh.ARRAY_VERTEX];floor_ix=data[Mesh.ARRAY_INDEX];floor_uv=data[Mesh.ARRAY_TEX_UV];floor_uv2=data[Mesh.ARRAY_TEX_UV2]
+ if floor_ix.size()!=576 or floor_uv.size()!=floor_rows.size() or floor_uv2.size()!=floor_rows.size():return fail("source concrete parity")
+ slab_mat=source_floor.get_active_material(0).duplicate(false) as Material
+ if slab_mat is ShaderMaterial:slab_mat.set_shader_parameter("apron",false)
+ if not get_rail():return fail("original railcap material")
+ for person:Dictionary in zone.get_node("Game").data("story/cast").people:actual_cast_roles[person.id]=true
+ if actual_cast_roles.is_empty():return fail("exact Person source")
+ original=old_collisions()
+ var route:=protected_rows();var before:Array=[];var fixed:Array=[]
+ for p:Vector3 in route:
+  before.append(cap_state(p))
+  var f:=structural_probe(p)
+  if f.get("invalid",true) or f.private_hit:return fail("actual original route baseline")
+  fixed.append(f)
+ for spec:Dictionary in EXPANSION_ROWS:
+  var s:Dictionary=spec.duplicate()
+  if not segment_allowed(s,route):
+   if s.required:return fail("center original ground/rail/source")
+   held.append({"angle":s.angle,"reason":"original ground rail or protected route"})
+   continue
+  if not stage_segment(s):
+   if s.required:return fail("center actual low-volume clearance")
+   held.append({"angle":s.angle,"reason":"original physical overlap"})
+   continue
+  planned.append(s)
+ if planned.is_empty() or not planned[0].required:return fail("center must be staged")
+ if not unchanged("before_staged_enable"):return fail("original structural identities")
+ var ids_before:Array=[]
+ for row:Array in original:ids_before.append(row[7])
+ ids_before.sort()
+ for phase: String in ["disabled_control_tick_","enabled_candidate_tick_"]:
+  if phase.begins_with("enabled"):
+   for c:CollisionShape3D in staged_shapes:c.disabled=false
+  for tick in 3:
+   await get_tree().physics_frame
+   if not unchanged(phase+str(tick)):return fail("original fixed collision changed "+phase)
+   original=old_collisions()
+   var ids_after:Array=[]
+   for row:Array in original:ids_after.append(row[7])
+   ids_after.sort()
+   if ids_after!=ids_before:return fail("original collision identity set changed")
+  for i in route.size():
+   if i<27 and phase.begins_with("enabled"):
+    if not center_route_ok(route[i],fixed[i],planned[0]):return fail("center actual elevated walk route "+str(i))
+   else:
+    var now:=structural_probe(route[i])
+    if not same_structural_route(fixed[i],now):return fail("unchanged protected route "+str(i)+" "+phase)
+ for s:Dictionary in planned:
+  if not verify_expansion(s):return fail("actual expanded rail/deck/capsule proof "+str(s.angle))
+ for m:MeshInstance3D in staged_meshes:m.show()
+ report={"expanded_segments":planned,"held_optional":held,"untouched_No6_angle":5,"center_protected_points":27,"other_original_protected_points":route.size()-27,"source_head_y":HEAD,"added_channels":planned.size()*2,"added_shapes":staged_shapes.size()}
+ print("SHED_EXPANSION_NATIVE_PASS ",JSON.stringify(report))
+ return true
+

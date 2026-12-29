@@ -1,0 +1,100 @@
+extends Node3D
+# Private source-art reclamation pockets on actual R004 physical soil only.
+# Source is already-present exact grass leaf, no new geometry or collider.
+const PATH:="res://owner_preview/world/temple/beachgrass-small-alpha-mask.bin"
+const SHA:="f3324b25cf56302e6221ed94f69f3d08e30ed1974ab4c70caa439591f933aafe"
+const RECEIVER_SHA:="39af6a08cdc4b25afc8ba5191f93046096cbb2192e865980b4d45ad4d502724c"
+# XZ, authored yaw, uniform scale, independent exact native-source lattice bound.
+# Deliberate outer erosion pockets, not random scatter. All conservative square
+# footprint points independently surveyed against fully reserved source terrain.
+const ROWS:=[
+ [-25.2,-90.2,65.,.13,1.396,1.425],[-23.7,-88.1,220.,.17,1.417,1.433],[-26.4,-87.2,290.,.11,1.420,1.614],
+ [61.8,-70.2,65.,.13,1.313,1.588],[63.3,-68.1,220.,.17,1.252,1.325],
+ [70.3,-76.1,220.,.17,1.060,1.246],[67.6,-75.2,290.,.11,1.020,1.158],
+ [-80.,42.,25.,.12,1.299,1.560],[-75.2,41.8,65.,.13,.868,1.119],[-73.7,43.9,220.,.17,.914,1.091],[-76.4,44.8,290.,.11,1.169,1.309],[-79.1,45.2,170.,.14,1.430,1.640],[-77.,43.,8.,.16,1.110,1.380],
+ [65.,63.,25.,.12,1.422,1.435],[67.2,62.,130.,.15,1.440,1.484],[69.8,62.8,65.,.13,1.497,1.527],[71.3,64.9,220.,.17,1.515,1.532],[68.6,65.8,290.,.11,1.485,1.510],[65.9,66.2,170.,.14,1.435,1.468],[68.,64.,8.,.16,1.458,1.508],
+ [41.6,75.8,290.,.11,1.268,1.491],[38.9,76.2,170.,.14,1.444,1.589],
+ [79.,-58.,25.,.12,1.677,1.780],[81.2,-59.,130.,.15,1.462,1.706],[83.8,-58.2,65.,.13,1.341,1.581],[82.6,-55.2,290.,.11,1.648,1.760],[79.9,-54.8,170.,.14,1.781,1.825],[82.,-57.,8.,.16,1.571,1.764]
+]
+var ticks:=30
+static func enabled()->bool:
+ return OS.has_feature("owner_boneyard_reclamation_grass") or (DisplayServer.get_name()=="headless" and OS.get_environment("LONESTAR_OWNER_BONEYARD_RECLAMATION_GRASS")=="1")
+func _physics_process(_d:float)->void:
+ var rocks:=get_parent()
+ var receiver:=rocks.get_parent() as StaticBody3D
+ var game=receiver.get_parent().get_node_or_null("Game")
+ if not is_instance_valid(game):return
+ if get_tree().paused or game.news.reading() or game.yard.defense.active or game.modal or game.car.driving or game.corridor.budget.travel or game.hp<=0:return
+ if not game.player.is_on_floor():return
+ ticks-=1
+ if ticks>0:return
+ set_physics_process(false)
+ if not enabled() or not rocks.has_node("Actual_cliff") or not rocks.has_node("Actual_rock"):return
+ install(game,receiver)
+func install(game,receiver:StaticBody3D)->void:
+ var original:=receiver.get_node("Collider") as CollisionShape3D
+ var terrain:=receiver.get_node("Mesh") as MeshInstance3D
+ if not original.shape is ConcavePolygonShape3D or original.shape.get_faces()!=terrain.mesh.get_faces():return
+ var ctx:=HashingContext.new();ctx.start(HashingContext.HASH_SHA256);ctx.update(original.shape.get_faces().to_byte_array())
+ if ctx.finish().hex_encode()!=RECEIVER_SHA:return
+ if FileAccess.get_sha256(PATH)!=SHA:return
+ var doc:=GLTFDocument.new();var state:=GLTFState.new()
+ if doc.append_from_buffer(FileAccess.get_file_as_bytes(PATH),"",state)!=OK:return
+ var source:=doc.generate_scene(state) as Node3D
+ if source==null:return
+ var meshes:=source.find_children("*","MeshInstance3D",true,false)
+ if meshes.size()!=1:source.free();return
+ var mi:=meshes[0] as MeshInstance3D
+ var m:=mi.mesh
+ if m==null or m.get_surface_count()!=1 or m.surface_get_arrays(0)[Mesh.ARRAY_INDEX].size()!=612:source.free();return
+ var mat:=mi.get_active_material(0) as StandardMaterial3D
+ if mat==null or mat.albedo_texture==null or mat.albedo_texture.get_width()!=512 or mat.albedo_texture.get_height()!=512 or mat.transparency!=BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:source.free();return
+ var tr:=mi.transform
+ var n:=mi.get_parent() as Node3D
+ while n!=null:
+  tr=n.transform*tr
+  if n==source:break
+  n=n.get_parent() as Node3D
+ var box:=tr*m.get_aabb()
+ # AABB of source is conservative, derive exact true native transformed rows.
+ var lo:=Vector3.INF;var hi:=-Vector3.INF
+ for p:Vector3 in m.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+  var v:Vector3=tr*p;lo=lo.min(v);hi=hi.max(v)
+ if (hi-lo).distance_to(Vector3(9.730774,6.110328,6.227935))>.003:source.free();return
+ tr.origin-=Vector3((lo.x+hi.x)*.5,lo.y,(lo.z+hi.z)*.5)
+ var earth=load("res://world/yard_earthwork.gd")
+ var lines:Array=earth.segments(game)
+ var objects:Array=game.data("zones/boneyard").objects
+ var space:PhysicsDirectSpaceState3D=receiver.get_world_3d().direct_space_state
+ var transforms:Array[Transform3D]=[]
+ var result:Array=[]
+ for row:Array in ROWS:
+  var center:=Vector2(row[0],row[1]);var scale:float=row[3]
+  var rad:=Vector2(9.730774,6.227935).length()*scale*.5
+  var ymin:=INF;var ymax:=-INF;var valid:=true
+  for x in [-1,0,1]:
+   for z in [-1,0,1]:
+    var p:=center+Vector2(x,z)*rad
+    if earth.reserve(p,lines,objects)<.999998:valid=false;continue
+    var ray:=PhysicsRayQueryParameters3D.create(Vector3(p.x,12.,p.y),Vector3(p.x,-3.,p.y))
+    var hit:=space.intersect_ray(ray)
+    if hit.is_empty() or hit.collider!=receiver:valid=false;continue
+    ymin=minf(ymin,hit.position.y);ymax=maxf(ymax,hit.position.y)
+  if not valid or absf(ymin-float(row[4]))>.005 or absf(ymax-float(row[5]))>.005 or ymax-ymin>.28:
+   print("PRIVATE_RECLAMATION_GRASS_SITE_HOLD ",center," actual=",ymin,"..",ymax);continue
+  # Plant the lowest part into actual physical ground. Never float over slope.
+  var pose:=Transform3D(Basis(Vector3.UP,deg_to_rad(row[2])).scaled(Vector3.ONE*scale),Vector3(center.x,ymin-.025,center.y))
+  transforms.append(pose*tr)
+  result.append([center.x,ymin-.025,center.y,scale,row[2],ymax-ymin])
+ source.free()
+ if transforms.size()<18:print("PRIVATE_RECLAMATION_GRASS_HOLD actual supported site count ",transforms.size());return
+ var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.mesh=m;mm.instance_count=transforms.size()
+ for i in transforms.size():mm.set_instance_transform(i,transforms[i])
+ var batch:=MultiMeshInstance3D.new();batch.name="ActualSourceDryGrass";batch.multimesh=mm;batch.material_override=mat;batch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ add_child(batch)
+ # This transform list supports genuine headless native scene export without
+ # relying on dummy renderer MultiMesh.get_instance_transform readback.
+ set_meta("source_transforms",transforms);set_meta("source_sha",SHA);set_meta("site_rows",result)
+ set_meta("receiver_shape_id",original.shape.get_instance_id())
+ print("PRIVATE_RECLAMATION_GRASS_NATIVE ",transforms.size()," source triangles=",transforms.size()*204," supports=",transforms.size()*9," draw batch=1 exact source mesh, no colliders")
+
