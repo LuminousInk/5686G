@@ -1,8 +1,9 @@
 extends Marker3D
 
-# Local y = surveyed elevation for Taylor, store floor for Austin.
-# The two scene resources explicitly reference every required GLB so the
+# Each location has its own origin, visibility bounds and mesh batches.
+# The two sector resources explicitly reference every required GLB so the
 # corridor's threaded prefetch includes models, materials and imported LODs.
+@export var neighbors: Array[PackedScene] = []
 @export var models: Dictionary
 var stream
 var masonry := preload("res://world/civic.gd").new()
@@ -22,6 +23,10 @@ func _ready() -> void:
 	# Publish one assembly at a time within the normal streaming budget.
 	schedule()
 	stream.steps.append(finish)
+	# Separate siblings share the sector lifetime, independent of the primary
+	# site transform and any replacement of the Wattz factory shell.
+	for scene in neighbors:
+		get_parent().add_child(scene.instantiate())
 
 
 func schedule() -> void:

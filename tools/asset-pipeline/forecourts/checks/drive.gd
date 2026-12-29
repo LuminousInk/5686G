@@ -28,6 +28,12 @@ func run() -> void:
 		ok = await drive("capitol",[Vector2(15,21),Vector2(15,42),Vector2(15,60)])
 	if ok:
 		ok = await drive("capitol",[Vector2(13,21.84),Vector2(24,21.84),Vector2(35,22.61)])
+	if ok:
+		ok = await drive("wattz",[Vector2(36.8,112),Vector2(48,109),Vector2(63,104)])
+	if ok:
+		ok = await drive("wattz",[Vector2(-70,-43),Vector2(-68,-34.2),Vector2(-50,-33)])
+	if ok:
+		ok = await drive("capitol",[Vector2(-10,-76),Vector2(-10,-54)])
 	print("DRIVE ok=",ok," impacts=",bumps)
 	quit(int(not ok or bumps>0))
 

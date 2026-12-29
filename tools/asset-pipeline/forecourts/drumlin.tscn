@@ -1,0 +1,44 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://archive/forecourts/drumlin.gd" id="1"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/bike.glb" id="bike"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/bin.glb" id="bin"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/debris.glb" id="debris"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/deckseat.glb" id="deckseat"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/dessert.glb" id="dessert"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/eats.glb" id="eats"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/flamingo.glb" id="flamingo"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/hood.glb" id="hood"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/lamp.glb" id="lamp"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/moto.glb" id="moto"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/mug.glb" id="mug"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/neon.glb" id="neon"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/patio.glb" id="patio"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/phone.glb" id="phone"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/pie.glb" id="pie"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/pot.glb" id="pot"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/toaster.glb" id="toaster"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/trike.glb" id="trike"]
+
+[node name="DrumlinCounter" type="Marker3D"]
+script = ExtResource("1")
+models = {
+"bike": ExtResource("bike"),
+"bin": ExtResource("bin"),
+"debris": ExtResource("debris"),
+"deckseat": ExtResource("deckseat"),
+"dessert": ExtResource("dessert"),
+"eats": ExtResource("eats"),
+"flamingo": ExtResource("flamingo"),
+"hood": ExtResource("hood"),
+"lamp": ExtResource("lamp"),
+"moto": ExtResource("moto"),
+"mug": ExtResource("mug"),
+"neon": ExtResource("neon"),
+"patio": ExtResource("patio"),
+"phone": ExtResource("phone"),
+"pie": ExtResource("pie"),
+"pot": ExtResource("pot"),
+"toaster": ExtResource("toaster"),
+"trike": ExtResource("trike")
+}

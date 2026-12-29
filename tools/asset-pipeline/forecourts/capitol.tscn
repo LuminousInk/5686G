@@ -1,4 +1,4 @@
-[gd_scene load_steps=48 format=3]
+[gd_scene load_steps=49 format=3]
 
 [ext_resource type="Script" path="res://archive/forecourts/capitol.gd" id="1"]
 [ext_resource type="PackedScene" path="res://archive/forecourts/basket.glb" id="basket"]
@@ -47,6 +47,7 @@
 [ext_resource type="PackedScene" path="res://archive/forecourts/table.glb" id="table"]
 [ext_resource type="PackedScene" path="res://archive/forecourts/type.glb" id="type"]
 [ext_resource type="PackedScene" path="res://archive/forecourts/v8.glb" id="v8"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/drumlin.tscn" id="location_drumlin"]
 
 [node name="AustinSuperDuper" type="Marker3D"]
 script = ExtResource("1")
@@ -98,3 +99,4 @@ models = {
 "type": ExtResource("type"),
 "v8": ExtResource("v8")
 }
+neighbors = Array[PackedScene]([ExtResource("location_drumlin")])

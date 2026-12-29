@@ -1,4 +1,4 @@
-[gd_scene load_steps=40 format=3]
+[gd_scene load_steps=42 format=3]
 
 [ext_resource type="Script" path="res://archive/forecourts/wattz.gd" id="1"]
 [ext_resource type="PackedScene" path="res://archive/forecourts/arm.glb" id="arm"]
@@ -39,6 +39,8 @@
 [ext_resource type="PackedScene" path="res://archive/forecourts/table.glb" id="table"]
 [ext_resource type="PackedScene" path="res://archive/forecourts/terminal.glb" id="terminal"]
 [ext_resource type="PackedScene" path="res://archive/forecourts/type.glb" id="type"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/seed.tscn" id="location_seed"]
+[ext_resource type="PackedScene" path="res://archive/forecourts/relay.tscn" id="location_relay"]
 
 [node name="TaylorReceiving" type="Marker3D"]
 script = ExtResource("1")
@@ -82,3 +84,4 @@ models = {
 "terminal": ExtResource("terminal"),
 "type": ExtResource("type")
 }
+neighbors = Array[PackedScene]([ExtResource("location_seed"), ExtResource("location_relay")])

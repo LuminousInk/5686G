@@ -3,6 +3,7 @@ extends SceneTree
 # In a private, staged checkout. Run --headless or supply --resolution and
 # --disable-render-loop for real game captures via FORECOURT_VIEWS.
 const Apron = preload("apron.gd")
+const Tours = preload("stops.gd")
 const WALK := {
 	"wattz":[[14,27],[43,20],[74,10],[79,21],
 		[86,26],[86,33],[93,33],[86,33],[86,26],[103,25],[102.8,31],[102.8,25],
@@ -51,7 +52,7 @@ func run() -> void:
 	for n in zone.find_children("*","CanvasLayer",true,false):
 		n.hide()
 	for id in OS.get_cmdline_user_args():
-		if id not in WALK or not await visit(id):
+		if (id not in WALK and id not in Tours.DATA) or not await visit(id):
 			push_error("Failed visit "+id)
 			failures += 1
 	await process_frame
@@ -61,9 +62,11 @@ func run() -> void:
 	quit(int(failures>0 or frames==0))
 
 
-func visit(id: String) -> bool:
+func visit(stop: String) -> bool:
 	var stream = world.sectors
-	var points: Array = WALK[id]
+	var extra: Dictionary = Tours.DATA.get(stop,{})
+	var id: String = extra.get("sector",stop)
+	var points: Array = extra.get("path",WALK[id])
 	var first: Vector3 = stream.location(id,[points[0][0],.22,points[0][1]])
 	player.position = first
 	player.velocity = Vector3.ZERO
@@ -78,19 +81,19 @@ func visit(id: String) -> bool:
 	if stream.failed or not stream.loaded.has(id) or stream.busy():
 		return false
 	var sector = stream.loaded[id]
-	var site = sector.get_node_or_null("TaylorReceiving" if id=="wattz" else "AustinSuperDuper")
+	var site = sector.get_node_or_null(extra.get("root","TaylorReceiving" if id=="wattz" else "AustinSuperDuper"))
 	if not site or not site.done:
 		return false
 	var base: Vector3 = sector.global_position
 	base.y = 0
 	for i in 10:
 		await physics_frame
-	if not measure(site,id):
+	if not measure(site,stop,extra.get("count",91 if id=="wattz" else 80)):
 		return false
 	var ok := check_bases(site)
-	if not Apron.check(site,id):
+	if extra.is_empty() and not Apron.check(site,id):
 		ok = false
-	if not truck_access(id):
+	if not truck_access(id,extra):
 		ok = false
 	for at in points:
 		if not await walk(base,Vector2(at[0],at[1])):
@@ -106,7 +109,7 @@ func visit(id: String) -> bool:
 				print("DROP CLEAR ",drop)
 	if not directory.is_empty():
 		root.disable_3d = false
-		for shot in views(id):
+		for shot in views(id) if extra.is_empty() else Tours.views(stop):
 			if not await capture(base,shot):
 				ok = false
 		root.disable_3d = true
@@ -117,14 +120,14 @@ func visit(id: String) -> bool:
 
 
 # Check parking on the forecourts. The descending grade is driven in drive.gd.
-func truck_access(id: String) -> bool:
+func truck_access(id: String, extra: Dictionary) -> bool:
 	var clear := 0
 	var tested := 0
 	var lanes := [[62,13,73,9.1],[73,9.1,92,8],[79,24,104,24]]
 	if id=="capitol":
 		lanes = [[15,22,15,34],[15,34,15,60],[15,60,21,60],[17,21.84,36,21.84]]
 	var space: TruckSpace = game.car.space
-	for lane in lanes:
+	for lane in extra.get("lanes",lanes):
 		var start := Vector2(lane[0],lane[1])
 		var section := Vector2(lane[2],lane[3])-start
 		var yaw := atan2(section.x,section.y)
@@ -146,17 +149,20 @@ func check_bases(site) -> bool:
 	# Query the supporting surface, never the tested object's own triangles.
 	# Lamp and barrier pivots lie away from their posts. Screens hang on the wall.
 	var physics := root.get_world_3d().direct_space_state
-	var offsets := {"lamp":Vector3(0,0,.82),"bar":Vector3(-.09,0,1.05)}
+	var offsets := {"lamp":Vector3(0,0,.82),"bar":Vector3(-.09,0,1.05),
+		"glasshouse":Vector3(7.52,1.25,1.09),"eats":Vector3(-1.4,0,4.44)}
 	var count := 0
 	var ok := true
 	for role in site.batches:
-		if role=="screen":
+		if role in ["screen","hood"]:
 			continue
 		var skip := []
 		for collider in site.support.get_children():
 			if collider.name.begins_with(role+"_"):
 				skip.append(collider)
 				collider.disabled = true
+		if not Tours.bearing(site,role):
+			ok = false
 		for pose in site.batches[role]:
 			var p: Vector3 = site.to_global(pose*offsets.get(role,Vector3.ZERO))
 			var ray := PhysicsRayQueryParameters3D.create(p+Vector3.UP*.13,p-Vector3.UP*.22)
@@ -172,7 +178,7 @@ func check_bases(site) -> bool:
 	return ok
 
 
-func measure(site, id: String) -> bool:
+func measure(site, id: String, count_expected: int) -> bool:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://archive/forecourts/index.json"))
 	var count := 0
 	var tris := 0
@@ -192,13 +198,10 @@ func measure(site, id: String) -> bool:
 		if mesh.get_aabb().position.distance_to(lo)>.006 or mesh.get_aabb().end.distance_to(hi)>.006:
 			print("Imported bounds mismatch ",key," ",mesh.get_aabb()," expected ",lo," ",hi)
 			return false
-		for s in mesh.get_surface_count():
-			var mat := mesh.surface_get_material(s) as BaseMaterial3D
-			if not mat:
-				return false
-			if mat.albedo_texture:
-				var size := mat.albedo_texture.get_size()
-				biggest = maxi(biggest,int(maxf(size.x,size.y)))
+		if not Tours.materials(key,spec,mesh):
+			print("Material mismatch ",key)
+			return false
+		biggest = maxi(biggest,int(spec.texture_edge))
 		count += n
 		tris += n*int(spec.triangles)
 		surfaces += mesh.get_surface_count()
@@ -206,7 +209,9 @@ func measure(site, id: String) -> bool:
 		roles[tag] = roles.get(tag,0)+n
 	print("SITE ",id," models=",count," source_triangles=",tris," surfaces=",surfaces,
 		" max_texture=",biggest," placements=",roles," real_colliders=",site.support.get_child_count())
-	return count==(91 if id=="wattz" else 80) and biggest>0 and biggest<=2048 and site.models.size()==site.placements.size()
+	if count!=count_expected or biggest==0 or biggest>2048 or site.models.size()!=site.placements.size():
+		return false
+	return Tours.ledger(site,id,data)
 
 
 func walk(base: Vector3, goal: Vector2) -> bool:

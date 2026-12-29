@@ -1,7 +1,7 @@
 """Stage selected static subtrees of the owner's audited GLBs for private evaluation.
 
-No networking or source edits. Preserve the source materials, embedded image
-bytes, normals and UVs. Bake inherited transforms before measuring or grounding.
+No networking or source edits. Preserve embedded images, normals and UVs.
+Restore missing alpha modes on the audited materials below. Bake inherited transforms before measuring or grounding.
 """
 from copy import deepcopy
 from hashlib import sha256
@@ -13,6 +13,16 @@ import numpy as np
 from PIL import Image
 
 
+# In the pinned owner exports these material indices carry transparency in the
+# base-colour channel, but omit glTF alphaMode. Limit the repair to those
+# materials. Do not key out RGB, alter images or treat other surfaces as glass.
+CUTOUTS = {
+    "9530604898": {0, 9, 10, 11, 12, 15, 19, 20},  # wire, crops and mullions
+    "17074785847": {3, 44, 46},  # wiring and interior detail cards
+}
+GLASS = {"9530604898": {14}, "7901602682": {3}}
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -20,6 +30,7 @@ def require(ok, message):
 
 class Source:
     def __init__(self, raw, row):
+        self.provider = str(row.get("asset_id", ""))
         self.digest = sha256(raw).hexdigest()
         require(len(raw) == int(row["bytes"]) and self.digest == row["sha256"], "Source changed")
         magic, version, size, end, kind = struct.unpack_from("<4sIII4s", raw)
@@ -144,6 +155,11 @@ class Part:
             for key, spec in section.items():
                 if key.endswith("Texture"):
                     spec["index"] = self.texture(spec["index"])
+        if "alphaMode" not in mat:
+            if index in CUTOUTS.get(self.source.provider, ()):
+                mat["alphaMode"] = "MASK"
+            elif index in GLASS.get(self.source.provider, ()):
+                mat["alphaMode"] = "BLEND"
         self.doc["materials"].append(mat)
         return len(self.doc["materials"]) - 1
 
@@ -177,7 +193,8 @@ class Part:
         self.doc["meshes"].append(dict(name=name, primitives=primitives))
         self.doc["nodes"].append(dict(name=name, mesh=0))
         return dict(bounds=((np.array([pos.min(0), pos.max(0)]) - base) * scale).round(6).tolist(),
-                    triangles=triangles, surfaces=len(primitives), texture_edge=self.max_edge)
+                    triangles=triangles, surfaces=len(primitives), texture_edge=self.max_edge,
+                    alpha_modes=[m.get('alphaMode', 'OPAQUE') for m in self.doc['materials']])
 
     def encode(self):
         self.raw.extend(b"\0" * (-len(self.raw) % 4))

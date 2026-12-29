@@ -6,7 +6,10 @@ const START := {
 	"wattz":["wattz",[79,.27,21],-47.0],
 	"capitol":["capitol",[13,.27,50.5],-67.0],
 	"recovery":["wattz",[96,.27,20],144.0],
-	"poseidon":["capitol",[23,.27,14],-117.27]
+	"poseidon":["capitol",[23,.27,14],-117.27],
+	"seed":["wattz",[62,.27,98],-101.4,"BlacklandSeed"],
+	"drumlin":["capitol",[-9.2,.27,-59.4],71.3,"DrumlinCounter"],
+	"relay":["wattz",[-58,.27,-34],-163.5,"RelayHill"]
 }
 const ROOT := {"wattz":"TaylorReceiving","capitol":"AustinSuperDuper"}
 
@@ -18,7 +21,7 @@ func _initialize() -> void:
 func start() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size()!=1 or not args[0] in START:
-		push_error("Pass one stop after -- (wattz, capitol, recovery or poseidon)")
+		push_error("Pass one stop after -- %s" % str(START.keys()))
 		quit(2)
 		return
 	var stop: Array = START[args[0]]
@@ -47,7 +50,7 @@ func start() -> void:
 		if frame<39 or stream.busy() or game.corridor.cities.busy():
 			continue
 		if stream.loaded.has(id) and player.is_on_floor():
-			var site = stream.loaded[id].get_node_or_null(ROOT[id])
+			var site = stream.loaded[id].get_node_or_null(stop[3] if stop.size()>3 else ROOT[id])
 			if site and site.done and not site.placements.is_empty() and id in game.progress.beacons:
 				print("DISCOVERED ",id," stop=",args[0]," player=",player.position," grounded=true")
 				if headless:
