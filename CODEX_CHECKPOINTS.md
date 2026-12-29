@@ -1,59 +1,83 @@
 # North of the Brazos
 
-On `codex/brazos-dallas-north`, run `git rev-parse HEAD` for this checkout.
-Base `3660599a65dc09183296fa09883c452b69aa5ff5`. Prior four-stop
-checkpoint `5ec496f7a7a1eba2510d644982f905f945733141` passed 357/357
-on rerun and GitHub CI. Roundhouse remains the only playable start.
-Temple, the river crossing, shared actors, vehicles and save code are unchanged.
+Run `git rev-parse HEAD` on `codex/brazos-dallas-north` for the exact checkout.
+The integrated base is `3660599a65dc09183296fa09883c452b69aa5ff5`.
+Use `a66d9b99dd6d8912b3aa7cc6f88e9760efcc9460` for the previous
+142-placement save comparison. It passed 357/357 and GitHub CI.
+Roundhouse remains the only start.
 
-## Installed world
+## Installed game
 
-The active set uses 65 distinct models over 142 placements in six sectors.
-The regular streamer owns the records. In a source-only checkout the
-existing collision and interaction fallbacks remain visible. For the
-local install, directions, routes and exact commands see
-[tools/waco_exchange](tools/waco_exchange/README.md). All art stays outside Git.
+The normal streamer resolves 256 placements across seven sectors from 77
+local models. A bare checkout still uses collision fallbacks. Keep the
+staged meshes outside Git. See the [install and native test guide](tools/waco_exchange/README.md).
 
-| Sector | Count | Scene and verification focus |
+| Sector | Count | Route and purpose |
 | --- | ---: | --- |
-| Waco Bridge | 42 | Coach, freight lane, cold drinks and a working salvage counter. The 22 stock bounds must fit the shelf decks and clear the canopy. |
-| Fort Hood | 8 | A disabled transport shields a radio repair bench. Check both treads against the terrain. |
-| Nuk-ee’s | 38 | Cotton Belt shelter, Hillsboro repair island and the plaza. Only 22 of 120 pump positions passed ground fit. The parked bike is passive. |
-| Comanche Peak | 13 | A loader marks the route past a live nest to the service table. The existing board keeps its ID, transform, collision dimensions and reward. |
-| Stockyards | 25 | Follow Night Mail to the pickup repair bay. A donor car and tire recovery lane lead back out. Two counters serve treatment and auctions. The repair merchant can be targeted but the existing focus prompt is empty. |
-| Dealey | 16 | Open the vault. The filing bank and waiting area lead to the phone and typewriter. Recheck both salvage deltas after return. |
+| Waco Bridge | 42 | Follow the incoming coach to the exchange. The loading lane loops to the cold drinks. Check all 22 stock bounds against their shelves. |
+| Fort Hood | 8 | A disabled transport shields a radio bench and spare board. Leave the bunker door and room shell intact. |
+| Nuk-ee’s | 136 | Stop at the Cotton Belt camp and Hillsboro wreck. At the plaza take an aisle past the motorcycle to the original rubber salvage. |
+| Comanche Peak | 13 | Pass the live nest and loader for tools and a circuit board. The board retains its original ID, collision and reward. |
+| Stockyards | 33 | Night Mail leads past a donor car to the repair shop. Mireles has a treatment station behind the desk and Navarro runs the auction counter. |
+| Paluxy | 8 | The camera in the abandoned west-rim post points at the military crate. Retrieve water and circuitry, then return by the sheds and mine crossing. |
+| Dealey | 16 | The vault filing bank leads to the payroll phone and typewriter. Recheck both salvage deltas on return. |
 
-## Corrections and open items
+## Review the grade before integration
 
-- Moved the garage bin clear of pavement and widened the walk past the
-  donor. Narrowest measured garage clearance to the road edge is 2.14 m.
-  Removed a cone and can that added little to the route.
-- Shifted overlapping Waco stock and moved two crates off the top shelf.
-  Tested all 22 bounds pairwise and against the next shelf or roof.
-- Reused the circuit board through the per-instance mesh path. Changing
-  the original tag caused an envelope mismatch in validation. The original
-  tag and salvage volume remain in place.
-- The other 98 pumps exceed 25 mm of height variation at fixed positions.
-  The motorcycle uses two tire contacts (10.6 and 15.0 mm). An empty corner
-  of its box reaches 25.6 mm. A pickup and V8 failed actual wheel support.
-- Leave the bunker doorway and actor bindings alone. A whole-building swap
-  needs review of the existing interior shell and collision contract.
+Please have the terrain owner review the paired `PADS` and `LEVELS` data
+in `src/world/relief.gd` for Nuk-ee’s. No changes to terrain logic, roads,
+rail, the bridge, Temple, actors, vehicles or saves. The plaza cut reaches
+7.68 m. The 98 additional pump substitutions keep authored transforms
+and IDs. World heights follow the new surface. Each box matches the
+1.078 × 1.5932 × 0.7384 m pump instead of the older narrow fallback.
 
-## Verification
+- The initial court left a shop threshold over 2 m high and the store
+  corner over 3 m high. Shared foundations now support all four shop
+  fronts, both arena walls and the store. These buildings remain sealed.
+- A first cut blocked 79 four-wheel fits beyond the shops. A gradual
+  north bank brought the worst sampled crossing from 19.65° to 11.14°.
+  All 1,527 exterior poses, 11 parking spots and 18 sealed fronts passed.
+- Keep the V8, Harkins desk and rubber pickup on their existing bindings.
+  Their candidates failed access, pavement or contact. The Comanche
+  interceptor has a custom model. Preserve it and the patrol.
+
+## Reproduction notes
 
 - `python tools/validate.py` and `python tools/world_intake.py list` passed.
-  The public installer passed 17/17. A fresh local export with
-  `stage.py --bound` passed all 65 native model checks and all eight
-  routes listed in the guide. The buggy drove 2,490.88 m from 9,140 m
-  through the toll and four stops, with 0.84 m maximum lane deviation.
-  The 95 m pump run had no contacts or damage.
-- Standalone Forward+ captures passed for the garage, payroll and forecourt.
-  The first recording attempts exited 132 after a worker change. A new
-  Mesa shader cache recovered the first-person recording. Some bookmark
-  sessions reported resource leaks at shutdown.
-- Stock `ISOLATE_VIEWS=1 bash tools/render_qa.sh world` previously failed at
-  the unsettled highway view. Keep its publication review separate from
-  the live game. No shared capture change is included.
-- Fresh `SKIP_WORLD_CAPTURE=1 bash tools/render_qa.sh` passed the 12
-  gameplay frames on the clean tree. `bash tools/verify.sh` passed
-  357/357 and the strict RPG and save reference check.
+  The first grade test had a GDScript inference error. Explicit typing
+  fixed it. With `grade.gd`, 4,905 road, shoulder and edge samples and
+  270 supporting lattice nodes matched at native precision.
+  `plaza_save.gd` restored the prior player and dismounted buggy saves,
+  walked out and remounted. Saving while driving remains disabled.
+- `islands.gd` checks both the base vertices and the full projected box
+  with the original 25 mm limit. All 120 passed, with one shared mesh,
+  material and collision shape. The buggy cleared the 94 m lane.
+- `model_audit.gd` passed all 77 models. All 179 repeats shared resources.
+  All 151 textures are ≤2K and all 26 packed normal maps resolved.
+  Four source materials use blend mode with opaque images. Keep the
+  original maps. The 1,314,397 full-detail triangles span seven sectors.
+- Some bookmark captures log resource leaks at shutdown. Earlier recording
+  failed with exit 132 after a worker change. A fresh Mesa cache recovered
+  the recording. The existing Harkins actor can be targeted but has no
+  focus prompt.
+- `plaza.gd` completed 8,139 walk ticks and five drives with no
+  impacts. `bank.gd` passed a further 1,349 parking positions, three
+  climbs or descents and the crossing behind the shops. Earlier scratch
+  runs reported unexplained 8 HP loss behind the shops. Two instrumented
+  repeats recorded two 4 HP attacks with matching cooldown, range and
+  zero vehicle contacts. Any unexplained damage fails the drive.
+- Fresh 77-file export passed the native resolver, import, both save
+  comparisons, model audit, pump checks and plaza tests. The first
+  highway test reached 9,500 m before the coach was attached. It failed
+  the stream check. Two unmodified repeats passed all four checks at
+  speed, each covering 2,491.1 m with <0.84 m lateral error. The
+  65-object route passed on the same export. Review publication order
+  in Waco before adding further small details.
+- Clean source passed `python tools/validate.py`,
+  `SKIP_WORLD_CAPTURE=1 bash tools/render_qa.sh` (12 frames) and
+  `bash tools/verify.sh` (357/357 and strict data). Software Vulkan
+  measurements do not cover mobile or Arc hardware.
+- `ISOLATE_VIEWS=1 bash tools/render_qa.sh world` still reports
+  `Unsettled sector highway_hero` in the stock capture helper before
+  frame one. Leave the shared capture code for its owner. No world
+  sign-off from that invocation.

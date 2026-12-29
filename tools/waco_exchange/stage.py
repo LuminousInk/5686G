@@ -33,7 +33,8 @@ def bound_models(source, entries, manifest):
     prefixes = ("waco_bridge_exchange_", "nukees_cotton_", "nukees_pump_",
                 "fort_hood_relay_", "dealey_payroll_", "stockyards_brass_",
                 "comanche_peak_transfer_", "comanche_peak_circuitry_06", "nukees_bike_129",
-                "stockyards_counter_06", "stockyards_counter_18", "stockyards_syndicate_")
+                "stockyards_counter_06", "stockyards_counter_18", "stockyards_syndicate_",
+                "stockyards_clinic_", "paluxy_lookout_")
     for path, rows in sorted(entries.items()):
         selected = [r for r in rows if r["instance_id"].startswith(prefixes) or
                     (r["instance_id"].startswith("nukees_fuel_pump_row_")

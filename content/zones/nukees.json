@@ -57,9 +57,9 @@
       "instance_id": "nukees_fuel_pump_row_01",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           42,
@@ -76,9 +76,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -91,9 +91,9 @@
       "instance_id": "nukees_fuel_pump_row_02",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           42,
@@ -110,9 +110,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -125,9 +125,9 @@
       "instance_id": "nukees_fuel_pump_row_03",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           42,
@@ -144,9 +144,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -295,9 +295,9 @@
       "instance_id": "nukees_fuel_pump_row_08",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           42,
@@ -314,9 +314,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -329,9 +329,9 @@
       "instance_id": "nukees_fuel_pump_row_09",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           42,
@@ -348,9 +348,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -363,9 +363,9 @@
       "instance_id": "nukees_fuel_pump_row_10",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           42,
@@ -382,9 +382,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -397,9 +397,9 @@
       "instance_id": "nukees_fuel_pump_row_11",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           49,
@@ -416,9 +416,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -431,9 +431,9 @@
       "instance_id": "nukees_fuel_pump_row_12",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           49,
@@ -450,9 +450,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -669,9 +669,9 @@
       "instance_id": "nukees_fuel_pump_row_19",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           49,
@@ -688,9 +688,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -703,9 +703,9 @@
       "instance_id": "nukees_fuel_pump_row_20",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           49,
@@ -722,9 +722,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -737,9 +737,9 @@
       "instance_id": "nukees_fuel_pump_row_21",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           56,
@@ -756,9 +756,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -771,9 +771,9 @@
       "instance_id": "nukees_fuel_pump_row_22",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           56,
@@ -790,9 +790,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -805,9 +805,9 @@
       "instance_id": "nukees_fuel_pump_row_23",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           56,
@@ -824,9 +824,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -839,9 +839,9 @@
       "instance_id": "nukees_fuel_pump_row_24",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           56,
@@ -858,9 +858,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -1009,9 +1009,9 @@
       "instance_id": "nukees_fuel_pump_row_29",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           56,
@@ -1028,9 +1028,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -1043,9 +1043,9 @@
       "instance_id": "nukees_fuel_pump_row_30",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           56,
@@ -1062,9 +1062,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -1077,9 +1077,9 @@
       "instance_id": "nukees_fuel_pump_row_31",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           63,
@@ -1096,9 +1096,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -1111,9 +1111,9 @@
       "instance_id": "nukees_fuel_pump_row_32",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           63,
@@ -1130,9 +1130,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -1145,9 +1145,9 @@
       "instance_id": "nukees_fuel_pump_row_33",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           63,
@@ -1164,9 +1164,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -1179,9 +1179,9 @@
       "instance_id": "nukees_fuel_pump_row_34",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           63,
@@ -1198,9 +1198,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -1349,9 +1349,9 @@
       "instance_id": "nukees_fuel_pump_row_39",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           63,
@@ -1368,9 +1368,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -1383,9 +1383,9 @@
       "instance_id": "nukees_fuel_pump_row_40",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           63,
@@ -1402,9 +1402,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -1417,9 +1417,9 @@
       "instance_id": "nukees_fuel_pump_row_41",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           70,
@@ -1436,9 +1436,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -1451,9 +1451,9 @@
       "instance_id": "nukees_fuel_pump_row_42",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           70,
@@ -1470,9 +1470,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -1485,9 +1485,9 @@
       "instance_id": "nukees_fuel_pump_row_43",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           70,
@@ -1504,9 +1504,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -1519,9 +1519,9 @@
       "instance_id": "nukees_fuel_pump_row_44",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           70,
@@ -1538,9 +1538,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -1689,9 +1689,9 @@
       "instance_id": "nukees_fuel_pump_row_49",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           70,
@@ -1708,9 +1708,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -1723,9 +1723,9 @@
       "instance_id": "nukees_fuel_pump_row_50",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           70,
@@ -1742,9 +1742,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -1757,9 +1757,9 @@
       "instance_id": "nukees_fuel_pump_row_51",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           77,
@@ -1776,9 +1776,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -1791,9 +1791,9 @@
       "instance_id": "nukees_fuel_pump_row_52",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           77,
@@ -1810,9 +1810,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -1825,9 +1825,9 @@
       "instance_id": "nukees_fuel_pump_row_53",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           77,
@@ -1844,9 +1844,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -1859,9 +1859,9 @@
       "instance_id": "nukees_fuel_pump_row_54",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           77,
@@ -1878,9 +1878,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -1893,9 +1893,9 @@
       "instance_id": "nukees_fuel_pump_row_55",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           77,
@@ -1912,9 +1912,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -1927,9 +1927,9 @@
       "instance_id": "nukees_fuel_pump_row_56",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           77,
@@ -1946,9 +1946,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -1961,9 +1961,9 @@
       "instance_id": "nukees_fuel_pump_row_57",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           77,
@@ -1980,9 +1980,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -1995,9 +1995,9 @@
       "instance_id": "nukees_fuel_pump_row_58",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           77,
@@ -2014,9 +2014,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -2029,9 +2029,9 @@
       "instance_id": "nukees_fuel_pump_row_59",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           77,
@@ -2048,9 +2048,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -2063,9 +2063,9 @@
       "instance_id": "nukees_fuel_pump_row_60",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           77,
@@ -2082,9 +2082,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -2097,9 +2097,9 @@
       "instance_id": "nukees_fuel_pump_row_61",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           84,
@@ -2116,9 +2116,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -2131,9 +2131,9 @@
       "instance_id": "nukees_fuel_pump_row_62",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           84,
@@ -2150,9 +2150,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -2165,9 +2165,9 @@
       "instance_id": "nukees_fuel_pump_row_63",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           84,
@@ -2184,9 +2184,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -2199,9 +2199,9 @@
       "instance_id": "nukees_fuel_pump_row_64",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           84,
@@ -2218,9 +2218,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -2233,9 +2233,9 @@
       "instance_id": "nukees_fuel_pump_row_65",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           84,
@@ -2252,9 +2252,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -2267,9 +2267,9 @@
       "instance_id": "nukees_fuel_pump_row_66",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           84,
@@ -2286,9 +2286,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -2301,9 +2301,9 @@
       "instance_id": "nukees_fuel_pump_row_67",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           84,
@@ -2320,9 +2320,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -2335,9 +2335,9 @@
       "instance_id": "nukees_fuel_pump_row_68",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           84,
@@ -2354,9 +2354,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -2369,9 +2369,9 @@
       "instance_id": "nukees_fuel_pump_row_69",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           84,
@@ -2388,9 +2388,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -2403,9 +2403,9 @@
       "instance_id": "nukees_fuel_pump_row_70",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           84,
@@ -2422,9 +2422,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -2437,9 +2437,9 @@
       "instance_id": "nukees_fuel_pump_row_71",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           91,
@@ -2456,9 +2456,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -2471,9 +2471,9 @@
       "instance_id": "nukees_fuel_pump_row_72",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           91,
@@ -2490,9 +2490,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -2505,9 +2505,9 @@
       "instance_id": "nukees_fuel_pump_row_73",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           91,
@@ -2524,9 +2524,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -2539,9 +2539,9 @@
       "instance_id": "nukees_fuel_pump_row_74",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           91,
@@ -2558,9 +2558,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -2573,9 +2573,9 @@
       "instance_id": "nukees_fuel_pump_row_75",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           91,
@@ -2592,9 +2592,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -2607,9 +2607,9 @@
       "instance_id": "nukees_fuel_pump_row_76",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           91,
@@ -2626,9 +2626,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -2641,9 +2641,9 @@
       "instance_id": "nukees_fuel_pump_row_77",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           91,
@@ -2660,9 +2660,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -2675,9 +2675,9 @@
       "instance_id": "nukees_fuel_pump_row_78",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           91,
@@ -2694,9 +2694,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -2709,9 +2709,9 @@
       "instance_id": "nukees_fuel_pump_row_79",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           91,
@@ -2728,9 +2728,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -2743,9 +2743,9 @@
       "instance_id": "nukees_fuel_pump_row_80",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           91,
@@ -2762,9 +2762,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -2777,9 +2777,9 @@
       "instance_id": "nukees_fuel_pump_row_81",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           98,
@@ -2796,9 +2796,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -2811,9 +2811,9 @@
       "instance_id": "nukees_fuel_pump_row_82",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           98,
@@ -2830,9 +2830,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -2845,9 +2845,9 @@
       "instance_id": "nukees_fuel_pump_row_83",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           98,
@@ -2864,9 +2864,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -2879,9 +2879,9 @@
       "instance_id": "nukees_fuel_pump_row_84",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           98,
@@ -2898,9 +2898,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -2913,9 +2913,9 @@
       "instance_id": "nukees_fuel_pump_row_85",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           98,
@@ -2932,9 +2932,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -2947,9 +2947,9 @@
       "instance_id": "nukees_fuel_pump_row_86",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           98,
@@ -2966,9 +2966,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -2981,9 +2981,9 @@
       "instance_id": "nukees_fuel_pump_row_87",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           98,
@@ -3000,9 +3000,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -3015,9 +3015,9 @@
       "instance_id": "nukees_fuel_pump_row_88",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           98,
@@ -3034,9 +3034,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -3049,9 +3049,9 @@
       "instance_id": "nukees_fuel_pump_row_89",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           98,
@@ -3068,9 +3068,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -3083,9 +3083,9 @@
       "instance_id": "nukees_fuel_pump_row_90",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           98,
@@ -3102,9 +3102,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -3117,9 +3117,9 @@
       "instance_id": "nukees_fuel_pump_row_91",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           105,
@@ -3136,9 +3136,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -3151,9 +3151,9 @@
       "instance_id": "nukees_fuel_pump_row_92",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           105,
@@ -3170,9 +3170,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -3185,9 +3185,9 @@
       "instance_id": "nukees_fuel_pump_row_93",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           105,
@@ -3204,9 +3204,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -3219,9 +3219,9 @@
       "instance_id": "nukees_fuel_pump_row_94",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           105,
@@ -3238,9 +3238,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -3253,9 +3253,9 @@
       "instance_id": "nukees_fuel_pump_row_95",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           105,
@@ -3272,9 +3272,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -3287,9 +3287,9 @@
       "instance_id": "nukees_fuel_pump_row_96",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           105,
@@ -3306,9 +3306,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -3321,9 +3321,9 @@
       "instance_id": "nukees_fuel_pump_row_97",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           105,
@@ -3340,9 +3340,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -3355,9 +3355,9 @@
       "instance_id": "nukees_fuel_pump_row_98",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           105,
@@ -3374,9 +3374,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -3389,9 +3389,9 @@
       "instance_id": "nukees_fuel_pump_row_99",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           105,
@@ -3408,9 +3408,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -3423,9 +3423,9 @@
       "instance_id": "nukees_fuel_pump_row_100",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           105,
@@ -3442,9 +3442,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -3457,9 +3457,9 @@
       "instance_id": "nukees_fuel_pump_row_101",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           112,
@@ -3476,9 +3476,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -3491,9 +3491,9 @@
       "instance_id": "nukees_fuel_pump_row_102",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           112,
@@ -3510,9 +3510,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -3525,9 +3525,9 @@
       "instance_id": "nukees_fuel_pump_row_103",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           112,
@@ -3544,9 +3544,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -3559,9 +3559,9 @@
       "instance_id": "nukees_fuel_pump_row_104",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           112,
@@ -3578,9 +3578,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -3593,9 +3593,9 @@
       "instance_id": "nukees_fuel_pump_row_105",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           112,
@@ -3612,9 +3612,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -3627,9 +3627,9 @@
       "instance_id": "nukees_fuel_pump_row_106",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           112,
@@ -3646,9 +3646,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -3661,9 +3661,9 @@
       "instance_id": "nukees_fuel_pump_row_107",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           112,
@@ -3680,9 +3680,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -3695,9 +3695,9 @@
       "instance_id": "nukees_fuel_pump_row_108",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           112,
@@ -3714,9 +3714,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -3729,9 +3729,9 @@
       "instance_id": "nukees_fuel_pump_row_109",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           112,
@@ -3748,9 +3748,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -3763,9 +3763,9 @@
       "instance_id": "nukees_fuel_pump_row_110",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           112,
@@ -3782,9 +3782,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#ae3326",
         "bottom_at_local_y0": true,
@@ -3797,9 +3797,9 @@
       "instance_id": "nukees_fuel_pump_row_111",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           119,
@@ -3816,9 +3816,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -3831,9 +3831,9 @@
       "instance_id": "nukees_fuel_pump_row_112",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           119,
@@ -3850,9 +3850,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -3865,9 +3865,9 @@
       "instance_id": "nukees_fuel_pump_row_113",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           119,
@@ -3884,9 +3884,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -3899,9 +3899,9 @@
       "instance_id": "nukees_fuel_pump_row_114",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           119,
@@ -3918,9 +3918,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -3933,9 +3933,9 @@
       "instance_id": "nukees_fuel_pump_row_115",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           119,
@@ -3952,9 +3952,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -3967,9 +3967,9 @@
       "instance_id": "nukees_fuel_pump_row_116",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           119,
@@ -3986,9 +3986,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -4001,9 +4001,9 @@
       "instance_id": "nukees_fuel_pump_row_117",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           119,
@@ -4020,9 +4020,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -4035,9 +4035,9 @@
       "instance_id": "nukees_fuel_pump_row_118",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           119,
@@ -4054,9 +4054,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -4069,9 +4069,9 @@
       "instance_id": "nukees_fuel_pump_row_119",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           119,
@@ -4088,9 +4088,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,
@@ -4103,9 +4103,9 @@
       "instance_id": "nukees_fuel_pump_row_120",
       "asset_tag": "prop.fuel_pump_row",
       "archive_key": "prop/fuel_pump_row",
-      "ls_tag": "LS-0FEAD66547",
-      "tier": "C",
-      "mesh_path": "res://assets/archive/LS-0FEAD66547.glb",
+      "ls_tag": "LS-5921009A8D",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-5921009A8D.glb",
       "transform": {
         "pos": [
           119,
@@ -4122,9 +4122,9 @@
       "fallback_greybox": {
         "shape": "box",
         "size": [
-          0.65,
-          1.75,
-          0.5
+          1.078,
+          1.5932,
+          0.7384
         ],
         "color": "#d7ac63",
         "bottom_at_local_y0": true,

@@ -46,7 +46,7 @@ func run():
 		if row.get("ls_tag","")=="LS-5921009A8D":
 			selected[row.id]=true
 	expected=selected.size()
-	if expected!=22:good=false
+	if expected!=120:good=false
 	player.position=world.sectors.location(zone_id,[-18,.9,15.3])
 	player.move(Vector2.ZERO)
 	player.velocity=Vector3.ZERO

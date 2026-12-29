@@ -1867,6 +1867,278 @@
         "label": "Receipts"
       },
       "collision": "none"
+    },
+    {
+      "id": "clinic_recovery",
+      "instance_id": "stockyards_clinic_recovery",
+      "asset_tag": "prop.mireles_hospital_bed",
+      "archive_key": "prop/mireles_hospital_bed",
+      "ls_tag": "LS-357C0314D9",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-357C0314D9.glb",
+      "transform": {
+        "pos": [
+          -25.27,
+          -0.006,
+          11.77
+        ],
+        "rot_y": -90,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.15573,
+          1.44149,
+          2.39932
+        ],
+        "color": "#6b7865",
+        "bottom_at_local_y0": true,
+        "label": "Recovery bed"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "clinic_dose",
+      "instance_id": "stockyards_clinic_dose",
+      "asset_tag": "prop.mireles_measurement_table",
+      "archive_key": "prop/mireles_measurement_table",
+      "ls_tag": "LS-DBCEF36BEF",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-DBCEF36BEF.glb",
+      "transform": {
+        "pos": [
+          -26.16,
+          -0.0068,
+          9.89
+        ],
+        "rot_y": -85,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.99222,
+          1.49676,
+          0.69438
+        ],
+        "color": "#6b7865",
+        "bottom_at_local_y0": true,
+        "label": "Dose station"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "clinic_stool",
+      "instance_id": "stockyards_clinic_stool",
+      "asset_tag": "prop.mireles_orderly_stool",
+      "archive_key": "prop/mireles_orderly_stool",
+      "ls_tag": "LS-13EDB493AA",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-13EDB493AA.glb",
+      "transform": {
+        "pos": [
+          -25.21,
+          -0.001,
+          10.73
+        ],
+        "rot_y": -12,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.49715,
+          0.78188,
+          0.48377
+        ],
+        "color": "#6b7865",
+        "bottom_at_local_y0": true,
+        "label": "Orderly stool"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "clinic_wash",
+      "instance_id": "stockyards_clinic_wash",
+      "asset_tag": "prop.mireles_supply_trolley",
+      "archive_key": "prop/mireles_supply_trolley",
+      "ls_tag": "LS-93378D5817",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-93378D5817.glb",
+      "transform": {
+        "pos": [
+          -24.35,
+          -0.003,
+          10.02
+        ],
+        "rot_y": 13,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          1.01918,
+          0.83978,
+          0.7446
+        ],
+        "color": "#6b7865",
+        "bottom_at_local_y0": true,
+        "label": "Wash trolley"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "clinic_basin",
+      "instance_id": "stockyards_clinic_basin",
+      "asset_tag": "prop.mireles_basin",
+      "archive_key": "prop/mireles_basin",
+      "ls_tag": "LS-22FDB335D1",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-22FDB335D1.glb",
+      "transform": {
+        "pos": [
+          -24.588,
+          0.83678,
+          10.21
+        ],
+        "rot_y": 13,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.29539,
+          0.1464,
+          0.29539
+        ],
+        "color": "#6b7865",
+        "bottom_at_local_y0": true,
+        "label": "Wash basin"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "clinic_locker",
+      "instance_id": "stockyards_clinic_locker",
+      "asset_tag": "prop.waco_clerk_return",
+      "archive_key": "prop/waco_clerk_return",
+      "ls_tag": "LS-C46CC1B681",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-C46CC1B681.glb",
+      "transform": {
+        "pos": [
+          -26.06,
+          0,
+          12.76
+        ],
+        "rot_y": -90,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.62088,
+          0.86655,
+          0.89991
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Counter file"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "clinic_light",
+      "instance_id": "stockyards_clinic_light",
+      "asset_tag": "prop.mireles_reading_light",
+      "archive_key": "prop/mireles_reading_light",
+      "ls_tag": "LS-6632D1C7EE",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-6632D1C7EE.glb",
+      "transform": {
+        "pos": [
+          -26.293,
+          0.86655,
+          12.78
+        ],
+        "rot_y": -16,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.21561,
+          0.40998,
+          0.25539
+        ],
+        "color": "#6b7865",
+        "bottom_at_local_y0": true,
+        "label": "Bedside light"
+      },
+      "collision": "static_box"
+    },
+    {
+      "id": "clinic_water",
+      "instance_id": "stockyards_clinic_water",
+      "asset_tag": "prop.mireles_glass",
+      "archive_key": "prop/mireles_glass",
+      "ls_tag": "LS-474F91C216",
+      "tier": "A-HOLD",
+      "mesh_path": "res://assets/archive/LS-474F91C216.glb",
+      "transform": {
+        "pos": [
+          -25.986,
+          0.86655,
+          12.68
+        ],
+        "rot_y": -30,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.18041,
+          0.28449,
+          0.18323
+        ],
+        "color": "#6b7865",
+        "bottom_at_local_y0": true,
+        "label": "Drinking glass"
+      },
+      "collision": "static_box"
     }
   ]
 }

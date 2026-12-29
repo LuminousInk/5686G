@@ -1031,6 +1031,66 @@
     "prop/stockyards_writer": {
       "kind": "prop",
       "mesh_path": "res://archive/prop/stockyards_writer.glb"
+    },
+    "prop/north_watch_desk": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_watch_desk.glb"
+    },
+    "prop/north_field_camera": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_field_camera.glb"
+    },
+    "prop/north_vintage_radio_transceiver_scout_circuitry": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_vintage_radio_transceiver_scout_circuitry.glb"
+    },
+    "prop/north_watch_stool": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_watch_stool.glb"
+    },
+    "prop/north_emergency_case": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_emergency_case.glb"
+    },
+    "prop/north_gear_crate": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_gear_crate.glb"
+    },
+    "prop/north_operator_bed": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_operator_bed.glb"
+    },
+    "prop/north_plastic_bottle_gallon_scout_water": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/north_plastic_bottle_gallon_scout_water.glb"
+    },
+    "prop/mireles_hospital_bed": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/mireles_hospital_bed.glb"
+    },
+    "prop/mireles_measurement_table": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/mireles_measurement_table.glb"
+    },
+    "prop/mireles_orderly_stool": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/mireles_orderly_stool.glb"
+    },
+    "prop/mireles_supply_trolley": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/mireles_supply_trolley.glb"
+    },
+    "prop/mireles_basin": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/mireles_basin.glb"
+    },
+    "prop/mireles_reading_light": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/mireles_reading_light.glb"
+    },
+    "prop/mireles_glass": {
+      "kind": "prop",
+      "mesh_path": "res://archive/prop/mireles_glass.glb"
     }
   },
   "references": {
@@ -11993,6 +12053,138 @@
         3.53174,
         1.42291,
         1.02663
+      ]
+    },
+    "LS-062CA9C65E": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:9485641856",
+      "source_url": "https://create.roblox.com/store/asset/9485641856",
+      "kind": "prop",
+      "size": [
+        0.98922,
+        0.85613,
+        1.95297
+      ]
+    },
+    "LS-1977AC695D": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:13337984511",
+      "source_url": "https://create.roblox.com/store/asset/13337984511",
+      "kind": "prop",
+      "size": [
+        0.47162,
+        0.58517,
+        0.4019
+      ]
+    },
+    "LS-73CDA51821": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:9485641856",
+      "source_url": "https://create.roblox.com/store/asset/9485641856",
+      "kind": "prop",
+      "size": [
+        0.66682,
+        0.9333,
+        0.52648
+      ]
+    },
+    "LS-69748A3666": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:13206239330",
+      "source_url": "https://create.roblox.com/store/asset/13206239330",
+      "kind": "prop",
+      "size": [
+        1.08914,
+        0.8197,
+        1.56375
+      ]
+    },
+    "LS-EF04A377B7": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:9484483417",
+      "source_url": "https://create.roblox.com/store/asset/9484483417",
+      "kind": "prop",
+      "size": [
+        1.35704,
+        0.27437,
+        2.63078
+      ]
+    },
+    "LS-357C0314D9": {
+      "tier": "B",
+      "provider_id": "roblox:13991950186",
+      "source_url": "https://create.roblox.com/store/asset/13991950186",
+      "kind": "prop",
+      "size": [
+        1.15573,
+        1.44149,
+        2.39932
+      ]
+    },
+    "LS-DBCEF36BEF": {
+      "tier": "B",
+      "provider_id": "roblox:13991950186",
+      "source_url": "https://create.roblox.com/store/asset/13991950186",
+      "kind": "prop",
+      "size": [
+        0.99222,
+        1.49676,
+        0.69438
+      ]
+    },
+    "LS-13EDB493AA": {
+      "tier": "B",
+      "provider_id": "roblox:13991950186",
+      "source_url": "https://create.roblox.com/store/asset/13991950186",
+      "kind": "prop",
+      "size": [
+        0.49715,
+        0.78188,
+        0.48377
+      ]
+    },
+    "LS-93378D5817": {
+      "tier": "B",
+      "provider_id": "roblox:13991950186",
+      "source_url": "https://create.roblox.com/store/asset/13991950186",
+      "kind": "prop",
+      "size": [
+        1.01918,
+        0.83978,
+        0.7446
+      ]
+    },
+    "LS-22FDB335D1": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:13337984511",
+      "source_url": "https://create.roblox.com/store/asset/13337984511",
+      "kind": "prop",
+      "size": [
+        0.29539,
+        0.1464,
+        0.29539
+      ]
+    },
+    "LS-6632D1C7EE": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:10492677716",
+      "source_url": "https://create.roblox.com/store/asset/10492677716",
+      "kind": "prop",
+      "size": [
+        0.21561,
+        0.40998,
+        0.25539
+      ]
+    },
+    "LS-474F91C216": {
+      "tier": "A-HOLD",
+      "provider_id": "roblox:13337984511",
+      "source_url": "https://create.roblox.com/store/asset/13337984511",
+      "kind": "prop",
+      "size": [
+        0.18041,
+        0.28449,
+        0.18323
       ]
     }
   }
