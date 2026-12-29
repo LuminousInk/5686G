@@ -84,8 +84,8 @@ func mount()->void:
  print("PRIVATE_QUARTERMASTER_SOURCE_PASS ",JSON.stringify({"source_sha":SHA,"original_idle":IDLE,"sampled_poses":count,"actual_weighted_rows":count*5153,"actual_bounds_lo":str(low),"actual_bounds_hi":str(high),"maximum_aabb_corner_radius":maximum_radius,"scale":SCALE,"original_collider_same":col.shape.get_instance_id()==original_shape_id and col.transform==original_transform,"quartermaster_body_id":body.get_instance_id(),"scope":"existing owner-approved Vault source appearance; original idle repeated, no new character asset or authored talking motion"}))
 func _process(dt:float)->void:
  if not active or not is_instance_valid(ap):return
- clock=fmod(clock+dt,ap.get_animation(IDLE).length)
- ap.seek(clock,true);ap.advance(0.)
+ clock=preload("res://story/authored_repeat.gd").clock(clock+dt,ap.get_animation(IDLE).length)
+ preload("res://story/authored_repeat.gd").pose(ap,IDLE,clock)
 func detach()->void:
  active=false
  for pair in saved_visibility:

@@ -152,7 +152,7 @@ func command(event: InputEvent) -> bool:
 		return false
 	match event.physical_keycode if event.physical_keycode else event.keycode:
 		KEY_Q: leave()
-		KEY_F5,KEY_B,KEY_M,KEY_F:
+		KEY_F5,KEY_F9,KEY_B,KEY_M,KEY_F:
 			if not touch:
 				return false
 			game.player.set_paused(false)
@@ -290,9 +290,9 @@ func _draw() -> void:
 	for line: String in lines:
 		var choice := line.find(") ")==1 or line.begins_with("Enter)")
 		if choice and touch:
-			var box := Rect2(left,y-26*unit,300*unit,44*unit)
+			var box := Rect2(left,y-26*unit,minf(300*unit,size.x-left-14.) if state=="dead" else 300*unit,maxf(44.,44*unit) if state=="dead" else 44*unit)
 			HudArt.line(self,Rect2(box.position,Vector2(box.size.x,2)))
 			HudArt.line(self,Rect2(box.position+Vector2(0,box.size.y),Vector2(box.size.x,2)))
-			spots.append({"rect":box.grow(5*unit),"key":OS.find_keycode_from_string(line.get_slice(")",0))})
+			spots.append({"rect":box if state=="dead" else box.grow(5*unit),"key":OS.find_keycode_from_string(line.get_slice(")",0))})
 		HudArt.write(self,Vector2(left+(12*unit if choice and touch else 0.0),roundf(y+(3*unit if choice and touch else 0.0))),Thumbs.plain(line),text)
 		y += (58 if choice and touch else 30)*unit
