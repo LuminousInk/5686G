@@ -17,7 +17,7 @@ func busy(world, recovering := false) -> bool:
 		return cities.busy() or sectors.busy()
 	# A stalled worker from the failed destination cannot keep the player
 	# captive. Its owning streamer reaps it when it eventually returns.
-	if sectors.pending or sectors.building or cities.kit.body or cities.jobs:
+	if sectors.pending or sectors.building or sectors.southern.pending() or cities.kit.body or cities.jobs:
 		return true
 	for id in sectors.jobs:
 		if sectors.wanted.has(id):
@@ -47,12 +47,14 @@ func update(world, menu) -> bool:
 		entries += queue.size()
 	var sites := parcels(cities)
 	var counts := [sectors.jobs.size(),sectors.building.size(),entries,sectors.pending!=null,
-		sectors.room!=null,cities.jobs.size(),sites,cities.kit.cursor,cities.cancelled.size()]
+		sectors.room!=null,cities.jobs.size(),sites,cities.kit.cursor,cities.cancelled.size(),sectors.southern.progress]
 	if previous!=counts:
 		previous = counts
 		last_changed = Time.get_ticks_msec()
 		var ready := 0
 		for id in sectors.wanted:
+			if id=="river_walk" and sectors.southern.pending():
+				continue
 			if sectors.loaded.has(id) and not sectors.building.has(id):
 				ready += 1
 		menu.sector_count = Vector2i(ready,sectors.wanted.size())
@@ -64,7 +66,7 @@ func update(world, menu) -> bool:
 
 
 func has_work(world) -> bool:
-	if world.sectors.pending or world.sectors.building or world.cities.kit.body:
+	if world.sectors.pending or world.sectors.building or world.sectors.southern.available() or world.cities.kit.body:
 		return true
 	for source in world.cities.jobs.values():
 		if source.page or source.task<0 or WorkerThreadPool.is_task_completed(source.task):

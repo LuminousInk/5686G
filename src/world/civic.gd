@@ -107,9 +107,21 @@ func material(style: String) -> Material:
 	else:
 		var finish := ShaderMaterial.new()
 		finish.shader = preload("res://world/cities/patina.gdshader")
-		var surface := "brick" if style=="brick" else "concrete"
-		finish.set_shader_parameter("stone",preload("res://rendering/materials/brick_color.png") if surface=="brick" else preload("res://rendering/materials/concrete_color.png"))
-		finish.set_shader_parameter("grit",preload("res://rendering/materials/brick_normal.png") if surface=="brick" else preload("res://rendering/materials/concrete_normal.png"))
+		var paint := preload("res://rendering/materials/concrete_color.png")
+		var detail := preload("res://rendering/materials/concrete_normal.png")
+		var orm := preload("res://rendering/materials/concrete_orm.png")
+		if style=="brick":
+			paint = preload("res://rendering/materials/brick_color.png")
+			detail = preload("res://rendering/materials/brick_normal.png")
+			orm = preload("res://rendering/materials/brick_orm.png")
+		elif style=="enamel":
+			paint = preload("res://rendering/materials/iron_color.png")
+			detail = preload("res://rendering/materials/iron_normal.png")
+			orm = preload("res://rendering/materials/iron_orm.png")
+			finish.set_shader_parameter("enamel",true)
+		finish.set_shader_parameter("stone",paint)
+		finish.set_shader_parameter("grit",detail)
+		finish.set_shader_parameter("orm",orm)
 		finish.set_shader_parameter("fired",style=="brick")
 		mat = finish
 	materials[style] = mat

@@ -1,0 +1,53 @@
+{
+  "id": "trinity_wash",
+  "xz": [
+    -634,
+    -5175
+  ],
+  "title": "Trinity Wash",
+  "vehicle_spawn": [
+    44,
+    0.92,
+    -27
+  ],
+  "hooks": [
+    "Broken intertie",
+    "Flight recorder salvage"
+  ],
+  "objects": [
+    {
+      "id": "transponder",
+      "instance_id": "trinity_wash_transponder",
+      "asset_tag": "salvage.circuitry",
+      "archive_key": "prop/waco_circuit_board_salvage_circuitry",
+      "ls_tag": "LS-CBDF58DC61",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-CBDF58DC61.glb",
+      "transform": {
+        "pos": [
+          -30.142,
+          0.018,
+          -76.639
+        ],
+        "rot_y": 43,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.40351,
+          0.0783,
+          0.39738
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Transponder board"
+      },
+      "collision": "static_box"
+    }
+  ]
+}
