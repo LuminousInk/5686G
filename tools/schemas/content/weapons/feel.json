@@ -113,6 +113,11 @@
             "voice"
           ],
           "properties": {
+            "mass": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 2.5
+            },
             "kick": {
               "type": "number",
               "minimum": 0,
@@ -178,6 +183,11 @@
             "voice"
           ],
           "properties": {
+            "mass": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 2.5
+            },
             "kick": {
               "type": "number",
               "minimum": 0,
@@ -243,6 +253,11 @@
             "voice"
           ],
           "properties": {
+            "mass": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 2.5
+            },
             "kick": {
               "type": "number",
               "minimum": 0,
@@ -308,6 +323,11 @@
             "voice"
           ],
           "properties": {
+            "mass": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 2.5
+            },
             "kick": {
               "type": "number",
               "minimum": 0,
@@ -373,6 +393,11 @@
             "voice"
           ],
           "properties": {
+            "mass": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 2.5
+            },
             "kick": {
               "type": "number",
               "minimum": 0,

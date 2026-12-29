@@ -67,3 +67,25 @@ Written by `tools/asset-pipeline/build_audio.py` from `audio_recipe.json`.
 | UI Sound Effects Library | Little Robot Sound Factory | CC-BY 3.0 | https://opengameart.org/content/ui-sound-effects-library | robot.beep, speaker.click, ui.tick, ui.click, ui.back |
 | Wind | IgnasD | CC0 1.0 | https://opengameart.org/content/wind | wind.gust |
 | Zombies Sound Pack | artisticdude | CC0 1.0 | https://opengameart.org/content/zombies-sound-pack | ghoul.moan, ghoul.attack, ghoul.pain, ghoul.die |
+
+<!-- feel -->
+
+## Body, gun tails, casings, loose things and the place
+
+Cut, layered and filtered by `tools/asset-pipeline/build_feel_audio.py`.
+
+| Work | Author | Licence | Source | Used for |
+|---|---|---|---|---|
+| 100 CC0 metal and wood SFX | rubberduck | CC0 1.0 | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | gear.rattle, impact.ricochet, impact.sheet, prop.plank, tin.creak, wood.creak |
+| 100 CC0 SFX #2 | rubberduck | CC0 1.0 | https://opengameart.org/content/100-cc0-sfx-2 | step.ballast, impact.brick, prop.can |
+| Crow | fvcalderan | CC0 1.0 | https://opengameart.org/content/crow | far.crow |
+| Dog barking (mono) | HaelDB | CC0 1.0 | https://opengameart.org/content/dog-barking-mono | far.dog |
+| Fantozzi's Footsteps (Grass/Sand & Stone) | Fantozzi | CC0 1.0 | https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | step.dirt, step.brick |
+| Footsteps on different surfaces | congusbongus, from recordings by swuing, Eelke and Ali_6868 | CC-BY 3.0 | https://opengameart.org/content/footsteps-on-different-surfaces | step.ballast, step.plank |
+| Footsteps, leather, cloth, armor | HaelDB | CC0 1.0 | https://opengameart.org/content/footsteps-leather-cloth-armor | step.dirt, step.brick, step.plank, body.land, prop.tyre |
+| Gunshots | kurt | CC0 1.0 | https://opengameart.org/content/gunshots | tail.yard, tail.shed, shot.far, near.crack, impact.sheet |
+| Real Foley SFX: 20 Recorded Sounds | DailySounds | CC-BY 4.0 | https://opengameart.org/content/real-foley-sfx-20-recorded-sounds | case.hard |
+| Red Eclipse sounds | Quinton "quin" Reeves and the Red Eclipse team | CC-BY-SA 3.0 | https://opengameart.org/content/red-eclipse-sounds | near.crack, impact.ricochet, case.hard, case.soft, wind.shed |
+| Sound Effects Pack | OwlishMedia | CC0 1.0 | https://opengameart.org/content/sound-effects-pack | step.dirt, step.ballast, step.brick, step.plank, gear.cloth, body.land, breath.hard, breath.slow, impact.brick, case.soft, prop.bucket, prop.tyre, tin.creak |
+| Windy Ambient Noise | Some Weirdo | CC0 1.0 | https://opengameart.org/content/windy-ambient-noise | wind.yard |
+<!-- /feel -->

@@ -22,7 +22,6 @@ var sprint := 0.0
 var shove := Vector2.ZERO
 var snap := Vector2.ZERO
 var roll := Vector2.ZERO
-var landing := Vector2.ZERO
 var sway := Vector2.ZERO
 var stride := 0.0
 var clock := 0.0
@@ -31,13 +30,14 @@ var reload_left := 0.0
 var loading := 0
 var swap_left := 0.0
 var stow := 0.0
-var fall := 0.0
 var last_look := Basis.IDENTITY
+var weight: GunMotion
 
 
 func setup(session) -> void:
 	game = session
 	name = "WeaponView"
+	weight = GunMotion.new(game)
 	# A private key and rim keep the weapon readable without lighting the yard.
 	for spec in [[Vector3(-.5,.55,.35),Color("ffe2bd"),2.0,.12],[Vector3(.55,.35,-.5),Color("bcd4e6"),.7,.04]]:
 		var lamp := OmniLight3D.new()
@@ -76,11 +76,11 @@ func reset() -> void:
 	stow = 0
 	aim = 0
 	sprint = 0
-	fall = 0
-	for id in ["shove","snap","roll","landing","sway"]:
+	for id in ["shove","snap","roll","sway"]:
 		set(id,Vector2.ZERO)
 	last_look = game.player.camera.global_basis if game.player.is_inside_tree() else Basis.IDENTITY
 	position = hip
+	weight.carry(Feel.guns.get(game.weapon.id,{}))
 
 
 func fire(soft: bool, spec: Dictionary) -> void:
@@ -114,25 +114,22 @@ func _process(delta: float) -> void:
 	var walker: FPSController = game.player
 	var grounded := walker.is_on_floor()
 	var speed := Vector2(walker.velocity.x,walker.velocity.z).length() if grounded else 0.0
-	if grounded and fall<-2.5:
-		landing.y -= minf(1.5,-fall*.16)
-	fall = 0.0 if grounded else walker.velocity.y
-	aim = ease_to(aim,1.0 if game.armory.aiming else 0.0,tune.ads_speed,delta)
+	aim = ease_to(aim,1.0 if game.armory.aiming else 0.0,tune.ads_speed*weight.pace(),delta)
+	weight.step(delta,aim)
 	var running: bool = walker.sprinting and speed>5 and not game.armory.aiming and calm<=0 and reload_left<=0
 	sprint = ease_to(sprint,1.0 if running else 0.0,9,delta)
 	# Trail the view slightly behind fast looks.
 	var look := walker.camera.global_basis
 	var moved := (last_look.inverse()*look).get_euler()
 	last_look = look
-	sway = (sway+Vector2(moved.y,moved.x)*.6*tune.sway).limit_length(.08)*exp(-11*delta)
-	stride += speed*delta*1.9
+	sway = (sway+Vector2(moved.y,moved.x)*.6*tune.sway*weight.mass).limit_length(.08)*exp(-11*weight.pace()*delta)
+	stride = walker.stride*PI+PI*.5
 	var hold := lerpf(1.0,.14,aim)
-	var bob := Vector3(sin(stride)*.0085,-absf(cos(stride))*.0105,0)*minf(speed/4.5,1.4)*hold*tune.bob
+	var bob := Vector3(sin(stride)*.005,-absf(cos(stride))*.0075,0)*weight.gait()*hold*tune.bob
 	bob += Vector3(sin(clock*.9)*.0014,sin(clock*1.7)*.0021,0)*hold
 	shove = Feel.spring(shove,430,30,delta)
 	snap = Feel.spring(snap,310,23,delta)
 	roll = Feel.spring(roll,260,18,delta)
-	landing = Feel.spring(landing,190,20,delta)
 	reload_left = maxf(0,reload_left-delta)
 	swap_left = maxf(0,swap_left-delta)
 	var away: bool = game.yard.selected>=0 or game.car.driving or game.pad.tab>=0 or game.conversation.portrait.priority>0
@@ -149,9 +146,9 @@ func pose(bob: Vector3, hold: float) -> void:
 	var seat := smoothstep(.62,.66,phase)*(1-smoothstep(.66,.78,phase))
 	var drop := smoothstep(0,1,maxf(swap_left/SWAP,stow))
 	var turn := Vector3(.046,.165,-.05) if long_gun else Vector3(.01,.05,-.02)
-	position = hip.lerp(ads,aim)+bob+Vector3(-sway.x*.5,sway.y*.4+landing.x,shove.x*lerpf(1,.6,aim))
+	position = hip.lerp(ads,aim)+bob+weight.at+Vector3(-sway.x*.5,sway.y*.4,shove.x*lerpf(1,.6,aim))
 	position += Vector3(-.01,-.05+.018*seat,.03)*tilt+Vector3(0,-.3,.08)*drop+Vector3(.02,-.03,-.03)*sprint
-	rotation = turn.lerp(Vector3.ZERO,aim)+Vector3(sway.y,sway.x,-sway.x*.8)*hold
+	rotation = turn.lerp(Vector3.ZERO,aim)+weight.turn+Vector3(sway.y,sway.x,-sway.x*.8)*hold
 	rotation += Vector3(snap.x*lerpf(1.0,.32,aim),-roll.x*.12,roll.x*lerpf(1,.35,aim))
 	rotation += Vector3(.3-.07*seat,-.12,-.5)*tilt+Vector3(-.75,.1,0)*drop+Vector3(-.22,.62,.12)*sprint
 

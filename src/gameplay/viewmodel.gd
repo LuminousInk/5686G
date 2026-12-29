@@ -41,12 +41,14 @@ var swap_left := 0.0
 var stow := 0.0
 var shown := Vector4.ZERO
 var last_look := Basis.IDENTITY
+var weight: GunMotion
 
 
 func setup(session) -> void:
 	game = session
 	name = "WeaponView"
 	position = HIP
+	weight = GunMotion.new(game)
 	game.add_child(shot)
 	# A private key and rim keep the weapon readable without lighting the yard.
 	for spec in [[Vector3(-.5,.55,.35),Color("ffe2bd"),2.0,.12],[Vector3(.55,.35,-.5),Color("bcd4e6"),.7,.04]]:
@@ -137,6 +139,7 @@ func reset() -> void:
 	stow = 0
 	shown = Vector4.ZERO
 	last_look = game.player.camera.global_basis if game.player.is_inside_tree() else Basis.IDENTITY
+	weight.carry(Feel.guns.get(game.weapon.id,{}))
 	place_reload(0,1)
 
 
@@ -166,17 +169,18 @@ func _process(delta: float) -> void:
 	calm = maxf(0,calm-delta)
 	var walker: FPSController = game.player
 	var speed := Vector2(walker.velocity.x,walker.velocity.z).length() if walker.is_on_floor() else 0.0
-	aim = ease_to(aim,1.0 if game.armory.aiming else 0.0,14,delta)
+	aim = ease_to(aim,1.0 if game.armory.aiming else 0.0,14*weight.pace(),delta)
+	weight.step(delta,aim)
 	var running: bool = walker.sprinting and speed>5 and not game.armory.aiming and calm<=0 and reload_left<=0
 	sprint = ease_to(sprint,1.0 if running else 0.0,9,delta)
 	# Trail the view slightly behind fast looks.
 	var look := walker.camera.global_basis
 	var moved := (last_look.inverse()*look).get_euler()
 	last_look = look
-	sway = (sway+Vector2(moved.y,moved.x)*.55).limit_length(.07)*exp(-11*delta)
-	stride += speed*delta*1.9
+	sway = (sway+Vector2(moved.y,moved.x)*.55*Feel.live.sway*weight.mass).limit_length(.08)*exp(-11*weight.pace()*delta)
+	stride = walker.stride*PI+PI*.5
 	var hold := lerpf(1.0,.16,aim)
-	var bob := Vector3(sin(stride)*.0075,-absf(cos(stride))*.009,0)*minf(speed/4.5,1.4)*hold
+	var bob := Vector3(sin(stride)*.0045,-absf(cos(stride))*.0065,0)*weight.gait()*hold*Feel.live.bob
 	bob += Vector3(sin(clock*.9)*.0014,sin(clock*1.7)*.0021,0)*hold
 	# Exact damped oscillator for the same 430/30 spring, stable through a long render frame.
 	var omega := sqrt(205.0)
@@ -197,9 +201,9 @@ func _process(delta: float) -> void:
 	stow = move_toward(stow,1.0 if away else 0.0,delta/HOLSTER)
 	visible = stow<1
 	var drop := smoothstep(0,1,maxf(swap_left/SWAP,stow))
-	position = HIP.lerp(ADS,aim)+bob+Vector3(-sway.x*.5,sway.y*.4,push*lerpf(1,.6,aim))
+	position = HIP.lerp(ADS,aim)+bob+weight.at+Vector3(-sway.x*.5,sway.y*.4,push*lerpf(1,.6,aim))
 	position += Vector3(-.005,-.02,-.135)*tilt+Vector3(0,-.3,.08)*drop+Vector3(.02,-.015,-.12)*sprint
-	rotation = HIP_TURN.lerp(ADS_TURN,aim)+Vector3(sway.y,sway.x,-sway.x*.8)*hold
+	rotation = HIP_TURN.lerp(ADS_TURN,aim)+weight.turn+Vector3(sway.y,sway.x,-sway.x*.8)*hold
 	rotation += Vector3(push*lerpf(2.1,.7,aim),0,twist*lerpf(1,.4,aim))
 	rotation += Vector3(.16,-.1,-.42)*tilt+Vector3(-.75,.1,0)*drop+Vector3(-.22,.62,.12)*sprint
 	# The back of the receiver faces the eye when aiming, so lift the key a little.
