@@ -113,6 +113,23 @@ func brush(sector: String, x: float, z: float, height: float) -> void:
 		masonry.place("sprig",p,Vector3(height*1.92,height,1),"b59a62",turn)
 
 
+# Let the real roof, door frames and sun shadow map shape the scattering.
+# Local volumes share the sector lifetime. Low and Mobile skip the pass.
+func dust(p: Vector3, extent: Vector3, density: float) -> void:
+	if RenderingServer.get_current_rendering_method()!="forward_plus":
+		return
+	var mist := FogMaterial.new()
+	mist.albedo = Color("ffe1b5")
+	mist.density = density
+	mist.edge_fade = 1.65
+	var volume := FogVolume.new()
+	volume.name = "SuspendedDust"
+	volume.size = extent
+	volume.position = p
+	volume.material = mist
+	add_child(volume)
+
+
 # Short-range task light. Only the crew benches still have power.
 func fixture(p: Vector3, tint: String) -> void:
 	trim(p,Vector3(1.53,.105,.28),"4e5650")
@@ -121,6 +138,7 @@ func fixture(p: Vector3, tint: String) -> void:
 	bulb.position = p-Vector3.UP*.28
 	bulb.light_color = Color(tint)
 	bulb.light_energy = 3.8
+	bulb.light_volumetric_fog_energy = .18
 	bulb.omni_range = 4.7
 	bulb.distance_fade_enabled = true
 	bulb.distance_fade_begin = 20.

@@ -23,6 +23,7 @@ func schedule() -> void:
 
 
 func store() -> void:
+	dust(Vector3(0,2.55,5.8),Vector3(23,5.5,8.2),.018)
 	# One continuous physical floor, with two step-free front openings.
 	slab(Vector3(0,-1.85,1.25),Vector3(24,3.7,20),"c2af93")
 	ramp(6.5,0,11.25,5.25,6.6,.56)
@@ -31,26 +32,26 @@ func store() -> void:
 	for side in [-1.,1.]:
 		slab(Vector3(side*11.76,2.65,0),Vector3(.48,5.3,16.6),"c29a77",true,"brick")
 		trim(Vector3(side*11.49,.61,0),Vector3(.1,1.22,16.4),TILE)
-		trim(Vector3(side*11.49,1.26,0),Vector3(.09,.08,16.4),RED)
+		trim(Vector3(side*11.49,1.26,0),Vector3(.09,.08,16.4),RED,"enamel")
 		trim(Vector3(side*11.81,5.37,0),Vector3(.53,.2,16.9),MILK)
 		for z in [-6.,0.,6.]:
 			trim(Vector3(side*12,2.67,z),Vector3(.56,5.35,.65),"996345","brick")
 	trim(Vector3(0,.62,-8.2),Vector3(23,1.24,.15),TILE)
-	trim(Vector3(0,1.33,-8.2),Vector3(23,.12,.15),RED)
+	trim(Vector3(0,1.33,-8.2),Vector3(23,.12,.15),RED,"enamel")
 	# A torn-out central skylight. The two aisles on either side retain shade.
 	for side in [-1.,1.]:
 		slab(Vector3(7.48*side,5.04,-.25),Vector3(8.2,.29,16.34),"867461")
 	slab(Vector3(0,5.04,-6.83),Vector3(6.77,.29,3.22),"7e705e")
 	slab(Vector3(0,5.04,5.76),Vector3(6.77,.29,4.36),"827664")
 	for z in [-6.7,-3.6,-.5,2.6,5.7]:
-		trim(Vector3(0,4.78,z),Vector3(23.55,.34,.12),IRON)
+		trim(Vector3(0,4.78,z),Vector3(23.55,.34,.12),IRON,"enamel")
 		trim(Vector3(0,4.58,z),Vector3(23.55,.1,.4),"745645")
 		for x in [-7.6,7.6]:
-			trim(Vector3(x,4.45,z),Vector3(3.44,.2,.47),IRON)
+			trim(Vector3(x,4.45,z),Vector3(3.44,.2,.47),IRON,"enamel")
 			if z!=-3.6 or x<0:
 				trim(Vector3(x,4.337,z),Vector3(3.27,.048,.36),"efeab9","lamp")
 	for x in [-3.34,3.34]:
-		trim(Vector3(x,5.2,-.76),Vector3(.25,.35,9.04),RED)
+		trim(Vector3(x,5.2,-.76),Vector3(.25,.35,9.04),RED,"enamel")
 	# Grouted terrazzo bands guide a loop from produce to the registers.
 	for x in [-10.,-6.24,-2.42,1.54,5.64,9.9]:
 		trim(Vector3(x,.002,-1.3),Vector3(.082,.004,12.7),TILE)
@@ -63,7 +64,7 @@ func arcade() -> void:
 	slab(Vector3(0,4.5,8.1),Vector3(24.3,2,.62),RED)
 	trim(Vector3(0,5.53,8.11),Vector3(24.55,.19,.91),HONEY)
 	slab(Vector3(0,3.65,9.64),Vector3(24.32,.28,3.64),MILK)
-	trim(Vector3(0,3.79,11.47),Vector3(24.48,.44,.19),RED)
+	trim(Vector3(0,3.79,11.47),Vector3(24.48,.44,.19),RED,"enamel")
 	trim(Vector3(0,3.84,11.59),Vector3(24.5,.082,.1),HONEY,"lamp")
 	item("shop",0,5.51,8.04,0,false)
 	for x in [-11.61,-6.31,-1.66,3.55,9.28,11.59]:
@@ -76,8 +77,8 @@ func arcade() -> void:
 		var width := 1.99 if x>9 else 4.97
 		slab(Vector3(x,.53,8.13),Vector3(width,1.06,.31),TILE)
 		trim(Vector3(x,1.07,8.13),Vector3(width,.075,.46),MILK)
-		slab(Vector3(x,2.27,8.14),Vector3(.076,2.42,.11),IRON)
-		trim(Vector3(x,2.95,8.14),Vector3(width,.11,.12),IRON)
+		slab(Vector3(x,2.27,8.14),Vector3(.076,2.42,.11),IRON,true,"enamel")
+		trim(Vector3(x,2.95,8.14),Vector3(width,.11,.12),IRON,"enamel")
 	lettering("IN",Vector3(6.4,4.68,8.43),.66,MILK)
 	lettering("OUT",Vector3(-4,4.68,8.43),.66,MILK)
 	lettering("A U S T I N     •     3 5",Vector3(.94,.58,8.305),.25,MILK)
@@ -120,7 +121,7 @@ func checkout() -> void:
 
 func signboard(text: String, x: float, y: float, z: float, width: float) -> void:
 	for side in [-1,1]:
-		trim(Vector3(x+width*.37*side,(y+4.86)*.5,z),Vector3(.03,4.86-y,.03),IRON)
+		trim(Vector3(x+width*.37*side,(y+4.86)*.5,z),Vector3(.03,4.86-y,.03),IRON,"enamel")
 	trim(Vector3(x,y,z),Vector3(width,.66,.11),RED)
 	trim(Vector3(x,y-.36,z),Vector3(width+.03,.07,.13),MILK)
 	lettering(text,Vector3(x,y,z+.067),.224,MILK)
@@ -186,7 +187,7 @@ func service() -> void:
 	# Pump islands share a deck height, but the canopy is offset to the south.
 	for x in [-24.665,-17.337]:
 		# The imported kerbs sit 10 cm above the bottom of the signpost.
-		slab(Vector3(x,PAD+.05,1.24),Vector3(1.09,.15,4.12),IRON)
+		slab(Vector3(x,PAD+.05,1.24),Vector3(1.09,.15,4.12),IRON,true,"enamel")
 		item("pump",x,PAD+.31,1.94,44)
 		item("pump",x,PAD+.31,.71,-136)
 		for edge in [-1.,1.]:
@@ -215,7 +216,7 @@ func service() -> void:
 	for at in [[30,10.3],[36,10.2],[39,10.5],[47.46,12.1],[47.51,16.3]]:
 		brush("capitol",at[0],at[1],.69)
 	# Anchor the task light across the rails below the broken roof.
-	trim(Vector3(-17.63,BAY+2.61,-12.87),Vector3(3.68,.095,.21),IRON)
+	trim(Vector3(-17.63,BAY+2.61,-12.87),Vector3(3.68,.095,.21),IRON,"enamel")
 	fixture(Vector3(-17.63,BAY+2.52,-12.87),"ffd6a1")
 	for x in [-19.6,-15.65]:
 		slab(Vector3(x,PAD+.46,-5.77),Vector3(.18,.92,.18),HONEY,true,"drum")

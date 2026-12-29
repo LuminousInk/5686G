@@ -47,8 +47,8 @@ func shell() -> void:
 	# Continue the bearing wall down into the hill, leaving the rail cut west clear.
 	slab(Vector3(126,-8.4,-52),Vector3(76,7.5,32),"867869")
 	trim(Vector3(126,4.823,-52),Vector3(76,19,32),CREAM)
-	trim(Vector3(126,13.9,-52),Vector3(76.7,1.05,32.7),JADE)
-	trim(Vector3(126,7.4,-52),Vector3(76.2,3.5,32.2),STEEL)
+	trim(Vector3(126,13.9,-52),Vector3(76.7,1.05,32.7),JADE,"enamel")
+	trim(Vector3(126,7.4,-52),Vector3(76.2,3.5,32.2),STEEL,"enamel")
 	for i in 20:
 		var x := 90.88+3.696*i
 		item("screen",x,4.08,-35.715,0,false)
@@ -56,7 +56,7 @@ func shell() -> void:
 		trim(Vector3(x,11.34,-35.93),Vector3(.15,4.26,.16),"b8ac92")
 		trim(Vector3(x,.12,-35.94),Vector3(.18,7.9,.15),"bca67c")
 	for x in [95.,106.,144.,155.]:
-		trim(Vector3(x,15.58,-47),Vector3(7,2.5,6),STEEL)
+		trim(Vector3(x,15.58,-47),Vector3(7,2.5,6),STEEL,"enamel")
 		for j in 6:
 			trim(Vector3(x,14.84+j*.32,-43.94),Vector3(6.6,.13,.16),"a09d87")
 		for dx in [-2.,2.]:
@@ -70,7 +70,7 @@ func shell() -> void:
 	slab(Vector3(167,-16.25,-27),Vector3(17,8,17),"92836e")
 	trim(Vector3(167,.158,-27),Vector3(17,25,17),"c1bba1")
 	for level in 6:
-		trim(Vector3(167,-9.8+level*3.95,-27),Vector3(17.22,1.54,17.22),STEEL)
+		trim(Vector3(167,-9.8+level*3.95,-27),Vector3(17.22,1.54,17.22),STEEL,"enamel")
 	trim(Vector3(167,12.1,-27),Vector3(17.7,1.27,17.7),JADE)
 	trim(Vector3(167,12.69,-27),Vector3(15,10,15),"adc1b3","calotte")
 	trim(Vector3(167,18.14,-27),Vector3(.28,8,.28),OXIDE,"drum")
@@ -80,13 +80,13 @@ func shell() -> void:
 		var y: float = [-8.958,-9.674,-10.552,-11.502][i]
 		slab(Vector3(x,y-1.1,-31),Vector3(12,2.2,8),"6d6659")
 		trim(Vector3(x,y+3.5,-31),Vector3(12,7,8),"bdac91")
-		trim(Vector3(x,y+6.67,-31),Vector3(12.5,1,9),JADE)
-		trim(Vector3(x,y+2.7,-26.93),Vector3(6.8,5.4,.16),STEEL)
+		trim(Vector3(x,y+6.67,-31),Vector3(12.5,1,9),JADE,"enamel")
+		trim(Vector3(x,y+2.7,-26.93),Vector3(6.8,5.4,.16),STEEL,"enamel")
 		for j in 18:
 			trim(Vector3(x,y+.18+.285*j,-26.8),Vector3(6.36,.244,.13),"766c5d")
 		lettering("0"+str(i+1),Vector3(x-4.6,y+4.5,-26.94),1.3,STEEL)
 		for side in [-1,1]:
-			trim(Vector3(x+3.44*side,y+2.65,-26.82),Vector3(.24,5.3,.34),OXIDE)
+			trim(Vector3(x+3.44*side,y+2.65,-26.82),Vector3(.24,5.3,.34),OXIDE,"enamel")
 
 
 func transfer() -> void:
@@ -114,12 +114,12 @@ func dispatch() -> void:
 	# Bay 03 is the returns counter. The desk faces the long walk from the bus.
 	slab(Vector3(127,DOCK-2.4,-21),Vector3(12,4.8,12),"898273")
 	ramp(127,DOCK,-15,5.4,12,4.44)
-	slab(Vector3(127,DOCK+4.36,-21),Vector3(12.4,.32,11.98),STEEL)
+	slab(Vector3(127,DOCK+4.36,-21),Vector3(12.4,.32,11.98),STEEL,true,"enamel")
 	for x in [121.42,132.58]:
 		for z in [-25.7,-16.06]:
-			slab(Vector3(x,DOCK+2.1,z),Vector3(.28,4.2,.28),OXIDE)
+			slab(Vector3(x,DOCK+2.1,z),Vector3(.28,4.2,.28),OXIDE,true,"enamel")
 			trim(Vector3(x,DOCK+.65,z),Vector3(.31,1.3,.31),YELLOW)
-		trim(Vector3(x,DOCK+3.95,-21),Vector3(.26,.5,12),OXIDE)
+		trim(Vector3(x,DOCK+3.95,-21),Vector3(.26,.5,12),OXIDE,"enamel")
 	trim(Vector3(127,DOCK+4.33,-14.96),Vector3(12.44,1.13,.17),JADE)
 	lettering("03    /    WARRANTY  RETURNS",Vector3(127,DOCK+4.33,-14.86),.55,CREAM)
 	trim(Vector3(126,DOCK+4.14,-20),Vector3(3,.13,.3),"fae6b9","lamp")
@@ -233,14 +233,14 @@ func recovery() -> void:
 	# District seizure desk. The licensed repair line faces the public queue.
 	const H := -15.64
 	slab(Vector3(87.5,H-.27,33),Vector3(17,.54,6),"aa9a82")
-	slab(Vector3(87.5,H+1.76,35.76),Vector3(16.94,3.52,.33),STEEL)
+	slab(Vector3(87.5,H+1.76,35.76),Vector3(16.94,3.52,.33),STEEL,true,"enamel")
 	for x in [79.34,84.57,90.43,95.66]:
-		slab(Vector3(x,H+1.88,30.45),Vector3(.21,3.76,.21),STEEL)
+		slab(Vector3(x,H+1.88,30.45),Vector3(.21,3.76,.21),STEEL,true,"enamel")
 		trim(Vector3(x,H+.52,30.45),Vector3(.28,1.04,.28),YELLOW)
 		for y in [.29,.65]:
-			trim(Vector3(x,H+y,30.45),Vector3(.29,.13,.29),STEEL)
-		trim(Vector3(x,H+3.49,32.98),Vector3(.19,.27,5.45),OXIDE)
-	slab(Vector3(87.5,H+3.82,33),Vector3(17.84,.31,6.73),JADE)
+			trim(Vector3(x,H+y,30.45),Vector3(.29,.13,.29),STEEL,"enamel")
+		trim(Vector3(x,H+3.49,32.98),Vector3(.19,.27,5.45),OXIDE,"enamel")
+	slab(Vector3(87.5,H+3.82,33),Vector3(17.84,.31,6.73),JADE,true,"enamel")
 	trim(Vector3(87.5,H+3.64,29.62),Vector3(17.88,.13,.15),YELLOW)
 	trim(Vector3(87.5,H+4.64,30.16),Vector3(14.43,1.52,.31),CREAM)
 	lettering("W A T T Z     /     ASSET   RECOVERY",Vector3(87.5,H+4.65,29.984),.59,STEEL,180)
@@ -253,9 +253,9 @@ func recovery() -> void:
 	for x in [85.34,89.79]:
 		trim(Vector3(x,H+4.77,35.39),Vector3(.121,9.54,.121),OXIDE,"drum")
 		for j in 4:
-			trim(Vector3(x,H+8.93-j*.61,35.39),Vector3(1.04+.31*j,.063,.069),STEEL)
-	trim(Vector3(87.56,H+6.19,35.39),Vector3(4.47,.11,.14),STEEL)
-	trim(Vector3(87.68,H+1.75,35.485),Vector3(11.32,.18,.23),OXIDE)
+			trim(Vector3(x,H+8.93-j*.61,35.39),Vector3(1.04+.31*j,.063,.069),STEEL,"enamel")
+	trim(Vector3(87.56,H+6.19,35.39),Vector3(4.47,.11,.14),STEEL,"enamel")
+	trim(Vector3(87.68,H+1.75,35.485),Vector3(11.32,.18,.23),OXIDE,"enamel")
 	for x in [87.52,92.59]:
 		fixture(Vector3(x,H+3.611,33.21),"ffdeb2")
 	item("fan",85.56,H+.873,35.12,153,false)

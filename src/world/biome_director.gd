@@ -63,21 +63,30 @@ func update(at: Vector3, dt: float) -> void:
 		return
 	ambient.volume_db = move_toward(ambient.volume_db,-16,dt*12)
 	var env: Environment = world.daylight.environment
-	var haze := Color(CLIMATES[current][0])
-	var density: float = CLIMATES[current][1]
+	var dust := Color(CLIMATES[current][0])
+	# Warm dust near the road, cooler scattered skylight over the far skyline.
+	var prairie := current=="blacktop"
+	var haze := Color("9ebad1") if prairie else dust
+	var density: float = .00208 if prairie else CLIMATES[current][1]
+	# Set regional targets first so city overrides can still shape the horizon.
+	var scatter := .085 if current=="metro" else .18
+	if prairie:
+		scatter *= float(CLIMATES[current][1])/density
 	if current=="iron" and fmod(clock,420)>390:
 		density = .004
 	var weight := 1.-exp(-dt*1.6)
 	# Cut exposure as the bright scattering layer builds over the Metroplex.
 	env.tonemap_exposure = lerpf(env.tonemap_exposure,.36 if current=="metro" else .74,weight)
 	env.fog_light_color = env.fog_light_color.lerp(haze,weight)
-	env.volumetric_fog_albedo = env.volumetric_fog_albedo.lerp(haze,weight)
-	env.volumetric_fog_density = lerpf(env.volumetric_fog_density,density*(.085 if current=="metro" else .18),weight)
+	env.volumetric_fog_albedo = env.volumetric_fog_albedo.lerp(dust,weight)
+	env.volumetric_fog_density = lerpf(env.volumetric_fog_density,density*scatter,weight)
 	env.fog_density = lerpf(env.fog_density,density,weight)
+	env.fog_sun_scatter = lerpf(env.fog_sun_scatter,.09 if prairie else 0.,weight)
 	# Scatter the same green haze across the skydome below the horizon.
 	env.fog_sky_affect = lerpf(env.fog_sky_affect,.72 if current=="metro" else .08,weight)
-	env.fog_aerial_perspective = .30 if current=="metro" else .67
-	world.daylight.sky.ground_color = world.daylight.sky.ground_color.lerp(haze,weight)
+	var sky_mix := .30 if current=="metro" else (.39 if prairie else .67)
+	env.fog_aerial_perspective = lerpf(env.fog_aerial_perspective,sky_mix,weight)
+	world.daylight.sky.ground_color = world.daylight.sky.ground_color.lerp(dust,weight)
 	world.daylight.sky.atm_horizon_light_tint = world.daylight.sky.atm_horizon_light_tint.lerp(haze,weight)
 	motes.global_position = at+Vector3.UP*3
 	motes.emitting = current in ["metro","hollow"]
