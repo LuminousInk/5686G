@@ -1,0 +1,304 @@
+[
+  {
+    "id": "haw_creek",
+    "title": "Haw Creek ranger cabin",
+    "route": "chalk",
+    "reach": 415,
+    "purpose": "A retired ranger still sorts westbound road reports on the porch. A shuttered cabin and a worn truck mark the pull-off.",
+    "items": [
+      ["office", "shelter", -411.14, 11225.99, -89.0, -0.1194, -0.013458, -0.018034],
+      ["patched_steps", "wood", -406.29, 11224.154, 1.0, 0.4359, -0.237424, -0.021943],
+      ["dispatch", "desk", -413.061, 11228.056, -89.0, 0.9698, -0.003204, -0.00063],
+      ["seat", "seat", -412.181, 11228.022, -81.0, 0.9752, -0.003749, -0.001194],
+      ["switchboard", "phone", -413.008, 11228.698, -101.0, 1.8626, -0.003204, -0.00063],
+      ["mug", "cup", -412.789, 11227.521, -42.0, 1.8396, -0.003204, -0.00063],
+      ["fan", "fan", -413.236, 11227.343, -70.0, 1.8317, -0.003204, -0.00063],
+      ["mail_run", "pickup", -415.618, 11216.212, -46.0, -0.0676, -0.006866, -0.026091],
+      ["screen", "oak", -405.529, 11231.087, 42.0, -0.3001, 0.0, 0.0],
+      ["snag", "thin", -406.699, 11235.067, -37.0, -0.3101, 0.0, 0.0],
+      ["petrol", "cans", -410.611, 11219.249, -96.0, -0.016, -0.021211, -0.016518],
+      ["leeward", "bent", -416.679, 11233.894, -107.0, -0.3006, 0.0, 0.0]
+    ]
+  },
+  {
+    "id": "crossbuck",
+    "title": "Crossbuck Diner",
+    "route": "chalk",
+    "reach": 580,
+    "purpose": "An old all-night diner watches the train crossing. Follow the two warning signs to the drive-in apron or circle behind through the trees.",
+    "items": [
+      ["counter", "diner_pier", -905.01, 11258.15, 166.0, -0.4924, -0.014693, 0.051929],
+      ["drive_in", "thin_base", -895.343, 11234.789, -104.0, -0.6605, -0.011734, 0.057221],
+      ["forecourt", "five", -891.389, 11250.152, 76.0, -0.8048, 0.055121, 0.083044],
+      ["coupe", "car", -901.268, 11248.347, -89.0, -0.0575, -0.014312, 0.057822],
+      ["last_table", "red_wagon", -894.85, 11262.52, -113.0, -0.0761, 0.098609, 0.065953],
+      ["lunch", "bench", -910.004, 11252.598, 142.0, -0.0612, -0.028641, 0.037749],
+      ["glass", "drinks", -912.866, 11262.667, -166.0, -0.0596, -0.050345, 0.036183],
+      ["yard", "dumpster", -914.449, 11258.397, -153.0, -0.016, -0.054462, 0.039442],
+      ["ash", "tall", -918.495, 11263.562, -39.0, -0.3426, 0.0, 0.0],
+      ["lean", "twig", -921.113, 11258.449, -107.0, -0.3229, 0.0, 0.0],
+      ["mate", "thin", -924.144, 11256.711, 141.0, -0.3228, 0.0, 0.0],
+      ["roadlamp", "lamp", -901.298, 11242.168, 132.0, -0.0262, 0.0, 0.0],
+      ["rail_east", "rr", -781.547, 11227.253, 89.09, -0.018, 0.0, 0.0],
+      ["rail_west", "rr", -877.64, 11212.618, -89.82, -0.0172, 0.0, 0.0]
+    ]
+  },
+  {
+    "id": "whistle",
+    "title": "Last whistle cabin",
+    "route": "chalk",
+    "reach": 430,
+    "purpose": "A signal box overlooks the bend, with a wreck pulled short of the track. Cut past the bent guardrail to approach the diner from the back.",
+    "items": [
+      ["signal_box", "signal", -853.064, 11245.84, 112.0, -0.3599, 0.048525, 0.168492],
+      ["shade", "bent", -857.461, 11248.937, 93.0, -0.3769, 0.0, 0.0],
+      ["crew", "case", -855.328, 11248.982, 116.0, -0.0677, 0.042317, 0.164996],
+      ["dispatch", "toolrack", -853.267, 11249.563, -162.0, -0.047, 0.047533, 0.159416],
+      ["line_tools", "cans", -851.007, 11249.977, 124.0, -0.016, 0.047701, 0.159189],
+      ["siding", "blue_hearse", -859.994, 11252.329, -152.0, -0.0664, 0.047658, 0.170612],
+      ["bent", "rail_bent", -864.82, 11232.202, -180.0, -0.0486, 0.042281, 0.142793],
+      ["guard", "rail_short", -869.733, 11232.209, -180.0, -0.0586, 0.035151, 0.168266]
+    ]
+  },
+  {
+    "id": "cedar_break",
+    "title": "Cedar Break nursery",
+    "route": "chalk",
+    "reach": 545,
+    "purpose": "A family is reclaiming the glasshouse with the last good tractor. The hand rows leave a footpath from both doors to the working beds.",
+    "items": [
+      ["nursery", "glasshouse", -1333.63, 11240.27, -85.2, -1.324, -0.002976, 0.007769],
+      ["stakes_00", "garden", -1326.922, 11242.84, -54.2, -0.084, -0.005775, 0.020469],
+      ["stakes_01", "garden", -1328.542, 11243.015, 54.8, -0.084, -0.004196, 0.020469],
+      ["stakes_02", "garden", -1330.021, 11242.46, 163.8, -0.084, -0.004196, 0.020469],
+      ["stakes_03", "garden", -1331.448, 11242.611, -87.2, -0.084, -0.004196, 0.020469],
+      ["stakes_04", "garden", -1326.728, 11241.492, 21.8, -0.084, -0.007181, 0.021663],
+      ["stakes_05", "garden", -1328.311, 11241.459, 130.8, -0.084, -0.004293, 0.02046],
+      ["stakes_06", "garden", -1329.59, 11241.272, -120.2, -0.084, -0.004196, 0.020469],
+      ["stakes_07", "garden", -1334.668, 11238.296, -11.2, -0.084, -0.004196, -0.004736],
+      ["stakes_08", "garden", -1336.662, 11237.898, 97.8, -0.084, -0.002463, -0.004736],
+      ["vine_00", "fruit", -1336.603, 11241.024, -70.2, -0.084, 0.001028, 0.015506],
+      ["vine_01", "fruit", -1339.219, 11241.105, 36.8, -0.084, 0.001331, 0.015331],
+      ["vine_02", "vine", -1327.641, 11238.264, -67.2, -0.084, -0.011266, -9.9e-05],
+      ["vine_03", "pumpkin", -1329.925, 11237.972, 58.8, -0.084, -0.006828, -0.002147],
+      ["harvest", "table_wood", -1338.251, 11246.304, -82.2, -0.0183, 0.00425, 0.013223],
+      ["produce", "crate_beer", -1338.705, 11246.19, 1.8, 0.903, 0.00425, 0.013223],
+      ["tea", "cup", -1337.938, 11246.487, -47.2, 0.9017, 0.00425, 0.013223],
+      ["water", "rail_tank", -1345.46, 11253.285, -140.2, -0.2826, 0.0, 0.0],
+      ["back_shade", "old", -1352.541, 11243.198, -33.2, -0.314, 0.0, 0.0],
+      ["rest", "hoe", -1340.866, 11245.292, -44.2, -0.0654, 0.004974, 0.012346],
+      ["spade", "shovel", -1340.72, 11245.946, -44.2, -0.067, 0.004974, 0.012346],
+      ["plough", "tractor", -1325.597, 11231.13, -40.2, -0.0468, -0.020207, -0.048354],
+      ["hitch", "till", -1329.156, 11230.129, -34.2, -0.0613, -0.007969, -0.05777],
+      ["orchard", "tall", -1336.737, 11249.542, -85.2, -0.3323, 0.0, 0.0],
+      ["trunk", "twig", -1340.773, 11251.24, -50.2, -0.3067, 0.0, 0.0],
+      ["windbreak", "oak", -1340.25, 11228.274, 94.8, -0.3292, 0.0, 0.0],
+      ["limb", "thin", -1343.222, 11226.62, 112.8, -0.3358, 0.0, 0.0],
+      ["wire_e0", "fence", -1321.339, 11228.939, -175.2, -0.0619, -0.017963, -0.059376],
+      ["wire_e1", "fence", -1322.992, 11228.8, -175.2, -0.0616, -0.018345, -0.058897],
+      ["wire_e2", "fence", -1324.645, 11228.662, -175.2, -0.0619, -0.019086, -0.058254],
+      ["wire_e3", "fence", -1326.298, 11228.523, -175.2, -0.0619, -0.019086, -0.058254],
+      ["breach", "fence_bent", -1329.619, 11228.113, -169.2, -0.0569, -0.006573, -0.057966],
+      ["wire_w0", "fence", -1332.769, 11227.628, -174.2, -0.0613, -0.008426, -0.0565],
+      ["wire_w1", "fence", -1334.422, 11227.489, -174.2, -0.0619, -0.008925, -0.055769],
+      ["wire_w2", "fence", -1336.076, 11227.35, -174.2, -0.0658, -0.003577, -0.055783],
+      ["wire_w3", "fence", -1337.729, 11227.212, -174.2, -0.0619, 0.000682, -0.055769],
+      ["breach_w", "fence_bad", -1340.842, 11226.96, -177.2, -0.064, -0.000644, -0.054353]
+    ]
+  },
+  {
+    "id": "loom",
+    "title": "The Spindle",
+    "route": "nw",
+    "reach": 685,
+    "purpose": "The concrete stair of a gutted mill still overlooks the freight road. A makeshift bed above the loading wreck gives the watch a view of both bends.",
+    "items": [
+      ["frame", "walkup", -543.14, 11536.57, 140.15, -0.0457, -0.012567, -0.005633],
+      ["loft", "sleep", -545.609, 11528.388, -130.85, 4.5194, -0.012567, -0.005633],
+      ["locker", "case", -547.299, 11529.812, 146.15, 4.4927, -0.012567, -0.005633],
+      ["morning", "coffeepot", -547.308, 11529.803, -135.85, 5.5547, -0.012567, -0.005633],
+      ["spotter", "seat", -548.589, 11531.215, 96.15, 4.4705, -0.012567, -0.005633],
+      ["fall", "rubble", -556.973, 11529.843, -177.85, -0.1839, -0.013936, -0.01646],
+      ["lintel", "brick_pile", -543.278, 11523.139, -104.85, -0.1578, -0.01254, 0.001237],
+      ["masonry", "wall_rubble", -543.981, 11550.857, 44.15, -0.2203, -0.011717, -0.021544],
+      ["carcass", "tin_van", -544.094, 11517.308, -163.85, -0.0253, -0.019028, 0.046069],
+      ["loading", "lift", -558.281, 11539.388, -172.85, -0.0663, 0.000762, -0.021536],
+      ["flatbed", "hauler", -561.47, 11543.339, 142.15, -0.036, 0.005673, -0.025344],
+      ["slate", "cargo", -562.541, 11542.131, 143.15, 1.6913, 0.005673, -0.025344],
+      ["boxes", "case", -560.242, 11543.688, 136.15, 1.6985, 0.005673, -0.025344],
+      ["missing", "case", -561.214, 11544.442, 145.15, 1.7007, 0.005673, -0.025344],
+      ["access", "lot_b", -565.078, 11533.443, -129.85, -0.6708, -0.025817, -0.030746],
+      ["railhead", "case", -554.968, 11541.624, 151.15, -0.0668, 0.001761, -0.021284],
+      ["roadlight", "lamp", -548.711, 11520.094, -109.85, 0.0043, 0.0, 0.0],
+      ["old", "old", -551.862, 11549.841, 153.15, -0.3017, 0.0, 0.0],
+      ["split", "tall", -552.61, 11552.862, 110.15, -0.3445, 0.0, 0.0],
+      ["tree", "twig", -548.272, 11556.484, -127.85, -0.3226, 0.0, 0.0]
+    ]
+  },
+  {
+    "id": "grid_chalk_01",
+    "title": "Chalk Mountain line 01",
+    "route": "chalk",
+    "reach": 930,
+    "purpose": "Follow the old line out of the power district, past the glasshouse and across the freight road above the mill.",
+    "items": [
+      ["span_01", "tower", -2090.494, 10950.115, -67.16, -0.3449, 0.0, 0.0]
+    ]
+  },
+  {
+    "id": "grid_chalk_02",
+    "title": "Chalk Mountain line 02",
+    "route": "chalk",
+    "reach": 930,
+    "purpose": "Follow the old line out of the power district, past the glasshouse and across the freight road above the mill.",
+    "items": [
+      ["span_02", "tower", -1858.273, 11051.154, -67.16, -0.6105, 0.0, 0.0],
+      ["span_03", "tower", -1686.176, 11123.621, -67.16, -0.1807, 0.0, 0.0]
+    ]
+  },
+  {
+    "id": "grid_chalk_04",
+    "title": "Chalk Mountain line 04",
+    "route": "chalk",
+    "reach": 930,
+    "purpose": "Follow the old line out of the power district, past the glasshouse and across the freight road above the mill.",
+    "items": [
+      ["span_04", "tower", -1482.743, 11209.283, -67.16, -0.2919, 0.0, 0.0],
+      ["span_05", "tower", -1309.336, 11281.216, -67.16, -0.4968, 0.0, 0.0]
+    ]
+  },
+  {
+    "id": "grid_chalk_06",
+    "title": "Chalk Mountain line 06",
+    "route": "chalk",
+    "reach": 930,
+    "purpose": "Follow the old line out of the power district, past the glasshouse and across the freight road above the mill.",
+    "items": [
+      ["span_06", "tower", -1117.739, 11364.064, -67.16, -0.3227, 0.0, 0.0]
+    ]
+  },
+  {
+    "id": "grid_chalk_07",
+    "title": "Chalk Mountain line 07",
+    "route": "chalk",
+    "reach": 930,
+    "purpose": "Follow the old line out of the power district, past the glasshouse and across the freight road above the mill.",
+    "items": [
+      ["span_07", "tower_b", -949.401, 11433.863, -67.16, -0.1406, 0.0, 0.0]
+    ]
+  },
+  {
+    "id": "grid_chalk_08",
+    "title": "Chalk Mountain line 08",
+    "route": "nw",
+    "reach": 930,
+    "purpose": "Follow the old line out of the power district, past the glasshouse and across the freight road above the mill.",
+    "items": [
+      ["span_08", "tower", -807.257, 11493.717, -67.16, -0.1933, 0.0, 0.0]
+    ]
+  },
+  {
+    "id": "grid_chalk_09",
+    "title": "Chalk Mountain line 09",
+    "route": "nw",
+    "reach": 930,
+    "purpose": "Follow the old line out of the power district, past the glasshouse and across the freight road above the mill.",
+    "items": [
+      ["span_09", "tower", -603.509, 11577.341, -67.16, -0.5455, 0.0, 0.0],
+      ["span_10", "tower", -423.433, 11655.338, -67.16, -0.3238, 0.0, 0.0]
+    ]
+  },
+  {
+    "id": "grid_chalk_11",
+    "title": "Chalk Mountain line 11",
+    "route": "nw",
+    "reach": 930,
+    "purpose": "Follow the old line out of the power district, past the glasshouse and across the freight road above the mill.",
+    "items": [
+      ["span_11", "tower", -219.296, 11738.041, -67.16, -0.2437, 0.0, 0.0]
+    ]
+  },
+  {
+    "id": "grid_trinity_01",
+    "title": "Trinity intertie 01",
+    "route": "i35",
+    "reach": 930,
+    "purpose": "The northern circuit meets the Dallas road twice. A fallen span points off the shoulder to the wreck.",
+    "items": [
+      ["span_01", "tower", 792.924, 11145.437, 17.0, -0.3531, 0.0, 0.0],
+      ["span_02", "tower", 725.129, 11367.189, 17.0, -0.3604, 0.0, 0.0]
+    ]
+  },
+  {
+    "id": "grid_trinity_03",
+    "title": "Trinity intertie 03",
+    "route": "i35",
+    "reach": 930,
+    "purpose": "The northern circuit meets the Dallas road twice. A fallen span points off the shoulder to the wreck.",
+    "items": [
+      ["span_03", "tower", 679.475, 11513.101, 17.0, -0.3478, 0.0, 0.0],
+      ["span_04", "tower", 623.747, 11698.806, 17.0, -0.1598, 0.0, 0.0]
+    ]
+  },
+  {
+    "id": "grid_trinity_05",
+    "title": "Trinity intertie 05",
+    "route": "i35",
+    "reach": 930,
+    "purpose": "The northern circuit meets the Dallas road twice. A fallen span points off the shoulder to the wreck.",
+    "items": [
+      ["span_05", "tower", 577.733, 11849.313, 17.0, -0.2852, 0.0, 0.0]
+    ]
+  },
+  {
+    "id": "grid_trinity_06",
+    "title": "Trinity intertie 06",
+    "route": "i35",
+    "reach": 930,
+    "purpose": "The northern circuit meets the Dallas road twice. A fallen span points off the shoulder to the wreck.",
+    "items": [
+      ["span_06", "tower", 509.646, 12072.022, 17.0, -0.1765, 0.0, 0.0],
+      ["span_07", "tower", 453.4, 12256.0, 17.0, -0.0964, 0.0, 0.0]
+    ]
+  },
+  {
+    "id": "grid_trinity_08",
+    "title": "Trinity intertie 08",
+    "route": "i35",
+    "reach": 930,
+    "purpose": "The northern circuit meets the Dallas road twice. A fallen span points off the shoulder to the wreck.",
+    "items": [
+      ["span_08", "tower", 386.629, 12474.405, 17.0, -0.2724, 0.0, 0.0]
+    ]
+  },
+  {
+    "id": "grid_trinity_09",
+    "title": "Trinity intertie 09",
+    "route": "i35",
+    "reach": 930,
+    "purpose": "The northern circuit meets the Dallas road twice. A fallen span points off the shoulder to the wreck.",
+    "items": [
+      ["span_09", "tower_down", 351.14, 12590.486, 40.0, -0.39, 0.0, 0.0]
+    ]
+  },
+  {
+    "id": "grid_trinity_10",
+    "title": "Trinity intertie 10",
+    "route": "i35",
+    "reach": 930,
+    "purpose": "The northern circuit meets the Dallas road twice. A fallen span points off the shoulder to the wreck.",
+    "items": [
+      ["span_10", "tower_b", 290.6, 12798.77, 17.0, -0.2122, 0.0, 0.0]
+    ]
+  },
+  {
+    "id": "grid_trinity_11",
+    "title": "Trinity intertie 11",
+    "route": "i35",
+    "reach": 930,
+    "purpose": "The northern circuit meets the Dallas road twice. A fallen span points off the shoulder to the wreck.",
+    "items": [
+      ["span_11", "tower", 224.231, 12995.339, 17.0, -0.3016, 0.0, 0.0]
+    ]
+  }
+]

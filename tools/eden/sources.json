@@ -1,0 +1,43 @@
+{
+  "source": "https://polyyai.itch.io/3d-deciduous-trees-pack",
+  "license": "CC0-1.0",
+  "archive_sha256": "41ad14815086bda2aee9e24e6af4e7ebcc837514fbacdc666b91847f214e481d",
+  "models": {
+    "01": {
+      "file": "tree_01_umbrella_canopy.glb",
+      "sha256": "3c131717c6d58ed460aab48ec0a1f312619b7157d585b70fc485430a78d511ed"
+    },
+    "02": {
+      "file": "tree_02_autumn_orange.glb",
+      "sha256": "55c9874f0f44a3ceae57b65b537ba0c67a7ae528d15a8642e5102ed14b6596f2"
+    },
+    "04": {
+      "file": "tree_04_autumn_crimson.glb",
+      "sha256": "eea2ff1c5f67371a5da9cd91b984fbcacf9ae49447cccee889806cf2522272d7"
+    },
+    "05": {
+      "file": "tree_05_flattop_amber.glb",
+      "sha256": "b3a3447d84ddca3b9243a65b368ab165f9b51919b0e4de986631cade12b48918"
+    },
+    "09": {
+      "file": "tree_09_round_green.glb",
+      "sha256": "50049a80e9d47a0d5c4a75c57ce66516c5d6c9fa128f31ad183fd7210354ce46"
+    },
+    "10": {
+      "file": "tree_10_red_maple.glb",
+      "sha256": "0cc883d2db78685dfd97c281b68a288232599a7e1aaef78682a53a5e0d11a18a"
+    },
+    "12": {
+      "file": "tree_12_oak_green.glb",
+      "sha256": "6d26bd40bc3ba3e31ccb3da7bc70037a45329f5a5234e6219bbbdba14b5934ff"
+    },
+    "13": {
+      "file": "tree_13_autumn_scarlet.glb",
+      "sha256": "13e560dbd4c23398cc08586ef8ef9ee558da89cabc23c5579dffd0cc7e2e39e7"
+    },
+    "14": {
+      "file": "tree_14_autumn_rust.glb",
+      "sha256": "651e6a1cc83da76a58de670ac90e7092da4ca0ee2dd9a6e6a0c9485e328cae65"
+    }
+  }
+}

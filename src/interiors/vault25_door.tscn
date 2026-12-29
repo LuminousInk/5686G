@@ -175,7 +175,7 @@ position = Vector3(0, 1.2, -13)
 position = Vector3(0, 1.2, -1.79)
 
 [node name="Approach" type="Marker3D" parent="."]
-position = Vector3(0, 0, 4.42)
+position = Vector3(0, -1.337771, 3.987739)
 
 [node name="Foundation" type="StaticBody3D" parent="."]
 position = Vector3(0, -1.25, -13)
@@ -308,8 +308,8 @@ gi_mode = 1
 mesh = SubResource("Block11")
 
 [node name="EntryRamp" type="StaticBody3D" parent="."]
-position = Vector3(0, 0.354855, 1.370971)
-rotation = Vector3(0.197396, 0, 0)
+position = Vector3(0, -0.296370, 1.100182)
+rotation = Vector3(0.427666, 0, 0)
 
 [node name="Collider" type="CollisionShape3D" parent="EntryRamp"]
 shape = SubResource("Shape6")
@@ -319,8 +319,8 @@ gi_mode = 1
 mesh = SubResource("Block12")
 
 [node name="LeftCurb" type="StaticBody3D" parent="."]
-position = Vector3(-2.01, 0.668641, 1.433728)
-rotation = Vector3(0.197396, 0, 0)
+position = Vector3(-2.01, -0.005190, 1.232902)
+rotation = Vector3(0.427666, 0, 0)
 
 [node name="Collider" type="CollisionShape3D" parent="LeftCurb"]
 shape = SubResource("Shape7")
@@ -330,8 +330,8 @@ gi_mode = 1
 mesh = SubResource("Block13")
 
 [node name="RightCurb" type="StaticBody3D" parent="."]
-position = Vector3(2.01, 0.668641, 1.433728)
-rotation = Vector3(0.197396, 0, 0)
+position = Vector3(2.01, -0.005190, 1.232902)
+rotation = Vector3(0.427666, 0, 0)
 
 [node name="Collider" type="CollisionShape3D" parent="RightCurb"]
 shape = SubResource("Shape7")

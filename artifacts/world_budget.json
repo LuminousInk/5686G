@@ -2,189 +2,189 @@
   "frames": {
     "highway_hero": {
       "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
-      "draw_calls": 444,
-      "primitives": 1305055,
+      "draw_calls": 752,
+      "primitives": 1503030,
       "scene": {
-        "surfaces": 425,
-        "triangles": 864492
+        "surfaces": 712,
+        "triangles": 1077456
       },
-      "video_bytes": 610211344
+      "video_bytes": 684901072
     },
     "river_bridge": {
       "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
-      "draw_calls": 249,
-      "primitives": 759310,
+      "draw_calls": 341,
+      "primitives": 795798,
       "scene": {
-        "surfaces": 386,
-        "triangles": 763392
+        "surfaces": 698,
+        "triangles": 872734
       },
-      "video_bytes": 608648656
+      "video_bytes": 685007264
     },
     "ground_detail": {
       "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
-      "draw_calls": 167,
-      "primitives": 808294,
+      "draw_calls": 195,
+      "primitives": 870182,
       "scene": {
-        "surfaces": 386,
-        "triangles": 763392
+        "surfaces": 698,
+        "triangles": 872734
       },
-      "video_bytes": 608648656
+      "video_bytes": 685007264
     },
     "skyline_approach": {
       "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
-      "draw_calls": 241,
-      "primitives": 641813,
+      "draw_calls": 326,
+      "primitives": 728977,
       "scene": {
-        "surfaces": 487,
-        "triangles": 962598
+        "surfaces": 935,
+        "triangles": 1332988
       },
-      "video_bytes": 594594720
+      "video_bytes": 673684160
     },
     "biome_contrast": {
       "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
-      "draw_calls": 165,
-      "primitives": 747068,
+      "draw_calls": 198,
+      "primitives": 790448,
       "scene": {
-        "surfaces": 386,
-        "triangles": 763392
+        "surfaces": 698,
+        "triangles": 872734
       },
-      "video_bytes": 608651680
+      "video_bytes": 685018064
     },
     "nukees": {
       "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
-      "draw_calls": 252,
-      "primitives": 443327,
+      "draw_calls": 264,
+      "primitives": 473955,
       "scene": {
-        "surfaces": 327,
-        "triangles": 642552
+        "surfaces": 526,
+        "triangles": 670378
       },
-      "video_bytes": 609491696
+      "video_bytes": 685433968
     },
     "dealey": {
       "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
-      "draw_calls": 393,
-      "primitives": 1057294,
+      "draw_calls": 622,
+      "primitives": 1384086,
       "scene": {
-        "surfaces": 479,
-        "triangles": 881041
+        "surfaces": 915,
+        "triangles": 1244979
       },
-      "video_bytes": 597964704
+      "video_bytes": 673964256
     },
     "rocket": {
       "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
-      "draw_calls": 311,
-      "primitives": 569391,
+      "draw_calls": 319,
+      "primitives": 588267,
       "scene": {
-        "surfaces": 327,
-        "triangles": 642552
+        "surfaces": 538,
+        "triangles": 673402
       },
-      "video_bytes": 613717648
+      "video_bytes": 689689968
     },
     "poseidon": {
       "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
-      "draw_calls": 265,
-      "primitives": 336212,
+      "draw_calls": 276,
+      "primitives": 344356,
       "scene": {
-        "surfaces": 291,
-        "triangles": 477687
+        "surfaces": 469,
+        "triangles": 494679
       },
-      "video_bytes": 521518112
+      "video_bytes": 682842080
     },
     "paluxy": {
       "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
-      "draw_calls": 230,
-      "primitives": 228617,
+      "draw_calls": 271,
+      "primitives": 227617,
       "scene": {
-        "surfaces": 219,
-        "triangles": 648504
+        "surfaces": 417,
+        "triangles": 674758
       },
-      "video_bytes": 614137152
+      "video_bytes": 690063728
     },
     "relief": {
       "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
-      "draw_calls": 239,
-      "primitives": 774996,
+      "draw_calls": 296,
+      "primitives": 884270,
       "scene": {
-        "surfaces": 419,
-        "triangles": 880393
+        "surfaces": 701,
+        "triangles": 1091581
       },
-      "video_bytes": 544453968
+      "video_bytes": 701530400
     },
     "boxcar_gate": {
       "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
-      "draw_calls": 443,
-      "primitives": 824835,
+      "draw_calls": 590,
+      "primitives": 815435,
       "scene": {
-        "surfaces": 127,
-        "triangles": 212565
+        "surfaces": 305,
+        "triangles": 222343
       },
-      "video_bytes": 791259824
+      "video_bytes": 813744992
     },
     "capitol": {
       "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
-      "draw_calls": 736,
-      "primitives": 1997861,
+      "draw_calls": 958,
+      "primitives": 2102905,
       "scene": {
-        "surfaces": 468,
-        "triangles": 880981
+        "surfaces": 758,
+        "triangles": 1095085
       },
-      "video_bytes": 615180848
+      "video_bytes": 692758880
     },
     "mission": {
       "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
-      "draw_calls": 338,
-      "primitives": 786078,
+      "draw_calls": 415,
+      "primitives": 949932,
       "scene": {
-        "surfaces": 384,
-        "triangles": 641755
+        "surfaces": 661,
+        "triangles": 831911
       },
-      "video_bytes": 597628928
+      "video_bytes": 671947648
     },
     "stockyards": {
       "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
-      "draw_calls": 296,
-      "primitives": 365041,
+      "draw_calls": 474,
+      "primitives": 448509,
       "scene": {
-        "surfaces": 513,
-        "triangles": 986246
+        "surfaces": 965,
+        "triangles": 1356420
       },
-      "video_bytes": 609521776
+      "video_bytes": 687247552
     },
     "walk": {
       "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
-      "draw_calls": 419,
-      "primitives": 966924,
+      "draw_calls": 530,
+      "primitives": 1180794,
       "scene": {
-        "surfaces": 384,
-        "triangles": 641755
+        "surfaces": 661,
+        "triangles": 831911
       },
-      "video_bytes": 599207008
+      "video_bytes": 673529488
     },
     "entry": {
       "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
-      "draw_calls": 728,
-      "primitives": 1943333,
+      "draw_calls": 974,
+      "primitives": 2066945,
       "scene": {
-        "surfaces": 468,
-        "triangles": 880981
+        "surfaces": 758,
+        "triangles": 1095085
       },
-      "video_bytes": 619401904
+      "video_bytes": 696983712
     },
     "chapel": {
       "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
-      "draw_calls": 345,
-      "primitives": 868016,
+      "draw_calls": 423,
+      "primitives": 1013050,
       "scene": {
-        "surfaces": 384,
-        "triangles": 641755
+        "surfaces": 661,
+        "triangles": 831911
       },
-      "video_bytes": 601831264
+      "video_bytes": 676153744
     }
   },
   "peak": {
-    "estimated_vram_bytes": 2435328779,
-    "draw_calls": 736,
-    "visible_triangles": 1997861
+    "estimated_vram_bytes": 2559707243,
+    "draw_calls": 974,
+    "visible_triangles": 2102905
   },
   "limits": {
     "estimated_vram_bytes": 6000000000,
@@ -192,26 +192,26 @@
     "visible_triangles": 4500000
   },
   "passed": true,
-  "render_inputs_sha256": "31e087c826c750e81d72bb74f7d35ec7339e644ef1b92ab3bde00b4d2b03328e",
+  "render_inputs_sha256": "d477e2dc62d625503166e666bf3dd53f58d3b4e8e4cc7558e948a273286bfad2",
   "png_sha256": {
-    "biome_contrast.png": "512d4acdb404f5f35d4018692d57d466a93851266ed65648ce0650643ad6a724",
-    "boxcar_gate.png": "5b29660b7ca9077885f650eda73ddeb74dcbdfded9a07cc50766c809c10fce59",
-    "capitol.png": "7decc0e9c79ec7899b56d762a882075941d183fdb932ee873eed8684e3eedb63",
-    "chapel.png": "3a02753506f4ca773090de0c3942e7ec80c181decf8d179a62064ea548dcaf47",
-    "dealey.png": "3e2e67697f246457eaf25ad562c4ba503a8f37da9c65244f2d01d7423374f127",
-    "entry.png": "44f689fc034ee9aa5070a28b953d5409ada8c5efe087682af8f518de856971d0",
-    "ground_detail.png": "4484661884aeef3428bafc1a9a61679ad841d888360c3fcb73b1863f074091e9",
-    "highway_hero.png": "e1d31b89e3af289c4f7d86bc9aa0993b815dd4bd917131b863682cf62d736651",
-    "mission.png": "c61bacc039995d42b9f1a0837fcfa6d907686ebe72940acacbd46fcafb847139",
-    "nukees.png": "fc30b788f85a67bd99194e3bcb2109c60c1a28e8274bc507760fec52fd1c4146",
-    "paluxy.png": "57a41206ed00f145427733e6304ae2e3f8b1ad97148e8035e90b42448084fd82",
-    "poseidon.png": "25eff92b60d38d9a342122d6563a59c48f2e310e60dfe17a8033d4173f09c19b",
-    "relief.png": "edfa7cc4904802ecb203d8ad7f3f4212bde37931c495350676db7a3f3921f6f5",
-    "river_bridge.png": "a17dfeba5db1b862e820df6f499a344a76de286e1bb0fd0b8de5a2d98d80de9c",
-    "rocket.png": "e46a2f82ee958c67cfe970b36536fe82ec6e0f0bb85dbd254b0a6d2aa0449535",
-    "skyline_approach.png": "1f7f63ff20d4a605c6d1ce69284bfaf12ea78605de66c89215a5a3582c80fd06",
-    "stockyards.png": "111f5752f807b9ca96ed0d8e4c8b0841c5ea4a4ed9f81965610d4d7bd2b67eba",
-    "walk.png": "138c8aba3e78a3e1b94c3a9baf9e0d50b5c5391ed237e76784182074adccab56"
+    "biome_contrast.png": "09a8e69e7085e19940373e1d46e565a930ee82d1f0f45a299de32fce457419a5",
+    "boxcar_gate.png": "1192a5282e459ab7e48df40b5e8f8be3c7cf3987b44869ca4853c0239e08794a",
+    "capitol.png": "4dffa0bf5d75186c3f285a7ff50b00c10f62a16bba49ce132aca4e0232debeba",
+    "chapel.png": "e9c42439a2cd86b9d70e6bc55d120f45a6f390a68604f936e3b51b074117052d",
+    "dealey.png": "268854c4127d77c9c79e73cbc3a872c2caed3120a8043f3541481a7eb102412e",
+    "entry.png": "097949e9987e68225e41ac52eeac9cb4fb23f17d691ba1d7cd4d460193470564",
+    "ground_detail.png": "265a577f18e559ce945d31d5a3b85e5a68528dec817ad6e3418f177f29ab8237",
+    "highway_hero.png": "15aa1925249221c682cf3e6ef749c9cb40047e579140816ac46f7d82ea83f102",
+    "mission.png": "d76657f69948710a196c92f3a843c13c5196ba6aca3cc18d9ba2cb9d285e89ad",
+    "nukees.png": "fc318842a27ebccaa79c65f4fde8e1b130528254096424697a8c4f5bc9dc09eb",
+    "paluxy.png": "51bca524d9025344d79d64f6db525e3b89cb45940bfb256d39ca4a5be9964d3e",
+    "poseidon.png": "274579083dfc007516f32558478ff9db27c8dddb5ffc7e8495c70e23d0b85b33",
+    "relief.png": "9eea9773aa4559b74cc4f6809445f59cba88884c17385399aa35a567946e4b12",
+    "river_bridge.png": "5e718ae9a3d1cb1f0deb6f24c0f7ad4707d0c75d34812deab78e4285872c1d51",
+    "rocket.png": "0e45edd1ad76dc9db9afc43f36672773dcac7b0b01eead307304477a3020da33",
+    "skyline_approach.png": "b6a10af4b93d7880473dbaeddc27501052ee2ad0ed0865012bfaef7150441585",
+    "stockyards.png": "30495a8873344683f5254d7c84a147ebf9a32bb119f41c542edab224b85756d2",
+    "walk.png": "05d31a4867b36a41ff993d85501e029531d76e61e087063a53e77c41e92b3a4f"
   },
   "hardware_tested": false
 }

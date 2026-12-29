@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "North road service stops and utility corridors",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id","title","route","reach","purpose","items"],
+    "properties": {
+      "id": {"$ref":"#/$defs/key"},
+      "title": {"type":"string","minLength":3,"maxLength":80},
+      "purpose": {"type":"string","minLength":12,"maxLength":260},
+      "route": {"enum":["i35","nw","chalk"]},
+      "reach": {"description":"Visibility range in metres","type":"number","minimum":80,"maximum":940},
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "description": "Local ID, part, atlas easting, northing, yaw in degrees, offset above grade, east rise/run, north rise/run",
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "prefixItems": [
+            {"$ref":"#/$defs/key"},
+            {"$ref":"#/$defs/key"},
+            {"type":"number","minimum":-2500,"maximum":2500},
+            {"type":"number","minimum":9500,"exclusiveMaximum":14000},
+            {"type":"number","minimum":-180,"maximum":180},
+            {"type":"number","minimum":-16,"maximum":48},
+            {"type":"number","minimum":-1,"maximum":1},
+            {"type":"number","minimum":-1,"maximum":1}
+          ]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "key": {"type":"string","pattern":"^[a-z][a-z0-9_]*$"}
+  }
+}
