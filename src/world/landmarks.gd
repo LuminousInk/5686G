@@ -7,6 +7,7 @@ var rng := RandomNumberGenerator.new()
 var rejected := 0
 var planted := 0
 var forecourts := {}
+var approaches := preload("res://world/north/approaches.gd").new()
 
 
 func _init(owner) -> void:
@@ -137,5 +138,6 @@ func excluded(point: Vector3, margin := 0.0) -> bool:
 func scatter(root: Node3D, cell: int, span: float) -> void:
 	preload("res://world/escarpments.gd").new().build(self,root,cell,span)
 	preload("res://world/woodland.gd").new().build(self,root,cell,span)
+	approaches.dress(root,cell,zone)
 	rng.seed = 50000+cell
 

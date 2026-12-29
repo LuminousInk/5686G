@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Eden waterworks and service yard",
+  "type": "array",
+  "minItems": 5,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id","requires","role","items"],
+    "properties": {
+      "id": {"$ref":"#/$defs/identifier"},
+      "shell": {"const":true},
+      "mount": {"const":"vault25_door_12"},
+      "role": {"type":"string","minLength":8,"maxLength":160},
+      "requires": {"type":"array","uniqueItems":true,"minItems":1,"items":{"$ref":"#/$defs/identifier"}},
+      "items": {
+        "type":"array",
+        "minItems":1,
+        "uniqueItems":true,
+        "items":{
+          "description":"Local placement ID and source key, sector x and z offsets in metres, absolute atlas height, YXZ angles in degrees",
+          "type":"array",
+          "minItems":8,
+          "maxItems":8,
+          "prefixItems":[
+            {"$ref":"#/$defs/identifier"},
+            {"$ref":"#/$defs/identifier"},
+            {"type":"number","minimum":-100,"maximum":100},
+            {"type":"number","minimum":-100,"maximum":100},
+            {"type":"number","minimum":-20,"maximum":60},
+            {"$ref":"#/$defs/rotation"},
+            {"$ref":"#/$defs/rotation"},
+            {"$ref":"#/$defs/rotation"}
+          ]
+        }
+      }
+    }
+  },
+  "$defs":{
+    "identifier":{"type":"string","pattern":"^[a-z][a-z0-9_]*$"},
+    "rotation":{"type":"number","minimum":-180,"maximum":180}
+  }
+}

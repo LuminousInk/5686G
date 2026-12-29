@@ -1,3 +1,61 @@
+# North road and Eden
+
+Use `git rev-parse HEAD` on `codex/north-highway`. Base
+`a15fa729c3548cfd314b1d70a444a762e1ee6893` includes the integrated north
+settlements. Use the [install, route and test guide](tools/north/README.md)
+with the matching private files. Roundhouse remains the sole start.
+
+- Five stops, 22 transmission towers in two lines and 113 total northern
+  placements. The country finish reaches 4,506 m on I-35, 3,148 m on the
+  northwest road and 2,305 m on Chalk, including fades. The old road,
+  bridge and rail collisions remain authoritative.
+- Eden has 6,594 mapped stems from nine CC0 sources, including 2,788
+  mature trees and ten existing anchors. The optional waterworks have
+  209 placements. The canopy and structures mount independently. The
+  source-only grade and Vault 25 ramp also work without the packs.
+- The two native salvage items preserve the six-resource economy. Verify
+  `eden_governor_toolbox` and `eden_governor_board` on either side of the
+  chamber. The previous hillside crossed 336 of 357 floor samples. The
+  fitted approach clears all 357 on entry and after restoring a save.
+- A threaded request could finish between two status checks on revisit.
+  The scene cache now distinguishes a pending read from a failed one.
+  Verification covered both packs, each alone, neither and both corrupt
+  file cases with the other pack intact. Scarlet retains the project's
+  unresolved actor fallback and native dialogue.
+
+The five-file cold install passed all ten native routes in the guide.
+Both Roundhouse departures reached I-35 after 1,198 m, then continued
+5,911 m to the northwest or 5,587 m along Chalk. Threats remain active.
+Six local walks covered 350.7 m. At Eden, drive 1,456 m in and 1,439 m out.
+Park, step out and reboard. The low and high trails measured 602.5 m and
+632.9 m. The 109.6 m vault run used E, restored both salvage receipts and
+returned at full health with under 1 mm of save drift.
+
+`python tools/validate.py`, both layout audits, the installer tests and
+the Godot 4.6.3 import passed. New Forward+ captures used
+`SKIP_WORLD_CAPTURE=1 bash tools/render_qa.sh` (12 frames) and
+`bash tools/render_qa.sh world` (18 frames). The source checkout peaked
+at 1,179 draws, 2,102,905 visible triangles and 2,559,707,243 modeled
+bytes across both suites. Twelve private Eden views peaked at 700 draws
+and 1,948,232 primitives. These are llvmpipe results. Arc A750 and phone
+measurements are outstanding.
+
+The first `bash tools/verify.sh` run reported 356/357. The shared Tyrant
+sidestep case read zero damage twice. A fresh isolated profile passed
+357/357 including the unchanged charge test, then passed Scarlet and class
+selection. Both runs warned about two navigation edges. The
+witness logs also flag ObjectDB cleanup and SubViewport parenting.
+No changes to AI, saves, actors, input or vehicles.
+
+For integration, preserve the local calls in `corridor.gd`, `landmarks.gd`
+and `pullout.gd`, and regenerate both budget reports on the combined tree.
+The packs contain 78 used selections from 25 owner files and nine tree
+sources. Source checks and import recipes stay in Git. Keep models outside
+the checkout. The first open task is to verify the two aircraft detours
+separately from the Metroplex frontage.
+
+---
+
 # Cross-lane source checkpoints
 
 Original branch checkpoints preserved verbatim below. These are historical lane-specific receipts; the combined integration has not yet regenerated its own native or renderer evidence.
