@@ -564,7 +564,7 @@ func resize_pair(game,initial:Vector2i,next:Vector2i)->bool:
  if not new_gaze.is_finite():return false
  await mobile_drag(181,new_gaze+Vector2(38,0),Vector2(38,0))
  for i in 12:await physics_frame
- var clean:=t.stick<0 and t.gaze<0 and t.axis==Vector2.ZERO and game.player.global_position.distance_to(pos)<.005 and absf(angle_difference(yaw,game.player.rotation.y))<.00001
+ var clean:bool=t.stick<0 and t.gaze<0 and t.axis==Vector2.ZERO and game.player.global_position.distance_to(pos)<.005 and absf(angle_difference(yaw,game.player.rotation.y))<.00001
  await mobile_touch(180,stick+step,false,true);await mobile_touch(181,new_gaze,false,true)
  if not require(clean,"real resized canvas cancels old owners and rejects stale drag"):return false
  var fresh_stick:=resize_blank(t,0)
@@ -574,6 +574,6 @@ func resize_pair(game,initial:Vector2i,next:Vector2i)->bool:
  await mobile_touch(182,fresh_stick,true);await mobile_drag(182,fresh_stick+fresh_step,fresh_step)
  await mobile_touch(183,new_gaze,true);await mobile_drag(183,new_gaze+Vector2(20,0),Vector2(20,0))
  for i in 10:await physics_frame
- var fresh:=t.stick==182 and t.gaze==183 and game.player.global_position.distance_to(pos)>.04 and absf(angle_difference(yaw,game.player.rotation.y))>.01
+ var fresh:bool=t.stick==182 and t.gaze==183 and game.player.global_position.distance_to(pos)>.04 and absf(angle_difference(yaw,game.player.rotation.y))>.01
  await mobile_touch(183,new_gaze,false,true);await mobile_touch(182,fresh_stick+fresh_step,false,true)
  return require(fresh and t.stick<0 and t.gaze<0 and t.axis==Vector2.ZERO,"fresh two-finger owners work and release normally after resize")
