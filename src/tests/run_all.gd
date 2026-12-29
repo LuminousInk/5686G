@@ -121,6 +121,7 @@ func run() -> void:
 	await motor_pool(game)
 	await power_defense(game)
 	await preload("res://tests/plot_checks.gd").run(game,check)
+	await preload("res://tests/crew_checks.gd").run(game,check)
 	await preload("res://tests/town_checks.gd").run(game,check)
 	# The build checks raise their hut on the tanker's patch of floor, so it stands aside for them.
 	game.fixtures.release("fev_tanker").free()

@@ -43,6 +43,7 @@ func _init(session) -> void:
 				row.opening_raid = row.raid.duplicate(true)
 				row.opening_raid.at = row.spots[0].at.duplicate()
 				row.spots.remove_at(2)
+	cast.append_array(PlotCrew.settlers(game.data("buildings/crews").settlers))
 	barks = book.barks
 	if FileAccess.file_exists(game.content("characters/people.json")):
 		looks = game.data("characters/people").people
@@ -82,6 +83,8 @@ func find(id: String) -> Node3D:
 
 
 func wanted(row: Dictionary) -> bool:
+	if row.has("settler"):
+		return game.plots.crew.hired(row.id)
 	if row.has("faction") and not game.story.built(row.faction):
 		return false
 	return row.get("if",[]).all(game.story.has) and not row.get("unless",[]).any(game.story.has)
@@ -141,6 +144,9 @@ func greet(body: Person) -> void:
 	if pause>0 or game.modal or game.yard.defense.active or game.car.driving:
 		return
 	var text := line_for(body.spec.id,"near")
+	# On the job they talk about the job, half the time when they have anything else to say.
+	if body.duty and (text.is_empty() or randf()<.5):
+		text = game.plots.crew.remark(body.spec.id)
 	if text:
 		pause = 5
 		game.news.say(String(body.spec.name),text)

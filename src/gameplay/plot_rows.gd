@@ -1,6 +1,29 @@
 class_name PlotRows
 extends RefCounted
 
+# Growth and crew travel inside the building's own field, "mess_hall:42:nettie+settler_1", so a row keeps the four
+# fields older saves have. A bare name is an old row.
+static func pack(site: Dictionary) -> Array:
+	var words: String = site.building
+	if site.crew or int(site.growth):
+		words += ":%d:%s" % [int(site.growth),"+".join(site.crew)]
+	return [int(site.clear),words,int(site.tier),int(site.auto)]
+
+
+static func unpack(words: String, row: Dictionary) -> bool:
+	var parts := words.split(":")
+	row.building = parts[0]
+	row.crew = []
+	row.growth = 0.0
+	if parts.size()==1:
+		return true
+	if parts.size()!=3 or not parts[1].is_valid_int() or not SaveManager.integer(int(parts[1]),0,100):
+		return false
+	row.growth = float(parts[1])
+	row.crew = Array(parts[2].split("+",false))
+	return row.crew.size()<=3 and row.crew.all(func(id): return id.is_valid_identifier() and row.crew.count(id)==1)
+
+
 # Checks saved plots before anything live changes, and names their fields.
 static func valid(plots, rows) -> bool:
 	if not rows is Array or rows.size()>plots.sites.size():
@@ -9,10 +32,15 @@ static func valid(plots, rows) -> bool:
 	while rows and rows.size()<plots.sites.size():
 		rows.append([int(plots.plan.plots[rows.size()].size=="wall"),"",0,1])
 	var seen := []
+	var hands := []
 	for i in rows.size():
 		var row = rows[i]
 		if row is Array and row.size()==4 and row[1] is String and SaveManager.integer(row[0],0,1) and SaveManager.integer(row[2],0,3) and SaveManager.integer(row[3],0,1):
-			row = {"clear":row[0]==1,"building":row[1],"tier":int(row[2]),"auto":row[3]==1}
+			var site := {"clear":row[0]==1,"building":"","tier":int(row[2]),"auto":row[3]==1}
+			if not unpack(row[1],site) or site.crew.any(hands.has):
+				return false
+			hands.append_array(site.crew)
+			row = site
 			rows[i] = row
 		else:
 			return false

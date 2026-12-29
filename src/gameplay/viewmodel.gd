@@ -154,9 +154,12 @@ func fire(finish: Vector3, soft: bool, feel: Dictionary) -> void:
 
 
 func begin_reload(taken := 0) -> void:
-	reload_left = reload_time
+	# Reload training shortens the whole move, in step with the session's own delay.
+	var pace: float = (18-game.progress.bonus("reload"))/18.0
+	reload_left = reload_time*pace
 	if rigged:
 		rigged.act("reload")
+		rigged.clips.play("reload",.05,rigged.clips.get_playing_speed()/pace)
 	loading = taken
 	swap_left = 0
 

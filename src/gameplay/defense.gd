@@ -231,7 +231,7 @@ func track(body: StaticBody3D) -> void:
 	var yaw: Node3D = body.get_meta("yaw")
 	var pitch: Node3D = body.get_meta("pitch")
 	var origin := pitch.global_position
-	var best := 12.0
+	var best: float = 12.0+game.progress.bonus("turret_range")
 	var target: CharacterBody3D
 	for enemy in attackers:
 		if not game.targets.has(enemy) or not enemy.visible:

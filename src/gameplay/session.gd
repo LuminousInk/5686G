@@ -208,7 +208,7 @@ func shoot() -> bool:
 	if rounds == 0:
 		notify("Empty   ·   R  Reload" if bag.count(weapon.ammo_id)>0 else "No reserve ammo")
 		return false
-	if ap < weapon.energy_cost:
+	if ap < maxi(0,int(weapon.energy_cost)-progress.bonus("ap")):
 		notify("Low AP   ·   Recover")
 		return false
 	delay = int(weapon.cooldown_ticks)

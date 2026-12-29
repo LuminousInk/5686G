@@ -31,7 +31,10 @@ func hint(i: int) -> String:
 		return "%s    Opens at %d power" % [name,plots.plan.plots[i].needs]
 	if not plots.sites[i].clear:
 		return name+"    Clear and build"
-	return "%s    %s" % [name,plots.catalog[plots.sites[i].building].name if plots.sites[i].building else "Build"]
+	if not plots.sites[i].building:
+		return name+"    Build"
+	var why: String = plots.crew.blocked(i)
+	return "%s    %s%s" % [name,plots.catalog[plots.sites[i].building].name,"    "+why if why else ""]
 
 
 # B opens the board on the yard map; from there B again goes to placing pieces by hand.
@@ -48,7 +51,7 @@ func open(i: int, map := false) -> bool:
 	at = i
 	from_map = map
 	sure = false
-	cursor = maxi(0,int(plots.sites[i].tier)-1) if plots.sites[i].building else first_choice(i)
+	cursor = 0 if plots.sites[i].building else first_choice(i)
 	screen = "plot"
 	plots.game.modal = "PLOT / %d" % (i+1)
 	return true
@@ -74,7 +77,7 @@ func close() -> void:
 
 func input_key(key: int) -> void:
 	var site: Dictionary = plots.sites[at]
-	var total: int = 1 if not site.clear else (3 if site.building else plots.options(at).size())
+	var total: int = 1 if not site.clear else (1+plots.crew.need(at) if site.building else plots.options(at).size())
 	match key:
 		KEY_ESCAPE:
 			close()
@@ -86,9 +89,10 @@ func input_key(key: int) -> void:
 				plots.clear_site(at)
 				cursor = first_choice(at)
 			elif site.building:
-				if not plots.upgrade(at) and site.tier<3:
-					plots.game.notify(plots.improve_fault(at))
-				cursor = int(site.tier)-1
+				if cursor>0:
+					plots.crew.swap(at,cursor-1)
+				elif site.tier<3:
+					plots.crew.rush(at)
 			elif plots.build(at,plots.options(at)[cursor].id):
 				cursor = 0
 		KEY_C:

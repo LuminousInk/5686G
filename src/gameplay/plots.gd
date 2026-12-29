@@ -11,6 +11,7 @@ var bodies := []
 var guards := PlotGuards.new()
 var desk := PlotDesk.new(self)
 var power := PlotPower.new(self)
+var crew: PlotCrew
 var pulse := 0
 
 
@@ -24,6 +25,7 @@ func _init(session) -> void:
 		sites.append(blank(plot))
 		bodies.append(null)
 	YardMoves.apply(game,plan)
+	crew = PlotCrew.new(self)
 	if YardMoves.ready():
 		YardTrack.lay(self,plan.yard.tracks,game.get_parent().get_node("Sidings/Mesh").mesh)
 
@@ -37,7 +39,7 @@ func _ready() -> void:
 
 # The outer wall goes up on open ground, so there is nothing to clear first.
 static func blank(plot: Dictionary) -> Dictionary:
-	return {"clear":plot.size=="wall","building":"","tier":0,"auto":true}
+	return {"clear":plot.size=="wall","building":"","tier":0,"auto":true,"crew":[],"growth":0.0}
 
 
 func level(i: int) -> Dictionary:
@@ -154,7 +156,7 @@ func improve_fault(i: int) -> String:
 		return "Not during a raid"
 	var spec: Dictionary = catalog[sites[i].building]
 	var short := power.fault(i,spec,int(sites[i].tier)+1)
-	return short if short else "" if game.bag.accepts(price(spec.tiers[int(sites[i].tier)])) else "Not enough materials"
+	return short if short else PlotPage.missing(game,spec.tiers[int(sites[i].tier)].cost)
 
 
 func upgrade(i: int) -> bool:
@@ -163,6 +165,7 @@ func upgrade(i: int) -> bool:
 	if not game.bag.exchange(price(catalog[sites[i].building].tiers[int(sites[i].tier)])):
 		return false
 	sites[i].tier += 1
+	sites[i].growth = 0.0
 	settle(i,int(sites[i].tier))
 	game.notify("%s   ·   %s" % [catalog[sites[i].building].name,level(i).name])
 	return true
@@ -181,8 +184,10 @@ func demolish(i: int) -> bool:
 	for level in int(sites[i].tier):
 		for id in spec.tiers[level].cost:
 			back[id] = back.get(id,0)+int(spec.tiers[level].cost[id]*plan.refund)
+	# The crew wait here for whatever goes up next.
 	sites[i].building = ""
 	sites[i].tier = 0
+	sites[i].growth = 0.0
 	settle(i,0)
 	for id in back:
 		back[id] = mini(back[id],game.bag.limit(id)-game.bag.count(id))
@@ -197,6 +202,8 @@ func settle(i: int, fresh: int) -> void:
 	apply()
 	show_site(i,fresh)
 	guards.post(self)
+	crew.fill()
+	crew.mood.measure()
 	game.yard.defense.changed = true
 
 
@@ -259,7 +266,7 @@ func show_site(i: int, fresh := 0) -> void:
 
 
 func snapshot() -> Array:
-	return sites.map(func(site): return [int(site.clear),site.building,int(site.tier),int(site.auto)]) if range(sites.size()).any(func(i): return sites[i]!=blank(plan.plots[i])) else []
+	return sites.map(PlotRows.pack) if range(sites.size()).any(func(i): return sites[i]!=blank(plan.plots[i])) else []
 
 
 # Rows have passed valid(), which also names their fields.
@@ -271,6 +278,7 @@ func restore(rows: Array) -> void:
 	power.settle()
 	apply()
 	guards.post(self)
+	crew.life.snap = true
 	game.yard.defense.changed = true
 
 
@@ -280,5 +288,7 @@ func _physics_process(_delta: float) -> void:
 	if pulse%20==0 and power.settle():
 		apply()
 		guards.post(self)
+	if pulse%60==0:
+		crew.tick()
 	if game.yard.defense.active:
 		guards.fight(game.yard.defense.attackers)
