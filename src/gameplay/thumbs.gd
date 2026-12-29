@@ -276,7 +276,7 @@ func drag(finger: int, at: Vector2, by: Vector2) -> void:
 		if mode=="drive":
 			game.car.look(by*(2.2/size.y*front.feel))
 		elif mode in ["walk","build"]:
-			var rate: float = 2.5/size.y*front.feel*(.5 if aim else 1.0)
+			var rate: float = 2.5/maxf(size.x,size.y)*front.feel*(.5 if aim else 1.0)
 			if game.targets.has(game.aim(40)):
 				rate *= .6
 			game.player.look(by*rate)
