@@ -1,0 +1,156 @@
+name: Native scenic trailer (canonical source only)
+on:
+  push:
+    branches: [dot/native-scenic-trailer-20261229]
+    paths: ['.github/workflows/dot-native-scenic-trailer.yml']
+permissions:
+  contents: read
+concurrency:
+  group: native-scenic-trailer-20261229
+  cancel-in-progress: false
+jobs:
+  scenic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5aa5149b42787c741eace857c926f312b85e2759
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Official renderer and encoder
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core ffmpeg
+          python -m pip install Pillow==13.0.0
+      - name: Install exact verified Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Native canonical import and capture-only frame count
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 5aa5149b42787c741eace857c926f312b85e2759
+          test "$(git hash-object tools/trailer_track.gd)" = d0f47da79f6de3edc2bb506a769b4be32c4618ef
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          mkdir -p "$RUNNER_TEMP/scenic-proof"/{stills,logs,video,verification}
+          # Only the capture helper in this disposable runner: same existing
+          # real camera path, denser ticks, same world source and lighting.
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('tools/trailer_track.gd')
+          s=p.read_text()
+          for a,b in [('for frame in 30:','for frame in 96:'),('float(frame)/29.','float(frame)/95.'),('"%s%02d.png"','"%s%03d.png"')]:
+              assert s.count(a)==1,a
+              s=s.replace(a,b)
+          p.write_text(s)
+          PY
+          # Enable the existing skyline camera bookmark in the capture-only
+          # allowlist, preserving actual canonical city and camera coordinates.
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('tools/capture_bookmarks.gd')
+          s=p.read_text()
+          a='and id in ["river_bridge","walk","capitol","mission","stockyards","dealey","rocket","paluxy","poseidon","relief"]:'
+          b='and id in ["skyline_approach","river_bridge","walk","capitol","mission","stockyards","dealey","rocket","paluxy","poseidon","relief"]:'
+          assert s.count(a)==1
+          p.write_text(s.replace(a,b))
+          PY
+          test "$(git diff --name-only | sort | tr '\n' ' ')" = "tools/capture_bookmarks.gd tools/trailer_track.gd "
+          git diff -- tools/trailer_track.gd tools/capture_bookmarks.gd > "$RUNNER_TEMP/scenic-proof/verification/capture-only.patch"
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/scenic-proof/logs/import.log"
+          ! grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/scenic-proof/logs/import.log"
+      - name: Three actual Forward+ camera tracks
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/scenic-proof"
+          icd=(/usr/share/vulkan/icd.d/lvp*.json)
+          test -f "${icd[0]}"
+          export VK_DRIVER_FILES="${icd[0]}" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2
+          unset CITY_PRINT V0_RELAY || true
+          export QA_DIR="$base/stills"
+          for view in skyline_approach dealey stockyards; do
+            export WORLD_VIEW="$view" TRAILER_DIR="$RUNNER_TEMP/frames-$view"
+            mkdir "$TRAILER_DIR"
+            # Actual fixed native display/camera; no editor fake, no headless,
+            # no stale fixture, no second run on any incomplete teardown.
+            timeout --kill-after=20s 600s xvfb-run -a -s "-screen 0 1280x720x24 -nolisten tcp" godot --display-driver x11 --fixed-fps 24 --path src --resolution 1280x720 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- world 2>&1 | tee "$base/logs/$view.log"
+            ! grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$base/logs/$view.log"
+            grep -Eq 'Forward\+.*llvmpipe|llvmpipe.*Forward\+' "$base/logs/$view.log"
+            grep -Fq "$view.png mean=" "$base/logs/$view.log"
+            test -s "$QA_DIR/$view.png"; test -s "$QA_DIR/$view.json"
+            test "$(find "$TRAILER_DIR" -maxdepth 1 -name "$view*.png" | wc -l)" -eq 96
+            python - "$view" "$TRAILER_DIR" "$base" <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import hashlib,json,sys
+          view,d,base=sys.argv[1],Path(sys.argv[2]),Path(sys.argv[3])
+          rows=[]
+          for i in range(96):
+              f=d/f'{view}{i:03d}.png'
+              b=f.read_bytes()
+              with Image.open(f) as im:
+                  im.load()
+                  assert im.size==(1280,720) and im.format=='PNG'
+                  sample=im.convert('RGB').resize((32,18))
+                  pixels=list(sample.getdata())
+                  mean=sum(.2126*r+.7152*g+.0722*b for r,g,b in pixels)/(len(pixels)*255)
+                  assert .01<mean<.9,(view,i,mean)
+              rows.append({'frame':i,'sha256':hashlib.sha256(b).hexdigest(),'rgb_luma':mean})
+              if i in (0,48,95):
+                  (base/'stills'/f'{view}-track-{i:03d}.png').write_bytes(b)
+          assert len({r['sha256'] for r in rows})>=80,view
+          metrics=json.loads((base/'stills'/f'{view}.json').read_text())
+          assert 'llvmpipe' in metrics['device'].lower() and metrics['draw_calls']>0 and metrics['primitives']>0 and metrics['video_bytes']>0
+          (base/'verification'/f'{view}-frames.json').write_text(json.dumps({'view':view,'native_frame_count':96,'fixed_simulation_fps':24,'source_metrics':metrics,'frames':rows},indent=2))
+          PY
+            ffmpeg -nostdin -hide_banner -loglevel error -framerate 24 -start_number 0 -i "$TRAILER_DIR/$view%03d.png" -frames:v 96 -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p -an -movflags +faststart "$base/video/$view.mp4"
+            rm -rf -- "$TRAILER_DIR"
+          done
+      - name: Assemble exact 12-second silent native trailer and receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/scenic-proof"
+          printf "file '%s'\n" "$base/video/skyline_approach.mp4" "$base/video/dealey.mp4" "$base/video/stockyards.mp4" > "$base/verification/concat.txt"
+          ffmpeg -nostdin -hide_banner -loglevel error -f concat -safe 0 -i "$base/verification/concat.txt" -map 0:v:0 -c copy -an -movflags +faststart "$base/Lone-Star-Actual-Native-World-Trailer.mp4"
+          ffprobe -v error -count_frames -show_streams -show_format -of json "$base/Lone-Star-Actual-Native-World-Trailer.mp4" > "$base/verification/final-ffprobe.json"
+          python - "$base" <<'PY'
+          import hashlib,json,pathlib,sys
+          p=pathlib.Path(sys.argv[1]);v=p/'Lone-Star-Actual-Native-World-Trailer.mp4';ff=json.loads((p/'verification/final-ffprobe.json').read_text())
+          assert len(ff['streams'])==1,ff
+          t=ff['streams'][0]
+          assert t['codec_type']=='video' and t['width']==1280 and t['height']==720 and t['nb_read_frames']=='288'
+          assert abs(float(ff['format']['duration'])-12)<.05 and t['r_frame_rate']=='24/1'
+          result={'source_commit':'5aa5149b42787c741eace857c926f312b85e2759','godot':'4.6.3','capture':'actual Godot Forward+ Vulkan software renderer; fixed simulation fps; original camera path; canonical tracked assets only, not private R024 or actual player gameplay','shots':['skyline_approach','dealey','stockyards'],'frames':288,'duration_seconds':12,'fps':24,'resolution':[1280,720],'audio':False,'video_sha256':hashlib.sha256(v.read_bytes()).hexdigest(),'video_bytes':v.stat().st_size}
+          (p/'receipt.json').write_text(json.dumps(result,indent=2)+'\n')
+          print('ACTUAL_NATIVE_FORWARD_PLUS_TRAILER_PASS',json.dumps(result))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: exact-canonical-native-scenic-trailer
+          path: |
+            ${{ runner.temp }}/scenic-proof/Lone-Star-Actual-Native-World-Trailer.mp4
+            ${{ runner.temp }}/scenic-proof/receipt.json
+            ${{ runner.temp }}/scenic-proof/stills/
+            ${{ runner.temp }}/scenic-proof/logs/
+            ${{ runner.temp }}/scenic-proof/verification/
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: native-scenic-trailer-failure-diagnostics-only
+          path: |
+            ${{ runner.temp }}/scenic-proof/logs/
+            ${{ runner.temp }}/scenic-proof/verification/
+          if-no-files-found: ignore
+          retention-days: 3
