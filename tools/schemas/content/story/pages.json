@@ -129,6 +129,18 @@
         },
         "lane": {
          "type": "integer"
+        },
+        "delay": {
+         "type": "number",
+         "minimum": 0
+        },
+        "job": {
+         "enum": [
+          "wall",
+          "power",
+          "tanker",
+          "plots"
+         ]
         }
        },
        "required": [
@@ -170,6 +182,18 @@
            },
            "lane": {
             "type": "integer"
+           },
+           "delay": {
+            "type": "number",
+            "minimum": 0
+           },
+           "job": {
+            "enum": [
+             "wall",
+             "power",
+             "tanker",
+             "plots"
+            ]
            }
           },
           "required": [

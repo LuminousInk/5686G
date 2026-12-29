@@ -159,10 +159,10 @@ func shout(actor: Node3D, kind: String) -> void:
 	if pause>0 or not is_inside_tree() or not is_instance_valid(actor) or game.modal or actor.global_position.distance_to(game.player.global_position)>45:
 		return
 	var id := String(actor.get_meta("enemy",""))
-	var text := line_for("enemy_raider" if id.begins_with("raider") else "enemy_mutant" if id in ["heavy","gandy"] else "",kind)
+	var text := line_for("enemy_raider" if id.begins_with("raider") else "enemy_mutant" if id in Creatures.HORDE else "",kind)
 	if text:
 		pause = 6
-		game.news.say("Raider" if id.begins_with("raider") else "Slagger" if id=="gandy" else "Ironhide",text)
+		game.news.say("Raider" if id.begins_with("raider") else String(game.enemies[id].name),text)
 
 
 func _physics_process(delta: float) -> void:

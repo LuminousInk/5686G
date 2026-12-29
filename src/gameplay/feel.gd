@@ -75,6 +75,9 @@ static func surface(body: Object) -> String:
 		return ""
 	if body.has_meta("road"):
 		return "metal"
+	# Armour says which side of it was hit.
+	if body.has_meta("struck_as"):
+		return body.get_meta("struck_as")
 	if body.has_meta("enemy"):
 		var kind := String(body.get_meta("enemy"))
 		return "metal" if "bot" in kind or kind=="heavy" else "ichor" if "ghoul" in kind or "mutant" in kind or "claw" in kind or Creatures.FORMS.has(kind) and kind!="heavy" else "blood"

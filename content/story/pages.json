@@ -217,20 +217,27 @@
    "title": "The 9:15",
    "groups": [
     {
-     "enemy_id": "skitter",
-     "count": 5
+     "enemy_id": "sprue",
+     "count": 3,
+     "lane": 2
     },
     {
-     "enemy_id": "stalker",
-     "count": 2
+     "enemy_id": "hound",
+     "count": 3,
+     "lane": 0,
+     "delay": 7
     },
     {
-     "enemy_id": "marauder",
-     "count": 1
+     "enemy_id": "handler",
+     "count": 1,
+     "lane": 0,
+     "delay": 7
     },
     {
      "enemy_id": "gandy",
-     "count": 1
+     "count": 1,
+     "lane": 1,
+     "delay": 14
     }
    ],
    "lanes": [],
@@ -241,12 +248,13 @@
      ],
      "groups": [
       {
-       "enemy_id": "skitter",
-       "count": 4
+       "enemy_id": "sprue",
+       "count": 3
       },
       {
        "enemy_id": "gandy",
-       "count": 1
+       "count": 1,
+       "delay": 8
       }
      ],
      "lanes": [
@@ -259,28 +267,46 @@
    "title": "The 4:10",
    "groups": [
     {
-     "enemy_id": "skitter",
-     "count": 4
-    },
-    {
-     "enemy_id": "marauder",
-     "count": 2
+     "enemy_id": "sprue",
+     "count": 3,
+     "lane": 2
     },
     {
      "enemy_id": "heavy",
-     "count": 1
+     "count": 1,
+     "lane": 2,
+     "delay": 2
+    },
+    {
+     "enemy_id": "rammer",
+     "count": 1,
+     "lane": 2,
+     "job": "wall"
+    },
+    {
+     "enemy_id": "sprue",
+     "count": 2,
+     "lane": 1,
+     "delay": 12,
+     "job": "tanker"
     },
     {
      "enemy_id": "gandy",
-     "count": 2
+     "count": 1,
+     "lane": 0,
+     "delay": 16
     },
     {
-     "enemy_id": "dragoon",
-     "count": 1
+     "enemy_id": "doorman",
+     "count": 2,
+     "lane": 2,
+     "delay": 30
     },
     {
      "enemy_id": "conductor",
-     "count": 1
+     "count": 1,
+     "lane": 2,
+     "delay": 34
     }
    ],
    "lanes": [],
@@ -292,24 +318,28 @@
      ],
      "groups": [
       {
-       "enemy_id": "skitter",
-       "count": 5
+       "enemy_id": "sprue",
+       "count": 3
       },
       {
-       "enemy_id": "marauder",
-       "count": 2
+       "enemy_id": "handler",
+       "count": 1,
+       "delay": 6
       },
       {
-       "enemy_id": "stalker",
-       "count": 2
+       "enemy_id": "hound",
+       "count": 3,
+       "delay": 6
       },
       {
        "enemy_id": "gandy",
-       "count": 1
+       "count": 1,
+       "delay": 16
       },
       {
        "enemy_id": "tyrant",
-       "count": 1
+       "count": 1,
+       "delay": 24
       }
      ]
     },
@@ -319,20 +349,23 @@
      ],
      "groups": [
       {
-       "enemy_id": "skitter",
-       "count": 4
+       "enemy_id": "sprue",
+       "count": 3
       },
       {
-       "enemy_id": "marauder",
-       "count": 1
+       "enemy_id": "hound",
+       "count": 2,
+       "delay": 6
       },
       {
        "enemy_id": "gandy",
-       "count": 1
+       "count": 1,
+       "delay": 16
       },
       {
        "enemy_id": "tyrant",
-       "count": 1
+       "count": 1,
+       "delay": 24
       }
      ]
     },
@@ -340,20 +373,23 @@
      "if": [],
      "groups": [
       {
-       "enemy_id": "skitter",
-       "count": 5
+       "enemy_id": "sprue",
+       "count": 4
       },
       {
-       "enemy_id": "marauder",
-       "count": 2
+       "enemy_id": "doorman",
+       "count": 1,
+       "delay": 6
       },
       {
        "enemy_id": "gandy",
-       "count": 2
+       "count": 2,
+       "delay": 14
       },
       {
-       "enemy_id": "dragoon",
-       "count": 1
+       "enemy_id": "foreman",
+       "count": 1,
+       "delay": 24
       }
      ],
      "at": [

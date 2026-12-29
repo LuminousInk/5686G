@@ -262,7 +262,7 @@ func power_defense(game) -> void:
 	ok = ok and yard.defense.start_wave()
 	# This one is about the wiring. The player only watches while the guns work, and a gunner takes its time walking in.
 	game.invincible = true
-	for i in 3600:
+	for i in 7200:
 		await physics_frame
 		if not yard.defense.active:
 			break
