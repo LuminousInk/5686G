@@ -1,188 +1,179 @@
 class_name YardMesas
 extends RefCounted
 
-# The edge of the Hill Country: low limestone hills that wear down in steps, hard ledge over soft marl, under a flat
-# caprock. Cedar and oak hold the benches. The ledges lie at the same heights in every hill. Spoil heaps of
-# caliche sit behind the shed.
+# The edge of the Hill Country, worn into one piece of land: long rounded ridges that run into each other, draws washed
+# down between them, and here and there a broken shelf of limestone showing through the grass.
 # Raids come over the rise at 101 metres straight out of each gate, so those three lanes stay open.
 # X, Z, half length, half width, heading, height.
-const MESAS := [
-	[-44,-116,31,17,8,13],[6,-126,30,16,-6,10],[54,-112,27,18,12,15],
-	[-124,-54,29,26,20,14],[-150,4,22,30,-8,12],[-130,60,31,23,14,13],[-114,122,28,22,-30,10],
-	[118,-52,22,22,4,12],[278,-30,20,50,8,17],[84,122,27,16,-10,10],[132,-172,38,23,24,16]]
-# Low clay mounds: X, Z, radius, height.
-const MOUNDS := [[-34,-52,8,4.2],[-22,-56,6,2.8],[-12,-53,7.5,4.6],[9,-54,7.5,3.8],[20,-57,8,4.8],[33,-52,7,3.2],[-78,30,7,2.8],[78,-14,7,3.0],[82,58,8,3.2]]
-# Seen from anywhere on the walls, reached by nobody in a hurry.
-const FAR := [[-560,-430,230,100,24,34],[-250,-690,280,90,-8,40],[330,-640,210,110,14,32],[640,-250,160,130,-30,36],[-690,60,150,170,6,31],[-520,420,190,110,-20,30],[560,330,200,120,16,28]]
-const BED := 2.3
-const TALUS := [[-.10,1.62],[.0,1.50],[.05,1.40],[.10,1.31]]
-const CLAY := [[-.15,1.14],[.0,1.0],[.13,.93],[.29,.84],[.46,.73],[.62,.60],[.76,.46],[.87,.32],[.95,.18],[.99,.08],[1.0,.0]]
-static var kept := {}
+const HILLS := [
+	[-52,-128,52,30,10,17],[-18,-112,24,17,-22,8],[14,-138,46,28,-8,14],[58,-120,34,24,20,19],[88,-138,34,26,-30,15],
+	[-128,-66,42,34,28,18],[-112,-34,20,15,-10,8],[-158,-18,30,24,8,13],[-168,34,26,26,0,12],[-136,58,36,28,20,16],[-118,96,30,24,-36,11],[-104,134,42,30,-24,14],
+	[122,-62,28,30,6,15],[108,-34,14,13,30,6],[80,126,38,22,-12,12],[52,134,24,20,18,8],[136,-176,52,30,24,20],[282,-40,34,70,8,22],
+	[-30,-57,17,8,6,3.0],[-8,-60,14,9,-12,3.8],[20,-59,18,8,8,3.2],[44,-55,12,8,-20,2.4],[-80,31,12,9,30,2.6],[79,-15,12,8,-15,2.4],[83,60,15,10,20,3.0]]
+# Heights the hard beds come out at, and how thick each shelf is.
+const SHELVES := [[4.6,1.0],[9.4,1.5],[13.6,2.1]]
+const STEP := 2.5
+const LOW := Vector2(-222,-232)
+const COLS := 226
+const ROWS := 166
+static var field := PackedFloat32Array()
+static var meshes: Array[ArrayMesh] = []
 
 
 static func ready() -> bool:
 	return ResourceLoader.exists("res://archive/canyon/cliff_color.webp","Texture2D")
 
 
-# Spots on the benches and tops where something could take root: [place, how level].
-static func perches(id: int, count: int, dice: RandomNumberGenerator) -> Array:
-	var found := []
-	var faces: PackedVector3Array = kept[id].get_faces()
-	for i in count:
-		var n := dice.randi()%(faces.size()/3)*3
-		var u := sqrt(dice.randf())
-		var v := dice.randf()
-		var at := faces[n]*(1-u)+faces[n+1]*u*(1-v)+faces[n+2]*u*v
-		var level := absf((faces[n+1]-faces[n]).cross(faces[n+2]-faces[n]).normalized().y)
-		if level>.66:
-			found.append(at)
-	return found
+static func noise(seed: int, frequency: float, octaves := 1) -> FastNoiseLite:
+	var made := FastNoiseLite.new()
+	made.seed = seed
+	made.frequency = frequency
+	made.fractal_type = FastNoiseLite.FRACTAL_FBM if octaves>1 else FastNoiseLite.FRACTAL_NONE
+	made.fractal_octaves = octaves
+	return made
 
 
-# Whether a spot is under rock, or within `spare` metres of its foot.
-static func covers(at: Vector2, spare := 0.0) -> bool:
-	for row in MESAS:
-		var here := (at-Vector2(row[0],row[1])).rotated(deg_to_rad(row[4]))
-		if Vector2(here.x/(row[2]*1.5+spare),here.y/(row[3]*1.5+spare)).length()<1:
-			return true
-	return MOUNDS.any(func(row): return at.distance_to(Vector2(row[0],row[1]))<row[2]+spare)
+static func survey() -> void:
+	if not field.is_empty():
+		return
+	field.resize(COLS*ROWS)
+	var bend := noise(3,.017,2)
+	var wash := noise(11,.030,2)
+	var rough := noise(19,.085,3)
+	var shows := noise(27,.022,2)
+	for row in ROWS:
+		for col in COLS:
+			var at := LOW+Vector2(col,row)*STEP
+			var warped := at+Vector2(bend.get_noise_2dv(at),bend.get_noise_2dv(at+Vector2(311,97)))*17.0
+			var left := 1.0
+			var high := 0.0
+			for hill in HILLS:
+				var small: bool = hill[5]<5
+				var here := ((at if small else warped)-Vector2(hill[0],hill[1])).rotated(deg_to_rad(hill[4]))
+				var u := Vector2(here.x/hill[2],here.y/hill[3]).length()/1.42
+				if u<1:
+					# Round on top, longest in the lower slope.
+					var part: float = hill[5]*pow(1-u*u,1.7)
+					high = maxf(high,part)+minf(high,part)*.45
+					left *= u
+			if high<=0:
+				continue
+			# Draws: deepest halfway down, gone at the crest and the foot.
+			var share := clampf(high/16.0,0,1)
+			var cut := 1-smoothstep(.0,.36,absf(wash.get_noise_2dv(at)))
+			high *= 1-.30*cut*smoothstep(.04,.3,share)*(1-.6*smoothstep(.7,1.0,share))
+			high += rough.get_noise_2dv(at)*minf(high*.16,1.3)
+			# The beds dip a little, and only show where the soil has gone.
+			for shelf in SHELVES:
+				var level: float = shelf[0]+at.x*.012-at.y*.008+bend.get_noise_2dv(at*1.7)*1.6
+				var t: float = (high-level)/shelf[1]
+				if absf(t)<1:
+					var bare := smoothstep(.02,.30,shows.get_noise_2dv(at+Vector2(shelf[0]*37,0)))
+					high = level+shelf[1]*lerpf(t,smoothstep(-.34,.34,t)*2-1,bare*.92)
+			# Nothing rises in the lanes the raids use.
+			var lane := smoothstep(5,15,absf(at.y)) if at.x>-116 and at.x<116 else 1.0
+			if at.y>0 and at.y<112:
+				lane = minf(lane,smoothstep(6,16,absf(at.x)))
+			field[row*COLS+col] = maxf(high*lane,0)
 
 
-static func skin() -> ShaderMaterial:
+# How far the hills stand above the surveyed ground at one spot.
+static func rise(at: Vector2) -> float:
+	survey()
+	var u := (at-LOW)/STEP
+	var x := floori(u.x)
+	var y := floori(u.y)
+	if x<0 or y<0 or x>=COLS-1 or y>=ROWS-1:
+		return 0.0
+	var i := y*COLS+x
+	return lerpf(lerpf(field[i],field[i+1],u.x-x),lerpf(field[i+COLS],field[i+COLS+1],u.x-x),u.y-y)
+
+
+static func slope(at: Vector2) -> Vector2:
+	return Vector2(rise(at+Vector2(1.5,0))-rise(at-Vector2(1.5,0)),rise(at+Vector2(0,1.5))-rise(at-Vector2(0,1.5)))/3.0
+
+
+static func covers(at: Vector2) -> bool:
+	return rise(at)>.5
+
+
+static func build(root: Node3D, ground: Callable, hybrid) -> void:
+	survey()
 	var stone := ShaderMaterial.new()
 	stone.shader = preload("res://world/yard_mesa.gdshader")
+	hybrid.earth(stone)
+	stone.set_shader_parameter("marks",hybrid.soil().get_shader_parameter("marks"))
 	stone.set_shader_parameter("cliff",load("res://archive/canyon/cliff_color.webp"))
 	stone.set_shader_parameter("cliff_normal",load("res://archive/canyon/cliff_normal.webp"))
-	stone.set_shader_parameter("soil",load("res://world/materials/ground037_alb_ht.webp"))
-	return stone
-
-
-static func build(root: Node3D, ground: Callable) -> void:
-	var stone := skin()
-	var chalk: ShaderMaterial = stone.duplicate()
-	chalk.set_shader_parameter("chalk",1.0)
+	if meshes.is_empty():
+		for side in 6:
+			meshes.append(cut(side%3*COLS/3,side/3*ROWS/2,(side%3+1)*COLS/3,(side/3+1)*ROWS/2,ground))
 	var body := StaticBody3D.new()
-	body.name = "Mesas"
+	body.name = "Hills"
 	root.add_child(body)
-	for i in MESAS.size():
-		raise(body,MESAS[i],i,stone,ground,132,true)
-	for i in MOUNDS.size():
-		var row: Array = MOUNDS[i]
-		raise(body,[row[0],row[1],row[2],row[2]*.86,i*37,row[3]],40+i,chalk,ground,48,true)
-	for i in FAR.size():
-		raise(body,FAR[i],80+i,stone,ground,110,false)
-
-
-static func raise(body: StaticBody3D, row: Array, id: int, stone: Material, ground: Callable, sectors: int, solid: bool) -> void:
-	if not kept.has(id):
-		kept[id] = shape(row,id,ground,sectors)
-	var mesh: ArrayMesh = kept[id]
-	var view := MeshInstance3D.new()
-	view.name = "Mesa%d" % id
-	view.mesh = mesh
-	view.material_override = stone
-	view.layers |= Visuals.BOUNCED
-	view.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	if not solid:
-		view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	body.add_child(view)
-	if solid:
+	for mesh in meshes:
+		var view := MeshInstance3D.new()
+		view.mesh = mesh
+		view.material_override = stone
+		view.layers |= Visuals.BOUNCED
+		view.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		body.add_child(view)
 		var hit := CollisionShape3D.new()
-		var walls := ConcavePolygonShape3D.new()
-		walls.set_faces(mesh.get_faces())
-		hit.shape = walls
+		hit.shape = mesh.create_trimesh_shape()
 		body.add_child(hit)
 
 
-# Rows of [height share, radius share, metres in or out] from the foot of the talus to the top.
-static func profile(high: float, clay: bool) -> Array:
-	if clay:
-		return CLAY.map(func(step): return [step[0],step[1],0.0,0.0])
-	var rows := TALUS.map(func(step): return [step[0],step[1],0.0,0.0])
-	# Riser, then a bench of grass sloping back to the next one.
-	var steps := maxi(roundi(high*.72/BED),2)
-	for n in steps:
-		var low := lerpf(.13,.86,float(n)/steps)
-		var up := .73/steps
-		var out := lerpf(1.27,.84,float(n)/steps)
-		var back := .43/steps
-		var tall := .34+.18*float(n%2)
-		rows.append([low,out,.0,.5])
-		rows.append([low+up*tall*.5,out-.004,.12,.8])
-		rows.append([low+up*tall,out-.006,.22,.8])
-		rows.append([low+up*(tall+.08),out-.03,.0,.5])
-		rows.append([low+up*.78,out-back*.6,.0,.2])
-	for step in [[.86,.835,-.1,.6],[.92,.83,.30,.9],[.985,.822,.34,.9],[1.0,.79,.0,.5],[1.02,.62,.0,.2],[1.035,.32,.0,.1],[1.04,.0,.0,.0]]:
-		rows.append(step)
-	return rows
-
-
-static func shape(row: Array, id: int, ground: Callable, sectors: int) -> ArrayMesh:
-	var clay := id>=40 and id<80
-	var high: float = row[5]
-	var centre := Vector2(row[0],row[1])
-	var turn := -deg_to_rad(row[4])
-	var base: float = ground.call(centre.x,centre.y)
-	# Far mesas are ten times the size, so their joints are too.
-	var grain := 1.0 if id<80 else .22
-	var rough := FastNoiseLite.new()
-	rough.seed = 5686
-	rough.frequency = 1.0
-	rough.fractal_type = FastNoiseLite.FRACTAL_NONE
-	var rows := profile(high,clay) if id<80 else profile(high,false)
-	var foot := []
-	for s in sectors:
-		var a := TAU*s/sectors
-		var way := Vector2(cos(a),sin(a))
-		var round := pow(pow(absf(way.x),2.7)+pow(absf(way.y),2.7),-1/2.7)
-		var local := Vector2(way.x*row[2],way.y*row[3])*round
-		var rim := centre+local.rotated(turn)
-		var p := rim*grain
-		# Broad bays and buttresses, then the joints the wall breaks along.
-		var bays := rough.get_noise_2d(p.x*.031,p.y*.031+id)*.30+rough.get_noise_2d(p.x*.083+40,p.y*.083)*.13
-		var joint := 1-smoothstep(.0,.20,absf(rough.get_noise_2d(p.x*.105+9,p.y*.105+id*3)))
-		var flute := 1-smoothstep(.0,.30,absf(rough.get_noise_2d(p.x*.31,p.y*.31+70)))
-		foot.append([rim-centre,bays,joint,flute,rim.distance_to(centre)])
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for r in rows.size():
-		var step: Array = rows[r]
-		for s in sectors:
-			var edge: Array = foot[s]
-			var share: float = step[1]*(1+edge[1]*minf(1.0,step[1]*1.4))
-			var metres: float = step[2]-step[3]*(edge[2]*1.9+edge[3]*.55)
-			if step[3]==0 and step[1]>0:
-				# Rills down the loose slopes.
-				metres -= (edge[3]*.9+edge[2]*1.5)*(1.0-absf(step[0]-.35))*(.62 if clay else 1.0)
-			var at: Vector2 = centre+edge[0]*maxf(share+metres/grain/edge[4],0.0)
-			var y: float = high*step[0]
-			var wear := rough.get_noise_3d(at.x*grain*.34,y*grain*.7,at.y*grain*.34)
-			if step[1]>0:
-				at += edge[0].normalized()*wear*(.55 if step[3]>0 else .8)/grain
-			y += rough.get_noise_2d(at.x*grain*.09,at.y*grain*.09+id)*(.045*high if step[0]>.9 or clay else .012*high)
-			if step[0]<=.12:
-				y += lerpf(ground.call(at.x,at.y),base,smoothstep(0,.12,step[0]))-(.8 if step[0]<0 else 0.0)
+static func cut(x0: int, y0: int, x1: int, y1: int, ground: Callable) -> ArrayMesh:
+	var spots := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var order := PackedInt32Array()
+	# How far up off the flat, so the grass can come in gradually.
+	var tint := PackedColorArray()
+	var numbers := {}
+	for y in range(y0,mini(y1,ROWS-1)):
+		for x in range(x0,mini(x1,COLS-1)):
+			var i := y*COLS+x
+			if maxf(maxf(field[i],field[i+1]),maxf(field[i+COLS],field[i+COLS+1]))<=.02:
+				continue
+			for k in [i,i+1,i+COLS,i+COLS+1]:
+				if numbers.has(k):
+					continue
+				numbers[k] = spots.size()
+				var at := LOW+Vector2(k%COLS,k/COLS)*STEP
+				# The hem goes under the soil it stands on.
+				spots.append(Vector3(at.x,ground.call(at.x,at.y)+field[k]-.35*(1-smoothstep(0,.6,field[k])),at.y))
+				tint.append(Color(clampf(field[k]/3.5,0,1),0,0))
+				var lean := slope(at)
+				normals.append(Vector3(-lean.x,1,-lean.y).normalized())
+			var a: int = numbers[i]
+			var b: int = numbers[i+1]
+			var c: int = numbers[i+COLS]
+			var d: int = numbers[i+COLS+1]
+			# Fold each square along its flatter diagonal, so shelves keep an even edge.
+			if absf(spots[a].y-spots[d].y)<absf(spots[b].y-spots[c].y):
+				order.append_array([a,b,d,a,d,c])
 			else:
-				y += base
-			tool.add_vertex(Vector3(at.x,y,at.y))
-	for r in rows.size()-1:
-		for s in sectors:
-			var a := r*sectors+s
-			var b := r*sectors+(s+1)%sectors
-			for i in [a,b,a+sectors,b,b+sectors,a+sectors]:
-				tool.add_index(i)
-	tool.generate_normals()
-	return tool.commit()
+				order.append_array([a,b,c,b,d,c])
+	var data := []
+	data.resize(Mesh.ARRAY_MAX)
+	data[Mesh.ARRAY_VERTEX] = spots
+	data[Mesh.ARRAY_NORMAL] = normals
+	data[Mesh.ARRAY_COLOR] = tint
+	data[Mesh.ARRAY_INDEX] = order
+	var made := ArrayMesh.new()
+	made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
+	return made
 
 
 # The land from the graded yard out to the horizon, for as long as nobody has driven out and woken the real county.
 static func floor(ground: Callable, soil: Material) -> MeshInstance3D:
-	const SPOKES := 144
+	const SPOKES := 180
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rings := [70.0,88.0,104.0,117.0,124.0,128.0]
-	while rings[-1]<1900:
-		rings.append(rings[-1]*1.075+2)
+	while rings[-1]<2400:
+		rings.append(rings[-1]*1.06+2)
+	var swell := noise(41,.0021,4)
 	for r in rings.size():
 		for s in SPOKES:
 			var a := TAU*s/SPOKES
@@ -190,7 +181,10 @@ static func floor(ground: Callable, soil: Material) -> MeshInstance3D:
 			var way := Vector2(cos(a),sin(a))
 			way *= lerpf(1/maxf(absf(way.x),absf(way.y)),1.0,smoothstep(130,420,float(rings[r])))
 			var at: Vector2 = way*float(rings[r])
-			var y: float = ground.call(at.x,at.y)*(1-smoothstep(500,1300,rings[r]))-(1.6 if r==0 else .45 if r<4 else .0)
+			# Blue hills one behind another, where the brush has run out.
+			var far := smoothstep(640,1300,float(rings[r]))
+			var y: float = ground.call(at.x,at.y)*(1-far)-(1.6 if r==0 else .45 if r<4 else .0)
+			y += far*maxf(swell.get_noise_2dv(at)+.12,-.05)*lerpf(60,150,smoothstep(900,2200,float(rings[r])))
 			tool.add_vertex(Vector3(at.x,y,at.y))
 	for r in rings.size()-1:
 		for s in SPOKES:

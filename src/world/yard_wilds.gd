@@ -15,6 +15,7 @@ var solids: StaticBody3D
 var levels := {}
 var dice := RandomNumberGenerator.new()
 var blocked: Callable
+var land: Callable
 
 
 static func ready() -> bool:
@@ -29,6 +30,8 @@ func build(parent: Node3D, game, taken: Callable) -> void:
 	# Raiders run in from a hundred metres out along the line of each gate.
 	blocked = func(at: Vector2) -> bool: return absf(at.y)<4.5 or at.y>0 and absf(at.x)<5.5 or taken.call(at)
 	dice.seed = 1836
+	var relief = game.corridor.relief
+	land = func(x: float, z: float) -> float: return relief.ground(x+relief.depot.x,z+relief.depot.z)
 	solids = StaticBody3D.new()
 	solids.name = "Wilds"
 	root.add_child(solids)
@@ -45,7 +48,8 @@ func height(at: Vector2) -> float:
 	var low := Vector2i(u.floor())
 	var f := u-Vector2(low)
 	var get := func(x: int, y: int) -> float: return levels.get(low+Vector2i(x,y),0.0 if maxf(absf(at.x),absf(at.y))<86 else -.12)
-	return lerpf(lerpf(get.call(0,0),get.call(1,0),f.x),lerpf(get.call(0,1),get.call(1,1),f.x),f.y)
+	var graded := lerpf(lerpf(get.call(0,0),get.call(1,0),f.x),lerpf(get.call(0,1),get.call(1,1),f.x),f.y)
+	return maxf(graded,land.call(at.x,at.y)+YardMesas.rise(at)) if maxf(absf(at.x),absf(at.y))>40 else graded
 
 
 # Every mesh in a model with where it sits, so many copies can share one draw.
@@ -119,25 +123,25 @@ func round_block(at: Vector3, size: float) -> void:
 func rocks() -> void:
 	var big := []
 	var slabs := []
-	for row in YardMesas.MESAS:
-		for i in 46:
-			var a := dice.randf()*TAU
-			var size := .35+2.3*pow(dice.randf(),3.0)
-			var out := 1.42+.40*pow(dice.randf(),.7)
-			var at := Vector2(row[0],row[1])+(Vector2(cos(a)*row[2],sin(a)*row[3])*out).rotated(-deg_to_rad(row[4]))
-			if at.length()<60 or blocked.call(at):
-				continue
-			var turn := Basis.from_euler(Vector3(dice.randf_range(-.5,.5),dice.randf()*TAU,dice.randf_range(-.5,.5))).scaled(Vector3.ONE*size*.5)
-			# The talus is higher than the flat it stands on.
-			var y: float = height(at)+maxf(0,1.50-out)*row[5]*.6-size*.12
-			(big if dice.randf()<.6 else slabs).append(Transform3D(turn,Vector3(at.x,y,at.y)))
-			if size>1.1:
-				round_block(Vector3(at.x,y+size*.25,at.y),size*.62)
+	# Off the shelves, and lying a little way down the hill from them.
+	for i in 5200:
+		var at := YardMesas.LOW+Vector2(dice.randf()*YardMesas.COLS,dice.randf()*YardMesas.ROWS)*YardMesas.STEP
+		var fall := YardMesas.slope(at)
+		if fall.length()<.62:
+			continue
+		at -= fall.normalized()*dice.randf_range(1.5,11.0)
+		if blocked.call(at):
+			continue
+		var size := .35+1.9*pow(dice.randf(),3.0)
+		var turn := Basis.from_euler(Vector3(dice.randf_range(-.4,.4),dice.randf()*TAU,dice.randf_range(-.4,.4))).scaled(Vector3.ONE*size*.5)
+		(big if dice.randf()<.5 else slabs).append(Transform3D(turn,Vector3(at.x,height(at)-size*.12,at.y)))
+		if size>1.1:
+			round_block(Vector3(at.x,height(at)+size*.25,at.y),size*.62)
 	for i in 760:
 		var a := dice.randf()*TAU
 		var at := Vector2(cos(a),sin(a))*dice.randf_range(38,104)
 		var size := .16+.62*pow(dice.randf(),4.0)
-		if blocked.call(at) or YardMesas.covers(at):
+		if blocked.call(at):
 			continue
 		var turn := Basis.from_euler(Vector3(dice.randf()*TAU,dice.randf()*TAU,0)).scaled(Vector3.ONE*size*.5)
 		(big if dice.randf()<.5 else slabs).append(Transform3D(turn,Vector3(at.x,height(at)-size*.08,at.y)))
@@ -156,7 +160,7 @@ func growth(game) -> void:
 	for i in 9500:
 		var at := Vector2(dice.randf_range(-118,118),dice.randf_range(-108,112))
 		var away := at.length()
-		if away<20 or clump.get_noise_2dv(at)<dice.randf_range(-.22,.42) or blocked.call(at) or YardMesas.covers(at,-1.0):
+		if away<20 or clump.get_noise_2dv(at)<dice.randf_range(-.22,.42) or blocked.call(at):
 			continue
 		if YardMoves.on_plot(game.plots.plan,at,1.8) or (away<46 and dice.randf()<.45):
 			continue
@@ -174,19 +178,20 @@ func growth(game) -> void:
 	distance(cards)
 	# Cedar and live oak on the hills, mesquite down on the flats wherever nobody has needed firewood yet.
 	var wood_lots := {}
-	for id in YardMesas.MESAS.size():
-		for at: Vector3 in YardMesas.perches(id,520,dice):
-			if clump.get_noise_2d(at.x*1.6,at.z*1.6)<dice.randf_range(-.5,.22):
-				continue
-			var oak := dice.randf()<.3
-			wood_lots.get_or_add(id,[]).append([at-Vector3.UP*.15,dice.randf_range(5.0,7.6) if oak else dice.randf_range(2.6,5.2),dice.randi()%6,dice.randf()])
+	for i in 6400:
+		var at := YardMesas.LOW+Vector2(dice.randf()*YardMesas.COLS,dice.randf()*YardMesas.ROWS)*YardMesas.STEP
+		var up := YardMesas.rise(at)
+		if up<1.2 or YardMesas.slope(at).length()>.7 or clump.get_noise_2dv(at*1.2)<dice.randf_range(-.45,.35)-up*.012 or blocked.call(at):
+			continue
+		var oak := dice.randf()<.3
+		wood_lots.get_or_add(Vector2i((at/110).floor()),[]).append([Vector3(at.x,height(at)-.2,at.y),dice.randf_range(4.6,7.6) if oak else dice.randf_range(2.4,5.0),dice.randi()%6,dice.randf()])
 	for i in 1500:
 		var a := dice.randf()*TAU
-		var at := Vector2(cos(a),sin(a))*dice.randf_range(70,175)
-		if clump.get_noise_2dv(at*1.3+Vector2(200,0))<dice.randf_range(-.1,.45) or blocked.call(at) or YardMesas.covers(at,1.0):
+		var at := Vector2(cos(a),sin(a))*dice.randf_range(90,185)
+		if clump.get_noise_2dv(at*1.3+Vector2(200,0))<dice.randf_range(-.1,.45) or blocked.call(at) or YardMesas.rise(at)>1.2:
 			continue
 		var kind := 6+dice.randi()%2 if at.length()<100 or dice.randf()<.5 else dice.randi()%6
-		wood_lots.get_or_add("flat",[]).append([Vector3(at.x,height(at)-.1,at.y),dice.randf_range(3.6,6.6),kind,dice.randf()])
+		wood_lots.get_or_add(Vector2i((at/110).floor()),[]).append([Vector3(at.x,height(at)-.1,at.y),dice.randf_range(3.6,6.6),kind,dice.randf()])
 	for id in wood_lots:
 		var view := YardFar.stand(wood_lots[id],dice)
 		view.name = "Timber"
@@ -194,7 +199,7 @@ func growth(game) -> void:
 	var pears := []
 	for i in 2600:
 		var at := Vector2(dice.randf_range(-104,104),dice.randf_range(-92,104))
-		if at.length()<30 or clump.get_noise_2dv(at*1.7-Vector2(90,0))<dice.randf_range(.02,.62) or blocked.call(at) or YardMesas.covers(at,-1.0) or YardMoves.on_plot(game.plots.plan,at,2.0):
+		if at.length()<30 or clump.get_noise_2dv(at*1.7-Vector2(90,0))<dice.randf_range(.02,.62) or blocked.call(at) or YardMoves.on_plot(game.plots.plan,at,2.0):
 			continue
 		pears.append(Transform3D(Basis(Vector3.UP,dice.randf()*TAU).scaled(Vector3.ONE*dice.randf_range(.7,1.5)),Vector3(at.x,height(at)-.03,at.y)))
 	strew("PricklyPear",YardPear.clump(dice),pears,85)

@@ -45,7 +45,7 @@ func setup(session) -> void:
 	if dome and clear_of.is_valid() and YardMesas.ready():
 		var relief = game.corridor.relief
 		var land := func(x: float, z: float) -> float: return relief.ground(x+relief.depot.x,z+relief.depot.z)
-		YardMesas.build(self,land)
+		YardMesas.build(self,land,zone.lighting.hybrid)
 		valley = YardMesas.floor(land,zone.lighting.hybrid.soil())
 		add_child(valley)
 		if YardWilds.ready():
