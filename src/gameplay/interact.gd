@@ -22,6 +22,8 @@ func focus() -> String:
 		return "Salvage "+body.get_meta("resource_id")
 	if RandyInteraction.is_randy(body):
 		return RandyInteraction.hint(game)
+	if is_scarlet(body):
+		return "Talk to Scarlet"
 	if body and body.has_meta("asset_tag") and body.has_meta("label"):
 		if body.get_meta("asset_tag")=="prop.reactor_core":
 			return "Check "+body.get_meta("label")
@@ -111,8 +113,15 @@ func use() -> bool:
 
 # Some people share a book with others and have a page of their own in it.
 func talk(body: Node3D) -> bool:
+	if is_scarlet(body):
+		return game.conversation.start("scarlet",body)
 	var page: Array = body.spec.get("talk",[body.spec.id,"start"]) if body is Person else [body.get_meta("person"),"start"]
 	return game.conversation.start(page[0],body,page[1])
+
+
+# Scarlet is the fixed Eden resident, not Wren or a Roundhouse actor.
+static func is_scarlet(body: Node) -> bool:
+	return body != null and body.get_meta("asset_tag","")=="npc.scarlet" and body.get_meta("instance_id","")=="eden_scarlet_16"
 
 
 # "Talk to a woman with a cart", but "Talk to Jo Baca".

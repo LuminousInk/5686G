@@ -1,0 +1,18 @@
+~ start
+Scarlet: I'm Scarlet. Welcome to Eden, here at Canyon Dam. The people of this valley depend on what grows here.
+=> hub
+
+~ hub
+- What happened to this valley? => valley
+- What matters most to Eden? => sanctuary
+- I'll leave you to it. => END
+
+~ valley
+Scarlet: Vault 25's G.E.C.K. changed the gorge. The red forest and the springs are how we survive now.
+Scarlet: Don't mistake the strange color for a dead valley. It's very much alive.
+=> hub
+
+~ sanctuary
+Scarlet: Clean water, the fields, and the people who tend them. Those come first.
+Scarlet: Visitors are welcome. The vault and the valley are under our protection.
+=> hub

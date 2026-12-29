@@ -1114,6 +1114,13 @@
     }
   },
   "references": {
+    "LS-C7D93B1BA2": {
+      "tier": "A-HOLD",
+      "provider_id": "owner_private:NPC-07",
+      "source_url": "owner-private:NPC-07",
+      "kind": "reference_or_pack",
+      "size": []
+    },
     "LS-45C8B581F8": {
       "tier": "A-HOLD",
       "provider_id": "roblox:15020713488",

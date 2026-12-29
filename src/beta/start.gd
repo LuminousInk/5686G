@@ -15,6 +15,8 @@ var check
 var closing := false
 var auto_quit := true
 var transit := preload("res://beta/transit.gd").new()
+var class_picker := preload("res://beta/class_picker.gd").new()
+var pending_class := ""
 
 
 func _ready():
@@ -25,11 +27,14 @@ func _ready():
 	layer.add_child(guide)
 	guide.hide()
 	layer.add_child(menu)
+	layer.add_child(class_picker)
+	class_picker.setup()
+	class_picker.chosen.connect(choose_class)
 	add_child(mail)
 	mail.add_child(mail.chime)
 	layer.add_child(mail.ledger)
 	mail.ledger.mail=mail
-	menu.picked.connect(launch)
+	menu.picked.connect(request_destination)
 	menu.back.connect(resume)
 	menu.quit_requested.connect(shutdown)
 	auto_quit = get_tree().auto_accept_quit
@@ -92,6 +97,9 @@ func _exit_tree() -> void:
 
 
 func _input(event):
+	if class_picker.handle(event):
+		get_viewport().set_input_as_handled()
+		return
 	var key = event.keycode if event is InputEventKey and event.pressed and not event.echo else 0
 	if key==KEY_F11 or key==KEY_F4:
 		get_viewport().set_input_as_handled()
@@ -168,6 +176,21 @@ func resume():
 	game.player.set_paused(false)
 
 
+func request_destination(index: int) -> void:
+	if index==0 and not menu.running and not menu.loading and check==null and (OS.has_feature("owner_story_start") or OS.get_environment("LONESTAR_OWNER_STORY_START")=="1"):
+		pending_class = ""
+		class_picker.open()
+		return
+	launch(index)
+
+
+func choose_class(id: String) -> void:
+	if id not in class_picker.IDS:
+		return
+	pending_class = id
+	launch(0)
+
+
 func launch(index):
 	# Preserve the existing free-travel demo and all subsequent travel. Start the authored campaign only once, upon a fresh Boneyard arrival.
 	var opening: bool = index==0 and not menu.running and check==null and (not is_instance_valid(game) or game.story.order.is_empty())
@@ -237,14 +260,19 @@ func launch(index):
 		game.dummy.collision_layer=0
 		game.dummy.queue_free()
 		game.dummy=null
+	if opening and pending_class in class_picker.IDS and not preload("res://beta/class_starter.gd").commit(game,pending_class):
+		halt("Class supplies unavailable")
+		return
 	resume()
 	if opening:
+		pending_class = ""
 		game.director.begin()
 	else:
 		game.notify("E   Interact     •     B   Build     •     V   Start raid" if not index else menu.STOPS[index][1]+"    /    F1   Travel")
 
 
 func halt(reason: String):
+	pending_class = ""
 	menu.loading=false
 	menu.returning=false
 	if menu.running:
