@@ -9,6 +9,9 @@ const Bridge = preload("res://world/south/antone/freeways.gd")
 const START := Vector3(-921.,-5.,7385.)
 const ORIGINAL := {"mission":Vector2(-824,7559),"river_walk":Vector2(-921,7365)}
 const SCENES := {"crossroads":"10408941057","blackout":"12198355361","theatre":"7730892469",
+	"school_bunker":"13211718275","shelter":"8ae9b3b7e8324033a061ebc8a9e33753",
+	"burned":"12015661880","tenement":"8812190537","printworks":"8639689582","boarding":"8638891696",
+	"veranda":"9483167217","turquoise":"9483167217","swing":"7940550031",
 	"filling_station":"13991147764","pier":"8587855708","cracked":"9535840182","switcher":"11574854937"}
 var game
 var world
@@ -44,6 +47,9 @@ func run() -> void:
 		check(owner and Neighbours.ready(),"expected private geometry and residents")
 	if "--fallback" in args:
 		check(not owner,"expected unaided game")
+	# Exercise the actual rendering server buffer even on a slow software GPU.
+	# The separate capture pass draws the views with the gameplay settings.
+	RenderingServer.render_loop_enabled = false
 	var zone = load("res://main.tscn").instantiate()
 	root.add_child(zone)
 	game = zone.get_node("Game")
@@ -66,6 +72,13 @@ func run() -> void:
 		var count := placements
 		await visit(false)
 		check(count==placements,"different scene after reload")
+	zone.queue_free()
+	await process_frame
+	preload("res://world/south/stock.gd").stock.clear()
+	preload("res://world/south/temple.gd").shapes.clear()
+	City.shapes.clear()
+	City.meshes.clear()
+	await process_frame
 	print("PASS" if issues==0 else "FAIL"," San Antonio | owner=",owner," instances=",placements,
 			" fittings=",fittings," notes=",notes," residents=",people," trades=",tested," supported vehicles=",traffic," Jolt rays=",shots," issues=",issues)
 	await process_frame
@@ -105,6 +118,7 @@ func visit(first: bool) -> void:
 			for child in body.get_children():
 				if child.has_meta("placements"):
 					fittings += child.get_meta("placements").size()
+					check(preload("res://tests/antone_collision.gd").fitting(child),"fixture mismatch "+str(child.get_path()))
 				if child.has_meta("san_antonio_note"):
 					notes += 1
 					if first:
@@ -113,6 +127,8 @@ func visit(first: bool) -> void:
 			people += 1
 			if first:
 				await talk(body)
+		if body.has_meta("placements") or body.has_meta("part_of"):
+			check(preload("res://tests/antone_collision.gd").matches(body),"face mismatch "+str(body.name))
 		if body.has_meta("part_of"):
 			check(district.has_node(body.get_meta("part_of")),"orphan render page")
 		if not body.has_meta("placements"):
@@ -139,7 +155,7 @@ func visit(first: bool) -> void:
 	for key: String in SCENES:
 		check(keys.has(key),"missing "+key)
 	if preload("res://world/south/stock.gd").mount():
-		check(notes==3 and fittings>=45,"counter fittings")
+		check(notes==8 and fittings>=106,"counter fittings")
 	var expected := 0
 	for block: String in Neighbours.POSTS:
 		expected += Neighbours.POSTS[block].size()
@@ -200,7 +216,7 @@ func talk(actor) -> void:
 	check(actor.animation and actor.animation.has_animation("Watch") and actor.animation.has_animation("March"),
 			actor.who+" existing clips")
 	var offset: Vector3 = Vector3.BACK.rotated(Vector3.UP,actor.rotation.y)
-	game.player.position = actor.position+offset*(2.29 if actor.who=="Sister Mina" else 1.7)
+	game.player.position = actor.position+offset*(2.29 if actor.who in ["Sister Mina","Sol Rocha","Beto Cantú","Inés Ortiz"] else 1.7)
 	game.player.camera.look_at(actor.position+Vector3.UP*1.2)
 	await physics_frame
 	game.player.camera.look_at(actor.position+Vector3.UP*1.2)
@@ -233,13 +249,18 @@ func talk(actor) -> void:
 func read_note(body: StaticBody3D) -> void:
 	var p: Vector3 = body.get_child(0).global_position
 	var offsets := {
+		"NightClass_radio":Vector3(-.1,0.,1.22),
+		"PorchWatch_radio":Vector3(.29,0.,-1.24),
+		"BoxOffice_radio":Vector3(-.27,0.,1.24),
+		"Baggage_terminal":Vector3(-.1,0.,1.17),
+		"FirstResponse_radio":Vector3(.16,0.,-1.24),
 		"RailOffice_radio":Vector3(.8,0.,.83),
 		"Receiver_terminal":Vector3(0.,0.,1.12),
 		"Clinic_radio":Vector3(-.33,0.,1.14)
 	}
 	game.player.position = p+offsets[String(body.name)]-Vector3.UP*.85
 	await physics_frame
-	var towards := Vector3.UP*(.28 if body.name=="Receiver_terminal" else .078)
+	var towards := Vector3.UP*(.28 if String(body.name).ends_with("_terminal") else .078)
 	game.player.camera.look_at(p+towards)
 	var text: Array = body.get_meta("san_antonio_note")
 	check(game.focus()==text[0] and game.interact() and game.modal==text[1],

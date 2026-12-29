@@ -89,8 +89,8 @@ func update(at: Vector3, dt: float) -> void:
 	if impact>0.:
 		near_antone = true
 		Front.front(world.daylight,impact,at)
-		haze = haze.lerp(Color("afa994"),impact)
-		density = lerpf(density,.00115,impact)
+		haze = haze.lerp(Color("abae9d"),impact)
+		density = lerpf(density,.00068,impact)
 	var weight := 1.-exp(-dt*1.6)
 	# Cut exposure as the bright scattering layer builds over the Metroplex.
 	env.tonemap_exposure = lerpf(env.tonemap_exposure,.36 if current=="metro" else .74,weight)
@@ -99,8 +99,8 @@ func update(at: Vector3, dt: float) -> void:
 	env.volumetric_fog_density = lerpf(env.volumetric_fog_density,density*(.085 if current=="metro" else .18),weight)
 	env.fog_density = lerpf(env.fog_density,density,weight)
 	# Scatter the same green haze across the skydome below the horizon.
-	env.fog_sky_affect = lerpf(env.fog_sky_affect,.72 if current=="metro" else .08+.52*impact,weight)
-	env.fog_aerial_perspective = .30 if current=="metro" else .67-.24*impact
+	env.fog_sky_affect = lerpf(env.fog_sky_affect,.72 if current=="metro" else .08+.31*impact,weight)
+	env.fog_aerial_perspective = .30 if current=="metro" else .67-.29*impact
 	world.daylight.sky.ground_color = world.daylight.sky.ground_color.lerp(haze,weight)
 	world.daylight.sky.atm_horizon_light_tint = world.daylight.sky.atm_horizon_light_tint.lerp(haze,weight)
 	motes.global_position = at+Vector3.UP*3

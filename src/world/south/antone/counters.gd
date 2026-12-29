@@ -5,6 +5,50 @@ extends RefCounted
 const Kit = preload("res://world/south/stock.gd")
 # Original kit key, x, z, longest dimension, yaw, support offset, optional note.
 const FIXTURES := {
+	"NightClass":[
+		["radio",-717.46,7095.92,.454,4,.93,"school"],
+		["cup",-718.19,7095.79,.16,53,.93],["cell",-716.88,7096.08,.162,-28,.93],
+		["case",-715.88,7095.68,.672,79,.044],["soda",-711.89,7095.92,.273,11,.055]
+	],
+	"PorchWatch":[
+		["radio",-805.39,7073.64,.48,181,.857,"missing"],["cell",-804.67,7073.59,.181,-7,.856],
+		["case",-806.87,7073.79,.75,71],["blue",-808.83,7076.34,1.01,-6],
+		["blue",-808.08,7076.58,1.04,24],["cup",-805.99,7073.63,.151,166,.858],
+		["bike",-822.37,7074.46,2.18,-64,-.063]
+	],
+	"BayDoor":[
+		["tyre",-1078.62,7031.65,.98,67],["red",-1078.83,7032.64,1.093,-44],
+		["blue",-1078.48,7051.32,.989,35],["case",-1078.52,7052.27,.786,-23]
+	],
+	"BoxOffice":[
+		["radio",-772.04,7286.06,.43,5,.857,"names"],["cell",-771.64,7285.95,.166,24,.86],
+		["case",-773.16,7285.94,.71,-7],["red",-761.72,7287,1.07,50],
+		["blue",-760.79,7287.26,1.04,5],["chair",-763.7,7287.68,1.18,114],
+		["sign",-780.9,7289.1,2.71,-12,-.17]
+	],
+	"Baggage":[
+		["terminal",-971.61,7441.05,.62,-179,.855,"fares"],
+		["cell",-971,7441.28,.23,-11,.855],["cell",-970.99,7440.97,.18,32,.855],
+		["red",-965.3,7437.6,1.02,8],["red",-966.26,7437.55,1.03,-47],
+		["panel",-977.12,7440.18,2.86,87],["tyre",-955,7439.83,.87,46],
+		["blue",-966.98,7452.49,1.04,11],["blue",-965.94,7452.48,1.13,65],
+		["stand",-962.4,7449.5,1.19,-12],["cup",-962.1,7449.72,.14,0,.866],
+		["cup",-962.58,7449.73,.134,170,.866],["soda",-962.73,7449.24,.28,-33,.866],
+		["chair",-963.85,7449.64,1.17,90],["chair",-961.06,7449.44,1.29,-90],
+		["case",-952.65,7465.89,.83,-29],["case",-953.66,7465.78,.74,8],
+		["bike",-971.33,7462.5,2.15,88,-.04]
+	],
+	"FirstResponse":[
+		["radio",-683.2,7289.26,.493,169,.856,"stretcher"],
+		["case",-684.42,7290.02,.69,34],["stim",-684.43,7290.09,.27,-29,.484],
+		["blue",-686,7290,1.11,1],["blue",-686.66,7290.64,1.08,35],
+		["corvega",-672.4,7300.3,4.94,-17,-.13],["wire",-694.2,7271.8,4.13,54,-.32]
+	],
+	"GasBay":[
+		["bench",-712.17,7520.14,2.06,91],["rig",-709.68,7516.59,2.64,-35],
+		["tyre",-708.21,7516.1,.79,76],["red",-712.7,7517.5,1.18,-8],
+		["service",-709.02,7521.98,2.46,62],["tyre",-708,7522.3,.81,4]
+	],
 	"Tamales":[
 		["cup",-1003.69,7371.12,.118,12,.858],["soda",-1003.75,7370.5,.298,-21,.858],
 		["case",-1003.67,7371.83,.49,-89,.858],["blue",-1005.45,7368.7,1.13,72],
@@ -48,51 +92,95 @@ const FIXTURES := {
 	]
 }
 const NOTES := {
+	"school":["Check the school receiver","TRAVIS   /   NIGHT REGISTER\n\nMarta, they all came in. You can take down the sheet now.\n\nTell the man from the bus his boy kept count the whole way here. Even knew to count himself.\n\nJunior"],
+	"missing":["Check the porch receiver","TRAVIS   /   PORCH NET\n\nJunior, quit giving out the street numbers. Nobody can read them now.\n\nTell them the blue house across from the swings. Tell them we'll be on the porch till the last kid gets home."],
+	"names":["Check the theater broadcast","TRAVIS   /   REUNIONS AT SIX\n\nGarza, June. Blue coat. Baggage office under Commerce.\n\nCorrection in pencil. She made me cross out 'missing' after her father's name. She says he's working."],
+	"fares":["Read the last waybill","COACH 14   /   WESTBOUND\n\nThirty seats. Thirty-one passengers.\n\nHalf a ticket for the girl in the blue coat. Half a ticket for the stuffed dog. Balance to driver, F. Garza."],
+	"stretcher":["Check the emergency channel","ENGINE TWO   /   HANDOVER\n\nF. Garza, conscious. Would not leave until we checked the bus twice.\n\nWalked south with Paloma. Tell the kid her dad kept the other half of the ticket."],
 	"incoming":["Read the receiving log","PRODUCE EXCHANGE   /   RECEIVING\n\nCanned peaches, two jars. Leave them for the children.\n\nCopper relays, none. Lucio has the old compressor apart by the blue locomotive. Send both relays to Paz."],
 	"roll":["Listen to the clinic radio","SAN JOSÉ   /   AFTERNOON ROLL\n\nMina, the last family from the coach made it in. Keep the west cot free. Paloma's bringing the driver up on foot.\n\nSave a bottle for him."],
 	"dispatch":["Listen to the dispatch radio","WEST SIDING   /   FINAL MOVE\n\nHold that switch. The tank's still shedding sparks.\n\nCut the reefer loose, get everybody off the belt and send them south by the river. The lower road still holds."]
 }
-var shapes := {}
+const Surfaces = preload("res://world/south/antone/surfaces.gd")
 
 
 func schedule(city,steps: Array) -> void:
-	if Kit.mount():
-		for block in FIXTURES:
-			steps.append(publish.bind(city,block))
+	if not Kit.mount():
+		return
+	# Group by kit first. All workstations in town share the very same
+	# strips of collision, even when they have different interaction text.
+	var by_model := {}
+	for block: String in FIXTURES:
+		var district := Marker3D.new()
+		district.name = block
+		city.area.add_child(district)
+		for row: Array in FIXTURES[block]:
+			var key: String = row[0]
+			if not by_model.has(key):
+				by_model[key] = {}
+			if not by_model[key].has(district):
+				by_model[key][district] = []
+			by_model[key][district].append(row)
+	for key: String in by_model:
+		steps.append(publish.bind(city,key,by_model[key]))
 
 
-func publish(city,block: String) -> void:
-	var district := Marker3D.new()
-	district.name = block
-	city.area.add_child(district)
-	var stock := Kit.new()
-	var notes := {}
-	for r in FIXTURES[block]:
-		var key: String = r[0]
-		var p := Vector3(r[1],city.grade(r[1],r[2])+(r[5] if r.size()>5 else -.016),r[2])
-		var distance := clampf(54.+r[3]*17.,57.,243.)
-		if stock.place(key,block,p,r[3],r[4],distance)==Vector3.ZERO:
-			push_error("Missing counter source "+key)
-		if r.size()>6:
-			notes[key] = NOTES[r[6]]
-	for key: String in stock.batches:
+func publish(city,key: String,by_block: Dictionary) -> void:
+	var data := Kit.read(key)
+	if data.is_empty():
+		city.failed = true
+		push_error("Missing counter source "+key)
+		return
+	var strips := Surfaces.new()
+	for piece: Array in data.parts:
+		strips.triangles.append_array(piece[1]*piece[0].get_faces())
+	var first := strips.take()
+	for district: Marker3D in by_block:
+		var block: String = district.name
+		var stock := Kit.new()
 		var body := StaticBody3D.new()
 		body.name = block+"_"+key
 		body.set_meta("module",key)
-		if notes.has(key):
-			body.set_meta("san_antonio_note",notes[key])
-		if not shapes.has(key):
-			var faces := PackedVector3Array()
-			for piece: Array in Kit.read(key).parts:
-				faces.append_array(piece[1]*piece[0].get_faces())
-			var shape := ConcavePolygonShape3D.new()
-			shape.backface_collision = true
-			shape.set_faces(faces)
-			shapes[key] = shape
+		for r: Array in by_block[district]:
+			var ground: float = city.grade(r[1],r[2])
+			var p := Vector3(r[1],ground+(r[5] if r.size()>5 else -.016),r[2])
+			var distance := clampf(54.+r[3]*17.,57.,243.)
+			stock.place(key,block,p,r[3],r[4],distance)
+			if r.size()>6:
+				body.set_meta("san_antonio_note",NOTES[r[6]])
+				if DisplayServer.get_name()!="headless":
+					work_light(district,r,ground)
 		for pose: Transform3D in stock.batches[key].poses:
 			var hit := CollisionShape3D.new()
-			hit.shape = shapes[key]
+			hit.shape = first
 			hit.transform = pose
 			body.add_child(hit)
-		district.add_child(body)
-	stock.publish(district)
+		strips.attach(body,district)
+		stock.publish(district)
+		var source: Node3D = district.get_node("Source_"+key)
+		source.visible = false
+		strips.sources.append(source)
+		for part: GeometryInstance3D in source.get_children():
+			part.lod_bias = .48
+			if part.visibility_range_end<97.:
+				part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	city.strips = strips
+	if strips.cursor==strips.triangles.size():
+		city.finish_page()
+
+
+# A small pool of light local to each live radio or recorder. Keep the
+# original material and avoid extra shadow maps for the entire block.
+func work_light(district: Marker3D, fixture: Array, ground: float) -> void:
+	var screen: bool = fixture[0]=="terminal"
+	var light := OmniLight3D.new()
+	light.name = "ConsoleLight"
+	light.position = Vector3(fixture[1],ground+1.63,fixture[2])
+	light.light_color = Color("93edcb") if screen else Color("ffbf74")
+	light.light_energy = 3.2 if screen else 5.4
+	light.omni_range = 4.6
+	light.omni_attenuation = 1.36
+	light.distance_fade_enabled = true
+	light.distance_fade_begin = 34.
+	light.distance_fade_length = 17.
+	district.add_child(light)

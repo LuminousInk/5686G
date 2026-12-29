@@ -5,13 +5,13 @@ extends Node3D
 signal instantiated(id: String, part: Node3D)
 signal sector_started(id: String, entries: Array)
 
-const Downtown = preload("res://world/south/antone/downtown.gd")
 const Civic = preload("res://world/civic.gd")
 const ContentPath = preload("res://content_path.gd")
 const Budget = preload("res://world/publish_budget.gd")
 const Resolver = preload("res://world/asset_tag_resolver.gd")
 const Relief = preload("res://world/relief.gd")
 const SLICE_US := Budget.LIMIT_US
+var southern := preload("res://world/south/antone/publisher.gd").new()
 var budget: Budget
 var prepare_sector: Callable
 var catalog: Dictionary[String, Dictionary] = {}
@@ -70,6 +70,8 @@ func request(at: Vector3, radius := 900.) -> void:
 				var output := {}
 				var task := WorkerThreadPool.add_task(read_zone.bind(id,output,prepare_sector))
 				jobs[id] = {"task":task,"output":output,"scenes":{}}
+	if profile.antone:
+		southern.request(wanted.has("river_walk"),profile)
 
 func read_zone(id: String, output: Dictionary, prepare: Callable) -> void:
 	var file := ContentPath.file("zones/"+id+".json")
@@ -101,8 +103,6 @@ func read_zone(id: String, output: Dictionary, prepare: Callable) -> void:
 			paths[rooms[tag]] = true
 	if prepare.is_valid():
 		prepare.call(id,lattice,decoded.objects)
-	if id=="river_walk" and profile.antone and not Downtown.read(decoded):
-		return
 	output.merge(decoded)
 	output.requests = paths.keys()
 	output.loading = []
@@ -150,6 +150,7 @@ func discard_pending() -> void:
 		room = null
 
 func _exit_tree() -> void:
+	southern.close()
 	discard_pending()
 	for job: Dictionary in jobs.values():
 		if job.task!=-1:
@@ -187,8 +188,6 @@ func start_sector(id: String, data: Dictionary) -> void:
 	building[id] = data.objects
 	sector = id
 	sector_started.emit(id,data.objects)
-	if id=="river_walk" and profile.antone:
-		Downtown.new().schedule(root,profile,data.antone,steps)
 	if id=="capitol" and profile.austin:
 		preload("res://world/south/congress.gd").new().schedule(root,profile,steps)
 
@@ -222,7 +221,7 @@ func place(id: String, entry: Dictionary) -> void:
 		part.add_child(lamp)
 
 func busy() -> bool:
-	return not jobs.is_empty() or not building.is_empty() or pending!=null
+	return not jobs.is_empty() or not building.is_empty() or pending!=null or southern.busy()
 
 func _process(_delta: float) -> void:
 	if not busy():
@@ -232,7 +231,7 @@ func _process(_delta: float) -> void:
 		return
 	var start := Time.get_ticks_usec()
 	# Leave time for the city and street publishers while the world is live.
-	var limit := start+(allowance if budget.travel else mini(400,allowance))
+	var limit := start+(allowance if budget.travel or southern.available() else mini(400,allowance))
 	var stage := ""
 	for step: int in (32 if budget.travel else 4):
 		stage = publish()
@@ -287,9 +286,10 @@ func publish() -> String:
 		else:
 			place(id,entries.pop_back())
 		return "placement"
-	return "poll"
+	return southern.publish(self)
 
 func clear() -> void:
+	southern.reset(loaded.get("river_walk"))
 	discard_pending()
 	for node: Node3D in loaded.values():
 		node.queue_free()

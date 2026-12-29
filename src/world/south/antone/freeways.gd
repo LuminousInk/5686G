@@ -77,7 +77,7 @@ func cutoff() -> void:
 	# Diagonal distributor crossing the freight line and I-35, sheared in
 	# two places. Retain open space below both the tracks and the through road.
 	var ray := SPUR.normalized()
-	for section in [[-18,-5],[4,17],[24,30]]:
+	for section in [[-18,-4],[4,17],[24,30]]:
 		var first: int = section[0]
 		var last: int = section[1]
 		for i in range(first,last):
@@ -120,10 +120,10 @@ func west_loop() -> void:
 	var west := Vector2(-1102,7396.7)
 	var high := 18.2
 	hook("WestLoop","fall",west,Vector2.UP,high,1.84)
-	for i in 6:
+	for i in 5:
 		var start := west+Vector2.DOWN*(i*14.65)
 		link("WestLoop","pier" if i in [0,2,4] else "double",start,start+Vector2.DOWN*14.65,high,high)
-	hook("WestLoop","bend",west+Vector2.DOWN*(6*14.65),Vector2.DOWN,high,1.87)
+	hook("WestLoop","bend",west+Vector2.DOWN*(5*14.65),Vector2.DOWN,high,1.87)
 	# Severed Y. The trunks are supported on their own pair of piers.
 	var bearing := Vector2(.72,.694).normalized()
 	var toe := Vector2(-1074,7533)

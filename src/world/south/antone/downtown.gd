@@ -4,29 +4,46 @@ const City = preload("res://world/south/austin_stock.gd")
 const Depot = preload("res://world/south/antone/depot.gd")
 const Freeways = preload("res://world/south/antone/freeways.gd")
 const BLOCKS := [
+	preload("res://world/south/antone/backsteps.gd").ROWS,
+	preload("res://world/south/antone/leona.gd").ROWS,
+	preload("res://world/south/antone/ward.gd").ROWS,
+	preload("res://world/south/antone/shops.gd").ROWS,
+	preload("res://world/south/antone/riverfront.gd").ROWS,
+	preload("res://world/south/antone/stations.gd").ROWS,
+	preload("res://world/south/antone/breaks.gd").ROWS,
+	preload("res://world/south/antone/skyline.gd").ROWS,
 	preload("res://world/south/antone/blocks.gd").ROWS,
 	preload("res://world/south/antone/stockyards.gd").ROWS,
 	preload("res://world/south/antone/rose.gd").ROWS
 ]
 
-static func read(data: Dictionary) -> bool:
-	var source := Depot.new()
-	if not source.open():
-		return false
-	data.antone = source
-	return true
-
-
+const Surfaces = preload("res://world/south/antone/surfaces.gd")
+var strips: Surfaces
+var failed := false
 var area: Marker3D
 var depot: Depot
 var relief
+var lattice := {}
 var batches := {}
 var counters := preload("res://world/south/antone/counters.gd").new()
 
 
-func schedule(root: Node3D, profile, sources: Depot, steps: Array) -> void:
+# This part runs with the district reader. Use an independent terrain
+# lattice and only detached data. Node creation waits for the main thread.
+func layout(profile,sources: Depot) -> void:
 	relief = profile
 	depot = sources
+	Freeways.new().install(self)
+	preload("res://world/south/antone/streets.gd").build(self)
+	preload("res://world/south/antone/pavements.gd").build(self)
+	preload("res://world/south/antone/rose.gd").plant(self)
+	for districts in BLOCKS:
+		for block: String in districts:
+			for row in districts[block]:
+				street(block,row)
+
+
+func schedule(root: Node3D,steps: Array) -> void:
 	area = Marker3D.new()
 	area.name = "SanAntonio"
 	area.set_meta("stream_builder",self)
@@ -34,28 +51,28 @@ func schedule(root: Node3D, profile, sources: Depot, steps: Array) -> void:
 	area.global_position = Vector3.ZERO
 	steps.append(depot.upload)
 	if DisplayServer.get_name()!="headless":
-		preload("res://world/south/antone/weather.gd").fallout(area,profile)
-	Freeways.new().install(self)
-	preload("res://world/south/antone/streets.gd").build(self)
-	preload("res://world/south/antone/rose.gd").plant(self)
-	for districts in BLOCKS:
-		for block: String in districts:
-			for row in districts[block]:
-				street(block,row)
+		preload("res://world/south/antone/weather.gd").fallout(area,relief)
+	# Fetch a source page once per publishing step. Nearby instances share
+	# its shape and material but each tile keeps its own culling bounds.
+	var runs := {}
 	for batch: String in batches:
 		var key: String = batches[batch].model
+		if not runs.has(key):
+			runs[key] = []
+		runs[key].append(batch)
+	for key: String in runs:
 		if depot.models.has(key):
 			for page in depot.models[key].pages:
-				steps.append(publish.bind(batch,page.key))
+				steps.append(stream_page.bind(runs[key],page.key))
 		else:
-			steps.append(publish.bind(batch,key))
+			steps.append(stream_page.bind(runs[key],key))
 	counters.schedule(self,steps)
 	preload("res://world/south/antone/neighbours.gd").schedule(self,steps)
 	steps.append(area.remove_meta.bind("stream_builder"))
 
 
 func grade(x: float,z: float) -> float:
-	return relief.grade(x+relief.depot.x,z+relief.depot.z)
+	return relief.grade(x+relief.depot.x,z+relief.depot.z,lattice)
 
 
 func street(block: String,row: Array) -> void:
@@ -82,7 +99,9 @@ func place(block: String,key: String,pose: Transform3D) -> void:
 	# Group skyline silhouettes across a wider area. Ground details
 	# get smaller batches so a distant ashtray never keeps a block in view.
 	var cell := 128.
-	if key.begins_with("tower_") or key.begins_with("municipal_") or key in ["wedge","pier","double"]:
+	if key in PAVING or key.begins_with("walk"):
+		cell = 256.
+	elif key.begins_with("tower_") or key.begins_with("municipal_") or key in ["wedge","pier","double"]:
 		cell = 216.
 	var tile := Vector2i((center/cell).floor())
 	var batch := "%s_%d_%d"%[key,tile.x,tile.y]
@@ -91,13 +110,35 @@ func place(block: String,key: String,pose: Transform3D) -> void:
 	batches[batch].items.append([pose,block])
 
 
-func publish(batch: String,page: String) -> void:
-	var key: String = batches[batch].model
+func stream_page(tiles: Array,page: String) -> void:
+	var key: String = batches[tiles[0]].model
 	var private_mesh := depot.models.has(key)
 	var mesh: Mesh = depot.acquire(page) if private_mesh else City.acquire(key)
 	if not mesh:
 		push_error("Missing San Antonio model "+key)
+		failed = true
 		return
+	strips = Surfaces.new()
+	if private_mesh:
+		strips.triangles = depot.collision[page]
+		depot.collision.erase(page)
+	else:
+		strips.triangles = mesh.get_faces()
+	var first := strips.take()
+	for batch in tiles:
+		publish(batch,page,mesh,first)
+	if strips.cursor==strips.triangles.size():
+		finish_page()
+
+
+func finish_page() -> void:
+	if strips.advance():
+		strips = null
+
+
+func publish(batch: String,page: String,mesh: Mesh,shape: Shape3D) -> void:
+	var key: String = batches[batch].model
+	var private_mesh := depot.models.has(key)
 	var group: Array = batches[batch].items
 	var body := StaticBody3D.new()
 	body.name = batch+page.trim_prefix(key)
@@ -113,7 +154,6 @@ func publish(batch: String,page: String) -> void:
 	instances.transform_format = MultiMesh.TRANSFORM_3D
 	instances.mesh = mesh
 	instances.instance_count = group.size()
-	var shape: Shape3D = depot.shapes[page] if private_mesh else City.shape(key)
 	var far := 0.
 	var largest := 0.
 	for i in group.size():
@@ -128,15 +168,14 @@ func publish(batch: String,page: String) -> void:
 		far = maxf(far,distance_limit(key,extent))
 	var view := MultiMeshInstance3D.new()
 	view.multimesh = instances
-	if private_mesh:
-		view.lod_bias = .62
-	if largest<2.8 or key in PAVING:
+	view.lod_bias = .32 if key in ["crossroads","blackout","filling_station"] else .43
+	if largest<4. or key in PAVING or key.begins_with("walk"):
 		view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	view.layers |= Visuals.BOUNCED
 	view.visibility_range_end = far
 	view.visibility_range_end_margin = minf(far*.1,36.)
 	body.add_child(view)
-	area.add_child(body)
+	strips.attach(body,area)
 
 # These meshes sit at grade. The roadway texture continues beyond the last
 # visible curb. Never cull the bridge silhouettes at the kerb distance.
@@ -145,12 +184,12 @@ const PAVING := ["asphalt","cracked","stub","four_way","cut","alley","bay","load
 
 
 func distance_limit(key: String,size: float) -> float:
-	if key in PAVING:
-		return 188. if size>7. else 94.
+	if key in PAVING or key.begins_with("walk"):
+		return 570. if size>7. else 123.
 	if key in ["crossroads","blackout","filling_station"]:
 		return 580.
 	if key in ["double","pier","shear","west_end","east_end","bend","turn","fall","fork"]:
 		return 875.
 	if size<12.:
-		return 57.+size*12.5
-	return minf(825.,size*23.)
+		return 67.+size*24.
+	return clampf(size*25.,540.,865.)

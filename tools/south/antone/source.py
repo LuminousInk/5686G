@@ -54,6 +54,24 @@ class Library:
         return GLB(raw)
 
 
+def recover_uv(uv, vertices, normals):
+    """Reuse a coincident vertex of the same primitive, never paint new UVs.
+
+    The residential export 8638891696 contains 63 NaN pairs on seams.
+    Prefer the closest facing donor. Fail if the source has no match.
+    """
+    finite = np.isfinite(uv).all(axis=1)
+    if finite.all():
+        return uv
+    result = uv.copy()
+    for i in np.flatnonzero(~finite):
+        same = np.flatnonzero(finite & np.all(vertices == vertices[i], axis=1))
+        if not len(same):
+            raise ValueError("Invalid source UV without a matching seam")
+        result[i] = uv[same[np.argmax(normals[same] @ normals[i])]]
+    return result
+
+
 class GLB:
     def __init__(self, raw):
         self.raw = raw
@@ -127,6 +145,7 @@ class GLB:
                 n = self.read(a["NORMAL"]) @ np.linalg.inv(matrix)
                 n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
                 uv = self.read(a["TEXCOORD_0"]) if "TEXCOORD_0" in a else np.zeros((len(v), 2))
+                uv = recover_uv(uv, v, n)
                 info = np.tile([layer, normal, *tint], (len(v), 1))
                 if "COLOR_0" in a:
                     color = self.read(a["COLOR_0"])

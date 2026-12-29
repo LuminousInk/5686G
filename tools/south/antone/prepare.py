@@ -7,6 +7,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
 import numpy as np
+import zstandard  # 0.25.0, bundled Zstandard 1.5.7, for reproducible frames
 
 from pieces import PARTS
 from sheets import Sheets
@@ -52,21 +53,35 @@ def pack(out, path, data, method=ZIP_DEFLATED):
 
 
 def model(out, key, attrs, indices, row):
+    # Merge bit-identical vertices only. UV seams, flat normals and
+    # material boundaries remain distinct. Keep the original triangle order.
+    bits = np.ascontiguousarray(attrs).view("V56").ravel()
+    _, first, group = np.unique(bits, return_index=True, return_inverse=True)
+    order = np.argsort(first)
+    remap = np.empty(len(order), "<u4")
+    remap[order] = np.arange(len(order))
+    indices = remap[group[indices]]
+    attrs = attrs[first[order]]
     data = bytearray()
+
+    def lane(values):
+        data.extend(bytes(8))  # typed by the native reader
+        data.extend(values.tobytes())
+
     # Little-endian tightly packed Godot arrays. Do not deserialize scenes,
     # scripts, resources or objects from the companion.
     for start, end in ((0, 3), (3, 6), (6, 8), (8, 10), (10, 14)):
-        data.extend(attrs[:, start:end].tobytes())
+        lane(attrs[:, start:end])
     row["vertices"] = len(attrs)
     row["levels"] = [[0., len(indices)]]
-    data.extend(indices.tobytes())
+    lane(indices)
     for edge, lod in levels(attrs, indices):
         row["levels"].append([edge, len(lod)])
-        data.extend(lod.tobytes())
+        lane(lod)
     # Expand the very same triangles once, offline. No GPU read-back or
     # GDScript per-vertex loop on the live streaming path.
-    data.extend(attrs[indices, :3].tobytes())
-    pack(out, key + ".meshbin", data)
+    lane(attrs[indices, :3])
+    pack(out, key + ".meshbin", zstandard.ZstdCompressor(level=3).compress(data), ZIP_STORED)
 
 
 def pages(attrs, indices, width=24.):
@@ -112,7 +127,7 @@ def build(root, destination, cache):
         for n, layer in enumerate(sheets.layers()):
             pack(out, f"{n}.bc3", layer, ZIP_STORED)
         assert len(sheets.raw) <= 512
-        index = {"version": 2, "sources": SOURCES, "models": models, "layers": len(sheets.raw)}
+        index = {"version": 3, "sources": SOURCES, "models": models, "layers": len(sheets.raw)}
         pack(out, "book.json", json.dumps(index, separators=(",", ":")).encode("utf-8"))
     print(len(models), "pieces,", len(sheets.raw), "BC3 layers")
     print(sha256(staging.read_bytes()).hexdigest(), destination)

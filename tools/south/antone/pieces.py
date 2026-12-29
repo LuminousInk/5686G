@@ -38,10 +38,12 @@ PARTS = {
     "8642648636": {
         "bench": 46, "banner": 32, "streetlight": 40, "mast": 25, "no_entry": 20,
         "dead_end": 17, "stop": 1, "warning": 6, "rail_sign": 12, "right": 7,
-        "trash": 52, "litter": 49, "kerb": 38, "dumpster": 14,
+        "trash": 52, "litter": 49, "drift": 55, "sweepings": 35, "kerb": 38, "dumpster": 14,
     },
-    "8605675662": {"snag": 23, "maple": 20, "bough": 11, "stump": 8},
-    "8628629385": {"chain": 42, "lean": 36, "chain_end": 21, "gate": 45},
+    "8605675662": {"snag": 23, "maple": 20, "bough": 11, "stump": 8,
+                   "forked": 32, "sapling": 29, "charred": 26, "skein": 14, "lean_tree": 5},
+    "8628629385": {"chain": 42, "lean": 36, "chain_end": 21, "gate": 45,
+                   "short_link": 6, "open_link": 18, "sag": 39, "post": 0},
     "9484483417": {"ring": 11, "trailer": 7, "bedroll": 0},
     "8045442677": {"coach": 27, "cityliner": 13},
     "8034108219": {"cab": 15, "tractor": 7},
@@ -63,7 +65,9 @@ PARTS = {
         "gatehouse": (976, .55, ()), "portal": (551, .50, ()), "sandbags": 4428,
         "firetruck": 4803, "van": 5950, "ambulance": 5067, "fuel_trailer": 4971,
         "prime_mover": 4967, "pump": (5058, .74, ()), "shop_bay": (5051, .74, ()),
-        "roundel": 4690, "broom": 5993,
+        "roundel": 4690, "broom": 5993, "yard_crane": 4629,
+        "flatbed": 4798, "panel_van": 2147, "pickup": 4535, "stripped": 4530,
+        "rolled_cab": 5969,
     },
     "8483872631": {
         "bank": 2569, "fronts": 76, "red_car": 349, "taxi": 345,
@@ -75,4 +79,60 @@ PARTS = {
     },
     "17074785847": {"diner": (810, .555, ())},
     "8585734338": {"airframe": 17, "wing": 1, "wingtip": 0},
+    # Houston Street and the laundry on the surviving walk. Door sills
+    # and porch pads, measured above the authored cellar walls.
+    "12015661880": {
+        "sliver": (117, 6.37, ()), "court_wing": (112, 6.15, ()),
+        "printshop": (95, 5.92, ()), "burned": (74, 6.04, ()),
+        "alley_shop": (64, 5.9, ()), "cafe_corner": (53, 5.94, ()),
+        "flats": (31, 6.12, ()), "lodging": (19, 6.07, ()), "tailor": (10, 6.13, ()),
+        "timber_brick": (106, 5.91, ()), "corner_store": (85, 5.94, ()),
+        "department": (42, 6.03, ()),
+    },
+    "8638891696": {
+        "boarding": (68, .69, ()), "porch": (56, .86, ()), "attic": (36, .84, ()),
+        "duplex": (20, .73, ()), "red_house": (8, .67, ()), "gable": (46, .86, ()),
+        "lean_to": (27, .42, ()),
+    },
+    "8639689582": {
+        "wood_corner": (151, .07, ()), "collapsed": (118, .22, ()),
+        "burned_end": (105, .08, ()), "store": (95, .04, ()), "printworks": (88, .03, ()),
+        "dry_store": (77, .21, ()), "scorched": (51, .01, ()), "upstairs": (14, 0., ()),
+        "double_gable": (40, .12, ()), "wood_row": (6, .06, ()),
+        "kiosk": (126, -.045, ()), "wood_bay": (68, -.045, ()),
+        "clerk": (32, -.08, ()), "frame_shop": (59, -.015, ()),
+        "outside_stairs": (136, .08, ()),
+    },
+    # Only the individual physical signs. Omit the thumbnail and test rig.
+    "85170450162138": {
+        "bakery_sign": 43, "hotel_sign": 39, "parts_sign": 66, "cleaners_sign": 65,
+        "cafe_sign": 52, "motel_sign": 63, "travel_sign": 45, "steak_sign": 76,
+    },
+    "8616614917": {
+        "kennel": 18, "bowl": 7, "trike": 5, "pink_bird": 12, "yard_chair": 6,
+        "parasol": 1, "cafe_chair": 3, "sunshade": 0,
+    },
+    "9528430690": {
+        "break_left": 34, "break_right": 22, "scab": 31, "gouge": 28, "rut": 13,
+        "taper": 19, "work_sign": 5, "cone": 4, "curl": 1,
+    },
+    "8603984443": {"pylon": 5, "struck_pylon": 2, "twisted_pylon": 0},
+    "9483167217": {
+        "ranch": (691, -.13, ()), "veranda": (582, -.13, ()), "turquoise": (515, -.14, ()),
+        "wrecked_ranch": (671, .02, ()), "open_ranch": (653, .02, ()),
+        "roof_lost": (487, .02, ()), "carport": (706, -.14, ()), "siding_heap": 718,
+    },
+    "7940550031": {"grill": 9, "picnic": 8, "swing": 6, "seesaw": 5, "monkey": 10},
+    # Shot with the built-in curb towards the carriageway. Keys are
+    # intentionally distinct even where paving widths happen to agree.
+    "8643327437": {
+        "walk": 4, "walk_half": 18, "walk_square": 7, "walk_bad": 12,
+        "walk_end": 42, "walk_smash": 51, "walk_cove": 46, "walk_fan": 15,
+        "walk_wide": 25, "walk_worn": 55, "walk_broad": 29, "walk_round": 34,
+        "walk_curve": 63, "walk_bare": 0,
+    },
+    "13211718275": {
+        "school_bunker": (469, .54, ()), "guard_annex": (115, .70, ()),
+        "airlock": (873, .71, ()), "spall": 474, "detritus": 480, "detritus_b": 477,
+    },
 }

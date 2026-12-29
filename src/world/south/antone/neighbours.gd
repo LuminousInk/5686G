@@ -8,10 +8,45 @@ const ROOT := "res://texas_people/"
 static var checked := false
 static var records := {}
 
-# Name, model, start, yaw, local trade, line, optional return route and load.
+# Name, model, start, yaw, local trade, line, optional route, load and step height.
 # The voices on the landing and at intake retain the names of the southern
 # population pass. Trades are quoted first and use the player's normal bag.
 const POSTS := {
+	"PecanWalk":[
+		["Marta Ríos","porter-eden-2",-805.22,7074.98,180,"band",
+			"Junior reads the names into that set twice a day. The picture house repeats them at sundown. Got a spare relay?",[],"cell"],
+		["Tito Avila","baggers-2",-811.37,7074.79,-87,"",
+			"Go down the hill, past the broken flyover. Take the road between the movie house and the fire trucks. You'll hear the bell before you see the mission."]
+	],
+	"ShippingDoors":[
+		["Isabel Rey","porter-carbon-2",-1075.31,7040.91,2,"",
+			"Everybody ran when the sirens went off. The fool parked that rig square between the lines before he ran.",[-1075.31,7052.02],"case"]
+	],
+	"PioneerCafe":[
+		["Nora Cantu","porter-pecos-1",-1152.17,7502.15,5,"supper",
+			"Kitchen roof came down at noon. At twelve fifteen I was serving out here. Half the regulars prefer it.",[],"",.196],
+		["Luis Peña","porter-carthage-1",-1119.39,7502.55,74,"",
+			"The queue for supper is back by the tailor. This one's for a tow.",[],"case"]
+	],
+	"Matinee":[
+		["Sol Rocha","los-2",-771.4,7284.93,0,"",
+			"They brought me three lists. One from the driver, one from the sisters and one off the bodies. I only read out the first two."]
+	],
+	"NightStop":[
+		["Beto Cantú","porter-choctaw-2",-971.6,7439.82,1,"fares",
+			"No fare for the little ones. If you're walking, tell Sol at the picture house I never turned anybody away.",[],"cell"],
+		["June Garza","eden-1",-963.5,7447,82,"",
+			"I keep setting a place for my dad. He had the last shift driving that bus.",[-954.4,7447]]
+	],
+	"CoachIsland":[
+		["Val Torres","porter-lon_star-2",-954.4,7466.6,4,"",
+			"Driver got the kids over the lower crossing before he went back for the slow ones. I took his bag over to the firehouse.",[-963.6,7466.6],"case"]
+	],
+	"EmergencyLane":[
+		["Inés Ortiz","porter-baggers-1",-683.1,7290.58,178,"dressings",
+			"That driver cracked two ribs. Paloma walked him to San José at dawn. Tell his girl to go around the buses, to the west cot.",
+			[],"case"]
+	],
 	"ColdStorage":[
 		["Lucio Vera","porter-ironmongers-1",-1029.4,7242.2,178,"relay",
 			"Cold car rolled in with six tons of peaches. We got two jars left. I can still get a good relay out of the ice plant.",
@@ -107,6 +142,8 @@ static func hire(city,block: String,row: Array) -> void:
 	actor.set_meta("cast_model",id)
 	actor.set_meta("cast_archive",records[id].source)
 	var at := Vector3(row[2],city.grade(row[2],row[3]),row[3])
+	if row.size()>9:
+		at.y += row[9]
 	var end := at
 	if row.size()>7 and not row[7].is_empty():
 		end = Vector3(row[7][0],city.grade(row[7][0],row[7][1]),row[7][1])
@@ -114,7 +151,7 @@ static func hire(city,block: String,row: Array) -> void:
 	var size := .95+.01*posmod(actor.who.hash(),9)
 	skin.scale *= size
 	skin.position.y -= records[id].min[1]*size
-	if row.size()>8:
+	if row.size()>8 and not row[8].is_empty():
 		carry(skin,row[8])
 	actor.start(at,end,row[4],(records[id].max[1]-records[id].min[1])*size,skin)
 	city.area.add_child(actor)
