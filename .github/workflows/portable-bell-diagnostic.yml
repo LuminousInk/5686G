@@ -1,0 +1,94 @@
+name: Portable BELL ownership diagnostic
+on:
+  push:
+    branches: [dot/portable-bell-diagnostic-20261229]
+permissions:
+  contents: read
+jobs:
+  bell:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 82ced943a7ce6dca27f76c24baeb9565b8bed64f
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify detached exact review source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 82ced943a7ce6dca27f76c24baeb9565b8bed64f
+          test "$(git cat-file -p HEAD | sed -n 's/^parent //p')" = a691cee0e6195979844b8282870bcbba866cee3b
+          python - <<'PY2'
+          from pathlib import Path
+          from hashlib import sha1
+          pins={'src/gameplay/front.gd': '38f2ddb26b6d4afdfee9a9498bfd4ed03c031f71', 'src/gameplay/pad_pages.gd': '062d820fe3e0591290a73f3d3dfe077144718578', 'src/gameplay/pad_pause_actions.gd': '823435e0ce35ea39275dc08412a6026397454a5a', 'src/gameplay/pad_screen.gd': '82579d6bced1da13d69c99c96831b8a282022a2b', 'src/gameplay/thumb_decisions.gd': 'b282e7ee433986f90cf3cb9c6b7f92669a005d7b', 'src/gameplay/thumbs.gd': '5aec5b2aad36082372cf399a8ada678a5e14cf8e', 'src/private_preview/source_quartermaster.gd': '9343e5d6dd952840174573df592b66929a543860', 'src/story/authored_repeat.gd': 'cfdb81b25bad390e9e32fd1c03517b8141b4736c', 'src/story/person_authored_presentation.gd': 'b4767112aafd4f594f39a68cdcb46fcbdccac53b', 'src/tests/authored_repeat_native.gd': 'b13a6fc4de6c1383dbaf7f347761c546ebabcb1a', 'src/tests/campaign_mobile_decisions.gd': 'f5759a9f2bb5702d596a46030a98138a91d85aa0', 'src/tests/yard_uv_tangent_native.gd': '8be535db0b660a2120939414f5da39a436504e42', 'src/world/yard_earthwork.gd': 'eea6379ea4fef348803fb0564ca7f60428cc575a', 'src/world/yard_uv_tangents.gd': 'f63ee8c4ebe7bf5d55e0a0da2c0c5c1b5f223c27', '.github/workflows/portable-native-witness.yml': '2e7aafd644b61952dd6b0ceeb673176f07e43a02'}
+          for path,expected in pins.items():
+           data=Path(path).read_bytes()
+           actual=sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()
+           assert actual==expected,(path,actual,expected)
+          print("EXACT_PR53_CANDIDATE_SOURCE_PINS",len(pins))
+          PY2
+          git diff --exit-code
+      - name: Install pinned Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Compile exact tracked source
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/portable-bell-logs"
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/portable-bell-logs/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/portable-bell-logs/import.log"; then exit 1; fi
+      - name: Generate temporary marker-only witness
+        run: |
+          set -euo pipefail
+          python - <<'PY2'
+          from pathlib import Path
+          from hashlib import sha1,sha256
+          import os
+          src=Path("src/tests/campaign_mobile_decisions.gd")
+          text=src.read_text()
+          raw=text.encode()
+          assert sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()=="f5759a9f2bb5702d596a46030a98138a91d85aa0"
+          old=' await mobile_touch(98,at,true);await mobile_touch(98,at,false,true)\n if not require(not game.yard.defense.active and game.story.order==order and game.bag.stock==stock,"actual canceled mobile BELL preserves leader decision"):return false'
+          new=' bell_trace(game,at,"before_down",order,stock)\n await mobile_touch(98,at,true)\n bell_trace(game,at,"after_down",order,stock)\n await mobile_touch(98,at,false,true)\n bell_trace(game,at,"after_cancel",order,stock)\n if not require(not game.yard.defense.active and game.story.order==order and game.bag.stock==stock,"actual canceled mobile BELL preserves leader decision"):return false'
+          extra='\n# Diagnostic-only state trace. Do not call target()/lay(), force actor state,\n# change a touch, or modify any previous assertion.\nfunc bell_trace(game,at:Vector2,phase:String,order:Array,stock:Dictionary)->void:\n var t:Thumbs=game.front.thumbs\n var local:Vector2=t.get_global_transform_with_canvas().affine_inverse()*at\n var raw_hits:Array=[]\n var local_hits:Array=[]\n for p in t.pads:\n  if at.distance_to(p.at)<=p.r*1.18:raw_hits.append([p.id,p.text,p.at,p.r])\n  if local.distance_to(p.at)<=p.r*1.18:local_hits.append([p.id,p.text,p.at,p.r])\n var diff:Dictionary={}\n for id in stock:\n  if game.bag.stock.get(id,0)!=stock[id]:diff[id]=[stock[id],game.bag.stock.get(id,0)]\n for id in game.bag.stock:\n  if not stock.has(id):diff[id]=[0,game.bag.stock[id]]\n print("PUBLIC_BELL_DIAGNOSTIC phase=",phase," at=",at," local=",local," mode=",t.mode," current=",t.current()," size=",t.size," raw_hits=",raw_hits," local_hits=",local_hits," finger=",t.decisions.finger," picked=",t.decisions.picked," valid=",t.decisions.valid," held=",t.held," active=",game.yard.defense.active," label=",game.director.label," attackers=",game.yard.defense.attackers.size()," due=",game.director.due()," ready=",game.director.ready_to_ring()," order_same=",game.story.order==order," order=",game.story.order," stock_same=",game.bag.stock==stock," stock_diff=",diff)\n'
+          assert text.count(old)==1
+          out=Path(os.environ["RUNNER_TEMP"])/"bell-hold-diagnostic.gd"
+          assert not out.exists()
+          out.write_text(text.replace(old,new)+extra)
+          assert sha256(out.read_bytes()).hexdigest()=="31904f453fa557edc46b851a752b4e1ed9b8c09ef7096ccd561c006fcdb27e2c"
+          print("EXACT_MARKER_ONLY_WITNESS",out.name,sha256(out.read_bytes()).hexdigest())
+          PY2
+      - name: Run one actual public campaign mobile route
+        run: |
+          set -euo pipefail
+          profile="$(mktemp -d "$RUNNER_TEMP/portable-bell-profile-XXXXXX")"
+          mkdir -p "$profile"/{home,data,cache,config}
+          log="$RUNNER_TEMP/portable-bell-logs/bell.log"
+          set +e
+          env -i PATH="$PATH" LANG=C.UTF-8 HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" XDG_CONFIG_HOME="$profile/config" LONESTAR_FRONT=1 LONESTAR_TOUCH=1 timeout 180s godot --headless --fixed-fps 60 --resolution 390x844 --path src --script "$RUNNER_TEMP/bell-hold-diagnostic.gd" 2>&1 | tee "$log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          grep 'PUBLIC_BELL_DIAGNOSTIC phase=' "$log" || true
+          printf 'Actual witness process exit: %s\n' "$rc"
+          git diff --exit-code
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
+          for phase in before_down after_down after_cancel; do
+            grep -q "PUBLIC_BELL_DIAGNOSTIC phase=$phase" "$log" || exit 2
+          done
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portable-bell-diagnostic-logs
+          path: ${{ runner.temp }}/portable-bell-logs/
+          if-no-files-found: warn
+          retention-days: 7
