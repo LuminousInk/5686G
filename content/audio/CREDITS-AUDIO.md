@@ -67,3 +67,9 @@ Written by `tools/asset-pipeline/build_audio.py` from `audio_recipe.json`.
 | UI Sound Effects Library | Little Robot Sound Factory | CC-BY 3.0 | https://opengameart.org/content/ui-sound-effects-library | robot.beep, speaker.click, ui.tick, ui.click, ui.back |
 | Wind | IgnasD | CC0 1.0 | https://opengameart.org/content/wind | wind.gust |
 | Zombies Sound Pack | artisticdude | CC0 1.0 | https://opengameart.org/content/zombies-sound-pack | ghoul.moan, ghoul.attack, ghoul.pain, ghoul.die |
+
+## Dust storm
+
+`archive/audio/storm/` is written by `tools/asset-pipeline/build_storm.py` out of recordings listed above, slowed, filtered, layered and looped:
+Wind by IgnasD (CC0 1.0), Fantozzi's Footsteps by Fantozzi (CC0 1.0), Impact by qubodup (CC0 1.0), Sci-Fi Sounds by Kenney (CC0 1.0),
+Thunder / Lightning Ambience by Gregor Quendel (CC-BY 4.0).

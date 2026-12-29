@@ -18,8 +18,8 @@ void fog() {
 	float small = texture(billow, (p - way * 1.4) / vec3(46.0, 26.0, 46.0)).r;
 	float edge = smoothstep(0.0, 34.0, behind + (big - 0.5) * 34.0 - max(p.y - 6.0, 0.0) * 0.3);
 	// Sheets and holes: this is what makes sight come and go.
-	float sheets = mix(0.45, 1.0, gust) * smoothstep(0.16, 0.74, big * 0.62 + small * 0.38 + gust * 0.16);
-	float d = thick * edge * mix(0.24, 1.55, sheets);
+	float sheets = mix(0.45, 1.0, gust) * smoothstep(0.26, 0.70, big * 0.62 + small * 0.38 + gust * 0.16);
+	float d = thick * edge * mix(0.12, 1.75, sheets);
 	// The roundhouse shed: nine bays in an arc, open to the turntable.
 	float r = length(p.xz);
 	float a = atan(p.x, -p.z);
@@ -27,5 +27,5 @@ void fog() {
 	d *= mix(1.0, 0.20, bay);
 	DENSITY = d;
 	ALBEDO = tint;
-	EMISSION = glow * mix(1.0, 0.7, bay);
+	EMISSION = glow * mix(0.62, 1.35, sheets) * mix(1.0, 0.7, bay);
 }

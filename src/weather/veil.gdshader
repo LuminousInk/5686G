@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, cull_front, fog_disabled, shadows_disabled, depth_draw_never, blend_mix;
+render_mode unshaded, cull_front, shadows_disabled, depth_draw_never, blend_mix;
 
 // Laid over the yard's painted sky: brown while the dust is overhead, then the rinsed evening behind it.
 uniform float murk = 0.0;

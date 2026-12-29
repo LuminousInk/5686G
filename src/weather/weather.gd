@@ -29,6 +29,7 @@ var phase := Phase.CALM
 var clock := 0.0
 var raiders := false
 var came := false
+var dug := false
 var dust := 0.0
 var from_dust := 0.0
 var wind := 0.0
@@ -105,6 +106,7 @@ func begin(lead := LEAD, with_raiders := false) -> bool:
 	clock = -maxf(lead,1)
 	raiders = with_raiders
 	came = false
+	dug = false
 	quiet = 0
 	owed = -1
 	from_dust = dust
@@ -203,6 +205,10 @@ func _process(delta: float) -> void:
 		dust = maxf(dust,lerpf(from_dust,.9,smoothstep(8,HOLD+12,clock)))
 		land.show_dust(dust,phase!=Phase.WASHED)
 	share()
+	# What the wind digs up is there when the air clears.
+	if not dug and clock>30:
+		dug = true
+		game.fixtures.refresh()
 
 
 # Dead calm, then the cold outflow, then the thing itself. Gusts never keep time with each other.
@@ -269,7 +275,7 @@ func _physics_process(_delta: float) -> void:
 	if tick%20==0:
 		sheltered = game.car.driving or roofed(game.player.global_position)
 	if tick%30==0:
-		find_lamps()
+		parts[0].find_lamps()
 	if clock>=14 and clock<HOLD-25 and raiders and not came and not game.yard.defense.active and game.hp>0:
 		came = game.yard.defense.start_custom(CREW,["Front gate"],"storm")
 		if came:
@@ -281,26 +287,3 @@ func _physics_process(_delta: float) -> void:
 		game.damage(1)
 		if exposure==BITE:
 			game.notify("Grit   ·   Get under a roof")
-
-
-# Real lamps only: the crew's posts, and whatever the player has wired and fed.
-func find_lamps() -> void:
-	isles = []
-	if core()<=0:
-		return
-	for lamp in lamps():
-		if lamp.is_visible_in_tree() and lamp.light_energy>1:
-			isles.append([Vector3(lamp.global_position.x,0,lamp.global_position.z),lamp.omni_range*.55])
-
-
-func lamps() -> Array:
-	var found: Array = game.director.hours.yard.lights.duplicate()
-	for body in game.yard.placed.values():
-		if body.has_node("Lamp") and body.get_meta("powered",false):
-			found.append(body.get_node("Lamp"))
-	return found
-
-
-# The crew's lamps hang off the yard's own supply. With a powerhouse behind them they hold; without, they sag with the gusts.
-func current() -> float:
-	return 1.0 if game.plots.power.supply>0 else lerpf(.7,.22,gust*core())

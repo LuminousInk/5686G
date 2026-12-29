@@ -27,6 +27,7 @@ func _ready() -> void:
 		AudioServer.add_bus()
 		AudioServer.set_bus_name(AudioServer.bus_count-1,BUS)
 		AudioServer.set_bus_send(AudioServer.bus_count-1,"SFX")
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(BUS),-5)
 	shade.cutoff_hz = 18000
 	AudioServer.add_bus_effect(AudioServer.get_bus_index(BUS),shade)
 	storm.struck.connect(func(away): rolls.append([minf(away/340.0,7),away]))

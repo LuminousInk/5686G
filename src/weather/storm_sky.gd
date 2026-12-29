@@ -3,8 +3,8 @@ extends Node3D
 
 # Everything seen: the wall on the horizon, the murk inside it, the sun going copper and brown, and the rinsed sky after.
 # High and medium march the wall through a small 3D noise block. Low bends one sheet into the same shape, and has no volumetric murk.
-const COPPER := Color("e0711f")
-const BROWN := Color("6e3d1c")
+const COPPER := Color("c98452")
+const BROWN := Color("5c4030")
 var storm
 var light
 var loan := StormLoan.new()
@@ -174,7 +174,7 @@ func shade(deep: float, fade: float, night: float, sun_now: Color) -> void:
 		fog.set_shader_parameter("thick",.105*fade)
 		fog.set_shader_parameter("gust",gust)
 		fog.set_shader_parameter("blown",blown)
-		fog.set_shader_parameter("tint",BROWN.lerp(COPPER,.35))
+		fog.set_shader_parameter("tint",Color("a08468"))
 		fog.set_shader_parameter("glow",tone)
 	lamps(deep)
 
@@ -196,13 +196,13 @@ func lamps(deep: float) -> void:
 	if on>0:
 		lamps_up = true
 		var dark := smoothstep(.2,.6,yard.amount)
-		var power: float = storm.current()
+		var power: float = current()
 		for i in yard.lights.size():
 			var lamp: OmniLight3D = yard.lights[i]
 			var shiver := 1-.35*(1-power)*absf(sin(storm.clock*(9+i)+i))
 			lamp.show()
 			lamp.light_energy = maxf(dark,on)*15*power*shiver
-			loan.put(lamp,"light_volumetric_fog_energy",lerpf(1,2.6,deep))
+			loan.put(lamp,"light_volumetric_fog_energy",lerpf(1,1.7,deep))
 	elif lamps_up:
 		rest_lamps(yard)
 
@@ -219,3 +219,26 @@ func finish() -> void:
 	loan.give_back()
 	if lamps_up:
 		rest_lamps(storm.game.director.hours.yard)
+
+
+# Real lamps only: the crew's posts, and whatever the player has wired and fed.
+func find_lamps() -> void:
+	Weather.isles = []
+	if storm.core()<=0:
+		return
+	for lamp in lit_lamps():
+		if lamp.is_visible_in_tree() and lamp.light_energy>1:
+			Weather.isles.append([Vector3(lamp.global_position.x,0,lamp.global_position.z),lamp.omni_range*.55])
+
+
+func lit_lamps() -> Array:
+	var found: Array = storm.game.director.hours.yard.lights.duplicate()
+	for body in storm.game.yard.placed.values():
+		if body.has_node("Lamp") and body.get_meta("powered",false):
+			found.append(body.get_node("Lamp"))
+	return found
+
+
+# The crew's lamps hang off the yard's own supply. With a powerhouse behind them they hold; without, they sag with the gusts.
+func current() -> float:
+	return 1.0 if storm.game.plots.power.supply>0 else lerpf(.7,.22,storm.gust*storm.core())

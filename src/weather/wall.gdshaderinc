@@ -33,7 +33,8 @@ float form(vec3 w) {
 	float h = clamp(w.y / high, 0.0, 1.4);
 	float bow = -w.x * w.x / 11000.0 + 46.0 * sin(w.x * 0.0061 + 0.6) + 26.0 * sin(w.x * 0.0153 + 2.0);
 	float lean = high * (0.05 * smoothstep(0.0, 0.10, h) - 0.50 * pow(h, 2.4));
-	float face = w.z - bow - lean;
+	// The boils stand out ahead of the bare form, so it is set back by about their depth.
+	float face = w.z - bow - lean + 62.0;
 	float top = (w.y - high) * 0.8;
 	// A rounded union of the face and the crown.
 	vec2 k = max(vec2(face, top) + 70.0, 0.0);
@@ -52,5 +53,6 @@ float lobes(vec3 w, float fine) {
 	float mid = texture(billow, c.yzx / 520.0 + 0.7).r;
 	float sum = big * 0.50 + mid * 0.32 + 0.09;
 	if (fine > 0.01) sum += (texture(billow, c.zxy / 171.0).r - 0.5) * 0.17 * fine;
+	if (fine > 0.86) sum += (texture(billow, c.yzx / 61.0 + 0.4).r - 0.5) * 0.10 * smoothstep(0.86, 1.0, fine);
 	return sum;
 }

@@ -44,7 +44,7 @@ void fragment() {
 	float through = 1.0;
 	vec3 sum = vec3(0.0);
 	float seen_at = 0.0;
-	t += grain * 6.0;
+	t += grain * mix(1.5, 6.0, smoothstep(60.0, 300.0, wo.z));
 	bool near_nose = false;
 	float last = 999.0;
 	float last_h = 0.0;
