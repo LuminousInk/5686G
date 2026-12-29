@@ -19,7 +19,7 @@ static func stand(body: Person, delta: float) -> void:
 			continue
 		var chest := Creatures.middle(enemy)
 		var away := eye.distance_to(chest)
-		if away<best and body.game.ray(eye,chest,[body.get_rid(),body.game.player.get_rid()]).get("collider")==enemy:
+		if away<minf(best,Weather.reach(34.0,enemy.position)) and body.game.ray(eye,chest,[body.get_rid(),body.game.player.get_rid()]).get("collider")==enemy:
 			best = away
 			goal = enemy
 	if not goal:

@@ -89,3 +89,8 @@ Cut, layered and filtered by `tools/asset-pipeline/build_feel_audio.py`.
 | Sound Effects Pack | OwlishMedia | CC0 1.0 | https://opengameart.org/content/sound-effects-pack | step.dirt, step.ballast, step.brick, step.plank, gear.cloth, body.land, breath.hard, breath.slow, impact.brick, case.soft, prop.bucket, prop.tyre, tin.creak |
 | Windy Ambient Noise | Some Weirdo | CC0 1.0 | https://opengameart.org/content/windy-ambient-noise | wind.yard |
 <!-- /feel -->
+## Dust storm
+
+`archive/audio/storm/` is written by `tools/asset-pipeline/build_storm.py` out of recordings listed above, slowed, filtered, layered and looped:
+Wind by IgnasD (CC0 1.0), Fantozzi's Footsteps by Fantozzi (CC0 1.0), Impact by qubodup (CC0 1.0), Sci-Fi Sounds by Kenney (CC0 1.0),
+Thunder / Lightning Ambience by Gregor Quendel (CC-BY 4.0).

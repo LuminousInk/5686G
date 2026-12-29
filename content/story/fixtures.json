@@ -301,6 +301,37 @@
     "ending_sent"
    ],
    "text": "FUEL OIL\n\nThe paint is fresh, and it has been fresh a lot of times. Where it has flaked, there is older lettering underneath:\n\nVAULT-TEC CORPORATION. CONSIGNEE: DALLAS.\nF.E.V. - DO NOT OPEN. DO NOT VENT. DO NOT TOUCH FACE.\n\nThe seal on the valve has never been broken. It is very slightly warm."
+  },
+  {
+   "id": "storm_cache",
+   "at": [
+    -7.2,
+    -0.14,
+    31.7
+   ],
+   "yaw": 14,
+   "model": "prop/salvage_crate",
+   "scale": 0.6,
+   "size": [
+    0.8,
+    0.45,
+    0.55
+   ],
+   "verb": "Dig it out",
+   "event": "storm_cache_open",
+   "title": "Crate the wind dug up",
+   "if": [
+    "haboob_waybill"
+   ],
+   "unless": [
+    "storm_cache_open"
+   ],
+   "items": {
+    "metal_scrap": 6,
+    "circuitry": 2,
+    "rubber": 2
+   },
+   "text": "BRAZOS BONEYARD STORES. DO NOT LOSE.\n\nIt has been two hundred years and a foot and a half of dirt. Inside: fittings, wire, a coil of gasket rubber, and a requisition slip asking who lost the last one."
   }
  ]
 }

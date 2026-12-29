@@ -246,7 +246,7 @@ func track(body: StaticBody3D) -> void:
 		if not game.targets.has(enemy) or not enemy.visible:
 			continue
 		var center := Creatures.middle(enemy)
-		if origin.distance_to(center) >= best:
+		if origin.distance_to(center) >= minf(best,Weather.reach(12.0,enemy.position)):
 			continue
 		if game.ray(origin,center,[body.get_rid()]).get("collider") == enemy:
 			best = origin.distance_to(center)

@@ -37,6 +37,7 @@ var story: Story
 var people: People
 var score: Score
 var fixtures: Fixtures
+var storm: Weather
 var director: Director
 var news := News.new()
 var reach := Interact.new(self)
@@ -118,6 +119,8 @@ func _ready() -> void:
 	score = Score.new(self)
 	add_child(score)
 	sounds.score = score
+	storm = Weather.new(self)
+	add_child(storm)
 	# Only one title/pause owner; retain the existing GameShell outside Claude's Front mode.
 	if not Front.wanted():
 		shell = GameShell.new(self)

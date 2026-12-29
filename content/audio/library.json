@@ -1579,6 +1579,30 @@
 			"gain": -7,
 			"bus": "SFX",
 			"credit": "Gunshots by kurt (CC0 1.0)"
+		},
+		"storm.tin": {
+			"gain": -6,
+			"credit": "Impact by qubodup (CC0 1.0); Sci-Fi Sounds by Kenney (CC0 1.0)",
+			"files": [
+				"res://archive/audio/storm/tin_1.ogg",
+				"res://archive/audio/storm/tin_2.ogg",
+				"res://archive/audio/storm/tin_3.ogg"
+			],
+			"bus": "SFX",
+			"reach": 120
+		},
+		"storm.buckle": {
+			"gain": -8,
+			"credit": "80 CC0 RPG SFX by rubberduck (CC0 1.0); 100 CC0 metal and wood SFX by rubberduck (CC0 1.0)",
+			"files": [
+				"res://archive/audio/sfx/pickup_metal_1.ogg",
+				"res://archive/audio/sfx/pickup_metal_2.ogg",
+				"res://archive/audio/sfx/pickup_metal_3.ogg",
+				"res://archive/audio/sfx/pickup_metal_4.ogg",
+				"res://archive/audio/sfx/pickup_metal_5.ogg"
+			],
+			"bus": "SFX",
+			"reach": 60
 		}
 	},
 	"music": {
