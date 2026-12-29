@@ -195,6 +195,16 @@ godot --path src --resolution 1280x720 --rendering-method forward_plus --renderi
 
 # Wattz and Austin checkpoint
 
+## Light and materials • 29 December 2026
+
+Review `codex/roadside-light` at [07d7c1f](https://github.com/LuminousInk/5686G/commit/07d7c1f0238c0051f615c20770be973b86c7fd54) on combined review base `a15fa729c3548cfd314b1d70a444a762e1ee6893`. No new placements or source files for the art. The location and asset tables below still apply. [Replay the lighting checks](tools/asset-pipeline/forecourts/README.md#checking-daylight-and-dialogue-focus) on a fresh private stage. Rebuild the forecourt scripts for existing private installs.
+
+- Local dust in the greenhouse, diner and Mart uses the sun's shadow map. Cooler distance fog separates the skyline. Brick, concrete and chipped enamel use existing packed maps. Lettered panels retain their quieter finish. Only High Forward+ dialogue uses the new lens. No changes to water, gameplay rules, saves, routes or collisions.
+- Godot 4.6.3 on software Vulkan passed both `SKIP_WORLD_CAPTURE=1 bash tools/render_qa.sh` (12 frames) and `bash tools/render_qa.sh world` (18 frames). World peaks were 974 draws, 2,103,265 visible triangles and 2,559,707,243 estimated bytes including reserve. Both reports matched the render input hash. Hardware performance remains unmeasured.
+- The private stage passed 18 lighting checks, 15,348 walking ticks and seven powered approaches with zero impacts. Matched 960 × 540 captures showed the Seed Exchange entrance (309 to 317 draws), glasshouse (354 to 358), Drumlin (638 to 638), Storm Watch (374 to 382) and dealer (279 to 279). The camera test used a private static Rocketbox dealer. No character or screenshots in Git.
+- `python tools/validate.py` passed. The final standalone `bash tools/verify.sh` returned `RESULT passed=357 failed=0`, `SCARLET_STREAMED_DIALOGUE_PASS` and `CLASS_PICKER_SUMMARY 28/0`. Under concurrent rendering an earlier run crashed after Gate A2 with a wrong-thread propagate_notification error. A separate run held the opening at page 2 instead of 3 (356/357). A0 alone and the unchanged standalone suite passed. Watch for recurrence. Warnings remain for navigation edges, ObjectDB shutdown and SubViewport placement. Yard captures and both portrait versions reported seven leaked texture RIDs on exit even after two cleanup trials.
+- Preserve the Capitol override from South Codex `3cf686c` after regional targets are calculated. The isolated three-way director test passed 58 comparisons including city center, edge and exit. The full branches remain separate. Next replay the combined Austin approach and regenerate renderer evidence on the integration checkout. Check target hardware and the shutdown warnings before release.
+
 ## Blackland, Storm Watch and Drumlin
 
 [1948556](https://github.com/LuminousInk/5686G/commit/1948556e4e957f901ed2ca28b3033e24c5fcd80a) continues from c3ed5c7 on `codex/wattz-austin`. [Issue #1](https://github.com/LuminousInk/5686G/issues/1#issuecomment-8170420964) · [Replay and source IDs](tools/asset-pipeline/forecourts/README.md) · [Exact archive nodes](tools/asset-pipeline/forecourts/models.json) · [Hosted run](https://github.com/LuminousInk/5686G/actions/runs/52425047145)
