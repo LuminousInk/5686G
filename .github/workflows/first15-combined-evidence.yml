@@ -1,0 +1,135 @@
+name: First 15 exact combined source renderer and native evidence
+on:
+  push:
+    branches: [dot/first15-combined-evidence-20261229]
+permissions:
+  contents: read
+concurrency:
+  group: first15-combined-evidence-20261229
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c176a23c8f87e6705a4ac5e3b77e20aa75580a19
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema==4.26.0 Pillow==13.0.0
+      - name: Install software Vulkan and Xvfb
+        run: sudo apt-get update -qq && sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Install pinned Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Exact source and clean initial import
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = c176a23c8f87e6705a4ac5e3b77e20aa75580a19
+          test "$(git hash-object content/story/pages.json)" = cf259522aed9c38dcf3a18f9baafc86fccb5c5d1
+          test "$(git hash-object content/story/quests.json)" = 40c795ae0e4946819a05803e308f5c31877ea7a9
+          test "$(git hash-object src/story/director.gd)" = 5e36e9e83cc07eb293ac203f1ec1a3d58831e946
+          test "$(git hash-object src/story/people.gd)" = ff35cc56188769d1c4a79a13818b27d18df87022
+          test "$(git hash-object src/story/person.gd)" = ae2435feede9748c385894ece413c037da7cf12a
+          test "$(git hash-object src/story/person_raid_detour.gd)" = 31805bf3ccab8e161db6ab3f280d81faf514bbd0
+          test "$(git hash-object src/story/story.gd)" = 56e29f75b11bf16b2b5964a638ebe57b2df00ff7
+          test "$(git hash-object src/tests/campaign_opening.gd)" = 9beb7ae0b78537b0b4f557dc68eb31041a92a4f6
+          test "$(git hash-object tools/render_qa.sh)" = dd7ac057c74b741a54850985c1d0be93d9983c10
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test "$(git hash-object tools/world_budget.py)" = ca23cb10755a0fbea6e47bdb127a439f747e8fb5
+          godot --headless --path src --import 2>&1 | tee unified-import.log
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' unified-import.log; then exit 1; fi
+      - name: Actual Phase 3 and all world views
+        run: |
+          set -euo pipefail
+          SKIP_WORLD_CAPTURE=1 LP_NUM_THREADS=2 QA_TIMEOUT=720s bash tools/render_qa.sh 2>&1 | tee unified-render.log
+          export QA_DIR="$PWD/artifacts/visuals" LP_NUM_THREADS=2 LIBGL_ALWAYS_SOFTWARE=1
+          mkdir -p "$QA_DIR"
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          export VK_DRIVER_FILES="${icds[0]}"
+          for view in highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket poseidon paluxy relief boxcar_gate capitol mission stockyards walk entry chapel; do
+            export WORLD_VIEW="$view"
+            echo "Starting $view"
+            timeout --kill-after=20s 420s xvfb-run -a godot --fixed-fps 30 --path src --resolution 1280x720 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- world 2>&1 | tee "unified-world-$view.log"
+            grep -Fq "$view.png mean=" "unified-world-$view.log"
+            grep -qi llvmpipe "unified-world-$view.log"
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "unified-world-$view.log"; then exit 1; fi
+            test -s "$QA_DIR/$view.png"
+            test -s "$QA_DIR/$view.json"
+            echo "::notice::Captured $view"
+          done
+          python tools/world_budget.py "$QA_DIR"
+          cp "$QA_DIR/world_budget.json" artifacts/world_budget.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          phase=json.loads(Path('artifacts/phase3_budget.json').read_text())
+          world=json.loads(Path('artifacts/world_budget.json').read_text())
+          assert phase['render_inputs_sha256']==world['render_inputs_sha256']
+          assert len(phase['png_sha256'])==13 and 'gi_comparison_sheet.png' in phase['png_sha256']
+          assert len(world['frames'])==18 and len(world['png_sha256'])==18
+          assert phase['pass'] is True and world['passed'] is True
+          PY
+      - name: Verify integrated tracked-only runtime
+        run: |
+          set -o pipefail
+          bash tools/verify.sh 2>&1 | tee unified-verify.log
+      - name: Verify newly integrated North source routes
+        run: |
+          set -euo pipefail
+          root="$PWD"
+          work=$(mktemp -d)
+          mkdir -p "$work/user"
+          export XDG_DATA_HOME="$work/user"
+          for route in waco transfer triage motor_pool press handoff north_route brass; do
+            NORTH_MODELS=0 BRAZOS_TRACE="$work/$route.csv" NORTH_DRIVE="$work/drive.csv" timeout 180 godot --headless --fixed-fps 60 --path src -s "$root/tools/waco_exchange/$route.gd" 2>&1 | tee "unified-north-$route.log"
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "unified-north-$route.log"; then exit 1; fi
+          done
+      - name: Verify North highway and Eden documented source fallback
+        run: |
+          set -euo pipefail
+          unset LONESTAR_MODELS LONESTAR_ROADS || true
+          python tools/north/test_stage.py
+          python tools/north/check_layout.py --strict
+          python tools/eden/check_layout.py
+          root="$PWD"
+          for route in north/visit north/decks eden/works eden/threshold; do
+            work=$(mktemp -d)
+            mkdir -p "$work"/{home,cache,config,data}
+            log="unified-${route//\//-}.log"
+            HOME="$work/home" XDG_CACHE_HOME="$work/cache" XDG_CONFIG_HOME="$work/config" XDG_DATA_HOME="$work/data" timeout 300 godot --headless --fixed-fps 60 --path src -s "$root/tools/$route.gd" 2>&1 | tee "$log"
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
+          done
+      - name: Play actual canonical campaign and imported COGITO feedback
+        run: |
+          set -o pipefail
+          scratch=$(mktemp -d)
+          mkdir -p "$scratch"/{home,cache,config,data}
+          export HOME="$scratch/home" XDG_CACHE_HOME="$scratch/cache" XDG_CONFIG_HOME="$scratch/config" XDG_DATA_HOME="$scratch/data"
+          LONESTAR_FRONT=1 LONESTAR_TOUCH=1 timeout 240 godot --headless --fixed-fps 60 --path src -s res://tests/campaign_opening.gd 2>&1 | tee unified-campaign.log
+          grep -F 'NEXT_RAID_AND_LEAD_PASS' unified-campaign.log
+          if grep -E 'SCRIPT ERROR|Parse Error|OPENING_HOLD' unified-campaign.log; then exit 1; fi
+          wheel=$(mktemp -d)
+          mkdir -p "$wheel"/{home,cache,config,data}
+          HOME="$wheel/home" XDG_CACHE_HOME="$wheel/cache" XDG_CONFIG_HOME="$wheel/config" XDG_DATA_HOME="$wheel/data" LONESTAR_FRONT=1 LONESTAR_TOUCH=1 timeout 90 godot --headless --fixed-fps 60 --path src -s res://tests/cogito_reload_feedback.gd 2>&1 | tee unified-cogito.log
+          grep -F 'COGITO_WHEEL_NATIVE_RESULT 8/0' unified-cogito.log
+          if grep -E 'SCRIPT ERROR|Parse Error|COGITO_WHEEL_HOLD' unified-cogito.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: first15-combined-source-evidence
+          path: |
+            artifacts/phase3/
+            artifacts/visuals/
+            artifacts/phase3_budget.json
+            artifacts/world_budget.json
+            unified-*.log
+          retention-days: 7
