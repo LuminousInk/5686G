@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 30c9322001afccdf24da667a579647b92ea0ebf0
+          ref: 6799ce8edbc3a6d75d07bb3430321dffcc21107b
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -31,10 +31,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = 30c9322001afccdf24da667a579647b92ea0ebf0
+          test "$(git rev-parse HEAD)" = 6799ce8edbc3a6d75d07bb3430321dffcc21107b
           test "$(git hash-object content/story/talk/ticket.dialogue)" = b54724008f95c1fa30a4327e0800d703216aa43d
           test "$(git hash-object src/gameplay/thumbs.gd)" = c6a6648a45ad19d4b265befdffe82ce769f2f768
-          test "$(git hash-object src/tests/campaign_mobile_decisions.gd)" = 940fa4768dfc3eaecbda1f9b3253ac323d579044
+          test "$(git hash-object src/tests/campaign_mobile_decisions.gd)" = 0712bb9448dd02869c0a9f0ffbe95bb8cfe54b95
           git log -1 --format='%H %s'
       - name: Import exact tracked candidate and exercise both real regressions
         shell: bash
