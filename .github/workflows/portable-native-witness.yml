@@ -12,6 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -24,6 +25,34 @@ jobs:
           unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
           chmod +x godot
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Verify exact BELL layout change and prepare separate witnesses
+        run: |
+          set -euo pipefail
+          test "$(git cat-file -p HEAD | sed -n 's/^parent //p')" = 82ced943a7ce6dca27f76c24baeb9565b8bed64f
+          git show 82ced943a7ce6dca27f76c24baeb9565b8bed64f:src/gameplay/thumbs_portrait_layout.gd > "$RUNNER_TEMP/layout-before.gd"
+          test "$(git hash-object "$RUNNER_TEMP/layout-before.gd")" = e98d9c18b097bc624e8b4f389719c3585073b734
+          test "$(git hash-object src/gameplay/thumbs_portrait_layout.gd)" = c4e1cb07bc8a09bddaf57a718660f8a48c1d4cd7
+          python - <<'PY2'
+          from pathlib import Path
+          from hashlib import sha1,sha256
+          import os
+          pins={'src/gameplay/front.gd': '38f2ddb26b6d4afdfee9a9498bfd4ed03c031f71', 'src/gameplay/pad_pages.gd': '062d820fe3e0591290a73f3d3dfe077144718578', 'src/gameplay/pad_pause_actions.gd': '823435e0ce35ea39275dc08412a6026397454a5a', 'src/gameplay/pad_screen.gd': '82579d6bced1da13d69c99c96831b8a282022a2b', 'src/gameplay/thumb_decisions.gd': 'b282e7ee433986f90cf3cb9c6b7f92669a005d7b', 'src/gameplay/thumbs.gd': '5aec5b2aad36082372cf399a8ada678a5e14cf8e', 'src/private_preview/source_quartermaster.gd': '9343e5d6dd952840174573df592b66929a543860', 'src/story/authored_repeat.gd': 'cfdb81b25bad390e9e32fd1c03517b8141b4736c', 'src/story/person_authored_presentation.gd': 'b4767112aafd4f594f39a68cdcb46fcbdccac53b', 'src/tests/authored_repeat_native.gd': 'b13a6fc4de6c1383dbaf7f347761c546ebabcb1a', 'src/tests/campaign_mobile_decisions.gd': 'f5759a9f2bb5702d596a46030a98138a91d85aa0', 'src/tests/yard_uv_tangent_native.gd': '8be535db0b660a2120939414f5da39a436504e42', 'src/world/yard_earthwork.gd': 'eea6379ea4fef348803fb0564ca7f60428cc575a', 'src/world/yard_uv_tangents.gd': 'f63ee8c4ebe7bf5d55e0a0da2c0c5c1b5f223c27', 'src/gameplay/thumbs_portrait_layout.gd': 'c4e1cb07bc8a09bddaf57a718660f8a48c1d4cd7'}
+          for path,expected in pins.items():
+           data=Path(path).read_bytes()
+           assert sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()==expected,path
+          temp=Path(os.environ["RUNNER_TEMP"])
+          src=Path("src/tests/campaign_mobile_decisions.gd")
+          text=src.read_text()
+          assert text.count(' await mobile_touch(98,at,true);await mobile_touch(98,at,false,true)\n if not require(not game.yard.defense.active and game.story.order==order and game.bag.stock==stock,"actual canceled mobile BELL preserves leader decision"):return false')==1
+          route=text.replace(' await mobile_touch(98,at,true);await mobile_touch(98,at,false,true)\n if not require(not game.yard.defense.active and game.story.order==order and game.bag.stock==stock,"actual canceled mobile BELL preserves leader decision"):return false',' var t:Thumbs=game.front.thumbs\n var local:Vector2=t.get_global_transform_with_canvas().affine_inverse()*at\n var actual_hits:Array=t.pads.filter(func(p):return local.distance_to(p.at)<=p.r*1.18)\n if not require(actual_hits.size()==1 and actual_hits[0].id=="V" and actual_hits[0].text=="BELL" and actual_hits[0].r*2.36>=44.,"actual public BELL accepted circle uniquely owned and >=44 logical px"):return false\n bell_trace(game,at,"before_down",order,stock)\n await mobile_touch(98,at,true)\n bell_trace(game,at,"after_down",order,stock)\n await mobile_touch(98,at,false,true)\n bell_trace(game,at,"after_cancel",order,stock)\n if not require(not game.yard.defense.active and game.story.order==order and game.bag.stock==stock,"actual canceled mobile BELL preserves leader decision"):return false')+'\n# Diagnostic-only state trace. Do not call target()/lay(), force actor state,\n# change a touch, or modify any previous assertion.\nfunc bell_trace(game,at:Vector2,phase:String,order:Array,stock:Dictionary)->void:\n var t:Thumbs=game.front.thumbs\n var local:Vector2=t.get_global_transform_with_canvas().affine_inverse()*at\n var raw_hits:Array=[]\n var local_hits:Array=[]\n for p in t.pads:\n  if at.distance_to(p.at)<=p.r*1.18:raw_hits.append([p.id,p.text,p.at,p.r])\n  if local.distance_to(p.at)<=p.r*1.18:local_hits.append([p.id,p.text,p.at,p.r])\n var diff:Dictionary={}\n for id in stock:\n  if game.bag.stock.get(id,0)!=stock[id]:diff[id]=[stock[id],game.bag.stock.get(id,0)]\n for id in game.bag.stock:\n  if not stock.has(id):diff[id]=[0,game.bag.stock[id]]\n print("PUBLIC_BELL_DIAGNOSTIC phase=",phase," at=",at," local=",local," mode=",t.mode," current=",t.current()," size=",t.size," raw_hits=",raw_hits," local_hits=",local_hits," finger=",t.decisions.finger," picked=",t.decisions.picked," valid=",t.decisions.valid," held=",t.held," active=",game.yard.defense.active," label=",game.director.label," attackers=",game.yard.defense.attackers.size()," due=",game.director.due()," ready=",game.director.ready_to_ring()," order_same=",game.story.order==order," order=",game.story.order," stock_same=",game.bag.stock==stock," stock_diff=",diff)\n'
+          geometry='extends SceneTree\nconst Layout=preload("res://gameplay/thumbs_portrait_layout.gd")\nvar checks:=0\nvar failed:=0\nfunc _initialize()->void:run.call_deferred()\nfunc ck(ok:bool,label:String)->void:\n print("BELL_LAYOUT_","PASS " if ok else "HOLD ",label)\n checks+=int(ok);failed+=int(not ok)\nfunc pad(rows:Array,id:String,text:String,x:float,y:float,r:float,size:Vector2)->void:\n var u:=size.y/720.\n rows.append({"id":id,"text":text,"at":Vector2(size.x-x*u if x>=0 else size.x*.5,size.y-y*u if y>=0 else -y*u),"r":r*u})\nfunc source_pads(size:Vector2,mode:String,eat:bool)->Array:\n var rows:Array=[]\n if mode=="walk":\n  pad(rows,"fire","FIRE",165,265,66,size);pad(rows,"aim","AIM",315,215,46,size);pad(rows,"R","LOAD",325,325,40,size)\n  pad(rows,"swap","GUN",430,215,38,size);pad(rows,"Space","JUMP",70,390,40,size)\n  pad(rows,"E","DRIVE",230,405,46,size);pad(rows,"T","TRUNK",340,430,40,size)\n  pad(rows,"Escape","MENU",70,-62,38,size);pad(rows,"Tab","PAD",165,-62,38,size);pad(rows,"B","BUILD",260,-62,38,size)\n  if eat:pad(rows,"H","EAT",355,-62,38,size)\n  pad(rows,"V","BELL",-1,-70,50,size)\n else:\n  pad(rows,"Escape","CLOSE",70,-62,44,size);pad(rows,"B","BY HAND",180,-62,44,size);pad(rows,"V","BELL",290,-62,44,size)\n return rows\nfunc bound(rows:Array,size:Vector2)->Dictionary:\n var v:Dictionary=rows.back()\n var at:Vector2=v.at\n var radius:float=v.r*1.18\n var links:Array=[]\n var hits:Array=[]\n var gap:=INF\n for p in rows:\n  if p.id=="V":continue\n  var clearance:float=at.distance_to(p.at)-radius-p.r*1.18\n  gap=minf(gap,clearance)\n  if clearance<0.:links.append(p.id)\n  if at.distance_to(p.at)<=p.r*1.18:hits.append(p.id)\n return {"at":at,"diameter":radius*2,"in_bounds":at.x>=radius and at.y>=radius and at.x<=size.x-radius and at.y<=size.y-radius,"overlap":links,"center_other_hits":hits,"gap":gap}\nfunc run()->void:\n var path:=""\n for arg in OS.get_cmdline_user_args():\n  if arg.begins_with("--base-layout="):path=arg.trim_prefix("--base-layout=")\n if path.is_empty() or not FileAccess.file_exists(path):quit(2);return\n var prior:=GDScript.new()\n prior.source_code=FileAccess.get_file_as_string(path)\n if prior.reload()!=OK:quit(2);return\n for sz in [Vector2(320,568),Vector2(390,844),Vector2(568,320),Vector2(844,390),Vector2(1280,1280)]:\n  for mode:String in ["walk","map"]:\n   for eat:bool in ([false,true] if mode=="walk" else [false]):\n    var old:=source_pads(sz,mode,eat)\n    var now:=old.duplicate(true)\n    prior.call("apply",old,sz,mode)\n    Layout.apply(now,sz,mode)\n    var b:=bound(old,sz);var a:=bound(now,sz)\n    var equal:=true\n    for i in old.size()-1:equal=equal and old[i]==now[i]\n    var original_safe:bool=b.in_bounds and b.diameter>=43.999 and b.overlap.is_empty()\n    print("BELL_LAYOUT_GEOMETRY size=",sz," mode=",mode," eat=",eat," before=",b," after=",a," nonbell_exact=",equal)\n    ck(equal and a.in_bounds and a.diameter>=43.999 and a.overlap.is_empty() and a.center_other_hits.is_empty(),"all other pads exact; BELL unique and visible "+str(sz)+" "+mode+" eat="+str(eat))\n    if original_safe:ck(old.back()==now.back(),"valid original BELL preserved exactly "+str(sz)+" "+mode+" eat="+str(eat))\n    if sz==Vector2(1280,1280) and mode=="walk" and eat:ck(b.center_other_hits.has("H") and not a.center_other_hits.has("H"),"exact hosted square EAT overlap eliminated")\n print("BELL_LAYOUT_RESULT passed=",checks," failed=",failed)\n quit(0 if failed==0 else 2)\n'
+          assert sha256(route.encode()).hexdigest()=="fb028d1746f941ecae0a4de95fd4a368dee5d0615177952c243758cb9fcc5415"
+          assert sha256(geometry.encode()).hexdigest()=="f4ee3d0aa3a38ca07ef1265a85271ea3e56afed214533f9b936793e3f1644595"
+          (temp/"bell-actual-route.gd").write_text(route)
+          (temp/"bell-geometry.gd").write_text(geometry)
+          print("EXACT_BELL_CANDIDATE_SOURCE_PINS",len(pins))
+          PY2
+          git diff --exit-code
       - name: Compile tracked source
         run: |
           set -euo pipefail
@@ -46,8 +75,16 @@ jobs:
           grep -q 'PUBLIC_REPEAT_SYNTHETIC 8 passed 0 held' "$RUNNER_TEMP/portable-logs/repeat.log"
           run_witness tangents godot --headless --fixed-fps 60 --path src --script res://tests/yard_uv_tangent_native.gd
           grep -q 'YARD_UV_TANGENT_TRACKED_PASS' "$RUNNER_TEMP/portable-logs/tangents.log"
-          run_witness mobile env LONESTAR_FRONT=1 LONESTAR_TOUCH=1 godot --headless --fixed-fps 60 --resolution 390x844 --path src --script res://tests/campaign_mobile_decisions.gd
+          run_witness bell_geometry godot --headless --path src --script "$RUNNER_TEMP/bell-geometry.gd" -- --base-layout="$RUNNER_TEMP/layout-before.gd"
+          grep -Eq 'BELL_LAYOUT_RESULT passed=[1-9][0-9]* failed=0' "$RUNNER_TEMP/portable-logs/bell_geometry.log"
+          test "$(grep -c '^BELL_LAYOUT_GEOMETRY ' "$RUNNER_TEMP/portable-logs/bell_geometry.log")" = 15
+          grep -q 'exact hosted square EAT overlap eliminated' "$RUNNER_TEMP/portable-logs/bell_geometry.log"
+          run_witness mobile env LONESTAR_FRONT=1 LONESTAR_TOUCH=1 godot --headless --fixed-fps 60 --resolution 390x844 --path src --script "$RUNNER_TEMP/bell-actual-route.gd"
+          grep -q 'actual public BELL accepted circle uniquely owned' "$RUNNER_TEMP/portable-logs/mobile.log"
+          grep -q 'PUBLIC_BELL_DIAGNOSTIC phase=after_cancel' "$RUNNER_TEMP/portable-logs/mobile.log"
           grep -q 'FIRST15_ACTUAL_INTERACTION_ROUTE_PASS' "$RUNNER_TEMP/portable-logs/mobile.log"
+          grep -q 'NEXT_RAID_AND_LEAD_PASS' "$RUNNER_TEMP/portable-logs/mobile.log"
+          git diff --exit-code
       - uses: actions/upload-artifact@v4
         if: always()
         with:
