@@ -80,6 +80,10 @@ func read_zone(id: String, output: Dictionary, prepare: Callable) -> void:
 	decoded.spawn_offset = location(id,decoded.vehicle_spawn,lattice)-decoded.origin
 	var paths: Dictionary[String, bool] = {}
 	for entry: Dictionary in decoded.objects:
+		# Keep the university behind the dome and clear the west hotel block.
+		if id=="capitol" and profile.austin and entry.id=="ut_tower_12":
+			entry.transform.pos = [-17,0,-137]
+			entry.transform.scale = [.61,.61,.61]
 		entry.position_in_sector = location(id,entry.transform.pos,lattice)-decoded.origin
 		var path := resolver.lookup(entry)
 		entry.resolved = path
@@ -182,6 +186,8 @@ func start_sector(id: String, data: Dictionary) -> void:
 	building[id] = data.objects
 	sector = id
 	sector_started.emit(id,data.objects)
+	if id=="capitol" and profile.austin:
+		preload("res://world/south/congress.gd").new().schedule(root,profile,steps)
 
 func place(id: String, entry: Dictionary) -> void:
 	if not entry.get("resolved","").is_empty():

@@ -3,6 +3,7 @@ extends Node
 const CLIMATES := {
 	"iron":["e2bd86",.00055],"metro":["54bc66",.005],"chalk":["b6a678",.0023],
 	"scorch":["c17a40",.0023],"hollow":["ba5965",.002],"blacktop":["e2c19c",.00168]}
+var near_capitol := false
 var current := "iron"
 var exposure := 0.0
 var ambient := AudioStreamPlayer.new()
@@ -67,6 +68,18 @@ func update(at: Vector3, dt: float) -> void:
 	var density: float = CLIMATES[current][1]
 	if current=="iron" and fmod(clock,420)>390:
 		density = .004
+	# Let the low autumn sun reach the street. Ease back to the original
+	# blacktop haze and shadow range before leaving the city reserve.
+	if world.relief.austin:
+		var blend := 1.-smoothstep(198.,425.,Vector2(at.x-8.,at.z-3376.).length())
+		if blend>0. or near_capitol:
+			near_capitol = blend>0.
+			haze = haze.lerp(Color("d6c4ac"),blend)
+			density = lerpf(density,.00083,blend)
+			env.adjustment_contrast = lerpf(1.11,1.21,blend)
+			world.daylight.sun.directional_shadow_max_distance = lerpf(235.,342.,blend)
+			world.daylight.sun_energy = lerpf(2.85,3.52,blend)
+			world.daylight.ambient_energy = lerpf(.83,.61,blend)
 	var weight := 1.-exp(-dt*1.6)
 	# Cut exposure as the bright scattering layer builds over the Metroplex.
 	env.tonemap_exposure = lerpf(env.tonemap_exposure,.36 if current=="metro" else .74,weight)
