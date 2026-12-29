@@ -2,15 +2,15 @@
 
 ## Where to go
 
-Travel to Dealey Crater and face west from the feeder road. Follow the
+Travel to Dealey Crater and face west from I-35. Follow the
 yellow bus under the lower bridge. Trinity Coach has a working entrance
 beneath the travel sign. Climb the wooden stairs beside the counter, take
 the last dispatch receiver and cross the breach behind the desk. Turn
 north over the stranded bus, then south on the raised lane to get back
 to the ridge. Stay in the open lane past the van.
 
-The frontage road loops west by the hotel and joins the existing feeder
-near the long bend. The repair bay opposite the coach row opens behind
+The frontage road crosses the north railway at grade. Its western end
+bends around the hotel and meets the track again. The repair bay opposite the coach row opens behind
 the pump islands. The hanging train marks the north approach. Its cars
 and the boarded hotel are landmarks. The ticket hall and the repair bay
 are explorable.
@@ -57,6 +57,7 @@ run_witness() {
 }
 DFW_LEDGER="$P/placements.csv" run_witness survey dealey
 run_witness walk
+run_witness pursuit
 for lane in local local_back north south spur return
 do
   run_witness drive "$lane"
@@ -82,7 +83,18 @@ signs and suspended spans need separate attachment review. A supporting
 contact does not rule out every intersection. The player witness checks
 continuous travel and floor heights. The receiver uses the interaction
 ray, existing circuitry inventory, a sector delta and full save restore.
+The pursuit witness seeds the existing Dealey nest and measures two
+actors closing on the bridge, the coach stop and the western corner.
+It uses the normal encounter director, activation distance and attacks.
+Each case requires both actors to enter lunge range and a real hit
+on the player. Set DFW_SEED to repeat a different layout. DFW_TRACE=1
+prints contacts. DFW_SOURCE_ONLY=1 checks the same seed on a fresh
+unpacked checkout without a private pack. The public test can fail at
+the north rail edge.
+
 The truck witness uses the game's chassis, steering, brake and exit.
+The two spur runs follow the north railway as truck clearance tests.
+The road runs use I-35 and the full local frontage in both directions.
 Each driving launch starts at the selected approach. Timings report CPU
 work per assembly in microseconds and exclude prefetch. Run comparisons
 with other renders stopped. Renderer counters and timings on a software
@@ -110,7 +122,7 @@ city address or atmosphere setting changes here. Keep these scripts on
 the same revision as the zone data. Do not ship owner art or the private
 project without a separate rights decision.
 
-## Initial Dealey timings
+## Initial Dealey timings at 95906e8
 
 Nine fresh headless 4.6.3 launches on one cloud host, rotating order,
 three launches per mode. Same 143 placements, no concurrent rendering.
@@ -128,3 +140,27 @@ Use the split cache for the owner build. It removes the worst initial
 spike on the railway. The largest step still exceeds the streaming
 target. The next hot spots were the brush material and large vehicle
 shapes. Frame rate on target hardware remains unmeasured.
+
+## Checking a change in the same light
+
+Use the frame command above with DFW_PROFILE_SAMPLES=20 and the cameras
+`service dispatch frontage`. The first four frames warm each shot. The
+diagnostic then forces a draw and reads back the viewport each time.
+This synchronizes the driver and excludes image encoding, idle time and
+gameplay ticks. Report frame counters separately from elapsed times.
+
+On the cloud software renderer at 1280 × 720, the shadow and geometry
+trial before the rail crossing produced these results. Medians use the
+two central samples. Times include synchronous readback.
+
+| Camera | Calls before → trial | Median seconds before → trial |
+| --- | ---: | ---: |
+| Service | 775 → 662 | 3.218 → 3.100 |
+| Dispatch | 1,197 → 927 | 3.327 → 3.269 |
+| Frontage | 1,074 → 824 | 3.408 → 3.499 |
+
+The cache added about 3.1 MiB on disk. Reported graphics memory rose
+by 4,566,032 bytes. The headless setup witness reported a median worst
+step of 16.5 ms in three launches. Timing remains above the 1.5 ms
+streaming goal. Lower draw counts have not established a frame rate
+improvement. Measure on target hardware before changing graphics tiers.

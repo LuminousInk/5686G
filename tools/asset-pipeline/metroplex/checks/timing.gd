@@ -78,7 +78,7 @@ func mount(key: String) -> bool:
 	var actions := 0
 	var costs := {}
 	var timings: Array[int] = []
-	for i in 800:
+	for i in 3200:
 		if s.steps.is_empty():
 			break
 		await process_frame

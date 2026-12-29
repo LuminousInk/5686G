@@ -10,6 +10,9 @@ var folder := OS.get_environment("DFW_FRAMES")
 var failed := false
 const VIEWS := {
 	"dealey": {
+		"cutover":[[-24.,2.,-1.6],[-50.,-23.,-5.],64.,true],
+		"crossing":[[-33.,-9.,-20.],[-23.,-25.7,-5.],54.],
+		"coach_apron":[[-46.3,1.8,-4.55],[-55.,-24.5,-10.5],53.,true],
 		"service":[[-94.,1.66,-7.],[-105.,-20.54,13.4],58.,true],
 		"bay":[[-106.01,-21.31,11.5],[-107.93,-21.22,18.],53.],
 		"terminal":[[-57.,1.68,-3.],[-63.,-20.24,-14.],64.,true],
@@ -104,6 +107,9 @@ func capture(key: String, id: String, shot: Array) -> bool:
 	for i in 4:
 		RenderingServer.force_draw(true,1./60.)
 		await process_frame
+	var count := clampi(int(OS.get_environment("DFW_PROFILE_SAMPLES")),0,120)
+	if count>0:
+		await profile(id,count)
 	var img = root.get_texture().get_image()
 	var path := folder.path_join(key+"_"+id+".png")
 	print("FRAME ",id," pack=",staged," eye=",at," look=",look," fov=",shot[2],
@@ -112,3 +118,24 @@ func capture(key: String, id: String, shot: Array) -> bool:
 		" graphics_bytes=",RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED))
 	root.disable_3d = true
 	return img.save_png(path)==OK
+
+
+# Synchronous diagnostic for like-for-like camera comparisons only. Reading
+# the viewport serializes the driver. Exclude PNG encoding and file I/O.
+func profile(id: String, count: int) -> void:
+	var samples: Array[int] = []
+	for i in count:
+		var start := Time.get_ticks_usec()
+		RenderingServer.force_draw(true,1./60.)
+		var image := root.get_texture().get_image()
+		var elapsed := Time.get_ticks_usec()-start
+		if image==null or image.is_empty():
+			failed = true
+			return
+		samples.append(elapsed)
+		await process_frame
+	print("SAMPLES ",id," us=",samples)
+	samples.sort()
+	var median := (samples[(count-1)/2]+samples[count/2])*.5
+	print("SYNC ",id," frames=",count," median_us=",median,
+		" p95_us=",samples[ceili(.95*count)-1]," max_us=",samples.back())

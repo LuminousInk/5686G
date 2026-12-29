@@ -121,12 +121,14 @@ def cache_shapes(project, godot):
     require(dest.is_dir() and not (dest / "hulls").exists(), "Expected a fresh private build")
     base = [godot, "--headless", "--path", str(project)]
     def checked(cmd):
-        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=1200)
         print(result.stdout, end="")
         result.check_returncode()
         require(not any(token in result.stdout for token in ("ERROR:", "Parse Error:")), "Engine reported an error")
     checked(base + ["--import"])
     sites = json.loads((HERE / "districts.json").read_text())
+    for name in sites:
+        checked(base + ["--script", f"res://archive/metroplex/{name}.gd", "--check-only"])
     checked(base + ["-s", str(HERE / "cache.gd"), "--", *sites])
     for name, roles in sites.items():
         (dest / (name + ".tscn")).write_text(scene(name, roles, dest / "hulls"))

@@ -229,7 +229,26 @@ func show_batch(key: String) -> void:
 	group.multimesh = mesh
 	group.visibility_range_end = clampf(mesh.mesh.get_aabb().size.length()*37,44,430)
 	group.visibility_range_end_margin = 6
+	group.lod_bias = .7
 	add_child(group)
+	if mesh.mesh.get_aabb().size.length()<1.5:
+		group.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	elif shapes.has(key) and shapes[key].has_meta("sun"):
+		var proxy := MultiMeshInstance3D.new()
+		var opaque := MultiMesh.new()
+		opaque.transform_format = MultiMesh.TRANSFORM_3D
+		opaque.mesh = shapes[key].get_meta("sun")
+		opaque.instance_count = mesh.instance_count
+		for i in opaque.instance_count:
+			opaque.set_instance_transform(i,batches[key][i])
+		proxy.multimesh = opaque
+		proxy.lod_bias = .48
+		proxy.name = "Shadow_"+key
+		proxy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		proxy.visibility_range_end = minf(group.visibility_range_end,265.)
+		proxy.visibility_range_end_margin = 6
+		group.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(proxy)
 
 
 func finish() -> void:

@@ -97,4 +97,3 @@ func stores() -> void:
 	item("parts",-115.42,APRON,12.54,90.)
 	for i in 3:
 		item("chain",-96.25,APRON,11.2+2.9*i,90.)
-		brush(area,-95.74,12.2+i*2.82,.43+.19*i)

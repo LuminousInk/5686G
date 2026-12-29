@@ -72,13 +72,14 @@ func run() -> void:
 func plan(lane: String) -> void:
 	if lane.begins_with("local"):
 		var service := preload("res://archive/metroplex/street.gd").new()
-		service.line(Vector2(-32.5,-4.43),Vector2(-129.,-4.43))
+		service.line(Vector2(-5.8,-4.43),Vector2(-129.,-4.43))
 		service.turn(Vector2(-129.,9.57),14.,-PI*.5,-PI)
 		service.line(Vector2(-143.,9.57),Vector2(-143.,66.))
 		if lane=="local":
 			service.path.reverse()
 		for p in service.path:
 			path.add_point(p)
+		service.free()
 	elif lane in ["north","south","spur","return"]:
 		var trunk := lane in ["north","south"]
 		var points := PackedVector2Array()

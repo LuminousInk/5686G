@@ -155,8 +155,6 @@ func ticket_row() -> void:
 	item("split",-90.12,-24.18,-10.33,186.)
 	item("coupe",-88.31,-24.011,-9.28,89.)
 	item("debris",-87.,-24.02,-8.39,11.,false)
-	for n in 3:
-		brush(area,-106.4+n*.37,-10.61+n*.45,.73-.1*n)
 
 
 func hotel() -> void:
@@ -176,20 +174,19 @@ func hotel() -> void:
 
 func bays() -> void:
 	# Lay-by back to street grade, screened from the second bus bay.
-	ramp(-55.,-24.81,-10.26,7.64,4.8,.031)
+	preload("res://archive/metroplex/street.gd").new().layby(self)
 	pad(-71.63,-23.42,.86,8.,4.2)
 	item("shelter",-71.8,-23.42,1.15)
 	item("lamp",-74.62,-23.42,.1)
 	item("case",-68.8,-23.42,.79,19.)
 	item("jersey",-50.02,ground(-50.,-11.91)-.056,-11.91,82.)
 	item("jersey",-49.7,ground(-49.7,-9.9)-.061,-9.9,89.)
-	for i in 5:
-		brush(area,-48.77+sin(i*2.33)*.2,-12.2+.84*i,.57+.17*cos(i))
 
 
 func loop_road() -> void:
 	var road := preload("res://archive/metroplex/street.gd").new()
-	road.line(Vector2(-30.5,-4.43),Vector2(-129.,-4.43))
+	road.crossing = true
+	road.line(Vector2(-6.5,-4.43),Vector2(-129.,-4.43))
 	road.turn(Vector2(-129.,9.57),14.,-PI*.5,-PI)
 	road.line(Vector2(-143.,9.57),Vector2(-143.,67.))
 	road.pave(self)

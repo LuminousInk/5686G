@@ -2,6 +2,37 @@
 
 Original branch checkpoints preserved verbatim below. These are historical lane-specific receipts; the combined integration has not yet regenerated its own native or renderer evidence.
 
+## Dallas • Grade crossing • 2026-12-29 UTC
+
+On `codex/dfw-highlines`, following
+`95906e824f3d5fd3d9ed31b4a903a4b1e52a580c`. Locate this checkpoint
+with `git log -1 --format=%H --grep='^Join Trinity Coach'`.
+
+- The frontage now runs 196 m from I-35 across the north rail to the
+  hotel bend. The earlier spur truck runs followed the railway.
+  The bus apron now slopes on both flanks. No shared route edits.
+- Existing nest pursuit failed at the rail edge on a15fa72. The bus
+  apron also blocked an actor at x = -50.84 in 95906e8. The same seed
+  1836 failed all three paired approaches on both earlier builds.
+  After grading, seeds 1836, 101, 1977, 2034, 3102 and 5652 passed 18/18.
+  Both actors closed to within 6.1 m and at least one real attack hit.
+  Coverage runs from the bridge to the street corner, excluding interiors.
+- Trimmed the shadow passes and spread road assembly over updates.
+  See the owner README for the before/after sample. The new crossover,
+  apron, bus row and raised lane have six private 720p Forward+ captures.
+  Repeated frontage view measured 820 calls. Hardware testing remains.
+- `python tools/validate.py` and `bash tools/verify.sh` passed, 357/0,
+  streamed dialogue and class 28/0. Prior UID, navigation and shutdown
+  warnings remain. Shared render inputs unchanged since 95906e8.
+  Clean owner build verified 58 selections, 143 models, four signs,
+  survey zero errors. Five walks (9,968 ticks) and six truck passes
+  completed, zero impacts and 160 health. Corrected a leaked detached
+  helper on two early drive runs. No engine errors in the rerun.
+- A parse failure in the next prototype stalled its cache job. Now
+  validate every district script before baking. Next finish the broken
+  second floor, balcony exit and wired roof crossing at Union Rooms,
+  then test the return path. Source and captures stay private for art.
+
 ## Dallas • Trinity Coach • 2026-12-29 UTC
 
 Branch `codex/dfw-highlines` from combined owner base
