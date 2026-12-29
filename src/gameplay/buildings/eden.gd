@@ -73,7 +73,7 @@ static func water_purifier(k: BuildWorks, t: int) -> void:
 		for i in 70:
 			var y := k.roll(0,5.4)
 			var side := k.roll(-1.4,.9)*(1.0 if y<2.8 else .55)
-			k.plant(-1.62 if y<2.8 else -1.32,y,side,k.roll(.18,.34),"redleaf",4)
+			k.plant(-1.62 if y<2.8 else -1.32,y,side,k.roll(.3,.55),"redleaf",5)
 		for i in 5:
 			k.wire(Vector3(-1.6,0,-1.2+i*.5),Vector3(-1.35,5.2,-.6+i*.25),-.1,.02,"wood")
 		k.light(0,2.2,1.0,"fff0d0",1.0,5)

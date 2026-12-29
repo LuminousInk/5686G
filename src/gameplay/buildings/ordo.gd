@@ -17,7 +17,7 @@ static func energy_works(k: BuildWorks, t: int) -> void:
 	k.box("trim",0,2.43,2.16,3.4,.14,.14)
 	k.rod("trim",0,5.05,2.5,.05,.7,.01)
 	k.ball("trim",Vector3(0,5.25,2.5),Vector3.ONE*.2)
-	k.mark(0,3.35,2.17,1.5)
+	k.mark(0,3.35,2.5,1.5)
 	# The bench, its cloth, a gun being seen to.
 	k.table(0,-1.2,2.6,.9,"tie",0,.95)
 	k.box("main_cloth",0,.97,-1.2,1.5,.03,.96)

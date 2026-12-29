@@ -29,7 +29,7 @@ static func trading_post(k: BuildWorks, t: int) -> void:
 	k.sack(3.3,0,.35,30)
 	k.sack(3.35,.17,.3,-10)
 	k.barrel(-4.55,-.2,"trim")
-	k.push(-2.15,2.62,-.9,0,-5)
+	k.push(-2.15,2.62,-.9 if t==1 else .03,0,-5)
 	k.sign_board(0,0,0,3.0,.65,"TRADING POST",false,"main","trim")
 	k.pop()
 	# The slate everybody argues with.
@@ -49,6 +49,7 @@ static func trading_post(k: BuildWorks, t: int) -> void:
 		k.container("ochre",6.06,[[-2.4,.75,-.4,1.85],[.4,0,1.3,2.05],[1.7,.8,2.6,1.7]])
 		k.window(-1.4,.88,2.0,1.1,"trim",4,1.2,true)
 		k.door(.85,.85,2.0,"main",100,1.2,.13)
+		k.mark(0,1.35,1.32,.72)
 		k.table(-1.4,.1,1.6,.7,"wood")
 		k.lamp(-.4,2.1,.2,"glow",1.2,5)
 		k.pop()
@@ -188,7 +189,7 @@ static func mercenary_quarters(k: BuildWorks, t: int) -> void:
 		if t==2:
 			k.slope("oldzinc",6.3,3.5,2.42,.5,"rust","tie")
 		k.railing(Vector3(-3.05,0,2.45),Vector3(3.05,0,2.45),"tie")
-		k.sign_board(0,.12,2.52,3.6,.72,"GUNS FOR HIRE",true,"main","trim")
+		k.sign_board(0,.42,2.52,3.6,.72,"GUNS FOR HIRE",true,"main","trim")
 		k.pop()
 		k.push(4.8,0,-.55,180)
 		k.stairs(2.7,2.95,.9,"tie")

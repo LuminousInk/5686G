@@ -14,8 +14,9 @@ static func watch(body: StaticBody3D) -> void:
 func _enter_tree() -> void:
 	var plots := get_parent().get_parent()
 	if plots and plots.has_method("condition"):
-		if plots.has_signal("struck") and not plots.is_connected("struck",hit):
-			plots.connect("struck",hit)
+		for change in ["struck","mended"]:
+			if plots.has_signal(change) and not plots.is_connected(change,hit):
+				plots.connect(change,hit)
 		look.call_deferred()
 
 

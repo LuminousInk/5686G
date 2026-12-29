@@ -149,7 +149,7 @@ static func repair_shop(k: BuildWorks, t: int) -> void:
 		k.shelves(-1.2,-1.35,1.4,0,3,"iron",0,["iron","rust","steel"])
 		k.pop()
 		k.chimney(4.25,-3.25,.8,6.0,"brick")
-		k.sign_board(1.45,2.5,-.32,1.4,.45,"SMITHY")
+		k.sign_board(1.45,2.5,-.32,2.1,.5,"SMITHY",true)
 	if k.since(3):
 		# Erecting bay: travelling gantry with half a boiler under it.
 		for z: float in [.35,3.3]:

@@ -15,6 +15,8 @@ static func power_armour_works(k: BuildWorks, t: int) -> void:
 		k.solid(x,0,2.35,.42,3.1,.4)
 	k.words("trim","POWER ARMOUR",0,2.9,2.38,.27)
 	k.box("cold",0,2.5,2.05,2.8,.05,.09)
+	for x: float in [-3.0,3.0]:
+		k.mark(x,2.9,2.375,.5)
 	# Riveted door cheeks.
 	for x: float in [-1.7,1.7]:
 		k.box("main",x,0,2.16,.22,2.62,.12)
@@ -122,7 +124,6 @@ static func knights_barracks(k: BuildWorks, t: int) -> void:
 	k.lamp(-2.3,2.45,-.6,"cold",1.4,6)
 	k.bags(-4.0,3.05,1.75,5)
 	k.bags(-.75,3.05,1.75,5)
-	k.words("trim","KNIGHTS   4TH TEXAS",-2.3,3.1,2.09,.2)
 	if t==1:
 		k.crate(1.2,-1.0,.8,0,8,"main")
 		k.crate(1.3,-1.0,.6,.8,30,"steel")

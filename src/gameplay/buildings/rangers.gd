@@ -81,9 +81,9 @@ static func ranger_station(k: BuildWorks, t: int) -> void:
 		k.lamp(-.6,2.2,0,"glow",.9,4)
 		k.pop()
 		if t==2:
-			k.stack_pipe(1.2,2.86,-1.2,.035,4.6,"steel")
+			k.stack_pipe(.7,2.86,-.5,.035,4.6,"steel")
 			for i in 3:
-				k.box("steel",1.2,5.4+i*.7,-1.2,1.4-i*.3,.03,.03,30)
+				k.box("steel",.7,5.4+i*.7,-.5,1.4-i*.3,.03,.03,30)
 		k.pop()
 		k.star(-1.6,4.15,.82,.42,"trim")
 		k.bags(2.2,.4,1.6,3)
@@ -170,7 +170,7 @@ static func mess_hall(k: BuildWorks, t: int) -> void:
 		k.solid(2.35,0,-1.2,.9,.9,1.1)
 		k.lamp(-1.2,2.2,0,"glow",1.4,6)
 		k.lamp(1.4,2.2,0,"glow",0)
-		k.sign_board(.8,2.02,2.2,2.9,.5,"MESS HALL",true,"main","trim")
+		k.sign_board(.5,2.12,2.52,2.9,.5,"MESS HALL",true,"main","trim")
 		k.pop()
 		k.chimney(4.3,-3.35,.75,5.6,"brick")
 		# Tables outside, and the triangle that empties the yard.

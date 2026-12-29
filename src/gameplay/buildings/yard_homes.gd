@@ -175,7 +175,7 @@ static func powerhouse(k: BuildWorks, t: int) -> void:
 	if k.since(3):
 		k.chimney(2.75,-3.45,.85,9.4,"brick")
 		# Switchyard behind a fence of rail and mesh.
-		k.push(1.6,0,2.6)
+		k.push(2.75,0,2.45,90)
 		for x: float in [-1.0,1.0]:
 			k.push(x,0,0)
 			k.tower(.55,.55,4.6,"steel",.07,.92)

@@ -218,7 +218,7 @@ static func fly(root: Node3D, id: String, faction: Dictionary, size: Vector3, ti
 	root.add_child(block)
 	var cloth := MeshInstance3D.new()
 	var sheet := PlaneMesh.new()
-	var wide := 1.5 if indoors else 1.8
+	var wide := 1.35 if indoors else 1.6
 	sheet.size = Vector2(wide,wide*2/3)
 	sheet.subdivide_width = 10
 	sheet.orientation = PlaneMesh.FACE_Z
