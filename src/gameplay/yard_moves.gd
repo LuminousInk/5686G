@@ -43,6 +43,7 @@ static func keep_clear(plan: Dictionary) -> Array:
 
 
 static func apply(game, plan: Dictionary) -> void:
+	YardLift.apply(game.get_parent(),plan)
 	if not ready():
 		return
 	var baked: Array = game.cover_stacks.duplicate(true)

@@ -1,11 +1,12 @@
 class_name PlotBuild
 extends RefCounted
 
-# What stands on a plot. Finished art in res://archive/plots replaces these stand-in shapes file by file.
+# Sizes, paints and plain shapes for the plots, and the flag. Finished art in res://archive/plots replaces a building file by file.
 const ART := "res://archive/plots/"
 const TONES := {"dark":"2f2a26","steel":"7d7a73","wood":"74573b","sand":"b7a27e","clay":"94523a","red":"8a3226","green":"4d6639","glass":"bcd6cf","water":"3f8f98","glow":"ffc46a"}
 const SKINS := {"wood":"","sand":"cast","clay":"brick","red":"brick","dark":"iron","steel":"iron","main":"cast","trim":"iron"}
-const FULL := Vector3(11,0,9)
+# A medium plot: what clears the rails and cars around the turntable.
+const FULL := Vector3(10,0,8)
 # Two bays of the train shed, under the roof.
 const SHED := Vector3(11,0,7.4)
 static var paints := {}
@@ -16,7 +17,7 @@ static func size_of(plot: Dictionary) -> Vector3:
 	if plot.size=="wall":
 		return Vector3(PlotWall.span(plot),0,2.4)
 	if plot.size=="power":
-		return Vector3(8,0,9)
+		return Vector3(7,0,8)
 	if plot.size=="major":
 		return SHED
 	return FULL
@@ -181,43 +182,43 @@ static func strut(tool: SurfaceTool, bar: Mesh, from: Vector3, to: Vector3, wide
 
 # Returns every visible part of the tier, lowest first, for the raising animation.
 static func raise(body: StaticBody3D, spec: Dictionary, faction: Dictionary, tier: int) -> Array:
-	var parts := []
-	var solid := false
 	var model := Visuals.mount(body,{"mesh_path":ART+"%s_%d.glb" % [spec.id,tier]})
-	if model:
-		parts.append(model)
-		for inner in model.find_children("*","StaticBody3D",true,false):
-			inner.set_meta("plot",body.get_meta("plot"))
-			solid = true
-	for row in spec.blockout:
-		if row[0]>tier:
-			continue
-		if not model:
-			parts.append(part(body,row,faction))
-			parts.back().set_meta("tier",row[0])
-		if not solid and row[1] not in ["glow","disc","dish","lattice"] and row[5]*row[7]*row[6]>.12 and row[3]<9:
-			var high: float = row[6]*(.5 if row[1] in ["roof","cone","tent"] else 1.0)
-			var shape := CollisionShape3D.new()
-			shape.shape = BoxShape3D.new()
-			shape.shape.size = Vector3(row[5],high,row[7])
-			shape.position = Vector3(row[2],row[3]+high*.5,row[4])
-			if row[1]=="slab":
-				shape.rotation_degrees.x = row[8]
-			elif row[1] not in ["roof","tent"]:
-				shape.rotation_degrees.y = row[8]
-			body.add_child(shape)
-	parts.sort_custom(func(a,b): return a.position.y<b.position.y)
-	return parts
+	if not model:
+		BuildState.watch(body)
+		return BuildSite.raise(body,spec,faction,tier)
+	for inner in model.find_children("*","StaticBody3D",true,false):
+		inner.set_meta("plot",body.get_meta("plot"))
+	return [model]
 
 
-# A mast at the front corner; the cloth is drawn both ways round and hangs from its top edge.
+# The crew's end of it: poles and planks go up round the new work, and it grows behind them instead of appearing.
+static func going_up(body: StaticBody3D, parts: Array, fresh: int, time: float) -> void:
+	BuildState.going_up(body,parts.filter(func(part): return int(part.get_meta("tier",fresh))==fresh),time)
+
+
+# Condition 1 is sound, 0 a ruin: scorch, sheets gone, smoke from the worst of it.
+static func wear(body: StaticBody3D, condition: float) -> void:
+	BuildState.wear(body,condition)
+
+
+# A mast at a front corner; the cloth is drawn both ways round and hangs from its top edge.
 static func fly(root: Node3D, id: String, faction: Dictionary, size: Vector3, tier: int) -> void:
-	var tall := 4.6 if size.z==SHED.z else 4.2+tier*1.3 if size.x>6 else 3.0+tier*.3
-	var foot := Vector3(size.x*.5-.45,0,size.z*.5-.45)
+	# Under the shed roof it stands on the left and keeps low.
+	var indoors := size.z==SHED.z
+	var tall := 4.3 if indoors else 3.6+tier*.9
+	var side := -1.0 if indoors else 1.0
+	var foot := Vector3(side*(size.x*.5-.3),0,size.z*.5-.3)
 	part(root,[1,"cyl",foot.x,0,foot.z,.09,tall,.09,0,"steel"],faction)
+	part(root,[1,"box",foot.x,-.05,foot.z,.4,.2,.4,0,"sand"],faction)
+	part(root,[1,"ball",foot.x,tall-.03,foot.z,.15,.15,.15,0,"trim"],faction)
+	var block := CollisionShape3D.new()
+	block.shape = BoxShape3D.new()
+	block.shape.size = Vector3(.2,tall,.2)
+	block.position = foot+Vector3.UP*tall*.5
+	root.add_child(block)
 	var cloth := MeshInstance3D.new()
 	var sheet := PlaneMesh.new()
-	var wide := 2.0 if size.x>6 else 1.1
+	var wide := 1.5 if indoors else 1.8
 	sheet.size = Vector2(wide,wide*2/3)
 	sheet.subdivide_width = 10
 	sheet.orientation = PlaneMesh.FACE_Z
@@ -227,5 +228,6 @@ static func fly(root: Node3D, id: String, faction: Dictionary, size: Vector3, ti
 	ink.set_shader_parameter("art",flag(id,faction))
 	cloth.material_override = ink
 	cloth.layers |= Visuals.BOUNCED
-	cloth.position = foot+Vector3(-wide*.5-.05,tall-wide/3-.1,0)
+	cloth.position = foot+Vector3(-side*(wide*.5+.05),tall-wide/3-.1,0)
+	cloth.rotation_degrees.y = 180.0 if indoors else 0.0
 	root.add_child(cloth)

@@ -3,11 +3,11 @@
  "clear_yield": {"metal_scrap": 12, "wood_scrap": 15},
  "refund": 0.5,
  "plots": [
-  {"name": "Plot 1, north-east", "size": "large", "position": [22.4, -8.6], "yaw": -57, "needs": 0},
-  {"name": "Plot 2, south-east", "size": "large", "position": [13.8, 9.0], "yaw": -123, "needs": 14},
-  {"name": "Plot 3, south-west", "size": "large", "position": [-11.5, 8.5], "yaw": 115, "needs": 34},
-  {"name": "Plot 4, north-west", "size": "large", "position": [-17.2, -8.7], "yaw": 59, "needs": 34},
-  {"name": "Powerhouse", "size": "power", "position": [-13, 20.6], "yaw": 90, "needs": 0},
+  {"name": "Plot 1, north-east", "size": "large", "position": [26.5, -11.5], "yaw": -57, "needs": 0},
+  {"name": "Plot 2, south-east", "size": "large", "position": [21.5, 11.0], "yaw": -162, "needs": 14},
+  {"name": "Plot 3, south-west", "size": "large", "position": [-19.5, 10.5], "yaw": 173, "needs": 34},
+  {"name": "Plot 4, north-west", "size": "large", "position": [-20, -10], "yaw": 88, "needs": 34},
+  {"name": "Powerhouse", "size": "power", "position": [-6.5, 18.5], "yaw": 181, "needs": 0},
   {"name": "Container row, north", "size": "wall", "position": [33.57, -15.13], "yaw": -76.0, "needs": 0, "side": "boxes", "units": [[41.7, -9.2, 0.0], [36.17, -10.29, -33.2], [33.57, -15.13, -76.0], [32.1, -21.0, -76.0]]},
   {"name": "Container row, south", "size": "wall", "position": [38.6, 11.4], "yaw": -85, "needs": 0, "side": "boxes", "units": [[39.1, 5.4, -90], [38.6, 11.4, -85]]},
   {"name": "South train, east", "size": "wall", "position": [31.25, 28.0], "yaw": -180.0, "needs": 0, "side": "cars", "units": [[53.0, 28.0, -180.0], [45.75, 28.0, -180.0], [38.5, 28.0, -180.0], [31.25, 28.0, -180.0], [24.0, 28.0, -180.0], [16.76, 28.22, -175.9], [9.55, 28.95, -172.8]], "stair": [3, 1]},
@@ -15,8 +15,8 @@
   {"name": "Siding cars, east", "size": "wall", "position": [38.5, 20.0], "yaw": -180.0, "needs": 0, "side": "cars", "units": [[53.0, 20.0, -180.0], [45.75, 20.0, -180.0], [38.5, 20.0, -180.0], [31.25, 20.0, -180.0]]},
   {"name": "West train", "size": "wall", "position": [-48.17, 11.78], "yaw": 69.4, "needs": 0, "side": "cars", "units": [[-37.19, 4.21, 3.5], [-43.91, 6.3, 33.4], [-48.17, 11.78, 69.4], [-49.58, 18.82, 86.1], [-50.08, 26.05, 84.7]], "stair": [3, 1]},
   {"name": "Container row, west", "size": "wall", "position": [-38.8, -8.4], "yaw": 90, "needs": 0, "side": "boxes", "units": [[-35.7, -4.4, 180], [-38.8, -8.4, 90]], "stair": [1, -1]},
-  {"name": "Train shed, left bays", "size": "major", "position": [-10.58, -23.75], "yaw": 24, "needs": 50},
-  {"name": "Train shed, right bays", "size": "major", "position": [13.39, -22.29], "yaw": -31, "needs": 50}
+  {"name": "Train shed, left bays", "size": "major", "position": [-7.5, -24], "yaw": 17, "needs": 50},
+  {"name": "Train shed, right bays", "size": "major", "position": [12.4, -19.8], "yaw": -32, "needs": 50}
  ],
  "factions": {
   "chrome": {"name": "Asphalt Comanches", "rival": "rangers", "main": "#1f1a17", "trim": "#d9691e", "emblem": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"160\" viewBox=\"0 0 120 80\"><rect width=\"120\" height=\"80\" fill=\"#1f1a17\"/><rect x=\"57.0\" y=\"10.5\" width=\"6.0\" height=\"7.5\" fill=\"#d9691e\" transform=\"rotate(0 60 40)\"/><rect x=\"57.0\" y=\"10.5\" width=\"6.0\" height=\"7.5\" fill=\"#d9691e\" transform=\"rotate(30 60 40)\"/><rect x=\"57.0\" y=\"10.5\" width=\"6.0\" height=\"7.5\" fill=\"#d9691e\" transform=\"rotate(60 60 40)\"/><rect x=\"57.0\" y=\"10.5\" width=\"6.0\" height=\"7.5\" fill=\"#d9691e\" transform=\"rotate(90 60 40)\"/><rect x=\"57.0\" y=\"10.5\" width=\"6.0\" height=\"7.5\" fill=\"#d9691e\" transform=\"rotate(120 60 40)\"/><rect x=\"57.0\" y=\"10.5\" width=\"6.0\" height=\"7.5\" fill=\"#d9691e\" transform=\"rotate(150 60 40)\"/><rect x=\"57.0\" y=\"10.5\" width=\"6.0\" height=\"7.5\" fill=\"#d9691e\" transform=\"rotate(180 60 40)\"/><rect x=\"57.0\" y=\"10.5\" width=\"6.0\" height=\"7.5\" fill=\"#d9691e\" transform=\"rotate(210 60 40)\"/><rect x=\"57.0\" y=\"10.5\" width=\"6.0\" height=\"7.5\" fill=\"#d9691e\" transform=\"rotate(240 60 40)\"/><rect x=\"57.0\" y=\"10.5\" width=\"6.0\" height=\"7.5\" fill=\"#d9691e\" transform=\"rotate(270 60 40)\"/><rect x=\"57.0\" y=\"10.5\" width=\"6.0\" height=\"7.5\" fill=\"#d9691e\" transform=\"rotate(300 60 40)\"/><rect x=\"57.0\" y=\"10.5\" width=\"6.0\" height=\"7.5\" fill=\"#d9691e\" transform=\"rotate(330 60 40)\"/><circle cx=\"60\" cy=\"40\" r=\"25\" fill=\"#d9691e\"/><circle cx=\"60\" cy=\"40\" r=\"17\" fill=\"#1f1a17\"/><polygon points=\"66,12 48,43 59,43 53,68 73,36 61,36\" fill=\"#f2e3c4\"/></svg>", "flag_brief": "Black road flag, burnt-orange spiked wheel split by a white lightning bolt. Tyre-tread border. No feathers, headdresses or tribal patterns."},
@@ -41,7 +41,6 @@
     {"name": "Rig bay", "cost": {"metal_scrap": 210, "wood_scrap": 70, "circuitry": 24, "rubber": 45}, "bonus": {"hull": 120, "vehicle_damage": 14}, "yields": {}, "guards": {}, "heal": 0, "mend": 0, "look": "Second bay with a chain hoist, exhaust-pipe fence and a painted ramp.", "power": 13},
     {"name": "Thunder garage", "cost": {"metal_scrap": 320, "wood_scrap": 90, "circuitry": 45, "rubber": 80}, "bonus": {"hull": 200, "vehicle_damage": 25}, "yields": {}, "guards": {}, "heal": 0, "mend": 0, "look": "Raised cab-over office, flame stacks and a truck nose bolted over the door.", "power": 19}
    ],
-   "blockout": [[1, "can", -2.2, 0.0, -1.97, 6.06, 1.88, 2.0, 0, "ochre"], [1, "box", -4.6, 0.0, 0.82, 0.25, 2.18, 3.61, 0, "steel"], [1, "box", 1.9, 0.0, 0.82, 0.25, 2.18, 3.61, 0, "steel"], [1, "roof", -1.35, 2.18, 0.82, 7.2, 0.58, 4.1, 0, "main"], [1, "cyl", -5.1, 0.0, 2.79, 1, 0.65, 0.82, 0, "dark"], [2, "box", 4.8, 0.0, 0.82, 0.25, 2.47, 3.61, 0, "steel"], [2, "roof", 3.35, 2.47, 0.66, 3.6, 0.51, 4.26, 0, "trim"], [2, "box", 3.3, 2.11, 2.3, 3, 0.16, 0.18, 0, "trim"], [2, "can", 3.1, 0.0, -2.13, 3, 1.88, 2.0, 0, "oxide"], [3, "can", -1.8, 1.89, -2.13, 6.06, 1.88, 2.0, 0, "oxide"], [3, "cyl", -4.2, 3.71, -2.13, 0.35, 1.89, 0.29, 0, "dark"], [3, "cyl", 0.6, 3.71, -2.13, 0.35, 1.89, 0.29, 0, "dark"], [3, "box", -1.4, 2.55, 2.79, 2.4, 0.8, 0.74, 0, "trim"], [3, "glow", -2.2, 2.76, 3.2, 0.35, 0.25, 0.08, 0, "glow"], [3, "glow", -0.6, 2.76, 3.2, 0.35, 0.25, 0.08, 0, "glow"]],
    "size": "major"
   },
   {
@@ -55,7 +54,6 @@
     {"name": "Scrap hall", "cost": {"metal_scrap": 45, "wood_scrap": 30, "circuitry": 2, "rubber": 4}, "bonus": {}, "yields": {"metal_scrap": 18, "rubber": 4}, "guards": {}, "heal": 0, "mend": 0, "look": "Closed hall, magnet crane and a weigh-in window.", "power": 4},
     {"name": "Breaker's yard", "cost": {"metal_scrap": 75, "wood_scrap": 40, "circuitry": 6, "rubber": 6}, "bonus": {}, "yields": {"metal_scrap": 28, "rubber": 6, "circuitry": 1}, "guards": {}, "heal": 0, "mend": 0, "look": "Shredder tower with a chute into stacked bales.", "power": 7}
    ],
-   "blockout": [[1, "box", -3.8, 0, -2.5, 0.2, 3.2, 0.2, 0, "steel"], [1, "box", 3.8, 0, -2.5, 0.2, 3.2, 0.2, 0, "steel"], [1, "box", 0, 0, -3.2, 8, 2.8, 0.12, 0, "steel"], [1, "slab", 0, 2.7, -1, 8.6, 0.12, 5.4, -9, "trim"], [1, "box", -1.8, 0, -1.4, 2.6, 1.1, 2, 12, "dark"], [1, "box", 1.6, 0, -1.8, 2.2, 0.8, 1.8, -18, "steel"], [2, "can", -3, 0, 1.6, 2.44, 2.59, 3, 0, "oxide"], [2, "cyl", 4.4, 0, 2.4, 0.4, 5.2, 0.4, 0, "trim"], [2, "box", 2.9, 5, 2.4, 4, 0.3, 0.3, 0, "trim"], [2, "cyl", 1.4, 3.6, 2.4, 1.1, 0.3, 1.1, 0, "dark"], [3, "box", -2.8, 2.6, -2.2, 2.6, 3.6, 2.6, 0, "main"], [3, "slab", -0.6, 3.6, -2.2, 3.4, 0.2, 1.4, 0, "steel"], [3, "box", 1.8, 0, 0.4, 1.3, 1.2, 1.3, 0, "steel"], [3, "box", 1.9, 1.2, 0.4, 1.2, 1.1, 1.2, 14, "dark"]],
    "size": "large"
   },
   {
@@ -69,7 +67,6 @@
     {"name": "Frame shop", "cost": {"metal_scrap": 220, "wood_scrap": 45, "circuitry": 55, "rubber": 24}, "bonus": {"resist": 4, "max_hp": 30}, "yields": {}, "guards": {}, "heal": 0, "mend": 0, "look": "Second gantry, overhead rail and a coolant tank.", "power": 14},
     {"name": "Paladin forge", "cost": {"metal_scrap": 330, "wood_scrap": 60, "circuitry": 95, "rubber": 36}, "bonus": {"resist": 6, "max_hp": 60}, "yields": {}, "guards": {}, "heal": 0, "mend": 0, "look": "Armoured blast door, roof exhaust and a star in brass.", "power": 20}
    ],
-   "blockout": [[1, "box", 0, 0.0, -1.48, 8, 3.07, 3.61, 0, "main"], [1, "box", 0, 0.0, 0.37, 3, 2.53, 0.16, 0, "dark"], [1, "box", -1.9, 0.0, 0.98, 0.3, 2.89, 0.25, 0, "trim"], [1, "box", 1.9, 0.0, 0.98, 0.3, 2.89, 0.25, 0, "trim"], [1, "box", 0, 2.89, 0.98, 4.1, 0.27, 0.25, 0, "trim"], [1, "glow", 0, 2.66, 0.9, 2.4, 0.09, 0.1, 0, "glow"], [2, "box", 3.9, 0.0, 1.48, 2.2, 2.35, 2.13, 0, "trim"], [2, "cyl", -4.4, 0.0, 1.31, 1.5, 2.53, 1.23, 0, "steel"], [2, "box", 0, 3.07, -1.31, 8.4, 0.32, 0.29, 0, "steel"], [3, "box", 0, 3.07, -1.64, 5.6, 1.54, 2.79, 0, "main"], [3, "cyl", -3.3, 3.07, -2.13, 0.8, 2.53, 0.66, 0, "dark"], [3, "cyl", 3.3, 3.07, -2.13, 0.8, 2.53, 0.66, 0, "dark"], [3, "box", 0, 3.21, 0.49, 2, 1.08, 0.16, 0, "trim"]],
    "size": "major"
   },
   {
@@ -83,7 +80,6 @@
     {"name": "Knights' barracks", "cost": {"metal_scrap": 70, "wood_scrap": 40, "circuitry": 6, "rubber": 4}, "bonus": {}, "yields": {}, "guards": {"count": 2, "damage": 11, "range": 26, "ticks": 32, "wage": 0, "title": "Knight"}, "heal": 0, "mend": 0, "look": "Second wing, weapons rack and a parade mast.", "power": 4},
     {"name": "Paladin hall", "cost": {"metal_scrap": 115, "wood_scrap": 55, "circuitry": 14, "rubber": 6}, "bonus": {}, "yields": {}, "guards": {"count": 3, "damage": 15, "range": 28, "ticks": 30, "wage": 0, "title": "Paladin"}, "heal": 0, "mend": 0, "look": "Watch room on the roof with armoured shutters.", "power": 6}
    ],
-   "blockout": [[1, "box", -1.6, 0, -1.6, 6.4, 2.5, 4, 0, "main"], [1, "half", -1.6, 2.5, -1.6, 6.4, 1.5, 4, 0, "steel"], [1, "box", -1.6, 0, 0.5, 1.2, 2.1, 0.2, 0, "dark"], [1, "box", -3.6, 0, 2.6, 3, 0.8, 0.8, 0, "sand"], [1, "box", 0.6, 0, 2.6, 3, 0.8, 0.8, 0, "sand"], [2, "box", 3.6, 0, -1.6, 3.2, 2.9, 5, 0, "main"], [2, "slab", 3.6, 2.9, -1.6, 3.6, 0.2, 5.4, 0, "trim"], [2, "box", 3.6, 1.3, 1, 1.8, 0.7, 0.12, 0, "glow"], [3, "box", 3.6, 3.1, -1.8, 2.8, 2.1, 3.6, 0, "main"], [3, "box", 3.6, 3.9, 0.1, 2.2, 0.7, 0.15, 0, "glow"], [3, "slab", 3.6, 5.2, -1.8, 3.4, 0.25, 4.2, 0, "trim"], [3, "box", 4.9, 3.1, 1.4, 0.12, 1, 1.8, 0, "steel"]],
    "size": "large"
   },
   {
@@ -97,7 +93,6 @@
     {"name": "Coil house", "cost": {"metal_scrap": 50, "wood_scrap": 15, "circuitry": 16, "rubber": 4}, "bonus": {"damage": 4, "ap": 1}, "yields": {}, "guards": {}, "heal": 0, "mend": 0, "look": "Glass-fronted coil house with a cell-charging rack.", "power": 7},
     {"name": "Lance chapel", "cost": {"metal_scrap": 80, "wood_scrap": 20, "circuitry": 28, "rubber": 6}, "bonus": {"damage": 7, "ap": 1}, "yields": {}, "guards": {}, "heal": 0, "mend": 0, "look": "Twin discharge spires over a round window.", "power": 11}
    ],
-   "blockout": [[1, "box", 0, 0, -1.8, 5.6, 3, 4, 0, "main"], [1, "roof", 0, 3, -1.8, 6.2, 1.7, 4.6, 90, "dark"], [1, "box", 0, 0, 0.25, 1.5, 2.2, 0.2, 0, "dark"], [1, "cyl", 3.6, 0, 0.8, 0.7, 3.4, 0.7, 0, "trim"], [1, "ball", 3.6, 3.3, 0.8, 1, 1, 1, 0, "glow"], [2, "box", -3.9, 0, -1.6, 2.4, 2.6, 3.6, 0, "trim"], [2, "box", -3.9, 0.6, 0.22, 1.8, 1.5, 0.1, 0, "glow"], [2, "cyl", 3.6, 0, -2.8, 0.7, 3.4, 0.7, 0, "trim"], [2, "ball", 3.6, 3.3, -2.8, 1, 1, 1, 0, "glow"], [3, "cyl", -1.9, 3, 0.1, 0.5, 5, 0.5, 0, "trim"], [3, "cyl", 1.9, 3, 0.1, 0.5, 5, 0.5, 0, "trim"], [3, "ball", -1.9, 7.8, 0.1, 0.9, 0.9, 0.9, 0, "glow"], [3, "ball", 1.9, 7.8, 0.1, 0.9, 0.9, 0.9, 0, "glow"], [3, "disc", 0, 3.1, 0.55, 1.4, 1.4, 0.2, 0, "glow"]],
    "size": "large"
   },
   {
@@ -111,7 +106,6 @@
     {"name": "Fire control", "cost": {"metal_scrap": 50, "wood_scrap": 15, "circuitry": 20, "rubber": 4}, "bonus": {"turret": 8, "turret_range": 4}, "yields": {}, "guards": {}, "heal": 0, "mend": 0, "look": "Second storey, screen wall and a sweeping antenna.", "power": 6},
     {"name": "Machine choir", "cost": {"metal_scrap": 85, "wood_scrap": 20, "circuitry": 34, "rubber": 6}, "bonus": {"turret": 14, "turret_range": 7}, "yields": {}, "guards": {}, "heal": 0, "mend": 0, "look": "Lattice mast with four dishes and a red beacon.", "power": 10}
    ],
-   "blockout": [[1, "can", 0, 0, -1.8, 6.06, 2.59, 2.44, 0, "oxide"], [1, "box", 0, 0, -0.1, 4.6, 2.7, 1.2, 0, "main"], [1, "box", 1.2, 1.2, 0.55, 1.4, 0.8, 0.1, 0, "glow"], [1, "dish", -2, 2.6, -1.8, 1.6, 1.6, 1.6, 20, "trim"], [2, "box", 0.4, 2.7, -1.4, 4, 2.3, 3.2, 0, "main"], [2, "box", 0.4, 3.4, 0.25, 3.2, 0.9, 0.1, 0, "glow"], [2, "slab", 0.4, 5, -1.4, 4.6, 0.2, 3.8, 0, "trim"], [2, "box", -3.9, 0, 0.6, 1.4, 1.9, 1.4, 0, "trim"], [3, "lattice", 3.9, 0, -2.4, 1.4, 9.2, 1.4, 0, "steel"], [3, "dish", 3.9, 6.2, -1.5, 1.5, 1.5, 1.5, 0, "trim"], [3, "dish", 3.9, 8, -1.5, 1.2, 1.2, 1.2, 0, "trim"], [3, "dish", 0.4, 5.2, -1.4, 1.8, 1.8, 1.8, -30, "trim"], [3, "ball", 3.9, 9.2, -2.4, 0.5, 0.5, 0.5, 0, "red"]],
    "size": "large"
   },
   {
@@ -125,7 +119,6 @@
     {"name": "Exchange", "cost": {"metal_scrap": 40, "wood_scrap": 45, "circuitry": 4, "rubber": 2}, "bonus": {"discount": 2}, "yields": {"caps": 28}, "guards": {}, "heal": 0, "mend": 0, "look": "Upper sales floor, stairs and a neon coin.", "power": 3},
     {"name": "Night market", "cost": {"metal_scrap": 65, "wood_scrap": 65, "circuitry": 10, "rubber": 4}, "bonus": {"discount": 3}, "yields": {"caps": 45}, "guards": {}, "heal": 0, "mend": 0, "look": "Third box on stilts, string lights and a cage till.", "power": 5}
    ],
-   "blockout": [[1, "can", -1.5, 0, -2, 6.06, 2.59, 2.44, 0, "teal"], [1, "slab", -1.5, 2.3, 0.2, 6, 0.1, 2.2, 14, "trim"], [1, "box", -1.5, 0, 0.7, 4.2, 1, 0.6, 0, "wood"], [1, "box", 3, 0, 0.6, 1, 1, 1, 10, "wood"], [2, "can", -1.1, 2.6, -2.1, 6.06, 2.59, 2.44, 0, "ochre"], [2, "box", 3.6, 0, -1.6, 1.2, 2.6, 4, 0, "steel"], [2, "disc", -1.1, 4, -0.7, 1.6, 1.6, 0.15, 0, "glow"], [2, "slab", 2.6, 2.6, -1.8, 2.4, 0.15, 3.4, 0, "wood"], [3, "can", 1.2, 5.2, -2.1, 6.06, 2.59, 2.44, 8, "oxide"], [3, "box", 4.3, 0, -0.6, 0.25, 5.2, 0.25, 0, "steel"], [3, "box", 4.3, 0, -3.4, 0.25, 5.2, 0.25, 0, "steel"], [3, "slab", -2.6, 5.2, -1.6, 2.6, 0.1, 3.4, -10, "trim"], [3, "box", 1, 7.9, -1, 4.4, 0.08, 0.08, 8, "glow"]],
    "size": "large"
   },
   {
@@ -139,7 +132,6 @@
     {"name": "Gun hall", "cost": {"metal_scrap": 45, "wood_scrap": 45, "circuitry": 4, "rubber": 3}, "bonus": {}, "yields": {}, "guards": {"count": 3, "damage": 9, "range": 24, "ticks": 28, "wage": 18, "title": "Hired gun"}, "heal": 0, "mend": 0, "look": "Balcony, ammo cage and a boxing ring.", "power": 3},
     {"name": "Company house", "cost": {"metal_scrap": 75, "wood_scrap": 60, "circuitry": 9, "rubber": 5}, "bonus": {}, "yields": {}, "guards": {"count": 4, "damage": 12, "range": 24, "ticks": 26, "wage": 28, "title": "Contractor"}, "heal": 0, "mend": 0, "look": "Rooftop bar behind steel plate.", "power": 5}
    ],
-   "blockout": [[1, "box", -1.4, 0, -1.6, 6, 2.8, 4.2, 0, "main"], [1, "slab", -1.4, 2.8, -1.6, 6.6, 0.15, 4.8, 3, "steel"], [1, "box", -2.8, 0, 0.55, 1.1, 2.1, 0.15, 0, "wood"], [1, "box", 0.1, 1, 0.55, 1.6, 0.9, 0.1, 0, "glow"], [1, "box", 3.4, 0, 1.4, 2.2, 1.1, 0.7, 0, "wood"], [2, "box", -1.4, 2.9, -2.2, 6, 2.4, 3, 0, "steel"], [2, "slab", -1.4, 2.9, 0.4, 6, 0.12, 1.6, 0, "wood"], [2, "box", -1.4, 3, 1.15, 6, 0.9, 0.08, 0, "steel"], [2, "box", 3.6, 0, -2.2, 2.4, 2.4, 2.4, 0, "dark"], [3, "box", -3, 5.3, -2.2, 2.6, 1.2, 2.8, 0, "wood"], [3, "slab", -1.4, 5.3, -2.2, 6.4, 0.12, 3.4, 0, "steel"], [3, "slab", 0.4, 7.2, -2.2, 3.2, 0.1, 3, -6, "trim"], [3, "box", 1.6, 5.4, -0.8, 0.12, 1.9, 0.12, 0, "steel"], [3, "box", -0.9, 5.4, -0.8, 0.12, 1.9, 0.12, 0, "steel"]],
    "size": "large"
   },
   {
@@ -153,7 +145,6 @@
     {"name": "Station house", "cost": {"metal_scrap": 45, "wood_scrap": 65, "circuitry": 4, "rubber": 2}, "bonus": {"reload": 2}, "yields": {}, "guards": {"count": 1, "damage": 34, "range": 42, "ticks": 70, "wage": 0, "title": "Ranger"}, "heal": 0, "mend": 0, "look": "Stone foot, cells and a radio aerial.", "power": 3},
     {"name": "Company station", "cost": {"metal_scrap": 75, "wood_scrap": 95, "circuitry": 9, "rubber": 4}, "bonus": {"reload": 4}, "yields": {}, "guards": {"count": 2, "damage": 38, "range": 46, "ticks": 66, "wage": 0, "title": "Ranger"}, "heal": 0, "mend": 0, "look": "Timber lookout tower with a peaked roof.", "power": 5}
    ],
-   "blockout": [[1, "box", -1.4, 0, -1.8, 5.8, 2.7, 3.8, 0, "wood"], [1, "roof", -1.4, 2.7, -1.8, 6.8, 1.6, 4.8, 0, "main"], [1, "slab", -1.4, 2.5, 1.1, 6.4, 0.12, 2.2, 8, "main"], [1, "box", -4.3, 0, 2, 0.18, 2.4, 0.18, 0, "wood"], [1, "box", 1.5, 0, 2, 0.18, 2.4, 0.18, 0, "wood"], [1, "box", -1.4, 0, 0.15, 1.1, 2.1, 0.12, 0, "dark"], [2, "box", 3.4, 0, -2.2, 3, 2.6, 3.2, 0, "sand"], [2, "slab", 3.4, 2.6, -2.2, 3.4, 0.15, 3.6, 0, "trim"], [2, "cyl", 4.6, 2.6, -3.4, 0.09, 5, 0.09, 0, "steel"], [3, "box", 2.4, 2.7, -3.2, 0.22, 3.4, 0.22, 0, "wood"], [3, "box", 4.4, 2.7, -3.2, 0.22, 3.4, 0.22, 0, "wood"], [3, "box", 2.4, 2.7, -1.2, 0.22, 3.4, 0.22, 0, "wood"], [3, "box", 4.4, 2.7, -1.2, 0.22, 3.4, 0.22, 0, "wood"], [3, "box", 3.4, 5.6, -2.2, 3, 1, 3, 0, "wood"], [3, "roof", 3.4, 7.9, -2.2, 3.8, 1.2, 3.8, 0, "main"], [3, "box", 3.4, 6.6, -2.2, 0.18, 1.4, 0.18, 0, "wood"]],
    "size": "large"
   },
   {
@@ -167,7 +158,6 @@
     {"name": "Mess hall", "cost": {"metal_scrap": 35, "wood_scrap": 60, "circuitry": 2, "rubber": 2}, "bonus": {"capacity": 120}, "yields": {"food": 7}, "guards": {}, "heal": 0, "mend": 0, "look": "Long hall, brick chimney and outdoor tables.", "power": 3},
     {"name": "Supply depot", "cost": {"metal_scrap": 60, "wood_scrap": 90, "circuitry": 5, "rubber": 4}, "bonus": {"capacity": 250}, "yields": {"food": 11}, "guards": {}, "heal": 0, "mend": 0, "look": "Grain silo and a cold room.", "power": 6}
    ],
-   "blockout": [[1, "box", -2.8, 0, -1.8, 3.8, 0.5, 4.2, 0, "sand"], [1, "box", -2.8, 0.5, -1.8, 3.6, 2.6, 4, 0, "wood"], [1, "roof", -2.8, 3.1, -1.8, 4.2, 1.3, 4.8, 90, "main"], [1, "box", -2.8, 0.5, 0.25, 1.4, 1.9, 0.1, 0, "dark"], [1, "box", -4.2, 0, 1.6, 1, 1, 1, 8, "wood"], [2, "box", 1.9, 0, -1.8, 5.4, 2.7, 4, 0, "wood"], [2, "roof", 1.9, 2.7, -1.8, 6, 1.5, 4.8, 0, "main"], [2, "box", 3.6, 0, -3.9, 0.9, 5.2, 0.8, 0, "red"], [2, "box", 1.6, 0.7, 2.2, 3, 0.1, 0.9, 0, "wood"], [2, "box", 1.6, 0, 2.2, 0.3, 0.7, 0.6, 0, "wood"], [3, "cyl", -4.4, 0, 2.4, 2, 4.6, 2, 0, "steel"], [3, "cone", -4.4, 4.6, 2.4, 2.2, 0.9, 2.2, 0, "trim"], [3, "can", 3.9, 0, 1.9, 2.44, 2.59, 2.6, 0, "bone"]],
    "size": "large"
   },
   {
@@ -181,7 +171,6 @@
     {"name": "Settling tanks", "cost": {"metal_scrap": 45, "wood_scrap": 20, "circuitry": 7, "rubber": 6}, "bonus": {}, "yields": {"water": 9}, "guards": {}, "heal": 0, "mend": 0, "look": "Two open tanks with reed beds.", "power": 5},
     {"name": "Purifier house", "cost": {"metal_scrap": 75, "wood_scrap": 25, "circuitry": 14, "rubber": 10}, "bonus": {"healing": 3}, "yields": {"water": 15}, "guards": {}, "heal": 0, "mend": 0, "look": "Glazed tank tower with red vine up one side.", "power": 8}
    ],
-   "blockout": [[1, "cyl", -2.6, 0, -1.6, 2.4, 2.8, 2.4, 0, "main"], [1, "cyl", -2.6, 2.8, -1.6, 2.6, 0.2, 2.6, 0, "green"], [1, "box", 0.2, 0, -1.4, 2, 1.6, 1.6, 0, "wood"], [1, "cyl", 0.2, 1.6, -1.4, 0.2, 0.9, 0.2, 0, "steel"], [2, "cyl", 3.2, 0, -1.8, 3.4, 1.1, 3.4, 0, "steel"], [2, "cyl", 3.2, 1.02, -1.8, 3.1, 0.12, 3.1, 0, "water"], [2, "cyl", 2.8, 0, 2, 2.8, 0.9, 2.8, 0, "steel"], [2, "cyl", 2.8, 0.82, 2, 2.5, 0.12, 2.5, 0, "water"], [2, "box", 0, 2, -1.6, 4, 0.18, 0.18, 0, "trim"], [3, "box", -2.6, 3, -1.6, 2.6, 0.2, 2.6, 0, "wood"], [3, "cyl", -2.6, 3.2, -1.6, 2.2, 2.6, 2.2, 0, "water"], [3, "cone", -2.6, 5.8, -1.6, 2.6, 1, 2.6, 0, "trim"], [3, "box", -4, 0, -1.6, 0.3, 5.6, 1.4, 0, "red"], [3, "box", -1.2, 0, -1.6, 0.15, 5.8, 0.15, 0, "wood"]],
    "size": "large"
   },
   {
@@ -195,7 +184,6 @@
     {"name": "Glasshouse", "cost": {"metal_scrap": 40, "wood_scrap": 40, "circuitry": 6, "rubber": 6}, "bonus": {"healing": 4}, "yields": {"food": 8}, "guards": {}, "heal": 0, "mend": 0, "look": "Arched glasshouse with growing racks.", "power": 6},
     {"name": "Garden dome", "cost": {"metal_scrap": 70, "wood_scrap": 55, "circuitry": 12, "rubber": 10}, "bonus": {"healing": 8}, "yields": {"food": 13}, "guards": {}, "heal": 0, "mend": 0, "look": "Glass dome around one crimson tree.", "power": 9}
    ],
-   "blockout": [[1, "box", -2.8, 0, 2, 3.6, 0.7, 1.6, 0, "wood"], [1, "slab", -2.8, 0.72, 2, 3.6, 0.06, 1.6, 6, "glass"], [1, "box", 1.6, 0, 2, 3.6, 0.7, 1.6, 0, "wood"], [1, "slab", 1.6, 0.72, 2, 3.6, 0.06, 1.6, 6, "glass"], [1, "box", -3.8, 0, -1.8, 2.2, 2.3, 2.4, 0, "main"], [2, "box", 0.8, 0, -1.8, 6.4, 1, 4, 0, "main"], [2, "half", 0.8, 1, -1.8, 6.4, 2.2, 4, 0, "glass"], [2, "box", 0.8, 0.2, -1.2, 5.6, 1.2, 0.6, 0, "green"], [2, "box", 0.8, 0.2, -2.6, 5.6, 1.2, 0.6, 0, "red"], [3, "ball", 1, 1.2, -1.8, 5.4, 5.4, 5.4, 0, "glass"], [3, "cyl", 1, 1, -1.8, 0.35, 2.4, 0.35, 0, "wood"], [3, "ball", 1, 2.8, -1.8, 3, 2.4, 3, 0, "red"]],
    "size": "large"
   },
   {
@@ -209,7 +197,6 @@
     {"name": "Infirmary", "cost": {"metal_scrap": 35, "wood_scrap": 40, "circuitry": 6, "rubber": 4}, "bonus": {"healing": 6}, "yields": {}, "guards": {}, "heal": 50, "mend": 0, "look": "Limestone ward joined to the tent.", "power": 5},
     {"name": "Surgery", "cost": {"metal_scrap": 60, "wood_scrap": 55, "circuitry": 12, "rubber": 6}, "bonus": {"healing": 10, "max_hp": 10}, "yields": {}, "guards": {}, "heal": 100, "mend": 0, "look": "Arcaded front, lamp-lit theatre and a water tank.", "power": 8}
    ],
-   "blockout": [[1, "tent", -2.6, 0, -1.4, 4.4, 2.9, 4.8, 90, "main"], [1, "box", -2.6, 0, 1.02, 1.2, 1.7, 0.06, 0, "dark"], [1, "box", -0.1, 0, 1.6, 0.9, 0.8, 0.6, 0, "trim"], [2, "box", 2.4, 0, -1.8, 4.8, 3, 4, 0, "sand"], [2, "roof", 2.4, 3, -1.8, 5.4, 1.2, 4.6, 0, "clay"], [2, "box", 2.4, 0, 0.25, 1.2, 2.2, 0.1, 0, "wood"], [2, "box", 0.9, 1.2, 0.25, 0.7, 1, 0.08, 0, "glow"], [2, "box", 3.9, 1.2, 0.25, 0.7, 1, 0.08, 0, "glow"], [3, "box", 0.2, 0, 2, 0.45, 2.6, 0.45, 0, "sand"], [3, "box", 1.7, 0, 2, 0.45, 2.6, 0.45, 0, "sand"], [3, "box", 3.2, 0, 2, 0.45, 2.6, 0.45, 0, "sand"], [3, "box", 4.7, 0, 2, 0.45, 2.6, 0.45, 0, "sand"], [3, "slab", 2.4, 2.6, 1.2, 5.4, 0.4, 2.2, 0, "sand"], [3, "cyl", 4.2, 3.4, -3, 1.5, 2, 1.5, 0, "steel"]],
    "size": "large"
   },
   {
@@ -223,7 +210,6 @@
     {"name": "Chapel", "cost": {"metal_scrap": 40, "wood_scrap": 45, "circuitry": 3, "rubber": 2}, "bonus": {"max_hp": 20, "resist": 1}, "yields": {}, "guards": {}, "heal": 0, "mend": 0, "look": "Plain mission chapel with a round window.", "power": 2},
     {"name": "Bell mission", "cost": {"metal_scrap": 75, "wood_scrap": 65, "circuitry": 8, "rubber": 4}, "bonus": {"max_hp": 35, "resist": 1, "healing": 4}, "yields": {}, "guards": {}, "heal": 0, "mend": 0, "look": "Bell wall with three bells and a flame that never goes out.", "power": 4}
    ],
-   "blockout": [[1, "box", 0, 0, 2.2, 1.8, 0.5, 1.2, 0, "sand"], [1, "box", 0, 0.5, 1.9, 1.4, 1.7, 0.5, 0, "sand"], [1, "box", 0, 0.8, 2.18, 0.6, 0.9, 0.06, 0, "glow"], [2, "box", 0, 0, -1.8, 4.6, 3.6, 5, 0, "sand"], [2, "roof", 0, 3.6, -1.8, 5, 1.5, 5.4, 90, "clay"], [2, "box", 0, 0, 0.75, 1.3, 2.4, 0.1, 0, "wood"], [2, "disc", 0, 3, 0.78, 1, 1, 0.1, 0, "glow"], [3, "box", 0, 0, 0.9, 6.4, 4.6, 0.7, 0, "sand"], [3, "box", 0, 4.6, 0.9, 4, 1.7, 0.7, 0, "sand"], [3, "box", 0, 6.3, 0.9, 1.7, 1.2, 0.7, 0, "sand"], [3, "box", 0, 7.5, 0.9, 0.16, 1.3, 0.16, 0, "dark"], [3, "box", -0.43, 7.95, 0.9, 1.02, 0.16, 0.16, 0, "dark"], [3, "ball", -1.2, 4.9, 1.3, 0.7, 0.8, 0.5, 0, "trim"], [3, "ball", 1.2, 4.9, 1.3, 0.7, 0.8, 0.5, 0, "trim"], [3, "box", 0, 0, 1.27, 1.4, 2.5, 0.1, 0, "wood"]],
    "size": "large"
   },
   {
@@ -237,8 +223,7 @@
     {"name": "Repair line", "cost": {"metal_scrap": 120, "wood_scrap": 25, "circuitry": 40, "rubber": 14}, "bonus": {}, "yields": {"circuitry": 2}, "guards": {"count": 2, "damage": 14, "range": 20, "ticks": 54, "wage": 0, "title": "Robot"}, "heal": 0, "mend": 0, "look": "One glass-fronted cell and a parts conveyor.", "power": 10},
     {"name": "Assembly line", "cost": {"metal_scrap": 200, "wood_scrap": 35, "circuitry": 75, "rubber": 26}, "bonus": {}, "yields": {"circuitry": 3}, "guards": {"count": 3, "damage": 20, "range": 22, "ticks": 54, "wage": 0, "title": "Robot"}, "heal": 0, "mend": 0, "look": "Second cell, overhead gantry and a charging row.", "power": 15},
     {"name": "Automaton plant", "cost": {"metal_scrap": 300, "wood_scrap": 50, "circuitry": 120, "rubber": 40}, "bonus": {}, "yields": {"circuitry": 4}, "guards": {"count": 4, "damage": 30, "range": 25, "ticks": 54, "wage": 0, "title": "Robot"}, "heal": 0, "mend": 0, "look": "Full line under a yellow crane, with a control booth.", "power": 21}
-   ],
-   "blockout": [[1, "box", -3.2, 0, -1.7, 4, 2.7, 3.2, 0, "main"], [1, "slab", -3.2, 2.7, -1.6, 4.4, 0.12, 3.7, 3, "steel"], [1, "box", -3.2, 0.7, -0.07, 3, 1.5, 0.06, 0, "glass"], [1, "box", -3.2, 0, 1.2, 4.2, 0.75, 0.9, 0, "steel"], [1, "box", -3.2, 0.75, 1.2, 4.2, 0.06, 0.7, 0, "dark"], [1, "glow", -3.2, 2.3, 0, 2.4, 0.12, 0.1, 0, "glow"], [2, "box", 1.6, 0, -1.7, 4.4, 3.1, 3.2, 0, "main"], [2, "slab", 1.6, 3.1, -1.6, 4.8, 0.12, 3.7, 3, "steel"], [2, "box", 1.6, 0, -0.05, 3.2, 2.3, 0.08, 0, "dark"], [2, "box", 0.6, 0, 1.2, 3.4, 0.75, 0.9, 0, "steel"], [2, "box", -1, 0, 2.3, 0.16, 3.6, 0.16, 0, "trim"], [2, "box", -5, 0, 2.3, 0.16, 3.6, 0.16, 0, "trim"], [2, "box", -3, 3.5, 2.3, 4.2, 0.2, 0.24, 0, "trim"], [2, "cyl", -3, 1.9, 2.3, 0.08, 1.6, 0.08, 0, "steel"], [3, "box", 4.6, 0, -1.2, 1.5, 2.4, 2.4, 0, "sand"], [3, "box", 4.6, 2.4, -1.2, 1.9, 1.6, 2.8, 0, "glass"], [3, "box", 4.6, 4, -1.2, 2.1, 0.14, 3, 0, "steel"], [3, "box", 4.9, 0, 2.6, 0.2, 4.6, 0.2, 0, "trim"], [3, "box", 0.2, 0, 2.6, 0.2, 4.6, 0.2, 0, "trim"], [3, "box", 2.5, 4.5, 2.6, 5.2, 0.26, 0.3, 0, "trim"], [3, "glow", 1.6, 2.6, 0, 2.8, 0.14, 0.1, 0, "glow"], [3, "cyl", 2.5, 0.1, 2.2, 0.7, 1.5, 0.7, 0, "steel"]]
+   ]
   },
   {
    "id": "salvage_yard",
@@ -251,7 +236,6 @@
     {"name": "Cutting shed", "cost": {"metal_scrap": 25, "wood_scrap": 25, "circuitry": 1, "rubber": 1}, "bonus": {}, "yields": {"metal_scrap": 9, "wood_scrap": 10}, "guards": {}, "heal": 0, "mend": 0, "look": "Saw shed and a hand crane.", "power": 3},
     {"name": "Salvage line", "cost": {"metal_scrap": 50, "wood_scrap": 45, "circuitry": 4, "rubber": 3}, "bonus": {}, "yields": {"metal_scrap": 14, "wood_scrap": 15, "rubber": 1}, "guards": {}, "heal": 0, "mend": 0, "look": "Conveyor between two containers.", "power": 6}
    ],
-   "blockout": [[1, "box", -2, 0, -3, 5, 1.1, 0.12, 0, "wood"], [1, "box", -4.5, 0, -1.2, 0.12, 1.1, 3.6, 0, "wood"], [1, "box", -2.8, 0, -1.6, 2.2, 0.9, 1.8, 15, "dark"], [1, "box", -0.4, 0, -1.8, 1.6, 0.6, 1.6, -10, "wood"], [2, "box", 3, 0, -2.8, 4, 2.8, 0.12, 0, "steel"], [2, "slab", 3, 2.8, -1.6, 4.4, 0.12, 3.4, 6, "steel"], [2, "box", 1.1, 0, 0, 0.2, 2.8, 0.2, 0, "wood"], [2, "box", 4.9, 0, 0, 0.2, 2.8, 0.2, 0, "wood"], [2, "box", 3, 0, -1.4, 2.4, 0.9, 1, 0, "trim"], [3, "can", -2.6, 0, 2, 6.06, 2.59, 2.44, 0, "ochre"], [3, "slab", 1.4, 2, 1.6, 4.6, 0.2, 0.9, 0, "dark"], [3, "box", 3.4, 0, 1.6, 0.3, 1.9, 0.8, 0, "steel"]],
    "size": "large"
   },
   {
@@ -265,7 +249,6 @@
     {"name": "Smithy", "cost": {"metal_scrap": 45, "wood_scrap": 30, "circuitry": 4, "rubber": 3}, "bonus": {}, "yields": {"circuitry": 1}, "guards": {}, "heal": 0, "mend": 45, "look": "Forge, anvil and a chimney.", "power": 4},
     {"name": "Erecting shop", "cost": {"metal_scrap": 75, "wood_scrap": 45, "circuitry": 8, "rubber": 5}, "bonus": {}, "yields": {"circuitry": 3}, "guards": {}, "heal": 0, "mend": 100, "look": "Tall bay with a gantry and half a boiler inside.", "power": 7}
    ],
-   "blockout": [[1, "box", -3, 0, -1.8, 3.4, 2.6, 3.6, 0, "wood"], [1, "slab", -3, 2.6, -1.8, 3.9, 0.14, 4.1, 5, "steel"], [1, "box", -3, 0, 0.05, 1.3, 2, 0.1, 0, "dark"], [1, "cyl", -0.6, 0, -0.6, 0.5, 1.4, 0.5, 0, "red"], [2, "box", 1.4, 0, -2.4, 4, 2.9, 2.8, 0, "red"], [2, "slab", 1.4, 2.9, -2, 4.6, 0.14, 4, 4, "steel"], [2, "box", 2.8, 2.9, -3, 0.9, 3, 0.9, 0, "red"], [2, "glow", 1, 0.7, -0.95, 1, 0.7, 0.1, 0, "red"], [3, "box", 4.6, 0, -3.4, 0.3, 5, 0.3, 0, "trim"], [3, "box", 4.6, 0, 3, 0.3, 5, 0.3, 0, "trim"], [3, "box", -0.4, 0, 3, 0.3, 5, 0.3, 0, "trim"], [3, "box", 2.1, 4.8, 3, 5.3, 0.4, 0.4, 0, "trim"], [3, "box", 4.6, 4.8, -0.2, 0.4, 0.4, 6.7, 0, "trim"], [3, "hcyl", 2.4, 0.5, 1.4, 3.8, 1.5, 1.5, 0, "dark"]],
    "size": "large"
   },
   {
@@ -279,7 +262,6 @@
     {"name": "Boarding house", "cost": {"metal_scrap": 30, "wood_scrap": 55, "circuitry": 2, "rubber": 1}, "bonus": {"max_hp": 10}, "yields": {"caps": 16}, "guards": {}, "heal": 0, "mend": 0, "look": "Two floors, outside stair and a washing line.", "power": 2},
     {"name": "Rail hotel", "cost": {"metal_scrap": 55, "wood_scrap": 85, "circuitry": 6, "rubber": 3}, "bonus": {"max_hp": 15}, "yields": {"caps": 26, "food": 2}, "guards": {}, "heal": 0, "mend": 0, "look": "Painted false front with a balcony.", "power": 4}
    ],
-   "blockout": [[1, "can", -1.6, 0.5, -2.2, 6.06, 2.59, 2.44, 0, "oxide"], [1, "box", -1.6, 0, -2.2, 6, 0.5, 2.2, 0, "dark"], [1, "slab", -1.6, 0.5, -0.1, 6, 0.12, 1.8, 0, "wood"], [1, "slab", -1.6, 3, -0.1, 6.2, 0.1, 2.2, 7, "steel"], [1, "cyl", 0.8, 3.1, -2.4, 0.22, 1.3, 0.22, 0, "dark"], [2, "box", -1.6, 3.1, -2.2, 6, 2.5, 2.6, 0, "wood"], [2, "slab", -1.6, 5.6, -2.2, 6.6, 0.14, 3.2, 4, "steel"], [2, "box", -2.9, 3.7, -0.86, 0.8, 1.1, 0.06, 0, "glow"], [2, "box", -0.3, 3.7, -0.86, 0.8, 1.1, 0.06, 0, "glow"], [2, "box", 3.2, 0, -2, 2.2, 3.1, 1.1, 0, "wood"], [3, "box", -1.6, 3, -0.72, 6.6, 3.9, 0.16, 0, "main"], [3, "box", -1.6, 6.9, -0.72, 3, 0.8, 0.16, 0, "trim"], [3, "slab", -1.6, 3.1, 0.3, 6.6, 0.14, 1.9, 0, "wood"], [3, "box", -1.6, 3.2, 1.2, 6.6, 0.9, 0.07, 0, "trim"], [3, "box", -2.9, 3.9, -0.6, 0.9, 1.3, 0.06, 0, "glow"], [3, "box", -0.3, 3.9, -0.6, 0.9, 1.3, 0.06, 0, "glow"]],
    "size": "large"
   },
   {
@@ -293,8 +275,7 @@
     {"name": "Diesel shed", "cost": {"metal_scrap": 25, "wood_scrap": 15, "circuitry": 2, "rubber": 2}, "bonus": {}, "yields": {}, "guards": {}, "heal": 0, "mend": 0, "look": "Two salvaged locomotive generators under a tin roof.", "power": 0, "output": 14},
     {"name": "Boiler hall", "cost": {"metal_scrap": 60, "wood_scrap": 30, "circuitry": 8, "rubber": 5}, "bonus": {}, "yields": {}, "guards": {}, "heal": 0, "mend": 0, "look": "Brick hall, a coal boiler and its stack.", "power": 0, "output": 34},
     {"name": "Turbine hall", "cost": {"metal_scrap": 110, "wood_scrap": 45, "circuitry": 18, "rubber": 8}, "bonus": {}, "yields": {}, "guards": {}, "heal": 0, "mend": 0, "look": "Long turbine hall, twin stacks and a humming switchyard.", "power": 0, "output": 84}
-   ],
-   "blockout": [[1, "box", -2.3, 0, -1, 2.59, 0.3, 4.6, 0, "dark"], [1, "hcyl", -2.3, 0.3, -2, 2.02, 1.4, 1.4, 0, "clay"], [1, "hcyl", -2.3, 0.3, 0.1, 2.02, 1.4, 1.4, 0, "steel"], [1, "box", -3.53, 0, -3.1, 0.16, 3, 0.16, 0, "steel"], [1, "box", -1.08, 0, -3.1, 0.16, 3, 0.16, 0, "steel"], [1, "box", -3.53, 0, 1.3, 0.16, 2.7, 0.16, 0, "steel"], [1, "box", -1.08, 0, 1.3, 0.16, 2.7, 0.16, 0, "steel"], [1, "slab", -2.3, 2.8, -0.9, 3.02, 0.12, 5.2, 4, "steel"], [1, "glow", -1.22, 1.4, 1.42, 0.3, 0.3, 0.1, 0, "glow"], [2, "box", 1.15, 0, -2, 3.6, 4.4, 4.6, 0, "clay"], [2, "roof", 1.15, 4.4, -2, 3.89, 1.3, 5, 0, "dark"], [2, "cyl", -0.29, 0, -3.6, 0.95, 9, 0.95, 0, "clay"], [2, "box", 1.15, 0, 0.32, 1.3, 2.6, 0.12, 0, "dark"], [2, "glow", 2.38, 1.6, 0.34, 0.8, 1.4, 0.08, 0, "glow"], [2, "glow", -0.07, 1.6, 0.34, 0.8, 1.4, 0.08, 0, "glow"], [3, "cyl", 2.66, 0, -3.7, 0.95, 9.8, 0.95, 0, "clay"], [3, "lattice", 3.31, 0, 2.4, 0.9, 5, 0.9, 0, "steel"], [3, "lattice", 1.15, 0, 2.9, 0.9, 5, 0.9, 0, "steel"], [3, "box", 2.23, 4.9, 2.65, 3.17, 0.16, 0.16, -9, "steel"], [3, "cyl", 2.3, 0, 2.4, 0.8, 1.7, 0.8, 0, "green"], [3, "cyl", 1.73, 0, 1.5, 0.5, 1.3, 0.5, 0, "steel"]]
+   ]
   },
   {
    "id": "battlement",
@@ -307,17 +288,16 @@
     {"name": "Boarded walk", "cost": {"metal_scrap": 30, "wood_scrap": 12}, "bonus": {}, "yields": {}, "guards": {}, "heal": 0, "mend": 0, "look": "Gaps closed, boards along the roofs and stairs up from the yard.", "power": 0},
     {"name": "Battlements", "cost": {"metal_scrap": 55, "wood_scrap": 20, "circuitry": 1, "rubber": 2}, "bonus": {}, "yields": {}, "guards": {}, "heal": 0, "mend": 0, "look": "Scrap-iron battlements and work lamps along the walk.", "power": 1},
     {"name": "Gun wall", "cost": {"metal_scrap": 90, "wood_scrap": 25, "circuitry": 8, "rubber": 4}, "bonus": {}, "yields": {}, "guards": {"count": 1, "damage": 8, "range": 22, "ticks": 18, "wage": 0, "title": "Turret", "turret": true}, "heal": 0, "mend": 0, "look": "A covered gun post beside the gate.", "power": 3}
-   ],
-   "blockout": []
+   ]
   }
  ],
  "posts": [[8.8, 2.6], [-8.8, 2.6], [2.8, 9.4], [8.8, -2.6], [-8.8, -2.6], [4.6, 9.8], [6.6, 6.6], [-7.6, 7.2], [6.4, -6.6]],
  "yard": {
-  "stacks_moved": [[-36.6, -3, -27.6, -11.2], [-36.6, 3, 22.2, 12.7], [-43, 4, -25.8, 19.0], [-43, -6, 27.1, 10.4], [-39, -10, 28.2, -16.0], [-35, -11, -20.1, 18.8], [46, 3, -28.9, -16.9], [46.6, -3, -32.6, 18.9]],
+  "stacks_moved": [[-36.6, -3, -27.6, -11.2], [-36.6, 3, 9.4, 19.6], [-43, 4, -25.8, 19.0], [-43, -6, 29.2, 9.3], [-39, -10, 28.6, -20.6], [-35, -11, -20.1, 18.8], [46, 3, -28.9, -16.9], [46.6, -3, -32.6, 18.9], [-22.5, 9, -29, 11.7], [-23, 12, -29, 6.5]],
   "cars_moved": [[-26.12, 3.98, -27.6, 4, 180], [27.19, 3.84, 27.6, 3.9, 1], [53.5, 20.03, 84.5, 28, 0], [46.85, 20.0, 77.3, 28, 0], [34.9, -3.91, 34.6, -4, 180], [36.64, 16.01, 36.64, 16.01, 0.3], [33.84, 3.98, 33.8, 4, 0], [-27.22, -3.55, -28, -3.6, 0]],
   "cars_gone": [[21.63, -3.1], [-10.55, 29.96], [21.36, -8.1], [28.25, -3.64], [-19.49, 3.65], [22.81, 9.25], [-20.58, -3.25], [-17.02, 28.77], [27.76, -9.91], [20.56, 3.41], [40.2, 20.0], [33.55, 20.0], [29.43, 9.81], [29.99, 16.0]],
   "stacks_gone": [[53.1, -3], [43, -10], [36, -15], [36, -18], [32, 13], [39, 13], [54, 11], [57, 11], [-3.6, 18.6], [3.6, 18.6], [-8.2, 20], [8.2, 20], [-3.5, 36], [3, 33], [3, 39.6], [26, 37]],
-  "filler": [["freight/boxcar_teal", -43.6, 16.5, -52], ["freight/tankcar_bone", -48.4, 32, 56], ["freight/container_oxide", -24.5, -38, -28], ["freight/boxcar_oxide", -33.5, 40.5, 24, 90], ["temple/covered_car", -21.6, 5.7, 73], ["temple/covered_car", -41.9, 21.5, 69], ["temple/covered_car", 30.8, 15.0, 205], ["temple/covered_car", -33.1, -11.5, 158], ["temple/covered_car", 32.8, 9.1, 354], ["temple/covered_car", -31.3, -7.1, 257], ["temple/power_pole", -6.3, 21.7, 344], ["temple/power_pole", -18.7, 4.1, 285], ["temple/power_pole", -22.5, 15.3, 200], ["temple/power_pole", 15.9, 16.8, 12], ["temple/power_pole", 29.8, 7.9, 143], ["temple/power_pole", 9.7, 26.3, 262], ["build/generator", 29.2, 17.5, 90], ["build/generator", 30.3, -7.8, 357], ["temple/barrier", -37.9, 7.6, 280], ["temple/barrier", 25.8, 22.5, 142], ["temple/barrier", -22.8, -12.8, 76], ["temple/barrier", -33.8, 10.6, 244], ["temple/barrier", -7.5, 26.1, 173], ["temple/barrier", -16.0, 15.5, 168], ["temple/utility_box", 19.3, 15.5, 268], ["temple/utility_box", -44.9, 12.5, 23], ["temple/utility_box", -33.3, -16.7, 107], ["temple/utility_box", -28.0, -5.7, 307], ["yard/gas_tank", -19.3, -16.1, 224], ["yard/hand_truck", -20.1, -17.2, 172], ["yard/hand_truck", 21.9, 9.1, 267], ["prop/salvage_crate", 19.5, 10.5, 76], ["yard/hand_truck", 20.5, 9.5, 257], ["prop/salvage_crate", -10.2, 27.1, 136], ["yard/tyre", -10.2, 25.7, 235], ["yard/tyre", -18.6, 25.1, 355], ["yard/tyre", -26.1, -8.5, 162], ["build/crate_box", 31.4, -14.3, 212], ["prop/salvage_crate", 30.9, -16.6, 198], ["yard/gas_tank", 26.5, 18.2, 77], ["yard/generator", 27.3, 16.0, 30], ["yard/barrel", 26.0, 16.4, 7], ["yard/tyre", -37.9, 19.8, 279], ["yard/tyre", -38.9, 22.5, 69], ["yard/barrel", -39.2, 20.5, 71], ["yard/tyre", -18.2, 14.1, 313], ["yard/generator", -32.0, 12.3, 228], ["yard/barrel", 21.6, 6.1, 345], ["yard/gas_tank", 22.1, 4.6, 182], ["yard/barrel", 22.4, 7.2, 221]],
+  "filler": [["freight/boxcar_teal", -43.6, 16.5, -52], ["freight/tankcar_bone", -48.4, 32, 56], ["freight/container_oxide", -24.5, -38, -28], ["freight/boxcar_oxide", -33.5, 40.5, 24, 90], ["temple/covered_car", -26.5, -6.9, 75], ["temple/covered_car", -41.9, 21.5, 69], ["temple/covered_car", 30.8, 15.0, 205], ["temple/covered_car", -33.1, -11.5, 158], ["temple/covered_car", 32.8, 9.1, 354], ["temple/covered_car", -31.3, -7.1, 257], ["temple/power_pole", -11.0, 21.4, 344], ["temple/power_pole", -18.7, 4.1, 285], ["temple/power_pole", -22.5, 15.3, 200], ["temple/power_pole", 15.9, 16.8, 12], ["temple/power_pole", 31.2, 6.3, 143], ["temple/power_pole", 9.7, 26.3, 262], ["build/generator", 29.2, 17.5, 90], ["build/generator", 31.2, -7.4, 357], ["temple/barrier", -37.9, 7.6, 280], ["temple/barrier", 25.8, 22.5, 142], ["temple/barrier", -25.3, -13.7, 10], ["temple/barrier", -33.8, 10.6, 244], ["temple/barrier", -7.5, 26.1, 173], ["temple/barrier", -11.6, 18.9, 75], ["temple/utility_box", 28.4, 14.4, 268], ["temple/utility_box", -44.9, 12.5, 23], ["temple/utility_box", -33.3, -16.7, 107], ["temple/utility_box", -24.9, -15.2, 307], ["yard/gas_tank", -19.3, -16.1, 224], ["yard/hand_truck", -20.1, -17.2, 172], ["yard/hand_truck", 14.4, 10.4, 267], ["prop/salvage_crate", 13.9, 11.6, 76], ["yard/hand_truck", 9.4, 15.3, 257], ["prop/salvage_crate", -10.2, 27.1, 136], ["yard/tyre", -10.2, 25.7, 235], ["yard/tyre", -18.6, 25.1, 355], ["yard/tyre", -24.9, -9.3, 162], ["build/crate_box", 31.4, -14.3, 212], ["prop/salvage_crate", 30.9, -16.6, 198], ["yard/gas_tank", 26.5, 18.2, 77], ["yard/generator", 27.3, 16.0, 30], ["yard/barrel", 26.0, 16.4, 7], ["yard/tyre", -37.9, 19.8, 279], ["yard/tyre", -38.9, 22.5, 69], ["yard/barrel", -39.2, 20.5, 71], ["yard/tyre", -13.4, 13.4, 313], ["yard/generator", -32.0, 12.3, 228], ["yard/barrel", 26.6, 5.9, 345], ["yard/gas_tank", 22.1, 4.6, 182], ["yard/barrel", 27.3, 6.1, 221]],
   "shifts": [[18, -9, 27, 16, 11.5, 0], [-31.6, 12, -24, 19, 9, 23], [-39, 8, -31.6, 16.5, -3.5, 0], [-19.5, 6, -12.5, 13.5, 25.2, 8.6], [41, -17, 52, -9, 1.5, -4.5], [26, 33.5, 34, 41, -1, 0]],
   "shed": [-28.8, -24.2, -21.3],
   "halls": [["machine_shop", -36, -24.2, 90]],

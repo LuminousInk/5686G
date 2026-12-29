@@ -245,16 +245,7 @@ func show_site(i: int, fresh := 0) -> void:
 	if not wall:
 		PlotBuild.fly(body,spec.faction,faction,PlotBuild.size_of(plan.plots[i]),int(sites[i].tier))
 	if fresh:
-		var news := parts.filter(func(part): return int(part.get_meta("tier",fresh))==fresh)
-		for n in news.size():
-			var part: Node3D = news[n]
-			var rest: Vector3 = part.position
-			part.position = rest+Vector3.UP*1.4
-			part.hide()
-			var fall := part.create_tween()
-			fall.tween_interval(RISE*n/maxi(1,news.size()))
-			fall.tween_callback(part.show)
-			fall.tween_property(part,"position",rest,.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		PlotBuild.going_up(body,parts,fresh,RISE)
 		dust(i)
 
 
