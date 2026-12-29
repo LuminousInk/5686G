@@ -5,6 +5,7 @@ extends Node3D
 signal instantiated(id: String, part: Node3D)
 signal sector_started(id: String, entries: Array)
 
+const Downtown = preload("res://world/south/antone/downtown.gd")
 const Civic = preload("res://world/civic.gd")
 const ContentPath = preload("res://content_path.gd")
 const Budget = preload("res://world/publish_budget.gd")
@@ -100,13 +101,13 @@ func read_zone(id: String, output: Dictionary, prepare: Callable) -> void:
 			paths[rooms[tag]] = true
 	if prepare.is_valid():
 		prepare.call(id,lattice,decoded.objects)
+	if id=="river_walk" and profile.antone and not Downtown.read(decoded):
+		return
 	output.merge(decoded)
 	output.requests = paths.keys()
 	output.loading = []
 
-
-# Start one request or collect one completed resource per publication unit.
-# A sector with 120 identical pumps only acquires its model once.
+# Request or collect one unique model per publication unit.
 func poll(id: String, job: Dictionary) -> String:
 	if job.task!=-1:
 		if not WorkerThreadPool.is_task_completed(job.task):
@@ -186,6 +187,8 @@ func start_sector(id: String, data: Dictionary) -> void:
 	building[id] = data.objects
 	sector = id
 	sector_started.emit(id,data.objects)
+	if id=="river_walk" and profile.antone:
+		Downtown.new().schedule(root,profile,data.antone,steps)
 	if id=="capitol" and profile.austin:
 		preload("res://world/south/congress.gd").new().schedule(root,profile,steps)
 

@@ -35,6 +35,8 @@ func setup(world) -> void:
 
 
 func reserved(p: Vector2, include_stops := true) -> bool:
+	if profile.antone and p.y>6700. and profile.Antone.reserved(p):
+		return true
 	for i in range(reserves.size() if include_stops else stop_begin):
 		var site: Vector3 = reserves[i]
 		if p.distance_squared_to(Vector2(site.x,site.y))<site.z*site.z:

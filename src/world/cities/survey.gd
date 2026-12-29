@@ -52,6 +52,32 @@ static func streets(urban: Dictionary, owner_roads := false) -> String:
 				vec3 alt_road = textureLod(road_city,vec2(-local_road.y,local_road.x)*.71,lod_m).rgb;
 				pavement = mix(base_road,alt_road,smoothstep(.28,.61,clay.g))*(.55+.24*grit.g+.16*flakes);
 			"""
+		var local_hits: bool = id=="antone" and urban[id].get("radiant",false)
+		var strike := ""
+		if local_hits:
+			# Contain the hot glass to the irregular scar and its ejecta.
+			# The approach streets, concrete and the mission stay dusty.
+			strike = """
+				// Dust drifts along the broken street edges. Use the existing
+				// caliche, stone and street maps all the way to the service alleys.
+				float district = 1.-smoothstep(317.,556.,length((pos-vec2(-901.,7354.))*vec2(.88,1.1)));
+				float drift = smoothstep(.37,.72,seams+.39*(clay.g-.28)+.23*(grit.r-.28));
+				float edge = min(1.,(1.-verge)+.87*fringe);
+				float ravel = district*intact*edge*(.41+.52*drift);
+				vec3 ash = mix(pavement*.95,shoulder*.63,smoothstep(.17,.93,drift+.14*strata_mask));
+				ALBEDO = mix(ALBEDO,ash,ravel*(1.-broken));
+				// The crater floor contains pockets of melted glass.
+				float cracked = tx_relief(tx_turn(pos)*.071+vec2(seams,basin));
+				float lip = blast+.47*(seams-.5)+.16*(strata_mask-.5)+.16*(cracked-.5);
+				float scar = 1.-smoothstep(.61,1.34,lip);
+				vec3 clinker = stone*(.052+.56*abs(cracked-.51)+.25*grit.g);
+				ALBEDO = mix(ALBEDO,clinker,scar*.87);
+				float pool = 1.-smoothstep(.24,.49,lip);
+				float veins = (1.-smoothstep(.0,.061,abs(cracked-.43)))*smoothstep(.44,.75,seams+.12*grit.r);
+				float burn = pool*(.34+1.25*drift)+scar*scar*veins*.71;
+				EMISSION += mix(vec3(.088,.47,.023),vec3(.63,1.52,.028),drift)*burn;
+				ROUGHNESS = mix(ROUGHNESS,.26+.44*cracked,pool);
+			"""
 		var mask := ""
 		for hit in urban[id].impacts:
 			mask += """
@@ -95,11 +121,12 @@ static func streets(urban: Dictionary, owner_roads := false) -> String:
 				storm *= smoothstep(.17,.61,basin*.51+seams*.26+strata_mask*.31);
 				ALBEDO *= mix(vec3(1.),vec3(.25,.91,.18),storm*fade);
 				EMISSION += mix(vec3(.18,.041,.006),vec3(.16,1.,.019),%f)
-					*(hot*.61+storm*(.011+.061*seams)*(1.-.7*verge)*fade);
+					*(hot*%f+storm*(.011+.061*seams)*(1.-.7*verge)*fade);
+				%s
 			}
 		}
 		"""%[r.position.x,r.position.y,r.size.x,r.size.y,mask,
-			index%2*1024+3.5,index/2*1024+3.5,r.size.x,r.size.y,asphalt,float(id=="dfw"),float(id=="dfw")]
+			index%2*1024+3.5,index/2*1024+3.5,r.size.x,r.size.y,asphalt,float(id=="dfw"),float(id=="dfw" or local_hits),.045 if local_hits else .61,strike]
 		index += 1
 	# Faded paving, alternating stretcher bond and spalled expansion joints.
 	code += """

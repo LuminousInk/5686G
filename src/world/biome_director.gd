@@ -3,6 +3,8 @@ extends Node
 const CLIMATES := {
 	"iron":["e2bd86",.00055],"metro":["54bc66",.005],"chalk":["b6a678",.0023],
 	"scorch":["c17a40",.0023],"hollow":["ba5965",.002],"blacktop":["e2c19c",.00168]}
+const Front = preload("res://world/south/antone/weather.gd")
+var near_antone := false
 var near_capitol := false
 var current := "iron"
 var exposure := 0.0
@@ -68,6 +70,10 @@ func update(at: Vector3, dt: float) -> void:
 	var density: float = CLIMATES[current][1]
 	if current=="iron" and fmod(clock,420)>390:
 		density = .004
+	var impact := Front.weight(at) if world.relief.antone else 0.
+	if near_antone and impact<=0.:
+		Front.front(world.daylight,0.,at)
+		near_antone = false
 	# Let the low autumn sun reach the street. Ease back to the original
 	# blacktop haze and shadow range before leaving the city reserve.
 	if world.relief.austin:
@@ -80,6 +86,11 @@ func update(at: Vector3, dt: float) -> void:
 			world.daylight.sun.directional_shadow_max_distance = lerpf(235.,342.,blend)
 			world.daylight.sun_energy = lerpf(2.85,3.52,blend)
 			world.daylight.ambient_energy = lerpf(.83,.61,blend)
+	if impact>0.:
+		near_antone = true
+		Front.front(world.daylight,impact,at)
+		haze = haze.lerp(Color("afa994"),impact)
+		density = lerpf(density,.00115,impact)
 	var weight := 1.-exp(-dt*1.6)
 	# Cut exposure as the bright scattering layer builds over the Metroplex.
 	env.tonemap_exposure = lerpf(env.tonemap_exposure,.36 if current=="metro" else .74,weight)
@@ -88,8 +99,8 @@ func update(at: Vector3, dt: float) -> void:
 	env.volumetric_fog_density = lerpf(env.volumetric_fog_density,density*(.085 if current=="metro" else .18),weight)
 	env.fog_density = lerpf(env.fog_density,density,weight)
 	# Scatter the same green haze across the skydome below the horizon.
-	env.fog_sky_affect = lerpf(env.fog_sky_affect,.72 if current=="metro" else .08,weight)
-	env.fog_aerial_perspective = .30 if current=="metro" else .67
+	env.fog_sky_affect = lerpf(env.fog_sky_affect,.72 if current=="metro" else .08+.52*impact,weight)
+	env.fog_aerial_perspective = .30 if current=="metro" else .67-.24*impact
 	world.daylight.sky.ground_color = world.daylight.sky.ground_color.lerp(haze,weight)
 	world.daylight.sky.atm_horizon_light_tint = world.daylight.sky.atm_horizon_light_tint.lerp(haze,weight)
 	motes.global_position = at+Vector3.UP*3

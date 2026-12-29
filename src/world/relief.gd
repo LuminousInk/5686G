@@ -16,6 +16,8 @@ var urban: Dictionary
 const Congress = preload("res://world/south/congress_grade.gd")
 var austin := false
 var crossing := false
+const Antone = preload("res://world/south/antone/grade.gd")
+var antone := false
 var blasts := {}
 # Courtyard foundations and half-widths in depot-relative metres.
 const PADS := [
@@ -32,6 +34,11 @@ func _init(plan: Dictionary) -> void:
 	if austin:
 		crossing = preload("res://world/south/crossing_stock.gd").ready()
 		urban.austin.roads.append_array(Congress.STREETS)
+	antone = austin and preload("res://world/south/antone/depot.gd").ready()
+	if antone:
+		urban.antone.radiant = true
+		urban.antone.roads.append_array(Antone.STREETS)
+		urban.antone.impacts.append_array(Antone.IMPACTS)
 	for city in urban.values():
 		for hit in city.impacts:
 			var bin := Vector2i(floori(hit[0]/256.),floori(hit[1]/256.))
@@ -114,6 +121,8 @@ func ground(x: float, z: float) -> float:
 		return foundations[node]
 	var h := land(x,z)
 	var at := Vector2(x-depot.x,z-depot.z)
+	if antone and at.y>6856. and at.y<7776. and at.x> -1376. and at.x< -416.:
+		h = Antone.ground(at,h)
 	var key := Vector2i((at/256.).floor())
 	if blasts.has(key):
 		for hit in blasts[key]:

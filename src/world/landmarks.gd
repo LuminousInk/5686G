@@ -115,6 +115,8 @@ func reserved(point: Vector3, margin: float) -> bool:
 		if Vector2(point.x,point.z).distance_squared_to(stop)<pow(19+margin,2):
 			return true
 	var at := Vector2(point.x+zone.position.x,point.z+zone.position.z)
+	if zone.relief.antone and at.y>6700. and zone.relief.Antone.reserved(at):
+		return true
 	for site in zone.plan.sectors:
 		var radius := 205.0 if site.id in ["nukees","cota","wattz","dealey","poseidon"] else 97.0
 		if at.distance_squared_to(Vector2(site.xz[0],site.xz[1]))<pow(radius+margin,2):
