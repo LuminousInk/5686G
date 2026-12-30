@@ -1,0 +1,166 @@
+name: Exact final responsive source native and digest pre-render acceptance
+on:
+  push:
+    branches: [review/first-watch-final-responsive-native-r001]
+    paths: ['.github/workflows/review-first-watch-final-responsive-native.yml']
+permissions:
+  contents: read
+concurrency:
+  group: first-watch-final-responsive-native-r001
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      SOURCE_SHA: f04e329054ed70d46ff9fa98bf2533eb5bd49616
+      SOURCE_TREE: 731c968032280dfdc23d8b5c5702a2bef37b0521
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f04e329054ed70d46ff9fa98bf2533eb5bd49616
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema==4.26.0
+      - name: Exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Bind immutable current source and exact accepted files
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/current-native"
+          mkdir -p "$out" "$RUNNER_TEMP/isolated-source-only-profile"/{data,config,cache}
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test -z "$(git status --porcelain)"
+          git rev-parse HEAD HEAD^{tree} > "$out/source.txt"
+          git ls-tree -r HEAD > "$out/source-tree.txt"
+          python - <<'PY'
+          import json,subprocess
+          pins=json.loads(r'''{"content/story/first_watch.json":"428b422d831266ce7015b6de7891a6434e55bdb8","src/afterstorm/audio/current_grid_effects.json":"216fcf2d95971f9e874950424a3ed6068ef8f796","src/afterstorm/audio/grid_effects_current.gd":"690e4ea948d8883dc48d8b099c71d338df4833a7","src/afterstorm/current_service_bridge.gd":"548413969218a90bc1dc6d44ab07e3844c3a2e52","src/afterstorm/power/catenary.gd":"f64a9c37d05d6b2f835cfa09e7dd0ad892f699c9","src/afterstorm/power/expansion.gdshader":"73957d2e8ac2c826182afa353e9879310b6a59a2","src/afterstorm/power/filament.gdshader":"a560b68c476472715d5e9e1f2bc9305faae37990","src/afterstorm/power/fresnel.gdshader":"6b8f8ec22ee9e68b1dead0f43dbc35885b8032db","src/afterstorm/power/plaques.gd":"87e838bcb1c89f58960e6c4677821636b4d79942","src/afterstorm/power/service_current.gd":"d94ae4125fd84a92319e3af6591b2cd4305eb633","src/afterstorm/power/stand.gd":"026d8860c151c4fd3ab9111f9a5581a2f6b5132d","src/afterstorm/power/watch.gd":"7d94883046b1fc85bc592ab63ed5999ffe993cde","src/afterstorm/power/whistle.gd":"914ee5acbf0816cfd3598c53d6db506e71fde665","src/afterstorm/workshop/arrester.gltf":"334e10763b7b81010ae02ce895e285f7739eab6d","src/afterstorm/workshop/bell.gltf":"246ec38f97641d745013cd01a63b273560fd6351","src/afterstorm/workshop/breaker.gltf":"17a3b4ece9a95be7705f1a982713390cc35bdcc7","src/afterstorm/workshop/semaphore.gltf":"fd5d5b785d3dd52416bf2c56d277169d80f72c02","src/afterstorm/workshop/whistle.gltf":"39551a5fd8bc7c9047f943fd82b0d97d2dd2125a","src/beta/start.gd":"df0f5ee7a98099bd61a4be72a8f12ae0eea782b4","src/core/camp_ledger.gd":"f5bfe51ecafada0236abeca2e3a8d7abe90b391d","src/core/convoy_state.gd":"7374f6a0d22c32ec393a3366dea15480b3cdc8cd","src/core/progression_state.gd":"28419117f1e8bcea5895aa0f78230fd79d0e28ec","src/core/save_manager.gd":"a0af9e58e5a58d1c072c8d35d759ca428b2ff58e","src/first_watch/actors/actor.gd":"94a4c79d674ce255f0f632589a76a7f6e5339dbe","src/first_watch/actors/canvas.gdshader":"312582f8045c154f207ef3f1c0635ad2ff53925b","src/first_watch/actors/duck.gdshader":"8b7a2fc58c8c9c2ec722a8b2b9d28ca932468788","src/first_watch/actors/reach.gd":"a9c213b61ff5e207f6143ebee4dfbc88dcd25311","src/first_watch/audio/voice.gd":"07fd2587eaf15e7ec81d31cd846ee2325f706625","src/first_watch/play/commission.gd":"27aef622b43aecae5a644b35bcb11e3e595efd86","src/first_watch/play/controls.gd":"02d5a36d9f5b41369c070e36e9148452222b7b49","src/first_watch/play/conversation.gd":"d67c2b8f5f30fd611feffc446710bc53a72823c2","src/first_watch/play/field.gd":"43e17c669c7912dbe18bf9de79db6970b1ff91ce","src/first_watch/play/footpath.gd":"53e76137ec025bb31fccb8952a670d2c6b7c59a3","src/first_watch/play/opening.gd":"86c9156a7d953db29b8748f2bf23cb2bc4a6b0d3","src/first_watch/play/startup.gd":"dfa296fa5484db9e4e73820d40085a45d5544e2d","src/first_watch/play/watch.gd":"3faa550d4a63463e9568a05dd36add3d85b4ae08","src/first_watch/stage/banner.gd":"a0478fab7b5ebe3d49c9f39329b36d854c96343e","src/first_watch/stage/camp.gd":"427245000515773059b47356f7ca62f71091ff12","src/first_watch/stage/canvas.gdshader":"2bf88d8a44c6c13b2e6c891ad2e754774d724b63","src/first_watch/stage/contact.gdshader":"8ee5140d59d7a8a49f41d4b4df17748156082b04","src/first_watch/stage/ember.gdshader":"4c22601154e907dda2fa196901ec5c324e4e7bb6","src/first_watch/stage/flag.gdshader":"e6cdc6c1c66db2244d71d6fd577c68834ef637c6","src/first_watch/stage/gauntlet.gd":"5257840ea00d522a39ccc68bfbdf7197d021802a","src/first_watch/stage/hardware.gd":"73014c73cdc9049d266b9ad93728407db503947f","src/first_watch/stage/hearth.gd":"c4a39e925ed6214497eb3fdf2232aadb3eb7decd","src/first_watch/stage/instruments.gd":"e18eac936d264485eb1ca8d4ee99e6be83f1afe3","src/first_watch/stage/motor_pool.gd":"6aba3be4e496abf55405788bfdee4ae9610307e6","src/first_watch/stage/outfit.gd":"bb88915c7513db120458ee5e0f817e62dafc88f2","src/first_watch/stage/portrait.gd":"deefa258a213403b5debb5f84a33415fc5e51b43","src/first_watch/stage/sleeve.gdshader":"09e85477bfe0566b77e95ab3947356270d23be17","src/first_watch/stage/smoke.gdshader":"ec5fbb0842774165b70e2731bdf1d4555d397d1f","src/first_watch/stage/treatment.gd":"7b88e9685fb349ff9755fb8ea32a2a0a7ded00ee","src/first_watch/stage/ward.gd":"085fd006934db4cfa3e4562cff24297d9a778797","src/first_watch/stage/workshop.gd":"49fac0642897175d3961d71a123f36714bc5c61e","src/first_watch/story/posts.gd":"731903dc95389a0135a5530ec0d7996e1fd2d80c","src/first_watch/story/roster.gd":"baa793f26dd0f3cfbcabee8f72c78ab151559585","src/first_watch/ui/colors.gd":"e6994dc83b60e0c5d8e5c5cd7b9cd071533cc013","src/first_watch/ui/creator.gd":"551ea1be18fc8bb76a153fb7759a04ef2ff27208","src/first_watch/ui/dispatch.gd":"875498f97e1243aa952c78251e608a45cad82e97","src/first_watch/ui/display.gd":"e60da68a4f7eddf3a8eab9997a6e665dd0428c99","src/first_watch/ui/enrollment.gd":"77234ae973f4929a09f23ef1cb046a30bbb4e974","src/first_watch/ui/logbook.gd":"0705ebd1205278eb7e99904c3e2b1a5a463dc20e","src/first_watch/ui/nameplate.gd":"f8b7195b862759e0b3b946630b0ba3db1004d2ec","src/first_watch/ui/options.gd":"2cafe426b8d25ad8d1fa0b5ba3620300b7fc34cf","src/first_watch/ui/panel.gd":"22f2044973e076c08a311eaec1859243f92c67cf","src/first_watch/ui/pause.gd":"d123f56eb368c71fa0a61662b31a6e67bbdfbdc8","src/first_watch/ui/preferences.gd":"600137cbd904ac08e853a230a794c2e5c6b109d9","src/first_watch/ui/preview.gd":"c7f69c7a8b266c46d82b201b07a2b5a12b7c5fa2","src/first_watch/ui/subtitles.gd":"72a56e817b5456bd8d6a20716eee44052dbba8d8","src/first_watch/ui/survey.gd":"589f65ae2c4dabb12a763258a3fc4dd79ef35983","src/first_watch/ui/title.gd":"1eebc6bf54c71cd7d3f58d46ca607e0beb5b8a48","src/first_watch/ui/wayfinding.gd":"011b9ea64c825f8b5004c73c764b3d6ac116ee7f","src/gameplay/armory.gd":"4e72555bd9de81d915038cc0b48e6fc48bd4e1cf","src/gameplay/field_pad.gd":"3f41e9067795d89946cb8cc36d60c2e1f88b04df","src/gameplay/front.gd":"5c47c2f041151e0248b1388dba6c6a5f362272e3","src/gameplay/gun_shelf.gd":"a0b822aae7c9b2fed1183794d2056ea471674353","src/gameplay/interact.gd":"cdb7e887d8785c019147cbfebdc0420d729c0203","src/gameplay/pad_pages.gd":"fe91137806a37b4fc27a37062651a775f5e55060","src/gameplay/pad_screen.gd":"161c392a2bd24ca355e5e474b5d91371e64699da","src/gameplay/persistence.gd":"2882650f81f0075d0ff0468023c8cba93af4217e","src/gameplay/player_input.gd":"47f39a900e99665e7a0f72d94529c2f0ef14268f","src/gameplay/plot_ground.gd":"f25cbf3f5d0763b1c3e7892bc89c79584285b5be","src/gameplay/plot_ground_legacy.gd":"b84b0096a5c662ceaa2feaeb1834dabfdef0ccfe","src/gameplay/plot_power.gd":"ca00d1eaa9f8fdcf708d7682d1fc26ee51a14e02","src/gameplay/plots.gd":"064007e1224197d6da5ad1bd13db703b61cdd5a9","src/gameplay/save_preflight.gd":"b8d05bb3f52efa609983e0cbdcc0a76b0dd0fcc5","src/gameplay/session.gd":"ded593734e0f20c2167b086bab8fcc1677c14831","src/gameplay/thumbs.gd":"2f8f107c12b16944f1062d6ceb3fb3e25cbea54a","src/gameplay/thumbs_portrait_layout.gd":"eec0f4ef268919b16da3f02797a3ea68a2becb3b","src/gameplay/viewmodel.gd":"68704d6ba06282fe7d6df9d47421bee1b75edbe6","src/gameplay/viewmodel_rig.gd":"4a5e28978f7d071fc89ca253106a4d2998021582","src/story/director.gd":"623a713432e907a94bb2e281464976e17fbc21df","src/story/hours.gd":"7a63eaba9b49778999ada72faec0776b358992ce","src/story/news.gd":"72e7de2b1d4e4ce5716e9ea45088e872c1e0d097","src/story/people.gd":"50fc2ee77d50289495ad8683089b810181bbcaa4","src/story/story.gd":"d30a4ed334bf0ad06c2dcf3bd88b74e3b7aa8de3","src/tests/antone_walk_v2.gd":"acb002cf0e9822bd8bd41c4ab27ad0b37f40e2a3","src/tests/convoy_rules.gd":"036cfc517e07e06b20f76b24a9a99fc36bd9dd7b","src/tests/flores_drive_v2.gd":"e3454f0d0791f3d1860aeab494bab301562e41ca","src/tests/flores_exact_page_subset_review.gd":"6fed7998d6bc7c46c52b02d4e7e4c017de09e028","src/tests/run_all.gd":"341455ad9afb157e4ed92c56fa8b0840ebd49496","src/tests/san_antonio_v2.gd":"cc9b21142a4090f2b47b82fcbdf19c064083d7c1","src/ui/shell.gd":"78334578c9d76e3413eebd052a23aa4d76b60912","src/vehicles/wasteland_vehicle.gd":"dbf3cb4e5d8fe915b46c34aee6da71c9e1337ce5","src/world/south/antone/review/flores_district.gd":"723811e5352d6a5ff4b0f1f722b40737dd7d3a83","src/world/south/antone/review/flores_exact_pages.gd":"33f91b4260b22f733e01cdce03e114e8f225513d","src/world/south/antone/review/flores_exact_pages_contract.json":"b276cc1f01952764ddec62c640b794f66c580e80","src/world/south/antone/review/flores_terrain.gd":"84d3033c04506b5503560e464487c22c9e87e336","src/world/south/antone/v2/counters.gd":"3cfcc92de763706822ffc224f0fc060e5733062f","src/world/south/antone/v2/depot.gd":"c7daf928fec5cc4916effa07f7a8d45ceb870049","src/world/south/antone/v2/downtown.gd":"4c49c6eebd1b2765f5ad02bc721f8febea740c9e","src/world/south/antone/v2/flores.gd":"56ae680e84836f7add2a9f97f3de359fc1ba9f68","src/world/south/antone/v2/grade.gd":"1840541415e9ac671ab2a0d2aece63756b83d229","src/world/south/antone/v2/imports.gd":"7c1e015d1f81699e8462c29295c5d4f3f1a92864","src/world/south/antone/v2/landing.gd":"e38247693aed0af181f9e7899b7a4a9236db1fd8","src/world/south/antone/v2/lavaca.gd":"3556e91aad91552bae443fb6965c9519fddc0e9c","src/world/south/antone/v2/neighbours.gd":"5621d83311a70848692425501a48240bf3465b34","src/world/south/antone/v2/pavements.gd":"1663ec51ec94587ef00d207cd64aba1aca893910","src/world/south/antone/v2/publisher.gd":"43450c8fb35c596794482eae37a42f98654dab0d","src/world/south/antone/v2/regular.gd":"19df9606d204add55d54ff49e200de11287f6c4c","src/world/south/antone/v2/review_gate.gd":"23eb811cabd3e75c40c01c6066c4a057002e3b5a","src/world/south/antone/v2/review_models_exact_roles.json":"adc87c6b7e7fe496a7068e77e48c39a1dd190108","src/world/south/antone/v2/review_models_stock.gd":"06869edc653b472f3319aebab438452b8873affb","src/world/south/antone/v2/rose.gd":"21769bc3ff8b81bbce96b6df8ed1a8bf6eb19cf4","src/world/south/antone/v2/shops.gd":"767392d18f049cd1dafb7431f23a65552b1699b3","src/world/south/antone/v2/skyline.gd":"4f35bcffc70f4ce2e56cea9cf4e6b6bd1d80ac24","src/world/south/antone/v2/stations.gd":"88a7223798740e041dd2d041f5160b8ce7a60376","src/world/south/antone/v2/stockyards.gd":"385a4779c55bd16f596eb96be2ff165e0dd06bb7","src/world/south/antone/v2/streets.gd":"891a262bd6784765ec88e140de6e1caf3c63e521","src/world/south/antone/v2/ward.gd":"d20415e56c9cb2f41d67a067b4a9d39b9b0f131c","src/world/south/antone/v2/water_street.gd":"5ce7cbbbc6a72c6979c57405f0adb8993bed249c","src/world/south/antone/v2/weather.gd":"22af238905151e3b61008f6417283f08ae725a45","tools/baker/report.py":"26b86334e1020d655e67fe7c3cb2eff74c5f9ab8","tools/capture_bookmarks.gd":"0d18bde86c84491c0efc13fdccd22ae7fb99fa05","tools/capture_load.gd":"6b22711c95c53fc3b44127f5df97e5fd1dcb7532","tools/check_budget.py":"1726dbc49f04f6a4cd654aef9fc28c7b14cd92b9","tools/check_gameplay_report.py":"b6797ca59ea10228ac97d48221aed6f65f541797","tools/check_hud.py":"4934656fde254e7f745f2b385866c5ae12437acf","tools/evidence.py":"c81948706baedfe69be091e2aa85fa09506e3cd4","tools/render_qa.sh":"dd7ac057c74b741a54850985c1d0be93d9983c10","tools/schemas/save_state.v1.schema.json":"502e878a47d9ca5507d14b6aab8d8f396b51dd22","tools/verify.sh":"dbb17e15abb9c5aae69d1e822c06eeb24722cd92","tools/world_budget.py":"ca23cb10755a0fbea6e47bdb127a439f747e8fb5"}''')
+          assert len(pins)==143
+          for path,expected in pins.items():
+              actual=subprocess.check_output(["git","rev-parse","HEAD:"+path],text=True).strip()
+              assert actual==expected,(path,actual,expected)
+          print("EXACT_FINAL_RESPONSIVE_SOURCE_PINS_PASS",len(pins))
+          PY
+          historical=78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          git cat-file -e "${historical}^{commit}" || git fetch --no-tags --depth=1 origin "$historical"
+          test "$(git rev-parse "${historical}^{tree}")" = "2c19d1d01327ae1c38f602318e203b4c07284b0a"
+          python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())' > "$out/render-inputs-before.txt"
+          grep -Eq '^[a-f0-9]{64}$' "$out/render-inputs-before.txt"
+          python - "$out/render-inputs-index-before.json" <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          sys.path.insert(0,"tools")
+          import evidence
+          rows=[]
+          digest=hashlib.sha256()
+          for root in ("assets/materials","src","content/zones","content/assets"):
+              for path in sorted(Path(root).rglob("*")):
+                  if not path.is_file() or ".godot" in path.parts or "tests" in path.parts or path.suffix in {".uid",".import"}:continue
+                  sha=hashlib.sha256(path.read_bytes()).digest()
+                  digest.update(str(path).encode()+b"\0"+sha)
+                  rows.append([str(path),sha.hex()])
+          assert digest.hexdigest()==evidence.inputs()
+          Path(sys.argv[1]).write_text(json.dumps(rows,separators=(",",":"))+"\n")
+          PY
+          godot --version > "$out/godot-version.txt"
+          git hash-object artifacts/phase3_budget.json > "$out/old-phase3-report-before.txt"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/isolated-source-only-profile/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/isolated-source-only-profile/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/isolated-source-only-profile/cache" >> "$GITHUB_ENV"
+          printf '%s\n' 'Public-source fallback only. No owner private assets or activation. Current renderer report remains stale until separate fresh Phase3 and 18-world validation; this is not full verify.sh.' > "$out/scope.txt"
+      - name: Existing source checks and actual native suite
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/current-native"
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK V0_RELAY TRAILER_DIR WORLD_VIEW BRAZOS_ART
+          export ROUNDHOUSE_TEST_SAVE="$RUNNER_TEMP/source-only-check-save.json"
+          export NATIVE_OUT="$out"
+          python - <<'PY'
+          import json,os,re,subprocess,sys
+          from pathlib import Path
+          out=Path(os.environ["NATIVE_OUT"])
+          ledger={}
+          def run(name,args,limit,markers=(),reject_engine_errors=False):
+              log=out/(name+".log")
+              with log.open("wb") as f:
+                  try:
+                      proc=subprocess.run(args,stdout=f,stderr=subprocess.STDOUT,timeout=limit)
+                      rc=proc.returncode
+                  except subprocess.TimeoutExpired:
+                      rc="TIMEOUT"
+              ledger[name]={"actual_exit":rc}
+              (out/"native-exits.json").write_text(json.dumps(ledger,indent=2)+"\n")
+              value=log.read_text(errors="replace")
+              print(value if name!="import" else value[-16000:])
+              assert rc==0,(name,rc)
+              if reject_engine_errors:
+                  assert not re.search(r"SCRIPT ERROR|ERROR:|Parse Error:",value),name
+              for marker in markers:
+                  assert marker in value,(name,marker)
+              return value
+          run("validate",[sys.executable,"tools/validate.py"],120)
+          run("uv",[sys.executable,"tools/check_uv.py"],120)
+          run("historical-budget",[sys.executable,"tools/check_budget.py"],150,("PASS immutable historical Roundhouse source 78d634ecd9887ad9ed42f1be9f46d531130d88ac",))
+          run("import",["godot","--headless","--path","src","--import"],420,reject_engine_errors=True)
+          suite=run("native-all",["godot","--headless","--path","src","--script","res://tests/run_all.gd"],1000,reject_engine_errors=True)
+          result=re.findall(r"^RESULT passed=([1-9][0-9]*) failed=0$",suite,re.M)
+          assert len(result)==1,result
+          run("strict-save",[sys.executable,"tools/validate_rpg_data.py","--save",os.environ["ROUNDHOUSE_TEST_SAVE"]],120,("PASS strict RPG data and references + save",))
+          run("scarlet",["godot","--headless","--path","src","--script","res://tests/scarlet_source_only_witness.gd"],120,("SCARLET_STREAMED_DIALOGUE_PASS",),True)
+          classes=run("class",["godot","--headless","--path","src","--script","res://tests/class_source_only_witness.gd"],120,reject_engine_errors=True)
+          assert re.search(r"^CLASS_PICKER_SUMMARY [1-9][0-9]*/0$",classes,re.M)
+          (out/"actual-native-count.txt").write_text(result[0]+"\n")
+          print("ACTUAL_FINAL_RESPONSIVE_NATIVE_COUNT",result[0])
+          PY
+          git diff HEAD --exit-code -- src content tools assets artifacts
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())' > "$out/render-inputs-after.txt"
+          cmp "$out/render-inputs-before.txt" "$out/render-inputs-after.txt"
+          python - "$out/render-inputs-index-after.json" <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          sys.path.insert(0,"tools")
+          import evidence
+          rows=[]
+          digest=hashlib.sha256()
+          for root in ("assets/materials","src","content/zones","content/assets"):
+              for path in sorted(Path(root).rglob("*")):
+                  if not path.is_file() or ".godot" in path.parts or "tests" in path.parts or path.suffix in {".uid",".import"}:continue
+                  sha=hashlib.sha256(path.read_bytes()).digest()
+                  digest.update(str(path).encode()+b"\0"+sha)
+                  rows.append([str(path),sha.hex()])
+          assert digest.hexdigest()==evidence.inputs()
+          Path(sys.argv[1]).write_text(json.dumps(rows,separators=(",",":"))+"\n")
+          PY
+          cmp "$out/render-inputs-index-before.json" "$out/render-inputs-index-after.json"
+          git hash-object artifacts/phase3_budget.json > "$out/old-phase3-report-after.txt"
+          cmp "$out/old-phase3-report-before.txt" "$out/old-phase3-report-after.txt"
+          git status --porcelain > "$out/post-git-status.txt"
+          python - <<'PY'
+          import subprocess
+          paths=subprocess.check_output(["git","ls-files","--others","--exclude-standard","-z"]).decode().split("\0")
+          assert all(p.endswith((".uid",".import")) for p in paths if p),paths
+          PY
+          printf 'ACTUAL_FINAL_RESPONSIVE_SOURCE_NATIVE_ZERO_AND_UNCHANGED_DIGEST\n' | tee "$out/result.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-final-responsive-source-native-pre-render
+          path: ${{ runner.temp }}/current-native/
+          if-no-files-found: error
+          retention-days: 7
