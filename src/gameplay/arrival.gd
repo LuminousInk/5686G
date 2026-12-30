@@ -144,15 +144,25 @@ func call_out(coming: Array) -> void:
 func puff(at: Vector3, size: float) -> void:
 	clouds = clouds.filter(is_instance_valid)
 	if clouds.size()<6:
-		var fresh := VfxParts.puff(host,18,3.6,1.4,4.6)
+		var fresh := VfxParts.puff(host,18,3.0,.7,2.6)
 		fresh.one_shot = true
 		fresh.explosiveness = .25
-		fresh.color = Color(.55,.44,.32,.5)
+		fresh.color = Color(.93,.78,.58,.5)
+		fresh.spread = 80
+		fresh.initial_velocity_min = .8
+		fresh.initial_velocity_max = 3.2
+		fresh.mesh.material.emission_enabled = true
+		fresh.mesh.material.emission_texture = VfxParts.haze()
+		fresh.mesh.material.emission = Color(.93,.74,.5)
+		fresh.mesh.material.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 		clouds.append(fresh)
 	var cloud: CPUParticles3D = clouds.pop_front()
 	clouds.append(cloud)
 	cloud.global_position = at+Vector3.UP*.6
 	cloud.scale = Vector3.ONE*size
+	# In the shade it still shows the daylight round it.
+	var hours = game.director.hours
+	cloud.mesh.material.emission_energy_multiplier = lerpf(.42,.02,hours.now[8] if hours.now else 0.0)
 	cloud.restart()
 
 

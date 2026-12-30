@@ -24,8 +24,17 @@ func clear() -> void:
 
 
 # Posts are shared by every garrison in plot order, so nobody stands inside anybody.
+# Who was posted last, by plot.
+var roster := []
+
+
 func post(plots) -> void:
+	# A flicker of the lights in the middle of a raid is no reason to stand everybody up afresh.
+	var now := range(plots.sites.size()).map(func(i): return [plots.sites[i].building,plots.sites[i].tier,plots.tier(i).is_empty()])
+	if now==roster and rows and plots.game.yard.defense.active:
+		return
 	clear()
+	roster = now
 	var used := 0
 	# The wall first, by the gates; the ground when nobody can get up there.
 	var stands := []

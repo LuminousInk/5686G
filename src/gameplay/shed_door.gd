@@ -11,6 +11,7 @@ const FRONT := YardShop.DEEP*.5+.34
 const HOLD := 1500
 # How far the last one out has to go before they roll shut.
 const AWAY := 17.0
+const WORN := .0
 const GROWN := 1.34
 var game
 var leaves: Array[StaticBody3D] = []
@@ -32,9 +33,13 @@ static func hang(body: Node3D, session, paint: Dictionary) -> void:
 		leaf.position = Vector3(SHUT[i],.1,FRONT)
 		leaf.set_meta("shed_door",true)
 		door.add_child(leaf)
-		var kit := BuildWorks.new(paint,"shed_leaf_%d" % i,1)
+		# Railway green, forty years of sun on it.
+		var coat := paint.duplicate()
+		coat.main = "7f8f74"
+		var kit := BuildWorks.new(coat,"shed_leaf_%d" % i,1)
 		draw(kit,1.05 if i==0 else -1.05)
-		YardShop.mount(leaf,kit,paint)
+		YardShop.mount(leaf,kit,coat)
+		scar(leaf,WORN)
 		door.leaves.append(leaf)
 
 
@@ -45,7 +50,7 @@ static func of(session) -> ShedDoor:
 # Riveted steel hanging from the rail over the doorway.
 static func draw(kit: BuildWorks, grip: float) -> void:
 	var tall := YardShop.TALL
-	kit.box("steel",0,0,0,LEAF,tall+.05,.07)
+	kit.box("main",0,0,0,LEAF,tall+.05,.07)
 	for i in 4:
 		kit.box("rust",-1.24+i*.827,0,.05,.12,tall+.05,.04)
 	for y: float in [.02,1.65,3.3,tall-.09]:
@@ -136,16 +141,24 @@ func beat(enemy: CharacterBody3D, brain) -> void:
 		give()
 
 
+# Scorched and holed the same way every building is.
+static func scar(leaf: Node3D, much: float) -> void:
+	for view: MeshInstance3D in leaf.find_children("*","MeshInstance3D",true,false):
+		view.set_instance_shader_parameter("harm",much)
+
+
 func shudder() -> void:
 	var at := to_global(Vector3(0,1.6,FRONT))
 	game.sounds.at("steel",at,5,.55)
 	game.shake.blast(at,.18,26)
-	for i in 3:
-		game.armory.vfx.burst("dirt",to_global(Vector3(randf_range(-1.6,1.6),.2+i*.7,FRONT+.12)),global_basis.z)
+	for i in 2:
+		game.armory.vfx.burst("dirt",to_global(Vector3(randf_range(-2.2,2.2),.08,FRONT+.12)),global_basis.z)
+	game.armory.vfx.burst("metal",to_global(Vector3(randf_range(-1.6,1.6),randf_range(.9,2.4),FRONT+.12)),global_basis.z)
 	# They hang from the rail, so the foot goes in first, a little further every time.
 	var bow := (1-hold/float(HOLD))*.075
 	for leaf in leaves:
 		leaf.position.z = FRONT-bow*YardShop.TALL
+		scar(leaf,lerpf(WORN,.27,1-hold/float(HOLD)))
 		var jolt := leaf.create_tween()
 		jolt.tween_property(leaf,"rotation:x",bow+randf_range(.02,.04),.05)
 		jolt.tween_property(leaf,"rotation:x",bow,.28).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
@@ -184,6 +197,7 @@ func mend() -> void:
 	told = 0
 	if not broken:
 		for leaf in leaves:
+			scar(leaf,WORN)
 			leaf.position.z = FRONT
 			leaf.rotation = Vector3.ZERO
 		return
@@ -194,6 +208,7 @@ func mend() -> void:
 	for i in 2:
 		leaves[i].transform = Transform3D(Basis.IDENTITY,Vector3(SHUT[i],.1,FRONT))
 		solid(leaves[i],true)
+		scar(leaves[i],WORN)
 
 
 # Whoever is at the valve when the seal goes gets a mouthful, and it agrees with him.

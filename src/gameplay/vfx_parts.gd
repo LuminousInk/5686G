@@ -3,22 +3,27 @@ extends RefCounted
 
 # Builders for pooled effect nodes, shared by weapons and vehicles.
 const GONE := Transform3D(Basis(Vector3.ZERO,Vector3.ZERO,Vector3.ZERO),Vector3.DOWN*500)
-static var soft: GradientTexture2D
+static var soft: Texture2D
 static var pit: ImageTexture
 
 
-# Soft round texture shared by every cloud.
-static func haze() -> GradientTexture2D:
+# One torn puff shared by every cloud: noise eats into a soft disc, so no two overlapping ones read as circles.
+static func haze() -> Texture2D:
 	if not soft:
-		soft = GradientTexture2D.new()
-		soft.fill = GradientTexture2D.FILL_RADIAL
-		soft.fill_from = Vector2(.5,.5)
-		soft.fill_to = Vector2(1,.5)
-		soft.width = 64
-		soft.height = 64
-		soft.gradient = Gradient.new()
-		soft.gradient.offsets = PackedFloat32Array([0,.4,1])
-		soft.gradient.colors = PackedColorArray([Color(1,1,1,.85),Color(1,1,1,.34),Color(1,1,1,0)])
+		var noise := FastNoiseLite.new()
+		noise.seed = 5
+		noise.frequency = .028
+		noise.fractal_octaves = 4
+		var image := Image.create(96,96,true,Image.FORMAT_RGBA8)
+		for y in 96:
+			for x in 96:
+				var from := Vector2(x-47.5,y-47.5)/47.5
+				var rag := noise.get_noise_2d(x,y)
+				var body := clampf(1.0-from.length()+rag*.75*smoothstep(0,.5,from.length())-.08,0,1)*smoothstep(1.0,.8,from.length())
+				var tone := clampf(.86+rag*.5,.6,1)
+				image.set_pixel(x,y,Color(tone,tone,tone,smoothstep(0,.75,body)*clampf(.72+rag*.8,.3,.9)))
+		image.generate_mipmaps()
+		soft = ImageTexture.create_from_image(image)
 	return soft
 
 
@@ -31,6 +36,9 @@ static func puff(parent: Node, amount: int, life: float, small: float, large: fl
 	paint.vertex_color_use_as_albedo = true
 	paint.albedo_texture = haze()
 	paint.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	# Dust lets the light through instead of turning black against it.
+	paint.backlight_enabled = true
+	paint.backlight = Color(.5,.46,.4)
 	paint.proximity_fade_enabled = true
 	paint.proximity_fade_distance = .25
 	paint.roughness = 1
