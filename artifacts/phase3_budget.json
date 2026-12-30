@@ -1,19 +1,19 @@
 {
-  "render_inputs_sha256": "82fa0e0ca79a83426d0b1841ecebc12faa5086dca4636c031b2e9768245892bf",
+  "render_inputs_sha256": "046a9cf87be57d7bff37359e630e3326aeee797d616ef2327b97f74741423ddd",
   "png_sha256": {
     "01_roundhouse_skylight_godrays_gi_off.png": "ebbdd3a4434a4ffd5bddf094297280ef40fb912fc77991f2005bcdb439f65d91",
     "01_roundhouse_skylight_godrays_gi_on.png": "09c3e9dbd768a7dcd6ea89638c9225997ba286d75c1e29a9e01a7011de98b131",
-    "02_roundhouse_doorway_exposure_gi_off.png": "6a6bc4ec608a0e84d0f5c1947e8442954983776e80f12bfaed38cf698c59f905",
+    "02_roundhouse_doorway_exposure_gi_off.png": "5b68b367f12227eb514eb00f422c6e843a03807d62490b6e56b9df614b464cd5",
     "02_roundhouse_doorway_exposure_gi_on.png": "fbfd6fe7222654956df5ae9fb82f6e9ba17341ba3f8a0d953486eed0211942df",
-    "03_turntable_puddle_ssr_gi_off.png": "2aecc1d6be4c2ad73ac80c3c61c9aeb09621e4bbc176d2ca6c297b1bef3cff62",
-    "03_turntable_puddle_ssr_gi_on.png": "c4379ae7f0a64f09be9eb86f39095e98ce4d26d6712968ca952bae705886312a",
+    "03_turntable_puddle_ssr_gi_off.png": "f14e8085d3a5ce330f60ccf0cb5081fd32ee373454eb3f4bb9d474b8902fe696",
+    "03_turntable_puddle_ssr_gi_on.png": "e7eb61e81d2cb903ca881f5a262b9e262c9baf56ef0b90f0f814e235808d6dc1",
     "04_shed9_west_yard_gi_off.png": "a046b0daf427b89965f8f8caecc75aee5692500d99ff42f65562f58316a5af1d",
-    "04_shed9_west_yard_gi_on.png": "426623cc2e4fe5296f27c2596fe9ffb27c8bc0bc62ee3b46270ffb245a531c94",
-    "defense_map.png": "a3a17c99ddd85a388f04ad16b7bb5f3570c0d7ffd710b756bb7370fbb6e0a9af",
-    "gi_comparison_sheet.png": "1235443deb6fad02b79b60e139d34d75a74ea860b9dde31a060689d96ea3b025",
-    "i35_drive.png": "f62f58af4d64a07d7def8f67a38172407cfb35fc5b8b30a32719149443705315",
-    "power_bay.png": "08088fa58cdd30ef642a7fe458b1006bb9904e9c7f80bf5706e50a5a0f6a40b0",
-    "yard_overview.png": "a0f641ea99dad4c635109692eaaa15d5d0c8d8d5300b19e1361bf31e81e64f97"
+    "04_shed9_west_yard_gi_on.png": "2f2655d9bd0a4b666bb03b2a54f81ac2171a7d0c8fa587e2ac128bcea6e530b8",
+    "defense_map.png": "e307c51c3a41a43cdf129e098826b96cce5b28bc267bd713345841e0095a8d43",
+    "gi_comparison_sheet.png": "72f81072b8fff10324da4f802869aa3b589aafef67e136e99954d189a16eedc1",
+    "i35_drive.png": "dc0dac92f41e7ba9e993422287f0b86e8d353e9e42e468556abbdb3c234c981e",
+    "power_bay.png": "10f6879d8b3c2f0969c34fea5286a68f79160fc4fd3499fba841c58b9703c043",
+    "yard_overview.png": "9327676a4d5983351cb51f027ef811561c08dd31ef49d73b8724aac51e0df7df"
   },
   "proxy_chest_mean_rgb_8bit": {
     "off": [
@@ -39,7 +39,7 @@
     "visible_triangles": 4500000
   },
   "observed_or_upper_bound": {
-    "estimated_vram_bytes": 2352523931,
+    "estimated_vram_bytes": 2352515867,
     "draw_calls": 1184,
     "visible_triangles": 1314230
   },
@@ -49,7 +49,7 @@
     "pbr_and_signs": 23767722,
     "lightmaps_and_probes": 128198316,
     "train_uncompressed_with_mips": 83886080,
-    "mesh_vertices_indices_and_shadow_meshes": 248573808,
+    "mesh_vertices_indices_and_shadow_meshes": 248565744,
     "forward_plus_attachments_ssr_ao_history": 206438400,
     "shadow_maps": 83886080,
     "four_sdfgi_cascades": 536870912,
@@ -62,7 +62,7 @@
   },
   "driver_reserve_bytes": 536870912,
   "peak_reported_bytes": 1374884544,
-  "full_mesh_triangles": 739803,
+  "full_mesh_triangles": 739779,
   "mean_absolute_rgb_delta_8bit": {
     "01_roundhouse_skylight_godrays": 2.019,
     "02_roundhouse_doorway_exposure": 2.571,
@@ -111,7 +111,7 @@
         "surfaces": 362,
         "triangles": 244954
       },
-      "video_bytes": 1370523424,
+      "video_bytes": 1370532304,
       "white_fraction": 8e-06
     },
     "02_roundhouse_doorway_exposure_gi_off": {
@@ -195,13 +195,13 @@
     },
     "i35_drive": {
       "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-      "draw_calls": 484,
-      "primitives": 1142796,
+      "draw_calls": 480,
+      "primitives": 1142388,
       "scene": {
-        "surfaces": 472,
-        "triangles": 739803
+        "surfaces": 470,
+        "triangles": 739779
       },
-      "video_bytes": 1233846160,
+      "video_bytes": 1233845280,
       "white_fraction": 0.0
     }
   },

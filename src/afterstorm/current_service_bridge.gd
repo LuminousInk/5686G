@@ -6,7 +6,7 @@ extends Node3D
 # proof before this can be attached by a current campaign entry point.
 const GridEffects := preload("res://afterstorm/audio/grid_effects_current.gd")
 const SERVICE := "res://afterstorm/power/service_current.gd"
-const WATCH := "res://afterstorm/power/watch.gd"
+const WATCH := "res://afterstorm/power/watch_current.gd"
 const REQUIRED := [
 	"res://afterstorm/workshop/breaker.gltf",
 	"res://afterstorm/workshop/semaphore.gltf",
@@ -36,8 +36,20 @@ class ExistingStorm:
 	func active() -> bool:
 		return game.storm != null and game.storm.phase != Weather.Phase.CALM
 	func begin() -> bool:
-		if not game.storm or game.storm.owed>=0. or not game.storm.free_moment():
+		if not game.storm:return false
+		# Join the actual current front; do not restart it, disarm its raid or
+		# alter its clock. A line test can use the first authored storm.
+		if active():
+			if game.storm.phase in [Weather.Phase.FAR,Weather.Phase.NEAR,Weather.Phase.INSIDE]:
+				return true
+			game.notify("The front is clearing. Wait for calm.")
 			return false
+		# Current Weather marks haboob_waybill on arrival. An early optional
+		# front must never consume the campaign's future storm receipt.
+		if game.storm.owed>=0. or not game.story.has(Weather.MARK):
+			game.notify("Line test follows the campaign storm. Check these posts when the front arrives.")
+			return false
+		if not game.storm.free_moment():return false
 		return game.storm.begin(Weather.LEAD,false)
 
 # Preserve the original pendant anchor order/formula without activating the
@@ -81,7 +93,7 @@ class ExistingYardLights:
 			lights[i].light_energy=on*10.
 
 static func source_available() -> bool:
-	if not ResourceLoader.exists(SERVICE,"GDScript") or not ResourceLoader.exists(WATCH,"GDScript"):
+	if not ResourceLoader.exists(SERVICE,"GDScript"):
 		return false
 	for path in REQUIRED:
 		if not ResourceLoader.exists(path,"PackedScene" if path.ends_with(".gltf") else "Texture2D"):
@@ -111,6 +123,18 @@ func setup(session,exact_asset_closure_verified: bool,route_geometry_verified: b
 	grid=load(SERVICE).new()
 	add_child(grid)
 	grid.setup(game)
+	# Directional accessories have a separate actual current placement gate.
+	# Service/No.6 and ordinary E remain independent of unresolved bell support.
+	return true
+
+
+# No ordinary startup/Interact caller. Only a reviewed current-source native
+# placement acceptance may explicitly opt in; no floating legacy mounts.
+func mount_directional_watch(actual_all_mounts_verified: bool) -> bool:
+	if not actual_all_mounts_verified or OS.get_environment("LONESTAR_AFTERSTORM_DIRECTIONAL_WATCH")!="1" or not is_instance_valid(grid):
+		return false
+	if is_instance_valid(watch):return true
+	if not ResourceLoader.exists(WATCH,"GDScript"):return false
 	watch=load(WATCH).new()
 	add_child(watch)
 	watch.setup(self)

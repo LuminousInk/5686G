@@ -83,7 +83,7 @@ func request() -> bool:
 	if engaged:
 		hint()
 		return true
-	if host.weather.active() or (returning>=0. and returning<8.):
+	if returning>=0. and returning<8.:
 		game.notify("Line test complete. Let the air clear.")
 		return false
 	# Current Weather is the sole authority and may decline to protect its authored story storm.
@@ -99,7 +99,7 @@ func request() -> bool:
 	bank.at("alarm.short",ENGINE,-5.,.83)
 	for box in boxes:
 		box.connected = false
-	game.notify("Storm inbound. Ground both amber posts beside the turntable.")
+	game.notify("Ground both amber posts beside the turntable. The storm remains on its own clock.")
 	return true
 
 
