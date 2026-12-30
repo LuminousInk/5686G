@@ -1,0 +1,421 @@
+name: Exact current First Watch explicit repaired truck marker normal touch save
+on:
+  push:
+    branches: [dot/first-watch-explicit-truck-marker-validation-r001]
+    paths: ['.github/workflows/dot-first-watch-explicit-truck-marker-validation-r001.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: first-watch-explicit-truck-marker-validation-r001
+  cancel-in-progress: false
+jobs:
+  native-route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [truck-marker]
+    env:
+      SOURCE_SHA: 52465c60f160bc47f63c35ee2da1e0fbbdab1314
+      SOURCE_TREE: 146da34049d62f6c28007c3badcb5a1a657ec06f
+      SOURCE_REF_NAME: dot/first-watch-explicit-truck-locator-r001
+      BASE_SHA: b7bcf87fa8416afb722126b77f8c41322e17315a
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 52465c60f160bc47f63c35ee2da1e0fbbdab1314
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact immutable candidate and current prerequisite source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test -z "$(git status --porcelain)"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$SOURCE_REF_NAME" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$BASE_SHA"
+          digest="$(python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())')"
+          [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
+          test "$(git hash-object src/beta/start.gd)" = "df0f5ee7a98099bd61a4be72a8f12ae0eea782b4"
+          test "$(git hash-object src/beta/desk.gd)" = "f69f1fdd5eaa868c8be9ab62fc0db97a812bfa42"
+          test "$(git hash-object src/beta/check.gd)" = "14f75558035c585738020bdb306e742a3713092f"
+          test "$(git hash-object src/beta/class_picker.gd)" = "98ac13f25f505dfdc4c0d1a23cbb7efda3d2d640"
+          test "$(git hash-object src/beta/class_starter.gd)" = "8fd8935bba9c856464e8f7619211d63a20ab9b93"
+          test "$(git hash-object src/gameplay/player_input.gd)" = "47f39a900e99665e7a0f72d94529c2f0ef14268f"
+          test "$(git hash-object src/ui/shell.gd)" = "78334578c9d76e3413eebd052a23aa4d76b60912"
+          test "$(git hash-object src/gameplay/thumbs.gd)" = "2f8f107c12b16944f1062d6ceb3fb3e25cbea54a"
+          test "$(git hash-object src/gameplay/thumbs_portrait_layout.gd)" = "eec0f4ef268919b16da3f02797a3ea68a2becb3b"
+          test "$(git hash-object src/gameplay/front.gd)" = "5c47c2f041151e0248b1388dba6c6a5f362272e3"
+          test "$(git hash-object src/gameplay/field_pad.gd)" = "fac3fb2083f399df5d13261ef557f09eebde4065"
+          test "$(git hash-object src/gameplay/pad_pages.gd)" = "fe91137806a37b4fc27a37062651a775f5e55060"
+          test "$(git hash-object src/gameplay/interact.gd)" = "cdb7e887d8785c019147cbfebdc0420d729c0203"
+          test "$(git hash-object src/gameplay/session.gd)" = "ded593734e0f20c2167b086bab8fcc1677c14831"
+          test "$(git hash-object src/gameplay/persistence.gd)" = "2882650f81f0075d0ff0468023c8cba93af4217e"
+          test "$(git hash-object src/gameplay/save_preflight.gd)" = "b8d05bb3f52efa609983e0cbdcc0a76b0dd0fcc5"
+          test "$(git hash-object src/core/save_manager.gd)" = "a0af9e58e5a58d1c072c8d35d759ca428b2ff58e"
+          test "$(git hash-object src/core/convoy_state.gd)" = "95133cb181f78a3b012ee6a9a64b3ab73b6290f9"
+          test "$(git hash-object src/world/south/antone/generation_gate.gd)" = "ec56f6f6da56793c6ebfe80810ff32eb718e19da"
+          test "$(git hash-object src/world/south/antone/dispatch.gd)" = "7efef99ca9031a44dfc4b5b8d3dfba12d45cc44b"
+          test "$(git hash-object src/world/corridor_streamer.gd)" = "000b4c1a250d8e0a4544a4787877dc78337dc4bf"
+          test "$(git hash-object src/first_watch/ui/wayfinding.gd)" = "58bf0bb8674ddaf66910dde65b6f9ab99f91e01a"
+          test "$(git hash-object src/core/camp_ledger.gd)" = "f5bfe51ecafada0236abeca2e3a8d7abe90b391d"
+          test "$(git hash-object src/core/inventory_state.gd)" = "653c7b8922bfc019151bc24a9ccdfdb9ae5bfeb9"
+          test "$(git hash-object src/story/director.gd)" = "623a713432e907a94bb2e281464976e17fbc21df"
+          test "$(git hash-object src/story/news.gd)" = "72e7de2b1d4e4ce5716e9ea45088e872c1e0d097"
+          test "$(git hash-object src/story/people.gd)" = "50fc2ee77d50289495ad8683089b810181bbcaa4"
+          test "$(git hash-object src/first_watch/play/startup.gd)" = "af318510a4caa17dcf8358533aa87cd772d6b12d"
+          test "$(git hash-object src/first_watch/play/watch.gd)" = "3faa550d4a63463e9568a05dd36add3d85b4ae08"
+          test "$(git hash-object src/first_watch/play/controls.gd)" = "02d5a36d9f5b41369c070e36e9148452222b7b49"
+          test "$(git hash-object src/first_watch/play/opening.gd)" = "86c9156a7d953db29b8748f2bf23cb2bc4a6b0d3"
+          test "$(git hash-object src/first_watch/play/commission.gd)" = "27aef622b43aecae5a644b35bcb11e3e595efd86"
+          test "$(git hash-object src/first_watch/play/field.gd)" = "43e17c669c7912dbe18bf9de79db6970b1ff91ce"
+          test "$(git hash-object src/first_watch/play/footpath.gd)" = "53e76137ec025bb31fccb8952a670d2c6b7c59a3"
+          test "$(git hash-object src/story/story.gd)" = "d30a4ed334bf0ad06c2dcf3bd88b74e3b7aa8de3"
+          test "$(git hash-object src/first_watch/stage/camp.gd)" = "f2c77b1fc4027007f8e09b2bd799285259a0d704"
+          test "$(git hash-object src/first_watch/ui/creator.gd)" = "551ea1be18fc8bb76a153fb7759a04ef2ff27208"
+          test "$(git hash-object src/first_watch/ui/enrollment.gd)" = "77234ae973f4929a09f23ef1cb046a30bbb4e974"
+          test "$(git hash-object src/first_watch/ui/panel.gd)" = "22f2044973e076c08a311eaec1859243f92c67cf"
+          test "$(git hash-object src/first_watch/ui/title.gd)" = "1eebc6bf54c71cd7d3f58d46ca607e0beb5b8a48"
+          test "$(git hash-object src/first_watch/ui/subtitles.gd)" = "921a19164529a1170546d5753724cd96d442b8f0"
+          test "$(git hash-object src/first_watch/ui/logbook.gd)" = "9fb229fec3d0440b435a9115700b9a2a8cfa677f"
+          test "$(git hash-object src/first_watch/ui/pause.gd)" = "d123f56eb368c71fa0a61662b31a6e67bbdfbdc8"
+          test "$(git hash-object content/story/first_watch.json)" = "428b422d831266ce7015b6de7891a6434e55bdb8"
+          test "$(git hash-object src/tests/campaign_opening.gd)" = "03000b970eb99740faa3faf344e34d49c242d09d"
+          test "$(git hash-object src/tests/class_source_only_witness.gd)" = "f5047738306ae7a446c8404136a86c4a12809f33"
+          test "$(git hash-object src/tests/convoy_rules.gd)" = "036cfc517e07e06b20f76b24a9a99fc36bd9dd7b"
+          test "$(git hash-object src/project.godot)" = "a16387c08f87dadecbae9bf018bccd5ad4e2e49a"
+          test "$(git hash-object src/main.tscn)" = "66093bf42050519c7eeda30ebfeb20f3c9af2a95"
+          test "$(git hash-object tools/evidence.py)" = "c81948706baedfe69be091e2aa85fa09506e3cd4"
+          test "$(git hash-object tools/schemas/save_state.v1.schema.json)" = "28dcb4f5231b637ecd7bc8f3078b3eda94e1da6e"
+          test "$(git hash-object src/tests/run_all.gd)" = "341455ad9afb157e4ed92c56fa8b0840ebd49496"
+          test "$(git hash-object src/tests/build_checks.gd)" = "91ca594863d4a9afc3a9534e2b4809646b946df5"
+          test "$(git hash-object src/first_watch/ui/dispatch.gd)" = "875498f97e1243aa952c78251e608a45cad82e97"
+          test "$(git hash-object src/first_watch/ui/nameplate.gd)" = "f8b7195b862759e0b3b946630b0ba3db1004d2ec"
+          test "$(git hash-object src/first_watch/ui/options.gd)" = "2cafe426b8d25ad8d1fa0b5ba3620300b7fc34cf"
+          test "$(git hash-object src/gameplay/pad_screen.gd)" = "161c392a2bd24ca355e5e474b5d91371e64699da"
+          test "$(git hash-object src/story/opening.gd)" = "753d79cf1bc13597db86f1050b4db82503d64394"
+          test "$(git hash-object src/first_watch/actors/actor.gd)" = "9647e3cde3c4973814a23b4fe0a55e8a7ab48542"
+          test "$(git hash-object src/first_watch/audio/voice.gd)" = "69b190b67813bee4cb9bf33db093e30b3f9c2ed3"
+          test "$(git hash-object src/world/private_comanche_scout.gd)" = "2e2266695ddcdd2bee26129a0d61c7ceac80f918"
+          test "$(git hash-object src/world/private_comanche_scout.gd.uid)" = "de431d710d201acb6ec2d8f543e52eb7e81ee344"
+          test "$(git hash-object src/world/south/antone/v2/review_gate.gd)" = "101613c2eed3b3808b74c41c8da831e83820f76c"
+          test "$(git hash-object src/first_watch/stage/motor_pool.gd)" = "6aba3be4e496abf55405788bfdee4ae9610307e6"
+          test "$(git hash-object src/vehicles/wasteland_vehicle.gd)" = "dbf3cb4e5d8fe915b46c34aee6da71c9e1337ce5"
+          out="$RUNNER_TEMP/fw-evidence"
+          mkdir -p "$out"
+          git rev-parse HEAD HEAD^{tree} > "$out/source.txt"
+          printf '%s\n' "$digest" > "$out/render-input-sha.txt"
+          printf '%s\n' "$SOURCE_REF_NAME" "$BASE_SHA" > "$out/candidate-base.txt"
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Clean source import; never mount private raw archive
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/fw-evidence"
+          profile="$RUNNER_TEMP/fw-import-profile"
+          mkdir -p "$profile"/{home,data,config,cache}
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH QA_DISPLAY_READY LONESTAR_OWNER_STORY_START LONESTAR_FRONT LONESTAR_FIRST_WATCH
+          godot --version | tee "$out/godot-version.txt"
+          godot --headless --path src --import 2>&1 | tee "$out/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$out/import.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content assets tools
+      - name: Write exact truck-marker observer part 1 of 1
+        if: matrix.route == 'truck-marker'
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/truck_marker.gd" <<'PAD_OBSERVER'
+          extends SceneTree
+          # Explicit repaired truck marker normal touch and Save/Load regression, ordinary Continue from actual earlier
+          # disposable signed f04 R005 test checkpoint. Cross-source save compatibility;
+          # no direct profile, stock, UI, story, position or quest mutation.
+          const WATCH_PREFS = preload("res://first_watch/ui/preferences.gd")
+          const BODY_FONT = preload("res://first_watch/art/barlow-semi-condensed-500.ttf")
+          var wall:int
+          var ticks:int
+          var finger:=1100
+          var touch_primary:=Vector2i(390,844)
+          var touch_landscape:=Vector2i(844,390)
+          
+          func _initialize()->void:
+          	run.call_deferred()
+          
+          func check(ok:bool,label:String)->bool:
+          	print("FIRST_WATCH_NATIVE ", "PASS " if ok else "HOLD ",label," elapsed_s=",float(Engine.get_physics_frames()-ticks)/60.," wall_s=",float(Time.get_ticks_msec()-wall)/1000.)
+          	return ok
+          
+          func wait_until(predicate:Callable,limit:int)->bool:
+          	for i in limit:
+          		if predicate.call():return true
+          		await process_frame
+          	return predicate.call()
+          
+          func touch(at:Vector2,id:int,down:bool,cancel:=false)->void:
+          	var e:=InputEventScreenTouch.new()
+          	e.index=id;e.position=at;e.pressed=down;e.canceled=cancel
+          	root.push_input(e,true)
+          	await process_frame
+          
+          func tap(at:Vector2)->void:
+          	finger+=1
+          	await touch(at,finger,true)
+          	await touch(at,finger,false)
+          
+          
+          func click(panel,id:String)->bool:
+          	if not await wait_until(func():return panel.visible and panel.targets.has(id),180):
+          		print("DAY2_MOBILE_MISSING_TARGET ",id," actual=",panel.targets.keys())
+          		return false
+          	var rect:Rect2=panel.targets[id]
+          	var transform:Transform2D=panel.get_global_transform_with_canvas()
+          	var physical:Rect2=transform*rect
+          	var at:Vector2=transform*rect.get_center()
+          	if not Rect2(Vector2.ZERO,Vector2(root.size)).encloses(physical) or minf(physical.size.x,physical.size.y)<44. or panel.hit(rect.get_center())!=id:
+          		print("DAY2_MOBILE_TARGET_HOLD ",id," viewport=",root.size," rect=",physical," hit=",panel.hit(rect.get_center()))
+          		return false
+          	print("DAY2_MOBILE_TARGET ",id," viewport=",root.size," actual=",physical)
+          	await tap(at)
+          	return true
+          
+          func viewport_size(wanted:Vector2i)->bool:
+          	root.size=wanted
+          	for i in 8:await process_frame
+          	return root.size==wanted
+          
+          func thumb(game,id:String)->bool:
+          	var t=game.front.thumbs
+          	for i in 60:
+          		for p in t.pads:
+          			if p.id==id:
+          				await tap(t.get_global_transform_with_canvas()*p.at)
+          				return true
+          		await process_frame
+          	print("FIRST_WATCH_MOBILE_MISSING_PAD ",id," current=",t.mode)
+          	return false
+          
+          func toggle_guidance(game,expected:int)->bool:
+          	var w=game.watch
+          	if not await viewport_size(touch_landscape):return false
+          	if not await thumb(game,"Escape"):return false
+          	if not await wait_until(func():return w.pause.visible and w.pause.targets.has("settings"),180):return false
+          	if not await click(w.pause,"settings"):return false
+          	if not await click(w.pause.options,"-guidance" if expected==0 else "+guidance"):return false
+          	if not check(WATCH_PREFS.options.guidance==expected,"actual normal Settings wayfinding "+str(expected)):return false
+          	if not await click(w.pause.options,"back"):return false
+          	if not await click(w.pause,"resume"):return false
+          	return await wait_until(func():return not w.busy() and w.overlay.visible,180)
+          
+          func guide_state(game,pin:String,hint:String,visible_marker:bool)->bool:
+          	var overlay=game.watch.overlay
+          	if not await wait_until(func():return overlay.visible and overlay.pin==pin and overlay.guidance_hint==hint and overlay.position_3d.is_finite()==visible_marker,360):return false
+          	var live:Vector3=game.car.global_position+Vector3.UP*1.63
+          	var direct:bool=not visible_marker or pin!="truck" or (overlay.position_3d.distance_to(live)<.02 and not overlay.turning and is_zero_approx(overlay.remaining))
+          	print("TRUCK_LOCATOR_ACTUAL_GUIDE pin=",overlay.pin," tracked=",game.convoy.tracked," hint=",overlay.guidance_hint," marker=",overlay.position_3d," actual_car=",game.car.global_position," expected_direct=",live," visible=",visible_marker," direct=",direct)
+          	return check(overlay.pin==pin and overlay.guidance_hint==hint and overlay.position_3d.is_finite()==visible_marker and direct,"actual normal guide state "+pin+" / "+hint+" visible="+str(visible_marker))
+          
+          func open_repairs(game,viewport:Vector2i,label:String,action:String,tracked_before:String)->bool:
+          	var w=game.watch
+          	if not await viewport_size(viewport):return false
+          	if not await thumb(game,"Tab"):return false
+          	if not await wait_until(func():return w.logbook.visible and w.logbook.targets.has("tab:2"),180):return false
+          	if not await click(w.logbook,"tab:2"):return false
+          	if not await wait_until(func():return w.logbook.visible and w.logbook.targets.has("truck") and w.logbook.targets.has("commit"),180):return false
+          	var book=w.logbook
+          	var local_row:Rect2=book.targets["truck"]
+          	var row:Rect2=book.get_global_transform_with_canvas()*local_row
+          	var button:Rect2=book.get_global_transform_with_canvas()*book.targets["commit"]
+          	var text_width:float=book.type_size(BODY_FONT,book._row_label("truck"),21).x
+          	var view:=Rect2(Vector2.ZERO,Vector2(root.size))
+          	print("TRUCK_LOCATOR_ACTUAL_REPAIRS viewport=",root.size," row=",row," commit=",button," label=",book._row_label("truck")," action=",book._action()," text_width=",text_width," actual_tracked=",game.convoy.tracked," selected=",book.selected)
+          	return check(book.tab==2 and book.selected=="truck" and book._row_label("truck")==label and book._action()==action and game.convoy.tracked==tracked_before and view.encloses(row) and view.encloses(button) and minf(row.size.x,row.size.y)>=44. and minf(button.size.x,button.size.y)>=44. and text_width+12.<local_row.size.x,"actual Repairs shows explicit "+label+" without auto track, visible touch targets and text")
+          
+          func save_slot(game)->bool:
+          	var w=game.watch
+          	if not await thumb(game,"Escape"):return false
+          	if not await click(w.pause,"save"):return false
+          	return check(w.pause.status=="Checkpoint saved.","ordinary normal touch Save accepted")
+          
+          func load_slot(game)->bool:
+          	var w=game.watch
+          	if not await click(w.pause,"load"):return false
+          	if w.pause.visible:
+          		if not await click(w.pause,"yes"):return false
+          	return await wait_until(func():return not w.busy() and game.convoy.active(),180)
+          
+          func run()->void:
+          	wall=Time.get_ticks_msec();ticks=Engine.get_physics_frames()
+          	if OS.get_environment("LONESTAR_FIRST_WATCH")!="1" or OS.get_environment("LONESTAR_FRONT")!="1" or OS.get_environment("LONESTAR_TOUCH")!="1":quit(2);return
+          	if "--first-watch=field" in OS.get_cmdline_user_args():quit(2);return
+          	root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED
+          	root.content_scale_size=Vector2i.ZERO
+          	root.size=touch_primary
+          	if not check(FileAccess.get_sha256(ConvoyState.SLOT)=="b7aab742179d28a1cd359bd7d8f6c4c8581994ae971448dbdf4818f144ae1978","exact earlier generated f04 R005 mobile disk checkpoint, no reconstruction"):quit(2);return
+          	if change_scene_to_file("res://beta/start.tscn")!=OK:quit(2);return
+          	await scene_changed
+          	var beta=current_scene
+          	if not await wait_until(func():return beta.startup!=null and beta.startup.title.visible,180):quit(2);return
+          	if not check(not is_instance_valid(beta.game) and beta.startup.title.saved and beta.startup.title.cursor=="continue","ordinary title Continue from prior real test save"):quit(2);return
+          	if not await click(beta.startup.title,"continue"):quit(2);return
+          	if not await wait_until(func():return is_instance_valid(beta.game) and is_instance_valid(beta.game.watch) and beta.game.convoy.active() and not beta.game.watch.busy(),24000):quit(2);return
+          	var game=beta.game
+          	var w=game.watch
+          	if not check(game.convoy.profile.name=="Rosa" and game.convoy.profile.deputy=="pilar" and game.convoy.profile.job==3 and game.convoy.day==1 and game.convoy.fixed==["truck"] and game.convoy.found==["pallet","tires","barrel"] and game.convoy.heard.is_empty() and game.convoy.route=="","normal Continue preserves earlier real signed test save on current source"):quit(2);return
+          	var baseline:Dictionary=game.convoy.snapshot()
+          	var stock:Dictionary=game.bag.stock.duplicate(true)
+          	var story:Dictionary=game.story.snapshot()
+          	var hp:int=game.hp
+          	var car_pose:Transform3D=game.car.global_transform
+          	var player_pose:Vector3=game.player.global_position
+          	var hull:int=game.car.hp
+          	if not check(game.convoy.tracked.is_empty() and ConvoyState.valid(baseline,game.convoy.day) and game.player.is_on_floor() and not game.car.driving and not game.yard.defense.active and w.camp.truck_locatable() and not w.camp.usable("truck") and game.car.global_position.distance_to(Vector3(22.5,0.,18.5))<.15,"actual paid truck exists in east bay, work order remains complete, valid untracked save"):quit(2);return
+          	if not await guide_state(game,"pilar","Speak to Pilar Reyes",true):quit(2);return
+          	if not await save_slot(game):quit(2);return
+          	var baseline_sha:String=FileAccess.get_sha256(ConvoyState.SLOT)
+          	var baseline_doc:Dictionary=SaveManager.decode(FileAccess.get_file_as_string(ConvoyState.SLOT))
+          	if not check(baseline_sha.length()==64 and not baseline_doc.is_empty() and baseline_doc.runtime.convoy.tracked=="","actual normal baseline signed disk valid, no marker"):quit(2);return
+          	if not await click(w.pause,"resume"):quit(2);return
+          	if not await open_repairs(game,touch_primary,"Locate truck","Locate truck",""):quit(2);return
+          	if not await click(w.logbook,"truck"):quit(2);return
+          	if not await wait_until(func():return not w.logbook.visible and not w.busy(),180):quit(2);return
+          	var expected:Dictionary=baseline.duplicate(true)
+          	expected.tracked="truck"
+          	if not check(game.convoy.snapshot()==expected and ConvoyState.valid(expected,game.convoy.day) and game.bag.stock==stock and game.story.snapshot()==story,"explicit Locate row changes only existing valid tracked truck key"):quit(2);return
+          	if not await guide_state(game,"truck","",true):quit(2);return
+          	if not await toggle_guidance(game,0):quit(2);return
+          	if not await guide_state(game,"truck","",false):quit(2);return
+          	if not check(game.convoy.snapshot()==expected,"disabled guide does not clear explicit tracked truck"):quit(2);return
+          	if not await toggle_guidance(game,1):quit(2);return
+          	if not await guide_state(game,"truck","",true):quit(2);return
+          	if not await save_slot(game):quit(2);return
+          	var located_sha:String=FileAccess.get_sha256(ConvoyState.SLOT)
+          	var located_doc:Dictionary=SaveManager.decode(FileAccess.get_file_as_string(ConvoyState.SLOT))
+          	if not check(located_sha.length()==64 and located_sha!=baseline_sha and not located_doc.is_empty() and located_doc.runtime.convoy.tracked=="truck","actual normal signed Save retains explicitly selected truck marker"):quit(2);return
+          	if not await load_slot(game):quit(2);return
+          	if not check(game.convoy.snapshot()==expected and game.bag.stock==stock and game.story.snapshot()==story and FileAccess.get_sha256(ConvoyState.SLOT)==located_sha,"actual normal Load retains truck and all other gameplay state"):quit(2);return
+          	if not await guide_state(game,"truck","",true):quit(2);return
+          	if not await open_repairs(game,touch_landscape,"Clear truck marker","Clear marker","truck"):quit(2);return
+          	if not await click(w.logbook,"commit"):quit(2);return
+          	if not await wait_until(func():return not w.logbook.visible and not w.busy(),180):quit(2);return
+          	if not check(game.convoy.snapshot()==baseline and game.bag.stock==stock and game.story.snapshot()==story,"explicit Clear footer restores original untracked state"):quit(2);return
+          	if not await guide_state(game,"pilar","Speak to Pilar Reyes",true):quit(2);return
+          	if not await save_slot(game):quit(2);return
+          	var cleared_sha:String=FileAccess.get_sha256(ConvoyState.SLOT)
+          	var cleared_doc:Dictionary=SaveManager.decode(FileAccess.get_file_as_string(ConvoyState.SLOT))
+          	if not check(cleared_sha.length()==64 and cleared_sha!=located_sha and not cleared_doc.is_empty() and cleared_doc.runtime.convoy.tracked=="","normal signed Save after explicit clear preserves empty marker"):quit(2);return
+          	if not await load_slot(game):quit(2);return
+          	if not await guide_state(game,"pilar","Speak to Pilar Reyes",true):quit(2);return
+          	if not check(game.convoy.snapshot()==baseline and game.bag.stock==stock and game.story.snapshot()==story and game.hp==hp and game.car.hp==hull and not game.car.driving and game.car.global_transform.origin.distance_to(car_pose.origin)<.05 and absf(game.car.global_transform.basis.get_rotation_quaternion().dot(car_pose.basis.get_rotation_quaternion()))>.999 and game.player.global_position.distance_to(player_pose)<.05 and FileAccess.get_sha256(ConvoyState.SLOT)==cleared_sha,"actual final clear/load retains original state and same real parked truck, neither moving nor driving it"):quit(2);return
+          	print("FIRST_WATCH_EXPLICIT_TRUCK_LOCATOR_NATIVE_PASS actual_normal_touch_select_clear_save_load_stationary_car_bearing_only")
+          	await beta.shutdown()
+          PAD_OBSERVER
+      - name: Verify exact truck-marker observer bytes
+        if: matrix.route == 'truck-marker'
+        run: |
+          set -euo pipefail
+          echo '0d8576ed73d360beb915bcc3522edf54c8b0af9e1155d4f808e9b976707a45b7  '"$RUNNER_TEMP/truck_marker.gd" | sha256sum -c -
+          sha256sum "$RUNNER_TEMP/truck_marker.gd" | tee "$RUNNER_TEMP/fw-evidence/observer.sha256"
+      - name: Retrieve actual prior generated R005 signed test save for cross-source compatibility only
+        if: matrix.route == 'truck-marker'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18234122355/zip" > "$RUNNER_TEMP/prior-r005-actual.zip"
+          echo 'df04717b2776d66da86eab7732135a20dfd02c97ccb1fafe61cb59300c8e60a0  '"$RUNNER_TEMP/prior-r005-actual.zip" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/verified-prior-test-save"
+          python - "$RUNNER_TEMP/prior-r005-actual.zip" "$RUNNER_TEMP/verified-prior-test-save" <<'PY'
+          import hashlib,json,pathlib,sys,zipfile
+          source,dest=map(pathlib.Path,sys.argv[1:])
+          with zipfile.ZipFile(source) as archive:
+              assert archive.testzip() is None
+              data=archive.read("checkpoint/first-watch.v1.json")
+              receipt=json.loads(archive.read("checkpoint/receipt.json"))
+          actual=hashlib.sha256(data).hexdigest()
+          assert actual=="b7aab742179d28a1cd359bd7d8f6c4c8581994ae971448dbdf4818f144ae1978"
+          assert receipt["sha256"]==actual and receipt["source_commit"]=="f04e329054ed70d46ff9fa98bf2533eb5bd49616"
+          assert receipt["render_input_sha256"]=="0aefc3b6fbcf0332a3ee5975d850f280f467c9dcee96f75688c59db1bf0d7529"
+          state=json.loads(data)
+          convoy=state["runtime"]["convoy"]
+          assert state["day"]==1 and convoy["profile"]["name"]=="Rosa" and convoy["profile"]["deputy"]=="pilar" and convoy["profile"]["job"]==3
+          assert convoy["found"]==["pallet","tires","barrel"] and convoy["fixed"]==["truck"] and not convoy["heard"] and not convoy["route"]
+          (dest/"first-watch.v1.json").write_bytes(data)
+          (dest/"original-receipt.json").write_text(json.dumps(receipt,sort_keys=True,indent=2)+"\n")
+          print("ACTUAL_PRIOR_TEST_SAVE_FOR_CROSS_SOURCE_CONTINUE",actual,receipt["source_commit"],receipt["render_input_sha256"])
+          PY
+          cp "$RUNNER_TEMP/verified-prior-test-save/original-receipt.json" "$RUNNER_TEMP/fw-evidence/prior-checkpoint-receipt.json"
+      - name: Actual isolated normal-input current source usability route
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/fw-evidence"
+          profile="$RUNNER_TEMP/fw-usability-profile"
+          test ! -e "$profile"
+          mkdir -p "$profile"/{home,data,config,cache} "$profile/data/LoneStarPlaytest"
+          printf '[video]\nlevel=2\n[input]\nfeel=1.0\n' > "$profile/data/LoneStarPlaytest/settings.cfg"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH LONESTAR_OWNER_STORY_START QA_DISPLAY_READY LONESTAR_FIRST_WATCH GH_TOKEN
+          export LONESTAR_FRONT=1 LONESTAR_TOUCH=1
+          case '${{ matrix.route }}' in
+            truck-marker)
+              export LONESTAR_FIRST_WATCH=1
+              cp "$RUNNER_TEMP/verified-prior-test-save/first-watch.v1.json" "$profile/data/LoneStarPlaytest/first-watch.v1.json"
+              echo 'b7aab742179d28a1cd359bd7d8f6c4c8581994ae971448dbdf4818f144ae1978  '"$profile/data/LoneStarPlaytest/first-watch.v1.json" | sha256sum -c -
+              OBSERVER="$RUNNER_TEMP/truck_marker.gd"
+              success='FIRST_WATCH_EXPLICIT_TRUCK_LOCATOR_NATIVE_PASS actual_normal_touch_select_clear_save_load_stationary_car_bearing_only' ;;
+            *) exit 2 ;;
+          esac
+          export OBSERVER
+          set +e
+          timeout --kill-after=15s 240s bash -c '
+            set +e
+            godot --headless --fixed-fps 60 --path src --script "$OBSERVER"
+            status=$?
+            echo "ACTUAL_GODOT_EXIT=$status"
+            exit "$status"
+          ' 2>&1 | tee "$out/usability.log"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          echo "ACTUAL_WRAPPER_EXIT=${statuses[0]} ACTUAL_LOG_EXIT=${statuses[1]}" | tee -a "$out/usability.log"
+          test "${statuses[0]}" = 0 && test "${statuses[1]}" = 0
+          grep -qx 'ACTUAL_GODOT_EXIT=0' "$out/usability.log"
+          grep -Eqx "$success" "$out/usability.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|OPENING_HOLD|FIRST_WATCH_NATIVE HOLD|CAPTION_ACTUAL_CHOICE_HOLD' "$out/usability.log"; then exit 1; fi
+          test -s "$profile/data/LoneStarPlaytest/first-watch.v1.json"
+          sha256sum "$profile/data/LoneStarPlaytest/first-watch.v1.json" > "$out/disposable-checkpoint-after.sha256"
+      - name: Recheck exact source and approved candidate/main after actual native route
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git diff HEAD --exit-code -- src content assets tools
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$SOURCE_REF_NAME" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$BASE_SHA"
+          test "$(python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())')" = "$(cat "$RUNNER_TEMP/fw-evidence/render-input-sha.txt")"
+          git rev-parse HEAD HEAD^{tree} > "$RUNNER_TEMP/fw-evidence/source-after.txt"
+          python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())' > "$RUNNER_TEMP/fw-evidence/render-input-sha-after.txt"
+          cmp "$RUNNER_TEMP/fw-evidence/source.txt" "$RUNNER_TEMP/fw-evidence/source-after.txt"
+          cmp "$RUNNER_TEMP/fw-evidence/render-input-sha.txt" "$RUNNER_TEMP/fw-evidence/render-input-sha-after.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: First-Watch-Explicit-Truck-Locator-Normal-Touch-Save-Evidence
+          path: ${{ runner.temp }}/fw-evidence
+          if-no-files-found: error
+          retention-days: 7
