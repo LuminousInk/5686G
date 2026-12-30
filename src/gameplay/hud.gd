@@ -4,6 +4,15 @@ var labels := {}
 var art := HudArt.new()
 var screen := PadScreen.new()
 var learned := false
+# What each line and the glass last showed. Nothing is laid out or drawn again until it differs.
+var shown := {}
+var drawn := []
+# Answers that need the world searched: refreshed a few times a second, in turn.
+var beat := 0
+var target = null
+var action := ""
+var goal = null
+var near := []
 
 
 func _ready() -> void:
@@ -29,6 +38,10 @@ func _ready() -> void:
 
 func put(id: String, text: String, at: Vector2, width: float, points: int, side := HORIZONTAL_ALIGNMENT_LEFT) -> float:
 	var label: Label = labels[id]
+	var ask := [text,at,width,points,side,Front.touch]
+	var last: Array = shown.get(id,[])
+	if last and last[0]==ask:
+		return last[1]
 	text = Thumbs.plain(text)
 	label.visible = not text.is_empty()
 	# Two facts in one notice read as two lines.
@@ -39,10 +52,31 @@ func put(id: String, text: String, at: Vector2, width: float, points: int, side 
 	var tall := HudArt.font().get_multiline_string_size(text,side,width,points).y if text else 0.0
 	label.position = at.round()
 	label.size = Vector2(width,tall)
+	shown[id] = [ask,tall]
 	return tall
 
 
-func update_info(game) -> void:
+func tick(game) -> void:
+	beat += 1
+	update_info(game,beat%6)
+
+
+# `turn` picks which of the slow questions to ask again. Left out, all of them are.
+func search(game, turn: int) -> void:
+	var driving: bool = game.car.driving
+	if turn<0 or turn==0:
+		goal = bearing(game)
+		near = threats(game)
+	if turn<0 or turn%3==1:
+		target = null if driving else game.aim(40)
+	if turn<0 or turn==2 or turn==5:
+		action = game.yard.focus()
+		if action.is_empty():
+			action = game.focus()
+
+
+func update_info(game, turn := -1) -> void:
+	search(game,turn)
 	var size := get_viewport().get_visible_rect().size
 	var compact := size.x<=760
 	# Readouts keep their share of a taller window.
@@ -60,9 +94,9 @@ func update_info(game) -> void:
 	art.health = float(game.hp)/game.progress.max_hp()
 	art.energy = float(game.car.hp)/game.car.max_hull() if driving else game.ap/100.0
 	art.heading = -(game.car.rotation.y+PI if driving else game.player.rotation.y)
-	art.goal = bearing(game)
+	art.goal = goal
 	art.unit = unit
-	art.threats = threats(game)
+	art.threats = near
 	put("hp","HP %d" % game.hp,Vector2(edge+9*unit,y-6*unit),w*.58,roundi(16*unit))
 	put("caps","%d caps" % game.bag.count("caps"),Vector2(edge+w*.58,y-6*unit),w*.42-4*unit,roundi(14*unit),HORIZONTAL_ALIGNMENT_RIGHT)
 	var hurt: bool = game.hp<game.progress.max_hp() and game.hp>0
@@ -80,30 +114,34 @@ func update_info(game) -> void:
 	if news.is_empty() and clear and game.front and not game.armory.aiming:
 		news = game.front.hint()
 	put("notice",news,Vector2(edge,(24 if compact else 40)*unit),minf(420*unit,size.x-edge*2),points)
-	var target = null if not clear or building else game.car.guns.mark if driving else game.aim(40)
+	var seen = null if not clear or building else game.car.guns.mark if driving else target
+	if not is_instance_valid(seen):
+		seen = null
 	art.drive = [game.car.boost.meter,game.car.boost.on,maxf(game.car.guns.heat.roof_mount,game.car.guns.heat.hood_mount),game.car.guns.jammed.roof_mount,1-game.car.lob.wait/TruckLob.EVERY] if driving else []
-	var alert := status(game) if clear and not (target and game.targets.has(target)) else ""
+	var alert := status(game) if clear and not (seen and game.targets.has(seen)) else ""
 	art.foe = -1.0
 	art.heat = float(art.drive[2]) if driving and not art.drive.is_empty() else -1.0
-	if alert.is_empty() and target and game.targets.has(target):
-		var record: Dictionary = game.enemies[target.get_meta("enemy")]
+	if alert.is_empty() and seen and game.targets.has(seen):
+		var record: Dictionary = game.enemies[seen.get_meta("enemy")]
 		alert = record.name
-		art.foe = float(target.get_meta("hp"))/record.max_hp
+		art.foe = float(seen.get_meta("hp"))/record.max_hp
 	# A target reads in red between the brackets; assault status stays above the view.
 	var low: bool = art.foe>=0 and not compact
-	labels.status.add_theme_color_override("font_color",HudArt.ALARM if art.foe>=0 else HudArt.INK)
+	var ink := HudArt.ALARM if art.foe>=0 else HudArt.INK
+	if labels.status.get_theme_color("font_color")!=ink:
+		labels.status.add_theme_color_override("font_color",ink)
 	# Aimed, the weapon covers the lower middle, so the target reads from the top.
 	art.foe_top = 14*unit if game.armory.view.aim>.5 and game.armory.sighted() else y
 	put("status",alert,Vector2(size.x*.5-150*unit,art.foe_top+40*unit if low else ((30.0 if news.is_empty() else 70.0) if compact else 40*unit)),300*unit,points,HORIZONTAL_ALIGNMENT_CENTER)
 	if compact:
 		art.foe = -1.0
-	var action: String = game.yard.hint if building else (game.yard.focus() if game.yard.focus() else game.focus())
+	var line: String = game.yard.hint if building else action
 	if driving:
-		action = drive_hint(game)
-	elif action and not building:
-		action = "E) "+action
+		line = drive_hint(game)
+	elif line and not building:
+		line = "E) "+line
 	var wide := minf(620*unit,size.x-edge*2)
-	var deep := put("prompt",action if clear else "",Vector2((size.x-wide)*.5,size.y*((.54 if size.y>size.x else .74) if building else .7 if driving else .6)),wide,points,HORIZONTAL_ALIGNMENT_CENTER)
+	var deep := put("prompt",line if clear else "",Vector2((size.x-wide)*.5,size.y*((.54 if size.y>size.x else .74) if building else .7 if driving else .6)),wide,points,HORIZONTAL_ALIGNMENT_CENTER)
 	# Building, the last line stops short of the bar however many lines there are.
 	if building and clear and size.x>=size.y:
 		game.yard.bar.place()
@@ -116,7 +154,12 @@ func update_info(game) -> void:
 	art.climb = tan(game.armory.kick*.22)/lens*size.y*.5
 	art.pulse = game.hit/9.0 if driving else game.armory.mark_left/.26
 	art.mark = "" if driving else game.armory.mark
-	art.queue_redraw()
+	art.wounds = game.shake.wounds.map(func(row): return Vector2(row.way,snappedf(clampf(row.left/.9,0,1),.05)))
+	var now := [art.left,art.right,art.health,art.energy,snappedf(art.heading,.002),art.goal,art.sight,snappedf(art.spread,.5),snappedf(art.climb,.5),
+		art.pulse,art.mark,art.foe,art.foe_top,art.threats,art.drive,art.size,art.wounds]
+	if now!=drawn:
+		drawn = now
+		art.queue_redraw()
 
 
 # The controls show while the truck is new to the driver or standing still, then clear the road.

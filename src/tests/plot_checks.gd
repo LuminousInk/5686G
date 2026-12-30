@@ -7,6 +7,7 @@ static func run(game, check: Callable) -> void:
 	var plots = game.plots
 	var yard = game.yard
 	var kept: Dictionary = game.saves.snapshot().duplicate(true)
+	await preload("res://tests/yard_show_checks.gd").run(game,check)
 	game.saves.restore(JSON.stringify(kept,"",true,true))
 	game.yard.clear()
 	await tree.physics_frame
@@ -114,10 +115,10 @@ static func run(game, check: Callable) -> void:
 	var home := body.position
 	var line: Dictionary = plots.plan.plots[7]
 	var steps_up: Transform3D = PlotWall.frames(line)[int(line.get("stair",PlotWall.STAIR)[0])]
-	var stroll := [steps_up*Vector3(3.2,0,1.8),steps_up*Vector3(3.2,0,.2),PlotWall.frames(line)[2].origin,PlotWall.frames(line)[4].origin]
+	var stroll := [steps_up*Vector3(3.2,0,1.8),steps_up*Vector3(3.2,0,.2),PlotWall.frames(line)[1].origin,PlotWall.frames(line)[2].origin]
 	body.position = steps_up*Vector3(-4.6,.01,1.8)
 	for spot in stroll:
-		for n in 300:
+		for n in 600:
 			var way: Vector3 = spot-body.position
 			way.y = 0
 			if way.length()<.25:
@@ -153,7 +154,7 @@ static func run(game, check: Callable) -> void:
 	for plot in plots.plan.plots:
 		if plot.size=="wall":
 			ring.append_array(plot.units.map(func(unit): return Vector2(unit[0],unit[1])))
-	for row in plots.plan.yard.halls+[["shed"]+plots.plan.yard.shed]:
+	for row in [["shed"]+plots.plan.yard.shed]:
 		ring.append(Vector2(row[1],row[2]))
 	ring = Geometry2D.convex_hull(ring)
 	var inside := true
@@ -189,13 +190,17 @@ static func run(game, check: Callable) -> void:
 # test, for both full moved layout and fallback before/after wall.
 static func entrance_rays(yard,space:PhysicsDirectSpaceState3D)->Array:
 	var hits:Array=[]
+	# Somebody standing in a gate is not a wall.
+	var folk:Array[RID]=[]
+	for body in yard.game.people.find_children("*","CharacterBody3D",true,false)+yard.game.people.find_children("*","StaticBody3D",true,false):
+		folk.append(body.get_rid())
 	for lane in yard.defense.lanes:
 		var points:Array=yard.defense.way(lane)
 		var from:Vector3=points[0]+Vector3.UP
 		var ahead:Vector3=points[0].direction_to(points[1])
 		for side in [-1.5,0,1.5]:
 			var shift:Vector3=ahead.cross(Vector3.UP)*side
-			hits.append(space.intersect_ray(PhysicsRayQueryParameters3D.create(from+shift,from+ahead*20+shift)))
+			hits.append(space.intersect_ray(PhysicsRayQueryParameters3D.create(from+shift,from+ahead*20+shift,0xffffffff,folk)))
 	for x in [-4.5,0,4.5]:
-		hits.append(space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x,1,42),Vector3(x,1,17))))
+		hits.append(space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x,1,42),Vector3(x,1,17),0xffffffff,folk)))
 	return hits

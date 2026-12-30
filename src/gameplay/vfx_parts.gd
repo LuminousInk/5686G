@@ -2,22 +2,28 @@ class_name VfxParts
 extends RefCounted
 
 # Builders for pooled effect nodes, shared by weapons and vehicles.
-static var soft: GradientTexture2D
+const GONE := Transform3D(Basis(Vector3.ZERO,Vector3.ZERO,Vector3.ZERO),Vector3.DOWN*500)
+static var soft: Texture2D
 static var pit: ImageTexture
 
 
-# Soft round texture shared by every cloud.
-static func haze() -> GradientTexture2D:
+# One torn puff shared by every cloud: noise eats into a soft disc, so no two overlapping ones read as circles.
+static func haze() -> Texture2D:
 	if not soft:
-		soft = GradientTexture2D.new()
-		soft.fill = GradientTexture2D.FILL_RADIAL
-		soft.fill_from = Vector2(.5,.5)
-		soft.fill_to = Vector2(1,.5)
-		soft.width = 64
-		soft.height = 64
-		soft.gradient = Gradient.new()
-		soft.gradient.offsets = PackedFloat32Array([0,.4,1])
-		soft.gradient.colors = PackedColorArray([Color(1,1,1,.85),Color(1,1,1,.34),Color(1,1,1,0)])
+		var noise := FastNoiseLite.new()
+		noise.seed = 5
+		noise.frequency = .028
+		noise.fractal_octaves = 4
+		var image := Image.create(96,96,true,Image.FORMAT_RGBA8)
+		for y in 96:
+			for x in 96:
+				var from := Vector2(x-47.5,y-47.5)/47.5
+				var rag := noise.get_noise_2d(x,y)
+				var body := clampf(1.0-from.length()+rag*.75*smoothstep(0,.5,from.length())-.08,0,1)*smoothstep(1.0,.8,from.length())
+				var tone := clampf(.86+rag*.5,.6,1)
+				image.set_pixel(x,y,Color(tone,tone,tone,smoothstep(0,.75,body)*clampf(.72+rag*.8,.3,.9)))
+		image.generate_mipmaps()
+		soft = ImageTexture.create_from_image(image)
 	return soft
 
 
@@ -30,6 +36,9 @@ static func puff(parent: Node, amount: int, life: float, small: float, large: fl
 	paint.vertex_color_use_as_albedo = true
 	paint.albedo_texture = haze()
 	paint.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	# Dust lets the light through instead of turning black against it.
+	paint.backlight_enabled = true
+	paint.backlight = Color(.5,.46,.4)
 	paint.proximity_fade_enabled = true
 	paint.proximity_fade_distance = .25
 	paint.roughness = 1
@@ -89,7 +98,7 @@ static func grit(parent: Node, amount: int, size: Vector3, hot: bool) -> CPUPart
 	return node
 
 
-# One draw call for all sixty-four holes. The oldest is overwritten.
+# One draw call for every hole. The oldest is overwritten.
 static func holes(count: int) -> MultiMeshInstance3D:
 	if not pit:
 		var dice := RandomNumberGenerator.new()
@@ -130,20 +139,26 @@ static func holes(count: int) -> MultiMeshInstance3D:
 	return node
 
 
-static func brass(parent: Node) -> Dictionary:
-	var node := MeshInstance3D.new()
+# Spent cases, also one draw call for the lot.
+static func brass(count: int) -> MultiMeshInstance3D:
+	var node := MultiMeshInstance3D.new()
 	var tube := CylinderMesh.new()
 	tube.top_radius = .0048
 	tube.bottom_radius = .0055
 	tube.height = .024
 	tube.radial_segments = 8
+	tube.rings = 1
 	var paint := StandardMaterial3D.new()
 	paint.albedo_color = Color("c39343")
 	paint.metallic = .8
 	paint.roughness = .32
 	tube.material = paint
-	node.mesh = tube
+	node.multimesh = MultiMesh.new()
+	node.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	node.multimesh.mesh = tube
+	node.multimesh.instance_count = count
+	for i in count:
+		node.multimesh.set_instance_transform(i,GONE)
+	node.custom_aabb = AABB(Vector3.ONE*-30000,Vector3.ONE*60000)
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.hide()
-	parent.add_child(node)
-	return {"node":node,"way":Vector3.ZERO,"spin":Vector3.ZERO,"floor":0.0,"left":0.0,"rang":true}
+	return node

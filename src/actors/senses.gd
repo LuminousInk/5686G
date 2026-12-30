@@ -76,7 +76,7 @@ func views(target: Node3D) -> bool:
 	var body := body_of(target)
 	var gap: float = brain.actor.position.distance_to(body.position)
 	var wary: bool = brain.squad==null or brain.squad.alert
-	if gap>brain.spec.sight*(1.0 if wary else .7):
+	if gap>Weather.reach(brain.spec.sight,body.position)*(1.0 if wary else .7):
 		return false
 	# Nobody expecting trouble sees behind himself.
 	if not wary and gap>4:

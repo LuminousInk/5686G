@@ -19,6 +19,8 @@ const GUNS := 2
 const QUIET := 260
 const LOST := 130
 const RUMOUR := 900
+# The others look to these. When one falls, the shift breaks.
+const LEADERS := ["foreman","bessemer"]
 var host
 var game
 var brains := []
@@ -85,7 +87,7 @@ func listen() -> void:
 	if loud==0:
 		return
 	for brain in brains:
-		if brain.actor.position.distance_to(game.player.position)<loud:
+		if brain.actor.position.distance_to(game.player.position)<loud*lerpf(.5,1.0,Weather.sight):
 			rouse(game.player.position)
 			return
 
@@ -190,6 +192,12 @@ func lost(brain) -> void:
 	var left := brains.filter(func(b): return is_instance_valid(b) and b!=brain and b.alive())
 	if left.is_empty():
 		return
+	if brain.spec.id in LEADERS and not left.any(func(b): return b.spec.id in LEADERS):
+		raging = true
+		say(left[0],"fall_back")
+		for b in left:
+			b.ploy.rout()
+		return
 	say(left[0],"friend_down")
 	if dead*2<started:
 		return
@@ -202,7 +210,7 @@ func lost(brain) -> void:
 			for b in people:
 				b.ploy.fall_back(320)
 	if not raging:
-		var beasts := left.filter(func(b): return b.spec.archetype=="beast")
+		var beasts := left.filter(func(b): return b.spec.archetype=="beast" and not b.ploy.bolting)
 		if beasts:
 			raging = true
 			say(beasts[0],"enrage")

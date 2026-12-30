@@ -4,7 +4,7 @@ extends Control
 # Shared page drawing. One ink, thin rules, boxed selection. Rows record click targets.
 var spots := []
 var small := 16
-var dim := .55
+var dim := .7
 
 
 func box_line(box: Rect2, fade := 1.0) -> void:

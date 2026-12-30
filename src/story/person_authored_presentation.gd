@@ -27,6 +27,11 @@ var terminal_frames:=0
 var floor_min:=INF
 var floor_max:=-INF
 var lift_max:=0.
+# Only a settled terminal pose may reuse an exact weighted bound. Source pose,
+# parent-relative rig transforms and resource identities must remain identical.
+var _terminal_bound_key: Array = []
+var _terminal_bound_value: Dictionary = {}
+var _terminal_bound_resources: Array[Resource] = []
 const REQUIRED=["idle","walk","aim","action","hurt","down"]
 
 func install(body:Person,source:Node3D,bindings:Dictionary,offset:Vector3,uniform_scale:float)->bool:
@@ -113,11 +118,10 @@ func _physics_process(dt:float)->void:
  var periodic:=state in [roles.idle,roles.walk]
  clock=preload("res://story/authored_repeat.gd").clock(clock+dt,length) if periodic else minf(clock+dt,length)
  holder.position=base_shift
- if periodic:preload("res://story/authored_repeat.gd").pose(player,state,clock)
- else:pose(player,state,clock)
- seen[state]=seen.get(state,0)+1
+ _sample_visual_pose(periodic)
  if state==roles.down:
-  var b:=mesh_bounds(model,person)
+  var b:=settled_bounds(model,person) if clock==length else mesh_bounds(model,person)
+  if clock!=length:_clear_terminal_bound()
   var p:=person.global_position
   var h:Dictionary=person.game.ray(p+Vector3.UP*4,p-Vector3.UP*5,[person.get_rid(),person.game.player.get_rid(),person.game.car.get_rid()])
   if not b.is_empty() and not h.is_empty():
@@ -126,9 +130,64 @@ func _physics_process(dt:float)->void:
    var residual:=float(b.lo.y)+lift-rel
    floor_min=minf(floor_min,residual);floor_max=maxf(floor_max,residual);lift_max=maxf(lift_max,lift)
    if clock>=length-.0001:terminal_frames+=1
+ elif not _terminal_bound_resources.is_empty():
+  _disconnect_terminal_resources()
+
+func _sample_visual_pose(periodic:bool)->bool:
+ # State, clock, locomotion and cue handling have already advanced normally.
+ # No render surface is visible while this source is hidden in the tree.
+ # Nonperiodic actions/hurt/down always retain original sampling and bounds.
+ if periodic and not model.is_visible_in_tree():
+  return false
+ if periodic:preload("res://story/authored_repeat.gd").pose(player,state,clock)
+ else:pose(player,state,clock)
+ seen[state]=seen.get(state,0)+1
+ return true
+
+func _clear_terminal_bound()->void:
+ _terminal_bound_key.clear()
+ _terminal_bound_value.clear()
+
+func _disconnect_terminal_resources()->void:
+ for resource in _terminal_bound_resources:
+  if is_instance_valid(resource) and resource.changed.is_connected(_clear_terminal_bound):
+   resource.changed.disconnect(_clear_terminal_bound)
+ _terminal_bound_resources.clear()
+ _clear_terminal_bound()
+
+func settled_bounds(source:Node3D,parent:Node3D)->Dictionary:
+ # Do not infer pose stability from clock alone. Validate the same actual native
+ # transforms used by mesh_bounds(), even if external owners move the figure.
+ var key: Array = []
+ var resources: Array[Resource] = []
+ for mesh:MeshInstance3D in source.find_children("*","MeshInstance3D",true,false):
+  var rig:=mesh.get_node_or_null(mesh.skeleton) as Skeleton3D
+  if not rig or not mesh.skin or not mesh.mesh is ArrayMesh:
+   _disconnect_terminal_resources()
+   return mesh_bounds(source,parent)
+  rig.force_update_all_bone_transforms()
+  key.append([mesh.get_instance_id(),mesh.mesh,mesh.skin,rig.get_instance_id(),parent.global_transform.affine_inverse()*rig.global_transform])
+  var bones: Array[Transform3D] = []
+  for bone:int in rig.get_bone_count():
+   bones.append(rig.get_bone_global_pose(bone))
+  key.append(bones)
+  for resource:Resource in [mesh.mesh,mesh.skin]:
+   if not resources.has(resource):resources.append(resource)
+ if not _terminal_bound_value.is_empty() and key==_terminal_bound_key and resources==_terminal_bound_resources:
+  return _terminal_bound_value
+ _disconnect_terminal_resources()
+ var bounds:=mesh_bounds(source,parent)
+ if not bounds.is_empty() and not key.is_empty():
+  _terminal_bound_key=key
+  _terminal_bound_value=bounds
+  _terminal_bound_resources=resources
+  for resource:Resource in _terminal_bound_resources:
+   resource.changed.connect(_clear_terminal_bound)
+ return bounds
 
 func stop()->Node3D:
  if not active:return null
+ _disconnect_terminal_resources()
  active=false
  if Squad.struck.is_connected(on_struck):Squad.struck.disconnect(on_struck)
  if is_instance_valid(person):
@@ -151,6 +210,7 @@ func stop()->Node3D:
  return detached
 
 func _exit_tree()->void:
+ _disconnect_terminal_resources()
  if Squad.struck.is_connected(on_struck):Squad.struck.disconnect(on_struck)
  active=false
 

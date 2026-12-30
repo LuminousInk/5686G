@@ -13,13 +13,13 @@ const USES := {
 	"circuitry":"Optics, turrets and vehicle guns.","rubber":"Receivers, compensators and repairs.",
 	"food":"Restores HP.  H to eat.","water":"Restores 45 AP.  J to drink."
 }
-const HELP := {"sensitivity":"How far the view turns for each move of the mouse.","fov":"Wider shows more at the edges. Aiming still narrows it.",
+const HELP := {"sensitivity":"How far the view turns for each move of the mouse.","motion":"Steps, landings and leaning move the view. Aim is never affected.","fov":"Wider shows more at the edges. Aiming still narrows it.",
 	"master":"Everything at once.","sfx":"Weapons, vehicles, footsteps and menus.","music":"Score.","radio":"Broadcasts and signals.",
 	"window":"Borderless switches between windows faster.","vsync":"Stops tearing. Costs a little response.",
 	"quality":"Low turns off reflections, bounced light and fog.","fsr":"Draws a smaller picture and rebuilds it. Faster on most cards.",
 	"fsr_scale":"Share of the full picture that FSR 2 starts from."}
 
-const CONTROLS := [["Move","W A S D"],["Sprint / Jump","Shift / Space"],["Fire / Aim","LMB / RMB"],["Reload","R"],["Weapons","1 - 5"],
+const CONTROLS := [["Move","W A S D"],["Sprint / Jump","Shift / Space"],["Crouch","C / Ctrl"],["Fire / Aim","LMB / RMB"],["Reload","R"],["Weapons","1 - 5"],
 	["Interact","E"],["Field Pad","Tab"],["Eat","H"],["Build","B"],["Yard map / Atlas","M / N"],["Start wave","V"],["Headlamp","F"],["Save / Load","F5 / F9"]]
 
 
@@ -29,7 +29,7 @@ static func row(text: String, value := "", dim := false, mark := false) -> Dicti
 
 static func build(game, kind: String, cursor: int) -> Dictionary:
 	match kind:
-		"pad": return [items,resources,perks,quests,settings][game.pad.tab].call(game,cursor)
+		"pad": return [items,resources,perks,quests,settings,YardPage.build][game.pad.tab].call(game,cursor)
 		"shop": return shop(game)
 		"bench": return bench(game,cursor)
 		"plot": return PlotPage.build(game,cursor)
@@ -119,7 +119,7 @@ static func quests(game, cursor: int) -> Dictionary:
 
 # Quests the player has been given, open ones first.
 static func known(game) -> Array:
-	var all: Array = game.story.specs.keys().filter(func(id): return game.story.quests[id].stage not in ["locked","available"])
+	var all: Array = game.story.specs.keys().filter(func(id): return game.story.quests[id].stage not in ["locked","available"] or game.story.offered(id))
 	return all.filter(func(id): return not game.story.finished(id))+all.filter(game.story.finished)
 
 

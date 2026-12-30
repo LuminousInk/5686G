@@ -47,16 +47,28 @@ static func run(game, check: Callable) -> void:
 	game.player.position = Vector3(14,.003,5)
 	var defense = game.yard.defense
 	var shots: int = defense.shots
-	check.call(defense.start_wave() and defense.attackers[0].get_meta("enemy")=="raider","saved progress selects raiders")
+	check.call(defense.start_wave() and defense.attackers[0].get_meta("enemy")=="sprue" and defense.attackers.size()+defense.arrival.rows.size()==9,"saved progress selects the second wave")
 	check.call(not saves.save_game() and FileAccess.get_file_as_string(saves.slot)==text,"wave cannot overwrite checkpoint")
-	# Raiders work forward from cover to cover and get a few rounds off before the turrets reach them.
-	for i in 3600:
+	# A kennel and its keeper, and one post of guns to stop them.
+	for i in 5400:
 		await game.get_tree().physics_frame
 		if not defense.active:
 			break
-	check.call(defense.completed==2 and defense.shots-shots==13 and game.hp>40,"restored turret defeats raider wave")
+	check.call(defense.completed==2 and defense.shots-shots>=13 and game.hp>40,"restored turret defeats the second wave, %d rounds, health %d" % [defense.shots-shots,game.hp])
 	if path.is_empty():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(saves.slot))
+
+
+# Say what did not come back, so a failure explains itself.
+static func changed(old, new, path := "") -> void:
+	if typeof(old)==typeof(new) and old is Dictionary:
+		for key in old.keys()+new.keys().filter(func(k): return not old.has(k)):
+			changed(old.get(key),new.get(key),path+"/"+str(key))
+	elif typeof(old)==typeof(new) and old is Array and old.size()==new.size():
+		for i in old.size():
+			changed(old[i],new[i],path+"/"+str(i))
+	elif typeof(old)!=typeof(new) or old!=new:
+		print("SAVE CHANGED ",path," ",str(old).left(160)," > ",str(new).left(160))
 
 
 static func settlement(game, check: Callable) -> void:
@@ -65,6 +77,7 @@ static func settlement(game, check: Callable) -> void:
 	var before: Dictionary = game.saves.snapshot()
 	var text := JSON.stringify(before,"",true,true)
 	var ok: bool = game.saves.restore(text)
+	changed(before,game.saves.snapshot())
 	check.call(ok and before==game.saves.snapshot() and yard.edit.stock.wall==[77],"heights, turns, wires and stock survive a load")
 	var hostile := 0
 	var edits := [

@@ -2,7 +2,10 @@ extends Node
 
 const SENSITIVITY := 0.002
 const EARLY_TICKS := 7
+# Guns that keep going while the trigger is held.
+const AUTO := ["ember","rattler"]
 var trigger := 0
+var held := false
 @onready var player: FPSController = get_parent()
 @onready var game = player.get_parent().get_node("Game")
 
@@ -17,32 +20,39 @@ func _notification(what: int) -> void:
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and game:
 		game.armory.aiming = false
 		trigger = 0
+		held = false
 		player.move(Vector2.ZERO)
 		if game.front and game.front.thumbs:
 			game.front.thumbs.release()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and not event.pressed:
+		held = false
 	# Release ADS at raw ingress, even when a shell/front/modal owns the event.
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT and not event.pressed:
 		game.armory.aiming = false
 	if game.shell and game.shell.opened():
 		trigger = 0
+		held = false
 		game.armory.aiming = false
 		return
 	if game.news.take(event):
 		trigger = 0
+		held = false
 		game.armory.aiming = false
 		get_viewport().set_input_as_handled()
 		return
 	if game.front and game.front.take(event):
 		trigger = 0
+		held = false
 		game.armory.aiming = false
 		get_viewport().set_input_as_handled()
 		return
 	# The world atlas owns raw input while visible; the paused Field Pad must not translate it.
 	if game.corridor.atlas.visible:
 		trigger = 0
+		held = false
 		game.armory.aiming = false
 		game.corridor.atlas.handle(event)
 		get_viewport().set_input_as_handled()
@@ -50,11 +60,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	event = game.hud.screen.translate(event)
 	if game.front and game.front.command(event):
 		trigger = 0
+		held = false
 		game.armory.aiming = false
 		return
 	# A queued shot belongs to the current input context, not a loaded save or another gun.
 	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE,KEY_N,KEY_T,KEY_TAB,KEY_M,KEY_B,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_F5,KEY_F9,KEY_R,KEY_E]):
 		trigger = 0
+		held = false
 	# Releases must clear ADS even when an overlay consumes the event.
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and not event.pressed:
 		game.armory.aiming = false
@@ -129,11 +141,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif not get_tree().paused:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			trigger = EARLY_TICKS
+			# Thumbs owns real mobile repeat/lift; its synthetic clicks have no mouse-up.
+			held = not Front.touch
 			pull_trigger()
 		elif event is InputEventMouseMotion:
 			player.look(event.screen_relative * SENSITIVITY * (game.front.feel if game.front else GameSettings.sensitivity*lerpf(1,game.armory.zoom/GameSettings.fov,game.armory.view.aim)))
 		elif event is InputEventKey and event.physical_keycode == KEY_SPACE and event.pressed and not event.echo:
+			player.crouch(false)
 			player.jump()
+		elif event is InputEventKey and event.physical_keycode == KEY_CTRL and not event.pressed:
+			player.crouch(false)
 		elif event is InputEventKey and event.pressed and not event.echo:
 			match event.physical_keycode:
 				KEY_T:
@@ -163,6 +180,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					if not game.yard.use():
 						game.interact()
 				KEY_H: game.heal()
+				KEY_C: player.crouch(not player.wants_low)
+				KEY_CTRL: player.crouch(true)
 				KEY_F: player.get_parent().lighting.toggle_headlamp()
 				KEY_G: player.get_parent().lighting.cycle()
 
@@ -184,9 +203,14 @@ func pull_trigger() -> void:
 func _physics_process(_delta: float) -> void:
 	var free: bool = get_tree().paused or (game.shell and game.shell.opened()) or game.corridor.atlas.visible or game.overview.visible or not game.hud.screen.current().is_empty()
 	var thumbs = game.front.thumbs if game.front else null
+	# A context change cannot restore a previously held desktop input.
+	if free or Front.touch or game.modal or game.hp<=0 or get_node("/root/LimboConsole").is_open():
+		held = false
 	var mode := Input.MOUSE_MODE_VISIBLE if free or thumbs else Input.MOUSE_MODE_CAPTURED
 	if Input.mouse_mode!=mode and not get_node("/root/LimboConsole").is_open():
 		Input.mouse_mode = mode
+	if held and not free and game.weapon.id in AUTO and game.rounds>0:
+		trigger = maxi(trigger,2)
 	trigger = maxi(0,trigger-1) if not free and game.armory.can_aim() else 0
 	if not free:
 		pull_trigger()

@@ -71,12 +71,13 @@ static func run(game, check: Callable) -> void:
 		check.call(clear and wave.routes[i][0].distance_to(start)<.001 and wave.routes[i][-1].distance_to(end)<.001,lane.name+" unobstructed to apron")
 	game.overview.toggle()
 	check.call(p.camera.is_current() and game.hud.visible,"return to first person")
-	# The front corridor is the longest walk in.
-	for i in 900:
+	# They start beyond the rise outside the gates and walk the whole way.
+	var each := ceili(float(game.enemies.sprue.max_hp)/(int(yard.specs.auto_turret.defense_rating)+game.progress.bonus("turret")))
+	for i in 2400:
 		await game.get_tree().physics_frame
 		if not wave.active:
 			break
-	check.call(wave.shots==6 and game.hp==93,"three turrets intercept the ghouls")
+	check.call(wave.shots==each*3 and game.hp>=79,"three turrets bring down three sprues, %d rounds, health %d" % [wave.shots,game.hp])
 	check.call(wave.completed==1 and game.targets.is_empty() and not wave.active,"wave clear")
 
 

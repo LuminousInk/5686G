@@ -7,14 +7,17 @@ static func harvest(plots) -> void:
 	plots.guards.dismiss()
 	var gain := {}
 	var mend := 0
+	plots.crew.mood.measure()
 	for i in plots.sites.size():
 		var level: Dictionary = plots.tier(i)
 		if level.is_empty():
 			continue
 		for id in level.yields:
-			gain[id] = gain.get(id,0)+int(level.yields[id])
-		game.hp = mini(game.progress.max_hp(),game.hp+int(level.heal))
-		mend = maxi(mend,int(level.mend))
+			gain[id] = gain.get(id,0)+roundi(level.yields[id]*plots.crew.output(i))
+		game.hp = mini(game.progress.max_hp(),game.hp+roundi(int(level.heal)*plots.crew.output(i)))
+		mend = maxi(mend,roundi(int(level.mend)*plots.crew.output(i)))
+		if level.bonus.has("discount"):
+			restock(game,int(plots.sites[i].tier))
 	for id in gain:
 		gain[id] = mini(gain[id],game.bag.limit(id)-game.bag.count(id))
 	game.bag.exchange(gain)
@@ -27,7 +30,7 @@ static func harvest(plots) -> void:
 	var order := range(plots.sites.size())
 	order.sort_custom(func(a,b): return int(plots.plan.plots[a].size=="power")>int(plots.plan.plots[b].size=="power"))
 	for i in order:
-		if plots.sites[i].building and plots.sites[i].auto and plots.upgrade(i):
+		if plots.crew.held(i):
 			risen.append(plots.catalog[plots.sites[i].building].name)
 	var words := PackedStringArray()
 	for id in gain:
@@ -37,3 +40,12 @@ static func harvest(plots) -> void:
 		words.append(", ".join(risen)+" improved")
 	if words:
 		game.notify("   ".join(words))
+
+
+# The families keep the quartermaster's shelves and cash box from running dry.
+static func restock(game, tier: int) -> void:
+	var shelf: InventoryState = game.ticket.merchant
+	var load_in := {"caps":30*tier,"food":2*tier,"ammo":20*tier}
+	for id in load_in:
+		load_in[id] = maxi(0,mini(load_in[id],shelf.limit(id)-shelf.count(id)))
+	shelf.exchange(load_in)

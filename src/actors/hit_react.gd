@@ -6,12 +6,12 @@ const LIFE := .13
 static var paints := {}
 
 
-static func play(actor: CharacterBody3D, game, remaining: int, staggers: bool) -> void:
+static func play(actor: CharacterBody3D, game, remaining: int, staggers: bool, strength := .6) -> void:
 	var look: Node3D = actor.get_node_or_null("VisualRoot")
 	if not look:
 		return
 	flash(actor,look,remaining<=0)
-	if remaining<=0 or Feel.live.flinch<=0 or (staggers and not actor.has_meta("rag")):
+	if remaining<=0 or Feel.live.flinch<=0 or (staggers and not actor.has_meta("rag") and strength<=0):
 		return
 	# The model faces the other way inside its root, so a shove from the front leans it back.
 	var away: Vector3 = (game.player.global_position.direction_to(actor.global_position)*Vector3(1,0,1)).normalized()
@@ -19,6 +19,9 @@ static func play(actor: CharacterBody3D, game, remaining: int, staggers: bool) -
 		if not staggers:
 			actor.get_meta("rag").stagger(&"UpperChest",away*3.2*Feel.live.flinch)
 		return
+	if strength<=0 or Flinch.hit(actor,clampf(strength*Feel.live.flinch,0,1)):
+		return
+	# Something without a pain of its own rocks on its feet.
 	var local := away*look.global_basis.orthonormalized()
 	var lean := Vector3(local.z,0,-local.x)*.17*Feel.live.flinch
 	var home: Vector3 = look.get_meta("stance",look.rotation)
@@ -36,10 +39,17 @@ static func flash(actor: CharacterBody3D, look: Node3D, down: bool) -> void:
 		paint.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 		paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		paints[actor.get_instance_id()] = paint
-		actor.tree_exiting.connect(func(): paints.erase(actor.get_instance_id()))
+		actor.tree_exiting.connect(func():
+			# Somebody can be cleared away mid-flash; take the paint off before it goes.
+			# Hats and plates may have been knocked off him by then.
+			for mesh in paint.get_meta("on",[]):
+				if is_instance_valid(mesh) and mesh.material_overlay==paint:
+					mesh.material_overlay = null
+			paints.erase(actor.get_instance_id()))
 	var meshes := look.find_children("*","MeshInstance3D",true,false)
 	for mesh: MeshInstance3D in meshes:
 		mesh.material_overlay = paint
+	paint.set_meta("on",paint.get_meta("on",[])+meshes.filter(func(mesh): return mesh not in paint.get_meta("on",[])))
 	paint.albedo_color = Color(1,.42,.2,.2) if down else Color(1,.75,.5,.13)
 	restart(actor,"flash",func(tween: Tween):
 		tween.tween_property(paint,"albedo_color:a",0.0,LIFE)

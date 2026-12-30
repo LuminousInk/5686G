@@ -12,7 +12,6 @@ var previous: Dictionary
 var board := PlotBoard.new()
 
 
-
 func _ready() -> void:
 	game = get_parent().get_parent()
 	rig = game.get_parent().lighting
@@ -143,7 +142,7 @@ func _draw() -> void:
 	var power = game.plots.power
 	caption(Vector2(view.x*.5,33),"POWER   %d used of %d" % [power.used(),power.supply],AMBER if power.dark.is_empty() else ATTACK,17)
 	if not Front.touch:
-		caption(Vector2(view.x-250,33),"1 - 6   Plot      B   Build by hand      V   Start wave      M   Return",PAPER)
+		caption(Vector2(view.x-305,view.y-32),"Arrows, Enter   Plot     B   Build by hand     V   Start wave     M   Return",PAPER)
 	caption(Vector2(92,view.y-32),"→   Approach",ATTACK)
 	caption(Vector2(228,view.y-32),"□   Fire zone",AMBER)
 	caption(Vector2(363,view.y-32),"+   Turret site",ALLY)

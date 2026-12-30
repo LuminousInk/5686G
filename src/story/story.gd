@@ -91,20 +91,34 @@ func advertise(quest: String) -> void:
 	if finished(quest):
 		if tracked==quest:
 			tracked = ""
-	elif specs[quest].get("main",false) or tracked.is_empty() or not live(tracked):
+	elif specs[quest].get("main",false) or tracked.is_empty() or not trackable(tracked):
 		if objective(quest):
 			tracked = quest
-	if tracked.is_empty() or not live(tracked):
+	if tracked.is_empty() or not trackable(tracked):
 		for id in specs:
 			if live(id):
 				tracked = id
 				break
 	if stage!="locked" and objective(quest):
-		game.news.quest(specs[quest].title,objective(guide(quest)),finished(quest))
+		var words := objective(guide(quest))
+		if quest==tracked and is_instance_valid(game.director) and not finished(quest):
+			words = String(active_guidance().get("objective",words))
+		game.news.quest(specs[quest].title,words,finished(quest))
 
 
 func live(quest: String) -> bool:
 	return not quest.is_empty() and not finished(quest) and quests[quest].stage not in ["locked","available"]
+
+
+
+# Randy is mentioned by the Quartermaster before inspection. Only a deliberate
+# journal choice follows this offered job; the automatic queue still uses live().
+func offered(quest: String) -> bool:
+	return quest=="act1_randy_recovery" and quests.has(quest) and at(quest,"available") and has("met_ticket")
+
+
+func trackable(quest: String) -> bool:
+	return quests.has(quest) and (live(quest) or offered(quest))
 
 
 func objective(quest: String) -> String:
@@ -146,7 +160,7 @@ func guide(quest: String) -> String:
 # older or fresh states with no tracker. No flags/rewards/selection mutation.
 func active_guidance() -> Dictionary:
 	var quest := tracked
-	if quest.is_empty() or not quests.has(quest) or not live(quest):
+	if not trackable(quest):
 		# A free exploration preview must not invent a pending opening raid.
 		if not is_instance_valid(game.director) or not game.director.acting:
 			return {}
@@ -154,7 +168,8 @@ func active_guidance() -> Dictionary:
 		if not quests.has(quest) or not live(quest):
 			return {}
 	var next := guide(quest)
-	return {"quest":quest,"guided_quest":next,"stage":quests[next].stage,"title":specs[next].title,"objective":objective(next),"at":stage_of(next).get("at",[]).duplicate()}
+	var now := {"quest":quest,"guided_quest":next,"stage":quests[next].stage,"title":specs[next].title,"objective":objective(next),"at":stage_of(next).get("at",[]).duplicate()}
+	return game.director.opening.task(now) if is_instance_valid(game.director) else now
 
 
 # Where the current objective is. Places are fixed points or people.
@@ -168,7 +183,7 @@ func goals() -> Array:
 			var eye: Vector3 = game.player.camera.global_position
 			var shapes: Array[Node] = ticket.find_children("*","CollisionShape3D",true,false)
 			var center: Vector3 = shapes[0].global_position if not shapes.is_empty() else ticket.global_position
-			if eye.distance_to(center)>3.0 or game.ray(eye,center,[game.player.get_rid()]).get("collider")!=ticket:
+			if eye.distance_to(center)>9.0 or game.ray(eye,center,[game.player.get_rid()]).get("collider")!=ticket:
 				return [Vector3(-7.600661,1.9,-14.76371)]
 	for id in active.get("at",[]):
 		if id.ends_with("?"):
@@ -184,6 +199,12 @@ func locate(id: String):
 	if parts.size()>1 and has(parts[1]):
 		return null
 	id = parts[0]
+	if id.begins_with("gate_"):
+		return game.director.opening.locate(id)
+	# The sign at the edge of the first plot, not the wreckage in the middle of it.
+	if id=="plot" and is_instance_valid(game.plots.bodies[0]):
+		for shape in game.plots.bodies[0].find_children("*","CollisionShape3D",true,false):
+			return shape.global_position+Vector3.UP
 	if game.people:
 		var person = game.people.find(id)
 		if person:

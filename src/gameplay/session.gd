@@ -9,6 +9,7 @@ var hp := 100
 var ap := 100
 var rounds := MAG
 var delay := 0
+var seat := 0
 var hit := 0
 var looted := {}
 var message := ""
@@ -36,6 +37,7 @@ var story: Story
 var people: People
 var score: Score
 var fixtures: Fixtures
+var storm: Weather
 var director: Director
 var news := News.new()
 var reach := Interact.new(self)
@@ -117,6 +119,8 @@ func _ready() -> void:
 	score = Score.new(self)
 	add_child(score)
 	sounds.score = score
+	storm = Weather.new(self)
+	add_child(storm)
 	# Only one title/pause owner; retain the existing GameShell outside Claude's Front mode.
 	if not Front.wanted():
 		shell = GameShell.new(self)
@@ -208,8 +212,10 @@ func shoot() -> bool:
 	if rounds == 0:
 		notify("Empty   ·   R  Reload" if bag.count(weapon.ammo_id)>0 else "No reserve ammo")
 		return false
-	if ap < weapon.energy_cost:
+	if ap < maxi(0,int(weapon.energy_cost)-progress.bonus("ap")):
 		notify("Low AP   ·   Recover")
+		return false
+	if seat > 0:
 		return false
 	delay = int(weapon.cooldown_ticks)
 	ap -= maxi(0,int(weapon.energy_cost)-progress.bonus("ap"))
@@ -231,18 +237,22 @@ func reload_weapon() -> bool:
 	rounds += n
 	audio.spatial("combat.reload",player.camera.global_position)
 	delay = 18-progress.bonus("reload")
+	# The gun is out of the fight until the magazine is home.
+	seat = maxi(delay,ceili(armory.view.seating()*60)-progress.bonus("reload"))
 	armory.aiming = false
 	armory.view.begin_reload(n)
 	return true
 
 
-func damage(amount: int) -> void:
+# `from` is where it came from, when anybody knows.
+func damage(amount: int, from: Variant = null) -> void:
 	if car.driving:
 		car.hp = maxi(0,car.hp-amount)
 		return
 	if invincible:
 		return
 	hp = maxi(0,hp-maxi(amount-progress.bonus("resist"),0))
+	shake.hurt(amount,from)
 
 
 func heal() -> bool:
@@ -271,9 +281,10 @@ func interact() -> bool:
 
 func _physics_process(_delta: float) -> void:
 	delay = maxi(0,delay-1)
+	seat = maxi(0,seat-1)
 	hit = maxi(0,hit-1)
 	ttl = maxi(0,ttl-1)
 	if delay == 0 and pad.tab < 0:
 		ap = mini(100,ap+1)
-	hud.update_info(self)
+	hud.tick(self)
 
