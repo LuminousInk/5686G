@@ -76,6 +76,12 @@ func _pick(id: String) -> void:
 		return
 	if id.begins_with("map:") or id in entries:
 		selected = id.trim_prefix("map:")
+		# Compact Leads have no mouse-hover browse. A row is a preview;
+		# only its explicit existing footer action commits the route/marker.
+		# Other tabs and the original desktop interaction remain unchanged.
+		if compact_layout and tab==1 and id in entries:
+			queue_redraw()
+			return
 	elif id!="commit":
 		return
 	if not selected:
@@ -267,6 +273,13 @@ func _compact_logbook() -> void:
 	var action := _action()
 	if action:
 		var label := ("Clear" if selected==marked else "Locate") if _truck_marker_action() else "Select"
+		if tab==1:
+			if selected in state.heard and state.first_night():
+				label = "Mark fire" if selected==state.route else "Mark route"
+			elif state.day>1 and selected==state.route:
+				label = "Track"
+			else:
+				label = "Clear" if selected==marked else "Track"
 		button("commit",Rect2(26.+2.*third,footer,third,48.),label)
 
 
@@ -285,8 +298,8 @@ func _compact_detail(r: Rect2) -> void:
 	var copy := ""
 	match tab:
 		1:
-			var note: Dictionary = w.book.leads[selected]
-			copy = (note.arrival if state.visited and state.route==selected else note.pitch) if selected in state.heard else Cast.PITCH[selected]
+			_compact_lead_detail(r,p,width)
+			return
 		2:
 			if selected=="truck" and "truck" in state.fixed:
 				copy = _truck_location_copy()
@@ -301,6 +314,35 @@ func _compact_detail(r: Rect2) -> void:
 				copy += "%s: %d\n"%[CampLedger.NAMES[key],ledger.count(key)]
 			copy += ("Already collected." if selected in state.found else Posts.CLUES[selected])+"\n"+CampLedger.describe(ConvoyState.FINDS[selected])
 	paragraph(Rect2(p+Vector2(0.,35.),Vector2(width,r.size.y-49.)),copy,BODY,20,BONE)
+
+
+# Same original survey/quote content; compact view keeps the deciding destination
+# and base route cargo visible while preserving the authored pitch/arrival.
+# Unheard leads do not reveal their faction, destination or cargo.
+func _compact_lead_detail(r: Rect2,p: Vector2,width: float) -> void:
+	var known: bool = selected in state.heard
+	var note: Dictionary = w.book.leads[selected]
+	var clue: Array = Cast.CLAIMS[selected]
+	var footer_y := r.end.y-32.
+	var body_offset := 54.
+	var copy: String = Cast.PITCH[selected]
+	if known:
+		ink(Rect2(p+Vector2(0.,29.),Vector2(width,25.)),clue[1],LABEL,19,gold)
+		# Retain original faction/claim on standard compact layouts. Very
+		# short landscape detail keeps destination, story and cargo first.
+		if r.size.y>=230.:
+			ink(Rect2(p+Vector2(0.,54.),Vector2(width,22.)),clue[0]+" / "+clue[3],BODY,16,dim)
+			body_offset = 80.
+		copy = note.arrival if state.visited and state.route==selected else note.pitch
+		var cargo := ("Selected route" if selected==state.route else "Route cargo")+": "+CampLedger.describe(ConvoyState.LOADS[selected])
+		ink(Rect2(p.x,footer_y,width,25.),cargo,BODY,17,lime)
+	else:
+		ink(Rect2(p+Vector2(0.,29.),Vector2(width,25.)),Crew[selected].role,LABEL,19,gold)
+		var status := "Ask for their lead tonight." if state.first_night() else "This lead went cold at dawn."
+		ink(Rect2(p.x,footer_y,width,25.),status,BODY,17,dim)
+	var body_y := p.y+body_offset
+	var available := maxf(0.,footer_y-body_y-4.)
+	paragraph(Rect2(p.x,body_y,width,available),copy,BODY,20 if available>=100. else 18,BONE)
 
 
 func _row_label(id: String) -> String:
