@@ -1,0 +1,262 @@
+{
+  "status": "DETACHED_SOURCE_AND_EXACT_ASSET_CLOSURE_NO_ACTIVATION_NATIVE_PENDING",
+  "source": "73a0bcfeb1a81918ac922349561c7493d3c4f55e",
+  "current_base": "0b1113b319002d837ca6769593478ca6323a2fd0",
+  "files": [
+    {
+      "path": "src/afterstorm/power/catenary.gd",
+      "sha256": "8fc2b4f1c5cb5a71eb9153d65a24e4242c0ffa6c97b844158326570bf6e8f40c",
+      "git_blob": "f64a9c37d05d6b2f835cfa09e7dd0ad892f699c9",
+      "bytes": 3315
+    },
+    {
+      "path": "src/afterstorm/power/expansion.gdshader",
+      "sha256": "b0dadef129e2b0269e70216985eae4fcb2ce4d2c30d468ae25c8b652ea10dab2",
+      "git_blob": "73957d2e8ac2c826182afa353e9879310b6a59a2",
+      "bytes": 4112
+    },
+    {
+      "path": "src/afterstorm/power/filament.gdshader",
+      "sha256": "9ac1a3c91278afa2db9eb26955c1e823d45c9db0033853e5e0d482f3372d227a",
+      "git_blob": "a560b68c476472715d5e9e1f2bc9305faae37990",
+      "bytes": 1083
+    },
+    {
+      "path": "src/afterstorm/power/fresnel.gdshader",
+      "sha256": "a135ba6fad4e4e10906014ec61a0ac3fc37932ead0527374aee6920a28d522af",
+      "git_blob": "6b8f8ec22ee9e68b1dead0f43dbc35885b8032db",
+      "bytes": 1139
+    },
+    {
+      "path": "src/afterstorm/power/plaques.gd",
+      "sha256": "a542e2b185bb852100ae742aa146f575eaf0711c88fff1bc87d45013c6f9d440",
+      "git_blob": "87e838bcb1c89f58960e6c4677821636b4d79942",
+      "bytes": 2210
+    },
+    {
+      "path": "src/afterstorm/power/service_current.gd",
+      "sha256": "fb9ab2204749e43e7e4032433282afe573e721cb166e6302e874ddf09b3ddea8",
+      "git_blob": "d94ae4125fd84a92319e3af6591b2cd4305eb633",
+      "bytes": 6480
+    },
+    {
+      "path": "src/afterstorm/power/stand.gd",
+      "sha256": "ca870bc8169566787cd3faf7c300861b5d05d58de9ff70eab25a5c26c23e0a63",
+      "git_blob": "026d8860c151c4fd3ab9111f9a5581a2f6b5132d",
+      "bytes": 2894
+    },
+    {
+      "path": "src/afterstorm/power/watch.gd",
+      "sha256": "251be566f9a29d415c5a8d630f1620cf34c314b2026dda39b92e1a941cd949f7",
+      "git_blob": "7d94883046b1fc85bc592ab63ed5999ffe993cde",
+      "bytes": 5196
+    },
+    {
+      "path": "src/afterstorm/power/whistle.gd",
+      "sha256": "b1b8f2e95b3825861a63a07175a1a9991efbeb645b058a8d7f8dc4f267172832",
+      "git_blob": "914ee5acbf0816cfd3598c53d6db506e71fde665",
+      "bytes": 4794
+    },
+    {
+      "path": "src/afterstorm/weather/outflow.png",
+      "git_blob": "eca5b2680ac463883295f19fcbf0c36bb6244489",
+      "sha256": "04e7868770064bcff63e0d9f920f5a776b4825c9a856860d1a95e2e0d32ed776",
+      "bytes": 1630783,
+      "connector_pin": "eca5b2680ac463883295f19fcbf0c36bb6244489",
+      "tree_verified": true
+    },
+    {
+      "path": "src/afterstorm/workshop/Handcraft-LICENSE.txt",
+      "sha256": "1e6715c67bb5ccf2e0e5d28ed8f1d2877ab07d1fe1ce365f55a698c211521e11",
+      "git_blob": "cd82f4527096ee0bc2d3cc7b4ab2a648e86404ae",
+      "bytes": 1066
+    },
+    {
+      "path": "src/afterstorm/workshop/Handcraft-NOTICE.txt",
+      "sha256": "e98394f31244016764173c52fd27867d884e6a22e7d11bfa92f4970137937484",
+      "git_blob": "9a583c0f60b0a507c09df6129eafe29c55e2ebec",
+      "bytes": 1091
+    },
+    {
+      "path": "src/afterstorm/workshop/alloy_base.png",
+      "git_blob": "23f69840d537b3e9076a80be5d50ab047d6303b5",
+      "sha256": "3278295edab313a896a5331f7a720739dc001c1e8ce8afdd56540314f7fac218",
+      "bytes": 7446402,
+      "connector_pin": null,
+      "tree_verified": true
+    },
+    {
+      "path": "src/afterstorm/workshop/alloy_normal.png",
+      "git_blob": "edcd9c1c269b1ef05c56edcd182d95974d821f26",
+      "sha256": "7db18f8cf9a82b29537ccaa05c27366fe06fc2e19c74837c47d084c5bb11f118",
+      "bytes": 6547727,
+      "connector_pin": null,
+      "tree_verified": true
+    },
+    {
+      "path": "src/afterstorm/workshop/alloy_orm.png",
+      "git_blob": "1de3bdcd9111a0155c37deb702d4daeea2515f75",
+      "sha256": "9869f207a7f29147c2dee6b8b12c873439698f79420479c4e88f7c2939fce519",
+      "bytes": 5685467,
+      "connector_pin": "1de3bdcd9111a0155c37deb702d4daeea2515f75",
+      "tree_verified": true
+    },
+    {
+      "path": "src/afterstorm/workshop/arrester.bin",
+      "git_blob": "b967e22910b992fe05b3f2020ae1e88a1c0b7aca",
+      "sha256": "655ff1eba6454d0f9057620666dad4009177f96dd565754762c5fbe9412b8355",
+      "bytes": 206424,
+      "connector_pin": "b967e22910b992fe05b3f2020ae1e88a1c0b7aca",
+      "tree_verified": true
+    },
+    {
+      "path": "src/afterstorm/workshop/arrester.gltf",
+      "git_blob": "334e10763b7b81010ae02ce895e285f7739eab6d",
+      "sha256": "d49626ea056e345943e25d01b258baac464381428c80bc7acba91dd4a20318ea",
+      "bytes": 1552,
+      "connector_pin": "334e10763b7b81010ae02ce895e285f7739eab6d",
+      "tree_verified": true
+    },
+    {
+      "path": "src/afterstorm/workshop/bell.bin",
+      "git_blob": "7e5ba4f9c17302d6a302b7fbe4f52a8ec96382d8",
+      "sha256": "513804af21faab27413e0e57f5a436b0ef89682beeb9dbd531d6ff4d069eefd4",
+      "bytes": 100680,
+      "connector_pin": "7e5ba4f9c17302d6a302b7fbe4f52a8ec96382d8",
+      "tree_verified": true
+    },
+    {
+      "path": "src/afterstorm/workshop/bell.gltf",
+      "git_blob": "246ec38f97641d745013cd01a63b273560fd6351",
+      "sha256": "87f2f09f1acc924920dcca5563d74e1d0cadfd1306f9d14c7838938f1d4a09e8",
+      "bytes": 3594,
+      "connector_pin": "246ec38f97641d745013cd01a63b273560fd6351",
+      "tree_verified": true
+    },
+    {
+      "path": "src/afterstorm/workshop/breaker.bin",
+      "git_blob": "b00d55596f08c74685fac1f69556608653bd1e45",
+      "sha256": "725264cfe5a909dc6420ae6a96db8bc4a350dba93ffb8d6ff645137f1a01f724",
+      "bytes": 669000,
+      "connector_pin": "b00d55596f08c74685fac1f69556608653bd1e45",
+      "tree_verified": true
+    },
+    {
+      "path": "src/afterstorm/workshop/breaker.gltf",
+      "git_blob": "17a3b4ece9a95be7705f1a982713390cc35bdcc7",
+      "sha256": "69c7928ab13c050ccef3613d5f407b562045cb97338c23629e6580481da4ed0f",
+      "bytes": 3657,
+      "connector_pin": "17a3b4ece9a95be7705f1a982713390cc35bdcc7",
+      "tree_verified": true
+    },
+    {
+      "path": "src/afterstorm/workshop/plates.png",
+      "git_blob": "ef0e8cd5d8448d7ecf4e847e2455561b7a07a547",
+      "sha256": "e9d1bf8a95a8bc607f20da820060f4a14f93ceec564779450b3d2ba4240abd2f",
+      "bytes": 2866804,
+      "connector_pin": "ef0e8cd5d8448d7ecf4e847e2455561b7a07a547",
+      "tree_verified": true
+    },
+    {
+      "path": "src/afterstorm/workshop/semaphore.bin",
+      "git_blob": "5f365ec6066a8f97de59aa9e24f12c0a4ae54a40",
+      "sha256": "3872d9fce37d7087f56905a6e338341ca6d055d343f206c3249e34d53ae4cad7",
+      "bytes": 178356,
+      "connector_pin": "5f365ec6066a8f97de59aa9e24f12c0a4ae54a40",
+      "tree_verified": true
+    },
+    {
+      "path": "src/afterstorm/workshop/semaphore.gltf",
+      "git_blob": "fd5d5b785d3dd52416bf2c56d277169d80f72c02",
+      "sha256": "0cdb07c6b313557f6f7978509536b33af52ed94f3dbe9d53485a2639de0cd00b",
+      "bytes": 3621,
+      "connector_pin": "fd5d5b785d3dd52416bf2c56d277169d80f72c02",
+      "tree_verified": true
+    },
+    {
+      "path": "src/afterstorm/workshop/whistle.bin",
+      "git_blob": "ae4c50ad6787ac7807b79f53d92526c1f41f6b65",
+      "sha256": "a6dcb1feaa9402c9434a8643ee7c29c09d1479333973b92ed52129d249db8a47",
+      "bytes": 758628,
+      "connector_pin": "ae4c50ad6787ac7807b79f53d92526c1f41f6b65",
+      "tree_verified": true
+    },
+    {
+      "path": "src/afterstorm/workshop/whistle.gltf",
+      "git_blob": "39551a5fd8bc7c9047f943fd82b0d97d2dd2125a",
+      "sha256": "9014ac1d4a257c7e8efa92ad2efa6448a853c2dfa84e740c3900778a3442f498",
+      "bytes": 4672,
+      "connector_pin": "39551a5fd8bc7c9047f943fd82b0d97d2dd2125a",
+      "tree_verified": true
+    },
+    {
+      "path": "src/afterstorm/audio/grid_breaker_1.ogg",
+      "git_blob": "1ed9253ed6fb023daa07f1993ebac19777ef64c7",
+      "sha256": "b6eace55d71eb505bcebc9bc32d61ce6db7c819bbe6b0c1ce68db7ffc7f45459",
+      "bytes": 15511
+    },
+    {
+      "path": "src/afterstorm/audio/grid_breaker_2.ogg",
+      "git_blob": "aaac04cabd5fc1f6104e14c031112ebac9325337",
+      "sha256": "03edd03ecd99a8a0541255103d0c78ea2d596d8810b560ccb86a38bf9d7fda50",
+      "bytes": 15996
+    },
+    {
+      "path": "src/afterstorm/audio/grid_breaker_3.ogg",
+      "git_blob": "b8e7c42917930e5bf2cfd513e850d636eeb71833",
+      "sha256": "3f0660e09a2dae009d80c396d163de784c462571dbfda56e9ee00cd60cafa64d",
+      "bytes": 16753
+    },
+    {
+      "path": "src/afterstorm/audio/grid_relay_1.ogg",
+      "git_blob": "edc70575c62f49e91199ed8d7d92f43fb2693dd3",
+      "sha256": "7a2dbf21cf109ae8a400afdcf3797fd4a174c05952b1e12d3261c3466219d146",
+      "bytes": 5202
+    },
+    {
+      "path": "src/afterstorm/audio/grid_relay_2.ogg",
+      "git_blob": "2dc1453820a2b3fd8b57cb3b06699fd0eba0cc16",
+      "sha256": "dc36b06cebee552d2eb4c17b3b1caa350cbcb42b64f2e4a4e80b5b0f5f0cf213",
+      "bytes": 5298
+    },
+    {
+      "path": "src/afterstorm/audio/grid_toggle_1.ogg",
+      "git_blob": "fcf1a419c77973f7ea0087bc0115a32b08118357",
+      "sha256": "34c6e4b1a2c9c07d26b61b9df4ebc4f66d37df87b487c1729cfa7dcf169202ce",
+      "bytes": 7319
+    },
+    {
+      "path": "src/afterstorm/audio/grid_toggle_2.ogg",
+      "git_blob": "01f036f5906fcbf45ef85bd4af1ec76c4ab2f921",
+      "sha256": "19f402c0b897180d24e73b50ed1db5e31649520b2fe0e3f12c41c34265ef2f57",
+      "bytes": 7360
+    },
+    {
+      "path": "src/afterstorm/audio/current_grid_effects.json",
+      "git_blob": "216fcf2d95971f9e874950424a3ed6068ef8f796",
+      "sha256": "9e7b2a38927bcc200b02ae2feb4d0d128be3e9bbe55802a5a0f50c1479c8cc92",
+      "bytes": 2130
+    },
+    {
+      "path": "src/afterstorm/audio/grid_effects_current.gd",
+      "git_blob": "690e4ea948d8883dc48d8b099c71d338df4833a7",
+      "sha256": "340c688db4fe1b5a4abb6e0b0e2ca340df0033dcbf61cb8845b41685e2645d44",
+      "bytes": 1911
+    },
+    {
+      "path": "src/afterstorm/audio/GRID-CREDITS.txt",
+      "git_blob": "e704e55f114585468c4641f0de6cf7d40e416699",
+      "sha256": "9c355e837c2065faf9e41cd8b14cc2a36bc1328a18aca852079c7c22020d4dca",
+      "bytes": 502
+    },
+    {
+      "path": "src/afterstorm/current_service_bridge.gd",
+      "git_blob": "548413969218a90bc1dc6d44ab07e3844c3a2e52",
+      "sha256": "c03265ac3ab314e52e7fc761715013cf93cc8e62a7d4afea4ccf4b36f58eceb4",
+      "bytes": 6018
+    }
+  ],
+  "blocking_audio": [],
+  "blocking_current_route_geometry_and_normal_input": true,
+  "source_audio_assets_exact": 7
+}
