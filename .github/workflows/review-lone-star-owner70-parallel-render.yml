@@ -105,12 +105,10 @@ jobs:
           unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR WORLD_VIEW
           bash tools/verify.sh 2>&1 | tee "$RUNNER_TEMP/current-evidence/verify.log"
           git diff HEAD --exit-code -- src content tools assets
-          grep -Eq '^RESULT passed=[1-9][0-9]* failed=0
- "$RUNNER_TEMP/current-evidence/verify.log"
+          grep -Eq '^RESULT passed=[1-9][0-9]* failed=0$' "$RUNNER_TEMP/current-evidence/verify.log"
           grep -Fq 'PASS strict RPG data and references + save' "$RUNNER_TEMP/current-evidence/verify.log"
           grep -Fq 'SCARLET_STREAMED_DIALOGUE_PASS' "$RUNNER_TEMP/current-evidence/verify.log"
-          grep -Eq '^CLASS_PICKER_SUMMARY [1-9][0-9]*/0
- "$RUNNER_TEMP/current-evidence/verify.log"
+          grep -Eq '^CLASS_PICKER_SUMMARY [1-9][0-9]*/0$' "$RUNNER_TEMP/current-evidence/verify.log"
           echo 'ACTUAL_9DEA_FULL_VERIFY_SH_NATIVE_EXIT=0' | tee -a "$RUNNER_TEMP/current-evidence/verify.log"
       - uses: actions/upload-artifact@v4
         if: always()
@@ -674,6 +672,7 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/current-evidence"
           export QA_DIR="$out/world"
+          mkdir -p "$QA_DIR"
           restore() {
             git show HEAD:tools/capture_bookmarks.gd > tools/capture_bookmarks.gd
             rm -f tools/capture_teardown.gd
