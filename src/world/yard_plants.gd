@@ -3,6 +3,7 @@ extends RefCounted
 
 # Dry bunchgrass, low brush and stones about the yard, from photographed CC0 plants. Whole plants close by,
 # crossed cards further off, in cells so that only what is near and in view is ever drawn.
+const Landscape = preload("res://private_preview/owner_landscape_resources.gd")
 const ROOT := "res://archive/yardlook/"
 const CELL := 18.0
 const NEAR := 26.0
@@ -15,14 +16,14 @@ const STONES := ["namaqualand_stones_01_b","namaqualand_stones_01_d"]
 
 static func ready() -> bool:
 	for id in ["grass_medium_02","wild_rooibos_bush","namaqualand_stones_01"]:
-		if not ResourceLoader.exists(ROOT+id+"/"+id+".gltf","PackedScene"):
+		if not Landscape.has_scene(ROOT+id+"/"+id+".gltf"):
 			return false
-	return ResourceLoader.exists(ROOT+"scrub_cards.webp","Texture2D")
+	return Landscape.has_texture(ROOT+"scrub_cards.webp")
 
 
 static func meshes(id: String, names: Array) -> Array[Mesh]:
 	var found: Array[Mesh] = []
-	var stock := (load(ROOT+id+"/"+id+".gltf") as PackedScene).instantiate()
+	var stock := Landscape.load_scene(ROOT+id+"/"+id+".gltf").instantiate()
 	for part in names:
 		var node := stock.find_child(part,true,false) as MeshInstance3D
 		found.append(node.mesh)

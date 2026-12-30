@@ -42,6 +42,11 @@ func home(message := "") -> void:
 
 
 func pick(mode: String) -> void:
+	# Refuse before even preserving/starting a checkpoint when the explicit
+	# private owner visual profile cannot be satisfied.
+	if mode in ["new","continue","travel"] and host.owner_profile_requested() and not host.owner_profile_ready():
+		home(host.owner_profile_refusal())
+		return
 	match mode:
 		"new","continue":
 			if pending:

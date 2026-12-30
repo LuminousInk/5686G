@@ -1,5 +1,8 @@
 extends Node
 
+const OwnerYard = preload("res://private_preview/owner_derived_yard.gd")
+const Landscape = preload("res://private_preview/owner_landscape_resources.gd")
+const OWNER_PROFILE_REFUSAL := "Owner yard or landscape could not verify. The earlier map was not loaded."
 const LANDINGS := [[-3,.08,11],[-53,0,-52],[54.5,0,-16],[-43,0,28],[-5,0,43],[90,0,-1]]
 const IDS := ["","capitol","mission","river_walk","stockyards","dealey"]
 var menu := preload("res://beta/desk.gd").new()
@@ -19,10 +22,29 @@ var class_picker := preload("res://beta/class_picker.gd").new()
 var pending_class := ""
 var continuing := false
 var startup
+var owner_landscape_world := false
 
 
 static func first_watch_enabled() -> bool:
 	return OS.has_feature("owner_first_watch") or OS.get_environment("LONESTAR_FIRST_WATCH")=="1"
+
+
+func owner_profile_requested() -> bool:
+	return OwnerYard.requested() or Landscape.requested()
+
+
+func owner_profile_ready() -> bool:
+	if not owner_profile_requested():
+		return true
+	# Full requested landscape is not a substitute for the original full
+	# long-yard freight cohort. An owner request cannot fall into stock.
+	if startup==null or not OwnerYard.requested() or not OwnerYard.ready():
+		return false
+	return not Landscape.requested() or Landscape.validate()
+
+
+func owner_profile_refusal() -> String:
+	return OWNER_PROFILE_REFUSAL
 
 
 func _ready():
@@ -114,6 +136,15 @@ func shutdown() -> void:
 
 
 func _exit_tree() -> void:
+	if OwnerYard.requested():
+		OwnerYard.release_world()
+	if Landscape.requested():
+		if owner_landscape_world:
+			YardFar.paint = null
+			BuildSite.coats.clear()
+			BuildSite.plans.clear()
+			PlotGround.plans.clear()
+		Landscape.release()
 	get_tree().auto_accept_quit = auto_quit
 
 
@@ -238,6 +269,14 @@ func choose_class(id: String) -> void:
 
 
 func launch(index):
+	if owner_profile_requested() and not owner_profile_ready():
+		if startup:
+			if not startup.aborted(OWNER_PROFILE_REFUSAL):
+				startup.home(OWNER_PROFILE_REFUSAL)
+		else:
+			menu.hint = OWNER_PROFILE_REFUSAL
+			menu.queue_redraw()
+		return
 	# Preserve the existing free-travel demo and all subsequent travel. Start the authored campaign only once, upon a fresh Boneyard arrival.
 	var first_watch_pending: bool = startup!=null and not startup.pending.is_empty()
 	var opening: bool = startup==null and index==0 and not continuing and not menu.running and check==null and (not is_instance_valid(game) or game.story.order.is_empty())
@@ -268,6 +307,12 @@ func launch(index):
 		scene.set_meta("campaign_opening",opening or (continuing and not first_watch_pending))
 		scene.process_mode=Node.PROCESS_MODE_PAUSABLE
 		add_child(scene)
+		owner_landscape_world = Landscape.requested()
+		if owner_profile_requested() and (not owner_profile_ready() or scene.lighting==null or scene.get_node_or_null("Game")==null):
+			# The failed fresh world must never become the visible/current game.
+			# Check cached error state before removing the scene.
+			startup.exit_to_title(OWNER_PROFILE_REFUSAL)
+			return
 		scene.lighting.exposure.auto_exposure_min_exposure_value=3.65
 		scene.lighting.exposure.auto_exposure_scale=.87
 		game=scene.get_node("Game")
@@ -311,6 +356,9 @@ func launch(index):
 		game.dummy=null
 	if opening and pending_class in class_picker.IDS and not preload("res://beta/class_starter.gd").commit(game,pending_class):
 		halt("Class supplies unavailable")
+		return
+	if owner_profile_requested() and (not owner_profile_ready() or game.plots.plan.get("yard_layout")!="claude_long"):
+		startup.exit_to_title(OWNER_PROFILE_REFUSAL)
 		return
 	if startup and startup.arrive():
 		continuing = false

@@ -2,6 +2,7 @@ class_name BuildSite
 extends RefCounted
 
 # Puts a finished building on its plot. Each faction's file knows how to put up its own two or three.
+const Landscape = preload("res://private_preview/owner_landscape_resources.gd")
 const MAKERS := {
 	"war_rig_garage":preload("res://gameplay/buildings/chrome.gd"),"scrap_shelter":preload("res://gameplay/buildings/chrome.gd"),
 	"power_armour_works":preload("res://gameplay/buildings/brotherhood.gd"),"knights_barracks":preload("res://gameplay/buildings/brotherhood.gd"),
@@ -61,9 +62,9 @@ static func coat(kind: String, id: String, faction: Dictionary) -> Material:
 			paint.set_shader_parameter(row[0]+"_c",load(SURFACES % (row[1]+"_color")))
 			if row[0]!="iron":
 				paint.set_shader_parameter(row[0]+"_n",load(SURFACES % (row[1]+"_normal")))
-		if ResourceLoader.exists(SCAN % "color","Texture2D"):
-			paint.set_shader_parameter("brick_c",load(SCAN % "color"))
-			paint.set_shader_parameter("brick_n",load(SCAN % "normal"))
+		if Landscape.has_texture(SCAN % "color"):
+			paint.set_shader_parameter("brick_c",Landscape.load_texture(SCAN % "color"))
+			paint.set_shader_parameter("brick_n",Landscape.load_texture(SCAN % "normal"))
 			paint.set_shader_parameter("photo_brick",true)
 	else:
 		paint = StandardMaterial3D.new()

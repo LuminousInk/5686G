@@ -3,10 +3,13 @@ extends RefCounted
 
 # Opens the ground around the turntable: parked cars go out along their tracks, containers off the plots.
 # Runs before the yard is mapped for walking. Without the freight models the baked yard stays as it was.
+const OwnerYard = preload("res://private_preview/owner_derived_yard.gd")
 const PAINT := ["Oxide","Turquoise","Canary","Ivory","Steel"]
 
 
 static func ready() -> bool:
+	if OwnerYard.requested():
+		return OwnerYard.ready()
 	# Geometry relocation and visual replacement must activate together. A partial
 	# local archive must never hide or move the baked yard without matching art.
 	for id in ["railcar/railcar_orange","railcar/railcar_blue","tanker_bone","tanker_soot","flatcar","flatcar_load","tankcar_soot","container_oxide","container_teal","container_ochre","container_bone","boxcar_gate"]:

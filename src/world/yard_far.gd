@@ -3,6 +3,7 @@ extends RefCounted
 
 # What lies beyond the last track: mesquite flats thinning into a tree line, the pole line walking out to town,
 # a town water tower and a grain elevator. All of it is scenery, set on the surveyed ground.
+const Landscape = preload("res://private_preview/owner_landscape_resources.gd")
 const POLE := "res://archive/temple/power_pole.gltf"
 static var paint: ShaderMaterial
 
@@ -12,7 +13,7 @@ static func stand(rows: Array, dice: RandomNumberGenerator) -> MultiMeshInstance
 	if paint==null:
 		paint = ShaderMaterial.new()
 		paint.shader = preload("res://world/yard_scrub.gdshader")
-		paint.set_shader_parameter("cards",load(YardPlants.ROOT+"scrub_cards.webp"))
+		paint.set_shader_parameter("cards",Landscape.load_texture(YardPlants.ROOT+"scrub_cards.webp"))
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for a in [0.0,PI*.5]:

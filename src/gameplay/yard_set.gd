@@ -3,6 +3,7 @@ extends Node3D
 
 # Authored dressing laid over the baked yard. Every collider and baked map underneath stays as it was,
 # and without the local freight models the plain yard is left alone.
+const Landscape = preload("res://private_preview/owner_landscape_resources.gd")
 const FREIGHT := "res://archive/freight/%s.gltf"
 const COLORS := {"Oxide":"oxide","Turquoise":"teal","Canary":"ochre","Ivory":"bone"}
 const PROPS := [["SupplyLocker","locker"],["SaveCot","cot"],["Breach","breach_sign"]]
@@ -141,8 +142,8 @@ func country() -> void:
 	var air := ShaderMaterial.new()
 	air.shader = preload("res://world/yard_sky.gdshader")
 	air.set_shader_parameter("sun",zone.lighting.sun.global_basis.z)
-	if ResourceLoader.exists("res://archive/yardlook/sky.webp","Texture2D"):
-		air.set_shader_parameter("photo",load("res://archive/yardlook/sky.webp"))
+	if Landscape.has_texture("res://archive/yardlook/sky.webp"):
+		air.set_shader_parameter("photo",Landscape.load_texture("res://archive/yardlook/sky.webp"))
 		air.set_shader_parameter("pictured",true)
 	air.render_priority = -100
 	ball.material = air
@@ -201,13 +202,13 @@ func dress() -> void:
 # The step by the mess hall plot is poured concrete, not a plain block.
 func loading_step() -> void:
 	var root := "res://archive/yardlook/concrete_"
-	if not ResourceLoader.exists(root+"color.webp","Texture2D"):
+	if not Landscape.has_texture(root+"color.webp"):
 		return
 	var skin := StandardMaterial3D.new()
-	skin.albedo_texture = load(root+"color.webp")
+	skin.albedo_texture = Landscape.load_texture(root+"color.webp")
 	skin.albedo_color = Color(.62,.60,.56)
 	skin.normal_enabled = true
-	skin.normal_texture = load(root+"normal.webp")
+	skin.normal_texture = Landscape.load_texture(root+"normal.webp")
 	skin.roughness = .95
 	skin.uv1_triplanar = true
 	skin.uv1_scale = Vector3.ONE*.5

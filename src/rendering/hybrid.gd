@@ -1,11 +1,12 @@
 extends RefCounted
 
+const Landscape = preload("res://private_preview/owner_landscape_resources.gd")
 const ROOT := "res://rendering/materials/"
 const MAPS := "res://rendering/baked/"
 const HYBRID = preload("res://rendering/shaders/roundhouse_hybrid_gi.gdshader")
 # Optional photographed surfaces. Without them every surface keeps its painted map.
 const SCANS := "res://archive/yardlook/"
-var scanned := ResourceLoader.exists(SCANS+"dirt_color.webp","Texture2D") and ResourceLoader.exists(SCANS+"scrub_cards.webp","Texture2D")
+var scanned := Landscape.validate() if Landscape.requested() else ResourceLoader.exists(SCANS+"dirt_color.webp","Texture2D") and ResourceLoader.exists(SCANS+"scrub_cards.webp","Texture2D")
 var probes := ImageTexture3D.new()
 var cache := {}
 var oil: StandardMaterial3D
@@ -22,15 +23,15 @@ func _init() -> void:
 
 func texture(id: String) -> Texture2D:
 	var scan := SCANS+id+".webp"
-	return load(scan if scanned and ResourceLoader.exists(scan,"Texture2D") else ROOT+id+".png")
+	return Landscape.load_texture(scan) if scanned and Landscape.has_texture(scan) else load(ROOT+id+".png")
 
 
 # The yard floor's own maps, shared by the baked apron, the berms and the sidings.
 func earth(skin: ShaderMaterial) -> void:
 	for row in [["dirt","dirt"],["sand","soil"],["stone","ballast"]]:
-		skin.set_shader_parameter(row[0]+"_color",load(SCANS+row[1]+"_color.webp"))
-		skin.set_shader_parameter(row[0]+"_normal",load(SCANS+row[1]+"_normal.webp"))
-	skin.set_shader_parameter("dirt_orm",load(SCANS+"dirt_orm.webp"))
+		skin.set_shader_parameter(row[0]+"_color",Landscape.load_texture(SCANS+row[1]+"_color.webp"))
+		skin.set_shader_parameter(row[0]+"_normal",Landscape.load_texture(SCANS+row[1]+"_normal.webp"))
+	skin.set_shader_parameter("dirt_orm",Landscape.load_texture(SCANS+"dirt_orm.webp"))
 
 
 func surface(instance: MeshInstance3D, mat: StandardMaterial3D) -> Material:
