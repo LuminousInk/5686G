@@ -12,6 +12,9 @@ const VIEWS := {
 	"stockyards": {
 		"lot":[[53.,1.65,29.],[53.,-10.1,-16.],52.,true],
 		"hold":[[71.5,1.65,-48.35],[57.,-9.37,-52.17],58.,true],
+		"alley":[[29.95,1.65,18.],[12.,-9.,8.],65.,true],
+		"doorway":[[57.38,-9.56,-38.72],[62.15,-9.,-40.8],62.],
+		"front":[[33.,1.65,-22.],[8.,-10.,7.],60.,true],
 		"stock_lane":[[37.,1.65,51.5],[61.,-10.2,40.],58.,true],
 		"loading":[[40.1,1.65,14.6],[37.,-11.,1.8],62.,true],
 		"dry_shed":[[43.,1.65,-8.6],[35.2,-11.3,-2.65],59.,true],
@@ -161,6 +164,8 @@ func capture(key: String, id: String, shot: Array) -> bool:
 	var staged := OS.get_environment("DFW_SOURCE_ONLY")!="1"
 	if staged!=is_instance_valid(site) or (site and not site.done):
 		return false
+	if key=="stockyards" and site and "walls" in site:
+		print("OCCLUDERS ",site.walls.size()," active=",site.near)
 	# Only the witness can override the clock. Retain the exterior sky,
 	# weather, exposure and light settings from this build.
 	var clock := OS.get_environment("DFW_HOUR")

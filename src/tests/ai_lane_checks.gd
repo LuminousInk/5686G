@@ -182,9 +182,61 @@ static func search_screen(game,at:Vector3)->StaticBody3D:
 	return screen
 
 
+# Test input only: locate an honestly reachable, unobstructed exposure point
+# near the original player post without moving any NPC or altering its state.
+static func assembly_exposure(game,wave)->Vector3:
+	if wave.attackers.size()!=3 or not wave.attackers.all(func(e):return e.visible):
+		return Vector3.INF
+	var origin:Vector3=game.player.position
+	var excluded:Array=[game.player.get_rid()]+wave.squad.rids
+	var shape:CollisionShape3D=game.player.find_children("*","CollisionShape3D",false,false)[0]
+	var best:=INF
+	var found:=Vector3.INF
+	var checked:=0
+	var valid:=0
+	for x in range(-12,13):
+		for z in range(-12,13):
+			if x*x+z*z>144 or (x==0 and z==0):continue
+			var at:=origin+Vector3(x,0,z)
+			var grounded:Dictionary=game.ray(Vector3(at.x,3,at.z),Vector3(at.x,-2,at.z),excluded)
+			if grounded.is_empty() or grounded.normal.y<.9 or absf(grounded.position.y)>.1:continue
+			at=grounded.position+Vector3.UP*.003
+			var query:=PhysicsShapeQueryParameters3D.new()
+			query.shape=shape.shape
+			query.transform=Transform3D(game.player.global_basis,at+game.player.global_basis*shape.position+Vector3.UP*.004)
+			query.collision_mask=1
+			query.exclude=[game.player.get_rid()]
+			if not game.player.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty():continue
+			checked+=1
+			var clear:=true
+			for actor in wave.attackers:
+				var brain=actor.get_node("Brain")
+				var gap:float=actor.position.distance_to(at)
+				if gap<2.2 or gap>=12.0 or gap>brain.spec.sight:
+					clear=false
+					break
+				for tall in [1.0,1.6]:
+					if not game.ray(brain.eyes.eye(),at+Vector3.UP*tall,excluded).is_empty():
+						clear=false
+						break
+				if not clear:break
+				var route:PackedVector3Array=wave.route_between(actor.position,at)
+				if route.size()<2 or route[0].distance_to(actor.position)>.7 or route[-1].distance_to(at)>.7:
+					clear=false
+					break
+			if not clear:continue
+			valid+=1
+			var distance:=at.distance_to(origin)
+			if distance<best:
+				best=distance
+				found=at
+	print("AI_ASSEMBLY_EXPOSURE_CHOICE checked=",checked," valid=",valid," origin=",origin," target=",found)
+	return found
+
+
 # Actual source cover: both baked and fully dressed yards use measured collision,
 # not a stale name or coordinate. Original raid, limits and result labels remain.
-static func search(game,tree:SceneTree,check:Callable,raid:Callable,stop:Callable)->void:
+static func search(game,tree:SceneTree,check:Callable,raid:Callable,stop:Callable,exercise_exposure:=false)->void:
 	var started:bool=raid.call([{"enemy_id":"ghoul","count":3}],POST,[2])
 	var wave=game.yard.defense
 	# The route-band cover fixture needs the same real three-pursuer
@@ -199,8 +251,26 @@ static func search(game,tree:SceneTree,check:Callable,raid:Callable,stop:Callabl
 			if assembled:
 				assembly_tick=i
 				break
+	# The original 900-tick assembly is untouched. On timeout only, exercise
+	# a measured player input, never an artificial enemy sight or pursuit.
+	var fallback_used:=false
+	var fallback_tick:=-1
+	if started and (not assembled or exercise_exposure):
+		fallback_used=true
+		assembled=false
+		var exposure:=assembly_exposure(game,wave)
+		if exposure.is_finite():
+			game.player.position=exposure
+			for i in 90:
+				await tree.physics_frame
+				var live_sight:bool=wave.attackers.size()==3 and wave.attackers.all(func(e):return e.visible and e.get_node("Brain").eyes.views(game.player))
+				assembled=live_sight and wave.squad.fresh==0 and wave.squad.known.distance_to(game.player.position)<.03 and wave.attackers.all(func(e):return e.has_meta("pursuing") and e.position.distance_to(wave.squad.known)<12.0)
+				if assembled:
+					fallback_tick=i
+					break
+		print("AI_ASSEMBLY_EXPOSURE_RESULT forced=",exercise_exposure," accepted=",assembled," tick=",fallback_tick," actual_player=",game.player.position," actual_known=",wave.squad.known," actual_fresh=",wave.squad.fresh)
 	var seen:bool=started and wave.squad.fresh==0 and assembled
-	print("AI_SEARCH_ASSEMBLY tick=",assembly_tick," dressed=",YardMoves.ready()," seen=",seen," positions=",wave.attackers.map(func(e):return e.position))
+	print("AI_SEARCH_ASSEMBLY tick=",assembly_tick," fallback_used=",fallback_used," fallback_tick=",fallback_tick," dressed=",YardMoves.ready()," seen=",seen," positions=",wave.attackers.map(func(e):return e.position))
 	var known:Vector3=wave.squad.known
 	var target:=cover(game,wave) if seen else Vector3.INF
 	if not target.is_finite():

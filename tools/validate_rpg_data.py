@@ -50,7 +50,10 @@ def validate(schemas, data, save=None):
     for e in es.values():require(e["loot_table_id"] in lt,"enemy loot reference")
     require(sorted(v["number"]for v in vs.values())==list(range(1,len(vs)+1)),"wave numbering")
     for v in vs.values():
-        index(v["groups"],"enemy_id")
+        # The same species may appear in distinct authored arrival groups.
+        # Reject duplicate group identity, not legitimate distinct catalog rows.
+        group_keys={(g["enemy_id"],g.get("lane"),g.get("delay",0),g.get("job","")) for g in v["groups"]}
+        require(len(group_keys)==len(v["groups"]),"duplicate wave group")
         for grp in v["groups"]:require(grp["enemy_id"] in es,"wave enemy reference")
     if save is None:return
     schema_validate("save_state",schemas["save_state"],save)
