@@ -10,7 +10,10 @@ const RIFLE := [{"count":1,"damage":34,"range":58,"ticks":130,"wage":0,"title":"
 
 
 static func of(plot: Dictionary) -> Dictionary:
-	return NESTS.get(plot.name,{})
+	# These towers only stand at the new coordinates after full freight dressing.
+	if not YardMoves.ready():
+		return {}
+	return NESTS.get(plot.name,{}) if plot.get("yard_layout")=="claude_long" else {}
 
 
 # Called whenever the garrison is posted. Returns who stands where: [plot, spot, rifle].

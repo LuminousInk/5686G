@@ -31,7 +31,7 @@ func _init(session, book: SoundBank) -> void:
 	bank = book
 	heard.resize(FEELERS.size())
 	gusts.frequency = .11
-	Footing.plan(session.data("zones/roundhouse_greybox").yard)
+	YardSurfaces.plan(session.data("zones/roundhouse_greybox").yard)
 
 
 func _ready() -> void:

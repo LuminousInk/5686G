@@ -30,7 +30,17 @@ func _init(session) -> void:
 	if not YardMoves.ready():
 		var opening_preview: bool = OS.has_feature("owner_opening_preview") or (DisplayServer.get_name()=="headless" and OS.get_environment("LONESTAR_OWNER_OPENING_PREVIEW")=="1")
 		var fallback := {"deacon":Vector2(-2.5,.5),"jo":Vector2(-3.,-3.),"ruth":Vector2(3.,-1.),"temple2":Vector2(-.5,0.)}
+		# The four incoming full-pack gathering marks were moved with its relocated freight.
+		# Keep the previously accepted main marks only where the baked Services is still present.
+		var baked_marks := {"rider1":{"claude":[-7.6,16.6],"main":[-9.5,17]},"rider2":{"claude":[-7.4,18.6],"main":[-11.5,18.5]},"rider4":{"claude":[-7.4,14.9],"main":[-10.5,16]},"temple1":{"claude":[5.0,18.5],"main":[7.0,18.5]}}
 		for row:Dictionary in cast:
+			if baked_marks.has(row.id):
+				var pin: Dictionary = baked_marks[row.id]
+				if row.spots.size()==1 and row.has("raid") and row.spots[0].at==pin.claude and row.raid.at==pin.claude:
+					row.spots[0].at = pin.main.duplicate()
+					row.raid.at = pin.main.duplicate()
+				else:
+					push_error("Unrecognized baked-yard cast mark: "+String(row.id))
 			if not fallback.has(row.id):
 				continue
 			var d:Vector2 = fallback[row.id]

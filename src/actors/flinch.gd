@@ -14,7 +14,8 @@ var weight := 0.0
 # Starts one, stronger or fresher than what is left of the last. False when this body has no clip for it.
 static func hit(actor: Node3D, strength: float) -> bool:
 	var mod: Flinch = actor.get_meta("flinch") if actor.has_meta("flinch") else fit(actor)
-	if not mod or not mod.clip:
+	# A named clip with no compatible upper-body tracks is not a visible flinch.
+	if not mod or not mod.clip or mod.rows.is_empty():
 		return false
 	if mod.age>=LAST*.35 or strength>mod.weight:
 		mod.age = 0

@@ -59,7 +59,7 @@ static func items(game, cursor: int) -> Dictionary:
 	var rows := []
 	for i in game.armory.weapons.size():
 		var owed: int = GunShelf.owed(game,i)
-		rows.append(row(game.armory.weapons[i].name,"Wave %d" % owed if owed else "",owed>0,game.armory.weapons[i].id==game.weapon.id))
+		rows.append(row(game.armory.weapons[i].name,"%d to hold" % owed if owed else "",owed>0,game.armory.weapons[i].id==game.weapon.id))
 	for id in ["food","water"]:
 		rows.append(row("%s (%d)" % [label(id),game.bag.count(id)],"",game.bag.count(id)==0))
 	for id in game.pad.junk:
@@ -119,7 +119,7 @@ static func quests(game, cursor: int) -> Dictionary:
 
 # Quests the player has been given, open ones first.
 static func known(game) -> Array:
-	var all: Array = game.story.specs.keys().filter(func(id): return game.story.quests[id].stage not in ["locked","available"])
+	var all: Array = game.story.specs.keys().filter(func(id): return game.story.quests[id].stage not in ["locked","available"] or game.story.offered(id))
 	return all.filter(func(id): return not game.story.finished(id))+all.filter(game.story.finished)
 
 

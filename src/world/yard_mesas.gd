@@ -21,7 +21,7 @@ static var meshes: Array[ArrayMesh] = []
 
 
 static func ready() -> bool:
-	return ResourceLoader.exists("res://archive/canyon/cliff_color.webp","Texture2D")
+	return ResourceLoader.exists("res://archive/canyon/cliff_color.webp","Texture2D") and ResourceLoader.exists("res://archive/canyon/cliff_normal.webp","Texture2D")
 
 
 static func noise(seed: int, frequency: float, octaves := 1) -> FastNoiseLite:

@@ -46,6 +46,31 @@ static func nests(game, check: Callable) -> void:
 	var tree: SceneTree = game.get_tree()
 	await tree.physics_frame
 	await tree.physics_frame
+	if not YardMoves.ready():
+		var count := 0
+		var before_cursor: int = plots.desk.cursor
+		var before_sure: bool = plots.desk.sure
+		plots.desk.cursor = 0
+		plots.desk.sure = false
+		for i in plots.sites.size():
+			var plot: Dictionary = plots.plan.plots[i]
+			if not YardNests.NESTS.has(plot.name):
+				continue
+			count += 1
+			check.call(plots.sites[i].building=="battlement" and plots.sites[i].tier==3 and is_instance_valid(plots.bodies[i]),"original wall remains built on %s" % plot.name)
+			check.call(YardNests.of(plot).is_empty() and not plots.guards.has_node("Nest%d" % i),"optional nest absent on %s without full freight" % plot.name)
+			var before_tier: int = plots.sites[i].tier
+			for tier: int in [1,2]:
+				plots.sites[i].tier = tier
+				var page := PlotPage.standing(game,i,plot.name,["Esc","Back"])
+				var copy: String = page.detail.text
+				check.call("Next:" in copy and not YardNests.NESTS[plot.name].name in copy,"ordinary tier %d upgrade text does not advertise missing nest on %s" % [tier,plot.name])
+			plots.sites[i].tier = before_tier
+		check.call(count==2,"both authored wall identifiers remain present")
+		check.call(not plots.guards.find_children("*","StaticBody3D",true,false).any(func(node): return node.has_meta("climb")),"no optional nest climb markers without full freight")
+		plots.desk.cursor = before_cursor
+		plots.desk.sure = before_sure
+		return
 	var home: Vector3 = game.player.position
 	var space: PhysicsDirectSpaceState3D = game.get_parent().get_world_3d().direct_space_state
 	for i in plots.sites.size():

@@ -69,7 +69,7 @@ func bounce(at: Vector3, color: Color, energy: float) -> void:
 
 
 func freight() -> bool:
-	if not YardMoves.ready():
+	if game.plots.plan.get("yard_layout")!="claude_long" or not YardMoves.ready():
 		return false
 	for row in YardMoves.cars(game.plots.plan):
 		# The bay tracks are sunk level with the shed floor.

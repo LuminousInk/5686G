@@ -22,11 +22,13 @@ func focus() -> String:
 		return "Close boxcar gate" if body.get_meta("opened") else "Open boxcar gate"
 	if body and body.get_meta("asset_tag","") in ["landmark.vault25_door","landmark.corporate_vault"]:
 		return "Open vault"
-	var wire: String = game.director.opening.wire_hint(body) if game.director else ""
+	var wire: String = game.director.opening.wire_hint(body) if game.director and is_instance_valid(game.director.opening) else ""
 	if wire:
 		return wire
 	if body and body.has_meta("shed_door"):
-		return ShedDoor.of(game).hint()
+		var shed := ShedDoor.of(game)
+		if is_instance_valid(shed):
+			return shed.hint()
 	if body and body.has_meta("climb"):
 		return "Climb up" if body.get_meta("up") else "Climb down"
 	if body and body.has_meta("resource_id"):
@@ -77,12 +79,15 @@ func use() -> bool:
 	if body and body.get_meta("piece","")=="boxcar_gate":
 		return game.yard.toggle_gate(body)
 	if body and body.has_meta("shed_door"):
-		return ShedDoor.of(game).use()
-	if doing.begins_with("Climb "):
+		var shed := ShedDoor.of(game)
+		return shed.use() if is_instance_valid(shed) else false
+	if body and body.has_meta("climb") and doing.begins_with("Climb "):
 		return YardNests.climb(game,body)
 	if doing=="Open vault":
 		return game.saves.open_door(body)
 	if doing in ["Take the wire","Wire up the gate gun"]:
+		if not game.director or not is_instance_valid(game.director.opening) or game.director.opening.wire_hint(body)!=doing:
+			return false
 		game.yard.grid.wire_action()
 		game.notify("Now the gun" if doing=="Take the wire" else "Gate gun live")
 		return true
@@ -151,4 +156,3 @@ static func is_scarlet(body: Node) -> bool:
 # "Talk to a woman with a cart", but "Talk to Jo Baca".
 static func casual(name: String) -> String:
 	return name[0].to_lower()+name.substr(1) if name.get_slice(" ",0) in ["A","An","The"] else name
-

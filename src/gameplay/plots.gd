@@ -21,7 +21,8 @@ var pulse := 0
 func _init(session) -> void:
 	game = session
 	name = "Plots"
-	plan = game.data("buildings/plots")
+	plan = preload("res://gameplay/yard_layout_legacy.gd").select(game.data("buildings/plots"),YardMoves.ready())
+	assert(not plan.is_empty(),"Yard layout selection failed")
 	for spec in plan.buildings:
 		catalog[spec.id] = spec
 	for plot in plan.plots:
@@ -29,7 +30,7 @@ func _init(session) -> void:
 		bodies.append(null)
 	YardMoves.apply(game,plan)
 	crew = PlotCrew.new(self)
-	if YardMoves.ready():
+	if plan.get("yard_layout")=="claude_long":
 		YardTrack.lay(self,plan.yard.tracks,game.get_parent().get_node("Sidings/Mesh").mesh,game.get_parent().lighting.hybrid)
 
 

@@ -78,6 +78,8 @@ func install_authored_presentation(source: Node3D, bindings: Dictionary, offset:
 		adapter.free()
 		return false
 	authored_presentation = adapter
+	# A verified source adapter owns the model pose; no second procedural arm modifier.
+	Hammer.hold(self,false)
 	return true
 
 
@@ -90,6 +92,8 @@ func clear_authored_presentation() -> Node3D:
 	var source: Node3D = adapter.stop()
 	remove_child(adapter)
 	adapter.queue_free()
+	if not walking and not hiding and not inside and JOB.home(self).get("clip","")=="hammer":
+		Hammer.hold(self,true)
 	return source
 
 
@@ -148,7 +152,7 @@ func settle() -> void:
 	var row: Dictionary = post() if hiding and spec.has("raid") else JOB.home(self)
 	figure.rotation.y = deg_to_rad(row.get("face",0))
 	var pose: String = row.get("clip","idle")
-	Hammer.hold(self,pose=="hammer")
+	Hammer.hold(self,pose=="hammer" and not is_instance_valid(authored_presentation))
 	if pose=="inside":
 		indoors(true)
 		return

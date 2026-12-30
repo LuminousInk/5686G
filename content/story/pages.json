@@ -250,7 +250,7 @@
    },
    {
     "who": "Lyle",
-    "say": "Hoist's running! Twice the scrap on the dock. The doc's sewing by candle, but twice the scrap!",
+    "say": "Hoist's running! Twelve metal for our raid supplies. The doc's sewing by candle, but the dock's moving again!",
     "if": [
      "freight_priority_promised"
     ]

@@ -8,6 +8,9 @@ static var plans := {}
 
 
 static func lay(body: StaticBody3D, plot: Dictionary, site: Dictionary, index: int) -> void:
+	if plot.get("yard_layout")=="canonical_legacy":
+		preload("res://gameplay/plot_ground_legacy.gd").lay(body,plot,site,index)
+		return
 	var size := PlotBuild.size_of(plot)
 	var state: String = "wall" if plot.size=="wall" else "built" if site.building else "pegged" if site.clear else "rough"
 	var key := "%d_%s" % [index,state]

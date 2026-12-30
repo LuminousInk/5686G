@@ -8,6 +8,22 @@ const HIGH := 4.4
 static func run(game, check: Callable) -> void:
 	var plots = game.plots
 	var zone: Node = game.get_parent()
+	var mode: String = str(plots.plan.get("yard_layout",""))
+	var complete := YardMoves.ready()
+	var valid_mode := (mode=="claude_long" and complete) or (mode=="canonical_legacy" and not complete)
+	check.call(valid_mode,"selected yard layout agrees with full freight source closure")
+	if not valid_mode:
+		return
+	if mode=="canonical_legacy":
+		# The stricter moved-stock fit belongs to the complete authored freight layout.
+		# Source-only mode must choose the original plan and keep its original stock solid.
+		var legacy = preload("res://gameplay/yard_layout_legacy.gd")
+		var stock := zone.get_node_or_null("RollingStock/Collider") as CollisionShape3D
+		var services := zone.get_node_or_null("Services/Collider") as CollisionShape3D
+		check.call(legacy.legacy_matches(plots.plan) and not zone.has_node("Clutter"),"legacy plot fit retains the exact canonical source plan")
+		check.call(stock!=null and stock.shape!=null and not stock.disabled and services!=null and services.shape!=null and not services.disabled,"legacy retained stock and services keep original solid collision")
+		building_checks(plots,check)
+		return
 	var rows: Array = plots.plan.plots
 	var open := range(rows.size()).filter(func(i): return rows[i].size!="wall")
 	var beds := []
@@ -56,6 +72,10 @@ static func run(game, check: Callable) -> void:
 				found["post %s" % [post]] = bed.index
 	check.call(found.is_empty(),"plots keep off each other and off the guard posts %s" % [found])
 
+	building_checks(plots,check)
+
+
+static func building_checks(plots, check: Callable) -> void:
 	# Every tier of every building: on its plot, closed in by blocks, under its flag's emblem, and the same each time.
 	var over := []
 	for spec in plots.plan.buildings:

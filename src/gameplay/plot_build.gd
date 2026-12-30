@@ -17,10 +17,10 @@ static func size_of(plot: Dictionary) -> Vector3:
 	if plot.size=="wall":
 		return Vector3(PlotWall.span(plot),0,2.4)
 	if plot.size=="power":
-		return Vector3(7,0,8)
+		return Vector3(7,0,8) if plot.get("yard_layout")=="claude_long" else Vector3(8,0,9)
 	if plot.size=="major":
 		return SHED
-	return FULL
+	return FULL if plot.get("yard_layout")=="claude_long" else Vector3(11,0,9)
 
 
 static func paint(tone: String, faction: Dictionary) -> StandardMaterial3D:

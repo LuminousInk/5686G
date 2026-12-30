@@ -12,6 +12,7 @@ var clock := 0.0
 var cues := []
 var built := false
 var opening_armed := false
+var raid_generation := 0
 var sites: Sites
 var hours: Hours
 var opening: Opening
@@ -79,9 +80,13 @@ func speak(who: String, set_name: String, gap := .4) -> void:
 	for row in words.speaker.get(set_name,[]):
 		if row.get("if",[]).all(game.story.has) and not row.get("unless",[]).any(game.story.has):
 			var line := func(): game.news.say(row.get("who",who),row.say,gap,row.get("unless",[]))
-			# A line can wait for its moment, and is never said once the enemy is in plain sight or beaten.
+			# A delayed line belongs only to the same active raid, never a retry or later raid.
 			if row.has("wait"):
-				later(row.wait,func(): if fighting and not opening.in_sight(): line.call())
+				var generation := raid_generation
+				var raid_label := label
+				later(row.wait,func():
+					if fighting and game.yard.defense.active and raid_generation==generation and label==raid_label and not opening.in_sight() and row.get("if",[]).all(game.story.has) and not row.get("unless",[]).any(game.story.has):
+						line.call())
 			else:
 				line.call()
 
@@ -162,6 +167,7 @@ func raid(id: String) -> bool:
 	if not ok:
 		return false
 	label = id
+	raid_generation += 1
 	if id=="raid_prologue": opening_armed = false
 	fighting = true
 	game.notify(plan.get("title","They are back"))
@@ -186,9 +192,10 @@ func over() -> void:
 	game.news.hush()
 	# Supplies first, so the news of what comes next is the last thing on the glass.
 	var before_level: int = game.progress.level()
+	var first_completion: bool = not game.story.has(id)
 	game.story.mark(id)
 	speak("Loudspeaker",id+"_after")
-	if id=="raid_640":
+	if id=="raid_640" and first_completion:
 		opening.aftermath()
 	if id=="raid_410":
 		later(3.5,finale)
@@ -204,7 +211,8 @@ func over() -> void:
 			# the mobile guidance on that same receipt, with no extra notice or reward.
 			if Front.touch and id=="raid_prologue" and game.progress.level()>before_level and game.progress.points()>0:
 				heading += " · Level %d: PAD > Perks" % game.progress.level()
-			game.notify(heading+"   ·   "+"   ".join(load_up.keys().map(func(id): return "+%d %s" % [load_up[id],PadPages.label(id)])))
+			var gun := GunShelf.news(game) if first_completion else ""
+			game.notify(heading+"   ·   "+"   ".join(load_up.keys().map(func(id): return "+%d %s" % [load_up[id],PadPages.label(id)]))+gun)
 		game.saves.checkpoint()
 
 

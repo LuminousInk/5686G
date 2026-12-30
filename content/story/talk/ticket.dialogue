@@ -70,8 +70,6 @@ Quartermaster: It's a tag. It's eleven steps away. I'll be here, disappointed.
 ~ accept
 do story.apply("pilot_accept")
 Quartermaster: Big black engine, right behind me. Don't touch anything warm.
-if story.locker()
-	Quartermaster: And take the cells out of that locker beside me. You'll want them by supper.
 => END
 
 ~ hub
@@ -95,7 +93,7 @@ Quartermaster: A tag. On the engine. If you find two tags, read them both and li
 
 ~ report
 Quartermaster: 6:40. Our watch changes then. That star punch means somebody outside the yard knows our schedule.
-Quartermaster: One spare load. Light the clinic and Vance patches you up free. Run the hoist and we haul twice the scrap after a raid. Your call.
+Quartermaster: One spare load. Light the clinic and Vance patches you up free. Run the hoist and there's twelve metal in every raid load. Your call.
 - Clinic first. People, then boxes. => clinic
 - Freight. Boxes are what people eat out of. => freight
 - They take turns. => share
@@ -132,9 +130,9 @@ Quartermaster: Clinic and dock both get power. Six years of arguing over a jumpe
 
 ~ next
 if story.has("randy_online")
-	Quartermaster: Now go put something up on one of those plots. We've been a yard with a hole in it long enough.
+	Quartermaster: Now put something up on one of those plots. We've been a yard with a hole in it long enough.
 else
-	Quartermaster: Now go wake Randy. He's the foreman, and he's the one not moving. Three circuitry. Then we build.
+	Quartermaster: Randy's still offline in Engine Bay 3. His maintenance controls need three circuitry. Get him working, then decide what our group builds.
 => END
 
 ~ build

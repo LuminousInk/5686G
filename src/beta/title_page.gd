@@ -39,9 +39,64 @@ func unit() -> float:
 	return clampf(minf(desk.size.x/1280,desk.size.y/720),.4,4)
 
 
+# The existing desk's measured canvas-to-window scale is authoritative.
+func compact_frame() -> Dictionary:
+	var frame: Dictionary = desk.TOUCH_GEOMETRY.window_metrics(desk)
+	if not frame.valid:
+		return {}
+	var pixels: Vector2 = frame.pixels
+	var portrait: bool = pixels.x>=320 and pixels.x<=600 and pixels.y>=480 and pixels.y>pixels.x
+	if not frame.compact and not portrait:
+		return {}
+	return frame
+
+
+# One physical-pixel rectangle for both drawing and hit testing. Landscape
+# uses two columns, reserving the header; portrait uses one full-width list.
+func physical_box(i: int, pixels: Vector2, count: int) -> Rect2:
+	var columns := 2 if pixels.x>=pixels.y else 1
+	var rows_count := ceili(float(count)/columns)
+	var top := 74.0 if columns==2 else 104.0
+	var margin := 12.0
+	var gap := 6.0
+	var row_height := minf(54.0,floorf((pixels.y-top-32.0-gap*(rows_count-1))/rows_count))
+	var width := floorf((pixels.x-margin*2-gap*(columns-1))/columns)
+	return Rect2(margin+(i%columns)*(width+gap),top+floorf(float(i)/columns)*(row_height+gap),width,row_height)
+
+
 func box(i: int) -> Rect2:
+	var frame := compact_frame()
+	if not frame.is_empty():
+		var pixels: Vector2 = frame.pixels
+		var scale: Vector2 = frame.scale
+		var rect := physical_box(i,pixels,rows().size())
+		return Rect2(rect.position/scale,rect.size/scale)
 	var u := unit()
 	return Rect2(84*u,desk.size.y*.5+(4+50*i)*u,420*u,48*u)
+
+
+func draw_compact(frame: Dictionary) -> void:
+	var pixels: Vector2 = frame.pixels
+	var scale: Vector2 = frame.scale
+	desk.draw_set_transform(Vector2.ZERO,0,Vector2.ONE/scale)
+	var face := HudArt.font()
+	desk.draw_string(face,Vector2(12,27),"FALLOUT",HORIZONTAL_ALIGNMENT_LEFT,-1,17,LIT)
+	desk.draw_string(face,Vector2(12,60),"LONE STAR",HORIZONTAL_ALIGNMENT_LEFT,-1,30,PLAIN)
+	var list := rows()
+	for i in list.size():
+		var rect := physical_box(i,pixels,list.size())
+		var on := i==at
+		desk.draw_rect(rect,Color(INK,.88))
+		desk.draw_rect(rect,LIT if on else Color(PLAIN,.45),false,2 if on else 1)
+		var ink := LIT if on else PLAIN
+		if on and sure:
+			desk.draw_string(face,rect.position+Vector2(12,17),"Start over?",HORIZONTAL_ALIGNMENT_LEFT,rect.size.x-24,14,ink)
+			desk.draw_string(face,rect.position+Vector2(12,35),"This replaces your saved yard",HORIZONTAL_ALIGNMENT_LEFT,rect.size.x-24,12,ink)
+		else:
+			desk.draw_string(face,rect.position+Vector2(12,rect.size.y*.5+6),list[i][0],HORIZONTAL_ALIGNMENT_LEFT,rect.size.x-24,17,ink)
+	if desk.hint:
+		desk.draw_multiline_string(face,Vector2(12,pixels.y-18),desk.hint,HORIZONTAL_ALIGNMENT_LEFT,pixels.x-24,12,2,LIT)
+	desk.draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
 
 
 func draw() -> void:
@@ -60,6 +115,10 @@ func draw() -> void:
 		var dark := Color(INK,.86)
 		var none := Color(INK,0)
 		desk.draw_polygon(PackedVector2Array([Vector2.ZERO,Vector2(desk.size.x*.62,0),Vector2(desk.size.x*.62,desk.size.y),Vector2(0,desk.size.y)]),PackedColorArray([dark,none,none,dark]))
+	var frame := compact_frame()
+	if not frame.is_empty():
+		draw_compact(frame)
+		return
 	var face := HudArt.font()
 	desk.draw_string(face,Vector2(88*u,desk.size.y*.5-96*u),"FALLOUT",HORIZONTAL_ALIGNMENT_LEFT,-1,roundi(26*u),LIT)
 	desk.draw_string(face,Vector2(84*u,desk.size.y*.5-28*u),"LONE STAR",HORIZONTAL_ALIGNMENT_LEFT,-1,roundi(74*u),PLAIN)
@@ -128,8 +187,11 @@ func handle(event: InputEvent) -> void:
 		turn_page(event)
 		return
 	if event is InputEventMouse:
+		var point: Vector2 = event.position
+		if not compact_frame().is_empty():
+			point = desk.get_global_transform_with_canvas().affine_inverse()*point
 		for i in rows().size():
-			if box(i).has_point(event.position):
+			if box(i).has_point(point):
 				choose(i)
 				if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 					act()

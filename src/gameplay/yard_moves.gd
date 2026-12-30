@@ -35,7 +35,7 @@ static func keep_clear(plan: Dictionary) -> Array:
 	for plot in plan.plots:
 		if plot.size=="wall":
 			for frame in PlotWall.frames(plot):
-				for x in ([-5.4,-1.8,1.8,5.4] if plot.side=="cars" else [-2.0,2.0]):
+				for x in ([-5.4,-1.8,1.8,5.4] if plot.side=="cars" and plot.get("yard_layout")=="claude_long" else [-2.0,2.0]):
 					for z in [-1.4,1.4]:
 						var spot: Vector3 = frame*Vector3(x,0,z)
 						rows.append([spot.x,spot.z,absf(frame.basis.z.x)>.7])
@@ -60,9 +60,9 @@ static func on_plot(plan: Dictionary, at: Vector2, spare := 0.0) -> bool:
 
 
 static func apply(game, plan: Dictionary) -> void:
-	YardLift.apply(game.get_parent(),plan)
-	if not ready():
+	if plan.get("yard_layout")!="claude_long" or not ready():
 		return
+	YardLift.apply(game.get_parent(),plan)
 	YardBays.sink(game.get_parent())
 	var baked: Array = game.cover_stacks.duplicate(true)
 	for move in plan.yard.stacks_moved:

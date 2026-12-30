@@ -91,10 +91,10 @@ func advertise(quest: String) -> void:
 	if finished(quest):
 		if tracked==quest:
 			tracked = ""
-	elif specs[quest].get("main",false) or tracked.is_empty() or not live(tracked):
+	elif specs[quest].get("main",false) or tracked.is_empty() or not trackable(tracked):
 		if objective(quest):
 			tracked = quest
-	if tracked.is_empty() or not live(tracked):
+	if tracked.is_empty() or not trackable(tracked):
 		for id in specs:
 			if live(id):
 				tracked = id
@@ -108,6 +108,17 @@ func advertise(quest: String) -> void:
 
 func live(quest: String) -> bool:
 	return not quest.is_empty() and not finished(quest) and quests[quest].stage not in ["locked","available"]
+
+
+
+# Randy is mentioned by the Quartermaster before inspection. Only a deliberate
+# journal choice follows this offered job; the automatic queue still uses live().
+func offered(quest: String) -> bool:
+	return quest=="act1_randy_recovery" and quests.has(quest) and at(quest,"available") and has("met_ticket")
+
+
+func trackable(quest: String) -> bool:
+	return quests.has(quest) and (live(quest) or offered(quest))
 
 
 func objective(quest: String) -> String:
@@ -138,9 +149,6 @@ func guide(quest: String) -> String:
 	# tag, then the quartermaster. Never display both destinations before reading the tag.
 	if quest=="act1_timetable" and at(quest,"pilot") and live("act1_pilot_light"):
 		return "act1_pilot_light"
-	# The foreman comes before the building he is needed for. Building first is still allowed.
-	if quest=="act1_timetable" and at(quest,"build") and not finished("act1_randy_recovery"):
-		return "act1_randy_recovery"
 	if specs[quest].get("main",false) and stage_of(quest).get("at",[]).is_empty() and not finished(quest):
 		for id in specs:
 			if id.begins_with("act1_") and id!=quest and live(id) and stage_of(id).get("at",[]):
@@ -152,7 +160,7 @@ func guide(quest: String) -> String:
 # older or fresh states with no tracker. No flags/rewards/selection mutation.
 func active_guidance() -> Dictionary:
 	var quest := tracked
-	if quest.is_empty() or not quests.has(quest) or not live(quest):
+	if not trackable(quest):
 		# A free exploration preview must not invent a pending opening raid.
 		if not is_instance_valid(game.director) or not game.director.acting:
 			return {}

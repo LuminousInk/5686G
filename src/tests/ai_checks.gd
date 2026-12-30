@@ -214,8 +214,15 @@ static func charge(check: Callable) -> void:
 	var wall := block(Vector3(0,1.5,34),Vector3(8,3,1))
 	for dodge in [false,true]:
 		game.hp = game.progress.max_hp()
+		# Each trial starts from the same ordinary input state, not the previous one.
+		game.player.move(Vector2.ZERO)
+		game.player.velocity = Vector3.ZERO
+		game.player.jump_requested = false
+		game.player.jump_wait = 0
+		game.player.crouch(false)
 		game.player.position = Vector3(0,.003,28)
 		await tree.physics_frame
+		print("TYRANT_FIXTURE_START dodge=",dodge," player=",game.player.position," velocity=",game.player.velocity," grounded=",game.player.is_on_floor()," yaw=",game.player.rotation.y," crouched=",game.player.crouched," invincible=",game.invincible," driving=",game.car.driving)
 		var foe := lone("tyrant",Vector3(0,.003,15))
 		var brain = foe.get_node("Brain")
 		brain.ploy.roared = true
@@ -225,14 +232,19 @@ static func charge(check: Callable) -> void:
 			brain.squad.waiting.clear()
 		foe.rotation.y = PI
 		var hp: int = game.hp
+		var case_dazed := 0.0
+		var elapsed := 0
 		for i in 260:
+			elapsed = i+1
 			brain.act()
 			# Step off the line once it has set its feet.
 			game.player.move(Vector2(1,0) if dodge and brain.ploy.step==2 and game.player.position.x<3.4 else Vector2.ZERO)
 			await tree.physics_frame
 			dazed = maxf(dazed,brain.open)
+			case_dazed = maxf(case_dazed,brain.open)
 			if brain.ploy.step==4:
 				break
+		print("TYRANT_FIXTURE_END dodge=",dodge," elapsed=",elapsed," phase=",brain.ploy.step," player=",game.player.position," foe=",foe.position," hp_delta=",hp-game.hp," dazed=",case_dazed," invincible=",game.invincible," driving=",game.car.driving)
 		hurt.append(hp-game.hp)
 		remove(foe)
 	game.player.move(Vector2.ZERO)

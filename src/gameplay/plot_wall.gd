@@ -7,13 +7,14 @@ extends RefCounted
 const NEAR := 26.0
 const BOXES := ["oxide","teal","ochre","oxide","bone","teal"]
 const CARS := ["railcar/railcar_orange","railcar/railcar_blue","railcar/railcar_orange"]
+const LEGACY_CARS := ["boxcar_oxide","boxcar_teal","boxcar_oxide","boxcar_ochre"]
 # Which car the stairs stand against, and which way they climb along it.
 const STAIR := [1,1]
 
 
 # Length of one unit and the height of its roof.
 static func span(plot: Dictionary) -> float:
-	return 14.4 if plot.side=="cars" else 6.1
+	return (14.4 if plot.get("yard_layout")=="claude_long" else 7.2) if plot.side=="cars" else 6.1
 
 
 static func top(plot: Dictionary) -> float:
@@ -33,18 +34,19 @@ static func gate(plot: Dictionary) -> float:
 # Standing spots on top, nearest the gate first.
 static func posts(plot: Dictionary) -> Array:
 	var all := frames(plot)
-	return [all[0]*Vector3(gate(plot)*(span(plot)*.5-3.9),top(plot),-.35),all[mini(2,all.size()-1)]*Vector3(0,top(plot),-.35)]
+	var first:float=gate(plot)*(span(plot)*.5-3.9) if plot.get("yard_layout")=="claude_long" else -gate(plot)*.6
+	return [all[0]*Vector3(first,top(plot),-.35),all[mini(2,all.size()-1)]*Vector3(0,top(plot),-.35)]
 
 
 static func hull(root: Node3D, plot: Dictionary, n: int, high := 0.0) -> Node3D:
 	var pick := absi(roundi(plot.units[n][0]*3+plot.units[n][1]))+n
 	var id: String = "container_"+BOXES[pick%BOXES.size()]
 	if plot.side=="cars":
-		id = CARS[(n+roundi(absf(plot.units[0][1])))%CARS.size()]
+		id = CARS[(n+roundi(absf(plot.units[0][1])))%CARS.size()] if plot.get("yard_layout")=="claude_long" else LEGACY_CARS[pick%LEGACY_CARS.size()]
 	var model := Visuals.mount(root,{"mesh_path":YardSet.FREIGHT % id})
 	if not model:
 		model = PlotBuild.part(root,[1,"box",0,0,0,span(plot)-.4,top(plot)-.06,2.4,0,["red","green","steel"][pick%3]],{"main":"#6f6a5f","trim":"#b0742c"})
-	YardShade.simplify(model,id)
+	if plot.get("yard_layout")=="claude_long":YardShade.simplify(model,id)
 	model.position.y += high
 	model.rotation_degrees.y += 180.0*(pick%2)
 	return model
@@ -98,7 +100,7 @@ static func raise(body: StaticBody3D, plot: Dictionary, tier: int) -> Array:
 		if tier>1:
 			battlement(body,root,parts,plot,n,tall)
 		if tier>2 and n==0:
-			gunpost(root,parts,Vector3(gate(plot)*(span(plot)*.5-2.1),top(plot),0))
+			gunpost(root,parts,Vector3(gate(plot)*(span(plot)*.5-2.1) if plot.get("yard_layout")=="claude_long" else gate(plot)*1.5,top(plot),0))
 	return parts
 
 
@@ -186,7 +188,7 @@ static func stairs(body: StaticBody3D, root: Node3D, parts: Array, high: float, 
 
 static func battlement(body: StaticBody3D, root: Node3D, parts: Array, plot: Dictionary, n: int, tall: bool) -> void:
 	var high := top(plot)
-	var count := roundi(span(plot)/3.4)
+	var count := roundi(span(plot)/3.4) if plot.get("yard_layout")=="claude_long" else 2
 	var step := span(plot)/count
 	# A stack behind the walk is shield enough.
 	if tall:
@@ -198,7 +200,7 @@ static func battlement(body: StaticBody3D, root: Node3D, parts: Array, plot: Dic
 		kit(parts,root,2,"half_wall",Vector3(x,high,-1.08),Vector3(step*.5,.51,1),180.0*(pick%2))
 		kit(parts,root,2,"corrugated_wall",Vector3(x,high+.1,-1.16),Vector3(step*.54,.5+.03*(pick%3),.5),180.0*(pick%2)+(pick%3-1)*1.5)
 		solid(body,root,Vector3(x,high+.9,-1.14),Vector3(step*.52,.8,.1))
-	if n%2==1 or plot.side=="cars":
+	if n%2==1 or (plot.side=="cars" and plot.get("yard_layout")=="claude_long"):
 		kit(parts,root,2,"light",Vector3(0,high,-.85),Vector3.ONE,0)
 
 

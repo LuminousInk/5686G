@@ -16,11 +16,6 @@ class ErrorLog extends Logger:
 var errors := ErrorLog.new()
 var passed := 0
 var failed := 0
-# These measure the rebuilt yard, which only stands where the private yard models are installed. Without them the
-# original baked yard is used, so they are reported as skipped: never as passed.
-const REBUILT := ["Shed 9 starts shut","no rail, car, stack or wall stands on a plot","nothing solid reaches into a plot",
-	"people stand and walk in the clear","the water tower nest"]
-var skipped := 0
 
 func _initialize() -> void:
 	OS.add_logger(errors)
@@ -28,10 +23,6 @@ func _initialize() -> void:
 
 
 func check(condition: bool, label: String) -> void:
-	if not condition and not YardMoves.ready() and REBUILT.any(func(start): return label.begins_with(start)):
-		skipped += 1
-		print("SKIP (needs the private yard models) ", label)
-		return
 	if condition:
 		passed += 1
 		print("PASS ", label)
@@ -156,8 +147,6 @@ func run() -> void:
 	await preload("res://tests/reconciled_travel.gd").run(self,scene,zone,game,check)
 	OS.remove_logger(errors)
 	check(not errors.found, "clean runtime log")
-	if skipped:
-		print("SKIPPED ", skipped)
 	print("RESULT passed=%d failed=%d" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 

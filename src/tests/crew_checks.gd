@@ -89,12 +89,14 @@ static func run(game, check: Callable) -> void:
 	var whole: int = foe.get_meta("hp")
 	gun.set_meta("cooldown",0)
 	game.yard.defense.track(gun)
-	ok = int(foe.get_meta("hp"))<whole
+	var range_bonus_observed: bool = int(foe.get_meta("hp"))<whole
+	ok = range_bonus_observed
 	game.progress.extra = {}
 	whole = foe.get_meta("hp")
 	gun.set_meta("cooldown",0)
 	game.yard.defense.track(gun)
-	ok = ok and int(foe.get_meta("hp"))==whole
+	var baseline_range_observed: bool = int(foe.get_meta("hp"))==whole
+	ok = ok and baseline_range_observed
 	game.yard.defense.attackers.clear()
 	game.targets.erase(foe)
 	foe.queue_free()
@@ -103,12 +105,15 @@ static func run(game, check: Callable) -> void:
 	var plain: float = game.armory.view.reload_left
 	game.progress.extra = {"reload":4}
 	game.armory.view.begin_reload()
-	ok = ok and game.armory.view.reload_left<plain*.8
+	var reload_bonus_observed: bool = game.armory.view.reload_left<plain*.8
+	ok = ok and reload_bonus_observed
 	game.armory.view.reset()
 	plots.apply()
 	var till: int = game.ticket.merchant.count("caps")
 	PlotHarvest.restock(game,2)
-	check.call(ok and game.ticket.merchant.count("caps")>till,"turret range, reload training and the trading post all do something you can see")
+	var restock_observed: bool = game.ticket.merchant.count("caps")>till
+	print("CREW_BONUS_OBSERVATIONS ",JSON.stringify({"range_bonus_observed":range_bonus_observed,"baseline_range_observed":baseline_range_observed,"reload_bonus_observed":reload_bonus_observed,"restock_observed":restock_observed}))
+	check.call(ok and restock_observed,"turret range, reload training and the trading post all do something you can see")
 
 	# Hours: thin at night, staggered by day.
 	var night := range(9).map(func(k): return crew.life.shift(k,2,0))

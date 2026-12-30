@@ -37,21 +37,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		game.armory.aiming = false
 	if game.shell and game.shell.opened():
 		trigger = 0
+		held = false
 		game.armory.aiming = false
 		return
 	if game.news.take(event):
 		trigger = 0
+		held = false
 		game.armory.aiming = false
 		get_viewport().set_input_as_handled()
 		return
 	if game.front and game.front.take(event):
 		trigger = 0
+		held = false
 		game.armory.aiming = false
 		get_viewport().set_input_as_handled()
 		return
 	# The world atlas owns raw input while visible; the paused Field Pad must not translate it.
 	if game.corridor.atlas.visible:
 		trigger = 0
+		held = false
 		game.armory.aiming = false
 		game.corridor.atlas.handle(event)
 		get_viewport().set_input_as_handled()
@@ -59,11 +63,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	event = game.hud.screen.translate(event)
 	if game.front and game.front.command(event):
 		trigger = 0
+		held = false
 		game.armory.aiming = false
 		return
 	# A queued shot belongs to the current input context, not a loaded save or another gun.
 	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE,KEY_N,KEY_T,KEY_TAB,KEY_M,KEY_B,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_F5,KEY_F9,KEY_R,KEY_E]):
 		trigger = 0
+		held = false
 	# Releases must clear ADS even when an overlay consumes the event.
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and not event.pressed:
 		game.armory.aiming = false
@@ -138,7 +144,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif not get_tree().paused:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			trigger = EARLY_TICKS
-			held = true
+			# Thumbs owns real mobile repeat/lift; its synthetic clicks have no mouse-up.
+			held = not Front.touch
 			pull_trigger()
 		elif event is InputEventMouseMotion:
 			player.look(event.screen_relative * SENSITIVITY * (game.front.feel if game.front else GameSettings.sensitivity*lerpf(1,game.armory.zoom/GameSettings.fov,game.armory.view.aim)))
@@ -157,7 +164,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_B: game.plots.desk.build_key()
 				KEY_1,KEY_2,KEY_3,KEY_4,KEY_5:
 					if GunShelf.owed(game,event.physical_keycode-KEY_1):
-						game.notify("%s   ·   Hold wave %d" % [game.armory.weapons[event.physical_keycode-KEY_1].name,GunShelf.owed(game,event.physical_keycode-KEY_1)])
+						game.notify("%s   ·   Raids to hold: %d" % [game.armory.weapons[event.physical_keycode-KEY_1].name,GunShelf.owed(game,event.physical_keycode-KEY_1)])
 					elif game.armory.equip(event.physical_keycode-KEY_1):
 						var hint: String = "Equipped"
 						if game.rounds == 0:
@@ -201,6 +208,9 @@ func pull_trigger() -> void:
 func _physics_process(_delta: float) -> void:
 	var free: bool = get_tree().paused or (game.shell and game.shell.opened()) or game.corridor.atlas.visible or game.overview.visible or not game.hud.screen.current().is_empty()
 	var thumbs = game.front.thumbs if game.front else null
+	# A context change cannot restore a previously held desktop input.
+	if free or Front.touch or game.modal or game.hp<=0 or get_node("/root/LimboConsole").is_open():
+		held = false
 	var mode := Input.MOUSE_MODE_VISIBLE if free or thumbs else Input.MOUSE_MODE_CAPTURED
 	if Input.mouse_mode!=mode and not get_node("/root/LimboConsole").is_open():
 		Input.mouse_mode = mode

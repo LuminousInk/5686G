@@ -24,7 +24,7 @@ static func use(game, body: Node) -> bool:
 		game.notify("Randy offline")
 		return true
 	if game.story.has("randy_online"):
-		game.news.say("Randy","No. 6 is holding, boss. She is holding a grudge, but she is holding.")
+		game.news.say("Randy","Maintenance Unit #06-SFP online. No. 6 is holding for now, boss. The reactor still needs work.")
 		return true
 	if game.story.can(INSPECT):
 		if not game.story.apply(INSPECT):
@@ -38,5 +38,5 @@ static func use(game, body: Node) -> bool:
 		return false
 	if not game.story.apply(REPAIR):
 		return false
-	game.news.say("Randy","Santa Fe Maintenance Unit #06-SFP online. I have been off for some time. I notice nobody swept.")
+	game.news.say("Randy","Santa Fe Maintenance Unit #06-SFP online. Good to have a crew again, boss.")
 	return true
