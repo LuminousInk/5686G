@@ -1,0 +1,542 @@
+name: Exact current single original generated FEV tanker role (normal input only)
+on:
+  push:
+    branches: [dot/current-generated-fev-tanker-native-r001]
+    paths: ['.github/workflows/dot-current-generated-fev-tanker-native-r001.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: current-generated-fev-tanker-native-r001
+  cancel-in-progress: false
+jobs:
+  fev-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      SOURCE_SHA: 64ab9cb8be5047fa8af4b9f7af919e3cab721458
+      SOURCE_TREE: 95cfddb7b12894c2a3bda3199dd37dbe47508bd3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 64ab9cb8be5047fa8af4b9f7af919e3cab721458
+          persist-credentials: false
+      - name: Verify canonical source and unchanged current role authorities
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$SOURCE_TREE"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$SOURCE_SHA"
+          git diff --exit-code
+          mkdir -p "$RUNNER_TEMP/fev-evidence"
+          cat > "$RUNNER_TEMP/current-role-pins.txt" <<'PINS'
+          ded593734e0f20c2167b086bab8fcc1677c14831 src/gameplay/session.gd
+          2f54568772debcdf5f9ed281f3b09975ab692b79 src/story/fixtures.gd
+          46f7454fe82a499f671adf1078cbaa9d4253b0ea content/story/fixtures.json
+          e367dcb338e31a817fca5e41e3a52952dcbdf890 src/gameplay/yard_layout_legacy.gd
+          2258197820c37801064cb0e6adb06a5bf0c323e9 src/gameplay/yard_moves.gd
+          064007e1224197d6da5ad1bd13db703b61cdd5a9 src/gameplay/plots.gd
+          ceb5a4198b04b7a94febdbab0ec3b520d2db843a src/gameplay/yard_set.gd
+          c553fbf2ac1e2f084837034692b0f3fb7293f5a3 src/world/yard_shade.gd
+          cdb7e887d8785c019147cbfebdc0420d729c0203 src/gameplay/interact.gd
+          47f39a900e99665e7a0f72d94529c2f0ef14268f src/gameplay/player_input.gd
+          3faa550d4a63463e9568a05dd36add3d85b4ae08 src/first_watch/play/watch.gd
+          d30a4ed334bf0ad06c2dcf3bd88b74e3b7aa8de3 src/story/story.gd
+          PINS
+          while read -r sha p; do test "$(git rev-parse "$SOURCE_SHA:$p")" = "$sha"; done < "$RUNNER_TEMP/current-role-pins.txt"
+          printf '%s\n%s\n' "$SOURCE_SHA" "$SOURCE_TREE" > "$RUNNER_TEMP/fev-evidence/source.txt"
+          cp "$RUNNER_TEMP/current-role-pins.txt" "$RUNNER_TEMP/fev-evidence/source-pins.txt"
+          python -c 'from tools import evidence; print(evidence.inputs())' > "$RUNNER_TEMP/fev-evidence/canonical-input-sha.txt"
+      - name: Verify exact prior original generated fuel tanker artifact and stage only that role
+        env:
+          GH_TOKEN: '${{ github.token }}'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/52798193683" --jq .conclusion)" = success
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/jobs/163428599021" --jq .conclusion)" = success
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18261116151" > "$RUNNER_TEMP/generated-artifact-meta.json"
+          curl -fsSL --max-time 120 -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/18261116151/zip" -o "$RUNNER_TEMP/generated-tanker.zip"
+          echo '62ba1a6e906989781a142b7afbc83410473bc461860561bd0ede0f1690d61358  '"$RUNNER_TEMP/generated-tanker.zip" | sha256sum -c -
+          python - <<'PY'
+          import hashlib, json, os, pathlib, zipfile
+          temp=pathlib.Path(os.environ['RUNNER_TEMP']); out=temp/'fev-evidence'
+          meta=json.loads((temp/'generated-artifact-meta.json').read_text())
+          assert meta['id']==18261116151 and meta['name']=='Claude-Original-Freight-Regenerated-tanker_soot'
+          assert meta['size_in_bytes']==16611345 and meta['digest']=='sha256:62ba1a6e906989781a142b7afbc83410473bc461860561bd0ede0f1690d61358'
+          assert meta['workflow_run']['id']==52798193683 and meta['workflow_run']['head_sha']=='c29a2dfa5d6d1f0b6677aea95228e641de0dd39f'
+          z=zipfile.ZipFile(temp/'generated-tanker.zip'); assert z.testzip() is None
+          m=json.loads(z.read('manifest.json'))
+          assert m['canonical_sha']==os.environ['SOURCE_SHA'] and m['canonical_tree']==os.environ['SOURCE_TREE']
+          assert m['original_recipe_commit']=='01daac0c2f8dcaada02f67880d63487e9bde7c6d'
+          assert m['target']=='tanker_soot' and m['triangles']==25284 and m['mesh_nodes']==['Tankcar'] and m['texture_pixels']==[2048,2048]
+          assert all(abs(a-b)<1e-4 for a,b in zip(m['dimensions_xyz'],[14.088522911071777,3.8649999797344208,2.619999885559082]))
+          assert m['native_godot_import'].startswith('actual 4.6.3')
+          assert z.read('acceptance.txt')==b'ACTUAL_ORIGINAL_SOURCE_DERIVED_TARGET_PASS tanker_soot\n'
+          official_pins={'tools/asset-pipeline/freight_long.py':'a604392f5806ba6af7e99db5dbec4370df3ad833','tools/asset-pipeline/build_yard_props.py':'92300eae21ac226053424c49a8dfd72d14f14b73','tools/asset-pipeline/freight.py':'7d3de00a7e256e4576c491a9b0e252db0e8f84b1','tools/asset-pipeline/shapes.py':'accbcb1e1aa56ab62174259b1a2323802a78e581','tools/asset-pipeline/worn_paint.py':'46fb0c0cda8f3ff47446860d76b93f018a2e61c0'}
+          pins={line.split()[1]:line.split()[0] for line in z.read('source-pins.txt').decode().splitlines()}
+          assert pins==official_pins
+          src=pathlib.Path('src/archive/freight'); src.mkdir(parents=True,exist_ok=True)
+          expected={'tanker_soot.gltf','tanker_soot.bin'}
+          for c in ['color','orm','normal']: expected.update({f'tanker_soot_{c}.png',f'tanker_soot_{c}.png.import'})
+          assert expected<=set(m['files'])
+          assert {x.removeprefix('generated/') for x in z.namelist() if x.startswith('generated/') and not x.endswith('/')}==set(m['files'])
+          for name,item in m['files'].items():
+              assert pathlib.Path(name).name==name and (name in expected or (name.startswith('tanker_soot_') and name.endswith('.png')))
+              target=src/name
+              assert not target.exists(),target
+              raw=z.read('generated/'+name)
+              assert len(raw)==item['bytes'] and hashlib.sha256(raw).hexdigest()==item['sha256']
+              target.write_bytes(raw)
+          other=['railcar/railcar_orange','railcar/railcar_blue','tanker_bone','flatcar','flatcar_load','tankcar_soot','container_oxide','container_teal','container_ochre','container_bone','boxcar_gate']
+          assert not any((src/(name+'.gltf')).exists() for name in other)
+          (out/'generated-source-manifest.json').write_text(json.dumps(m,indent=2)+'\n')
+          (out/'generated-artifact-receipt.json').write_text(json.dumps({'id':meta['id'],'run':meta['workflow_run']['id'],'digest':meta['digest'],'size':meta['size_in_bytes'],'source_head':meta['workflow_run']['head_sha'],'scope':'only this one source-derived original asset; no private art'},indent=2)+'\n')
+          PY
+          git diff --exit-code
+          python -c 'from tools import evidence; print(evidence.inputs())' > "$RUNNER_TEMP/fev-evidence/one-role-input-sha-before.txt"
+          test "$(cat "$RUNNER_TEMP/fev-evidence/canonical-input-sha.txt")" != "$(cat "$RUNNER_TEMP/fev-evidence/one-role-input-sha-before.txt")"
+      - name: Install official exact Godot 4.6.3
+        shell: bash
+        working-directory: '${{ runner.temp }}'
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          ./godot --version | tee "$RUNNER_TEMP/fev-evidence/godot-version.txt"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Clean current gameplay source import with single generated role only
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --editor --import --path src 2>&1 | tee "$RUNNER_TEMP/fev-evidence/import.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' "$RUNNER_TEMP/fev-evidence/import.log"; then exit 1; fi
+      - name: Download exact previously generated fictional Day1 checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: First-Watch-Mobile-Continue-R005-Evidence
+          run-id: 52734269588
+          github-token: '${{ github.token }}'
+          path: '${{ runner.temp }}/accepted-r005'
+      - name: Verify genuine prior fictional save receipt and actual normal-input acceptance
+        env:
+          GH_TOKEN: '${{ github.token }}'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/52734269588" --jq .conclusion)" = success
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/jobs/163211275342" --jq .conclusion)" = success
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18234122355" --jq .digest)" = "sha256:df04717b2776d66da86eab7732135a20dfd02c97ccb1fafe61cb59300c8e60a0"
+          python - "$RUNNER_TEMP/accepted-r005" <<'PY'
+          import hashlib,json,pathlib,sys
+          root=pathlib.Path(sys.argv[1]); raw=(root/'checkpoint/first-watch.v1.json').read_bytes()
+          received=hashlib.sha256(raw).hexdigest(); receipt=json.loads((root/'checkpoint/receipt.json').read_text()); doc=json.loads(raw)
+          assert received=='b7aab742179d28a1cd359bd7d8f6c4c8581994ae971448dbdf4818f144ae1978' and receipt['sha256']==received
+          assert receipt['source_commit']=='f04e329054ed70d46ff9fa98bf2533eb5bd49616'
+          assert receipt['render_input_sha256']=='0aefc3b6fbcf0332a3ee5975d850f280f467c9dcee96f75688c59db1bf0d7529'
+          assert (root/'source.txt').read_text().splitlines()==['f04e329054ed70d46ff9fa98bf2533eb5bd49616','731c968032280dfdc23d8b5c5702a2bef37b0521']
+          cv=doc['runtime']['convoy']
+          assert doc['day']==1 and cv['profile']['name']=='Rosa' and cv['profile']['deputy']=='pilar' and cv['fixed']==['truck']
+          log=(root/'first-watch-route.log').read_text().splitlines()
+          assert 'ACTUAL_GODOT_EXIT=0' in log and 'ACTUAL_WRAPPER_EXIT=0 ACTUAL_LOG_EXIT=0' in log
+          assert any(x.startswith('FIRST_WATCH_MOBILE_CONTINUE_ROUTE_PASS ') for x in log)
+          assert not any('FIRST_WATCH_NATIVE HOLD' in x for x in log)
+          PY
+          cp "$RUNNER_TEMP/accepted-r005/checkpoint/receipt.json" "$RUNNER_TEMP/fev-evidence/input-checkpoint-receipt.json"
+      - name: Exact test-only normal-input observer outside source
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/fev-observer.gd" <<'FEV_OBSERVER'
+          extends SceneTree
+          
+          # Disposable signed R005 current-source observation only.
+          # One real original generated tanker role, no player/story/stock/position mutation.
+          var wall:int
+          var ticks:int
+          var total_walk:=0.0
+          
+          func _initialize()->void:
+          	run.call_deferred()
+          
+          func check(ok:bool,label:String)->bool:
+          	print("FEV_NATIVE ","PASS " if ok else "HOLD ",label," elapsed_s=",float(Engine.get_physics_frames()-ticks)/60.," wall_s=",float(Time.get_ticks_msec()-wall)/1000.)
+          	return ok
+          
+          func wait_until(predicate:Callable,limit:int)->bool:
+          	for i in limit:
+          		if predicate.call():return true
+          		await process_frame
+          	return predicate.call()
+          
+          
+          func key(code:Key)->void:
+          	for down in [true,false]:
+          		var e:=InputEventKey.new()
+          		e.keycode=code;e.physical_keycode=code;e.pressed=down
+          		root.push_input(e)
+          		await process_frame
+          
+          
+          func point(game,goal:Vector3)->void:
+          	var d:Vector3=goal-game.player.camera.global_position
+          	var yaw:=atan2(-d.x,-d.z)
+          	var pitch:=atan2(d.y,Vector2(d.x,d.z).length())
+          	var gain:float=.002*game.front.feel
+          	var rel:Vector2=Vector2(-wrapf(yaw-game.player.rotation.y,-PI,PI),-(pitch-game.player.camera.rotation.x))/gain
+          	var e:=InputEventMouseMotion.new()
+          	e.relative=rel;e.screen_relative=rel
+          	e.position=Vector2(root.size)*.5;e.global_position=e.position
+          	Input.parse_input_event(e);Input.flush_buffered_events()
+          
+          
+          func move_key(down:bool)->void:
+          	var e:=InputEventKey.new();e.keycode=KEY_W;e.physical_keycode=KEY_W;e.pressed=down
+          	Input.parse_input_event(e);Input.flush_buffered_events()
+          
+          
+          func floor_point(game,at:Vector3)->Dictionary:
+          	var hit:Dictionary=game.ray(at+Vector3.UP*.85,at-Vector3.UP*1.25,[game.player.get_rid()])
+          	if hit.is_empty() or hit.get("collider")==game.car or hit.normal.y<.75 or absf(hit.position.y-at.y)>.8:return {}
+          	return {"at":hit.position+Vector3.UP*.003,"normal":hit.normal}
+          
+          
+          func capsule_query(game)->PhysicsShapeQueryParameters3D:
+          	var capsule:=CapsuleShape3D.new()
+          	capsule.radius=game.player.capsule.radius+.015
+          	capsule.height=game.player.capsule.height-.12
+          	var query:=PhysicsShapeQueryParameters3D.new()
+          	query.shape=capsule
+          	query.collision_mask=game.player.collision_mask
+          	query.exclude=[game.player.get_rid()]
+          	return query
+          
+          
+          func clear_stand(game,at:Vector3)->bool:
+          	var query:=capsule_query(game)
+          	var lift:Vector3=Vector3.UP*(float(game.player.collider.position.y)+.06)
+          	query.transform=Transform3D(Basis.IDENTITY,at+lift)
+          	return game.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty()
+          
+          
+          func physical_floor_leg(game,a:Vector3,b:Vector3)->String:
+          	var space:PhysicsDirectSpaceState3D=game.get_world_3d().direct_space_state
+          	var query:=capsule_query(game)
+          	var lift:Vector3=Vector3.UP*(float(game.player.collider.position.y)+.06)
+          	var count:int=maxi(1,ceili(Vector2(a.x-b.x,a.z-b.z).length()/.65))
+          	var prior:=Vector3.INF
+          	for n in range(count+1):
+          		var wanted:Vector3=a.lerp(b,float(n)/float(count))
+          		var floor_hit:=floor_point(game,wanted)
+          		if floor_hit.is_empty():return "floor"
+          		var at:Vector3=floor_hit.at
+          		query.transform=Transform3D(Basis.IDENTITY,at+lift)
+          		query.motion=Vector3.ZERO
+          		if not space.intersect_shape(query,1).is_empty():return "endpoint"
+          		if prior.is_finite():
+          			if absf(at.y-prior.y)>FPSController.STEP+.015:return "step_height"
+          			query.transform=Transform3D(Basis.IDENTITY,prior+lift)
+          			query.motion=at-prior
+          			var cast:=space.cast_motion(query)
+          			if cast.size()<1 or cast[0]<.998:
+          				# The actual FPS controller may step over a low rail. Prove the same
+          				# upper travel corridor rather than assume a clean horizontal nav ray.
+          				var raised:Vector3=Vector3.UP*(FPSController.STEP+.02)
+          				query.transform=Transform3D(Basis.IDENTITY,prior+lift)
+          				query.motion=raised
+          				var rise:=space.cast_motion(query)
+          				if rise.size()<1 or rise[0]<.998:return "step_headroom"
+          				query.transform=Transform3D(Basis.IDENTITY,prior+lift+raised)
+          				query.motion=at-prior
+          				var upper:=space.cast_motion(query)
+          				if upper.size()<1 or upper[0]<.998:return "capsule_sweep"
+          				query.transform=Transform3D(Basis.IDENTITY,at+lift+raised)
+          				query.motion=-raised
+          				var drop:=space.cast_motion(query)
+          				if drop.size()<1 or drop[0]<.998:return "step_descent"
+          		prior=at
+          	return ""
+          
+          
+          func actor_clear(game,a:Vector3,b:Vector3)->bool:
+          	var av:=Vector2(a.x,a.z)
+          	var bv:=Vector2(b.x,b.z)
+          	for who in game.watch.camp.people:
+          		var actor:Node3D=game.watch.camp.people[who]
+          		if not actor.visible:continue
+          		var here:=Vector2(actor.global_position.x,actor.global_position.z)
+          		if here.distance_to(Geometry2D.get_closest_point_to_segment(here,av,bv))<.66:return false
+          	return true
+          
+          
+          func safe_leg(game,a:Vector3,b:Vector3)->bool:
+          	return physical_floor_leg(game,a,b).is_empty() and actor_clear(game,a,b)
+          
+          func link_near(game,graph:AStar2D,nodes:Dictionary,slot:int,reach:float)->void:
+          	var at:Vector3=nodes[slot]
+          	for raw in nodes:
+          		var other:int=int(raw)
+          		if other==slot or graph.are_points_connected(slot,other):continue
+          		var here:Vector3=nodes[other]
+          		var gap:float=Vector2(at.x-here.x,at.z-here.z).length()
+          		if gap<=reach and gap>.02 and safe_leg(game,at,here):
+          			graph.connect_points(slot,other)
+          
+          # Actual physical floor/capsule lattice. Test-only path selection; never changes
+          # game navigation, collision, position, materials or actor state. Each link is
+          # independently live surveyed and regular controls still traverse it.
+          func plan(game,body:StaticBody3D,visual:AABB)->Dictionary:
+          	var origin:Vector3=game.player.global_position
+          	var eye:float=game.player.camera.global_position.y-origin.y
+          	var center:Vector3=body.global_position
+          	var step:=.85
+          	var min_x:float=minf(origin.x,center.x)-8.
+          	var max_x:float=maxf(origin.x,center.x)+8.
+          	var min_z:float=minf(origin.z,center.z)-9.
+          	var max_z:float=maxf(origin.z,center.z)+9.
+          	var nx:int=ceili((max_x-min_x)/step)
+          	var nz:int=ceili((max_z-min_z)/step)
+          	if nx*nz>4200:return {}
+          	var graph:=AStar2D.new()
+          	graph.add_point(0,Vector2(origin.x,origin.z))
+          	var nodes:Dictionary={0:origin}
+          	var cell:Dictionary={}
+          	var edges:=0
+          	for ix in nx+1:
+          		for iz in nz+1:
+          			var p:=Vector3(min_x+ix*step,origin.y,min_z+iz*step)
+          			var floor:Dictionary=floor_point(game,p)
+          			if floor.is_empty():continue
+          			var at:Vector3=floor.at
+          			if not clear_stand(game,at):continue
+          			var slot:int=nodes.size()
+          			nodes[slot]=at
+          			var coord:=Vector2i(ix,iz)
+          			cell[coord]=slot
+          			graph.add_point(slot,Vector2(at.x,at.z))
+          			for off in [Vector2i(-1,0),Vector2i(0,-1),Vector2i(-1,-1),Vector2i(-1,1)]:
+          				if not cell.has(coord+off):continue
+          				var prev:int=cell[coord+off]
+          				if safe_leg(game,nodes[prev],at):
+          					graph.connect_points(slot,prev)
+          					edges+=1
+          	link_near(game,graph,nodes,0,1.6)
+          	var goals:Dictionary={}
+          	var side_radius:float=maxf(absf(visual.position.z),absf(visual.end.z))
+          	for side in [-1.,1.]:
+          		for x in [-5.,-2.5,0.,2.5,5.]:
+          			var aim:Vector3=body.to_global(Vector3(x,1.45,0.))
+          			for pad in [.85,1.25]:
+          				var p:Vector3=body.to_global(Vector3(x,0.,side*(side_radius+pad)))
+          				p.y=origin.y
+          				var floor:Dictionary=floor_point(game,p)
+          				if floor.is_empty():continue
+          				var feet:Vector3=floor.at
+          				if not clear_stand(game,feet):continue
+          				var ray:Dictionary=game.ray(feet+Vector3.UP*eye,aim,[game.player.get_rid()])
+          				if ray.is_empty() or ray.get("collider")!=body or (feet+Vector3.UP*eye).distance_to(ray.position)>3.5:continue
+          				var slot:int=nodes.size()
+          				nodes[slot]=feet
+          				graph.add_point(slot,Vector2(feet.x,feet.z))
+          				link_near(game,graph,nodes,slot,1.6)
+          				goals[slot]=aim
+          	var best:Dictionary={}
+          	var best_cost:=INF
+          	for raw in goals:
+          		var slot:int=int(raw)
+          		var ids:PackedInt64Array=graph.get_id_path(0,slot)
+          		if ids.size()<2:continue
+          		var path:=PackedVector3Array()
+          		var distance:=0.
+          		for id in ids:
+          			var at:Vector3=nodes[id]
+          			if not path.is_empty():distance+=path[-1].distance_to(at)
+          			path.append(at)
+          		if distance<best_cost:
+          			best_cost=distance
+          			best={"path":path,"aim":goals[slot],"cost":distance}
+          	print("FEV_ACTUAL_ROUTE_PLAN origin=",origin," nodes=",nodes.size()," edges=",edges," clear_ray_candidates=",goals.size()," accepted=",not best.is_empty()," cost=",best_cost)
+          	return best
+          
+          # Normal W/release mouse aim pulses, with actual position receipts.
+          func walk_leg(game,goal:Vector3,arrival:float)->bool:
+          	var begin:Vector3=game.player.global_position
+          	var why:String=physical_floor_leg(game,begin,goal)
+          	if not why.is_empty() or not actor_clear(game,begin,goal):
+          		print("FEV_LIVE_EDGE_HOLD actual=",begin," goal=",goal," reason=",why)
+          		return false
+          	var stalls:=0
+          	for n in 80:
+          		var at:Vector3=game.player.global_position
+          		var gap:float=Vector2(at.x-goal.x,at.z-goal.z).length()
+          		if gap<arrival:
+          			print("FEV_ACTUAL_WALK_LEG reached=",at," planned=",goal)
+          			return true
+          		move_key(false)
+          		for f in 2:await physics_frame
+          		var here:Vector3=game.player.global_position
+          		point(game,Vector3(goal.x,game.player.camera.global_position.y,goal.z))
+          		await physics_frame
+          		var pulse:int=clampi(int((gap-arrival*.5)/.075),1,7)
+          		move_key(true)
+          		for f in pulse:
+          			await physics_frame
+          			var pos:Vector3=game.player.global_position
+          			if Vector2(pos.x-goal.x,pos.z-goal.z).length()<arrival:break
+          		move_key(false)
+          		for f in 3:await physics_frame
+          		var after:Vector3=game.player.global_position
+          		var moved:=Vector2(after.x-here.x,after.z-here.z).length()
+          		total_walk+=moved
+          		stalls=stalls+1 if Vector2(after.x-at.x,after.z-at.z).length()<.025 else 0
+          		if stalls>=5:break
+          	move_key(false)
+          	print("FEV_LIVE_WALK_HOLD actual=",game.player.global_position," goal=",goal)
+          	return false
+          
+          func approach(game,body:StaticBody3D,visual:AABB)->bool:
+          	for attempt in 5:
+          		var route:=plan(game,body,visual)
+          		if route.is_empty():return false
+          		var path:PackedVector3Array=route.path
+          		if path.size()>140:return false
+          		var whole:=true
+          		for i in range(1,path.size()):
+          			if not await walk_leg(game,path[i],.15 if i==path.size()-1 else .27):
+          				whole=false
+          				break
+          		if not whole:
+          			print("FEV_ACTUAL_REPLAN attempt=",attempt," feet=",game.player.global_position)
+          			continue
+          		point(game,route.aim)
+          		await physics_frame
+          		var hit=game.aim(3.5)
+          		var prompt:String=game.focus()
+          		print("FEV_ACTUAL_FINAL_RAY feet=",game.player.global_position," target=",route.aim," hit=",hit," prompt=",prompt," actual_walk_m=",total_walk)
+          		if hit==body and prompt=="Read the tanker's placard":return true
+          	return false
+          
+          func run()->void:
+          	wall=Time.get_ticks_msec();ticks=Engine.get_physics_frames()
+          	if not check(DisplayServer.get_name()=="headless" and OS.get_environment("LONESTAR_FIRST_WATCH")=="1" and OS.get_environment("LONESTAR_FRONT")=="1" and OS.get_environment("LONESTAR_TOUCH")=="","scoped current normal-input disposable desktop-like headless profile"):quit(2);return
+          	if not check(FileAccess.get_sha256(ConvoyState.SLOT)=="b7aab742179d28a1cd359bd7d8f6c4c8581994ae971448dbdf4818f144ae1978","exact previously generated fictional signed R005 checkpoint"):quit(2);return
+          	if not check(ResourceLoader.exists("res://archive/freight/tanker_soot.gltf","PackedScene") and not YardMoves.ready(),"only actual generated fuel tanker mounted; full Claude yard readiness remains false"):quit(2);return
+          	if change_scene_to_file("res://beta/start.tscn")!=OK:quit(2);return
+          	await scene_changed
+          	var beta=current_scene
+          	if not await wait_until(func():return beta.startup!=null and beta.startup.title.visible,180):quit(2);return
+          	if not check(not is_instance_valid(beta.game) and beta.startup.title.saved and beta.startup.title.cursor=="continue","ordinary title Continue current original checkpoint"):quit(2);return
+          	await key(KEY_ENTER)
+          	if not await wait_until(func():return is_instance_valid(beta.game) and is_instance_valid(beta.game.watch) and beta.game.convoy.active() and not beta.game.watch.busy(),24000):quit(2);return
+          	var game=beta.game
+          	if not check(game.saves.slot==ConvoyState.SLOT and game.convoy.day==1 and game.convoy.profile.name=="Rosa" and game.convoy.profile.deputy=="pilar" and game.convoy.fixed==["truck"] and game.convoy.found==["pallet","tires","barrel"] and game.convoy.heard.is_empty() and game.plots.plan.get("yard_layout")=="canonical_legacy","actual ordinary Continue keeps existing legacy layout and original repaired truck"):quit(2);return
+          	var body:StaticBody3D=game.fixtures.here.get("fev_tanker")
+          	if not check(is_instance_valid(body) and body.get_meta("fixture","")=="fev_tanker" and body.position.distance_to(Vector3(-31,-.1,-28.2))<.01 and absf(body.rotation_degrees.y-90.)<.1,"existing genuine FEV story fixture legacy transform unchanged"):quit(2);return
+          	var collision:CollisionShape3D
+          	for child in body.get_children():
+          		if child is CollisionShape3D:collision=child
+          	if not check(is_instance_valid(collision) and collision.shape is BoxShape3D and not collision.disabled,"actual original FEV box collider exists"):quit(2);return
+          	var box:=collision.shape as BoxShape3D
+          	if not check(box.size.is_equal_approx(Vector3(14.,3.6,2.4)),"original authored FEV collider retained exact 14 x 3.6 x 2.4"):quit(2);return
+          	var art:MeshInstance3D
+          	var triangles:=0
+          	for mesh:MeshInstance3D in body.find_children("*","MeshInstance3D",true,false):
+          		if mesh.name==&"Shade":continue
+          		if mesh.name==&"Tankcar":art=mesh
+          		if mesh.mesh:
+          			for i in mesh.mesh.get_surface_count():
+          				var arrays:=mesh.mesh.surface_get_arrays(i)
+          				var ix:PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
+          				var vertices:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+          				triangles+=(ix.size() if ix.size()>0 else vertices.size())/3
+          	if not check(is_instance_valid(art) and triangles==25284,"current actual FEV mounted original generated Tankcar 25284 triangles, no fallback box"):quit(2);return
+          	var visual:AABB=(body.global_transform.affine_inverse()*art.global_transform)*art.get_aabb()
+          	if not check(visual.size.distance_to(Vector3(14.0885229,3.865,2.62))<.02,"actual model AABB matches accepted generated artifact"):quit(2);return
+          	var collider_bounds:=AABB(collision.position-box.size*.5,box.size)
+          	print("FEV_ACTUAL_FIT visual=",visual," collider=",collider_bounds," protrusion_min=",collider_bounds.position-visual.position," protrusion_max=",visual.end-collider_bounds.end," note=existing approximate collider; actual safe standing/ray below, exact per-surface collision not claimed")
+          	for i in art.mesh.get_surface_count():
+          		var material:=art.mesh.surface_get_material(i) as StandardMaterial3D
+          		if not check(material!=null and material.normal_enabled and material.albedo_texture!=null and material.albedo_texture.get_width()==2048 and material.normal_texture!=null and material.normal_texture.get_width()==2048,"actual FEV original regenerated PBR material mounted"):quit(2);return
+          	var stock:Dictionary=game.bag.stock.duplicate(true)
+          	var convoy:Dictionary=game.convoy.snapshot()
+          	var hp:int=game.hp
+          	if not check(not game.story.has("tanker_read") and not game.story.read.has("fev_tanker") and game.modal.is_empty(),"genuine prior checkpoint has unread FEV placard"):quit(2);return
+          	var arrived:bool=await approach(game,body,visual)
+          	if not check(arrived and total_walk>1.0,"actual player ordinary movement reaches live FEV body focus and safe ray"):quit(2);return
+          	await key(KEY_E)
+          	if not await wait_until(func():return not game.modal.is_empty(),180):quit(2);return
+          	if not check(game.story.has("tanker_read") and game.story.read.has("fev_tanker") and "TANKER, SHED 9" in game.modal and "F.E.V." in game.modal,"normal E reads actual existing FEV placard and original story receipt"):quit(2);return
+          	await key(KEY_ESCAPE)
+          	if not await wait_until(func():return game.modal.is_empty(),180):quit(2);return
+          	if not check(game.bag.stock==stock and game.convoy.snapshot()==convoy and game.hp==hp and FileAccess.get_sha256(ConvoyState.SLOT)=="b7aab742179d28a1cd359bd7d8f6c4c8581994ae971448dbdf4818f144ae1978" and not YardMoves.ready() and game.plots.plan.get("yard_layout")=="canonical_legacy","ordinary close preserves stock, health, signed convoy, original disk and legacy rail/layout gate"):quit(2);return
+          	print("FEV_CURRENT_GENERATED_ROLE_NATIVE_PASS actual normal interaction; no long-yard activation or new collision claim")
+          	quit(0)
+          FEV_OBSERVER
+          echo 'd342bdb03a3ba28cbc122d46151cf27fe71e77a86e4da68c13a9d32ae40bbd8e  '"$RUNNER_TEMP/fev-observer.gd" | sha256sum -c -
+          sha256sum "$RUNNER_TEMP/fev-observer.gd" > "$RUNNER_TEMP/fev-evidence/observer.sha256"
+      - name: Actual normal Continue, original FEV player approach and ordinary interaction
+        timeout-minutes: 7
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/fev-evidence"
+          profile="$RUNNER_TEMP/fev-disposable-profile"
+          test ! -e "$profile"
+          mkdir -p "$profile"/{home,data,config,cache} "$profile/data/LoneStarPlaytest"
+          game_data="$profile/data/LoneStarPlaytest"
+          cp "$RUNNER_TEMP/accepted-r005/checkpoint/first-watch.v1.json" "$game_data/first-watch.v1.json"
+          echo 'b7aab742179d28a1cd359bd7d8f6c4c8581994ae971448dbdf4818f144ae1978  '"$game_data/first-watch.v1.json" | sha256sum -c -
+          printf '[video]\nlevel=2\n[input]\nfeel=1.0\n' > "$game_data/settings.cfg"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH LONESTAR_OWNER_STORY_START QA_DISPLAY_READY GH_TOKEN LONESTAR_AFTERSTORM_SERVICE LONESTAR_AFTERSTORM_DIRECTIONAL_WATCH LONESTAR_AFTERSTORM_ROOF_SHUDDER LONESTAR_AFTERSTORM_MESA_TANGENT
+          unset LONESTAR_AFTERSTORM_CAPTION_ACTING LONESTAR_AFTERSTORM_CLUTCH LONESTAR_SOUTH_LAVACA_V2_REVIEW
+          export LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          set +e
+          timeout --kill-after=15s 300s bash -c '
+            set +e
+            godot --headless --fixed-fps 60 --path src --script "$RUNNER_TEMP/fev-observer.gd"
+            code=$?
+            echo "ACTUAL_GODOT_EXIT=$code"
+            exit "$code"
+          ' 2>&1 | tee "$out/fev-native.log"
+          codes=("${PIPESTATUS[@]}")
+          set -e
+          echo "ACTUAL_WRAPPER_EXIT=${codes[0]} ACTUAL_LOG_EXIT=${codes[1]}" | tee -a "$out/fev-native.log"
+          test "${codes[0]}" = 0 && test "${codes[1]}" = 0
+          grep -qx 'ACTUAL_GODOT_EXIT=0' "$out/fev-native.log"
+          grep -Fq 'FEV_CURRENT_GENERATED_ROLE_NATIVE_PASS actual normal interaction' "$out/fev-native.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|FEV_NATIVE HOLD' "$out/fev-native.log"; then exit 1; fi
+          echo 'b7aab742179d28a1cd359bd7d8f6c4c8581994ae971448dbdf4818f144ae1978  '"$game_data/first-watch.v1.json" | sha256sum -c -
+          sha256sum "$game_data/first-watch.v1.json" > "$out/disposable-checkpoint-after.txt"
+      - name: Verify unchanged current source and only one asset overlay after actual run
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$SOURCE_TREE"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$SOURCE_SHA"
+          while read -r sha p; do test "$(git hash-object "$p")" = "$sha"; done < "$RUNNER_TEMP/current-role-pins.txt"
+          python -c 'from tools import evidence; print(evidence.inputs())' > "$RUNNER_TEMP/fev-evidence/one-role-input-sha-after.txt"
+          cmp "$RUNNER_TEMP/fev-evidence/one-role-input-sha-before.txt" "$RUNNER_TEMP/fev-evidence/one-role-input-sha-after.txt"
+          python - <<'PY'
+          import hashlib,json,os,pathlib
+          out=pathlib.Path(os.environ['RUNNER_TEMP'])/'fev-evidence'
+          m=json.loads((out/'generated-source-manifest.json').read_text())
+          for name,item in m['files'].items():
+              if name.endswith('.import'):continue
+              raw=(pathlib.Path('src/archive/freight')/name).read_bytes()
+              assert len(raw)==item['bytes'] and hashlib.sha256(raw).hexdigest()==item['sha256']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Current-Generated-FEV-Tanker-Native-R001-Evidence
+          path: '${{ runner.temp }}/fev-evidence'
+          if-no-files-found: error
+          retention-days: 7
