@@ -1,0 +1,371 @@
+name: Exact First Watch native playtest observer type correction R002
+on:
+  push:
+    branches: [dot/first-watch-native-route-corrected-r002]
+    paths: ['.github/workflows/dot-first-watch-native-route-corrected-r002.yml']
+permissions:
+  contents: read
+concurrency:
+  group: first-watch-native-route-corrected-r002
+  cancel-in-progress: false
+jobs:
+  native-route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [first-watch]
+    env:
+      SOURCE_SHA: 3230cce923db7478c4924936c3473ba20e979d35
+      SOURCE_TREE: 65de26612b63cf25a6462cdf0d4641235d8d3d89
+      SOURCE_REF_NAME: dot/first-watch-current-integration-r001
+      BASE_SHA: 0b1113b319002d837ca6769593478ca6323a2fd0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3230cce923db7478c4924936c3473ba20e979d35
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact immutable candidate and current prerequisite source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test -z "$(git status --porcelain)"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$SOURCE_REF_NAME" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$BASE_SHA"
+          digest="$(python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())')"
+          [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
+          test "$(git hash-object src/beta/start.gd)" = "df0f5ee7a98099bd61a4be72a8f12ae0eea782b4"
+          test "$(git hash-object src/beta/desk.gd)" = "f69f1fdd5eaa868c8be9ab62fc0db97a812bfa42"
+          test "$(git hash-object src/beta/check.gd)" = "14f75558035c585738020bdb306e742a3713092f"
+          test "$(git hash-object src/beta/class_picker.gd)" = "98ac13f25f505dfdc4c0d1a23cbb7efda3d2d640"
+          test "$(git hash-object src/beta/class_starter.gd)" = "8fd8935bba9c856464e8f7619211d63a20ab9b93"
+          test "$(git hash-object src/gameplay/player_input.gd)" = "47f39a900e99665e7a0f72d94529c2f0ef14268f"
+          test "$(git hash-object src/ui/shell.gd)" = "78334578c9d76e3413eebd052a23aa4d76b60912"
+          test "$(git hash-object src/gameplay/thumbs.gd)" = "2f8f107c12b16944f1062d6ceb3fb3e25cbea54a"
+          test "$(git hash-object src/gameplay/thumbs_portrait_layout.gd)" = "eec0f4ef268919b16da3f02797a3ea68a2becb3b"
+          test "$(git hash-object src/gameplay/front.gd)" = "5c47c2f041151e0248b1388dba6c6a5f362272e3"
+          test "$(git hash-object src/gameplay/field_pad.gd)" = "19accc81066645cfc7e0f60012d6045d2f2ab132"
+          test "$(git hash-object src/gameplay/pad_pages.gd)" = "fe91137806a37b4fc27a37062651a775f5e55060"
+          test "$(git hash-object src/gameplay/interact.gd)" = "cdb7e887d8785c019147cbfebdc0420d729c0203"
+          test "$(git hash-object src/gameplay/session.gd)" = "ded593734e0f20c2167b086bab8fcc1677c14831"
+          test "$(git hash-object src/gameplay/persistence.gd)" = "2882650f81f0075d0ff0468023c8cba93af4217e"
+          test "$(git hash-object src/gameplay/save_preflight.gd)" = "b8d05bb3f52efa609983e0cbdcc0a76b0dd0fcc5"
+          test "$(git hash-object src/core/save_manager.gd)" = "a0af9e58e5a58d1c072c8d35d759ca428b2ff58e"
+          test "$(git hash-object src/core/convoy_state.gd)" = "7374f6a0d22c32ec393a3366dea15480b3cdc8cd"
+          test "$(git hash-object src/core/camp_ledger.gd)" = "f5bfe51ecafada0236abeca2e3a8d7abe90b391d"
+          test "$(git hash-object src/core/inventory_state.gd)" = "653c7b8922bfc019151bc24a9ccdfdb9ae5bfeb9"
+          test "$(git hash-object src/story/director.gd)" = "623a713432e907a94bb2e281464976e17fbc21df"
+          test "$(git hash-object src/story/news.gd)" = "72e7de2b1d4e4ce5716e9ea45088e872c1e0d097"
+          test "$(git hash-object src/story/people.gd)" = "50fc2ee77d50289495ad8683089b810181bbcaa4"
+          test "$(git hash-object src/first_watch/play/startup.gd)" = "dfa296fa5484db9e4e73820d40085a45d5544e2d"
+          test "$(git hash-object src/first_watch/play/watch.gd)" = "65a658dcf4e625ba3ea94c662b61c2d8926bdb97"
+          test "$(git hash-object src/first_watch/play/controls.gd)" = "2802cafa5958bb57b1d334e95c697a94a244b06c"
+          test "$(git hash-object src/first_watch/play/opening.gd)" = "86c9156a7d953db29b8748f2bf23cb2bc4a6b0d3"
+          test "$(git hash-object src/first_watch/play/commission.gd)" = "27aef622b43aecae5a644b35bcb11e3e595efd86"
+          test "$(git hash-object src/first_watch/play/field.gd)" = "fda3dac4499e457e3e4310364aec42c37b7367d4"
+          test "$(git hash-object src/first_watch/stage/camp.gd)" = "427245000515773059b47356f7ca62f71091ff12"
+          test "$(git hash-object src/first_watch/ui/creator.gd)" = "b49c4c3b8c5d6e9af812d6d60b963269663584dc"
+          test "$(git hash-object src/first_watch/ui/enrollment.gd)" = "fa661351ac0a6aff1bb0ba8d828acb1f9c2bd1d1"
+          test "$(git hash-object src/first_watch/ui/panel.gd)" = "3e0f94580f3115347d37fc2e4f3c19c79b2cbd17"
+          test "$(git hash-object src/first_watch/ui/title.gd)" = "7d9b9340c7f812eb33a15bc9f68918457df66631"
+          test "$(git hash-object src/first_watch/ui/subtitles.gd)" = "6794fd87ad001a6fdb4db198fde13f45acde09c2"
+          test "$(git hash-object src/first_watch/ui/logbook.gd)" = "0a7b95d2884118ae5857f18cb58034fab6987bbb"
+          test "$(git hash-object src/first_watch/ui/pause.gd)" = "ad79d0db48ad9bc5117ad5c0a71b7cc863f242fc"
+          test "$(git hash-object content/story/first_watch.json)" = "428b422d831266ce7015b6de7891a6434e55bdb8"
+          test "$(git hash-object src/tests/campaign_opening.gd)" = "03000b970eb99740faa3faf344e34d49c242d09d"
+          test "$(git hash-object src/tests/class_source_only_witness.gd)" = "f5047738306ae7a446c8404136a86c4a12809f33"
+          test "$(git hash-object src/tests/convoy_rules.gd)" = "036cfc517e07e06b20f76b24a9a99fc36bd9dd7b"
+          test "$(git hash-object src/project.godot)" = "a16387c08f87dadecbae9bf018bccd5ad4e2e49a"
+          test "$(git hash-object src/main.tscn)" = "66093bf42050519c7eeda30ebfeb20f3c9af2a95"
+          test "$(git hash-object tools/evidence.py)" = "c81948706baedfe69be091e2aa85fa09506e3cd4"
+          test "$(git hash-object tools/schemas/save_state.v1.schema.json)" = "502e878a47d9ca5507d14b6aab8d8f396b51dd22"
+          test "$(git hash-object src/tests/run_all.gd)" = "341455ad9afb157e4ed92c56fa8b0840ebd49496"
+          out="$RUNNER_TEMP/fw-evidence"
+          mkdir -p "$out"
+          git rev-parse HEAD HEAD^{tree} > "$out/source.txt"
+          printf '%s\n' "$digest" > "$out/render-input-sha.txt"
+          printf '%s\n' "$SOURCE_REF_NAME" "$BASE_SHA" > "$out/candidate-base.txt"
+      - name: Install exact official Godot 4.6.3 and real graphics path
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Clean source import; never mount private raw archive
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/fw-evidence"
+          profile="$RUNNER_TEMP/fw-import-profile"
+          mkdir -p "$profile"/{home,data,config,cache}
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH QA_DISPLAY_READY LONESTAR_OWNER_STORY_START LONESTAR_FRONT LONESTAR_FIRST_WATCH
+          godot --version | tee "$out/godot-version.txt"
+          godot --headless --path src --import 2>&1 | tee "$out/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$out/import.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content assets tools
+      - name: Write reviewed observer script outside repository
+        if: matrix.route == 'first-watch'
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/first_watch_route.gd" <<'NATIVE_ROUTE'
+          extends SceneTree
+          # Native ordinary-input route for integrated First Watch. No direct profile, save,
+          # position, stock, story, UI visibility, quest or interaction mutation.
+          var wall:int
+          var ticks:int
+          var path_m:=0.
+          var last_prompt:=""
+          var prompts:=0
+          
+          func _initialize()->void:
+          	run.call_deferred()
+          
+          func check(ok:bool,label:String)->bool:
+          	print("FIRST_WATCH_NATIVE ", "PASS " if ok else "HOLD ",label," elapsed_s=",float(Engine.get_physics_frames()-ticks)/60.," wall_s=",float(Time.get_ticks_msec()-wall)/1000.)
+          	return ok
+          
+          func wait_until(predicate:Callable,limit:int)->bool:
+          	for i in limit:
+          		if predicate.call():return true
+          		await process_frame
+          	return predicate.call()
+          
+          func key(code:Key)->void:
+          	for down in [true,false]:
+          		var e:=InputEventKey.new()
+          		e.keycode=code;e.physical_keycode=code;e.pressed=down
+          		root.push_input(e)
+          		await process_frame
+          
+          func click(panel,id:String)->bool:
+          	if not await wait_until(func():return panel.visible and panel.targets.has(id),180):
+          		print("FIRST_WATCH_MISSING_TARGET ",id," available=",panel.targets.keys())
+          		return false
+          	var rect:Rect2=panel.targets[id]
+          	var at:Vector2=panel.get_global_transform_with_canvas()*rect.get_center()
+          	for down in [true,false]:
+          		var e:=InputEventMouseButton.new()
+          		e.button_index=MOUSE_BUTTON_LEFT;e.pressed=down
+          		e.position=at;e.global_position=at
+          		root.push_input(e,true)
+          		await process_frame
+          	return true
+          
+          func write_name(value:String)->void:
+          	for ch in value:
+          		var code:=OS.find_keycode_from_string(ch.to_upper())
+          		for down in [true,false]:
+          			var e:=InputEventKey.new()
+          			e.keycode=code;e.physical_keycode=code;e.unicode=ch.unicode_at(0);e.pressed=down
+          			root.push_input(e)
+          			await process_frame
+          	await key(KEY_ENTER)
+          
+          func point(game,goal:Vector3)->void:
+          	var d:Vector3=goal-game.player.camera.global_position
+          	var yaw:=atan2(-d.x,-d.z)
+          	var pitch:=atan2(d.y,Vector2(d.x,d.z).length())
+          	var gain:float=.002*game.front.feel
+          	var rel:Vector2=Vector2(-wrapf(yaw-game.player.rotation.y,-PI,PI),-(pitch-game.player.camera.rotation.x))/gain
+          	var e:=InputEventMouseMotion.new()
+          	e.relative=rel;e.screen_relative=rel
+          	e.position=Vector2(root.size)*.5;e.global_position=e.position
+          	Input.parse_input_event(e);Input.flush_buffered_events()
+          
+          func move_key(down:bool)->void:
+          	var e:=InputEventKey.new();e.keycode=KEY_W;e.physical_keycode=KEY_W;e.pressed=down
+          	Input.parse_input_event(e);Input.flush_buffered_events()
+          
+          func approach(game,id:String)->bool:
+          	var watch=game.watch
+          	var goal:Vector3=watch.camp.aim_at(id)
+          	var p:Vector3=game.player.global_position
+          	var goalflat:=Vector2(goal.x,goal.z)
+          	var delta:=Vector2(p.x,p.z)-goalflat
+          	var stop:=goalflat+delta.normalized()*1.75
+          	var route:=NavigationServer3D.map_get_path(game.get_world_3d().navigation_map,p,Vector3(stop.x,p.y,stop.y),true,2)
+          	if route.size()<2:route=PackedVector3Array([p,Vector3(stop.x,p.y,stop.y)])
+          	print("FIRST_WATCH_ROUTE ",id," player=",p," destination=",goal," waypoints=",route.size())
+          	move_key(true)
+          	var success:=false
+          	for i in range(1,route.size()):
+          		var target:Vector3=route[i]
+          		for step in 600:
+          			var now:Vector3=game.player.global_position
+          			path_m+=Vector2(now.x-p.x,now.z-p.z).length();p=now
+          			if step%12==0:
+          				var prompt:String=watch.prompt()
+          				if prompt!=last_prompt:
+          					prompts+=1;last_prompt=prompt
+          					print("FIRST_WATCH_PROMPT ",prompt," pos=",p)
+          			if Vector2(now.x-goal.x,now.z-goal.z).length()<2.05:
+          				success=true;break
+          			if Vector2(now.x-target.x,now.z-target.z).length()<.8:break
+          			if step%4==0:
+          				point(game,Vector3(target.x,game.player.camera.global_position.y,target.z))
+          			await physics_frame
+          		if success:break
+          	move_key(false)
+          	for i in 3:await physics_frame
+          	point(game,goal)
+          	for i in 4:await physics_frame
+          	print("FIRST_WATCH_FOCUS ",watch.field.target()," prompt=",watch.prompt()," measured_walk_m=",path_m)
+          	return watch.field.target()==id
+          
+          func observe(game,label:String)->void:
+          	print("FIRST_WATCH_OBSERVATION ",JSON.stringify({"label":label,"position":str(game.player.global_position),"elapsed_ticks":Engine.get_physics_frames()-ticks,"path_m":path_m,"prompt_samples":prompts,"phase":game.watch.opening.phase,"convoy_day":game.convoy.day,"profile":game.convoy.profile,"stock":game.bag.stock,"found":game.convoy.found,"fixed":game.convoy.fixed,"focus":game.watch.prompt(),"pad":game.pad.tab}))
+          
+          func run()->void:
+          	wall=Time.get_ticks_msec();ticks=Engine.get_physics_frames()
+          	if OS.get_environment("LONESTAR_FIRST_WATCH")!="1" or OS.get_environment("LONESTAR_FRONT")!="1" or OS.get_environment("LONESTAR_TOUCH")!="":quit(2);return
+          	if change_scene_to_file("res://beta/start.tscn")!=OK:quit(2);return
+          	await scene_changed
+          	var beta=current_scene
+          	if not await wait_until(func():return beta.startup!=null and beta.startup.title.visible,180):quit(2);return
+          	if not check(not is_instance_valid(beta.game) and not beta.startup.title.saved,"fresh authored title before actual world"):quit(2);return
+          	await key(KEY_ENTER)
+          	if not await wait_until(func():return is_instance_valid(beta.game) and is_instance_valid(beta.game.watch) and beta.game.watch.opening.phase=="treatment",24000):quit(2);return
+          	var game=beta.game;var w=game.watch
+          	if not check(not game.convoy.active() and not beta.class_picker.visible and game.saves.slot==ConvoyState.SLOT,"First Watch treatment owns entry; no legacy two-class selection"):quit(2);return
+          	observe(game,"treatment")
+          	await key(KEY_E)
+          	for i in 600:
+          		if not w.busy() and w.opening.phase=="":break
+          		if i%60==0:await key(KEY_E)
+          		await process_frame
+          	if not check(not w.busy() and w.opening.phase=="","ordinary treatment/get-up returns control"):quit(2);return
+          	if not await approach(game,"ticket"):quit(2);return
+          	await key(KEY_E)
+          	if not check(w.opening.phase=="report","ordinary interaction begins Mara report"):quit(2);return
+          	for i in 2000:
+          		if w.creator.visible:break
+          		if w.opening.phase=="report" and w.opening.line=="reply":
+          			await key(KEY_1)
+          		elif i%12==0:
+          			await key(KEY_E)
+          		await process_frame
+          	if not check(w.creator.visible and w.creator.page==0 and ConvoyState.JOBS.size()==5 and not game.convoy.active(),"actual report, handoff and power lead to five-class registration"):quit(2);return
+          	await key(KEY_RIGHT)
+          	if not check(w.creator.draft.body!=ConvoyState.DEFAULT.body,"ordinary appearance selection changes body draft"):quit(2);return
+          	if not await click(w.creator,"name"):quit(2);return
+          	if not check(w.creator.entry.visible,"actual editable nameplate opens"):quit(2);return
+          	await write_name("Rosa")
+          	if not check(w.creator.draft.name=="Rosa" and not w.creator.entry.visible,"ordinary typing sets character name"):quit(2);return
+          	await key(KEY_E)
+          	if not check(w.creator.page==1,"actual Class page"):quit(2);return
+          	if not await click(w.creator,"job3"):quit(2);return
+          	if not check(w.creator.draft.job==3,"actual visible class selection Field medic"):quit(2);return
+          	await key(KEY_E)
+          	if not check(w.creator.page==2,"actual Convoy page"):quit(2);return
+          	if not await click(w.creator,"origin0"):quit(2);return
+          	if not await click(w.creator,"aim2"):quit(2);return
+          	await key(KEY_E)
+          	if not check(w.creator.page==3,"actual Right hand page"):quit(2);return
+          	if not await click(w.creator,"pilar"):quit(2);return
+          	await key(KEY_E)
+          	if not check(w.creator.page==4 and w.creator.draft.deputy=="pilar","actual Review page and selected deputy"):quit(2);return
+          	await key(KEY_E)
+          	if not check(game.convoy.active() and game.convoy.profile.name=="Rosa" and game.convoy.profile.job==3 and game.convoy.profile.origin==0 and game.convoy.profile.aim==2 and game.convoy.profile.deputy=="pilar" and game.weapon.id=="arcwell","authored signed manifest commits selected job, convoy and deputy once"):quit(2);return
+          	if not check(game.convoy.day==1 and game.bag.count("food")>0 and game.bag.count("water")>0 and FileAccess.file_exists(ConvoyState.SLOT),"real starter stock and saved convoy checkpoint"):quit(2);return
+          	observe(game,"signed manifest")
+          	for i in 1000:
+          		if not w.busy():break
+          		if i%20==0:await key(KEY_E)
+          		await process_frame
+          	if not check(not w.busy(),"actual Mara debrief returns world movement"):quit(2);return
+          	await key(KEY_TAB)
+          	if not check(w.logbook.visible and game.pad.tab<0,"ordinary Tab opens original TX77 logbook"):quit(2);return
+          	await key(KEY_ESCAPE)
+          	if not check(not w.logbook.visible,"ordinary Escape closes TX77"):quit(2);return
+          	await key(KEY_I)
+          	if not check(game.pad.tab>=0 and not w.logbook.visible,"ordinary I opens distinct existing Claude Field Pad"):quit(2);return
+          	await key(KEY_TAB)
+          	if not check(game.pad.tab<0,"ordinary Tab closes underlying Field Pad"):quit(2);return
+          	if not await approach(game,"pallet"):quit(2);return
+          	await key(KEY_E)
+          	if not check("pallet" in game.convoy.found,"actual camp salvage pickup"):quit(2);return
+          	observe(game,"camp salvage")
+          	for id in ["tires","barrel"]:
+          		if not await approach(game,id):quit(2);return
+          		await key(KEY_E)
+          		if not check(id in game.convoy.found,"actual physical "+id+" salvage"):quit(2);return
+          	if not await approach(game,"truck"):quit(2);return
+          	await key(KEY_E)
+          	if not check(w.note.visible and w.field.choice=="truck" and w.ledger.requirement("truck").is_empty(),"actual truck project displays affordable work order"):quit(2);return
+          	var paid_stock:Dictionary={}
+          	for id in ConvoyState.COSTS.truck:paid_stock[id]=w.ledger.count(id)
+          	await key(KEY_1)
+          	if not check("truck" in game.convoy.fixed and not w.note.visible,"ordinary work order confirmation repairs truck"):quit(2);return
+          	for id in ConvoyState.COSTS.truck:
+          		if not check(w.ledger.count(id)==int(paid_stock.get(id,0))-int(ConvoyState.COSTS.truck[id]),"actual truck repair consumes "+str(id)+" once"):quit(2);return
+          	observe(game,"real truck restored")
+          	var before:Dictionary=game.bag.stock.duplicate(true);var profile:Dictionary=game.convoy.profile.duplicate(true);var fuel:int=game.convoy.fuel
+          	await key(KEY_F5);await key(KEY_F9)
+          	if not await wait_until(func():return not w.busy() and game.convoy.active(),180):quit(2);return
+          	if not check(game.convoy.profile==profile and game.bag.stock==before and game.convoy.fuel==fuel and "pallet" in game.convoy.found and "truck" in game.convoy.fixed,"normal save/load retains selected class, deputy and salvage without duplicate initial stock"):quit(2);return
+          	observe(game,"checkpoint restored")
+          	print("FIRST_WATCH_ROUTE_PASS accelerated_native_input_not_human_playtime")
+          	await beta.shutdown()
+          
+          NATIVE_ROUTE
+          sha256sum "$RUNNER_TEMP/first_watch_route.gd" | tee "$RUNNER_TEMP/fw-evidence/route-observer.sha256"
+      - name: Real First Watch native desktop normal-input playtest
+        if: matrix.route == 'first-watch'
+        timeout-minutes: 36
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/fw-evidence"
+          profile="$RUNNER_TEMP/fw-native-profile"
+          test ! -e "$profile"
+          mkdir -p "$profile"/{home,data,config,cache} "$profile/data/LoneStarPlaytest"
+          printf '[video]\nlevel=2\n[input]\nfeel=1.0\n' > "$profile/data/LoneStarPlaytest/settings.cfg"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH LONESTAR_OWNER_STORY_START QA_DISPLAY_READY GH_TOKEN
+          export LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          set +e
+          timeout --kill-after=20s 2040s xvfb-run -a -s "-screen 0 1280x720x24 -nolisten tcp" bash -c '
+            set +e
+            godot --display-driver x11 --fixed-fps 30 --path src --resolution 960x540 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$RUNNER_TEMP/first_watch_route.gd"
+            status=$?
+            echo "ACTUAL_GODOT_EXIT=$status"
+            exit "$status"
+          ' 2>&1 | tee "$out/first-watch-route.log"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          echo "ACTUAL_WRAPPER_EXIT=${statuses[0]} ACTUAL_LOG_EXIT=${statuses[1]}" | tee -a "$out/first-watch-route.log"
+          test "${statuses[0]}" = 0 && test "${statuses[1]}" = 0
+          grep -qx 'ACTUAL_GODOT_EXIT=0' "$out/first-watch-route.log"
+          grep -qx 'FIRST_WATCH_ROUTE_PASS accelerated_native_input_not_human_playtime' "$out/first-watch-route.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|FIRST_WATCH_NATIVE HOLD' "$out/first-watch-route.log"; then exit 1; fi
+      - name: Recheck exact unmodified source and candidate branch after actual test
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git diff HEAD --exit-code -- src content assets tools
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$SOURCE_REF_NAME" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$BASE_SHA"
+          test "$(python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())')" = "$(cat "$RUNNER_TEMP/fw-evidence/render-input-sha.txt")"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: First-Watch-Native-${{ matrix.route }}-Evidence
+          path: ${{ runner.temp }}/fw-evidence
+          if-no-files-found: error
+          retention-days: 7
