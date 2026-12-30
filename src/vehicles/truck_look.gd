@@ -18,7 +18,14 @@ var helm_rest: Basis
 var tails := []
 var heads := []
 var beam: SpotLight3D
+const FITTINGS := preload("res://vehicles/truck_fittings.gd")
+var fittings
+var courier
+var door: Node3D
+var stroke := 0.
+var phase := 1.
 var lit := false
+var afterglow := 0
 var before := Transform3D.IDENTITY
 var now := Transform3D.IDENTITY
 
@@ -61,6 +68,12 @@ func setup(vehicle) -> void:
 	helm = part("SteeringWheel")
 	if helm:
 		helm_rest = helm.basis
+	if model and roof.position.is_equal_approx(FITTINGS.SOCKET):
+		fittings = FITTINGS.new()
+		fittings.attach(self)
+		if helm:
+			courier = preload("res://vehicles/truck_driver.gd").new()
+			add_child(courier)
 	lamps()
 	snap()
 
@@ -98,8 +111,8 @@ func tyre(node: Node3D) -> void:
 func lamps() -> void:
 	for id in ["HeadlampL","HeadlampR","TailL","TailR"]:
 		var front: bool = id.begins_with("Head")
-		var glow := ShotFx.sprite(.5 if front else .3,Color("ffe2b0") if front else Color("ff2a12"),1.6 if front else 1.9)
-		glow.position = Vector3(0,0,.05 if front else -.05)
+		var glow := ShotFx.sprite(.5 if front else .3,Color("ffe2b0") if front else Color("ff2a12"),(.92 if fittings else 1.6) if front else (.49 if fittings else 1.9))
+		glow.position = Vector3(0,0,.05 if front else (-.008 if fittings else -.05))
 		glow.hide()
 		marks[id].add_child(glow)
 		(heads if front else tails).append(glow)
@@ -120,11 +133,14 @@ func lamps() -> void:
 func light(on: bool) -> void:
 	lit = on
 	beam.visible = on
+	if fittings:
+		fittings.head(on)
 	for glow in heads:
 		glow.visible = on
 
 
 func snap() -> void:
+	shut()
 	before = car.global_transform
 	now = before
 	global_transform = now
@@ -140,18 +156,80 @@ func advance() -> void:
 func tick(delta: float) -> void:
 	if not is_inside_tree():
 		return
-	global_transform = before.interpolate_with(now,Engine.get_physics_interpolation_fraction())
-	var ease := 1-exp(-delta*24)
+	# Wheels and shell show the same instant, even on a 144 Hz display.
+	var alpha := Engine.get_physics_interpolation_fraction()
+	global_transform = before.interpolate_with(now,alpha)
 	for i in wheels.size():
 		var wheel: TruckWheel = car.wheels[i]
-		wheels[i].position.y = lerpf(wheels[i].position.y,wheel.hub.y+clampf(wheel.lift,-.13,.24),ease)
-		wheels[i].basis = Basis(Vector3.UP,wheel.steer)*Basis(Vector3.RIGHT,wheel.spin)
+		var spin := lerp_angle(wheel.previous.x,wheel.spin,alpha)
+		var steer := lerpf(wheel.previous.y,wheel.steer,alpha)
+		var lift := lerpf(wheel.previous.z,wheel.lift,alpha)
+		wheels[i].position.y = wheel.hub.y+clampf(lift,-.13,.24)
+		wheels[i].basis = Basis(Vector3.UP,steer)*Basis(Vector3.RIGHT,spin)
 	if helm:
 		helm.basis = helm_rest*Basis(Vector3.BACK,-car.steer*5)
-	for glow in tails:
-		glow.visible = car.driving and (car.braking or car.hand)
+	if door:
+		draw_door(delta)
+	if courier:
+		courier.tick(self,delta)
+	var level := 2 if car.driving and (car.braking or car.hand) else int(lit)
+	if level!=afterglow:
+		afterglow = level
+		if fittings:
+			fittings.tail(level)
+		for glow in tails:
+			glow.visible = level>0
+			glow.scale = Vector3.ONE*(1.0 if level==2 else .56)
 
 
 # Turn a ground-fixed point near the truck into the drawn pose.
 func muzzle(node: Node3D, reach: float) -> Vector3:
 	return car.global_transform*(global_transform.affine_inverse()*(node.global_transform*Vector3(0,0,reach)))
+
+
+func shut() -> void:
+	if door:
+		door.rotation.y = 0.
+		door = null
+	phase = 1.
+
+
+func handle(where: Vector3, leaving: bool) -> void:
+	shut()
+	if not fittings or car.mounts.chassis_armor or car.hp<=0 or absf(car.pace())>3:
+		return
+	var local: Vector3 = car.to_local(where)
+	if absf(local.x)<.97 or absf(local.z)>1.35:
+		return
+	var side := signf(local.x)
+	var panel := part("DoorL" if side>0 else "DoorR")
+	if not panel:
+		return
+	# A post or a person at the hinge limits its travel. The established
+	# shell collision stays in force while the driver takes a step.
+	var travel := .30 if leaving else .59
+	var test := PhysicsShapeQueryParameters3D.new()
+	var slab := BoxShape3D.new()
+	slab.size = Vector3(.11,1.24,.90)
+	test.shape = slab
+	test.exclude = [car.get_rid(),car.game.player.get_rid()]
+	test.transform = car.global_transform*Transform3D(Basis.IDENTITY,Vector3(side*1.05,1.31,.43))
+	test.motion = car.global_basis.x*(side*travel)
+	var space: PhysicsDirectSpaceState3D = car.get_world_3d().direct_space_state
+	if space.intersect_shape(test,1):
+		return
+	var available: float = travel*space.cast_motion(test)[0]-.025
+	if available<.06:
+		return
+	door = panel
+	phase = .40 if leaving else 0.
+	stroke = -side*asin(available/.96)
+	draw_door(0.)
+
+
+func draw_door(delta: float) -> void:
+	phase = minf(1.,phase+delta/.58)
+	var amount := smoothstep(0,.36,phase)-smoothstep(.46,.96,phase)
+	door.rotation.y = stroke*amount
+	if phase>=1:
+		shut()

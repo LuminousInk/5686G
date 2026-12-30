@@ -19,7 +19,6 @@ func _ready() -> void:
 func covers() -> bool:
 	return kind not in ["","talk"]
 
-
 func current() -> String:
 	if game.shell and game.shell.opened():
 		return ""
@@ -28,7 +27,7 @@ func current() -> String:
 	if game.corridor and game.corridor.atlas.visible:
 		return ""
 	if get_tree().paused:
-		return "" if get_node("/root/LimboConsole").is_open() else "pause"
+		return "" if game.hud.hosted or get_node("/root/LimboConsole").is_open() else "pause"
 	if game.pad.tab>=0:
 		return "pad"
 	for desk in [game.car.bay,game.plots.desk]:
@@ -40,33 +39,38 @@ func current() -> String:
 		return "shop"
 	return "talk" if game.modal else ""
 
-
 func _process(delta: float) -> void:
-	var next := current()
 	# Words wait for the view to come round, ease in, and fade out after the last one.
 	hush = maxf(0,hush-delta)
 	parting = maxf(0,parting-delta)
 	modulate.a = 1-smoothstep(0,.24,hush) if kind=="talk" else 1.0
-	if next!=kind:
-		parting = .22 if kind=="talk" and next.is_empty() else 0.0
-		cursor = 0
-		pane = 1
-		kind = next
-		if kind=="talk":
-			hush = .42
-			modulate.a = 0
+	sync_kind()
+	if kind or parting>0 or said:
 		queue_redraw()
-	elif kind or parting>0 or said:
-		queue_redraw()
+	visible = not kind.is_empty() or parting>0
 	said = game.modal if kind=="talk" else (said if parting>0 else "")
 	if parting>0:
 		modulate.a = parting/.22
 	game.hud.art.visible = not covers() and game.wrist.lift<.3 and not (game.shell and game.shell.opened())
 
+# Input gets a press and a release before the next draw. Both paths must
+# invalidate the retained canvas, including the transition back to the yard.
+func sync_kind() -> void:
+	var next := current()
+	if next==kind:
+		return
+	parting = .22 if kind=="talk" and next.is_empty() else 0.0
+	cursor = 0
+	pane = 1
+	kind = next
+	if kind=="talk":
+		hush = .42
+		modulate.a = 0
+	queue_redraw()
 
 # Gamepad and mouse become the keys each screen already understands.
 func translate(event: InputEvent) -> InputEvent:
-	kind = current()
+	sync_kind()
 	var code := 0
 	if event is InputEventJoypadButton and event.pressed:
 		code = JOY.get(event.button_index,0)
@@ -91,7 +95,6 @@ func translate(event: InputEvent) -> InputEvent:
 	key.pressed = true
 	return key
 
-
 func press(spot: Dictionary) -> int:
 	if spot.has("tab"):
 		game.pad.cursor = 0
@@ -109,7 +112,6 @@ func press(spot: Dictionary) -> int:
 		cursor = spot.row
 	return KEY_ENTER if same or (Front.touch and kind=="talk") else KEY_NONE
 
-
 # Numbered screens gain a cursor; their number keys keep working.
 func steer(code: int) -> int:
 	if kind not in ["talk","shop","bench"]:
@@ -123,14 +125,11 @@ func steer(code: int) -> int:
 			return KEY_1+(cursor*2+(0 if pane==1 else 1) if kind=="shop" else mini(cursor,maxi(0,total-1)))
 	return code
 
-
 func narrow() -> bool:
 	return base==0 and size.x<=760
 
-
 func at() -> int:
 	return {"pad":game.pad,"plot":game.plots.desk,"mounts":game.car.bay,"trunk":game.car.bay}.get(kind,self).cursor
-
 
 func choices() -> PackedStringArray:
 	var found := PackedStringArray()
@@ -138,7 +137,6 @@ func choices() -> PackedStringArray:
 		if line.length()>3 and line[0].is_valid_int() and line.substr(1,2)=="  ":
 			found.append(line.substr(1).strip_edges())
 	return found
-
 
 func _draw() -> void:
 	spots.clear()
@@ -173,7 +171,6 @@ func _draw() -> void:
 		draw_rows(Rect2(body.position,Vector2(body.size.x*split,body.size.y)),page.rows,at())
 		draw_detail(Rect2(body.position+Vector2(body.size.x*(split+gap),0),Vector2(body.size.x*(1-split-gap),body.size.y)),page.detail)
 
-
 # Title and condition run along one ruled line.
 func header(box: Rect2, page: Dictionary) -> float:
 	var stats = game.progress
@@ -200,7 +197,6 @@ func header(box: Rect2, page: Dictionary) -> float:
 		HudArt.write(self,cell.position+Vector2(6,small+6),facts[i][0],small)
 		HudArt.write(self,cell.position+Vector2(0,small+6),facts[i][1],small,1,cell.size.x-10,HORIZONTAL_ALIGNMENT_RIGHT)
 	return y+small+34
-
 
 # Tabs sit on the bottom rule; the open one is boxed.
 func footer(box: Rect2, page: Dictionary) -> float:
@@ -247,7 +243,6 @@ func footer(box: Rect2, page: Dictionary) -> float:
 		x -= 44 if Front.touch else 24
 	return row-small-12
 
-
 func draw_split(box: Rect2, page: Dictionary) -> void:
 	var half := box.size.x*.5-(8 if narrow() else 30)
 	for side in 2:
@@ -257,7 +252,6 @@ func draw_split(box: Rect2, page: Dictionary) -> void:
 		draw_rows(list,page.split[side],cursor if side==pane else -1,side)
 	var low: float = box.position.y+small+34+page.split[0].size()*(small+13.0)
 	paragraph(Vector2(box.position.x,low),page.note,box.size.x,1,box.end.y)
-
 
 # Speech stays on the picture: a soft fade, the line, then the replies.
 func draw_talk() -> void:

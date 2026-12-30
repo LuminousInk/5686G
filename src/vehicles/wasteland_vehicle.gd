@@ -75,6 +75,7 @@ func enter_vehicle() -> bool:
 	# A load still setting the truck down must not pull it back from under its driver.
 	landed = 0
 	driving = true
+	body.handle(game.player.global_position,false)
 	running = true
 	settle()
 	game.player.set_physics_process(false)
@@ -106,6 +107,7 @@ func exit_vehicle() -> bool:
 
 
 func leave(at: Vector3) -> void:
+	body.handle(at,true)
 	driving = false
 	running = false
 	boost.reset()
@@ -164,6 +166,9 @@ func _physics_process(delta: float) -> void:
 			remove_collision_exception_with(game.player)
 	running = driving and hp>0 and game.hp>0
 	boost.tick(delta)
+	# Sample the storm at each contact, never under the centre of the cab.
+	var sky = game.get_node_or_null("Afterstorm") if not freeze and position.length_squared()<3600 else null
+	moisture = sky.moisture_at if sky and sky.wetness>0 else Callable()
 	super(delta)
 	ram.tick(delta)
 	siege.tick()

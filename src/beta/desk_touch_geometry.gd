@@ -1,7 +1,6 @@
 extends RefCounted
 
-# The owner desk's original 1280x720 layout is unchanged for desktop-sized
-# and portrait windows. Use actual local viewport pixels on narrow landscapes.
+# Use actual local viewport pixels on narrow landscapes.
 const MARGIN := 4.0
 const FOOTER := 44.0
 
@@ -20,6 +19,7 @@ static func layout(size: Vector2) -> Dictionary:
 		"resume": Rect2(MARGIN,y,half,FOOTER),
 		"quit_running": Rect2(MARGIN*2.0+half,y,left-MARGIN*3.0-half,FOOTER),
 		"quit_initial": Rect2(MARGIN,y,left-MARGIN*2.0,FOOTER),
+		"action": Rect2(left+MARGIN,y,size.x-left-MARGIN*2.0,FOOTER),
 		"right": Rect2(left,0,size.x-left,size.y),
 		"row_height":row_h}
 
@@ -29,7 +29,9 @@ static func hit(size: Vector2, point:Vector2, running:bool) -> int:
 		if g.rows[i].has_point(point):
 			return i
 	if running and g.resume.has_point(point):
-		return -1
+		return -3
+	if g.action.has_point(point):
+		return -1 if running else -3
 	var quit_rect: Rect2 = g.quit_running if running else g.quit_initial
 	if quit_rect.has_point(point):
 		return -2

@@ -19,6 +19,7 @@ var braking := false
 var tipped := 0.0
 var righting := 0.0
 var airborne := 0.0
+var moisture := Callable()
 var landing := 0.0
 var last_velocity := Vector3.ZERO
 var last_position := Vector3.INF
@@ -102,7 +103,7 @@ func _physics_process(delta: float) -> void:
 	var space := get_world_3d().direct_space_state
 	var frame := global_transform
 	for wheel in wheels:
-		wheel.sense(space,query,frame,delta)
+		wheel.sense(space,query,frame,delta,moisture)
 	recover(delta)
 	if righting<=0:
 		roll(delta,frame)
@@ -192,11 +193,12 @@ func roll(delta: float, frame: Transform3D) -> void:
 		var share: float = (spec.engine.front_share if wheel.front else 1-spec.engine.front_share)*.5
 		var push := force*share
 		var bite: float = brake*b.force*.5*(b.bias if wheel.front else 1-b.bias)
-		var most: float = weight*spec.surfaces[wheel.surface].grip
+		var most: float = weight*wheel.adhesion()
 		# Keep the wheels turning under the foot brake and full throttle so they still steer.
-		if absf(speed)>1.5:
-			bite = minf(bite,most*b.anti_lock)
-		push = clampf(push,-most*1.12,most*1.12)
+		if weight>0:
+			if absf(speed)>1.5:
+				bite = minf(bite,most*b.anti_lock)
+			push = clampf(push,-most*1.12,most*1.12)
 		if hand and not wheel.front:
 			bite = b.hand
 			push = 0
@@ -214,7 +216,7 @@ func turn_wheels(delta: float, speed: float) -> void:
 	var s: Dictionary = spec.steering
 	var a: Dictionary = spec.axles
 	var base: float = a.front-a.rear
-	var grip_now: float = spec.surfaces[wheels[0].surface].grip
+	var grip_now: float = TruckWheel.axle_grip(wheels[0],wheels[1])
 	var most := minf(s.lock,atan(base*7.6*grip_now/maxf(speed*speed,.1))+.05)
 	if hand:
 		most = minf(s.lock,most+.16)
