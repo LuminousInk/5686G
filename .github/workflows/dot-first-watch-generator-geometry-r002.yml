@@ -1,0 +1,326 @@
+name: Exact b642 trapped generator Jolt geometry fixture
+on:
+  push:
+    branches: [dot/first-watch-generator-geometry-r002]
+    paths: ['.github/workflows/dot-first-watch-generator-geometry-r002.yml']
+permissions:
+  contents: read
+concurrency:
+  group: first-watch-generator-geometry-r002
+  cancel-in-progress: false
+jobs:
+  native-route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [generator-geometry]
+    env:
+      SOURCE_SHA: b642c7881f6353b0e6251410c3383211f368c227
+      SOURCE_TREE: 68403ad79d845393fd81f6712fec6bbbf6b93550
+      SOURCE_REF_NAME: dot/first-watch-final-source-integration-r001
+      BASE_SHA: 0b1113b319002d837ca6769593478ca6323a2fd0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b642c7881f6353b0e6251410c3383211f368c227
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact immutable candidate and current prerequisite source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test -z "$(git status --porcelain)"
+          # This isolated geometry diagnostic remains bound to the immutable
+          # checkout even if the integration ref advances with final reports.
+          digest="$(python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())')"
+          [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
+          test "$(git hash-object src/beta/start.gd)" = "df0f5ee7a98099bd61a4be72a8f12ae0eea782b4"
+          test "$(git hash-object src/beta/desk.gd)" = "f69f1fdd5eaa868c8be9ab62fc0db97a812bfa42"
+          test "$(git hash-object src/beta/check.gd)" = "14f75558035c585738020bdb306e742a3713092f"
+          test "$(git hash-object src/beta/class_picker.gd)" = "98ac13f25f505dfdc4c0d1a23cbb7efda3d2d640"
+          test "$(git hash-object src/beta/class_starter.gd)" = "8fd8935bba9c856464e8f7619211d63a20ab9b93"
+          test "$(git hash-object src/gameplay/player_input.gd)" = "47f39a900e99665e7a0f72d94529c2f0ef14268f"
+          test "$(git hash-object src/ui/shell.gd)" = "78334578c9d76e3413eebd052a23aa4d76b60912"
+          test "$(git hash-object src/gameplay/thumbs.gd)" = "2f8f107c12b16944f1062d6ceb3fb3e25cbea54a"
+          test "$(git hash-object src/gameplay/thumbs_portrait_layout.gd)" = "eec0f4ef268919b16da3f02797a3ea68a2becb3b"
+          test "$(git hash-object src/gameplay/front.gd)" = "5c47c2f041151e0248b1388dba6c6a5f362272e3"
+          test "$(git hash-object src/gameplay/field_pad.gd)" = "3f41e9067795d89946cb8cc36d60c2e1f88b04df"
+          test "$(git hash-object src/gameplay/pad_pages.gd)" = "fe91137806a37b4fc27a37062651a775f5e55060"
+          test "$(git hash-object src/gameplay/interact.gd)" = "cdb7e887d8785c019147cbfebdc0420d729c0203"
+          test "$(git hash-object src/gameplay/session.gd)" = "ded593734e0f20c2167b086bab8fcc1677c14831"
+          test "$(git hash-object src/gameplay/persistence.gd)" = "2882650f81f0075d0ff0468023c8cba93af4217e"
+          test "$(git hash-object src/gameplay/save_preflight.gd)" = "b8d05bb3f52efa609983e0cbdcc0a76b0dd0fcc5"
+          test "$(git hash-object src/core/save_manager.gd)" = "a0af9e58e5a58d1c072c8d35d759ca428b2ff58e"
+          test "$(git hash-object src/core/convoy_state.gd)" = "7374f6a0d22c32ec393a3366dea15480b3cdc8cd"
+          test "$(git hash-object src/core/camp_ledger.gd)" = "f5bfe51ecafada0236abeca2e3a8d7abe90b391d"
+          test "$(git hash-object src/core/inventory_state.gd)" = "653c7b8922bfc019151bc24a9ccdfdb9ae5bfeb9"
+          test "$(git hash-object src/story/director.gd)" = "623a713432e907a94bb2e281464976e17fbc21df"
+          test "$(git hash-object src/story/news.gd)" = "72e7de2b1d4e4ce5716e9ea45088e872c1e0d097"
+          test "$(git hash-object src/story/people.gd)" = "50fc2ee77d50289495ad8683089b810181bbcaa4"
+          test "$(git hash-object src/first_watch/play/startup.gd)" = "dfa296fa5484db9e4e73820d40085a45d5544e2d"
+          test "$(git hash-object src/first_watch/play/watch.gd)" = "3faa550d4a63463e9568a05dd36add3d85b4ae08"
+          test "$(git hash-object src/first_watch/play/controls.gd)" = "02d5a36d9f5b41369c070e36e9148452222b7b49"
+          test "$(git hash-object src/first_watch/play/opening.gd)" = "86c9156a7d953db29b8748f2bf23cb2bc4a6b0d3"
+          test "$(git hash-object src/first_watch/play/commission.gd)" = "27aef622b43aecae5a644b35bcb11e3e595efd86"
+          test "$(git hash-object src/first_watch/play/field.gd)" = "43e17c669c7912dbe18bf9de79db6970b1ff91ce"
+          test "$(git hash-object src/first_watch/play/footpath.gd)" = "53e76137ec025bb31fccb8952a670d2c6b7c59a3"
+          test "$(git hash-object src/story/story.gd)" = "d30a4ed334bf0ad06c2dcf3bd88b74e3b7aa8de3"
+          test "$(git hash-object src/first_watch/stage/camp.gd)" = "427245000515773059b47356f7ca62f71091ff12"
+          test "$(git hash-object src/first_watch/ui/creator.gd)" = "551ea1be18fc8bb76a153fb7759a04ef2ff27208"
+          test "$(git hash-object src/first_watch/ui/enrollment.gd)" = "77234ae973f4929a09f23ef1cb046a30bbb4e974"
+          test "$(git hash-object src/first_watch/ui/panel.gd)" = "22f2044973e076c08a311eaec1859243f92c67cf"
+          test "$(git hash-object src/first_watch/ui/title.gd)" = "1eebc6bf54c71cd7d3f58d46ca607e0beb5b8a48"
+          test "$(git hash-object src/first_watch/ui/subtitles.gd)" = "72a56e817b5456bd8d6a20716eee44052dbba8d8"
+          test "$(git hash-object src/first_watch/ui/logbook.gd)" = "0705ebd1205278eb7e99904c3e2b1a5a463dc20e"
+          test "$(git hash-object src/first_watch/ui/pause.gd)" = "d123f56eb368c71fa0a61662b31a6e67bbdfbdc8"
+          test "$(git hash-object content/story/first_watch.json)" = "428b422d831266ce7015b6de7891a6434e55bdb8"
+          test "$(git hash-object src/tests/campaign_opening.gd)" = "03000b970eb99740faa3faf344e34d49c242d09d"
+          test "$(git hash-object src/tests/class_source_only_witness.gd)" = "f5047738306ae7a446c8404136a86c4a12809f33"
+          test "$(git hash-object src/tests/convoy_rules.gd)" = "036cfc517e07e06b20f76b24a9a99fc36bd9dd7b"
+          test "$(git hash-object src/project.godot)" = "a16387c08f87dadecbae9bf018bccd5ad4e2e49a"
+          test "$(git hash-object src/main.tscn)" = "66093bf42050519c7eeda30ebfeb20f3c9af2a95"
+          test "$(git hash-object tools/evidence.py)" = "c81948706baedfe69be091e2aa85fa09506e3cd4"
+          test "$(git hash-object tools/schemas/save_state.v1.schema.json)" = "502e878a47d9ca5507d14b6aab8d8f396b51dd22"
+          test "$(git hash-object src/tests/run_all.gd)" = "341455ad9afb157e4ed92c56fa8b0840ebd49496"
+          test "$(git hash-object src/first_watch/ui/dispatch.gd)" = "875498f97e1243aa952c78251e608a45cad82e97"
+          test "$(git hash-object src/first_watch/ui/nameplate.gd)" = "f8b7195b862759e0b3b946630b0ba3db1004d2ec"
+          test "$(git hash-object src/first_watch/ui/options.gd)" = "2cafe426b8d25ad8d1fa0b5ba3620300b7fc34cf"
+          test "$(git hash-object src/gameplay/pad_screen.gd)" = "161c392a2bd24ca355e5e474b5d91371e64699da"
+          out="$RUNNER_TEMP/fw-evidence"
+          mkdir -p "$out"
+          git rev-parse HEAD HEAD^{tree} > "$out/source.txt"
+          printf '%s\n' "$digest" > "$out/render-input-sha.txt"
+          printf '%s\n' "$SOURCE_REF_NAME" "$BASE_SHA" > "$out/candidate-base.txt"
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Clean source import; never mount private raw archive
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/fw-evidence"
+          profile="$RUNNER_TEMP/fw-import-profile"
+          mkdir -p "$profile"/{home,data,config,cache}
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH QA_DISPLAY_READY LONESTAR_OWNER_STORY_START LONESTAR_FRONT LONESTAR_FIRST_WATCH
+          godot --version | tee "$out/godot-version.txt"
+          godot --headless --path src --import 2>&1 | tee "$out/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$out/import.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content assets tools
+      - name: Write exact bounded generator geometry observer
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/generator_geometry.gd" <<'OBSERVER'
+          extends SceneTree
+          # Narrow actual Roundhouse/Jolt geometry probe. Test fixture only: does not
+          # claim normal gameplay, quest completion, owner art, or a real user save.
+          const OPENING = preload("res://story/opening.gd")
+          const BOOK = preload("res://gameplay/build_book.gd")
+          const PRIOR_STAND := Vector3(7.292917,.001019,17.91129)
+          var passes := 0
+          
+          func _initialize()->void:
+           run.call_deferred()
+          
+          func check(ok:bool,label:String)->bool:
+           print("GENERATOR_GEOMETRY_", "PASS " if ok else "HOLD ",label)
+           if ok:passes+=1
+           return ok
+          
+          func report_hit(hit:Dictionary)->String:
+           var body=hit.get("collider")
+           if not is_instance_valid(body):return "none"
+           var piece:String=body.get_meta("piece","")
+           var layer:int=body.collision_layer if body is CollisionObject3D else -1
+           var at:Vector3=body.global_position if body is Node3D else Vector3.INF
+           return "%s piece=%s layer=%d body_at=%s hit_at=%s"%[str(body.name),piece,layer,str(at),str(hit.get("position"))]
+          
+          func probe(game,at:Vector3)->Array[Dictionary]:
+           var capsule:=CapsuleShape3D.new()
+           capsule.radius=game.player.capsule.radius+.015
+           capsule.height=game.player.capsule.height-.12
+           var q:=PhysicsShapeQueryParameters3D.new()
+           q.shape=capsule
+           q.collision_mask=game.player.collision_mask
+           q.exclude=[game.player.get_rid()]
+           var lift:Vector3=Vector3.UP*(float(game.player.collider.position.y)+.06)
+           q.transform=Transform3D(Basis.IDENTITY,at+lift)
+           return game.get_world_3d().direct_space_state.intersect_shape(q,16)
+          
+          func prospective_aim(center:Vector3)->Array[Vector3]:
+           return [center+Vector3.UP*.8,center+Vector3.UP*.56,center+Vector3.UP*.8288]
+          
+          func ring(game,center:Vector3,body:StaticBody3D)->Dictionary:
+           var origin:Vector3=game.player.global_position
+           var eye_offset:Vector3=game.player.camera.global_position-origin
+           var nav:RID=game.get_world_3d().navigation_map
+           var points:=prospective_aim(center)
+           var counts:Dictionary={"total":0,"nav_missing":0,"nav_error":0,"capsule_block":0,"ray_block":0,"good":0}
+           var first:Dictionary={}
+           for radius in [1.35,1.8,2.2,2.5]:
+            for i in 12:
+             counts.total+=1
+             var side:=Vector2.RIGHT.rotated(float(i)*PI/6.)
+             var stand:=Vector3(center.x+side.x*float(radius),origin.y,center.z+side.y*float(radius))
+             var path:PackedVector3Array=NavigationServer3D.map_get_path(nav,origin,stand,true,2)
+             if path.size()<2:
+              counts.nav_missing+=1
+              print("GENERATOR_RING_REJECT center=",center," stand=",stand," stage=nav_missing")
+              continue
+             var finish:Vector3=path[-1]
+             var err:=Vector2(finish.x-stand.x,finish.z-stand.z).length()
+             if err>.35:
+              counts.nav_error+=1
+              print("GENERATOR_RING_REJECT center=",center," stand=",stand," endpoint=",finish," error=",err," stage=nav_projection")
+              continue
+             var overlaps:=probe(game,finish)
+             if not overlaps.is_empty():
+              counts.capsule_block+=1
+              print("GENERATOR_RING_REJECT center=",center," stand=",finish," stage=capsule body=",report_hit(overlaps[0]))
+              continue
+             var eye:Vector3=finish+eye_offset
+             var visible:=false
+             var valid_point:=Vector3.INF
+             for at in points:
+              if eye.distance_to(at)>3.30:continue
+              var hit:Dictionary=game.ray(eye,at,[game.player.get_rid()])
+              print("GENERATOR_RING_RAY center=",center," stand=",finish," eye=",eye," target=",at," hit=",report_hit(hit))
+              # For a built fixture require the actual expected first body. For the
+              # prospective alternative, no body has been built: require clear ray to the
+              # complete interior point instead of pretending there is an interaction.
+              if (is_instance_valid(body) and hit.get("collider")==body) or (not is_instance_valid(body) and hit.is_empty()):
+               visible=true
+               valid_point=at
+               break
+             if not visible:
+              counts.ray_block+=1
+              continue
+             counts.good+=1
+             if first.is_empty():first={"stand":finish,"point":valid_point,"path_waypoints":path.size()}
+           print("GENERATOR_RING_COUNTS center=",center," counts=",JSON.stringify(counts)," first=",first)
+           return {"counts":counts,"first":first}
+          
+          func wait_navigation(game)->bool:
+           var nav:RID=game.get_world_3d().navigation_map
+           var origin:Vector3=game.player.global_position
+           var destination:=Vector3(.25,origin.y,14.5)
+           for frame in 200:
+            if nav.is_valid() and NavigationServer3D.map_get_iteration_id(nav)>0:
+             var route:PackedVector3Array=NavigationServer3D.map_get_path(nav,origin,destination,true,2)
+             if route.size()>=2 and Vector2(route[-1].x-destination.x,route[-1].z-destination.z).length()<1.2:
+              print("GENERATOR_NAV_READY frames=",frame," iteration=",NavigationServer3D.map_get_iteration_id(nav)," actual_route=",route.size()," end=",route[-1])
+              return true
+            await physics_frame
+            OS.delay_msec(10)
+           print("GENERATOR_NAV_HOLD actual layer2 central aisle not ready")
+           return false
+          
+          func run()->void:
+           print("GENERATOR_TEST_SCOPE fixture_only_no_gameplay_no_story_mutation")
+           print("GENERATOR_TEST_PHYSICS ",ProjectSettings.get_setting("physics/3d/physics_engine","unknown"))
+           if change_scene_to_file("res://main.tscn")!=OK:quit(2);return
+           await scene_changed
+           var roundhouse=current_scene
+           var game=roundhouse.get_node("Game")
+           # This tiny diagnostic uses the actual prior observed stand. It is not normal
+           # player travel and it does not create a checkpoint or claim gameplay.
+           paused=false
+           game.player.global_position=PRIOR_STAND
+           for i in 12:await physics_frame
+           var actual:Vector3=game.player.global_position
+           var eye:Vector3=game.player.camera.global_position
+           if not check(Vector2(actual.x-PRIOR_STAND.x,actual.z-PRIOR_STAND.z).length()<.05,"actual fixture stands at prior measured location"):quit(2);return
+           var services:StaticBody3D=roundhouse.get_node("Services")
+           var shell:CollisionShape3D=services.get_node("Collider")
+           if not check(shell.shape is ConcavePolygonShape3D and (services.collision_layer & 1)!=0,"actual retained Services static concave collision"):quit(2);return
+           var stacks:Array=game.cover_stacks
+           if not check(stacks.any(func(row):return absf(float(row[0])-8.2)<.001 and absf(float(row[1])-20.)<.001 and not bool(row[2]) and int(row[3])==2 and str(row[4])=="Oxide"),"actual authored right-side two-container row"):quit(2);return
+           var bad:=BOOK.tidy(Vector3(OPENING.POWER_SPOTS[0][0],0,OPENING.POWER_SPOTS[0][1]))
+           var site:String=game.yard.site("generator",bad,true,0.)
+           print("GENERATOR_SITE_EXISTING center=",bad," site=",site)
+           if not check(site.is_empty(),"existing construction validation accepts actual trapped fixture slot"):quit(2);return
+           game.yard.construct("generator",bad,int(game.yard.specs.generator.max_hp),0.)
+           for i in 4:await physics_frame
+           var body:StaticBody3D=game.yard.placed[bad]
+           if not check(body.get_meta("piece")=="generator" and body.global_position.is_equal_approx(bad),"actual fixture generated exact original body"):quit(2);return
+           var hit_services:=0
+           for at in prospective_aim(bad):
+            var hit:Dictionary=game.ray(eye,at,[game.player.get_rid()])
+            print("GENERATOR_PRIOR_STAND_RAY actual_eye=",eye," aim=",at," hit=",report_hit(hit)," actual_expected_body=",body.name)
+            if hit.get("collider")==services:hit_services+=1
+           if not check(hit_services==3,"all three original aim points blocked by actual Services collision from prior stand"):quit(2);return
+           if not check(await wait_navigation(game),"actual layer2 central aisle navigation ready before ring diagnostics"):quit(2);return
+           var blocked:=ring(game,bad,body)
+           if not check(int(blocked.counts.good)==0,"all live ring candidates lack capsule/nav/ray route to trapped fixture"):quit(2);return
+           var alternative:Dictionary={}
+           for i in range(1,OPENING.POWER_SPOTS.size()):
+            var row:Array=OPENING.POWER_SPOTS[i]
+            var center:=BOOK.tidy(Vector3(row[0],0,row[1]))
+            var fault:String=game.yard.site("generator",center,true,0.)
+            print("GENERATOR_AUTHORED_ALTERNATIVE index=",i," center=",center," site=",fault)
+            if not fault.is_empty():continue
+            var candidate:=ring(game,center,null)
+            if int(candidate.counts.good)>0 and alternative.is_empty():
+             alternative={"index":i,"center":center,"stand":candidate.first.stand,"point":candidate.first.point}
+           if not check(not alternative.is_empty(),"one existing authored alternative has real feasible standing envelope and clear prospective ray"):quit(2);return
+           print("GENERATOR_SELECTED_ALTERNATIVE ",alternative)
+           # No second fixture is built. The selected alternative remains prospective
+           # until actual normal campaign interaction verification after the source fix.
+           print("GENERATOR_GEOMETRY_SUMMARY ",passes,"/0 actual_scene_fixture_only_no_story")
+           quit(0)
+          OBSERVER
+          echo '5d0d73c6ef641a3c9c716376e5ba4efafab6a91a98728fcd851cf5307edede5b  '"$RUNNER_TEMP/generator_geometry.gd" | sha256sum -c -
+          sha256sum "$RUNNER_TEMP/generator_geometry.gd" | tee "$RUNNER_TEMP/fw-evidence/observer.sha256"
+      - name: Actual bounded authored generator Jolt geometry fixture
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/fw-evidence"
+          profile="$RUNNER_TEMP/fw-generator-geometry-profile"
+          test ! -e "$profile"
+          mkdir -p "$profile"/{home,data,config,cache}
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH LONESTAR_OWNER_STORY_START LONESTAR_FIRST_WATCH LONESTAR_FRONT QA_DISPLAY_READY GH_TOKEN
+          set +e
+          timeout --kill-after=10s 240s bash -c '
+            set +e
+            godot --headless --fixed-fps 60 --path src --script "$RUNNER_TEMP/generator_geometry.gd"
+            status=$?
+            echo "ACTUAL_GODOT_EXIT=$status"
+            exit "$status"
+          ' 2>&1 | tee "$out/generator-geometry.log"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          echo "ACTUAL_WRAPPER_EXIT=${statuses[0]} ACTUAL_LOG_EXIT=${statuses[1]}" | tee -a "$out/generator-geometry.log"
+          test "${statuses[0]}" = 0 && test "${statuses[1]}" = 0
+          grep -qx 'ACTUAL_GODOT_EXIT=0' "$out/generator-geometry.log"
+          grep -Eqx 'GENERATOR_GEOMETRY_SUMMARY [0-9]+/0 actual_scene_fixture_only_no_story' "$out/generator-geometry.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|GENERATOR_GEOMETRY_HOLD' "$out/generator-geometry.log"; then exit 1; fi
+      - name: Recheck exact immutable diagnostic source after actual test
+        if: always()
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git diff HEAD --exit-code -- src content assets tools
+          test "$(python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())')" = "$(cat "$RUNNER_TEMP/fw-evidence/render-input-sha.txt")"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: B642-Actual-Generator-Geometry-R002-Evidence
+          path: ${{ runner.temp }}/fw-evidence
+          if-no-files-found: error
+          retention-days: 7
