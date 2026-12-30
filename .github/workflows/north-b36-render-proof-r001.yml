@@ -1,0 +1,185 @@
+name: Exact reviewed source Forward+ evidence
+on:
+  push:
+    branches: [review/north-b36-render-proof-r001]
+    paths: [.github/workflows/north-b36-render-proof-r001.yml]
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 210
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      FINAL_SOURCE: b36a2c3035e9f5d17a789cf878ecc9ff431258e2
+      FINAL_TREE: bc138fb5f2a5cbc1696a3da482adca1e232ba08c
+      QA_TIMEOUT: 2400s
+      LP_NUM_THREADS: '4'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b36a2c3035e9f5d17a789cf878ecc9ff431258e2
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Confirm immutable public source and pinned historical baseline
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$FINAL_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(git rev-parse HEAD:tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test ! -e tools/capture_teardown.gd
+          if ! git cat-file -e 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{commit}; then
+            git fetch --no-tags --depth=1 origin 78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          fi
+          test "$(git rev-parse 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{tree})" = 2c19d1d01327ae1c38f602318e203b4c07284b0a
+          git diff HEAD --exit-code -- src content tools assets
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/current-evidence"
+          printf '%s\n' "$FINAL_SOURCE" "$FINAL_TREE" > "$RUNNER_TEMP/current-evidence/source.txt"
+          git status --short
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing Python dependencies
+        run: python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+      - name: Install software Vulkan
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+          dpkg-query -W xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core > "$RUNNER_TEMP/current-evidence/renderer-packages.txt"
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version > current-evidence/godot-version.txt
+      - name: Native import once
+        id: source_import
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/current-evidence/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/current-evidence/import.log"; then exit 1; fi
+      - name: Real Phase 3 captures and unchanged HUD/budget verifier
+        id: phase3
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          export QA_DIR="$RUNNER_TEMP/current-evidence/phase3"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR WORLD_VIEW ISOLATE_VIEWS QA_DISPLAY_READY
+          SKIP_WORLD_CAPTURE=1 bash tools/render_qa.sh 2>&1 | tee "$RUNNER_TEMP/current-evidence/phase3.log"
+          cp "$QA_DIR/budget_report.json" artifacts/phase3_budget.json
+          cp "$QA_DIR/budget_report.json" "$RUNNER_TEMP/current-evidence/phase3_budget.json"
+          (cd "$RUNNER_TEMP/current-evidence"; sha256sum phase3_budget.json > phase3_report.sha256)
+      - name: Capture exact eighteen original independent world views with genuine exits
+        id: world
+        if: ${{ !cancelled() && steps.source_import.outcome == 'success' }}
+        timeout-minutes: 100
+        run: |
+          set -euo pipefail
+          export QA_DIR="$RUNNER_TEMP/current-evidence/world"
+          mkdir -p "$QA_DIR"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR QA_DISPLAY_READY
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          test -f "${icds[0]}"
+          export VK_DRIVER_FILES="${icds[0]}"
+          views=(highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket poseidon paluxy relief boxcar_gate capitol mission stockyards walk entry chapel)
+          failed=0
+          for view in "${views[@]}"; do
+            export WORLD_VIEW="$view"
+            log="$RUNNER_TEMP/current-evidence/world-$view.log"
+            set +e
+            timeout --kill-after=15s 300s xvfb-run -a bash -c '
+              godot --fixed-fps 30 --path src --resolution 1280x720 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- world
+              status=$?
+              echo "ACTUAL_GODOT_EXIT=$status"
+              exit "$status"
+            ' 2>&1 | tee "$log"
+            statuses=("${PIPESTATUS[@]}")
+            status=${statuses[0]}
+            log_status=${statuses[1]}
+            set -e
+            echo "ACTUAL_WRAPPER_EXIT=$status" | tee -a "$log"
+            bad=0
+            test "$status" = 0 || bad=1
+            test "$log_status" = 0 || bad=1
+            grep -Fxq 'ACTUAL_GODOT_EXIT=0' "$log" || bad=1
+            grep -Fxq 'ACTUAL_WRAPPER_EXIT=0' "$log" || bad=1
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then bad=1; fi
+            grep -qi llvmpipe "$log" || bad=1
+            grep -Fq "$view.png mean=" "$log" || bad=1
+            test -s "$QA_DIR/$view.png" || bad=1
+            test -s "$QA_DIR/$view.json" || bad=1
+            if (( bad != 0 )); then
+              echo "ACTUAL_VIEW_HOLD $view wrapper=$status log=$log_status" | tee -a "$RUNNER_TEMP/current-evidence/world-status.log"
+              failed=1
+            else
+              echo "ACTUAL_VIEW_PASS $view" | tee -a "$RUNNER_TEMP/current-evidence/world-status.log"
+            fi
+          done
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          git diff HEAD --exit-code -- src content tools assets
+          test "$failed" = 0
+          python tools/world_budget.py "$QA_DIR"
+          cp "$QA_DIR/world_budget.json" artifacts/world_budget.json
+          cp "$QA_DIR/world_budget.json" "$RUNNER_TEMP/current-evidence/world_budget.json"
+          (cd "$RUNNER_TEMP/current-evidence"; sha256sum world_budget.json > world_report.sha256)
+      - name: Bind both independent current reports to the immutable source
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib,json,os,sys
+          from pathlib import Path
+          sys.path.insert(0,"tools")
+          import evidence
+          root=Path(os.environ["RUNNER_TEMP"])/"current-evidence"
+          phase=json.loads((root/"phase3_budget.json").read_bytes())
+          world=json.loads((root/"world_budget.json").read_bytes())
+          assert phase["render_inputs_sha256"]==world["render_inputs_sha256"]==evidence.inputs()
+          assert phase["png_sha256"]==evidence.pngs(root/"phase3")
+          assert world["png_sha256"]==evidence.pngs(root/"world")
+          assert len(phase["png_sha256"])==13
+          assert len(world["frames"])==len(world["png_sha256"])==18
+          assert phase["pass"] and world["passed"]
+          print("ACTUAL_SAME_SOURCE_REPORTS_PASS",evidence.inputs(),phase["observed_or_upper_bound"],world["peak"])
+          PY
+          (cd "$RUNNER_TEMP/current-evidence"; sha256sum phase3_budget.json world_budget.json > reports.sha256)
+      - name: Original full verification on freshly generated exact current reports
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR WORLD_VIEW
+          bash tools/verify.sh 2>&1 | tee "$RUNNER_TEMP/current-evidence/verify.log"
+          git diff HEAD --exit-code -- src content tools assets
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: exact-source-current-render-evidence
+          path: ${{ runner.temp }}/current-evidence/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: failure() || cancelled()
+        with:
+          name: exact-source-render-HOLD-diagnostics
+          path: |
+            ${{ runner.temp }}/current-evidence/*.log
+            ${{ runner.temp }}/current-evidence/*.txt
+            ${{ runner.temp }}/current-evidence/phase3_budget.json
+            ${{ runner.temp }}/current-evidence/world_budget.json
+            ${{ runner.temp }}/current-evidence/*.sha256
+            ${{ runner.temp }}/current-evidence/phase3/**/*.png
+            ${{ runner.temp }}/current-evidence/phase3/**/*.json
+            ${{ runner.temp }}/current-evidence/world/**/*.png
+            ${{ runner.temp }}/current-evidence/world/**/*.json
+          if-no-files-found: warn
+          retention-days: 7
