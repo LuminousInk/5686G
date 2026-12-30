@@ -1,0 +1,38 @@
+name: Exact combined integration input digest preflight
+on:
+  push:
+    branches: [dot/first-watch-captions-save-scout-input-preflight-r001]
+    paths: ['.github/workflows/dot-first-watch-captions-save-scout-input-preflight-r001.yml']
+permissions:
+  contents: read
+jobs:
+  digest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2ff101b6e14d92e4e226a84a34340740529826a5
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify immutable source and measure actual renderer input
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "2ff101b6e14d92e4e226a84a34340740529826a5"
+          test "$(git rev-parse HEAD^{tree})" = "5b924873af2ad9ed2a985bc548e483a5f4eb4d7f"
+          test -z "$(git status --porcelain)"
+          test "$(git hash-object src/world/corridor_streamer.gd)" = "000b4c1a250d8e0a4544a4787877dc78337dc4bf"
+          test "$(git hash-object src/world/south/antone/v2/review_gate.gd)" = "101613c2eed3b3808b74c41c8da831e83820f76c"
+          test "$(git hash-object src/world/private_comanche_scout.gd)" = "2e2266695ddcdd2bee26129a0d61c7ceac80f918"
+          test "$(git hash-object src/world/private_comanche_scout.gd.uid)" = "de431d710d201acb6ec2d8f543e52eb7e81ee344"
+          test "$(git hash-object src/first_watch/actors/actor.gd)" = "9647e3cde3c4973814a23b4fe0a55e8a7ab48542"
+          test "$(git hash-object src/first_watch/audio/voice.gd)" = "69b190b67813bee4cb9bf33db093e30b3f9c2ed3"
+          test "$(git hash-object src/first_watch/play/startup.gd)" = "af318510a4caa17dcf8358533aa87cd772d6b12d"
+          test "$(git hash-object tools/evidence.py)" = "c81948706baedfe69be091e2aa85fa09506e3cd4"
+          digest="$(PYTHONDONTWRITEBYTECODE=1 python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())')"
+          [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
+          test -z "$(git status --porcelain)"
+          test "$(git rev-parse HEAD)" = "2ff101b6e14d92e4e226a84a34340740529826a5"
+          test "$(git rev-parse HEAD^{tree})" = "5b924873af2ad9ed2a985bc548e483a5f4eb4d7f"
+          echo "ACTUAL_EXACT_SOURCE_INPUT_SHA256=$digest"
+          echo "ACTUAL_DIGEST_PREFLIGHT_EXIT=0"
