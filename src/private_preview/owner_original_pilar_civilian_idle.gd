@@ -111,7 +111,8 @@ static func add_original_lower_rest(a:Animation,ap:AnimationPlayer,sk:Skeleton3D
  a.position_track_insert_key(t,0.,p);a.position_track_insert_key(t,a.length,p)
 
 static func mount(model:Node3D,path:String)->void:
- if not enabled() or path!="res://archive/people/reyes.glb" or not SOURCE.has(path):return
+ var selected: bool = (path=="res://archive/people/reyes.glb" and enabled()) or (path=="res://archive/people/vance.glb" and ProjectSettings.get_setting("application/config/owner_private_original_legacy_vance",false)==true)
+ if not selected or not SOURCE.has(path):return
  var row:Dictionary=SOURCE[path]
  if FileAccess.file_exists(path):
   if FileAccess.get_sha256(path)!=row.sha:return
