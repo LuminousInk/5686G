@@ -1,0 +1,297 @@
+name: Exact owner70 current source four-shard aggregate
+on:
+  push:
+    branches: [review/lone-star-owner70-aggregate-20261230]
+    paths: [.github/workflows/review-lone-star-owner70-aggregate.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  aggregate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      FINAL_SOURCE: 9dea4dbd42bd4758828468ab87e9276751ff08ea
+      FINAL_TREE: 652e9834ef64a510c70e5fccc9e050315dce440c
+      FINAL_INPUT_SHA: c22e484270ccd4b29d492b29d1935ed16bdbfa2320640f647ee352f490aac7d6
+      QA_TIMEOUT: 2400s
+      LP_NUM_THREADS: '4'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9dea4dbd42bd4758828468ab87e9276751ff08ea
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Confirm immutable public source and pinned historical baseline
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$FINAL_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(git rev-parse HEAD:tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test ! -e tools/capture_teardown.gd
+          if ! git cat-file -e 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{commit}; then
+            git fetch --no-tags --depth=1 origin 78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          fi
+          test "$(git rev-parse 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{tree})" = 2c19d1d01327ae1c38f602318e203b4c07284b0a
+          test "$(git rev-parse HEAD:tools/check_hud.py)" = 4934656fde254e7f745f2b385866c5ae12437acf
+          test ! -e tools/yard_current_reference.json
+          python - <<'PY'
+          import subprocess
+          pins={"src/core/save_manager.gd":"4edf0380423ef2655596d0549b328fa984634e50","src/gameplay/defense.gd":"8b12f46f8f1c73eabeb1e76e75a1f461c3a0749a","src/gameplay/field_pad.gd":"19accc81066645cfc7e0f60012d6045d2f2ab132","src/gameplay/front.gd":"85884fa937c4d694bb77b220440532aa56143a72","src/gameplay/gun_shelf.gd":"0ed09216da08a54307168929480292c7e52399a9","src/gameplay/pad_pages.gd":"194a4bf9c41b6bbe5b27bb881ca753c646ce4aa2","src/gameplay/player_input.gd":"d739f739a0c8b7d3c7daaa0cfc4295843cbe01ff","src/gameplay/plot_rows.gd":"3adf4b117bd8386330e378ad361deb33761a3a63","src/gameplay/plot_wall.gd":"66c744ef2ab924bf3232dbc01fece251b3911dcd","src/gameplay/thumbs.gd":"ec6dede587c4ef833f4486c5361beb98c95ed263","src/gameplay/yard_set.gd":"ceb5a4198b04b7a94febdbab0ec3b520d2db843a","src/private_preview/authentic_baked_containers.gd":"370a62aba624679633396559b84857c8037f6e6f","src/private_preview/authentic_container_visual.gd":"55ef19950545e331c827d30c05115ad01d3a022a","src/private_preview/stock_original_native_pins.gd":"bfd395b9588385e182fbb2fbb78dec3009476026","src/rendering/hybrid.gd":"8ebd44a90b968d6139598fa83f0e7d2a83a87b19","src/rendering/shaders/roundhouse_hybrid_gi.gdshader":"26f4595280f2f8464201c6c29d5278edd48ba1b3","src/runtime_loader.gd":"637723bea9dab4fce63aed28fe62c771c878ab02","src/story/director.gd":"fe421219fdb334446e3d677b0e8388c0ed888581","src/world/corridor_streamer.gd":"d688264e7d02a70cb7ca643948f63f75a365bcd9","src/world/relief.gd":"616a1e0407e241221e57da5c20b5641683655a98","src/world/south/antone/dispatch.gd":"a685bd4a20bf65e83cc2e054ff98e359aa1f3e2b","src/world/south/antone/dispatch.gd.uid":"401c3105788ca205b366e9dcade49a2dee6bed33","src/world/south/antone/generation_gate.gd":"d8944c9f0398503f532e1dfa5d98363fbe385fe8","src/world/south/antone/generation_gate.gd.uid":"0c7222a3ad01efb22bf9c25081c62e77d4ecd6c9","tools/schemas/save_state.v1.schema.json":"d9ef3fa8495d5fb07f563195f84715ce675a21a4"}
+          for path,expected in pins.items():
+              assert subprocess.check_output(["git","rev-parse","HEAD:"+path],text=True).strip()==expected,path
+          assert subprocess.check_output(["git","rev-parse","HEAD:src/actors/moves/tyrant.gd"],text=True).strip()=="0fe64d7ef9a48c1a6edface5bde52985e76ed0cb"
+          assert subprocess.check_output(["git","rev-parse","HEAD:src/tests/ai_checks.gd"],text=True).strip()=="0ef78ab69a6bf3eedc0e0f492fd140e3b96b25c2"
+          for path,expected in {"artifacts/phase3_budget.json":"911aee1f20454757d0474dc83b1d8e94dec6138b","content/buildings/crews.json":"7a7153aa5e8f7e7fa9be3adb24a849d94ffdb179","content/buildings/plots.json":"94f8d499ae3feace8d30696b26a1feae3f539e8a","docs/BUILDING_CATALOGUE.md":"0803639600fb052ad5ca10c00b5564dfb372c7f2","src/gameplay/buildings/build_site.gd":"2ee2504e621bc9740c782f9707afe95fadc8ab0a","src/gameplay/buildings/corner_shops.gd":"a82e34b3b0806ab6c38d20552e83e2a420002df1","src/gameplay/buildings/corner_shops.gd.uid":"e27f71a869aa2b7da4a5cc25469e89b9c0003ab6","src/gameplay/buildings/halls_grace.gd":"3a4e49e931e70cf4d5ad1b19b21ccdda6d37faec","src/gameplay/buildings/halls_grace.gd.uid":"0948d9928d796655bc429d7e362894a9533bd883","src/gameplay/buildings/halls_iron.gd":"eea9c23e61efe48492542ebd5aa54c54840b052b","src/gameplay/buildings/halls_iron.gd.uid":"a167be6103b84111a4a970ac812a36b8b2f897ff","src/gameplay/buildings/halls_law.gd":"867d8804d533b200b11127180b413a1cbe3b3934","src/gameplay/buildings/halls_law.gd.uid":"cd32c1136a070bfa97afff603dde9ed42f20ce81","src/tests/plot_checks.gd":"b6130960d9917530c9519e1c444cc546f59f7c36","tools/asset-pipeline/plot_catalogue.py":"79a132e01959fff101501b203f9f77d1d836c2dc","tools/schemas/content/buildings/crews.json":"550e669c1f0f451858243b64b4ee06cc0e423dfc"}.items():
+              assert subprocess.check_output(["git","rev-parse","HEAD:"+path],text=True).strip()==expected,path
+          print("EXACT_APPROVED_25_OWNER_BASE_PLUS_PRESERVED_69_70_SOURCE_TEST_PINS_PASS")
+          PY
+          git diff HEAD --exit-code -- src content tools assets
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/current-evidence"
+          printf '%s\n' "$FINAL_SOURCE" "$FINAL_TREE" > "$RUNNER_TEMP/current-evidence/source.txt"
+          git status --short
+          test "$(git rev-parse HEAD:tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())' > "$RUNNER_TEMP/current-evidence/render-inputs.txt"
+          test "$(cat "$RUNNER_TEMP/current-evidence/render-inputs.txt")" = "$FINAL_INPUT_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing Python dependencies
+        run: python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+      - name: Authenticate and assemble exact fresh four-shard artifacts without rendering
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/current-evidence"
+          fetch() {
+            curl --fail --silent --show-error --location --proto '=https' \
+              --header "Authorization: Bearer $GH_TOKEN" \
+              --header "Accept: application/vnd.github+json" \
+              --header "X-GitHub-Api-Version: 2022-11-28" \
+              --output "$out/$2.zip" \
+              "https://api.github.com/repos/LuminousInk/5686G/actions/artifacts/$1/zip"
+          }
+          for endpoint in "runs/52709340249" "runs/52709340249/jobs" "runs/52709340249/artifacts"; do
+            stem="${endpoint##*/}"
+            curl --fail --silent --show-error --location --proto '=https' \
+              --header "Authorization: Bearer $GH_TOKEN" \
+              --header "Accept: application/vnd.github+json" \
+              --header "X-GitHub-Api-Version: 2022-11-28" \
+              --output "$out/official-$stem.json" \
+              "https://api.github.com/repos/LuminousInk/5686G/actions/$endpoint"
+          done
+          for endpoint in "runs/52710753003" "runs/52710753003/jobs" "runs/52710753003/artifacts"; do
+            stem="${endpoint##*/}"
+            curl --fail --silent --show-error --location --proto '=https' \
+              --header "Authorization: Bearer $GH_TOKEN" \
+              --header "Accept: application/vnd.github+json" \
+              --header "X-GitHub-Api-Version: 2022-11-28" \
+              --output "$out/walk-official-$stem.json" \
+              "https://api.github.com/repos/LuminousInk/5686G/actions/$endpoint"
+          done
+          fetch 18223577935 phase_native
+          fetch 18223153860 world_a
+          fetch 18223966558 world_b
+          fetch 18224077070 special
+          fetch 18224148017 recovery
+          python - <<'PY'
+          import hashlib,json,os,re,zipfile
+          from pathlib import Path
+          from collections import Counter
+          import sys
+          sys.path.insert(0,"tools")
+          import evidence
+          root=Path(os.environ["RUNNER_TEMP"])/"current-evidence"
+          source=os.environ["FINAL_SOURCE"];tree=os.environ["FINAL_TREE"];digest=os.environ["FINAL_INPUT_SHA"]
+          expected={"phase_native":("d3baa5acae11da10d2cefec778a4b4c47aee1bba52e5c7000a809a9fd41adb29",17902656,18223577935),"world_a":("35abefba00ce1ff931de2a82a6d30dca66baad682eff631e1bd762e8e878fc69",9356885,18223153860),"world_b":("7817bed941eaeeb22efbc4feefec6c2ea615e678b7c6fef325eb004088075616",8484700,18223966558),"special":("8125b24afc1bca3f2dcef997eb49d076536b40fc7edeed80adba93e9d683f115",3955099,18224077070),"recovery":("da9e2e6b19fb14dd75d11a660535327935b5f3ee3cfbe863e58f8bba8b5ca41c",1376360,18224148017)}
+          run=json.loads((root/"official-52709340249.json").read_bytes())
+          assert run["id"]==52709340249 and run["head_sha"]=="75339e8d3a5ae527313fafc42a926a7fb95f812c" and run["status"]=="completed" and run["conclusion"]=="failure"
+          jobs=json.loads((root/"official-jobs.json").read_bytes())["jobs"]
+          exact_jobs={"phase_native":163127427206,"world_a":163127427231,"world_b":163127426754,"special":163127427193}
+          assert len(jobs)==4 and all(j["run_id"]==52709340249 and j["id"]==exact_jobs[j["name"]] and j["status"]=="completed" and j["conclusion"]==("failure" if j["name"]=="special" else "success") for j in jobs)
+          remote_arts={a["name"]:a for a in json.loads((root/"official-artifacts.json").read_bytes())["artifacts"]}
+          assert set(remote_arts)=={"owner70-exact-"+k.replace("_","-") for k in expected if k!="recovery"}
+          for label,(h,size,aid) in expected.items():
+              if label=="recovery":continue
+              a=remote_arts["owner70-exact-"+label.replace("_","-")]
+              assert a["id"]==aid and a["size_in_bytes"]==size and a["digest"]=="sha256:"+h and not a["expired"]
+          recover_run=json.loads((root/"walk-official-52710753003.json").read_bytes())
+          assert recover_run["id"]==52710753003 and recover_run["head_sha"]=="fb2b8c90f3de4cd926d39d36fb8f4cb85cf3e849" and recover_run["status"]=="completed" and recover_run["conclusion"]=="success"
+          recover_jobs=json.loads((root/"walk-official-jobs.json").read_bytes())["jobs"]
+          assert len(recover_jobs)==1 and recover_jobs[0]["run_id"]==52710753003 and recover_jobs[0]["id"]==163132098467 and recover_jobs[0]["name"]=="walk" and recover_jobs[0]["conclusion"]=="success"
+          recover_arts=json.loads((root/"walk-official-artifacts.json").read_bytes())["artifacts"]
+          assert len(recover_arts)==1
+          a=recover_arts[0];h,size,aid=expected["recovery"]
+          assert a["name"]=="exact-owner70-Walk-native-postquit-debugger-diagnostic" and a["id"]==aid and a["size_in_bytes"]==size and a["digest"]=="sha256:"+h and not a["expired"]
+          groups={"world_a":"highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket".split(),"world_b":"poseidon paluxy relief boxcar_gate capitol stockyards entry".split(),"special":"mission chapel".split(),"recovery":["walk"]}
+          assert len(set(sum(groups.values(),[])))==18 and sum(len(v) for v in groups.values())==18
+          def sha(b): return hashlib.sha256(b).hexdigest()
+          zs={}
+          for label,(h,size,aid) in expected.items():
+              f=root/(label+".zip")
+              assert f.stat().st_size==size and sha(f.read_bytes())==h,label
+              z=zipfile.ZipFile(f)
+              assert z.testzip() is None and len(z.namelist())==len(set(z.namelist())),label
+              assert z.read("source.txt").decode().splitlines()==[source,tree],label
+              assert z.read("render-inputs.txt").decode().strip()==digest,label
+              zs[label]=z
+          phase=zs["phase_native"]
+          for label,z in zs.items():
+              assert z.read("godot-version.txt")==phase.read("godot-version.txt"),label
+              assert z.read("renderer-packages.txt")==phase.read("renderer-packages.txt"),label
+          assert evidence.inputs()==digest
+          bad=re.compile(r"SCRIPT ERROR|ERROR:|Parse Error:")
+          phase_bytes=phase.read("phase3_budget.json")
+          report=json.loads(phase_bytes)
+          assert phase_bytes==phase.read("phase3/budget_report.json") and report["pass"] and report["render_inputs_sha256"]==digest
+          assert len(report["png_sha256"])==13
+          assert sha(phase_bytes)+"  phase3_budget.json" in phase.read("phase3_report.sha256").decode().splitlines()
+          assert all(sha(phase.read("phase3/"+n))==h for n,h in report["png_sha256"].items())
+          log=phase.read("verify.log").decode()
+          assert re.search(r"^RESULT passed=[1-9][0-9]* failed=0$",log,re.M)
+          assert "PASS strict RPG data and references + save" in log and "SCARLET_STREAMED_DIALOGUE_PASS" in log
+          assert re.search(r"^CLASS_PICKER_SUMMARY [1-9][0-9]*/0$",log,re.M)
+          assert "ACTUAL_9DEA_FULL_VERIFY_SH_NATIVE_EXIT=0" in log.splitlines() and not bad.search(log)
+          for n in ("phase3_budget.json","phase3_report.sha256","phase3.log","verify.log","godot-version.txt","renderer-packages.txt"):
+              (root/n).write_bytes(phase.read(n))
+          (root/"phase3").mkdir()
+          for n in phase.namelist():
+              if n.startswith("phase3/") and not n.endswith("/"):
+                  assert len(Path(n).parts)==2 and ".." not in Path(n).parts
+                  (root/n).write_bytes(phase.read(n))
+          assert evidence.pngs(root/"phase3")==report["png_sha256"]
+          Path("artifacts/phase3_budget.json").write_bytes(phase_bytes)
+          (root/"world").mkdir()
+          all_status=[]; hashes={}
+          for label,names in groups.items():
+              z=zs[label]; status=z.read("world-status.log").decode().splitlines()
+              if label=="special":
+                  assert sorted(status)==sorted(["ACTUAL_VIEW_PASS mission","ACTUAL_VIEW_PASS chapel","ACTUAL_VIEW_HOLD walk wrapper=124 log=0"])
+                  old_walk=z.read("world-walk.log").decode()
+                  assert "CAPTURE_EVIDENCE_COMMITTED walk" in old_walk.splitlines() and "ACTUAL_WRAPPER_EXIT=124" in old_walk.splitlines() and "QA_NATIVE_EXIT status=0" not in old_walk.splitlines()
+                  (root/"prior-world-walk.log").write_bytes(z.read("world-walk.log"))
+                  (root/"prior-world-status.log").write_bytes(z.read("world-status.log"))
+                  status=["ACTUAL_VIEW_PASS "+v for v in names]
+              elif label=="recovery":
+                  assert status==["ACTUAL_DIAGNOSTIC_EXIT_ZERO walk"]
+                  clean=z.read("world-walk.log").decode()
+                  assert "POST_QUIT_GDB_ATTACH_BEGIN" not in clean and "QA_NATIVE_STILL_ALIVE_AFTER_CAPTURE" not in clean
+                  assert "world-walk-gdb.log" not in z.namelist() and "world-walk-threads.log" not in z.namelist()
+                  assert "QA_NATIVE_EXIT status=0" in clean.splitlines() and "ACTUAL_WRAPPER_EXIT=0" in clean.splitlines()
+                  status=["ACTUAL_VIEW_PASS walk"]
+              else:
+                  assert sorted(status)==sorted("ACTUAL_VIEW_PASS "+v for v in names),label
+              all_status.extend(status)
+              expected_names=set(names)|({"walk"} if label=="special" else set())
+              assert {Path(n).stem for n in z.namelist() if n.startswith("world/") and n.endswith(".png")}==expected_names,label
+              assert {Path(n).stem for n in z.namelist() if n.startswith("world/") and n.endswith(".json")}==expected_names,label
+              for v in names:
+                  for n in (f"world/{v}.png",f"world/{v}.json",f"world-{v}.log"):
+                      assert not (root/n).exists()
+                      b=z.read(n);(root/n).write_bytes(b);hashes[n]=sha(b)
+          assert len(set(all_status))==18
+          (root/"world-status.log").write_text("\n".join(all_status)+"\n")
+          provenance={"source":source,"tree":tree,"render_inputs_sha256":digest,"fresh_artifacts":{k:{"id":v[2],"sha256":v[0],"bytes":v[1]} for k,v in expected.items()},"disjoint_views":groups,"raw_world_file_sha256":hashes,"phase3_report_sha256":sha(phase_bytes),"previous_distinct_source_holds":[52702308391,52706677637],"original_current_special_walk_postquit_wrapper124_preserved":True,"fresh_current_walk_true_zero_no_debugger":True,"original_current_run":52709340249,"current_walk_recovery_run":52710753003}
+          (root/"evidence-provenance.json").write_text(json.dumps(provenance,indent=2)+"\n")
+          print("AUTHENTIC_9DEA_FOUR_SHARD_SOURCE_PINS_AND_RAW_EVIDENCE_PASS",digest)
+          PY
+      - name: Validate all actual source images and generate original world report
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/current-evidence"
+          test ! -e tools/capture_teardown.gd
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          git diff HEAD --exit-code -- src content tools assets
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import json,os,re,sys
+          sys.path.insert(0,"tools")
+          import evidence
+          out=Path(os.environ["RUNNER_TEMP"])/"current-evidence"
+          expected_digest=os.environ["FINAL_INPUT_SHA"]
+          assert evidence.inputs()==expected_digest and (out/"render-inputs.txt").read_text().strip()==expected_digest
+          views="highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket poseidon paluxy relief boxcar_gate capitol mission stockyards walk entry chapel".split()
+          assert sorted((out/"world-status.log").read_text().splitlines())==sorted("ACTUAL_VIEW_PASS "+v for v in views)
+          phase_names={"yard_overview","defense_map","power_bay","i35_drive"} | {f"{p}_gi_{s}" for p in ("01_roundhouse_skylight_godrays","02_roundhouse_doorway_exposure","03_turntable_puddle_ssr","04_shed9_west_yard") for s in ("on","off")}
+          for directory,names in (("world",set(views)),("phase3",phase_names)):
+              folder=out/directory
+              for name in names:
+                  with Image.open(folder/(name+".png")) as im:
+                      assert im.format=="PNG" and im.size==(1280,720), (directory,name)
+                      im.verify()
+                  metrics=json.loads((folder/(name+".json")).read_bytes())
+                  assert "llvmpipe" in metrics["device"].lower(), (directory,name)
+                  assert min(metrics["draw_calls"],metrics["primitives"],metrics["video_bytes"])>0, (directory,name)
+              if directory=="world":
+                  assert {p.stem for p in folder.glob("*.png")}==names
+                  assert {p.stem for p in folder.glob("*.json")}==names
+              else:
+                  assert {p.stem for p in folder.glob("*.png")}==names|{"gi_comparison_sheet"}
+          held=set(("mission","walk","chapel"))
+          bad=re.compile(r"SCRIPT ERROR|ERROR:|Parse Error:")
+          for name in views:
+              t=(out/("world-"+name+".log")).read_text()
+              lines=t.splitlines()
+              assert not bad.search(t) and "llvmpipe" in t.lower() and name+".png mean=" in t
+              assert "ACTUAL_WRAPPER_EXIT=0" in lines
+              if name in held:
+                  assert "QA_NATIVE_EXIT status=0" in lines
+                  assert "CAPTURE_EVIDENCE_COMMITTED "+name in lines
+                  assert any("CAPTURE_TEARDOWN_BEGIN success=true render_loop=true sector_jobs=0 sector_building=0 sector_pending=false city_jobs=0 city_cancelled=0 city_pending=false defense_baking=false" in line for line in lines)
+                  assert "CAPTURE_TEARDOWN_QUIT_REQUEST explicit=true success=true" in lines
+                  assert all(mark in lines for mark in ("CAPTURE_TEARDOWN_ORIGINAL_FRAME_RETURNED","CAPTURE_TEARDOWN_ZONE_QUEUE_FREE_BEGIN","CAPTURE_TEARDOWN_ZONE_FREED","CAPTURE_TEARDOWN_CAMERA_FREED","CAPTURE_TEARDOWN_EMPTY_FRAME_BEGIN","CAPTURE_TEARDOWN_EMPTY_FRAME_DRAWN","CAPTURE_TEARDOWN_RENDER_SYNC_BEGIN","CAPTURE_TEARDOWN_RENDER_SYNC_DONE","CAPTURE_TEARDOWN_NO_MORE_PRESENTS"))
+              else:
+                  assert "ACTUAL_GODOT_EXIT=0" in lines
+          phase_log=(out/"phase3.log").read_text()
+          assert "ACTUAL_PHASE3_WRAPPER_EXIT=0" in phase_log.splitlines()
+          assert "llvmpipe" in phase_log.lower() and not bad.search(phase_log)
+          assert "PASS HUD in all eight eye-level captures" in phase_log
+          historical=re.findall(r"^([^\n]+\.png) mean absolute environment delta ([0-9.]+)/255$",phase_log,re.M)
+          assert len(historical)==8 and {name for name,_ in historical}=={n+".png" for n in phase_names if "_gi_" in n}
+          assert all(float(delta)<=8 for _,delta in historical)
+          print("ACTUAL_SOURCE_PNG_JSON_AND_EXITS_PASS",expected_digest)
+          PY
+          python tools/world_budget.py "$out/world" 2>&1 | tee "$out/world-budget.log"
+          cp "$out/world/world_budget.json" artifacts/world_budget.json
+          cp "$out/world/world_budget.json" "$out/world_budget.json"
+          (cd "$out"; sha256sum world_budget.json > world_report.sha256)
+      - name: Bind both independent current reports to the immutable source
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib,json,os,sys
+          from pathlib import Path
+          sys.path.insert(0,"tools")
+          import evidence
+          root=Path(os.environ["RUNNER_TEMP"])/"current-evidence"
+          phase=json.loads((root/"phase3_budget.json").read_bytes())
+          world=json.loads((root/"world_budget.json").read_bytes())
+          assert phase["render_inputs_sha256"]==world["render_inputs_sha256"]==evidence.inputs()==os.environ["FINAL_INPUT_SHA"]
+          assert phase["png_sha256"]==evidence.pngs(root/"phase3")
+          assert world["png_sha256"]==evidence.pngs(root/"world")
+          assert len(phase["png_sha256"])==13
+          assert len(world["frames"])==len(world["png_sha256"])==18
+          assert phase["pass"] and world["passed"]
+          print("ACTUAL_SAME_SOURCE_REPORTS_PASS",evidence.inputs(),phase["observed_or_upper_bound"],world["peak"])
+          PY
+          (cd "$RUNNER_TEMP/current-evidence"; sha256sum phase3_budget.json world_budget.json > reports.sha256)
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: exact-owner70-parallel-current-report-and-provenance
+          path: |
+            ${{ runner.temp }}/current-evidence/*.json
+            ${{ runner.temp }}/current-evidence/*.sha256
+            ${{ runner.temp }}/current-evidence/*.log
+            ${{ runner.temp }}/current-evidence/*.txt
+          if-no-files-found: error
+          retention-days: 7
