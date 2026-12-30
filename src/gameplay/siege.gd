@@ -3,7 +3,7 @@ extends RefCounted
 
 # What a raid wants besides you: a way through the weak car in the south train, the generators, and the seal on the
 # tanker in the shed. How it arrives is in arrival.gd.
-const TAP := Vector3(-29.0,0,-11.26)
+const Legacy := preload("res://gameplay/yard_layout_legacy.gd")
 # The wall section that was never coupled up properly: its row and car in content/buildings/plots.json.
 const WEAK_PLOT := "South train, west"
 const WEAK_UNIT := 2
@@ -34,6 +34,11 @@ func _init(defense) -> void:
 		if game.plots.plan.plots[i].get("name","")==WEAK_PLOT:
 			plot = i
 			frame = PlotWall.frames(game.plots.plan.plots[i])[WEAK_UNIT]*Transform3D(Basis.IDENTITY,HIT)
+
+
+# Where they stand to break the seal, beside the tanker.
+static func tap(session) -> Vector3:
+	return Vector3(-29.0,0,-11.26) if session.plots.plan.get("yard_layout")==Legacy.DRESSED else Legacy.TAP
 
 
 # A better wall takes longer.
@@ -234,7 +239,7 @@ func at_tanker(enemy: CharacterBody3D, brain) -> bool:
 		return false
 	if busy(brain,6):
 		return false
-	var spot := TAP+Vector3(.2*(brain.eyes.serial%2),0,brain.eyes.serial%3-1)*1.3
+	var spot := tap(game)+Vector3(.2*(brain.eyes.serial%2),0,brain.eyes.serial%3-1)*1.3
 	if enemy.position.distance_to(spot)>1.8:
 		brain.enter("rush")
 		brain.legs.go(spot,1.0,.2,1.2)
@@ -269,7 +274,7 @@ func tapped() -> void:
 			took[key] = -mini(held,TAKES[key])
 	if took:
 		game.bag.exchange(took)
-	var fed := ShedDoor.drink(game,host.attackers,TAP)
+	var fed := ShedDoor.drink(game,host.attackers,tap(game))
 	game.notify("The seal is broken   ·   They took a drum, and helped themselves" if fed==0 else "The seal is broken   ·   %d of them drank it" % fed)
 	for enemy in host.attackers:
 		if is_instance_valid(enemy) and game.targets.has(enemy):

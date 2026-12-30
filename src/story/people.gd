@@ -34,6 +34,7 @@ func _init(session) -> void:
 		# Keep the previously accepted main marks only where the baked Services is still present.
 		var baked_marks := {"rider1":{"claude":[.6,19.6],"main":[-9.5,17]},"rider2":{"claude":[-8.,19.9],"main":[-11.5,18.5]},"rider4":{"claude":[1.6,21.],"main":[-10.5,16]},"temple1":{"claude":[5.0,18.5],"main":[7.0,18.5]}}
 		for row:Dictionary in cast:
+			preload("res://gameplay/yard_layout_legacy.gd").marks(row)
 			if baked_marks.has(row.id):
 				var pin: Dictionary = baked_marks[row.id]
 				if row.spots.size()==1 and row.has("raid") and row.spots[0].at==pin.claude and row.raid.at==pin.claude:

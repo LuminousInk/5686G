@@ -40,6 +40,8 @@ func release(id: String) -> StaticBody3D:
 
 
 func raise(row: Dictionary) -> StaticBody3D:
+	if row.id=="fev_tanker" and not YardMoves.ready():
+		row = row.merged(preload("res://gameplay/yard_layout_legacy.gd").TANKER,true)
 	var body := StaticBody3D.new()
 	body.name = String(row.id).to_pascal_case()
 	body.set_meta("fixture",row.id)
