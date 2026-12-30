@@ -115,8 +115,13 @@ static func quests(game, cursor: int) -> Dictionary:
 	for id in quest.history:
 		if quest.transitions[id].summary:
 			log.push_front(quest.transitions[id].summary)
+	var lead: String = game.story.objective(game.story.guide(pick))
+	if not game.story.finished(pick):
+		var active: Dictionary = game.story.active_guidance()
+		if active.get("quest","")==pick:
+			lead = String(active.get("objective",lead))
 	return {"rows":rows,"keys":[] if game.story.finished(pick) else [["Enter","Follow"]],"detail":{"title":"Outcome" if game.story.finished(pick) else "Objective",
-		"lead":game.story.objective(game.story.guide(pick)),"stats":[],"text":"\n\n".join(log)}}
+		"lead":lead,"stats":[],"text":"\n\n".join(log)}}
 
 
 # Quests the player has been given, open ones first.
