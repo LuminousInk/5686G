@@ -7,15 +7,15 @@ const BARE := {"main":"#3a2c1e","trim":"#e0a13c"}
 static var plans := {}
 
 
-static func lay(body: StaticBody3D, plot: Dictionary, site: Dictionary, index: int) -> void:
+static func lay(body: StaticBody3D, plot: Dictionary, site: Dictionary, index: int, camp := false) -> void:
 	if plot.get("yard_layout")=="canonical_legacy":
-		preload("res://gameplay/plot_ground_legacy.gd").lay(body,plot,site,index)
+		preload("res://gameplay/plot_ground_legacy.gd").lay(body,plot,site,index,camp)
 		return
 	var size := PlotBuild.size_of(plot)
 	var state: String = "wall" if plot.size=="wall" else "built" if site.building else "pegged" if site.clear else "rough"
-	var key := "%d_%s" % [index,state]
+	var key := "%d_%s_%s" % [index,state,camp]
 	if not plans.has(key):
-		plans[key] = dress(plot,size,index,state)
+		plans[key] = dress(plot,size,index,state,camp)
 	for spot in plans[key].meshes:
 		var view := MeshInstance3D.new()
 		view.mesh = plans[key].meshes[spot]
@@ -32,14 +32,14 @@ static func lay(body: StaticBody3D, plot: Dictionary, site: Dictionary, index: i
 			PlotWall.found(body,plot)
 		return
 	bed(body,size,index,state)
-	if state=="rough" and plot.size=="large":
+	if state=="rough" and plot.size=="large" and not camp:
 		var can := Visuals.mount(body,{"mesh_path":YardSet.FREIGHT % ("container_"+["oxide","teal","ochre","bone"][index%4])})
 		if can:
 			can.position = Vector3(.4,-.5,-.9)
 			can.rotation = Vector3(.16,.35-.2*(index%4),-.12)
 
 
-static func dress(plot: Dictionary, size: Vector3, index: int, state: String) -> Dictionary:
+static func dress(plot: Dictionary, size: Vector3, index: int, state: String, camp := false) -> Dictionary:
 	var k := BuildWorks.new(BARE,"ground%d" % index,1)
 	# The board stands at the front left, on the walk side.
 	var spot := Vector3(-2.6,0,1.5) if state=="wall" else Vector3(-size.x*.5+.95,0,size.z*.5-.12)
@@ -54,7 +54,7 @@ static func dress(plot: Dictionary, size: Vector3, index: int, state: String) ->
 	k.pop()
 	if state=="pegged":
 		pegs(k,size)
-	elif state=="rough":
+	elif state=="rough" and not camp:
 		dumped(k,size)
 	if state!="wall":
 		# Stones the blade pushed to the edge, and some it missed.

@@ -65,21 +65,10 @@ func _bind(zone: String, body: Node) -> void:
 	for child in body.get_children():
 		if child is Label3D:
 			child.hide()
-	if not body.get_meta("placeholder_pending",false):
-		return
-	body.get_node("VisualRoot").hide()
-	var root := k.pivot(body,"LocalKit")
-	match tag:
-		"npc.mr_handy_randy": _cart(root)
-		"prop.reactor_core": _power(root)
-		"landmark.engine_bay_3":
-			k.block(root,Vector3(0,.24,0),Vector3(2.,.48,.102),k.GREEN,.3,.028)
-			k.words(root,Vector3(0,.24,.06),"BRAZOS     06",.214,k.IVORY)
-		"prop.generator": _generator(root)
-		"prop.freight_crate":
-			k.prop(root,"case",Vector3.ZERO,.07,1.25)
-			k.prop(root,"case",Vector3(0,.507,0),-.09,.88)
-	_status()
+	# Keep actual existing world visuals (in particular the owner-approved
+	# Mr. Handy and Claude yard). Only the camp-owned work orders are dressed;
+	# no late archive mount can be hidden by this optional opening.
+	return
 
 
 func _locker(body: StaticBody3D) -> void:

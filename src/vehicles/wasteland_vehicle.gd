@@ -72,6 +72,9 @@ func max_hull() -> int:
 func enter_vehicle() -> bool:
 	if driving or game.hp<=0 or game.player.position.distance_to(position)>4.6 or game.modal:
 		return false
+	if game.watch!=null and (not game.convoy.active() or not "truck" in game.convoy.fixed):
+		game.notify("The convoy truck needs repair first.")
+		return false
 	# A load still setting the truck down must not pull it back from under its driver.
 	landed = 0
 	driving = true

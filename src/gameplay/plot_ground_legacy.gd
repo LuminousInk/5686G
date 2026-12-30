@@ -4,7 +4,7 @@ extends RefCounted
 const JUNK := ["wall_c","corrugated_wall","half_wall","crate_box","post","fence","wall_b"]
 
 
-static func lay(body: StaticBody3D, plot: Dictionary, site: Dictionary, index: int) -> void:
+static func lay(body: StaticBody3D, plot: Dictionary, site: Dictionary, index: int, camp := false) -> void:
 	var size := PlotBuild.size_of(plot)
 	var bare := {"main":"#3a2c1e","trim":"#e0a13c"}
 	var boxes: Array[Node3D] = []
@@ -39,7 +39,7 @@ static func lay(body: StaticBody3D, plot: Dictionary, site: Dictionary, index: i
 		return
 	if site.clear:
 		deck(body,size)
-	else:
+	elif not camp:
 		heap(body,size,index,boxes)
 	batch_boxes(body,boxes)
 

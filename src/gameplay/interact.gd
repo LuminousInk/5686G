@@ -13,6 +13,11 @@ func _init(session) -> void:
 func focus() -> String:
 	if game.car.driving:
 		return "Exit    C) Camera    Space) Handbrake"
+	# The optional First Watch owns its camp interactions; the ordinary campaign is unchanged.
+	if game.watch != null:
+		var prompt: String = game.watch.prompt()
+		if not prompt.is_empty() or not game.convoy.active():
+			return prompt
 	var body = game.aim(3.5)
 	if body and body.has_meta("san_antonio_resident"):
 		return body.hint()
@@ -34,6 +39,8 @@ func focus() -> String:
 	if body and body.has_meta("resource_id"):
 		return "Salvage "+body.get_meta("resource_id")
 	if RandyInteraction.is_randy(body):
+		if game.watch != null and game.convoy.active():
+			return "Check Randy status" if "randy" in game.convoy.fixed else "Use the camp work order to repair Randy"
 		return RandyInteraction.hint(game)
 	if is_scarlet(body):
 		return "Talk to Scarlet"
@@ -69,6 +76,11 @@ func focus() -> String:
 func use() -> bool:
 	if game.yard.selected>=0 or game.hp==0 or game.modal:
 		return false
+	if game.watch != null:
+		if game.watch.use():
+			return true
+		if not game.convoy.active():
+			return false
 	var doing := focus()
 	var body = game.aim(3.5)
 	if body and body.has_meta("san_antonio_resident"):
@@ -94,6 +106,9 @@ func use() -> bool:
 	if doing.begins_with("Salvage "):
 		return game.saves.salvage(body)
 	if RandyInteraction.is_randy(body):
+		if game.watch != null and game.convoy.active():
+			game.notify("Randy online" if "randy" in game.convoy.fixed else "Repair Randy through the camp work order.")
+			return true
 		return RandyInteraction.use(game,body)
 	if doing.begins_with("Check "):
 		game.notify("No. 6   ·   Brazos Boneyard   /   Reactor "+str(game.ticket.quest.stage)+"   /   Assaults held "+str(game.yard.defense.completed))

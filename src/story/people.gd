@@ -85,6 +85,10 @@ func _exit_tree() -> void:
 
 
 func find(id: String) -> Node3D:
+	if game.watch!=null and is_instance_valid(game.watch.camp):
+		var member = game.watch.camp.people.get(id)
+		if is_instance_valid(member) and member.visible:
+			return member
 	if here.has(id):
 		return here[id]
 	if id=="envoy":
@@ -97,6 +101,8 @@ func find(id: String) -> Node3D:
 
 
 func wanted(row: Dictionary) -> bool:
+	if game.watch!=null and game.convoy.day==1 and row.id in ConvoyState.CREW:
+		return false # Camp actors own these exact six roles during the first night.
 	if row.has("settler"):
 		return game.plots.crew.hired(row.id)
 	if row.has("faction") and not game.story.built(row.faction):
@@ -129,6 +135,8 @@ func refresh() -> void:
 
 
 func person_name(id: String) -> String:
+	if game.watch!=null and id in ConvoyState.CREW:
+		return ConvoyState.CREW[id].name
 	if here.has(id):
 		return here[id].spec.name
 	return {"ticket":"The Quartermaster","dealer":"the Dealer"}.get(id,id.capitalize())
