@@ -116,12 +116,11 @@ jobs:
           godot --headless --path src --import 2>&1 | tee "$out/import.log"
           if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$out/import.log"; then exit 1; fi
           git diff HEAD --exit-code -- src content assets tools
-      - name: Write exact selected disposable observer outside repository
+      - name: Write third-left-touch observer exact part 1 of 1
+        if: matrix.route == 'third-left-touch'
         run: |
           set -euo pipefail
-          case '${{ matrix.route }}' in
-            third-left-touch)
-              cat > "$RUNNER_TEMP/legacy_observer.gd" <<'OBSERVER'
+          cat > "$RUNNER_TEMP/legacy_observer.gd" <<'OBSERVER_1'
           extends SceneTree
           # Disposable native normal-input regression, run old baseline and candidate independently.
           # No direct owner assignment, player transform or inventory/story writes.
@@ -236,10 +235,18 @@ jobs:
            if not await trial(game,Vector2i(390,844),200):quit(2);return
            print("TOUCH_LEFT_OWNER_RESULT ",passes,"/0")
            await host.shutdown()
-          OBSERVER
-              ;;
-            hosted-atlas)
-              cat > "$RUNNER_TEMP/legacy_observer.gd" <<'OBSERVER'
+          OBSERVER_1
+      - name: Verify third-left-touch exact observer bytes
+        if: matrix.route == 'third-left-touch'
+        run: |
+          set -euo pipefail
+          echo '5968e61436a80bff476731c8e2f7fa0fe8cc564f32129e94b9d1356bcd39013b  '"$RUNNER_TEMP/legacy_observer.gd" | sha256sum -c -
+          sha256sum "$RUNNER_TEMP/legacy_observer.gd" | tee "$RUNNER_TEMP/fw-evidence/observer.sha256"
+      - name: Write hosted-atlas observer exact part 1 of 1
+        if: matrix.route == 'hosted-atlas'
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/legacy_observer.gd" <<'OBSERVER_1'
           extends SceneTree
           # Disposable exact current hosted source test; no source state injection or direct Atlas method call.
           var passes:=0
@@ -306,10 +313,18 @@ jobs:
            if not check(game.pad.tab<0 and not game.modal and game.bag.stock==before and game.story.order==story and game.player.position.distance_to(at)<.1,"normal close and state unchanged"):fail();return
            print("HOSTED_ATLAS_INPUT_RESULT ",passes,"/0")
            await host.shutdown()
-          OBSERVER
-              ;;
-            journal-guidance)
-              cat > "$RUNNER_TEMP/legacy_observer.gd" <<'OBSERVER'
+          OBSERVER_1
+      - name: Verify hosted-atlas exact observer bytes
+        if: matrix.route == 'hosted-atlas'
+        run: |
+          set -euo pipefail
+          echo 'b2cda9227da77f8d7bf8bf64b90084bdd5cc0067ae7254f2fce606200ca93fa6  '"$RUNNER_TEMP/legacy_observer.gd" | sha256sum -c -
+          sha256sum "$RUNNER_TEMP/legacy_observer.gd" | tee "$RUNNER_TEMP/fw-evidence/observer.sha256"
+      - name: Write journal-guidance observer exact part 1 of 3
+        if: matrix.route == 'journal-guidance'
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/legacy_observer.gd" <<'OBSERVER_1'
           extends SceneTree
           func _initialize()->void:run.call_deferred()
           var arrival:=Vector3.ZERO
@@ -529,6 +544,12 @@ jobs:
             return false
            face(game,tag);await physics_frame
            var focus:String=game.focus();print("FIRST15_NO6_FOCUS ",focus," actual=",game.player.global_position)
+          OBSERVER_1
+      - name: Write journal-guidance observer exact part 2 of 3
+        if: matrix.route == 'journal-guidance'
+        run: |
+          set -euo pipefail
+          cat >> "$RUNNER_TEMP/legacy_observer.gd" <<'OBSERVER_2'
            if not require(focus=="Read No. 6 maintenance tag","actual player focus finds No.6 maintenance tag"):
             return false
            await keycode(KEY_E)
@@ -693,6 +714,12 @@ jobs:
             if not is_instance_valid(body):continue
             var center:Vector3=body.get_child(0).global_position if body.get_child_count()>0 else body.global_position+Vector3.UP
             var hit:Dictionary=game.ray(eye,center,[game.player.get_rid()])
+          OBSERVER_2
+      - name: Write journal-guidance observer exact part 3 of 3
+        if: matrix.route == 'journal-guidance'
+        run: |
+          set -euo pipefail
+          cat >> "$RUNNER_TEMP/legacy_observer.gd" <<'OBSERVER_3'
             print("NEXT_RAID_ACTOR ",body.name," pos=",body.global_position," hp=",body.get_meta("hp",-1)," registered=",game.targets.has(body)," visible_ray=",hit.get("collider")==body," obstruction=",hit.get("collider","none"))
           
           func disk_roundtrip(game)->bool:
@@ -772,10 +799,12 @@ jobs:
             await physics_frame
            var live:Dictionary=game.story.active_guidance()
            return require(game.story.has("gate_gun_live") and not opening.wiring() and live.objective==raw and await inspect_journal(game,"act1_timetable",raw,false),"actual powered prerequisite restores authored bell objective, no synthetic story or inventory changes")
-          OBSERVER
-              ;;
-            *) exit 2 ;;
-          esac
+          OBSERVER_3
+      - name: Verify journal-guidance exact observer bytes
+        if: matrix.route == 'journal-guidance'
+        run: |
+          set -euo pipefail
+          echo 'a8fb105322bb5102bdc4e955c02b503e7e4e1ca8ca23cba5f9a8d4f6b31ce7bd  '"$RUNNER_TEMP/legacy_observer.gd" | sha256sum -c -
           sha256sum "$RUNNER_TEMP/legacy_observer.gd" | tee "$RUNNER_TEMP/fw-evidence/observer.sha256"
       - name: Actual new isolated legacy native witness
         timeout-minutes: 30
