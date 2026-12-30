@@ -109,6 +109,10 @@ func charge() -> void:
 	var pace: float = SPEED*(1.15 if brain.rage else 1.0)*minf(1,.35+gone*.2)
 	var before := body.position
 	var hit: KinematicCollision3D = brain.legs.slide(way*pace/60)
+	# Somebody from the yard crossing its line is not a wall. It goes by them.
+	if hit and hit.get_collider() is Person:
+		body.add_collision_exception_with(hit.get_collider())
+		hit = null
 	brain.legs.settle()
 	brain.legs.gait(pace)
 	if brain.clock%9==0:
