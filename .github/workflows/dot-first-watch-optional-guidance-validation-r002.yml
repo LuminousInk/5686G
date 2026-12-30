@@ -1,0 +1,747 @@
+name: Exact First Watch contextual guidance normal touch route
+on:
+  push:
+    branches: [dot/first-watch-optional-guidance-validation-r002]
+    paths: ['.github/workflows/dot-first-watch-optional-guidance-validation-r002.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: first-watch-optional-guidance-validation-r002
+  cancel-in-progress: false
+jobs:
+  native-route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [mobile-guidance]
+    env:
+      SOURCE_SHA: 998c30687a6ab6aaca94edfa5c62309c39b6bd1c
+      SOURCE_TREE: 48e81ad8e92ab161b787f2d28f26365ca19864e0
+      SOURCE_REF_NAME: dot/first-watch-optional-guidance-r002
+      BASE_SHA: ac2a59527527edbd321398cf21fe4d9647f57209
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 998c30687a6ab6aaca94edfa5c62309c39b6bd1c
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact immutable candidate and current prerequisite source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test -z "$(git status --porcelain)"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$SOURCE_REF_NAME" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$BASE_SHA"
+          digest="$(python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())')"
+          [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
+          test "$(git hash-object src/beta/start.gd)" = "df0f5ee7a98099bd61a4be72a8f12ae0eea782b4"
+          test "$(git hash-object src/beta/desk.gd)" = "f69f1fdd5eaa868c8be9ab62fc0db97a812bfa42"
+          test "$(git hash-object src/beta/check.gd)" = "14f75558035c585738020bdb306e742a3713092f"
+          test "$(git hash-object src/beta/class_picker.gd)" = "98ac13f25f505dfdc4c0d1a23cbb7efda3d2d640"
+          test "$(git hash-object src/beta/class_starter.gd)" = "8fd8935bba9c856464e8f7619211d63a20ab9b93"
+          test "$(git hash-object src/gameplay/player_input.gd)" = "47f39a900e99665e7a0f72d94529c2f0ef14268f"
+          test "$(git hash-object src/ui/shell.gd)" = "78334578c9d76e3413eebd052a23aa4d76b60912"
+          test "$(git hash-object src/gameplay/thumbs.gd)" = "2f8f107c12b16944f1062d6ceb3fb3e25cbea54a"
+          test "$(git hash-object src/gameplay/thumbs_portrait_layout.gd)" = "eec0f4ef268919b16da3f02797a3ea68a2becb3b"
+          test "$(git hash-object src/gameplay/front.gd)" = "5c47c2f041151e0248b1388dba6c6a5f362272e3"
+          test "$(git hash-object src/gameplay/field_pad.gd)" = "fac3fb2083f399df5d13261ef557f09eebde4065"
+          test "$(git hash-object src/gameplay/pad_pages.gd)" = "fe91137806a37b4fc27a37062651a775f5e55060"
+          test "$(git hash-object src/gameplay/interact.gd)" = "cdb7e887d8785c019147cbfebdc0420d729c0203"
+          test "$(git hash-object src/gameplay/session.gd)" = "ded593734e0f20c2167b086bab8fcc1677c14831"
+          test "$(git hash-object src/gameplay/persistence.gd)" = "2882650f81f0075d0ff0468023c8cba93af4217e"
+          test "$(git hash-object src/gameplay/save_preflight.gd)" = "b8d05bb3f52efa609983e0cbdcc0a76b0dd0fcc5"
+          test "$(git hash-object src/core/save_manager.gd)" = "a0af9e58e5a58d1c072c8d35d759ca428b2ff58e"
+          test "$(git hash-object src/core/convoy_state.gd)" = "7374f6a0d22c32ec393a3366dea15480b3cdc8cd"
+          test "$(git hash-object src/core/camp_ledger.gd)" = "f5bfe51ecafada0236abeca2e3a8d7abe90b391d"
+          test "$(git hash-object src/core/inventory_state.gd)" = "653c7b8922bfc019151bc24a9ccdfdb9ae5bfeb9"
+          test "$(git hash-object src/story/director.gd)" = "623a713432e907a94bb2e281464976e17fbc21df"
+          test "$(git hash-object src/story/news.gd)" = "72e7de2b1d4e4ce5716e9ea45088e872c1e0d097"
+          test "$(git hash-object src/story/people.gd)" = "50fc2ee77d50289495ad8683089b810181bbcaa4"
+          test "$(git hash-object src/first_watch/play/startup.gd)" = "dfa296fa5484db9e4e73820d40085a45d5544e2d"
+          test "$(git hash-object src/first_watch/play/watch.gd)" = "3faa550d4a63463e9568a05dd36add3d85b4ae08"
+          test "$(git hash-object src/first_watch/play/controls.gd)" = "02d5a36d9f5b41369c070e36e9148452222b7b49"
+          test "$(git hash-object src/first_watch/play/opening.gd)" = "86c9156a7d953db29b8748f2bf23cb2bc4a6b0d3"
+          test "$(git hash-object src/first_watch/play/commission.gd)" = "27aef622b43aecae5a644b35bcb11e3e595efd86"
+          test "$(git hash-object src/first_watch/play/field.gd)" = "43e17c669c7912dbe18bf9de79db6970b1ff91ce"
+          test "$(git hash-object src/first_watch/play/footpath.gd)" = "53e76137ec025bb31fccb8952a670d2c6b7c59a3"
+          test "$(git hash-object src/story/story.gd)" = "d30a4ed334bf0ad06c2dcf3bd88b74e3b7aa8de3"
+          test "$(git hash-object src/first_watch/stage/camp.gd)" = "427245000515773059b47356f7ca62f71091ff12"
+          test "$(git hash-object src/first_watch/ui/creator.gd)" = "551ea1be18fc8bb76a153fb7759a04ef2ff27208"
+          test "$(git hash-object src/first_watch/ui/enrollment.gd)" = "77234ae973f4929a09f23ef1cb046a30bbb4e974"
+          test "$(git hash-object src/first_watch/ui/panel.gd)" = "22f2044973e076c08a311eaec1859243f92c67cf"
+          test "$(git hash-object src/first_watch/ui/title.gd)" = "1eebc6bf54c71cd7d3f58d46ca607e0beb5b8a48"
+          test "$(git hash-object src/first_watch/ui/subtitles.gd)" = "921a19164529a1170546d5753724cd96d442b8f0"
+          test "$(git hash-object src/first_watch/ui/logbook.gd)" = "0705ebd1205278eb7e99904c3e2b1a5a463dc20e"
+          test "$(git hash-object src/first_watch/ui/pause.gd)" = "d123f56eb368c71fa0a61662b31a6e67bbdfbdc8"
+          test "$(git hash-object content/story/first_watch.json)" = "428b422d831266ce7015b6de7891a6434e55bdb8"
+          test "$(git hash-object src/tests/campaign_opening.gd)" = "03000b970eb99740faa3faf344e34d49c242d09d"
+          test "$(git hash-object src/tests/class_source_only_witness.gd)" = "f5047738306ae7a446c8404136a86c4a12809f33"
+          test "$(git hash-object src/tests/convoy_rules.gd)" = "036cfc517e07e06b20f76b24a9a99fc36bd9dd7b"
+          test "$(git hash-object src/project.godot)" = "a16387c08f87dadecbae9bf018bccd5ad4e2e49a"
+          test "$(git hash-object src/main.tscn)" = "66093bf42050519c7eeda30ebfeb20f3c9af2a95"
+          test "$(git hash-object tools/evidence.py)" = "c81948706baedfe69be091e2aa85fa09506e3cd4"
+          test "$(git hash-object tools/schemas/save_state.v1.schema.json)" = "502e878a47d9ca5507d14b6aab8d8f396b51dd22"
+          test "$(git hash-object src/tests/run_all.gd)" = "341455ad9afb157e4ed92c56fa8b0840ebd49496"
+          test "$(git hash-object src/first_watch/ui/dispatch.gd)" = "875498f97e1243aa952c78251e608a45cad82e97"
+          test "$(git hash-object src/first_watch/ui/nameplate.gd)" = "f8b7195b862759e0b3b946630b0ba3db1004d2ec"
+          test "$(git hash-object src/first_watch/ui/options.gd)" = "2cafe426b8d25ad8d1fa0b5ba3620300b7fc34cf"
+          test "$(git hash-object src/gameplay/pad_screen.gd)" = "161c392a2bd24ca355e5e474b5d91371e64699da"
+          test "$(git hash-object src/story/opening.gd)" = "753d79cf1bc13597db86f1050b4db82503d64394"
+          test "$(git hash-object src/first_watch/ui/wayfinding.gd)" = "22a11a8636d4b8b7b6c53f28fe903e100be2ac2e"
+          out="$RUNNER_TEMP/fw-evidence"
+          mkdir -p "$out"
+          git rev-parse HEAD HEAD^{tree} > "$out/source.txt"
+          printf '%s\n' "$digest" > "$out/render-input-sha.txt"
+          printf '%s\n' "$SOURCE_REF_NAME" "$BASE_SHA" > "$out/candidate-base.txt"
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Clean source import; never mount private raw archive
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/fw-evidence"
+          profile="$RUNNER_TEMP/fw-import-profile"
+          mkdir -p "$profile"/{home,data,config,cache}
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH QA_DISPLAY_READY LONESTAR_OWNER_STORY_START LONESTAR_FRONT LONESTAR_FIRST_WATCH
+          godot --version | tee "$out/godot-version.txt"
+          godot --headless --path src --import 2>&1 | tee "$out/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$out/import.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content assets tools
+      - name: Write exact mobile-guidance observer part 1 of 3
+        if: matrix.route == 'mobile-guidance'
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/mobile_guidance.gd" <<'GUIDE_OBSERVER_0'
+          extends SceneTree
+          # Optional contextual guidance native witness, ordinary Continue from actual earlier
+          # disposable signed f04 R005 test checkpoint. Cross-source save compatibility;
+          # no direct profile, stock, UI, story, position or quest mutation.
+          const WATCH_PREFS = preload("res://first_watch/ui/preferences.gd")
+          const BODY_FONT = preload("res://first_watch/art/barlow-semi-condensed-500.ttf")
+          var wall:int
+          var ticks:int
+          var path_m:=0.
+          var last_prompt:=""
+          var prompts:=0
+          var finger:=1100
+          var walking:=false
+          var stick_origin:=Vector2.ZERO
+          var touch_primary:=Vector2i(390,844)
+          var touch_landscape:=Vector2i(844,390)
+          
+          func _initialize()->void:
+          	run.call_deferred()
+          
+          func check(ok:bool,label:String)->bool:
+          	print("FIRST_WATCH_NATIVE ", "PASS " if ok else "HOLD ",label," elapsed_s=",float(Engine.get_physics_frames()-ticks)/60.," wall_s=",float(Time.get_ticks_msec()-wall)/1000.)
+          	return ok
+          
+          func wait_until(predicate:Callable,limit:int)->bool:
+          	for i in limit:
+          		if predicate.call():return true
+          		await process_frame
+          	return predicate.call()
+          
+          func touch(at:Vector2,id:int,down:bool,cancel:=false)->void:
+          	var e:=InputEventScreenTouch.new()
+          	e.index=id;e.position=at;e.pressed=down;e.canceled=cancel
+          	root.push_input(e,true)
+          	await process_frame
+          
+          func drag(at:Vector2,relative:Vector2,id:int)->void:
+          	var e:=InputEventScreenDrag.new()
+          	e.index=id;e.position=at;e.relative=relative
+          	root.push_input(e,true)
+          	await process_frame
+          
+          func tap(at:Vector2)->void:
+          	finger+=1
+          	await touch(at,finger,true)
+          	await touch(at,finger,false)
+          
+          
+          func click(panel,id:String)->bool:
+          	if not await wait_until(func():return panel.visible and panel.targets.has(id),180):
+          		print("DAY2_MOBILE_MISSING_TARGET ",id," actual=",panel.targets.keys())
+          		return false
+          	var rect:Rect2=panel.targets[id]
+          	var transform:Transform2D=panel.get_global_transform_with_canvas()
+          	var physical:Rect2=transform*rect
+          	var at:Vector2=transform*rect.get_center()
+          	if not Rect2(Vector2.ZERO,Vector2(root.size)).encloses(physical) or minf(physical.size.x,physical.size.y)<44. or panel.hit(rect.get_center())!=id:
+          		print("DAY2_MOBILE_TARGET_HOLD ",id," viewport=",root.size," rect=",physical," hit=",panel.hit(rect.get_center()))
+          		return false
+          	print("DAY2_MOBILE_TARGET ",id," viewport=",root.size," actual=",physical)
+          	await tap(at)
+          	return true
+          
+          func viewport_size(wanted:Vector2i)->bool:
+          	root.size=wanted
+          	for i in 8:await process_frame
+          	return root.size==wanted
+          
+          func thumb(game,id:String)->bool:
+          	var t=game.front.thumbs
+          	for i in 60:
+          		for p in t.pads:
+          			if p.id==id:
+          				await tap(t.get_global_transform_with_canvas()*p.at)
+          				return true
+          		await process_frame
+          	print("FIRST_WATCH_MOBILE_MISSING_PAD ",id," current=",t.mode)
+          	return false
+          
+          func point(game,goal:Vector3)->void:
+          	var t:Thumbs=game.front.thumbs
+          	var d:Vector3=goal-game.player.camera.global_position
+          	var yaw:=atan2(-d.x,-d.z)
+          	var pitch:=atan2(d.y,Vector2(d.x,d.z).length())
+          	var gain:float=2.5/maxf(t.size.x,t.size.y)*game.front.feel
+          	var rel:Vector2=Vector2(-wrapf(yaw-game.player.rotation.y,-PI,PI),-(pitch-game.player.camera.rotation.x))/gain
+          	var origin:=Vector2.INF
+          	for candidate in [Vector2(.72,.32),Vector2(.80,.40),Vector2(.90,.30)]:
+          		var q:Vector2=candidate*t.size
+          		if not t.pads.any(func(p):return q.distance_to(p.at)<=p.r*1.18):
+          			origin=t.get_global_transform_with_canvas()*q
+          			break
+          	if not origin.is_finite():return
+          	rel=rel.limit_length(minf(t.size.x,t.size.y)*.23)
+          	await touch(origin,22,true)
+          	await drag(origin+rel,rel,22)
+          	await touch(origin+rel,22,false)
+          
+          func move_key(game,down:bool)->void:
+          	var t:Thumbs=game.front.thumbs
+          	if down:
+          		stick_origin=t.get_global_transform_with_canvas()*preload("res://gameplay/thumbs_portrait_layout.gd").stick_center(t.size)
+          		await touch(stick_origin,21,true)
+          		var pull:Vector2=Vector2(0,-preload("res://gameplay/thumbs_portrait_layout.gd").stick_radius(t.size)*.75)
+          		await drag(stick_origin+pull,pull,21)
+          		walking=true
+          	else:
+          		await touch(stick_origin,21,false)
+          		walking=false
+          
+          # Read-only path choice for the authored campsite. Never steer onto the actual
+          # crew's collision capsules; the original straight stand landed 4.9cm from Vance.
+          func route_clear(w,path:PackedVector3Array)->bool:
+          	if path.size()<2:return false
+          	for k in range(1,path.size()):
+          		var a:Vector3=path[k-1]
+          		var b:Vector3=path[k]
+          		if not w.trail._clear(Vector2(a.x,a.z),Vector2(b.x,b.z)):return false
+          	return true
+          
+          func surveyed_fallback(w,id:String,origin:Vector3,stand:Vector3)->PackedVector3Array:
+          	# Exact original authored aisle coordinates only; each candidate needs live capsule casts.
+          	var chains:Dictionary={
+          		"breaker":[[-15.88,-18.04],[-13.38,-19.03],[-12.0,-18.99],[-10.45,-19.7],[-8.22,-19.44],[-6.22,-18.78],[-4.65,-17.24]],
+          		"randy":[[-4.65,-17.24],[-3.63,-15.24],[-4.25,-12.33]],
+          		"ticket":[[-4.25,-12.33],[-3.63,-15.24],[-4.65,-17.24],[-6.22,-18.78],[-8.22,-19.44],[-10.45,-19.7],[-12.0,-18.99],[-13.38,-19.03],[-13.52,-20.36]],
+          		"fire":[[-13.52,-20.36],[-13.38,-19.03],[-12.0,-18.99],[-10.45,-19.7]]
+          	}
+          	if not chains.has(id):return PackedVector3Array()
+          	var points:Array=chains[id]
+          	for p in points:
+          		if not w.book.aisles.has(p):return PackedVector3Array()
+          	for first in range(points.size()-1,-1,-1):
+          		var route:=PackedVector3Array([origin])
+          		for k in range(first,points.size()):
+          			var p:Array=points[k]
+          			route.append(Vector3(p[0],origin.y,p[1]))
+          		route.append(stand)
+          		if route_clear(w,route):return route
+          	return PackedVector3Array()
+          
+          func camp_route(game,id:String,origin:Vector3,excluded:Array[Vector2])->PackedVector3Array:
+          	var w=game.watch
+          	var goal:Vector3=w.camp.aim_at(id)
+          	var flat_goal:=Vector2(goal.x,goal.z)
+          	var direction:Vector2=(Vector2(origin.x,origin.z)-flat_goal).normalized()
+          	if direction.length_squared()<.01:direction=Vector2.RIGHT
+          	var nav:RID=game.get_world_3d().navigation_map
+          	var eye_height:float=game.player.camera.global_position.y-game.player.global_position.y
+          	var guidance:PackedVector2Array=w.trail.route(id)
+          	print("FIRST_WATCH_AUTHORED_GUIDANCE ",id," ",guidance)
+          	# The authored campsite survey contains these two ward-side aisle points.
+          	# If the guide falls back to a direct path, validate the authentic aisle alternative
+          	# through the original live capsule-cast API rather than crossing Vance.
+          	if id=="pallet" and guidance.size()<=2:
+          		var first:=Vector2(-10.96,-22.38)
+          		var second:=Vector2(-8.86,-22.45)
+          		if w.book.aisles.has([-10.96,-22.38]) and w.book.aisles.has([-8.86,-22.45]) and w.trail._clear(Vector2(origin.x,origin.z),first) and w.trail._clear(first,second):
+          			guidance=PackedVector2Array([Vector2(origin.x,origin.z),first,second,flat_goal])
+          			print("FIRST_WATCH_AUTHORED_GUIDANCE verified alternate pallet aisles ",guidance)
+          	var best:=PackedVector3Array()
+          	var best_cost:=INF
+          	for radius in [1.75,2.2,2.45]:
+          		for angle in [0.,45.,-45.,90.,-90.,135.,-135.,180.]:
+          			var flat:Vector2=flat_goal+direction.rotated(deg_to_rad(angle))*float(radius)
+          			if excluded.any(func(p):return p.distance_to(flat)<.75):continue
+          			var stand:=Vector3(flat.x,origin.y,flat.y)
+          			var path:PackedVector3Array=NavigationServer3D.map_get_path(nav,origin,stand,true,2)
+          			if guidance.size()>2:
+          				var surveyed:=PackedVector3Array([origin])
+          				var clear:=true
+          				for k in range(1,guidance.size()-1):
+          					var prior:Vector3=surveyed[-1]
+          					var next:Vector2=guidance[k]
+          					if not w.trail._clear(Vector2(prior.x,prior.z),next):
+          						clear=false;break
+          					surveyed.append(Vector3(next.x,origin.y,next.y))
+          				if clear:
+          					var prior_end:Vector3=surveyed[-1]
+          					if w.trail._clear(Vector2(prior_end.x,prior_end.z),flat):
+          						surveyed.append(stand)
+          						path=surveyed
+          			if not route_clear(w,path):
+          				path=surveyed_fallback(w,id,origin,stand)
+          				if not route_clear(w,path):
+          					print("DAY2_STAND_REJECT no entire live clear route ",id," stand=",stand)
+          					continue
+          				print("DAY2_AUTHORED_AISLE_FALLBACK ",id," ",path)
+          			var finish:Vector3=path[-1]
+          			if Vector2(finish.x-flat.x,finish.z-flat.y).length()>.58:
+          				print("FIRST_WATCH_STAND_REJECT ",id," nav projects away ",stand," -> ",finish)
+          				continue
+          			var blocked:=false
+          			for who in w.camp.people:
+          				var actor:Node3D=w.camp.people[who]
+          				if not actor.visible:continue
+          				var at:=Vector2(actor.global_position.x,actor.global_position.z)
+          				if at.distance_to(Vector2(finish.x,finish.z))<.85:
+          					print("FIRST_WATCH_STAND_REJECT ",id," actor endpoint ",who," stand=",finish)
+          					blocked=true
+          					break
+          				for k in range(1,path.size()):
+          					var a:=Vector2(path[k-1].x,path[k-1].z)
+          					var b:=Vector2(path[k].x,path[k].z)
+          					if at.distance_to(Geometry2D.get_closest_point_to_segment(at,a,b))<.66:
+          						print("FIRST_WATCH_STAND_REJECT ",id," actor path ",who," stand=",finish)
+          						blocked=true;break
+          				if blocked:break
+          			if blocked:continue
+          			# Check the actual player's standing envelope at this nav endpoint without inserting a body.
+          			var shape:=CapsuleShape3D.new()
+          			shape.radius=.332;shape.height=1.697
+          			var query:=PhysicsShapeQueryParameters3D.new()
+          			query.shape=shape
+          			query.transform=Transform3D(Basis.IDENTITY,finish+Vector3.UP*.963)
+          			query.collision_mask=game.player.collision_mask
+          			query.exclude=[game.player.get_rid()]
+          			var overlaps:Array[Dictionary]=game.get_world_3d().direct_space_state.intersect_shape(query,8)
+          			if not overlaps.is_empty():
+          				print("FIRST_WATCH_STAND_REJECT ",id," actual standing collision ",overlaps[0].collider.name," stand=",finish)
+          				continue
+          			var eye:Vector3=finish+Vector3.UP*eye_height
+          			var hit:Dictionary=game.ray(eye,goal,[game.player.get_rid()])
+          			if hit and hit.collider.get_meta("camp","")!=id and hit.position.distance_squared_to(goal)>.10:
+          				print("FIRST_WATCH_STAND_REJECT ",id," actual ray obstruction ",hit.collider.name," stand=",finish)
+          				continue
+          			var distance:=0.
+          			for k in range(1,path.size()):distance+=path[k-1].distance_to(path[k])
+          			print("FIRST_WATCH_STAND_CANDIDATE ",id," stand=",finish," path_cost=",distance," ray=",hit.get("collider","clear"))
+          			if distance<best_cost:
+          				best=path;best_cost=distance
+          	return best
+          
+          func align_touch(game,goal:Vector3)->bool:
+          	for i in 24:
+          		var d:Vector3=goal-game.player.camera.global_position
+          		var yaw:=atan2(-d.x,-d.z)
+          		var pitch:=atan2(d.y,Vector2(d.x,d.z).length())
+          		if absf(angle_difference(game.player.rotation.y,yaw))<.065 and absf(game.player.camera.rotation.x-pitch)<.065:return true
+          		await point(game,goal)
+          		await physics_frame
+          	var ray:Vector3=goal-game.player.camera.global_position
+          GUIDE_OBSERVER_0
+      - name: Write exact mobile-guidance observer part 2 of 3
+        if: matrix.route == 'mobile-guidance'
+        run: |
+          set -euo pipefail
+          cat >> "$RUNNER_TEMP/mobile_guidance.gd" <<'GUIDE_OBSERVER_1'
+          	print("FIRST_WATCH_TOUCH_ALIGN_HOLD goal=",goal," actual yaw=",game.player.rotation.y," actual pitch=",game.player.camera.rotation.x," expected yaw=",atan2(-ray.x,-ray.z))
+          	return false
+          
+          func settle_focus(game,id:String)->bool:
+          	if walking:
+          		await move_key(game,false)
+          	for n in 3:await physics_frame
+          	var w=game.watch
+          	if not await align_touch(game,w.camp.aim_at(id)):return false
+          	for n in 3:await physics_frame
+          	var target:String=w.field.target()
+          	print("FIRST_WATCH_TOUCH_STOP expected=",id," actual=",target," prompt=",w.prompt()," player=",game.player.global_position)
+          	return target==id
+          
+          func approach(game,id:String)->bool:
+          	var w=game.watch
+          	var excluded:Array[Vector2]=[]
+          	for attempt in 3:
+          		var origin:Vector3=game.player.global_position
+          		var path:PackedVector3Array=camp_route(game,id,origin,excluded)
+          		if path.is_empty():
+          			print("FIRST_WATCH_CAMP_ROUTE_HOLD no actual clear stand ",id)
+          			return false
+          		var stand:Vector3=path[-1]
+          		excluded.append(Vector2(stand.x,stand.z))
+          		print("FIRST_WATCH_ROUTE ",id," start=",origin," actual planned stand=",stand," waypoints=",path.size())
+          		var blocked:=false
+          		for i in range(1,path.size()):
+          			var target:Vector3=path[i]
+          			var leg_start:Vector3=game.player.global_position
+          			if not w.trail._clear(Vector2(leg_start.x,leg_start.z),Vector2(target.x,target.z)):
+          				print("DAY2_MOBILE_LEG_CLEARANCE_HOLD ",id," from=",leg_start," to=",target)
+          				blocked=true;break
+          			var reached:=false
+          			var stalls:=0
+          			for step in 72:
+          				var now:Vector3=game.player.global_position
+          				if w.field.target()==id and await settle_focus(game,id):return true
+          				if Vector2(now.x-target.x,now.z-target.z).length()<.40:
+          					reached=true;break
+          				if not await align_touch(game,Vector3(target.x,game.player.camera.global_position.y,target.z)):
+          					break
+          				if w.field.target()==id and await settle_focus(game,id):return true
+          				var starting:Vector3=game.player.global_position
+          				var prior:Vector3=starting
+          				var sighted:=false
+          				await move_key(game,true)
+          				for pulse in 8:
+          					await physics_frame
+          					now=game.player.global_position
+          					path_m+=Vector2(now.x-prior.x,now.z-prior.z).length()
+          					prior=now
+          					sighted=w.field.target()==id
+          					if sighted or Vector2(now.x-target.x,now.z-target.z).length()<.40:
+          						break
+          				await move_key(game,false)
+          				for n in 2:await physics_frame
+          				now=game.player.global_position
+          				path_m+=Vector2(now.x-prior.x,now.z-prior.z).length()
+          				var prompt:String=w.prompt()
+          				if prompt!=last_prompt:
+          					prompts+=1;last_prompt=prompt
+          					print("FIRST_WATCH_PROMPT ",prompt," pos=",now)
+          				if (sighted or w.field.target()==id) and await settle_focus(game,id):return true
+          				if Vector2(now.x-target.x,now.z-target.z).length()<.40:
+          					reached=true;break
+          				stalls=stalls+1 if now.distance_to(starting)<.025 else 0
+          				if stalls>=5:break
+          			if not reached:
+          				print("FIRST_WATCH_CAMP_ROUTE_HOLD actual bounded touch movement blocked waypoint=",target," player=",game.player.global_position)
+          				blocked=true;break
+          		if not blocked and await settle_focus(game,id):return true
+          	return false
+          
+          func observe(game,label:String)->void:
+          	print("FIRST_WATCH_OBSERVATION ",JSON.stringify({"label":label,"position":str(game.player.global_position),"elapsed_ticks":Engine.get_physics_frames()-ticks,"path_m":path_m,"prompt_samples":prompts,"phase":game.watch.opening.phase,"convoy_day":game.convoy.day,"profile":game.convoy.profile,"stock":game.bag.stock,"found":game.convoy.found,"fixed":game.convoy.fixed,"focus":game.watch.prompt(),"pad":game.pad.tab}))
+          
+          
+          # Derive the actual drawn caption rectangle from actual current answer target
+          # geometry and the same source-native font measurements. Headless native
+          # layout evidence only; no framebuffer or physical Android claim.
+          func first_watch_dialogue(game,id:String,wanted_line:String,count:int)->bool:
+          	var w=game.watch
+          	if not await viewport_size(touch_primary):return false
+          	if w.field.target()!=id or not await settle_focus(game,id):
+          		if not await approach(game,id):return false
+          	if not await thumb(game,"E"):return false
+          	if not check(w.chat.person==id and w.sub.visible,"ordinary Use begins actual "+id+" conversation"):return false
+          	for i in 240:
+          		if w.sub.answers.size()==count and w.chat.line==wanted_line:break
+          		if w.sub.visible and w.sub.answers.is_empty() and w.sub.targets.has("advance"):
+          			if not await click(w.sub,"advance"):return false
+          		await process_frame
+          	return check(w.sub.visible and w.chat.person==id and w.chat.line==wanted_line and w.sub.answers.size()==count,"actual "+id+" "+wanted_line+" exposes "+str(count)+" authored answers")
+          
+          func leave_dialogue(game)->bool:
+          	var w=game.watch
+          	if not await click(w.sub,"bye"):return false
+          	if not await wait_until(func():return not w.busy() and w.chat.person=="",180):return false
+          	return true
+          
+          func guide_state(game,expected_pin:String,expected_hint:String,expected_marker:bool)->bool:
+          	var g=game.watch.overlay
+          	if not await wait_until(func():return g.visible and g.pin==expected_pin and g.guidance_hint==expected_hint and g.position_3d.is_finite()==expected_marker,180):return false
+          	print("GUIDE_ACTUAL_STATE pin=",g.pin," hint=",g.guidance_hint," marker=",g.position_3d," remaining=",g.remaining," actual_tracked=",game.convoy.tracked," actual_route=",game.convoy.route," guidance=",WATCH_PREFS.options.guidance)
+          	return check(g.pin==expected_pin and g.guidance_hint==expected_hint and g.position_3d.is_finite()==expected_marker,"actual contextual guide state "+expected_hint+" / "+expected_pin)
+          
+          # Actual native font/viewport and current source draw formulas for noninteractive
+          # badges; not a framebuffer assertion. Real Settings/TX77 hit targets are checked
+          # by click() independently. Keep guide separate from player touch destinations.
+          func guide_layout(game,label:String)->bool:
+          	var g=game.watch.overlay
+          	var actual_prompt_relocation:=false
+          	for wanted in [touch_primary,touch_landscape]:
+          		if not await viewport_size(wanted):return false
+          		if not await wait_until(func():return g.visible and g.size.x>0 and g.appearance<=0.,1200):return false
+          		var view:Rect2=Rect2(Vector2.ZERO,Vector2(root.size))
+          		var xform:Transform2D=g.get_global_transform_with_canvas()
+          		var dims:Vector2=g.size
+          		var rects:Dictionary={}
+          		var is_portrait:bool=Front.touch and dims.x<dims.y
+          		if not g.guidance_hint.is_empty():
+          			var text_size:Vector2=g.type_size(BODY_FONT,g.guidance_hint,21)
+          			var width:float=minf(maxf(220.,text_size.x+28.),dims.x-28.)
+          			var at:=Vector2(14.,dims.y*.155) if is_portrait else Vector2(30.,24.)
+          			rects["guide"]=Rect2(at,Vector2(width,40.))
+          			if text_size.x+24.>width:return false
+          		if is_portrait:
+          			rects["supplies"]=Rect2(14.,dims.y*.235,dims.x-28.,38.)
+          			if not g.action.is_empty():rects["prompt"]=Rect2(14.,dims.y*.365,dims.x-28.,56.)
+          			if (g.left>0 and not g.report.is_empty()) or (g.left<=0 and game.ttl>0):
+          				rects["toast"]=Rect2(14.,dims.y*.30,dims.x-28.,48.)
+          		else:
+          			rects["supplies"]=Rect2(30.,dims.y-64.,258.,39.)
+          			rects["tx77"]=Rect2(dims.x-193.,dims.y-64.,162.,39.)
+          			if not g.action.is_empty():
+          				var px:int=25+WATCH_PREFS.options.text*3
+          				var width:float=minf(g.type_size(BODY_FONT,g.action,px).x+87.,dims.x-180.)
+          				rects["prompt"]=Rect2(dims.x*.5-width*.5,dims.y*.72,width,50.)
+          		# Existing bearing is drawn only outside its actual near-target radius.
+          		if g.position_3d.is_finite():
+          			var cam:Camera3D=game.player.camera
+          			var local:Vector3=cam.to_local(g.position_3d)
+          			var far:float=Vector2(local.x,local.z).length()
+          			if far>=(.73 if g.turning else 2.29) and local.length_squared()>=.001:
+          				var visible_pin:bool=not cam.is_position_behind(g.position_3d)
+          				var px:float=cam.unproject_position(g.position_3d).x if visible_pin else dims.x*.5
+          				var side:float=signf(local.x) if absf(local.x)>.001 else 1.
+          				var on_side:bool=not visible_pin or px<108. or px>dims.x-108.
+          				var at:=Vector2(47. if side<0. else dims.x-47.,dims.y*.472)
+          				if not on_side:
+          					at=cam.unproject_position(g.position_3d)
+          					at.y=clampf(at.y,191.,dims.y*.529)
+          					if absf(at.x-dims.x*.5)<92.:at.y=minf(at.y,dims.y*.411)
+          				else:px=137. if side<0. else dims.x-137.
+          				var tag:String="%s   %d m"%[preload("res://first_watch/story/posts.gd").label(g.pin),roundi(maxf(far,g.remaining))]
+          				if g.turning:tag="›   "+tag
+          				var wid:float=clampf(g.type_size(BODY_FONT,tag,21).x+29.,102.,241.)
+          				rects["bearing_arrow"]=Rect2(at-Vector2(13.,13.),Vector2(26.,26.))
+          				var nominal:=Rect2(clampf(px-wid*.5,20.,dims.x-wid-20.),at.y-49.,wid,34.)
+          				var actual_label:Rect2=g._bearing_label_rect(px,at,wid)
+          				rects["bearing_label"]=actual_label
+          				if is_portrait and rects.has("prompt") and nominal.intersects(rects["prompt"]):
+          					if actual_label==nominal or not is_equal_approx(actual_label.position.y,maxf(at.y+14.,rects["prompt"].end.y+8.)) or actual_label.intersects(rects["prompt"]):return false
+          					actual_prompt_relocation=true
+          					print("GUIDE_NATIVE_BEARING_RELOCATION prior_nominal=",nominal," actual_source_label=",actual_label," actual_prompt=",rects["prompt"])
+          		var checked:Array[String]=[]
+          		for id:String in rects:
+          			var physical:Rect2=xform*rects[id]
+          			if not view.encloses(physical):
+          				print("GUIDE_NATIVE_BOUNDS_HOLD ",label," id=",id," rect=",physical," view=",view)
+          				return false
+          			if id=="guide":
+          				for other:String in rects:
+          					if other!=id and physical.intersects(xform*rects[other]):return false
+          			if id in ["bearing_label","bearing_arrow"]:
+          				for other:String in ["guide","supplies","prompt","toast","tx77","bearing_label","bearing_arrow"]:
+          					if other!=id and rects.has(other) and physical.intersects(xform*rects[other]):
+          						print("GUIDE_NATIVE_OVERLAP_HOLD ",label," id=",id," other=",other," rect=",physical," other_rect=",xform*rects[other])
+          						return false
+          			checked.append(id)
+          		print("GUIDE_NATIVE_LAYOUT ",label," view=",root.size," logical=",dims," actual_font_rects=",rects," actual_hint=",g.guidance_hint," actual_marker=",g.position_3d," touched_control_bounds_are_separate=true")
+          		if not check(checked.has("supplies") and (g.guidance_hint.is_empty() or checked.has("guide")),"actual source-derived guide, bearing and relevant HUD badges enclosed/nonoverlapping at "+str(wanted)):return false
+          	if label=="chosen route default fire" and not check(actual_prompt_relocation,"actual prior portrait bearing label/prompt overlap corrected in live normal route"):return false
+          	return true
+          
+          func toggle_guidance(game,expected:int)->bool:
+          	var w=game.watch
+          GUIDE_OBSERVER_1
+      - name: Write exact mobile-guidance observer part 3 of 3
+        if: matrix.route == 'mobile-guidance'
+        run: |
+          set -euo pipefail
+          cat >> "$RUNNER_TEMP/mobile_guidance.gd" <<'GUIDE_OBSERVER_2'
+          	if not await viewport_size(touch_landscape):return false
+          	if not await thumb(game,"Escape"):return false
+          	if not await wait_until(func():return w.pause.visible and w.pause.targets.has("settings"),180):return false
+          	if not await click(w.pause,"settings"):return false
+          	if not await click(w.pause.options,"-guidance" if expected==0 else "+guidance"):return false
+          	if not check(WATCH_PREFS.options.guidance==expected,"actual normal Settings wayfinding "+str(expected)):return false
+          	if not await click(w.pause.options,"back"):return false
+          	if not await click(w.pause,"resume"):return false
+          	return await wait_until(func():return not w.busy() and w.overlay.visible,180)
+          
+          func choose_logbook(game,tab:int,id:String)->bool:
+          	var w=game.watch
+          	if not await viewport_size(touch_primary):return false
+          	if not await thumb(game,"Tab"):return false
+          	if not await wait_until(func():return w.logbook.visible,180):return false
+          	if not await click(w.logbook,"tab:"+str(tab)):return false
+          	for i in 12:
+          		if w.logbook.targets.has(id):break
+          		if not w.logbook.targets.has("list_next") or not await click(w.logbook,"list_next"):return false
+          		await process_frame
+          	if not await click(w.logbook,id):return false
+          	return await wait_until(func():return not w.logbook.visible and w.overlay.visible,180)
+          
+          func run()->void:
+          	wall=Time.get_ticks_msec();ticks=Engine.get_physics_frames()
+          	if OS.get_environment("LONESTAR_FIRST_WATCH")!="1" or OS.get_environment("LONESTAR_FRONT")!="1" or OS.get_environment("LONESTAR_TOUCH")!="1":quit(2);return
+          	if "--first-watch=field" in OS.get_cmdline_user_args():quit(2);return
+          	root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED
+          	root.content_scale_size=Vector2i.ZERO
+          	root.size=touch_primary
+          	if not check(FileAccess.get_sha256(ConvoyState.SLOT)=="b7aab742179d28a1cd359bd7d8f6c4c8581994ae971448dbdf4818f144ae1978","exact earlier generated f04 R005 mobile disk checkpoint, no reconstruction"):quit(2);return
+          	if change_scene_to_file("res://beta/start.tscn")!=OK:quit(2);return
+          	await scene_changed
+          	var beta=current_scene
+          	if not await wait_until(func():return beta.startup!=null and beta.startup.title.visible,180):quit(2);return
+          	if not check(not is_instance_valid(beta.game) and beta.startup.title.saved and beta.startup.title.cursor=="continue","ordinary title Continue from prior real test save"):quit(2);return
+          	if not await click(beta.startup.title,"continue"):quit(2);return
+          	if not await wait_until(func():return is_instance_valid(beta.game) and is_instance_valid(beta.game.watch) and beta.game.convoy.active() and not beta.game.watch.busy(),24000):quit(2);return
+          	var game=beta.game
+          	var w=game.watch
+          	if not check(game.convoy.profile.name=="Rosa" and game.convoy.profile.deputy=="pilar" and game.convoy.profile.job==3 and game.convoy.day==1 and game.convoy.fixed==["truck"] and game.convoy.found==["pallet","tires","barrel"] and game.convoy.heard.is_empty() and game.convoy.route=="","normal Continue preserves earlier real signed test save on new exact source"):quit(2);return
+          	var baseline:Dictionary=game.convoy.snapshot()
+          	var stock:Dictionary=game.bag.stock.duplicate(true)
+          	var story:Dictionary=game.story.snapshot()
+          	if not check(game.convoy.tracked.is_empty() and WATCH_PREFS.options.guidance==1,"actual signed save no player pin, default optional guidance enabled"):quit(2);return
+          	if not await guide_state(game,"pilar","Speak to Pilar Reyes",true):quit(2);return
+          	if not await guide_layout(game,"default deputy"):quit(2);return
+          	if not check(game.convoy.snapshot()==baseline and game.bag.stock==stock and game.story.snapshot()==story,"passive default guide does not write route, tracked, story or stock"):quit(2);return
+          	if not await toggle_guidance(game,0):quit(2);return
+          	if not await guide_state(game,"","",false):quit(2);return
+          	if not check(game.convoy.snapshot()==baseline and game.bag.stock==stock and game.story.snapshot()==story,"actual disabled guidance preference does not mutate gameplay"):quit(2);return
+          	if not await toggle_guidance(game,1):quit(2);return
+          	if not await guide_state(game,"pilar","Speak to Pilar Reyes",true):quit(2);return
+          	if not await choose_logbook(game,0,"vance"):quit(2);return
+          	if not check(game.convoy.tracked=="vance" and game.convoy.route.is_empty() and ConvoyState.valid(game.convoy.snapshot(),game.convoy.day),"actual TX77 player marker selection, no route and valid signed-state marker"):quit(2);return
+          	if not await guide_state(game,"vance","",true):quit(2);return
+          	if not await toggle_guidance(game,0):quit(2);return
+          	if not await guide_state(game,"vance","",false):quit(2);return
+          	if not check(game.convoy.tracked=="vance" and game.convoy.route.is_empty(),"actual disabled wayfinding retains explicit player pin without rendering bearing"):quit(2);return
+          	if not await toggle_guidance(game,1):quit(2);return
+          	if not await guide_state(game,"vance","",true):quit(2);return
+          	if not await choose_logbook(game,0,"vance"):quit(2);return
+          	if not check(game.convoy.tracked.is_empty() and game.convoy.snapshot()==baseline and game.bag.stock==stock and game.story.snapshot()==story,"ordinary TX77 clear restores exact state, no default pin write"):quit(2);return
+          	if not await guide_state(game,"pilar","Speak to Pilar Reyes",true):quit(2);return
+          	if not await first_watch_dialogue(game,"pilar","pitch",3):quit(2);return
+          	if not await leave_dialogue(game):quit(2);return
+          	if not check(game.convoy.heard.has("pilar") and game.convoy.route.is_empty() and game.convoy.tracked.is_empty(),"ordinary conversation reveals actual lead, no auto route or marker"):quit(2);return
+          	if not await guide_state(game,"","Choose a route on the TX-77",false):quit(2);return
+          	if not await guide_layout(game,"actual heard lead"):quit(2);return
+          	if not await choose_logbook(game,1,"pilar"):quit(2);return
+          	if not check(game.convoy.route=="pilar" and game.convoy.tracked=="fire","actual ordinary TX77 chooses authored route and existing explicit fire marker"):quit(2);return
+          	if not await guide_state(game,"fire","",true):quit(2);return
+          	if not await choose_logbook(game,0,"fire"):quit(2);return
+          	if not check(game.convoy.route=="pilar" and game.convoy.tracked.is_empty(),"ordinary TX77 dismisses explicit fire pin without erasing selected route"):quit(2);return
+          	if not await guide_state(game,"fire","Return to the fire when ready",true):quit(2);return
+          	if not await guide_layout(game,"chosen route default fire"):quit(2);return
+          	if not await choose_logbook(game,0,"vance"):quit(2);return
+          	if not await guide_state(game,"vance","",true):quit(2);return
+          	if not await choose_logbook(game,0,"vance"):quit(2);return
+          	if not await guide_state(game,"fire","Return to the fire when ready",true):quit(2);return
+          	if not check(game.convoy.route=="pilar" and game.convoy.tracked.is_empty() and game.convoy.day==1 and game.convoy.found==baseline.found and game.convoy.fixed==baseline.fixed and game.convoy.fuel==baseline.fuel and game.bag.stock==stock,"all actual user-selected leads and guidance preserve repair/rations/stock, no automatic route or overnight advance"):quit(2);return
+          	print("FIRST_WATCH_GUIDANCE_NATIVE_PASS actual_normal_touch_native_geometry_not_framebuffer_or_device")
+          	await beta.shutdown()
+          GUIDE_OBSERVER_2
+      - name: Verify exact mobile-guidance observer bytes
+        if: matrix.route == 'mobile-guidance'
+        run: |
+          set -euo pipefail
+          echo '2577f9682a9b35f9d25c363aef66444374252622671a05736b066f8d14f3ec35  '"$RUNNER_TEMP/mobile_guidance.gd" | sha256sum -c -
+          sha256sum "$RUNNER_TEMP/mobile_guidance.gd" | tee "$RUNNER_TEMP/fw-evidence/observer.sha256"
+      - name: Retrieve actual prior generated R005 signed test save for cross-source compatibility only
+        if: matrix.route == 'mobile-guidance'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18234122355/zip" > "$RUNNER_TEMP/prior-r005-actual.zip"
+          echo 'df04717b2776d66da86eab7732135a20dfd02c97ccb1fafe61cb59300c8e60a0  '"$RUNNER_TEMP/prior-r005-actual.zip" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/verified-prior-test-save"
+          python - "$RUNNER_TEMP/prior-r005-actual.zip" "$RUNNER_TEMP/verified-prior-test-save" <<'PY'
+          import hashlib,json,pathlib,sys,zipfile
+          source,dest=map(pathlib.Path,sys.argv[1:])
+          with zipfile.ZipFile(source) as archive:
+              assert archive.testzip() is None
+              data=archive.read("checkpoint/first-watch.v1.json")
+              receipt=json.loads(archive.read("checkpoint/receipt.json"))
+          actual=hashlib.sha256(data).hexdigest()
+          assert actual=="b7aab742179d28a1cd359bd7d8f6c4c8581994ae971448dbdf4818f144ae1978"
+          assert receipt["sha256"]==actual and receipt["source_commit"]=="f04e329054ed70d46ff9fa98bf2533eb5bd49616"
+          assert receipt["render_input_sha256"]=="0aefc3b6fbcf0332a3ee5975d850f280f467c9dcee96f75688c59db1bf0d7529"
+          state=json.loads(data)
+          convoy=state["runtime"]["convoy"]
+          assert state["day"]==1 and convoy["profile"]["name"]=="Rosa" and convoy["profile"]["deputy"]=="pilar" and convoy["profile"]["job"]==3
+          assert convoy["found"]==["pallet","tires","barrel"] and convoy["fixed"]==["truck"] and not convoy["heard"] and not convoy["route"]
+          (dest/"first-watch.v1.json").write_bytes(data)
+          (dest/"original-receipt.json").write_text(json.dumps(receipt,sort_keys=True,indent=2)+"\n")
+          print("ACTUAL_PRIOR_TEST_SAVE_FOR_CROSS_SOURCE_CONTINUE",actual,receipt["source_commit"],receipt["render_input_sha256"])
+          PY
+          cp "$RUNNER_TEMP/verified-prior-test-save/original-receipt.json" "$RUNNER_TEMP/fw-evidence/prior-checkpoint-receipt.json"
+      - name: Actual isolated normal-input current source usability route
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/fw-evidence"
+          profile="$RUNNER_TEMP/fw-usability-profile"
+          test ! -e "$profile"
+          mkdir -p "$profile"/{home,data,config,cache} "$profile/data/LoneStarPlaytest"
+          printf '[video]\nlevel=2\n[input]\nfeel=1.0\n' > "$profile/data/LoneStarPlaytest/settings.cfg"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH LONESTAR_OWNER_STORY_START QA_DISPLAY_READY LONESTAR_FIRST_WATCH GH_TOKEN
+          export LONESTAR_FRONT=1 LONESTAR_TOUCH=1
+          case '${{ matrix.route }}' in
+            mobile-guidance)
+              export LONESTAR_FIRST_WATCH=1
+              cp "$RUNNER_TEMP/verified-prior-test-save/first-watch.v1.json" "$profile/data/LoneStarPlaytest/first-watch.v1.json"
+              echo 'b7aab742179d28a1cd359bd7d8f6c4c8581994ae971448dbdf4818f144ae1978  '"$profile/data/LoneStarPlaytest/first-watch.v1.json" | sha256sum -c -
+              OBSERVER="$RUNNER_TEMP/mobile_guidance.gd"
+              success='FIRST_WATCH_GUIDANCE_NATIVE_PASS actual_normal_touch_native_geometry_not_framebuffer_or_device' ;;
+            *) exit 2 ;;
+          esac
+          export OBSERVER
+          set +e
+          timeout --kill-after=15s 1650s bash -c '
+            set +e
+            godot --headless --fixed-fps 60 --path src --script "$OBSERVER"
+            status=$?
+            echo "ACTUAL_GODOT_EXIT=$status"
+            exit "$status"
+          ' 2>&1 | tee "$out/usability.log"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          echo "ACTUAL_WRAPPER_EXIT=${statuses[0]} ACTUAL_LOG_EXIT=${statuses[1]}" | tee -a "$out/usability.log"
+          test "${statuses[0]}" = 0 && test "${statuses[1]}" = 0
+          grep -qx 'ACTUAL_GODOT_EXIT=0' "$out/usability.log"
+          grep -Eqx "$success" "$out/usability.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|OPENING_HOLD|FIRST_WATCH_NATIVE HOLD|CAPTION_ACTUAL_CHOICE_HOLD' "$out/usability.log"; then exit 1; fi
+      - name: Recheck exact source and approved candidate/main after actual native route
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git diff HEAD --exit-code -- src content assets tools
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$SOURCE_REF_NAME" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$BASE_SHA"
+          test "$(python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())')" = "$(cat "$RUNNER_TEMP/fw-evidence/render-input-sha.txt")"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: First-Watch-Optional-Guidance-R002-${{ matrix.route }}-Evidence
+          path: ${{ runner.temp }}/fw-evidence
+          if-no-files-found: error
+          retention-days: 7
