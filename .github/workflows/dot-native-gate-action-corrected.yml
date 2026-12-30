@@ -1,0 +1,338 @@
+name: Native North-merged actual Brazos gate gameplay action
+on:
+  push:
+    branches: [dot/native-gate-action-corrected-20261230]
+    paths: ['.github/workflows/dot-native-gate-action-corrected.yml']
+permissions:
+  contents: read
+concurrency:
+  group: native-gate-action-corrected-20261230
+  cancel-in-progress: false
+jobs:
+  gate_capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    env:
+      SOURCE_SHA: 789f617c966a0f31030b2002a241656c56b0be16
+      SOURCE_TREE: 76ff3aa8ecfb913e7ec00372a1875bc35e13dbab
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 789f617c966a0f31030b2002a241656c56b0be16
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install verified renderer and encoder
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core ffmpeg
+          python -m pip install Pillow==13.0.0
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Verify immutable merged source and all relevant native fixture pins
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test -z "$(git status --porcelain)"
+          test "$(git hash-object src/gameplay/boxcar_gate.gd)" = 96d2f0905e72616a8800a4edb290651e7307ed64
+          test "$(git hash-object src/gameplay/boxcar_skin.gd)" = d9f13212ed5e979e4baed3aa2358a0d2b22b14a2
+          test "$(git hash-object src/tests/garden_checks.gd)" = f44737ac7711a7062588c4d2213964a36d946a5b
+          test "$(git hash-object src/gameplay/settlement.gd)" = 4086bd7653c61760aaf7bdd73b4c41017a69b533
+          test "$(git hash-object content/buildings/settlement_pieces.json)" = 55ab132f59d08beb62789e4c9a0ffb7ed2d87118
+          test "$(git hash-object src/gameplay/player_input.gd)" = 21bc5a8435cc00db546b3f6468f5c32ae54193af
+          test "$(git hash-object src/gameplay/build_edit.gd)" = 76d3990e9c7e41c21489c47c2879dbfc195017d2
+          test "$(git hash-object src/runtime_loader.gd)" = f47aa128f26cf09ffd93a8e392d218929f9c4a6b
+          test "$(git hash-object src/world/garden.gd)" = 19ccea7c61d7f38053112d37753009e3a14e596a
+          test "$(git hash-object src/main.tscn)" = 66093bf42050519c7eeda30ebfeb20f3c9af2a95
+          test "$(git hash-object src/ui/shell.gd)" = 55fc2f5b69001021d0039097f7e12ade0f796c1e
+          test "$(git hash-object src/gameplay/session.gd)" = 108145db8492a64e67078505d31bb713688c908c
+          test "$(git hash-object src/core/inventory_state.gd)" = 256da5a181727f8f71f45742c107c239740756e6
+          test "$(git hash-object src/gameplay/interact.gd)" = a4b860314ebb3373097f2ccb868a42534779ca1f
+          test "$(git hash-object src/gameplay/fps_controller.gd)" = a4df7d4e9d40c53a9573a2b1dc49d4037aa6e3ef
+          test "$(git hash-object src/project.godot)" = 759ca30f1e2f35e4cd649ad86af3c46711616d08
+          profile="$RUNNER_TEMP/gate-profile"
+          out="$RUNNER_TEMP/current-gate"
+          mkdir -p "$profile"/{home,data,config,cache} "$profile/data/LoneStarPlaytest" "$out"/{frames,logs,verification}
+          printf '[display]\nquality=false\n' > "$profile/data/LoneStarPlaytest/graphics.cfg"
+          printf '[options]\nquality=2.0\n' > "$profile/data/LoneStarPlaytest/settings.cfg"
+          git rev-parse HEAD HEAD^{tree} > "$out/verification/source.txt"
+          godot --version > "$out/verification/godot-version.txt"
+      - name: Native import only, no owner assets or game build
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/gate-profile"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_FRONT LONESTAR_TOUCH LONESTAR_OWNER_STORY_START
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/current-gate/logs/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/current-gate/logs/import.log"; then exit 1; fi
+      - name: Install isolated actual gate input observer
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/capture_gate.gd" <<'GD'
+          extends SceneTree
+          # Actual normal E/W demonstration on the existing native Garden legal gate fixture.
+          # No cinematic camera, no scripted panel poses, no direct gate.toggle().
+          const SIZE:=Vector2i(1920,1080)
+          const PHASES:=["closed","opening","open","passage"]
+          var game
+          var zone
+          var gate
+          var player:FPSController
+          var output:=""
+          var rows:Array=[]
+          var phase:=""
+          var capturing:=false
+          var frame_error:=""
+          var last_drawn:=-1
+          func _initialize()->void:run.call_deferred()
+          func check(ok:bool,label:String)->bool:
+           print("GATE_ACTION ", "PASS " if ok else "HOLD ",label)
+           return ok
+          func stop_capture()->void:
+           capturing=false
+           if RenderingServer.frame_post_draw.is_connected(record):RenderingServer.frame_post_draw.disconnect(record)
+          func hold(reason:String)->void:
+           stop_capture()
+           print("GATE_ACTION_HOLD ",reason," frames=",rows.size())
+           quit(2)
+          func vector(v:Vector3)->Array:return [v.x,v.y,v.z]
+          func panels()->Array:return [vector(gate.panels[0].position),vector(gate.panels[1].position)]
+          func record()->void:
+           if not capturing or frame_error:return
+           var frame:=Engine.get_frames_drawn()
+           if frame<=last_drawn:return
+           last_drawn=frame
+           if rows.size()>=96:frame_error="capture exceeds four real seconds";return
+           if not is_instance_valid(gate) or root.get_camera_3d()!=player.camera or paused or game.car.driving or not game.modal.is_empty() or game.yard.defense.active:
+            frame_error="ordinary player camera/context changed";return
+           var image:=root.get_texture().get_image()
+           if image==null or image.get_size()!=SIZE or image.get_data().is_empty():frame_error="actual framebuffer size/data";return
+           var filename:="frame-%04d.png"%rows.size()
+           if image.save_png(output.path_join(filename))!=OK:frame_error="actual image write";return
+           rows.append({"index":rows.size(),"filename":filename,"phase":phase,"render_frame":frame,"physics_frame":Engine.get_physics_frames(),"camera":str(player.camera.get_path()),"camera_position":vector(player.camera.global_position),"player":vector(player.global_position),"gate_local_player":vector(gate.to_local(player.global_position)),"panels":panels(),"opened":bool(gate.get_meta("opened")),"barrier_disabled":gate.barrier.disabled,"moving":gate.moving(),"prompt":game.hud.labels.prompt.text})
+          func drawn(count:int)->bool:
+           for i in count:
+            await RenderingServer.frame_post_draw
+            if frame_error:return false
+           return true
+          func send_key(code:Key,pressed:bool)->void:
+           var e:=InputEventKey.new();e.keycode=code;e.physical_keycode=code;e.pressed=pressed
+           root.push_input(e)
+          func walk_key(pressed:bool)->void:
+           var e:=InputEventKey.new();e.keycode=KEY_W;e.physical_keycode=KEY_W;e.pressed=pressed
+           Input.parse_input_event(e);Input.flush_buffered_events()
+          func run()->void:
+           output=OS.get_environment("GATE_ACTION_QA_DIR")
+           if output.is_empty() or DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus":hold("actual Forward+ display/output required");return
+           if DirAccess.make_dir_recursive_absolute(output)!=OK or FileAccess.file_exists(output.path_join("frame-0000.png")):hold("fresh output folder required");return
+           # Exact garden_checks.gate fresh actual zone fixture. Not a fresh campaign claim.
+           zone=(load("res://main.tscn") as PackedScene).instantiate()
+           root.add_child(zone)
+           game=zone.get_node("Game");player=game.player
+           zone.garden.apply_quality(false)
+           for i in 16:await physics_frame
+           if not check(not paused and game.front==null and not game.shell.opened() and root.get_camera_3d()==player.camera and root.scaling_3d_scale==1.0 and game.yard.placed.is_empty(),"actual fresh native fixture, live player camera, controls and native quality"):hold("fixture context");return
+           var point:=Vector3(0,0,25)
+           player.position=point+Vector3(0,.01,4);player.rotation=Vector3.ZERO;player.camera.rotation=Vector3.ZERO
+           await physics_frame
+           if game.yard.site("boxcar_gate",point)!="":
+            point=Vector3(0,0,24)
+            player.position=point+Vector3(0,.01,4)
+            await physics_frame
+           if not check(game.yard.site("boxcar_gate",point)=="","existing Garden fixture exact legal build site"):hold("gate site");return
+           var stock:Dictionary=game.bag.stock.duplicate(true)
+           var cost:Dictionary=game.yard.specs.boxcar_gate.cost
+           var expected:Dictionary=stock.duplicate(true)
+           for id:String in cost:
+            var remaining:=int(expected.get(id,0))-int(cost[id])
+            if remaining==0:expected.erase(id)
+            else:expected[id]=remaining
+           if not check(game.yard.place("boxcar_gate",point),"actual normal placement transaction on existing fixture; no granted resources"):hold("placement");return
+           gate=game.yard.placed[point]
+           for i in 12:await physics_frame
+           if not check(is_instance_valid(gate) and gate.panels.size()==2 and is_instance_valid(gate.panels[0]) and is_instance_valid(gate.panels[1]),"actual original gate and two native mesh leaves"):hold("gate leaves");return
+           if not check(gate.barrier.disabled==false and not gate.get_meta("opened"),"actual closed gate barrier"):hold("closed barrier");return
+           if not check(game.bag.stock==expected and not game.bag.stock.has("wood_scrap"),"actual paid stock with native zero-total key erasure"):hold("paid stock");return
+           if not check(game.yard.focus()=="Open boxcar gate" and game.aim(3)==gate,"actual native build focus and 3m ray"):hold("build focus");return
+           if not check(game.reach.focus()=="Open boxcar gate" and game.aim(3.5)==gate,"actual native interaction focus and 3.5m ray"):hold("ordinary focus");return
+           var start_panels:Array=panels()
+           var camera_path:String=str(player.camera.get_path())
+           var start_player:Vector3=player.global_position
+           phase="closed";capturing=true;RenderingServer.frame_post_draw.connect(record)
+           if not await drawn(11):hold(frame_error);return
+           phase="opening";send_key(KEY_E,true)
+           if not await drawn(2):hold(frame_error);return
+           send_key(KEY_E,false)
+           if not check(gate.get_meta("opened") and gate.moving() and not gate.barrier.disabled,"actual E dispatched existing gate action, physical barrier still closed during leaf motion"):hold("normal E outcome");return
+           for i in 38:
+            if gate.barrier.disabled and not gate.moving():break
+            if not await drawn(1):hold(frame_error);return
+           if not check(gate.barrier.disabled and not gate.moving() and gate.panels[0].position.is_equal_approx(gate.target(0,true)) and gate.panels[1].position.is_equal_approx(gate.target(1,true)) and absf(gate.panels[0].position.x-start_panels[0][0])>2.6 and absf(gate.panels[1].position.x-start_panels[1][0])>2.6,"both actual native leaves opened to authored endpoints; collision barrier disabled"):hold("gate motion completion");return
+           phase="open"
+           if not await drawn(8):hold(frame_error);return
+           phase="passage";walk_key(true)
+           var crossed:=false
+           for i in 33:
+            if not await drawn(1):break
+            if gate.to_local(player.global_position).z<-.10:
+             crossed=true;break
+           walk_key(false)
+           if frame_error:hold(frame_error);return
+           if not check(crossed and gate.barrier.disabled and gate.get_meta("opened") and game.bag.stock==expected and game.hp>0 and gate.to_local(start_player).z>3.2,"actual ordinary W moved through the open gate plane, original payment and passage preserved"):hold("real passage");return
+           if not await drawn(8):hold(frame_error);return
+           stop_capture()
+           if not check(rows.size()>=60 and rows.size()<=96,"bounded 2.5–4 seconds of actual first-person framebuffer"):hold("duration");return
+           for label:String in PHASES:
+            if not rows.any(func(row):return row.phase==label):hold("missing phase "+label);return
+           var f:=FileAccess.open(output.path_join("receipt.json"),FileAccess.WRITE)
+           if not f:hold("receipt file");return
+           f.store_string(JSON.stringify({"source_commit":OS.get_environment("GATE_ACTION_SOURCE_COMMIT"),"scope":"actual native Garden scripted legal build fixture; actual ordinary E and W; public tracked source; no cinematic camera or direct gate toggle","geometry":"existing public authored boxcar skin; not private imported model","size":[1920,1080],"fps":24,"frame_count":rows.size(),"camera":camera_path,"site":vector(point),"cost":cost,"stock_before":stock,"stock_after":expected,"start_panels":start_panels,"final_panels":panels(),"start_player":vector(start_player),"final_player":vector(player.global_position),"barrier_disabled":gate.barrier.disabled,"frames":rows},"\t"));f.close()
+           print("GATE_ACTION_CAPTURE_PASS frames=",rows.size()," actual_normal_E_W=true")
+           # Evidence complete. Let stock scene release its audio and geometry on real frames.
+           for type:String in ["AudioStreamPlayer","AudioStreamPlayer3D","AudioStreamPlayer2D"]:
+            for source in zone.find_children("*",type,true,false):
+             source.stop();source.stream=null
+           await create_timer(.18,true,false,true).timeout
+           zone.process_mode=Node.PROCESS_MODE_DISABLED
+           zone.queue_free()
+           for i in 8:
+            await process_frame
+            if not is_instance_valid(zone):break
+           if is_instance_valid(zone):hold("actual scene disposal");return
+           print("GATE_ACTION_SCENE_DISPOSED native_quit_requested")
+           quit(0)
+          GD
+          cp "$RUNNER_TEMP/capture_gate.gd" "$RUNNER_TEMP/current-gate/verification/capture_gate.gd"
+          sha256sum "$RUNNER_TEMP/capture_gate.gd" > "$RUNNER_TEMP/current-gate/verification/capture-helper.sha256"
+          git diff HEAD --exit-code -- src content assets tools
+      - name: True merged-source gate E and W input with actual first-person rendering
+        timeout-minutes: 24
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/gate-profile"
+          out="$RUNNER_TEMP/current-gate"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          export GATE_ACTION_QA_DIR="$out/frames" GATE_ACTION_SOURCE_COMMIT="$SOURCE_SHA"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_FRONT LONESTAR_TOUCH LONESTAR_OWNER_STORY_START QA_DISPLAY_READY
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          test -f "${icds[0]}"
+          export VK_DRIVER_FILES="${icds[0]}" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4
+          set +e
+          timeout --kill-after=20s 1350s xvfb-run -a -s "-screen 0 1920x1080x24 -nolisten tcp" bash -c '
+            godot --display-driver x11 --fixed-fps 24 --path src --resolution 1920x1080 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$RUNNER_TEMP/capture_gate.gd"
+            status=$?
+            echo "ACTUAL_GODOT_EXIT=$status"
+            exit "$status"
+          ' 2>&1 | tee "$out/logs/gate.log"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          echo "ACTUAL_WRAPPER_EXIT=${statuses[0]} ACTUAL_LOG_EXIT=${statuses[1]}" | tee -a "$out/logs/gate.log"
+          test "${statuses[0]}" = 0 && test "${statuses[1]}" = 0
+          grep -Fxq 'ACTUAL_GODOT_EXIT=0' "$out/logs/gate.log"
+          grep -Fxq 'ACTUAL_WRAPPER_EXIT=0 ACTUAL_LOG_EXIT=0' "$out/logs/gate.log"
+          grep -Eq 'Forward\+.*llvmpipe|llvmpipe.*Forward\+' "$out/logs/gate.log"
+          grep -Fq 'GATE_ACTION_CAPTURE_PASS frames=' "$out/logs/gate.log"
+          grep -Fq 'GATE_ACTION_SCENE_DISPOSED native_quit_requested' "$out/logs/gate.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|GATE_ACTION_HOLD|GATE_ACTION HOLD' "$out/logs/gate.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content assets tools
+      - name: Verify native frames and readable closed-to-open result before encoding
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/current-gate"
+          python - "$out" <<'PY'
+          from pathlib import Path
+          from PIL import Image,ImageChops,ImageStat
+          import hashlib,json,sys
+          out=Path(sys.argv[1]); d=out/'frames'; receipt=json.loads((d/'receipt.json').read_text())
+          assert receipt['source_commit']=='789f617c966a0f31030b2002a241656c56b0be16'
+          assert receipt['size']==[1920,1080] and receipt['fps']==24 and receipt['barrier_disabled']
+          rows=receipt['frames']; n=len(rows); assert n==receipt['frame_count'] and 60<=n<=96
+          assert len({r['camera'] for r in rows})==1 and rows[0]['camera'].endswith('/Player/Eyes')
+          assert all(rows[i]['render_frame']>rows[i-1]['render_frame'] for i in range(1,n))
+          assert all(rows[i]['physics_frame']>=rows[i-1]['physics_frame'] for i in range(1,n))
+          phases=['closed','opening','open','passage']; assert list(dict.fromkeys(r['phase'] for r in rows))==phases
+          cost={'metal_scrap':24,'wood_scrap':4,'circuitry':2,'rubber':2}; assert receipt['cost']==cost
+          expected_stock=dict(receipt['stock_before'])
+          for k,v in cost.items():
+              remaining=expected_stock.get(k,0)-v
+              assert remaining>=0
+              if remaining==0: expected_stock.pop(k,None)
+              else: expected_stock[k]=remaining
+          assert receipt['stock_after']==expected_stock and 'wood_scrap' not in receipt['stock_after']
+          start,end=receipt['start_panels'],receipt['final_panels']
+          assert abs(end[0][0]-start[0][0]+2.69)<.01 and abs(end[1][0]-start[1][0]-2.69)<.01
+          assert all(not r['opened'] and not r['barrier_disabled'] for r in rows if r['phase']=='closed')
+          assert any(r['opened'] and r['moving'] and not r['barrier_disabled'] and .1<abs(r['panels'][0][0]-start[0][0])<2.6 for r in rows if r['phase']=='opening')
+          assert all(r['opened'] and r['barrier_disabled'] for r in rows if r['phase'] in ['open','passage'])
+          assert rows[0]['gate_local_player'][2]>3.2 and rows[-1]['gate_local_player'][2]<-.1
+          assert sorted(p.name for p in d.glob('frame-*.png'))==[f'frame-{i:04d}.png' for i in range(n)]
+          files=[]
+          for i,r in enumerate(rows):
+              assert r['index']==i and r['filename']==f'frame-{i:04d}.png'
+              p=d/r['filename']; raw=p.read_bytes()
+              with Image.open(p) as im:
+                  im.load(); assert im.size==(1920,1080) and im.format=='PNG'
+                  pixels=list(im.convert('RGB').resize((32,18)).getdata())
+                  mean=sum(.2126*x+.7152*y+.0722*z for x,y,z in pixels)/(len(pixels)*255)
+                  assert .005<mean<.95,(i,mean)
+              files.append({'index':i,'name':p.name,'sha256':hashlib.sha256(raw).hexdigest(),'luma':mean,'phase':r['phase']})
+          assert len({r['sha256'] for r in files})>=20
+          sample_indices={}
+          for phase in phases:
+              inds=[i for i,r in enumerate(rows) if r['phase']==phase]; idx=inds[len(inds)//2]
+              if phase=='opening':
+                  idx=min(inds,key=lambda i:abs(abs(rows[i]['panels'][0][0]-start[0][0])-1.345))
+              sample_indices[phase]=idx
+              (out/'verification'/f'{phase}.png').write_bytes((d/rows[idx]['filename']).read_bytes())
+          def small(i): return Image.open(d/rows[i]['filename']).convert('RGB').resize((64,36))
+          visual_delta=sum(ImageStat.Stat(ImageChops.difference(small(sample_indices['closed']),small(sample_indices['open']))).mean)/(3*255)
+          assert visual_delta>.02,('actual gate frames do not show opening',visual_delta)
+          (out/'verification'/'opening-visual.json').write_text(json.dumps({'sample_indices':sample_indices,'actual_normalized_rgb_delta':visual_delta},indent=2)+'\n')
+          (out/'verification'/'frame-hashes.json').write_text(json.dumps(files,indent=2)+'\n')
+          (out/'verification'/'frame-count.txt').write_text(str(n)+'\n')
+          (out/'receipt.json').write_bytes((d/'receipt.json').read_bytes())
+          print('GATE_ACTUAL_FRAME_AND_PASSAGE_RECEIPT_PASS',n,visual_delta)
+          PY
+          count=$(cat "$out/verification/frame-count.txt")
+          ffmpeg -nostdin -hide_banner -loglevel error -framerate 24 -start_number 0 -i "$out/frames/frame-%04d.png" -frames:v "$count" -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p -an -movflags +faststart "$out/Lone-Star-Actual-Brazos-Gate-Opening.mp4"
+          ffprobe -v error -count_frames -show_streams -show_format -of json "$out/Lone-Star-Actual-Brazos-Gate-Opening.mp4" > "$out/verification/ffprobe.json"
+          python - "$out" "$count" <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          out,n=Path(sys.argv[1]),int(sys.argv[2]); f=json.loads((out/'verification/ffprobe.json').read_text())
+          assert len(f['streams'])==1
+          s=f['streams'][0]; assert s['codec_type']=='video' and s['width']==1920 and s['height']==1080 and s['nb_read_frames']==str(n) and s['r_frame_rate']=='24/1'
+          assert abs(float(f['format']['duration'])-n/24)<.05
+          p=out/'Lone-Star-Actual-Brazos-Gate-Opening.mp4'
+          (out/'verification'/'encoded.json').write_text(json.dumps({'source_commit':'789f617c966a0f31030b2002a241656c56b0be16','capture':'native first-person normal E/W on existing Garden scripted legal gate fixture; public authored boxcar skin, no private asset; actual leaf travel and barrier passage','frames':n,'duration_seconds':n/24,'fps':24,'resolution':[1920,1080],'audio':False,'video_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'video_bytes':p.stat().st_size},indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: merged-source-actual-brazos-gate-opening
+          path: |
+            ${{ runner.temp }}/current-gate/Lone-Star-Actual-Brazos-Gate-Opening.mp4
+            ${{ runner.temp }}/current-gate/receipt.json
+            ${{ runner.temp }}/current-gate/logs/
+            ${{ runner.temp }}/current-gate/verification/
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        if: failure() || cancelled()
+        with:
+          name: merged-source-gate-HOLD-diagnostics
+          path: |
+            ${{ runner.temp }}/current-gate/logs/
+            ${{ runner.temp }}/current-gate/verification/
+            ${{ runner.temp }}/current-gate/frames/receipt.json
+          if-no-files-found: warn
+          retention-days: 3
