@@ -1,0 +1,353 @@
+name: Current-main native Field Pad and world Atlas gameplay tour
+on:
+  push:
+    branches: [dot/final-main-long-world-tour-r001]
+    paths: ['.github/workflows/dot-final-main-native-field-pad-tour-r001.yml']
+permissions:
+  contents: read
+concurrency:
+  group: field-pad-tour-0b1113
+  cancel-in-progress: false
+jobs:
+  field_pad_capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      SOURCE_SHA: 0b1113b319002d837ca6769593478ca6323a2fd0
+      SOURCE_TREE: 791205b67736f98138b48805b07ae352e17167b1
+      RENDER_INPUT_SHA: c22e484270ccd4b29d492b29d1935ed16bdbfa2320640f647ee352f490aac7d6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0b1113b319002d837ca6769593478ca6323a2fd0
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify current canonical main before native capture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_SHA"
+      - name: Install verified renderer and encoder
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core ffmpeg
+          python -m pip install Pillow==13.0.0
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Verify immutable public source and prepare ordinary high-quality user profile
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test -z "$(git status --porcelain)"
+          test "$(python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())')" = "$RENDER_INPUT_SHA"
+          test "$(git hash-object src/gameplay/field_pad.gd)" = 19accc81066645cfc7e0f60012d6045d2f2ab132
+          test "$(git hash-object src/gameplay/pad_pages.gd)" = 194a4bf9c41b6bbe5b27bb881ca753c646ce4aa2
+          test "$(git hash-object src/gameplay/player_input.gd)" = d739f739a0c8b7d3c7daaa0cfc4295843cbe01ff
+          test "$(git hash-object src/gameplay/wrist_pad.gd)" = 8343936a79ab11971f5cf090b0e3eb937426d773
+          test "$(git hash-object src/gameplay/hud.gd)" = 8b7dceb5d2745190c8e0cb644d9f2372ef346737
+          test "$(git hash-object src/gameplay/pad_screen.gd)" = 8e100892daef23ccecf6756a446d354696e8d72c
+          test "$(git hash-object src/gameplay/front.gd)" = 85884fa937c4d694bb77b220440532aa56143a72
+          test "$(git hash-object src/world/texas_map.gd)" = 7472d7e9c83e0c56fac6345dc3adf18dd3718cb5
+          test "$(git hash-object src/world/texas.json)" = a6e493698a00e9a56eebcb007100d985900feb01
+          test "$(git hash-object src/world/roadbook.webp)" = 90c0c2fb1478f27089a06f8c2bd71b6aff59ac79
+          test "$(git hash-object src/gameplay/held_hands.gd)" = 8655bb29377f70c0b665bf7b92139f34facd50aa
+          test "$(git hash-object src/beta/start.gd)" = ad8019e41d1f181c2646c530e39722bdbb9b11fd
+          test "$(git hash-object src/tests/campaign_opening.gd)" = 03000b970eb99740faa3faf344e34d49c242d09d
+          test "$(git hash-object src/project.godot)" = a16387c08f87dadecbae9bf018bccd5ad4e2e49a
+          test "$(git hash-object src/main.tscn)" = 66093bf42050519c7eeda30ebfeb20f3c9af2a95
+          test ! -e src/archive/viewmodel/wrist_unit.gltf
+          profile="$RUNNER_TEMP/field-pad-profile"
+          out="$RUNNER_TEMP/current-field-pad"
+          mkdir -p "$profile"/{home,data,config,cache} "$profile/data/LoneStarPlaytest" "$out"/{frames,logs,verification}
+          printf '[video]\nlevel=2\n[input]\nfeel=1.0\n' > "$profile/data/LoneStarPlaytest/settings.cfg"
+          git rev-parse HEAD HEAD^{tree} > "$out/verification/source.txt"
+          printf '%s\n' "$RENDER_INPUT_SHA" > "$out/verification/render-input-sha.txt"
+          godot --version > "$out/verification/godot-version.txt"
+          cp "$profile/data/LoneStarPlaytest/settings.cfg" "$out/verification/capture-user-profile.cfg"
+      - name: Native import only, no build and no owner assets
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/field-pad-profile"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH LONESTAR_OWNER_STORY_START
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/current-field-pad/logs/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/current-field-pad/logs/import.log"; then exit 1; fi
+      - name: Install isolated Field Pad/Atlas observer, no game source changed
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/capture_field_pad.gd" <<'GD'
+          extends SceneTree
+          # Capture-only ordinary input. The canonical flat Field Pad and separate Atlas are untouched.
+          const FRAME_SIZE:=Vector2i(1280,720)
+          const MAX_FRAMES:=288
+          var game
+          var output:=""
+          var phase:=""
+          var capturing:=false
+          var frame_error:=""
+          var samples:Array=[]
+          var pages:Dictionary={}
+          var last_drawn:=-1
+          func _initialize()->void:run.call_deferred()
+          func ok(value:bool,label:String)->bool:
+           print("FIELD_PAD_TOUR ","PASS " if value else "HOLD ",label)
+           return value
+          func hold(reason:String)->void:
+           capturing=false
+           print("FIELD_PAD_TOUR_HOLD ",reason," frames=",samples.size())
+           if RenderingServer.frame_post_draw.is_connected(record):RenderingServer.frame_post_draw.disconnect(record)
+           quit(2)
+          func v(a:Vector3)->Array:return [a.x,a.y,a.z]
+          func capture_transform(t:Transform3D)->Array:return v(t.basis.x)+v(t.basis.y)+v(t.basis.z)+v(t.origin)
+          func record()->void:
+           if not capturing or frame_error or not is_instance_valid(game):return
+           var drawn:=Engine.get_frames_drawn()
+           if drawn<=last_drawn:return
+           last_drawn=drawn
+           if samples.size()>=MAX_FRAMES:frame_error="bounded 12 second clip limit";return
+           var atlas_open:bool=game.corridor.atlas.visible
+           if root.get_camera_3d()!=game.player.camera or (paused and not atlas_open) or game.news.reading() or game.car.driving or game.yard.defense.active:
+            frame_error="ordinary first-person camera/context changed";return
+           var image:=root.get_texture().get_image()
+           if image==null or image.get_size()!=FRAME_SIZE or image.get_data().is_empty():frame_error="actual framebuffer dimensions/data";return
+           var name:="frame-%04d.png"%samples.size()
+           if image.save_png(output.path_join(name))!=OK:frame_error="actual frame file write";return
+           var stock:Dictionary={}
+           for id:String in InventoryState.RESOURCES:stock[id]=game.bag.count(id)
+           samples.append({"index":samples.size(),"file":name,"phase":phase,"render_frame":drawn,"physics_frame":Engine.get_physics_frames(),"player":capture_transform(game.player.global_transform),"camera":capture_transform(game.player.camera.global_transform),"camera_path":str(game.player.camera.get_path()),"atlas_visible":atlas_open,"paused":paused,"pad_tab":game.pad.tab,"pad_cursor":game.pad.cursor,"resources":stock,"modal":game.modal,"screen_kind":game.hud.screen.kind,"wrist":game.wrist.up(),"wrist_model":is_instance_valid(game.wrist.unit),"tracked":game.story.tracked})
+          func key(code:Key)->void:
+           var e:=InputEventKey.new();e.keycode=code;e.physical_keycode=code;e.pressed=true;root.push_input(e)
+           await process_frame
+           var u:=InputEventKey.new();u.keycode=code;u.physical_keycode=code;u.pressed=false;root.push_input(u)
+           await process_frame
+          func wait_frames(count:int)->bool:
+           for i in count:
+            await RenderingServer.frame_post_draw
+            if frame_error:return false
+           return true
+          func run()->void:
+           output=OS.get_environment("FIELD_PAD_TOUR_QA_DIR")
+           if output.is_empty() or DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus":hold("requires explicit output and Forward+ display");return
+           if DirAccess.make_dir_recursive_absolute(output)!=OK:hold("output directory");return
+           if FileAccess.file_exists(output.path_join("frame-0000.png")):hold("fresh output directory only");return
+           if change_scene_to_file("res://beta/start.tscn")!=OK:hold("actual host scene");return
+           await scene_changed
+           var beta=current_scene
+           await process_frame
+           if not ok(beta.menu.opened and beta.menu.selected==0 and beta.menu.display_stop(0)[1]=="Start story","actual fresh canonical title"):hold("title");return
+           await key(KEY_ENTER)
+           for i in 18000:
+            if is_instance_valid(beta.game) and beta.game.news.reading() and not beta.menu.loading:break
+            await process_frame
+           game=beta.game
+           if not ok(is_instance_valid(game) and game.director.acting and game.news.reading() and game.news.pages.size()==4,"actual real four-page hosted campaign"):hold("hosted campaign");return
+           for n in 4:
+            for i in 120:
+             if game.news.turn>=.4:break
+             await process_frame
+            if game.news.turn<.4:hold("actual authored page timing");return
+            await key(KEY_ENTER)
+            if n<3 and (not game.news.reading() or game.news.page!=n+1):hold("real page progression");return
+           for i in 35:await physics_frame
+           if not ok(not paused and not game.news.reading() and game.story.tracked=="act1_timetable" and not Front.touch and game.front.level==2 and game.pad.junk.is_empty() and game.looted.is_empty() and not game.yard.defense.active and root.get_camera_3d()==game.player.camera,"fresh high-quality normal first-person desktop wake; no granted items or raid"):hold("fresh wake/current camera/quality");return
+           if not ok(not is_instance_valid(game.wrist.unit) and not game.wrist.up(),"public source uses actual flat Field Pad, no mounted physical wrist model"):hold("unexpected wrist");return
+           var initial_stock:Dictionary=game.bag.stock.duplicate(true)
+           var initial_story:Array=game.story.order.duplicate()
+           var initial_player:Vector3=game.player.global_position
+           var initial_xp:int=game.progress.xp
+           var initial_tracked:String=game.story.tracked
+           phase="world";capturing=true;RenderingServer.frame_post_draw.connect(record)
+           if not await wait_frames(15):hold(frame_error);return
+           phase="atlas";await key(KEY_N)
+           if not await wait_frames(6):hold(frame_error);return
+           var atlas=game.corridor.atlas
+           if not ok(atlas.visible and paused and atlas.printed and atlas.relief!=null and atlas.catalog.places.size()>10,"ordinary N opens the native printed world Atlas with real map and town data"):hold("actual Atlas");return
+           pages["atlas"]={"printed":atlas.printed,"town_count":atlas.catalog.places.size(),"texture_size":v(Vector3(atlas.relief.get_width(),atlas.relief.get_height(),0))}
+           if not await wait_frames(32):hold(frame_error);return
+           phase="atlas_to_pad";await key(KEY_N)
+           if not await wait_frames(5):hold(frame_error);return
+           if not ok(not atlas.visible and not paused and game.pad.tab<0,"ordinary N closes map state; no visible return claim"):hold("Atlas close state");return
+           phase="inventory";await key(KEY_TAB)
+           if not await wait_frames(5):hold(frame_error);return
+           if not ok(game.pad.tab==0 and game.hud.screen.kind=="pad" and game.modal=="FIELD PAD / Inventory","ordinary Tab opens actual inventory"):hold("inventory open");return
+           var inv:Dictionary=PadPages.items(game,game.pad.cursor)
+           if not ok(inv.rows.size()==game.armory.weapons.size()+2 and not inv.detail.title.is_empty(),"actual inventory list and selected item detail"):hold("actual inventory data");return
+           pages["inventory"]=inv
+           if not await wait_frames(23):hold(frame_error);return
+           await key(KEY_DOWN)
+           if not ok(game.pad.cursor==1 and game.pad.tab==0,"ordinary Down navigates actual inventory row"):hold("inventory navigation");return
+           if not await wait_frames(11):hold(frame_error);return
+           phase="resources";await key(KEY_RIGHT)
+           if not await wait_frames(6):hold(frame_error);return
+           var res:Dictionary=PadPages.resources(game,game.pad.cursor)
+           if not ok(game.pad.tab==1 and game.hud.screen.kind=="pad" and res.rows.size()==6,"ordinary Right selects original six-resource page"):hold("resource page");return
+           for i in 6:
+            if res.rows[i].value!=str(game.bag.count(InventoryState.RESOURCES[i])):hold("actual resource row value");return
+           pages["resources"]=res
+           if not await wait_frames(34):hold(frame_error);return
+           phase="perks";await key(KEY_RIGHT)
+           if not await wait_frames(6):hold(frame_error);return
+           if not ok(game.pad.tab==2 and game.hud.screen.kind=="pad","ordinary Right visits real perks tab"):hold("perks");return
+           pages["perks"]=PadPages.perks(game,game.pad.cursor)
+           if not await wait_frames(7):hold(frame_error);return
+           phase="quests";await key(KEY_RIGHT)
+           if not await wait_frames(6):hold(frame_error);return
+           var journal:Dictionary=PadPages.quests(game,game.pad.cursor)
+           if not ok(game.pad.tab==3 and game.hud.screen.kind=="pad" and PadPages.known(game).has(initial_tracked) and not journal.detail.lead.is_empty(),"ordinary Right opens real journal and existing authored objective"):hold("journal");return
+           pages["quests"]=journal
+           if not await wait_frames(42):hold(frame_error);return
+           capturing=false;RenderingServer.frame_post_draw.disconnect(record)
+           if not ok(game.bag.stock==initial_stock and game.story.order==initial_story and game.story.tracked==initial_tracked and game.progress.xp==initial_xp and game.pad.junk.is_empty() and game.player.global_position.distance_to(initial_player)<.1,"read-only page navigation preserved actual inventory, story, XP and player position"):hold("state preservation");return
+           if not ok(samples.size()>=192 and samples.size()<=288 and not frame_error,"actual captured eight-to-twelve second framebuffer sequence"):hold("duration or frame failure");return
+           for wanted:String in ["world","atlas","atlas_to_pad","inventory","resources","perks","quests"]:
+            if not samples.any(func(row):return row.phase==wanted):hold("missing capture phase "+wanted);return
+           var receipt:=FileAccess.open(output.path_join("receipt.json"),FileAccess.WRITE)
+           if not receipt:hold("capture receipt");return
+           receipt.store_string(JSON.stringify({"source_commit":OS.get_environment("FIELD_PAD_TOUR_SOURCE_COMMIT"),"scope":"actual public Godot Forward+ normal N/Tab/Right/Down keyboard input, canonical flat amber Field Pad, separate printed Atlas, no physical wrist mounted; no visible close/return claim, no UI injection, no earlier footage","render_fps":24,"output_fps":24,"size":[1280,720],"frames":samples,"pages":pages,"initial_stock":initial_stock,"initial_tracked":initial_tracked,"quality":game.front.level},"\t"));receipt.close()
+           print("FIELD_PAD_TOUR_CAPTURE_PASS frames=",samples.size()," duration=",float(samples.size())/24.," actual renderer=",RenderingServer.get_current_rendering_method())
+           # Close only off-camera for orderly teardown. Do not claim a visually clear return.
+           await key(KEY_TAB)
+           await beta.shutdown()
+          GD
+          cp "$RUNNER_TEMP/capture_field_pad.gd" "$RUNNER_TEMP/current-field-pad/verification/capture_field_pad.gd"
+          sha256sum "$RUNNER_TEMP/capture_field_pad.gd" > "$RUNNER_TEMP/current-field-pad/verification/capture-helper.sha256"
+          git diff HEAD --exit-code -- src content assets tools
+      - name: Actual ordinary Field Pad and Atlas input, native renderer capture (one attempt)
+        timeout-minutes: 40
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/field-pad-profile"
+          out="$RUNNER_TEMP/current-field-pad"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          export LONESTAR_FRONT=1 FIELD_PAD_TOUR_QA_DIR="$out/frames" FIELD_PAD_TOUR_SOURCE_COMMIT="$SOURCE_SHA"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH LONESTAR_OWNER_STORY_START QA_DISPLAY_READY
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          test -f "${icds[0]}"
+          export VK_DRIVER_FILES="${icds[0]}" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4
+          set +e
+          timeout --kill-after=20s 2200s xvfb-run -a -s "-screen 0 1280x720x24 -nolisten tcp" bash -c '
+            godot --display-driver x11 --fixed-fps 24 --path src --resolution 1280x720 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$RUNNER_TEMP/capture_field_pad.gd"
+            status=$?
+            echo "ACTUAL_GODOT_EXIT=$status"
+            exit "$status"
+          ' 2>&1 | tee "$out/logs/action.log"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          echo "ACTUAL_WRAPPER_EXIT=${statuses[0]} ACTUAL_LOG_EXIT=${statuses[1]}" | tee -a "$out/logs/action.log"
+          test "${statuses[0]}" = 0 && test "${statuses[1]}" = 0
+          grep -Fxq 'ACTUAL_GODOT_EXIT=0' "$out/logs/action.log"
+          grep -Fxq 'ACTUAL_WRAPPER_EXIT=0 ACTUAL_LOG_EXIT=0' "$out/logs/action.log"
+          grep -Eq 'Forward\+.*llvmpipe|llvmpipe.*Forward\+' "$out/logs/action.log"
+          grep -Fq 'FIELD_PAD_TOUR_CAPTURE_PASS frames=' "$out/logs/action.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|FIELD_PAD_TOUR_HOLD|FIELD_PAD_TOUR HOLD' "$out/logs/action.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content assets tools
+      - name: Verify actual Field Pad/Atlas frames, readable page evidence and source state before encoding
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/current-field-pad"
+          python - "$out" <<'PY'
+          from pathlib import Path
+          from PIL import Image,ImageChops,ImageStat
+          import hashlib,json,sys
+          out=Path(sys.argv[1]); d=out/'frames'; receipt=json.loads((d/'receipt.json').read_text())
+          assert receipt['source_commit']=='0b1113b319002d837ca6769593478ca6323a2fd0'
+          assert receipt['quality']==2 and receipt['size']==[1280,720] and receipt['output_fps']==receipt['render_fps']==24
+          rows=receipt['frames']; n=len(rows); assert 192<=n<=288
+          assert len({r['camera_path'] for r in rows})==1
+          assert all(rows[i]['render_frame']>rows[i-1]['render_frame'] for i in range(1,n))
+          assert all(rows[i]['physics_frame']>=rows[i-1]['physics_frame'] for i in range(1,n))
+          phases=['world','atlas','atlas_to_pad','inventory','resources','perks','quests']
+          seen=list(dict.fromkeys(r['phase'] for r in rows)); assert seen==phases,seen
+          assert all(not r['wrist_model'] and not r['wrist'] for r in rows)
+          initial=rows[0]['resources']
+          assert all(r['resources']==initial and r['tracked']==receipt['initial_tracked'] for r in rows)
+          assert receipt['pages']['atlas']['printed'] and receipt['pages']['atlas']['town_count']>10
+          assert len(receipt['pages']['resources']['rows'])==6 and receipt['pages']['quests']['detail']['lead']
+          assert sorted(p.name for p in d.glob('frame-*.png'))==[f'frame-{i:04d}.png' for i in range(n)]
+          files=[]
+          for i,r in enumerate(rows):
+              assert r['index']==i and r['file']==f'frame-{i:04d}.png'
+              p=d/r['file']; raw=p.read_bytes()
+              with Image.open(p) as im:
+                  im.load(); assert im.size==(1280,720) and im.format=='PNG'
+                  pixels=list(im.convert('RGB').resize((32,18)).getdata())
+                  mean=sum(.2126*x+.7152*y+.0722*z for x,y,z in pixels)/(len(pixels)*255)
+                  assert .005<mean<.95,(i,mean)
+              files.append({'index':i,'name':p.name,'sha256':hashlib.sha256(raw).hexdigest(),'luma':mean,'phase':r['phase']})
+          assert len({r['sha256'] for r in files})>=10
+          # Every supplied sample is an actual frame with corresponding observed native UI state.
+          predicates={'world':lambda r:not r['atlas_visible'] and r['pad_tab']<0,'atlas':lambda r:r['atlas_visible'] and r['paused'],'inventory':lambda r:r['pad_tab']==0 and r['screen_kind']=='pad','resources':lambda r:r['pad_tab']==1 and r['screen_kind']=='pad','perks':lambda r:r['pad_tab']==2 and r['screen_kind']=='pad','quests':lambda r:r['pad_tab']==3 and r['screen_kind']=='pad'}
+          selected={}; thumbs={}
+          for phase,match in predicates.items():
+              indices=[i for i,r in enumerate(rows) if r['phase']==phase and match(r)]
+              assert len(indices)>=8,(phase,indices)
+              idx=indices[len(indices)//2]; selected[phase]={'sample_index':idx,'actual_range':[indices[0],indices[-1]]}
+              raw=(d/rows[idx]['file']).read_bytes(); (out/'verification'/f'{phase}.png').write_bytes(raw)
+              with Image.open(d/rows[idx]['file']) as im: thumbs[phase]=im.convert('RGB').resize((320,180))
+          # Guard gross stale-canvas or black-frame mistakes. Human still reviews readable text.
+          deltas={}
+          for a,b in [('world','atlas'),('atlas','inventory'),('inventory','resources'),('resources','quests')]:
+              delta=sum(ImageStat.Stat(ImageChops.difference(thumbs[a],thumbs[b])).mean)/(3*255)
+              deltas[f'{a}_to_{b}']=delta
+              assert delta>.0008,(a,b,delta)
+          (out/'verification'/'page-visual-receipt.json').write_text(json.dumps({'selected':selected,'actual_visual_deltas':deltas},indent=2)+'\n')
+          (out/'verification'/'frame-hashes.json').write_text(json.dumps(files,indent=2)+'\n')
+          (out/'verification'/'frame-count.txt').write_text(str(n)+'\n')
+          (out/'receipt.json').write_bytes((d/'receipt.json').read_bytes())
+          print('FIELD_PAD_TOUR_ACTUAL_FRAME_RECEIPT_PASS',n,selected,deltas)
+          PY
+          count=$(cat "$out/verification/frame-count.txt")
+          ffmpeg -nostdin -hide_banner -loglevel error -framerate 24 -start_number 0 -i "$out/frames/frame-%04d.png" -frames:v "$count" -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p -an -movflags +faststart "$out/Lone-Star-Actual-Field-Pad-Atlas-Tour.mp4"
+          ffprobe -v error -count_frames -show_streams -show_format -of json "$out/Lone-Star-Actual-Field-Pad-Atlas-Tour.mp4" > "$out/verification/ffprobe.json"
+          python - "$out" "$count" <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          out,n=Path(sys.argv[1]),int(sys.argv[2]); f=json.loads((out/'verification/ffprobe.json').read_text())
+          assert len(f['streams'])==1
+          s=f['streams'][0]; assert s['codec_type']=='video' and s['width']==1280 and s['height']==720 and s['nb_read_frames']==str(n) and s['r_frame_rate']=='24/1'
+          assert abs(float(f['format']['duration'])-n/24)<.05
+          p=out/'Lone-Star-Actual-Field-Pad-Atlas-Tour.mp4'
+          (out/'verification'/'encoded.json').write_text(json.dumps({'source_commit':'0b1113b319002d837ca6769593478ca6323a2fd0','capture':'native current-map and actual flat Field Pad normal input, separate printed Atlas, original current amber UI, no physical wrist model or visible return claim','frames':n,'duration_seconds':n/24,'fps':24,'resolution':[1280,720],'audio':False,'video_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'video_bytes':p.stat().st_size},indent=2)+'\n')
+          PY
+      - name: Verify unchanged current canonical main before artifact release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())')" = "$RENDER_INPUT_SHA"
+          git diff HEAD --exit-code -- src content assets tools
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: current-source-actual-field-pad-atlas-tour
+          path: |
+            ${{ runner.temp }}/current-field-pad/Lone-Star-Actual-Field-Pad-Atlas-Tour.mp4
+            ${{ runner.temp }}/current-field-pad/receipt.json
+            ${{ runner.temp }}/current-field-pad/logs/
+            ${{ runner.temp }}/current-field-pad/verification/
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        if: failure() || cancelled()
+        with:
+          name: current-source-field-pad-tour-HOLD-diagnostics
+          path: |
+            ${{ runner.temp }}/current-field-pad/logs/
+            ${{ runner.temp }}/current-field-pad/verification/
+            ${{ runner.temp }}/current-field-pad/frames/receipt.json
+          if-no-files-found: warn
+          retention-days: 3

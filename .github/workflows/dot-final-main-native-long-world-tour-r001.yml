@@ -1,0 +1,286 @@
+name: Fresh longer exact-main Texas world tour
+on:
+  push:
+    branches: [dot/final-main-long-world-tour-r001]
+    paths: ['.github/workflows/dot-final-main-native-long-world-tour-r001.yml']
+permissions:
+  contents: read
+concurrency:
+  group: final-merged-source-fresh-long-world-tour-r001
+  cancel-in-progress: false
+jobs:
+  scenic:
+    name: Fresh native locations ${{ matrix.group }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - group: brazos-north
+            views: "yard_aerial roundhouse_gi_on highway_hero river_bridge fort_hood"
+          - group: texas-landmarks
+            views: "poseidon paluxy dealey stockyards walk"
+    env:
+      SOURCE_SHA: 0b1113b319002d837ca6769593478ca6323a2fd0
+      SOURCE_TREE: 791205b67736f98138b48805b07ae352e17167b1
+      SOURCE_RENDER_INPUT_SHA: c22e484270ccd4b29d492b29d1935ed16bdbfa2320640f647ee352f490aac7d6
+      # STAGED ONLY: DO NOT PUBLISH UNTIL OFFICIAL MERGED MAIN VERIFIED. Replace SOURCE_SHA/TREE with exact accepted canonical main commit/tree; render input must match accepted final evidence.
+      CAPTURE_VIEWS: ${{ matrix.views }}
+      CAPTURE_GROUP: ${{ matrix.group }}
+      # Exact existing bookmark; turntable is clearer in actual prior native stills.
+      ROUNDHOUSE_BOOKMARK: "01_roundhouse_skylight_godrays"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0b1113b319002d837ca6769593478ca6323a2fd0
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install verified renderer and encoder
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core ffmpeg
+          python -m pip install Pillow==13.0.0
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Verify accepted merged source and original capture helpers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test -z "$(git status --porcelain)"
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test "$(git hash-object tools/trailer_track.gd)" = d0f47da79f6de3edc2bb506a769b4be32c4618ef
+          test "$(git hash-object tools/capture_load.gd)" = 6b22711c95c53fc3b44127f5df97e5fd1dcb7532
+          test "$(git hash-object src/world/garden.gd)" = 19ccea7c61d7f38053112d37753009e3a14e596a
+          test "$(git hash-object src/rendering/bookmarks.gd)" = bbafddb216443dfd2d3c3b7422a50d4c28b284bf
+          test "$(git hash-object src/main.tscn)" = 66093bf42050519c7eeda30ebfeb20f3c9af2a95
+          test "$(git hash-object tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          test "$(git hash-object content/zones/fort_hood.json)" = 56d87db76d361335a8dbee694c7d1aea1aacdf14
+          test "$(git hash-object content/zones/sector_index.json)" = b449b616bedc4f625b1fe616d4b99583a1f3fac0
+          test "$(git hash-object content/zones/boneyard.json)" = 173628fd442e3695736822faea3e7c82a0b3c1cd
+          actual_input="$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')"
+          test "$actual_input" = "$SOURCE_RENDER_INPUT_SHA"
+          base="$RUNNER_TEMP/final-scenic"
+          mkdir -p "$base"/{stills,logs,video,verification} "$RUNNER_TEMP/final-capture-profile"/{home,data,config,cache}
+          git rev-parse HEAD HEAD^{tree} > "$base/verification/source.txt"
+          printf "%s\n" "$actual_input" > "$base/verification/render-input-sha256.txt"
+          godot --version > "$base/verification/godot-version.txt"
+          dpkg-query -W xvfb mesa-vulkan-drivers libvulkan1 ffmpeg > "$base/verification/renderer-packages.txt"
+          git diff HEAD --exit-code -- src content assets tools
+      - name: Import native public tracked assets only
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/final-capture-profile"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH LONESTAR_OWNER_STORY_START
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/final-scenic/logs/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/final-scenic/logs/import.log"; then exit 1; fi
+      - name: Exact isolated long camera helpers; native parser gate
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/final-scenic"
+          profile="$RUNNER_TEMP/final-capture-profile"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          python - <<'PY'
+          import base64,hashlib
+          from pathlib import Path
+          p=Path('tools/capture_long_world_tour.gd');assert not p.exists()
+          p.write_bytes(base64.b64decode('ZXh0ZW5kcyBTY2VuZVRyZWUKCmNvbnN0IFNIT1RTID0gcHJlbG9hZCgicmVzOi8vcmVuZGVyaW5nL2Jvb2ttYXJrcy5nZCIpLlNIT1RTCnZhciBmb2xkZXIgOj0gT1MuZ2V0X2Vudmlyb25tZW50KCJRQV9ESVIiKQoKZnVuYyBfaW5pdGlhbGl6ZSgpIC0+IHZvaWQ6CgljYXB0dXJlLmNhbGxfZGVmZXJyZWQoKQoKCmZ1bmMgY2FwdHVyZSgpIC0+IHZvaWQ6CglpZiBEaXNwbGF5U2VydmVyLmdldF9uYW1lKCkgPT0gImhlYWRsZXNzIiBvciBSZW5kZXJpbmdTZXJ2ZXIuZ2V0X2N1cnJlbnRfcmVuZGVyaW5nX21ldGhvZCgpICE9ICJmb3J3YXJkX3BsdXMiOgoJCXB1c2hfZXJyb3IoIkZvcndhcmQrIHdpdGggYSByZWFsIGRpc3BsYXkgcmVxdWlyZWQiKQoJCXF1aXQoMSkKCQlyZXR1cm4KCXZhciB6b25lIDo9IChsb2FkKCJyZXM6Ly9tYWluLnRzY24iKSBhcyBQYWNrZWRTY2VuZSkuaW5zdGFudGlhdGUoKQoJcm9vdC5hZGRfY2hpbGQoem9uZSkKCXpvbmUuZ2FyZGVuLmFwcGx5X3F1YWxpdHkoT1MuZ2V0X2Vudmlyb25tZW50KCJDSVRZX1BSSU5UIikhPSIxIikKCXByaW50KCJGb3J3YXJkKyBzY2FsZSAiLHJvb3Quc2NhbGluZ18zZF9zY2FsZSwiIEZTUjIgIixyb290LnNjYWxpbmdfM2RfbW9kZT09Vmlld3BvcnQuU0NBTElOR18zRF9NT0RFX0ZTUjIpCgl6b25lLmdldF9ub2RlKCJQbGF5ZXIiKS5wcm9jZXNzX21vZGUgPSBOb2RlLlBST0NFU1NfTU9ERV9ESVNBQkxFRAoJIyBJbnB1dCB1c2VzIFBST0NFU1NfTU9ERV9BTFdBWVMgc28gcGF1c2luZyB0aGUgY29udHJvbGxlciBhbG9uZSBzdGlsbCBicmFrZXMgdGhlIGNhci4KCWZvciBjaGlsZCBpbiB6b25lLmdldF9ub2RlKCJQbGF5ZXIiKS5nZXRfY2hpbGRyZW4oKToKCQlpZiBjaGlsZC5nZXRfc2NyaXB0KCk9PXByZWxvYWQoInJlczovL2dhbWVwbGF5L3BsYXllcl9pbnB1dC5nZCIpOgoJCQljaGlsZC5wcm9jZXNzX21vZGUgPSBOb2RlLlBST0NFU1NfTU9ERV9ESVNBQkxFRAoJIyBUaGUgdmlld21vZGVsIGhhbmdzIGluIHRoZSB3b3JsZCBhdCB0aGUgc3Bhd24gcG9pbnQuIEtlZXAgaXQgb3V0IG9mIGFyY2hpdGVjdHVyZSB2aWV3cy4KCXpvbmUuZ2V0X25vZGUoIlBsYXllci9FeWVzL1dlYXBvblZpZXciKS52aXNpYmxlID0gZmFsc2UKCXZhciBjYW1lcmEgOj0gQ2FtZXJhM0QubmV3KCkKCWNhbWVyYS5mb3YgPSA3MAoJcm9vdC5hZGRfY2hpbGQoY2FtZXJhKQoJY2FtZXJhLm1ha2VfY3VycmVudCgpCgl2YXIgYm91bmRzIDo9IHsidHJpYW5nbGVzIjowLCAic3VyZmFjZXMiOjB9Cglmb3Igbm9kZSBpbiB6b25lLmZpbmRfY2hpbGRyZW4oIioiLCJNZXNoSW5zdGFuY2UzRCIsdHJ1ZSxmYWxzZSk6CgkJYm91bmRzLnRyaWFuZ2xlcyArPSBub2RlLm1lc2guZ2V0X2ZhY2VzKCkuc2l6ZSgpLzMKCQlib3VuZHMuc3VyZmFjZXMgKz0gbm9kZS5tZXNoLmdldF9zdXJmYWNlX2NvdW50KCkKCXZhciBhcmdzIDo9IE9TLmdldF9jbWRsaW5lX3VzZXJfYXJncygpCglpZiBhcmdzLmhhcygieWFyZF9hZXJpYWwiKToKCQl2YXIgZ2FtZT16b25lLmdldF9ub2RlKCJHYW1lIikKCQlnYW1lLmh1ZC5oaWRlKCkKCQljYW1lcmEucG9zaXRpb249VmVjdG9yMyg3Niw0Myw4MykKCQljYW1lcmEuZm92PTU4CgkJdmFyIGFpbTo9VmVjdG9yMygwLDIsLTMpCgkJY2FtZXJhLmxvb2tfYXQoYWltKQoJCXZhciB3b3JsZD1nYW1lLmNvcnJpZG9yCgkJd29ybGQuc2V0X3BoeXNpY3NfcHJvY2VzcyhmYWxzZSkKCQlnYW1lLnBsYXllci5wb3NpdGlvbj1jYW1lcmEucG9zaXRpb24KCQl3b3JsZC5yZWZyZXNoKGNhbWVyYS5wb3NpdGlvbikKCQl3b3JsZC5kaXJlY3Rvci51cGRhdGUoY2FtZXJhLnBvc2l0aW9uLDUpCgkJUmVuZGVyaW5nU2VydmVyLnJlbmRlcl9sb29wX2VuYWJsZWQ9ZmFsc2UKCQl2YXIgbG9hZGVyPWxvYWQoZ2V0X3NjcmlwdCgpLnJlc291cmNlX3BhdGguZ2V0X2Jhc2VfZGlyKCkucGF0aF9qb2luKCJjYXB0dXJlX2xvYWQuZ2QiKSkKCQl2YXIgc2V0dGxlZDpib29sPWxvYWRlci5zZXR0bGUod29ybGQpCgkJUmVuZGVyaW5nU2VydmVyLnJlbmRlcl9sb29wX2VuYWJsZWQ9dHJ1ZQoJCWlmIG5vdCBzZXR0bGVkIG9yIHdvcmxkLnNlY3RvcnMuZmFpbGVkIG9yIHdvcmxkLmNpdGllcy5idXN5KCkgb3Igd29ybGQuc2VjdG9ycy5idXN5KCk6CgkJCXB1c2hfZXJyb3IoIlVuc2V0dGxlZCBhY3R1YWwgQm9uZXlhcmQgYWVyaWFsIikKCQkJcXVpdCgxKQoJCQlyZXR1cm4KCQlmb3IgZnJhbWUgaW4gMTY6CgkJCWF3YWl0IHByb2Nlc3NfZnJhbWUKCQlhd2FpdCBSZW5kZXJpbmdTZXJ2ZXIuZnJhbWVfcG9zdF9kcmF3CgkJaWYgbm90IHNhdmVfZnJhbWUoInlhcmRfYWVyaWFsIixzY2VuZV9jb3VudHMoem9uZSkpOgoJCQlxdWl0KDEpCgkJCXJldHVybgoJCXZhciB0cmFja2VyPWxvYWQoZ2V0X3NjcmlwdCgpLnJlc291cmNlX3BhdGguZ2V0X2Jhc2VfZGlyKCkucGF0aF9qb2luKCJ0cmFpbGVyX3RyYWNrX2xvbmcuZ2QiKSkKCQlwcmludCgiQUNUVUFMX05BVElWRV9UUkFDS19CRUdJTiB5YXJkX2FlcmlhbCIpCgkJaWYgbm90IGF3YWl0IHRyYWNrZXIudHJhY2soY2FtZXJhLCJ5YXJkX2FlcmlhbCIsYWltKToKCQkJcXVpdCgxKQoJCQlyZXR1cm4KCQlwcmludCgiQUNUVUFMX05BVElWRV9UUkFDS19DT01QTEVURSB5YXJkX2FlcmlhbCIpCgkJYXdhaXQgcHJvY2Vzc19mcmFtZQoJCXF1aXQoMCkKCQlyZXR1cm4KCWlmIGFyZ3MuaGFzKCJ3b3JsZCIpOgoJCXZhciBzdWNjZXNzOiBib29sID0gYXdhaXQgY29ycmlkb3Jfdmlld3Moem9uZSxjYW1lcmEpCgkJaWYgT1MuZ2V0X2Vudmlyb25tZW50KCJRQV9FWFBMSUNJVF9URUFSRE9XTiIpID09ICIxIjoKCQkJdmFyIGxpZmVjeWNsZSA9IGxvYWQoZ2V0X3NjcmlwdCgpLnJlc291cmNlX3BhdGguZ2V0X2Jhc2VfZGlyKCkucGF0aF9qb2luKCJjYXB0dXJlX3RlYXJkb3duLmdkIikpCgkJCXN1Y2Nlc3MgPSBhd2FpdCBsaWZlY3ljbGUuZmluaXNoKHNlbGYsem9uZSxjYW1lcmEsc3VjY2VzcykKCQllbHNlOgoJCQlhd2FpdCBwcm9jZXNzX2ZyYW1lCgkJcXVpdCgwIGlmIHN1Y2Nlc3MgZWxzZSAxKQoJCXJldHVybgoJdmFyIHJpZyA9IHpvbmUubGlnaHRpbmcKCWlmIGFyZ3MuaXNfZW1wdHkoKSBvciBhcmdzWzBdID09ICJ5YXJkX292ZXJ2aWV3IjoKCQl2YXIgb3ZlcnZpZXcgPSB6b25lLmdldF9ub2RlKCJHYW1lIikub3ZlcnZpZXcKCQlvdmVydmlldy50b2dnbGUoKQoJCWZvciBmcmFtZSBpbiAxNjoKCQkJYXdhaXQgcHJvY2Vzc19mcmFtZQoJCWF3YWl0IFJlbmRlcmluZ1NlcnZlci5mcmFtZV9wb3N0X2RyYXcKCQlpZiBub3Qgc2F2ZV9mcmFtZSgiZGVmZW5zZV9tYXAiLGJvdW5kcyk6CgkJCXF1aXQoMSkKCQkJcmV0dXJuCgkJIyBQcmVzZXJ2ZSB0aGUgc2FtZSBvcnRob2dyYXBoaWMgcHJvamVjdGlvbiBmb3IgdGhlIHVub2JzdHJ1Y3RlZCB2aWV3LgoJCW92ZXJ2aWV3LmhpZGUoKQoJCWZvciBmcmFtZSBpbiAyOgoJCQlhd2FpdCBwcm9jZXNzX2ZyYW1lCgkJYXdhaXQgUmVuZGVyaW5nU2VydmVyLmZyYW1lX3Bvc3RfZHJhdwoJCWlmIG5vdCBzYXZlX2ZyYW1lKCJ5YXJkX292ZXJ2aWV3Iixib3VuZHMpOgoJCQlxdWl0KDEpCgkJCXJldHVybgoJCW92ZXJ2aWV3LnNob3coKQoJCW92ZXJ2aWV3LnRvZ2dsZSgpCgkJY2FtZXJhLm1ha2VfY3VycmVudCgpCglmb3Igc3RhdGUgaW4gWyJvbiIsIm9mZiJdOgoJCSMgS2VlcCBzdW4sIGxvY2FsIGxhbXBzLCBmb2csIHJlZmxlY3Rpb24sIGV4cG9zdXJlIGFuZCBBTyBpZGVudGljYWwuCgkJem9uZS5saWdodGluZy5oeWJyaWQuZW5hYmxlKHN0YXRlID09ICJvbiIpCgkJIyBaZXJvIHRoZSByZXNpZHVhbCBjb250cmlidXRpb24gd2l0aG91dCBzd2l0Y2hpbmcgdG8gc2t5IGFtYmllbnQgZmFsbGJhY2suCgkJem9uZS5saWdodGluZy5lbnYuc2RmZ2lfZW5lcmd5ID0gLjIyIGlmIHN0YXRlID09ICJvbiIgZWxzZSAwLjAKCQlmb3Igc2hvdCBpbiBTSE9UUzoKCQkJaWYgT1MuZ2V0X2NtZGxpbmVfdXNlcl9hcmdzKCkuc2l6ZSgpIGFuZCBzaG90WzBdICE9IE9TLmdldF9jbWRsaW5lX3VzZXJfYXJncygpWzBdOgoJCQkJY29udGludWUKCQkJIyBUaGUgYnJpZ2h0IHNreWxpZ2h0IG90aGVyd2lzZSBkcml2ZXMgdGhlIG1ldGVyIHRvIG9wcG9zaXRlIGxpbWl0cy4KCQkJem9uZS5saWdodGluZy5leHBvc3VyZS5hdXRvX2V4cG9zdXJlX21pbl9leHBvc3VyZV92YWx1ZSA9IDMuMCBpZiBzaG90ID09IFNIT1RTWzFdIGVsc2UgNC4wCgkJCXJpZy5leHBvc3VyZS5hdXRvX2V4cG9zdXJlX21heF9leHBvc3VyZV92YWx1ZSA9IHJpZy5leHBvc3VyZS5hdXRvX2V4cG9zdXJlX21pbl9leHBvc3VyZV92YWx1ZQoJCQljYW1lcmEucG9zaXRpb24gPSBzaG90WzFdCgkJCWNhbWVyYS5sb29rX2F0KHNob3RbMl0pCgkJCXZhciBpZDogU3RyaW5nID0gc2hvdFswXSArICJfZ2lfIiArIHN0YXRlCgkJCWZvciBmcmFtZSBpbiAxNjoKCQkJCWlmIGZyYW1lICUgNSA9PSAwOgoJCQkJCXByaW50KGlkLCAiIHNldHRsaW5nICIsIGZyYW1lLCAiIGF0ICIsIFRpbWUuZ2V0X3RpY2tzX21zZWMoKSwgIm1zIikKCQkJCWF3YWl0IHByb2Nlc3NfZnJhbWUKCQkJYXdhaXQgUmVuZGVyaW5nU2VydmVyLmZyYW1lX3Bvc3RfZHJhdwoJCQlpZiBub3Qgc2F2ZV9mcmFtZShpZCxib3VuZHMpOgoJCQkJcXVpdCgxKQoJCQkJcmV0dXJuCgkJCSMgQ2FwdHVyZS1vbmx5OiB0cmFjayBHSS1vbiBmcm9tIHRoZSBleGFjdCBleGlzdGluZyBSb3VuZGhvdXNlIGNhbWVyYS9haW07CgkJCSMgdGhlIHVudG91Y2hlZCBvcmlnaW5hbCBHSS1vZmYgc3RpbGwgYW5kIHRlYXJkb3duIGNvbnRpbnVlIGFmdGVyd2FyZHMuCgkJCWlmIHN0YXRlID09ICJvbiIgYW5kIE9TLmdldF9lbnZpcm9ubWVudCgiVFJBSUxFUl9ESVIiKSAhPSAiIiBhbmQgYXJncy5zaXplKCkgPT0gMSBhbmQgYXJnc1swXSA9PSBzaG90WzBdOgoJCQkJdmFyIHJvb21fdHJhY2tlciA9IGxvYWQoZ2V0X3NjcmlwdCgpLnJlc291cmNlX3BhdGguZ2V0X2Jhc2VfZGlyKCkucGF0aF9qb2luKCJ0cmFpbGVyX3RyYWNrX2xvbmcuZ2QiKSkKCQkJCXByaW50KCJBQ1RVQUxfTkFUSVZFX1RSQUNLX0JFR0lOIHJvdW5kaG91c2VfZ2lfb24iKQoJCQkJaWYgbm90IGF3YWl0IHJvb21fdHJhY2tlci50cmFjayhjYW1lcmEsInJvdW5kaG91c2VfZ2lfb24iLHNob3RbMl0pOgoJCQkJCXF1aXQoMSkKCQkJCQlyZXR1cm4KCQkJCXByaW50KCJBQ1RVQUxfTkFUSVZFX1RSQUNLX0NPTVBMRVRFIHJvdW5kaG91c2VfZ2lfb24iKQoJaWYgYXJncy5pc19lbXB0eSgpIG9yIGFyZ3NbMF09PSJwb3dlcl9iYXkiOgoJCXpvbmUubGlnaHRpbmcuaHlicmlkLmVuYWJsZSh0cnVlKQoJCXpvbmUubGlnaHRpbmcuZW52LnNkZmdpX2VuZXJneSA9IC4yMgoJCXZhciBnYW1lID0gem9uZS5nZXRfbm9kZSgiR2FtZSIpCgkJdmFyIHlhcmQgPSBnYW1lLnlhcmQKCQlnYW1lLnBsYXllci5wb3NpdGlvbiA9IFZlY3RvcjMoMTQsLjAwMyw1KQoJCWF3YWl0IHBoeXNpY3NfZnJhbWUKCQl2YXIgZ2VuZXJhdG9yIDo9IFZlY3RvcjMoMTEsMCw1KQoJCXZhciBndW4gOj0gVmVjdG9yMygxNCwwLDIpCgkJdmFyIGxhbXAgOj0gVmVjdG9yMygxMCwwLDUpCgkJdmFyIHJlYWR5OiBib29sID0geWFyZC5wbGFjZSgiZ2VuZXJhdG9yIixnZW5lcmF0b3IpIGFuZCB5YXJkLnBsYWNlKCJhdXRvX3R1cnJldCIsZ3VuKSBhbmQgeWFyZC5wbGFjZSgibGlnaHQiLGxhbXApCgkJaWYgbm90IHJlYWR5IG9yIG5vdCB5YXJkLmdyaWQuY29ubmVjdF93aXJlKGdlbmVyYXRvcixndW4pIG9yIG5vdCB5YXJkLmdyaWQuY29ubmVjdF93aXJlKGdlbmVyYXRvcixsYW1wKToKCQkJcHVzaF9lcnJvcigiUG93ZXJlZCB5YXJkIHNldHVwIGZhaWxlZCIpCgkJCXF1aXQoMSkKCQkJcmV0dXJuCgkJaWYgbm90IHByZWxvYWQoInJlczovL3Rlc3RzL3JlbmRlcl9iYXlfZml4dHVyZS5nZCIpLnBsYWNlX2Zvcl9iYXkoZ2FtZSxnYW1lLmNhcikgb3Igbm90IGdhbWUuY2FyLmluc3RhbGxfdmVoaWNsZV9tb2QoInJvb2ZfbW91bnQiLCJoZWF2eV9tZyIpOgoJCQlwdXNoX2Vycm9yKCJCYXkgc2V0dXAgZmFpbGVkIikKCQkJcXVpdCgxKQoJCQlyZXR1cm4KCQljYW1lcmEucG9zaXRpb24gPSBWZWN0b3IzKDQsOC41LDkpCgkJY2FtZXJhLmxvb2tfYXQoVmVjdG9yMygxMywxLDkpKQoJCWZvciBmcmFtZSBpbiAxNjoKCQkJYXdhaXQgcHJvY2Vzc19mcmFtZQoJCWF3YWl0IFJlbmRlcmluZ1NlcnZlci5mcmFtZV9wb3N0X2RyYXcKCQlpZiBub3Qgc2F2ZV9mcmFtZSgicG93ZXJfYmF5IixzY2VuZV9jb3VudHMoem9uZSkpOgoJCQlxdWl0KDEpCgkJCXJldHVybgoJaWYgYXJncy5pc19lbXB0eSgpIG9yIGFyZ3NbMF09PSJpMzVfZHJpdmUiOgoJCXZhciBkcml2ZXIgPSB6b25lLmdldF9ub2RlKCJHYW1lIikKCQlhd2FpdCBwaHlzaWNzX2ZyYW1lCgkJYXdhaXQgcHJvY2Vzc19mcmFtZQoJCXZhciBjYXIgPSBkcml2ZXIuY2FyCgkJaWYgbm90IGNhci5tb3VudHMucm9vZl9tb3VudCBhbmQgKG5vdCBwcmVsb2FkKCJyZXM6Ly90ZXN0cy9yZW5kZXJfYmF5X2ZpeHR1cmUuZ2QiKS5wbGFjZV9mb3JfYmF5KGRyaXZlcixjYXIpIG9yIG5vdCBjYXIuaW5zdGFsbF92ZWhpY2xlX21vZCgicm9vZl9tb3VudCIsImhlYXZ5X21nIikpOgoJCQlwdXNoX2Vycm9yKCJIaWdod2F5IG1vdW50IGZhaWxlZCIpCgkJCXF1aXQoMSkKCQkJcmV0dXJuCgkJaWYgbm90IHByZWxvYWQoInJlczovL3Rlc3RzL3JlbmRlcl9iYXlfZml4dHVyZS5nZCIpLnBsYWNlX2Zvcl9ib2FyZGluZyhkcml2ZXIsY2FyKSBvciBub3QgY2FyLmVudGVyX3ZlaGljbGUoKToKCQkJcHVzaF9lcnJvcigiSGlnaHdheSBkcml2ZXIgc2V0dXAgZmFpbGVkIikKCQkJcXVpdCgxKQoJCQlyZXR1cm4KCQl2YXIgc3RhcnQ6IFZlY3RvcjMgPSBkcml2ZXIuY29ycmlkb3IucG9zaXRpb24rZHJpdmVyLmNvcnJpZG9yLnJvYWRzWzBdLmF0X25vcnRoKGRyaXZlci5jb3JyaWRvci5wbGFuLnN0YXRpb25zWzFdLm5vcnRoLTEzMykKCQljYXIucG9zaXRpb24gPSBzdGFydCtWZWN0b3IzKDIuMiwuNjcsMCkKCQljYXIucm90YXRpb24gPSBWZWN0b3IzKDAsUEksMCkKCQljYXIubGluZWFyX3ZlbG9jaXR5ID0gVmVjdG9yMy5aRVJPCgkJY2FyLmFuZ3VsYXJfdmVsb2NpdHkgPSBWZWN0b3IzLlpFUk8KCQlkcml2ZXIuY29ycmlkb3IucmVmcmVzaChjYXIucG9zaXRpb24pCgkJY2FyLmRyaXZlKFZlY3RvcjIoMCwuNjUpKQoJCWZvciBmcmFtZSBpbiAyMDoKCQkJYXdhaXQgcHJvY2Vzc19mcmFtZQoJCWF3YWl0IFJlbmRlcmluZ1NlcnZlci5mcmFtZV9wb3N0X2RyYXcKCQlwcmludCgiRHJpdmVyICIsY2FyLnBvc2l0aW9uLCIgdmVsb2NpdHkgIixjYXIubGluZWFyX3ZlbG9jaXR5LCIgY2FtZXJhICIsZHJpdmVyLmNvbnZlcnNhdGlvbi5jYW1lcmEuZ2xvYmFsX3Bvc2l0aW9uLCIgY3VycmVudCAiLGRyaXZlci5jb252ZXJzYXRpb24uY2FtZXJhLmN1cnJlbnQpCgkJaWYgbm90IGRyaXZlci5jb252ZXJzYXRpb24uY2FtZXJhLmN1cnJlbnQgb3IgY2FyLnBvc2l0aW9uLno+PXN0YXJ0Lnogb3Igbm90IHNhdmVfZnJhbWUoImkzNV9kcml2ZSIsc2NlbmVfY291bnRzKHpvbmUpKToKCQkJcHVzaF9lcnJvcigiSGlnaHdheSBjYW1lcmEgZGlkIG5vdCBjYXB0dXJlIHRoZSBtb3ZpbmcgdmVoaWNsZSIpCgkJCXF1aXQoMSkKCQkJcmV0dXJuCgkjIExldCB0aGUgcmVuZGVyZXIgcmVsZWFzZSBmcmFtZV9wb3N0X2RyYXcgYmVmb3JlIHRlYXJpbmcgZG93biB3b3JsZCByZXNvdXJjZXMuCglhd2FpdCBwcm9jZXNzX2ZyYW1lCglxdWl0KDApCgoKZnVuYyBzY2VuZV9jb3VudHMoem9uZTogTm9kZSkgLT4gRGljdGlvbmFyeToKCXZhciBjb3VudHMgOj0geyJ0cmlhbmdsZXMiOjAsInN1cmZhY2VzIjowfQoJZm9yIG5vZGUgaW4gem9uZS5maW5kX2NoaWxkcmVuKCIqIiwiTWVzaEluc3RhbmNlM0QiLHRydWUsZmFsc2UpOgoJCWlmIG5vZGUubWVzaCBhbmQgbm9kZS5pc192aXNpYmxlX2luX3RyZWUoKToKCQkJY291bnRzLnRyaWFuZ2xlcyArPSBub2RlLm1lc2guZ2V0X2ZhY2VzKCkuc2l6ZSgpLzMKCQkJY291bnRzLnN1cmZhY2VzICs9IG5vZGUubWVzaC5nZXRfc3VyZmFjZV9jb3VudCgpCglmb3Igbm9kZSBpbiB6b25lLmZpbmRfY2hpbGRyZW4oIioiLCJNdWx0aU1lc2hJbnN0YW5jZTNEIix0cnVlLGZhbHNlKToKCQl2YXIgYmF0Y2g6IE11bHRpTWVzaCA9IG5vZGUubXVsdGltZXNoCgkJaWYgYmF0Y2ggYW5kIGJhdGNoLm1lc2ggYW5kIG5vZGUuaXNfdmlzaWJsZV9pbl90cmVlKCk6CgkJCWNvdW50cy50cmlhbmdsZXMgKz0gYmF0Y2gubWVzaC5nZXRfZmFjZXMoKS5zaXplKCkvMypiYXRjaC5pbnN0YW5jZV9jb3VudAoJCQljb3VudHMuc3VyZmFjZXMgKz0gYmF0Y2gubWVzaC5nZXRfc3VyZmFjZV9jb3VudCgpCglyZXR1cm4gY291bnRzCgoKZnVuYyBzYXZlX2ZyYW1lKGlkOiBTdHJpbmcsYm91bmRzOiBEaWN0aW9uYXJ5KSAtPiBib29sOgoJdmFyIGltYWdlIDo9IHJvb3QuZ2V0X3RleHR1cmUoKS5nZXRfaW1hZ2UoKQoJdmFyIHBhdGggOj0gZm9sZGVyLnBhdGhfam9pbihpZCArICIucG5nIikKCWlmIGltYWdlID09IG51bGwgb3IgaW1hZ2UuZ2V0X3NpemUoKSAhPSBWZWN0b3IyaSgxMjgwLDcyMCkgb3IgaW1hZ2Uuc2F2ZV9wbmcocGF0aCkgIT0gT0s6CgkJcHVzaF9lcnJvcigiSW52YWxpZCBjYXB0dXJlICIgKyBwYXRoKQoJCXJldHVybiBmYWxzZQoJdmFyIGNoZWNrIDo9IEltYWdlLmxvYWRfZnJvbV9maWxlKHBhdGgpCgljaGVjay5yZXNpemUoMzIsMTgsIEltYWdlLklOVEVSUE9MQVRFX0xBTkNaT1MpCgl2YXIgZW5lcmd5IDo9IDAuMAoJZm9yIHggaW4gMzI6CgkJZm9yIHkgaW4gMTg6CgkJCWVuZXJneSArPSBjaGVjay5nZXRfcGl4ZWwoeCx5KS5nZXRfbHVtaW5hbmNlKCkKCXByaW50KHBhdGgsICIgbWVhbj0iLCBlbmVyZ3kvNTc2KQoJaWYgZW5lcmd5IDwgNS43NiBvciBlbmVyZ3kgPiA1MTguNDoKCQlwdXNoX2Vycm9yKCJCbGFuayBmcmFtZSBhdCAiICsgcGF0aCkKCQlyZXR1cm4gZmFsc2UKCXZhciBtZXRyaWNzIDo9IHsKCQkiZGV2aWNlIjogUmVuZGVyaW5nU2VydmVyLmdldF92aWRlb19hZGFwdGVyX25hbWUoKSwKCQkiZHJhd19jYWxscyI6IFJlbmRlcmluZ1NlcnZlci5nZXRfcmVuZGVyaW5nX2luZm8oUmVuZGVyaW5nU2VydmVyLlJFTkRFUklOR19JTkZPX1RPVEFMX0RSQVdfQ0FMTFNfSU5fRlJBTUUpLAoJCSJwcmltaXRpdmVzIjogUmVuZGVyaW5nU2VydmVyLmdldF9yZW5kZXJpbmdfaW5mbyhSZW5kZXJpbmdTZXJ2ZXIuUkVOREVSSU5HX0lORk9fVE9UQUxfUFJJTUlUSVZFU19JTl9GUkFNRSksCgkJInZpZGVvX2J5dGVzIjogUmVuZGVyaW5nU2VydmVyLmdldF9yZW5kZXJpbmdfaW5mbyhSZW5kZXJpbmdTZXJ2ZXIuUkVOREVSSU5HX0lORk9fVklERU9fTUVNX1VTRUQpLAoJCSJzY2VuZSI6Ym91bmRzCgl9CglpZiBPUy5nZXRfZW52aXJvbm1lbnQoIlFBX0VYUExJQ0lUX1RFQVJET1dOIikgPT0gIjEiOgoJCXJldHVybiBsb2FkKGdldF9zY3JpcHQoKS5yZXNvdXJjZV9wYXRoLmdldF9iYXNlX2RpcigpLnBhdGhfam9pbigiY2FwdHVyZV90ZWFyZG93bi5nZCIpKS5jb21taXRfbWV0cmljcyhmb2xkZXIsaWQsbWV0cmljcykKCXZhciBmaWxlIDo9IEZpbGVBY2Nlc3Mub3Blbihmb2xkZXIucGF0aF9qb2luKGlkKyIuanNvbiIpLEZpbGVBY2Nlc3MuV1JJVEUpCglmaWxlLnN0b3JlX3N0cmluZyhKU09OLnN0cmluZ2lmeShtZXRyaWNzKSkKCXJldHVybiB0cnVlCgoKZnVuYyBjb3JyaWRvcl92aWV3cyh6b25lOiBOb2RlLCBjYW1lcmE6IENhbWVyYTNEKSAtPiBib29sOgoJdmFyIGdhbWUgPSB6b25lLmdldF9ub2RlKCJHYW1lIikKCXZhciB3b3JsZCA9IGdhbWUuY29ycmlkb3IKCWdhbWUuaHVkLmhpZGUoKQoJd29ybGQuc2V0X3BoeXNpY3NfcHJvY2VzcyhmYWxzZSkKCXZhciByb2FkID0gd29ybGQucm9hZHNbMF0KCXZhciB3YWNvOiBWZWN0b3IzID0gd29ybGQucmVsaWVmLmNyb3NzaW5nc1sxXQoJdmFyIHggOj0gd2Fjby54LTY5LjAKCXZhciBiYW5rIDo9IFZlY3RvcjMoeCx3YWNvLnkrOCx3b3JsZC5yZWxpZWYuY2hhbm5lbCh4LHdhY28pKzMxKQoJdmFyIGdyYXNzIDo9IFZlY3RvcjMoeC0zMSwwLHdvcmxkLnJlbGllZi5jaGFubmVsKHgtMzEsd2FjbykrMjQpCglncmFzcy55ID0gd29ybGQucmVsaWVmLmdyYWRlKGdyYXNzLngsZ3Jhc3MueikrMS4xNQoJdmFyIHZpZXdzIDo9IHsKCQkiaGlnaHdheV9oZXJvIjpbcm9hZC5hdF9ub3J0aCgzNTEwKStWZWN0b3IzKDIsMywwKSxyb2FkLmF0X25vcnRoKDM2MDApK1ZlY3RvcjMuVVAqNSw1OV0sCgkJInJpdmVyX2JyaWRnZSI6W3dhY28rVmVjdG9yMygtNjUsMTMsMzcpLHdhY28rVmVjdG9yMy5VUCoyLDU0XSwKCQkiZ3JvdW5kX2RldGFpbCI6W2dyYXNzLGdyYXNzK1ZlY3RvcjMoLTcsLTEsLTQpLDYzXSwKCQkic2t5bGluZV9hcHByb2FjaCI6W3JvYWQuYXRfbm9ydGgoMTM3MTApK1ZlY3RvcjMuVVAqOSxyb2FkLmF0X25vcnRoKDE0MDAwKStWZWN0b3IzLlVQKjMyLDU0XSwKCQkiYmlvbWVfY29udHJhc3QiOltiYW5rLFZlY3RvcjMoeC0xNDAsd2Fjby55KzIsd29ybGQucmVsaWVmLmNoYW5uZWwoeC0xNDAsd2FjbykpLDQ0XSwKCX0KCWZvciBwb3NlIGluIFtbIm51a2VlcyIsVmVjdG9yMygtOSw1Niw3NCksVmVjdG9yMyg3OCwyLC0xMCldXToKCQl2YXIgYmFzZTogVmVjdG9yMyA9IHdvcmxkLnNlY3RvcnMubG9jYXRpb24ocG9zZVswXSxbMCwwLDBdKS13b3JsZC5wb3NpdGlvbgoJCXZpZXdzW3Bvc2VbMF1dID0gW2Jhc2UrcG9zZVsxXSxiYXNlK3Bvc2VbMl0sNTFdCglmb3Igc2hvdCBpbiBbWyJjYXBpdG9sIixbLTU1LDAsLTg3XSxWZWN0b3IzKDUsMy4yLDY3KSxWZWN0b3IzLlVQKjE1LDQyXSwKCQkJWyJtaXNzaW9uIixbNTMsMCwtNDJdLFZlY3RvcjMoLTMsMy4yLDM2KSxWZWN0b3IzKDMsOSwwKSw0OV0sCgkJCVsic3RvY2t5YXJkcyIsWy01LDguOCwzNV0sVmVjdG9yMygzLC02LDI1KSxWZWN0b3IzKDAsLTIsMCksNDVdLAoJCQlbImRlYWxleSIsWzkwLDgyLC0yNF0sVmVjdG9yMyg3MSwxLC03NCksVmVjdG9yMygwLC0xNywwKSw1MV1dOgoJCXZhciBiYXNlOiBWZWN0b3IzID0gd29ybGQuc2VjdG9ycy5sb2NhdGlvbihzaG90WzBdLHNob3RbMV0pLXdvcmxkLnBvc2l0aW9uCgkJdmlld3Nbc2hvdFswXV0gPSBbYmFzZStzaG90WzJdLGJhc2Urc2hvdFszXSxzaG90WzRdXQoJdmFyIGJlZDogVmVjdG9yMyA9IHdvcmxkLnNlY3RvcnMubG9jYXRpb24oInJpdmVyX3dhbGsiLFstNTEsMCwtMzddKS13b3JsZC5wb3NpdGlvbgoJdmlld3Mud2FsayA9IFtiZWQrVmVjdG9yMygtMi43LDEuOTgsNDApLGJlZCtWZWN0b3IzKDIuNCwyLjgsMjIpLDY1XQoJdmFyIGE6IFZlY3RvcjMgPSB3b3JsZC5zZWN0b3JzLmxvY2F0aW9uKCJjYXBpdG9sIixbLTU1LDAsLTg3XSktd29ybGQucG9zaXRpb24KCXZpZXdzLmVudHJ5ID0gW2ErVmVjdG9yMygxLiwxLjY1LDIyLiksYStWZWN0b3IzKDAsNC4xLDcpLDYyXQoJdmFyIGM6IFZlY3RvcjMgPSB3b3JsZC5zZWN0b3JzLmxvY2F0aW9uKCJtaXNzaW9uIixbNTMsMCwtNDJdKS13b3JsZC5wb3NpdGlvbgoJdmlld3MuY2hhcGVsID0gW2MrVmVjdG9yMygtMy4yLDEuNjUsMTQuKSxjK1ZlY3RvcjMoMCw0LjQsNCksNjBdCgl2YXIgc2VsZWN0ZWQgOj0gT1MuZ2V0X2Vudmlyb25tZW50KCJXT1JMRF9WSUVXIikKCXZhciBwbGF6YTogVmVjdG9yMyA9IHdvcmxkLnNlY3RvcnMubG9jYXRpb24oIm51a2VlcyIsWzAsMCwwXSktd29ybGQucG9zaXRpb24KCXZpZXdzLnJvY2tldCA9IFtwbGF6YStWZWN0b3IzKDEwLDUsLTE1KSxwbGF6YStWZWN0b3IzKDI2LDUuMjUsLTQ1KSw1M10KCXZhciBtZXNhOiBWZWN0b3IzID0gd29ybGQuc2VjdG9ycy5sb2NhdGlvbigicGFsdXh5IixbMCwwLDBdKS13b3JsZC5wb3NpdGlvbgoJdmlld3MucGFsdXh5ID0gW21lc2ErVmVjdG9yMygxNCwyMS4xNSwtMjYpLG1lc2ErVmVjdG9yMygtNDUsMjAsLTI2KSw2NF0KCSMgRnJlc2ggY2FwdHVyZS1vbmx5IEZvcnQgSG9vZCBjYW1lcmEsIGFuY2hvcmVkIHRvIGFjdHVhbCBhdXRob3JlZCBibGFzdF9idW5rZXJfMDEKCSMgaW4gY29udGVudC96b25lcy9mb3J0X2hvb2QuanNvbiBbMzUsMCw3XS4gQ3VycmVudCBwdWJsaWMgZmFsbGJhY2sgc3RheXMgdW5jaGFuZ2VkLgoJdmFyIGhvb2Q6IFZlY3RvcjMgPSB3b3JsZC5zZWN0b3JzLmxvY2F0aW9uKCJmb3J0X2hvb2QiLFszNSwwLDddKS13b3JsZC5wb3NpdGlvbgoJdmlld3MuZm9ydF9ob29kID0gW2hvb2QrVmVjdG9yMygtMjMsNywzMCksaG9vZCtWZWN0b3IzKDAsMywtNSksNThdCgl2YXIgcGxhbnQ6IFZlY3RvcjMgPSB3b3JsZC5zZWN0b3JzLmxvY2F0aW9uKCJwb3NlaWRvbiIsWzAsMCwwXSktd29ybGQucG9zaXRpb24KCXZpZXdzLnBvc2VpZG9uID0gW3BsYW50K1ZlY3RvcjMoOSwxNSwyNCkscGxhbnQrVmVjdG9yMygtNTMsMjAsLTU1KSw0MF0KCXZhciByaWRnZTogVmVjdG9yMyA9IHJvYWQuYXRfbm9ydGgoNDUxMCkKCXZpZXdzLnJlbGllZiA9IFtyaWRnZStWZWN0b3IzKDQ1LDE1NSwzMCkscmlkZ2UrVmVjdG9yMygtOTAwLC0zOCwtMTI1KSw2NF0KCWlmIHNlbGVjdGVkIGluIFsiIiwiYm94Y2FyX2dhdGUiXToKCQl2YXIgZ2F0ZSA6PSBWZWN0b3IzKDAsMCwyNSkKCQlnYW1lLnBsYXllci5wb3NpdGlvbiA9IGdhdGUrVmVjdG9yMygwLC4wMSw0KQoJCWF3YWl0IHBoeXNpY3NfZnJhbWUKCQkjIE1hdGNoIGdhcmRlbl9jaGVja3MuZ2F0ZSB3aGVuIHRoZSBwbG90IG1hcmtlcnMgb2NjdXB5IHRoZSBvbGQgc2l0ZS4KCQlpZiBnYW1lLnlhcmQuc2l0ZSgiYm94Y2FyX2dhdGUiLGdhdGUpIT0iIjoKCQkJZ2F0ZS56ID0gMjQuCgkJCWdhbWUucGxheWVyLnBvc2l0aW9uID0gZ2F0ZStWZWN0b3IzKDAsLjAxLDQpCgkJCWF3YWl0IHBoeXNpY3NfZnJhbWUKCQlpZiBub3QgZ2FtZS55YXJkLnBsYWNlKCJib3hjYXJfZ2F0ZSIsZ2F0ZSk6CgkJCXB1c2hfZXJyb3IoIkdhdGUgcGxhY2VtZW50IikKCQkJcmV0dXJuIGZhbHNlCgkJY2FtZXJhLnBvc2l0aW9uID0gZ2F0ZStWZWN0b3IzKC0xLjIsMi42LDguNCkKCQljYW1lcmEuZm92ID0gNTcKCQljYW1lcmEubG9va19hdChnYXRlK1ZlY3RvcjMuVVAqMy4yKQoJCWdhbWUueWFyZC50b2dnbGVfZ2F0ZShnYW1lLnlhcmQucGxhY2VkW2dhdGVdKQoJCWZvciBpIGluIDE4OgoJCQlhd2FpdCBwcm9jZXNzX2ZyYW1lCgkJYXdhaXQgUmVuZGVyaW5nU2VydmVyLmZyYW1lX3Bvc3RfZHJhdwoJCWlmIG5vdCBzYXZlX2ZyYW1lKCJib3hjYXJfZ2F0ZSIsc2NlbmVfY291bnRzKHpvbmUpKToKCQkJcmV0dXJuIGZhbHNlCgkJIyBDYXB0dXJlLW9ubHk6IHByZXNlcnZlIG9yaWdpbmFsIGdhdGUgcGxhY2VtZW50LCB0b2dnbGUsIHBvc2l0aW9uLCBhaW0gYW5kIHF1YWxpdHkuCgkJaWYgT1MuZ2V0X2Vudmlyb25tZW50KCJUUkFJTEVSX0RJUiIpICE9ICIiIGFuZCBzZWxlY3RlZCA9PSAiYm94Y2FyX2dhdGUiOgoJCQl2YXIgZ2F0ZV90cmFja2VyID0gbG9hZChnZXRfc2NyaXB0KCkucmVzb3VyY2VfcGF0aC5nZXRfYmFzZV9kaXIoKS5wYXRoX2pvaW4oInRyYWlsZXJfdHJhY2tfbG9uZy5nZCIpKQoJCQlwcmludCgiQUNUVUFMX05BVElWRV9UUkFDS19CRUdJTiBib3hjYXJfZ2F0ZSIpCgkJCWlmIG5vdCBhd2FpdCBnYXRlX3RyYWNrZXIudHJhY2soY2FtZXJhLCJib3hjYXJfZ2F0ZSIsZ2F0ZStWZWN0b3IzLlVQKjMuMik6CgkJCQlnYW1lLnlhcmQucmVtb3ZlX3BpZWNlKGdhdGUpCgkJCQlyZXR1cm4gZmFsc2UKCQkJcHJpbnQoIkFDVFVBTF9OQVRJVkVfVFJBQ0tfQ09NUExFVEUgYm94Y2FyX2dhdGUiKQoJCWdhbWUueWFyZC5yZW1vdmVfcGllY2UoZ2F0ZSkKCWZvciBpZCBpbiB2aWV3czoKCQlpZiBzZWxlY3RlZCAhPSAiIiBhbmQgbm90IGlkIGluIHNlbGVjdGVkLnNwbGl0KCIsIik6CgkJCWNvbnRpbnVlCgkJdmFyIHZpZXc6IEFycmF5ID0gdmlld3NbaWRdCgkJY2FtZXJhLmZvdiA9IHZpZXdbMl0KCQljYW1lcmEucG9zaXRpb24gPSB3b3JsZC5wb3NpdGlvbit2aWV3WzBdCgkJY2FtZXJhLmxvb2tfYXQod29ybGQucG9zaXRpb24rdmlld1sxXSkKCQlnYW1lLnBsYXllci5wb3NpdGlvbiA9IGNhbWVyYS5wb3NpdGlvbgoJCXdvcmxkLnJlZnJlc2goY2FtZXJhLnBvc2l0aW9uKQoJCXdvcmxkLmRpcmVjdG9yLnVwZGF0ZShjYW1lcmEucG9zaXRpb24sNSkKCQlSZW5kZXJpbmdTZXJ2ZXIucmVuZGVyX2xvb3BfZW5hYmxlZCA9IGZhbHNlCgkJIyBUaGUgcHVibGlzaGVyIGJ1ZGdldCBjYW5ub3QgcmVmaWxsIGluc2lkZSBvbmUgbWFudWFsIGZyYW1lLgoJCXZhciBsb2FkZXIgPSBsb2FkKGdldF9zY3JpcHQoKS5yZXNvdXJjZV9wYXRoLmdldF9iYXNlX2RpcigpLnBhdGhfam9pbigiY2FwdHVyZV9sb2FkLmdkIikpCgkJdmFyIHNldHRsZWQ6IGJvb2wgPSBsb2FkZXIuc2V0dGxlKHdvcmxkKQoJCSMgUHVibGlzaCB0aGUgcmVmaW5lcnkncyBxdWV1ZWQgYmF0Y2hlcyB3aXRob3V0IHJlbmRlcmluZyBodW5kcmVkcyBvZiBoaWRkZW4gZnJhbWVzLgoJCXZhciBwbGFudF9ub2RlIDo9IHpvbmUuZmluZF9jaGlsZCgiUmVmaW5lcnlTa3lsaW5lIix0cnVlLGZhbHNlKQoJCWZvciB0aWNrIGluIDYwMDA6CgkJCWlmIG5vdCBwbGFudF9ub2RlIG9yIG5vdCBwbGFudF9ub2RlLmlzX3Byb2Nlc3NpbmcoKToKCQkJCWJyZWFrCgkJCXBsYW50X25vZGUuY2FsbCgiX3Byb2Nlc3MiLC4wMTYpCgkJCU9TLmRlbGF5X21zZWMoMSkKCQlSZW5kZXJpbmdTZXJ2ZXIucmVuZGVyX2xvb3BfZW5hYmxlZCA9IHRydWUKCQlpZiBub3Qgc2V0dGxlZCBvciAocGxhbnRfbm9kZSBhbmQgcGxhbnRfbm9kZS5pc19wcm9jZXNzaW5nKCkpIG9yIHdvcmxkLnNlY3RvcnMuZmFpbGVkIG9yIHdvcmxkLmNpdGllcy5idXN5KCkgb3Igd29ybGQuc2VjdG9ycy5idXN5KCk6CgkJCXB1c2hfZXJyb3IoIlVuc2V0dGxlZCBzZWN0b3IgIitpZCkKCQkJcmV0dXJuIGZhbHNlCgkJcHJpbnQoIlNldHRsaW5nICIsaWQpCgkJZm9yIGZyYW1lIGluIDE2OgoJCQlhd2FpdCBwcm9jZXNzX2ZyYW1lCgkJYXdhaXQgUmVuZGVyaW5nU2VydmVyLmZyYW1lX3Bvc3RfZHJhdwoJCWlmIG5vdCBzYXZlX2ZyYW1lKGlkLHNjZW5lX2NvdW50cyh6b25lKSk6CgkJCXJldHVybiBmYWxzZQoJCWlmIE9TLmdldF9lbnZpcm9ubWVudCgiVFJBSUxFUl9ESVIiKSE9IiIgYW5kIGlkIGluIFsicml2ZXJfYnJpZGdlIiwid2FsayIsInN0b2NreWFyZHMiLCJkZWFsZXkiLCJwYWx1eHkiLCJwb3NlaWRvbiIsImhpZ2h3YXlfaGVybyIsImZvcnRfaG9vZCJdOgoJCQl2YXIgdHJhY2tlciA9IGxvYWQoZ2V0X3NjcmlwdCgpLnJlc291cmNlX3BhdGguZ2V0X2Jhc2VfZGlyKCkucGF0aF9qb2luKCJ0cmFpbGVyX3RyYWNrX2xvbmcuZ2QiKSkKCQkJaWYgbm90IGF3YWl0IHRyYWNrZXIudHJhY2soY2FtZXJhLGlkLHdvcmxkLnBvc2l0aW9uK3ZpZXdbMV0pOgoJCQkJcmV0dXJuIGZhbHNlCglpZiBPUy5nZXRfZW52aXJvbm1lbnQoIlYwX1JFTEFZIik9PSIxIiBhbmQgc2VsZWN0ZWQgaW4gWyIiLCJyZWxheV9pbnRha2UiXToKCQlpZiBzZWxlY3RlZCA9PSAicmVsYXlfaW50YWtlIjoKCQkJY2FtZXJhLnBvc2l0aW9uID0gd29ybGQucG9zaXRpb24rYmFuawoJCQlnYW1lLnBsYXllci5wb3NpdGlvbiA9IGNhbWVyYS5wb3NpdGlvbgoJCQl3b3JsZC5yZWZyZXNoKGNhbWVyYS5wb3NpdGlvbikKCQkJYXdhaXQgcHJvY2Vzc19mcmFtZQoJCXZhciBzY3JpcHQ6IFN0cmluZyA9IGdldF9zY3JpcHQoKS5yZXNvdXJjZV9wYXRoLmdldF9iYXNlX2RpcigpLnBhdGhfam9pbigicmVsYXlfc3RhZ2UuZ2QiKQoJCXZhciBzdGFnZSA9IGxvYWQoc2NyaXB0KS5uZXcoKQoJCWlmIG5vdCBzdGFnZS5zZXR1cChyb290LGNhbWVyYSk6CgkJCXB1c2hfZXJyb3IoIlJlbGF5IHN0YWdlIHNldHVwIGZhaWxlZCIpCgkJCXJldHVybiBmYWxzZQoJCWZvciBmcmFtZSBpbiAxNjoKCQkJYXdhaXQgcHJvY2Vzc19mcmFtZQoJCWF3YWl0IFJlbmRlcmluZ1NlcnZlci5mcmFtZV9wb3N0X2RyYXcKCQlyZXR1cm4gc2F2ZV9mcmFtZSgicmVsYXlfaW50YWtlIixzY2VuZV9jb3VudHMocm9vdCkpCglyZXR1cm4gdHJ1ZQo='))
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='f93a635cdf6e86d13f039755a5ad5f9b425f943b2fe8e760f74ac764a3737261'
+          p=Path('tools/trailer_track_long.gd');assert not p.exists()
+          p.write_bytes(base64.b64decode('ZXh0ZW5kcyBSZWZDb3VudGVkCgoKc3RhdGljIGZ1bmMgdHJhY2soY2FtZXJhOiBDYW1lcmEzRCwgaWQ6IFN0cmluZywgYWltOiBWZWN0b3IzKSAtPiBib29sOgoJdmFyIHN0YXJ0IDo9IGNhbWVyYS5wb3NpdGlvbgoJdmFyIG9mZnNldCA6PSBhaW0tc3RhcnQKCXZhciBzaWRlIDo9IGNhbWVyYS5iYXNpcy54Km9mZnNldC5sZW5ndGgoKSouMTQKCWlmIGlkIGluIFsicGFsdXh5Iiwid2FsayJdOgoJCXNpZGUgPSBWZWN0b3IzLlpFUk8KCXZhciBwdXNoIDo9IG9mZnNldCouMDg1IGlmIGlkIT0icmVsaWVmIiBlbHNlIG9mZnNldCouMDQ1Cglmb3IgZnJhbWUgaW4gODQ6CgkJdmFyIHQgOj0gZmxvYXQoZnJhbWUpLzgzLgoJCWNhbWVyYS5wb3NpdGlvbiA9IHN0YXJ0KyhwdXNoK3NpZGUpKnQKCQljYW1lcmEubG9va19hdChhaW0rc2lkZSp0Ki4zNSkKCQlhd2FpdCBjYW1lcmEuZ2V0X3RyZWUoKS5wcm9jZXNzX2ZyYW1lCgkJYXdhaXQgUmVuZGVyaW5nU2VydmVyLmZyYW1lX3Bvc3RfZHJhdwoJCXZhciBmaWxlIDo9IE9TLmdldF9lbnZpcm9ubWVudCgiVFJBSUxFUl9ESVIiKS5wYXRoX2pvaW4oIiVzJTAyZC5wbmciJVtpZCxmcmFtZV0pCgkJaWYgY2FtZXJhLmdldF92aWV3cG9ydCgpLmdldF90ZXh0dXJlKCkuZ2V0X2ltYWdlKCkuc2F2ZV9wbmcoZmlsZSkhPU9LOgoJCQlyZXR1cm4gZmFsc2UKCXJldHVybiB0cnVlCg=='))
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='d8ab934f08ef636a51a60b42b0754e1bcc126f215df1da68161be7457cce6c9a'
+          p=Path('tools/capture_teardown.gd');assert not p.exists()
+          p.write_bytes(base64.b64decode('ZXh0ZW5kcyBSZWZDb3VudGVkCiMgUUEtb25seSBsaWZlY3ljbGUgd2l0bmVzcy4gVGhlIG5vcm1hbCBwYXRoIGtlZXBzIHRoZSBvcmlnaW5hbCBvbmUtZnJhbWUgcXVpdC4KIyBPcHRpb25hbCBleHBsaWNpdCBkaXNwb3NhbCBoYXBwZW5zIG9ubHkgYWZ0ZXIgb3JpZ2luYWwgcmVuZGVyL2V2aWRlbmNlIGdhdGVzLgoKc3RhdGljIGZ1bmMgZmluaXNoKHRyZWU6IFNjZW5lVHJlZSwgem9uZTogTm9kZSwgY2FtZXJhOiBDYW1lcmEzRCwgc3VjY2VzczogYm9vbCkgLT4gYm9vbDoKCXZhciBnYW1lID0gem9uZS5nZXRfbm9kZSgiR2FtZSIpCgl2YXIgd29ybGQgPSBnYW1lLmNvcnJpZG9yCgl2YXIgZGVmZW5zZSA9IGdhbWUueWFyZC5kZWZlbnNlCglwcmludCgiQ0FQVFVSRV9URUFSRE9XTl9CRUdJTiBzdWNjZXNzPSIsc3VjY2VzcywKCQkiIHJlbmRlcl9sb29wPSIsUmVuZGVyaW5nU2VydmVyLnJlbmRlcl9sb29wX2VuYWJsZWQsCgkJIiBzZWN0b3Jfam9icz0iLHdvcmxkLnNlY3RvcnMuam9icy5zaXplKCksIiBzZWN0b3JfYnVpbGRpbmc9Iix3b3JsZC5zZWN0b3JzLmJ1aWxkaW5nLnNpemUoKSwKCQkiIHNlY3Rvcl9wZW5kaW5nPSIsd29ybGQuc2VjdG9ycy5wZW5kaW5nIT1udWxsLAoJCSIgY2l0eV9qb2JzPSIsd29ybGQuY2l0aWVzLmpvYnMuc2l6ZSgpLCIgY2l0eV9jYW5jZWxsZWQ9Iix3b3JsZC5jaXRpZXMuY2FuY2VsbGVkLnNpemUoKSwKCQkiIGNpdHlfcGVuZGluZz0iLHdvcmxkLmNpdGllcy5raXQuYm9keSE9bnVsbCwiIGRlZmVuc2VfYmFraW5nPSIsZGVmZW5zZS5iYWtpbmcpCgkjIEdyYXBoaWNhbCBRQSB1c2VzIER1bW15IGF1ZGlvLCBidXQgdGhlIGFjdHVhbCBnYW1lIHN0aWxsIHN0YXJ0cyBsb3ctcHJpb3JpdHkKCSMgc291bmQgc3ludGhlc2lzIHdvcmtlcnMgYmVjYXVzZSBpdHMgZ3VhcmQgY2hlY2tzIHRoZSBkaXNwbGF5LCBub3QgYXVkaW8uCglwcmludCgiQ0FQVFVSRV9BVVhfVEFTS1NfQkVGT1JFX0ZSQU1FICIsYXV4X3Rhc2tzKHpvbmUsZ2FtZSkpCgkjIE9yaWdpbmFsIGNhcHR1cmUgc2NyaXB0IGhhZCBleGFjdGx5IHRoaXMgYXdhaXQgYmVmb3JlIHF1aXQuCglhd2FpdCB0cmVlLnByb2Nlc3NfZnJhbWUKCXByaW50KCJDQVBUVVJFX1RFQVJET1dOX09SSUdJTkFMX0ZSQU1FX1JFVFVSTkVEIikKCXZhciBhdXg6PWF1eF90YXNrcyh6b25lLGdhbWUpCglwcmludCgiQ0FQVFVSRV9BVVhfVEFTS1NfQUZURVJfRlJBTUUgIixhdXgpCglpZiBPUy5nZXRfZW52aXJvbm1lbnQoIlFBX0VYUExJQ0lUX1RFQVJET1dOIikhPSIxIiBvciBub3Qgc3VjY2VzczoKCQlwcmludCgiQ0FQVFVSRV9URUFSRE9XTl9RVUlUX1JFUVVFU1Qgb3JpZ2luYWw9dHJ1ZSBzdWNjZXNzPSIsc3VjY2VzcykKCQlyZXR1cm4gc3VjY2VzcwoJIyBEbyBub3QgaGlkZSwgY2FuY2VsIG9yIGRyYWluIGluY29tcGxldGUgd29yay4gQSB3b3VsZC1iZSBzdWNjZXNzZnVsIGNhcHR1cmUKCSMgd2l0aCB1bnNldHRsZWQgc3RhdGUgaXMgYSBmYWlsaW5nIFFBIHJ1biBhbmQgcmV0YWlucyB0aGUgb3JpZ2luYWwgZXZpZGVuY2UuCglpZiBub3QgUmVuZGVyaW5nU2VydmVyLnJlbmRlcl9sb29wX2VuYWJsZWQgb3Igd29ybGQuc2VjdG9ycy5mYWlsZWQgb3Igd29ybGQuc2VjdG9ycy5idXN5KCkgb3Igd29ybGQuY2l0aWVzLmJ1c3koKSBvciBkZWZlbnNlLmJha2luZzoKCQlwdXNoX2Vycm9yKCJDYXB0dXJlIHRlYXJkb3duIHJlZnVzZWQgdW5zZXR0bGVkIG5hdGl2ZSB3b3JsZCIpCgkJcmV0dXJuIGZhbHNlCglmb3Igcm93OiBEaWN0aW9uYXJ5IGluIGF1eDoKCQlpZiByb3cudGFzaz49MCBhbmQgbm90IHJvdy5jb21wbGV0ZWQ6CgkJCXB1c2hfZXJyb3IoIkNhcHR1cmUgdGVhcmRvd24gcmVmdXNlZCB1bmZpbmlzaGVkIGF1eGlsaWFyeSB0YXNrICIrcm93Lm5vZGUpCgkJCXJldHVybiBmYWxzZQoJZm9yIGl0ZW06IERpY3Rpb25hcnkgaW4gd29ybGQuY2l0aWVzLmtpdC5iaW5kaW5nczoKCQlpZiBub3QgaXRlbS5nZXQoInJlc29sdmVkIiwiIikuaXNfZW1wdHkoKSBhbmQgbm90IGl0ZW0uaGFzKCJwcmVmZXRjaGVkIik6CgkJCXB1c2hfZXJyb3IoIkNhcHR1cmUgdGVhcmRvd24gcmVmdXNlZCB1bmNvbGxlY3RlZCBvcHRpb25hbCBjaXR5IHJlcXVlc3QiKQoJCQlyZXR1cm4gZmFsc2UKCXZhciB1dGlsaXR5OkRpY3Rpb25hcnk9d29ybGQuY2l0aWVzLmtpdC51dGlsaXR5X2NhY2hlCglpZiBub3QgdXRpbGl0eS5nZXQoInJlc29sdmVkIiwiIikuaXNfZW1wdHkoKSBhbmQgbm90IHV0aWxpdHkuaGFzKCJwcmVmZXRjaGVkIik6CgkJcHVzaF9lcnJvcigiQ2FwdHVyZSB0ZWFyZG93biByZWZ1c2VkIHVuY29sbGVjdGVkIG9wdGlvbmFsIHV0aWxpdHkgcmVxdWVzdCIpCgkJcmV0dXJuIGZhbHNlCgkjIE5vIHJlbmRlcmluZyBvciByZXNvdXJjZSBjaGFuZ2VzIG9jY3VycmVkIGJlZm9yZSBldmlkZW5jZSB3YXMgd3JpdHRlbi4KCSMgRGlzcG9zZSBkdXJpbmcgYSBsaXZlIFNjZW5lVHJlZSByYXRoZXIgdGhhbiBpbnNpZGUgZW5naW5lIGZpbmFsaXphdGlvbi4KCXpvbmUucHJvY2Vzc19tb2RlID0gTm9kZS5QUk9DRVNTX01PREVfRElTQUJMRUQKCXByaW50KCJDQVBUVVJFX1RFQVJET1dOX1pPTkVfUVVFVUVfRlJFRV9CRUdJTiIpCgl6b25lLnF1ZXVlX2ZyZWUoKQoJZm9yIGkgaW4gODoKCQlhd2FpdCB0cmVlLnByb2Nlc3NfZnJhbWUKCQlpZiBub3QgaXNfaW5zdGFuY2VfdmFsaWQoem9uZSk6CgkJCWJyZWFrCglpZiBpc19pbnN0YW5jZV92YWxpZCh6b25lKToKCQlwdXNoX2Vycm9yKCJDYXB0dXJlIHRlYXJkb3duIHpvbmUgbm90IGZyZWVkIikKCQlyZXR1cm4gZmFsc2UKCXByaW50KCJDQVBUVVJFX1RFQVJET1dOX1pPTkVfRlJFRUQiKQoJY2FtZXJhLnF1ZXVlX2ZyZWUoKQoJYXdhaXQgdHJlZS5wcm9jZXNzX2ZyYW1lCglpZiBpc19pbnN0YW5jZV92YWxpZChjYW1lcmEpOgoJCXB1c2hfZXJyb3IoIkNhcHR1cmUgdGVhcmRvd24gY2FtZXJhIG5vdCBmcmVlZCIpCgkJcmV0dXJuIGZhbHNlCglwcmludCgiQ0FQVFVSRV9URUFSRE9XTl9DQU1FUkFfRlJFRUQiKQoJIyBDYXB0dXJlIGlzIGFscmVhZHkgY29tcGxldGUuIEdpdmUgdGhlIGVtcHR5IHNjZW5lIG9uZSBnZW51aW5lIGZpbmFsIGRyYXcsCgkjIHRoZW4gc3RvcCBxdWV1ZWluZyB3aW5kb3cgcHJlc2VudGF0aW9uIGJlZm9yZSB0aGUgbmF0aXZlIHF1aXQgcGF0aC4KCXByaW50KCJDQVBUVVJFX1RFQVJET1dOX0VNUFRZX0ZSQU1FX0JFR0lOIikKCWF3YWl0IFJlbmRlcmluZ1NlcnZlci5mcmFtZV9wb3N0X2RyYXcKCXByaW50KCJDQVBUVVJFX1RFQVJET1dOX0VNUFRZX0ZSQU1FX0RSQVdOIikKCVJlbmRlcmluZ1NlcnZlci5yZW5kZXJfbG9vcF9lbmFibGVkID0gZmFsc2UKCXByaW50KCJDQVBUVVJFX1RFQVJET1dOX1JFTkRFUl9TWU5DX0JFR0lOIikKCVJlbmRlcmluZ1NlcnZlci5mb3JjZV9zeW5jKCkKCXByaW50KCJDQVBUVVJFX1RFQVJET1dOX1JFTkRFUl9TWU5DX0RPTkUiKQoJYXdhaXQgdHJlZS5wcm9jZXNzX2ZyYW1lCglwcmludCgiQ0FQVFVSRV9URUFSRE9XTl9OT19NT1JFX1BSRVNFTlRTIikKCXByaW50KCJDQVBUVVJFX1RFQVJET1dOX1FVSVRfUkVRVUVTVCBleHBsaWNpdD10cnVlIHN1Y2Nlc3M9dHJ1ZSIpCglyZXR1cm4gdHJ1ZQoKc3RhdGljIGZ1bmMgY29tbWl0X21ldHJpY3MoZm9sZGVyOiBTdHJpbmcsaWQ6IFN0cmluZyxtZXRyaWNzOiBEaWN0aW9uYXJ5KSAtPiBib29sOgoJdmFyIHBhdGg6PWZvbGRlci5wYXRoX2pvaW4oaWQrIi5qc29uIikKCXZhciBmaWxlOj1GaWxlQWNjZXNzLm9wZW4ocGF0aCxGaWxlQWNjZXNzLldSSVRFKQoJaWYgZmlsZT09bnVsbDoKCQlwdXNoX2Vycm9yKCJDYXB0dXJlIG1ldHJpY3Mgb3BlbiBmYWlsZWQgIitpZCkKCQlyZXR1cm4gZmFsc2UKCXZhciB0ZXh0Oj1KU09OLnN0cmluZ2lmeShtZXRyaWNzKQoJZmlsZS5zdG9yZV9zdHJpbmcodGV4dCkKCXZhciBzdGF0ZTo9ZmlsZS5nZXRfZXJyb3IoKQoJZmlsZS5jbG9zZSgpCglpZiBzdGF0ZSE9T0sgb3IgRmlsZUFjY2Vzcy5nZXRfZmlsZV9hc19zdHJpbmcocGF0aCkhPXRleHQ6CgkJcHVzaF9lcnJvcigiQ2FwdHVyZSBtZXRyaWNzIHdyaXRlIGZhaWxlZCAiK2lkKQoJCXJldHVybiBmYWxzZQoJcHJpbnQoIkNBUFRVUkVfRVZJREVOQ0VfQ09NTUlUVEVEICIsaWQpCglyZXR1cm4gdHJ1ZQoKc3RhdGljIGZ1bmMgYXV4X3Rhc2tzKHpvbmU6IE5vZGUsIGdhbWU6IE5vZGUpIC0+IEFycmF5OgoJdmFyIHJvd3M6QXJyYXk9W10KCXZhciBjYW5kaWRhdGVzOkFycmF5PVtnYW1lLnNvdW5kcyxnYW1lLmNhci5nZXRfbm9kZV9vcl9udWxsKCJTb3VuZCIpLAoJCWdhbWUuY2FyLmdldF9ub2RlX29yX251bGwoIkVuZ2luZVZvaWNlIiksem9uZS5maW5kX2NoaWxkKCJSZWZpbmVyeVNreWxpbmUiLHRydWUsZmFsc2UpXQoJY2FuZGlkYXRlcy5hcHBlbmRfYXJyYXkoem9uZS5nZXRfdHJlZSgpLmdldF9ub2Rlc19pbl9ncm91cCgiZWRlbl9jYW5vcHkiKSkKCWZvciBub2RlIGluIGNhbmRpZGF0ZXM6CgkJaWYgbm90IGlzX2luc3RhbmNlX3ZhbGlkKG5vZGUpOgoJCQljb250aW51ZQoJCXZhciB0YXNrOmludD1ub2RlLnRhc2sKCQlyb3dzLmFwcGVuZCh7Im5vZGUiOnN0cihub2RlLmdldF9wYXRoKCkpLCJ0YXNrIjp0YXNrLAoJCQkiY29tcGxldGVkIjp0YXNrPDAgb3IgV29ya2VyVGhyZWFkUG9vbC5pc190YXNrX2NvbXBsZXRlZCh0YXNrKX0pCglyZXR1cm4gcm93cwo='))
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='168738d2eeca6a4a8717e0f5c873553d4f64dae4a645ba1fe85c1ae3467ce58a'
+          PY
+          diff -u tools/capture_bookmarks.gd tools/capture_long_world_tour.gd > "$base/verification/capture-only.diff" || test "$?" = 1
+          diff -u tools/trailer_track.gd tools/trailer_track_long.gd > "$base/verification/long-track-only.diff" || test "$?" = 1
+          sha256sum tools/capture_long_world_tour.gd tools/trailer_track_long.gd tools/capture_teardown.gd > "$base/verification/capture-helpers.sha256"
+          for f in capture_teardown trailer_track_long capture_long_world_tour; do
+            godot --headless --path src --check-only -s "$PWD/tools/$f.gd" 2>&1 | tee "$base/logs/$f-parser.log"
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$base/logs/$f-parser.log"; then exit 1; fi
+          done
+          git diff HEAD --exit-code -- src content assets tools
+      - name: Actual native full-scale 720p tracks, 84 frames each; no retry
+        timeout-minutes: 72
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/final-scenic"
+          profile="$RUNNER_TEMP/final-capture-profile"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY ISOLATE_VIEWS QA_DISPLAY_READY LONESTAR_TOUCH LONESTAR_OWNER_STORY_START
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          test -f "${icds[0]}"
+          export VK_DRIVER_FILES="${icds[0]}" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4
+          export CITY_PRINT=1 QA_DIR="$base/stills"
+          : > "$base/verification/view-status.log"
+          for view in $CAPTURE_VIEWS; do
+            set +e
+            (
+            set -euo pipefail
+            case "$view" in
+              yard_aerial) arg=yard_aerial; still=yard_aerial ;;
+              roundhouse_gi_on)
+                case "$ROUNDHOUSE_BOOKMARK" in
+                  01_roundhouse_skylight_godrays|03_turntable_puddle_ssr) ;;
+                  *) echo "Unrecognized original Roundhouse camera"; exit 1 ;;
+                esac
+                arg="$ROUNDHOUSE_BOOKMARK"; still="${arg}_gi_on" ;;
+              walk|poseidon|paluxy|stockyards|dealey|highway_hero|river_bridge|fort_hood) arg=world; still="$view" ;;
+              *) echo "Unexpected cinematic view: $view"; exit 1 ;;
+            esac
+            export WORLD_VIEW="$view" TRAILER_DIR="$RUNNER_TEMP/final-frames-$view"
+            unset QA_EXPLICIT_TEARDOWN
+            if [[ "$view" == walk ]]; then export QA_EXPLICIT_TEARDOWN=1; fi
+            mkdir "$TRAILER_DIR"
+            log="$base/logs/$view.log"
+            set +e
+            timeout --kill-after=20s 840s xvfb-run -a -s "-screen 0 1280x720x24 -nolisten tcp" bash -c '
+              godot --display-driver x11 --fixed-fps 24 --path src --resolution 1280x720 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_long_world_tour.gd" -- "$1"
+              status=$?
+              echo "ACTUAL_GODOT_EXIT=$status"
+              exit "$status"
+            ' _ "$arg" 2>&1 | tee "$log"
+            statuses=("${PIPESTATUS[@]}")
+            set -e
+            echo "ACTUAL_WRAPPER_EXIT=${statuses[0]} ACTUAL_LOG_EXIT=${statuses[1]}" | tee -a "$log"
+            test "${statuses[0]}" = 0 && test "${statuses[1]}" = 0
+            grep -Fxq 'ACTUAL_GODOT_EXIT=0' "$log"
+            grep -Fxq 'ACTUAL_WRAPPER_EXIT=0 ACTUAL_LOG_EXIT=0' "$log"
+            if [[ "$view" == walk ]]; then
+              grep -Fxq 'CAPTURE_EVIDENCE_COMMITTED walk' "$log"
+              grep -Fxq 'CAPTURE_TEARDOWN_NO_MORE_PRESENTS' "$log"
+              grep -Fxq 'CAPTURE_TEARDOWN_QUIT_REQUEST explicit=true success=true' "$log"
+            fi
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
+            grep -Eq 'Forward\+.*llvmpipe|llvmpipe.*Forward\+' "$log"
+            grep -Eq 'Forward\+ scale 1(\.0+)? FSR2 false' "$log"
+            grep -Fq "$still.png mean=" "$log"
+            test -s "$QA_DIR/$still.png" && test -s "$QA_DIR/$still.json"
+            if [[ "$view" == yard_aerial || "$view" == roundhouse_gi_on ]]; then
+              grep -Fxq "ACTUAL_NATIVE_TRACK_BEGIN $view" "$log"
+              grep -Fxq "ACTUAL_NATIVE_TRACK_COMPLETE $view" "$log"
+            fi
+            python - "$view" "$still" "$TRAILER_DIR" "$base" <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import hashlib,json,sys,os
+          view,still,d,base=sys.argv[1],sys.argv[2],Path(sys.argv[3]),Path(sys.argv[4])
+          expected=[d/f'{view}{i:02d}.png' for i in range(84)]
+          assert sorted(d.glob('*.png'))==expected,(view,"actual frame files")
+          rows=[]
+          for i,f in enumerate(expected):
+              raw=f.read_bytes()
+              with Image.open(f) as im:
+                  im.load()
+                  assert im.size==(1280,720) and im.format=='PNG'
+                  sample=im.convert('RGB').resize((32,18))
+                  pixels=list(sample.getdata())
+                  mean=sum(.2126*r+.7152*g+.0722*b for r,g,b in pixels)/(len(pixels)*255)
+                  assert .01<mean<.9,(view,i,mean)
+              rows.append({'frame':i,'sha256':hashlib.sha256(raw).hexdigest(),'rgb_luma':mean})
+              if i in (0,83):
+                  (base/'stills'/f'{view}-track-{i:03d}.png').write_bytes(raw)
+          assert len({r['sha256'] for r in rows})>=80 and rows[0]['sha256']!=rows[-1]['sha256'],(view,"camera motion produced repeated frames")
+          with Image.open(base/'stills'/f'{still}.png') as im:
+              im.load()
+              assert im.size==(1280,720) and im.format=='PNG'
+          metrics=json.loads((base/'stills'/f'{still}.json').read_text())
+          assert 'llvmpipe' in metrics['device'].lower() and metrics['draw_calls']>0 and metrics['primitives']>0 and metrics['video_bytes']>0
+          (base/'verification'/f'{view}-frames.json').write_text(json.dumps({'source_commit':os.environ['SOURCE_SHA'],'source_tree':os.environ['SOURCE_TREE'],'view':view,'original_still':still,'native_frame_count':84,'render_input_sha256':os.environ['SOURCE_RENDER_INPUT_SHA'],'fixed_simulation_fps':24,'source_metrics':metrics,'frames':rows},indent=2)+'\n')
+          PY
+            ffmpeg -nostdin -hide_banner -loglevel error -framerate 24 -start_number 0 -i "$TRAILER_DIR/$view%02d.png" -frames:v 84 -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -an -movflags +faststart "$base/$view-unverified.mp4"
+            ffprobe -v error -count_frames -show_streams -show_format -of json "$base/$view-unverified.mp4" > "$base/verification/$view-ffprobe.json"
+            python - "$base/verification/$view-ffprobe.json" <<'PY'
+          import json,sys
+          f=json.load(open(sys.argv[1]))
+          assert len(f['streams'])==1
+          v=f['streams'][0]
+          assert v['codec_type']=='video' and v['width']==1280 and v['height']==720 and v['nb_read_frames']=='84' and v['r_frame_rate']=='24/1' and v['avg_frame_rate']=='24/1'
+          assert abs(float(f['format']['duration'])-3.5)<.05
+          PY
+            mv "$base/$view-unverified.mp4" "$base/video/$view.mp4"
+            (cd "$base/video"; sha256sum "$view.mp4") > "$base/verification/$view-video.sha256"
+            echo "ACTUAL_LONG_WORLD_VIEW_PASS $view 84frames native24fps" | tee -a "$base/verification/view-status.log"
+            rm -rf -- "$TRAILER_DIR"
+            )
+            rc=$?
+            set -e
+            if [[ "$rc" != 0 ]]; then
+              echo "ACTUAL_LONG_WORLD_VIEW_HOLD $view status=$rc" | tee -a "$base/verification/view-status.log"
+              rm -rf -- "$RUNNER_TEMP/final-frames-$view"
+            fi
+          done
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test "$(git hash-object tools/trailer_track.gd)" = d0f47da79f6de3edc2bb506a769b4be32c4618ef
+          rm tools/capture_long_world_tour.gd tools/trailer_track_long.gd tools/capture_teardown.gd
+          git diff HEAD --exit-code -- src content tools assets
+      - name: Bind true source and each accepted silent clip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/final-scenic"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$SOURCE_RENDER_INPUT_SHA"
+          test ! -e tools/capture_long_world_tour.gd && test ! -e tools/trailer_track_long.gd && test ! -e tools/capture_teardown.gd
+          git diff HEAD --exit-code -- src content tools assets
+          test -z "$(git status --porcelain --untracked-files=no)"
+          python - "$base" <<'PY'
+          import hashlib,json,os,pathlib,sys
+          p=pathlib.Path(sys.argv[1]); views=os.environ['CAPTURE_VIEWS'].split()
+          assert len(views)==len(set(views))==5
+          labels={'yard_aerial':'Actual moving aerial of live authored Brazos Boneyard, not simulated map','roundhouse_gi_on':'Actual alternate original Roundhouse skylight bookmark GI-on','highway_hero':'Native original I-35 ruined highway camera','river_bridge':'Native actual Waco river bridge camera','fort_hood':'Actual authored Fort Hood-Waco Bunker site, public prototype fallback as-is; no private aircraft or silo claim','poseidon':'Native Poseidon refinery camera','paluxy':'Native Paluxy canyon crossing rust bridge','dealey':'Native Dallas Dealey/Reunion Tower camera','stockyards':'Fresh longer native Fort Worth Stockyards camera, no earlier clip','walk':'Fresh longer native San Antone River Walk camera, no earlier clip'}
+          status=(p/'verification/view-status.log').read_text().splitlines()
+          clips=[]; held=[]
+          for view in views:
+              passed=status.count(f'ACTUAL_LONG_WORLD_VIEW_PASS {view} 84frames native24fps')==1
+              failures=[x for x in status if x.startswith(f'ACTUAL_LONG_WORLD_VIEW_HOLD {view} ')]
+              assert passed!=bool(failures),(view,status)
+              if not passed:
+                  held.append({'view':view,'actual_hold':failures})
+                  continue
+              file=p/'video'/f'{view}.mp4'
+              report=json.loads((p/'verification'/f'{view}-frames.json').read_text())
+              assert report['source_commit']==os.environ['SOURCE_SHA'] and report['source_tree']==os.environ['SOURCE_TREE'] and report['render_input_sha256']==os.environ['SOURCE_RENDER_INPUT_SHA']
+              assert report['native_frame_count']==84 and report['fixed_simulation_fps']==24
+              sha=hashlib.sha256(file.read_bytes()).hexdigest()
+              assert (p/'verification'/f'{view}-video.sha256').read_text().split()[0]==sha
+              clips.append({'view':view,'file':file.name,'frames':84,'fps':24,'duration_seconds':3.5,'resolution':[1280,720],'sha256':sha,'bytes':file.stat().st_size,'scope':labels[view]})
+          assert len(clips)+len(held)==5
+          result={'source_commit':os.environ['SOURCE_SHA'],'source_tree':os.environ['SOURCE_TREE'],'render_input_sha256':os.environ['SOURCE_RENDER_INPUT_SHA'],'group':os.environ['CAPTURE_GROUP'],'godot':'4.6.3','capture':'Fresh actual accepted canonical main at capture start/end, full native scale 1280x72024 Forward+ software Vulkan, tracked public-source art only; no private packs, no earlier clips, real cinematic camera movement not player gameplay','audio':False,'group_all_pass':not held,'clips':clips,'held_views':held}
+          (p/'receipt.json').write_text(json.dumps(result,indent=2)+'\n')
+          print('ACTUAL_LONG_WORLD_GROUP_RECEIPT',json.dumps(result))
+          assert not held
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-native-main-long-world-tour-${{ matrix.group }}-r001
+          path: |
+            ${{ runner.temp }}/final-scenic/receipt.json
+            ${{ runner.temp }}/final-scenic/video/
+            ${{ runner.temp }}/final-scenic/stills/*-track-000.png
+            ${{ runner.temp }}/final-scenic/stills/*-track-083.png
+            ${{ runner.temp }}/final-scenic/logs/
+            ${{ runner.temp }}/final-scenic/verification/
+          if-no-files-found: warn
+          retention-days: 3
