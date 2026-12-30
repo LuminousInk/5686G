@@ -91,9 +91,15 @@ jobs:
                   destinations=re.findall(r'"res://(\.godot/imported/[^"\n]+)"',text)
                   if not source.is_file():
                       assert match.group(1) in expected_orphans, str(source)
+                      # Exactly one retained Godot 3 sidecar declares .import/, not .godot/imported/.
+                      if match.group(1)=="addons/road-generator/resources/road_segment.png":
+                          old=re.findall(r'"res://(\.import/[^"\n]+)"',text)
+                          assert set(old)=={".import/road_segment.png-d5c13ecc147050f979689970bb990388.stex"} and not destinations
+                          destinations=old
                       prefixes=[prefix_re.match(pathlib.Path(dest).name) for dest in destinations]
-                      assert prefixes and all(x and x.group(1) not in actual_prefixes for x in prefixes),("orphan unexpectedly imported",str(source))
-                      inactive_orphans.append({"missing_source":match.group(1),"tracked_sidecar":str(p.relative_to(cwd)),"sidecar_sha256":sha(p),"actual_cache_members":0})
+                      assert prefixes and all(x and x.group(1) not in actual_prefixes for x in prefixes),("orphan cache prefix unexpectedly exists",str(source),destinations)
+                      assert all(not (src/dest).exists() for dest in destinations),("orphan declared cache file unexpectedly exists",destinations)
+                      inactive_orphans.append({"missing_source":match.group(1),"tracked_sidecar":str(p.relative_to(cwd)),"sidecar_sha256":sha(p),"declared_destinations":sorted(set(destinations)),"actual_cache_members":0})
                       continue
                   assoc={"source":str(source.relative_to(cwd)),"source_sha256":sha(source),"source_bytes":source.stat().st_size,"sidecar":str(p.relative_to(cwd)),"sidecar_sha256":sha(p),"audio_omitted":source.suffix.lower() in audio}
                   for dest in re.findall(r'"res://(\.godot/imported/[^"\n]+)"',text):
