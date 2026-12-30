@@ -7,12 +7,22 @@ const LegacyDepot = preload("res://world/south/antone/depot.gd")
 const LegacyGrade = preload("res://world/south/antone/grade.gd")
 const LegacyPublisher = preload("res://world/south/antone/publisher.gd")
 const VERSIONED := "res://world/south/antone/v2/"
+const ReviewGate = preload("res://world/south/antone/v2/review_gate.gd")
 
 # Do not activate V2 until the independently reviewed, versioned runtime
 # modules, exact source receipt and all three original companions are present.
 # This candidate intentionally has no V2 runtime-source receipt.
 static func v2_source_receipt() -> bool:
  return false
+
+static func v2_review_source_receipt() -> bool:
+ return ReviewGate.requested() and ReviewGate.source_ready()
+
+static func v2_expected_generation() -> String:
+ return Gate.V2_REVIEW if ReviewGate.requested() else Gate.V2
+
+static func uses_v2(generation: String) -> bool:
+ return generation in [Gate.V2,Gate.V2_REVIEW]
 
 static func folder() -> String:
  var path := OS.get_environment("LONESTAR_MODELS")
@@ -22,6 +32,14 @@ static func folder() -> String:
 
 static func select(austin_ready: bool) -> String:
  if not austin_ready:
+  return Gate.FALLBACK
+ # Explicit private review never falls into the historical pack namespace.
+ if ReviewGate.requested():
+  if ReviewGate.inspect(folder()):
+   var reviewed_depot = load(VERSIONED+"depot.gd")
+   if reviewed_depot != null and reviewed_depot.ready():
+    return Gate.V2_REVIEW
+  push_warning("Lavaca distinct Models review did not verify; no V2 activation")
   return Gate.FALLBACK
  # The original V1 path stays exactly as before, including its optional
  # People/Models behavior and its existing loader/UID validation.
@@ -36,11 +54,11 @@ static func select(austin_ready: bool) -> String:
  return Gate.V1 if LegacyDepot.ready() else Gate.FALLBACK
 
 static func grade_for(generation: String):
- if generation == Gate.V2:
+ if uses_v2(generation):
   return load(VERSIONED+"grade.gd")
  return LegacyGrade
 
 static func publisher_for(generation: String):
- if generation == Gate.V2:
+ if uses_v2(generation):
   return load(VERSIONED+"publisher.gd").new()
  return LegacyPublisher.new()
