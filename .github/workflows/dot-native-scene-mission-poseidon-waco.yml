@@ -1,0 +1,181 @@
+name: Native current-source Mission, Poseidon and Waco scenic capture
+on:
+  push:
+    branches: [dot/native-scene-mission-poseidon-waco-20261230]
+    paths: ['.github/workflows/dot-native-scene-mission-poseidon-waco.yml']
+permissions:
+  contents: read
+concurrency:
+  group: native-scene-mission-poseidon-waco-20261230
+  cancel-in-progress: false
+jobs:
+  scenic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      SOURCE_SHA: 11350208f16d3ae42d941d2b89d2ad01ccf905a6
+      SOURCE_TREE: 3c9b4d1b45703f9e1d7f5b8c6cdffa4c0cf5f1fd
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 11350208f16d3ae42d941d2b89d2ad01ccf905a6
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the verified renderer and encoder
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core ffmpeg
+          python -m pip install Pillow==13.0.0
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Verify immutable tracked source and capture tools
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test -z "$(git status --porcelain)"
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test "$(git hash-object tools/trailer_track.gd)" = d0f47da79f6de3edc2bb506a769b4be32c4618ef
+          test "$(git hash-object tools/capture_load.gd)" = 6b22711c95c53fc3b44127f5df97e5fd1dcb7532
+          test "$(git hash-object src/world/garden.gd)" = 19ccea7c61d7f38053112d37753009e3a14e596a
+          base="$RUNNER_TEMP/current-scenic"
+          mkdir -p "$base"/{stills,logs,video,verification} "$RUNNER_TEMP/capture-profile"/{home,data,config,cache}
+          git rev-parse HEAD HEAD^{tree} > "$base/verification/source.txt"
+          godot --version > "$base/verification/godot-version.txt"
+          dpkg-query -W xvfb mesa-vulkan-drivers libvulkan1 ffmpeg > "$base/verification/renderer-packages.txt"
+          git diff HEAD --exit-code -- src content assets tools
+      - name: Native import only, no build/export/owner assets
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/capture-profile"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/current-scenic/logs/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/current-scenic/logs/import.log"; then exit 1; fi
+      - name: Three actual 1080p Forward+ native camera tracks, one attempt each
+        timeout-minutes: 55
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/current-scenic"
+          profile="$RUNNER_TEMP/capture-profile"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY ISOLATE_VIEWS QA_DISPLAY_READY
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          test -f "${icds[0]}"
+          export VK_DRIVER_FILES="${icds[0]}" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2
+          export CITY_PRINT=1 QA_DIR="$base/stills"
+          for view in mission poseidon river_bridge; do
+            export WORLD_VIEW="$view" TRAILER_DIR="$RUNNER_TEMP/frames-$view"
+            mkdir "$TRAILER_DIR"
+            log="$base/logs/$view.log"
+            set +e
+            timeout --kill-after=20s 900s xvfb-run -a -s "-screen 0 1920x1080x24 -nolisten tcp" bash -c '
+              godot --display-driver x11 --fixed-fps 24 --path src --resolution 1920x1080 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- world
+              status=$?
+              echo "ACTUAL_GODOT_EXIT=$status"
+              exit "$status"
+            ' 2>&1 | tee "$log"
+            statuses=("${PIPESTATUS[@]}")
+            set -e
+            echo "ACTUAL_WRAPPER_EXIT=${statuses[0]} ACTUAL_LOG_EXIT=${statuses[1]}" | tee -a "$log"
+            test "${statuses[0]}" = 0
+            test "${statuses[1]}" = 0
+            grep -Fxq 'ACTUAL_GODOT_EXIT=0' "$log"
+            grep -Fxq 'ACTUAL_WRAPPER_EXIT=0 ACTUAL_LOG_EXIT=0' "$log"
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
+            grep -Eq 'Forward\+.*llvmpipe|llvmpipe.*Forward\+' "$log"
+            grep -Eq 'Forward\+ scale 1(\.0+)? FSR2 false' "$log"
+            grep -Fq "$view.png mean=" "$log"
+            test -s "$QA_DIR/$view.png"
+            test -s "$QA_DIR/$view.json"
+            python - "$view" "$TRAILER_DIR" "$base" <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import hashlib,json,sys
+          view,d,base=sys.argv[1],Path(sys.argv[2]),Path(sys.argv[3])
+          expected=[d/f'{view}{i:02d}.png' for i in range(30)]
+          assert sorted(d.glob('*.png'))==expected
+          rows=[]
+          for i,f in enumerate(expected):
+              raw=f.read_bytes()
+              with Image.open(f) as im:
+                  im.load()
+                  assert im.size==(1920,1080) and im.format=='PNG'
+                  sample=im.convert('RGB').resize((32,18))
+                  pixels=list(sample.getdata())
+                  mean=sum(.2126*r+.7152*g+.0722*b for r,g,b in pixels)/(len(pixels)*255)
+                  assert .01<mean<.9,(view,i,mean)
+              rows.append({'frame':i,'sha256':hashlib.sha256(raw).hexdigest(),'rgb_luma':mean})
+              if i in (0,15,29):
+                  (base/'stills'/f'{view}-track-{i:03d}.png').write_bytes(raw)
+          assert len({r['sha256'] for r in rows})>=25,view
+          with Image.open(base/'stills'/f'{view}.png') as im:
+              assert im.size==(1920,1080)
+          metrics=json.loads((base/'stills'/f'{view}.json').read_text())
+          assert 'llvmpipe' in metrics['device'].lower() and metrics['draw_calls']>0 and metrics['primitives']>0 and metrics['video_bytes']>0
+          (base/'verification'/f'{view}-frames.json').write_text(json.dumps({'view':view,'native_frame_count':30,'fixed_simulation_fps':24,'source_metrics':metrics,'frames':rows},indent=2))
+          PY
+            ffmpeg -nostdin -hide_banner -loglevel error -framerate 24 -start_number 0 -i "$TRAILER_DIR/$view%02d.png" -frames:v 30 -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p -an -movflags +faststart "$base/$view-unverified.mp4"
+            ffprobe -v error -count_frames -show_streams -show_format -of json "$base/$view-unverified.mp4" > "$base/verification/$view-ffprobe.json"
+            python - "$base/verification/$view-ffprobe.json" <<'PY'
+          import json,sys
+          f=json.load(open(sys.argv[1]))
+          assert len(f['streams'])==1
+          v=f['streams'][0]
+          assert v['codec_type']=='video' and v['width']==1920 and v['height']==1080 and v['nb_read_frames']=='30' and v['r_frame_rate']=='24/1'
+          assert abs(float(f['format']['duration'])-1.25)<.05
+          PY
+            mv "$base/$view-unverified.mp4" "$base/video/$view.mp4"
+            rm -rf -- "$TRAILER_DIR"
+          done
+          test "$(git hash-object tools/trailer_track.gd)" = d0f47da79f6de3edc2bb506a769b4be32c4618ef
+          git diff HEAD --exit-code -- src content tools assets
+      - name: Assemble silent 3.75-second native scenic capture and receipt
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/current-scenic"
+          printf "file '%s'\n" "$base/video/river_bridge.mp4" "$base/video/mission.mp4" "$base/video/poseidon.mp4" > "$base/verification/concat.txt"
+          ffmpeg -nostdin -hide_banner -loglevel error -f concat -safe 0 -i "$base/verification/concat.txt" -map 0:v:0 -c copy -an -movflags +faststart "$base/Lone-Star-Mission-Poseidon-Waco-Native-Scenic.mp4"
+          ffprobe -v error -count_frames -show_streams -show_format -of json "$base/Lone-Star-Mission-Poseidon-Waco-Native-Scenic.mp4" > "$base/verification/final-ffprobe.json"
+          python - "$base" <<'PY'
+          import hashlib,json,os,pathlib,sys
+          p=pathlib.Path(sys.argv[1]);v=p/'Lone-Star-Mission-Poseidon-Waco-Native-Scenic.mp4';ff=json.loads((p/'verification/final-ffprobe.json').read_text())
+          assert len(ff['streams'])==1
+          t=ff['streams'][0]
+          assert t['codec_type']=='video' and t['width']==1920 and t['height']==1080 and t['nb_read_frames']=='90' and t['r_frame_rate']=='24/1'
+          assert abs(float(ff['format']['duration'])-3.75)<.05
+          result={'source_commit':os.environ['SOURCE_SHA'],'source_tree':os.environ['SOURCE_TREE'],'godot':'4.6.3','capture':'actual Forward+ software Vulkan; existing scripted camera bookmarks on current tracked source fallback; native 1080p via CITY_PRINT=1; no private models, no player gameplay, no deployment','shots':['river_bridge','mission','poseidon'],'frames':90,'duration_seconds':3.75,'fps':24,'resolution':[1920,1080],'audio':False,'video_sha256':hashlib.sha256(v.read_bytes()).hexdigest(),'video_bytes':v.stat().st_size}
+          (p/'receipt.json').write_text(json.dumps(result,indent=2)+'\n')
+          print('ACTUAL_CURRENT_SOURCE_SCENIC_CAPTURE_PASS',json.dumps(result))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: current-source-mission-poseidon-waco-scenic
+          path: |
+            ${{ runner.temp }}/current-scenic/Lone-Star-Mission-Poseidon-Waco-Native-Scenic.mp4
+            ${{ runner.temp }}/current-scenic/receipt.json
+            ${{ runner.temp }}/current-scenic/stills/
+            ${{ runner.temp }}/current-scenic/logs/
+            ${{ runner.temp }}/current-scenic/verification/
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        if: failure() || cancelled()
+        with:
+          name: current-source-scenic-HOLD-diagnostics
+          path: |
+            ${{ runner.temp }}/current-scenic/logs/
+            ${{ runner.temp }}/current-scenic/verification/
+            ${{ runner.temp }}/current-scenic/video/
+          if-no-files-found: warn
+          retention-days: 3
