@@ -1,0 +1,271 @@
+name: Native final-source Boneyard boxcar gate and Roundhouse cinematic tracks
+on:
+  push:
+    branches: [dot/current789f-gate-roundhouse-cinematic-20261230]
+    paths: ['.github/workflows/dot-current789f-gate-roundhouse-cinematic.yml']
+permissions:
+  contents: read
+concurrency:
+  group: current789f-gate-roundhouse-cinematic-20261230
+  cancel-in-progress: false
+jobs:
+  scenic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      SOURCE_SHA: 789f617c966a0f31030b2002a241656c56b0be16
+      SOURCE_TREE: 76ff3aa8ecfb913e7ec00372a1875bc35e13dbab
+      SOURCE_RENDER_INPUT_SHA: 37227fb08df25f1f9e89783929d569fb66d3fa72f4a02930919666ed93a66960
+      # Optionally append mission after source review; two independent shots by default.
+      CAPTURE_VIEWS: "boxcar_gate roundhouse_gi_on"
+      # Exact existing bookmark; turntable is clearer in actual prior native stills.
+      ROUNDHOUSE_BOOKMARK: "03_turntable_puddle_ssr"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 789f617c966a0f31030b2002a241656c56b0be16
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install verified renderer and encoder
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core ffmpeg
+          python -m pip install Pillow==13.0.0
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Verify accepted merged source and original capture helpers
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test -z "$(git status --porcelain)"
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test "$(git hash-object tools/trailer_track.gd)" = d0f47da79f6de3edc2bb506a769b4be32c4618ef
+          test "$(git hash-object tools/capture_load.gd)" = 6b22711c95c53fc3b44127f5df97e5fd1dcb7532
+          test "$(git hash-object src/world/garden.gd)" = 19ccea7c61d7f38053112d37753009e3a14e596a
+          test "$(git hash-object src/rendering/bookmarks.gd)" = bbafddb216443dfd2d3c3b7422a50d4c28b284bf
+          test "$(git hash-object src/main.tscn)" = 66093bf42050519c7eeda30ebfeb20f3c9af2a95
+          test "$(git hash-object tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          actual_input="$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')"
+          test "$actual_input" = "$SOURCE_RENDER_INPUT_SHA"
+          base="$RUNNER_TEMP/final-scenic"
+          mkdir -p "$base"/{stills,logs,video,verification} "$RUNNER_TEMP/final-capture-profile"/{home,data,config,cache}
+          git rev-parse HEAD HEAD^{tree} > "$base/verification/source.txt"
+          printf "%s\n" "$actual_input" > "$base/verification/render-input-sha256.txt"
+          godot --version > "$base/verification/godot-version.txt"
+          dpkg-query -W xvfb mesa-vulkan-drivers libvulkan1 ffmpeg > "$base/verification/renderer-packages.txt"
+          git diff HEAD --exit-code -- src content assets tools
+      - name: Import native public tracked assets only
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/final-capture-profile"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH LONESTAR_OWNER_STORY_START
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/final-scenic/logs/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/final-scenic/logs/import.log"; then exit 1; fi
+      - name: Isolated append-only camera route; exact Godot parser gate
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/final-scenic"
+          profile="$RUNNER_TEMP/final-capture-profile"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          test ! -e tools/capture_cinematic_only.gd
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib
+          original=Path("tools/capture_bookmarks.gd")
+          out=Path("tools/capture_cinematic_only.gd")
+          raw=original.read_bytes()
+          blob=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+          assert blob=="0d18bde86c84491c0efc13fdccd22ae7fb99fa05",blob
+          s=raw.decode("utf-8")
+          gate='\t\tif not save_frame("boxcar_gate",scene_counts(zone)):\n\t\t\treturn false\n\t\tgame.yard.remove_piece(gate)'
+          gate_new='''\t\tif not save_frame("boxcar_gate",scene_counts(zone)):
+          \t\t\treturn false
+          \t\t# Capture-only: preserve original gate placement, toggle, position, aim and quality.
+          \t\tif OS.get_environment("TRAILER_DIR") != "" and selected == "boxcar_gate":
+          \t\t\tvar gate_tracker = load(get_script().resource_path.get_base_dir().path_join("trailer_track.gd"))
+          \t\t\tprint("ACTUAL_NATIVE_TRACK_BEGIN boxcar_gate")
+          \t\t\tif not await gate_tracker.track(camera,"boxcar_gate",gate+Vector3.UP*3.2):
+          \t\t\t\tgame.yard.remove_piece(gate)
+          \t\t\t\treturn false
+          \t\t\tprint("ACTUAL_NATIVE_TRACK_COMPLETE boxcar_gate")
+          \t\tgame.yard.remove_piece(gate)'''
+          assert s.count(gate)==1
+          s=s.replace(gate,gate_new,1)
+          room='\t\t\tif not save_frame(id,bounds):\n\t\t\t\tquit(1)\n\t\t\t\treturn\n\tif args.is_empty() or args[0]=="power_bay":'
+          room_new='''\t\t\tif not save_frame(id,bounds):
+          \t\t\t\tquit(1)
+          \t\t\t\treturn
+          \t\t\t# Capture-only: track GI-on from the exact existing Roundhouse camera/aim;
+          \t\t\t# the untouched original GI-off still and teardown continue afterwards.
+          \t\t\tif state == "on" and OS.get_environment("TRAILER_DIR") != "" and args.size() == 1 and args[0] == shot[0]:
+          \t\t\t\tvar room_tracker = load(get_script().resource_path.get_base_dir().path_join("trailer_track.gd"))
+          \t\t\t\tprint("ACTUAL_NATIVE_TRACK_BEGIN roundhouse_gi_on")
+          \t\t\t\tif not await room_tracker.track(camera,"roundhouse_gi_on",shot[2]):
+          \t\t\t\t\tquit(1)
+          \t\t\t\t\treturn
+          \t\t\t\tprint("ACTUAL_NATIVE_TRACK_COMPLETE roundhouse_gi_on")
+          \tif args.is_empty() or args[0]=="power_bay":'''
+          assert s.count(room)==1
+          s=s.replace(room,room_new,1)
+          out.write_text(s,encoding="utf-8")
+          sha=hashlib.sha256(out.read_bytes()).hexdigest()
+          assert sha=="74071ad83362c89c7ab406dc3c8fd891b1d4003c9de1efa7d1e9d1262741e122",sha
+          print("CAPTURE_ONLY_HELPER_SHA256",sha)
+          PY
+          diff -u tools/capture_bookmarks.gd tools/capture_cinematic_only.gd > "$base/verification/capture-only.diff" || test "$?" = 1
+          sha256sum tools/capture_cinematic_only.gd > "$base/verification/capture-helper.sha256"
+          godot --headless --path src --check-only -s "$PWD/tools/capture_cinematic_only.gd" 2>&1 | tee "$base/logs/parser-check.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$base/logs/parser-check.log"; then exit 1; fi
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          git diff HEAD --exit-code -- src content assets tools
+      - name: Genuine native 1080p cinematic tracks; one attempt per view
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/final-scenic"
+          profile="$RUNNER_TEMP/final-capture-profile"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY ISOLATE_VIEWS QA_DISPLAY_READY LONESTAR_TOUCH LONESTAR_OWNER_STORY_START
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          test -f "${icds[0]}"
+          export VK_DRIVER_FILES="${icds[0]}" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2
+          export CITY_PRINT=1 QA_DIR="$base/stills"
+          for view in $CAPTURE_VIEWS; do
+            case "$view" in
+              boxcar_gate) arg=world; still=boxcar_gate ;;
+              roundhouse_gi_on)
+                case "$ROUNDHOUSE_BOOKMARK" in
+                  01_roundhouse_skylight_godrays|03_turntable_puddle_ssr) ;;
+                  *) echo "Unrecognized original Roundhouse camera"; exit 1 ;;
+                esac
+                arg="$ROUNDHOUSE_BOOKMARK"; still="${arg}_gi_on" ;;
+              mission) arg=world; still=mission ;;
+              *) echo "Unexpected cinematic view: $view"; exit 1 ;;
+            esac
+            export WORLD_VIEW="$view" TRAILER_DIR="$RUNNER_TEMP/final-frames-$view"
+            mkdir "$TRAILER_DIR"
+            log="$base/logs/$view.log"
+            set +e
+            timeout --kill-after=20s 720s xvfb-run -a -s "-screen 0 1920x1080x24 -nolisten tcp" bash -c '
+              godot --display-driver x11 --fixed-fps 24 --path src --resolution 1920x1080 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_cinematic_only.gd" -- "$1"
+              status=$?
+              echo "ACTUAL_GODOT_EXIT=$status"
+              exit "$status"
+            ' _ "$arg" 2>&1 | tee "$log"
+            statuses=("${PIPESTATUS[@]}")
+            set -e
+            echo "ACTUAL_WRAPPER_EXIT=${statuses[0]} ACTUAL_LOG_EXIT=${statuses[1]}" | tee -a "$log"
+            test "${statuses[0]}" = 0 && test "${statuses[1]}" = 0
+            grep -Fxq 'ACTUAL_GODOT_EXIT=0' "$log"
+            grep -Fxq 'ACTUAL_WRAPPER_EXIT=0 ACTUAL_LOG_EXIT=0' "$log"
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
+            grep -Eq 'Forward\+.*llvmpipe|llvmpipe.*Forward\+' "$log"
+            grep -Eq 'Forward\+ scale 1(\.0+)? FSR2 false' "$log"
+            grep -Fq "$still.png mean=" "$log"
+            test -s "$QA_DIR/$still.png" && test -s "$QA_DIR/$still.json"
+            if [[ "$view" != mission ]]; then
+              grep -Fxq "ACTUAL_NATIVE_TRACK_BEGIN $view" "$log"
+              grep -Fxq "ACTUAL_NATIVE_TRACK_COMPLETE $view" "$log"
+            fi
+            python - "$view" "$still" "$TRAILER_DIR" "$base" <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import hashlib,json,sys,os
+          view,still,d,base=sys.argv[1],sys.argv[2],Path(sys.argv[3]),Path(sys.argv[4])
+          expected=[d/f'{view}{i:02d}.png' for i in range(30)]
+          assert sorted(d.glob('*.png'))==expected,(view,"actual frame files")
+          rows=[]
+          for i,f in enumerate(expected):
+              raw=f.read_bytes()
+              with Image.open(f) as im:
+                  im.load()
+                  assert im.size==(1920,1080) and im.format=='PNG'
+                  sample=im.convert('RGB').resize((32,18))
+                  pixels=list(sample.getdata())
+                  mean=sum(.2126*r+.7152*g+.0722*b for r,g,b in pixels)/(len(pixels)*255)
+                  assert .01<mean<.9,(view,i,mean)
+              rows.append({'frame':i,'sha256':hashlib.sha256(raw).hexdigest(),'rgb_luma':mean})
+              if i in (0,15,29):
+                  (base/'stills'/f'{view}-track-{i:03d}.png').write_bytes(raw)
+          assert len({r['sha256'] for r in rows})>=25,(view,"camera motion produced repeated frames")
+          with Image.open(base/'stills'/f'{still}.png') as im:
+              im.load()
+              assert im.size==(1920,1080) and im.format=='PNG'
+          metrics=json.loads((base/'stills'/f'{still}.json').read_text())
+          assert 'llvmpipe' in metrics['device'].lower() and metrics['draw_calls']>0 and metrics['primitives']>0 and metrics['video_bytes']>0
+          (base/'verification'/f'{view}-frames.json').write_text(json.dumps({'source_commit':os.environ['SOURCE_SHA'],'source_tree':os.environ['SOURCE_TREE'],'view':view,'original_still':still,'native_frame_count':30,'fixed_simulation_fps':24,'source_metrics':metrics,'frames':rows},indent=2)+'\n')
+          PY
+            ffmpeg -nostdin -hide_banner -loglevel error -framerate 24 -start_number 0 -i "$TRAILER_DIR/$view%02d.png" -frames:v 30 -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p -an -movflags +faststart "$base/$view-unverified.mp4"
+            ffprobe -v error -count_frames -show_streams -show_format -of json "$base/$view-unverified.mp4" > "$base/verification/$view-ffprobe.json"
+            python - "$base/verification/$view-ffprobe.json" <<'PY'
+          import json,sys
+          f=json.load(open(sys.argv[1]))
+          assert len(f['streams'])==1
+          v=f['streams'][0]
+          assert v['codec_type']=='video' and v['width']==1920 and v['height']==1080 and v['nb_read_frames']=='30' and v['r_frame_rate']=='24/1' and v['avg_frame_rate']=='24/1'
+          assert abs(float(f['format']['duration'])-1.25)<.05
+          PY
+            mv "$base/$view-unverified.mp4" "$base/video/$view.mp4"
+            (cd "$base/video"; sha256sum "$view.mp4") > "$base/verification/$view-video.sha256"
+            echo "ACTUAL_FINAL_SCENIC_VIEW_PASS $view 30frames native24fps" | tee -a "$base/verification/view-status.log"
+            rm -rf -- "$TRAILER_DIR"
+          done
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test "$(git hash-object tools/trailer_track.gd)" = d0f47da79f6de3edc2bb506a769b4be32c4618ef
+          rm tools/capture_cinematic_only.gd
+          git diff HEAD --exit-code -- src content tools assets
+      - name: Bind true source and each accepted silent clip
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/final-scenic"
+          python - "$base" <<'PY'
+          import hashlib,json,os,pathlib,sys
+          p=pathlib.Path(sys.argv[1]); views=os.environ['CAPTURE_VIEWS'].split()
+          assert len(views)==len(set(views)) and 1<=len(views)<=3
+          labels={'boxcar_gate':'Native Boneyard boxcar gate fixture: original yard.place/toggle and original camera/aim, not a claim of a permanently placed world gate','roundhouse_gi_on':'Native original Roundhouse bookmark '+os.environ['ROUNDHOUSE_BOOKMARK']+', GI on, existing camera/aim','mission':'Native Mission existing authored camera bookmark'}
+          clips=[]
+          for view in views:
+              file=p/'video'/f'{view}.mp4'
+              report=json.loads((p/'verification'/f'{view}-frames.json').read_text())
+              assert report['source_commit']==os.environ['SOURCE_SHA'] and report['source_tree']==os.environ['SOURCE_TREE']
+              assert report['native_frame_count']==30 and report['fixed_simulation_fps']==24
+              sha=hashlib.sha256(file.read_bytes()).hexdigest()
+              assert (p/'verification'/f'{view}-video.sha256').read_text().split()[0]==sha
+              clips.append({'view':view,'file':file.name,'frames':30,'fps':24,'duration_seconds':1.25,'resolution':[1920,1080],'sha256':sha,'bytes':file.stat().st_size,'scope':labels[view]})
+          result={'source_commit':os.environ['SOURCE_SHA'],'source_tree':os.environ['SOURCE_TREE'],'render_input_sha256':os.environ['SOURCE_RENDER_INPUT_SHA'],'godot':'4.6.3','capture':'actual current accepted merged SOURCE ONLY, Forward+ software Vulkan, CITY_PRINT=1 native 1080p; no private model pack or player gameplay; no deployment; real camera movement only','audio':False,'clips':clips}
+          (p/'receipt.json').write_text(json.dumps(result,indent=2)+'\n')
+          print('ACTUAL_FINAL_SOURCE_NATIVE_SCENIC_PASS',json.dumps(result))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: final-source-gate-roundhouse-native-scenic
+          path: |
+            ${{ runner.temp }}/final-scenic/receipt.json
+            ${{ runner.temp }}/final-scenic/video/
+            ${{ runner.temp }}/final-scenic/stills/
+            ${{ runner.temp }}/final-scenic/logs/
+            ${{ runner.temp }}/final-scenic/verification/
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        if: failure() || cancelled()
+        with:
+          name: final-source-gate-roundhouse-scenic-HOLD
+          path: |
+            ${{ runner.temp }}/final-scenic/logs/
+            ${{ runner.temp }}/final-scenic/verification/
+            ${{ runner.temp }}/final-scenic/video/
+          if-no-files-found: warn
+          retention-days: 3
