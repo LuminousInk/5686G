@@ -1,0 +1,767 @@
+name: Exact current canonical normal truck access and base drive only
+on:
+  push:
+    branches: [dot/df016-current-truck-normal-access-r001]
+    paths: ['.github/workflows/dot-df016-current-truck-normal-access-r001.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: df016-current-truck-normal-access-r001
+  cancel-in-progress: false
+jobs:
+  truck-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      SOURCE_SHA: df016e57995e50b0880d5c702ea97da5ac530174
+      SOURCE_TREE: 435108676708bf2bc18312db1853a6b11de1e9e2
+      SOURCE_REF_NAME: main
+      CANONICAL_SHA: df016e57995e50b0880d5c702ea97da5ac530174
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: df016e57995e50b0880d5c702ea97da5ac530174
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact current canonical collision, route, saved state and presentation dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(git hash-object content/story/first_watch.json)" = "428b422d831266ce7015b6de7891a6434e55bdb8"
+          test "$(git hash-object content/zones/roundhouse_greybox.json)" = "af2be7ecf41383d746006c2420f0c1a6b402f548"
+          test "$(git hash-object src/beta/check.gd)" = "14f75558035c585738020bdb306e742a3713092f"
+          test "$(git hash-object src/beta/class_picker.gd)" = "98ac13f25f505dfdc4c0d1a23cbb7efda3d2d640"
+          test "$(git hash-object src/beta/class_starter.gd)" = "8fd8935bba9c856464e8f7619211d63a20ab9b93"
+          test "$(git hash-object src/beta/desk.gd)" = "f69f1fdd5eaa868c8be9ab62fc0db97a812bfa42"
+          test "$(git hash-object src/beta/start.gd)" = "df0f5ee7a98099bd61a4be72a8f12ae0eea782b4"
+          test "$(git hash-object src/core/camp_ledger.gd)" = "f5bfe51ecafada0236abeca2e3a8d7abe90b391d"
+          test "$(git hash-object src/core/convoy_state.gd)" = "95133cb181f78a3b012ee6a9a64b3ab73b6290f9"
+          test "$(git hash-object src/core/inventory_state.gd)" = "653c7b8922bfc019151bc24a9ccdfdb9ae5bfeb9"
+          test "$(git hash-object src/core/save_manager.gd)" = "a0af9e58e5a58d1c072c8d35d759ca428b2ff58e"
+          test "$(git hash-object src/first_watch/actors/actor.gd)" = "94a4c79d674ce255f0f632589a76a7f6e5339dbe"
+          test "$(git hash-object src/first_watch/audio/voice.gd)" = "07fd2587eaf15e7ec81d31cd846ee2325f706625"
+          test "$(git hash-object src/first_watch/play/commission.gd)" = "27aef622b43aecae5a644b35bcb11e3e595efd86"
+          test "$(git hash-object src/first_watch/play/controls.gd)" = "02d5a36d9f5b41369c070e36e9148452222b7b49"
+          test "$(git hash-object src/first_watch/play/field.gd)" = "43e17c669c7912dbe18bf9de79db6970b1ff91ce"
+          test "$(git hash-object src/first_watch/play/footpath.gd)" = "53e76137ec025bb31fccb8952a670d2c6b7c59a3"
+          test "$(git hash-object src/first_watch/play/opening.gd)" = "86c9156a7d953db29b8748f2bf23cb2bc4a6b0d3"
+          test "$(git hash-object src/first_watch/play/startup.gd)" = "dfa296fa5484db9e4e73820d40085a45d5544e2d"
+          test "$(git hash-object src/first_watch/play/watch.gd)" = "3faa550d4a63463e9568a05dd36add3d85b4ae08"
+          test "$(git hash-object src/first_watch/stage/camp.gd)" = "427245000515773059b47356f7ca62f71091ff12"
+          test "$(git hash-object src/first_watch/stage/hardware.gd)" = "73014c73cdc9049d266b9ad93728407db503947f"
+          test "$(git hash-object src/first_watch/stage/hearth.gd)" = "c4a39e925ed6214497eb3fdf2232aadb3eb7decd"
+          test "$(git hash-object src/first_watch/stage/motor_pool.gd)" = "6aba3be4e496abf55405788bfdee4ae9610307e6"
+          test "$(git hash-object src/first_watch/stage/outfit.gd)" = "bb88915c7513db120458ee5e0f817e62dafc88f2"
+          test "$(git hash-object src/first_watch/stage/ward.gd)" = "085fd006934db4cfa3e4562cff24297d9a778797"
+          test "$(git hash-object src/first_watch/stage/workshop.gd)" = "49fac0642897175d3961d71a123f36714bc5c61e"
+          test "$(git hash-object src/first_watch/ui/creator.gd)" = "551ea1be18fc8bb76a153fb7759a04ef2ff27208"
+          test "$(git hash-object src/first_watch/ui/dispatch.gd)" = "875498f97e1243aa952c78251e608a45cad82e97"
+          test "$(git hash-object src/first_watch/ui/enrollment.gd)" = "77234ae973f4929a09f23ef1cb046a30bbb4e974"
+          test "$(git hash-object src/first_watch/ui/logbook.gd)" = "0705ebd1205278eb7e99904c3e2b1a5a463dc20e"
+          test "$(git hash-object src/first_watch/ui/nameplate.gd)" = "f8b7195b862759e0b3b946630b0ba3db1004d2ec"
+          test "$(git hash-object src/first_watch/ui/options.gd)" = "2cafe426b8d25ad8d1fa0b5ba3620300b7fc34cf"
+          test "$(git hash-object src/first_watch/ui/panel.gd)" = "22f2044973e076c08a311eaec1859243f92c67cf"
+          test "$(git hash-object src/first_watch/ui/pause.gd)" = "d123f56eb368c71fa0a61662b31a6e67bbdfbdc8"
+          test "$(git hash-object src/first_watch/ui/subtitles.gd)" = "921a19164529a1170546d5753724cd96d442b8f0"
+          test "$(git hash-object src/first_watch/ui/title.gd)" = "1eebc6bf54c71cd7d3f58d46ca607e0beb5b8a48"
+          test "$(git hash-object src/first_watch/ui/wayfinding.gd)" = "22a11a8636d4b8b7b6c53f28fe903e100be2ac2e"
+          test "$(git hash-object src/gameplay/acoustics.gd)" = "5edddab71d6feb6927be36d00eefd6f7f13148c9"
+          test "$(git hash-object src/gameplay/build_defense.gd)" = "3addec8b97065d1de317bd3cf5a82e53449c8c43"
+          test "$(git hash-object src/gameplay/defense.gd)" = "8b12f46f8f1c73eabeb1e76e75a1f461c3a0749a"
+          test "$(git hash-object src/gameplay/field_pad.gd)" = "fac3fb2083f399df5d13261ef557f09eebde4065"
+          test "$(git hash-object src/gameplay/fps_controller.gd)" = "ce25d5b77c5acd527dbddd521fa9a7cbf6980356"
+          test "$(git hash-object src/gameplay/front.gd)" = "5c47c2f041151e0248b1388dba6c6a5f362272e3"
+          test "$(git hash-object src/gameplay/interact.gd)" = "cdb7e887d8785c019147cbfebdc0420d729c0203"
+          test "$(git hash-object src/gameplay/pad_pages.gd)" = "fe91137806a37b4fc27a37062651a775f5e55060"
+          test "$(git hash-object src/gameplay/pad_screen.gd)" = "161c392a2bd24ca355e5e474b5d91371e64699da"
+          test "$(git hash-object src/gameplay/persistence.gd)" = "2882650f81f0075d0ff0468023c8cba93af4217e"
+          test "$(git hash-object src/gameplay/player_input.gd)" = "47f39a900e99665e7a0f72d94529c2f0ef14268f"
+          test "$(git hash-object src/gameplay/save_preflight.gd)" = "b8d05bb3f52efa609983e0cbdcc0a76b0dd0fcc5"
+          test "$(git hash-object src/gameplay/session.gd)" = "ded593734e0f20c2167b086bab8fcc1677c14831"
+          test "$(git hash-object src/gameplay/settlement.gd)" = "4086bd7653c61760aaf7bdd73b4c41017a69b533"
+          test "$(git hash-object src/gameplay/sound_bank.gd)" = "e18148681a3fd1586e11bae33a73e8501031fc20"
+          test "$(git hash-object src/gameplay/thumbs_portrait_layout.gd)" = "eec0f4ef268919b16da3f02797a3ea68a2becb3b"
+          test "$(git hash-object src/gameplay/thumbs.gd)" = "2f8f107c12b16944f1062d6ceb3fb3e25cbea54a"
+          test "$(git hash-object src/main.tscn)" = "66093bf42050519c7eeda30ebfeb20f3c9af2a95"
+          test "$(git hash-object src/project.godot)" = "a16387c08f87dadecbae9bf018bccd5ad4e2e49a"
+          test "$(git hash-object src/runtime_loader.gd)" = "637723bea9dab4fce63aed28fe62c771c878ab02"
+          test "$(git hash-object src/story/director.gd)" = "623a713432e907a94bb2e281464976e17fbc21df"
+          test "$(git hash-object src/story/news.gd)" = "72e7de2b1d4e4ce5716e9ea45088e872c1e0d097"
+          test "$(git hash-object src/story/opening.gd)" = "753d79cf1bc13597db86f1050b4db82503d64394"
+          test "$(git hash-object src/story/people.gd)" = "50fc2ee77d50289495ad8683089b810181bbcaa4"
+          test "$(git hash-object src/story/story.gd)" = "d30a4ed334bf0ad06c2dcf3bd88b74e3b7aa8de3"
+          test "$(git hash-object src/tests/build_checks.gd)" = "91ca594863d4a9afc3a9534e2b4809646b946df5"
+          test "$(git hash-object src/tests/campaign_opening.gd)" = "03000b970eb99740faa3faf344e34d49c242d09d"
+          test "$(git hash-object src/tests/class_source_only_witness.gd)" = "f5047738306ae7a446c8404136a86c4a12809f33"
+          test "$(git hash-object src/tests/convoy_rules.gd)" = "036cfc517e07e06b20f76b24a9a99fc36bd9dd7b"
+          test "$(git hash-object src/tests/run_all.gd)" = "341455ad9afb157e4ed92c56fa8b0840ebd49496"
+          test "$(git hash-object src/ui/shell.gd)" = "78334578c9d76e3413eebd052a23aa4d76b60912"
+          test "$(git hash-object src/vehicles/drive_input.gd)" = "588f872d18b602ea00a957b9359fbbeff44d9675"
+          test "$(git hash-object src/vehicles/truck_chassis.gd)" = "d255075275f727f2be4417ddd1654e7e236d478b"
+          test "$(git hash-object src/vehicles/truck_engine.gd)" = "66b288449754626d0a276f091e20a4e28a192d95"
+          test "$(git hash-object src/vehicles/truck_look.gd)" = "92a99f514f9ed4c7815e6f7351d58d119a7bdf94"
+          test "$(git hash-object src/vehicles/truck_sound.gd)" = "9ad8f7138fdf24f5edf3da78d67cc38bc38889f2"
+          test "$(git hash-object src/vehicles/truck_space.gd)" = "6bdb504f17b84ed1add826281f13836e44edc28e"
+          test "$(git hash-object src/vehicles/truck_wheel.gd)" = "d3114949b0e2c63bf1784c4464384947da137375"
+          test "$(git hash-object src/vehicles/vehicle_bay.gd)" = "8becc37eda76d13a482f5ca00088b7512e59b463"
+          test "$(git hash-object src/vehicles/wasteland_vehicle.gd)" = "dbf3cb4e5d8fe915b46c34aee6da71c9e1337ce5"
+          test "$(git hash-object src/weather/weather.gd)" = "77ebba518ad069c66612cf85fae21ccfdd4bc9ba"
+          test "$(git hash-object src/world/corridor_streamer.gd)" = "37620525e9d19a774e08729aa228b0534ce3cc29"
+          test "$(git hash-object src/world/garden.gd)" = "19ccea7c61d7f38053112d37753009e3a14e596a"
+          test "$(git hash-object src/world/south/antone/dispatch.gd)" = "7efef99ca9031a44dfc4b5b8d3dfba12d45cc44b"
+          test "$(git hash-object src/world/south/antone/generation_gate.gd)" = "ec56f6f6da56793c6ebfe80810ff32eb718e19da"
+          test "$(git hash-object src/world/south/antone/v2/review_gate.gd)" = "23eb811cabd3e75c40c01c6066c4a057002e3b5a"
+          test "$(git hash-object tools/evidence.py)" = "c81948706baedfe69be091e2aa85fa09506e3cd4"
+          test "$(git hash-object tools/schemas/save_state.v1.schema.json)" = "28dcb4f5231b637ecd7bc8f3078b3eda94e1da6e"
+          test -z "$(git status --porcelain)"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$SOURCE_REF_NAME" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$CANONICAL_SHA"
+          out="$RUNNER_TEMP/afterstorm-evidence"
+          mkdir -p "$out"
+          git rev-parse HEAD HEAD^{tree} > "$out/source.txt"
+          git ls-tree -r HEAD > "$out/source-tree.txt"
+          printf '%s\n' "$CANONICAL_SHA" "$SOURCE_REF_NAME" > "$out/candidate-base.txt"
+          # Actual prior R004 measured normal-foot coordinates are diagnostic input, not current drive proof.
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18241800360" --jq .digest)" = "sha256:0e019bb5ca0fd89928208dcf132d4f2e42765b8b46f8a1d51b55f51fbda13404"
+          printf '%s\n' 'OLDER SOURCE f2f7387eaace869ee437a77e3857edbc3e010d81 input b80e4c478d8bd7b19afb844c627cb86b6cc818c282e5114a8426f9a0ba41111d' 'run52749509976/job163262636740 artifact18241800360 native2: actual 17.856m camp traversal to (-0.700675,.001,-8.218091), all16 outward endpoint probes rejected, no Drive' > "$out/older-source-hold-receipts.txt"
+          # Current exact six-check attribution confirms clear .23986m short approach to nominal west.
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18245019731" --jq .digest)" = "sha256:aa17d2d5207c3c410898826898e3272d88c6b269127c53afc0d08a795f88f543"
+          printf '%s\n' 'CURRENT df016 run52761700769/job163303812683 artifact18245019731 actual native6/0, real Rails contacts actual west16/16, short nominal approach clear, nominal west1 accepted, east8 accepted; geometry only, no actual previous Drive' > "$out/current-geometry-cause-receipt.txt"
+          # Compute actual, not a derived guess from an older source aggregate.
+          # The independent tracked bytes must exactly match original evidence.inputs().
+          python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())' > "$out/render-input-sha.txt"
+          # Measure the accepted current canonical source; prior f2f HOLD is not current evidence.
+          python - "$out" <<'PY'
+          import hashlib,pathlib,subprocess,sys
+          out=pathlib.Path(sys.argv[1])
+          tracked=[pathlib.Path(s.decode()) for s in subprocess.check_output(["git","ls-files","-z"]).split(b"\0") if s]
+          index=[]
+          digest=hashlib.sha256()
+          for root in ("assets/materials","src","content/zones","content/assets"):
+              for p in sorted(x for x in tracked if x.is_relative_to(root)):
+                  if not p.is_file() or ".godot" in p.parts or "tests" in p.parts or p.suffix in {".uid",".import"}: continue
+                  h=hashlib.sha256(p.read_bytes()).digest()
+                  digest.update(str(p).encode()+b"\0"+h)
+                  index.append(f"{h.hex()}  {p}")
+          assert digest.hexdigest()==(out/"render-input-sha.txt").read_text().strip()
+          (out/"render-input-tracked-index.txt").write_text("\n".join(index)+"\n")
+          PY
+          test "$(cat "$out/render-input-sha.txt")" = "0a0dee00c3ca13fb96d4470bf9b25db0bcb8fc07a12c8a53efc15d0074fd57c3"
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Clean source import; never mount private raw archive
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/afterstorm-evidence"
+          profile="$RUNNER_TEMP/fw-import-profile"
+          mkdir -p "$profile"/{home,data,config,cache}
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH QA_DISPLAY_READY LONESTAR_OWNER_STORY_START LONESTAR_FRONT LONESTAR_FIRST_WATCH
+          godot --version | tee "$out/godot-version.txt"
+          godot --headless --path src --import 2>&1 | tee "$out/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$out/import.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content assets tools
+      - name: Download only the exact prior generated fictional Day1 test checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: First-Watch-Mobile-Continue-R005-Evidence
+          run-id: 52734269588
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/accepted-r005
+      - name: Verify official actual checkpoint scope, digest, and previous native exits
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/52734269588" --jq .conclusion)" = success
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/jobs/163211275342" --jq .conclusion)" = success
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18234122355" --jq .digest)" = "sha256:df04717b2776d66da86eab7732135a20dfd02c97ccb1fafe61cb59300c8e60a0"
+          python - "$RUNNER_TEMP/accepted-r005" <<'PY'
+          import hashlib,json,pathlib,sys
+          root=pathlib.Path(sys.argv[1])
+          raw=(root/"checkpoint"/"first-watch.v1.json").read_bytes()
+          received=hashlib.sha256(raw).hexdigest()
+          receipt=json.loads((root/"checkpoint"/"receipt.json").read_text())
+          doc=json.loads(raw)
+          assert received=="b7aab742179d28a1cd359bd7d8f6c4c8581994ae971448dbdf4818f144ae1978" and receipt["sha256"]==received
+          assert receipt["source_commit"]=="f04e329054ed70d46ff9fa98bf2533eb5bd49616"
+          assert receipt["render_input_sha256"]=="0aefc3b6fbcf0332a3ee5975d850f280f467c9dcee96f75688c59db1bf0d7529"
+          assert (root/"source.txt").read_text().splitlines()==["f04e329054ed70d46ff9fa98bf2533eb5bd49616","731c968032280dfdc23d8b5c5702a2bef37b0521"]
+          cv=doc["runtime"]["convoy"]
+          assert doc["day"]==1 and cv["profile"]["name"]=="Rosa" and cv["profile"]["deputy"]=="pilar" and cv["fixed"]==["truck"]
+          log=(root/"first-watch-route.log").read_text().splitlines()
+          assert "ACTUAL_GODOT_EXIT=0" in log and "ACTUAL_WRAPPER_EXIT=0 ACTUAL_LOG_EXIT=0" in log
+          assert any(x.startswith("FIRST_WATCH_MOBILE_CONTINUE_ROUTE_PASS ") for x in log)
+          assert not any("FIRST_WATCH_NATIVE HOLD" in x for x in log)
+          PY
+          cp "$RUNNER_TEMP/accepted-r005/checkpoint/receipt.json" "$RUNNER_TEMP/afterstorm-evidence/input-checkpoint-receipt.json"
+      - name: Write exact current normal truck observer part 1 of 3
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/truck_access_observer.gd" <<'TRUCK_ACCESS_OBSERVER_0'
+          extends SceneTree
+          # Actual current base truck access from genuine signed R005 normal title Continue.
+          # No direct profile, stock, position, story, UI, save/load or quest mutation.
+          var wall:int
+          var ticks:int
+          var path_m:=0.
+          var last_prompt:=""
+          var prompts:=0
+          var access_path_m:=0.
+          
+          func _initialize()->void:
+          	run.call_deferred()
+          
+          func check(ok:bool,label:String)->bool:
+          	print("TRUCK_ACCESS_NATIVE ", "PASS " if ok else "HOLD ",label," elapsed_s=",float(Engine.get_physics_frames()-ticks)/60.," wall_s=",float(Time.get_ticks_msec()-wall)/1000.)
+          	return ok
+          
+          func wait_until(predicate:Callable,limit:int)->bool:
+          	for i in limit:
+          		if predicate.call():return true
+          		await process_frame
+          	return predicate.call()
+          
+          func key(code:Key)->void:
+          	for down in [true,false]:
+          		var e:=InputEventKey.new()
+          		e.keycode=code;e.physical_keycode=code;e.pressed=down
+          		root.push_input(e)
+          		await process_frame
+          
+          func point(game,goal:Vector3)->void:
+          	var d:Vector3=goal-game.player.camera.global_position
+          	var yaw:=atan2(-d.x,-d.z)
+          	var pitch:=atan2(d.y,Vector2(d.x,d.z).length())
+          	var gain:float=.002*game.front.feel
+          	var rel:Vector2=Vector2(-wrapf(yaw-game.player.rotation.y,-PI,PI),-(pitch-game.player.camera.rotation.x))/gain
+          	var e:=InputEventMouseMotion.new()
+          	e.relative=rel;e.screen_relative=rel
+          	e.position=Vector2(root.size)*.5;e.global_position=e.position
+          	Input.parse_input_event(e);Input.flush_buffered_events()
+          
+          func move_key(down:bool)->void:
+          	var e:=InputEventKey.new();e.keycode=KEY_W;e.physical_keycode=KEY_W;e.pressed=down
+          	Input.parse_input_event(e);Input.flush_buffered_events()
+          
+          func hold_key(code:Key,down:bool)->void:
+          	var e:=InputEventKey.new()
+          	e.keycode=code;e.physical_keycode=code;e.pressed=down
+          	Input.parse_input_event(e);Input.flush_buffered_events()
+          
+          func floor_point(game,at:Vector3)->Dictionary:
+          	var hit:Dictionary=game.ray(at+Vector3.UP*.85,at-Vector3.UP*1.25,[game.player.get_rid()])
+          	if hit.is_empty() or hit.get("collider")==game.car or hit.normal.y<.75 or absf(hit.position.y-at.y)>.8:return {}
+          	return {"at":hit.position+Vector3.UP*.003,"normal":hit.normal}
+          
+          func capsule_query(game)->PhysicsShapeQueryParameters3D:
+          	var capsule:=CapsuleShape3D.new()
+          	capsule.radius=game.player.capsule.radius+.015
+          	capsule.height=game.player.capsule.height-.12
+          	var query:=PhysicsShapeQueryParameters3D.new()
+          	query.shape=capsule
+          	query.collision_mask=game.player.collision_mask
+          	query.exclude=[game.player.get_rid()]
+          	return query
+          
+          func clear_stand(game,at:Vector3)->bool:
+          	var query:=capsule_query(game)
+          	var lift:Vector3=Vector3.UP*(float(game.player.collider.position.y)+.06)
+          	query.transform=Transform3D(Basis.IDENTITY,at+lift)
+          	return game.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty()
+          
+          func physical_floor_leg(game,a:Vector3,b:Vector3)->String:
+          	var space:PhysicsDirectSpaceState3D=game.get_world_3d().direct_space_state
+          	var query:=capsule_query(game)
+          	var lift:Vector3=Vector3.UP*(float(game.player.collider.position.y)+.06)
+          	var count:int=maxi(1,ceili(Vector2(a.x-b.x,a.z-b.z).length()/.65))
+          	var prior:=Vector3.INF
+          	for n in range(count+1):
+          		var wanted:Vector3=a.lerp(b,float(n)/float(count))
+          		var floor_hit:=floor_point(game,wanted)
+          		if floor_hit.is_empty():return "floor"
+          		var at:Vector3=floor_hit.at
+          		query.transform=Transform3D(Basis.IDENTITY,at+lift)
+          		query.motion=Vector3.ZERO
+          		if not space.intersect_shape(query,1).is_empty():return "endpoint"
+          		if prior.is_finite():
+          			if absf(at.y-prior.y)>FPSController.STEP+.015:return "step_height"
+          			query.transform=Transform3D(Basis.IDENTITY,prior+lift)
+          			query.motion=at-prior
+          			var cast:=space.cast_motion(query)
+          			if cast.size()<1 or cast[0]<.998:
+          				# The actual FPS controller may step over a low rail. Prove the same
+          				# upper travel corridor rather than assume a clean horizontal nav ray.
+          				var raised:Vector3=Vector3.UP*(FPSController.STEP+.02)
+          				query.transform=Transform3D(Basis.IDENTITY,prior+lift)
+          				query.motion=raised
+          				var rise:=space.cast_motion(query)
+          				if rise.size()<1 or rise[0]<.998:return "step_headroom"
+          				query.transform=Transform3D(Basis.IDENTITY,prior+lift+raised)
+          				query.motion=at-prior
+          				var upper:=space.cast_motion(query)
+          				if upper.size()<1 or upper[0]<.998:return "capsule_sweep"
+          				query.transform=Transform3D(Basis.IDENTITY,at+lift+raised)
+          				query.motion=-raised
+          				var drop:=space.cast_motion(query)
+          				if drop.size()<1 or drop[0]<.998:return "step_descent"
+          		prior=at
+          	return ""
+          
+          func actor_clear(game,a:Vector3,b:Vector3)->bool:
+          	var av:=Vector2(a.x,a.z)
+          	var bv:=Vector2(b.x,b.z)
+          	for who in game.watch.camp.people:
+          		var actor:Node3D=game.watch.camp.people[who]
+          		if not actor.visible:continue
+          		var here:=Vector2(actor.global_position.x,actor.global_position.z)
+          		if here.distance_to(Geometry2D.get_closest_point_to_segment(here,av,bv))<.66:return false
+          	return true
+          
+          func actual_camp_exit_routes(game,only_exit:=Vector2.INF,ignore_reached_origin_links:=false)->Array:
+          	var w=game.watch
+          	var origin:Vector3=game.player.global_position
+          	var graph:=AStar2D.new()
+          	graph.add_point(0,Vector2(origin.x,origin.z))
+          	var points:Dictionary={0:origin}
+          	var exits:Array[Vector2]=[Vector2(3.05,-8.19),Vector2(-.54,-8.04),Vector2(8.76,-19.64)]
+          	var exit_ids:Array[int]=[]
+          	for raw in w.book.aisles:
+          		var p:=Vector3(float(raw[0]),origin.y,float(raw[1]))
+          		if not clear_stand(game,p):continue
+          		var id:int=points.size()
+          		graph.add_point(id,Vector2(p.x,p.z))
+          		for prev in points:
+          			var other:Vector3=points[prev]
+          			var edge_distance:float=Vector2(p.x-other.x,p.z-other.z).length()
+          			if edge_distance>6.2:continue
+          			if prev==0 and ignore_reached_origin_links and edge_distance<.40 and Vector2(p.x,p.z)!=only_exit:continue
+          			if not w.trail._clear(Vector2(other.x,other.z),Vector2(p.x,p.z)) or not actor_clear(game,other,p):continue
+          			graph.connect_points(prev,id)
+          		points[id]=p
+          		if Vector2(p.x,p.z) in exits and (not only_exit.is_finite() or Vector2(p.x,p.z)==only_exit):exit_ids.append(id)
+          	var routes:Array=[]
+          	for id in exit_ids:
+          		var ids:PackedInt64Array=graph.get_id_path(0,id)
+          		if ids.size()<2:continue
+          		var route:=PackedVector3Array()
+          		for step in ids:route.append(points[step])
+          		routes.append(route)
+          	print("AFTERSTORM_AUTHORED_CAMP_GRAPH origin=",origin," nodes=",points.size()," reachable_exit_routes=",routes.size())
+          	return routes
+          
+          func truck_route_from(game,origin:Vector3)->Dictionary:
+          	var car=game.car
+          	var nav:RID=game.get_world_3d().navigation_map
+          	var eye:float=game.player.camera.global_position.y-game.player.global_position.y
+          	var best:Dictionary={}
+          	var best_cost:=INF
+          	var rejected:Dictionary={}
+          	var total:=0
+          	for side in [-1.,1.]:
+          		for z in [-1.65,-.5,.8,1.65]:
+          			var target:Vector3=car.global_transform*Vector3(float(side)*.65,1.1,float(z))
+          			for radius in [2.15,2.55]:
+          				total+=1
+          				var stand:Vector3=car.global_transform*Vector3(float(side)*float(radius),0.,float(z))
+          				stand.y=origin.y
+          				var reason:=""
+          				var path:PackedVector3Array=NavigationServer3D.map_get_path(nav,origin,stand,true,2)
+          				var feet:=Vector3.INF
+          				var cost:=0.
+          				if path.size()<2:
+          					reason="nav_empty"
+          				else:
+          					var finish:Vector3=path[-1]
+          					if Vector2(finish.x-stand.x,finish.z-stand.z).length()>.55:
+          						reason="nav_end_xz"
+          					elif Vector2(path[0].x-origin.x,path[0].z-origin.z).length()>1.2:
+          						reason="nav_start_xz"
+          					else:
+          						var ground:=floor_point(game,finish)
+          						if ground.is_empty():reason="stand_floor"
+          						else:
+          							feet=ground.at
+          							if not clear_stand(game,feet) or not car.space.room(feet):reason="stand_capsule"
+          							else:
+          								var hit:Dictionary=game.ray(feet+Vector3.UP*eye,target,[game.player.get_rid()])
+          								if hit.is_empty() or hit.collider!=car:reason="stand_ray"
+          								elif (feet+Vector3.UP*eye).distance_to(hit.position)>3.5:reason="aim_reach"
+          					if reason.is_empty():
+          						for k in range(1,path.size()):
+          							var from:Vector3=origin if k==1 else path[k-1]
+          							reason=physical_floor_leg(game,from,path[k])
+          							if reason.is_empty() and not actor_clear(game,from,path[k]):reason="live_actor"
+          							if not reason.is_empty():break
+          							cost+=from.distance_to(path[k])
+          				if not reason.is_empty():
+          					rejected[reason]=int(rejected.get(reason,0))+1
+          					print("AFTERSTORM_TRUCK_CANDIDATE_REJECT reason=",reason," origin=",origin," stand=",stand," nav_end=",(path[-1] if not path.is_empty() else Vector3.INF))
+          					continue
+          				if cost<best_cost:
+          					best_cost=cost
+          					var walk:=PackedVector3Array([origin])
+          					for k in range(1,path.size()):walk.append(path[k])
+          					walk[-1]=feet
+          					best={"path":walk,"aim":target,"stand":feet,"cost":cost}
+          	print("AFTERSTORM_TRUCK_ROUTE_DIAGNOSTIC origin=",origin," actual_car=",car.global_position," candidates=",total," rejected=",rejected," accepted=",not best.is_empty())
+          	return best
+          
+          func walk_waypoints(game,path:PackedVector3Array,label:String,arrival:=.40)->bool:
+          	if path.size()<2:return false
+          	var traveled:=0.
+          	for i in range(1,path.size()):
+          		var goal:Vector3=path[i]
+          		var actual_start:Vector3=game.player.global_position
+          		if not actor_clear(game,actual_start,goal):
+          			print("AFTERSTORM_TRUCK_LIVE_LEG_HOLD live actor ",label," actual=",actual_start," goal=",goal)
+          			return false
+          		if label=="authored camp exit":
+          			if not game.watch.trail._clear(Vector2(actual_start.x,actual_start.z),Vector2(goal.x,goal.z)):
+          				print("AFTERSTORM_TRUCK_LIVE_LEG_HOLD camp capsule actual=",actual_start," goal=",goal)
+          				return false
+          		else:
+          			var clearance:String=physical_floor_leg(game,actual_start,goal)
+          			if not clearance.is_empty():
+          				print("AFTERSTORM_TRUCK_LIVE_LEG_HOLD ",clearance," actual=",actual_start," goal=",goal)
+          				return false
+          		var reached:=false
+          		var stalls:=0
+          		for n in 100:
+          			var start:Vector3=game.player.global_position
+          			var distance:float=Vector2(start.x-goal.x,start.z-goal.z).length()
+          			if distance<arrival:
+          				reached=true;break
+          			move_key(false)
+          			for f in 2:await physics_frame
+          			var now:Vector3=game.player.global_position
+          			point(game,Vector3(goal.x,game.player.camera.global_position.y,goal.z))
+          			await physics_frame
+          			var pulse:int=clampi(int((distance-.20)/.075),2,8) if arrival>=.40 else clampi(int((distance-arrival*.5)/.075),1,8)
+          			move_key(true)
+          			for f in pulse:
+          				await physics_frame
+          				var pos:Vector3=game.player.global_position
+          				if Vector2(pos.x-goal.x,pos.z-goal.z).length()<arrival:break
+          			move_key(false)
+          			for f in 3:await physics_frame
+          			var after:Vector3=game.player.global_position
+          TRUCK_ACCESS_OBSERVER_0
+      - name: Write exact current normal truck observer part 2 of 3
+        run: |
+          set -euo pipefail
+          cat >> "$RUNNER_TEMP/truck_access_observer.gd" <<'TRUCK_ACCESS_OBSERVER_1'
+          			traveled+=Vector2(after.x-now.x,after.z-now.z).length()
+          			stalls=stalls+1 if Vector2(after.x-start.x,after.z-start.z).length()<.025 else 0
+          			if stalls>=5:break
+          		if not reached and Vector2(game.player.global_position.x-goal.x,game.player.global_position.z-goal.z).length()>=arrival:
+          			print("AFTERSTORM_TRUCK_LIVE_WALK_HOLD ",label," waypoint=",goal," actual=",game.player.global_position," traveled=",traveled)
+          			move_key(false)
+          			return false
+          	access_path_m+=traveled
+          	print("AFTERSTORM_TRUCK_LIVE_WALK ",label," actual=",game.player.global_position," path_distance=",traveled)
+          	return true
+          
+          # Test-only diagnostics use an independent equivalent authored survey shape.
+          # Never change the actual player, live collision geometry or stored route.
+          func camp_cast_receipt(game,a:Vector3,b:Vector3)->void:
+          	var query:=PhysicsShapeQueryParameters3D.new()
+          	var shape:=CapsuleShape3D.new()
+          	shape.height=1.697
+          	shape.radius=.332
+          	query.shape=shape
+          	query.collision_mask=game.player.collision_mask
+          	query.exclude=[game.player.get_rid()]
+          	var from:=Vector3(a.x,.963,a.z)
+          	var to:=Vector3(b.x,.963,b.z)
+          	var space:PhysicsDirectSpaceState3D=game.get_world_3d().direct_space_state
+          	query.transform=Transform3D(Basis.IDENTITY,from)
+          	query.motion=to-from
+          	var cast:=space.cast_motion(query)
+          	var contacts:Array=[]
+          	if cast.size()>=2 and cast[0]<=.998:
+          		for extra:float in [.015,.05,.12]:
+          			query.transform=Transform3D(Basis.IDENTITY,from.lerp(to,minf(1.,cast[1]+extra/maxf(.001,from.distance_to(to)))))
+          			query.motion=Vector3.ZERO
+          			for contact in space.intersect_shape(query,8):
+          				var body=contact.get("collider")
+          				if not is_instance_valid(body):continue
+          				var location:Vector3=body.global_position if body is Node3D else Vector3.INF
+          				var detail:Dictionary={"name":str(body.name),"path":str(body.get_path()),"camp":str(body.get_meta("camp","")),"position":str(location),"shape":contact.get("shape",-1)}
+          				if not detail in contacts:contacts.append(detail)
+          	print("AFTERSTORM_CAMP_ACTUAL_CAST from=",a," to=",b," safe_unsafe=",cast," sampled_contacts=",contacts)
+          
+          func walk_camp_live_replan(game,planned:PackedVector3Array)->bool:
+          	var exit:Vector3=planned[-1]
+          	var intended:=Vector2(exit.x,exit.z)
+          	var previous_goal:=Vector3.INF
+          	var traveled:=0.
+          	for attempt in 24:
+          		var origin:Vector3=game.player.global_position
+          		if Vector2(origin.x-exit.x,origin.z-exit.z).length()<.40:
+          			print("AFTERSTORM_CAMP_REPLAN_EXIT actual=",origin," authored=",exit," path_distance=",traveled," legs=",attempt)
+          			return true
+          		var routes:=actual_camp_exit_routes(game,intended,true)
+          		if routes.is_empty():
+          			print("AFTERSTORM_CAMP_REPLAN_HOLD no live graph from actual=",origin," intended=",exit)
+          			if previous_goal.is_finite():camp_cast_receipt(game,origin,previous_goal)
+          			return false
+          		var route:PackedVector3Array=routes[0]
+          		var goal:Vector3=route[1]
+          		print("AFTERSTORM_CAMP_REPLAN leg=",attempt," actual_origin=",origin," prior_goal=",previous_goal," next=",goal," full_remaining=",route)
+          		if not game.watch.trail._clear(Vector2(origin.x,origin.z),Vector2(goal.x,goal.z)):
+          			camp_cast_receipt(game,origin,goal)
+          			return false
+          		if not await walk_waypoints(game,PackedVector3Array([origin,goal]),"authored camp exit"):
+          			camp_cast_receipt(game,game.player.global_position,goal)
+          			return false
+          		var reached:Vector3=game.player.global_position
+          		var delta:float=Vector2(reached.x-origin.x,reached.z-origin.z).length()
+          		traveled+=delta
+          		previous_goal=goal
+          		print("AFTERSTORM_CAMP_REPLAN_REACHED planned=",goal," actual=",reached," offset_xz=",Vector2(reached.x-goal.x,reached.z-goal.z).length()," delta_xz=",delta)
+          		if delta<.025:
+          			print("AFTERSTORM_CAMP_REPLAN_HOLD no real movement")
+          			return false
+          		# Actual release/settle can leave a player slightly off a survey node.
+          		# Diagnose any blocked next original chord, then replan from observed feet.
+          		if route.size()>2:
+          			var next:Vector3=route[2]
+          			if not game.watch.trail._clear(Vector2(reached.x,reached.z),Vector2(next.x,next.z)):
+          				camp_cast_receipt(game,reached,next)
+          	print("AFTERSTORM_CAMP_REPLAN_HOLD bounded leg cap actual=",game.player.global_position," exit=",exit)
+          	return false
+          
+          # Previous actual R004 reached west within .40 but left a .23986m offset.
+          # Current df016 geometry diagnostic proved that short ordinary corner leg clear.
+          # Never snap; only aim and issue brief genuine W/release pulses, then probe
+          # actual post-input feet. Stop once a real outward path exists.
+          func adjust_west_corner(game,nominal:Vector3)->Dictionary:
+          	var initial:Vector3=game.player.global_position
+          	for attempt in 13:
+          		var actual:Vector3=game.player.global_position
+          		var onward:=truck_route_from(game,actual)
+          		if not onward.is_empty():
+          			print("TRUCK_ACCESS_ACTUAL_WEST_ACCEPTED probe=",attempt," actual=",actual," nominal=",nominal," initial=",initial," movement_m=",actual.distance_to(initial))
+          			return onward
+          		var distance:float=Vector2(actual.x-nominal.x,actual.z-nominal.z).length()
+          		if attempt>=12 or distance>.55 or distance<.012:
+          			print("TRUCK_ACCESS_CORNER_HOLD bounded precise normal movement actual=",actual," nominal=",nominal," remaining=",distance)
+          			return {}
+          		var reason:String=physical_floor_leg(game,actual,nominal)
+          		var survey:bool=game.watch.trail._clear(Vector2(actual.x,actual.z),Vector2(nominal.x,nominal.z))
+          		if not reason.is_empty() or not survey or not actor_clear(game,actual,nominal):
+          			print("TRUCK_ACCESS_CORNER_HOLD actual short clearance ",reason," survey=",survey," actual=",actual," nominal=",nominal)
+          			camp_cast_receipt(game,actual,nominal)
+          			return {}
+          		move_key(false)
+          		for f in 3:await physics_frame
+          		var start:Vector3=game.player.global_position
+          		point(game,Vector3(nominal.x,game.player.camera.global_position.y,nominal.z))
+          		await physics_frame
+          		move_key(true)
+          		for f in (2 if distance>.18 else 1):await physics_frame
+          		move_key(false)
+          		for f in 4:await physics_frame
+          		var reached:Vector3=game.player.global_position
+          		access_path_m+=Vector2(reached.x-start.x,reached.z-start.z).length()
+          		print("TRUCK_ACCESS_CORNER_ACTUAL_PULSE ",attempt," start=",start," actual_reached=",reached," remaining=",Vector2(reached.x-nominal.x,reached.z-nominal.z).length())
+          	return {}
+          
+          func approach_truck(game)->bool:
+          	var nominal:=Vector3(-.54,.001,-8.04)
+          	var routes:=actual_camp_exit_routes(game,Vector2(nominal.x,nominal.z))
+          	if routes.is_empty():
+          		print("TRUCK_ACCESS_ROUTE_HOLD no actual authored west route")
+          		return false
+          	var route:PackedVector3Array=routes[0]
+          	if not await walk_camp_live_replan(game,route):return false
+          	var best:Dictionary=await adjust_west_corner(game,nominal)
+          	if best.is_empty():return false
+          	if not await walk_waypoints(game,best.path,"physical east bay",.12):return false
+          	point(game,best.aim)
+          	for f in 5:await physics_frame
+          	var focus:String=game.focus()
+          	var eye:Vector3=game.player.camera.global_position
+          	var actual=game.aim(3.5)
+          	print("TRUCK_ACCESS_ACTUAL_FOCUS ",focus," actual=",actual," player=",game.player.global_position," car=",game.car.global_position," ray=",game.ray(eye,eye-game.player.camera.global_basis.z*3.5,[game.player.get_rid()])," actual_path_m=",access_path_m)
+          	return actual==game.car and focus.begins_with("Drive") and game.player.global_position.distance_to(game.car.global_position)<=4.6
+          
+          func safe_drive(game,direction:float,turn:float)->bool:
+          	var car=game.car
+          	var origin:Vector3=car.global_position
+          	var basis:Basis=car.global_basis
+          	# Actual swept body and support survey, using the current vehicle's own
+          	# physical query function. Actor clearances remain separate.
+          	for step in [2.,4.,7.,10.]:
+          		var heading:float=car.global_rotation.y+turn*float(step)*.035
+          		# Survey a short curve along the actual current heading. A is positive
+          		# left pedal in DriveInput; a forward positive turn bends toward basis.x.
+          		var center:Vector3=origin+basis.z*direction*float(step)+basis.x*turn*float(step)*float(step)*.012
+          		var pose:Variant=car.space.footing(center,heading)
+          		if pose==null or not car.space.open(pose):return false
+          		for who in game.watch.camp.people:
+          			var actor:Node3D=game.watch.camp.people[who]
+          			if actor.visible and Vector2(actor.global_position.x-center.x,actor.global_position.z-center.z).length()<3.25:return false
+          		for body in game.targets:
+          			if is_instance_valid(body) and body is Node3D and Vector2(body.global_position.x-center.x,body.global_position.z-center.z).length()<3.25:return false
+          	return true
+          
+          func run()->void:
+          	wall=Time.get_ticks_msec();ticks=Engine.get_physics_frames()
+          	if DisplayServer.get_name()!="headless" or OS.get_environment("LONESTAR_FIRST_WATCH")!="1" or OS.get_environment("LONESTAR_FRONT")!="1" or OS.get_environment("LONESTAR_TOUCH")!="":quit(2);return
+          	if not check(FileAccess.get_sha256(ConvoyState.SLOT)=="b7aab742179d28a1cd359bd7d8f6c4c8581994ae971448dbdf4818f144ae1978","exact actual R005 disposable signed save, not reconstructed state"):quit(2);return
+          	if change_scene_to_file("res://beta/start.tscn")!=OK:quit(2);return
+          	await scene_changed
+          	var beta=current_scene
+          	if not await wait_until(func():return beta.startup!=null and beta.startup.title.visible,180):quit(2);return
+          	if not check(not is_instance_valid(beta.game) and beta.startup.title.saved and beta.startup.title.cursor=="continue","ordinary title Continue selected"):quit(2);return
+          	await key(KEY_ENTER)
+          	if not await wait_until(func():return is_instance_valid(beta.game) and is_instance_valid(beta.game.watch) and beta.game.convoy.active() and not beta.game.watch.busy(),24000):quit(2);return
+          	var game=beta.game
+          	var car=game.car
+          	if not check(game.saves.slot==ConvoyState.SLOT and game.convoy.day==1 and game.convoy.profile.name=="Rosa" and game.convoy.profile.deputy=="pilar" and game.convoy.fixed==["truck"] and game.convoy.found==["pallet","tires","barrel"] and game.convoy.heard.is_empty() and not car.driving,"genuine normal current Day1 paid truck Continue, no fabricated intermediate resume"):quit(2);return
+          	var nav:RID=game.get_world_3d().navigation_map
+          	var nav_ready:=false
+          	for i in 240:
+          		await physics_frame
+          		if NavigationServer3D.map_get_iteration_id(nav)>0:
+          			nav_ready=true
+          			break
+          	if not check(nav_ready and car.global_position.distance_to(Vector3(22.5,0.,18.5))<.15,"actual navigation ready and real parked truck at original authored bay"):quit(2);return
+          	var stock:Dictionary=game.bag.stock.duplicate(true)
+          	var convoy:Dictionary=game.convoy.snapshot()
+          	var story:Dictionary=game.story.snapshot()
+          	var hp:int=game.hp
+          	var hull:int=car.hp
+          TRUCK_ACCESS_OBSERVER_1
+      - name: Write exact current normal truck observer part 3 of 3
+        run: |
+          set -euo pipefail
+          cat >> "$RUNNER_TEMP/truck_access_observer.gd" <<'TRUCK_ACCESS_OBSERVER_2'
+          	var access:bool=await approach_truck(game)
+          	if not check(access,"ordinary real player walks from camp to actual truck Drive focus and ray"):quit(2);return
+          	await key(KEY_E)
+          	if not await wait_until(func():return car.driving and car.running,120):quit(2);return
+          	if not check(car.driving and car.running and not game.player.visible and game.player.collision_layer==0,"normal E enters real current truck"):quit(2);return
+          	# No firing, boost, old clutch or rendered wheel samples. Only current base
+          	# physical motion on a truly clear short surveyed direction, if one exists.
+          	var start:Vector3=car.global_position
+          	var direction:float=1. if safe_drive(game,1.,0.) else -1. if safe_drive(game,-1.,0.) else 0.
+          	var attempted:bool=not is_zero_approx(direction)
+          	var drive_key:Key=KEY_W if direction>0. else KEY_S
+          	if attempted:
+          		hold_key(drive_key,true)
+          		for frame in 240:
+          			if frame%12==0 and not safe_drive(game,direction,0.):break
+          			await physics_frame
+          			if Vector2(car.global_position.x-start.x,car.global_position.z-start.z).length()>1.8:break
+          		hold_key(drive_key,false)
+          	else:
+          		print("TRUCK_ACCESS_DRIVE_HELD no actual safe surveyed forward/reverse corridor")
+          	hold_key(KEY_SPACE,true)
+          	for frame in 360:
+          		await physics_frame
+          		if car.linear_velocity.length()<.35:break
+          	hold_key(KEY_SPACE,false)
+          	var moved:float=Vector2(car.global_position.x-start.x,car.global_position.z-start.z).length()
+          	print("TRUCK_ACCESS_BASE_DRIVE_RESULT attempted=",attempted," actual_direction=",direction," actual_xz_distance=",moved," actual_speed=",car.linear_velocity.length()," current_hull=",car.hp)
+          	if attempted and not check(moved>1.5,"actual normal base truck throttle moved >1.5m, no rendered wheel/audio claim"):
+          		quit(2);return
+          	if not check(car.linear_velocity.length()<.35 and car.space.step_out().is_finite(),"actual normal stop and real usable exit"):quit(2);return
+          	await key(KEY_E)
+          	if not await wait_until(func():return not car.driving and not car.running and game.player.visible and game.player.collision_layer==1,120):quit(2);return
+          	if not check(game.bag.stock==stock and game.convoy.snapshot()==convoy and game.story.snapshot()==story and game.hp==hp and car.hp==hull and FileAccess.get_sha256(ConvoyState.SLOT)=="b7aab742179d28a1cd359bd7d8f6c4c8581994ae971448dbdf4818f144ae1978","ordinary exit preserves player/hull health, stock, convoy, story and disposable original disk"):quit(2);return
+          	print("TRUCK_ACCESS_NATIVE_PASS actual_normal_access_enter_exit_current_base_only drive_scope=", "actual_base_motion" if attempted else "held_no_safe_corridor")
+          	await beta.shutdown()
+          TRUCK_ACCESS_OBSERVER_2
+      - name: Verify exact current normal truck observer bytes
+        run: |
+          set -euo pipefail
+          echo '8a2bd7ca8e4b47bf5edab0473a9f7b6dc78a61de7abbd78444c7f779fd1b2e9c  '"$RUNNER_TEMP/truck_access_observer.gd" | sha256sum -c -
+          sha256sum "$RUNNER_TEMP/truck_access_observer.gd" > "$RUNNER_TEMP/afterstorm-evidence/observer.sha256"
+      - name: Actual ordinary Continue, normal feet to real truck access and base drive
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/afterstorm-evidence"
+          profile="$RUNNER_TEMP/df016-truck-normal-access-profile"
+          test ! -e "$profile"
+          mkdir -p "$profile"/{home,data,config,cache} "$profile/data/LoneStarPlaytest"
+          game_data="$profile/data/LoneStarPlaytest"
+          cp "$RUNNER_TEMP/accepted-r005/checkpoint/first-watch.v1.json" "$game_data/first-watch.v1.json"
+          echo 'b7aab742179d28a1cd359bd7d8f6c4c8581994ae971448dbdf4818f144ae1978  '"$game_data/first-watch.v1.json" | sha256sum -c -
+          printf '[video]\nlevel=2\n[input]\nfeel=1.0\n' > "$game_data/settings.cfg"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH LONESTAR_OWNER_STORY_START QA_DISPLAY_READY GH_TOKEN LONESTAR_AFTERSTORM_SERVICE LONESTAR_AFTERSTORM_DIRECTIONAL_WATCH LONESTAR_AFTERSTORM_ROOF_SHUDDER LONESTAR_AFTERSTORM_MESA_TANGENT
+          unset LONESTAR_AFTERSTORM_CAPTION_ACTING LONESTAR_AFTERSTORM_CLUTCH LONESTAR_SOUTH_LAVACA_V2_REVIEW
+          export LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          set +e
+          timeout --kill-after=15s 240s bash -c '
+            set +e
+            godot --headless --fixed-fps 60 --path src --script "$RUNNER_TEMP/truck_access_observer.gd"
+            code=$?
+            echo "ACTUAL_GODOT_EXIT=$code"
+            exit "$code"
+          ' 2>&1 | tee "$out/truck-access.log"
+          codes=("${PIPESTATUS[@]}")
+          set -e
+          echo "ACTUAL_WRAPPER_EXIT=${codes[0]} ACTUAL_LOG_EXIT=${codes[1]}" | tee -a "$out/truck-access.log"
+          test "${codes[0]}" = 0 && test "${codes[1]}" = 0
+          grep -qx 'ACTUAL_GODOT_EXIT=0' "$out/truck-access.log"
+          grep -Eqx 'TRUCK_ACCESS_NATIVE_PASS actual_normal_access_enter_exit_current_base_only drive_scope=(actual_base_motion|held_no_safe_corridor)' "$out/truck-access.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|TRUCK_ACCESS_NATIVE HOLD' "$out/truck-access.log"; then exit 1; fi
+          echo 'b7aab742179d28a1cd359bd7d8f6c4c8581994ae971448dbdf4818f144ae1978  '"$game_data/first-watch.v1.json" | sha256sum -c -
+          sha256sum "$game_data/first-watch.v1.json" > "$out/disposable-checkpoint-after.txt"
+      - name: Recheck current exact source and no gameplay source changes
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git diff HEAD --exit-code -- src content assets tools
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$SOURCE_REF_NAME" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$CANONICAL_SHA"
+          test "$(python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())')" = "$(cat "$RUNNER_TEMP/afterstorm-evidence/render-input-sha.txt")"
+          python - "$RUNNER_TEMP/afterstorm-evidence" <<'PY'
+          import hashlib,pathlib,subprocess,sys
+          out=pathlib.Path(sys.argv[1])
+          tracked=[pathlib.Path(s.decode()) for s in subprocess.check_output(["git","ls-files","-z"]).split(b"\0") if s]
+          index=[]
+          digest=hashlib.sha256()
+          for root in ("assets/materials","src","content/zones","content/assets"):
+              for p in sorted(x for x in tracked if x.is_relative_to(root)):
+                  if not p.is_file() or ".godot" in p.parts or "tests" in p.parts or p.suffix in {".uid",".import"}: continue
+                  h=hashlib.sha256(p.read_bytes()).digest()
+                  digest.update(str(p).encode()+b"\0"+h)
+                  index.append(f"{h.hex()}  {p}")
+          assert digest.hexdigest()==(out/"render-input-sha.txt").read_text().strip()
+          current="\n".join(index)+"\n"
+          assert current==(out/"render-input-tracked-index.txt").read_text()
+          (out/"render-input-tracked-index-after.txt").write_text(current)
+          (out/"render-input-sha-after.txt").write_text(digest.hexdigest()+"\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: DF016-Current-Truck-Normal-Access-R001-Evidence
+          path: ${{ runner.temp }}/afterstorm-evidence
+          if-no-files-found: error
+          retention-days: 7
+
