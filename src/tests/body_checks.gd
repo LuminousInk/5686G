@@ -106,17 +106,17 @@ static func head(game, check: Callable) -> void:
 static func ground(check: Callable) -> void:
 	var yard := StaticBody3D.new()
 	yard.name = "DepotYard"
-	var line := Surfaces.lines[0]
+	var line := Footing.lines[0]
 	var on := Vector2(line[0]).lerp(line[1],.5)
 	var beside: Vector2 = on+(line[1]-line[0]).normalized().orthogonal()*1.3
-	var near := Surfaces.ground(yard,Vector3(beside.x,0,beside.y))
-	var bay := deg_to_rad((Surfaces.bays.from+Surfaces.bays.to)*.5)
-	var out: float = (Surfaces.bays.near+Surfaces.bays.far)*.5
-	var shed := Surfaces.ground(yard,Vector3(sin(bay)*out,0,-cos(bay)*out))
+	var near := Footing.ground(yard,Vector3(beside.x,0,beside.y))
+	var bay := deg_to_rad((Footing.bays.from+Footing.bays.to)*.5)
+	var out: float = (Footing.bays.near+Footing.bays.far)*.5
+	var shed := Footing.ground(yard,Vector3(sin(bay)*out,0,-cos(bay)*out))
 	yard.name = "RoundhouseBays"
-	var wall := Surfaces.ground(yard,Vector3.ZERO,Vector3.RIGHT)
+	var wall := Footing.ground(yard,Vector3.ZERO,Vector3.RIGHT)
 	yard.name = "Roof"
-	check.call(near=="ballast" and shed=="stone" and wall=="brick" and Feel.surface(yard)=="tin" and Surfaces.ground(null,Vector3.ZERO)=="dirt",
+	check.call(near=="ballast" and shed=="stone" and wall=="brick" and Feel.surface(yard)=="tin" and Footing.ground(null,Vector3.ZERO)=="dirt",
 		"boots and rounds know ballast, concrete, brick, tin and dirt (%s %s %s)" % [near,shed,wall])
 	yard.free()
 

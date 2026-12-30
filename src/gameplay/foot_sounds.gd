@@ -22,7 +22,7 @@ func _init(session, book: SoundBank) -> void:
 func ground() -> String:
 	var at: Vector3 = game.player.global_position
 	var hit: Dictionary = game.ray(at+Vector3.UP*.3,at+Vector3.DOWN*.6,[game.player.get_rid()])
-	return Surfaces.ground(hit.get("collider"),hit.get("position",at),hit.get("normal",Vector3.UP))
+	return Footing.ground(hit.get("collider"),hit.get("position",at),hit.get("normal",Vector3.UP))
 
 
 func step(pace: float) -> void:
@@ -33,7 +33,7 @@ func step(pace: float) -> void:
 	var hard := clampf(pace/FPSController.SPRINT,0,1)
 	var gain := lerpf(-3,4,hard)-(7.0 if game.player.crouched else 0.0)
 	# One boot is always a touch heavier than the other.
-	bank.play(Surfaces.FEET.get(under,"step.dirt"),gain+(0.0 if left else -.9),lerpf(.94,1.04,hard)*(1.0 if left else 1.025))
+	bank.play(Footing.FEET.get(under,"step.dirt"),gain+(0.0 if left else -.9),lerpf(.94,1.04,hard)*(1.0 if left else 1.025))
 	if hard>.8 or left:
 		bank.play("gear.cloth",lerpf(-4,4,hard),lerpf(.9,1.1,hard))
 	if hard>.8 and left:
@@ -45,7 +45,7 @@ func land(speed: float) -> void:
 		return
 	under = ground()
 	var hard := clampf((speed-1.5)/6.0,0,1)
-	bank.play(Surfaces.FEET.get(under,"step.dirt"),lerpf(-4,5,hard),.92)
+	bank.play(Footing.FEET.get(under,"step.dirt"),lerpf(-4,5,hard),.92)
 	if speed>3:
 		bank.play("body.land",lerpf(-9,3,hard))
 		bank.play("gear.rattle",lerpf(-3,4,hard))

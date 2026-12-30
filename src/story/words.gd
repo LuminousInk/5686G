@@ -91,11 +91,6 @@ func give(id: String, amount: int) -> bool:
 	return true
 
 
-# The actual supply locker can only be collected once, including after load.
-func locker() -> bool:
-	return not game.looted.has("locker")
-
-
 # Dialogue and notices refer to the same controls that are actually visible.
 func touch_controls() -> bool:
 	return Front.touch

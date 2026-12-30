@@ -146,12 +146,16 @@ static func cover(game,wave)->Vector3:
 	return found
 
 
+# Wide enough for the player's capsule, narrow enough for the gaps in a cluttered yard.
+const SCREEN := 1.5
+
+
 # Input-controlled test fixture, never installed in a gameplay scene.
 # The chosen native ground must have room for the player's capsule and four
 # independent physical walls, with no original body or scenery displaced.
 static func search_volume_clear(game,at:Vector3)->bool:
 	var shape:=BoxShape3D.new()
-	shape.size=Vector3(2.2,3.0,2.2)
+	shape.size=Vector3(SCREEN,3.0,SCREEN)
 	var query:=PhysicsShapeQueryParameters3D.new()
 	query.shape=shape
 	query.transform=Transform3D(Basis.IDENTITY,at+Vector3.UP*1.55)
@@ -167,11 +171,11 @@ static func search_screen(game,at:Vector3)->StaticBody3D:
 		for axis in [0,2]:
 			var row:=CollisionShape3D.new()
 			var shape:=BoxShape3D.new()
-			shape.size=Vector3(2.2,3.0,2.2)
+			shape.size=Vector3(SCREEN,3.0,SCREEN)
 			shape.size[axis]=.12
 			row.shape=shape
 			row.position=Vector3.UP*1.5
-			row.position[axis]=side*1.04
+			row.position[axis]=side*(SCREEN*.5-.06)
 			screen.add_child(row)
 	game.add_child(screen)
 	screen.global_position=at

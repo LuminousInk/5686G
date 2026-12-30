@@ -1,4 +1,4 @@
-class_name Surfaces
+class_name Footing
 extends RefCounted
 
 # What is under a boot or a falling casing. The yard's ground is one flat collider, so the ballast, the sleepers and
