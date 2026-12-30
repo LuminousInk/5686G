@@ -68,7 +68,14 @@ func scrap_junk() -> bool:
 func open(index: int) -> void:
 	if game.hp <= 0:
 		return
-	game.yard.select(-1)
+	# Reading the Field Pad must not drop the tutorial wire already held in
+	# ordinary interaction mode. Build tools and all other modal exits still
+	# cancel through the existing yard selection authority.
+	var held: Vector3 = game.yard.grid.selected
+	var source = game.yard.placed.get(held)
+	var lesson_wire: bool = game.yard.selected<0 and not game.yard.defense.active and is_instance_valid(game.director) and is_instance_valid(game.director.opening) and game.director.opening.wiring() and held!=Vector3.INF and is_instance_valid(source) and source.get_meta("piece","")=="generator" and source.get_meta("at",Vector3.INF)==held
+	if not lesson_wire:
+		game.yard.select(-1)
 	tab = posmod(index,TABS.size())
 	cursor = posmod(cursor,row_count())
 	game.modal = "FIELD PAD / "+TABS[tab]

@@ -57,9 +57,74 @@ func bring_gun() -> void:
 func clear_spot(id: String, spots: Array) -> Vector3:
 	for row in spots:
 		var at := BuildBook.tidy(Vector3(row[0],0,row[1]))
-		if game.yard.site(id,at,true).is_empty():
+		if game.yard.site(id,at,true).is_empty() and wire_accessible(id,at):
 			return at
 	return Vector3.INF
+
+
+# Randy's new pieces need more than a non-intersecting construction box.
+# A box entirely enclosed by the baked concave container surface can pass
+# the existing site test yet be impossible to see or use from outside.
+# Keep the original candidate order and require one actual reachable stand.
+func wire_accessible(id: String, at: Vector3) -> bool:
+	var nav: RID = game.get_world_3d().navigation_map
+	if not nav.is_valid() or NavigationServer3D.map_get_iteration_id(nav)==0:
+		return false
+	var player: FPSController = game.player
+	var origin: Vector3 = player.global_position
+	var eye_offset: Vector3 = player.camera.global_position-origin
+	var points: Array[Vector3] = [at+Vector3.UP*.8]
+	for part in BuildBook.parts(id):
+		# Both authored pieces have a centered box, unchanged by their yaw.
+		var center: Vector3 = part[0]
+		var size: Vector3 = part[1]
+		points.append(at+center)
+		points.append(at+center+Vector3.UP*size.y*.24)
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = player.capsule.radius+.015
+	capsule.height = player.capsule.height-.12
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = capsule
+	query.collision_mask = player.collision_mask
+	query.exclude = [player.get_rid()]
+	var lift := Vector3.UP*(float(player.collider.position.y)+.06)
+	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
+	for radius in [1.35,1.8,2.2,2.5]:
+		for i in 12:
+			var side := Vector2.RIGHT.rotated(float(i)*PI/6.)
+			var stand := at+Vector3(side.x*float(radius),0.,side.y*float(radius))
+			var path: PackedVector3Array = NavigationServer3D.map_get_path(nav,origin,stand,true,2)
+			# If Randy is ready while the player is already at this stand,
+			# a one-point path is also a legitimate reachable endpoint.
+			if path.is_empty() or Vector2(path[0].x-origin.x,path[0].z-origin.z).length()>1.2:
+				continue
+			var finish: Vector3 = path[-1]
+			if path.size()==1 and Vector2(finish.x-origin.x,finish.z-origin.z).length()>.35:
+				continue
+			if Vector2(finish.x-stand.x,finish.z-stand.z).length()>.35:
+				continue
+			# Navigation polygons can sit above the actual walkable floor.
+			# Use the real support ray for the physical capsule and camera.
+			var floor_hit: Dictionary = game.ray(finish+Vector3.UP*.75,finish-Vector3.UP*1.25,[player.get_rid()])
+			if floor_hit.is_empty():
+				continue
+			var surface: Vector3 = floor_hit.position
+			var normal: Vector3 = floor_hit.normal
+			if absf(surface.y-finish.y)>.8 or normal.y<.85:
+				continue
+			var foot := surface+Vector3.UP*.003
+			query.transform = Transform3D(Basis.IDENTITY,foot+lift)
+			if not space.intersect_shape(query,1).is_empty():
+				continue
+			var eye := foot+eye_offset
+			for target in points:
+				if eye.distance_to(target)>3.30:
+					continue
+				# The piece has not been constructed yet: its prospective
+				# visible collision point must be unobstructed in the world.
+				if game.ray(eye,target,[player.get_rid()]).is_empty():
+					return true
+	return false
 
 
 func piece(id: String) -> StaticBody3D:

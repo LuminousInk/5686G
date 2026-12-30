@@ -69,10 +69,18 @@ func _draw() -> void:
 	if answers:
 		var width := minf(size.x-84,814.)
 		var row: float = 48.+Prefs.options.text*5.
-		y -= answers.size()*(row+6.)
+		# A short phone landscape screen cannot fit five answer rows plus speech.
+		# Keep the original choice IDs/order and use two columns when needed.
+		var columns := 2 if size.x < 1100. and size.y < 500. and size.x > size.y and answers.size()>2 else 1
+		var gap := 8.
+		var cell := (width-gap*(columns-1))/float(columns)
+		var rows := ceili(float(answers.size())/float(columns))
+		y -= rows*(row+6.)
 		for key in answers:
 			var i := answers.keys().find(key)
-			_answer(Rect2(cx-width*.5,y+i*(row+6.),width,row),key,i)
+			var column := i % columns
+			var line_index := floori(float(i)/float(columns))
+			_answer(Rect2(cx-width*.5+column*(cell+gap),y+line_index*(row+6.),cell,row),key,i)
 		y -= 13.
 	elif cue:
 		y -= 45
