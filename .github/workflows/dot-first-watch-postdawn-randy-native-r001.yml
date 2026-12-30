@@ -1,0 +1,263 @@
+name: Exact First Watch paid Randy post-dawn rules regression
+on:
+  push:
+    branches: [dot/first-watch-postdawn-randy-native-r001]
+    paths: ['.github/workflows/dot-first-watch-postdawn-randy-native-r001.yml']
+permissions:
+  contents: read
+concurrency:
+  group: first-watch-postdawn-randy-native-r001
+  cancel-in-progress: false
+jobs:
+  rules-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SOURCE_SHA: 8b0fcc54ff6983667f7589ee0721296d87c19494
+      SOURCE_TREE: e268121c0e3498ae185d2db12ed9dc336c10c529
+      SOURCE_REF_NAME: dot/first-watch-postdawn-randy-continuity-r001
+      BASE_SHA: 0b1113b319002d837ca6769593478ca6323a2fd0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8b0fcc54ff6983667f7589ee0721296d87c19494
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact immutable candidate and actual rules source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test -z "$(git status --porcelain)"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$SOURCE_REF_NAME" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$BASE_SHA"
+          test "$(git hash-object src/story/story.gd)" = "297bc15f6fd437b399478db8053c2d4b8843f4d4"
+          test "$(git hash-object src/first_watch/play/field.gd)" = "43e17c669c7912dbe18bf9de79db6970b1ff91ce"
+          test "$(git hash-object src/first_watch/play/watch.gd)" = "3faa550d4a63463e9568a05dd36add3d85b4ae08"
+          test "$(git hash-object src/core/convoy_state.gd)" = "7374f6a0d22c32ec393a3366dea15480b3cdc8cd"
+          test "$(git hash-object src/core/camp_ledger.gd)" = "f5bfe51ecafada0236abeca2e3a8d7abe90b391d"
+          test "$(git hash-object src/core/inventory_state.gd)" = "653c7b8922bfc019151bc24a9ccdfdb9ae5bfeb9"
+          test "$(git hash-object src/core/quest_engine.gd)" = "6e0f0842cb9405bde64f281e51e61e467fa8dec9"
+          test "$(git hash-object src/core/save_manager.gd)" = "a0af9e58e5a58d1c072c8d35d759ca428b2ff58e"
+          test "$(git hash-object src/first_watch/play/commission.gd)" = "27aef622b43aecae5a644b35bcb11e3e595efd86"
+          test "$(git hash-object src/content_path.gd)" = "750f128d588193d9e25c90af67a91b507987ffee"
+          test "$(git hash-object content/story/quests.json)" = "568a675bf2040fa229cf723c99735e91da3870e5"
+          test "$(git hash-object content/story/places.json)" = "a4cd99301a59816c97b57856edb66584245db58d"
+          test "$(git hash-object content/items/consumables_loot.json)" = "674e79e63c6cd25592ae121ad6ce120a51ba75ec"
+          test "$(git hash-object tools/evidence.py)" = "c81948706baedfe69be091e2aa85fa09506e3cd4"
+          out="$RUNNER_TEMP/randy-evidence"; mkdir -p "$out"
+          printf "%s\n" "$SOURCE_SHA" "$SOURCE_TREE" > "$out/source.txt"
+          printf "%s\n" "$BASE_SHA" > "$out/candidate-base.txt"
+          digest="$(python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())')"
+          [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
+          printf "%s\n" "$digest" > "$out/render-input-sha.txt"
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          sudo install -m755 godot /usr/local/bin/godot
+          godot --version | tee "$RUNNER_TEMP/randy-evidence/godot-version.txt"
+          grep -q "^4\.6\.3" "$RUNNER_TEMP/randy-evidence/godot-version.txt"
+      - name: Clean exact source import
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/randy-import-profile"; mkdir -p "$profile"/{home,data,config,cache}
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/randy-evidence/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/randy-evidence/import.log"; then exit 1; fi
+      - name: Write reviewed rules-only observer outside repository
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/first_watch_randy_ledger_bridge.gd" <<'OBSERVER'
+          extends SceneTree
+          
+          # Bounded actual rules regression for the post-dawn First Watch continuity
+          # bridge. Uses the real Story/QuestEngine, InventoryState, ConvoyState and
+          # CampLedger with actual project JSON. The test shell only records UI and
+          # signals; it never starts the world, medical sequence or physical route.
+          const Content = preload("res://content_path.gd")
+          const Orders = preload("res://first_watch/play/commission.gd")
+          const QUEST := "act1_randy_recovery"
+          const HISTORY := ["randy_inspect","randy_reactivate"]
+          var checks := 0
+          var failures := 0
+          
+          class NewsSink extends RefCounted:
+          	var messages := []
+          	func quest(title: String, objective: String, done: bool) -> void:
+          		messages.append([title,objective,done])
+          
+          class Fixture extends RefCounted:
+          	var convoy := ConvoyState.new()
+          	var bag := InventoryState.new()
+          	var watch
+          	var director = null
+          	var news := NewsSink.new()
+          	var story: Story
+          	var notices := []
+          	var events := []
+          	var moved := []
+          	func data(path: String) -> Dictionary:
+          		return JSON.parse_string(FileAccess.get_file_as_string(Content.file(path+".json")))
+          	func notify(message: String) -> void:
+          		notices.append(message)
+          	func open(signed: bool, watch_enabled: bool) -> bool:
+          		if watch_enabled:
+          			watch = RefCounted.new()
+          		if signed:
+          			convoy.profile = ConvoyState.DEFAULT.duplicate(true)
+          		if not bag.setup(data("items/consumables_loot").items,Orders.STOCK):
+          			return false
+          		story = Story.new(self)
+          		story.fired.connect(func(event: String): events.append(event))
+          		story.moved.connect(func(id: String, stage: String): moved.append([id,stage]))
+          		return true
+          	func close() -> void:
+          		if is_instance_valid(story):
+          			story.free()
+          		story = null
+          		watch = null
+          
+          func _initialize() -> void:
+          	_run.call_deferred()
+          
+          func check(ok: bool, label: String) -> void:
+          	checks += 1
+          	if not ok:
+          		failures += 1
+          	print("PASS " if ok else "FAIL ",label)
+          
+          func fixture(signed := true, watch := true) -> Fixture:
+          	var f := Fixture.new()
+          	check(f.open(signed,watch),"actual project stock and Story fixture")
+          	return f
+          
+          func expected_transition(f: Fixture) -> bool:
+          	return (
+          		f.story.at(QUEST,"online") and f.story.has("randy_online")
+          		and f.story.order==HISTORY
+          		and f.story.quests[QUEST].history==HISTORY
+          		and f.moved==[[QUEST,"inspected"],[QUEST,"online"]]
+          		and f.events.count("quest:randy_inspect")==1
+          		and f.events.count("quest:randy_reactivate")==1
+          	)
+          
+          func _run() -> void:
+          	var unsigned := fixture(false,true)
+          	var unsigned_ledger := CampLedger.new(unsigned.convoy,unsigned.bag)
+          	var unsigned_before: Dictionary = unsigned.bag.stock.duplicate()
+          	check(not unsigned.convoy.active() and not unsigned_ledger.complete("randy") and not unsigned.story.reconcile_convoy_randy() and unsigned.bag.stock==unsigned_before and unsigned.story.order.is_empty(),"unsigned medical/watch does not debit or advance")
+          	unsigned.close()
+          
+          	var opening := fixture()
+          	var ledger := CampLedger.new(opening.convoy,opening.bag)
+          	check(ConvoyState.valid_profile(opening.convoy.profile) and opening.convoy.first_night(),"exact valid signed profile starts day1")
+          	check(ledger.take("breaker") and ledger.take("drain") and ledger.buy("circuitry"),"actual authored salvage and trade supply enough circuitry for two debits")
+          	var before_pay: int = ledger.count("circuitry")
+          	check(before_pay==7 and ledger.complete("randy") and ledger.count("circuitry")==before_pay-3 and not ledger.complete("randy"),"actual camp ledger pays three circuitry once")
+          	var day1_story: Dictionary = opening.story.snapshot()
+          	var paid_bag: Dictionary = opening.bag.stock.duplicate()
+          	check(not opening.story.reconcile_convoy_randy() and opening.story.at(QUEST,"available") and not opening.story.has("randy_online") and opening.story.order.is_empty() and opening.events.is_empty() and opening.bag.stock==paid_bag,"paid day1 remains narrative-dormant")
+          	check(ledger.listen("ticket") and ledger.choose("ticket") and ledger.advance() and opening.convoy.day==2,"actual route choice and ration advance reach dawn (not simulated day assignment)")
+          	var dawn_stock: Dictionary = opening.bag.stock.duplicate()
+          	var dawn_convoy: Dictionary = opening.convoy.snapshot()
+          	check(ConvoyState.valid(dawn_convoy,2),"actual signed paid day2 convoy validates")
+          	check(opening.story.reconcile_convoy_randy() and expected_transition(opening) and opening.bag.stock==dawn_stock,"dawn advances exact two real quest edges with normal history, signals and no second debit")
+          	var before_events: Array = opening.events.duplicate()
+          	var before_moves: Array = opening.moved.duplicate()
+          	var online_story: Dictionary = opening.story.snapshot()
+          	check(opening.story.reconcile_convoy_randy() and opening.story.snapshot()==online_story and opening.bag.stock==dawn_stock and opening.events==before_events and opening.moved==before_moves,"repeat reconciliation is idempotent")
+          
+          	var restored := fixture()
+          	restored.convoy.restore(dawn_convoy,2)
+          	restored.bag.stock = dawn_stock.duplicate()
+          	check(restored.story.valid(online_story),"normal saved quest history replay validates")
+          	restored.story.restore(online_story,[])
+          	var restored_events: Array = restored.events.duplicate()
+          	check(restored.story.at(QUEST,"online") and restored.story.has("randy_online") and restored.story.reconcile_convoy_randy() and restored.story.order==HISTORY and restored.bag.stock==dawn_stock and restored.events==restored_events and restored.moved.is_empty(),"restored online state never charges or emits quest edges twice")
+          	restored.close()
+          
+          	var older := fixture()
+          	older.convoy.restore(dawn_convoy,2)
+          	older.bag.stock = dawn_stock.duplicate()
+          	check(older.story.valid(day1_story),"older paid but unadvanced quest history remains valid")
+          	older.story.restore(day1_story,[])
+          	check(older.story.reconcile_convoy_randy() and expected_transition(older) and older.bag.stock==dawn_stock,"older licensed paid day2 save reconciles once using actual quest transitions")
+          	older.close()
+          	opening.close()
+          
+          	var later := fixture()
+          	var late_ledger := CampLedger.new(later.convoy,later.bag)
+          	check(late_ledger.listen("ticket") and late_ledger.choose("ticket") and late_ledger.advance() and later.convoy.day==2,"later repair fixture uses real dawn")
+          	check(not later.story.reconcile_convoy_randy() and later.story.order.is_empty(),"unpaid signed day2 cannot claim credit")
+          	check(late_ledger.take("breaker") and late_ledger.take("drain") and late_ledger.complete("randy"),"real postdawn ledger repair")
+          	var later_stock: Dictionary = later.bag.stock.duplicate()
+          	check(later.story.reconcile_convoy_randy() and expected_transition(later) and later.bag.stock==later_stock,"postdawn paid repair advances once without extra cost")
+          	later.close()
+          
+          	var legacy := fixture(false,false)
+          	check(legacy.bag.exchange({"circuitry":4}),"legacy actual stock")
+          	check(not legacy.story.reconcile_convoy_randy() and legacy.story.apply("randy_inspect"),"ordinary campaign keeps actual inspection")
+          	var legacy_before: int = legacy.bag.count("circuitry")
+          	check(legacy.story.apply("randy_reactivate") and legacy.bag.count("circuitry")==legacy_before-3 and expected_transition(legacy),"ordinary repair still charges exactly three")
+          	legacy.close()
+          	var dry := fixture(false,false)
+          	check(dry.story.apply("randy_inspect") and dry.bag.exchange({"circuitry":2}),"ordinary insufficient-stock case")
+          	var dry_stock: Dictionary = dry.bag.stock.duplicate()
+          	check(not dry.story.apply("randy_reactivate") and dry.story.at(QUEST,"inspected") and not dry.story.has("randy_online") and dry.bag.stock==dry_stock,"ordinary cost rejection remains atomic")
+          	dry.close()
+          
+          	print("FIRST WATCH RANDY LEDGER BRIDGE | ", checks, " checks | ", failures, " failures | isolated real rules only (no world activation)")
+          	quit(0 if failures==0 else 1)
+          OBSERVER
+          test "$(sha256sum "$RUNNER_TEMP/first_watch_randy_ledger_bridge.gd" | cut -d' ' -f1)" = "7f365b07875bd9f0c4d9dd1f786e95872fc8c9dc4490e3d3fcd4b81785ba702e"
+          printf '%s\n' "7f365b07875bd9f0c4d9dd1f786e95872fc8c9dc4490e3d3fcd4b81785ba702e" > "$RUNNER_TEMP/randy-evidence/observer-sha.txt"
+      - name: Actual native rules regression; not a physical day-two route
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/randy-native-profile"; mkdir -p "$profile"/{home,data,config,cache}
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          set +e
+          timeout --kill-after=10s 240s bash -c '
+            set +e
+            godot --headless --fixed-fps 60 --path src --script "$RUNNER_TEMP/first_watch_randy_ledger_bridge.gd"
+            status=$?
+            echo "ACTUAL_GODOT_EXIT=$status"
+            exit "$status"
+          ' 2>&1 | tee "$RUNNER_TEMP/randy-evidence/rules-native.log"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          echo "ACTUAL_WRAPPER_EXIT=${statuses[0]} ACTUAL_LOG_EXIT=${statuses[1]}" | tee -a "$RUNNER_TEMP/randy-evidence/rules-native.log"
+          test "${statuses[0]}" = 0 && test "${statuses[1]}" = 0
+          grep -qx "ACTUAL_GODOT_EXIT=0" "$RUNNER_TEMP/randy-evidence/rules-native.log"
+          grep -Eq '^FIRST WATCH RANDY LEDGER BRIDGE \| [0-9]+ checks \| 0 failures \| isolated real rules only' "$RUNNER_TEMP/randy-evidence/rules-native.log"
+          if grep -Eq '^FAIL |SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/randy-evidence/rules-native.log"; then exit 1; fi
+      - name: Recheck exact unchanged source
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git diff HEAD --exit-code -- src content assets tools
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$SOURCE_REF_NAME" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$BASE_SHA"
+          test "$(python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())')" = "$(cat "$RUNNER_TEMP/randy-evidence/render-input-sha.txt")"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: First-Watch-Postdawn-Randy-Rules-Exact-Evidence
+          path: ${{ runner.temp }}/randy-evidence
+          if-no-files-found: error
+          retention-days: 7
