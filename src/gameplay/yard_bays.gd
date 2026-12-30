@@ -3,6 +3,7 @@ extends RefCounted
 
 # Working floor of the train shed: concrete poured up level with the railheads, a slot left for the wheel flanges.
 # The bay tracks sink until their heads are flush, so nothing that already stands on the floor has to move.
+const Landscape = preload("res://private_preview/owner_landscape_resources.gd")
 const DROP := .150
 const FRONT := 17.3
 const BACK := 31.5
@@ -125,9 +126,9 @@ static func concrete() -> Material:
 	skin.albedo_color = Color(.50,.46,.40)
 	skin.roughness = .88
 	var root := "res://archive/yardlook/concrete_"
-	if ResourceLoader.exists(root+"color.webp","Texture2D"):
-		skin.albedo_texture = load(root+"color.webp")
+	if Landscape.has_texture(root+"color.webp"):
+		skin.albedo_texture = Landscape.load_texture(root+"color.webp")
 		skin.albedo_color = Color(.70,.63,.54)
 		skin.normal_enabled = true
-		skin.normal_texture = load(root+"normal.webp")
+		skin.normal_texture = Landscape.load_texture(root+"normal.webp")
 	return skin

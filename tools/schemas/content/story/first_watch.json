@@ -250,6 +250,59 @@
         }
       }
     },
+    "claude_long": {
+      "type": "object",
+      "required": [
+        "posts",
+        "aisles_remove",
+        "aisles_add"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "posts": {
+          "type": "object",
+          "required": [
+            "truck",
+            "pilar",
+            "tires",
+            "barrel"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "truck": {
+              "$ref": "#/properties/posts/additionalProperties"
+            },
+            "pilar": {
+              "$ref": "#/properties/posts/additionalProperties"
+            },
+            "tires": {
+              "$ref": "#/properties/posts/additionalProperties"
+            },
+            "barrel": {
+              "$ref": "#/properties/posts/additionalProperties"
+            }
+          }
+        },
+        "aisles_remove": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 96,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/properties/aisles/items"
+          }
+        },
+        "aisles_add": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 96,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/properties/aisles/items"
+          }
+        }
+      }
+    },
     "packed": {
       "type": "object",
       "required": [

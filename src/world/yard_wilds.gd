@@ -3,6 +3,8 @@ extends RefCounted
 
 # What two hundred years left lying about: fallen rock under the mesas, creosote and dead wood on the flats,
 # and heaps of what people threw over the fence. Drawn in cells, so only what is near and in view costs anything.
+const Landscape = preload("res://private_preview/owner_landscape_resources.gd")
+const OwnerYard = preload("res://private_preview/owner_derived_yard.gd")
 const CELL := 24.0
 const HEAPS := [[-52,-22],[-60,2],[-56,33],[-46,43],[-24,38],[-20,46],[15,40],[27,38],[38,37],[47,42],[60,14],[62,-6],[52,-24],[41,-34],[31,-38],
 	[-44,-38],[-30,-44],[12,-42],[-9,-43],[-36,29],[33,24.3],[43,24],[22,23.5],[-30,20.8],[31,8.6],[-28,-15.5],[45,13.4],[-43.5,-1],[24,-24],[-62,-32]]
@@ -20,7 +22,7 @@ var land: Callable
 
 static func ready() -> bool:
 	for id in ["namaqualand_boulder_03","namaqualand_boulder_05","shrub_02","dry_branches_medium_01"]:
-		if not ResourceLoader.exists("res://archive/canyon/%s.gltf" % id,"PackedScene"):
+		if not Landscape.has_scene("res://archive/canyon/%s.gltf" % id):
 			return false
 	return true
 
@@ -55,9 +57,15 @@ func height(at: Vector2) -> float:
 # Every mesh in a model with where it sits, so many copies can share one draw.
 static func parts(path: String, only := "") -> Array:
 	var found := []
-	if not ResourceLoader.exists(path,"PackedScene"):
+	var stock:Node3D
+	if OwnerYard.handles(path):
+		stock = OwnerYard.make(path)
+	elif Landscape.has_scene(path):
+		var packed:=Landscape.load_scene(path)
+		if packed:
+			stock = packed.instantiate() as Node3D
+	if stock==null:
 		return found
-	var stock := (load(path) as PackedScene).instantiate()
 	for mesh: MeshInstance3D in stock.find_children("*","MeshInstance3D",true,false):
 		if only!="" and mesh.name!=only:
 			continue
@@ -286,9 +294,9 @@ static func sheet() -> Array:
 	skin.roughness = .85
 	skin.albedo_color = Color(.55,.30,.17)
 	var art := "res://archive/yardlook/rust_"
-	if ResourceLoader.exists(art+"diff_1k.jpg","Texture2D"):
+	if Landscape.has_texture(art+"diff_1k.jpg"):
 		skin.albedo_color = Color(1.1,.92,.80)
-		skin.albedo_texture = load(art+"diff_1k.jpg")
+		skin.albedo_texture = Landscape.load_texture(art+"diff_1k.jpg")
 		skin.normal_enabled = true
-		skin.normal_texture = load(art+"nor_gl_1k.jpg")
+		skin.normal_texture = Landscape.load_texture(art+"nor_gl_1k.jpg")
 	return [[tool.commit(),Transform3D(),skin]]

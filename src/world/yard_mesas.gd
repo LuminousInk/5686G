@@ -5,6 +5,7 @@ extends RefCounted
 # down between them, and here and there a broken shelf of limestone showing through the grass.
 # Raids come over the rise at 101 metres straight out of each gate, so those three lanes stay open.
 # X, Z, half length, half width, heading, height.
+const Landscape = preload("res://private_preview/owner_landscape_resources.gd")
 const HILLS := [
 	[-52,-128,52,30,10,17],[-18,-112,24,17,-22,8],[14,-138,46,28,-8,14],[58,-120,34,24,20,19],[88,-138,34,26,-30,15],
 	[-128,-66,42,34,28,18],[-112,-34,20,15,-10,8],[-158,-18,30,24,8,13],[-168,34,26,26,0,12],[-136,58,36,28,20,16],[-118,96,30,24,-36,11],[-104,134,42,30,-24,14],
@@ -21,7 +22,7 @@ static var meshes: Array[ArrayMesh] = []
 
 
 static func ready() -> bool:
-	return ResourceLoader.exists("res://archive/canyon/cliff_color.webp","Texture2D") and ResourceLoader.exists("res://archive/canyon/cliff_normal.webp","Texture2D")
+	return Landscape.has_texture("res://archive/canyon/cliff_color.webp") and Landscape.has_texture("res://archive/canyon/cliff_normal.webp")
 
 
 static func noise(seed: int, frequency: float, octaves := 1) -> FastNoiseLite:
@@ -103,8 +104,8 @@ static func build(root: Node3D, ground: Callable, hybrid) -> void:
 	stone.shader = preload("res://world/yard_mesa.gdshader")
 	hybrid.earth(stone)
 	stone.set_shader_parameter("marks",hybrid.soil().get_shader_parameter("marks"))
-	stone.set_shader_parameter("cliff",load("res://archive/canyon/cliff_color.webp"))
-	stone.set_shader_parameter("cliff_normal",load("res://archive/canyon/cliff_normal.webp"))
+	stone.set_shader_parameter("cliff",Landscape.load_texture("res://archive/canyon/cliff_color.webp"))
+	stone.set_shader_parameter("cliff_normal",Landscape.load_texture("res://archive/canyon/cliff_normal.webp"))
 	if meshes.is_empty():
 		for side in 6:
 			meshes.append(cut(side%3*COLS/3,side/3*ROWS/2,(side%3+1)*COLS/3,(side/3+1)*ROWS/2,ground))

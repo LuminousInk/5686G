@@ -46,6 +46,23 @@ func close() -> void:
 
 
 func poll(keep: bool) -> String:
+	# Match the North library's headless dummy renderer path: one actual
+	# synchronous PackedScene per publication unit. Never start a threaded
+	# render-resource import on the dummy backend. Graphical behavior below
+	# remains byte-for-byte the original four-request queue.
+	if DisplayServer.get_name()=="headless":
+		if not pending.is_empty():
+			return "district error"
+		if paths.is_empty():
+			return "poll"
+		var path: String = paths.keys()[0]
+		paths.erase(path)
+		var resource := ResourceLoader.load(path,"PackedScene") as PackedScene
+		if not resource:
+			return "district error"
+		if keep:
+			cache.append(resource)
+		return "district import"
 	if paths and pending.size()<4:
 		var path: String = paths.keys()[0]
 		paths.erase(path)

@@ -1,5 +1,10 @@
 extends Node
 
+const OwnerYard = preload("res://private_preview/owner_derived_yard.gd")
+const Landscape = preload("res://private_preview/owner_landscape_resources.gd")
+const OwnerWrist = preload("res://private_preview/handcraft_wrist_pack.gd")
+const OWNER_WRIST_REFUSAL := "The exact original owner wrist could not verify. No fallback world was started."
+const OWNER_PROFILE_REFUSAL := "Owner yard or landscape could not verify. The earlier map was not loaded."
 const LANDINGS := [[-3,.08,11],[-53,0,-52],[54.5,0,-16],[-43,0,28],[-5,0,43],[90,0,-1]]
 const IDS := ["","capitol","mission","river_walk","stockyards","dealey"]
 var menu := preload("res://beta/desk.gd").new()
@@ -19,13 +24,61 @@ var class_picker := preload("res://beta/class_picker.gd").new()
 var pending_class := ""
 var continuing := false
 var startup
+var owner_landscape_world := false
 
 
 static func first_watch_enabled() -> bool:
 	return OS.has_feature("owner_first_watch") or OS.get_environment("LONESTAR_FIRST_WATCH")=="1"
 
 
+func owner_yard_requested() -> bool:
+	return OwnerYard.requested() or Landscape.requested()
+
+
+func owner_profile_requested() -> bool:
+	return owner_yard_requested() or OwnerWrist.requested()
+
+
+func owner_profile_ready() -> bool:
+	if not owner_profile_requested():
+		return true
+	# Full requested landscape is not a substitute for the original full
+	# long-yard freight cohort. An owner request cannot fall into stock.
+	if startup==null:
+		return false
+	if OwnerWrist.requested() and not OwnerWrist.mount():
+		return false
+	if not owner_yard_requested():
+		return true
+	if not OwnerYard.requested() or not OwnerYard.ready():
+		return false
+	return not Landscape.requested() or Landscape.validate()
+
+
+func owner_profile_refusal() -> String:
+	if OwnerWrist.requested() and (not OwnerWrist.loaded or startup==null):
+		return OWNER_WRIST_REFUSAL
+	return OWNER_PROFILE_REFUSAL
+
+
 func _ready():
+	# Explicit owner-private regional cache: verify before title, game or save startup.
+	if bool(ProjectSettings.get_setting("application/config/owner_private_metroplex_forecourts_cache", false)):
+		var helper_path := "res://world/owner_regional_cache_uid.gd"
+		if not FileAccess.file_exists(helper_path) or FileAccess.get_sha256(helper_path) != "e93bcc575fb73c38ef4b6192466c004e2e2580af9f786545a79aaec6b9646b41":
+			push_error("OWNER_REGION_STARTUP_HOLD exact private cache helper absent or changed")
+			get_tree().quit(2)
+			return
+		var helper = load(helper_path)
+		if not helper is GDScript:
+			push_error("OWNER_REGION_STARTUP_HOLD private cache helper invalid")
+			get_tree().quit(2)
+			return
+		var exact_cache: Dictionary = helper.prepare()
+		if not bool(exact_cache.get("enabled", false)) or not bool(exact_cache.get("ready", false)):
+			push_error("OWNER_REGION_STARTUP_HOLD exact private cache verification failed")
+			get_tree().quit(2)
+			return
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var layer := CanvasLayer.new()
 	layer.layer=110
@@ -114,6 +167,15 @@ func shutdown() -> void:
 
 
 func _exit_tree() -> void:
+	if OwnerYard.requested():
+		OwnerYard.release_world()
+	if Landscape.requested():
+		if owner_landscape_world:
+			YardFar.paint = null
+			BuildSite.coats.clear()
+			BuildSite.plans.clear()
+			PlotGround.plans.clear()
+		Landscape.release()
 	get_tree().auto_accept_quit = auto_quit
 
 
@@ -238,6 +300,14 @@ func choose_class(id: String) -> void:
 
 
 func launch(index):
+	if owner_profile_requested() and not owner_profile_ready():
+		if startup:
+			if not startup.aborted(owner_profile_refusal()):
+				startup.home(owner_profile_refusal())
+		else:
+			menu.hint = owner_profile_refusal()
+			menu.queue_redraw()
+		return
 	# Preserve the existing free-travel demo and all subsequent travel. Start the authored campaign only once, upon a fresh Boneyard arrival.
 	var first_watch_pending: bool = startup!=null and not startup.pending.is_empty()
 	var opening: bool = startup==null and index==0 and not continuing and not menu.running and check==null and (not is_instance_valid(game) or game.story.order.is_empty())
@@ -268,6 +338,15 @@ func launch(index):
 		scene.set_meta("campaign_opening",opening or (continuing and not first_watch_pending))
 		scene.process_mode=Node.PROCESS_MODE_PAUSABLE
 		add_child(scene)
+		owner_landscape_world = Landscape.requested()
+		if owner_profile_requested():
+			var session = scene.get_node_or_null("Game")
+			var wrist_live: bool = OwnerWrist.live(session)
+			if not owner_profile_ready() or scene.lighting==null or session==null or not wrist_live:
+				# The failed fresh world must never become the visible/current game.
+				# Check cached error state before removing the scene.
+				startup.exit_to_title(OWNER_WRIST_REFUSAL if OwnerWrist.requested() and not wrist_live else owner_profile_refusal())
+				return
 		scene.lighting.exposure.auto_exposure_min_exposure_value=3.65
 		scene.lighting.exposure.auto_exposure_scale=.87
 		game=scene.get_node("Game")
@@ -312,6 +391,11 @@ func launch(index):
 	if opening and pending_class in class_picker.IDS and not preload("res://beta/class_starter.gd").commit(game,pending_class):
 		halt("Class supplies unavailable")
 		return
+	if owner_profile_requested():
+		var wrist_live: bool = OwnerWrist.live(game)
+		if not owner_profile_ready() or (owner_yard_requested() and game.plots.plan.get("yard_layout")!="claude_long") or not wrist_live:
+			startup.exit_to_title(OWNER_WRIST_REFUSAL if OwnerWrist.requested() and not wrist_live else owner_profile_refusal())
+			return
 	if startup and startup.arrive():
 		continuing = false
 		pending_class = ""

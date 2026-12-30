@@ -36,6 +36,18 @@ func start(parent, mode: String) -> bool:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	field_test = "--first-watch=field" in OS.get_cmdline_user_args()
 	book = game.data("story/first_watch")
+	# Claude\'s long loaded flat occupies the former repair stand. Keep
+	# the legacy opening intact and adapt only to the actual selected yard.
+	if game.plots.plan.get("yard_layout")=="claude_long":
+		if not book.get("claude_long") is Dictionary:
+			push_error("First Watch: Claude long yard is missing its compatible camp layout map.")
+			return false
+		book = book.duplicate(true)
+		var layout:Dictionary = book.claude_long
+		for id in layout.posts:
+			book.posts[id] = layout.posts[id].duplicate()
+		book.aisles = book.aisles.filter(func(row): return row not in layout.aisles_remove)
+		book.aisles.append_array(layout.aisles_add)
 	game.hud.hide()
 	game.news.hide()
 	add_child(voice)
