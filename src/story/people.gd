@@ -1,6 +1,9 @@
 class_name People
 extends Node3D
 
+const Listeners = preload("res://afterstorm/cast/listeners.gd")
+var listeners := Listeners.new()
+
 # Everybody who is not an enemy: who is here now, where they stand, and what they say in passing.
 var game
 var cast := []
@@ -115,6 +118,7 @@ func greet(body: Person) -> void:
 	if text:
 		pause = 5
 		game.news.say(String(body.spec.name),text)
+		Listeners.line(body,text)
 		if not body.walking and body.life and body.life.has_animation("wave") and randf()<.4:
 			body.play("wave")
 
@@ -128,10 +132,12 @@ func shout(actor: Node3D, kind: String) -> void:
 	if text:
 		pause = 6
 		game.news.say("Raider" if id.begins_with("raider") else "Slagger" if id=="gandy" else "Ironhide",text)
+		Listeners.line(actor,text)
 
 
 func _physics_process(delta: float) -> void:
 	pause = maxf(0,pause-delta)
+	listeners.tick(self,delta)
 	sweep += 1
 	if sweep%30==0:
 		# Buildings come and go without a story event.

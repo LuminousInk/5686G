@@ -4,6 +4,8 @@ extends AnimatableBody3D
 # Somebody with a name, a job and somewhere to be. Walks a short round between marks known to be clear,
 # takes shelter in a raid, and says something in passing.
 const Rig = preload("res://actors/humanoid.gd")
+const Company = preload("res://afterstorm/cast/company.gd")
+const GiveWay = preload("res://story/give_way.gd")
 const PACE := 1.25
 const HASTE := 3.4
 const NEAR := 60.0
@@ -22,9 +24,11 @@ var clip := ""
 var quiet := 0.0
 var greeted := false
 var life: AnimationPlayer
+var evasion: GiveWay
 var stuck := 0.0
 var reload := 0.0
 var flash: Node3D
+var watcher: CharacterBody3D
 
 
 func setup(session, row: Dictionary, look: Dictionary) -> void:
@@ -43,10 +47,10 @@ func setup(session, row: Dictionary, look: Dictionary) -> void:
 	figure = Visuals.pivot(self,"VisualRoot")
 	if row.has("mesh_path"):
 		look = {"mesh_path":row.mesh_path,"scale":row.get("model_scale",1.0),"eyes":row.get("eyes",1.5)}
-	if not Visuals.mount(figure,look):
+	if not Visuals.mount(figure,look) and not Company.mount(figure,row.look):
 		Visuals.mount(figure,{"mesh_path":"res://archive/characters/%s.gltf" % ("dealer" if String(row.id).hash()%2 else "ticket")})
 	figure.scale = Vector3.ONE*float(look.get("scale",1.0))
-	set_meta("eyes",float(look.get("eyes",1.5)))
+	set_meta("eyes",float(figure.get_meta("eye_level",look.get("eyes",1.5)))*figure.scale.y)
 	if row.id=="conductor":
 		Stance.lamp(figure,true)
 	var players := figure.find_children("*","AnimationPlayer",true,false)
@@ -68,6 +72,8 @@ func mark(row: Dictionary) -> Vector3:
 func seat(at: Vector3) -> void:
 	var box := Visuals.mount(self,{"mesh_path":"res://archive/prop/salvage_crate.gltf"})
 	if not box:
+		box = Visuals.mount(self,{"mesh_path":"res://afterstorm/cast/provisions.glb"})
+	if not box:
 		return
 	var bounds := AABB()
 	for mesh in box.find_children("*","MeshInstance3D",true,false):
@@ -88,6 +94,10 @@ func settle() -> void:
 	var row: Dictionary = post() if hiding and spec.has("raid") else spec.spots[spot]
 	figure.rotation.y = deg_to_rad(row.get("face",0))
 	var pose: String = row.get("clip","idle")
+	if pose=="aim":
+		Company.equip(figure)
+	elif figure.has_meta("rifle"):
+		figure.get_meta("rifle").hide()
 	play(["idle","idle2","idle3"][String(name).hash()%3] if pose=="idle" else pose)
 
 
@@ -113,15 +123,19 @@ func play(id: String, pace := 1.0) -> void:
 	clip = pick
 	var row := life.get_animation(pick)
 	row.loop_mode = Animation.LOOP_NONE if id=="wave" else Animation.LOOP_LINEAR
+	if id in ["walk","run"]:
+		pace *= Company.pace(life,id,PACE if id=="walk" else HASTE)
 	life.play(pick,.3,pace)
 	if id!="wave" and not walking:
-		life.seek(randf()*row.length)
+		var start: float = figure.get_meta("offset") if figure.has_meta("offset") else randf()
+		life.seek(start*row.length)
 
 
 func ground() -> void:
-	var from := Vector3(global_position.x,global_position.y+2.5,global_position.z)
+	# A passing actor or the roof of a prop cannot become the next foot plant.
+	var from := global_position+Vector3.UP*.51
 	var hit: Dictionary = game.ray(from,from+Vector3.DOWN*7,[get_rid(),game.player.get_rid()])
-	if hit:
+	if hit and hit.normal.y>.7 and hit.collider is StaticBody3D and not hit.collider is AnimatableBody3D:
 		global_position.y = hit.position.y
 		if has_meta("seat") and not walking:
 			get_meta("seat").global_position.y = hit.position.y
@@ -131,6 +145,8 @@ func listen(on: bool) -> void:
 	busy = on
 	if on:
 		walking = false
+		if figure.has_meta("rifle"):
+			figure.get_meta("rifle").hide()
 		play("talk")
 	else:
 		settle()
@@ -149,11 +165,24 @@ func alarm(on: bool) -> void:
 
 
 func go(to: Vector3, via := []) -> void:
+	if figure.has_meta("rifle"):
+		figure.get_meta("rifle").hide()
 	trail = via.map(func(p): return Vector3(p[0],0,p[1]))+[to]
 	going = trail.pop_front()
 	walking = true
 	clip = ""
 	play("run" if hiding else "walk")
+
+
+func dodge(side: Vector3, across: float) -> void:
+	if evasion and not evasion.turn_back:
+		evasion.wait = maxf(evasion.wait,1.6)
+		return
+	var route := GiveWay.new()
+	if route.plan(self,side,across):
+		if evasion:
+			route.origin = evasion.origin
+		evasion = route
 
 
 func _physics_process(delta: float) -> void:
@@ -164,9 +193,15 @@ func _physics_process(delta: float) -> void:
 		life.active = away<NEAR
 	if busy or away>NEAR*1.6:
 		return
+	if evasion:
+		if evasion.advance(self,delta):
+			return
+		evasion = null
 	if walking:
 		walk(delta,away)
 		return
+	if clip=="wave" and life and not life.is_playing():
+		settle()
 	if hiding:
 		stand(delta)
 	if hiding or spec.get("stay",false):
@@ -221,13 +256,15 @@ func stand(delta: float) -> void:
 	reload -= delta
 	if flash and reload<float(get_meta("beat",1.6))-.07:
 		flash.hide()
+	if has_meta("rifle_pose") and is_instance_valid(watcher) and game.targets.has(watcher):
+		get_meta("rifle_pose").sight(Creatures.middle(watcher))
 	if reload>0:
 		return
 	reload = randf_range(1.3,2.1)
 	set_meta("beat",reload)
 	var eye := global_position+Vector3.UP*1.5
 	var best := 34.0
-	var goal: Node3D
+	var goal: CharacterBody3D
 	for enemy in game.yard.defense.attackers:
 		if not is_instance_valid(enemy) or not game.targets.has(enemy) or not enemy.visible:
 			continue
@@ -237,11 +274,16 @@ func stand(delta: float) -> void:
 			best = away
 			goal = enemy
 	if not goal:
+		watcher = null
 		return
 	figure.rotation.y = atan2(goal.global_position.x-eye.x,goal.global_position.z-eye.z)
+	if has_meta("rifle_pose"):
+		watcher = goal
+		get_meta("rifle_pose").sight(Creatures.middle(goal))
+		get_meta("rifle_pose").kick(false)
 	if not flash:
 		flash = Rig.barrel_flash()
-		figure.add_child(flash)
+		Company.flash(figure,flash)
 	flash.show()
 	game.audio.spatial("combat.enemy_shot",eye)
 	if randf()<.65:

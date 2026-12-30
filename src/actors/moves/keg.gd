@@ -15,6 +15,8 @@ var ring: MeshInstance3D
 static func model(size: float) -> Node3D:
 	var root := Node3D.new()
 	var can := Visuals.mount(root,{"mesh_path":"res://archive/yard/barrel.gltf"})
+	if not can:
+		can = Visuals.mount(root,{"mesh_path":"res://afterstorm/cast/fuel.glb"})
 	if can:
 		can.scale = Vector3.ONE*size
 		can.position.y = -.45*size

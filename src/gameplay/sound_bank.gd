@@ -1,8 +1,8 @@
 class_name SoundBank
 extends Node
 
-# Recorded sounds and music from content/audio/library.json. The files live outside the repository,
-# so every call stays silent and harmless when they are missing.
+# User-mounted recordings keep priority. The desktop effects provide a portable
+# mix for unfilled slots without changing the optional archive or its music list.
 const BOOK := "audio/library.json"
 const PLACED := 14
 const FLAT := 6
@@ -22,10 +22,13 @@ var playing := ""
 var fading: Tween
 var ducking: Tween
 var mute := false
+var acoustics
+var takes := RandomNumberGenerator.new()
 
 
 func _init(book := {}) -> void:
 	name = "SoundBank"
+	takes.seed = 56862254
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if book.is_empty():
 		book = read()
@@ -36,7 +39,15 @@ func _init(book := {}) -> void:
 static func read() -> Dictionary:
 	var path := preload("res://gameplay/session.gd").content(BOOK)
 	var found = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
-	return found if found is Dictionary else {}
+	var book: Dictionary = found if found is Dictionary else {"sounds":{}}
+	var desktop := "res://afterstorm/audio/effects.json"
+	if FileAccess.file_exists(desktop):
+		var stock: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(desktop))
+		for id in stock:
+			var files: Array = book.sounds.get(id,{}).get("files",[])
+			if files.is_empty() or not ResourceLoader.exists(files[0],"AudioStream"):
+				book.sounds[id] = stock[id]
+	return book
 
 
 func _ready() -> void:
@@ -44,6 +55,7 @@ func _ready() -> void:
 	make_buses()
 	for i in PLACED:
 		var node := AudioStreamPlayer3D.new()
+		node.max_db = 0.0
 		node.unit_size = 9
 		node.attenuation_filter_cutoff_hz = 9000
 		placed.append(node)
@@ -77,6 +89,8 @@ func play(id: String, gain := 0.0, pitch := 1.0) -> void:
 	if stream and flat.size()>0:
 		var node: AudioStreamPlayer = free_voice(flat)
 		dress(node,id,stream,gain,pitch)
+		if acoustics:
+			acoustics.route(node,id)
 		node.play()
 
 
@@ -89,6 +103,8 @@ func at(id: String, point: Vector3, gain := 0.0, pitch := 1.0) -> void:
 		node.max_distance = float(sounds[id].get("reach",REACH))
 		node.unit_size = clampf(node.max_distance/9.0,4.0,60.0)
 		dress(node,id,stream,gain,pitch)
+		if acoustics:
+			acoustics.route(node,id)
 		node.play()
 
 
@@ -200,9 +216,9 @@ func choose(id: String) -> String:
 	var files: Array = sounds[id].get("files",[])
 	if files.is_empty():
 		return ""
-	var index := randi()%files.size()
+	var index := takes.randi()%files.size()
 	if files.size()>1 and index==last.get(id,-1):
-		index = (index+1+randi()%(files.size()-1))%files.size()
+		index = (index+1+takes.randi()%(files.size()-1))%files.size()
 	last[id] = index
 	return files[index]
 
@@ -243,6 +259,6 @@ func dress(node: Node, id: String, stream: AudioStream, gain: float, pitch: floa
 	var spread := float(entry.get("spread",0.0 if entry.get("loop",false) else .05))
 	node.stream = stream
 	node.volume_db = float(entry.get("gain",0))+gain+Feel.live.sfx_gain
-	node.pitch_scale = maxf(.05,pitch*randf_range(1-spread,1+spread))
+	node.pitch_scale = maxf(.05,pitch*takes.randf_range(1-spread,1+spread))
 	var bus: String = entry.get("bus","SFX")
 	node.bus = bus if AudioServer.get_bus_index(bus)>=0 else "Master"

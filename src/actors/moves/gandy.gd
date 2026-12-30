@@ -23,6 +23,8 @@ func begin() -> void:
 	rest = 90
 	# The dye of the works: sallow green and grey, and no two quite the same.
 	var tint := Color(.5,.66,.42).lerp(Color(.62,.63,.55),randf())
+	var finishes: Array[Material] = []
+	body.set_meta("patina",finishes)
 	for part in body.find_children("*","MeshInstance3D",true,false):
 		for i in part.mesh.get_surface_count() if part.mesh else 0:
 			var paint: Material = part.mesh.surface_get_material(i)
@@ -30,6 +32,7 @@ func begin() -> void:
 				paint = paint.duplicate()
 				paint.albedo_color *= tint
 				paint.roughness = .82
+				finishes.append(paint)
 				part.set_surface_override_material(i,paint)
 
 
@@ -66,7 +69,7 @@ func run() -> void:
 			brain.face(brain.eyes.spot(),.08)
 			var up := smoothstep(0,.55,1-left/float(LIFT))
 			if barrel:
-				barrel.position = Vector3(0,lerpf(.3,HANDS,up),lerpf(-1.3,-.25,up))
+				barrel.position = carry(up)
 				barrel.rotation = Vector3(0,0,PI*.5*up)
 			# It throws where you were a moment ago, a little ahead if you run in a straight line.
 			if left>20:
@@ -76,8 +79,14 @@ func run() -> void:
 			shine(.3,Color("ffb040"))
 			if left<=12:
 				shine(0)
+				var at: Vector3 = body.position+body.basis*Vector3(0,HANDS,-.4)
+				var held := body.has_meta("hoist") and is_instance_valid(barrel)
+				if held:
+					at = barrel.global_position
 				drop()
-				Keg.throw(brain,body.position+body.basis*Vector3(0,HANDS,-.4),mark)
+				var thrown := Keg.throw(brain,at,mark)
+				if held:
+					thrown.global_basis = body.global_basis*Basis(Vector3.BACK,PI*.5)
 				supply = randi_range(200,320) if not brain.rage else 150
 				rest = maxi(rest,30)
 				step = -1
@@ -98,12 +107,29 @@ func run() -> void:
 				release()
 				phase(GASP,70)
 		GASP:
-			brain.posture(Vector2(.16,.1),.08)
-			if left==68:
+			# Let the plated hands come off the dirt before leaning the
+			# whole body and blending back to the guard stance.
+			var posed := body.has_meta("hoist")
+			if not posed or left<=56:
+				brain.posture(Vector2(.16,.1),.08)
+			if left==(46 if posed else 68):
 				brain.enter("patrol")
 			if left<=0:
 				step = -1
 				rest = randi_range(120,200) if not brain.rage else 80
+
+
+# Track the actual wrists throughout the lift, preserving the legacy timing.
+func carry(up: float) -> Vector3:
+	if not body.has_meta("hoist"):
+		return Vector3(0,lerpf(.3,HANDS,up),lerpf(-1.3,-.25,up))
+	var rig: Skeleton3D = body.get_meta("hoist")
+	var l := rig.get_bone_global_pose(rig.find_bone("LeftHand")).origin
+	var r := rig.get_bone_global_pose(rig.find_bone("RightHand")).origin
+	var center: Vector3 = body.to_local(rig.to_global((l+r)*.5))
+	center.y = maxf(.529,center.y+.456*up)
+	center.z -= .158*(1.-up)
+	return center
 
 
 func struck(remaining: int) -> void:

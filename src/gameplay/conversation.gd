@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Company = preload("res://afterstorm/cast/company.gd")
+
 # One conversation at a time with anybody. Words come from content/story/talk, one file per person.
 var game
 var dealer: StaticBody3D
@@ -14,6 +16,7 @@ var books := {}
 var book: DialogueResource
 var speaker: Node3D
 var who := ""
+var performance
 
 
 func _init(session) -> void:
@@ -32,6 +35,11 @@ func _init(session) -> void:
 		if not model:
 			root.rotation.y = PI # Legacy b660 yard-model resting yaw.
 			model = Visuals.mount(root,people.get(id,{}))
+		if not model:
+			root.rotation.y = 0
+			model = Company.mount(root,"foreman" if id=="ticket" else "dealer")
+			if model:
+				body.set_meta("eyes",root.get_meta("eye_level"))
 		if model:
 			body.get_node("Mesh").hide()
 			preload("res://actors/humanoid.gd").animate(root,"idle")
@@ -62,7 +70,10 @@ func focus(body: Node3D) -> void:
 	var figure: Node3D = body.get_node_or_null("VisualRoot")
 	if figure:
 		var heading := atan2(eye.x-body.global_position.x,eye.z-body.global_position.z)-body.global_rotation.y
-		game.create_tween().tween_property(figure,"rotation:y",figure.rotation.y+wrapf(heading-figure.rotation.y,-PI,PI),.45).set_trans(Tween.TRANS_SINE)
+		if figure.has_meta("footwork"):
+			figure.get_meta("footwork").face(heading)
+		else:
+			game.create_tween().tween_property(figure,"rotation:y",figure.rotation.y+wrapf(heading-figure.rotation.y,-PI,PI),.45).set_trans(Tween.TRANS_SINE)
 	var foot: float = figure.global_position.y if figure else body.global_position.y
 	var face := Vector3(body.global_position.x,foot+float(body.get_meta("eyes",1.42)),body.global_position.z)
 	var gap := minf(2.1,face.distance_to(eye))
@@ -93,8 +104,12 @@ func start(id: String, body: Node3D = null, title := "start") -> bool:
 	var next_book := open_book(id)
 	if not next_book or not next_speaker:
 		return false
-	if is_instance_valid(speaker) and speaker!=next_speaker and speaker.has_method("listen"):
-		speaker.listen(false)
+	if performance:
+		performance.stop()
+	if is_instance_valid(speaker) and speaker!=next_speaker:
+		Company.dialogue(speaker,false)
+		if speaker.has_method("listen"):
+			speaker.listen(false)
 	speaker = next_speaker
 	book = next_book
 	who = id
@@ -111,6 +126,8 @@ func start(id: String, body: Node3D = null, title := "start") -> bool:
 
 func show_line(key: String) -> void:
 	var token := generation
+	if performance:
+		performance.stop()
 	replies.clear()
 	var source_book := book
 	var line = await source_book.get_next_dialogue_line(key,[{"story":game.story}])
@@ -120,12 +137,15 @@ func show_line(key: String) -> void:
 	# A line may have opened the shop or started a fight.
 	if token!=generation or not active:
 		return
-	if not line:
+	if not line or not is_instance_valid(speaker):
 		finish()
 		return
 	game.modal = line.character.to_upper()+"\n\n"+line.text+"\n"
 	if speaker.has_method("gesture"):
 		speaker.gesture(line.character,line.tags)
+	Company.dialogue(speaker,true,line.text if line.character.to_lower()!="you" else "")
+	if performance and not line.character.is_empty():
+		performance.say(speaker,line.character,line.text)
 	for response in line.responses:
 		if response.is_allowed:
 			replies.append(response.next_id)
@@ -157,15 +177,21 @@ func finish() -> void:
 func close() -> void:
 	generation += 1
 	active = false
+	if performance:
+		performance.stop()
 	glow.light_energy = 0
 	replies.clear()
-	if is_instance_valid(speaker) and speaker.has_method("listen"):
-		speaker.listen(false)
+	# Restore can have unloaded the speaker's sector since the previous line.
+	if is_instance_valid(speaker):
+		Company.dialogue(speaker,false)
+		if speaker.has_method("listen"):
+			speaker.listen(false)
+	speaker = null
 	if portrait.priority!=0:
 		portrait.priority = 0
 	# Ease back into the player's eyes, then hand the view over.
 	if camera.current:
 		var token := generation
 		await game.get_tree().create_timer(.38).timeout
-		if token==generation:
+		if token==generation and is_instance_valid(game) and is_instance_valid(game.player):
 			game.player.camera.make_current()

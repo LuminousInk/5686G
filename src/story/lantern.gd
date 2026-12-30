@@ -11,6 +11,8 @@ var clock := 0.0
 func _ready() -> void:
 	top_level = true
 	var model := Visuals.mount(self,{"mesh_path":"res://archive/sets/lantern.gltf"})
+	if not model:
+		model = Visuals.mount(self,{"mesh_path":"res://afterstorm/cast/lantern.glb"})
 	if model:
 		model.scale = Vector3.ONE*1.5
 	lamp.light_color = Color("ffb35c")

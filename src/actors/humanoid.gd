@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Company = preload("res://afterstorm/cast/company.gd")
+
 
 # The fallback shares the profile, physical joints and death path of imported rigs.
 static func mannequin(root: Node3D, tint: Color) -> Skeleton3D:
@@ -50,6 +52,8 @@ static func animate(root: Node, action: String, again := false, pace := 1.0) -> 
 	if players.is_empty():
 		return
 	var animator: AnimationPlayer = players[0]
+	if Company.animate(animator,action,again,pace):
+		return
 	for clip in animator.get_animation_list():
 		var label := String(clip).to_lower()
 		if label.contains(action) or ALSO.get(action,[]).any(func(other): return label.contains(other)):
@@ -88,6 +92,8 @@ static func setup(body: CharacterBody3D, spec: Dictionary, path: String) -> void
 			model.free()
 			model = null
 	if not model:
+		model = Company.enemy(visual,spec)
+	if not model:
 		if spec.archetype=="bot":
 			var mesh := MeshInstance3D.new()
 			mesh.mesh = BoxMesh.new()
@@ -116,7 +122,8 @@ static func setup(body: CharacterBody3D, spec: Dictionary, path: String) -> void
 	if spec.archetype not in ["ghoul","beast","deathclaw"]:
 		var glare := barrel_flash()
 		glare.position = Creatures.form(spec.id).get("muzzle",Vector3(-.52,1.09,.82) if spec.archetype=="bot" else glare.position)
-		visual.add_child(glare)
+		Company.flash(visual,glare)
+		body.set_meta("muzzle_flash",glare)
 	animate(visual,"idle")
 
 

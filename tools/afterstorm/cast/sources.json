@@ -1,0 +1,1352 @@
+{
+  "commit": "0943055db6ec570bcef9f2c8b41c9e5467c808f9",
+  "avatars": {
+    "vance": "Business_Female_02",
+    "reyes": "Sports_Female_02",
+    "dealer": "Business_Male_04",
+    "shaw": "Male_Adult_12",
+    "baca": "Female_Adult_07",
+    "tran": "Chef_Female_01",
+    "wheelock": "Female_Adult_04",
+    "amos": "Male_Adult_14",
+    "rusk": "Security_Male_01",
+    "pike": "Wood_Male_01",
+    "greer": "Female_Adult_09",
+    "ruth": "Female_Adult_08",
+    "foreman": "Gardener_Male_01",
+    "town_a": "Delivery_Male_01",
+    "town_b": "Male_Adult_03",
+    "town_c": "Female_Adult_14",
+    "town_d": "Construction_Male_03",
+    "town_e": "Female_Adult_06",
+    "town_f": "Male_Adult_07",
+    "town_g": "Construction_Male_02",
+    "soldier_a": "Military_Male_01",
+    "soldier_b": "Military_Male_04",
+    "raider": "Male_Adult_05",
+    "ghoul": "Male_Adult_11",
+    "heavy": "Fire_Male_04"
+  },
+  "files": {
+    "LICENSE.md": [
+      "LICENSE.md",
+      1066,
+      "9bcfb3ece5301a55d3a41bbd00a029ab27d61d13"
+    ],
+    "vance/body.fbx": [
+      "Assets/Avatars/Professions/Business_Female_02/Export/Business_Female_02_facial.fbx",
+      2221184,
+      "3b7201662edced58173a047605446c7f88e526b9"
+    ],
+    "vance/body_color.tga": [
+      "Assets/Avatars/Professions/Business_Female_02/Textures/f015_body_color.tga",
+      12582956,
+      "9a3d5fbd2b69e34628ec0220572b64cb314c51d7"
+    ],
+    "vance/body_normal.tga": [
+      "Assets/Avatars/Professions/Business_Female_02/Textures/f015_body_normal.tga",
+      12582956,
+      "f8fd6f901665a43b3c46ae151734bbf1cc610ff9"
+    ],
+    "vance/body_specular.tga": [
+      "Assets/Avatars/Professions/Business_Female_02/Textures/f015_body_specular.tga",
+      12582956,
+      "4119436fd3dbbff1f5f3fd778e815b10f4004d9e"
+    ],
+    "vance/glasses_normal.tga": [
+      "Assets/Avatars/Professions/Business_Female_02/Textures/f015_glasses_normal.tga",
+      393260,
+      "bd00a20c0ba7391d69ca3d7bad2dd0c899f7ddb7"
+    ],
+    "vance/glasses_opacity_color.tga": [
+      "Assets/Avatars/Professions/Business_Female_02/Textures/f015_glasses_opacity_color.tga",
+      524332,
+      "4041db975842d4655e0fb76ff673ee59fd9a7c3d"
+    ],
+    "vance/glasses_specular.tga": [
+      "Assets/Avatars/Professions/Business_Female_02/Textures/f015_glasses_specular.tga",
+      393260,
+      "f79aaba70c682b4e7c7724d9ce1836f938cddf1f"
+    ],
+    "vance/head_color.tga": [
+      "Assets/Avatars/Professions/Business_Female_02/Textures/f015_head_color.tga",
+      12582956,
+      "41eac4aaed7ed8f36b32d53ae96599694a7fd687"
+    ],
+    "vance/head_normal.tga": [
+      "Assets/Avatars/Professions/Business_Female_02/Textures/f015_head_normal.tga",
+      12582956,
+      "83b20203ee6d2597ea2626e765d350b8e94ffc69"
+    ],
+    "vance/head_specular.tga": [
+      "Assets/Avatars/Professions/Business_Female_02/Textures/f015_head_specular.tga",
+      12582956,
+      "ad0011158390d1527669ce58424de788cace3bfd"
+    ],
+    "vance/opacity_color.tga": [
+      "Assets/Avatars/Professions/Business_Female_02/Textures/f015_opacity_color.tga",
+      16777260,
+      "b96abab3f5c8fae7bd72fab26a17a31b91c70ac5"
+    ],
+    "reyes/body.fbx": [
+      "Assets/Avatars/Professions/Sports_Female_02/Export/Sports_Female_02_facial.fbx",
+      2128096,
+      "033b899e553f9e85f18f9144422a658f8894f56b"
+    ],
+    "reyes/body_color.tga": [
+      "Assets/Avatars/Professions/Sports_Female_02/Textures/f013_body_color.tga",
+      12582956,
+      "73b94869174021c871b8efc199b1b78d23e43559"
+    ],
+    "reyes/body_normal.tga": [
+      "Assets/Avatars/Professions/Sports_Female_02/Textures/f013_body_normal.tga",
+      12582956,
+      "9922df7cdb1f7dd3dd3bdede4d62ed04c5eae47d"
+    ],
+    "reyes/body_specular.tga": [
+      "Assets/Avatars/Professions/Sports_Female_02/Textures/f013_body_specular.tga",
+      12582956,
+      "c8e8def5746f0ebfeb8e214a033e881d110ace01"
+    ],
+    "reyes/head_color.tga": [
+      "Assets/Avatars/Professions/Sports_Female_02/Textures/f013_head_color.tga",
+      12582956,
+      "1985d9eb2cdc1df50020cf73848dce1716c6165e"
+    ],
+    "reyes/head_normal.tga": [
+      "Assets/Avatars/Professions/Sports_Female_02/Textures/f013_head_normal.tga",
+      12582956,
+      "92ea37320c8f0bff33fa1959f5820a190a5d72d9"
+    ],
+    "reyes/head_specular.tga": [
+      "Assets/Avatars/Professions/Sports_Female_02/Textures/f013_head_specular.tga",
+      12582956,
+      "321039079599dc27017dad4ea510e4d97a17ee45"
+    ],
+    "reyes/opacity_color.tga": [
+      "Assets/Avatars/Professions/Sports_Female_02/Textures/f013_opacity_color.tga",
+      16777260,
+      "8897f1280689b5aab5ed6ea089880a3a7d17319c"
+    ],
+    "dealer/body.fbx": [
+      "Assets/Avatars/Professions/Business_Male_04/Export/Business_Male_04_facial.fbx",
+      1804720,
+      "59d8b86eb529ac352f663a322672cc0bdeebe480"
+    ],
+    "dealer/body_color.tga": [
+      "Assets/Avatars/Professions/Business_Male_04/Textures/m015_body_color.tga",
+      12582956,
+      "8b5bce3ea6ced893565cac1d9668654eaee0f06b"
+    ],
+    "dealer/body_normal.tga": [
+      "Assets/Avatars/Professions/Business_Male_04/Textures/m015_body_normal.tga",
+      12582956,
+      "7094b2ea9280444ef1626fb6049e2bac6306ee5c"
+    ],
+    "dealer/body_specular.tga": [
+      "Assets/Avatars/Professions/Business_Male_04/Textures/m015_body_specular.tga",
+      12582956,
+      "fb7d270d55cb7b09525f1a55ed68b69e6f648857"
+    ],
+    "dealer/head_color.tga": [
+      "Assets/Avatars/Professions/Business_Male_04/Textures/m015_head_color.tga",
+      12582956,
+      "4b4b314a1ce905f9d47d4eb83b2c97d3494f2d1e"
+    ],
+    "dealer/head_normal.tga": [
+      "Assets/Avatars/Professions/Business_Male_04/Textures/m015_head_normal.tga",
+      12582956,
+      "df24085f383c6e95621a682401d8e575f00a21a2"
+    ],
+    "dealer/head_specular.tga": [
+      "Assets/Avatars/Professions/Business_Male_04/Textures/m015_head_specular.tga",
+      12582956,
+      "ebcd1363675204009e106b3830d0769ea2b9eb7f"
+    ],
+    "shaw/body.fbx": [
+      "Assets/Avatars/Adults/Male_Adult_12/Export/Male_Adult_12_facial.fbx",
+      1772832,
+      "2a78471b6a2770562746092aea079580bcd6642f"
+    ],
+    "shaw/body_color.tga": [
+      "Assets/Avatars/Adults/Male_Adult_12/Textures/m007_body_color.tga",
+      12582956,
+      "1757150789a5fdcf733394ff21a60512530b4f1a"
+    ],
+    "shaw/body_normal.tga": [
+      "Assets/Avatars/Adults/Male_Adult_12/Textures/m007_body_normal.tga",
+      12582956,
+      "5bc8f98e588d55964e2b6a2d0029778f4a9db9e6"
+    ],
+    "shaw/body_specular.tga": [
+      "Assets/Avatars/Adults/Male_Adult_12/Textures/m007_body_specular.tga",
+      12582956,
+      "611bbd149179a52c6fbded07375904d462e49c19"
+    ],
+    "shaw/head_color.tga": [
+      "Assets/Avatars/Adults/Male_Adult_12/Textures/m007_head_color.tga",
+      12582956,
+      "e5b23c4f55e499893c2a92ec7e52d0252bee2ae3"
+    ],
+    "shaw/head_normal.tga": [
+      "Assets/Avatars/Adults/Male_Adult_12/Textures/m007_head_normal.tga",
+      12582956,
+      "0a99ce9aa6014e94c3385555f66a14da7599b757"
+    ],
+    "shaw/head_specular.tga": [
+      "Assets/Avatars/Adults/Male_Adult_12/Textures/m007_head_specular.tga",
+      12582956,
+      "81fe377939cf8eaedd5d14dfb5261650de86bf1e"
+    ],
+    "baca/body.fbx": [
+      "Assets/Avatars/Adults/Female_Adult_07/Export/Female_Adult_07_facial.fbx",
+      2136864,
+      "af1c0f4b20f634e5213bfd3170b75b41b6fd5073"
+    ],
+    "baca/body_color.tga": [
+      "Assets/Avatars/Adults/Female_Adult_07/Textures/f007_body_color.tga",
+      12582956,
+      "680a60b978fc8cdb769c1b934df002849c9a117f"
+    ],
+    "baca/body_normal.tga": [
+      "Assets/Avatars/Adults/Female_Adult_07/Textures/f007_body_normal.tga",
+      12582956,
+      "7cd6fb54b9e395667bc8887eb1c2b7b9c089bb9f"
+    ],
+    "baca/body_specular.tga": [
+      "Assets/Avatars/Adults/Female_Adult_07/Textures/f007_body_specular.tga",
+      12582956,
+      "fdb2d29273a8b76fe341408b4b2ddf39bc572576"
+    ],
+    "baca/head_color.tga": [
+      "Assets/Avatars/Adults/Female_Adult_07/Textures/f007_head_color.tga",
+      12582956,
+      "002178145d7acf33268183ceb639c72e60ebb81a"
+    ],
+    "baca/head_normal.tga": [
+      "Assets/Avatars/Adults/Female_Adult_07/Textures/f007_head_normal.tga",
+      12582956,
+      "6dcc7b40e0efc268990ec384a81ee02289381886"
+    ],
+    "baca/head_specular.tga": [
+      "Assets/Avatars/Adults/Female_Adult_07/Textures/f007_head_specular.tga",
+      12582956,
+      "6c3bc5518a3d28b3b4bf583829b59e6eedcfa33c"
+    ],
+    "baca/opacity_color.tga": [
+      "Assets/Avatars/Adults/Female_Adult_07/Textures/f007_opacity_color.tga",
+      16777260,
+      "cb855dcfacb50fe670642822d9323513720d70eb"
+    ],
+    "tran/body.fbx": [
+      "Assets/Avatars/Professions/Chef_Female_01/Export/Chef_Female_01_facial.fbx",
+      1873312,
+      "52fae52ac9a72fee02b304ddf97888f6de2cd08e"
+    ],
+    "tran/body_color.tga": [
+      "Assets/Avatars/Professions/Chef_Female_01/Textures/f110_body_color.tga",
+      12582956,
+      "4dee4a0a54a06918cf17eff6801c8c9a17086d93"
+    ],
+    "tran/body_normal.tga": [
+      "Assets/Avatars/Professions/Chef_Female_01/Textures/f110_body_normal.tga",
+      12582956,
+      "0a83acde0d10a53e1273baf255becf6f684a5731"
+    ],
+    "tran/body_specular.tga": [
+      "Assets/Avatars/Professions/Chef_Female_01/Textures/f110_body_specular.tga",
+      12582956,
+      "e2095b9c45853ee57e722b46acbc4554765a9afe"
+    ],
+    "tran/head_color.tga": [
+      "Assets/Avatars/Professions/Chef_Female_01/Textures/f110_head_color_a.tga",
+      12582956,
+      "4de4a886c8e92d20a085e47dfcc1e216961790bb"
+    ],
+    "tran/head_normal.tga": [
+      "Assets/Avatars/Professions/Chef_Female_01/Textures/f110_head_normal_a.tga",
+      12582956,
+      "113385b2b386dcf8768fd46783247d9f21483570"
+    ],
+    "tran/head_specular.tga": [
+      "Assets/Avatars/Professions/Chef_Female_01/Textures/f110_head_specular_a.tga",
+      12582956,
+      "f7c65eea96df71df4747dc160ceb28885b776033"
+    ],
+    "wheelock/body.fbx": [
+      "Assets/Avatars/Adults/Female_Adult_04/Export/Female_Adult_04_facial.fbx",
+      2349152,
+      "62b371167090f21a66da305697d15364e125713d"
+    ],
+    "wheelock/body_color.tga": [
+      "Assets/Avatars/Adults/Female_Adult_04/Textures/f004_body_color.tga",
+      12582956,
+      "d087c788a3d06ddff161f7d726e5964d10ab5679"
+    ],
+    "wheelock/body_normal.tga": [
+      "Assets/Avatars/Adults/Female_Adult_04/Textures/f004_body_normal.tga",
+      12582956,
+      "f4a57692ebc603687d65eda16a8286c03e745963"
+    ],
+    "wheelock/body_specular.tga": [
+      "Assets/Avatars/Adults/Female_Adult_04/Textures/f004_body_specular.tga",
+      12582956,
+      "c1d4bb6286f05fe8dfb95d8cfe9adbb776b2088c"
+    ],
+    "wheelock/head_color.tga": [
+      "Assets/Avatars/Adults/Female_Adult_04/Textures/f004_head_color.tga",
+      12582956,
+      "8431d9774e3d416447096367fecf4a0f75bc7ea5"
+    ],
+    "wheelock/head_normal.tga": [
+      "Assets/Avatars/Adults/Female_Adult_04/Textures/f004_head_normal.tga",
+      12582956,
+      "ab4de4da7bd926286f7088a5e9caeb0a2344a479"
+    ],
+    "wheelock/head_specular.tga": [
+      "Assets/Avatars/Adults/Female_Adult_04/Textures/f004_head_specular.tga",
+      12582956,
+      "f214cdb37ef002377784c73cd27b38bffddbcfee"
+    ],
+    "wheelock/opacity_color.tga": [
+      "Assets/Avatars/Adults/Female_Adult_04/Textures/f004_opacity_color.tga",
+      16777260,
+      "86f656686004a338b13026515c7395c946170352"
+    ],
+    "amos/body.fbx": [
+      "Assets/Avatars/Adults/Male_Adult_14/Export/Male_Adult_14_facial.fbx",
+      1765696,
+      "22740b37f0a6fe36c180dfae451dac4b2454ab3a"
+    ],
+    "amos/body_color.tga": [
+      "Assets/Avatars/Adults/Male_Adult_14/Textures/m012_body_color.tga",
+      12582956,
+      "5c1fbd9f483d84ac97feec84a72773bb3b90762c"
+    ],
+    "amos/body_normal.tga": [
+      "Assets/Avatars/Adults/Male_Adult_14/Textures/m012_body_normal.tga",
+      12582956,
+      "b7a3ea9c4c3b90d63f116ee7595016f77ea97652"
+    ],
+    "amos/body_specular.tga": [
+      "Assets/Avatars/Adults/Male_Adult_14/Textures/m012_body_specular.tga",
+      12582956,
+      "05899b0b7465288fddeda3d566b11944c0317b93"
+    ],
+    "amos/head_color.tga": [
+      "Assets/Avatars/Adults/Male_Adult_14/Textures/m012_head_color.tga",
+      12582956,
+      "d3a74ca56b46de52af2d1c8cb49c874f094785b6"
+    ],
+    "amos/head_normal.tga": [
+      "Assets/Avatars/Adults/Male_Adult_14/Textures/m012_head_normal.tga",
+      12582956,
+      "86e0bb61379344a5e870db3152241382ee161af5"
+    ],
+    "amos/head_specular.tga": [
+      "Assets/Avatars/Adults/Male_Adult_14/Textures/m012_head_specular.tga",
+      12582956,
+      "72b01964c9c2ea78d68b612d95bc88e139e95a16"
+    ],
+    "rusk/body.fbx": [
+      "Assets/Avatars/Professions/Security_Male_01/Export/Security_Male_01_facial.fbx",
+      1995008,
+      "183d1f36e293bfd8162f72f2db0ffbf3665d36ac"
+    ],
+    "rusk/body_color.tga": [
+      "Assets/Avatars/Professions/Security_Male_01/Textures/m171_body_color.tga",
+      12582956,
+      "d4a45f13114d5d802e70ee9256b71c8642344246"
+    ],
+    "rusk/body_normal.tga": [
+      "Assets/Avatars/Professions/Security_Male_01/Textures/m171_body_normal.tga",
+      12582956,
+      "636a2966962f849715369046f36029b66c6c0831"
+    ],
+    "rusk/body_specular.tga": [
+      "Assets/Avatars/Professions/Security_Male_01/Textures/m171_body_specular.tga",
+      12582956,
+      "b9ac0af913469fd1fc1b559aecca94c9ec90b689"
+    ],
+    "rusk/equipment_color.tga": [
+      "Assets/Avatars/Professions/Security_Male_01/Textures/m171_equipment_color.tga",
+      6291500,
+      "dfaf5db3ac28095341f841b480cecba3eba516b4"
+    ],
+    "rusk/equipment_normal.tga": [
+      "Assets/Avatars/Professions/Security_Male_01/Textures/m171_equipment_normal.tga",
+      6291500,
+      "d36a8ccfa4252c30f93460050d5bd44304cb2d5b"
+    ],
+    "rusk/equipment_specular.tga": [
+      "Assets/Avatars/Professions/Security_Male_01/Textures/m171_equipment_specular.tga",
+      6291500,
+      "bd008b2748f6b817371eae14c37649851415c755"
+    ],
+    "rusk/head_color.tga": [
+      "Assets/Avatars/Professions/Security_Male_01/Textures/m171_head_color.tga",
+      12582956,
+      "6b0e168501ef16e81e21feab7ac6a3d8c613d945"
+    ],
+    "rusk/head_normal.tga": [
+      "Assets/Avatars/Professions/Security_Male_01/Textures/m171_head_normal.tga",
+      12582956,
+      "3639273fd43a7c869b68a0d0b5a81347448234c4"
+    ],
+    "rusk/head_specular.tga": [
+      "Assets/Avatars/Professions/Security_Male_01/Textures/m171_head_specular.tga",
+      12582956,
+      "1c5bf1b70738d699cebed716e878611140cf7a9d"
+    ],
+    "pike/body.fbx": [
+      "Assets/Avatars/Professions/Wood_Male_01/Export/Wood_Male_01_facial.fbx",
+      1802928,
+      "9cc5b0b244237deaee221e292d391dc29deae9cf"
+    ],
+    "pike/body_color.tga": [
+      "Assets/Avatars/Professions/Wood_Male_01/Textures/m110_body_color.tga",
+      12582956,
+      "0af41e390f173cdf145acb21a84d49e78449f389"
+    ],
+    "pike/body_normal.tga": [
+      "Assets/Avatars/Professions/Wood_Male_01/Textures/m110_body_normal.tga",
+      12582956,
+      "73cce53e173f705fd09b76c2d09627d3d8359e6e"
+    ],
+    "pike/body_specular.tga": [
+      "Assets/Avatars/Professions/Wood_Male_01/Textures/m110_body_specular.tga",
+      12582956,
+      "cb4b6927439276a991bcda6cac932636f2ad09c5"
+    ],
+    "pike/head_color.tga": [
+      "Assets/Avatars/Professions/Wood_Male_01/Textures/m110_head_color.tga",
+      12582956,
+      "6e878ffd5c130f72692e7173de09c1f60cfffb98"
+    ],
+    "pike/head_normal.tga": [
+      "Assets/Avatars/Professions/Wood_Male_01/Textures/m110_head_normal.tga",
+      12582956,
+      "9592499b18ab92e46cc7f35841d662dcb324bc08"
+    ],
+    "pike/head_specular.tga": [
+      "Assets/Avatars/Professions/Wood_Male_01/Textures/m110_head_specular.tga",
+      12582956,
+      "057df0fab6e4f07432b95a109ed140be2b82d128"
+    ],
+    "greer/body.fbx": [
+      "Assets/Avatars/Adults/Female_Adult_09/Export/Female_Adult_09_facial.fbx",
+      2135024,
+      "19278c9fb72766e1bd33cbfa1735621480b6eb52"
+    ],
+    "greer/body_color.tga": [
+      "Assets/Avatars/Adults/Female_Adult_09/Textures/f009_body_color.tga",
+      12582956,
+      "a1f63096b3e712c07c6812315f74f4abb79c1fd9"
+    ],
+    "greer/body_normal.tga": [
+      "Assets/Avatars/Adults/Female_Adult_09/Textures/f009_body_normal.tga",
+      12582956,
+      "3a12915026c7939a4ad37616d9d9bbf4f8b40d20"
+    ],
+    "greer/body_specular.tga": [
+      "Assets/Avatars/Adults/Female_Adult_09/Textures/f009_body_specular.tga",
+      12582956,
+      "b104004ae06e36c4c6c160b3720ffc70f7f3b21f"
+    ],
+    "greer/head_color.tga": [
+      "Assets/Avatars/Adults/Female_Adult_09/Textures/f009_head_color.tga",
+      12582956,
+      "946e89b15a23173457d17ae3a7e6627d3e5b2166"
+    ],
+    "greer/head_normal.tga": [
+      "Assets/Avatars/Adults/Female_Adult_09/Textures/f009_head_normal.tga",
+      12582956,
+      "ffce60e5e001b7532ef841fce106446feed5ffc9"
+    ],
+    "greer/head_specular.tga": [
+      "Assets/Avatars/Adults/Female_Adult_09/Textures/f009_head_specular.tga",
+      12582956,
+      "32a55874a3896f1fb639c1e76a8badb2e88d57d0"
+    ],
+    "greer/opacity_color.tga": [
+      "Assets/Avatars/Adults/Female_Adult_09/Textures/f009_opacity_color.tga",
+      16777260,
+      "fef407c359ae03e257944ec1b530cdd1b1f921ea"
+    ],
+    "ruth/body.fbx": [
+      "Assets/Avatars/Adults/Female_Adult_08/Export/Female_Adult_08_facial.fbx",
+      2147392,
+      "9805dc900610c15ab963e3c4ad80fd0ab2bba4db"
+    ],
+    "ruth/body_color.tga": [
+      "Assets/Avatars/Adults/Female_Adult_08/Textures/f008_body_color.tga",
+      12582956,
+      "3be6c34c2e052b0da560bfc93e90ca6902c87530"
+    ],
+    "ruth/body_normal.tga": [
+      "Assets/Avatars/Adults/Female_Adult_08/Textures/f008_body_normal.tga",
+      12582956,
+      "e0321620159d5bc71e89fbf48553671e4a15a874"
+    ],
+    "ruth/body_specular.tga": [
+      "Assets/Avatars/Adults/Female_Adult_08/Textures/f008_body_specular.tga",
+      12582956,
+      "9bb15b59d36a3e3cb932f9aa9785a401e9c06bbe"
+    ],
+    "ruth/head_color.tga": [
+      "Assets/Avatars/Adults/Female_Adult_08/Textures/f008_head_color.tga",
+      12582956,
+      "3b23b78796a1ae82557128b85e6c6387b5c521a6"
+    ],
+    "ruth/head_normal.tga": [
+      "Assets/Avatars/Adults/Female_Adult_08/Textures/f008_head_normal.tga",
+      12582956,
+      "5e7cd7482e572bf8d5015af5db4baa5f55a1fbce"
+    ],
+    "ruth/head_specular.tga": [
+      "Assets/Avatars/Adults/Female_Adult_08/Textures/f008_head_specular.tga",
+      12582956,
+      "96abf7c510c6625d2bc9d6335cf1794cc85ffcdb"
+    ],
+    "ruth/opacity_color.tga": [
+      "Assets/Avatars/Adults/Female_Adult_08/Textures/f008_opacity_color.tga",
+      16777260,
+      "bb23136e3a44738487b774cdf798a0d5593a2143"
+    ],
+    "foreman/body.fbx": [
+      "Assets/Avatars/Professions/Gardener_Male_01/Export/Gardener_Male_01_facial.fbx",
+      1972080,
+      "bb2ca8ee0dc05cbfd7c991e8903b55e2e0c64e47"
+    ],
+    "foreman/body_color.tga": [
+      "Assets/Avatars/Professions/Gardener_Male_01/Textures/m106_body_color.tga",
+      12582956,
+      "5ccd297d5609765d8d6cfccbc34113a94944d27a"
+    ],
+    "foreman/body_normal.tga": [
+      "Assets/Avatars/Professions/Gardener_Male_01/Textures/m106_body_normal.tga",
+      12582956,
+      "0296d982f9657f6296a82f680762c185efd1badd"
+    ],
+    "foreman/body_specular.tga": [
+      "Assets/Avatars/Professions/Gardener_Male_01/Textures/m106_body_specular.tga",
+      12582956,
+      "38cb8ff9a89d6f6ce0d28c2815fbee2696ceaae9"
+    ],
+    "foreman/head_color.tga": [
+      "Assets/Avatars/Professions/Gardener_Male_01/Textures/m106_head_color.tga",
+      12582956,
+      "cbcb8b66787378c76bb74c810f14208d721606ba"
+    ],
+    "foreman/head_normal.tga": [
+      "Assets/Avatars/Professions/Gardener_Male_01/Textures/m106_head_normal.tga",
+      12582956,
+      "2fefd2d9076cc0a3dcf0d2b90e37e373428c8f7c"
+    ],
+    "foreman/head_specular.tga": [
+      "Assets/Avatars/Professions/Gardener_Male_01/Textures/m106_head_specular.tga",
+      12582956,
+      "dbd4720ab6906d93efaffec6d2dc9939947fd234"
+    ],
+    "foreman/opacity_color.tga": [
+      "Assets/Avatars/Professions/Gardener_Male_01/Textures/m106_opacity_color.tga",
+      16777260,
+      "1eda6be82167a0956c40000eaaabe96094c70dbd"
+    ],
+    "town_a/body.fbx": [
+      "Assets/Avatars/Professions/Delivery_Male_01/Export/Delivery_Male_01_facial.fbx",
+      1804448,
+      "533da80312bcfc2943e20f8960d0b3481e6bffa4"
+    ],
+    "town_a/body_color.tga": [
+      "Assets/Avatars/Professions/Delivery_Male_01/Textures/m112_body_color.tga",
+      12582956,
+      "a2453085d7c7050948e3b5a80a080f1c3ae329b2"
+    ],
+    "town_a/body_normal.tga": [
+      "Assets/Avatars/Professions/Delivery_Male_01/Textures/m112_body_normal.tga",
+      12582956,
+      "d3fad9f6d29474e4173bd2e2215d838f891b084f"
+    ],
+    "town_a/body_specular.tga": [
+      "Assets/Avatars/Professions/Delivery_Male_01/Textures/m112_body_specular.tga",
+      12582956,
+      "cf076816d3cb4e3f3ba59d49a70b778430c766e2"
+    ],
+    "town_a/head_color.tga": [
+      "Assets/Avatars/Professions/Delivery_Male_01/Textures/m112_head_color.tga",
+      12582956,
+      "5e6ef334c1a4af3f8670201d35c0edf7d34725e2"
+    ],
+    "town_a/head_normal.tga": [
+      "Assets/Avatars/Professions/Delivery_Male_01/Textures/m112_head_normal.tga",
+      12582956,
+      "058e2dddab9027559cc0f025c669b8a0ea263d88"
+    ],
+    "town_a/head_specular.tga": [
+      "Assets/Avatars/Professions/Delivery_Male_01/Textures/m112_head_specular.tga",
+      12582956,
+      "be520f8c0709dc34f25978c4077448cdc5631440"
+    ],
+    "town_b/body.fbx": [
+      "Assets/Avatars/Adults/Male_Adult_03/Export/Male_Adult_03_facial.fbx",
+      1907328,
+      "0df7b40cedfe94c17e316d6c961143ba4d609f12"
+    ],
+    "town_b/body_color.tga": [
+      "Assets/Avatars/Adults/Male_Adult_03/Textures/m004_body_color.tga",
+      12582956,
+      "6c74391f617e383371c9cd77775ebbae16998f8e"
+    ],
+    "town_b/body_normal.tga": [
+      "Assets/Avatars/Adults/Male_Adult_03/Textures/m004_body_normal.tga",
+      12582956,
+      "c1ae5c98e3d11d7266fff2e0cd693869da21e3a9"
+    ],
+    "town_b/body_specular.tga": [
+      "Assets/Avatars/Adults/Male_Adult_03/Textures/m004_body_specular.tga",
+      12582956,
+      "3305e77aade42d20e17cbabeebf6a128c97b149c"
+    ],
+    "town_b/head_color.tga": [
+      "Assets/Avatars/Adults/Male_Adult_03/Textures/m004_head_color.tga",
+      12582956,
+      "bc8c4b56be8bef30ea204ea772451a03457a9d85"
+    ],
+    "town_b/head_normal.tga": [
+      "Assets/Avatars/Adults/Male_Adult_03/Textures/m004_head_normal.tga",
+      12582956,
+      "01cbe98b0d29bfe9b5c8949800e199234014453f"
+    ],
+    "town_b/head_specular.tga": [
+      "Assets/Avatars/Adults/Male_Adult_03/Textures/m004_head_specular.tga",
+      12582956,
+      "3bf7d8c4741a7b051d59bd1a23e61dfc2fc7db10"
+    ],
+    "town_b/opacity_color.tga": [
+      "Assets/Avatars/Adults/Male_Adult_03/Textures/m004_opacity_color.tga",
+      8388652,
+      "7a705836b26da41fbd46d5cf41835bcff82b1e0d"
+    ],
+    "town_c/body.fbx": [
+      "Assets/Avatars/Adults/Female_Adult_14/Export/Female_Adult_14_facial.fbx",
+      2148192,
+      "a7a164b13d9f11668ee086e2d2e57af4fc644b8f"
+    ],
+    "town_c/body_color.tga": [
+      "Assets/Avatars/Adults/Female_Adult_14/Textures/f017_body_color.tga",
+      12582956,
+      "67b1eb46b42cdd38ae974e201003568c21472aa6"
+    ],
+    "town_c/body_normal.tga": [
+      "Assets/Avatars/Adults/Female_Adult_14/Textures/f017_body_normal.tga",
+      12582956,
+      "8ccb1105c0a57e1603e8e48bf1238576f0028960"
+    ],
+    "town_c/body_specular.tga": [
+      "Assets/Avatars/Adults/Female_Adult_14/Textures/f017_body_specular.tga",
+      12582956,
+      "4190c16a8f04c904e6eacd3371449cc10d43b401"
+    ],
+    "town_c/head_color.tga": [
+      "Assets/Avatars/Adults/Female_Adult_14/Textures/f017_head_color.tga",
+      12582956,
+      "4905123421ac87d74b15bda7e3e59c944e035e97"
+    ],
+    "town_c/head_normal.tga": [
+      "Assets/Avatars/Adults/Female_Adult_14/Textures/f017_head_normal.tga",
+      12582956,
+      "d62c54b9538950bc35128be757a51679258b6f35"
+    ],
+    "town_c/head_specular.tga": [
+      "Assets/Avatars/Adults/Female_Adult_14/Textures/f017_head_specular.tga",
+      12582956,
+      "83b2f9a9ec57f166e7839e49e78c4b5185eaf8e5"
+    ],
+    "town_c/opacity_color.tga": [
+      "Assets/Avatars/Adults/Female_Adult_14/Textures/f017_opacity_color.tga",
+      16777260,
+      "9794bd11e6b465fcd140122863204cb9bbd7cb3b"
+    ],
+    "town_d/body.fbx": [
+      "Assets/Avatars/Professions/Construction_Male_03/Export/Construction_Male_03_facial.fbx",
+      2086576,
+      "8191b8a5504792757d25c384e2d02e4fdb1b5192"
+    ],
+    "town_d/body_color.tga": [
+      "Assets/Avatars/Professions/Construction_Male_03/Textures/m102_body_color.tga",
+      12582956,
+      "72ab212168030695e77020e209435527bb132ddb"
+    ],
+    "town_d/body_normal.tga": [
+      "Assets/Avatars/Professions/Construction_Male_03/Textures/m102_body_normal.tga",
+      12582956,
+      "19dc379747f29c8667c2023a30b01e60c59c9c59"
+    ],
+    "town_d/body_specular.tga": [
+      "Assets/Avatars/Professions/Construction_Male_03/Textures/m102_body_specular.tga",
+      12582956,
+      "f74180bdb87f4133fb9b5bb90bdfa214cac16bea"
+    ],
+    "town_d/head_color.tga": [
+      "Assets/Avatars/Professions/Construction_Male_03/Textures/m102_head_color.tga",
+      12582956,
+      "98a6141e24e4653b8046d3d35b3f5e4a225d896a"
+    ],
+    "town_d/head_normal.tga": [
+      "Assets/Avatars/Professions/Construction_Male_03/Textures/m102_head_normal.tga",
+      12582956,
+      "10b2931c94de5bf24231e1d6de1754a4660c8eab"
+    ],
+    "town_d/head_specular.tga": [
+      "Assets/Avatars/Professions/Construction_Male_03/Textures/m102_head_specular.tga",
+      12582956,
+      "470f53412895383b99f640b5034b73c149ce2355"
+    ],
+    "town_d/helmet_color.tga": [
+      "Assets/Avatars/Professions/Construction_Male_03/Textures/m102_helmet_color.tga",
+      6291500,
+      "3f51f17cc0b7f783993b132463a17391fecd04e2"
+    ],
+    "town_d/helmet_normal.tga": [
+      "Assets/Avatars/Professions/Construction_Male_03/Textures/m102_helmet_normal.tga",
+      6291500,
+      "e6fbf3bca4bdfac0bca8ed36763022018e139461"
+    ],
+    "town_d/helmet_specular.tga": [
+      "Assets/Avatars/Professions/Construction_Male_03/Textures/m102_helmet_specular.tga",
+      6291500,
+      "554bf36dde5117ec1d1c46913366e3ea25dee7d3"
+    ],
+    "town_d/tools_color.tga": [
+      "Assets/Avatars/Professions/Construction_Male_03/Textures/m102_tools_color.tga",
+      3145772,
+      "ae5872a6808aa115c84aff5a5d8859ac7bedab6f"
+    ],
+    "town_d/tools_normal.tga": [
+      "Assets/Avatars/Professions/Construction_Male_03/Textures/m102_tools_normal.tga",
+      3145772,
+      "748260cd9aadd421032675eb92842564e9377935"
+    ],
+    "town_d/tools_specular.tga": [
+      "Assets/Avatars/Professions/Construction_Male_03/Textures/m102_tools_specular.tga",
+      3145772,
+      "866feabb559058b391bb90fe95f890c8e3fd0e75"
+    ],
+    "town_e/body.fbx": [
+      "Assets/Avatars/Adults/Female_Adult_06/Export/Female_Adult_06_facial.fbx",
+      1863184,
+      "ee6b2265e03938121c93b07855e3e6990b021020"
+    ],
+    "town_e/body_color.tga": [
+      "Assets/Avatars/Adults/Female_Adult_06/Textures/f202_body_color.tga",
+      12582956,
+      "ef6cb97a6e4fa9c7608d6688e6778384b9419606"
+    ],
+    "town_e/body_normal.tga": [
+      "Assets/Avatars/Adults/Female_Adult_06/Textures/f202_body_normal.tga",
+      12582956,
+      "1887885a0ded37dd9bdf329b3371223142a0e91a"
+    ],
+    "town_e/body_specular.tga": [
+      "Assets/Avatars/Adults/Female_Adult_06/Textures/f202_body_specular.tga",
+      12582956,
+      "0c488202785eefe9c02cfa5c436de4d15f78e98b"
+    ],
+    "town_e/head_color.tga": [
+      "Assets/Avatars/Adults/Female_Adult_06/Textures/f202_head_color.tga",
+      12582956,
+      "a9ba3b91c36f00ab080f18ba9b34794dd43f1dd7"
+    ],
+    "town_e/head_normal.tga": [
+      "Assets/Avatars/Adults/Female_Adult_06/Textures/f202_head_normal.tga",
+      12582956,
+      "ae8a529c6c503fa7cb64b8086b19cf5b9634dc68"
+    ],
+    "town_e/head_specular.tga": [
+      "Assets/Avatars/Adults/Female_Adult_06/Textures/f202_head_specular.tga",
+      12582956,
+      "5806475b59e256018d0575aec77d926156ab1138"
+    ],
+    "town_e/opacity_color.tga": [
+      "Assets/Avatars/Adults/Female_Adult_06/Textures/f202_opacity_color.tga",
+      4194348,
+      "b776361993d745d54ac6a5d66002c4840254e5d1"
+    ],
+    "town_f/body.fbx": [
+      "Assets/Avatars/Adults/Male_Adult_07/Export/Male_Adult_07_facial.fbx",
+      1881520,
+      "85a95cfc17b5e390aaa33a3cdbbe6f1a8c6e0fa4"
+    ],
+    "town_f/body_color.tga": [
+      "Assets/Avatars/Adults/Male_Adult_07/Textures/m013_body_color.tga",
+      12582956,
+      "cc86e5dd5fd1247fc15b6965c7e95876ae4074ac"
+    ],
+    "town_f/body_normal.tga": [
+      "Assets/Avatars/Adults/Male_Adult_07/Textures/m013_body_normal.tga",
+      12582956,
+      "24ad96a084439b9ef03170727d2fbf845a0a1c5c"
+    ],
+    "town_f/body_specular.tga": [
+      "Assets/Avatars/Adults/Male_Adult_07/Textures/m013_body_specular.tga",
+      12582956,
+      "2ae13de2342cb50dc84e495cde9a2ba75499ad58"
+    ],
+    "town_f/head_color.tga": [
+      "Assets/Avatars/Adults/Male_Adult_07/Textures/m013_head_color.tga",
+      12582956,
+      "3a4039e40d02b39fe4de0321d597b3cea42d7556"
+    ],
+    "town_f/head_normal.tga": [
+      "Assets/Avatars/Adults/Male_Adult_07/Textures/m013_head_normal.tga",
+      12582956,
+      "1448c90183f81d45beb1e973f0690f5d19a7a459"
+    ],
+    "town_f/head_specular.tga": [
+      "Assets/Avatars/Adults/Male_Adult_07/Textures/m013_head_specular.tga",
+      12582956,
+      "1679def9ca25cad1c2196701fee08111ed5bdfc3"
+    ],
+    "town_f/opacity_color.tga": [
+      "Assets/Avatars/Adults/Male_Adult_07/Textures/m013_opacity_color.tga",
+      16777260,
+      "5885f9f683f682ab666290503b3503010fbab8aa"
+    ],
+    "town_g/body.fbx": [
+      "Assets/Avatars/Professions/Construction_Male_02/Export/Construction_Male_02_facial.fbx",
+      1988976,
+      "a9a7723bd960dd31c22219775229cc2f25b52dce"
+    ],
+    "town_g/body_color.tga": [
+      "Assets/Avatars/Professions/Construction_Male_02/Textures/m101_body_color.tga",
+      12582956,
+      "a10ff14d5e2bf334abd423af3b39259621d7a36e"
+    ],
+    "town_g/body_normal.tga": [
+      "Assets/Avatars/Professions/Construction_Male_02/Textures/m101_body_normal.tga",
+      12582956,
+      "8e647c76fdee2e2c9112bf5216260d30245d3c90"
+    ],
+    "town_g/body_specular.tga": [
+      "Assets/Avatars/Professions/Construction_Male_02/Textures/m101_body_specular.tga",
+      12582956,
+      "1efe5e0f7abce852af215b4a1409ff23a69f5a3b"
+    ],
+    "town_g/head_color.tga": [
+      "Assets/Avatars/Professions/Construction_Male_02/Textures/m101_head_color.tga",
+      12582956,
+      "8d685c4e7d7cb58007dfcaea56b1d6067bb7f729"
+    ],
+    "town_g/head_normal.tga": [
+      "Assets/Avatars/Professions/Construction_Male_02/Textures/m101_head_normal.tga",
+      12582956,
+      "d177a34d0cd8b48eeb9d1bff63b14ebd2a7966bd"
+    ],
+    "town_g/head_specular.tga": [
+      "Assets/Avatars/Professions/Construction_Male_02/Textures/m101_head_specular.tga",
+      12582956,
+      "1012756226e5d4d51ee554684beb841b963b2c5e"
+    ],
+    "town_g/helmet_color.tga": [
+      "Assets/Avatars/Professions/Construction_Male_02/Textures/m101_helmet_color.tga",
+      6291500,
+      "3f51f17cc0b7f783993b132463a17391fecd04e2"
+    ],
+    "town_g/helmet_normal.tga": [
+      "Assets/Avatars/Professions/Construction_Male_02/Textures/m101_helmet_normal.tga",
+      6291500,
+      "e6fbf3bca4bdfac0bca8ed36763022018e139461"
+    ],
+    "town_g/helmet_specular.tga": [
+      "Assets/Avatars/Professions/Construction_Male_02/Textures/m101_helmet_specular.tga",
+      6291500,
+      "554bf36dde5117ec1d1c46913366e3ea25dee7d3"
+    ],
+    "soldier_a/body.fbx": [
+      "Assets/Avatars/Professions/Military_Male_01/Export/Military_Male_01_facial.fbx",
+      2859824,
+      "3850520ac43a47bdf23ee41c0debccb415d075c0"
+    ],
+    "soldier_a/body_color.tga": [
+      "Assets/Avatars/Professions/Military_Male_01/Textures/sm002_body_color_acu.tga",
+      12582956,
+      "31237aa0a1547ad21bb87cb19c429f3e2b6bb10e"
+    ],
+    "soldier_a/body_normal.tga": [
+      "Assets/Avatars/Professions/Military_Male_01/Textures/sm002_body_normal.tga",
+      12582956,
+      "cc98fbe33f9f359015e37d278483a215428d3c0d"
+    ],
+    "soldier_a/body_specular.tga": [
+      "Assets/Avatars/Professions/Military_Male_01/Textures/sm002_body_specular.tga",
+      12582956,
+      "285a6698da80f630b3959154dd463759162d80bc"
+    ],
+    "soldier_a/combat_knife_color.tga": [
+      "Assets/Avatars/Professions/Military_Male_01/Textures/sm002_combat_knife_color.tga",
+      3145772,
+      "506bceb98dc9748b1eb847401510e2e78122ed28"
+    ],
+    "soldier_a/combat_knife_normal.tga": [
+      "Assets/Avatars/Professions/Military_Male_01/Textures/sm002_combat_knife_normal.tga",
+      3145772,
+      "3fbccb45def90a46ef4b47b7fa52eb22f5d7a882"
+    ],
+    "soldier_a/combat_knife_specular.tga": [
+      "Assets/Avatars/Professions/Military_Male_01/Textures/sm002_combat_knife_specular.tga",
+      3145772,
+      "271684c46d5fe87ffa6da91a9aa5fa11e5bff96d"
+    ],
+    "soldier_a/equipment_color.tga": [
+      "Assets/Avatars/Professions/Military_Male_01/Textures/sm002_equipment_color_acu.tga",
+      6291500,
+      "f7c3577df424efdebdfd0c14e437e5fa19d0ceee"
+    ],
+    "soldier_a/equipment_normal.tga": [
+      "Assets/Avatars/Professions/Military_Male_01/Textures/sm002_equipment_normal.tga",
+      6291500,
+      "5ac56d5155ab0ea622d03db8d252204f8284e043"
+    ],
+    "soldier_a/equipment_specular.tga": [
+      "Assets/Avatars/Professions/Military_Male_01/Textures/sm002_equipment_specular.tga",
+      6291500,
+      "f2502b5c7abea93273ba67eba6462b27318a1901"
+    ],
+    "soldier_a/head_color.tga": [
+      "Assets/Avatars/Professions/Military_Male_01/Textures/sm002_head_color.tga",
+      12582956,
+      "4ffcbf8a01c155d88576de38cbfaac107420c8e6"
+    ],
+    "soldier_a/head_normal.tga": [
+      "Assets/Avatars/Professions/Military_Male_01/Textures/sm002_head_normal.tga",
+      12582956,
+      "1346dd25040078ea807c4462fa0df7172aeaf432"
+    ],
+    "soldier_a/head_specular.tga": [
+      "Assets/Avatars/Professions/Military_Male_01/Textures/sm002_head_specular.tga",
+      12582956,
+      "0bfac22e4183f94e2f63b38023481a61fa6e6d88"
+    ],
+    "soldier_a/helmet_color.tga": [
+      "Assets/Avatars/Professions/Military_Male_01/Textures/sm002_helmet_color_acu.tga",
+      12582956,
+      "845efad48ac35ff257839698f873d0c8ebded768"
+    ],
+    "soldier_a/helmet_normal.tga": [
+      "Assets/Avatars/Professions/Military_Male_01/Textures/sm002_helmet_normal.tga",
+      12582956,
+      "b578cc066428f9854313e67546d472346992cca3"
+    ],
+    "soldier_a/helmet_specular.tga": [
+      "Assets/Avatars/Professions/Military_Male_01/Textures/sm002_helmet_specular.tga",
+      12582956,
+      "fab339d261970bd33f8982db516173ec23d0f877"
+    ],
+    "soldier_b/body.fbx": [
+      "Assets/Avatars/Professions/Military_Male_04/Export/Military_Male_04_facial.fbx",
+      2667440,
+      "6ea5a2e74d65962bd231dcfcf6ed3bfb046fec1a"
+    ],
+    "soldier_b/body_color.tga": [
+      "Assets/Avatars/Professions/Military_Male_04/Textures/sm005_body_color_acu.tga",
+      12582956,
+      "4cba5af67a329af7cf562c22a348fd641895584e"
+    ],
+    "soldier_b/body_normal.tga": [
+      "Assets/Avatars/Professions/Military_Male_04/Textures/sm005_body_normal.tga",
+      12582956,
+      "083bdcd806a0671c284091f08c94bf8885f6571b"
+    ],
+    "soldier_b/body_specular.tga": [
+      "Assets/Avatars/Professions/Military_Male_04/Textures/sm005_body_specular.tga",
+      12582956,
+      "a6cc5e383d8eefc627173e968815857883f9bf8f"
+    ],
+    "soldier_b/equipment_color.tga": [
+      "Assets/Avatars/Professions/Military_Male_04/Textures/sm005_equipment_color_acu.tga",
+      6291500,
+      "cea94e1523a0eac898685136a3434b49fb541084"
+    ],
+    "soldier_b/equipment_normal.tga": [
+      "Assets/Avatars/Professions/Military_Male_04/Textures/sm005_equipment_normal.tga",
+      6291500,
+      "9352480e2ca9de39a60ba79b32af3da03f39fb36"
+    ],
+    "soldier_b/equipment_specular.tga": [
+      "Assets/Avatars/Professions/Military_Male_04/Textures/sm005_equipment_specular.tga",
+      6291500,
+      "e4db49aab0f5e522d13932577ce8ba275088ba9f"
+    ],
+    "soldier_b/head_color.tga": [
+      "Assets/Avatars/Professions/Military_Male_04/Textures/sm005_head_color.tga",
+      12582956,
+      "326aa51d55f08066572dbde49522becc4aafef74"
+    ],
+    "soldier_b/head_normal.tga": [
+      "Assets/Avatars/Professions/Military_Male_04/Textures/sm005_head_normal.tga",
+      12582956,
+      "8a3aebf9b9a24e8a012754d3470a0152713f2de3"
+    ],
+    "soldier_b/head_specular.tga": [
+      "Assets/Avatars/Professions/Military_Male_04/Textures/sm005_head_specular.tga",
+      12582956,
+      "27acd01881a4a9d51a595398113d345f95c47685"
+    ],
+    "soldier_b/helmet_color.tga": [
+      "Assets/Avatars/Professions/Military_Male_04/Textures/sm005_helmet_color_acu.tga",
+      12582956,
+      "fd92f3270dc6f601d979a258703a8f69ecce84a8"
+    ],
+    "soldier_b/helmet_normal.tga": [
+      "Assets/Avatars/Professions/Military_Male_04/Textures/sm005_helmet_normal.tga",
+      12582956,
+      "998b25276b5121526eac89230f142a7a6ed6e4c3"
+    ],
+    "soldier_b/helmet_specular.tga": [
+      "Assets/Avatars/Professions/Military_Male_04/Textures/sm005_helmet_specular.tga",
+      12582956,
+      "6d64c831e1d1de2e00746bcc5cedc786ba4d535e"
+    ],
+    "raider/body.fbx": [
+      "Assets/Avatars/Adults/Male_Adult_05/Export/Male_Adult_05_facial.fbx",
+      1978688,
+      "21d15e0c72d26121b21e34b3ca8ceb8401a61bed"
+    ],
+    "raider/body_color.tga": [
+      "Assets/Avatars/Adults/Male_Adult_05/Textures/m009_body_color.tga",
+      12582956,
+      "6ec8e41be51f762e55143b706bdde9636c74316e"
+    ],
+    "raider/body_normal.tga": [
+      "Assets/Avatars/Adults/Male_Adult_05/Textures/m009_body_normal.tga",
+      12582956,
+      "9f69c6957943d60027d99c63aa0f2578af86b437"
+    ],
+    "raider/body_specular.tga": [
+      "Assets/Avatars/Adults/Male_Adult_05/Textures/m009_body_specular.tga",
+      12582956,
+      "061e2e14f69c032bfec3df38121c648115c83394"
+    ],
+    "raider/head_color.tga": [
+      "Assets/Avatars/Adults/Male_Adult_05/Textures/m009_head_color.tga",
+      12582956,
+      "beb0be85c3783d4fbb15e24aba253b67ed10fadc"
+    ],
+    "raider/head_normal.tga": [
+      "Assets/Avatars/Adults/Male_Adult_05/Textures/m009_head_normal.tga",
+      12582956,
+      "351bf548aaaea5926467fbbfbae38f57541fa815"
+    ],
+    "raider/head_specular.tga": [
+      "Assets/Avatars/Adults/Male_Adult_05/Textures/m009_head_specular.tga",
+      12582956,
+      "5a242341c002010323214d2764f866b13503bcbc"
+    ],
+    "raider/opacity_color.tga": [
+      "Assets/Avatars/Adults/Male_Adult_05/Textures/m009_opacity_color.tga",
+      16777260,
+      "1eda6be82167a0956c40000eaaabe96094c70dbd"
+    ],
+    "ghoul/body.fbx": [
+      "Assets/Avatars/Adults/Male_Adult_11/Export/Male_Adult_11_facial.fbx",
+      1779440,
+      "553acad1bf71476d324cd1076a65f760a156031b"
+    ],
+    "ghoul/body_color.tga": [
+      "Assets/Avatars/Adults/Male_Adult_11/Textures/m001_body_color.tga",
+      12582956,
+      "43197cfee141efc8ea36052559274b8506242a8c"
+    ],
+    "ghoul/body_normal.tga": [
+      "Assets/Avatars/Adults/Male_Adult_11/Textures/m001_body_normal.tga",
+      12582956,
+      "b68ec56efc18dfd25067945f41a9d340f9477bb9"
+    ],
+    "ghoul/body_specular.tga": [
+      "Assets/Avatars/Adults/Male_Adult_11/Textures/m001_body_specular.tga",
+      12582956,
+      "e8d7f9064ef389c1e5b3dfa276d8368ce5997d81"
+    ],
+    "ghoul/head_color.tga": [
+      "Assets/Avatars/Adults/Male_Adult_11/Textures/m001_head_color.tga",
+      12582956,
+      "c5925e8401109056cd5a5f7cdabef8edf85532e7"
+    ],
+    "ghoul/head_normal.tga": [
+      "Assets/Avatars/Adults/Male_Adult_11/Textures/m001_head_normal.tga",
+      12582956,
+      "0a01adc06c7f5d6ccd1c9da116f2f5cf76cfe2f4"
+    ],
+    "ghoul/head_specular.tga": [
+      "Assets/Avatars/Adults/Male_Adult_11/Textures/m001_head_specular.tga",
+      12582956,
+      "c11cd2aa9a67e185b7e8b33653d896532faba35c"
+    ],
+    "heavy/body.fbx": [
+      "Assets/Avatars/Professions/Fire_Male_04/Export/Fire_Male_04_facial.fbx",
+      2832624,
+      "e220363ef1643623573d47bcdb80021d2ff328f3"
+    ],
+    "heavy/body_color.tga": [
+      "Assets/Avatars/Professions/Fire_Male_04/Textures/m135_body_color.tga",
+      12582956,
+      "91627fe4e5b5e140e057c5263824a9df0b1522e8"
+    ],
+    "heavy/body_normal.tga": [
+      "Assets/Avatars/Professions/Fire_Male_04/Textures/m135_body_normal.tga",
+      12582956,
+      "23f3aae275e86d6958fee0dd8d1c3e51dabbf569"
+    ],
+    "heavy/body_specular.tga": [
+      "Assets/Avatars/Professions/Fire_Male_04/Textures/m135_body_specular.tga",
+      12582956,
+      "3ea63bb7150d780739040bf652c91a10aa528e6a"
+    ],
+    "heavy/flashlight_color.tga": [
+      "Assets/Avatars/Professions/Fire_Male_04/Textures/m135_flashlight_color.tga",
+      786476,
+      "5010eafcfdb4c84483fc2c827af76669b9b8c79e"
+    ],
+    "heavy/flashlight_normal.tga": [
+      "Assets/Avatars/Professions/Fire_Male_04/Textures/m135_flashlight_normal.tga",
+      786476,
+      "3d69d64a09a66e4d0ac318e9beb76136730d72c9"
+    ],
+    "heavy/flashlight_specular.tga": [
+      "Assets/Avatars/Professions/Fire_Male_04/Textures/m135_flashlight_specular.tga",
+      786476,
+      "aed410a3ee51fa2dba255926c5e3eb2f1fda4dac"
+    ],
+    "heavy/head_color.tga": [
+      "Assets/Avatars/Professions/Fire_Male_04/Textures/m135_head_color.tga",
+      12582956,
+      "585835c944e2d225c6cef4d727e50892e91a776f"
+    ],
+    "heavy/head_normal.tga": [
+      "Assets/Avatars/Professions/Fire_Male_04/Textures/m135_head_normal.tga",
+      12582956,
+      "81337ea0fd5a0becd7cfc68eef62f19ab6e690c6"
+    ],
+    "heavy/head_specular.tga": [
+      "Assets/Avatars/Professions/Fire_Male_04/Textures/m135_head_specular.tga",
+      12582956,
+      "1b2fc2eae5979cf5266b574c3ccbec50a64c2b5a"
+    ],
+    "heavy/helmet_color.tga": [
+      "Assets/Avatars/Professions/Fire_Male_04/Textures/m135_helmet_color.tga",
+      3145772,
+      "eee694ecbc117565bca8be7b9fe3d49d677011e8"
+    ],
+    "heavy/helmet_normal.tga": [
+      "Assets/Avatars/Professions/Fire_Male_04/Textures/m135_helmet_normal.tga",
+      3145772,
+      "f22c956aa4203438264b1f37eb87fad553c3aa82"
+    ],
+    "heavy/helmet_specular.tga": [
+      "Assets/Avatars/Professions/Fire_Male_04/Textures/m135_helmet_specular.tga",
+      3145772,
+      "ede9e278f5b7e9e2bfbe8bafb1dcc60899046a41"
+    ],
+    "heavy/mask_color.tga": [
+      "Assets/Avatars/Professions/Fire_Male_04/Textures/m135_mask_color.tga",
+      6291500,
+      "de0c32356e937fb99a26c4968659eb9ebe43dc3d"
+    ],
+    "heavy/mask_normal.tga": [
+      "Assets/Avatars/Professions/Fire_Male_04/Textures/m135_mask_normal.tga",
+      6291500,
+      "1077abeb7229f93a813af2d52dce245d1fa28e3b"
+    ],
+    "heavy/mask_specular.tga": [
+      "Assets/Avatars/Professions/Fire_Male_04/Textures/m135_mask_specular.tga",
+      6291500,
+      "421f19d5768baefbb7cf6d58f68f99afa86a4b8b"
+    ],
+    "heavy/opacity_color.tga": [
+      "Assets/Avatars/Professions/Fire_Male_04/Textures/m135_opacity_color.tga",
+      1048620,
+      "1f6dc0c9e23343542a65a0bbef57ebbbdcccc48c"
+    ],
+    "clips/m_idle.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/m_idle_neutral_01.max.fbx",
+      2418544,
+      "a2d92c3326a9c503af677c9fa6082387f060d6c4"
+    ],
+    "clips/m_idle2.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/m_idle_breathe_01.max.fbx",
+      1397280,
+      "735b406c2f19cf233f042bfe0424c2a15c053c95"
+    ],
+    "clips/m_idle3.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/m_idle_waiting_01.max.fbx",
+      7450000,
+      "d12c10ccf80f0bc821dda6f829fa8939452324ce"
+    ],
+    "clips/m_talk.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/m_gestic_talk_neutral_01.max.fbx",
+      5977648,
+      "23d4a2b0eeed609e9dd61757c4104cef1a648083"
+    ],
+    "clips/m_talk2.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/m_gestic_talk_relaxed_01.max.fbx",
+      5511856,
+      "2e7a4bdc56399a294cd9f3241f5f0934b43cea93"
+    ],
+    "clips/m_talk3.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/m_gestic_talk_neutral_02.max.fbx",
+      7247408,
+      "5afb9cdd48ac6bc133f37a399da260be6e7f62bf"
+    ],
+    "clips/m_listen.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/m_gestic_listen_neutral_01.max.fbx",
+      5445056,
+      "c394421f7f399ab633d3e254579740c0d0d59441"
+    ],
+    "clips/m_walk.fbx": [
+      "Assets/Animations/all_animations_max_motextr_xy/m_walk_neutral.max.fbx",
+      958512,
+      "f8816638330d02fb31920d46851188b920d66ab1"
+    ],
+    "clips/m_run.fbx": [
+      "Assets/Animations/all_animations_max_motextr_xy/m_run_neutral.max.fbx",
+      877760,
+      "f6346c68a30da9b89b4d561de885818c0e2f4080"
+    ],
+    "clips/m_sit.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/m_sit_chair_idle_neutral_01.max.fbx",
+      5868640,
+      "49c0a4e4d666e8d6582486b570a90cc18fd65167"
+    ],
+    "clips/m_work.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/m_work_table.max.fbx",
+      2405424,
+      "ec67e414d890144d53252a56dabc82c08032961b"
+    ],
+    "clips/m_work2.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/m_work_mid.max.fbx",
+      2477312,
+      "13b5de9500e6654cfb491180d27b56e051115970"
+    ],
+    "clips/m_cower.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/m_crouch_idle.max.fbx",
+      2106496,
+      "cded1a52cd9e0683a3fdcda768ac70617a78d88f"
+    ],
+    "clips/m_nervous.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/m_idle_nervous_01.max.fbx",
+      5227600,
+      "13c98fa7cfc752cb94e25f88919f1307f3337bc3"
+    ],
+    "clips/m_wave.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/m_wave_01.max.fbx",
+      1424016,
+      "596c54bca6824ce663ac4239096b4c430b4e3d0b"
+    ],
+    "clips/m_look.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/m_idle_look_around_01.max.fbx",
+      1651456,
+      "c3c15a1c8b682a13533ea515aa77c44b6476c4b1"
+    ],
+    "clips/m_rush.fbx": [
+      "Assets/Animations/all_animations_max_motextr_xy/m_run_fast_01.max.fbx",
+      833040,
+      "3c07e032de09173b6d9e0ffd6218943bc6ebcefd"
+    ],
+    "clips/m_limp.fbx": [
+      "Assets/Animations/all_animations_max_motextr_xy/m_run_injured.max.fbx",
+      850704,
+      "d9dbdc110d6692a1d05a5eae33274c75bd61ff06"
+    ],
+    "clips/m_cough.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/m_idle_cough_01.max.fbx",
+      1646352,
+      "3abdbed154faa1bf185c898caba9da76cd8978ea"
+    ],
+    "clips/f_idle.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/f_idle_neutral_01.max.fbx",
+      2959360,
+      "aecf1d0089ccfc0c381d5395294bb1c8fe0e63ae"
+    ],
+    "clips/f_idle2.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/f_idle_breathe_01.max.fbx",
+      1379504,
+      "64d93cc3d5c38dc107d4dad23da70855a64ddb10"
+    ],
+    "clips/f_idle3.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/f_idle_waiting_01.max.fbx",
+      7600640,
+      "bd990bf8b451948e7084917001c37940645b0bf4"
+    ],
+    "clips/f_talk.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/f_gestic_talk_neutral_01.max.fbx",
+      4761664,
+      "89d5ac5626b800b33abc995725a0b5d915891e30"
+    ],
+    "clips/f_talk2.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/f_gestic_talk_relaxed_01.max.fbx",
+      4802192,
+      "70c3de563c8e1da4fe1b986408a79c66f30115de"
+    ],
+    "clips/f_talk3.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/f_gestic_talk_neutral_02.max.fbx",
+      4836720,
+      "84cebbf63bdf39706e2602810ad2f13093d86340"
+    ],
+    "clips/f_listen.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/f_gestic_listen_neutral_01.max.fbx",
+      3817248,
+      "558dd05a495459c5a02fdf2654e5824ab841a2ec"
+    ],
+    "clips/f_walk.fbx": [
+      "Assets/Animations/all_animations_max_motextr_xy/f_walk_neutral.max.fbx",
+      1002832,
+      "94d6f50765e0865eee6dd439b1ab0ca3511c784e"
+    ],
+    "clips/f_run.fbx": [
+      "Assets/Animations/all_animations_max_motextr_xy/f_run_neutral.max.fbx",
+      895504,
+      "145d6aebb39825777af8fa483abd0ff44f3e3fb0"
+    ],
+    "clips/f_sit.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/f_sit_chair_idle_neutral_01.max.fbx",
+      5562720,
+      "79951806bd33d35f8302d1d324ac9d265cc5f9dd"
+    ],
+    "clips/f_work.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/f_work_table.max.fbx",
+      4879328,
+      "dba218bb9e50044a226e7fc5efe7040b4db4ab1d"
+    ],
+    "clips/f_work2.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/f_work_mid.max.fbx",
+      4022992,
+      "9c0266633c6c180950c2b187d3c83b8550d84331"
+    ],
+    "clips/f_cower.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/f_crouch_idle.max.fbx",
+      2108192,
+      "b38f554fcf6262427d217a421667edb15970adeb"
+    ],
+    "clips/f_nervous.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/f_idle_nervous_01.max.fbx",
+      7442016,
+      "02092cc0a8a7faa6b96db5a8df8e1488c8a063de"
+    ],
+    "clips/f_wave.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/f_wave_01.max.fbx",
+      1839824,
+      "e719cc1cfb2254275ea259ce54828743d904e3ea"
+    ],
+    "clips/f_look.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/f_idle_look_around_01.max.fbx",
+      1617760,
+      "a23f356924457936d90f2c5408d00bba343ae39f"
+    ],
+    "clips/f_cough.fbx": [
+      "Assets/Animations/all_animations_max_motextr_static/f_idle_cough_01.max.fbx",
+      1646352,
+      "fc6c1239d92663a6eddb0ba80992c4389bb12a96"
+    ]
+  }
+}

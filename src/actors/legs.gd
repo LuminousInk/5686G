@@ -140,13 +140,33 @@ func others() -> Array:
 	return (brain.squad.rids if brain.squad else [body.get_rid()])+[brain.game.player.get_rid()]
 
 
+# A vertical ray can fall between adjacent triangles on a straight run
+# down the yard seam. Only bridge that gap if both sides support a shoe
+# on the same surface at the same height. Keep a real drop open.
+func support(start: Vector3, end: Vector3) -> Dictionary:
+	var skip := others()
+	var hit: Dictionary = brain.game.ray(start,end,skip)
+	if hit:
+		return hit
+	var offset := Vector3(.002,0,.0015)
+	var a: Dictionary = brain.game.ray(start-offset,end-offset,skip)
+	if not a or a.normal.y<=.6:
+		return {}
+	var b: Dictionary = brain.game.ray(start+offset,end+offset,skip)
+	if not b or b.normal.y<=.6 or b.rid!=a.rid or absf(a.position.y-b.position.y)>.008:
+		return {}
+	a.position = (a.position+b.position)*.5
+	return a
+
+
 # Keep the feet on the actual collision surface. Navigation cells are coarse.
 func settle() -> void:
-	var skip := others()
-	var hit: Dictionary = brain.game.ray(body.position+Vector3.UP*.7,body.position+Vector3.DOWN*9,skip)
+	var hit := support(body.position+Vector3.UP*.7,body.position+Vector3.DOWN*9)
 	# Past the edge of the ground there is nothing to stand on but the lane itself.
 	if hit.is_empty():
 		return
+	if body.has_meta("terrain_pose"):
+		body.get_meta("terrain_pose").normal = hit.normal
 	var gap: float = hit.position.y-body.position.y
 	fallen = minf(fallen+.006,.3) if gap<-.7 else 0.0
 	body.position.y += maxf(gap,-fallen) if fallen else clampf(gap,-.14,.14)
@@ -155,6 +175,8 @@ func settle() -> void:
 
 func gait(speed: float) -> void:
 	if brain.animator and brain.actor.get_meta("state","") in ["rush","cover"]:
+		if preload("res://afterstorm/cast/company.gd").gait(brain.animator,speed,brain.form.get("scale",1.)):
+			return
 		brain.animator.speed_scale = speed/(brain.form.get("stride",brain.WALKER)*brain.form.get("scale",1.0))
 
 
@@ -231,6 +253,5 @@ func fly() -> void:
 
 # A place to come down near a point, or INF.
 func landing(at: Vector3, drop := 3.5) -> Vector3:
-	var skip := others()
-	var hit: Dictionary = brain.game.ray(at+Vector3.UP*1.2,at+Vector3.DOWN*drop,skip)
+	var hit := support(at+Vector3.UP*1.2,at+Vector3.DOWN*drop)
 	return hit.position if hit and hit.normal.y>.6 else Vector3.INF

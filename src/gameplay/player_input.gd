@@ -206,7 +206,7 @@ func _physics_process(_delta: float) -> void:
 	if game.car.driving:
 		DriveInput.poll(game,thumbs,axis)
 	else:
-		player.move(axis,Input.is_key_pressed(KEY_SHIFT) or (thumbs and thumbs.sprint))
+		player.move(axis,Input.is_key_pressed(KEY_SHIFT) or (thumbs and thumbs.sprint),true)
 
 
 func call_wave() -> void:

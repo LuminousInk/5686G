@@ -3,7 +3,6 @@ extends RefCounted
 
 # What a wounded enemy shows: a short additive flash and a jolt through the upper body. Damage and AI are untouched.
 const LIFE := .13
-static var paints := {}
 
 
 static func play(actor: CharacterBody3D, game, remaining: int, staggers: bool) -> void:
@@ -29,14 +28,15 @@ static func play(actor: CharacterBody3D, game, remaining: int, staggers: bool) -
 
 
 static func flash(actor: CharacterBody3D, look: Node3D, down: bool) -> void:
-	var paint: StandardMaterial3D = paints.get(actor.get_instance_id())
+	# Keep the material alive until every child has released its draw instance.
+	# A hit and an immediate despawn can happen in the same physics frame.
+	var paint: StandardMaterial3D = actor.get_meta("impact_paint") if actor.has_meta("impact_paint") else null
 	if not paint:
 		paint = StandardMaterial3D.new()
 		paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		paint.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 		paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		paints[actor.get_instance_id()] = paint
-		actor.tree_exiting.connect(func(): paints.erase(actor.get_instance_id()))
+		actor.set_meta("impact_paint",paint)
 	var meshes := look.find_children("*","MeshInstance3D",true,false)
 	for mesh: MeshInstance3D in meshes:
 		mesh.material_overlay = paint
