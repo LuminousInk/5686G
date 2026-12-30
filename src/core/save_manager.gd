@@ -50,7 +50,7 @@ static func decode(text: String) -> Dictionary:
 	if not integer(doc.schema_version,VERSION,VERSION) or not doc.zone_id is String or doc.zone_id!="roundhouse" or not integer(doc.day,1,1) or not integer(doc.wave_completed,0,50):
 		return {}
 	var p = doc.player
-	if not exact(p,["hp","equipped_weapon_id","inventory"]) or not p.equipped_weapon_id is String or not integer(p.hp,0,250):
+	if not exact(p,["hp","equipped_weapon_id","inventory"]) or not p.equipped_weapon_id is String or not integer(p.hp,0,315):
 		return {}
 	var state = doc.runtime
 	if state is Dictionary and not state.has("junk"):

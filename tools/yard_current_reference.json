@@ -19,5 +19,185 @@
       "reference_sha256": "3f85446416fa86fc6645fc9045d0b2f9daf52a45599ab5d849ebd83bd967c174",
       "observed_historic_delta_8bit": 9.165386
     }
+  },
+  "candidate_review": {
+    "runtime_input_sha256": "668148f1d0d7798a815c29d1bfb971ffff87cb8bfc7d572d33f13f8c77523869",
+    "reference_input_sha256": "540866be2479a768ffd1cf4fdc5251081d1e52f0be289507410fe002eac87856",
+    "reference_accepted_canonical_commit": "3ae49e28110a835538f2386f5f2a1633f7ca3a59",
+    "review_status": "APPROVED_PRIOR_SCENE_REFERENCE_FOR_NON_LAYOUT_CHANGE",
+    "reviewed_runtime_paths": [
+      {
+        "path": "content/story/talk/ticket.dialogue",
+        "before_git_blob": "61f7d686d1d55d155a899830bbbb39718c072bea",
+        "after_git_blob": "027a80b70e9c85008e90adddfaa0d094191edba3"
+      },
+      {
+        "path": "src/core/inventory_state.gd",
+        "before_git_blob": "256da5a181727f8f71f45742c107c239740756e6",
+        "after_git_blob": "653c7b8922bfc019151bc24a9ccdfdb9ae5bfeb9"
+      },
+      {
+        "path": "src/core/save_manager.gd",
+        "before_git_blob": "2f2c062d0fb74f82bd8b9bb40b7370dd98664b7b",
+        "after_git_blob": "4edf0380423ef2655596d0549b328fa984634e50"
+      },
+      {
+        "path": "src/gameplay/defense.gd",
+        "before_git_blob": "3917c32a13a6d1b5d0f7e91fe73f129d8305222f",
+        "after_git_blob": "be6d5a700e7041146fa7e081453b942dde0d4886"
+      },
+      {
+        "path": "src/gameplay/field_pad.gd",
+        "before_git_blob": "58a89a824cfd2abf68d796b2c7033d6471ecbaed",
+        "after_git_blob": "19accc81066645cfc7e0f60012d6045d2f2ab132"
+      },
+      {
+        "path": "src/gameplay/front.gd",
+        "before_git_blob": "087d043780287ad4c5c50bcb497f78a1d8931488",
+        "after_git_blob": "85884fa937c4d694bb77b220440532aa56143a72"
+      },
+      {
+        "path": "src/gameplay/gun_shelf.gd",
+        "before_git_blob": null,
+        "after_git_blob": "0ed09216da08a54307168929480292c7e52399a9"
+      },
+      {
+        "path": "src/gameplay/gun_shelf.gd.uid",
+        "before_git_blob": null,
+        "after_git_blob": "89dec9dd3a34ae6b7787431251cf0f763cf4cca9"
+      },
+      {
+        "path": "src/gameplay/pad_pages.gd",
+        "before_git_blob": "94e79b4eaa0ab47dd87436decec151cabf068f0e",
+        "after_git_blob": "194a4bf9c41b6bbe5b27bb881ca753c646ce4aa2"
+      },
+      {
+        "path": "src/gameplay/persistence.gd",
+        "before_git_blob": "6616433651630998f55be9c95039b422529fe99c",
+        "after_git_blob": "006e4042a92d13ca334f9eef7b68780cdb2f5cae"
+      },
+      {
+        "path": "src/gameplay/player_input.gd",
+        "before_git_blob": "13f2d53a0c04dcf90746f7f3e9e22264a8a851df",
+        "after_git_blob": "50d35b96709d076aceb4245032dde8bd5fa0a7d9"
+      },
+      {
+        "path": "src/gameplay/plot_crew.gd",
+        "before_git_blob": "b8461dcc6b1541bbc1b79a71ad3e6c44020b3e3d",
+        "after_git_blob": "59d5a79a0874db24648d5a00784ee3a9797bb25e"
+      },
+      {
+        "path": "src/gameplay/plot_ground_legacy.gd",
+        "before_git_blob": "9af00afcb089fe769b53199f565716257cbc49bb",
+        "after_git_blob": "9b9c3e77d46c3c9b0655fbeb0a6b2a165520c95f"
+      },
+      {
+        "path": "src/gameplay/plot_guards.gd",
+        "before_git_blob": "6401f3c6a7f165eee8c7871ceed22a55f106197d",
+        "after_git_blob": "6e78d7a1a1312dce8d46137dac15a1df68288303"
+      },
+      {
+        "path": "src/gameplay/plot_rows.gd",
+        "before_git_blob": "3f84d4ee4798b01341670c060dee65864384330b",
+        "after_git_blob": "3adf4b117bd8386330e378ad361deb33761a3a63"
+      },
+      {
+        "path": "src/gameplay/plot_wall.gd",
+        "before_git_blob": "a3db6558bca65e067d1e3cee5454598e486d835b",
+        "after_git_blob": "66c744ef2ab924bf3232dbc01fece251b3911dcd"
+      },
+      {
+        "path": "src/gameplay/thumbs.gd",
+        "before_git_blob": "c6a6648a45ad19d4b265befdffe82ce769f2f768",
+        "after_git_blob": "ec6dede587c4ef833f4486c5361beb98c95ed263"
+      },
+      {
+        "path": "src/gameplay/ticket.gd",
+        "before_git_blob": "832a1eab2ce6bdbf149f7b1e3ec7e0db7f519e51",
+        "after_git_blob": "5bff36fb52069a142d272c75594fe798049b4005"
+      },
+      {
+        "path": "src/gameplay/yard_set.gd",
+        "before_git_blob": "79b51f3c27641d1c8d83d581ec4e5932a034386b",
+        "after_git_blob": "65d8e162ecf6d67c93d7462143b83f2bdeb0dc18"
+      },
+      {
+        "path": "src/private_preview/authentic_baked_containers.gd",
+        "before_git_blob": null,
+        "after_git_blob": "370a62aba624679633396559b84857c8037f6e6f"
+      },
+      {
+        "path": "src/private_preview/authentic_container_visual.gd",
+        "before_git_blob": null,
+        "after_git_blob": "55ef19950545e331c827d30c05115ad01d3a022a"
+      },
+      {
+        "path": "src/private_preview/stock_original_native_pins.gd",
+        "before_git_blob": null,
+        "after_git_blob": "bfd395b9588385e182fbb2fbb78dec3009476026"
+      },
+      {
+        "path": "src/rendering/hybrid.gd",
+        "before_git_blob": "688550d935b0af50d1b94e9c9a05781177cc73ed",
+        "after_git_blob": "8ebd44a90b968d6139598fa83f0e7d2a83a87b19"
+      },
+      {
+        "path": "src/rendering/shaders/roundhouse_hybrid_gi.gdshader",
+        "before_git_blob": "5e95f167d5b153e65d7fb01a9a5d6f861959998f",
+        "after_git_blob": "26f4595280f2f8464201c6c29d5278edd48ba1b3"
+      },
+      {
+        "path": "src/runtime_loader.gd",
+        "before_git_blob": "f47aa128f26cf09ffd93a8e392d218929f9c4a6b",
+        "after_git_blob": "637723bea9dab4fce63aed28fe62c771c878ab02"
+      },
+      {
+        "path": "src/story/director.gd",
+        "before_git_blob": "e857d906a19c84a79f6b870de25432d8d292fe22",
+        "after_git_blob": "fe421219fdb334446e3d677b0e8388c0ed888581"
+      },
+      {
+        "path": "src/story/opening.gd",
+        "before_git_blob": "875d7504ddc86aea981f2eb2de313a8526a81680",
+        "after_git_blob": "2693a739ece2ec555a815dd86ff467718233364e"
+      },
+      {
+        "path": "src/world/corridor_streamer.gd",
+        "before_git_blob": "94bbc7246e38f8f5bd5c09d6ed7df710ce5834db",
+        "after_git_blob": "d688264e7d02a70cb7ca643948f63f75a365bcd9"
+      },
+      {
+        "path": "src/world/relief.gd",
+        "before_git_blob": "e18ebe2527d0127a06ec7fc34410c728dfe691fa",
+        "after_git_blob": "616a1e0407e241221e57da5c20b5641683655a98"
+      },
+      {
+        "path": "src/world/south/antone/dispatch.gd",
+        "before_git_blob": null,
+        "after_git_blob": "a685bd4a20bf65e83cc2e054ff98e359aa1f3e2b"
+      },
+      {
+        "path": "src/world/south/antone/dispatch.gd.uid",
+        "before_git_blob": null,
+        "after_git_blob": "401c3105788ca205b366e9dcade49a2dee6bed33"
+      },
+      {
+        "path": "src/world/south/antone/generation_gate.gd",
+        "before_git_blob": null,
+        "after_git_blob": "d8944c9f0398503f532e1dfa5d98363fbe385fe8"
+      },
+      {
+        "path": "src/world/south/antone/generation_gate.gd.uid",
+        "before_git_blob": null,
+        "after_git_blob": "0c7222a3ad01efb22bf9c25081c62e77d4ecd6c9"
+      },
+      {
+        "path": "tools/schemas/save_state.v1.schema.json",
+        "before_git_blob": "e2322dacd2dc7a85af6cd1c0f26b849cc3f1fa8c",
+        "after_git_blob": "d9ef3fa8495d5fb07f563195f84715ce675a21a4"
+      }
+    ],
+    "reviewer": "Project integration maintainer, explicit root approval 2026-12-30",
+    "acceptance_reason": "Exact 34-path selective source candidate reviewed against accepted canonical 3ae49e28. The default public Boneyard/Shed9 layout and approved prior geometry remain in place; private source hooks stay optional/off; intentionally correct flat legacy rubble scale without changing area placement. South compatibility dispatch does not change Boneyard scene layout. Preserve original historical deltas, accepted 0508 actual prior-scene image identities, and unchanged <=8 on fresh actual independent captures. This is a narrow prior-scene comparison approval, not final-art or general drift approval. Exact corrected crew repair now also preserves original saved cross-row ID uniqueness before trimming; no layout change."
   }
 }

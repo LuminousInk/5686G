@@ -84,6 +84,10 @@ func person_name(id: String) -> String:
 
 # Fill every empty place with the best person who has none. Nobody already at work is moved.
 func fill() -> void:
+	# A plot rebuilt from the ground up needs fewer hands than the old building left waiting.
+	for i in plots.sites.size():
+		if plots.sites[i].building:
+			plots.sites[i].crew = plots.sites[i].crew.slice(0,need(i))
 	if not game.people or not game.people.is_inside_tree():
 		return
 	game.people.refresh()

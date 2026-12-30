@@ -81,7 +81,14 @@ func freight() -> bool:
 			# A stack is rarely one colour, and rarely square.
 			var tone: String = COLORS[row[4]] if level==0 else ["oxide","ochre","teal"][i%3]
 			var turn := (90.0 if row[2] else 0.0)+(180.0 if (i+level)%2 else 0.0)+(.9 if level else 0.0)
-			place("container_"+tone,Vector3(row[0],level*2.58,row[1]),turn)
+			var at:=Vector3(row[0],level*2.58,row[1])
+			# Preserve actual moved/retained cover stack positions and the existing physical boxes.
+			var original:=preload("res://private_preview/authentic_container_visual.gd").mount_plot(self,tone,Vector3(6.03,2.58,2.4),at.y,turn)
+			if original:
+				original.position.x=at.x
+				original.position.z=at.z
+			else:
+				place("container_"+tone,at,turn)
 	zone.get_node("RollingStock/Mesh").hide()
 	YardBays.pour(self,game.data("zones/roundhouse_greybox").yard.angles)
 	services = zone.get_node("Services/Mesh")

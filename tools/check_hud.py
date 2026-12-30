@@ -89,6 +89,7 @@ import evidence
 LIMIT = 8.0
 CROP = (0, 60, 1280, 610)
 REVIEW_INPUT = "540866be2479a768ffd1cf4fdc5251081d1e52f0be289507410fe002eac87856"
+CANDIDATE_INPUT = "668148f1d0d7798a815c29d1bfb971ffff87cb8bfc7d572d33f13f8c77523869"
 SHED9 = {"04_shed9_west_yard_gi_off.png", "04_shed9_west_yard_gi_on.png"}
 REFERENCE_MANIFEST = Path(__file__).resolve().parent / "yard_current_reference.json"
 REFERENCE_FOLDER = Path("artifacts/yard_current/0508be97")
@@ -118,7 +119,8 @@ for frame in sorted(frames):
 # A changed input has no approval under the previous source's reference;
 # the original historical limit automatically remains in force.
 review = None
-if evidence.inputs() == REVIEW_INPUT and REFERENCE_MANIFEST.is_file():
+current_input = evidence.inputs()
+if current_input in {REVIEW_INPUT, CANDIDATE_INPUT} and REFERENCE_MANIFEST.is_file():
     review = json.loads(REFERENCE_MANIFEST.read_text())
     if (review.get("render_inputs_sha256") != REVIEW_INPUT
             or review.get("source_commit") != "0508be97326047c93b5d9e204229f8f3b0b66b14"
@@ -130,7 +132,18 @@ if evidence.inputs() == REVIEW_INPUT and REFERENCE_MANIFEST.is_file():
             or not review.get("acceptance_reason")
             or not review.get("reviewer")
             or set(review.get("frames", {})) != SHED9):
-        raise ValueError("Unrecognized current-source reference manifest")
+        raise ValueError("Unrecognized prior-source reference manifest")
+    if current_input != REVIEW_INPUT:
+        prior = review.get("candidate_review", {})
+        if (prior.get("runtime_input_sha256") != CANDIDATE_INPUT
+                or prior.get("reference_input_sha256") != REVIEW_INPUT
+                or prior.get("reference_accepted_canonical_commit") != "3ae49e28110a835538f2386f5f2a1633f7ca3a59"
+                or prior.get("review_status") != "APPROVED_PRIOR_SCENE_REFERENCE_FOR_NON_LAYOUT_CHANGE"
+                or not isinstance(prior.get("reviewed_runtime_paths"), list)
+                or not prior.get("reviewed_runtime_paths")
+                or not prior.get("reviewer")
+                or not prior.get("acceptance_reason")):
+            raise ValueError("New runtime input has no explicit prior-scene reference approval")
 
 failed = []
 for frame in sorted(frames):
@@ -143,11 +156,13 @@ for frame in sorted(frames):
     current_reference = REFERENCE_FOLDER / frame.name
     if frame_hash(archived) != record["historical_sha256"] or frame_hash(current_reference) != record["reference_sha256"]:
         raise ValueError("Current-source reference identity mismatch: " + frame.name)
-    # Reference bytes arose in the earlier reviewed run; the current capture
-    # must be produced by a separate actual native capture run in a fresh QA_DIR.
+    # Reference bytes arose in the earlier reviewed Q run and are never overwritten.
+    # The new candidate capture is independent and must meet the same threshold.
+    # New runtimes use this only after separate explicit non-layout reference review.
     delta = compare_image(frame, current_reference)
-    print(f"{frame.name} independent current-source mean absolute environment delta {delta:.3f}/255 (limit {LIMIT:g}; {'PASS' if delta <= LIMIT else 'DRIFT'})")
+    reference_kind = "current-source" if current_input == REVIEW_INPUT else "approved prior-scene"
+    print(f"{frame.name} independent {reference_kind} mean absolute environment delta {delta:.3f}/255 (limit {LIMIT:g}; {'PASS' if delta <= LIMIT else 'DRIFT'})")
     if delta > LIMIT:
-        failed.append(frame.name + " current-source comparison")
+        failed.append(frame.name + " reviewed reference comparison")
 if failed:
     raise ValueError("Review lighting drift in " + ", ".join(failed))

@@ -23,6 +23,15 @@ func clear() -> void:
 	rows.clear()
 
 
+# Posts paid for, whether or not the lights are on or the wall is up this minute.
+func posted(plots) -> int:
+	var paid := 0
+	for i in plots.sites.size():
+		if plots.sites[i].building:
+			paid += int(plots.level(i).guards.get("count",0))
+	return maxi(paid,rows.size())
+
+
 # Posts are shared by every garrison in plot order, so nobody stands inside anybody.
 # Who was posted last, by plot.
 var roster := []

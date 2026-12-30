@@ -67,7 +67,9 @@ func open_shop() -> void:
 
 func unit_price(id: String, buying: bool) -> int:
 	var base := int(game.bag.catalog[id].value_caps)
-	return maxi(1,base-game.progress.bonus("discount")) if buying else mini(base,6 if game.progress.bonus("discount") else base)
+	var cost := maxi(1,base-game.progress.bonus("discount"))
+	# Never pays more than it charges.
+	return cost if buying else mini(cost,6 if game.progress.bonus("discount") else base)
 
 
 func trade(id: String, quantity: int, buying: bool) -> bool:

@@ -103,9 +103,9 @@ func counts() -> Array:
 	return totals
 
 
-# Word gets round. Every manned post beyond the first two brings more of the rank and file, never more bosses.
+# Word gets round. Every post built beyond the first two brings more of the rank and file, never more bosses.
 func heavier(groups: Array) -> Array:
-	var more := minf(1.0+.12*maxi(0,game.plots.guards.rows.size()-2),2.4)
+	var more := minf(1.0+.12*maxi(0,game.plots.guards.posted(game.plots)-2),2.0)
 	return groups.map(func(group): return group if group.enemy_id in Squad.LEADERS else group.merged({"count":roundi(int(group.count)*more)},true))
 
 
@@ -295,5 +295,5 @@ func finish() -> void:
 	if counted:
 		completed += 1
 	if not scripted:
-		game.notify("Wave %d clear" % completed)
+		game.notify("Wave %d clear%s" % [completed,GunShelf.wave_news(game,counted)])
 	raid_done.emit(label)

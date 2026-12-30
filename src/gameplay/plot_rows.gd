@@ -38,13 +38,16 @@ static func valid_crew(plots,row: Dictionary,i: int) -> bool:
 		places = 0 if kind=="wall" else (int(row.tier) if kind=="major" else mini(2,int(row.tier)))
 	elif row.growth!=0. or row.condition!=1.:
 		return false
-	if row.crew.size()>places or (row.crew and not row.clear):
+	if row.crew.size()>max_places or (row.crew and not row.clear):
 		return false
 	for id: String in row.crew:
 		# Use the exact registered static cast and the authored willing rules.
 		# asked=true retains legitimate saved manually assigned specialists.
 		if not plots.crew.willing(id,true) or not plots.game.people.cast.any(func(person): return person.id==id):
 			return false
+	# Older saves may retain former crew after a smaller rebuild; validate every original ID before freeing excess hands.
+	if row.building:
+		row.crew = row.crew.slice(0,places)
 	return true
 
 
@@ -61,9 +64,13 @@ static func valid(plots, rows) -> bool:
 		var row = rows[i]
 		if row is Array and row.size()==4 and row[1] is String and SaveManager.integer(row[0],0,1) and SaveManager.integer(row[2],0,3) and SaveManager.integer(row[3],0,1):
 			var site := {"clear":row[0]==1,"building":"","tier":int(row[2]),"auto":row[3]==1}
-			if not unpack(row[1],site) or site.crew.any(hands.has) or not valid_crew(plots,site,i):
+			if not unpack(row[1],site):
 				return false
-			hands.append_array(site.crew)
+			# Keep every original assignment in the uniqueness check, including hands later released by a smaller rebuild.
+			var original_crew: Array = site.crew.duplicate()
+			if original_crew.any(hands.has) or not valid_crew(plots,site,i):
+				return false
+			hands.append_array(original_crew)
 			row = site
 			rows[i] = row
 		else:

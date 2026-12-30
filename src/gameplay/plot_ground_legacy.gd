@@ -88,9 +88,11 @@ static func heap(body: Node3D, size: Vector3, index: int, boxes: Array[Node3D]) 
 			piece = PlotBuild.part(body,[1,"box",0,0,0,dice.randf_range(.6,1.8),.3,dice.randf_range(.5,1.2),0,"dark"],{"main":"#3a2c1e","trim":"#e0a13c"})
 			boxes.append(piece)
 		piece.position = at
-		# Panels have fallen: nearly flat, propped on whatever lies under them.
-		piece.rotation = Vector3(-PI/2+dice.randf_range(-.32,.32),dice.randf()*TAU,dice.randf_range(-.2,.2))
-		piece.scale = Vector3.ONE*dice.randf_range(.65,.95)
+		# Panels have fallen: nearly flat, propped on whatever lies under them. The stand-in box is made lying down
+		# and carries its size in its scale, so it is neither tipped over nor stretched back to a cube.
+		var size_now := piece.scale
+		piece.rotation = Vector3((0.0 if piece in boxes else -PI/2)+dice.randf_range(-.32,.32),dice.randf()*TAU,dice.randf_range(-.2,.2))
+		piece.scale = size_now*dice.randf_range(.65,.95)
 	if big:
 		var can := Visuals.mount(body,{"mesh_path":YardSet.FREIGHT % ("container_"+["oxide","teal","ochre","bone"][index%4])})
 		if can:
