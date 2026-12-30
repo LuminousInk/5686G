@@ -10,9 +10,12 @@ static func mount(root: Node3D, spec: Dictionary, required: Array = []) -> Node3
 	var path = spec.get("mesh_path")
 	if not path is String or not path.begins_with("res://") or not ResourceLoader.exists(path,"PackedScene"):
 		return null
-	var model := (load(path) as PackedScene).instantiate() as Node3D
-	if not model:
+	var instance := (load(path) as PackedScene).instantiate()
+	if not instance is Node3D:
+		if instance:
+			instance.free()
 		return null
+	var model := instance as Node3D
 	for id in required:
 		if not model.find_child(id,true,false) is Node3D:
 			model.free()
