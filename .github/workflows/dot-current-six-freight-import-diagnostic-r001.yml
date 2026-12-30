@@ -1,0 +1,90 @@
+name: Exact six freight asset native import metadata diagnosis
+on:
+  push:
+    branches: [dot/current-six-freight-import-diagnostic-r001]
+    paths: ['.github/workflows/dot-current-six-freight-import-diagnostic-r001.yml']
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0363e6eeff64f3c8a35ffda0da40c20fe631b4f9
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify exact immutable candidate and capture pre-import state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "0363e6eeff64f3c8a35ffda0da40c20fe631b4f9"
+          test "$(git rev-parse HEAD^{tree})" = "84c1921f89e6be2a7580f59dfb81a04212beaa6d"
+          test -z "$(git status --porcelain)"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "64ab9cb8be5047fa8af4b9f7af919e3cab721458"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/dot/claude-original-six-freight-assets-r001" --jq .object.sha)" = "0363e6eeff64f3c8a35ffda0da40c20fe631b4f9"
+          test "$(git hash-object tools/evidence.py)" = "c81948706baedfe69be091e2aa85fa09506e3cd4"
+          mkdir -p "$RUNNER_TEMP/metadata-evidence"
+          PYTHONDONTWRITEBYTECODE=1 python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())' > "$RUNNER_TEMP/metadata-evidence/input-before.txt"
+          test "$(cat "$RUNNER_TEMP/metadata-evidence/input-before.txt")" = "906888e2ab351c3438ee312f7fc9bf4a4a857265105d174f6a4791e303b0a50b"
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version > metadata-evidence/godot-version.txt
+      - name: Actual native import once and log all changes
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/isolated/data" XDG_CONFIG_HOME="$RUNNER_TEMP/isolated/config" XDG_CACHE_HOME="$RUNNER_TEMP/isolated/cache"
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          set +e
+          godot --headless --path src --import > "$RUNNER_TEMP/metadata-evidence/import.log" 2>&1
+          exit_code=$?
+          set -e
+          echo "$exit_code" > "$RUNNER_TEMP/metadata-evidence/native-exit.txt"
+          git diff --name-status | tee "$RUNNER_TEMP/metadata-evidence/tracked-name-status.txt"
+          git status --porcelain | tee "$RUNNER_TEMP/metadata-evidence/all-status.txt"
+          git diff --binary -- '*.import' > "$RUNNER_TEMP/metadata-evidence/import-sidecars.diff"
+          python - <<'PY'
+          import pathlib,subprocess,hashlib,json,re,os
+          out=pathlib.Path(os.environ['RUNNER_TEMP'])/'metadata-evidence'
+          names=subprocess.check_output(['git','diff','--name-only','-z']).decode().split('\0')
+          names=[n for n in names if n]
+          expected={f'src/archive/freight/{n}_{kind}.png.import' for n in ['flatcar','flatcar_load','tanker_bone','tanker_soot','tankcar_soot','boxcar_gate'] for kind in ['color','normal','orm']}
+          rows=[]
+          dest=out/'actual-freight-import-sidecars';dest.mkdir()
+          for n in sorted(expected):
+              p=pathlib.Path(n)
+              before=subprocess.check_output(['git','show',f'HEAD:{n}'])
+              after=p.read_bytes()
+              def text_val(key,src):
+                  m=re.search(rb'(?m)^'+re.escape(key.encode())+rb'=(.*)$',src)
+                  return m.group(1).decode() if m else None
+              rows.append({'path':n,'changed':before!=after,'before_sha256':hashlib.sha256(before).hexdigest(),'after_sha256':hashlib.sha256(after).hexdigest(),'before_settings':{k:text_val(k,before) for k in ['importer','type','compress/mode','compress/normal_map','mipmaps/generate']},'after_settings':{k:text_val(k,after) for k in ['importer','type','compress/mode','compress/normal_map','mipmaps/generate']},'uid':text_val('uid',after),'source_file':text_val('source_file',after),'dest_files':text_val('dest_files',after)})
+              (dest/p.name).write_bytes(after)
+          result={'actual_tracked_changes':names,'expected_freight_sidecars':sorted(expected),'only_expected_tracked_sidecars_changed':set(names)==expected,'rows':rows}
+          (out/'actual-import-metadata.json').write_text(json.dumps(result,indent=2)+'\n')
+          print('ACTUAL_TRACKED_CHANGES',len(names),names)
+          print('ACTUAL_IMPORT_METADATA_ONLY',result['only_expected_tracked_sidecars_changed'])
+          print('ACTUAL_IMPORT_SETTINGS_PRESERVED',all(r['before_settings']==r['after_settings'] for r in rows))
+          PY
+          PYTHONDONTWRITEBYTECODE=1 python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())' > "$RUNNER_TEMP/metadata-evidence/input-after.txt"
+          cat "$RUNNER_TEMP/metadata-evidence/input-after.txt"
+          cmp "$RUNNER_TEMP/metadata-evidence/input-before.txt" "$RUNNER_TEMP/metadata-evidence/input-after.txt"
+          test "$(git rev-parse HEAD^{tree})" = "84c1921f89e6be2a7580f59dfb81a04212beaa6d"
+          test "$exit_code" -eq 0
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/metadata-evidence/import.log"; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Exact-Freight-Import-Metadata-Diagnosis
+          path: ${{ runner.temp }}/metadata-evidence
+          if-no-files-found: error
+          retention-days: 7
