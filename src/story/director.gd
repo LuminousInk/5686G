@@ -182,7 +182,6 @@ func insist(id: String) -> void:
 	if not game.yard.defense.active and game.hp>0 and not raid(id):
 		later(.5,func(): insist(id))
 
-
 func over() -> void:
 	var id := label
 	label = ""
@@ -193,7 +192,7 @@ func over() -> void:
 	# Supplies first, so the news of what comes next is the last thing on the glass.
 	var before_level: int = game.progress.level()
 	var first_completion: bool = not game.story.has(id)
-	game.story.mark(id)
+	var unlock := GunShelf.finish_story_raid(game,id)
 	speak("Loudspeaker",id+"_after")
 	if id=="raid_640" and first_completion:
 		opening.aftermath()
@@ -201,6 +200,7 @@ func over() -> void:
 		later(3.5,finale)
 	else:
 		game.story.fire(id)
+	var shown := false
 	if game.front:
 		var load_up: Dictionary = Front.SUPPLIES.duplicate()
 		if game.story.has("freight_priority_promised") or game.story.has("both_promised"):
@@ -211,8 +211,11 @@ func over() -> void:
 			# the mobile guidance on that same receipt, with no extra notice or reward.
 			if Front.touch and id=="raid_prologue" and game.progress.level()>before_level and game.progress.points()>0:
 				heading += " · Level %d: PAD > Perks" % game.progress.level()
-			game.notify(heading+"   ·   "+"   ".join(load_up.keys().map(func(id): return "+%d %s" % [load_up[id],PadPages.label(id)])))
+			game.notify(GunShelf.append_text(heading+"   ·   "+"   ".join(load_up.keys().map(func(id): return "+%d %s" % [load_up[id],PadPages.label(id)])),unlock))
+			shown = true
 		game.saves.checkpoint()
+	if not shown and not unlock.is_empty():
+		game.notify(unlock)
 
 
 func finale() -> void:

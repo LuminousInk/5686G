@@ -113,7 +113,6 @@ func pad(id: String, text: String, x: float, y: float, r: float) -> void:
 	var u := size.y/720
 	pads.append({"id":id,"text":text,"at":Vector2(size.x-x*u if x>=0 else size.x*.5,size.y-y*u if y>=0 else -y*u),"r":r*u})
 
-
 func lay() -> void:
 	pads.clear()
 	match mode:
@@ -122,7 +121,7 @@ func lay() -> void:
 			pad("fire","FIRE",165,265,66)
 			pad("aim","AIM",315,215,46)
 			pad("R","LOAD",325,325,40)
-			if game.armory.weapons.size()>1:
+			if GunShelf.next_index(game)>=0:
 				pad("swap","GUN",430,215,38)
 			pad("Space","JUMP",70,390,40)
 			if act:
@@ -189,7 +188,6 @@ func _draw() -> void:
 		draw_arc(at,Layout.stick_radius(size),0,TAU,56,Color(HudArt.INK,.7 if stick>=0 else .4),2.2*u,true)
 		draw_circle(at+axis*(70 if sprint else 54)*Layout.stick_draw_unit(size),27*Layout.stick_draw_unit(size),Color(HudArt.INK,.75 if stick>=0 else .35))
 
-
 func key(code: int) -> void:
 	var event := InputEventKey.new()
 	event.keycode = code
@@ -222,7 +220,6 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		drag(event.index,event.position,event.relative)
 
-
 func press(finger: int, at: Vector2) -> void:
 	lay()
 	for item in pads:
@@ -234,7 +231,7 @@ func press(finger: int, at: Vector2) -> void:
 					hold = 0
 				"aim": aim = not aim if mode=="walk" else true
 				"act": click(at)
-				"swap": key(KEY_1+(game.armory.weapons.find(game.weapon)+1)%game.armory.weapons.size())
+				"swap": GunShelf.cycle(game,key)
 				"gas","brake","hand","boost","bomb": pass
 				_: key(OS.find_keycode_from_string(item.id))
 			if item.id=="aim" and not aim:

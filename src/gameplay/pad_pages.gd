@@ -57,14 +57,20 @@ static func affordable(game, cost: Dictionary) -> bool:
 
 static func items(game, cursor: int) -> Dictionary:
 	var rows := []
-	for spec in game.armory.weapons:
+	for index in game.armory.weapons.size():
+		var spec: Dictionary = game.armory.weapons[index]
 		var held: bool = spec.id==game.weapon.id
-		rows.append(row(spec.name,"",false,held))
+		var debt := GunShelf.owed(game,index)
+		rows.append(row(spec.name,"Hold wave %d" % debt if debt>0 else "",debt>0,held))
 	for id in ["food","water"]:
 		rows.append(row("%s (%d)" % [label(id),game.bag.count(id)],"",game.bag.count(id)==0))
 	for id in game.pad.junk:
 		rows.append(row(game.pad.items[id].name))
-	var keys := [["Enter","Equip" if cursor<game.armory.weapons.size() else "Use"]]+([["X","Scrap junk"]] if game.pad.junk else [])
+	var keys := [["Enter","Equip" if cursor<game.armory.weapons.size() else "Use"]]
+	if cursor<game.armory.weapons.size() and GunShelf.owed(game,cursor)>0:
+		keys.clear()
+	if game.pad.junk:
+		keys.append(["X","Scrap junk"])
 	if cursor<game.armory.weapons.size():
 		var spec: Dictionary = game.armory.weapons[cursor]
 		var mods: Array = game.armory.upgrades[spec.id]

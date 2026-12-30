@@ -295,5 +295,5 @@ func finish() -> void:
 	if counted:
 		completed += 1
 	if not scripted:
-		game.notify("Wave %d clear" % completed)
+		game.notify(GunShelf.wave_receipt(game,"Wave %d clear" % completed,counted))
 	raid_done.emit(label)
