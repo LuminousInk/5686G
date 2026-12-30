@@ -11,6 +11,7 @@ var thud: AudioStreamPlayer3D
 var task := -1
 var wait := 0.0
 var level := 0.0
+var clutch_presentation
 
 
 func setup(vehicle) -> void:
@@ -22,6 +23,11 @@ func setup(vehicle) -> void:
 		loops[id] = speaker(9)
 	hits = speaker(12)
 	thud = speaker(9)
+	if OS.get_environment("LONESTAR_AFTERSTORM_CLUTCH")=="1":
+		var source := "res://afterstorm/audio/clutch_current.gd"
+		if ResourceLoader.exists(source,"GDScript"):
+			clutch_presentation = load(source).new(vehicle)
+			add_child(clutch_presentation)
 	if tones.is_empty() and DisplayServer.get_name()!="headless":
 		task = WorkerThreadPool.add_task(func(): tones.merge(TruckTones.bake()),false,"Truck sound")
 
@@ -78,6 +84,8 @@ func mix(id: String, volume: float, pitch: float) -> void:
 
 
 func tick(delta: float) -> void:
+	if is_instance_valid(clutch_presentation):
+		clutch_presentation.observe()
 	wait -= delta
 	if task>=0:
 		if not WorkerThreadPool.is_task_completed(task):

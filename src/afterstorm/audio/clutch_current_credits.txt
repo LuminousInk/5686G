@@ -1,0 +1,10 @@
+Recovered original Afterstorm nonmusic cue drive.clutch (two exact source recordings).
+JC Sounds - Mechanical Pack Vol 1 by JC Sounds
+https://opengameart.org/content/jc-sounds-mechanical-pack-vol-1
+CC-BY 4.0  https://creativecommons.org/licenses/by/4.0/
+Original project source commit 73a0bcfeb1a81918ac922349561c7493d3c4f55e.
+Original source cue manifest Git blob 2c71b795638328ace0642d2bd51aaba967bffb56.
+Original attribution source Git blob 371d332b97b649601d2434fdd928d89e0623802f.
+drive_clutch_1.ogg 11,284 bytes 66d626c3a1d9c3331ab2c3e636b73afcc397b0b5
+drive_clutch_2.ogg 9,732 bytes 869e757077a5f25f85c51226db2f616ef5410820
+Source recordings unchanged; presentation gain and pitch adjusted at runtime as in original Afterstorm. No other source sound changed.

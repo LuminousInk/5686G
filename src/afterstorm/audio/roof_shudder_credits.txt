@@ -1,0 +1,11 @@
+Original Afterstorm nonmusic structural shudder sound (three exact source recordings).
+100 CC0 metal and wood SFX by rubberduck
+https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Original project source 73a0bcfeb1a81918ac922349561c7493d3c4f55e.
+Original cue manifest Git blob 2c71b795638328ace0642d2bd51aaba967bffb56.
+Original attribution file Git blob 371d332b97b649601d2434fdd928d89e0623802f.
+yard_shudder_1.ogg 6,697 bytes b59a1893580bdeef08f37e7e647a52dd760836fc
+yard_shudder_2.ogg 6,218 bytes 5c6304644a8d2e0ea27ab55349ad1cdc38bb88fd
+yard_shudder_3.ogg 5,897 bytes f79ff39f9134c013e7b4fead0867db9902ee312c
+Source recordings unchanged. Current optional severe-front roof event only; current default and original calm sounds preserved.

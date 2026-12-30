@@ -21,6 +21,9 @@ var beam: SpotLight3D
 var lit := false
 var before := Transform3D.IDENTITY
 var now := Transform3D.IDENTITY
+# Visual samples only. The live physics wheel remains the sole authority.
+var wheel_previous := PackedVector3Array()
+var wheel_current := PackedVector3Array()
 
 
 func setup(vehicle) -> void:
@@ -128,24 +131,51 @@ func snap() -> void:
 	before = car.global_transform
 	now = before
 	global_transform = now
+	read_wheels(true)
 
 
 func advance() -> void:
 	before = now
 	now = car.global_transform
-	if before.origin.distance_to(now.origin)>3:
+	var jumped := before.origin.distance_to(now.origin)>3
+	if jumped:
 		before = now
+	read_wheels(jumped)
 
 
-func tick(delta: float) -> void:
+# Snapshot in the existing visual boundary after each actual physics update.
+# The original recovery used wheel.previous, but keep these render samples
+# local rather than editing the current wheel/traction or reset code.
+func read_wheels(reset: bool) -> void:
+	var count: int = car.wheels.size()
+	reset = reset or wheel_current.size()!=count
+	wheel_previous.resize(count)
+	wheel_current.resize(count)
+	for i in count:
+		var wheel: TruckWheel = car.wheels[i]
+		var sample := Vector3(wheel.spin,wheel.steer,wheel.lift)
+		wheel_previous[i] = sample if reset else wheel_current[i]
+		wheel_current[i] = sample
+
+
+func wheel_pose(i: int, alpha: float) -> Vector3:
+	var a: Vector3 = wheel_previous[i]
+	var b: Vector3 = wheel_current[i]
+	return Vector3(lerp_angle(a.x,b.x,alpha),lerpf(a.y,b.y,alpha),lerpf(a.z,b.z,alpha))
+
+
+func tick(_delta: float) -> void:
 	if not is_inside_tree():
 		return
-	global_transform = before.interpolate_with(now,Engine.get_physics_interpolation_fraction())
-	var ease := 1-exp(-delta*24)
+	# Chassis and its original wheel art show one physics instant, using the
+	# exact Afterstorm shortest-angle spin and linear steer/lift interpolation.
+	var alpha := Engine.get_physics_interpolation_fraction()
+	global_transform = before.interpolate_with(now,alpha)
 	for i in wheels.size():
 		var wheel: TruckWheel = car.wheels[i]
-		wheels[i].position.y = lerpf(wheels[i].position.y,wheel.hub.y+clampf(wheel.lift,-.13,.24),ease)
-		wheels[i].basis = Basis(Vector3.UP,wheel.steer)*Basis(Vector3.RIGHT,wheel.spin)
+		var pose := wheel_pose(i,alpha)
+		wheels[i].position.y = wheel.hub.y+clampf(pose.z,-.13,.24)
+		wheels[i].basis = Basis(Vector3.UP,pose.y)*Basis(Vector3.RIGHT,pose.x)
 	if helm:
 		helm.basis = helm_rest*Basis(Vector3.BACK,-car.steer*5)
 	for glow in tails:

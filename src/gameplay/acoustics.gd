@@ -8,6 +8,10 @@ const REACH := 17.0
 const TAILS := 3
 const HUMS := [Vector3(29.2,1,17.5),Vector3(-32,1,12.3)]
 const FAR := [["far.crow",.8],["far.dog",.6],["work.hammer",.7],["wood.creak",.3]]
+const ORIGINAL_SHUDDER := "yard.shudder"
+const SHUDDER_SOURCE := preload("res://afterstorm/audio/grid_effects_current.gd")
+const SHUDDER_FILES := ["res://afterstorm/audio/yard_shudder_1.ogg","res://afterstorm/audio/yard_shudder_2.ogg","res://afterstorm/audio/yard_shudder_3.ogg"]
+const SHUDDER_PINS := [{"bytes":6697,"git_blob":"b59a1893580bdeef08f37e7e647a52dd760836fc"},{"bytes":6218,"git_blob":"5c6304644a8d2e0ea27ab55349ad1cdc38bb88fd"},{"bytes":5897,"git_blob":"f79ff39f9134c013e7b4fead0867db9902ee312c"}]
 var game
 var bank: SoundBank
 var heard := PackedByteArray()
@@ -23,6 +27,8 @@ var gusts := FastNoiseLite.new()
 var clock := 0.0
 var creak := 6.0
 var life := 9.0
+var shudder_checked := false
+var shudder_ready := false
 
 
 func _init(session, book: SoundBank) -> void:
@@ -160,11 +166,44 @@ func _process(delta: float) -> void:
 		creak = randf_range(7,19)
 		var hit: Dictionary = game.ray(ear(),ear()+Vector3(randf_range(-1,1),.8,randf_range(-1,1)).normalized()*26,[game.player.get_rid()])
 		if hit and Feel.surface(hit.collider) in ["tin","metal"]:
-			bank.at("tin.creak",hit.position,gust*4,randf_range(.85,1.1))
+			# One existing real roof event. A severe dust front may choose the
+			# historical shudder instead; never start an extra sound or timer.
+			var cue := roof_cue()
+			var pitch := randf_range(.85,1.1)
+			bank.at(cue,hit.position,gust*4-(5. if cue==ORIGINAL_SHUDDER else 0.),pitch*(.87 if cue==ORIGINAL_SHUDDER else 1.))
 	if life<=0:
 		life = randf_range(16,44)
 		if not game.yard.defense.active and not game.car.driving:
 			distant()
+
+
+# Original severe-front sound only, against the sole current Weather clock.
+# Calmer conditions, default opt-out, missing or changed source always retain
+# the current original tin.creak cue. No duplicate bank IDs or ambient beds.
+func roof_cue() -> String:
+	if OS.get_environment("LONESTAR_AFTERSTORM_ROOF_SHUDDER")!="1" or not is_instance_valid(game.storm):
+		return "tin.creak"
+	if game.storm.phase!=Weather.Phase.INSIDE or game.storm.core()<.48 or game.storm.wind<.55:
+		return "tin.creak"
+	if not shudder_checked:
+		shudder_checked = true
+		if not bank.has(ORIGINAL_SHUDDER):
+			shudder_ready = exact_shudder()
+			if shudder_ready:
+				bank.sounds[ORIGINAL_SHUDDER] = {"gain":-13,"reach":69,"bus":"Ambience","credit":"100 CC0 metal and wood SFX by rubberduck (CC0 1.0)","files":Array(SHUDDER_FILES)}
+	return ORIGINAL_SHUDDER if shudder_ready else "tin.creak"
+
+
+func exact_shudder() -> bool:
+	for i in SHUDDER_FILES.size():
+		var path: String = SHUDDER_FILES[i]
+		var pin: Dictionary = SHUDDER_PINS[i]
+		if not ResourceLoader.exists(path,"AudioStream"):
+			return false
+		var raw := FileAccess.get_file_as_bytes(path)
+		if raw.size()!=pin.bytes or SHUDDER_SOURCE.git_blob(raw)!=pin.git_blob:
+			return false
+	return true
 
 
 # The shed's own low moan comes up as the open wind goes down.
