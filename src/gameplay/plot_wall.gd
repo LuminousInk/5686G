@@ -43,6 +43,9 @@ static func hull(root: Node3D, plot: Dictionary, n: int, high := 0.0) -> Node3D:
 	var id: String = "container_"+BOXES[pick%BOXES.size()]
 	if plot.side=="cars":
 		id = CARS[(n+roundi(absf(plot.units[0][1])))%CARS.size()] if plot.get("yard_layout")=="claude_long" else LEGACY_CARS[pick%LEGACY_CARS.size()]
+	if plot.side=="boxes":
+		var original := preload("res://private_preview/authentic_container_visual.gd").mount_plot(root,BOXES[pick%BOXES.size()],Vector3(span(plot)-.4,top(plot)-.06,2.4),high,180.0*(pick%2))
+		if original:return original
 	var model := Visuals.mount(root,{"mesh_path":YardSet.FREIGHT % id})
 	if not model:
 		model = PlotBuild.part(root,[1,"box",0,0,0,span(plot)-.4,top(plot)-.06,2.4,0,["red","green","steel"][pick%3]],{"main":"#6f6a5f","trim":"#b0742c"})

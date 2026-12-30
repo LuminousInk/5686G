@@ -23,6 +23,7 @@ uniform bool pit = false;
 uniform bool masonry = false;
 uniform bool dummy = false;
 uniform bool weathered_paint = false;
+uniform bool roof_weathered = false;
 uniform bool ballast = false;
 uniform bool stone = false;
 uniform bool steel = false;
@@ -66,7 +67,8 @@ void fragment(){
 	vec4 texel = texture(pigment, st);
 	if (grille && texel.a < .42) { discard; }
 	vec3 base = texel.rgb * tint;
-	vec3 data = texture(orm, st).rgb;
+	vec3 material_data = texture(orm, st).rgb;
+	vec3 data = material_data;
 	vec3 bump = texture(relief, st).rgb;
 	float height_noise = texture(soil_orm,flat_uv*.28).g;
 	float wear = texture(soil,flat_uv*.45).r;
@@ -80,6 +82,16 @@ void fragment(){
 			base = mix(chalk,texel.rgb,worn*.85);
 			data.gb = vec2(mix(.62,.86,worn),0.);
 		}
+	}
+	// Exposed original iron sheet and rust maps, with a little surviving
+	// painted roof pigment. This affects only the exact opted-in roof surface.
+	if (roof_weathered && weathered_paint){
+		float luma = dot(tint,vec3(.2126,.7152,.0722));
+		vec3 aged_paint = mix(tint,vec3(luma),.22)*(.72+.30*wear);
+		float iron_luma = dot(texel.rgb,vec3(.2126,.7152,.0722));
+		float exposed = 1.-smoothstep(.065,.24,iron_luma);
+		base = mix(aged_paint,texel.rgb,.72+.16*exposed);
+		data = mix(data,material_data,.75);
 	}
 	if (ballast && !scanned){
 		float gravel = drift(pos.xz*16.);
