@@ -211,6 +211,28 @@ static func barrels(check: Callable) -> void:
 static func charge(check: Callable) -> void:
 	var hurt := []
 	var dazed := 0.0
+	var both_committed := true
+	var both_exceptions := true
+	var actual_dodge := 0.0
+	# Use a real collidable Person, never change a person's collision layer.
+	var bystander: Person
+	var first = game.people.here.values()[0] if not game.people.here.is_empty() else null
+	if first is Person and first.collision_layer!=0:
+		bystander = first
+	else:
+		var ids: Array = game.people.here.keys()
+		ids.sort()
+		for id in ids:
+			var candidate = game.people.here[id]
+			if candidate is Person and candidate.collision_layer!=0:
+				bystander = candidate
+				break
+	if not is_instance_valid(bystander):
+		check.call(false,"a Tyrant's charge can be sidestepped, fixture has no collidable Person")
+		check.call(false,"a Tyrant that meets a wall lies open, fixture has no collidable Person")
+		return
+	var home := bystander.global_transform
+	var yaw: float = game.player.rotation.y
 	var wall := block(Vector3(0,1.5,34),Vector3(8,3,1))
 	for dodge in [false,true]:
 		game.hp = game.progress.max_hp()
@@ -220,7 +242,10 @@ static func charge(check: Callable) -> void:
 		game.player.jump_requested = false
 		game.player.jump_wait = 0
 		game.player.crouch(false)
+		game.player.rotation.y = 0.
 		game.player.position = Vector3(0,.003,28)
+		# Before charge commitment the Person would legitimately block sight.
+		bystander.position = Vector3(6,0,21)
 		await tree.physics_frame
 		print("TYRANT_FIXTURE_START dodge=",dodge," player=",game.player.position," velocity=",game.player.velocity," grounded=",game.player.is_on_floor()," yaw=",game.player.rotation.y," crouched=",game.player.crouched," invincible=",game.invincible," driving=",game.car.driving)
 		var foe := lone("tyrant",Vector3(0,.003,15))
@@ -231,30 +256,48 @@ static func charge(check: Callable) -> void:
 			brain.squad.holders.claws.clear()
 			brain.squad.waiting.clear()
 		foe.rotation.y = PI
+		await tree.physics_frame
 		var hp: int = game.hp
 		var case_dazed := 0.0
 		var elapsed := 0
-		# A bystander in the way is no excuse to stop.
-		var bystander: Person = game.people.here.values()[0]
+		var committed := false
+		var exception := false
+		var inline_collidable := true
+		var max_x := 0.0
+		# A real bystander entering an already committed charge is no excuse to stop.
 		for i in 260:
 			elapsed = i+1
-			bystander.position = Vector3(0,0,21)
+			var inline: bool = brain.ploy.step==2
+			bystander.position = Vector3(0,0,21) if inline else Vector3(6,0,21)
+			if inline and bystander.collision_layer==0:
+				inline_collidable = false
 			brain.act()
+			committed = committed or brain.ploy.step==2
 			# Step off the line once it has set its feet.
 			game.player.move(Vector2(1,0) if dodge and brain.ploy.step==2 and game.player.position.x<3.4 else Vector2.ZERO)
 			await tree.physics_frame
+			exception = exception or foe.get_collision_exceptions().has(bystander)
+			max_x = maxf(max_x,absf(game.player.position.x))
 			dazed = maxf(dazed,brain.open)
 			case_dazed = maxf(case_dazed,brain.open)
 			if brain.ploy.step==4:
 				break
-		print("TYRANT_FIXTURE_END dodge=",dodge," elapsed=",elapsed," phase=",brain.ploy.step," player=",game.player.position," foe=",foe.position," hp_delta=",hp-game.hp," dazed=",case_dazed," invincible=",game.invincible," driving=",game.car.driving)
+		print("TYRANT_FIXTURE_END dodge=",dodge," elapsed=",elapsed," phase=",brain.ploy.step," player=",game.player.position," foe=",foe.position," hp_delta=",hp-game.hp," dazed=",case_dazed," committed=",committed," bystander_exception=",exception," inline_collidable=",inline_collidable," max_x=",max_x," invincible=",game.invincible," driving=",game.car.driving)
 		hurt.append(hp-game.hp)
+		both_committed = both_committed and committed
+		both_exceptions = both_exceptions and exception and inline_collidable
+		if dodge:
+			actual_dodge = max_x
 		remove(foe)
+		game.player.move(Vector2.ZERO)
+		await tree.physics_frame
+	bystander.global_transform = home
+	game.player.rotation.y = yaw
 	game.player.move(Vector2.ZERO)
 	wall.queue_free()
 	game.hp = game.progress.max_hp()
-	check.call(hurt[0]>20 and hurt[1]==0,"a Tyrant's charge can be sidestepped, %d against %d" % hurt)
-	check.call(dazed==2.0,"a Tyrant that meets a wall lies open")
+	check.call(both_committed and both_exceptions and actual_dodge>=3.0 and hurt[0]>20 and hurt[1]==0,"a Tyrant's charge can be sidestepped, %d against %d" % hurt)
+	check.call(both_committed and dazed==2.0,"a Tyrant that meets a wall lies open")
 
 
 # A wall nobody's map shows, across the way in.
