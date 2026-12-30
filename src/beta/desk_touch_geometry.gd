@@ -1,14 +1,43 @@
 extends RefCounted
 
-# The owner desk's original 1280x720 layout is unchanged for desktop-sized
-# and portrait windows. Use actual local viewport pixels on narrow landscapes.
+# Keep the original desktop layout and accepted narrow landscape exact.
+# Portrait phones use actual local viewport pixels for readable travel targets.
 const MARGIN := 4.0
 const FOOTER := 44.0
 
+static func portrait(size: Vector2) -> bool:
+	return size.x>=270.0 and size.y>size.x and size.y>=360.0
+
+
 static func compact(size: Vector2) -> bool:
-	return size.x>=480.0 and size.x>=size.y and size.y>=270.0 and size.y<=480.0
+	return portrait(size) or (size.x>=480.0 and size.x>=size.y and size.y>=270.0 and size.y<=480.0)
+
+
+static func portrait_layout(size: Vector2) -> Dictionary:
+	var header_h := 44.0 if size.y>=420.0 else 32.0
+	var footer_h := 48.0 if size.y>=420.0 else FOOTER
+	var top := MARGIN*2.0+header_h
+	var footer_y := size.y-MARGIN-footer_h
+	var available := footer_y-MARGIN-top
+	var gap := MARGIN if available>=6.0*44.0+5.0*MARGIN else 0.0
+	var row_h := minf(48.0,floorf((available-5.0*gap)/6.0))
+	var rows: Array[Rect2] = []
+	for i in 6:
+		rows.append(Rect2(MARGIN,top+(row_h+gap)*i,size.x-MARGIN*2.0,row_h))
+	var half := floorf((size.x-MARGIN*3.0)*.5)
+	var info_top := rows[-1].end.y+MARGIN
+	return {"rows":rows,
+		"header":Rect2(MARGIN,MARGIN,size.x-MARGIN*2.0,header_h),
+		"resume":Rect2(MARGIN,footer_y,half,footer_h),
+		"quit_running":Rect2(MARGIN*2.0+half,footer_y,size.x-MARGIN*3.0-half,footer_h),
+		"quit_initial":Rect2(MARGIN,footer_y,size.x-MARGIN*2.0,footer_h),
+		"right":Rect2(MARGIN,info_top,size.x-MARGIN*2.0,maxf(0.0,footer_y-MARGIN-info_top)),
+		"row_height":row_h}
+
 
 static func layout(size: Vector2) -> Dictionary:
+	if portrait(size):
+		return portrait_layout(size)
 	var left := floorf(size.x*.5)
 	var row_h := floorf((size.y-MARGIN*3.0-FOOTER)/6.0)
 	var rows: Array[Rect2] = []
@@ -42,6 +71,10 @@ static func hit(size: Vector2, point:Vector2, running:bool) -> int:
 static func window_metrics(control: Control) -> Dictionary:
 	var window := control.get_window()
 	var pixels := Vector2(DisplayServer.window_get_size(window.get_window_id()))
+	# Headless DisplayServer has no physical window (Godot returns zero).
+	# Only an explicit native QA simulation may use the live logical Window size.
+	if DisplayServer.get_name()=="headless" and OS.get_environment("LONESTAR_NATIVE_DESK_LOGICAL_WINDOW")=="1":
+		pixels = Vector2(window.size)
 	# Documented chain from CanvasItem-local to containing-window pixels.
 	var screen: Transform2D = control.get_viewport().get_screen_transform()*control.get_global_transform_with_canvas()
 	var scale := Vector2(screen.x.length(),screen.y.length())

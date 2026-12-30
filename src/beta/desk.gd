@@ -43,6 +43,8 @@ var muted := false
 var hint := ""
 var hover := -10
 var confirming := false
+var touch_owner := -1
+var touch_pressed_row := -10
 var shade := GradientTexture2D.new()
 
 
@@ -148,6 +150,7 @@ func _draw():
 
 
 func begin_travel():
+	_clear_touch()
 	loading = true
 	returning = false
 	cancelled = false
@@ -186,8 +189,91 @@ func cancel_target() -> Rect2:
 	return LOADING.cancel_target(self)
 
 
+# Shared exact row geometry and activation for existing mouse and new
+# explicitly owned touch. No destination/game state outside existing signals.
+func pointer_row(point: Vector2) -> int:
+	var row := -10
+	if TOUCH_GEOMETRY.window_metrics(self).compact:
+		row=TOUCH_GEOMETRY.pointer_row(self,point,running)
+	else:
+		var pos: Vector2 = (point-(size-Vector2(1280,720)*ratio())*.5)/ratio()
+		if pos.x>=35 and pos.x<387:
+			if pos.y>=254 and pos.y<548:
+				row = int((pos.y-254)/49)
+			elif pos.y>=583 and pos.y<623:
+				if running and pos.x<206:
+					row=-1
+				var left := 281 if running else 46
+				if pos.x>=left-8 and pos.x<left+(101 if confirming else 53):
+					row=-2
+	return row
+
+
+func pointer_hover(row: int) -> void:
+	if row!=hover:
+		if confirming and row!=-2:
+			confirming=false
+		hint=""
+		hover = row
+		if row>=0:
+			choose(row)
+		queue_redraw()
+
+
+func pointer_activate(row: int) -> void:
+	if row>=0:
+		picked.emit(row)
+	elif row==-1:
+		back.emit()
+	elif row==-2:
+		if running and not confirming:
+			confirming=true
+			hint="Unsaved progress will be lost. Click again to quit."
+			queue_redraw()
+		else:
+			quit_requested.emit()
+
+
+func _clear_touch() -> void:
+	touch_owner = -1
+	touch_pressed_row = -10
+
+
+func _touch(event: InputEvent) -> void:
+	# Emulated mouse already owns this route when enabled. Do not send
+	# duplicate signals on legacy configurations which use that adapter.
+	if Input.emulate_mouse_from_touch:
+		return
+	if event is InputEventScreenTouch:
+		if event.canceled:
+			if event.index==touch_owner:
+				_clear_touch()
+			return
+		if event.pressed:
+			if touch_owner>=0:
+				return
+			touch_owner = event.index
+			touch_pressed_row = pointer_row(event.position)
+			return
+		if event.index!=touch_owner:
+			return
+		var pressed_row := touch_pressed_row
+		var release_row := pointer_row(event.position)
+		_clear_touch()
+		if pressed_row==-10 or release_row!=pressed_row:
+			return
+		# Selection and existing activation occur only on a successful
+		# same-owner/same-target release, never on a canceled/foreign finger.
+		pointer_hover(release_row)
+		pointer_activate(release_row)
+	elif event is InputEventScreenDrag and event.index==touch_owner:
+		if pointer_row(event.position)!=touch_pressed_row:
+			touch_pressed_row = -10
+
+
 func handle(event):
 	if loading:
+		_clear_touch()
 		if returning or cancelled:
 			return
 		if LOADING.cancel_pressed(self,event):
@@ -195,44 +281,20 @@ func handle(event):
 			queue_redraw()
 		return
 	if campaign_entry() and not exploring:
+		_clear_touch()
 		front_page.handle(event)
 		return
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		_touch(event)
+		return
 	if event is InputEventMouse:
-		var row := -10
-		if TOUCH_GEOMETRY.window_metrics(self).compact:
-			row=TOUCH_GEOMETRY.pointer_row(self,event.position,running)
-		else:
-			var pos: Vector2 = (event.position-(size-Vector2(1280,720)*ratio())*.5)/ratio()
-			if pos.x>=35 and pos.x<387:
-				if pos.y>=254 and pos.y<548:
-					row = int((pos.y-254)/49)
-				elif pos.y>=583 and pos.y<623:
-					if running and pos.x<206:
-						row=-1
-					var left := 281 if running else 46
-					if pos.x>=left-8 and pos.x<left+(101 if confirming else 53):
-						row=-2
-		if row!=hover:
-			if confirming and row!=-2:
-				confirming=false
-				hint=""
-			hover = row
-			if row>=0:
-				choose(row)
-			queue_redraw()
+		var row := pointer_row(event.position)
+		pointer_hover(row)
 		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
-			if row>=0:
-				picked.emit(row)
-			elif row==-1:
-				back.emit()
-			elif row==-2:
-				if running and not confirming:
-					confirming=true
-					hint="Unsaved progress will be lost. Click again to quit."
-					queue_redraw()
-				else:
-					quit_requested.emit()
+			_clear_touch()
+			pointer_activate(row)
 	if event is InputEventKey and event.pressed and not event.echo:
+		_clear_touch()
 		confirming=false
 		match event.keycode:
 			KEY_F5,KEY_F9:
