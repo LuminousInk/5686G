@@ -1,4 +1,4 @@
-name: Current 64ab complete public-profile world flythrough
+name: Current 64ab 24 confirmed missing world flythrough shots
 on:
   push:
     branches: [dot/current-64ab-full-world-flythrough-r001]
@@ -19,8 +19,9 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
+      max-parallel: 12
       matrix:
-        chapter: [1,2,3,4,5,6,7,8]
+        shot: [02-brazos-roundhouse,03-brazos-shed-nine,04-belton-dam,06-waco-city,07-fort-hood,08-abbott-inspection,10-glen-rose-rinse,11-paluxy-canyons,12-comanche-peak,14-trinity-wash,15-carswell-crater,16-stockyards,18-dealey-crater,19-dfw-skyline,20-i35-central,22-inner-space-cavern,23-round-rock-mart,24-new-austin-capitol,26-circuit-americas,27-eden-vault25,28-gruene-landapark,30-san-antone-river-walk,31-mission-san-jose,32-poseidon-refinery]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -357,7 +358,7 @@ jobs:
           sha256sum "$RUNNER_TEMP/full_world_flythrough.gd" "$RUNNER_TEMP/flythrough-route.json" > "$RUNNER_TEMP/flythrough-chapter/capture-observer.sha256"
       - name: Capture each chapter as real current 720p24 moving native frames
         env:
-          CHAPTER: ${{ matrix.chapter }}
+          SHOT_ID: ${{ matrix.shot }}
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/flythrough-chapter"
@@ -379,18 +380,22 @@ jobs:
           import json,sys
           p=json.load(open(sys.argv[1])); assert "libvulkan_lvp" in p["ICD"]["library_path"]; print("ACTUAL_LAVAPIPE_ICD",sys.argv[1],p["ICD"]["library_path"])
           PY
-          python - "$RUNNER_TEMP/flythrough-route.json" "$CHAPTER" "$RUNNER_TEMP" <<'PY'
+          python - "$RUNNER_TEMP/flythrough-route.json" "$SHOT_ID" "$RUNNER_TEMP" <<'PY'
           import json,pathlib,sys
           p=pathlib.Path(sys.argv[3])
-          rows=[x for x in json.load(open(sys.argv[1])) if x["chapter"]==int(sys.argv[2])]
-          assert len(rows)==4
-          (p/"chapter-ids.txt").write_text("\n".join(x["id"] for x in rows)+"\n")
-          for r in rows:(p/(r["id"]+".shot.json")).write_text(json.dumps(r))
+          rows=[x for x in json.load(open(sys.argv[1])) if x["id"]==sys.argv[2]]
+          assert len(rows)==1
+          r=rows[0]; (p/(r["id"]+".shot.json")).write_text(json.dumps(r))
           PY
-          while IFS= read -r id; do
+          for id in "$SHOT_ID"; do
             export SHOT_DIR="$RUNNER_TEMP/frames-$id"
             export SHOT_ROW="$RUNNER_TEMP/$id.shot.json"
             if [[ "$id" == "30-san-antone-river-walk" ]]; then export QA_EXPLICIT_TEARDOWN=1; else unset QA_EXPLICIT_TEARDOWN; fi
+            test -s "$SHOT_ROW"
+            python - "$SHOT_ROW" "$id" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1])); assert r["id"]==sys.argv[2]; print("EXACT_NATIVE_SHOT_ROW",r["id"],r["sector"])
+          PY
             mkdir "$SHOT_DIR"
             log="$out/clips/$id.log"
             set +e
@@ -400,7 +405,7 @@ jobs:
               status=$?
               echo "ACTUAL_GODOT_EXIT=$status"
               exit "$status"
-            ' 2>&1 | tee "$log"
+            ' </dev/null 2>&1 | tee "$log"
             result=("${PIPESTATUS[@]}")
             set -e
             echo "ACTUAL_WRAPPER_EXIT=${result[0]} ACTUAL_LOG_EXIT=${result[1]}" | tee -a "$log"
@@ -409,7 +414,7 @@ jobs:
             grep -Eq 'Forward\+.*llvmpipe|llvmpipe.*Forward\+' "$log"
             grep -q "^WORLD_FLYTHROUGH_ACTUAL_PASS $id frames=144 " "$log"
             if grep -Eq 'SCRIPT ERROR|Parse Error:|WORLD_FLYTHROUGH_HOLD' "$log"; then exit 1; fi
-            ffmpeg -hide_banner -loglevel error -xerror -framerate 24 -i "$SHOT_DIR/%06d.png" -frames:v 144 -c:v libx264 -pix_fmt yuv420p -r 24 -crf 23 -maxrate 3M -bufsize 6M -g 48 -keyint_min 48 -sc_threshold 0 -an -movflags +faststart -y "$out/clips/$id.mp4"
+            ffmpeg -nostdin -hide_banner -loglevel error -xerror -framerate 24 -i "$SHOT_DIR/%06d.png" -frames:v 144 -c:v libx264 -pix_fmt yuv420p -r 24 -crf 23 -maxrate 3M -bufsize 6M -g 48 -keyint_min 48 -sc_threshold 0 -an -movflags +faststart -y "$out/clips/$id.mp4"
             python - "$SHOT_DIR" "$out/clips/$id.mp4" "$out/clips/$id.json" "$SHOT_ROW" "$log" <<'PY'
           import hashlib,json,os,pathlib,subprocess,sys
           root,video,output,rowpath,log=map(pathlib.Path,sys.argv[1:])
@@ -427,7 +432,7 @@ jobs:
           print("VERIFIED ACTUAL CLIP",r["id"],r["video_sha256"])
           PY
             rm -r -- "$SHOT_DIR"
-          done < "$RUNNER_TEMP/chapter-ids.txt"
+          done
       - name: Recheck exact canonical source and input after actual captures
         if: always()
         env:
@@ -446,96 +451,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: WorldFlythrough-current64ab-chapter-${{ matrix.chapter }}
+          name: WorldFlythrough-current64ab-recovery-${{ matrix.shot }}
           path: ${{ runner.temp }}/flythrough-chapter
           retention-days: 7
           if-no-files-found: error
-  assemble:
-    needs: capture
-    if: ${{ success() }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: 64ab9cb8be5047fa8af4b9f7af919e3cab721458
-          fetch-depth: 1
-          persist-credentials: false
-      - name: Reconfirm actual current source before assembling
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
-          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_SHA"
-          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$EXPECTED_INPUT"
-          git diff HEAD --exit-code -- src content assets tools
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: WorldFlythrough-current64ab-chapter-*
-          path: captured
-          merge-multiple: false
-      - name: Install ffmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - name: Assemble and verify all 4608 actual decoded frames
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          import pathlib as P,json,hashlib,subprocess as S,re,math,os
-          C=os.environ['SOURCE_SHA'];T=os.environ['SOURCE_TREE'];D=os.environ['EXPECTED_INPUT']
-          aliases='01-brazos-overview 02-brazos-roundhouse 03-brazos-shed-nine 04-belton-dam 05-waco-bridge 06-waco-city 07-fort-hood 08-abbott-inspection 09-nukees 10-glen-rose-rinse 11-paluxy-canyons 12-comanche-peak 13-tin-wing 14-trinity-wash 15-carswell-crater 16-stockyards 17-robco-dome 18-dealey-crater 19-dfw-skyline 20-i35-central 21-wattz 22-inner-space-cavern 23-round-rock-mart 24-new-austin-capitol 25-austin-city 26-circuit-americas 27-eden-vault25 28-gruene-landapark 29-san-antone-city 30-san-antone-river-walk 31-mission-san-jose 32-poseidon-refinery'.split()
-          expect=aliases;root=P.Path('captured');out=P.Path('assembled');out.mkdir()
-          def sha(p):
-           h=hashlib.sha256()
-           with p.open('rb') as f:
-            for b in iter(lambda:f.read(1024*1024),b''):h.update(b)
-           return h.hexdigest()
-          def probe(p,n):
-           r=json.loads(S.check_output(['ffprobe','-v','error','-count_frames','-show_streams','-show_format','-of','json',str(p)]));ss=r['streams'];assert len(ss)==1
-           s=ss[0];assert s['codec_type']=='video' and s['codec_name']=='h264' and s['pix_fmt']=='yuv420p' and s['width']==1280 and s['height']==720 and s['avg_frame_rate']=='24/1' and s['r_frame_rate']=='24/1' and int(s['nb_read_frames'])==n and abs(float(r['format']['duration'])-n/24)<=1/24+1e-5
-           return tuple(s.get(k) for k in ('codec_name','profile','pix_fmt','width','height','time_base','sample_aspect_ratio'))
-          def md5_frames(p):
-           s=S.check_output(['ffmpeg','-v','error','-xerror','-i',str(p),'-map','0:v:0','-pix_fmt','yuv420p','-f','framemd5','-'],text=True)
-           vals=[l.split(',')[-1].strip() for l in s.splitlines() if l.strip() and not l.startswith('#')];assert all(re.fullmatch('[0-9a-f]{32}',x) for x in vals);return vals
-          folders=sorted(x for x in root.iterdir() if x.is_dir());assert len(folders)==8 and {x.name for x in folders}=={f'WorldFlythrough-current64ab-chapter-{i}' for i in range(1,9)}
-          route=folders[0].joinpath('route.json').read_bytes();assert hashlib.sha256(route).hexdigest()=='0d63a292db2a97f1fca9a886cd8e433c950e36b402a04f269bd040a20130939e';seen={}
-          for f in folders:
-           assert f.joinpath('route.json').read_bytes()==route
-           for nm in ('source.txt','source-after.txt'):assert f.joinpath(nm).read_text().splitlines()[:2]==[C,T]
-           for nm in ('render-input-sha.txt','render-input-sha-after.txt'):assert f.joinpath(nm).read_text().strip()==D
-           mp=sorted(f.glob('clips/*.mp4'));rs=sorted(f.glob('clips/*.json'));assert len(mp)==len(rs)==4 and {x.stem for x in mp}=={x.stem for x in rs}
-           for p in mp:
-            assert p.stem in expect and p.stem not in seen;v=json.loads(p.with_suffix('.json').read_text());assert sha(p.with_suffix('.log'))==v['log_sha256'];seen[p.stem]=(p,v)
-          assert set(seen)==set(expect)
-          shots=json.loads(route);assert [s['id'] for s in shots]==expect;expected={s['id']:s for s in shots}
-          allmd=[];params=None;rows=[];lines=[]
-          for i,k in enumerate(expect):
-           p,v=seen[k];s=expected[k];assert v['id']==k and v['sector']==s['sector'] and v['title']==s['title'] and v['source_commit']==C and v['source_tree']==T and v['render_input_sha256']==D and v['frames']==144 and all(type(v[x]) is int and v[x]==0 for x in ('native_exit','wrapper_exit','log_exit')) and v['profile']=='current_public_source_no_private_payloads'
-           assert v['sector']=='@road' or v['sector'] in v['loaded_sectors'];a,b=v['first_camera'],v['last_camera'];assert len(a)==len(b)==3 and all(type(x) in (float,int) and math.isfinite(x) for x in a+b) and a!=b
-           hs=v['frame_sha256'];assert len(hs)==144 and len(set(hs))>120 and all(re.fullmatch('[0-9a-f]{64}',x) for x in hs)
-           assert sha(p)==v['video_sha256'] and p.stat().st_size==v['video_bytes'];q=probe(p,144);params=q if params is None else params;assert q==params
-           fm=md5_frames(p);assert len(fm)==144 and len(set(fm))>1;allmd+=fm;rows.append({'id':k,'title':s['title'],'sector':v['sector'],'start_seconds':i*6,'end_seconds':(i+1)*6,'decoded_frames':144,'video_sha256':v['video_sha256'],'video_bytes':v['video_bytes']});lines.append("file '"+str(p.resolve())+"'")
-          concat=out/'concat.txt';concat.write_text('\n'.join(lines)+'\n');dest=out/'Lone-Star-Current-Main-World-Flythrough.mp4'
-          S.run(['ffmpeg','-v','error','-xerror','-f','concat','-safe','0','-i',str(concat),'-map','0:v:0','-c','copy','-an','-movflags','+faststart',str(dest)],check=True)
-          probe(dest,4608);actual=md5_frames(dest);assert actual==allmd and len(actual)==4608;assert dest.stat().st_size<=90_000_000
-          (out/'receipt.json').write_text(json.dumps({'source_commit':C,'source_tree':T,'render_input_sha256':D,'workflow_run_id':os.environ['GITHUB_RUN_ID'],'profile':'current_public_source_no_private_payloads','known_private_art_fallback':True,'audio':False,'resolution':[1280,720],'fps':24,'clip_count':32,'decoded_frames':4608,'duration_seconds':192,'video_sha256':sha(dest),'video_bytes':dest.stat().st_size,'actual_all_decoded_frames_match_original_order':True,'route':rows,'route_manifest_sha256':hashlib.sha256(route).hexdigest()},indent=2)+'\n');(out/'route.json').write_bytes(route);concat.unlink()
-          print('WORLD_FLYTHROUGH_ASSEMBLED_ACTUAL',sha(dest),dest.stat().st_size,len(actual))
-          PY
-      - name: Reconfirm current exact source after assembling
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
-          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_SHA"
-          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$EXPECTED_INPUT"
-          git diff HEAD --exit-code -- src content assets tools
-      - uses: actions/upload-artifact@v4
-        with:
-          name: WorldFlythrough-current64ab-final-verified
-          path: assembled/
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 7
