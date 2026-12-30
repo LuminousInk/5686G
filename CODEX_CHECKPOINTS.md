@@ -1,3 +1,36 @@
+# North road and Eden · build 03
+
+Branch `codex/north-highway` follows `630cde5d150d8ef4ae47d2e9b052848d90927e2a`.
+Use the [build 03 private install](tools/north/README.md) for the actual models.
+Roundhouse remains the only start. No model binaries are in this change.
+
+- Abbott Inspection Lane, I-35 north 10,370. The open carrier and weighing
+  desk lead to the gap across to unclaimed freight. The 32 placements include
+  7908741502 and 18250257707. The crate uses LS-9C39454851. Clear only
+  non-solid scrub around the mounted ramp, resupply truck and apron.
+- Glen Rose Rinse Gate, Chalk at (−1,953, 11,117). The elevated tank
+  marks a pull-through decontamination lane. Reach the sample via the
+  monitoring desk or sentry truck. The 28 placements include 11574854937
+  and the water pickup uses LS-C64C02443B.
+- 233 northern placements in 25 groups. Eden retains 209 waterworks
+  placements and 6,594 stems. The two packs share 110 selected parts.
+  The nine-file install passed 26 native checks including 22 walks
+  (1,671.9 m), both directions at each gate, saves and reloads. After
+  trimming scrub, the mounted install again passed all 22 walks, the
+  Abbott pickup and reload, two 307 m drives, a 25-group streaming
+  pass and parcel checks for all 2,780 Dallas and 700 Waco lots.
+  Eighteen matched before/after views used Godot Forward+ on llvmpipe.
+  Both render suites passed. Verification passed 357 tests, the streamed
+  Scarlet approach and 28 class checks.
+  These measurements do not certify mobile or physical Arc performance.
+- Reproduce with `python tools/validate.py`, `python tools/north/check_layout.py --strict`,
+  `python tools/eden/check_layout.py`, `python tools/north/test_stage.py`,
+  `python tools/waco_exchange/test_shared_salvage.py`, `SKIP_WORLD_CAPTURE=1 bash tools/render_qa.sh`,
+  `bash tools/render_qa.sh world` and `bash tools/verify.sh`.
+
+Next review the three forecourt drafts before Milford and Last Lap.
+These drafts and the Tin Wing ground study are outside the playable build.
+
 # North road and Eden · build 02
 
 Branch `codex/north-highway`. Run `git rev-parse HEAD` for the matching source.

@@ -5,7 +5,7 @@ extends RefCounted
 const Library = preload("res://world/north/library.gd")
 const LANES := {"i35":8.0,"nw":5.0,"chalk":5.0}
 const CITY_LIMIT := 13610.0
-const CLEARINGS := ["tin_wing","trinity_wash"]
+const CLEARINGS := ["tin_wing","trinity_wash","abbott","rinse"]
 const Site = preload("res://world/north/site.gd")
 var decks := {}
 var stops := {}

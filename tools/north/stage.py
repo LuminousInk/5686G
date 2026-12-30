@@ -14,6 +14,8 @@ PICKUPS = {
     "LS-6903686B3A.glb": "metal_toolbox.glb",
     "LS-CBDF58DC61.glb": "circuit_board.glb",
     "LS-05E05DF8C6.glb": "old_tyre.glb",
+    "LS-9C39454851.glb": "wooden-crate.glb",
+    "LS-C64C02443B.glb": "plastic_bottle_gallon.glb",
 }
 
 

@@ -55,8 +55,8 @@
       "draw_calls": 264,
       "primitives": 473955,
       "scene": {
-        "surfaces": 526,
-        "triangles": 670378
+        "surfaces": 527,
+        "triangles": 670390
       },
       "video_bytes": 685433968
     },
@@ -75,8 +75,8 @@
       "draw_calls": 319,
       "primitives": 588267,
       "scene": {
-        "surfaces": 538,
-        "triangles": 673402
+        "surfaces": 539,
+        "triangles": 673414
       },
       "video_bytes": 689689968
     },
@@ -95,8 +95,8 @@
       "draw_calls": 271,
       "primitives": 227617,
       "scene": {
-        "surfaces": 417,
-        "triangles": 674758
+        "surfaces": 418,
+        "triangles": 674770
       },
       "video_bytes": 690063728
     },
@@ -192,16 +192,16 @@
     "visible_triangles": 4500000
   },
   "passed": true,
-  "render_inputs_sha256": "2265cc80aae8338a0d46942c0dbc543e4b51f35f9aa87753072375b4f723df51",
+  "render_inputs_sha256": "0b41d18931c8e4b6be59e9634cb9f9bef6032a61a380e7000a531d5e1908a3b3",
   "png_sha256": {
     "biome_contrast.png": "09a8e69e7085e19940373e1d46e565a930ee82d1f0f45a299de32fce457419a5",
-    "boxcar_gate.png": "4773fff802d1fa00f1a098a19305a44579130457662cca29583df22ae61e8663",
+    "boxcar_gate.png": "3806ce0a1d97d189b59a886ae75852d6a1b833f3446f198d7238af6e9dd6aee5",
     "capitol.png": "4dffa0bf5d75186c3f285a7ff50b00c10f62a16bba49ce132aca4e0232debeba",
     "chapel.png": "e249731d1ed0ce1d349209a6e29999200cc3d361c6e80382b473fc30b8d0832b",
-    "dealey.png": "f0b2315bde4f2d79b67e9837521b2121d4d517e5e01bda831eb6ed7207c4b45c",
+    "dealey.png": "b1e1fddb159ed888ea8d4e35eba27ea976ae94b67acd1c1ee9d039c8b1ba2d99",
     "entry.png": "8603881e95f48931f9059c3215ddaf76ebfb69c288744ba6d5a11f5a938dc8ce",
     "ground_detail.png": "265a577f18e559ce945d31d5a3b85e5a68528dec817ad6e3418f177f29ab8237",
-    "highway_hero.png": "c4b7d63bd1dbed60e55fdba0bac0b7409c25c0d85139c182b4b53c9a388a4d03",
+    "highway_hero.png": "8b3071f221a36f8ea46725a9d5b53bb9437f9106d9bdc5532c453db295a2457a",
     "mission.png": "d76657f69948710a196c92f3a843c13c5196ba6aca3cc18d9ba2cb9d285e89ad",
     "nukees.png": "fc318842a27ebccaa79c65f4fde8e1b130528254096424697a8c4f5bc9dc09eb",
     "paluxy.png": "46c8bb955eb0ca25dd9d1a13880aa09c2c79cee0d75ec33528d2b27d4927d0fa",
@@ -209,7 +209,7 @@
     "relief.png": "9eea9773aa4559b74cc4f6809445f59cba88884c17385399aa35a567946e4b12",
     "river_bridge.png": "5e718ae9a3d1cb1f0deb6f24c0f7ad4707d0c75d34812deab78e4285872c1d51",
     "rocket.png": "49a464395dc505ab657063556f8d231ba75d2b29973a9ffe6e393ae34a836c23",
-    "skyline_approach.png": "e022334f3c60052c91fc4c11246ff9e7275b8a6b10add9c928f0bed6b7293102",
+    "skyline_approach.png": "cd560f2ab4a4a7f8927234e838d80cc69f46a61f16e30444c4d5a344874cbbf7",
     "stockyards.png": "30495a8873344683f5254d7c84a147ebf9a32bb119f41c542edab224b85756d2",
     "walk.png": "05d31a4867b36a41ff993d85501e029531d76e61e087063a53e77c41e92b3a4f"
   },
