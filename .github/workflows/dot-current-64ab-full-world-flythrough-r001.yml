@@ -366,9 +366,19 @@ jobs:
           unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH QA_DISPLAY_READY LONESTAR_OWNER_STORY_START LONESTAR_FRONT LONESTAR_FIRST_WATCH GH_TOKEN
           export CAPTURE_LOAD_SCRIPT="$GITHUB_WORKSPACE/tools/capture_load.gd"
           export CAPTURE_TEARDOWN_SCRIPT="$RUNNER_TEMP/flythrough_teardown.gd"
-          export LIBGL_ALWAYS_SOFTWARE=1
-          export VK_ICD_FILENAMES="/usr/share/vulkan/icd.d/lvp_icd.x86_64.json"
-          test -f "$VK_ICD_FILENAMES"
+          # Prior successful native capture selected the installed lavapipe JSON by glob.
+          shopt -s nullglob
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          shopt -u nullglob
+          printf 'INSTALLED_LAVAPIPE_ICDS %s\n' "${icds[@]}"
+          test "${#icds[@]}" = 1
+          test -f "${icds[0]}"
+          unset VK_ICD_FILENAMES
+          export VK_DRIVER_FILES="${icds[0]}" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4
+          python - "$VK_DRIVER_FILES" <<'PY'
+          import json,sys
+          p=json.load(open(sys.argv[1])); assert "libvulkan_lvp" in p["ICD"]["library_path"]; print("ACTUAL_LAVAPIPE_ICD",sys.argv[1],p["ICD"]["library_path"])
+          PY
           python - "$RUNNER_TEMP/flythrough-route.json" "$CHAPTER" "$RUNNER_TEMP" <<'PY'
           import json,pathlib,sys
           p=pathlib.Path(sys.argv[3])
@@ -396,6 +406,7 @@ jobs:
             echo "ACTUAL_WRAPPER_EXIT=${result[0]} ACTUAL_LOG_EXIT=${result[1]}" | tee -a "$log"
             test "${result[0]}" = 0 && test "${result[1]}" = 0
             grep -qx 'ACTUAL_GODOT_EXIT=0' "$log"
+            grep -Eq 'Forward\+.*llvmpipe|llvmpipe.*Forward\+' "$log"
             grep -q "^WORLD_FLYTHROUGH_ACTUAL_PASS $id frames=144 " "$log"
             if grep -Eq 'SCRIPT ERROR|Parse Error:|WORLD_FLYTHROUGH_HOLD' "$log"; then exit 1; fi
             ffmpeg -hide_banner -loglevel error -xerror -framerate 24 -i "$SHOT_DIR/%06d.png" -frames:v 144 -c:v libx264 -pix_fmt yuv420p -r 24 -crf 23 -maxrate 3M -bufsize 6M -g 48 -keyint_min 48 -sc_threshold 0 -an -movflags +faststart -y "$out/clips/$id.mp4"
