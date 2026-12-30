@@ -259,6 +259,9 @@ static func assault(game, check: Callable) -> void:
 	for i in 700:
 		wave.advance(enemy)
 		wave.tick += 1
+		# A raid runs this clock every tick. Without it a searcher looks in one corner for good.
+		if wave.squad:
+			wave.squad.tick()
 		await tree.physics_frame
 		if game.hp<game.progress.max_hp():
 			break
@@ -279,6 +282,9 @@ static func assault(game, check: Callable) -> void:
 	for i in 400:
 		wave.advance(enemy)
 		wave.tick += 1
+		# A raid runs this clock every tick. Without it a searcher looks in one corner for good.
+		if wave.squad:
+			wave.squad.tick()
 		await tree.physics_frame
 		if yard.placed.size()<count:
 			break

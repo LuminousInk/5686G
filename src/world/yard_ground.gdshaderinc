@@ -87,7 +87,9 @@ void yard_ground(vec2 p, float away, out vec3 color, out vec3 bumps, out vec3 da
 
 	// Dry dirt never gets as bright as paper: the palest patches roll off.
 	float pale = dot(color, vec3(0.2126, 0.7152, 0.0722));
-	color *= 1.0 / (1.0 + max(pale - 0.24, 0.0) * 2.2);
+	// The sun is strong enough that anything above a fifth burns out, so the curve levels off just below it.
+	float over = max(pale - 0.11, 0.0);
+	color *= (min(pale, 0.11) + over / (1.0 + over / 0.075)) / max(pale, 0.001);
 
 	// Old oil soaks in: dark in the middle, a brown halo round it.
 	float oil = smoothstep(0.18, 0.85, mark.b * (0.55 + 0.9 * patchy) + (0.5 - packed.a) * 0.12);

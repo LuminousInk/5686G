@@ -127,7 +127,7 @@ void fragment(){
 	if (scanned && sleeper){
 		// Weathered grey ties, split ends, tar in the shade of the rail.
 		float tie = hash2(floor(pos.xz*1.7));
-		base *= .62+.62*tie;
+		base *= .52+.52*tie;
 		base = mix(base,vec3(.30,.235,.155),smoothstep(.45,.75,drift(pos.xz*2.3)+.25*wear)*.55*max(wn.y,0.));
 	}
 	if (scanned && rail){
@@ -165,6 +165,10 @@ void fragment(){
 	ALBEDO = clamp(base,vec3(0.),vec3(1.));
 	ROUGHNESS = data.g;
 	METALLIC = data.b;
+	// Dry timber and dirt keep no shine, however low the sun.
+	if (scanned && (sleeper || earth)) {
+		SPECULAR = .12;
+	}
 	AO = train ? 1. : data.r;
 	NORMAL_MAP = bump;
 	NORMAL_MAP_DEPTH = dummy ? .055 : (train ? .88 : (scanned ? .95 : .52));
@@ -172,6 +176,8 @@ void fragment(){
 		vec3 probe = ((pos-vec3(-21.,.25,-32.))/vec3(3.,1.75,3.)+.5)/vec3(15.,5.,11.);
 		vec3 light = dynamic_probe ? texture(volume,probe).rgb : texture(irradiance,UV2).rgb;
 		light = mix(vec3(dot(light,vec3(.2126,.7152,.0722))),light,bounce_color);
+		// Open ground already has the whole sky; baked light on top of it bleached the sand white.
+		if (earth) { light /= 1.+9.*dot(light,vec3(.2126,.7152,.0722)); }
 		EMISSION = light*base*bounce_gain*AO*(1.-.68*METALLIC);
 	}
 }

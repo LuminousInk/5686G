@@ -37,8 +37,14 @@ static func scan(skins, id: String) -> Material:
 	paint.albedo_texture = skins.texture(set_id+"_color")
 	paint.normal_enabled = true
 	paint.normal_texture = skins.texture(set_id+"_normal")
-	paint.roughness_texture = skins.texture(set_id+"_orm")
-	paint.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	if id=="Timber":
+		# Dry grey wood has no shine left in it, however low the sun gets.
+		paint.roughness = .97
+		paint.metallic_specular = .12
+		paint.albedo_color = Color(.72,.68,.62)
+	else:
+		paint.roughness_texture = skins.texture(set_id+"_orm")
+		paint.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 	paint.vertex_color_use_as_albedo = true
 	return paint
 

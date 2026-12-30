@@ -191,7 +191,9 @@ func act() -> bool:
 		ploy.run()
 		return true
 	posture(Vector2.ZERO)
-	if not eyes.sees and ploy.seek():
+	if eyes.sees:
+		ploy.found()
+	elif ploy.seek():
 		return true
 	var distance := actor.position.distance_to(eyes.spot())
 	if ploy.crowded(distance):

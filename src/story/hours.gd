@@ -25,6 +25,10 @@ var now := []
 var goal := "noon"
 var ramp := GradientTexture1D.new()
 var lent := false
+# How far a raid has pulled the sun down, and where it stood.
+const SINK := 15.0
+var low := 0.0
+var height := 0.0
 var strength := -1.0
 var lamp := 1.0
 var yard: NightYard
@@ -63,13 +67,15 @@ func _process(delta: float) -> void:
 	if strength<0:
 		strength = light.sun.light_energy
 		colour = light.sun.light_color
+		height = light.sun.rotation_degrees.x
 		lamp = light.lamp.light_energy
 	if now.is_empty():
 		now = to.duplicate() if game.director.acting else LOOKS.plain.duplicate()
 	lent = not game.director.acting
 	# Half a minute from one hour to the next, unless nobody is looking.
 	var ease_in := 1.0 if game.news.reading() else 1-exp(-delta*.16)
-	var still := true
+	var still := is_equal_approx(low,float(goal=="raid"))
+	low = lerpf(low,float(goal=="raid"),ease_in)
 	for i in to.size():
 		if to[i] is Color:
 			still = still and now[i].is_equal_approx(to[i])
@@ -91,6 +97,7 @@ func rest() -> void:
 		return
 	lent = false
 	now = LOOKS.plain.duplicate()
+	low = 0
 	cast()
 	tint()
 	game.get_parent().lighting.env.adjustment_color_correction = null
@@ -101,13 +108,14 @@ func cast() -> void:
 	var light = game.get_parent().lighting
 	light.sun.light_energy = strength*now[5]
 	light.sun.light_color = colour*now[4]
+	light.sun.rotation_degrees.x = height+SINK*low
 	light.lamp.light_energy = lamp*now[6]
 	fill(light,now[7])
 	yard.set_dark(now[8])
 	var above = game.get_node("YardSet").dome
 	if above:
 		# The pictured sky takes the hour's colour with the sun.
-		var hue: Color = Color.WHITE.lerp(now[4],.55)*lerpf(.30,1.0,clampf(now[5],0,1))
+		var hue: Color = Color.WHITE.lerp(now[4],lerpf(.55,.25,low))*lerpf(.30,1.0,clampf(now[5],0,1))
 		above.mesh.material.set_shader_parameter("hour",Vector3(hue.r,hue.g,hue.b))
 
 

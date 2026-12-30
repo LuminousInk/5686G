@@ -186,6 +186,19 @@ func seek() -> bool:
 	return false
 
 
+# There he is. Whatever corner was next on the search can wait.
+func found() -> void:
+	if not hunting:
+		return
+	hunting = false
+	gaze = 0
+	# Sent round the side meanwhile: that order stands.
+	if role.begins_with("flank"):
+		return
+	post = Vector3.INF
+	body.set_meta("repath",0)
+
+
 # Nobody has raised the alarm. Stand about, stroll near home, look round.
 func idle() -> bool:
 	if post==Vector3.INF or gaze>0:

@@ -140,10 +140,15 @@ func shudder() -> void:
 	var at := to_global(Vector3(0,1.6,FRONT))
 	game.sounds.at("steel",at,5,.55)
 	game.shake.blast(at,.18,26)
+	for i in 3:
+		game.armory.vfx.burst("dirt",to_global(Vector3(randf_range(-1.6,1.6),.2+i*.7,FRONT+.12)),global_basis.z)
+	# They hang from the rail, so the foot goes in first, a little further every time.
+	var bow := (1-hold/float(HOLD))*.075
 	for leaf in leaves:
+		leaf.position.z = FRONT-bow*YardShop.TALL
 		var jolt := leaf.create_tween()
-		jolt.tween_property(leaf,"rotation:x",randf_range(-.05,-.025),.05)
-		jolt.tween_property(leaf,"rotation:x",0.0,.28).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		jolt.tween_property(leaf,"rotation:x",bow+randf_range(.02,.04),.05)
+		jolt.tween_property(leaf,"rotation:x",bow,.28).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
 # One leaf is thrown in flat, the other hangs by a wheel.
@@ -173,9 +178,14 @@ func solid(leaf: StaticBody3D, on: bool) -> void:
 
 # Somebody hangs them again when the shooting stops.
 func mend() -> void:
+	if hold==HOLD:
+		return
 	hold = HOLD
 	told = 0
 	if not broken:
+		for leaf in leaves:
+			leaf.position.z = FRONT
+			leaf.rotation = Vector3.ZERO
 		return
 	broken = false
 	opened = false

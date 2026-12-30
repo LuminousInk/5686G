@@ -24,6 +24,9 @@ func act(distance: float) -> bool:
 		hiss(2.1)
 		phase(COIL,26 if hidden else 20)
 		return true
+	# Pinned against something too far out to pounce: come in by the paths instead.
+	if patience<=0 and distance>=RING+1.5:
+		return false
 	# Pick whichever way round takes it behind the player's back.
 	if brain.clock%40==0:
 		var right: Vector3 = game.player.basis.x
