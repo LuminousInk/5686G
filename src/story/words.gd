@@ -53,6 +53,11 @@ func carry(id: String) -> int:
 	return game.bag.count(id)
 
 
+# The yard's supply locker can only be emptied once, including after a load.
+func locker() -> bool:
+	return not game.looted.has("locker")
+
+
 func level() -> int:
 	return game.progress.level()
 
