@@ -1,0 +1,277 @@
+name: Exact f04e Tyrant causal fixture witness
+on:
+  push:
+    branches: [review/f04e-tyrant-causal-r001]
+    paths: ['.github/workflows/review-f04e-tyrant-causal.yml']
+permissions:
+  contents: read
+concurrency:
+  group: f04e-tyrant-causal-r001
+  cancel-in-progress: false
+jobs:
+  causal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      SOURCE_SHA: f04e329054ed70d46ff9fa98bf2533eb5bd49616
+      SOURCE_TREE: 731c968032280dfdc23d8b5c5702a2bef37b0521
+      SOURCE_INPUT: 0aefc3b6fbcf0332a3ee5975d850f280f467c9dcee96f75688c59db1bf0d7529
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f04e329054ed70d46ff9fa98bf2533eb5bd49616
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Exact source pin and causal witness source
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/tyrant-causal"
+          mkdir -p "$out" "$RUNNER_TEMP/tyrant-profile"/{data,config,cache}
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test -z "$(git status --porcelain)"
+          git rev-parse HEAD HEAD^{tree} > "$out/source.txt"
+          test "$(git hash-object tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          python - <<'PY'
+          import json,subprocess
+          pins=json.loads(r'''{"src/tests/ai_checks.gd":"0ef78ab69a6bf3eedc0e0f492fd140e3b96b25c2","src/actors/moves/tyrant.gd":"0fe64d7ef9a48c1a6edface5bde52985e76ed0cb","src/actors/senses.gd":"01f548f5484197d40f9f2a8848d3bc8869e67829","src/actors/brain.gd":"b19425e5ba21a4565b2f2a0a5e0277052816f8e5","src/actors/legs.gd":"b7f2bd2822baefcc81cec0bf71f2f2f30616b02c","src/story/person.gd":"8e12107b712c0837fa83c454152c049f5a4ed783","src/story/people.gd":"50fc2ee77d50289495ad8683089b810181bbcaa4","src/gameplay/session.gd":"ded593734e0f20c2167b086bab8fcc1677c14831","src/tests/run_all.gd":"341455ad9afb157e4ed92c56fa8b0840ebd49496"}''')
+          for path,expected in pins.items():
+              assert subprocess.check_output(["git","rev-parse","HEAD:"+path],text=True).strip()==expected,path
+          PY
+          python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())' > "$out/render-inputs-before.txt"
+          test "$(cat "$out/render-inputs-before.txt")" = "$SOURCE_INPUT"
+          godot --version > "$out/godot-version.txt"
+          cat > "$RUNNER_TEMP/tyrant_causal.gd" <<'GD'
+          extends SceneTree
+          
+          # Isolated causal witness at exact public f04e runtime. The original full
+          # suite stayed at phase -1 in both trials; its Person placement is a fixture
+          # precondition, not a reason to change the game's line-of-sight behavior.
+          const AI = preload("res://tests/ai_checks.gd")
+          const Tyrant = preload("res://actors/moves/tyrant.gd")
+          var game
+          var person: Person
+          var checks := 0
+          var fails := 0
+          
+          
+          func _initialize() -> void:
+          	run.call_deferred()
+          
+          
+          func ck(ok: bool, label: String) -> void:
+          	checks += 1
+          	if not ok:
+          		fails += 1
+          	print("TYRANT_CAUSAL_", "PASS " if ok else "HOLD ", label)
+          
+          
+          func label_of(body) -> String:
+          	return str(body.name)+":"+body.get_class() if is_instance_valid(body) else "none"
+          
+          
+          func ready_trial() -> CharacterBody3D:
+          	game.hp = game.progress.max_hp()
+          	game.player.move(Vector2.ZERO)
+          	game.player.velocity = Vector3.ZERO
+          	game.player.jump_requested = false
+          	game.player.jump_wait = 0
+          	game.player.crouch(false)
+          	game.player.rotation.y = 0.
+          	game.player.position = Vector3(0,.003,28)
+          	await physics_frame
+          	var foe := AI.lone("tyrant",Vector3(0,.003,15))
+          	var brain = foe.get_node("Brain")
+          	brain.ploy.roared = true
+          	if brain.squad:
+          		brain.squad.holders.claws.clear()
+          		brain.squad.waiting.clear()
+          	foe.rotation.y = PI
+          	return foe
+          
+          
+          func ray_body(foe: CharacterBody3D, height: float, origin_height: float) -> Node:
+          	return game.ray(foe.position+Vector3.UP*origin_height,game.player.position+Vector3.UP*height,[foe.get_rid()]).get("collider")
+          
+          
+          func old_inline() -> void:
+          	# Exact old placement precedes eyes/PAW. Wait a physics frame for the
+          	# real Person collider to enter the narrow ray, not a test-only fake ray.
+          	person.position = Vector3(0,0,21)
+          	var foe := await ready_trial()
+          	await physics_frame
+          	person.position = Vector3(0,0,21)
+          	await physics_frame
+          	var brain = foe.get_node("Brain")
+          	var lower := ray_body(foe,.8,.8)
+          	var upper := ray_body(foe,1.6,brain.eyes.high)
+          	var lower_sight := ray_body(foe,1.,brain.eyes.high)
+          	print("TYRANT_OLD_INLINE_RAY person=",person.name," layer=",person.collision_layer," open_ground=",label_of(lower)," sight1=",label_of(lower_sight)," sight1_6=",label_of(upper))
+          	var committed := false
+          	for i in 12:
+          		person.position = Vector3(0,0,21)
+          		brain.act()
+          		await physics_frame
+          		committed = committed or brain.ploy.step>=0
+          	print("TYRANT_OLD_INLINE_STATE phase=",brain.ploy.step," sees=",brain.eyes.sees," actual_open_ground=",brain.ploy.open_ground()," foe=",foe.position)
+          	ck(lower==person and person.collision_layer!=0 and not committed,"actual pre-PAW line blocked by real inline Person — original timing can never initiate charge")
+          	AI.remove(foe)
+          	await physics_frame
+          
+          
+          func trial(dodge: bool) -> Dictionary:
+          	# Same original coordinates, same wall, same actual player/foe physics.
+          	# The real bystander enters only after PAW has committed to its way.
+          	person.position = Vector3(6,0,21)
+          	var foe := await ready_trial()
+          	await physics_frame
+          	var brain = foe.get_node("Brain")
+          	var hp: int = game.hp
+          	var committed := false
+          	var exception := false
+          	var all_inline_collidable := true
+          	var dazed := 0.
+          	var max_x := 0.
+          	var last_phase := -2
+          	var elapsed := 0
+          	var blocker := ray_body(foe,.8,.8)
+          	print("TYRANT_CORRECTED_START dodge=",dodge," player=",game.player.position," foe=",foe.position," open_ray=",label_of(blocker)," person=",person.position," layer=",person.collision_layer)
+          	for i in 260:
+          		elapsed = i+1
+          		var inline: bool = brain.ploy.step==Tyrant.CHARGE
+          		person.position = Vector3(0,0,21) if inline else Vector3(6,0,21)
+          		if inline and person.collision_layer==0:
+          			all_inline_collidable = false
+          		brain.act()
+          		if brain.ploy.step!=last_phase:
+          			last_phase = brain.ploy.step
+          			print("TYRANT_CAUSAL_PHASE dodge=",dodge," tick=",elapsed," phase=",last_phase," sees=",brain.eyes.sees," foe=",foe.position," player=",game.player.position)
+          		committed = committed or brain.ploy.step==Tyrant.CHARGE
+          		game.player.move(Vector2(1,0) if dodge and brain.ploy.step==Tyrant.CHARGE and game.player.position.x<3.4 else Vector2.ZERO)
+          		await physics_frame
+          		max_x = maxf(max_x,absf(game.player.position.x))
+          		dazed = maxf(dazed,brain.open)
+          		exception = exception or foe.get_collision_exceptions().has(person)
+          		if brain.ploy.step==Tyrant.DAZED:
+          			break
+          	var result := {"damage":hp-game.hp,"dazed":dazed,"committed":committed,"bystander_exception":exception,"inline_collidable":all_inline_collidable,"max_x":max_x,"elapsed":elapsed,"phase":brain.ploy.step}
+          	print("TYRANT_CORRECTED_END dodge=",dodge," result=",result)
+          	AI.remove(foe)
+          	game.player.move(Vector2.ZERO)
+          	await physics_frame
+          	return result
+          
+          
+          func run() -> void:
+          	var zone = load("res://main.tscn").instantiate()
+          	root.add_child(zone)
+          	for i in 15:await physics_frame
+          	game = zone.get_node("Game")
+          	AI.game = game
+          	AI.tree = self
+          	var gate: Dictionary = game.yard.defense.lanes[0]
+          	var wave = game.yard.defense
+          	for i in 200:
+          		var path: PackedVector3Array = NavigationServer3D.map_get_path(wave.get_world_3d().navigation_map,wave.ground(gate.entry),wave.ground(gate.end),true)
+          		if path.size()>1 and path[-1].distance_to(wave.ground(gate.end))<.05:break
+          		OS.delay_msec(10)
+          		await physics_frame
+          	AI.hurry(10)
+          	await physics_frame
+          	if game.targets.has(game.dummy):
+          		game.targets.erase(game.dummy)
+          		game.dummy.queue_free()
+          	game.people.armed = false
+          	game.invincible = false
+          	seed(41)
+          	# Old fixture picked here.values()[0], which could be indoors. Report that
+          	# real first actor and use an actual currently collidable Person rather
+          	# than modifying any actor's collision layer or mocking the collider.
+          	var first = game.people.here.values()[0] if not game.people.here.is_empty() else null
+          	print("TYRANT_CAUSAL_ORIGINAL_FIRST ",label_of(first)," layer=",(first.collision_layer if first else -1))
+          	if first is Person and first.collision_layer!=0:
+          		person = first
+          	else:
+          		var ids: Array = game.people.here.keys()
+          		ids.sort()
+          		for id in ids:
+          			var candidate = game.people.here[id]
+          			if candidate is Person and candidate.collision_layer!=0:
+          				person = candidate
+          				break
+          	ck(is_instance_valid(person) and person.collision_layer!=0,"actual collidable ordinary Person available without modifying collision")
+          	if not person:
+          		quit(2)
+          		return
+          	var home := person.global_transform
+          	var wall := AI.block(Vector3(0,1.5,34),Vector3(8,3,1))
+          	await old_inline()
+          	var standing := await trial(false)
+          	var dodging := await trial(true)
+          	ck(standing.committed and dodging.committed,"both actual trials entered committed charge")
+          	ck(standing.bystander_exception and dodging.bystander_exception and standing.inline_collidable and dodging.inline_collidable,"both actual charges encounter collidable Person and use existing exception")
+          	ck(standing.damage>20 and dodging.damage==0,"original actual stand >20 versus dodge zero, %d/%d" % [standing.damage,dodging.damage])
+          	ck(maxf(standing.dazed,dodging.dazed)==2.0,"original actual wall stun factor exactly 2")
+          	ck(dodging.max_x>=3.0,"actual dodge moved sideways beyond charge line, not a dormant foe")
+          	person.global_transform = home
+          	wall.queue_free()
+          	game.hp = game.progress.max_hp()
+          	AI.hurry(1)
+          	zone.queue_free()
+          	await process_frame
+          	await process_frame
+          	print("TYRANT_CAUSAL_RESULT passed=",checks-fails," failed=",fails)
+          	quit(0 if fails==0 else 1)
+          GD
+          echo '24a33c2ad13023fbb0a615ff9e46700bc1c40d3acd02294771a7dc5fa97a3524  '"$RUNNER_TEMP/tyrant_causal.gd" | sha256sum -c -
+          cp "$RUNNER_TEMP/tyrant_causal.gd" "$out/tyrant-causal.gd"
+      - name: Fresh actual native import and bounded causal scenario
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/tyrant-causal"
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK V0_RELAY TRAILER_DIR WORLD_VIEW BRAZOS_ART
+          export XDG_DATA_HOME="$RUNNER_TEMP/tyrant-profile/data" XDG_CONFIG_HOME="$RUNNER_TEMP/tyrant-profile/config" XDG_CACHE_HOME="$RUNNER_TEMP/tyrant-profile/cache"
+          export CAUSAL_OUT="$out"
+          python - <<'PY'
+          import os,re,subprocess,json
+          from pathlib import Path
+          out=Path(os.environ["CAUSAL_OUT"])
+          ledger={}
+          def run(label,args,limit):
+              file=out/(label+".log")
+              with file.open("wb") as f:
+                  try:rc=subprocess.run(args,stdout=f,stderr=subprocess.STDOUT,timeout=limit).returncode
+                  except subprocess.TimeoutExpired:rc="TIMEOUT"
+              ledger[label]=rc
+              (out/"actual-exits.json").write_text(json.dumps(ledger,indent=2)+"\n")
+              log=file.read_text(errors="replace")
+              print(log if label=="native" else log[-10000:])
+              assert rc==0,(label,rc)
+              assert not re.search(r"SCRIPT ERROR|ERROR:|Parse Error:|TYRANT_CAUSAL_HOLD",log),label
+              return log
+          run("import",["godot","--headless","--path","src","--import"],420)
+          result=run("native",["godot","--headless","--path","src","--script",os.path.join(os.environ["RUNNER_TEMP"],"tyrant_causal.gd")],180)
+          assert "TYRANT_CAUSAL_RESULT passed=7 failed=0" in result.splitlines(),result[-1000:]
+          PY
+          git diff HEAD --exit-code -- src content tools assets artifacts
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())' > "$out/render-inputs-after.txt"
+          cmp "$out/render-inputs-before.txt" "$out/render-inputs-after.txt"
+          echo ACTUAL_TYRANT_CAUSAL_SOURCE_NATIVE_ZERO
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: f04e-exact-tyrant-causal-witness
+          path: ${{ runner.temp }}/tyrant-causal/
+          if-no-files-found: error
+          retention-days: 7
