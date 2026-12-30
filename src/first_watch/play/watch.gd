@@ -29,7 +29,7 @@ var field_test := false
 var closed := false
 
 
-func start(parent, mode: String) -> bool:
+func start(parent, mode: String, reviewed_owner_checkpoint: String="") -> bool:
 	name = "FirstWatch"
 	host = parent
 	game = host.game
@@ -70,6 +70,12 @@ func start(parent, mode: String) -> bool:
 	Commission.withdraw_dummy(game)
 	Commission.night(game)
 	if mode=="continue":
+		if not reviewed_owner_checkpoint.is_empty():
+			# Initial owner choice is bound to this exact verified checkpoint.
+			# Recheck on disk immediately before ordinary strict restore.
+			if FileAccess.get_sha256(ConvoyState.SLOT)!=reviewed_owner_checkpoint.sha256_text():
+				return false
+			return game.saves.restore(reviewed_owner_checkpoint)
 		return game.saves.load_game()
 	opening.begin()
 	return true

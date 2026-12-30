@@ -3,6 +3,7 @@ extends Node
 # The host still owns the world streamer. A campaign and the free travel desk
 # have separate save slots and distinct entry points into the same scene.
 const Prefs = preload("res://first_watch/ui/preferences.gd")
+const FleetChoice = preload("res://vehicles/owner_fleet_choice.gd")
 const ARCHIVE_PREFIX := "first-watch.archive."
 var title := preload("res://first_watch/ui/title.gd").new()
 var host
@@ -53,6 +54,10 @@ func pick(mode: String) -> void:
 				return
 			if mode=="new" and not archive_before_new():
 				home("Could not preserve your existing checkpoint. New game was not started.")
+				return
+			FleetChoice.reset_launch(mode)
+			if mode=="continue" and not FleetChoice.prepare_continue():
+				home("The selected owner vehicle or its verified fit is unavailable. Your checkpoint is unchanged.")
 				return
 			pending = mode
 			title.loading = host.menu
@@ -146,6 +151,11 @@ func arrive() -> bool:
 		return false
 	var mode := pending
 	pending = ""
+	if not FleetChoice.confirm_launch(host.game.car):
+		FleetChoice.reset_launch("cancel")
+		exit_to_title("The requested measured owner vehicle did not build. Your checkpoint is unchanged.")
+		return true
+	var reviewed_checkpoint:=FleetChoice.take_verified_checkpoint()
 	title.loading = null
 	title.hide()
 	host.menu.hide()
@@ -158,7 +168,7 @@ func arrive() -> bool:
 	var watch = preload("res://first_watch/play/watch.gd").new()
 	host.game.watch = watch
 	host.game.add_child(watch)
-	if not watch.start(host,mode):
+	if not watch.start(host,mode,reviewed_checkpoint):
 		exit_to_title("Can't read this checkpoint. Your original file is still safe.")
 	return true
 
@@ -167,6 +177,7 @@ func aborted(reason: String) -> bool:
 	if not pending:
 		return false
 	pending = ""
+	FleetChoice.reset_launch("cancel")
 	home("" if host.menu.cancelled else reason)
 	return true
 

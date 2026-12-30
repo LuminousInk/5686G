@@ -183,6 +183,10 @@ static func bay(game, kind: String, cursor: int) -> Dictionary:
 	var pick: String = car.mods.keys()[cursor]
 	var spec: Dictionary = car.mods[pick]
 	page.keys = [["Enter","Fit"],["X","Clear"],["R","Repair"],["Esc","Leave"]]
+	if not car.bay.owner_offer.is_empty():
+		page.keys.insert(3,["V",str(car.bay.owner_offer.label)])
+	elif not Front.touch and OS.get_environment("LONESTAR_OWNER_FLEET")=="1" and OS.get_environment("LONESTAR_OWNER_FLEET_CAMPAIGN_TEST")=="1" and not OS.get_environment("LONESTAR_OWNER_FLEET_VARIANT").is_empty() and game.watch!=null and game.convoy.active() and ("truck" in game.convoy.fixed) and car.owner_variant_marker.is_empty():
+		page.keys.insert(3,["V","Owner vehicle"])
 	page.detail = {"title":label(pick),"stats":[["Slot",label(spec.slot)],["Damage",str(int(spec.damage))],["Hull","%d / %d" % [car.hp,car.max_hull()]]]+price(game,spec.cost),
 		"text":"Repair uses 2 metal and 1 rubber." if car.bay.near() else "Park the truck within seven metres of the terminal."}
 	return page

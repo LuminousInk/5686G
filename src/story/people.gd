@@ -113,6 +113,14 @@ func wanted(row: Dictionary) -> bool:
 # Bring in whoever the story has room for, and let go of whoever it does not.
 func refresh() -> void:
 	for row in cast:
+		# People may already have created classic Pilar before Watch exists.
+		# Re-evaluate only the same existing Day2 actor, never recreate its body/role.
+		if row.id=="pilar" and here.has(row.id) and wanted(row) and preload("res://private_preview/owner_original_pilar.gd").requested(game,row) and not here[row.id].owner_original_pilar_active:
+			var existing=here[row.id]
+			if authored_manifest!=null or not existing.prepare_existing_owner_original_pilar(looks.get(row.look,{})) or not existing.install_owner_original_pilar():
+				push_error("OWNER_ORIGINAL_PILAR_HOLD existing exact selected original appearance or competing presentation")
+				get_tree().quit(2)
+				return
 		if wanted(row)==here.has(row.id):
 			continue
 		if here.has(row.id):
@@ -120,12 +128,21 @@ func refresh() -> void:
 				continue
 			if defenders:
 				defenders.restore(here[row.id])
+			# The outgoing Day1 classic Pilar may still own a physics body until queue_free flushes.
+			# Retire its collision before the signed Day2 replacement runs ordinary ground().
+			if row.id=="pilar" and row.get("look","")=="reyes" and ProjectSettings.get_setting("application/config/owner_private_original_legacy_civilians",false)==true:
+				here[row.id].collision_layer = 0
 			here[row.id].queue_free()
 			here.erase(row.id)
 			continue
 		var body := Person.new()
 		body.setup(game,row,looks.get(row.look,{}))
 		add_child(body)
+		if body.owner_original_pilar_pending:
+			if authored_manifest!=null or not body.install_owner_original_pilar():
+				push_error("OWNER_ORIGINAL_PILAR_HOLD exact selected original appearance or competing authored presentation")
+				get_tree().quit(2)
+				return
 		if absf(body.position.x)>60 or absf(body.position.z)>60:
 			body.position.y = game.corridor.relief.deck(body.position.x-game.corridor.position.x,body.position.z-game.corridor.position.z)+1
 		here[row.id] = body
