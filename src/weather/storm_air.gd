@@ -152,9 +152,14 @@ func roll_weeds(delta: float) -> void:
 # It chatters, it lifts, it goes. Where it lands it stays.
 func tear(delta: float) -> void:
 	for row in tins:
-		var node: MeshInstance3D = row.node
+		# A landed sheet belongs to StormLand's litter; a retired reference
+		# must never be dereferenced again by this live wind loop.
 		if row.down:
 			continue
+		if not is_instance_valid(row.get("node")):
+			row.down = true
+			continue
+		var node: MeshInstance3D = row.node
 		if not row.loose:
 			var shake: float = maxf(storm.wind-.15,0)
 			node.transform = row.seat*Transform3D(Basis(Vector3.RIGHT,-shake*.32*absf(sin(storm.clock*13+node.position.x))),Vector3.ZERO)
