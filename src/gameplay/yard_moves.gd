@@ -9,19 +9,24 @@ const PAINT := ["Oxide","Turquoise","Canary","Ivory","Steel"]
 static func ready() -> bool:
 	# Geometry relocation and visual replacement must activate together. A partial
 	# local archive must never hide or move the baked yard without matching art.
-	for id in ["boxcar_oxide","boxcar_teal","boxcar_ochre","tankcar_bone","tankcar_soot","container_oxide","container_teal","container_ochre","container_bone","boxcar_gate"]:
+	for id in ["railcar/railcar_orange","railcar/railcar_blue","tanker_bone","tanker_soot","flatcar","flatcar_load","tankcar_soot","container_oxide","container_teal","container_ochre","container_bone","boxcar_gate"]:
 		if not ResourceLoader.exists(YardSet.FREIGHT % id,"PackedScene"):
 			return false
 	return ResourceLoader.exists("res://archive/temple/temple.gltf","PackedScene")
 
 
+# Cars parked inside the ring and in the shed: [model, X, Z, heading]. The ring itself belongs to the wall plots.
 static func cars(plan: Dictionary) -> Array:
-	return YardSet.CARS.filter(func(car):
-		return not plan.yard.cars_gone.any(func(gone): return absf(car[1]-gone[0])<.01 and absf(car[2]-gone[1])<.01)).map(func(car):
-		for move in plan.yard.cars_moved:
-			if absf(car[1]-move[0])<.01 and absf(car[2]-move[1])<.01:
-				return [car[0],move[2],move[3],move[4]]
-		return car)
+	return plan.yard.stock
+
+
+static func model(id: String) -> String:
+	return "railcar/"+id if id.begins_with("railcar") else id
+
+
+# How tall a car stands to somebody walking into it. A loaded flat is as good as a wall, an empty one is a stage.
+static func stature(id: String) -> float:
+	return 1.2 if id.ends_with("flatcar") else 2.35 if id.ends_with("flatcar_load") else 3.6
 
 
 # Rows shaped like container stacks, so brush keeps off the plots too.
@@ -30,7 +35,7 @@ static func keep_clear(plan: Dictionary) -> Array:
 	for plot in plan.plots:
 		if plot.size=="wall":
 			for frame in PlotWall.frames(plot):
-				for x in [-2.0,2.0]:
+				for x in ([-5.4,-1.8,1.8,5.4] if plot.side=="cars" and plot.get("yard_layout")=="claude_long" else [-2.0,2.0]):
 					for z in [-1.4,1.4]:
 						var spot: Vector3 = frame*Vector3(x,0,z)
 						rows.append([spot.x,spot.z,absf(frame.basis.z.x)>.7])
@@ -42,9 +47,23 @@ static func keep_clear(plan: Dictionary) -> Array:
 	return rows
 
 
+# Whether a point lies on a building site, or within `spare` metres of one.
+static func on_plot(plan: Dictionary, at: Vector2, spare := 0.0) -> bool:
+	for plot in plan.plots:
+		if plot.size=="wall":
+			continue
+		var half := PlotBuild.size_of(plot)*.5
+		var here := (at-Vector2(plot.position[0],plot.position[1])).rotated(deg_to_rad(plot.yaw))
+		if absf(here.x)<half.x+spare and absf(here.y)<half.z+spare:
+			return true
+	return false
+
+
 static func apply(game, plan: Dictionary) -> void:
-	if not ready():
+	if plan.get("yard_layout")!="claude_long" or not ready():
 		return
+	YardLift.apply(game.get_parent(),plan)
+	YardBays.sink(game.get_parent())
 	var baked: Array = game.cover_stacks.duplicate(true)
 	for move in plan.yard.stacks_moved:
 		for row in game.cover_stacks:
@@ -60,7 +79,7 @@ static func apply(game, plan: Dictionary) -> void:
 	stock.shape = null
 	stock.disabled = true
 	for car in cars(plan):
-		box(zone.get_node("RollingStock"),Vector3(car[1],1.88,car[2]),Vector3(6.8,3.5,2.4),-car[3])
+		box(zone.get_node("RollingStock"),Vector3(car[1],stature(car[0])*.5,car[2]),Vector3(14.06,stature(car[0]),2.4),car[3])
 	# Keep the baked fittings, less the containers painted on the same mesh and the posts and rods they left.
 	var fittings: Node3D = zone.get_node("Services")
 	var view: MeshInstance3D = fittings.get_node("Mesh")
@@ -93,10 +112,10 @@ static func apply(game, plan: Dictionary) -> void:
 		swept.surface_set_material(i,view.mesh.surface_get_material(i))
 	swept.lightmap_size_hint = view.mesh.lightmap_size_hint
 	view.mesh = swept
+	# The baked shed gives way to the brick shop.
 	var shed: Node3D = zone.get_node("Shed9")
-	var middle: Vector3 = (shed.get_node("Mesh").global_transform*shed.get_node("Mesh").get_aabb()).get_center()
-	middle.y = 0
-	shed.global_transform = Transform3D(Basis(Vector3.UP,deg_to_rad(plan.yard.shed[2])),Vector3(plan.yard.shed[0],0,plan.yard.shed[1]))*Transform3D(Basis(),-middle)*shed.global_transform
+	shed.get_node("Mesh").hide()
+	shed.get_node("Collider").set_deferred("disabled",true)
 	YardDress.lay(game,plan)
 	var solid := ConcavePolygonShape3D.new()
 	solid.set_faces(faces)

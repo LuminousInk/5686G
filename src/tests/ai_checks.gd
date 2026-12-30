@@ -30,6 +30,7 @@ static func run(session, check: Callable) -> void:
 	await preload("res://tests/ai_lane_checks.gd").run(game,tree,check,raid,stop)
 	await rifles(check)
 	await search(check)
+	await spotted_mid_search(check)
 	await nerve(check)
 	await slugs(check)
 	await barrels(check)
@@ -218,6 +219,10 @@ static func charge(check: Callable) -> void:
 		var foe := lone("tyrant",Vector3(0,.003,15))
 		var brain = foe.get_node("Brain")
 		brain.ploy.roared = true
+		# Nobody left over from an earlier check still has a turn booked.
+		if brain.squad:
+			brain.squad.holders.claws.clear()
+			brain.squad.waiting.clear()
 		foe.rotation.y = PI
 		var hp: int = game.hp
 		for i in 260:
@@ -270,3 +275,17 @@ static func friends(check: Callable) -> void:
 	guard.queue_free()
 	await stop()
 
+
+# Seen again halfway through a search, he is the errand. They used to finish the old one and stand there.
+static func spotted_mid_search(check: Callable) -> void:
+	var brain = game.spawn_enemy("ghoul",game.player.position+Vector3(0,0,-9)).get_node("Brain")
+	brain.ploy.hunting = true
+	brain.ploy.post = brain.actor.position
+	brain.ploy.gaze = 40
+	brain.eyes.sees = true
+	brain.ploy.found()
+	check.call(not brain.ploy.hunting and brain.ploy.post==Vector3.INF and brain.ploy.destination()==brain.eyes.spot(),
+		"a searcher who sees the player drops the search and comes for them")
+	game.targets.erase(brain.actor)
+	brain.actor.queue_free()
+	await tree.process_frame

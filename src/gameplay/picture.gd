@@ -20,18 +20,21 @@ static func apply(game, level: int) -> void:
 	env.volumetric_fog_enabled = level==2
 	env.ssr_enabled = level==2
 	env.ssao_enabled = level>=1
-	env.sdfgi_enabled = level>=1
-	# Without bounced light the open sky would flood every shadow and the held weapon with blue.
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY if level>=1 else Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("c9ae90")
-	if level==0:
+	# The photographed yard is lit by its own sky and bakes. Bounced light on top would wash it out a second time.
+	var kept: bool = game.get_parent().lighting.hybrid.scanned
+	env.sdfgi_enabled = level>=1 and not kept
+	if not kept:
+		# Without bounced light the open sky would flood every shadow and the held weapon with blue.
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY if level>=1 else Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = Color("c9ae90")
+	if level==0 and not kept:
 		env.ambient_light_energy = .32
 	elif ambient>=0:
 		env.ambient_light_energy = ambient
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY if level>=1 else Environment.REFLECTION_SOURCE_DISABLED
 	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if level<2 else Viewport.SCALING_3D_MODE_BILINEAR
 	view.scaling_3d_scale = [.67,.8,1.0][level]
-	RenderingServer.directional_shadow_atlas_set_size([1024,2048,2048][level],true)
+	RenderingServer.directional_shadow_atlas_set_size([1024,2048,4096][level],true)
 
 
 static func apply_simple(env: Environment, view: Viewport, level: int) -> void:

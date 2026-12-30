@@ -1,0 +1,185 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:ashfall:crews",
+ "type": "object",
+ "properties": {
+  "schema_version": {
+   "const": 1
+  },
+  "beds": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "hands": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9_]{1,31}$"
+   },
+   "uniqueItems": true
+  },
+  "specialists": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9_]{1,31}$"
+   },
+   "uniqueItems": true
+  },
+  "gate": {
+   "type": "array",
+   "minItems": 2,
+   "maxItems": 2,
+   "items": {
+    "type": "number"
+   }
+  },
+  "supper": {
+   "type": "array",
+   "minItems": 2,
+   "maxItems": 2,
+   "items": {
+    "type": "number"
+   }
+  },
+  "rest": {
+   "type": "array",
+   "minItems": 3,
+   "items": {
+    "type": "array",
+    "minItems": 2,
+    "maxItems": 2,
+    "items": {
+     "type": "number"
+    }
+   }
+  },
+  "jobs": {
+   "type": "object",
+   "minProperties": 19,
+   "maxProperties": 19,
+   "propertyNames": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9_]{1,31}$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "does": {
+      "type": "string",
+      "minLength": 1
+     },
+     "knack": {
+      "enum": [
+       "mechanic",
+       "salvage",
+       "cook",
+       "care",
+       "trade",
+       "guard"
+      ]
+     },
+     "clips": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "fits": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]{1,31}$"
+      },
+      "uniqueItems": true
+     },
+     "says": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    },
+    "required": [
+     "does",
+     "knack",
+     "clips",
+     "fits",
+     "says"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "settlers": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 12,
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,31}$"
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1
+     },
+     "look": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,31}$"
+     },
+     "knack": {
+      "enum": [
+       "mechanic",
+       "salvage",
+       "cook",
+       "care",
+       "trade",
+       "guard"
+      ]
+     },
+     "at": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number"
+      }
+     },
+     "clip": {
+      "enum": [
+       "cower",
+       "aim"
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "look",
+     "knack",
+     "at",
+     "clip"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ "required": [
+  "schema_version",
+  "beds",
+  "hands",
+  "specialists",
+  "gate",
+  "supper",
+  "rest",
+  "jobs",
+  "settlers"
+ ],
+ "additionalProperties": false
+}

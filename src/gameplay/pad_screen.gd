@@ -69,7 +69,7 @@ func translate(event: InputEvent) -> InputEvent:
 	var code := 0
 	if event is InputEventJoypadButton and event.pressed:
 		code = JOY.get(event.button_index,0)
-		if kind.is_empty() and code!=KEY_TAB and event.button_index!=JOY_BUTTON_START:
+		if kind.is_empty() and not game.overview.visible and code!=KEY_TAB and event.button_index!=JOY_BUTTON_START:
 			return event
 	elif event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and kind:
 		var worn: bool = kind=="pad" and game.wrist.up()

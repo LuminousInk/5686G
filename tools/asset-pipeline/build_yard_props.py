@@ -14,6 +14,7 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0,str(Path(__file__).parent))
 import freight
+import freight_long
 import shapes
 from shapes import PARTS, add, apply, modify
 from worn_paint import finish_atlas, material
@@ -493,7 +494,7 @@ def signpost():
 KIT = sys.modules[__name__]
 OXIDE,TEAL,OCHRE,BONE,SOOT = (dict(color=(.165,.040,.022),rust=1.10),dict(color=(.060,.120,.108),rust=1.08),dict(color=(.265,.145,.026),rust=1.08),
     dict(color=(.330,.295,.225),rust=1.10,letter=(.020,.022,.022)),dict(color=(.030,.028,.026),rust=1.05))
-LIVERY = {"boxcar_oxide":OXIDE,"boxcar_teal":TEAL,"boxcar_ochre":OCHRE,"tankcar_bone":BONE,"tankcar_soot":SOOT,"boxcar_gate":OXIDE,
+LIVERY = {"boxcar_oxide":OXIDE,"boxcar_teal":TEAL,"boxcar_ochre":OCHRE,"tankcar_bone":BONE,"tankcar_soot":SOOT,"boxcar_gate":OXIDE,"tanker_bone":BONE,"tanker_soot":SOOT,"flatcar":OXIDE,"flatcar_load":OXIDE,
     "container_oxide":OXIDE,"container_teal":TEAL,"container_ochre":OCHRE,"container_bone":BONE}
 JOBS = {"boxcar_oxide":(lambda: freight.boxcar(KIT,"LS 4471"),"freight/boxcar_oxide",4.5,2048),
     "boxcar_teal":(lambda: freight.boxcar(KIT,"LS 2093"),"freight/boxcar_teal",4.5,2048),
@@ -501,6 +502,10 @@ JOBS = {"boxcar_oxide":(lambda: freight.boxcar(KIT,"LS 4471"),"freight/boxcar_ox
     "boxcar_gate":(lambda: freight.boxcar(KIT,"LS 5190",True),"freight/boxcar_gate",4.5,2048),
     "tankcar_bone":(lambda: freight.tankcar(KIT,"LSX 318","WATER"),"freight/tankcar_bone",4.5,2048),
     "tankcar_soot":(lambda: freight.tankcar(KIT,"LSX 702","FUEL OIL"),"freight/tankcar_soot",4.5,2048),
+    "tanker_bone":(lambda: freight_long.tankcar(KIT,"LSX 1140","WATER"),"freight/tanker_bone",6.0,2048),
+    "tanker_soot":(lambda: freight_long.tankcar(KIT,"LSX 1152","FUEL OIL"),"freight/tanker_soot",6.0,2048),
+    "flatcar":(lambda: freight_long.flatcar(KIT,"LSF 306"),"freight/flatcar",6.0,2048),
+    "flatcar_load":(lambda: freight_long.flatcar(KIT,"LSF 311",True),"freight/flatcar_load",6.0,2048),
     "container_oxide":(lambda: freight.container(KIT,"GULFLINE","GLFU 204417 6"),"freight/container_oxide",4.0,2048),
     "container_teal":(lambda: freight.container(KIT,"BRAZOS","BRZU 118602 3"),"freight/container_teal",4.0,2048),
     "container_ochre":(lambda: freight.container(KIT,"PECOS","PCSU 550931 0"),"freight/container_ochre",4.0,2048),

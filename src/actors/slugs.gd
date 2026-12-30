@@ -86,7 +86,7 @@ func land(row: Dictionary, hit: Dictionary) -> void:
 	var body: Object = hit.collider
 	var owner = row.owner if is_instance_valid(row.owner) else null
 	if body==game.player or body==game.car and game.car.driving:
-		game.damage(row.harm)
+		game.damage(row.harm,hit.position-row.way.normalized()*8)
 		game.shake.add(.18)
 	elif body.has_meta("piece") and body.has_meta("at"):
 		game.yard.damage(body.get_meta("at"),row.harm)

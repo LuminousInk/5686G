@@ -21,3 +21,12 @@ elif story.built()
 else
 	Nettie: Four empty plots. They used to be full. I could tell you who lived on every one of them, but you'd have to sit down.
 => END
+
+~ hand
+if story.has("act1_complete")
+	Settler: I came for a night. That was a while ago. Nobody's mentioned it, so I haven't.
+elif story.has("raid_on_time")
+	Settler: They told me it was quiet out here. They were standing a long way off when they said it.
+else
+	Settler: You had a job going and a roof over some of it. That's two more things than the last place.
+=> END

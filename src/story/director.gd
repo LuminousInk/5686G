@@ -12,8 +12,10 @@ var clock := 0.0
 var cues := []
 var built := false
 var opening_armed := false
+var raid_generation := 0
 var sites: Sites
 var hours: Hours
+var opening: Opening
 
 
 func _init(session) -> void:
@@ -27,6 +29,8 @@ func _ready() -> void:
 	add_child(sites)
 	hours = Hours.new(game)
 	add_child(hours)
+	opening = Opening.new(game)
+	add_child(opening)
 	game.story.fired.connect(heard)
 	game.story.moved.connect(moved)
 
@@ -75,7 +79,16 @@ func later(wait: float, what: Callable) -> void:
 func speak(who: String, set_name: String, gap := .4) -> void:
 	for row in words.speaker.get(set_name,[]):
 		if row.get("if",[]).all(game.story.has) and not row.get("unless",[]).any(game.story.has):
-			game.news.say(row.get("who",who),row.say,gap)
+			var line := func(): game.news.say(row.get("who",who),row.say,gap,row.get("unless",[]))
+			# A delayed line belongs only to the same active raid, never a retry or later raid.
+			if row.has("wait"):
+				var generation := raid_generation
+				var raid_label := label
+				later(row.wait,func():
+					if fighting and game.yard.defense.active and raid_generation==generation and label==raid_label and not opening.in_sight() and row.get("if",[]).all(game.story.has) and not row.get("unless",[]).any(game.story.has):
+						line.call())
+			else:
+				line.call()
 
 
 func due() -> String:
@@ -154,9 +167,11 @@ func raid(id: String) -> bool:
 	if not ok:
 		return false
 	label = id
+	raid_generation += 1
 	if id=="raid_prologue": opening_armed = false
 	fighting = true
 	game.notify(plan.get("title","They are back"))
+	game.news.hush()
 	speak("The Tallyman",id)
 	game.story.fired.emit("bell")
 	return true
@@ -173,10 +188,15 @@ func over() -> void:
 	label = ""
 	if id.is_empty():
 		return
+	# Whatever was shouted during the fight is old news now.
+	game.news.hush()
 	# Supplies first, so the news of what comes next is the last thing on the glass.
 	var before_level: int = game.progress.level()
+	var first_completion: bool = not game.story.has(id)
 	game.story.mark(id)
 	speak("Loudspeaker",id+"_after")
+	if id=="raid_640" and first_completion:
+		opening.aftermath()
 	if id=="raid_410":
 		later(3.5,finale)
 	else:

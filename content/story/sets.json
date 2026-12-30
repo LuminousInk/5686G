@@ -675,6 +675,266 @@
    "if": [
     "camp_up"
    ]
+  },
+  {
+   "model": "sets/wooden_crate",
+   "at": [
+    -6.4,
+    0,
+    23.4
+   ],
+   "yaw": 12,
+   "unless": [
+    "raid_640"
+   ]
+  },
+  {
+   "model": "sets/wooden_crate",
+   "at": [
+    -5.4,
+    0,
+    23.7
+   ],
+   "yaw": -6,
+   "unless": [
+    "raid_640"
+   ]
+  },
+  {
+   "model": "sets/wooden_barrels",
+   "at": [
+    -6.8,
+    0,
+    25.2
+   ],
+   "yaw": 40,
+   "unless": [
+    "raid_640"
+   ]
+  },
+  {
+   "model": "sets/wooden_crate",
+   "at": [
+    -6.4,
+    0,
+    23.4
+   ],
+   "yaw": 12,
+   "if": [
+    "dealer_intel_heard"
+   ]
+  },
+  {
+   "model": "sets/wooden_crate",
+   "at": [
+    -5.4,
+    0,
+    23.7
+   ],
+   "yaw": -6,
+   "if": [
+    "dealer_intel_heard"
+   ]
+  },
+  {
+   "model": "sets/wooden_barrels",
+   "at": [
+    -6.8,
+    0,
+    25.2
+   ],
+   "yaw": 40,
+   "if": [
+    "dealer_intel_heard"
+   ]
+  },
+  {
+   "model": "sets/wooden_crate",
+   "at": [
+    -6.6,
+    0.12,
+    23.0
+   ],
+   "yaw": 40,
+   "roll": 62,
+   "if": [
+    "raid_640"
+   ],
+   "unless": [
+    "dealer_intel_heard"
+   ]
+  },
+  {
+   "model": "sets/wooden_crate",
+   "at": [
+    -4.7,
+    0.1,
+    24.5
+   ],
+   "yaw": -70,
+   "tilt": 78,
+   "if": [
+    "raid_640"
+   ],
+   "unless": [
+    "dealer_intel_heard"
+   ]
+  },
+  {
+   "model": "sets/wooden_barrels",
+   "at": [
+    -6.8,
+    0,
+    25.2
+   ],
+   "yaw": 40,
+   "if": [
+    "raid_640"
+   ],
+   "unless": [
+    "dealer_intel_heard"
+   ]
+  },
+  {
+   "model": "sets/sledgehammer",
+   "at": [
+    -5.2,
+    0.03,
+    22.7
+   ],
+   "yaw": 110,
+   "small": true,
+   "if": [
+    "raid_640"
+   ],
+   "unless": [
+    "dealer_intel_heard"
+   ]
+  },
+  {
+   "model": "sets/metal_tool_chest",
+   "at": [
+    -6.6,
+    0,
+    21.6
+   ],
+   "yaw": 25,
+   "if": [
+    "raid_640"
+   ],
+   "unless": [
+    "dealer_intel_heard"
+   ]
+  },
+  {
+   "model": "sets/lantern",
+   "at": [
+    -5.0,
+    0,
+    21.8
+   ],
+   "yaw": 0,
+   "small": true,
+   "light": {
+    "color": "ffb060",
+    "energy": 2.0,
+    "range": 5,
+    "high": 0.35
+   },
+   "if": [
+    "raid_640"
+   ],
+   "unless": [
+    "dealer_intel_heard"
+   ]
+  },
+  {
+   "model": "sets/medical_box",
+   "at": [
+    3.5,
+    0,
+    20.8
+   ],
+   "yaw": 25,
+   "small": true,
+   "if": [
+    "raid_640"
+   ],
+   "unless": [
+    "dealer_intel_heard"
+   ]
+  },
+  {
+   "model": "sets/flood_lights",
+   "at": [
+    -13.4,
+    0,
+    -3.6
+   ],
+   "yaw": 120,
+   "light": {
+    "color": "ffe2b0",
+    "energy": 4.5,
+    "range": 9,
+    "high": 1.7
+   },
+   "if": [
+    "clinic_priority_promised"
+   ]
+  },
+  {
+   "model": "sets/flood_lights",
+   "at": [
+    -13.4,
+    0,
+    -3.6
+   ],
+   "yaw": 120,
+   "light": {
+    "color": "ffe2b0",
+    "energy": 4.5,
+    "range": 9,
+    "high": 1.7
+   },
+   "if": [
+    "both_promised"
+   ]
+  },
+  {
+   "model": "sets/flood_lights",
+   "at": [
+    11.6,
+    0,
+    -12.4
+   ],
+   "yaw": 250,
+   "light": {
+    "color": "ffe2b0",
+    "energy": 4.5,
+    "range": 9,
+    "high": 1.7
+   },
+   "if": [
+    "freight_priority_promised"
+   ]
+  },
+  {
+   "model": "sets/flood_lights",
+   "at": [
+    11.6,
+    0,
+    -12.4
+   ],
+   "yaw": 250,
+   "light": {
+    "color": "ffe2b0",
+    "energy": 4.5,
+    "range": 9,
+    "high": 1.7
+   },
+   "if": [
+    "both_promised"
+   ]
   }
  ]
 }

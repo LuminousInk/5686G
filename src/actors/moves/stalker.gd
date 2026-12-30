@@ -5,6 +5,7 @@ enum {COIL,SPRING,SLIP}
 const RING := 9.0
 # Losing patience brings it in from the front in the end.
 var patience := 420
+var lead := 0.0
 
 
 func begin() -> void:
@@ -23,6 +24,9 @@ func act(distance: float) -> bool:
 		hiss(2.1)
 		phase(COIL,26 if hidden else 20)
 		return true
+	# Pinned against something too far out to pounce: come in by the paths instead.
+	if patience<=0 and distance>=RING+1.5:
+		return false
 	# Pick whichever way round takes it behind the player's back.
 	if brain.clock%40==0:
 		var right: Vector3 = game.player.basis.x
@@ -43,6 +47,7 @@ func run() -> void:
 				brain.show_clip("attack",true,.8)
 				step = SPRING
 				var to: Vector3 = body.position-body.basis.z*(gap+.9)
+				to += ahead(int(gap*3.4),lead)
 				to.y = brain.eyes.spot().y
 				brain.legs.leap(to,maxi(18,int(gap*3.4)),.6)
 		SLIP:

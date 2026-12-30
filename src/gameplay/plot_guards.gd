@@ -7,6 +7,11 @@ const LOOKS := {"brotherhood":"people/soldier_a.glb","rangers":"people/soldier_b
 const ROBOT := "res://archive/robots/Enemy_QuadShell.gltf"
 # Ticks from raising the rifle to the shot in the borrowed clip.
 const AIM := 24
+# Metres inside which a guard does not miss.
+const SURE := 14.0
+const RIFLE := "res://archive/weapon/ember.glb"
+# From the wrist to the middle of the rifle, in the figure's own space.
+const GRIP := Vector3(.03,.03,-.18)
 const Rig = preload("res://actors/humanoid.gd")
 var game
 var rows := []
@@ -19,8 +24,17 @@ func clear() -> void:
 
 
 # Posts are shared by every garrison in plot order, so nobody stands inside anybody.
+# Who was posted last, by plot.
+var roster := []
+
+
 func post(plots) -> void:
+	# A flicker of the lights in the middle of a raid is no reason to stand everybody up afresh.
+	var now := range(plots.sites.size()).map(func(i): return [plots.sites[i].building,plots.sites[i].tier,plots.tier(i).is_empty()])
+	if now==roster and rows and plots.game.yard.defense.active:
+		return
 	clear()
+	roster = now
 	var used := 0
 	# The wall first, by the gates; the ground when nobody can get up there.
 	var stands := []
@@ -30,6 +44,8 @@ func post(plots) -> void:
 	stands.sort_custom(func(a,b): return minf(absf(a.x),absf(a.z))<minf(absf(b.x),absf(b.z))-.01)
 	for spot in plots.plan.posts:
 		stands.append(Vector3(spot[0],0,spot[1]))
+	for row in YardNests.settle(self,plots):
+		rows.append(figure("rangers",row[2],row[1],plots.plan.factions.rangers,row[0]))
 	for i in plots.sites.size():
 		var tier: Dictionary = plots.tier(i)
 		if tier.is_empty() or tier.guards.is_empty():
@@ -66,24 +82,44 @@ func figure(faction: String, guard: Dictionary, at: Vector3, colours: Dictionary
 			model = Visuals.mount(body,{"mesh_path":"res://archive/"+LOOKS.get(faction,"characters/raider.gltf")})
 	if not model:
 		PlotBuild.part(body,[1,"cyl",0,0,0,.5,1.75 if not turret else 1.0,.5,0,"main"],colours)
-	var tag := Label3D.new()
-	tag.text = guard.title.to_upper()
-	tag.font = HudArt.font()
-	tag.font_size = 34
-	tag.pixel_size = .004
-	tag.modulate = HudArt.INK
-	tag.outline_size = 8
-	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	tag.position.y = 1.5 if turret else 2.15
-	tag.visibility_range_end = 14
-	body.add_child(tag)
 	var glare: Node3D = Rig.barrel_flash()
 	if turret:
 		glare.position = Vector3(0,.85,.75)
 	body.add_child(glare)
-	Rig.animate(body,"idle")
+	var held := not turret and arm(model)
+	Rig.animate(body,"aim" if held else "idle")
+	if held:
+		glare.position = Vector3(-.13,1.44,1.12)
 	body.rotation.y = atan2(at.x,at.z)
 	return {"body":body,"guard":guard,"wait":0,"dark":0,"fuse":-1,"target":null,"flash":glare,"high":.95 if turret else 1.5,"turret":turret,"plot":plot,"out":true}
+
+
+# A rifle in the right hand, set once against the aiming pose so it follows the hand from there.
+static func arm(model: Node3D) -> bool:
+	if not model or not ResourceLoader.exists(RIFLE,"PackedScene"):
+		return false
+	var bones := model.find_children("*","Skeleton3D",true,false)
+	var players := model.find_children("*","AnimationPlayer",true,false)
+	if bones.is_empty() or players.is_empty() or not players[0].has_animation("aim") or bones[0].find_bone("RightHand")<0:
+		return false
+	var sk: Skeleton3D = bones[0]
+	players[0].play("aim")
+	players[0].advance(0)
+	var hand := sk.get_bone_global_pose(sk.find_bone("RightHand"))
+	var hook := BoneAttachment3D.new()
+	sk.add_child(hook)
+	hook.bone_name = "RightHand"
+	var gun: Node3D = (load(RIFLE) as PackedScene).instantiate()
+	hook.add_child(gun)
+	gun.transform = hand.affine_inverse()*Transform3D(Basis(Vector3.UP,PI),hand.origin+GRIP)
+	return true
+
+
+# A garrison with no roof or no power stands down at once; the rest keep their posts.
+func leave(plots_out: Array) -> void:
+	for row in rows.filter(func(row): return row.plot in plots_out):
+		row.body.queue_free()
+		rows.erase(row)
 
 
 # Hired guns are paid when the raid starts. Unpaid ones stay in.
@@ -138,15 +174,36 @@ func fight(attackers: Array) -> void:
 func nearest(row: Dictionary, attackers: Array) -> CharacterBody3D:
 	var eye: Vector3 = row.body.position+Vector3.UP*row.high
 	var best: float = row.guard.range+(game.progress.bonus("turret_range") if row.turret else 0)
+	var clear := best
 	var found: CharacterBody3D
 	for enemy in attackers:
 		if not is_instance_valid(enemy) or not game.targets.has(enemy) or not enemy.visible:
 			continue
 		var chest := Creatures.middle(enemy)
-		if eye.distance_to(chest)<best and game.ray(eye,chest,[game.player.get_rid()]).get("collider")==enemy:
+		if eye.distance_to(chest)<minf(best,Weather.reach(clear,enemy.position)) and game.ray(eye,chest,[game.player.get_rid()]).get("collider")==enemy:
 			best = eye.distance_to(chest)
 			found = enemy
 	return found
+
+
+# The gate gun's own flash, report and tracer.
+static func gunfire(game, barrel: Node3D, to: Vector3) -> void:
+	if not barrel.has_meta("glare"):
+		var made: Node3D = Rig.barrel_flash()
+		barrel.add_child(made)
+		made.position = Vector3(0,.05,-.9)
+		barrel.set_meta("glare",made)
+	var glare: Node3D = barrel.get_meta("glare")
+	glare.show()
+	var fade := glare.create_tween()
+	fade.tween_interval(.05)
+	fade.tween_callback(glare.hide)
+	game.audio.spatial("combat.enemy_shot",glare.global_position)
+	trace(game,glare.global_position,to)
+
+
+static func trace(game, from: Vector3, to: Vector3, kind := "blood") -> void:
+	game.armory.vfx.shoot(from,to,to.direction_to(from),kind,false,Color("ffcf7a"),150)
 
 
 func shoot(row: Dictionary) -> void:
@@ -156,4 +213,11 @@ func shoot(row: Dictionary) -> void:
 	row.flash.show()
 	row.dark = 4
 	game.audio.spatial("combat.enemy_shot",row.flash.global_position)
+	var chest := Creatures.middle(row.target)
+	# Sure up close, hopeful at the far end of the lane.
+	var far: float = row.body.position.distance_to(row.target.position)
+	if not row.turret and randf()<clampf((far-SURE)/60,0,.6):
+		trace(game,row.flash.global_position,chest+Vector3(randf_range(-1,1),randf_range(-.6,1),randf_range(-1,1)),"")
+		return
+	trace(game,row.flash.global_position,chest)
 	game.hurt(row.target,int(row.guard.damage)+(game.progress.bonus("turret") if row.turret else 0))

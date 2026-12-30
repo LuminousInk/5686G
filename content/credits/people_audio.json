@@ -3,6 +3,11 @@
 		"Microsoft Rocketbox avatars by Microsoft, MIT licence, https://github.com/microsoft/Microsoft-Rocketbox. Changes: re-rigged, reduced, textures weathered and shrunk, motions resampled.",
 		"Universal Animation Library (Standard) by Quaternius, CC0 1.0, https://quaternius.com. Changes: aim, attack, stagger, die, fix and the brute's motions carried over to other bodies.",
 		"Troll Mauler by piacenti, CC-BY 3.0, https://opengameart.org/content/troll-mauler. Changes: hide and cloth recoloured, textures reduced, new motions applied.",
+		"Fatty by Drummyfish, CC0 1.0, https://opengameart.org/content/fatty. Changes: recoloured, trousers cut, reduced, re-rigged, motions carried over.",
+		"Skinny Troll by piacenti, CC-BY 3.0, https://opengameart.org/content/skinny-troll. Changes: recoloured, reduced, re-rigged, motions carried over.",
+		"Nightmare Hound by piacenti, CC-BY 3.0, https://opengameart.org/content/nightmare-hound. Changes: recoloured, textures reduced, rigged and animated for this game.",
+		"The Horde's armour and tools were modelled for this game with metal and leather surfaces from Poly Haven, CC0 1.0, https://polyhaven.com.",
+		"The limestone, boulders, creosote and dead wood round the Boneyard use scans from Poly Haven, CC0 1.0, https://polyhaven.com.",
 		"Horde vehicles: Zombie Apocalypse Kit by Quaternius, CC0 1.0, https://quaternius.com/packs/zombieapocalypsekit.html. Changes: file names and scale.",
 		"\"Anamalie\" by Kevin MacLeod (incompetech.com), CC-BY 4.0, https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500007. Changes: cut, levelled and re-encoded.",
 		"\"Anguish\" by Kevin MacLeod (incompetech.com), CC-BY 4.0, https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400047. Changes: cut, levelled and re-encoded.",
@@ -65,6 +70,15 @@
 		"Thunder / Lightning Ambience - Field Recording by Gregor Quendel, CC-BY 4.0, https://opengameart.org/content/thunder-lightning-ambience-field-recording. Changes: cut, levelled and re-encoded.",
 		"UI Sound Effects Library by Little Robot Sound Factory, CC-BY 3.0, https://opengameart.org/content/ui-sound-effects-library. Changes: cut, levelled and re-encoded.",
 		"Wind by IgnasD, CC0 1.0, https://opengameart.org/content/wind. Changes: cut, levelled and re-encoded.",
-		"Zombies Sound Pack by artisticdude, CC0 1.0, https://opengameart.org/content/zombies-sound-pack. Changes: cut, levelled and re-encoded."
+		"Zombies Sound Pack by artisticdude, CC0 1.0, https://opengameart.org/content/zombies-sound-pack. Changes: cut, levelled and re-encoded.",
+		"Sound Effects Pack by OwlishMedia, CC0 1.0, https://opengameart.org/content/sound-effects-pack. Changes: cut, layered, filtered and re-encoded.",
+		"Gunshots by kurt, CC0 1.0, https://opengameart.org/content/gunshots. Changes: cut, layered, filtered and re-encoded.",
+		"Footsteps, leather, cloth, armor by HaelDB, CC0 1.0, https://opengameart.org/content/footsteps-leather-cloth-armor. Changes: cut, layered, filtered and re-encoded.",
+		"Crow by fvcalderan, CC0 1.0, https://opengameart.org/content/crow. Changes: cut, layered, filtered and re-encoded.",
+		"Dog barking (mono) by HaelDB, CC0 1.0, https://opengameart.org/content/dog-barking-mono. Changes: cut, layered, filtered and re-encoded.",
+		"Windy Ambient Noise by Some Weirdo, CC0 1.0, https://opengameart.org/content/windy-ambient-noise. Changes: cut, layered, filtered and re-encoded.",
+		"Real Foley SFX: 20 Recorded Sounds by DailySounds, CC-BY 4.0, https://opengameart.org/content/real-foley-sfx-20-recorded-sounds. Changes: cut, layered, filtered and re-encoded.",
+		"Raven by Teh_Bucket, CC0 1.0, https://opengameart.org/content/raven-0. Changes: mirrored half applied, texture reduced, converted.",
+		"Dust storm wind, grit, roar and loose tin: built from Wind by IgnasD (CC0 1.0), Fantozzi's Footsteps by Fantozzi (CC0 1.0), Impact by qubodup (CC0 1.0) and Thunder / Lightning Ambience by Gregor Quendel (CC-BY 4.0). Changes: slowed, filtered, layered and looped."
 	]
 }

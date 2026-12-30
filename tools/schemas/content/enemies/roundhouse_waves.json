@@ -23,6 +23,11 @@
           "zone_id": {
             "const": "roundhouse"
           },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
           "groups": {
             "type": "array",
             "items": {
@@ -45,6 +50,14 @@
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 2
+                },
+                "job": {
+                  "enum": [
+                    "wall",
+                    "power",
+                    "tanker",
+                    "plots"
+                  ]
                 },
                 "delay": {
                   "type": "number",

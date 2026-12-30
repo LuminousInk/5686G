@@ -138,6 +138,7 @@ static func run(game, check: Callable) -> void:
 	await preload("res://tests/beast_checks.gd").run(game,check)
 	await preload("res://tests/creature_checks.gd").run(game,check)
 	await preload("res://tests/feel_checks.gd").run(game,check)
+	await preload("res://tests/body_checks.gd").run(game,check)
 	preload("res://tests/save_checks.gd").settlement(game,check)
 	yard.clear()
 	yard.edit.stock.clear()
@@ -258,6 +259,9 @@ static func assault(game, check: Callable) -> void:
 	for i in 700:
 		wave.advance(enemy)
 		wave.tick += 1
+		# A raid runs this clock every tick. Without it a searcher looks in one corner for good.
+		if wave.squad:
+			wave.squad.tick()
 		await tree.physics_frame
 		if game.hp<game.progress.max_hp():
 			break
@@ -280,6 +284,9 @@ static func assault(game, check: Callable) -> void:
 	for i in 400:
 		wave.advance(enemy)
 		wave.tick += 1
+		# A raid runs this clock every tick. Without it a searcher looks in one corner for good.
+		if wave.squad:
+			wave.squad.tick()
 		await tree.physics_frame
 		if yard.placed.size()<count:
 			break

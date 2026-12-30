@@ -3,6 +3,9 @@ extends RefCounted
 const ROOT := "res://rendering/materials/"
 const MAPS := "res://rendering/baked/"
 const HYBRID = preload("res://rendering/shaders/roundhouse_hybrid_gi.gdshader")
+# Optional photographed surfaces. Without them every surface keeps its painted map.
+const SCANS := "res://archive/yardlook/"
+var scanned := ResourceLoader.exists(SCANS+"dirt_color.webp","Texture2D") and ResourceLoader.exists(SCANS+"scrub_cards.webp","Texture2D")
 var probes := ImageTexture3D.new()
 var cache := {}
 var oil: StandardMaterial3D
@@ -18,7 +21,16 @@ func _init() -> void:
 
 
 func texture(id: String) -> Texture2D:
-	return load(ROOT+id+".png")
+	var scan := SCANS+id+".webp"
+	return load(scan if scanned and ResourceLoader.exists(scan,"Texture2D") else ROOT+id+".png")
+
+
+# The yard floor's own maps, shared by the baked apron, the berms and the sidings.
+func earth(skin: ShaderMaterial) -> void:
+	for row in [["dirt","dirt"],["sand","soil"],["stone","ballast"]]:
+		skin.set_shader_parameter(row[0]+"_color",load(SCANS+row[1]+"_color.webp"))
+		skin.set_shader_parameter(row[0]+"_normal",load(SCANS+row[1]+"_normal.webp"))
+	skin.set_shader_parameter("dirt_orm",load(SCANS+"dirt_orm.webp"))
 
 
 func surface(instance: MeshInstance3D, mat: StandardMaterial3D) -> Material:
@@ -60,32 +72,52 @@ func surface(instance: MeshInstance3D, mat: StandardMaterial3D) -> Material:
 		var c := mat.albedo_color.srgb_to_linear()
 		tint = Vector3(c.r,c.g,c.b)
 		if id == "Rail":
-			tint = Vector3(4.4,4.6,4.9)
+			tint = Vector3(1.15,1.05,.98) if scanned else Vector3(4.4,4.6,4.9)
 		elif stone:
 			set_id = "soil"
 		elif paint:
-			set_id = "concrete"
+			set_id = "iron" if scanned else "concrete"
+		elif scanned and id == "Timber":
+			set_id = "timber"
+			tint = Vector3(.8,.78,.76)
 		elif id != "Dummy":
 			tint *= 16.0
 	var values := {
 		"pigment": mat.albedo_texture if train else texture(set_id+"_color"),
 		"relief": mat.normal_texture if train else texture(set_id+"_normal"),
 		"orm": mat.roughness_texture if train else texture(set_id+"_orm"),
-		"soil": texture("soil_color"), "soil_normal": texture("soil_normal"),
-		"soil_orm": texture("soil_orm"), "volume": probes,
+		"soil": load(ROOT+"soil_color.png"), "soil_normal": load(ROOT+"soil_normal.png"),
+		"soil_orm": load(ROOT+"soil_orm.png"), "scanned": scanned, "sleeper": id=="Timber", "rail": id=="Rail", "volume": probes,
 		"dynamic_probe": atlas.is_empty(), "dummy": id=="Dummy",
 		"train": train, "grille": id=="SteamLoco03", "tint": tint,
 		"ballast": id=="Ballast", "stone": stone, "weathered_paint": paint,
 		"apron": id=="Concrete", "pit": id=="Wet", "masonry": brick,
-		"steel": iron or id=="Truss", "scale_m": 5.5 if floor_mat else 3.2,
+		"steel": iron or id=="Truss", "scale_m": size(set_id) if scanned else 5.5 if floor_mat else 3.2,
 		"label": 1 if id=="Stencil" else (2 if id=="Warning" else 0),
 		"plate": texture("warning" if id=="Warning" else "shed")
 	}
+	if scanned and id in ["Concrete","Ballast"]:
+		earth(shader)
 	if not atlas.is_empty():
 		values["irradiance"] = load(MAPS+atlas+".exr")
 	for param in values:
 		shader.set_shader_parameter(param,values[param])
 	return shader
+
+
+# Soil for whatever lies on top of the baked floor. Kept with the other skins, so evening turns it down with them.
+func soil() -> ShaderMaterial:
+	if not cache.has("soil"):
+		var skin := ShaderMaterial.new()
+		skin.shader = preload("res://world/yard_soil.gdshader")
+		earth(skin)
+		cache["soil"] = skin
+	return cache["soil"]
+
+
+# Metres covered by one repeat of each photographed surface.
+func size(id: String) -> float:
+	return {"brick":3.0,"iron":2.0,"cast":2.2,"concrete":3.0,"timber":.9}.get(id,3.2)
 
 
 func enable(value: bool) -> void:

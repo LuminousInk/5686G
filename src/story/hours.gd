@@ -5,9 +5,13 @@ extends Node
 # The yard's bounce light is baked for the afternoon, so it is turned down as the sun goes and a light grade does the rest.
 const LOOKS := {
 	# brightness, saturation, shadows, highlights, sun colour, sun strength, lamps, bounced light, darkness, clock out on the road
-	"noon":[1.0,.9,Color(0,0,0),Color(1,1,1),Color("ffe2b8"),1.0,1.0,1.0,0.0,15.9],
-	"late":[.97,.94,Color(.012,.006,0),Color(1,.96,.88),Color("ffd2a0"),1.0,1.1,1.0,0.0,16.4],
+	"noon":[1.0,.94,Color(0,0,0),Color(1,1,1),Color("fff3e2"),1.0,1.0,1.0,0.0,15.9],
+	"late":[.98,.95,Color(.006,.004,.002),Color(1,.985,.95),Color("ffe6c8"),1.0,1.1,1.0,0.0,16.4],
 	"sunset":[.94,.98,Color(.022,.01,.014),Color(1,.9,.78),Color("ffa765"),.95,1.5,.9,.1,17.5],
+	# A raid outside the story: the sun goes low and gold over whoever is coming up the track.
+	"raid":[.97,1.0,Color(.008,.007,.012),Color(1,.955,.84),Color("ffdba6"),1.05,1.6,.62,.1,17.6],
+	# The yard exactly as it is lit with no story running.
+	"plain":[1.0,1.0,Color(0,0,0),Color(1,1,1),Color(1,1,1),1.0,1.0,1.0,0.0,15.9],
 	"dusk":[.92,.9,Color(.014,.012,.03),Color(.95,.92,1),Color("e58f7a"),.42,2.0,.55,.45,18.1],
 	"night":[1.0,.86,Color(.004,.008,.018),Color(.9,.95,1),Color("9fbcff"),.3,2.6,.36,1.0,20.0],
 	"small":[1.0,.82,Color(.003,.01,.018),Color(.88,.96,1),Color("8fb2f2"),.26,2.8,.32,1.0,20.0],
@@ -20,6 +24,11 @@ var game
 var now := []
 var goal := "noon"
 var ramp := GradientTexture1D.new()
+var lent := false
+# How far a raid has pulled the sun down, and where it stood.
+const SINK := 15.0
+var low := 0.0
+var height := 0.0
 var strength := -1.0
 var lamp := 1.0
 var yard: NightYard
@@ -46,20 +55,27 @@ func clock() -> String:
 
 
 func _process(delta: float) -> void:
-	if not game.director.acting or not game.story:
+	# A storm brings its own light, so a raid inside one borrows nothing.
+	var raid: bool = game.yard.defense.active and game.storm.phase==Weather.Phase.CALM
+	if not game.story or not game.director.acting and not raid and not lent:
 		return
-	goal = TIMES.get(game.story.quests["act1_timetable"].stage,"noon")
+	goal = TIMES.get(game.story.quests["act1_timetable"].stage,"noon") if game.director.acting else "plain"
+	if raid and goal in ["plain","noon","late"]:
+		goal = "raid"
 	var to: Array = LOOKS[goal]
 	var light = game.get_parent().lighting
 	if strength<0:
 		strength = light.sun.light_energy
 		colour = light.sun.light_color
+		height = light.sun.rotation_degrees.x
 		lamp = light.lamp.light_energy
 	if now.is_empty():
-		now = to.duplicate()
+		now = to.duplicate() if game.director.acting else LOOKS.plain.duplicate()
+	lent = not game.director.acting
 	# Half a minute from one hour to the next, unless nobody is looking.
 	var ease_in := 1.0 if game.news.reading() else 1-exp(-delta*.16)
-	var still := true
+	var still := is_equal_approx(low,float(goal=="raid"))
+	low = lerpf(low,float(goal=="raid"),ease_in)
 	for i in to.size():
 		if to[i] is Color:
 			still = still and now[i].is_equal_approx(to[i])
@@ -67,28 +83,61 @@ func _process(delta: float) -> void:
 		else:
 			still = still and is_equal_approx(now[i],to[i])
 			now[i] = lerpf(now[i],to[i],ease_in)
+	if still and lent and goal=="plain":
+		rest()
+		return
+	cast()
+	if not still or Engine.get_process_frames()%30==0:
+		tint()
+
+
+# Hands the yard back the way a raid found it, at once.
+func rest() -> void:
+	if not lent:
+		return
+	lent = false
+	now = LOOKS.plain.duplicate()
+	low = 0
+	cast()
+	tint()
+	game.get_parent().lighting.env.adjustment_color_correction = null
+	now = []
+
+
+func cast() -> void:
+	var light = game.get_parent().lighting
 	light.sun.light_energy = strength*now[5]
 	light.sun.light_color = colour*now[4]
+	light.sun.rotation_degrees.x = height+SINK*low
 	light.lamp.light_energy = lamp*now[6]
 	fill(light,now[7])
 	yard.set_dark(now[8])
-	if not still or Engine.get_process_frames()%30==0:
-		ramp.gradient.set_color(0,now[2])
-		ramp.gradient.set_color(1,now[3])
-		grade(light.env)
-		var outside = game.corridor.daylight
-		if outside and is_instance_valid(outside):
-			grade(outside.environment)
-			if not is_equal_approx(outside.current_time,now[9]):
-				outside.current_time = now[9]
-			outside.ambient_energy = lerpf(.66,.5,now[8])
-			# The far skyline is painted for daylight.
-			var ridge: Node3D
-			for child in outside.get_children():
-				if child is MeshInstance3D and child.material_override is ShaderMaterial and child.extra_cull_margin>9000:
-					ridge = child
-			if ridge:
-				ridge.visible = now[8]<.6
+	var above = game.get_node("YardSet").dome
+	if above:
+		# The pictured sky takes the hour's colour with the sun.
+		var hue: Color = Color.WHITE.lerp(now[4],lerpf(.55,.25,low))*lerpf(.30,1.0,clampf(now[5],0,1))
+		above.mesh.material.set_shader_parameter("hour",Vector3(hue.r,hue.g,hue.b))
+
+
+func tint() -> void:
+	var light = game.get_parent().lighting
+	ramp.gradient.set_color(0,now[2])
+	ramp.gradient.set_color(1,now[3])
+	grade(light.env)
+	# What a raid borrows it borrows for the yard alone.
+	var outside = game.corridor.daylight if game.director.acting else null
+	if outside and is_instance_valid(outside):
+		grade(outside.environment)
+		if not is_equal_approx(outside.current_time,now[9]):
+			outside.current_time = now[9]
+		outside.ambient_energy = lerpf(.66,.5,now[8])
+		# The far skyline is painted for daylight.
+		var ridge: Node3D
+		for child in outside.get_children():
+			if child is MeshInstance3D and child.material_override is ShaderMaterial and child.extra_cull_margin>9000:
+				ridge = child
+		if ridge:
+			ridge.visible = now[8]<.6
 
 
 func grade(env: Environment) -> void:
@@ -112,6 +161,7 @@ func fill(light, level: float) -> void:
 			if lamp is OmniLight3D:
 				bounced[lamp] = lamp.light_energy
 	light.env.ambient_light_energy = ambient*level
+	YardLight.dim(game.get_parent(),level)
 	light.env.fog_light_energy = maxf(level,.12)
 	for lamp in bounced:
 		lamp.light_energy = bounced[lamp]*maxf(level,.3)

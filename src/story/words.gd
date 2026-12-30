@@ -103,7 +103,7 @@ func learn(amount: int) -> void:
 		game.notify("Level %d   ·   %s" % [game.progress.level(),"PAD > Perks" if touch_controls() else "Tab) Pick a perk"])
 
 
-# Ticket's shelves, opened from the conversation.
+# Quartermaster's shelves, opened from the conversation.
 func trade() -> void:
 	game.ticket.open_shop()
 

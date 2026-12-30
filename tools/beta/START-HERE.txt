@@ -1,62 +1,48 @@
-L O N E   S T A R                                      TEXAS / FIELD EDITION
+FALLOUT: LONE STAR                                          PRIVATE PLAYTEST
 ==============================================================================
-PRIVATE PLAYTEST     •     Single player     •     Keyboard and mouse
+Extract the whole folder first, then open LoneStar.exe. Keep every file
+together. No account, editor or internet needed. The program is unsigned, so
+Windows may warn you: "More info", then "Run anyway", if a friend sent it.
 
-Extract the entire folder before launching. Keep the executable, LoneStar.pck
-and both shared libraries together. No editor, network or account required.
+Use 64-bit Windows 10 or 11 and a real graphics card with a current driver.
+The first start is slow while the picture is prepared. F11 is full screen,
+F4 is sound, F10 shows the frame counter.
 
-    Windows x64     LoneStar.exe
-    Linux x64       ./LoneStar.x86_64   (chmod +x LoneStar.x86_64 if needed)
-
-Use a Vulkan-capable graphics card with a current driver. Allow a moment on
-the first visit while the renderer prepares shaders. F11 toggles fullscreen.
-F4 toggles sound. The Windows executable is unsigned.
-F10 toggles the frame and streaming counters. During F1 travel, press Esc
-to return to your previous position. A stalled route rolls back automatically.
-
-FIRST RUN   /   BRAZOS BONEYARD
+FIRST RUN
 ------------------------------------------------------------------------------
-01  Start in Temple. Follow the gold pointer to Ticket. Get within a few
-    steps, aim at the quartermaster and press E. Pick numbered responses.
-    Ask about Locomotive No. 6, read its maintenance tag and report back.
+Pick "New story". What is left of your convoy has just made it to Brazos
+Boneyard, and something followed it. Go where the marker points, talk to
+people with E, and answer with the number keys.
 
-02  Press F2 to track supplies or the truck. Visit the green locker beside
-    Ticket. Aim at it and press E to loot. Save on foot with F5 before a raid.
-
-03  Try B to build, then 1 for a barricade or 6 for the boxcar gate. Aim
-    toward open, level ground nearby and click. Esc ends build mode.
-    Press M to scout the three approaches. Close the map, then press V
-    when ready. Follow the red pointer toward incoming attackers.
-
-04  F1 opens the travel desk. Pick a destination with W/S and Enter, or
-    point and click. This playtest unlocks a selected stop and moves your
-    truck there. Resume with Esc. Travel on foot between raids. Finish any
-    conversation or close the active panel first.
-
-NIGHT MAIL   /   FIVE LOST DISPATCHES
+THE YARD
 ------------------------------------------------------------------------------
-Visit the five city stops in any order. Follow the gold pointer to an amber
-lamp. Face the green mail box within three metres and press E. Left and
-right flip pages. F3 opens your collection on foot. Each dispatch pays once.
-F5 saves your collection. The travel desk marks recovered stops with stars.
+Six plots: four around the turntable and two big ones inside the train shed,
+either side of the engine. Walk up to a plot sign and press E, choose a
+building, and the crew raises it. Each has three levels. Levels and later
+plots need power, so look after the powerhouse. The best buildings belong to
+factions, and a faction will not share a yard with its rival.
 
-FIELD KEYS
+Press V when you are ready for the next raid. Read the sky: a dust storm
+hides them as well as it hides you.
+
+KEYS
 ------------------------------------------------------------------------------
-WASD / Shift / Space    Move, sprint, jump       Mouse       Look
-Left / right mouse      Fire, hold to aim        R           Reload
-1–5 / H / F             Weapon, eat, lamp        E           Use or enter/exit
-Tab / N                 Field Pad, Texas map     C           Vehicle camera
-B / 1–6 / left click    Build, select, place     Y           Wire power
-F5 / F9                 Save, load               Esc         Back or pause
+W A S D / Shift / Space   Move, sprint, jump     Mouse        Look
+Left / right mouse        Fire, hold to aim      R            Reload
+C or hold Ctrl            Crouch                 E            Use, talk, enter
+1 to 5                    Weapon                 H / F        Eat, headlamp
+Tab / M / N               Field Pad, yard, map   B            Build
+V                         Next raid              Y            Wire power
+F1                        Travel desk            G            Graphics level
+F5 / F9                   Save, load             Esc          Back or pause
 
-F5 replaces one local save. F9 after a defeat reloads it, or restarts if
-there is no save. Launch any stop before pressing F9 to restore a prior run.
-Saves live in LoneStarPlaytest under %APPDATA% or ~/.local/share.
+IF IT RUNS SLOWLY   Press G on foot to step the graphics down.
 
-The Boneyard has the main gameplay loop. City stops feature Night Mail.
-Look for the arches at Mission San José, the footbridges at River Walk and
-Reunion Tower in the Dallas storm. Some buildings are exterior shells and
-some people, vehicles and equipment still use temporary art.
+KNOWN ROUGH EDGES
+------------------------------------------------------------------------------
+Faction buildings are stand-in models. Some city buildings are empty shells.
+It has not been tried on many computers. If something breaks, say what
+graphics card you have and what you were doing. A screenshot helps.
 
-Independent fan playtest. No affiliation with or endorsement by the rights
-holders. Keep private. Third-party notices are in the Notices directory.
+Not an official Fallout game, and not affiliated with or endorsed by Bethesda.
+Everyone whose work is in it is named under Credits on the title page. Please do not repost this build.

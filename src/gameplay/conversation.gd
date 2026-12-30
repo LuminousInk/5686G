@@ -158,9 +158,13 @@ func show_line(key: String) -> void:
 	if not line:
 		finish()
 		return
-	game.modal = line.character.to_upper()+"\n\n"+line.text+"\n"
+	var speaking: String = line.character
+	# The shared settler book supplies lines, not a replacement identity.
+	if speaking=="Settler" and speaker is Person and speaker.spec.get("settler",false):
+		speaking = String(speaker.spec.name)
+	game.modal = speaking.to_upper()+"\n\n"+line.text+"\n"
 	if speaker.has_method("gesture"):
-		speaker.gesture(line.character,line.tags)
+		speaker.gesture(speaking,line.tags)
 	for response in line.responses:
 		if response.is_allowed:
 			replies.append(response.next_id)

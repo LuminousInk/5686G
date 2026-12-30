@@ -71,4 +71,4 @@ static func burst(session, at: Vector3, harm: int, owner = null, spare = null) -
 	var man: Node3D = session.car if session.car.driving else session.player
 	var gap: float = man.global_position.distance_to(at)
 	if gap<WIDE:
-		session.damage(roundi((owner.spec.game_damage if owner and owner.spec else 15)*lerpf(1.2,.5,gap/WIDE)))
+		session.damage(roundi((owner.spec.game_damage if owner and owner.spec else 15)*lerpf(1.2,.5,gap/WIDE)),at)

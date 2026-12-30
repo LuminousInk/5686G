@@ -3,11 +3,12 @@ extends AnimatableBody3D
 
 # Somebody with a name, a job and somewhere to be. Walks a short round between marks known to be clear,
 # takes shelter in a raid, and says something in passing.
+const JOB := preload("res://story/person_job.gd")
 const Rig = preload("res://actors/humanoid.gd")
 const PACE := 1.25
 const HASTE := 3.4
 const NEAR := 60.0
-const NEAREST := {"lean":["nervous","idle3"],"work":["fix"],"look":["idle2"],"cower":["nervous"],"aim":["idle"],"talk2":["talk"],"talk3":["talk"]}
+const NEAREST := {"hammer":["work"],"lean":["nervous","idle3"],"work":["fix"],"look":["idle2"],"cower":["nervous"],"aim":["idle"],"talk2":["talk"],"talk3":["talk"]}
 var game
 var spec := {}
 var figure: Node3D
@@ -16,6 +17,8 @@ var wait := 0.0
 var walking := false
 var busy := false
 var hiding := false
+var working := false
+var hurry := false
 var going := Vector3.INF
 var trail := []
 var clip := ""
@@ -26,6 +29,10 @@ var stuck := 0.0
 var reload := 0.0
 var flash: Node3D
 var authored_presentation: Node
+# Marks a job gives them, in place of their own, and which job that is.
+var duty := []
+var post_of := []
+var inside := false
 
 
 func setup(session, row: Dictionary, look: Dictionary) -> void:
@@ -71,6 +78,8 @@ func install_authored_presentation(source: Node3D, bindings: Dictionary, offset:
 		adapter.free()
 		return false
 	authored_presentation = adapter
+	# A verified source adapter owns the model pose; no second procedural arm modifier.
+	Hammer.hold(self,false)
 	return true
 
 
@@ -83,7 +92,34 @@ func clear_authored_presentation() -> Node3D:
 	var source: Node3D = adapter.stop()
 	remove_child(adapter)
 	adapter.queue_free()
+	if not walking and not hiding and not inside and JOB.home(self).get("clip","")=="hammer":
+		Hammer.hold(self,true)
 	return source
+
+
+func rounds() -> Array:
+	return duty if duty else spec.spots
+
+
+# Take up a job's marks, or go back to their own. They walk there unless the yard has only just been loaded.
+func employ(spots: Array, at_once := false) -> void:
+	duty = spots
+	spot = 0
+	indoors(false)
+	var goal := mark(rounds()[0])
+	if at_once:
+		position = Vector3(goal.x,position.y,goal.z)
+		walking = false
+		clip = ""
+		ground.call_deferred()
+		settle()
+	else:
+		go(goal,game.plots.crew.life.route(position,goal))
+
+
+func indoors(on: bool) -> void:
+	inside = on
+	collision_layer = 0 if on else 1
 
 
 func mark(row: Dictionary) -> Vector3:
@@ -113,9 +149,18 @@ func post() -> Dictionary:
 
 
 func settle() -> void:
-	var row: Dictionary = post() if hiding and spec.has("raid") else spec.spots[spot]
+	var row: Dictionary = post() if hiding and spec.has("raid") else JOB.home(self)
 	figure.rotation.y = deg_to_rad(row.get("face",0))
 	var pose: String = row.get("clip","idle")
+	Hammer.hold(self,pose=="hammer" and not is_instance_valid(authored_presentation))
+	if pose=="inside":
+		indoors(true)
+		return
+	if pose=="sit" and duty and not hiding:
+		if not has_meta("seat"):
+			seat(position)
+		elif not walking:
+			get_meta("seat").position = position
 	play(["idle","idle2","idle3"][String(name).hash()%3] if pose=="idle" else pose)
 
 
@@ -173,20 +218,26 @@ func alarm(on: bool) -> void:
 	if hiding==on or not spec.has("raid"):
 		return
 	hiding = on
-	go(mark(post()) if on else mark(spec.spots[spot]),post().get("via",[]) if on else [])
+	var worked := inside or not duty.is_empty()
+	indoors(false)
+	working = not on and JOB.due(self)
+	hurry = working
+	var goal := mark(post() if on else JOB.home(self))
+	go(goal,JOB.way(self,goal) if working else game.plots.crew.life.route(position,goal) if worked else post().get("via",[]) if on else [])
 
 
 func go(to: Vector3, via := []) -> void:
 	trail = via.map(func(p): return Vector3(p[0],0,p[1]))+[to]
 	going = trail.pop_front()
+	Hammer.hold(self,false)
 	walking = true
 	clip = ""
-	play("run" if hiding else "walk")
+	play("run" if hiding or hurry else "walk")
 
 
 func _physics_process(delta: float) -> void:
 	var away: float = global_position.distance_to(game.player.global_position)
-	visible = away<NEAR*2.4
+	visible = away<NEAR*2.4 and not inside
 	quiet = maxf(0,quiet-delta)
 	if life:
 		life.active = away<NEAR
@@ -196,8 +247,8 @@ func _physics_process(delta: float) -> void:
 		walk(delta,away)
 		return
 	if hiding:
-		stand(delta)
-	if hiding or spec.get("stay",false):
+		preload("res://story/person_aim.gd").stand(self,delta)
+	if hiding or inside or working or spec.get("stay",false):
 		return
 	if away<5 and not greeted and quiet<=0:
 		greeted = true
@@ -208,10 +259,10 @@ func _physics_process(delta: float) -> void:
 	wait -= delta
 	if wait<=0:
 		wait = randf_range(14,38)
-		if spec.spots.size()>1 and away>2.6:
-			var from := spot
-			spot = (spot+1)%spec.spots.size()
-			go(mark(spec.spots[spot]),spec.spots[spot].get("via",[]) if spot==(from+1)%spec.spots.size() else [])
+		if rounds().size()>1 and away>2.6:
+			spot = (spot+1)%rounds().size()
+			var goal := mark(rounds()[spot])
+			go(goal,game.plots.crew.life.route(position,goal) if duty else rounds()[spot].get("via",[]))
 
 
 func walk(delta: float, away: float) -> void:
@@ -234,48 +285,19 @@ func walk(delta: float, away: float) -> void:
 		stuck += delta
 		if stuck>.2 and clip!="idle":
 			play("idle")
+		# Somebody with work to get to steps round whoever is standing in the way.
+		if duty and stuck>.9:
+			stuck = .01
+			trail.push_front(going)
+			var side := signf(way.cross(global_position.direction_to(game.player.global_position)).y)
+			going = global_position+way.rotated(Vector3.UP,-1.4*(side if side else 1.0))*1.5
 		return
 	if stuck>0:
 		stuck = 0
 		clip = ""
-		play("run" if hiding else "walk")
-	var pace := HASTE if hiding else PACE
+		play("run" if hiding or hurry else "walk")
+	var pace := HASTE if hiding or hurry else PACE
 	global_position += way*minf(pace*delta,flat.length())
 	figure.rotation.y = lerp_angle(figure.rotation.y,atan2(way.x,way.z),1-exp(-delta*7))
 	if Engine.get_physics_frames()%6==get_index()%6:
 		ground()
-
-
-# The ones with rifles pick a target they can see, take their time, and do not always hit.
-func stand(delta: float) -> void:
-	if post().get("clip","")!="aim" or not game.people.armed:
-		return
-	reload -= delta
-	if flash and reload<float(get_meta("beat",1.6))-.07:
-		flash.hide()
-	if reload>0:
-		return
-	reload = randf_range(1.3,2.1)
-	set_meta("beat",reload)
-	var eye := global_position+Vector3.UP*1.5
-	var best := 34.0
-	var goal: Node3D
-	for enemy in game.yard.defense.attackers:
-		if not is_instance_valid(enemy) or not game.targets.has(enemy) or not enemy.visible:
-			continue
-		var chest := Creatures.middle(enemy)
-		var away := eye.distance_to(chest)
-		if away<best and game.ray(eye,chest,[get_rid(),game.player.get_rid()]).get("collider")==enemy:
-			best = away
-			goal = enemy
-	if not goal:
-		return
-	figure.rotation.y = atan2(goal.global_position.x-eye.x,goal.global_position.z-eye.z)
-	if not flash:
-		flash = Rig.barrel_flash()
-		figure.add_child(flash)
-	flash.show()
-	game.audio.spatial("combat.enemy_shot",eye)
-	if randf()<.65:
-		game.people.hits += 1
-		game.hurt(goal,7)

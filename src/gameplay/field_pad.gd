@@ -1,6 +1,6 @@
 extends RefCounted
 
-const TABS := ["Inventory","Resources","Perks","Quests","Settings"]
+const TABS := ["Inventory","Resources","Perks","Quests","Settings","Yard"]
 var game
 var items := {}
 var bodies := {}
@@ -72,7 +72,7 @@ func open(index: int) -> void:
 
 
 func row_count() -> int:
-	return [game.armory.weapons.size()+2+junk.size(),InventoryState.RESOURCES.size(),game.progress.catalog.size(),maxi(1,PadPages.known(game).size()),GameSettings.ROWS.size()][tab]
+	return [game.armory.weapons.size()+2+junk.size(),InventoryState.RESOURCES.size(),game.progress.catalog.size(),maxi(1,PadPages.known(game).size()),GameSettings.ROWS.size(),YardPage.rows(game).size()][tab]
 
 
 # Equip a listed weapon or use the selected supply.
@@ -131,6 +131,9 @@ func input_key(key: int) -> void:
 				use_row()
 			elif tab==2:
 				game.pick_perk(game.progress.catalog.keys()[cursor])
+			elif tab==5:
+				if YardPage.enter(game,cursor):
+					return
 			elif tab==3 and PadPages.known(game) and not game.story.finished(PadPages.known(game)[cursor]):
 				game.story.tracked = PadPages.known(game)[cursor]
 		KEY_R:

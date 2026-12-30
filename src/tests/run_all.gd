@@ -77,14 +77,16 @@ func run() -> void:
 		await ticks(38)
 		check(absf(player.position.y - 0.35) < 0.01 and player.is_on_floor(), "35 cm step")
 		if YardMoves.ready():
-			# The shed behind the north-west plot, met square on from inside the yard.
-			var shed_at := Vector2(-28.8, -24.2)
-			var inward := Vector2(-.363, .932)
-			player.position = Vector3(-30.8, 0.003, -19.0)
+			# The brick shop beside the roundhouse, met square on from inside the yard, clear of the wreck.
+			var shed: Array = zone.get_node("Game").plots.plan.yard.shed
+			var shed_at := Vector2(shed[0], shed[1])
+			var inward := Vector2(0, 1).rotated(-deg_to_rad(shed[2]))
+			var beside := shed_at+inward*12.5+inward.orthogonal()*4.0
+			player.position = Vector3(beside.x, 0.003, beside.y)
 			player.move(-inward)
 			await ticks(80)
 			var stopped := (Vector2(player.position.x, player.position.z)-shed_at).dot(inward)
-			check(stopped > 4.2 and stopped < 5.0, "wall blocks movement")
+			check(stopped > 9.6 and stopped < 10.7, "wall blocks movement")
 		else:
 			# Without the complete freight archive, use the original baked Shed9.
 			player.position = Vector3(-20, 0.003, -10)
@@ -121,13 +123,26 @@ func run() -> void:
 	await motor_pool(game)
 	await power_defense(game)
 	await preload("res://tests/plot_checks.gd").run(game,check)
+	await preload("res://tests/plot_fit_checks.gd").run(game,check)
+	await preload("res://tests/crew_checks.gd").run(game,check)
+	await preload("res://tests/shed_door_checks.gd").run(game,check)
 	await preload("res://tests/town_checks.gd").run(game,check)
 	# The build checks raise their hut on the tanker's patch of floor, so it stands aside for them.
 	game.fixtures.release("fev_tanker").free()
+	# The two shed sites share this floor. Set them outside while the pieces are tried.
+	var rows: Array = game.plots.plan.plots
+	var indoor := range(rows.size()).filter(func(i): return rows[i].size=="major")
+	for i in indoor:
+		rows[i].position[1] -= 200
+		game.plots.show_site(i)
 	await preload("res://tests/build_checks.gd").run(game,check)
+	for i in indoor:
+		rows[i].position[1] += 200
+		game.plots.show_site(i)
 	game.fixtures.refresh()
 	await preload("res://tests/story_checks.gd").run(game,check)
 	await preload("res://tests/sound_checks.gd").run(game,check)
+	await preload("res://tests/storm_checks.gd").run(game,check)
 	await preload("res://tests/highway_drive.gd").run(game,check)
 	await preload("res://tests/reconciled_travel.gd").run(self,scene,zone,game,check)
 	OS.remove_logger(errors)
@@ -200,6 +215,9 @@ func gunplay(game) -> void:
 	game.ticket.close()
 	ok = ok and game.reload_weapon()
 	await ticks(20)
+	# Nothing fires until the magazine has gone home.
+	ok = ok and not game.shoot()
+	await ticks(45)
 	var shots: int = game.audio.counts["combat.gunshot"]
 	ok = ok and game.shoot() and game.audio.counts["combat.gunshot"]==shots+1
 	ok = ok and game.audio.emitters["combat.gunshot"] is AudioStreamPlayer3D and game.audio.emitters["combat.gunshot"].stream!=null and game.saves.save_game()
@@ -260,8 +278,13 @@ func power_defense(game) -> void:
 	ok = ok and yard.defense.start_wave()
 	# This one is about the wiring. The player only watches while the guns work, and a gunner takes its time walking in.
 	game.invincible = true
-	for i in 3600:
+	for i in 7200:
 		await physics_frame
+		# The heavy gunner stands off beyond any turret and takes the wiring apart. He is the player's job.
+		if i>1500:
+			for foe in yard.defense.attackers.duplicate():
+				if is_instance_valid(foe) and foe.visible and foe.get_meta("enemy")=="riveter":
+					game.hurt(foe,20)
 		if not yard.defense.active:
 			break
 	game.invincible = false

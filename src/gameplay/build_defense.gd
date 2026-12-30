@@ -144,6 +144,7 @@ func barrier(enemy: CharacterBody3D) -> Vector3:
 	query.shape = box
 	query.transform = Transform3D(Basis.looking_at(way),enemy.position+way.normalized()*(.1+box.size.z*.5)+Vector3.UP*1.05)
 	query.exclude = [enemy.get_rid(),game.player.get_rid()]
+	query.collision_mask = 1
 	for hit in get_world_3d().direct_space_state.intersect_shape(query,6):
 		if hit.collider.has_meta("piece"):
 			return hit.collider.get_meta("at")
@@ -157,6 +158,7 @@ func track(body: StaticBody3D) -> void:
 
 func _physics_process(delta: float) -> void:
 	if not active:
+		Arrival.gather()
 		return
 	tick += 1
 	if changed and tick%30==0:

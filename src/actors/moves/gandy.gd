@@ -13,6 +13,8 @@ var barrel: Node3D
 var supply := 50
 var taken := 0
 var last := 0
+# Eight shades between them all, kept for the next one.
+static var dyes := {}
 
 
 func begin() -> void:
@@ -21,15 +23,19 @@ func begin() -> void:
 	last = int(brain.spec.max_hp)
 	supply = randi_range(30,120)
 	rest = 90
-	# The dye of the works: sallow green and grey, and no two quite the same.
-	var tint := Color(.5,.66,.42).lerp(Color(.62,.63,.55),randf())
+	# The dye of the works: sallow green and grey, and hardly two the same.
+	var shade := randi()%8
+	var tint := Color(.5,.66,.42).lerp(Color(.62,.63,.55),shade/7.0)
 	for part in body.find_children("*","MeshInstance3D",true,false):
 		for i in part.mesh.get_surface_count() if part.mesh else 0:
 			var paint: Material = part.mesh.surface_get_material(i)
 			if paint is BaseMaterial3D and i==0:
-				paint = paint.duplicate()
-				paint.albedo_color *= tint
-				paint.roughness = .82
+				var key := "%s %d" % [paint.get_rid().get_id(),shade]
+				if not dyes.has(key):
+					dyes[key] = paint.duplicate()
+					dyes[key].albedo_color *= tint
+					dyes[key].roughness = .82
+				paint = dyes[key]
 				part.set_surface_override_material(i,paint)
 
 

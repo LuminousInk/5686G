@@ -18,13 +18,18 @@ var label := ""
 # A scripted raid leaves the count of finished waves alone unless asked.
 var counted := true
 var scripted := false
+var siege: Siege
+var arrival: Arrival
 
 
 func _ready() -> void:
 	yard = get_parent()
 	game = yard.game
 	squad = Squad.new(self,game)
+	siege = Siege.new(self)
+	arrival = Arrival.new(self)
 	waves = game.data("enemies/roundhouse_waves").waves
+	Arrival.warm(game.enemies,waves)
 	lanes = game.data("zones/roundhouse_greybox").yard.lanes.duplicate(true)
 	# Raiders gather outside the ring, not in its gates.
 	for i in lanes.size():
@@ -47,7 +52,12 @@ func _ready() -> void:
 			vertices.append_array([points[n]-side,points[n]+side])
 	mesh.vertices = vertices
 	navigation_mesh = mesh
-	# Keep lane traffic on layer 1. Switch to the baked yard for pursuit at the apron.
+	# The shed, wrecks and clutter join the yard at the end of this frame.
+	map_yard.call_deferred()
+
+
+# Lane traffic keeps to layer 1 and switches to this map for pursuit at the apron.
+func map_yard() -> void:
 	var pursuit := NavigationRegion3D.new()
 	pursuit.navigation_layers = 2
 	var surface := NavigationMesh.new()
@@ -55,6 +65,8 @@ func _ready() -> void:
 	surface.agent_height = 2
 	surface.agent_radius = .5
 	surface.agent_max_climb = .5
+	# By now the open country is there too, far more than anyone walks on foot.
+	surface.filter_baking_aabb = AABB(Vector3(-96,-4,-96),Vector3(192,20,192))
 	var source := NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(surface,source,game.get_parent())
 	mark_solid_stack_floor(source)
@@ -70,10 +82,8 @@ func mark_solid_stack_floor(source: NavigationMeshSourceGeometryData3D) -> void:
 		var x: float = row[0]
 		var z: float = row[1]
 		var hx := 1.17 if row[2] else 3.0
-		var hz := 3.0 if row[2] else 1.17
-		var outline := PackedVector3Array([Vector3(x-hx,0,z-hz),Vector3(x+hx,0,z-hz),
-			Vector3(x+hx,0,z+hz),Vector3(x-hx,0,z+hz)])
-		source.add_projected_obstruction(outline,-.25,1.,false)
+		var hz := 4.17-hx
+		source.add_projected_obstruction(PackedVector3Array([Vector3(x-hx,0,z-hz),Vector3(x+hx,0,z-hz),Vector3(x+hx,0,z+hz),Vector3(x-hx,0,z+hz)]),-.25,1.,false)
 
 
 # A lane's corners, from where raiders gather to the apron.
@@ -93,12 +103,19 @@ func counts() -> Array:
 	return totals
 
 
+# Word gets round. Every manned post beyond the first two brings more of the rank and file, never more bosses.
+func heavier(groups: Array) -> Array:
+	var more := minf(1.0+.12*maxi(0,game.plots.guards.rows.size()-2),2.4)
+	return groups.map(func(group): return group if group.enemy_id in Squad.LEADERS else group.merged({"count":roundi(int(group.count)*more)},true))
+
+
 func start_wave() -> bool:
-	if completed>=waves.size():
+	if active or completed>=waves.size():
 		return false
-	if not begin(waves[completed].groups,[]):
+	label = ""
+	if not begin(heavier(waves[completed].groups),[]):
 		return false
-	game.notify("Wave %d   ·   Front + East + West" % (completed+1))
+	game.notify("Wave %d   ·   %s" % [completed+1,waves[completed].get("title","Front + East + West")])
 	return true
 
 
@@ -109,9 +126,11 @@ func start_custom(groups: Array, lane_filter := [], title := "", counts_as_wave 
 	for i in lanes.size():
 		if i in lane_filter or float(i) in lane_filter or lanes[i].name in lane_filter:
 			open.append(i)
-	if not begin(groups,open):
+	if active:
 		return false
 	label = title
+	if not begin(groups,open):
+		return false
 	counted = counts_as_wave
 	scripted = true
 	return true
@@ -132,12 +151,14 @@ func begin(groups: Array, open: Array) -> bool:
 			return false
 		routes.append(path)
 	squad = Squad.new(self,game)
-	label = ""
 	counted = true
 	scripted = false
 	if open.is_empty():
 		open = range(lanes.size())
+	siege.begin()
+	arrival.clear()
 	send(groups,open)
+	arrival.herald(open)
 	active = true
 	return true
 
@@ -149,19 +170,13 @@ func send(groups: Array, open: Array, first := 0) -> void:
 	for group in groups:
 		for i in int(group.count):
 			var lane := int(group.get("lane",open[(index+completed)%open.size()]))
-			var enemy = game.spawn_enemy(group.enemy_id,routes[lane][0],group.get("mesh_path",""))
-			enemy.set_meta("lane",lane)
-			enemy.set_meta("path",routes[lane])
-			enemy.set_meta("wait",first+queue[lane]*30+roundi(float(group.get("delay",0))*60))
-			enemy.set_meta("next",1)
-			enemy.set_meta("repath",0)
-			enemy.set_meta("attack",0)
-			enemy.visible = int(enemy.get_meta("wait"))==0
-			enemy.collision_layer = 1 if enemy.visible else 0
+			var row := {"group":group,"lane":lane,"out":Arrival.NEARER.get(label,Arrival.OUT),"due":Engine.get_physics_frames()+first+queue[lane]*30+roundi(float(group.get("delay",0))*60)}
+			if index<Arrival.FIRST and first==0:
+				arrival.bring(row)
+			else:
+				arrival.queue(row)
 			queue[lane] += 1
 			index += 1
-			attackers.append(enemy)
-			squad.enlist(enemy.get_node("Brain"))
 
 
 # Answer to a whistle: more of them, from the gate furthest from the player.
@@ -178,12 +193,10 @@ func route_between(from: Vector3, to: Vector3) -> PackedVector3Array:
 
 
 func advance(enemy: CharacterBody3D) -> void:
-	var wait := int(enemy.get_meta("wait"))
-	if wait > 0:
-		enemy.set_meta("wait",wait-1)
+	if int(enemy.get_meta("wait"))>0:
+		enemy.set_meta("wait",int(enemy.get_meta("wait"))-1)
 		return
 	show_up(enemy)
-	var damage := int(game.enemies[enemy.get_meta("enemy")].game_damage)
 	var cooldown := maxi(0,int(enemy.get_meta("attack"))-1)
 	enemy.set_meta("attack",cooldown)
 	var brain = enemy.get_node("Brain")
@@ -199,7 +212,7 @@ func advance(enemy: CharacterBody3D) -> void:
 		if touching:
 			if cooldown==0:
 				brain.enter("attack")
-				var hp := int(body.get_meta("hp"))-damage
+				var hp := int(body.get_meta("hp"))-int(game.enemies[enemy.get_meta("enemy")].game_damage)
 				body.set_meta("hp",hp)
 				if hp<=0:
 					yard.remove_piece(point)
@@ -218,26 +231,28 @@ func show_up(enemy: CharacterBody3D) -> void:
 
 # Down the lane until someone sees the player or it runs out, then over open ground.
 func pursue(enemy: CharacterBody3D) -> void:
+	if siege.lead(enemy):
+		return
 	var brain = enemy.get_node("Brain")
 	var ploy: Ploy = brain.ploy
 	if enemy.has_meta("pursuing") or brain.eyes.sees or int(enemy.get_meta("next"))>=enemy.get_meta("path").size() \
 			or squad.known.distance_to(enemy.position)<20:
 		brain.legs.go(ploy.destination(),ploy.pace,ploy.weave)
 	else:
-		brain.legs.follow(ploy.pace,ploy.weave)
+		brain.legs.follow(maxf(ploy.pace,Arrival.HURRY/brain.spec.speed) if enemy.has_meta("coming") else ploy.pace,ploy.weave)
 
 
 func track(body: StaticBody3D) -> void:
 	var yaw: Node3D = body.get_meta("yaw")
 	var pitch: Node3D = body.get_meta("pitch")
 	var origin := pitch.global_position
-	var best := 12.0
+	var best: float = 12.0+game.progress.bonus("turret_range")
 	var target: CharacterBody3D
 	for enemy in attackers:
 		if not game.targets.has(enemy) or not enemy.visible:
 			continue
 		var center := Creatures.middle(enemy)
-		if origin.distance_to(center) >= best:
+		if origin.distance_to(center) >= minf(best,Weather.reach(12.0+game.progress.bonus("turret_range"),enemy.position)):
 			continue
 		if game.ray(origin,center,[body.get_rid()]).get("collider") == enemy:
 			best = origin.distance_to(center)
@@ -253,12 +268,15 @@ func track(body: StaticBody3D) -> void:
 			body.set_meta("cooldown",18)
 			shots += 1
 			game.audio.cue("combat.turret_spinup")
+			PlotGuards.gunfire(game,pitch,aim)
 
 
 func _physics_process(_delta: float) -> void:
 	if not active:
+		Arrival.gather()
 		return
 	squad.tick()
+	arrival.step()
 	for enemy in attackers.duplicate():
 		if not is_instance_valid(enemy) or not game.targets.has(enemy):
 			attackers.erase(enemy)
@@ -267,12 +285,13 @@ func _physics_process(_delta: float) -> void:
 	for body in yard.placed.values():
 		if body.has_meta("yaw") and body.get_meta("powered",false):
 			track(body)
-	if attackers.is_empty():
+	if attackers.is_empty() and arrival.rows.is_empty():
 		finish()
 
 
 func finish() -> void:
 	active = false
+	siege.mend()
 	if counted:
 		completed += 1
 	if not scripted:

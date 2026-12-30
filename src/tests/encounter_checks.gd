@@ -4,7 +4,10 @@ static func run(game, check: Callable) -> void:
 	var wave = game.yard.defense
 	var start: int = game.bag.count("circuitry")
 	game.player.position = Vector3(0,.003,37)
-	var ok: bool = wave.start_wave()
+	# The Horde brings its own people now; the machine and the beasts still turn up in raids of their own.
+	var ok: bool = wave.start_custom([{"enemy_id":"skitter","count":2},{"enemy_id":"stalker","count":2},{"enemy_id":"security_bot","count":1}],[],"drill",true)
+	await ticks(game,20)
+	ok = ok and wave.attackers.size()==5 and wave.arrival.rows.is_empty()
 	var bot
 	var hunter
 	for actor in wave.attackers:
@@ -30,6 +33,8 @@ static func run(game, check: Callable) -> void:
 		if actor!=bot:
 			game.hurt(actor,1000)
 	bot.set_meta("wait",0)
+	bot.position = Vector3(0,.003,43)
+	bot.set_meta("path",wave.routes[2])
 	game.player.position = bot.position-bot.position.direction_to(Vector3.ZERO)*6
 	var hp: int = game.hp
 	await ticks(game,34)
@@ -40,7 +45,13 @@ static func run(game, check: Callable) -> void:
 			break
 	ok = ok and game.hp<hp
 	game.hurt(bot,1000)
-	await ticks(game,500)
+	# The dead lie where they fell while anybody is looking, then go. Walk past them and look away.
+	game.player.position = Vector3(0,.003,62)
+	game.player.rotation.y = PI
+	for i in 60:
+		await ticks(game,50)
+		if not is_instance_valid(bot) and not is_instance_valid(hunter) and not is_instance_valid(ghoul):
+			break
 	check.call(ok and not wave.active and not is_instance_valid(bot) and not is_instance_valid(hunter) and not is_instance_valid(ghoul)
 		and game.bag.count("circuitry")==start+3,"Gate 4 | stagger, collapse, suppression, recover parts and clean up")
 
