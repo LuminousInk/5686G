@@ -1,0 +1,92 @@
+name: Recovered CC0 exact native fit review
+on:
+  push:
+    branches: [review/recovered-cc0-fit-r001]
+    paths: ['.github/workflows/review-recovered-cc0-fit.yml']
+permissions:
+  contents: read
+concurrency:
+  group: recovered-cc0-fit-r001
+  cancel-in-progress: false
+jobs:
+  fit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      SOURCE_SHA: 20478876f9e3224b3b12f7e9817773efd2f3c4ee
+      SOURCE_TREE: 717c627a079c4ade3d8140060e8d8c3c6af42423
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Verify exact source and run bounded native fit
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/cc0-fit"
+          mkdir -p "$base" "$RUNNER_TEMP/cc0-profile"/{home,data,config,cache}
+          export HOME="$RUNNER_TEMP/cc0-profile/home" XDG_DATA_HOME="$RUNNER_TEMP/cc0-profile/data" XDG_CONFIG_HOME="$RUNNER_TEMP/cc0-profile/config" XDG_CACHE_HOME="$RUNNER_TEMP/cc0-profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH LONESTAR_OWNER_STORY_START LONESTAR_RECOVERED_CC0_REVIEW LONESTAR_RECOVERED_CC0_REQUIRE_TOW
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test -z "$(git status --porcelain)"
+          test "$(git hash-object src/world/asset_tag_resolver.gd)" = bb24a763ae595932a2d9fe0ec9ea2ed2997b491a
+          test "$(git hash-object src/world/recovered_cc0.gd)" = 5318123fd38fcd5c1abdd00e3c5a35d54548266a
+          test "$(git hash-object src/tests/recovered_cc0_fit_review.gd)" = 0c6800b86f96d304195b17e29b4cc9e0bd4fc322
+          test "$(git hash-object docs/recovered-assets/polyhaven-cc0-role-map-r001.json)" = 4e189fe948fef73425f280eb35283cdfb2aa8009
+          test "$(git hash-object docs/recovered-assets/polyhaven-current-fit-scope-r001.json)" = d77098d9e525c572af0289526a4b52368c2fa4dc
+          git rev-parse HEAD HEAD^{tree} > "$base/source.txt"
+          godot --version > "$base/godot-version.txt"
+          git ls-tree -r HEAD src/archive/cc0 > "$base/source-assets.txt"
+          find src/archive/cc0 -name '*.glb' -type f -print0 | sort -z | xargs -0 sha256sum > "$base/raw-sha256.txt"
+          python - "$base" <<'PY'
+          import hashlib,json,pathlib,subprocess,sys
+          base=pathlib.Path(sys.argv[1])
+          manifest=json.loads(pathlib.Path("docs/recovered-assets/polyhaven-cc0-role-map-r001.json").read_text())
+          verified={}
+          for row in manifest["files"]:
+              f=pathlib.Path(row["path"]); data=f.read_bytes()
+              assert len(data)==row["size"] and hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()==row["sha"],f
+          for row in manifest["mappings"]:
+              p=pathlib.Path("src")/row["source_path"].removeprefix("res://")
+              sha=hashlib.sha256(p.read_bytes()).hexdigest()
+              assert sha==row["source_sha256_from_historical_manifest"],p
+              verified[str(p)]=sha
+          assert len(verified)==17
+          (base/"verified-original-assets.json").write_text(json.dumps(verified,indent=2))
+          def run(label,args,limit):
+              with (base/(label+".log")).open("wb") as out:
+                  try:
+                      p=subprocess.run(["godot","--headless","--path","src",*args],stdout=out,stderr=subprocess.STDOUT,timeout=limit)
+                      rc=p.returncode
+                  except subprocess.TimeoutExpired:
+                      rc="TIMEOUT"
+              with (base/"exit.txt").open("a") as out: out.write(f"{label} actual_native={rc}\n")
+              log=(base/(label+".log")).read_text(errors="replace")
+              print(log if label=="native" else log[-10000:])
+              assert rc==0 and not any(x in log for x in ("SCRIPT ERROR","ERROR:","Parse Error:","CC0_FAIL")),label
+              return log
+          run("import",["--import"],420)
+          result=run("native",["--script","res://tests/recovered_cc0_fit_review.gd"],120)
+          import re
+          m=re.search(r"CC0_SCOPED_NATIVE_RESULT (\d+)/(\d+) mounted=(\d+) preserved=(\d+)",result)
+          assert m and int(m[1])==int(m[2]) and int(m[3])+int(m[4])==6,result[-1000:]
+          PY
+          git diff HEAD --exit-code -- src content assets tools docs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cc0-exact-native-fit-proof
+          path: ${{ runner.temp }}/cc0-fit/
+          if-no-files-found: error
+          retention-days: 7
