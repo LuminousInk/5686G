@@ -78,76 +78,14 @@ for frame in frames:
 print("PASS HUD in all eight eye-level captures")
 
 
-# Preserve the historical yard comparison, dimensions, crop, and tolerance.
-# The two reviewed Shed9 public-fallback views may also have a separate,
-# immutable, exact-current-source reference; never overwrite the old yard.
-from hashlib import sha256
+# Exclude the HUD strips. Catch exposure shifts or missing scene geometry
+# against the verified yard captures while allowing temporal jitter.
 from PIL import ImageChops, ImageStat
-import json
-import evidence
-
-LIMIT = 8.0
-CROP = (0, 60, 1280, 610)
-REVIEW_INPUT = "540866be2479a768ffd1cf4fdc5251081d1e52f0be289507410fe002eac87856"
-SHED9 = {"04_shed9_west_yard_gi_off.png", "04_shed9_west_yard_gi_on.png"}
-REFERENCE_MANIFEST = Path(__file__).resolve().parent / "yard_current_reference.json"
-REFERENCE_FOLDER = Path("artifacts/yard_current/0508be97")
-
-
-def frame_hash(path):
-    return sha256(path.read_bytes()).hexdigest()
-
-
-def compare_image(path, reference):
-    if path.resolve() == reference.resolve():
-        raise ValueError("A capture cannot be its own reference")
-    with Image.open(path) as actual, Image.open(reference) as baseline:
-        if actual.format != "PNG" or baseline.format != "PNG" or actual.size != (1280, 720) or baseline.size != (1280, 720):
-            raise ValueError("Bad environment comparison dimensions or format")
-        difference = ImageChops.difference(actual.convert("RGB").crop(CROP), baseline.convert("RGB").crop(CROP))
-        return sum(ImageStat.Stat(difference).mean) / 3
-
-
-# Always calculate and report all eight original historical deltas first.
-historical = {}
-for frame in sorted(frames):
-    delta = compare_image(frame, Path("artifacts/yard") / frame.name)
-    historical[frame.name] = delta
-    print(f"{frame.name} historic mean absolute environment delta {delta:.3f}/255 (limit {LIMIT:g}; {'PASS' if delta <= LIMIT else 'DRIFT'})")
-
-# A changed input has no approval under the previous source's reference;
-# the original historical limit automatically remains in force.
-review = None
-if evidence.inputs() == REVIEW_INPUT and REFERENCE_MANIFEST.is_file():
-    review = json.loads(REFERENCE_MANIFEST.read_text())
-    if (review.get("render_inputs_sha256") != REVIEW_INPUT
-            or review.get("source_commit") != "0508be97326047c93b5d9e204229f8f3b0b66b14"
-            or review.get("source_tree") != "6d42a0f2e01f246aa1bff5d205af131b67c7f1be"
-            or review.get("reference_run") != 52684578126
-            or review.get("reference_job") != 163046530657
-            or review.get("reference_artifact") != 18213748505
-            or review.get("review_status") != "APPROVED_INTENTIONAL_ART"
-            or not review.get("acceptance_reason")
-            or not review.get("reviewer")
-            or set(review.get("frames", {})) != SHED9):
-        raise ValueError("Unrecognized current-source reference manifest")
-
-failed = []
-for frame in sorted(frames):
-    if review is None or frame.name not in SHED9:
-        if historical[frame.name] > LIMIT:
-            failed.append(frame.name + " historical comparison")
-        continue
-    record = review["frames"][frame.name]
-    archived = Path("artifacts/yard") / frame.name
-    current_reference = REFERENCE_FOLDER / frame.name
-    if frame_hash(archived) != record["historical_sha256"] or frame_hash(current_reference) != record["reference_sha256"]:
-        raise ValueError("Current-source reference identity mismatch: " + frame.name)
-    # Reference bytes arose in the earlier reviewed run; the current capture
-    # must be produced by a separate actual native capture run in a fresh QA_DIR.
-    delta = compare_image(frame, current_reference)
-    print(f"{frame.name} independent current-source mean absolute environment delta {delta:.3f}/255 (limit {LIMIT:g}; {'PASS' if delta <= LIMIT else 'DRIFT'})")
-    if delta > LIMIT:
-        failed.append(frame.name + " current-source comparison")
-if failed:
-    raise ValueError("Review lighting drift in " + ", ".join(failed))
+for frame in frames:
+    with Image.open(frame) as current, Image.open(Path("artifacts/yard")/frame.name) as previous:
+        crop = (0,60,1280,610)
+        difference = ImageChops.difference(current.convert("RGB").crop(crop),previous.convert("RGB").crop(crop))
+        delta = sum(ImageStat.Stat(difference).mean)/3
+        print(f"{frame.name} mean absolute environment delta {delta:.3f}/255")
+        if delta>8:
+            raise ValueError(f"Review lighting drift in {frame}")

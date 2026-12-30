@@ -18,35 +18,35 @@ static func run(game, check: Callable) -> void:
 	var yard = game.yard
 	var wave = yard.defense
 	var p: FPSController = game.player
-	p.position = Vector3(14,.003,5)
+	p.position = TestSpots.of(game,Vector3(14,.003,5))
 	p.rotation.y = 0
 	p.camera.rotation.x = -atan(1.65/3)
 	await game.get_tree().physics_frame
-	check.call(not yard.place("barricade",Vector3.ZERO) and not yard.place("barricade",Vector3(14,1,3)) and not yard.place("barricade",p.position),"reject pit, floating and occupied sites")
+	check.call(not yard.place("barricade",Vector3.ZERO) and not yard.place("barricade",TestSpots.of(game,Vector3(14,1,3))) and not yard.place("barricade",p.position),"reject pit, floating and occupied sites")
 	yard.select(2)
-	check.call(yard.preview(true) and yard.placed.has(Vector3(14,0,2)),"first-person snap turret")
+	check.call(yard.preview(true) and yard.placed.has(TestSpots.of(game,Vector3(14,0,2))),"first-person snap turret")
 	yard.select(-1)
-	check.call(not yard.place("auto_turret",Vector3(14.2,0,2.1)) and game.bag.count("metal_scrap")==20 and game.bag.count("caps")==45,"deduct exactly once")
-	check.call(yard.place("barricade",Vector3(12,0,4)) and yard.place("corrugated_wall",Vector3(12,0,6)),"build both defenses")
-	check.call(await stagger_structure(game,Vector3(12,0,4)),"Gate 4 | nonfatal stagger pauses actual structure damage then resumes")
-	check.call(not yard.place("barricade",Vector3(13,0,6)) and game.bag.count("metal_scrap")==4,"reject shortage")
+	check.call(not yard.place("auto_turret",TestSpots.of(game,Vector3(14.2,0,2.1))) and game.bag.count("metal_scrap")==20 and game.bag.count("caps")==45,"deduct exactly once")
+	check.call(yard.place("barricade",TestSpots.of(game,Vector3(12,0,4))) and yard.place("corrugated_wall",TestSpots.of(game,Vector3(12,0,6))),"build both defenses")
+	check.call(await stagger_structure(game,TestSpots.of(game,Vector3(12,0,4))),"Gate 4 | nonfatal stagger pauses actual structure damage then resumes")
+	check.call(not yard.place("barricade",TestSpots.of(game,Vector3(13,0,6))) and game.bag.count("metal_scrap")==4,"reject shortage")
 	# Buy the extra two turrets from actual quest proceeds and materials.
 	game.ticket.open_shop()
 	check.call(game.ticket.trade("food",2,false) and game.ticket.trade("metal_scrap",44,true),"fund the outer defenses")
 	game.ticket.close()
 	for i in [1,2]:
 		var point: Vector3 = wave.ground(wave.lanes[i].pad)
-		p.position = point+Vector3(0,.003,2.8) if i==1 else Vector3(1,.003,13)
+		p.position = point+Vector3(0,.003,2.8) if i==1 or TestSpots.moved(game) else Vector3(1,.003,13)
 		await game.get_tree().physics_frame
 		check.call(yard.place("auto_turret",point),wave.lanes[i].name+" turret site")
-	p.position = Vector3(14,.003,5)
+	p.position = TestSpots.of(game,Vector3(14,.003,5))
 	var wired := true
 	for i in 3:
-		var source: Vector3 = [Vector3(11,0,5),Vector3(-11,0,5),Vector3(-5,0,14)][i]
+		var source: Vector3 = TestSpots.sources(game)[i]
 		p.position = source+Vector3(1.5,.003,1.5)
 		await game.get_tree().physics_frame
 		wired = wired and yard.place("generator",source) and yard.grid.connect_wire(source,wave.ground(wave.lanes[i].pad))
-	p.position = Vector3(14,.003,5)
+	p.position = TestSpots.of(game,Vector3(14,.003,5))
 	game.overview.toggle()
 	check.call(wired and game.overview.visible and game.overview.camera.is_current() and not game.hud.visible,"live overhead map")
 	check.call(wave.start_wave() and not wave.start_wave() and wave.attackers.size()==3 and wave.routes.size()==3,"one wave, three routes")
@@ -72,12 +72,12 @@ static func run(game, check: Callable) -> void:
 	game.overview.toggle()
 	check.call(p.camera.is_current() and game.hud.visible,"return to first person")
 	# They start beyond the rise outside the gates and walk the whole way.
-	var each := ceili(float(game.enemies.sprue.max_hp)/(int(yard.specs.auto_turret.defense_rating)+game.progress.bonus("turret")))
+	var each := ceili(float(game.enemies.stalker.max_hp)/(int(yard.specs.auto_turret.defense_rating)+game.progress.bonus("turret")))
 	for i in 2400:
 		await game.get_tree().physics_frame
 		if not wave.active:
 			break
-	check.call(wave.shots==each*3 and game.hp>=79,"three turrets bring down three sprues, %d rounds, health %d" % [wave.shots,game.hp])
+	check.call(wave.shots==each*3 and game.hp>=79,"three turrets bring down three stalkers, %d rounds, health %d" % [wave.shots,game.hp])
 	check.call(wave.completed==1 and game.targets.is_empty() and not wave.active,"wave clear")
 
 

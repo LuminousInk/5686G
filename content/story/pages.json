@@ -304,18 +304,18 @@
    "title": "The 9:15",
    "groups": [
     {
-     "enemy_id": "sprue",
+     "enemy_id": "stalker",
      "count": 3,
      "lane": 2
     },
     {
-     "enemy_id": "hound",
+     "enemy_id": "skitter",
      "count": 3,
      "lane": 0,
      "delay": 7
     },
     {
-     "enemy_id": "handler",
+     "enemy_id": "marauder",
      "count": 1,
      "lane": 0,
      "delay": 7
@@ -335,7 +335,7 @@
      ],
      "groups": [
       {
-       "enemy_id": "sprue",
+       "enemy_id": "stalker",
        "count": 3
       },
       {
@@ -354,7 +354,7 @@
    "title": "The 4:10",
    "groups": [
     {
-     "enemy_id": "sprue",
+     "enemy_id": "stalker",
      "count": 3,
      "lane": 2
     },
@@ -365,13 +365,13 @@
      "delay": 2
     },
     {
-     "enemy_id": "rammer",
+     "enemy_id": "dragoon",
      "count": 1,
      "lane": 2,
      "job": "wall"
     },
     {
-     "enemy_id": "sprue",
+     "enemy_id": "stalker",
      "count": 2,
      "lane": 1,
      "delay": 12,
@@ -384,7 +384,7 @@
      "delay": 16
     },
     {
-     "enemy_id": "doorman",
+     "enemy_id": "marauder",
      "count": 2,
      "lane": 2,
      "delay": 30
@@ -405,16 +405,16 @@
      ],
      "groups": [
       {
-       "enemy_id": "sprue",
+       "enemy_id": "stalker",
        "count": 3
       },
       {
-       "enemy_id": "handler",
+       "enemy_id": "marauder",
        "count": 1,
        "delay": 6
       },
       {
-       "enemy_id": "hound",
+       "enemy_id": "skitter",
        "count": 3,
        "delay": 6
       },
@@ -436,11 +436,11 @@
      ],
      "groups": [
       {
-       "enemy_id": "sprue",
+       "enemy_id": "stalker",
        "count": 3
       },
       {
-       "enemy_id": "hound",
+       "enemy_id": "skitter",
        "count": 2,
        "delay": 6
       },
@@ -460,11 +460,11 @@
      "if": [],
      "groups": [
       {
-       "enemy_id": "sprue",
+       "enemy_id": "stalker",
        "count": 4
       },
       {
-       "enemy_id": "doorman",
+       "enemy_id": "marauder",
        "count": 1,
        "delay": 6
       },
@@ -474,7 +474,7 @@
        "delay": 14
       },
       {
-       "enemy_id": "foreman",
+       "enemy_id": "gandy",
        "count": 1,
        "delay": 24
       }

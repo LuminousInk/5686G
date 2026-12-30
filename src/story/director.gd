@@ -205,13 +205,14 @@ func over() -> void:
 		var load_up: Dictionary = Front.SUPPLIES.duplicate()
 		if game.story.has("freight_priority_promised") or game.story.has("both_promised"):
 			load_up.metal_scrap = 12
-		if game.bag.exchange(load_up):
-			var heading := "Supplies in"
-			# The ordinary reward receipt replaces the earlier level notice. Keep
-			# the mobile guidance on that same receipt, with no extra notice or reward.
-			if Front.touch and id=="raid_prologue" and game.progress.level()>before_level and game.progress.points()>0:
-				heading += " · Level %d: PAD > Perks" % game.progress.level()
-			game.notify(heading+"   ·   "+"   ".join(load_up.keys().map(func(id): return "+%d %s" % [load_up[id],PadPages.label(id)])))
+		load_up = game.bag.take(load_up)
+		var heading := "Supplies in" if load_up else "Bag full"
+		# The ordinary reward receipt replaces the earlier level notice. Keep
+		# the mobile guidance on that same receipt, with no extra notice or reward.
+		if Front.touch and id=="raid_prologue" and game.progress.level()>before_level and game.progress.points()>0:
+			heading += " · Level %d: PAD > Perks" % game.progress.level()
+		var gun := GunShelf.news(game) if first_completion else ""
+		game.notify(heading+"   ·   "+"   ".join(load_up.keys().map(func(id): return "+%d %s" % [load_up[id],PadPages.label(id)]))+gun)
 		game.saves.checkpoint()
 
 

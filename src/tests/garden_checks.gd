@@ -168,7 +168,7 @@ static func vehicle_occlusion(game) -> bool:
 	var car = game.car
 	var player: FPSController = game.player
 	var encounter = game.corridor.encounters
-	var point := Vector3(12,0,4)
+	var point := TestSpots.of(game,Vector3(12,0,4))
 	if car.driving or yard.placed.has(point) or not encounter.threats.is_empty():
 		return false
 	for route in encounter.routes.values():
@@ -185,7 +185,7 @@ static func vehicle_occlusion(game) -> bool:
 	var player_hp := int(game.hp)
 	var elapsed := float(encounter.elapsed)
 	var next_check := float(encounter.next_check)
-	player.position = Vector3(14,.003,5)
+	player.position = TestSpots.of(game,Vector3(14,.003,5))
 	player.move(Vector2.ZERO)
 	await tree.physics_frame
 	var site: String = yard.site("corrugated_wall",point)
@@ -200,7 +200,7 @@ static func vehicle_occlusion(game) -> bool:
 	var prior_process:bool=car.is_physics_processing()
 	car.set_physics_process(false)
 	car.freeze=true
-	car.transform = Transform3D(Basis(Vector3.UP,PI/2),Vector3(12,.12,5.8))
+	car.transform = Transform3D(Basis(Vector3.UP,PI/2),TestSpots.of(game,Vector3(12,.12,5.8)))
 	var hull_clear:bool=true
 	var hull_count:int=0
 	for hull in car.get_children():
@@ -221,7 +221,7 @@ static func vehicle_occlusion(game) -> bool:
 	car.freeze=true
 	ok=ok and hull_clear and hull_count==5
 	for i in 5: await tree.physics_frame
-	var blocked: CharacterBody3D = game.spawn_enemy("ghoul",Vector3(12,.003,3.14))
+	var blocked: CharacterBody3D = game.spawn_enemy("ghoul",TestSpots.of(game,Vector3(12,.003,3.14)))
 	for i in 3: await tree.physics_frame
 	var brain = blocked.get_node("Brain")
 	var shape := car.get_child(0) as CollisionShape3D
@@ -237,7 +237,7 @@ static func vehicle_occlusion(game) -> bool:
 	blocked.queue_free()
 	yard.remove_piece(point)
 	for i in 3: await tree.physics_frame
-	var control: CharacterBody3D = game.spawn_enemy("ghoul",Vector3(12,.003,3.14))
+	var control: CharacterBody3D = game.spawn_enemy("ghoul",TestSpots.of(game,Vector3(12,.003,3.14)))
 	for i in 3: await tree.physics_frame
 	var control_brain = control.get_node("Brain")
 	var visible: Dictionary = game.ray(control.global_position+Vector3.UP,shape.global_position,[control.get_rid(),player.get_rid()])

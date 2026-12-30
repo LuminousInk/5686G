@@ -180,3 +180,4 @@ static func run(game, check: Callable) -> void:
 	check.call(ok and not plots.sites[0].crew.is_empty(),"older saves load and the crew finds its own way back to work")
 	game.saves.restore(JSON.stringify(kept,"",true,true))
 	await tree.physics_frame
+	preload("res://tests/repair_checks.gd").run(game,check)

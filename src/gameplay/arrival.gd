@@ -13,6 +13,8 @@ const BIRDS := 9
 const OUT := 36.0
 const NEARER := {"raid_prologue":24.0}
 const HURRY := 3.6
+# Nobody hurries past what his own legs can do, so the slow ones start nearer.
+const STRETCH := 1.5
 static var kept := {}
 var host
 var game
@@ -32,7 +34,7 @@ func _init(defense) -> void:
 
 # Read the bodies from disk once, in the background, while nobody is shooting.
 static func warm(enemies: Dictionary, waves: Array) -> void:
-	var paths := {Gear.FILE:true}
+	var paths := {}
 	for wave in waves:
 		for group in wave.groups:
 			paths[enemies[group.enemy_id].mesh_path] = true
@@ -47,6 +49,15 @@ static func gather() -> void:
 		if kept[path]==null and ResourceLoader.load_threaded_get_status(path)==ResourceLoader.THREAD_LOAD_LOADED:
 			kept[path] = ResourceLoader.load_threaded_get(path)
 			return
+
+
+# How many times its own walk a body comes in at, and how much of the run-up that leaves it.
+static func pace(spec: Dictionary) -> float:
+	return clampf(HURRY/float(spec.speed),1.0,STRETCH)
+
+
+static func share(spec: Dictionary) -> float:
+	return minf(1.0,float(spec.speed)*STRETCH/HURRY)
 
 
 func clear() -> void:
@@ -65,7 +76,7 @@ func bring(row: Dictionary) -> void:
 	var way := (path[0]*Vector3(1,0,1)).normalized()
 	var side := way.cross(Vector3.UP)*(made%5-2)*1.1
 	made += 1
-	path.insert(0,path[0]+way*row.out+side)
+	path.insert(0,path[0]+way*row.out*share(game.enemies[group.enemy_id])+side)
 	path.insert(1,path[1]+way*4+side*.6)
 	var under: Dictionary = game.ray(path[0]+Vector3.UP*30,path[0]+Vector3.DOWN*10,[])
 	path[0].y = under.position.y if under else 0.0

@@ -2,7 +2,7 @@ class_name NightYard
 extends Node3D
 
 # What the yard does about the dark: a real night sky, and work lamps the crew left standing where people walk.
-const LAMPS := [[6.6,25.5],[-6.8,25.0],[7.2,12.5],[-7.4,2.5],[9.8,-4.6],[-5.6,-13.2]]
+const LAMPS := [[6.6,25.5],[-6.8,25.0],[.2,10.8],[-7.4,2.5],[8.6,-5.0],[-5.6,-13.2]]
 const WARM := Color("ffb468")
 var game
 var dome := MeshInstance3D.new()

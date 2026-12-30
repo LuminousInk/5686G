@@ -2,11 +2,10 @@ class_name Ploy
 extends RefCounted
 
 # The habits of one kind of hostile. act() decides, run() carries out a committed move phase by phase.
-const KINDS := {"raider":"raider","ghoul":"ghoul","bot":"signalman","skitter":"skitter","stalker":"stalker","marauder":"marauder",
-	"dragoon":"dragoon","gandy":"gandy","tyrant":"tyrant","heavy":"ironhide","conductor":"conductor",
-	"sprue":"sprue","doorman":"doorman","riveter":"riveter","handler":"handler","hound":"hound","foreman":"foreman","rammer":"rammer","bessemer":"bessemer"}
+const KINDS := {"raider":"raider","ghoul":"ghoul","bot":"signalman","skitter":"skitter","radroach":"skitter","stalker":"stalker","marauder":"marauder",
+	"dragoon":"dragoon","gandy":"gandy","tyrant":"tyrant","heavy":"ironhide","conductor":"conductor"}
 # These run for the gate when their leader falls. The big ones only lose heart.
-const FLIGHTY := ["sprue","handler","hound"]
+const FLIGHTY := ["skitter","stalker"]
 var brain
 var game
 var body: CharacterBody3D

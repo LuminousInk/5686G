@@ -137,6 +137,27 @@ static func run_claude(game, check: Callable) -> void:
 	var made: int = arm.vfx.holes.multimesh.visible_instance_count
 	arm.vfx.clear()
 	check.call(made>0 and arm.vfx.holes.multimesh.visible_instance_count==0,"bullet holes clear with the yard")
+	var held: int = game.yard.defense.completed
+	var spare := [arm.clips.duplicate(),arm.upgrades.duplicate(true)]
+	arm.equip(0)
+	for id in arm.clips:
+		arm.clips[id] = 0
+		arm.upgrades[id] = []
+	var owed := []
+	var told: Dictionary = game.story.marks.duplicate()
+	for id in GunShelf.STORY:
+		game.story.marks.erase(id)
+	for wave in [0,1,5]:
+		game.yard.defense.completed = wave
+		owed.append(range(arm.weapons.size()).map(func(i): return GunShelf.owed(game,i)))
+	check.call(owed==[[0,1,2,3,5],[0,0,1,2,4],[0,0,0,0,0]],"guns are earned by raids held")
+	game.yard.defense.completed = 0
+	game.story.marks["raid_prologue"] = true
+	check.call(GunShelf.owed(game,1)==0 and GunShelf.owed(game,2)==1,"the story's raids earn guns too")
+	game.story.marks = told
+	game.yard.defense.completed = held
+	arm.clips = spare[0]
+	arm.upgrades = spare[1]
 	arm.equip(kept[3])
 	game.rounds = kept[1]
 	game.ap = kept[2]

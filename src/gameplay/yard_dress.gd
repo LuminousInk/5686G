@@ -7,6 +7,8 @@ static func lay(game, plan: Dictionary) -> void:
 	heap.name = "Clutter"
 	game.get_parent().add_child.call_deferred(heap)
 	YardShop.raise(heap,game,plan.yard.shed)
+	# The far end of the works road needs the open country, which is not there yet.
+	(func(): YardLot.raise(heap,game,plan.yard.lot)).call_deferred()
 	through(heap,plan.yard.through)
 	dock(heap,game,plan.factions.yard)
 	# The hoist under the gantry hangs over the road, so nobody can bump into it.

@@ -3,7 +3,7 @@ extends RefCounted
 
 # What a raid wants besides you: a way through the weak car in the south train, the generators, and the seal on the
 # tanker in the shed. How it arrives is in arrival.gd.
-const TAP := Vector3(-33.6,0,-26.0)
+const Legacy := preload("res://gameplay/yard_layout_legacy.gd")
 # The wall section that was never coupled up properly: its row and car in content/buildings/plots.json.
 const WEAK_PLOT := "South train, west"
 const WEAK_UNIT := 2
@@ -13,6 +13,8 @@ const HINGE := Vector3(7,0,0)
 const WALL := 150
 # Ticks one pair of hands needs to break the seal alone.
 const SEAL := 1500
+# Whoever is big enough to go first at the wall.
+const RAM := "dragoon"
 const TAKES := {"metal_scrap":6,"caps":25}
 var host
 var game
@@ -32,6 +34,11 @@ func _init(defense) -> void:
 		if game.plots.plan.plots[i].get("name","")==WEAK_PLOT:
 			plot = i
 			frame = PlotWall.frames(game.plots.plan.plots[i])[WEAK_UNIT]*Transform3D(Basis.IDENTITY,HIT)
+
+
+# Where they stand to break the seal, beside the tanker.
+static func tap(session) -> Vector3:
+	return Vector3(-29.0,0,-11.26) if session.plots.plan.get("yard_layout")==Legacy.DRESSED else Legacy.TAP
 
 
 # A better wall takes longer.
@@ -97,10 +104,10 @@ func at_wall(enemy: CharacterBody3D, brain) -> bool:
 		return false
 	var gap := enemy.position.distance_to(outside())
 	# The one with the rail goes first and the rest give him room.
-	var near: float = 1.0 if brain.spec.id=="rammer" or not rammers() else 5.0+brain.eyes.serial%3
+	var near: float = 1.0 if brain.spec.id==RAM or not rammers() else 5.0+brain.eyes.serial%3
 	if gap>near and int(enemy.get_meta("next"))<enemy.get_meta("path").size():
 		brain.enter("rush")
-		brain.legs.follow(maxf(brain.ploy.pace,Arrival.HURRY/brain.spec.speed),0)
+		brain.legs.follow(maxf(brain.ploy.pace,Arrival.pace(brain.spec)),0)
 		return true
 	brain.face(frame.origin)
 	if near>1.0:
@@ -112,13 +119,13 @@ func at_wall(enemy: CharacterBody3D, brain) -> bool:
 		brain.swing()
 	if beat<=0:
 		beat = 92
-		strike(34 if brain.spec.id=="rammer" else 6)
+		strike(34 if brain.spec.id==RAM else 6)
 	enemy.set_meta("beat",beat)
 	return true
 
 
 func rammers() -> bool:
-	return host.attackers.any(func(e): return is_instance_valid(e) and game.targets.has(e) and e.get_meta("enemy")=="rammer" and e.has_meta("job"))
+	return host.attackers.any(func(e): return is_instance_valid(e) and game.targets.has(e) and e.get_meta("enemy")==RAM and e.has_meta("job"))
 
 
 func strike(force: int) -> void:
@@ -232,7 +239,7 @@ func at_tanker(enemy: CharacterBody3D, brain) -> bool:
 		return false
 	if busy(brain,6):
 		return false
-	var spot := TAP+Vector3(.2*(brain.eyes.serial%2),0,brain.eyes.serial%3-1)*1.3
+	var spot := tap(game)+Vector3(.2*(brain.eyes.serial%2),0,brain.eyes.serial%3-1)*1.3
 	if enemy.position.distance_to(spot)>1.8:
 		brain.enter("rush")
 		brain.legs.go(spot,1.0,.2,1.2)
@@ -267,7 +274,7 @@ func tapped() -> void:
 			took[key] = -mini(held,TAKES[key])
 	if took:
 		game.bag.exchange(took)
-	var fed := ShedDoor.drink(game,host.attackers,TAP)
+	var fed := ShedDoor.drink(game,host.attackers,tap(game))
 	game.notify("The seal is broken   ·   They took a drum, and helped themselves" if fed==0 else "The seal is broken   ·   %d of them drank it" % fed)
 	for enemy in host.attackers:
 		if is_instance_valid(enemy) and game.targets.has(enemy):

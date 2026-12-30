@@ -53,6 +53,11 @@ func carry(id: String) -> int:
 	return game.bag.count(id)
 
 
+# The yard's supply locker can only be emptied once, including after a load.
+func locker() -> bool:
+	return not game.looted.has("locker")
+
+
 func level() -> int:
 	return game.progress.level()
 
@@ -84,11 +89,6 @@ func give(id: String, amount: int) -> bool:
 		return false
 	game.notify("%s%d %s" % ["+" if amount>0 else "",amount,PadPages.label(id)])
 	return true
-
-
-# The actual supply locker can only be collected once, including after load.
-func locker() -> bool:
-	return not game.looted.has("locker")
 
 
 # Dialogue and notices refer to the same controls that are actually visible.

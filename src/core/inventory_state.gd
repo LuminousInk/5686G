@@ -38,6 +38,16 @@ func exchange(changes: Dictionary) -> bool:
 	return true
 
 
+# Supplies that come whether or not there is room: takes what fits and says what that was.
+func take(load_up: Dictionary) -> Dictionary:
+	var got := {}
+	for id in load_up:
+		var room := mini(load_up[id],limit(id)-count(id))
+		if room>0:
+			got[id] = room
+	return got if exchange(got) else {}
+
+
 const RESOURCES := ["metal_scrap","wood_scrap","food","water","circuitry","rubber"]
 
 

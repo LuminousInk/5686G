@@ -177,7 +177,7 @@ func dress() -> void:
 		taken[Vector2i(floori(p.x),floori(p.z))] = true
 	var clear: Array = game.cover_stacks+YardMoves.keep_clear(game.plots.plan)
 	var blocked := func(at: Vector2) -> bool:
-		if at.y<-9 and absf(at.x)<31 and at.y>-36 or at.distance_to(Vector2(8,14))<4 or at.distance_to(Vector2(13,14.4))<4.5:
+		if at.y<-9 and absf(at.x)<31 and at.y>-36 or at.distance_to(Vector2(8,14))<4 or at.distance_to(Vector2(13,14.4))<4.5 or YardLot.covers(game.plots.plan,at,.6):
 			return true
 		for x in [-1,0,1]:
 			for y in [-1,0,1]:

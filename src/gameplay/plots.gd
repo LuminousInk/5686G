@@ -22,9 +22,7 @@ func _init(session) -> void:
 	game = session
 	name = "Plots"
 	plan = preload("res://gameplay/yard_layout_legacy.gd").select(game.data("buildings/plots"),YardMoves.ready())
-	if plan.is_empty():
-		push_error("Yard layout selection failed")
-		return
+	assert(not plan.is_empty(),"Yard layout selection failed")
 	for spec in plan.buildings:
 		catalog[spec.id] = spec
 	for plot in plan.plots:

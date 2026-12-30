@@ -285,7 +285,7 @@ static func sheet() -> Array:
 	skin.cull_mode = BaseMaterial3D.CULL_DISABLED
 	skin.roughness = .85
 	skin.albedo_color = Color(.55,.30,.17)
-	var art := "res://archive/horde/gear_rusty_metal_02_"
+	var art := "res://archive/yardlook/rust_"
 	if ResourceLoader.exists(art+"diff_1k.jpg","Texture2D"):
 		skin.albedo_color = Color(1.1,.92,.80)
 		skin.albedo_texture = load(art+"diff_1k.jpg")

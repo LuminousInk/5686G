@@ -4,6 +4,7 @@ extends Node
 # Fights and errands away from the yard. Each wakes when the player comes near and its quest wants it.
 const CAMP := Vector3(-14,0,-1190)
 const POLES := [[10,62],[34,78],[62,70],[70,40],[62,12],[30,50],[4,60]]
+const ROACHES := [["roach_lot",Vector3(-51,0,-34),["radroach","radroach","radroach","radroach","radroach","radroach"]],["roach_road",Vector3(42,0,-43),["radroach","radroach","radroach","radroach"]]]
 var game
 var live := {}
 var rounds := {}
@@ -50,6 +51,11 @@ func _physics_process(_delta: float) -> void:
 		fight("alley",["ghoul","ghoul","ghoul","ghoul_hardened"],Vector3(135,0,100),9,func(): story.mark("alley_quiet"))
 	if story.at("act1_ranch_scout","road") or story.at("act1_ranch_scout","camp"):
 		north(story)
+	# The car park behind Shed 9 and the works road have been left to the roaches.
+	if story.has("raid_prologue") and not game.yard.defense.active and YardMoves.ready():
+		for nest in ROACHES:
+			if not story.has(nest[0]) and near(nest[1],30):
+				fight(nest[0],nest[2],nest[1],13,func(): story.mark(nest[0]))
 	# The gang walks home once nobody is watching them go.
 	if story.has("gang_freed") and not story.has("convoy_home") and not near(CAMP,150):
 		game.director.speak("Dale","camp_home")

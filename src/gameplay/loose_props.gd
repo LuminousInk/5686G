@@ -12,8 +12,8 @@ const KINDS := {
 	"bottle":{"model":"loose/wine_bottles_01","only":"bordeaux","size":Vector2(.037,.298),"mass":.6,"sound":"impact.glass","breaks":true},
 	"bucket":{"model":"sets/wooden_bucket","size":Vector2(.15,.27),"mass":2.2,"sound":"prop.plank"},
 	"tyre":{"model":"yard/tyre","size":Vector2(.33,.2),"mass":9.0,"sound":"prop.tyre"}}
-const PLACES := [["can",7.2,12.9],["can",7.6,12.6],["tin",9.4,13.2],["bottle",9.1,12.8],["bottle",8.8,12.6],["bucket",6.4,13.6],["tyre",10.4,13.4],
-	["can",-6.1,16.8],["can",-6.4,17.3],["bottle",-5.8,17.2],["tin",-6.9,16.6],["flask",3.4,17.6],["can",3.9,17.2],["tyre",-8.6,13.8],["bucket",-9.3,14.6]]
+const PLACES := [["can",4.6,16.1],["can",6.9,16.8],["tin",6.8,17.5],["bottle",4.5,17.1],["bottle",4.3,16.8],["bucket",7.4,18.2],["tyre",13.6,14.6],
+	["can",-13.2,11.5],["can",-12.7,12.0],["bottle",-12.9,11.4],["tin",-13.6,11.9],["flask",3.4,17.6],["can",3.9,17.2],["tyre",-14.4,13.6],["bucket",-13.4,13.0]]
 var game
 var items: Array[Dictionary] = []
 var beat := 0

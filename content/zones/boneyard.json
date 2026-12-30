@@ -101,9 +101,9 @@
       "mesh_path": "res://assets/archive/LS-B7D7D8423B.glb",
       "transform": {
         "pos": [
-          -72,
+          80,
           0,
-          -86
+          54
         ],
         "rot_y": 0,
         "scale": [

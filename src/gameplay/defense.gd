@@ -34,7 +34,7 @@ func _ready() -> void:
 	# Raiders gather outside the ring, not in its gates.
 	for i in lanes.size():
 		var gate: Dictionary = game.plots.plan.yard.entries[i]
-		lanes[i].name = gate.name
+		lanes[i].merge(gate,true)
 		lanes[i].entry = gate.path[0]
 		lanes[i].via = gate.path.slice(1)
 	# Separate walkable strips keep each assault in its freight aisle.
@@ -103,9 +103,9 @@ func counts() -> Array:
 	return totals
 
 
-# Word gets round. Every manned post beyond the first two brings more of the rank and file, never more bosses.
+# Word gets round. Every post built beyond the first two brings more of the rank and file, never more bosses.
 func heavier(groups: Array) -> Array:
-	var more := minf(1.0+.12*maxi(0,game.plots.guards.rows.size()-2),2.4)
+	var more := minf(1.0+.12*maxi(0,game.plots.guards.posted(game.plots)-2),2.0)
 	return groups.map(func(group): return group if group.enemy_id in Squad.LEADERS else group.merged({"count":roundi(int(group.count)*more)},true))
 
 
@@ -239,7 +239,7 @@ func pursue(enemy: CharacterBody3D) -> void:
 			or squad.known.distance_to(enemy.position)<20:
 		brain.legs.go(ploy.destination(),ploy.pace,ploy.weave)
 	else:
-		brain.legs.follow(maxf(ploy.pace,Arrival.HURRY/brain.spec.speed) if enemy.has_meta("coming") else ploy.pace,ploy.weave)
+		brain.legs.follow(maxf(ploy.pace,Arrival.pace(brain.spec)) if enemy.has_meta("coming") else ploy.pace,ploy.weave)
 
 
 func track(body: StaticBody3D) -> void:
@@ -295,5 +295,5 @@ func finish() -> void:
 	if counted:
 		completed += 1
 	if not scripted:
-		game.notify("Wave %d clear" % completed)
+		game.notify("Wave %d clear%s" % [completed,GunShelf.news(game)])
 	raid_done.emit(label)

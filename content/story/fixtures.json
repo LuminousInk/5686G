@@ -283,11 +283,11 @@
   {
    "id": "fev_tanker",
    "at": [
-    -31,
+    -29.84,
     -0.1,
-    -28.2
+    -14.56
    ],
-   "yaw": 90,
+   "yaw": 154,
    "model": "freight/tanker_soot",
    "size": [
     14,

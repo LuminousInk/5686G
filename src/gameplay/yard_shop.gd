@@ -3,14 +3,14 @@ extends RefCounted
 
 # Shed 9, the one building beside the roundhouse: a brick car shed over the end of its own spur, long enough to keep
 # a tank car out of the weather, with two tall steel doors on a rail and the truck nobody ever got round to.
-# The doors face +Z before turning, and the rails run in along X = 0.
+# The doors face +Z before turning, which is square at the turntable, and the rails run in along X = 0.
 const WIDE := 11.0
 const DEEP := 19.0
 const HIGH := 6.0
 const GAP := 2.45
 const TALL := 5.0
 const WAY := [-GAP,0.0,GAP,TALL]
-const WRECK := Transform3D(Basis(Vector3(.9,0,.42),Vector3(-.02,1,.03),Vector3(-.42,0,.9)),Vector3(-4.5,-.72,13.4))
+const WRECK := Transform3D(Basis(Vector3(.9,0,.42),Vector3(-.02,1,.03),Vector3(-.42,0,.9)),Vector3(-7.2,-.72,9.6))
 
 
 static func raise(heap: Node3D, game, row: Array) -> void:

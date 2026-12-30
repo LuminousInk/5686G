@@ -49,7 +49,7 @@ func _ready() -> void:
 	top.size = Vector3(2,.93,.85)
 	var shape := BoxShape3D.new()
 	shape.size = top.size
-	zone.spawn("Workbench",Vector3(8,.465,14),top,Color("695341"),shape)
+	zone.spawn("Workbench",Vector3(5.6,.465,17) if YardMoves.ready() else Vector3(8,.465,14),top,Color("695341"),shape)
 	bench = zone.get_node("Workbench")
 	if Visuals.mount(bench,{"mesh_path":"res://archive/prop/workbench.gltf"}):
 		bench.get_node("Mesh").hide()

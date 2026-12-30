@@ -64,6 +64,7 @@ static func apply(game, plan: Dictionary) -> void:
 		return
 	YardLift.apply(game.get_parent(),plan)
 	YardBays.sink(game.get_parent())
+	YardRails.lift(game.get_parent(),plan)
 	var baked: Array = game.cover_stacks.duplicate(true)
 	for move in plan.yard.stacks_moved:
 		for row in game.cover_stacks:

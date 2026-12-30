@@ -57,9 +57,9 @@ static func affordable(game, cost: Dictionary) -> bool:
 
 static func items(game, cursor: int) -> Dictionary:
 	var rows := []
-	for spec in game.armory.weapons:
-		var held: bool = spec.id==game.weapon.id
-		rows.append(row(spec.name,"",false,held))
+	for i in game.armory.weapons.size():
+		var owed: int = GunShelf.owed(game,i)
+		rows.append(row(game.armory.weapons[i].name,"%d to hold" % owed if owed else "",owed>0,game.armory.weapons[i].id==game.weapon.id))
 	for id in ["food","water"]:
 		rows.append(row("%s (%d)" % [label(id),game.bag.count(id)],"",game.bag.count(id)==0))
 	for id in game.pad.junk:
