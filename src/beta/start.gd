@@ -2,6 +2,7 @@ extends Node
 
 const LANDINGS := [[-3,.08,11],[-53,0,-52],[54.5,0,-16],[-43,0,28],[-5,0,43],[90,0,-1]]
 const IDS := ["","capitol","mission","river_walk","stockyards","dealey"]
+var startup := preload("res://first_watch/play/startup.gd").new()
 var menu := preload("res://beta/desk.gd").new()
 var game
 var mail := preload("res://beta/dispatch.gd").new()
@@ -41,6 +42,7 @@ func _ready():
 	engine = voice("engine",true)
 	engine.volume_db = -80
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+	startup.attach(self,layer)
 	var args := OS.get_cmdline_user_args()
 	if "--beta-smoke" in args or "--beta-capture" in args:
 		check=preload("res://beta/check.gd").new()
@@ -62,12 +64,12 @@ func voice(id, loop):
 
 
 func _process(delta):
-	if not game:
+	if not game or startup.title.visible:
 		return
 	var driving: bool = game.car.driving and not get_tree().paused
 	engine.volume_db = move_toward(engine.volume_db,-3 if driving else -80,delta*130)
 	engine.pitch_scale = clampf(.85+game.car.linear_velocity.length()*.038,.85,2.2)
-	wind.volume_db = -8 if menu.opened else 0
+	wind.volume_db = -12 if game.watch else (-8 if menu.opened else 0)
 
 
 func shutdown() -> void:
@@ -89,6 +91,13 @@ func _exit_tree() -> void:
 	get_tree().auto_accept_quit = auto_quit
 
 
+func toggle_sound() -> void:
+	menu.muted = not AudioServer.is_bus_mute(0)
+	AudioServer.set_bus_mute(0,menu.muted)
+	menu.queue_redraw()
+	startup.title.queue_redraw()
+
+
 func _input(event):
 	var key = event.keycode if event is InputEventKey and event.pressed and not event.echo else 0
 	if key==KEY_F11 or key==KEY_F4:
@@ -97,9 +106,11 @@ func _input(event):
 			var full := DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		else:
-			menu.muted = not menu.muted
-			AudioServer.set_bus_mute(0,menu.muted)
-			menu.queue_redraw()
+			toggle_sound()
+		return
+	if startup.title.visible:
+		get_viewport().set_input_as_handled()
+		startup.title.handle(event)
 		return
 	if menu.opened:
 		get_viewport().set_input_as_handled()
@@ -112,6 +123,9 @@ func _input(event):
 			tick.play()
 		elif key in [KEY_ESCAPE,KEY_E,KEY_ENTER,KEY_F3]:
 			mail.close_mail()
+		return
+	if game and game.watch and game.watch.handle(event):
+		get_viewport().set_input_as_handled()
 		return
 	if not game or (game.shell and game.shell.opened()) or (game.front and not game.front.state.is_empty()) or game.modal or game.overview.visible or game.corridor.atlas.visible or game.car.bay.screen or game.pad.tab>=0 or game.armory.active or LimboConsole.is_open():
 		return
@@ -140,6 +154,7 @@ func pause():
 	game.player.set_paused(true)
 	game.armory.aiming=false
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+	menu.show()
 	menu.selected=current
 	guide.hide()
 	menu.opened=true
@@ -149,9 +164,13 @@ func pause():
 
 
 func resume():
-	if not game or (not menu.running and not menu.loading):
+	if not menu.running and not menu.loading:
+		startup.home()
 		return
-	guide.show()
+	if not game:
+		return
+	guide.visible = not game.watch
+	menu.visible = not game.watch
 	menu.opened=false
 	get_viewport().disable_3d=false
 	menu.loading=false
@@ -170,6 +189,7 @@ func launch(index):
 			menu.hint="Resume and press F9 to reload or restart."
 		menu.queue_redraw()
 		return
+	startup.begin()
 	tick.play()
 	menu.selected=index
 	menu.begin_travel()
@@ -219,6 +239,8 @@ func launch(index):
 	p.camera.rotation=Vector3(.03 if index==0 else .25 if index==5 else .11,0,0)
 	current=index
 	guide.track=0
+	if startup.arrive():
+		return
 	resume()
 	game.notify("E   Interact     •     B   Build     •     V   Start raid" if not index else menu.STOPS[index][1]+"    /    F1   Travel")
 
@@ -226,6 +248,8 @@ func launch(index):
 func halt(reason: String):
 	menu.loading=false
 	menu.returning=false
+	if startup.aborted(reason):
+		return
 	if menu.running:
 		resume()
 		game.notify(reason)

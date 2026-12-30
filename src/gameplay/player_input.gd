@@ -137,7 +137,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event is InputEventKey and event.pressed and not event.echo:
 			match event.physical_keycode:
 				KEY_T:
-					if player.position.distance_to(game.car.position)<4:
+					if game.watch and "truck" not in game.convoy.fixed:
+						game.notify("Repair the truck in the shed first.")
+					elif player.position.distance_to(game.car.position)<4:
 						game.car.bay.open("trunk")
 				KEY_TAB: game.pad.open(0)
 				KEY_M: game.overview.toggle()
@@ -201,6 +203,8 @@ func _physics_process(_delta: float) -> void:
 		int(Input.is_physical_key_pressed(KEY_D)) - int(Input.is_physical_key_pressed(KEY_A)),
 		int(Input.is_physical_key_pressed(KEY_S)) - int(Input.is_physical_key_pressed(KEY_W))
 	)
+	if game.watch and not game.car.driving:
+		axis = game.watch.controls.stick(axis,_delta)
 	if thumbs and not game.car.driving:
 		axis = (axis+thumbs.axis).limit_length()
 	if game.car.driving:

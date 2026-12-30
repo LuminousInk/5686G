@@ -100,6 +100,7 @@ func run() -> void:
 	for stub in [SaveManager.new(), InventoryState.new(), QuestEngine.new()]:
 		check(stub is RefCounted, "isolated core stub")
 	var game = zone.get_node("Game")
+	preload("res://tests/convoy_rules.gd").run(game,check)
 	var slots: Dictionary = game.data("assets/archive_manifest").slots
 	var muzzle := player.camera.find_child("MuzzlePoint",true,false)
 	check(muzzle != null and game.weapon.mesh_path == slots[game.weapon.id].mesh_path

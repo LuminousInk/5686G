@@ -57,12 +57,17 @@ func speak(who: String, set_name: String, gap := .4) -> void:
 
 
 func due() -> String:
+	if game.convoy.active() and game.convoy.day>1 and game.story.at("act1_timetable","wake"):
+		return "raid_prologue"
 	return RAIDS.get(game.story.quests["act1_timetable"].stage,"")
 
 
 # The yard bell. It brings on whatever is due next.
 func ring() -> bool:
 	if game.yard.defense.active or game.hp<=0:
+		return false
+	if game.watch and game.convoy.day==1:
+		game.notify("Choose a route and keep watch at the fire until dawn.")
 		return false
 	if not Thumbs.in_yard(game):
 		game.notify("Go back to the yard first")
@@ -107,7 +112,7 @@ func again() -> void:
 	label = ""
 	cues.clear()
 	sites.clear()
-	if game.story.at("act1_timetable","wake"):
+	if not game.convoy.active() and game.story.at("act1_timetable","wake"):
 		later(2.5,func(): insist("raid_prologue"))
 	elif due():
 		game.notify("Ring the bell to try again")
@@ -160,6 +165,8 @@ func over() -> void:
 			load_up.metal_scrap = 12
 		if game.bag.exchange(load_up):
 			game.notify("Supplies in   ·   "+"   ".join(load_up.keys().map(func(id): return "+%d %s" % [load_up[id],PadPages.label(id)])))
+		game.saves.checkpoint()
+	elif game.convoy.active():
 		game.saves.checkpoint()
 
 
@@ -226,12 +233,12 @@ func notice() -> void:
 
 # What is still owed when a save is loaded.
 func resume() -> void:
-	acting = game.front!=null
+	acting = game.front!=null or game.convoy.active()
 	cues.clear()
 	label = ""
 	fighting = false
 	built = false
 	sites.clear()
 	sync_tanker()
-	if acting and game.story.at("act1_timetable","wake"):
+	if acting and not game.convoy.active() and game.story.at("act1_timetable","wake"):
 		later(2,func(): insist("raid_prologue"))

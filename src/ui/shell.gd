@@ -254,6 +254,8 @@ func to_title() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if game.watch and (game.watch.busy() or not game.convoy.active()):
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_F8:
 		feel_panel.toggle()
 		get_viewport().set_input_as_handled()

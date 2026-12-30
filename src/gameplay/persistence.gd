@@ -35,12 +35,15 @@ func snapshot() -> Dictionary:
 	vehicle.pose[1] -= game.corridor.relief.grade(vehicle.pose[0],vehicle.pose[2])
 	var at: Vector3 = p.position-origin
 	at.y -= game.corridor.relief.grade(at.x,at.z)
-	return {"schema_version":SaveManager.VERSION,"zone_id":"roundhouse","day":1,
+	var result := {"schema_version":SaveManager.VERSION,"zone_id":"roundhouse","day":game.convoy.day,
 		"wave_completed":yard.defense.completed,"buildings":rows,
 		"player":{"hp":game.hp,"equipped_weapon_id":game.weapon.id,"inventory":SaveManager.rows(game.bag)},
 		"runtime":{"sector_deltas":deltas.changes(),"pose":[at.x,at.y,at.z,p.rotation.y,p.camera.rotation.x],
 			"ap":game.ap,"vehicle":vehicle,"wires":yard.grid.snapshot(),"plots":game.plots.snapshot(),"stock":yard.edit.stock.duplicate(true),"armory":game.armory.snapshot(),"progress":game.progress.snapshot(),"rounds":game.rounds,"dummy_hp":dummy_hp,"looted":game.looted.keys(),"junk":game.pad.junk.duplicate(),
 			"history":quest.history.duplicate(),"flags":kept(quest),"story":game.story.snapshot(),"merchant":SaveManager.rows(game.ticket.merchant)}}
+	if game.convoy.active():
+		result.runtime.convoy = game.convoy.snapshot()
+	return result
 
 
 # The flags this one quest has set. All quests share one set while the game runs.
@@ -53,6 +56,8 @@ static func kept(quest: QuestEngine) -> Dictionary:
 
 
 func save_game() -> bool:
+	if game.watch and not game.convoy.active():
+		return false
 	if game.car.driving or game.yard.defense.active or game.hp==0:
 		return false
 	var text := JSON.stringify(snapshot(),"",true,true)
@@ -98,7 +103,7 @@ func load_game() -> bool:
 
 func restore(text: String, legacy := false, temple := false) -> bool:
 	var prepared := preload("res://gameplay/save_preflight.gd").prepare(game,text,legacy,temple)
-	if prepared.is_empty():
+	if prepared.is_empty() or (slot==ConvoyState.SLOT and not prepared.convoy.active()):
 		return false
 	var doc: Dictionary = prepared.doc
 	var state: Dictionary = prepared.state
@@ -114,6 +119,7 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 	game.ticket.merchant = merchant
 	game.bag = bag
 	game.progress = progress
+	game.convoy = prepared.convoy
 	game.story.restore(state.story,state.history)
 	deltas.sectors = state.sector_deltas.duplicate(true)
 	deltas.parked_sector = ""
@@ -161,6 +167,8 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 			actual_rows.back().opened = body.get_meta("opened")
 	deltas.index_globals(actual_rows,state.looted,nearest(game.car.position),game.car.bay.snapshot().pose)
 	game.director.resume()
+	if game.watch:
+		game.watch.restored()
 	return true
 
 

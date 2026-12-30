@@ -79,7 +79,8 @@ func take(event: InputEvent) -> bool:
 func _process(delta: float) -> void:
 	clock += delta
 	turn += delta
-	if not get_tree().paused:
+	var covered: bool = game.overview.visible or game.hud.screen.covers() or (game.front!=null and not game.front.state.is_empty())
+	if not get_tree().paused and not covered and visible:
 		# Nobody is talked over: what comes in during a conversation waits for the end of it.
 		if said and not game.conversation.active:
 			said.left -= delta
@@ -87,7 +88,7 @@ func _process(delta: float) -> void:
 				said = {}
 		if not said and queue:
 			said = queue.pop_front()
-		if head:
+		if head and not game.modal:
 			head.left -= delta
 			if head.left<=0:
 				head = {}

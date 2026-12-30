@@ -30,6 +30,9 @@ func run(host, render):
 	await tree.process_frame
 	if render:
 		await capture(host,"menu")
+	expect(host.startup.title.visible,"campaign home")
+	host.startup.title.activate("travel")
+	expect(host.menu.opened and not host.startup.title.visible,"travel desk")
 	press(host,KEY_F9)
 	expect("destination" in host.menu.hint,"load guidance")
 	var click := InputEventMouseButton.new()

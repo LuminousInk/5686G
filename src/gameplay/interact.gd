@@ -12,6 +12,10 @@ func _init(session) -> void:
 func focus() -> String:
 	if game.car.driving:
 		return "Exit    C) Camera    Space) Handbrake"
+	if game.watch:
+		var prompt: String = game.watch.prompt()
+		if prompt or not game.convoy.active():
+			return prompt
 	var body = game.aim(3.5)
 	if body and body.get_meta("piece","")=="boxcar_gate":
 		return "Close boxcar gate" if body.get_meta("opened") else "Open boxcar gate"
@@ -50,6 +54,10 @@ func focus() -> String:
 
 func use() -> bool:
 	if game.yard.selected>=0 or game.hp==0 or game.modal:
+		return false
+	if game.watch and game.watch.use():
+		return true
+	if game.watch and not game.convoy.active():
 		return false
 	var doing := focus()
 	var body = game.aim(3.5)

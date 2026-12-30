@@ -14,7 +14,7 @@ func _init(owner_plots) -> void:
 
 # Generators also feed whatever is wired to them; only what they have over goes to the plots.
 func made() -> int:
-	var total := 0
+	var total: int = plots.game.convoy.available_power()
 	for i in plots.sites.size():
 		if plots.sites[i].building:
 			total += int(plots.level(i).get("output",0))

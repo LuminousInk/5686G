@@ -12,6 +12,10 @@ static func prepare(game, text: String, legacy: bool, temple: bool) -> Dictionar
 	if not PlotRows.valid(game.plots,state.plots):
 		return {}
 	progress.extra = game.plots.sums(state.plots)
+	var convoy := ConvoyState.new()
+	if state.has("convoy"):
+		convoy.restore(state.convoy,int(doc.day))
+		progress.convoy = ConvoyState.bonuses(convoy.profile)
 	if not progress.restore(state.progress) or doc.player.hp>progress.max_hp():
 		return {}
 	for id in progress.beacons:
@@ -34,6 +38,14 @@ static func prepare(game, text: String, legacy: bool, temple: bool) -> Dictionar
 		if not step is String or not quest.advance(step,scratch):
 			return {}
 	if quest.flags!=state.flags or not game.story.valid(state.story):
+		return {}
+	if convoy.active():
+		if not state.story or "first_watch" not in state.story.marks:
+			return {}
+		var p: Dictionary = convoy.profile
+		if "origin_"+ConvoyState.ORIGINS[p.origin].id not in state.story.marks or "was_"+ConvoyState.JOBS[p.job].was not in state.story.marks:
+			return {}
+	elif state.story and "first_watch" in state.story.marks:
 		return {}
 	if state.story!=null:
 		var pilot_order: Array = state.story.order.filter(func(id): return game.story.owners.get(id)=="act1_pilot_light")
@@ -88,5 +100,5 @@ static func prepare(game, text: String, legacy: bool, temple: bool) -> Dictionar
 		pose_data[2] += origin.z
 	if not yard.saved_car_clear(state.vehicle,doc.buildings) or not yard.saved_car_clear(state.vehicle,fitted):
 		return {}
-	return {"doc":doc,"state":state,"progress":progress,"bag":bag,"merchant":merchant,"spots":spots}
+	return {"doc":doc,"state":state,"convoy":convoy,"progress":progress,"bag":bag,"merchant":merchant,"spots":spots}
 

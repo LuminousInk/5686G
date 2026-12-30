@@ -45,6 +45,8 @@ func _ready() -> void:
 
 
 func find(id: String) -> Node3D:
+	if game.watch and game.watch.camp.people.has(id) and game.watch.camp.people[id].visible:
+		return game.watch.camp.people[id]
 	if here.has(id):
 		return here[id]
 	if id=="envoy":
@@ -57,6 +59,8 @@ func find(id: String) -> Node3D:
 
 
 func wanted(row: Dictionary) -> bool:
+	if game.watch and game.convoy.day==1 and row.id in ConvoyState.CREW:
+		return false
 	if row.has("faction") and not game.story.built(row.faction):
 		return false
 	return row.get("if",[]).all(game.story.has) and not row.get("unless",[]).any(game.story.has)
@@ -83,6 +87,8 @@ func refresh() -> void:
 
 
 func person_name(id: String) -> String:
+	if game.watch and id in ConvoyState.CREW:
+		return ConvoyState.CREW[id].name
 	if here.has(id):
 		return here[id].spec.name
 	return {"ticket":"Ticket","dealer":"the Dealer"}.get(id,id.capitalize())

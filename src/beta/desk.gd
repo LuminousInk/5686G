@@ -69,8 +69,8 @@ func ratio() -> float:
 
 func _draw():
 	if not opened:
-		draw_rect(Rect2(20,16,376,28),Color("0d171acc"))
-		label(31,36,"F1   /   TRAVEL       F2   /   TRACK       F3   /   MAIL",14,GOLD)
+		draw_rect(Rect2(size.x-396,16,376,28),Color("0d171acc"))
+		label(size.x-385,36,"F1   /   TRAVEL       F2   /   TRACK       F3   /   MAIL",14,GOLD)
 		return
 	# A0 owns loading, rollback and cancel UI; leave its transit draw intact.
 	var frame := TOUCH_GEOMETRY.window_metrics(self)
@@ -83,7 +83,7 @@ func _draw():
 	draw_set_transform((size-Vector2(1280,720)*ratio())*.5,0,Vector2.ONE*ratio())
 	var stop = STOPS[selected]
 	var image_rect := Rect2(427,0,853,660)
-	draw_texture_rect_region(images[selected], image_rect, Rect2(175,0,930,720))
+	photo(image_rect)
 	draw_texture_rect(shade,Rect2(427,334,853,326),false)
 	draw_rect(Rect2(423,0,4,660),GOLD)
 	star(Vector2(61,53),17,GOLD)
@@ -134,7 +134,16 @@ func begin_travel():
 	queue_redraw()
 
 
+func photo(picture: Rect2) -> void:
+	var texture: Texture2D = images[selected]
+	var tex := texture.get_size()
+	var crop := picture.size*minf(tex.x/picture.size.x,tex.y/picture.size.y)
+	draw_texture_rect_region(texture,picture,Rect2((tex-crop)*.5,crop))
+
+
 func meter(y: int, title: String, counts: Vector2i, waiting := false):
+	if not waiting and counts.y==0:
+		return
 	label(524,y,title,17,DIM)
 	label(928,y,"PLANNING" if waiting else "%d  /  %d"%[counts.x,counts.y],17,GOLD)
 	draw_rect(Rect2(524,y+16,520,6),Color("415051"))
@@ -225,12 +234,7 @@ func draw_compact(pixels: Vector2) -> void:
 	var stop = STOPS[selected]
 	draw_rect(Rect2(Vector2.ZERO,pixels),INK)
 	var picture := Rect2(pane.position,Vector2(pane.size.x,minf(pane.size.y*.52,pane.size.y-145.0)))
-	# A0 media.preview may provide the actual photo, artifact or atlas texture.
-	var texture: Texture2D = images[selected]
-	var tex: Vector2 = texture.get_size()
-	var crop := Vector2(minf(tex.x,tex.y*picture.size.x/picture.size.y),
-		minf(tex.y,tex.x*picture.size.y/picture.size.x))
-	draw_texture_rect_region(texture,picture,Rect2((tex-crop)*.5,crop))
+	photo(picture)
 	draw_rect(Rect2(pane.position,Vector2(pane.size.x,52)),Color("10191bcc"))
 	label(pane.position.x+10,25,"LONE STAR",19,GOLD)
 	label(pane.position.x+10,44,"NIGHT MAIL / %d OF 5"%mail.count() if mail else "SELECT A DESTINATION",12,MILK)

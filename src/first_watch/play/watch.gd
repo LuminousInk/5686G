@@ -1,0 +1,263 @@
+extends Node
+
+# A campaign is an optional child of Game. World simulation, inventory, saves,
+# progression and story continue using the one live session.
+const Commission = preload("res://first_watch/play/commission.gd")
+const Posts = preload("res://first_watch/story/posts.gd")
+const Cast = preload("res://first_watch/story/roster.gd")
+const Prefs = preload("res://first_watch/ui/preferences.gd")
+var host
+var game
+var book := {}
+var ledger: CampLedger
+var layer := CanvasLayer.new()
+var voice := preload("res://first_watch/audio/voice.gd").new()
+var camp := preload("res://first_watch/stage/camp.gd").new()
+var portrait := preload("res://first_watch/stage/portrait.gd").new()
+var creator := preload("res://first_watch/ui/creator.gd").new()
+var sub := preload("res://first_watch/ui/subtitles.gd").new()
+var overlay := preload("res://first_watch/ui/wayfinding.gd").new()
+var pause := preload("res://first_watch/ui/pause.gd").new()
+var logbook := preload("res://first_watch/ui/logbook.gd").new()
+var note := preload("res://first_watch/ui/dispatch.gd").new()
+var opening := preload("res://first_watch/play/opening.gd").new()
+var chat := preload("res://first_watch/play/conversation.gd").new()
+var field := preload("res://first_watch/play/field.gd").new()
+var controls := preload("res://first_watch/play/controls.gd").new()
+var trail := preload("res://first_watch/play/footpath.gd").new()
+var field_test := false
+var closed := false
+
+
+func start(parent, mode: String) -> bool:
+	name = "FirstWatch"
+	host = parent
+	game = host.game
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	field_test = "--first-watch=field" in OS.get_cmdline_user_args()
+	book = game.data("story/first_watch")
+	game.hud.hide()
+	game.news.hide()
+	add_child(voice)
+	add_child(camp)
+	camp.pitch(game,book,game.convoy)
+	portrait.ready_at(camp,game.player.camera)
+	add_child(layer)
+	layer.layer = 120
+	overlay.w = self
+	for page in [overlay,sub,note,logbook,creator,pause]:
+		layer.add_child(page)
+		if page!=overlay:
+			page.feedback.connect(cue)
+	sub.command.connect(_choice)
+	pause.picked.connect(_menu)
+	controls.setup(self)
+	trail.setup(self)
+	opening.setup(self)
+	field.setup(self)
+	Commission.withdraw_dummy(game)
+	Commission.night(game)
+	if mode=="continue":
+		return game.saves.load_game()
+	opening.begin()
+	return true
+
+
+func bind_stock() -> void:
+	ledger = CampLedger.new(game.convoy,game.bag)
+
+
+func busy() -> bool:
+	return closed or pause.visible or logbook.visible or note.visible or creator.visible or sub.visible
+
+
+func legacy() -> bool:
+	return game.modal or game.pad.tab>=0 or game.yard.selected>=0 or game.armory.active or game.overview.visible or (
+		game.car.bay.screen or game.plots.desk.screen or game.corridor.atlas.visible or game.news.reading() or (game.shell and game.shell.opened()))
+
+
+func holstered() -> bool:
+	if not game.convoy.active() or busy():
+		return true
+	return game.convoy.first_night() and game.player.global_position.distance_squared_to(camp.fire.global_position)<361. and not game.yard.defense.active
+
+
+func handle(event: InputEvent) -> bool:
+	return closed or controls.dispatch(event)
+
+
+func prompt() -> String:
+	return Posts.action(field.target(),game.convoy.active())
+
+
+func use() -> bool:
+	return not busy() and field.use()
+
+
+func freeze() -> void:
+	game.player.set_paused(true)
+	game.armory.aiming = false
+	game.hud.hide()
+	game.news.hide()
+	overlay.hide()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func back_out() -> void:
+	for view in [note,sub,logbook,pause]:
+		view.hide()
+	camp.process_mode = Node.PROCESS_MODE_INHERIT
+	voice.park(false)
+	game.player.set_paused(false)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	visibility()
+
+
+func visibility() -> void:
+	var covered: bool = busy() or host.menu.opened or host.mail.mail_open
+	var old := legacy()
+	var night: bool = game.convoy.day==1
+	game.hud.visible = not covered and not game.overview.visible and not game.corridor.atlas.visible and (old or not night or game.car.driving)
+	game.news.visible = not covered and (not night or game.news.reading())
+	overlay.visible = not (old or covered or game.car.driving)
+
+
+func _choice(id: String) -> void:
+	if id=="pause":
+		take_break()
+	elif chat.person:
+		chat.advance(id)
+	else:
+		opening.advance(id)
+
+
+func open_record(index := 0) -> void:
+	if not game.convoy.active():
+		return
+	freeze()
+	note.hide()
+	logbook.open(self,index)
+	cue("click")
+
+
+func take_break(message := "") -> void:
+	freeze()
+	voice.park(true)
+	camp.process_mode = Node.PROCESS_MODE_DISABLED
+	pause.open(game,message)
+	cue("close")
+
+
+func _menu(id: String) -> void:
+	match id:
+		"save":
+			pause.status = "Checkpoint saved." if checkpoint() else "Couldn’t save in this location."
+			pause.queue_redraw()
+			cue("click")
+		"load":
+			if not game.saves.load_game():
+				pause.status = "Couldn’t load this checkpoint."
+				pause.queue_redraw()
+		"title":
+			closed = true
+			host.startup.exit_to_title()
+		"quit":
+			closed = true
+			host.shutdown()
+		"travel":
+			back_out()
+			host.pause()
+		"resume":
+			pause.hide()
+			camp.process_mode = Node.PROCESS_MODE_INHERIT
+			voice.park(false)
+			if not busy():
+				back_out()
+
+
+func checkpoint() -> bool:
+	var ok: bool = game.saves.save_game()
+	overlay.fault = "" if ok else "Checkpoint pending. Use F5 on foot."
+	return ok
+
+
+func restored() -> void:
+	trail.signature.clear()
+	bind_stock()
+	camp.sync(game.convoy)
+	Commission.night(game)
+	if portrait.speaker:
+		portrait.close()
+	chat.person = ""
+	opening.phase = ""
+	voice.stop()
+	overlay.fault = ""
+	game.player.camera.make_current()
+	back_out()
+	overlay.appear(5.)
+	notice("Checkpoint loaded")
+
+
+func traveled() -> void:
+	camp.sync(game.convoy)
+	visibility()
+
+
+func game_over(reason: String) -> void:
+	voice.stop()
+	take_break(reason)
+
+
+func cue(sound: String) -> void:
+	host.startup.cue(sound)
+	var joy := controls.pad
+	if joy<0 or not Prefs.options.vibration:
+		return
+	if sound not in ["lift","seal","repair","build","power"]:
+		return
+	var power := .19 if Prefs.options.vibration==1 else .46
+	Input.start_joy_vibration(joy,power,power*.73,.067 if sound!="repair" else .13)
+
+
+func notice(text: String) -> void:
+	overlay.toast(text)
+
+
+func destination() -> Vector3:
+	var place: String = ConvoyState.CREW[game.convoy.route].place
+	return game.corridor.sectors.location(place,[0.,1.6,0.])
+
+
+func _arrival() -> void:
+	var state: ConvoyState = game.convoy
+	if state.day<2 or state.visited or game.car.driving or game.yard.defense.active:
+		return
+	if game.player.global_position.distance_squared_to(destination())>108.*108.:
+		return
+	var route := state.route
+	state.visited = true
+	state.tracked = ""
+	freeze()
+	cue("discover")
+	var data: Array = Cast.CLAIMS[route]
+	note.open("arrival",data[0],data[3],book.leads[route].arrival,data[1],{"back":"Record in the log"})
+	checkpoint()
+
+
+func _process(delta: float) -> void:
+	if not game or closed or pause.visible or host.menu.opened:
+		return
+	visibility()
+	if game.hp<=0:
+		game_over("You fell in the yard.")
+		return
+	if not creator.visible:
+		voice.tick(delta)
+		portrait.frame(delta)
+		if opening.phase:
+			opening.tick(delta)
+		elif chat.person:
+			chat.tick(delta)
+	if overlay.visible:
+		overlay.update(delta)
+		_arrival()

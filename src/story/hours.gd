@@ -42,6 +42,8 @@ func _init(session) -> void:
 
 
 func clock() -> String:
+	if game.watch and game.convoy.day==1:
+		return "11:35 pm"
 	return CLOCK.get(game.story.quests["act1_timetable"].stage,"")
 
 
@@ -49,13 +51,16 @@ func _process(delta: float) -> void:
 	if not game.director.acting or not game.story:
 		return
 	goal = TIMES.get(game.story.quests["act1_timetable"].stage,"noon")
+	if game.watch and game.convoy.day==1:
+		goal = "night"
 	var to: Array = LOOKS[goal]
 	var light = game.get_parent().lighting
 	if strength<0:
 		strength = light.sun.light_energy
 		colour = light.sun.light_color
 		lamp = light.lamp.light_energy
-	if now.is_empty():
+	var instant := now.is_empty()
+	if instant:
 		now = to.duplicate()
 	# Half a minute from one hour to the next, unless nobody is looking.
 	var ease_in := 1.0 if game.news.reading() else 1-exp(-delta*.16)
@@ -72,7 +77,7 @@ func _process(delta: float) -> void:
 	light.lamp.light_energy = lamp*now[6]
 	fill(light,now[7])
 	yard.set_dark(now[8])
-	if not still or Engine.get_process_frames()%30==0:
+	if instant or not still or Engine.get_process_frames()%30==0:
 		ramp.gradient.set_color(0,now[2])
 		ramp.gradient.set_color(1,now[3])
 		grade(light.env)
