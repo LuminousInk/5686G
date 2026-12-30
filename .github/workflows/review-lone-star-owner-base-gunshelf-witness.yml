@@ -1,0 +1,317 @@
+name: Exact current owner-base actual GunShelf class/raid/input witness
+on:
+  push:
+    branches: [review/lone-star-owner-base-gunshelf-witness-20261230]
+    paths: [.github/workflows/review-lone-star-owner-base-gunshelf-witness.yml]
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      FINAL_SOURCE: f1c6ccc46621b72d8948ae599b7b84c162fcafad
+      FINAL_TREE: 56dfa4d4afbe4fc0573e2623b7ff3b914a68711a
+      FINAL_INPUT_SHA: 69f5dc76414d49397f2a75208f724fb982df05ff71fa89d003d190f58e70b853
+      QA_TIMEOUT: 2400s
+      LP_NUM_THREADS: '4'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f1c6ccc46621b72d8948ae599b7b84c162fcafad
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Confirm immutable public source and pinned historical baseline
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$FINAL_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(git rev-parse HEAD:tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test ! -e tools/capture_teardown.gd
+          if ! git cat-file -e 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{commit}; then
+            git fetch --no-tags --depth=1 origin 78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          fi
+          test "$(git rev-parse 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{tree})" = 2c19d1d01327ae1c38f602318e203b4c07284b0a
+          test "$(git rev-parse HEAD:tools/check_hud.py)" = 4934656fde254e7f745f2b385866c5ae12437acf
+          test ! -e tools/yard_current_reference.json
+          python - <<'PY'
+          import subprocess
+          pins={"src/core/save_manager.gd":"4edf0380423ef2655596d0549b328fa984634e50","src/gameplay/defense.gd":"8b12f46f8f1c73eabeb1e76e75a1f461c3a0749a","src/gameplay/field_pad.gd":"19accc81066645cfc7e0f60012d6045d2f2ab132","src/gameplay/front.gd":"85884fa937c4d694bb77b220440532aa56143a72","src/gameplay/gun_shelf.gd":"0ed09216da08a54307168929480292c7e52399a9","src/gameplay/pad_pages.gd":"194a4bf9c41b6bbe5b27bb881ca753c646ce4aa2","src/gameplay/player_input.gd":"d739f739a0c8b7d3c7daaa0cfc4295843cbe01ff","src/gameplay/plot_rows.gd":"3adf4b117bd8386330e378ad361deb33761a3a63","src/gameplay/plot_wall.gd":"66c744ef2ab924bf3232dbc01fece251b3911dcd","src/gameplay/thumbs.gd":"ec6dede587c4ef833f4486c5361beb98c95ed263","src/gameplay/yard_set.gd":"ceb5a4198b04b7a94febdbab0ec3b520d2db843a","src/private_preview/authentic_baked_containers.gd":"370a62aba624679633396559b84857c8037f6e6f","src/private_preview/authentic_container_visual.gd":"55ef19950545e331c827d30c05115ad01d3a022a","src/private_preview/stock_original_native_pins.gd":"bfd395b9588385e182fbb2fbb78dec3009476026","src/rendering/hybrid.gd":"8ebd44a90b968d6139598fa83f0e7d2a83a87b19","src/rendering/shaders/roundhouse_hybrid_gi.gdshader":"26f4595280f2f8464201c6c29d5278edd48ba1b3","src/runtime_loader.gd":"637723bea9dab4fce63aed28fe62c771c878ab02","src/story/director.gd":"fe421219fdb334446e3d677b0e8388c0ed888581","src/world/corridor_streamer.gd":"d688264e7d02a70cb7ca643948f63f75a365bcd9","src/world/relief.gd":"616a1e0407e241221e57da5c20b5641683655a98","src/world/south/antone/dispatch.gd":"a685bd4a20bf65e83cc2e054ff98e359aa1f3e2b","src/world/south/antone/dispatch.gd.uid":"401c3105788ca205b366e9dcade49a2dee6bed33","src/world/south/antone/generation_gate.gd":"d8944c9f0398503f532e1dfa5d98363fbe385fe8","src/world/south/antone/generation_gate.gd.uid":"0c7222a3ad01efb22bf9c25081c62e77d4ecd6c9","tools/schemas/save_state.v1.schema.json":"d9ef3fa8495d5fb07f563195f84715ce675a21a4"}
+          for path,expected in pins.items():
+              assert subprocess.check_output(["git","rev-parse","HEAD:"+path],text=True).strip()==expected,path
+          print("EXACT_APPROVED_25_OWNER_BASE_SOURCE_BLOB_PINS_PASS")
+          PY
+          git diff HEAD --exit-code -- src content tools assets
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/current-evidence"
+          printf '%s\n' "$FINAL_SOURCE" "$FINAL_TREE" > "$RUNNER_TEMP/current-evidence/source.txt"
+          git status --short
+          test "$(git rev-parse HEAD:tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())' > "$RUNNER_TEMP/current-evidence/render-inputs.txt"
+          test "$(cat "$RUNNER_TEMP/current-evidence/render-inputs.txt")" = "$FINAL_INPUT_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing Python dependencies
+        run: python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+      - name: Install software Vulkan
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+          dpkg-query -W xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core > "$RUNNER_TEMP/current-evidence/renderer-packages.txt"
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version > current-evidence/godot-version.txt
+      - name: Native import once
+        id: source_import
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/current-evidence/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/current-evidence/import.log"; then exit 1; fi
+      - name: Actual timed opening and GunShelf campaign input witness
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          witness=src/tests/selective_gunshelf_actual_scene_timed.gd
+          test ! -e "$witness"
+          restore() { rm -f "$witness" "$witness.uid"; }
+          trap restore EXIT
+          cat > "$witness" <<'GD'
+          extends SceneTree
+          
+          var passed:=0
+          var failed:=0
+          var v: SubViewport
+          var host
+          var game
+          
+          func _initialize() -> void:
+          	run.call_deferred()
+          
+          func ck(ok: bool,text: String) -> void:
+          	print("GUNSHELF_SCENE_", "PASS " if ok else "HOLD ",text)
+          	passed+=int(ok)
+          	failed+=int(not ok)
+          
+          func frames(n: int) -> void:
+          	for i in n: await process_frame
+          
+          func touch(at: Vector2,index: int,down: bool,canceled:=false) -> void:
+          	var e:=InputEventScreenTouch.new()
+          	e.index=index;e.position=at;e.pressed=down;e.canceled=canceled
+          	v.push_input(e,true)
+          
+          func tap(at: Vector2,index: int=5) -> void:
+          	touch(at,index,true)
+          	await process_frame
+          	touch(at,index,false)
+          	await process_frame
+          
+          func key(code: int) -> void:
+          	var e:=InputEventKey.new()
+          	e.keycode=code;e.physical_keycode=code;e.pressed=true
+          	v.push_input(e,true)
+          	await process_frame
+          	var up:=InputEventKey.new()
+          	up.keycode=code;up.physical_keycode=code;up.pressed=false
+          	v.push_input(up,true)
+          	await process_frame
+          
+          func swap_at() -> Vector2:
+          	var thumbs=game.front.thumbs
+          	thumbs.lay()
+          	for pad in thumbs.pads:
+          		if pad.id=="swap":
+          			return thumbs.get_global_transform_with_canvas()*pad.at
+          	return Vector2.INF
+          
+          func finish_raid(id: String) -> bool:
+          	# Actual production Director and Defense lifecycle; test damage expedites the fight.
+          	var began:=false
+          	for i in 180:
+          		if game.director.raid(id):began=true;break
+          		await physics_frame
+          	if not began:return false
+          	ck(game.yard.defense.active and game.director.label==id,"actual raid started "+id)
+          	for i in 900:
+          		game.hp=game.progress.max_hp()
+          		for e in game.yard.defense.attackers.duplicate():
+          			if is_instance_valid(e) and game.targets.has(e): game.hurt(e,9999)
+          		await physics_frame
+          		if game.story.marks.has(id):return true
+          	return false
+          
+          func close_fixture() -> void:
+          	for type in ["AudioStreamPlayer","AudioStreamPlayer2D","AudioStreamPlayer3D"]:
+          		for n in host.find_children("*",type,true,false):n.stop();n.stream=null
+          	await create_timer(.2,true,false,true).timeout
+          	v.queue_free()
+          	await process_frame
+          	print("PR68_GUNSHELF_ACTUAL_SCENE ",passed,"/",failed)
+          	quit(0 if failed==0 else 2)
+          
+          func run() -> void:
+          	OS.set_environment("LONESTAR_FRONT","1")
+          	OS.set_environment("LONESTAR_TOUCH","1")
+          	OS.set_environment("LONESTAR_OWNER_STORY_START","1")
+          	v=SubViewport.new();v.size=Vector2i(844,390);v.own_world_3d=true;root.add_child(v)
+          	host=(load("res://beta/start.tscn") as PackedScene).instantiate();v.add_child(host)
+          	await frames(4)
+          	host.request_destination(0)
+          	await process_frame
+          	var picker=host.class_picker
+          	if not picker.visible:
+          		ck(false,"class picker available");await close_fixture();return
+          	var cards: Array=picker.rects()
+          	await tap(picker.get_global_transform_with_canvas()*(cards[1] as Rect2).get_center())
+          	await tap(picker.get_global_transform_with_canvas()*(cards[3] as Rect2).get_center())
+          	for i in 4000:
+          		await process_frame
+          		if is_instance_valid(host.game) and host.game.news.reading() and not host.menu.loading:break
+          	game=host.game
+          	if not is_instance_valid(game):
+          		ck(false,"actual world entered");await close_fixture();return
+          	ck(game.story.has("class_armored_vault_dweller") and not game.story.has("class_white_assaultron") and game.bag.count("food")==3 and game.bag.count("water")==3,"actual selected class starter stock once")
+          	ck(preload("res://beta/class_starter.gd").commit(game,"class_armored_vault_dweller") and game.bag.count("food")==3 and game.bag.count("water")==3,"same class does not pay twice")
+          	# Real headless process-frame counts do not guarantee News' deliberate .35-second read gate.
+          	# Wait for each authored page's actual turn value, then exercise real key input.
+          	var page_count: int = game.news.pages.size()
+          	var valid_opening: bool = page_count==4 and game.news.reading() and paused
+          	ck(valid_opening,"actual authored four-page opening is paused")
+          	if not valid_opening:
+          		await close_fixture();return
+          	for n in range(page_count):
+          		var started := Time.get_ticks_msec()
+          		while game.news.reading() and game.news.turn<.35 and Time.get_ticks_msec()-started<3000:
+          			await process_frame
+          		var ready: bool = game.news.reading() and game.news.page==n and game.news.turn>=.35
+          		ck(ready,"actual opening page %d reaches its authored read gate" % (n+1))
+          		if not ready:
+          			await close_fixture();return
+          		await key(KEY_ENTER)
+          		var advanced: bool = (game.news.reading() and game.news.page==n+1 and paused) if n<page_count-1 else (not game.news.reading() and not paused)
+          		ck(advanced,"real key advances authored opening page %d" % (n+1))
+          		if not advanced:
+          			await close_fixture();return
+          	if game.news.reading() or paused:
+          		ck(false,"actual opening page input unpaused world");await close_fixture();return
+          	await frames(20)
+          	ck(GunShelf.held(game)==0 and game.weapon.id=="ember" and GunShelf.owed(game,1)==1 and GunShelf.owed(game,4)==5,"fresh authored campaign locks at earned thresholds")
+          	ck(not swap_at().is_finite(),"actual mobile GUN not drawn with no alternate")
+          	await key(KEY_2)
+          	ck(game.weapon.id=="ember" and game.message.contains("Raids to hold: 1"),"real keyboard refuses unavailable slot and shows reason")
+          	await key(KEY_TAB)
+          	await key(KEY_DOWN)
+          	var rows:=PadPages.items(game,1)
+          	ck(game.pad.tab==0 and game.pad.cursor==1 and rows.rows[1].dim and rows.rows[1].value=="1 to hold" and rows.keys.is_empty(),"real Field Pad selection displays locked row and no Equip action")
+          	await key(KEY_ENTER)
+          	ck(game.weapon.id=="ember" and game.message.contains("Raids to hold: 1"),"real Field Pad Enter cannot equip unavailable slot")
+          	await key(KEY_TAB)
+          	ck(await finish_raid("raid_prologue"),"production Defense clears first actual scripted raid and Director persists mark")
+          	ck(game.story.at("act1_timetable","meet") and game.yard.defense.completed==0 and GunShelf.held(game)==1,"first story raid advances main objective without ordinary count")
+          	ck(game.message.contains("Weapons available: Rattler (2)") and not game.message.contains("Randy fixed"),"actual offline first raid receipt contains neutral unlock")
+          	await key(KEY_2)
+          	ck(game.weapon.id=="rattler" and game.message.contains("Rattler"),"real keyboard selects newly earned weapon")
+          	await key(KEY_TAB)
+          	game.pad.cursor=0
+          	await key(KEY_ENTER)
+          	ck(game.weapon.id=="ember","real Field Pad Enter selects earned default")
+          	await key(KEY_TAB)
+          	await frames(3)
+          	var at:=swap_at()
+          	if at.is_finite():await tap(at,8)
+          	ck(at.is_finite() and game.weapon.id=="rattler" and game.front.thumbs.held.is_empty(),"real mobile GUN touch selects earned alternate and releases ownership")
+          	var circuit:int=game.bag.count("circuitry")
+          	ck(game.story.apply("randy_inspect") and game.story.apply("randy_reactivate") and game.story.has("randy_online") and game.bag.count("circuitry")==circuit-3,"actual authored Randy quest transition costs exactly 3 circuitry")
+          	ck(not game.story.apply("randy_reactivate") and game.bag.count("circuitry")==circuit-3,"actual quest reactivation cannot charge again")
+          	# Legacy-state witness: inject a valid prior save carrying a currently locked gun.
+          	# This is not an earned unlock; restore itself uses existing internal Armory authority.
+          	var saved: Dictionary=game.saves.snapshot()
+          	saved.player.equipped_weapon_id="zenith"
+          	saved.runtime.rounds=0
+          	saved.runtime.armory.clips["zenith"]=0
+          	var encoded:=JSON.stringify(saved,"",true,true)
+          	ck(not SaveManager.decode(encoded).is_empty(),"legacy fixture snapshot uses strict original save schema")
+          	ck(game.saves.restore(encoded) and game.weapon.id=="zenith" and GunShelf.owed(game,4)==0,"actual save restore retains old held empty later weapon")
+          	await frames(8)
+          	await key(KEY_2)
+          	ck(game.weapon.id=="rattler" and game.story.marks.has(GunShelf.KEEP+"zenith"),"real keyboard switch preserves old held ownership as persisted mark")
+          	var old_class:bool=game.story.has("class_armored_vault_dweller")
+          	var old_food:int=game.bag.count("food")
+          	var old_water:int=game.bag.count("water")
+          	var old_progress:int=GunShelf.held(game)
+          	game.saves.slot="user://gunshelf-proof.json"
+          	var wrote:bool=game.saves.save_game()
+          	ck(wrote and game.saves.load_game(),"actual original disk save and load accepts ownership mark")
+          	await frames(8)
+          	ck(old_class and game.story.has("class_armored_vault_dweller") and game.bag.count("food")==old_food and game.bag.count("water")==old_water and GunShelf.held(game)==old_progress and game.story.has("randy_online") and game.story.marks.has(GunShelf.KEEP+"zenith"),"actual disk roundtrip retains class, supplies, actual first raid and owner mark")
+          	var sparse:=swap_at()
+          	if sparse.is_finite():await tap(sparse,9)
+          	ck(sparse.is_finite() and game.weapon.id=="zenith" and game.front.thumbs.held.is_empty(),"real mobile GUN skips locked middle slots to old owned later weapon")
+          	var again:=swap_at()
+          	if again.is_finite():await tap(again,10)
+          	ck(again.is_finite() and game.weapon.id=="ember","real mobile sparse cycle wraps to default")
+          	# The existing mobile route selects on press. A canceled lift must release
+          	# pointer ownership; an immediate new press may then select normally.
+          	# Do not claim cancellation undoes the already completed press action.
+          	var canceled_at:=swap_at()
+          	if canceled_at.is_finite():
+          		touch(canceled_at,11,true)
+          		touch(canceled_at,11,false,true)
+          		var repressed_at:=swap_at()
+          		if repressed_at.is_finite():
+          			touch(repressed_at,11,true)
+          			touch(repressed_at,11,false)
+          	await process_frame
+          	ck(canceled_at.is_finite() and game.weapon.id=="zenith" and game.front.thumbs.held.is_empty() and not game.front.thumbs.fire,"same-tick canceled lift and repress leave no stale mobile pointer and cycle to next owned slot")
+          	# Duplicate completion guard on an already real persisted mark; no payout code called.
+          	var prior:int=GunShelf.held(game)
+          	ck(GunShelf.story_news(game,"raid_prologue").is_empty() and GunShelf.held(game)==prior,"duplicate persisted genuine mark cannot add unlock")
+          	# Test-invoked second authored raid executes real production Defense/Director; does not claim narrative gating.
+          	ck(await finish_raid("raid_640"),"production second authored raid emits its actual distinct mark (fixture-invoked)")
+          	ck(game.yard.defense.completed==0 and GunShelf.held(game)==2 and GunShelf.owed(game,2)==0,"second scripted raid unlocks Sundog without ordinary count")
+          	ck(game.message.contains("Randy fixed: Sundog (3)"),"actual online second raid receipt accurately credits Randy")
+          	# Third actual authored raid, fixture-invoked: this is the changed owner threshold.
+          	ck(await finish_raid("raid_915"),"production third authored raid emits its actual distinct mark (fixture-invoked)")
+          	ck(game.yard.defense.completed==0 and GunShelf.held(game)==3 and GunShelf.owed(game,3)==0 and GunShelf.owed(game,4)==2,"latest owner third raid unlocks Arcwell; Zenith still owes two")
+          	ck(game.message.contains("Randy fixed: Arcwell (4)"),"actual third raid receipt uses revised threshold")
+          	# Remaining threshold edges are explicit state-injected checks of the real
+          	# policy on the actual campaign object, not additional fights or plot traversal.
+          	ck(GunShelf.story_news(game,"raid_410").is_empty() and GunShelf.held(game)==4 and GunShelf.owed(game,4)==1,"fixture policy fourth label carries progress with no false unlock")
+          	ck(GunShelf.story_news(game,"raid_after").is_empty() and GunShelf.held(game)==4,"fixture policy excluded post-Act label cannot credit")
+          	game.yard.defense.completed=1
+          	game.yard.defense.counted=true
+          	ck(GunShelf.story_news(game,"raid_endless").contains("Randy fixed: Zenith (5)") and GunShelf.held(game)==5 and GunShelf.owed(game,4)==0,"fixture policy first counted endless reaches owner Zenith threshold without double count")
+          	await close_fixture()
+          GD
+          echo 'd2d0760cd7f248ca7be796345fc0dee160a86c29f5d80df316aa962496bee0ff  '"$witness" | sha256sum -c -
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR WORLD_VIEW
+          godot --headless --path src --script res://tests/selective_gunshelf_actual_scene_timed.gd 2>&1 | tee "$RUNNER_TEMP/current-evidence/gunshelf-actual-scene-timed.log"
+          ! grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|GUNSHELF_SCENE_HOLD' "$RUNNER_TEMP/current-evidence/gunshelf-actual-scene-timed.log"
+          grep -Eq '^PR68_GUNSHELF_ACTUAL_SCENE [1-9][0-9]*/0$' "$RUNNER_TEMP/current-evidence/gunshelf-actual-scene-timed.log"
+          restore
+          trap - EXIT
+          git diff HEAD --exit-code -- src content tools assets
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-owner-base-GunShelf-real-timed-input-witness
+          path: |
+            ${{ runner.temp }}/current-evidence/*.log
+            ${{ runner.temp }}/current-evidence/*.txt
+          if-no-files-found: error
+          retention-days: 7
