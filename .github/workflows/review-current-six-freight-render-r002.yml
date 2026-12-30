@@ -1,0 +1,1269 @@
+name: Exact integrated source fresh native and renderer acceptance
+on:
+  push:
+    branches: [review/current-brazos-owner-adapter-render-r001]
+    paths: [.github/workflows/review-current-six-freight-render-r002.yml]
+permissions:
+  contents: read
+env:
+  EXACT_PATH_PINS_JSON: '{"content/story/first_watch.json":"0bf4c45e661cb8a01a73adb69b118241aa781e66","src/afterstorm/audio/current_grid_effects.json":"216fcf2d95971f9e874950424a3ed6068ef8f796","src/afterstorm/audio/grid_effects_current.gd":"690e4ea948d8883dc48d8b099c71d338df4833a7","src/afterstorm/current_service_bridge.gd":"548413969218a90bc1dc6d44ab07e3844c3a2e52","src/afterstorm/power/catenary.gd":"f64a9c37d05d6b2f835cfa09e7dd0ad892f699c9","src/afterstorm/power/expansion.gdshader":"73957d2e8ac2c826182afa353e9879310b6a59a2","src/afterstorm/power/filament.gdshader":"a560b68c476472715d5e9e1f2bc9305faae37990","src/afterstorm/power/fresnel.gdshader":"6b8f8ec22ee9e68b1dead0f43dbc35885b8032db","src/afterstorm/power/plaques.gd":"87e838bcb1c89f58960e6c4677821636b4d79942","src/afterstorm/power/service_current.gd":"d94ae4125fd84a92319e3af6591b2cd4305eb633","src/afterstorm/power/stand.gd":"026d8860c151c4fd3ab9111f9a5581a2f6b5132d","src/afterstorm/power/watch.gd":"7d94883046b1fc85bc592ab63ed5999ffe993cde","src/afterstorm/power/whistle.gd":"914ee5acbf0816cfd3598c53d6db506e71fde665","src/afterstorm/workshop/arrester.gltf":"334e10763b7b81010ae02ce895e285f7739eab6d","src/afterstorm/workshop/bell.gltf":"246ec38f97641d745013cd01a63b273560fd6351","src/afterstorm/workshop/breaker.gltf":"17a3b4ece9a95be7705f1a982713390cc35bdcc7","src/afterstorm/workshop/semaphore.gltf":"fd5d5b785d3dd52416bf2c56d277169d80f72c02","src/afterstorm/workshop/whistle.gltf":"39551a5fd8bc7c9047f943fd82b0d97d2dd2125a","src/beta/start.gd":"e89ebab6baf4674ad044b15a93f75b943874d482","src/core/camp_ledger.gd":"f5bfe51ecafada0236abeca2e3a8d7abe90b391d","src/core/convoy_state.gd":"95133cb181f78a3b012ee6a9a64b3ab73b6290f9","src/core/progression_state.gd":"28419117f1e8bcea5895aa0f78230fd79d0e28ec","src/core/save_manager.gd":"a0af9e58e5a58d1c072c8d35d759ca428b2ff58e","src/first_watch/actors/actor.gd":"9647e3cde3c4973814a23b4fe0a55e8a7ab48542","src/first_watch/actors/canvas.gdshader":"312582f8045c154f207ef3f1c0635ad2ff53925b","src/first_watch/actors/duck.gdshader":"8b7a2fc58c8c9c2ec722a8b2b9d28ca932468788","src/first_watch/actors/reach.gd":"a9c213b61ff5e207f6143ebee4dfbc88dcd25311","src/first_watch/audio/voice.gd":"69b190b67813bee4cb9bf33db093e30b3f9c2ed3","src/first_watch/play/commission.gd":"27aef622b43aecae5a644b35bcb11e3e595efd86","src/first_watch/play/controls.gd":"02d5a36d9f5b41369c070e36e9148452222b7b49","src/first_watch/play/conversation.gd":"d67c2b8f5f30fd611feffc446710bc53a72823c2","src/first_watch/play/field.gd":"43e17c669c7912dbe18bf9de79db6970b1ff91ce","src/first_watch/play/footpath.gd":"53e76137ec025bb31fccb8952a670d2c6b7c59a3","src/first_watch/play/opening.gd":"86c9156a7d953db29b8748f2bf23cb2bc4a6b0d3","src/first_watch/play/startup.gd":"710d54d8c523e3ea4ad23802af19627e82a8f700","src/first_watch/play/watch.gd":"9727465518e7da1d3f0a50bdcddd4a045c6de6fd","src/first_watch/stage/banner.gd":"a0478fab7b5ebe3d49c9f39329b36d854c96343e","src/first_watch/stage/camp.gd":"f2c77b1fc4027007f8e09b2bd799285259a0d704","src/first_watch/stage/canvas.gdshader":"2bf88d8a44c6c13b2e6c891ad2e754774d724b63","src/first_watch/stage/contact.gdshader":"8ee5140d59d7a8a49f41d4b4df17748156082b04","src/first_watch/stage/ember.gdshader":"4c22601154e907dda2fa196901ec5c324e4e7bb6","src/first_watch/stage/flag.gdshader":"e6cdc6c1c66db2244d71d6fd577c68834ef637c6","src/first_watch/stage/gauntlet.gd":"5257840ea00d522a39ccc68bfbdf7197d021802a","src/first_watch/stage/hardware.gd":"73014c73cdc9049d266b9ad93728407db503947f","src/first_watch/stage/hearth.gd":"c4a39e925ed6214497eb3fdf2232aadb3eb7decd","src/first_watch/stage/instruments.gd":"e18eac936d264485eb1ca8d4ee99e6be83f1afe3","src/first_watch/stage/motor_pool.gd":"6aba3be4e496abf55405788bfdee4ae9610307e6","src/first_watch/stage/outfit.gd":"bb88915c7513db120458ee5e0f817e62dafc88f2","src/first_watch/stage/portrait.gd":"deefa258a213403b5debb5f84a33415fc5e51b43","src/first_watch/stage/sleeve.gdshader":"09e85477bfe0566b77e95ab3947356270d23be17","src/first_watch/stage/smoke.gdshader":"ec5fbb0842774165b70e2731bdf1d4555d397d1f","src/first_watch/stage/treatment.gd":"7b88e9685fb349ff9755fb8ea32a2a0a7ded00ee","src/first_watch/stage/ward.gd":"085fd006934db4cfa3e4562cff24297d9a778797","src/first_watch/stage/workshop.gd":"49fac0642897175d3961d71a123f36714bc5c61e","src/first_watch/story/posts.gd":"731903dc95389a0135a5530ec0d7996e1fd2d80c","src/first_watch/story/roster.gd":"baa793f26dd0f3cfbcabee8f72c78ab151559585","src/first_watch/ui/colors.gd":"e6994dc83b60e0c5d8e5c5cd7b9cd071533cc013","src/first_watch/ui/creator.gd":"551ea1be18fc8bb76a153fb7759a04ef2ff27208","src/first_watch/ui/dispatch.gd":"875498f97e1243aa952c78251e608a45cad82e97","src/first_watch/ui/display.gd":"e60da68a4f7eddf3a8eab9997a6e665dd0428c99","src/first_watch/ui/enrollment.gd":"77234ae973f4929a09f23ef1cb046a30bbb4e974","src/first_watch/ui/logbook.gd":"9fb229fec3d0440b435a9115700b9a2a8cfa677f","src/first_watch/ui/nameplate.gd":"f8b7195b862759e0b3b946630b0ba3db1004d2ec","src/first_watch/ui/options.gd":"2cafe426b8d25ad8d1fa0b5ba3620300b7fc34cf","src/first_watch/ui/panel.gd":"22f2044973e076c08a311eaec1859243f92c67cf","src/first_watch/ui/pause.gd":"d123f56eb368c71fa0a61662b31a6e67bbdfbdc8","src/first_watch/ui/preferences.gd":"600137cbd904ac08e853a230a794c2e5c6b109d9","src/first_watch/ui/preview.gd":"c7f69c7a8b266c46d82b201b07a2b5a12b7c5fa2","src/first_watch/ui/subtitles.gd":"921a19164529a1170546d5753724cd96d442b8f0","src/first_watch/ui/survey.gd":"589f65ae2c4dabb12a763258a3fc4dd79ef35983","src/first_watch/ui/title.gd":"1eebc6bf54c71cd7d3f58d46ca607e0beb5b8a48","src/first_watch/ui/wayfinding.gd":"58bf0bb8674ddaf66910dde65b6f9ab99f91e01a","src/gameplay/armory.gd":"4e72555bd9de81d915038cc0b48e6fc48bd4e1cf","src/gameplay/field_pad.gd":"fac3fb2083f399df5d13261ef557f09eebde4065","src/gameplay/front.gd":"5c47c2f041151e0248b1388dba6c6a5f362272e3","src/gameplay/gun_shelf.gd":"a0b822aae7c9b2fed1183794d2056ea471674353","src/gameplay/interact.gd":"cdb7e887d8785c019147cbfebdc0420d729c0203","src/gameplay/pad_pages.gd":"fe91137806a37b4fc27a37062651a775f5e55060","src/gameplay/pad_screen.gd":"161c392a2bd24ca355e5e474b5d91371e64699da","src/gameplay/persistence.gd":"2882650f81f0075d0ff0468023c8cba93af4217e","src/gameplay/player_input.gd":"47f39a900e99665e7a0f72d94529c2f0ef14268f","src/gameplay/plot_ground.gd":"f25cbf3f5d0763b1c3e7892bc89c79584285b5be","src/gameplay/plot_ground_legacy.gd":"b84b0096a5c662ceaa2feaeb1834dabfdef0ccfe","src/gameplay/plot_power.gd":"ca00d1eaa9f8fdcf708d7682d1fc26ee51a14e02","src/gameplay/plots.gd":"064007e1224197d6da5ad1bd13db703b61cdd5a9","src/gameplay/save_preflight.gd":"b8d05bb3f52efa609983e0cbdcc0a76b0dd0fcc5","src/gameplay/session.gd":"ded593734e0f20c2167b086bab8fcc1677c14831","src/gameplay/thumbs.gd":"2f8f107c12b16944f1062d6ceb3fb3e25cbea54a","src/gameplay/thumbs_portrait_layout.gd":"eec0f4ef268919b16da3f02797a3ea68a2becb3b","src/gameplay/viewmodel.gd":"68704d6ba06282fe7d6df9d47421bee1b75edbe6","src/gameplay/viewmodel_rig.gd":"4a5e28978f7d071fc89ca253106a4d2998021582","src/story/director.gd":"623a713432e907a94bb2e281464976e17fbc21df","src/story/hours.gd":"7a63eaba9b49778999ada72faec0776b358992ce","src/story/news.gd":"72e7de2b1d4e4ce5716e9ea45088e872c1e0d097","src/story/people.gd":"50fc2ee77d50289495ad8683089b810181bbcaa4","src/story/story.gd":"d30a4ed334bf0ad06c2dcf3bd88b74e3b7aa8de3","src/tests/antone_walk_v2.gd":"acb002cf0e9822bd8bd41c4ab27ad0b37f40e2a3","src/tests/convoy_rules.gd":"036cfc517e07e06b20f76b24a9a99fc36bd9dd7b","src/tests/flores_drive_v2.gd":"e3454f0d0791f3d1860aeab494bab301562e41ca","src/tests/flores_exact_page_subset_review.gd":"6fed7998d6bc7c46c52b02d4e7e4c017de09e028","src/tests/run_all.gd":"341455ad9afb157e4ed92c56fa8b0840ebd49496","src/tests/san_antonio_v2.gd":"cc9b21142a4090f2b47b82fcbdf19c064083d7c1","src/ui/shell.gd":"78334578c9d76e3413eebd052a23aa4d76b60912","src/vehicles/wasteland_vehicle.gd":"dbf3cb4e5d8fe915b46c34aee6da71c9e1337ce5","src/world/south/antone/review/flores_district.gd":"723811e5352d6a5ff4b0f1f722b40737dd7d3a83","src/world/south/antone/review/flores_exact_pages.gd":"33f91b4260b22f733e01cdce03e114e8f225513d","src/world/south/antone/review/flores_exact_pages_contract.json":"b276cc1f01952764ddec62c640b794f66c580e80","src/world/south/antone/review/flores_terrain.gd":"84d3033c04506b5503560e464487c22c9e87e336","src/world/south/antone/v2/counters.gd":"3cfcc92de763706822ffc224f0fc060e5733062f","src/world/south/antone/v2/depot.gd":"c7daf928fec5cc4916effa07f7a8d45ceb870049","src/world/south/antone/v2/downtown.gd":"4c49c6eebd1b2765f5ad02bc721f8febea740c9e","src/world/south/antone/v2/flores.gd":"56ae680e84836f7add2a9f97f3de359fc1ba9f68","src/world/south/antone/v2/grade.gd":"1840541415e9ac671ab2a0d2aece63756b83d229","src/world/south/antone/v2/imports.gd":"3a88905c70914a85a510f3d7301a78fd73cdd00a","src/world/south/antone/v2/landing.gd":"e38247693aed0af181f9e7899b7a4a9236db1fd8","src/world/south/antone/v2/lavaca.gd":"3556e91aad91552bae443fb6965c9519fddc0e9c","src/world/south/antone/v2/neighbours.gd":"5621d83311a70848692425501a48240bf3465b34","src/world/south/antone/v2/pavements.gd":"1663ec51ec94587ef00d207cd64aba1aca893910","src/world/south/antone/v2/publisher.gd":"43450c8fb35c596794482eae37a42f98654dab0d","src/world/south/antone/v2/regular.gd":"19df9606d204add55d54ff49e200de11287f6c4c","src/world/south/antone/v2/review_gate.gd":"7db74a9b11b540a7aa8e32de7f86283dff9885ef","src/world/south/antone/v2/review_models_exact_roles.json":"adc87c6b7e7fe496a7068e77e48c39a1dd190108","src/world/south/antone/v2/review_models_stock.gd":"06869edc653b472f3319aebab438452b8873affb","src/world/south/antone/v2/rose.gd":"21769bc3ff8b81bbce96b6df8ed1a8bf6eb19cf4","src/world/south/antone/v2/shops.gd":"767392d18f049cd1dafb7431f23a65552b1699b3","src/world/south/antone/v2/skyline.gd":"4f35bcffc70f4ce2e56cea9cf4e6b6bd1d80ac24","src/world/south/antone/v2/stations.gd":"88a7223798740e041dd2d041f5160b8ce7a60376","src/world/south/antone/v2/stockyards.gd":"385a4779c55bd16f596eb96be2ff165e0dd06bb7","src/world/south/antone/v2/streets.gd":"891a262bd6784765ec88e140de6e1caf3c63e521","src/world/south/antone/v2/ward.gd":"d20415e56c9cb2f41d67a067b4a9d39b9b0f131c","src/world/south/antone/v2/water_street.gd":"5ce7cbbbc6a72c6979c57405f0adb8993bed249c","src/world/south/antone/v2/weather.gd":"22af238905151e3b61008f6417283f08ae725a45","tools/baker/report.py":"26b86334e1020d655e67fe7c3cb2eff74c5f9ab8","tools/capture_bookmarks.gd":"0d18bde86c84491c0efc13fdccd22ae7fb99fa05","tools/capture_load.gd":"6b22711c95c53fc3b44127f5df97e5fd1dcb7532","tools/check_budget.py":"1726dbc49f04f6a4cd654aef9fc28c7b14cd92b9","tools/check_gameplay_report.py":"b6797ca59ea10228ac97d48221aed6f65f541797","tools/check_hud.py":"4934656fde254e7f745f2b385866c5ae12437acf","tools/evidence.py":"c81948706baedfe69be091e2aa85fa09506e3cd4","tools/render_qa.sh":"dd7ac057c74b741a54850985c1d0be93d9983c10","tools/schemas/save_state.v1.schema.json":"28dcb4f5231b637ecd7bc8f3078b3eda94e1da6e","tools/verify.sh":"dbb17e15abb9c5aae69d1e822c06eeb24722cd92","tools/world_budget.py":"ca23cb10755a0fbea6e47bdb127a439f747e8fb5","src/tests/ai_checks.gd":"19c83496e8d9a0037578bb6b8c7ffa870864a76b","src/story/opening.gd":"753d79cf1bc13597db86f1050b4db82503d64394","src/world/corridor_streamer.gd":"000b4c1a250d8e0a4544a4787877dc78337dc4bf","src/world/south/antone/dispatch.gd":"7efef99ca9031a44dfc4b5b8d3dfba12d45cc44b","src/world/south/antone/generation_gate.gd":"ec56f6f6da56793c6ebfe80810ff32eb718e19da","src/world/private_comanche_scout.gd":"2e2266695ddcdd2bee26129a0d61c7ceac80f918","src/world/private_comanche_scout.gd.uid":"de431d710d201acb6ec2d8f543e52eb7e81ee344","src/tests/build_checks.gd":"91ca594863d4a9afc3a9534e2b4809646b946df5","docs/claude-original-six-freight-provenance-r001.json":"ea6021289893fe0416e3d830980bf131d02eb996","src/archive/freight/boxcar_gate.bin":"7a05a9f089a1026bef4d6fc4db881e1664c7edf4","src/archive/freight/boxcar_gate.gltf":"67e52edca9d62bccced750e680cf389e979887c8","src/archive/freight/boxcar_gate_color.png":"30853fef96f92738997c8798bc86eb2b815bf134","src/archive/freight/boxcar_gate_color.png.import":"a2a46fbb7884d17f0dad159149dd5367bf713b6b","src/archive/freight/boxcar_gate_normal.png":"3bf77f1d20ae7367ed153b2130b5e8dbe37512af","src/archive/freight/boxcar_gate_normal.png.import":"9b459e6e6a0c0bee1a3f9e4733d1c05b062787f5","src/archive/freight/boxcar_gate_orm.png":"f7b5d07640007af1b807fabca0a743db8d4b4026","src/archive/freight/boxcar_gate_orm.png.import":"54d9dfdb7dc7c523d577fbbacf18065c3ad74615","src/archive/freight/flatcar.bin":"f27331b2894a5c77ebc480ca4569e798230b1f21","src/archive/freight/flatcar.gltf":"39ad62ac2ba084b9b031f59050aa1932372e94e3","src/archive/freight/flatcar_color.png":"398c60aaed6c752e0a3c339757e74d2e3fc1c65f","src/archive/freight/flatcar_color.png.import":"18467ba6eac6ef5bebfe9b11099c5e3ab5bdb24c","src/archive/freight/flatcar_load.bin":"79047dfc3ae69f5fdd020039b3ef0e42ee3b0f87","src/archive/freight/flatcar_load.gltf":"82de494fa2941719a76fc05e2204d673a6a99b72","src/archive/freight/flatcar_load_color.png":"023bdb4dd8a198ce7683f225a86d5a87f7ab705b","src/archive/freight/flatcar_load_color.png.import":"3b7356b2351ffa3c458a5208c39f959fd1729588","src/archive/freight/flatcar_load_normal.png":"07822115e852444825cfd4692a8db5196df9cc02","src/archive/freight/flatcar_load_normal.png.import":"a3a656b401996dc2e50bca67161be0891525733a","src/archive/freight/flatcar_load_orm.png":"23deb949f7ca2f7a76c252f1294a94191d08f3dc","src/archive/freight/flatcar_load_orm.png.import":"77ce0056dce0d0c62c943046cecaedc303ac2a5c","src/archive/freight/flatcar_normal.png":"5fc082fde01ce62a88eb58456faae0d2a0e64a81","src/archive/freight/flatcar_normal.png.import":"040423f5d6912daf3968bdfc230a421627f852f9","src/archive/freight/flatcar_orm.png":"928c408b53c3a9f466ea7fbe4884d011564099e0","src/archive/freight/flatcar_orm.png.import":"8debadeb09f11a268fe35e349a4ee1fa7f87eab9","src/archive/freight/tankcar_soot.bin":"c23f0a78079c77e7bab16a55f82b604ebb355de1","src/archive/freight/tankcar_soot.gltf":"0304852056f9ea136335c3fd6a3b8f3e457d279e","src/archive/freight/tankcar_soot_color.png":"225c9f6daeaed8b88821450af4930f49d1614be5","src/archive/freight/tankcar_soot_color.png.import":"9897d4696474060b94e73d4afb3752f2696ec9e6","src/archive/freight/tankcar_soot_normal.png":"764a9f72a9ab30192298a0f4135bff516543502f","src/archive/freight/tankcar_soot_normal.png.import":"afe91efdf78c6f3ab3b9e6f5f4e45e9c69e8be89","src/archive/freight/tankcar_soot_orm.png":"11d6f38630893a0df9464b03e9557e90c9f1b630","src/archive/freight/tankcar_soot_orm.png.import":"86a7bf9ec292d7ffaa601b00ea7aa258118a4c09","src/archive/freight/tanker_bone.bin":"e6d698d4195c6339025169d70df47bb998d7911f","src/archive/freight/tanker_bone.gltf":"bfa09d35697813d2c33af22da2351427881e13dd","src/archive/freight/tanker_bone_color.png":"1e889ede29be71a61c9337c99f7ff82060276083","src/archive/freight/tanker_bone_color.png.import":"42c29063f54c637368f8c36e9991bbc12a755017","src/archive/freight/tanker_bone_normal.png":"d207a40296fff12bf8a8a51b6a9876a37fdae9ef","src/archive/freight/tanker_bone_normal.png.import":"92ad78d609715ee02fabc95b163d9e17d65caa4a","src/archive/freight/tanker_bone_orm.png":"1cbafd57f0a695b5dc6ceba2b8da8bc6a7ec1411","src/archive/freight/tanker_bone_orm.png.import":"1b02d89a86adfb76ba35485693837e38a1862947","src/archive/freight/tanker_soot.bin":"b5f7d899489d10f93bfc19f3d9acc6037076aee7","src/archive/freight/tanker_soot.gltf":"4a580d73eae79a5911230445995481931d4409ef","src/archive/freight/tanker_soot_color.png":"3b59c96cc1025f41a391268d781a757f4fd76330","src/archive/freight/tanker_soot_color.png.import":"d98e4c8d560f38f6bfe95ee1380c0cc70199f903","src/archive/freight/tanker_soot_normal.png":"f2ce5489181078a6e94e4b570e29a60e527ddced","src/archive/freight/tanker_soot_normal.png.import":"5d62926fdc41592df44aa847870f4b79c3c04e58","src/archive/freight/tanker_soot_orm.png":"331e3d5f623f8834d6a744d9840996f440a94f71","src/archive/freight/tanker_soot_orm.png.import":"a81bf3cf5068fdfb000d02c40f5e3fdc8992b427","src/gameplay/visuals.gd":"f02d3e8f22d4744fbd9e72d34eee60353bd23c1b","src/gameplay/yard_moves.gd":"2fbd64bf66fcd57d7f1147014ba78f52ddd64dc5","src/private_preview/owner_derived_yard.gd":"15b10a643508ad48e0f4a9b9b7c7f93434456f11","src/private_preview/owner_landscape_resources.gd":"6081f0129cdec844eaad0c1d5bcbc92664f968a1","src/rendering/hybrid.gd":"ca3b28434788492fb35f45f0e86546d7d95f9b11","src/world/yard_plants.gd":"a4b261a3f306f932fff78c76468efb36997ea4c5","src/world/yard_wilds.gd":"5a84fa90c9847537ccf1d4e649f9e4e22b0db8ba","src/world/yard_mesas.gd":"4b9e809109f0d65193c65606ba7caac307ebbbaf","src/world/yard_far.gd":"1e05a7b83f90e72f708a8c4b94ffcc33e8ae94bf","src/gameplay/yard_set.gd":"fb26667fd1f51c5501c7ae430f36c66f5083a3d8","src/gameplay/yard_bays.gd":"75cf12e736035def12b530659099a6f7a6524445","src/gameplay/buildings/build_site.gd":"38b11311bba66866e27eb476d71280675d8990fb","tools/schemas/content/story/first_watch.json":"c708f40e64ff4dbc80d1b5a289fb46bed4e36bbb","src/world/owner_regional_cache_uid.gd":"c42910328d21b0db305af8de3abe3aa4d92cbda6","src/private_preview/handcraft_wrist_pack.gd":"18cbf2b75b23bf7bdd91fd7cafbc8a1f46ce7969"}'
+jobs:
+  phase_native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      FINAL_SOURCE: 13205fcfe67efa6dbecaf7c21cb81c052fd9afd5
+      FINAL_TREE: cdba9eb724a0c543ca9224d43a48a18a7329301a
+      FINAL_INPUT_SHA: 3a54f42fa9c6ceefc9d416c850d2f40abbbc8136f0a2b4e5d2f700b0ded635fd
+      QA_TIMEOUT: 2400s
+      LP_NUM_THREADS: '4'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 13205fcfe67efa6dbecaf7c21cb81c052fd9afd5
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Confirm immutable public source and pinned historical baseline
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$FINAL_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(git rev-parse HEAD:tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test ! -e tools/capture_teardown.gd
+          if ! git cat-file -e 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{commit}; then
+            git fetch --no-tags --depth=1 origin 78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          fi
+          test "$(git rev-parse 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{tree})" = 2c19d1d01327ae1c38f602318e203b4c07284b0a
+          test "$(git rev-parse HEAD:tools/check_hud.py)" = 4934656fde254e7f745f2b385866c5ae12437acf
+          test ! -e tools/yard_current_reference.json
+          python - <<'PY'
+          import json,subprocess,os
+          pins=json.loads(os.environ['EXACT_PATH_PINS_JSON'])
+          assert len(pins)==215 and all(len(v)==40 for v in pins.values())
+          for path,expected in pins.items():
+              actual=subprocess.check_output(["git","rev-parse","HEAD:"+path],text=True).strip()
+              assert actual==expected,(path,actual,expected)
+          print("EXACT_FINAL_INTEGRATED_SOURCE_ACCEPTANCE_PINS_PASS",len(pins))
+          PY
+          git diff HEAD --exit-code -- src content tools assets
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/current-evidence"
+          printf '%s\n' "$FINAL_SOURCE" "$FINAL_TREE" > "$RUNNER_TEMP/current-evidence/source.txt"
+          git status --short
+          test "$(git rev-parse HEAD:tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())' > "$RUNNER_TEMP/current-evidence/render-inputs.txt"
+          test "$(cat "$RUNNER_TEMP/current-evidence/render-inputs.txt")" = "$FINAL_INPUT_SHA"
+          printf 'public-source fallback only; no private packs or actual First Watch gameplay claim\n' > "$RUNNER_TEMP/current-evidence/scope.txt"
+          mkdir -p "$RUNNER_TEMP/isolated-game-profile"/{data,config,cache}
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/isolated-game-profile/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/isolated-game-profile/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/isolated-game-profile/cache" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing Python dependencies
+        run: python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+      - name: Install software Vulkan
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+          dpkg-query -W xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core > "$RUNNER_TEMP/current-evidence/renderer-packages.txt"
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version > current-evidence/godot-version.txt
+      - name: Native import once
+        id: source_import
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/current-evidence/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/current-evidence/import.log"; then exit 1; fi
+      - name: Real fresh Phase3 captures and unchanged numeric HUD/budget limits
+        id: phase3
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          export QA_DIR="$RUNNER_TEMP/current-evidence/phase3"
+          # Hosted public tracked assets only, no optional owner pack/feature injection.
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR WORLD_VIEW ISOLATE_VIEWS QA_DISPLAY_READY CITY_PRINT QA_EXPLICIT_TEARDOWN
+          SKIP_WORLD_CAPTURE=1 bash tools/render_qa.sh 2>&1 | tee "$RUNNER_TEMP/current-evidence/phase3.log"
+          echo "ACTUAL_PHASE3_WRAPPER_EXIT=0" | tee -a "$RUNNER_TEMP/current-evidence/phase3.log"
+          cp "$QA_DIR/budget_report.json" artifacts/phase3_budget.json
+          cp "$QA_DIR/budget_report.json" "$RUNNER_TEMP/current-evidence/phase3_budget.json"
+          (cd "$RUNNER_TEMP/current-evidence"; sha256sum phase3_budget.json > phase3_report.sha256)
+      - name: Original full verification on freshly generated exact Phase3 proof
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          # Hosted public tracked assets only, no optional owner pack/feature injection.
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR WORLD_VIEW
+          bash tools/verify.sh 2>&1 | tee "$RUNNER_TEMP/current-evidence/verify.log"
+          git diff HEAD --exit-code -- src content tools assets
+          grep -Fxq 'RESULT passed=446 failed=0' "$RUNNER_TEMP/current-evidence/verify.log"
+          grep -Fq 'PASS strict RPG data and references + save' "$RUNNER_TEMP/current-evidence/verify.log"
+          grep -Fq 'SCARLET_STREAMED_DIALOGUE_PASS' "$RUNNER_TEMP/current-evidence/verify.log"
+          grep -Eq '^CLASS_PICKER_SUMMARY [1-9][0-9]*/0$' "$RUNNER_TEMP/current-evidence/verify.log"
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          cmp artifacts/phase3_budget.json "$RUNNER_TEMP/current-evidence/phase3_budget.json"
+          echo 'ACTUAL_FINAL_FULL_VERIFY_SH_NATIVE_EXIT=0' | tee -a "$RUNNER_TEMP/current-evidence/verify.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integrated-exact-phase-native
+          path: |
+            ${{ runner.temp }}/current-evidence/*.log
+            ${{ runner.temp }}/current-evidence/*.txt
+            ${{ runner.temp }}/current-evidence/*.json
+            ${{ runner.temp }}/current-evidence/*.sha256
+            ${{ runner.temp }}/current-evidence/diagnostic.diff
+            ${{ runner.temp }}/current-evidence/phase3/
+            ${{ runner.temp }}/current-evidence/world/
+          if-no-files-found: error
+          retention-days: 7
+  world_a:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      FINAL_SOURCE: 13205fcfe67efa6dbecaf7c21cb81c052fd9afd5
+      FINAL_TREE: cdba9eb724a0c543ca9224d43a48a18a7329301a
+      FINAL_INPUT_SHA: 3a54f42fa9c6ceefc9d416c850d2f40abbbc8136f0a2b4e5d2f700b0ded635fd
+      QA_TIMEOUT: 2400s
+      LP_NUM_THREADS: '4'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 13205fcfe67efa6dbecaf7c21cb81c052fd9afd5
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Confirm immutable public source and pinned historical baseline
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$FINAL_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(git rev-parse HEAD:tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test ! -e tools/capture_teardown.gd
+          if ! git cat-file -e 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{commit}; then
+            git fetch --no-tags --depth=1 origin 78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          fi
+          test "$(git rev-parse 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{tree})" = 2c19d1d01327ae1c38f602318e203b4c07284b0a
+          test "$(git rev-parse HEAD:tools/check_hud.py)" = 4934656fde254e7f745f2b385866c5ae12437acf
+          test ! -e tools/yard_current_reference.json
+          python - <<'PY'
+          import json,subprocess,os
+          pins=json.loads(os.environ['EXACT_PATH_PINS_JSON'])
+          assert len(pins)==215 and all(len(v)==40 for v in pins.values())
+          for path,expected in pins.items():
+              actual=subprocess.check_output(["git","rev-parse","HEAD:"+path],text=True).strip()
+              assert actual==expected,(path,actual,expected)
+          print("EXACT_FINAL_INTEGRATED_SOURCE_ACCEPTANCE_PINS_PASS",len(pins))
+          PY
+          git diff HEAD --exit-code -- src content tools assets
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/current-evidence"
+          printf '%s\n' "$FINAL_SOURCE" "$FINAL_TREE" > "$RUNNER_TEMP/current-evidence/source.txt"
+          git status --short
+          test "$(git rev-parse HEAD:tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())' > "$RUNNER_TEMP/current-evidence/render-inputs.txt"
+          test "$(cat "$RUNNER_TEMP/current-evidence/render-inputs.txt")" = "$FINAL_INPUT_SHA"
+          printf 'public-source fallback only; no private packs or actual First Watch gameplay claim\n' > "$RUNNER_TEMP/current-evidence/scope.txt"
+          mkdir -p "$RUNNER_TEMP/isolated-game-profile"/{data,config,cache}
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/isolated-game-profile/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/isolated-game-profile/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/isolated-game-profile/cache" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing Python dependencies
+        run: python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+      - name: Install software Vulkan
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+          dpkg-query -W xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core > "$RUNNER_TEMP/current-evidence/renderer-packages.txt"
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version > current-evidence/godot-version.txt
+      - name: Native import once
+        id: source_import
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/current-evidence/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/current-evidence/import.log"; then exit 1; fi
+      - name: Capture eight independent original world views with genuine exits
+        id: world15
+        if: ${{ !cancelled() && steps.source_import.outcome == 'success' }}
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          export QA_DIR="$RUNNER_TEMP/current-evidence/world"
+          mkdir -p "$QA_DIR"
+          # Hosted public tracked assets only, no optional owner pack/feature injection.
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR QA_DISPLAY_READY CITY_PRINT QA_EXPLICIT_TEARDOWN
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          test -f "${icds[0]}"
+          export VK_DRIVER_FILES="${icds[0]}"
+          views=(highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket)
+          failed=0
+          for view in "${views[@]}"; do
+            export WORLD_VIEW="$view"
+            log="$RUNNER_TEMP/current-evidence/world-$view.log"
+            set +e
+            timeout --kill-after=15s 300s xvfb-run -a bash -c '
+              godot --fixed-fps 30 --path src --resolution 1280x720 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- world
+              status=$?
+              echo "ACTUAL_GODOT_EXIT=$status"
+              exit "$status"
+            ' 2>&1 | tee "$log"
+            statuses=("${PIPESTATUS[@]}")
+            status=${statuses[0]}
+            log_status=${statuses[1]}
+            set -e
+            echo "ACTUAL_WRAPPER_EXIT=$status" | tee -a "$log"
+            bad=0
+            test "$status" = 0 || bad=1
+            test "$log_status" = 0 || bad=1
+            grep -Fxq 'ACTUAL_GODOT_EXIT=0' "$log" || bad=1
+            grep -Fxq 'ACTUAL_WRAPPER_EXIT=0' "$log" || bad=1
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then bad=1; fi
+            grep -qi llvmpipe "$log" || bad=1
+            grep -Fq "$view.png mean=" "$log" || bad=1
+            test -s "$QA_DIR/$view.png" || bad=1
+            test -s "$QA_DIR/$view.json" || bad=1
+            if (( bad != 0 )); then
+              echo "ACTUAL_VIEW_HOLD $view wrapper=$status log=$log_status" | tee -a "$RUNNER_TEMP/current-evidence/world-status.log"
+              failed=1
+            else
+              echo "ACTUAL_VIEW_PASS $view" | tee -a "$RUNNER_TEMP/current-evidence/world-status.log"
+            fi
+          done
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          git diff HEAD --exit-code -- src content tools assets
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$failed" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integrated-exact-world-a
+          path: |
+            ${{ runner.temp }}/current-evidence/*.log
+            ${{ runner.temp }}/current-evidence/*.txt
+            ${{ runner.temp }}/current-evidence/*.json
+            ${{ runner.temp }}/current-evidence/*.sha256
+            ${{ runner.temp }}/current-evidence/diagnostic.diff
+            ${{ runner.temp }}/current-evidence/phase3/
+            ${{ runner.temp }}/current-evidence/world/
+          if-no-files-found: error
+          retention-days: 7
+  world_b:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      FINAL_SOURCE: 13205fcfe67efa6dbecaf7c21cb81c052fd9afd5
+      FINAL_TREE: cdba9eb724a0c543ca9224d43a48a18a7329301a
+      FINAL_INPUT_SHA: 3a54f42fa9c6ceefc9d416c850d2f40abbbc8136f0a2b4e5d2f700b0ded635fd
+      QA_TIMEOUT: 2400s
+      LP_NUM_THREADS: '4'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 13205fcfe67efa6dbecaf7c21cb81c052fd9afd5
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Confirm immutable public source and pinned historical baseline
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$FINAL_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(git rev-parse HEAD:tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test ! -e tools/capture_teardown.gd
+          if ! git cat-file -e 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{commit}; then
+            git fetch --no-tags --depth=1 origin 78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          fi
+          test "$(git rev-parse 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{tree})" = 2c19d1d01327ae1c38f602318e203b4c07284b0a
+          test "$(git rev-parse HEAD:tools/check_hud.py)" = 4934656fde254e7f745f2b385866c5ae12437acf
+          test ! -e tools/yard_current_reference.json
+          python - <<'PY'
+          import json,subprocess,os
+          pins=json.loads(os.environ['EXACT_PATH_PINS_JSON'])
+          assert len(pins)==215 and all(len(v)==40 for v in pins.values())
+          for path,expected in pins.items():
+              actual=subprocess.check_output(["git","rev-parse","HEAD:"+path],text=True).strip()
+              assert actual==expected,(path,actual,expected)
+          print("EXACT_FINAL_INTEGRATED_SOURCE_ACCEPTANCE_PINS_PASS",len(pins))
+          PY
+          git diff HEAD --exit-code -- src content tools assets
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/current-evidence"
+          printf '%s\n' "$FINAL_SOURCE" "$FINAL_TREE" > "$RUNNER_TEMP/current-evidence/source.txt"
+          git status --short
+          test "$(git rev-parse HEAD:tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())' > "$RUNNER_TEMP/current-evidence/render-inputs.txt"
+          test "$(cat "$RUNNER_TEMP/current-evidence/render-inputs.txt")" = "$FINAL_INPUT_SHA"
+          printf 'public-source fallback only; no private packs or actual First Watch gameplay claim\n' > "$RUNNER_TEMP/current-evidence/scope.txt"
+          mkdir -p "$RUNNER_TEMP/isolated-game-profile"/{data,config,cache}
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/isolated-game-profile/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/isolated-game-profile/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/isolated-game-profile/cache" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing Python dependencies
+        run: python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+      - name: Install software Vulkan
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+          dpkg-query -W xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core > "$RUNNER_TEMP/current-evidence/renderer-packages.txt"
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version > current-evidence/godot-version.txt
+      - name: Native import once
+        id: source_import
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/current-evidence/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/current-evidence/import.log"; then exit 1; fi
+      - name: Capture seven independent original world views with genuine exits
+        id: world15
+        if: ${{ !cancelled() && steps.source_import.outcome == 'success' }}
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          export QA_DIR="$RUNNER_TEMP/current-evidence/world"
+          mkdir -p "$QA_DIR"
+          # Hosted public tracked assets only, no optional owner pack/feature injection.
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR QA_DISPLAY_READY CITY_PRINT QA_EXPLICIT_TEARDOWN
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          test -f "${icds[0]}"
+          export VK_DRIVER_FILES="${icds[0]}"
+          views=(poseidon paluxy relief boxcar_gate capitol stockyards entry)
+          failed=0
+          for view in "${views[@]}"; do
+            export WORLD_VIEW="$view"
+            log="$RUNNER_TEMP/current-evidence/world-$view.log"
+            set +e
+            timeout --kill-after=15s 300s xvfb-run -a bash -c '
+              godot --fixed-fps 30 --path src --resolution 1280x720 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- world
+              status=$?
+              echo "ACTUAL_GODOT_EXIT=$status"
+              exit "$status"
+            ' 2>&1 | tee "$log"
+            statuses=("${PIPESTATUS[@]}")
+            status=${statuses[0]}
+            log_status=${statuses[1]}
+            set -e
+            echo "ACTUAL_WRAPPER_EXIT=$status" | tee -a "$log"
+            bad=0
+            test "$status" = 0 || bad=1
+            test "$log_status" = 0 || bad=1
+            grep -Fxq 'ACTUAL_GODOT_EXIT=0' "$log" || bad=1
+            grep -Fxq 'ACTUAL_WRAPPER_EXIT=0' "$log" || bad=1
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then bad=1; fi
+            grep -qi llvmpipe "$log" || bad=1
+            grep -Fq "$view.png mean=" "$log" || bad=1
+            test -s "$QA_DIR/$view.png" || bad=1
+            test -s "$QA_DIR/$view.json" || bad=1
+            if (( bad != 0 )); then
+              echo "ACTUAL_VIEW_HOLD $view wrapper=$status log=$log_status" | tee -a "$RUNNER_TEMP/current-evidence/world-status.log"
+              failed=1
+            else
+              echo "ACTUAL_VIEW_PASS $view" | tee -a "$RUNNER_TEMP/current-evidence/world-status.log"
+            fi
+          done
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          git diff HEAD --exit-code -- src content tools assets
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$failed" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integrated-exact-world-b
+          path: |
+            ${{ runner.temp }}/current-evidence/*.log
+            ${{ runner.temp }}/current-evidence/*.txt
+            ${{ runner.temp }}/current-evidence/*.json
+            ${{ runner.temp }}/current-evidence/*.sha256
+            ${{ runner.temp }}/current-evidence/diagnostic.diff
+            ${{ runner.temp }}/current-evidence/phase3/
+            ${{ runner.temp }}/current-evidence/world/
+          if-no-files-found: error
+          retention-days: 7
+  special:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      FINAL_SOURCE: 13205fcfe67efa6dbecaf7c21cb81c052fd9afd5
+      FINAL_TREE: cdba9eb724a0c543ca9224d43a48a18a7329301a
+      FINAL_INPUT_SHA: 3a54f42fa9c6ceefc9d416c850d2f40abbbc8136f0a2b4e5d2f700b0ded635fd
+      QA_TIMEOUT: 2400s
+      LP_NUM_THREADS: '4'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 13205fcfe67efa6dbecaf7c21cb81c052fd9afd5
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Confirm immutable public source and pinned historical baseline
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$FINAL_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(git rev-parse HEAD:tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test ! -e tools/capture_teardown.gd
+          if ! git cat-file -e 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{commit}; then
+            git fetch --no-tags --depth=1 origin 78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          fi
+          test "$(git rev-parse 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{tree})" = 2c19d1d01327ae1c38f602318e203b4c07284b0a
+          test "$(git rev-parse HEAD:tools/check_hud.py)" = 4934656fde254e7f745f2b385866c5ae12437acf
+          test ! -e tools/yard_current_reference.json
+          python - <<'PY'
+          import json,subprocess,os
+          pins=json.loads(os.environ['EXACT_PATH_PINS_JSON'])
+          assert len(pins)==215 and all(len(v)==40 for v in pins.values())
+          for path,expected in pins.items():
+              actual=subprocess.check_output(["git","rev-parse","HEAD:"+path],text=True).strip()
+              assert actual==expected,(path,actual,expected)
+          print("EXACT_FINAL_INTEGRATED_SOURCE_ACCEPTANCE_PINS_PASS",len(pins))
+          PY
+          git diff HEAD --exit-code -- src content tools assets
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/current-evidence"
+          printf '%s\n' "$FINAL_SOURCE" "$FINAL_TREE" > "$RUNNER_TEMP/current-evidence/source.txt"
+          git status --short
+          test "$(git rev-parse HEAD:tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())' > "$RUNNER_TEMP/current-evidence/render-inputs.txt"
+          test "$(cat "$RUNNER_TEMP/current-evidence/render-inputs.txt")" = "$FINAL_INPUT_SHA"
+          printf 'public-source fallback only; no private packs or actual First Watch gameplay claim\n' > "$RUNNER_TEMP/current-evidence/scope.txt"
+          mkdir -p "$RUNNER_TEMP/isolated-game-profile"/{data,config,cache}
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/isolated-game-profile/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/isolated-game-profile/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/isolated-game-profile/cache" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing Python dependencies
+        run: python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+      - name: Install software Vulkan
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+          dpkg-query -W xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core > "$RUNNER_TEMP/current-evidence/renderer-packages.txt"
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version > current-evidence/godot-version.txt
+      - name: Native import once
+        id: source_import
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/current-evidence/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/current-evidence/import.log"; then exit 1; fi
+      - name: Install exact QA-only post-disposal sync helper and observer
+        id: install_helper
+        if: ${{ !cancelled() && steps.source_import.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/current-evidence"
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('tools/capture_bookmarks.gd')
+          s=p.read_text()
+          before='\t\tvar success: bool = await corridor_views(zone,camera)\n\t\tawait process_frame\n\t\tquit(0 if success else 1)'
+          after='\t\tvar success: bool = await corridor_views(zone,camera)\n\t\tvar lifecycle = load(get_script().resource_path.get_base_dir().path_join("capture_teardown.gd"))\n\t\tsuccess = await lifecycle.finish(self,zone,camera,success)\n\t\tquit(0 if success else 1)'
+          assert s.count(before)==1
+          s=s.replace(before,after)
+          before='\tvar file := FileAccess.open(folder.path_join(id+".json"),FileAccess.WRITE)\n\tfile.store_string(JSON.stringify(metrics))\n\treturn true'
+          after='\treturn load(get_script().resource_path.get_base_dir().path_join("capture_teardown.gd")).commit_metrics(folder,id,metrics)'
+          assert s.count(before)==1
+          s=s.replace(before,after)
+          before='\tfor id in views:\n\t\tif selected != "" and not id in selected.split(","):\n\t\t\tcontinue\n\t\tvar view: Array = views[id]'
+          after='\tfor id in views:\n\t\tif selected != "" and not id in selected.split(","):\n\t\t\tcontinue\n\t\tprint("CAPTURE_VIEW_BEGIN ",id)\n\t\tvar view: Array = views[id]'
+          assert s.count(before)==1
+          p.write_text(s.replace(before,after))
+          PY
+          cat > tools/capture_teardown.gd <<'GD'
+          extends RefCounted
+          # QA-only lifecycle witness. The normal path keeps the original one-frame quit.
+          # Optional explicit disposal happens only after original render/evidence gates.
+          
+          static func finish(tree: SceneTree, zone: Node, camera: Camera3D, success: bool) -> bool:
+          	var game = zone.get_node("Game")
+          	var world = game.corridor
+          	var defense = game.yard.defense
+          	print("CAPTURE_TEARDOWN_BEGIN success=",success,
+          		" render_loop=",RenderingServer.render_loop_enabled,
+          		" sector_jobs=",world.sectors.jobs.size()," sector_building=",world.sectors.building.size(),
+          		" sector_pending=",world.sectors.pending!=null,
+          		" city_jobs=",world.cities.jobs.size()," city_cancelled=",world.cities.cancelled.size(),
+          		" city_pending=",world.cities.kit.body!=null," defense_baking=",defense.baking)
+          	# Graphical QA uses Dummy audio, but the actual game still starts low-priority
+          	# sound synthesis workers because its guard checks the display, not audio.
+          	print("CAPTURE_AUX_TASKS_BEFORE_FRAME ",aux_tasks(zone,game))
+          	# Original capture script had exactly this await before quit.
+          	await tree.process_frame
+          	print("CAPTURE_TEARDOWN_ORIGINAL_FRAME_RETURNED")
+          	var aux:=aux_tasks(zone,game)
+          	print("CAPTURE_AUX_TASKS_AFTER_FRAME ",aux)
+          	if OS.get_environment("QA_EXPLICIT_TEARDOWN")!="1" or not success:
+          		print("CAPTURE_TEARDOWN_QUIT_REQUEST original=true success=",success)
+          		return success
+          	# Do not hide, cancel or drain incomplete work. A would-be successful capture
+          	# with unsettled state is a failing QA run and retains the original evidence.
+          	if not RenderingServer.render_loop_enabled or world.sectors.failed or world.sectors.busy() or world.cities.busy() or defense.baking:
+          		push_error("Capture teardown refused unsettled native world")
+          		return false
+          	for row: Dictionary in aux:
+          		if row.task>=0 and not row.completed:
+          			push_error("Capture teardown refused unfinished auxiliary task "+row.node)
+          			return false
+          	for item: Dictionary in world.cities.kit.bindings:
+          		if not item.get("resolved","").is_empty() and not item.has("prefetched"):
+          			push_error("Capture teardown refused uncollected optional city request")
+          			return false
+          	var utility:Dictionary=world.cities.kit.utility_cache
+          	if not utility.get("resolved","").is_empty() and not utility.has("prefetched"):
+          		push_error("Capture teardown refused uncollected optional utility request")
+          		return false
+          	# No rendering or resource changes occurred before evidence was written.
+          	# Dispose during a live SceneTree rather than inside engine finalization.
+          	zone.process_mode = Node.PROCESS_MODE_DISABLED
+          	print("CAPTURE_TEARDOWN_ZONE_QUEUE_FREE_BEGIN")
+          	zone.queue_free()
+          	for i in 8:
+          		await tree.process_frame
+          		if not is_instance_valid(zone):
+          			break
+          	if is_instance_valid(zone):
+          		push_error("Capture teardown zone not freed")
+          		return false
+          	print("CAPTURE_TEARDOWN_ZONE_FREED")
+          	camera.queue_free()
+          	await tree.process_frame
+          	if is_instance_valid(camera):
+          		push_error("Capture teardown camera not freed")
+          		return false
+          	print("CAPTURE_TEARDOWN_CAMERA_FREED")
+          	# Capture is already complete. Give the empty scene one genuine final draw,
+          	# then stop queueing window presentation before the native quit path.
+          	print("CAPTURE_TEARDOWN_EMPTY_FRAME_BEGIN")
+          	await RenderingServer.frame_post_draw
+          	print("CAPTURE_TEARDOWN_EMPTY_FRAME_DRAWN")
+          	RenderingServer.render_loop_enabled = false
+          	print("CAPTURE_TEARDOWN_RENDER_SYNC_BEGIN")
+          	RenderingServer.force_sync()
+          	print("CAPTURE_TEARDOWN_RENDER_SYNC_DONE")
+          	await tree.process_frame
+          	print("CAPTURE_TEARDOWN_NO_MORE_PRESENTS")
+          	print("CAPTURE_TEARDOWN_QUIT_REQUEST explicit=true success=true")
+          	return true
+          
+          static func commit_metrics(folder: String,id: String,metrics: Dictionary) -> bool:
+          	var path:=folder.path_join(id+".json")
+          	var file:=FileAccess.open(path,FileAccess.WRITE)
+          	if file==null:
+          		push_error("Capture metrics open failed "+id)
+          		return false
+          	var text:=JSON.stringify(metrics)
+          	file.store_string(text)
+          	var state:=file.get_error()
+          	file.close()
+          	if state!=OK or FileAccess.get_file_as_string(path)!=text:
+          		push_error("Capture metrics write failed "+id)
+          		return false
+          	print("CAPTURE_EVIDENCE_COMMITTED ",id)
+          	return true
+          
+          static func aux_tasks(zone: Node, game: Node) -> Array:
+          	var rows:Array=[]
+          	var candidates:Array=[game.sounds,game.car.get_node_or_null("Sound"),
+          		game.car.get_node_or_null("EngineVoice"),zone.find_child("RefinerySkyline",true,false)]
+          	candidates.append_array(zone.get_tree().get_nodes_in_group("eden_canopy"))
+          	for node in candidates:
+          		if not is_instance_valid(node):
+          			continue
+          		var task:int=node.task
+          		rows.append({"node":str(node.get_path()),"task":task,
+          			"completed":task<0 or WorkerThreadPool.is_task_completed(task)})
+          	return rows
+          GD
+          cat > "$out/native-observer.sh" <<'SH'
+          #!/usr/bin/env bash
+          # QA-only native child/wrapper diagnostic. No process signal except stopping
+          # its own observer after genuine child exit. Outer timeout remains mandatory.
+          set -uo pipefail
+          : "${QA_NATIVE_VIEW_LOG:?fresh actual per-view tee log path}"
+          : "${QA_NATIVE_THREAD_LOG:?fresh actual thread diagnostic path}"
+          godot "$@" &
+          native=$!
+          echo "QA_NATIVE_PID $native"
+          (
+            seen=0
+            snapshots=0
+            while kill -0 "$native" 2>/dev/null; do
+              sleep 5
+              kill -0 "$native" 2>/dev/null || break
+              if grep -Fq 'CAPTURE_EVIDENCE_COMMITTED ' "$QA_NATIVE_VIEW_LOG" 2>/dev/null; then
+                ((seen+=5))
+                if (( seen>=20 && snapshots<3 && seen%20==0 )); then
+                  {
+                    echo "QA_NATIVE_STILL_ALIVE_AFTER_CAPTURE seconds_at_least=$seen"
+                    ps -L -p "$native" -o pid,tid,stat,pcpu,wchan:32,comm || true
+                    if [[ -r /proc/$native/status ]]; then
+                      grep -E '^(Name|State|Threads|VmRSS|VmSwap|voluntary_ctxt_switches|nonvoluntary_ctxt_switches):' "/proc/$native/status" || true
+                    fi
+                  } >> "$QA_NATIVE_THREAD_LOG"
+                  ((snapshots+=1))
+                fi
+              fi
+            done
+          ) >/dev/null 2>&1 &
+          observer=$!
+          wait "$native"
+          rc=$?
+          echo "QA_NATIVE_EXIT status=$rc"
+          kill "$observer" 2>/dev/null || true
+          wait "$observer" 2>/dev/null || true
+          exit "$rc"
+          SH
+          echo '7acaf83b6a29442dd4f9c9cfb469aeac8a83467c3d4799549052d3d1bd9a7a09  tools/capture_bookmarks.gd' | sha256sum -c -
+          echo '168738d2eeca6a4a8717e0f5c873553d4f64dae4a645ba1fe85c1ae3467ce58a  tools/capture_teardown.gd' | sha256sum -c -
+          (cd "$out"; echo '91c19eb7140f0dd99003a7ddaab6602748798145129363ccbc19dc67dbe4e4fc  native-observer.sh' | sha256sum -c -)
+          bash -n "$out/native-observer.sh"
+          git diff -- tools/capture_bookmarks.gd > "$out/diagnostic.diff"
+          test "$(git diff --name-only -- src content tools assets)" = tools/capture_bookmarks.gd
+          git diff HEAD --exit-code -- src content assets
+      - name: Capture Mission and Chapel with actual post-disposal sync
+        id: world3
+        if: ${{ !cancelled() && steps.install_helper.outcome == 'success' }}
+        timeout-minutes: 18
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/current-evidence"
+          export QA_DIR="$out/world"
+          mkdir -p "$QA_DIR"
+          restore() {
+            git show HEAD:tools/capture_bookmarks.gd > tools/capture_bookmarks.gd
+            rm -f tools/capture_teardown.gd
+          }
+          trap restore EXIT
+          export QA_EXPLICIT_TEARDOWN=1
+          # Hosted public tracked assets only, no optional owner pack/feature injection.
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR QA_DISPLAY_READY CITY_PRINT
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          test -f "${icds[0]}"
+          export VK_DRIVER_FILES="${icds[0]}"
+          failed=0
+          for view in mission chapel; do
+            export WORLD_VIEW="$view"
+            export QA_NATIVE_VIEW_LOG="$out/world-$view.log"
+            export QA_NATIVE_THREAD_LOG="$out/world-$view-threads.log"
+            set +e
+            timeout --kill-after=15s 300s xvfb-run -a bash "$out/native-observer.sh" --fixed-fps 30 --path src --resolution 1280x720 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- world 2>&1 | tee "$QA_NATIVE_VIEW_LOG"
+            statuses=("${PIPESTATUS[@]}")
+            status=${statuses[0]}
+            log_status=${statuses[1]}
+            set -e
+            echo "ACTUAL_WRAPPER_EXIT=$status" | tee -a "$QA_NATIVE_VIEW_LOG"
+            bad=0
+            test "$status" = 0 && test "$log_status" = 0 || bad=1
+            grep -Fxq 'QA_NATIVE_EXIT status=0' "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fxq 'ACTUAL_WRAPPER_EXIT=0' "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fxq "CAPTURE_VIEW_BEGIN $view" "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fxq "CAPTURE_EVIDENCE_COMMITTED $view" "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fq 'CAPTURE_TEARDOWN_BEGIN success=true render_loop=true sector_jobs=0 sector_building=0 sector_pending=false city_jobs=0 city_cancelled=0 city_pending=false defense_baking=false' "$QA_NATIVE_VIEW_LOG" || bad=1
+            for marker in CAPTURE_TEARDOWN_ORIGINAL_FRAME_RETURNED CAPTURE_TEARDOWN_ZONE_QUEUE_FREE_BEGIN CAPTURE_TEARDOWN_ZONE_FREED CAPTURE_TEARDOWN_CAMERA_FREED CAPTURE_TEARDOWN_EMPTY_FRAME_BEGIN CAPTURE_TEARDOWN_EMPTY_FRAME_DRAWN CAPTURE_TEARDOWN_RENDER_SYNC_BEGIN CAPTURE_TEARDOWN_RENDER_SYNC_DONE CAPTURE_TEARDOWN_NO_MORE_PRESENTS; do
+              grep -Fxq "$marker" "$QA_NATIVE_VIEW_LOG" || bad=1
+            done
+            grep -Fxq 'CAPTURE_TEARDOWN_QUIT_REQUEST explicit=true success=true' "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -qi llvmpipe "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fq "$view.png mean=" "$QA_NATIVE_VIEW_LOG" || bad=1
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$QA_NATIVE_VIEW_LOG"; then bad=1; fi
+            test -s "$QA_DIR/$view.png" || bad=1
+            test -s "$QA_DIR/$view.json" || bad=1
+            if (( bad != 0 )); then
+              echo "ACTUAL_VIEW_HOLD $view wrapper=$status log=$log_status" | tee -a "$out/world-status.log"
+              failed=1
+            else
+              echo "ACTUAL_VIEW_PASS $view" | tee -a "$out/world-status.log"
+            fi
+          done
+          restore
+          trap - EXIT
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          git diff HEAD --exit-code -- src content tools assets
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$failed" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integrated-exact-mission-chapel
+          path: |
+            ${{ runner.temp }}/current-evidence/*.log
+            ${{ runner.temp }}/current-evidence/*.txt
+            ${{ runner.temp }}/current-evidence/*.json
+            ${{ runner.temp }}/current-evidence/*.sha256
+            ${{ runner.temp }}/current-evidence/diagnostic.diff
+            ${{ runner.temp }}/current-evidence/phase3/
+            ${{ runner.temp }}/current-evidence/world/
+          if-no-files-found: error
+          retention-days: 7
+
+  walk_only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      FINAL_SOURCE: 13205fcfe67efa6dbecaf7c21cb81c052fd9afd5
+      FINAL_TREE: cdba9eb724a0c543ca9224d43a48a18a7329301a
+      FINAL_INPUT_SHA: 3a54f42fa9c6ceefc9d416c850d2f40abbbc8136f0a2b4e5d2f700b0ded635fd
+      QA_TIMEOUT: 2400s
+      LP_NUM_THREADS: '4'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 13205fcfe67efa6dbecaf7c21cb81c052fd9afd5
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Confirm immutable public source and pinned historical baseline
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$FINAL_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(git rev-parse HEAD:tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test ! -e tools/capture_teardown.gd
+          if ! git cat-file -e 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{commit}; then
+            git fetch --no-tags --depth=1 origin 78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          fi
+          test "$(git rev-parse 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{tree})" = 2c19d1d01327ae1c38f602318e203b4c07284b0a
+          test "$(git rev-parse HEAD:tools/check_hud.py)" = 4934656fde254e7f745f2b385866c5ae12437acf
+          test ! -e tools/yard_current_reference.json
+          python - <<'PY'
+          import json,subprocess,os
+          pins=json.loads(os.environ['EXACT_PATH_PINS_JSON'])
+          assert len(pins)==215 and all(len(v)==40 for v in pins.values())
+          for path,expected in pins.items():
+              actual=subprocess.check_output(["git","rev-parse","HEAD:"+path],text=True).strip()
+              assert actual==expected,(path,actual,expected)
+          print("EXACT_FINAL_INTEGRATED_SOURCE_ACCEPTANCE_PINS_PASS",len(pins))
+          PY
+          git diff HEAD --exit-code -- src content tools assets
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/current-evidence"
+          printf '%s\n' "$FINAL_SOURCE" "$FINAL_TREE" > "$RUNNER_TEMP/current-evidence/source.txt"
+          git status --short
+          test "$(git rev-parse HEAD:tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())' > "$RUNNER_TEMP/current-evidence/render-inputs.txt"
+          test "$(cat "$RUNNER_TEMP/current-evidence/render-inputs.txt")" = "$FINAL_INPUT_SHA"
+          printf 'public-source fallback only; no private packs or actual First Watch gameplay claim\n' > "$RUNNER_TEMP/current-evidence/scope.txt"
+          mkdir -p "$RUNNER_TEMP/isolated-game-profile"/{data,config,cache}
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/isolated-game-profile/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/isolated-game-profile/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/isolated-game-profile/cache" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing Python dependencies
+        run: python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+      - name: Install software Vulkan
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+          dpkg-query -W xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core > "$RUNNER_TEMP/current-evidence/renderer-packages.txt"
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version > current-evidence/godot-version.txt
+      - name: Native import once
+        id: source_import
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/current-evidence/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/current-evidence/import.log"; then exit 1; fi
+      - name: Install exact QA-only post-disposal sync helper and observer
+        id: install_helper
+        if: ${{ !cancelled() && steps.source_import.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/current-evidence"
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('tools/capture_bookmarks.gd')
+          s=p.read_text()
+          before='\t\tvar success: bool = await corridor_views(zone,camera)\n\t\tawait process_frame\n\t\tquit(0 if success else 1)'
+          after='\t\tvar success: bool = await corridor_views(zone,camera)\n\t\tvar lifecycle = load(get_script().resource_path.get_base_dir().path_join("capture_teardown.gd"))\n\t\tsuccess = await lifecycle.finish(self,zone,camera,success)\n\t\tquit(0 if success else 1)'
+          assert s.count(before)==1
+          s=s.replace(before,after)
+          before='\tvar file := FileAccess.open(folder.path_join(id+".json"),FileAccess.WRITE)\n\tfile.store_string(JSON.stringify(metrics))\n\treturn true'
+          after='\treturn load(get_script().resource_path.get_base_dir().path_join("capture_teardown.gd")).commit_metrics(folder,id,metrics)'
+          assert s.count(before)==1
+          s=s.replace(before,after)
+          before='\tfor id in views:\n\t\tif selected != "" and not id in selected.split(","):\n\t\t\tcontinue\n\t\tvar view: Array = views[id]'
+          after='\tfor id in views:\n\t\tif selected != "" and not id in selected.split(","):\n\t\t\tcontinue\n\t\tprint("CAPTURE_VIEW_BEGIN ",id)\n\t\tvar view: Array = views[id]'
+          assert s.count(before)==1
+          p.write_text(s.replace(before,after))
+          PY
+          cat > tools/capture_teardown.gd <<'GD'
+          extends RefCounted
+          # QA-only lifecycle witness. The normal path keeps the original one-frame quit.
+          # Optional explicit disposal happens only after original render/evidence gates.
+          
+          static func finish(tree: SceneTree, zone: Node, camera: Camera3D, success: bool) -> bool:
+          	var game = zone.get_node("Game")
+          	var world = game.corridor
+          	var defense = game.yard.defense
+          	print("CAPTURE_TEARDOWN_BEGIN success=",success,
+          		" render_loop=",RenderingServer.render_loop_enabled,
+          		" sector_jobs=",world.sectors.jobs.size()," sector_building=",world.sectors.building.size(),
+          		" sector_pending=",world.sectors.pending!=null,
+          		" city_jobs=",world.cities.jobs.size()," city_cancelled=",world.cities.cancelled.size(),
+          		" city_pending=",world.cities.kit.body!=null," defense_baking=",defense.baking)
+          	# Graphical QA uses Dummy audio, but the actual game still starts low-priority
+          	# sound synthesis workers because its guard checks the display, not audio.
+          	print("CAPTURE_AUX_TASKS_BEFORE_FRAME ",aux_tasks(zone,game))
+          	# Original capture script had exactly this await before quit.
+          	await tree.process_frame
+          	print("CAPTURE_TEARDOWN_ORIGINAL_FRAME_RETURNED")
+          	var aux:=aux_tasks(zone,game)
+          	print("CAPTURE_AUX_TASKS_AFTER_FRAME ",aux)
+          	if OS.get_environment("QA_EXPLICIT_TEARDOWN")!="1" or not success:
+          		print("CAPTURE_TEARDOWN_QUIT_REQUEST original=true success=",success)
+          		return success
+          	# Do not hide, cancel or drain incomplete work. A would-be successful capture
+          	# with unsettled state is a failing QA run and retains the original evidence.
+          	if not RenderingServer.render_loop_enabled or world.sectors.failed or world.sectors.busy() or world.cities.busy() or defense.baking:
+          		push_error("Capture teardown refused unsettled native world")
+          		return false
+          	for row: Dictionary in aux:
+          		if row.task>=0 and not row.completed:
+          			push_error("Capture teardown refused unfinished auxiliary task "+row.node)
+          			return false
+          	for item: Dictionary in world.cities.kit.bindings:
+          		if not item.get("resolved","").is_empty() and not item.has("prefetched"):
+          			push_error("Capture teardown refused uncollected optional city request")
+          			return false
+          	var utility:Dictionary=world.cities.kit.utility_cache
+          	if not utility.get("resolved","").is_empty() and not utility.has("prefetched"):
+          		push_error("Capture teardown refused uncollected optional utility request")
+          		return false
+          	# No rendering or resource changes occurred before evidence was written.
+          	# Dispose during a live SceneTree rather than inside engine finalization.
+          	zone.process_mode = Node.PROCESS_MODE_DISABLED
+          	print("CAPTURE_TEARDOWN_ZONE_QUEUE_FREE_BEGIN")
+          	zone.queue_free()
+          	for i in 8:
+          		await tree.process_frame
+          		if not is_instance_valid(zone):
+          			break
+          	if is_instance_valid(zone):
+          		push_error("Capture teardown zone not freed")
+          		return false
+          	print("CAPTURE_TEARDOWN_ZONE_FREED")
+          	camera.queue_free()
+          	await tree.process_frame
+          	if is_instance_valid(camera):
+          		push_error("Capture teardown camera not freed")
+          		return false
+          	print("CAPTURE_TEARDOWN_CAMERA_FREED")
+          	# Capture is already complete. Give the empty scene one genuine final draw,
+          	# then stop queueing window presentation before the native quit path.
+          	print("CAPTURE_TEARDOWN_EMPTY_FRAME_BEGIN")
+          	await RenderingServer.frame_post_draw
+          	print("CAPTURE_TEARDOWN_EMPTY_FRAME_DRAWN")
+          	RenderingServer.render_loop_enabled = false
+          	print("CAPTURE_TEARDOWN_RENDER_SYNC_BEGIN")
+          	RenderingServer.force_sync()
+          	print("CAPTURE_TEARDOWN_RENDER_SYNC_DONE")
+          	await tree.process_frame
+          	print("CAPTURE_TEARDOWN_NO_MORE_PRESENTS")
+          	print("CAPTURE_TEARDOWN_QUIT_REQUEST explicit=true success=true")
+          	return true
+          
+          static func commit_metrics(folder: String,id: String,metrics: Dictionary) -> bool:
+          	var path:=folder.path_join(id+".json")
+          	var file:=FileAccess.open(path,FileAccess.WRITE)
+          	if file==null:
+          		push_error("Capture metrics open failed "+id)
+          		return false
+          	var text:=JSON.stringify(metrics)
+          	file.store_string(text)
+          	var state:=file.get_error()
+          	file.close()
+          	if state!=OK or FileAccess.get_file_as_string(path)!=text:
+          		push_error("Capture metrics write failed "+id)
+          		return false
+          	print("CAPTURE_EVIDENCE_COMMITTED ",id)
+          	return true
+          
+          static func aux_tasks(zone: Node, game: Node) -> Array:
+          	var rows:Array=[]
+          	var candidates:Array=[game.sounds,game.car.get_node_or_null("Sound"),
+          		game.car.get_node_or_null("EngineVoice"),zone.find_child("RefinerySkyline",true,false)]
+          	candidates.append_array(zone.get_tree().get_nodes_in_group("eden_canopy"))
+          	for node in candidates:
+          		if not is_instance_valid(node):
+          			continue
+          		var task:int=node.task
+          		rows.append({"node":str(node.get_path()),"task":task,
+          			"completed":task<0 or WorkerThreadPool.is_task_completed(task)})
+          	return rows
+          GD
+          cat > "$out/native-observer.sh" <<'SH'
+          #!/usr/bin/env bash
+          # QA-only native child/wrapper diagnostic. No process signal except stopping
+          # its own observer after genuine child exit. Outer timeout remains mandatory.
+          set -uo pipefail
+          : "${QA_NATIVE_VIEW_LOG:?fresh actual per-view tee log path}"
+          : "${QA_NATIVE_THREAD_LOG:?fresh actual thread diagnostic path}"
+          godot "$@" &
+          native=$!
+          echo "QA_NATIVE_PID $native"
+          (
+            seen=0
+            snapshots=0
+            while kill -0 "$native" 2>/dev/null; do
+              sleep 5
+              kill -0 "$native" 2>/dev/null || break
+              if grep -Fq 'CAPTURE_EVIDENCE_COMMITTED ' "$QA_NATIVE_VIEW_LOG" 2>/dev/null; then
+                ((seen+=5))
+                if (( seen>=20 && snapshots<3 && seen%20==0 )); then
+                  {
+                    echo "QA_NATIVE_STILL_ALIVE_AFTER_CAPTURE seconds_at_least=$seen"
+                    ps -L -p "$native" -o pid,tid,stat,pcpu,wchan:32,comm || true
+                    if [[ -r /proc/$native/status ]]; then
+                      grep -E '^(Name|State|Threads|VmRSS|VmSwap|voluntary_ctxt_switches|nonvoluntary_ctxt_switches):' "/proc/$native/status" || true
+                    fi
+                  } >> "$QA_NATIVE_THREAD_LOG"
+                  ((snapshots+=1))
+                fi
+              fi
+            done
+          ) >/dev/null 2>&1 &
+          observer=$!
+          wait "$native"
+          rc=$?
+          echo "QA_NATIVE_EXIT status=$rc"
+          kill "$observer" 2>/dev/null || true
+          wait "$observer" 2>/dev/null || true
+          exit "$rc"
+          SH
+          echo '7acaf83b6a29442dd4f9c9cfb469aeac8a83467c3d4799549052d3d1bd9a7a09  tools/capture_bookmarks.gd' | sha256sum -c -
+          echo '168738d2eeca6a4a8717e0f5c873553d4f64dae4a645ba1fe85c1ae3467ce58a  tools/capture_teardown.gd' | sha256sum -c -
+          (cd "$out"; echo '91c19eb7140f0dd99003a7ddaab6602748798145129363ccbc19dc67dbe4e4fc  native-observer.sh' | sha256sum -c -)
+          bash -n "$out/native-observer.sh"
+          git diff -- tools/capture_bookmarks.gd > "$out/diagnostic.diff"
+          test "$(git diff --name-only -- src content tools assets)" = tools/capture_bookmarks.gd
+          git diff HEAD --exit-code -- src content assets
+      - name: Capture isolated Walk once with actual post-disposal sync
+        id: world3
+        if: ${{ !cancelled() && steps.install_helper.outcome == 'success' }}
+        timeout-minutes: 18
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/current-evidence"
+          export QA_DIR="$out/world"
+          mkdir -p "$QA_DIR"
+          restore() {
+            git show HEAD:tools/capture_bookmarks.gd > tools/capture_bookmarks.gd
+            rm -f tools/capture_teardown.gd
+          }
+          trap restore EXIT
+          export QA_EXPLICIT_TEARDOWN=1
+          # Hosted public tracked assets only, no optional owner pack/feature injection.
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR QA_DISPLAY_READY CITY_PRINT
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          test -f "${icds[0]}"
+          export VK_DRIVER_FILES="${icds[0]}"
+          failed=0
+          for view in walk; do
+            export WORLD_VIEW="$view"
+            export QA_NATIVE_VIEW_LOG="$out/world-$view.log"
+            export QA_NATIVE_THREAD_LOG="$out/world-$view-threads.log"
+            set +e
+            timeout --kill-after=15s 300s xvfb-run -a bash "$out/native-observer.sh" --fixed-fps 30 --path src --resolution 1280x720 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- world 2>&1 | tee "$QA_NATIVE_VIEW_LOG"
+            statuses=("${PIPESTATUS[@]}")
+            status=${statuses[0]}
+            log_status=${statuses[1]}
+            set -e
+            echo "ACTUAL_WRAPPER_EXIT=$status" | tee -a "$QA_NATIVE_VIEW_LOG"
+            bad=0
+            test "$status" = 0 && test "$log_status" = 0 || bad=1
+            grep -Fxq 'QA_NATIVE_EXIT status=0' "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fxq 'ACTUAL_WRAPPER_EXIT=0' "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fxq "CAPTURE_VIEW_BEGIN $view" "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fxq "CAPTURE_EVIDENCE_COMMITTED $view" "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fq 'CAPTURE_TEARDOWN_BEGIN success=true render_loop=true sector_jobs=0 sector_building=0 sector_pending=false city_jobs=0 city_cancelled=0 city_pending=false defense_baking=false' "$QA_NATIVE_VIEW_LOG" || bad=1
+            for marker in CAPTURE_TEARDOWN_ORIGINAL_FRAME_RETURNED CAPTURE_TEARDOWN_ZONE_QUEUE_FREE_BEGIN CAPTURE_TEARDOWN_ZONE_FREED CAPTURE_TEARDOWN_CAMERA_FREED CAPTURE_TEARDOWN_EMPTY_FRAME_BEGIN CAPTURE_TEARDOWN_EMPTY_FRAME_DRAWN CAPTURE_TEARDOWN_RENDER_SYNC_BEGIN CAPTURE_TEARDOWN_RENDER_SYNC_DONE CAPTURE_TEARDOWN_NO_MORE_PRESENTS; do
+              grep -Fxq "$marker" "$QA_NATIVE_VIEW_LOG" || bad=1
+            done
+            grep -Fxq 'CAPTURE_TEARDOWN_QUIT_REQUEST explicit=true success=true' "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -qi llvmpipe "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fq "$view.png mean=" "$QA_NATIVE_VIEW_LOG" || bad=1
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$QA_NATIVE_VIEW_LOG"; then bad=1; fi
+            test -s "$QA_DIR/$view.png" || bad=1
+            test -s "$QA_DIR/$view.json" || bad=1
+            if (( bad != 0 )); then
+              echo "ACTUAL_VIEW_HOLD $view wrapper=$status log=$log_status" | tee -a "$out/world-status.log"
+              failed=1
+            else
+              echo "ACTUAL_VIEW_PASS $view" | tee -a "$out/world-status.log"
+            fi
+          done
+          restore
+          trap - EXIT
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          git diff HEAD --exit-code -- src content tools assets
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$failed" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integrated-exact-walk
+          path: |
+            ${{ runner.temp }}/current-evidence/*.log
+            ${{ runner.temp }}/current-evidence/*.txt
+            ${{ runner.temp }}/current-evidence/*.json
+            ${{ runner.temp }}/current-evidence/*.sha256
+            ${{ runner.temp }}/current-evidence/diagnostic.diff
+            ${{ runner.temp }}/current-evidence/phase3/
+            ${{ runner.temp }}/current-evidence/world/
+          if-no-files-found: error
+          retention-days: 7
+
+  aggregate:
+    needs: [phase_native, world_a, world_b, special, walk_only]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      FINAL_SOURCE: 13205fcfe67efa6dbecaf7c21cb81c052fd9afd5
+      FINAL_TREE: cdba9eb724a0c543ca9224d43a48a18a7329301a
+      FINAL_INPUT_SHA: 3a54f42fa9c6ceefc9d416c850d2f40abbbc8136f0a2b4e5d2f700b0ded635fd
+      EXPECTED_NATIVE_CHECKS: '446'
+      V0_RELAY: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 13205fcfe67efa6dbecaf7c21cb81c052fd9afd5
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: integrated-exact-*
+          path: ${{ runner.temp }}/integrated-shards
+          merge-multiple: false
+      - name: Check fresh exact source, independent shard identities and native exits
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$FINAL_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test -z "$(git status --porcelain)"
+          test "$(git rev-parse HEAD:tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          test "$(git rev-parse HEAD:tools/world_budget.py)" = ca23cb10755a0fbea6e47bdb127a439f747e8fb5
+          test "$(git rev-parse HEAD:tools/check_hud.py)" = 4934656fde254e7f745f2b385866c5ae12437acf
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+          export AGG="$RUNNER_TEMP/integrated-aggregate"
+          mkdir -p "$AGG/world"
+          python - <<'PY'
+          import hashlib,json,os,re,shutil
+          from pathlib import Path
+          from PIL import Image
+          root=Path(os.environ["RUNNER_TEMP"])/"integrated-shards"
+          out=Path(os.environ["AGG"])
+          source=os.environ["FINAL_SOURCE"]; tree=os.environ["FINAL_TREE"]; digest=os.environ["FINAL_INPUT_SHA"]
+          wanted={
+            "integrated-exact-world-a":"highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket".split(),
+            "integrated-exact-world-b":"poseidon paluxy relief boxcar_gate capitol stockyards entry".split(),
+            "integrated-exact-mission-chapel":["mission","chapel"],
+            "integrated-exact-walk":["walk"],
+          }
+          expected=set(wanted)|{"integrated-exact-phase-native"}
+          assert set(p.name for p in root.iterdir() if p.is_dir())==expected
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          def clean(log): return not re.search(r"SCRIPT ERROR|ERROR:|Parse Error:",log)
+          for name in sorted(expected):
+              d=root/name
+              assert (d/"source.txt").read_text().splitlines()==[source,tree],name
+              assert (d/"render-inputs.txt").read_text().strip()==digest,name
+              assert (d/"godot-version.txt").read_text().strip().startswith("4.6.3.stable.official.7d41c59c4"),name
+              assert clean((d/"import.log").read_text()),name
+          phase=root/"integrated-exact-phase-native"
+          report=phase/"phase3_budget.json"
+          assert report.read_bytes()==(phase/"phase3/budget_report.json").read_bytes()
+          assert (phase/"phase3_report.sha256").read_text().split()[0]==sha(report)
+          p=json.loads(report.read_text())
+          assert p["render_inputs_sha256"]==digest and p["pass"]
+          # 12 actual frames plus the generated comparison sheet (not a native frame).
+          actual_phase_names={name+".png" for name in p["frames"]}|{name+".png" for name in p["extras"]}|{"yard_overview.png","defense_map.png"}
+          assert len(actual_phase_names)==12 and set(p["png_sha256"])==actual_phase_names|{"gi_comparison_sheet.png"}
+          assert {f.name:sha(f) for f in (phase/"phase3").glob("*.png")}==p["png_sha256"]
+          for frame in (phase/"phase3").glob("*.png"):
+              with Image.open(frame) as image:
+                  assert image.format=="PNG"
+                  if frame.name in actual_phase_names: assert image.size==(1280,720)
+                  else: assert frame.name=="gi_comparison_sheet.png" and image.size==(1960,2468)
+                  image.verify()
+          plog=(phase/"phase3.log").read_text()
+          vlog=(phase/"verify.log").read_text()
+          assert clean(plog) and "ACTUAL_PHASE3_WRAPPER_EXIT=0" in plog.splitlines()
+          assert clean(vlog) and "ACTUAL_FINAL_FULL_VERIFY_SH_NATIVE_EXIT=0" in vlog.splitlines()
+          assert f'RESULT passed={os.environ["EXPECTED_NATIVE_CHECKS"]} failed=0' in vlog.splitlines()
+          assert "PASS strict RPG data and references + save" in vlog
+          assert "SCARLET_STREAMED_DIALOGUE_PASS" in vlog
+          assert re.search(r"^CLASS_PICKER_SUMMARY [1-9][0-9]*/0$",vlog,re.M)
+          shutil.copy2(report,out/"phase3_budget.json")
+          shutil.copy2(report,Path("artifacts/phase3_budget.json"))
+          seen=set(); ledger={}
+          for name,aliases in wanted.items():
+              d=root/name
+              status=(d/"world-status.log").read_text().splitlines()
+              assert set(status)=={f"ACTUAL_VIEW_PASS {a}" for a in aliases},name
+              assert len(status)==len(aliases)
+              assert {p.stem for p in (d/"world").glob("*.png")}==set(aliases)
+              assert {p.stem for p in (d/"world").glob("*.json")}==set(aliases)
+              for a in aliases:
+                  assert a not in seen
+                  seen.add(a)
+                  log=(d/f"world-{a}.log").read_text()
+                  assert clean(log) and "ACTUAL_WRAPPER_EXIT=0" in log.splitlines()
+                  assert "llvmpipe" in log.lower() and f"{a}.png mean=" in log
+                  if name in ("integrated-exact-mission-chapel","integrated-exact-walk"):
+                      required=["QA_NATIVE_EXIT status=0",f"CAPTURE_VIEW_BEGIN {a}",f"CAPTURE_EVIDENCE_COMMITTED {a}",
+                          "CAPTURE_TEARDOWN_ORIGINAL_FRAME_RETURNED","CAPTURE_TEARDOWN_ZONE_QUEUE_FREE_BEGIN",
+                          "CAPTURE_TEARDOWN_ZONE_FREED","CAPTURE_TEARDOWN_CAMERA_FREED",
+                          "CAPTURE_TEARDOWN_EMPTY_FRAME_BEGIN","CAPTURE_TEARDOWN_EMPTY_FRAME_DRAWN",
+                          "CAPTURE_TEARDOWN_RENDER_SYNC_BEGIN","CAPTURE_TEARDOWN_RENDER_SYNC_DONE","CAPTURE_TEARDOWN_NO_MORE_PRESENTS",
+                          "CAPTURE_TEARDOWN_QUIT_REQUEST explicit=true success=true"]
+                      assert all(m in log.splitlines() for m in required),a
+                      assert "CAPTURE_TEARDOWN_BEGIN success=true render_loop=true sector_jobs=0 sector_building=0 sector_pending=false city_jobs=0 city_cancelled=0 city_pending=false defense_baking=false" in log
+                  else:
+                      assert "ACTUAL_GODOT_EXIT=0" in log.splitlines(),a
+                  png=d/"world"/f"{a}.png"; metrics=d/"world"/f"{a}.json"
+                  with Image.open(png) as image:
+                      assert image.format=="PNG" and image.size==(1280,720)
+                      image.verify()
+                  m=json.loads(metrics.read_text())
+                  assert min(m["draw_calls"],m["primitives"],m["video_bytes"])>0
+                  for f in (png,metrics): shutil.copy2(f,out/"world"/f.name)
+                  ledger[a]={"shard":name,"png_sha256":sha(png),"metrics_sha256":sha(metrics),"native_exit":0,"wrapper_exit":0}
+          assert len(seen)==18
+          (out/"exact-shard-receipt.json").write_text(json.dumps({"source":source,"tree":tree,"render_inputs_sha256":digest,"phase3_sha256":sha(report),"native_checks":int(os.environ["EXPECTED_NATIVE_CHECKS"]),"actual_world_frames":ledger,"scope":"public-source fallback; not owner private visuals or full First Watch gameplay"},indent=2)+"\n")
+          print("ACTUAL_CURRENT_EXACT_18_UNIQUE_NATIVE_WRAPPER_ZERO_AND_PHASE3_PASS")
+          PY
+          python tools/check_budget.py "$RUNNER_TEMP/integrated-shards/integrated-exact-phase-native/phase3"
+          python tools/check_hud.py "$RUNNER_TEMP/integrated-shards/integrated-exact-phase-native/phase3"
+          python tools/check_gameplay_report.py
+          python tools/world_budget.py "$AGG/world"
+          cp "$AGG/world/world_budget.json" "$AGG/world_budget.json"
+          python - <<'PY'
+          import json,os,hashlib
+          from pathlib import Path
+          root=Path(os.environ["AGG"])
+          report=json.loads((root/"world_budget.json").read_text())
+          assert report["passed"] and report["render_inputs_sha256"]==os.environ["FINAL_INPUT_SHA"]
+          assert len(report["frames"])==18 and len(report["png_sha256"])==18
+          assert report["png_sha256"]=={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in (root/"world").glob("*.png")}
+          PY
+          git diff HEAD --exit-code -- src content tools assets
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+          (cd "$AGG"; sha256sum phase3_budget.json world_budget.json exact-shard-receipt.json > reports.sha256)
+          echo ACTUAL_FINAL_INTEGRATED_SOURCE_REPORTS_COMPLETE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: integrated-exact-final-reports
+          path: |
+            ${{ runner.temp }}/integrated-aggregate/*.json
+            ${{ runner.temp }}/integrated-aggregate/*.sha256
+          if-no-files-found: error
+          retention-days: 7
