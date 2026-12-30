@@ -45,6 +45,38 @@ class StaticSource(Source):
 
 
 class KitPart(Part):
+    def __init__(self, source, pool):
+        super().__init__(source)
+        self.pool = pool
+        self.images = {}
+
+    def texture(self, index):
+        if index in self.textures:
+            return self.textures[index]
+        # The base writer validates format and dimensions, then appends
+        # the exact image to the binary tail. Keep one external copy
+        # across all scenes, preserving UVs, samplers and source pixels.
+        handle = super().texture(index)
+        image = self.doc["images"][-1]
+        views = self.doc["bufferViews"]
+        require(image.pop("bufferView") == len(views) - 1, "Expected last image")
+        view = views.pop()
+        offset = view["byteOffset"]
+        require(offset + view["byteLength"] == len(self.raw), "Image not at end")
+        pixels = bytes(self.raw[offset:])
+        del self.raw[offset:]
+        digest = hashlib.sha256(pixels).hexdigest()
+        ext = {"image/jpeg": ".jpg", "image/png": ".png"}[image["mimeType"]]
+        name = digest + ext
+        path = self.pool / name
+        if path.exists():
+            require(path.read_bytes() == pixels, "Texture mismatch")
+        else:
+            path.write_bytes(pixels)
+        image["uri"] = "maps/" + name
+        self.images[name] = digest
+        return handle
+
     def material(self, index):
         handle = super().material(index)
         mat = self.doc["materials"][handle]
@@ -159,16 +191,17 @@ def build(audit, sources, project):
     receipt = {}
     with tempfile.TemporaryDirectory(dir=dest.parent, prefix=".metroplex-") as temp:
         out = Path(temp)
+        (out / "maps").mkdir()
         for provider, roles in packs.items():
             row = rows[provider]
             source = StaticSource(source_bytes(sources, row, zips), row)
             for key, spec in roles:
-                part = KitPart(source)
+                part = KitPart(source, out / "maps")
                 entry = part.build(key, *spec[1:])
                 data = part.encode()
                 with (out / (key + ".glb")).open("xb") as f:
                     f.write(data)
-                entry.update(source_sha256=source.digest, sha256=hashlib.sha256(data).hexdigest(),
+                entry.update(images=part.images, source_sha256=source.digest, sha256=hashlib.sha256(data).hexdigest(),
                              source_url=f"https://create.roblox.com/store/asset/{provider}",
                              ls_tag=row["asset_tag"], grade=row["grade"], spec=spec,
                              rights="Private review only. Underlying rights unverified.")
