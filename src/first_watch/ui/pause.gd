@@ -1,0 +1,142 @@
+extends "res://first_watch/ui/panel.gd"
+
+signal picked(action: String)
+var options := preload("res://first_watch/ui/options.gd").new()
+var list := {}
+var confirm := ""
+var status := ""
+var place := ""
+var session
+var lost := false
+
+
+func _ready() -> void:
+	super()
+	if OS.has_feature("mobile") or OS.get_environment("LONESTAR_TOUCH")!="" or (OS.has_feature("web") and OS.has_feature("owner_preview") and OS.has_feature("owner_web")):
+		fit_authored()
+	add_child(options)
+	options.feedback.connect(feedback.emit)
+	options.finished.connect(queue_redraw)
+	command.connect(_pick)
+	hide()
+
+
+func open(game, message := "") -> void:
+	session = game
+	lost = game.hp<=0
+	list = {}
+	if not lost:
+		list.resume = "Resume"
+		if game.convoy.active() and not game.car.driving and not game.yard.defense.active:
+			list.save = "Save game"
+	if not game.car.driving and FileAccess.file_exists(game.saves.slot) and game.convoy.active():
+		list.load = "Load checkpoint"
+	if not lost and game.convoy.day>1 and not game.yard.defense.active and not game.car.driving:
+		list.travel = "Travel desk"
+	list.settings = "Settings"
+	list.title = "Title screen"
+	list.quit = "Quit game"
+	place = "DAY %02d    /    %s" % [game.convoy.day,game.convoy.profile.company.to_upper()] if game.convoy.active() else "BRAZOS BONEYARD"
+	confirm = ""
+	status = message
+	options.hide()
+	reset(list.keys()[0])
+	show()
+
+
+func _pick(id: String) -> void:
+	if confirm:
+		var choice := confirm
+		confirm = ""
+		reset(choice)
+		if id=="yes":
+			picked.emit(choice)
+		else:
+			feedback.emit("close")
+		return
+	if id=="back":
+		if not lost:
+			picked.emit("resume")
+		return
+	status = ""
+	if id in ["title","quit","load"] and not lost:
+		confirm = id
+		reset("no")
+		feedback.emit("step")
+	elif id=="settings":
+		options.open(session)
+		feedback.emit("click")
+	elif id in list:
+		picked.emit(id)
+
+
+func handle(event: InputEvent) -> void:
+	if options.visible:
+		options.handle(event)
+	elif event is InputEventJoypadButton and event.button_index==JOY_BUTTON_START and event.pressed:
+		_pick("back")
+	else:
+		super(event)
+
+
+func _draw() -> void:
+	if options.visible:
+		return
+	if compact_layout:
+		_compact_pause()
+		return
+	layout()
+	draw_rect(Rect2(Vector2.ZERO,size),Color("060705a8"))
+	var area := Vector2(494,186.+list.size()*63.)
+	var r := Rect2(((size-area)*.5).round(),area)
+	casework(r)
+	var top := r.grow_individual(-25,-24,-25,0)
+	top.size.y = 86.
+	glass(top)
+	ink(top.grow_individual(-18,-5,-18,-49),place,TYPE,17,dim)
+	var label := "PAUSED" if not lost else "WATCH ENDED"
+	ink(top.grow_individual(-18,-29,-18,-4),label,CRT,31,lime)
+	if confirm:
+		var q := {"title":"Return to the title?", "load":"Load your last checkpoint?", "quit":"Quit the game?"}
+		var at := top.position+Vector2(12,107)
+		paragraph(Rect2(at,Vector2(top.size.x-24,64)),q[confirm],LABEL,30,IVORY)
+		paragraph(Rect2(at+Vector2(0,62),Vector2(top.size.x-24,90)),
+			"You’ll lose any progress since your last save." if session.convoy.active() else "This opening will start over. Your previous checkpoint stays safe.",BODY,24,BONE)
+		var base := r.end.y-93
+		button("no",Rect2(top.position.x,base,207,51),"Go back")
+		button("yes",Rect2(top.end.x-207,base,207,51),list[confirm],true)
+		return
+	for i in list.size():
+		var id := String(list.keys()[i])
+		button(id,Rect2(top.position+Vector2(3,105+i*63.),Vector2(top.size.x-6,49)),list[id],i==0)
+	if not status and not session.convoy.active():
+		status = "The first checkpoint follows registration."
+	ink(Rect2(top.position.x,r.end.y-59,top.size.x,43),status,BODY,21,IVORY,1,true)
+
+func _compact_pause() -> void:
+	layout()
+	draw_rect(Rect2(Vector2.ZERO,size),Color("060705e8"))
+	var width := size.x-28.
+	var r := Rect2(14.,14.,width,size.y-28.)
+	casework(r)
+	glass(Rect2(r.position+Vector2(10,8),Vector2(width-20,68)))
+	ink(Rect2(r.position+Vector2(18,10),Vector2(width-36.,26.)),place,TYPE,17,dim)
+	ink(Rect2(r.position+Vector2(18,36),Vector2(width-36.,34.)),"WATCH ENDED" if lost else "PAUSED",CRT,25,lime)
+	if confirm:
+		var questions := {"title":"Return to the title?","load":"Load your last checkpoint?","quit":"Quit the game?"}
+		paragraph(Rect2(r.position+Vector2(20.,92.),Vector2(width-40.,68.)),questions[confirm],LABEL,26,IVORY)
+		paragraph(Rect2(r.position+Vector2(20.,158.),Vector2(width-40.,80.)),"You will lose progress since your last save." if session.convoy.active() else "This opening will start over. Your previous checkpoint stays safe.",BODY,22,BONE)
+		var half := (width-38.)*.5
+		button("no",Rect2(r.position.x+14.,r.end.y-62.,half,48.),"Go back")
+		button("yes",Rect2(r.end.x-14.-half,r.end.y-62.,half,48.),list[confirm],true)
+		return
+	var columns := 1 if size.x<560. else 2
+	var cell := (width-28.-8.*(columns-1))/columns
+	for i in list.size():
+		var id := String(list.keys()[i])
+		var at := r.position+Vector2(14.+(i%columns)*(cell+8.),90.+floori(float(i)/columns)*54.)
+		button(id,Rect2(at,Vector2(cell,46.)),list[id],i==0)
+	var msg := status
+	if not msg and not session.convoy.active():
+		msg = "The first checkpoint follows registration."
+	ink(Rect2(r.position.x+12.,r.end.y-43.,width-24.,36.),msg,BODY,18,IVORY,1,true)

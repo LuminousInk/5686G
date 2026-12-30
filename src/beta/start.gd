@@ -18,6 +18,11 @@ var transit := preload("res://beta/transit.gd").new()
 var class_picker := preload("res://beta/class_picker.gd").new()
 var pending_class := ""
 var continuing := false
+var startup
+
+
+static func first_watch_enabled() -> bool:
+	return OS.has_feature("owner_first_watch") or OS.get_environment("LONESTAR_FIRST_WATCH")=="1"
 
 
 func _ready():
@@ -51,6 +56,11 @@ func _ready():
 	engine.volume_db = -80
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	var args := OS.get_cmdline_user_args()
+	# The existing beta smoke remains the legacy route unless First Watch is explicitly selected.
+	if first_watch_enabled() and beta_demo_mode and not "--beta-smoke" in args and not "--beta-capture" in args:
+		startup = preload("res://first_watch/play/startup.gd").new()
+		Input.emulate_mouse_from_touch = false
+		startup.attach(self,layer)
 	if "--beta-smoke" in args or "--beta-capture" in args:
 		check=preload("res://beta/check.gd").new()
 		check.run.call_deferred(self,"--beta-capture" in args)
@@ -71,18 +81,21 @@ func voice(id, loop):
 
 
 func _process(delta):
-	if not game:
+	if not game or (startup and startup.title.visible):
 		return
-	# Full-screen narrative pages own the canvas, without travel hints.
-	menu.visible = not game.news.reading()
-	var story: bool = game.director.acting and not game.story.has("raid_640")
+	# First Watch owns its narrative canvas; retain the legacy news/desk behavior otherwise.
+	var watching: bool = game.watch!=null
+	menu.visible = menu.opened or menu.loading if watching else not game.news.reading()
+	if watching:
+		guide.hide()
+	var story: bool = not watching and game.director.acting and not game.story.has("raid_640")
 	if menu.in_story!=story:
 		menu.in_story = story
 		menu.queue_redraw()
 	var driving: bool = game.car.driving and not get_tree().paused
 	engine.volume_db = move_toward(engine.volume_db,-3 if driving else -80,delta*130)
 	engine.pitch_scale = clampf(.85+game.car.linear_velocity.length()*.038,.85,2.2)
-	wind.volume_db = -8 if menu.opened else 0
+	wind.volume_db = -12 if watching else (-8 if menu.opened else 0)
 
 
 func shutdown() -> void:
@@ -104,6 +117,14 @@ func _exit_tree() -> void:
 	get_tree().auto_accept_quit = auto_quit
 
 
+func toggle_sound() -> void:
+	menu.muted = not AudioServer.is_bus_mute(0)
+	AudioServer.set_bus_mute(0,menu.muted)
+	menu.queue_redraw()
+	if startup:
+		startup.title.queue_redraw()
+
+
 func _input(event):
 	if class_picker.handle(event):
 		get_viewport().set_input_as_handled()
@@ -115,13 +136,22 @@ func _input(event):
 			var full := DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		else:
-			menu.muted = not menu.muted
-			AudioServer.set_bus_mute(0,menu.muted)
-			menu.queue_redraw()
+			toggle_sound()
+		return
+	if startup and startup.title.visible:
+		get_viewport().set_input_as_handled()
+		startup.title.handle(startup.title.logical_event(event))
 		return
 	if menu.opened:
 		get_viewport().set_input_as_handled()
 		menu.handle(event)
+		return
+	# Touch ownership stays with Thumbs after the game exists; it forwards Watch-owned overlays once.
+	var watch_touch: bool = is_instance_valid(game) and game.watch and game.front and is_instance_valid(game.front.thumbs) and (event is InputEventScreenTouch or event is InputEventScreenDrag)
+	if watch_touch:
+		return
+	if is_instance_valid(game) and game.watch and game.watch.handle(event):
+		get_viewport().set_input_as_handled()
 		return
 	# Authored story pages own their input; travel/pause must not eat the continue tap.
 	if is_instance_valid(game) and game.news.reading():
@@ -163,6 +193,7 @@ func pause():
 	game.player.set_paused(true)
 	game.armory.aiming=false
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+	menu.show()
 	menu.selected=current
 	guide.hide()
 	menu.opened=true
@@ -172,9 +203,13 @@ func pause():
 
 
 func resume():
+	if startup and not menu.running and not menu.loading:
+		startup.home()
+		return
 	if not game or (not menu.running and not menu.loading):
 		return
-	guide.show()
+	guide.visible = not game.watch
+	menu.visible = not game.watch
 	menu.opened=false
 	get_viewport().disable_3d=false
 	menu.loading=false
@@ -185,6 +220,9 @@ func resume():
 
 
 func request_destination(index: int) -> void:
+	if startup:
+		launch(index)
+		return
 	if index==0 and not menu.running and not menu.loading and check==null and (OS.has_feature("owner_story_start") or OS.get_environment("LONESTAR_OWNER_STORY_START")=="1"):
 		pending_class = ""
 		class_picker.open()
@@ -201,7 +239,8 @@ func choose_class(id: String) -> void:
 
 func launch(index):
 	# Preserve the existing free-travel demo and all subsequent travel. Start the authored campaign only once, upon a fresh Boneyard arrival.
-	var opening: bool = index==0 and not continuing and not menu.running and check==null and (not is_instance_valid(game) or game.story.order.is_empty())
+	var first_watch_pending: bool = startup!=null and not startup.pending.is_empty()
+	var opening: bool = startup==null and index==0 and not continuing and not menu.running and check==null and (not is_instance_valid(game) or game.story.order.is_empty())
 	if menu.loading:
 		return
 	if game and (game.car.driving or game.yard.defense.active or game.hp<=0):
@@ -210,6 +249,8 @@ func launch(index):
 			menu.hint="Resume and press F9 to reload or restart."
 		menu.queue_redraw()
 		return
+	if startup:
+		startup.begin()
 	tick.play()
 	menu.selected=index
 	menu.begin_travel()
@@ -224,7 +265,7 @@ func launch(index):
 		return
 	if not game:
 		var scene = load("res://main.tscn").instantiate()
-		scene.set_meta("campaign_opening",opening or continuing)
+		scene.set_meta("campaign_opening",opening or (continuing and not first_watch_pending))
 		scene.process_mode=Node.PROCESS_MODE_PAUSABLE
 		add_child(scene)
 		scene.lighting.exposure.auto_exposure_min_exposure_value=3.65
@@ -236,7 +277,7 @@ func launch(index):
 		menu.mail=mail
 		Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	if not menu.running:
-		game.get_parent().set_meta("campaign_opening",opening or continuing)
+		game.get_parent().set_meta("campaign_opening",opening or (continuing and not first_watch_pending))
 	var world = game.corridor
 	var reason: String = await transit.run(self,index)
 	if reason:
@@ -271,6 +312,10 @@ func launch(index):
 	if opening and pending_class in class_picker.IDS and not preload("res://beta/class_starter.gd").commit(game,pending_class):
 		halt("Class supplies unavailable")
 		return
+	if startup and startup.arrive():
+		continuing = false
+		pending_class = ""
+		return
 	resume()
 	if opening:
 		pending_class = ""
@@ -287,6 +332,8 @@ func halt(reason: String):
 	pending_class = ""
 	menu.loading=false
 	menu.returning=false
+	if startup and startup.aborted(reason):
+		return
 	if menu.running:
 		resume()
 		game.notify(reason)

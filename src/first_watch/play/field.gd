@@ -1,0 +1,243 @@
+extends RefCounted
+
+const Posts = preload("res://first_watch/story/posts.gd")
+const Cast = preload("res://first_watch/story/roster.gd")
+const Crew = ConvoyState.CREW
+var w
+var game
+var note
+var choice := ""
+
+
+func setup(parent) -> void:
+	w = parent
+	game = w.game
+	note = w.note
+	note.command.connect(decide)
+
+
+func target() -> String:
+	if w.busy() or game.car.driving or game.hp<=0:
+		return ""
+	var eye: Camera3D = game.player.camera
+	return w.camp.target(eye.global_position,-eye.global_basis.z,not game.convoy.active())
+
+
+func use() -> bool:
+	var id := target()
+	if not id:
+		return false
+	if game.yard.defense.active:
+		w.notice("Clear the yard first.")
+		return true
+	if not game.convoy.active():
+		w.opening.report()
+	elif id in Crew:
+		if game.convoy.first_night():
+			w.chat.open(w,id)
+		else:
+			game.conversation.start(id,w.camp.people[id])
+	elif id in Posts.FINDS:
+		take(id)
+	elif id in Posts.JOBS:
+		project(id)
+	elif id=="fire":
+		show_fire()
+	elif id=="chair":
+		remember()
+	return true
+
+
+func take(id: String) -> void:
+	if not w.ledger.take(id):
+		w.notice("No room for the full load.")
+		return
+	if id=="locker":
+		game.looted.locker = true
+	w.camp.shop.sync(game.convoy)
+	w.cue("salvage")
+	w.notice(CampLedger.describe(ConvoyState.FINDS[id],true))
+	w.checkpoint()
+
+
+func project(id: String) -> void:
+	if id not in Posts.JOBS:
+		return
+	w.freeze()
+	choice = id
+	var need: String = w.ledger.requirement(id)
+	var data := "Cost    "+CampLedger.describe(ConvoyState.COSTS[id])
+	var options := {}
+	if not need:
+		options.fix = Posts.JOBS[id][1]
+	else:
+		data += "\n"+need
+		var post := Posts.nearest(id,w.ledger,game.player.global_position,w.camp)
+		if post:
+			options["track:"+post] = "Show me the "+Posts.label(post).to_lower()
+		elif game.convoy.day==1:
+			options["track:ticket"] = "Find Mara to trade"
+		else:
+			options["track:fire"] = "Find the supply store at the fire"
+	if id in ["shelter","still"]:
+		data += "\nYard power free    %d" % game.plots.power.spare()
+	options.back = "Leave"
+	note.open("project","Work order   /   Brazos Boneyard",Posts.JOBS[id][0],Posts.JOBS[id][2],data,options)
+
+
+func fix(id: String) -> void:
+	if not w.ledger.complete(id):
+		project(id)
+		return
+	w.camp.sync(game.convoy)
+	if id=="randy":
+		game.story.reconcile_convoy_randy()
+	w.cue("repair" if id in ["truck","pickup","outrider","randy","reactor"] else "build")
+	w.notice(Posts.label(id)+" ready"+("   /   Parked in the east bay" if id=="truck" else ""))
+	w.back_out()
+	w.checkpoint()
+
+
+func remember() -> void:
+	w.freeze()
+	if game.convoy.memorial:
+		note.open("chair","Captain’s bench","One for the road",
+			"The bullet’s still in the cup. The spoon knocks against it when a train of wind comes through the shed.","",{"back":"Sit a little longer"})
+		return
+	note.open("chair","Captain’s bench","One for the road",
+		"She’d tap this cup against the door twice before she climbed in. One for luck, one to wake the driver. You still have the bullet Vance pulled out.",
+		"",{"remember":"Leave the bullet in her cup","back":"Keep it"})
+
+
+func trade(message := "", first := "") -> void:
+	w.freeze()
+	var options := {}
+	for id in CampLedger.TRADES:
+		var price: Dictionary = w.ledger.quote(id)
+		var caps: int = -price.caps
+		price.erase("caps")
+		options["buy:"+id] = "%s@%d caps    /    %d held" % [CampLedger.describe(price),caps,w.ledger.count(id)]
+	options.back = "Done"
+	var text := message if message else "One lot per press. The crew shares the supplies."
+	note.open("trade","Quartermaster    /    Yard store","%d caps" % game.bag.count("caps"),text,"",options,first)
+
+
+func _buy(id: String) -> void:
+	if w.ledger.buy(id):
+		w.cue("salvage")
+		w.checkpoint()
+		trade(CampLedger.describe(w.ledger.quote(id),true),"buy:"+id)
+	else:
+		var broke: bool = game.bag.count("caps") < -w.ledger.quote(id).caps
+		trade("Not enough caps." if broke else "No room for that lot.","buy:"+id)
+
+
+func show_fire() -> void:
+	w.freeze()
+	var state: ConvoyState = game.convoy
+	var options := {}
+	var copy := "Ask a companion where to go, then mark one route. The other leads remain in your log."
+	var name_tag := "Where do we go?"
+	var summary := "%d water    /    %d food    /    7 people" % [w.ledger.count("water"),w.ledger.count("food")]
+	if state.route:
+		name_tag = Cast.CLAIMS[state.route][1]
+		var haul: Dictionary = w.ledger.haul()
+		summary += "\nRun     "+(CampLedger.describe(haul) if haul else "Repair the truck for another run")
+		copy = "Rations cost 7 water and 7 food at dawn. Choose when to end the night."
+		if "still" in state.fixed:
+			copy += " The still refills our water."
+		options.sleep = "Review the next watch"
+	if state.first_night():
+		options.routes = "See all leads    /    %d of 6 heard" % state.heard.size()
+	options.trade = "Trade supplies"
+	options.back = "Keep exploring"
+	note.open("fire","Campfire    /    Day %d" % state.day,name_tag,copy,summary,options)
+
+
+func night() -> void:
+	var state: ConvoyState = game.convoy
+	if not state.route:
+		return
+	var need: Dictionary = w.ledger.shortage()
+	var diff: Dictionary = w.ledger.forecast()
+	var summary := "Water    %d to %d    /    Food    %d to %d" % [game.bag.count("water"),game.bag.count("water")+diff.water,
+		game.bag.count("food"),game.bag.count("food")+diff.food]
+	var copy := "The supply crew leaves before dawn. Everyone eats and drinks when they get back."
+	var title := "Dawn of day %d" % (state.day+1)
+	if state.day==1:
+		copy = "At dawn the route locks and your crew heads to work. You’ve heard %d of 6 leads. The yard is yours to explore until you’re ready." % state.heard.size()
+	if state.day==3:
+		copy = "Deacon saw Ironhide scouts at the gate. "+("Your barricade will hold them off." if "defense" in state.fixed else "If you rest without a barricade you’ll face them at dawn.")
+	if need:
+		title = "The convoy won’t survive"
+		copy = "You’ll be short "+CampLedger.describe(need)+" at dawn. Find supplies or change your plans. Going ahead ends this run."
+	var action := "End this run" if need else "Stand watch until dawn"
+	note.open("rest","Campfire    /    "+Cast.CLAIMS[state.route][1],title,copy,summary,
+		{"back":"Keep exploring","dawn":action},"back",not need.is_empty())
+
+
+func dawn() -> void:
+	if w.ledger.shortage():
+		game.hp = 0
+		w.game_over("The convoy ran out of "+("water." if "water" in w.ledger.shortage() else "food."))
+		return
+	if not w.ledger.advance():
+		w.notice("The convoy couldn’t leave.")
+		w.back_out()
+		return
+	var state: ConvoyState = game.convoy
+	state.tracked = ""
+	if "shelter" in state.fixed:
+		game.hp = mini(game.hp+20,game.progress.max_hp())
+	w.camp.sync(state)
+	game.story.reconcile_convoy_randy()
+	game.director.hours.now.clear()
+	game.director.hours._process(0.)
+	game.news.hush()
+	w.back_out()
+	w.cue("dawn")
+	var scout := state.day==4 and not "defense" in state.fixed
+	if scout:
+		game.story.mark("watch_scouts")
+		w.notice("Ironhides at the front gate")
+		scouts()
+	else:
+		w.notice("The barricade held." if state.day==4 else "Day %d    /    Supply run complete" % state.day)
+		w.checkpoint()
+	w.overlay.appear(8.)
+
+
+func scouts() -> void:
+	var line := [{"enemy_id":"heavy","count":1},{"enemy_id":"skitter","count":2,"delay":.6}]
+	if game.yard.defense.start_custom(line,["Front gate"],"Ironhide scouts",false):
+		game.director.fighting = true
+		game.director.label = "watch_scouts_clear"
+	else:
+		game.director.later(.5,scouts)
+
+
+func decide(id: String) -> void:
+	if id=="back":
+		w.back_out()
+		return
+	if not id in note.actions:
+		return
+	if id.begins_with("track:"):
+		game.convoy.tracked = id.get_slice(":",1)
+		w.notice("Tracking   /   "+Posts.label(game.convoy.tracked))
+		w.back_out()
+		return
+	if id.begins_with("buy:"):
+		_buy(id.get_slice(":",1))
+		return
+	match id:
+		"fix": fix(choice)
+		"sleep": night()
+		"dawn": dawn()
+		"trade": trade()
+		"routes": w.open_record(1)
+		"remember":
+			game.convoy.memorial = true
+			w.cue("cup")
+			w.back_out()
+			w.checkpoint()

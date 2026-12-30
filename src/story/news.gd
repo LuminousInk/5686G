@@ -82,7 +82,8 @@ func take(event: InputEvent) -> bool:
 func _process(delta: float) -> void:
 	clock += delta
 	turn += delta
-	if not get_tree().paused:
+	var covered: bool = game.watch!=null and (not visible or game.overview.visible or game.hud.screen.covers() or (game.front!=null and not game.front.state.is_empty()))
+	if not get_tree().paused and not covered:
 		# Nobody is talked over: what comes in during a conversation waits for the end of it.
 		if said and not game.conversation.active:
 			said.left -= delta
@@ -94,7 +95,7 @@ func _process(delta: float) -> void:
 				said = {}
 		# Objective feedback is hidden while conversation owns the screen.
 		# Keep its remaining reading time until the player can actually see it.
-		if head and not game.conversation.active:
+		if head and not game.conversation.active and (game.watch==null or not game.modal):
 			head.left -= delta
 			if head.left<=0:
 				head = {}

@@ -123,8 +123,12 @@ func steer(code: int) -> int:
 	return code
 
 
+func flat_touch_portrait() -> bool:
+	return base==0 and kind=="pad" and Front.touch and size.x>0 and size.y>size.x
+
+
 func narrow() -> bool:
-	return base==0 and size.x<=760
+	return base==0 and (size.x<=760 or flat_touch_portrait())
 
 
 func at() -> int:
@@ -145,6 +149,8 @@ func _draw() -> void:
 		return
 	var compact := narrow()
 	small = base if base else (14 if compact else (roundi((26 if Front.touch else 21)*maxf(1,size.y/720)) if size.y>=700 else 17))
+	if flat_touch_portrait():
+		small = roundi(16.*maxf(1.,size.x/390.))
 	if kind=="talk" or parting>0:
 		draw_talk()
 		return
@@ -154,6 +160,10 @@ func _draw() -> void:
 	var wide := minf(1080*maxf(1,size.y/720),size.x-(28 if compact else (56 if base else 100)))
 	var high := minf(620*maxf(1,size.y/720),size.y-(28 if compact else (64 if base else 80)))
 	var inner := Rect2(((size-Vector2(wide,high))*.5).floor(),Vector2(wide,high))
+	if flat_touch_portrait():
+		# Thumbs owns the right rail: UP/DOWN/SELECT/CLOSE must not cover page targets.
+		var reserve:float=60.*preload("res://gameplay/thumbs_portrait_layout.gd").unit(size)
+		inner = Rect2(Vector2(14.,inner.position.y),Vector2(size.x-28.-reserve,high))
 	var page := PadPages.build(game,kind,at())
 	var top := header(inner,page)
 	var bottom := footer(inner,page)
@@ -203,6 +213,7 @@ func header(box: Rect2, page: Dictionary) -> float:
 
 # Tabs sit on the bottom rule; the open one is boxed.
 func footer(box: Rect2, page: Dictionary) -> float:
+	if flat_touch_portrait():return portrait_pad_footer(box,page)
 	if Front.touch and kind=="pause":return preload("res://gameplay/pad_pause_actions.gd").paint(self,box,page.keys)
 	var y := box.end.y-small-4
 	if kind=="pad":
@@ -257,6 +268,44 @@ func draw_split(box: Rect2, page: Dictionary) -> void:
 		draw_rows(list,page.split[side],cursor if side==pane else -1,side)
 	var low: float = box.position.y+small+34+page.split[0].size()*(small+13.0)
 	paragraph(Vector2(box.position.x,low),page.note,box.size.x,1,box.end.y)
+
+
+# In phone portrait the flat PAD is a separate responsive view, not the
+# wearable's fixed base=24 page. Keep each existing action/tab and its own
+# touch rectangle; two rows of tabs avoid microscopic or overlapping labels.
+func portrait_pad_footer(box:Rect2,page:Dictionary)->float:
+	var phone_unit:float=maxf(1.,size.x/320.)
+	var gap:float=4.*phone_unit
+	var h:float=46.*phone_unit
+	var tabs:int=game.pad.TABS.size()
+	var tab_columns:int=3
+	var tab_rows:int=ceili(float(tabs)/float(tab_columns))
+	var tab_top:float=box.end.y-tab_rows*h-(tab_rows-1)*gap
+	var tab_w:float=(box.size.x-(tab_columns-1)*gap)/float(tab_columns)
+	for i:int in range(tabs):
+		var tile:=Rect2(Vector2(box.position.x+(i%tab_columns)*(tab_w+gap),tab_top+floori(float(i)/tab_columns)*(h+gap)),Vector2(tab_w,h))
+		var label:String=game.pad.TABS[i]
+		var width:float=HudArt.font().get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,small).x
+		var font_size:int=maxi(1,mini(small,floori(small*(tile.size.x-12.*phone_unit)/maxf(1.,width))))
+		if i==game.pad.tab:draw_rect(tile,Color(HudArt.INK,.16))
+		box_line(tile)
+		HudArt.write(self,tile.position+Vector2(0.,tile.size.y*.5+font_size*.36),label,font_size,1,tile.size.x,HORIZONTAL_ALIGNMENT_CENTER)
+		spots.append({"rect":tile,"tab":i})
+	var actions:Array=page.keys.duplicate()
+	actions.append(["Tab","Close"])
+	var columns:int=2
+	var count:int=ceili(float(actions.size())/float(columns))
+	var top:float=tab_top-gap-count*h-(count-1)*gap
+	var action_w:float=(box.size.x-gap)/float(columns)
+	for i:int in range(actions.size()):
+		var tile:=Rect2(Vector2(box.position.x+(i%columns)*(action_w+gap),top+floori(float(i)/columns)*(h+gap)),Vector2(action_w,h))
+		var label:String=actions[i][1]
+		var width:float=HudArt.font().get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,small).x
+		var font_size:int=maxi(1,mini(small,floori(small*(tile.size.x-12.*phone_unit)/maxf(1.,width))))
+		box_line(tile)
+		HudArt.write(self,tile.position+Vector2(0.,tile.size.y*.5+font_size*.36),label,font_size,1,tile.size.x,HORIZONTAL_ALIGNMENT_CENTER)
+		spots.append({"rect":tile,"key":actions[i][0]})
+	return top-12.*phone_unit
 
 
 # Speech stays on the picture: a soft fade, the line, then the replies.

@@ -38,6 +38,8 @@ func _ready() -> void:
 # A new game, from the first page.
 func begin() -> void:
 	acting = true
+	if game.watch!=null:
+		return # First Watch owns the medical/manifest opening.
 	if game.story.order or game.story.has("old_save"):
 		return
 	game.news.show_pages(words.opening,opened)
@@ -60,6 +62,8 @@ func hosted_opening() -> bool:
 
 
 func opening_ready() -> bool:
+	if game.watch!=null:
+		return false # Do not arm the ordinary gate prologue underneath the camp.
 	if not opening_armed or not acting or not game.story.at("act1_timetable","wake"):
 		return false
 	if game.hp<=0 or game.yard.defense.active or game.car.driving or game.modal or game.news.reading() or game.yard.selected>=0 or not game.player.is_on_floor():
@@ -92,12 +96,17 @@ func speak(who: String, set_name: String, gap := .4) -> void:
 
 
 func due() -> String:
+	if game.watch!=null and game.convoy.active() and game.convoy.day>1 and game.story.at("act1_timetable","wake"):
+		return "raid_prologue"
 	return RAIDS.get(game.story.quests["act1_timetable"].stage,"")
 
 
 # The yard bell. It brings on whatever is due next.
 func ring() -> bool:
 	if game.yard.defense.active or game.hp<=0:
+		return false
+	if game.watch!=null and game.convoy.day==1:
+		game.notify("Choose a route and keep watch at the fire until dawn.")
 		return false
 	if not Thumbs.in_yard(game):
 		game.notify("Go back to the yard first")
@@ -133,6 +142,8 @@ func heard(event: String) -> void:
 
 
 func ready_to_ring() -> bool:
+	if game.watch!=null and game.convoy.day==1:
+		return false
 	return Thumbs.in_yard(game) and (not due().is_empty() or game.story.has("act1_complete"))
 
 
@@ -142,6 +153,10 @@ func again() -> void:
 	label = ""
 	cues.clear()
 	sites.clear()
+	if game.watch!=null:
+		if due():
+			game.notify("Ring the bell to try again")
+		return
 	if game.story.at("act1_timetable","wake"):
 		if hosted_opening():
 			opening_armed = true
@@ -214,6 +229,8 @@ func over() -> void:
 		game.saves.checkpoint()
 	elif not gun.is_empty():
 		game.notify(gun.trim_prefix("   ·   "))
+	if game.watch!=null and game.convoy.active() and not game.front:
+		game.saves.checkpoint()
 
 
 func finale() -> void:
@@ -282,7 +299,7 @@ func notice() -> void:
 
 # What is still owed when a save is loaded.
 func resume() -> void:
-	acting = game.front!=null
+	acting = game.front!=null or (game.watch!=null and game.convoy.active())
 	cues.clear()
 	label = ""
 	fighting = false
@@ -290,7 +307,7 @@ func resume() -> void:
 	sites.clear()
 	sync_tanker()
 	opening_armed = false
-	if acting and game.story.at("act1_timetable","wake"):
+	if acting and game.watch==null and game.story.at("act1_timetable","wake"):
 		if hosted_opening():
 			opening_armed = true
 		else:

@@ -12,7 +12,7 @@
     "day": {
       "type": "integer",
       "minimum": 1,
-      "maximum": 1
+      "maximum": 9999
     },
     "wave_completed": {
       "type": "integer",
@@ -25,7 +25,7 @@
         "hp": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 315
+          "maximum": 383
         },
         "equipped_weapon_id": {
           "type": "string",
@@ -512,7 +512,7 @@
             "hp": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 280
+              "maximum": 610
             },
             "trunk": {
               "type": "array",
@@ -775,6 +775,378 @@
               }
             }
           ]
+        },
+        "convoy": {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 18,
+                  "pattern": "^(?!\\s)(?!.*\\s$)[^\\x00-\\x1F\\x7F<>/\\\\\\[\\]]+$"
+                },
+                "company": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 22,
+                  "pattern": "^(?!\\s)(?!.*\\s$)[^\\x00-\\x1F\\x7F<>/\\\\\\[\\]]+$"
+                },
+                "body": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "hair": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                "skin": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "tint": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "beard": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "dye": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "job": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                "origin": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "aim": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                },
+                "mark": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                "flag": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "pattern": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                },
+                "deputy": {
+                  "enum": [
+                    "ticket",
+                    "vance",
+                    "pilar",
+                    "deacon",
+                    "lyle",
+                    "nettie"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "company",
+                "body",
+                "hair",
+                "skin",
+                "tint",
+                "beard",
+                "dye",
+                "job",
+                "origin",
+                "aim",
+                "mark",
+                "flag",
+                "pattern",
+                "deputy"
+              ],
+              "additionalProperties": false
+            },
+            "fuel": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999
+            },
+            "heard": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 6,
+              "items": {
+                "enum": [
+                  "ticket",
+                  "vance",
+                  "pilar",
+                  "deacon",
+                  "lyle",
+                  "nettie"
+                ]
+              }
+            },
+            "found": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 7,
+              "items": {
+                "enum": [
+                  "pallet",
+                  "tires",
+                  "barrel",
+                  "breaker",
+                  "crate",
+                  "drain",
+                  "locker"
+                ]
+              }
+            },
+            "fixed": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 8,
+              "items": {
+                "enum": [
+                  "truck",
+                  "pickup",
+                  "outrider",
+                  "shelter",
+                  "defense",
+                  "randy",
+                  "reactor",
+                  "still"
+                ]
+              }
+            },
+            "route": {
+              "enum": [
+                "",
+                "ticket",
+                "vance",
+                "pilar",
+                "deacon",
+                "lyle",
+                "nettie"
+              ]
+            },
+            "visited": {
+              "type": "boolean"
+            },
+            "memorial": {
+              "type": "boolean"
+            },
+            "tracked": {
+              "enum": [
+                "",
+                "fire",
+                "ticket",
+                "vance",
+                "pilar",
+                "deacon",
+                "lyle",
+                "nettie",
+                "pallet",
+                "tires",
+                "barrel",
+                "breaker",
+                "crate",
+                "drain",
+                "locker",
+                "truck",
+                "pickup",
+                "outrider",
+                "shelter",
+                "defense",
+                "randy",
+                "reactor",
+                "still"
+              ]
+            }
+          },
+          "required": [
+            "profile",
+            "fuel",
+            "heard",
+            "found",
+            "fixed",
+            "route",
+            "visited",
+            "memorial",
+            "tracked"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "route": {
+                    "const": "ticket"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "heard": {
+                    "contains": {
+                      "const": "ticket"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "route": {
+                    "const": "vance"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "heard": {
+                    "contains": {
+                      "const": "vance"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "route": {
+                    "const": "pilar"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "heard": {
+                    "contains": {
+                      "const": "pilar"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "route": {
+                    "const": "deacon"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "heard": {
+                    "contains": {
+                      "const": "deacon"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "route": {
+                    "const": "lyle"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "heard": {
+                    "contains": {
+                      "const": "lyle"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "route": {
+                    "const": "nettie"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "heard": {
+                    "contains": {
+                      "const": "nettie"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "fixed": {
+                    "contains": {
+                      "const": "reactor"
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "fixed": {
+                    "contains": {
+                      "const": "randy"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "visited": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "route": {
+                    "enum": [
+                      "ticket",
+                      "vance",
+                      "pilar",
+                      "deacon",
+                      "lyle",
+                      "nettie"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
         }
       },
       "required": [
@@ -799,6 +1171,77 @@
     "buildings",
     "runtime"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "day": {
+            "minimum": 2
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "runtime": {
+            "required": [
+              "convoy"
+            ],
+            "properties": {
+              "convoy": {
+                "properties": {
+                  "route": {
+                    "enum": [
+                      "ticket",
+                      "vance",
+                      "pilar",
+                      "deacon",
+                      "lyle",
+                      "nettie"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "runtime": {
+            "required": [
+              "convoy"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "day": {
+            "maximum": 1
+          },
+          "player": {
+            "properties": {
+              "hp": {
+                "maximum": 315
+              }
+            }
+          },
+          "runtime": {
+            "properties": {
+              "vehicle": {
+                "properties": {
+                  "hp": {
+                    "maximum": 280
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }
-

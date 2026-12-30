@@ -58,6 +58,8 @@ func _ready() -> void:
 
 
 func equip(index: int) -> bool:
+	if game.convoy.first_night() and index!=game.convoy.profile.job:
+		return false
 	if index<0 or index>=weapons.size():
 		return false
 	var changed: bool = game.weapon.id!=weapons[index].id
@@ -238,6 +240,8 @@ func confirm(body: CharacterBody3D, at: Vector3, amount: int) -> void:
 
 
 func can_aim() -> bool:
+	if game.watch and game.watch.holstered():
+		return false
 	return (not get_tree().paused and game.hp > 0 and not game.modal and not active
 		and game.pad.tab < 0 and game.yard.selected < 0 and not game.car.driving
 		and not game.car.bay.screen and (not is_instance_valid(game.plots) or not game.plots.desk.screen) and not game.overview.visible and not game.corridor.atlas.visible

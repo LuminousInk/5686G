@@ -51,6 +51,8 @@ func _init(session) -> void:
 
 
 func clock() -> String:
+	if game.watch!=null and game.convoy.day==1:
+		return "11:35 pm"
 	return CLOCK.get(game.story.quests["act1_timetable"].stage,"")
 
 
@@ -60,6 +62,8 @@ func _process(delta: float) -> void:
 	if not game.story or not game.director.acting and not raid and not lent:
 		return
 	goal = TIMES.get(game.story.quests["act1_timetable"].stage,"noon") if game.director.acting else "plain"
+	if game.watch!=null and game.convoy.day==1:
+		goal = "night"
 	if raid and goal in ["plain","noon","late"]:
 		goal = "raid"
 	var to: Array = LOOKS[goal]
@@ -69,6 +73,7 @@ func _process(delta: float) -> void:
 		colour = light.sun.light_color
 		height = light.sun.rotation_degrees.x
 		lamp = light.lamp.light_energy
+	var watch_instant: bool = game.watch!=null and now.is_empty()
 	if now.is_empty():
 		now = to.duplicate() if game.director.acting else LOOKS.plain.duplicate()
 	lent = not game.director.acting
@@ -87,7 +92,7 @@ func _process(delta: float) -> void:
 		rest()
 		return
 	cast()
-	if not still or Engine.get_process_frames()%30==0:
+	if watch_instant or not still or Engine.get_process_frames()%30==0:
 		tint()
 
 

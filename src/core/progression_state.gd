@@ -10,6 +10,7 @@ var salvaged := []
 var corridor_seed := 1836
 # Derived totals from built settlement plots; restored by Persistence, not stored twice.
 var extra := {}
+var convoy := {}
 
 
 func setup(records: Array) -> void:
@@ -37,10 +38,11 @@ func pick(id: String) -> bool:
 
 
 func bonus(effect: String) -> int:
+	var base := int(extra.get(effect,0))+int(convoy.get(effect,0))
 	for id in perks:
 		if catalog[id].effect == effect:
-			return int(catalog[id].amount)+int(extra.get(effect,0))
-	return int(extra.get(effect,0))
+			return int(catalog[id].amount)+base
+	return base
 
 
 func max_hp() -> int:

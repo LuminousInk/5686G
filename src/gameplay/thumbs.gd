@@ -38,6 +38,8 @@ func setup(owner_front) -> void:
 
 
 func current() -> String:
+	if game.watch and game.watch.busy():
+		return "first_watch"
 	if front.state:
 		return "front"
 	if game.news.reading():
@@ -129,7 +131,9 @@ func lay() -> void:
 			if act.begins_with("Drive"):
 				pad("T","TRUNK",340,430,40)
 			pad("Escape","MENU",70,-62,38)
-			pad("Tab","PAD",165,-62,38)
+			pad("Tab","TX77" if game.watch else "PAD",165,-62,38)
+			if game.watch and game.convoy.active():
+				pad("I","PAD",450,-62,38)
 			pad("B","BUILD",260,-62,38)
 			if game.hp<game.progress.max_hp() and game.bag.count("food")>0:
 				pad("H","EAT",355,-62,38)
@@ -159,7 +163,7 @@ func lay() -> void:
 			pad("Enter","SELECT",70,210,48)
 			pad("Tab","CLOSE",70,-62,44)
 			Layout.wrist_tabs(self)
-		"front","page":
+		"front","page","first_watch":
 			pass
 		_:
 			pad("Escape","BACK" if mode!="pause" else "RESUME",70,-62,44)
@@ -194,6 +198,8 @@ func key(code: int) -> void:
 	event.keycode = code
 	event.physical_keycode = code
 	event.pressed = true
+	if game.watch and game.watch.handle(event):
+		return
 	route._unhandled_input(event)
 
 
@@ -202,11 +208,17 @@ func click(at: Vector2) -> void:
 	event.button_index = MOUSE_BUTTON_LEFT
 	event.pressed = true
 	event.position = at
+	if game.watch and game.watch.handle(event):
+		return
 	route._unhandled_input(event)
 
 
 func _input(event: InputEvent) -> void:
 	if (event is InputEventScreenTouch or event is InputEventScreenDrag) and current()!=mode:release()
+	if mode=="first_watch" and (event is InputEventScreenTouch or event is InputEventScreenDrag):
+		game.watch.handle(event)
+		get_viewport().set_input_as_handled()
+		return
 	if decisions.advance(self,event):get_viewport().set_input_as_handled();return
 	if event is InputEventScreenTouch:
 		get_viewport().set_input_as_handled()
@@ -242,9 +254,10 @@ func press(finger: int, at: Vector2) -> void:
 		held[finger] = "bar"
 	elif mode not in ["walk","build","drive"]:
 		click(at)
-	elif at.x<size.x*.42 and stick<0:
-		stick = finger
-		root = at
+	elif at.x<size.x*.42:
+		if stick<0:
+			stick = finger
+			root = at
 	elif gaze<0:
 		gaze = finger
 

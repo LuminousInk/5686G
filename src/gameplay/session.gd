@@ -2,6 +2,8 @@ extends Node3D
 
 const MAG := 12
 var player: FPSController
+var convoy := ConvoyState.new()
+var watch
 var bag := InventoryState.new()
 var weapon: Dictionary
 var enemies := {}

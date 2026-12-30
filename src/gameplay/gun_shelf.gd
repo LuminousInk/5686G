@@ -33,6 +33,10 @@ static func select(game,index: int) -> bool:
 	var arm = game.armory
 	if index<0 or index>=arm.weapons.size():
 		return false
+	var convoy = game.get("convoy")
+	if convoy is ConvoyState and convoy.first_night() and index!=convoy.profile.job:
+		game.notify("First watch: your signed starting weapon")
+		return false
 	var debt := owed(game,index)
 	if debt>0:
 		game.notify("%s   ·   Raids to hold: %d" % [arm.weapons[index].name,debt])
@@ -50,6 +54,9 @@ static func select(game,index: int) -> bool:
 
 # The next gun along that is yours, round to the first again; -1 means none other.
 static func next(game) -> int:
+	var convoy = game.get("convoy")
+	if convoy is ConvoyState and convoy.first_night():
+		return -1
 	var many: int = game.armory.weapons.size()
 	var at: int = game.armory.weapons.find(game.weapon)
 	for step in range(1,many):

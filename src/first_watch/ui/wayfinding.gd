@@ -1,0 +1,178 @@
+extends "res://first_watch/ui/display.gd"
+
+# Quiet space at eye level. The prompt describes the verb under the reticle,
+# an optional single bearing guides a player who asks where to find something.
+const Posts = preload("res://first_watch/story/posts.gd")
+const Cast = preload("res://first_watch/story/roster.gd")
+var w
+var appearance := .0
+var report := ""
+var left := .0
+var action := ""
+var turning := false
+var remaining := .0
+var pad := false
+var pin := ""
+var position_3d := Vector3.INF
+var fault := ""
+var fade := .0
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	hide()
+
+
+func appear(duration: float) -> void:
+	appearance = duration
+	queue_redraw()
+
+
+func toast(text: String, seconds := 3.5) -> void:
+	report = text
+	left = seconds
+	queue_redraw()
+
+
+func update(delta: float) -> void:
+	var game = w.game
+	var record: ConvoyState = game.convoy
+	appearance = maxf(.0,appearance-delta)
+	left = maxf(.0,left-delta)
+	action = game.focus() if record.day==1 and not game.car.driving else ""
+	turning = false
+	remaining = .0
+	pin = record.tracked if record.active() else "ticket"
+	if position_3d.is_finite():
+		position_3d = Vector3.INF
+	if pin and Prefs.options.guidance and not game.car.driving:
+		if record.day>1 and pin==record.route:
+			position_3d = w.destination()
+		elif w.camp.usable(pin):
+			position_3d = w.camp.aim_at(pin)
+			position_3d.y += 1. if pin in ConvoyState.CREW else .63
+			var path: PackedVector2Array = w.trail.route(pin)
+			for i in range(1,path.size()):
+				remaining += path[i-1].distance_to(path[i])
+				if not turning and i<path.size()-1 and path[i].distance_to(path[0])>.83:
+					turning = true
+					position_3d = Vector3(path[i].x,1.18,path[i].y)
+	queue_redraw()
+
+
+func _draw() -> void:
+	palette()
+	var record: ConvoyState = w.game.convoy
+	var first := record.day==1
+	if first:
+		var center := size*.5
+		draw_circle(center,4.,Color(BLACK,.8),true,-1,true)
+		draw_circle(center,2.4,IVORY if not action else gold,true,-1,true)
+		if action:
+			_prompt(center)
+		if not record.active() or appearance>.0:
+			_heading(record)
+		if record.active():
+			_stocks()
+		elif not action and appearance>.0:
+			var hint := "L    Walk       R    Look" if pad else "W A S D    Walk        Mouse    Look"
+			_badge(Rect2(center.x-168,size.y-99,336,43),hint,22,IVORY)
+		if not left and w.game.ttl>0:
+			_toast(w.game.message)
+	if position_3d.is_finite():
+		_marker()
+	if fault:
+		_badge(Rect2(size.x-437,24,412,51),fault,22,ALERT)
+	if left>0 and report:
+		_toast(report)
+	if fade:
+		draw_rect(Rect2(Vector2.ZERO,size),Color(.02,.018,.013,fade))
+
+
+func _heading(record: ConvoyState) -> void:
+	var p := Vector2(36,30)
+	var alpha := smoothstep(.0,.413,appearance) if record.active() else 1.
+	var h := Color("131713e8") if contrast else Color("10130fe0")
+	var label := "Meet Mara by the fire"
+	var detail := "BRAZOS BONEYARD   /   11:35 PM"
+	if record.active():
+		detail = "FIRST WATCH   /   "+record.profile.company.to_upper()
+		label = "Listen to your crew"
+		if record.route:
+			label = "Return to the fire when ready"
+		elif record.heard:
+			label = "Choose a route on the TX-77"
+	var width := maxf(366.,type_size(TYPE,detail,17).x+46)
+	ramp(Rect2(p-Vector2(18,17),Vector2(width+94,97)),Color(h,h.a*alpha),Color(h,0),true)
+	draw_rect(Rect2(p.x-6,p.y+1,3,59),Color(gold,alpha))
+	ink(Rect2(p+Vector2(12,-3),Vector2(width,28)),detail,TYPE,17,Color(gold,alpha),0,true)
+	ink(Rect2(p+Vector2(12,18),Vector2(width,49)),label,LABEL,31,Color(BONE,alpha),0,true)
+
+
+func _badge(r: Rect2, text: String, px: int, tint: Color) -> void:
+	box(r,Color("080a09fa") if contrast else Color("080a09de"),4,Color(RIM,.22),1)
+	ink(r.grow_individual(-12,0,-12,0),text,BODY,px,tint,1)
+
+
+func _toast(text: String) -> void:
+	var wid := clampf(type_size(BODY,text,24).x+56,300.,size.x-310)
+	_badge(Rect2((size.x-wid)*.5,size.y-94,wid,46),text,24,IVORY)
+
+
+func _prompt(center: Vector2) -> void:
+	var label := action
+	var px: int = 25+Prefs.options.text*3
+	var width := minf(type_size(BODY,label,px).x+87,size.x-180.)
+	var p := Vector2(center.x-width*.5,size.y*.72)
+	box(Rect2(p,Vector2(width,50.)),Color("0b0e0bee"),5,Color(RIM,.46),1)
+	var cap := Rect2(p+Vector2(9,8),Vector2(40,34))
+	box(cap,gold,3)
+	ink(cap,"A" if pad else "E",LABEL,23,BLACK,1)
+	ink(Rect2(p+Vector2(63,0),Vector2(width-74,50)),label,BODY,px,BONE)
+
+
+func _marker() -> void:
+	var cam: Camera3D = w.game.player.camera
+	var at := cam.to_local(position_3d)
+	var px := size.x*.5
+	var far := Vector2(at.x,at.z).length()
+	if far<(0.73 if turning else 2.29) or at.length_squared()<.001:
+		return
+	var label := Posts.label(pin)
+	if w.game.convoy.day>1 and pin in ConvoyState.CREW:
+		label = Cast.CLAIMS[pin][1]
+	var visible_pin := not cam.is_position_behind(position_3d)
+	if visible_pin:
+		px = cam.unproject_position(position_3d).x
+	var sign_x := signf(at.x) if absf(at.x)>.001 else 1.
+	var on_side := not visible_pin or px<108 or px>size.x-108
+	var p := Vector2(47. if sign_x<0. else size.x-47.,size.y*.472)
+	if not on_side:
+		p = cam.unproject_position(position_3d)
+		p.y = clampf(p.y,191.,size.y*.529)
+		if absf(p.x-size.x*.5)<92:
+			p.y = minf(p.y,size.y*.411)
+	else:
+		px = 137. if sign_x<.0 else size.x-137.
+	var arrow := PackedVector2Array()
+	var theta := -.5*PI*sign_x if on_side else .0
+	for vertex in [Vector2(-9,-5),Vector2(0,3),Vector2(9,-5)]:
+		arrow.append(p+vertex.rotated(theta))
+	draw_polyline(arrow,BLACK,8.,true)
+	draw_polyline(arrow,gold,4.,true)
+	var tag := "%s   %d m" % [label,roundi(maxf(far,remaining))]
+	if turning:
+		tag = "›   " + tag
+	var wid := clampf(type_size(BODY,tag,21).x+29,102,241)
+	_badge(Rect2(clampf(px-wid*.5,20.,size.x-wid-20.),p.y-49,wid,34),tag,21,IVORY)
+
+
+func _stocks() -> void:
+	var p := Vector2(30,size.y-64)
+	var low: bool = w.ledger.days("water")<2 or w.ledger.days("food")<2
+	var supplies := "%dd water    /    %dd food" % [w.ledger.days("water"),w.ledger.days("food")]
+	var area := Rect2(p,Vector2(258,39))
+	box(area,Color("11140feb"),5)
+	ink(area.grow_individual(-12,0,-12,0),supplies,TYPE,18,ALERT if low else IVORY,1)
+	_badge(Rect2(size.x-193,p.y,162,39),("View" if pad else "Tab")+"    TX-77",20,gold)

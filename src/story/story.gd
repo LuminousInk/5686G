@@ -32,10 +32,24 @@ func blank() -> void:
 
 
 func apply(id: String) -> bool:
+	return _apply_edge(id)
+
+
+# Ordinary quest processing is unchanged. Only the exact already-paid
+# First Watch Randy edge may omit its matching camp-ledger debit.
+func _apply_edge(id: String, ledger_paid_randy := false) -> bool:
 	if not can(id):
 		return false
 	var quest: String = owners[id]
 	var edge: Dictionary = quests[quest].transitions[id]
+	if ledger_paid_randy:
+		var cost = edge.get("cost",{})
+		# JSON numbers are floats in Godot 4.6.3. Preserve exactly one
+		# circuitry key and the exact integral value 3, no truncation.
+		if not _convoy_randy_paid() or quest!="act1_randy_recovery" or id!="randy_reactivate" or edge.get("from")!="inspected" or edge.get("to")!="online" or not SaveManager.exact(cost,["circuitry"]) or not SaveManager.integer(cost.circuitry,3,3):
+			return false
+		edge = edge.duplicate(true)
+		edge.erase("cost") # The same exact cost was already committed atomically by CampLedger.
 	for need in edge.get("cost",{}):
 		if game.bag.count(need)<int(edge.cost[need]):
 			return false
@@ -59,6 +73,23 @@ func apply(id: String) -> bool:
 	if id=="t_followed":
 		reconcile_opening_pilot()
 	return true
+
+
+# A signed convoy may repair its actual Mr. Handy before the ordinary act
+# begins. Only after dawn, replay the corresponding real quest edges;
+# never charge a second time and never skip unrelated edge effects.
+func _convoy_randy_paid() -> bool:
+	return game.watch!=null and game.convoy.active() and game.convoy.day>=2 and ConvoyState.valid_profile(game.convoy.profile) and "randy" in game.convoy.fixed
+
+
+func reconcile_convoy_randy() -> bool:
+	if not _convoy_randy_paid() or not quests.has("act1_randy_recovery"):
+		return false
+	if at("act1_randy_recovery","available") and not apply("randy_inspect"):
+		return false
+	if at("act1_randy_recovery","inspected") and not _apply_edge("randy_reactivate",true):
+		return false
+	return at("act1_randy_recovery","online") and has("randy_online")
 
 
 # A player may complete the side job before approaching the hosted opening gate.

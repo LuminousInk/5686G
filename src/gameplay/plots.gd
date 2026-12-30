@@ -259,7 +259,7 @@ func show_site(i: int, fresh := 0) -> void:
 	body.set_meta("plot",i)
 	bodies[i] = body
 	add_child(body)
-	PlotGround.lay(body,plan.plots[i],sites[i],i)
+	PlotGround.lay(body,plan.plots[i],sites[i],i,game.watch!=null and plan.plots[i].size=="major")
 	if not sites[i].building:
 		return
 	var spec: Dictionary = catalog[sites[i].building]

@@ -157,7 +157,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event is InputEventKey and event.pressed and not event.echo:
 			match event.physical_keycode:
 				KEY_T:
-					if player.position.distance_to(game.car.position)<4:
+					if game.watch and "truck" not in game.convoy.fixed:
+						game.notify("Repair the truck in the shed first.")
+					elif player.position.distance_to(game.car.position)<4:
 						game.car.bay.open("trunk")
 				KEY_TAB: game.pad.open(0)
 				KEY_M: game.overview.toggle()
@@ -204,10 +206,10 @@ func pull_trigger() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	var free: bool = get_tree().paused or (game.shell and game.shell.opened()) or game.corridor.atlas.visible or game.overview.visible or not game.hud.screen.current().is_empty()
+	var free: bool = (game.watch and game.watch.busy()) or get_tree().paused or (game.shell and game.shell.opened()) or game.corridor.atlas.visible or game.overview.visible or not game.hud.screen.current().is_empty()
 	var thumbs = game.front.thumbs if game.front else null
 	# A context change cannot restore a previously held desktop input.
-	if free or Front.touch or game.modal or game.hp<=0 or get_node("/root/LimboConsole").is_open():
+	if free or (game.watch and game.watch.holstered()) or Front.touch or game.modal or game.hp<=0 or get_node("/root/LimboConsole").is_open():
 		held = false
 	var mode := Input.MOUSE_MODE_VISIBLE if free or thumbs else Input.MOUSE_MODE_CAPTURED
 	if Input.mouse_mode!=mode and not get_node("/root/LimboConsole").is_open():
@@ -231,6 +233,8 @@ func _physics_process(_delta: float) -> void:
 	)
 	if thumbs and not game.car.driving:
 		axis = (axis+thumbs.axis).limit_length()
+	if game.watch and not game.car.driving:
+		axis = game.watch.controls.stick(axis,_delta)
 	if game.car.driving:
 		DriveInput.poll(game,thumbs,axis)
 	else:

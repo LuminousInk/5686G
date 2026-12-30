@@ -51,7 +51,10 @@ func collect(id: String) -> bool:
 	game.looted[id] = true
 	junk.append(id)
 	restore(junk)
-	game.notify(items[id].name+"   •   Tab to scrap")
+	var hint := "Tab to scrap"
+	if game.watch and game.convoy.active():
+		hint = "PAD to scrap" if Front.touch else "I to scrap"
+	game.notify(items[id].name+"   •   "+hint)
 	return true
 
 

@@ -100,8 +100,8 @@ func take(event: InputEvent) -> bool:
 		get_window().mode = Window.MODE_WINDOWED if full else Window.MODE_FULLSCREEN
 		return true
 	if state.is_empty():
-		# The road beyond the yard and the lighting inspector are not part of this build.
-		return code==KEY_N or (code==KEY_G and not get_tree().paused)
+		# The standalone yard keeps its original restriction; the hosted campaign has the actual world Atlas.
+		return (code==KEY_N and not hosted_ui) or (code==KEY_G and not get_tree().paused)
 	match code:
 		KEY_ENTER,KEY_KP_ENTER,KEY_SPACE:
 			if state=="dead":
