@@ -114,12 +114,39 @@ func use(key: String, resource: String, height: float) -> bool:
 	if "--models" in OS.get_cmdline_user_args() and part.get_meta("placeholder_pending",true):
 		printerr("Model unavailable for ",key)
 		return false
+	# The original route stops input but the body and interpolated eye are
+	# still braking. Let ordinary physics settle before aiming at small loot.
+	var stable := 0
+	var last_eye: Vector3 = actor.camera.global_position
+	var last_feet: Vector3 = actor.global_position
+	for _tick in 60:
+		await physics_frame
+		await process_frame
+		var eye: Vector3 = actor.camera.global_position
+		var feet: Vector3 = actor.global_position
+		if actor.is_on_floor() and Vector2(actor.velocity.x,actor.velocity.z).length()<=.02 and eye.distance_to(last_eye)<.001 and feet.distance_to(last_feet)<.001:
+			stable += 1
+		else:
+			stable = 0
+		last_eye = eye
+		last_feet = feet
+		if stable>=4:
+			break
+	if stable<4:
+		printerr("Actor/eye did not settle before salvage ",key," at ",local_point()," speed ",actor.velocity)
+		return false
+	print("NORTH_SALVAGE_AIM_REST ",key," eye ",last_eye," feet ",last_feet," velocity ",actor.velocity)
 	var diff: Vector3 = part.global_position+Vector3.UP*height-actor.camera.global_position
 	actor.rotation.y = atan2(-diff.x,-diff.z)
 	actor.camera.rotation.x = atan2(diff.y,Vector2(diff.x,diff.z).length())
 	for tick in 4:
 		await physics_frame
 	if game.aim(3.5)!=part or game.focus()!="Salvage "+resource:
+		var eye: Vector3 = actor.camera.global_position
+		var intended: Vector3 = part.global_position+Vector3.UP*height
+		var actual: Dictionary = game.ray(eye,eye-actor.camera.global_basis.z*3.5,[actor.get_rid()])
+		var direct: Dictionary = game.ray(eye,intended,[actor.get_rid()])
+		print("NORTH_SALVAGE_AIM_HOLD eye=",eye," intended=",intended," actual_hit=",actual.get("position")," direct_hit=",direct.get("position")," direct_body=",direct.get("collider"))
 		printerr("Salvage aim ",key," from ",local_point()," found ",game.aim(3.5)," ",game.focus())
 		return false
 	switch.process_mode = Node.PROCESS_MODE_INHERIT
