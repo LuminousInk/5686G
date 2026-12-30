@@ -5,6 +5,7 @@ extends AnimatableBody3D
 # takes shelter in a raid, and says something in passing.
 const JOB := preload("res://story/person_job.gd")
 const OwnerPilar = preload("res://private_preview/owner_original_pilar.gd")
+const OwnerVance = preload("res://private_preview/owner_original_vance.gd")
 const Rig = preload("res://actors/humanoid.gd")
 const PACE := 1.25
 const HASTE := 3.4
@@ -33,6 +34,9 @@ var authored_presentation: Node
 var owner_original_pilar_pending := false
 var owner_original_pilar_active := false
 var owner_original_pilar_look: Dictionary = {}
+var owner_original_vance_pending := false
+var owner_original_vance_active := false
+var owner_original_vance_look: Dictionary = {}
 # Marks a job gives them, in place of their own, and which job that is.
 var duty := []
 var post_of := []
@@ -56,8 +60,11 @@ func setup(session, row: Dictionary, look: Dictionary) -> void:
 	if row.has("mesh_path"):
 		look = {"mesh_path":row.mesh_path,"scale":row.get("model_scale",1.0),"eyes":row.get("eyes",1.5)}
 	owner_original_pilar_pending = OwnerPilar.requested(game,row)
+	owner_original_vance_pending = OwnerVance.requested(game,row)
 	if owner_original_pilar_pending:
 		owner_original_pilar_look = look.duplicate(true)
+	elif owner_original_vance_pending:
+		owner_original_vance_look = look.duplicate(true)
 	elif not Visuals.mount(figure,look):
 		Visuals.mount(figure,{"mesh_path":"res://archive/characters/%s.gltf" % ("dealer" if String(row.id).hash()%2 else "ticket")})
 	figure.scale = Vector3.ONE*float(look.get("scale",1.0))
@@ -94,6 +101,28 @@ func install_owner_original_pilar() -> bool:
 	owner_original_pilar_pending=false
 	owner_original_pilar_active=true
 	set_meta("owner_original_pilar",true)
+	settle()
+	return true
+
+
+func prepare_existing_owner_original_vance(look: Dictionary) -> bool:
+	if not OwnerVance.requested(game,spec) or owner_original_vance_active or is_instance_valid(authored_presentation) or figure.get_child_count()!=0:return false
+	owner_original_vance_look=look.duplicate(true)
+	owner_original_vance_pending=true
+	return true
+
+
+func install_owner_original_vance() -> bool:
+	if not owner_original_vance_pending or owner_original_vance_active or not is_inside_tree():return false
+	var model:=OwnerVance.mount(game,spec,owner_original_vance_look,figure)
+	if model==null:return false
+	var players:=model.find_children("*","AnimationPlayer",true,false)
+	if players.size()!=1:
+		model.free();return false
+	life=players[0] as AnimationPlayer
+	owner_original_vance_pending=false
+	owner_original_vance_active=true
+	set_meta("owner_original_vance",true)
 	settle()
 	return true
 
@@ -209,6 +238,17 @@ func play(id: String, pace := 1.0) -> void:
 		var rate:float = float(life.get_meta("private_civilian_walk_rate",1.)) if exact=="walk" else 1.
 		life.play(exact,.3,rate)
 		return
+	if owner_original_vance_active:
+		# Exact source has idle/talk/walk only. Work/rest use the original idle;
+		# an unsupported run uses original walk, never an invented run claim.
+		var exact: String = "talk" if id.begins_with("talk") else ("walk" if id in ["walk","run"] else "idle")
+		set_meta("owner_original_vance_requested_pose",id)
+		set_meta("owner_original_vance_actual_pose",exact)
+		if clip==exact and life.is_playing():return
+		clip=exact
+		var rate:float = float(life.get_meta("private_civilian_walk_rate",1.)) if exact=="walk" else 1.
+		life.play(exact,.3,rate)
+		return
 	var pick := ""
 	for name_of in [id]+NEAREST.get(id,[]):
 		if life.has_animation(name_of+"-loop"):
@@ -251,6 +291,10 @@ func listen(on: bool) -> void:
 
 
 func gesture(speaking: String, _tags) -> void:
+	# The exact classic dialogue book uses the literal speaker label Vance, not Doc.
+	if owner_original_vance_active and speaking=="Vance":
+		play("talk")
+		return
 	play(["talk","talk2","talk3"].pick_random() if speaking.to_lower().begins_with(String(spec.name).split(" ")[0].to_lower()) else "idle")
 
 
