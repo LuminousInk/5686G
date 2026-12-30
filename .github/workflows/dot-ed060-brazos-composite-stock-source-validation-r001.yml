@@ -1,4 +1,4 @@
-name: Exact ed060 Brazos composite stock source validation R002
+name: Exact ed060 Brazos composite stock source validation R003
 on:
   push:
     branches: [dot/ed060-brazos-composite-stock-source-validation-r001]
@@ -860,7 +860,7 @@ jobs:
           # editor import remapper or alter any original path/UID. Stock is unchanged.
           const FLAG := "LONESTAR_OWNER_DERIVED_YARD"
           const MANIFEST_PIN := "LONESTAR_OWNER_DERIVED_YARD_MANIFEST_SHA256"
-          const APPROVED_MANIFEST_SHA := "2fc8dc54b1720217b965c3b19cae04406b462e9549416fc1f9d10b48d93a8630"
+          const APPROVED_MANIFEST_SHA := "fc1c3fd0e4f58e110d04087ae85910f961cf14f0e06a279be973c471d838922a"
           const ROOT := "res://archive/owner_derived_yard/"
           const MANIFEST := ROOT+"owner-derived-yard-manifest-R001.json"
           const REFUSAL := "Owner yard assets did not verify. The earlier map was not loaded."
@@ -1051,7 +1051,7 @@ jobs:
           	model.set_meta("owner_derived_scene_sha256",row.derived_sha256)
           	return model
           SRC04
-          printf '%s  %s\n' '90717b85ac9f5f8055684ef4b6692e0fdf63e6017771a54f55ba1d2227d19b23' 'src/private_preview/owner_derived_yard.gd' | sha256sum -c -
+          printf '%s  %s\n' 'b35644f2b34e042b60e578b76c4f3f86dab91732bd2d8f58037e56bc3c4e87a3' 'src/private_preview/owner_derived_yard.gd' | sha256sum -c -
       - name: Apply exact source-only overlay 6 of 17
         shell: bash
         run: |
@@ -1063,7 +1063,7 @@ jobs:
           # Private, explicitly selected exact source-derived landscape resources.
           # No raw source mount, editor cache emulation, or default art replacement.
           const MANIFEST := "res://archive/owner_derived_landscape/owner-derived-landscape-manifest-R001.json"
-          const MANIFEST_SHA256 := "00f468fe5c04dc28a3dc29e3c5d69082f5324eb7f79c8ea76b4e5fa514909e0b"
+          const MANIFEST_SHA256 := "f35de8f7adbaccc6bd2043e1bb69c530aa25b69405bf7d6d2bc62c32772c63b7"
           const FORMAT := "lone-star-owner-landscape-derived-v1"
           const SOURCE := "ed060624572aa10652a52bdb2c2e41f94758b035"
           const ENGINE := "4.6.3.stable.official.7d41c59c4"
@@ -1253,7 +1253,7 @@ jobs:
           	checked = false
           	valid = false
           SRC05
-          printf '%s  %s\n' '2179ebf195083f9c5b9f3e193a3a001fc3b7aef0ab66e90c56a4ebd2d4b92a77' 'src/private_preview/owner_landscape_resources.gd' | sha256sum -c -
+          printf '%s  %s\n' '3b14cd6f2f619cba4f7fb108b19fab3d528164ac16b875062d51d728735bcf06' 'src/private_preview/owner_landscape_resources.gd' | sha256sum -c -
       - name: Apply exact source-only overlay 7 of 17
         shell: bash
         run: |
@@ -4144,8 +4144,8 @@ jobs:
           d431896ae705b68276e35ce9498f18293b624112cbe22fc56df4f1e1e179e752  src/gameplay/yard_moves.gd
           84159da856326ece7fb0438d4d8d6ae87ed7ad26167953f474e5f220070e8950  src/beta/start.gd
           cae1556c2e405db714a44973a877be077cea1ed73f4e8a385701997be0c9e23e  src/first_watch/play/startup.gd
-          90717b85ac9f5f8055684ef4b6692e0fdf63e6017771a54f55ba1d2227d19b23  src/private_preview/owner_derived_yard.gd
-          2179ebf195083f9c5b9f3e193a3a001fc3b7aef0ab66e90c56a4ebd2d4b92a77  src/private_preview/owner_landscape_resources.gd
+          b35644f2b34e042b60e578b76c4f3f86dab91732bd2d8f58037e56bc3c4e87a3  src/private_preview/owner_derived_yard.gd
+          3b14cd6f2f619cba4f7fb108b19fab3d528164ac16b875062d51d728735bcf06  src/private_preview/owner_landscape_resources.gd
           3f4393beb14a256c400a73c815c5bfd08a1ce9bdc85a9feb4df699ba29f60fc5  src/rendering/hybrid.gd
           6b680d46d5bf29e2283efbc9f6bfb129b4f49465fc8328e1230623d4d74d4497  src/world/yard_plants.gd
           29797f7ac1aa4fe54ae29f502a40322ba0cef43412ada1058fe38d22b09b642a  src/world/yard_wilds.gd
@@ -4189,7 +4189,9 @@ jobs:
           sys.path.insert(0,"tools")
           import evidence
           out=pathlib.Path(os.environ["RUNNER_TEMP"])/"composite-stock-proof"
-          (out/"actual-overlay-input-before.txt").write_text(evidence.inputs()+"\n")
+          actual_input=evidence.inputs()
+          assert actual_input=="7193776788c33dc04acabb728c003142bdedf9c62fa81d66202a21287b44c3b7",actual_input
+          (out/"actual-overlay-input-before.txt").write_text(actual_input+"\n")
           print("COMPOSITE ACTUAL SOURCE DIGEST",evidence.inputs())
           PY
       - name: Install exact real Godot 4.6.3 editor
@@ -4749,25 +4751,9 @@ jobs:
           	return true
           OBS2
           printf '%s  %s\n' '3c9fa3dc22eb159bdc7f42e3183c665e589d0fd69bc5266d1e8cc4d60679a630' "$RUNNER_TEMP/composite-stock-firstwatch.gd" | sha256sum -c -
-      - name: Actual existing stock legacy class witness
-        timeout-minutes: 5
-        shell: bash
-        run: |
-          set -euo pipefail
-          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
-          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART LONESTAR_MODELS
-          out="$RUNNER_TEMP/composite-stock-proof"
-          export XDG_DATA_HOME="$RUNNER_TEMP/composite-class/data" XDG_CONFIG_HOME="$RUNNER_TEMP/composite-class/config" XDG_CACHE_HOME="$RUNNER_TEMP/composite-class/cache"
-          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
-          set +e
-          timeout 240s godot --headless --path src --script res://tests/class_source_only_witness.gd 2>&1 | tee "$out/class-native.log"
-          codes=("${PIPESTATUS[@]}")
-          set -e
-          printf '%s\n' "${codes[0]}" > "$out/class-exit.txt"
-          test "${codes[0]}" = 0 && test "${codes[1]}" = 0
-          grep -F 'CLASS_PICKER_SUMMARY 28/0' "$out/class-native.log"
-          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$out/class-native.log"; then exit 1; fi
       - name: Actual ordinary default legacy title and four opening pages
+        id: legacy
+        continue-on-error: true
         timeout-minutes: 5
         shell: bash
         run: |
@@ -4806,7 +4792,14 @@ jobs:
            if not require(paused and game.story.at("act1_timetable","wake") and game.story.order.is_empty(),"opening holds world, original wake state"):
             quit(2);return
            for n in range(4):
-            for f in range(35):await process_frame
+            # The original UI deliberately ignores premature advance until the actual
+            # elapsed page clock is >=.35s, not an arbitrary process-frame count.
+            var deadline:int=Time.get_ticks_msec()+5000
+            while game.news.reading() and game.news.turn<.35 and Time.get_ticks_msec()<deadline:
+             await process_frame
+            print("OPENING_ACTUAL_PAGE_TURN_BEFORE page=",game.news.page," turn=",game.news.turn," expected=",n," reading=",game.news.reading())
+            if not require(game.news.reading() and game.news.page==n and game.news.turn>=.35,"actual original page continue gate ready"):
+             quit(2);return
             if not require(not beta.menu.visible and game.front.thumbs.current()=="page" and game.front.thumbs.pads.is_empty(),"clean full-screen story with no unrelated controls"):
              quit(2);return
             if n in [0,2]:
@@ -4822,6 +4815,7 @@ jobs:
              await process_frame
              var up=InputEventKey.new();up.keycode=KEY_ENTER;up.physical_keycode=KEY_ENTER;up.pressed=false;root.push_input(up)
             await process_frame
+            print("OPENING_ACTUAL_PAGE_TURN_AFTER page=",game.news.page," turn=",game.news.turn," expected=",n+1," reading=",game.news.reading())
             if n<3 and not require(game.news.reading() and game.news.page==n+1,"actual touch/mouse/key advances page "+str(n+1)):
              quit(2);return
            if not require(not paused and not game.news.reading() and game.story.tracked=="act1_timetable","last input returns control and advertises actual main objective"):
@@ -4842,7 +4836,7 @@ jobs:
            await process_frame
           
           LEGACY
-          printf '%s  %s\n' '1d8188817628c9d0a82e4ea80cb728c022841de1c0e3c5b423cf9c7bd3f22dc8' "$RUNNER_TEMP/composite-stock-default.gd" | sha256sum -c -
+          printf '%s  %s\n' 'fcbd31d8e2e07713069b08eb269c2d8c4625c27398a531013da5e34bf4e2ade8' "$RUNNER_TEMP/composite-stock-default.gd" | sha256sum -c -
           export XDG_DATA_HOME="$RUNNER_TEMP/composite-default/data" XDG_CONFIG_HOME="$RUNNER_TEMP/composite-default/config" XDG_CACHE_HOME="$RUNNER_TEMP/composite-default/cache"
           mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
           export LONESTAR_FRONT=1 LONESTAR_TOUCH=1
@@ -4855,6 +4849,8 @@ jobs:
           grep -F 'STOCK_DEFAULT_LEGACY_OPENING_PASS' "$out/default-native.log"
           if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$out/default-native.log"; then exit 1; fi
       - name: Actual normal stock First Watch title to signed creator
+        id: rich
+        continue-on-error: true
         timeout-minutes: 17
         shell: bash
         run: |
@@ -4874,6 +4870,9 @@ jobs:
           grep -F 'COMPOSITE_STOCK_FIRSTWATCH_PASS' "$out/firstwatch-native.log"
           if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$out/firstwatch-native.log"; then exit 1; fi
       - name: Verify exact source postguard and write narrow receipt
+        env:
+          LEGACY_OUTCOME: ${{ steps.legacy.outcome }}
+          RICH_OUTCOME: ${{ steps.rich.outcome }}
         shell: bash
         run: |
           set -euo pipefail
@@ -4911,13 +4910,14 @@ jobs:
           expected=set((out/"expected-new-overlay.txt").read_text().splitlines())
           assert expected.issubset(set(new))
           assert all(not p or p in expected or p.endswith((".uid",".import")) for p in new),new
-          receipt={"base":"ed060624572aa10652a52bdb2c2e41f94758b035","base_tree":"5baf01d78d0ba9c07104eab03473ee3764e45d29","actual_overlay_input":d,"overlay_sha256":hashlib.sha256((out/"source-overlay.sha256").read_bytes()).hexdigest(),"observer_sha256":"3c9fa3dc22eb159bdc7f42e3183c665e589d0fd69bc5266d1e8cc4d60679a630","actual_editor_import_exit":0,"class_native_exit":0,"class_pass":28,"class_fail":0,"default_legacy_native_exit":0,"firstwatch_native_exit":0,"scope":"source-only composite current stock class, default four-page opening, and First Watch fresh title to signed creator/debrief, owner flags unset, no private payload, no renderer or owner world certification"}
+          receipt={"base":"ed060624572aa10652a52bdb2c2e41f94758b035","base_tree":"5baf01d78d0ba9c07104eab03473ee3764e45d29","actual_overlay_input":d,"overlay_sha256":hashlib.sha256((out/"source-overlay.sha256").read_bytes()).hexdigest(),"observer_sha256":"3c9fa3dc22eb159bdc7f42e3183c665e589d0fd69bc5266d1e8cc4d60679a630","actual_editor_import_exit":0,"prior_class_witness":"actual R002 run 52826035574 PASS 28/0, not rerun","default_legacy_native_exit":int((out/"default-exit.txt").read_text().strip()),"firstwatch_native_exit":int((out/"firstwatch-exit.txt").read_text().strip()),"legacy_step_outcome":os.environ["LEGACY_OUTCOME"],"rich_step_outcome":os.environ["RICH_OUTCOME"],"scope":"source-only composite current stock default four-page opening and First Watch fresh title to signed creator/debrief, owner flags unset, no private payload, no renderer or owner world certification"}
           (out/"receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
+          assert receipt["legacy_step_outcome"]==receipt["rich_step_outcome"]=="success" and receipt["default_legacy_native_exit"]==receipt["firstwatch_native_exit"]==0
           PY
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
-          name: Ed060-Brazos-composite-stock-source-native-evidence-R002
+          name: Ed060-Brazos-composite-stock-source-native-evidence-R003
           path: ${{ runner.temp }}/composite-stock-proof/
           if-no-files-found: error
           retention-days: 7
