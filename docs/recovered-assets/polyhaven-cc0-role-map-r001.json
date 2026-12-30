@@ -1,0 +1,627 @@
+{
+  "scope": "Detached exact historical asset recovery only, no active resolver/zone/runtime mapping changes. Existing source bytes are reused from same repository Git objects; raw not redownloaded or published externally. Historical source SHA256 values are declared manifest provenance, not independently recomputed in this source-only operation. Current paths/UIDs verified no conflicts. No claim of native fit/import/playable placement. Source provider Poly Haven CC0 original scanned assets, not official Fallout art.",
+  "historical_ref": "511f9c186f705c64f67ab559206fabafbf2f816f",
+  "historical_tree": "511f9c186f705c64f67ab559206fabafbf2f816f",
+  "source_subtree": "017a2a8b08f56f9cb85cc87d55e6b676686441ed",
+  "historical_archive_manifest_blob": "2bafbc99eaf3e7ca0b35490fa3288902db913b0e",
+  "current_base": "0b1113b319002d837ca6769593478ca6323a2fd0",
+  "license": "CC0 1.0",
+  "license_url": "https://polyhaven.com/license",
+  "official_source_previews_verified": [
+    {
+      "url": "https://polyhaven.com/a/portable_generator",
+      "ok": true,
+      "title": "Portable Generator Model • Poly Haven (https://polyhaven.com/a/portable_generator)"
+    },
+    {
+      "url": "https://polyhaven.com/a/wooden_crate_02",
+      "ok": true,
+      "title": "Wooden Crate 02 Model • Poly Haven (https://polyhaven.com/a/wooden_crate_02)"
+    },
+    {
+      "url": "https://polyhaven.com/a/large_iron_gate",
+      "ok": true,
+      "title": "Large Iron Gate Model • Poly Haven (https://polyhaven.com/a/large_iron_gate)"
+    },
+    {
+      "url": "https://polyhaven.com/a/plastic_bottle_gallon",
+      "ok": true,
+      "title": "Plastic Bottle Gallon Model • Poly Haven (https://polyhaven.com/a/plastic_bottle_gallon)"
+    },
+    {
+      "url": "https://polyhaven.com/a/industrial_storage_cart",
+      "ok": true,
+      "title": "Industrial Storage Cart Model • Poly Haven (https://polyhaven.com/a/industrial_storage_cart)"
+    },
+    {
+      "url": "https://polyhaven.com/a/long_life_food",
+      "ok": true,
+      "title": "Long Life Food Model • Poly Haven (https://polyhaven.com/a/long_life_food)"
+    },
+    {
+      "url": "https://polyhaven.com/a/vintage_day_bed",
+      "ok": true,
+      "title": "Vintage Day Bed Model • Poly Haven (https://polyhaven.com/a/vintage_day_bed)"
+    },
+    {
+      "url": "https://polyhaven.com/a/medical_box",
+      "ok": true,
+      "title": "Medical Box Model • Poly Haven (https://polyhaven.com/a/medical_box)"
+    },
+    {
+      "url": "https://polyhaven.com/a/metal_office_desk",
+      "ok": true,
+      "title": "Metal Office Desk Model • Poly Haven (https://polyhaven.com/a/metal_office_desk)"
+    },
+    {
+      "url": "https://polyhaven.com/a/circuit_board",
+      "ok": true,
+      "title": "Circuit Board Model • Poly Haven (https://polyhaven.com/a/circuit_board)"
+    },
+    {
+      "url": "https://polyhaven.com/a/old_tyre",
+      "ok": true,
+      "title": "Old Tyre Model • Poly Haven (https://polyhaven.com/a/old_tyre)"
+    },
+    {
+      "url": "https://polyhaven.com/a/worn_metal_rack",
+      "ok": true,
+      "title": "Worn Metal Rack Model • Poly Haven (https://polyhaven.com/a/worn_metal_rack)"
+    },
+    {
+      "url": "https://polyhaven.com/a/industrial_wall_lamp",
+      "ok": true,
+      "title": "Industrial Wall Lamp Model • Poly Haven (https://polyhaven.com/a/industrial_wall_lamp)"
+    },
+    {
+      "url": "https://polyhaven.com/a/painted_wooden_chair_02",
+      "ok": true,
+      "title": "Painted Wooden Chair 02 Model • Poly Haven (https://polyhaven.com/a/painted_wooden_chair_02)"
+    },
+    {
+      "url": "https://polyhaven.com/a/vintage_radio_transceiver",
+      "ok": true,
+      "title": "Vintage Radio Transceiver Model • Poly Haven (https://polyhaven.com/a/vintage_radio_transceiver)"
+    },
+    {
+      "url": "https://polyhaven.com/a/metal_jerrycan",
+      "ok": true,
+      "title": "Metal Jerrycan Model • Poly Haven (https://polyhaven.com/a/metal_jerrycan)"
+    },
+    {
+      "url": "https://polyhaven.com/a/metal_toolbox",
+      "ok": true,
+      "title": "Metal Toolbox Model • Poly Haven (https://polyhaven.com/a/metal_toolbox)"
+    }
+  ],
+  "model_count": 17,
+  "role_count": 18,
+  "current_existing_roles": 12,
+  "current_role_matches": 29,
+  "files": [
+    {
+      "path": "src/archive/cc0/LS-4B89632273.glb",
+      "sha": "38f6bc832a902142936af35325f988b7a031c9ea",
+      "size": 2236212,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/LS-4B89632273.glb.import",
+      "sha": "863da8cfc07f09caa6189a574df17ae9516f8995",
+      "size": 1057,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/LS-6112B4C1B4.glb",
+      "sha": "191a4e357ed2843a20988d53fbcc23ea19ce9a98",
+      "size": 1384260,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/LS-6112B4C1B4.glb.import",
+      "sha": "f801e82762013200366d2fb80a7ee233836e05b6",
+      "size": 1056,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/LS-7E904C6F73.glb",
+      "sha": "47e8b4856f073a376241b696dfa59b0eca50c318",
+      "size": 4142884,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/LS-7E904C6F73.glb.import",
+      "sha": "f21bec50c07c3813bd3a0a4a511a7f015079a3b6",
+      "size": 1057,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/LS-8750A8EC32.glb",
+      "sha": "67b36097f154832b6a3aabd568a5acd63e25b551",
+      "size": 2742548,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/LS-8750A8EC32.glb.import",
+      "sha": "a42be72905105318650bfa926a21782e946daf39",
+      "size": 1056,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/industrial_storage_cart.glb",
+      "sha": "1b6d4efd235baf9ef97d66be8dbd7a720e3def4c",
+      "size": 2636580,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/industrial_storage_cart.glb.import",
+      "sha": "2e7831d8d4155d7e82c3fb90c0a60ee4382d9e45",
+      "size": 1087,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/industrial_wall_lamp.glb",
+      "sha": "8310fc2b059c7052c75d675b9d87bc4ccccc99e1",
+      "size": 3776172,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/industrial_wall_lamp.glb.import",
+      "sha": "8bf98e14c6f317e4e7e1db63396bf1e7f64f7142",
+      "size": 1078,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/large_iron_gate.glb",
+      "sha": "d573d761f93b7bc1464a6df6a6f4c863cbfde452",
+      "size": 3125400,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/large_iron_gate.glb.import",
+      "sha": "eb4f4308ebcbb478e1899339d2bba9721686c104",
+      "size": 1063,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/long_life_food.glb",
+      "sha": "4e7e1e356f3cf68a94a451aab49c38555dcc9c5f",
+      "size": 2028956,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/long_life_food.glb.import",
+      "sha": "f17799cea231f019cfa6e839033a1e4af3a1a1fb",
+      "size": 1060,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/medical_box.glb",
+      "sha": "323f1fd4602dd9fb0513939111af1564ed9cea18",
+      "size": 1971848,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/medical_box.glb.import",
+      "sha": "de2d04c870ec5a4b4c7cf83a8b3a4df73f594454",
+      "size": 1051,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/metal_jerrycan.glb",
+      "sha": "a26126496c3d4aaa1d3909a192595c6ef7272452",
+      "size": 3033556,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/metal_jerrycan.glb.import",
+      "sha": "d3b8a6e96a0e909f868be74bbe141466d1b2332b",
+      "size": 1060,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/metal_office_desk.glb",
+      "sha": "222302e4dfe2c9fd6a4aacf201ac833f8f469036",
+      "size": 1601008,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/metal_office_desk.glb.import",
+      "sha": "ff18dd22eed5b8ea5136efd8953350b64da86e1e",
+      "size": 1069,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/painted_wooden_chair_02.glb",
+      "sha": "4546daae195492299c46d67250619c88d32ba787",
+      "size": 2395300,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/painted_wooden_chair_02.glb.import",
+      "sha": "0a7a8792f3a06f1bd155bf87ac4389ae48b3a682",
+      "size": 1087,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/portable_generator.glb",
+      "sha": "a49189faa96d30d2e75834457a138abb121a1dbd",
+      "size": 4185568,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/portable_generator.glb.import",
+      "sha": "d3437589957ab9916333f263d584c4cf7be1d0bd",
+      "size": 1072,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/vintage_day_bed.glb",
+      "sha": "b5fd9688b25bde6e53b613306c7488493f42b6cd",
+      "size": 2424768,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/vintage_day_bed.glb.import",
+      "sha": "87084ca2b01104a68c7dba4c67037abeb3896055",
+      "size": 1062,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/vintage_radio_transceiver.glb",
+      "sha": "2a4f887ec55597db07fa947829b9b8a2ca052152",
+      "size": 6291228,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/vintage_radio_transceiver.glb.import",
+      "sha": "788a857e8006e62fa59960170d7b98b666a8c087",
+      "size": 1092,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/wooden_crate_02.glb",
+      "sha": "e6f5fb85a8fcfdb296a1396aee853bb552465b8d",
+      "size": 2234644,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/wooden_crate_02.glb.import",
+      "sha": "e6483bd3ed8c10336e89db972836e92175941a2e",
+      "size": 1063,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/worn_metal_rack.glb",
+      "sha": "2db5ffd1bbc272b7c40aed9d663330cf5f858974",
+      "size": 2008100,
+      "mode": "100644"
+    },
+    {
+      "path": "src/archive/cc0/worn_metal_rack.glb.import",
+      "sha": "2d05be5dc3a04090eab6794ce3564098fc97c83f",
+      "size": 1063,
+      "mode": "100644"
+    }
+  ],
+  "uids": [
+    {
+      "path": "src/archive/cc0/LS-4B89632273.glb.import",
+      "sha": "863da8cfc07f09caa6189a574df17ae9516f8995",
+      "uid": "uid://dfgj32ccldaef",
+      "sourceFile": "res://archive/cc0/LS-4B89632273.glb",
+      "dest": "res://.godot/imported/LS-4B89632273.glb-3945229b8aca366bb4d3c04ab91ef8a0.scn"
+    },
+    {
+      "path": "src/archive/cc0/LS-6112B4C1B4.glb.import",
+      "sha": "f801e82762013200366d2fb80a7ee233836e05b6",
+      "uid": "uid://5qdyjbstbm3n",
+      "sourceFile": "res://archive/cc0/LS-6112B4C1B4.glb",
+      "dest": "res://.godot/imported/LS-6112B4C1B4.glb-fc7d675e71b2d0b5b7591f7d1d134b51.scn"
+    },
+    {
+      "path": "src/archive/cc0/LS-7E904C6F73.glb.import",
+      "sha": "f21bec50c07c3813bd3a0a4a511a7f015079a3b6",
+      "uid": "uid://dbtiuj7ea6wvv",
+      "sourceFile": "res://archive/cc0/LS-7E904C6F73.glb",
+      "dest": "res://.godot/imported/LS-7E904C6F73.glb-6389a75159fb619e0018406e4de6fc99.scn"
+    },
+    {
+      "path": "src/archive/cc0/LS-8750A8EC32.glb.import",
+      "sha": "a42be72905105318650bfa926a21782e946daf39",
+      "uid": "uid://3il5rif4h4eh",
+      "sourceFile": "res://archive/cc0/LS-8750A8EC32.glb",
+      "dest": "res://.godot/imported/LS-8750A8EC32.glb-b7d5219110c7ef426d7647736062b1e3.scn"
+    },
+    {
+      "path": "src/archive/cc0/industrial_storage_cart.glb.import",
+      "sha": "2e7831d8d4155d7e82c3fb90c0a60ee4382d9e45",
+      "uid": "uid://bdfo5cpvxvowp",
+      "sourceFile": "res://archive/cc0/industrial_storage_cart.glb",
+      "dest": "res://.godot/imported/industrial_storage_cart.glb-7ad248cb6a6aa517eef0dee38022fc68.scn"
+    },
+    {
+      "path": "src/archive/cc0/industrial_wall_lamp.glb.import",
+      "sha": "8bf98e14c6f317e4e7e1db63396bf1e7f64f7142",
+      "uid": "uid://c4x1lwb7neit7",
+      "sourceFile": "res://archive/cc0/industrial_wall_lamp.glb",
+      "dest": "res://.godot/imported/industrial_wall_lamp.glb-27b7f9da9e859c88649e0ebc54341d3b.scn"
+    },
+    {
+      "path": "src/archive/cc0/large_iron_gate.glb.import",
+      "sha": "eb4f4308ebcbb478e1899339d2bba9721686c104",
+      "uid": "uid://c5lyfxqpqyajt",
+      "sourceFile": "res://archive/cc0/large_iron_gate.glb",
+      "dest": "res://.godot/imported/large_iron_gate.glb-ab695ae9515246355ec52acb294403ba.scn"
+    },
+    {
+      "path": "src/archive/cc0/long_life_food.glb.import",
+      "sha": "f17799cea231f019cfa6e839033a1e4af3a1a1fb",
+      "uid": "uid://dlnc2c4j2x30e",
+      "sourceFile": "res://archive/cc0/long_life_food.glb",
+      "dest": "res://.godot/imported/long_life_food.glb-a2945c1ddea4c372e0c7e1660b51233a.scn"
+    },
+    {
+      "path": "src/archive/cc0/medical_box.glb.import",
+      "sha": "de2d04c870ec5a4b4c7cf83a8b3a4df73f594454",
+      "uid": "uid://b5phrpbl5lrgk",
+      "sourceFile": "res://archive/cc0/medical_box.glb",
+      "dest": "res://.godot/imported/medical_box.glb-d1b24a7a427b92c0309f6f2c93c9ecc9.scn"
+    },
+    {
+      "path": "src/archive/cc0/metal_jerrycan.glb.import",
+      "sha": "d3b8a6e96a0e909f868be74bbe141466d1b2332b",
+      "uid": "uid://cy7enm14fjk8g",
+      "sourceFile": "res://archive/cc0/metal_jerrycan.glb",
+      "dest": "res://.godot/imported/metal_jerrycan.glb-8acba9cc44a6740ed6c23dc20e3df97f.scn"
+    },
+    {
+      "path": "src/archive/cc0/metal_office_desk.glb.import",
+      "sha": "ff18dd22eed5b8ea5136efd8953350b64da86e1e",
+      "uid": "uid://bdreid5uw4cbd",
+      "sourceFile": "res://archive/cc0/metal_office_desk.glb",
+      "dest": "res://.godot/imported/metal_office_desk.glb-d8a1f31c9538795b07117541da147d35.scn"
+    },
+    {
+      "path": "src/archive/cc0/painted_wooden_chair_02.glb.import",
+      "sha": "0a7a8792f3a06f1bd155bf87ac4389ae48b3a682",
+      "uid": "uid://b3d0qkww5hypw",
+      "sourceFile": "res://archive/cc0/painted_wooden_chair_02.glb",
+      "dest": "res://.godot/imported/painted_wooden_chair_02.glb-81933b94f5c0a5678a231d073480072b.scn"
+    },
+    {
+      "path": "src/archive/cc0/portable_generator.glb.import",
+      "sha": "d3437589957ab9916333f263d584c4cf7be1d0bd",
+      "uid": "uid://b4w5l75fpgh73",
+      "sourceFile": "res://archive/cc0/portable_generator.glb",
+      "dest": "res://.godot/imported/portable_generator.glb-6e6de8c3d266f4d51170beaa0d82db79.scn"
+    },
+    {
+      "path": "src/archive/cc0/vintage_day_bed.glb.import",
+      "sha": "87084ca2b01104a68c7dba4c67037abeb3896055",
+      "uid": "uid://va2mm805e41k",
+      "sourceFile": "res://archive/cc0/vintage_day_bed.glb",
+      "dest": "res://.godot/imported/vintage_day_bed.glb-f30ad40a8468774c845c9db8e372b56a.scn"
+    },
+    {
+      "path": "src/archive/cc0/vintage_radio_transceiver.glb.import",
+      "sha": "788a857e8006e62fa59960170d7b98b666a8c087",
+      "uid": "uid://6jkk8k15l11x",
+      "sourceFile": "res://archive/cc0/vintage_radio_transceiver.glb",
+      "dest": "res://.godot/imported/vintage_radio_transceiver.glb-fd244e7d289b63f7faac0a04ea1593c9.scn"
+    },
+    {
+      "path": "src/archive/cc0/wooden_crate_02.glb.import",
+      "sha": "e6483bd3ed8c10336e89db972836e92175941a2e",
+      "uid": "uid://bqj33y4g3pvi3",
+      "sourceFile": "res://archive/cc0/wooden_crate_02.glb",
+      "dest": "res://.godot/imported/wooden_crate_02.glb-d4403eb5a498c094bb4535de6a1fd623.scn"
+    },
+    {
+      "path": "src/archive/cc0/worn_metal_rack.glb.import",
+      "sha": "2d05be5dc3a04090eab6794ce3564098fc97c83f",
+      "uid": "uid://bp341b4135sp0",
+      "sourceFile": "res://archive/cc0/worn_metal_rack.glb",
+      "dest": "res://.godot/imported/worn_metal_rack.glb-4d3d16cae6db62a5b9274eed36574888.scn"
+    }
+  ],
+  "mappings": [
+    {
+      "slot": "prop/generator",
+      "source_path": "res://archive/cc0/portable_generator.glb",
+      "source_url": "https://polyhaven.com/a/portable_generator",
+      "source_sha256_from_historical_manifest": "7ffec8f85344a84c8f0b63498af70465f76ba72359baf18ce5b1ea16f8d5b199",
+      "existing_current_slot": true,
+      "original_game_art": false,
+      "source_blob": "a49189faa96d30d2e75834457a138abb121a1dbd"
+    },
+    {
+      "slot": "prop/freight_crate",
+      "source_path": "res://archive/cc0/wooden_crate_02.glb",
+      "source_url": "https://polyhaven.com/a/wooden_crate_02",
+      "source_sha256_from_historical_manifest": "36cb50770079b143b1a30011af1e1d96abec68def99a0cf8d9831c1edf93ec4d",
+      "existing_current_slot": true,
+      "original_game_art": false,
+      "source_blob": "e6f5fb85a8fcfdb296a1396aee853bb552465b8d"
+    },
+    {
+      "slot": "prop/welded_gate",
+      "source_path": "res://archive/cc0/large_iron_gate.glb",
+      "source_url": "https://polyhaven.com/a/large_iron_gate",
+      "source_sha256_from_historical_manifest": "5481cfdf0a7057bbc29210ce4db4fba89350adbd770ae6a2280c0bd6b72229f3",
+      "existing_current_slot": true,
+      "original_game_art": false,
+      "source_blob": "d573d761f93b7bc1464a6df6a6f4c863cbfde452"
+    },
+    {
+      "slot": "prop/water",
+      "source_path": "res://archive/cc0/LS-6112B4C1B4.glb",
+      "source_url": "https://polyhaven.com/a/plastic_bottle_gallon",
+      "source_sha256_from_historical_manifest": "04f627e11b8214b0e231995cdbf91780bddf6aeea8b83bf45703ad20c30071ff",
+      "existing_current_slot": true,
+      "original_game_art": false,
+      "source_blob": "191a4e357ed2843a20988d53fbcc23ea19ce9a98"
+    },
+    {
+      "slot": "prop/shopping_cart",
+      "source_path": "res://archive/cc0/industrial_storage_cart.glb",
+      "source_url": "https://polyhaven.com/a/industrial_storage_cart",
+      "source_sha256_from_historical_manifest": "278e3b27f9f533065dadf3fd95934e43302aeb9039a712a78ccb6f5be0203f3a",
+      "existing_current_slot": true,
+      "original_game_art": false,
+      "source_blob": "1b6d4efd235baf9ef97d66be8dbd7a720e3def4c"
+    },
+    {
+      "slot": "prop/food",
+      "source_path": "res://archive/cc0/long_life_food.glb",
+      "source_url": "https://polyhaven.com/a/long_life_food",
+      "source_sha256_from_historical_manifest": "6b62ac2563642f2cbe0e0daec597690653f16d7e8ea742d3604855f0e9e251b6",
+      "existing_current_slot": true,
+      "original_game_art": false,
+      "source_blob": "4e7e1e356f3cf68a94a451aab49c38555dcc9c5f"
+    },
+    {
+      "slot": "prop/vault_bunk",
+      "source_path": "res://archive/cc0/vintage_day_bed.glb",
+      "source_url": "https://polyhaven.com/a/vintage_day_bed",
+      "source_sha256_from_historical_manifest": "32d09696825eed7bc407a65cdcf807cad553eddc98270131738539c3ab7d472f",
+      "existing_current_slot": true,
+      "original_game_art": false,
+      "source_blob": "b5fd9688b25bde6e53b613306c7488493f42b6cd"
+    },
+    {
+      "slot": "prop/first_aid",
+      "source_path": "res://archive/cc0/medical_box.glb",
+      "source_url": "https://polyhaven.com/a/medical_box",
+      "source_sha256_from_historical_manifest": "ecb72b4ad5873c1f84b87b80b72498a2fb85c97573465293f8d4b4e488dc4fcc",
+      "existing_current_slot": true,
+      "original_game_art": false,
+      "source_blob": "323f1fd4602dd9fb0513939111af1564ed9cea18"
+    },
+    {
+      "slot": "prop/counter",
+      "source_path": "res://archive/cc0/metal_office_desk.glb",
+      "source_url": "https://polyhaven.com/a/metal_office_desk",
+      "source_sha256_from_historical_manifest": "afc591a17be49bb928ba42738ab2d7a2951fa9c8849653d6d21599f426e648dd",
+      "existing_current_slot": true,
+      "original_game_art": false,
+      "source_blob": "222302e4dfe2c9fd6a4aacf201ac833f8f469036"
+    },
+    {
+      "slot": "prop/circuitry",
+      "source_path": "res://archive/cc0/LS-7E904C6F73.glb",
+      "source_url": "https://polyhaven.com/a/circuit_board",
+      "source_sha256_from_historical_manifest": "04cb258b39fc54457529114831f1a723e28438ff23efb25c31f0467d4200873d",
+      "existing_current_slot": true,
+      "original_game_art": false,
+      "source_blob": "47e8b4856f073a376241b696dfa59b0eca50c318"
+    },
+    {
+      "slot": "prop/military_crate",
+      "source_path": "res://archive/cc0/wooden_crate_02.glb",
+      "source_url": "https://polyhaven.com/a/wooden_crate_02",
+      "source_sha256_from_historical_manifest": "36cb50770079b143b1a30011af1e1d96abec68def99a0cf8d9831c1edf93ec4d",
+      "existing_current_slot": true,
+      "original_game_art": false,
+      "source_blob": "e6f5fb85a8fcfdb296a1396aee853bb552465b8d"
+    },
+    {
+      "slot": "prop/rubber",
+      "source_path": "res://archive/cc0/LS-4B89632273.glb",
+      "source_url": "https://polyhaven.com/a/old_tyre",
+      "source_sha256_from_historical_manifest": "c389217d855d68fb7d4cddb2952492aa9a4dde2530b9539c5c73087d5b8e2495",
+      "existing_current_slot": true,
+      "original_game_art": false,
+      "source_blob": "38f6bc832a902142936af35325f988b7a031c9ea"
+    },
+    {
+      "slot": "prop/shelf",
+      "source_path": "res://archive/cc0/worn_metal_rack.glb",
+      "source_url": "https://polyhaven.com/a/worn_metal_rack",
+      "source_sha256_from_historical_manifest": "7359f5e4c66921458243c1574c72a1fe0c98955a9ad9b91d3000df88662ffb91",
+      "existing_current_slot": false,
+      "original_game_art": false,
+      "source_blob": "2db5ffd1bbc272b7c40aed9d663330cf5f858974"
+    },
+    {
+      "slot": "prop/lamp",
+      "source_path": "res://archive/cc0/industrial_wall_lamp.glb",
+      "source_url": "https://polyhaven.com/a/industrial_wall_lamp",
+      "source_sha256_from_historical_manifest": "e3417309e5c27c45f7800a7dce4b0d3f5b1b5b25dfc2bc79a9e69635009becce",
+      "existing_current_slot": false,
+      "original_game_art": false,
+      "source_blob": "8310fc2b059c7052c75d675b9d87bc4ccccc99e1"
+    },
+    {
+      "slot": "prop/chair",
+      "source_path": "res://archive/cc0/painted_wooden_chair_02.glb",
+      "source_url": "https://polyhaven.com/a/painted_wooden_chair_02",
+      "source_sha256_from_historical_manifest": "c805b0a7ba940a3176aa881cb4805a2fe89f38bbbe195d0a8c58caa465210e3c",
+      "existing_current_slot": false,
+      "original_game_art": false,
+      "source_blob": "4546daae195492299c46d67250619c88d32ba787"
+    },
+    {
+      "slot": "prop/radio",
+      "source_path": "res://archive/cc0/vintage_radio_transceiver.glb",
+      "source_url": "https://polyhaven.com/a/vintage_radio_transceiver",
+      "source_sha256_from_historical_manifest": "85549728340b45663aa1076bd50135ac3dd36ff5a52513f496355936fbeff9ce",
+      "existing_current_slot": false,
+      "original_game_art": false,
+      "source_blob": "2a4f887ec55597db07fa947829b9b8a2ca052152"
+    },
+    {
+      "slot": "prop/fuel_can",
+      "source_path": "res://archive/cc0/metal_jerrycan.glb",
+      "source_url": "https://polyhaven.com/a/metal_jerrycan",
+      "source_sha256_from_historical_manifest": "ab18ea819ae590cfe370a4af835dd9a035b47bf87d3d067bcaf1b07d30579300",
+      "existing_current_slot": false,
+      "original_game_art": false,
+      "source_blob": "a26126496c3d4aaa1d3909a192595c6ef7272452"
+    },
+    {
+      "slot": "prop/toolbox",
+      "source_path": "res://archive/cc0/LS-8750A8EC32.glb",
+      "source_url": "https://polyhaven.com/a/metal_toolbox",
+      "source_sha256_from_historical_manifest": "918abb89085c48f88f22b18b3c6cc3e7ba9065cf5c1638a22717a493e57722e1",
+      "existing_current_slot": false,
+      "original_game_art": false,
+      "source_blob": "67b36097f154832b6a3aabd568a5acd63e25b551"
+    }
+  ],
+  "priority_fit_only": [
+    [
+      "boneyard_generator_06",
+      "prop/generator"
+    ],
+    [
+      "boneyard_cutout_dynamo",
+      "prop/generator"
+    ],
+    [
+      "boneyard_freight_crate_07",
+      "prop/freight_crate"
+    ],
+    [
+      "boneyard_welded_gate_08",
+      "prop/welded_gate"
+    ],
+    [
+      "boneyard_cutout_screen",
+      "prop/welded_gate"
+    ],
+    [
+      "boneyard_cutout_set",
+      "prop/circuitry"
+    ],
+    [
+      "boneyard_tow_desk",
+      "prop/counter"
+    ],
+    [
+      "boneyard_tow_spare",
+      "prop/rubber"
+    ]
+  ],
+  "hold": "Do not globally replace role slots, original models, collision sizes, or art. Last Tow source detached and not accepted; no current tow placements. Remaining old roles have no current mapped slot. Validate exact raw SHA256 at checked-out file, Godot import, materials, scale/UV/source constraints and per-instance fit/ground/collision/ray/save/route before targeted private activation. No substitute for authentic user-selected props."
+}
