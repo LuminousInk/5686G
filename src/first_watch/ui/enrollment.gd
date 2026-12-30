@@ -26,6 +26,7 @@ var face := preload("res://first_watch/ui/preview.gd").new()
 var entry := preload("res://first_watch/ui/nameplate.gd").new()
 var near_view := true
 var drag := false
+var drag_owner := -2
 var last_x := 0.0
 var frame := Rect2()
 var edit_field := "name"
@@ -36,6 +37,7 @@ var provisional := false
 
 func _ready() -> void:
 	super()
+	fit_authored()
 	add_child(face)
 	add_child(entry)
 	entry.feedback.connect(feedback.emit)
@@ -59,6 +61,7 @@ func go(number: int) -> void:
 	near_view = page in [0,3]
 	face.spin = .21
 	drag = false
+	drag_owner = -2
 	var id: String = INITIAL[page]
 	if page==1:
 		id = "job%d" % draft.job
@@ -161,16 +164,23 @@ func handle(event: InputEvent) -> void:
 				if event.pressed and near_view!=(event.button_index==MOUSE_BUTTON_WHEEL_UP):
 					activate("zoom")
 				return
-		elif event.pressed and page!=2 and frame.has_point(event.position):
-			drag = true
-			last_x = event.position.x
-			return
-		elif drag:
-			drag = false
-			return
+		else:
+			var owner: int = event.index if event is InputEventScreenTouch else -1
+			if drag:
+				if owner==drag_owner and (not event.pressed or event.canceled):
+					drag = false
+					drag_owner = -2
+				return
+			if event.pressed and not event.canceled and pointer_owner==-2 and page!=2 and frame.has_point(event.position):
+				drag = true
+				drag_owner = owner
+				last_x = event.position.x
+				return
 	if drag and (event is InputEventMouseMotion or event is InputEventScreenDrag):
-		face.turn((event.position.x-last_x)*.013)
-		last_x = event.position.x
+		var owner: int = event.index if event is InputEventScreenDrag else -1
+		if owner==drag_owner:
+			face.turn((event.position.x-last_x)*.013)
+			last_x = event.position.x
 		return
 	super(event)
 
@@ -178,6 +188,8 @@ func handle(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		drag = false
+		drag_owner = -2
+		_release()
 	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree() and is_instance_valid(face):
 		face.idle()
 

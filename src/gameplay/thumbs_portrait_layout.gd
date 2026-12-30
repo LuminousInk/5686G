@@ -1,7 +1,7 @@
 extends RefCounted
 # Pure presentation-only reflow. Action IDs, labels, order and dispatch survive.
 const TOP={
- "walk":{"Escape":0,"Tab":1,"B":2,"H":3},
+ "walk":{"Escape":0,"Tab":1,"B":2,"H":3,"I":4},
  "drive":{"E":0,"C":1,"Escape":2},
  "build":{"B":0,"Z":1,"T":2,"PageDown":3,"PageUp":4},
  "map":{"Escape":0,"B":1},

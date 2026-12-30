@@ -8,6 +8,7 @@ var targets := {}
 var links := []
 var cursor := ""
 var pressed := ""
+var pointer_owner := -2
 var spring := ""
 var spring_left := 0.
 var blocked := false
@@ -27,6 +28,7 @@ func _ready() -> void:
 
 func _release() -> void:
 	pressed = ""
+	pointer_owner = -2
 	spring = ""
 	spring_left = 0
 	stick = Vector2.ZERO
@@ -41,6 +43,33 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+# Root authored panels keep their original logical art and hit rectangles.
+# Children inherit the same scale and receive the already-local event.
+func fit_authored() -> void:
+	set_anchors_preset(PRESET_TOP_LEFT)
+	get_viewport().size_changed.connect(_fit_authored)
+	_fit_authored()
+
+
+func _fit_authored() -> void:
+	var actual := get_viewport_rect().size
+	var logical := Vector2(1280,720)
+	var factor := minf(actual.x/logical.x,actual.y/logical.y)
+	if factor<=0:
+		return
+	size = logical
+	scale = Vector2.ONE*factor
+	position = (actual-logical*factor)*.5
+	_release()
+	queue_redraw()
+
+
+func logical_event(event: InputEvent) -> InputEvent:
+	if event is InputEventMouse or event is InputEventScreenTouch or event is InputEventScreenDrag:
+		return event.xformed_by(get_global_transform_with_canvas().affine_inverse())
+	return event
+
+
 func layout() -> void:
 	palette()
 	links.clear()
@@ -50,6 +79,7 @@ func layout() -> void:
 func reset(id := "") -> void:
 	cursor = id
 	pressed = ""
+	pointer_owner = -2
 	targets.clear()
 	links.clear()
 	queue_redraw()
@@ -172,12 +202,17 @@ func handle(event: InputEvent) -> void:
 			elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_DOWN,MOUSE_BUTTON_WHEEL_UP]:
 				keypress(KEY_DOWN if event.button_index==MOUSE_BUTTON_WHEEL_DOWN else KEY_UP,event)
 			return
-		if event.pressed:
+		var owner: int = event.index if event is InputEventScreenTouch else -1
+		if event.pressed and not event.canceled:
+			if pointer_owner!=-2:
+				return
+			pointer_owner = owner
 			pressed = id
 			select(id)
-		else:
+		elif pointer_owner==owner:
 			var fire: bool = pressed == id and not event.canceled
 			pressed = ""
+			pointer_owner = -2
 			if fire:
 				activate(id)
 		queue_redraw()

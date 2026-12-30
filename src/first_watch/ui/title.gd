@@ -13,6 +13,7 @@ var status := ""
 
 func _ready() -> void:
 	super()
+	fit_authored()
 	add_child(options)
 	options.finished.connect(queue_redraw)
 	options.feedback.connect(feedback.emit)

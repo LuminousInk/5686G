@@ -27,7 +27,7 @@ func dispatch(event: InputEvent) -> bool:
 		if key==KEY_F1 or button==JOY_BUTTON_START:
 			w.take_break()
 		else:
-			w.creator.handle(event)
+			w.creator.handle(w.creator.logical_event(event))
 		return true
 	for overlay in [w.logbook,w.note,w.sub]:
 		if overlay.visible:

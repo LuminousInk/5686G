@@ -32,6 +32,8 @@ func home(message := "") -> void:
 	host.guide.hide()
 	host.menu.hide()
 	host.menu.opened = false
+	host.menu.exploring = false
+	title.loading = null
 	title.refresh(message)
 	title.show()
 	host.wind.volume_db = -14
@@ -49,6 +51,7 @@ func pick(mode: String) -> void:
 			host.launch(0)
 		"travel":
 			title.hide()
+			host.menu.exploring = true
 			host.menu.hint = "Esc   Return to title"
 			host.menu.opened = true
 			host.menu.show()
