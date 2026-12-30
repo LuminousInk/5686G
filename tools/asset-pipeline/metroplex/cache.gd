@@ -45,6 +45,10 @@ func run() -> void:
 				chunk.backface_collision = true
 				chunks.append(chunk)
 			shape.set_meta("chunks",chunks)
+			var cover := screen_mesh(geom.mesh)
+			if cover:
+				shape.set_meta("cover",cover)
+				print("COVER ",role," ",cover.indices.size()/3)
 			var sun := shadow_model(geom.mesh)
 			if sun:
 				shape.set_meta("sun",sun)
@@ -65,7 +69,7 @@ func run() -> void:
 # retaining the author alpha tests on perforated trusses, fences and signs.
 # This never replaces the colour pass or the collision mesh.
 func shadow_model(mesh: Mesh) -> ArrayMesh:
-	if mesh.get_surface_count()<3:
+	if mesh.get_surface_count()<2:
 		return null
 	var opaque: Array[int] = []
 	var masks: Array[int] = []
@@ -79,7 +83,7 @@ func shadow_model(mesh: Mesh) -> ArrayMesh:
 			masks.append(i)
 		elif mat.transparency!=BaseMaterial3D.TRANSPARENCY_ALPHA:
 			return null
-	if opaque.size()<3:
+	if opaque.size()<2:
 		return null
 	var shadow := StandardMaterial3D.new()
 	shadow.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -102,3 +106,38 @@ func shadow_model(mesh: Mesh) -> ArrayMesh:
 		builder.add_surface(Mesh.PRIMITIVE_TRIANGLES,mesh.surface_get_arrays(i),[],{},mesh.surface_get_material(i))
 	builder.generate_lods(25.,60.,[])
 	return builder.get_mesh()
+
+
+
+# Keep a small subset of the actual opaque, double-sided wall triangles.
+# Never project a box across a window, a door or a break in the model.
+func screen_mesh(mesh: Mesh) -> ArrayOccluder3D:
+	if mesh.get_aabb().size.length()<11.7:
+		return null
+	var points := PackedVector3Array()
+	var order := PackedInt32Array()
+	for i in mesh.get_surface_count():
+		var mat := mesh.surface_get_material(i) as BaseMaterial3D
+		if not mat or mat.cull_mode!=BaseMaterial3D.CULL_DISABLED:
+			continue
+		if mat.transparency!=BaseMaterial3D.TRANSPARENCY_DISABLED:
+			continue
+		var data := mesh.surface_get_arrays(i)
+		var v: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+		var ids: PackedInt32Array = data[Mesh.ARRAY_INDEX]
+		for j in range(0,ids.size(),3):
+			var a := v[ids[j]]
+			var b := v[ids[j+1]]
+			var c := v[ids[j+2]]
+			var n := (b-a).cross(c-a)
+			if n.length_squared()<16. or absf(n.normalized().y)>.96:
+				continue
+			var center := (a+b+c)/3.
+			for p: Vector3 in [a,b,c]:
+				order.append(points.size())
+				points.append(p.lerp(center,.008))
+	if order.is_empty():
+		return null
+	var result := ArrayOccluder3D.new()
+	result.set_arrays(points,order)
+	return result
