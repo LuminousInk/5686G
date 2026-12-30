@@ -164,6 +164,9 @@ func _physics_process(delta: float) -> void:
 			remove_collision_exception_with(game.player)
 	running = driving and hp>0 and game.hp>0
 	boost.tick(delta)
+	# Sample the storm at each contact, never under the centre of the cab.
+	var sky = game.get_node_or_null("Afterstorm") if not freeze and position.length_squared()<3600 else null
+	moisture = sky.moisture_at if sky and sky.wetness>0 else Callable()
 	super(delta)
 	ram.tick(delta)
 	siege.tick()

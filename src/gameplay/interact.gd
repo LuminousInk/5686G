@@ -13,6 +13,8 @@ func focus() -> String:
 	if game.car.driving:
 		return "Exit    C) Camera    Space) Handbrake"
 	var body = game.aim(3.5)
+	if body and body.has_meta("afterstorm_circuit"):
+		return body.label()
 	if body and body.get_meta("piece","")=="boxcar_gate":
 		return "Close boxcar gate" if body.get_meta("opened") else "Open boxcar gate"
 	if body and body.get_meta("asset_tag","") in ["landmark.vault25_door","landmark.corporate_vault"]:
@@ -53,6 +55,8 @@ func use() -> bool:
 		return false
 	var doing := focus()
 	var body = game.aim(3.5)
+	if body and body.has_meta("afterstorm_circuit"):
+		return body.throw_lever()
 	if body and body.get_meta("piece","")=="boxcar_gate":
 		return game.yard.toggle_gate(body)
 	if doing=="Open vault":

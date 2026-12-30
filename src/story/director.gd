@@ -6,6 +6,8 @@ const RAIDS := {"first_bell":"raid_640","second_bell":"raid_915","hold":"raid_41
 var game
 var words := {}
 var acting := false
+var campaign := false
+var ending := false
 var label := ""
 var fighting := false
 var clock := 0.0
@@ -41,6 +43,8 @@ func begin() -> void:
 func opened() -> void:
 	game.player.rotation.y = PI
 	game.story.advertise("act1_timetable")
+	if campaign and not game.saves.save_game():
+		game.notify("Checkpoint failed. Press F5 to try again.")
 	later(1.2,func(): speak("Loudspeaker","siren"))
 	later(5.0,func(): insist("raid_prologue"))
 
@@ -151,16 +155,19 @@ func over() -> void:
 	game.story.mark(id)
 	speak("Loudspeaker",id+"_after")
 	if id=="raid_410":
+		ending = true
 		later(3.5,finale)
 	else:
 		game.story.fire(id)
-	if game.front:
+	if game.front or campaign:
 		var load_up: Dictionary = Front.SUPPLIES.duplicate()
 		if game.story.has("freight_priority_promised") or game.story.has("both_promised"):
 			load_up.metal_scrap = 12
 		if game.bag.exchange(load_up):
 			game.notify("Supplies in   ·   "+"   ".join(load_up.keys().map(func(id): return "+%d %s" % [load_up[id],PadPages.label(id)])))
-		game.saves.checkpoint()
+		# The last checkpoint belongs after the tanker and the closing pages.
+		if not ending:
+			game.saves.checkpoint()
 
 
 func finale() -> void:
@@ -174,6 +181,7 @@ func finale() -> void:
 		await Departure.begin(game).gone
 		sync_tanker()
 	game.news.show_pages(pages,func():
+		ending = false
 		game.saves.checkpoint()
 		game.notify("Act One complete   ·   The yard is yours. Ring the bell when you want a fight"))
 
@@ -192,6 +200,8 @@ func moved(quest: String, stage: String) -> void:
 
 func _physics_process(delta: float) -> void:
 	clock += delta
+	if campaign:
+		game.saves.settle()
 	for cue in cues.duplicate():
 		if clock>=cue[0]:
 			cues.erase(cue)
@@ -226,7 +236,14 @@ func notice() -> void:
 
 # What is still owed when a save is loaded.
 func resume() -> void:
-	acting = game.front!=null
+	acting = game.front!=null or campaign
+	ending = false
+	if campaign:
+		game.news.hush()
+		game.news.head.clear()
+		var tracked: String = game.story.tracked
+		if tracked and game.story.live(tracked):
+			game.news.quest(game.story.specs[tracked].title,game.story.objective(game.story.guide(tracked)),false)
 	cues.clear()
 	label = ""
 	fighting = false

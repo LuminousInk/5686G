@@ -18,7 +18,11 @@ var helm_rest: Basis
 var tails := []
 var heads := []
 var beam: SpotLight3D
+const FITTINGS := preload("res://vehicles/truck_fittings.gd")
+var fittings
+var courier
 var lit := false
+var afterglow := 0
 var before := Transform3D.IDENTITY
 var now := Transform3D.IDENTITY
 
@@ -61,6 +65,12 @@ func setup(vehicle) -> void:
 	helm = part("SteeringWheel")
 	if helm:
 		helm_rest = helm.basis
+	if model and roof.position.is_equal_approx(FITTINGS.SOCKET):
+		fittings = FITTINGS.new()
+		fittings.attach(self)
+		if helm:
+			courier = preload("res://vehicles/truck_driver.gd").new()
+			add_child(courier)
 	lamps()
 	snap()
 
@@ -98,8 +108,8 @@ func tyre(node: Node3D) -> void:
 func lamps() -> void:
 	for id in ["HeadlampL","HeadlampR","TailL","TailR"]:
 		var front: bool = id.begins_with("Head")
-		var glow := ShotFx.sprite(.5 if front else .3,Color("ffe2b0") if front else Color("ff2a12"),1.6 if front else 1.9)
-		glow.position = Vector3(0,0,.05 if front else -.05)
+		var glow := ShotFx.sprite(.5 if front else .3,Color("ffe2b0") if front else Color("ff2a12"),(.92 if fittings else 1.6) if front else (.49 if fittings else 1.9))
+		glow.position = Vector3(0,0,.05 if front else (-.008 if fittings else -.05))
 		glow.hide()
 		marks[id].add_child(glow)
 		(heads if front else tails).append(glow)
@@ -120,6 +130,8 @@ func lamps() -> void:
 func light(on: bool) -> void:
 	lit = on
 	beam.visible = on
+	if fittings:
+		fittings.head(on)
 	for glow in heads:
 		glow.visible = on
 
@@ -140,16 +152,28 @@ func advance() -> void:
 func tick(delta: float) -> void:
 	if not is_inside_tree():
 		return
-	global_transform = before.interpolate_with(now,Engine.get_physics_interpolation_fraction())
-	var ease := 1-exp(-delta*24)
+	# Wheels and shell show the same instant, even on a 144 Hz display.
+	var alpha := Engine.get_physics_interpolation_fraction()
+	global_transform = before.interpolate_with(now,alpha)
 	for i in wheels.size():
 		var wheel: TruckWheel = car.wheels[i]
-		wheels[i].position.y = lerpf(wheels[i].position.y,wheel.hub.y+clampf(wheel.lift,-.13,.24),ease)
-		wheels[i].basis = Basis(Vector3.UP,wheel.steer)*Basis(Vector3.RIGHT,wheel.spin)
+		var spin := lerp_angle(wheel.previous.x,wheel.spin,alpha)
+		var steer := lerpf(wheel.previous.y,wheel.steer,alpha)
+		var lift := lerpf(wheel.previous.z,wheel.lift,alpha)
+		wheels[i].position.y = wheel.hub.y+clampf(lift,-.13,.24)
+		wheels[i].basis = Basis(Vector3.UP,steer)*Basis(Vector3.RIGHT,spin)
 	if helm:
 		helm.basis = helm_rest*Basis(Vector3.BACK,-car.steer*5)
-	for glow in tails:
-		glow.visible = car.driving and (car.braking or car.hand)
+	if courier:
+		courier.tick(self,delta)
+	var level := 2 if car.driving and (car.braking or car.hand) else int(lit)
+	if level!=afterglow:
+		afterglow = level
+		if fittings:
+			fittings.tail(level)
+		for glow in tails:
+			glow.visible = level>0
+			glow.scale = Vector3.ONE*(1.0 if level==2 else .56)
 
 
 # Turn a ground-fixed point near the truck into the drawn pose.

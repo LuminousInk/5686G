@@ -2,8 +2,8 @@ class_name ShotFx
 extends Node3D
 
 # Light left by one accepted shot: a beam in the world lens, a flare on the muzzle and a hit burst.
-const BEAM := .13
-const FLARE := .09
+const BEAM := .096
+const FLARE := .076
 const BURST := .2
 static var star: GradientTexture2D
 static var spray: ImageTexture
@@ -13,6 +13,11 @@ var bounce := OmniLight3D.new()
 var burst: MeshInstance3D
 var chips := CPUParticles3D.new()
 var flare: MeshInstance3D
+var emitter: Node3D
+var project: Callable
+var endpoint: Vector3
+var pulsed := false
+var tint: Color
 var flash: OmniLight3D
 var beam_left := 0.0
 var flare_left := 0.0
@@ -102,32 +107,41 @@ static func splash() -> ImageTexture:
 	return spray
 
 
-# Fit a fresh flare and light to the weapon that was just drawn.
-func arm(muzzle: Node3D, color: Color) -> void:
-	flare = sprite(.3,color,3.4)
-	flare.hide()
+# The muzzle has its own projection in first person. Both ends of the
+# luminous core and the jet must be evaluated after recoil, on that frame.
+func arm(muzzle: Node3D, color: Color, to_world := Callable()) -> void:
+	emitter = muzzle
+	project = to_world
+	tint = color
+	flare = preload("res://afterstorm/ordnance/plume.gd").new()
 	muzzle.add_child(flare)
 	flash = OmniLight3D.new()
-	flash.light_color = color
+	flash.light_color = color.lerp(Color("ffe4c6"),.31)
 	flash.omni_range = 3.5
+	flash.light_size = .057
+	flash.light_bake_mode = Light3D.BAKE_DISABLED
 	flash.light_energy = 0
-	flash.position.z = -.12
+	flash.position.z = -.075 if project.is_valid() else .075
 	muzzle.add_child(flash)
 	bounce.light_color = color
-	flare_left = 0
+	bounce.light_size = .115
+	clear()
 
 
-func fire(from: Vector3, finish: Vector3, laser: bool) -> void:
+func fire(from: Vector3, finish: Vector3, laser: bool, contact := true) -> void:
+	endpoint = finish
+	pulsed = false
 	flare_left = FLARE
-	flare.rotation.z = randf()*TAU
-	flash.light_energy = 1.6
-	burst.global_position = finish
-	burst_left = BURST
-	chips.global_position = finish
-	chips.direction = finish.direction_to(from)
-	chips.restart()
-	bounce.global_position = finish+finish.direction_to(from)*.25
-	if laser and from.distance_to(finish)>.05:
+	flare.ignite(from,from.direction_to(finish),tint,1. if laser else 1.71,laser)
+	burst_left = BURST if contact else 0.
+	if contact:
+		burst.global_position = finish
+		bounce.global_position = finish+finish.direction_to(from)*.16
+		if not laser:
+			chips.global_position = finish
+			chips.direction = finish.direction_to(from)
+			chips.restart()
+	if laser and from.distance_squared_to(finish)>.0025:
 		paint.set_shader_parameter("from",from)
 		paint.set_shader_parameter("finish",finish)
 		ribbon.global_position = Vector3.ZERO
@@ -138,20 +152,43 @@ func clear() -> void:
 	beam_left = 0
 	flare_left = 0
 	burst_left = 0
-	tick(0)
+	pulsed = false
+	bounce.light_energy = 0
+	ribbon.hide()
+	burst.hide()
+	chips.emitting = false
+	if is_instance_valid(flare):
+		flare.hide()
+		flash.light_energy = 0
 
 
 func tick(delta: float) -> void:
-	beam_left = maxf(0,beam_left-delta)
-	flare_left = maxf(0,flare_left-delta)
-	burst_left = maxf(0,burst_left-delta)
+	if beam_left+flare_left+burst_left<=0.:
+		return
+	# Keep one sample at low frame rates. A 100 ms hitch cannot swallow
+	# the whole impulse. On the following frame, resume normal decay.
+	var dt := delta if pulsed else minf(delta,.009)
+	pulsed = true
+	beam_left = maxf(0,beam_left-dt)
+	flare_left = maxf(0,flare_left-dt)
+	burst_left = maxf(0,burst_left-dt)
 	ribbon.visible = beam_left>0
-	paint.set_shader_parameter("fade",beam_left/BEAM)
 	var hot := burst_left/BURST
 	burst.visible = hot>0
-	burst.scale = Vector3.ONE*maxf(.01,sqrt(hot))
-	bounce.light_energy = 2.4*hot
-	if flare:
-		flare.visible = flare_left>0
-		flare.scale = Vector3.ONE*maxf(.01,flare_left/FLARE)
-		flash.light_energy = move_toward(flash.light_energy,0,delta*22)
+	burst.scale = Vector3.ONE*maxf(.01,1.14*sqrt(hot))
+	bounce.light_energy = 2.9*hot*hot
+	if not is_instance_valid(flare):
+		return
+	var burning := flare_left/FLARE
+	flare.after(1.-burning)
+	flash.light_energy = burning*burning*2.2
+	if not (ribbon.visible or burning>0.):
+		return
+	var tip := emitter.global_position
+	if project.is_valid():
+		tip = project.call(tip)
+	var axis := tip.direction_to(endpoint)
+	flare.global_position = tip+axis*.077
+	if ribbon.visible:
+		paint.set_shader_parameter("from",tip)
+		paint.set_shader_parameter("fade",beam_left/BEAM)

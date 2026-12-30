@@ -10,6 +10,8 @@ var game
 var rules = preload("res://gameplay/settlement_rules.gd").new(self)
 var specs := {}
 var placed := {}
+var layout := 0
+var paths := preload("res://story/footpaths.gd").new(self)
 var selected := -1
 var last := IDS.find("foundation")
 var ghost := BuildGhost.new()
@@ -157,6 +159,7 @@ func settle_meta(body: StaticBody3D, point: Vector3, turn: float) -> void:
 	body.set_meta("turn",turn)
 	body.set_meta("boxes",BuildBook.boxes(body.get_meta("piece"),point,turn))
 	support.stale = true
+	layout += 1
 	defense.changed = true
 
 
@@ -167,6 +170,7 @@ func toggle_gate(body) -> bool:
 		game.notify("Gate moving or passage obstructed")
 		return false
 	defense.changed = true
+	layout += 1
 	# Opening disables the actual collision only after the leaves finish moving.
 	body.motion.finished.connect(func(): defense.changed = true,CONNECT_ONE_SHOT)
 	return true
@@ -188,6 +192,7 @@ func erase(point: Vector3) -> void:
 	grid.remove(point)
 	placed.erase(point)
 	support.stale = true
+	layout += 1
 	defense.changed = true
 	body.collision_layer = 0
 	body.queue_free()

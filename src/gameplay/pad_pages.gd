@@ -17,10 +17,11 @@ const HELP := {"sensitivity":"How far the view turns for each move of the mouse.
 	"master":"Everything at once.","sfx":"Weapons, vehicles, footsteps and menus.","music":"Score.","radio":"Broadcasts and signals.",
 	"window":"Borderless switches between windows faster.","vsync":"Stops tearing. Costs a little response.",
 	"quality":"Low turns off reflections, bounced light and fog.","fsr":"Draws a smaller picture and rebuilds it. Faster on most cards.",
-	"fsr_scale":"Share of the full picture that FSR 2 starts from."}
+	"fsr_scale":"Share of the full picture that FSR 2 starts from.",
+	"lightning":"Turn off lightning flashes and bright bolts. The rain and thunder continue."}
 
 const CONTROLS := [["Move","W A S D"],["Sprint / Jump","Shift / Space"],["Fire / Aim","LMB / RMB"],["Reload","R"],["Weapons","1 - 5"],
-	["Interact","E"],["Field Pad","Tab"],["Eat","H"],["Build","B"],["Yard map / Atlas","M / N"],["Start wave","V"],["Headlamp","F"],["Save / Load","F5 / F9"]]
+	["Interact","E"],["Field Pad","Tab"],["Eat","H"],["Build","B"],["Yard map / Atlas","M / N"],["Start wave","V"],["Call the storm","L"],["Headlamp","F"],["Save / Load","F5 / F9"]]
 
 
 static func row(text: String, value := "", dim := false, mark := false) -> Dictionary:

@@ -7,6 +7,7 @@ const PUMP_US := 8500
 var published := {}
 var last_changed := 0
 var previous := []
+var idle_samples := 0
 var stall_ms := STALL_MS
 
 
@@ -39,7 +40,20 @@ func parcels(cities) -> Vector2i:
 	return result
 
 
-func update(world, menu) -> bool:
+# A single frame blocked by first-use shader compilation can last longer
+# than the watchdog. Require separate idle polls so the streamer and the
+# navigation server get a chance to publish after that frame returns.
+func timed_out(counts: Array, now: int, limit: int) -> bool:
+	if previous!=counts:
+		previous = counts
+		last_changed = now
+		idle_samples = 0
+	else:
+		idle_samples += 1
+	return limit<=0 or (idle_samples>=4 and now-last_changed>=limit)
+
+
+func update(world, menu, iteration: int, stable: int) -> bool:
 	var sectors = world.sectors
 	var cities = world.cities
 	var entries := 0
@@ -47,10 +61,8 @@ func update(world, menu) -> bool:
 		entries += queue.size()
 	var sites := parcels(cities)
 	var counts := [sectors.jobs.size(),sectors.building.size(),entries,sectors.pending!=null,
-		sectors.room!=null,cities.jobs.size(),sites,cities.kit.cursor,cities.cancelled.size()]
+		sectors.room!=null,cities.jobs.size(),sites,cities.kit.cursor,cities.cancelled.size(),iteration,stable]
 	if previous!=counts:
-		previous = counts
-		last_changed = Time.get_ticks_msec()
 		var ready := 0
 		for id in sectors.wanted:
 			if sectors.loaded.has(id) and not sectors.building.has(id):
@@ -60,7 +72,7 @@ func update(world, menu) -> bool:
 		menu.planning = not cities.jobs.is_empty() and sites.y==0
 		menu.entries = entries+int(sectors.pending!=null)
 		menu.queue_redraw()
-	return Time.get_ticks_msec()-last_changed >= (STALL_MS if menu.returning else stall_ms)
+	return timed_out(counts,Time.get_ticks_msec(),STALL_MS if menu.returning else stall_ms)
 
 
 func has_work(world) -> bool:
@@ -81,7 +93,7 @@ func drain(world, menu) -> String:
 	var iteration := -1
 	menu.stage = "Publishing sectors and city blocks"
 	while not menu.cancelled:
-		if update(world,menu):
+		if update(world,menu,iteration,stable):
 			return "Travel stalled"
 		if busy(world,menu.returning):
 			stable = 0

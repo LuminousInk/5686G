@@ -18,14 +18,15 @@ const ROWS := [
 	["vsync","VSync","Picture",0,1,1,SWITCH],
 	["quality","Quality","Picture",0,2,1,LEVELS],
 	["fsr","FSR 2 upscaling","Picture",0,1,1,SWITCH],
-	["fsr_scale","FSR 2 render scale","Picture",.67,.77,.01,[]]
+	["fsr_scale","FSR 2 render scale","Picture",.67,.77,.01,[]],
+	["lightning","Lightning flash","Picture",0,1,1,SWITCH]
 ]
 const BUSES := {"master":"Master","sfx":"SFX","music":"Music","radio":"Radio"}
 const EFFECTS := ["ssr_enabled","ssil_enabled","volumetric_fog_enabled","ssao_enabled"]
 static var sensitivity := 1.0
 static var fov := 78.0
 static var full := {}
-static var book := {"sensitivity":1.0,"fov":78.0,"master":100.0,"sfx":100.0,"music":80.0,"radio":80.0,"window":0.0,"vsync":1.0,"quality":2.0,"fsr":1.0,"fsr_scale":.7}
+static var book := {"sensitivity":1.0,"fov":78.0,"master":100.0,"sfx":100.0,"music":80.0,"radio":80.0,"window":0.0,"vsync":1.0,"quality":2.0,"fsr":0.0,"fsr_scale":.7,"lightning":1.0}
 
 
 static func value(id: String) -> float:

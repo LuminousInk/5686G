@@ -1,0 +1,237 @@
+Lone Star desktop effects
+
+Effects edited for length, mix, filtering, spatial playback and loops.
+The energy effects also include newly synthesized impacts and latches.
+Licenses below apply to their respective sounds. No endorsement is implied.
+
+100 CC0 metal and wood SFX by rubberduck
+https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for door.metal_close, door.metal_open, impact.wood, vehicle.crash, vehicle.scrape, work.hammer, work.wrench, yard.shudder
+
+100 CC0 SFX by rubberduck
+https://opengameart.org/content/100-cc0-sfx
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for bell.hand, paper, vehicle.crash
+
+100 CC0 SFX #2 by rubberduck
+https://opengameart.org/content/100-cc0-sfx-2
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for grid.relay, impact.dirt, impact.flesh, impact.glass, step.splash
+
+11 male human pain/death sounds by Michel Baradari
+https://opengameart.org/content/11-male-human-paindeath-sounds
+CC-BY 3.0  https://creativecommons.org/licenses/by/3.0/
+Used for human.male.die, human.male.pain
+
+15 monster grunt/pain/death sounds by Michel Baradari
+https://opengameart.org/content/15-monster-gruntpaindeath-sounds
+CC-BY 3.0  https://creativecommons.org/licenses/by/3.0/
+Used for creature.medium.die, creature.medium.pain, mutant.die, mutant.pain
+
+15 vocal male strain/hurt/pain/jump sounds by qubodup
+https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for human.male.effort
+
+2 High Quality Explosions by Michel Baradari
+https://opengameart.org/content/2-high-quality-explosions
+CC-BY 3.0  https://creativecommons.org/licenses/by/3.0/
+Used for explosion.big, explosion.distant, explosion.small
+
+50 RPG sound effects by Kenney
+https://opengameart.org/content/50-rpg-sound-effects
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for body.canvas, body.strap, caps, door.wood_close, door.wood_open, paper, pickup, yard.creak
+
+80 CC0 creature SFX by rubberduck
+https://opengameart.org/content/80-cc0-creature-sfx
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for creature.small.die, creature.small.pain
+
+80 CC0 creture SFX #2 by rubberduck
+https://opengameart.org/content/80-cc0-creture-sfx-2
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for creature.small.attack, creature.small.die, creature.small.idle, creature.small.pain, creature.step, mutant.idle
+
+80 CC0 RPG SFX by rubberduck
+https://opengameart.org/content/80-cc0-rpg-sfx
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for caps, impact.dirt, pickup.metal
+
+Lone Star weather, ambience, alarms, impacts and exertion, generated with OpenAI Sound
+Used for ambience.front, ambience.rain, ambience.shelter, ambience.wind, bell.big, birds.chack, birds.feet, birds.flock, birds.leave, birds.sweep, body.exertion, brass.fall, drive.fan, drive.spray, impact.stone, siren.raid, thunder.crack
+
+Aargh! (male screams) by creativeheroes, thanvannispen and JohnsonBrandEditing, collected by congusbongus
+https://opengameart.org/content/aargh-male-screams
+CC-BY 3.0  https://creativecommons.org/licenses/by/3.0/
+Used for human.male.shout
+
+Big scary troll sounds by Darsycho
+https://opengameart.org/content/big-scary-troll-sounds
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for creature.large.die, creature.large.idle, creature.large.roar, mutant.roar
+
+Car engine start 01 by looneybits
+https://opengameart.org/content/car-engine-start-01
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for engine.start
+
+Car Sound Effects Pack (Low Quality) by GGBotNet
+https://opengameart.org/content/car-sound-effects-pack-low-quality
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for engine.buggy, engine.stop, vehicle.door, vehicle.horn
+
+CC0 Deep Monster Roar by trazzz123
+https://opengameart.org/content/cc0-deep-monster-roar
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for creature.large.roar
+
+Crash Collision by qubodup
+https://opengameart.org/content/crash-collision
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for vehicle.crash
+
+Crickets Ambient Noise - loopable by Wolfgang_
+https://opengameart.org/content/crickets-ambient-noise-loopable
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for ambience.night
+
+Engine-loop heavy vehicle/tank by Nayckron and qubodup
+https://opengameart.org/content/engine-loop-heavy-vehicletank
+CC-BY 3.0  https://creativecommons.org/licenses/by/3.0/
+Used for engine.high, engine.idle, engine.low, engine.mid
+
+Fantozzi's Footsteps (Grass/Sand & Stone) by Fantozzi
+https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for step.concrete, step.sand
+
+Female RPG Voice Starter Pack by cicifyre
+https://opengameart.org/content/female-rpg-voice-starter-pack
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for human.female.effort, human.female.pain
+
+Female screams by tcrocker68, pushkin and Archeos, collected by congusbongus
+https://opengameart.org/content/female-screams
+CC-BY 3.0  https://creativecommons.org/licenses/by/3.0/
+Used for human.female.die, human.female.shout
+
+Footsteps on different surfaces by congusbongus, from recordings by swuing, Eelke and Ali_6868
+https://opengameart.org/content/footsteps-on-different-surfaces
+CC-BY 3.0  https://creativecommons.org/licenses/by/3.0/
+Used for step.concrete, step.gravel, step.metal, step.wet, step.wood
+
+Gunshot Sounds by Tabasco
+https://opengameart.org/content/gunshot-sounds
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for shot.distant, shot.heavy, shot.rifle, shot.shotgun, shot.sniper
+
+Impact by qubodup
+https://opengameart.org/content/impact
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for impact.dirt, impact.flesh, impact.metal, impact.wood
+
+JC Sounds - Mechanical Pack Vol 1 by JC Sounds
+https://opengameart.org/content/jc-sounds-mechanical-pack-vol-1
+CC-BY 4.0  https://creativecommons.org/licenses/by/4.0/
+Used for door.rail, drive.clutch, grid.breaker, grid.toggle, gun.release, gun.reload, gun.seat, machine.press, machine.works, speaker.click, ui.error
+
+Metal Interactions by qubodup
+https://opengameart.org/content/metal-interactions
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for gun.empty, gun.reload, ui.confirm
+
+Monster Sound Effects Pack by Ogrebane
+https://opengameart.org/content/monster-sound-effects-pack
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for creature.large.attack, creature.large.pain, mutant.attack
+
+Monster Sound Pack, Volume 1 by Ogrebane
+https://opengameart.org/content/monster-sound-pack-volume-1
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for creature.medium.attack, creature.medium.roar
+
+Robotic mechanic step sounds by Lee Barkovich
+https://opengameart.org/content/robotic-mechanic-step-sounds
+CC-BY 3.0  https://creativecommons.org/licenses/by/3.0/
+Used for robot.die, robot.servo, robot.start, robot.step, step.heavy
+
+Sci-Fi Sounds by Kenney
+https://opengameart.org/content/sci-fi-sounds
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for explosion.big, explosion.distant, explosion.small, impact.metal, robot.chatter, shot.laser, shot.laser_small, vehicle.boost, vehicle.boost_loop
+
+Sirens and Alarm Noise by aquinn
+https://opengameart.org/content/sirens-and-alarm-noise
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for alarm.short
+
+Steam boiler sound loop by bart
+https://opengameart.org/content/steam-boiler-sound-loop
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for machine.hum
+
+Steam release sounds by bart
+https://opengameart.org/content/steam-release-sounds
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for steam.hiss
+
+Steam whistle by bart
+https://opengameart.org/content/steam-whistle
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for train.horn_far, train.whistle
+
+Thunder / Lightning Ambience - Field Recording by Gregor Quendel
+https://opengameart.org/content/thunder-lightning-ambience-field-recording
+CC-BY 4.0  https://creativecommons.org/licenses/by/4.0/
+Used for thunder.far, thunder.near
+
+UI Sound Effects Library by Little Robot Sound Factory
+https://opengameart.org/content/ui-sound-effects-library
+CC-BY 3.0  https://creativecommons.org/licenses/by/3.0/
+Used for robot.beep, speaker.click, ui.back, ui.click, ui.tick
+
+Wind by IgnasD
+https://opengameart.org/content/wind
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for wind.gust
+
+Zombies Sound Pack by artisticdude
+https://opengameart.org/content/zombies-sound-pack
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Used for ghoul.attack, ghoul.die, ghoul.moan, ghoul.pain
+
+Footsteps on boots
+Derived from footstep-concrete.wav by swuing
+http://www.freesound.org/people/swuing/sounds/38873/
+
+http://creativecommons.org/licenses/by/3.0/
+
+Footsteps on gravel
+Derived from Pack: Gravel Footsteps by Ali_6868
+https://freesound.org/people/Ali_6868/packs/21608/
+
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Footsteps on metal
+Derived from fboots on aluminum ladder 01 by Eelke
+https://freesound.org/people/Eelke/sounds/462598/
+
+http://creativecommons.org/licenses/by/3.0/
+
+Footsteps on water
+Derived from Water Footsteps by EminYILDIRIM
+https://freesound.org/people/EminYILDIRIM/sounds/608663/
+
+And footstep-concrete.wav by swuing
+http://www.freesound.org/people/swuing/sounds/38873/
+
+http://creativecommons.org/licenses/by/3.0/
+
+Footsteps on wood
+Derived from footstep-wood.wav by swuing
+https://freesound.org/people/swuing/sounds/38876/
+
+http://creativecommons.org/licenses/by/3.0/
+

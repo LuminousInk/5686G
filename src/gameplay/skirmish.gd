@@ -111,6 +111,10 @@ func bake() -> void:
 			faces.append_array([at.call(x,z),at.call(x+1,z),at.call(x,z+1),at.call(x+1,z),at.call(x+1,z+1),at.call(x,z+1)])
 	var mesh := NavigationMesh.new()
 	mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	# Keep Recast's contour edges within four terrain samples. An unlimited
+	# edge crossed the whole road cut and produced two overlapping triangles
+	# with three neighbours sharing one side in the approach to the truck.
+	mesh.edge_max_length = STRIDE*4.
 	mesh.agent_height = 1.75
 	mesh.agent_radius = .5
 	mesh.agent_max_climb = .5

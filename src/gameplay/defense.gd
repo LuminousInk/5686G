@@ -84,7 +84,10 @@ func start_wave() -> bool:
 		return false
 	if not begin(waves[completed].groups,[]):
 		return false
-	game.notify("Wave %d   ·   Front + East + West" % (completed+1))
+	if game.hud.hosted:
+		game.ttl = 0 # The live gate counts replace the introduction.
+	else:
+		game.notify("Wave %d" % (completed+1))
 	return true
 
 

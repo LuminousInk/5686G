@@ -121,10 +121,27 @@ func run(host, render):
 			expect(host.mail.ledger.visible and host.mail.count()==index,"journal restored")
 			press(host,KEY_F3)
 	if not render and not failed:
-		expect(host.game.yard.defense.start_wave(),"start raid")
+		# Headless startup omits player_input so scripted walks have full control.
+		if DisplayServer.get_name()=="headless" and not Front.wanted():
+			host.game.player.add_child(preload("res://gameplay/player_input.gd").new())
+		var screen = host.game.hud.screen
+		press(host,KEY_TAB)
+		await tree.process_frame
+		await tree.process_frame
+		expect(host.game.pad.tab==0 and screen.visible,"Tab shows the Field Pad")
+		press(host,KEY_TAB)
+		await tree.process_frame
+		await tree.process_frame
+		expect(host.game.pad.tab<0 and not screen.visible,"Tab removes the inventory canvas")
+		press(host,KEY_V)
+		expect(host.game.yard.defense.active,"start raid")
 		for frame in 25:
 			await tree.physics_frame
-		expect(host.game.yard.defense.active,"raid active")
+		expect(host.game.yard.defense.active and not screen.visible,"raid active with field of view clear")
+		var defense = host.game.yard.defense
+		var gates: Array = defense.counts()+[defense.completed+1]
+		var hud = host.game.hud
+		expect(hud.art.field.assault==gates and hud.status(host.game).is_empty(),"one live readout for all three gates")
 	print("BETA CHECK failed=",failed)
 	await tree.process_frame
 	tree.quit(1 if failed else 0)

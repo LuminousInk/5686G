@@ -75,16 +75,20 @@ func run() -> void:
 func shooting() -> void:
 	var at: Vector3 = brain.eyes.spot()+Vector3.UP if brain.eyes.sees or not brain.squad else brain.squad.known+Vector3.UP
 	brain.face(at)
+	if body.has_meta("rifle_pose"):
+		body.get_meta("rifle_pose").sight(at)
 	if left>0:
 		return
 	shine(0)
 	shoot(at)
 	burst -= 1
 	if burst>0:
-		# The next round needs only the kick and settle at the end of the raise.
-		brain.show_clip("attack",true)
-		if brain.animator:
-			brain.animator.seek(.17,true)
+		# Local rifles kick on the actual shot. An archive clip provides its
+		# own kick and settle at the end of each raise.
+		if not body.has_meta("rifle_pose"):
+			brain.show_clip("attack",true)
+			if brain.animator:
+				brain.animator.seek(.17,true)
 		phase(AIM,17 if seasoned else 21)
 		return
 	want = maxf(6,want-(2.5 if role!="hold" else 1.6))

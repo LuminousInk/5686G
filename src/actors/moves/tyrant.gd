@@ -4,6 +4,7 @@ extends Ploy
 # Half dead it stops being careful.
 enum {ROAR,PAW,CHARGE,SKID,DAZED}
 const SPEED := 10.5
+const GiveWay = preload("res://story/give_way.gd")
 const RUN := 21.0
 var way := Vector3.ZERO
 var gone := 0.0
@@ -18,6 +19,8 @@ func begin() -> void:
 
 func act(distance: float) -> bool:
 	rest = maxi(0,rest-1)
+	if rest==0 and distance<18:
+		GiveWay.warn(brain,brain.eyes.spot()-body.position)
 	if not brain.eyes.sees:
 		return false
 	if not roared and distance<26:
@@ -72,6 +75,7 @@ func run() -> void:
 			if left<=0:
 				step = -1
 		PAW:
+			GiveWay.warn(brain,-body.basis.z)
 			# It lines up, then sets its feet. The last third of a second is yours.
 			if left>14:
 				brain.face(brain.eyes.spot(),.1)
@@ -105,6 +109,7 @@ func done(wait: int) -> void:
 
 
 func charge() -> void:
+	GiveWay.warn(brain,way)
 	brain.posture(Vector2(.18,.06))
 	var pace: float = SPEED*(1.15 if brain.rage else 1.0)*minf(1,.35+gone*.2)
 	var before := body.position

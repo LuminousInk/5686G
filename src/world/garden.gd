@@ -8,7 +8,7 @@ const ROOMS := {
 	"corporate_vault":[Vector3(0,4,0),Vector3(19,8,19)],
 	"reactor_control":[Vector3(0,3,0),Vector3(13,6,12)],
 }
-var quality := true
+var quality := false
 var viewport: Viewport
 
 
@@ -17,7 +17,7 @@ func setup(root: Node3D, yard: Dictionary) -> void:
 	viewport.use_occlusion_culling = true
 	var config := ConfigFile.new()
 	if FileAccess.file_exists(SETTINGS) and config.load(SETTINGS)==OK:
-		quality = config.get_value("display","quality",true)
+		quality = config.get_value("display","quality",false)
 	apply_quality(quality)
 	var angle := deg_to_rad(yard.pitch*.5)
 	var mid: float = (float(yard.front)+yard.rear)*.5
@@ -33,9 +33,12 @@ func setup(root: Node3D, yard: Dictionary) -> void:
 func apply_quality(enabled: bool, persist := false) -> void:
 	quality = enabled
 	if RenderingServer.get_current_rendering_method()=="forward_plus" and DisplayServer.get_name()!="headless":
+		if enabled:
+			viewport.use_taa = false
 		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if enabled else Viewport.SCALING_3D_MODE_BILINEAR
 		viewport.scaling_3d_scale = .7 if enabled else 1.
-		viewport.use_taa = not enabled
+		if not enabled:
+			viewport.use_taa = true
 	if persist:
 		var config := ConfigFile.new()
 		config.set_value("display","quality",enabled)

@@ -1,0 +1,590 @@
+{
+  "dealer_000.ogg": {
+    "in": 0.095,
+    "out": 5.5,
+    "peak_db": -4.0,
+    "source": "dealer01",
+    "words": "ca6045853fb83b96"
+  },
+  "dealer_001.ogg": {
+    "in": 6.565,
+    "out": 12.245,
+    "peak_db": -5.5,
+    "source": "dealer01",
+    "words": "5ad28a97c4828c79"
+  },
+  "dealer_005.ogg": {
+    "in": 13.655,
+    "out": 20.22,
+    "peak_db": -4.6,
+    "source": "dealer01",
+    "words": "44b72e6a41437b7e"
+  },
+  "dealer_006.ogg": {
+    "in": 21.555,
+    "out": 23.105,
+    "peak_db": -5.3,
+    "source": "dealer01",
+    "words": "63db055eff5b2b6c"
+  },
+  "dealer_007.ogg": {
+    "in": 24.075,
+    "out": 29.015,
+    "peak_db": -2.4,
+    "source": "dealer01",
+    "words": "3d8d667d4d99f195"
+  },
+  "dealer_008.ogg": {
+    "in": 30.41,
+    "out": 36.085,
+    "peak_db": -3.0,
+    "source": "dealer01",
+    "words": "013b7f9186d5efb6"
+  },
+  "ticket_000.ogg": {
+    "in": 0.485,
+    "out": 6.845,
+    "peak_db": -2.9,
+    "source": "ticket01",
+    "words": "4a3ec0f62ba8df5a"
+  },
+  "ticket_001.ogg": {
+    "in": 7.885,
+    "out": 27.29,
+    "peak_db": -2.7,
+    "source": "ticket01",
+    "words": "7343dcd7804c10c0"
+  },
+  "ticket_002.ogg": {
+    "in": 28.58,
+    "out": 35.51,
+    "peak_db": -4.0,
+    "source": "ticket01",
+    "words": "568980453edeba08"
+  },
+  "ticket_003.ogg": {
+    "in": 19.97,
+    "out": 24.385,
+    "peak_db": -3.4,
+    "source": "ticket09",
+    "words": "e4fcbb02b9282c61"
+  },
+  "ticket_004.ogg": {
+    "in": 25.54,
+    "out": 36.16,
+    "peak_db": -2.1,
+    "source": "ticket09",
+    "words": "f880fc29cae0f916"
+  },
+  "ticket_005.ogg": {
+    "in": 37.32,
+    "out": 42.515,
+    "peak_db": -2.9,
+    "source": "ticket09",
+    "words": "95dad641cf893105"
+  },
+  "ticket_006.ogg": {
+    "in": 43.735,
+    "out": 53.87,
+    "peak_db": -3.8,
+    "source": "ticket09",
+    "words": "412f7f05d19e2613"
+  },
+  "ticket_007.ogg": {
+    "in": 0.91,
+    "out": 5.51,
+    "peak_db": -4.5,
+    "source": "ticket09b",
+    "words": "68af11096b191433"
+  },
+  "ticket_008.ogg": {
+    "in": 36.875,
+    "out": 43.1,
+    "peak_db": -2.8,
+    "source": "ticket01",
+    "words": "8b1390e9c24ba9a0"
+  },
+  "ticket_009.ogg": {
+    "in": 0.325,
+    "out": 6.295,
+    "peak_db": -2.8,
+    "source": "ticket02",
+    "words": "3ca72c8f84e53673"
+  },
+  "ticket_010.ogg": {
+    "in": 0.26,
+    "out": 5.14,
+    "peak_db": -2.6,
+    "source": "ticket02b",
+    "words": "da390391e200876f"
+  },
+  "ticket_011.ogg": {
+    "in": 6.105,
+    "out": 14.235,
+    "peak_db": -3.7,
+    "source": "ticket02b",
+    "words": "50da81ca2f3be857"
+  },
+  "ticket_012.ogg": {
+    "in": 15.305,
+    "out": 19.32,
+    "peak_db": -2.5,
+    "source": "ticket02b",
+    "words": "cc66b354d4300dbe"
+  },
+  "ticket_013.ogg": {
+    "in": 20.775,
+    "out": 32.575,
+    "peak_db": -2.1,
+    "source": "ticket02b",
+    "words": "d83da73aae7de229"
+  },
+  "ticket_014.ogg": {
+    "in": 33.655,
+    "out": 44.585,
+    "peak_db": -2.6,
+    "source": "ticket02b",
+    "words": "38dbb791b9b662ca"
+  },
+  "ticket_015.ogg": {
+    "in": 45.75,
+    "out": 52.41,
+    "peak_db": -2.6,
+    "source": "ticket02b",
+    "words": "14b46e8d4b6da19c"
+  },
+  "ticket_016.ogg": {
+    "in": 53.485,
+    "out": 58.535,
+    "peak_db": -2.5,
+    "source": "ticket02b",
+    "words": "d9a36e268a3ed838"
+  },
+  "ticket_017.ogg": {
+    "in": 59.71,
+    "out": 64.045,
+    "peak_db": -2.5,
+    "source": "ticket02b",
+    "words": "4ab285bb78724994"
+  },
+  "ticket_018.ogg": {
+    "in": 65.385,
+    "out": 73.2,
+    "peak_db": -3.0,
+    "source": "ticket02b",
+    "words": "29ca0ebca9b55c74"
+  },
+  "ticket_019.ogg": {
+    "in": 0.33,
+    "out": 6.89,
+    "peak_db": -2.1,
+    "source": "ticket03",
+    "words": "0f0537d1d6e4e68f"
+  },
+  "ticket_020.ogg": {
+    "in": 7.925,
+    "out": 16.545,
+    "peak_db": -3.0,
+    "source": "ticket03",
+    "words": "929a1d359e8a55ec"
+  },
+  "ticket_021.ogg": {
+    "in": 17.78,
+    "out": 24.53,
+    "peak_db": -2.7,
+    "source": "ticket03",
+    "words": "a33d3bbb370a2775"
+  },
+  "ticket_022.ogg": {
+    "in": 26.255,
+    "out": 40.605,
+    "peak_db": -2.8,
+    "source": "ticket03",
+    "words": "58b03e3069c8c409"
+  },
+  "ticket_023.ogg": {
+    "in": 41.8,
+    "out": 48.935,
+    "peak_db": -3.1,
+    "source": "ticket03",
+    "words": "1531f93fa2db0041"
+  },
+  "ticket_024.ogg": {
+    "in": 50.155,
+    "out": 59.15,
+    "peak_db": -4.1,
+    "source": "ticket03",
+    "words": "da2e76b9e4a124db"
+  },
+  "ticket_025.ogg": {
+    "in": 60.465,
+    "out": 66.66,
+    "peak_db": -4.7,
+    "source": "ticket03",
+    "words": "41888acc729b338f"
+  },
+  "ticket_026.ogg": {
+    "in": 67.96,
+    "out": 73.65,
+    "peak_db": -2.7,
+    "source": "ticket03",
+    "words": "56c3e855437692ea"
+  },
+  "ticket_027.ogg": {
+    "in": 75.1,
+    "out": 82.775,
+    "peak_db": -2.5,
+    "source": "ticket03",
+    "words": "b71a9373f51db170"
+  },
+  "ticket_028.ogg": {
+    "in": 83.895,
+    "out": 91.005,
+    "peak_db": -3.8,
+    "source": "ticket03",
+    "words": "95642d935db6fe00"
+  },
+  "ticket_029.ogg": {
+    "in": 0.705,
+    "out": 1.155,
+    "peak_db": -6.2,
+    "source": "ticket04",
+    "words": "330f62b120b737f9"
+  },
+  "ticket_030.ogg": {
+    "in": 2.13,
+    "out": 9.735,
+    "peak_db": -3.8,
+    "source": "ticket04",
+    "words": "26d90d527424a5a3"
+  },
+  "ticket_031.ogg": {
+    "in": 10.91,
+    "out": 18.46,
+    "peak_db": -3.2,
+    "source": "ticket04",
+    "words": "75011b48a1540b7b"
+  },
+  "ticket_032.ogg": {
+    "in": 19.695,
+    "out": 29.49,
+    "peak_db": -3.0,
+    "source": "ticket04",
+    "words": "e1fa2a903cd43bdb"
+  },
+  "ticket_033.ogg": {
+    "in": 30.655,
+    "out": 40.005,
+    "peak_db": -2.3,
+    "source": "ticket04",
+    "words": "bf02752d8b64ee65"
+  },
+  "ticket_034.ogg": {
+    "in": 41.1,
+    "out": 46.82,
+    "peak_db": -2.5,
+    "source": "ticket04",
+    "words": "b8c52bb9e023b409"
+  },
+  "ticket_035.ogg": {
+    "in": 47.895,
+    "out": 56.335,
+    "peak_db": -5.2,
+    "source": "ticket04",
+    "words": "63c8f86bd18a0518"
+  },
+  "ticket_036.ogg": {
+    "in": 57.525,
+    "out": 71.525,
+    "peak_db": -2.7,
+    "source": "ticket04",
+    "words": "d0df9a20d802c048"
+  },
+  "ticket_037.ogg": {
+    "in": 72.745,
+    "out": 83.445,
+    "peak_db": -3.1,
+    "source": "ticket04",
+    "words": "b257e37b0d22d288"
+  },
+  "ticket_038.ogg": {
+    "in": 0.24,
+    "out": 10.255,
+    "peak_db": -2.5,
+    "source": "ticket05",
+    "words": "cabb2b8bcd47e61b"
+  },
+  "ticket_039.ogg": {
+    "in": 11.54,
+    "out": 16.805,
+    "peak_db": -2.4,
+    "source": "ticket05",
+    "words": "1093e5911e99c990"
+  },
+  "ticket_040.ogg": {
+    "in": 18.125,
+    "out": 25.765,
+    "peak_db": -2.2,
+    "source": "ticket05",
+    "words": "77bdd83dacfc9645"
+  },
+  "ticket_041.ogg": {
+    "in": 27.025,
+    "out": 30.79,
+    "peak_db": -4.3,
+    "source": "ticket05",
+    "words": "e8dfcd6932393b28"
+  },
+  "ticket_042.ogg": {
+    "in": 32.005,
+    "out": 40.64,
+    "peak_db": -3.6,
+    "source": "ticket05",
+    "words": "5ff4c92304c60125"
+  },
+  "ticket_043.ogg": {
+    "in": 42.33,
+    "out": 45.28,
+    "peak_db": -2.1,
+    "source": "ticket05",
+    "words": "340b6f10ef436df7"
+  },
+  "ticket_044.ogg": {
+    "in": 46.24,
+    "out": 57.41,
+    "peak_db": -2.4,
+    "source": "ticket05",
+    "words": "d3c28646e781ec72"
+  },
+  "ticket_045.ogg": {
+    "in": 58.705,
+    "out": 70.175,
+    "peak_db": -2.1,
+    "source": "ticket05",
+    "words": "0b76a375515507c0"
+  },
+  "ticket_046.ogg": {
+    "in": 71.83,
+    "out": 78.025,
+    "peak_db": -2.6,
+    "source": "ticket05",
+    "words": "7f6a4e10d1eb4307"
+  },
+  "ticket_047.ogg": {
+    "in": 0.245,
+    "out": 13.98,
+    "peak_db": -2.6,
+    "source": "ticket06b",
+    "words": "70113bddab9898ae"
+  },
+  "ticket_048.ogg": {
+    "in": 15.175,
+    "out": 29.71,
+    "peak_db": -4.6,
+    "source": "ticket06b",
+    "words": "8dd5a030d7d25414"
+  },
+  "ticket_049.ogg": {
+    "in": 31.225,
+    "out": 38.625,
+    "peak_db": -2.7,
+    "source": "ticket06b",
+    "words": "1be2500f1bc9f3a3"
+  },
+  "ticket_050.ogg": {
+    "in": 39.855,
+    "out": 51.405,
+    "peak_db": -2.7,
+    "source": "ticket06b",
+    "words": "5c2340a913615830"
+  },
+  "ticket_051.ogg": {
+    "in": 52.59,
+    "out": 58.56,
+    "peak_db": -3.9,
+    "source": "ticket06b",
+    "words": "a2b724acb05186a0"
+  },
+  "ticket_052.ogg": {
+    "in": 59.925,
+    "out": 71.715,
+    "peak_db": -2.5,
+    "source": "ticket06b",
+    "words": "8f0b8dd827db5848"
+  },
+  "ticket_053.ogg": {
+    "in": 73.2,
+    "out": 85.49,
+    "peak_db": -2.9,
+    "source": "ticket06b",
+    "words": "09ae7754871f2294"
+  },
+  "ticket_054.ogg": {
+    "in": 87.37,
+    "out": 90.205,
+    "peak_db": -3.3,
+    "source": "ticket06b",
+    "words": "143ca0b70c5dfa2a"
+  },
+  "ticket_055.ogg": {
+    "in": 91.585,
+    "out": 97.715,
+    "peak_db": -3.2,
+    "source": "ticket06b",
+    "words": "7603ac58264de0e1"
+  },
+  "ticket_056.ogg": {
+    "in": 0.29,
+    "out": 7.295,
+    "peak_db": -3.0,
+    "source": "ticket07",
+    "words": "e021b9c18bf85b29"
+  },
+  "ticket_057.ogg": {
+    "in": 8.49,
+    "out": 17.97,
+    "peak_db": -3.7,
+    "source": "ticket07",
+    "words": "4a7accb100143457"
+  },
+  "ticket_058.ogg": {
+    "in": 19.365,
+    "out": 32.38,
+    "peak_db": -3.2,
+    "source": "ticket07",
+    "words": "f0b72a9aaaff7593"
+  },
+  "ticket_059.ogg": {
+    "in": 33.88,
+    "out": 40.765,
+    "peak_db": -3.3,
+    "source": "ticket07",
+    "words": "5bf507814f39520a"
+  },
+  "ticket_060.ogg": {
+    "in": 41.76,
+    "out": 53.25,
+    "peak_db": -3.6,
+    "source": "ticket07",
+    "words": "92a281859ec505ee"
+  },
+  "ticket_061.ogg": {
+    "in": 54.36,
+    "out": 63.44,
+    "peak_db": -2.7,
+    "source": "ticket07",
+    "words": "40d57f370ca36ad2"
+  },
+  "ticket_062.ogg": {
+    "in": 64.61,
+    "out": 72.715,
+    "peak_db": -2.6,
+    "source": "ticket07",
+    "words": "0317a420b528c310"
+  },
+  "ticket_063.ogg": {
+    "in": 73.8,
+    "out": 76.595,
+    "peak_db": -5.7,
+    "source": "ticket07",
+    "words": "e9855f4a07ed4e50"
+  },
+  "ticket_064.ogg": {
+    "in": 77.66,
+    "out": 82.84,
+    "peak_db": -2.7,
+    "source": "ticket07",
+    "words": "59a48d8006011545"
+  },
+  "ticket_065.ogg": {
+    "in": 84.095,
+    "out": 90.59,
+    "peak_db": -2.5,
+    "source": "ticket07",
+    "words": "e4dc6fae3c88f963"
+  },
+  "ticket_066.ogg": {
+    "in": 0.275,
+    "out": 5.88,
+    "peak_db": -4.7,
+    "source": "ticket08",
+    "words": "5ec7f8b42902eb27"
+  },
+  "ticket_067.ogg": {
+    "in": 7.08,
+    "out": 16.65,
+    "peak_db": -3.8,
+    "source": "ticket08",
+    "words": "3ed711b48c731af8"
+  },
+  "ticket_068.ogg": {
+    "in": 17.85,
+    "out": 28.94,
+    "peak_db": -3.6,
+    "source": "ticket08",
+    "words": "35f81adc344a40fa"
+  },
+  "ticket_069.ogg": {
+    "in": 30.15,
+    "out": 39.805,
+    "peak_db": -2.6,
+    "source": "ticket08",
+    "words": "63b3f81c34f319f4"
+  },
+  "ticket_070.ogg": {
+    "in": 41.06,
+    "out": 43.79,
+    "peak_db": -3.5,
+    "source": "ticket08",
+    "words": "61794380e364bc0d"
+  },
+  "ticket_071.ogg": {
+    "in": 45.19,
+    "out": 58.035,
+    "peak_db": -3.4,
+    "source": "ticket08",
+    "words": "e806d00edb788513"
+  },
+  "ticket_072.ogg": {
+    "in": 59.22,
+    "out": 68.775,
+    "peak_db": -2.2,
+    "source": "ticket08",
+    "words": "710acd6cc74a5de6"
+  },
+  "ticket_073.ogg": {
+    "in": 69.955,
+    "out": 75.25,
+    "peak_db": -2.3,
+    "source": "ticket08",
+    "words": "0da5d0b076fa66e8"
+  },
+  "ticket_074.ogg": {
+    "in": 76.48,
+    "out": 88.315,
+    "peak_db": -3.0,
+    "source": "ticket08",
+    "words": "82643843e8f6d689"
+  },
+  "ticket_075.ogg": {
+    "in": 0.315,
+    "out": 6.105,
+    "peak_db": -4.7,
+    "source": "ticket09",
+    "words": "a002abb2fa3efd5c"
+  },
+  "ticket_076.ogg": {
+    "in": 7.415,
+    "out": 13.375,
+    "peak_db": -3.6,
+    "source": "ticket09",
+    "words": "aa77876219cf4117"
+  },
+  "ticket_077.ogg": {
+    "in": 14.69,
+    "out": 18.835,
+    "peak_db": -2.4,
+    "source": "ticket09",
+    "words": "d2013c4e1a2c52d5"
+  }
+}

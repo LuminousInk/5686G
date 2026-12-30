@@ -1,5 +1,6 @@
 extends Node
 
+const CAMPAIGN := preload("res://beta/campaign.gd")
 const LANDINGS := [[-3,.08,11],[-53,0,-52],[54.5,0,-16],[-43,0,28],[-5,0,43],[90,0,-1]]
 const IDS := ["","capitol","mission","river_walk","stockyards","dealey"]
 var menu := preload("res://beta/desk.gd").new()
@@ -16,8 +17,8 @@ var closing := false
 var auto_quit := true
 var transit := preload("res://beta/transit.gd").new()
 
-
 func _ready():
+	preload("res://afterstorm/experience.gd").prepare(get_viewport())
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var layer := CanvasLayer.new()
 	layer.layer=110
@@ -30,6 +31,8 @@ func _ready():
 	layer.add_child(mail.ledger)
 	mail.ledger.mail=mail
 	menu.picked.connect(launch)
+	menu.play_act.connect(func(restart: bool): launch(0,true,restart))
+	menu.to_title.connect(title_screen)
 	menu.back.connect(resume)
 	menu.quit_requested.connect(shutdown)
 	auto_quit = get_tree().auto_accept_quit
@@ -52,11 +55,19 @@ func _ready():
 func voice(id, loop):
 	var node := AudioStreamPlayer.new()
 	add_child(node)
-	var stream: AudioStreamWAV = preload("res://beta/media.gd").sound(id)
-	if loop:
-		preload("res://beta/ambience_loop.gd").configure(stream)
-	node.stream = stream
-	if loop:
+	var effect: String = {"wind":"ambience_wind_1","click":"ui_click_1"}.get(id,"")
+	var path := "res://afterstorm/audio/"+effect+".ogg"
+	if effect and ResourceLoader.exists(path,"AudioStream"):
+		var clip := load(path).duplicate() as AudioStreamOggVorbis
+		clip.loop = loop
+		node.stream = clip
+		node.volume_db = -16 if loop else -15
+	else:
+		var stream: AudioStreamWAV = preload("res://beta/media.gd").sound(id)
+		if loop:
+			preload("res://beta/ambience_loop.gd").configure(stream)
+		node.stream = stream
+	if loop and id!="engine":
 		node.play()
 	return node
 
@@ -64,10 +75,18 @@ func voice(id, loop):
 func _process(delta):
 	if not game:
 		return
+	if game.score.bank.acoustics:
+		if menu.opened and not wind.playing:
+			wind.play()
+		wind.volume_db = move_toward(wind.volume_db,-16 if menu.opened else -72,delta*78)
+		if not menu.opened and wind.volume_db< -68:
+			wind.stop()
+		return
 	var driving: bool = game.car.driving and not get_tree().paused
+	if driving and not engine.playing:
+		engine.play()
 	engine.volume_db = move_toward(engine.volume_db,-3 if driving else -80,delta*130)
 	engine.pitch_scale = clampf(.85+game.car.linear_velocity.length()*.038,.85,2.2)
-	wind.volume_db = -8 if menu.opened else 0
 
 
 func shutdown() -> void:
@@ -105,6 +124,14 @@ func _input(event):
 		get_viewport().set_input_as_handled()
 		menu.handle(event)
 		return
+	if game and game.news.reading():
+		get_viewport().set_input_as_handled()
+		CAMPAIGN.page_input(game.news,event,key)
+		return
+	if game and game.director.ending and key in [KEY_F5,KEY_F9]:
+		get_viewport().set_input_as_handled()
+		game.notify("Checkpoint after the final dispatch")
+		return
 	if mail.mail_open:
 		get_viewport().set_input_as_handled()
 		if key in [KEY_LEFT,KEY_RIGHT]:
@@ -130,7 +157,7 @@ func _input(event):
 	elif key==KEY_F2:
 		get_viewport().set_input_as_handled()
 		guide.track=(guide.track+1)%4
-		game.notify(["Track job","Track supplies" if not game.looted.has("locker") else "Locker empty","Track truck","Tracker off"][guide.track])
+		game.notify(guide.selection())
 	elif key in [KEY_V,KEY_M,KEY_B] and game.player.position.length()>75:
 		get_viewport().set_input_as_handled()
 		game.notify("F1   Return to the Boneyard for base defense")
@@ -144,8 +171,23 @@ func pause():
 	guide.hide()
 	menu.opened=true
 	get_viewport().disable_3d=true
-	menu.hint="WASD  Move    E  Use    R  Reload    H  Eat    B  Build    N  Atlas"
+	menu.hint=""
+	menu.present(game)
 	menu.queue_redraw()
+
+
+func title_screen():
+	set_process_input(false)
+	menu.opened=false
+	menu.reset_choice()
+	guide.hide()
+	# Let the current yard finish skeleton notifications before replacing the host.
+	game.get_parent().queue_free()
+	game=null
+	await get_tree().process_frame
+	get_viewport().disable_3d=false
+	get_tree().paused=false
+	get_tree().reload_current_scene.call_deferred()
 
 
 func resume():
@@ -161,13 +203,17 @@ func resume():
 	game.player.set_paused(false)
 
 
-func launch(index):
-	if menu.loading:
+func launch(index, act := false, restart := false):
+	if menu.loading or (act and menu.running):
 		return
 	if game and (game.car.driving or game.yard.defense.active or game.hp<=0):
 		menu.hint="Resume and exit the truck with E." if game.car.driving else "Finish the raid before traveling."
 		if game.hp<=0:
 			menu.hint="Resume and press F9 to reload or restart."
+		menu.queue_redraw()
+		return
+	if game and CAMPAIGN.travel_blocked(game):
+		menu.hint="Resume to defend the gate." if not game.director.ending else "Finish the last dispatch before traveling."
 		menu.queue_redraw()
 		return
 	tick.play()
@@ -189,6 +235,9 @@ func launch(index):
 		scene.lighting.exposure.auto_exposure_min_exposure_value=3.65
 		scene.lighting.exposure.auto_exposure_scale=.87
 		game=scene.get_node("Game")
+		game.add_child(preload("res://afterstorm/experience.gd").new())
+
+		game.hud.hosted=true
 		guide.game=game
 		guide.mail=mail
 		mail.setup(game)
@@ -219,8 +268,20 @@ func launch(index):
 	p.camera.rotation=Vector3(.03 if index==0 else .25 if index==5 else .11,0,0)
 	current=index
 	guide.track=0
+	if act:
+		var result := CAMPAIGN.enter(game,restart)
+		if result not in ["started","continued"]:
+			halt(result)
+			return
+		menu.campaign=true
+		resume()
+		if result=="started":
+			game.director.begin()
+		else:
+			game.notify("Act One    /    Checkpoint restored")
+		return
 	resume()
-	game.notify("E   Interact     •     B   Build     •     V   Start raid" if not index else menu.STOPS[index][1]+"    /    F1   Travel")
+	game.notify("E  Use    B  Build    V  Raid\nL  Call the storm    F1  Travel" if not index else menu.STOPS[index][1]+"    /    F1   Travel")
 
 
 func halt(reason: String):

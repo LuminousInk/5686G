@@ -8,7 +8,7 @@ const ROUNDS := 16
 const HOLES := 64
 const BURSTS := 6
 const CASES := 10
-const FLASH := .04
+const FLASH := .061
 const LOOK := {
 	"metal":{"sparks":14,"chips":0,"dust":Color(.5,.48,.45,.22),"grain":Color("6d6258"),"hole":Color(.09,.085,.08,.95),"wide":.075},
 	"stone":{"sparks":3,"chips":12,"dust":Color(.78,.74,.66,.5),"grain":Color("aca392"),"hole":Color(.2,.185,.165,.95),"wide":.12},
@@ -16,12 +16,21 @@ const LOOK := {
 	"wood":{"sparks":0,"chips":12,"dust":Color(.62,.5,.36,.34),"grain":Color("8d6a42"),"hole":Color(.11,.07,.04,.95),"wide":.085},
 	"blood":{"sparks":0,"chips":5,"dust":Color(.42,.03,.02,.72),"grain":Color("5a0a06"),"hole":Color.TRANSPARENT,"wide":0},
 	"ichor":{"sparks":0,"chips":5,"dust":Color(.24,.36,.05,.72),"grain":Color("3c5a10"),"hole":Color.TRANSPARENT,"wide":0}}
+const MATERIAL := {"metal":0,"stone":1,"wood":2,"dirt":3}
+var random := RandomNumberGenerator.new()
+var age := 0.
+var glow_until := 0.
+var reactions
 var rounds := []
 var bursts := []
 var cases := []
 var smokes := []
 var flash := OmniLight3D.new()
-var flare := MeshInstance3D.new()
+var flare := preload("res://afterstorm/ordnance/plume.gd").new()
+var project: Callable
+var first_frame := false
+var lamp_power := 0.
+var shoot_axis := Vector3.FORWARD
 var follow: Node3D
 var flash_left := 0.0
 var holes := VfxParts.holes(HOLES)
@@ -30,6 +39,8 @@ var next := {"round":0,"burst":0,"case":0,"smoke":0,"hole":0}
 
 func _init() -> void:
 	name = "WeaponVfx"
+	process_priority = 11
+	random.seed = 8920
 	for i in ROUNDS:
 		var node := MeshInstance3D.new()
 		var quad := QuadMesh.new()
@@ -47,14 +58,7 @@ func _init() -> void:
 	flash.light_energy = 0
 	flash.light_bake_mode = Light3D.BAKE_DISABLED
 	add_child(flash)
-	var glare := QuadMesh.new()
-	glare.size = Vector2.ONE*.3
-	var burn := ShaderMaterial.new()
-	burn.shader = preload("res://gameplay/muzzle.gdshader")
-	glare.material = burn
-	flare.mesh = glare
-	flare.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	flare.hide()
+	flash.light_size = .061
 	add_child(flare)
 	for i in 3:
 		smokes.append(VfxParts.puff(self,5,.7,.05,.34))
@@ -92,70 +96,95 @@ func shoot(from: Vector3, to: Vector3, normal: Vector3, kind: String, mark: bool
 		shot.kind = ""
 
 
-func muzzle(tip: Node3D, at: Vector3, tint: Color, size := 1.0) -> void:
+func muzzle(tip: Node3D, at: Vector3, tint: Color, size := 1., way := Vector3.ZERO, lens := Callable()) -> void:
 	follow = tip
 	flash_left = FLASH
-	flash.global_position = at
-	flash.light_color = tint.lerp(Color("ffb364"),.75)
-	flash.light_energy = 3.2*size
-	flare.global_position = at
-	flare.mesh.material.set_shader_parameter("tint",tint.lerp(Color("ff9a3c"),.6))
-	flare.mesh.material.set_shader_parameter("spin",randf()*TAU)
-	flare.scale = Vector3.ONE*randf_range(.75,1.25)*size
-	flare.show()
+	first_frame = true
+	project = lens
+	shoot_axis = way if way!=Vector3.ZERO else tip.global_basis.z.normalized()
+	flash.global_position = at+shoot_axis*.08
+	flash.light_color = tint.lerp(Color("ffbd77"),.63)
+	lamp_power = 2.9*size
+	flash.light_energy = lamp_power
+	flare.ignite(flash.global_position,shoot_axis,tint,1.25*size,false)
 	var cloud: CPUParticles3D = smokes[take("smoke",smokes.size())]
 	cloud.one_shot = true
 	cloud.explosiveness = .8
 	cloud.color = Color(.62,.59,.55,.2)
 	cloud.initial_velocity_min = .4
 	cloud.initial_velocity_max = 1.5
-	cloud.direction = -tip.global_basis.z.normalized() if tip.is_inside_tree() else Vector3.UP
+	cloud.direction = shoot_axis
 	cloud.global_position = at
+	cloud.show()
 	cloud.restart()
 
 
-func burst(kind: String, at: Vector3, normal: Vector3) -> void:
+func burst(kind: String, at: Vector3, normal: Vector3, body: Object = null) -> void:
 	if not LOOK.has(kind):
 		return
 	var look: Dictionary = LOOK[kind]
 	var group: Array = bursts[take("burst",BURSTS)]
 	for i in 3:
+		group[i].show()
 		group[i].global_position = at+normal*.03
 		group[i].direction = normal
 	group[1].color = look.grain
 	group[2].color = look.dust
 	group[2].initial_velocity_min = .5
 	group[2].initial_velocity_max = 2.6 if kind=="dirt" else 1.7
-	if look.sparks:
+	group[2].gravity = Vector3(.15,.25,.1)
+	group[2].spread = 34
+	var fresh: bool = reactions and reactions.scatter(kind,at,normal,group[2],body)
+	if look.sparks and not fresh:
 		group[0].amount = look.sparks
 		group[0].restart()
-	if look.chips:
+	if look.chips and not fresh:
 		group[1].restart()
 	group[2].restart()
 
 
-func hole(kind: String, at: Vector3, normal: Vector3) -> void:
+func hole(kind: String, at: Vector3, normal: Vector3, hot := false) -> void:
+	if not MATERIAL.has(kind) or normal.length_squared()<.01:
+		return
 	var look: Dictionary = LOOK[kind]
 	var up := Vector3.RIGHT if absf(normal.y)>.98 else Vector3.UP
-	var face := Basis.looking_at(-normal,up).rotated(normal,randf()*TAU).scaled(Vector3.ONE*look.wide*randf_range(.8,1.2))
+	var turn := random.randf_range(-.24,.24) if kind=="wood" else random.randf()*TAU
+	var size: float = look.wide*random.randf_range(1.06,1.54)
+	var face := Basis.looking_at(-normal,up).rotated(normal,turn).scaled(Vector3.ONE*size)
 	var index := take("hole",HOLES)
-	holes.multimesh.set_instance_transform(index,Transform3D(face,at+normal*.006))
-	holes.multimesh.set_instance_color(index,look.hole)
+	var wet: float = reactions.moisture(at) if reactions else 0.
+	var variation := random.randi_range(0,2)
+	holes.multimesh.set_instance_transform(index,Transform3D(face,at+normal*.003))
+	holes.multimesh.set_instance_color(index,Color(1. if hot else .03,0,0,1))
+	holes.multimesh.set_instance_custom_data(index,Color(MATERIAL[kind],variation,wet,age))
+	glow_until = age+.9
 	holes.multimesh.visible_instance_count = maxi(holes.multimesh.visible_instance_count,index+1)
 
 
 func eject(at: Vector3, way: Vector3, ground: float) -> void:
 	var item: Dictionary = cases[take("case",CASES)]
+	item.rest = false
 	item.node.global_position = at
-	item.node.rotation = Vector3(randf()*TAU,randf()*TAU,0)
+	item.node.rotation = Vector3(random.randf()*TAU,random.randf()*TAU,0)
 	item.node.show()
-	item.merge({"way":way,"spin":Vector3(randf_range(9,24),randf_range(-14,14),randf_range(-9,9)),"floor":ground,"left":2.4,"rang":false},true)
+	item.merge({"way":way,"spin":Vector3(random.randf_range(9,24),random.randf_range(-14,14),random.randf_range(-9,9)),"floor":ground,"left":44. if reactions else 2.4,"rang":false},true)
 
 
 func clear() -> void:
 	holes.multimesh.visible_instance_count = 0
 	next.hole = 0
 	flash_left = 0
+	flash.light_energy = 0
+	flare.hide()
+	if reactions:
+		reactions.clear()
+	for pt in smokes:
+		pt.emitting = false
+		pt.hide()
+	for burst_nodes in bursts:
+		for pt in burst_nodes:
+			pt.emitting = false
+			pt.hide()
 	for shot in rounds:
 		shot.live = false
 		shot.node.hide()
@@ -177,6 +206,11 @@ func land(shot: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
+	age += delta
+	if glow_until>0.:
+		holes.multimesh.mesh.material.set_shader_parameter("elapsed",age)
+		if age>glow_until:
+			glow_until = 0.
 	for shot in rounds:
 		if not shot.live:
 			continue
@@ -190,10 +224,18 @@ func _process(delta: float) -> void:
 		shot.paint.set_shader_parameter("head",shot.from+shot.way*head)
 		shot.node.show()
 		shot.gone += shot.speed*delta
-	flash_left = maxf(0,flash_left-delta)
-	if flash_left==0:
-		flash.light_energy = 0
-		flare.hide()
+	if flash_left>0.:
+		flash_left = maxf(0,flash_left-(minf(delta,.008) if first_frame else delta))
+		first_frame = false
+		var fraction := flash_left/FLASH
+		flash.light_energy = lamp_power*fraction*fraction
+		flare.after(1.-fraction)
+		if is_instance_valid(follow) and project.is_valid():
+			var at: Vector3 = project.call(follow.global_position)
+			flare.global_position = at+shoot_axis*.08
+			flash.global_position = flare.global_position
+	if reactions:
+		return
 	for item in cases:
 		if item.left<=0:
 			continue

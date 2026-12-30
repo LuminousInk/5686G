@@ -33,7 +33,9 @@ var push := 0.0
 var push_speed := 0.0
 var twist := 0.0
 var sway := Vector2.ZERO
-var stride := 0.0
+var meter: RefCounted
+var home := HIP
+var rest := HIP_TURN
 var clock := 0.0
 var reload_left := 0.0
 var loading := 0
@@ -86,6 +88,9 @@ func show_weapon(index: int, swapped: bool) -> void:
 	cell = null
 	sighted = false
 	rigged = null
+	meter = null
+	home = HIP
+	rest = HIP_TURN
 	reload_time = RELOAD
 	var root := Visuals.pivot(self,"VisualRoot")
 	var spec: Dictionary = game.weapon
@@ -108,13 +113,19 @@ func show_weapon(index: int, swapped: bool) -> void:
 		game.yard.block(root,Vector3(.05,.08,.08),Vector3(0,.015,.09),Color("90593c"))
 		Visuals.pivot(root,"MuzzlePoint",Vector3(0,.09,-.2-index*.025))
 	muzzle = root.find_child("MuzzlePoint",true,false)
-	shot.arm(muzzle,LASER if laser else Color("ffb364"))
+	shot.arm(muzzle,LASER if laser else Color("ffb364"),on_screen)
 	dress(root)
+	if model and model.find_child("Needle",true,false) and Visuals.source(spec.get("mesh_path")).begins_with(Visuals.BUNDLED):
+		meter = preload("res://afterstorm/meter.gd").new()
+		home = Vector3(.167,-.218,-.404)
+		rest = Vector3(.024,.105,-.088)
+		meter.setup(self,model)
 	if model and not rigged:
 		if not hands:
 			wear_hands()
 		if hands:
 			root.add_child(hands)
+			hands.fit(meter!=null)
 	reset()
 	swap_left = SWAP if swapped else 0.0
 
@@ -140,17 +151,19 @@ func reset() -> void:
 	place_reload(0,1)
 
 
-func fire(finish: Vector3, soft: bool, feel: Dictionary) -> void:
+func fire(finish: Vector3, soft: bool, feel: Dictionary, contact := true) -> void:
 	reload_left = 0
 	swap_left = 0
 	calm = .45
+	if meter:
+		meter.pull()
 	if rigged:
 		rigged.act("fire")
 	push_speed = (1.7 if soft else 2.7)*feel.kick*Feel.live.recoil
 	twist = randf_range(-.05,.05)*feel.roll*Feel.live.roll
 	# Draw the already accepted shot; the hit was resolved before this call. Bullets are drawn by the pool.
 	if laser:
-		shot.fire(on_screen(muzzle.global_position),finish,true)
+		shot.fire(on_screen(muzzle.global_position),finish,true,contact)
 
 
 func begin_reload(taken := 0) -> void:
@@ -166,18 +179,19 @@ func _process(delta: float) -> void:
 	calm = maxf(0,calm-delta)
 	var walker: FPSController = game.player
 	var speed := Vector2(walker.velocity.x,walker.velocity.z).length() if walker.is_on_floor() else 0.0
-	aim = ease_to(aim,1.0 if game.armory.aiming else 0.0,14,delta)
+	aim = ease_to(aim,1.0 if game.armory.aiming else 0.0,Feel.live.ads_speed,delta)
 	var running: bool = walker.sprinting and speed>5 and not game.armory.aiming and calm<=0 and reload_left<=0
 	sprint = ease_to(sprint,1.0 if running else 0.0,9,delta)
 	# Trail the view slightly behind fast looks.
 	var look := walker.camera.global_basis
 	var moved := (last_look.inverse()*look).get_euler()
 	last_look = look
-	sway = (sway+Vector2(moved.y,moved.x)*.55).limit_length(.07)*exp(-11*delta)
-	stride += speed*delta*1.9
+	sway = (sway+Vector2(moved.y,moved.x)*.55*Feel.live.sway).limit_length(.07)*exp(-11*delta)
+	var stride := walker.step_phase-.4
 	var hold := lerpf(1.0,.16,aim)
-	var bob := Vector3(sin(stride)*.0075,-absf(cos(stride))*.009,0)*minf(speed/4.5,1.4)*hold
-	bob += Vector3(sin(clock*.9)*.0014,sin(clock*1.7)*.0021,0)*hold
+	var bob := Vector3(sin(stride)*.0075,-cos(stride*2.)*.005,.004*sin(stride*2.))*walker.motion_weight
+	bob += Vector3(sin(clock*.86)*.0014,sin(clock*1.7)*.0021-walker.landing_weight*.018,0)
+	bob *= hold*Feel.live.bob
 	# Exact damped oscillator for the same 430/30 spring, stable through a long render frame.
 	var omega := sqrt(205.0)
 	var angle := omega*delta
@@ -189,7 +203,8 @@ func _process(delta: float) -> void:
 	push = decay*(old_push*cosine+(old_speed+15.0*old_push)*sine)
 	push_speed = decay*(old_speed*cosine-(15.0*old_speed+430.0*old_push)*sine)
 	twist *= exp(-9*delta)
-	reload_left = maxf(0,reload_left-delta)
+	if loading==0:
+		reload_left = maxf(0,reload_left-delta)
 	swap_left = maxf(0,swap_left-delta)
 	var tilt := place_reload(1-reload_left/reload_time if reload_left>0 and not rigged else 0.0,1-exp(-34*delta))
 	# Lower the weapon while placing yard pieces or driving.
@@ -197,9 +212,9 @@ func _process(delta: float) -> void:
 	stow = move_toward(stow,1.0 if away else 0.0,delta/HOLSTER)
 	visible = stow<1
 	var drop := smoothstep(0,1,maxf(swap_left/SWAP,stow))
-	position = HIP.lerp(ADS,aim)+bob+Vector3(-sway.x*.5,sway.y*.4,push*lerpf(1,.6,aim))
-	position += Vector3(-.005,-.02,-.135)*tilt+Vector3(0,-.3,.08)*drop+Vector3(.02,-.015,-.12)*sprint
-	rotation = HIP_TURN.lerp(ADS_TURN,aim)+Vector3(sway.y,sway.x,-sway.x*.8)*hold
+	position = home.lerp(ADS,aim)+bob+Vector3(-sway.x*.5,sway.y*.4,push*lerpf(1,.6,aim))
+	position += (Vector3(-.015,.012,-.065) if meter else Vector3(-.005,-.02,-.135))*tilt+Vector3(0,-.3,.08)*drop+Vector3(.02,-.015,-.12)*sprint
+	rotation = rest.lerp(ADS_TURN,aim)+Vector3(sway.y,sway.x,-sway.x*.8*Feel.live.roll)*hold
 	rotation += Vector3(push*lerpf(2.1,.7,aim),0,twist*lerpf(1,.4,aim))
 	rotation += Vector3(.16,-.1,-.42)*tilt+Vector3(-.75,.1,0)*drop+Vector3(-.22,.62,.12)*sprint
 	# The back of the receiver faces the eye when aiming, so lift the key a little.
@@ -208,6 +223,8 @@ func _process(delta: float) -> void:
 	# The rear sight folds flat until the rifle comes up.
 	if sighted:
 		irons.leaf.rotation.x = lerpf(-1.5,0,smoothstep(.1,.75,aim))
+	if meter:
+		meter.tick(delta)
 	shot.tick(delta)
 	follow()
 
@@ -233,6 +250,8 @@ func place_reload(phase: float, ease_by: float) -> float:
 	var seat := smoothstep(.66,.69,phase)*(1-smoothstep(.69,.78,phase))
 	shown = shown.lerp(Vector4(reach,clear,away,seat),ease_by)
 	var travel := Vector3(-.07,.01,.01)*shown.y+Vector3(-.12,-.23,.06)*shown.z
+	if meter:
+		travel = Vector3(-.048,.005,.004)*shown.y+Vector3(-.092,-.246,.069)*shown.z
 	if cell:
 		cell.position = cell_home+cell.get_parent().transform.basis.inverse()*travel
 	if hands:
@@ -250,21 +269,7 @@ func on_screen(point: Vector3) -> Vector3:
 
 # Draw the held art over nearby walls instead of letting it cut through them.
 static func dress(root: Node3D) -> void:
-	for mesh: MeshInstance3D in root.find_children("*","MeshInstance3D",true,false):
-		mesh.layers = LAYER
-		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		for i in mesh.get_surface_override_material_count():
-			var paint := mesh.get_active_material(i)
-			if paint is BaseMaterial3D:
-				paint = paint.duplicate()
-				paint.use_z_clip_scale = true
-				paint.z_clip_scale = .3
-				paint.use_fov_override = true
-				paint.fov_override = LENS
-				if mesh.material_override:
-					mesh.material_override = paint
-				else:
-					mesh.set_surface_override_material(i,paint)
+	preload("res://afterstorm/held_lens.gd").dress(root,LAYER,LENS)
 
 
 static func ease_to(value: float, target: float, rate: float, delta: float) -> float:

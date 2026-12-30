@@ -7,6 +7,9 @@ const ASSET := "res://archive/viewmodel/wrist_unit.gltf"
 const PAGE := Vector2(696,477)
 const GLASS := Vector2(.1,.0685)
 const CENTRE := Vector2(.012,.007)
+# The CRT surface is a shallow paraboloid, 2.4 mm proud at its centre.
+const CROWN := .0142
+const SAG := Vector2(.005952,.003648)
 # Along the forearm bone, then out from it.
 const SEAT := Vector3(-.225,0,-.043)
 const RAISED := Vector3(-.0015,.0045,-.146)
@@ -18,7 +21,8 @@ var hands: HeldHands
 var unit: Node3D
 var glass: MeshInstance3D
 var tube: SubViewport
-var page: Page
+var page
+var phosphor: MeshInstance2D
 var crt := ShaderMaterial.new()
 var glow: OmniLight3D
 var needle: Node3D
@@ -35,14 +39,6 @@ var seen := Vector2i(-1,-1)
 var turns := Vector2.ZERO
 var sound: PadSound
 var was_up := false
-
-
-# The same page renderer, sized for the tube.
-class Page extends PadScreen:
-	func _process(_delta: float) -> void:
-		if game.pad.tab>=0:
-			kind = "pad"
-			queue_redraw()
 
 
 func setup(session) -> void:
@@ -79,9 +75,10 @@ func setup(session) -> void:
 
 
 static func fit() -> Node3D:
-	if not ResourceLoader.exists(ASSET,"PackedScene"):
+	var path := Visuals.source(ASSET)
+	if path.is_empty():
 		return null
-	return (load(ASSET) as PackedScene).instantiate()
+	return (load(path) as PackedScene).instantiate()
 
 
 func light(at: Vector3, color: Color, energy: float, reach: float) -> OmniLight3D:
@@ -105,30 +102,30 @@ func build_tube() -> void:
 	tube.disable_3d = true
 	tube.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(tube)
-	page = Page.new()
+	page = preload("res://gameplay/wrist_page.gd").new()
 	page.game = game
-	page.base = 24
-	page.dim = .7
 	page.size = PAGE
 	tube.add_child(page)
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var copy := BackBufferCopy.new()
-	copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
-	tube.add_child(copy)
-	var face := ColorRect.new()
-	face.size = PAGE
+	# The live page follows the actual curved screen in the native canvas.
+	# It shares the glass UVs and forearm pose, independent of TAA and FSR.
 	crt.shader = preload("res://gameplay/crt.gdshader")
-	face.material = crt
-	tube.add_child(face)
+	crt.set_shader_parameter("glass",GLASS)
+	crt.set_shader_parameter("centre",CENTRE)
+	crt.set_shader_parameter("sag",SAG)
+	crt.set_shader_parameter("crown",CROWN)
+	phosphor = MeshInstance2D.new()
+	phosphor.mesh = glass.mesh
+	phosphor.material = crt
+	phosphor.texture = tube.get_texture()
+	phosphor.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	phosphor.hide()
+	add_child(phosphor)
+	RenderingServer.frame_pre_draw.connect(project)
 	var paint := StandardMaterial3D.new()
-	paint.albedo_color = Color("0a0705")
-	paint.roughness = .3
-	paint.metallic_specular = .22
-	paint.emission_enabled = true
-	paint.emission = Color.BLACK
-	paint.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
-	paint.emission_texture = tube.get_texture()
-	paint.emission_energy_multiplier = 1.3
+	paint.albedo_color = Color("090704")
+	paint.roughness = .28
+	paint.metallic_specular = .21
 	glass.set_surface_override_material(0,paint)
 
 
@@ -137,7 +134,8 @@ func ready_to_show() -> bool:
 	if not unit or not is_inside_tree():
 		return false
 	var frame := get_viewport().get_visible_rect().size
-	return frame.x>760 and frame.x/frame.y>1.25
+	var pixels := get_viewport().get_screen_transform().x.length()
+	return frame.x*pixels>760 and frame.y>0 and frame.x/frame.y>1.25
 
 
 func up() -> bool:
@@ -155,8 +153,10 @@ func _process(delta: float) -> void:
 		sound.cue("raise" if raised else "lower")
 	tube.render_target_update_mode = SubViewport.UPDATE_ALWAYS if visible else SubViewport.UPDATE_DISABLED
 	if not visible:
+		phosphor.hide()
 		seen = Vector2i(-1,-1)
 		power = 0
+		page.stamp.clear()
 		last_look = game.player.camera.global_basis
 		return
 	clock += delta
@@ -175,6 +175,19 @@ func _process(delta: float) -> void:
 	move_controls(delta)
 
 
+# BoneAttachment3D updates after the arm pose. Read that same frame's
+# transformation immediately before drawing, including a rapid turn.
+func project() -> void:
+	phosphor.visible = power>0 and is_visible_in_tree() and not get_viewport().disable_3d
+	if not phosphor.visible:
+		return
+	var frame := get_viewport().get_visible_rect().size
+	var lens: Transform3D = game.player.camera.global_transform.affine_inverse()*glass.global_transform
+	phosphor.position = frame*.5
+	crt.set_shader_parameter("lens",lens)
+	crt.set_shader_parameter("focal",frame.y*.5/tan(deg_to_rad(Viewmodel.LENS*.5)))
+
+
 func move_arm(delta: float) -> void:
 	var look: Basis = game.player.camera.global_basis
 	var moved := (last_look.inverse()*look).get_euler()
@@ -190,6 +203,10 @@ func move_arm(delta: float) -> void:
 	var fore := Vector3(.86,.42,-.5).lerp(Vector3(1,.012,-.02),roll)
 	var back := Vector3(-.25,.95,.35).lerp(Vector3(.02,.035,1),roll)
 	hands.present(at,fore,back,Vector3(1,.02,-.16))
+	# Input may arrive before the deferred BoneAttachment3D update.
+	# Synchronize just the buckle so the ray sees this frame's pose.
+	var buckle := unit.get_parent() as BoneAttachment3D
+	buckle.transform = hands.rig.get_bone_global_pose(buckle.bone_idx)
 
 
 func move_controls(delta: float) -> void:
@@ -218,7 +235,13 @@ func touch(point: Vector2) -> Vector2:
 	var home := glass.global_transform.affine_inverse()
 	var start := home*eye.origin
 	var way := home.basis*(eye.basis*ray)
-	var hit := start+way*((.0135-start.y)/way.y)
-	var at := Vector2((hit.x-CENTRE.x)/GLASS.x,(hit.z+CENTRE.y)/GLASS.y)
+	if absf(way.y)<.00001:
+		return Vector2(-1,-1)
+	var depth := CROWN
+	var at := Vector2.ZERO
+	for i in 3:
+		var hit := start+way*((depth-start.y)/way.y)
+		at = Vector2((hit.x-CENTRE.x)/GLASS.x,(hit.z+CENTRE.y)/GLASS.y)
+		depth = CROWN-(at*at).dot(SAG)
 	at *= 1+at.length_squared()*.09
 	return (at+Vector2(.5,.5))*PAGE

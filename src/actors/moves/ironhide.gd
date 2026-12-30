@@ -38,6 +38,8 @@ func stand() -> bool:
 func run() -> void:
 	super()
 	left -= 1
+	if step in [RAISE,BURST] and body.has_meta("rifle_pose"):
+		body.get_meta("rifle_pose").sight(brain.eyes.spot()+Vector3.UP*1.05)
 	match step:
 		RAISE:
 			brain.face(brain.eyes.spot())
@@ -67,9 +69,13 @@ func run() -> void:
 func advance() -> void:
 	brain.face(brain.eyes.spot(),.045)
 	if body.position.distance_to(brain.eyes.spot())>4.5:
+		if body.has_meta("rifle_pose") and brain.animator.current_animation=="aim":
+			brain.show_clip("run")
 		brain.legs.slide(-body.basis.z*brain.spec.speed*.55/60)
 		brain.legs.settle()
-		brain.legs.gait(brain.spec.speed*.8)
+		brain.legs.gait(brain.spec.speed*.55)
+	elif body.has_meta("rifle_pose"):
+		brain.show_clip("aim")
 	elif brain.animator:
 		brain.animator.speed_scale = .25
 

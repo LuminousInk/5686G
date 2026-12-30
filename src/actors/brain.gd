@@ -61,7 +61,7 @@ func setup(body: CharacterBody3D, session, profile: Dictionary) -> void:
 		states[id] = state
 		add_child(state)
 	initial_state = states.patrol
-	flash = actor.get_node_or_null("VisualRoot/Flash")
+	flash = actor.get_meta("muzzle_flash") if actor.has_meta("muzzle_flash") else actor.get_node_or_null("VisualRoot/Flash")
 	initialize(actor)
 	set_active(true)
 
@@ -89,6 +89,8 @@ func die() -> void:
 		Rig.animate(actor,"die")
 	elif form.has("die"):
 		Rig.animate(actor,form.die)
+	elif animator and animator.has_meta("stride") and animator.has_animation("die"):
+		Rig.animate(actor,"die")
 	else:
 		actor.create_tween().tween_property(actor.get_node("VisualRoot"),"rotation:x",1.53,.35)
 	if actor.has_meta("lane"):
@@ -214,6 +216,8 @@ func act() -> bool:
 func attack(interval: int) -> void:
 	enter("attack")
 	face(eyes.spot())
+	if actor.has_meta("rifle_pose"):
+		actor.get_meta("rifle_pose").sight(eyes.spot()+Vector3.UP)
 	if windup>0:
 		windup -= 1
 	elif windup<0 and cooldown==0:
@@ -223,7 +227,7 @@ func attack(interval: int) -> void:
 	if windup!=0:
 		return
 	windup = -1
-	if form.has("muzzle") or spec.archetype in ["bot","deathclaw"]:
+	if (form.has("muzzle") and not actor.has_meta("rifle_pose")) or spec.archetype in ["bot","deathclaw"]:
 		swing()
 	# Let each swing finish before the next one starts.
 	cooldown = maxi(interval,form.get("length",LENGTH.get(spec.archetype,0)))-int(form.get("windup",WINDUP.get(spec.archetype,0)))
@@ -238,6 +242,8 @@ func attack(interval: int) -> void:
 
 
 func bang(pitch := 1.0) -> void:
+	if actor.has_meta("rifle_pose"):
+		actor.get_meta("rifle_pose").kick(bulk>0)
 	flash.rotation.z = randf()*PI
 	flash.show()
 	flash_until = maxi(0,cooldown-3)
@@ -273,6 +279,9 @@ func posture(want: Vector2, rate := .16) -> void:
 	if lean.distance_to(want)<.004:
 		lean = want
 	var look: Node3D = actor.get_node("VisualRoot")
+	if actor.has_meta("terrain_pose"):
+		actor.get_meta("terrain_pose").brace = lean
+		return
 	# Physical bones may not be scaled, so people and ghouls only lean.
 	if not actor.has_meta("rag"):
 		look.scale = look.get_meta("size",Vector3.ONE)*Vector3(1+lean.y*.35,1-lean.y,1+lean.y*.35)

@@ -9,6 +9,7 @@ var hp := 100
 var ap := 100
 var rounds := MAG
 var delay := 0
+var reload_cycle := preload("res://gameplay/reload_cycle.gd").new()
 var hit := 0
 var looted := {}
 var message := ""
@@ -206,6 +207,7 @@ func shoot() -> bool:
 	if hp == 0 or modal or delay > 0:
 		return false
 	if rounds == 0:
+		sounds.cue("dry")
 		notify("Empty   ·   R  Reload" if bag.count(weapon.ammo_id)>0 else "No reserve ammo")
 		return false
 	if ap < weapon.energy_cost:
@@ -230,9 +232,8 @@ func reload_weapon() -> bool:
 		return false
 	rounds += n
 	audio.spatial("combat.reload",player.camera.global_position)
-	delay = 18-progress.bonus("reload")
+	delay = reload_cycle.begin(self,n)
 	armory.aiming = false
-	armory.view.begin_reload(n)
 	return true
 
 
@@ -271,6 +272,7 @@ func interact() -> bool:
 
 func _physics_process(_delta: float) -> void:
 	delay = maxi(0,delay-1)
+	reload_cycle.advance(self)
 	hit = maxi(0,hit-1)
 	ttl = maxi(0,ttl-1)
 	if delay == 0 and pad.tab < 0:

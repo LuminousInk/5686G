@@ -1,0 +1,2175 @@
+{
+  "sources": {
+    "100-cc0-metal-and-wood-sfx": {
+      "url": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip",
+          "size": 1990361,
+          "sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878"
+        }
+      ]
+    },
+    "100-cc0-sfx": {
+      "url": "https://opengameart.org/content/100-cc0-sfx",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/100-CC0-SFX_0.zip",
+          "size": 2921904,
+          "sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706"
+        }
+      ]
+    },
+    "100-cc0-sfx-2": {
+      "url": "https://opengameart.org/content/100-cc0-sfx-2",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/sfx_100_v2.zip",
+          "size": 2367871,
+          "sha256": "0fc61b4494e2e893c0c015ced4877b3f689c7d84a48cb61daecd7ddb52db797b"
+        }
+      ]
+    },
+    "11-male-human-paindeath-sounds": {
+      "url": "https://opengameart.org/content/11-male-human-paindeath-sounds",
+      "licence": "CC-BY 3.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/michelbaradari-human.7z",
+          "size": 511684,
+          "sha256": "52c7fde802741168d87f226a343b338fce18aef47b9fd93100a0e5f47f3e0b34"
+        }
+      ]
+    },
+    "15-monster-gruntpaindeath-sounds": {
+      "url": "https://opengameart.org/content/15-monster-gruntpaindeath-sounds",
+      "licence": "CC-BY 3.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/michelbaradari-monsters.7z",
+          "size": 794568,
+          "sha256": "08a538200e43c2d0e148fc330b4d4325f42aa4359aba3c643b784341facdf8ed"
+        }
+      ]
+    },
+    "15-vocal-male-strainhurtpainjump-sounds": {
+      "url": "https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/slightscreams.7z",
+          "size": 1444637,
+          "sha256": "3220b234efed17305bef05fe82c5d2e2b38302ae02b0d188021af9b045499a1e"
+        }
+      ]
+    },
+    "2-high-quality-explosions": {
+      "url": "https://opengameart.org/content/2-high-quality-explosions",
+      "licence": "CC-BY 3.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/explosions.7z",
+          "size": 409787,
+          "sha256": "17225b583e7dd40462fa7c57b880d8cc226a650073e231aba99bc91aa4f87e5b"
+        }
+      ]
+    },
+    "50-rpg-sound-effects": {
+      "url": "https://opengameart.org/content/50-rpg-sound-effects",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/RPGsounds_Kenney.zip",
+          "size": 690952,
+          "sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231"
+        }
+      ]
+    },
+    "80-cc0-creature-sfx": {
+      "url": "https://opengameart.org/content/80-cc0-creature-sfx",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip",
+          "size": 1885648,
+          "sha256": "5d4002eea42f278e76543bb36e8ddd2cb978588a13271984191d8228f5d26768"
+        }
+      ]
+    },
+    "80-cc0-creture-sfx-2": {
+      "url": "https://opengameart.org/content/80-cc0-creture-sfx-2",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/80-CC0-creature-sfx-2.zip",
+          "size": 1890174,
+          "sha256": "6d251aeaaaa9c2fffed8fc2f64bab3104725ceabf9259a8441994e7a20cfe22f"
+        }
+      ]
+    },
+    "80-cc0-rpg-sfx": {
+      "url": "https://opengameart.org/content/80-cc0-rpg-sfx",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip",
+          "size": 1845114,
+          "sha256": "1c2f06ff4e8563b5b8b745b23cf213c1474142a69bb82bd8f5e10d9b3f7a7bbd"
+        }
+      ]
+    },
+    "aargh-male-screams": {
+      "url": "https://opengameart.org/content/aargh-male-screams",
+      "licence": "CC-BY 3.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/aargh.zip",
+          "size": 72246,
+          "sha256": "c7b5d1987502b3c398666f325c8afca083b9d5387f4fb00cc5873d82d858eb62"
+        }
+      ]
+    },
+    "big-scary-troll-sounds": {
+      "url": "https://opengameart.org/content/big-scary-troll-sounds",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/troll-roars_0.ogg",
+          "size": 126464,
+          "sha256": "7dc09cc3c3e424b66ac564ac83ac89ee91885c964780694d13f2c4957ac813c7"
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/troll-idle-noises_0.ogg",
+          "size": 291562,
+          "sha256": "67d1e35bca545c9c17618333265deb90ed506d14e5b45ea730ef012695bd682a"
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/scrapped-troll-sounds.ogg",
+          "size": 116947,
+          "sha256": "90f2111887c0ad1569f1e91da8044aa15f605a3e30f7abb8f4475adb848a1f4e"
+        }
+      ]
+    },
+    "car-engine-start-01": {
+      "url": "https://opengameart.org/content/car-engine-start-01",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/generic_car_startengine.wav",
+          "size": 291074,
+          "sha256": "fa9c199daf6b06a53267f32d764fb19522fc364304ad009bf8b6e392adbe5654"
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/generic_car_startengine_1.wav",
+          "size": 177842,
+          "sha256": "1f50e855d5924221017093117407274ec1c929e83ec0f1940b1d6cdd941fc8ff"
+        }
+      ]
+    },
+    "car-sound-effects-pack-low-quality": {
+      "url": "https://opengameart.org/content/car-sound-effects-pack-low-quality",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/car_sound_effects_pack.zip",
+          "size": 176220,
+          "sha256": "8c9b3e378fc23bdabb7e417308db88a415bff1eec409529c99b63fd5612cd887"
+        }
+      ]
+    },
+    "cc0-deep-monster-roar": {
+      "url": "https://opengameart.org/content/cc0-deep-monster-roar",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/monster_roar.wav",
+          "size": 1273958,
+          "sha256": "040d2841619c732098c30a638731317d13d7647e5ce1a75a3246219ce4b162ff"
+        }
+      ]
+    },
+    "crash-collision": {
+      "url": "https://opengameart.org/content/crash-collision",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/qubodup-crash.ogg",
+          "size": 23929,
+          "sha256": "e468ee00a6c94313cf4efcf347b5f4e51e98e629608be277a8f58feb5e2267ff"
+        }
+      ]
+    },
+    "crickets-ambient-noise-loopable": {
+      "url": "https://opengameart.org/content/crickets-ambient-noise-loopable",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/crickets_1.mp3",
+          "size": 184393,
+          "sha256": "5b5bd1f744087888c5623543c3ff80be9c2ce106093993e7c8a8492b0280b2c0"
+        }
+      ]
+    },
+    "engine-loop-heavy-vehicletank": {
+      "url": "https://opengameart.org/content/engine-loop-heavy-vehicletank",
+      "licence": "CC-BY 3.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/engine-loop-heavy-pack_0.7z",
+          "size": 2050816,
+          "sha256": "ceac9d023e0f1196339bcfc783c925be0f8c6f2e1f1f1fc438a0513f7ca35fc9"
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/engine_heavy_loop_0.wav",
+          "size": 704300,
+          "sha256": "11b053f13c40a8ea9926b16cc8ed51c67ad90bfe9b49e80cfd974500ded6a400"
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/engine_heavy_loop_0.mp3",
+          "size": 92355,
+          "sha256": "ff66d9bb936d228ce470d17af200f2f686a070c4e6def29d657de318917434d8"
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/engine_heavy_loop_1.ogg",
+          "size": 68615,
+          "sha256": "9a84cc646a16c27aa46c355db060f34e41cc3b54bbe24d1b85e135f400e20e4d"
+        }
+      ]
+    },
+    "fantozzis-footsteps-grasssand-stone": {
+      "url": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/Fantozzi-footsteps.7z",
+          "size": 476363,
+          "sha256": "415d360e0911c1c1c5355ee94023b772e6f4044f59b9b580610e7dbffd1840fd"
+        }
+      ]
+    },
+    "female-rpg-voice-starter-pack": {
+      "url": "https://opengameart.org/content/female-rpg-voice-starter-pack",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/RPG%20Voice%20Starter%20Pack.zip",
+          "size": 8794794,
+          "sha256": "6ad46457e66c25e1318f2d45251afc549df22c3cab05b553dd6717ca2a1c7d04"
+        }
+      ]
+    },
+    "female-screams": {
+      "url": "https://opengameart.org/content/female-screams",
+      "licence": "CC-BY 3.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/female_screams.zip",
+          "size": 39246,
+          "sha256": "7d824f9ad7040992e7e48ccc22b86eb6a6e632e162022a9f69f2e31e06b3f9a1"
+        }
+      ]
+    },
+    "footsteps": {
+      "url": "https://opengameart.org/content/footsteps-on-different-surfaces",
+      "licence": "CC-BY 3.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/footsteps_0.zip",
+          "size": 414824,
+          "sha256": "542564e7f6b3a0b89a0d08542438e030e77a46303855fe5bf1644a48185861e9"
+        }
+      ]
+    },
+    "gunshot-sounds": {
+      "url": "https://opengameart.org/content/gunshot-sounds",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/sounds.zip",
+          "size": 5504243,
+          "sha256": "5b3960083a94e18ee47bc84376615a476debc884b18f25b93ea4b6ab3f278e4f"
+        }
+      ]
+    },
+    "impact": {
+      "url": "https://opengameart.org/content/impact",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/qubodupImpact.7z",
+          "size": 130980,
+          "sha256": "98d72b55d6f78a32072439ed4d052fc43fdd80b8b409d18a9bb3150fc2ccd97b"
+        }
+      ]
+    },
+    "jc-sounds-mechanical-pack-vol-1": {
+      "url": "https://opengameart.org/content/jc-sounds-mechanical-pack-vol-1",
+      "licence": "CC-BY 4.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/mechanical_pack_vol_1.7z",
+          "size": 15483418,
+          "sha256": "a9ea71ca5a9b20a70d14121e09711ffdd8f4ec19828c5ba39c87fe34ba8ff307"
+        }
+      ]
+    },
+    "metal-interactions": {
+      "url": "https://opengameart.org/content/metal-interactions",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/metal_interactions.7z",
+          "size": 166271,
+          "sha256": "f9443ead6d1346d89c899e7916494ebc88f050073e1604f1e2f27851dba35a34"
+        }
+      ]
+    },
+    "monster-sound-effects-pack": {
+      "url": "https://opengameart.org/content/monster-sound-effects-pack",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/monster_sfx_pack.zip",
+          "size": 1427704,
+          "sha256": "f39c5ae356b1fc01284057ee48e35ec1a52fcc84bfa959b77d0a696adc8459e4"
+        }
+      ]
+    },
+    "monster-sound-pack-volume-1": {
+      "url": "https://opengameart.org/content/monster-sound-pack-volume-1",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/monster-sounds-volume-2.zip",
+          "size": 2024392,
+          "sha256": "f23b5691ac502cf03b58a353cb31f53e3cb93aeb65e654efc8482fd1829d7ef6"
+        }
+      ]
+    },
+    "robotic-mechanic-step-sounds": {
+      "url": "https://opengameart.org/content/robotic-mechanic-step-sounds",
+      "licence": "CC-BY 3.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/robotic.7z",
+          "size": 793553,
+          "sha256": "85884b663179ea372acb3b1f2af602eb438cebc7da5a21cb7d88f2cb11e00839"
+        }
+      ]
+    },
+    "sci-fi-sounds": {
+      "url": "https://opengameart.org/content/sci-fi-sounds",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/sci-fi_sounds.zip",
+          "size": 5875104,
+          "sha256": "119340f351a5098ad814f78719438c0da355a9ce8a4c8a3af6a8d48aa3d49e04"
+        }
+      ]
+    },
+    "sirens-and-alarm-noise": {
+      "url": "https://opengameart.org/content/sirens-and-alarm-noise",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/siren_0.mp3",
+          "size": 661211,
+          "sha256": "fabe96ad2116d310b38acc143780e1c47c3cb27227deda13f84ce8e3cfb2248b"
+        }
+      ]
+    },
+    "steam-boiler-sound-loop": {
+      "url": "https://opengameart.org/content/steam-boiler-sound-loop",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/generator_loop.wav",
+          "size": 3908118,
+          "sha256": "64b174cf8ef71e7f71aa03cf29864ab489f7be1f624456cab916043da38911bd"
+        }
+      ]
+    },
+    "steam-release-sounds": {
+      "url": "https://opengameart.org/content/steam-release-sounds",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/steam_hisses.zip",
+          "size": 622313,
+          "sha256": "7dc5ae6f43ef0e9a47b8333e1e1508463cb64877ab06baa0259c643a9ab4677f"
+        }
+      ]
+    },
+    "steam-whistle": {
+      "url": "https://opengameart.org/content/steam-whistle",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/steamwhistle_0.wav",
+          "size": 372482,
+          "sha256": "7325f18c0c43193f3c1a27b7d8f67173bbb0cff8bd49041e865c71195c27800c"
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/steam_whistle.wav",
+          "size": 409436,
+          "sha256": "0c8c1115767140baa19adee9ce131b7b00555cc62907049d1ee918a5aa4ab5d4"
+        }
+      ]
+    },
+    "thunder-lightning-ambience-field-recording": {
+      "url": "https://opengameart.org/content/thunder-lightning-ambience-field-recording",
+      "licence": "CC-BY 4.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/gregor_quendel_-_free_thunder_ambience_-_mp3_0.mp3",
+          "size": 27178560,
+          "sha256": "996d34046faa8e3e886f49eda1450c9a501bdec0e02f35804a2f1d0507d1bf78"
+        }
+      ]
+    },
+    "ui-sound-effects-library": {
+      "url": "https://opengameart.org/content/ui-sound-effects-library",
+      "licence": "CC-BY 3.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/UI%20Sound%20Library.zip",
+          "size": 3422691,
+          "sha256": "5746182721445e14a781514e905998fcdfc4bfc102af6e751cf5178ed93d81c5"
+        }
+      ]
+    },
+    "wind": {
+      "url": "https://opengameart.org/content/wind",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/wind.zip",
+          "size": 263555,
+          "sha256": "8f6185f6eb836a5c35c492e8dabd276e507ba3e4dca0e7d551d04c689d0c0d63"
+        }
+      ]
+    },
+    "zombies-sound-pack": {
+      "url": "https://opengameart.org/content/zombies-sound-pack",
+      "licence": "CC0 1.0",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/zombies.zip",
+          "size": 4667201,
+          "sha256": "8096ceeb4dac35d9eef9bfe0cc6649778d1eebf141b208d394ac338b9e5be314"
+        }
+      ]
+    }
+  },
+  "cuts": {
+    "shot_rifle_1.ogg": {
+      "recording": "gunshot-sounds:sks.wav@2.27+1.0",
+      "frames": 44100,
+      "peak_db": -4.8
+    },
+    "shot_rifle_2.ogg": {
+      "recording": "gunshot-sounds:sks.wav@5.98+1.5",
+      "frames": 66150,
+      "peak_db": -4.6
+    },
+    "shot_rifle_3.ogg": {
+      "recording": "gunshot-sounds:sks.wav@7.68+1.8",
+      "frames": 79380,
+      "peak_db": -4.9
+    },
+    "shot_rifle_4.ogg": {
+      "recording": "gunshot-sounds:sks.wav@9.69+1.6",
+      "frames": 70560,
+      "peak_db": -5.3
+    },
+    "shot_sniper_1.ogg": {
+      "recording": "gunshot-sounds:mosin.wav@0.41+1.2",
+      "frames": 52920,
+      "peak_db": -5.9
+    },
+    "shot_sniper_2.ogg": {
+      "recording": "gunshot-sounds:mosin.wav@3.54+1.3",
+      "frames": 57330,
+      "peak_db": -6.3
+    },
+    "shot_sniper_3.ogg": {
+      "recording": "gunshot-sounds:mosin.wav@8.82+1.7",
+      "frames": 74970,
+      "peak_db": -6.3
+    },
+    "shot_shotgun_1.ogg": {
+      "recording": "gunshot-sounds:shotty.wav",
+      "frames": 30779,
+      "peak_db": -3.2
+    },
+    "shot_distant_1.ogg": {
+      "recording": "gunshot-sounds:sks.wav@2.27+1.0",
+      "frames": 44100,
+      "peak_db": -2.2
+    },
+    "shot_distant_2.ogg": {
+      "recording": "gunshot-sounds:mosin.wav@3.54+1.3",
+      "frames": 57330,
+      "peak_db": -4.2
+    },
+    "shot_distant_3.ogg": {
+      "recording": "gunshot-sounds:sks.wav@7.68+1.8",
+      "frames": 79380,
+      "peak_db": -2.8
+    },
+    "shot_laser_1.ogg": {
+      "recording": "sci-fi-sounds:laserLarge_000.ogg",
+      "frames": 30428,
+      "peak_db": -2.7
+    },
+    "shot_laser_2.ogg": {
+      "recording": "sci-fi-sounds:laserLarge_002.ogg",
+      "frames": 30428,
+      "peak_db": -2.4
+    },
+    "shot_laser_3.ogg": {
+      "recording": "sci-fi-sounds:laserLarge_003.ogg",
+      "frames": 30428,
+      "peak_db": -1.9
+    },
+    "shot_laser_4.ogg": {
+      "recording": "sci-fi-sounds:laserLarge_004.ogg",
+      "frames": 30428,
+      "peak_db": -2.7
+    },
+    "shot_laser_small_1.ogg": {
+      "recording": "sci-fi-sounds:laserSmall_001.ogg",
+      "frames": 30428,
+      "peak_db": -2.5
+    },
+    "shot_laser_small_2.ogg": {
+      "recording": "sci-fi-sounds:laserSmall_002.ogg",
+      "frames": 30428,
+      "peak_db": -2.5
+    },
+    "shot_laser_small_3.ogg": {
+      "recording": "sci-fi-sounds:laserSmall_003.ogg",
+      "frames": 30428,
+      "peak_db": -1.7
+    },
+    "shot_laser_small_4.ogg": {
+      "recording": "sci-fi-sounds:laserRetro_002.ogg",
+      "frames": 30428,
+      "peak_db": -3.0
+    },
+    "gun_reload_1.ogg": {
+      "recording": "metal-interactions:metal_interaction1.wav",
+      "frames": 24646,
+      "peak_db": -5.2
+    },
+    "gun_reload_2.ogg": {
+      "recording": "metal-interactions:metal_interaction2.wav",
+      "frames": 21989,
+      "peak_db": -5.8
+    },
+    "gun_reload_3.ogg": {
+      "recording": "jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Lock Mechanism_Lock_01.wav",
+      "frames": 13741,
+      "peak_db": -2.6
+    },
+    "gun_reload_4.ogg": {
+      "recording": "jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Lock Mechanism_Lock_02.wav",
+      "frames": 12413,
+      "peak_db": -2.7
+    },
+    "impact_flesh_1.ogg": {
+      "recording": "impact:qubodupImpactMeat01.flac",
+      "frames": 20297,
+      "peak_db": -2.3
+    },
+    "impact_flesh_2.ogg": {
+      "recording": "impact:qubodupImpactMeat02.flac",
+      "frames": 20066,
+      "peak_db": -4.3
+    },
+    "impact_flesh_3.ogg": {
+      "recording": "100-cc0-sfx-2:sfx100v2_hit_01.ogg",
+      "frames": 11575,
+      "peak_db": -3.9
+    },
+    "impact_metal_1.ogg": {
+      "recording": "impact:qubodupImpactMetal.flac",
+      "frames": 13379,
+      "peak_db": -4.2
+    },
+    "impact_metal_2.ogg": {
+      "recording": "sci-fi-sounds:impactMetal_000.ogg",
+      "frames": 16563,
+      "peak_db": -4.4
+    },
+    "impact_metal_3.ogg": {
+      "recording": "sci-fi-sounds:impactMetal_001.ogg",
+      "frames": 30322,
+      "peak_db": -2.3
+    },
+    "impact_metal_4.ogg": {
+      "recording": "sci-fi-sounds:impactMetal_002.ogg",
+      "frames": 13747,
+      "peak_db": -2.1
+    },
+    "impact_metal_5.ogg": {
+      "recording": "sci-fi-sounds:impactMetal_003.ogg",
+      "frames": 23637,
+      "peak_db": -5.2
+    },
+    "impact_dirt_1.ogg": {
+      "recording": "impact:qubodupImpactStone.flac",
+      "frames": 10905,
+      "peak_db": -2.5
+    },
+    "impact_dirt_2.ogg": {
+      "recording": "100-cc0-sfx-2:sfx100v2_stones_01.ogg",
+      "frames": 15986,
+      "peak_db": -1.7
+    },
+    "impact_dirt_3.ogg": {
+      "recording": "100-cc0-sfx-2:sfx100v2_stones_02.ogg",
+      "frames": 15430,
+      "peak_db": -2.5
+    },
+    "impact_dirt_4.ogg": {
+      "recording": "100-cc0-sfx-2:sfx100v2_stones_03.ogg",
+      "frames": 17775,
+      "peak_db": -2.6
+    },
+    "impact_dirt_5.ogg": {
+      "recording": "80-cc0-rpg-sfx:stones_04.ogg",
+      "frames": 9523,
+      "peak_db": -2.3
+    },
+    "impact_wood_1.ogg": {
+      "recording": "impact:qubodupImpactWood.flac",
+      "frames": 13970,
+      "peak_db": -3.9
+    },
+    "impact_wood_2.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:wood_hit_01.ogg",
+      "frames": 8636,
+      "peak_db": -2.4
+    },
+    "impact_wood_3.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:wood_hit_02.ogg",
+      "frames": 11824,
+      "peak_db": -2.4
+    },
+    "impact_wood_4.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:wood_hit_03.ogg",
+      "frames": 11863,
+      "peak_db": -2.8
+    },
+    "impact_glass_1.ogg": {
+      "recording": "100-cc0-sfx-2:sfx100v2_glass_02.ogg",
+      "frames": 16166,
+      "peak_db": -5.2
+    },
+    "impact_glass_2.ogg": {
+      "recording": "100-cc0-sfx-2:sfx100v2_glass_03.ogg",
+      "frames": 16607,
+      "peak_db": -5.0
+    },
+    "impact_glass_3.ogg": {
+      "recording": "100-cc0-sfx-2:sfx100v2_glass_05.ogg",
+      "frames": 20522,
+      "peak_db": -6.8
+    },
+    "explosion_big_1.ogg": {
+      "recording": "2-high-quality-explosions:explode.wav",
+      "frames": 63284,
+      "peak_db": -2.9
+    },
+    "explosion_big_2.ogg": {
+      "recording": "sci-fi-sounds:explosionCrunch_003.ogg",
+      "frames": 68505,
+      "peak_db": -4.4
+    },
+    "explosion_small_1.ogg": {
+      "recording": "2-high-quality-explosions:explodemini.wav",
+      "frames": 59638,
+      "peak_db": -2.3
+    },
+    "explosion_small_2.ogg": {
+      "recording": "sci-fi-sounds:explosionCrunch_001.ogg",
+      "frames": 59834,
+      "peak_db": -5.8
+    },
+    "explosion_small_3.ogg": {
+      "recording": "sci-fi-sounds:explosionCrunch_000.ogg",
+      "frames": 33485,
+      "peak_db": -5.3
+    },
+    "explosion_distant_1.ogg": {
+      "recording": "sci-fi-sounds:lowFrequency_explosion_000.ogg",
+      "frames": 66905,
+      "peak_db": -5.8
+    },
+    "explosion_distant_2.ogg": {
+      "recording": "2-high-quality-explosions:explode.wav",
+      "frames": 63284,
+      "peak_db": -3.1
+    },
+    "engine_idle_1.ogg": {
+      "recording": "engine-loop-heavy-vehicletank:WAV/engine_heavy_loop.wav",
+      "frames": 174565,
+      "peak_db": -8.9
+    },
+    "engine_low_1.ogg": {
+      "recording": "engine-loop-heavy-vehicletank:WAV/faster_speeds/engine_heavy_slow_loop.wav",
+      "frames": 158559,
+      "peak_db": -8.8
+    },
+    "engine_mid_1.ogg": {
+      "recording": "engine-loop-heavy-vehicletank:WAV/faster_speeds/engine_heavy_average_loop.wav",
+      "frames": 124261,
+      "peak_db": -8.5
+    },
+    "engine_high_1.ogg": {
+      "recording": "engine-loop-heavy-vehicletank:WAV/faster_speeds/engine_heavy_fast_loop.wav",
+      "frames": 105206,
+      "peak_db": -7.9
+    },
+    "engine_buggy_1.ogg": {
+      "recording": "car-sound-effects-pack-low-quality:Car_Engine_Loop_2.ogg",
+      "frames": 162497,
+      "peak_db": -9.6
+    },
+    "engine_start_1.ogg": {
+      "recording": "car-engine-start-01:generic_car_startengine.wav",
+      "frames": 72566,
+      "peak_db": -7.3
+    },
+    "engine_stop_1.ogg": {
+      "recording": "car-sound-effects-pack-low-quality:Car_Engine_Turning_Off.ogg",
+      "frames": 83554,
+      "peak_db": -3.9
+    },
+    "vehicle_boost_1.ogg": {
+      "recording": "sci-fi-sounds:thrusterFire_000.ogg@0+2.2",
+      "frames": 97020,
+      "peak_db": -2.6
+    },
+    "vehicle_boost_2.ogg": {
+      "recording": "sci-fi-sounds:thrusterFire_002.ogg@0+2.2",
+      "frames": 97020,
+      "peak_db": -2.5
+    },
+    "vehicle_boost_loop_1.ogg": {
+      "recording": "sci-fi-sounds:thrusterFire_001.ogg",
+      "frames": 194040,
+      "peak_db": -3.9
+    },
+    "vehicle_crash_1.ogg": {
+      "recording": "crash-collision:qubodup-crash.ogg",
+      "frames": 20915,
+      "peak_db": -2.3
+    },
+    "vehicle_crash_2.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:metal_falling_01.ogg",
+      "frames": 64446,
+      "peak_db": -7.7
+    },
+    "vehicle_crash_3.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:metal_slam_01.ogg",
+      "frames": 15779,
+      "peak_db": -2.5
+    },
+    "vehicle_crash_4.ogg": {
+      "recording": "100-cc0-sfx:metal_12.ogg",
+      "frames": 41750,
+      "peak_db": -5.6
+    },
+    "vehicle_scrape_1.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:metal_sheet_01.ogg",
+      "frames": 13271,
+      "peak_db": -2.6
+    },
+    "vehicle_scrape_2.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:metal_sheet_03.ogg",
+      "frames": 20758,
+      "peak_db": -6.9
+    },
+    "vehicle_scrape_3.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:metal_sheet_06.ogg",
+      "frames": 22225,
+      "peak_db": -4.5
+    },
+    "vehicle_door_1.ogg": {
+      "recording": "car-sound-effects-pack-low-quality:Car_Door_Close.ogg",
+      "frames": 26734,
+      "peak_db": -4.9
+    },
+    "vehicle_door_2.ogg": {
+      "recording": "car-sound-effects-pack-low-quality:Car_Hood_Close.ogg",
+      "frames": 31302,
+      "peak_db": -7.3
+    },
+    "vehicle_horn_1.ogg": {
+      "recording": "car-sound-effects-pack-low-quality:Car_Horn.ogg",
+      "frames": 19957,
+      "peak_db": -7.2
+    },
+    "step_gravel_1.ogg": {
+      "recording": "footsteps:gravel/0.ogg",
+      "frames": 8316,
+      "peak_db": -2.4
+    },
+    "step_gravel_2.ogg": {
+      "recording": "footsteps:gravel/2.ogg",
+      "frames": 9976,
+      "peak_db": -3.6
+    },
+    "step_gravel_3.ogg": {
+      "recording": "footsteps:gravel/4.ogg",
+      "frames": 10758,
+      "peak_db": -2.5
+    },
+    "step_gravel_4.ogg": {
+      "recording": "footsteps:gravel/5.ogg",
+      "frames": 10116,
+      "peak_db": -2.5
+    },
+    "step_gravel_5.ogg": {
+      "recording": "footsteps:gravel/7.ogg",
+      "frames": 10251,
+      "peak_db": -2.6
+    },
+    "step_gravel_6.ogg": {
+      "recording": "footsteps:gravel/9.ogg",
+      "frames": 9144,
+      "peak_db": -5.1
+    },
+    "step_concrete_1.ogg": {
+      "recording": "footsteps:boots/0.ogg",
+      "frames": 5492,
+      "peak_db": -2.2
+    },
+    "step_concrete_2.ogg": {
+      "recording": "footsteps:boots/2.ogg",
+      "frames": 5641,
+      "peak_db": -2.1
+    },
+    "step_concrete_3.ogg": {
+      "recording": "footsteps:boots/4.ogg",
+      "frames": 5780,
+      "peak_db": -2.3
+    },
+    "step_concrete_4.ogg": {
+      "recording": "footsteps:boots/6.ogg",
+      "frames": 5938,
+      "peak_db": -2.1
+    },
+    "step_concrete_5.ogg": {
+      "recording": "fantozzis-footsteps-grasssand-stone:flac/Fantozzi-StoneL1.flac",
+      "frames": 15642,
+      "peak_db": -2.7
+    },
+    "step_concrete_6.ogg": {
+      "recording": "fantozzis-footsteps-grasssand-stone:flac/Fantozzi-StoneR2.flac",
+      "frames": 14140,
+      "peak_db": -4.0
+    },
+    "step_sand_1.ogg": {
+      "recording": "fantozzis-footsteps-grasssand-stone:flac/Fantozzi-SandL1.flac",
+      "frames": 18940,
+      "peak_db": -1.9
+    },
+    "step_sand_2.ogg": {
+      "recording": "fantozzis-footsteps-grasssand-stone:flac/Fantozzi-SandL2.flac",
+      "frames": 14094,
+      "peak_db": -2.8
+    },
+    "step_sand_3.ogg": {
+      "recording": "fantozzis-footsteps-grasssand-stone:flac/Fantozzi-SandL3.flac",
+      "frames": 13209,
+      "peak_db": -2.4
+    },
+    "step_sand_4.ogg": {
+      "recording": "fantozzis-footsteps-grasssand-stone:flac/Fantozzi-SandR1.flac",
+      "frames": 17791,
+      "peak_db": -2.9
+    },
+    "step_sand_5.ogg": {
+      "recording": "fantozzis-footsteps-grasssand-stone:flac/Fantozzi-SandR2.flac",
+      "frames": 14833,
+      "peak_db": -2.5
+    },
+    "step_sand_6.ogg": {
+      "recording": "fantozzis-footsteps-grasssand-stone:flac/Fantozzi-SandR3.flac",
+      "frames": 14529,
+      "peak_db": -2.2
+    },
+    "step_wood_1.ogg": {
+      "recording": "footsteps:wood/0.ogg",
+      "frames": 12659,
+      "peak_db": -2.2
+    },
+    "step_wood_2.ogg": {
+      "recording": "footsteps:wood/2.ogg",
+      "frames": 12659,
+      "peak_db": -2.2
+    },
+    "step_wood_3.ogg": {
+      "recording": "footsteps:wood/4.ogg",
+      "frames": 12659,
+      "peak_db": -2.2
+    },
+    "step_wood_4.ogg": {
+      "recording": "footsteps:wood/6.ogg",
+      "frames": 12659,
+      "peak_db": -2.2
+    },
+    "step_wood_5.ogg": {
+      "recording": "footsteps:wood/8.ogg",
+      "frames": 12659,
+      "peak_db": -2.2
+    },
+    "step_metal_1.ogg": {
+      "recording": "footsteps:metal/0.ogg",
+      "frames": 13257,
+      "peak_db": -2.4
+    },
+    "step_metal_2.ogg": {
+      "recording": "footsteps:metal/1.ogg",
+      "frames": 15356,
+      "peak_db": -2.7
+    },
+    "step_metal_3.ogg": {
+      "recording": "footsteps:metal/2.ogg",
+      "frames": 14255,
+      "peak_db": -2.9
+    },
+    "step_metal_4.ogg": {
+      "recording": "footsteps:metal/5.ogg",
+      "frames": 12595,
+      "peak_db": -2.4
+    },
+    "step_metal_5.ogg": {
+      "recording": "footsteps:metal/6.ogg",
+      "frames": 11048,
+      "peak_db": -2.4
+    },
+    "step_heavy_1.ogg": {
+      "recording": "robotic-mechanic-step-sounds:robotstep1.wav",
+      "frames": 32342,
+      "peak_db": -6.3
+    },
+    "step_heavy_2.ogg": {
+      "recording": "robotic-mechanic-step-sounds:robotstep2.wav",
+      "frames": 31346,
+      "peak_db": -6.2
+    },
+    "step_heavy_3.ogg": {
+      "recording": "robotic-mechanic-step-sounds:robotstep3.wav",
+      "frames": 28572,
+      "peak_db": -6.6
+    },
+    "step_heavy_4.ogg": {
+      "recording": "robotic-mechanic-step-sounds:robotstep4.wav",
+      "frames": 20548,
+      "peak_db": -5.4
+    },
+    "creature_small_idle_1.ogg": {
+      "recording": "80-cc0-creture-sfx-2:bug_05.ogg",
+      "frames": 12195,
+      "peak_db": -2.9
+    },
+    "creature_small_idle_2.ogg": {
+      "recording": "80-cc0-creture-sfx-2:bug_06.ogg",
+      "frames": 9899,
+      "peak_db": -4.6
+    },
+    "creature_small_idle_3.ogg": {
+      "recording": "80-cc0-creture-sfx-2:bug_08.ogg",
+      "frames": 12120,
+      "peak_db": -4.5
+    },
+    "creature_small_attack_1.ogg": {
+      "recording": "80-cc0-creture-sfx-2:attack_03.ogg",
+      "frames": 20582,
+      "peak_db": -3.7
+    },
+    "creature_small_attack_2.ogg": {
+      "recording": "80-cc0-creture-sfx-2:attack_04.ogg",
+      "frames": 38882,
+      "peak_db": -6.9
+    },
+    "creature_small_attack_3.ogg": {
+      "recording": "80-cc0-creture-sfx-2:alien_07.ogg",
+      "frames": 20539,
+      "peak_db": -8.4
+    },
+    "creature_small_pain_1.ogg": {
+      "recording": "80-cc0-creature-sfx:bug_04.ogg",
+      "frames": 13418,
+      "peak_db": -2.7
+    },
+    "creature_small_pain_2.ogg": {
+      "recording": "80-cc0-creture-sfx-2:bug_12.ogg",
+      "frames": 9838,
+      "peak_db": -4.6
+    },
+    "creature_small_pain_3.ogg": {
+      "recording": "80-cc0-creture-sfx-2:bug_13.ogg",
+      "frames": 9639,
+      "peak_db": -2.5
+    },
+    "creature_small_die_1.ogg": {
+      "recording": "80-cc0-creture-sfx-2:die_04.ogg",
+      "frames": 32359,
+      "peak_db": -7.6
+    },
+    "creature_small_die_2.ogg": {
+      "recording": "80-cc0-creature-sfx:scream_01.ogg",
+      "frames": 37012,
+      "peak_db": -4.9
+    },
+    "creature_medium_roar_1.ogg": {
+      "recording": "monster-sound-pack-volume-1:Monster-1.wav",
+      "frames": 27540,
+      "peak_db": -4.9
+    },
+    "creature_medium_roar_2.ogg": {
+      "recording": "monster-sound-pack-volume-1:Monster-2.wav",
+      "frames": 36614,
+      "peak_db": -3.2
+    },
+    "creature_medium_roar_3.ogg": {
+      "recording": "monster-sound-pack-volume-1:Monster-3.wav",
+      "frames": 26905,
+      "peak_db": -5.3
+    },
+    "creature_medium_attack_1.ogg": {
+      "recording": "monster-sound-pack-volume-1:Monster-4.wav",
+      "frames": 12784,
+      "peak_db": -6.1
+    },
+    "creature_medium_attack_2.ogg": {
+      "recording": "monster-sound-pack-volume-1:Monster-5.wav",
+      "frames": 19055,
+      "peak_db": -3.8
+    },
+    "creature_medium_attack_3.ogg": {
+      "recording": "monster-sound-pack-volume-1:Monster-6.wav",
+      "frames": 19599,
+      "peak_db": -4.9
+    },
+    "creature_medium_pain_1.ogg": {
+      "recording": "15-monster-gruntpaindeath-sounds:painb.wav",
+      "frames": 32546,
+      "peak_db": -4.3
+    },
+    "creature_medium_pain_2.ogg": {
+      "recording": "15-monster-gruntpaindeath-sounds:paind.wav",
+      "frames": 12856,
+      "peak_db": -3.9
+    },
+    "creature_medium_pain_3.ogg": {
+      "recording": "15-monster-gruntpaindeath-sounds:paine.wav",
+      "frames": 21622,
+      "peak_db": -4.1
+    },
+    "creature_medium_die_1.ogg": {
+      "recording": "15-monster-gruntpaindeath-sounds:deathd.wav",
+      "frames": 28508,
+      "peak_db": -2.1
+    },
+    "creature_medium_die_2.ogg": {
+      "recording": "15-monster-gruntpaindeath-sounds:deathe.wav",
+      "frames": 35858,
+      "peak_db": -5.6
+    },
+    "creature_medium_die_3.ogg": {
+      "recording": "15-monster-gruntpaindeath-sounds:deaths.wav",
+      "frames": 26951,
+      "peak_db": -6.1
+    },
+    "creature_large_idle_1.ogg": {
+      "recording": "big-scary-troll-sounds:troll-idle-noises.ogg@0+3.6",
+      "frames": 158760,
+      "peak_db": -7.8
+    },
+    "creature_large_idle_2.ogg": {
+      "recording": "big-scary-troll-sounds:troll-idle-noises.ogg@3.92+2.7",
+      "frames": 119070,
+      "peak_db": -9.1
+    },
+    "creature_large_idle_3.ogg": {
+      "recording": "big-scary-troll-sounds:troll-idle-noises.ogg@16.72+4.5",
+      "frames": 198450,
+      "peak_db": -8.0
+    },
+    "creature_large_roar_1.ogg": {
+      "recording": "cc0-deep-monster-roar:monster_roar.wav@0.1+4.6",
+      "frames": 202082,
+      "peak_db": -6.8
+    },
+    "creature_large_roar_2.ogg": {
+      "recording": "big-scary-troll-sounds:troll-roars.ogg@7.06+1.8",
+      "frames": 75749,
+      "peak_db": -9.7
+    },
+    "creature_large_roar_3.ogg": {
+      "recording": "big-scary-troll-sounds:troll-roars.ogg@3.6+1.4",
+      "frames": 53758,
+      "peak_db": -9.5
+    },
+    "creature_large_attack_1.ogg": {
+      "recording": "monster-sound-effects-pack:monster-1.wav",
+      "frames": 25499,
+      "peak_db": -5.0
+    },
+    "creature_large_attack_2.ogg": {
+      "recording": "monster-sound-effects-pack:monster-8.wav",
+      "frames": 39167,
+      "peak_db": -5.5
+    },
+    "creature_large_attack_3.ogg": {
+      "recording": "monster-sound-effects-pack:monster-10.wav",
+      "frames": 26842,
+      "peak_db": -7.8
+    },
+    "creature_large_pain_1.ogg": {
+      "recording": "monster-sound-effects-pack:monster-2.wav",
+      "frames": 15356,
+      "peak_db": -5.9
+    },
+    "creature_large_pain_2.ogg": {
+      "recording": "monster-sound-effects-pack:monster-3.wav",
+      "frames": 13110,
+      "peak_db": -7.0
+    },
+    "creature_large_pain_3.ogg": {
+      "recording": "monster-sound-effects-pack:monster-7.wav",
+      "frames": 18015,
+      "peak_db": -7.7
+    },
+    "creature_large_die_1.ogg": {
+      "recording": "big-scary-troll-sounds:scrapped-troll-sounds.ogg@1.64+2.4",
+      "frames": 105840,
+      "peak_db": -9.7
+    },
+    "creature_large_die_2.ogg": {
+      "recording": "big-scary-troll-sounds:scrapped-troll-sounds.ogg@5.78+2.2",
+      "frames": 97020,
+      "peak_db": -7.8
+    },
+    "creature_step_1.ogg": {
+      "recording": "80-cc0-creture-sfx-2:stomp_01.ogg",
+      "frames": 15923,
+      "peak_db": -4.8
+    },
+    "ghoul_moan_1.ogg": {
+      "recording": "zombies-sound-pack:zombie-16.wav",
+      "frames": 61731,
+      "peak_db": -3.2
+    },
+    "ghoul_moan_2.ogg": {
+      "recording": "zombies-sound-pack:zombie-17.wav",
+      "frames": 67463,
+      "peak_db": -5.0
+    },
+    "ghoul_moan_3.ogg": {
+      "recording": "zombies-sound-pack:zombie-18.wav",
+      "frames": 47346,
+      "peak_db": -5.5
+    },
+    "ghoul_attack_1.ogg": {
+      "recording": "zombies-sound-pack:zombie-1.wav",
+      "frames": 34808,
+      "peak_db": -5.2
+    },
+    "ghoul_attack_2.ogg": {
+      "recording": "zombies-sound-pack:zombie-15.wav",
+      "frames": 36234,
+      "peak_db": -5.2
+    },
+    "ghoul_attack_3.ogg": {
+      "recording": "zombies-sound-pack:zombie-8.wav",
+      "frames": 34842,
+      "peak_db": -7.9
+    },
+    "ghoul_pain_1.ogg": {
+      "recording": "zombies-sound-pack:zombie-11.wav",
+      "frames": 21357,
+      "peak_db": -5.1
+    },
+    "ghoul_pain_2.ogg": {
+      "recording": "zombies-sound-pack:zombie-13.wav",
+      "frames": 23081,
+      "peak_db": -5.1
+    },
+    "ghoul_pain_3.ogg": {
+      "recording": "zombies-sound-pack:zombie-14.wav",
+      "frames": 28216,
+      "peak_db": -6.6
+    },
+    "ghoul_die_1.ogg": {
+      "recording": "zombies-sound-pack:zombie-20.wav",
+      "frames": 40611,
+      "peak_db": -5.0
+    },
+    "ghoul_die_2.ogg": {
+      "recording": "zombies-sound-pack:zombie-23.wav",
+      "frames": 32537,
+      "peak_db": -4.1
+    },
+    "ghoul_die_3.ogg": {
+      "recording": "zombies-sound-pack:zombie-12.wav",
+      "frames": 33583,
+      "peak_db": -7.3
+    },
+    "mutant_idle_1.ogg": {
+      "recording": "80-cc0-creture-sfx-2:grunt_06.ogg",
+      "frames": 21645,
+      "peak_db": -7.8
+    },
+    "mutant_idle_2.ogg": {
+      "recording": "80-cc0-creture-sfx-2:grunt_07.ogg",
+      "frames": 32570,
+      "peak_db": -13.1
+    },
+    "mutant_idle_3.ogg": {
+      "recording": "80-cc0-creture-sfx-2:grunt_08.ogg",
+      "frames": 17864,
+      "peak_db": -11.9
+    },
+    "mutant_roar_1.ogg": {
+      "recording": "big-scary-troll-sounds:troll-roars.ogg@0+1.35",
+      "frames": 54780,
+      "peak_db": -13.3
+    },
+    "mutant_roar_2.ogg": {
+      "recording": "big-scary-troll-sounds:troll-roars.ogg@1.86+1.4",
+      "frames": 48883,
+      "peak_db": -11.1
+    },
+    "mutant_roar_3.ogg": {
+      "recording": "big-scary-troll-sounds:troll-roars.ogg@9.36+1.2",
+      "frames": 45966,
+      "peak_db": -8.5
+    },
+    "mutant_pain_1.ogg": {
+      "recording": "15-monster-gruntpaindeath-sounds:painp.wav",
+      "frames": 33043,
+      "peak_db": -3.1
+    },
+    "mutant_pain_2.ogg": {
+      "recording": "15-monster-gruntpaindeath-sounds:painr.wav",
+      "frames": 25608,
+      "peak_db": -7.0
+    },
+    "mutant_pain_3.ogg": {
+      "recording": "15-monster-gruntpaindeath-sounds:grunt2.wav",
+      "frames": 36206,
+      "peak_db": -6.4
+    },
+    "mutant_die_1.ogg": {
+      "recording": "15-monster-gruntpaindeath-sounds:deathr.wav",
+      "frames": 51802,
+      "peak_db": -8.4
+    },
+    "mutant_die_2.ogg": {
+      "recording": "15-monster-gruntpaindeath-sounds:deathb.wav",
+      "frames": 51343,
+      "peak_db": -2.8
+    },
+    "human_male_pain_1.ogg": {
+      "recording": "11-male-human-paindeath-sounds:pain1.wav",
+      "frames": 22447,
+      "peak_db": -5.8
+    },
+    "human_male_pain_2.ogg": {
+      "recording": "11-male-human-paindeath-sounds:pain2.wav",
+      "frames": 26040,
+      "peak_db": -6.8
+    },
+    "human_male_pain_3.ogg": {
+      "recording": "11-male-human-paindeath-sounds:pain3.wav",
+      "frames": 22207,
+      "peak_db": -7.2
+    },
+    "human_male_die_1.ogg": {
+      "recording": "11-male-human-paindeath-sounds:die1.wav",
+      "frames": 39302,
+      "peak_db": -5.3
+    },
+    "human_male_die_2.ogg": {
+      "recording": "11-male-human-paindeath-sounds:die2.wav",
+      "frames": 44801,
+      "peak_db": -5.9
+    },
+    "human_male_die_3.ogg": {
+      "recording": "11-male-human-paindeath-sounds:deathh.wav",
+      "frames": 25747,
+      "peak_db": -7.0
+    },
+    "human_male_shout_1.ogg": {
+      "recording": "aargh-male-screams:aargh0.ogg",
+      "frames": 36994,
+      "peak_db": -11.5
+    },
+    "human_male_shout_2.ogg": {
+      "recording": "aargh-male-screams:aargh1.ogg",
+      "frames": 27792,
+      "peak_db": -8.2
+    },
+    "human_male_shout_3.ogg": {
+      "recording": "aargh-male-screams:aargh3.ogg",
+      "frames": 35738,
+      "peak_db": -9.4
+    },
+    "human_male_effort_1.ogg": {
+      "recording": "15-vocal-male-strainhurtpainjump-sounds:slightscream-01.flac",
+      "frames": 18786,
+      "peak_db": -8.6
+    },
+    "human_male_effort_2.ogg": {
+      "recording": "15-vocal-male-strainhurtpainjump-sounds:slightscream-03.flac",
+      "frames": 24120,
+      "peak_db": -9.4
+    },
+    "human_male_effort_3.ogg": {
+      "recording": "15-vocal-male-strainhurtpainjump-sounds:slightscream-04.flac",
+      "frames": 24892,
+      "peak_db": -7.0
+    },
+    "human_female_pain_1.ogg": {
+      "recording": "female-rpg-voice-starter-pack:Type 1/damaged1.wav",
+      "frames": 12532,
+      "peak_db": -8.6
+    },
+    "human_female_pain_2.ogg": {
+      "recording": "female-rpg-voice-starter-pack:Type 1/damaged2.wav",
+      "frames": 16953,
+      "peak_db": -7.0
+    },
+    "human_female_pain_3.ogg": {
+      "recording": "female-rpg-voice-starter-pack:Type 1/damaged3.wav",
+      "frames": 12876,
+      "peak_db": -6.7
+    },
+    "human_female_die_1.ogg": {
+      "recording": "female-screams:4.ogg",
+      "frames": 40749,
+      "peak_db": -7.6
+    },
+    "human_female_die_2.ogg": {
+      "recording": "female-screams:3.ogg",
+      "frames": 57957,
+      "peak_db": -10.6
+    },
+    "human_female_shout_1.ogg": {
+      "recording": "female-screams:1.ogg",
+      "frames": 26990,
+      "peak_db": -10.5
+    },
+    "human_female_shout_2.ogg": {
+      "recording": "female-screams:2.ogg",
+      "frames": 55497,
+      "peak_db": -7.8
+    },
+    "human_female_effort_1.ogg": {
+      "recording": "female-rpg-voice-starter-pack:Type 1/attack1.wav",
+      "frames": 14185,
+      "peak_db": -6.3
+    },
+    "human_female_effort_2.ogg": {
+      "recording": "female-rpg-voice-starter-pack:Type 1/attack2.wav",
+      "frames": 15234,
+      "peak_db": -6.2
+    },
+    "human_female_effort_3.ogg": {
+      "recording": "female-rpg-voice-starter-pack:Type 1/attack3.wav",
+      "frames": 16904,
+      "peak_db": -8.6
+    },
+    "robot_beep_1.ogg": {
+      "recording": "ui-sound-effects-library:Click_Electronic_02.mp3",
+      "frames": 4227,
+      "peak_db": -10.5
+    },
+    "robot_beep_2.ogg": {
+      "recording": "ui-sound-effects-library:Click_Electronic_05.mp3",
+      "frames": 2717,
+      "peak_db": -9.3
+    },
+    "robot_beep_3.ogg": {
+      "recording": "ui-sound-effects-library:Click_Electronic_09.mp3",
+      "frames": 9244,
+      "peak_db": -2.8
+    },
+    "robot_chatter_1.ogg": {
+      "recording": "sci-fi-sounds:computerNoise_000.ogg@0+1.2",
+      "frames": 52920,
+      "peak_db": -12.3
+    },
+    "robot_chatter_2.ogg": {
+      "recording": "sci-fi-sounds:computerNoise_002.ogg@1+1.1",
+      "frames": 48510,
+      "peak_db": -10.8
+    },
+    "robot_chatter_3.ogg": {
+      "recording": "sci-fi-sounds:computerNoise_003.ogg@2+1.3",
+      "frames": 57330,
+      "peak_db": -9.6
+    },
+    "robot_servo_1.ogg": {
+      "recording": "robotic-mechanic-step-sounds:robot1.wav",
+      "frames": 18863,
+      "peak_db": -4.4
+    },
+    "robot_servo_2.ogg": {
+      "recording": "robotic-mechanic-step-sounds:robot2.wav",
+      "frames": 38706,
+      "peak_db": -7.9
+    },
+    "robot_servo_3.ogg": {
+      "recording": "robotic-mechanic-step-sounds:robot3.wav",
+      "frames": 22469,
+      "peak_db": -6.3
+    },
+    "robot_step_1.ogg": {
+      "recording": "robotic-mechanic-step-sounds:robotstep2.wav",
+      "frames": 31346,
+      "peak_db": -6.2
+    },
+    "robot_step_2.ogg": {
+      "recording": "robotic-mechanic-step-sounds:robotstep3.wav",
+      "frames": 28572,
+      "peak_db": -6.6
+    },
+    "robot_step_3.ogg": {
+      "recording": "robotic-mechanic-step-sounds:robotstep4.wav",
+      "frames": 20548,
+      "peak_db": -5.4
+    },
+    "robot_start_1.ogg": {
+      "recording": "robotic-mechanic-step-sounds:robotstand.wav",
+      "frames": 74342,
+      "peak_db": -7.7
+    },
+    "robot_die_1.ogg": {
+      "recording": "robotic-mechanic-step-sounds:robotstomp.wav",
+      "frames": 72122,
+      "peak_db": -6.4
+    },
+    "robot_die_2.ogg": {
+      "recording": "robotic-mechanic-step-sounds:robot4.wav",
+      "frames": 81227,
+      "peak_db": -7.6
+    },
+    "train_whistle_1.ogg": {
+      "recording": "steam-whistle:steam_whistle.wav",
+      "frames": 102336,
+      "peak_db": -10.1
+    },
+    "train_whistle_2.ogg": {
+      "recording": "steam-whistle:steamwhistle_0.wav",
+      "frames": 90949,
+      "peak_db": -7.1
+    },
+    "steam_hiss_1.ogg": {
+      "recording": "steam-release-sounds:steam hisses - Marker #1.wav",
+      "frames": 38142,
+      "peak_db": -9.7
+    },
+    "steam_hiss_2.ogg": {
+      "recording": "steam-release-sounds:steam hisses - Marker #2.wav",
+      "frames": 38362,
+      "peak_db": -7.9
+    },
+    "steam_hiss_3.ogg": {
+      "recording": "steam-release-sounds:steam hisses - Marker #3.wav",
+      "frames": 38328,
+      "peak_db": -9.5
+    },
+    "steam_hiss_4.ogg": {
+      "recording": "steam-release-sounds:steam hisses - Marker #5.wav",
+      "frames": 38288,
+      "peak_db": -10.7
+    },
+    "machine_press_1.ogg": {
+      "recording": "jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Large Mechanical Press Hit and Pressure Release_01.wav",
+      "frames": 80822,
+      "peak_db": -4.6
+    },
+    "machine_press_2.ogg": {
+      "recording": "jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Large Mechanical Press Hit and Pressure Release_02.wav",
+      "frames": 86515,
+      "peak_db": -4.7
+    },
+    "machine_press_3.ogg": {
+      "recording": "jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Large Mechanical Press Hit and Pressure Release_03.wav",
+      "frames": 86378,
+      "peak_db": -4.4
+    },
+    "machine_hum_1.ogg": {
+      "recording": "steam-boiler-sound-loop:generator_loop.wav",
+      "frames": 954935,
+      "peak_db": -6.1
+    },
+    "machine_works_1.ogg": {
+      "recording": "jc-sounds-mechanical-pack-vol-1:Loop_Mechanical Pack Vol 1_Conveyor Belt Machine Running with Steam Release.wav",
+      "frames": 704101,
+      "peak_db": -5.9
+    },
+    "alarm_short_1.ogg": {
+      "recording": "sirens-and-alarm-noise:siren.mp3@8.6+3.3",
+      "frames": 145530,
+      "peak_db": -8.9
+    },
+    "bell_hand_1.ogg": {
+      "recording": "100-cc0-sfx:bell_01.ogg",
+      "frames": 48407,
+      "peak_db": -5.7
+    },
+    "bell_hand_2.ogg": {
+      "recording": "100-cc0-sfx:bell_03.ogg",
+      "frames": 52850,
+      "peak_db": -11.7
+    },
+    "speaker_click_1.ogg": {
+      "recording": "jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Clockwork Gear_Small_01.wav",
+      "frames": 5163,
+      "peak_db": -2.0
+    },
+    "speaker_click_2.ogg": {
+      "recording": "ui-sound-effects-library:Click_Mechanical_00.mp3",
+      "frames": 21914,
+      "peak_db": -5.3
+    },
+    "speaker_click_3.ogg": {
+      "recording": "ui-sound-effects-library:Click_Mechanical_01.mp3",
+      "frames": 21248,
+      "peak_db": -5.1
+    },
+    "ambience_night_1.ogg": {
+      "recording": "crickets-ambient-noise-loopable:crickets-oneloop.mp3",
+      "frames": 487396,
+      "peak_db": -9.0
+    },
+    "wind_gust_1.ogg": {
+      "recording": "wind:Wind.ogg",
+      "frames": 282505,
+      "peak_db": -10.2
+    },
+    "wind_gust_2.ogg": {
+      "recording": "wind:Wind2.ogg",
+      "frames": 281505,
+      "peak_db": -10.6
+    },
+    "thunder_far_1.ogg": {
+      "recording": "thunder-lightning-ambience-field-recording:gregor_quendel_-_free_thunder_ambience_-_mp3.mp3@290+9.5",
+      "frames": 147336,
+      "peak_db": -5.3
+    },
+    "thunder_far_2.ogg": {
+      "recording": "thunder-lightning-ambience-field-recording:gregor_quendel_-_free_thunder_ambience_-_mp3.mp3@610+9.5",
+      "frames": 360758,
+      "peak_db": -2.5
+    },
+    "thunder_far_3.ogg": {
+      "recording": "thunder-lightning-ambience-field-recording:gregor_quendel_-_free_thunder_ambience_-_mp3.mp3@170+9.5",
+      "frames": 266536,
+      "peak_db": -2.6
+    },
+    "thunder_far_4.ogg": {
+      "recording": "thunder-lightning-ambience-field-recording:gregor_quendel_-_free_thunder_ambience_-_mp3.mp3@130+9.5",
+      "frames": 194114,
+      "peak_db": -3.8
+    },
+    "thunder_near_1.ogg": {
+      "recording": "thunder-lightning-ambience-field-recording:gregor_quendel_-_free_thunder_ambience_-_mp3.mp3@640+10",
+      "frames": 317343,
+      "peak_db": -5.5
+    },
+    "door_wood_open_1.ogg": {
+      "recording": "50-rpg-sound-effects:doorOpen_1.ogg",
+      "frames": 39835,
+      "peak_db": -5.2
+    },
+    "door_wood_open_2.ogg": {
+      "recording": "50-rpg-sound-effects:doorOpen_2.ogg",
+      "frames": 60097,
+      "peak_db": -3.2
+    },
+    "door_wood_close_1.ogg": {
+      "recording": "50-rpg-sound-effects:doorClose_1.ogg",
+      "frames": 19634,
+      "peak_db": -6.7
+    },
+    "door_wood_close_2.ogg": {
+      "recording": "50-rpg-sound-effects:doorClose_2.ogg",
+      "frames": 23844,
+      "peak_db": -6.5
+    },
+    "door_wood_close_3.ogg": {
+      "recording": "50-rpg-sound-effects:doorClose_3.ogg",
+      "frames": 30328,
+      "peak_db": -8.6
+    },
+    "door_metal_open_1.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:metal_open_01.ogg",
+      "frames": 21300,
+      "peak_db": -2.3
+    },
+    "door_metal_open_2.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:lock_open_01.ogg",
+      "frames": 27993,
+      "peak_db": -3.8
+    },
+    "door_metal_close_1.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:metal_close_01.ogg",
+      "frames": 19458,
+      "peak_db": -4.2
+    },
+    "door_metal_close_2.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:metal_slam_01.ogg",
+      "frames": 15779,
+      "peak_db": -2.5
+    },
+    "door_rail_1.ogg": {
+      "recording": "jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Heavy Wooden Door on Rails_Open_Long.wav",
+      "frames": 111309,
+      "peak_db": -2.5
+    },
+    "door_rail_2.ogg": {
+      "recording": "jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Heavy Wooden Door on Rails_Close_Long.wav",
+      "frames": 97536,
+      "peak_db": -6.1
+    },
+    "caps_1.ogg": {
+      "recording": "80-cc0-rpg-sfx:item_coins_01.ogg",
+      "frames": 15032,
+      "peak_db": -2.4
+    },
+    "caps_2.ogg": {
+      "recording": "80-cc0-rpg-sfx:item_coins_02.ogg",
+      "frames": 24451,
+      "peak_db": -2.8
+    },
+    "caps_3.ogg": {
+      "recording": "80-cc0-rpg-sfx:item_coins_03.ogg",
+      "frames": 20096,
+      "peak_db": -2.9
+    },
+    "caps_4.ogg": {
+      "recording": "50-rpg-sound-effects:handleCoins.ogg",
+      "frames": 31044,
+      "peak_db": -1.5
+    },
+    "caps_5.ogg": {
+      "recording": "50-rpg-sound-effects:handleCoins2.ogg",
+      "frames": 13567,
+      "peak_db": -2.0
+    },
+    "paper_1.ogg": {
+      "recording": "100-cc0-sfx:paper_01.ogg",
+      "frames": 18487,
+      "peak_db": -2.1
+    },
+    "paper_2.ogg": {
+      "recording": "100-cc0-sfx:paper_02.ogg",
+      "frames": 24158,
+      "peak_db": -3.3
+    },
+    "paper_3.ogg": {
+      "recording": "100-cc0-sfx:paper_04.ogg",
+      "frames": 25138,
+      "peak_db": -4.4
+    },
+    "paper_4.ogg": {
+      "recording": "50-rpg-sound-effects:bookFlip1.ogg",
+      "frames": 27481,
+      "peak_db": -2.2
+    },
+    "paper_5.ogg": {
+      "recording": "50-rpg-sound-effects:bookFlip2.ogg",
+      "frames": 17243,
+      "peak_db": -3.1
+    },
+    "pickup_1.ogg": {
+      "recording": "50-rpg-sound-effects:handleSmallLeather.ogg",
+      "frames": 9766,
+      "peak_db": -2.4
+    },
+    "pickup_2.ogg": {
+      "recording": "50-rpg-sound-effects:handleSmallLeather2.ogg",
+      "frames": 10855,
+      "peak_db": -2.9
+    },
+    "pickup_3.ogg": {
+      "recording": "50-rpg-sound-effects:cloth2.ogg",
+      "frames": 15436,
+      "peak_db": -2.2
+    },
+    "pickup_metal_1.ogg": {
+      "recording": "80-cc0-rpg-sfx:item_misc_01.ogg",
+      "frames": 14417,
+      "peak_db": -2.7
+    },
+    "pickup_metal_2.ogg": {
+      "recording": "80-cc0-rpg-sfx:item_misc_02.ogg",
+      "frames": 16156,
+      "peak_db": -2.5
+    },
+    "pickup_metal_3.ogg": {
+      "recording": "80-cc0-rpg-sfx:item_misc_03.ogg",
+      "frames": 11788,
+      "peak_db": -2.9
+    },
+    "work_hammer_1.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:hammer_01.ogg",
+      "frames": 10238,
+      "peak_db": -4.7
+    },
+    "work_hammer_2.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:hammer_02.ogg",
+      "frames": 8251,
+      "peak_db": -2.3
+    },
+    "work_hammer_3.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:hammer_03.ogg",
+      "frames": 8231,
+      "peak_db": -2.6
+    },
+    "work_hammer_4.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:hammer_04.ogg",
+      "frames": 9162,
+      "peak_db": -2.1
+    },
+    "work_wrench_1.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:tools_01.ogg",
+      "frames": 17428,
+      "peak_db": -5.4
+    },
+    "work_wrench_2.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:tools_04.ogg",
+      "frames": 28071,
+      "peak_db": -2.9
+    },
+    "work_wrench_3.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:tools_08.ogg",
+      "frames": 16293,
+      "peak_db": -7.0
+    },
+    "work_wrench_4.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:tools_09.ogg",
+      "frames": 19889,
+      "peak_db": -3.0
+    },
+    "ui_tick_1.ogg": {
+      "recording": "ui-sound-effects-library:Click_Soft_00.mp3",
+      "frames": 25916,
+      "peak_db": -2.3
+    },
+    "ui_tick_2.ogg": {
+      "recording": "ui-sound-effects-library:Click_Soft_01.mp3",
+      "frames": 8985,
+      "peak_db": -5.6
+    },
+    "ui_tick_3.ogg": {
+      "recording": "ui-sound-effects-library:Click_Soft_02.mp3",
+      "frames": 21398,
+      "peak_db": -12.3
+    },
+    "ui_click_1.ogg": {
+      "recording": "ui-sound-effects-library:Click_Standard_00.mp3",
+      "frames": 9648,
+      "peak_db": -2.9
+    },
+    "ui_click_2.ogg": {
+      "recording": "ui-sound-effects-library:Click_Standard_01.mp3",
+      "frames": 3497,
+      "peak_db": -1.7
+    },
+    "ui_confirm_1.ogg": {
+      "recording": "metal-interactions:metal_button_press1.wav",
+      "frames": 25682,
+      "peak_db": -2.1
+    },
+    "ui_back_1.ogg": {
+      "recording": "ui-sound-effects-library:Slide_Soft_00.mp3",
+      "frames": 32754,
+      "peak_db": -5.1
+    },
+    "ui_error_1.ogg": {
+      "recording": "jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Misc Mechanical Device Lock_Close_01.wav",
+      "frames": 17545,
+      "peak_db": -1.9
+    },
+    "ambience_wind_1.ogg": {
+      "recording": "Sound:caliche.wav",
+      "frames": 1053990,
+      "peak_db": -3.9
+    },
+    "ambience_rain_1.ogg": {
+      "recording": "Sound:downpour.wav",
+      "frames": 882000,
+      "peak_db": -2.4
+    },
+    "ambience_shelter_1.ogg": {
+      "recording": "Sound:eaves.wav",
+      "frames": 729855,
+      "peak_db": -5.8
+    },
+    "ambience_front_1.ogg": {
+      "recording": "Sound:outflow.wav",
+      "frames": 798210,
+      "peak_db": -2.3
+    },
+    "body_exertion_1.ogg": {
+      "recording": "Sound:exertion.wav@0+1.57",
+      "frames": 69237,
+      "peak_db": -3.4
+    },
+    "body_exertion_2.ogg": {
+      "recording": "Sound:exertion.wav@1.64+1.55",
+      "frames": 68355,
+      "peak_db": -5.5
+    },
+    "body_exertion_3.ogg": {
+      "recording": "Sound:exertion.wav@5.87+1.47",
+      "frames": 64827,
+      "peak_db": -4.5
+    },
+    "body_exertion_4.ogg": {
+      "recording": "Sound:exertion.wav@7.44+1.54",
+      "frames": 67914,
+      "peak_db": -4.9
+    },
+    "body_exertion_5.ogg": {
+      "recording": "Sound:exertion.wav@9.03+1.37",
+      "frames": 60417,
+      "peak_db": -5.4
+    },
+    "body_canvas_1.ogg": {
+      "recording": "50-rpg-sound-effects:cloth1.ogg",
+      "frames": 24586,
+      "peak_db": -2.3
+    },
+    "body_canvas_2.ogg": {
+      "recording": "50-rpg-sound-effects:cloth2.ogg",
+      "frames": 15436,
+      "peak_db": -2.2
+    },
+    "body_canvas_3.ogg": {
+      "recording": "50-rpg-sound-effects:cloth3.ogg",
+      "frames": 20918,
+      "peak_db": -2.7
+    },
+    "body_canvas_4.ogg": {
+      "recording": "50-rpg-sound-effects:cloth4.ogg",
+      "frames": 16950,
+      "peak_db": -3.0
+    },
+    "body_strap_1.ogg": {
+      "recording": "50-rpg-sound-effects:beltHandle1.ogg",
+      "frames": 10347,
+      "peak_db": -3.2
+    },
+    "body_strap_2.ogg": {
+      "recording": "50-rpg-sound-effects:beltHandle2.ogg",
+      "frames": 16555,
+      "peak_db": -2.5
+    },
+    "step_wet_1.ogg": {
+      "recording": "footsteps:water/0.ogg",
+      "frames": 11766,
+      "peak_db": -2.3
+    },
+    "step_wet_2.ogg": {
+      "recording": "footsteps:water/1.ogg",
+      "frames": 11745,
+      "peak_db": -2.4
+    },
+    "step_wet_3.ogg": {
+      "recording": "footsteps:water/2.ogg",
+      "frames": 11668,
+      "peak_db": -3.8
+    },
+    "step_wet_4.ogg": {
+      "recording": "footsteps:water/3.ogg",
+      "frames": 10295,
+      "peak_db": -2.5
+    },
+    "step_wet_5.ogg": {
+      "recording": "footsteps:water/4.ogg",
+      "frames": 10726,
+      "peak_db": -2.1
+    },
+    "step_splash_1.ogg": {
+      "recording": "100-cc0-sfx-2:sfx100v2_footstep_wet_01.ogg",
+      "frames": 10764,
+      "peak_db": -2.7
+    },
+    "step_splash_2.ogg": {
+      "recording": "100-cc0-sfx-2:sfx100v2_footstep_wet_02.ogg",
+      "frames": 15729,
+      "peak_db": -3.7
+    },
+    "step_splash_3.ogg": {
+      "recording": "100-cc0-sfx-2:sfx100v2_footstep_wet_03.ogg",
+      "frames": 14927,
+      "peak_db": -3.3
+    },
+    "grid_toggle_1.ogg": {
+      "recording": "jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Lock Mechanism_Lock_01.wav",
+      "frames": 13741,
+      "peak_db": -2.6
+    },
+    "grid_toggle_2.ogg": {
+      "recording": "jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Lock Mechanism_Lock_02.wav",
+      "frames": 12413,
+      "peak_db": -2.7
+    },
+    "grid_breaker_1.ogg": {
+      "recording": "jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Large Mechanical Press Hit_01.wav",
+      "frames": 58711,
+      "peak_db": -6.1
+    },
+    "grid_breaker_2.ogg": {
+      "recording": "jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Large Mechanical Press Hit_02.wav",
+      "frames": 60396,
+      "peak_db": -6.3
+    },
+    "grid_breaker_3.ogg": {
+      "recording": "jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Large Mechanical Press Hit_03.wav",
+      "frames": 63847,
+      "peak_db": -5.8
+    },
+    "grid_relay_1.ogg": {
+      "recording": "100-cc0-sfx-2:sfx100v2_switch_01.ogg",
+      "frames": 6460,
+      "peak_db": -2.2
+    },
+    "grid_relay_2.ogg": {
+      "recording": "100-cc0-sfx-2:sfx100v2_switch_02.ogg",
+      "frames": 6504,
+      "peak_db": -2.7
+    },
+    "yard_shudder_1.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:metal_sheet_02.ogg",
+      "frames": 15273,
+      "peak_db": -4.4
+    },
+    "yard_shudder_2.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:metal_sheet_04.ogg",
+      "frames": 12352,
+      "peak_db": -3.5
+    },
+    "yard_shudder_3.ogg": {
+      "recording": "100-cc0-metal-and-wood-sfx:metal_sheet_05.ogg",
+      "frames": 10911,
+      "peak_db": -5.1
+    },
+    "yard_creak_1.ogg": {
+      "recording": "50-rpg-sound-effects:creak1.ogg",
+      "frames": 25993,
+      "peak_db": -6.5
+    },
+    "yard_creak_2.ogg": {
+      "recording": "50-rpg-sound-effects:creak2.ogg",
+      "frames": 32976,
+      "peak_db": -6.7
+    },
+    "yard_creak_3.ogg": {
+      "recording": "50-rpg-sound-effects:creak3.ogg",
+      "frames": 13238,
+      "peak_db": -7.7
+    },
+    "gun_empty_1.ogg": {
+      "recording": "metal-interactions:metal_button_press1.wav",
+      "frames": 25682,
+      "peak_db": -2.1
+    },
+    "gun_empty_2.ogg": {
+      "recording": "metal-interactions:metal_button_press2.wav",
+      "frames": 25683,
+      "peak_db": -4.6
+    },
+    "gun_release_1.ogg": {
+      "recording": "jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Misc Mechanical Device Lock_Open_01.wav",
+      "frames": 18500,
+      "peak_db": -3.7
+    },
+    "gun_release_2.ogg": {
+      "recording": "jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Misc Mechanical Device Lock_Open_02.wav",
+      "frames": 15442,
+      "peak_db": -2.7
+    },
+    "gun_seat_1.ogg": {
+      "recording": "jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Misc Mechanical Device Lock_Close_01.wav",
+      "frames": 17545,
+      "peak_db": -1.9
+    },
+    "gun_seat_2.ogg": {
+      "recording": "jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Misc Mechanical Device Lock_Close_02.wav",
+      "frames": 39789,
+      "peak_db": -1.9
+    },
+    "gun_seat_3.ogg": {
+      "recording": "jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Misc Mechanical Device Lock_Close_03.wav",
+      "frames": 26810,
+      "peak_db": -3.3
+    },
+    "brass_fall_1.ogg": {
+      "recording": "Sound:brass.wav@0+2.13",
+      "frames": 21270,
+      "peak_db": -2.4
+    },
+    "brass_fall_2.ogg": {
+      "recording": "Sound:brass.wav@2.13+2.18",
+      "frames": 21362,
+      "peak_db": -2.8
+    },
+    "brass_fall_3.ogg": {
+      "recording": "Sound:brass.wav@4.31+2.24",
+      "frames": 21635,
+      "peak_db": -3.2
+    },
+    "shot_heavy_1.ogg": {
+      "recording": "gunshot-sounds:mosin.wav@0.41+1.2",
+      "frames": 52920,
+      "peak_db": -3.4
+    },
+    "shot_heavy_2.ogg": {
+      "recording": "gunshot-sounds:mosin.wav@3.54+1.3",
+      "frames": 57330,
+      "peak_db": -2.2
+    },
+    "shot_heavy_3.ogg": {
+      "recording": "gunshot-sounds:mosin.wav@8.82+1.7",
+      "frames": 74970,
+      "peak_db": -4.4
+    },
+    "train_horn_far_1.ogg": {
+      "recording": "steam-whistle:steam_whistle.wav",
+      "frames": 102336,
+      "peak_db": -11.2
+    },
+    "train_horn_far_2.ogg": {
+      "recording": "steam-whistle:steamwhistle_0.wav",
+      "frames": 90949,
+      "peak_db": -7.9
+    },
+    "mutant_attack_1.ogg": {
+      "recording": "monster-sound-effects-pack:monster-1.wav",
+      "frames": 25499,
+      "peak_db": -5.0
+    },
+    "mutant_attack_2.ogg": {
+      "recording": "monster-sound-effects-pack:monster-8.wav",
+      "frames": 39167,
+      "peak_db": -5.5
+    },
+    "thunder_crack_1.ogg": {
+      "recording": "Sound:return_stroke.wav@0+3.26",
+      "frames": 127889,
+      "peak_db": -2.5
+    },
+    "drive_clutch_1.ogg": {
+      "recording": "jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Misc Mechanical Device Lock_Close_02.wav",
+      "frames": 39789,
+      "peak_db": -3.0
+    },
+    "drive_clutch_2.ogg": {
+      "recording": "jc-sounds-mechanical-pack-vol-1:Single_Mechanical Pack Vol 1_Misc Mechanical Device Lock_Close_03.wav",
+      "frames": 26810,
+      "peak_db": -2.4
+    },
+    "drive_spray_1.ogg": {
+      "recording": "Sound:downpour.wav@5.9+7.2",
+      "frames": 254016,
+      "peak_db": -3.5
+    },
+    "drive_fan_1.ogg": {
+      "recording": "Sound:outflow.wav@2+9.2",
+      "frames": 369999,
+      "peak_db": -4.7
+    },
+    "bell_big_1.ogg": {
+      "recording": "Sound:crossing.wav",
+      "frames": 67102,
+      "peak_db": -6.6
+    },
+    "siren_raid_1.ogg": {
+      "recording": "Sound:claxon.wav",
+      "frames": 259203,
+      "peak_db": -10.1
+    },
+    "brass_fall_4.ogg": {
+      "recording": "Sound:brass.wav@6.55+2.05",
+      "frames": 24334,
+      "peak_db": -2.5
+    },
+    "impact_stone_1.ogg": {
+      "recording": "Sound:spall.wav@0+2.13",
+      "frames": 16651,
+      "peak_db": -2.8
+    },
+    "impact_stone_2.ogg": {
+      "recording": "Sound:spall.wav@2.13+2.18",
+      "frames": 13339,
+      "peak_db": -2.7
+    },
+    "impact_stone_3.ogg": {
+      "recording": "Sound:spall.wav@4.31+2.24",
+      "frames": 14501,
+      "peak_db": -3.2
+    },
+    "impact_stone_4.ogg": {
+      "recording": "Sound:spall.wav@6.55+2.05",
+      "frames": 12440,
+      "peak_db": -2.4
+    },
+    "birds_chack_1.ogg": {
+      "recording": "Sound:grackle.wav@0+1.87",
+      "frames": 25311,
+      "peak_db": -8.7
+    },
+    "birds_chack_2.ogg": {
+      "recording": "Sound:grackle.wav@2.23+1.8",
+      "frames": 78817,
+      "peak_db": -9.1
+    },
+    "birds_chack_3.ogg": {
+      "recording": "Sound:grackle.wav@4.4+2.05",
+      "frames": 23072,
+      "peak_db": -5.9
+    },
+    "birds_chack_4.ogg": {
+      "recording": "Sound:grackle.wav@6.64+1.96",
+      "frames": 37646,
+      "peak_db": -11.8
+    },
+    "birds_leave_1.ogg": {
+      "recording": "Sound:flush.wav@0+1.87",
+      "frames": 48746,
+      "peak_db": -2.6
+    },
+    "birds_feet_1.ogg": {
+      "recording": "Sound:flush.wav@2.23+1.8",
+      "frames": 79380,
+      "peak_db": -2.8
+    },
+    "birds_flock_1.ogg": {
+      "recording": "Sound:flush.wav@4.4+2.05",
+      "frames": 90405,
+      "peak_db": -2.7
+    },
+    "birds_sweep_1.ogg": {
+      "recording": "Sound:flush.wav@6.64+1.96",
+      "frames": 84988,
+      "peak_db": -2.2
+    }
+  }
+}

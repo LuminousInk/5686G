@@ -13,6 +13,8 @@ var turn := 0.0
 var after := Callable()
 var here := Vector2.ZERO
 var clock := 0.0
+var dispatch
+var showing := false
 
 
 func setup(session) -> void:
@@ -47,6 +49,11 @@ func show_pages(list: Array, then := Callable()) -> void:
 	turn = 0
 	after = then
 	hush()
+	if game.director.campaign:
+		dispatch = load("res://beta/dispatch_pages.gd").new()
+		art.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	art.queue_redraw()
 	get_tree().paused = true
 
 
@@ -61,6 +68,8 @@ func next_page() -> void:
 	page += 1
 	if page>=pages.size():
 		pages = []
+		dispatch = null
+		art.queue_redraw()
 		get_tree().paused = false
 		if after.is_valid():
 			var call := after
@@ -91,14 +100,22 @@ func _process(delta: float) -> void:
 			head.left -= delta
 			if head.left<=0:
 				head = {}
-	art.queue_redraw()
+	if reading() and dispatch and turn>.25 and turn-delta>.25:
+		return
+	var active: bool = reading() or not said.is_empty() or not head.is_empty() or not game.story.tracked.is_empty()
+	if active or showing:
+		art.queue_redraw()
+	showing = active
 
 
 func paint() -> void:
 	var size := art.size
 	var unit := clampf(size.y/720,.8,3)
 	if reading():
-		paint_page(size,unit)
+		if dispatch:
+			dispatch.paint(art,pages,page,turn,game.story.at("act1_timetable","wake"))
+		else:
+			paint_page(size,unit)
 		return
 	if (game.front and game.front.state) or get_tree().paused or game.overview.visible or game.hud.screen.covers():
 		return
@@ -119,7 +136,8 @@ func paint() -> void:
 		var wide := minf(430*unit,size.x-28)
 		var x := size.x-wide-(14.0 if size.x<=760 else 52*unit)
 		var y := size.y*.17+30*unit if Front.touch else 52*unit
-		HudArt.write(art,Vector2(x,y),head.title,roundi(24*unit),fade,wide,HORIZONTAL_ALIGNMENT_RIGHT)
+		var title := String(head.title).get_slice(" — ",0)
+		HudArt.write(art,Vector2(x,y),title,roundi(24*unit),fade,wide,HORIZONTAL_ALIGNMENT_RIGHT)
 		HudArt.line(art,Rect2(x+wide*.35,y+9*unit,wide*.65,1.6*unit),fade)
 		block(Vector2(x,y+16*unit),("Done. " if head.done else "")+head.text,small,wide,fade,HORIZONTAL_ALIGNMENT_RIGHT)
 

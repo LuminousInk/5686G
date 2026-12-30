@@ -70,15 +70,22 @@ func cloud(amount: int, life: float, small: float, large: float) -> CPUParticles
 
 func tick() -> void:
 	var speed: float = absf(car.pace())
+	var weather = car.game.get_node_or_null("Afterstorm") if car.driving else null
 	for i in 2:
 		var wheel: TruckWheel = car.wheels[i+2]
 		var node: CPUParticles3D = clouds[i]
 		var loose: float = car.spec.surfaces[wheel.surface].loose
 		var thick := clampf(speed/19,0,1)*loose+clampf((wheel.slip-1.5)/7,0,1)*(.35+loose)
+		var wet: float = weather.moisture_at(wheel.point) if weather and wheel.grounded else 0.
+		var spray := clampf(speed*.068,0.,1.)*wet
+		thick = thick*(1.-wet)+spray*.74
 		node.emitting = wheel.grounded and thick>.07 and not car.freeze
 		if node.emitting:
 			node.global_position = wheel.point+Vector3.UP*.12
-			node.color = Color(TINT[wheel.surface],clampf(thick*.7,.06,.6))
+			var shade: Color = TINT[wheel.surface].lerp(Color("acbac3"),wet)
+			node.color = Color(shade,clampf(thick*(.7-.34*wet),.06,.6))
+			node.gravity = Vector3(.4,.25-wet*3.6,.2)
+			node.direction = (Vector3.UP-wheel.forward*spray*signf(car.pace())).normalized()
 			node.initial_velocity_min = .5+thick
 			node.initial_velocity_max = 1.4+thick*2.2
 	var engine: TruckEngine = car.engine

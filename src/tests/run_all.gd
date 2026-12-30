@@ -199,7 +199,14 @@ func gunplay(game) -> void:
 	game.armory.active = false
 	game.ticket.close()
 	ok = ok and game.reload_weapon()
+	var reserve: int = game.bag.count(game.weapon.ammo_id)
+	var ready_at: int = game.delay
 	await ticks(20)
+	check(ready_at>20 and game.armory.view.unseated()>0 and not game.shoot()
+		and game.bag.count(game.weapon.ammo_id)==reserve,"Gate 3 | cannot fire the cell in the support hand")
+	await ticks(maxi(0,ready_at-20))
+	check(game.armory.view.unseated()==0 and game.delay==0 and game.rounds==game.armory.capacity()
+		and game.bag.count(game.weapon.ammo_id)==reserve,"Gate 3 | trigger opens after a single transfer and latch")
 	var shots: int = game.audio.counts["combat.gunshot"]
 	ok = ok and game.shoot() and game.audio.counts["combat.gunshot"]==shots+1
 	ok = ok and game.audio.emitters["combat.gunshot"] is AudioStreamPlayer3D and game.audio.emitters["combat.gunshot"].stream!=null and game.saves.save_game()

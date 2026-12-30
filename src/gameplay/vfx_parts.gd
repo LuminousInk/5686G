@@ -3,7 +3,6 @@ extends RefCounted
 
 # Builders for pooled effect nodes, shared by weapons and vehicles.
 static var soft: GradientTexture2D
-static var pit: ImageTexture
 
 
 # Soft round texture shared by every cloud.
@@ -91,37 +90,17 @@ static func grit(parent: Node, amount: int, size: Vector3, hot: bool) -> CPUPart
 
 # One draw call for all sixty-four holes. The oldest is overwritten.
 static func holes(count: int) -> MultiMeshInstance3D:
-	if not pit:
-		var dice := RandomNumberGenerator.new()
-		dice.seed = 77
-		var rim := []
-		for i in 24:
-			rim.append(dice.randf_range(.5,1))
-		var image := Image.create(64,64,false,Image.FORMAT_RGBA8)
-		for y in 64:
-			for x in 64:
-				var at := Vector2(x-31.5,y-31.5)/31.5
-				var turn := fposmod(at.angle()/TAU,1.0)*24
-				var edge: float = lerpf(rim[int(turn)%24],rim[(int(turn)+1)%24],fposmod(turn,1.0))
-				var far := at.length()
-				var core := 1-smoothstep(.2,.32,far)
-				var chip := 1-smoothstep(edge*.62,edge*.86,far)
-				var shade := lerpf(2.6,.35,core)
-				image.set_pixel(x,y,Color(shade*.38,shade*.38,shade*.38,maxf(core,chip*.72)))
-		image.generate_mipmaps()
-		pit = ImageTexture.create_from_image(image)
 	var node := MultiMeshInstance3D.new()
 	var quad := QuadMesh.new()
-	var paint := StandardMaterial3D.new()
-	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	paint.vertex_color_use_as_albedo = true
-	paint.albedo_color = Color(2.6,2.6,2.6)
-	paint.albedo_texture = pit
-	paint.roughness = .95
+	var paint := ShaderMaterial.new()
+	paint.shader = preload("res://afterstorm/ordnance/scars.gdshader")
+	paint.set_shader_parameter("fracture",preload("res://afterstorm/ordnance/fracture.png"))
+	paint.render_priority = -2
 	quad.material = paint
 	node.multimesh = MultiMesh.new()
 	node.multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	node.multimesh.use_colors = true
+	node.multimesh.use_custom_data = true
 	node.multimesh.mesh = quad
 	node.multimesh.instance_count = count
 	node.multimesh.visible_instance_count = 0
@@ -136,7 +115,8 @@ static func brass(parent: Node) -> Dictionary:
 	tube.top_radius = .0048
 	tube.bottom_radius = .0055
 	tube.height = .024
-	tube.radial_segments = 8
+	tube.radial_segments = 10
+	tube.rings = 0
 	var paint := StandardMaterial3D.new()
 	paint.albedo_color = Color("c39343")
 	paint.metallic = .8

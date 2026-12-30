@@ -3,6 +3,8 @@ extends RefCounted
 static var sounds := {}
 
 static func preview(id: String) -> Texture2D:
+	if id=="yard_overview":
+		return load("res://beta/print/no_six.svg")
 	var path := "res://beta/"+id+".jpg"
 	if ResourceLoader.exists(path):
 		return load(path)

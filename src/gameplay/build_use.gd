@@ -22,6 +22,7 @@ func swing(body: StaticBody3D) -> bool:
 	# The leaf always opens away from whoever pushes it.
 	var side := signf((p.position-body.position).rotated(Vector3.UP,-turn).z)
 	body.set_meta("open",open)
+	yard.layout += 1
 	body.set_meta("moving",true)
 	body.collision_layer = 0
 	var goal := turn+(1.75*(side if side else 1.0) if open else 0.0)

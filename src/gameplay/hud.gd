@@ -4,6 +4,11 @@ var labels := {}
 var art := HudArt.new()
 var screen := PadScreen.new()
 var learned := false
+var hosted := false
+var printed := {}
+var drawn := []
+var hostile := false
+var orientation := 0
 
 
 func _ready() -> void:
@@ -29,17 +34,24 @@ func _ready() -> void:
 
 func put(id: String, text: String, at: Vector2, width: float, points: int, side := HORIZONTAL_ALIGNMENT_LEFT) -> float:
 	var label: Label = labels[id]
-	text = Thumbs.plain(text)
-	label.visible = not text.is_empty()
-	# Two facts in one notice read as two lines.
-	text = text.replace("   ·   ","\n")
-	label.text = text
-	label.horizontal_alignment = side
-	label.add_theme_font_size_override("font_size",points)
-	var tall := HudArt.font().get_multiline_string_size(text,side,width,points).y if text else 0.0
+	# Preserve glyph metrics and theme overrides until a label actually changes.
+	var stamp := [text,width,points,side]
+	if printed.get(id)!=stamp:
+		printed[id] = stamp
+		text = Thumbs.plain(text).replace("   ·   ","\n")
+		label.visible = not text.is_empty()
+		# A new wrapping label must know its width before the first text run.
+		label.size.x = width
+		label.horizontal_alignment = side
+		label.add_theme_font_size_override("font_size",points)
+		label.text = text
+		var face := label.get_theme_font("font")
+		var tall := face.get_multiline_string_size(text,side,width,points).y if text else 0.0
+		label.size = Vector2(width,tall)
+		if art.field:
+			art.queue_redraw()
 	label.position = at.round()
-	label.size = Vector2(width,tall)
-	return tall
+	return label.size.y if text else 0.0
 
 
 func update_info(game) -> void:
@@ -47,6 +59,11 @@ func update_info(game) -> void:
 	var compact := size.x<=760
 	# Readouts keep their share of a taller window.
 	var unit := 1.0 if compact else clampf(size.y/720,.8,3)
+	if hosted:
+		unit = minf(unit,size.x/1280)
+		if not art.field:
+			art.field = load("res://beta/field_readout.gd").new(self)
+		orientation = mini(600,orientation+1)
 	var edge := 14.0 if compact else roundf(52*unit)
 	var points := 15 if compact else roundi(19*unit)
 	var w := roundf(minf(256*unit,(size.x-edge*2-20)*.5))
@@ -63,23 +80,34 @@ func update_info(game) -> void:
 	art.goal = bearing(game)
 	art.unit = unit
 	art.threats = threats(game)
-	put("hp","HP %d" % game.hp,Vector2(edge+9*unit,y-6*unit),w*.58,roundi(16*unit))
-	put("caps","%d caps" % game.bag.count("caps"),Vector2(edge+w*.58,y-6*unit),w*.42-4*unit,roundi(14*unit),HORIZONTAL_ALIGNMENT_RIGHT)
 	var hurt: bool = game.hp<game.progress.max_hp() and game.hp>0
 	var food: int = game.bag.count("food")
-	put("supplies",("H) Eat %d" % food if food else "No food") if hurt and clear else "",Vector2(edge,y-26*unit),w,roundi(14*unit))
-	put("ap","" if building else ("Hull %d" % game.car.hp if driving else "AP %d" % game.ap),Vector2(size.x-edge-w,y-6*unit),w-9*unit,roundi(16*unit),HORIZONTAL_ALIGNMENT_RIGHT)
+	var supply := ("H) Eat %d" % food if food else "No food") if hurt and clear else ""
 	var held: int = game.armory.view.unseated()
 	var count: String = "%s   %d km/h" % [game.car.gear_text(),roundi(absf(game.car.pace())*3.6)] if driving else "%d/%d" % [game.rounds-held,game.bag.count(game.weapon.ammo_id)+held]
-	put("ammo","" if building else count,Vector2(size.x-edge-w,y+42*unit),w-10*unit,roundi(24*unit),HORIZONTAL_ALIGNMENT_RIGHT)
-	put("weapon","" if building or driving else game.weapon.name,Vector2(size.x-edge-w,y-26*unit),w-4*unit,roundi(14*unit),HORIZONTAL_ALIGNMENT_RIGHT)
+	if art.field:
+		art.field.update(size,game,count,supply if not driving else "",unit)
+	else:
+		put("hp","HP %d" % game.hp,Vector2(edge+9*unit,y-6*unit),w*.58,roundi(16*unit))
+		put("caps","%d caps" % game.bag.count("caps"),Vector2(edge+w*.58,y-6*unit),w*.42-4*unit,roundi(14*unit),HORIZONTAL_ALIGNMENT_RIGHT)
+		put("supplies",supply,Vector2(edge,y-26*unit),w,roundi(14*unit))
+		put("ap","" if building else ("Hull %d" % game.car.hp if driving else "AP %d" % game.ap),Vector2(size.x-edge-w,y-6*unit),w-9*unit,roundi(16*unit),HORIZONTAL_ALIGNMENT_RIGHT)
+		put("ammo","" if building else count,Vector2(size.x-edge-w,y+42*unit),w-10*unit,roundi(24*unit),HORIZONTAL_ALIGNMENT_RIGHT)
+		put("weapon","" if building or driving else game.weapon.name,Vector2(size.x-edge-w,y-26*unit),w-4*unit,roundi(14*unit),HORIZONTAL_ALIGNMENT_RIGHT)
 	# Notices top left, target or alert top centre, actions below the reticle.
 	var news: String = game.message if game.ttl and clear else ""
 	if news.is_empty() and clear and not learned and not game.front and game.armory.can_aim() and not game.armory.aiming:
-		news = "Tab) Field Pad\nEsc) Controls"
+		if not hosted:
+			news = "Tab) Field Pad\nEsc) Controls"
+		elif orientation<600 and not game.yard.defense.active:
+			news = "Tab  Field Pad    F1  Travel"
 	if news.is_empty() and clear and game.front and not game.armory.aiming:
 		news = game.front.hint()
-	put("notice",news,Vector2(edge,(24 if compact else 40)*unit),minf(420*unit,size.x-edge*2),points)
+	if art.field:
+		var shift: float = art.field.lanes(game.yard.defense if clear and not game.director.acting else null)
+		art.field.notify("notice",news,Vector2(36,25+shift)*unit,410*unit,roundi(art.field.notice_points()*unit))
+	else:
+		put("notice",news,Vector2(edge,(24 if compact else 40)*unit),minf(420*unit,size.x-edge*2),points)
 	var target = null if not clear or building else game.car.guns.mark if driving else game.aim(40)
 	art.drive = [game.car.boost.meter,game.car.boost.on,maxf(game.car.guns.heat.roof_mount,game.car.guns.heat.hood_mount),game.car.guns.jammed.roof_mount,1-game.car.lob.wait/TruckLob.EVERY] if driving else []
 	var alert := status(game) if clear and not (target and game.targets.has(target)) else ""
@@ -91,13 +119,22 @@ func update_info(game) -> void:
 		art.foe = float(target.get_meta("hp"))/record.max_hp
 	# A target reads in red between the brackets; assault status stays above the view.
 	var low: bool = art.foe>=0 and not compact
-	labels.status.add_theme_color_override("font_color",HudArt.ALARM if art.foe>=0 else HudArt.INK)
+	if hostile!=(art.foe>=0):
+		hostile = art.foe>=0
+		if not art.field:
+			labels.status.add_theme_color_override("font_color",HudArt.ALARM if hostile else HudArt.INK)
 	# Aimed, the weapon covers the lower middle, so the target reads from the top.
 	art.foe_top = 14*unit if game.armory.view.aim>.5 and game.armory.sighted() else y
-	put("status",alert,Vector2(size.x*.5-150*unit,art.foe_top+40*unit if low else ((30.0 if news.is_empty() else 70.0) if compact else 40*unit)),300*unit,points,HORIZONTAL_ALIGNMENT_CENTER)
-	if compact:
-		art.foe = -1.0
-	var action: String = game.yard.hint if building else (game.yard.focus() if game.yard.focus() else game.focus())
+	if art.field:
+		art.field.tint("status",art.field.DANGER if hostile else art.field.LIGHT)
+		art.field.notify("status",alert,Vector2(size.x*.5-157*unit,25*unit),314*unit,roundi((29 if art.field.small else 21)*unit),true)
+	else:
+		put("status",alert,Vector2(size.x*.5-150*unit,art.foe_top+40*unit if low else ((30.0 if news.is_empty() else 70.0) if compact else 40*unit)),300*unit,points,HORIZONTAL_ALIGNMENT_CENTER)
+		if compact:
+			art.foe = -1.0
+	var action: String = game.yard.hint if building else game.yard.focus()
+	if not action and not building and not driving:
+		action = game.focus()
 	if driving:
 		action = drive_hint(game)
 	elif action and not building:
@@ -116,14 +153,19 @@ func update_info(game) -> void:
 	art.climb = tan(game.armory.kick*.22)/lens*size.y*.5
 	art.pulse = game.hit/9.0 if driving else game.armory.mark_left/.26
 	art.mark = "" if driving else game.armory.mark
-	art.queue_redraw()
+	# The canvas retains the gauges. Idle frames need no fresh tick polygons.
+	var state := [art.left,art.right,art.health,art.energy,art.heading,art.goal,art.unit,art.threats,art.drive,
+		art.foe,art.foe_top,art.heat,art.sight,art.spread,art.climb,art.pulse,art.mark]
+	if drawn!=state:
+		drawn = state
+		art.queue_redraw()
 
 
 # The controls show while the truck is new to the driver or standing still, then clear the road.
 func drive_hint(game) -> String:
 	if game.car.hp==0:
 		return "Hull wrecked   ·   E) Get out and repair"
-	if Front.touch or absf(game.car.pace())>2:
+	if art.field or Front.touch or absf(game.car.pace())>2:
 		return ""
 	return "Shift) Boost    Left click) Guns    Right click) Bomb    Space) Handbrake    C) Camera    F) Lamps    E) Exit"
 
@@ -142,6 +184,8 @@ func threats(game) -> Array:
 
 func status(game) -> String:
 	if game.yard.defense.active and not game.director.acting:
+		if art.field:
+			return ""
 		var count: Array = game.yard.defense.counts()
 		return "WEST %d  SOUTH %d  EAST %d" % [count[1],count[2],count[0]]
 	if game.corridor.active and not game.director.acting and not Thumbs.in_yard(game):

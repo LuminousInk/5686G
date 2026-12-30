@@ -153,6 +153,7 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 		game.dummy = game.spawn_enemy("raider",Vector3(4,0,12))
 		game.dummy.set_meta("hp",int(state.dummy_hp))
 	yard.uses.rebuild(doc.buildings,spots,state.wires,state.stock)
+	yard.paths.resume()
 	var actual_rows := []
 	for point in yard.placed:
 		var body: StaticBody3D = yard.placed[point]

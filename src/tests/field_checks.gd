@@ -65,6 +65,24 @@ static func truck(check: Callable) -> void:
 		if fight.region.navigation_mesh:
 			break
 		await tree.create_timer(.05).timeout
+	check.call(paired(fight.region.navigation_mesh),"field navigation contains no multiply joined edges")
 	fight.end()
 	car.exit_vehicle()
 	await tree.physics_frame
+
+
+# Three faces sharing a single edge produce ambiguous paths at a road cut.
+static func paired(mesh: NavigationMesh) -> bool:
+	if not mesh or mesh.get_polygon_count()<1:
+		return false
+	var edges := {}
+	for i in mesh.get_polygon_count():
+		var face := mesh.get_polygon(i)
+		for j in face.size():
+			var a := face[j]
+			var b := face[(j+1)%face.size()]
+			var key := Vector2i(mini(a,b),maxi(a,b))
+			edges[key] = edges.get(key,0)+1
+			if a==b or edges[key]>2:
+				return false
+	return true

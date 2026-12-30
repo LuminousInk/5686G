@@ -4,11 +4,11 @@ extends Node
 # What the yard sounds like: recorded cues for the game's own events, voices for the hostiles, feet on the ground,
 # and music that follows the act. Everything here is optional. Without the recordings the synthesised cues still play.
 const GUNS := {"ember":"shot.laser","rattler":"shot.rifle","sundog":"shot.shotgun","arcwell":"shot.laser_small","zenith":"shot.heavy"}
-const CUES := {"combat.enemy_shot":"shot.rifle","combat.turret_spinup":"robot.servo","trade.cap":"caps","build.snap":"work.hammer","locomotive.no6.steam_hiss":"steam.hiss"}
-const FEEL := {"dry":"gun.empty","mag":"gun.reload","metal":"impact.metal","dirt":"impact.dirt","stone":"impact.dirt","wood":"impact.wood","blood":"impact.flesh"}
+const CUES := {"combat.reload":"gun.release","combat.enemy_shot":"shot.rifle","combat.turret_spinup":"robot.servo","trade.cap":"caps","build.snap":"work.hammer","locomotive.no6.steam_hiss":"steam.hiss"}
+const FEEL := {"ichor":"impact.flesh","brass":"brass.fall","click":"ui.click","move":"ui.tick","dry":"gun.empty","mag":"gun.reload","metal":"impact.metal","dirt":"impact.dirt","stone":"impact.stone","wood":"impact.wood","blood":"impact.flesh"}
 const VOICES := {"ghoul":"ghoul","ghoul_hardened":"ghoul","raider":"human.male","raider_veteran":"human.male","heavy":"mutant","conductor":"mutant","gandy":"mutant",
 	"skitter":"creature.small","stalker":"creature.medium","marauder":"creature.medium","dragoon":"creature.large","tyrant":"creature.large"}
-const IDLE := {"ghoul":"ghoul.moan","human.male":"human.male.shout","mutant":"mutant.idle"}
+const IDLE := {"ghoul":"ghoul.moan","human.male":"body.exertion","mutant":"mutant.idle"}
 const GROUND := {"dirt":"step.gravel","stone":"step.concrete","wood":"step.wood","metal":"step.metal"}
 var game
 var bank: SoundBank
@@ -51,10 +51,10 @@ func answer(id: String, point: Variant, pitch: float) -> bool:
 	var name_for: String = gun() if id=="combat.gunshot" else CUES.get(id,"")
 	if name_for.is_empty() or not able(name_for):
 		return false
-	if point is Vector3 and id!="combat.gunshot":
+	if point is Vector3 and id not in ["combat.gunshot","combat.reload"]:
 		bank.at(name_for,point,0,pitch)
 	else:
-		bank.play(name_for,0,1.0)
+		bank.play(name_for,0,pitch)
 	return true
 
 
@@ -86,7 +86,7 @@ func cry(actor: Node3D, kind: String) -> void:
 	elif not bank.has(id):
 		id = {"ghoul.roar":"ghoul.screech","human.male.roar":"human.male.shout","human.male.attack":"human.male.effort","creature.small.roar":"creature.small.attack"}.get(id,"")
 	if id:
-		bank.at(id,actor.global_position+Vector3.UP*1.4,0,.82 if enemy in ["conductor","tyrant"] else 1.0)
+		bank.at(id,actor.global_position+Vector3.UP*1.4,-6 if kind=="idle" else 0,.82 if enemy in ["conductor","tyrant"] else 1.0)
 
 
 func call_out(actor: Node3D, kind: String) -> void:
@@ -97,6 +97,10 @@ func call_out(actor: Node3D, kind: String) -> void:
 func event(id: String) -> void:
 	match id:
 		"bell":
+			# The desktop's live gate indicators share one spatial bell with
+			# free-play waves. The lightweight runtime keeps its original cue.
+			if bank.acoustics:
+				return
 			bank.play("bell.big")
 			if game.director.label!="raid_prologue":
 				bank.play("siren.raid",-6)
@@ -111,13 +115,13 @@ func _physics_process(delta: float) -> void:
 	feet(delta)
 	growl -= delta
 	if growl<=0:
-		growl = randf_range(2.2,5.5)
+		growl = bank.takes.randf_range(2.2,5.5)
 		var near := []
 		for body in game.targets:
-			if is_instance_valid(body) and body.visible and body.has_node("Brain") and body.global_position.distance_to(game.player.global_position)<38:
+			if is_instance_valid(body) and body!=game.dummy and body.visible and body.has_node("Brain") and body.global_position.distance_to(game.player.global_position)<38:
 				near.append(body)
 		if near:
-			cry(near.pick_random(),"idle")
+			cry(near[bank.takes.randi()%near.size()],"idle")
 
 
 func feet(delta: float) -> void:
@@ -125,7 +129,7 @@ func feet(delta: float) -> void:
 	var at := player.global_position
 	var step := Vector2(at.x-was.x,at.z-was.z).length()
 	was = at
-	if step>2:
+	if step>2 or (bank.acoustics and bank.acoustics.tracks_steps):
 		stride = 0
 	elif player.is_on_floor() and not game.car.driving:
 		stride += step
@@ -182,4 +186,6 @@ func _process(delta: float) -> void:
 		return
 	clock = .7
 	bank.music(mood(),3.0)
+	if bank.acoustics:
+		return
 	bank.ambience("ambience.night" if game.director.hours.goal in ["night","small"] else "ambience.wind")

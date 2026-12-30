@@ -29,6 +29,8 @@ func act(distance: float) -> bool:
 			return true
 	if barb==0 and distance>8 and distance<26 and turn("guns",70):
 		brain.enter("attack")
+		if body.has_meta("stinger"):
+			brain.show_clip("draw",true)
 		phase(DRAW,30)
 		return true
 	return false
@@ -43,8 +45,11 @@ func run() -> void:
 			shine(.35,Color("b6ff5a"))
 			if left<=0:
 				shine(0)
-				brain.swing()
 				var from: Vector3 = body.position+Vector3.UP*1.5-body.basis.z*.9
+				if body.has_meta("stinger"):
+					from = body.get_meta("stinger").global_position
+				else:
+					brain.swing()
 				# Leads a runner a little, so changing direction beats it.
 				var lead: Vector3 = game.player.velocity*Vector3(1,0,1)*.35 if brain.eyes.prey==game.player else Vector3.ZERO
 				for i in ([-.09,0,.09] if brain.rage else [0]):

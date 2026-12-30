@@ -28,6 +28,7 @@ var threats := []
 # Boost left, boosting, gun heat, gun locked and how ready the bomb is. Empty on foot.
 var drive := []
 var heat := -1.0
+var field
 
 
 static func font() -> Font:
@@ -116,6 +117,11 @@ func smudge(box: Rect2, deep: float) -> void:
 
 
 func _draw() -> void:
+	if field:
+		field.paint(self)
+		if sight:
+			draw_sight()
+		return
 	smudge(left,.28)
 	if right.size.x>0:
 		smudge(right,.45)

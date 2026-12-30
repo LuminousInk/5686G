@@ -122,6 +122,10 @@ func gate_site(point: Vector3, restoring := false, turn := 0.0) -> String:
 		excluded.append(game.player.get_rid())
 		for enemy in game.targets:
 			excluded.append(enemy.get_rid())
+		# Residents yield to the restored layout. Fixed speakers and scenery still block.
+		for person in game.people.here.values():
+			if is_instance_valid(person) and person is Person:
+				excluded.append(person.get_rid())
 		query.exclude = excluded
 	if not yard.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty():
 		return "Obstructed"
@@ -139,6 +143,10 @@ func obstruction(id: String, point: Vector3, turn: float, restoring := false) ->
 		excluded.append(game.car.get_rid())
 		for enemy in game.targets:
 			excluded.append(enemy.get_rid())
+		# Residents yield to the restored layout. Fixed speakers and scenery still block.
+		for person in game.people.here.values():
+			if is_instance_valid(person) and person is Person:
+				excluded.append(person.get_rid())
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.exclude = excluded
 	query.collision_mask = 1

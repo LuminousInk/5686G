@@ -221,15 +221,12 @@ static func power(game, check: Callable) -> void:
 
 
 static func baked(wave) -> void:
-	for i in 240:
-		OS.delay_msec(2)
-		await wave.get_tree().physics_frame
-		if not wave.baking and i>5:
-			break
-	# The server swaps the new surface in on its own thread, in real time however fast the ticks run.
-	for i in 12:
-		OS.delay_msec(15)
-		await wave.get_tree().physics_frame
+	# Wait for both asynchronous jobs. Elapsed physics ticks cannot measure worker progress.
+	var until := Time.get_ticks_msec()+15000
+	while wave.baking and Time.get_ticks_msec()<until:
+		await wave.get_tree().process_frame
+	if wave.baking:
+		push_error("Yard navigation did not publish in 15 seconds")
 
 
 static func assault(game, check: Callable) -> void:
@@ -241,6 +238,11 @@ static func assault(game, check: Callable) -> void:
 		enemy.set_meta(pair[0],pair[1])
 	game.player.position = BASE+Vector3(1,DECK+.003,-1)
 	game.hp = game.progress.max_hp()
+	# Isolate route finding from the previous raid's memory or a random search
+	# around town. This assault starts with a confirmed player location.
+	var prior: Squad = wave.squad
+	wave.squad = Squad.new(wave,game)
+	wave.squad.sight(game.player.position)
 	wave.changed = true
 	wave.bake()
 	await baked(wave)
@@ -284,4 +286,5 @@ static func assault(game, check: Callable) -> void:
 	check.call(yard.placed.size()<count,"a sealed wall gets broken down")
 	game.targets.erase(enemy)
 	enemy.queue_free()
+	wave.squad = prior
 	game.hp = game.progress.max_hp()

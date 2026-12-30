@@ -133,7 +133,8 @@ func _process(delta: float) -> void:
 	snap = Feel.spring(snap,310,23,delta)
 	roll = Feel.spring(roll,260,18,delta)
 	landing = Feel.spring(landing,190,20,delta)
-	reload_left = maxf(0,reload_left-delta)
+	if loading==0:
+		reload_left = maxf(0,reload_left-delta)
 	swap_left = maxf(0,swap_left-delta)
 	var away: bool = game.yard.selected>=0 or game.car.driving or game.pad.tab>=0 or game.conversation.portrait.priority>0
 	stow = move_toward(stow,1.0 if away else 0.0,delta/HOLSTER)

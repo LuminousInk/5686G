@@ -7,6 +7,8 @@ var walls := NavigationRegion3D.new()
 var ground_faces := NavigationMeshSourceGeometryData3D.new()
 var changed := true
 var baking := false
+var pending_region := -1
+var pending_map := -1
 var tick := 0
 
 
@@ -30,6 +32,7 @@ func surface() -> NavigationMesh:
 # Runs off the main thread. Only an active assault pays for it.
 func bake() -> void:
 	if baking:
+		changed = true
 		return
 	changed = false
 	if yard.placed.is_empty() and not yard.game.plots.standing():
@@ -47,9 +50,29 @@ func bake() -> void:
 			source.add_faces(shape.shape.get_debug_mesh().get_faces() if shape.shape is ConvexPolygonShape3D else box_faces(shape.shape.size),body.transform*shape.transform)
 	var mesh := surface()
 	NavigationServer3D.bake_from_source_geometry_data_async(mesh,source,func():
-		baking = false
-		if is_inside_tree():
-			walls.navigation_mesh = mesh)
+		if not is_inside_tree():
+			baking = false
+			return
+		pending_region = NavigationServer3D.region_get_iteration_id(walls.get_rid())
+		pending_map = NavigationServer3D.map_get_iteration_id(get_world_3d().navigation_map)
+		walls.navigation_mesh = mesh)
+
+
+# Godot builds the new region and the map containing it asynchronously. Completing
+# the mesh job alone still leaves the old doorway visible to path queries.
+func publish_routes() -> void:
+	if pending_region<0 or NavigationServer3D.region_get_iteration_id(walls.get_rid())==pending_region:
+		return
+	if NavigationServer3D.map_get_iteration_id(get_world_3d().navigation_map)==pending_map:
+		return
+	pending_region = -1
+	baking = false
+	for actor in attackers:
+		if is_instance_valid(actor):
+			actor.set_meta("repath",0)
+			actor.remove_meta("barrier")
+	if changed:
+		bake()
 
 
 static func box_faces(size: Vector3) -> PackedVector3Array:
@@ -155,10 +178,12 @@ func track(body: StaticBody3D) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if baking:
+		publish_routes()
 	if not active:
 		return
 	tick += 1
-	if changed and tick%30==0:
+	if changed and not baking and tick%30==0:
 		bake()
 	super(delta)
 	if not active:

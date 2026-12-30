@@ -12,6 +12,7 @@ var clips := {}
 var upgrades := {}
 signal fired(at: Vector3, kind: String)
 signal struck(kind: String)
+signal contacted(body: Object, at: Vector3, normal: Vector3, material: String)
 var aiming := false
 var kick := 0.0
 var zoom := 78.0
@@ -88,8 +89,8 @@ func equip(index: int) -> bool:
 
 # Do not select the newer authored view for an absent, empty or incompatible source.
 func has_new_source(spec: Dictionary) -> bool:
-	var path: String = spec.get("mesh_path","")
-	if path.is_empty() or not ResourceLoader.exists(path,"PackedScene"):
+	var path := Visuals.source(spec.get("mesh_path"))
+	if path.is_empty():
 		return false
 	var packed := load(path) as PackedScene
 	var raw: Node = packed.instantiate() if packed else null
@@ -175,34 +176,40 @@ func cast(eye: Camera3D, aim: Vector3, off: float, spec: Dictionary, soft: bool,
 	var normal: Vector3 = hit.get("normal",Vector3.UP)
 	var fixed: bool = (body is StaticBody3D and not body.has_meta("piece") and not body.has_meta("pickup")) or (body!=null and body.is_class("Terrain3D"))
 	if first:
-		present_action(end,soft,spec)
+		present_action(end,soft,spec,body!=null)
 	if view is Viewmodel and view.laser:
 		# Light arrives at once.
 		if kind:
-			vfx.burst(kind,end,normal)
+			vfx.burst(kind,end,normal,body)
 			if fixed:
-				vfx.hole(kind,end,normal)
+				vfx.hole(kind,end,normal,true)
 			vfx.arrived.emit(kind,end)
 	else:
 		var tip: Vector3 = view.on_screen(muzzle.global_position)
 		var tint := Color(String(spec.tracer))
 		if first:
-			vfx.muzzle(muzzle,tip,tint)
+			vfx.muzzle(muzzle,tip,tint,1.,tip.direction_to(end),view.on_screen)
 		vfx.shoot(tip,end,normal,kind,fixed,tint,spec.speed)
 		var right := eye.global_basis.x
 		if first and (view is Viewmodel or not view.long_gun):
-			vfx.eject(tip+eye.global_basis.z*.12+right*.02,right*randf_range(1.4,2.2)+Vector3.UP*randf_range(1.3,2)+game.player.velocity,game.player.global_position.y)
+			var port := tip+eye.global_basis.z*.12+right*.02
+			if view is Viewmodel and view.meter:
+				port = view.on_screen(view.to_global(Vector3(.062,.118,-.09)))
+			var toss := right*vfx.random.randf_range(1.4,2.2)+Vector3.UP*vfx.random.randf_range(1.3,2)
+			vfx.eject(port,toss+game.player.velocity,game.player.global_position.y)
 	if first:
 		fired.emit(end,kind)
+		if body:
+			contacted.emit(body,end,normal,kind)
 	if body!=null and game.targets.has(body):
 		confirm(body,hit.position,ceili(game.gun_damage()/float(pellets)))
 
 
 # Both source presentation implementations have a single shared visual verb.
 # This does not spend inventory or apply gameplay damage.
-func present_action(end: Vector3, soft: bool, spec: Dictionary) -> void:
+func present_action(end: Vector3, soft: bool, spec: Dictionary, contact := true) -> void:
 	if view is Viewmodel:
-		view.fire(end,soft,spec)
+		view.fire(end,soft,spec,contact)
 	else:
 		view.fire(soft,spec)
 

@@ -72,7 +72,7 @@ func ready_to_play() -> bool:
 
 func at(id: String, point: Vector3, gain := 0.0, pitch := 1.0) -> void:
 	counts[id] = counts.get(id,0)+1
-	if score and score.touch(id,point,gain+Feel.live.sfx_gain):
+	if score and score.touch(id,point,gain):
 		return
 	if ready_to_play() and tones.has(id):
 		var node: AudioStreamPlayer3D = placed[cursor%placed.size()]
@@ -83,7 +83,7 @@ func at(id: String, point: Vector3, gain := 0.0, pitch := 1.0) -> void:
 
 func cue(id: String, gain := 0.0, pitch := 1.0) -> void:
 	counts[id] = counts.get(id,0)+1
-	if score and score.touch(id,null,gain+Feel.live.sfx_gain):
+	if score and score.touch(id,null,gain):
 		return
 	if ready_to_play() and tones.has(id):
 		var node: AudioStreamPlayer = flat[cursor%flat.size()]

@@ -34,6 +34,7 @@ func wear(id: String, model: Node3D) -> void:
 
 
 func act(clip: String) -> void:
+	clips.speed_scale = 1.0
 	clips.stop(true)
 	var pace: float = clips.get_animation("reload").length/spec.reload if clip=="reload" else 1.0
 	clips.play(clip,.05,pace)

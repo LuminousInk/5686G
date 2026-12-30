@@ -38,6 +38,8 @@ static func lamp(figure: Node3D, talking: bool) -> void:
 		bones.add_child(Stance.new())
 	var hold := BoneAttachment3D.new()
 	hold.bone_name = "hand.L" if talking else "hips"
+	if bones.find_bone(hold.bone_name)<0 and bones.find_bone("LeftHand")>=0:
+		hold.bone_name = "LeftHand" if talking else "Hips"
 	bones.add_child(hold)
 	var carry := Lantern.new()
 	carry.from = hold

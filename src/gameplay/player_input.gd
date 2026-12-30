@@ -53,7 +53,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		game.armory.aiming = false
 		return
 	# A queued shot belongs to the current input context, not a loaded save or another gun.
-	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE,KEY_N,KEY_T,KEY_TAB,KEY_M,KEY_B,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_F5,KEY_F9,KEY_R,KEY_E]):
+	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE,KEY_N,KEY_T,KEY_TAB,KEY_M,KEY_B,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_F5,KEY_F9,KEY_R,KEY_E,KEY_L]):
 		trigger = 0
 	# Releases must clear ADS even when an overlay consumes the event.
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and not event.pressed:
@@ -156,6 +156,10 @@ func _unhandled_input(event: InputEvent) -> void:
 						get_tree().reload_current_scene()
 					else:
 						game.notify("No valid save")
+				KEY_L:
+					var yard_signal := game.get_node_or_null("Afterstorm") as Node3D
+					if yard_signal:
+						yard_signal.grid.request()
 				KEY_Y: game.yard.grid.wire_action()
 				KEY_V: call_wave()
 				KEY_R: game.reload_weapon()
@@ -206,7 +210,7 @@ func _physics_process(_delta: float) -> void:
 	if game.car.driving:
 		DriveInput.poll(game,thumbs,axis)
 	else:
-		player.move(axis,Input.is_key_pressed(KEY_SHIFT) or (thumbs and thumbs.sprint))
+		player.move(axis,Input.is_key_pressed(KEY_SHIFT) or (thumbs and thumbs.sprint),true)
 
 
 func call_wave() -> void:

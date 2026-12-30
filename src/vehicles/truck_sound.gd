@@ -11,6 +11,7 @@ var thud: AudioStreamPlayer3D
 var task := -1
 var wait := 0.0
 var level := 0.0
+var layered := false
 
 
 func setup(vehicle) -> void:
@@ -28,7 +29,12 @@ func setup(vehicle) -> void:
 
 func speaker(size: float) -> AudioStreamPlayer3D:
 	var node := AudioStreamPlayer3D.new()
-	node.unit_size = size
+	# Limit near-field gain in the hood camera. Route road and suspension
+	# through the same effects bus as the rest of the truck.
+	node.bus = &"SFX"
+	node.unit_size = size*.54
+	node.panning_strength = .62
+	node.max_db = -10.
 	node.max_distance = 90
 	node.volume_db = -80
 	node.attenuation_filter_cutoff_hz = 9000
@@ -49,7 +55,7 @@ func _exit_tree() -> void:
 func play(node: AudioStreamPlayer3D, id: String, volume: float, pitch: float) -> void:
 	if tones.has(id) and volume>.02:
 		node.stream = tones[id]
-		node.volume_db = linear_to_db(minf(volume,1.4))
+		node.volume_db = linear_to_db(minf(volume,1.4))-6.+Feel.live.sfx_gain
 		node.pitch_scale = pitch
 		node.play()
 
@@ -70,7 +76,12 @@ func mix(id: String, volume: float, pitch: float) -> void:
 		if node.playing:
 			node.stop()
 		return
-	node.volume_db = linear_to_db(volume)
+	var motor := id=="low" or id=="high"
+	var trim := -10. if motor else -5.
+	if motor and layered:
+		trim -= 3.
+	node.max_db = -15. if motor else -11.
+	node.volume_db = linear_to_db(volume)+trim+Feel.live.sfx_gain
 	node.pitch_scale = clampf(pitch,.25,4)
 	if not node.playing:
 		node.stream = tones[id]

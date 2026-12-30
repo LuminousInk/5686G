@@ -1,28 +1,32 @@
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, shadows_disabled, fog_disabled, skip_vertex_transform;
-
-// One quad stretched along the shot and turned to the eye. It never gets thinner
-// than a few pixels, so the far end stays a line instead of breaking into dots.
 uniform vec3 from;
 uniform vec3 finish;
-uniform float fade = 1.0;
-uniform float wide = 0.05;
+uniform float fade = 1.;
+uniform float wide = .019;
+varying float distance_from_port;
 
 void vertex() {
-	vec3 a = (VIEW_MATRIX * vec4(from, 1.0)).xyz;
-	vec3 b = (VIEW_MATRIX * vec4(finish, 1.0)).xyz;
-	b = mix(a, b, b.z > -0.05 ? clamp((-0.05 - a.z) / (b.z - a.z), 0.0, 1.0) : 1.0);
-	vec3 at = mix(a, b, UV.y);
-	vec3 side = normalize(cross(b - a, at));
-	float pixel = -at.z * 2.0 / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
-	VERTEX = at + side * (UV.x - 0.5) * max(wide, abs(pixel) * 9.0);
+	vec3 a = (VIEW_MATRIX * vec4(from,1.)).xyz;
+	vec3 b = (VIEW_MATRIX * vec4(finish,1.)).xyz;
+	if (a.z>-.04 && b.z<-.04) { a=mix(a,b,(-.04-a.z)/(b.z-a.z)); }
+	if (b.z>-.04 && a.z<-.04) { b=mix(a,b,(-.04-a.z)/(b.z-a.z)); }
+	vec3 at = mix(a,b,UV.y);
+	vec3 side = cross(b-a,at);
+	side = length(side)>.00001 ? normalize(side) : vec3(1.,0.,0.);
+	float pixel = -at.z * 2. / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
+	VERTEX = at + side * (UV.x-.5) * max(wide,pixel*5.);
+	distance_from_port = length(at-a);
 }
 
 void fragment() {
-	float off = abs(UV.x - 0.5) * 2.0;
-	float core = smoothstep(0.34, 0.12, off);
-	float halo = pow(1.0 - off, 2.4);
-	float shown = fade * fade;
-	ALBEDO = (vec3(1.0, 0.62, 0.46) * core * 3.2 + vec3(1.0, 0.07, 0.02) * halo * 2.6) * shown;
-	ALPHA = clamp(core + halo, 0.0, 1.0);
+	float offset = abs(UV.x-.5)*2.;
+	float core = exp(-offset*offset*26.);
+	float air = exp(-offset*offset*4.7);
+	// A narrow white centre and light scattered toward the eye by dust.
+	float hot = fade*fade;
+	float scatter = .73+.15*sin(distance_from_port*6.)+.12*cos(distance_from_port*2.);
+	float energy = hot*(.23+.77*exp(-.18*distance_from_port));
+	ALBEDO = (vec3(4.,1.51,.74)*core + vec3(2.5,.15,.021)*air*scatter)*energy;
+	ALPHA = clamp(air+.73*core,0.,1.);
 }
