@@ -9,10 +9,24 @@ from pathlib import Path
 from build import HERE, require, scene
 
 
-def receipt(root):
+def map_layout(models):
+    require(isinstance(models, dict) and models and
+            all(isinstance(record, dict) for record in models.values()), "Bad model index")
+    formats = {"images" in record for record in models.values()}
+    require(len(formats) == 1, "Mixed embedded/shared map index")
+    shared = formats.pop()
+    if shared:
+        require(all(isinstance(record["images"], dict) for record in models.values()),
+                "Bad shared map index")
+    return "shared" if shared else "embedded"
+
+
+def receipt(root, expected_layout=None):
     folder = root / "archive" / "metroplex"
     roster = json.loads((HERE / "models.json").read_text())
     models = json.loads((folder / "index.json").read_text())
+    layout = map_layout(models)
+    require(expected_layout is None or expected_layout == layout, "Map layout changed")
     signs = json.loads((folder / "signage.json").read_text())
     selections = json.loads((HERE / "districts.json").read_text())
     art = json.loads((HERE / "signs.json").read_text())
@@ -28,6 +42,12 @@ def receipt(root):
     for key, record in sorted(models.items()):
         verify(folder / f"{key}.glb", record)
         require(record["spec"] == roster[key] and record["texture_edge"] <= 2048, "Incorrect part")
+        if layout == "shared":
+            for name, sha in record["images"].items():
+                require(isinstance(sha, str) and len(sha) == 64
+                        and set(sha) <= set("0123456789abcdef")
+                        and name in (sha + ".jpg", sha + ".png"), "Bad map key")
+                verify(folder / "maps" / name, {"sha256": sha})
         sectors = [k for k, v in selections.items() if key in v]
         require(sectors and record["triangles"] > 0 and record["surfaces"] > 0, "Unused or empty mesh")
         rows.writerow([" ".join(sectors), key, record["ls_tag"], record["grade"], record["source_url"],
@@ -54,8 +74,10 @@ if __name__ == "__main__":
     parser.add_argument("--project", required=True, type=Path)
     parser.add_argument("--write", action="store_true", help="Record a new reviewed selection")
     args = parser.parse_args()
-    report = receipt(args.project)
-    path = HERE / "sources.csv"
+    folder = args.project / "archive" / "metroplex"
+    layout = map_layout(json.loads((folder / "index.json").read_text()))
+    report = receipt(args.project, layout)
+    path = HERE / ("sources_shared.csv" if layout == "shared" else "sources.csv")
     if args.write:
         path.write_text(report)
     else:
