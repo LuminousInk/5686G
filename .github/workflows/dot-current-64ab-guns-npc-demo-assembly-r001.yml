@@ -1,0 +1,137 @@
+name: Current 64ab verified actual guns and named NPC cross-run assembly
+on:
+  push:
+    branches: [dot/current-64ab-guns-npc-demo-assembly-r001]
+    paths: ['.github/workflows/dot-current-64ab-guns-npc-demo-assembly-r001.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: current-64ab-guns-npc-demo-assembly-r001
+  cancel-in-progress: false
+env:
+  SOURCE_SHA: 64ab9cb8be5047fa8af4b9f7af919e3cab721458
+  SOURCE_TREE: 95cfddb7b12894c2a3bda3199dd37dbe47508bd3
+  EXPECTED_INPUT: 073d3eda2bb5c568beaa2cda1640eae92e9f16ffc7d14463692d56201023e93a
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 64ab9cb8be5047fa8af4b9f7af919e3cab721458
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Reconfirm actual current source before assembling
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$EXPECTED_INPUT"
+          git diff HEAD --exit-code -- src content assets tools
+      - name: Retrieve exact successful fresh gun and named cast artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p captured
+          cat > "$RUNNER_TEMP/roster-authority.json" <<'AUTHORITY'
+          [{"id":"01-gun-ember","artifact":18263602054,"artifact_sha256":"e2a8db5ebb18b43073a26121976bfd29f537e78b4d4702f916e4638a2c4a4282","video_sha256":"691563ca88680ed67206e5de5812aa9aec1c5a8a3e7b16d6b59ab017d6344246","job":163450564626,"run":52804614659},{"id":"02-gun-rattler","artifact":18263317979,"artifact_sha256":"1be0aadf0bd63418556481e8898d4f0dd658e2ebd56a6e57826af35ab2320eca","video_sha256":"f3027a9955b8136fa03f3c7431a7d3bc25a03e9e5834f67e8505af3e19d5d5c1","job":163450564694,"run":52804614659},{"id":"03-gun-sundog","artifact":18263742288,"artifact_sha256":"70ef3f50cbb7c9ebf9ad205cfe5b7d7192d9ee4f4f8a66af054948a9dd6bf1dd","video_sha256":"fb5211a21d5f0d6e9bb978c3b8ee7403fbbbd78ccec49b34f4c7c807f609bd04","job":163450564779,"run":52804614659},{"id":"04-gun-arcwell","artifact":18264376615,"artifact_sha256":"ba884d4689f7ea4267763eb05583c70f4c699dadf0437e704d5388a4e7c2f7f0","video_sha256":"d887c9d7d45167df603e7c165837da8de78b8054de8aa3c1f4ce68de11cf2fbd","job":163450564480,"run":52804614659},{"id":"05-gun-zenith","artifact":18264425459,"artifact_sha256":"e1e6e5db416c8ddc5e65b0b107a81aeb115f42aca4eab624b4aa64b386b04f03","video_sha256":"1b0b34a49391f2bcb29b1347cfed47b2bf16bd0878a5517c61a5f42cea608ecc","job":163450564485,"run":52804614659},{"id":"06-npc-ticket","artifact":18264791171,"artifact_sha256":"54ad2fa67408b32841ad7f8b6f8c5ae8c48d9d25a41a944192dcc442fcaf69b2","video_sha256":"f70b58d93ab3466b24c09db188a342d5d01834c42f98deaccb6d751c5f61b803","job":163456835131,"run":52806413563},{"id":"07-npc-vance","artifact":18264161737,"artifact_sha256":"beddb51e2ebccdfce105945c9d55e2bb3694b2c8eb260752324e3fe3d3e7dfe9","video_sha256":"0f0b27737e1614c7c3de63e606be2086bd76350f7c33f5717c9ec6817db79b21","job":163456834127,"run":52806413563},{"id":"08-npc-pilar","artifact":18263762360,"artifact_sha256":"aa5b97f95ccdeff674fdf7cf0e7412a530133b0ab43a01e1746a1a5bd5dc765f","video_sha256":"5a23c4e22e837cf8d3d03f40db3f7e7561fc0d15837a7c6f798dc6d37f3d418b","job":163456834676,"run":52806413563},{"id":"09-npc-deacon","artifact":18263044581,"artifact_sha256":"7414391a0474392ac118463ee1e0c27ab29e30989c9f73988037d977b1a89202","video_sha256":"642ef7d7b59c85d02dbfb876b5bab7a18c5e127ccd6ae1986bec71013b0db11e","job":163456835390,"run":52806413563},{"id":"10-npc-lyle","artifact":18265100462,"artifact_sha256":"450ba2abe81e7b1e5b64eec13e35de43e7f62cf7dc1b864250adf9ff440fa2ba","video_sha256":"67dba1f60cf715636d80a1736c36c26eb0287073b17fde89a41601b7b0c93e6f","job":163456834989,"run":52806413563},{"id":"11-npc-nettie","artifact":18264816672,"artifact_sha256":"f57e15e6f2330f46b184855962791a38ecc6ab5c9103c2e0c54889c5f23a3a02","video_sha256":"58a4b6ce547087bdf2fda6781d48b823ca28db6751f016770efccd3ca88d8e4b","job":163456835190,"run":52806413563}]
+          AUTHORITY
+          python - "$RUNNER_TEMP/roster-authority.json" "$RUNNER_TEMP" <<'PY'
+          import hashlib,json,os,pathlib,subprocess,sys,zipfile
+          rows=json.load(open(sys.argv[1]));temp=pathlib.Path(sys.argv[2])
+          assert len(rows)==11 and len({r["id"] for r in rows})==11
+          for r in rows:
+           assert r["run"]==(52804614659 if "-gun-" in r["id"] else 52806413563)
+           base=f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts/{r['artifact']}"
+           meta=json.loads(subprocess.check_output(["gh","api",base]))
+           assert meta["id"]==r["artifact"] and meta["workflow_run"]["id"]==r["run"] and meta["digest"]=="sha256:"+r["artifact_sha256"] and not meta["expired"]
+           job=json.loads(subprocess.check_output(["gh","api",f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/jobs/{r['job']}"]))
+           assert job["run_id"]==r["run"] and job["status"]=="completed" and job["conclusion"]=="success"
+           assert all(any(s["name"].startswith(n) and s["conclusion"]=="success" for s in job["steps"]) for n in ("Actual native current gun or named actor motion capture","Recheck exact canonical source","Run actions/upload-artifact"))
+           p=temp/(str(r["artifact"])+".zip")
+           with p.open("wb") as f:subprocess.run(["gh","api",base+"/zip"],stdout=f,check=True)
+           assert hashlib.sha256(p.read_bytes()).hexdigest()==r["artifact_sha256"]
+           d=pathlib.Path("captured")/("Roster-current64ab-"+r["id"]);d.mkdir();(d/"clips").mkdir()
+           with zipfile.ZipFile(p) as z:
+            assert z.testzip() is None
+            names=["route.json","source.txt","source-after.txt","render-input-sha.txt","render-input-sha-after.txt"]+[f"clips/{r['id']}.{suffix}" for suffix in ("mp4","json","log")]
+            for n in names:(d/n).write_bytes(z.read(n))
+           receipt=json.loads((d/"clips"/(r["id"]+".json")).read_text())
+           video=d/"clips"/(r["id"]+".mp4")
+           assert receipt["id"]==r["id"] and receipt["video_sha256"]==r["video_sha256"]==hashlib.sha256(video.read_bytes()).hexdigest()
+           assert all(type(receipt[key]) is int and receipt[key]==0 for key in ("native_exit","wrapper_exit","log_exit"))
+           log=(d/"clips"/(r["id"]+".log")).read_text()
+           assert f"CURRENT_ROSTER_ACTUAL_PASS {r['id']} frames=192 " in log and "ACTUAL_GODOT_EXIT=0" in log and "ACTUAL_WRAPPER_EXIT=0 ACTUAL_LOG_EXIT=0" in log
+           print("AUTHENTICATED_CURRENT_ROSTER_CLIP",r["id"],r["artifact"],r["video_sha256"])
+          PY
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Assemble and verify all 2112 actual decoded frames
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import pathlib as P,json,hashlib,subprocess as S,re,math,os
+          C=os.environ['SOURCE_SHA'];T=os.environ['SOURCE_TREE'];D=os.environ['EXPECTED_INPUT']
+          expect=["01-gun-ember","02-gun-rattler","03-gun-sundog","04-gun-arcwell","05-gun-zenith","06-npc-ticket","07-npc-vance","08-npc-pilar","09-npc-deacon","10-npc-lyle","11-npc-nettie"];root=P.Path('captured');out=P.Path('assembled');out.mkdir()
+          def sha(p):
+           h=hashlib.sha256()
+           with p.open('rb') as f:
+            for b in iter(lambda:f.read(1024*1024),b''):h.update(b)
+           return h.hexdigest()
+          def probe(p,n):
+           r=json.loads(S.check_output(['ffprobe','-v','error','-count_frames','-show_streams','-show_format','-of','json',str(p)]));ss=r['streams'];assert len(ss)==1
+           s=ss[0];assert s['codec_type']=='video' and s['codec_name']=='h264' and s['pix_fmt']=='yuv420p' and s['width']==1280 and s['height']==720 and s['avg_frame_rate']=='24/1' and s['r_frame_rate']=='24/1' and int(s['nb_read_frames'])==n and abs(float(r['format']['duration'])-n/24)<=1/24+1e-5
+           return tuple(s.get(k) for k in ('codec_name','profile','pix_fmt','width','height','time_base','sample_aspect_ratio'))
+          def md5_frames(p):
+           s=S.check_output(['ffmpeg','-v','error','-xerror','-i',str(p),'-map','0:v:0','-pix_fmt','yuv420p','-f','framemd5','-'],text=True)
+           vals=[l.split(',')[-1].strip() for l in s.splitlines() if l.strip() and not l.startswith('#')];assert all(re.fullmatch('[0-9a-f]{32}',x) for x in vals);return vals
+          folders=sorted(x for x in root.iterdir() if x.is_dir());assert len(folders)==11 and {x.name for x in folders}=={'Roster-current64ab-'+x for x in expect}
+          route=folders[0].joinpath('route.json').read_bytes();assert hashlib.sha256(route).hexdigest()=='ad962c874bea4b7e9af47999bb01a4a1b97a21d0abc76bee3b000a284c4111e7';seen={}
+          for f in folders:
+           assert f.joinpath('route.json').read_bytes()==route
+           for nm in ('source.txt','source-after.txt'):assert f.joinpath(nm).read_text().splitlines()[:2]==[C,T]
+           for nm in ('render-input-sha.txt','render-input-sha-after.txt'):assert f.joinpath(nm).read_text().strip()==D
+           mp=sorted(f.glob('clips/*.mp4'));rs=sorted(f.glob('clips/*.json'));assert len(mp)==len(rs)==1 and {x.stem for x in mp}=={x.stem for x in rs}
+           for p in mp:
+            assert p.stem in expect and p.stem not in seen;v=json.loads(p.with_suffix('.json').read_text());assert sha(p.with_suffix('.log'))==v['log_sha256'];seen[p.stem]=(p,v)
+          assert set(seen)==set(expect)
+          shots=json.loads(route);assert [s['id'] for s in shots]==expect;expected={s['id']:s for s in shots}
+          authority=json.load(open(P.Path(os.environ['RUNNER_TEMP'])/'roster-authority.json'));byid={x['id']:x for x in authority};assert set(byid)==set(expect)
+          allmd=[];params=None;rows=[];lines=[]
+          for i,k in enumerate(expect):
+           p,v=seen[k];s=expected[k];obs=v['observations'];assert v['id']==k and v['mode']==s['mode'] and v['role']==s['role'] and v['title']==s['title'] and v['source_commit']==C and v['source_tree']==T and v['render_input_sha256']==D and v['frames']==192 and all(type(v[x]) is int and v[x]==0 for x in ('native_exit','wrapper_exit','log_exit')) and v['profile']=='current_public_source_no_private_payloads'
+           assert obs['visible_mesh_count']>0
+           if s['mode']=='gun':assert obs['actual_fired_events']>=2 and obs['actual_reload_active'] is True
+           else:assert obs['actual_source'] in ('res://first_watch/actors/male.glb','res://first_watch/actors/female.glb') and obs['distinct_sample_poses']>=3 and obs['bone_count']>0
+           hs=v['frame_sha256'];assert len(hs)==192 and len(set(hs))>120 and all(re.fullmatch('[0-9a-f]{64}',x) for x in hs)
+           assert sha(p)==v['video_sha256'] and p.stat().st_size==v['video_bytes'];q=probe(p,192);params=q if params is None else params;assert q==params
+           fm=md5_frames(p);assert len(fm)==192 and len(set(fm))>1;allmd+=fm;rows.append({'id':k,'origin_run':byid[k]['run'],'origin_job':byid[k]['job'],'origin_artifact':byid[k]['artifact'],'origin_artifact_sha256':byid[k]['artifact_sha256'],'title':s['title'],'mode':v['mode'],'role':v['role'],'observations':obs,'start_seconds':i*8,'end_seconds':(i+1)*8,'decoded_frames':192,'video_sha256':v['video_sha256'],'video_bytes':v['video_bytes']});lines.append("file '"+str(p.resolve())+"'")
+          concat=out/'concat.txt';concat.write_text('\n'.join(lines)+'\n');dest=out/'Lone-Star-Current-Guns-and-NPCs.mp4'
+          S.run(['ffmpeg','-v','error','-xerror','-f','concat','-safe','0','-i',str(concat),'-map','0:v:0','-c','copy','-an','-movflags','+faststart',str(dest)],check=True)
+          probe(dest,2112);actual=md5_frames(dest);assert actual==allmd and len(actual)==2112;assert dest.stat().st_size<=90_000_000
+          (out/'receipt.json').write_text(json.dumps({'source_commit':C,'source_tree':T,'render_input_sha256':D,'workflow_run_id':os.environ['GITHUB_RUN_ID'],'gun_capture_run_id':52804614659,'named_cast_capture_run_id':52806413563,'profile':'current_public_source_no_private_payloads','known_private_art_fallback':True,'mutants_omitted':'Original Codex fitted private variants unavailable; no placeholder or substitute mutant footage.','legacy_cast_omitted':'No live tracked original visual source for other legacy cast in public profile.','scope':'actual isolated current gun actions and live actual First Watch named NPC idle/ambient motion; not campaign progress','audio':False,'resolution':[1280,720],'fps':24,'clip_count':11,'decoded_frames':2112,'duration_seconds':88,'video_sha256':sha(dest),'video_bytes':dest.stat().st_size,'actual_all_decoded_frames_match_original_order':True,'route':rows,'route_manifest_sha256':hashlib.sha256(route).hexdigest()},indent=2)+'\n');(out/'route.json').write_bytes(route);concat.unlink()
+          print('CURRENT_ROSTER_ASSEMBLED_ACTUAL',sha(dest),dest.stat().st_size,len(actual))
+          PY
+      - name: Reconfirm current exact source after assembling
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$EXPECTED_INPUT"
+          git diff HEAD --exit-code -- src content assets tools
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Roster-current64ab-final-verified
+          path: assembled/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
