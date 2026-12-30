@@ -1,0 +1,1554 @@
+{
+  "schema": 1,
+  "base_v1_zip": {
+    "bytes": 222551185,
+    "sha256": "0be3c6cd50e375c795b72670b77bdb16986d021024a6581e41eaa54ef9508c15",
+    "book_sha256": "95192c38d09de327c5f14ff2c57b9a52c37925c5587554e297026387ed86b5ea"
+  },
+  "site": "FloresBend + FloresCut + CattleLane complete primary blocks; exact associated road fragments and three sidewalk runs only",
+  "building_rows": {
+    "FloresBend": [
+      [
+        "cafe_corner",
+        -1194.948,
+        7632.675,
+        -62.928,
+        1.09,
+        -0.139
+      ],
+      [
+        "draper",
+        -1179.5,
+        7627.524,
+        -62.928,
+        1.008,
+        -0.128
+      ],
+      [
+        "timber_brick",
+        -1167.757,
+        7621.693,
+        -62.928,
+        1.02,
+        -0.137
+      ],
+      [
+        "printshop",
+        -1159.076,
+        7619.496,
+        -62.928,
+        1.028,
+        -0.121
+      ],
+      [
+        "tailor",
+        -1146.677,
+        7610.709,
+        -62.928,
+        1.03,
+        -0.16
+      ],
+      [
+        "shambles",
+        -1134.754,
+        7604.439,
+        -62.928,
+        1.04,
+        -0.195
+      ],
+      [
+        "brick",
+        -1118.469,
+        7595.877,
+        -62.928,
+        1.037,
+        -0.14
+      ],
+      [
+        "alley_shop",
+        -1137.698,
+        7593.889,
+        27.072,
+        0.997,
+        -0.138
+      ]
+    ],
+    "FloresCut": [
+      [
+        "kiosk",
+        -1151.874,
+        7639.673,
+        27.072,
+        0.88,
+        -0.063
+      ],
+      [
+        "timber_brick",
+        -1142.154,
+        7637.707,
+        117.072,
+        0.963,
+        -0.056
+      ],
+      [
+        "mercantile",
+        -1130.321,
+        7631.987,
+        117.072,
+        1.03,
+        -0.065
+      ],
+      [
+        "corner",
+        -1115.212,
+        7626.237,
+        117.072,
+        0.98,
+        -0.188
+      ]
+    ],
+    "CattleLane": [
+      [
+        "burned_end",
+        -1123.12,
+        7644.516,
+        179.591,
+        1.01,
+        -0.109
+      ],
+      [
+        "alley_shop",
+        -1116.258,
+        7644.298,
+        -90.409,
+        1.05,
+        -0.112
+      ],
+      [
+        "wood_row",
+        -1107.251,
+        7644.724,
+        179.591,
+        1.02,
+        -0.108
+      ],
+      [
+        "draper",
+        -1094.103,
+        7642.373,
+        -90.409,
+        1,
+        -0.131
+      ],
+      [
+        "bank",
+        -1081.013,
+        7642.372,
+        -90.409,
+        1.02,
+        -0.132
+      ]
+    ]
+  },
+  "road_rows": [
+    [
+      "cut",
+      -1177.912,
+      7641.666,
+      27.072
+    ],
+    [
+      "asphalt",
+      -1168.601,
+      7636.907,
+      27.072
+    ],
+    [
+      "cracked",
+      -1156.213,
+      7630.575,
+      207.072
+    ],
+    [
+      "asphalt",
+      -1143.825,
+      7624.244,
+      27.072
+    ],
+    [
+      "cracked",
+      -1131.437,
+      7617.912,
+      27.072
+    ],
+    [
+      "alley",
+      -1122.157,
+      7613.169,
+      207.072
+    ],
+    [
+      "stub",
+      -1116.289,
+      7610.17,
+      27.072
+    ],
+    [
+      "cut",
+      -1210.458,
+      7654.955,
+      -0.409
+    ],
+    [
+      "asphalt",
+      -1200.001,
+      7655.029,
+      -0.409
+    ],
+    [
+      "bay",
+      -1186.099,
+      7655.128,
+      179.591
+    ],
+    [
+      "cracked",
+      -1172.187,
+      7655.228,
+      -0.409
+    ],
+    [
+      "asphalt",
+      -1158.275,
+      7655.327,
+      -0.409
+    ],
+    [
+      "cracked",
+      -1144.363,
+      7655.426,
+      179.591
+    ],
+    [
+      "alley",
+      -1133.942,
+      7655.501,
+      -0.409
+    ],
+    [
+      "asphalt",
+      -1123.529,
+      7655.575,
+      -0.409
+    ],
+    [
+      "cracked",
+      -1109.617,
+      7655.674,
+      179.591
+    ],
+    [
+      "asphalt",
+      -1095.705,
+      7655.774,
+      -0.409
+    ],
+    [
+      "cracked",
+      -1081.794,
+      7655.873,
+      -0.409
+    ],
+    [
+      "stub",
+      -1071.704,
+      7655.945,
+      -0.409
+    ]
+  ],
+  "walk_runs": [
+    [
+      -1115.307,
+      7601.947,
+      207.072,
+      [
+        "walk_wide",
+        "walk_worn",
+        "walk_wide",
+        "walk_wide",
+        "walk_worn",
+        "walk_wide",
+        "walk_worn",
+        "walk_wide",
+        "walk_wide",
+        "walk_worn",
+        "walk_wide",
+        "walk_wide",
+        "walk_end"
+      ]
+    ],
+    [
+      -1155.135,
+      7637.732,
+      27.072,
+      [
+        "walk_wide",
+        "walk_worn",
+        "walk_wide",
+        "walk_wide",
+        "walk_worn",
+        "walk_wide",
+        "walk_wide",
+        "walk_end"
+      ]
+    ],
+    [
+      -1075.432,
+      7649.268,
+      179.591,
+      [
+        "walk_end",
+        "walk",
+        "walk_half",
+        "walk",
+        "walk_bad",
+        "walk",
+        "walk_smash",
+        "walk",
+        "walk_end"
+      ]
+    ]
+  ],
+  "walk_shoulder": {
+    "walk_bad": -0.048,
+    "walk_half": -0.04,
+    "walk_end": -0.122,
+    "walk_worn": -0.093,
+    "walk_wide": -0.037,
+    "walk": -0.038,
+    "walk_smash": -0.19
+  },
+  "role_proof": {
+    "alley": {
+      "source_id": "9535840182",
+      "source_sha256": "0d688810ac2ac98c4799ce5dd095acd9528f3554eaa4803128b80c29689900f3",
+      "recipe_selection": [
+        114,
+        0.625,
+        []
+      ],
+      "node": 114,
+      "minimum": [
+        -3.49375,
+        -0.625,
+        -5.12643
+      ],
+      "maximum": [
+        3.49375,
+        0.3041,
+        5.12643
+      ],
+      "pages": [
+        "alley"
+      ]
+    },
+    "alley_shop": {
+      "source_id": "12015661880",
+      "source_sha256": "56d19648b8acd5ae50244f1cd1d7607202bc84aca4ca4d4b82c431adbe71dc5c",
+      "recipe_selection": [
+        64,
+        5.9,
+        []
+      ],
+      "node": 64,
+      "minimum": [
+        -3.14196,
+        -3.03204,
+        -2.72846
+      ],
+      "maximum": [
+        3.14196,
+        6.86873,
+        2.72846
+      ],
+      "pages": [
+        "alley_shop"
+      ]
+    },
+    "asphalt": {
+      "source_id": "9535840182",
+      "source_sha256": "0d688810ac2ac98c4799ce5dd095acd9528f3554eaa4803128b80c29689900f3",
+      "recipe_selection": [
+        102,
+        0.55,
+        []
+      ],
+      "node": 102,
+      "minimum": [
+        -6.98407,
+        -0.55,
+        -5.12643
+      ],
+      "maximum": [
+        6.98407,
+        0.21631,
+        5.12643
+      ],
+      "pages": [
+        "asphalt"
+      ]
+    },
+    "bank": {
+      "source_id": "8483872631",
+      "source_sha256": "2ad5c7f7228dfa346ca708cd861d0fb5388bbcb326446f3599bec4fd8d06bd7a",
+      "recipe_selection": 2569,
+      "node": 2569,
+      "minimum": [
+        -5.3688,
+        0.0,
+        -5.3688
+      ],
+      "maximum": [
+        5.3688,
+        10.08894,
+        5.3688
+      ],
+      "pages": [
+        "bank"
+      ]
+    },
+    "bay": {
+      "source_id": "9535840182",
+      "source_sha256": "0d688810ac2ac98c4799ce5dd095acd9528f3554eaa4803128b80c29689900f3",
+      "recipe_selection": [
+        58,
+        0.55,
+        []
+      ],
+      "node": 58,
+      "minimum": [
+        -6.98407,
+        -0.55,
+        -6.09104
+      ],
+      "maximum": [
+        6.98407,
+        0.26893,
+        6.09104
+      ],
+      "pages": [
+        "bay"
+      ]
+    },
+    "brick": {
+      "source_id": "8812190537",
+      "source_sha256": "f300e13d2a1da5331ceeead236da68183145b81ad5ebb0767241d53d836f8418",
+      "recipe_selection": [
+        85,
+        -0.15,
+        []
+      ],
+      "node": 85,
+      "minimum": [
+        -5.16798,
+        -2.9701,
+        -4.72887
+      ],
+      "maximum": [
+        5.16798,
+        6.51163,
+        4.72887
+      ],
+      "pages": [
+        "brick"
+      ]
+    },
+    "burned_end": {
+      "source_id": "8639689582",
+      "source_sha256": "cca18c28d321f763b4d622049d6f9efdd45059a8f756d635b9d3e8d884af9ebb",
+      "recipe_selection": [
+        105,
+        0.08,
+        []
+      ],
+      "node": 105,
+      "minimum": [
+        -3.19473,
+        -2.92925,
+        -3.00202
+      ],
+      "maximum": [
+        3.19473,
+        10.56484,
+        3.00202
+      ],
+      "pages": [
+        "burned_end"
+      ]
+    },
+    "cafe_corner": {
+      "source_id": "12015661880",
+      "source_sha256": "56d19648b8acd5ae50244f1cd1d7607202bc84aca4ca4d4b82c431adbe71dc5c",
+      "recipe_selection": [
+        53,
+        5.94,
+        []
+      ],
+      "node": 53,
+      "minimum": [
+        -6.8433,
+        -2.95411,
+        -7.91473
+      ],
+      "maximum": [
+        6.8433,
+        9.96648,
+        7.91473
+      ],
+      "pages": [
+        "cafe_corner"
+      ]
+    },
+    "corner": {
+      "source_id": "8812190537",
+      "source_sha256": "f300e13d2a1da5331ceeead236da68183145b81ad5ebb0767241d53d836f8418",
+      "recipe_selection": [
+        53,
+        -0.15,
+        []
+      ],
+      "node": 53,
+      "minimum": [
+        -6.8433,
+        -2.78821,
+        -7.91473
+      ],
+      "maximum": [
+        6.8433,
+        10.13238,
+        7.91473
+      ],
+      "pages": [
+        "corner"
+      ]
+    },
+    "cracked": {
+      "source_id": "9535840182",
+      "source_sha256": "0d688810ac2ac98c4799ce5dd095acd9528f3554eaa4803128b80c29689900f3",
+      "recipe_selection": [
+        108,
+        1.18,
+        []
+      ],
+      "node": 108,
+      "minimum": [
+        -6.99309,
+        -1.18,
+        -5.1946
+      ],
+      "maximum": [
+        6.99309,
+        0.26947,
+        5.1946
+      ],
+      "pages": [
+        "cracked"
+      ]
+    },
+    "cut": {
+      "source_id": "9535840182",
+      "source_sha256": "0d688810ac2ac98c4799ce5dd095acd9528f3554eaa4803128b80c29689900f3",
+      "recipe_selection": [
+        82,
+        1.11,
+        []
+      ],
+      "node": 82,
+      "minimum": [
+        -3.53808,
+        -1.11,
+        -5.12643
+      ],
+      "maximum": [
+        3.53808,
+        0.16192,
+        5.12643
+      ],
+      "pages": [
+        "cut"
+      ]
+    },
+    "draper": {
+      "source_id": "8812190537",
+      "source_sha256": "f300e13d2a1da5331ceeead236da68183145b81ad5ebb0767241d53d836f8418",
+      "recipe_selection": [
+        42,
+        -0.15,
+        []
+      ],
+      "node": 42,
+      "minimum": [
+        -5.38224,
+        -2.9701,
+        -6.86668
+      ],
+      "maximum": [
+        5.38224,
+        7.52645,
+        6.86668
+      ],
+      "pages": [
+        "draper"
+      ]
+    },
+    "kiosk": {
+      "source_id": "8639689582",
+      "source_sha256": "cca18c28d321f763b4d622049d6f9efdd45059a8f756d635b9d3e8d884af9ebb",
+      "recipe_selection": [
+        126,
+        -0.045,
+        []
+      ],
+      "node": 126,
+      "minimum": [
+        -2.06643,
+        -2.73166,
+        -2.57464
+      ],
+      "maximum": [
+        2.06643,
+        5.95889,
+        2.57464
+      ],
+      "pages": [
+        "kiosk"
+      ]
+    },
+    "mercantile": {
+      "source_id": "8812190537",
+      "source_sha256": "f300e13d2a1da5331ceeead236da68183145b81ad5ebb0767241d53d836f8418",
+      "recipe_selection": [
+        31,
+        -0.1,
+        []
+      ],
+      "node": 31,
+      "minimum": [
+        -4.80683,
+        -2.83821,
+        -7.12476
+      ],
+      "maximum": [
+        4.80683,
+        11.20748,
+        7.12476
+      ],
+      "pages": [
+        "mercantile"
+      ]
+    },
+    "printshop": {
+      "source_id": "12015661880",
+      "source_sha256": "56d19648b8acd5ae50244f1cd1d7607202bc84aca4ca4d4b82c431adbe71dc5c",
+      "recipe_selection": [
+        95,
+        5.92,
+        []
+      ],
+      "node": 95,
+      "minimum": [
+        -2.97576,
+        -3.116,
+        -2.36157
+      ],
+      "maximum": [
+        2.97576,
+        8.97128,
+        2.36157
+      ],
+      "pages": [
+        "printshop"
+      ]
+    },
+    "shambles": {
+      "source_id": "8812190537",
+      "source_sha256": "f300e13d2a1da5331ceeead236da68183145b81ad5ebb0767241d53d836f8418",
+      "recipe_selection": [
+        74,
+        -0.225,
+        []
+      ],
+      "node": 74,
+      "minimum": [
+        -5.24655,
+        -2.8951,
+        -6.2372
+      ],
+      "maximum": [
+        5.24655,
+        6.54166,
+        6.2372
+      ],
+      "pages": [
+        "shambles"
+      ]
+    },
+    "stub": {
+      "source_id": "9535840182",
+      "source_sha256": "0d688810ac2ac98c4799ce5dd095acd9528f3554eaa4803128b80c29689900f3",
+      "recipe_selection": [
+        87,
+        0.68,
+        []
+      ],
+      "node": 87,
+      "minimum": [
+        -3.16135,
+        -0.68,
+        -5.16051
+      ],
+      "maximum": [
+        3.16135,
+        0.21908,
+        5.16051
+      ],
+      "pages": [
+        "stub"
+      ]
+    },
+    "tailor": {
+      "source_id": "12015661880",
+      "source_sha256": "56d19648b8acd5ae50244f1cd1d7607202bc84aca4ca4d4b82c431adbe71dc5c",
+      "recipe_selection": [
+        10,
+        6.13,
+        []
+      ],
+      "node": 10,
+      "minimum": [
+        -5.26224,
+        -3.14411,
+        -6.19871
+      ],
+      "maximum": [
+        5.26224,
+        14.44906,
+        6.19871
+      ],
+      "pages": [
+        "tailor"
+      ]
+    },
+    "timber_brick": {
+      "source_id": "12015661880",
+      "source_sha256": "56d19648b8acd5ae50244f1cd1d7607202bc84aca4ca4d4b82c431adbe71dc5c",
+      "recipe_selection": [
+        106,
+        5.91,
+        []
+      ],
+      "node": 106,
+      "minimum": [
+        -4.9832,
+        -2.92411,
+        -5.72345
+      ],
+      "maximum": [
+        4.9832,
+        10.56745,
+        5.72345
+      ],
+      "pages": [
+        "timber_brick"
+      ]
+    },
+    "walk": {
+      "source_id": "8643327437",
+      "source_sha256": "f7fa4c9af481cd3b13b3d61e01d365359fe7d7dc7cc272e66e9c747e0fa9eb79",
+      "recipe_selection": 4,
+      "node": 4,
+      "minimum": [
+        -3.39335,
+        0.0,
+        -1.10729
+      ],
+      "maximum": [
+        3.39335,
+        0.25397,
+        1.10729
+      ],
+      "pages": [
+        "walk"
+      ]
+    },
+    "walk_bad": {
+      "source_id": "8643327437",
+      "source_sha256": "f7fa4c9af481cd3b13b3d61e01d365359fe7d7dc7cc272e66e9c747e0fa9eb79",
+      "recipe_selection": 12,
+      "node": 12,
+      "minimum": [
+        -3.39334,
+        0.0,
+        -1.1201
+      ],
+      "maximum": [
+        3.39334,
+        0.25395,
+        1.1201
+      ],
+      "pages": [
+        "walk_bad"
+      ]
+    },
+    "walk_end": {
+      "source_id": "8643327437",
+      "source_sha256": "f7fa4c9af481cd3b13b3d61e01d365359fe7d7dc7cc272e66e9c747e0fa9eb79",
+      "recipe_selection": 42,
+      "node": 42,
+      "minimum": [
+        -1.7991,
+        0.0,
+        -1.30141
+      ],
+      "maximum": [
+        1.7991,
+        0.34424,
+        1.30141
+      ],
+      "pages": [
+        "walk_end"
+      ]
+    },
+    "walk_half": {
+      "source_id": "8643327437",
+      "source_sha256": "f7fa4c9af481cd3b13b3d61e01d365359fe7d7dc7cc272e66e9c747e0fa9eb79",
+      "recipe_selection": 18,
+      "node": 18,
+      "minimum": [
+        -1.7008,
+        0.0,
+        -1.10729
+      ],
+      "maximum": [
+        1.7008,
+        0.23604,
+        1.10729
+      ],
+      "pages": [
+        "walk_half"
+      ]
+    },
+    "walk_smash": {
+      "source_id": "8643327437",
+      "source_sha256": "f7fa4c9af481cd3b13b3d61e01d365359fe7d7dc7cc272e66e9c747e0fa9eb79",
+      "recipe_selection": 51,
+      "node": 51,
+      "minimum": [
+        -3.39334,
+        0.0,
+        -1.14859
+      ],
+      "maximum": [
+        3.39334,
+        0.40827,
+        1.14859
+      ],
+      "pages": [
+        "walk_smash"
+      ]
+    },
+    "walk_wide": {
+      "source_id": "8643327437",
+      "source_sha256": "f7fa4c9af481cd3b13b3d61e01d365359fe7d7dc7cc272e66e9c747e0fa9eb79",
+      "recipe_selection": 25,
+      "node": 25,
+      "minimum": [
+        -3.38343,
+        0.0,
+        -1.69171
+      ],
+      "maximum": [
+        3.38343,
+        0.2879,
+        1.69171
+      ],
+      "pages": [
+        "walk_wide"
+      ]
+    },
+    "walk_worn": {
+      "source_id": "8643327437",
+      "source_sha256": "f7fa4c9af481cd3b13b3d61e01d365359fe7d7dc7cc272e66e9c747e0fa9eb79",
+      "recipe_selection": 55,
+      "node": 55,
+      "minimum": [
+        -3.38344,
+        0.0,
+        -1.69337
+      ],
+      "maximum": [
+        3.38344,
+        0.38001,
+        1.69337
+      ],
+      "pages": [
+        "walk_worn"
+      ]
+    },
+    "wood_row": {
+      "source_id": "8639689582",
+      "source_sha256": "cca18c28d321f763b4d622049d6f9efdd45059a8f756d635b9d3e8d884af9ebb",
+      "recipe_selection": [
+        6,
+        0.06,
+        []
+      ],
+      "node": 6,
+      "minimum": [
+        -5.33579,
+        -2.90925,
+        -2.87967
+      ],
+      "maximum": [
+        5.33579,
+        6.56358,
+        2.87967
+      ],
+      "pages": [
+        "wood_row"
+      ]
+    }
+  },
+  "pages": {
+    "alley": {
+      "role": "alley",
+      "vertices": 1407,
+      "collision_triangles": 1376,
+      "lod0_triangles": 1376,
+      "packed_bytes": 46872,
+      "unpacked_bytes": 167540,
+      "meshbin_sha256": "61ca20dfd2af2b9fe11f23efb19fc0435876ffae80d47a036d0433046c30281a",
+      "exact_geometry_collision_sha256": "07257daab560c886d61c54bb0972193e5def06fb99da6138470e7ede3ea02963",
+      "original_uv2_sha256": "45a99cbaf85c1b4594f6ddec7c34256eca553cce9715c9b20f7eb78f8106c28d",
+      "layer_ids": [
+        34,
+        35,
+        36,
+        37,
+        38
+      ]
+    },
+    "alley_shop": {
+      "role": "alley_shop",
+      "vertices": 4011,
+      "collision_triangles": 3495,
+      "lod0_triangles": 3495,
+      "packed_bytes": 106442,
+      "unpacked_bytes": 444460,
+      "meshbin_sha256": "e160ace740aaaa6c71318ee1b9c43aff9de28a76db651bfba6f06f0488ea75a9",
+      "exact_geometry_collision_sha256": "611eb94aef203243a06c279aba1b5011c03234cf92a5766d110cd2f15a75941a",
+      "original_uv2_sha256": "6f28a9cdbfdf14c68a71bd6222436367edbc8f723d9c87fe02d4d75bd4988351",
+      "layer_ids": [
+        13,
+        15,
+        20,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        40
+      ]
+    },
+    "asphalt": {
+      "role": "asphalt",
+      "vertices": 1409,
+      "collision_triangles": 1442,
+      "lod0_triangles": 1442,
+      "packed_bytes": 45731,
+      "unpacked_bytes": 171912,
+      "meshbin_sha256": "2fb83e05a437bfbbdb0c972db601f223f6fbfb79f701dfb33054c7a062161132",
+      "exact_geometry_collision_sha256": "9ba6f6681ee4280729d9427116ef7e01dff8eb1978a6d5a6bc097980fef5d5b9",
+      "original_uv2_sha256": "30f832b68336cb864347a578adc5c285d71e66d935576938424524627cef4a18",
+      "layer_ids": [
+        34,
+        35,
+        36,
+        37,
+        38
+      ]
+    },
+    "bank": {
+      "role": "bank",
+      "vertices": 7796,
+      "collision_triangles": 5223,
+      "lod0_triangles": 5223,
+      "packed_bytes": 167730,
+      "unpacked_bytes": 803804,
+      "meshbin_sha256": "381b2a5edc5657abdae08e7c5cbb72d742f5e35af8f2c03477d506ebe5233944",
+      "exact_geometry_collision_sha256": "9c648d5705178ff5807ea9ccae7c35782477452a00614ccd5c820efda1b0d800",
+      "original_uv2_sha256": "79f367c1483d4d3112d44aa624d750372c48705cdcde5e4f44f737f637e8d049",
+      "layer_ids": [
+        165,
+        176,
+        295,
+        296,
+        297,
+        298
+      ]
+    },
+    "bay": {
+      "role": "bay",
+      "vertices": 2220,
+      "collision_triangles": 2063,
+      "lod0_triangles": 2063,
+      "packed_bytes": 66257,
+      "unpacked_bytes": 254180,
+      "meshbin_sha256": "73d21c62d86fdc8eb24f6cc089abda8c038fda9e2ba21fe026c97cc10f2cec27",
+      "exact_geometry_collision_sha256": "0cede742b0917f33c7ed14231014d090718d3e8032a47ea137f3f578e5d68e6d",
+      "original_uv2_sha256": "b800210de65a9d684d38e0ae2c564a104359fbc6aa0729f38cd0441bffb19448",
+      "layer_ids": [
+        34,
+        35,
+        36,
+        37,
+        38
+      ]
+    },
+    "brick": {
+      "role": "brick",
+      "vertices": 2370,
+      "collision_triangles": 2072,
+      "lod0_triangles": 2072,
+      "packed_bytes": 64327,
+      "unpacked_bytes": 271792,
+      "meshbin_sha256": "db017005f9cb7ba36f06345fb14af8c6fb0eb56c8e00b720564bebc8d5e73d4a",
+      "exact_geometry_collision_sha256": "9d00ddb60e63799cf21657e422e05bfc9a1d481e99334f87c2f9a48377ff5168",
+      "original_uv2_sha256": "dcbd46a7571f81d93068c89fa96880c07a7460aaec1718757b6077a88ffe296e",
+      "layer_ids": [
+        13,
+        15,
+        20,
+        27,
+        28,
+        29,
+        31,
+        32,
+        40,
+        56
+      ]
+    },
+    "burned_end": {
+      "role": "burned_end",
+      "vertices": 6219,
+      "collision_triangles": 3255,
+      "lod0_triangles": 3255,
+      "packed_bytes": 117888,
+      "unpacked_bytes": 556568,
+      "meshbin_sha256": "d3101520441b9bf0e60c6c747d1819c8209d68b53808a287106b6fca9bb3a1c2",
+      "exact_geometry_collision_sha256": "893f0010edab0e6dc198def4f81bb8a26e850ca82dce4c7c45efd0ae1b5b6280",
+      "original_uv2_sha256": "3edca958345ab4e839a0da7d7a2c24d64cc378a75d09c3e02b770357b2cd56f2",
+      "layer_ids": [
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        66
+      ]
+    },
+    "cafe_corner": {
+      "role": "cafe_corner",
+      "vertices": 5613,
+      "collision_triangles": 4061,
+      "lod0_triangles": 4061,
+      "packed_bytes": 132871,
+      "unpacked_bytes": 598600,
+      "meshbin_sha256": "d81d5fd8b3bbaf301207984e231404739ee02f3fdea5d732714f259a8e1ad245",
+      "exact_geometry_collision_sha256": "edf4fea4ca91b356846c3f3fdceb9d8edd2985d5fe885017a859f68946d1d26f",
+      "original_uv2_sha256": "3c6aab93f22fe8c53cc7c41cc40be38dee453f9ef1dc0ecc8219e2be6c03433b",
+      "layer_ids": [
+        13,
+        15,
+        20,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        40
+      ]
+    },
+    "corner": {
+      "role": "corner",
+      "vertices": 5613,
+      "collision_triangles": 4061,
+      "lod0_triangles": 4061,
+      "packed_bytes": 132788,
+      "unpacked_bytes": 598612,
+      "meshbin_sha256": "eda646500173f37f4ea54b56963cd335fe9a7d58317f02841c02696e576f72e0",
+      "exact_geometry_collision_sha256": "a5d33e06d41f56d47060d1d86e2817e9f8ad80331c3b87e10a6a5581a0d1c7c1",
+      "original_uv2_sha256": "3c6aab93f22fe8c53cc7c41cc40be38dee453f9ef1dc0ecc8219e2be6c03433b",
+      "layer_ids": [
+        13,
+        15,
+        20,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        40
+      ]
+    },
+    "cracked": {
+      "role": "cracked",
+      "vertices": 1836,
+      "collision_triangles": 1860,
+      "lod0_triangles": 1860,
+      "packed_bytes": 58311,
+      "unpacked_bytes": 225284,
+      "meshbin_sha256": "c0aa8be24e01627eb152d4d5cfac8646d3ed76d0a9360884a2ec6565ca61ade4",
+      "exact_geometry_collision_sha256": "1dd7c5697a14adb0a47988141c95c26a824af0b26d84fa5a084095d8e0f4f0bc",
+      "original_uv2_sha256": "e744bdeda2cdad70529adb4253eff8d62904f4ef5429aa0248e065b267e06d0b",
+      "layer_ids": [
+        34,
+        35,
+        36,
+        37,
+        38
+      ]
+    },
+    "cut": {
+      "role": "cut",
+      "vertices": 1279,
+      "collision_triangles": 1015,
+      "lod0_triangles": 1015,
+      "packed_bytes": 33129,
+      "unpacked_bytes": 137560,
+      "meshbin_sha256": "d00c48124b4528dce5b7315dca7977439d18c4ddce819784fba651466ee64979",
+      "exact_geometry_collision_sha256": "6944f08944840a5b737eca9a896f11dbef6610d7920c35a4125e5d30d95bb00d",
+      "original_uv2_sha256": "64b0ad2a0dda97fe72cc83fef9839dd3bdec8a6dd55b2d30fc0510b8b42f568b",
+      "layer_ids": [
+        34,
+        35,
+        36,
+        37,
+        38
+      ]
+    },
+    "draper": {
+      "role": "draper",
+      "vertices": 3416,
+      "collision_triangles": 2448,
+      "lod0_triangles": 2448,
+      "packed_bytes": 80875,
+      "unpacked_bytes": 369668,
+      "meshbin_sha256": "1512678bf186c03e4e2444f44c2e8a0abc5ca8876920bddfe2b141907177bfa1",
+      "exact_geometry_collision_sha256": "8b26e2677ffcda1f9b5d50f99e41782bdb0cf8d2d925e39682b5a82f11955b3f",
+      "original_uv2_sha256": "048d7620a514e2f9e9e6d27d822ae3249953f288c077c3e708813d261a7eb21a",
+      "layer_ids": [
+        13,
+        15,
+        20,
+        27,
+        28,
+        29,
+        31,
+        32,
+        40,
+        56
+      ]
+    },
+    "kiosk": {
+      "role": "kiosk",
+      "vertices": 1077,
+      "collision_triangles": 652,
+      "lod0_triangles": 652,
+      "packed_bytes": 22443,
+      "unpacked_bytes": 107356,
+      "meshbin_sha256": "745efc0d46fc011cab12060e3b9d2adfda8f85c2634de0b633e9759e837f68bc",
+      "exact_geometry_collision_sha256": "967dbefcc049395bfde4dd185329b826a89928ab62f99fba07f98f85807385e0",
+      "original_uv2_sha256": "596f2598068c2c2759dfc918d6dfe8ef75315f4a7433945ffaf57a74f5ede836",
+      "layer_ids": [
+        12,
+        13,
+        15,
+        17,
+        20,
+        28
+      ]
+    },
+    "mercantile": {
+      "role": "mercantile",
+      "vertices": 8035,
+      "collision_triangles": 5150,
+      "lod0_triangles": 5150,
+      "packed_bytes": 168529,
+      "unpacked_bytes": 797076,
+      "meshbin_sha256": "5adb24bb8de5a386026d63ebff5cfae0a1e8effd55ab30cab68979f794cb6556",
+      "exact_geometry_collision_sha256": "40f2f2a53e234d0e5ca52032dcfa452f91f1c64eb86000edad96d393332df1c7",
+      "original_uv2_sha256": "3aab768bcc5ce84619cce1330fa85ae87beb067322cc46587119e9ab78387bb3",
+      "layer_ids": [
+        13,
+        15,
+        20,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        40,
+        85
+      ]
+    },
+    "printshop": {
+      "role": "printshop",
+      "vertices": 2029,
+      "collision_triangles": 1352,
+      "lod0_triangles": 1352,
+      "packed_bytes": 45293,
+      "unpacked_bytes": 206004,
+      "meshbin_sha256": "a8aca416335f94294c7edc5e41d3ee8a22b59472bb4f35a98ba9569d0303f2bb",
+      "exact_geometry_collision_sha256": "10b238dfbd7496666380980989f583e743d71bc1ca552b953edf48bf0e38a9e1",
+      "original_uv2_sha256": "22d8a2e67b4f754fd24720f589351406bbbece064f45a4da77f36b1948f61796",
+      "layer_ids": [
+        13,
+        15,
+        20,
+        27,
+        29,
+        31,
+        32,
+        40,
+        85
+      ]
+    },
+    "shambles": {
+      "role": "shambles",
+      "vertices": 16091,
+      "collision_triangles": 13163,
+      "lod0_triangles": 13163,
+      "packed_bytes": 390205,
+      "unpacked_bytes": 1694492,
+      "meshbin_sha256": "d806566a11b97771a1d534e98889aa435be5139dcb8a60a5667d7b5ecc428d45",
+      "exact_geometry_collision_sha256": "af1786bc8270a32aed9c19daaad53c88c03beccf34909a6a5f863a5b7bdb2e14",
+      "original_uv2_sha256": "61076806880bef19e788c1337fc912db2948daa31d0ba976c3db1c7011fdae48",
+      "layer_ids": [
+        15,
+        16,
+        18,
+        22,
+        27,
+        29,
+        40,
+        56
+      ]
+    },
+    "stub": {
+      "role": "stub",
+      "vertices": 724,
+      "collision_triangles": 831,
+      "lod0_triangles": 831,
+      "packed_bytes": 25446,
+      "unpacked_bytes": 95404,
+      "meshbin_sha256": "8e93e4c04a8e2af831a739b1ceefde02783ca1a1c9ee8cae30e5cc29370e16de",
+      "exact_geometry_collision_sha256": "72fa3e28034c57d7d35fc2b2fd8e6ff30474f5642244dd4edc0538d2cbbf3f32",
+      "original_uv2_sha256": "350fc410dfd8c0f1dd316859cbc75f3934f4db39472d10a095c41ff818fd0aec",
+      "layer_ids": [
+        34,
+        36,
+        37,
+        38
+      ]
+    },
+    "tailor": {
+      "role": "tailor",
+      "vertices": 4414,
+      "collision_triangles": 3713,
+      "lod0_triangles": 3713,
+      "packed_bytes": 109962,
+      "unpacked_bytes": 500712,
+      "meshbin_sha256": "a67a15b13e02322572ebbbfb11130bf75a6550d4091e3c8eae72bd631676831a",
+      "exact_geometry_collision_sha256": "eba4a40d452627bca61180ab7bfd886ef85a79e542f994ef6b51fd60c0f8c678",
+      "original_uv2_sha256": "17d226072a44317ae4be1f0ea9109c10aa3d314751f2252d3e4decd5b3706ce7",
+      "layer_ids": [
+        13,
+        15,
+        17,
+        20,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32
+      ]
+    },
+    "timber_brick": {
+      "role": "timber_brick",
+      "vertices": 3856,
+      "collision_triangles": 2846,
+      "lod0_triangles": 2846,
+      "packed_bytes": 91908,
+      "unpacked_bytes": 413880,
+      "meshbin_sha256": "1b3bb07bb66f398595a7012e980a9dec0c3bfe2aed49b905d6daf2a6b04f51f5",
+      "exact_geometry_collision_sha256": "a0941ba9572e15db59ed731571c0657cba90be926843e1af3071039482beb68c",
+      "original_uv2_sha256": "28d3346a91ee0de44da88cba8445339932f8dce7315542efea90666c0c2da45e",
+      "layer_ids": [
+        13,
+        15,
+        17,
+        20,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32
+      ]
+    },
+    "walk": {
+      "role": "walk",
+      "vertices": 116,
+      "collision_triangles": 109,
+      "lod0_triangles": 109,
+      "packed_bytes": 2800,
+      "unpacked_bytes": 11784,
+      "meshbin_sha256": "5dd50e6c1d066861179d8a4a710064b0adf7db767271b4e29574d68008afde08",
+      "exact_geometry_collision_sha256": "7d54c22cdd7c0e401e9c7d6feb222738dbb6eccd184311bb2fe4ddf53fe34a00",
+      "original_uv2_sha256": "9d4022bdf9e0cfc5bfdd80a37a29b9664a145be3393fe7fe0375ac04f15fe22c",
+      "layer_ids": [
+        0,
+        33,
+        34
+      ]
+    },
+    "walk_bad": {
+      "role": "walk_bad",
+      "vertices": 571,
+      "collision_triangles": 544,
+      "lod0_triangles": 544,
+      "packed_bytes": 17260,
+      "unpacked_bytes": 62752,
+      "meshbin_sha256": "15906134a2a9e9ac3a272df211e37a2dfd3f59d2f4df584fc6787944bd11bd5c",
+      "exact_geometry_collision_sha256": "c0f91c01861a9cc50f97ee7ec913f244b7fe3bfae4916a707b5a48526eb0230d",
+      "original_uv2_sha256": "88801d3e9451eecb4013f20b63efbf11ed04b82e4ad3d34b6ee0fb4edc6b2e11",
+      "layer_ids": [
+        0,
+        33,
+        34,
+        37
+      ]
+    },
+    "walk_end": {
+      "role": "walk_end",
+      "vertices": 394,
+      "collision_triangles": 400,
+      "lod0_triangles": 400,
+      "packed_bytes": 12853,
+      "unpacked_bytes": 45700,
+      "meshbin_sha256": "4f0652f0ae219153383fba3614947e21c63090f180bf5169a4127fbc9ab93886",
+      "exact_geometry_collision_sha256": "2886df43d57393e285c0204fb749827703813c3600bd768a9482f0c73832b3f6",
+      "original_uv2_sha256": "90a7c94afa78a0de134a77a0cd43ade3133e9327daebec56059dca381e53921a",
+      "layer_ids": [
+        0,
+        33,
+        34,
+        37
+      ]
+    },
+    "walk_half": {
+      "role": "walk_half",
+      "vertices": 60,
+      "collision_triangles": 54,
+      "lod0_triangles": 54,
+      "packed_bytes": 1497,
+      "unpacked_bytes": 6008,
+      "meshbin_sha256": "041af220dad2cdc4cc019cb9fe4729352ff54cf3765bb6c07e960403a834cd5a",
+      "exact_geometry_collision_sha256": "776f0192fae1e5d0d09b346b819490b5ab39ecddb90071cb2e0876b99b4ba505",
+      "original_uv2_sha256": "436898a338b52ffdcfff56305ee112316ea77d5509942e5e1bf5e647b0027b1c",
+      "layer_ids": [
+        0,
+        33
+      ]
+    },
+    "walk_smash": {
+      "role": "walk_smash",
+      "vertices": 435,
+      "collision_triangles": 418,
+      "lod0_triangles": 418,
+      "packed_bytes": 12652,
+      "unpacked_bytes": 49100,
+      "meshbin_sha256": "26cd906ab8287625238c7f3a10d99639b42045211aa5c225d5297f02db7675ba",
+      "exact_geometry_collision_sha256": "8baacee431bb4e6629439a0042a71ab2791acdf2cbacb57ecef288f0416b122f",
+      "original_uv2_sha256": "9ea2f7d5668ff6f5b480a6e0116a777350d0caf9a8240fde623efda546704a4c",
+      "layer_ids": [
+        0,
+        33,
+        34,
+        37
+      ]
+    },
+    "walk_wide": {
+      "role": "walk_wide",
+      "vertices": 809,
+      "collision_triangles": 758,
+      "lod0_triangles": 758,
+      "packed_bytes": 24904,
+      "unpacked_bytes": 90048,
+      "meshbin_sha256": "40863b57285aff003b0fe62c62da282f3cac47e63fbe320cbbe70fc646c9b4e2",
+      "exact_geometry_collision_sha256": "b76f93295883e4720ff29ec2a74937044210f7a9819863d91eab015240c3204f",
+      "original_uv2_sha256": "373e5093684d30309c46061b452fdbe46a30f1990629584288fcba554bfb70e1",
+      "layer_ids": [
+        0,
+        34,
+        37
+      ]
+    },
+    "walk_worn": {
+      "role": "walk_worn",
+      "vertices": 1065,
+      "collision_triangles": 897,
+      "lod0_triangles": 897,
+      "packed_bytes": 29249,
+      "unpacked_bytes": 111704,
+      "meshbin_sha256": "c0860c9d6d07a1eaba05a66a4eb6825eb317a26854d213d8d221cd3bc19dcfb2",
+      "exact_geometry_collision_sha256": "9b6b4601a67f8415fdd32eeb3448b172d4e93e731042c026f5bcfa56738569b7",
+      "original_uv2_sha256": "0a0cf3839dbaba2415f739e49050fffbd472cab2e3f716fe82f3122e37831719",
+      "layer_ids": [
+        0,
+        34
+      ]
+    },
+    "wood_row": {
+      "role": "wood_row",
+      "vertices": 4367,
+      "collision_triangles": 2033,
+      "lod0_triangles": 2033,
+      "packed_bytes": 80015,
+      "unpacked_bytes": 384632,
+      "meshbin_sha256": "5730cdb3fcabc7d7860a1e4a9e21f6d566066ea5dc6747c4b24692c43a293c3c",
+      "exact_geometry_collision_sha256": "05d5fadf181f2f9a01f44fd80903164bc7248a340283973451e3943d080ac0c8",
+      "original_uv2_sha256": "caac2e3456afd49feb2f6f6c472db20c959ff53ecb42c3ee84a8f0fbb3966506",
+      "layer_ids": [
+        12,
+        13,
+        15,
+        17,
+        20,
+        28
+      ]
+    }
+  },
+  "original_bc3_layers": {
+    "0": "9b78c889098e822cccd99891ca8840db327027668977ea60c374c6bbd5eb54b0",
+    "12": "75d56c3b11881ccbd471bbf75c0ec341b9660c8b6d44c86a1a13b23037096edb",
+    "13": "47ccd9295de4b24f61e191db48e582c44453d3fe4991aa6b574008acaea8c1a5",
+    "14": "6d6a3fea7a1b5583671e1b7430125680d01a9e5a67a727e03247b58e66c55a5b",
+    "15": "848dd952d437610b50205fc2a3626f9e399895b8e4defb4a96b57ce380d490a8",
+    "16": "64764d3d87f64dce0f25d2491a9fdabef85abde188a977f623aa33bde5b7bdf6",
+    "17": "fb76f1fe70b9f5e7347ad02f8358d91522699d5f690c9938059eb477038c0402",
+    "18": "03b306b15e302213c99a27729e917eaa76e871b851674ced543488250923de60",
+    "19": "42cf0816aae60f2872748c84052a6d5a91310f928730d2e190ae8a7a6a0fa5e9",
+    "20": "23cef2c63261a70255b4bd97fdb037195d16f86c66d0bfd96d28332a555e12ff",
+    "22": "d5bcef0810f8f8099087d085218f7c20360f06289dba8ec06007f3634830c224",
+    "27": "12f6e9c20abfc20b7e2bb0c44f308439b2108a711b2e1d0932a704096a224138",
+    "28": "f3a773755d99ba64f64b4e69af1b480ad0d0fa5519b7c813a4f7e347b1f6f9cd",
+    "29": "56ba5f73c433dcd212e3fadae06dd6519ed62a79ad186a21dc5207c482efe3e8",
+    "30": "ae0aa9560d229a05502a70eb58195df280b60299310d13515cea0735898c8c41",
+    "31": "38984a0fee9cb31b38f2e9a8f91d530a1ff1f36bbf95fc8ac46b4a5549e4074a",
+    "32": "4caa75a4cd52c8fc4da6653a217fe16310e275e29bbd92f1f3a392f7c83b9ded",
+    "33": "727f890f456d65eaba1e783b93f026c4a2cbb6062a704bb2ee483715882df16f",
+    "34": "b2b62c1d9fb08d7efc094215491fff5ef9923b9ebd07300b29ece1d90c7e348d",
+    "35": "fd6742fdfa06396586de7aa0a08587c24b8eb5fa679cbf0ff9a122a08bfdbc48",
+    "36": "1e16ac5dea9e9b8b8e4a819cf4f8334fdf1a55c200671309d68f9ce7d010c560",
+    "37": "6f4343276aa60b414f00ef1f5cdefb9e23e5f054893c2b0040ff7e305ba5a254",
+    "38": "ae89ac161ce3360e4c1ef2c479d46f79b47ab937a22bb61c1df50641bf2067e5",
+    "40": "da943ecb97ad0e8f5a801f74d58c26e72af5c81badc76ff39f8322b641a1166e",
+    "56": "52f54659e51d9d2548ffa7983aab0be2f7d6133bc4a22f48bf156a470d893c77",
+    "66": "2388ad839bb8ec078e0faf3577bb7fd0e413855c2a33f3e560a470a8fa312f2b",
+    "85": "a5e4a133876b1efa79f55cea0ab5cb42e4f6edf3425f29b86ff9d68a3f7e7f7b",
+    "165": "b321c96c3a8c748a4f30549d9afd51e26f80b9d1c4fa7fb039629d44bbffe4b7",
+    "176": "da512a73ea7b55d795f4ed4547d02a41cd6d106d2aaa56f575a527a5d0cb86a7",
+    "295": "7b7dbba4709e01ec35c9f15e3dcace3674f396815b158e0c3e8dacdafd5366a3",
+    "296": "a78b241f5777b0e31eef87423f2e8f442b78ac45730225738f12240f34e205e4",
+    "297": "c1ca4d66167a312c928b115b4c564ead3c400b3bd055a900ecd9c3ccee485a7b",
+    "298": "4e9bde37928bc5730addd883cfc05d66aedc6e1eb37b5f0577e3b86410636f84"
+  },
+  "counts": {
+    "buildings": 17,
+    "roads": 19,
+    "sidewalks": 30,
+    "roles": 27,
+    "pages": 27,
+    "layers": 33,
+    "vertices": 87232,
+    "source_collision_triangles": 65291,
+    "selected_bytes_read": 13623453
+  },
+  "generation": "flores_v2_authored_v1_exact_pages_review",
+  "walk_route": [
+    [
+      -1195.12,
+      7648.21
+    ],
+    [
+      -1192,
+      7641.41
+    ],
+    [
+      -1187.46,
+      7639.02
+    ],
+    [
+      -1175.93,
+      7633.02
+    ],
+    [
+      -1160.75,
+      7625.37
+    ],
+    [
+      -1144.92,
+      7617.3
+    ],
+    [
+      -1133.01,
+      7611.53
+    ],
+    [
+      -1120.59,
+      7605.07
+    ]
+  ],
+  "drive_routes": {
+    "SouthFlores_prefix": [
+      [
+        -1213,
+        7659.6
+      ],
+      [
+        -1114,
+        7609
+      ]
+    ],
+    "StockRoad_prefix": [
+      [
+        -1212,
+        7655
+      ],
+      [
+        -1064,
+        7656
+      ]
+    ]
+  }
+}
