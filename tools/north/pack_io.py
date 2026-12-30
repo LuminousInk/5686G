@@ -40,7 +40,8 @@ def dependencies(here: Path, scratch: Path, scripts: list[str]) -> None:
     run([npm, "ci", "--ignore-scripts", "--no-audit", "--no-fund"], scratch)
 
 
-def install(source: Path, destination: Path, godot: str, loader: str, build) -> None:
+def install(source: Path, destination: Path, godot: str, loader: str, build,
+            accepted_source_digests: tuple[str, ...] = ()) -> None:
     """Never replace a working pack with the result of a failed or divergent build."""
     script = (ROOT / "src/world" / loader).read_text(encoding="utf-8")
     pack = re.search(r'const PACK := "(LoneStar[A-Za-z]+\.pck)"', script).group(1)
@@ -50,11 +51,16 @@ def install(source: Path, destination: Path, godot: str, loader: str, build) -> 
     destination.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=destination) as tmp:
         scratch = Path(tmp)
-        if source.suffix.lower() == ".pck" and source.is_file():
+        native_source = source.suffix.lower() == ".pck" and source.is_file()
+        if native_source:
             model = scratch / pack
             shutil.copyfile(source, model)
         else:
             model = build(source, scratch, godot)
-        verify(model, expected)
+        actual = digest(model)
+        # Only explicitly accepted, already complete native PCKs may use an older digest.
+        allowed = (expected, *accepted_source_digests) if native_source else (expected,)
+        if actual not in allowed:
+            raise ValueError(f"Unexpected content in {model.name} ({actual})")
         os.replace(model, destination / pack)
-    print(f"Installed {destination / pack}  {expected}")
+    print(f"Installed {destination / pack}  {actual}")

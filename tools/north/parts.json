@@ -84,10 +84,19 @@
         "billboard": {"node": 47}
       }
     },
+    "7908741502": {
+      "sha256": "8bd651847718d3a414492f57c495d2c14bb680bde32d29ee00a8810ebf9b6483",
+      "grade": "B",
+      "parts": {
+        "apc": {"node": 31},
+        "battle": {"node": 18}
+      }
+    },
     "18250257707": {
       "sha256": "06128993a80fc8eaa9c70485fc00d67bf908ef1dd537c09c2adeb6bf81a89f63",
       "grade": "B",
       "parts": {
+        "army": {"node": 21},
         "bowser": {"node": 32},
         "pressure": {"node": 29},
         "storage": {"node": 26}
@@ -105,6 +114,9 @@
       "sha256": "7ab57d0dd6ce4def2c0b73c4efda8a31628278151d0e5320f5a1410fc5c72812",
       "grade": "A-HOLD",
       "parts": {
+        "stop": {"node": 5},
+        "jersey": {"node": 10},
+        "broken": {"node": 19},
         "rail": {"node": 6},
         "rail_end": {"node": 7},
         "rail_bent": {"node": 1},
@@ -159,7 +171,21 @@
       "grade": "A-HOLD",
       "parts": {
         "litter": {"node": 55},
-        "rr": {"node": 12}
+        "traffic": {"node": 32},
+        "rr": {"node": 12},
+        "stop_sign": {"node": 1},
+        "right": {"node": 21}
+      }
+    },
+    "8628629385": {
+      "sha256": "0bc520dc32b3351875fa9f544853a2cf0a936c4d0bb97c0b7dd13d6eb28c8cf9",
+      "grade": "B",
+      "parts": {
+        "gate_damaged": {"node": 45},
+        "chain": {"node": 15},
+        "chain_b": {"node": 39},
+        "chain_end": {"node": 6},
+        "wall_end": {"node": 0}
       }
     },
     "8605675662": {
@@ -229,6 +255,7 @@
         "return_line": {"node": 187},
         "sluice_leaf": {"node": 24},
         "louvre": {"node": 208},
+        "sandbag": {"node": 489},
         "standpipe": {"node": 493},
         "shank": {"node": 497}
       }
@@ -267,6 +294,7 @@
     "3a90b4a8623d985865363995342bff7a32e853fa13552c147e340148d07245df": 0.45,
     "3b4128c83cbc78431597c7cfef612023576f43098f2253769eaaf3af52a7b67a": 0.36,
     "4d3e27c06402b988792a227b20f2f0cde39fbeeb9a689b0c2e8cbaa615c9578d": 0.45,
+    "5050797cca44f55b7780436850e8d81b6f68ad5203070e8e1016bfb6532b03fd": 0.45,
     "6034eb80ef1a2eb9c28c6a8316bcff49ce7ebe1f1ae33782d59666d09f95dd74": 0.45,
     "66efe575316a958b48be6100892685ea1ef2f7752beac53a4a980477430dd2b7": 0.18,
     "7ef5a10322d9530aaf8028fd3f7a38eb11fea27c7cee380f1f291e9db85eabcb": 0.45,
@@ -284,11 +312,14 @@
     "b57a30d976bf8d5798be0d834ec603dc353e9914a32357f4cc1081d554ec5cef": 0.45,
     "b5e9efa455634658c9bc7308a891b36421bd924c108a69c1d2dbb3e20df325c0": 0.45,
     "bda630f0da9201ec8c8c9d97e5f2051ac13bb1f654d700a74f1f8233d6900eae": 0.45,
+    "cb330578c321da2ef75fc124aa650733ded195861e295081d8505ffeebebdc44": 0.36,
+    "d3d35cd4ecdd9a619fce4df25e3666a67dbcc96012ac901bfbb160d839c1354c": 0.45,
     "dabe0d4c7bec671d021cb3aa93900199a6db130f2c4f35094d0c855a13051ad3": 0.45,
     "dd4ea670a80a39cdca5cacf88b4e31c058d52b68ac7cd18e501c83f971955908": 0.45,
     "de5a92c2c81219a5d5e5e9d478ab806ef5b2ae4cf2d86066ed10f13eecabcb0b": 0.45,
     "df86c9e47b5fd5ee2ecb1e8adc064dd8ff8aa92b97ca98e02690d20f9b38773b": 0.45,
     "dff092bb038cb32e3112600a77c78ee679404c84144796b89a636461f8886327": 0.45,
+    "eb0dce140569cff976c81f56b6e3db247ca825b343dbd95cb7ad9224fd926479": 0.45,
     "fb571c328627d4b647be9d55b8fa49ad92594afc43e4e72b61cfd522843bca4e": 0.45,
     "ff36a0deaaa75598bccab854cc87cd371c3ad434f72e87b097c005d7b760a773": 0.36
   }

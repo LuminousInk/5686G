@@ -1,0 +1,54 @@
+{
+  "id": "rinse",
+  "xz": [
+    -2913,
+    -3757
+  ],
+  "title": "Glen Rose Rinse Gate",
+  "vehicle_spawn": [
+    -10.17,
+    0.92,
+    -0.849
+  ],
+  "hooks": [
+    "Plant evacuation",
+    "Water testing",
+    "Last sample"
+  ],
+  "objects": [
+    {
+      "id": "last_sample",
+      "instance_id": "rinse_last_sample",
+      "asset_tag": "salvage.water",
+      "archive_key": "prop/waco_plastic_bottle_gallon_salvage_water",
+      "ls_tag": "LS-C64C02443B",
+      "tier": "B",
+      "mesh_path": "res://assets/archive/LS-C64C02443B.glb",
+      "transform": {
+        "pos": [
+          -38.059,
+          -0.005,
+          -6.037
+        ],
+        "rot_y": 48.0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.16628,
+          0.27449,
+          0.12635
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Last sample"
+      },
+      "collision": "static_box"
+    }
+  ]
+}

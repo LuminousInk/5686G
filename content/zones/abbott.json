@@ -1,0 +1,54 @@
+{
+  "id": "abbott",
+  "xz": [
+    -356,
+    -3010
+  ],
+  "title": "Abbott Inspection Lane",
+  "vehicle_spawn": [
+    -6.147,
+    0.92,
+    13.112
+  ],
+  "hooks": [
+    "Freight inspection",
+    "Brotherhood circuit",
+    "Unclaimed cargo"
+  ],
+  "objects": [
+    {
+      "id": "returns",
+      "instance_id": "abbott_returns",
+      "asset_tag": "salvage.wood_scrap",
+      "archive_key": "prop/waco_wooden_crate_salvage_wood_scrap",
+      "ls_tag": "LS-9C39454851",
+      "tier": "C",
+      "mesh_path": "res://assets/archive/LS-9C39454851.glb",
+      "transform": {
+        "pos": [
+          -39.882,
+          -0.027,
+          14.12
+        ],
+        "rot_y": -68.0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fallback_greybox": {
+        "shape": "box",
+        "size": [
+          0.60298,
+          0.60342,
+          0.60232
+        ],
+        "color": "#735a48",
+        "bottom_at_local_y0": true,
+        "label": "Unclaimed crate"
+      },
+      "collision": "static_box"
+    }
+  ]
+}
