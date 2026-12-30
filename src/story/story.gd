@@ -43,7 +43,10 @@ func _apply_edge(id: String, ledger_paid_randy := false) -> bool:
 	var quest: String = owners[id]
 	var edge: Dictionary = quests[quest].transitions[id]
 	if ledger_paid_randy:
-		if not _convoy_randy_paid() or quest!="act1_randy_recovery" or id!="randy_reactivate" or edge.get("from")!="inspected" or edge.get("to")!="online" or edge.get("cost",{})!={"circuitry":3}:
+		var cost = edge.get("cost",{})
+		# JSON numbers are floats in Godot 4.6.3. Preserve exactly one
+		# circuitry key and the exact integral value 3, no truncation.
+		if not _convoy_randy_paid() or quest!="act1_randy_recovery" or id!="randy_reactivate" or edge.get("from")!="inspected" or edge.get("to")!="online" or not SaveManager.exact(cost,["circuitry"]) or not SaveManager.integer(cost.circuitry,3,3):
 			return false
 		edge = edge.duplicate(true)
 		edge.erase("cost") # The same exact cost was already committed atomically by CampLedger.
