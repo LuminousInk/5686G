@@ -1,0 +1,140 @@
+name: Current 64ab verified cross-run full world flythrough assembly
+on:
+  push:
+    branches: [dot/current-64ab-full-world-flythrough-assembly-r001]
+    paths: ['.github/workflows/dot-current-64ab-full-world-flythrough-assembly-r001.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: current-64ab-full-world-flythrough-assembly-r001
+  cancel-in-progress: false
+env:
+  SOURCE_SHA: 64ab9cb8be5047fa8af4b9f7af919e3cab721458
+  SOURCE_TREE: 95cfddb7b12894c2a3bda3199dd37dbe47508bd3
+  EXPECTED_INPUT: 073d3eda2bb5c568beaa2cda1640eae92e9f16ffc7d14463692d56201023e93a
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 64ab9cb8be5047fa8af4b9f7af919e3cab721458
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Reconfirm actual current source before assembling
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$EXPECTED_INPUT"
+          git diff HEAD --exit-code -- src content assets tools
+      - name: Retrieve exact authenticated fresh current-source clip artifacts by explicit allowlist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p captured
+          cat > "$RUNNER_TEMP/exact-clip-allowlist.json" <<'PRIOR'
+          [{"id":"01-brazos-overview","artifact":18258994945,"artifact_sha256":"3e00cd53d862188fd056e586af440e3c1644ec87e9caa2fd0059bcfa9901f546","video_sha256":"e04bbc2d7fc19b31ff92822807ed51432d62a19128323f8ff68580e3c4ff4747","job":163418620136,"run":52795265039},{"id":"02-brazos-roundhouse","artifact":18259949631,"artifact_sha256":"345e86c84388b7fba0814ee708bf3891abe90002e6dd65ac5c1cfffdaa1b303a","video_sha256":"c752be5da943f9ab1b4306bb39901f59508d49b470742f75f8ae9d40eed0ce84","job":163431691223,"run":52797785833},{"id":"03-brazos-shed-nine","artifact":18258994945,"artifact_sha256":"3e00cd53d862188fd056e586af440e3c1644ec87e9caa2fd0059bcfa9901f546","video_sha256":"14383625fdf517b529398ab4b8b9f3beb7d89fed78666ab537084cc82ea0577d","job":163418620136,"run":52795265039},{"id":"04-belton-dam","artifact":18260497852,"artifact_sha256":"dfd7a94de96b82b8dac22313ba1b340bc4c46d88e0ecb373d4f46e73072d9cf1","video_sha256":"816f33bc212ff600e0e934757b2653524297b0b72988bffd79f54ded1537783d","job":163431691063,"run":52797785833},{"id":"05-waco-bridge","artifact":18259686769,"artifact_sha256":"5017aea6c854b9f35bc94c5b72e8a24a1473cef5e313b180a33088694f108ef9","video_sha256":"9ca9be8548b8cf9bab2e5b4311ae8365725ab9aaed1597ba23a47d6f40bf5d2f","job":163418620219,"run":52795265039},{"id":"06-waco-city","artifact":18260798685,"artifact_sha256":"4c171c0e3c136183e03f3eda39511c5527ab4961765d5bea6b1793069c6668de","video_sha256":"31677d4e5ab300d0537cf15be2fe73a7f6e078a2982b155dfb8b717a47c7a67c","job":163431691138,"run":52797785833},{"id":"07-fort-hood","artifact":18261911747,"artifact_sha256":"f7d3eb79daa6d2b890fecc9dcaff29fbe7027996d423ac0a282656739b5e0f24","video_sha256":"eb05c53ae3733279391648a9cc6db2c2534e1e49489cce3a325e5da010c1fd01","job":163431690565,"run":52797785833},{"id":"08-abbott-inspection","artifact":18261383409,"artifact_sha256":"c09b62d010aa2e63611d1cc339dc7cdf540138a9528492416ab0d9fd85c419bf","video_sha256":"d2ae1aa2e1f66d40105be750250023bde0508e6e902f34539a7463f5c13b1089","job":163431691021,"run":52797785833},{"id":"09-nukees","artifact":18260630167,"artifact_sha256":"eea0329b16de6fffd19e884ca5322b8b7594a2034bb97a456313f0922c4b7ea9","video_sha256":"0a550f9a328860e36702c998dea4b0824a74addca5ac699bba8319864d2c74f4","job":163418620208,"run":52795265039},{"id":"10-glen-rose-rinse","artifact":18261177125,"artifact_sha256":"e04ee2c9ab557e3b1b7f8c1b78ccccc46a37fa9ddc95b5759fe9ffcfab03fd90","video_sha256":"6c022266c69178ca036bc646af0085820ed7f61145bc79fe8726cea23a2d891f","job":163431691171,"run":52797785833},{"id":"11-paluxy-canyons","artifact":18261124294,"artifact_sha256":"cd26d3039042b6b0b06ba4018a2b528ebccab9aad1cafd76631b69a0221bd802","video_sha256":"f2a8341c2f8f8bee6ae34a771c03ec1dececbe24640f910e9036e8423a1b1e52","job":163431692014,"run":52797785833},{"id":"12-comanche-peak","artifact":18261571118,"artifact_sha256":"79519824046069900dd086c226e24a013da155be11adb096ac6c6f22d77892a0","video_sha256":"f85c95393b6d724b25ab3d0cb5310919d98fe74ab51c43d1841025c5bbda766b","job":163431691494,"run":52797785833},{"id":"13-tin-wing","artifact":18258024455,"artifact_sha256":"7ecd3aa3a37ae04abeac3d165e5516c055c3ef72102c4843c992ed14aac86dc6","video_sha256":"47d7ecaaf1fdc1b6d90314be062844c9890a8982f922352857ceff0e11677008","job":163418619661,"run":52795265039},{"id":"14-trinity-wash","artifact":18262131372,"artifact_sha256":"01456b9bab49eb978cfb4c768fd5d893fba3a1d031385fa2c4bc93f1e769d802","video_sha256":"713da0f07ba540a399893e4624b3874b6072f664b4dab5201f772402b1d2d37d","job":163431691447,"run":52797785833},{"id":"15-carswell-crater","artifact":18261710804,"artifact_sha256":"97abf60bc85aa1fec445c40ace5eece8faceb972526c0c8bdb23c78dc4a55ccb","video_sha256":"43396c1b1f3d5743b8e7555fb6b0a2105db8f772922b1d0b6db27eedf0d9612d","job":163431690919,"run":52797785833},{"id":"16-stockyards","artifact":18260623432,"artifact_sha256":"0e26f66590a32f72d78398e18470c07007fd477db3338d057690084f4aa8236c","video_sha256":"9f2521a9678612289ab73483da46a80d02f52403da43784f6b5c352b7bbeb4e5","job":163431691381,"run":52797785833},{"id":"17-robco-dome","artifact":18258698197,"artifact_sha256":"4ac8cdb0a675a0b3d3ffd4bbf2d049bb2cac1ecacba831fa04ff9f39913bfb19","video_sha256":"efbf39540f232fcd076272119c29c4a978d749e297ba49f78436dd00259c3e48","job":163418620093,"run":52795265039},{"id":"18-dealey-crater","artifact":18262346403,"artifact_sha256":"4537883e78851c3a574a0ccefbeee636b5d7db4e9b4ddbb8a129f8088966055f","video_sha256":"25c1035eeb719e5d588a5ff92e800ebb8b9e5c751f740db5ca7f3e1468e63b3d","job":163431691576,"run":52797785833},{"id":"19-dfw-skyline","artifact":18259589720,"artifact_sha256":"d9bd2a8186ecc137e1df4d398fb2f7143d180c9589e6e56cbef2c4aab80aac39","video_sha256":"ab5d769f79519be674d737fd414effa2aaa22f0bf3461297dd345a750b405a02","job":163431691753,"run":52797785833},{"id":"20-i35-central","artifact":18262476043,"artifact_sha256":"d05337f5a09dd13c5681e5be81dd6201b35d3b61fc550ee693ab8e8895d801ce","video_sha256":"f2a426ab7458a7ce2d4f21feec6cb15c0d476a3bb99057257ed9bee9c4f8d7ac","job":163431691005,"run":52797785833},{"id":"21-wattz","artifact":18258304253,"artifact_sha256":"373609fad45837563a6970a042e8d14b5f7c8488436b78b41912c64b226edc18","video_sha256":"946676436a39c4a7280ed0f475cce77e151a370202a7c81953bef4050e24b64e","job":163418620304,"run":52795265039},{"id":"22-inner-space-cavern","artifact":18261853102,"artifact_sha256":"2984c142866d032cbd0d36bd0b132454cb66ad3948bf15b973f1a96d4065237f","video_sha256":"af0f7113647ef1d41be6440091a9643597daaf8dec1f61b8c7e770c427e5ce70","job":163431691321,"run":52797785833},{"id":"23-round-rock-mart","artifact":18261641590,"artifact_sha256":"60e45449830647eab89e0e2d0f3aa865599d409436947d21428e4fcf07e3367e","video_sha256":"6d848c55f0517fc0067f157cd0f50fdd920072374eca74b3adcb9e43a074645c","job":163431691591,"run":52797785833},{"id":"24-new-austin-capitol","artifact":18261761767,"artifact_sha256":"616672735c5e4473b5db488626e94e2e43d6edfd2a4e25fd095b344e5963d5e9","video_sha256":"e3c5167b263f58676ef57c74285102b129b4e8137448cc21105b9dc7ed812b22","job":163431690979,"run":52797785833},{"id":"25-austin-city","artifact":18260354461,"artifact_sha256":"8908b0aa2e602baa74fd671f8120b38a008b91c20f2db0c5f842deb8b2f0bdc4","video_sha256":"61cb0e2e6ee22dd182ab9af8e923f395083496bd22dae0156db63d0bfedbea2d","job":163418620153,"run":52795265039},{"id":"26-circuit-americas","artifact":18261961593,"artifact_sha256":"21b2de0477313343e7b51abe53ad4c359ce5e04e034b3b7ddc5c55adb56192e0","video_sha256":"7162f703272e7949a4e905177991835c697485801504ad09d61b3cf2f8f77f84","job":163431691340,"run":52797785833},{"id":"27-eden-vault25","artifact":18260234973,"artifact_sha256":"37f8e6086dce8e2ee840837efa9d19cd57214969b4de07696f17790481f15914","video_sha256":"25b60a2504559ff54e0c5f7b65aa247b5f77117b03bce2740a5035ccfb1dd05c","job":163431691379,"run":52797785833},{"id":"28-gruene-landapark","artifact":18260124067,"artifact_sha256":"f4fbb16da8c1849c9725ba7e72205b1a90925a617aa0df68684e8396d79e23f0","video_sha256":"ad8adae13288b3c67928a68e22f0fe7b5e30effce3a42e523e9f6ab278151fd2","job":163431691767,"run":52797785833},{"id":"29-san-antone-city","artifact":18258729508,"artifact_sha256":"ea285f09f58a673fa3921e15a18eff4392b13344d066fff24b4f3a5bcf3580e0","video_sha256":"f257146d9ed9a3a1177fd6ab676b42c86f3f22a899c222390d0e12ed70e6d088","job":163418621028,"run":52795265039},{"id":"30-san-antone-river-walk","artifact":18262980046,"artifact_sha256":"0a6cbd0040e2d5350b18846dd8ff33356838d7d4bc17713e1ae7ba96a01879cb","video_sha256":"2102070efdff7f5d83aa6b888d36502ecde268173ecef2cfe39b85983da64012","job":163431691237,"run":52797785833},{"id":"31-mission-san-jose","artifact":18261488184,"artifact_sha256":"4e9fd42f4d3b5d79a89bc4eb65d655147dfbbaf068bdee0ec6024665b4c88f1c","video_sha256":"4ee6ed05d13b5818b5c21f0471f70560772e09d2fd1fbaeb2795370e94b030b3","job":163431694600,"run":52797785833},{"id":"32-poseidon-refinery","artifact":18261918607,"artifact_sha256":"d803db42a6340b89facf27e757f41c2abf64073671593e2798ee5cf1b2195c43","video_sha256":"69234d86272e7262c3301e6c93917e9dd2a00b378bc4cd2adecd336acf4dd9d7","job":163431694575,"run":52797785833}]
+          PRIOR
+          python - "$RUNNER_TEMP/exact-clip-allowlist.json" "$RUNNER_TEMP" <<'PY'
+          import hashlib,json,os,pathlib,subprocess,sys,zipfile
+          rows=json.load(open(sys.argv[1])); temp=pathlib.Path(sys.argv[2])
+          assert len(rows)==32 and len({r["id"] for r in rows})==32
+          for r in rows:
+           assert r["run"] in (52795265039,52797785833)
+           assert (r["run"]==52795265039)==(r["id"] in {"01-brazos-overview","03-brazos-shed-nine","05-waco-bridge","09-nukees","13-tin-wing","17-robco-dome","21-wattz","25-austin-city","29-san-antone-city"})
+           base=f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts/{r['artifact']}"
+           meta=json.loads(subprocess.check_output(["gh","api",base]))
+           assert meta["id"]==r["artifact"] and meta["workflow_run"]["id"]==r["run"] and meta["digest"]=="sha256:"+r["artifact_sha256"] and not meta["expired"]
+           job=json.loads(subprocess.check_output(["gh","api",f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/jobs/{r['job']}"]))
+           assert job["run_id"]==r["run"] and job["status"]=="completed"
+           if r["run"]==52797785833:assert job["conclusion"]=="success"
+           assert all(any(s["name"].startswith(name) and s["conclusion"]=="success" for s in job["steps"]) for name in ["Recheck exact canonical source","Run actions/upload-artifact"])
+           p=temp/(str(r["artifact"])+".zip")
+           if not p.exists():
+            with p.open("wb") as f:subprocess.run(["gh","api",base+"/zip"],stdout=f,check=True)
+           assert hashlib.sha256(p.read_bytes()).hexdigest()==r["artifact_sha256"]
+           d=pathlib.Path("captured")/r["id"];d.mkdir();(d/"clips").mkdir()
+           with zipfile.ZipFile(p) as z:
+            assert z.testzip() is None
+            names=["route.json","source.txt","source-after.txt","render-input-sha.txt","render-input-sha-after.txt"]+[f"clips/{r['id']}.{suffix}" for suffix in ("mp4","json","log")]
+            for n in names:(d/n).write_bytes(z.read(n))
+           receipt=json.loads((d/"clips"/(r["id"]+".json")).read_text())
+           video=d/"clips"/(r["id"]+".mp4")
+           assert receipt["id"]==r["id"] and receipt["video_sha256"]==r["video_sha256"]==hashlib.sha256(video.read_bytes()).hexdigest()
+           assert all(type(receipt[key]) is int and receipt[key]==0 for key in ("native_exit","wrapper_exit","log_exit"))
+           log=(d/"clips"/(r["id"]+".log")).read_text()
+           assert f"WORLD_FLYTHROUGH_ACTUAL_PASS {r['id']} frames=144 " in log and "ACTUAL_GODOT_EXIT=0" in log and "ACTUAL_WRAPPER_EXIT=0 ACTUAL_LOG_EXIT=0" in log
+           print("EXACT_PRIOR_CURRENT_CLIP",r["id"],r["artifact"],r["video_sha256"])
+          PY
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Assemble and verify all 4608 actual decoded frames
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import pathlib as P,json,hashlib,subprocess as S,re,math,os
+          C=os.environ['SOURCE_SHA'];T=os.environ['SOURCE_TREE'];D=os.environ['EXPECTED_INPUT']
+          aliases='01-brazos-overview 02-brazos-roundhouse 03-brazos-shed-nine 04-belton-dam 05-waco-bridge 06-waco-city 07-fort-hood 08-abbott-inspection 09-nukees 10-glen-rose-rinse 11-paluxy-canyons 12-comanche-peak 13-tin-wing 14-trinity-wash 15-carswell-crater 16-stockyards 17-robco-dome 18-dealey-crater 19-dfw-skyline 20-i35-central 21-wattz 22-inner-space-cavern 23-round-rock-mart 24-new-austin-capitol 25-austin-city 26-circuit-americas 27-eden-vault25 28-gruene-landapark 29-san-antone-city 30-san-antone-river-walk 31-mission-san-jose 32-poseidon-refinery'.split()
+          expect=aliases;root=P.Path('captured');out=P.Path('assembled');out.mkdir()
+          def sha(p):
+           h=hashlib.sha256()
+           with p.open('rb') as f:
+            for b in iter(lambda:f.read(1024*1024),b''):h.update(b)
+           return h.hexdigest()
+          def probe(p,n):
+           r=json.loads(S.check_output(['ffprobe','-v','error','-count_frames','-show_streams','-show_format','-of','json',str(p)]));ss=r['streams'];assert len(ss)==1
+           s=ss[0];assert s['codec_type']=='video' and s['codec_name']=='h264' and s['pix_fmt']=='yuv420p' and s['width']==1280 and s['height']==720 and s['avg_frame_rate']=='24/1' and s['r_frame_rate']=='24/1' and int(s['nb_read_frames'])==n and abs(float(r['format']['duration'])-n/24)<=1/24+1e-5
+           return tuple(s.get(k) for k in ('codec_name','profile','pix_fmt','width','height','time_base','sample_aspect_ratio'))
+          def md5_frames(p):
+           s=S.check_output(['ffmpeg','-v','error','-xerror','-i',str(p),'-map','0:v:0','-pix_fmt','yuv420p','-f','framemd5','-'],text=True)
+           vals=[l.split(',')[-1].strip() for l in s.splitlines() if l.strip() and not l.startswith('#')];assert all(re.fullmatch('[0-9a-f]{32}',x) for x in vals);return vals
+          authority=json.load(open(P.Path(os.environ['RUNNER_TEMP'])/'exact-clip-allowlist.json'));authoritative={x['id']:x for x in authority};assert len(authoritative)==32 and set(authoritative)==set(expect)
+          prior_ids={x['id'] for x in authority if x['run']==52795265039};assert len(prior_ids)==9
+          folders=sorted(x for x in root.iterdir() if x.is_dir());assert len(folders)==32 and {x.name for x in folders}==set(expect)
+          route=folders[0].joinpath('route.json').read_bytes();assert hashlib.sha256(route).hexdigest()=='0d63a292db2a97f1fca9a886cd8e433c950e36b402a04f269bd040a20130939e';seen={}
+          for f in folders:
+           assert f.joinpath('route.json').read_bytes()==route
+           for nm in ('source.txt','source-after.txt'):assert f.joinpath(nm).read_text().splitlines()[:2]==[C,T]
+           for nm in ('render-input-sha.txt','render-input-sha-after.txt'):assert f.joinpath(nm).read_text().strip()==D
+           mp=sorted(f.glob('clips/*.mp4'));rs=sorted(f.glob('clips/*.json'));assert len(mp)==len(rs)==1 and {x.stem for x in mp}=={x.stem for x in rs}
+           for p in mp:
+            assert p.stem in expect and p.stem not in seen;v=json.loads(p.with_suffix('.json').read_text());assert sha(p.with_suffix('.log'))==v['log_sha256'];seen[p.stem]=(p,v)
+          assert set(seen)==set(expect)
+          shots=json.loads(route);assert [s['id'] for s in shots]==expect;expected={s['id']:s for s in shots}
+          allmd=[];params=None;rows=[];lines=[]
+          for i,k in enumerate(expect):
+           p,v=seen[k];s=expected[k];assert v['id']==k and v['sector']==s['sector'] and v['title']==s['title'] and v['source_commit']==C and v['source_tree']==T and v['render_input_sha256']==D and v['frames']==144 and all(type(v[x]) is int and v[x]==0 for x in ('native_exit','wrapper_exit','log_exit')) and v['profile']=='current_public_source_no_private_payloads'
+           assert v['sector']=='@road' or v['sector'] in v['loaded_sectors'];a,b=v['first_camera'],v['last_camera'];assert len(a)==len(b)==3 and all(type(x) in (float,int) and math.isfinite(x) for x in a+b) and a!=b
+           hs=v['frame_sha256'];assert len(hs)==144 and len(set(hs))>120 and all(re.fullmatch('[0-9a-f]{64}',x) for x in hs)
+           assert sha(p)==v['video_sha256'] and p.stat().st_size==v['video_bytes'];q=probe(p,144);params=q if params is None else params;assert q==params
+           fm=md5_frames(p);assert len(fm)==144 and len(set(fm))>1;allmd+=fm;rows.append({'id':k,'origin_run':authoritative[k]['run'],'origin_job':authoritative[k]['job'],'origin_artifact':authoritative[k]['artifact'],'origin_artifact_sha256':authoritative[k]['artifact_sha256'],'title':s['title'],'sector':v['sector'],'start_seconds':i*6,'end_seconds':(i+1)*6,'decoded_frames':144,'video_sha256':v['video_sha256'],'video_bytes':v['video_bytes']});lines.append("file '"+str(p.resolve())+"'")
+          concat=out/'concat.txt';concat.write_text('\n'.join(lines)+'\n');dest=out/'Lone-Star-Current-Main-World-Flythrough.mp4'
+          S.run(['ffmpeg','-v','error','-xerror','-f','concat','-safe','0','-i',str(concat),'-map','0:v:0','-c','copy','-an','-movflags','+faststart',str(dest)],check=True)
+          probe(dest,4608);actual=md5_frames(dest);assert actual==allmd and len(actual)==4608;assert dest.stat().st_size<=90_000_000
+          (out/'receipt.json').write_text(json.dumps({'source_commit':C,'source_tree':T,'render_input_sha256':D,'workflow_run_id':os.environ['GITHUB_RUN_ID'],'original_capture_run_id':52795265039,'missing_shot_recovery_run_id':52797785833,'excluded_duplicate_recovery_alias':'03-brazos-shed-nine','prior_reused_clips':sorted(prior_ids),'recovered_clips':sorted(set(expect)-prior_ids),'profile':'current_public_source_no_private_payloads','known_private_art_fallback':True,'audio':False,'resolution':[1280,720],'fps':24,'clip_count':32,'decoded_frames':4608,'duration_seconds':192,'video_sha256':sha(dest),'video_bytes':dest.stat().st_size,'actual_all_decoded_frames_match_original_order':True,'route':rows,'route_manifest_sha256':hashlib.sha256(route).hexdigest()},indent=2)+'\n');(out/'route.json').write_bytes(route);concat.unlink()
+          print('WORLD_FLYTHROUGH_ASSEMBLED_ACTUAL',sha(dest),dest.stat().st_size,len(actual))
+          PY
+      - name: Reconfirm current exact source after assembling
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$EXPECTED_INPUT"
+          git diff HEAD --exit-code -- src content assets tools
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WorldFlythrough-current64ab-final-verified
+          path: assembled/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
