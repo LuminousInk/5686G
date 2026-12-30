@@ -1,0 +1,308 @@
+name: Exact ed0606 stock native import cache
+on:
+  push:
+    branches: [dot/current-ed0606-stock-native-cache-r001]
+    paths: [.github/workflows/dot-current-ed0606-stock-native-cache-r001.yml]
+permissions:
+  contents: read
+jobs:
+  import_cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ed060624572aa10652a52bdb2c2e41f94758b035
+          persist-credentials: false
+      - name: Confirm exact stock source, tree, and render inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "ed060624572aa10652a52bdb2c2e41f94758b035"
+          test "$(git rev-parse HEAD^{tree})" = "5baf01d78d0ba9c07104eab03473ee3764e45d29"
+          test "$(git rev-parse HEAD:tools/evidence.py)" = "c81948706baedfe69be091e2aa85fa09506e3cd4"
+          test "$(git rev-parse HEAD:src/project.godot)" = "a16387c08f87dadecbae9bf018bccd5ad4e2e49a"
+          test "$(git rev-parse HEAD:src/tests/class_source_only_witness.gd)" = "f5047738306ae7a446c8404136a86c4a12809f33"
+          git diff --exit-code
+          test -z "$(git status --porcelain)"
+          python - <<'PY'
+          import sys
+          sys.path.insert(0,"tools")
+          import evidence
+          assert evidence.inputs()=="906888e2ab351c3438ee312f7fc9bf4a4a857265105d174f6a4791e303b0a50b"
+          PY
+      - name: Install exact original Godot 4.6.3 editor binary
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Actual pristine source native editor import
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/stock-cache" "$RUNNER_TEMP/cache-profile/data" "$RUNNER_TEMP/cache-profile/config" "$RUNNER_TEMP/cache-profile/cache"
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART LONESTAR_MODELS
+          export XDG_DATA_HOME="$RUNNER_TEMP/cache-profile/data" XDG_CONFIG_HOME="$RUNNER_TEMP/cache-profile/config" XDG_CACHE_HOME="$RUNNER_TEMP/cache-profile/cache"
+          godot --version | tee "$RUNNER_TEMP/stock-cache/godot-version.txt"
+          sha256sum "$(command -v godot)" | awk '{print $1}' > "$RUNNER_TEMP/stock-cache/godot-executable.sha256"
+          grep -F '4.6.3.stable' "$RUNNER_TEMP/stock-cache/godot-version.txt"
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/stock-cache/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/stock-cache/import.log"; then exit 1; fi
+          git diff --exit-code
+      - name: Build exact bounded independent stock cache groups
+        id: cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib,json,os,pathlib,re,subprocess,zipfile
+          cwd=pathlib.Path.cwd()
+          src=cwd/"src"
+          cache=src/".godot"
+          out=pathlib.Path(os.environ["RUNNER_TEMP"])/"stock-cache"
+          def sha(p):
+              h=hashlib.sha256()
+              with p.open("rb") as f:
+                  for b in iter(lambda:f.read(1048576),b""):h.update(b)
+              return h.hexdigest()
+          generated=[x.decode() for x in subprocess.check_output(["git","ls-files","--others","--exclude-standard","-z"]).split(b"\0") if x]
+          assert all(x.startswith(("src/","assets/")) and x.endswith((".uid",".import")) for x in generated),generated
+          sidecars={}
+          prefix_re=re.compile(r"^(.*-[0-9a-f]{32})\.")
+          audio={".ogg",".wav",".mp3",".flac",".mid",".opus",".aac"}
+          for directory,sub,files in os.walk(src,followlinks=True):
+              sub[:]=[x for x in sub if x!=".godot"]
+              for name in files:
+                  if not name.endswith(".import"):continue
+                  p=pathlib.Path(directory)/name
+                  text=p.read_text(encoding="utf-8")
+                  match=re.search(r'^source_file="res://([^"\n]+)"',text,re.M)
+                  if not match:continue
+                  source=src/match.group(1)
+                  assert source.is_file(),str(source)
+                  assoc={"source":str(source.relative_to(cwd)),"source_sha256":sha(source),"source_bytes":source.stat().st_size,"sidecar":str(p.relative_to(cwd)),"sidecar_sha256":sha(p),"audio_omitted":source.suffix.lower() in audio}
+                  for dest in re.findall(r'"res://(\.godot/imported/[^"\n]+)"',text):
+                      prefix=prefix_re.match(pathlib.Path(dest).name)
+                      assert prefix, dest
+                      key=prefix.group(1)
+                      if key in sidecars:assert sidecars[key]["source_sha256"]==assoc["source_sha256"],(key,sidecars[key],assoc)
+                      sidecars[key]=assoc
+          groups_by_source={}
+          omitted=[]
+          for p in sorted((cache/"imported").iterdir()):
+              assert p.is_file() and not p.is_symlink(),str(p)
+              prefix=prefix_re.match(p.name)
+              assert prefix and prefix.group(1) in sidecars,("unmapped genuine import cache member",p.name)
+              assoc=sidecars[prefix.group(1)]
+              row={"path":str(p.relative_to(cwd)),"sha256":sha(p),"bytes":p.stat().st_size,**assoc}
+              if assoc["audio_omitted"] or p.suffix.lower() in {".oggvorbisstr",".sample",".mp3str"}:
+                  omitted.append(row);continue
+              groups_by_source.setdefault(prefix.group(1),[]).append(row)
+          # The exact public source contains only these seven detached grid SFX.
+          # Stock beta/media uses procedural fallback; the bridge has no default hook.
+          allowed_audio={"src/afterstorm/audio/"+name+".ogg" for name in ["grid_breaker_1","grid_breaker_2","grid_breaker_3","grid_relay_1","grid_relay_2","grid_toggle_1","grid_toggle_2"]}
+          assert {r["source"] for r in omitted}==allowed_audio,sorted({r["source"] for r in omitted})
+          core=[]
+          for name in ["global_script_class_cache.cfg","uid_cache.bin","extension_list.cfg"]:
+              p=cache/name
+              if not p.exists():
+                  assert name=="extension_list.cfg",name
+                  continue
+              core.append({"path":str(p.relative_to(cwd)),"sha256":sha(p),"bytes":p.stat().st_size,"kind":"actual native global registry"})
+          for rel in generated:
+              p=cwd/rel
+              core.append({"path":rel,"sha256":sha(p),"bytes":p.stat().st_size,"kind":"actual import-generated stock source metadata"})
+          def groupzip(name,rows):
+              target=out/name
+              with zipfile.ZipFile(target,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=3) as z:
+                  for r in rows:z.write(cwd/r["path"],r["path"])
+              with zipfile.ZipFile(target) as z:
+                  assert z.testzip() is None and set(z.namelist())=={r["path"] for r in rows}
+              return {"name":name,"bytes":target.stat().st_size,"sha256":sha(target),"uncompressed_bytes":sum(r["bytes"] for r in rows),"files":rows}
+          metadata=groupzip("metadata.zip",core)
+          current=[];size=0;parts=[];cap=64*1024*1024
+          inputs=sorted(groups_by_source.items())
+          for _,rows in inputs:
+              n=sum(r["bytes"] for r in rows)
+              assert n<=cap,("single resource dependency group exceeds 64MiB",rows[0]["source"],n)
+              if current and size+n>cap:
+                  parts.append(groupzip("part-%02d.zip"%len(parts),current));current=[];size=0
+              current.extend(rows);size+=n
+          if current:parts.append(groupzip("part-%02d.zip"%len(parts),current))
+          assert 0<len(parts)<=12 and sum(g["uncompressed_bytes"] for g in parts)<=768*1024*1024
+          assert len({r["path"] for g in [metadata]+parts for r in g["files"]})==sum(len(g["files"]) for g in [metadata]+parts)
+          manifest={"source":"ed060624572aa10652a52bdb2c2e41f94758b035","tree":"5baf01d78d0ba9c07104eab03473ee3764e45d29","input_digest":"906888e2ab351c3438ee312f7fc9bf4a4a857265105d174f6a4791e303b0a50b","godot_version":(out/"godot-version.txt").read_text().strip(),"godot_executable_sha256":(out/"godot-executable.sha256").read_text().strip(),"scope":"native exact stock import cache only, no private assets, no imported audio, no executable/export, no owner world claim","metadata":metadata,"parts":parts,"omitted_audio":omitted,"generated_metadata":generated,"total_uncompressed":sum(g["uncompressed_bytes"] for g in [metadata]+parts),"total_zip_bytes":sum(g["bytes"] for g in [metadata]+parts)}
+          (out/"cache-manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
+          print("CACHE_ACTUAL",len(parts),manifest["total_uncompressed"],manifest["total_zip_bytes"],"omitted_audio",len(omitted))
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write(f"groups={len(parts)}\n")
+          PY
+      - name: Restore the exact generated stock artifact cache without editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os,pathlib,json,hashlib,zipfile,shutil
+          cwd=pathlib.Path.cwd();temp=pathlib.Path(os.environ["RUNNER_TEMP"]);out=temp/"stock-cache"
+          m=json.loads((out/"cache-manifest.json").read_text())
+          # Prove the archives, not the original live editor cache, can restore the source.
+          shutil.move(str(cwd/"src/.godot"),str(temp/"original-native-stock-cache"))
+          stash=temp/"original-stock-generated-metadata"
+          for rel in m["generated_metadata"]:
+              p=cwd/rel;q=stash/rel;q.parent.mkdir(parents=True,exist_ok=True);shutil.move(str(p),str(q))
+          for group in [m["metadata"]]+m["parts"]:
+              zpath=out/group["name"]
+              assert hashlib.sha256(zpath.read_bytes()).hexdigest()==group["sha256"]
+              with zipfile.ZipFile(zpath) as z:
+                  assert z.testzip() is None
+                  expect={r["path"]:r for r in group["files"]};assert set(z.namelist())==set(expect)
+                  for rel,r in expect.items():
+                      p=cwd/rel;assert not p.exists() and not p.is_symlink(),rel
+                      b=z.read(rel);assert len(b)==r["bytes"] and hashlib.sha256(b).hexdigest()==r["sha256"]
+                      p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b)
+          assert all(not (cwd/r["path"]).exists() for r in m["omitted_audio"])
+          print("CACHE_RESTORED_ACTUAL",sum(len(g["files"]) for g in [m["metadata"]]+m["parts"]))
+          PY
+      - name: Actual import-free stock native smoke using only restored cache
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART LONESTAR_MODELS
+          export XDG_DATA_HOME="$RUNNER_TEMP/cache-profile/data" XDG_CONFIG_HOME="$RUNNER_TEMP/cache-profile/config" XDG_CACHE_HOME="$RUNNER_TEMP/cache-profile/cache"
+          godot --headless --path src --script res://tests/class_source_only_witness.gd 2>&1 | tee "$RUNNER_TEMP/stock-cache/native-cache-smoke.log"
+          grep -F 'CLASS_PICKER_SUMMARY 28/0' "$RUNNER_TEMP/stock-cache/native-cache-smoke.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/stock-cache/native-cache-smoke.log"; then exit 1; fi
+          test "$(git rev-parse HEAD)" = "ed060624572aa10652a52bdb2c2e41f94758b035"
+          test "$(git rev-parse HEAD^{tree})" = "5baf01d78d0ba9c07104eab03473ee3764e45d29"
+          git diff --exit-code
+          python - <<'PY'
+          import os,pathlib,json,hashlib,sys,subprocess
+          sys.path.insert(0,"tools")
+          import evidence
+          assert evidence.inputs()=="906888e2ab351c3438ee312f7fc9bf4a4a857265105d174f6a4791e303b0a50b"
+          out=pathlib.Path(os.environ["RUNNER_TEMP"])/"stock-cache"
+          m=json.loads((out/"cache-manifest.json").read_text())
+          generated=[x.decode() for x in subprocess.check_output(["git","ls-files","--others","--exclude-standard","-z"]).split(b"\0") if x]
+          assert sorted(generated)==sorted(m["generated_metadata"])
+          for r in m["metadata"]["files"]:
+              if r["kind"]=="actual import-generated stock source metadata":assert hashlib.sha256(pathlib.Path(r["path"]).read_bytes()).hexdigest()==r["sha256"]
+          receipt={"source":"ed060624572aa10652a52bdb2c2e41f94758b035","tree":"5baf01d78d0ba9c07104eab03473ee3764e45d29","input_digest":"906888e2ab351c3438ee312f7fc9bf4a4a857265105d174f6a4791e303b0a50b","manifest_sha256":hashlib.sha256((out/"cache-manifest.json").read_bytes()).hexdigest(),"actual_native_import_exit":0,"actual_archive_restore":True,"actual_smoke_exit":0,"actual_class_checks":28,"actual_class_failures":0,"native_smoke_log_sha256":hashlib.sha256((out/"native-cache-smoke.log").read_bytes()).hexdigest(),"scope":"stock only; not private regional art activation or export"}
+          (out/"actual-cache-receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ed0606-stock-cache-metadata-and-actual-receipt
+          path: |
+            ${{ runner.temp }}/stock-cache/metadata.zip
+            ${{ runner.temp }}/stock-cache/cache-manifest.json
+            ${{ runner.temp }}/stock-cache/actual-cache-receipt.json
+            ${{ runner.temp }}/stock-cache/import.log
+            ${{ runner.temp }}/stock-cache/native-cache-smoke.log
+            ${{ runner.temp }}/stock-cache/godot-version.txt
+            ${{ runner.temp }}/stock-cache/godot-executable.sha256
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.cache.outputs.groups) > 0 }}
+        with:
+          name: Ed0606-stock-cache-part-00
+          path: ${{ runner.temp }}/stock-cache/part-00.zip
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.cache.outputs.groups) > 1 }}
+        with:
+          name: Ed0606-stock-cache-part-01
+          path: ${{ runner.temp }}/stock-cache/part-01.zip
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.cache.outputs.groups) > 2 }}
+        with:
+          name: Ed0606-stock-cache-part-02
+          path: ${{ runner.temp }}/stock-cache/part-02.zip
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.cache.outputs.groups) > 3 }}
+        with:
+          name: Ed0606-stock-cache-part-03
+          path: ${{ runner.temp }}/stock-cache/part-03.zip
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.cache.outputs.groups) > 4 }}
+        with:
+          name: Ed0606-stock-cache-part-04
+          path: ${{ runner.temp }}/stock-cache/part-04.zip
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.cache.outputs.groups) > 5 }}
+        with:
+          name: Ed0606-stock-cache-part-05
+          path: ${{ runner.temp }}/stock-cache/part-05.zip
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.cache.outputs.groups) > 6 }}
+        with:
+          name: Ed0606-stock-cache-part-06
+          path: ${{ runner.temp }}/stock-cache/part-06.zip
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.cache.outputs.groups) > 7 }}
+        with:
+          name: Ed0606-stock-cache-part-07
+          path: ${{ runner.temp }}/stock-cache/part-07.zip
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.cache.outputs.groups) > 8 }}
+        with:
+          name: Ed0606-stock-cache-part-08
+          path: ${{ runner.temp }}/stock-cache/part-08.zip
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.cache.outputs.groups) > 9 }}
+        with:
+          name: Ed0606-stock-cache-part-09
+          path: ${{ runner.temp }}/stock-cache/part-09.zip
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.cache.outputs.groups) > 10 }}
+        with:
+          name: Ed0606-stock-cache-part-10
+          path: ${{ runner.temp }}/stock-cache/part-10.zip
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.cache.outputs.groups) > 11 }}
+        with:
+          name: Ed0606-stock-cache-part-11
+          path: ${{ runner.temp }}/stock-cache/part-11.zip
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
