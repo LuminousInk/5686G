@@ -318,6 +318,126 @@
    "says": [
     "Lights are on. Ask me again in an hour."
    ]
+  },
+  "cinder_foundry": {
+   "does": "feeding the furnace",
+   "knack": "mechanic",
+   "clips": [
+    "work",
+    "fix",
+    "work2"
+   ],
+   "fits": [
+    "pilar"
+   ],
+   "says": [
+    "We pour at noon. We duck at noon and a half."
+   ]
+  },
+  "long_odds": {
+   "does": "dealing cards",
+   "knack": "trade",
+   "clips": [
+    "talk",
+    "idle",
+    "talk2"
+   ],
+   "fits": [
+    "envoy_ledger"
+   ],
+   "says": [
+    "The slots are honest. They told me so."
+   ]
+  },
+  "ranger_arsenal": {
+   "does": "zeroing rifles",
+   "knack": "guard",
+   "clips": [
+    "fix",
+    "look",
+    "work"
+   ],
+   "fits": [],
+   "says": [
+    "It shoots straight. You're the other half of that."
+   ]
+  },
+  "biodome": {
+   "does": "watering the beds",
+   "knack": "cook",
+   "clips": [
+    "work",
+    "look",
+    "work2"
+   ],
+   "fits": [
+    "envoy_eden",
+    "nettie"
+   ],
+   "says": [
+    "Wipe your feet. That's the only dirt here that counts."
+   ]
+  },
+  "ashen_cathedral": {
+   "does": "lighting candles",
+   "knack": "care",
+   "clips": [
+    "look",
+    "idle",
+    "talk"
+   ],
+   "fits": [
+    "envoy_rose"
+   ],
+   "says": [
+    "Sit anywhere. Not there. That's Gerald's."
+   ]
+  },
+  "wattz_showroom": {
+   "does": "testing radios",
+   "knack": "mechanic",
+   "clips": [
+    "fix",
+    "talk",
+    "look"
+   ],
+   "fits": [
+    "envoy_wattz"
+   ],
+   "says": [
+    "Comes with a ten-year warranty. It ran out in 2087."
+   ]
+  },
+  "tyre_works": {
+   "does": "stirring the pot",
+   "knack": "salvage",
+   "clips": [
+    "work",
+    "work2",
+    "fix"
+   ],
+   "fits": [
+    "lyle"
+   ],
+   "says": [
+    "You stop smelling it. Then you stop smelling."
+   ]
+  },
+  "dining_car": {
+   "does": "pouring coffee",
+   "knack": "cook",
+   "clips": [
+    "work",
+    "talk",
+    "idle"
+   ],
+   "fits": [
+    "ruth",
+    "nettie"
+   ],
+   "says": [
+    "Kitchen's closed. It's been closed since the bombs. What'll it be?"
+   ]
   }
  },
  "settlers": [

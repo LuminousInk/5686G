@@ -12,7 +12,12 @@ const MAKERS := {
 	"field_hospital":preload("res://gameplay/buildings/rose.gd"),"chapel":preload("res://gameplay/buildings/rose.gd"),
 	"robot_works":preload("res://gameplay/buildings/wattz.gd"),
 	"salvage_yard":preload("res://gameplay/buildings/yard.gd"),"repair_shop":preload("res://gameplay/buildings/yard.gd"),
-	"bunkhouse":preload("res://gameplay/buildings/yard_homes.gd"),"powerhouse":preload("res://gameplay/buildings/yard_homes.gd")}
+	"bunkhouse":preload("res://gameplay/buildings/yard_homes.gd"),"powerhouse":preload("res://gameplay/buildings/yard_homes.gd"),
+	"cinder_foundry":preload("res://gameplay/buildings/halls_iron.gd"),"long_odds":preload("res://gameplay/buildings/halls_iron.gd"),
+	"ranger_arsenal":preload("res://gameplay/buildings/halls_law.gd"),
+	"biodome":preload("res://gameplay/buildings/halls_grace.gd"),"ashen_cathedral":preload("res://gameplay/buildings/halls_grace.gd"),
+	"wattz_showroom":preload("res://gameplay/buildings/corner_shops.gd"),"tyre_works":preload("res://gameplay/buildings/corner_shops.gd"),
+	"dining_car":preload("res://gameplay/buildings/corner_shops.gd")}
 # The yard's own photographed brick when it is there.
 const SCAN := "res://archive/yardlook/brick_%s.webp"
 const SURFACES := "res://rendering/materials/%s.png"

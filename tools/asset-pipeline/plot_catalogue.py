@@ -24,5 +24,4 @@ for i,f in F.items():
         m+=["",f"### {q['name']} (`{q['id']}`)","",q["text"]+" "+q["look"],"","| Tier | Cost | Does | Looks like |","|---|---|---|---|"]
         for n,t in enumerate(q["tiers"],1):
             m.append(f"| {n}. {t['name']} | "+", ".join(f"{v} {k.replace('_scrap','')}" for k,v in t["cost"].items())+f" | {eff(t)} | {t['look']} |")
-m+=["","## Left open","","Wattz Consumer Electronics has one building, the Robot Works, where the other factions have two."]
 (ROOT/"docs/BUILDING_CATALOGUE.md").write_text("\n".join(m)+"\n")
