@@ -100,7 +100,7 @@ func at_wall(enemy: CharacterBody3D, brain) -> bool:
 	var near: float = 1.0 if brain.spec.id=="rammer" or not rammers() else 5.0+brain.eyes.serial%3
 	if gap>near and int(enemy.get_meta("next"))<enemy.get_meta("path").size():
 		brain.enter("rush")
-		brain.legs.follow(maxf(brain.ploy.pace,Arrival.HURRY/brain.spec.speed),0)
+		brain.legs.follow(maxf(brain.ploy.pace,Arrival.pace(brain.spec)),0)
 		return true
 	brain.face(frame.origin)
 	if near>1.0:

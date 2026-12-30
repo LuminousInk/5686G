@@ -37,7 +37,9 @@ const KIT := {
 # Nobody at the works is quite the same green.
 const HIDES := {"sprue":Color(.78,.72,.66),"handler":Color(.66,.64,.6),"doorman":Color(.66,.62,.68),"riveter":Color(.74,.62,.6),"foreman":Color(.6,.6,.56),
 	"rammer":Color(.6,.55,.66),"bessemer":Color(.52,.47,.58),"hound":Color(.85,.8,.72)}
+const CRACKS := "res://archive/yardlook/dirt_%s.webp"
 static var shelf := {}
+static var bodies := {}
 
 
 static func dress(visual: Node3D, id: String) -> void:
@@ -47,7 +49,7 @@ static func dress(visual: Node3D, id: String) -> void:
 	if skeletons.is_empty():
 		return
 	var sk: Skeleton3D = skeletons[0]
-	stain(visual,HIDES[id])
+	stain(visual,HIDES[id],id in ["sprue","handler","hound"])
 	for row in KIT[id]:
 		var bone := sk.find_bone(row[1])
 		if bone<0 or not shelf.has(row[0]):
@@ -65,16 +67,51 @@ static func dress(visual: Node3D, id: String) -> void:
 		hook.add_child(piece)
 
 
-static func stain(visual: Node3D, tint: Color) -> void:
+static func stain(visual: Node3D, tint: Color, slim: bool) -> void:
 	for part: MeshInstance3D in visual.find_children("*","MeshInstance3D",true,false):
+		if part.mesh and not slim:
+			part.mesh = measured(part.mesh)
 		for i in part.mesh.get_surface_count() if part.mesh else 0:
 			var paint := part.mesh.surface_get_material(i) as BaseMaterial3D
-			if paint and paint.resource_name=="Hide":
-				paint = paint.duplicate()
-				paint.albedo_color = tint
-				paint.roughness = .74
-				paint.normal_scale = 1.6
-				part.set_surface_override_material(i,paint)
+			# The runners' own maps are finished work; only the big ones need their skin roughened.
+			if paint and (paint.resource_name=="Hide" or paint.resource_name=="Rag" and not slim):
+				part.set_surface_override_material(i,weathered(paint,tint) if not slim and ResourceLoader.exists(CRACKS % "color") else tinted(paint,tint))
+
+
+# The same body with every point told where it sits when standing still, so dirt can be laid on in metres.
+static func measured(mesh: ArrayMesh) -> ArrayMesh:
+	if not bodies.has(mesh):
+		var made := ImporterMesh.new()
+		var flags := Mesh.ARRAY_CUSTOM_RGB_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT | Mesh.ARRAY_CUSTOM_RGB_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
+		for i in mesh.get_surface_count():
+			var rows := mesh.surface_get_arrays(i)
+			rows[Mesh.ARRAY_CUSTOM0] = (rows[Mesh.ARRAY_VERTEX] as PackedVector3Array).to_byte_array().to_float32_array()
+			rows[Mesh.ARRAY_CUSTOM1] = (rows[Mesh.ARRAY_NORMAL] as PackedVector3Array).to_byte_array().to_float32_array()
+			made.add_surface(Mesh.PRIMITIVE_TRIANGLES,rows,[],{},mesh.surface_get_material(i),mesh.surface_get_name(i),flags)
+		made.generate_lods(25,60,[])
+		var done := made.get_mesh()
+		bodies[mesh] = done
+		bodies[done] = done
+	return bodies[mesh]
+
+
+static func tinted(paint: BaseMaterial3D, tint: Color) -> BaseMaterial3D:
+	paint = paint.duplicate()
+	if paint.resource_name=="Hide":
+		paint.albedo_color = tint
+		paint.roughness = .74
+		paint.normal_scale = 1.6
+	return paint
+
+
+static func weathered(paint: BaseMaterial3D, tint: Color) -> ShaderMaterial:
+	var skin := ShaderMaterial.new()
+	skin.shader = preload("res://actors/horde_hide.gdshader")
+	skin.resource_name = paint.resource_name
+	for row in [["skin",paint.albedo_texture],["form",paint.normal_texture],["crack_c",load(CRACKS % "color")],["crack_n",load(CRACKS % "normal")],
+			["tint",tint],["cloth",paint.resource_name=="Rag"],["own",randf()]]:
+		skin.set_shader_parameter(row[0],row[1])
+	return skin
 
 
 static func stocked() -> bool:

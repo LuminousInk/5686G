@@ -6,7 +6,8 @@ extends RefCounted
 static func run(game, check: Callable) -> void:
 	var tree: SceneTree = game.get_tree()
 	var door := ShedDoor.of(game)
-	if not check.call(door!=null and door.shut(),"Shed 9 starts shut"):
+	check.call(door!=null and door.shut(),"Shed 9 starts shut")
+	if not door:
 		return
 	for i in 10:
 		await tree.physics_frame
@@ -37,7 +38,10 @@ static func run(game, check: Callable) -> void:
 	check.call(door.broken and not door.bars(enemy) and door.hint().is_empty(),"enough fists put them in")
 	enemy.position = Siege.TAP
 	var before := int(enemy.get_meta("hp"))
+	var fists := int(enemy.get_node("Brain").spec.game_damage)
+	var listed := int(game.enemies[enemy.get_meta("enemy")].game_damage)
 	check.call(ShedDoor.drink(game,[enemy],Siege.TAP)==1 and int(enemy.get_meta("hp"))>=before*2,"a mutant at the valve comes away bigger")
+	check.call(int(enemy.get_node("Brain").spec.game_damage)>fists and int(game.enemies[enemy.get_meta("enemy")].game_damage)==listed,"it hits harder too, and only that one does")
 	door.mend()
 	for i in 3:
 		await tree.physics_frame

@@ -13,6 +13,7 @@ const HOLD := 1500
 const AWAY := 17.0
 const WORN := .0
 const GROWN := 1.34
+const FURY := 1.5
 var game
 var leaves: Array[StaticBody3D] = []
 var opened := false
@@ -220,6 +221,14 @@ static func drink(session, crowd: Array, tap: Vector3) -> int:
 		many += 1
 		enemy.set_meta("hp",int(enemy.get_meta("hp"))+int(session.enemies[enemy.get_meta("enemy")].max_hp)*2)
 		enemy.set_meta("drunk",true)
+		# Bigger all through: it hits harder, and there is more of it to hit.
+		var brain: Node = enemy.get_node("Brain")
+		brain.spec = brain.spec.duplicate()
+		brain.spec.game_damage = ceili(float(brain.spec.game_damage)*FURY)
+		var frame: CollisionShape3D = enemy.get_child(0)
+		frame.shape.height *= GROWN
+		frame.shape.radius *= 1.15
+		frame.position.y *= GROWN
 		var visual: Node3D = enemy.get_node("VisualRoot")
 		enemy.create_tween().tween_property(visual,"scale",visual.scale*GROWN,2.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		if session.score:

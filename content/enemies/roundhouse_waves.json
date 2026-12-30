@@ -172,7 +172,7 @@
         },
         {
           "enemy_id": "sprue",
-          "count": 4,
+          "count": 5,
           "job": "wall",
           "lane": 2,
           "delay": 1
@@ -185,7 +185,7 @@
         },
         {
           "enemy_id": "sprue",
-          "count": 2,
+          "count": 3,
           "lane": 0,
           "delay": 12,
           "job": "power"
@@ -198,7 +198,7 @@
         },
         {
           "enemy_id": "hound",
-          "count": 3,
+          "count": 5,
           "lane": 2,
           "delay": 16
         }
@@ -217,7 +217,7 @@
         },
         {
           "enemy_id": "doorman",
-          "count": 1,
+          "count": 2,
           "lane": 2,
           "job": "plots"
         },
@@ -229,7 +229,7 @@
         },
         {
           "enemy_id": "hound",
-          "count": 3,
+          "count": 5,
           "lane": 0,
           "delay": 8
         },
@@ -247,7 +247,7 @@
         },
         {
           "enemy_id": "sprue",
-          "count": 3,
+          "count": 5,
           "lane": 1,
           "delay": 26,
           "job": "tanker"

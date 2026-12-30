@@ -6,6 +6,9 @@ const EARLY_TICKS := 7
 const AUTO := ["ember","rattler"]
 var trigger := 0
 var held := false
+# Ticks the trigger has been down. A quick click is one shot, even on the guns that keep going.
+var down := 0
+const SQUEEZE := 11
 @onready var player: FPSController = get_parent()
 @onready var game = player.get_parent().get_node("Game")
 
@@ -153,7 +156,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_M: game.overview.toggle()
 				KEY_B: game.plots.desk.build_key()
 				KEY_1,KEY_2,KEY_3,KEY_4,KEY_5:
-					if game.armory.equip(event.physical_keycode-KEY_1):
+					if GunShelf.owed(game,event.physical_keycode-KEY_1):
+						game.notify("%s   ·   Hold wave %d" % [game.armory.weapons[event.physical_keycode-KEY_1].name,GunShelf.owed(game,event.physical_keycode-KEY_1)])
+					elif game.armory.equip(event.physical_keycode-KEY_1):
 						var hint: String = "Equipped"
 						if game.rounds == 0:
 							hint = "R  Reload" if game.bag.count(game.weapon.ammo_id)>0 else "No reserve ammo"
@@ -199,7 +204,8 @@ func _physics_process(_delta: float) -> void:
 	var mode := Input.MOUSE_MODE_VISIBLE if free or thumbs else Input.MOUSE_MODE_CAPTURED
 	if Input.mouse_mode!=mode and not get_node("/root/LimboConsole").is_open():
 		Input.mouse_mode = mode
-	if held and not free and game.weapon.id in AUTO and game.rounds>0:
+	down = down+1 if held else 0
+	if down>SQUEEZE and not free and game.weapon.id in AUTO and game.rounds>0:
 		trigger = maxi(trigger,2)
 	trigger = maxi(0,trigger-1) if not free and game.armory.can_aim() else 0
 	if not free:
