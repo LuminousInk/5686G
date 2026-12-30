@@ -4,6 +4,8 @@ extends Node3D
 # Temple: the small town the yard belongs to, laid along the road between the yard gate and I-35.
 # Shells come from res://archive/temple. Without them every lot is still a solid, plain block.
 const ART := "res://archive/temple/"
+const OwnerYard := preload("res://private_preview/owner_derived_yard.gd")
+const TEMPLE_PIECES := ["hotel","shop_a","shop_b","shop_c","shop_d","hall","warehouse","compress","machine_shop","depot_store","house"]
 # Half width, height and half depth of what a prop blocks; the rest is only scenery.
 const SOLID := {"covered_car":Vector3(.88,1.4,2.15),"barrier":Vector3(.76,.8,.3),"barrier_tall":Vector3(.78,1.1,.22),"street_lamp":Vector3(.12,3.8,.12),"power_pole":Vector3(.12,6,.12),"utility_box":Vector3(.26,1.1,.21),"hydrant":Vector3(.15,.8,.15),"bench":Vector3(.58,.5,.25)}
 const NEAR := 42.0
@@ -22,6 +24,17 @@ func setup(session, town: Dictionary) -> void:
 	streets = TownStreets.new(game.corridor.relief,-game.corridor.position,plan)
 	streets.build(self)
 	var shells := pieces("temple")
+	if OwnerYard.handles(ART+"temple.gltf"):
+		# Explicit original owner art may not silently become the former plain lots.
+		if shells.size()!=22 or plan.lots.size()!=18:
+			OwnerYard.fail("exact original Temple shell/lot roster")
+			get_tree().quit(2)
+			return
+		for row in plan.lots:
+			if not shells.has(row.design) or not shells.has(row.design+"_far"):
+				OwnerYard.fail("exact original Temple near/far role "+String(row.design))
+				get_tree().quit(2)
+				return
 	for i in plan.lots.size():
 		lot(plan.lots[i],shells,i)
 	freight()
@@ -38,11 +51,23 @@ func setup(session, town: Dictionary) -> void:
 func pieces(file: String) -> Dictionary:
 	var found := {}
 	var path := ART+file+".gltf"
-	if not ResourceLoader.exists(path,"PackedScene"):
-		return found
-	var scene: Node = (load(path) as PackedScene).instantiate()
+	var selected: bool = file=="temple" and OwnerYard.handles(path)
+	var scene: Node
+	if selected:
+		scene = OwnerYard.make(path)
+		if scene==null:
+			return found
+	else:
+		if not ResourceLoader.exists(path,"PackedScene"):
+			return found
+		scene = (load(path) as PackedScene).instantiate()
 	for part in scene.find_children("*","MeshInstance3D",true,false):
-		found[String(part.name)] = part.mesh
+		var key:=String(part.name)
+		if selected and (found.has(key) or part.mesh==null or part.mesh.get_surface_count()==0 or not part.transform.is_equal_approx(Transform3D.IDENTITY) or (key.trim_suffix("_far") not in TEMPLE_PIECES)):
+			scene.free()
+			OwnerYard.fail("original Temple named mesh/identity transform "+key)
+			return {}
+		found[key] = part.mesh
 	scene.free()
 	return found
 
@@ -77,6 +102,9 @@ func lot(row: Dictionary, shells: Dictionary, index: int) -> void:
 	shell.layers |= Visuals.BOUNCED
 	if shells.has(row.design):
 		shell.mesh = shells[row.design]
+		if OwnerYard.handles(ART+"temple.gltf"):
+			shell.set_meta("owner_original_temple_mesh_role",String(row.design))
+			shell.set_meta("owner_original_temple_source_sha256",OwnerYard.records[ART+"temple.gltf"].source_gltf_sha256)
 		for surface in shell.mesh.get_surface_count():
 			shell.set_surface_override_material(surface,tone(shell.mesh,surface,row.tint))
 	else:
@@ -90,6 +118,9 @@ func lot(row: Dictionary, shells: Dictionary, index: int) -> void:
 		shell.visibility_range_end = NEAR
 		var far := MeshInstance3D.new()
 		far.mesh = shells[row.design+"_far"]
+		if OwnerYard.handles(ART+"temple.gltf"):
+			far.set_meta("owner_original_temple_mesh_role",String(row.design)+"_far")
+			far.set_meta("owner_original_temple_source_sha256",OwnerYard.records[ART+"temple.gltf"].source_gltf_sha256)
 		for surface in far.mesh.get_surface_count():
 			far.set_surface_override_material(surface,tone(far.mesh,surface,row.tint))
 		far.layers |= Visuals.BOUNCED
