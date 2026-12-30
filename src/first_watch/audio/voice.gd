@@ -10,6 +10,7 @@ var playing := ""
 var length := .0
 var at := .0
 var sounds := {}
+var caption_acting := OS.get_environment("LONESTAR_AFTERSTORM_CAPTION_ACTING")=="1"
 
 
 func _ready() -> void:
@@ -20,6 +21,8 @@ func _ready() -> void:
 func say(character, filename: String, text: String) -> float:
 	stop()
 	actor = character
+	if caption_acting and is_instance_valid(actor) and actor.has_method("caption_line"):
+		actor.caption_line(text)
 	playing = filename
 	var file := AUDIO+filename+".ogg"
 	var clip := .0
@@ -36,6 +39,8 @@ func stop() -> void:
 	if is_instance_valid(actor):
 		actor.talking = 0.
 		actor.phoneme = 0.
+		if caption_acting and actor.has_method("clear_caption"):
+			actor.clear_caption()
 	actor = null
 	player.stop()
 	player.stream = null
@@ -48,6 +53,8 @@ func tick(delta: float) -> void:
 	if not is_instance_valid(actor):
 		return
 	at += delta
+	if caption_acting and actor.has_method("caption_step"):
+		actor.caption_step(at/maxf(.001,length))
 	var envelope := smoothstep(.0,.073,at)*(1.-smoothstep(length-.116,length,at))
 	var voice := .39+.28*sin(22.17*at)+.25*sin(31.26*at)+.11*cos(41.35*at)
 	actor.talking = clampf(voice,0.,1.)*envelope

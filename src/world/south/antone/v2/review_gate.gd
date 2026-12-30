@@ -10,7 +10,7 @@ const SOURCE_PINS := {
 	"tests/antone_walk_v2.gd":"95e8f7de84d3da8f9749bd4f20ab3aa03c71c9eba9e08d41157d4f130f60d00c",
 	"tests/flores_drive_v2.gd":"89f3830e6dfb1fd324af9748c43541efeb11f79e4a243bc310fd8f46330080df",
 	"tests/san_antonio_v2.gd":"ff2f4ae869dd5458f5a81fd493a08f388bd268355d40808c2e49b69bfd245603",
-	"world/corridor_streamer.gd":"31bf450729c4bfd07c52278c573218fc37e2afaf779b0742a997aeeac01f1e57",
+	"world/corridor_streamer.gd":"eaf4707db787669bab55f247adfc87f18579f10565ab05a6eb6cb1023a82fa3c",
 	"world/south/antone/backsteps.gd":"23a88c79821080920a4f48f857cfbef4f7eb6d5617a9f9f97efe9ed879cc1bdf",
 	"world/south/antone/blocks.gd":"45e9210265b8aeedfb2e257de051728a82d8351acaa125bc34b1f780edcd0d3e",
 	"world/south/antone/breaks.gd":"6359caac518fc0c93db2030e36f317f319b042dc0e07f2020df905ddfbd86b66",
