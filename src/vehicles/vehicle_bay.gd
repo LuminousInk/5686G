@@ -1,10 +1,13 @@
 extends RefCounted
 
+const FleetChoice=preload("res://vehicles/owner_fleet_choice.gd")
+
 var car
 var game
 var terminal: StaticBody3D
 var screen := ""
 var cursor := 0
+var owner_offer: Dictionary={}
 
 
 func _init(vehicle) -> void:
@@ -78,14 +81,25 @@ func transfer(id: String, amount: int) -> bool:
 
 func open(kind: String) -> void:
 	screen = kind
+	owner_offer={}
+	if screen=="mounts" and game.watch!=null and game.convoy.active() and ("truck" in game.convoy.fixed) and car.owner_variant_marker.is_empty() and near() and not game.yard.defense.active:
+		owner_offer=FleetChoice.offer()
 	cursor = posmod(cursor,game.bag.catalog.size() if screen=="trunk" else car.mods.size())
 	game.modal = "VEHICLE BAY / "+screen
 
 
 func input_key(key: int) -> void:
 	if key==KEY_ESCAPE:
+		owner_offer={}
 		screen = ""
 		game.modal = ""
+		return
+	if key==KEY_V and screen=="mounts" and (not owner_offer.is_empty() or FleetChoice.test_mode() and OS.get_environment("LONESTAR_OWNER_FLEET")=="1"):
+		var queued: bool=FleetChoice.queue_offered_bay(game,owner_offer) if not owner_offer.is_empty() else FleetChoice.queue_preconfigured_bay(game)
+		owner_offer={}
+		screen=""
+		game.modal=""
+		game.notify("Owner vehicle selected. Return to title and Continue this repaired checkpoint." if queued else "Owner vehicle unavailable or checkpoint not safe to change.")
 		return
 	if key==KEY_R:
 		car.repair()
@@ -102,13 +116,25 @@ func input_key(key: int) -> void:
 func snapshot() -> Dictionary:
 	var p: Vector3 = car.position.snappedf(.001)
 	var r: Vector3 = car.rotation.snappedf(.0001)
-	return {"pose":[p.x,p.y,p.z,r.x,r.y,r.z],"hp":car.hp,"trunk":SaveManager.rows(car.trunk),"mounts":car.mounts.duplicate()}
+	var data: Dictionary={"pose":[p.x,p.y,p.z,r.x,r.y,r.z],"hp":car.hp,"trunk":SaveManager.rows(car.trunk),"mounts":car.mounts.duplicate()}
+	if not car.owner_variant_marker.is_empty():
+		data.owner_variant=car.owner_variant_marker.duplicate(true)
+	return data
 
 
 func valid(data, progress) -> bool:
+	if car.variant_start_failed:
+		return false
 	if data==null:
-		return true
-	if not SaveManager.exact(data,["pose","hp","trunk","mounts"]) or not SaveManager.exact(data.mounts,car.mounts.keys()):
+		return car.owner_variant_marker.is_empty()
+	var keys: Array=["pose","hp","trunk","mounts"]
+	if data is Dictionary and data.has("owner_variant"):
+		keys.append("owner_variant")
+		if not FleetChoice.marker_valid(data.owner_variant) or car.owner_variant_marker!=data.owner_variant:
+			return false
+	elif not car.owner_variant_marker.is_empty() and not car.allow_legacy_variant_load:
+		return false
+	if not SaveManager.exact(data,keys) or not SaveManager.exact(data.mounts,car.mounts.keys()):
 		return false
 	if not data.pose is Array or data.pose.size()!=6:
 		return false
@@ -126,6 +152,9 @@ func valid(data, progress) -> bool:
 
 
 func restore(data) -> void:
+	# Only the first explicit repaired legacy checkpoint may seed a new
+	# selected owner model. Later ordinary F5/F9 must bind exact marker.
+	car.allow_legacy_variant_load=false
 	screen = ""
 	if car.driving:
 		car.leave(game.player.position)

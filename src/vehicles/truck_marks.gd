@@ -23,6 +23,10 @@ var rubber := StandardMaterial3D.new()
 
 func setup(vehicle) -> void:
 	car = vehicle
+	if not car.measured_fit.is_empty():
+		tails.clear()
+		for i in car.wheels.size():
+			tails.append({})
 	for list in [points,normals,grain,tints,dark]:
 		list.resize(COUNT*4)
 	normals.fill(Vector3.UP)

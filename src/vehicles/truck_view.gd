@@ -78,7 +78,8 @@ func tick(delta: float) -> void:
 	# Look back down the road once the thumb has rested and nothing is being shot at.
 	if idle>1.6 and speed>4 and not car.guns.busy():
 		gaze = gaze.lerp(Vector2.ZERO,1-exp(-delta*2.2))
-	mix = move_toward(mix,float(hood),delta*3.2)
+	var hood_available: bool=car.measured_fit.is_empty() or car.measured_fit.camera.hood!=null
+	mix = move_toward(mix,float(hood and hood_available),delta*3.2)
 	shake = maxf(0,shake-delta*2.6)
 	var ahead := frame.basis.z
 	var yaw := atan2(ahead.x,ahead.z)
@@ -94,13 +95,18 @@ func tick(delta: float) -> void:
 	lag = lag.lerp((push-drag).limit_length(9)*.075,1-exp(-delta*7))
 	swift = lerpf(swift,absf(speed),1-exp(-delta*5))
 	var turn := Basis(Vector3.UP,heading+gaze.x+PI)*Basis(Vector3.RIGHT,TILT+gaze.y+slope*.6)
-	var pivot := frame.origin+Vector3.UP*2.95-lag
+	var measured: bool=not car.measured_fit.is_empty() and car.measured_fit.scope=="full"
+	var height: float=float(car.measured_fit.camera.chase_height) if measured else 2.95
+	var pivot := frame.origin+Vector3.UP*height-lag
 	surge = move_toward(surge,float(car.boost.on),delta*(4.5 if car.boost.on else 1.8))
-	var want := 6.7+clampf(swift,0,30)*.045+surge*.9
+	var distance: float=float(car.measured_fit.camera.chase_distance) if measured else 6.7
+	var want := distance+clampf(swift,0,30)*.045+surge*.9
 	var near := lerpf(reach,want,1-exp(-delta*2.2))
 	reach = minf(clear(pivot,turn.z,near),near)
 	var chase := Transform3D(turn,pivot+turn.z*reach)
-	var seat := Transform3D(frame.basis*Basis(Vector3.UP,PI+gaze.x)*Basis(Vector3.RIGHT,-.05+gaze.y),frame*HOOD)
+	var seat := chase
+	if hood_available:
+		seat=Transform3D(frame.basis*Basis(Vector3.UP,PI+gaze.x)*Basis(Vector3.RIGHT,-.05+gaze.y),frame*(TruckChassis.vector(car.measured_fit.camera.hood) if measured else HOOD))
 	var blend := smoothstep(0,1,mix)
 	var pose := chase.interpolate_with(seat,blend) if blend>0 and blend<1 else seat if blend>=1 else chase
 	var rough: float = shake*shake*.035+surge*.0022+clampf(swift/30,0,1)*.0016*(1+2*car.roughness())

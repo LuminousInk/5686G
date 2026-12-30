@@ -83,6 +83,18 @@ static func decode(text: String) -> Dictionary:
 		return {}
 	if not exact(state,required):
 		return {}
+	if state.vehicle is Dictionary and state.vehicle.has("owner_variant"):
+		# Owner marker may only bind an actual repaired signed convoy.
+		# Asset/profile availability remains the current Bay preflight.
+		var marker=state.vehicle.owner_variant
+		if not state.has("convoy") or not ("truck" in state.convoy.fixed) or not exact(marker,["id","asset_sha256","profile_sha256"]):
+			return {}
+		var id_rx:=RegEx.new()
+		var sha_rx:=RegEx.new()
+		if id_rx.compile("^[a-z0-9][a-z0-9_-]{0,63}$")!=OK or sha_rx.compile("^[0-9a-f]{64}$")!=OK:
+			return {}
+		if not marker.id is String or id_rx.search(marker.id)==null or not marker.asset_sha256 is String or sha_rx.search(marker.asset_sha256)==null or not marker.profile_sha256 is String or sha_rx.search(marker.profile_sha256)==null:
+			return {}
 	if not state.pose is Array or state.pose.size()!=5:
 		return {}
 	for n in state.pose:
