@@ -1,24 +1,24 @@
 {
-  "render_inputs_sha256": "5b68efddd85a50d4014b707c80a131096cf6ffc6460c5b0255e06e131b4babfb",
+  "render_inputs_sha256": "b4a63f2f2b9313df4be597f4e34895a2a01b63fe9beb3005944706a177e69fd5",
   "png_sha256": {
-    "01_roundhouse_skylight_godrays_gi_off.png": "b8751de1eef48b5debd14643c0806796369b9521fc9bf02f57285665053f9212",
-    "01_roundhouse_skylight_godrays_gi_on.png": "ff07a8cc5e103747add6daab46779245d2e3570e02f8f5463638847e37203c69",
-    "02_roundhouse_doorway_exposure_gi_off.png": "b2e521ca39e768e2298427d6e31faad3ad94ee967901729cdb5057e9be94b889",
-    "02_roundhouse_doorway_exposure_gi_on.png": "1d5ae35aa84da0207cdebbd9435e41e56c40d30b3aa3aadd9871ee2774235d5b",
-    "03_turntable_puddle_ssr_gi_off.png": "6de7fb099427547ae224d53d0d12f466d29f26c36ed9e448c12bc31f03d8a10e",
-    "03_turntable_puddle_ssr_gi_on.png": "be5d9aa701d3c16d7b876e1eea7a31e6dc44e7089194f4e7f05372e0623361ac",
-    "04_shed9_west_yard_gi_off.png": "49e64871befec5f9d32324404051cbee95f993003441997fc9570f5125ef83fb",
-    "04_shed9_west_yard_gi_on.png": "040ae36adfd32d57667600f3159001d77e16692055fec39b2f7c72721f1448ef",
-    "defense_map.png": "12c6182b20a52d56c5d053aad1fd53e46d7019ea853ce78c07b65201edd0dd8f",
-    "gi_comparison_sheet.png": "873c0a6e18ae4f773d7173171ab29d8a38fefcd8c8170492c56f246b53edf12b",
-    "i35_drive.png": "be682574a691ce94bac62a591af94a5f9e4bab8cc69bbf9d7ad7203a8eda34e4",
-    "power_bay.png": "f20b9f27d2b6fa4db21c2ddf5b557af78f13b33e846ececfc7155059ae571cfd",
-    "yard_overview.png": "7ea8d1c4e7a6f19e2ab79f37072775912d93d66f3184b275aeaa2b2083d64a9a"
+    "01_roundhouse_skylight_godrays_gi_off.png": "5178ddbd191d9b94e3bd53f0d9802c0319e6c1656e83c6153d1a0fcce0fcc57b",
+    "01_roundhouse_skylight_godrays_gi_on.png": "c0062afb5f431457135502434e381b3e57dad8598f431591e03c4efbb1438679",
+    "02_roundhouse_doorway_exposure_gi_off.png": "915f6a8da45d687fabd0a4a0754ff10658229f71fd3efd0e1bec5663e3114309",
+    "02_roundhouse_doorway_exposure_gi_on.png": "20a74fc336071ef9dd8dceb9d97f32a39ae6fbde9a4fe7a782548f746e21bbe2",
+    "03_turntable_puddle_ssr_gi_off.png": "a25b1bf13da8107429a02fe31267b0ba6a3bd99a767446bf8348cc8904fa2e83",
+    "03_turntable_puddle_ssr_gi_on.png": "912160e67adeb9b6ea743125c4fa278831df5ee151e0e6a4daf541bec1e3ec6d",
+    "04_shed9_west_yard_gi_off.png": "e4493df36172c08469b255c13103c316603431d3da9bbb56dfd84fc800405c30",
+    "04_shed9_west_yard_gi_on.png": "39d87539d1b3fb3102ad912212fa076d08f0f2ec8866b8932a81ce549a6983de",
+    "defense_map.png": "084ff95f212f48bbddaa493f23fa44f5d6994e951f38ecaca7e606ccad5efbdd",
+    "gi_comparison_sheet.png": "3cfc0caec7e1649fce62d91091b16b7574c09e6615eb51ccfdc0d514fa8f497a",
+    "i35_drive.png": "5ee9c395eb4403d6d932a120f16e69d85e759858113e976f5af144603ab2191c",
+    "power_bay.png": "c622e939e2afb45319d7ff03eb1356e874c44f83dc689c90bb5fccc28ad7733f",
+    "yard_overview.png": "87659ca8d1a286099cc05d7686e60e72c73d86d82d99e1e31c3bd221da39fdc8"
   },
   "proxy_chest_mean_rgb_8bit": {
     "off": [
       46.67,
-      29.66,
+      29.65,
       12.83
     ],
     "on": [
@@ -39,7 +39,7 @@
     "visible_triangles": 4500000
   },
   "observed_or_upper_bound": {
-    "estimated_vram_bytes": 2344378955,
+    "estimated_vram_bytes": 2344221707,
     "draw_calls": 1470,
     "visible_triangles": 1308065
   },
@@ -49,7 +49,7 @@
     "pbr_and_signs": 23767722,
     "lightmaps_and_probes": 128198316,
     "train_uncompressed_with_mips": 83886080,
-    "mesh_vertices_indices_and_shadow_meshes": 240428832,
+    "mesh_vertices_indices_and_shadow_meshes": 240271584,
     "forward_plus_attachments_ssr_ao_history": 206438400,
     "shadow_maps": 83886080,
     "four_sdfgi_cascades": 536870912,
@@ -62,15 +62,15 @@
   },
   "driver_reserve_bytes": 536870912,
   "peak_reported_bytes": 1358245024,
-  "full_mesh_triangles": 715562,
+  "full_mesh_triangles": 715094,
   "mean_absolute_rgb_delta_8bit": {
-    "01_roundhouse_skylight_godrays": 2.146,
-    "02_roundhouse_doorway_exposure": 2.835,
-    "03_turntable_puddle_ssr": 1.202,
-    "04_shed9_west_yard": 2.736
+    "01_roundhouse_skylight_godrays": 2.156,
+    "02_roundhouse_doorway_exposure": 2.846,
+    "03_turntable_puddle_ssr": 1.199,
+    "04_shed9_west_yard": 2.742
   },
   "overview": {
-    "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
     "draw_calls": 743,
     "primitives": 622539,
     "scene": {
@@ -81,7 +81,7 @@
     "white_fraction": 0.0
   },
   "defense_map": {
-    "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
     "draw_calls": 1470,
     "primitives": 1308065,
     "scene": {
@@ -93,7 +93,7 @@
   },
   "frames": {
     "01_roundhouse_skylight_godrays_gi_off": {
-      "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+      "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
       "draw_calls": 753,
       "primitives": 735030,
       "scene": {
@@ -101,22 +101,22 @@
         "triangles": 220693
       },
       "video_bytes": 1358210752,
-      "white_fraction": 9e-06
+      "white_fraction": 2.2e-05
     },
     "01_roundhouse_skylight_godrays_gi_on": {
-      "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+      "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
       "draw_calls": 753,
       "primitives": 735030,
       "scene": {
         "surfaces": 371,
         "triangles": 220693
       },
-      "video_bytes": 1356768992,
-      "white_fraction": 8e-06
+      "video_bytes": 1356761664,
+      "white_fraction": 1.6e-05
     },
     "02_roundhouse_doorway_exposure_gi_off": {
-      "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-      "draw_calls": 1161,
+      "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "draw_calls": 1141,
       "primitives": 910394,
       "scene": {
         "surfaces": 371,
@@ -126,8 +126,8 @@
       "white_fraction": 0.0
     },
     "02_roundhouse_doorway_exposure_gi_on": {
-      "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-      "draw_calls": 1141,
+      "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "draw_calls": 1161,
       "primitives": 910394,
       "scene": {
         "surfaces": 371,
@@ -137,7 +137,7 @@
       "white_fraction": 0.0
     },
     "03_turntable_puddle_ssr_gi_off": {
-      "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+      "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
       "draw_calls": 757,
       "primitives": 665632,
       "scene": {
@@ -145,10 +145,10 @@
         "triangles": 220693
       },
       "video_bytes": 1358210752,
-      "white_fraction": 0.0
+      "white_fraction": 1e-06
     },
     "03_turntable_puddle_ssr_gi_on": {
-      "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+      "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
       "draw_calls": 757,
       "primitives": 665632,
       "scene": {
@@ -156,10 +156,10 @@
         "triangles": 220693
       },
       "video_bytes": 1358210784,
-      "white_fraction": 0.0
+      "white_fraction": 1e-06
     },
     "04_shed9_west_yard_gi_off": {
-      "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+      "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
       "draw_calls": 538,
       "primitives": 540369,
       "scene": {
@@ -170,7 +170,7 @@
       "white_fraction": 0.0
     },
     "04_shed9_west_yard_gi_on": {
-      "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+      "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
       "draw_calls": 538,
       "primitives": 540369,
       "scene": {
@@ -183,7 +183,7 @@
   },
   "extras": {
     "power_bay": {
-      "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+      "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
       "draw_calls": 1063,
       "primitives": 866302,
       "scene": {
@@ -194,14 +194,14 @@
       "white_fraction": 0.0
     },
     "i35_drive": {
-      "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-      "draw_calls": 483,
-      "primitives": 1141092,
+      "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "draw_calls": 480,
+      "primitives": 1141404,
       "scene": {
-        "surfaces": 486,
-        "triangles": 715562
+        "surfaces": 447,
+        "triangles": 715094
       },
-      "video_bytes": 1218021936,
+      "video_bytes": 1218001824,
       "white_fraction": 0.0
     }
   },

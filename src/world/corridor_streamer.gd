@@ -11,6 +11,7 @@ const Budget = preload("res://world/publish_budget.gd")
 const Resolver = preload("res://world/asset_tag_resolver.gd")
 const Relief = preload("res://world/relief.gd")
 const SLICE_US := Budget.LIMIT_US
+var southern := preload("res://world/south/antone/publisher.gd").new()
 var budget: Budget
 var prepare_sector: Callable
 var catalog: Dictionary[String, Dictionary] = {}
@@ -74,6 +75,7 @@ func request(at: Vector3, radius := 900.) -> void:
 				var output := {}
 				var task := WorkerThreadPool.add_task(read_zone.bind(id,output,prepare_sector))
 				jobs[id] = {"task":task,"output":output,"scenes":{}}
+	southern.request(profile.antone and wanted.has("river_walk"),profile)
 
 func read_zone(id: String, output: Dictionary, prepare: Callable) -> void:
 	var file := ContentPath.file("zones/"+id+".json")
@@ -87,6 +89,9 @@ func read_zone(id: String, output: Dictionary, prepare: Callable) -> void:
 	if forecourts.has(id):
 		paths[forecourts[id]] = true
 	for entry: Dictionary in decoded.objects:
+		if profile.austin and id=="capitol" and entry.id=="ut_tower_12":
+			entry.transform.pos = [-17,0,-137]
+			entry.transform.scale = [.61,.61,.61]
 		entry.position_in_sector = location(id,entry.transform.pos,lattice)-decoded.origin
 		var path := resolver.lookup(entry)
 		entry.resolved = path
@@ -107,9 +112,7 @@ func read_zone(id: String, output: Dictionary, prepare: Callable) -> void:
 	output.requests = paths.keys()
 	output.loading = []
 
-
-# Start one request or collect one completed resource per publication unit.
-# A sector with 120 identical pumps only acquires its model once.
+# Request or collect one unique model per publication unit.
 func poll(id: String, job: Dictionary) -> String:
 	if job.task!=-1:
 		if not WorkerThreadPool.is_task_completed(job.task):
@@ -152,6 +155,7 @@ func discard_pending() -> void:
 		room = null
 
 func _exit_tree() -> void:
+	southern.close()
 	discard_pending()
 	for job: Dictionary in jobs.values():
 		if job.task!=-1:
@@ -190,6 +194,8 @@ func start_sector(id: String, data: Dictionary) -> void:
 	sector = id
 	if forecourts.has(id) and scenes[id].has(forecourts[id]):
 		root.add_child(scenes[id][forecourts[id]].instantiate())
+	if id=="capitol" and profile.austin:
+		preload("res://world/south/congress.gd").new().schedule(root,profile,steps)
 	sector_started.emit(id,data.objects)
 
 func place(id: String, entry: Dictionary) -> void:
@@ -206,23 +212,10 @@ func place(id: String, entry: Dictionary) -> void:
 		part.position = entry.position_in_sector
 	pending = part
 	sector = id
-	if entry.asset_tag.begins_with("npc.") or (entry.get("sign",false) and not Civic.supports(entry.asset_tag.get_slice(".",1))):
-		var label := Label3D.new()
-		label.text = entry.fallback_greybox.label
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.position.y = entry.fallback_greybox.size[1]+.5
-		label.pixel_size = .01
-		label.visibility_range_end = 6 if entry.asset_tag.begins_with("npc.") else 55
-		part.add_child(label)
-	if entry.has("light"):
-		var lamp := OmniLight3D.new()
-		lamp.position = Vector3(0,entry.fallback_greybox.size[1],1)
-		lamp.light_color = Color(entry.light)
-		lamp.omni_range = 14
-		part.add_child(lamp)
+	resolver.attach_markers(part,entry)
 
 func busy() -> bool:
-	return not jobs.is_empty() or not building.is_empty() or pending!=null
+	return not jobs.is_empty() or not building.is_empty() or pending!=null or southern.busy()
 
 func _process(_delta: float) -> void:
 	if not busy():
@@ -232,7 +225,7 @@ func _process(_delta: float) -> void:
 		return
 	var start := Time.get_ticks_usec()
 	# Leave time for the city and street publishers while the world is live.
-	var limit := start+(allowance if budget.travel else mini(400,allowance))
+	var limit := start+(allowance if budget.travel or southern.available() else mini(400,allowance))
 	var stage := ""
 	for step: int in (32 if budget.travel else 4):
 		stage = publish()
@@ -287,9 +280,10 @@ func publish() -> String:
 		else:
 			place(id,entries.pop_back())
 		return "placement"
-	return "poll"
+	return southern.publish(self)
 
 func clear() -> void:
+	southern.reset(loaded.get("river_walk"))
 	discard_pending()
 	for node: Node3D in loaded.values():
 		node.queue_free()

@@ -105,6 +105,8 @@ func create(item: Dictionary, steps: Variant = null) -> Node3D:
 			path = ""
 	tag(body,item,path)
 	body.set_meta("label",data.label)
+	if path=="" and item.id.begins_with("capitol_") and preload("res://world/south/congress.gd").seat(item,body,visual,steps):
+		return body
 	if path=="" and item.asset_tag in ["landmark.red_rocket","vehicle.comanche_buggy","landmark.chop_shop"]:
 		preload("res://world/comanche.gd").new().dress(body,item.asset_tag)
 	elif path=="" and Civic.supports(item.asset_tag.get_slice(".",1)):
@@ -161,6 +163,22 @@ func create(item: Dictionary, steps: Variant = null) -> Node3D:
 	body.scale = Vector3(scale_xyz[0],scale_xyz[1],scale_xyz[2])
 	return body
 
+
+func attach_markers(part: Node3D,entry: Dictionary) -> void:
+	if entry.asset_tag.begins_with("npc.") or (entry.get("sign",false) and not Civic.supports(entry.asset_tag.get_slice(".",1))):
+		var label := Label3D.new()
+		label.text = entry.fallback_greybox.label
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.position.y = entry.fallback_greybox.size[1]+.5
+		label.pixel_size = .01
+		label.visibility_range_end = 6 if entry.asset_tag.begins_with("npc.") else 55
+		part.add_child(label)
+	if entry.has("light"):
+		var lamp := OmniLight3D.new()
+		lamp.position = Vector3(0,entry.fallback_greybox.size[1],1)
+		lamp.light_color = Color(entry.light)
+		lamp.omni_range = 14
+		part.add_child(lamp)
 
 # Preserve the existing hero collision, baked asset and gameplay verbs until
 # a reviewed drop-in replaces the visual. Yard bodies have centered pivots.

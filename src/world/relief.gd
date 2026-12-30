@@ -13,6 +13,11 @@ var pullouts: Array = []
 var grid := FileAccess.get_file_as_bytes("res://world/texas.bin")
 var depot: Vector3
 var urban: Dictionary
+const Congress = preload("res://world/south/congress_grade.gd")
+var austin := false
+var crossing := false
+const Antone = preload("res://world/south/antone/grade.gd")
+var antone := false
 var blasts := {}
 # Courtyard foundations and half-widths in depot-relative metres.
 const PADS := [
@@ -39,6 +44,15 @@ var crossings: Array[Vector3] = []
 func _init(plan: Dictionary) -> void:
 	var path := preload("res://content_path.gd").file("zones/city_atlas.json")
 	urban = JSON.parse_string(FileAccess.get_file_as_string(path))
+	austin = preload("res://world/south/austin_stock.gd").ready()
+	if austin:
+		crossing = preload("res://world/south/crossing_stock.gd").ready()
+		urban.austin.roads.append_array(Congress.STREETS)
+	antone = austin and preload("res://world/south/antone/depot.gd").ready()
+	if antone:
+		urban.antone.radiant = true
+		urban.antone.roads.append_array(Antone.STREETS)
+		urban.antone.impacts.append_array(Antone.IMPACTS)
 	for city in urban.values():
 		for hit in city.impacts:
 			var bin := Vector2i(floori(hit[0]/256.),floori(hit[1]/256.))
@@ -121,6 +135,8 @@ func ground(x: float, z: float) -> float:
 		return foundations[node]
 	var h := land(x,z)
 	var at := Vector2(x-depot.x,z-depot.z)
+	if antone and at.y>6856. and at.y<7776. and at.x> -1376. and at.x< -416.:
+		h = Antone.ground(at,h)
 	var key := Vector2i((at/256.).floor())
 	if blasts.has(key):
 		for hit in blasts[key]:
@@ -148,6 +164,8 @@ func ground(x: float, z: float) -> float:
 			continue
 		var d := Vector2(maxf(0.,absf(at.x-pad.x)-pad.z),maxf(0.,absf(at.y-pad.y)-pad.w))
 		h = lerpf(LEVELS[i],h,smoothstep(0.,36.,d.length()))
+	if austin and at.y>=3200. and at.y<3616. and at.x>-148. and at.x<96.:
+		return Congress.ground(at,h,crossing)
 	return h
 
 

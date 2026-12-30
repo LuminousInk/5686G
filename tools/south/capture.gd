@@ -16,6 +16,31 @@ const CITY_SHOTS := {
 	"san-antonio":["antone",Vector2(-1239,7463),Vector2(-1153,7468)]
 }
 const SHOTS := {
+	"waterline":[Vector3(16,31,3566),Vector3(5,-6.5,3360),28],
+	"congress-south":[Vector3(22,26,3575),Vector3(2,-5.5,3369),26],
+	"lake-austin":[Vector3(13,24,3552),Vector3(4,-4.5,3376),30],
+	"turnoff":[Vector3(59,-18,3459),Vector3(56,-19,3442),64],
+	"skyline":[Vector3(22,20,3518),Vector3(6,.3,3360),35],
+	"capital":[Vector3(17.5,23,3512),Vector3(6,-.5,3360),34],
+	"landing":[Vector3(13,19,3511),Vector3(5,-.6,3378),36],
+	"boardwalk":[Vector3(10,7,3488),Vector3(7,-2,3380),37],
+	"inspection":[Vector3(7.9,-6,3434),Vector3(2,-7,3415),62],
+	"warehouse":[Vector3(8.7,-5,3386),Vector3(16,-5.8,3371),66],
+	"barracks":[Vector3(4.25,-6,3366),Vector3(-5,-3,3364),64],
+	"vista":[Vector3(25,29,3536),Vector3(6,0,3377),32],
+	"riverfront":[Vector3(17,24,3543),Vector3(7,-3.5,3371),29],
+	"axis":[Vector3(10,30,3535),Vector3(8,-1.8,3365),30],
+	"picket":[Vector3(7.5,-9.8,3434),Vector3(-8,-7.8,3424),59],
+	"approach-austin":[Vector3(8.4,-8,3412),Vector3(8,-.7,3331),49],
+	"lake":[Vector3(-28,28,3530),Vector3(5,-6,3378),34],
+	"shore":[Vector3(-9,12,3512),Vector3(9,-4,3348),29],
+	"walk-up":[Vector3(8.9,-7.6,3402),Vector3(7,0,3325),58],
+	"bridge":[Vector3(8.65,-9.25,3471),Vector3(8,-5,3407),49],
+	"check":[Vector3(4.75,-8.8,3415),Vector3(-5,-8.7,3425),62],
+	"congress":[Vector3(-21,35,3490),Vector3(5,-7,3330),33],
+	"plaza":[Vector3(8,2.1,3355),Vector3(8,3,3292),52],
+	"river":[Vector3(-14,20,3445),Vector3(6,-6,3313),35],
+	"down":[Vector3(19,154,3390),Vector3(20,-12,3384),65],
 	"avenue":[Vector3(127.87,1.95,78.77),Vector3(142.12,.05,80.46),63],
 	"main":[Vector3(149.27,1.98,72.72),Vector3(148.78,.19,60.76),62],
 	"approach":[Vector3(119.14,1.98,37.35),Vector3(105.2,.29,34.72),62],
@@ -101,6 +126,12 @@ func run() -> void:
 			return
 		game.fixtures.refresh()
 	for id: String in names:
+		if id=="crossing-film":
+			if not await crossing_film(anchor,args[0]):
+				printerr("Austin flight requires the full owner crossing")
+				quit(1)
+				return
+			continue
 		var pose: Array = road_view(ROAD_SHOTS[id]) if ROAD_SHOTS.has(id) else SHOTS.get(id,[])
 		if CITY_SHOTS.has(id):
 			pose = city_view(CITY_SHOTS[id])
@@ -165,3 +196,33 @@ func shoot(id: String, anchor: Node3D, pose: Array, folder: String) -> bool:
 	print(id," whole frame: draws ",RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 		" primitives ",RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	return img.save_png(folder.path_join(id+".png"))==OK
+
+
+# Eight seconds at 18 fps. A continuous in-engine camera path, starting over
+# the south landing, passing above the centre of the bridge and up Congress.
+func crossing_film(anchor: Node3D, folder: String) -> bool:
+	if not world.relief.crossing:
+		return false
+	var loader = load(get_script().resource_path.get_base_dir().get_base_dir().path_join("capture_load.gd"))
+	for i in range(-8,144):
+		var time := maxf(0.,i/143.)
+		var u := lerpf(time,smoothstep(0.,1.,time),.66)
+		var high := 1.-smoothstep(0.,.72,u)
+		var p := Vector3(8.+10.*high,-6.8+36.8*high+4.*smoothstep(.79,1.,u),lerpf(3572.,3357.,u))
+		var pitch := lerpf(-10.8,4.4,smoothstep(.16,.75,u))+5.8*smoothstep(.78,1.,u)
+		camera.position = anchor.to_global(p)
+		camera.rotation_degrees = Vector3(pitch,3.4*high,0.)
+		camera.fov = lerpf(28.,51.,smoothstep(.05,.8,u))
+		game.player.position = camera.position
+		if i==-8 or i==83:
+			world.refresh(camera.position)
+			if not loader.settle(world):
+				return false
+		world.director.update(camera.position,5. if i==-8 else 1./18.)
+		await RenderingServer.frame_post_draw
+		if i>=0:
+			if root.get_texture().get_image().save_png(folder.path_join("frame-%03d.png"%i))!=OK:
+				return false
+			if i%24==0:
+				print("Congress film ",i," at ",p)
+	return true
