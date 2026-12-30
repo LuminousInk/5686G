@@ -1,23 +1,26 @@
 extends "walk.gd"
 
-# Travel through the discovered map beacon. Walk the entire cargo route
+# Travel through the discovered map beacon. Follow a recorded salvage route
 # on the player's controller. Leave via the map before restoring a new save.
 var switch
 var sector := "trinity_wash"
-var pickup := "transponder"
-var reward := "circuitry"
-var wing := false
+var location := "trinity"
+var claims := {}
 var use_pack := false
 var slot: String
 
 
 func run() -> void:
 	use_pack = "--north" in OS.get_cmdline_user_args()
-	wing = "--wing" in OS.get_cmdline_user_args()
-	if wing:
+	if "--wing" in OS.get_cmdline_user_args():
 		sector = "tin_wing"
-		pickup = "siphon_kit"
-		reward = "metal_scrap"
+		location = "wingstop"
+	elif "--abbott" in OS.get_cmdline_user_args():
+		sector = "abbott"
+		location = "abbott"
+	elif "--rinse" in OS.get_cmdline_user_args():
+		sector = "rinse"
+		location = "rinse"
 	var scene = load("res://main.tscn").instantiate()
 	root.add_child(scene)
 	for frame in 20:
@@ -85,7 +88,7 @@ func settle() -> bool:
 		if use_pack:
 			var complete := false
 			for site in get_nodes_in_group("north_sites"):
-				if site.get_meta("location_id")==("wingstop" if wing else "trinity") and not site.is_queued_for_deletion():
+				if site.get_meta("location_id")==location and not site.is_queued_for_deletion():
 					complete = site.live and site.waiting.is_empty() and not site.failed
 			if not complete:
 				continue
@@ -111,12 +114,39 @@ func use(key: String, resource: String, height: float) -> bool:
 	if "--models" in OS.get_cmdline_user_args() and part.get_meta("placeholder_pending",true):
 		printerr("Model unavailable for ",key)
 		return false
+	# The original route stops input but the body and interpolated eye are
+	# still braking. Let ordinary physics settle before aiming at small loot.
+	var stable := 0
+	var last_eye: Vector3 = actor.camera.global_position
+	var last_feet: Vector3 = actor.global_position
+	for _tick in 60:
+		await physics_frame
+		await process_frame
+		var eye: Vector3 = actor.camera.global_position
+		var feet: Vector3 = actor.global_position
+		if actor.is_on_floor() and Vector2(actor.velocity.x,actor.velocity.z).length()<=.02 and eye.distance_to(last_eye)<.001 and feet.distance_to(last_feet)<.001:
+			stable += 1
+		else:
+			stable = 0
+		last_eye = eye
+		last_feet = feet
+		if stable>=4:
+			break
+	if stable<4:
+		printerr("Actor/eye did not settle before salvage ",key," at ",local_point()," speed ",actor.velocity)
+		return false
+	print("NORTH_SALVAGE_AIM_REST ",key," eye ",last_eye," feet ",last_feet," velocity ",actor.velocity)
 	var diff: Vector3 = part.global_position+Vector3.UP*height-actor.camera.global_position
 	actor.rotation.y = atan2(-diff.x,-diff.z)
 	actor.camera.rotation.x = atan2(diff.y,Vector2(diff.x,diff.z).length())
 	for tick in 4:
 		await physics_frame
 	if game.aim(3.5)!=part or game.focus()!="Salvage "+resource:
+		var eye: Vector3 = actor.camera.global_position
+		var intended: Vector3 = part.global_position+Vector3.UP*height
+		var actual: Dictionary = game.ray(eye,eye-actor.camera.global_basis.z*3.5,[actor.get_rid()])
+		var direct: Dictionary = game.ray(eye,intended,[actor.get_rid()])
+		print("NORTH_SALVAGE_AIM_HOLD eye=",eye," intended=",intended," actual_hit=",actual.get("position")," direct_hit=",direct.get("position")," direct_body=",direct.get("collider"))
 		printerr("Salvage aim ",key," from ",local_point()," found ",game.aim(3.5)," ",game.focus())
 		return false
 	switch.process_mode = Node.PROCESS_MODE_INHERIT
@@ -135,6 +165,57 @@ func use(key: String, resource: String, height: float) -> bool:
 	return not is_instance_valid(part)
 
 
+func take(key: String, resource: String, height: float) -> bool:
+	var count: int = game.bag.count(resource)
+	if not await use(key,resource,height) or game.bag.count(resource)!=count+1:
+		printerr("Failed to collect ",key)
+		return false
+	if game.saves.deltas.changes().get(sector,{}).get(sector+"_"+key,{}).get("kind")!="looted":
+		printerr("No receipt for ",key)
+		return false
+	claims[key] = [resource,count+1]
+	return true
+
+
+func collect(paths: Dictionary) -> bool:
+	match sector:
+		"tin_wing":
+			var pump: Array = paths.bowser.points
+			if not await follow(pump.slice(1,3),"wheel") or not await take("rim","rubber",.28):
+				return false
+			if not await follow(pump.slice(3,10),"stand"):
+				return false
+			return await take("siphon_kit","metal_scrap",.17)
+		"trinity_wash":
+			var out := [[373,12567],[366,12568],[347,12566],[332,12565],[317,12579],[303,12585],[290,12595]]
+			if not await follow(out,"pylon") or not await follow(paths.hold.points.slice(0,7),"hold"):
+				return false
+			return await take("transponder","circuitry",.04)
+		"abbott":
+			if not await follow([[600.7,10361.6]]+paths.unclaimed.points.slice(1,8),"consignment"):
+				return false
+			return await take("returns","wood_scrap",.31)
+		"rinse":
+			if not await follow(paths.sample.points.slice(1,8),"testing"):
+				return false
+			return await take("last_sample","water",.13)
+	return false
+
+
+func leave(paths: Dictionary) -> bool:
+	match sector:
+		"tin_wing":
+			return await follow(paths.tools.points.slice(6),"forecourt")
+		"trinity_wash":
+			var back := [[322,12615],[344,12616],[361,12614],[373,12602],[386,12585],[385,12565],[373,12562]]
+			return await follow(paths.hold.points.slice(7)+back,"opposite")
+		"abbott":
+			return await follow(paths.unclaimed.points.slice(8,16),"west_guard")
+		"rinse":
+			return await follow(paths.sample.points.slice(8,16),"drain")
+	return false
+
+
 func recover() -> bool:
 	if not await discover() or not select(sector) or not await settle():
 		return false
@@ -148,28 +229,12 @@ func recover() -> bool:
 	print("Map arrival ",local_point()," truck settled ",offset," m")
 	var base: String = get_script().resource_path.get_base_dir()
 	var paths: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(base.path_join("walks.json")))
-	var hold: Array = paths.hold.points
-	var rubber: int = game.bag.count("rubber")
-	if wing:
-		var pump: Array = paths.bowser.points
-		if not await follow(pump.slice(1,3),"wheel") or not await use("rim","rubber",.28):
-			printerr("Cannot recover the spare")
-			return false
-		if not await follow(pump.slice(3,10),"stand"):
-			return false
-	else:
-		if not await follow([[373,12567],[366,12568],[347,12566],[332,12565],[317,12579],[303,12585],[290,12595]],"pylon"):
-			return false
-		if not await follow(hold.slice(0,7),"hold"):
-			return false
-	var count: int = game.bag.count(reward)
-	if not await use(pickup,reward,.17 if wing else .04) or game.bag.count(reward)!=count+1:
-		printerr("Failed to collect ",reward)
+	if not await collect(paths) or claims.is_empty():
 		return false
 	var saved: Vector3 = actor.position
 	var before: Dictionary = game.saves.deltas.changes().duplicate(true)
-	if before.get(sector,{}).get(sector+"_"+pickup,{}).get("kind")!="looted" or not game.saves.save_game():
-		printerr("No native save of ",pickup)
+	if not game.saves.save_game():
+		printerr("Cannot save at ",sector)
 		return false
 	if not select("boneyard"):
 		return false
@@ -181,25 +246,17 @@ func recover() -> bool:
 	if not game.saves.load_game() or not await settle():
 		printerr("Failed to restore ",sector)
 		return false
-	if world.sectors.loaded[sector].has_node(NodePath(pickup)) or game.saves.deltas.changes()!=before:
-		printerr("Salvage or changes reset")
-		return false
 	var drift: float = saved.distance_to(actor.position)
-	if drift>.2 or game.bag.count(reward)!=count+1:
+	if drift>.2 or game.saves.deltas.changes()!=before:
 		printerr("Unstable load ",saved," -> ",actor.position)
 		return false
-	if wing:
-		if world.sectors.loaded[sector].has_node("rim") or game.bag.count("rubber")!=rubber+1:
-			printerr("Spare tire did not persist")
+	for key in claims:
+		var claim: Array = claims[key]
+		if world.sectors.loaded[sector].has_node(NodePath(key)) or game.bag.count(claim[0])!=claim[1]:
+			printerr("Failed to restore ",key," ",claim)
 			return false
-		if not await follow(paths.tools.points.slice(6),"forecourt"):
-			return false
-		print("PASS second item +1 rubber")
-	else:
-		if not await follow(hold.slice(7),"opposite"):
-			return false
-		if not await follow([[322,12615],[344,12616],[361,12614],[373,12602],[386,12585],[385,12565],[373,12562]],"return"):
-			return false
-	print("PASS ",sector," map, vehicle arrival, E, +1 ",reward,", save, unload, return drift ",drift,
-			" m walked ",walked," m health ",game.hp)
+	if not await leave(paths):
+		return false
+	print("PASS ",sector," map, vehicle arrival, E, save, unload, claims ",claims.keys(),
+			" return drift ",drift," m walked ",walked," m health ",game.hp)
 	return game.hp>0

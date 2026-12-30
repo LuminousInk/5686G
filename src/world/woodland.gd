@@ -1,6 +1,7 @@
 extends RefCounted
 
 # Wind-shaped live oaks, juniper thickets and dry prairie bunchgrass.
+const Verge = preload("res://world/north/verge.gd")
 const OAK := ["68552e","5d5236","80683c","71623a","594630"]
 const CEDAR := ["493a2e","63512d","504027","594735"]
 const BARK := Color("594a38")
@@ -51,6 +52,8 @@ func build(site, parent: Node3D, cell: int, span: float) -> void:
 				var root := p+Vector3(rng.randf_range(-3,3),0,rng.randf_range(-3,3))
 				root.y = relief.grade(root.x,root.z)-.09
 				var stem := Vector3.UP*rng.randf_range(.28,.86)
+				if Verge.keep_clear(root,.34):
+					continue
 				for side in [-1,1]:
 					var width := Vector3(.27,0,.19*side)
 					triangle(root-width,root+width,root+stem+width*side,Color("b8a266"),false,true)
@@ -118,12 +121,13 @@ func plant(p: Vector3, height: float, oak: bool) -> void:
 	landscape.planted += 1
 	p.y = relief.grade(p.x,p.z)
 	if not oak:
+		var clipped := Verge.keep_clear(p,height)
 		var green := Color(CEDAR[rng.randi_range(0,CEDAR.size()-1)])
-		crown(p-Vector3.UP*.36,height*.88,height*.83,green)
+		crown(p-Vector3.UP*.36,height*.88,height*.83,green,clipped)
 		for k in 3:
 			var q := p+Vector3.RIGHT.rotated(Vector3.UP,k*2.1)*height*.54
 			q.y = relief.grade(q.x,q.z)-.24
-			crown(q,height*.49,height*.48,green)
+			crown(q,height*.49,height*.48,green,clipped)
 		return
 	var fork := p+Vector3.UP*height*.34
 	limb(p-Vector3.UP*.42,fork,height*.054,true)
@@ -147,12 +151,15 @@ func limb(a: Vector3, b: Vector3, width: float, solid: bool) -> void:
 		triangle(a+y,b+x*.61,b+y*.61,BARK,solid)
 
 
-func crown(at: Vector3, radius: float, depth: float, tint: Color) -> void:
+func crown(at: Vector3, radius: float, depth: float, tint: Color, clipped := false) -> void:
 	# Intersected planes keep the scrub legible from both ground and aerial cameras.
 	var phase := rng.randf_range(0,TAU)
 	for i in 4:
 		var w := Vector3.RIGHT.rotated(Vector3.UP,phase+PI*i/4)*radius
 		var tip := at+Vector3.UP*depth*rng.randf_range(.82,1.17)+w.cross(Vector3.UP)*.21
+		# Consume the same draws so nearby solid trees never move.
+		if clipped:
+			continue
 		mesh.set_normal(Vector3.UP)
 		mesh.set_color(tint)
 		for uv in [Vector2.ZERO,Vector2.RIGHT,Vector2.DOWN,Vector2.DOWN,Vector2.RIGHT,Vector2.ONE]:
