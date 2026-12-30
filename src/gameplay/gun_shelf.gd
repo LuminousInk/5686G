@@ -22,6 +22,16 @@ static func owed(game, index: int) -> int:
 	return 0 if game.weapon.id==id or arm.clips[id]>0 or arm.upgrades[id] else EARNED[index]-held(game)
 
 
+# The next gun along that is yours, round to the first again.
+static func next(game) -> int:
+	var many: int = game.armory.weapons.size()
+	var at: int = game.armory.weapons.find(game.weapon)
+	for step in range(1,many):
+		if owed(game,(at+step)%many)==0:
+			return (at+step)%many
+	return at
+
+
 # Said once, when the raid that earned it is over.
 static func news(game) -> String:
 	var index := EARNED.find(held(game))

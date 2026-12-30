@@ -48,6 +48,8 @@ func bring_gun() -> void:
 		return
 	game.yard.construct("auto_turret",gun,int(game.yard.specs.auto_turret.max_hp),180)
 	game.yard.construct("generator",power,int(game.yard.specs.generator.max_hp),0)
+	# Undo must not take back what the player never placed.
+	game.yard.edit.history.clear()
 	game.story.mark("gate_gun_out")
 	game.director.speak("Randy","gate_gun_out")
 
@@ -133,6 +135,9 @@ func _physics_process(_delta: float) -> void:
 	if from.is_finite():
 		walked += minf(here.distance_to(from),.5)
 	from = here
+	# Randy may be up before the act is ready for his gun, or find every spot taken. He keeps trying.
+	if game.story.has("randy_online") and not game.story.has("gate_gun_out") and Engine.get_physics_frames()%60==0:
+		bring_gun()
 	if game.rounds<held:
 		fired = true
 	elif game.rounds>held and held>=0 and fired:

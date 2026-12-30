@@ -38,6 +38,9 @@ static func valid_crew(plots,row: Dictionary,i: int) -> bool:
 		places = 0 if kind=="wall" else (int(row.tier) if kind=="major" else mini(2,int(row.tier)))
 	elif row.growth!=0. or row.condition!=1.:
 		return false
+	# Saves written after a rebuild could carry the old building's crew. The extra hands go free.
+	if row.building and row.crew.size()<=max_places:
+		row.crew = row.crew.slice(0,places)
 	if row.crew.size()>places or (row.crew and not row.clear):
 		return false
 	for id: String in row.crew:

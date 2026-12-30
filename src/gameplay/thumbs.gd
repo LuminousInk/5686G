@@ -234,7 +234,7 @@ func press(finger: int, at: Vector2) -> void:
 					hold = 0
 				"aim": aim = not aim if mode=="walk" else true
 				"act": click(at)
-				"swap": key(KEY_1+(game.armory.weapons.find(game.weapon)+1)%game.armory.weapons.size())
+				"swap": key(KEY_1+GunShelf.next(game))
 				"gas","brake","hand","boost","bomb": pass
 				_: key(OS.find_keycode_from_string(item.id))
 			if item.id=="aim" and not aim:
