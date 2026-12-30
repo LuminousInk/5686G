@@ -111,6 +111,8 @@ func begin(lead := LEAD, with_raiders := false) -> bool:
 	owed = -1
 	from_dust = dust
 	exposure = 0
+	# It measures the light it is about to change, so nothing may still be easing.
+	game.director.hours.rest()
 	parts = [StormSky.new(self),StormAir.new(self),StormSound.new(self),StormFolk.new(self)]
 	for part in parts:
 		add_child(part)
