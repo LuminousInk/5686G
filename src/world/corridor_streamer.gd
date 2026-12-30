@@ -220,13 +220,7 @@ func place(id: String, entry: Dictionary) -> void:
 	pending = part
 	sector = id
 	if entry.asset_tag.begins_with("npc.") or (entry.get("sign",false) and not Civic.supports(entry.asset_tag.get_slice(".",1))):
-		var label := Label3D.new()
-		label.text = entry.fallback_greybox.label
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.position.y = entry.fallback_greybox.size[1]+.5
-		label.pixel_size = .01
-		label.visibility_range_end = 6 if entry.asset_tag.begins_with("npc.") else 55
-		part.add_child(label)
+		preload("res://world/sign_paint.gd").on(part,entry)
 	if entry.has("light"):
 		var lamp := OmniLight3D.new()
 		lamp.position = Vector3(0,entry.fallback_greybox.size[1],1)
@@ -281,6 +275,8 @@ func publish() -> String:
 		if building[sector].is_empty():
 			building.erase(sector)
 			scenes.erase(sector)
+			if sector=="fort_hood":
+				preload("res://world/private_fort_hood_aircraft.gd").deferred_mount(loaded[sector])
 		pending = null
 		if room:
 			if not room.get_parent():

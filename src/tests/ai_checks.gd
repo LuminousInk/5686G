@@ -30,6 +30,7 @@ static func run(session, check: Callable) -> void:
 	await preload("res://tests/ai_lane_checks.gd").run(game,tree,check,raid,stop)
 	await rifles(check)
 	await search(check)
+	await spotted_mid_search(check)
 	await nerve(check)
 	await slugs(check)
 	await barrels(check)
@@ -213,21 +214,37 @@ static func charge(check: Callable) -> void:
 	var wall := block(Vector3(0,1.5,34),Vector3(8,3,1))
 	for dodge in [false,true]:
 		game.hp = game.progress.max_hp()
+		# Each trial starts from the same ordinary input state, not the previous one.
+		game.player.move(Vector2.ZERO)
+		game.player.velocity = Vector3.ZERO
+		game.player.jump_requested = false
+		game.player.jump_wait = 0
+		game.player.crouch(false)
 		game.player.position = Vector3(0,.003,28)
 		await tree.physics_frame
+		print("TYRANT_FIXTURE_START dodge=",dodge," player=",game.player.position," velocity=",game.player.velocity," grounded=",game.player.is_on_floor()," yaw=",game.player.rotation.y," crouched=",game.player.crouched," invincible=",game.invincible," driving=",game.car.driving)
 		var foe := lone("tyrant",Vector3(0,.003,15))
 		var brain = foe.get_node("Brain")
 		brain.ploy.roared = true
+		# Nobody left over from an earlier check still has a turn booked.
+		if brain.squad:
+			brain.squad.holders.claws.clear()
+			brain.squad.waiting.clear()
 		foe.rotation.y = PI
 		var hp: int = game.hp
+		var case_dazed := 0.0
+		var elapsed := 0
 		for i in 260:
+			elapsed = i+1
 			brain.act()
 			# Step off the line once it has set its feet.
 			game.player.move(Vector2(1,0) if dodge and brain.ploy.step==2 and game.player.position.x<3.4 else Vector2.ZERO)
 			await tree.physics_frame
 			dazed = maxf(dazed,brain.open)
+			case_dazed = maxf(case_dazed,brain.open)
 			if brain.ploy.step==4:
 				break
+		print("TYRANT_FIXTURE_END dodge=",dodge," elapsed=",elapsed," phase=",brain.ploy.step," player=",game.player.position," foe=",foe.position," hp_delta=",hp-game.hp," dazed=",case_dazed," invincible=",game.invincible," driving=",game.car.driving)
 		hurt.append(hp-game.hp)
 		remove(foe)
 	game.player.move(Vector2.ZERO)
@@ -270,3 +287,17 @@ static func friends(check: Callable) -> void:
 	guard.queue_free()
 	await stop()
 
+
+# Seen again halfway through a search, he is the errand. They used to finish the old one and stand there.
+static func spotted_mid_search(check: Callable) -> void:
+	var brain = game.spawn_enemy("ghoul",game.player.position+Vector3(0,0,-9)).get_node("Brain")
+	brain.ploy.hunting = true
+	brain.ploy.post = brain.actor.position
+	brain.ploy.gaze = 40
+	brain.eyes.sees = true
+	brain.ploy.found()
+	check.call(not brain.ploy.hunting and brain.ploy.post==Vector3.INF and brain.ploy.destination()==brain.eyes.spot(),
+		"a searcher who sees the player drops the search and comes for them")
+	game.targets.erase(brain.actor)
+	brain.actor.queue_free()
+	await tree.process_frame

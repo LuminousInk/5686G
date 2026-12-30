@@ -5,9 +5,10 @@
       "id": "roundhouse_1",
       "number": 1,
       "zone_id": "roundhouse",
+      "title": "Three of them, on foot",
       "groups": [
         {
-          "enemy_id": "ghoul",
+          "enemy_id": "sprue",
           "count": 3
         }
       ]
@@ -16,14 +17,30 @@
       "id": "roundhouse_2",
       "number": 2,
       "zone_id": "roundhouse",
+      "title": "The kennels",
       "groups": [
         {
-          "enemy_id": "raider",
-          "count": 3
+          "enemy_id": "sprue",
+          "count": 2,
+          "lane": 2
         },
         {
-          "enemy_id": "raider_veteran",
-          "count": 1
+          "enemy_id": "handler",
+          "count": 1,
+          "lane": 2,
+          "delay": 3
+        },
+        {
+          "enemy_id": "hound",
+          "count": 3,
+          "lane": 2,
+          "delay": 3
+        },
+        {
+          "enemy_id": "hound",
+          "count": 3,
+          "lane": 0,
+          "delay": 14
         }
       ]
     },
@@ -31,18 +48,30 @@
       "id": "roundhouse_3",
       "number": 3,
       "zone_id": "roundhouse",
+      "title": "Doors",
       "groups": [
         {
-          "enemy_id": "skitter",
-          "count": 6
+          "enemy_id": "doorman",
+          "count": 2,
+          "lane": 2
         },
         {
-          "enemy_id": "stalker",
-          "count": 3
+          "enemy_id": "sprue",
+          "count": 3,
+          "lane": 2,
+          "delay": 3
         },
         {
-          "enemy_id": "security_bot",
-          "count": 1
+          "enemy_id": "sprue",
+          "count": 3,
+          "lane": 1,
+          "delay": 16
+        },
+        {
+          "enemy_id": "sprue",
+          "count": 3,
+          "lane": 0,
+          "delay": 16
         }
       ]
     },
@@ -50,22 +79,37 @@
       "id": "roundhouse_4",
       "number": 4,
       "zone_id": "roundhouse",
+      "title": "Riveters",
       "groups": [
         {
-          "enemy_id": "marauder",
-          "count": 2
+          "enemy_id": "riveter",
+          "count": 1,
+          "lane": 2
         },
         {
-          "enemy_id": "skitter",
-          "count": 5
+          "enemy_id": "sprue",
+          "count": 3,
+          "lane": 2,
+          "delay": 2
         },
         {
-          "enemy_id": "stalker",
-          "count": 1
+          "enemy_id": "hound",
+          "count": 3,
+          "lane": 0,
+          "delay": 10
         },
         {
-          "enemy_id": "gandy",
-          "count": 1
+          "enemy_id": "sprue",
+          "count": 2,
+          "lane": 1,
+          "delay": 12,
+          "job": "tanker"
+        },
+        {
+          "enemy_id": "riveter",
+          "count": 1,
+          "lane": 0,
+          "delay": 26
         }
       ]
     },
@@ -73,26 +117,44 @@
       "id": "roundhouse_5",
       "number": 5,
       "zone_id": "roundhouse",
+      "title": "The day shift",
       "groups": [
         {
-          "enemy_id": "dragoon",
-          "count": 1
+          "enemy_id": "doorman",
+          "count": 2,
+          "lane": 2,
+          "job": "plots"
         },
         {
-          "enemy_id": "stalker",
-          "count": 3
+          "enemy_id": "foreman",
+          "count": 1,
+          "lane": 2,
+          "delay": 4
         },
         {
-          "enemy_id": "marauder",
-          "count": 2
-        },
-        {
-          "enemy_id": "heavy",
-          "count": 1
+          "enemy_id": "sprue",
+          "count": 4,
+          "lane": 2,
+          "delay": 5
         },
         {
           "enemy_id": "gandy",
-          "count": 1
+          "count": 1,
+          "lane": 0,
+          "delay": 14
+        },
+        {
+          "enemy_id": "sprue",
+          "count": 2,
+          "lane": 1,
+          "delay": 16,
+          "job": "tanker"
+        },
+        {
+          "enemy_id": "riveter",
+          "count": 1,
+          "lane": 0,
+          "delay": 26
         }
       ]
     },
@@ -100,26 +162,153 @@
       "id": "roundhouse_6",
       "number": 6,
       "zone_id": "roundhouse",
+      "title": "They brought a rail",
       "groups": [
         {
-          "enemy_id": "tyrant",
-          "count": 1
+          "enemy_id": "rammer",
+          "count": 1,
+          "job": "wall",
+          "lane": 2
         },
         {
-          "enemy_id": "dragoon",
-          "count": 1
+          "enemy_id": "sprue",
+          "count": 4,
+          "job": "wall",
+          "lane": 2,
+          "delay": 1
         },
         {
-          "enemy_id": "heavy",
-          "count": 1
+          "enemy_id": "riveter",
+          "count": 1,
+          "lane": 0,
+          "delay": 10
+        },
+        {
+          "enemy_id": "sprue",
+          "count": 2,
+          "lane": 0,
+          "delay": 12,
+          "job": "power"
         },
         {
           "enemy_id": "gandy",
-          "count": 1
+          "count": 1,
+          "lane": 2,
+          "delay": 30
         },
         {
-          "enemy_id": "skitter",
-          "count": 6
+          "enemy_id": "hound",
+          "count": 3,
+          "lane": 2,
+          "delay": 16
+        }
+      ]
+    },
+    {
+      "id": "roundhouse_7",
+      "number": 7,
+      "zone_id": "roundhouse",
+      "title": "Double shift",
+      "groups": [
+        {
+          "enemy_id": "heavy",
+          "count": 1,
+          "lane": 2
+        },
+        {
+          "enemy_id": "doorman",
+          "count": 1,
+          "lane": 2,
+          "job": "plots"
+        },
+        {
+          "enemy_id": "handler",
+          "count": 1,
+          "lane": 0,
+          "delay": 8
+        },
+        {
+          "enemy_id": "hound",
+          "count": 3,
+          "lane": 0,
+          "delay": 8
+        },
+        {
+          "enemy_id": "foreman",
+          "count": 1,
+          "lane": 2,
+          "delay": 26
+        },
+        {
+          "enemy_id": "riveter",
+          "count": 1,
+          "lane": 2,
+          "delay": 27
+        },
+        {
+          "enemy_id": "sprue",
+          "count": 3,
+          "lane": 1,
+          "delay": 26,
+          "job": "tanker"
+        },
+        {
+          "enemy_id": "gandy",
+          "count": 1,
+          "lane": 1,
+          "delay": 32
+        }
+      ]
+    },
+    {
+      "id": "roundhouse_8",
+      "number": 8,
+      "zone_id": "roundhouse",
+      "title": "Bessemer",
+      "groups": [
+        {
+          "enemy_id": "sprue",
+          "count": 3,
+          "lane": 2
+        },
+        {
+          "enemy_id": "rammer",
+          "count": 1,
+          "job": "wall",
+          "lane": 2
+        },
+        {
+          "enemy_id": "hound",
+          "count": 2,
+          "job": "wall",
+          "lane": 2,
+          "delay": 1
+        },
+        {
+          "enemy_id": "riveter",
+          "count": 1,
+          "lane": 0,
+          "delay": 14
+        },
+        {
+          "enemy_id": "bessemer",
+          "count": 1,
+          "lane": 2,
+          "delay": 34
+        },
+        {
+          "enemy_id": "doorman",
+          "count": 2,
+          "lane": 2,
+          "delay": 34,
+          "job": "plots"
+        },
+        {
+          "enemy_id": "sprue",
+          "count": 2,
+          "lane": 1,
+          "delay": 40,
+          "job": "tanker"
         }
       ]
     }

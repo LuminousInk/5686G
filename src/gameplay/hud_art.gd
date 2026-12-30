@@ -28,6 +28,8 @@ var threats := []
 # Boost left, boosting, gun heat, gun locked and how ready the bomb is. Empty on foot.
 var drive := []
 var heat := -1.0
+# Where recent blows came from: world bearing and how fresh.
+var wounds := []
 
 
 static func font() -> Font:
@@ -116,9 +118,9 @@ func smudge(box: Rect2, deep: float) -> void:
 
 
 func _draw() -> void:
-	smudge(left,.28)
+	smudge(left,.58)
 	if right.size.x>0:
-		smudge(right,.45)
+		smudge(right,.64)
 	bracket(left,health,false)
 	draw_compass()
 	if right.size.x>0:
@@ -138,6 +140,8 @@ func _draw() -> void:
 			wedge([Vector2(tip,from.y-1*unit),Vector2(tip,from.y-7*unit),Vector2(tip+way*7*unit,from.y-1*unit)],ALARM)
 	if sight:
 		draw_sight()
+	for wound: Vector2 in wounds:
+		draw_wound(wrapf(wound.x-heading,-PI,PI)-PI/2,wound.y)
 
 
 # Two thin gauges under the hull: boost, then heat. A square lights when a bomb is ready.
@@ -199,6 +203,17 @@ func draw_compass() -> void:
 		var away := clampf(wrapf(float(goal)-heading,-PI,PI),-reach*.94,reach*.94)
 		var tip := Vector2(from+(away/reach+1)*.5*span,base+10*unit)
 		wedge([tip,tip+Vector2(5,6)*unit,tip+Vector2(5,20)*unit,tip+Vector2(0,17)*unit,tip+Vector2(-5,20)*unit,tip+Vector2(-5,6)*unit])
+
+
+# A short red arc on the side the blow came from, thickest in its middle.
+func draw_wound(way: float, fresh: float) -> void:
+	var mid := (size*.5).floor()
+	var reach := minf(size.x,size.y)*.23
+	for i in 9:
+		var from := way+(i-4.5)*.075
+		var thick := (1-absf(i-4)/5.0)*7*unit
+		draw_arc(mid,reach,from,from+.08,3,Color(SHADOW,fresh*.4),thick+2*unit)
+		draw_arc(mid,reach,from,from+.08,3,Color(ALARM,fresh*.85),thick)
 
 
 func draw_sight() -> void:

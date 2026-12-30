@@ -173,6 +173,11 @@ def render(name):
         for offset, gain in [(.023, .8), (.089, .54), (.134, .3)]:
             latch(offset, 1450, gain)
             knock(offset, 3217, .047, gain * .25, 0)
+    elif name == 'combat.enemy_shot':
+        # Somebody else's rifle, some way off: a crack, then the body of it.
+        scrape(0, .05, 700, 7200, .95, .001)
+        knock(.002, 118, .09, .8, .6)
+        scrape(.03, .3, 120, 900, .3, .01)
     elif name == 'click':
         latch(0, 810, .55)
         latch(.023, 422, .33)

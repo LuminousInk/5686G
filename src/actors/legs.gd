@@ -20,6 +20,9 @@ var detour := 1.0
 var rescues := 0
 var blind := 0
 var fallen := 0.0
+# Ground speed now, metres a second, and the tick it was last asked for.
+var now := 0.0
+var last := -9
 # Still above the ground it should stand on.
 var loft := false
 
@@ -27,6 +30,17 @@ var loft := false
 func _init(owner) -> void:
 	brain = owner
 	body = brain.actor
+
+
+# Nobody is at full speed on the first step, nor walks one way while looking another. Heavy bodies take longer.
+func ramp(want: float, way: Vector3) -> float:
+	var gain := lerpf(13.0,4.5,clampf(brain.bulk,0,1))/60.0
+	if brain.clock-last>1:
+		now = maxf(0,now-gain*2*(brain.clock-last))
+	last = brain.clock
+	var facing: float = (-body.basis.z).dot(way.normalized()) if way.length()>.01 else 1.0
+	now = move_toward(now,want*clampf(remap(facing,-.2,.75,.12,1),.12,1),gain if want>now else gain*2)
+	return now
 
 
 func airborne() -> bool:
@@ -65,8 +79,8 @@ func follow(pace := 1.0, weave := 0.0) -> void:
 	var next := int(body.get_meta("next"))
 	if next>=path.size():
 		return
-	var speed: float = brain.spec.speed*pace*brain.ploy.haste/60.0
 	var way := (path[next]-body.position)*Vector3(1,0,1)
+	var speed: float = ramp(brain.spec.speed*pace*brain.ploy.haste,way)/60.0
 	var side := way.normalized().cross(Vector3.UP)
 	crowd()
 	blind = maxi(0,blind-1)
@@ -97,8 +111,8 @@ func follow(pace := 1.0, weave := 0.0) -> void:
 
 # Without a map: straight on, feeling left and right for walls.
 func steer(dest: Vector3, pace: float) -> bool:
-	var speed: float = brain.spec.speed*pace*brain.ploy.haste/60.0
 	var way := ((dest-body.position)*Vector3(1,0,1)).normalized()
+	var speed: float = ramp(brain.spec.speed*pace*brain.ploy.haste,way)/60.0
 	if shove>0:
 		shove -= 1
 		way = way.rotated(Vector3.UP,1.35*detour)
@@ -129,6 +143,7 @@ func slide(step: Vector3) -> KinematicCollision3D:
 
 # Sidestep, back off or circle: a free step with feet and gait.
 func shift(way: Vector3, speed: float, look: Vector3) -> KinematicCollision3D:
+	speed = ramp(speed,look-body.position)
 	var hit := slide(way.normalized()*speed/60.0)
 	brain.face(look)
 	settle()

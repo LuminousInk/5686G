@@ -14,7 +14,6 @@ var cooldown := 0
 const WINDUP := {"raider":26,"ghoul":28,"bot":0}
 # The authored run covers its own ground at this speed.
 const WALKER := 2.57
-const CORPSE := 8.0
 # Ticks each authored swing lasts.
 const LENGTH := {"raider":72,"ghoul":60}
 var windup := -1
@@ -49,6 +48,7 @@ func setup(body: CharacterBody3D, session, profile: Dictionary) -> void:
 	reach = form.get("reach",reach)
 	bulk = form.get("bulk",0.0)
 	brink = int(spec.max_hp)*3/4
+	actor.set_meta("had",int(spec.max_hp))
 	var players := actor.find_children("*","AnimationPlayer",true,false)
 	animator = players[0] if players else null
 	eyes = Senses.new(self)
@@ -74,7 +74,8 @@ func enter_state(id: String) -> void:
 	# Hold ready between swings; the swing itself starts in attack().
 	if id!="attack":
 		windup = -1
-	show_clip({"rush":"run","cover":"run","patrol":"idle","attack":"idle"}.get(id,id))
+	var stand: String = form.get("stand","idle")
+	show_clip({"rush":form.get("go","run"),"cover":form.get("go","run"),"patrol":stand,"attack":stand}.get(id,id))
 
 
 func die() -> void:
@@ -89,6 +90,7 @@ func die() -> void:
 		Rig.animate(actor,"die")
 	elif form.has("die"):
 		Rig.animate(actor,form.die)
+		thrown()
 	else:
 		actor.create_tween().tween_property(actor.get_node("VisualRoot"),"rotation:x",1.53,.35)
 	if actor.has_meta("lane"):
@@ -99,7 +101,23 @@ func die() -> void:
 			actor.set_meta("drop",loot)
 	if squad:
 		squad.lost(self)
-	actor.create_tween().tween_callback(actor.queue_free).set_delay(CORPSE)
+	Fallen.lay(self)
+
+
+# A body with one way of dying still goes where the shot sent it, light ones furthest, and never twice alike.
+func thrown() -> void:
+	if animator:
+		animator.speed_scale = randf_range(.88,1.2)
+	var away: Vector3 = game.player.position.direction_to(actor.position)*Vector3(1,0,1)
+	var far: float = lerpf(1.1,.25,form.bulk)*randf_range(.7,1.2)
+	var from: Vector3 = actor.position+Vector3.UP*.5
+	if away.length()<.1 or game.ray(from,from+away.normalized()*(far+form.radius),legs.others()):
+		return
+	var to := actor.position+away.normalized()*far
+	var slide := actor.create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	slide.tween_property(actor,"position:x",to.x,.45)
+	slide.tween_property(actor,"position:z",to.z,.45)
+	slide.tween_property(actor,"rotation:y",actor.rotation.y+randf_range(-.6,.6),.45)
 
 
 # The blow carries the head and chest furthest and leaves the feet behind, so the body goes over backwards.
@@ -125,31 +143,7 @@ func show_clip(action: String, again := false, pace := 1.0) -> void:
 
 
 func hurt(remaining: int) -> void:
-	HitReact.play(actor,game,remaining,actor.has_meta("rag") or bulk>0)
-	if game.score:
-		game.score.cry(actor,"die" if remaining<=0 else "pain")
-	if remaining<=0:
-		enter("dead")
-		return
-	if squad:
-		squad.rouse(game.player.position)
-	ploy.struck(remaining)
-	# A body in the air or mid-charge keeps its course.
-	if legs.airborne():
-		return
-	if spec.archetype in ["ghoul","deathclaw"] or (spec.archetype=="beast" and not bulk):
-		reel(11)
-		if actor.has_meta("rag"):
-			actor.get_meta("rag").stagger(&"UpperChest",actor.basis.z*9)
-	elif spec.archetype=="beast":
-		# Small hits do nothing. Each lost quarter of its health makes it reel.
-		if remaining<=brink:
-			while brink>=remaining:
-				brink -= maxi(1,int(spec.max_hp)/4)
-			reel(40)
-	elif actor.has_meta("rag"):
-		# Tougher bodies keep fighting but still take the blow.
-		actor.get_meta("rag").stagger(&"UpperChest",actor.basis.z*5)
+	Wounds.take(self,remaining)
 
 
 func reel(ticks: int) -> void:
@@ -186,6 +180,10 @@ func act() -> bool:
 		stagger -= 1
 		posture(Vector2.ZERO)
 		return true
+	ploy.hearten()
+	if ploy.bolting:
+		ploy.bolt()
+		return true
 	eyes.tick()
 	if squad and not squad.alert:
 		return ploy.idle()
@@ -193,7 +191,9 @@ func act() -> bool:
 		ploy.run()
 		return true
 	posture(Vector2.ZERO)
-	if not eyes.sees and ploy.seek():
+	if eyes.sees:
+		ploy.found()
+	elif ploy.seek():
 		return true
 	var distance := actor.position.distance_to(eyes.spot())
 	if ploy.crowded(distance):
@@ -252,7 +252,7 @@ func swing() -> void:
 # The player and the truck share the session's own damage. Friends of the player carry their health in meta.
 func harm(body, amount: int) -> void:
 	if body==null or body==game.player or body==game.car:
-		game.damage(amount)
+		game.damage(amount,actor.global_position if is_instance_valid(actor) else null)
 	elif is_instance_valid(body) and body.has_meta("hp"):
 		body.set_meta("hp",maxi(0,int(body.get_meta("hp"))-amount))
 		Squad.struck.emit(body,amount)
@@ -283,6 +283,12 @@ func posture(want: Vector2, rate := .16) -> void:
 func say(kind: String) -> void:
 	if squad:
 		squad.say(self,kind)
+
+
+# Gone over the fence: not killed, not coming back tonight.
+func leave() -> void:
+	game.targets.erase(actor)
+	actor.queue_free()
 
 
 func alive() -> bool:

@@ -6,10 +6,12 @@ const FILE := "user://settings.cfg"
 const WINDOWS := ["Windowed","Fullscreen","Borderless"]
 const SWITCH := ["Off","On"]
 const LEVELS := ["Low","Medium","High"]
+const MOTION := ["Off","Less","Full"]
 # id, label, group, low, high, step, words (a list turns the row into a choice)
 const ROWS := [
 	["sensitivity","Mouse sensitivity","Controls",.2,3.0,.1,[]],
 	["fov","Field of view","Controls",60,100,1,[]],
+	["motion","Head motion","Controls",0,2,1,MOTION],
 	["master","Master volume","Sound",0,100,5,[]],
 	["sfx","Effects volume","Sound",0,100,5,[]],
 	["music","Music volume","Sound",0,100,5,[]],
@@ -25,7 +27,7 @@ const EFFECTS := ["ssr_enabled","ssil_enabled","volumetric_fog_enabled","ssao_en
 static var sensitivity := 1.0
 static var fov := 78.0
 static var full := {}
-static var book := {"sensitivity":1.0,"fov":78.0,"master":100.0,"sfx":100.0,"music":80.0,"radio":80.0,"window":0.0,"vsync":1.0,"quality":2.0,"fsr":1.0,"fsr_scale":.7}
+static var book := {"sensitivity":1.0,"fov":78.0,"motion":2.0,"master":100.0,"sfx":100.0,"music":80.0,"radio":80.0,"window":0.0,"vsync":1.0,"quality":2.0,"fsr":1.0,"fsr_scale":.7}
 
 
 static func value(id: String) -> float:
@@ -81,7 +83,7 @@ static func apply(game, id: String) -> void:
 		"master","sfx","music","radio":
 			var bus := AudioServer.get_bus_index(BUSES[id])
 			if bus>=0:
-				AudioServer.set_bus_volume_db(bus,linear_to_db(maxf(.0001,book[id]*.01)))
+				AudioServer.set_bus_volume_db(bus,SoundBank.full() if id=="music" else linear_to_db(maxf(.0001,book[id]*.01)))
 				if id!="master":
 					AudioServer.set_bus_mute(bus,book[id]<=0)
 		"window":
@@ -116,7 +118,7 @@ static func grade(game) -> void:
 		for i in EFFECTS.size():
 			sky.set(EFFECTS[i],full[sky][i] and (level==2 or (level==1 and i>=2)))
 	if DisplayServer.get_name()!="headless" and (level<2 or not full.is_empty()):
-		RenderingServer.directional_shadow_atlas_set_size([1024,2048,int(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size",4096))][level],true)
+		RenderingServer.directional_shadow_atlas_set_size([1024,2048,4096][level],true)
 		game.get_viewport().mesh_lod_threshold = [4.0,2.0,1.0][level]
 
 

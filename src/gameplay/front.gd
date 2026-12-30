@@ -169,7 +169,7 @@ func command(event: InputEvent) -> bool:
 func rows() -> Array:
 	if touch:
 		return [["Graphics",LEVELS[level]],["Look speed","%.1f" % feel],["Move","Left thumb"],["Sprint","Push the stick far up"],["Look","Drag on the right"],["Fire","Hold to repeat, drag to steer"],["Aim","Tap on, tap off"]]
-	return [["Graphics",LEVELS[level]],["Mouse speed","%.1f" % feel],["Move","W A S D"],["Sprint / Jump","Shift / Space"],["Fire / Aim","LMB / RMB"],
+	return [["Graphics",LEVELS[level]],["Mouse speed","%.1f" % feel],["Move","W A S D"],["Sprint / Jump","Shift / Space"],["Crouch","C / Ctrl"],["Fire / Aim","LMB / RMB"],
 		["Reload","R"],["Interact","E"],["Field Pad","Tab"],["Eat","H"],["Build","B"],["Yard map","M"],["Headlamp","F"],["Save / Load","F5 / F9"],["Full screen","F11"]]
 
 func saved_game() -> bool:

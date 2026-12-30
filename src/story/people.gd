@@ -30,7 +30,17 @@ func _init(session) -> void:
 	if not YardMoves.ready():
 		var opening_preview: bool = OS.has_feature("owner_opening_preview") or (DisplayServer.get_name()=="headless" and OS.get_environment("LONESTAR_OWNER_OPENING_PREVIEW")=="1")
 		var fallback := {"deacon":Vector2(-2.5,.5),"jo":Vector2(-3.,-3.),"ruth":Vector2(3.,-1.),"temple2":Vector2(-.5,0.)}
+		# The four incoming full-pack gathering marks were moved with its relocated freight.
+		# Keep the previously accepted main marks only where the baked Services is still present.
+		var baked_marks := {"rider1":{"claude":[-7.6,16.6],"main":[-9.5,17]},"rider2":{"claude":[-7.4,18.6],"main":[-11.5,18.5]},"rider4":{"claude":[-7.4,14.9],"main":[-10.5,16]},"temple1":{"claude":[5.0,18.5],"main":[7.0,18.5]}}
 		for row:Dictionary in cast:
+			if baked_marks.has(row.id):
+				var pin: Dictionary = baked_marks[row.id]
+				if row.spots.size()==1 and row.has("raid") and row.spots[0].at==pin.claude and row.raid.at==pin.claude:
+					row.spots[0].at = pin.main.duplicate()
+					row.raid.at = pin.main.duplicate()
+				else:
+					push_error("Unrecognized baked-yard cast mark: "+String(row.id))
 			if not fallback.has(row.id):
 				continue
 			var d:Vector2 = fallback[row.id]
@@ -43,13 +53,17 @@ func _init(session) -> void:
 				row.opening_raid = row.raid.duplicate(true)
 				row.opening_raid.at = row.spots[0].at.duplicate()
 				row.spots.remove_at(2)
+	cast.append_array(PlotCrew.settlers(game.data("buildings/crews").settlers))
 	barks = book.barks
 	if FileAccess.file_exists(game.content("characters/people.json")):
 		looks = game.data("characters/people").people
 
 
 func _ready() -> void:
-	game.story.fired.connect(func(_event): refresh())
+	game.story.fired.connect(func(_event):
+		refresh()
+		for body in here.values():
+			preload("res://story/person_job.gd").review(body))
 	Squad.said.connect(shout)
 	if OS.get_environment("LONESTAR_DEFENDER_LIFECYCLE")=="1":
 		defenders=preload("res://story/defender_roster.gd").new()
@@ -82,6 +96,8 @@ func find(id: String) -> Node3D:
 
 
 func wanted(row: Dictionary) -> bool:
+	if row.has("settler"):
+		return game.plots.crew.hired(row.id)
 	if row.has("faction") and not game.story.built(row.faction):
 		return false
 	return row.get("if",[]).all(game.story.has) and not row.get("unless",[]).any(game.story.has)
@@ -141,6 +157,9 @@ func greet(body: Person) -> void:
 	if pause>0 or game.modal or game.yard.defense.active or game.car.driving:
 		return
 	var text := line_for(body.spec.id,"near")
+	# On the job they talk about the job, half the time when they have anything else to say.
+	if body.duty and (text.is_empty() or randf()<.5):
+		text = game.plots.crew.remark(body.spec.id)
 	if text:
 		pause = 5
 		game.news.say(String(body.spec.name),text)
@@ -153,10 +172,10 @@ func shout(actor: Node3D, kind: String) -> void:
 	if pause>0 or not is_inside_tree() or not is_instance_valid(actor) or game.modal or actor.global_position.distance_to(game.player.global_position)>45:
 		return
 	var id := String(actor.get_meta("enemy",""))
-	var text := line_for("enemy_raider" if id.begins_with("raider") else "enemy_mutant" if id in ["heavy","gandy"] else "",kind)
+	var text := line_for("enemy_raider" if id.begins_with("raider") else "enemy_mutant" if id in Creatures.HORDE else "",kind)
 	if text:
 		pause = 6
-		game.news.say("Raider" if id.begins_with("raider") else "Slagger" if id=="gandy" else "Ironhide",text)
+		game.news.say("Raider" if id.begins_with("raider") else String(game.enemies[id].name),text)
 
 
 func _physics_process(delta: float) -> void:

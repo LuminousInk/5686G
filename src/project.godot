@@ -27,6 +27,12 @@ environment/volumetric_fog/volume_size=96
 environment/volumetric_fog/volume_depth=96
 global_illumination/sdfgi/probe_ray_count=0
 
+[shader_globals]
+storm={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+
 [autoload]
 DialogueManager="*res://addons/dialogue_manager/dialogue_manager.gd"
 PhantomCameraManager="*res://addons/phantom_camera/scripts/managers/phantom_camera_manager.gd"

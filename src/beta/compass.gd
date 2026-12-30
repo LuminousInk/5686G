@@ -85,6 +85,8 @@ func _draw():
 	if not game or game.news.reading() or game.modal or game.corridor.atlas.visible or game.overview.visible or game.pad.tab>=0:
 		return
 	if game.hp<=0:
+		if game.front and game.front.state:
+			return
 		draw_rect(Rect2(Vector2.ZERO,size),Color("100805aa"))
 		draw_string(TYPE,Vector2(0,size.y*.5),"DOWN IN THE DUST",HORIZONTAL_ALIGNMENT_CENTER,size.x,44,GOLD)
 		draw_string(TYPE,Vector2(0,size.y*.5+45),"F9    Reload save or restart",HORIZONTAL_ALIGNMENT_CENTER,size.x,22,BONE)
@@ -95,6 +97,8 @@ func _draw():
 		var pos:=Vector2(size.x*.5,size.y*.60)
 		draw_rect(Rect2(pos-Vector2(113,19),Vector2(226,38)),BASE)
 		draw_string(TYPE,pos+Vector2(-110,6),"E    Read Night Mail",HORIZONTAL_ALIGNMENT_CENTER,220,18,GOLD)
+	if game.director.acting and track==0:
+		return
 	if (not guided_point.is_finite() and not is_instance_valid(target)) or game.armory.aiming:
 		return
 	var point: Vector3 = guided_point if guided_point.is_finite() else target.global_position

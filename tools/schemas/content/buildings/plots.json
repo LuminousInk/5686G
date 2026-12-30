@@ -757,82 +757,6 @@
        ],
        "additionalProperties": false
       }
-     },
-     "blockout": {
-      "type": "array",
-      "items": {
-       "type": "array",
-       "minItems": 10,
-       "maxItems": 10,
-       "prefixItems": [
-        {
-         "enum": [
-          1,
-          2,
-          3
-         ]
-        },
-        {
-         "enum": [
-          "can",
-          "box",
-          "cyl",
-          "hcyl",
-          "cone",
-          "roof",
-          "slab",
-          "half",
-          "tent",
-          "ball",
-          "disc",
-          "dish",
-          "lattice",
-          "glow"
-         ]
-        },
-        {
-         "type": "number"
-        },
-        {
-         "type": "number"
-        },
-        {
-         "type": "number"
-        },
-        {
-         "type": "number"
-        },
-        {
-         "type": "number"
-        },
-        {
-         "type": "number"
-        },
-        {
-         "type": "number"
-        },
-        {
-         "enum": [
-          "main",
-          "trim",
-          "dark",
-          "steel",
-          "wood",
-          "sand",
-          "clay",
-          "red",
-          "green",
-          "glass",
-          "water",
-          "glow",
-          "oxide",
-          "teal",
-          "ochre",
-          "bone"
-         ]
-        }
-       ]
-      }
      }
     },
     "required": [
@@ -842,8 +766,7 @@
      "text",
      "look",
      "size",
-     "tiers",
-     "blockout"
+     "tiers"
     ],
     "additionalProperties": false
    }
@@ -868,28 +791,6 @@
       "type": "array",
       "minItems": 4,
       "maxItems": 4,
-      "items": {
-       "type": "number"
-      }
-     }
-    },
-    "cars_moved": {
-     "type": "array",
-     "items": {
-      "type": "array",
-      "minItems": 5,
-      "maxItems": 5,
-      "items": {
-       "type": "number"
-      }
-     }
-    },
-    "cars_gone": {
-     "type": "array",
-     "items": {
-      "type": "array",
-      "minItems": 2,
-      "maxItems": 2,
       "items": {
        "type": "number"
       }
@@ -985,20 +886,6 @@
       }
      }
     },
-    "halls": {
-     "type": "array",
-     "items": {
-      "type": "array",
-      "minItems": 4,
-      "maxItems": 4,
-      "items": {
-       "type": [
-        "string",
-        "number"
-       ]
-      }
-     }
-    },
     "hung": {
      "type": "array",
      "items": {
@@ -1020,19 +907,31 @@
      "items": {
       "type": "number"
      }
+    },
+    "stock": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+       "type": [
+        "string",
+        "number"
+       ]
+      }
+     }
     }
    },
    "required": [
     "stacks_moved",
-    "cars_moved",
-    "cars_gone",
+    "stock",
     "stacks_gone",
     "entries",
     "tracks",
     "shifts",
     "shed",
     "filler",
-    "halls",
     "hung",
     "through"
    ],

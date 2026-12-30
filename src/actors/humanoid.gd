@@ -53,7 +53,7 @@ static func animate(root: Node, action: String, again := false, pace := 1.0) -> 
 	for clip in animator.get_animation_list():
 		var label := String(clip).to_lower()
 		if label.contains(action) or ALSO.get(action,[]).any(func(other): return label.contains(other)):
-			animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if action in ["idle","run"] else Animation.LOOP_NONE
+			animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if action in ["idle","run","walk","march","aim"] else Animation.LOOP_NONE
 			# Restart only a clip that is already running, so every other change keeps its blend.
 			if again and animator.current_animation==clip:
 				animator.stop(true)
@@ -103,6 +103,7 @@ static func setup(body: CharacterBody3D, spec: Dictionary, path: String) -> void
 			visual.add_child(hulk)
 		else:
 			mannequin(visual,Color("ab4229" if spec.archetype=="raider" else "74834e"))
+	Gear.dress(visual,spec.id)
 	if spec.id=="conductor":
 		Stance.lamp(visual,false)
 	var skeletons := visual.find_children("*","Skeleton3D",true,false)

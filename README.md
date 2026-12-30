@@ -6,6 +6,7 @@ Godot 4.6.3 desktop game. Start with [AGENTS.md](AGENTS.md) for build commands a
 - [Pinned source branches and PRs](docs/agents/sources.tsv)
 - [Desktop packaging](tools/beta/README.md) and [controls](tools/beta/START-HERE.txt)
 - [World bible](docs/WORLD_BIBLE.md) and [route atlas](docs/MOTOR_GUIDE.md)
+- [Terrain playbook](docs/TERRAIN_PLAYBOOK.md)
 - [Historical milestone reports](docs/history/)
 
 Run from the repository root with Godot 4.6.3 on PATH.
@@ -94,6 +95,7 @@ godot --headless --path src --import
 | Small things people left about (`src/archive/sets`) | [Poly Haven](https://polyhaven.com/models): lantern, suitcase, boots, desk, chairs, radio, clock, wheelchair, bed frame, stove, tools, chalkboard and others listed in `fetch_temple.py` under SETS. Changed: fewer triangles, smaller textures. Made with `fetch_temple.py KITS sets` and `reduce_props.py -- KITS src/archive/sets sets` | CC0 |
 | Slagger (id `gandy`) | [Troll Mauler](https://opengameart.org/content/troll-mauler) by piacenti. Changed: tinted, resized, further moves | CC BY 3.0 |
 | Yard crane hoist, barrel, tyre, hand truck, gas tank, generator | [Poly Haven](https://polyhaven.com/models): overhead crane, barrel 03, old tyre, hand truck, small LPG tank, portable generator (CC0). Changed: fewer triangles; the hoist is tinted rust. Made with `fetch_temple.py KITS yard` and `reduce_props.py -- KITS src/archive/yard yard` |
+| Loose cans, tins and bottles (`src/archive/loose`) | [Poly Haven](https://polyhaven.com/models): can_rusted by Rahul Chaudhary, oil_tin by Niklas, bleach_bottle by James Ray Cock, wine_bottles_01 by Rico Cilliers and Jurita Burger. Unchanged 1K files | CC0 |
 | Robot Works sentries | [Sci-Fi Essentials Kit](https://opengameart.org/content/sci-fi-essentials-kit) by Quaternius: QuadShell. Changed: scale only | CC0 |
 | Horde Buggy, Horde Rig and Horde Gun Truck | [Zombie Apocalypse Kit](https://quaternius.com/packs/zombieapocalypsekit.html) by Quaternius: Vehicle_Sports_Armored, Vehicle_Truck_Armored, Vehicle_Pickup_Armored. Changed: file names, scale | CC0 |
 | Vehicle blast, wreck and boost sounds | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) by Kenney: explosionCrunch_000, lowFrequency_explosion_000, thrusterFire_000 | CC0 |

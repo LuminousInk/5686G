@@ -5,6 +5,8 @@ extends RefCounted
 var map
 var game
 var spots := []
+# The plot the arrow keys are on, or -1 until one is pressed.
+var at := -1
 
 
 func setup(owner_map, session) -> void:
@@ -56,6 +58,32 @@ func draw() -> void:
 				continue
 			HudArt.write(map,centre+Vector2(-13*unit,6*unit),str(PlotDesk.number(i)),roundi(17*unit),1,26*unit,HORIZONTAL_ALIGNMENT_CENTER)
 		spots.append(centre)
+	if at>=0:
+		var ring: Vector2 = spots[at]
+		map.draw_arc(ring,30*unit,0,TAU,40,map.INK,6*unit,true)
+		map.draw_arc(ring,30*unit,0,TAU,40,map.PAPER,3*unit,true)
+		map.caption(Vector2(map.size.x*.5,map.size.y-74*unit),plots.desk.hint(at).replace("    ","   ·   "),map.PAPER,roundi(17*unit))
+
+
+# The nearest plot that way on the picture.
+func step(way: Vector2) -> void:
+	if spots.is_empty():
+		return
+	if at<0:
+		at = maxi(0,range(game.plots.sites.size()).find_custom(func(i): return not game.plots.sites[i].building and not game.plots.power.locked(i)))
+		return
+	var best := INF
+	var pick := at
+	for i in spots.size():
+		var gap: Vector2 = spots[i]-spots[at]
+		var along := gap.dot(way)
+		if i==at or along<=4 or absf(gap.cross(way))>along*2.2:
+			continue
+		var cost := along+absf(gap.cross(way))*1.6
+		if cost<best:
+			best = cost
+			pick = i
+	at = pick
 
 
 func bolt(at: Vector2, tall: float, tone: Color) -> void:
@@ -75,12 +103,19 @@ func click(at: Vector2) -> void:
 
 
 func open(i: int) -> void:
+	at = i
 	map.toggle()
 	game.plots.desk.open(i,true)
 
 
 func input_key(key: int) -> void:
-	if key==KEY_B:
+	var ways := {KEY_LEFT:Vector2.LEFT,KEY_A:Vector2.LEFT,KEY_RIGHT:Vector2.RIGHT,KEY_D:Vector2.RIGHT,KEY_UP:Vector2.UP,KEY_W:Vector2.UP,KEY_DOWN:Vector2.DOWN,KEY_S:Vector2.DOWN}
+	if ways.has(key):
+		step(ways[key])
+	elif key in [KEY_ENTER,KEY_KP_ENTER,KEY_E]:
+		if at>=0:
+			open(at)
+	elif key==KEY_B:
 		map.toggle()
 		game.yard.select(game.yard.last)
 	elif key>=KEY_0 and key<=KEY_9:
