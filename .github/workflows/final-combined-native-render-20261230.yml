@@ -1,0 +1,469 @@
+name: Exact combined source Forward+ evidence with two-view orderly disposal
+on:
+  push:
+    branches: [review/final-combined-native-render-20261230]
+    paths: [.github/workflows/final-combined-native-render-20261230.yml]
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      FINAL_SOURCE: 0508be97326047c93b5d9e204229f8f3b0b66b14
+      FINAL_TREE: 6d42a0f2e01f246aa1bff5d205af131b67c7f1be
+      FINAL_INPUT_SHA: 540866be2479a768ffd1cf4fdc5251081d1e52f0be289507410fe002eac87856
+      QA_TIMEOUT: 2400s
+      LP_NUM_THREADS: '4'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0508be97326047c93b5d9e204229f8f3b0b66b14
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Confirm immutable public source and pinned historical baseline
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$FINAL_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(git rev-parse HEAD:tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test ! -e tools/capture_teardown.gd
+          if ! git cat-file -e 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{commit}; then
+            git fetch --no-tags --depth=1 origin 78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          fi
+          test "$(git rev-parse 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{tree})" = 2c19d1d01327ae1c38f602318e203b4c07284b0a
+          git diff HEAD --exit-code -- src content tools assets
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/current-evidence"
+          printf '%s\n' "$FINAL_SOURCE" "$FINAL_TREE" > "$RUNNER_TEMP/current-evidence/source.txt"
+          git status --short
+          test "$(git rev-parse HEAD:tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())' > "$RUNNER_TEMP/current-evidence/render-inputs.txt"
+          test "$(cat "$RUNNER_TEMP/current-evidence/render-inputs.txt")" = "$FINAL_INPUT_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing Python dependencies
+        run: python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+      - name: Install software Vulkan
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+          dpkg-query -W xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core > "$RUNNER_TEMP/current-evidence/renderer-packages.txt"
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version > current-evidence/godot-version.txt
+      - name: Native import once
+        id: source_import
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/current-evidence/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/current-evidence/import.log"; then exit 1; fi
+      - name: Real Phase 3 captures and unchanged HUD/budget verifier
+        id: phase3
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          export QA_DIR="$RUNNER_TEMP/current-evidence/phase3"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR WORLD_VIEW ISOLATE_VIEWS QA_DISPLAY_READY CITY_PRINT QA_EXPLICIT_TEARDOWN
+          SKIP_WORLD_CAPTURE=1 bash tools/render_qa.sh 2>&1 | tee "$RUNNER_TEMP/current-evidence/phase3.log"
+          echo "ACTUAL_PHASE3_WRAPPER_EXIT=0" | tee -a "$RUNNER_TEMP/current-evidence/phase3.log"
+          cp "$QA_DIR/budget_report.json" artifacts/phase3_budget.json
+          cp "$QA_DIR/budget_report.json" "$RUNNER_TEMP/current-evidence/phase3_budget.json"
+          (cd "$RUNNER_TEMP/current-evidence"; sha256sum phase3_budget.json > phase3_report.sha256)
+      - name: Capture sixteen independent original world views with genuine exits
+        id: world16
+        if: ${{ !cancelled() && steps.source_import.outcome == 'success' }}
+        timeout-minutes: 65
+        run: |
+          set -euo pipefail
+          export QA_DIR="$RUNNER_TEMP/current-evidence/world"
+          mkdir -p "$QA_DIR"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR QA_DISPLAY_READY CITY_PRINT QA_EXPLICIT_TEARDOWN
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          test -f "${icds[0]}"
+          export VK_DRIVER_FILES="${icds[0]}"
+          views=(highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket poseidon paluxy relief boxcar_gate capitol mission stockyards entry)
+          failed=0
+          for view in "${views[@]}"; do
+            export WORLD_VIEW="$view"
+            log="$RUNNER_TEMP/current-evidence/world-$view.log"
+            set +e
+            timeout --kill-after=15s 300s xvfb-run -a bash -c '
+              godot --fixed-fps 30 --path src --resolution 1280x720 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- world
+              status=$?
+              echo "ACTUAL_GODOT_EXIT=$status"
+              exit "$status"
+            ' 2>&1 | tee "$log"
+            statuses=("${PIPESTATUS[@]}")
+            status=${statuses[0]}
+            log_status=${statuses[1]}
+            set -e
+            echo "ACTUAL_WRAPPER_EXIT=$status" | tee -a "$log"
+            bad=0
+            test "$status" = 0 || bad=1
+            test "$log_status" = 0 || bad=1
+            grep -Fxq 'ACTUAL_GODOT_EXIT=0' "$log" || bad=1
+            grep -Fxq 'ACTUAL_WRAPPER_EXIT=0' "$log" || bad=1
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then bad=1; fi
+            grep -qi llvmpipe "$log" || bad=1
+            grep -Fq "$view.png mean=" "$log" || bad=1
+            test -s "$QA_DIR/$view.png" || bad=1
+            test -s "$QA_DIR/$view.json" || bad=1
+            if (( bad != 0 )); then
+              echo "ACTUAL_VIEW_HOLD $view wrapper=$status log=$log_status" | tee -a "$RUNNER_TEMP/current-evidence/world-status.log"
+              failed=1
+            else
+              echo "ACTUAL_VIEW_PASS $view" | tee -a "$RUNNER_TEMP/current-evidence/world-status.log"
+            fi
+          done
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          git diff HEAD --exit-code -- src content tools assets
+          test "$failed" = 0
+      - name: Install exact previously proven QA-only helper and observer
+        id: install_helper
+        if: ${{ !cancelled() && steps.source_import.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/current-evidence"
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('tools/capture_bookmarks.gd')
+          s=p.read_text()
+          before='\t\tvar success: bool = await corridor_views(zone,camera)\n\t\tawait process_frame\n\t\tquit(0 if success else 1)'
+          after='\t\tvar success: bool = await corridor_views(zone,camera)\n\t\tvar lifecycle = load(get_script().resource_path.get_base_dir().path_join("capture_teardown.gd"))\n\t\tsuccess = await lifecycle.finish(self,zone,camera,success)\n\t\tquit(0 if success else 1)'
+          assert s.count(before)==1
+          s=s.replace(before,after)
+          before='\tvar file := FileAccess.open(folder.path_join(id+".json"),FileAccess.WRITE)\n\tfile.store_string(JSON.stringify(metrics))\n\treturn true'
+          after='\treturn load(get_script().resource_path.get_base_dir().path_join("capture_teardown.gd")).commit_metrics(folder,id,metrics)'
+          assert s.count(before)==1
+          s=s.replace(before,after)
+          before='\tfor id in views:\n\t\tif selected != "" and not id in selected.split(","):\n\t\t\tcontinue\n\t\tvar view: Array = views[id]'
+          after='\tfor id in views:\n\t\tif selected != "" and not id in selected.split(","):\n\t\t\tcontinue\n\t\tprint("CAPTURE_VIEW_BEGIN ",id)\n\t\tvar view: Array = views[id]'
+          assert s.count(before)==1
+          p.write_text(s.replace(before,after))
+          PY
+          cat > tools/capture_teardown.gd <<'GD'
+          extends RefCounted
+          # QA-only lifecycle witness. The normal path keeps the original one-frame quit.
+          # Optional explicit disposal happens only after original render/evidence gates.
+          
+          static func finish(tree: SceneTree, zone: Node, camera: Camera3D, success: bool) -> bool:
+          	var game = zone.get_node("Game")
+          	var world = game.corridor
+          	var defense = game.yard.defense
+          	print("CAPTURE_TEARDOWN_BEGIN success=",success,
+          		" render_loop=",RenderingServer.render_loop_enabled,
+          		" sector_jobs=",world.sectors.jobs.size()," sector_building=",world.sectors.building.size(),
+          		" sector_pending=",world.sectors.pending!=null,
+          		" city_jobs=",world.cities.jobs.size()," city_cancelled=",world.cities.cancelled.size(),
+          		" city_pending=",world.cities.kit.body!=null," defense_baking=",defense.baking)
+          	# Graphical QA uses Dummy audio, but the actual game still starts low-priority
+          	# sound synthesis workers because its guard checks the display, not audio.
+          	print("CAPTURE_AUX_TASKS_BEFORE_FRAME ",aux_tasks(zone,game))
+          	# Original capture script had exactly this await before quit.
+          	await tree.process_frame
+          	print("CAPTURE_TEARDOWN_ORIGINAL_FRAME_RETURNED")
+          	var aux:=aux_tasks(zone,game)
+          	print("CAPTURE_AUX_TASKS_AFTER_FRAME ",aux)
+          	if OS.get_environment("QA_EXPLICIT_TEARDOWN")!="1" or not success:
+          		print("CAPTURE_TEARDOWN_QUIT_REQUEST original=true success=",success)
+          		return success
+          	# Do not hide, cancel or drain incomplete work. A would-be successful capture
+          	# with unsettled state is a failing QA run and retains the original evidence.
+          	if not RenderingServer.render_loop_enabled or world.sectors.failed or world.sectors.busy() or world.cities.busy() or defense.baking:
+          		push_error("Capture teardown refused unsettled native world")
+          		return false
+          	for row: Dictionary in aux:
+          		if row.task>=0 and not row.completed:
+          			push_error("Capture teardown refused unfinished auxiliary task "+row.node)
+          			return false
+          	for item: Dictionary in world.cities.kit.bindings:
+          		if not item.get("resolved","").is_empty() and not item.has("prefetched"):
+          			push_error("Capture teardown refused uncollected optional city request")
+          			return false
+          	var utility:Dictionary=world.cities.kit.utility_cache
+          	if not utility.get("resolved","").is_empty() and not utility.has("prefetched"):
+          		push_error("Capture teardown refused uncollected optional utility request")
+          		return false
+          	# No rendering or resource changes occurred before evidence was written.
+          	# Dispose during a live SceneTree rather than inside engine finalization.
+          	zone.process_mode = Node.PROCESS_MODE_DISABLED
+          	print("CAPTURE_TEARDOWN_ZONE_QUEUE_FREE_BEGIN")
+          	zone.queue_free()
+          	for i in 8:
+          		await tree.process_frame
+          		if not is_instance_valid(zone):
+          			break
+          	if is_instance_valid(zone):
+          		push_error("Capture teardown zone not freed")
+          		return false
+          	print("CAPTURE_TEARDOWN_ZONE_FREED")
+          	camera.queue_free()
+          	await tree.process_frame
+          	if is_instance_valid(camera):
+          		push_error("Capture teardown camera not freed")
+          		return false
+          	print("CAPTURE_TEARDOWN_CAMERA_FREED")
+          	print("CAPTURE_TEARDOWN_QUIT_REQUEST explicit=true success=true")
+          	return true
+          
+          static func commit_metrics(folder: String,id: String,metrics: Dictionary) -> bool:
+          	var path:=folder.path_join(id+".json")
+          	var file:=FileAccess.open(path,FileAccess.WRITE)
+          	if file==null:
+          		push_error("Capture metrics open failed "+id)
+          		return false
+          	var text:=JSON.stringify(metrics)
+          	file.store_string(text)
+          	var state:=file.get_error()
+          	file.close()
+          	if state!=OK or FileAccess.get_file_as_string(path)!=text:
+          		push_error("Capture metrics write failed "+id)
+          		return false
+          	print("CAPTURE_EVIDENCE_COMMITTED ",id)
+          	return true
+          
+          static func aux_tasks(zone: Node, game: Node) -> Array:
+          	var rows:Array=[]
+          	var candidates:Array=[game.sounds,game.car.get_node_or_null("Sound"),
+          		game.car.get_node_or_null("EngineVoice"),zone.find_child("RefinerySkyline",true,false)]
+          	candidates.append_array(zone.get_tree().get_nodes_in_group("eden_canopy"))
+          	for node in candidates:
+          		if not is_instance_valid(node):
+          			continue
+          		var task:int=node.task
+          		rows.append({"node":str(node.get_path()),"task":task,
+          			"completed":task<0 or WorkerThreadPool.is_task_completed(task)})
+          	return rows
+          GD
+          cat > "$out/native-observer.sh" <<'SH'
+          #!/usr/bin/env bash
+          # QA-only native child/wrapper diagnostic. No process signal except stopping
+          # its own observer after genuine child exit. Outer timeout remains mandatory.
+          set -uo pipefail
+          : "${QA_NATIVE_VIEW_LOG:?fresh actual per-view tee log path}"
+          : "${QA_NATIVE_THREAD_LOG:?fresh actual thread diagnostic path}"
+          godot "$@" &
+          native=$!
+          echo "QA_NATIVE_PID $native"
+          (
+            seen=0
+            snapshots=0
+            while kill -0 "$native" 2>/dev/null; do
+              sleep 5
+              kill -0 "$native" 2>/dev/null || break
+              if grep -Fq 'CAPTURE_EVIDENCE_COMMITTED ' "$QA_NATIVE_VIEW_LOG" 2>/dev/null; then
+                ((seen+=5))
+                if (( seen>=20 && snapshots<3 && seen%20==0 )); then
+                  {
+                    echo "QA_NATIVE_STILL_ALIVE_AFTER_CAPTURE seconds_at_least=$seen"
+                    ps -L -p "$native" -o pid,tid,stat,pcpu,wchan:32,comm || true
+                    if [[ -r /proc/$native/status ]]; then
+                      grep -E '^(Name|State|Threads|VmRSS|VmSwap|voluntary_ctxt_switches|nonvoluntary_ctxt_switches):' "/proc/$native/status" || true
+                    fi
+                  } >> "$QA_NATIVE_THREAD_LOG"
+                  ((snapshots+=1))
+                fi
+              fi
+            done
+          ) >/dev/null 2>&1 &
+          observer=$!
+          wait "$native"
+          rc=$?
+          echo "QA_NATIVE_EXIT status=$rc"
+          kill "$observer" 2>/dev/null || true
+          wait "$observer" 2>/dev/null || true
+          exit "$rc"
+          SH
+          echo '7acaf83b6a29442dd4f9c9cfb469aeac8a83467c3d4799549052d3d1bd9a7a09  tools/capture_bookmarks.gd' | sha256sum -c -
+          echo '7a10a6a8690cc032687f9e309a637bc6f3ece7112ed3a7c7e97d043f419aeaf3  tools/capture_teardown.gd' | sha256sum -c -
+          (cd "$out"; echo '91c19eb7140f0dd99003a7ddaab6602748798145129363ccbc19dc67dbe4e4fc  native-observer.sh' | sha256sum -c -)
+          bash -n "$out/native-observer.sh"
+          git diff -- tools/capture_bookmarks.gd > "$out/diagnostic.diff"
+          test "$(git diff --name-only -- src content tools assets)" = tools/capture_bookmarks.gd
+          git diff HEAD --exit-code -- src content assets
+      - name: Capture Walk and Chapel once using proven orderly disposal
+        id: world2
+        if: ${{ !cancelled() && steps.install_helper.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/current-evidence"
+          export QA_DIR="$out/world"
+          restore() {
+            git show HEAD:tools/capture_bookmarks.gd > tools/capture_bookmarks.gd
+            rm -f tools/capture_teardown.gd
+          }
+          trap restore EXIT
+          export QA_EXPLICIT_TEARDOWN=1
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR QA_DISPLAY_READY CITY_PRINT
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          test -f "${icds[0]}"
+          export VK_DRIVER_FILES="${icds[0]}"
+          failed=0
+          for view in walk chapel; do
+            export WORLD_VIEW="$view"
+            export QA_NATIVE_VIEW_LOG="$out/world-$view.log"
+            export QA_NATIVE_THREAD_LOG="$out/world-$view-threads.log"
+            set +e
+            timeout --kill-after=15s 300s xvfb-run -a bash "$out/native-observer.sh" --fixed-fps 30 --path src --resolution 1280x720 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- world 2>&1 | tee "$QA_NATIVE_VIEW_LOG"
+            statuses=("${PIPESTATUS[@]}")
+            status=${statuses[0]}
+            log_status=${statuses[1]}
+            set -e
+            echo "ACTUAL_WRAPPER_EXIT=$status" | tee -a "$QA_NATIVE_VIEW_LOG"
+            bad=0
+            test "$status" = 0 && test "$log_status" = 0 || bad=1
+            grep -Fxq 'QA_NATIVE_EXIT status=0' "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fxq 'ACTUAL_WRAPPER_EXIT=0' "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fxq "CAPTURE_VIEW_BEGIN $view" "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fxq "CAPTURE_EVIDENCE_COMMITTED $view" "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fq 'CAPTURE_TEARDOWN_BEGIN success=true render_loop=true sector_jobs=0 sector_building=0 sector_pending=false city_jobs=0 city_cancelled=0 city_pending=false defense_baking=false' "$QA_NATIVE_VIEW_LOG" || bad=1
+            for marker in CAPTURE_TEARDOWN_ORIGINAL_FRAME_RETURNED CAPTURE_TEARDOWN_ZONE_QUEUE_FREE_BEGIN CAPTURE_TEARDOWN_ZONE_FREED CAPTURE_TEARDOWN_CAMERA_FREED; do
+              grep -Fxq "$marker" "$QA_NATIVE_VIEW_LOG" || bad=1
+            done
+            grep -Fxq 'CAPTURE_TEARDOWN_QUIT_REQUEST explicit=true success=true' "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -qi llvmpipe "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fq "$view.png mean=" "$QA_NATIVE_VIEW_LOG" || bad=1
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$QA_NATIVE_VIEW_LOG"; then bad=1; fi
+            test -s "$QA_DIR/$view.png" || bad=1
+            test -s "$QA_DIR/$view.json" || bad=1
+            if (( bad != 0 )); then
+              echo "ACTUAL_VIEW_HOLD $view wrapper=$status log=$log_status" | tee -a "$out/world-status.log"
+              failed=1
+            else
+              echo "ACTUAL_VIEW_PASS $view" | tee -a "$out/world-status.log"
+            fi
+          done
+          restore
+          trap - EXIT
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          git diff HEAD --exit-code -- src content tools assets
+          test "$failed" = 0
+      - name: Validate all actual source images and generate original world report
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/current-evidence"
+          test ! -e tools/capture_teardown.gd
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          git diff HEAD --exit-code -- src content tools assets
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import json,os,re,sys
+          sys.path.insert(0,"tools")
+          import evidence
+          out=Path(os.environ["RUNNER_TEMP"])/"current-evidence"
+          expected_digest=os.environ["FINAL_INPUT_SHA"]
+          assert evidence.inputs()==expected_digest and (out/"render-inputs.txt").read_text().strip()==expected_digest
+          views="highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket poseidon paluxy relief boxcar_gate capitol mission stockyards walk entry chapel".split()
+          assert sorted((out/"world-status.log").read_text().splitlines())==sorted("ACTUAL_VIEW_PASS "+v for v in views)
+          phase_names={"yard_overview","defense_map","power_bay","i35_drive"} | {f"{p}_gi_{s}" for p in ("01_roundhouse_skylight_godrays","02_roundhouse_doorway_exposure","03_turntable_puddle_ssr","04_shed9_west_yard") for s in ("on","off")}
+          for directory,names in (("world",set(views)),("phase3",phase_names)):
+              folder=out/directory
+              for name in names:
+                  with Image.open(folder/(name+".png")) as im:
+                      assert im.format=="PNG" and im.size==(1280,720), (directory,name)
+                      im.verify()
+                  metrics=json.loads((folder/(name+".json")).read_bytes())
+                  assert "llvmpipe" in metrics["device"].lower(), (directory,name)
+                  assert min(metrics["draw_calls"],metrics["primitives"],metrics["video_bytes"])>0, (directory,name)
+              if directory=="world":
+                  assert {p.stem for p in folder.glob("*.png")}==names
+                  assert {p.stem for p in folder.glob("*.json")}==names
+              else:
+                  assert {p.stem for p in folder.glob("*.png")}==names|{"gi_comparison_sheet"}
+          held=set(("walk","chapel"))
+          bad=re.compile(r"SCRIPT ERROR|ERROR:|Parse Error:")
+          for name in views:
+              t=(out/("world-"+name+".log")).read_text()
+              lines=t.splitlines()
+              assert not bad.search(t) and "llvmpipe" in t.lower() and name+".png mean=" in t
+              assert "ACTUAL_WRAPPER_EXIT=0" in lines
+              if name in held:
+                  assert "QA_NATIVE_EXIT status=0" in lines
+                  assert "CAPTURE_EVIDENCE_COMMITTED "+name in lines
+                  assert "CAPTURE_TEARDOWN_QUIT_REQUEST explicit=true success=true" in lines
+                  assert all(mark in lines for mark in ("CAPTURE_TEARDOWN_ORIGINAL_FRAME_RETURNED","CAPTURE_TEARDOWN_ZONE_QUEUE_FREE_BEGIN","CAPTURE_TEARDOWN_ZONE_FREED","CAPTURE_TEARDOWN_CAMERA_FREED"))
+              else:
+                  assert "ACTUAL_GODOT_EXIT=0" in lines
+          phase_log=(out/"phase3.log").read_text()
+          assert "ACTUAL_PHASE3_WRAPPER_EXIT=0" in phase_log.splitlines()
+          assert "llvmpipe" in phase_log.lower() and not bad.search(phase_log)
+          print("ACTUAL_SOURCE_PNG_JSON_AND_EXITS_PASS",expected_digest)
+          PY
+          python tools/world_budget.py "$out/world" 2>&1 | tee "$out/world-budget.log"
+          cp "$out/world/world_budget.json" artifacts/world_budget.json
+          cp "$out/world/world_budget.json" "$out/world_budget.json"
+          (cd "$out"; sha256sum world_budget.json > world_report.sha256)
+      - name: Bind both independent current reports to the immutable source
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib,json,os,sys
+          from pathlib import Path
+          sys.path.insert(0,"tools")
+          import evidence
+          root=Path(os.environ["RUNNER_TEMP"])/"current-evidence"
+          phase=json.loads((root/"phase3_budget.json").read_bytes())
+          world=json.loads((root/"world_budget.json").read_bytes())
+          assert phase["render_inputs_sha256"]==world["render_inputs_sha256"]==evidence.inputs()==os.environ["FINAL_INPUT_SHA"]
+          assert phase["png_sha256"]==evidence.pngs(root/"phase3")
+          assert world["png_sha256"]==evidence.pngs(root/"world")
+          assert len(phase["png_sha256"])==13
+          assert len(world["frames"])==len(world["png_sha256"])==18
+          assert phase["pass"] and world["passed"]
+          print("ACTUAL_SAME_SOURCE_REPORTS_PASS",evidence.inputs(),phase["observed_or_upper_bound"],world["peak"])
+          PY
+          (cd "$RUNNER_TEMP/current-evidence"; sha256sum phase3_budget.json world_budget.json > reports.sha256)
+      - name: Original full verification on freshly generated exact current reports
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR WORLD_VIEW
+          bash tools/verify.sh 2>&1 | tee "$RUNNER_TEMP/current-evidence/verify.log"
+          git diff HEAD --exit-code -- src content tools assets
+          grep -Eq '^RESULT passed=[1-9][0-9]* failed=0$' "$RUNNER_TEMP/current-evidence/verify.log"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: exact-combined-source-current-render-evidence
+          path: |
+            ${{ runner.temp }}/current-evidence/*.log
+            ${{ runner.temp }}/current-evidence/*.txt
+            ${{ runner.temp }}/current-evidence/*.json
+            ${{ runner.temp }}/current-evidence/*.sha256
+            ${{ runner.temp }}/current-evidence/diagnostic.diff
+            ${{ runner.temp }}/current-evidence/phase3/
+            ${{ runner.temp }}/current-evidence/world/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: failure() || cancelled()
+        with:
+          name: exact-combined-source-render-HOLD-diagnostics
+          path: |
+            ${{ runner.temp }}/current-evidence/*.log
+            ${{ runner.temp }}/current-evidence/*.txt
+            ${{ runner.temp }}/current-evidence/*.json
+            ${{ runner.temp }}/current-evidence/*.sha256
+            ${{ runner.temp }}/current-evidence/diagnostic.diff
+            ${{ runner.temp }}/current-evidence/phase3/
+            ${{ runner.temp }}/current-evidence/world/
+          if-no-files-found: warn
+          retention-days: 7
