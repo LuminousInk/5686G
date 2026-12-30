@@ -4,6 +4,8 @@ if not story.has("met_ticket")
 	Quartermaster: You got us through the gate, boss.
 	Quartermaster: Four mouths. I'll handle supplies. The decisions are yours.
 	Quartermaster: Randy, the Santa Fe maintenance Mr. Handy, is in Engine Bay 3. Circuitry brings his systems online.
+	if story.locker()
+		Quartermaster: The locker beside me has ammo, metal and food.
 	=> background
 elif story.at("act1_pilot_light","available") and not story.has("origin_settlers") and not story.has("origin_soldiers") and not story.has("origin_religious")
 	=> background

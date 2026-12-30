@@ -19,6 +19,7 @@ func schedule() -> void:
 
 
 func house() -> void:
+	dust(Vector3(0,2.35,0),Vector3(16.4,5.6,22.5),.026)
 	# The centre uprights extend 1.25 m below the wall sills. Bury just the
 	# footings in a bearing slab, keeping all four original doors operable.
 	slab(Vector3(0,-.68,0),Vector3(16.3,1.36,22.8),"8f8168")
@@ -28,15 +29,15 @@ func house() -> void:
 		trim(Vector3(x,.008,9.33),Vector3(1.33,.012,.16),TAN)
 	# The louvred fascia sits above the check-in window, between the doors.
 	for x in [-2.92,2.92]:
-		slab(Vector3(x,1.98,10.46),Vector3(.14,3.96,.16),PINE)
+		slab(Vector3(x,1.98,10.46),Vector3(.14,3.96,.16),PINE,true,"enamel")
 	trim(Vector3(0,3.2,10.49),Vector3(6.48,1.48,.18),RUST)
 	for h in [2.54,3.87]:
 		trim(Vector3(0,h,10.61),Vector3(6.47,.055,.08),TAN)
 	lettering("B L A C K L A N D",Vector3(0,3.43,10.607),.51,TAN)
 	lettering("S E E D    E X C H A N G E",Vector3(0,2.91,10.607),.233,TAN)
-	slab(Vector3(0,1.05,10.91),Vector3(4.25,.14,.89),PINE)
+	slab(Vector3(0,1.05,10.91),Vector3(4.25,.14,.89),PINE,true,"enamel")
 	for x in [-1.91,1.91]:
-		slab(Vector3(x,.51,11.21),Vector3(.099,1.02,.09),PINE)
+		slab(Vector3(x,.51,11.21),Vector3(.099,1.02,.09),PINE,true,"enamel")
 	item("box",1.35,1.12,10.95,-3,false)
 	item("papers",-.19,1.122,10.89,8,false)
 	item("mug",-.89,1.12,10.91,40,false)
@@ -67,7 +68,7 @@ func rows() -> void:
 		for z in [-1.35,1.35]:
 			var dir := signf(z)
 			var crop := ("GRAIN" if x<0 else "GOURD") if z<0 else ("TATO" if x<0 else "FRUIT")
-			trim(Vector3(x,.565,z+.07*dir),Vector3(.11,.58,.12),PINE)
+			trim(Vector3(x,.565,z+.07*dir),Vector3(.11,.58,.12),PINE,"enamel")
 			trim(Vector3(x,.77,z),Vector3(1.13,.39,.11),PINE)
 			lettering(crop,Vector3(x,.77,z-dir*.074),.183,TAN,180 if dir>0 else 0)
 	# Crates mark the harvest that made it as far as dispatch.
@@ -82,7 +83,7 @@ func rows() -> void:
 	item("grain",-6.65,-.035,-6.83,13,false)
 	item("grain",-6.65,-.035,-4.89,-12,false)
 	for z in [-5.,5.]:
-		trim(Vector3(0,3.52,z),Vector3(.075,2.38,.075),PINE)
+		trim(Vector3(0,3.52,z),Vector3(.075,2.38,.075),PINE,"enamel")
 		fixture(Vector3(0,2.33,z),"ffe2a5")
 
 
@@ -111,7 +112,7 @@ func turnoff() -> void:
 	# Northbound drivers see the faded seed board before reaching the turn.
 	var foot: Vector3 = to_local(stream.location("wattz",[40.,0,105.6]))
 	for z in [-1.62,1.62]:
-		slab(foot+Vector3(0,1.38,z),Vector3(.14,3.84,.14),PINE)
+		slab(foot+Vector3(0,1.38,z),Vector3(.14,3.84,.14),PINE,true,"enamel")
 	trim(foot+Vector3(0,2.34,0),Vector3(.22,1.61,4.05),RUST)
 	lettering("S E E D",foot+Vector3(.13,2.56,0),.57,TAN,90)
 	lettering("BLACKLAND   /   40 M",foot+Vector3(.13,1.96,0),.201,TAN,90)

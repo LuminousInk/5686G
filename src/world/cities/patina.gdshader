@@ -1,6 +1,8 @@
 shader_type spatial;
 uniform sampler2D stone : source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D grit : hint_normal,repeat_enable,filter_linear_mipmap;
+uniform sampler2D orm : repeat_enable,filter_linear_mipmap;
+uniform bool enamel;
 uniform bool fired;
 varying vec3 xyz;
 varying vec3 axis;
@@ -25,7 +27,18 @@ void fragment(){
 	float distance_fade = smoothstep(10.,62.,length(VERTEX));
 	vec3 finish = rock * mix(scale,streaks,.4);
 	ALBEDO = base * mix(finish,vec3(.68),distance_fade*(fired ? .24:.46));
-	ROUGHNESS = clamp(.68+.5*stone_tone.r,.62,.99);
-	NORMAL_MAP = texture(grit,uv*.24).rgb;
-	NORMAL_MAP_DEPTH = (fired ? .9:.43)*(1.-.78*distance_fade);
+	// Sample the packed linear maps in the same world metres as their albedo.
+	vec2 detail_uv = uv*vec2(.2,.21);
+	vec3 surface = texture(orm,detail_uv).rgb;
+	AO = mix(surface.r,1.,distance_fade);
+	ROUGHNESS = mix(clamp(surface.g,.55,.97),.82,distance_fade);
+	if(enamel){
+		// Intact paint is dielectric. Only chipped areas expose iron.
+		float worn = smoothstep(.50,.76,surface.b);
+		METALLIC = worn*(1.-distance_fade);
+		ROUGHNESS = mix(clamp(surface.g*.85,.24,.9),.65,distance_fade);
+		ALBEDO = mix(base*(.61+stone_tone*.74),stone_tone*.76,METALLIC*.76);
+	}
+	NORMAL_MAP = texture(grit,detail_uv).rgb;
+	NORMAL_MAP_DEPTH = (fired ? .74:.46)*(1.-.88*distance_fade);
 }

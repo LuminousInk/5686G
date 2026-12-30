@@ -55,6 +55,11 @@ static func exterior(sky: Sky3D) -> void:
 	sky.environment.volumetric_fog_enabled = true
 	sky.environment.volumetric_fog_density = .00034
 	sky.environment.volumetric_fog_length = 122
+	# A low ambient contribution keeps shafts defined in shadowed interiors.
+	sky.environment.volumetric_fog_anisotropy = .48
+	sky.environment.volumetric_fog_ambient_inject = .12
+	sky.environment.volumetric_fog_temporal_reprojection_amount = .82
+	sky.sun.light_volumetric_fog_energy = 1.65
 	sky.environment.ssao_enabled = true
 	sky.environment.ssil_enabled = true
 	sky.environment.ssil_intensity = .28

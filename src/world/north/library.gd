@@ -3,10 +3,12 @@ extends RefCounted
 # This optional pack contains only meter-aligned PackedScenes and the
 # four verified 8603000671 transfers. Never replace project resources.
 const PACK := "LoneStarNorth.pck"
-const DIGEST := "46d48123ae93a99460d443095cf936369574b47ed5cd72a1d49ca5af30ce0a42"
+const DIGEST := "6ec5bd498c05705854a3c7bb6e9531aee28906fcda0f0cbd0ddeac05416c1a82"
+const LEGACY_DIGEST := "46d48123ae93a99460d443095cf936369574b47ed5cd72a1d49ca5af30ce0a42"
 const ROOT := "res://archive/north_route/"
 static var checked := false
 static var country: Texture2D
+static var recovery_sites := false
 
 
 static func mount() -> bool:
@@ -21,7 +23,8 @@ static func mount() -> bool:
 	var file := dir.path_join(PACK)
 	if not FileAccess.file_exists(file):
 		return false
-	if FileAccess.get_sha256(file)!=DIGEST or not ProjectSettings.load_resource_pack(file,false):
+	var digest := FileAccess.get_sha256(file)
+	if digest not in [DIGEST,LEGACY_DIGEST] or not ProjectSettings.load_resource_pack(file,false):
 		push_warning("Unrecognized north road pack. Retaining the project roads and stops.")
 		return false
 	var image := Image.new()
@@ -33,6 +36,8 @@ static func mount() -> bool:
 	country = ImageTexture.create_from_image(image)
 	country.set_meta("road_source","country")
 	country.set_meta("asset_id","8603000671")
+	# Legacy pack has the complete original route and Eden parts, not the two new recoveries.
+	recovery_sites = digest==DIGEST
 	return true
 
 

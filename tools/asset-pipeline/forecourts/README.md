@@ -133,3 +133,41 @@ The selected farm textures contain wire and leaf alpha masks, and the greenhouse
 Each repeated role shares geometry, material surfaces and a MultiMesh. The largest source texture edge measured 512 px. Godot 4.6 generated reduced detail levels on 145 of 172 unique surfaces across 85 of 89 models. The booth, jersey barrier, beans and papers remain at base detail. Batches use size-dependent visibility ranges. Solids use the actual imported triangle mesh with backface collision. Signs, painted lines, trim and small products are decorative. Walls, piers, decks and ramps use matching solid shapes. Task lights have short ranges, no shadows and a distance fade. The road coating follows the Terrain3D grid diagonal using the same four elevations as collision. The underlying terrain supplies the driving surface. No relief, quest, NPC, vehicle physics, shared map or settlement records change.
 
 Run repository validation on the clean tree. Private imports change the render input set. Rebuild the shared render budget after integrating other branches. Review on target hardware before approving a frame rate or streaming budget.
+
+## Checking daylight and dialogue focus
+
+With Godot 4.6.3 and the staged private project above, set `GAME` to the
+directory containing the staged project.godot. Use a fresh user profile
+with High quality. From the repository root run
+
+```sh
+CHECK="$PWD/tools/asset-pipeline/forecourts/checks/light.gd"
+godot --headless --fixed-fps 60 --path "$GAME" -s "$CHECK"
+mkdir -p "$HOME/lone-star-frames"
+LIGHT_FRAMES="$HOME/lone-star-frames" godot --path "$GAME" --fixed-fps 60 \
+  --resolution 960x540 --disable-render-loop --audio-driver Dummy \
+  --rendering-method forward_plus -s "$CHECK" -- seed-door seed-glass drumlin-wide relay-log
+```
+
+Run with `-- portrait` for the yard camera alone. With no dealer model,
+this checks lens behavior against the collision fallback. For face inspection
+in an empty dealer slot set `LIGHT_PORTRAIT` to a private static GLB of
+[Business_Male_04](https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9)
+(MIT, facial FBX SHA-256 `af940f866c1bc087c816999fd68941b9b370ed36084bf54b80a0ff3985c47e70`).
+Use metres, +Z forward, feet at zero, eyes at 1.686 m. The fixture lasts
+one run and never replaces an installed character. For comparisons point
+the same check at the previous staged checkout with `LIGHT_BASELINE=1`
+and a different output folder. Keep all images and files private.
+
+- Follow [Godot's fog guidance](https://docs.godotengine.org/en/4.6/tutorials/3d/volumetric_fog.html).
+  Check the sunlit side against a shaded frame in the glasshouse. Dust
+  belongs inside the roof opening. The distant road should still read
+  against the cooler skyline. The local volumes require Forward+.
+- [Material channels](https://docs.godotengine.org/en/4.6/tutorials/3d/standard_material_3d.html)
+  use the existing linear R occlusion, G roughness and B metal masks.
+  Check trim in grazing light. Exposed iron should catch highlights while
+  paint and brick remain dielectric. Source models keep their own materials.
+- [Far depth of field](https://docs.godotengine.org/en/4.6/tutorials/3d/environment_and_post_processing.html)
+  starts 44 cm behind the speaker's eye target. Check the eyes and coat,
+  then the rails behind them. Close dialogue and check for residual blur.
+  Test the lower presets too. Keep player movement and aiming sharp.

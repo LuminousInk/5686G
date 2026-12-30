@@ -35,6 +35,8 @@ func setup(world) -> void:
 
 
 func reserved(p: Vector2, include_stops := true) -> bool:
+	if profile.antone and p.y>6700. and profile.Antone.reserved(p):
+		return true
 	for i in range(reserves.size() if include_stops else stop_begin):
 		var site: Vector3 = reserves[i]
 		if p.distance_squared_to(Vector2(site.x,site.y))<site.z*site.z:
@@ -122,6 +124,13 @@ func generate(id: String, output: Dictionary, focus: Vector2) -> void:
 				"bank":
 					if size.y>24.:
 						size.y = snappedf(size.y*1.18,3.5)
+			# Preserve the view of the dome along Congress. Keep addresses,
+			# destruction states and ground plans on the north ridge intact.
+			if id=="austin" and profile.austin and lot[0].y<3210:
+				var offset := absf(lot[0].x-8.)
+				var limit := 7.+3.5*(int(lot[3])%2)
+				var clearance := smoothstep(38.,128.,offset)
+				size.y = minf(size.y,snappedf(lerpf(limit,size.y,clearance),3.5))
 			lot[2] = size
 		var key := Vector2i((Vector2(lot[0])/185.).floor())
 		if not tiles.has(key):

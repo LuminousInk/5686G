@@ -17,6 +17,7 @@ func schedule() -> void:
 
 
 func diner() -> void:
+	dust(Vector3(.35,2.35,1.32),Vector3(6.3,3.6,8.5),.014)
 	slab(Vector3(0,-.16,0),Vector3(17.8,.32,12.05),"b7a287")
 	# Both rounded corner meshes carry their own feet. Support the elevated
 	# tiled spans and the projecting kitchen between them, below the floor mesh.

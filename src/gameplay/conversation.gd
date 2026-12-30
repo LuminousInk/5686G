@@ -73,10 +73,45 @@ func focus(body: Node3D) -> void:
 		# Keep the face above the words.
 		portrait.look_at(face+Vector3.DOWN*.12)
 	camera.global_transform = game.player.camera.global_transform
+	set_lens(gap)
 	camera.make_current()
 	glow.light_energy = .85
 	if portrait.priority!=20:
 		portrait.priority = 20
+
+
+# Keep the PhantomCamera framing. A Physical override would also drive FOV.
+# Match the active environment's exposure and put only the background out
+# of focus. The first-person and vehicle cameras never share this resource.
+func set_lens(gap: float) -> void:
+	camera.attributes = null
+	if GameSettings.book.quality<2 or RenderingServer.get_current_rendering_method()!="forward_plus":
+		return
+	var source: CameraAttributes = game.get_parent().get_node("Sky").camera_attributes
+	if game.corridor and game.corridor.daylight:
+		source = game.corridor.daylight.camera_attributes
+	var lens: CameraAttributesPractical
+	if source is CameraAttributesPractical:
+		lens = source.duplicate()
+	elif source is CameraAttributesPhysical:
+		lens = CameraAttributesPractical.new()
+		lens.exposure_sensitivity = source.exposure_sensitivity
+		lens.exposure_multiplier = source.exposure_multiplier
+		lens.auto_exposure_enabled = source.auto_exposure_enabled
+		lens.auto_exposure_scale = source.auto_exposure_scale
+		lens.auto_exposure_speed = source.auto_exposure_speed
+		# Practical limits are sensitivity, Physical limits are EV100.
+		lens.auto_exposure_min_sensitivity = 100.*pow(2.,source.auto_exposure_min_exposure_value)
+		lens.auto_exposure_max_sensitivity = 100.*pow(2.,source.auto_exposure_max_exposure_value)
+	else:
+		return
+	lens.dof_blur_far_enabled = true
+	lens.dof_blur_far_distance = gap+.44
+	lens.dof_blur_far_transition = 4.5
+	lens.dof_blur_amount = 0.
+	camera.attributes = lens
+	# Wait through the dolly so the actor stays sharp during the cut-in.
+	camera.create_tween().tween_property(lens,"dof_blur_amount",.145,.22).set_delay(.26)
 
 
 func open_book(id: String) -> DialogueResource:
@@ -158,6 +193,7 @@ func close() -> void:
 	generation += 1
 	active = false
 	glow.light_energy = 0
+	camera.attributes = null
 	replies.clear()
 	if is_instance_valid(speaker) and speaker.has_method("listen"):
 		speaker.listen(false)

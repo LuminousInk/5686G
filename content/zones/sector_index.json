@@ -272,6 +272,32 @@
         0.92,
         30
       ]
+    },
+    {
+      "id": "trinity_wash",
+      "xz": [
+        -634,
+        -5175
+      ],
+      "title": "Trinity Wash",
+      "vehicle_spawn": [
+        44,
+        0.92,
+        -27
+      ]
+    },
+    {
+      "id": "tin_wing",
+      "xz": [
+        -2079,
+        -4770
+      ],
+      "title": "Tin Wing Filling Station",
+      "vehicle_spawn": [
+        1,
+        0.88,
+        4
+      ]
     }
   ]
 }

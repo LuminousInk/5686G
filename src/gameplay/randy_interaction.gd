@@ -34,7 +34,7 @@ static func use(game, body: Node) -> bool:
 	if not game.story.can(REPAIR):
 		return false
 	if game.bag.count("circuitry")<3:
-		game.notify("Need 3 Circuitry to reactivate Randy")
+		game.notify("Need 3 Circuitry to reactivate Randy · %d carried" % game.bag.count("circuitry"))
 		return false
 	if not game.story.apply(REPAIR):
 		return false

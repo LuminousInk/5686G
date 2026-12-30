@@ -1,19 +1,20 @@
 # The north roads and Eden
 
 Roundhouse remains the only start. The game reads two optional local world
-packs. A fresh checkout runs with the normal project fallback art. Keep the
+packs. The private installer can also mount the existing Iron Exchange models. A fresh checkout runs with the normal project fallback art. Keep the
 packs, the original files, staged copies, saves and screenshots outside Git.
 
 ## Play a private build
 
 Use Python 3.11+ and Godot 4.6.3 stable. Check out the revision that came
-with the files. Unzip the download into a folder. These five names should be
-next to one another.
+with the files. Unzip the outer download only. Keep the optional Iron ZIP closed.
+These six names should be next to one another.
 
 ```text
 LoneStarEden.pck
 LoneStarNorth.pck.001
 LoneStarNorth.pck.002
+LS-05E05DF8C6.glb
 LS-6903686B3A.glb
 LS-CBDF58DC61.glb
 ```
@@ -28,7 +29,7 @@ python tools/north/stage.py /path/to/files /path/to/new-game --play
 On Windows, add `--godot "C:\Godot\Godot_v4.6.3-stable_win64.exe"` if
 Godot is not on PATH. A complete `LoneStarNorth.pck` also works in place
 of numbered parts. The installer rejoins the parts, verifies both packs
-and both salvage files, and imports a copy of the actual game. A failed
+and all three salvage files, and imports a copy of the actual game. A failed
 install leaves existing files alone. To reopen the copy in a new shell
 use the absolute path of its own models directory.
 
@@ -42,16 +43,29 @@ $env:LONESTAR_MODELS = 'D:\Games\LoneStar\models'
 godot --path 'D:\Games\LoneStar\src'
 ```
 
-Previously staged [Iron Exchange](../waco_exchange/README.md) art is optional.
-To keep an existing staged build, use the two prepare commands below with
-complete matching PCKs in a **new** models directory. Use the matching game
-revision and retain the two Iron Exchange model tags under its archive path.
+### Include the older Waco and Dallas sites
+
+Keep `LoneStarIron.zip` zipped next to the other files to load all 83
+[Iron Exchange](../waco_exchange/README.md) models. It is optional.
+Download the three loose salvage files for a smaller install without it.
+The installer checks the exact archive, refuses conflicting occupied slots,
+and checks the shared pickups against the existing individual checksums.
+It does not change any quest IDs or substitute one source for another.
+
+To rebuild that optional ZIP from local originals, run the existing Iron
+Exchange `stage.py --bound`, Godot import and `model_audit.gd` first in a
+separate copy. Then use the command below. Only the same 83 validated
+files produce the pinned ZIP. Keep it private and outside Git.
+
+```sh
+python tools/north/exchange.py /path/to/audited-copy/src/assets/archive /path/to/downloads
+```
 
 ## Find the scenes
 
 Coordinates are atlas east and north in metres. In the current corridor,
 add the corridor origin to `(east, height, -north)` to obtain world space.
-These descriptions identify routes and sightlines. They add no spawn points.
+These descriptions identify routes and sightlines. The wreck markers support return travel after discovery.
 
 | On the road | Where to turn | What to look for |
 | --- | --- | --- |
@@ -60,6 +74,8 @@ These descriptions identify routes and sightlines. They add no spawn points.
 | Crossbuck | Follow the bend to the rail crossing | Take the apron to the diner or approach from the signal cabin around the damaged rail. The crossing and both carriageways stay open. |
 | Cedar Break | Continue west to (−1,334, 11,240) | Slip in through the fence by the tractor. Both glasshouse doors connect to the beds. |
 | Mill lookout | Stay on the northwest road to (−543, 11,537) | A concrete stair behind the loading wreck leads to a shelter above the road. |
+| Tin Wing Filling Station | Climb past the blue billboard on the Stockyards road. Turn at the old fuel prices around (−1,052, 12,124). | Take the cracked service road. The pump crew salvaged a wing for shade. Search by the stranded truck for the spare, then take the tools by the pump. Follow the slope around the torn cabin to return. |
+| Trinity Wash | Stay on I-35. Leave through the broken guardrail near (410, 12,569). The map icon marks the detached wing. | Follow the fallen tower to the open cargo doors for the transponder. The rear of the upper deck meets the hillside. Follow the receiver and bunk to the original cockpit stairs. The side exit from the hold leads back to the highway. |
 | Eden | Take the existing Canyon Dam spur to (238, 1,951) | Turn on the apron, park and follow the low spring trail or take the high path over the dam. Both return via the relay. |
 | Vault 25 | From the relay, approach (253, 2,001) | Use the original door interaction. Follow the pressure equipment to the desk and cabinet. Salvage a circuit board and a metal toolbox. The spent pickups and opened gate survive a save and return. |
 
@@ -73,6 +89,11 @@ These descriptions identify routes and sightlines. They add no spawn points.
   0.28 m per stud. The road material uses four top-surface samples from
   8603000671 on the engine's existing visual and collision decks. It changes
   no bridge, rail, lane spline or southern texture assignment.
+- `content/zones/tin_wing.json` and `trinity_wash.json` own the three
+  salvage receipts. Their arrival points clear the wrecks, doors and highway.
+  Both sit in existing clearings. The roadside reservation list keeps the
+  original grass, tree and rock distribution. The separate `parcels.gd`
+  check compares every DFW and Waco lot before and after adding the markers.
 - `src/world/eden/works.json` places the dam, intake, boat and fittings.
   Authored groups check occupied slots before attaching. They retain the
   dynamic gate, original interaction and stable sector identities. The final
@@ -83,7 +104,7 @@ These descriptions identify routes and sightlines. They add no spawn points.
   use proximity collision. The renderer batches by species and level of
   detail. `groves.json` preserves the ten authored anchor IDs.
 - Remove a PCK while the game is closed to return that layer to stock art.
-  An unknown digest is rejected. The grade, fitted ramp and two native
+  An unknown digest is rejected. The grade, fitted ramp and five native
   salvage rows are part of the game revision and still function without
   optional art. Scarlet uses the existing character resolver. Her missing
   actor mesh remains a visibly marked fallback in this install.
@@ -109,7 +130,7 @@ It will not install a file that differs from this checkout's digest.
 ## Verification
 
 Use `jsonschema==4.26.0`. The geometry tests use the normal main scene and
-physics. The drive and walk scripts supply control inputs. The two long
+physics. The drive and walk scripts supply control inputs. The three long
 drives start with the walk to the truck at the Roundhouse. The Eden test
 sets up once at the spur, turns around, disembarks and drives out.
 
@@ -129,6 +150,11 @@ native_route() {
 }
 native_route north/visit --north
 native_route north/decks --north
+native_route north/parcels
+native_route north/recovery --north --models
+native_route north/recovery --north --models --wing
+native_route north/service_drive
+native_route north/drive --yard --metro
 native_route north/walk
 native_route north/drive --yard
 native_route north/drive --yard --chalk
@@ -140,9 +166,9 @@ native_route eden/threshold --mounted --works --models
 ```
 
 For source fallback, unset both `LONESTAR_MODELS` and `LONESTAR_ROADS` and
-repeat `north/visit`, `north/decks`, `eden/works` and `eden/threshold`
-without flags. `--mounted` requests trees, `--works` requests waterworks
-and `--models` checks that both salvage meshes resolved.
+repeat `north/visit`, `north/decks`, `north/recovery`, `eden/works` and
+`eden/threshold` without flags. Also run `native_route north/recovery --wing`. `--mounted` requests trees, `--works` requests waterworks
+and `--models` requires the relevant salvage meshes.
 
 Use `capture.gd` under a Forward+ display, with `QA_DIR` outside the
 repository and optional `NORTH_VIEWS` pointing to either views.json file.
@@ -150,3 +176,25 @@ repository and optional `NORTH_VIEWS` pointing to either views.json file.
 its real camera and render counters. Fixed-height cameras use the final
 field `"absolute"`. Terrain-relative cameras follow changes to the grade.
 Run repository renderer checks on the unmodified asset set separately.
+
+## Record a drive and a walk
+
+Use the staged copy from the commands above. Keep the graphics driver on
+Vulkan. The truck starts on the northwest road. Recording begins at north
+12,026 m. The ordinary steering controller turns off at the sign, parks
+and steps out. The player walks to the tools and uses the gameplay action.
+Both cameras and the HUD are in the game. A headless run only tests the route.
+
+```sh
+export NORTH_MOVIE="$(mktemp -d)"
+godot --fixed-fps 30 --resolution 1280x720 --audio-driver Dummy \
+  --rendering-method forward_plus --rendering-driver vulkan \
+  --path "$game/src" -s "$PWD/tools/north/arrival.gd"
+ffmpeg -framerate 30 -i "$NORTH_MOVIE/%05d.png" -an -c:v libx264 \
+  -crf 16 -pix_fmt yuv420p -movflags +faststart "$NORTH_MOVIE/arrival.mp4"
+```
+
+The capture directory must start empty. Allow space for lossless frames.
+`capture.csv` records the physics tick, camera position, focus prompt and
+renderer counters for every frame. Fixed simulation rate measures the route.
+It cannot establish live performance on a phone or an Arc card.

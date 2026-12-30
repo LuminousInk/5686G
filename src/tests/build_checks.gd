@@ -272,6 +272,8 @@ static func assault(game, check: Callable) -> void:
 	var door := BASE+Vector3(-.525,DECK+.02,1)
 	yard.placed[door].set_meta("open",false)
 	yard.placed[door].rotation.y = 0
+	# The actual closed door is another valid barrier. Give it the same fixture HP as both walls.
+	yard.placed[door].set_meta("hp",20)
 	var wall := BASE+Vector3(-1,DECK,-2)
 	yard.placed[wall].set_meta("hp",20)
 	yard.placed[BASE+Vector3(-1,DECK,0)].set_meta("hp",20)
@@ -288,7 +290,8 @@ static func assault(game, check: Callable) -> void:
 		await tree.physics_frame
 		if yard.placed.size()<count:
 			break
-	check.call(yard.placed.size()<count,"a sealed wall gets broken down")
+	print("SEALED_HUT_ACTUAL_BREAK door=",not yard.placed.has(door)," west_low=",not yard.placed.has(wall)," west_high=",not yard.placed.has(BASE+Vector3(-1,DECK,0)))
+	check.call(yard.placed.size()<count and (not yard.placed.has(door) or not yard.placed.has(wall) or not yard.placed.has(BASE+Vector3(-1,DECK,0))),"a sealed wall gets broken down")
 	game.targets.erase(enemy)
 	enemy.queue_free()
 	game.hp = game.progress.max_hp()

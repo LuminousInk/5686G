@@ -6,6 +6,8 @@ const PIECES := {
 	"lab":["lone_kit/49/model","c5b0d9196de34c2881c8c225cfb14a92"],
 	"stim":["lone_kit/76/model","97eff543ac9f41569ab280a6ebb8ee11"],
 	"saloon":["lone_kit/41/model","bcfc05da3d1e40b7a2aae366d960a2f1"],
+	"bus":["lone_kit/38/model","77980b9e18b743afa74566ae442ed9d8"],
+	"wreck":["lone_kit/46/model","2d9974c64d74454e9b3d8107fc715ea9"],
 	"highwayman":["lone_kit/44/model","1ce01ad4b09d4c59babc4a411e3c0065"],
 	"bike":["lone_kit/45/model","b93e669f04bc45679d32a905205dc11c"],
 	"service":["lone_kit/50/model","42a0d82b9e544470b9dc290bb17410ad"],
