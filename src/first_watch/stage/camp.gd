@@ -121,6 +121,12 @@ func aim_at(id: String) -> Vector3:
 	return global_position+xy(id)+Vector3.UP*h
 
 
+# A completed work order no longer has a camp interaction, but the actual
+# repaired physics truck can still be explicitly located in the world.
+func truck_locatable() -> bool:
+	return "truck" in record.fixed and is_instance_valid(game) and is_instance_valid(game.car) and game.car.is_inside_tree() and game.car.is_visible_in_tree() and game.car.collision_layer!=0 and game.car.global_position.is_finite()
+
+
 func usable(id: String) -> bool:
 	if id in people:
 		return people[id].visible

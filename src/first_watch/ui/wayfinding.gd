@@ -62,6 +62,10 @@ func update(delta: float) -> void:
 	if pin and Prefs.options.guidance and not game.car.driving:
 		if record.day>1 and pin==record.route:
 			position_3d = w.destination()
+		elif pin=="truck" and w.camp.truck_locatable():
+			# The repaired truck is no longer a camp work order. This is a
+			# direct bearing to its actual moving body, not a surveyed route.
+			position_3d = w.camp.aim_at(pin)+Vector3.UP*.63
 		elif w.camp.usable(pin):
 			position_3d = w.camp.aim_at(pin)
 			position_3d.y += 1. if pin in ConvoyState.CREW else .63

@@ -88,7 +88,7 @@ func _pick(id: String) -> void:
 	elif tab==1 and state.day>1 and selected==state.route:
 		state.tracked = selected
 		w.notice("On the road    /    "+Cast.CLAIMS[selected][1])
-	elif w.camp.usable(selected):
+	elif w.camp.usable(selected) or _truck_marker_action():
 		state.tracked = "" if selected==marked else selected
 		w.notice("Tracking   /   "+Posts.label(selected) if state.tracked else "Marker cleared")
 		w.cue("click")
@@ -147,7 +147,11 @@ func _draw() -> void:
 		match tab:
 			0: overview(right)
 			1: quote(right)
-			2: order(right)
+			2:
+				if selected=="truck" and "truck" in state.fixed:
+					_truck_location_detail(right)
+				else:
+					order(right)
 			3: rations(right)
 	scan(left)
 	scan(right)
@@ -177,7 +181,7 @@ func _entries(r: Rect2) -> void:
 		if hot:
 			box(row,Color(lime,.16),4,Color(lime,.78) if active else Color.TRANSPARENT,1 if active else 0)
 			draw_rect(Rect2(row.position,Vector2(4,row.size.y)),lime)
-		ink(row.grow_individual(-14,0,-148,0),Posts.label(id),BODY,25,lime if hot else BONE)
+		ink(row.grow_individual(-14,0,-148,0),_row_label(id),BODY,25,lime if hot else BONE)
 		ink(row.grow_individual(-274,0,-11,0),tag,TYPE,18,gold if id==marked or id==state.route else dim,2)
 
 
@@ -189,6 +193,8 @@ func _action() -> String:
 			return "Mark this route" if selected!=state.route else "Go to fire"
 		if selected==state.route:
 			return "Track destination"
+	if _truck_marker_action():
+		return "Clear marker" if selected==marked else "Locate truck"
 	if not w.camp.usable(selected):
 		return ""
 	return "Clear marker" if selected==marked else "Track in world"
@@ -249,7 +255,7 @@ func _compact_logbook() -> void:
 			var id: String = entries[list_offset+i]
 			var row := Rect2(left.position+Vector2(7.,5.+i*52.),Vector2(left.size.x-14.,46.))
 			target(id,row)
-			ink(relief(row,id==selected,cursor==id or selected==id),Posts.label(id),BODY,21,lime if id==selected else BONE,1)
+			ink(relief(row,id==selected,cursor==id or selected==id),_row_label(id),BODY,21,lime if id==selected else BONE,1)
 		if entries.size()>rows:
 			var half := (left.size.x-24.)*.5
 			button("list_prev",Rect2(left.position.x+8.,left.end.y-49.,half,44.),"Previous")
@@ -258,8 +264,10 @@ func _compact_logbook() -> void:
 	var third := (width-16.)/3.
 	button("back",Rect2(10.,footer,third,48.),"Close")
 	button("field",Rect2(18.+third,footer,third,48.),"Gear")
-	if _action():
-		button("commit",Rect2(26.+2.*third,footer,third,48.),"Select")
+	var action := _action()
+	if action:
+		var label := ("Clear" if selected==marked else "Locate") if _truck_marker_action() else "Select"
+		button("commit",Rect2(26.+2.*third,footer,third,48.),label)
 
 
 func _compact_detail(r: Rect2) -> void:
@@ -280,13 +288,47 @@ func _compact_detail(r: Rect2) -> void:
 			var note: Dictionary = w.book.leads[selected]
 			copy = (note.arrival if state.visited and state.route==selected else note.pitch) if selected in state.heard else Cast.PITCH[selected]
 		2:
-			copy = Posts.JOBS[selected][2]+"\n"
-			for key in ConvoyState.COSTS[selected]:
-				copy += "%s: %d / %d\n"%[CampLedger.NAMES[key],ledger.count(key),ConvoyState.COSTS[selected][key]]
-			copy += ledger.requirement(selected)
+			if selected=="truck" and "truck" in state.fixed:
+				copy = _truck_location_copy()
+			else:
+				copy = Posts.JOBS[selected][2]+"\n"
+				for key in ConvoyState.COSTS[selected]:
+					copy += "%s: %d / %d\n"%[CampLedger.NAMES[key],ledger.count(key),ConvoyState.COSTS[selected][key]]
+				copy += ledger.requirement(selected)
 		3:
 			copy = "Water %d / food %d / fuel %d L\n"%[ledger.count("water"),ledger.count("food"),state.fuel]
 			for key in ["metal_scrap","wood_scrap","rubber","circuitry"]:
 				copy += "%s: %d\n"%[CampLedger.NAMES[key],ledger.count(key)]
 			copy += ("Already collected." if selected in state.found else Posts.CLUES[selected])+"\n"+CampLedger.describe(ConvoyState.FINDS[selected])
 	paragraph(Rect2(p+Vector2(0.,35.),Vector2(width,r.size.y-49.)),copy,BODY,20,BONE)
+
+
+func _row_label(id: String) -> String:
+	# Rows already activate on ordinary click/Enter. Make the repaired
+	# truck's explicit action visible on the row as well as the footer.
+	if tab==2 and id=="truck" and "truck" in state.fixed:
+		if id==marked:
+			return "Clear truck marker"
+		if w.camp.truck_locatable():
+			return "Locate truck"
+	return Posts.label(id)
+
+
+func _truck_marker_action() -> bool:
+	# Locating requires a real current truck. A player may still clear their
+	# own stale marker when that truck is no longer visible/available.
+	return tab==2 and selected=="truck" and "truck" in state.fixed and (selected==marked or w.camp.truck_locatable())
+
+
+func _truck_location_copy() -> String:
+	if not w.camp.truck_locatable():
+		return "Truck location unavailable. Clear marker." if selected==marked else "Truck repaired. Its current position is unavailable."
+	var status := "Truck wrecked." if w.game.car.hp<=0 else "Truck repaired."
+	return status+"\nClear the marker when done." if selected==marked else status+"\nLocate marks the truck's current position."
+
+
+func _truck_location_detail(r: Rect2) -> void:
+	var p := r.position+Vector2(24,13)
+	var wid := r.size.x-48.
+	header(p,wid,Posts.label(selected),lime)
+	paragraph(Rect2(p+Vector2(0,70),Vector2(wid,126)),_truck_location_copy(),BODY,24,BONE)
