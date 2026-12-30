@@ -234,8 +234,11 @@ static func charge(check: Callable) -> void:
 		var hp: int = game.hp
 		var case_dazed := 0.0
 		var elapsed := 0
+		# A bystander in the way is no excuse to stop.
+		var bystander: Person = game.people.here.values()[0]
 		for i in 260:
 			elapsed = i+1
+			bystander.position = Vector3(0,0,21)
 			brain.act()
 			# Step off the line once it has set its feet.
 			game.player.move(Vector2(1,0) if dodge and brain.ploy.step==2 and game.player.position.x<3.4 else Vector2.ZERO)
