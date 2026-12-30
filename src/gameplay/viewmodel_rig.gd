@@ -27,6 +27,7 @@ var stride := 0.0
 var clock := 0.0
 var calm := 0.0
 var reload_left := 0.0
+var reload_duration := RELOAD
 var loading := 0
 var swap_left := 0.0
 var stow := 0.0
@@ -97,7 +98,10 @@ func fire(soft: bool, spec: Dictionary) -> void:
 
 
 func begin_reload(taken := 0) -> void:
-	reload_left = RELOAD
+	# Same existing presentation pace as the authored view; seating() stays unchanged.
+	var pace: float = (18-game.progress.bonus("reload"))/18.0
+	reload_duration = RELOAD*pace
+	reload_left = reload_duration
 	loading = taken
 	swap_left = 0
 
@@ -108,7 +112,7 @@ func seating() -> float:
 
 # Rounds still in the hand. The bag moved them already; the counter waits for the magazine to seat.
 func unseated() -> int:
-	return loading if reload_left>RELOAD*.34 else 0
+	return loading if reload_left>reload_duration*.34 else 0
 
 
 func _process(delta: float) -> void:
@@ -145,7 +149,7 @@ func _process(delta: float) -> void:
 
 
 func pose(bob: Vector3, hold: float) -> void:
-	var phase := 1-reload_left/RELOAD if reload_left>0 else 0.0
+	var phase := 1-reload_left/reload_duration if reload_left>0 else 0.0
 	var tilt := smoothstep(0,.2,phase)*(1-smoothstep(.76,1,phase))
 	var seat := smoothstep(.62,.66,phase)*(1-smoothstep(.66,.78,phase))
 	var drop := smoothstep(0,1,maxf(swap_left/SWAP,stow))
