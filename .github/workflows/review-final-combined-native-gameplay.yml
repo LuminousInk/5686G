@@ -1,0 +1,171 @@
+name: Exact Q native gameplay and strict saves using genuine fresh Phase3 only
+on:
+  push:
+    branches: [review/final-combined-native-gameplay-20261230]
+    paths: [.github/workflows/review-final-combined-native-gameplay.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      FINAL_SOURCE: 578283f8437ca2bcfd038f439366bfcfbd38cc0d
+      FINAL_TREE: 38f89827c0536402c650172dd754e0da0929c6cf
+      FINAL_INPUT_SHA: 540866be2479a768ffd1cf4fdc5251081d1e52f0be289507410fe002eac87856
+      QA_TIMEOUT: 2400s
+      LP_NUM_THREADS: '4'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 578283f8437ca2bcfd038f439366bfcfbd38cc0d
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Confirm immutable public source and pinned historical baseline
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$FINAL_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(git rev-parse HEAD:tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test ! -e tools/capture_teardown.gd
+          if ! git cat-file -e 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{commit}; then
+            git fetch --no-tags --depth=1 origin 78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          fi
+          test "$(git rev-parse 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{tree})" = 2c19d1d01327ae1c38f602318e203b4c07284b0a
+          original=0508be97326047c93b5d9e204229f8f3b0b66b14
+          if ! git cat-file -e "$original^{commit}"; then
+            git fetch --no-tags --depth=1 origin "$original"
+          fi
+          test "$(git rev-parse "$original^{tree}")" = 6d42a0f2e01f246aa1bff5d205af131b67c7f1be
+          python - <<'PY'
+          import subprocess
+          approved={"tools/check_hud.py":"a758e61c189b4d3d631bae98d148cb4cb664074d","tools/yard_current_reference.json":"121173e3ff5c7217c438a511171218a6f62aa5f9","artifacts/yard_current/0508be97/04_shed9_west_yard_gi_off.png":"5df65d9910c34d97da953584d4eb7bda65cc5c70","artifacts/yard_current/0508be97/04_shed9_west_yard_gi_on.png":"564cb637b9ec8466a09019e2d15a8742e90a86ea"}
+          changed=subprocess.check_output(["git","diff","--name-only","0508be97326047c93b5d9e204229f8f3b0b66b14","HEAD"],text=True).splitlines()
+          assert sorted(changed)==sorted(approved),(changed,approved)
+          assert len(changed)==len(set(changed)) and all(p.startswith("artifacts/yard_current/") or p in {"tools/check_hud.py","tools/yard_current_reference.json"} for p in changed)
+          for path,expected in approved.items():
+              assert subprocess.check_output(["git","rev-parse","HEAD:"+path],text=True).strip()==expected,path
+          PY
+          git diff "$original" HEAD --exit-code -- src content assets tools/evidence.py tools/capture_bookmarks.gd tools/render_qa.sh tools/check_budget.py tools/world_budget.py tools/verify.sh
+          git diff HEAD --exit-code -- src content tools assets
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/current-evidence"
+          printf '%s\n' "$FINAL_SOURCE" "$FINAL_TREE" > "$RUNNER_TEMP/current-evidence/source.txt"
+          git status --short
+          test "$(git rev-parse HEAD:tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())' > "$RUNNER_TEMP/current-evidence/render-inputs.txt"
+          test "$(cat "$RUNNER_TEMP/current-evidence/render-inputs.txt")" = "$FINAL_INPUT_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing Python dependencies
+        run: python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+      - name: Install software Vulkan
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+          dpkg-query -W xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core > "$RUNNER_TEMP/current-evidence/renderer-packages.txt"
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version > current-evidence/godot-version.txt
+      - name: Recover genuine fresh Q Phase3 proof only and retain failed Walk diagnostic
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/current-evidence"
+          old="$RUNNER_TEMP/targeted-hold.zip"
+          curl --fail --silent --show-error --location --proto '=https' \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header "Accept: application/vnd.github+json" \
+            --header "X-GitHub-Api-Version: 2022-11-28" \
+            --output "$old" \
+            https://api.github.com/repos/LuminousInk/5686G/actions/artifacts/18215976355/zip
+          echo '8ddc96961d7a77832bd0068c31f6e0bbdda8a7358f8a00053efb82a5fb5e7092  '"$old" | sha256sum -c -
+          test "$(stat -c %s "$old")" = 39672865
+          python - <<'PY'
+          import hashlib,json,os,re,zipfile
+          from pathlib import Path
+          import sys
+          sys.path.insert(0,"tools")
+          import evidence
+          out=Path(os.environ["RUNNER_TEMP"])/"current-evidence"
+          archive=Path(os.environ["RUNNER_TEMP"])/"targeted-hold.zip"
+          digest=os.environ["FINAL_INPUT_SHA"]
+          assert evidence.inputs()==digest
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None and len(z.namelist())==len(set(z.namelist()))
+              assert z.read("source.txt").decode().splitlines()==[os.environ["FINAL_SOURCE"],os.environ["FINAL_TREE"]]
+              assert z.read("render-inputs.txt").decode().strip()==digest
+              phase=z.read("phase3.log").decode()
+              assert "ACTUAL_PHASE3_WRAPPER_EXIT=0" in phase.splitlines()
+              assert "PASS HUD in all eight eye-level captures" in phase
+              assert "04_shed9_west_yard_gi_off.png independent current-source mean absolute environment delta 0.000/255 (limit 8; PASS)" in phase
+              assert "04_shed9_west_yard_gi_on.png independent current-source mean absolute environment delta 0.000/255 (limit 8; PASS)" in phase
+              assert not re.search(r"SCRIPT ERROR|ERROR:|Parse Error:",phase)
+              report_bytes=z.read("phase3_budget.json")
+              assert report_bytes==z.read("phase3/budget_report.json")
+              report=json.loads(report_bytes)
+              assert report["pass"] and report["render_inputs_sha256"]==digest
+              assert len(report["png_sha256"])==13
+              assert hashlib.sha256(report_bytes).hexdigest()+"  phase3_budget.json" in z.read("phase3_report.sha256").decode().splitlines()
+              for filename,expected in report["png_sha256"].items():
+                  assert hashlib.sha256(z.read("phase3/"+filename)).hexdigest()==expected
+              folder=out/"verified-phase3"
+              folder.mkdir()
+              for n in z.namelist():
+                  if n.startswith("phase3/") and not n.endswith("/"):
+                      assert len(Path(n).parts)==2 and ".." not in Path(n).parts
+                      (folder/Path(n).name).write_bytes(z.read(n))
+              assert evidence.pngs(folder)==report["png_sha256"]
+              for n in ("phase3.log","world-status.log","world-walk.log","world-walk-threads.log","world-mission.log","original-hold-recovery.json","prior-world-walk.log","prior-world-mission.log","prior-world-walk-threads.log","prior-phase3.log","phase3_report.sha256"):
+                  (out/n).write_bytes(z.read(n))
+              status=z.read("world-status.log").decode().splitlines()
+              assert len(status)==18 and len([line for line in status if line.startswith("ACTUAL_VIEW_PASS ")])==17
+              assert "ACTUAL_VIEW_HOLD walk wrapper=124 log=0" in status
+              assert "QA_NATIVE_EXIT status=0" in z.read("world-mission.log").decode().splitlines()
+              assert "ACTUAL_WRAPPER_EXIT=124" in z.read("world-walk.log").decode().splitlines()
+              (out/"phase3_budget.json").write_bytes(report_bytes)
+              Path("artifacts/phase3_budget.json").write_bytes(report_bytes)
+              print("ACTUAL_Q_PHASE3_RECOVERED",digest,"17/18 true world exits; Walk remains HOLD")
+          PY
+          python tools/check_budget.py "$out/verified-phase3" 2>&1 | tee "$out/phase3-independent-budget.log"
+          git diff --name-only HEAD | grep -Fx artifacts/phase3_budget.json
+          test "$(git diff --name-only HEAD)" = artifacts/phase3_budget.json
+      - name: Run unchanged complete verify.sh native gameplay, strict save, Scarlet and class witnesses
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR WORLD_VIEW
+          bash tools/verify.sh 2>&1 | tee "$RUNNER_TEMP/current-evidence/verify.log"
+          git diff HEAD --exit-code -- src content tools assets
+          grep -Eq '^RESULT passed=[1-9][0-9]* failed=0$' "$RUNNER_TEMP/current-evidence/verify.log"
+          grep -Fq 'PASS strict RPG data and references + save' "$RUNNER_TEMP/current-evidence/verify.log"
+          grep -Fq 'SCARLET_STREAMED_DIALOGUE_PASS' "$RUNNER_TEMP/current-evidence/verify.log"
+          grep -Eq '^CLASS_PICKER_SUMMARY [1-9][0-9]*/0$' "$RUNNER_TEMP/current-evidence/verify.log"
+          echo 'ACTUAL_Q_FULL_VERIFY_SH_NATIVE_EXIT=0; Walk renderer shutdown remains separate HOLD' | tee -a "$RUNNER_TEMP/current-evidence/verify.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-Q-native-gameplay-and-phase3-with-walk-HOLD
+          path: |
+            ${{ runner.temp }}/current-evidence/*.log
+            ${{ runner.temp }}/current-evidence/*.json
+            ${{ runner.temp }}/current-evidence/*.txt
+            ${{ runner.temp }}/current-evidence/*.sha256
+          if-no-files-found: error
+          retention-days: 7
