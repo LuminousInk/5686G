@@ -20,4 +20,9 @@ jobs:
           unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
           chmod +x godot
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Make immutable historical yard source available
+        run: |
+          historical=78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          git cat-file -e "${historical}^{commit}" || git fetch --no-tags --depth=1 origin "$historical"
+          test "$(git rev-parse "${historical}^{tree}")" = "2c19d1d01327ae1c38f602318e203b4c07284b0a"
       - run: bash tools/verify.sh
