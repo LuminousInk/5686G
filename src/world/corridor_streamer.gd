@@ -11,7 +11,8 @@ const Budget = preload("res://world/publish_budget.gd")
 const Resolver = preload("res://world/asset_tag_resolver.gd")
 const Relief = preload("res://world/relief.gd")
 const SLICE_US := Budget.LIMIT_US
-var southern := preload("res://world/south/antone/publisher.gd").new()
+const AntoneDispatch = preload("res://world/south/antone/dispatch.gd")
+var southern = preload("res://world/south/antone/publisher.gd").new()
 var budget: Budget
 var prepare_sector: Callable
 var catalog: Dictionary[String, Dictionary] = {}
@@ -39,6 +40,8 @@ var sector := ""
 
 func setup(owner_world: Node3D) -> void:
 	profile = owner_world.relief
+	if profile.antone_generation == AntoneDispatch.Gate.V2:
+		southern = AntoneDispatch.publisher_for(profile.antone_generation)
 	budget = owner_world.budget
 	atlas_offset = owner_world.position
 	top_level = true

@@ -51,6 +51,8 @@ func _ready() -> void:
 	game.name = "Game"
 	add_child(game)
 	game.add_child(preload("res://gameplay/cogito/reload_feedback.gd").new(game))
+	# Owner-private original container art follows accepted native baked layout only.
+	preload("res://private_preview/authentic_baked_containers.gd").mount(self,game)
 	if get_meta("campaign_opening",false) and preload("res://private_preview/source_quartermaster.gd").enabled():
 		add_child(preload("res://private_preview/source_quartermaster.gd").new())
 	if preload("res://private_preview/source_randy.gd").enabled():
