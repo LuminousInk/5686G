@@ -25,7 +25,7 @@
         "hp": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 250
+          "maximum": 315
         },
         "equipped_weapon_id": {
           "type": "string",
