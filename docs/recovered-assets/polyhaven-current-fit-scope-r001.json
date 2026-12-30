@@ -1,0 +1,836 @@
+{
+  "current_base": "0b1113b319002d837ca6769593478ca6323a2fd0",
+  "current_role_matches": 29,
+  "initial_allowlisted_existing": 6,
+  "held_other_current": 23,
+  "last_tow_only_if_exact_rows_present": 2,
+  "scope": "No current role/manifest global fallback. Missing source, source hash mismatch, material/fit failure or current genuine authored model keeps existing behavior/visual/collider. Source only, actual native witness pending.",
+  "instances": [
+    {
+      "zone": "belton",
+      "instance": "belton_water_07",
+      "role": "prop/water",
+      "expected_cc0_path": "res://archive/cc0/LS-6112B4C1B4.glb",
+      "current_raw_path": "res://assets/archive/LS-6112B4C1B4.glb",
+      "current_slot_path": "res://archive/prop/water.glb",
+      "collision": "static_box",
+      "size": [
+        0.176,
+        0.275,
+        0.131
+      ],
+      "original_transform": {
+        "pos": [
+          9,
+          0,
+          11
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    },
+    {
+      "zone": "boneyard",
+      "instance": "boneyard_generator_06",
+      "role": "prop/generator",
+      "expected_cc0_path": "res://archive/cc0/portable_generator.glb",
+      "current_raw_path": "res://assets/archive/LS-8CFAE5E447.glb",
+      "current_slot_path": "res://archive/prop/generator.glb",
+      "collision": "static_box",
+      "size": [
+        0.7,
+        1.3,
+        0.6
+      ],
+      "original_transform": {
+        "pos": [
+          -15,
+          0,
+          -21
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": true
+    },
+    {
+      "zone": "boneyard",
+      "instance": "boneyard_freight_crate_07",
+      "role": "prop/freight_crate",
+      "expected_cc0_path": "res://archive/cc0/wooden_crate_02.glb",
+      "current_raw_path": "res://assets/archive/LS-DF5CBBC069.glb",
+      "current_slot_path": "res://archive/prop/freight_crate.glb",
+      "collision": "static_box",
+      "size": [
+        0.85,
+        0.7,
+        0.65
+      ],
+      "original_transform": {
+        "pos": [
+          -14,
+          0,
+          -23
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": true
+    },
+    {
+      "zone": "boneyard",
+      "instance": "boneyard_welded_gate_08",
+      "role": "prop/welded_gate",
+      "expected_cc0_path": "res://archive/cc0/large_iron_gate.glb",
+      "current_raw_path": "res://assets/archive/LS-74ED4A1C7E.glb",
+      "current_slot_path": "res://archive/prop/welded_gate.glb",
+      "collision": "static_box",
+      "size": [
+        10,
+        3,
+        0.35
+      ],
+      "original_transform": {
+        "pos": [
+          -43,
+          0,
+          -74
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": true
+    },
+    {
+      "zone": "boneyard",
+      "instance": "boneyard_cutout_screen",
+      "role": "prop/welded_gate",
+      "expected_cc0_path": "res://archive/cc0/large_iron_gate.glb",
+      "current_raw_path": "res://assets/archive/LS-74ED4A1C7E.glb",
+      "current_slot_path": "res://archive/prop/welded_gate.glb",
+      "collision": "static_box",
+      "size": [
+        10,
+        3,
+        0.35
+      ],
+      "original_transform": {
+        "pos": [
+          94,
+          -0.27,
+          -88
+        ],
+        "rot_y": -18,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": true
+    },
+    {
+      "zone": "boneyard",
+      "instance": "boneyard_cutout_dynamo",
+      "role": "prop/generator",
+      "expected_cc0_path": "res://archive/cc0/portable_generator.glb",
+      "current_raw_path": "res://assets/archive/LS-8CFAE5E447.glb",
+      "current_slot_path": "res://archive/prop/generator.glb",
+      "collision": "static_box",
+      "size": [
+        0.7,
+        1.3,
+        0.6
+      ],
+      "original_transform": {
+        "pos": [
+          99,
+          -0.27,
+          -90
+        ],
+        "rot_y": 22,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": true
+    },
+    {
+      "zone": "boneyard",
+      "instance": "boneyard_cutout_set",
+      "role": "prop/circuitry",
+      "expected_cc0_path": "res://archive/cc0/LS-7E904C6F73.glb",
+      "current_raw_path": "res://assets/archive/LS-7E904C6F73.glb",
+      "current_slot_path": "res://archive/prop/circuitry.glb",
+      "collision": "static_box",
+      "size": [
+        0.414,
+        0.073,
+        0.398
+      ],
+      "original_transform": {
+        "pos": [
+          96,
+          -0.27,
+          -92
+        ],
+        "rot_y": 14,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": true
+    },
+    {
+      "zone": "cavern",
+      "instance": "cavern_vault_bunk_03",
+      "role": "prop/vault_bunk",
+      "expected_cc0_path": "res://archive/cc0/vintage_day_bed.glb",
+      "current_raw_path": "res://assets/archive/LS-7D6AC7BC75.glb",
+      "current_slot_path": "res://archive/prop/vault_bunk.glb",
+      "collision": "static_box",
+      "size": [
+        1,
+        1.3,
+        2
+      ],
+      "original_transform": {
+        "pos": [
+          -22,
+          0,
+          9
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    },
+    {
+      "zone": "cavern",
+      "instance": "cavern_vault_bunk_04",
+      "role": "prop/vault_bunk",
+      "expected_cc0_path": "res://archive/cc0/vintage_day_bed.glb",
+      "current_raw_path": "res://assets/archive/LS-7D6AC7BC75.glb",
+      "current_slot_path": "res://archive/prop/vault_bunk.glb",
+      "collision": "static_box",
+      "size": [
+        1,
+        1.3,
+        2
+      ],
+      "original_transform": {
+        "pos": [
+          -22,
+          0,
+          5
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    },
+    {
+      "zone": "cavern",
+      "instance": "cavern_vault_bunk_05",
+      "role": "prop/vault_bunk",
+      "expected_cc0_path": "res://archive/cc0/vintage_day_bed.glb",
+      "current_raw_path": "res://assets/archive/LS-7D6AC7BC75.glb",
+      "current_slot_path": "res://archive/prop/vault_bunk.glb",
+      "collision": "static_box",
+      "size": [
+        1,
+        1.3,
+        2
+      ],
+      "original_transform": {
+        "pos": [
+          -22,
+          0,
+          1
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    },
+    {
+      "zone": "cavern",
+      "instance": "cavern_vault_bunk_06",
+      "role": "prop/vault_bunk",
+      "expected_cc0_path": "res://archive/cc0/vintage_day_bed.glb",
+      "current_raw_path": "res://assets/archive/LS-7D6AC7BC75.glb",
+      "current_slot_path": "res://archive/prop/vault_bunk.glb",
+      "collision": "static_box",
+      "size": [
+        1,
+        1.3,
+        2
+      ],
+      "original_transform": {
+        "pos": [
+          -22,
+          0,
+          -3
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    },
+    {
+      "zone": "cavern",
+      "instance": "cavern_vault_bunk_07",
+      "role": "prop/vault_bunk",
+      "expected_cc0_path": "res://archive/cc0/vintage_day_bed.glb",
+      "current_raw_path": "res://assets/archive/LS-7D6AC7BC75.glb",
+      "current_slot_path": "res://archive/prop/vault_bunk.glb",
+      "collision": "static_box",
+      "size": [
+        1,
+        1.3,
+        2
+      ],
+      "original_transform": {
+        "pos": [
+          -22,
+          0,
+          -7
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    },
+    {
+      "zone": "cavern",
+      "instance": "cavern_shelter_entry_crate_08",
+      "role": "prop/freight_crate",
+      "expected_cc0_path": "res://archive/cc0/wooden_crate_02.glb",
+      "current_raw_path": "res://assets/archive/LS-DF5CBBC069.glb",
+      "current_slot_path": "res://archive/prop/freight_crate.glb",
+      "collision": "static_box",
+      "size": [
+        0.85,
+        0.7,
+        0.65
+      ],
+      "original_transform": {
+        "pos": [
+          -23.2,
+          0,
+          16
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    },
+    {
+      "zone": "cavern",
+      "instance": "cavern_shelter_entry_crate_09",
+      "role": "prop/freight_crate",
+      "expected_cc0_path": "res://archive/cc0/wooden_crate_02.glb",
+      "current_raw_path": "res://assets/archive/LS-DF5CBBC069.glb",
+      "current_slot_path": "res://archive/prop/freight_crate.glb",
+      "collision": "static_box",
+      "size": [
+        0.85,
+        0.7,
+        0.65
+      ],
+      "original_transform": {
+        "pos": [
+          -16.8,
+          0,
+          16
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    },
+    {
+      "zone": "cavern",
+      "instance": "cavern_shelter_checkin_10",
+      "role": "prop/counter",
+      "expected_cc0_path": "res://archive/cc0/metal_office_desk.glb",
+      "current_raw_path": "res://assets/archive/LS-66992DD285.glb",
+      "current_slot_path": "res://archive/prop/counter.glb",
+      "collision": "static_box",
+      "size": [
+        1.4,
+        0.76,
+        0.7
+      ],
+      "original_transform": {
+        "pos": [
+          -18,
+          0,
+          10
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    },
+    {
+      "zone": "cavern",
+      "instance": "cavern_shelter_storage_11",
+      "role": "prop/freight_crate",
+      "expected_cc0_path": "res://archive/cc0/wooden_crate_02.glb",
+      "current_raw_path": "res://assets/archive/LS-DF5CBBC069.glb",
+      "current_slot_path": "res://archive/prop/freight_crate.glb",
+      "collision": "static_box",
+      "size": [
+        0.85,
+        0.7,
+        0.65
+      ],
+      "original_transform": {
+        "pos": [
+          -18,
+          0,
+          4
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    },
+    {
+      "zone": "comanche_peak",
+      "instance": "comanche_peak_circuitry_06",
+      "role": "prop/circuitry",
+      "expected_cc0_path": "res://archive/cc0/LS-7E904C6F73.glb",
+      "current_raw_path": "res://assets/archive/LS-CBDF58DC61.glb",
+      "current_slot_path": "res://archive/prop/circuitry.glb",
+      "collision": "static_box",
+      "size": [
+        0.414,
+        0.073,
+        0.398
+      ],
+      "original_transform": {
+        "pos": [
+          -29,
+          0,
+          -28
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    },
+    {
+      "zone": "dealey",
+      "instance": "dealey_last_coach_radio",
+      "role": "prop/circuitry",
+      "expected_cc0_path": "res://archive/cc0/LS-7E904C6F73.glb",
+      "current_raw_path": "res://assets/archive/LS-BC44130B59.glb",
+      "current_slot_path": "res://archive/prop/circuitry.glb",
+      "collision": "static_box",
+      "size": [
+        0.45,
+        0.3,
+        0.28
+      ],
+      "original_transform": {
+        "pos": [
+          -63.36,
+          0,
+          -18.28
+        ],
+        "rot_y": 90,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    },
+    {
+      "zone": "dealey",
+      "instance": "dealey_union_supper",
+      "role": "prop/food",
+      "expected_cc0_path": "res://archive/cc0/long_life_food.glb",
+      "current_raw_path": "res://assets/archive/LS-4E15390A0F.glb",
+      "current_slot_path": "res://archive/prop/food.glb",
+      "collision": "static_box",
+      "size": [
+        0.16,
+        0.15,
+        0.16
+      ],
+      "original_transform": {
+        "pos": [
+          75.52,
+          0,
+          -151.35
+        ],
+        "rot_y": 90,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    },
+    {
+      "zone": "mart",
+      "instance": "mart_shopping_cart_07",
+      "role": "prop/shopping_cart",
+      "expected_cc0_path": "res://archive/cc0/industrial_storage_cart.glb",
+      "current_raw_path": "res://assets/archive/LS-46308EAAA3.glb",
+      "current_slot_path": "res://archive/prop/shopping_cart.glb",
+      "collision": "static_box",
+      "size": [
+        1,
+        1,
+        1.5
+      ],
+      "original_transform": {
+        "pos": [
+          7,
+          0,
+          17
+        ],
+        "rot_y": 44,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    },
+    {
+      "zone": "mart",
+      "instance": "mart_food_08",
+      "role": "prop/food",
+      "expected_cc0_path": "res://archive/cc0/long_life_food.glb",
+      "current_raw_path": "res://assets/archive/LS-4E15390A0F.glb",
+      "current_slot_path": "res://archive/prop/food.glb",
+      "collision": "static_box",
+      "size": [
+        0.5,
+        0.35,
+        0.5
+      ],
+      "original_transform": {
+        "pos": [
+          25,
+          0,
+          14
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    },
+    {
+      "zone": "mart",
+      "instance": "mart_water_09",
+      "role": "prop/water",
+      "expected_cc0_path": "res://archive/cc0/LS-6112B4C1B4.glb",
+      "current_raw_path": "res://assets/archive/LS-6112B4C1B4.glb",
+      "current_slot_path": "res://archive/prop/water.glb",
+      "collision": "static_box",
+      "size": [
+        0.176,
+        0.275,
+        0.131
+      ],
+      "original_transform": {
+        "pos": [
+          27,
+          0,
+          14
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    },
+    {
+      "zone": "mission",
+      "instance": "mission_first_aid_06",
+      "role": "prop/first_aid",
+      "expected_cc0_path": "res://archive/cc0/medical_box.glb",
+      "current_raw_path": "res://assets/archive/LS-7236F47136.glb",
+      "current_slot_path": "res://archive/prop/first_aid.glb",
+      "collision": "static_box",
+      "size": [
+        0.55,
+        0.4,
+        0.3
+      ],
+      "original_transform": {
+        "pos": [
+          45,
+          0,
+          -21
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    },
+    {
+      "zone": "nukees",
+      "instance": "nukees_rubber",
+      "role": "prop/rubber",
+      "expected_cc0_path": "res://archive/cc0/LS-4B89632273.glb",
+      "current_raw_path": "res://assets/archive/LS-4B89632273.glb",
+      "current_slot_path": "res://archive/prop/rubber.glb",
+      "collision": "static_box",
+      "size": [
+        0.7,
+        0.25,
+        0.7
+      ],
+      "original_transform": {
+        "pos": [
+          -18,
+          0,
+          17
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    },
+    {
+      "zone": "paluxy",
+      "instance": "paluxy_military_crate_15",
+      "role": "prop/military_crate",
+      "expected_cc0_path": "res://archive/cc0/wooden_crate_02.glb",
+      "current_raw_path": "res://assets/archive/LS-DF5CBBC069.glb",
+      "current_slot_path": "res://archive/prop/military_crate.glb",
+      "collision": "static_box",
+      "size": [
+        0.85,
+        0.7,
+        0.65
+      ],
+      "original_transform": {
+        "pos": [
+          -10,
+          0,
+          24
+        ],
+        "rot_y": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    },
+    {
+      "zone": "stockyards",
+      "instance": "stockyards_counter_06",
+      "role": "prop/counter",
+      "expected_cc0_path": "res://archive/cc0/metal_office_desk.glb",
+      "current_raw_path": "res://assets/archive/LS-DD6CA7808D.glb",
+      "current_slot_path": "res://archive/prop/counter.glb",
+      "collision": "static_box",
+      "size": [
+        2.06637,
+        0.88143,
+        1.05695
+      ],
+      "original_transform": {
+        "pos": [
+          -19,
+          0,
+          6
+        ],
+        "rot_y": 90,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    },
+    {
+      "zone": "stockyards",
+      "instance": "stockyards_counter_12",
+      "role": "prop/counter",
+      "expected_cc0_path": "res://archive/cc0/metal_office_desk.glb",
+      "current_raw_path": "res://assets/archive/LS-66992DD285.glb",
+      "current_slot_path": "res://archive/prop/counter.glb",
+      "collision": "static_box",
+      "size": [
+        1.4,
+        0.76,
+        0.7
+      ],
+      "original_transform": {
+        "pos": [
+          9,
+          0,
+          6
+        ],
+        "rot_y": -90,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    },
+    {
+      "zone": "stockyards",
+      "instance": "stockyards_counter_18",
+      "role": "prop/counter",
+      "expected_cc0_path": "res://archive/cc0/metal_office_desk.glb",
+      "current_raw_path": "res://assets/archive/LS-DD6CA7808D.glb",
+      "current_slot_path": "res://archive/prop/counter.glb",
+      "collision": "static_box",
+      "size": [
+        2.06637,
+        0.88143,
+        1.05695
+      ],
+      "original_transform": {
+        "pos": [
+          -19,
+          0,
+          -30
+        ],
+        "rot_y": 90,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    },
+    {
+      "zone": "stockyards",
+      "instance": "stockyards_waybill_phone",
+      "role": "prop/circuitry",
+      "expected_cc0_path": "res://archive/cc0/LS-7E904C6F73.glb",
+      "current_raw_path": "res://assets/archive/LS-19CEA5689A.glb",
+      "current_slot_path": "res://archive/prop/circuitry.glb",
+      "collision": "static_box",
+      "size": [
+        0.16,
+        0.15,
+        0.16
+      ],
+      "original_transform": {
+        "pos": [
+          61.83,
+          0,
+          -42.03
+        ],
+        "rot_y": -6,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "review_allowlist": false
+    }
+  ],
+  "last_tow_expected": {
+    "boneyard_tow_desk": {
+      "slot": "prop/counter",
+      "path": "res://archive/cc0/metal_office_desk.glb",
+      "sha256": "afc591a17be49bb928ba42738ab2d7a2951fa9c8849653d6d21599f426e648dd",
+      "source": "https://polyhaven.com/a/metal_office_desk"
+    },
+    "boneyard_tow_spare": {
+      "slot": "prop/rubber",
+      "path": "res://archive/cc0/LS-4B89632273.glb",
+      "sha256": "c389217d855d68fb7d4cddb2952492aa9a4dde2530b9539c5c73087d5b8e2495",
+      "source": "https://polyhaven.com/a/old_tyre"
+    }
+  }
+}

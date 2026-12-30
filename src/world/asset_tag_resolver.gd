@@ -1,6 +1,8 @@
 extends RefCounted
 
 const Civic = preload("res://world/civic.gd")
+const RecoveredCC0 = preload("res://world/recovered_cc0.gd")
+var recovered := RecoveredCC0.new()
 
 var slots: Dictionary
 var references: Dictionary
@@ -51,7 +53,7 @@ func lookup(item: Dictionary) -> String:
 			return prepared
 		return ""
 	if mounted.is_empty():
-		return ""
+		return recovered.path_for(item)
 	var direct: String = item.mesh_path
 	if mounted.has(direct):
 		return direct
@@ -60,7 +62,8 @@ func lookup(item: Dictionary) -> String:
 		return reference_paths[code]
 	if slot_paths.has(item.archive_key):
 		return slot_paths[item.archive_key]
-	return slot_paths.get(item.asset_tag,"")
+	var alias: String = slot_paths.get(item.asset_tag,"")
+	return alias if not alias.is_empty() else recovered.path_for(item)
 
 
 func tag(body: Node, item: Dictionary, path: String) -> void:
@@ -100,10 +103,19 @@ func create(item: Dictionary, steps: Variant = null) -> Node3D:
 	if path!="":
 		var model := (item.prefetched if item.has("prefetched") else load(path)) as PackedScene
 		if model:
-			visual.add_child(model.instantiate())
+			if recovered.is_selected(item,path):
+				if not recovered.mount(visual,model,size):
+					path = ""
+			else:
+				visual.add_child(model.instantiate())
 		else:
 			path = ""
 	tag(body,item,path)
+	if recovered.is_selected(item,path):
+		body.set_meta("resolved_source",recovered.record(item).source)
+		body.set_meta("resolved_tier","C")
+		body.set_meta("recovered_cc0_fit",visual.get_meta("recovered_cc0_fit"))
+
 	body.set_meta("label",data.label)
 	if path=="" and item.id.begins_with("capitol_") and preload("res://world/south/congress.gd").seat(item,body,visual,steps):
 		return body
