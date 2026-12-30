@@ -1,0 +1,176 @@
+class_name CampLedger
+extends RefCounted
+
+# Food and water are shared inventory units. A change either fits in its
+# entirety or costs nothing, including fuel, which lives in the convoy tank.
+const SALVAGE := ConvoyState.FINDS
+const JOBS := ConvoyState.COSTS
+const LOADS := ConvoyState.LOADS
+const PEOPLE := ConvoyState.SIZE
+const TRADES := {
+	"fuel":{"caps":-6,"fuel":4},
+	"water":{"caps":-5,"water":7},
+	"food":{"caps":-5,"food":7},
+	"rubber":{"caps":-4,"rubber":2},
+	"circuitry":{"caps":-5,"circuitry":2},
+	"metal_scrap":{"caps":-4,"metal_scrap":6},
+	"wood_scrap":{"caps":-3,"wood_scrap":6}
+}
+const NAMES := {"caps":"caps","fuel":"L fuel","ammo":"rounds","wood_scrap":"wood",
+	"metal_scrap":"metal","circuitry":"circuitry","rubber":"rubber","food":"food","water":"water"}
+var record: ConvoyState
+var bag: InventoryState
+
+
+func _init(state: ConvoyState, stock: InventoryState) -> void:
+	record = state
+	bag = stock
+
+
+func count(id: String) -> int:
+	return record.fuel if id == "fuel" else bag.count(id)
+
+
+func days(id: String) -> int:
+	return count(id) / PEOPLE
+
+
+static func describe(changes: Dictionary, signed := false) -> String:
+	var pieces := PackedStringArray()
+	for id in changes:
+		if changes[id]:
+			var plus := "+" if signed and changes[id]>0 else ""
+			pieces.append("%s%d %s" % [plus,changes[id],NAMES[id]])
+	return "   /   ".join(pieces)
+
+
+func missing(price: Dictionary) -> Dictionary:
+	var need := {}
+	for id in price:
+		if price[id]>count(id):
+			need[id] = price[id]-count(id)
+	return need
+
+
+func exchange(changes: Dictionary) -> bool:
+	var delta := changes.duplicate()
+	var liters = delta.get("fuel",0)
+	if not liters is int or record.fuel+liters<0 or record.fuel+liters>999:
+		return false
+	delta.erase("fuel")
+	if not bag.exchange(delta):
+		return false
+	record.fuel += liters
+	return true
+
+
+func take(id: String) -> bool:
+	if not record.active() or id not in SALVAGE or id in record.found or not exchange(SALVAGE[id]):
+		return false
+	record.found.append(id)
+	if record.tracked == id:
+		record.tracked = ""
+	return true
+
+
+func quote(id: String) -> Dictionary:
+	if id not in TRADES:
+		return {}
+	var trade: Dictionary = TRADES[id].duplicate()
+	if record.profile.get("deputy")=="ticket":
+		trade.caps += 1
+	return trade
+
+
+func buy(id: String) -> bool:
+	return record.active() and id in TRADES and exchange(quote(id))
+
+
+func requirement(id: String) -> String:
+	if not record.active() or id not in JOBS:
+		return "Unavailable"
+	if id in record.fixed:
+		return "Already complete"
+	if id == "reactor" and "randy" not in record.fixed:
+		return "Wake Randy first"
+	var need := missing(JOBS[id])
+	return "Need " + describe(need) if need else ""
+
+
+func complete(id: String) -> bool:
+	if requirement(id):
+		return false
+	var payment := {}
+	for key in JOBS[id]:
+		payment[key] = -JOBS[id][key]
+	if not exchange(payment):
+		return false
+	record.fixed.append(id)
+	if record.tracked == id:
+		record.tracked = ""
+	return true
+
+
+func listen(id: String) -> bool:
+	if not record.active() or id not in ConvoyState.CREW or id in record.heard:
+		return false
+	record.heard.append(id)
+	if record.tracked == id:
+		record.tracked = ""
+	return true
+
+
+func choose(id: String) -> bool:
+	if not record.first_night() or id not in record.heard:
+		return false
+	record.route = id
+	record.tracked = "fire"
+	return true
+
+
+func haul() -> Dictionary:
+	if not record.route:
+		return {}
+	var working := "truck" in record.fixed
+	if not working and record.day>1:
+		return {}
+	var loadout: Dictionary = LOADS[record.route].duplicate()
+	if working:
+		var extra: int = ConvoyState.AIMS[record.profile.aim].bonus.get("provisions",0)
+		for id in ["food","water"]:
+			loadout[id] = loadout.get(id,0) + 2 + extra
+	if "pickup" in record.fixed:
+		loadout.metal_scrap = loadout.get("metal_scrap",0) + 4
+		loadout.wood_scrap = loadout.get("wood_scrap",0) + 4
+	if "outrider" in record.fixed:
+		loadout.fuel = loadout.get("fuel",0) + 3
+		loadout.caps = loadout.get("caps",0) + 3
+	return loadout
+
+
+func forecast() -> Dictionary:
+	var delta := haul()
+	delta.water = delta.get("water",0) - PEOPLE + (PEOPLE if "still" in record.fixed else 0)
+	delta.food = delta.get("food",0) - PEOPLE
+	for id in delta:
+		# An overflowing delivery leaves its surplus at the source.
+		var limit := 999 if id == "fuel" else bag.limit(id)
+		delta[id] = mini(delta[id],limit-count(id))
+	return delta
+
+
+func shortage() -> Dictionary:
+	var problems := {}
+	var delta := forecast()
+	for id in ["water","food"]:
+		var left: int = count(id)+delta[id]
+		if left < 0:
+			problems[id] = -left
+	return problems
+
+
+func advance() -> bool:
+	if not record.active() or not record.route or record.day>=9999 or not exchange(forecast()):
+		return false
+	record.day += 1
+	return true

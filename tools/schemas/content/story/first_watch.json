@@ -1,0 +1,341 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "First watch. Each post gives depot X, Z in metres and facing in degrees.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "label",
+    "posts",
+    "treatment",
+    "report",
+    "leads",
+    "aisles",
+    "packed"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 36
+    },
+    "posts": {
+      "type": "object",
+      "required": [
+        "tent",
+        "fire",
+        "truck",
+        "pickup",
+        "outrider",
+        "colors",
+        "chair",
+        "ticket",
+        "vance",
+        "pilar",
+        "nettie",
+        "deacon",
+        "lyle",
+        "pallet",
+        "tires",
+        "barrel",
+        "breaker",
+        "crate",
+        "drain",
+        "locker",
+        "shelter",
+        "defense",
+        "randy",
+        "reactor",
+        "still"
+      ],
+      "propertyNames": {
+        "enum": [
+          "tent",
+          "fire",
+          "truck",
+          "pickup",
+          "outrider",
+          "colors",
+          "chair",
+          "ticket",
+          "vance",
+          "pilar",
+          "nettie",
+          "deacon",
+          "lyle",
+          "pallet",
+          "tires",
+          "barrel",
+          "breaker",
+          "crate",
+          "drain",
+          "locker",
+          "shelter",
+          "defense",
+          "randy",
+          "reactor",
+          "still"
+        ]
+      },
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "prefixItems": [
+          {
+            "type": "number",
+            "minimum": -45,
+            "maximum": 45
+          },
+          {
+            "type": "number",
+            "minimum": -45,
+            "maximum": 45
+          },
+          {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        ]
+      }
+    },
+    "treatment": {
+      "type": "object",
+      "required": [
+        "wake",
+        "rib",
+        "breath",
+        "tray",
+        "sew",
+        "fire"
+      ],
+      "properties": {
+        "wake": {
+          "$ref": "#/$defs/speech"
+        },
+        "rib": {
+          "$ref": "#/$defs/speech"
+        },
+        "breath": {
+          "$ref": "#/$defs/speech"
+        },
+        "tray": {
+          "$ref": "#/$defs/speech"
+        },
+        "sew": {
+          "$ref": "#/$defs/speech"
+        },
+        "fire": {
+          "$ref": "#/$defs/speech"
+        }
+      },
+      "additionalProperties": false
+    },
+    "report": {
+      "type": "object",
+      "required": [
+        "feet",
+        "raid",
+        "loss",
+        "seven",
+        "track",
+        "yard",
+        "home",
+        "days",
+        "rank",
+        "pass",
+        "power",
+        "water",
+        "work",
+        "source",
+        "rest"
+      ],
+      "properties": {
+        "feet": {
+          "$ref": "#/$defs/speech"
+        },
+        "raid": {
+          "$ref": "#/$defs/speech"
+        },
+        "loss": {
+          "$ref": "#/$defs/speech"
+        },
+        "seven": {
+          "$ref": "#/$defs/speech"
+        },
+        "track": {
+          "$ref": "#/$defs/speech"
+        },
+        "yard": {
+          "$ref": "#/$defs/speech"
+        },
+        "home": {
+          "$ref": "#/$defs/speech"
+        },
+        "days": {
+          "$ref": "#/$defs/speech"
+        },
+        "rank": {
+          "$ref": "#/$defs/speech"
+        },
+        "pass": {
+          "$ref": "#/$defs/speech"
+        },
+        "power": {
+          "$ref": "#/$defs/speech"
+        },
+        "water": {
+          "$ref": "#/$defs/speech"
+        },
+        "work": {
+          "$ref": "#/$defs/speech"
+        },
+        "source": {
+          "$ref": "#/$defs/speech"
+        },
+        "rest": {
+          "$ref": "#/$defs/speech"
+        }
+      },
+      "additionalProperties": false
+    },
+    "leads": {
+      "type": "object",
+      "required": [
+        "ticket",
+        "vance",
+        "pilar",
+        "deacon",
+        "lyle",
+        "nettie"
+      ],
+      "properties": {
+        "ticket": {
+          "$ref": "#/$defs/lead"
+        },
+        "vance": {
+          "$ref": "#/$defs/lead"
+        },
+        "pilar": {
+          "$ref": "#/$defs/lead"
+        },
+        "deacon": {
+          "$ref": "#/$defs/lead"
+        },
+        "lyle": {
+          "$ref": "#/$defs/lead"
+        },
+        "nettie": {
+          "$ref": "#/$defs/lead"
+        }
+      },
+      "additionalProperties": false
+    },
+    "aisles": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 96,
+      "uniqueItems": true,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number",
+          "minimum": -42,
+          "maximum": 42
+        }
+      }
+    },
+    "packed": {
+      "type": "object",
+      "required": [
+        "ticket",
+        "fire",
+        "colors",
+        "chair",
+        "shelter",
+        "pallet",
+        "truck",
+        "pickup"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ticket": {
+          "$ref": "#/properties/posts/additionalProperties"
+        },
+        "fire": {
+          "$ref": "#/properties/posts/additionalProperties"
+        },
+        "colors": {
+          "$ref": "#/properties/posts/additionalProperties"
+        },
+        "chair": {
+          "$ref": "#/properties/posts/additionalProperties"
+        },
+        "shelter": {
+          "$ref": "#/properties/posts/additionalProperties"
+        },
+        "pallet": {
+          "$ref": "#/properties/posts/additionalProperties"
+        },
+        "truck": {
+          "$ref": "#/properties/posts/additionalProperties"
+        },
+        "pickup": {
+          "$ref": "#/properties/posts/additionalProperties"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "speech": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 170
+    },
+    "lead": {
+      "type": "object",
+      "required": [
+        "deputy",
+        "memory",
+        "pitch",
+        "ask",
+        "answer",
+        "route",
+        "echo",
+        "arrival"
+      ],
+      "properties": {
+        "deputy": {
+          "$ref": "#/$defs/speech"
+        },
+        "memory": {
+          "$ref": "#/$defs/speech"
+        },
+        "pitch": {
+          "$ref": "#/$defs/speech"
+        },
+        "ask": {
+          "$ref": "#/$defs/speech"
+        },
+        "answer": {
+          "$ref": "#/$defs/speech"
+        },
+        "route": {
+          "$ref": "#/$defs/speech"
+        },
+        "echo": {
+          "$ref": "#/$defs/speech"
+        },
+        "arrival": {
+          "$ref": "#/$defs/speech"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

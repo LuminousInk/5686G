@@ -1,0 +1,187 @@
+extends Node3D
+
+# All garments and hair share the original Quaternius skeleton and bind pose.
+# Only material overrides change. Packed meshes and animation clips are shared.
+const PARTS = "res://first_watch/actors/"
+const BODIES = ["male", "female"]
+const HAIR = ["SimpleParted", "Buzzed", "Buns", "Long", ""]
+const SKIN = ["fff5ef", "f3ded0", "ddb29b", "c19074", "97614e", "704639"]
+const TINT = ["413837", "754839", "b96742", "edc47a", "a49c96", "efe6d1"]
+const DYES = ["9e693c", "88342a", "59614a", "365965", "343c4c", "c7bca0"]
+const CANVAS = preload("res://first_watch/actors/duck.gdshader")
+const CLOTH = preload("res://first_watch/actors/canvas.gdshader")
+
+var rig: Node3D
+var skel: Skeleton3D
+var anim: AnimationPlayer
+var form := -1
+var outfit := {}
+var materials := {}
+var action := ""
+var reach
+var shapes := {}
+var blink_time := 1.64
+var blink_count := 0
+var inflection := .0
+var warmth := .0
+var talking := .0
+var jaw := .0
+var phoneme := .0
+var age := .0
+var facial_motion := true
+
+
+func dress(look: Dictionary) -> void:
+	var index := int(look.get("body", 0))
+	if form != index:
+		if is_instance_valid(rig):
+			rig.free()
+		form = index
+		rig = load(PARTS + BODIES[index] + ".glb").instantiate()
+		add_child(rig)
+		skel = rig.get_node("Rig/Skeleton3D")
+		anim = rig.get_node("AnimationPlayer")
+		reach = preload("res://first_watch/actors/reach.gd").new()
+		skel.add_child(reach)
+		shapes.clear()
+		for mesh in skel.get_children():
+			if not mesh is MeshInstance3D:
+				continue
+			# The poses move the head well outside its standing bounds.
+			mesh.extra_cull_margin = .93
+			for i in mesh.get_blend_shape_count():
+				var key := String(mesh.mesh.get_blend_shape_name(i))
+				if not key in shapes:
+					shapes[key] = []
+				shapes[key].append([mesh,i])
+		anim.animation_finished.connect(_ended)
+		action = ""
+	outfit = look.duplicate()
+	blink_time = .93+.37*int(look.get("skin",0))+.216*int(look.get("dye",0))
+	inflection = float(look.get("brow",.36))
+	warmth = float(look.get("warmth",.08))
+	materials.clear()
+	var hair := "Hair" + String(HAIR[look.get("hair", 0)])
+	var jacket := bool(look.get("coat", false))
+	for part in skel.get_children():
+		if not part is MeshInstance3D:
+			continue
+		var key := String(part.name)
+		part.visible = true
+		if key.begins_with("Hair"):
+			part.visible = key == hair or (key == "HairBeard" and bool(look.get("beard", 0)))
+		if "Pauldron" in key or "Bracer" in key:
+			part.visible = bool(look.get("plates", false))
+		if key == "Scarf":
+			part.visible = bool(look.get("scarf", true))
+		if key == "Webbing":
+			part.visible = jacket
+		if part.visible:
+			part.material_override = _material(key, look)
+	if action.is_empty():
+		pose("rest")
+
+
+func _material(key: String, look: Dictionary) -> Material:
+	if key == "Hands" and look.get("gloves",false):
+		var glove := StandardMaterial3D.new()
+		glove.albedo_color = Color("92a69e")
+		glove.roughness = .58
+		glove.normal_enabled = true
+		glove.normal_texture = load(PARTS + BODIES[form] + "_n.webp")
+		glove.normal_scale = .31
+		return glove
+	if key in ["Jacket","Scarf","Webbing"] or key.begins_with("Sleeve"):
+		if not materials.has("duck"):
+			var duck := ShaderMaterial.new()
+			duck.shader = CANVAS
+			duck.set_shader_parameter("dye", Color(DYES[look.get("dye",0)]))
+			duck.set_shader_parameter("band", Color(DYES[look.get("band",1)]))
+			materials.duck = duck
+		return materials.duck
+	var cloth := key.begins_with("Coat")
+	var base: String = BODIES[form]
+	var tint := Color(SKIN[look.get("skin", 0)])
+	if cloth:
+		base = "jeans" if key == "CoatLegs" else "boots" if key.begins_with("CoatFeet") else "coat"
+	elif key.begins_with("Hair") or key == "Eyebrows":
+		base = "hair2" if key in ["HairLong","HairBuns"] or key == "Eyebrows" and form == 1 else "hair1"
+		tint = Color(TINT[look.get("tint", 0)])
+	elif key == "Eyes":
+		base = "eye"
+		tint = Color.WHITE
+	if materials.has(base):
+		return materials[base]
+	if cloth:
+		var cloth_material := ShaderMaterial.new()
+		cloth_material.shader = CLOTH
+		cloth_material.set_shader_parameter("cloth", load(PARTS + "coat.webp"))
+		cloth_material.set_shader_parameter("stitch", load(PARTS + "coat_n.webp"))
+		var pigment := Color("414851") if base == "jeans" else Color(DYES[look.get("dye",0)])
+		cloth_material.set_shader_parameter("pigment", Color("554137") if base == "boots" else pigment)
+		materials[base] = cloth_material
+		return cloth_material
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = load(PARTS + base + ".webp")
+	mat.albedo_color = tint
+	mat.roughness = .24 if base == "eye" else .83
+	mat.metallic_specular = .19
+	if base in BODIES:
+		mat.normal_enabled = true
+		mat.normal_scale = .52
+		mat.normal_texture = load(PARTS + base + "_n.webp")
+	elif base.begins_with("hair"):
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	materials[base] = mat
+	return mat
+
+
+func pose(id: String, blend := .2, offset := 0.0) -> void:
+	if action == id or not anim.has_animation(id):
+		return
+	var snap := action.is_empty()
+	action = id
+	anim.play(id, 0.0 if snap else blend)
+	if snap or offset > 0:
+		anim.seek(offset, true)
+
+
+func _ended(id: StringName) -> void:
+	if id == "pass" or id == "take":
+		pose("rest")
+	else:
+		anim.play(id, .12)
+
+
+func point(joint: String) -> Transform3D:
+	return skel.global_transform * skel.get_bone_global_pose(skel.find_bone(joint))
+
+
+func mount(prop: Node3D, joint: String) -> BoneAttachment3D:
+	var hook := BoneAttachment3D.new()
+	skel.add_child(hook)
+	hook.bone_name = joint
+	hook.add_child(prop)
+	return hook
+
+
+func _morph(id: String, value: float) -> void:
+	for row in shapes.get(id,[]):
+		row[0].set_blend_shape_value(row[1],value)
+
+
+func _process(delta: float) -> void:
+	if not facial_motion or not is_visible_in_tree() or not skel:
+		return
+	age += delta
+	blink_time -= delta
+	if blink_time<-.171:
+		blink_count += 1
+		blink_time = 2.34+1.42*(.5+.5*sin(blink_count*4.13+float(form)))+.19*inflection
+	var blink := smoothstep(-.015,.062,-blink_time)*(1.-smoothstep(.085,.167,-blink_time))
+	_morph("Close",blink)
+	_morph("Concern",inflection+.046*sin(1.83*age)+.14*talking)
+	_morph("Soft",warmth)
+	jaw = lerpf(jaw,talking,1.-exp(-delta*33.))
+	_morph("Jaw",jaw)
+	_morph("Round",phoneme*jaw)

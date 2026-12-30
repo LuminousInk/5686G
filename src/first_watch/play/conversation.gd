@@ -1,0 +1,117 @@
+extends RefCounted
+
+const Cast = preload("res://first_watch/story/roster.gd")
+var w
+var person := ""
+var line := ""
+var queue := []
+var text := ""
+var final := false
+var remaining := .0
+var answers := {}
+
+
+func open(director, id: String) -> void:
+	w = director
+	person = id
+	final = false
+	w.freeze()
+	w.portrait.meet(id)
+	var record: ConvoyState = w.game.convoy
+	queue = []
+	if record.profile.deputy==id and not w.game.story.has("deputy_"+person):
+		queue.append("deputy")
+	if id in record.heard:
+		queue.append("echo")
+	else:
+		queue.append_array(["memory","pitch"])
+	_next()
+
+
+func _next() -> void:
+	answers.clear()
+	line = queue.pop_front()
+	text = w.book.leads[person][line]
+	if line=="deputy":
+		w.game.story.mark("deputy_"+person)
+	if line=="pitch":
+		if w.ledger.listen(person):
+			w.game.story.mark("met_"+person)
+			w.cue("discover")
+			w.checkpoint()
+	w.portrait.speech(true)
+	remaining = w.voice.say(w.camp.actors[person],person+"_"+line,text)
+	if queue or final:
+		w.sub.speak(person,text,"Leave" if final else "Continue","bye")
+		return
+	if line!="answer":
+		answers.ask = w.book.leads[person].ask
+	if line=="echo":
+		answers.again = "Tell me about the "+Cast.CLAIMS[person][3].to_lower().trim_prefix("a ")+"."
+	if w.game.convoy.route!=person:
+		answers.plan = "Mark "+Cast.CLAIMS[person][1]+" for tomorrow."
+	else:
+		answers.plan = "What will you bring back?"
+	if person=="ticket":
+		answers.trade = "What do we have to trade?"
+	answers.bye = "I’ll be back."
+	w.sub.speak(person,text,"","bye",answers)
+
+
+func advance(id: String) -> void:
+	if id=="bye":
+		close()
+		return
+	if id in ["advance","play"]:
+		if queue:
+			_next()
+		elif final:
+			close()
+		return
+	if not answers.has(id):
+		return
+	match id:
+		"again": queue = ["pitch"]
+		"ask": queue = ["answer"]
+		"plan":
+			if w.game.convoy.route==person:
+				close()
+				w.field.show_fire()
+				return
+			if w.ledger.choose(person):
+				w.checkpoint()
+				w.cue("plan")
+				final = true
+				queue = ["route"]
+			else:
+				close()
+				return
+		"trade":
+			close()
+			w.field.trade()
+			return
+		_: return
+	_next()
+
+
+func tick(delta: float) -> void:
+	if remaining<=0.:
+		return
+	remaining -= delta
+	if remaining<=.42:
+		w.portrait.speech(false)
+	if remaining<=0. and queue:
+		_next()
+
+
+func close() -> void:
+	if final:
+		w.notice("Tomorrow   /   "+Cast.CLAIMS[person][1])
+	elif person in w.game.convoy.heard:
+		w.notice(Cast.CLAIMS[person][0]+"   /   "+Cast.CLAIMS[person][1])
+	person = ""
+	final = false
+	queue.clear()
+	w.voice.stop()
+	w.portrait.close()
+	w.back_out()

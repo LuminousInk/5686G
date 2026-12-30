@@ -1,0 +1,240 @@
+extends RefCounted
+
+# First watch. Medical cues are clocked. The first report has two answers,
+# a physical handoff and a power switch. Registration owns a draft until sign.
+const Treatment = preload("res://first_watch/stage/treatment.gd")
+const Commission = preload("res://first_watch/play/commission.gd")
+const Prefs = preload("res://first_watch/ui/preferences.gd")
+const MEDICAL := [[.54,3.19,"wake"],[3.41,7.19,"rib"],[7.34,9.22,"breath"],
+	[12.04,14.24,"tray"],[16.29,19.56,"sew"],[20.53,24.49,"fire"]]
+const RESCUE := {"survivors":"Who else made it?","yard":"Where did you take me?"}
+var w
+var phase := ""
+var time := .0
+var ward: Treatment
+var line := ""
+var queue := []
+var remain := .0
+var breathed := false
+var draft := {}
+
+
+func setup(director) -> void:
+	w = director
+	w.creator.signed.connect(sign_record)
+	w.creator.leave.connect(back_to_switch)
+
+
+func begin() -> void:
+	w.freeze()
+	phase = "treatment"
+	ward = Treatment.new()
+	ward.admit(w.camp)
+	time = 20.495 if Prefs.options.treatment else .0
+	_ward(time)
+
+
+func _ward(second: float) -> void:
+	var before := time
+	time = second
+	if w.field_test and not breathed and time>=8.42 and time<12.0:
+		time = 8.42
+		if line!="wait":
+			line = "wait"
+			w.sub.speak("vance","Slow breath out.","Breathe out")
+		ward.sample(time)
+		return
+	var key := ""
+	for beat in MEDICAL:
+		if time>=beat[0] and time<beat[1]:
+			key = beat[2]
+	if time>=Treatment.END:
+		phase = "cot"
+		w.voice.stop()
+		w.sub.speak("","","Get up")
+	elif key!=line or not w.sub.visible:
+		line = key
+		var words: String = w.book.treatment.get(line,"")
+		if words:
+			w.voice.say(ward.doctor,"vance_"+line,words)
+		else:
+			w.voice.stop()
+		w.sub.speak("vance",words,"Skip treatment" if time<20.49 else "Get up")
+	for beat in [[8.68,"touch"],[9.25,"lift"],[11.85,"tray"],[13.94,"stitch"],
+			[15.83,"stitch"],[17.72,"stitch"],[19.23,"cloth"]]:
+		if before<beat[0] and time>=beat[0]:
+			w.cue(beat[1])
+	ward.sample(minf(time,Treatment.END))
+	if time<1.01:
+		w.sub.fade = 1.-smoothstep(.05,1.,time)
+		w.sub.queue_redraw()
+	elif w.sub.fade:
+		w.sub.fade = 0.
+		w.sub.queue_redraw()
+
+
+func _rise() -> void:
+	phase = "rise"
+	time = .0
+	w.voice.stop()
+	w.sub.speak("","","")
+	w.cue("cloth")
+
+
+func _feet() -> void:
+	ward.stand(Treatment.WALK)
+	ward.leave()
+	ward = null
+	w.sub.fade = .0
+	phase = ""
+	w.back_out()
+	w.overlay.appear(6.)
+
+
+func report() -> void:
+	w.freeze()
+	w.portrait.meet("ticket")
+	phase = "report"
+	queue = ["feet","raid","loss","reply"]
+	_next()
+
+
+func _next() -> void:
+	w.voice.stop()
+	if queue.is_empty():
+		if phase=="debrief":
+			_end()
+		else:
+			phase = "give"
+			time = .0
+			w.portrait.hand_over()
+			w.sub.speak("","","Take the TX-77")
+		return
+	line = queue.pop_front()
+	if line=="reply":
+		w.portrait.speech(false)
+		w.sub.speak("ticket",w.book.report.loss,"","pause",RESCUE)
+		remain = -1.
+		return
+	var text: String = w.book.report[line]
+	w.portrait.speech(true)
+	w.sub.speak("ticket",text,"Continue")
+	remain = w.voice.say(w.camp.actors.ticket,"ticket_"+line,text)
+	if line=="loss":
+		remain += .82
+
+
+func _switch() -> void:
+	phase = "power"
+	w.portrait.pass_at(w.portrait.GIVE)
+	var copy: String = w.book.report.power
+	w.sub.speak("ticket",copy,"Power on")
+	w.voice.say(w.camp.actors.ticket,"ticket_power",copy)
+	var device = w.portrait.device
+	w.sub.switch_position = w.portrait.camera.unproject_position(device.to_global(device.KEY))
+
+
+func _boot() -> void:
+	w.voice.stop()
+	time = 0.
+	phase = "boot"
+	w.cue("power")
+	w.sub.speak("","","")
+
+
+func _register() -> void:
+	phase = "create"
+	w.sub.hide()
+	w.creator.open(draft,w.game.armory.weapons,w.field_test)
+	w.cue("success")
+
+
+func back_to_switch() -> void:
+	draft = w.creator.draft.duplicate()
+	w.creator.face.idle()
+	w.creator.hide()
+	w.portrait.boot_at(-1.)
+	_switch()
+
+
+func sign_record(profile: Dictionary) -> void:
+	if phase!="create" or not Commission.sign_manifest(w.game,profile):
+		return
+	w.creator.face.idle()
+	w.creator.hide()
+	w.cue("seal")
+	w.portrait.close()
+	w.camp.sync(w.game.convoy,true)
+	w.bind_stock()
+	w.checkpoint()
+	w.portrait.meet("ticket")
+	phase = "debrief"
+	queue = ["water","work","source","rest"]
+	_next()
+
+
+func _end() -> void:
+	w.game.story.mark("heard_brief")
+	w.portrait.close()
+	w.back_out()
+	phase = ""
+	w.overlay.appear(9.)
+	w.checkpoint()
+
+
+func advance(id: String) -> void:
+	match phase:
+		"treatment":
+			if line=="wait":
+				breathed = true
+				w.cue("breath")
+			elif time<20.48:
+				time = 20.53
+				_ward(time)
+			else:
+				_rise()
+		"cot": _rise()
+		"report","debrief":
+			if line=="reply":
+				if not RESCUE.has(id):
+					return
+				queue = ["seven","track","yard","home","days","rank","pass"]
+				if id=="yard":
+					queue = ["yard","home","seven","days","rank","pass"]
+			_next()
+		"give": _switch()
+		"power": _boot()
+		"boot":
+			if time>=1.5:
+				_register()
+
+
+func tick(delta: float) -> void:
+	match phase:
+		"treatment": _ward(time+delta)
+		"rise":
+			time += delta
+			ward.stand(time)
+			w.sub.fade = smoothstep(.12,.451,time)*(1.-smoothstep(.95,1.56,time))
+			w.sub.queue_redraw()
+			if time>=Treatment.WALK:
+				_feet()
+		"report","debrief":
+			if remain>0.:
+				remain -= delta
+				if remain<=.44:
+					w.portrait.speech(false)
+				if remain<=.0:
+					_next()
+		"give":
+			time += delta
+			w.portrait.pass_at(minf(time,w.portrait.GIVE))
+			if time>=w.portrait.GIVE:
+				_switch()
+		"boot":
+			time += delta
+			w.portrait.boot_at(time)
+			if time>1.55 and not w.sub.cue:
+				w.sub.speak("","","Register")
+			if time>=w.portrait.READ:
+				_register()

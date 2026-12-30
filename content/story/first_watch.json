@@ -1,0 +1,534 @@
+{
+  "schema_version": 1,
+  "label": "Brazos Boneyard",
+  "posts": {
+    "tent": [
+      -11.55,
+      -26.08,
+      0
+    ],
+    "fire": [
+      -10.45,
+      -21.31,
+      7
+    ],
+    "truck": [
+      -17.23,
+      -21.41,
+      31
+    ],
+    "pickup": [
+      -5.34,
+      -26.54,
+      17
+    ],
+    "outrider": [
+      6.45,
+      -26.19,
+      -6
+    ],
+    "colors": [
+      -14.14,
+      -21.21,
+      12
+    ],
+    "chair": [
+      -12.12,
+      -19.68,
+      143
+    ],
+    "ticket": [
+      -11.95,
+      -20.93,
+      174
+    ],
+    "vance": [
+      -10.04,
+      -23.53,
+      -17
+    ],
+    "pilar": [
+      -14.37,
+      -19.89,
+      -105
+    ],
+    "nettie": [
+      -8.78,
+      -20.92,
+      -103
+    ],
+    "deacon": [
+      -6.12,
+      -15.78,
+      -21
+    ],
+    "lyle": [
+      -2.17,
+      -20.85,
+      61
+    ],
+    "pallet": [
+      -8.32,
+      -23.98,
+      -24
+    ],
+    "tires": [
+      -14.76,
+      -17.49,
+      -13
+    ],
+    "barrel": [
+      -17.09,
+      -18.48,
+      16
+    ],
+    "breaker": [
+      -3.13,
+      -18.13,
+      -40
+    ],
+    "crate": [
+      -6.43,
+      -13.45,
+      -31
+    ],
+    "drain": [
+      5.81,
+      -21.18,
+      12
+    ],
+    "locker": [
+      -10,
+      -18,
+      0
+    ],
+    "shelter": [
+      -8.34,
+      -26.56,
+      0
+    ],
+    "defense": [
+      -9.12,
+      -14.83,
+      28
+    ],
+    "randy": [
+      -6,
+      -11,
+      0
+    ],
+    "reactor": [
+      -3,
+      -9,
+      0
+    ],
+    "still": [
+      -2.54,
+      -24.36,
+      -25
+    ]
+  },
+  "treatment": {
+    "wake": "Hey. There you are. Stay still.",
+    "rib": "Bullet stopped against a rib. I’m going to lift it out.",
+    "breath": "Slow breath out.",
+    "tray": "There. You can keep that.",
+    "sew": "Three stitches. Those’ll hold.",
+    "fire": "Mara’s by the fire. She’s been asking for you."
+  },
+  "report": {
+    "feet": "On your feet already? I owe Vance a bottle.",
+    "raid": "Mutants hit the convoy at the bridge. They boxed us in with our own trucks.",
+    "loss": "The captain’s dead. She held the door open while we pulled you out.",
+    "seven": "Seven of us here, counting you. Some of the others were taken alive.",
+    "track": "Two sets of tracks bent north. The rest got churned up when the bridge went.",
+    "yard": "We came looking for the Brazos Boneyard. Shed’s still standing. There’s a fence we can mend.",
+    "home": "Every safe stop on this road is gone. We settle here or we don’t settle at all.",
+    "days": "Ironhide scouts will smell that diesel. Deacon reckons a few days.",
+    "rank": "I checked the roll twice. You outrank everybody left.",
+    "pass": "This was hers. Go on, take it.",
+    "power": "The red switch. It’ll need a name.",
+    "water": "Three days of water, six of food. Seven mouths. When either one runs out, we die.",
+    "work": "Pilar needs fuel, rubber and metal for all three rigs. We’ll need wood for bunks and a barricade.",
+    "source": "That locomotive has a fusion reactor. Barely a trickle, but enough for lights. Lyle knows which parts it’s missing.",
+    "rest": "Talk to the others. Six people, six directions. Come back to the fire when you know where to send us."
+  },
+  "leads": {
+    "ticket": {
+      "deputy": "You want me at your right hand? Then you get the honest figures. Even when you ask how I’m doing.",
+      "memory": "I found a second ledger in the captain’s boot. We never carried two. I’d have known.",
+      "pitch": "It lists us as freight. Half-Life Syndicate stamp, Fort Worth Stockyards. I’d start northwest.",
+      "ask": "Is my name in there?",
+      "answer": "In pencil. Everyone else is ink. And a price in the margin that’d buy us a bridge.",
+      "route": "I’ll send the loose page with a runner. They can wonder where the rest went.",
+      "echo": "There’s one line in the stock book that doesn’t get a price. Your name, in the captain’s hand.",
+      "arrival": "Behind the auction bell you find a freight tag stitched to a torn sleeve. Someone has scratched out your price."
+    },
+    "vance": {
+      "deputy": "I’ll stand beside you. You sit down if you start seeing two of me.",
+      "memory": "You asked me to get a letter out of your coat. You were very particular about it for somebody unconscious.",
+      "pitch": "Wax seal. The Order of the Ashen Rose. I’d take it down to Mission San José. Their clinic still boils water.",
+      "ask": "Who signed it?",
+      "answer": "Nobody. It’s a list of blood types. I know five of the names and I’d like to know why they do.",
+      "route": "I’ll wrap it in oilcloth. They can read it while we fill the cans.",
+      "echo": "The seal’s intact. It took some doing to get it out of your coat that way.",
+      "arrival": "A tray outside the mission clinic holds five clean vials. The labels match the letter, right down to the spelling mistake."
+    },
+    "pilar": {
+      "deputy": "I’ve always wanted a desk. Can it go in the cab?",
+      "memory": "Hear that little tick? That’s the engine cooling. Means I got to turn it off myself.",
+      "pitch": "Somebody threw us a tow chain in the smoke. Asphalt Comanches. Their yard’s north at Nuk-ee’s, in Hillsboro.",
+      "ask": "Why help us?",
+      "answer": "Good question. Last time I saw that chain it was wrapped around a truck we buried my brother in.",
+      "route": "I’ll give them back their chain. They can pay us in fuel for bringing it all this way.",
+      "echo": "Clean break on that chain. Somebody cut us loose before the bridge came down.",
+      "arrival": "A tow hook hangs from the pump island. The number on its shank matches the chain. Beside it, a fresh chalk arrow points to the chop shop."
+    },
+    "deacon": {
+      "deputy": "Right hand. Good. I’m deaf in my left ear.",
+      "memory": "A Ranger patrol waved us through that roadblock. One of them called the captain by name.",
+      "pitch": "They were missing before we hit the bridge. I’d go south. Ask the Texas Rangers at the New Austin Capitol.",
+      "ask": "You think they sold us out?",
+      "answer": "I think somebody took the trouble to put a uniform on a man who wore his gun backward.",
+      "route": "I’ll send the badge number ahead. Let’s see who salutes.",
+      "echo": "That roadblock went up after the last supply run. I checked the tire marks.",
+      "arrival": "A casualty board stands just inside the railings. The badge number from the bridge belongs to a Ranger dead since last spring."
+    },
+    "lyle": {
+      "deputy": "All right. If I say duck, I mean it the first time.",
+      "memory": "No. 6 is feeding the shed. Fusion, if you can believe it. Two good sockets and a third I wouldn’t lick.",
+      "pitch": "Its radio called out when we rolled in. Wattz Electronics answered. The fab at Taylor, southeast. They’ll have parts.",
+      "ask": "What did they say?",
+      "answer": "My name. Three times. I was just getting used to being the one doing that.",
+      "route": "I’ll send a parts list. In the morning I’ll see if it still knows me.",
+      "echo": "There’s a bad fuse in the return. Wake Randy, he’ll show you the panel.",
+      "arrival": "A maintenance printer starts up as you approach the fab. It spits out a punch card for Lyle. His shift began eighty years ago."
+    },
+    "nettie": {
+      "deputy": "Of course I will. You’ll tell me when we’re down to the last cup. I’ll tell the others.",
+      "memory": "I put out seven bowls. Fool thing to do, I thought. Then the doctor stuck her head out and asked for a spoon.",
+      "pitch": "Look what’s growing in this tin. Eden sent it up from Canyon Dam. Southwest. If they’ve water to spare for basil, I’d go there.",
+      "ask": "Who brought it?",
+      "answer": "A girl with a scar across her palm. It said help on the bottom of the tin. I’ve still got it.",
+      "route": "I’ll put a little water by for that cutting. We’ll bring it home some company.",
+      "echo": "Come close. Rub that leaf between your fingers. Been a long time since I smelled anything green.",
+      "arrival": "Under the spillway, a handprint in red clay marks a buried tin. There’s a packet of basil seed inside and a map of the intake pipes."
+    }
+  },
+  "aisles": [
+    [
+      -11.86,
+      -26.3
+    ],
+    [
+      -11.66,
+      -24.29
+    ],
+    [
+      -11.62,
+      -22.97
+    ],
+    [
+      -12.97,
+      -22.02
+    ],
+    [
+      -13.52,
+      -20.36
+    ],
+    [
+      -13.38,
+      -19.03
+    ],
+    [
+      -15.16,
+      -18.4
+    ],
+    [
+      -15.88,
+      -18.04
+    ],
+    [
+      -16.41,
+      -17.68
+    ],
+    [
+      -15.46,
+      -16.7
+    ],
+    [
+      -14.32,
+      -16.4
+    ],
+    [
+      -12.7,
+      -16.24
+    ],
+    [
+      -11.49,
+      -15.1
+    ],
+    [
+      -11.19,
+      -14.24
+    ],
+    [
+      -9.51,
+      -13.13
+    ],
+    [
+      -8.11,
+      -14.63
+    ],
+    [
+      -8.59,
+      -16.6
+    ],
+    [
+      -7.69,
+      -17.22
+    ],
+    [
+      -7.44,
+      -18.91
+    ],
+    [
+      -8.22,
+      -19.44
+    ],
+    [
+      -10.45,
+      -19.7
+    ],
+    [
+      -12,
+      -18.99
+    ],
+    [
+      -7.62,
+      -21.63
+    ],
+    [
+      -8.86,
+      -22.45
+    ],
+    [
+      -10.96,
+      -22.38
+    ],
+    [
+      -6.64,
+      -22.72
+    ],
+    [
+      -5.58,
+      -21.2
+    ],
+    [
+      -4.85,
+      -19.6
+    ],
+    [
+      -2.73,
+      -22.82
+    ],
+    [
+      -2.37,
+      -19.59
+    ],
+    [
+      -1.18,
+      -20.58
+    ],
+    [
+      -1.07,
+      -18.28
+    ],
+    [
+      -1.22,
+      -23.4
+    ],
+    [
+      0.73,
+      -23.39
+    ],
+    [
+      1.61,
+      -23.4
+    ],
+    [
+      2.46,
+      -23.35
+    ],
+    [
+      3.31,
+      -23.5
+    ],
+    [
+      4.34,
+      -23.51
+    ],
+    [
+      4.76,
+      -22.69
+    ],
+    [
+      4.28,
+      -20.17
+    ],
+    [
+      5.79,
+      -19.56
+    ],
+    [
+      8.76,
+      -19.64
+    ],
+    [
+      8.76,
+      -22.96
+    ],
+    [
+      9.68,
+      -25.18
+    ],
+    [
+      4.22,
+      -17.63
+    ],
+    [
+      3.28,
+      -15.58
+    ],
+    [
+      3.23,
+      -12.51
+    ],
+    [
+      3.05,
+      -8.19
+    ],
+    [
+      1.21,
+      -8.15
+    ],
+    [
+      -0.54,
+      -8.04
+    ],
+    [
+      -0.98,
+      -10.33
+    ],
+    [
+      -1.26,
+      -14.63
+    ],
+    [
+      -3.63,
+      -15.24
+    ],
+    [
+      -4.65,
+      -17.24
+    ],
+    [
+      -5.26,
+      -15.13
+    ],
+    [
+      -4.25,
+      -12.33
+    ],
+    [
+      -2.57,
+      -11.59
+    ],
+    [
+      -6.55,
+      -12.3
+    ],
+    [
+      -7.87,
+      -11.36
+    ],
+    [
+      -8.12,
+      -8.79
+    ],
+    [
+      -5.04,
+      -8.4
+    ],
+    [
+      -5.04,
+      -10.44
+    ],
+    [
+      -6.22,
+      -18.78
+    ],
+    [
+      -7.48,
+      -24.43
+    ],
+    [
+      -9.48,
+      -24.86
+    ],
+    [
+      -13.94,
+      -25.06
+    ],
+    [
+      -15.26,
+      -25.34
+    ],
+    [
+      -16.44,
+      -24.88
+    ]
+  ],
+  "packed": {
+    "ticket": [
+      -7.93,
+      -17.16,
+      119
+    ],
+    "fire": [
+      -6.43,
+      -17.87,
+      -57
+    ],
+    "colors": [
+      -8.78,
+      -19.27,
+      0
+    ],
+    "chair": [
+      -5.53,
+      -19.05,
+      -34
+    ],
+    "shelter": [
+      -2.48,
+      -20.75,
+      0
+    ],
+    "pallet": [
+      -4.68,
+      -16.68,
+      39
+    ],
+    "truck": [
+      -2.48,
+      -14.44,
+      0
+    ],
+    "pickup": [
+      4.48,
+      -12.92,
+      0
+    ]
+  }
+}
