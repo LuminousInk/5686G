@@ -50,6 +50,14 @@
                   "type": "number",
                   "minimum": 0,
                   "maximum": 300
+                },
+                "job": {
+                  "enum": [
+                    "plots",
+                    "power",
+                    "tanker",
+                    "wall"
+                  ]
                 }
               },
               "required": [
@@ -60,6 +68,11 @@
             },
             "minItems": 1,
             "maxItems": 10
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
           }
         },
         "required": [
