@@ -90,6 +90,8 @@ func fix(id: String) -> void:
 		project(id)
 		return
 	w.camp.sync(game.convoy)
+	if id=="randy":
+		game.story.reconcile_convoy_randy()
 	w.cue("repair" if id in ["truck","pickup","outrider","randy","reactor"] else "build")
 	w.notice(Posts.label(id)+" ready"+("   /   Parked in the east bay" if id=="truck" else ""))
 	w.back_out()
@@ -188,6 +190,7 @@ func dawn() -> void:
 	if "shelter" in state.fixed:
 		game.hp = mini(game.hp+20,game.progress.max_hp())
 	w.camp.sync(state)
+	game.story.reconcile_convoy_randy()
 	game.director.hours.now.clear()
 	game.director.hours._process(0.)
 	game.news.hush()

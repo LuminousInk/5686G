@@ -185,6 +185,7 @@ func restored() -> void:
 	trail.signature.clear()
 	bind_stock()
 	camp.sync(game.convoy)
+	game.story.reconcile_convoy_randy()
 	Commission.night(game)
 	if portrait.speaker:
 		portrait.close()
