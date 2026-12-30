@@ -34,6 +34,9 @@ var lob: TruckLob
 var wreck: TruckWreck
 var sound := TruckSound.new()
 var trail := TruckTrail.new()
+var owner_variant_marker: Dictionary={}
+var allow_legacy_variant_load:=false
+var variant_start_failed:=false
 
 
 func _ready() -> void:
@@ -42,7 +45,18 @@ func _ready() -> void:
 	trunk.catalog = game.bag.catalog
 	position = HOME
 	rotation.y = HOME_YAW
-	build(game.data("vehicles/truck"))
+	var choice: Dictionary=preload("res://vehicles/owner_fleet_choice.gd").consume()
+	if not choice.is_empty():
+		if build_measured(choice.config,choice.id,choice.fit):
+			owner_variant_marker=choice.marker
+			allow_legacy_variant_load=choice.initial_legacy
+		else:
+			# Existing Continue preflight must deny; never silently use this
+			# temporary stock body to interpret a marked/selected checkpoint.
+			variant_start_failed=true
+			build(game.data("vehicles/truck"))
+	else:
+		build(game.data("vehicles/truck"))
 	body.setup(self)
 	view = TruckView.new(self)
 	guns = TruckGuns.new(self)
@@ -57,7 +71,7 @@ func _ready() -> void:
 	sockets.roof_mount = Visuals.pivot(body.pitch,"RoofMount")
 	sockets.hood_mount = body.marks.HoodMount
 	sockets.bumper_mount = body.marks.BumperMount
-	sockets.chassis_armor = Visuals.pivot(body,"Armor",Vector3(0,.86,.05))
+	sockets.chassis_armor = body.marks.Armor if not measured_fit.is_empty() else Visuals.pivot(body,"Armor",Vector3(0,.86,.05))
 	guns.fit()
 	crashed.connect(impact)
 	stranded.connect(unstick)
@@ -70,7 +84,7 @@ func max_hull() -> int:
 
 
 func enter_vehicle() -> bool:
-	if driving or game.hp<=0 or game.player.position.distance_to(position)>4.6 or game.modal:
+	if driving or game.hp<=0 or game.modal or (not space.board_near() if not measured_fit.is_empty() else game.player.position.distance_to(position)>4.6):
 		return false
 	if game.watch!=null and (not game.convoy.active() or not "truck" in game.convoy.fixed):
 		game.notify("The convoy truck needs repair first.")
@@ -127,6 +141,9 @@ func leave(at: Vector3) -> void:
 
 func toggle_camera() -> void:
 	if driving:
+		if not measured_fit.is_empty() and measured_fit.camera.hood==null:
+			game.notify("Chase view only for this owner vehicle.")
+			return
 		view.hood = not view.hood
 		view.gaze = Vector2.ZERO
 
@@ -140,7 +157,12 @@ func velocity_at(point: Vector3) -> Vector3:
 
 
 func roughness() -> float:
-	return spec.surfaces[wheels[2].surface].loose
+	if measured_fit.is_empty():
+		return spec.surfaces[wheels[2].surface].loose
+	var total:=0.0
+	for wheel in wheels:
+		total+=float(spec.surfaces[wheel.surface].loose)
+	return total/maxi(1,wheels.size())
 
 
 func gear_text() -> String:
@@ -280,6 +302,10 @@ func touch_down() -> void:
 func unstick() -> void:
 	var pose = space.clear(Vector3(position.x,position.y,position.z),rotation.y)
 	if pose==null:
+		if not measured_fit.is_empty():
+			freeze=true
+			game.notify("No clear ground for the selected owner vehicle.")
+			return
 		pose = Transform3D(Basis(Vector3.UP,HOME_YAW),HOME)
 	global_transform = pose
 	linear_velocity = Vector3.ZERO

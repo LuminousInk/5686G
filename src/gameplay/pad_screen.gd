@@ -214,7 +214,7 @@ func header(box: Rect2, page: Dictionary) -> float:
 # Tabs sit on the bottom rule; the open one is boxed.
 func footer(box: Rect2, page: Dictionary) -> float:
 	if flat_touch_portrait():return portrait_pad_footer(box,page)
-	if Front.touch and kind=="pause":return preload("res://gameplay/pad_pause_actions.gd").paint(self,box,page.keys)
+	if Front.touch and (kind=="pause" or kind=="mounts" and not game.car.bay.owner_offer.is_empty()):return preload("res://gameplay/pad_pause_actions.gd").paint(self,box,page.keys)
 	var y := box.end.y-small-4
 	if kind=="pad":
 		var letters: int = "".join(game.pad.TABS).length()+game.pad.TABS.size()*2

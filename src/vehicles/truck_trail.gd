@@ -8,6 +8,7 @@ var car
 var clouds := []
 var smoke: CPUParticles3D
 var marks := TruckMarks.new()
+var dust_indices: Array[int]=[2,3]
 
 
 func setup(vehicle) -> void:
@@ -15,8 +16,13 @@ func setup(vehicle) -> void:
 	name = "Trail"
 	top_level = true
 	car.add_child(self)
+	if not car.measured_fit.is_empty():
+		dust_indices.clear()
+		for i in car.wheels.size():
+			if absf(car.wheels[i].hub.z-float(car.spec.axles.rear))<.025:
+				dust_indices.append(i)
 	var few: bool = Picture.simple()
-	for i in 2:
+	for i in dust_indices.size():
 		clouds.append(cloud(9 if few else 20,1.5,.5,2.3))
 	smoke = cloud(6 if few else 10,.9,.14,.7)
 	smoke.color = Color(.2,.19,.18,.3)
@@ -70,8 +76,8 @@ func cloud(amount: int, life: float, small: float, large: float) -> CPUParticles
 
 func tick() -> void:
 	var speed: float = absf(car.pace())
-	for i in 2:
-		var wheel: TruckWheel = car.wheels[i+2]
+	for i in dust_indices.size():
+		var wheel: TruckWheel = car.wheels[dust_indices[i]]
 		var node: CPUParticles3D = clouds[i]
 		var loose: float = car.spec.surfaces[wheel.surface].loose
 		var thick := clampf(speed/19,0,1)*loose+clampf((wheel.slip-1.5)/7,0,1)*(.35+loose)
@@ -82,11 +88,11 @@ func tick() -> void:
 			node.initial_velocity_min = .5+thick
 			node.initial_velocity_max = 1.4+thick*2.2
 	var engine: TruckEngine = car.engine
-	smoke.emitting = car.running and (engine.load>.55 and engine.rpm<3000 or speed<2)
+	smoke.emitting = car.body.marks.has("Exhaust") and car.running and (engine.load>.55 and engine.rpm<3000 or speed<2)
 	if smoke.emitting:
 		smoke.global_position = car.body.marks.Exhaust.global_position
 		smoke.color.a = .1+.32*engine.load
 		smoke.initial_velocity_max = .5+engine.load*1.4
-	for i in 4:
+	for i in (4 if car.measured_fit.is_empty() else car.wheels.size()):
 		marks.skid(i,car.wheels[i])
 	marks.flush()

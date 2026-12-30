@@ -576,6 +576,29 @@
                   ]
                 }
               }
+            },
+            "owner_variant": {
+              "type": "object",
+              "required": [
+                "id",
+                "asset_sha256",
+                "profile_sha256"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                },
+                "asset_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "profile_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
             }
           }
         },
@@ -1236,6 +1259,44 @@
                 "properties": {
                   "hp": {
                     "maximum": 280
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "runtime": {
+            "required": [
+              "vehicle"
+            ],
+            "properties": {
+              "vehicle": {
+                "required": [
+                  "owner_variant"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "runtime": {
+            "required": [
+              "convoy"
+            ],
+            "properties": {
+              "convoy": {
+                "properties": {
+                  "fixed": {
+                    "contains": {
+                      "const": "truck"
+                    }
                   }
                 }
               }

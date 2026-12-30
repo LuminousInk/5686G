@@ -27,13 +27,15 @@ var spin := 0.0
 var slip := 0.0
 var forward := Vector3.BACK
 var bristle := Vector2.ZERO
+var measured := false
 
 
-func _init(config: Dictionary, at: Vector3, weight: float) -> void:
+func _init(config: Dictionary, at: Vector3, weight: float, fit: Dictionary={}) -> void:
 	spec = config
-	radius = config.axles.radius
+	measured = not fit.is_empty()
+	radius = float(fit.radius) if measured else config.axles.radius
 	hub = at
-	front = at.z>0
+	front = bool(fit.steer) if measured else at.z>0
 	side = signf(at.x)
 	static_load = weight
 
@@ -57,7 +59,10 @@ func sense(space: PhysicsDirectSpaceState3D, query: PhysicsRayQueryParameters3D,
 	var middle := low-1
 	var tilt := 0.0
 	grounded = false
-	for x: float in PROBES:
+	for stock_probe: float in PROBES:
+		# Stock four-wheel probe positions remain exact. The optional actual
+		# measured wheel uses the same normalized tread offsets at its radius.
+		var x: float = stock_probe*radius/.46 if measured else stock_probe
 		var round_off := sqrt(radius*radius-x*x)
 		query.from = home+along*x+up*REACH
 		query.to = home+along*x+up*(low-round_off)

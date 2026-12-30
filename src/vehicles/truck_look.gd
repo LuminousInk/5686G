@@ -21,6 +21,7 @@ var beam: SpotLight3D
 var lit := false
 var before := Transform3D.IDENTITY
 var now := Transform3D.IDENTITY
+var source_wheels: Array[Dictionary] = []
 
 
 func setup(vehicle) -> void:
@@ -28,6 +29,9 @@ func setup(vehicle) -> void:
 	name = "Chassis"
 	top_level = true
 	car.add_child(self)
+	if not car.measured_fit.is_empty() and car.measured_fit.scope=="full":
+		setup_measured()
+		return
 	model = Visuals.mount(self,{"mesh_path":MODEL},["Body","Wheel"])
 	var hub: Node3D = model.find_child("Wheel",true,false) if model else null
 	if hub:
@@ -65,6 +69,30 @@ func setup(vehicle) -> void:
 	snap()
 
 
+# Actual existing original model and its original wheels, never clone a
+# stock hub for an owner variant. Full measured profile was reviewed before
+# construction; chassis-only evidence cannot reach this path.
+func setup_measured() -> void:
+	var fit: Dictionary=car.measured_fit
+	model=fit.model
+	model.transform=fit.alignment*model.transform
+	add_child(model)
+	for row in fit.wheels:
+		source_wheels.append(row)
+	for id: String in MARKS:
+		if fit.anchors[id]!=null:
+			marks[id]=Visuals.pivot(self,id,TruckChassis.vector(fit.anchors[id]))
+	marks.Armor=Visuals.pivot(self,"Armor",TruckChassis.vector(fit.anchors.Armor))
+	var roof_at:=TruckChassis.vector(fit.anchors.RoofGun)
+	roof=Visuals.pivot(self,"RoofGun",roof_at)
+	pitch=Visuals.pivot(roof,"GunPitch",TruckChassis.vector(fit.anchors.GunPitch)-roof_at)
+	# The existing VehicleBay owns its own current authored accessory
+	# visuals. Original source body geometry is not a stock gun component.
+	gun_parts=[]
+	lamps()
+	snap()
+
+
 func part(id: String) -> Node3D:
 	return model.find_child(id,true,false) as Node3D if model else null
 
@@ -97,15 +125,19 @@ func tyre(node: Node3D) -> void:
 
 func lamps() -> void:
 	for id in ["HeadlampL","HeadlampR","TailL","TailR"]:
+		if not marks.has(id):
+			continue
 		var front: bool = id.begins_with("Head")
 		var glow := ShotFx.sprite(.5 if front else .3,Color("ffe2b0") if front else Color("ff2a12"),1.6 if front else 1.9)
 		glow.position = Vector3(0,0,.05 if front else -.05)
 		glow.hide()
 		marks[id].add_child(glow)
 		(heads if front else tails).append(glow)
+	if not source_wheels.is_empty() and not (marks.has("HeadlampL") and marks.has("HeadlampR")):
+		return # No invented beam position for an unresolved original source.
 	# One shared beam without shadows is all a phone should pay for.
 	beam = SpotLight3D.new()
-	beam.position = Vector3(0,1.02,2.7)
+	beam.position = (marks.HeadlampL.position+marks.HeadlampR.position)*.5 if not source_wheels.is_empty() else Vector3(0,1.02,2.7)
 	beam.rotation = Vector3(-.055,PI,0)
 	beam.spot_range = 75
 	beam.spot_attenuation = .7
@@ -118,10 +150,11 @@ func lamps() -> void:
 
 
 func light(on: bool) -> void:
-	lit = on
-	beam.visible = on
+	lit = on and (is_instance_valid(beam) or not heads.is_empty())
+	if is_instance_valid(beam):
+		beam.visible = lit
 	for glow in heads:
-		glow.visible = on
+		glow.visible = lit
 
 
 func snap() -> void:
@@ -142,10 +175,23 @@ func tick(delta: float) -> void:
 		return
 	global_transform = before.interpolate_with(now,Engine.get_physics_interpolation_fraction())
 	var ease := 1-exp(-delta*24)
-	for i in wheels.size():
-		var wheel: TruckWheel = car.wheels[i]
-		wheels[i].position.y = lerpf(wheels[i].position.y,wheel.hub.y+clampf(wheel.lift,-.13,.24),ease)
-		wheels[i].basis = Basis(Vector3.UP,wheel.steer)*Basis(Vector3.RIGHT,wheel.spin)
+	if source_wheels.is_empty():
+		for i in wheels.size():
+			var wheel: TruckWheel = car.wheels[i]
+			wheels[i].position.y = lerpf(wheels[i].position.y,wheel.hub.y+clampf(wheel.lift,-.13,.24),ease)
+			wheels[i].basis = Basis(Vector3.UP,wheel.steer)*Basis(Vector3.RIGHT,wheel.spin)
+	else:
+		for i in source_wheels.size():
+			var wheel: TruckWheel=car.wheels[i]
+			var row: Dictionary=source_wheels[i]
+			var part: Node3D=row.art
+			var rest: Transform3D=row.rest
+			var old: Transform3D=global_transform.affine_inverse()*part.global_transform
+			var origin:=rest.origin
+			origin.y=lerpf(old.origin.y,wheel.hub.y+clampf(wheel.lift,-.13,.24),ease)
+			# Same proven virtual +X rolling axis and Y steering; true
+			# measured original wheel rest basis/parent chain retained.
+			part.global_transform=global_transform*Transform3D(Basis(Vector3.UP,wheel.steer)*Basis(Vector3.RIGHT,wheel.spin)*rest.basis,origin)
 	if helm:
 		helm.basis = helm_rest*Basis(Vector3.BACK,-car.steer*5)
 	for glow in tails:

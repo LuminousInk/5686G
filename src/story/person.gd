@@ -4,6 +4,7 @@ extends AnimatableBody3D
 # Somebody with a name, a job and somewhere to be. Walks a short round between marks known to be clear,
 # takes shelter in a raid, and says something in passing.
 const JOB := preload("res://story/person_job.gd")
+const OwnerPilar = preload("res://private_preview/owner_original_pilar.gd")
 const Rig = preload("res://actors/humanoid.gd")
 const PACE := 1.25
 const HASTE := 3.4
@@ -29,6 +30,9 @@ var stuck := 0.0
 var reload := 0.0
 var flash: Node3D
 var authored_presentation: Node
+var owner_original_pilar_pending := false
+var owner_original_pilar_active := false
+var owner_original_pilar_look: Dictionary = {}
 # Marks a job gives them, in place of their own, and which job that is.
 var duty := []
 var post_of := []
@@ -51,7 +55,10 @@ func setup(session, row: Dictionary, look: Dictionary) -> void:
 	figure = Visuals.pivot(self,"VisualRoot")
 	if row.has("mesh_path"):
 		look = {"mesh_path":row.mesh_path,"scale":row.get("model_scale",1.0),"eyes":row.get("eyes",1.5)}
-	if not Visuals.mount(figure,look):
+	owner_original_pilar_pending = OwnerPilar.requested(game,row)
+	if owner_original_pilar_pending:
+		owner_original_pilar_look = look.duplicate(true)
+	elif not Visuals.mount(figure,look):
 		Visuals.mount(figure,{"mesh_path":"res://archive/characters/%s.gltf" % ("dealer" if String(row.id).hash()%2 else "ticket")})
 	figure.scale = Vector3.ONE*float(look.get("scale",1.0))
 	set_meta("eyes",float(look.get("eyes",1.5)))
@@ -66,6 +73,29 @@ func setup(session, row: Dictionary, look: Dictionary) -> void:
 			seat(mark(place))
 	settle()
 	wait = randf_range(3,9)
+
+
+# One exact selected original Day2 role; never global art replacement.
+func prepare_existing_owner_original_pilar(look: Dictionary) -> bool:
+	if not OwnerPilar.requested(game,spec) or owner_original_pilar_active or is_instance_valid(authored_presentation) or figure.get_child_count()!=0:return false
+	owner_original_pilar_look=look.duplicate(true)
+	owner_original_pilar_pending=true
+	return true
+
+
+func install_owner_original_pilar() -> bool:
+	if not owner_original_pilar_pending or owner_original_pilar_active or not is_inside_tree():return false
+	var model:=OwnerPilar.mount(game,spec,owner_original_pilar_look,figure)
+	if model==null:return false
+	var players:=model.find_children("*","AnimationPlayer",true,false)
+	if players.size()!=1:
+		model.free();return false
+	life=players[0] as AnimationPlayer
+	owner_original_pilar_pending=false
+	owner_original_pilar_active=true
+	set_meta("owner_original_pilar",true)
+	settle()
+	return true
 
 
 # Optional source-bound visual, supplied only by a caller that has verified source and fit.
@@ -167,6 +197,17 @@ func settle() -> void:
 # A named clip when this body has it, otherwise the nearest thing it can do.
 func play(id: String, pace := 1.0) -> void:
 	if not life:
+		return
+	if owner_original_pilar_active:
+		# Exact source has idle/talk/walk only. Work/rest use the original idle;
+		# an unsupported run uses original walk, never an invented run claim.
+		var exact: String = "talk" if id.begins_with("talk") else ("walk" if id in ["walk","run"] else "idle")
+		set_meta("owner_original_pilar_requested_pose",id)
+		set_meta("owner_original_pilar_actual_pose",exact)
+		if clip==exact and life.is_playing():return
+		clip=exact
+		var rate:float = float(life.get_meta("private_civilian_walk_rate",1.)) if exact=="walk" else 1.
+		life.play(exact,.3,rate)
 		return
 	var pick := ""
 	for name_of in [id]+NEAREST.get(id,[]):

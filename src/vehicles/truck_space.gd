@@ -44,6 +44,8 @@ func footing(at: Vector3, yaw: float):
 		if hit.is_empty() or hit.normal.y<.86:
 			return null
 		feet.append(hit.position)
+	if not car.measured_fit.is_empty():
+		return measured_footing(feet)
 	var high: float = maxf(maxf(feet[0].y,feet[1].y),maxf(feet[2].y,feet[3].y))
 	var low: float = minf(minf(feet[0].y,feet[1].y),minf(feet[2].y,feet[3].y))
 	if high-low>.8:
@@ -55,6 +57,66 @@ func footing(at: Vector3, yaw: float):
 	var mid: Vector3 = (feet[0]+feet[1]+feet[2]+feet[3])*.25
 	var along: float = (car.wheels[0].hub.z+car.wheels[2].hub.z)*.5
 	return Transform3D(base,mid-ahead*along)
+
+
+# Same live ray floor samples as stock. Multi-axle source uses actual
+# front/rear extreme pairs and all wheel support; single-track still HOLD
+# until its separate stability/ground-plane behavior is actually accepted.
+func measured_footing(feet: Array):
+	if feet.size()!=car.wheels.size() or feet.size()<4:
+		return null
+	var high: float=-INF
+	var low: float=INF
+	var front:=Vector3.ZERO
+	var rear:=Vector3.ZERO
+	var right:=Vector3.ZERO
+	var left:=Vector3.ZERO
+	var nf:=0
+	var nr:=0
+	var nl:=0
+	var nx:=0
+	for i in feet.size():
+		var foot: Vector3=feet[i]
+		var hub: Vector3=car.wheels[i].hub
+		high=maxf(high,foot.y)
+		low=minf(low,foot.y)
+		if absf(hub.z-float(car.spec.axles.front))<.025:
+			front+=foot
+			nf+=1
+		if absf(hub.z-float(car.spec.axles.rear))<.025:
+			rear+=foot
+			nr+=1
+		if hub.x>0:
+			right+=foot
+			nx+=1
+		elif hub.x<0:
+			left+=foot
+			nl+=1
+	if high-low>.8 or mini(nf,nr)<2 or mini(nx,nl)<2:
+		return null
+	var ahead: Vector3=(front/float(nf)-rear/float(nr)).normalized()
+	var across: Vector3=(right/float(nx)-left/float(nl)).normalized()
+	var up:=ahead.cross(across).normalized()
+	if up.y<.86:
+		return null
+	var base:=Basis(up.cross(ahead).normalized(),up,ahead).orthonormalized()
+	var origin:=Vector3.ZERO
+	for i in feet.size():
+		var hub: Vector3=car.wheels[i].hub
+		origin+=feet[i]-base*Vector3(hub.x,0,hub.z)
+	return Transform3D(base,origin/float(feet.size()))
+
+
+func board_near() -> bool:
+	if car.measured_fit.is_empty():
+		return game.player.position.distance_to(car.position)<=4.6
+	if car.measured_fit.scope!="full":
+		return false
+	for row in car.measured_fit.door_exits:
+		var point: Vector3=car.global_transform*TruckChassis.vector(row)
+		if game.player.global_position.distance_to(point)<=1.6:
+			return true
+	return false
 
 
 # Nearest clear pose, trying the same heading first. Null when the neighbourhood is full.
@@ -72,6 +134,8 @@ func clear(at: Vector3, yaw: float):
 
 # A standing place beside the truck, or INF. Doors first, then the tail and nose, then the roof.
 func step_out() -> Vector3:
+	if not car.measured_fit.is_empty():
+		return measured_step_out()
 	var middle: Vector3 = car.global_transform*Vector3(0,1.2,0)
 	for spot: Vector3 in [Vector3(1.6,0,.3),Vector3(-1.6,0,.3),Vector3(1.75,0,-1.5),Vector3(-1.75,0,-1.5),Vector3(1.75,0,2),Vector3(-1.75,0,2),
 		Vector3(0,0,-3.3),Vector3(0,0,3.4),Vector3(2.6,0,0),Vector3(-2.6,0,0),Vector3(0,0,-4.4),Vector3(0,0,4.6)]:
@@ -86,6 +150,23 @@ func step_out() -> Vector3:
 			return hit.position+Vector3.UP*.03
 	var roof: Vector3 = car.global_transform*Vector3(0,2.08,0)
 	return roof+Vector3.UP*.05 if car.global_basis.y.y>.9 and room(roof) else Vector3.INF
+
+
+func measured_step_out() -> Vector3:
+	if car.measured_fit.scope!="full":
+		return Vector3.INF
+	var middle: Vector3=car.global_transform*car.measured_fit.seat
+	for row in car.measured_fit.door_exits:
+		var point: Vector3=car.global_transform*TruckChassis.vector(row)
+		var beside:=Vector3(point.x,middle.y,point.z)
+		if game.ray(middle,beside,others()):
+			continue
+		var top:=beside+Vector3.UP*.6
+		var hit: Dictionary=game.ray(top,top-Vector3.UP*4.2,others())
+		if not hit.is_empty() and hit.normal.y>.75 and room(hit.position):
+			return hit.position+Vector3.UP*.03
+	# No stock roof fallback on a different original shape.
+	return Vector3.INF
 
 
 func room(feet: Vector3) -> bool:
