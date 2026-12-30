@@ -275,6 +275,8 @@ func publish() -> String:
 		if building[sector].is_empty():
 			building.erase(sector)
 			scenes.erase(sector)
+			if sector=="fort_hood":
+				preload("res://world/private_fort_hood_aircraft.gd").deferred_mount(loaded[sector])
 		pending = null
 		if room:
 			if not room.get_parent():

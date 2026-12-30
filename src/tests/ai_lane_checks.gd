@@ -138,12 +138,44 @@ static func cover(game,wave)->Vector3:
 			if route.size()<2 or Vector2(route[-1].x-at.x,route[-1].z-at.z).length()>.7: continue
 			route_ok+=1
 			var gap:float=at.distance_to(origin)
-			if gap<best:
+			if gap<best and search_volume_clear(game,at):
 				best=gap
 				found=at
 				best_blockers=blockers
 	print("AI_COVER samples=",samples," supported=",supported," actual_hidden=",hidden_count," known_also_hidden=",known_hidden," approach_eyes=",path_eyes.size()," approach_hidden=",path_hidden," routed=",route_ok," chosen=",found," gap=",best," source_colliders=",best_blockers.keys())
 	return found
+
+
+# Input-controlled test fixture, never installed in a gameplay scene.
+# The chosen native ground must have room for the player's capsule and four
+# independent physical walls, with no original body or scenery displaced.
+static func search_volume_clear(game,at:Vector3)->bool:
+	var shape:=BoxShape3D.new()
+	shape.size=Vector3(2.2,3.0,2.2)
+	var query:=PhysicsShapeQueryParameters3D.new()
+	query.shape=shape
+	query.transform=Transform3D(Basis.IDENTITY,at+Vector3.UP*1.55)
+	query.collision_mask=1
+	query.exclude=[game.player.get_rid()]
+	return game.player.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty()
+
+
+static func search_screen(game,at:Vector3)->StaticBody3D:
+	var screen:=StaticBody3D.new()
+	screen.name="SearchTestScreen"
+	for side in [-1.0,1.0]:
+		for axis in [0,2]:
+			var row:=CollisionShape3D.new()
+			var shape:=BoxShape3D.new()
+			shape.size=Vector3(2.2,3.0,2.2)
+			shape.size[axis]=.12
+			row.shape=shape
+			row.position=Vector3.UP*1.5
+			row.position[axis]=side*1.04
+			screen.add_child(row)
+	game.add_child(screen)
+	screen.global_position=at
+	return screen
 
 
 # Actual source cover: both baked and fully dressed yards use measured collision,
@@ -172,25 +204,47 @@ static func search(game,tree:SceneTree,check:Callable,raid:Callable,stop:Callabl
 		check.call(false,"they search and find the player again")
 		await stop.call()
 		return
+	# Control only the player's visibility stimulus. The original route-based
+	# geometry may not predict every autonomous path; a temporary real
+	# physics screen makes the hidden interval independent of that drift.
+	var screen:=search_screen(game,target)
+	await tree.physics_frame
 	game.player.position=target
 	await tree.physics_frame
 	var honest:=true
+	var hidden_frames:=0
 	for i in 90:
 		await tree.physics_frame
+		var hidden:bool=wave.attackers.size()==3
+		for enemy in wave.attackers:
+			hidden=hidden and blocked_at(game,wave,enemy.get_node("Brain").eyes.eye(),game.player.position,{})
 		var unchanged:bool=wave.squad.known.is_equal_approx(known)
-		if honest and not unchanged:
-			search_trace(game,wave,"knowledge changed",i,known,target)
-		honest=honest and unchanged
+		if honest and (not unchanged or not hidden):
+			search_trace(game,wave,"occlusion or knowledge changed",i,known,target)
+		if hidden:hidden_frames+=1
+		honest=honest and unchanged and hidden
 	if wave.squad.fresh<90:
 		search_trace(game,wave,"fresh did not decay",90,known,target)
 	honest=honest and wave.squad.fresh>=90
 	var looked:=false
 	var again:=false
+	var revealed_tick:=-1
 	for i in 3000:
 		await tree.physics_frame
-		looked=looked or wave.attackers.any(func(e): return e.get_node("Brain").ploy.hunting)
-		again=looked and wave.squad.fresh==0
-		if again: break
+		if not looked:
+			looked=wave.attackers.any(func(e): return e.get_node("Brain").ploy.hunting)
+			if looked:
+				# Explicit player emergence at the already observed original
+				# native point. No AI state, route, timer or outcome is set.
+				screen.free()
+				game.player.position=known
+				revealed_tick=i
+				print("AI_SEARCH_INPUT_REVEALED tick=",i," fresh=",wave.squad.fresh," actual_hidden_frames=",hidden_frames)
+		else:
+			again=wave.squad.fresh==0 and wave.attackers.any(func(e): return e.get_node("Brain").eyes.views(game.player))
+			if again:break
+	if is_instance_valid(screen):screen.free()
+	print("AI_SEARCH_INPUT_RESULT hidden_frames=",hidden_frames," revealed_tick=",revealed_tick," looked=",looked," again=",again," honest=",honest)
 	if not looked or not again:
 		search_trace(game,wave,"search incomplete",3000,known,target)
 		print("AI_SEARCH_ACTUAL_RESULT ",JSON.stringify({"looked":looked,"again":again,"honest":honest}))

@@ -1,19 +1,19 @@
 {
-  "render_inputs_sha256": "6d5d62b434c350c7c69598b317a24ab092302964175db204b6c67d213c6e90e0",
+  "render_inputs_sha256": "2d23fddc0cfa0658c0310b8b7b6c06cd9aadb2d43622f33910d0d8e5b969c891",
   "png_sha256": {
-    "01_roundhouse_skylight_godrays_gi_off.png": "2c3a653e5b6bdc6b6949ae688b06b0d32d76bd8b28b7bb34ad08b4740a6f52f1",
-    "01_roundhouse_skylight_godrays_gi_on.png": "ff07a8cc5e103747add6daab46779245d2e3570e02f8f5463638847e37203c69",
+    "01_roundhouse_skylight_godrays_gi_off.png": "b8751de1eef48b5debd14643c0806796369b9521fc9bf02f57285665053f9212",
+    "01_roundhouse_skylight_godrays_gi_on.png": "4c6f38a9c4ef46aedf69ba9781ce42ccca8fda5215b3bd5d10bc48490d6324bc",
     "02_roundhouse_doorway_exposure_gi_off.png": "b2e521ca39e768e2298427d6e31faad3ad94ee967901729cdb5057e9be94b889",
-    "02_roundhouse_doorway_exposure_gi_on.png": "1d5ae35aa84da0207cdebbd9435e41e56c40d30b3aa3aadd9871ee2774235d5b",
-    "03_turntable_puddle_ssr_gi_off.png": "6de7fb099427547ae224d53d0d12f466d29f26c36ed9e448c12bc31f03d8a10e",
-    "03_turntable_puddle_ssr_gi_on.png": "be5d9aa701d3c16d7b876e1eea7a31e6dc44e7089194f4e7f05372e0623361ac",
+    "02_roundhouse_doorway_exposure_gi_on.png": "00b0c547574ea01eedeeee7bfc6c26ea4d41a94151d33cdfe5fe2ff042630b6b",
+    "03_turntable_puddle_ssr_gi_off.png": "703d66a12812a8573facb641feed0cefe2ea6afd154170b06150eeee7b06df12",
+    "03_turntable_puddle_ssr_gi_on.png": "4db1932c7bb55265ca00ee35f6164a7ff659429ccc8063fd12dda24550dcb227",
     "04_shed9_west_yard_gi_off.png": "49e64871befec5f9d32324404051cbee95f993003441997fc9570f5125ef83fb",
     "04_shed9_west_yard_gi_on.png": "040ae36adfd32d57667600f3159001d77e16692055fec39b2f7c72721f1448ef",
-    "defense_map.png": "b29c65c3983e8ccfe51728c02cc6309470b311832c127fc037766a2c641c2436",
-    "gi_comparison_sheet.png": "b4cd5b5acf42bed4ecb58fa2ac182ced791ebedca06d1b5c6681ac524a6c191b",
-    "i35_drive.png": "3b74abb9dde7e2fdc4bf977d69a2d424da328c2d0f888d8aab398956c0007d3c",
-    "power_bay.png": "330988bfd912a6e872c548d195c46ed350dd789b1e7ad2bf317e1dd3b0e81a34",
-    "yard_overview.png": "44b1953727ffe2875d2fa0180c42d7109c6c41b74c76bccd9e7c9f6e3f729891"
+    "defense_map.png": "2c5ae410cf259767bee94544eafe587b53dcaa75a3790344183dff453c771c73",
+    "gi_comparison_sheet.png": "9e5e250f07cb02274bc5f857e2a63d237199229911b51d05d8eeec91df0ce63c",
+    "i35_drive.png": "29c08d55211518fac9492ea5fb96dcfd536a8a2759a40471b348d7de4f5df779",
+    "power_bay.png": "30cb8f92954f2950bab9f3c8344361861b661b6b1dbff805eb09adefb84ee424",
+    "yard_overview.png": "6789a9657e4a970c5724f7d1014eb1cabc86bbd78b13666b4ab7e5e928fb1426"
   },
   "proxy_chest_mean_rgb_8bit": {
     "off": [
@@ -39,7 +39,7 @@
     "visible_triangles": 4500000
   },
   "observed_or_upper_bound": {
-    "estimated_vram_bytes": 2343572555,
+    "estimated_vram_bytes": 2343568523,
     "draw_calls": 1470,
     "visible_triangles": 1308065
   },
@@ -49,7 +49,7 @@
     "pbr_and_signs": 23767722,
     "lightmaps_and_probes": 128198316,
     "train_uncompressed_with_mips": 83886080,
-    "mesh_vertices_indices_and_shadow_meshes": 239622432,
+    "mesh_vertices_indices_and_shadow_meshes": 239618400,
     "forward_plus_attachments_ssr_ao_history": 206438400,
     "shadow_maps": 83886080,
     "four_sdfgi_cascades": 536870912,
@@ -62,7 +62,7 @@
   },
   "driver_reserve_bytes": 536870912,
   "peak_reported_bytes": 1358245024,
-  "full_mesh_triangles": 713162,
+  "full_mesh_triangles": 713150,
   "mean_absolute_rgb_delta_8bit": {
     "01_roundhouse_skylight_godrays": 2.146,
     "02_roundhouse_doorway_exposure": 2.835,
@@ -184,7 +184,7 @@
   "extras": {
     "power_bay": {
       "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-      "draw_calls": 1043,
+      "draw_calls": 1063,
       "primitives": 866302,
       "scene": {
         "surfaces": 336,
@@ -195,13 +195,13 @@
     },
     "i35_drive": {
       "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-      "draw_calls": 481,
-      "primitives": 1141404,
+      "draw_calls": 479,
+      "primitives": 1141044,
       "scene": {
-        "surfaces": 469,
-        "triangles": 713162
+        "surfaces": 468,
+        "triangles": 713150
       },
-      "video_bytes": 1217989328,
+      "video_bytes": 1217988448,
       "white_fraction": 0.0
     }
   },
