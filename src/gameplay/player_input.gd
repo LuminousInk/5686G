@@ -163,9 +163,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_M: game.overview.toggle()
 				KEY_B: game.plots.desk.build_key()
 				KEY_1,KEY_2,KEY_3,KEY_4,KEY_5:
-					if GunShelf.owed(game,event.physical_keycode-KEY_1):
-						game.notify("%s   ·   Raids to hold: %d" % [game.armory.weapons[event.physical_keycode-KEY_1].name,GunShelf.owed(game,event.physical_keycode-KEY_1)])
-					elif game.armory.equip(event.physical_keycode-KEY_1):
+					if GunShelf.select(game,event.physical_keycode-KEY_1):
 						var hint: String = "Equipped"
 						if game.rounds == 0:
 							hint = "R  Reload" if game.bag.count(game.weapon.ammo_id)>0 else "No reserve ammo"

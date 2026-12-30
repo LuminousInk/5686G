@@ -64,7 +64,9 @@ static func items(game, cursor: int) -> Dictionary:
 		rows.append(row("%s (%d)" % [label(id),game.bag.count(id)],"",game.bag.count(id)==0))
 	for id in game.pad.junk:
 		rows.append(row(game.pad.items[id].name))
-	var keys := [["Enter","Equip" if cursor<game.armory.weapons.size() else "Use"]]+([["X","Scrap junk"]] if game.pad.junk else [])
+	var keys := [] if cursor<game.armory.weapons.size() and GunShelf.owed(game,cursor)>0 else [["Enter","Equip" if cursor<game.armory.weapons.size() else "Use"]]
+	if game.pad.junk:
+		keys.append(["X","Scrap junk"])
 	if cursor<game.armory.weapons.size():
 		var spec: Dictionary = game.armory.weapons[cursor]
 		var mods: Array = game.armory.upgrades[spec.id]

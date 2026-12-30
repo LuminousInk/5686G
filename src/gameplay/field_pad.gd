@@ -79,8 +79,7 @@ func row_count() -> int:
 func use_row() -> void:
 	var arms: int = game.armory.weapons.size()
 	if cursor<arms:
-		if not GunShelf.owed(game,cursor):
-			game.armory.equip(cursor)
+		GunShelf.select(game,cursor)
 	elif cursor<arms+2:
 		game.consume(["food","water"][cursor-arms])
 

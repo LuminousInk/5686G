@@ -82,6 +82,10 @@ func surface(instance: MeshInstance3D, mat: StandardMaterial3D) -> Material:
 			tint = Vector3(.8,.78,.76)
 		elif id != "Dummy":
 			tint *= 16.0
+	# Owner-private exact Roundhouse roof surface only; never touch other scanned materials.
+	var roof_weathered := atlas=="Trusses" and id=="RoofTile" and (OS.has_feature("owner_roof_weathered") or (DisplayServer.get_name()=="headless" and OS.get_environment("LONESTAR_PRIVATE_ROOF_WEATHERED")=="1"))
+	if roof_weathered:
+		set_id = "iron"
 	var values := {
 		"pigment": mat.albedo_texture if train else texture(set_id+"_color"),
 		"relief": mat.normal_texture if train else texture(set_id+"_normal"),
@@ -92,7 +96,8 @@ func surface(instance: MeshInstance3D, mat: StandardMaterial3D) -> Material:
 		"train": train, "grille": id=="SteamLoco03", "tint": tint,
 		"ballast": id=="Ballast", "stone": stone, "weathered_paint": paint,
 		"apron": id=="Concrete", "pit": id=="Wet", "masonry": brick,
-		"steel": iron or id=="Truss", "scale_m": size(set_id) if scanned else 5.5 if floor_mat else 3.2,
+		"roof_weathered": roof_weathered,
+		"steel": iron or id=="Truss" or roof_weathered, "scale_m": size(set_id) if scanned else 5.5 if floor_mat else 3.2,
 		"label": 1 if id=="Stencil" else (2 if id=="Warning" else 0),
 		"plate": texture("warning" if id=="Warning" else "shed")
 	}

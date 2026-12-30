@@ -16,7 +16,9 @@ var urban: Dictionary
 const Congress = preload("res://world/south/congress_grade.gd")
 var austin := false
 var crossing := false
-const Antone = preload("res://world/south/antone/grade.gd")
+const AntoneDispatch = preload("res://world/south/antone/dispatch.gd")
+var Antone = AntoneDispatch.grade_for(AntoneDispatch.Gate.FALLBACK)
+var antone_generation := AntoneDispatch.Gate.FALLBACK
 var antone := false
 var blasts := {}
 # Courtyard foundations and half-widths in depot-relative metres.
@@ -48,7 +50,9 @@ func _init(plan: Dictionary) -> void:
 	if austin:
 		crossing = preload("res://world/south/crossing_stock.gd").ready()
 		urban.austin.roads.append_array(Congress.STREETS)
-	antone = austin and preload("res://world/south/antone/depot.gd").ready()
+	antone_generation = AntoneDispatch.select(austin)
+	Antone = AntoneDispatch.grade_for(antone_generation)
+	antone = antone_generation != AntoneDispatch.Gate.FALLBACK
 	if antone:
 		urban.antone.radiant = true
 		urban.antone.roads.append_array(Antone.STREETS)
