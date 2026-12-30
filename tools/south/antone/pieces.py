@@ -30,6 +30,10 @@ PARTS = {
         "alley": (114, .625, ()), "stub": (87, .68, ()), "cut": (82, 1.11, ()),
         "bay": (58, .55, ()), "loading": (46, .32, ()), "stop_left": (52, .32, ()),
         "stop_right": (17, .32, ()),
+        "road_t": (5, .792, ()), "road_y": (11, .792, ()), "street_cross": (23, .792, ()),
+        "sweep": (64, .68, ()), "return": (126, .68, ()), "left_cut": (41, 1.184, ()),
+        "right_cut": (76, .755, ()), "curve": (120, 1.11, ()), "bend_end": (35, 1.11, ()),
+        "alley_end": (70, .585, ()), "pier_end": (93, .59, ()),
     },
     "8812190537": {
         "shambles": (74, -.225, ()), "corner": (53, -.15, ()), "mercantile": (31, -.1, ()),
@@ -171,4 +175,11 @@ PARTS = {
                    "torn_board": 7, "wall_ad": 22},
     "18252554915": {"park_truck": 0, "farm_truck": 1},
     "8072986974": {"bungalow": 10, "joists": 3},
+    # The original Poseidon forecourt has three separate foundations. The
+    # truck and van selections skip the posed preview nodes in the archive.
+    "8025101293": {"poseidon": 20, "canopy": 6, "trident": 12},
+    "103871163110674": {"caravan": 5},
+    "18250910839": {"sky_cab": 52, "sky_trailer": 15, "freight_bed": 73},
+    "17657109307": {"vice": 1},
+    "120021550592132": {"sunset": 0, "returnable": 1},
 }
