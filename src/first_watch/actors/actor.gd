@@ -29,6 +29,10 @@ var jaw := .0
 var phoneme := .0
 var age := .0
 var facial_motion := true
+# Optional generic Afterstorm caption expression on this existing face only.
+var caption_beat := 0
+var caption_progress := 1.
+var caption_cue := Vector2.ZERO
 
 
 func dress(look: Dictionary) -> void:
@@ -170,6 +174,40 @@ func _morph(id: String, value: float) -> void:
 		row[0].set_blend_shape_value(row[1],value)
 
 
+# Generic original Acting.QUESTION/GRAVE/DRY timing, adapted only to
+# this actor's existing Concern and Soft morphs. No historical dialogue,
+# new facial bones, model swaps or new speech source.
+func caption_line(words: String) -> void:
+	var line := words.to_lower()
+	caption_beat = 1 if line.contains("?") else 2 if line.contains("sorry") or line.contains("dead") or line.contains("killed") else 3 if not line.is_empty() else 0
+	caption_progress = 0.
+
+
+func caption_step(progress: float) -> void:
+	caption_progress = clampf(progress,0.,1.)
+
+
+func clear_caption() -> void:
+	caption_beat = 0
+	caption_progress = 1.
+
+
+func caption_hold(t: float, a: float, b: float, edge: float) -> float:
+	return smoothstep(a,a+edge,t)*(1.-smoothstep(b-edge,b,t))
+
+
+func caption_expression(delta: float) -> Vector2:
+	var next := Vector2.ZERO
+	var t := caption_progress
+	if t<1.:
+		match caption_beat:
+			1: next = Vector2(.23,.12)*caption_hold(t,.14,1.09,.26)
+			2: next = Vector2(.82,-.53)*caption_hold(t,.04,1.12,.38)
+			3: next = Vector2(.28,.39)*caption_hold(t,.46,1.09,.31)
+	caption_cue = caption_cue.lerp(next,1.-exp(-delta*13.))
+	return caption_cue
+
+
 func _process(delta: float) -> void:
 	if not facial_motion or not is_visible_in_tree() or not skel:
 		return
@@ -180,8 +218,15 @@ func _process(delta: float) -> void:
 		blink_time = 2.34+1.42*(.5+.5*sin(blink_count*4.13+float(form)))+.19*inflection
 	var blink := smoothstep(-.015,.062,-blink_time)*(1.-smoothstep(.085,.167,-blink_time))
 	_morph("Close",blink)
-	_morph("Concern",inflection+.046*sin(1.83*age)+.14*talking)
-	_morph("Soft",warmth)
+	var concern := inflection+.046*sin(1.83*age)+.14*talking
+	var soft := warmth
+	if (caption_beat!=0 or not caption_cue.is_zero_approx()) and shapes.has("Concern") and shapes.has("Soft"):
+		var cue := caption_expression(delta)
+		# Keep the already-authored face's baseline and available morph headroom.
+		concern += minf(.22,maxf(0.,1.-concern))*cue.x
+		soft = clampf(warmth+cue.y*.20,0.,1.)
+	_morph("Concern",concern)
+	_morph("Soft",soft)
 	jaw = lerpf(jaw,talking,1.-exp(-delta*33.))
 	_morph("Jaw",jaw)
 	_morph("Round",phoneme*jaw)
