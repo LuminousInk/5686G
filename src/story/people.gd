@@ -121,6 +121,12 @@ func refresh() -> void:
 				push_error("OWNER_ORIGINAL_PILAR_HOLD existing exact selected original appearance or competing presentation")
 				get_tree().quit(2)
 				return
+		if row.id=="vance" and here.has(row.id) and wanted(row) and preload("res://private_preview/owner_original_vance.gd").requested(game,row) and not here[row.id].owner_original_vance_active:
+			var existing=here[row.id]
+			if authored_manifest!=null or not existing.prepare_existing_owner_original_vance(looks.get(row.look,{})) or not existing.install_owner_original_vance():
+				push_error("OWNER_ORIGINAL_VANCE_HOLD existing exact selected original appearance or competing presentation")
+				get_tree().quit(2)
+				return
 		if wanted(row)==here.has(row.id):
 			continue
 		if here.has(row.id):
@@ -132,6 +138,8 @@ func refresh() -> void:
 			# Retire its collision before the signed Day2 replacement runs ordinary ground().
 			if row.id=="pilar" and row.get("look","")=="reyes" and ProjectSettings.get_setting("application/config/owner_private_original_legacy_civilians",false)==true:
 				here[row.id].collision_layer = 0
+			if row.id=="vance" and row.get("look","")=="vance" and ProjectSettings.get_setting("application/config/owner_private_original_legacy_vance",false)==true:
+				here[row.id].collision_layer = 0
 			here[row.id].queue_free()
 			here.erase(row.id)
 			continue
@@ -141,6 +149,11 @@ func refresh() -> void:
 		if body.owner_original_pilar_pending:
 			if authored_manifest!=null or not body.install_owner_original_pilar():
 				push_error("OWNER_ORIGINAL_PILAR_HOLD exact selected original appearance or competing authored presentation")
+				get_tree().quit(2)
+				return
+		if body.owner_original_vance_pending:
+			if authored_manifest!=null or not body.install_owner_original_vance():
+				push_error("OWNER_ORIGINAL_VANCE_HOLD exact selected original appearance or competing authored presentation")
 				get_tree().quit(2)
 				return
 		if absf(body.position.x)>60 or absf(body.position.z)>60:
