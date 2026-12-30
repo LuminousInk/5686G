@@ -1,0 +1,530 @@
+name: Current 64ab complete public-profile world flythrough
+on:
+  push:
+    branches: [dot/current-64ab-full-world-flythrough-r001]
+    paths: ['.github/workflows/dot-current-64ab-full-world-flythrough-r001.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: current-64ab-full-world-flythrough-r001
+  cancel-in-progress: false
+env:
+  SOURCE_SHA: 64ab9cb8be5047fa8af4b9f7af919e3cab721458
+  SOURCE_TREE: 95cfddb7b12894c2a3bda3199dd37dbe47508bd3
+  EXPECTED_INPUT: 073d3eda2bb5c568beaa2cda1640eae92e9f16ffc7d14463692d56201023e93a
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        chapter: [1,2,3,4,5,6,7,8]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 64ab9cb8be5047fa8af4b9f7af919e3cab721458
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify exact current canonical source and complete route inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test -z "$(git status --porcelain)"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_SHA"
+          digest="$(python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())')"
+          test "$digest" = "$EXPECTED_INPUT"
+          test "$(git hash-object content/zones/boneyard.json)" = "173628fd442e3695736822faea3e7c82a0b3c1cd"
+          test "$(git hash-object content/zones/belton.json)" = "bea21b8f1d8196f1e57fe2b9ffe57ab49b70256e"
+          test "$(git hash-object content/zones/waco_bridge.json)" = "c8871f6decbc836c3e9eea5e8c0e5435274fee5c"
+          test "$(git hash-object content/zones/fort_hood.json)" = "56d87db76d361335a8dbee694c7d1aea1aacdf14"
+          test "$(git hash-object content/zones/capitol.json)" = "167381f5b572eeb11053ddb21464bb92cd2eb4fe"
+          test "$(git hash-object content/zones/wattz.json)" = "ba42ffab0bb963713f4cf40b30d938b930d90802"
+          test "$(git hash-object content/zones/mart.json)" = "d7b07f51caa66b98b2b6d22d8fb2fb5474aaa0ff"
+          test "$(git hash-object content/zones/cavern.json)" = "427cf2c9f3a514e7f8a49edc92af1fb5e59f914c"
+          test "$(git hash-object content/zones/cota.json)" = "d043f6bf79dace9965344a5132dba2938b490d07"
+          test "$(git hash-object content/zones/poseidon.json)" = "0bdcbb043f2fb3552254d1bc372934e7fd3fe51e"
+          test "$(git hash-object content/zones/eden.json)" = "c63cccab3d0392168818d48f90ed2c1abfe0bd23"
+          test "$(git hash-object content/zones/gruene.json)" = "19f59a7a269b3401715b89f5e898f32ffcfaf667"
+          test "$(git hash-object content/zones/mission.json)" = "211e38340c6e596ee6bbb1bcc310e53bbe380cca"
+          test "$(git hash-object content/zones/river_walk.json)" = "9e7346aafd1ef8512ae90075c39c1767e2e4bdee"
+          test "$(git hash-object content/zones/nukees.json)" = "2fbdb598f52a3c4383c188c0643b215c91db1a3c"
+          test "$(git hash-object content/zones/stockyards.json)" = "de559be3c4daf54d3275f5a2b88e2cdd49075b47"
+          test "$(git hash-object content/zones/comanche_peak.json)" = "01db16fd818ac697b70c00e6ede1cf5f8604b9d6"
+          test "$(git hash-object content/zones/paluxy.json)" = "cf41a3190d41f4281262739169f19b4f8652c38c"
+          test "$(git hash-object content/zones/carswell.json)" = "48b890b603698b0d513a357bd0cf468437e8a2d2"
+          test "$(git hash-object content/zones/robco.json)" = "97d6520683b6034ed0d8dc897841730e20f5fb66"
+          test "$(git hash-object content/zones/dealey.json)" = "0a25d1a74c96d6abbdd5ebb899d2a398c53a41c7"
+          test "$(git hash-object content/zones/trinity_wash.json)" = "33a2c61a7c6769d1428bc93dc3871e550b810709"
+          test "$(git hash-object content/zones/tin_wing.json)" = "4c91bad3949191c76496885aec3fcaee2b1072ed"
+          test "$(git hash-object content/zones/abbott.json)" = "ff76c0e612ac6b2072232bdc38c5f5f8896b5090"
+          test "$(git hash-object content/zones/rinse.json)" = "e7cb2305f5eb58f9bcd3a723b396de9c810a4e08"
+          test "$(git hash-object content/zones/sector_index.json)" = "b449b616bedc4f625b1fe616d4b99583a1f3fac0"
+          test "$(git hash-object content/zones/i35_corridor.json)" = "f66f8c197681cdc392b74da880a8d65a3bdd0fe8"
+          test "$(git hash-object src/world/corridor.gd)" = "7612e3d367b0e0c9d27bd3e3874daf51c7e1e792"
+          test "$(git hash-object src/world/corridor_streamer.gd)" = "000b4c1a250d8e0a4544a4787877dc78337dc4bf"
+          test "$(git hash-object tools/capture_bookmarks.gd)" = "0d18bde86c84491c0efc13fdccd22ae7fb99fa05"
+          test "$(git hash-object tools/capture_load.gd)" = "6b22711c95c53fc3b44127f5df97e5fd1dcb7532"
+          test "$(git hash-object tools/trailer_track.gd)" = "d0f47da79f6de3edc2bb506a769b4be32c4618ef"
+          test "$(git hash-object src/world/cities/plan.gd)" = "0d5e9036ee387d92ac2d261037e88df12d9826fd"
+          test "$(git hash-object tools/evidence.py)" = "c81948706baedfe69be091e2aa85fa09506e3cd4"
+          test "$(git hash-object src/main.tscn)" = "66093bf42050519c7eeda30ebfeb20f3c9af2a95"
+          test "$(git hash-object src/project.godot)" = "a16387c08f87dadecbae9bf018bccd5ad4e2e49a"
+          out="$RUNNER_TEMP/flythrough-chapter"
+          mkdir -p "$out/clips"
+          git rev-parse HEAD HEAD^{tree} > "$out/source.txt"
+          printf '%s\n' "$digest" > "$out/render-input-sha.txt"
+      - name: Install exact native tools and actual Forward+ software display
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y xvfb mesa-vulkan-drivers vulkan-tools ffmpeg
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Clean source import without private owner payloads
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/flythrough-chapter"
+          profile="$RUNNER_TEMP/fw-flythrough-profile"
+          mkdir -p "$profile"/{home,data,config,cache}
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH QA_DISPLAY_READY LONESTAR_OWNER_STORY_START LONESTAR_FRONT LONESTAR_FIRST_WATCH
+          godot --version | tee "$out/godot-version.txt"
+          godot --headless --path src --import 2>&1 | tee "$out/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$out/import.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content assets tools
+      - name: Exact camera-only observer and complete source route manifest
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/full_world_flythrough.gd" <<'GODOT'
+          extends SceneTree
+          
+          # Capture-only adaptation of current tools/capture_bookmarks.gd and trailer_track.gd.
+          # A spectator camera, not player input or campaign progression.
+          const LoadScene = preload("res://main.tscn")
+          var out := OS.get_environment("SHOT_DIR")
+          var row: Dictionary
+          var cam: Camera3D
+          var zone: Node
+          var world
+          var frame_hashes: Array[String] = []
+          
+          func _initialize() -> void:
+          	run.call_deferred()
+          
+          func fail(reason: String) -> void:
+          	push_error("WORLD_FLYTHROUGH_HOLD " + reason)
+          	quit(2)
+          
+          func vec(a: Array) -> Vector3:
+          	return Vector3(float(a[0]), float(a[1]), float(a[2]))
+          
+          func xyz(p: Vector3) -> Array:
+          	return [p.x,p.y,p.z]
+          
+          func run() -> void:
+          	if DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus":
+          		fail("actual Forward+ display required");return
+          	var raw: Variant=JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("SHOT_ROW")))
+          	if not raw is Dictionary or out.is_empty():
+          		fail("exact shot row required");return
+          	row=raw
+          	zone=LoadScene.instantiate()
+          	root.add_child(zone)
+          	zone.garden.apply_quality(true)
+          	var game=zone.get_node("Game")
+          	world=game.corridor
+          	zone.get_node("Player").process_mode=Node.PROCESS_MODE_DISABLED
+          	for child in zone.get_node("Player").get_children():
+          		if child.get_script()==preload("res://gameplay/player_input.gd"):
+          			child.process_mode=Node.PROCESS_MODE_DISABLED
+          	zone.get_node("Player/Eyes/WeaponView").visible=false
+          	game.hud.hide()
+          	world.set_physics_process(false)
+          	cam=Camera3D.new()
+          	cam.fov=float(row.fov)
+          	cam.far=6000.0
+          	root.add_child(cam)
+          	cam.make_current()
+          	var begin: Vector3
+          	var aim: Vector3
+          	if row.sector=="@road":
+          		var road=world.roads[0]
+          		var ridge:Vector3=road.at_north(4510)
+          		begin=world.position+ridge+Vector3(45,155,30)
+          		aim=world.position+ridge+Vector3(-900,-38,-125)
+          	elif row.anchor==null:
+          		begin=vec(row["from"]);aim=vec(row.aim)
+          	else:
+          		if not world.sectors.catalog.has(row.sector):
+          			fail("unknown actual sector "+row.sector);return
+          		var base:Vector3=world.sectors.location(row.sector,row.anchor)
+          		begin=base+vec(row["from"]);aim=base+vec(row.aim)
+          	cam.position=begin
+          	cam.look_at(aim)
+          	# Current original scenic tool grounds the streaming observer at the spectator.
+          	game.player.position=begin
+          	world.refresh(begin)
+          	world.director.update(begin,5)
+          	RenderingServer.render_loop_enabled=false
+          	var loader=load(OS.get_environment("CAPTURE_LOAD_SCRIPT"))
+          	var settled:bool=loader.settle(world)
+          	var plant_node:=zone.find_child("RefinerySkyline",true,false)
+          	for tick in 6000:
+          		if not plant_node or not plant_node.is_processing():break
+          		plant_node.call("_process",.016)
+          		OS.delay_msec(1)
+          	RenderingServer.render_loop_enabled=true
+          	if not settled or (plant_node and plant_node.is_processing()) or world.sectors.failed or world.cities.busy() or world.sectors.busy():
+          		fail("sector or city unsettled "+row.id);return
+          	if row.sector!="@road" and not world.sectors.loaded.has(row.sector):
+          		fail("expected actual sector not loaded "+row.sector);return
+          	if row.id.begins_with("02-") or row.id.begins_with("03-"):
+          		zone.lighting.hybrid.enable(true)
+          		zone.lighting.env.sdfgi_energy=.22
+          		zone.lighting.exposure.auto_exposure_min_exposure_value=4.
+          		zone.lighting.exposure.auto_exposure_max_exposure_value=4.
+          	for frame in 20:
+          		await process_frame
+          		await RenderingServer.frame_post_draw
+          	var offset:Vector3=aim-begin
+          	var side:Vector3=cam.basis.x*minf(offset.length()*.17,22.)
+          	if row.sector=="paluxy" or row.id.begins_with("30-"):
+          		side=Vector3.ZERO
+          	var push:Vector3=offset*.13
+          	if row.sector=="@road":
+          		push=offset*.045
+          	var end:Vector3=begin+push+side
+          	for frame in int(row.frames):
+          		var t:float=float(frame)/float(int(row.frames)-1)
+          		cam.position=begin.lerp(end,t)
+          		cam.look_at(aim+side*t*.35)
+          		await process_frame
+          		await RenderingServer.frame_post_draw
+          		var img:Image=root.get_texture().get_image()
+          		if img==null or img.get_size()!=Vector2i(1280,720):
+          			fail("actual framebuffer wrong size "+row.id);return
+          		if frame in [0,int(row.frames)/2,int(row.frames)-1]:
+          			var sample:Image=img.duplicate()
+          			sample.resize(32,18,Image.INTERPOLATE_LANCZOS)
+          			var mean:=0.
+          			for x in 32:
+          				for y in 18:mean+=sample.get_pixel(x,y).get_luminance()
+          			mean/=576.
+          			if mean<.01 or mean>.9:
+          				fail("blank/overexposed actual frame "+row.id);return
+          		var p:String=out.path_join("%06d.png"%frame)
+          		if img.save_png(p)!=OK:
+          			fail("frame write "+row.id);return
+          		frame_hashes.append(FileAccess.get_sha256(p))
+          	var loaded:Array=world.sectors.loaded.keys()
+          	loaded.sort()
+          	if frame_hashes.size()!=int(row.frames) or frame_hashes.front()==frame_hashes.back() or begin.distance_to(cam.position)<.25:
+          		fail("actual motion/frame count "+row.id);return
+          	if world.sectors.failed or world.cities.busy() or world.sectors.busy():
+          		fail("streaming changed during fixed local shot "+row.id);return
+          	var receipt:Dictionary={"id":row.id,"sector":row.sector,"profile":"current_public_source_no_private_payloads","frames":frame_hashes.size(),"first_camera":xyz(begin),"last_camera":xyz(cam.position),"frame_sha256":frame_hashes,"loaded_sectors":loaded,"renderer":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name(),"source_commit":OS.get_environment("SOURCE_SHA"),"source_tree":OS.get_environment("SOURCE_TREE"),"render_input_sha256":OS.get_environment("EXPECTED_INPUT")}
+          	var file:=FileAccess.open(out.path_join("native.json"),FileAccess.WRITE)
+          	if file==null:
+          		fail("native receipt unavailable "+row.id);return
+          	file.store_string(JSON.stringify(receipt))
+          	file.close()
+          	print("WORLD_FLYTHROUGH_ACTUAL_PASS ",row.id," frames=",frame_hashes.size()," loaded=",loaded," first=",begin," last=",cam.position)
+          	var teardown=load(OS.get_environment("CAPTURE_TEARDOWN_SCRIPT"))
+          	var finished:bool=await teardown.finish(self,zone,cam,true)
+          	quit(0 if finished else 2)
+          GODOT
+          cat > "$RUNNER_TEMP/flythrough_teardown.gd" <<'TEARDOWN'
+          extends RefCounted
+          # QA-only lifecycle witness. The normal path keeps the original one-frame quit.
+          # Optional explicit disposal happens only after original render/evidence gates.
+          
+          static func finish(tree: SceneTree, zone: Node, camera: Camera3D, success: bool) -> bool:
+          	var game = zone.get_node("Game")
+          	var world = game.corridor
+          	var defense = game.yard.defense
+          	print("CAPTURE_TEARDOWN_BEGIN success=",success,
+          		" render_loop=",RenderingServer.render_loop_enabled,
+          		" sector_jobs=",world.sectors.jobs.size()," sector_building=",world.sectors.building.size(),
+          		" sector_pending=",world.sectors.pending!=null,
+          		" city_jobs=",world.cities.jobs.size()," city_cancelled=",world.cities.cancelled.size(),
+          		" city_pending=",world.cities.kit.body!=null," defense_baking=",defense.baking)
+          	# Graphical QA uses Dummy audio, but the actual game still starts low-priority
+          	# sound synthesis workers because its guard checks the display, not audio.
+          	print("CAPTURE_AUX_TASKS_BEFORE_FRAME ",aux_tasks(zone,game))
+          	# Original capture script had exactly this await before quit.
+          	await tree.process_frame
+          	print("CAPTURE_TEARDOWN_ORIGINAL_FRAME_RETURNED")
+          	var aux:=aux_tasks(zone,game)
+          	print("CAPTURE_AUX_TASKS_AFTER_FRAME ",aux)
+          	if OS.get_environment("QA_EXPLICIT_TEARDOWN")!="1" or not success:
+          		print("CAPTURE_TEARDOWN_QUIT_REQUEST original=true success=",success)
+          		return success
+          	# Do not hide, cancel or drain incomplete work. A would-be successful capture
+          	# with unsettled state is a failing QA run and retains the original evidence.
+          	if not RenderingServer.render_loop_enabled or world.sectors.failed or world.sectors.busy() or world.cities.busy() or defense.baking:
+          		push_error("Capture teardown refused unsettled native world")
+          		return false
+          	for row: Dictionary in aux:
+          		if row.task>=0 and not row.completed:
+          			push_error("Capture teardown refused unfinished auxiliary task "+row.node)
+          			return false
+          	for item: Dictionary in world.cities.kit.bindings:
+          		if not item.get("resolved","").is_empty() and not item.has("prefetched"):
+          			push_error("Capture teardown refused uncollected optional city request")
+          			return false
+          	var utility:Dictionary=world.cities.kit.utility_cache
+          	if not utility.get("resolved","").is_empty() and not utility.has("prefetched"):
+          		push_error("Capture teardown refused uncollected optional utility request")
+          		return false
+          	# No rendering or resource changes occurred before evidence was written.
+          	# Dispose during a live SceneTree rather than inside engine finalization.
+          	zone.process_mode = Node.PROCESS_MODE_DISABLED
+          	print("CAPTURE_TEARDOWN_ZONE_QUEUE_FREE_BEGIN")
+          	zone.queue_free()
+          	for i in 8:
+          		await tree.process_frame
+          		if not is_instance_valid(zone):
+          			break
+          	if is_instance_valid(zone):
+          		push_error("Capture teardown zone not freed")
+          		return false
+          	print("CAPTURE_TEARDOWN_ZONE_FREED")
+          	camera.queue_free()
+          	await tree.process_frame
+          	if is_instance_valid(camera):
+          		push_error("Capture teardown camera not freed")
+          		return false
+          	print("CAPTURE_TEARDOWN_CAMERA_FREED")
+          	# Capture is already complete. Give the empty scene one genuine final draw,
+          	# then stop queueing window presentation before the native quit path.
+          	print("CAPTURE_TEARDOWN_EMPTY_FRAME_BEGIN")
+          	await RenderingServer.frame_post_draw
+          	print("CAPTURE_TEARDOWN_EMPTY_FRAME_DRAWN")
+          	RenderingServer.render_loop_enabled = false
+          	print("CAPTURE_TEARDOWN_RENDER_SYNC_BEGIN")
+          	RenderingServer.force_sync()
+          	print("CAPTURE_TEARDOWN_RENDER_SYNC_DONE")
+          	await tree.process_frame
+          	print("CAPTURE_TEARDOWN_NO_MORE_PRESENTS")
+          	print("CAPTURE_TEARDOWN_QUIT_REQUEST explicit=true success=true")
+          	return true
+          
+          static func commit_metrics(folder: String,id: String,metrics: Dictionary) -> bool:
+          	var path:=folder.path_join(id+".json")
+          	var file:=FileAccess.open(path,FileAccess.WRITE)
+          	if file==null:
+          		push_error("Capture metrics open failed "+id)
+          		return false
+          	var text:=JSON.stringify(metrics)
+          	file.store_string(text)
+          	var state:=file.get_error()
+          	file.close()
+          	if state!=OK or FileAccess.get_file_as_string(path)!=text:
+          		push_error("Capture metrics write failed "+id)
+          		return false
+          	print("CAPTURE_EVIDENCE_COMMITTED ",id)
+          	return true
+          
+          static func aux_tasks(zone: Node, game: Node) -> Array:
+          	var rows:Array=[]
+          	var candidates:Array=[game.sounds,game.car.get_node_or_null("Sound"),
+          		game.car.get_node_or_null("EngineVoice"),zone.find_child("RefinerySkyline",true,false)]
+          	candidates.append_array(zone.get_tree().get_nodes_in_group("eden_canopy"))
+          	for node in candidates:
+          		if not is_instance_valid(node):
+          			continue
+          		var task:int=node.task
+          		rows.append({"node":str(node.get_path()),"task":task,
+          			"completed":task<0 or WorkerThreadPool.is_task_completed(task)})
+          	return rows
+          TEARDOWN
+          cat > "$RUNNER_TEMP/flythrough-route.json" <<'ROUTE'
+          [{"id":"01-brazos-overview","sector":"boneyard","anchor":null,"from":[80,45,80],"aim":[-6,4,-10],"fov":64,"chapter":1,"frames":144,"start_seconds":0,"end_seconds":6,"title":"Brazos Boneyard | yard overview"},{"id":"02-brazos-roundhouse","sector":"boneyard","anchor":null,"from":[-3,1.65,11],"aim":[0,1.9,-9],"fov":62,"chapter":1,"frames":144,"start_seconds":6,"end_seconds":12,"title":"Brazos | roundhouse turntable"},{"id":"03-brazos-shed-nine","sector":"boneyard","anchor":null,"from":[-15,1.65,-5.8],"aim":[-24,2.35,-10],"fov":70,"chapter":1,"frames":144,"start_seconds":12,"end_seconds":18,"title":"Brazos | Shed 9"},{"id":"04-belton-dam","sector":"belton","anchor":[0,0,-13],"from":[35,18,45],"aim":[0,6,0],"fov":62,"chapter":1,"frames":144,"start_seconds":18,"end_seconds":24,"title":"Belton Dam"},{"id":"05-waco-bridge","sector":"waco_bridge","anchor":[0,0,75],"from":[-38,12,42],"aim":[0,4,0],"fov":56,"chapter":2,"frames":144,"start_seconds":24,"end_seconds":30,"title":"Waco Bridge · Brotherhood Checkpoint"},{"id":"06-waco-city","sector":"waco_bridge","anchor":[0,0,75],"from":[-100,80,105],"aim":[0,0,-140],"fov":65,"chapter":2,"frames":144,"start_seconds":30,"end_seconds":36,"title":"Waco | city panorama"},{"id":"07-fort-hood","sector":"fort_hood","anchor":[55,0,-32],"from":[-19,23,65],"aim":[10,6,0],"fov":56,"chapter":2,"frames":144,"start_seconds":36,"end_seconds":42,"title":"Fort Hood-Waco Bunkers"},{"id":"08-abbott-inspection","sector":"abbott","anchor":[-39.882,0,14.12],"from":[4,2.5,7],"aim":[0,0.25,0],"fov":58,"chapter":2,"frames":144,"start_seconds":42,"end_seconds":48,"title":"Abbott Inspection Lane | current roadside-site fallback"},{"id":"09-nukees","sector":"nukees","anchor":[0,0,0],"from":[-9,56,74],"aim":[78,2,-10],"fov":51,"chapter":3,"frames":144,"start_seconds":48,"end_seconds":54,"title":"Nuk-ee’s Atomic Travel Plaza"},{"id":"10-glen-rose-rinse","sector":"rinse","anchor":[-38.059,0,-6.037],"from":[4,2.5,7],"aim":[0,0.25,0],"fov":58,"chapter":3,"frames":144,"start_seconds":54,"end_seconds":60,"title":"Glen Rose Rinse Gate | current roadside-site fallback"},{"id":"11-paluxy-canyons","sector":"paluxy","anchor":[0,0,0],"from":[14,21.15,-26],"aim":[-45,20,-26],"fov":64,"chapter":3,"frames":144,"start_seconds":60,"end_seconds":66,"title":"Paluxy Deathclaw Canyons"},{"id":"12-comanche-peak","sector":"comanche_peak","anchor":[-15,0,-70],"from":[85,45,110],"aim":[0,16,0],"fov":58,"chapter":3,"frames":144,"start_seconds":66,"end_seconds":72,"title":"Comanche Peak Nuclear Plant"},{"id":"13-tin-wing","sector":"tin_wing","anchor":[-0.635,0,-10.966],"from":[4,2.5,7],"aim":[0,0.25,0],"fov":58,"chapter":4,"frames":144,"start_seconds":72,"end_seconds":78,"title":"Tin Wing Filling Station | current roadside-site fallback"},{"id":"14-trinity-wash","sector":"trinity_wash","anchor":[-30.142,0,-76.639],"from":[4,2.5,7],"aim":[0,0.25,0],"fov":58,"chapter":4,"frames":144,"start_seconds":78,"end_seconds":84,"title":"Trinity Wash | current roadside-site fallback"},{"id":"15-carswell-crater","sector":"carswell","anchor":[0,0,-45],"from":[70,30,90],"aim":[0,3,0],"fov":58,"chapter":4,"frames":144,"start_seconds":84,"end_seconds":90,"title":"Carswell Crater"},{"id":"16-stockyards","sector":"stockyards","anchor":[-5,8.8,35],"from":[3,-6,25],"aim":[0,-2,0],"fov":45,"chapter":4,"frames":144,"start_seconds":90,"end_seconds":96,"title":"Fort Worth Stockyards"},{"id":"17-robco-dome","sector":"robco","anchor":[-15,0,-30],"from":[80,45,92],"aim":[0,12,0],"fov":62,"chapter":5,"frames":144,"start_seconds":96,"end_seconds":102,"title":"RobCo Dome"},{"id":"18-dealey-crater","sector":"dealey","anchor":[90,82,-24],"from":[71,1,-74],"aim":[0,-17,0],"fov":51,"chapter":5,"frames":144,"start_seconds":102,"end_seconds":108,"title":"Dealey Crater & Reunion Tower"},{"id":"19-dfw-skyline","sector":"dealey","anchor":[90,82,-24],"from":[190,85,210],"aim":[-100,0,-100],"fov":60,"chapter":5,"frames":144,"start_seconds":108,"end_seconds":114,"title":"Dallas–Fort Worth | skyline"},{"id":"20-i35-central","sector":"@road","anchor":null,"from":[0,0,0],"aim":[0,0,0],"fov":64,"chapter":5,"frames":144,"start_seconds":114,"end_seconds":120,"title":"I-35 | Central Texas corridor"},{"id":"21-wattz","sector":"wattz","anchor":[126,0,-52],"from":[-47,27,96],"aim":[10,9,0],"fov":52,"chapter":6,"frames":144,"start_seconds":120,"end_seconds":126,"title":"Wattz Taylor Mega-Fab"},{"id":"22-inner-space-cavern","sector":"cavern","anchor":[-20,0,12],"from":[10,8,31],"aim":[0,4,0],"fov":60,"chapter":6,"frames":144,"start_seconds":126,"end_seconds":132,"title":"Inner Space Cavern"},{"id":"23-round-rock-mart","sector":"mart","anchor":[20,0,0],"from":[25,12,40],"aim":[0,5,0],"fov":56,"chapter":6,"frames":144,"start_seconds":132,"end_seconds":138,"title":"Round Rock Super-Duper Mart"},{"id":"24-new-austin-capitol","sector":"capitol","anchor":[-55,0,-87],"from":[5,3.2,67],"aim":[0,15,0],"fov":42,"chapter":6,"frames":144,"start_seconds":138,"end_seconds":144,"title":"New Austin Capitol"},{"id":"25-austin-city","sector":"capitol","anchor":[-55,0,-87],"from":[120,95,180],"aim":[0,-5,-100],"fov":60,"chapter":7,"frames":144,"start_seconds":144,"end_seconds":150,"title":"New Austin | city panorama"},{"id":"26-circuit-americas","sector":"cota","anchor":[122,0,0],"from":[5,72,122],"aim":[0,0,0],"fov":64,"chapter":7,"frames":144,"start_seconds":150,"end_seconds":156,"title":"Circuit of the Americas"},{"id":"27-eden-vault25","sector":"eden","anchor":[15,0,-51],"from":[20,24,66],"aim":[0,11,0],"fov":57,"chapter":7,"frames":144,"start_seconds":156,"end_seconds":162,"title":"Vault 25 · Canyon Dam | current public foliage fallback"},{"id":"28-gruene-landapark","sector":"gruene","anchor":[-43,0,-41],"from":[26,13,48],"aim":[0,4,10],"fov":55,"chapter":7,"frames":144,"start_seconds":162,"end_seconds":168,"title":"Gruene Hall & Landa Park"},{"id":"29-san-antone-city","sector":"river_walk","anchor":[-80,0,25],"from":[105,82,140],"aim":[0,0,-30],"fov":64,"chapter":8,"frames":144,"start_seconds":168,"end_seconds":174,"title":"San Antone | city panorama"},{"id":"30-san-antone-river-walk","sector":"river_walk","anchor":[-51,0,-37],"from":[-2.7,1.98,40],"aim":[2.4,2.8,22],"fov":65,"chapter":8,"frames":144,"start_seconds":174,"end_seconds":180,"title":"San Antone River Walk"},{"id":"31-mission-san-jose","sector":"mission","anchor":[53,0,-42],"from":[-3,3.2,36],"aim":[3,9,0],"fov":49,"chapter":8,"frames":144,"start_seconds":180,"end_seconds":186,"title":"Mission San José"},{"id":"32-poseidon-refinery","sector":"poseidon","anchor":[0,0,0],"from":[9,15,24],"aim":[-53,20,-55],"fov":40,"chapter":8,"frames":144,"start_seconds":186,"end_seconds":192,"title":"Poseidon Energy Refinery"}]
+          ROUTE
+          echo '24c5cfa67e2fdd50dd9f98713cbcc2ab9f2092da67c1187e8c5e36ee9fe2972f  '"$RUNNER_TEMP/full_world_flythrough.gd" | sha256sum -c -
+          echo '168738d2eeca6a4a8717e0f5c873553d4f64dae4a645ba1fe85c1ae3467ce58a  '"$RUNNER_TEMP/flythrough_teardown.gd" | sha256sum -c -
+          echo '0d63a292db2a97f1fca9a886cd8e433c950e36b402a04f269bd040a20130939e  '"$RUNNER_TEMP/flythrough-route.json" | sha256sum -c -
+          cp "$RUNNER_TEMP/flythrough-route.json" "$RUNNER_TEMP/flythrough-chapter/route.json"
+          sha256sum "$RUNNER_TEMP/full_world_flythrough.gd" "$RUNNER_TEMP/flythrough-route.json" > "$RUNNER_TEMP/flythrough-chapter/capture-observer.sha256"
+      - name: Capture each chapter as real current 720p24 moving native frames
+        env:
+          CHAPTER: ${{ matrix.chapter }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/flythrough-chapter"
+          profile="$RUNNER_TEMP/fw-flythrough-profile"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH QA_DISPLAY_READY LONESTAR_OWNER_STORY_START LONESTAR_FRONT LONESTAR_FIRST_WATCH GH_TOKEN
+          export CAPTURE_LOAD_SCRIPT="$GITHUB_WORKSPACE/tools/capture_load.gd"
+          export CAPTURE_TEARDOWN_SCRIPT="$RUNNER_TEMP/flythrough_teardown.gd"
+          export LIBGL_ALWAYS_SOFTWARE=1
+          export VK_ICD_FILENAMES="/usr/share/vulkan/icd.d/lvp_icd.x86_64.json"
+          test -f "$VK_ICD_FILENAMES"
+          python - "$RUNNER_TEMP/flythrough-route.json" "$CHAPTER" "$RUNNER_TEMP" <<'PY'
+          import json,pathlib,sys
+          p=pathlib.Path(sys.argv[3])
+          rows=[x for x in json.load(open(sys.argv[1])) if x["chapter"]==int(sys.argv[2])]
+          assert len(rows)==4
+          (p/"chapter-ids.txt").write_text("\n".join(x["id"] for x in rows)+"\n")
+          for r in rows:(p/(r["id"]+".shot.json")).write_text(json.dumps(r))
+          PY
+          while IFS= read -r id; do
+            export SHOT_DIR="$RUNNER_TEMP/frames-$id"
+            export SHOT_ROW="$RUNNER_TEMP/$id.shot.json"
+            if [[ "$id" == "30-san-antone-river-walk" ]]; then export QA_EXPLICIT_TEARDOWN=1; else unset QA_EXPLICIT_TEARDOWN; fi
+            mkdir "$SHOT_DIR"
+            log="$out/clips/$id.log"
+            set +e
+            timeout --kill-after=15s 540s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c '
+              set +e
+              godot --path src --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 1280x720 --fixed-fps 24 --script "$RUNNER_TEMP/full_world_flythrough.gd"
+              status=$?
+              echo "ACTUAL_GODOT_EXIT=$status"
+              exit "$status"
+            ' 2>&1 | tee "$log"
+            result=("${PIPESTATUS[@]}")
+            set -e
+            echo "ACTUAL_WRAPPER_EXIT=${result[0]} ACTUAL_LOG_EXIT=${result[1]}" | tee -a "$log"
+            test "${result[0]}" = 0 && test "${result[1]}" = 0
+            grep -qx 'ACTUAL_GODOT_EXIT=0' "$log"
+            grep -q "^WORLD_FLYTHROUGH_ACTUAL_PASS $id frames=144 " "$log"
+            if grep -Eq 'SCRIPT ERROR|Parse Error:|WORLD_FLYTHROUGH_HOLD' "$log"; then exit 1; fi
+            ffmpeg -hide_banner -loglevel error -xerror -framerate 24 -i "$SHOT_DIR/%06d.png" -frames:v 144 -c:v libx264 -pix_fmt yuv420p -r 24 -crf 23 -maxrate 3M -bufsize 6M -g 48 -keyint_min 48 -sc_threshold 0 -an -movflags +faststart -y "$out/clips/$id.mp4"
+            python - "$SHOT_DIR" "$out/clips/$id.mp4" "$out/clips/$id.json" "$SHOT_ROW" "$log" <<'PY'
+          import hashlib,json,os,pathlib,subprocess,sys
+          root,video,output,rowpath,log=map(pathlib.Path,sys.argv[1:])
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          r=json.loads((root/"native.json").read_text()); row=json.loads(rowpath.read_text())
+          expected=sorted(root.glob("*.png")); assert len(expected)==144 and [p.name for p in expected]==[f"{i:06d}.png" for i in range(144)]
+          assert r["id"]==row["id"] and r["sector"]==row["sector"] and r["frames"]==144 and r["source_commit"]==os.environ["SOURCE_SHA"] and r["source_tree"]==os.environ["SOURCE_TREE"] and r["render_input_sha256"]==os.environ["EXPECTED_INPUT"]
+          assert r["frame_sha256"]==[sha(p) for p in expected] and len(set(r["frame_sha256"]))>120 and r["frame_sha256"][0]!=r["frame_sha256"][-1]
+          assert r["first_camera"]!=r["last_camera"] and (row["sector"]=="@road" or row["sector"] in r["loaded_sectors"])
+          probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-count_frames","-show_streams","-show_format","-of","json",str(video)]));vs=probe["streams"]
+          assert len(vs)==1 and vs[0]["codec_type"]=="video" and vs[0]["codec_name"]=="h264" and vs[0]["width"]==1280 and vs[0]["height"]==720 and vs[0]["pix_fmt"]=="yuv420p" and vs[0]["r_frame_rate"]==vs[0]["avg_frame_rate"]=="24/1" and int(vs[0]["nb_read_frames"])==144
+          subprocess.run(["ffmpeg","-v","error","-xerror","-i",str(video),"-map","0:v:0","-f","null","-"],check=True)
+          r.update(native_exit=0,wrapper_exit=0,log_exit=0,video_sha256=sha(video),video_bytes=video.stat().st_size,title=row["title"],chapter=row["chapter"],start_seconds=row["start_seconds"],end_seconds=row["end_seconds"],log_sha256=sha(log))
+          output.write_text(json.dumps(r,sort_keys=True,indent=2)+"\n")
+          print("VERIFIED ACTUAL CLIP",r["id"],r["video_sha256"])
+          PY
+            rm -r -- "$SHOT_DIR"
+          done < "$RUNNER_TEMP/chapter-ids.txt"
+      - name: Recheck exact canonical source and input after actual captures
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/flythrough-chapter"
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_SHA"
+          git diff HEAD --exit-code -- src content assets tools
+          git rev-parse HEAD HEAD^{tree} > "$out/source-after.txt"
+          python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())' > "$out/render-input-sha-after.txt"
+          cmp "$out/source.txt" "$out/source-after.txt"
+          cmp "$out/render-input-sha.txt" "$out/render-input-sha-after.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: WorldFlythrough-current64ab-chapter-${{ matrix.chapter }}
+          path: ${{ runner.temp }}/flythrough-chapter
+          retention-days: 7
+          if-no-files-found: error
+  assemble:
+    needs: capture
+    if: ${{ success() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 64ab9cb8be5047fa8af4b9f7af919e3cab721458
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Reconfirm actual current source before assembling
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$EXPECTED_INPUT"
+          git diff HEAD --exit-code -- src content assets tools
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: WorldFlythrough-current64ab-chapter-*
+          path: captured
+          merge-multiple: false
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Assemble and verify all 4608 actual decoded frames
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import pathlib as P,json,hashlib,subprocess as S,re,math,os
+          C=os.environ['SOURCE_SHA'];T=os.environ['SOURCE_TREE'];D=os.environ['EXPECTED_INPUT']
+          aliases='01-brazos-overview 02-brazos-roundhouse 03-brazos-shed-nine 04-belton-dam 05-waco-bridge 06-waco-city 07-fort-hood 08-abbott-inspection 09-nukees 10-glen-rose-rinse 11-paluxy-canyons 12-comanche-peak 13-tin-wing 14-trinity-wash 15-carswell-crater 16-stockyards 17-robco-dome 18-dealey-crater 19-dfw-skyline 20-i35-central 21-wattz 22-inner-space-cavern 23-round-rock-mart 24-new-austin-capitol 25-austin-city 26-circuit-americas 27-eden-vault25 28-gruene-landapark 29-san-antone-city 30-san-antone-river-walk 31-mission-san-jose 32-poseidon-refinery'.split()
+          expect=aliases;root=P.Path('captured');out=P.Path('assembled');out.mkdir()
+          def sha(p):
+           h=hashlib.sha256()
+           with p.open('rb') as f:
+            for b in iter(lambda:f.read(1024*1024),b''):h.update(b)
+           return h.hexdigest()
+          def probe(p,n):
+           r=json.loads(S.check_output(['ffprobe','-v','error','-count_frames','-show_streams','-show_format','-of','json',str(p)]));ss=r['streams'];assert len(ss)==1
+           s=ss[0];assert s['codec_type']=='video' and s['codec_name']=='h264' and s['pix_fmt']=='yuv420p' and s['width']==1280 and s['height']==720 and s['avg_frame_rate']=='24/1' and s['r_frame_rate']=='24/1' and int(s['nb_read_frames'])==n and abs(float(r['format']['duration'])-n/24)<=1/24+1e-5
+           return tuple(s.get(k) for k in ('codec_name','profile','pix_fmt','width','height','time_base','sample_aspect_ratio'))
+          def md5_frames(p):
+           s=S.check_output(['ffmpeg','-v','error','-xerror','-i',str(p),'-map','0:v:0','-pix_fmt','yuv420p','-f','framemd5','-'],text=True)
+           vals=[l.split(',')[-1].strip() for l in s.splitlines() if l.strip() and not l.startswith('#')];assert all(re.fullmatch('[0-9a-f]{32}',x) for x in vals);return vals
+          folders=sorted(x for x in root.iterdir() if x.is_dir());assert len(folders)==8 and {x.name for x in folders}=={f'WorldFlythrough-current64ab-chapter-{i}' for i in range(1,9)}
+          route=folders[0].joinpath('route.json').read_bytes();assert hashlib.sha256(route).hexdigest()=='0d63a292db2a97f1fca9a886cd8e433c950e36b402a04f269bd040a20130939e';seen={}
+          for f in folders:
+           assert f.joinpath('route.json').read_bytes()==route
+           for nm in ('source.txt','source-after.txt'):assert f.joinpath(nm).read_text().splitlines()[:2]==[C,T]
+           for nm in ('render-input-sha.txt','render-input-sha-after.txt'):assert f.joinpath(nm).read_text().strip()==D
+           mp=sorted(f.glob('clips/*.mp4'));rs=sorted(f.glob('clips/*.json'));assert len(mp)==len(rs)==4 and {x.stem for x in mp}=={x.stem for x in rs}
+           for p in mp:
+            assert p.stem in expect and p.stem not in seen;v=json.loads(p.with_suffix('.json').read_text());assert sha(p.with_suffix('.log'))==v['log_sha256'];seen[p.stem]=(p,v)
+          assert set(seen)==set(expect)
+          shots=json.loads(route);assert [s['id'] for s in shots]==expect;expected={s['id']:s for s in shots}
+          allmd=[];params=None;rows=[];lines=[]
+          for i,k in enumerate(expect):
+           p,v=seen[k];s=expected[k];assert v['id']==k and v['sector']==s['sector'] and v['title']==s['title'] and v['source_commit']==C and v['source_tree']==T and v['render_input_sha256']==D and v['frames']==144 and all(type(v[x]) is int and v[x]==0 for x in ('native_exit','wrapper_exit','log_exit')) and v['profile']=='current_public_source_no_private_payloads'
+           assert v['sector']=='@road' or v['sector'] in v['loaded_sectors'];a,b=v['first_camera'],v['last_camera'];assert len(a)==len(b)==3 and all(type(x) in (float,int) and math.isfinite(x) for x in a+b) and a!=b
+           hs=v['frame_sha256'];assert len(hs)==144 and len(set(hs))>120 and all(re.fullmatch('[0-9a-f]{64}',x) for x in hs)
+           assert sha(p)==v['video_sha256'] and p.stat().st_size==v['video_bytes'];q=probe(p,144);params=q if params is None else params;assert q==params
+           fm=md5_frames(p);assert len(fm)==144 and len(set(fm))>1;allmd+=fm;rows.append({'id':k,'title':s['title'],'sector':v['sector'],'start_seconds':i*6,'end_seconds':(i+1)*6,'decoded_frames':144,'video_sha256':v['video_sha256'],'video_bytes':v['video_bytes']});lines.append("file '"+str(p.resolve())+"'")
+          concat=out/'concat.txt';concat.write_text('\n'.join(lines)+'\n');dest=out/'Lone-Star-Current-Main-World-Flythrough.mp4'
+          S.run(['ffmpeg','-v','error','-xerror','-f','concat','-safe','0','-i',str(concat),'-map','0:v:0','-c','copy','-an','-movflags','+faststart',str(dest)],check=True)
+          probe(dest,4608);actual=md5_frames(dest);assert actual==allmd and len(actual)==4608;assert dest.stat().st_size<=90_000_000
+          (out/'receipt.json').write_text(json.dumps({'source_commit':C,'source_tree':T,'render_input_sha256':D,'workflow_run_id':os.environ['GITHUB_RUN_ID'],'profile':'current_public_source_no_private_payloads','known_private_art_fallback':True,'audio':False,'resolution':[1280,720],'fps':24,'clip_count':32,'decoded_frames':4608,'duration_seconds':192,'video_sha256':sha(dest),'video_bytes':dest.stat().st_size,'actual_all_decoded_frames_match_original_order':True,'route':rows,'route_manifest_sha256':hashlib.sha256(route).hexdigest()},indent=2)+'\n');(out/'route.json').write_bytes(route);concat.unlink()
+          print('WORLD_FLYTHROUGH_ASSEMBLED_ACTUAL',sha(dest),dest.stat().st_size,len(actual))
+          PY
+      - name: Reconfirm current exact source after assembling
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$EXPECTED_INPUT"
+          git diff HEAD --exit-code -- src content assets tools
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WorldFlythrough-current64ab-final-verified
+          path: assembled/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
