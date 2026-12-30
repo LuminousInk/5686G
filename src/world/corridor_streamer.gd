@@ -280,6 +280,8 @@ func publish() -> String:
 			scenes.erase(sector)
 			if sector=="fort_hood":
 				preload("res://world/private_fort_hood_aircraft.gd").deferred_mount(loaded[sector])
+			if sector=="nukees":
+				preload("res://world/private_comanche_scout.gd").deferred_mount(loaded[sector])
 		pending = null
 		if room:
 			if not room.get_parent():

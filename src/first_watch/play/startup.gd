@@ -3,6 +3,7 @@ extends Node
 # The host still owns the world streamer. A campaign and the free travel desk
 # have separate save slots and distinct entry points into the same scene.
 const Prefs = preload("res://first_watch/ui/preferences.gd")
+const ARCHIVE_PREFIX := "first-watch.archive."
 var title := preload("res://first_watch/ui/title.gd").new()
 var host
 var pending := ""
@@ -45,6 +46,9 @@ func pick(mode: String) -> void:
 		"new","continue":
 			if pending:
 				return
+			if mode=="new" and not archive_before_new():
+				home("Could not preserve your existing checkpoint. New game was not started.")
+				return
 			pending = mode
 			title.loading = host.menu
 			previous.clear()
@@ -58,6 +62,52 @@ func pick(mode: String) -> void:
 			host.menu.queue_redraw()
 		"sound": host.toggle_sound()
 		"quit": host.shutdown()
+
+
+
+# The original Afterstorm campaign retained a local backup before restart.
+# The new title only calls this after its existing New game confirmation.
+# Preserve a readable existing checkpoint byte-for-byte, even if it is
+# damaged; Continue remains owned entirely by the current strict decoder.
+func archive_before_new() -> bool:
+	var slot := ConvoyState.SLOT
+	if not FileAccess.file_exists(slot):
+		return true
+	var digest := FileAccess.get_sha256(slot)
+	if digest.is_empty():
+		return false
+	var suffix := "."+digest.substr(0,16)+".json"
+	# A canceled loading screen may already have preserved the same save.
+	# Reuse only an independently verified byte-identical local archive.
+	for archive_name in DirAccess.get_files_at("user://"):
+		if archive_name.begins_with(ARCHIVE_PREFIX) and archive_name.ends_with(suffix):
+			if FileAccess.get_sha256("user://"+archive_name)==digest:
+				return FileAccess.get_sha256(slot)==digest
+	var stamp := Time.get_datetime_string_from_system(true).replace(":","-")+"Z"
+	var root := "user://"+ARCHIVE_PREFIX+stamp
+	var source := ProjectSettings.globalize_path(slot)
+	for n in 32:
+		var archive := root+("."+str(n) if n else "")+suffix
+		if FileAccess.file_exists(archive):
+			continue
+		var part := archive+"."+str(Time.get_ticks_usec())+".part"
+		if FileAccess.file_exists(part):
+			continue
+		var local_part := ProjectSettings.globalize_path(part)
+		if DirAccess.copy_absolute(source,local_part)!=OK:
+			if FileAccess.file_exists(part):DirAccess.remove_absolute(local_part)
+			return false
+		if FileAccess.get_sha256(part)!=digest or FileAccess.get_sha256(slot)!=digest:
+			DirAccess.remove_absolute(local_part)
+			return false
+		if FileAccess.file_exists(archive):
+			DirAccess.remove_absolute(local_part)
+			continue
+		if DirAccess.rename_absolute(local_part,ProjectSettings.globalize_path(archive))!=OK:
+			DirAccess.remove_absolute(local_part)
+			return false
+		return FileAccess.get_sha256(archive)==digest and FileAccess.get_sha256(slot)==digest
+	return false
 
 
 func cue(kind: String) -> void:
