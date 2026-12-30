@@ -1,0 +1,83 @@
+name: PR61 immutable renderer evidence
+on:
+  push:
+    branches: [dot/pr61-npc-render-evidence-20261230]
+    paths: [.github/workflows/pr61-npc-render-evidence.yml]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 98cf76b69476bbd00e81d8a62410395fac557186
+          persist-credentials: false
+      - name: Confirm immutable source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 98cf76b69476bbd00e81d8a62410395fac557186
+          test "$(git rev-parse HEAD:src/story/person_authored_presentation.gd)" = d0e5506272ab47091f5ae453f629dc7276a5a0eb
+          git status --porcelain
+          test -z "$(git status --porcelain)"
+          git rev-parse HEAD HEAD^{tree} > source-proof.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+      - name: Install software Vulkan
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Install Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Native import
+        run: |
+          set -euo pipefail
+          godot --headless --path src --import 2>&1 | tee import.log
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' import.log; then exit 1; fi
+      - name: Actual Phase 3 renderer and existing budget/HUD gates
+        timeout-minutes: 20
+        env:
+          SKIP_WORLD_CAPTURE: '1'
+          QA_TIMEOUT: '900s'
+          LP_NUM_THREADS: '2'
+        run: |
+          set -euo pipefail
+          bash tools/render_qa.sh 2>&1 | tee phase3.log
+      - name: Actual world renderer and unchanged aggregate
+        timeout-minutes: 70
+        env:
+          ISOLATE_VIEWS: '1'
+          QA_TIMEOUT: '300s'
+          LP_NUM_THREADS: '2'
+        run: |
+          set -euo pipefail
+          bash tools/render_qa.sh world 2>&1 | tee world.log
+          cp artifacts/visuals/world_budget.json artifacts/world_budget.json
+      - name: Ordinary existing native verification
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          bash tools/verify.sh 2>&1 | tee verify.log
+          sha256sum artifacts/phase3_budget.json artifacts/world_budget.json > reports.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr61-immutable-real-render-proof
+          path: |
+            artifacts/phase3/
+            artifacts/visuals/
+            artifacts/phase3_budget.json
+            artifacts/world_budget.json
+            *.log
+            source-proof.txt
+            reports.sha256
+          retention-days: 7
