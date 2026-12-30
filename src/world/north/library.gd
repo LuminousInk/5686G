@@ -57,6 +57,15 @@ static func retain(key: String) -> bool:
 	if users.has(key):
 		users[key].count += 1
 		return true
+	# Godot 4.6 headless dummy renderer is not thread-safe (godotengine/godot#121949).
+	# Keep graphical clients on the original threaded request path.
+	if DisplayServer.get_name()=="headless":
+		var scene := ResourceLoader.load(path(key),"PackedScene") as PackedScene
+		if not scene:
+			push_warning("Missing north route part "+key)
+			return false
+		users[key] = {"count":1,"scene":scene,"fetched":true}
+		return true
 	if ResourceLoader.load_threaded_request(path(key),"PackedScene")!=OK:
 		push_warning("Missing north route part "+key)
 		return false
