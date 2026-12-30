@@ -2,6 +2,26 @@
 
 Original branch checkpoints preserved verbatim below. These are historical lane-specific receipts; the combined integration has not yet regenerated its own native or renderer evidence.
 
+## San Antonio • Lavaca and Devine
+
+Resume on `codex/san-antonio-lavaca` at source commit `72124c4dc3a2feab4e818ee7340f412ad5ba1e14`. Base `a691cee0`. The River Walk and mission courtyard anchor the city. From West Commerce drive the full elevated crossing, then follow South Flores to the dispatch yard and the hotel on Devine. Upper 35 ends at the north impact.
+
+The owner build resolves 2,551 main placements and 143 fittings, including 167 brick buildings from 8812190537 and 12015661880. The city has 28 residents, 16 trades and 15 notes. The 47 private GLB inputs and their hashes are in [sources.csv](tools/south/antone/sources.csv). Use the existing owner installation with the Cities and People packs. Build the companion outside Git using Python with numpy 2.3.5, Pillow 13.0.0 and zstandard 0.25.0.
+
+```sh
+python tools/south/antone/prepare.py "$DRIVE_EXPORTS" "$LONESTAR_MODELS"
+sha256sum "$LONESTAR_MODELS/LoneStarSanAntonio.zip"
+godot --headless --path src --import
+godot --headless --path src --fixed-fps 60 -s res://tests/san_antonio.gd -- --owner
+godot --headless --path src --fixed-fps 60 --script "$PWD/tools/south/antone/inventory.gd" -- "$LONESTAR_MODELS/inventory.json"
+```
+
+The clean rebuild matched `ed306468956c8ba369f960d1ad5e200b2afc548080406647fabccaa83884d9ee`. Godot 4.6.3 passed 9,474 Jolt rays with reentry, 30 walks covering 4,315 m, 12 drives and 48 Commerce spans each way. Forward+ passed 9,449 rays on one visit with an ObjectDB exit warning. All 12 gameplay frame budgets passed.
+
+Continue the northern turnoff study separately at `365f7490` on `codex/san-antonio-north-study`. It adds candidate pack selections only. See NORTH.md there before changing the runtime digest. Pending work includes the corridor render sweep, final flythrough and investigation of the intermittent shutdown warning.
+
+Two runs of `bash tools/verify.sh` failed on this checkpoint. The first passed 356/357 with a renderer scene cull error and null meshes failing the clean log check. The second passed the clean log check and 355/357 overall. Recheck loss of sight and reacquisition in the AI search test before integration.
+
 # North of the Brazos
 
 Run `git rev-parse HEAD` on `codex/brazos-dallas-north` for the exact checkout.
