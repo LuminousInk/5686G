@@ -1,0 +1,427 @@
+name: Exact Afterstorm roof lifecycle and real native audio timing only
+on:
+  push:
+    branches: [dot/afterstorm-current-roof-native-r002]
+    paths: ['.github/workflows/dot-afterstorm-current-roof-native-r002.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: afterstorm-current-roof-native-r002
+  cancel-in-progress: false
+jobs:
+  roof-diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      SOURCE_SHA: 5e57cf7185d774b5ab2ca3c94bf2e4bf18c80b80
+      SOURCE_TREE: c9efaa7d75b0f9dee1bcac49b9e1e3499ecd4831
+      SOURCE_REF_NAME: dot/afterstorm-current-roof-lifecycle-r001
+      PREDECESSOR_SHA: b120db66b28dbfb508c0924308890340dd41b526
+      SOURCE_PARENT_SHA: b84605de592846d7d023926dbd332e31773a19c3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5e57cf7185d774b5ab2ca3c94bf2e4bf18c80b80
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact original 13 paths plus only lifecycle correction and unchanged dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(git rev-parse HEAD^)" = "$SOURCE_PARENT_SHA"
+          test "$(git rev-parse HEAD^^)" = "$PREDECESSOR_SHA"
+          test "$(git diff --name-only HEAD^ HEAD)" = "src/weather/storm_air.gd"
+          test "$(git rev-parse HEAD^:src/weather/storm_air.gd)" = 'fcbb9ef47efa9eabcfa7716f8cc4b856abb94315'
+          test "$(git hash-object src/weather/storm_air.gd)" = 'cb55a348864d0ef6aae52a934b036a6787eda7b9'
+          diff -u <(printf '%s\n' 'src/afterstorm/audio/clutch_current_credits.txt' 'src/afterstorm/audio/clutch_current.gd' 'src/afterstorm/audio/drive_clutch_1.ogg' 'src/afterstorm/audio/drive_clutch_2.ogg' 'src/afterstorm/audio/roof_shudder_credits.txt' 'src/afterstorm/audio/yard_shudder_1.ogg' 'src/afterstorm/audio/yard_shudder_2.ogg' 'src/afterstorm/audio/yard_shudder_3.ogg' 'src/first_watch/actors/actor.gd' 'src/first_watch/audio/voice.gd' 'src/gameplay/acoustics.gd' 'src/vehicles/truck_look.gd' 'src/vehicles/truck_sound.gd' 'src/weather/storm_air.gd' | sort) <(git diff --name-only HEAD^^ HEAD | sort)
+          if git cat-file -e HEAD^^:src/afterstorm/audio/clutch_current_credits.txt 2>/dev/null; then exit 1; fi
+          test "$(git hash-object src/afterstorm/audio/clutch_current_credits.txt)" = "0966716dfc2755f1679c8539e7bda7679391598d"
+          if git cat-file -e HEAD^^:src/afterstorm/audio/clutch_current.gd 2>/dev/null; then exit 1; fi
+          test "$(git hash-object src/afterstorm/audio/clutch_current.gd)" = "57f7e7fe4dd4316a0c4bf298138b68860e1425b3"
+          if git cat-file -e HEAD^^:src/afterstorm/audio/drive_clutch_1.ogg 2>/dev/null; then exit 1; fi
+          test "$(git hash-object src/afterstorm/audio/drive_clutch_1.ogg)" = "66d626c3a1d9c3331ab2c3e636b73afcc397b0b5"
+          if git cat-file -e HEAD^^:src/afterstorm/audio/drive_clutch_2.ogg 2>/dev/null; then exit 1; fi
+          test "$(git hash-object src/afterstorm/audio/drive_clutch_2.ogg)" = "869e757077a5f25f85c51226db2f616ef5410820"
+          if git cat-file -e HEAD^^:src/afterstorm/audio/roof_shudder_credits.txt 2>/dev/null; then exit 1; fi
+          test "$(git hash-object src/afterstorm/audio/roof_shudder_credits.txt)" = "4eb456390b05d6b415ff7800c675cc37a8bdc738"
+          if git cat-file -e HEAD^^:src/afterstorm/audio/yard_shudder_1.ogg 2>/dev/null; then exit 1; fi
+          test "$(git hash-object src/afterstorm/audio/yard_shudder_1.ogg)" = "b59a1893580bdeef08f37e7e647a52dd760836fc"
+          if git cat-file -e HEAD^^:src/afterstorm/audio/yard_shudder_2.ogg 2>/dev/null; then exit 1; fi
+          test "$(git hash-object src/afterstorm/audio/yard_shudder_2.ogg)" = "5c6304644a8d2e0ea27ab55349ad1cdc38bb88fd"
+          if git cat-file -e HEAD^^:src/afterstorm/audio/yard_shudder_3.ogg 2>/dev/null; then exit 1; fi
+          test "$(git hash-object src/afterstorm/audio/yard_shudder_3.ogg)" = "f79ff39f9134c013e7b4fead0867db9902ee312c"
+          test "$(git rev-parse HEAD^^:src/first_watch/actors/actor.gd)" = "94a4c79d674ce255f0f632589a76a7f6e5339dbe"
+          test "$(git hash-object src/first_watch/actors/actor.gd)" = "9647e3cde3c4973814a23b4fe0a55e8a7ab48542"
+          test "$(git rev-parse HEAD^^:src/first_watch/audio/voice.gd)" = "07fd2587eaf15e7ec81d31cd846ee2325f706625"
+          test "$(git hash-object src/first_watch/audio/voice.gd)" = "69b190b67813bee4cb9bf33db093e30b3f9c2ed3"
+          test "$(git rev-parse HEAD^^:src/gameplay/acoustics.gd)" = "5edddab71d6feb6927be36d00eefd6f7f13148c9"
+          test "$(git hash-object src/gameplay/acoustics.gd)" = "d2a12e7833b43177d10d999ad0d3cc6ac1e50bb5"
+          test "$(git rev-parse HEAD^^:src/vehicles/truck_look.gd)" = "92a99f514f9ed4c7815e6f7351d58d119a7bdf94"
+          test "$(git hash-object src/vehicles/truck_look.gd)" = "f798c541a0c19531557cbc1788526b8b2779bfd3"
+          test "$(git rev-parse HEAD^^:src/vehicles/truck_sound.gd)" = "9ad8f7138fdf24f5edf3da78d67cc38bc38889f2"
+          test "$(git hash-object src/vehicles/truck_sound.gd)" = "eb519de93c425ef03c1faf7df1966de6973bd5f0"
+          test "$(git hash-object src/main.tscn)" = "66093bf42050519c7eeda30ebfeb20f3c9af2a95"
+          test "$(git hash-object src/weather/weather.gd)" = "77ebba518ad069c66612cf85fae21ccfdd4bc9ba"
+          test "$(git hash-object src/vehicles/truck_chassis.gd)" = "d255075275f727f2be4417ddd1654e7e236d478b"
+          test "$(git hash-object src/vehicles/truck_engine.gd)" = "66b288449754626d0a276f091e20a4e28a192d95"
+          test "$(git hash-object src/first_watch/play/controls.gd)" = "02d5a36d9f5b41369c070e36e9148452222b7b49"
+          test "$(git hash-object src/first_watch/stage/camp.gd)" = "427245000515773059b47356f7ca62f71091ff12"
+          test "$(git hash-object src/first_watch/play/footpath.gd)" = "53e76137ec025bb31fccb8952a670d2c6b7c59a3"
+          test "$(git hash-object src/gameplay/sound_bank.gd)" = "e18148681a3fd1586e11bae33a73e8501031fc20"
+          test "$(git hash-object src/project.godot)" = "a16387c08f87dadecbae9bf018bccd5ad4e2e49a"
+          test "$(git hash-object src/gameplay/player_input.gd)" = "47f39a900e99665e7a0f72d94529c2f0ef14268f"
+          test "$(git hash-object src/runtime_loader.gd)" = "$(git rev-parse HEAD^^:src/runtime_loader.gd)"
+          test "$(git hash-object content/zones/roundhouse_greybox.json)" = 'af2be7ecf41383d746006c2420f0c1a6b402f548'
+          test "$(git hash-object src/vehicles/wasteland_vehicle.gd)" = "$(git rev-parse HEAD^^:src/vehicles/wasteland_vehicle.gd)"
+          test "$(git hash-object src/vehicles/truck_wheel.gd)" = 'd3114949b0e2c63bf1784c4464384947da137375'
+          test "$(git hash-object src/vehicles/drive_input.gd)" = '588f872d18b602ea00a957b9359fbbeff44d9675'
+          test "$(git hash-object src/first_watch/play/conversation.gd)" = 'd67c2b8f5f30fd611feffc446710bc53a72823c2'
+          test "$(git hash-object src/first_watch/play/field.gd)" = '43e17c669c7912dbe18bf9de79db6970b1ff91ce'
+          test "$(git hash-object src/first_watch/play/watch.gd)" = '3faa550d4a63463e9568a05dd36add3d85b4ae08'
+          test -z "$(git status --porcelain)"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$SOURCE_REF_NAME" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$PREDECESSOR_SHA"
+          out="$RUNNER_TEMP/afterstorm-evidence"
+          mkdir -p "$out"
+          git rev-parse HEAD HEAD^{tree} > "$out/source.txt"
+          git ls-tree -r HEAD > "$out/source-tree.txt"
+          printf '%s\n' "$PREDECESSOR_SHA" "$SOURCE_REF_NAME" > "$out/candidate-base.txt"
+          # Compute actual, not a derived guess from an older source aggregate.
+          # The independent tracked bytes must exactly match original evidence.inputs().
+          python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())' > "$out/render-input-sha.txt"
+          python - "$out" <<'PY'
+          import hashlib,pathlib,subprocess,sys
+          out=pathlib.Path(sys.argv[1])
+          tracked=[pathlib.Path(s.decode()) for s in subprocess.check_output(["git","ls-files","-z"]).split(b"\0") if s]
+          index=[]
+          digest=hashlib.sha256()
+          for root in ("assets/materials","src","content/zones","content/assets"):
+              for p in sorted(x for x in tracked if x.is_relative_to(root)):
+                  if not p.is_file() or ".godot" in p.parts or "tests" in p.parts or p.suffix in {".uid",".import"}: continue
+                  h=hashlib.sha256(p.read_bytes()).digest()
+                  digest.update(str(p).encode()+b"\0"+h)
+                  index.append(f"{h.hex()}  {p}")
+          assert digest.hexdigest()==(out/"render-input-sha.txt").read_text().strip()
+          (out/"render-input-tracked-index.txt").write_text("\n".join(index)+"\n")
+          PY
+      - name: Install graphical native runner components
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Clean source import; never mount private raw archive
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/afterstorm-evidence"
+          profile="$RUNNER_TEMP/fw-import-profile"
+          mkdir -p "$profile"/{home,data,config,cache}
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH QA_DISPLAY_READY LONESTAR_OWNER_STORY_START LONESTAR_FRONT LONESTAR_FIRST_WATCH
+          godot --version | tee "$out/godot-version.txt"
+          godot --headless --path src --import 2>&1 | tee "$out/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$out/import.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content assets tools
+      - name: Write and verify exact outside-source test-only observer
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/roof_observer.gd" <<'AFTERSTORM_OBSERVER'
+          extends SceneTree
+          # Explicit isolated current Weather diagnostic only. Never a normal campaign
+          # progression or player save. Current documented Weather.seek is permitted here
+          # to observe actual source state/roof ray and exact original SFX playback.
+          const CUE := "yard.shudder"
+          const PATHS := ["res://afterstorm/audio/yard_shudder_1.ogg","res://afterstorm/audio/yard_shudder_2.ogg","res://afterstorm/audio/yard_shudder_3.ogg"]
+          var checks := 0
+          var mode := ""
+          var max_retired_sheets := 0
+          var max_retired_invalid := 0
+          var max_active_invalid := 0
+          
+          func _initialize() -> void:
+          	run.call_deferred()
+          
+          func ck(ok: bool, label: String) -> bool:
+          	if ok: checks+=1
+          	print("AFTERSTORM_ROOF_DIAGNOSTIC ", "PASS " if ok else "HOLD ", label)
+          	return ok
+          
+          func observed_metal(game, ear: Vector3, direction: Vector3) -> Dictionary:
+          	var hit: Dictionary=game.ray(ear,ear+direction.normalized()*26.,[game.player.get_rid()])
+          	if hit.is_empty() or not Feel.surface(hit.collider) in ["tin","metal"]:return {}
+          	return hit
+          
+          func structural_roof(hit: Dictionary) -> bool:
+          	if hit.is_empty() or not hit.collider is Node:return false
+          	var body: Node=hit.collider
+          	var name:=String(body.name).to_lower()
+          	return "roof" in name or "shed" in name or "awning" in name
+          
+          func choose_ear(game) -> Vector3:
+          	# Only a fixture camera is placed. Never move the player, collisions,
+          	# story, current terrain or Weather source directly.
+          	var roof := game.get_parent().get_node_or_null("Roof/Mesh") as MeshInstance3D
+          	if not roof or not roof.mesh:return Vector3.INF
+          	var box: AABB=roof.mesh.get_aabb()
+          	var best:=0
+          	var ear:=Vector3.INF
+          	for gx in 13:
+          		for gz in 13:
+          			var local:=Vector3(lerpf(box.position.x+.6,box.end.x-.6,float(gx)/12.),box.position.y-1.0,lerpf(box.position.z+.6,box.end.z-.6,float(gz)/12.))
+          			var above: Vector3=roof.global_transform*local
+          			var floor_hit: Dictionary=game.ray(above,above-Vector3.UP*25.,[game.player.get_rid()])
+          			if floor_hit.is_empty() or floor_hit.normal.y<.7:continue
+          			var at: Vector3=floor_hit.position+Vector3.UP*1.6
+          			var count:=0
+          			for x in [-.85,0.,.85]:
+          				for z in [-.85,0.,.85]:
+          					var hit:=observed_metal(game,at,Vector3(x,.8,z))
+          					if structural_roof(hit):count+=1
+          			if count>best:
+          				best=count
+          				ear=at
+          	print("AFTERSTORM_ROOF_DIAGNOSTIC actual_roof_ray_candidates=",best," ear=",ear)
+          	return ear if best>=4 else Vector3.INF
+          
+          # A test-only late process observer. Audio mixes on its normal native clock;
+          # no replay, pause, stream/voice changes, timer changes or fake state.
+          # The three actual original clips are .247-.346 seconds. Software rendering
+          # consumed .688s between the two old observer frames, longer than a clip.
+          class NativeTimingProbe:
+          	extends Node
+          	var bank: SoundBank
+          	var passed := false
+          	var armed := false
+          	var last_count := -1
+          	var attempt_count := 0
+          	var stream: AudioStream
+          	var location := Vector3.INF
+          	var voice_id := 0
+          	var first_position := 0.
+          	var second_position := 0.
+          	var elapsed_us := 0
+          
+          	func _process(_delta: float) -> void:
+          		if not armed or passed or not is_instance_valid(bank):
+          			return
+          		var event: int = bank.counts.get("yard.shudder",0)
+          		if event==last_count:
+          			return
+          		for voice: AudioStreamPlayer3D in bank.placed:
+          			if not voice.playing or voice.get_meta("id","")!="yard.shudder" or not voice.stream:
+          				continue
+          			last_count = event
+          			attempt_count += 1
+          			var actual_stream: AudioStream = voice.stream
+          			var actual_id: int = voice.get_instance_id()
+          			var started: int = Time.get_ticks_usec()
+          			var previous := 0.
+          			var previous_us := 0
+          			# Same native instance only, within one expensive real render frame.
+          			# Waiting briefly lets the normal independent native audio mix advance.
+          			while Time.get_ticks_usec()-started<=160000:
+          				if not is_instance_valid(voice) or not voice.playing or voice.stream!=actual_stream or voice.get_meta("id","")!="yard.shudder" or voice.get_instance_id()!=actual_id:
+          					break
+          				var sample: float = voice.get_playback_position()
+          				var sampled: int = Time.get_ticks_usec()
+          				if sample>0. and previous>0. and sample>previous+.001 and sampled>previous_us:
+          					stream=actual_stream
+          					location=voice.global_position
+          					voice_id=actual_id
+          					first_position=previous
+          					second_position=sample
+          					elapsed_us=sampled-previous_us
+          					passed=true
+          					armed=false
+          					print("AFTERSTORM_NATIVE_AUDIO_SAME_VOICE id=",voice_id," first=",first_position," second=",second_position," real_interval_us=",elapsed_us)
+          					return
+          				if sample>0. and (previous<=0. or sample>previous):
+          					previous=sample
+          					previous_us=sampled
+          				OS.delay_msec(5)
+          			# Only observe future naturally selected events, never replay this one.
+          			return
+          
+          
+          # Read-only coverage of the exact preexisting lifecycle that failed before.
+          func observe_sheet_references(game) -> void:
+          	var retired:=0
+          	var retired_invalid:=0
+          	var active_invalid:=0
+          	for part in game.storm.parts:
+          		if not is_instance_valid(part) or not part is StormAir:continue
+          		for row in part.tins:
+          			if row.down:
+          				retired+=1
+          				if not is_instance_valid(row.get("node")):retired_invalid+=1
+          			elif not is_instance_valid(row.get("node")):
+          				active_invalid+=1
+          	max_retired_sheets=maxi(max_retired_sheets,retired)
+          	max_retired_invalid=maxi(max_retired_invalid,retired_invalid)
+          	max_active_invalid=maxi(max_active_invalid,active_invalid)
+          
+          func run() -> void:
+          	mode=OS.get_environment("LONESTAR_ROOF_DIAGNOSTIC")
+          	var profile:=OS.get_environment("LONESTAR_ROOF_TEST_PROFILE").simplify_path()
+          	var actual:=ProjectSettings.globalize_path("user://").simplify_path()
+          	if mode not in ["opt-in","default-off"] or profile.is_empty() or not profile.begins_with("/") or not actual.begins_with(profile+"/"):quit(2);return
+          	if not ck(not FileAccess.file_exists(ConvoyState.SLOT) and not FileAccess.file_exists("user://relief.v1.json"),"fresh separate test-only scene profile; no player checkpoint"):quit(2);return
+          	if not ck(DisplayServer.get_name()!="headless","actual graphical native audio process, not muted headless"):quit(2);return
+          	# An actual current scene under an explicit diagnostic root. The ordinary
+          	# GameShell does not claim this fixture as a player's title scene.
+          	var fixture:=Node3D.new()
+          	fixture.name="DisposableRoofDiagnostic"
+          	root.add_child(fixture)
+          	current_scene=fixture
+          	var zone: Node3D=(load("res://main.tscn") as PackedScene).instantiate()
+          	fixture.add_child(zone)
+          	var game=zone.get_node("Game")
+          	for i in 120:await physics_frame
+          	var room: Acoustics=game.score.room
+          	var bank: SoundBank=game.score.bank
+          	if not ck(not paused and is_instance_valid(room) and is_instance_valid(bank) and not bank.mute and not bank.has(CUE),"actual current Acoustics and nonmuted SoundBank; original distinct cue absent initially"):quit(2);return
+          	var timing := NativeTimingProbe.new()
+          	timing.bank = bank
+          	timing.process_priority = 10000
+          	timing.armed = false
+          	fixture.add_child(timing)
+          	var ear:=choose_ear(game)
+          	if not ck(ear.is_finite(),"actual current structural roof metal-ray coverage, not guessed placement"):quit(2);return
+          	var camera:=Camera3D.new()
+          	camera.name="DiagnosticRoofEar"
+          	zone.add_child(camera)
+          	camera.global_position=ear
+          	camera.make_current()
+          	if not ck(room.ear().distance_to(ear)<.01,"explicit isolated native fixture camera is actual current audio listener"):quit(2);return
+          	if not ck(game.storm.phase==Weather.Phase.CALM and room.roof_cue()=="tin.creak","calm original current cue retained"):quit(2);return
+          	# Explicit diagnostic only: current Weather source's own test method.
+          	game.storm.seek(-40.)
+          	await process_frame
+          	if not ck(game.storm.phase==Weather.Phase.NEAR and room.roof_cue()=="tin.creak" and not bank.has(CUE),"actual current near front remains original roof cue"):quit(2);return
+          	var before_tin: int=bank.counts.get("tin.creak",0)
+          	var before_shudder: int=bank.counts.get(CUE,0)
+          	if mode=="opt-in":timing.armed=true
+          	game.storm.seek(10.)
+          	await process_frame
+          	observe_sheet_references(game)
+          	if not ck(game.storm.phase==Weather.Phase.INSIDE and game.storm.core()>=.48 and game.storm.wind>=.55,"actual current severe Weather phase and numeric guard"):quit(2);return
+          	if mode=="default-off":
+          		for i in 4200:
+          			observe_sheet_references(game)
+          			if bank.counts.get("tin.creak",0)>before_tin or game.storm.phase!=Weather.Phase.INSIDE:break
+          			await process_frame
+          		if not ck(bank.counts.get("tin.creak",0)>before_tin and bank.counts.get(CUE,0)==before_shudder and not bank.has(CUE),"actual existing severe roof event uses original default-off cue only; no unknown replacement"):quit(2);return
+          	else:
+          		for i in 4200:
+          			observe_sheet_references(game)
+          			if timing.passed or game.storm.phase!=Weather.Phase.INSIDE:break
+          			await process_frame
+          		if not ck(bank.counts.get(CUE,0)>before_shudder and bank.counts.get("tin.creak",0)==before_tin and room.shudder_ready and bank.has(CUE),"actual one existing severe roof event selects exact original shudder instead of duplicate tin"):quit(2);return
+          		if not ck(timing.passed and timing.voice_id>0 and timing.stream and timing.first_position>0. and timing.second_position>timing.first_position+.001 and timing.elapsed_us>0,"actual same native source voice produced two increasing positive playback positions on its real clock"):quit(2);return
+          		var exact:=false
+          		for path in PATHS:
+          			if bank.streams.get(path)==timing.stream:exact=true
+          		if not ck(exact,"actual sampled native stream is one of three exact validated original recordings"):quit(2);return
+          		var at: Vector3=timing.location
+          		var direction:=at-ear
+          		var hit:=observed_metal(game,ear,direction)
+          		if not ck(structural_roof(hit) and hit.position.distance_to(at)<.25,"actual emitted sound location matches real existing structural metal ray"):quit(2);return
+          		print("AFTERSTORM_ROOF_DIAGNOSTIC voice=",timing.stream.resource_path," first=",timing.first_position," second=",timing.second_position," interval_us=",timing.elapsed_us," attempts=",timing.attempt_count," hit=",hit.collider.name," at=",at)
+          		observe_sheet_references(game)
+          		game.storm.seek(100.)
+          		await process_frame
+          		if not ck(game.storm.phase==Weather.Phase.CLEARING and room.roof_cue()=="tin.creak","actual clearing front returns existing original cue"):quit(2);return
+          	print("AFTERSTORM_STORM_SHEET_COVERAGE retired_max=",max_retired_sheets," retired_invalid_max=",max_retired_invalid," active_invalid_max=",max_active_invalid)
+          	# No player slot is written or distributed; the diagnostic in-memory story
+          	# state from the explicit current test method is discarded with the scene.
+          	if not ck(not FileAccess.file_exists(ConvoyState.SLOT) and not FileAccess.file_exists("user://relief.v1.json"),"no player save generated or touched by diagnostic"):quit(2);return
+          	print("AFTERSTORM_ROOF_DIAGNOSTIC_PASS mode=",mode," checks=",checks," NOT_CAMPAIGN_PROGRESSION")
+          	game.storm.settle()
+          	await process_frame
+          	quit()
+          AFTERSTORM_OBSERVER
+          echo '7e08ccd9ad4e496a799ba308d2539efb319e87ad3a6afed247dd240b66083c80  '"$RUNNER_TEMP/roof_observer.gd" | sha256sum -c -
+      - name: Isolated actual roof ray, existing Weather severe boundaries and native cue diagnostics
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/afterstorm-evidence"
+          # Independent fresh profiles. No user saves, no campaign progression.
+          for mode in default-off opt-in; do
+            profile="$RUNNER_TEMP/afterstorm-roof-$mode"
+            test ! -e "$profile"
+            mkdir -p "$profile"/{home,data,config,cache}
+            export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+            export LONESTAR_ROOF_TEST_PROFILE="$profile/data" LONESTAR_ROOF_DIAGNOSTIC="$mode"
+            unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH LONESTAR_OWNER_STORY_START QA_DISPLAY_READY GH_TOKEN LONESTAR_FIRST_WATCH LONESTAR_FRONT LONESTAR_AFTERSTORM_SERVICE LONESTAR_AFTERSTORM_DIRECTIONAL_WATCH LONESTAR_AFTERSTORM_CAPTION_ACTING LONESTAR_AFTERSTORM_CLUTCH LONESTAR_AFTERSTORM_ROOF_SHUDDER LONESTAR_AFTERSTORM_MESA_TANGENT
+            if test "$mode" = opt-in; then export LONESTAR_AFTERSTORM_ROOF_SHUDDER=1; fi
+            export LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4
+            set +e
+            timeout --kill-after=20s 1260s xvfb-run -a -s "-screen 0 1280x720x24 -nolisten tcp" bash -c '
+              set +e
+              godot --display-driver x11 --fixed-fps 37 --path src --resolution 960x540 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$RUNNER_TEMP/roof_observer.gd"
+              code=$?
+              echo "ACTUAL_GODOT_EXIT=$code"
+              exit "$code"
+            ' 2>&1 | tee "$out/roof-$mode.log"
+            codes=("${PIPESTATUS[@]}")
+            set -e
+            echo "ACTUAL_WRAPPER_EXIT=${codes[0]} ACTUAL_LOG_EXIT=${codes[1]}" | tee -a "$out/roof-$mode.log"
+            test "${codes[0]}" = 0 && test "${codes[1]}" = 0
+            grep -qx 'ACTUAL_GODOT_EXIT=0' "$out/roof-$mode.log"
+            grep -Eq "^AFTERSTORM_ROOF_DIAGNOSTIC_PASS mode=$mode checks=[1-9][0-9]* NOT_CAMPAIGN_PROGRESSION$" "$out/roof-$mode.log"
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|AFTERSTORM_ROOF_DIAGNOSTIC HOLD' "$out/roof-$mode.log"; then exit 1; fi
+            test -z "$(find "$profile/data" -type f \( -name first-watch.v1.json -o -name relief.v1.json \) -print -quit)"
+          done
+      - name: Recheck current exact source and no gameplay source changes
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git diff HEAD --exit-code -- src content assets tools
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$SOURCE_REF_NAME" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$PREDECESSOR_SHA"
+          test "$(python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())')" = "$(cat "$RUNNER_TEMP/afterstorm-evidence/render-input-sha.txt")"
+          python - "$RUNNER_TEMP/afterstorm-evidence" <<'PY'
+          import hashlib,pathlib,subprocess,sys
+          out=pathlib.Path(sys.argv[1])
+          tracked=[pathlib.Path(s.decode()) for s in subprocess.check_output(["git","ls-files","-z"]).split(b"\0") if s]
+          index=[]
+          digest=hashlib.sha256()
+          for root in ("assets/materials","src","content/zones","content/assets"):
+              for p in sorted(x for x in tracked if x.is_relative_to(root)):
+                  if not p.is_file() or ".godot" in p.parts or "tests" in p.parts or p.suffix in {".uid",".import"}: continue
+                  h=hashlib.sha256(p.read_bytes()).digest()
+                  digest.update(str(p).encode()+b"\0"+h)
+                  index.append(f"{h.hex()}  {p}")
+          assert digest.hexdigest()==(out/"render-input-sha.txt").read_text().strip()
+          current="\n".join(index)+"\n"
+          assert current==(out/"render-input-tracked-index.txt").read_text()
+          (out/"render-input-tracked-index-after.txt").write_text(current)
+          (out/"render-input-sha-after.txt").write_text(digest.hexdigest()+"\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Afterstorm-Isolated-Current-Roof-Lifecycle-Timing-R002-Evidence
+          path: ${{ runner.temp }}/afterstorm-evidence
+          if-no-files-found: error
+          retention-days: 7
