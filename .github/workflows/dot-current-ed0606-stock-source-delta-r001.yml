@@ -1,0 +1,405 @@
+name: Exact current stock source delta
+on:
+  push:
+    branches: [dot/current-ed0606-stock-source-delta-r001]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stock_delta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ed060624572aa10652a52bdb2c2e41f94758b035
+          persist-credentials: false
+      - name: Verify immutable current source and clean tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "ed060624572aa10652a52bdb2c2e41f94758b035"
+          test "$(git rev-parse HEAD^{tree})" = "5baf01d78d0ba9c07104eab03473ee3764e45d29"
+          git diff --exit-code
+          test -z "$(git status --porcelain)"
+      - name: Write exact selected stock pin batch 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/stock-pins.tsv" <<'EXACT_PIN_BATCH'
+          428b422d831266ce7015b6de7891a6434e55bdb8	11433	content/story/first_watch.json
+          a2a46fbb7884d17f0dad159149dd5367bf713b6b	1019	src/archive/freight/boxcar_gate_color.png.import
+          9b459e6e6a0c0bee1a3f9e4733d1c05b062787f5	1022	src/archive/freight/boxcar_gate_normal.png.import
+          54d9dfdb7dc7c523d577fbbacf18065c3ad74615	1013	src/archive/freight/boxcar_gate_orm.png.import
+          18467ba6eac6ef5bebfe9b11099c5e3ab5bdb24c	1007	src/archive/freight/flatcar_color.png.import
+          3b7356b2351ffa3c458a5208c39f959fd1729588	1022	src/archive/freight/flatcar_load_color.png.import
+          a3a656b401996dc2e50bca67161be0891525733a	1025	src/archive/freight/flatcar_load_normal.png.import
+          77ce0056dce0d0c62c943046cecaedc303ac2a5c	1015	src/archive/freight/flatcar_load_orm.png.import
+          040423f5d6912daf3968bdfc230a421627f852f9	1010	src/archive/freight/flatcar_normal.png.import
+          8debadeb09f11a268fe35e349a4ee1fa7f87eab9	1000	src/archive/freight/flatcar_orm.png.import
+          9897d4696474060b94e73d4afb3752f2696ec9e6	1021	src/archive/freight/tankcar_soot_color.png.import
+          afe91efdf78c6f3ab3b9e6f5f4e45e9c69e8be89	1025	src/archive/freight/tankcar_soot_normal.png.import
+          86a7bf9ec292d7ffaa601b00ea7aa258118a4c09	1016	src/archive/freight/tankcar_soot_orm.png.import
+          42c29063f54c637368f8c36e9991bbc12a755017	1018	src/archive/freight/tanker_bone_color.png.import
+          92ad78d609715ee02fabc95b163d9e17d65caa4a	1022	src/archive/freight/tanker_bone_normal.png.import
+          1b02d89a86adfb76ba35485693837e38a1862947	1013	src/archive/freight/tanker_bone_orm.png.import
+          d98e4c8d560f38f6bfe95ee1380c0cc70199f903	1019	src/archive/freight/tanker_soot_color.png.import
+          5d62926fdc41592df44aa847870f4b79c3c04e58	1022	src/archive/freight/tanker_soot_normal.png.import
+          a81bf3cf5068fdfb000d02c40f5e3fdc8992b427	1013	src/archive/freight/tanker_soot_orm.png.import
+          df0f5ee7a98099bd61a4be72a8f12ae0eea782b4	11418	src/beta/start.gd
+          f5bfe51ecafada0236abeca2e3a8d7abe90b391d	4712	src/core/camp_ledger.gd
+          8b7230565b94970d28728081730dcff2fc05f4f8	19	src/core/camp_ledger.gd.uid
+          95133cb181f78a3b012ee6a9a64b3ab73b6290f9	7534	src/core/convoy_state.gd
+          af7a66337be5ee1e3bde3d8f9221bce948c0e7b7	20	src/core/convoy_state.gd.uid
+          28419117f1e8bcea5895aa0f78230fd79d0e28ec	2353	src/core/progression_state.gd
+          a0af9e58e5a58d1c072c8d35d759ca428b2ff58e	9601	src/core/save_manager.gd
+          9647e3cde3c4973814a23b4fe0a55e8a7ab48542	7830	src/first_watch/actors/actor.gd
+          74c4e0342351a7c08cb0cf4c2ccc8999f7333005	20	src/first_watch/actors/actor.gd.uid
+          312582f8045c154f207ef3f1c0635ad2ff53925b	706	src/first_watch/actors/canvas.gdshader
+          13dd766ed970272fd44a5bf57049833b826d29ed	20	src/first_watch/actors/canvas.gdshader.uid
+          20e1e96264a939c823861a50bb89108f23b896c6	137940	src/first_watch/actors/coat_n.webp
+          6c8a7b76ab7f70e1a378e6d7781d67283327fa72	944	src/first_watch/actors/coat_n.webp.import
+          96c85fb0b87dc1cbcff55068a6d7989991409234	104986	src/first_watch/actors/coat.webp
+          b39b9501ea08bb79df18decd9ab448ba2e162c15	938	src/first_watch/actors/coat.webp.import
+          8b7a2fc58c8c9c2ec722a8b2b9d28ca932468788	801	src/first_watch/actors/duck.gdshader
+          56fda5b73c202d193fd4ccf22e6acbfb91b4d53d	20	src/first_watch/actors/duck.gdshader.uid
+          a9414ebbf87173045545f27b4ad15abc224c8a19	2858	src/first_watch/actors/eye.webp
+          f51033355c4b06971c4986e2cdbd5dc9e1eb2ae1	934	src/first_watch/actors/eye.webp.import
+          3fcb409e06447ed3874564dcd532d2610f07e7e6	68888	src/first_watch/actors/female_n.webp
+          e7fd174479be2aef1dac13444e19c9adaf346fe4	950	src/first_watch/actors/female_n.webp.import
+          cb640858e274d2d635e3af94b81a95f3d721834b	3074068	src/first_watch/actors/female.glb
+          f7be5b93e1f1f6607b5c8352045ec7959b9af3c9	1043	src/first_watch/actors/female.glb.import
+          0fa8ed53064ef6ac949d6f634a9c1f3309d942ce	33118	src/first_watch/actors/female.webp
+          b7e037ea088e54b60cca7159632483bf57a2035f	944	src/first_watch/actors/female.webp.import
+          8d48cacf3d89a4e837fd4353f47def61cbf13be6	24402	src/first_watch/actors/hair1.webp
+          8779da258bbd008b8bbd4e6cce041412800ed8ff	941	src/first_watch/actors/hair1.webp.import
+          4d1e67fb10bbe73f8f56652ea80d889f27779ca4	30432	src/first_watch/actors/hair2.webp
+          ed0236edc6671b316def38dc8f4c3f6668ee1012	941	src/first_watch/actors/hair2.webp.import
+          c52cae44188f4731135102abca3be591ee97285a	84994	src/first_watch/actors/male_n.webp
+          43637005cb0b5f110d716021009f1e339ff24c7c	943	src/first_watch/actors/male_n.webp.import
+          81c47708957ffb90233e3e38c2fdc2992701c0a6	3129200	src/first_watch/actors/male.glb
+          89322e9363a768d61e66533be8930b63ca9677f8	1037	src/first_watch/actors/male.glb.import
+          9d3da7053a9021a4a55e10550ec861513cc4d0b5	35244	src/first_watch/actors/male.webp
+          cc8148adfdc46a3cb8610e67c6e72ca67244ceab	938	src/first_watch/actors/male.webp.import
+          a9c213b61ff5e207f6143ebee4dfbc88dcd25311	4662	src/first_watch/actors/reach.gd
+          507d4c0cc4900633697f1de13bf6af776d5cd531	20	src/first_watch/actors/reach.gd.uid
+          d6726c14269da1ec5210e4138e7ebe176f90cbd4	269444	src/first_watch/art/abrasion.webp
+          9996a812bb815ff23a73a83a92b81b2681e875f9	947	src/first_watch/art/abrasion.webp.import
+          357e5d6e51d99207e1e5d8eb12ce9b12fb8afdc3	32752	src/first_watch/art/ammo.webp
+          7a148df7fc0c905765f36acd6b7c3b944d1d8385	934	src/first_watch/art/ammo.webp.import
+          4115d098df9a70d0d756c87e9110584fa432776d	43580	src/first_watch/art/anton-400.ttf
+          adc4ca5820a4931aad800301720643c2dcb9c5e8	767	src/first_watch/art/anton-400.ttf.import
+          244ed389df3075b0879cdd8b4a5b6fc1c1f1fa6f	53816	src/first_watch/art/barlow-condensed-700.ttf
+          5c25f5675078221e1e91326a4e4a18b503e08077	800	src/first_watch/art/barlow-condensed-700.ttf.import
+          c674ef71828322ee560093b64c5a7f6e946392ca	50832	src/first_watch/art/barlow-semi-condensed-500.ttf
+          ffbe29af282231e40fa6594b6b234b0c07fe0160	816	src/first_watch/art/barlow-semi-condensed-500.ttf.import
+          205ed2039e3660528e302ddb828f30bdb0a5d155	41848	src/first_watch/art/bloom.webp
+          8820d5acf91727971bf6bf8276d9b19773f870de	937	src/first_watch/art/bloom.webp.import
+          86571974f4f10c5a5c54850a6bf282f6510c54f6	38738	src/first_watch/art/down.webp
+          06d7e55bbc2e409df7ba15aabe7d8cbadfcd326d	935	src/first_watch/art/down.webp.import
+          3b81013847b97b5b225a2dd6f911e726029a44df	390408	src/first_watch/art/enamel.webp
+          77f532cdcc23707b35bbf5da27137e9989771bef	941	src/first_watch/art/enamel.webp.import
+          1410796bcb30f121f458410fd1f72a9a26e7f23b	26260	src/first_watch/art/fuel.webp
+          74c90133abebf8cdad517a68592a332ef6b434ff	935	src/first_watch/art/fuel.webp.import
+          14a6c869b27daba6ff832abc02b43785f70c3fca	41208	src/first_watch/art/ibm-plex-mono-500.ttf
+          0cbdcab6219f27636455a7807bf8d2997303862e	792	src/first_watch/art/ibm-plex-mono-500.ttf.import
+          38d7292527117ef4149045153cfefea4c669a04e	36890	src/first_watch/art/laserRifles.webp
+          447f9abea89c123e512ba82596b87ec2ae9eb507	955	src/first_watch/art/laserRifles.webp.import
+          42e8c563b1028f8f0d055279856222d3c170596a	25700	src/first_watch/art/medStims.webp
+          3f557f8722bc6ecfffbe34cb717538a9f381fdba	947	src/first_watch/art/medStims.webp.import
+          a2799590ca43a4712059b6b13b90e710e466f472	34172	src/first_watch/art/red.webp
+          2d656695e136487d46e4599bef0f8cff40c35b82	931	src/first_watch/art/red.webp.import
+          8b425143642726ad0d46255eaffba4af17962555	160734	src/first_watch/art/resin.webp
+          a409ca554eb5bfbfe7f24b60574ed0abe91880d6	938	src/first_watch/art/resin.webp.import
+          1767ff40106dccaa51c73954c4a9e0fd04570bb6	568786	src/first_watch/art/roundhouse.webp
+          509af42037bdedc309306a76999bcc8b25a2489c	952	src/first_watch/art/roundhouse.webp.import
+          c6de6feaf2aa4030518284668780b5fff9de5afc	44068	src/first_watch/art/scrapBikes.webp
+          72e64918d4a14c321b513d4f2f54f04642cb21cc	953	src/first_watch/art/scrapBikes.webp.import
+          d36cfe7ac95aaba2377754ca0fa62344baa575c6	28876	src/first_watch/art/scrapRifles.webp
+          680b06249cfb8ad74d7be0f81264f8be4408d416	955	src/first_watch/art/scrapRifles.webp.import
+          d3996bf8101c36a1e5adf47a40ad0bf6a4ada4c7	10060	src/first_watch/art/screw.webp
+          7c2d9134b5be3dc84beb3114913d04e505be81e1	937	src/first_watch/art/screw.webp.import
+          f16fde7c835efce6eaefc938cd9f783e167cb0ec	20892	src/first_watch/art/tomorrow-700.ttf
+          6df490b83b78af3d3afcbdb696a57a7837231d78	777	src/first_watch/art/tomorrow-700.ttf.import
+          0baab122b62e84adab786de452d8b0fde5cd5b57	20584	src/first_watch/art/vent.webp
+          6d661d0b7c32f10e17fb0322465a724eeac5369c	935	src/first_watch/art/vent.webp.import
+          0014cc5d67319d883907584b51e5fd94a4e62868	113347	src/first_watch/art/wear.png
+          38bb60a34384461966c188f4e6a3589354556a4a	931	src/first_watch/art/wear.png.import
+          69b190b67813bee4cb9bf33db093e30b3f9c2ed3	1876	src/first_watch/audio/voice.gd
+          cb001628084b94de45c10a6c1780e611a0ebd91e	20	src/first_watch/audio/voice.gd.uid
+          EXACT_PIN_BATCH
+      - name: Write exact selected stock pin batch 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat >> "$RUNNER_TEMP/stock-pins.tsv" <<'EXACT_PIN_BATCH'
+          c5333ad41ac115ec086dc249619828d98c0b1064	3524	src/first_watch/kit/barrel_Zombie_Atlas.png
+          71763cdfe817222d5e3c0eb8919b49cb1a7a871d	1042	src/first_watch/kit/barrel_Zombie_Atlas.png.import
+          f0af02836fd94648f86565b335cbfddc1c4ddd76	41192	src/first_watch/kit/barrel.glb
+          428fbebc29e0b7260c181611accfbb00ba5dd144	1040	src/first_watch/kit/barrel.glb.import
+          c5333ad41ac115ec086dc249619828d98c0b1064	3524	src/first_watch/kit/blade_Zombie_Atlas.png
+          89ca595bfd951b0c1c1c2fac1dd9b6159ddb53f6	1040	src/first_watch/kit/blade_Zombie_Atlas.png.import
+          1450d30fe92ba2bddfebb07cbc8829faf7989e99	39720	src/first_watch/kit/blade.glb
+          099644d715e232db0bea464c5d1b31b7ebc1d2ea	1036	src/first_watch/kit/blade.glb.import
+          c5333ad41ac115ec086dc249619828d98c0b1064	3524	src/first_watch/kit/case_Zombie_Atlas.png
+          91c5a452616434e8514cbfa87878ed218b47db87	1037	src/first_watch/kit/case_Zombie_Atlas.png.import
+          87859018591cc494d8eda3f33a72cde6e0b62f1a	148328	src/first_watch/kit/case.glb
+          384e5389154ec9e549e81cb1435048a2d245a1be	1034	src/first_watch/kit/case.glb.import
+          c5333ad41ac115ec086dc249619828d98c0b1064	3524	src/first_watch/kit/hauler_Zombie_Atlas.png
+          f5b996f5df92e77e0658db2f4b6e57347e590d26	1042	src/first_watch/kit/hauler_Zombie_Atlas.png.import
+          729d4a5208384564c2d3ff5abd37b954b6cd0544	751560	src/first_watch/kit/hauler.glb
+          6d7373aa2aa735c0917e84c26a2ed7cd632066e4	1040	src/first_watch/kit/hauler.glb.import
+          c5333ad41ac115ec086dc249619828d98c0b1064	3524	src/first_watch/kit/longarm_Zombie_Atlas.png
+          3a1933369402b6c063f46a4b89d207a50993f850	1046	src/first_watch/kit/longarm_Zombie_Atlas.png.import
+          eac582c7821f84d723fb7a3bebb7d777aa443eb1	104204	src/first_watch/kit/longarm.glb
+          43b126abf08933cfc84aef4f8be0925ea96cee2d	1043	src/first_watch/kit/longarm.glb.import
+          c5333ad41ac115ec086dc249619828d98c0b1064	3524	src/first_watch/kit/outrider_Zombie_Atlas.png
+          5f5967ec74d9a7b7062b6f5c7e1a778d55f239b3	1049	src/first_watch/kit/outrider_Zombie_Atlas.png.import
+          ab3faf60c4e44f52ff454c2e5317b1b80c43cbff	463644	src/first_watch/kit/outrider.glb
+          a2fb5ee82def9df5765b0ad3ed8cf9a952c438bc	1046	src/first_watch/kit/outrider.glb.import
+          c5333ad41ac115ec086dc249619828d98c0b1064	3524	src/first_watch/kit/pickup_Zombie_Atlas.png
+          03777085cfca2cb4fca0e39b85af9eeefa639524	1042	src/first_watch/kit/pickup_Zombie_Atlas.png.import
+          73e64674c036c43677ef2ad7793ea8892215ebc8	601064	src/first_watch/kit/pickup.glb
+          4f2d9cc3008e07dbe129d679469dfa1712c242e3	1039	src/first_watch/kit/pickup.glb.import
+          c5333ad41ac115ec086dc249619828d98c0b1064	3524	src/first_watch/kit/pistol_Zombie_Atlas.png
+          d217b207e1ee69b235a91c5ae60d9091080b7cf9	1043	src/first_watch/kit/pistol_Zombie_Atlas.png.import
+          e73d604720187cfd6eeccb0144b9d9fe332f0399	66788	src/first_watch/kit/pistol.glb
+          df31db887ea3e675f1c5c3e9c324faa822f236d4	1040	src/first_watch/kit/pistol.glb.import
+          c5333ad41ac115ec086dc249619828d98c0b1064	3524	src/first_watch/kit/shotgun_Zombie_Atlas.png
+          086073fba94fdc89bd1ed0c4225067a867a5310a	1046	src/first_watch/kit/shotgun_Zombie_Atlas.png.import
+          20ca59747a8bc9eb62ec71166adfb3497452d35b	73316	src/first_watch/kit/shotgun.glb
+          9cec93940f8c4767f2021f277e68432aac73b759	1043	src/first_watch/kit/shotgun.glb.import
+          c5333ad41ac115ec086dc249619828d98c0b1064	3524	src/first_watch/kit/skid_Zombie_Atlas.png
+          73e8d3dd670fd4536b15bf5579dc34e8d7b08fa6	1036	src/first_watch/kit/skid_Zombie_Atlas.png.import
+          3c41702eb66f759ef955eda2082c3ee131eb1335	21688	src/first_watch/kit/skid.glb
+          23059e702a593afdf14f4719669c23014342232e	1033	src/first_watch/kit/skid.glb.import
+          c5333ad41ac115ec086dc249619828d98c0b1064	3524	src/first_watch/kit/smg_Zombie_Atlas.png
+          0b4ffdf306412445dd440f0f128e48ef6f3982ee	1033	src/first_watch/kit/smg_Zombie_Atlas.png.import
+          2df7014d5cbe943f1a3bd2a308643dadd0fe5dc7	129704	src/first_watch/kit/smg.glb
+          734481ed0b386b6d08eabd5e7286eea03d4dde01	1030	src/first_watch/kit/smg.glb.import
+          c5333ad41ac115ec086dc249619828d98c0b1064	3524	src/first_watch/kit/splinters_Zombie_Atlas.png
+          aa4c56ca8a429fb2ccaaeddc906681563b620095	1052	src/first_watch/kit/splinters_Zombie_Atlas.png.import
+          d5dfbc42437858bfa1d27784e7df9ea48c9d4cde	20012	src/first_watch/kit/splinters.glb
+          d1b5c0120d35be06fc114c70a8090282d817a5fa	1049	src/first_watch/kit/splinters.glb.import
+          c5333ad41ac115ec086dc249619828d98c0b1064	3524	src/first_watch/kit/tires_Zombie_Atlas.png
+          15e78e61b81d0e3e5f48053b872489b8072d6206	1040	src/first_watch/kit/tires_Zombie_Atlas.png.import
+          d2ce436eab365a928f8b5a2616c7091d3c1f5eac	65864	src/first_watch/kit/tires.glb
+          698ae27310efc1278fb07e3df9bdf418c13a77a3	1037	src/first_watch/kit/tires.glb.import
+          c5333ad41ac115ec086dc249619828d98c0b1064	3524	src/first_watch/kit/wheel_Zombie_Atlas.png
+          a44ed07544c57e344fff79af71be5129d564cfde	1039	src/first_watch/kit/wheel_Zombie_Atlas.png.import
+          b9c6ee1c1325f0bdb4fe7b7e8cf2e470f03208b8	23224	src/first_watch/kit/wheel.glb
+          3a6d1f4710ba4d234c1a12d96655f39d90f11585	1037	src/first_watch/kit/wheel.glb.import
+          27aef622b43aecae5a644b35bcb11e3e595efd86	1630	src/first_watch/play/commission.gd
+          37c6319683cedc6f1f5a7a037ce4719736979d1d	20	src/first_watch/play/commission.gd.uid
+          02d5a36d9f5b41369c070e36e9148452222b7b49	3490	src/first_watch/play/controls.gd
+          566f9ad34063a76822e8e0f2725db9a96d9ebb91	20	src/first_watch/play/controls.gd.uid
+          d67c2b8f5f30fd611feffc446710bc53a72823c2	2536	src/first_watch/play/conversation.gd
+          9eed61ac5fe63a8e5e7180d7a05761982b9eb08d	20	src/first_watch/play/conversation.gd.uid
+          43e17c669c7912dbe18bf9de79db6970b1ff91ce	7939	src/first_watch/play/field.gd
+          4b72231b721143ae50a1edd6a5fadddf90338bca	19	src/first_watch/play/field.gd.uid
+          53e76137ec025bb31fccb8952a670d2c6b7c59a3	3629	src/first_watch/play/footpath.gd
+          8fa1f9e74cb71841dc14b1e8023768344d59182f	19	src/first_watch/play/footpath.gd.uid
+          86c9156a7d953db29b8748f2bf23cb2bc4a6b0d3	5513	src/first_watch/play/opening.gd
+          4e673ad73f47391ad8d9188570d9703c15288a99	20	src/first_watch/play/opening.gd.uid
+          af318510a4caa17dcf8358533aa87cd772d6b12d	5254	src/first_watch/play/startup.gd
+          363f9d517a41aab7b0af604fa812dbd216197121	20	src/first_watch/play/startup.gd.uid
+          3faa550d4a63463e9568a05dd36add3d85b4ae08	7195	src/first_watch/play/watch.gd
+          0ef0e20db659906d0162281ae1f8c1169b2b2b48	20	src/first_watch/play/watch.gd.uid
+          a0478fab7b5ebe3d49c9f39329b36d854c96343e	2306	src/first_watch/stage/banner.gd
+          2f3da6d2aedc59fb954a971820ca7942ab428948	20	src/first_watch/stage/banner.gd.uid
+          f2c77b1fc4027007f8e09b2bd799285259a0d704	7738	src/first_watch/stage/camp.gd
+          13214915d2402f5a47791663594c52ca82b99318	20	src/first_watch/stage/camp.gd.uid
+          2bf88d8a44c6c13b2e6c891ad2e754774d724b63	1245	src/first_watch/stage/canvas.gdshader
+          006204ab20b1ab86a680e09b5a1e59e45883c411	19	src/first_watch/stage/canvas.gdshader.uid
+          8ee5140d59d7a8a49f41d4b4df17748156082b04	254	src/first_watch/stage/contact.gdshader
+          9f0c799d9bacabf0c6b28fe73a5fa60d6a10eaac	20	src/first_watch/stage/contact.gdshader.uid
+          4c22601154e907dda2fa196901ec5c324e4e7bb6	1804	src/first_watch/stage/ember.gdshader
+          9bf606457df79dd9f68f69c82ac05bc596959e35	20	src/first_watch/stage/ember.gdshader.uid
+          e6cdc6c1c66db2244d71d6fd577c68834ef637c6	814	src/first_watch/stage/flag.gdshader
+          ad07060509ab524522ea6b8ab366b723cd81f8fc	20	src/first_watch/stage/flag.gdshader.uid
+          5257840ea00d522a39ccc68bfbdf7197d021802a	5904	src/first_watch/stage/gauntlet.gd
+          56183ae28c7196da7f6e93447fd8bf7faf528fa7	20	src/first_watch/stage/gauntlet.gd.uid
+          73014c73cdc9049d266b9ad93728407db503947f	7243	src/first_watch/stage/hardware.gd
+          20f4c0628c7813424aa79c938bf547e4962e63f7	20	src/first_watch/stage/hardware.gd.uid
+          c4a39e925ed6214497eb3fdf2232aadb3eb7decd	3862	src/first_watch/stage/hearth.gd
+          dc5f51114cf7720dbf045a2862dc556987b62037	20	src/first_watch/stage/hearth.gd.uid
+          e18eac936d264485eb1ca8d4ee99e6be83f1afe3	5271	src/first_watch/stage/instruments.gd
+          450afe9613a609306144fbfde0c4d510826f49f2	20	src/first_watch/stage/instruments.gd.uid
+          6aba3be4e496abf55405788bfdee4ae9610307e6	3851	src/first_watch/stage/motor_pool.gd
+          f002b4c8e6d760974d7df231ba2de09724ffcec6	20	src/first_watch/stage/motor_pool.gd.uid
+          bb88915c7513db120458ee5e0f817e62dafc88f2	3375	src/first_watch/stage/outfit.gd
+          2ab1a5dc8a03db1368c96736e5d7f9a2f95ca79c	20	src/first_watch/stage/outfit.gd.uid
+          deefa258a213403b5debb5f84a33415fc5e51b43	5075	src/first_watch/stage/portrait.gd
+          7c74f01243d030329bea990105db2df53c8e8594	19	src/first_watch/stage/portrait.gd.uid
+          09e85477bfe0566b77e95ab3947356270d23be17	731	src/first_watch/stage/sleeve.gdshader
+          566e06d2bf530a947a56f9cce385ab87ca880575	19	src/first_watch/stage/sleeve.gdshader.uid
+          EXACT_PIN_BATCH
+      - name: Write exact selected stock pin batch 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat >> "$RUNNER_TEMP/stock-pins.tsv" <<'EXACT_PIN_BATCH'
+          ec5fbb0842774165b70e2731bdf1d4555d397d1f	652	src/first_watch/stage/smoke.gdshader
+          63ea65c3cbe84d1a0933adb764949809fa9a4919	20	src/first_watch/stage/smoke.gdshader.uid
+          7b88e9685fb349ff9755fb8ea32a2a0a7ded00ee	8056	src/first_watch/stage/treatment.gd
+          0a34549a901e68fea3869050e63c816f47745d3e	19	src/first_watch/stage/treatment.gd.uid
+          085fd006934db4cfa3e4562cff24297d9a778797	6350	src/first_watch/stage/ward.gd
+          b9d23542e15733f5136019f104945887e464b81d	20	src/first_watch/stage/ward.gd.uid
+          dd7198d7ef28b4e6f8ba542948306695f3e6349f	20	src/first_watch/stage/workshop.gd.uid
+          731903dc95389a0135a5530ec0d7996e1fd2d80c	2978	src/first_watch/story/posts.gd
+          0c744014cbd4e4f18b039774a66ed913257fd665	20	src/first_watch/story/posts.gd.uid
+          baa793f26dd0f3cfbcabee8f72c78ab151559585	1768	src/first_watch/story/roster.gd
+          4ec0d235f9712602985f6ab3f57ef452efb80d9b	20	src/first_watch/story/roster.gd.uid
+          e6994dc83b60e0c5d8e5c5cd7b9cd071533cc013	2768	src/first_watch/ui/colors.gd
+          cf625d88230f3f8da9801ccaab741c9bfc39e20b	20	src/first_watch/ui/colors.gd.uid
+          551ea1be18fc8bb76a153fb7759a04ef2ff27208	14966	src/first_watch/ui/creator.gd
+          393f51835a3a0422111232281f075f0ba7218a27	19	src/first_watch/ui/creator.gd.uid
+          875498f97e1243aa952c78251e608a45cad82e97	5857	src/first_watch/ui/dispatch.gd
+          860e246655936e9b22e8d9d805d4e2b7231e5604	20	src/first_watch/ui/dispatch.gd.uid
+          e60da68a4f7eddf3a8eab9997a6e665dd0428c99	7369	src/first_watch/ui/display.gd
+          3c61baddc4bfd5d0906d3470a2181b3acc275713	20	src/first_watch/ui/display.gd.uid
+          77234ae973f4929a09f23ef1cb046a30bbb4e974	8558	src/first_watch/ui/enrollment.gd
+          733a82c98abe431a56cf1909c287784e63065314	20	src/first_watch/ui/enrollment.gd.uid
+          9fb229fec3d0440b435a9115700b9a2a8cfa677f	11910	src/first_watch/ui/logbook.gd
+          f559574628fda452c2c013523ad01b819dd7af8a	19	src/first_watch/ui/logbook.gd.uid
+          f8b7195b862759e0b3b946630b0ba3db1004d2ec	4933	src/first_watch/ui/nameplate.gd
+          ef252477e340877ed564be7402c89eb37765613c	19	src/first_watch/ui/nameplate.gd.uid
+          2cafe426b8d25ad8d1fa0b5ba3620300b7fc34cf	5416	src/first_watch/ui/options.gd
+          fe325da40bee436a495df06f62fc2c185431ee39	20	src/first_watch/ui/options.gd.uid
+          22f2044973e076c08a311eaec1859243f92c67cf	6513	src/first_watch/ui/panel.gd
+          aa00e9575f20cbd35b27416beace7e72ce79e3ad	20	src/first_watch/ui/panel.gd.uid
+          d123f56eb368c71fa0a61662b31a6e67bbdfbdc8	5121	src/first_watch/ui/pause.gd
+          8aa889e6ce8275b7acb633003dfbd9be270eefa4	20	src/first_watch/ui/pause.gd.uid
+          600137cbd904ac08e853a230a794c2e5c6b109d9	1784	src/first_watch/ui/preferences.gd
+          57dcd81d32354fc2432eb1a8869434fb5aa51ea0	20	src/first_watch/ui/preferences.gd.uid
+          c7f69c7a8b266c46d82b201b07a2b5a12b7c5fa2	2914	src/first_watch/ui/preview.gd
+          30b10f4ff210436be4258676d17d13c6ef371972	20	src/first_watch/ui/preview.gd.uid
+          921a19164529a1170546d5753724cd96d442b8f0	5217	src/first_watch/ui/subtitles.gd
+          d0c7f749344e36f1ac3573036151a005318678b8	20	src/first_watch/ui/subtitles.gd.uid
+          589f65ae2c4dabb12a763258a3fc4dd79ef35983	8886	src/first_watch/ui/survey.gd
+          60e6732ade402371c48cc3266b7f32bb6af454d3	19	src/first_watch/ui/survey.gd.uid
+          1eebc6bf54c71cd7d3f58d46ca607e0beb5b8a48	10787	src/first_watch/ui/title.gd
+          7818ed8d4efa1335ff46fa5c379d64c48575a79a	19	src/first_watch/ui/title.gd.uid
+          58bf0bb8674ddaf66910dde65b6f9ab99f91e01a	9140	src/first_watch/ui/wayfinding.gd
+          8539f21643d9f3ce0b5b35a354db619fabbe4cf5	20	src/first_watch/ui/wayfinding.gd.uid
+          4e72555bd9de81d915038cc0b48e6fc48bd4e1cf	10661	src/gameplay/armory.gd
+          fac3fb2083f399df5d13261ef557f09eebde4065	4867	src/gameplay/field_pad.gd
+          5c47c2f041151e0248b1388dba6c6a5f362272e3	10675	src/gameplay/front.gd
+          a0b822aae7c9b2fed1183794d2056ea471674353	3437	src/gameplay/gun_shelf.gd
+          fe91137806a37b4fc27a37062651a775f5e55060	11305	src/gameplay/pad_pages.gd
+          161c392a2bd24ca355e5e474b5d91371e64699da	15147	src/gameplay/pad_screen.gd
+          2882650f81f0075d0ff0468023c8cba93af4217e	10920	src/gameplay/persistence.gd
+          47f39a900e99665e7a0f72d94529c2f0ef14268f	9834	src/gameplay/player_input.gd
+          b8d05bb3f52efa609983e0cbdcc0a76b0dd0fcc5	4716	src/gameplay/save_preflight.gd
+          ded593734e0f20c2167b086bab8fcc1677c14831	8293	src/gameplay/session.gd
+          eec0f4ef268919b16da3f02797a3ea68a2becb3b	5098	src/gameplay/thumbs_portrait_layout.gd
+          2f8f107c12b16944f1062d6ceb3fb3e25cbea54a	9933	src/gameplay/thumbs.gd
+          4a5e28978f7d071fc89ca253106a4d2998021582	7028	src/gameplay/viewmodel_rig.gd
+          68704d6ba06282fe7d6df9d47421bee1b75edbe6	10084	src/gameplay/viewmodel.gd
+          753d79cf1bc13597db86f1050b4db82503d64394	9701	src/story/opening.gd
+          d30a4ed334bf0ad06c2dcf3bd88b74e3b7aa8de3	11740	src/story/story.gd
+          19c83496e8d9a0037578bb6b8c7ffa870864a76b	12641	src/tests/ai_checks.gd
+          4ab3cb2f5bc4b9026b59ce3213901350cba3dc91	16295	src/tests/ai_lane_checks.gd
+          acb002cf0e9822bd8bd41c4ab27ad0b37f40e2a3	12889	src/tests/antone_walk_v2.gd
+          91ca594863d4a9afc3a9534e2b4809646b946df5	19674	src/tests/build_checks.gd
+          036cfc517e07e06b20f76b24a9a99fc36bd9dd7b	5688	src/tests/convoy_rules.gd
+          26e0b9418e4e2ad6ae3d92db1daf15c53846452b	19	src/tests/convoy_rules.gd.uid
+          fee3779717af033c66e4834872c32a8c57a9be10	9142	src/tests/crew_checks.gd
+          ae000eef1d229a2032bbabf1d0dbc0030b397636	7208	src/tests/defense_checks.gd
+          0e3732846825daec75259286cb1c274af957b88d	6678	src/tests/feel_checks.gd
+          e3454f0d0791f3d1860aeab494bab301562e41ca	8927	src/tests/flores_drive_v2.gd
+          21f8af42a3e401765d3b7a3e797c184bbc75845b	20	src/tests/flores_drive_v2.gd.uid
+          6fed7998d6bc7c46c52b02d4e7e4c017de09e028	6868	src/tests/flores_exact_page_subset_review.gd
+          4148cabb24e9af79f4df24ea4e993f6cef887e6e	11425	src/tests/garden_checks.gd
+          39b7629bf697925bf3ae42a93478edb20da940bf	1789	src/tests/repair_checks.gd
+          72ebc9c69a01db61694a8a50490c7581e468f78d	20	src/tests/repair_checks.gd.uid
+          341455ad9afb157e4ed92c56fa8b0840ebd49496	13330	src/tests/run_all.gd
+          cc9b21142a4090f2b47b82fcbdf19c064083d7c1	12266	src/tests/san_antonio_v2.gd
+          4a78a73d1b47664e7476d1f3ef2673d111966429	6778	src/tests/save_checks.gd
+          f0ba2db93d77d25302c89920ebd2c0adc3c9fc19	3318	src/tests/shed_door_checks.gd
+          c5b432d957e8388461f09f6c58fd33df86eeddc0	643	src/tests/spots.gd
+          415d21f53475ed5b65473d9a01127a5587ba8b0d	18	src/tests/spots.gd.uid
+          78334578c9d76e3413eebd052a23aa4d76b60912	7806	src/ui/shell.gd
+          000b4c1a250d8e0a4544a4787877dc78337dc4bf	10901	src/world/corridor_streamer.gd
+          7efef99ca9031a44dfc4b5b8d3dfba12d45cc44b	2693	src/world/south/antone/dispatch.gd
+          ec56f6f6da56793c6ebfe80810ff32eb718e19da	4406	src/world/south/antone/generation_gate.gd
+          723811e5352d6a5ff4b0f1f722b40737dd7d3a83	2414	src/world/south/antone/review/flores_district.gd
+          b276cc1f01952764ddec62c640b794f66c580e80	36390	src/world/south/antone/review/flores_exact_pages_contract.json
+          33f91b4260b22f733e01cdce03e114e8f225513d	4966	src/world/south/antone/review/flores_exact_pages.gd
+          84d3033c04506b5503560e464487c22c9e87e336	2731	src/world/south/antone/review/flores_terrain.gd
+          3cfcc92de763706822ffc224f0fc060e5733062f	13340	src/world/south/antone/v2/counters.gd
+          c7daf928fec5cc4916effa07f7a8d45ceb870049	7323	src/world/south/antone/v2/depot.gd
+          4c49c6eebd1b2765f5ad02bc721f8febea740c9e	7387	src/world/south/antone/v2/downtown.gd
+          56ae680e84836f7add2a9f97f3de359fc1ba9f68	7878	src/world/south/antone/v2/flores.gd
+          06938b4b50e07fec4af990a752222691976e66cc	20	src/world/south/antone/v2/flores.gd.uid
+          1840541415e9ac671ab2a0d2aece63756b83d229	5868	src/world/south/antone/v2/grade.gd
+          7c1e015d1f81699e8462c29295c5d4f3f1a92864	2109	src/world/south/antone/v2/imports.gd
+          e38247693aed0af181f9e7899b7a4a9236db1fd8	1738	src/world/south/antone/v2/landing.gd
+          b9e08f83aa45f0f43d48c7de0ac73b403f728252	20	src/world/south/antone/v2/landing.gd.uid
+          3556e91aad91552bae443fb6965c9519fddc0e9c	11427	src/world/south/antone/v2/lavaca.gd
+          df9497d67283550c9e46aa4b28f489fa206da1e6	20	src/world/south/antone/v2/lavaca.gd.uid
+          5621d83311a70848692425501a48240bf3465b34	9001	src/world/south/antone/v2/neighbours.gd
+          EXACT_PIN_BATCH
+      - name: Write exact selected stock pin batch 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat >> "$RUNNER_TEMP/stock-pins.tsv" <<'EXACT_PIN_BATCH'
+          1663ec51ec94587ef00d207cd64aba1aca893910	8393	src/world/south/antone/v2/pavements.gd
+          43450c8fb35c596794482eae37a42f98654dab0d	3977	src/world/south/antone/v2/publisher.gd
+          19df9606d204add55d54ff49e200de11287f6c4c	4687	src/world/south/antone/v2/regular.gd
+          101613c2eed3b3808b74c41c8da831e83820f76c	6188	src/world/south/antone/v2/review_gate.gd
+          adc87c6b7e7fe496a7068e77e48c39a1dd190108	61687	src/world/south/antone/v2/review_models_exact_roles.json
+          06869edc653b472f3319aebab438452b8873affb	6788	src/world/south/antone/v2/review_models_stock.gd
+          21769bc3ff8b81bbce96b6df8ed1a8bf6eb19cf4	4883	src/world/south/antone/v2/rose.gd
+          767392d18f049cd1dafb7431f23a65552b1699b3	2713	src/world/south/antone/v2/shops.gd
+          4f35bcffc70f4ce2e56cea9cf4e6b6bd1d80ac24	5656	src/world/south/antone/v2/skyline.gd
+          88a7223798740e041dd2d041f5160b8ce7a60376	5059	src/world/south/antone/v2/stations.gd
+          385a4779c55bd16f596eb96be2ff165e0dd06bb7	4475	src/world/south/antone/v2/stockyards.gd
+          891a262bd6784765ec88e140de6e1caf3c63e521	12234	src/world/south/antone/v2/streets.gd
+          d20415e56c9cb2f41d67a067b4a9d39b9b0f131c	3982	src/world/south/antone/v2/ward.gd
+          5ce7cbbbc6a72c6979c57405f0adb8993bed249c	12023	src/world/south/antone/v2/water_street.gd
+          fb36ffee0dd3186eb74bdc0f367c0c294ace6ef4	19	src/world/south/antone/v2/water_street.gd.uid
+          22af238905151e3b61008f6417283f08ae725a45	2426	src/world/south/antone/v2/weather.gd
+          EXACT_PIN_BATCH
+      - name: Materialize only missing public stock files
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, zipfile
+          temp = pathlib.Path(os.environ["RUNNER_TEMP"])
+          records = []
+          pins = (temp/"stock-pins.tsv").read_text().splitlines()
+          assert len(pins) == 316
+          assert len({row.split("\t", 2)[2] for row in pins}) == len(pins)
+          output = temp/"current-ed0606-stock-delta.zip"
+          with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+              for row in pins:
+                  expected, size, name = row.split("\t", 2)
+                  p = pathlib.Path(name)
+                  assert not p.is_symlink() and p.is_file(), name
+                  assert p.parts[0] in ("src","assets","content")
+                  assert not (p.suffix in {".ogg", ".wav", ".mp3", ".flac", ".mid"}), name
+                  out = subprocess.check_output(["git","ls-tree","HEAD","--",name], text=True).strip()
+                  assert out.split()[2] == expected, (name,out)
+                  b = p.read_bytes()
+                  actual = hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest()
+                  assert actual == expected and len(b) == int(size), name
+                  z.writestr(name,b)
+                  records.append({"path":name,"git_blob":actual,"sha256":hashlib.sha256(b).hexdigest(),"bytes":len(b)})
+              manifest = {"source":"ed060624572aa10652a52bdb2c2e41f94758b035","tree":"5baf01d78d0ba9c07104eab03473ee3764e45d29","count":len(records),"bytes":sum(r["bytes"] for r in records),"files":records,"scope":"selected stock committed public-source files only; no private art or audio"}
+              z.writestr("exact-stock-delta-receipt.json",json.dumps(manifest, indent=2)+"\n")
+          with zipfile.ZipFile(output) as z:
+              assert z.testzip() is None and len(z.namelist()) == len(records)+1
+          assert manifest["bytes"] == 12321012
+          print("STOCK_DELTA_ACTUAL", manifest["count"], manifest["bytes"], output.stat().st_size,hashlib.sha256(output.read_bytes()).hexdigest())
+          PY
+          git diff --exit-code
+          test -z "$(git status --porcelain)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Current-ed0606-exact-stock-delta
+          path: ${{ runner.temp }}/current-ed0606-stock-delta.zip
+          if-no-files-found: error
+          retention-days: 7
