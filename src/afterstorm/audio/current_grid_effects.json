@@ -1,0 +1,68 @@
+{
+  "source_commit": "73a0bcfeb1a81918ac922349561c7493d3c4f55e",
+  "source_manifest_git": "2c71b795638328ace0642d2bd51aaba967bffb56",
+  "sounds": {
+    "grid.breaker": {
+      "gain": -4,
+      "reach": 68,
+      "credit": "JC Sounds - Mechanical Pack Vol 1 by JC Sounds (CC-BY 4.0)",
+      "files": [
+        "res://afterstorm/audio/grid_breaker_1.ogg",
+        "res://afterstorm/audio/grid_breaker_2.ogg",
+        "res://afterstorm/audio/grid_breaker_3.ogg"
+      ],
+      "bus": "SFX"
+    },
+    "grid.relay": {
+      "gain": -12,
+      "reach": 38,
+      "credit": "100 CC0 SFX #2 by rubberduck (CC0 1.0)",
+      "files": [
+        "res://afterstorm/audio/grid_relay_1.ogg",
+        "res://afterstorm/audio/grid_relay_2.ogg"
+      ],
+      "bus": "SFX"
+    },
+    "grid.toggle": {
+      "gain": -6,
+      "reach": 49,
+      "credit": "JC Sounds - Mechanical Pack Vol 1 by JC Sounds (CC-BY 4.0)",
+      "files": [
+        "res://afterstorm/audio/grid_toggle_1.ogg",
+        "res://afterstorm/audio/grid_toggle_2.ogg"
+      ],
+      "bus": "SFX"
+    }
+  },
+  "resources": {
+    "res://afterstorm/audio/grid_breaker_1.ogg": {
+      "git_blob": "1ed9253ed6fb023daa07f1993ebac19777ef64c7",
+      "bytes": 15511
+    },
+    "res://afterstorm/audio/grid_breaker_2.ogg": {
+      "git_blob": "aaac04cabd5fc1f6104e14c031112ebac9325337",
+      "bytes": 15996
+    },
+    "res://afterstorm/audio/grid_breaker_3.ogg": {
+      "git_blob": "b8e7c42917930e5bf2cfd513e850d636eeb71833",
+      "bytes": 16753
+    },
+    "res://afterstorm/audio/grid_relay_1.ogg": {
+      "git_blob": "edc70575c62f49e91199ed8d7d92f43fb2693dd3",
+      "bytes": 5202
+    },
+    "res://afterstorm/audio/grid_relay_2.ogg": {
+      "git_blob": "2dc1453820a2b3fd8b57cb3b06699fd0eba0cc16",
+      "bytes": 5298
+    },
+    "res://afterstorm/audio/grid_toggle_1.ogg": {
+      "git_blob": "fcf1a419c77973f7ea0087bc0115a32b08118357",
+      "bytes": 7319
+    },
+    "res://afterstorm/audio/grid_toggle_2.ogg": {
+      "git_blob": "01f036f5906fcbf45ef85bd4af1ec76c4ab2f921",
+      "bytes": 7360
+    }
+  },
+  "attribution_source_git": "371d332b97b649601d2434fdd928d89e0623802f"
+}

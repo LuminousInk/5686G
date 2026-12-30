@@ -1,0 +1,11 @@
+Exact original Afterstorm grid-only attribution, derived from source credits Git blob 371d332b97b649601d2434fdd928d89e0623802f.
+
+100 CC0 SFX #2 by rubberduck
+https://opengameart.org/content/100-cc0-sfx-2
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+Here used for grid.relay.
+
+JC Sounds - Mechanical Pack Vol 1 by JC Sounds
+https://opengameart.org/content/jc-sounds-mechanical-pack-vol-1
+CC-BY 4.0  https://creativecommons.org/licenses/by/4.0/
+Here used for grid.breaker and grid.toggle.
