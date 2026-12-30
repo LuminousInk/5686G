@@ -1,30 +1,30 @@
 {
-  "render_inputs_sha256": "37227fb08df25f1f9e89783929d569fb66d3fa72f4a02930919666ed93a66960",
+  "render_inputs_sha256": "540866be2479a768ffd1cf4fdc5251081d1e52f0be289507410fe002eac87856",
   "png_sha256": {
-    "01_roundhouse_skylight_godrays_gi_off.png": "b8751de1eef48b5debd14643c0806796369b9521fc9bf02f57285665053f9212",
-    "01_roundhouse_skylight_godrays_gi_on.png": "ff07a8cc5e103747add6daab46779245d2e3570e02f8f5463638847e37203c69",
-    "02_roundhouse_doorway_exposure_gi_off.png": "b2e521ca39e768e2298427d6e31faad3ad94ee967901729cdb5057e9be94b889",
-    "02_roundhouse_doorway_exposure_gi_on.png": "4a5b6ca5fea05ed7665d785ae21b21f3433c9dcdbe6735eb0a2ed57090bd22b8",
-    "03_turntable_puddle_ssr_gi_off.png": "3eb943f4cfc82ae1f3dd63a5f70a3e10a998ebff6582756c07a7b6db6f5bfb76",
-    "03_turntable_puddle_ssr_gi_on.png": "910fb5a5026a9908414a1606a68226b8712fd95dac83b7fd85f49b5fc18bcaa0",
-    "04_shed9_west_yard_gi_off.png": "49e64871befec5f9d32324404051cbee95f993003441997fc9570f5125ef83fb",
-    "04_shed9_west_yard_gi_on.png": "389d35bcafdfb21cb008777599594d14c1e0d47a5d49cf0b384d242f640c0091",
-    "defense_map.png": "e9cba9df529b4d9ed74c3703a678d9922b22e76eea64080afa0c7b7cb47d50a4",
-    "gi_comparison_sheet.png": "684053ae7d32e0bb76d80901b0ac0a5b66ad5678d0164c9ec94a20e6ef0347cb",
-    "i35_drive.png": "63c7c1e68faf19a2c47d6f1fe999093d0f5020af19eb6b6bc8d4751665cbc64b",
-    "power_bay.png": "4661a3d88d4c2ef6b3e1803951150dc4cc9417e147f8169bba0b95cc1a2c6bb9",
-    "yard_overview.png": "bed3921bb2f0ce7f3f638719b5ecee7d79fb5eb72c3197ba56b3c1c629e0b675"
+    "01_roundhouse_skylight_godrays_gi_off.png": "8e7cefea9e3c04d7ddf49a2b719689d751c7b57b869966dc49dcdc8c0592ac39",
+    "01_roundhouse_skylight_godrays_gi_on.png": "5ac74538b09ae722adbfd685df3221c1edf92e3f8d1ced90b72fd85b879865c3",
+    "02_roundhouse_doorway_exposure_gi_off.png": "3ec43c570e47ee6ea81ba721bef200a90938f74bbe48a07f10b8c4ba3d0033b2",
+    "02_roundhouse_doorway_exposure_gi_on.png": "11cd1edb71a8491c264556afd31cdc7d1857058651d89a49bf8c7d4de4f1c3ee",
+    "03_turntable_puddle_ssr_gi_off.png": "99767b800fa4694360bcd2322575fda31f08df608c307b8cb2071c6add24e088",
+    "03_turntable_puddle_ssr_gi_on.png": "4fb21451306ef495d6c823e25c2f4011d0ea74caee40dcd0f9895199760d1531",
+    "04_shed9_west_yard_gi_off.png": "fb1eef1548d6c92e52dc477e2eb159ce5e48280e79fe66b54b448088bf22501e",
+    "04_shed9_west_yard_gi_on.png": "39a4ca38510e2a0c349edb6e5b6e89e883d0473b0fd0ee05dcc769e57a28cac8",
+    "defense_map.png": "e1bf753afe65c2ee0dce9427d7d65047eeac8b3894f09fdbf0526430089df9ee",
+    "gi_comparison_sheet.png": "acd7e26fef63ff2c9c45b8f6c0e8bc7426709026c97a3c73ed268b18b710036c",
+    "i35_drive.png": "1657ede81fe1d2f9a0000f31a702ab3776749cf6cf8e810eedea8ffb8fe49fb1",
+    "power_bay.png": "aa76a2a953fb5644af10eca670c40466cf10a80c74d255a95ffd2698e25bce3d",
+    "yard_overview.png": "1e1bbf4edaad0c20e6bd8e5e828b79a68ed5cb63eb735ef831c768e837680610"
   },
   "proxy_chest_mean_rgb_8bit": {
     "off": [
-      46.67,
+      46.64,
       29.66,
       12.83
     ],
     "on": [
-      76.21,
-      43.8,
-      16.85
+      71.27,
+      45.97,
+      27.02
     ]
   },
   "target": "Intel Arc A750 8 GB",
@@ -39,9 +39,9 @@
     "visible_triangles": 4500000
   },
   "observed_or_upper_bound": {
-    "estimated_vram_bytes": 2344370891,
-    "draw_calls": 1470,
-    "visible_triangles": 1308065
+    "estimated_vram_bytes": 2344041611,
+    "draw_calls": 1184,
+    "visible_triangles": 1302861
   },
   "estimated_vram_gb": 2.344,
   "estimation": "Larger of peak reported allocation and asset/render buffer model plus driver reserve. Triangle upper bound uses larger of full mesh count and peak submitted primitives including extra passes.",
@@ -49,7 +49,7 @@
     "pbr_and_signs": 23767722,
     "lightmaps_and_probes": 128198316,
     "train_uncompressed_with_mips": 83886080,
-    "mesh_vertices_indices_and_shadow_meshes": 240420768,
+    "mesh_vertices_indices_and_shadow_meshes": 240091488,
     "forward_plus_attachments_ssr_ao_history": 206438400,
     "shadow_maps": 83886080,
     "four_sdfgi_cascades": 536870912,
@@ -61,147 +61,147 @@
     "sky3d_maps_and_streaming_reserve": 268435456
   },
   "driver_reserve_bytes": 536870912,
-  "peak_reported_bytes": 1358245024,
-  "full_mesh_triangles": 715538,
+  "peak_reported_bytes": 1361998560,
+  "full_mesh_triangles": 714558,
   "mean_absolute_rgb_delta_8bit": {
-    "01_roundhouse_skylight_godrays": 2.146,
-    "02_roundhouse_doorway_exposure": 2.835,
-    "03_turntable_puddle_ssr": 1.202,
-    "04_shed9_west_yard": 2.736
+    "01_roundhouse_skylight_godrays": 2.017,
+    "02_roundhouse_doorway_exposure": 2.512,
+    "03_turntable_puddle_ssr": 1.125,
+    "04_shed9_west_yard": 2.435
   },
   "overview": {
     "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-    "draw_calls": 743,
-    "primitives": 622539,
+    "draw_calls": 1033,
+    "primitives": 1302861,
     "scene": {
-      "surfaces": 371,
-      "triangles": 220693
+      "surfaces": 361,
+      "triangles": 219733
     },
-    "video_bytes": 786570768,
+    "video_bytes": 791963328,
     "white_fraction": 0.0
   },
   "defense_map": {
     "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-    "draw_calls": 1470,
-    "primitives": 1308065,
+    "draw_calls": 1184,
+    "primitives": 630461,
     "scene": {
-      "surfaces": 371,
-      "triangles": 220693
+      "surfaces": 361,
+      "triangles": 219733
     },
-    "video_bytes": 786771744,
+    "video_bytes": 792158192,
     "white_fraction": 0.0
   },
   "frames": {
     "01_roundhouse_skylight_godrays_gi_off": {
       "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-      "draw_calls": 753,
-      "primitives": 735030,
+      "draw_calls": 762,
+      "primitives": 736470,
       "scene": {
-        "surfaces": 371,
-        "triangles": 220693
+        "surfaces": 361,
+        "triangles": 219733
       },
-      "video_bytes": 1358210752,
+      "video_bytes": 1359080704,
       "white_fraction": 9e-06
     },
     "01_roundhouse_skylight_godrays_gi_on": {
       "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-      "draw_calls": 753,
-      "primitives": 735030,
+      "draw_calls": 762,
+      "primitives": 736470,
       "scene": {
-        "surfaces": 371,
-        "triangles": 220693
+        "surfaces": 361,
+        "triangles": 219733
       },
-      "video_bytes": 1356768992,
+      "video_bytes": 1357637440,
       "white_fraction": 8e-06
     },
     "02_roundhouse_doorway_exposure_gi_off": {
       "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-      "draw_calls": 1141,
-      "primitives": 910394,
+      "draw_calls": 1173,
+      "primitives": 911818,
       "scene": {
-        "surfaces": 371,
-        "triangles": 220693
+        "surfaces": 361,
+        "triangles": 219733
       },
-      "video_bytes": 1358210752,
+      "video_bytes": 1359080704,
       "white_fraction": 0.0
     },
     "02_roundhouse_doorway_exposure_gi_on": {
       "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-      "draw_calls": 1161,
-      "primitives": 910394,
+      "draw_calls": 1173,
+      "primitives": 911818,
       "scene": {
-        "surfaces": 371,
-        "triangles": 220693
+        "surfaces": 361,
+        "triangles": 219733
       },
-      "video_bytes": 1358210784,
+      "video_bytes": 1359080736,
       "white_fraction": 0.0
     },
     "03_turntable_puddle_ssr_gi_off": {
       "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-      "draw_calls": 757,
-      "primitives": 665632,
+      "draw_calls": 767,
+      "primitives": 667084,
       "scene": {
-        "surfaces": 371,
-        "triangles": 220693
+        "surfaces": 361,
+        "triangles": 219733
       },
-      "video_bytes": 1358210752,
+      "video_bytes": 1359080704,
       "white_fraction": 0.0
     },
     "03_turntable_puddle_ssr_gi_on": {
       "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-      "draw_calls": 757,
-      "primitives": 665632,
+      "draw_calls": 767,
+      "primitives": 667084,
       "scene": {
-        "surfaces": 371,
-        "triangles": 220693
+        "surfaces": 361,
+        "triangles": 219733
       },
-      "video_bytes": 1358210784,
+      "video_bytes": 1359080736,
       "white_fraction": 0.0
     },
     "04_shed9_west_yard_gi_off": {
       "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-      "draw_calls": 538,
-      "primitives": 540369,
+      "draw_calls": 543,
+      "primitives": 541761,
       "scene": {
-        "surfaces": 371,
-        "triangles": 220693
+        "surfaces": 361,
+        "triangles": 219733
       },
-      "video_bytes": 1358210752,
+      "video_bytes": 1359080704,
       "white_fraction": 0.0
     },
     "04_shed9_west_yard_gi_on": {
       "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-      "draw_calls": 538,
-      "primitives": 540369,
+      "draw_calls": 543,
+      "primitives": 541761,
       "scene": {
-        "surfaces": 371,
-        "triangles": 220693
+        "surfaces": 361,
+        "triangles": 219733
       },
-      "video_bytes": 1358210784,
+      "video_bytes": 1359080736,
       "white_fraction": 0.0
     }
   },
   "extras": {
     "power_bay": {
       "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-      "draw_calls": 1063,
-      "primitives": 866302,
+      "draw_calls": 1078,
+      "primitives": 867814,
       "scene": {
-        "surfaces": 336,
-        "triangles": 218835
+        "surfaces": 341,
+        "triangles": 220291
       },
-      "video_bytes": 1358245024,
+      "video_bytes": 1361998560,
       "white_fraction": 0.0
     },
     "i35_drive": {
       "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-      "draw_calls": 480,
-      "primitives": 1141404,
+      "draw_calls": 482,
+      "primitives": 1142748,
       "scene": {
-        "surfaces": 484,
-        "triangles": 715538
+        "surfaces": 469,
+        "triangles": 714558
       },
-      "video_bytes": 1218021184,
+      "video_bytes": 1220959296,
       "white_fraction": 0.0
     }
   },
