@@ -54,6 +54,12 @@ func handle(event: InputEvent) -> void:
 	super(event)
 
 
+# The projected device key is a second pointer target, not a replacement for
+# the always-visible Continue/Power on prompt. Keep both normal input routes.
+func activate(id: String) -> void:
+	super("advance" if id == "switch_power" else id)
+
+
 func _draw() -> void:
 	layout()
 	var y := size.y-21.
@@ -75,7 +81,12 @@ func _draw() -> void:
 		var pos := Rect2(cx-width*.5,y,width,42)
 		_prompt(pos,qualifier)
 		if switch_position.is_finite():
-			target("advance",Rect2(switch_position-Vector2.ONE*51,Vector2.ONE*102),false)
+			var switch_hit := Rect2(switch_position-Vector2.ONE*51,Vector2.ONE*102).intersection(Rect2(Vector2.ZERO,size))
+			if switch_hit.size.x >= 44. and switch_hit.size.y >= 44.:
+				target("switch_power",switch_hit,false)
+		# hit() returns the first containing target: prompt, then key, then fallback.
+		if answers.is_empty():
+			target("play",Rect2(Vector2.ZERO,size),false)
 		y -= 14.
 	if words:
 		_caption(cx,y)
@@ -86,8 +97,6 @@ func _draw() -> void:
 func _prompt(r: Rect2, key: String) -> void:
 	var hit_box := r.grow(6)
 	target("advance",hit_box)
-	if answers.is_empty():
-		target("play",Rect2(Vector2.ZERO,size),false)
 	box(r,Color("090b09ee"),6,Color("ba9c6e86"),1)
 	var cap := Rect2(r.position+Vector2(8,6),Vector2(35,30))
 	box(cap,gold if not push("advance") else BONE,3)

@@ -5,10 +5,13 @@ extends "res://first_watch/ui/survey.gd"
 const PAGES := ["Yard","Leads","Repairs","Supplies","Manifest"]
 var tab := 0
 var entries := []
+var list_offset := 0
 
 
 func _ready() -> void:
 	super()
+	if OS.has_feature("mobile") or OS.get_environment("LONESTAR_TOUCH")!="" or (OS.has_feature("web") and OS.has_feature("owner_preview") and OS.has_feature("owner_web")):
+		fit_authored()
 	command.connect(_pick)
 	highlighted.connect(_preview)
 	hide()
@@ -25,6 +28,7 @@ func open(parent, page := 0) -> void:
 
 func go(page: int) -> void:
 	tab = posmod(page,PAGES.size())
+	list_offset = 0
 	var people := Crew.keys()
 	entries = []
 	match tab:
@@ -53,6 +57,10 @@ func _preview(id: String) -> void:
 
 
 func _pick(id: String) -> void:
+	if id in ["list_prev","list_next"]:
+		list_offset = clampi(list_offset+(-1 if id=="list_prev" else 1),0,maxi(0,entries.size()-1))
+		queue_redraw()
+		return
 	if id=="back":
 		w.cue("close")
 		w.back_out()
@@ -111,6 +119,9 @@ func keypress(code: int, event: InputEvent) -> bool:
 
 
 func _draw() -> void:
+	if compact_layout:
+		_compact_logbook()
+		return
 	layout()
 	var span := Vector2(1232,678)
 	area = Rect2(((size-span)*.5).round(),span)
@@ -195,3 +206,87 @@ func _foot(p: Vector2) -> void:
 		button("commit",Rect2(p+Vector2(892,605),Vector2(298,48)),action,true)
 	elif tab==4:
 		ink(Rect2(p+Vector2(451,605),Vector2(739,48)),"TX-77    /    REGISTERED",TYPE,20,gold,2,true)
+
+# Mobile rows retain the original selection/route/marker commands. The live
+# survey remains visible; its tiny map pins are not touch targets in this view.
+func _compact_logbook() -> void:
+	layout()
+	draw_rect(Rect2(Vector2.ZERO,size),Color("080706ef"))
+	casework(Rect2(Vector2.ZERO,size),false)
+	var width := size.x-20.
+	var tw := (width-32.)/5.
+	for i in PAGES.size():
+		var id := "tab:"+str(i)
+		var r := Rect2(10.+i*(tw+8.),10.,tw,46.)
+		target(id,r,false)
+		ink(relief(r,i==tab,i==tab or cursor==id),["Yard","Leads","Fix","Stock","Crew"][i],LABEL,17,IVORY if tab==i else gold,1)
+	var footer := size.y-58.
+	var portrait := size.x<size.y
+	var body := Rect2(10.,64.,width,footer-72.)
+	var left: Rect2
+	var right: Rect2
+	if portrait:
+		var first := minf(260.,body.size.y*.43)
+		left = Rect2(body.position,Vector2(width,first))
+		right = Rect2(body.position+Vector2(0.,first+8.),Vector2(width,body.size.y-first-8.))
+	else:
+		var first := width*.42
+		left = Rect2(body.position,Vector2(first,body.size.y))
+		right = Rect2(body.position+Vector2(first+8.,0.),Vector2(width-first-8.,body.size.y))
+	if tab==4:
+		glass(body)
+		var who := state.profile
+		var job: Dictionary = ConvoyState.JOBS[who.job]
+		var lines := [who.name+" / "+job.title,who.company,ConvoyState.ORIGINS[who.origin].title,ConvoyState.AIMS[who.aim].title,"Right hand: "+Crew[who.deputy].name,"Health: %d / %d"%[w.game.hp,w.game.progress.max_hp()]]
+		for i in lines.size():
+			ink(Rect2(body.position+Vector2(14.,10.+i*37.),Vector2(body.size.x-28.,35.)),lines[i],BODY,22,lime if i==0 else BONE)
+	else:
+		glass(left)
+		glass(right)
+		var rows := maxi(1,floori((left.size.y-60.)/52.))
+		list_offset = clampi(list_offset,0,maxi(0,entries.size()-rows))
+		for i in mini(rows,entries.size()-list_offset):
+			var id: String = entries[list_offset+i]
+			var row := Rect2(left.position+Vector2(7.,5.+i*52.),Vector2(left.size.x-14.,46.))
+			target(id,row)
+			ink(relief(row,id==selected,cursor==id or selected==id),Posts.label(id),BODY,21,lime if id==selected else BONE,1)
+		if entries.size()>rows:
+			var half := (left.size.x-24.)*.5
+			button("list_prev",Rect2(left.position.x+8.,left.end.y-49.,half,44.),"Previous")
+			button("list_next",Rect2(left.end.x-8.-half,left.end.y-49.,half,44.),"Next")
+		_compact_detail(right)
+	var third := (width-16.)/3.
+	button("back",Rect2(10.,footer,third,48.),"Close")
+	button("field",Rect2(18.+third,footer,third,48.),"Gear")
+	if _action():
+		button("commit",Rect2(26.+2.*third,footer,third,48.),"Select")
+
+
+func _compact_detail(r: Rect2) -> void:
+	var p := r.position+Vector2(12.,6.)
+	var width := r.size.x-24.
+	ink(Rect2(p,Vector2(width,30.)),Posts.label(selected) if selected else PAGES[tab],LABEL,22,lime)
+	if tab==0:
+		survey(r.grow_individual(-10.,-42.,-10.,-12.))
+		for id in targets.keys():
+			if id.begins_with("map:"):
+				targets.erase(id)
+		return
+	if not selected:
+		return
+	var copy := ""
+	match tab:
+		1:
+			var note: Dictionary = w.book.leads[selected]
+			copy = (note.arrival if state.visited and state.route==selected else note.pitch) if selected in state.heard else Cast.PITCH[selected]
+		2:
+			copy = Posts.JOBS[selected][2]+"\n"
+			for key in ConvoyState.COSTS[selected]:
+				copy += "%s: %d / %d\n"%[CampLedger.NAMES[key],ledger.count(key),ConvoyState.COSTS[selected][key]]
+			copy += ledger.requirement(selected)
+		3:
+			copy = "Water %d / food %d / fuel %d L\n"%[ledger.count("water"),ledger.count("food"),state.fuel]
+			for key in ["metal_scrap","wood_scrap","rubber","circuitry"]:
+				copy += "%s: %d\n"%[CampLedger.NAMES[key],ledger.count(key)]
+			copy += ("Already collected." if selected in state.found else Posts.CLUES[selected])+"\n"+CampLedger.describe(ConvoyState.FINDS[selected])
+	paragraph(Rect2(p+Vector2(0.,35.),Vector2(width,r.size.y-49.)),copy,BODY,20,BONE)

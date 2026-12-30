@@ -65,6 +65,9 @@ func keypress(code: int, event: InputEvent) -> bool:
 
 
 func _draw() -> void:
+	if get_parent().compact_layout:
+		_compact_options()
+		return
 	layout()
 	draw_rect(Rect2(Vector2.ZERO,size),Color("050503dc"))
 	var window := Rect2((size-Vector2(964,644))*.5,Vector2(964,644))
@@ -108,3 +111,40 @@ func _draw() -> void:
 	ink(Rect2(p+Vector2(40,580),Vector2(670,42)),
 		"LB   RB    Section        D-pad    Adjust" if using_pad else "Q   E    Section        Arrow keys    Adjust", TYPE,17,gold,0,true)
 	button("back",Rect2(p+Vector2(746,559),Vector2(171,48)),"Done",true)
+
+func _compact_options() -> void:
+	layout()
+	draw_rect(Rect2(Vector2.ZERO,size),Color("050503ec"))
+	casework(Rect2(Vector2.ZERO,size),false)
+	var margin := 10.
+	var width := size.x-2.*margin
+	ink(Rect2(margin,8.,width,32.),"SETTINGS / TX-77",LABEL,24,gold,1)
+	var tw := (width-16.)/3.
+	for i in GROUPS.size():
+		var id := "page%d"%i
+		var r := Rect2(margin+i*(tw+8.),46.,tw,46.)
+		target(id,r,false)
+		ink(relief(r,page==i,page==i or cursor==id),GROUPS[i].to_upper(),LABEL,18,IVORY if page==i else gold,1,true)
+	var cols := 1 if size.x<560. else 2
+	var cell := (width-8.*(cols-1))/cols
+	for i in CHOICES[page].size():
+		var k: String = CHOICES[page][i]
+		var row := Rect2(margin+(i%cols)*(cell+8.),100.+floori(float(i)/cols)*58.,cell,52.)
+		glass(row)
+		var label := ""
+		if Prefs.ROWS.has(k):
+			label = Prefs.ROWS[k][0]
+		else:
+			for q in GameSettings.ROWS:
+				if q[0]==k:
+					label=q[1]
+		var value_width := row.size.x-104.
+		ink(Rect2(row.position+Vector2(52.,0.),Vector2(value_width,24.)),label,BODY,18,BONE,1)
+		ink(Rect2(row.position+Vector2(52.,24.),Vector2(value_width,27.)),Prefs.value(k),CRT,18,lime,1)
+		var minus := Rect2(row.position+Vector2(4.,4.),Vector2(44.,44.))
+		var plus := Rect2(row.end-Vector2(48.,48.),Vector2(44.,44.))
+		target("-"+k,minus)
+		target("+"+k,plus)
+		ink(relief(minus,push("-"+k),cursor=="-"+k),"-",CRT,25,gold,1,true)
+		ink(relief(plus,push("+"+k),cursor=="+"+k),"+",CRT,25,gold,1,true)
+	button("back",Rect2(margin,size.y-58.,width,48.),"Done",true)

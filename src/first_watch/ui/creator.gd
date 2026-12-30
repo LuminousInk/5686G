@@ -4,6 +4,9 @@ extends "res://first_watch/ui/enrollment.gd"
 func _draw() -> void:
 	if not draft:
 		return
+	if compact_layout:
+		_compact_creator()
+		return
 	panel_frame()
 	var p := page_box.position+Vector2(38,110)
 	match page:
@@ -223,3 +226,151 @@ func _review(p: Vector2) -> void:
 	_pair(c,279,"Origin",ConvoyState.ORIGINS[draft.origin].title)
 	_pair(c,322,"Aspiration",ConvoyState.AIMS[draft.aim].title)
 	_pair(c,365,"Present","7 survivors")
+
+
+# Original character record actions and models, reflowed for actual device
+# coordinates. The compact content is a scrolling column, not a tiny copy.
+func _compact_creator() -> void:
+	layout()
+	frame = Rect2()
+	draw_rect(Rect2(Vector2.ZERO,size),Color("0b0907e6"))
+	casework(Rect2(Vector2.ZERO,size),false)
+	var margin := 10.
+	var width := size.x-2.*margin
+	var chip := (width-4.*8.)/5.
+	for i in PAGES.size():
+		var at := Rect2(margin+i*(chip+8.),10.,chip,46.)
+		var id := "tab%d"%i
+		target(id,at,false)
+		ink(relief(at,i==page,i==page or cursor==id),["ID","Class","Convoy","Deputy","Review"][i].to_upper(),LABEL,18,IVORY if i==page else gold,1,true)
+	ink(Rect2(margin,62.,width,26.),"TX-77 / "+PAGES[page].to_upper(),CRT,19,lime,1)
+	var foot_y := size.y-58.
+	var body := Rect2(margin,92.,width,maxf(90.,foot_y-98.))
+	var portrait := size.x<size.y
+	var picture: Rect2
+	if portrait:
+		var high := clampf(body.size.y*.24,122.,178.)
+		picture = Rect2(body.position,Vector2(body.size.x,high))
+		compact_area = Rect2(body.position+Vector2(0,high+8.),Vector2(body.size.x,body.size.y-high-8.))
+	else:
+		var wide := clampf(body.size.x*.32,200.,330.)
+		picture = Rect2(body.position,Vector2(wide,body.size.y))
+		compact_area = Rect2(body.position+Vector2(wide+8.,0),Vector2(body.size.x-wide-8.,body.size.y))
+	if page==2:
+		glass(picture)
+		Flag.paint(self,picture.grow(-14.),draft)
+		scan(picture.grow(-14.),.025)
+	else:
+		_compact_preview(picture)
+	glass(compact_area)
+	var height: float = [7.*54.+8.,5.*54.+136.,(1.+3.+4.+3.)*54.+88.,6.*54.+140.,340.][page]
+	compact_max_scroll = maxf(0.,height-compact_area.size.y)
+	compact_scroll = clampf(compact_scroll,0.,compact_max_scroll)
+	match page:
+		0:
+			_compact_name(0.,"name","Character")
+			for i in FIELDS.size():
+				_compact_selector(54.+i*54.,FIELDS[i])
+		1:
+			for i in ConvoyState.JOBS.size():
+				var job: Dictionary = ConvoyState.JOBS[i]
+				_compact_item(i*54.,"job%d"%i,job.title,draft.job==i,job.gun)
+			var job: Dictionary = ConvoyState.JOBS[draft.job]
+			_compact_words(270.,132.,job.title+" / "+job.armor,job.effect)
+		2:
+			_compact_name(0.,"company","Convoy")
+			_compact_words(54.,26.,"ORIGIN","")
+			for i in ConvoyState.ORIGINS.size():
+				var row: Dictionary=ConvoyState.ORIGINS[i]
+				_compact_item(82.+i*54.,"origin%d"%i,row.title,draft.origin==i)
+			_compact_words(244.,26.,"ASPIRATION","")
+			for i in ConvoyState.AIMS.size():
+				var row: Dictionary=ConvoyState.AIMS[i]
+				_compact_item(272.+i*54.,"aim%d"%i,row.title,draft.aim==i)
+			for i in 3:
+				_compact_selector(488.+i*54.,["mark","flag","pattern"][i])
+		3:
+			var i:=0
+			for id in Crew:
+				var who: Dictionary=Crew[id]
+				_compact_item(i*54.,id,who.name,draft.deputy==id,who.role)
+				i+=1
+			_compact_words(324.,136.,Crew[draft.deputy].name,Crew[draft.deputy].effect)
+		4:
+			var job: Dictionary=ConvoyState.JOBS[draft.job]
+			_compact_words(0.,118.,draft.name+" / "+job.title,job.gun+" | "+job.armor+"\nDeputy: "+Crew[draft.deputy].name)
+			_compact_words(120.,118.,draft.company,ConvoyState.ORIGINS[draft.origin].title+" / "+ConvoyState.AIMS[draft.aim].title+"\n7 survivors")
+			_compact_words(240.,90.,"SIGN MANIFEST","Your choices govern supplies, abilities and the convoy's first watch.")
+	var back_w := minf(118.,width*.27)
+	var next_w := minf(152.,width*.30)
+	button("back",Rect2(margin,foot_y,back_w,48.),"Back")
+	button("next",Rect2(size.x-margin-next_w,foot_y,next_w,48.),"Sign" if page==4 else "Next",true)
+	if compact_max_scroll>0.:
+		var mid := margin+back_w+8.
+		button("scroll_up",Rect2(mid,foot_y,44.,48.),"Up")
+		button("scroll_down",Rect2(mid+52.,foot_y,44.,48.),"Down")
+		var thumb := compact_area.size.y*compact_area.size.y/maxf(compact_area.size.y,height)
+		draw_rect(Rect2(compact_area.end.x-5.,compact_area.position.y+(compact_area.size.y-thumb)*compact_scroll/maxf(1.,compact_max_scroll),3.,thumb),lime)
+
+
+func _compact_preview(r: Rect2) -> void:
+	glass(r)
+	var viewer := r.grow_individual(-8.,-8.,-8.,-56.)
+	frame = viewer
+	var res := Vector2i((viewer.size*1.32).round())
+	if face.size!=res:
+		face.size = res
+	draw_texture_rect(face.get_texture(),viewer,false)
+	scan(viewer,.033)
+	var y := r.end.y-50.
+	var mid := r.size.x-116.
+	button("turn_left",Rect2(r.position.x+6.,y,44.,44.),"<")
+	button("zoom",Rect2(r.position.x+58.,y,mid,44.),"Body" if near_view else "Face")
+	button("turn_right",Rect2(r.end.x-50.,y,44.,44.),">")
+
+
+func _compact_row(y:float,h:=50.) -> Rect2:
+	return Rect2(compact_area.position+Vector2(6.,y-compact_scroll+4.),Vector2(compact_area.size.x-14.,h))
+
+
+func _compact_visible(r:Rect2) -> bool:
+	return compact_area.encloses(r.grow(3.))
+
+
+func _compact_item(y:float,id:String,title:String,selected:bool,aside:="") -> void:
+	var r := _compact_row(y)
+	if _compact_visible(r):
+		_item(r,id,title,selected,aside,20)
+
+
+func _compact_name(y:float,id:String,label:String) -> void:
+	var r := _compact_row(y)
+	if not _compact_visible(r):
+		return
+	button(id,r,label+": "+draft[id])
+
+
+func _compact_selector(y:float,id:String) -> void:
+	var r := _compact_row(y)
+	if not _compact_visible(r):
+		return
+	var value := int(draft[id])
+	var label: String = INFO[id][0] if id!="flag" else "Palette"
+	var word: String = INFO[id][1][value] if id!="flag" else Flag.SCHEMES[value][0]
+	var span := clampf(r.size.x*.30,75.,130.)
+	var left := Rect2(r.position+Vector2(span,3.),Vector2(44.,44.))
+	var right := Rect2(r.end-Vector2(44.,47.),Vector2(44.,44.))
+	target(id,Rect2(r.position,Vector2(span-3.,50.)))
+	ink(Rect2(r.position,Vector2(span-5.,50.)),label,BODY,18,BONE)
+	button("-"+id,left,"<")
+	button("+"+id,right,">")
+	ink(Rect2(left.end.x+6.,r.position.y,maxf(4.,right.position.x-left.end.x-12.),50.),word,CRT,18,lime,1)
+
+
+func _compact_words(y:float,h:float,title:String,copy:String) -> void:
+	var r := _compact_row(y,h)
+	if not _compact_visible(r):
+		return
+	ink(Rect2(r.position,Vector2(r.size.x,28.)),title,CRT,19,lime)
+	if copy:
+		paragraph(Rect2(r.position+Vector2(0,32.),Vector2(r.size.x,maxf(1.,h-34.))),copy,BODY,20,BONE)

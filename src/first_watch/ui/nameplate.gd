@@ -94,6 +94,9 @@ func keypress(code: int, event: InputEvent) -> bool:
 
 
 func _draw() -> void:
+	if get_parent().compact_layout:
+		_compact_nameplate()
+		return
 	layout()
 	draw_rect(Rect2(Vector2.ZERO,size),Color("050604cf"))
 	var area := Rect2((size-Vector2(810,568))*.5,Vector2(810,568))
@@ -118,3 +121,33 @@ func _draw() -> void:
 	button("space",Rect2(p+Vector2(288,467),Vector2(177,57)),"Space")
 	button("delete",Rect2(p+Vector2(478,467),Vector2(116,57)),"Delete")
 	button("ok",Rect2(p+Vector2(607,467),Vector2(161,57)),"Done",true)
+
+func _compact_nameplate() -> void:
+	layout()
+	draw_rect(Rect2(Vector2.ZERO,size),Color("050604ef"))
+	var margin := 10.
+	var width := size.x-2.*margin
+	var columns := maxi(1,mini(20,floori((width+6.)/50.)))
+	var keys: String = "".join(KEYS)
+	var count := ceili(float(keys.length())/columns)
+	var step := (width+6.)/columns
+	var h := 44.
+	var total := 105.+count*50.+104.
+	var y := maxf(8.,(size.y-total)*.5)
+	ink(Rect2(margin,y,width,34.),heading,LABEL,24,gold,0,true)
+	glass(Rect2(margin,y+37.,width,54.))
+	ink(Rect2(margin+8.,y+38.,width-16.,52.),value+("" if select_all else "_"),CRT,24,lime)
+	for i in keys.length():
+		var k: String = keys[i]
+		var r := Rect2(margin+(i%columns)*step,y+100.+floori(float(i)/columns)*50.,step-6.,h)
+		target(k,r)
+		var upper := caps or select_all or not value or value.ends_with(" ")
+		ink(relief(r,push(k),cursor==k),k if upper else k.to_lower(),CRT,23,IVORY if cursor==k else gold,1,true)
+	var foot := y+100.+count*50.
+	var bw := (width-16.)/3.
+	button("back",Rect2(margin,foot,bw,44.),"Cancel")
+	button("caps",Rect2(margin+bw+8.,foot,bw,44.),"Abc" if caps else "ABC")
+	button("delete",Rect2(margin+2.*(bw+8.),foot,bw,44.),"Delete")
+	var half := (width-8.)*.5
+	button("space",Rect2(margin,foot+50.,half,44.),"Space")
+	button("ok",Rect2(margin+half+8.,foot+50.,half,44.),"Done",true)

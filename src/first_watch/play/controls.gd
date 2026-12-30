@@ -21,7 +21,7 @@ func dispatch(event: InputEvent) -> bool:
 	var key: int = (event.physical_keycode if event.physical_keycode else event.keycode) if event is InputEventKey and event.pressed and not event.echo else 0
 	var button: int = event.button_index if event is InputEventJoypadButton and event.pressed else -1
 	if w.pause.visible:
-		w.pause.handle(event)
+		w.pause.handle(w.pause.logical_event(event))
 		return true
 	if w.creator.visible:
 		if key==KEY_F1 or button==JOY_BUTTON_START:
@@ -34,7 +34,7 @@ func dispatch(event: InputEvent) -> bool:
 			if key==KEY_F1 or button==JOY_BUTTON_START:
 				w.take_break()
 			else:
-				overlay.handle(event)
+				overlay.handle(overlay.logical_event(event) if overlay==w.logbook else event)
 			return true
 	if w.legacy() or LimboConsole.is_open():
 		return false

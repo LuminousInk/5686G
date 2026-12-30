@@ -30,6 +30,11 @@ func refresh(message := "") -> void:
 
 
 func _command(id: String) -> void:
+	if loading:
+		if id=="cancel_loading" and not loading.returning:
+			loading.cancelled = true
+			queue_redraw()
+		return
 	status = ""
 	if confirm:
 		var choice := confirm
@@ -68,12 +73,17 @@ func handle(event: InputEvent) -> void:
 		if key_for(event) == KEY_ESCAPE and not loading.returning:
 			loading.cancelled = true
 			queue_redraw()
+		elif compact_layout and (event is InputEventScreenTouch or event is InputEventMouseButton):
+			super(event)
 	else:
 		super(event)
 
 
 func _draw() -> void:
 	layout()
+	if compact_layout:
+		_compact_title()
+		return
 	var r := Rect2(Vector2.ZERO,size)
 	casework(r)
 	var w := clampf(roundf(size.x*.302),354,490)
@@ -224,3 +234,57 @@ func _confirm() -> void:
 		"Return to the desktop." if confirm == "quit" else "The next campaign save replaces your checkpoint.",BODY,23,BONE)
 	button("back",Rect2(p+Vector2(8,158),Vector2(215,48)),"Cancel")
 	button("yes",Rect2(p+Vector2(336,158),Vector2(235,48)),"Quit" if confirm=="quit" else "New game",true)
+
+
+# Real device-sized menu: original poster, palette, and commands, but a
+# responsive grid instead of a shrunk 1280-wide desktop image.
+func _compact_title() -> void:
+	casework(Rect2(Vector2.ZERO,size),false)
+	var margin := 14.
+	var width := size.x-margin*2.
+	var columns := 1 if size.x<560 else 2
+	var ids := MENU.keys().filter(func(id):return id!="continue" or saved)
+	var count := ceili(float(ids.size())/columns)
+	var button_h := 50.
+	var gap := 8.
+	var menu_h := count*(button_h+gap)-gap
+	var footer_y := size.y-58.
+	var poster_h := clampf(footer_y-menu_h-68.,78.,size.y*.31)
+	var poster := Rect2(margin,margin,width,poster_h)
+	glass(poster,12)
+	fit(PAINT,poster.grow(-4),Vector2(.34,.5))
+	box(Rect2(poster.position,Vector2(width,poster_h)),Color("0b090755"),8)
+	ink(Rect2(poster.position+Vector2(8,6),Vector2(width-16,poster_h*.32)),"F A L L O U T",LABEL,20,gold,1,true)
+	ink(Rect2(poster.position+Vector2(8,poster_h*.30),Vector2(width-16,poster_h*.45)),"LONE STAR",TITLE,39,IVORY,1,true)
+	ink(Rect2(poster.position+Vector2(8,poster_h*.75),Vector2(width-16,poster_h*.22)),"TEMPLE  /  TEXAS  /  2254",TYPE,16,gold,1,true)
+	var line_y := poster.end.y+8.
+	if loading:
+		var area := Rect2(margin,line_y,width,maxf(96.,footer_y-line_y-8.))
+		glass(area,10)
+		ink(Rect2(area.position+Vector2(12,12),Vector2(area.size.x-24,32)),"RETURNING" if loading.cancelled else "TUNING IN",CRT,24,lime,1)
+		var stage: String = loading.stage if loading.stage else "Opening the yard"
+		paragraph(Rect2(area.position+Vector2(12,48),Vector2(area.size.x-24,maxf(34.,area.size.y-110.))),stage,BODY,20,BONE)
+		if not loading.cancelled and not loading.returning:
+			button("cancel_loading",Rect2(area.position.x+12,area.end.y-58,area.size.x-24,48),"Cancel")
+		return
+	var heading := "Brazos Boneyard" if not status else status
+	ink(Rect2(margin,line_y,width,28),heading,CRT,21,lime,1)
+	var y := line_y+36.
+	var cell := (width-gap*(columns-1))/columns
+	for i in ids.size():
+		var id: String = ids[i]
+		var at := Vector2(margin+(i%columns)*(cell+gap),y+floori(float(i)/columns)*(button_h+gap))
+		button(id,Rect2(at,Vector2(cell,button_h)),MENU[id],id=="new" or id=="continue")
+	var sound_width := minf(width,220.)
+	button("sound",Rect2(size.x-margin-sound_width,footer_y,sound_width,48),"Sound off" if AudioServer.is_bus_mute(0) else "Sound on")
+	if confirm:
+		targets.clear();links.clear()
+		draw_rect(Rect2(Vector2.ZERO,size),Color("080603b9"))
+		var cw := minf(width,560.)
+		var r := Rect2((size.x-cw)*.5,maxf(12.,(size.y-250.)*.5),cw,minf(250.,size.y-24.))
+		casework(r)
+		ink(Rect2(r.position+Vector2(12,12),Vector2(cw-24,38)),"Leave Lone Star?" if confirm=="quit" else "Start a new game?",CRT,24,lime,1)
+		paragraph(Rect2(r.position+Vector2(16,60),Vector2(cw-32,88)),"Return to the desktop." if confirm=="quit" else "The next campaign save replaces your checkpoint.",BODY,21,BONE)
+		var bw := (cw-36.)*.5
+		button("back",Rect2(r.position.x+12,r.end.y-62,bw,48),"Cancel")
+		button("yes",Rect2(r.end.x-12-bw,r.end.y-62,bw,48),"Quit" if confirm=="quit" else "New game",true)

@@ -33,6 +33,13 @@ var edit_field := "name"
 var page_box := Rect2()
 var weapons := []
 var provisional := false
+var compact_scroll := 0.
+var compact_max_scroll := 0.
+var compact_area := Rect2()
+var scroll_finger := -2
+var scroll_start := 0.
+var scroll_previous := 0.
+var scrolling := false
 
 
 func _ready() -> void:
@@ -62,6 +69,9 @@ func go(number: int) -> void:
 	face.spin = .21
 	drag = false
 	drag_owner = -2
+	compact_scroll = 0.
+	scroll_finger = -2
+	scrolling = false
 	var id: String = INITIAL[page]
 	if page==1:
 		id = "job%d" % draft.job
@@ -90,6 +100,11 @@ func dial(key: String, step: int) -> void:
 
 
 func _click(id: String) -> void:
+	if id in ["scroll_up","scroll_down"]:
+		compact_scroll = clampf(compact_scroll+(-144. if id=="scroll_up" else 144.),0.,compact_max_scroll)
+		feedback.emit("step")
+		queue_redraw()
+		return
 	if id in ["back","next"]:
 		if id=="back" and page==0:
 			leave.emit()
@@ -158,6 +173,29 @@ func handle(event: InputEvent) -> void:
 	if entry.visible:
 		entry.handle(event)
 		return
+	if compact_layout:
+		if event is InputEventScreenTouch:
+			if event.pressed and not event.canceled and compact_area.has_point(event.position) and pointer_owner==-2 and scroll_finger==-2 and not drag:
+				scroll_finger = event.index
+				scroll_start = event.position.y
+				scroll_previous = scroll_start
+				scrolling = false
+			elif scroll_finger==event.index and (not event.pressed or event.canceled):
+				var consumed := scrolling
+				scroll_finger = -2
+				scrolling = false
+				if consumed:
+					_release()
+					return
+		elif event is InputEventScreenDrag and scroll_finger==event.index:
+			if scrolling or absf(event.position.y-scroll_start)>8.:
+				scrolling = true
+				pointer_owner = -2
+				pressed = ""
+				compact_scroll = clampf(compact_scroll-(event.position.y-scroll_previous),0.,compact_max_scroll)
+				queue_redraw()
+			scroll_previous = event.position.y
+			return
 	if event is InputEventMouseButton or event is InputEventScreenTouch:
 		if event is InputEventMouseButton and event.button_index!=MOUSE_BUTTON_LEFT:
 			if frame.has_point(event.position) and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
@@ -185,10 +223,20 @@ func handle(event: InputEvent) -> void:
 	super(event)
 
 
+func _release() -> void:
+	super()
+	drag = false
+	drag_owner = -2
+	scroll_finger = -2
+	scrolling = false
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		drag = false
 		drag_owner = -2
+		scroll_finger = -2
+		scrolling = false
 		_release()
 	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree() and is_instance_valid(face):
 		face.idle()
