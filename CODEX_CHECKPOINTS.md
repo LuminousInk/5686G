@@ -2,6 +2,28 @@
 
 Original branch checkpoints preserved verbatim below. These are historical lane-specific receipts; the combined integration has not yet regenerated its own native or renderer evidence.
 
+## Metroplex handoff • 2026-12-30 UTC
+
+Follow-up to fe82ddc125876bdb3573009ce7b176ee8a4fa5e5 on codex/dfw-highlines.
+Find with `git log -1 --format=%H --grep='^Share Metroplex textures'`.
+Only the optional kit and this note change on the published branch.
+Local codex/dfw-stockyards carries the matching kit on a691cee0 with
+a regenerated budget. Keep that baseline's other owner changes at integration.
+
+- Shared identical maps across 100 models. Forward+ resolved 372 bindings
+  to 186 maps. The private district folder fell from 215 to 89 MB.
+  Baked opaque wall triangles and added range-limited brick occlusion.
+- On a691cee0 the native and graphics ledgers matched all 316 instances.
+  24 walks passed in 31,216 ticks, 3 pursuit cases passed, Night Mail
+  restored both items. Nine truck runs finished without impacts. Repeat
+  yards_back first. Its prior pass was on fe82ddc. The environment stopped
+  before the final return and full verify finished. All 30 public captures
+  were recorded. Validation and the gameplay report check passed.
+- Rebuild privately per the kit README, then run the maps witness with
+  Forward+ and all listed route checks. Re-run bash tools/verify.sh on the
+  combined baseline. No distribution rights or target GPU timing inferred.
+  Next work is western Stockyards, Water Gardens, Carswell and RobCo.
+
 ## Fort Worth • Harkins Freight • 2026-12-29 UTC
 
 On `codex/dfw-highlines` after `34bf5f5a8c571a616c628d55cad066e54ac0e9f6`.

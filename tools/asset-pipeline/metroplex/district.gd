@@ -1,4 +1,4 @@
-extends "res://archive/metroplex/site.gd"
+extends "res://archive/metroplex/blocks.gd"
 
 # X and Z relative to the local travel marker, absolute survey elevation.
 # Pads and wedges use the same height lattice as the playable ground.
@@ -258,6 +258,8 @@ func show_cluster(key: String, poses: Array, reach: float, suffix: String) -> vo
 	group.visibility_range_end_margin = 6
 	group.lod_bias = .7
 	add_child(group)
+	if shapes.has(key) and shapes[key].has_meta("cover"):
+		block_sight(shapes[key].get_meta("cover"),poses)
 	if mesh.mesh.get_aabb().size.length()<1.5:
 		group.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	elif shapes.has(key) and shapes[key].has_meta("sun"):

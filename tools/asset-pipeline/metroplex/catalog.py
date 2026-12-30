@@ -28,6 +28,10 @@ def receipt(root):
     for key, record in sorted(models.items()):
         verify(folder / f"{key}.glb", record)
         require(record["spec"] == roster[key] and record["texture_edge"] <= 2048, "Incorrect part")
+        for name, sha in record["images"].items():
+            require(name in (sha + ".jpg", sha + ".png") and len(sha) == 64
+                    and set(sha) <= set("0123456789abcdef"), "Bad map key")
+            verify(folder / "maps" / name, {"sha256": sha})
         sectors = [k for k, v in selections.items() if key in v]
         require(sectors and record["triangles"] > 0 and record["surfaces"] > 0, "Unused or empty mesh")
         rows.writerow([" ".join(sectors), key, record["ls_tag"], record["grade"], record["source_url"],

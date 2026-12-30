@@ -119,9 +119,35 @@ func waybills() -> void:
 	fixture(Vector3(61.58,-5.057,-41.54),"ffd285")
 
 
+# Inscribe occluders only in Civic.block solid brick. Do not use an
+# imported replacement's fallback box or bridge a shop entrance.
 func on_landmark(id: String, part: Node3D) -> void:
-	if id==area and part.get_meta("instance_id","")=="stockyards_waybill_phone":
+	if id!=area or part.is_queued_for_deletion():
+		return
+	if part.get_meta("placeholder_pending",false):
+		bricks(part)
+	if part.get_meta("instance_id","")=="stockyards_waybill_phone":
 		recovery(part,Vector3(61.83,-7.178,-42.03),"rotary","LS-19CEA5689A")
+
+
+func bricks(part: Node3D) -> void:
+	var tag: String = part.get_meta("asset_tag","")
+	if tag not in ["landmark.saloon","landmark.harkins_shop","landmark.mireles_shop",
+			"landmark.navarro_shop","landmark.harkins_wall","landmark.mireles_wall","landmark.navarro_wall"]:
+		return
+	var visual := part.get_node("VisualRoot")
+	if not visual.has_node("Masonry"):
+		return
+	var dims: Array = part.get_meta("fallback_greybox").size
+	var size := Vector3(dims[0],dims[1],dims[2])
+	var mask := OccluderInstance3D.new()
+	var solid := BoxOccluder3D.new()
+	solid.size = size-Vector3.ONE*.31
+	mask.occluder = solid
+	mask.position.y = size.y*.5
+	mask.visible = near
+	visual.add_child(mask)
+	walls.append(mask)
 
 
 # The storefronts carry deep foundations. Align the sill of each to
