@@ -233,65 +233,173 @@ static func baked(wave) -> void:
 		await wave.get_tree().physics_frame
 
 
+static func spawn_hut_enemy(game,at: Vector3) -> CharacterBody3D:
+	var enemy = game.spawn_enemy("ghoul",at)
+	for pair in [["lane",0],["wait",0],["next",9],["repath",0],["attack",0],["path",PackedVector3Array()]]:
+		enemy.set_meta(pair[0],pair[1])
+	return enemy
+
+
+static func run_alert(game,wave,enemy,to: Vector3) -> void:
+	var p: FPSController = game.player
+	for i in 240:
+		var way := to-p.position
+		way.y = 0
+		if way.length()<.12:
+			break
+		p.rotation.y = 0
+		p.move(Vector2(way.x,way.z).normalized(),true)
+		wave.advance(enemy)
+		wave.tick += 1
+		wave.squad.tick()
+		await game.get_tree().physics_frame
+	p.move(Vector2.ZERO)
+
+
+static func sensed_inside(game,wave,enemy,approach: Vector3,check: Callable,phase: String) -> bool:
+	var tree: SceneTree = game.get_tree()
+	var before_hp: int = game.hp
+	var before_walls: Array = game.yard.placed.values().map(func(piece): return piece.get_meta("hp"))
+	var before_actor: Vector3 = enemy.position
+	wave.show_up(enemy)
+	game.player.position = approach
+	await tree.physics_frame
+	enemy.get_node("Brain").eyes.look()
+	var seen: bool = enemy.get_node("Brain").eyes.sees and wave.squad.known.distance_to(game.player.position)<.1
+	print("HUT_R003_ACTUAL_INITIAL_SIGHT phase=",phase," seen=",seen," known=",wave.squad.known," player=",game.player.position)
+	check.call(seen,phase+" actual initial sight")
+	await run_alert(game,wave,enemy,BASE+Vector3(0,.003,2.5))
+	await run_alert(game,wave,enemy,BASE+Vector3(0,DECK+.003,-.5))
+	await run_alert(game,wave,enemy,BASE+Vector3(1,DECK+.003,-1))
+	# Allow ordinary momentum to settle, continue actual hearing ticks.
+	for i in 12:
+		wave.advance(enemy)
+		wave.tick += 1
+		wave.squad.tick()
+		await tree.physics_frame
+	var actual_goal := BASE+Vector3(1,DECK+.003,-1)
+	var known_ok: bool = game.player.position.distance_to(actual_goal)<.65 and wave.squad.known.distance_to(game.player.position)<1.2 and wave.squad.fresh<=55
+	print("HUT_R003_ACTUAL_INSIDE phase=",phase," player=",game.player.position," velocity=",game.player.velocity," known=",wave.squad.known," fresh=",wave.squad.fresh," expected_inside=",actual_goal)
+	var no_prelude_damage: bool = game.hp==before_hp and before_walls==game.yard.placed.values().map(func(piece): return piece.get_meta("hp"))
+	var relative: Vector3 = enemy.position-BASE
+	# Authored hut walls are x -1..3 and z -3..1. The enemy remains on the exterior.
+	var outside: bool = relative.x<=-1.05 or relative.x>=3.05 or relative.z<=-3.05 or relative.z>=1.05
+	var moved: bool = enemy.position.distance_to(before_actor)>.005
+	var ready: bool = seen and known_ok and no_prelude_damage and outside and moved
+	print("HUT_R004_CONCURRENT_PRELUDE phase=",phase," actor_initial=",before_actor," actor_actual=",enemy.position," outside=",outside," actual_move=",moved," hp_before=",before_hp," hp_now=",game.hp," structures_unchanged=",before_walls==game.yard.placed.values().map(func(piece): return piece.get_meta("hp"))," ready=",ready)
+	check.call(ready,phase+" actual concurrent ordinary traversal and sensory knowledge without prelude damage")
+	return ready
+
+
+static func trace(phase: String,n: int,game,wave,enemy) -> void:
+	var b = enemy.get_node("Brain")
+	var path: PackedVector3Array = enemy.get_meta("path",PackedVector3Array())
+	print("HUT_R003_TRACE phase=",phase," tick=",n," actor=",enemy.position," player=",game.player.position," gap=",enemy.position.distance_to(game.player.position)," hp=",game.hp," sees=",b.eyes.sees," prey=",b.eyes.spot()," serial=",b.eyes.serial," unseen=",b.eyes.unseen," known=",wave.squad.known," fresh=",wave.squad.fresh," alert=",wave.squad.alert," brains=",wave.squad.brains.size()," state=",enemy.get_meta("state","")," post=",b.ploy.post," hunting=",b.ploy.hunting," gaze=",b.ploy.gaze," step=",b.ploy.step," stagger=",b.stagger," route_goal=",b.legs.goal," jump=",b.legs.jump," haste=",b.ploy.haste," windup=",b.windup," path=",path," next=",enemy.get_meta("next")," repath=",enemy.get_meta("repath")," barrier=",enemy.get_meta("barrier",Vector3.INF))
+
+
+static func retire(game,enemy) -> void:
+	game.targets.erase(enemy)
+	enemy.queue_free()
+	await game.get_tree().physics_frame
+
+
+static func open_route(wave,enemy,player) -> bool:
+	var path: PackedVector3Array = wave.route_between(enemy.position,player.position)
+	var through := false
+	for point in path:
+		through = through or Vector2(point.x-BASE.x,point.z-BASE.z-1).length()<.6
+	return through and not path.is_empty() and path[-1].distance_to(player.position)<1.2
+
+
 static func assault(game, check: Callable) -> void:
 	var yard = game.yard
 	var wave = yard.defense
 	var tree: SceneTree = game.get_tree()
-	var enemy = game.spawn_enemy("ghoul",BASE+Vector3(6.5,0,-1))
-	for pair in [["lane",0],["wait",0],["next",9],["repath",0],["attack",0],["path",PackedVector3Array()]]:
-		enemy.set_meta(pair[0],pair[1])
+	var prior_squad: Squad = wave.squad
+	print("HUT_R003_ACTUAL_FULL_PRELUDE squad=",prior_squad.get_instance_id()," brains=",prior_squad.brains.size()," known=",prior_squad.known," fresh=",prior_squad.fresh," alert=",prior_squad.alert," tick=",wave.tick," physics=",Engine.get_physics_frames())
+	# Hidden-player search is not expected to know the exact target. Observe it separately.
+	# This fresh squad is exactly the creation in real Defense.begin.
+	wave.squad = Squad.new(wave,game)
+	var probe := spawn_hut_enemy(game,BASE+Vector3(6.5,0,-1))
 	game.player.position = BASE+Vector3(1,DECK+.003,-1)
 	game.hp = game.progress.max_hp()
 	wave.changed = true
 	wave.bake()
 	await baked(wave)
-	# The navigation map takes the new surface in over the next few frames.
 	for i in 20:
 		await tree.physics_frame
-	var path: PackedVector3Array = wave.route_between(enemy.position,game.player.position)
-	var through := false
-	for point in path:
-		through = through or Vector2(point.x-BASE.x,point.z-BASE.z-1).length()<.6
-	var ok: bool = through and path[-1].distance_to(game.player.position)<1.2
-	check.call(ok,"hostiles find the open door around the walls")
+	check.call(open_route(wave,probe,game.player),"hostiles find the open door around the walls")
+	wave.show_up(probe)
+	var brain = probe.get_node("Brain")
+	brain.eyes.look()
+	var unknown_before: bool = not brain.eyes.sees and wave.squad.known==Vector3.INF
+	trace("hidden",0,game,wave,probe)
+	var original_pos: Vector3 = probe.position
+	var hidden_health: Array = yard.placed.values().map(func(piece): return piece.get_meta("hp"))
+	for i in 8:
+		wave.advance(probe)
+		wave.tick += 1
+		wave.squad.tick()
+		await tree.physics_frame
+	trace("hidden",8,game,wave,probe)
+	var rumour_gap: float = wave.squad.known.distance_to(game.player.position)
+	var search_known: bool = wave.squad.known!=Vector3.INF and not brain.eyes.sees and rumour_gap>=2.9 and rumour_gap<=8.1
+	print("HUT_R003_HIDDEN_SEARCH real_unknown=",unknown_before," rumor_gap=",rumour_gap," sees=",brain.eyes.sees)
+	var search_motion: bool = probe.position.distance_to(original_pos)>.005 or brain.ploy.hunting or brain.legs.goal!=Vector3.INF
+	check.call(unknown_before and search_known and search_motion and hidden_health==yard.placed.values().map(func(piece): return piece.get_meta("hp")) and game.hp==game.progress.max_hp(),"hidden player triggers actual non-omniscient search")
+	await retire(game,probe)
+	# Independent known-target doorway trial: real visual acquisition, then normal sprint into the hut.
+	wave.squad = Squad.new(wave,game)
+	var enemy := spawn_hut_enemy(game,BASE+Vector3(6.5,0,-1))
+	var open_ready: bool = await sensed_inside(game,wave,enemy,BASE+Vector3(6.5,.003,2.5),check,"open")
+	open_ready = open_ready and game.hp==game.progress.max_hp()
+	check.call(open_route(wave,enemy,game.player),"known player still has an actual open doorway route")
 	var count: int = yard.placed.size()
 	var health: Array = yard.placed.values().map(func(b): return b.get_meta("hp"))
+	trace("open",0,game,wave,enemy)
 	for i in 700:
 		wave.advance(enemy)
 		wave.tick += 1
-		# A raid runs this clock every tick. Without it a searcher looks in one corner for good.
-		if wave.squad:
-			wave.squad.tick()
+		wave.squad.tick()
 		await tree.physics_frame
+		if i%35==0 or i==699 or game.hp<game.progress.max_hp():
+			trace("open",i+1,game,wave,enemy)
 		if game.hp<game.progress.max_hp():
 			break
-	check.call(game.hp<game.progress.max_hp() and health==yard.placed.values().map(func(b): return b.get_meta("hp")),"a hostile walks in through the doorway")
-	# Seal the hut. Now the wall itself has to give.
-	enemy.position = BASE+Vector3(-3,0,-1)
-	enemy.remove_meta("barrier")
+	print("HUT_R003_OPEN_RESULT hp=",game.hp," max=",game.progress.max_hp()," structures_unchanged=",health==yard.placed.values().map(func(b): return b.get_meta("hp")))
+	check.call(open_ready and game.hp<game.progress.max_hp() and health==yard.placed.values().map(func(b): return b.get_meta("hp")),"a hostile walks in through the doorway")
+	await retire(game,enemy)
+	# Independent closed-wall trial: spawn ordinary fresh hostile west of hut, establish real player
+	# knowledge while the door is open, then seal it. No teleport of a running/jumping brain.
+	wave.squad = Squad.new(wave,game)
+	var sealed := spawn_hut_enemy(game,BASE+Vector3(-3,0,-1))
+	var sealed_ready: bool = await sensed_inside(game,wave,sealed,BASE+Vector3(-3,.003,2.5),check,"sealed")
 	var door := BASE+Vector3(-.525,DECK+.02,1)
 	yard.placed[door].set_meta("open",false)
 	yard.placed[door].rotation.y = 0
-	# The actual closed door is another valid barrier. Give it the same fixture HP as both walls.
 	yard.placed[door].set_meta("hp",20)
 	var wall := BASE+Vector3(-1,DECK,-2)
 	yard.placed[wall].set_meta("hp",20)
 	yard.placed[BASE+Vector3(-1,DECK,0)].set_meta("hp",20)
 	wave.bake()
 	await baked(wave)
-	enemy.set_meta("next",9)
-	enemy.set_meta("repath",0)
+	var actual_barriers: Array = [int(yard.placed[door].get_meta("hp")),int(yard.placed[wall].get_meta("hp")),int(yard.placed[BASE+Vector3(-1,DECK,0)].get_meta("hp"))]
+	var sealed_hp_ready: bool = actual_barriers==[20,20,20] and not yard.placed[door].get_meta("open") and yard.placed.size()==count
+	print("HUT_R004_ACTUAL_SEALED_BARRIERS hp=",actual_barriers," door_closed=",not yard.placed[door].get_meta("open")," count=",yard.placed.size()," expected_count=",count)
+	check.call(sealed_hp_ready,"sealed actual closed door and both walls start with 20 HP")
+	# No path or actor reset: the same live actor reacts to the newly closed actual door.
+	trace("sealed",0,game,wave,sealed)
 	for i in 400:
-		wave.advance(enemy)
+		wave.advance(sealed)
 		wave.tick += 1
-		# A raid runs this clock every tick. Without it a searcher looks in one corner for good.
-		if wave.squad:
-			wave.squad.tick()
+		wave.squad.tick()
 		await tree.physics_frame
+		if i%25==0 or i==399 or yard.placed.size()<count:
+			trace("sealed",i+1,game,wave,sealed)
 		if yard.placed.size()<count:
 			break
 	print("SEALED_HUT_ACTUAL_BREAK door=",not yard.placed.has(door)," west_low=",not yard.placed.has(wall)," west_high=",not yard.placed.has(BASE+Vector3(-1,DECK,0)))
-	check.call(yard.placed.size()<count and (not yard.placed.has(door) or not yard.placed.has(wall) or not yard.placed.has(BASE+Vector3(-1,DECK,0))),"a sealed wall gets broken down")
-	game.targets.erase(enemy)
-	enemy.queue_free()
+	check.call(sealed_ready and sealed_hp_ready and yard.placed.size()<count and (not yard.placed.has(door) or not yard.placed.has(wall) or not yard.placed.has(BASE+Vector3(-1,DECK,0))),"a sealed wall gets broken down")
+	await retire(game,sealed)
+	wave.squad = prior_squad
 	game.hp = game.progress.max_hp()

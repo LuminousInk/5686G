@@ -5,6 +5,7 @@ extends RefCounted
 const FALLBACK := "public_fallback"
 const V1 := "canonical_v1"
 const V2 := "lavaca_v2"
+const V2_REVIEW := "lavaca_v2_distinct_models_review"
 const ARCHIVES := {
  V1: {"sha":"0be3c6cd50e375c795b72670b77bdb16986d021024a6581e41eaa54ef9508c15", "bytes":222551185, "sources":36, "models":261, "layers":401},
  V2: {"sha":"ed306468956c8ba369f960d1ad5e200b2afc548080406647fabccaa83884d9ee", "bytes":248846949, "sources":47, "models":323, "layers":462},
