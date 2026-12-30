@@ -56,8 +56,8 @@
   },
   "jobs": {
    "type": "object",
-   "minProperties": 19,
-   "maxProperties": 19,
+   "minProperties": 27,
+   "maxProperties": 27,
    "propertyNames": {
     "type": "string",
     "pattern": "^[a-z][a-z0-9_]{1,31}$"

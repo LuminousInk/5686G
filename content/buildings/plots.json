@@ -265,6 +265,110 @@
    "size": "large"
   },
   {
+   "id": "cinder_foundry",
+   "faction": "ordo",
+   "name": "Cinder Foundry",
+   "text": "Scrap goes in a wreck and comes out a wall. The Ordo sing to the furnace. It sings back.",
+   "look": "Brick furnace, brass valves, crimson hoods and a bed of glowing moulds.",
+   "tiers": [
+    {"name": "Hearth", "cost": {"metal_scrap": 130, "wood_scrap": 45, "circuitry": 14, "rubber": 10}, "bonus": {}, "yields": {"metal_scrap": 12}, "guards": {}, "heal": 0, "mend": 25, "look": "One brick furnace and a sand floor to pour into.", "power": 8},
+    {"name": "Casting floor", "cost": {"metal_scrap": 210, "wood_scrap": 65, "circuitry": 28, "rubber": 20}, "bonus": {}, "yields": {"metal_scrap": 22}, "guards": {}, "heal": 0, "mend": 50, "look": "A crucible on an overhead beam and a second row of moulds.", "power": 13},
+    {"name": "Furnace choir", "cost": {"metal_scrap": 320, "wood_scrap": 85, "circuitry": 55, "rubber": 34}, "bonus": {"hull": 40}, "yields": {"metal_scrap": 36, "circuitry": 2}, "guards": {}, "heal": 0, "mend": 100, "look": "Organ pipes for flues and a brass wheel over the fire.", "power": 19}
+   ],
+   "size": "major"
+  },
+  {
+   "id": "long_odds",
+   "faction": "ledger",
+   "name": "Long Odds Casino",
+   "text": "The Syndicate takes a cut of every bet. You take a cut of the Syndicate. Nobody audits.",
+   "look": "Stacked containers, green neon, card tables and one honest slot machine.",
+   "tiers": [
+    {"name": "Card room", "cost": {"metal_scrap": 110, "wood_scrap": 60, "circuitry": 16, "rubber": 8}, "bonus": {}, "yields": {"caps": 40}, "guards": {}, "heal": 0, "mend": 0, "look": "A container bar with two card tables out front.", "power": 8},
+    {"name": "Slot hall", "cost": {"metal_scrap": 180, "wood_scrap": 95, "circuitry": 38, "rubber": 16}, "bonus": {}, "yields": {"caps": 75}, "guards": {"count": 1, "damage": 12, "range": 20, "ticks": 30, "wage": 0, "title": "Bouncer"}, "heal": 0, "mend": 0, "look": "A second container of slot machines and a caged cashier.", "power": 13},
+    {"name": "The big house", "cost": {"metal_scrap": 280, "wood_scrap": 130, "circuitry": 75, "rubber": 28}, "bonus": {}, "yields": {"caps": 120}, "guards": {"count": 2, "damage": 16, "range": 22, "ticks": 28, "wage": 0, "title": "Bouncer"}, "heal": 0, "mend": 0, "look": "High-roller box upstairs under a neon half-coin.", "power": 19}
+   ],
+   "size": "major"
+  },
+  {
+   "id": "ranger_arsenal",
+   "faction": "rangers",
+   "name": "Ranger Arsenal",
+   "text": "Every rifle cleaned, zeroed and signed for. Lose one and you explain it to the wall.",
+   "look": "Limestone strong room, timber racks, navy trim and a firing lane.",
+   "tiers": [
+    {"name": "Gun room", "cost": {"metal_scrap": 120, "wood_scrap": 70, "circuitry": 14, "rubber": 8}, "bonus": {"damage": 3}, "yields": {}, "guards": {}, "heal": 0, "mend": 0, "look": "A stone strong room with a rack and a bench.", "power": 8},
+    {"name": "Proving lane", "cost": {"metal_scrap": 200, "wood_scrap": 100, "circuitry": 30, "rubber": 16}, "bonus": {"damage": 5, "reload": 2}, "yields": {}, "guards": {}, "heal": 0, "mend": 0, "look": "A firing lane with steel targets and a loading bench.", "power": 13},
+    {"name": "State armoury", "cost": {"metal_scrap": 300, "wood_scrap": 140, "circuitry": 60, "rubber": 28}, "bonus": {"damage": 8, "reload": 3}, "yields": {}, "guards": {"count": 1, "damage": 40, "range": 46, "ticks": 66, "wage": 0, "title": "Ranger"}, "heal": 0, "mend": 0, "look": "A vault door, a rifle loft and the star over both.", "power": 19}
+   ],
+   "size": "major"
+  },
+  {
+   "id": "biodome",
+   "faction": "eden",
+   "name": "Eden Biodome",
+   "text": "A whole summer kept under glass. It is the only place in Texas that smells of rain.",
+   "look": "White ribs, clean glass, raised beds and a red-leafed tree.",
+   "tiers": [
+    {"name": "Glasshouse", "cost": {"metal_scrap": 100, "wood_scrap": 60, "circuitry": 18, "rubber": 20}, "bonus": {"max_hp": 10}, "yields": {"food": 8, "water": 5}, "guards": {}, "heal": 0, "mend": 0, "look": "One glass vault over four beds.", "power": 9},
+    {"name": "Rain room", "cost": {"metal_scrap": 170, "wood_scrap": 90, "circuitry": 40, "rubber": 36}, "bonus": {"max_hp": 20}, "yields": {"food": 14, "water": 10}, "guards": {}, "heal": 0, "mend": 0, "look": "A second vault, a rain tank and misting pipes.", "power": 14},
+    {"name": "The Garden", "cost": {"metal_scrap": 260, "wood_scrap": 120, "circuitry": 75, "rubber": 56}, "bonus": {"max_hp": 35, "healing": 5}, "yields": {"food": 22, "water": 16}, "guards": {}, "heal": 0, "mend": 0, "look": "A raised lantern of glass with a red tree under it.", "power": 20}
+   ],
+   "size": "major"
+  },
+  {
+   "id": "ashen_cathedral",
+   "faction": "rose",
+   "name": "Ashen Cathedral",
+   "text": "The Sisters bury the dead and argue with the dying. They usually win the argument.",
+   "look": "Limewashed nave, clay roof, iron roses and far too many candles.",
+   "tiers": [
+    {"name": "Nave", "cost": {"metal_scrap": 110, "wood_scrap": 70, "circuitry": 12, "rubber": 8}, "bonus": {"resist": 1}, "yields": {}, "guards": {}, "heal": 40, "mend": 0, "look": "A limewashed nave with a row of pews and an altar.", "power": 7},
+    {"name": "Cloister", "cost": {"metal_scrap": 190, "wood_scrap": 105, "circuitry": 26, "rubber": 16}, "bonus": {"resist": 2}, "yields": {}, "guards": {"count": 1, "damage": 14, "range": 18, "ticks": 24, "wage": 0, "title": "Sister"}, "heal": 80, "mend": 0, "look": "A cloister of arches, a bell and a wall of candles.", "power": 12},
+    {"name": "Cathedral", "cost": {"metal_scrap": 290, "wood_scrap": 150, "circuitry": 55, "rubber": 28}, "bonus": {"resist": 4, "max_hp": 20}, "yields": {}, "guards": {"count": 2, "damage": 20, "range": 20, "ticks": 22, "wage": 0, "title": "Sister"}, "heal": 150, "mend": 0, "look": "Twin towers and a rose window lit from behind.", "power": 18}
+   ],
+   "size": "major"
+  },
+  {
+   "id": "wattz_showroom",
+   "faction": "wattz",
+   "name": "Wattz Showroom",
+   "text": "Pre-war gadgets at post-war prices. The sale has been ending soon for two hundred years.",
+   "look": "Teal panels, a glass front, radios on every shelf and a dish on top.",
+   "tiers": [
+    {"name": "Shop floor", "cost": {"metal_scrap": 30, "wood_scrap": 15, "circuitry": 6, "rubber": 2}, "bonus": {}, "yields": {"circuitry": 3}, "guards": {}, "heal": 0, "mend": 0, "look": "A glass-fronted shop with shelves of radios.", "power": 2},
+    {"name": "Service counter", "cost": {"metal_scrap": 55, "wood_scrap": 25, "circuitry": 14, "rubber": 4}, "bonus": {"turret_range": 2}, "yields": {"circuitry": 5}, "guards": {}, "heal": 0, "mend": 0, "look": "A repair counter at the side and an aerial mast.", "power": 4},
+    {"name": "Flagship store", "cost": {"metal_scrap": 85, "wood_scrap": 40, "circuitry": 26, "rubber": 7}, "bonus": {"turret_range": 4}, "yields": {"circuitry": 8, "caps": 10}, "guards": {}, "heal": 0, "mend": 0, "look": "A lit sign over the roof and a dish that finds things.", "power": 7}
+   ],
+   "size": "large"
+  },
+  {
+   "id": "tyre_works",
+   "faction": "chrome",
+   "name": "Tyre Works",
+   "text": "Old tyres go in the pot. New tyres come out. Do not ask what else goes in the pot.",
+   "look": "Black tin, orange stripes, boiling vats and tyres stacked like coins.",
+   "tiers": [
+    {"name": "Melting pot", "cost": {"metal_scrap": 25, "wood_scrap": 15, "circuitry": 1}, "bonus": {}, "yields": {"rubber": 5}, "guards": {}, "heal": 0, "mend": 0, "look": "One vat under a tin lean-to and a great many tyres.", "power": 1},
+    {"name": "Mould press", "cost": {"metal_scrap": 50, "wood_scrap": 30, "circuitry": 4, "rubber": 3}, "bonus": {"hull": 20}, "yields": {"rubber": 9}, "guards": {}, "heal": 0, "mend": 0, "look": "A tyre press and rollers to carry them out.", "power": 4},
+    {"name": "Tread mill", "cost": {"metal_scrap": 80, "wood_scrap": 40, "circuitry": 10, "rubber": 6}, "bonus": {"hull": 45}, "yields": {"rubber": 14, "metal_scrap": 4}, "guards": {}, "heal": 0, "mend": 0, "look": "A second vat, a tall stack and an arch of tyres.", "power": 7}
+   ],
+   "size": "large"
+  },
+  {
+   "id": "dining_car",
+   "faction": "yard",
+   "name": "Dining Car Saloon",
+   "text": "A railway dining car that stopped for lunch and never left. The coffee is older than the car.",
+   "look": "A cream and brown dining car on its own wheels, with a deck and lights.",
+   "tiers": [
+    {"name": "Lunch counter", "cost": {"metal_scrap": 20, "wood_scrap": 35}, "bonus": {"ap": 1}, "yields": {"caps": 6}, "guards": {}, "heal": 0, "mend": 0, "look": "The car, a step up and a counter inside.", "power": 1},
+    {"name": "Supper deck", "cost": {"metal_scrap": 40, "wood_scrap": 60, "circuitry": 3, "rubber": 2}, "bonus": {"ap": 1, "healing": 3}, "yields": {"caps": 14}, "guards": {}, "heal": 0, "mend": 0, "look": "A timber deck with tables under strung bulbs.", "power": 3},
+    {"name": "Rooftop bar", "cost": {"metal_scrap": 65, "wood_scrap": 90, "circuitry": 8, "rubber": 4}, "bonus": {"ap": 2, "healing": 6}, "yields": {"caps": 24, "food": 3}, "guards": {}, "heal": 0, "mend": 0, "look": "A bar on the roof with the yard wheel lit over it.", "power": 5}
+   ],
+   "size": "large"
+  },
+  {
    "id": "powerhouse",
    "faction": "yard",
    "name": "Powerhouse",

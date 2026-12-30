@@ -14,11 +14,16 @@ static func run(game, check: Callable) -> void:
 	for id in InventoryState.RESOURCES:
 		game.bag.stock[id] = 500
 	var large: int = plots.plan.plots.filter(func(plot): return plot.size=="large").size()
-	check.call(large==4 and plots.sites.size()==14 and plots.catalog.size()==20,"four outdoor plots, two in the shed, a powerhouse and seven stretches of wall")
+	check.call(large==4 and plots.sites.size()==14 and plots.catalog.size()==28,"four outdoor plots, two in the shed, a powerhouse and seven stretches of wall")
 	var each := {}
 	for spec in plots.plan.buildings:
 		each[spec.faction] = each.get(spec.faction,0)+1
-	check.call(["chrome","brotherhood","ordo","ledger","rangers","eden","rose"].all(func(id): return each[id]==2),"two buildings for every faction asked for")
+	check.call(plots.plan.factions.keys().all(func(id): return each[id]>=2),"at least two buildings for every faction")
+	var majors: Array = plots.plan.buildings.filter(func(spec): return spec.size=="major")
+	var owners := {}
+	for spec in majors:
+		owners[spec.faction] = 1
+	check.call(majors.size()==8 and owners.size()==8 and plots.plan.buildings.filter(func(spec): return spec.size=="large").size()==18,"eight major buildings, one a faction, and eighteen minor")
 	# Power decides what may open. Nothing made means one plot, one gun line, the wall and the powerhouse.
 	check.call(range(14).filter(func(i): return not plots.power.locked(i))==[0,4,5,6,7,8,9,10,11] and not plots.clear_site(3),"without power only the first plots and the wall are open")
 	plots.clear_site(4)
