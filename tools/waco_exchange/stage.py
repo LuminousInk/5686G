@@ -21,6 +21,8 @@ SHARED_SALVAGE = {
     "trinity_wash_transponder": "LS-CBDF58DC61",
     "tin_wing_siphon_kit": "LS-6903686B3A",
     "tin_wing_rim": "LS-05E05DF8C6",
+    "abbott_returns": "LS-9C39454851",
+    "rinse_last_sample": "LS-C64C02443B",
 }
 
 

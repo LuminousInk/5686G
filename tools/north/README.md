@@ -8,14 +8,17 @@ packs, the original files, staged copies, saves and screenshots outside Git.
 
 Use Python 3.11+ and Godot 4.6.3 stable. Check out the revision that came
 with the files. Unzip the outer download only. Keep the optional Iron ZIP closed.
-These six names should be next to one another.
+These nine names should be next to one another.
 
 ```text
 LoneStarEden.pck
 LoneStarNorth.pck.001
 LoneStarNorth.pck.002
+LoneStarNorth.pck.003
 LS-05E05DF8C6.glb
 LS-6903686B3A.glb
+LS-9C39454851.glb
+LS-C64C02443B.glb
 LS-CBDF58DC61.glb
 ```
 
@@ -29,7 +32,10 @@ python tools/north/stage.py /path/to/files /path/to/new-game --play
 On Windows, add `--godot "C:\Godot\Godot_v4.6.3-stable_win64.exe"` if
 Godot is not on PATH. A complete `LoneStarNorth.pck` also works in place
 of numbered parts. The installer rejoins the parts, verifies both packs
-and all three salvage files, and imports a copy of the actual game. A failed
+and all five salvage files for build 03, and imports a copy of the actual game.
+The two earlier exact North packs remain accepted; use their existing complete
+or numbered PCK and the three prior salvage files. Abbott and Rinse source art
+and the Abbott scrub trim activate only with the exact build 03 North pack. A failed
 install leaves existing files alone. To reopen the copy in a new shell
 use the absolute path of its own models directory.
 
@@ -47,7 +53,7 @@ godot --path 'D:\Games\LoneStar\src'
 
 Keep `LoneStarIron.zip` zipped next to the other files to load all 83
 [Iron Exchange](../waco_exchange/README.md) models. It is optional.
-Download the three loose salvage files for a smaller install without it.
+Download the five loose salvage files for a smaller install without it.
 The installer checks the exact archive, refuses conflicting occupied slots,
 and checks the shared pickups against the existing individual checksums.
 It does not change any quest IDs or substitute one source for another.
@@ -65,14 +71,16 @@ python tools/north/exchange.py /path/to/audited-copy/src/assets/archive /path/to
 
 Coordinates are atlas east and north in metres. In the current corridor,
 add the corridor origin to `(east, height, -north)` to obtain world space.
-These descriptions identify routes and sightlines. The wreck markers support return travel after discovery.
+These descriptions identify routes and sightlines. The wrecks and inspection points support return travel after discovery.
 
 | On the road | Where to turn | What to look for |
 | --- | --- | --- |
 | North of the Brazos | Follow I-35 to the northwest junction around north 10,900 | Follow the transmission towers across open ground. The countryside finish fades at the city boundary. |
+| Abbott Inspection Lane | Follow I-35 past the high wires toward north 10,370. The armour faces the inspection lane east of the highway. | Enter the open personnel carrier or check the abandoned weighing desk. Cross at the gap in the divider for a wooden crate behind the westbound offload. |
 | Chalk Mountain turn | Leave the northwest road at north 11,201 | A truck marks the ranger porch at (−411, 11,226). Use the porch steps to reach the desk. |
 | Crossbuck | Follow the bend to the rail crossing | Take the apron to the diner or approach from the signal cabin around the damaged rail. The crossing and both carriageways stay open. |
 | Cedar Break | Continue west to (−1,334, 11,240) | Slip in through the fence by the tractor. Both glasshouse doors connect to the beds. |
+| Glen Rose Rinse Gate | Follow Chalk past the nursery toward the power station. Look for the rail tank above the old tanker at (−1,953, 11,117). | Take the rinse loop past the sentry vehicle or reach the monitoring desk on foot. The last sample supplies water. Leave via the second ramp. |
 | Mill lookout | Stay on the northwest road to (−543, 11,537) | A concrete stair behind the loading wreck leads to a shelter above the road. |
 | Tin Wing Filling Station | Climb past the blue billboard on the Stockyards road. Turn at the old fuel prices around (−1,052, 12,124). | Take the cracked service road. The pump crew salvaged a wing for shade. Search by the stranded truck for the spare, then take the tools by the pump. Follow the slope around the torn cabin to return. |
 | Trinity Wash | Stay on I-35. Leave through the broken guardrail near (410, 12,569). The map icon marks the detached wing. | Follow the fallen tower to the open cargo doors for the transponder. The rear of the upper deck meets the hillside. Follow the receiver and bunk to the original cockpit stairs. The side exit from the hold leads back to the highway. |
@@ -89,10 +97,11 @@ These descriptions identify routes and sightlines. The wreck markers support ret
   0.28 m per stud. The road material uses four top-surface samples from
   8603000671 on the engine's existing visual and collision decks. It changes
   no bridge, rail, lane spline or southern texture assignment.
-- `content/zones/tin_wing.json` and `trinity_wash.json` own the three
-  salvage receipts. Their arrival points clear the wrecks, doors and highway.
-  Both sit in existing clearings. The roadside reservation list keeps the
-  original grass, tree and rock distribution. The separate `parcels.gd`
+- `content/zones/tin_wing.json`, `trinity_wash.json`, `abbott.json` and `rinse.json`
+  own five salvage receipts. Their arrival points clear the wrecks, doors and highway.
+  All four sit in existing clearings. The roadside reservation list keeps the
+  original tree and rock distribution. Only the mounted Abbott ramp,
+  apron and resupply truck trim overlapping scrub and grass. The separate `parcels.gd`
   check compares every DFW and Waco lot before and after adding the markers.
 - `src/world/eden/works.json` places the dam, intake, boat and fittings.
   Authored groups check occupied slots before attaching. They retain the
@@ -104,7 +113,7 @@ These descriptions identify routes and sightlines. The wreck markers support ret
   use proximity collision. The renderer batches by species and level of
   detail. `groves.json` preserves the ten authored anchor IDs.
 - Remove a PCK while the game is closed to return that layer to stock art.
-  An unknown digest is rejected. The grade, fitted ramp and five native
+  An unknown digest is rejected. The grade, fitted ramp and seven native
   salvage rows are part of the game revision and still function without
   optional art. Scarlet uses the existing character resolver. Her missing
   actor mesh remains a visibly marked fallback in this install.
@@ -153,6 +162,12 @@ native_route north/decks --north
 native_route north/parcels
 native_route north/recovery --north --models
 native_route north/recovery --north --models --wing
+native_route north/recovery --north --models --abbott
+native_route north/recovery --north --models --rinse
+native_route north/inspection_drive
+native_route north/inspection_drive --reverse
+native_route north/inspection_drive --rinse
+native_route north/inspection_drive --rinse --reverse
 native_route north/service_drive
 native_route north/drive --yard --metro
 native_route north/walk
@@ -167,7 +182,9 @@ native_route eden/threshold --mounted --works --models
 
 For source fallback, unset both `LONESTAR_MODELS` and `LONESTAR_ROADS` and
 repeat `north/visit`, `north/decks`, `north/recovery`, `eden/works` and
-`eden/threshold` without flags. Also run `native_route north/recovery --wing`. `--mounted` requests trees, `--works` requests waterworks
+`eden/threshold` without flags. Run `native_route north/recovery` again with each
+of `--wing`, `--abbott` and `--rinse`. `--mounted` requests trees,
+`--works` requests waterworks
 and `--models` requires the relevant salvage meshes.
 
 Use `capture.gd` under a Forward+ display, with `QA_DIR` outside the

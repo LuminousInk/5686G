@@ -298,6 +298,32 @@
         0.88,
         4
       ]
+    },
+    {
+      "id": "abbott",
+      "xz": [
+        -356,
+        -3010
+      ],
+      "title": "Abbott Inspection Lane",
+      "vehicle_spawn": [
+        -6.147,
+        0.92,
+        13.112
+      ]
+    },
+    {
+      "id": "rinse",
+      "xz": [
+        -2913,
+        -3757
+      ],
+      "title": "Glen Rose Rinse Gate",
+      "vehicle_spawn": [
+        -10.17,
+        0.92,
+        -0.849
+      ]
     }
   ]
 }
