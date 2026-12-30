@@ -1,0 +1,379 @@
+name: Final current-main native repair-kit inventory gameplay action
+on:
+  push:
+    branches: [dot/final-main-native-trailer-r005]
+    paths: ['.github/workflows/dot-final-main-native-salvage-r006.yml']
+permissions:
+  contents: read
+concurrency:
+  group: salvage-final-main-accepted
+  cancel-in-progress: false
+jobs:
+  action_capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      SOURCE_SHA: 0b1113b319002d837ca6769593478ca6323a2fd0
+      SOURCE_TREE: 791205b67736f98138b48805b07ae352e17167b1
+      RENDER_INPUT_SHA: c22e484270ccd4b29d492b29d1935ed16bdbfa2320640f647ee352f490aac7d6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0b1113b319002d837ca6769593478ca6323a2fd0
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify current canonical main before native capture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_SHA"
+      - name: Install verified renderer and encoder
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core ffmpeg
+          python -m pip install Pillow==13.0.0
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Verify immutable public source and prepare ordinary high-quality user profile
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test -z "$(git status --porcelain)"
+          test "$(python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())')" = "$RENDER_INPUT_SHA"
+          test "$(git hash-object src/gameplay/field_pad.gd)" = 19accc81066645cfc7e0f60012d6045d2f2ab132
+          test "$(git hash-object src/gameplay/pad_pages.gd)" = 194a4bf9c41b6bbe5b27bb881ca753c646ce4aa2
+          test "$(git hash-object src/gameplay/player_input.gd)" = d739f739a0c8b7d3c7daaa0cfc4295843cbe01ff
+          test "$(git hash-object content/items/consumables_loot.json)" = 674e79e63c6cd25592ae121ad6ce120a51ba75ec
+          test "$(git hash-object src/tests/campaign_opening.gd)" = 03000b970eb99740faa3faf344e34d49c242d09d
+          test "$(git hash-object src/beta/start.gd)" = ad8019e41d1f181c2646c530e39722bdbb9b11fd
+          test "$(git hash-object tools/fps_hud_capture.gd)" = a579fe0c9518994ba1d752991615fe3b1363aa68
+          profile="$RUNNER_TEMP/action-profile"
+          out="$RUNNER_TEMP/current-action"
+          mkdir -p "$profile"/{home,data,config,cache} "$profile/data/LoneStarPlaytest" "$out"/{frames,logs,verification}
+          printf '[video]\nlevel=2\n[input]\nfeel=1.0\n' > "$profile/data/LoneStarPlaytest/settings.cfg"
+          git rev-parse HEAD HEAD^{tree} > "$out/verification/source.txt"
+          printf '%s\n' "$RENDER_INPUT_SHA" > "$out/verification/render-input-sha.txt"
+          godot --version > "$out/verification/godot-version.txt"
+          cp "$profile/data/LoneStarPlaytest/settings.cfg" "$out/verification/capture-user-profile.cfg"
+      - name: Native import only, no build and no owner assets
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/action-profile"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH LONESTAR_OWNER_STORY_START
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/current-action/logs/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/current-action/logs/import.log"; then exit 1; fi
+      - name: Install isolated ordinary-input capture observer, no game source changed
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/capture_action.gd" <<'GD'
+          extends SceneTree
+          # Isolated true gameplay action observer. No runtime/game source changes, no extra camera.
+          const FRAME_SIZE:=Vector2i(1920,1080)
+          const MAX_FRAMES:=192
+          const ID:="toolbox"
+          const PHASES:=["approach","pickup_receipt","pending_inventory","resources","return"]
+          var game
+          var output:=""
+          var phase:=""
+          var capturing:=false
+          var frame_error:=""
+          var samples:Array=[]
+          var last_drawn:=-1
+          func _initialize()->void:run.call_deferred()
+          func ok(value:bool,label:String)->bool:
+           print("PUBLIC_ACTION ","PASS " if value else "HOLD ",label)
+           return value
+          func hold(reason:String)->void:
+           capturing=false
+           print("PUBLIC_ACTION_HOLD ",reason," frames=",samples.size())
+           if RenderingServer.frame_post_draw.is_connected(record):RenderingServer.frame_post_draw.disconnect(record)
+           quit(2)
+          func v(a:Vector3)->Array:return [a.x,a.y,a.z]
+          func capture_transform(t:Transform3D)->Array:return v(t.basis.x)+v(t.basis.y)+v(t.basis.z)+v(t.origin)
+          func record()->void:
+           if not capturing or frame_error or not is_instance_valid(game):return
+           var drawn:=Engine.get_frames_drawn()
+           if drawn<=last_drawn:return
+           last_drawn=drawn
+           if samples.size()>=MAX_FRAMES:frame_error="bounded 8 second clip limit";return
+           if root.get_camera_3d()!=game.player.camera or paused or game.news.reading() or game.car.driving or game.yard.defense.active:
+            frame_error="ordinary first-person camera/context changed";return
+           var image:=root.get_texture().get_image()
+           if image==null or image.get_size()!=FRAME_SIZE or image.get_data().is_empty():frame_error="actual framebuffer dimensions/data";return
+           var name:="frame-%04d.png"%samples.size()
+           if image.save_png(output.path_join(name))!=OK:frame_error="actual frame file write";return
+           var stock:Dictionary={}
+           for id:String in InventoryState.RESOURCES:stock[id]=game.bag.count(id)
+           samples.append({"index":samples.size(),"file":name,"phase":phase,"render_frame":drawn,"physics_frame":Engine.get_physics_frames(),"player":capture_transform(game.player.global_transform),"camera":capture_transform(game.player.camera.global_transform),"camera_path":str(game.player.camera.get_path()),"pending":game.pad.junk.duplicate(),"resources":stock,"modal":game.modal,"pad_tab":game.pad.tab,"notice":game.hud.labels.notice.text,"wrist":game.wrist.up(),"screen_kind":game.hud.screen.kind,"screen_parting":game.hud.screen.parting,"wrist_drawn":bool(game.wrist.unit and game.wrist.visible and game.wrist.lift>0.)})
+          func key(code:Key)->void:
+           var e:=InputEventKey.new();e.keycode=code;e.physical_keycode=code;e.pressed=true;root.push_input(e)
+           await process_frame
+           var u:=InputEventKey.new();u.keycode=code;u.physical_keycode=code;u.pressed=false;root.push_input(u)
+           await process_frame
+          func motion(yaw:float,pitch:float)->void:
+           # Exact existing PlayerInput SENSITIVITY and Front feel, ordinary virtual mouse event.
+           # Never write player/camera transforms or move the actor directly.
+           var current_yaw:float=game.player.rotation.y
+           var current_pitch:float=game.player.camera.rotation.x
+           var gain:float=.002*game.front.feel
+           var move:=Vector2(-wrapf(yaw-current_yaw,-PI,PI),-(pitch-current_pitch))/gain
+           if move.length()<.1:return
+           var event:=InputEventMouseMotion.new();event.relative=move;event.screen_relative=move;event.position=Vector2(root.size)*.5;event.global_position=event.position
+           Input.parse_input_event(event);Input.flush_buffered_events()
+          func face(point:Vector3)->void:
+           var d:Vector3=point-game.player.camera.global_position
+           motion(atan2(-d.x,-d.z),atan2(d.y,Vector2(d.x,d.z).length()))
+          func walk(goal:Vector3,stop:float)->bool:
+           var start:Vector3=game.player.global_position
+           var flat:=Vector2(start.x-goal.x,start.z-goal.z)
+           if flat.length()<=stop:return true
+           var unit:=flat.normalized();var target:=Vector3(goal.x+unit.x*stop,0,goal.z+unit.y*stop)
+           var nav:RID=game.get_world_3d().navigation_map
+           var route:=NavigationServer3D.map_get_path(nav,start,target,true,2)
+           if route.size()<2:return false
+           print("PUBLIC_ACTION_ROUTE start=",start," target=",target," waypoints=",route.size())
+           var down:=InputEventKey.new();down.keycode=KEY_W;down.physical_keycode=KEY_W;down.pressed=true;Input.parse_input_event(down);Input.flush_buffered_events()
+           var reached_all:=true
+           for i in range(1,route.size()):
+            var q:Vector3=route[i];var reached:=false
+            for tick in 120:
+             var pos:Vector3=game.player.global_position;var d:=Vector2(q.x-pos.x,q.z-pos.z)
+             if d.length()<.6:reached=true;break
+             motion(atan2(-d.x,-d.y),0.)
+             await physics_frame
+             if frame_error:break
+            if not reached:reached_all=false;break
+           var up:=InputEventKey.new();up.keycode=KEY_W;up.physical_keycode=KEY_W;up.pressed=false;Input.parse_input_event(up);Input.flush_buffered_events()
+           for i in 4:await physics_frame
+           var end:Vector3=game.player.global_position
+           print("PUBLIC_ACTION_ROUTE_END ",end," moved=",end.distance_to(start))
+           return reached_all and Vector2(end.x-goal.x,end.z-goal.z).length()<stop+1.2 and start.distance_to(end)>.15
+          func wait_frames(count:int)->bool:
+           for i in count:
+            await RenderingServer.frame_post_draw
+            if frame_error:return false
+           return true
+          func has_action(page,verb:String)->bool:
+           for spot:Dictionary in page.spots:
+            if spot.get("key","")==verb:return true
+           return false
+          func run()->void:
+           output=OS.get_environment("PUBLIC_ACTION_QA_DIR")
+           if output.is_empty() or DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus":hold("requires explicit output and Forward+ display");return
+           if DirAccess.make_dir_recursive_absolute(output)!=OK:hold("output directory");return
+           if FileAccess.file_exists(output.path_join("frame-0000.png")):hold("fresh output directory only");return
+           if change_scene_to_file("res://beta/start.tscn")!=OK:hold("actual host scene");return
+           await scene_changed
+           var beta=current_scene
+           await process_frame
+           if not ok(beta.menu.opened and beta.menu.selected==0 and beta.menu.display_stop(0)[1]=="Start story","actual fresh canonical title"):hold("title");return
+           await key(KEY_ENTER)
+           for i in 18000:
+            if is_instance_valid(beta.game) and beta.game.news.reading() and not beta.menu.loading:break
+            await process_frame
+           game=beta.game
+           if not ok(is_instance_valid(game) and game.director.acting and game.news.reading() and game.news.pages.size()==4,"actual real four-page hosted campaign"):hold("hosted campaign");return
+           for n in 4:
+            for i in 120:
+             if game.news.turn>=.4:break
+             await process_frame
+            if game.news.turn<.4:hold("actual authored page timing");return
+            await key(KEY_ENTER)
+            if n<3 and (not game.news.reading() or game.news.page!=n+1):hold("real page progression");return
+           for i in 35:await physics_frame
+           if not ok(not paused and not game.news.reading() and game.story.tracked=="act1_timetable" and not Front.touch and game.front.level==2 and game.pad.junk.is_empty() and game.looted.is_empty() and not game.yard.defense.active and root.get_camera_3d()==game.player.camera,"fresh high-quality normal first-person desktop wake; no granted items or raid"):hold("fresh wake/current camera/quality");return
+           var body:Node3D=game.pad.bodies.get(ID)
+           if not ok(is_instance_valid(body) and body.visible and body.collision_layer!=0 and game.pad.items[ID].name=="Repair kit","exact authored public Repair kit pickup exists and is visible"):hold("pickup identity");return
+           var shape:CollisionShape3D=body.find_children("*","CollisionShape3D",true,false)[0]
+           var stock:Dictionary=game.bag.stock.duplicate(true);var story:Array=game.story.order.duplicate();var xp:int=game.progress.xp
+           var recipe:Dictionary=game.pad.items[ID].yields
+           var expected:Dictionary=stock.duplicate(true)
+           for id:String in recipe:expected[id]=int(expected.get(id,0))+int(recipe[id])
+           var bonus:int=game.progress.bonus("metal")
+           if bonus:expected["metal_scrap"]=int(expected.get("metal_scrap",0))+bonus
+           if recipe.size()!=6 or not InventoryState.RESOURCES.all(func(id):return recipe.has(id)):hold("exact real six-resource recipe");return
+           print("PUBLIC_ACTION_RENDER actual=",RenderingServer.get_current_rendering_method()," native_scale=",root.scaling_3d_scale," window=",root.size," quality=",game.front.level)
+           phase="approach";capturing=true;RenderingServer.frame_post_draw.connect(record)
+           if not ok(await walk(body.global_position,1.7),"ordinary W and mouse input reach original pickup"):hold("actual walk");return
+           for i in 4:face(shape.global_position);await physics_frame
+           if not ok(game.aim(3.5)==body and game.focus().begins_with("Collect "),"actual real player interaction ray"):hold("actual collect focus");return
+           if not await wait_frames(10):hold(frame_error);return
+           phase="pickup_receipt";await key(KEY_E)
+           if not ok(game.pad.junk==[ID] and game.looted.has(ID) and not body.visible and body.collision_layer==0 and game.bag.stock==stock,"actual E collects/hides original item, no early resource payout"):hold("actual pickup transaction");return
+           for i in 6:await process_frame
+           if not ok(game.hud.labels.notice.text.contains("Repair kit") and game.hud.labels.notice.text.contains("Tab to scrap"),"actual public pickup receipt visible in HUD"):hold("actual pickup receipt");return
+           if not await wait_frames(22):hold(frame_error);return
+           phase="pending_inventory";await key(KEY_TAB)
+           for i in 9:await process_frame
+           if not ok(game.pad.tab==0 and game.hud.screen.kind=="pad","ordinary Tab opens actual inventory"):hold("inventory");return
+           var desired:int=game.armory.weapons.size()+2
+           for i in game.pad.row_count():
+            if game.pad.cursor==desired:break
+            await key(KEY_DOWN)
+           var page=game.wrist.page if game.wrist.up() else game.hud.screen
+           if not await wait_frames(14):hold(frame_error);return
+           var detail:Dictionary=PadPages.items(game,game.pad.cursor)
+           if not ok(game.pad.cursor==desired and detail.detail.title=="Repair kit" and has_action(page,"X"),"actual visible pending Repair kit row and Scrap junk action"):hold("actual item and action visibility");return
+           if not await wait_frames(18):hold(frame_error);return
+           await key(KEY_X)
+           if not ok(game.pad.junk.is_empty() and game.bag.stock==expected and game.story.order==story and game.progress.xp==xp,"normal X pays original exact six-resource recipe once"):hold("actual scrap");return
+           phase="resources";await key(KEY_RIGHT)
+           if not await wait_frames(8):hold(frame_error);return
+           var resource_rows:Dictionary=PadPages.resources(game,game.pad.cursor)
+           if not ok(game.pad.tab==1 and resource_rows.rows.size()==6 and not has_action(page,"X"),"actual resource page shows all six rows, no remaining Scrap action"):hold("resource page");return
+           for i in 6:
+            if resource_rows.rows[i].value!=str(expected[InventoryState.RESOURCES[i]]):hold("actual resource row value");return
+           print("PUBLIC_ACTION_PAYOUT ",JSON.stringify(recipe)," exact_stock=",JSON.stringify(expected))
+           if not await wait_frames(22):hold(frame_error);return
+           await key(KEY_TAB)
+           if not ok(game.pad.tab<0 and game.modal.is_empty(),"ordinary Tab closes actual modal state"):hold("close Pad");return
+           var dismissed:=false
+           for i in 24:
+            if not await wait_frames(1):hold(frame_error);return
+            if game.hud.screen.current().is_empty() and game.hud.screen.kind.is_empty() and game.hud.screen.parting<=0. and (not game.wrist.unit or (not game.wrist.visible and game.wrist.lift<=.0001)):
+             dismissed=true;break
+           if not ok(dismissed,"actual rendered HUD and wrist overlay fully dismissed after ordinary Tab"):hold("drawn return");return
+           phase="return"
+           if not await wait_frames(13):hold(frame_error);return
+           capturing=false;RenderingServer.frame_post_draw.disconnect(record)
+           if not ok(samples.size()>=120 and samples.size()<=192 and not frame_error,"actual captured five-to-eight second framebuffer sequence"):hold("duration or frame failure");return
+           for wanted:String in PHASES:
+            if not samples.any(func(row):return row.phase==wanted):hold("missing capture phase "+wanted);return
+           var receipt:=FileAccess.open(output.path_join("receipt.json"),FileAccess.WRITE)
+           if not receipt:hold("capture receipt");return
+           receipt.store_string(JSON.stringify({"source_commit":OS.get_environment("PUBLIC_ACTION_SOURCE_COMMIT"),"scope":"actual public Godot Forward+ first-person scripted ordinary movement and pickup/inventory/scrap; no private assets, no direct actor state edits","render_fps":24,"output_fps":24,"size":[1920,1080],"frames":samples,"recipe":recipe,"payout_stock":expected,"quality":game.front.level},"\t"));receipt.close()
+           print("PUBLIC_ACTION_CAPTURE_PASS frames=",samples.size()," duration=",float(samples.size())/24.," actual renderer=",RenderingServer.get_current_rendering_method())
+           await beta.shutdown()
+          GD
+          cp "$RUNNER_TEMP/capture_action.gd" "$RUNNER_TEMP/current-action/verification/capture_action.gd"
+          sha256sum "$RUNNER_TEMP/capture_action.gd" > "$RUNNER_TEMP/current-action/verification/capture-helper.sha256"
+          git diff HEAD --exit-code -- src content assets tools
+      - name: Actual first-person gameplay native renderer capture (one attempt)
+        timeout-minutes: 40
+        run: |
+          set -euo pipefail
+          profile="$RUNNER_TEMP/action-profile"
+          out="$RUNNER_TEMP/current-action"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          export LONESTAR_FRONT=1 PUBLIC_ACTION_QA_DIR="$out/frames" PUBLIC_ACTION_SOURCE_COMMIT="$SOURCE_SHA"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH LONESTAR_OWNER_STORY_START QA_DISPLAY_READY
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          test -f "${icds[0]}"
+          export VK_DRIVER_FILES="${icds[0]}" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4
+          set +e
+          timeout --kill-after=20s 2200s xvfb-run -a -s "-screen 0 1920x1080x24 -nolisten tcp" bash -c '
+            godot --display-driver x11 --fixed-fps 24 --path src --resolution 1920x1080 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$RUNNER_TEMP/capture_action.gd"
+            status=$?
+            echo "ACTUAL_GODOT_EXIT=$status"
+            exit "$status"
+          ' 2>&1 | tee "$out/logs/action.log"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          echo "ACTUAL_WRAPPER_EXIT=${statuses[0]} ACTUAL_LOG_EXIT=${statuses[1]}" | tee -a "$out/logs/action.log"
+          test "${statuses[0]}" = 0 && test "${statuses[1]}" = 0
+          grep -Fxq 'ACTUAL_GODOT_EXIT=0' "$out/logs/action.log"
+          grep -Fxq 'ACTUAL_WRAPPER_EXIT=0 ACTUAL_LOG_EXIT=0' "$out/logs/action.log"
+          grep -Eq 'Forward\+.*llvmpipe|llvmpipe.*Forward\+' "$out/logs/action.log"
+          grep -Fq 'PUBLIC_ACTION_CAPTURE_PASS frames=' "$out/logs/action.log"
+          grep -Fq 'PUBLIC_ACTION_PAYOUT ' "$out/logs/action.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|PUBLIC_ACTION_HOLD|PUBLIC_ACTION HOLD' "$out/logs/action.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content assets tools
+      - name: Verify actual frames, camera and observable action before encoding
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/current-action"
+          python - "$out" <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import hashlib,json,sys
+          out=Path(sys.argv[1]); d=out/'frames'; receipt=json.loads((d/'receipt.json').read_text())
+          assert receipt['source_commit']=='0b1113b319002d837ca6769593478ca6323a2fd0'
+          assert receipt['quality']==2 and receipt['size']==[1920,1080] and receipt['output_fps']==receipt['render_fps']==24
+          rows=receipt['frames']; n=len(rows); assert 120<=n<=192
+          assert len({r['camera_path'] for r in rows})==1
+          assert all(rows[i]['render_frame']>rows[i-1]['render_frame'] for i in range(1,n))
+          assert all(rows[i]['physics_frame']>=rows[i-1]['physics_frame'] for i in range(1,n))
+          phases=['approach','pickup_receipt','pending_inventory','resources','return']
+          seen=list(dict.fromkeys(r['phase'] for r in rows)); assert seen==phases,seen
+          assert any('toolbox' in r['pending'] and 'Repair kit' in r['notice'] for r in rows if r['phase']=='pickup_receipt')
+          assert any(r['pending']==['toolbox'] and r['pad_tab']==0 for r in rows if r['phase']=='pending_inventory')
+          final=receipt['payout_stock']
+          assert any(not r['pending'] and r['pad_tab']==1 and all(r['resources'][k]==final[k] for k in receipt['recipe']) for r in rows if r['phase']=='resources')
+          assert all(not r['pending'] and r['pad_tab']<0 and not r['modal'] and not r['screen_kind'] and r['screen_parting']<=0 and not r['wrist_drawn'] for r in rows if r['phase']=='return')
+          assert sorted(p.name for p in d.glob('frame-*.png'))==[f'frame-{i:04d}.png' for i in range(n)]
+          files=[]
+          for i,r in enumerate(rows):
+              assert r['index']==i and r['file']==f'frame-{i:04d}.png'
+              p=d/r['file']; raw=p.read_bytes()
+              with Image.open(p) as im:
+                  im.load(); assert im.size==(1920,1080) and im.format=='PNG'
+                  pixels=list(im.convert('RGB').resize((32,18)).getdata())
+                  mean=sum(.2126*x+.7152*y+.0722*z for x,y,z in pixels)/(len(pixels)*255)
+                  assert .005<mean<.95,(i,mean)
+              files.append({'index':i,'name':p.name,'sha256':hashlib.sha256(raw).hexdigest(),'luma':mean,'phase':r['phase']})
+          assert len({r['sha256'] for r in files})>=20
+          for phase in phases:
+              indices=[i for i,r in enumerate(rows) if r['phase']==phase]
+              idx=indices[len(indices)//2]
+              (out/'verification'/f'{phase}.png').write_bytes((d/rows[idx]['file']).read_bytes())
+          (out/'verification'/'frame-hashes.json').write_text(json.dumps(files,indent=2)+'\n')
+          (out/'verification'/'frame-count.txt').write_text(str(n)+'\n')
+          (out/'receipt.json').write_bytes((d/'receipt.json').read_bytes())
+          print('PUBLIC_ACTION_ACTUAL_FRAME_RECEIPT_PASS',n,seen)
+          PY
+          count=$(cat "$out/verification/frame-count.txt")
+          ffmpeg -nostdin -hide_banner -loglevel error -framerate 24 -start_number 0 -i "$out/frames/frame-%04d.png" -frames:v "$count" -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p -an -movflags +faststart "$out/Lone-Star-Actual-First-Person-Pickup-Scrap.mp4"
+          ffprobe -v error -count_frames -show_streams -show_format -of json "$out/Lone-Star-Actual-First-Person-Pickup-Scrap.mp4" > "$out/verification/ffprobe.json"
+          python - "$out" "$count" <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          out,n=Path(sys.argv[1]),int(sys.argv[2]); f=json.loads((out/'verification/ffprobe.json').read_text())
+          assert len(f['streams'])==1
+          s=f['streams'][0]; assert s['codec_type']=='video' and s['width']==1920 and s['height']==1080 and s['nb_read_frames']==str(n) and s['r_frame_rate']=='24/1'
+          assert abs(float(f['format']['duration'])-n/24)<.05
+          p=out/'Lone-Star-Actual-First-Person-Pickup-Scrap.mp4'
+          (out/'verification'/'encoded.json').write_text(json.dumps({'source_commit':'0b1113b319002d837ca6769593478ca6323a2fd0','capture':'native first-person ordinary scripted-input gameplay, public tracked source only, no private packs, actual observed pickup and final resource transaction','frames':n,'duration_seconds':n/24,'fps':24,'resolution':[1920,1080],'audio':False,'video_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'video_bytes':p.stat().st_size},indent=2)+'\n')
+          PY
+      - name: Verify unchanged current canonical main before artifact release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())')" = "$RENDER_INPUT_SHA"
+          git diff HEAD --exit-code -- src content assets tools
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: current-source-actual-first-person-pickup-scrap
+          path: |
+            ${{ runner.temp }}/current-action/Lone-Star-Actual-First-Person-Pickup-Scrap.mp4
+            ${{ runner.temp }}/current-action/receipt.json
+            ${{ runner.temp }}/current-action/logs/
+            ${{ runner.temp }}/current-action/verification/
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        if: failure() || cancelled()
+        with:
+          name: current-source-action-HOLD-diagnostics
+          path: |
+            ${{ runner.temp }}/current-action/logs/
+            ${{ runner.temp }}/current-action/verification/
+            ${{ runner.temp }}/current-action/frames/receipt.json
+          if-no-files-found: warn
+          retention-days: 3
