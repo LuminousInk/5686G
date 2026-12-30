@@ -15,7 +15,7 @@ func _initialize() -> void:
 
 
 func run() -> void:
-	if not preload("res://world/south/antone/dispatch.gd").v2_source_receipt():
+	if not preload("res://world/south/antone/dispatch.gd").v2_source_receipt() and not preload("res://world/south/antone/dispatch.gd").v2_review_source_receipt():
 		printerr("HOLD Lavaca V2 | exact activation receipt and companions required")
 		quit(1)
 		return
@@ -36,7 +36,7 @@ func run() -> void:
 	zone.garden.apply_quality(false)
 	game = zone.get_node("Game")
 	world = game.corridor
-	if world.relief.antone_generation!=preload("res://world/south/antone/generation_gate.gd").V2:
+	if world.relief.antone_generation!=preload("res://world/south/antone/dispatch.gd").v2_expected_generation():
 		printerr("HOLD Lavaca V2 | current world selected another generation")
 		zone.queue_free()
 		await process_frame

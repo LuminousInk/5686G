@@ -2,7 +2,7 @@ extends RefCounted
 
 # Additional, already imported owner kit pieces. Use the native submeshes
 # and materials, including the individual fittings on the cooler and radio.
-const Kit = preload("res://world/south/stock.gd")
+const ReviewGate = preload("res://world/south/antone/v2/review_gate.gd")
 # Original kit key, x, z, longest dimension, yaw, support offset, optional note.
 const FIXTURES := {
 	"LastFare":[
@@ -163,7 +163,8 @@ const Surfaces = preload("res://world/south/antone/surfaces.gd")
 
 
 func schedule(city,steps: Array) -> void:
-	if not Kit.mount():
+	var kit = ReviewGate.kit()
+	if not kit.mount():
 		return
 	# Group by kit first. All workstations in town share the very same
 	# strips of collision, even when they have different interaction text.
@@ -184,7 +185,8 @@ func schedule(city,steps: Array) -> void:
 
 
 func publish(city,key: String,by_block: Dictionary) -> void:
-	var data := Kit.read(key)
+	var kit = ReviewGate.kit()
+	var data: Dictionary = kit.read(key)
 	if data.is_empty():
 		city.failed = true
 		push_error("Missing counter source "+key)
@@ -195,7 +197,7 @@ func publish(city,key: String,by_block: Dictionary) -> void:
 	var first := strips.take()
 	for district: Marker3D in by_block:
 		var block: String = district.name
-		var stock := Kit.new()
+		var stock = kit.new()
 		var body := StaticBody3D.new()
 		body.name = block+"_"+key
 		body.set_meta("module",key)

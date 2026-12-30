@@ -1,7 +1,7 @@
 extends RefCounted
 
 const Resident = preload("res://world/south/antone/v2/regular.gd")
-const Kit = preload("res://world/south/stock.gd")
+const ReviewGate = preload("res://world/south/antone/v2/review_gate.gd")
 const PACK := "LoneStarPeople.pck"
 const DIGEST := "5a858d5432396a8aeede5e36418591047cc34ecc841dc82768a7f9f3bb2e725d"
 const ROOT := "res://texas_people/"
@@ -186,12 +186,13 @@ static func hire(city,block: String,row: Array) -> void:
 
 
 static func carry(skin: Node3D,key: String) -> void:
+	var kit = ReviewGate.kit()
 	var rigs := skin.find_children("*","Skeleton3D",true,false)
-	if rigs.is_empty() or rigs[0].find_bone("Weapon")<0 or not Kit.mount():
+	if rigs.is_empty() or rigs[0].find_bone("Weapon")<0 or not kit.mount():
 		return
-	var parcel := Kit.new()
+	var parcel = kit.new()
 	var span := .23 if key=="cell" else .32
-	var raw: Dictionary = Kit.read(key)
+	var raw: Dictionary = kit.read(key)
 	if raw.is_empty():
 		return
 	var h: float = raw.size.y*span/raw.size[raw.size.max_axis_index()]

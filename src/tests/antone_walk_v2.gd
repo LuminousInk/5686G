@@ -110,7 +110,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	# This candidate must never consume old V1 results or activate a private pack.
-	if not preload("res://world/south/antone/dispatch.gd").v2_source_receipt():
+	if not preload("res://world/south/antone/dispatch.gd").v2_source_receipt() and not preload("res://world/south/antone/dispatch.gd").v2_review_source_receipt():
 		print("HOLD Lavaca V2 | exact activation receipt and companions required")
 		quit(1 if "--owner" in OS.get_cmdline_user_args() else 0)
 		return
@@ -123,7 +123,7 @@ func run() -> void:
 	root.add_child(zone)
 	game = zone.get_node("Game")
 	world = game.corridor
-	if world.relief.antone_generation!=preload("res://world/south/antone/generation_gate.gd").V2:
+	if world.relief.antone_generation!=preload("res://world/south/antone/dispatch.gd").v2_expected_generation():
 		printerr("HOLD Lavaca V2 | current world selected another generation")
 		zone.queue_free()
 		await process_frame

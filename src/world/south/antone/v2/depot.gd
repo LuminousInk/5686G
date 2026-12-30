@@ -5,6 +5,7 @@ extends RefCounted
 const FILE := "LoneStarSanAntonio-v2-verified.zip"
 const DIGEST := "ed306468956c8ba369f960d1ad5e200b2afc548080406647fabccaa83884d9ee"
 const LAYER_BYTES := 349552
+const ReviewGate = preload("res://world/south/antone/v2/review_gate.gd")
 static var checked := false
 static var archive_path := ""
 var models := {}
@@ -35,7 +36,14 @@ static func ready() -> bool:
 		return false
 	# The other optional companions also have signatures and UID tables.
 	# Resolve them once with the other pack checks during world startup.
-	if not preload("res://world/south/stock.gd").mount() or not preload("res://world/south/antone/v2/neighbours.gd").ready():
+	if ReviewGate.requested():
+		# Original Cities/People are mounted before the distinct Models pack,
+		# so its strict UID/path collision check sees all companion namespaces.
+		if not ReviewGate.inspect(folder):
+			return false
+		if not preload("res://world/south/antone/v2/neighbours.gd").ready() or not ReviewGate.kit().mount():
+			return false
+	elif not ReviewGate.kit().mount() or not preload("res://world/south/antone/v2/neighbours.gd").ready():
 		return false
 	archive_path = file
 	return true

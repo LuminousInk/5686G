@@ -4,7 +4,7 @@ extends RefCounted
 # owner's pack boundary. Let the engine prepare the PackedScenes, but leave
 # instantiation and registration to the usual one-page publication queue.
 const City = preload("res://world/south/austin_stock.gd")
-const Kit = preload("res://world/south/stock.gd")
+const ReviewGate = preload("res://world/south/antone/v2/review_gate.gd")
 const Counters = preload("res://world/south/antone/v2/counters.gd")
 const Neighbours = preload("res://world/south/antone/v2/neighbours.gd")
 var paths := {}
@@ -13,15 +13,16 @@ var cache: Array[Resource] = []
 
 
 func collect(batches: Dictionary) -> void:
+	var kit = ReviewGate.kit()
 	for batch: Dictionary in batches.values():
 		var key: String = batch.model
 		if City.records.has(key) and not City.meshes.has(key):
 			paths[City.ROOT+City.records[key].group+"/model.glb"] = true
-	if Kit.loaded:
+	if kit.loaded:
 		for block: Array in Counters.FIXTURES.values():
 			for fixture: Array in block:
-				if not Kit.stock.has(fixture[0]):
-					paths["res://"+Kit.Collection.PIECES[fixture[0]][0]+".glb"] = true
+				if not kit.stock.has(fixture[0]):
+					paths["res://"+kit.Collection.PIECES[fixture[0]][0]+".glb"] = true
 	if Neighbours.records:
 		for block: Array in Neighbours.POSTS.values():
 			for role: Array in block:
