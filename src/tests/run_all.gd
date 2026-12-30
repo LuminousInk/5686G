@@ -203,7 +203,7 @@ func progression(game) -> void:
 
 
 func gunplay(game) -> void:
-	game.player.position = Vector3(8,.003,16)
+	game.player.position = game.armory.bench.position*Vector3(1,0,1)+Vector3(0,.003,2)
 	game.player.rotation.y = 0
 	game.player.camera.rotation.x = -.48
 	await ticks(2)
@@ -264,14 +264,14 @@ func motor_pool(game) -> void:
 
 func power_defense(game) -> void:
 	var yard = game.yard
-	var source := Vector3(11,0,5)
-	var gun := Vector3(14,0,2)
-	var lamp := Vector3(10,0,5)
+	var source := TestSpots.of(game,Vector3(11,0,5))
+	var gun := TestSpots.of(game,Vector3(14,0,2))
+	var lamp := TestSpots.of(game,Vector3(10,0,5))
 	game.player.position = Vector3(6,.003,16)
 	var ok: bool = game.pad.collect("supply_crate") and game.pad.scrap_junk()
 	yard.remove_piece(source)
 	yard.remove_piece(gun)
-	game.player.position = Vector3(14,.003,5)
+	game.player.position = TestSpots.of(game,Vector3(14,.003,5))
 	await ticks(3)
 	ok = ok and yard.place("generator",source) and yard.place("auto_turret",gun) and yard.place("light",lamp)
 	ok = ok and not yard.placed[gun].get_meta("powered") and yard.grid.connect_wire(source,gun) and yard.grid.connect_wire(source,lamp)
@@ -283,7 +283,7 @@ func power_defense(game) -> void:
 		# The heavy gunner stands off beyond any turret and takes the wiring apart. He is the player's job.
 		if i>1500:
 			for foe in yard.defense.attackers.duplicate():
-				if is_instance_valid(foe) and foe.visible and foe.get_meta("enemy")=="riveter":
+				if is_instance_valid(foe) and foe.visible and foe.get_meta("enemy")=="heavy":
 					game.hurt(foe,20)
 		if not yard.defense.active:
 			break

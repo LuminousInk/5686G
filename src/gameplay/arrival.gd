@@ -34,7 +34,7 @@ func _init(defense) -> void:
 
 # Read the bodies from disk once, in the background, while nobody is shooting.
 static func warm(enemies: Dictionary, waves: Array) -> void:
-	var paths := {Gear.FILE:true}
+	var paths := {}
 	for wave in waves:
 		for group in wave.groups:
 			paths[enemies[group.enemy_id].mesh_path] = true

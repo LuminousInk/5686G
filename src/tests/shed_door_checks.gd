@@ -37,7 +37,7 @@ static func run(game, check: Callable) -> void:
 	for i in 160:
 		await tree.physics_frame
 	check.call(door.shut(),"they roll shut behind whoever wandered off")
-	var enemy: CharacterBody3D = game.spawn_enemy("sprue",outside)
+	var enemy: CharacterBody3D = game.spawn_enemy("stalker",outside)
 	enemy.set_meta("job","tanker")
 	var brain = enemy.get_node("Brain")
 	check.call(door.bars(enemy),"a raider after the tanker is stopped by them")

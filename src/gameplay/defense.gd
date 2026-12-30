@@ -34,7 +34,7 @@ func _ready() -> void:
 	# Raiders gather outside the ring, not in its gates.
 	for i in lanes.size():
 		var gate: Dictionary = game.plots.plan.yard.entries[i]
-		lanes[i].name = gate.name
+		lanes[i].merge(gate,true)
 		lanes[i].entry = gate.path[0]
 		lanes[i].via = gate.path.slice(1)
 	# Separate walkable strips keep each assault in its freight aisle.

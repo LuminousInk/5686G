@@ -36,7 +36,14 @@ func _init(plan: Dictionary, zone: Dictionary) -> void:
 		var a := TAU*i/48.0
 		ring.append(Vector2(cos(a),sin(a))*(11.6+.7*sin(a*3.0+1.0)))
 	roads.append(ring)
-	for lane in zone.yard.lanes:
+	for i in zone.yard.lanes.size():
+		var gate: Dictionary = plan.yard.entries[i]
+		if gate.has("end"):
+			var turns := line(gate.path+[gate.end])
+			for leg in turns.size()-1:
+				roads.append(bend(turns[leg],turns[leg+1],dice))
+			continue
+		var lane: Dictionary = zone.yard.lanes[i]
 		var from := Vector2(lane.entry[0],lane.entry[1])
 		var to := Vector2(lane.end[0],lane.end[1]).normalized()*11.4
 		roads.append(bend(from.normalized()*72,to,dice))

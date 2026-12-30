@@ -3,7 +3,7 @@ extends RefCounted
 
 # What a raid wants besides you: a way through the weak car in the south train, the generators, and the seal on the
 # tanker in the shed. How it arrives is in arrival.gd.
-const TAP := Vector3(-33.6,0,-26.0)
+const TAP := Vector3(-29.0,0,-11.26)
 # The wall section that was never coupled up properly: its row and car in content/buildings/plots.json.
 const WEAK_PLOT := "South train, west"
 const WEAK_UNIT := 2
@@ -13,6 +13,8 @@ const HINGE := Vector3(7,0,0)
 const WALL := 150
 # Ticks one pair of hands needs to break the seal alone.
 const SEAL := 1500
+# Whoever is big enough to go first at the wall.
+const RAM := "dragoon"
 const TAKES := {"metal_scrap":6,"caps":25}
 var host
 var game
@@ -97,7 +99,7 @@ func at_wall(enemy: CharacterBody3D, brain) -> bool:
 		return false
 	var gap := enemy.position.distance_to(outside())
 	# The one with the rail goes first and the rest give him room.
-	var near: float = 1.0 if brain.spec.id=="rammer" or not rammers() else 5.0+brain.eyes.serial%3
+	var near: float = 1.0 if brain.spec.id==RAM or not rammers() else 5.0+brain.eyes.serial%3
 	if gap>near and int(enemy.get_meta("next"))<enemy.get_meta("path").size():
 		brain.enter("rush")
 		brain.legs.follow(maxf(brain.ploy.pace,Arrival.pace(brain.spec)),0)
@@ -112,13 +114,13 @@ func at_wall(enemy: CharacterBody3D, brain) -> bool:
 		brain.swing()
 	if beat<=0:
 		beat = 92
-		strike(34 if brain.spec.id=="rammer" else 6)
+		strike(34 if brain.spec.id==RAM else 6)
 	enemy.set_meta("beat",beat)
 	return true
 
 
 func rammers() -> bool:
-	return host.attackers.any(func(e): return is_instance_valid(e) and game.targets.has(e) and e.get_meta("enemy")=="rammer" and e.has_meta("job"))
+	return host.attackers.any(func(e): return is_instance_valid(e) and game.targets.has(e) and e.get_meta("enemy")==RAM and e.has_meta("job"))
 
 
 func strike(force: int) -> void:

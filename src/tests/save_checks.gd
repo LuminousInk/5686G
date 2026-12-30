@@ -28,14 +28,14 @@ static func run(game, check: Callable) -> void:
 	game.ap = 41
 	game.player.position = Vector3(11,0,0)
 	game.player.rotation.y = 1.1
-	game.yard.remove_piece(Vector3(12,0,4))
+	game.yard.remove_piece(TestSpots.of(game,Vector3(12,0,4)))
 	var loaded: bool = saves.load_game()
 	check.call(loaded and before==saves.snapshot(),"exact transform, inventory, quest and buildings")
 	check.call(game.rounds==int(before.runtime.rounds) and game.ap==int(before.runtime.ap) and game.rounds!=3 and game.ap!=41,"magazine ammo and AP restored")
 	await game.get_tree().physics_frame
 	check.call(saves.load_game() and before==saves.snapshot(),"second load identical")
 	await game.get_tree().physics_frame
-	check.call(game.yard.placed.size()==8 and game.yard.get_child_count()==10 and game.yard.placed[Vector3(14,0,2)].get_meta("yaw").is_ancestor_of(game.yard.placed[Vector3(14,0,2)].get_meta("pitch")),"eight live structures after reload")
+	check.call(game.yard.placed.size()==8 and game.yard.get_child_count()==10 and game.yard.placed[TestSpots.of(game,Vector3(14,0,2))].get_meta("yaw").is_ancestor_of(game.yard.placed[TestSpots.of(game,Vector3(14,0,2))].get_meta("pitch")),"eight live structures after reload")
 	check.call(game.ticket.quest.flags.has("shared_schedule_promised") and game.ticket.pilot.visible and game.bag.count("caps")==17,"quest retained without second reward")
 	game.player.position = Vector3(-10,.003,-16)
 	game.player.camera.rotation.x = 0
@@ -44,10 +44,10 @@ static func run(game, check: Callable) -> void:
 	check.call(game.audio.counts.get("combat.gunshot")==4 and game.audio.counts.get("trade.cap")==4 and game.audio.counts.get("build.snap")==8 and game.audio.unresolved.has("combat.reload") and game.audio.synthesized.has("combat.reload"),"SFX hooks retain missing-asset diagnostics with original fallback")
 	game.player.position = Vector3(26,.003,0)
 	check.call(game.interact() and game.destination.boxes.has("I20Asphalt") and game.destination.player.size()==3,"I-20 metadata gate")
-	game.player.position = Vector3(14,.003,5)
+	game.player.position = TestSpots.of(game,Vector3(14,.003,5))
 	var defense = game.yard.defense
 	var shots: int = defense.shots
-	check.call(defense.start_wave() and defense.attackers[0].get_meta("enemy")=="sprue" and defense.attackers.size()+defense.arrival.rows.size()==9,"saved progress selects the second wave")
+	check.call(defense.start_wave() and defense.attackers[0].get_meta("enemy")=="stalker" and defense.attackers.size()+defense.arrival.rows.size()==9,"saved progress selects the second wave")
 	check.call(not saves.save_game() and FileAccess.get_file_as_string(saves.slot)==text,"wave cannot overwrite checkpoint")
 	# A kennel and its keeper, and one post of guns to stop them.
 	for i in 5400:
@@ -97,9 +97,10 @@ static func settlement(game, check: Callable) -> void:
 	var old: Dictionary = JSON.parse_string(text)
 	old.runtime.erase("stock")
 	old.buildings = []
-	for row in [["generator",43,37],["auto_turret",46,34],["light",42,37],["barricade",22,14]]:
+	var by := Vector2i(9,4) if TestSpots.moved(game) else Vector2i.ZERO
+	for row in [["generator",43+by.x,37+by.y],["auto_turret",46+by.x,34+by.y],["light",42+by.x,37+by.y],["barricade",22,14]]:
 		old.buildings.append({"instance_id":"piece_%d_%d" % [row[1],row[2]],"building_id":row[0],"grid_x":row[1],"grid_y":row[2],"rotation_quarters":0,"hp":50})
-	old.runtime.wires = [[11,5,14,2],[11,5,10,5]]
+	old.runtime.wires = [[11+by.x,5+by.y,14+by.x,2+by.y],[11+by.x,5+by.y,10+by.x,5+by.y]]
 	ok = game.saves.restore(JSON.stringify(old))
-	check.call(ok and yard.placed.has(Vector3(11,0,5)) and yard.placed[Vector3(14,0,2)].get_meta("powered") and yard.grid.links.size()==2
+	check.call(ok and yard.placed.has(TestSpots.of(game,Vector3(11,0,5))) and yard.placed[TestSpots.of(game,Vector3(14,0,2))].get_meta("powered") and yard.grid.links.size()==2
 		and yard.placed.size()+yard.edit.stock.size()==4,"grid saves with integer wires still load")

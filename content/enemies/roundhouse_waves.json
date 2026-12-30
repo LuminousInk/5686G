@@ -8,7 +8,7 @@
       "title": "Three of them, on foot",
       "groups": [
         {
-          "enemy_id": "sprue",
+          "enemy_id": "stalker",
           "count": 3
         }
       ]
@@ -17,27 +17,27 @@
       "id": "roundhouse_2",
       "number": 2,
       "zone_id": "roundhouse",
-      "title": "The kennels",
+      "title": "Small ones first",
       "groups": [
         {
-          "enemy_id": "sprue",
+          "enemy_id": "stalker",
           "count": 2,
           "lane": 2
         },
         {
-          "enemy_id": "handler",
+          "enemy_id": "marauder",
           "count": 1,
           "lane": 2,
           "delay": 3
         },
         {
-          "enemy_id": "hound",
+          "enemy_id": "skitter",
           "count": 3,
           "lane": 2,
           "delay": 3
         },
         {
-          "enemy_id": "hound",
+          "enemy_id": "skitter",
           "count": 3,
           "lane": 0,
           "delay": 14
@@ -48,27 +48,27 @@
       "id": "roundhouse_3",
       "number": 3,
       "zone_id": "roundhouse",
-      "title": "Doors",
+      "title": "All three gates",
       "groups": [
         {
-          "enemy_id": "doorman",
+          "enemy_id": "marauder",
           "count": 2,
           "lane": 2
         },
         {
-          "enemy_id": "sprue",
+          "enemy_id": "stalker",
           "count": 3,
           "lane": 2,
           "delay": 3
         },
         {
-          "enemy_id": "sprue",
+          "enemy_id": "stalker",
           "count": 3,
           "lane": 1,
           "delay": 16
         },
         {
-          "enemy_id": "sprue",
+          "enemy_id": "stalker",
           "count": 3,
           "lane": 0,
           "delay": 16
@@ -79,34 +79,34 @@
       "id": "roundhouse_4",
       "number": 4,
       "zone_id": "roundhouse",
-      "title": "Riveters",
+      "title": "Ironhides",
       "groups": [
         {
-          "enemy_id": "riveter",
+          "enemy_id": "heavy",
           "count": 1,
           "lane": 2
         },
         {
-          "enemy_id": "sprue",
+          "enemy_id": "stalker",
           "count": 3,
           "lane": 2,
           "delay": 2
         },
         {
-          "enemy_id": "hound",
+          "enemy_id": "skitter",
           "count": 3,
           "lane": 0,
           "delay": 10
         },
         {
-          "enemy_id": "sprue",
+          "enemy_id": "stalker",
           "count": 2,
           "lane": 1,
           "delay": 12,
           "job": "tanker"
         },
         {
-          "enemy_id": "riveter",
+          "enemy_id": "heavy",
           "count": 1,
           "lane": 0,
           "delay": 26
@@ -120,19 +120,19 @@
       "title": "The day shift",
       "groups": [
         {
-          "enemy_id": "doorman",
+          "enemy_id": "marauder",
           "count": 2,
           "lane": 2,
           "job": "plots"
         },
         {
-          "enemy_id": "foreman",
+          "enemy_id": "gandy",
           "count": 1,
           "lane": 2,
           "delay": 4
         },
         {
-          "enemy_id": "sprue",
+          "enemy_id": "stalker",
           "count": 4,
           "lane": 2,
           "delay": 5
@@ -144,14 +144,14 @@
           "delay": 14
         },
         {
-          "enemy_id": "sprue",
+          "enemy_id": "stalker",
           "count": 2,
           "lane": 1,
           "delay": 16,
           "job": "tanker"
         },
         {
-          "enemy_id": "riveter",
+          "enemy_id": "heavy",
           "count": 1,
           "lane": 0,
           "delay": 26
@@ -165,26 +165,26 @@
       "title": "They brought a rail",
       "groups": [
         {
-          "enemy_id": "rammer",
+          "enemy_id": "dragoon",
           "count": 1,
           "job": "wall",
           "lane": 2
         },
         {
-          "enemy_id": "sprue",
+          "enemy_id": "stalker",
           "count": 5,
           "job": "wall",
           "lane": 2,
           "delay": 1
         },
         {
-          "enemy_id": "riveter",
+          "enemy_id": "heavy",
           "count": 1,
           "lane": 0,
           "delay": 10
         },
         {
-          "enemy_id": "sprue",
+          "enemy_id": "stalker",
           "count": 3,
           "lane": 0,
           "delay": 12,
@@ -197,7 +197,7 @@
           "delay": 30
         },
         {
-          "enemy_id": "hound",
+          "enemy_id": "skitter",
           "count": 5,
           "lane": 2,
           "delay": 16
@@ -216,37 +216,37 @@
           "lane": 2
         },
         {
-          "enemy_id": "doorman",
+          "enemy_id": "marauder",
           "count": 2,
           "lane": 2,
           "job": "plots"
         },
         {
-          "enemy_id": "handler",
+          "enemy_id": "marauder",
           "count": 1,
           "lane": 0,
           "delay": 8
         },
         {
-          "enemy_id": "hound",
+          "enemy_id": "skitter",
           "count": 5,
           "lane": 0,
           "delay": 8
         },
         {
-          "enemy_id": "foreman",
+          "enemy_id": "gandy",
           "count": 1,
           "lane": 2,
           "delay": 26
         },
         {
-          "enemy_id": "riveter",
+          "enemy_id": "heavy",
           "count": 1,
           "lane": 2,
           "delay": 27
         },
         {
-          "enemy_id": "sprue",
+          "enemy_id": "stalker",
           "count": 5,
           "lane": 1,
           "delay": 26,
@@ -264,47 +264,47 @@
       "id": "roundhouse_8",
       "number": 8,
       "zone_id": "roundhouse",
-      "title": "Bessemer",
+      "title": "The Tyrant",
       "groups": [
         {
-          "enemy_id": "sprue",
+          "enemy_id": "stalker",
           "count": 3,
           "lane": 2
         },
         {
-          "enemy_id": "rammer",
+          "enemy_id": "dragoon",
           "count": 1,
           "job": "wall",
           "lane": 2
         },
         {
-          "enemy_id": "hound",
+          "enemy_id": "skitter",
           "count": 2,
           "job": "wall",
           "lane": 2,
           "delay": 1
         },
         {
-          "enemy_id": "riveter",
+          "enemy_id": "heavy",
           "count": 1,
           "lane": 0,
           "delay": 14
         },
         {
-          "enemy_id": "bessemer",
+          "enemy_id": "tyrant",
           "count": 1,
           "lane": 2,
           "delay": 34
         },
         {
-          "enemy_id": "doorman",
+          "enemy_id": "marauder",
           "count": 2,
           "lane": 2,
           "delay": 34,
           "job": "plots"
         },
         {
-          "enemy_id": "sprue",
+          "enemy_id": "stalker",
           "count": 2,
           "lane": 1,
           "delay": 40,

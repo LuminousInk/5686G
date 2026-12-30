@@ -20,7 +20,7 @@ const QUIET := 260
 const LOST := 130
 const RUMOUR := 900
 # The others look to these. When one falls, the shift breaks.
-const LEADERS := ["foreman","bessemer"]
+const LEADERS := ["tyrant"]
 var host
 var game
 var brains := []

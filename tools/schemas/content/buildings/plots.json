@@ -828,6 +828,22 @@
           "type": "number"
          }
         }
+       },
+       "end": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "number"
+        }
+       },
+       "pad": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "number"
+        }
        }
       },
       "required": [
@@ -921,6 +937,94 @@
        ]
       }
      }
+    },
+    "lifted": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+       "type": "array",
+       "minItems": 2,
+       "maxItems": 2,
+       "items": {
+        "type": "number"
+       }
+      }
+     }
+    },
+    "lot": {
+     "type": "object",
+     "properties": {
+      "at": {
+       "type": "array",
+       "minItems": 2,
+       "maxItems": 2,
+       "items": {
+        "type": "number"
+       }
+      },
+      "yaw": {
+       "type": "number"
+      },
+      "size": {
+       "type": "array",
+       "minItems": 2,
+       "maxItems": 2,
+       "items": {
+        "type": "number"
+       }
+      },
+      "road": {
+       "type": "array",
+       "minItems": 2,
+       "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "number"
+        }
+       }
+      },
+      "wrecks": {
+       "type": "array",
+       "items": {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 5,
+        "items": {
+         "type": [
+          "string",
+          "number"
+         ]
+        }
+       }
+      },
+      "junk": {
+       "type": "array",
+       "items": {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 4,
+        "items": {
+         "type": [
+          "string",
+          "number"
+         ]
+        }
+       }
+      }
+     },
+     "required": [
+      "at",
+      "yaw",
+      "size",
+      "road",
+      "wrecks",
+      "junk"
+     ],
+     "additionalProperties": false
     }
    },
    "required": [
@@ -933,7 +1037,9 @@
     "shed",
     "filler",
     "hung",
-    "through"
+    "through",
+    "lifted",
+    "lot"
    ],
    "additionalProperties": false
   },

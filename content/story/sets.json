@@ -125,27 +125,27 @@
   {
    "model": "sets/old_bed_frame",
    "at": [
-    -12.1,
+    -11,
     0,
-    -6.3
+    -8.6
    ],
    "yaw": 95
   },
   {
    "model": "sets/wooden_crate",
    "at": [
-    -10.7,
+    -9.6,
     0,
-    -3.9
+    -6.4
    ],
    "yaw": 15
   },
   {
    "model": "sets/medical_box",
    "at": [
-    -10.7,
+    -9.6,
     0.47,
-    -4.1
+    -6.6
    ],
    "yaw": 30,
    "small": true
@@ -153,18 +153,18 @@
   {
    "model": "sets/wheelchair",
    "at": [
-    -12.9,
+    -11.8,
     0,
-    -8.6
+    -10.6
    ],
    "yaw": 60
   },
   {
    "model": "sets/vintage_crutches",
    "at": [
-    -13.2,
+    -12.1,
     0,
-    -5.0
+    -7.6
    ],
    "yaw": 0,
    "tilt": 12
@@ -265,27 +265,27 @@
   {
    "model": "sets/planter_box",
    "at": [
-    8.6,
+    7.7,
     0,
-    -9.6
+    -9.7
    ],
    "yaw": 20
   },
   {
    "model": "sets/planter_box",
    "at": [
-    9.6,
+    8.7,
     0,
-    -9.2
+    -9.5
    ],
    "yaw": 20
   },
   {
    "model": "sets/garden_gnome",
    "at": [
-    9.2,
+    8.2,
     0,
-    -8.7
+    -9.0
    ],
    "yaw": 330,
    "small": true
@@ -869,7 +869,7 @@
    "at": [
     -13.4,
     0,
-    -3.6
+    -9.9
    ],
    "yaw": 120,
    "light": {
@@ -887,7 +887,7 @@
    "at": [
     -13.4,
     0,
-    -3.6
+    -9.9
    ],
    "yaw": 120,
    "light": {

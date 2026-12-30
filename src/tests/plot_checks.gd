@@ -90,7 +90,9 @@ static func run(game, check: Callable) -> void:
 	foe.queue_free()
 
 	var metal: int = game.bag.count("metal_scrap")
-	ok = plots.demolish(0) and plots.sites[0].building=="" and game.bag.count("metal_scrap")>metal and game.progress.max_hp()==life and game.hp<=life
+	# Shooting that ghoul may have been worth a level, so count from here.
+	var whole: int = game.progress.max_hp()
+	ok = plots.demolish(0) and plots.sites[0].building=="" and game.bag.count("metal_scrap")>metal and game.progress.max_hp()==whole-35 and game.hp<=whole-35
 	check.call(ok,"pulling down returns half and takes its bonus away")
 	var clean := true
 	for lane in yard.defense.lanes:
@@ -202,5 +204,5 @@ static func entrance_rays(yard,space:PhysicsDirectSpaceState3D)->Array:
 			var shift:Vector3=ahead.cross(Vector3.UP)*side
 			hits.append(space.intersect_ray(PhysicsRayQueryParameters3D.create(from+shift,from+ahead*20+shift,0xffffffff,folk)))
 	for x in [-4.5,0,4.5]:
-		hits.append(space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x,1,42),Vector3(x,1,17),0xffffffff,folk)))
+		hits.append(space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x,1,42),Vector3(x,1,21),0xffffffff,folk)))
 	return hits
