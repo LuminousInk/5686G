@@ -1,0 +1,319 @@
+name: Exact current First Watch archive safeguard disposable native inputs
+on:
+  push:
+    branches: [dot/afterstorm-current-firstwatch-archive-native-r002]
+    paths: ['.github/workflows/dot-afterstorm-current-firstwatch-archive-native-r002.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: afterstorm-current-firstwatch-archive-native-r002
+  cancel-in-progress: false
+jobs:
+  disposable-archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      SOURCE_SHA: 0c5b591c7fb3093a828a04af075b7f96a8520c8e
+      SOURCE_TREE: dd607a0bbd04fbb76e9b5fcecb13bf1c49a49907
+      SOURCE_REF_NAME: dot/afterstorm-current-firstwatch-new-game-archive-ac2-r001
+      PREDECESSOR_SHA: ac2a59527527edbd321398cf21fe4d9647f57209
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0c5b591c7fb3093a828a04af075b7f96a8520c8e
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact approved one-path archive candidate and unchanged title/save scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(git rev-parse HEAD^)" = "$PREDECESSOR_SHA"
+          test "$(git diff --name-only HEAD^ HEAD)" = "src/first_watch/play/startup.gd"
+          test "$(git rev-parse HEAD^:src/first_watch/play/startup.gd)" = "dfa296fa5484db9e4e73820d40085a45d5544e2d"
+          test "$(git hash-object src/first_watch/play/startup.gd)" = "af318510a4caa17dcf8358533aa87cd772d6b12d"
+          test "$(git hash-object src/beta/start.gd)" = "df0f5ee7a98099bd61a4be72a8f12ae0eea782b4"
+          test "$(git hash-object src/first_watch/ui/title.gd)" = "1eebc6bf54c71cd7d3f58d46ca607e0beb5b8a48"
+          test "$(git hash-object src/first_watch/ui/panel.gd)" = "22f2044973e076c08a311eaec1859243f92c67cf"
+          test "$(git hash-object src/gameplay/persistence.gd)" = "2882650f81f0075d0ff0468023c8cba93af4217e"
+          test "$(git hash-object src/core/convoy_state.gd)" = "7374f6a0d22c32ec393a3366dea15480b3cdc8cd"
+          test "$(git hash-object src/core/save_manager.gd)" = "a0af9e58e5a58d1c072c8d35d759ca428b2ff58e"
+          test "$(git hash-object src/first_watch/ui/subtitles.gd)" = "921a19164529a1170546d5753724cd96d442b8f0"
+          test "$(git hash-object src/gameplay/field_pad.gd)" = "fac3fb2083f399df5d13261ef557f09eebde4065"
+          test "$(git hash-object src/story/opening.gd)" = "753d79cf1bc13597db86f1050b4db82503d64394"
+          test -z "$(git status --porcelain)"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$SOURCE_REF_NAME" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$PREDECESSOR_SHA"
+          out="$RUNNER_TEMP/archive-evidence"
+          mkdir -p "$out"
+          git rev-parse HEAD HEAD^{tree} > "$out/source.txt"
+          git ls-tree -r HEAD > "$out/source-tree.txt"
+          printf '%s\n' "$PREDECESSOR_SHA" "$SOURCE_REF_NAME" > "$out/candidate-base.txt"
+          python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())' > "$out/render-input-sha.txt"
+          python - "$out" <<'PY'
+          import hashlib,pathlib,subprocess,sys
+          out=pathlib.Path(sys.argv[1])
+          tracked=[pathlib.Path(s.decode()) for s in subprocess.check_output(["git","ls-files","-z"]).split(b"\0") if s]
+          index=[]
+          digest=hashlib.sha256()
+          for root in ("assets/materials","src","content/zones","content/assets"):
+              for p in sorted(x for x in tracked if x.is_relative_to(root)):
+                  if not p.is_file() or ".godot" in p.parts or "tests" in p.parts or p.suffix in {".uid",".import"}: continue
+                  h=hashlib.sha256(p.read_bytes()).digest()
+                  digest.update(str(p).encode()+b"\0"+h)
+                  index.append(f"{h.hex()}  {p}")
+          assert digest.hexdigest()==(out/"render-input-sha.txt").read_text().strip()
+          (out/"render-input-tracked-index.txt").write_text("\n".join(index)+"\n")
+          PY
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Clean source import; never mount private raw archive
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/archive-evidence"
+          profile="$RUNNER_TEMP/fw-import-profile"
+          mkdir -p "$profile"/{home,data,config,cache}
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH QA_DISPLAY_READY LONESTAR_OWNER_STORY_START LONESTAR_FRONT LONESTAR_FIRST_WATCH
+          godot --version | tee "$out/godot-version.txt"
+          godot --headless --path src --import 2>&1 | tee "$out/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$out/import.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content assets tools
+      - name: Download only the exact prior generated fictional Day1 test checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: First-Watch-Mobile-Continue-R005-Evidence
+          run-id: 52734269588
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/accepted-r005
+      - name: Verify official actual checkpoint scope, digest, and previous native exits
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/52734269588" --jq .conclusion)" = success
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/jobs/163211275342" --jq .conclusion)" = success
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18234122355" --jq .digest)" = "sha256:df04717b2776d66da86eab7732135a20dfd02c97ccb1fafe61cb59300c8e60a0"
+          python - "$RUNNER_TEMP/accepted-r005" <<'PY'
+          import hashlib,json,pathlib,sys
+          root=pathlib.Path(sys.argv[1])
+          raw=(root/"checkpoint"/"first-watch.v1.json").read_bytes()
+          received=hashlib.sha256(raw).hexdigest()
+          receipt=json.loads((root/"checkpoint"/"receipt.json").read_text())
+          doc=json.loads(raw)
+          assert received=="b7aab742179d28a1cd359bd7d8f6c4c8581994ae971448dbdf4818f144ae1978" and receipt["sha256"]==received
+          assert receipt["source_commit"]=="f04e329054ed70d46ff9fa98bf2533eb5bd49616"
+          assert receipt["render_input_sha256"]=="0aefc3b6fbcf0332a3ee5975d850f280f467c9dcee96f75688c59db1bf0d7529"
+          assert (root/"source.txt").read_text().splitlines()==["f04e329054ed70d46ff9fa98bf2533eb5bd49616","731c968032280dfdc23d8b5c5702a2bef37b0521"]
+          cv=doc["runtime"]["convoy"]
+          assert doc["day"]==1 and cv["profile"]["name"]=="Rosa" and cv["profile"]["deputy"]=="pilar" and cv["fixed"]==["truck"]
+          log=(root/"first-watch-route.log").read_text().splitlines()
+          assert "ACTUAL_GODOT_EXIT=0" in log and "ACTUAL_WRAPPER_EXIT=0 ACTUAL_LOG_EXIT=0" in log
+          assert any(x.startswith("FIRST_WATCH_MOBILE_CONTINUE_ROUTE_PASS ") for x in log)
+          assert not any("FIRST_WATCH_NATIVE HOLD" in x for x in log)
+          PY
+          cp "$RUNNER_TEMP/accepted-r005/checkpoint/receipt.json" "$RUNNER_TEMP/archive-evidence/input-checkpoint-receipt.json"
+      - name: Exact test-only normal-input observer outside source
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/archive_observer.gd" <<'NATIVE_ROUTE'
+          extends SceneTree
+          # Test-only generated checkpoint archive. All game actions are normal title
+          # mouse/keyboard input. The isolated profile is provisioned by the runner.
+          const INPUT_SHA := "b7aab742179d28a1cd359bd7d8f6c4c8581994ae971448dbdf4818f144ae1978"
+          const PREFIX := "first-watch.archive."
+          var passes := 0
+          var mode := ""
+          
+          func _initialize() -> void:
+          	run.call_deferred()
+          
+          func ck(ok: bool, label: String) -> bool:
+          	if ok: passes += 1
+          	print("FIRST_WATCH_ARCHIVE_NATIVE ", "PASS " if ok else "HOLD ", label)
+          	return ok
+          
+          func wait_until(predicate: Callable, limit: int) -> bool:
+          	for i in limit:
+          		if predicate.call(): return true
+          		await process_frame
+          	return predicate.call()
+          
+          func click(title, id: String, immediate := false) -> bool:
+          	if not await wait_until(func(): return title.visible and title.targets.has(id),180):
+          		print("FIRST_WATCH_ARCHIVE_TARGET_MISSING ",id," targets=",title.targets.keys())
+          		return false
+          	var rect: Rect2 = title.targets[id]
+          	var at: Vector2 = title.get_global_transform_with_canvas()*rect.get_center()
+          	for down in [true,false]:
+          		var e := InputEventMouseButton.new()
+          		e.button_index = MOUSE_BUTTON_LEFT
+          		e.pressed = down
+          		e.position = at
+          		e.global_position = at
+          		root.push_input(e,true)
+          		if down or not immediate: await process_frame
+          	return true
+          
+          func key(code: Key) -> void:
+          	for down in [true,false]:
+          		var e := InputEventKey.new()
+          		e.keycode = code
+          		e.physical_keycode = code
+          		e.pressed = down
+          		root.push_input(e)
+          		await process_frame
+          
+          func archives() -> PackedStringArray:
+          	var found := PackedStringArray()
+          	for name in DirAccess.get_files_at("user://"):
+          		if name.begins_with(PREFIX) and name.ends_with(".json"):
+          			found.append(name)
+          	return found
+          
+          func exact_archive(name: String) -> bool:
+          	return not name.is_empty() and FileAccess.get_sha256("user://"+name)==INPUT_SHA and FileAccess.get_sha256(ConvoyState.SLOT)==INPUT_SHA
+          
+          func confirmed_new(beta) -> bool:
+          	if not await click(beta.startup.title,"new"): return false
+          	if not ck(beta.startup.title.confirm=="new","actual current title New confirmation opens"): return false
+          	return await click(beta.startup.title,"yes",true)
+          
+          func cancel_loading(beta) -> bool:
+          	await key(KEY_ESCAPE)
+          	return await wait_until(func():return beta.startup.title.visible and beta.startup.pending.is_empty() and beta.startup.title.loading==null,1800)
+          
+          func run() -> void:
+          	mode = OS.get_environment("LONESTAR_ARCHIVE_TEST_MODE")
+          	var profile := OS.get_environment("LONESTAR_ARCHIVE_TEST_PROFILE").simplify_path()
+          	var actual := ProjectSettings.globalize_path("user://").simplify_path()
+          	if profile.is_empty() or not profile.begins_with("/") or not actual.begins_with(profile+"/") or mode not in ["normal","failure","empty"]:
+          		quit(2);return
+          	if not ck(archives().is_empty(),"fresh dedicated disposable test profile has no archive"):quit(2);return
+          	if mode=="empty":
+          		if not ck(not FileAccess.file_exists(ConvoyState.SLOT),"actual isolated profile has no checkpoint"):quit(2);return
+          	else:
+          		if not ck(FileAccess.get_sha256(ConvoyState.SLOT)==INPUT_SHA,"exact genuine generated R005 Day1 checkpoint at test slot"):quit(2);return
+          		var doc := SaveManager.decode(FileAccess.get_file_as_string(ConvoyState.SLOT))
+          		if not ck(not doc.is_empty() and doc.day==1 and doc.runtime.convoy.profile.name=="Rosa" and doc.runtime.convoy.fixed==["truck"],"actual strict decoder accepts signed repaired-truck test persona"):quit(2);return
+          	if change_scene_to_file("res://beta/start.tscn")!=OK:quit(2);return
+          	await scene_changed
+          	var beta = current_scene
+          	if not await wait_until(func():return beta.startup!=null and beta.startup.title.visible,180):quit(2);return
+          	if mode=="empty":
+          		if not ck(not beta.startup.title.saved,"actual title has no previous save"):quit(2);return
+          		if not await click(beta.startup.title,"new",true):quit(2);return
+          		if not ck(beta.startup.pending=="new" and archives().is_empty(),"real New without old save launches without an archive"):quit(2);return
+          		if not await cancel_loading(beta):quit(2);return
+          		if not ck(not FileAccess.file_exists(ConvoyState.SLOT) and archives().is_empty(),"actual canceled fresh launch creates no archive or save"):quit(2);return
+          	elif mode=="failure":
+          		# Runner has removed write permissions from this dedicated profile
+          		# directory only, leaving the exact generated input readable.
+          		if not await confirmed_new(beta):quit(2);return
+          		if not ck(beta.startup.pending.is_empty() and not beta.menu.loading and beta.startup.title.saved and beta.startup.title.status=="Could not preserve your existing checkpoint. New game was not started.","actual confirmed New cannot launch when backup write fails"):quit(2);return
+          		if not ck(FileAccess.get_sha256(ConvoyState.SLOT)==INPUT_SHA and archives().is_empty(),"actual original disposable checkpoint unchanged and no unverified final archive"):quit(2);return
+          	else:
+          		if not await click(beta.startup.title,"new"):quit(2);return
+          		if not ck(beta.startup.title.confirm=="new","ordinary existing-save New confirmation"):quit(2);return
+          		if not await click(beta.startup.title,"no"):quit(2);return
+          		if not ck(beta.startup.pending.is_empty() and archives().is_empty() and FileAccess.get_sha256(ConvoyState.SLOT)==INPUT_SHA,"ordinary decline leaves old save and archive count unchanged"):quit(2);return
+          		if not await confirmed_new(beta):quit(2);return
+          		var names := archives()
+          		if not ck(beta.startup.pending=="new" and names.size()==1 and exact_archive(names[0]),"actual confirmed New archives exact existing bytes before startup"):quit(2);return
+          		var archived: String = names[0]
+          		if not await cancel_loading(beta):quit(2);return
+          		if not ck(archives().size()==1 and exact_archive(archived),"actual cancelled loading retains exact single verified archive and checkpoint"):quit(2);return
+          		if not await confirmed_new(beta):quit(2);return
+          		if not ck(beta.startup.pending=="new" and archives().size()==1 and archives()[0]==archived and exact_archive(archived),"actual repeated confirmed New reuses same verified archive, no duplicate"):quit(2);return
+          		if not await cancel_loading(beta):quit(2);return
+          		if not await click(beta.startup.title,"continue",true):quit(2);return
+          		if not await wait_until(func():return is_instance_valid(beta.game) and is_instance_valid(beta.game.watch) and beta.game.convoy.active() and not beta.game.watch.busy(),24000):quit(2);return
+          		var game = beta.game
+          		if not ck(game.saves.slot==ConvoyState.SLOT and game.convoy.day==1 and game.convoy.profile.name=="Rosa" and game.convoy.profile.deputy=="pilar" and game.convoy.fixed==["truck"],"actual normal Continue restores original signed Day1 persona, repaired truck, deputy"):quit(2);return
+          		if not ck(archives().size()==1 and FileAccess.get_sha256("user://"+archived)==INPUT_SHA,"verified exact pre-new archive persists after actual Continue"):quit(2);return
+          	print("FIRST_WATCH_ARCHIVE_ROUTE_PASS mode=",mode," checks=",passes)
+          	await beta.shutdown()
+          NATIVE_ROUTE
+          echo '10d82ce1a06d7caaaef6cbc09730da1801deaaaa8387d57bc232d9c7aafbced2  '"$RUNNER_TEMP/archive_observer.gd" | sha256sum -c -
+      - name: Run actual title confirm, cancel, retry, Continue and real disposable write failure
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/archive-evidence"
+          for mode in empty normal failure; do
+            profile="$RUNNER_TEMP/archive-fixture-$mode"
+            test ! -e "$profile"
+            mkdir -p "$profile"/{home,data,config,cache} "$profile/data/LoneStarPlaytest"
+            game_data="$profile/data/LoneStarPlaytest"
+            if test "$mode" != empty; then
+              cp "$RUNNER_TEMP/accepted-r005/checkpoint/first-watch.v1.json" "$game_data/first-watch.v1.json"
+              echo 'b7aab742179d28a1cd359bd7d8f6c4c8581994ae971448dbdf4818f144ae1978  '"$game_data/first-watch.v1.json" | sha256sum -c -
+            fi
+            printf '[video]\nlevel=2\n[input]\nfeel=1.0\n' > "$game_data/settings.cfg"
+            export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+            export LONESTAR_ARCHIVE_TEST_PROFILE="$profile/data" LONESTAR_ARCHIVE_TEST_MODE="$mode"
+            unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY LONESTAR_TOUCH LONESTAR_OWNER_STORY_START QA_DISPLAY_READY GH_TOKEN LONESTAR_AFTERSTORM_SERVICE LONESTAR_AFTERSTORM_DIRECTIONAL_WATCH LONESTAR_AFTERSTORM_CAPTION_ACTING LONESTAR_AFTERSTORM_CLUTCH LONESTAR_AFTERSTORM_ROOF_SHUDDER LONESTAR_AFTERSTORM_MESA_TANGENT
+            export LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+            if test "$mode" = failure; then
+              test "$(id -u)" != 0
+              chmod a-w "$game_data"
+              trap 'chmod u+w "$game_data"' EXIT
+              test ! -w "$game_data"
+              test -r "$game_data/first-watch.v1.json"
+              printf '%s\n' 'ACTUAL_DISPOSABLE_PROFILE_NONWRITABLE' > "$out/failure-profile-receipt.txt"
+            fi
+            set +e
+            timeout --kill-after=15s 500s bash -c '
+              set +e
+              godot --headless --fixed-fps 60 --path src --script "$RUNNER_TEMP/archive_observer.gd"
+              code=$?
+              echo "ACTUAL_GODOT_EXIT=$code"
+              exit "$code"
+            ' 2>&1 | tee "$out/$mode.log"
+            statuses=("${PIPESTATUS[@]}")
+            set -e
+            echo "ACTUAL_WRAPPER_EXIT=${statuses[0]} ACTUAL_LOG_EXIT=${statuses[1]}" | tee -a "$out/$mode.log"
+            if test "$mode" = failure; then
+              chmod u+w "$game_data"
+              trap - EXIT
+            fi
+            test "${statuses[0]}" = 0 && test "${statuses[1]}" = 0
+            grep -qx 'ACTUAL_GODOT_EXIT=0' "$out/$mode.log"
+            grep -q "^FIRST_WATCH_ARCHIVE_ROUTE_PASS mode=$mode checks=" "$out/$mode.log"
+            # A real failure log may expose a native expected filesystem error.
+            # Preserve that exact evidence for review; do not broadly whitelist errors.
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|FIRST_WATCH_ARCHIVE_NATIVE HOLD' "$out/$mode.log"; then exit 1; fi
+            find "$game_data" -maxdepth 1 -type f -name 'first-watch*.json' -print0 | sort -z | xargs -0 -r sha256sum > "$out/$mode-disposable-save-hashes.txt"
+          done
+      - name: Recheck current exact source and no gameplay source changes
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git diff HEAD --exit-code -- src content assets tools
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$SOURCE_REF_NAME" --jq .object.sha)" = "$SOURCE_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$PREDECESSOR_SHA"
+          test "$(python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())')" = "$(cat "$RUNNER_TEMP/archive-evidence/render-input-sha.txt")"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: First-Watch-Archive-Disposable-AC2-R002-Evidence
+          path: ${{ runner.temp }}/archive-evidence
+          if-no-files-found: error
+          retention-days: 7
