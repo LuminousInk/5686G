@@ -1,4 +1,4 @@
-name: Current 64ab native gun and named-cast visual-motion demo
+name: Current 64ab named-cast only normal title target recovery
 on:
   push:
     branches: [dot/current-64ab-guns-npc-demo-r001]
@@ -19,9 +19,9 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      max-parallel: 11
+      max-parallel: 6
       matrix:
-        shot: [01-gun-ember,02-gun-rattler,03-gun-sundog,04-gun-arcwell,05-gun-zenith,06-npc-ticket,07-npc-vance,08-npc-pilar,09-npc-deacon,10-npc-lyle,11-npc-nettie]
+        shot: [06-npc-ticket,07-npc-vance,08-npc-pilar,09-npc-deacon,10-npc-lyle,11-npc-nettie]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -141,8 +141,15 @@ jobs:
           	beta=current_scene
           	if not await wait_until(func():return beta.startup!=null and beta.startup.title.visible,240):return false
           	var title=beta.startup.title
-          	if not title.saved or title.cursor!="continue" or not title.targets.has("continue"):return false
-          	var at:Vector2=title.get_global_transform_with_canvas()*title.targets["continue"].get_center()
+          	print("CURRENT_ROSTER_TITLE_STATE saved=",title.saved," cursor=",title.cursor," initial_drawn_targets=",title.targets.keys()," viewport=",root.size)
+          	if not title.saved or title.cursor!="continue":return false
+          	if not await wait_until(func():return title.visible and title.targets.has("continue"),180):
+          		print("CURRENT_ROSTER_TITLE_TARGET_HOLD actual=",title.targets.keys());return false
+          	var target_rect:Rect2=title.targets["continue"]
+          	var at:Vector2=title.get_global_transform_with_canvas()*target_rect.get_center()
+          	var physical:Rect2=title.get_global_transform_with_canvas()*target_rect
+          	print("CURRENT_ROSTER_TITLE_ACTUAL_TARGET rect=",physical," hit=",title.hit(target_rect.get_center()))
+          	if title.hit(target_rect.get_center())!="continue" or not Rect2(Vector2.ZERO,Vector2(root.size)).encloses(physical):return false
           	for down in [true,false]:
           		var e:=InputEventScreenTouch.new()
           		e.index=1001;e.position=at;e.pressed=down
@@ -150,6 +157,7 @@ jobs:
           		await process_frame
           	if not await wait_until(func():return is_instance_valid(beta.game) and is_instance_valid(beta.game.watch) and beta.game.convoy.active() and not beta.game.watch.busy(),24000):return false
           	game=beta.game
+          	print("CURRENT_ROSTER_NORMAL_CONTINUE day=",game.convoy.day," test_name=",game.convoy.profile.name," fixed=",game.convoy.fixed," actual_watch=",is_instance_valid(game.watch))
           	return game.convoy.day==1 and game.convoy.profile.name=="Rosa" and game.convoy.fixed==["truck"]
           
           func gun_setup()->bool:
@@ -202,11 +210,14 @@ jobs:
           func actor_setup()->Dictionary:
           	if not await title_continue():return {}
           	var camp=game.watch.camp
+          	print("CURRENT_ROSTER_ACTUAL_CAMP people=",camp.people.keys()," actors=",camp.actors.keys())
           	if not camp.people.has(row.role) or not camp.actors.has(row.role):return {}
           	var who:Node3D=camp.people[row.role]
           	var member=camp.actors[row.role]
+          	print("CURRENT_ROSTER_ACTUAL_MEMBER role=",row.role," visible=",who.is_visible_in_tree()," rig=",is_instance_valid(member.rig)," anim=",is_instance_valid(member.anim)," skel=",is_instance_valid(member.skel))
           	if not who.is_visible_in_tree() or not is_instance_valid(member.rig) or not is_instance_valid(member.anim) or not is_instance_valid(member.skel):return {}
           	var actual_source:String=member.rig.scene_file_path
+          	print("CURRENT_ROSTER_ACTUAL_SOURCE role=",row.role," rig_scene=",actual_source," clip=",member.anim.current_animation," playing=",member.anim.is_playing())
           	if actual_source not in ["res://first_watch/actors/male.glb","res://first_watch/actors/female.glb"]:return {}
           	var meshes:=0
           	for mesh in member.find_children("*","MeshInstance3D",true,false):
@@ -234,7 +245,8 @@ jobs:
           			if not hit.is_empty() and hit.collider!=who:
           				clear=false
           		if clear:first=a;last=b;break
-          	if first==Vector3.INF:return {}
+          	if first==Vector3.INF:
+          		print("CURRENT_ROSTER_CAMERA_HOLD no unobstructed real camera candidate role=",row.role," center=",center);return {}
           	camera.position=first;camera.look_at(center)
           	observations={"role":row.role,"type":"actual_first_watch_named_cast","name":PEOPLE[row.role],"actual_source":actual_source,"visual_kind":"tracked_quaternius_rig","visible_mesh_count":meshes,"bone_count":member.skel.get_bone_count(),"initial_clip":String(member.anim.current_animation),"first_camera":vec(first),"last_camera":vec(last),"actual_authored_position":vec(who.global_position)}
           	return {"member":member,"first":first,"last":last,"center":center}
@@ -316,7 +328,7 @@ jobs:
           cat > "$RUNNER_TEMP/roster-route.json" <<'ROUTE'
           [{"id":"01-gun-ember","mode":"gun","role":"ember","title":"Ember | current in-game stock art","frames":192,"start_seconds":0,"end_seconds":8},{"id":"02-gun-rattler","mode":"gun","role":"rattler","title":"Rattler | current in-game stock art","frames":192,"start_seconds":8,"end_seconds":16},{"id":"03-gun-sundog","mode":"gun","role":"sundog","title":"Sundog | current in-game stock art","frames":192,"start_seconds":16,"end_seconds":24},{"id":"04-gun-arcwell","mode":"gun","role":"arcwell","title":"Arcwell | current in-game stock art","frames":192,"start_seconds":24,"end_seconds":32},{"id":"05-gun-zenith","mode":"gun","role":"zenith","title":"Zenith | current in-game stock art","frames":192,"start_seconds":32,"end_seconds":40},{"id":"06-npc-ticket","mode":"npc","role":"ticket","title":"Mara Vale | current First Watch cast","frames":192,"start_seconds":40,"end_seconds":48},{"id":"07-npc-vance","mode":"npc","role":"vance","title":"Doc Vance | current First Watch cast","frames":192,"start_seconds":48,"end_seconds":56},{"id":"08-npc-pilar","mode":"npc","role":"pilar","title":"Pilar Reyes | current First Watch cast","frames":192,"start_seconds":56,"end_seconds":64},{"id":"09-npc-deacon","mode":"npc","role":"deacon","title":"Deacon Shaw | current First Watch cast","frames":192,"start_seconds":64,"end_seconds":72},{"id":"10-npc-lyle","mode":"npc","role":"lyle","title":"Lyle | current First Watch cast","frames":192,"start_seconds":72,"end_seconds":80},{"id":"11-npc-nettie","mode":"npc","role":"nettie","title":"Nettie | current First Watch cast","frames":192,"start_seconds":80,"end_seconds":88}]
           ROUTE
-          echo 'b89c33fa10402399111d97f3efab42fd02394bc76859dfde4d689d269c870ba8  '"$RUNNER_TEMP/current_roster.gd" | sha256sum -c -
+          echo 'f7d631945cbd040e63b39b21746a933921f0e05e9b13c7ac835e3230c91e5e74  '"$RUNNER_TEMP/current_roster.gd" | sha256sum -c -
           echo 'ad962c874bea4b7e9af47999bb01a4a1b97a21d0abc76bee3b000a284c4111e7  '"$RUNNER_TEMP/roster-route.json" | sha256sum -c -
           cp "$RUNNER_TEMP/roster-route.json" "$RUNNER_TEMP/roster-capture/route.json"
       - name: Restore exact prior disposable R005 only for actual named cast normal Continue
@@ -436,93 +448,3 @@ jobs:
           path: ${{ runner.temp }}/roster-capture
           retention-days: 7
           if-no-files-found: error
-  assemble:
-    needs: capture
-    if: ${{ success() }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: 64ab9cb8be5047fa8af4b9f7af919e3cab721458
-          fetch-depth: 1
-          persist-credentials: false
-      - name: Reconfirm actual current source before assembling
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
-          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_SHA"
-          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$EXPECTED_INPUT"
-          git diff HEAD --exit-code -- src content assets tools
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: Roster-current64ab-*
-          path: captured
-          merge-multiple: false
-      - name: Install ffmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - name: Assemble and verify all 2112 actual decoded frames
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          import pathlib as P,json,hashlib,subprocess as S,re,math,os
-          C=os.environ['SOURCE_SHA'];T=os.environ['SOURCE_TREE'];D=os.environ['EXPECTED_INPUT']
-          expect=["01-gun-ember","02-gun-rattler","03-gun-sundog","04-gun-arcwell","05-gun-zenith","06-npc-ticket","07-npc-vance","08-npc-pilar","09-npc-deacon","10-npc-lyle","11-npc-nettie"];root=P.Path('captured');out=P.Path('assembled');out.mkdir()
-          def sha(p):
-           h=hashlib.sha256()
-           with p.open('rb') as f:
-            for b in iter(lambda:f.read(1024*1024),b''):h.update(b)
-           return h.hexdigest()
-          def probe(p,n):
-           r=json.loads(S.check_output(['ffprobe','-v','error','-count_frames','-show_streams','-show_format','-of','json',str(p)]));ss=r['streams'];assert len(ss)==1
-           s=ss[0];assert s['codec_type']=='video' and s['codec_name']=='h264' and s['pix_fmt']=='yuv420p' and s['width']==1280 and s['height']==720 and s['avg_frame_rate']=='24/1' and s['r_frame_rate']=='24/1' and int(s['nb_read_frames'])==n and abs(float(r['format']['duration'])-n/24)<=1/24+1e-5
-           return tuple(s.get(k) for k in ('codec_name','profile','pix_fmt','width','height','time_base','sample_aspect_ratio'))
-          def md5_frames(p):
-           s=S.check_output(['ffmpeg','-v','error','-xerror','-i',str(p),'-map','0:v:0','-pix_fmt','yuv420p','-f','framemd5','-'],text=True)
-           vals=[l.split(',')[-1].strip() for l in s.splitlines() if l.strip() and not l.startswith('#')];assert all(re.fullmatch('[0-9a-f]{32}',x) for x in vals);return vals
-          folders=sorted(x for x in root.iterdir() if x.is_dir());assert len(folders)==11 and {x.name for x in folders}=={'Roster-current64ab-'+x for x in expect}
-          route=folders[0].joinpath('route.json').read_bytes();assert hashlib.sha256(route).hexdigest()=='ad962c874bea4b7e9af47999bb01a4a1b97a21d0abc76bee3b000a284c4111e7';seen={}
-          for f in folders:
-           assert f.joinpath('route.json').read_bytes()==route
-           for nm in ('source.txt','source-after.txt'):assert f.joinpath(nm).read_text().splitlines()[:2]==[C,T]
-           for nm in ('render-input-sha.txt','render-input-sha-after.txt'):assert f.joinpath(nm).read_text().strip()==D
-           mp=sorted(f.glob('clips/*.mp4'));rs=sorted(f.glob('clips/*.json'));assert len(mp)==len(rs)==1 and {x.stem for x in mp}=={x.stem for x in rs}
-           for p in mp:
-            assert p.stem in expect and p.stem not in seen;v=json.loads(p.with_suffix('.json').read_text());assert sha(p.with_suffix('.log'))==v['log_sha256'];seen[p.stem]=(p,v)
-          assert set(seen)==set(expect)
-          shots=json.loads(route);assert [s['id'] for s in shots]==expect;expected={s['id']:s for s in shots}
-          allmd=[];params=None;rows=[];lines=[]
-          for i,k in enumerate(expect):
-           p,v=seen[k];s=expected[k];obs=v['observations'];assert v['id']==k and v['mode']==s['mode'] and v['role']==s['role'] and v['title']==s['title'] and v['source_commit']==C and v['source_tree']==T and v['render_input_sha256']==D and v['frames']==192 and all(type(v[x]) is int and v[x]==0 for x in ('native_exit','wrapper_exit','log_exit')) and v['profile']=='current_public_source_no_private_payloads'
-           assert obs['visible_mesh_count']>0
-           if s['mode']=='gun':assert obs['actual_fired_events']>=2 and obs['actual_reload_active'] is True
-           else:assert obs['actual_source'] in ('res://first_watch/actors/male.glb','res://first_watch/actors/female.glb') and obs['distinct_sample_poses']>=3 and obs['bone_count']>0
-           hs=v['frame_sha256'];assert len(hs)==192 and len(set(hs))>120 and all(re.fullmatch('[0-9a-f]{64}',x) for x in hs)
-           assert sha(p)==v['video_sha256'] and p.stat().st_size==v['video_bytes'];q=probe(p,192);params=q if params is None else params;assert q==params
-           fm=md5_frames(p);assert len(fm)==192 and len(set(fm))>1;allmd+=fm;rows.append({'id':k,'title':s['title'],'mode':v['mode'],'role':v['role'],'observations':obs,'start_seconds':i*8,'end_seconds':(i+1)*8,'decoded_frames':192,'video_sha256':v['video_sha256'],'video_bytes':v['video_bytes']});lines.append("file '"+str(p.resolve())+"'")
-          concat=out/'concat.txt';concat.write_text('\n'.join(lines)+'\n');dest=out/'Lone-Star-Current-Guns-and-NPCs.mp4'
-          S.run(['ffmpeg','-v','error','-xerror','-f','concat','-safe','0','-i',str(concat),'-map','0:v:0','-c','copy','-an','-movflags','+faststart',str(dest)],check=True)
-          probe(dest,2112);actual=md5_frames(dest);assert actual==allmd and len(actual)==2112;assert dest.stat().st_size<=90_000_000
-          (out/'receipt.json').write_text(json.dumps({'source_commit':C,'source_tree':T,'render_input_sha256':D,'workflow_run_id':os.environ['GITHUB_RUN_ID'],'profile':'current_public_source_no_private_payloads','known_private_art_fallback':True,'mutants_omitted':'Original Codex fitted private variants unavailable; no placeholder or substitute mutant footage.','legacy_cast_omitted':'No live tracked original visual source for other legacy cast in public profile.','scope':'actual isolated current gun actions and live actual First Watch named NPC idle/ambient motion; not campaign progress','audio':False,'resolution':[1280,720],'fps':24,'clip_count':11,'decoded_frames':2112,'duration_seconds':88,'video_sha256':sha(dest),'video_bytes':dest.stat().st_size,'actual_all_decoded_frames_match_original_order':True,'route':rows,'route_manifest_sha256':hashlib.sha256(route).hexdigest()},indent=2)+'\n');(out/'route.json').write_bytes(route);concat.unlink()
-          print('CURRENT_ROSTER_ASSEMBLED_ACTUAL',sha(dest),dest.stat().st_size,len(actual))
-          PY
-      - name: Reconfirm current exact source after assembling
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
-          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_SHA"
-          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$EXPECTED_INPUT"
-          git diff HEAD --exit-code -- src content assets tools
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Roster-current64ab-final-verified
-          path: assembled/
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 7
