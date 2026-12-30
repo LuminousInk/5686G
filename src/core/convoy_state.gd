@@ -132,7 +132,7 @@ static func valid(record, number) -> bool:
 		return false
 	if not record.route is String or not record.visited is bool or not record.memorial is bool:
 		return false
-	if not record.tracked is String or not (record.tracked=="" or record.tracked in CREW or record.tracked in COSTS or record.tracked in FINDS or record.tracked=="fire"):
+	if not record.tracked is String or not (record.tracked=="" or record.tracked in CREW or record.tracked in COSTS or record.tracked in FINDS or record.tracked in ["fire","chair"]):
 		return false
 	if not record.route.is_empty() and record.route not in record.heard:
 		return false

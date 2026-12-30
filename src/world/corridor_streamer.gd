@@ -40,7 +40,7 @@ var sector := ""
 
 func setup(owner_world: Node3D) -> void:
 	profile = owner_world.relief
-	if profile.antone_generation == AntoneDispatch.Gate.V2:
+	if AntoneDispatch.uses_v2(profile.antone_generation):
 		southern = AntoneDispatch.publisher_for(profile.antone_generation)
 	budget = owner_world.budget
 	atlas_offset = owner_world.position
