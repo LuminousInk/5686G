@@ -76,6 +76,9 @@ jobs:
           sidecars={}
           prefix_re=re.compile(r"^(.*-[0-9a-f]{32})\.")
           audio={".ogg",".wav",".mp3",".flac",".mid",".opus",".aac"}
+          actual_prefixes={prefix_re.match(p.name).group(1) for p in (cache/"imported").iterdir() if prefix_re.match(p.name)}
+          expected_orphans={"addons/road-generator/resources/road_segment.png","addons/proton_scatter/icons/up.svg","addons/proton_scatter/icons/right.svg","addons/proton_scatter/icons/enabled.svg","addons/proton_scatter/icons/down.svg","addons/proton_scatter/icons/disabled.svg"}
+          inactive_orphans=[]
           for directory,sub,files in os.walk(src,followlinks=True):
               sub[:]=[x for x in sub if x!=".godot"]
               for name in files:
@@ -85,7 +88,13 @@ jobs:
                   match=re.search(r'^source_file="res://([^"\n]+)"',text,re.M)
                   if not match:continue
                   source=src/match.group(1)
-                  assert source.is_file(),str(source)
+                  destinations=re.findall(r'"res://(\.godot/imported/[^"\n]+)"',text)
+                  if not source.is_file():
+                      assert match.group(1) in expected_orphans, str(source)
+                      prefixes=[prefix_re.match(pathlib.Path(dest).name) for dest in destinations]
+                      assert prefixes and all(x and x.group(1) not in actual_prefixes for x in prefixes),("orphan unexpectedly imported",str(source))
+                      inactive_orphans.append({"missing_source":match.group(1),"tracked_sidecar":str(p.relative_to(cwd)),"sidecar_sha256":sha(p),"actual_cache_members":0})
+                      continue
                   assoc={"source":str(source.relative_to(cwd)),"source_sha256":sha(source),"source_bytes":source.stat().st_size,"sidecar":str(p.relative_to(cwd)),"sidecar_sha256":sha(p),"audio_omitted":source.suffix.lower() in audio}
                   for dest in re.findall(r'"res://(\.godot/imported/[^"\n]+)"',text):
                       prefix=prefix_re.match(pathlib.Path(dest).name)
@@ -93,6 +102,7 @@ jobs:
                       key=prefix.group(1)
                       if key in sidecars:assert sidecars[key]["source_sha256"]==assoc["source_sha256"],(key,sidecars[key],assoc)
                       sidecars[key]=assoc
+          assert {r["missing_source"] for r in inactive_orphans}==expected_orphans,inactive_orphans
           groups_by_source={}
           omitted=[]
           for p in sorted((cache/"imported").iterdir()):
@@ -137,7 +147,7 @@ jobs:
           if current:parts.append(groupzip("part-%02d.zip"%len(parts),current))
           assert 0<len(parts)<=12 and sum(g["uncompressed_bytes"] for g in parts)<=768*1024*1024
           assert len({r["path"] for g in [metadata]+parts for r in g["files"]})==sum(len(g["files"]) for g in [metadata]+parts)
-          manifest={"source":"ed060624572aa10652a52bdb2c2e41f94758b035","tree":"5baf01d78d0ba9c07104eab03473ee3764e45d29","input_digest":"906888e2ab351c3438ee312f7fc9bf4a4a857265105d174f6a4791e303b0a50b","godot_version":(out/"godot-version.txt").read_text().strip(),"godot_executable_sha256":(out/"godot-executable.sha256").read_text().strip(),"scope":"native exact stock import cache only, no private assets, no imported audio, no executable/export, no owner world claim","metadata":metadata,"parts":parts,"omitted_audio":omitted,"generated_metadata":generated,"total_uncompressed":sum(g["uncompressed_bytes"] for g in [metadata]+parts),"total_zip_bytes":sum(g["bytes"] for g in [metadata]+parts)}
+          manifest={"source":"ed060624572aa10652a52bdb2c2e41f94758b035","tree":"5baf01d78d0ba9c07104eab03473ee3764e45d29","input_digest":"906888e2ab351c3438ee312f7fc9bf4a4a857265105d174f6a4791e303b0a50b","godot_version":(out/"godot-version.txt").read_text().strip(),"godot_executable_sha256":(out/"godot-executable.sha256").read_text().strip(),"scope":"native exact stock import cache only, no private assets, no imported audio, no executable/export, no owner world claim","metadata":metadata,"parts":parts,"omitted_audio":omitted,"inactive_preexisting_orphan_sidecars":inactive_orphans,"generated_metadata":generated,"total_uncompressed":sum(g["uncompressed_bytes"] for g in [metadata]+parts),"total_zip_bytes":sum(g["bytes"] for g in [metadata]+parts)}
           (out/"cache-manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
           print("CACHE_ACTUAL",len(parts),manifest["total_uncompressed"],manifest["total_zip_bytes"],"omitted_audio",len(omitted))
           with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write(f"groups={len(parts)}\n")
