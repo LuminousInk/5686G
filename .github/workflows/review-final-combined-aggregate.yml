@@ -1,0 +1,190 @@
+name: Exact Q aggregate actual 18-view and Phase3 evidence without rendering
+on:
+  push:
+    branches: [review/final-combined-aggregate-20261230]
+    paths: [.github/workflows/review-final-combined-aggregate.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      FINAL_SOURCE: 578283f8437ca2bcfd038f439366bfcfbd38cc0d
+      FINAL_TREE: 38f89827c0536402c650172dd754e0da0929c6cf
+      FINAL_INPUT_SHA: 540866be2479a768ffd1cf4fdc5251081d1e52f0be289507410fe002eac87856
+      QA_TIMEOUT: 2400s
+      LP_NUM_THREADS: '4'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 578283f8437ca2bcfd038f439366bfcfbd38cc0d
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Confirm immutable public source and pinned historical baseline
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$FINAL_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(git rev-parse HEAD:tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test ! -e tools/capture_teardown.gd
+          if ! git cat-file -e 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{commit}; then
+            git fetch --no-tags --depth=1 origin 78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          fi
+          test "$(git rev-parse 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{tree})" = 2c19d1d01327ae1c38f602318e203b4c07284b0a
+          original=0508be97326047c93b5d9e204229f8f3b0b66b14
+          if ! git cat-file -e "$original^{commit}"; then
+            git fetch --no-tags --depth=1 origin "$original"
+          fi
+          test "$(git rev-parse "$original^{tree}")" = 6d42a0f2e01f246aa1bff5d205af131b67c7f1be
+          python - <<'PY'
+          import subprocess
+          approved={"tools/check_hud.py":"a758e61c189b4d3d631bae98d148cb4cb664074d","tools/yard_current_reference.json":"121173e3ff5c7217c438a511171218a6f62aa5f9","artifacts/yard_current/0508be97/04_shed9_west_yard_gi_off.png":"5df65d9910c34d97da953584d4eb7bda65cc5c70","artifacts/yard_current/0508be97/04_shed9_west_yard_gi_on.png":"564cb637b9ec8466a09019e2d15a8742e90a86ea"}
+          changed=subprocess.check_output(["git","diff","--name-only","0508be97326047c93b5d9e204229f8f3b0b66b14","HEAD"],text=True).splitlines()
+          assert sorted(changed)==sorted(approved),(changed,approved)
+          assert len(changed)==len(set(changed)) and all(p.startswith("artifacts/yard_current/") or p in {"tools/check_hud.py","tools/yard_current_reference.json"} for p in changed)
+          for path,expected in approved.items():
+              assert subprocess.check_output(["git","rev-parse","HEAD:"+path],text=True).strip()==expected,path
+          PY
+          git diff "$original" HEAD --exit-code -- src content assets tools/evidence.py tools/capture_bookmarks.gd tools/render_qa.sh tools/check_budget.py tools/world_budget.py tools/verify.sh
+          git diff HEAD --exit-code -- src content tools assets
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/current-evidence"
+          printf '%s\n' "$FINAL_SOURCE" "$FINAL_TREE" > "$RUNNER_TEMP/current-evidence/source.txt"
+          git status --short
+          test "$(git rev-parse HEAD:tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          python -c 'import sys; sys.path.insert(0,"tools"); import evidence; print(evidence.inputs())' > "$RUNNER_TEMP/current-evidence/render-inputs.txt"
+          test "$(cat "$RUNNER_TEMP/current-evidence/render-inputs.txt")" = "$FINAL_INPUT_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing Python dependencies
+        run: python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+      - name: Authenticate and verify actual source-matched evidence then run original world budget tool
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/final-evidence"
+          mkdir -p "$out"
+          fetch() {
+            curl --fail --silent --show-error --location --proto '=https' \
+              --header "Authorization: Bearer $GH_TOKEN" \
+              --header "Accept: application/vnd.github+json" \
+              --header "X-GitHub-Api-Version: 2022-11-28" \
+              --output "$out/$2" \
+              "https://api.github.com/repos/LuminousInk/5686G/actions/artifacts/$1/zip"
+          }
+          fetch 18213748505 original.zip
+          fetch 18215976355 recovery.zip
+          fetch 18216930364 native.zip
+          fetch 18215114978 walk.zip
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          from hashlib import sha256
+          from PIL import Image
+          from io import BytesIO
+          import json,re
+          import os,sys
+          sys.path.insert(0,"tools")
+          import evidence
+          root=Path(os.environ["RUNNER_TEMP"])/"final-evidence"
+          expected={"walk.zip":"d70b83991b90a888835e0907ca8050e5881cee2ab6e17d23cfc3b4d7eed7b541","native.zip":"c3f1989335a0fd6f4eeea0830262d5ae230d808fcde1e110ca27caa04789e450","recovery.zip":"8ddc96961d7a77832bd0068c31f6e0bbdda8a7358f8a00053efb82a5fb5e7092"}
+          source="578283f8437ca2bcfd038f439366bfcfbd38cc0d";tree="38f89827c0536402c650172dd754e0da0929c6cf";digest="540866be2479a768ffd1cf4fdc5251081d1e52f0be289507410fe002eac87856"
+          for n,h in expected.items():
+           assert sha256((root/n).read_bytes()).hexdigest()==h
+          z,w,v=[ZipFile(root/n) for n in ("recovery.zip","walk.zip","native.zip")]
+          old=ZipFile(root/"original.zip")
+          assert sha256((root/"original.zip").read_bytes()).hexdigest()=="a0a2741bb31ffd5bb6bb37f122bb68df49d18a916f576abd0c977ec6d196aa05"
+          assert evidence.inputs()==digest
+          for q in (z,w,v,old):
+           assert q.testzip() is None and len(q.namelist())==len(set(q.namelist()))
+          for q in (z,w,v):
+           assert q.read("source.txt").decode().splitlines()==[source,tree]
+           assert q.read("render-inputs.txt").decode().strip()==digest
+           assert q.read("renderer-packages.txt")==z.read("renderer-packages.txt")
+           assert q.read("godot-version.txt")==z.read("godot-version.txt")
+          assert "world-walk-gdb.log" not in w.namelist() and "world-walk-threads.log" not in w.namelist()
+          wt=w.read("world-walk.log").decode(); lines=wt.splitlines()
+          assert w.read("world-status.log").decode().strip()=="ACTUAL_DIAGNOSTIC_EXIT_ZERO walk"
+          assert "POST_QUIT_GDB_ATTACH_BEGIN" not in wt and "QA_NATIVE_STILL_ALIVE_AFTER_CAPTURE" not in wt
+          assert "ACTUAL_WRAPPER_EXIT=0" in lines and "QA_NATIVE_EXIT status=0" in lines
+          assert all(n in lines for n in ("CAPTURE_EVIDENCE_COMMITTED walk","CAPTURE_TEARDOWN_ORIGINAL_FRAME_RETURNED","CAPTURE_TEARDOWN_ZONE_FREED","CAPTURE_TEARDOWN_CAMERA_FREED","CAPTURE_TEARDOWN_EMPTY_FRAME_BEGIN","CAPTURE_TEARDOWN_EMPTY_FRAME_DRAWN","CAPTURE_TEARDOWN_RENDER_SYNC_BEGIN","CAPTURE_TEARDOWN_RENDER_SYNC_DONE","CAPTURE_TEARDOWN_NO_MORE_PRESENTS","CAPTURE_TEARDOWN_QUIT_REQUEST explicit=true success=true"))
+          assert "llvmpipe" in wt.lower() and not re.search(r"SCRIPT ERROR|ERROR:|Parse Error:",wt)
+          oldpaths=json.loads(z.read("original-hold-recovery.json"))["reused_file_sha256"]
+          assert len(oldpaths)==48 and all(z.read(n)==old.read(n) and sha256(z.read(n)).hexdigest()==h for n,h in oldpaths.items())
+          world_status=z.read("world-status.log").decode().splitlines()
+          assert len(world_status)==18 and len([x for x in world_status if x.startswith("ACTUAL_VIEW_PASS ")])==17
+          assert "ACTUAL_VIEW_HOLD walk wrapper=124 log=0" in world_status
+          assert "QA_NATIVE_EXIT status=0" in z.read("world-mission.log").decode().splitlines()
+          assert "ACTUAL_WRAPPER_EXIT=124" in z.read("world-walk.log").decode().splitlines()
+          assert "ACTUAL_WRAPPER_EXIT=124" in old.read("world-walk.log").decode().splitlines()
+          views="highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket poseidon paluxy relief boxcar_gate capitol mission stockyards walk entry chapel".split()
+          for a in views:
+           q=w if a=="walk" else z
+           b=q.read(f"world/{a}.png");m=json.loads(q.read(f"world/{a}.json"))
+           with Image.open(BytesIO(b)) as im: assert im.format=="PNG" and im.size==(1280,720);im.verify()
+           assert "llvmpipe" in m["device"].lower() and min(m["draw_calls"],m["primitives"],m["video_bytes"])>0
+           t=q.read(f"world-{a}.log").decode().splitlines()
+           assert "ACTUAL_WRAPPER_EXIT=0" in t
+           assert "QA_NATIVE_EXIT status=0" in t if a in ("mission","walk","chapel") else "ACTUAL_GODOT_EXIT=0" in t
+          print("World 18 genuine source matched native+wrapper exits, Walk no debugger trigger")
+          assert z.read("phase3_budget.json")==v.read("phase3_budget.json")==z.read("phase3/budget_report.json")
+          phase=json.loads(z.read("phase3_budget.json"));assert phase["pass"] and phase["render_inputs_sha256"]==digest
+          assert len(phase["png_sha256"])==13 and all(sha256(z.read("phase3/"+n)).hexdigest()==h for n,h in phase["png_sha256"].items())
+          assert "RESULT passed=425 failed=0" in v.read("verify.log").decode().splitlines()
+          assert "ACTUAL_Q_FULL_VERIFY_SH_NATIVE_EXIT=0; Walk renderer shutdown remains separate HOLD" in v.read("verify.log").decode().splitlines()
+          print("Actual Phase3 and complete native verify passed; all four archive hashes exact")
+          folder=root/"world"
+          folder.mkdir()
+          for a in views:
+           q=w if a=="walk" else z
+           for ext in ("png","json"):
+            (folder/f"{a}.{ext}").write_bytes(q.read(f"world/{a}.{ext}"))
+           (root/f"world-{a}.log").write_bytes(q.read(f"world-{a}.log"))
+          for n in ("phase3_budget.json","phase3.log","world-status.log","world-walk.log","world-walk-threads.log","prior-world-walk.log","prior-world-walk-threads.log","prior-phase3.log"):
+           (root/("recovery-"+n)).write_bytes(z.read(n))
+          (root/"native-verify.log").write_bytes(v.read("verify.log"))
+          (root/"phase3_budget.json").write_bytes(z.read("phase3_budget.json"))
+          Path("artifacts/phase3_budget.json").write_bytes(z.read("phase3_budget.json"))
+          (root/"world-status-genuine.txt").write_text("\n".join(f"{a}: native exit0 / wrapper exit0" for a in views)+"\n")
+          (root/"evidence-provenance.json").write_text(json.dumps({"source":source,"tree":tree,"render_inputs_sha256":digest,"prior_HOLD":18213748505,"targeted_HOLD":18215976355,"native_gameplay_success":18216930364,"walk_actual_success":18215114978,"exact_zip_sha256":expected|{"original.zip":"a0a2741bb31ffd5bb6bb37f122bb68df49d18a916f576abd0c977ec6d196aa05"},"world_native_exit_zero_count":18,"walk_previous_two_ordinary_shutdown_timeouts":True,"walk_fresh_no_gdb_trigger":True,"gameplay_native_passed":425,"gameplay_native_failed":0,"hold_note":"Earlier intermittent software-Vulkan Walk shutdown remains documented; this actual separate clean view proves true source-matched exit, not general flake elimination."},indent=2)+"\n")
+          
+          PY
+          unset V0_RELAY
+          python tools/world_budget.py "$out/world" 2>&1 | tee "$out/world-budget.log"
+          cp "$out/world/world_budget.json" "$out/world_budget.json"
+          python - <<'PY'
+          from pathlib import Path
+          import json,os,sys
+          sys.path.insert(0,"tools")
+          import evidence
+          root=Path(os.environ["RUNNER_TEMP"])/"final-evidence"
+          world=json.loads((root/"world_budget.json").read_bytes())
+          phase=json.loads((root/"phase3_budget.json").read_bytes())
+          assert world["render_inputs_sha256"]==phase["render_inputs_sha256"]==evidence.inputs()==os.environ["FINAL_INPUT_SHA"]
+          assert world["passed"] and phase["pass"] and len(world["frames"])==len(world["png_sha256"])==18
+          assert world["png_sha256"]==evidence.pngs(root/"world")
+          print("ACTUAL_FULL_SOURCE_MATCHED_REPORTS_PASS",world["peak"],phase["observed_or_upper_bound"])
+          PY
+          (cd "$out"; sha256sum phase3_budget.json world_budget.json > reports.sha256)
+          git diff HEAD --exit-code -- src content tools assets
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: exact-Q-aggregate-actual-reports-and-provenance
+          path: |
+            ${{ runner.temp }}/final-evidence/*.json
+            ${{ runner.temp }}/final-evidence/*.log
+            ${{ runner.temp }}/final-evidence/*.txt
+            ${{ runner.temp }}/final-evidence/*.sha256
+          if-no-files-found: error
+          retention-days: 7
