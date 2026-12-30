@@ -1,0 +1,65 @@
+{
+  "source_commit": "73a0bcfeb1a81918ac922349561c7493d3c4f55e",
+  "resources": {
+    "res://afterstorm/workshop/breaker.gltf": {
+      "git_blob": "17a3b4ece9a95be7705f1a982713390cc35bdcc7",
+      "bytes": 3657
+    },
+    "res://afterstorm/workshop/breaker.bin": {
+      "git_blob": "b00d55596f08c74685fac1f69556608653bd1e45",
+      "bytes": 669000
+    },
+    "res://afterstorm/workshop/semaphore.gltf": {
+      "git_blob": "fd5d5b785d3dd52416bf2c56d277169d80f72c02",
+      "bytes": 3621
+    },
+    "res://afterstorm/workshop/semaphore.bin": {
+      "git_blob": "5f365ec6066a8f97de59aa9e24f12c0a4ae54a40",
+      "bytes": 178356
+    },
+    "res://afterstorm/workshop/bell.gltf": {
+      "git_blob": "246ec38f97641d745013cd01a63b273560fd6351",
+      "bytes": 3594
+    },
+    "res://afterstorm/workshop/bell.bin": {
+      "git_blob": "7e5ba4f9c17302d6a302b7fbe4f52a8ec96382d8",
+      "bytes": 100680
+    },
+    "res://afterstorm/workshop/arrester.gltf": {
+      "git_blob": "334e10763b7b81010ae02ce895e285f7739eab6d",
+      "bytes": 1552
+    },
+    "res://afterstorm/workshop/arrester.bin": {
+      "git_blob": "b967e22910b992fe05b3f2020ae1e88a1c0b7aca",
+      "bytes": 206424
+    },
+    "res://afterstorm/workshop/whistle.gltf": {
+      "git_blob": "39551a5fd8bc7c9047f943fd82b0d97d2dd2125a",
+      "bytes": 4672
+    },
+    "res://afterstorm/workshop/whistle.bin": {
+      "git_blob": "ae4c50ad6787ac7807b79f53d92526c1f41f6b65",
+      "bytes": 758628
+    },
+    "res://afterstorm/workshop/alloy_base.png": {
+      "git_blob": "23f69840d537b3e9076a80be5d50ab047d6303b5",
+      "bytes": 7446402
+    },
+    "res://afterstorm/workshop/alloy_orm.png": {
+      "git_blob": "1de3bdcd9111a0155c37deb702d4daeea2515f75",
+      "bytes": 5685467
+    },
+    "res://afterstorm/workshop/alloy_normal.png": {
+      "git_blob": "edcd9c1c269b1ef05c56edcd182d95974d821f26",
+      "bytes": 6547727
+    },
+    "res://afterstorm/workshop/plates.png": {
+      "git_blob": "ef0e8cd5d8448d7ecf4e847e2455561b7a07a547",
+      "bytes": 2866804
+    },
+    "res://afterstorm/weather/outflow.png": {
+      "git_blob": "eca5b2680ac463883295f19fcbf0c36bb6244489",
+      "bytes": 1630783
+    }
+  }
+}

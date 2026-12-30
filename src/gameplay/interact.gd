@@ -19,6 +19,10 @@ func focus() -> String:
 		if not prompt.is_empty() or not game.convoy.active():
 			return prompt
 	var body = game.aim(3.5)
+	var service = game.get_node_or_null("AfterstormServiceAccess")
+	if is_instance_valid(service):
+		var service_hint: String=service.hint(body)
+		if not service_hint.is_empty():return service_hint
 	if body and body.has_meta("san_antonio_resident"):
 		return body.hint()
 	if body and body.has_meta("san_antonio_note"):
@@ -83,6 +87,9 @@ func use() -> bool:
 			return false
 	var doing := focus()
 	var body = game.aim(3.5)
+	var service = game.get_node_or_null("AfterstormServiceAccess")
+	if is_instance_valid(service) and service.owns(body):
+		return service.use(body)
 	if body and body.has_meta("san_antonio_resident"):
 		return body.use(game)
 	if body and body.has_meta("san_antonio_note"):

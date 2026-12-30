@@ -123,6 +123,11 @@ func _ready() -> void:
 	sounds.score = score
 	storm = Weather.new(self)
 	add_child(storm)
+	# Optional recovered Afterstorm service; First Watch still owns the opening.
+	if OS.get_environment("LONESTAR_AFTERSTORM_SERVICE")=="1":
+		var service_path := "res://afterstorm/current_service_access.gd"
+		if ResourceLoader.exists(service_path,"GDScript"):
+			add_child(load(service_path).new(self))
 	# Only one title/pause owner; retain the existing GameShell outside Claude's Front mode.
 	if not Front.wanted():
 		shell = GameShell.new(self)
