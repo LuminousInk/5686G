@@ -16,6 +16,7 @@ var pin := ""
 var position_3d := Vector3.INF
 var fault := ""
 var fade := .0
+var guidance_hint := ""
 
 
 func _ready() -> void:
@@ -44,6 +45,18 @@ func update(delta: float) -> void:
 	turning = false
 	remaining = .0
 	pin = record.tracked if record.active() else "ticket"
+	guidance_hint = ""
+	# Optional guidance only: the signed convoy has no tracked marker until the
+	# player chooses one. Offer the actual authored lead, never write a route.
+	if record.first_night() and not record.tracked and Prefs.options.guidance:
+		if record.route:
+			pin = "fire"
+			guidance_hint = "Return to the fire when ready"
+		elif record.heard.is_empty() and record.profile.deputy in ConvoyState.CREW and w.camp.usable(record.profile.deputy):
+			pin = record.profile.deputy
+			guidance_hint = "Speak to "+ConvoyState.CREW[pin].name
+		elif not record.heard.is_empty():
+			guidance_hint = "Choose a route on the TX-77"
 	if position_3d.is_finite():
 		position_3d = Vector3.INF
 	if pin and Prefs.options.guidance and not game.car.driving:
@@ -73,10 +86,12 @@ func _draw() -> void:
 			_prompt(center)
 		if not record.active() or appearance>.0:
 			_heading(record)
+		elif guidance_hint:
+			_guidance_chip()
 		if record.active():
 			_stocks()
 		elif not action and appearance>.0:
-			var hint := "L    Walk       R    Look" if pad else "W A S D    Walk        Mouse    Look"
+			var hint := "Left thumb walks / right thumb looks" if Front.touch else "L    Walk       R    Look" if pad else "W A S D    Walk        Mouse    Look"
 			_badge(Rect2(center.x-168,size.y-99,336,43),hint,22,IVORY)
 		if not left and w.game.ttl>0:
 			_toast(w.game.message)
@@ -99,15 +114,33 @@ func _heading(record: ConvoyState) -> void:
 	if record.active():
 		detail = "FIRST WATCH   /   "+record.profile.company.to_upper()
 		label = "Listen to your crew"
-		if record.route:
+		if guidance_hint:
+			label = guidance_hint
+		elif record.route:
 			label = "Return to the fire when ready"
 		elif record.heard:
 			label = "Choose a route on the TX-77"
+	if _portrait_touch():
+		var rect := Rect2(14.,size.y*.155,size.x-28.,60.)
+		box(rect,Color("10130fea"),5,Color(gold,.44),1)
+		ink(Rect2(rect.position+Vector2(10.,2.),Vector2(rect.size.x-20.,23.)),detail,TYPE,15,Color(gold,alpha),0,true)
+		ink(Rect2(rect.position+Vector2(10.,24.),Vector2(rect.size.x-20.,33.)),label,LABEL,25,Color(BONE,alpha),0,true)
+		return
 	var width := maxf(366.,type_size(TYPE,detail,17).x+46)
 	ramp(Rect2(p-Vector2(18,17),Vector2(width+94,97)),Color(h,h.a*alpha),Color(h,0),true)
 	draw_rect(Rect2(p.x-6,p.y+1,3,59),Color(gold,alpha))
 	ink(Rect2(p+Vector2(12,-3),Vector2(width,28)),detail,TYPE,17,Color(gold,alpha),0,true)
 	ink(Rect2(p+Vector2(12,18),Vector2(width,49)),label,LABEL,31,Color(BONE,alpha),0,true)
+
+
+func _portrait_touch() -> bool:
+	return Front.touch and size.x<size.y
+
+
+func _guidance_chip() -> void:
+	var width := minf(maxf(220.,type_size(BODY,guidance_hint,21).x+28.),size.x-28.)
+	var p := Vector2(14.,size.y*.155) if _portrait_touch() else Vector2(30.,24.)
+	_badge(Rect2(p,Vector2(width,40.)),guidance_hint,21,IVORY)
 
 
 func _badge(r: Rect2, text: String, px: int, tint: Color) -> void:
@@ -116,19 +149,30 @@ func _badge(r: Rect2, text: String, px: int, tint: Color) -> void:
 
 
 func _toast(text: String) -> void:
-	var wid := clampf(type_size(BODY,text,24).x+56,300.,size.x-310)
+	if _portrait_touch():
+		_badge(Rect2(14.,size.y*.30,size.x-28.,48.),text,21,IVORY)
+		return
+	var wid := clampf(type_size(BODY,text,24).x+56,300.,maxf(300.,size.x-310))
 	_badge(Rect2((size.x-wid)*.5,size.y-94,wid,46),text,24,IVORY)
 
 
 func _prompt(center: Vector2) -> void:
 	var label := action
+	if _portrait_touch():
+		var r := Rect2(14.,size.y*.365,size.x-28.,56.)
+		box(r,Color("0b0e0bee"),5,Color(RIM,.46),1)
+		var cap := Rect2(r.position+Vector2(8.,8.),Vector2(64.,40.))
+		box(cap,gold,3)
+		ink(cap,"TALK" if label.begins_with("Talk") else "TAKE" if label.begins_with("Collect") or label.begins_with("Loot") else "USE",LABEL,19,BLACK,1)
+		paragraph(Rect2(r.position+Vector2(82.,7.),Vector2(r.size.x-90.,46.)),label,BODY,18,BONE)
+		return
 	var px: int = 25+Prefs.options.text*3
 	var width := minf(type_size(BODY,label,px).x+87,size.x-180.)
 	var p := Vector2(center.x-width*.5,size.y*.72)
 	box(Rect2(p,Vector2(width,50.)),Color("0b0e0bee"),5,Color(RIM,.46),1)
 	var cap := Rect2(p+Vector2(9,8),Vector2(40,34))
 	box(cap,gold,3)
-	ink(cap,"A" if pad else "E",LABEL,23,BLACK,1)
+	ink(cap,"USE" if Front.touch else "A" if pad else "E",LABEL,19 if Front.touch else 23,BLACK,1)
 	ink(Rect2(p+Vector2(63,0),Vector2(width-74,50)),label,BODY,px,BONE)
 
 
@@ -172,7 +216,10 @@ func _stocks() -> void:
 	var p := Vector2(30,size.y-64)
 	var low: bool = w.ledger.days("water")<2 or w.ledger.days("food")<2
 	var supplies := "%dd water    /    %dd food" % [w.ledger.days("water"),w.ledger.days("food")]
+	if _portrait_touch():
+		_badge(Rect2(14.,size.y*.235,size.x-28.,38.),supplies,19,ALERT if low else IVORY)
+		return
 	var area := Rect2(p,Vector2(258,39))
 	box(area,Color("11140feb"),5)
 	ink(area.grow_individual(-12,0,-12,0),supplies,TYPE,18,ALERT if low else IVORY,1)
-	_badge(Rect2(size.x-193,p.y,162,39),("View" if pad else "Tab")+"    TX-77",20,gold)
+	_badge(Rect2(size.x-193,p.y,162,39),("TX-77" if Front.touch else ("View" if pad else "Tab")+"    TX-77"),20,gold)
