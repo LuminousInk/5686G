@@ -47,10 +47,10 @@ static func decode(text: String) -> Dictionary:
 	var doc = parser.data
 	if not exact(doc,["schema_version","zone_id","day","wave_completed","player","buildings","runtime"]):
 		return {}
-	if not integer(doc.schema_version,VERSION,VERSION) or not doc.zone_id is String or doc.zone_id!="roundhouse" or not integer(doc.day,1,1) or not integer(doc.wave_completed,0,50):
+	if not integer(doc.schema_version,VERSION,VERSION) or not doc.zone_id is String or doc.zone_id!="roundhouse" or not integer(doc.day,1,9999) or not integer(doc.wave_completed,0,50):
 		return {}
 	var p = doc.player
-	if not exact(p,["hp","equipped_weapon_id","inventory"]) or not p.equipped_weapon_id is String or not integer(p.hp,0,315):
+	if not exact(p,["hp","equipped_weapon_id","inventory"]) or not p.equipped_weapon_id is String or not integer(p.hp,0,383):
 		return {}
 	var state = doc.runtime
 	if state is Dictionary and not state.has("junk"):
@@ -73,7 +73,15 @@ static func decode(text: String) -> Dictionary:
 		state.plots = []
 	if not state.has("story"):
 		state.story = null
-	if not exact(state,["sector_deltas","story","plots","wires","stock","vehicle","armory","progress","junk","pose","rounds","ap","looted","history","flags","merchant","dummy_hp"]):
+	var required := ["sector_deltas","story","plots","wires","stock","vehicle","armory","progress","junk","pose","rounds","ap","looted","history","flags","merchant","dummy_hp"]
+	if state.has("convoy"):
+		required.append("convoy")
+		if not ConvoyState.valid(state.convoy,doc.day):
+			return {}
+	elif doc.day!=1 or p.hp>315:
+		# Ordinary/legacy saves keep their existing structural day and HP limits.
+		return {}
+	if not exact(state,required):
 		return {}
 	if not state.pose is Array or state.pose.size()!=5:
 		return {}
