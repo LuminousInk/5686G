@@ -37,7 +37,13 @@ func setup(owner_front) -> void:
 			route = child
 
 
+func travel_desk_open() -> bool:
+	return is_instance_valid(game.watch) and is_instance_valid(game.watch.host) and is_instance_valid(game.watch.host.menu) and game.watch.host.menu.opened
+
+
 func current() -> String:
+	if travel_desk_open():
+		return "travel_desk"
 	if game.watch and game.watch.busy():
 		return "first_watch"
 	if front.state:
@@ -163,7 +169,7 @@ func lay() -> void:
 			pad("Enter","SELECT",70,210,48)
 			pad("Tab","CLOSE",70,-62,44)
 			Layout.wrist_tabs(self)
-		"front","page","first_watch":
+		"front","page","first_watch","travel_desk":
 			pass
 		_:
 			pad("Escape","BACK" if mode!="pause" else "RESUME",70,-62,44)
@@ -198,6 +204,10 @@ func key(code: int) -> void:
 	event.keycode = code
 	event.physical_keycode = code
 	event.pressed = true
+	# Android Back enters here. The actual host Desk owns it while open.
+	if travel_desk_open():
+		get_viewport().push_input(event)
+		return
 	if game.watch and game.watch.handle(event):
 		return
 	route._unhandled_input(event)
@@ -214,7 +224,11 @@ func click(at: Vector2) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if (event is InputEventScreenTouch or event is InputEventScreenDrag) and current()!=mode:release()
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		if current()!=mode:release()
+		# Descendant input runs before the beta host. Let its open Desk
+		# receive this exact event after releasing any held game input.
+		if mode=="travel_desk":return
 	if mode=="first_watch" and (event is InputEventScreenTouch or event is InputEventScreenDrag):
 		game.watch.handle(event)
 		get_viewport().set_input_as_handled()
