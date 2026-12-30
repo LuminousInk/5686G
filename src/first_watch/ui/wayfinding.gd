@@ -209,7 +209,17 @@ func _marker() -> void:
 	if turning:
 		tag = "›   " + tag
 	var wid := clampf(type_size(BODY,tag,21).x+29,102,241)
-	_badge(Rect2(clampf(px-wid*.5,20.,size.x-wid-20.),p.y-49,wid,34),tag,21,IVORY)
+	_badge(_bearing_label_rect(px,p,wid),tag,21,IVORY)
+
+
+func _bearing_label_rect(px: float, anchor: Vector2, width: float) -> Rect2:
+	var rect := Rect2(clampf(px-width*.5,20.,size.x-width-20.),anchor.y-49.,width,34.)
+	# Keep the actual bearing label clear of the reflowed portrait action prompt.
+	# The arrow still points to its existing target; the label only shifts below it.
+	var prompt := Rect2(14.,size.y*.365,size.x-28.,56.)
+	if _portrait_touch() and not action.is_empty() and rect.intersects(prompt):
+		rect.position.y = maxf(anchor.y+14.,prompt.end.y+8.)
+	return rect
 
 
 func _stocks() -> void:
