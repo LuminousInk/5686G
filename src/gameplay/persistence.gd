@@ -7,6 +7,7 @@ const TEMPLE_SLOT := "user://temple.v1.json"
 const RELIEF_SLOT := "user://relief.v1.json"
 var slot := RELIEF_SLOT
 var owed := false
+var retry_at := 0
 
 
 func _init(session) -> void:
@@ -90,13 +91,21 @@ func save_game() -> bool:
 
 # A wave won at the wheel cannot be saved there. Keep it owed and pay it once the driver is out.
 func checkpoint() -> void:
+	retry_at = 0
 	owed = not save_game() and game.car.driving
 
 
 func settle() -> void:
-	if owed and not game.car.driving and not game.yard.defense.active and game.hp>0:
-		game.notify("Progress saved" if save_game() else "Cannot save now")
+	if not owed or game.car.driving or game.yard.defense.active or game.hp<=0 or Engine.get_physics_frames()<retry_at:
+		return
+	if save_game():
+		game.notify("Progress saved")
+	elif retry_at==0:
+		retry_at = Engine.get_physics_frames()+2*Engine.physics_ticks_per_second
+		game.notify("Save delayed   ·   Retrying")
+	else:
 		owed = false
+		game.notify("Could not save   ·   Try saving again")
 
 
 func load_game() -> bool:

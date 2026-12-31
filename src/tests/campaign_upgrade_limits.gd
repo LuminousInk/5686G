@@ -77,9 +77,78 @@ func storage(game, old: String, destination: String) -> void:
 	check(not game.saves.restore(JSON.stringify(bad)) and game.saves.snapshot()==before,"reject overflow after losing a tier")
 
 
+# A single-enemy counted drill runs the real wave completion and automatic
+# Front payout. Resolve combat with fixture damage while still at the wheel.
+func win_at_wheel(game) -> bool:
+	var defense = game.yard.defense
+	game.player.position = game.car.position+Vector3.LEFT*2.
+	if not game.car.enter_vehicle() or not defense.start_custom([{"enemy_id":"skitter","count":1}],[],"drill",true):
+		return false
+	for i in 30:
+		await physics_frame
+		if game.front.fighting and defense.attackers:
+			break
+	for attacker in defense.attackers.duplicate():
+		game.hurt(attacker,9999)
+	# Enemy drops precede the wave reward.
+	var expected: Dictionary = game.bag.stock.duplicate()
+	for id in Front.SUPPLIES:
+		expected[id] = game.bag.count(id)+Front.SUPPLIES[id]
+	for i in 30:
+		await physics_frame
+		if game.saves.owed:
+			return not defense.active and game.car.driving and game.bag.stock==expected
+	return false
+
+
+func deferred_wave(game, old: String, destination: String) -> void:
+	var saves = game.saves
+	saves.slot = destination
+	if not check(saves.restore(old) and saves.save_game(),"stage a playable pre-wave save"):
+		return
+	if not game.front:
+		Front.new().setup(game,true)
+	# Each old-save reload would otherwise schedule the unrelated prologue raid.
+	game.director.set_physics_process(false)
+	var temp := ProjectSettings.globalize_path(destination+".tmp")
+	for trial in ["temporary","persistent","load"]:
+		var before := FileAccess.get_file_as_bytes(destination)
+		var wave: int = game.yard.defense.completed
+		for i in 15:
+			await physics_frame
+		if not check(await win_at_wheel(game),"wave supply payout at the wheel in the "+trial+" case"):
+			return
+		var rewarded: Dictionary = game.bag.stock.duplicate()
+		if not check(FileAccess.get_file_as_bytes(destination)==before and game.car.exit_vehicle(),"defer the win until exit"):
+			return
+		if not check(DirAccess.make_dir_absolute(temp)==OK,"block the first write after exit"):
+			return
+		await physics_frame
+		check(saves.owed and FileAccess.get_file_as_bytes(destination)==before,"keep the failed checkpoint pending")
+		if trial!="persistent":
+			DirAccess.remove_absolute(temp)
+		if trial=="load":
+			check(saves.load_game() and not saves.owed,"loading cancels a pending retry")
+			game.bag.exchange({"caps":1})
+		await physics_frame
+		check(FileAccess.get_file_as_bytes(destination)==before,"no immediate write loop")
+		for i in 2*Engine.physics_ticks_per_second+5:
+			await physics_frame
+		if trial=="persistent":
+			DirAccess.remove_absolute(temp)
+			await physics_frame
+		check(not saves.owed,"retry is bounded")
+		if trial=="temporary":
+			check(saves.load_game() and game.yard.defense.completed==wave+1
+				and game.bag.stock==rewarded,"restored storage keeps exactly one wave and supply payout")
+		else:
+			check(FileAccess.get_file_as_bytes(destination)==before and saves.load_game()
+				and game.yard.defense.completed==wave,"prior slot survives "+trial)
+
+
 func run() -> void:
 	var destination := OS.get_environment("ROUNDHOUSE_TEST_SAVE")
-	for path in [destination,destination+".garage",destination+".storage"]:
+	for path in [destination,destination+".garage",destination+".storage",destination+".wave"]:
 		if destination.is_empty() or FileAccess.file_exists(path) or FileAccess.file_exists(path+".tmp"):
 			print("UPGRADES REFUSED set ROUNDHOUSE_TEST_SAVE to an unused test path")
 			quit(2)
@@ -121,5 +190,6 @@ func run() -> void:
 	check(not game.saves.restore(JSON.stringify(bad)) and game.saves.snapshot()==before,"reject HP without the upgrades")
 	garage(game,old,destination+".garage")
 	storage(game,old,destination+".storage")
+	await deferred_wave(game,old,destination+".wave")
 	print("UPGRADES RESULT failed=",failed)
 	quit(1 if failed else 0)
