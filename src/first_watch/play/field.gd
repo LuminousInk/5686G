@@ -56,7 +56,10 @@ func take(id: String) -> void:
 		game.looted.locker = true
 	w.camp.shop.sync(game.convoy)
 	w.cue("salvage")
-	w.notice(CampLedger.describe(ConvoyState.FINDS[id],true))
+	var receipt := CampLedger.describe(ConvoyState.FINDS[id],true)
+	if ConvoyState.FINDS[id].has("circuitry") and not w.ledger.requirement("randy"):
+		receipt += "   /   Randy's parts ready"
+	w.notice(receipt)
 	w.checkpoint()
 
 
@@ -93,7 +96,10 @@ func fix(id: String) -> void:
 	if id=="randy":
 		game.story.reconcile_convoy_randy()
 	w.cue("repair" if id in ["truck","pickup","outrider","randy","reactor"] else "build")
-	w.notice(Posts.label(id)+" ready"+("   /   Parked in the east bay" if id=="truck" else ""))
+	if id=="randy":
+		w.notice("Randy awake   /   -%d circuitry   /   Reactor unlocked" % ConvoyState.COSTS[id].circuitry)
+	else:
+		w.notice(Posts.label(id)+" ready"+("   /   Parked in the east bay" if id=="truck" else ""))
 	w.back_out()
 	w.checkpoint()
 

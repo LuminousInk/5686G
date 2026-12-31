@@ -169,7 +169,8 @@ func order(r: Rect2) -> void:
 		pair(p+Vector2(0,at),wid,CampLedger.NAMES[key].capitalize(),"%d / %d" % [held,cost],held<cost)
 		at += 42.
 	var need: String = ledger.requirement(selected)
-	ink(Rect2(p+Vector2(0,363),Vector2(wid,39)),need if need else "Ready to build on site",BODY,24,gold if need else lime)
+	var ready := "Ready to wake Randy on site" if selected=="randy" else "Ready to build on site"
+	ink(Rect2(p+Vector2(0,363),Vector2(wid,39)),need if need else ready,BODY,24,gold if need else lime)
 
 
 func rations(r: Rect2) -> void:
