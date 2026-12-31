@@ -7,6 +7,7 @@ const TEMPLE_SLOT := "user://temple.v1.json"
 const RELIEF_SLOT := "user://relief.v1.json"
 var slot := RELIEF_SLOT
 var owed := false
+var retry_at := 0
 
 
 func _init(session) -> void:
@@ -55,6 +56,15 @@ static func kept(quest: QuestEngine) -> Dictionary:
 	return flags
 
 
+# F5 and automatic checkpoints must pass the same checks as Continue.
+# Keep the original encoded bytes, since preparation converts atlas poses.
+func _prepare(text: String, legacy := false, temple := false) -> Dictionary:
+	var prepared := preload("res://gameplay/save_preflight.gd").prepare(game,text,legacy,temple)
+	if prepared.is_empty() or (slot==ConvoyState.SLOT)!=prepared.convoy.active():
+		return {}
+	return prepared
+
+
 func save_game() -> bool:
 	# The signed convoy has its own slot; do not overwrite an ordinary campaign or pre-sign draft.
 	if (slot==ConvoyState.SLOT)!=game.convoy.active() or (game.watch and not game.convoy.active()):
@@ -62,19 +72,18 @@ func save_game() -> bool:
 	if game.car.driving or game.yard.defense.active or game.hp==0:
 		return false
 	var text := JSON.stringify(snapshot(),"",true,true)
-	var doc := SaveManager.decode(text)
-	if doc.is_empty() or not game.car.bay.valid(doc.runtime.vehicle,game.progress) or not game.yard.saved_car_clear(doc.runtime.vehicle,doc.buildings,true):
-		return false
-	if not preload("res://world/sector_delta_validation.gd").valid_world_changes(game,doc.runtime.sector_deltas,doc.runtime.progress.salvaged):
+	if _prepare(text).is_empty():
 		return false
 	var temp := slot+".tmp"
 	var file := FileAccess.open(temp,FileAccess.WRITE)
 	if not file:
 		return false
-	file.store_string(text)
+	var bytes := text.to_utf8_buffer()
+	var ok := file.store_buffer(bytes)
 	file.flush()
-	var ok := file.get_error()==OK
+	ok = ok and file.get_error()==OK
 	file.close()
+	ok = ok and FileAccess.get_file_as_bytes(temp)==bytes
 	ok = ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(temp),ProjectSettings.globalize_path(slot))==OK
 	owed = owed and not ok
 	return ok
@@ -82,13 +91,21 @@ func save_game() -> bool:
 
 # A wave won at the wheel cannot be saved there. Keep it owed and pay it once the driver is out.
 func checkpoint() -> void:
+	retry_at = 0
 	owed = not save_game() and game.car.driving
 
 
 func settle() -> void:
-	if owed and not game.car.driving and not game.yard.defense.active and game.hp>0:
-		game.notify("Progress saved" if save_game() else "Cannot save now")
+	if not owed or game.car.driving or game.yard.defense.active or game.hp<=0 or Engine.get_physics_frames()<retry_at:
+		return
+	if save_game():
+		game.notify("Progress saved")
+	elif retry_at==0:
+		retry_at = Engine.get_physics_frames()+2*Engine.physics_ticks_per_second
+		game.notify("Save delayed   ·   Retrying")
+	else:
 		owed = false
+		game.notify("Could not save   ·   Try saving again")
 
 
 func load_game() -> bool:
@@ -103,8 +120,8 @@ func load_game() -> bool:
 
 
 func restore(text: String, legacy := false, temple := false) -> bool:
-	var prepared := preload("res://gameplay/save_preflight.gd").prepare(game,text,legacy,temple)
-	if prepared.is_empty() or (slot==ConvoyState.SLOT)!=prepared.convoy.active():
+	var prepared := _prepare(text,legacy,temple)
+	if prepared.is_empty():
 		return false
 	var doc: Dictionary = prepared.doc
 	var state: Dictionary = prepared.state
@@ -137,6 +154,7 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 	game.ap = int(state.ap)
 	game.armory.restore(state.armory,doc.player.equipped_weapon_id)
 	game.delay = 0
+	game.seat = 0
 	game.hit = 0
 	var pose: Array = state.pose
 	var p: FPSController = game.player
