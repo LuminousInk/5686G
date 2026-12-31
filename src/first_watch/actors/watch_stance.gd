@@ -68,13 +68,15 @@ static func compatible(extra: AnimationLibrary, key: StringName, s: Skeleton3D) 
 	if not extra or not extra.has_animation(key):
 		return false
 	var motion := extra.get_animation(key)
-	if motion.loop_mode!=Animation.LOOP_LINEAR or motion.length<=.0:
+	if not motion or motion.loop_mode!=Animation.LOOP_LINEAR or not is_finite(motion.length) or motion.length<=.0:
 		return false
 	var required := [&"thigh_l",&"thigh_r",&"foot_l",&"foot_r",&"upperarm_l",&"upperarm_r"]
 	var pelvis := false
 	for i in motion.get_track_count():
 		var path := motion.track_get_path(i)
-		if path.get_concatenated_names()!=&"Rig/Skeleton3D" or path.get_subname_count()!=1 or motion.track_get_key_count(i)==0:
+		if path.get_concatenated_names()!=&"Rig/Skeleton3D" or path.get_subname_count()!=1:
+			return false
+		if not motion.track_is_enabled(i) or motion.track_get_key_count(i)==0:
 			return false
 		var bone := path.get_subname(0)
 		if s.find_bone(bone)<0:

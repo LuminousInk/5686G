@@ -263,9 +263,15 @@ func run() -> void:
 			if actor.action=="rest":
 				break
 			await process_frame
-		for i in 20:
-			await process_frame
 		var rest := "watch/Pistol_Idle_Loop" if r.baked and id=="pilar" else "rest"
+		var looped := false
+		for i in 320:
+			var before: float = actor.anim.current_animation_position
+			await process_frame
+			if actor.anim.current_animation==rest and actor.anim.current_animation_position<before:
+				looped = true
+				break
+		check(looped and watch.chat.person==id,id+" listening clip loops in the live conversation")
 		check(actor.action=="rest" and actor.anim.current_animation==rest and actor.stance.prop.is_visible_in_tree(),id+" settles while listening")
 		await press(KEY_ESCAPE)
 		for i in 50:
@@ -280,6 +286,7 @@ func run() -> void:
 			check(r.height>.02 and r.clips.has("watch/Walk_Carry_Loop" if r.baked else "walk"),"turn steps with expected clip and visible foot lift")
 		actor.stance.modification_processed.disconnect(sample.bind(id))
 	print("WATCH_STANCE_RESULT passed=%d failed=%d" % [passed,failed])
-	current_scene.queue_free()
-	await process_frame
-	quit(1 if failed else 0)
+	if failed:
+		quit(1)
+	else:
+		await current_scene.shutdown()

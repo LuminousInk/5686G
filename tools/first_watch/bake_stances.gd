@@ -2,6 +2,7 @@ extends SceneTree
 
 # Quaternius UAL Standard, CC0. Optional local, animation-only bake.
 # godot --headless --path src -s ../tools/first_watch/bake_stances.gd -- /abs/UAL1_Standard.glb /abs/UAL2_Standard.glb
+# Pass - in place of either donor to bake only the other one.
 # Keep donor scenes outside res://. Only the two small native motion libraries
 # belong in the ignored archive. Existing local assets are never overwritten.
 const SOURCES := [
@@ -12,12 +13,14 @@ const STANCE = preload("res://first_watch/actors/watch_stance.gd")
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size()!=SOURCES.size():
-		print("Supply the two original Unreal-Godot Standard GLBs, UAL1 then UAL2.")
+	if args.size()!=SOURCES.size() or (args[0]=="-" and args[1]=="-"):
+		print("Supply the original Unreal-Godot Standard GLBs, UAL1 then UAL2. Use - to skip one.")
 		quit(2)
 		return
 	var outputs := {}
 	for i in SOURCES.size():
+		if args[i]=="-":
+			continue
 		var row: Array = SOURCES[i]
 		var path: String = STANCE.LIBRARY % row[2]
 		if FileAccess.file_exists(path) or not FileAccess.file_exists(args[i]) or FileAccess.get_sha256(args[i])!=row[1]:
@@ -34,6 +37,7 @@ func _initialize() -> void:
 		outputs[path] = library
 	for path in outputs:
 		if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))!=OK or ResourceSaver.save(outputs[path],path)!=OK:
+			print("Cannot save ",path,". Use - for any donor already baked when retrying.")
 			quit(2)
 			return
 		print("WATCH_BAKE ",path," ",outputs[path].get_animation_list())
@@ -48,11 +52,17 @@ func extract(path: String, id: String, form: String) -> Animation:
 	var source := doc.generate_scene(state)
 	if not source:
 		return null
-	var actor := (load("res://first_watch/actors/"+form+".glb") as PackedScene).instantiate()
-	var skeleton: Skeleton3D = actor.get_node("Rig/Skeleton3D")
-	var donor: Skeleton3D = source.get_node("Armature/Skeleton3D")
-	var player: AnimationPlayer = source.get_node("AnimationPlayer")
-	var clip := retarget(player.get_animation(id),donor,skeleton)
+	var scene := load("res://first_watch/actors/"+form+".glb") as PackedScene
+	if not scene:
+		source.free()
+		return null
+	var actor := scene.instantiate()
+	var skeleton := actor.get_node_or_null("Rig/Skeleton3D") as Skeleton3D
+	var donor := source.get_node_or_null("Armature/Skeleton3D") as Skeleton3D
+	var player := source.get_node_or_null("AnimationPlayer") as AnimationPlayer
+	var clip: Animation
+	if skeleton and donor and player and player.has_animation(id):
+		clip = retarget(player.get_animation(id),donor,skeleton)
 	actor.free()
 	source.free()
 	return clip
@@ -61,9 +71,13 @@ func extract(path: String, id: String, form: String) -> Animation:
 # Match pack_cast.py. Both Unreal-Godot skeletons share bone axes. Copy
 # local rotations, retain the target's lengths and scale only pelvis travel.
 func retarget(source: Animation, donor: Skeleton3D, target: Skeleton3D) -> Animation:
+	if target.find_bone("pelvis")<0 or donor.find_bone("pelvis")<0:
+		return null
 	var mapped := source.duplicate() as Animation
 	var home := target.get_bone_rest(target.find_bone("pelvis")).origin
 	var rest := donor.get_bone_rest(donor.find_bone("pelvis")).origin
+	if is_zero_approx(rest.z) or is_zero_approx(home.z):
+		return null
 	for i in range(mapped.get_track_count()-1,-1,-1):
 		var path := mapped.track_get_path(i)
 		if path.get_subname_count()!=1:
