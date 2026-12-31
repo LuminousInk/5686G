@@ -202,20 +202,26 @@ func inspect(body: StaticBody3D, lane, cell: int) -> bool:
 	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	for i in range(0,pts.size(),6):
-		if absf(absf(uv[i].x)-lane.half)>.001 or absf(uv[i+2].x)<lane.half+.001:
+		var along := 2 if uv[i].x<0. else 1
+		var outer := i+3-along
+		if absf(absf(uv[i].x)-lane.half)>.001 or absf(uv[outer].x)<lane.half+.001:
 			continue
-		if i+12>pts.size() or pts[i+2]!=pts[i+6] or pts[i+5]!=pts[i+7]:
+		if i+12>pts.size() or pts[outer]!=pts[i+6] or pts[i+5]!=pts[i+6+along]:
 			return fail("split shoulder")
+		for t in [i,i+3,i+6,i+9]:
+			if (pts[t+2]-pts[t]).cross(pts[t+1]-pts[t]).y<=0.:
+				return fail("back-facing shoulder at "+str(pts[t]))
 		var on_ground := true
 		var at_bank := false
 		for j in [0,1]:
-			var edge := pts[i+j]
-			var crest := pts[i+2+j*3]
-			var toe := pts[i+8+j*3]
+			var edge := pts[i+j*along]
+			var corner := outer if j==0 else i+5
+			var crest := pts[corner]
+			var toe := pts[corner+6]
 			var width := Vector2(toe.x-edge.x,toe.z-edge.z).length()
-			if absf(absf(uv[i+8+j*3].x)-lane.half-width)>.002:
+			if absf(absf(uv[corner+6].x)-lane.half-width)>.002:
 				return fail("shoulder UV width at "+str(edge))
-			var station := [lane.name,uv[i+j]]
+			var station := [lane.name,uv[i+j*along]]
 			if seen.has(station) and seen[station][0]!=cell:
 				if seen[station].slice(1)!=[edge,crest,toe]:
 					return fail("cell seam at "+str(edge))
@@ -242,14 +248,14 @@ func inspect(body: StaticBody3D, lane, cell: int) -> bool:
 				if absf(heights.x-heights.y)>.06:
 					saddles += 1
 				ordinary += 1
-		if on_ground and not buried(body.to_global(pts[i+8]),body.to_global(pts[i+11])):
+		if on_ground and not buried(body.to_global(pts[outer+6]),body.to_global(pts[i+11])):
 			return false
 		if at_bank:
 			for t in [0.,.25,.5,.75,1.]:
-				var p := pts[i].lerp(pts[i+1],t)
+				var p := pts[i].lerp(pts[i+along],t)
 				if p.y-world.relief.grade(p.x,p.z)>.65:
 					continue
-				var toe := body.to_global(pts[i+8].lerp(pts[i+11],t))
+				var toe := body.to_global(pts[outer+6].lerp(pts[i+11],t))
 				var heights := floors(toe)
 				if not heights.is_finite() or minf(heights.x,heights.y)-toe.y<.005:
 					return fail("exposed bridge footing at "+str(toe))
@@ -281,7 +287,6 @@ func run() -> void:
 			if not inspect(world.chunks[4].get_node("sh130Pavement"),world.get_node("sh130"),4):
 				quit(1)
 				return
-			# The southwest cut contains the largest dip between two samples.
 			if not inspect(world.chunks[3].get_node("swPavement"),world.get_node("sw"),3):
 				quit(1)
 				return

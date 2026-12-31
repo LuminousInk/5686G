@@ -10,6 +10,8 @@ const BIN := 32.0
 const CREST_WIDTH := .42
 const VERGE_WIDTH := 1.28
 const FASCIA_WIDTH := .018
+const FORWARD_QUAD := [0,1,2,3,4,5]
+const MIRRORED_QUAD := [0,2,1,4,3,5]
 var asphalt := StandardMaterial3D.new()
 var pavement: ShaderMaterial
 var stations := PackedFloat32Array()
@@ -101,7 +103,10 @@ func quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, paint
 	var widths := Vector2(lane.x,lane.y)
 	if end_widths==Vector2.INF:
 		end_widths = widths
-	for k in 6:
+	# Mirror winding on the left gravel and fascia. With culling disabled
+	# Forward+ flips back-face normals, even if we supply an upward normal.
+	# Keep the same diagonal, UVs and wheel triangles on both sides.
+	for k: int in MIRRORED_QUAD if lane.y<lane.x and not solid else FORWARD_QUAD:
 		var v: Vector3 = vertices[k]
 		if lane!=Vector4.ZERO:
 			var start := k==0 or k==2 or k==3
