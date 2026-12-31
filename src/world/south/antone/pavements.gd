@@ -11,6 +11,24 @@ const SHOULDER := {
 	"walk_curve":-.199, "walk_bare":-.042,
 }
 const EDGES := {
+	"FloresWalk":[
+		[-1115.307,7601.947,207.072,["walk_wide","walk_worn","walk_wide","walk_wide","walk_worn","walk_wide","walk_worn","walk_wide","walk_wide","walk_worn","walk_wide","walk_wide","walk_end"]],
+		[-1155.135,7637.732,27.072,["walk_wide","walk_worn","walk_wide","walk_wide","walk_worn","walk_wide","walk_wide","walk_end"]],
+		[-1075.432,7649.268,179.591,["walk_end","walk","walk_half","walk","walk_bad","walk","walk_smash","walk","walk_end"]],
+		[-1097.102,7608.479,54.46,["walk_half","walk","walk_bad","walk","walk","walk_end"]],
+		[-1043.218,7640.35,51.37,["walk_square","walk","walk","walk_half","walk_bad","walk_smash","walk","walk_end"]],
+		[-1037.275,7611.906,231.37,["walk_end","walk","walk_bare","walk_half","walk_end"]]
+	],
+	"LavacaWalk":[
+		[-957.695,7646.281,181.56,["walk_wide","walk_worn","walk_wide","walk_wide","walk_wide","walk_worn","walk_worn","walk_wide","walk_end"]],
+		[-900.946,7644.738,181.56,["walk_wide","walk_worn","walk_wide","walk_wide","walk_worn","walk_end"]],
+		[-1051.522,7662.355,1.56,["walk_square","walk","walk_bad","walk","walk_smash","walk","walk","walk_bad","walk","walk_end"]],
+		[-939.236,7659.216,1.56,["walk_end","walk_half","walk_bad","walk","walk_bare","walk_end"]],
+		[-957.524,7580.973,271.56,["walk_end","walk_wide","walk_wide","walk_worn","walk_wide","walk_worn","walk_wide","walk_wide"]],
+		[-942.236,7642.95,91.56,["walk_wide","walk_worn","walk_wide","walk_wide","walk_wide","walk_worn","walk_wide","walk_wide","walk_end"]],
+		[-1204.724,7661.618,-0.409,["walk_half","walk","walk_bad","walk","walk","walk_smash","walk","walk_half","walk_end"]],
+		[-1143.425,7662.017,-0.409,["walk_half","walk_bad","walk","walk","walk_bad","walk","walk","walk_end"]]
+	],
 	"HotelWalk":[
 		[-950.23,7057.62,180,["walk_half","walk","walk_bad","walk_half","walk","walk","walk_bad","walk","walk_end"]],
 		[-1000.52,7070.42,0,["walk_half","walk_bad","walk","walk_end"]],

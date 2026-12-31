@@ -5,6 +5,10 @@ extends RefCounted
 # the same 8 m triangle lattice. The original canal and cloister pads win.
 const IMPACTS := [[-942,7136,60],[-1125,7353,40],[-667,7217,36]]
 const STREETS := [
+	# Follow the two diagonal approaches in the old street survey. The
+	# western service alley joins San Saba where the old paving runs out.
+	[-951,7574,-949,7653,-947,7697],[-1183,7514,-1183,7611,-1176,7638],
+	[-1091,7588,-1060,7610,-1035,7618],[-1109,7615,-1084,7631,-1064,7656],
 	# Commerce and the south service roads.
 	[-1255,7448,-1210,7448],[-586,7448,-526,7448],
 	[-1210,7471,-1105,7471,-1032,7471,-929,7471,-838,7471,-767,7471,-702,7471,-600,7471],
@@ -45,6 +49,8 @@ static func reserved(p: Vector2) -> bool:
 	# North of the railhead the old brick wards run up to the three severed roads.
 	if Rect2(-1168,6966,470,220).has_point(p):
 		return true
+	if Rect2(-1226,7578,356,119).has_point(p):
+		return true
 	if Rect2(-1224,7186,666,395).has_point(p):
 		return true
 	if p.y>=7095. and p.y<7186. and absf(p.x+1132.-.49*(p.y-7288.))<32.:
@@ -62,7 +68,12 @@ static func ground(p: Vector2, original: float) -> float:
 	var x := p.x
 	var z := p.y
 	var fade := smoothstep(-1376.,-1248.,x)*(1.-smoothstep(-536.,-416.,x))
-	fade *= smoothstep(6856.,7016.,z)*(1.-smoothstep(7584.,7776.,z))
+	# The county road follows a shallow crossfall behind the south shops.
+	# Continue both sides of its crown through the loading entrances. Keep
+	# the undulating prairie beyond the last lots and outside the fork.
+	var fork := smoothstep(-1312.,-1216.,x)*(1.-smoothstep(-909.,-827.,x))
+	var runout := lerpf(7584.,7680.,fork)
+	fade *= smoothstep(6856.,7016.,z)*(1.-smoothstep(runout,7776.,z))
 	# Shallow shoulders to the north retain the relief of the Blackland prairie.
 	var downtown := -7.+13.5*(1.-smoothstep(7096.,7232.,z))
 	downtown += 2.5*(1.-smoothstep(-1184.,-1088.,x))
@@ -74,4 +85,8 @@ static func ground(p: Vector2, original: float) -> float:
 	downtown = lerpf(downtown,-4.5,1.-smoothstep(-1200.,-1104.,x))
 	var gutter := (1.-smoothstep(11.,31.,absf(x+847.-.096*(z-7411.))))
 	downtown -= gutter*1.1*smoothstep(7240.,7336.,z)*(1.-smoothstep(7464.,7552.,z))
+	# Lose the height of the western river landing over two blocks.
+	var approach := smoothstep(7512.,7630.,z)*(1.-smoothstep(-1144.,-1080.,x))
+	downtown = lerpf(downtown,-6.65,approach)
+	downtown -= .83*fork*smoothstep(7592.,7720.,z)
 	return lerpf(original,downtown,fade)

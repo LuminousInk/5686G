@@ -3,7 +3,7 @@ extends RefCounted
 # Private geometry and original maps only. Never mount resources or scripts
 # from the archive. The public build remains playable without this companion.
 const FILE := "LoneStarSanAntonio.zip"
-const DIGEST := "0be3c6cd50e375c795b72670b77bdb16986d021024a6581e41eaa54ef9508c15"
+const DIGEST := "70f6da8def19ed80269b4fd8bd76b2c71d691e9b4222cf3b50a293c04f72d475"
 const LAYER_BYTES := 349552
 static var checked := false
 static var archive_path := ""

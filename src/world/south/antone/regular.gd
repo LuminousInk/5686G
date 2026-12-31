@@ -3,6 +3,9 @@ extends AnimatableBody3D
 # A post or a short, surveyed carry route. Use the clips already on the
 # owner's skeleton. No imported script, new animation or global save flag.
 const OFFERS := {
+	"radio":["Trade 1 circuitry for 5 caps",{"circuitry":-1,"caps":5},"Five caps and a seat for the fights."],
+	"squash":["Trade 2 wood scrap and 1 water for 2 food",{"wood_scrap":-2,"water":-1,"food":2},"Grilled squash in fresh tortillas."],
+	"patch":["Trade 2 metal scrap and 2 caps for 1 rubber",{"metal_scrap":-2,"caps":-2,"rubber":1},"A strip of vulcanized rubber."],
 	"band":["Trade 1 circuitry for 2 water",{"circuitry":-1,"water":2},"Two bottles from the porch cooler."],
 	"supper":["Trade 1 water and 2 caps for 2 food",{"water":-1,"caps":-2,"food":2},"A hot plate and one for the road."],
 	"fares":["Trade 1 rubber for 3 rounds",{"rubber":-1,"ammo":3},"Good for another trip."],

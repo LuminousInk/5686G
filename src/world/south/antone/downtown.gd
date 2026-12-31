@@ -2,8 +2,11 @@ extends RefCounted
 
 const City = preload("res://world/south/austin_stock.gd")
 const Depot = preload("res://world/south/antone/depot.gd")
+const Footways = preload("res://world/south/antone/pavements.gd")
 const Freeways = preload("res://world/south/antone/freeways.gd")
 const BLOCKS := [
+	preload("res://world/south/antone/flores.gd").ROWS,
+	preload("res://world/south/antone/lavaca.gd").ROWS,
 	preload("res://world/south/antone/backsteps.gd").ROWS,
 	preload("res://world/south/antone/leona.gd").ROWS,
 	preload("res://world/south/antone/ward.gd").ROWS,
@@ -35,7 +38,7 @@ func layout(profile,sources: Depot) -> void:
 	depot = sources
 	Freeways.new().install(self)
 	preload("res://world/south/antone/streets.gd").build(self)
-	preload("res://world/south/antone/pavements.gd").build(self)
+	Footways.build(self)
 	preload("res://world/south/antone/rose.gd").plant(self)
 	for districts in BLOCKS:
 		for block: String in districts:
@@ -99,7 +102,7 @@ func place(block: String,key: String,pose: Transform3D) -> void:
 	# Group skyline silhouettes across a wider area. Ground details
 	# get smaller batches so a distant ashtray never keeps a block in view.
 	var cell := 128.
-	if key in PAVING or key.begins_with("walk"):
+	if key in PAVING or key in Footways.SHOULDER:
 		cell = 256.
 	elif key.begins_with("tower_") or key.begins_with("municipal_") or key in ["wedge","pier","double"]:
 		cell = 216.
@@ -159,6 +162,8 @@ func publish(batch: String,page: String,mesh: Mesh,shape: Shape3D) -> void:
 	for i in group.size():
 		var pose: Transform3D = group[i][0]
 		instances.set_instance_transform(i,pose)
+		if key=="walkup" and page==key:
+			preload("res://world/south/antone/landing.gd").new().place(area,pose)
 		var hit := CollisionShape3D.new()
 		hit.shape = shape
 		hit.transform = pose
@@ -169,7 +174,7 @@ func publish(batch: String,page: String,mesh: Mesh,shape: Shape3D) -> void:
 	var view := MultiMeshInstance3D.new()
 	view.multimesh = instances
 	view.lod_bias = .32 if key in ["crossroads","blackout","filling_station"] else .43
-	if largest<4. or key in PAVING or key.begins_with("walk"):
+	if largest<.54 or key in PAVING or key in Footways.SHOULDER:
 		view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	view.layers |= Visuals.BOUNCED
 	view.visibility_range_end = far
@@ -184,12 +189,12 @@ const PAVING := ["asphalt","cracked","stub","four_way","cut","alley","bay","load
 
 
 func distance_limit(key: String,size: float) -> float:
-	if key in PAVING or key.begins_with("walk"):
+	if key in PAVING or key in Footways.SHOULDER:
 		return 570. if size>7. else 123.
 	if key in ["crossroads","blackout","filling_station"]:
 		return 580.
 	if key in ["double","pier","shear","west_end","east_end","bend","turn","fall","fork"]:
 		return 875.
 	if size<12.:
-		return 67.+size*24.
+		return 40.+size*24.
 	return clampf(size*25.,540.,865.)

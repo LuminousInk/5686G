@@ -135,4 +135,32 @@ PARTS = {
         "school_bunker": (469, .54, ()), "guard_annex": (115, .70, ()),
         "airlock": (873, .71, ()), "spall": 474, "detritus": 480, "detritus_b": 477,
     },
+    # Keep the entire furnished tenement together, including both landings,
+    # kitchen, upper flat and damaged top floor. The original porch is 3.4 m
+    # above its own cellar wall. The other packs are independent parts.
+    "10527996678": {"walkup": (71, 3.407, ())},
+    "14503026369": {"jack": 0, "workshop": 1},
+    "9485641856": {
+        "supper_table": 1, "kitchen_chair": 3, "fridge": 18, "kitchen_counter": 11,
+        "corner_kitchen": 32, "shaded_lamp": 131, "sofa": 134, "dresser": 135,
+        "changing_table": 138, "armchair": 140, "end_table": 141, "rug": 145,
+        "crib": 149, "television": 158,
+    },
+    "13991950186": {
+        "swivel": 0, "camp_table": 1, "medical_cart": 2, "wooden_case": 3,
+        "scale": 5, "iron_bed": 6, "hospital_bed": 7,
+    },
+    "13337984511": {
+        "supper_plate": 0, "basket": 1, "saucepan": 2, "newsprint": 3, "hot_plate": 4,
+        "extinguisher": 10, "soap": 11, "tin": 13, "bottle_crate": 16, "breadbox": 17,
+        "stockpot": 19, "jerrycan": 20, "tumbler": 21, "milk": 22, "newspaper": 23,
+        "telephone": 26, "fan": 55, "desk_lamp": 58,
+    },
+    # Use the weathered cooler and the individual original signs. The
+    # separate thumbnail stand is display geometry and stays out of town.
+    "93816830834174": {
+        "toy_truck": 0, "cola_fridge": 10, "cola_clock": 28, "cola_banner": 29,
+        "quantum_banner": 30, "bottle_sign": 35,
+    },
+    "16109879826": {"streamliner": 0},
 }

@@ -12,6 +12,10 @@ const SCENES := {"crossroads":"10408941057","blackout":"12198355361","theatre":"
 	"school_bunker":"13211718275","shelter":"8ae9b3b7e8324033a061ebc8a9e33753",
 	"burned":"12015661880","tenement":"8812190537","printworks":"8639689582","boarding":"8638891696",
 	"veranda":"9483167217","turquoise":"9483167217","swing":"7940550031",
+	"television":"9485641856","cola_banner":"93816830834174",
+	"walkup":"10527996678","streamliner":"16109879826","workshop":"14503026369",
+	"cola_fridge":"93816830834174","stockpot":"13337984511","swivel":"13991950186",
+	"steak_sign":"85170450162138","parts_sign":"85170450162138","rolled_cab":"108106412564690",
 	"filling_station":"13991147764","pier":"8587855708","cracked":"9535840182","switcher":"11574854937"}
 var game
 var world
@@ -155,7 +159,7 @@ func visit(first: bool) -> void:
 	for key: String in SCENES:
 		check(keys.has(key),"missing "+key)
 	if preload("res://world/south/stock.gd").mount():
-		check(notes==8 and fittings>=106,"counter fittings")
+		check(notes==12 and fittings>=130,"counter fittings")
 	var expected := 0
 	for block: String in Neighbours.POSTS:
 		expected += Neighbours.POSTS[block].size()
@@ -249,6 +253,10 @@ func talk(actor) -> void:
 func read_note(body: StaticBody3D) -> void:
 	var p: Vector3 = body.get_child(0).global_position
 	var offsets := {
+		"DayWard_radio":Vector3(.04,0.,1.18),
+		"Vela_radio":Vector3(1.012,0.,-.493),
+		"LunchWindow_radio":Vector3(-1.14,0.,.58),
+		"Warranty_terminal":Vector3(.99,0.,.79),
 		"NightClass_radio":Vector3(-.1,0.,1.22),
 		"PorchWatch_radio":Vector3(.29,0.,-1.24),
 		"BoxOffice_radio":Vector3(-.27,0.,1.24),

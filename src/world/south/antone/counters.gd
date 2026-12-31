@@ -5,6 +5,38 @@ extends RefCounted
 const Kit = preload("res://world/south/stock.gd")
 # Original kit key, x, z, longest dimension, yaw, support offset, optional note.
 const FIXTURES := {
+	"DayWard":[
+		["radio",-907.1891,7635.3446,0.425,361.56,0.993,"sats"],
+		["stim",-913.6597,7631.9528,0.31,225.56,0.838],
+		["case",-915.8659,7639.1548,0.61,358.56,1.081]
+	],
+	"Vela":[
+		["radio",-1136.887,7603.4969,0.462,-62.928,1.023,"ringside"],
+		["soda",-1136.4905,7604.2088,0.29,-36.928,1.032],
+		["cup",-1136.8119,7604.0005,0.158,-73.928,1.03]
+	],
+	"LunchWindow":[
+		["radio",-1204.513,7636.507,.42,-62.928,.826,"orders"],
+		["cup",-1204.768,7635.986,.162,48.072,.826],
+		["soda",-1204.079,7637.004,.289,76.072,.826],
+		["soda",-1203.93,7644.612,.268,62.072,.733],
+		["cup",-1204.9,7645.218,.16,15.072,.705],
+		["case",-1205.063,7634.924,.713,48.072,-.024],
+		["red",-1205.161,7633.919,1.074,-29.928,-.043],
+		["blue",-1205.166,7632.922,1.018,41.072,-.023],
+		["bike",-1208.203,7647.793,2.2,95.072,-.038]
+	],
+	"Warranty":[
+		["terminal",-1038.026,7596.419,.642,53.37,.809,"invoice"],
+		["cell",-1038.259,7596.975,.178,-25.63,.809],
+		["cup",-1037.636,7595.923,.151,58.37,.809],
+		["tyre",-1035.864,7596.188,.853,58.37,-.02],
+		["case",-1035.062,7596.867,.74,113.37,-.012],
+		["blue",-1037.565,7598.029,1,39.37,-.02],
+		["service",-1036.065,7604.591,2.2,72.37,-.046],
+		["tyre",-1036.194,7605.563,.935,12.37,-.04],
+		["red",-1047.967,7604.59,1.04,87.37,-.04]
+	],
 	"NightClass":[
 		["radio",-717.46,7095.92,.454,4,.93,"school"],
 		["cup",-718.19,7095.79,.16,53,.93],["cell",-716.88,7096.08,.162,-28,.93],
@@ -92,6 +124,10 @@ const FIXTURES := {
 	]
 }
 const NOTES := {
+	"sats":["Play the ward message","LAVACA   /   NIGHT RELIEF\n\nPaloma, it's Mina. They brought your driver in through the south arch. He keeps asking who took the little red truck.\n\nWill you bring it when you come up? His daughter won't sleep without it."],
+	"ringside":["Tune in to fight night","FLORES TV & RADIO   /   FRIDAY NIGHTS\n\nLeave the front door open. Mr. Vela calls the fights off that little radio and the whole block turns up.\n\nHe paid for the chair by the window. Quit trying to sell it."],
+	"orders":["Listen to the lunch order","BUCK'S   /   LATE DELIVERY\n\nTwo plates, no salt. Turn at the bank. Last garage on the uphill road.\n\nChayo, if he tries to pay you again, tell him to look up our account."],
+	"invoice":["Read the till","SAM'S AUTO PARTS   /   TREVIÑO, E.\n\nFour tires. One pump. Labor. Paid in full, 486 suppers.\n\nMrs. Treviño, your truck was ready last May. I keep the keys here in case you're ever ready to leave."],
 	"school":["Check the school receiver","TRAVIS   /   NIGHT REGISTER\n\nMarta, they all came in. You can take down the sheet now.\n\nTell the man from the bus his boy kept count the whole way here. Even knew to count himself.\n\nJunior"],
 	"missing":["Check the porch receiver","TRAVIS   /   PORCH NET\n\nJunior, quit giving out the street numbers. Nobody can read them now.\n\nTell them the blue house across from the swings. Tell them we'll be on the porch till the last kid gets home."],
 	"names":["Check the theater broadcast","TRAVIS   /   REUNIONS AT SIX\n\nGarza, June. Blue coat. Baggage office under Commerce.\n\nCorrection in pencil. She made me cross out 'missing' after her father's name. She says he's working."],
@@ -162,7 +198,7 @@ func publish(city,key: String,by_block: Dictionary) -> void:
 		strips.sources.append(source)
 		for part: GeometryInstance3D in source.get_children():
 			part.lod_bias = .48
-			if part.visibility_range_end<97.:
+			if part.visibility_range_end<64.:
 				part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	city.strips = strips
 	if strips.cursor==strips.triangles.size():
@@ -170,7 +206,7 @@ func publish(city,key: String,by_block: Dictionary) -> void:
 
 
 # A small pool of light local to each live radio or recorder. Keep the
-# original material and avoid extra shadow maps for the entire block.
+# original shaders. Fade local shadows first, then the light itself.
 func work_light(district: Marker3D, fixture: Array, ground: float) -> void:
 	var screen: bool = fixture[0]=="terminal"
 	var light := OmniLight3D.new()
@@ -180,6 +216,8 @@ func work_light(district: Marker3D, fixture: Array, ground: float) -> void:
 	light.light_energy = 3.2 if screen else 5.4
 	light.omni_range = 4.6
 	light.omni_attenuation = 1.36
+	light.shadow_enabled = true
+	light.distance_fade_shadow = 16.
 	light.distance_fade_enabled = true
 	light.distance_fade_begin = 34.
 	light.distance_fade_length = 17.

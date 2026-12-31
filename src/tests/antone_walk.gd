@@ -5,6 +5,25 @@ extends SceneTree
 const City = preload("res://world/south/austin_stock.gd")
 const Depot = preload("res://world/south/antone/depot.gd")
 const WALKS := {
+	"Tenement":[[-1089.02,7586.89],[-1084.02,7590.46],[-1081.94,7591.93],[-1079.77,7593.48],[-1077.65,7594.34],
+		[-1077.03,7593.11],[-1072.84,7596.06],[-1074.48,7598.34],[-1077.82,7603.02,3.50],[-1079.91,7601.85],
+		[-1080.56,7601.12],[-1078.85,7598.73],[-1077.56,7597.19],[-1076.56,7597.64],[-1075.29,7595.89],
+		[-1077.45,7594.08],[-1076.96,7593.39],[-1076.22,7592.35],[-1075.82,7591.79],[-1076.71,7591.15],
+		[-1078.06,7590.19],[-1079.01,7589.51,3.21],[-1078.06,7590.19],[-1076.71,7591.15],[-1075.82,7591.79],
+		[-1076.22,7592.35],[-1076.96,7593.39],[-1077.45,7594.08],[-1075.29,7595.89],[-1076.56,7597.64],
+		[-1077.56,7597.19],[-1078.85,7598.73],[-1080.56,7601.12],[-1079.91,7601.85],[-1077.82,7603.02,3.50],
+		[-1074.48,7598.34],[-1072.84,7596.06],[-1077.03,7593.11],[-1077.65,7594.34],[-1079.77,7593.48],
+		[-1081.94,7591.93],[-1084.02,7590.46],[-1089.02,7586.89]],
+	"LunchRun":[[-1193.3,7655],[-1195.12,7648.21],[-1199.07,7646.74],[-1201.8,7643.61],
+		[-1203.65,7640.77],[-1205.67,7637.09],[-1208.25,7636.66],[-1209.07,7633.2],[-1210.37,7628.19],
+		[-1209.42,7624.83],[-1191.27,7624.19],[-1183,7619.81],[-1183,7581]],
+	"FloresArcade":[[-1195.12,7648.21],[-1192,7641.41],[-1187.46,7639.02],[-1175.93,7633.02],
+		[-1160.75,7625.37],[-1144.92,7617.3],[-1133.01,7611.53],[-1120.59,7605.07],[-1106.05,7604.94],[-1095,7594.31]],
+	"LateDelivery":[[-1205.67,7637.09],[-1203.65,7640.77],[-1201.8,7643.61],[-1199.07,7646.74],
+		[-1193.3,7655],[-1064,7656],[-1037.03,7622.25],[-1041.59,7617.4],[-1039.87,7614.21],
+		[-1037.99,7611.22],[-1034.97,7607.39],[-1032.1,7605.49],[-1030.09,7605.72],
+		[-1028.81,7602.96],[-1029.76,7601.95],[-1032.65,7599.64],[-1033.99,7598.43],
+		[-1036.07,7597.24],[-1036.91,7597.23],[-1033.99,7598.43],[-1029.76,7601.95],[-1022.76,7605.9]],
 	"BoardingStair":[[-781.59,7020],[-781.75,7027.73],[-781.65,7032.86,2.12],[-781.68,7027.31],[-781.52,7022.72]],
 	"BoardingRun":[[-781.68,7019.2],[-781.74,7027.73],[-781.65,7032.86,2.12]],
 	"SchoolShelter":[[-754,7064],[-744.55,7064],[-744.55,7086.39],[-743.38,7088.96],[-741.33,7090.99],[-724.16,7090.66],[-714.06,7092.5],
@@ -100,6 +119,8 @@ func walk(id: String) -> bool:
 		return fail(id,"unsupported start")
 	var stall := 0
 	var air := 0
+	var snap: float = hero.floor_snap_length
+	var longest := 0
 	for waypoint: Array in points.slice(1):
 		var target := Vector2(waypoint[0],waypoint[1])
 		for i in 4200:
@@ -108,19 +129,22 @@ func walk(id: String) -> bool:
 			if remaining<.16:
 				break
 			# Climb and descend the entire covered flight at walking speed.
-			# Also charge it at full sprint on the separate uphill approach.
-			hero.move(at.direction_to(target),id!="BoardingStair")
+			# Sprint the separate climb. Walk the longer interior flight both ways.
+			hero.move(at.direction_to(target),id not in ["BoardingStair","Tenement"])
 			await physics_frame
 			steps += 1
 			var p := Vector2(hero.position.x,hero.position.z)
 			length += at.distance_to(p)
 			air = 0 if hero.is_on_floor() else air+1
+			longest = maxi(longest,air)
 			stall = stall+1 if p.distance_to(target)>remaining-.008 else 0
 			if air>37 or stall>23 or i==4199:
 				return fail(id,"path to "+str(target)+" stalled="+str(stall)+" air="+str(air))
 		if waypoint.size()==3 and absf(hero.position.y-floor_y-waypoint[2])>.18:
 			return fail(id,"missed upper landing")
 	hero.move(Vector2.ZERO)
+	if id=="Tenement" and (longest>12 or not is_equal_approx(hero.floor_snap_length,snap)):
+		return fail(id,"stair transition, longest air interval "+str(longest))
 	return true
 
 

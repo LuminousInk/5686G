@@ -34,7 +34,7 @@ const ROWS := {
 		["taxi",-921.04,7542,-84,.94,-.13],["maple",-934.8,7538.5,122,.89],
 		["heap",-954.3,7538.1,12,.81,-.11],["avalanche",-961.6,7556.7,-3,.72,-.37],
 		["chain",-974,7555,0],["chain_end",-970.58,7555,-2],["dumpster",-970.78,7557.8,6],
-		["slabs_west",-1000,7568.2,85,.58,-.53]
+		["slabs_west",-999.3,7568.2,85,.58,-.53]
 	],
 	"NightStop":[
 		# Dry ground between the two pairs of concrete piers. Families

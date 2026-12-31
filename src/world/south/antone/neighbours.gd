@@ -12,6 +12,22 @@ static var records := {}
 # The voices on the landing and at intake retain the names of the southern
 # population pass. Trades are quoted first and use the player's normal bag.
 const POSTS := {
+	"DayWard":[
+		["Paloma Núñez","porter-los-1",-907.307,7634.243,-3.440,"",
+			"Mina sent us two beds from the mission. I told her one was enough. By sundown I had a man sleeping in the chair.",[],"",0.152]
+	],
+	"FloresRadio":[
+		["Beto Vela","porter-lon_star-2",-1137.957,7604.429,115.072,"radio",
+			"Keep your elbows off the counter. It's the only thing holding up the aerial. Got any clean contacts for me?",[],"",0.213]
+	],
+	"Bucks":[
+		["Chayo Treviño","porter-choctaw-2",-1203.164,7639.344,-63,"squash",
+			"My mother made me leave that sign up. You can see it from the cattle road. These days the only thing we put on the grill is squash."]
+	],
+	"Sams":[
+		["Gil Mata","porter-ironmongers-1",-1036.213,7599.109,51,"patch",
+			"I cut the good tread off those wrecks out back. Bring me some clamps and a couple caps. I'll cut you a patch.",[],"cell"]
+	],
 	"PecanWalk":[
 		["Marta Ríos","porter-eden-2",-805.22,7074.98,180,"band",
 			"Junior reads the names into that set twice a day. The picture house repeats them at sundown. Got a spare relay?",[],"cell"],
