@@ -4,6 +4,7 @@ extends Ploy
 # What everyone with a barrel shares: a clear line, honest aim and a round you can see go past.
 var since_shot := 999
 var fired := 0
+var marked: Node3D
 
 
 # Odds of one round. Distance, a target crossing the sights and a hurried first look all help the player.
@@ -22,21 +23,70 @@ func muzzle() -> Vector3:
 	return brain.flash.global_position if brain.flash else brain.eyes.eye()
 
 
-# Nobody shoots through a friend's back.
+# Eyes ignore squadmates. Both sight and the visible shot must clear them.
 func line() -> bool:
+	if not brain.eyes.sees or not is_instance_valid(brain.eyes.prey):
+		return false
 	var spot: Vector3 = brain.eyes.spot()+Vector3.UP
-	return game.ray(muzzle_from(),spot,[body.get_rid()]).get("collider")==brain.eyes.prey
+	var skip := [body.get_rid()]
+	return game.ray(brain.eyes.eye(),spot,skip).get("collider")==brain.eyes.prey \
+		and game.ray(muzzle(),spot,skip).get("collider")==brain.eyes.prey
 
 
-func muzzle_from() -> Vector3:
-	return body.position+Vector3.UP*brain.eyes.high
+# The warning belongs to one target. A different defender, a lost contact
+# or a change of vehicle must never inherit the end of another warning.
+func engage(ticks: int) -> bool:
+	if not turn("guns",ticks):
+		return false
+	marked = brain.eyes.prey
+	return true
 
 
-# One instant round. The first after a pause always goes wide, close enough to hear.
-func shoot(at: Vector3, sure := false) -> bool:
+func tracking() -> bool:
+	if not brain.eyes.sees or not is_instance_valid(marked) or marked!=brain.eyes.prey:
+		return false
+	if marked==brain.eyes.body_of(game.player):
+		return game.hp>0
+	return marked in game.allies and int(marked.get_meta("hp",0))>0
+
+
+# Check again at release, even between the staggered vision samples.
+func clear_shot() -> bool:
+	return tracking() and body.position.distance_to(marked.position)<=brain.spec.range \
+		and brain.eyes.views(marked) and line() and game.ray(brain.eyes.eye(),muzzle(),[body.get_rid()]).is_empty()
+
+
+func break_aim() -> void:
+	cancel()
+	brain.enter("patrol")
+	rest = 18
+	since_shot = 999
+
+
+# Give an obstructed shooter a way out of the queue without charging.
+func sidestep(at: Vector3, space: float) -> bool:
+	brain.enter("cover")
+	var out := -flat_to(at)
+	var way := out.cross(Vector3.UP)*spin+out*clampf((space-body.position.distance_to(at))*.3,0,1)
+	brain.legs.crowd()
+	var hit: KinematicCollision3D = brain.legs.shift(way+brain.legs.push*1.5,brain.spec.speed,at)
+	if hit and hit.get_collider() is StaticBody3D:
+		spin = -spin
+	return true
+
+
+# A released round counts even on a miss. Suppression can hit scenery only.
+func shoot(at: Vector3, suppress := false) -> bool:
 	var from := muzzle()
+	if suppress:
+		var blocker: Dictionary = game.ray(from,at,[body.get_rid()])
+		if blocker and (not blocker.collider is StaticBody3D or blocker.collider in game.allies):
+			return false
+	elif not clear_shot():
+		return false
 	var gap := from.distance_to(at)
-	var good := (since_shot<240 or sure) and randf()<chance(gap) and line()
+	# The first after a pause always goes wide, close enough to hear.
+	var good := not suppress and since_shot<240 and randf()<chance(gap)
 	since_shot = 0
 	fired += 1
 	var end := at+Vector3.UP*randf_range(-.25,.35)
@@ -44,7 +94,7 @@ func shoot(at: Vector3, sure := false) -> bool:
 		var side := from.direction_to(at).cross(Vector3.UP).normalized()
 		end += side*randf_range(.55,1.1)*(1 if randf()<.5 else -1)+Vector3.UP*randf_range(-.2,.5)
 		end = from+(end-from)*1.6
-	var hit: Dictionary = game.ray(from,end,brain.squad.rids+[game.player.get_rid()] if brain.squad else [body.get_rid(),game.player.get_rid()])
+	var hit: Dictionary = game.ray(from,end,[body.get_rid(),game.player.get_rid()])
 	var kind := ""
 	if not good and hit:
 		end = hit.position
@@ -54,8 +104,8 @@ func shoot(at: Vector3, sure := false) -> bool:
 	brain.bang()
 	brain.flash_until = 3
 	if good:
-		brain.harm(brain.eyes.prey,int(brain.spec.game_damage))
-	return good
+		brain.harm(marked,int(brain.spec.game_damage))
+	return true
 
 
 func act(_distance: float) -> bool:

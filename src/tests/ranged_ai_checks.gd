@@ -1,0 +1,209 @@
+extends RefCounted
+
+# Isolate the sight tests above the bystanders' daily paths. Keep the live
+# session's actors and Jolt rays, and drive each brain separately so a body
+# can cross on the exact tick of release. The approach test runs at grade.
+const POST := Vector3(0,12.003,14)
+const TARGET := Vector3(0,12.003,26)
+const SCREEN := Vector3(0,13.5,20)
+
+
+static func block(game, at: Vector3, size: Vector3) -> StaticBody3D:
+	var prop := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = size
+	prop.add_child(shape)
+	prop.position = at
+	game.add_child(prop)
+	return prop
+
+
+static func run(game, check: Callable) -> void:
+	var tree: SceneTree = game.get_tree()
+	var before: Vector3 = game.player.position
+	var floor_body := block(game,Vector3(0,11.5,20),Vector3(24,1,28))
+	game.player.move(Vector2.ZERO)
+	game.player.velocity = Vector3.ZERO
+	game.player.position = TARGET
+	for i in 5:
+		await tree.physics_frame
+	for kind in ["raider","security_bot","heavy"]:
+		await contact(game,kind,check)
+	await crossing(game,check)
+	await spacing(game,check)
+	game.player.position = before
+	floor_body.free()
+	await approach(game,check)
+
+
+static func enlist(game, squad: Squad, kind: String, at: Vector3):
+	var enemy: CharacterBody3D = game.spawn_enemy(kind,at)
+	enemy.rotation.y = PI
+	var brain = enemy.get_node("Brain")
+	squad.enlist(brain)
+	return brain
+
+
+static func tick(brain) -> void:
+	brain.squad.tick()
+	brain.act()
+	await brain.game.get_tree().physics_frame
+
+
+static func clear_squad(game, squad: Squad) -> void:
+	for brain in squad.brains:
+		game.targets.erase(brain.actor)
+		brain.actor.free()
+	Slugs.of(game).clear()
+
+
+static func warning(brain) -> bool:
+	return is_instance_valid(brain.ploy.glint) and brain.ploy.glint.visible
+
+
+static func contact(game, kind: String, check: Callable) -> void:
+	var squad := Squad.new(game.yard.defense,game)
+	var brain = enlist(game,squad,kind,POST)
+	var rounds: int = game.audio.counts.get("combat.enemy_shot",0)
+	for i in 10:
+		await tick(brain)
+	var warned: bool = brain.eyes.sees and squad.holders.guns.has(brain) and warning(brain)
+	var known := squad.known
+	var screen := block(game,SCREEN,Vector3(12,3,.5))
+	await game.get_tree().physics_frame
+	game.player.position = TARGET+Vector3.RIGHT*3
+	for i in 42:
+		await tick(brain)
+	var stopped: bool = not brain.eyes.sees and known.is_equal_approx(squad.known) and not squad.holders.guns.has(brain)
+	stopped = stopped and not warning(brain) and Slugs.of(game).live()==0 and game.audio.counts.get("combat.enemy_shot",0)==rounds
+	stopped = stopped and known.is_equal_approx(brain.eyes.contact())
+	if not warned or not stopped:
+		print("RANGED_CONTACT ",kind," warning=",warned," current=",warning(brain)," seen=",brain.eyes.sees," known=",known," now=",squad.known,
+			" position=",brain.actor.position," rounds=",int(game.audio.counts.get("combat.enemy_shot",0))-rounds," holds=",squad.holders.guns.has(brain))
+	check.call(warned and stopped,kind+" drops its warning and turn behind solid cover without firing")
+	screen.free()
+	game.player.position = TARGET
+	var raised := 0
+	var fired := false
+	var hp: int = game.hp
+	for i in 150:
+		await tick(brain)
+		if not squad.holders.guns.has(brain):
+			raised = 0
+		elif brain.eyes.sees and warning(brain):
+			raised += 1
+		if game.audio.counts.get("combat.enemy_shot",0)>rounds:
+			fired = true
+			break
+	check.call(fired and raised>=(26 if kind=="raider" else 33) and game.hp==hp,
+		kind+" gives a full new warning on reacquisition, %d ticks" % raised)
+	screen = block(game,SCREEN,Vector3(12,3,.5))
+	for i in 24:
+		await tick(brain)
+	check.call(fired and not squad.holders.guns.has(brain) and game.hp==hp and game.audio.counts.get("combat.enemy_shot",0)==rounds+1,
+		kind+" stops a burst when the target returns to cover")
+	screen.free()
+	clear_squad(game,squad)
+
+
+static func crossing(game, check: Callable) -> void:
+	var squad := Squad.new(game.yard.defense,game)
+	var brain = enlist(game,squad,"raider",POST)
+	var mate = enlist(game,squad,"raider",POST+Vector3(4,0,6))
+	for i in 40:
+		await tick(brain)
+		if brain.ploy.left==1 and squad.holders.guns.has(brain):
+			break
+	var ready: bool = brain.ploy.left==1 and brain.eyes.sees
+	mate.actor.position = brain.actor.position.lerp(game.player.position,.5)
+	await game.get_tree().physics_frame
+	await tick(brain)
+	check.call(ready and brain.eyes.sees and brain.ploy.fired==0 and not squad.holders.guns.has(brain),
+		"a squadmate crossing on the release tick blocks even a warning round")
+	clear_squad(game,squad)
+	squad = Squad.new(game.yard.defense,game)
+	brain = enlist(game,squad,"raider_veteran",POST)
+	for i in 20:
+		await tick(brain)
+	var guard := block(game,POST+Vector3(2,0,5),Vector3(.8,3,.8))
+	guard.set_meta("hp",60)
+	game.allies.append(guard)
+	for i in 12:
+		await tick(brain)
+	check.call(brain.eyes.prey==guard and brain.eyes.since<=12 and brain.ploy.fired==0 and guard.get_meta("hp")==60,
+		"switching from the player to a nearer defender requires a new warning")
+	guard.position = TARGET+Vector3.RIGHT*2
+	for i in 8:
+		await tick(brain)
+	check.call(brain.eyes.prey==guard,"a near tie keeps the defender as the intended target")
+	game.allies.erase(guard)
+	guard.free()
+	for i in 8:
+		await tick(brain)
+	check.call(brain.eyes.prey==game.player and brain.eyes.since<=8,"retired defenders lose focus immediately on the next sight check")
+	clear_squad(game,squad)
+
+
+static func spacing(game, check: Callable) -> void:
+	var squad := Squad.new(game.yard.defense,game)
+	var brain = enlist(game,squad,"raider",POST)
+	for side in [-1,1]:
+		var mate = enlist(game,squad,"raider",POST+Vector3(4*side,0,0))
+		squad.take("guns",mate)
+	brain.ploy.hold()
+	var owned := true
+	for i in 36:
+		squad.tick()
+		var held: bool = brain.act()
+		if not held and owned:
+			var block_hit: Dictionary = game.ray(brain.eyes.eye(),game.player.position+Vector3.UP,squad.rids)
+			print("RANGED_WAIT tick=",i," seen=",brain.eyes.sees," position=",brain.actor.position," hit=",block_hit.get("collider"))
+		owned = held and owned
+		await game.get_tree().physics_frame
+	check.call(owned and not squad.holders.guns.has(brain) and brain.ploy.fired==0 and brain.actor.position.z<=POST.z+.1,
+		"a waiting hold raider keeps distance instead of handing control to pursuit")
+	var shelter := POST+Vector3(0,0,3)
+	var wall := block(game,SCREEN-Vector3(0,0,2),Vector3(1.2,3,.4))
+	var cover := Cover.new(brain)
+	var first := cover.peek(shelter,TARGET)
+	squad.brains[1].ploy.post = first
+	var second := cover.peek(shelter,TARGET)
+	check.call(first.is_finite() and second.is_finite() and first.distance_to(second)>=2.0,
+		"two raiders leave space for each other's reserved cover exits")
+	wall.free()
+	clear_squad(game,squad)
+
+
+# Send a weaving scout along an actual approach segment. An unbounded
+# weave could oscillate against Services, counting sideways motion as progress.
+static func approach(game, check: Callable) -> void:
+	var wave = game.yard.defense
+	var squad := Squad.new(wave,game)
+	var points: Array = wave.way(wave.lanes[2])
+	var start: Vector3 = points[0]
+	var end: Vector3 = points[1]
+	for i in range(2,points.size()):
+		if points[i].distance_to(points[i-1])>start.distance_to(end):
+			start = points[i-1]
+			end = points[i]
+	var forward := start.direction_to(end)
+	var side := forward.cross(Vector3.UP)
+	var brain = enlist(game,squad,"skitter",start+side*.4+Vector3.UP*.01)
+	var actor: CharacterBody3D = brain.actor
+	actor.set_meta("lane",2)
+	actor.set_meta("path",PackedVector3Array([start,end]))
+	actor.set_meta("next",1)
+	actor.rotation.y = atan2(-forward.x,-forward.z)
+	var width := 0.
+	var goal := minf(21.,start.distance_to(end)-.5)
+	for i in 300:
+		brain.clock += 1
+		brain.legs.follow(1,brain.ploy.weave)
+		width = maxf(width,absf(side.dot(actor.position-start)))
+		if forward.dot(actor.position-start)>=goal:
+			break
+		await game.get_tree().physics_frame
+	check.call(forward.dot(actor.position-start)>=goal and width<1.5 and brain.legs.rescues==0,
+		"a weaving scout advances down the front lane without a rescue, %.2f m lateral travel" % width)
+	clear_squad(game,squad)

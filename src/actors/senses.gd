@@ -8,6 +8,7 @@ var game
 var serial := 0
 var prey: Node3D
 var sees := false
+var last_seen := Vector3.INF
 # Ticks the target has been in view, and since it was last.
 var since := 0
 var unseen := 999
@@ -33,6 +34,16 @@ func spot() -> Vector3:
 	return prey.position if is_instance_valid(prey) else game.player.position
 
 
+# A turn toward cover may outlast visual contact. Use the last report,
+# never a moving target's hidden transform.
+func contact() -> Vector3:
+	if sees:
+		return spot()
+	if brain.squad and brain.squad.known.is_finite():
+		return brain.squad.known
+	return last_seen if last_seen.is_finite() else brain.actor.position
+
+
 func eye() -> Vector3:
 	return brain.actor.position+Vector3.UP*high
 
@@ -50,20 +61,33 @@ func tick() -> void:
 
 func look() -> void:
 	var best: Node3D
-	if game.hp>0 and views(game.player):
-		best = body_of(game.player)
-	for ally in friends():
-		if (not best or brain.actor.position.distance_to(ally.position)<brain.actor.position.distance_to(best.position)-1.5) and views(ally):
+	var defenders := friends()
+	var player := body_of(game.player)
+	# Keep the current defender through a near tie. The same margin applies
+	# whether a defender or the player is the challenger.
+	if sees and is_instance_valid(prey) and prey in defenders and views(prey):
+		best = prey
+	if game.hp>0 and nearer(player,best) and views(player):
+		best = player
+	for ally in defenders:
+		if nearer(ally,best) and views(ally):
 			best = ally
+	if best and (not sees or best!=prey):
+		since = 0
 	sees = best!=null
 	if best:
 		if since==0 and brain.squad and brain.squad.fresh>240:
 			brain.say("spotted")
 		prey = best
-		if brain.squad and best==body_of(game.player):
+		last_seen = best.position
+		if brain.squad and best==player:
 			brain.squad.sight(best.position)
-	elif not is_instance_valid(prey) or prey!=body_of(game.player):
-		prey = body_of(game.player)
+	else:
+		prey = player
+
+
+func nearer(candidate: Node3D, current: Node3D) -> bool:
+	return not current or brain.actor.position.distance_to(candidate.position)<brain.actor.position.distance_to(current.position)-1.5
 
 
 # People the story puts on the wall. The list may not exist yet.
