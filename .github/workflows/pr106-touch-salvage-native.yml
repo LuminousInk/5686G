@@ -1,0 +1,59 @@
+name: PR106 native touch-source review
+on:
+  push:
+    branches: ['review/pr106-touch-salvage-native-r001']
+permissions:
+  contents: read
+jobs:
+  native-touch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '1882bee9b206cecfcad8f4c0be63abab5b7441f3'
+      - name: Prove exact immutable source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "1882bee9b206cecfcad8f4c0be63abab5b7441f3"
+          test "$(git rev-parse 'HEAD^{tree}')" = "1c8906a2479075a2ce26233985fb32c192ca5545"
+          test "$(git rev-parse HEAD:src/gameplay/thumb_decisions.gd)" = "59aca78f14072f8d39a01cd6c1900dda5a468d04"
+          test "$(git rev-parse HEAD:src/gameplay/thumbs.gd)" = "ff585cf3f5ecadb07e8caa49aeb7e8ad64fc2f4d"
+          git diff --exit-code
+          echo "PR106_EXACT_SOURCE_PASS"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema==4.26.0
+      - name: Install Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Make immutable historical yard source available
+        run: |
+          historical=78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          git cat-file -e "${historical}^{commit}" || git fetch --no-tags --depth=1 origin "$historical"
+          test "$(git rev-parse "${historical}^{tree}")" = "2c19d1d01327ae1c38f602318e203b4c07284b0a"
+      - name: Native existing regressions (not release renderer or new FINDS touch acceptance)
+        run: |
+          set -euo pipefail
+          python tools/validate.py
+          python tools/check_uv.py
+          log=$(mktemp)
+          export ROUNDHOUSE_TEST_SAVE=$(mktemp)
+          trap 'rm -f "$log" "$ROUNDHOUSE_TEST_SAVE" "$ROUNDHOUSE_TEST_SAVE.tmp"' EXIT
+          run_checked() {
+            local status=0
+            "$@" 2>&1 | tee "$log" || status=$?
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
+            if (( status != 0 )); then exit "$status"; fi
+          }
+          run_checked godot --headless --path src --import
+          run_checked godot --headless --path src --script res://tests/run_all.gd
+          grep -Eq '^RESULT passed=[1-9][0-9]* failed=0$' "$log"
+          python tools/validate_rpg_data.py --save "$ROUNDHOUSE_TEST_SAVE"
+          echo "PR106_EXISTING_NATIVE_REGRESSION_PASS"
