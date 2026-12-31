@@ -117,6 +117,32 @@ func floors(p: Vector3) -> Vector2:
 	return Vector2(jolt,planned)
 
 
+# Probe below the baked yard lip where the end of the screen overlaps it.
+# Terrain3D.get_height alone can return a nearby node instead of the Jolt face.
+func check_bench() -> bool:
+	var sector = world.sectors.loaded.get("boneyard")
+	if not sector:
+		return fail("cutout sector not loaded")
+	var corners := 0
+	for part in ["mast","screen","dynamo","set","return"]:
+		var body = sector.get_node_or_null("cutout_"+part)
+		if not body:
+			return fail("missing cutout "+part)
+		var size: Array = body.get_meta("fallback_greybox").size
+		for x in [-.5,.5]:
+			for z in [-.5,.5]:
+				var p: Vector3 = body.global_position+body.basis*Vector3(x*size[0],0.,z*size[2])
+				var ground := floors(p)
+				var hit: Dictionary = game.ray(p+Vector3.UP*.15,p-Vector3.UP*.15,[body.get_rid()])
+				if not ground.is_finite() or (ground-Vector2.ONE*p.y).length()>.01:
+					return fail("cutout bench at "+str(p))
+				if hit.get("collider")!=world.terrain or absf(hit.position.y-p.y)>.01:
+					return fail("cutout collision at "+str(p))
+				corners += 1
+	print("TERRAIN_BENCH_PASS corners=",corners)
+	return true
+
+
 # The toe and terrain are linear between lattice edges and the diagonals
 # of each cell. Check every slope change, including off-centre low spots.
 func buried(a: Vector3, b: Vector3) -> bool:
@@ -187,7 +213,7 @@ func inspect(body: StaticBody3D, lane, cell: int) -> bool:
 
 
 func run() -> void:
-	if not await launch() or not await walk():
+	if not await launch() or not await walk() or not check_bench():
 		quit(1)
 		return
 	var access = world.get_node("access")

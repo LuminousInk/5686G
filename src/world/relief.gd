@@ -186,7 +186,13 @@ func node_height(x: int, z: int, lattice: Dictionary) -> float:
 func terrain_node(x: int, z: int, cached := false) -> float:
 	var radius := maxf(absf(x-depot.x),absf(z-depot.z))
 	if radius<116.:
-		return lerpf(-.27,-.035,smoothstep(72.,88.,radius))*(1.-smoothstep(88.,116.,radius))
+		var apron := lerpf(-.27,-.035,smoothstep(72.,88.,radius))*(1.-smoothstep(88.,116.,radius))
+		# The cutout mast and salvage stand on the original low bench, past
+		# the northeast edge of the baked floor. Ease back to the apron
+		# over two lattice intervals, clear of the railway and access road.
+		var edge := (Vector2(x-depot.x,z-depot.z)-Vector2(92,-92)).abs()-Vector2(12,12)
+		var distance := edge.max(Vector2.ZERO).length()
+		return lerpf(-.27,apron,smoothstep(0.,2.*STEP,distance)) if distance<2.*STEP else apron
 	return node_height(x,z,route_nodes) if cached else ground(x,z)
 
 
