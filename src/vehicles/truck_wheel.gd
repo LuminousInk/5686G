@@ -116,6 +116,12 @@ func suspend(body_rate: float, sway: float) -> float:
 	return load
 
 
+# The hub keeps turning at tread speed even when the suspension loses contact.
+func advance_roll(speed: float, delta: float) -> void:
+	roll = speed
+	spin = wrapf(spin+roll/radius*delta,-PI,PI)
+
+
 # Returns longitudinal and lateral force. Drive and brake are forces at the tread.
 func grip(delta: float, along: float, across: float, drive: float, brake: float, extra: float) -> Vector2:
 	var t: Dictionary = spec.tyre
@@ -125,8 +131,8 @@ func grip(delta: float, along: float, across: float, drive: float, brake: float,
 	if not grounded or load<=0:
 		bristle = Vector2.ZERO
 		slip = 0
-		roll = move_toward(roll+drive*delta/inertia,0,brake*delta/inertia)
-		roll = clampf(roll,-34,34)
+		var coasting := move_toward(roll+drive*delta/inertia,0,brake*delta/inertia)
+		advance_roll(clampf(coasting,-34,34),delta)
 		return Vector2.ZERO
 	var k: float = t.stiffness
 	var limit: float = load*ground_spec.grip*clampf(1-t.load_loss*(load/static_load-1),.6,1.15)
@@ -149,8 +155,7 @@ func grip(delta: float, along: float, across: float, drive: float, brake: float,
 		# The tread cannot pass the ground speed because of friction alone.
 		if (next-along)*force.x<0:
 			next = along
-	roll = next
+	advance_roll(next,delta)
 	slip = Vector2(roll-along,across).length() if total>limit else 0.0
 	bristle = Vector2(force.x,-force.y)/k
-	spin = wrapf(spin+roll/radius*delta,-PI,PI)
 	return force
