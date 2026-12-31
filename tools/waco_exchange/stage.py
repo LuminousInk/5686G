@@ -142,9 +142,18 @@ def resolver_project(project):
                          and Path("src") / relative in tracked
                          and resolved.is_relative_to(src / "private_preview")
                          and not source.is_symlink())
+        # Complete the real source-only dependency closure across the checked-in
+        # game. This does not admit tests, caches, raw archives, manifests or
+        # other private-preview resources.
+        public_code = (relative.suffix in {".gd", ".gdshader", ".gdshaderinc"}
+                       and relative.parts[:1] not in {("tests",), ("private_preview",),
+                                                       ("archive",), (".godot",)}
+                       and Path("src") / relative in tracked
+                       and resolved.is_relative_to(src)
+                       and not source.is_symlink())
         return (not relative.is_absolute() and ".." not in relative.parts
                 and resolved.is_relative_to(ROOT)
-                and (public_helper or resolved in exact
+                and (public_code or public_helper or resolved in exact
                      or any(resolved.is_relative_to(folder) for folder in roots))
                 and (Path("src") / relative in tracked or resolved.relative_to(ROOT) in tracked)
                 and source.is_file())
