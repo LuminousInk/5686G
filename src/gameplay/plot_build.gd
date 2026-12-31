@@ -23,13 +23,19 @@ static func size_of(plot: Dictionary) -> Vector3:
 	return FULL if plot.get("yard_layout")=="claude_long" else Vector3(11,0,9)
 
 
-static func paint(tone: String, faction: Dictionary) -> StandardMaterial3D:
+static func paint(tone: String, faction: Dictionary) -> BaseMaterial3D:
 	var key: String = tone+(faction.main if tone in ["main","trim"] else "")
 	if paints.has(key):
 		return paints[key]
-	var mat := StandardMaterial3D.new()
+	var mat: BaseMaterial3D = ORMMaterial3D.new() if tone=="steel" else StandardMaterial3D.new()
 	mat.albedo_color = Color(faction[tone]) if tone in ["main","trim"] else Color(TONES[tone])
-	mat.roughness = .82
+	if mat is ORMMaterial3D:
+		# Match rust to the iron relief. Read occlusion, roughness and metal
+		# together so the world projection only samples one packed map.
+		mat.albedo_texture = load("res://rendering/materials/%s_color.png" % SKINS[tone])
+		mat.orm_texture = load("res://rendering/materials/%s_orm.png" % SKINS[tone])
+	else:
+		mat.roughness = .82
 	if SKINS.get(tone,""):
 		mat.normal_enabled = true
 		mat.normal_texture = load("res://rendering/materials/%s_normal.png" % SKINS[tone])
