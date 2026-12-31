@@ -30,7 +30,7 @@ func act(distance: float) -> bool:
 
 func crowded(distance: float) -> bool:
 	if not brain.eyes.sees or distance>5.2 or stamp>0 or brain.windup>0:
-		return false
+		return super(distance)
 	brain.enter("attack")
 	sound("crunch",.5,4)
 	phase(STAMP,42)

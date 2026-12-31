@@ -109,7 +109,9 @@ func measured_footing(feet: Array):
 
 func board_near() -> bool:
 	if car.measured_fit.is_empty():
-		return game.player.position.distance_to(car.position)<=4.6
+		# At either bumper the stock Drive prompt can reach the hull while
+		# the truck's centre is still outside the usual boarding radius.
+		return game.player.position.distance_to(car.position)<=4.6 or game.aim(3.5)==car
 	if car.measured_fit.scope!="full":
 		return false
 	for row in car.measured_fit.door_exits:

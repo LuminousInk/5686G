@@ -7,6 +7,7 @@ const RAISE := 26
 const KEEN := 110
 var cover: Cover
 var shelter := Vector3.INF
+var suppress_at := Vector3.INF
 var burst := 0
 var hurt_once := false
 var fear := 0
@@ -29,24 +30,33 @@ func act(distance: float) -> bool:
 		return flee()
 	if role.begins_with("flank"):
 		return flank(distance)
-	if bound>0 and distance>5:
+	if bound>0 and body.position.distance_to(brain.eyes.contact())>preferred():
 		bound -= 1
 		return false
+	bound = 0
 	if brain.eyes.sees and distance<=brain.spec.range:
-		if rest==0 and line() and turn("guns",130):
+		if rest==0 and line() and engage(130):
 			aim()
 			return true
-		if role!="hold" or rest>0:
-			hide()
-			return true
-	# Keep rounds going over the place he was last seen.
-	if role=="hold" and not brain.eyes.sees and brain.squad and brain.squad.fresh<KEEN and rest==0 and distance<brain.spec.range and turn("guns",130):
-		aim()
+		if rest==0:
+			return sidestep(brain.eyes.spot(),preferred())
+		hide()
 		return true
+	# A holder can cover a reported position, never track an unseen body.
+	if role=="hold" and not brain.eyes.sees and brain.squad and brain.squad.fresh<KEEN and rest==0:
+		var report: Vector3 = brain.squad.known
+		if body.position.distance_to(report)<brain.spec.range and turn("guns",130):
+			aim(report)
+			return true
 	return false
 
 
-func aim() -> void:
+func preferred() -> float:
+	return maxf(want,13 if role=="hold" else 10 if seasoned else 7)
+
+
+func aim(report := Vector3.INF) -> void:
+	suppress_at = report
 	brain.enter("attack")
 	brain.swing()
 	shine(.16,Color("ffc27a"))
@@ -57,13 +67,14 @@ func aim() -> void:
 func hide() -> void:
 	cover = Cover.new(brain) if brain.squad else null
 	if cover:
-		cover.want = want
+		cover.want = preferred()
 	shelter = Vector3.INF
 	phase(HIDE,150)
 
 
 func run() -> void:
 	super()
+	rest = maxi(0,rest-1)
 	left -= 1
 	match step:
 		AIM: shooting()
@@ -73,12 +84,18 @@ func run() -> void:
 
 
 func shooting() -> void:
-	var at: Vector3 = brain.eyes.spot()+Vector3.UP if brain.eyes.sees or not brain.squad else brain.squad.known+Vector3.UP
+	var suppress := suppress_at.is_finite()
+	if (suppress and (brain.eyes.sees or brain.squad.fresh>=KEEN)) or (not suppress and not tracking()):
+		break_aim()
+		return
+	var at: Vector3 = (suppress_at if suppress else marked.position)+Vector3.UP
 	brain.face(at)
 	if left>0:
 		return
+	if not shoot(at,suppress):
+		break_aim()
+		return
 	shine(0)
-	shoot(at)
 	burst -= 1
 	if burst>0:
 		# The next round needs only the kick and settle at the end of the raise.
@@ -95,7 +112,7 @@ func shooting() -> void:
 
 func hiding() -> void:
 	brain.enter("cover")
-	var from: Vector3 = brain.eyes.spot()
+	var from: Vector3 = brain.eyes.contact()
 	if cover and shelter==Vector3.INF:
 		if not cover.search(from,11):
 			brain.legs.shift(-flat_to(from),brain.spec.speed*.6,from)
@@ -104,14 +121,16 @@ func hiding() -> void:
 		post = shelter
 		if shelter!=Vector3.INF:
 			body.set_meta("repath",0)
+		else:
+			cover = null
 	if shelter==Vector3.INF:
 		# Open ground: close in, or keep crossing the sights rather than stand.
-		if body.position.distance_to(from)>want+2:
+		if body.position.distance_to(from)>preferred()+2:
 			press()
 		elif left<=0 or rest<=0:
 			step = -1
 		else:
-			strafe(from)
+			sidestep(from,preferred())
 		return
 	if brain.legs.go(shelter,1.2,0,.3):
 		brain.say("reloading")
@@ -128,27 +147,19 @@ func press() -> void:
 	step = -1
 
 
-func strafe(from: Vector3) -> void:
-	var out := -flat_to(from)
-	var gap := body.position.distance_to(from)
-	var way := out.cross(Vector3.UP)*spin+out*clampf((9-gap)*.3,-.8,.8)
-	var hit: KinematicCollision3D = brain.legs.shift(way,brain.spec.speed,body.position+way*4)
-	if hit or brain.clock%97==0:
-		spin = -spin
-
-
 func waiting() -> void:
 	brain.enter("patrol")
-	brain.face(brain.eyes.spot())
+	var from: Vector3 = brain.eyes.contact()
+	brain.face(from)
 	# Cover is only cover while it works.
 	if brain.eyes.sees and left>12 and brain.clock%20==0:
 		left = 12
 	if left>0:
 		return
-	if body.position.distance_to(brain.eyes.spot())>want+2:
+	if body.position.distance_to(from)>preferred()+2:
 		press()
 		return
-	post = cover.peek(body.position,brain.eyes.spot()) if cover else Vector3.INF
+	post = cover.peek(body.position,from) if cover else Vector3.INF
 	phase(PEEK if post!=Vector3.INF else -1,70)
 
 
@@ -168,6 +179,8 @@ func peeking() -> void:
 
 # Two legs: well out to the side first, then in on the shoulder.
 func plan_flank(side: float) -> bool:
+	if step==AIM:
+		return false
 	next_flank = brain.squad.now+700
 	var target: Vector3 = brain.squad.known
 	var out := ((body.position-target)*Vector3(1,0,1)).normalized()
@@ -221,7 +234,7 @@ func fall_back(ticks: int) -> void:
 
 func flee() -> bool:
 	fear -= 1
-	var from: Vector3 = brain.eyes.spot()
+	var from: Vector3 = brain.eyes.contact()
 	brain.enter("cover")
 	if cover and shelter==Vector3.INF:
 		if cover.search(from,18,true):

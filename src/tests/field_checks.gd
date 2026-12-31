@@ -41,6 +41,7 @@ static func run(session, check: Callable) -> void:
 	check.call(Skirmish.everyone(game).is_empty(),"a finished field fight leaves nothing behind")
 	game.invincible = false
 	await truck(check)
+	await preload("res://tests/ranged_ai_checks.gd").run(game,check)
 
 
 # In the field as in the yard, a manned truck is what they go for.

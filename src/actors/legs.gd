@@ -87,6 +87,14 @@ func follow(pace := 1.0, weave := 0.0) -> void:
 	var drift := side*weave*sin(brain.clock*.09+brain.eyes.serial)*speed
 	if blind or way.length()<1.2:
 		drift = Vector3.ZERO
+	# A weave can leave the narrow arrival lane and oscillate against a
+	# container indefinitely. Ease back toward this segment while there
+	# is still room to slide. Free pursuit uses its own navigation path.
+	if weave>0 and next>0 and body.has_meta("lane") and not body.has_meta("pursuing"):
+		var axis := (path[next]-path[next-1]).cross(Vector3.UP).normalized()
+		var offset := axis.dot(body.position-path[next])
+		var pull := smoothstep(.7,1.5,absf(offset))
+		drift = drift.lerp(-axis*signf(offset)*speed,pull)
 	drift += push*speed*.8 if not blind else Vector3.ZERO
 	if shove>0:
 		shove -= 1
