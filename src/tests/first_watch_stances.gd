@@ -2,8 +2,8 @@ extends SceneTree
 
 # Fresh XDG_DATA_HOME, LONESTAR_FIRST_WATCH=1, LONESTAR_FRONT=1,
 # --headless --fixed-fps 60 --path src -s res://tests/first_watch_stances.gd.
-# Title, treatment, registration, talk and exit use normal input. Only the
-# player approach is positioned directly, so this isn't a navigation test.
+# Walk from the cot with real W input. Steer the view toward each waypoint
+# and interaction deterministically without moving any characters directly.
 var failed := 0
 var passed := 0
 var watch
@@ -33,17 +33,53 @@ func press(code: Key) -> void:
 		await process_frame
 
 
-func approach(id: String, angle: float) -> void:
+func walk_to(target: Vector2) -> bool:
+	var player = watch.game.player
+	print("WALK ",player.global_position," -> ",target)
+	var event := InputEventKey.new()
+	event.keycode = KEY_W
+	event.physical_keycode = KEY_W
+	event.pressed = true
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+	var reached := false
+	for i in 165:
+		var remaining := target-Vector2(player.position.x,player.position.z)
+		if remaining.length()<.27:
+			reached = true
+			break
+		player.rotation.y = atan2(-remaining.x,-remaining.y)
+		player.camera.rotation.x = 0.
+		await physics_frame
+	var up := event.duplicate() as InputEventKey
+	up.pressed = false
+	Input.parse_input_event(up)
+	Input.flush_buffered_events()
+	for i in 7:
+		await physics_frame
+	if not reached:
+		print("STUCK ",player.global_position," -> ",target)
+	return reached
+
+
+func approach(id: String, angle: float) -> bool:
 	var player = watch.game.player
 	var post: Node3D = watch.camp.people[id]
-	player.global_position = post.global_position+post.global_basis.z.rotated(Vector3.UP,angle)*1.88+Vector3.UP*.01
-	player.velocity = Vector3.ZERO
-	await physics_frame
+	var target := post.global_position+post.global_basis.z.rotated(Vector3.UP,angle)*(1.46 if id=="pilar" else 1.88)
+	var route := []
+	if id=="deacon":
+		route = [Vector2(-8.94,-22.44),Vector2(-7.47,-20.8),Vector2(-5.3,-17.1)]
+	elif id=="pilar":
+		route = [Vector2(-7.3,-17.65),Vector2(-8.5,-18.86),Vector2(-13.42,-18.8)]
+	route.append(Vector2(target.x,target.z))
+	for point in route:
+		if not check(await walk_to(point),"player walks toward "+id):
+			return false
 	var toward: Vector3 = watch.camp.aim_at(id)-player.camera.global_position
 	player.rotation.y = atan2(-toward.x,-toward.z)
 	player.camera.rotation.x = atan2(toward.y,Vector2(toward.x,toward.z).length())
 	await physics_frame
-	check(watch.field.target()==id,"player can address "+id)
+	return check(watch.field.target()==id,"player can address "+id)
 
 
 func opening() -> bool:
@@ -86,7 +122,8 @@ func opening() -> bool:
 		await process_frame
 	if not check(watch.opening.phase=="" and not watch.camp.treating,"rise and return to camp"):
 		return false
-	await approach("ticket",0.)
+	if not await approach("ticket",0.):
+		return false
 	await press(KEY_E)
 	for i in 16:
 		if watch.opening.phase!="report":
@@ -126,9 +163,9 @@ func sample(id: String) -> void:
 		var pose := s.get_bone_global_pose(bone)
 		var palm := Vector3(-.095 if side=="r" else .095,-.018,.023)
 		var contact := pose.origin+pose.basis*s.get_bone_global_rest(bone).basis.inverse()*palm
-		var point := Vector3.ZERO
+		var point := Vector3(-.016,.004,.012)
 		if id=="deacon":
-			point = Vector3(0,.012,.026) if side=="r" else Vector3(0,.136,.463)
+			point = Vector3(-.014,0,0) if side=="r" else Vector3(.02,.136,.476)
 		var target := s.to_local(prop.to_global(point))
 		targets.append(target)
 		r.miss = maxf(r.miss,contact.distance_to(target))
@@ -183,13 +220,24 @@ func run() -> void:
 		var origin := post.global_position
 		var ground: Dictionary = watch.game.ray(origin+Vector3.UP*.35,origin+Vector3.DOWN*.35,[post.get_rid()])
 		check(ground and absf(ground.position.y-origin.y)<.005,id+" post at actual physics floor")
-		await approach(id,1.43 if id=="deacon" else .28)
+		if not await approach(id,1.43 if id=="deacon" else .85):
+			break
 		for i in 48:
 			await process_frame
 		await press(KEY_E)
 		for i in 40:
 			await process_frame
 		check(watch.chat.person==id and actor.anim.current_animation=="talk" and actor.stance.prop.is_visible_in_tree(),id+" enters actual conversation")
+		await press(KEY_F1)
+		var position: float = actor.anim.current_animation_position
+		var transform: Transform3D = actor.stance.prop.transform
+		for i in 6:
+			await process_frame
+		check(watch.pause.visible and actor.anim.current_animation_position==position and actor.stance.prop.transform==transform,id+" pause holds the grip")
+		await press(KEY_ESCAPE)
+		for i in 4:
+			await process_frame
+		check(not watch.pause.visible and watch.chat.person==id and actor.anim.current_animation_position!=position,id+" resumes the same conversation")
 		await press(KEY_ENTER)
 		for i in 420:
 			if actor.action=="rest":

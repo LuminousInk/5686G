@@ -134,17 +134,17 @@ func _process_modification() -> void:
 	var chest := Basis(turn,Vector3.UP,turn.cross(Vector3.UP))
 	var ease := smoothstep(.0,1.,lowered)
 	# Visual contacts measured in the two existing kit meshes' local space.
-	var pivot := Vector3(.0,.012,.026) if rifle else Vector3(.0,.0,.0)
-	var palm := Vector3(-.126,-.248-.044*ease,.28) if rifle else Vector3(-.218,-.31-.046*ease,.242)
+	var pivot := Vector3(-.014,.0,.0) if rifle else Vector3(-.016,.004,.012)
+	var palm := Vector3(-.126,-.248-.044*ease,.245) if rifle else Vector3(-.218,-.31-.046*ease,.242)
 	var tilt := .41+.35*ease if rifle else .81+.29*ease
 	var swivel := 1.14 if rifle else -.52
 	var frame := chest*Basis(Vector3.UP,swivel)*Basis(Vector3.RIGHT,tilt)
 	var size := .54 if rifle else .36
 	prop.transform = Transform3D(frame.scaled(Vector3.ONE*size),center+chest*palm-frame*pivot*size)
 	var axes := prop.global_basis.orthonormalized()
-	curl.r = .88
+	curl.r = 1.02 if rifle else 1.18
 	grip("r",prop.to_global(pivot),axes.z,-axes.x)
 	if rifle:
-		curl.l = .76
-		grip("l",prop.to_global(Vector3(0,.136,.463)),-axes.x,-axes.y)
+		curl.l = .87
+		grip("l",prop.to_global(Vector3(.02,.136,.476)),-axes.x,-axes.y)
 	super._process_modification()
