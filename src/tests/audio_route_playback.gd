@@ -4,7 +4,7 @@ extends SceneTree
 # LONESTAR_AUDIO_FIXTURE=1. The title, treatment prompts and walk take input.
 # Only grid cues use the seven credited OGGs. Absent owner slots get silent
 # in-memory dispatch probes, never substitute recordings or installed files.
-const Grid = preload("res://afterstorm/audio/grid_effects_current.gd")
+const Mixer = preload("res://tests/audio_mixer_checks.gd")
 var beta
 var game
 var bank: SoundBank
@@ -76,7 +76,7 @@ func run() -> void:
 	game.score.set_process(false)
 	bank.mute = false # Exercise the actual mixer on the headless driver.
 	await walk()
-	await playback()
+	await Mixer.new().run(beta,check)
 	actor_steps()
 	await controls()
 	await ambience()
@@ -120,73 +120,6 @@ func walk() -> void:
 	game.player.footfall.disconnect(witness)
 	var distance := from.distance_to(game.player.global_position)
 	check(distance>1 and heard.size()>=1,"W walks %.2f m and starts material probes %s" % [distance,heard])
-
-
-func peak(capture: AudioEffectCapture) -> float:
-	var maximum := 0.0
-	for frame in capture.get_buffer(capture.get_frames_available()):
-		maximum = maxf(maximum,maxf(absf(frame.x),absf(frame.y)))
-	return maximum
-
-
-func tap(bus: int) -> AudioEffectCapture:
-	var capture := AudioEffectCapture.new()
-	capture.buffer_length = 2
-	AudioServer.add_bus_effect(bus,capture)
-	return capture
-
-
-func playback() -> void:
-	if not check(Grid.install(bank),"pinned public grid manifest and seven imports"):
-		return
-	var loaded := 0
-	for id in Grid.IDS:
-		for path in bank.installed_recordings(id):
-			var clip := bank.fetch(path)
-			if clip is AudioStreamOggVorbis and clip.get_length()>0:
-				loaded += 1
-	check(loaded==7,"seven real OGG takes decode")
-	var world := AudioServer.get_bus_index("World")
-	if not check(world>0,"world bus exists"):
-		return
-	var routing := {"Air":"Ambience","Ambience":"World","Hall":"World","Behind":"World","World":"SFX"}
-	# A bus created by GameSettings uses Godot's implicit ("") Master send.
-	var to_master := AudioServer.get_bus_send(AudioServer.get_bus_index("SFX")) in ["","Master"]
-	check(to_master and routing.keys().all(func(id): return AudioServer.get_bus_send(AudioServer.get_bus_index(id))==routing[id]),"environment and occlusion sends reach Effects")
-	var before := tap(world)
-	var after := tap(0)
-	beta.wind.stream_paused = true
-	await create_timer(.15).timeout
-	await stereo(before)
-	after.clear_buffer()
-	before.clear_buffer()
-	var point: Vector3 = game.score.room.ear()+Vector3.RIGHT*1.5
-	bank.at("grid.breaker",point)
-	await create_timer(.25).timeout
-	var spatial_peak := peak(before)
-	var placed := bank.placed.any(func(v): return v.stream is AudioStreamOggVorbis and v.global_position.is_equal_approx(point))
-	check(placed and spatial_peak>.001,"spatial breaker mixes at original location, peak %.5f" % spatial_peak)
-	before.clear_buffer()
-	after.clear_buffer()
-	for i in bank.flat.size():
-		bank.play("grid.breaker",18)
-	await create_timer(.5).timeout
-	var source_peak := peak(before)
-	var limited := peak(after)
-	check(source_peak>1 and limited>.5 and limited<=.71,"overlap, World %.4f to Master %.4f" % [source_peak,limited])
-	var original := GameSettings.value("sfx")
-	GameSettings.change(game,"sfx",0)
-	await create_timer(.1).timeout
-	after.clear_buffer()
-	before.clear_buffer()
-	bank.play("grid.toggle")
-	await create_timer(.25).timeout
-	check(peak(before)>.001 and peak(after)<.0001,"Effects off silences an active grid toggle at Master")
-	GameSettings.change(game,"sfx",original)
-	check(before.get_discarded_frames()==0 and after.get_discarded_frames()==0,"no dropped mixer capture frames")
-	AudioServer.remove_bus_effect(world,AudioServer.get_bus_effect_count(world)-1)
-	AudioServer.remove_bus_effect(0,AudioServer.get_bus_effect_count(0)-1)
-	beta.wind.stream_paused = false
 
 
 func actor_steps() -> void:
@@ -278,22 +211,3 @@ func ambience() -> void:
 	room.breeze(0)
 	room.breeze(0)
 	check(room.shed_wind.playing and int(bank.counts["wind.shed"])==before+2,"unmute inside the same shelter starts exactly one wind loop")
-
-
-func stereo(capture: AudioEffectCapture) -> void:
-	var right: Vector3 = game.get_viewport().get_camera_3d().global_basis.x
-	var ear: Vector3 = game.score.room.ear()
-	var peaks := []
-	for side in [-1,1]:
-		capture.clear_buffer()
-		bank.at("grid.relay",ear+right*side*1.8)
-		await create_timer(.34).timeout
-		var pair := Vector2.ZERO
-		for frame in capture.get_buffer(capture.get_frames_available()):
-			pair = pair.max(frame.abs())
-		peaks.append(pair)
-	check(peaks[0].x>peaks[0].y and peaks[1].y>peaks[1].x,"relay follows listener left and right %s" % [peaks])
-	var last: int = bank.last.get("grid.relay",-1)
-	var starts := int(bank.counts.get("grid.relay",0))
-	bank.at("grid.relay",ear+right*200)
-	check(last>=0 and bank.last.get("grid.relay")==last and bank.counts["grid.relay"]==starts+1,"inaudible requests count without consuming the next take")
