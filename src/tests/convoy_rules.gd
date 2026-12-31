@@ -61,6 +61,70 @@ static func run(game, check: Callable) -> void:
 		and camp.record.day==2 and camp.haul().get("water",0)==2, "Water still and repaired truck cover the daily ration")
 	_check_supply(camp,game,check)
 	_check_damage(camp.record,check)
+	_check_first_watch_repair(game,check)
+
+
+static func _check_first_watch_repair(game, check: Callable) -> void:
+	var repair := open_ledger(game)
+	var initial := repair.bag.stock.duplicate()
+	var signed_before := repair.record.snapshot()
+	check.call(repair.count("water")==21 and repair.count("food")==42
+		and repair.count("metal_scrap")==8 and repair.count("wood_scrap")==4
+		and repair.count("caps")==15 and repair.count("ammo")==24
+		and repair.count("circuitry")==0 and repair.count("rubber")==0 and repair.count("fuel")==0
+		and not repair.complete("randy") and repair.bag.stock==initial
+		and repair.record.snapshot()==signed_before,
+		"Fresh First Watch stocks cannot pay Randy; refusal spends nothing")
+	# Marker is a fixture here; actual UI track/return belongs to the input witness.
+	repair.record.tracked = "breaker"
+	var found_ok := repair.take("breaker")
+	var after_find := repair.bag.stock.duplicate()
+	check.call(found_ok and repair.count("circuitry")==3 and repair.count("metal_scrap")==11
+		and repair.record.found==["breaker"] and repair.record.tracked==""
+		and not repair.take("breaker") and repair.bag.stock==after_find,
+		"Breaker alone gives three circuitry and three metal exactly once")
+	repair.record.tracked = "randy"
+	var fixed_ok := repair.complete("randy")
+	var after_repair := repair.bag.stock.duplicate()
+	var fixed_state := repair.record.snapshot()
+	check.call(fixed_ok and repair.count("circuitry")==0 and repair.count("metal_scrap")==11
+		and repair.record.fixed==["randy"] and repair.record.tracked==""
+		and not repair.complete("randy") and repair.bag.stock==after_repair
+		and repair.record.snapshot()==fixed_state,
+		"Randy costs exactly three circuitry once; repeat cannot charge")
+	check.call(not repair.choose("lyle") and repair.listen("lyle")
+		and not repair.listen("lyle") and repair.choose("lyle")
+		and repair.record.route=="lyle" and repair.record.tracked=="fire"
+		and repair.forecast()=={"circuitry":5,"metal_scrap":6,"rubber":1,"water":-7,"food":-7}
+		and repair.shortage().is_empty(),
+		"Heard Lyle lead selects the real cargo and exact seven-person forecast")
+	check.call(repair.advance() and repair.record.day==2
+		and repair.count("water")==14 and repair.count("food")==35
+		and repair.count("circuitry")==5 and repair.count("metal_scrap")==17
+		and repair.count("rubber")==1 and repair.count("fuel")==0
+		and repair.count("wood_scrap")==4 and repair.count("caps")==15
+		and repair.haul().is_empty() and repair.forecast()=={"water":-7,"food":-7}
+		and not repair.choose("lyle"),
+		"Dawn delivers Lyle cargo once, consumes rations and locks the route")
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(repair.record.snapshot()))
+	var saved_rows = JSON.parse_string(JSON.stringify(SaveManager.rows(repair.bag)))
+	var restored := ConvoyState.new()
+	var restored_bag = SaveManager.inventory(saved_rows,repair.bag.catalog,repair.bag.capacity)
+	var restored_ok := ConvoyState.valid(saved,2) and restored_bag!=null
+	if restored_ok:
+		restored.restore(saved,2)
+		var resumed := CampLedger.new(restored,restored_bag)
+		restored_ok = (restored.snapshot()==repair.record.snapshot() and restored.day==2
+			and restored_bag.stock==repair.bag.stock and resumed.haul().is_empty()
+			and not resumed.take("breaker") and not resumed.complete("randy")
+			and restored_bag.stock==repair.bag.stock)
+	check.call(restored_ok,"Convoy and canonical inventory JSON restore cannot replay paid Randy or salvage")
+	var alternate := open_ledger(game)
+	check.call(alternate.take("pallet") and alternate.complete("shelter")
+		and alternate.count("wood_scrap")==7 and alternate.count("metal_scrap")==8
+		and alternate.count("circuitry")==0 and alternate.record.found==["pallet"]
+		and alternate.record.fixed==["shelter"] and alternate.record.available_power()==1,
+		"Pallet-only shelter is a real alternative first success without circuitry")
 
 
 static func open_ledger(game) -> CampLedger:
