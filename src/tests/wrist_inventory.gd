@@ -157,6 +157,14 @@ func controls() -> void:
 	check(game.pad.tab==0 and screen.kind=="pad" and not surface.spots.is_empty(),"Y opens a live inventory page")
 	check(game.pad.cursor==game.convoy.profile.job,"Inventory highlights the issued gun")
 	if game.wrist.up():
+		for i in 32:
+			await process_frame
+		var point := wrist_tab_point(1)
+		if point.is_finite():
+			if Front.touch: tap(point)
+			else: mouse(point,MOUSE_BUTTON_LEFT)
+		check(game.pad.tab==1,"A projected input hits the real Resources tab")
+		key(KEY_Q)
 		joy(JOY_BUTTON_RIGHT_STICK)
 		await settle()
 		check(game.wrist.enlarged and not screen.spots.is_empty(),"R3 opens the enlarged display")
@@ -194,6 +202,7 @@ func controls() -> void:
 
 func motion() -> void:
 	var wrist: WristPad = game.wrist
+	wrist.advance_lift(false,1.)
 	check(WristPad.fits(Vector2(1280,720)) and not WristPad.fits(Vector2(844,390)) and not WristPad.fits(Vector2(720,1280)),"Physical glass requires a readable displayed size")
 	wrist.advance_lift(true,.2)
 	var halfway := wrist.lift

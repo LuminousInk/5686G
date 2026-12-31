@@ -107,3 +107,26 @@ func enter_first_watch() -> bool:
 func settle() -> void:
 	for i in 4:
 		await process_frame
+
+
+# Only used when the real wrist and rig are mounted. Project a drawn tab center
+# through the glass and the held-object lens into the player's input viewport.
+func wrist_tab_point(index: int) -> Vector2:
+	var wrist: WristPad = game.wrist
+	if not wrist.up():
+		return Vector2.INF
+	for spot in wrist.page.spots:
+		if spot.get("tab",-1)!=index:
+			continue
+		var target: Vector2 = spot.rect.get_center()/WristPad.PAGE-Vector2(.5,.5)
+		var offset := target
+		for i in 4:
+			offset = target/(1.+offset.length_squared()*.09)
+		var at := Vector3(offset.x*WristPad.GLASS.x+WristPad.CENTRE.x,.0135,offset.y*WristPad.GLASS.y-WristPad.CENTRE.y)
+		var eye: Vector3 = game.player.camera.global_transform.affine_inverse()*(wrist.glass.global_transform*at)
+		if eye.z>=0:
+			return Vector2.INF
+		var size := wrist.get_viewport().get_visible_rect().size
+		var focal := size.y*.5/tan(deg_to_rad(Viewmodel.LENS*.5))
+		return size*.5+Vector2(eye.x,-eye.y)*focal/-eye.z
+	return Vector2.INF
