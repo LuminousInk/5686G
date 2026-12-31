@@ -52,6 +52,14 @@ func run()->void:
  var scarlet=sector.get_node_or_null("scarlet_16")
  if not check(is_instance_valid(scarlet) and scarlet.get_meta("instance_id","")=="eden_scarlet_16" and scarlet.get_meta("asset_tag","")=="npc.scarlet","real original Eden Scarlet body, no substitute"):quit(2);return
  if not check(scarlet.get_meta("ls_tag","")=="LS-C7D93B1BA2" and scarlet.get_meta("resolved_path","")=="" and scarlet.get_meta("placeholder_pending",false),"canonical source-only Scarlet role retains labeled collision fallback; no raw visual mounted"):quit(2);return
+ var imported = preload("res://private_preview/scarlet_r024_import.gd")
+ if not check(not imported.requested() and not game.corridor.resolver.scarlet_r024_ready,"default public source does not request the owner-only static visual"):quit(2);return
+ var duplicate:Dictionary={}
+ for item:Dictionary in game.data("zones/eden").objects:
+  if item.get("instance_id","")=="eden_scarlet_16":duplicate=item.duplicate(true);break
+ if not check(not duplicate.is_empty(),"ordinary authored role available for lookup isolation"):quit(2);return
+ duplicate.instance_id="not_eden_scarlet_16"
+ if not check(game.corridor.resolver.lookup(duplicate).is_empty(),"exact imported role cannot resolve as a different actor"):quit(2);return
  var shapes:Array[Node]=scarlet.find_children("*","CollisionShape3D",true,false)
  if not check(shapes.size()==1 and not shapes[0].disabled and shapes[0].shape is BoxShape3D,"original enabled collision retained"):quit(2);return
  var col:CollisionShape3D=shapes[0]
