@@ -76,13 +76,9 @@ func _pick(id: String) -> void:
 		return
 	if id.begins_with("map:") or id in entries:
 		selected = id.trim_prefix("map:")
-		# Compact Leads have no mouse-hover browse. A row is a preview;
-		# only its explicit existing footer action commits the route/marker.
-		# Other tabs and the original desktop interaction remain unchanged.
-		if compact_layout and tab==1 and id in entries:
-			queue_redraw()
-			return
-	elif id!="commit":
+		queue_redraw()
+		return
+	if id!="commit":
 		return
 	if not selected:
 		return
@@ -105,6 +101,11 @@ func _pick(id: String) -> void:
 
 
 func handle(event: InputEvent) -> void:
+	# Moving from a chosen row to the footer can cross other rows or map pins.
+	if event is InputEventMouseMotion:
+		var over := hit(event.position)
+		if over in entries or over.begins_with("map:"):
+			return
 	if event is InputEventJoypadButton and event.pressed and event.button_index==JOY_BUTTON_BACK:
 		activate("back")
 	else:
@@ -119,6 +120,8 @@ func keypress(code: int, event: InputEvent) -> bool:
 		feedback.emit("step")
 	elif code in [KEY_I,KEY_Y]:
 		activate("field")
+	elif code in [KEY_E,KEY_ENTER,KEY_KP_ENTER,KEY_SPACE] and (cursor in entries or cursor.begins_with("map:")):
+		activate("commit")
 	else:
 		return super(code,event)
 	return true
@@ -272,7 +275,7 @@ func _compact_logbook() -> void:
 	button("field",Rect2(18.+third,footer,third,48.),"Gear")
 	var action := _action()
 	if action:
-		var label := ("Clear" if selected==marked else "Locate") if _truck_marker_action() else "Select"
+		var label := "Clear" if selected==marked else "Locate" if _truck_marker_action() else "Track"
 		if tab==1:
 			if selected in state.heard and state.first_night():
 				label = "Mark fire" if selected==state.route else "Mark route"
@@ -346,8 +349,7 @@ func _compact_lead_detail(r: Rect2,p: Vector2,width: float) -> void:
 
 
 func _row_label(id: String) -> String:
-	# Rows already activate on ordinary click/Enter. Make the repaired
-	# truck's explicit action visible on the row as well as the footer.
+	# Preview the repaired truck's available footer action.
 	if tab==2 and id=="truck" and "truck" in state.fixed:
 		if id==marked:
 			return "Clear truck marker"

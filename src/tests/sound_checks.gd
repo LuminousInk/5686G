@@ -69,3 +69,70 @@ static func run(game, check: Callable) -> void:
 	bare.queue_free()
 	await tree.create_timer(.2).timeout
 	check.call(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music"))==SoundBank.LOUD.Music,"music comes back up after a duck")
+	await partial_recordings(game,check)
+
+
+# Exact partial-install cases use in-memory silent WAV test streams, not
+# downloaded recordings. This tests actual stream selection and assignment.
+static func partial_recordings(game, check: Callable) -> void:
+	var missing := "res://test-partial-missing.wav"
+	var original_a := "res://test-partial-a.wav"
+	var original_b := "res://test-partial-b.wav"
+	var recovered := "res://test-partial-recovered.wav"
+	var bank := SoundBank.new({"sounds":{
+		"partial":{"files":[missing,original_a,original_b],"gain":0,"bus":"SFX"},
+		"priority":{"files":[missing,original_a],"recovered_files":[recovered],"gain":0,"bus":"SFX"},
+		"empty":{"files":[missing],"gain":0,"bus":"SFX"}
+	}})
+	game.add_child(bank)
+	bank.mute = false
+	var sample_a := AudioStreamWAV.new()
+	sample_a.mix_rate = 8000
+	sample_a.format = AudioStreamWAV.FORMAT_16_BITS
+	var data := PackedByteArray()
+	data.resize(16000)
+	sample_a.data = data
+	var sample_b := sample_a.duplicate() as AudioStreamWAV
+	var sample_recovered := sample_a.duplicate() as AudioStreamWAV
+	bank.streams[missing] = null
+	bank.streams[original_a] = sample_a
+	bank.streams[original_b] = sample_b
+	bank.streams[recovered] = sample_recovered
+
+	# No recovery metadata: a missing first file must not poison availability
+	# or be randomly selected. All installed takes still rotate.
+	var ok: bool = bank.installed_recordings("partial") == [original_a,original_b]
+	var previous: AudioStream = null
+	var distinct := {}
+	for i in 20:
+		var selected: AudioStream = bank.pick("partial")
+		ok = ok and selected in [sample_a,sample_b] and selected!=previous
+		distinct[selected] = true
+		previous = selected
+	bank.play("partial")
+	check.call(ok and distinct.size()==2 and bank.counts.get("partial",0)==21 and
+		bank.flat.any(func(node): return node.stream in [sample_a,sample_b]),
+		"partly installed original recordings rotate and reach a real player")
+
+	# Exercise the real Score.able path against this isolated bank. Restore
+	# the live pointer before yielding any frames.
+	var held: SoundBank = game.score.bank
+	game.score.bank = bank
+	var original_wins: bool = game.score.able("partial") and game.score.able("priority")
+	for i in 6:
+		original_wins = original_wins and bank.pick("priority")==sample_a
+	bank.streams[original_a] = null
+	var fallback: bool = game.score.able("priority") and bank.installed_recordings("priority")==[recovered] and bank.pick("priority")==sample_recovered
+	var absent: bool = not game.score.able("empty") and not game.score.able("unknown") and bank.installed_recordings("unknown").is_empty()
+	absent = absent and bank.pick("empty")==null and bank.pick("unknown")==null
+	bank.mute = true
+	var muted: bool = not game.score.able("partial") and bank.pick("partial")==null and bank.counts.get("partial",0)==22
+	bank.mute = false
+	game.score.bank = held
+	check.call(original_wins and fallback,"score accepts any real take; originals beat recovered recordings")
+	check.call(absent and muted,"unknown, absent and muted partial recordings stay silent and counted")
+	for voice in bank.flat:
+		voice.stop()
+		voice.stream = null
+	bank.queue_free()
+	await game.get_tree().process_frame
