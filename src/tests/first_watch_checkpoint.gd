@@ -193,8 +193,7 @@ func run() -> void:
 	if not check(await resume_title(),"Continue restores the day-two quest and reward"):
 		quit(1)
 		return
-	await key(KEY_F9)
-	check(game.story.order.count("randy_reactivate")==1 and game.bag.count("circuitry")==5
+	check(await reload_supplies() and game.story.order.count("randy_reactivate")==1 and game.bag.count("circuitry")==5
 		and watch.ledger.haul().is_empty() and not watch.ledger.take("breaker") and not watch.ledger.complete("randy"),
 		"reload cannot duplicate cargo, salvage or repair")
 	await old_receipts()
@@ -202,6 +201,16 @@ func run() -> void:
 	await old_upgrades()
 	print("CHECKPOINT RESULT failed=",failed)
 	quit(1 if failed else 0)
+
+
+# Spend caps through the real ledger without the store's autosave. A no-op
+# reload would leave both the new stock and the debit in the player's bag.
+func reload_supplies() -> bool:
+	var stock: Dictionary = game.bag.stock.duplicate()
+	if not watch.ledger.buy("circuitry") or stock==game.bag.stock:
+		return false
+	await key(KEY_F9)
+	return watch.ledger.bag==game.bag and game.bag.stock==stock
 
 
 func old_receipts() -> void:
@@ -258,8 +267,7 @@ func old_upgrades() -> void:
 	if not check(game.saves.restore(JSON.stringify(old)),"read short progress record and perk-backed stock"):
 		return
 	await key(KEY_F5)
-	await key(KEY_F9)
-	check(game.progress.points()==0 and game.progress.corridor_seed==1836 and game.bag.count("wood_scrap")==1023
+	check(await reload_supplies() and game.progress.points()==0 and game.progress.corridor_seed==1836 and game.bag.count("wood_scrap")==1023
 		and game.armory.has_mod("optic") and game.convoy.profile.name=="Jo Peña"
 		and game.story.order.count("randy_reactivate")==1 and game.bag.count("circuitry")==5,
 		"upgrade, perk, profile, quest and stock survive resave")
