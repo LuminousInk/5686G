@@ -5,6 +5,7 @@ extends Ploy
 var since_shot := 999
 var fired := 0
 var marked: Node3D
+var footing: Cover
 
 
 # Odds of one round. Distance, a target crossing the sights and a hurried first look all help the player.
@@ -97,11 +98,20 @@ func break_aim() -> void:
 
 # Give an obstructed shooter a way out of the queue without charging.
 func sidestep(at: Vector3, space: float) -> bool:
-	brain.enter("cover")
 	var out := -flat_to(at)
 	var way := out.cross(Vector3.UP)*spin+out*clampf((space-body.position.distance_to(at))*.3,0,1)
 	brain.legs.crowd()
-	var hit: KinematicCollision3D = brain.legs.shift(way+brain.legs.push*1.5,brain.spec.speed,at)
+	way = (way+brain.legs.push*1.5).normalized()
+	# The fallback when no cover exit was available must also have ground.
+	if not footing:
+		footing = Cover.new(brain)
+	if not footing.supported(body.position,body.position+way*.55):
+		spin = -spin
+		brain.enter("patrol")
+		brain.face(at)
+		return true
+	brain.enter("cover")
+	var hit: KinematicCollision3D = brain.legs.shift(way,brain.spec.speed,at)
 	if hit and hit.get_collider() is StaticBody3D:
 		spin = -spin
 	return true

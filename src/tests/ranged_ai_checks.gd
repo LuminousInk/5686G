@@ -45,10 +45,11 @@ static func enlist(game, squad: Squad, kind: String, at: Vector3):
 	return brain
 
 
-static func tick(brain) -> void:
-	brain.squad.tick()
-	brain.act()
-	await brain.game.get_tree().physics_frame
+static func tick(brain, count := 1) -> void:
+	for i in count:
+		brain.squad.tick()
+		brain.act()
+		await brain.game.get_tree().physics_frame
 
 
 static func clear_squad(game, squad: Squad) -> void:
@@ -66,15 +67,13 @@ static func contact(game, kind: String, check: Callable) -> void:
 	var squad := Squad.new(game.yard.defense,game)
 	var brain = enlist(game,squad,kind,POST)
 	var rounds: int = game.audio.counts.get("combat.enemy_shot",0)
-	for i in 10:
-		await tick(brain)
+	await tick(brain,10)
 	var warned: bool = brain.eyes.sees and squad.holders.guns.has(brain) and warning(brain)
 	var known := squad.known
 	var screen := block(game,SCREEN,Vector3(12,3,.5))
 	await game.get_tree().physics_frame
 	game.player.position = TARGET+Vector3.RIGHT*3
-	for i in 42:
-		await tick(brain)
+	await tick(brain,42)
 	var stopped: bool = not brain.eyes.sees and known.is_equal_approx(squad.known) and not squad.holders.guns.has(brain)
 	stopped = stopped and not warning(brain) and Slugs.of(game).live()==0 and game.audio.counts.get("combat.enemy_shot",0)==rounds
 	stopped = stopped and known.is_equal_approx(brain.eyes.contact())
@@ -101,8 +100,7 @@ static func contact(game, kind: String, check: Callable) -> void:
 		kind+" gives a full new warning on reacquisition, %d ticks" % raised)
 	check.call(first>0 and final_size>=first*1.2,kind+" gives a growing cue before firing at the player")
 	screen = block(game,SCREEN,Vector3(12,3,.5))
-	for i in 24:
-		await tick(brain)
+	await tick(brain,24)
 	check.call(fired and not squad.holders.guns.has(brain) and game.hp==hp and game.audio.counts.get("combat.enemy_shot",0)==rounds+1,
 		kind+" stops a burst when the target returns to cover")
 	screen.free()
@@ -131,17 +129,16 @@ static func crossing(game, check: Callable) -> void:
 	clear_squad(game,squad)
 	squad = Squad.new(game.yard.defense,game)
 	brain = enlist(game,squad,"raider_veteran",POST)
-	for i in 20:
-		await tick(brain)
+	await tick(brain,20)
 	var direct: float = brain.ploy.glint.scale.x if warning(brain) else 0.0
 	var guard := block(game,POST+Vector3(2,0,5),Vector3(.8,3,.8))
 	guard.set_meta("hp",60)
 	game.allies.append(guard)
-	for i in 12: await tick(brain)
+	await tick(brain,12)
 	check.call(brain.eyes.prey==guard and brain.eyes.since<=12 and brain.ploy.fired==0 and guard.get_meta("hp")==60,
 		"switching from the player to a nearer defender requires a new warning")
 	guard.position = TARGET+Vector3.RIGHT*2
-	for i in 8: await tick(brain)
+	await tick(brain,8)
 	check.call(brain.eyes.prey==guard,"a near tie keeps the defender as the intended target")
 	for i in 12:
 		if warning(brain): break
@@ -150,7 +147,7 @@ static func crossing(game, check: Callable) -> void:
 		"an attack on a defender has a smaller cue than one aimed at the player")
 	game.allies.erase(guard)
 	guard.free()
-	for i in 8: await tick(brain)
+	await tick(brain,8)
 	check.call(brain.eyes.prey==game.player and brain.eyes.since<=8,"retired defenders lose focus immediately on the next sight check")
 	clear_squad(game,squad)
 
@@ -187,8 +184,7 @@ static func release_checks(game, check: Callable) -> void:
 	for kind in ["raider","conductor"]:
 		var squad := Squad.new(game.yard.defense,game)
 		var brain = enlist(game,squad,kind,TARGET-Vector3(0,0,2.3))
-		for i in 26:
-			await tick(brain)
+		await tick(brain,26)
 		var ready: bool = brain.windup==1 and squad.holders.claws.has(brain)
 		enlist(game,squad,"raider",TARGET-Vector3(0,0,1.15))
 		await game.get_tree().physics_frame
@@ -199,11 +195,10 @@ static func release_checks(game, check: Callable) -> void:
 	var squad := Squad.new(game.yard.defense,game)
 	var brain = enlist(game,squad,"security_bot",POST)
 	brain.actor.rotation.y = 0
-	for i in 42:
-		await tick(brain)
+	await tick(brain,42)
 	var turning: bool = brain.ploy.step==1 and brain.ploy.burst<brain.ploy.ROUNDS and brain.ploy.fired==0
 	var wall := block(game,SCREEN,Vector3(12,3,.5))
-	for i in 12: await tick(brain)
+	await tick(brain,12)
 	check.call(turning and brain.ploy.fired==0 and brain.open==1.0 and not warning(brain) and not squad.holders.guns.has(brain),
 		"a Signalman still turning has no heat to vent if it never fired")
 	wall.free()
@@ -218,8 +213,7 @@ static func release_checks(game, check: Callable) -> void:
 	var impact := func(kind, _at): impacts.append(kind)
 	game.armory.vfx.passed.connect(tracer)
 	game.armory.vfx.arrived.connect(impact)
-	for i in 32:
-		await tick(brain)
+	await tick(brain,32)
 	game.armory.vfx.passed.disconnect(tracer)
 	game.armory.vfx.arrived.disconnect(impact)
 	var clipped: bool = clips.size()==1 and absf(clips[0].z-POST.z-8)<.6
@@ -254,6 +248,13 @@ static func footing(game, check: Callable) -> void:
 	check.call(not cover.supported(at,at+Vector3.RIGHT*1.2),"the step between two surfaces must also be walkable")
 	low.free()
 	high.free()
+	brain.actor.position = at
+	for i in 45:
+		brain.clock += 1
+		brain.ploy.sidestep(from,5.0)
+		await game.get_tree().physics_frame
+	check.call(brain.actor.position.distance_to(at)<.55,
+		"a free sidestep without any supported exit stays on the ledge")
 	ledge.free()
 	brain.ploy.hide()
 	brain.ploy.post = at
