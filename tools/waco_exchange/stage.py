@@ -49,7 +49,7 @@ def public_models(source):
         yield code, source / (name + ".glb"), label, digest
 
 
-def iron_roles(entries, manifest):
+def iron_roles(entries, manifest, public=(), public_only=False):
     """Validate the export against the checkout, not just a provider or prefix."""
     roles = {}
     refs = load(ROOT / "content/assets/archive_manifest.json")["references"]
@@ -60,7 +60,9 @@ def iron_roles(entries, manifest):
         if len(group) != count:
             raise ValueError("Review changed Iron roster " + sector)
         roles.update(group)
-    codes = {row["ls_tag"] for row in roles.values()}
+    if public_only:
+        roles = {key: row for key, row in roles.items() if row["ls_tag"] in public}
+    codes = {row["ls_tag"] for row in roles.values()} | set(public)
     seen = set()
     for path, rows in entries.items():
         for row in rows:
@@ -83,14 +85,17 @@ def iron_roles(entries, manifest):
     return roles
 
 
-def bound_models(source, entries, manifest):
+def bound_models(source, entries, manifest, public_only=False):
     # Load only the specific north-sector components referenced in this build.
     # Unselected variants of a shared tag (including older pumps) stay untouched.
-    public = {code: (label, digest) for code, _, label, digest in public_models(source)}
-    roles = iron_roles(entries, manifest)
+    public = {code: (asset, label, digest) for code, asset, label, digest in public_models(source)}
+    roles = iron_roles(entries, manifest, public, public_only)
     prefixes = ("nukees_cotton_", "nukees_pump_", "comanche_peak_transfer_", "comanche_peak_circuitry_06",
                 "nukees_motor_ad_", "nukees_bike_129", "paluxy_lookout_")
     for path, rows in sorted(entries.items()):
+        code = Path(path).stem
+        if public_only and code not in public:
+            continue
         selected = [r for r in rows if r["instance_id"] in roles or r["instance_id"].startswith(prefixes) or
                     (SHARED_SALVAGE.get(r["instance_id"]) == r["ls_tag"] == Path(path).stem
                      and r["ls_tag"] in public) or
@@ -100,14 +105,13 @@ def bound_models(source, entries, manifest):
             continue
         if len(rows) != len(selected):
             raise ValueError("Shared model would change another location " + path)
-        code = Path(path).stem
         if not re.fullmatch(r"LS-[0-9A-F]{10}", code) or path != f"res://assets/archive/{code}.glb":
             raise ValueError("Malformed component ID")
         label = manifest["references"][code]["provider_id"]
-        expected, digest = public.get(code, (label, None))
+        asset, expected, digest = public.get(code, (None, label, None))
         if not digest and not label.startswith("roblox:"):
             raise ValueError("Unexpected model " + code)
-        yield code, source / (code + ".glb"), expected, digest
+        yield code, asset if public_only else source / (code + ".glb"), expected, digest
 
 
 def resolver_project(project):
@@ -164,7 +168,9 @@ def stage(dest, source, bound=False):
     for zone in load(dest / "content/zones/sector_index.json")["sectors"]:
         for row in load(dest / "content/zones" / (zone["id"] + ".json"))["objects"]:
             entries.setdefault(row["mesh_path"], []).append(row)
-    models = list(bound_models(source, entries, manifest) if bound else public_models(source))
+    models = list(bound_models(source, entries, manifest, public_only=not bound))
+    if not bound and len(models) != len(checksums("models")):
+        raise ValueError("Incomplete public Iron binding set")
     target = dest / "src/assets/archive"
     if not target.resolve().is_relative_to(dest):
         raise ValueError("Archive path leaves the export")

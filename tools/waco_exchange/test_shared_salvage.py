@@ -60,6 +60,15 @@ class Bindings(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Indirect Iron"):
             self.bound()
 
+    def test_public_subset_preserves_names_and_rejects_extra_shares(self):
+        def subset():
+            return set(stage.bound_models(stage.ROOT, self.rows, self.manifest, public_only=True))
+        self.assertEqual(subset(), set(stage.public_models(stage.ROOT)))
+        rows = self.rows["res://assets/archive/LS-6903686B3A.glb"]
+        rows.append(dict(rows[0], instance_id="waco_bridge_exchange_unreviewed"))
+        with self.assertRaisesRegex(ValueError, "Shared model"):
+            subset()
+
     def test_exact_shares(self):
         bound = self.bound()
         for instance, code in stage.SHARED_SALVAGE.items():
