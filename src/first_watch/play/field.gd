@@ -168,7 +168,7 @@ func night() -> void:
 	var diff: Dictionary = w.ledger.forecast()
 	var summary := "Water    %d to %d    /    Food    %d to %d" % [game.bag.count("water"),game.bag.count("water")+diff.water,
 		game.bag.count("food"),game.bag.count("food")+diff.food]
-	var copy := "The supply crew leaves before dawn. Everyone eats and drinks when they get back."
+	var copy := "The supply crew leaves before dawn. Everyone eats and drinks when they get back." if not w.ledger.haul().is_empty() else "The truck needs repair. No supplies will arrive. Everyone eats and drinks at dawn."
 	var title := "Dawn of day %d" % (state.day+1)
 	if state.day==1:
 		copy = "At dawn the route locks and your crew heads to work. You’ve heard %d of 6 leads. The yard is yours to explore until you’re ready." % state.heard.size()
@@ -187,6 +187,7 @@ func dawn() -> void:
 		game.hp = 0
 		w.game_over("The convoy ran out of "+("water." if "water" in w.ledger.shortage() else "food."))
 		return
+	var supplied: bool = not w.ledger.haul().is_empty()
 	if not w.ledger.advance():
 		w.notice("The convoy couldn’t leave.")
 		w.back_out()
@@ -208,7 +209,8 @@ func dawn() -> void:
 		w.notice("Ironhides at the front gate")
 		scouts()
 	else:
-		w.notice("The barricade held." if state.day==4 else "Day %d    /    Supply run complete" % state.day)
+		var detail := "Supply run complete" if supplied else "No supply run. Repair the truck."
+		w.notice("The barricade held." if state.day==4 else "Day %d    /    %s" % [state.day,detail])
 		w.checkpoint()
 	w.overlay.appear(8.)
 
