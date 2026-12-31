@@ -9,6 +9,7 @@ var ordinary := 0
 var spans := 0
 var saddles := 0
 var seams := 0
+var crossings := 0
 var seen := {}
 
 
@@ -75,6 +76,9 @@ func walk() -> bool:
 		await physics_frame
 	if not world.active or not world.terrain or not player.is_on_floor():
 		return fail("access road activation")
+	var code: String = world.terrain.material.shader_override.code
+	if not code.contains(preload("res://world/cities/badlands.gd").GRADE):
+		return fail("missing terrain grade in live shader")
 	var hit: Dictionary = game.ray(player.position+Vector3.UP,player.position-Vector3.UP,[player.get_rid()])
 	if not hit or hit.collider.name!=&"accessPavement":
 		return fail("start on access deck")
@@ -113,6 +117,24 @@ func floors(p: Vector3) -> Vector2:
 	return Vector2(jolt,planned)
 
 
+# The toe and terrain are linear between lattice edges and the diagonals
+# of each cell. Check every slope change, including off-centre low spots.
+func buried(a: Vector3, b: Vector3) -> bool:
+	var step: float = world.terrain.vertex_spacing
+	for axis in [Vector3.RIGHT,Vector3.BACK,Vector3(1,0,1),Vector3(1,0,-1)]:
+		var start: float = axis.dot(a)
+		var end: float = axis.dot(b)
+		var cut := (floorf(minf(start,end)/step)+1.)*step
+		while cut<maxf(start,end):
+			var point := a.lerp(b,inverse_lerp(start,end,cut))
+			var height := floors(point)
+			if not height.is_finite() or point.y>minf(height.x,height.y)-.005:
+				return fail("daylight under shoulder at "+str(point))
+			crossings += 1
+			cut += step
+	return true
+
+
 func inspect(body: StaticBody3D, lane, cell: int) -> bool:
 	var view := body.get_child(0) as MeshInstance3D
 	if view.material_override.get_shader_parameter("graded_verge")!=true:
@@ -120,11 +142,13 @@ func inspect(body: StaticBody3D, lane, cell: int) -> bool:
 	var arrays := view.mesh.surface_get_arrays(0)
 	var pts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	for i in range(0,pts.size(),6):
 		if absf(absf(uv[i].x)-lane.half)>.001 or absf(uv[i+2].x)<lane.half+.001:
 			continue
 		if i+12>pts.size() or pts[i+2]!=pts[i+6] or pts[i+5]!=pts[i+7]:
 			return fail("split shoulder")
+		var on_ground := true
 		for j in [0,1]:
 			var edge := pts[i+j]
 			var crest := pts[i+2+j*3]
@@ -139,20 +163,26 @@ func inspect(body: StaticBody3D, lane, cell: int) -> bool:
 				seams += 1
 			seen[station] = [cell,edge,crest,toe]
 			var lift: float = edge.y-world.relief.grade(edge.x,edge.z)
+			on_ground = on_ground and lift<=.26
 			if lift>=.65:
 				if width>.021 or absf(edge.y-toe.y-.65)>.002:
 					return fail("bridge cut at "+str(edge))
+				var out := Vector3(toe.x-edge.x,0.,toe.z-edge.z).normalized()
+				if j==0 and (normals[i].dot(out)<.85 or normals[i+6].dot(out)<.85):
+					return fail("inward bridge normal at "+str(edge))
 				spans += 1
 			elif lift<=.26:
 				var heights := floors(body.to_global(toe))
 				var lower := minf(heights.x,heights.y)
-				if not heights.is_finite() or absf(lower-toe.y-.058)>.003:
+				if not heights.is_finite() or lower-toe.y<.02 or lower-toe.y>.23:
 					return fail("unsupported toe at "+str(toe)+" floors "+str(heights))
 				if crest.y>maxf(lower,edge.y)+.001 or crest.y<minf(lower,edge.y)-.001:
 					return fail("sharp crown at "+str(crest))
 				if absf(heights.x-heights.y)>.06:
 					saddles += 1
 				ordinary += 1
+		if on_ground and not buried(body.to_global(pts[i+8]),body.to_global(pts[i+11])):
+			return false
 	return true
 
 
@@ -166,7 +196,7 @@ func run() -> void:
 		return
 	seen.clear()
 	var lane = world.roads[0]
-	for north in [2370,9300]:
+	for north in [2370,3950,9300]:
 		game.player.position = world.position+lane.at_north(north)+Vector3.UP*.5
 		game.player.velocity = Vector3.ZERO
 		for tick in 8:
@@ -176,9 +206,15 @@ func run() -> void:
 			if not inspect(world.chunks[k].get_node("i35Pavement"),lane,k):
 				quit(1)
 				return
-	if ordinary<500 or spans<20 or saddles<10 or seams<4:
+		if north==2370:
+			# The southwest cut contains the largest dip between two samples.
+			if not inspect(world.chunks[3].get_node("swPavement"),world.get_node("sw"),3):
+				quit(1)
+				return
+	if ordinary<500 or spans<20 or saddles<10 or seams<6 or crossings<100:
 		fail("insufficient coverage")
 		quit(1)
 		return
-	print("TERRAIN_VERGE_PASS ordinary=",ordinary," fascia=",spans," saddles=",saddles," seams=",seams)
+	print("TERRAIN_VERGE_PASS ordinary=",ordinary," fascia=",spans," saddles=",saddles,
+		" seams=",seams," interior=",crossings)
 	quit()

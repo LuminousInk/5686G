@@ -7,6 +7,9 @@ var half: float
 var terrain_profile
 var bins := {}
 const BIN := 32.0
+const CREST_WIDTH := .42
+const VERGE_WIDTH := 1.28
+const FASCIA_WIDTH := .018
 var asphalt := StandardMaterial3D.new()
 var pavement: ShaderMaterial
 var stations := PackedFloat32Array()
@@ -119,13 +122,17 @@ func apron(st: SurfaceTool, a: Vector3, b: Vector3) -> void:
 func shoulder(edge: Vector3, outward: Vector3) -> PackedVector3Array:
 	var ground: float = terrain_profile.grade(edge.x,edge.z)
 	var bridge := smoothstep(.26,.65,edge.y-ground)
-	var crest := edge+outward*lerpf(.42,.018,bridge)
-	var toe := edge+outward*lerpf(1.28,.018,bridge)
+	# Keep a slight outward batter on both fascia strips so their normals
+	# face away from the deck even on the mirrored side of a straight bridge.
+	var crest := edge+outward*lerpf(CREST_WIDTH,FASCIA_WIDTH*.48/.65,bridge)
+	var toe := edge+outward*lerpf(VERGE_WIDTH,FASCIA_WIDTH,bridge)
 	var floor_y: float = terrain_profile.verge_floor(toe.x,toe.z)
-	toe.y = lerpf(floor_y-.058,edge.y-.65,bridge)
+	# The straight toe between two stations can bridge a low lattice
+	# corner by up to .20 m on the surveyed routes. Bury one deck depth.
+	toe.y = lerpf(floor_y-.22,edge.y-.65,bridge)
 	# Follow crossfall without building a sharp ridge above either end.
 	var rise := minf(.21,edge.y-ground)
-	var crown := lerpf(edge.y,floor_y,.42/1.28)+rise*.14
+	var crown := lerpf(edge.y,floor_y,CREST_WIDTH/VERGE_WIDTH)+rise*.14
 	crest.y = lerpf(clampf(crown,minf(edge.y,floor_y),maxf(edge.y,floor_y)),edge.y-.48,bridge)
 	return PackedVector3Array([crest,toe])
 

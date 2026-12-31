@@ -139,7 +139,7 @@ void fragment() {
 		// Feather the last handspan of tar into crushed caliche. The outside
 		// strip is always mineral, even where the drift mask retreats.
 		dust = max(dust,1.-smoothstep(0.,.18+.17*grit.b,margin));
-		float toe = smoothstep(.22,1.08,-margin+.29*(grit.b-.5)+.21*(silt.r-.5));
+		float toe = smoothstep(.18,.84,-margin+.29*(grit.b-.5)+.21*(silt.r-.5));
 		float crust = smoothstep(.38,.83,grit.b+.22*silt.r);
 		vec3 lime = vec3(.235,.177,.112)*(.57+.48*grit.g+.29*broad.r);
 		shoulder = mix(shoulder,lime,.46*crust);
