@@ -203,7 +203,7 @@ func refresh(at: Vector3, checkpoint := Callable()) -> void:
 func stream_sections(at: Vector3, checkpoint: Callable) -> void:
 	var north := position.z-at.z
 	var index := clampi(floori(north/plan.chunk),-1,28)
-	if cell==index: return
+	if cell==index or (checkpoint.is_valid() and await checkpoint.call()): return
 	# Invalidate until complete so rollback rebuilds the anchor's neighbours.
 	cell = 999
 	for key in chunks.keys():

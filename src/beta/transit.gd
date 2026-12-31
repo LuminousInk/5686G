@@ -67,8 +67,12 @@ func update(world, menu) -> bool:
 
 
 func has_work(world) -> bool:
-	if world.sectors.pending or world.sectors.building or world.sectors.southern.available() or world.cities.kit.body:
+	if world.sectors.pending or world.sectors.building or world.sectors.southern.available():
 		return true
+	# After advance(), a detached body means the deadline passed or a model
+	# is still loading. No queued city packet can pass it in this pump.
+	if world.cities.kit.body:
+		return false
 	for source in world.cities.jobs.values():
 		if source.page or source.task<0 or WorkerThreadPool.is_task_completed(source.task):
 			return true

@@ -63,6 +63,40 @@ func ranges(furniture: Node) -> bool:
 	return ok
 
 
+func publication_queue(w, furniture: Node) -> bool:
+	# A pending mount blocks the next packet even when its worker finished.
+	# Use a detached copy of a real static body without changing live queues.
+	var body := furniture.duplicate()
+	var ready := {"page":[],"task":-1}
+	var queue := {"sectors":w.sectors,"cities":{"kit":{"body":body},"jobs":{"antone":ready}}}
+	var blocked: bool = not host.transit.has_work(queue)
+	queue.cities.kit.body = null
+	body.free()
+	return blocked and host.transit.has_work(queue)
+
+
+func regional_sources() -> bool:
+	var pins := Dispatch.ReviewGate.SOURCE_PINS
+	for path: String in pins:
+		if FileAccess.get_sha256("res://"+path)!=pins[path]:
+			print("STREAM receipt mismatch ",path)
+			return false
+	return pins.has("world/corridor_streamer.gd")
+
+
+func regional_setup(w) -> bool:
+	var optional := {"forecourts":["wattz","capitol"],"metroplex":["dealey","robco","stockyards","carswell"]}
+	for folder in optional:
+		for id in optional[folder]:
+			var path := "res://archive/%s/%s.tscn"%[folder,id]
+			var expected := path if ResourceLoader.exists(path,"PackedScene") else ""
+			if not w.sectors.catalog.has(id) or w.sectors.forecourts.get(id,"")!=expected:
+				return false
+	var generation: String = w.relief.antone_generation
+	var publisher = Dispatch.publisher_for(generation)
+	return w.sectors.southern.get_script()==publisher.get_script() and w.relief.Antone==Dispatch.grade_for(generation)
+
+
 func inspect_stop(index: int) -> bool:
 	var w = host.game.corridor
 	var id: String = host.IDS[index]
@@ -86,6 +120,7 @@ func inspect_stop(index: int) -> bool:
 			return false
 	if id=="mission":
 		check(ranges(furniture),"authored near/far handoff survives default culling")
+		check(publication_queue(w,furniture),"pending mount yields before the next city packet")
 		check(mission_heights(w),"Mission terrain matches uncached Caliche byte for byte")
 	print("STREAM ",id," objects=",rows.size()," furniture/labels/colliders=",counts," cache hits=",w.terrain.hits)
 	return counts==FURNITURE[id] and w.terrain.cache.size()<=w.terrain.MAX_CACHED
@@ -163,8 +198,9 @@ func visit(index: int, cancel := false) -> bool:
 	if host.menu.loading or not host.game or paused or sent!=cancel:
 		return false
 	var w = host.game.corridor
-	print("STREAM stop=",index," cancelled=",sent," elapsed_ms=",(last-start)/1000.," max_gap_ms=",peak/1000.)
 	for i in 5: await physics_frame
+	print("STREAM stop=",index," cancelled=",sent," elapsed_ms=",(last-start)/1000.," max_gap_ms=",peak/1000.,
+		" hud_peak_ms=",host.get_node("PerformanceHUD").trip_peak/1000.)
 	var expected := anchor if cancel else index
 	if w.budget.travel or w.budget.pump_deadline or host.current!=expected or host.loading_world(w) or w.sectors.failed:
 		return false
@@ -180,9 +216,7 @@ func run() -> void:
 	OS.set_environment("LONESTAR_FIRST_WATCH","1")
 	OS.set_environment("LONESTAR_FRONT","1")
 	budgets()
-	var pins := Dispatch.ReviewGate.SOURCE_PINS
-	check(FileAccess.get_sha256("res://world/corridor_streamer.gd")==pins["world/corridor_streamer.gd"],
-		"regional streamer matches V2 source pin")
+	check(regional_sources(),"regional streamer and all V2 source receipts match")
 	if change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))!=OK:
 		quit(2)
 		return
@@ -206,8 +240,10 @@ func run() -> void:
 			quit(2)
 			return
 		var previous_hits := -1
-		for stop in [0,1,2,-5,3,4,5,2,0]:
+		for stop in [0,-1,1,2,-5,3,4,5,2,0]:
 			if not check(await visit(absi(stop),stop<0),"travel "+str(stop)): break
+			if stop==0:
+				check(regional_setup(host.game.corridor),"regional registrations and generation agree after travel")
 			if stop==2 and previous_hits>=0:
 				check(host.game.corridor.terrain.hits==previous_hits+first_mission.size(),"Mission revisited with cache hits")
 			if stop==5:
@@ -218,8 +254,10 @@ func run() -> void:
 			driver.press(host,KEY_F10)
 			hud.update_stats()
 			var b = host.game.corridor.budget
-			check(hud.label.visible and hud.latest.travel_publish_pumps==b.travel_pumps and b.travel_pumps>0
-				and hud.latest.travel_publish_peak_ms==b.travel_peak/1000. and hud.latest.loading_frame_peak_ms>0
+			check(hud.label.visible and "Travel publish peak" in hud.label.text and "Loading frame peak" in hud.label.text
+				and hud.latest.travel_publish_pumps==b.travel_pumps and b.travel_pumps>0
+				and hud.latest.travel_publish_peak_ms==b.travel_peak/1000. and hud.latest.travel_publish_over_budget==b.travel_over
+				and hud.latest.loading_frame_peak_ms>=hud.latest.last_loading_frame_peak_ms and hud.latest.last_loading_frame_peak_ms>0
 				and b.travel_sector_peak>0 and b.travel_city_peak>0,"F10 separates loading and publishing")
 			print("STREAM pumps=",b.travel_pumps," over=",b.travel_over," peak_us=",b.travel_peak)
 			print("STREAM regional generation=",host.game.corridor.relief.antone_generation)
