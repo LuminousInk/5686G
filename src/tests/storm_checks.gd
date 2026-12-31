@@ -40,6 +40,7 @@ static func run(game, check: Callable) -> void:
 	storm.seek(40)
 	ok = ok and storm.depth_at(Vector3(0,0,-30))==1.0
 	check.call(ok,"storm: it crosses the yard from the south")
+	check.call(await retired_roof_rows(storm,tree),"storm: retired roof rows cannot stop the live wind loop")
 
 	# Eyes: everybody's, theirs and ours, and a lamp gives some of it back.
 	var open_range := Weather.reach(40,Vector3(5,0,30))
@@ -146,6 +147,46 @@ static func run(game, check: Callable) -> void:
 	game.people.armed = held[3]
 	game.modal = held[4]
 	await tree.physics_frame
+
+
+# A roof sheet kept by StormLand may outlive StormAir's active row, then be
+# freed by litter cleanup. Both a known landed row and an unexpected stale
+# row must be skipped before any typed node access, without skipping live tin.
+static func retired_roof_rows(storm: Weather, tree: SceneTree) -> bool:
+	if storm.parts.size()<2:
+		return false
+	var air := storm.parts[1] as StormAir
+	if not is_instance_valid(air) or not is_instance_valid(storm.land):
+		return false
+	var old_tins: Array = air.tins
+	var was_running := air.is_processing()
+	air.set_process(false)
+	var landed := MeshInstance3D.new()
+	var stale := MeshInstance3D.new()
+	var live := MeshInstance3D.new()
+	for node in [landed,stale,live]:
+		air.add_child(node)
+	storm.land.keep(landed)
+	storm.land.keep(stale)
+	air.tins = [
+		{"node":landed,"down":true},
+		{"node":stale,"down":false},
+		{"node":live,"down":false,"loose":false,"seat":live.transform,"bang":10.0,"go":1e9}
+	]
+	# Match the deferred retirement used by StormLand, without clearing
+	# the genuine litter left by the existing tests.
+	landed.queue_free()
+	stale.queue_free()
+	for i in 2:
+		await tree.process_frame
+	var retired: bool = not is_instance_valid(landed) and not is_instance_valid(stale)
+	if retired:
+		air.tear(.25)
+	var ok: bool = retired and air.tins[0].down and air.tins[1].down and is_equal_approx(float(air.tins[2].bang),9.75)
+	air.tins = old_tins
+	live.free()
+	air.set_process(was_running)
+	return ok
 
 
 static func look(light) -> Array:
