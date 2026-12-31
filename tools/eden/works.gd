@@ -26,8 +26,38 @@ func check_visit() -> bool:
 		return false
 	await physics_frame
 	await physics_frame
+	return inspect_works(sector,site)
+
+
+# Caller has already disembarked on the actual approach. Never call warp(),
+# sweep a different eye position, or start a second visit to fill missing roles.
+func check_arrival(sector: Node3D) -> bool:
+	var works := get_nodes_in_group("eden_works")
+	var canopies := get_nodes_in_group("eden_canopy")
+	if not check(works.size()==1 and canopies.size()==1,"one waterworks and one canopy"):
+		return false
+	var site = works[0]
+	var grove = canopies[0]
+	if not check(site.get_parent()==sector and site.Library.inspection_sites and site.finished
+			and not site.failed and site.held.is_empty(),"complete build 03 site on arrival"):
+		return false
+	if not check(grove.get_parent()==sector and grove.ready_to_visit and not grove.failed
+			and grove.stand.ids.size()==6594 and grove.sources.size()==9 and grove.trunks.swapped==10
+			and grove.crowns.displayed>0,"complete live canopy on arrival"):
+		return false
+	# Wait for the live worker to publish the player's last movement before
+	# comparing the CPU membership list to the visible buffers.
+	for tick in 60:
+		if grove.crowns.task==-1:
+			return verify_buffers(grove) and check_approach() and inspect_works(sector,site)
+		await physics_frame
+	return check(false,"live canopy instance bindings did not settle")
+
+
+func inspect_works(sector: Node3D, site) -> bool:
 	audited = 0
 	deck_hits = 0
+	source_ids.clear()
 	var plan = JSON.parse_string(FileAccess.get_file_as_string(site.PLAN))
 	for group: Dictionary in plan:
 		var parent: Node3D = sector if group.id in group.requires or group.has("mount") else site
@@ -40,7 +70,7 @@ func check_visit() -> bool:
 			return false
 		if not inspect(body,group,sector.global_position,site):
 			return false
-	if not check(site.count==audited and audited>140,"all parts and their collision contracts"):
+	if not check(site.count==audited and audited==209 and source_ids.size()==13,"all 209 roles and 13 sources"):
 		return false
 	var chamber := sector.get_node("Room_eden_vault25_door_12/PermanentShell")
 	if not check(chamber.get_meta("eden_finishes",false),"missing chamber materials"):
@@ -89,8 +119,15 @@ func leave() -> bool:
 
 func inspect(body: StaticBody3D, group: Dictionary, centre: Vector3, site) -> bool:
 	var expected := {}
+	var order := {}
+	var draws := preload("../north/draws.gd").new()
 	for row: Array in group.items:
 		var label: String = "eden_"+group.id+"_"+row[0]
+		if not order.has(row[1]):
+			order[row[1]] = PackedStringArray()
+			if not draws.expect(row[1],site.sources[row[1]]):
+				return false
+		order[row[1]].append(label)
 		var at := Vector3(centre.x+row[2],row[4],centre.z+row[3])
 		var basis := Basis.from_euler(Vector3(deg_to_rad(row[6]),deg_to_rad(row[5]),deg_to_rad(row[7])))
 		expected[label] = [row[1],Transform3D(basis,at)]
@@ -107,7 +144,12 @@ func inspect(body: StaticBody3D, group: Dictionary, centre: Vector3, site) -> bo
 	for patch: MultiMeshInstance3D in body.find_children("*","MultiMeshInstance3D",true,false):
 		var ids: PackedStringArray = patch.get_meta("placement_ids")
 		var mesh := patch.multimesh
-		if not check(ids.size()==mesh.instance_count and mesh.mesh is ArrayMesh,"batched mesh"):
+		if not check(not ids.is_empty() and ids.size()==mesh.instance_count and mesh.mesh is ArrayMesh,"batched mesh"):
+			return false
+		if not check(expected.has(ids[0]),"first placement "+ids[0]):
+			return false
+		var key: String = expected[ids[0]][0]
+		if not check(ids==order[key] and draws.claim(key,mesh.mesh),"submesh and role order "+key):
 			return false
 		for i in ids.size():
 			var id := ids[i]
@@ -147,7 +189,7 @@ func inspect(body: StaticBody3D, group: Dictionary, centre: Vector3, site) -> bo
 				return false
 			seen[id] = true
 			audited+=1
-	return check(seen.size()==expected.size() and owners.is_empty(),"matched "+group.id)
+	return check(draws.pending.is_empty() and seen.size()==expected.size() and owners.is_empty(),"matched "+group.id)
 
 
 func check_approach() -> bool:

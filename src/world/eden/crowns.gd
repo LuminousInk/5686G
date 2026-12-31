@@ -36,6 +36,8 @@ func setup(parent: Node3D, grove: Stand, sources: Array[ArrayMesh]) -> void:
 			batch.mesh = models[i]
 			var part := MultiMeshInstance3D.new()
 			part.name = String(source.get_meta("source")).get_basename()+"_lod"+str(i)
+			part.set_meta("canopy_file",source.get_meta("source"))
+			part.set_meta("mesh_path",source.resource_path)
 			part.multimesh = batch
 			part.layers |= Visuals.BOUNCED
 			if i==1:
@@ -92,6 +94,9 @@ func upload() -> void:
 	elapsed = sight.elapsed
 	for index: int in sight.dirty:
 		var part := patches[index]
+		# Instance i belongs to stand.ids[canopy_indices[i]]. Keep the last
+		# published order while the worker prepares a different eye position.
+		part.set_meta("canopy_indices",sight.members[index])
 		var count := sight.members[index].size()
 		part.visible = count>0
 		if count==0:

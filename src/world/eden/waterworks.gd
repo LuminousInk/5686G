@@ -4,9 +4,21 @@ extends Node3D
 # Keep them separate from the CC0 woodland so either pack can be absent.
 const Library = preload("res://world/north/library.gd")
 const PLAN := "res://world/eden/works.json"
+const DAM := ["canyon_dam_00","canyon_dam_06"]
+const ROWS := {
+	"canyon_dam_00":69,"canyon_dam_06":68,"collector":14,"eden_relay_14":2,
+	"geothermal_15":3,"sluice":12,"inspection":2,"handwheel":8,"governor":31,
+}
+const SLOTS := {
+	"canyon_dam_00":"landmark.canyon_dam","canyon_dam_06":"landmark.canyon_dam",
+	"spring_13":"landmark.spring","vault25_door_12":"landmark.vault25_door",
+	"eden_relay_14":"prop.eden_relay","geothermal_15":"prop.geothermal",
+}
 var sector: Node3D
 var stream
+var deltas: SaveManager
 var groups: Array[Dictionary] = []
+var held: Array[String] = []
 var sources := {}
 var queue: Array[String] = []
 var retained: Array[String] = []
@@ -17,10 +29,11 @@ var count := 0
 
 
 static func begin(id: String, _entries: Array, sectors) -> void:
-	if id!="eden" or not Library.mount():
+	if id!="eden" or sectors.loaded[id].has_node("CanyonWorks") or not Library.mount():
 		return
 	var site := new()
 	site.stream = sectors
+	site.deltas = sectors.get_parent().game.saves.deltas
 	site.sector = sectors.loaded[id]
 	site.name = "CanyonWorks"
 	site.sector.add_child(site)
@@ -29,7 +42,19 @@ static func begin(id: String, _entries: Array, sectors) -> void:
 
 func original(key: String) -> MeshInstance3D:
 	var body := sector.get_node_or_null(NodePath(key)) as StaticBody3D
-	if not body or body.get_meta("instance_id","")!="eden_"+key or not body.get_meta("placeholder_pending",false):
+	if not body or body.is_queued_for_deletion() or body.get_meta("instance_id","")!="eden_"+key:
+		return null
+	if body.get_meta("asset_tag","")!=SLOTS.get(key) or not body.get_meta("placeholder_pending",false):
+		return null
+	if body.get_meta("resolved_path","")!="" or body.get_meta("sector_id","")!="eden":
+		return null
+	var hits := body.find_children("*","CollisionShape3D",false,false)
+	if key=="spring_13":
+		if not body.get_shape_owners().is_empty():
+			return null
+	elif hits.size()!=1 or hits[0].disabled or not hits[0].shape is BoxShape3D:
+		return null
+	elif key=="vault25_door_12" and not hits[0].shape.size.is_equal_approx(Vector3(4.16,3.57,.36)):
 		return null
 	var root := body.get_node_or_null("VisualRoot")
 	if not root or root.get_child_count()!=1:
@@ -40,10 +65,14 @@ func original(key: String) -> MeshInstance3D:
 
 func survey() -> void:
 	var plan = JSON.parse_string(FileAccess.get_file_as_string(PLAN))
-	if not plan is Array:
+	if not plan is Array or plan.size()!=ROWS.size():
 		abort()
 		return
 	for group: Dictionary in plan:
+		if group.id in held or ROWS.get(group.id)!=group.items.size():
+			abort()
+			return
+		held.append(group.id)
 		# Both abutments support the same service road. Do not add an end
 		# or the crossing if a different finished dam is already mounted.
 		var use := true
@@ -86,10 +115,48 @@ func _process(_delta: float) -> void:
 		retained.append(pending)
 		return
 	if not groups.is_empty():
-		install(groups.pop_front())
+		publish_next()
 		return
-	finished = true
+	# A restored open gate no longer owns fittings. No other missing group
+	# may masquerade as a completed visit when the work queue drains.
+	var expected := 209
+	if deltas and deltas.sectors.get("eden",{}).get("eden_vault25_door_12",{}).get("kind")=="opened":
+		var gate := sector.get_node_or_null("vault25_door_12")
+		if gate and gate.is_queued_for_deletion():
+			return
+		if gate:
+			failed = true
+			set_process(false)
+			return
+		held.erase("handwheel")
+		expected -= ROWS.handwheel
+	finished = held.is_empty() and count==expected
+	failed = not finished
 	set_process(false)
+
+
+func publish_next() -> void:
+	var group: Dictionary = groups.pop_front()
+	# Streaming may have taken many frames. Check both supports again and
+	# publish them together, before removing either original collider.
+	if group.id in DAM:
+		if groups.is_empty() or groups[0].id not in DAM or groups[0].id==group.id:
+			return
+		var other: Dictionary = groups.pop_front()
+		if original(group.id) and original(other.id):
+			install(group)
+			install(other)
+		return
+	if group.get("shell",false) and not chamber_ready():
+		return
+	for key: String in group.requires:
+		if key in DAM or (key=="eden_relay_14" and key!=group.id):
+			var support := sector.get_node_or_null(NodePath(key))
+			if not support or support.is_queued_for_deletion() or support.get_meta("eden_works","")!=key:
+				return
+		elif not original(key):
+			return
+	install(group)
 
 
 func abort() -> void:
@@ -117,25 +184,14 @@ func install(group: Dictionary) -> void:
 	if group.has("mount"):
 		# The pressure fittings must disappear with the interactive gate,
 		# including when the player opened it during the previous load.
-		if not original(group.mount):
-			return
 		body = sector.get_node(NodePath(group.mount))
-		if body.is_queued_for_deletion():
-			return
-		var gate := body.find_children("*","CollisionShape3D",false,false)
-		if gate.size()!=1 or not gate[0].shape is BoxShape3D:
-			return
-		if not gate[0].shape.size.is_equal_approx(Vector3(4.16,3.57,.36)):
-			return
+		var fittings: int = group.items.size()
+		body.tree_exiting.connect(func(): count -= fittings,CONNECT_ONE_SHOT)
 		root = body
 	elif key in group.requires:
 		replace = original(key)
-		if not replace:
-			return
 		body = sector.get_node(NodePath(key))
 		var shapes := body.find_children("*","CollisionShape3D",false,false)
-		if shapes.size()!=1 or not shapes[0].shape is BoxShape3D:
-			return
 		root = replace.get_parent()
 		shapes[0].free()
 		replace.free()
@@ -154,6 +210,7 @@ func install(group: Dictionary) -> void:
 	for part: String in batches:
 		repeat(body,root,part,batches[part],key)
 	body.set_meta("eden_works",key)
+	held.erase(key)
 	if key=="governor" and chamber_ready():
 		var shell := sector.get_node("Room_eden_vault25_door_12/PermanentShell") as Node3D
 		preload("res://world/eden/chamber_surface.gd").apply(shell,original("vault25_door_12"),sources)
@@ -217,10 +274,7 @@ func repeat(body: StaticBody3D, root: Node3D, key: String, rows: Array, group: S
 			mesh.layers |= Visuals.BOUNCED
 			mesh.visibility_range_end = 780. if group.begins_with("canyon_dam") else 285.
 			mesh.visibility_range_end_margin = 25.
-			mesh.set_meta("placement_ids",identifiers)
-			mesh.set_meta("asset_id",sample.get_meta("asset_id"))
-			mesh.set_meta("source_node",sample.get_meta("source_node"))
-			mesh.set_meta("mesh_path",Library.path(key))
+			Library.bind_visual(mesh,sample,key,identifiers)
 			root.add_child(mesh)
 	sample.free()
 

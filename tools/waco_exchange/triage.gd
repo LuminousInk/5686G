@@ -1,5 +1,7 @@
 extends "res://tests/brazos_cutout.gd"
 
+const Iron = preload("iron_roles.gd")
+
 # Walk in from the Exchange with the full district present. NORTH_MODELS=1
 # requires the privately staged components, including the removable hot plate.
 const ROOM := "Room_fort_hood_blast_bunker_03/PermanentShell"
@@ -189,7 +191,8 @@ func reload_ward() -> bool:
 	var saved: Dictionary=game.saves.deltas.changes()
 	if not game.saves.restore(snapshot) or not await settle():
 		return false
-	if game.saves.deltas.changes()!=saved or game.bag.count("circuitry")!=n or sector.has_node("triage_coil"):
+	if game.saves.deltas.changes()!=saved or game.bag.count("circuitry")!=n or sector.has_node("triage_coil") \
+			or not Iron.verify("fort_hood",sector,[LOOT]):
 		return false
 	for key in seen:
 		if key=="coil":
@@ -207,7 +210,7 @@ func route() -> bool:
 	actor.position=world.sectors.location("waco_bridge",[17.63,.7,-212.05])
 	actor.velocity=Vector3.ZERO
 	actor.move(Vector2.ZERO)
-	if not await settle() or not world.wayside.active.has(16):
+	if not await settle() or not world.wayside.active.has(16) or not Iron.verify("fort_hood",sector):
 		return false
 	for key in GROUP:
 		if not check_piece(key,shell.get_node("Foundation")):
