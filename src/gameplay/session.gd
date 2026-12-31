@@ -151,6 +151,9 @@ func spawn_enemy(id: String, at: Vector3, mesh_path := "", proxy := {}) -> Chara
 	add_child(body)
 	if proxy.is_empty():
 		preload("res://actors/humanoid.gd").setup(body,enemies[id],mesh_path)
+		if body.has_meta("owner_original_mutant_mount_failed"):
+			body.queue_free()
+			return null
 	else:
 		corridor.resolver.equip_actor(body,proxy)
 	var brain := preload("res://actors/brain.gd").new()

@@ -50,6 +50,17 @@ static func animate(root: Node, action: String, again := false, pace := 1.0) -> 
 	if players.is_empty():
 		return
 	var animator: AnimationPlayer = players[0]
+	if bool(root.get_meta("owner_original_mutant_base",false)):
+		var exact := StringName("owner_original_mutant/"+action)
+		if not animator.has_animation(exact):
+			push_error("OWNER_ORIGINAL_MUTANT_HOLD missing exact actor action "+action)
+			root.get_tree().quit(2)
+			return
+		if again and animator.current_animation==exact:
+			animator.stop(true)
+		if again or animator.current_animation!=exact:
+			animator.play(exact,.16,pace)
+		return
 	for clip in animator.get_animation_list():
 		var label := String(clip).to_lower()
 		if label.contains(action) or ALSO.get(action,[]).any(func(other): return label.contains(other)):
@@ -78,6 +89,25 @@ static func setup(body: CharacterBody3D, spec: Dictionary, path: String) -> void
 	visual.scale = Vector3.ONE*Creatures.form(spec.id).get("scale",1.0)
 	visual.set_meta("size",visual.scale)
 	visual.set_meta("profile",SkeletonProfileHumanoid.new())
+	if spec.id=="gandy" and OS.get_environment("LONESTAR_OWNER_ORIGINAL_MUTANT_BASE")=="1":
+		var adapter_path := "res://private_preview/owner_original_mutant_base.gd"
+		var adapter = load(adapter_path) if FileAccess.get_sha256(adapter_path)=="8c3daa74f0cb418aaca3f9335e328e4ffaf9d11d37c08676843204e0460faa9f" else null
+		var authentic: Node3D = null
+		if path.is_empty() and adapter is GDScript and adapter.prepare():
+			authentic = adapter.instance_model()
+		if not authentic:
+			body.set_meta("owner_original_mutant_mount_failed",true)
+			push_error("OWNER_ORIGINAL_MUTANT_HOLD requested exact actor unavailable, no substitute")
+			body.get_tree().quit(2)
+			return
+		visual.scale = Vector3.ONE*adapter.display_scale
+		visual.set_meta("size",visual.scale)
+		visual.set_meta("owner_original_mutant_base",true)
+		body.set_meta("owner_original_mutant_base",true)
+		body.set_meta("owner_original_mutant_stride_mps",adapter.stride_mps)
+		visual.add_child(authentic)
+		animate(visual,"idle")
+		return
 	var model := Visuals.mount(visual,spec if path.is_empty() else {"mesh_path":path})
 	if model and not has_actor_mesh(model):
 		model.free()
