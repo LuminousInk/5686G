@@ -169,7 +169,7 @@ func run() -> void:
 	pick_held = count(bank,"pickup")
 	beta.tick.stop()
 	watch.field.take("crate")
-	check("crate" in game.convoy.found and ledger.count("metal_scrap")==11 and count(bank,"pickup")==pick_held and beta.tick.playing and absf(beta.tick.volume_db+13.0)<.05,"accepted salvage with missing recording uses original soft startup cue")
+	check("crate" in game.convoy.found and ledger.count("metal_scrap")==11 and count(bank,"pickup")==pick_held and beta.tick.playing and absf(beta.tick.volume_db+13.0)<.05 and absf(beta.tick.pitch_scale-1.12)<.01,"accepted salvage with missing recording uses original soft affirmative startup cue")
 	bank.streams["res://test-transaction-pickup.wav"] = clips.pickup
 
 	# The ordinary FieldPad collection authority must respect First Watch
@@ -193,6 +193,57 @@ func run() -> void:
 			check(game.pad.collect(other) and count(bank,"pickup")==pick_held and not beta.tick.playing,"ordinary PAD accepted collection obeys panel sounds Off")
 		else:
 			check(false,"FieldPad fixture has a second ordinary uncollected item")
+
+	# Direct cue-selection fixture, not a medical scene performance or
+	# recorded listening claim. Reuse existing registry IDs and distinct
+	# in-memory clips. No new audio files or device requirements.
+	var medical_recordings := {"cloth":"gear.cloth","breath":"breath.slow"}
+	var medical_ok := true
+	Prefs.options.cues = 1
+	for kind: String in medical_recordings:
+		var id: String = medical_recordings[kind]
+		var path: String = "res://test-startup-"+id+".wav"
+		var clip: AudioStreamWAV = sample()
+		bank.sounds[id] = {"files":[path],"gain":-27,"bus":"SFX","reach":10,"spread":0}
+		bank.streams[path] = clip
+		var n := count(bank,id)
+		beta.tick.stop()
+		watch.cue(kind)
+		medical_ok = medical_ok and count(bank,id)==n+1 and heard(bank,clip,-33.0) and not beta.tick.playing
+		bank.streams[path] = null
+		beta.tick.stop()
+		watch.cue(kind)
+		medical_ok = medical_ok and count(bank,id)==n+1 and beta.tick.playing and absf(beta.tick.volume_db+13.0)<.05 and absf(beta.tick.pitch_scale-1.0)<.01
+		bank.streams[path] = clip
+		Prefs.options.cues = 0
+		beta.tick.stop()
+		watch.cue(kind)
+		medical_ok = medical_ok and count(bank,id)==n+1 and not beta.tick.playing
+		Prefs.options.cues = 1
+	check(medical_ok,"ward cloth/breath cues use installed originals once, preserve absent fallback and obey Off")
+
+	# The accepted transaction already knows it succeeded before dispatch;
+	# direct startup choices test the missing-recording fallback only.
+	var affirmative := true
+	for mode: int in [1,2]:
+		Prefs.options.cues = mode
+		for kind: String in ["salvage","trade","repair","build"]:
+			beta.tick.stop()
+			beta.startup.cue(kind)
+			affirmative = affirmative and beta.tick.playing and absf(beta.tick.pitch_scale-1.12)<.01 and absf(beta.tick.volume_db-(-13.0 if mode==1 else -7.0))<.05
+	Prefs.options.cues = 0
+	beta.tick.stop()
+	beta.startup.cue("repair")
+	affirmative = affirmative and not beta.tick.playing
+	check(affirmative,"transaction fallback keeps existing affirmative tick and exact Soft/Full/Off preference")
+	Prefs.options.cues = 2
+	var familiar := true
+	for row: Array in [["click",1.0,-7.0],["step",1.3,-13.0],["close",.74,-7.0],["success",1.12,-7.0]]:
+		beta.tick.stop()
+		beta.startup.cue(row[0])
+		familiar = familiar and beta.tick.playing and absf(beta.tick.pitch_scale-float(row[1]))<.01 and absf(beta.tick.volume_db-float(row[2]))<.05
+	check(familiar,"existing menu/navigation startup clicks unchanged")
+	beta.tick.stop()
 
 	Prefs.options.cues = old_cues
 	Prefs.options.vibration = old_vibration
