@@ -8,6 +8,8 @@ var out := OS.get_environment("WATCH_RUN")
 var mode := OS.get_environment("WATCH_MODE")
 var sparse := mode == "stills"
 var rendered := DisplayServer.get_name() != "headless"
+var tick_rate := Engine.physics_ticks_per_second
+var interval_start := 0.0
 var active_ticks := 0
 var moving_ticks := 0
 var story_ticks := 0
@@ -27,7 +29,7 @@ func wall() -> float:
 
 
 func record(label: String) -> void:
-	var hz := float(Engine.physics_ticks_per_second)
+	var hz := float(tick_rate)
 	var line := "wall=%8.2f live=%7.2f moving=%7.2f story_ui=%6.2f m=%6.1f  %s" % [
 		wall(), active_ticks / hz, moving_ticks / hz, story_ticks / hz, distance, label]
 	if is_instance_valid(game):
@@ -41,6 +43,16 @@ func record(label: String) -> void:
 func sample() -> void:
 	if stopped or not is_instance_valid(watch):
 		return
+	if Engine.physics_ticks_per_second != tick_rate or Engine.time_scale != 1.0:
+		hold("Simulation clock changed")
+		return
+	# Check short windows as well as the final duration. A slow first load
+	# must not conceal a fast-forwarded simulation. Allow physics catch-up.
+	if (active_ticks + story_ticks) % (10 * tick_rate) == 0:
+		if interval_start > 0 and wall() - interval_start < 9.5:
+			hold("Accelerated physics interval")
+			return
+		interval_start = wall()
 	if current_scene != host or host.game != game or game.watch != watch or watch.closed:
 		hold("Scene or campaign changed")
 		return
@@ -53,7 +65,7 @@ func sample() -> void:
 	if paused or watch.busy() or watch.legacy() or watch.opening.phase:
 		story_ticks += 1
 		previous = Vector3.INF
-		if story_ticks % (10 * Engine.physics_ticks_per_second) == 0:
+		if story_ticks % (10 * tick_rate) == 0:
 			record("story " + watch.opening.phase + " " + watch.sub.cue)
 		return
 	active_ticks += 1
@@ -61,10 +73,11 @@ func sample() -> void:
 	if previous.is_finite():
 		var step := Vector2(pos.x - previous.x, pos.z - previous.z).length()
 		distance += step
-		if step > 0.005:
+		# Exclude deceleration, idle drift and jumping in place.
+		if step > 0.005 and (KEY_W in held or KEY_A in held or KEY_S in held or KEY_D in held):
 			moving_ticks += 1
 	previous = pos
-	if active_ticks % (30 * Engine.physics_ticks_per_second) == 0:
+	if active_ticks % (30 * tick_rate) == 0:
 		record("live checkpoint")
 
 
@@ -214,5 +227,9 @@ func capture(label: String) -> void:
 			light = maxf(light, value)
 	if not check(light - dark > 0.08, "Blank capture " + label):
 		return
-	snaps[label] = true
-	record("saved " + path.get_file())
+	var digest := FileAccess.get_sha256(path)
+	if not check(not digest.is_empty() and digest not in snaps.values(), "Missing or repeated image " + label):
+		return
+	snaps[label] = digest
+	record("saved %s sha256=%s live_ticks=%d moving_ticks=%d" % [
+		path.get_file(), digest, active_ticks, moving_ticks])

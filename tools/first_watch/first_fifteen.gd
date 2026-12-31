@@ -22,9 +22,9 @@ func run() -> void:
 	if not check(rendered == (mode != "headless"), "Display does not match requested mode"):
 		return
 	var scene: String = ProjectSettings.get_setting("application/run/main_scene")
-	record("entry=%s engine=%s display=%s renderer=%s adapter=%s sparse=%s" % [
+	record("entry=%s engine=%s display=%s renderer=%s adapter=%s sparse=%s hz=%d" % [
 		scene, Engine.get_version_info().string, DisplayServer.get_name(),
-		RenderingServer.get_current_rendering_method(), RenderingServer.get_video_adapter_name(), sparse])
+		RenderingServer.get_current_rendering_method(), RenderingServer.get_video_adapter_name(), sparse, tick_rate])
 	if rendered:
 		root.focus_exited.connect(func(): hold("Game window lost focus"))
 	if not check(change_scene_to_file(scene) == OK, "Project main scene failed"):
@@ -96,12 +96,13 @@ func run() -> void:
 	if not await study_map():
 		return
 	await walk("road")
-	if stopped or not check(moving_ticks >= LIVE_SECONDS * Engine.physics_ticks_per_second
+	if stopped or not check(moving_ticks >= LIVE_SECONDS * tick_rate
 			and wall() >= LIVE_SECONDS, "Short or accelerated run"):
 		return
 	await capture("minute_15")
 	if not stopped:
-		record("WATCH_15_COMPLETE live_ticks=%d stills=%d" % [active_ticks, snaps.size()])
+		record("WATCH_15_COMPLETE live_ticks=%d moving_ticks=%d stills=%d" % [
+			active_ticks, moving_ticks, snaps.size()])
 		stopped = true
 		await host.shutdown()
 
@@ -196,7 +197,7 @@ func walk(id: String) -> void:
 	var anchor: Vector3 = game.player.global_position
 	var stuck := 0
 	var next_view := 60
-	var hz := Engine.physics_ticks_per_second
+	var hz := tick_rate
 	var next_check := since + hz
 	var progress_tick := since
 	var best := INF
@@ -261,7 +262,7 @@ func walk(id: String) -> void:
 				await capture("blocked_" + id)
 				hold("Blocked toward %s target=%v prompt=%s" % [id, goal, watch.overlay.action])
 				return
-		if road and active_ticks >= next_view * Engine.physics_ticks_per_second:
+		if road and active_ticks >= next_view * hz:
 			await capture("road_%03d" % next_view)
 			next_view += 120
 	key_down(KEY_W, false)

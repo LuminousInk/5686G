@@ -13,6 +13,10 @@ engine=${GODOT:-godot}
 [[ $("$engine" --version) == 4.6.3.stable.* ]] || { echo "Requires Godot 4.6.3 stable" >&2; exit 2; }
 args=()
 export WATCH_MODE=continuous
+if (( $# > 1 )); then
+  echo "Choose one of --headless or --stills, or omit for continuous rendering" >&2
+  exit 2
+fi
 case "${1:-}" in
   --stills) export WATCH_MODE=stills ;;
   --headless) export WATCH_MODE=headless; args+=(--headless) ;;
@@ -26,6 +30,9 @@ echo "Private run $WATCH_RUN"
 export WATCH_RUN XDG_DATA_HOME="$WATCH_RUN/data" XDG_CONFIG_HOME="$WATCH_RUN/config"
 export LONESTAR_FRONT=1 LONESTAR_FIRST_WATCH=1
 git rev-parse HEAD > "$WATCH_RUN/revision"
+if ! git diff --quiet HEAD -- src content tools/first_watch; then
+  echo "Tracked source or driver changes present" >> "$WATCH_RUN/revision"
+fi
 sha256sum tools/first_watch/{observe.gd,first_fifteen.gd,playtest.sh} >> "$WATCH_RUN/revision"
 timeout 90m "$engine" --path src "${args[@]}" --audio-driver Dummy \
   --script "$PWD/tools/first_watch/first_fifteen.gd" 2>&1 | tee "$WATCH_RUN/engine.log"
