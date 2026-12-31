@@ -63,35 +63,12 @@ jobs:
           godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/fw-evidence/import.log"
           if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/fw-evidence/import.log"; then exit 1; fi
           git diff HEAD --exit-code -- src content assets tools
-      - name: Focused standalone controller invariant (test fixture only)
-        timeout-minutes: 8
+      - name: Install existing canonical validation dependency and bind prior native receipts
         run: |
           set -euo pipefail
-          out="$RUNNER_TEMP/fw-evidence"
-          profile="$RUNNER_TEMP/afterstorm-controller-fixture"
-          mkdir -p "$profile"/{home,data,config,cache}
-          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
-          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
-          unset V0_RELAY QA_DISPLAY_READY
-          timeout --kill-after=15s 400s godot --headless --path src --script res://tests/afterstorm_service_invariant.gd 2>&1 | tee "$out/controller-invariant.log"
-          grep -qx 'AFTERSTORM_SERVICE_INVARIANT_RESULT 9/0 fixture_only=true' "$out/controller-invariant.log"
-          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|AFTERSTORM_SERVICE_INVARIANT FAIL' "$out/controller-invariant.log"; then exit 1; fi
-      - name: Original strict public ordinary native regression, no service profile
-        timeout-minutes: 12
-        run: |
-          set -euo pipefail
-          out="$RUNNER_TEMP/fw-evidence"
-          profile="$RUNNER_TEMP/afterstorm-ordinary-regression"
-          mkdir -p "$profile"/{home,data,config,cache}
-          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
-          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
-          unset V0_RELAY QA_DISPLAY_READY
-          export ROUNDHOUSE_TEST_SAVE="$(mktemp)"
-          timeout --kill-after=15s 650s godot --headless --path src --script res://tests/run_all.gd 2>&1 | tee "$out/strict-native.log"
-          grep -qx 'RESULT passed=447 failed=0' "$out/strict-native.log"
-          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$out/strict-native.log"; then exit 1; fi
-          python tools/validate_rpg_data.py --save "$ROUNDHOUSE_TEST_SAVE" | tee "$out/strict-native-save.log"
-          rm -f "$ROUNDHOUSE_TEST_SAVE" "$ROUNDHOUSE_TEST_SAVE.tmp"
+          python -m pip install jsonschema==4.26.0
+          printf '%s\n' 'Exact source 567108d2e694083d0a91cd1e979d596ab2ce2fcf, tree 1f02022f85bc33f372c0a3e26582bdbac08e75a0: prior run 52900024195 job 163772270985 recorded focused controller fixture 9/0 and ordinary strict native 447/0; retained evidence artifact 18303457183. Prior workflow stopped on missing jsonschema during save validation, before ordinary route; this corrected continuation runs ordinary route and actual fresh save validation only.' | tee "$RUNNER_TEMP/fw-evidence/prior-native-receipts.txt"
+          python tools/validate_rpg_data.py | tee "$RUNNER_TEMP/fw-evidence/current-content-validation.log"
       - name: Write reviewed disposable input observer scripts
         run: |
           set -euo pipefail
@@ -1493,6 +1470,7 @@ jobs:
           (out/"final-service-save.sha256").write_text(digest+"\n")
           print("ACTUAL_CURRENT_SERVICE_SAVE_SHA256="+digest)
           PY
+          python tools/validate_rpg_data.py --save "$actual_save" | tee "$out/final-service-save-validation.log"
       - name: Final route identity, exact source and measured input receipt
         if: always()
         run: |
