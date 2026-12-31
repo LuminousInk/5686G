@@ -6,6 +6,25 @@ const PadKeys := {"Enter":"A","H":"A","J":"A","R":"L3","Tab":"B","X":"X","Z":"R3
 const Layout = preload("res://gameplay/thumbs_portrait_layout.gd")
 var revision := -1
 var frame := Vector2.ZERO
+var window := Vector2i.ZERO
+var vitals := Vector2i.ZERO
+var on_controller := false
+var high_contrast := false
+var idle := 0.
+
+
+# Keep the existing draw commands between inputs. The tube shader still runs
+# each visible frame. Refresh background changes such as yard power at 5 Hz.
+func needs_redraw(screen, delta: float) -> bool:
+	var game = screen.game
+	if not screen.base and game.wrist.up():
+		return not screen.spots.is_empty()
+	idle += delta
+	if screen.spots.is_empty() or idle>=.2 or revision!=game.pad.revision:
+		return true
+	if frame!=screen.size or window!=screen.get_window().size:
+		return true
+	return vitals!=Vector2i(game.hp,game.ap) or on_controller!=game.pad.controller or high_contrast!=game.wrist.high_contrast()
 
 
 func click(screen, button: int, point: Vector2) -> int:
@@ -40,6 +59,11 @@ func paint(screen, page: Dictionary) -> void:
 	var contrast: bool = game.wrist.high_contrast()
 	frame = screen.size
 	revision = game.pad.revision
+	window = screen.get_window().size
+	vitals = Vector2i(game.hp,game.ap)
+	on_controller = game.pad.controller
+	high_contrast = contrast
+	idle = 0.
 	var unit := 1.
 	if not worn:
 		var transform: Transform2D = screen.get_viewport().get_screen_transform()*screen.get_global_transform_with_canvas()

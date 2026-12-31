@@ -225,7 +225,7 @@ func motion() -> void:
 func desktop_route() -> void:
 	Prefs.options.contrast = 1
 	key(KEY_I)
-	await settle()
+	await check_redraws(screen)
 	mouse(spot("tab",1),MOUSE_BUTTON_LEFT)
 	await settle()
 	mouse(spot("row",0),MOUSE_BUTTON_WHEEL_UP)

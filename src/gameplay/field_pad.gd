@@ -202,6 +202,8 @@ func input_key(key: int) -> void:
 		key = KEY_ENTER
 	if tab==4 and key in [KEY_LEFT,KEY_RIGHT,KEY_ENTER]:
 		setting_nudge(GameSettings.ROWS[cursor][0],-1 if key==KEY_LEFT else 1)
+		receipt = ""
+		revision += 1
 		cue()
 		return
 	match key:

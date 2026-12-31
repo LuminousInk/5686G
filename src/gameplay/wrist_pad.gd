@@ -42,8 +42,8 @@ var mounted := false
 
 # The same page renderer, sized for the tube.
 class Page extends PadScreen:
-	func _process(_delta: float) -> void:
-		if game.wrist.visible and game.pad.tab>=0:
+	func _process(delta: float) -> void:
+		if game.wrist.visible and game.pad.tab>=0 and wrist_layout.needs_redraw(self,delta):
 			kind = "pad"
 			queue_redraw()
 

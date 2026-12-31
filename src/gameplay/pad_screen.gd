@@ -56,6 +56,9 @@ func _process(delta: float) -> void:
 			hush = .42
 			modulate.a = 0
 		queue_redraw()
+	elif kind=="pad":
+		if wrist_layout.needs_redraw(self,delta):
+			queue_redraw()
 	elif kind or parting>0 or said:
 		queue_redraw()
 	said = game.modal if kind=="talk" else (said if parting>0 else "")

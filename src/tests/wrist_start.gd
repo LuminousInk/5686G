@@ -109,6 +109,23 @@ func settle() -> void:
 		await process_frame
 
 
+func check_redraws(screen: PadScreen) -> void:
+	await settle()
+	var draws := [0]
+	var count := func(): draws[0] += 1
+	screen.draw.connect(count)
+	for i in 120:
+		await process_frame
+	check(draws[0]>0 and draws[0]<20,"Idle inventory reuses its draw commands (%d redraws over 120 frames)" % draws[0])
+	var live := true
+	for i in 12:
+		key(KEY_E)
+		await process_frame
+		live = live and screen.wrist_layout.revision==game.pad.revision
+	screen.draw.disconnect(count)
+	check(live and game.pad.tab==0,"Every tab change updates on the next frame")
+
+
 # Only used when the real wrist and rig are mounted. Project a drawn tab center
 # through the glass and the held-object lens into the player's input viewport.
 func wrist_tab_point(index: int) -> Vector2:
