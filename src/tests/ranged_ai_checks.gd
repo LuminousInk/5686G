@@ -32,6 +32,7 @@ static func run(game, check: Callable) -> void:
 		await contact(game,kind,check)
 	await crossing(game,check)
 	await spacing(game,check)
+	await release_checks(game,check)
 	game.player.position = before
 	floor_body.free()
 	await approach(game,check)
@@ -172,6 +173,54 @@ static func spacing(game, check: Callable) -> void:
 	check.call(first.is_finite() and second.is_finite() and first.distance_to(second)>=2.0,
 		"two raiders leave space for each other's reserved cover exits")
 	wall.free()
+	clear_squad(game,squad)
+
+
+# A blocked shot, an interrupted spool and a pass beside two squadmates.
+static func release_checks(game, check: Callable) -> void:
+	var hp: int = game.hp
+	for kind in ["raider","conductor"]:
+		var squad := Squad.new(game.yard.defense,game)
+		var brain = enlist(game,squad,kind,TARGET-Vector3(0,0,2.3))
+		for i in 26:
+			await tick(brain)
+		var ready: bool = brain.windup==1 and squad.holders.claws.has(brain)
+		enlist(game,squad,"raider",TARGET-Vector3(0,0,1.15))
+		await game.get_tree().physics_frame
+		await tick(brain)
+		check.call(ready and brain.eyes.sees and game.hp==hp and brain.windup<0 and not squad.holders.claws.has(brain),
+			kind+" cancels its close attack when a squadmate crosses on the last tick")
+		clear_squad(game,squad)
+	var squad := Squad.new(game.yard.defense,game)
+	var brain = enlist(game,squad,"security_bot",POST)
+	brain.actor.rotation.y = 0
+	for i in 42:
+		await tick(brain)
+	var turning: bool = brain.ploy.step==1 and brain.ploy.burst<brain.ploy.ROUNDS and brain.ploy.fired==0
+	var wall := block(game,SCREEN,Vector3(12,3,.5))
+	for i in 12:
+		await tick(brain)
+	check.call(turning and brain.ploy.fired==0 and brain.open==1.0 and not warning(brain) and not squad.holders.guns.has(brain),
+		"a Signalman still turning has no heat to vent if it never fired")
+	wall.free()
+	clear_squad(game,squad)
+	squad = Squad.new(game.yard.defense,game)
+	brain = enlist(game,squad,"raider",POST)
+	for side in [-1,1]:
+		enlist(game,squad,"raider",POST+Vector3(.65*side,0,8))
+	var clips := []
+	var impacts := []
+	var tracer := func(_from, to): clips.append(to)
+	var impact := func(kind, _at): impacts.append(kind)
+	game.armory.vfx.passed.connect(tracer)
+	game.armory.vfx.arrived.connect(impact)
+	for i in 32:
+		await tick(brain)
+	game.armory.vfx.passed.disconnect(tracer)
+	game.armory.vfx.arrived.disconnect(impact)
+	var clipped: bool = clips.size()==1 and absf(clips[0].z-POST.z-8)<.6
+	check.call(brain.ploy.fired==1 and clipped and "blood" not in impacts and game.hp==hp,
+		"a clipped first miss shows no false injury on a squadmate")
 	clear_squad(game,squad)
 
 

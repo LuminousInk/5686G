@@ -4,6 +4,7 @@ extends GunPloy
 enum {SPIN,STREAM,COOL}
 const ROUNDS := 9
 var burst := 0
+var before_stream := 0
 
 
 func begin() -> void:
@@ -18,6 +19,7 @@ func act(distance: float) -> bool:
 	# The slow spool can begin behind moving squadmates. Only release on
 	# a clear line, and move aside if it did not open in time.
 	if rest==0 and engage(240):
+		before_stream = fired
 		brain.enter("attack")
 		shine(.3,Color("ffd070"))
 		sound("click",.7)
@@ -68,7 +70,7 @@ func run() -> void:
 
 
 func interrupt_stream() -> void:
-	if step==SPIN or burst==ROUNDS:
+	if fired==before_stream:
 		break_aim()
 		return
 	hiss(1.7)

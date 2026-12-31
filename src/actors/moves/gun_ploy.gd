@@ -56,6 +56,26 @@ func clear_shot() -> bool:
 		and brain.eyes.views(marked) and line() and game.ray(brain.eyes.eye(),muzzle(),[body.get_rid()]).is_empty()
 
 
+# Brain owns the short attack. Check its turn as well, including the
+# release tick between vision samples. Recover by making space.
+func crowded(distance: float) -> bool:
+	if brain.windup>=0 and (distance>=brain.reach or not tracking()):
+		release()
+		brain.enter("patrol")
+		return true
+	if not brain.eyes.sees or distance>=brain.reach:
+		return false
+	var releasing: bool = brain.windup==1
+	if brain.windup<0:
+		marked = brain.eyes.prey
+		# A delayed attack has time to turn during its warning.
+		releasing = brain.form.get("windup",brain.WINDUP.get(brain.spec.archetype,0))==0
+	if brain.cooldown==0 and (not releasing or clear_shot()):
+		return false
+	release()
+	return sidestep(brain.eyes.spot(),brain.reach+1.5)
+
+
 func break_aim() -> void:
 	cancel()
 	brain.enter("patrol")
@@ -79,6 +99,8 @@ func sidestep(at: Vector3, space: float) -> bool:
 func shoot(at: Vector3, suppress := false) -> bool:
 	var from := muzzle()
 	if suppress:
+		if game.ray(brain.eyes.eye(),from,[body.get_rid()]):
+			return false
 		var blocker: Dictionary = game.ray(from,at,[body.get_rid()])
 		if blocker and (not blocker.collider is StaticBody3D or blocker.collider in game.allies):
 			return false
@@ -89,16 +111,22 @@ func shoot(at: Vector3, suppress := false) -> bool:
 	var good := not suppress and since_shot<240 and randf()<chance(gap)
 	since_shot = 0
 	fired += 1
-	var end := at+Vector3.UP*randf_range(-.25,.35)
+	var end := at
 	if not good:
+		end += Vector3.UP*randf_range(-.25,.35)
 		var side := from.direction_to(at).cross(Vector3.UP).normalized()
 		end += side*randf_range(.55,1.1)*(1 if randf()<.5 else -1)+Vector3.UP*randf_range(-.2,.5)
 		end = from+(end-from)*1.6
-	var hit: Dictionary = game.ray(from,end,[body.get_rid(),game.player.get_rid()])
+	# Match damage to the actual tracer. Clip a miss at a crossing actor
+	# without showing an injury to anyone the round did not hurt.
+	var skip := [body.get_rid()] if good else [body.get_rid(),game.player.get_rid()]
+	var hit: Dictionary = game.ray(from,end,skip)
+	good = good and hit.get("collider")==marked
 	var kind := ""
-	if not good and hit:
+	if hit:
 		end = hit.position
-		kind = Feel.surface(hit.collider)
+		if not good and not hit.collider is CharacterBody3D and not hit.collider is Person and hit.collider not in game.allies:
+			kind = Feel.surface(hit.collider)
 	game.armory.vfx.shoot(from,end,hit.get("normal",Vector3.UP),kind,false,Color("ffb060"),130)
 	brain.cooldown = 6
 	brain.bang()
