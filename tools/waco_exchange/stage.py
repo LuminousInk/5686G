@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
 import sys
 import tempfile
 
@@ -25,6 +26,16 @@ SHARED_SALVAGE = {
     "rinse_last_sample": "LS-C64C02443B",
 }
 
+# These are the original Iron bodies, including the two older DFW groups.
+# The Metroplex district pickups live on separate, persistent zone bodies.
+IRON = {
+    "waco_bridge": (57, ("exchange_", "strip_", "evac_")),
+    "fort_hood": (30, ("relay_", "triage_")),
+    "dealey": (34, ("payroll_", "approach_", "press_", "handoff_")),
+    "stockyards": (52, ("brass_", "syndicate_", "clinic_", "roll_", "freight_")),
+}
+SINGLE_ROLES = {"fort_hood_t51_pool_05", "stockyards_counter_06", "stockyards_counter_18"}
+
 
 def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
@@ -38,17 +49,54 @@ def public_models(source):
         yield code, source / (name + ".glb"), label, digest
 
 
-def bound_models(source, entries, manifest):
+def iron_roles(entries, manifest, public=(), public_only=False):
+    """Validate the export against the checkout, not just a provider or prefix."""
+    roles = {}
+    refs = load(ROOT / "content/assets/archive_manifest.json")["references"]
+    for sector, (count, prefixes) in IRON.items():
+        zone = load(ROOT / "content/zones" / (sector + ".json"))
+        group = {r["instance_id"]: r for r in zone["objects"]
+                 if r["id"].startswith(prefixes) or r["instance_id"] in SINGLE_ROLES}
+        if len(group) != count:
+            raise ValueError("Review changed Iron roster " + sector)
+        roles.update(group)
+    if public_only:
+        roles = {key: row for key, row in roles.items() if row["ls_tag"] in public}
+    codes = {row["ls_tag"] for row in roles.values()} | set(public)
+    seen = set()
+    for path, rows in entries.items():
+        for row in rows:
+            key = row["instance_id"]
+            # lookup() also tries the LS reference when a different direct
+            # path is absent. Such a consumer would escape the sharing check.
+            if row["ls_tag"] in codes and path != f"res://assets/archive/{row['ls_tag']}.glb":
+                raise ValueError("Indirect Iron binding " + key)
+            if key not in roles:
+                continue
+            original = roles[key]
+            code = original["ls_tag"]
+            if (key in seen or row["mesh_path"] != path or
+                    any(row[k] != original[k] for k in ("id", "asset_tag", "archive_key", "ls_tag", "mesh_path"))
+                    or manifest["references"].get(code, {}).get("provider_id") != refs[code]["provider_id"]):
+                raise ValueError("Duplicate or changed Iron binding " + key)
+            seen.add(key)
+    if missing := roles.keys() - seen:
+        raise ValueError("Missing Iron binding " + min(missing))
+    return roles
+
+
+def bound_models(source, entries, manifest, public_only=False):
     # Load only the specific north-sector components referenced in this build.
     # Unselected variants of a shared tag (including older pumps) stay untouched.
-    public = {code: (label, digest) for code, _, label, digest in public_models(source)}
-    prefixes = ("waco_bridge_exchange_", "waco_bridge_strip_", "waco_bridge_evac_", "nukees_cotton_", "nukees_pump_",
-                "fort_hood_t51_pool_05", "fort_hood_relay_", "fort_hood_triage_", "dealey_payroll_", "dealey_approach_", "dealey_press_", "dealey_handoff_", "stockyards_brass_",
-                "comanche_peak_transfer_", "comanche_peak_circuitry_06", "nukees_motor_ad_", "nukees_bike_129",
-                "stockyards_counter_06", "stockyards_counter_18", "stockyards_syndicate_",
-                "stockyards_clinic_", "paluxy_lookout_", "stockyards_roll_", "stockyards_freight_")
+    public = {code: (asset, label, digest) for code, asset, label, digest in public_models(source)}
+    roles = iron_roles(entries, manifest, public, public_only)
+    prefixes = ("nukees_cotton_", "nukees_pump_", "comanche_peak_transfer_", "comanche_peak_circuitry_06",
+                "nukees_motor_ad_", "nukees_bike_129", "paluxy_lookout_")
     for path, rows in sorted(entries.items()):
-        selected = [r for r in rows if r["instance_id"].startswith(prefixes) or
+        code = Path(path).stem
+        if public_only and code not in public:
+            continue
+        selected = [r for r in rows if r["instance_id"] in roles or r["instance_id"].startswith(prefixes) or
                     (SHARED_SALVAGE.get(r["instance_id"]) == r["ls_tag"] == Path(path).stem
                      and r["ls_tag"] in public) or
                     (r["instance_id"].startswith("nukees_fuel_pump_row_")
@@ -57,14 +105,57 @@ def bound_models(source, entries, manifest):
             continue
         if len(rows) != len(selected):
             raise ValueError("Shared model would change another location " + path)
-        code = Path(path).stem
-        if not re.fullmatch(r"LS-[0-9A-F]{10}", code):
+        if not re.fullmatch(r"LS-[0-9A-F]{10}", code) or path != f"res://assets/archive/{code}.glb":
             raise ValueError("Malformed component ID")
         label = manifest["references"][code]["provider_id"]
-        expected, digest = public.get(code, (label, None))
+        asset, expected, digest = public.get(code, (None, label, None))
         if not digest and not label.startswith("roblox:"):
             raise ValueError("Unexpected model " + code)
-        yield code, source / (code + ".glb"), expected, digest
+        yield code, asset if public_only else source / (code + ".glb"), expected, digest
+
+
+def resolver_project(project):
+    """Copy the real resolver's parse-time dependencies, never another project's cache."""
+    src = ROOT / "src"
+    # The checked-in rendering/materials symlink targets assets/materials/roundhouse.
+    roots = [src / "world", src / "gameplay", src / "addons/sky_3d", ROOT / "assets/materials/roundhouse"]
+    pending = ["world/asset_tag_resolver.gd", "gameplay/visuals.gd", "gameplay/picture.gd"]
+    # Garden refers to Sky3D by class name rather than a preload.
+    pending.extend(f"addons/sky_3d/src/{name}.gd" for name in
+                   ("Sky3D", "SkyDome", "OrbitalElements", "ScatterLib", "TOD_Math", "TimeOfDay"))
+    visited = set()
+    while pending:
+        rel = pending.pop()
+        if rel in visited:
+            continue
+        source = src / rel
+        resolved = source.resolve()
+        if (Path(rel).is_absolute() or ".." in Path(rel).parts or
+                not (any(resolved.is_relative_to(folder) for folder in roots) or
+                     resolved == src / "private_preview/owner_derived_yard.gd")):
+            raise ValueError("Unexpected resolver dependency " + rel)
+        visited.add(rel)
+        target = project / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+        if source.suffix == ".gd":
+            pending.extend(re.findall(r'(?:preload\(|extends )"res://([^"]+)"', source.read_text()))
+    shutil.copyfile(ROOT / "tools/check_world_model.gd", project / "check_world_model.gd")
+    (project / "project.godot").write_text("config_version=5\n")
+
+
+def check_batch(project, groups, manifest):
+    # One isolated import for the batch. Run the original native checker on
+    # each candidate with all competing bindings visible to lookup().
+    resolver_project(project)
+    world_intake.run_godot("godot", project, "--import")
+    for path, rows in groups.items():
+        payload = dict(manifest=manifest, items=rows, path=path)
+        (project / "input.json").write_text(json.dumps(payload))
+        output = world_intake.run_godot("godot", project, "--quit-after", "2", "-s", "res://check_world_model.gd")
+        if f"PASS resolver {path} placements {len(rows)}" not in output.splitlines():
+            raise ValueError("Unresolved " + path + "\n" + output)
+        print(output.strip())
 
 
 def stage(dest, source, bound=False):
@@ -77,13 +168,18 @@ def stage(dest, source, bound=False):
     for zone in load(dest / "content/zones/sector_index.json")["sectors"]:
         for row in load(dest / "content/zones" / (zone["id"] + ".json"))["objects"]:
             entries.setdefault(row["mesh_path"], []).append(row)
-    models = list(bound_models(source, entries, manifest) if bound else public_models(source))
+    models = list(bound_models(source, entries, manifest, public_only=not bound))
+    if not bound and len(models) != len(checksums("models")):
+        raise ValueError("Incomplete public Iron binding set")
     target = dest / "src/assets/archive"
     if not target.resolve().is_relative_to(dest):
         raise ValueError("Archive path leaves the export")
     target.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=dest) as cache:
         pending = []
+        groups = {}
+        archive = Path(cache) / "assets/archive"
+        archive.mkdir(parents=True)
         for code, asset, label, digest in models:
             name = asset.stem
             path = "res://assets/archive/" + code + ".glb"
@@ -100,10 +196,12 @@ def stage(dest, source, bound=False):
             if file.is_symlink() or (file.exists() and file.read_bytes() != data):
                 raise ValueError("Occupied " + str(file))
             print("Checking", name, flush=True)
-            world_intake.check("godot", data, dict(path=path, items=rows), manifest)
-            staged = Path(cache) / file.name
+            world_intake.inspect_glb(data)
+            staged = archive / file.name
             staged.write_bytes(data)
             pending.append((staged, file))
+            groups[path] = rows
+        check_batch(Path(cache), groups, manifest)
         for staged, file in pending:
             if not file.exists():
                 staged.replace(file)

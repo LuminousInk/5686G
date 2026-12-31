@@ -22,6 +22,7 @@ const MAKERS := {
 # The yard's own photographed brick when it is there.
 const SCAN := "res://archive/yardlook/brick_%s.webp"
 const SURFACES := "res://rendering/materials/%s.png"
+const MAPS := {"color":"_c","normal":"_n","orm":"_orm"}
 static var plans := {}
 static var coats := {}
 
@@ -50,22 +51,47 @@ static func add(mesh: ArrayMesh, chunk: BuildKit.Chunk, paint: Material) -> void
 	mesh.surface_set_material(mesh.get_surface_count()-1,paint)
 
 
+static func _scan(channel: String) -> Texture2D:
+	var path := SCAN % channel
+	return Landscape.load_texture(path) if Landscape.has_texture(path) else null
+
+
+# Empty atlas views and import placeholders can report nonzero dimensions.
+# Inspect the backing texture once, without reading pixels back from the GPU.
+static func _usable(map: Texture2D) -> bool:
+	while map is AtlasTexture:
+		map = map.atlas
+	return map != null and not map is PlaceholderTexture2D and map.get_width()>0 and map.get_height()>0
+
+
+# A photographed wall has a different repeat and mortar pattern. Only select
+# it when all three maps resolve, so the relief and joints stay registered.
+static func solid_coat(brick_source: Callable) -> ShaderMaterial:
+	var paint := ShaderMaterial.new()
+	paint.shader = preload("res://gameplay/buildings/building.gdshader")
+	var photo := {}
+	for channel in MAPS:
+		var map := brick_source.call(channel) as Texture2D
+		if not _usable(map):
+			photo.clear()
+			break
+		photo[channel] = map
+	paint.set_shader_parameter("photo_brick",not photo.is_empty())
+	for row in [["iron","iron"],["brick","brick"],["stone","concrete"]]:
+		for channel in MAPS:
+			var use_photo: bool = row[0]=="brick" and not photo.is_empty()
+			var source: Texture2D = photo[channel] if use_photo else load(SURFACES % (row[1]+"_"+channel))
+			paint.set_shader_parameter(row[0]+MAPS[channel],source)
+	return paint
+
+
 static func coat(kind: String, id: String, faction: Dictionary) -> Material:
 	var key: String = kind+id if kind=="mark" else kind
 	if coats.has(key):
 		return coats[key]
 	var paint: Material
 	if kind=="solid":
-		paint = ShaderMaterial.new()
-		paint.shader = preload("res://gameplay/buildings/building.gdshader")
-		for row in [["iron","iron"],["brick","brick"],["stone","concrete"]]:
-			paint.set_shader_parameter(row[0]+"_c",load(SURFACES % (row[1]+"_color")))
-			if row[0]!="iron":
-				paint.set_shader_parameter(row[0]+"_n",load(SURFACES % (row[1]+"_normal")))
-		if Landscape.has_texture(SCAN % "color"):
-			paint.set_shader_parameter("brick_c",Landscape.load_texture(SCAN % "color"))
-			paint.set_shader_parameter("brick_n",Landscape.load_texture(SCAN % "normal"))
-			paint.set_shader_parameter("photo_brick",true)
+		paint = solid_coat(_scan)
 	else:
 		paint = StandardMaterial3D.new()
 		if kind=="glass":

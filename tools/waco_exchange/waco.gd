@@ -1,5 +1,7 @@
 extends "north_route.gd"
 
+const Iron = preload("iron_roles.gd")
+
 # Follow both routes in the main scene, using the player and active sector deltas.
 const STOPS := {
 	"evac_":["wagon","barrier","tip","basket","canteen","milk"],
@@ -22,8 +24,8 @@ func run() -> void:
 	actor.position=world.sectors.location("waco_bridge",[21.,1.2,-199.])
 	actor.velocity=Vector3.ZERO
 	actor.move(Vector2.ZERO)
-	if not await settle():
-		printerr("No market")
+	if not await settle() or not Iron.verify("waco_bridge",sector):
+		printerr("Waco market or requested Iron bindings unavailable")
 		quit(1)
 		return
 	for prefix in STOPS:
@@ -42,7 +44,8 @@ func run() -> void:
 	var changes:Dictionary=game.saves.deltas.changes()
 	if not game.saves.restore(JSON.stringify(game.saves.snapshot(),"",true,true)) or not await settle():
 		good=false
-	elif sector.get_instance_id()==previous or game.saves.deltas.changes()!=changes or rewards!=expected:
+	elif sector.get_instance_id()==previous or game.saves.deltas.changes()!=changes or rewards!=expected \
+			or not Iron.verify("waco_bridge",sector,expected.keys()):
 		printerr("Save delta mismatch")
 		good=false
 	else:

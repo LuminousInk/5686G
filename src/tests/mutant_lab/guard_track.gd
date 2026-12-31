@@ -18,6 +18,7 @@ var rate := 0
 var phase := 0.0
 var origin := 0.0
 var displayed := 0.0
+var visible_origin := 0.0
 var schedule: Schedule
 
 
@@ -93,6 +94,7 @@ func begin_return() -> int:
 	if schedule:
 		schedule.last = -1
 	origin = phase
+	visible_origin = displayed
 	return steps_to_hold()
 
 
@@ -103,16 +105,22 @@ func steps_to_hold() -> int:
 	return maxi(path.duration(phase), ceili(minf(phase, 1.0 - phase) * 20))
 
 
+func _advance_return(progress: float) -> float:
+	# On mobile the clock can be three ticks ahead of the visible grip.
+	# Keep that clock for subsequent orders, but ease from the grip the
+	# player saw, even when the two phases straddle the shorter arc.
+	phase = origin if progress == 0 else path.retract(origin, progress)
+	if visible_origin == origin or progress == 1:
+		return phase # The two verified endpoints are the same hold.
+	return visible_origin if progress == 0 else path.retract(visible_origin, progress)
+
+
 func return_to_hold(progress: float, time: float, distance: float) -> bool:
-	if not intact() or progress < 0 or progress > 1:
+	if not intact() or not is_finite(progress) or progress < 0 or progress > 1:
 		return false
 	if progress == 0:
 		motion.begin()
-		# The approach primed a different clip. Restore exactly what was
-		# on screen at the order. The next tick rejoins the measured path.
-		if schedule and displayed != origin:
-			return _show(displayed, time, distance)
-	return pose(path.retract(origin, progress), time, distance)
+	return _show(_advance_return(progress), time, distance)
 
 
 func detach() -> void:
@@ -123,5 +131,7 @@ func detach() -> void:
 	gear = null
 	period = 0
 	phase = 0
+	origin = 0
 	displayed = 0
+	visible_origin = 0
 	schedule = null

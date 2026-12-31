@@ -11,6 +11,7 @@ signal restored
 var game
 var bay
 var driving := false
+var controls := DriveInput.new()
 var hp := 160
 var trunk := InventoryState.new()
 var mods: Dictionary
@@ -84,13 +85,14 @@ func max_hull() -> int:
 
 
 func enter_vehicle() -> bool:
-	if driving or game.hp<=0 or game.modal or (not space.board_near() if not measured_fit.is_empty() else game.player.position.distance_to(position)>4.6):
+	if driving or game.hp<=0 or game.modal or not space.board_near():
 		return false
 	if game.watch!=null and (not game.convoy.active() or not "truck" in game.convoy.fixed):
 		game.notify("The convoy truck needs repair first.")
 		return false
 	# A load still setting the truck down must not pull it back from under its driver.
 	landed = 0
+	controls.board(Input.get_connected_joypads())
 	driving = true
 	running = true
 	settle()

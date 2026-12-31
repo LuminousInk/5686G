@@ -4,6 +4,7 @@ extends SceneTree
 # and driving tests use the player controllers. This one inspects the entire
 # installation, including the distant and otherwise unreachable pylons.
 const Library = preload("res://world/north/library.gd")
+const Draws = preload("draws.gd")
 var mounted := "--north" in OS.get_cmdline_user_args()
 var game
 var world
@@ -40,12 +41,124 @@ func run() -> void:
 		count += stop.items.size()
 		for row: Array in stop.items:
 			poses[stop.id+"_"+row[0]] = row
+	if not check_roles(book.packs,plan):
+		printerr("North source role mismatch")
+		quit(1)
+		return
 	if not await tour(plan):
 		quit(1)
 		return
 	print("PASS north visit, mounted=",mounted," groups=",plan.size()," installed=",
 			inspected.size()," peak live=",peak," pack references after travel=",Library.users.size())
 	quit(0)
+
+
+func check_roles(packs: Dictionary, plan: Array) -> bool:
+	# Compare every entry in the shipped index to the extraction recipe.
+	var expected := {}
+	for id: String in packs:
+		expected[id] = {}
+		for key: String in packs[id].parts:
+			expected[id][key] = int(packs[id].parts[key].node)
+			if Library.collision(key)!=packs[id].parts[key].get("collision","surface"):
+				return false
+	if expected!=Library.NODES or parts.size()!=110 or poses.size()!=233 or count!=233 or plan.size()!=25:
+		return false
+	# The First Watch kit has the same leaf name but a different identity.
+	var kit := load("res://first_watch/kit/case.glb") as PackedScene
+	if not kit or Library.matches_part("case",kit) or not Library.has_geometry(kit.get_state(),"none"):
+		return false
+	if Library.has_geometry(kit.get_state(),"hull") or Library.has_geometry(kit.get_state(),"surface"):
+		return false
+	var draws := Draws.new()
+	if not draws.expect("kit",kit):
+		return false
+	var kit_meshes: Array = draws.pending.kit.duplicate()
+	for mesh: ArrayMesh in kit_meshes:
+		if not draws.claim("kit",mesh):
+			return false
+	if not draws.pending.is_empty() or draws.claim("kit",kit_meshes[0]):
+		return false
+	if not check_release():
+		return false
+	var road := {}
+	var repeated := 0
+	var batches := 0
+	for site: Dictionary in plan:
+		var sizes := {}
+		for row: Array in site.items:
+			if not parts.has(row[1]):
+				return false
+			road[row[1]] = true
+			sizes[row[1]] = sizes.get(row[1],0)+1
+		for size: int in sizes.values():
+			if size>1:
+				repeated += size
+				batches += 1
+	if road.size()!=95 or repeated!=78 or batches!=30:
+		return false
+	var works := {}
+	var plan_eden: Array = JSON.parse_string(FileAccess.get_file_as_string("res://world/eden/works.json"))
+	for group: Dictionary in plan_eden:
+		for row: Array in group.items:
+			works[row[1]] = true
+	road.merge(works)
+	if works.size()!=27 or road.size()!=parts.size() or not road.has_all(parts.keys()):
+		return false
+	print("PASS recipe 110 exact source nodes, 233 North roles including 78 in 30 repeated batches")
+	return true
+
+
+func check_release() -> bool:
+	# An interrupted site owns one handle. Another site owns the other.
+	# Exercise bookkeeping in isolation, with no model or scene mounted.
+	if not Library.users.is_empty():
+		return false
+	var site := preload("res://world/north/site.gd").new()
+	site.batches = {"owned":[],"other":[]}
+	site.retained.append("owned")
+	site.waiting.append("owned")
+	Library.users["owned"] = {"count":1,"fetched":true}
+	Library.users["other"] = {"count":1,"fetched":true}
+	site.clear()
+	site.release_parts()
+	var ok := site.waiting.is_empty() and site.retained.is_empty() and not Library.users.has("owned")
+	ok = ok and Library.users.size()==1 and Library.users.get("other",{}).get("count",0)==1
+	Library.users.clear()
+	site.free()
+	return ok
+
+
+# The collision bodies alone do not prove a visible instance was bound.
+# Each submesh must carry the ordered set for its own source and stop.
+func audit_visuals(site) -> bool:
+	var draws := Draws.new()
+	for key: String in site.batches:
+		if not draws.expect(key,Library.read(key,false)):
+			return false
+	for view in site.find_children("*","GeometryInstance3D",true,false):
+		var ids: PackedStringArray = view.get_meta("placement_ids",PackedStringArray())
+		if ids.is_empty() or not poses.has(ids[0]):
+			return false
+		var key: String = poses[ids[0]][1]
+		if not site.batches.has(key) or view.get_meta("mesh_path","")!=Library.path(key):
+			return false
+		if view.get_meta("asset_id","")!=sources[key] or view.get_meta("source_node",-1)!=int(parts[key].node):
+			return false
+		var rows: Array = site.batches[key]
+		if ids.size()!=rows.size():
+			return false
+		for i in ids.size():
+			if ids[i]!=site.stop.id+"_"+rows[i][0]:
+				return false
+		if ids.size()==1:
+			if not view is MeshInstance3D or not view.mesh or view.get_parent().get_meta("placement_id","")!=ids[0]:
+				return false
+		elif not view is MultiMeshInstance3D or not view.multimesh or not view.multimesh.mesh or view.multimesh.instance_count!=ids.size():
+			return false
+		if not draws.claim(key,view.mesh if ids.size()==1 else view.multimesh.mesh):
+			return false
+	return draws.pending.is_empty()
 
 
 func near_stop(stop: Dictionary) -> bool:
@@ -60,7 +173,7 @@ func near_stop(stop: Dictionary) -> bool:
 			return false
 		if world.sectors.busy() or tick<8:
 			continue
-		var found := false
+		var found
 		var done := true
 		for site in get_nodes_in_group("north_sites"):
 			if site.is_queued_for_deletion():
@@ -69,13 +182,15 @@ func near_stop(stop: Dictionary) -> bool:
 				printerr("Site load failed ",site.name)
 				return false
 			if site.stop.id==stop.id and site.live:
-				found = true
+				if found:
+					return false
+				found = site
 			if not site.waiting.is_empty():
 				done = false
 		if not mounted:
 			return not found and get_nodes_in_group("north_placements").is_empty()
 		if found and done:
-			return true
+			return Library.inspection_sites and audit_visuals(found)
 	printerr("Unsettled ",stop.id)
 	return false
 

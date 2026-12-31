@@ -29,12 +29,18 @@ func search(from: Vector3, wide: float, away := false) -> bool:
 			continue
 		if not hides(at,from):
 			continue
-		var cost := at.distance_to(body.position)+absf(gap-want)*1.2+crowded(at)*6
+		if crowded(at):
+			continue
+		var cost := at.distance_to(body.position)+absf(gap-want)*1.2
 		if cost<score:
 			var path: PackedVector3Array = brain.squad.host.route_between(body.position,at)
 			if path.size()>1 and path[-1].distance_to(at)<.8 and hides(Vector3(path[-1].x,at.y,path[-1].z),from) and length(path)<wide*2:
 				score = cost
 				best = path[-1]
+	# Another actor can claim an earlier candidate during the eight ticks
+	# of a search. Check the actual route endpoint again before committing.
+	if tried>=ENOUGH and best.is_finite() and crowded(best):
+		best = Vector3.INF
 	return tried>=ENOUGH
 
 
@@ -67,6 +73,9 @@ func peek(at: Vector3, from: Vector3) -> Vector3:
 	var side := at.direction_to(from).cross(Vector3.UP).normalized()
 	for reach in [1.2,-1.2,2.2,-2.2,3.2,-3.2]:
 		var spot: Vector3 = at+side*reach
-		if not hides(spot,from) and brain.game.ray(at+Vector3.UP,spot+Vector3.UP,brain.squad.rids).is_empty():
+		if crowded(spot) or not brain.game.ray(at+Vector3.UP,spot+Vector3.UP,[brain.actor.get_rid()]).is_empty():
+			continue
+		var hit: Dictionary = brain.game.ray(spot+Vector3.UP*brain.eyes.high,from+Vector3.UP,[brain.actor.get_rid()])
+		if hit.is_empty() or hit.collider==brain.eyes.prey:
 			return spot
 	return Vector3.INF

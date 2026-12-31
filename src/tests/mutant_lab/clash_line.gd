@@ -124,12 +124,7 @@ func _stop(i: int) -> void:
 	if bracing:
 		# A terminal counter can arrive on the very first tick. Do not start
 		# the stride or skip the rest of the measured return.
-		var guard := guards.tracks[i]
-		var entry := entries[i]
-		entry.previous = guard.motion
-		entry.path = guard.path
-		entry.phase = guard.phase
-		entry.frames = maxi(entry.frames, lead - elapsed)
+		entries[i].from_guard(guards.tracks[i], lead - elapsed)
 
 
 func receive(index: int, amount: int, strong := false) -> bool:

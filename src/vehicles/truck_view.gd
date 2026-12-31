@@ -101,7 +101,8 @@ func tick(delta: float) -> void:
 	surge = move_toward(surge,float(car.boost.on),delta*(4.5 if car.boost.on else 1.8))
 	var distance: float=float(car.measured_fit.camera.chase_distance) if measured else 6.7
 	var want := distance+clampf(swift,0,30)*.045+surge*.9
-	var near := lerpf(reach,want,1-exp(-delta*2.2))
+	# start() samples with zero delta. Don't inherit the last parking spot's wall.
+	var near := want if delta==0 else lerpf(reach,want,1-exp(-delta*2.2))
 	reach = minf(clear(pivot,turn.z,near),near)
 	var chase := Transform3D(turn,pivot+turn.z*reach)
 	var seat := chase
@@ -125,4 +126,5 @@ func clear(from: Vector3, way: Vector3, want: float) -> float:
 	query.transform = Transform3D(Basis.IDENTITY,from)
 	query.motion = way*want
 	var far: PackedFloat32Array = car.get_world_3d().direct_space_state.cast_motion(query)
-	return want if far[0]>=1 else maxf(.6,want*far[0]-.06)
+	# Even a beam within the first half metre must stay behind the camera.
+	return want if far[0]>=1 else maxf(0,want*far[0]-.06)
