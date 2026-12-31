@@ -71,6 +71,7 @@ static func run(game, check: Callable) -> void:
 	check.call(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music"))==SoundBank.LOUD.Music,"music comes back up after a duck")
 	await partial_recordings(game,check)
 	await voice_ambience(game,check)
+	await paused_breath(game,check)
 
 
 # Exact partial-install cases use in-memory silent WAV test streams, not
@@ -255,3 +256,111 @@ static func mix_state() -> Dictionary:
 		if bus>=0:
 			state[name] = [AudioServer.get_bus_volume_db(bus),AudioServer.is_bus_mute(bus)]
 	return state
+
+
+
+# The real Score inherits PROCESS_MODE_ALWAYS so the player breathing child
+# needs its own pause guard, unlike movement-driven footfall callbacks.
+static func paused_breath(game, check: Callable) -> void:
+	var tree: SceneTree = game.get_tree()
+	var feet: FootSounds = game.score.feet_of
+	var player: FPSController = game.player
+	if game.car.driving or game.hp<=0:
+		check.call(false,"paused breath fixture starts with a living player on foot")
+		return
+	var held_bank: SoundBank = feet.bank
+	var held_breath: float = feet.breath
+	var held_effort: float = player.effort
+	var held_physics: bool = player.is_physics_processing()
+	var held_pause: bool = tree.paused
+	var held_left: bool = feet.left
+	var held_under: String = feet.under
+	var held_step: String = feet.get("last_step_cue") if "last_step_cue" in feet else ""
+
+	# In-memory nonmusical silent streams let this test witness actual starts
+	# without relying on an optional recording installation or touching its bus mix.
+	var breath_path := "res://test-pause-breath.wav"
+	var step_path := "res://test-pause-step.wav"
+	var entries := {}
+	for id in ["breath.hard","breath.slow"]:
+		entries[id] = {"files":[breath_path],"gain":0,"bus":"SFX"}
+	for id in YardSurfaces.FEET.values()+["step.dirt","gear.cloth","gear.rattle"]:
+		entries[id] = {"files":[step_path],"gain":0,"bus":"SFX"}
+	var bank := SoundBank.new({"sounds":entries})
+	game.add_child(bank)
+	bank.mute = false
+	var clip := AudioStreamWAV.new()
+	clip.mix_rate = 8000
+	clip.format = AudioStreamWAV.FORMAT_16_BITS
+	var data := PackedByteArray()
+	data.resize(32000)
+	clip.data = data
+	var step_clip := clip.duplicate() as AudioStreamWAV
+	bank.streams[breath_path] = clip
+	bank.streams[step_path] = step_clip
+	feet.bank = bank
+
+	# Keep actual FootSounds scheduling active, but hold the input effort
+	# fixture constant independently of the controller's normal deceleration.
+	player.set_physics_process(false)
+	player.effort = .8
+	tree.paused = true
+	feet.breath = .65
+	await tree.create_timer(.22,true,false,true).timeout
+	var frozen: bool = game.score.process_mode==Node.PROCESS_MODE_ALWAYS and feet.can_process() and is_equal_approx(feet.breath,.65) and breath_count(bank)==0
+	tree.paused = false
+	await tree.process_frame
+	await tree.process_frame
+	var continued: bool = feet.breath<.65 and feet.breath>0 and breath_count(bank)==0
+
+	# A breath due on the next frame must stay due while paused, not play,
+	# reset its cooldown, or fire a backlog when gameplay resumes.
+	tree.paused = true
+	feet.breath = 0.0
+	await tree.create_timer(.22,true,false,true).timeout
+	var due: bool = is_zero_approx(feet.breath) and breath_count(bank)==0
+	tree.paused = false
+	await tree.process_frame
+	await tree.process_frame
+	var once: bool = breath_count(bank)==1 and bank.counts.get("breath.hard",0)==1 and feet.breath>0
+	once = once and bank.flat.any(func(node): return node.stream==clip and node.playing)
+	await tree.process_frame
+	await tree.process_frame
+	once = once and breath_count(bank)==1 and feet.breath>0
+
+	# Preserve both ordinary and zero-pace settle footfall signal handling.
+	# This tests the real signal listener, not simulated sprint locomotion.
+	var step_before := step_count(bank)
+	player.footfall.emit(FPSController.WALK)
+	player.footfall.emit(0.0)
+	var steps: bool = step_count(bank)==step_before+2 and feet.left==held_left
+	steps = steps and bank.flat.any(func(node): return node.stream==step_clip and node.playing)
+
+	feet.bank = held_bank
+	feet.breath = held_breath
+	feet.left = held_left
+	feet.under = held_under
+	if "last_step_cue" in feet:
+		feet.set("last_step_cue",held_step)
+	player.effort = held_effort
+	player.set_physics_process(held_physics)
+	tree.paused = held_pause
+	for node in bank.flat:
+		node.stop()
+	bank.queue_free()
+	await tree.process_frame
+	check.call(frozen and continued,"player breathing cooldown freezes and continues across real scene pause")
+	check.call(due and once,"paused due breath resumes once on a real player without a backlog")
+	check.call(steps,"ordinary and zero-pace settle signals still play footsteps")
+
+
+static func breath_count(bank: SoundBank) -> int:
+	return int(bank.counts.get("breath.hard",0))+int(bank.counts.get("breath.slow",0))
+
+
+static func step_count(bank: SoundBank) -> int:
+	var total := 0
+	for id in bank.counts:
+		if String(id).begins_with("step."):
+			total += int(bank.counts[id])
+	return total
