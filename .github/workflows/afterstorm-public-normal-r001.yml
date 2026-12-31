@@ -1301,10 +1301,29 @@ jobs:
           	if game.modal:await key(KEY_ESCAPE)
           	return not game.conversation.active and game.modal.is_empty()
           
+          # At signed dawn Mara remains the camp owner, but the other five are
+          # ordinary live Persons. Never aim at their retired first-night camp poses.
+          func approach_live_crew(game,id:String)->bool:
+          	for attempt in 3:
+          		var body:Node3D=game.people.find(id)
+          		if not is_instance_valid(body) or not body.is_visible_in_tree() or body.get_meta("person","")!=id:return false
+          		var shapes=body.find_children("*","CollisionShape3D",true,false)
+          		if shapes.is_empty():return false
+          		var point:Vector3=shapes[0].global_position+Vector3.UP*.2
+          		if not await approach_focus(game,point,"Talk to"):continue
+          		if not is_instance_valid(body) or game.people.find(id)!=body:continue
+          		point=shapes[0].global_position+Vector3.UP*.2
+          		if not await align(game,point):continue
+          		if game.aim(3.5)==body and game.focus().begins_with("Talk to"):
+          			print("AFTERSTORM_PUBLIC_DAY2_LIVE_CREW_FOCUS ",id," actual=",body.global_position," player=",game.player.global_position," prompt=",game.focus())
+          			return true
+          	return false
+          
           func meet_crew(game,id:String,choices:Array)->bool:
-          	# Actual current postdawn Field routes this very camp actor into the
-          	# existing normal named conversation. No "Ticket" display assumption.
-          	if not await approach(game,id):return false
+          	if id=="ticket":
+          		if not await approach(game,id):return false
+          	else:
+          		if not await approach_live_crew(game,id):return false
           	await key(KEY_E)
           	if not game.conversation.active:return false
           	for words: String in choices:
