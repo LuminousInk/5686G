@@ -37,64 +37,70 @@ jobs:
           var game
           func _initialize()->void:
            run.call_deferred()
+          func fail(label:String, reason:String)->bool:
+           print("ATLAS_FRAME_HOLD ",label," ",reason)
+           return false
           func capture(label:String, dims:Vector2i, at:Vector2, zoom:float, want:Array)->bool:
-           root.content_scale_size=dims
-           DisplayServer.window_set_size(dims)
-           for i in 8:await process_frame
            atlas.center=at
            atlas.zoom=zoom
            atlas.pointer=Vector2(-100,-100)
            atlas.queue_redraw()
-           for i in 3:await process_frame
+           for i in 5:await process_frame
            await RenderingServer.frame_post_draw
            if atlas.size.distance_to(Vector2(dims))>.1:
-            print("ATLAS_VIEWPORT_MISMATCH ",atlas.size," expected ",dims)
-            return false
+            return fail(label,"atlas size "+str(atlas.size)+" expected "+str(dims))
            var rows: Array=[]
            var layout: Array=atlas.label_layout(atlas.discovered_labels())
            for id:String in want:
             var title:String=world.sectors.catalog[id].title
             var hits:=layout.filter(func(x):return x[1]==title)
-            if hits.size()!=1:return false
+            if hits.size()!=1:return fail(label,"wanted label "+title+" rows "+str(hits.size()))
             var rect:Rect2=hits[0][3]
-            if not Rect2(Vector2.ZERO,atlas.size).encloses(rect):return false
+            if not Rect2(Vector2.ZERO,atlas.size).encloses(rect):return fail(label,"out-of-bounds "+title+" "+str(rect))
             rows.append({"title":title,"rect":[rect.position.x,rect.position.y,rect.size.x,rect.size.y]})
-           if want.is_empty() and layout.any(func(x):return x[1] in ["Tin Wing Filling Station","Glen Rose Rinse Gate"]):return false
+           if want.is_empty() and layout.any(func(x):return x[1] in ["Tin Wing Filling Station","Glen Rose Rinse Gate"]):return fail(label,"undiscovered title unexpectedly visible")
            var image:=root.get_texture().get_image()
-           if image.is_empty() or image.get_size()!=dims:return false
-           if image.save_png("user://"+label+".png")!=OK:return false
+           if image.is_empty() or image.get_size()!=dims:return fail(label,"framebuffer "+str(image.get_size())+" expected "+str(dims))
+           if image.save_png("user://"+label+".png")!=OK:return fail(label,"PNG save failed")
            receipts.append({"name":label,"size":[dims.x,dims.y],"rows":rows})
+           write_receipt()
            print("ATLAS_FRAME_PASS ",label," ",dims," labels=",rows.size())
            return true
+          func write_receipt()->void:
+           var f:=FileAccess.open("user://north-atlas-frames.json",FileAccess.WRITE)
+           f.store_string(JSON.stringify(receipts))
+           f.close()
           func map_point(id:String)->Vector2:
            var row:Dictionary=world.sectors.catalog[id]
            return Vector2(row.xz[0]-world.position.x,row.xz[1]-world.position.z)
           func run()->void:
+           var args:=OS.get_cmdline_user_args()
+           if args.size()!=1 or not args[0] in ["landscape","desktop","portrait"]:quit(2);return
+           var mode:String=args[0]
+           var dims:Vector2i={"landscape":Vector2i(1280,720),"desktop":Vector2i(1600,900),"portrait":Vector2i(720,1280)}[mode]
+           root.content_scale_size=dims
            var scene=load("res://main.tscn").instantiate()
            root.add_child(scene)
            for i in 20:await physics_frame
            game=scene.get_node("Game")
            world=game.corridor
            atlas=world.atlas
-           if not is_instance_valid(atlas) or atlas.visible:quit(2);return
-           if "tin_wing" in game.progress.beacons or "rinse" in game.progress.beacons:quit(2);return
+           if not is_instance_valid(atlas) or atlas.visible:fail(mode,"native atlas initialization");quit(2);return
+           if "tin_wing" in game.progress.beacons or "rinse" in game.progress.beacons:fail(mode,"unexpected initial discovery");quit(2);return
            atlas.toggle()
            var midpoint:Vector2=(map_point("tin_wing")+map_point("rinse"))*.5
-           if not await capture("north-before",Vector2i(1280,720),midpoint,8.,[]):quit(2);return
+           if mode=="landscape" and not await capture("north-before",dims,midpoint,8.,[]):quit(2);return
            for id in ["tin_wing","rinse"]:
             world.discover(world.sectors.location(id,[0,0,0]))
-           if not "tin_wing" in game.progress.beacons or not "rinse" in game.progress.beacons:quit(2);return
-           if not await capture("north-landscape",Vector2i(1280,720),midpoint,8.,["tin_wing","rinse"]):quit(2);return
-           if not await capture("north-desktop",Vector2i(1600,900),midpoint,8.,["tin_wing","rinse"]):quit(2);return
-           # Physical portrait: same actual sector, pan its marker to right-top.
-           var portrait:=Vector2(720,1280)
-           var pixel_ratio:float=(portrait.y-50.)/atlas.VIEW.size.y*12.
-           var edge:Vector2=map_point("tin_wing")-(Vector2(portrait.x-4.,4.)-portrait*.5)/pixel_ratio
-           if not await capture("north-portrait-edge",Vector2i(portrait),edge,12.,["tin_wing"]):quit(2);return
-           var f:=FileAccess.open("user://north-atlas-frames.json",FileAccess.WRITE)
-           f.store_string(JSON.stringify(receipts))
-           f.close()
-           print("NORTH_ACTUAL_ATLAS_GRAPHICAL_PASS")
+           if not "tin_wing" in game.progress.beacons or not "rinse" in game.progress.beacons:fail(mode,"ordinary discovery did not register");quit(2);return
+           if mode=="landscape" or mode=="desktop":
+            if not await capture("north-"+mode,dims,midpoint,8.,["tin_wing","rinse"]):quit(2);return
+           else:
+            var portrait:=Vector2(dims)
+            var pixel_ratio:float=(portrait.y-50.)/atlas.VIEW.size.y*12.
+            var edge:Vector2=map_point("tin_wing")-(Vector2(portrait.x-4.,4.)-portrait*.5)/pixel_ratio
+            if not await capture("north-portrait-edge",dims,edge,12.,["tin_wing"]):quit(2);return
+           print("NORTH_ACTUAL_ATLAS_GRAPHICAL_PASS ",mode)
            quit(0)
           GDSCRIPT
       - name: Actual source import and ordinary focused atlas tests
@@ -113,18 +119,35 @@ jobs:
           LP_NUM_THREADS: '2'
         run: |
           set -euo pipefail
-          export XDG_DATA_HOME="$RUNNER_TEMP/atlas-data"
-          export ROUNDHOUSE_TEST_SAVE="$RUNNER_TEMP/atlas-checkpoint.json"
-          timeout 240s xvfb-run -a -s '-screen 0 1920x1440x24' godot --path src --rendering-method gl_compatibility --resolution 1280x720 --script res://tests/north_atlas_graphical_runtime.gd 2>&1 | tee atlas-render.log
-          grep -q NORTH_ACTUAL_ATLAS_GRAPHICAL_PASS atlas-render.log
-          ! grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error' atlas-render.log
           mkdir -p atlas-evidence
-          find "$XDG_DATA_HOME" -type f \( -name 'north-*.png' -o -name 'north-atlas-frames.json' \) -exec cp {} atlas-evidence/ \;
+          failed=0
+          for mode in landscape desktop portrait; do
+            case "$mode" in
+              landscape) dims=1280x720 ;;
+              desktop) dims=1600x900 ;;
+              portrait) dims=720x1280 ;;
+            esac
+            export XDG_DATA_HOME="$RUNNER_TEMP/atlas-data/$mode"
+            export ROUNDHOUSE_TEST_SAVE="$RUNNER_TEMP/atlas-$mode-checkpoint.json"
+            if ! timeout 180s xvfb-run -a -s '-screen 0 1920x1440x24' godot --path src --rendering-method gl_compatibility --audio-driver Dummy --resolution "$dims" --script res://tests/north_atlas_graphical_runtime.gd -- "$mode" 2>&1 | tee "atlas-render-$mode.log"; then
+              failed=1
+            fi
+            if ! grep -q "NORTH_ACTUAL_ATLAS_GRAPHICAL_PASS $mode" "atlas-render-$mode.log" || grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error' "atlas-render-$mode.log"; then
+              failed=1
+            fi
+            if test -d "$XDG_DATA_HOME"; then
+              find "$XDG_DATA_HOME" -type f -name 'north-*.png' -exec cp {} atlas-evidence/ \;
+              receipt=$(find "$XDG_DATA_HOME" -type f -name north-atlas-frames.json -print -quit)
+              if test -n "$receipt"; then cp "$receipt" "atlas-evidence/north-atlas-frames-$mode.json"; fi
+            fi
+          done
+          test "$failed" -eq 0
           python - <<'PY'
           import json, pathlib, math
           from PIL import Image, ImageChops
           root=pathlib.Path("atlas-evidence")
-          frames=json.loads((root/"north-atlas-frames.json").read_text())
+          frames=[]
+          for path in sorted(root.glob("north-atlas-frames-*.json")): frames.extend(json.loads(path.read_text()))
           assert len(frames)==4
           images={}
           for frame in frames:
@@ -150,7 +173,7 @@ jobs:
             atlas-evidence/
             atlas-import.log
             atlas-layout.log
-            atlas-render.log
+            atlas-render-*.log
           retention-days: 7
   ordinary:
     if: github.event.head_commit.message == 'Run direct ordinary native checks'
