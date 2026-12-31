@@ -170,7 +170,7 @@ func _process(delta: float) -> void:
 
 # The shed's own low moan comes up as the open wind goes down.
 func breeze(gust: float) -> void:
-	if shelter>.06 and not checked_shed:
+	if shelter>.06 and not bank.mute and not checked_shed:
 		# Missing optional takes should only cost one lookup per visit.
 		checked_shed = true
 		var stream := bank.pick("wind.shed")

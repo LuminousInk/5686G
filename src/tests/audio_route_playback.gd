@@ -131,7 +131,7 @@ func peak(capture: AudioEffectCapture) -> float:
 
 func tap(bus: int) -> AudioEffectCapture:
 	var capture := AudioEffectCapture.new()
-	capture.buffer_length = 1
+	capture.buffer_length = 2
 	AudioServer.add_bus_effect(bus,capture)
 	return capture
 
@@ -157,8 +157,9 @@ func playback() -> void:
 	var after := tap(0)
 	beta.wind.stream_paused = true
 	await create_timer(.15).timeout
-	before.clear_buffer()
+	await stereo(before)
 	after.clear_buffer()
+	before.clear_buffer()
 	var point: Vector3 = game.score.room.ear()+Vector3.RIGHT*1.5
 	bank.at("grid.breaker",point)
 	await create_timer(.25).timeout
@@ -205,21 +206,14 @@ func actor_steps() -> void:
 	game.score.feet()
 	var one := bank.placed.any(func(v): return v.playing and v.get_meta("id","")==cue and v.global_position.distance_to(point)<.6)
 	check(one and int(bank.counts.get(cue,0))==original+1,"nearby stride uses %s at floor contact" % cue)
-	actor.hide()
-	actor.global_position += step
-	game.score.feet()
-	actor.show()
-	actor.global_position = point
-	game.score.feet()
-	actor.global_position += 3*step
-	game.score.feet()
-	actor.global_position = point
-	game.score.feet()
+	for offset in [1,0,3,0]:
+		actor.visible = offset!=1
+		actor.global_position = point+step*offset
+		game.score.feet()
 	actor.set_meta("road",true)
-	actor.global_position += step
-	game.score.feet()
-	actor.global_position = point
-	game.score.feet()
+	for offset in [1,0]:
+		actor.global_position = point+step*offset
+		game.score.feet()
 	check(int(bank.counts.get(cue,0))==original+1,"no step after hiding, teleport or vehicle motion")
 	game.targets.erase(actor)
 	actor.free()
@@ -273,3 +267,33 @@ func ambience() -> void:
 	for i in 40:
 		room.breeze(0)
 	check(int(bank.counts.get("wind.shed",0))==before+1 and not room.shed_wind.playing,"missing sheltered wind only checked once per visit")
+	room.shelter = 0
+	room.breeze(0)
+	probe("wind.shed")
+	bank.mute = true
+	room.shelter = 1
+	room.breeze(0)
+	check(not room.checked_shed and int(bank.counts["wind.shed"])==before+1 and not room.shed_wind.playing,"muted entry leaves the shed lookup pending")
+	bank.mute = false
+	room.breeze(0)
+	room.breeze(0)
+	check(room.shed_wind.playing and int(bank.counts["wind.shed"])==before+2,"unmute inside the same shelter starts exactly one wind loop")
+
+
+func stereo(capture: AudioEffectCapture) -> void:
+	var right: Vector3 = game.get_viewport().get_camera_3d().global_basis.x
+	var ear: Vector3 = game.score.room.ear()
+	var peaks := []
+	for side in [-1,1]:
+		capture.clear_buffer()
+		bank.at("grid.relay",ear+right*side*1.8)
+		await create_timer(.34).timeout
+		var pair := Vector2.ZERO
+		for frame in capture.get_buffer(capture.get_frames_available()):
+			pair = pair.max(frame.abs())
+		peaks.append(pair)
+	check(peaks[0].x>peaks[0].y and peaks[1].y>peaks[1].x,"relay follows listener left and right %s" % [peaks])
+	var last: int = bank.last.get("grid.relay",-1)
+	var starts := int(bank.counts.get("grid.relay",0))
+	bank.at("grid.relay",ear+right*200)
+	check(last>=0 and bank.last.get("grid.relay")==last and bank.counts["grid.relay"]==starts+1,"inaudible requests count without consuming the next take")

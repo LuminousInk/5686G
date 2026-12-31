@@ -1,8 +1,7 @@
 class_name SoundBank
 extends Node
 
-# Recorded sounds and music from content/audio/library.json. The files live outside the repository,
-# so every call stays silent and harmless when they are missing.
+# Optional recordings from content/audio/library.json. Missing files stay silent.
 const BOOK := "audio/library.json"
 const PLACED := 18
 const FLAT := 8
@@ -90,15 +89,13 @@ func play(id: String, gain := 0.0, pitch := 1.0) -> void:
 
 # A sound somewhere in the world. Too far to hear, or one of a crowd, and it takes no voice.
 func at(id: String, point: Vector3, gain := 0.0, pitch := 1.0) -> void:
-	var stream := pick(id)
-	if not stream or placed.is_empty():
+	counts[id] = counts.get(id,0)+1
+	if mute or not sounds.has(id) or placed.is_empty() or not point.is_finite():
 		return
 	var reach := float(sounds[id].get("reach",REACH))
-	var far := 0.0
-	if room:
-		far = room.ear().distance_to(point)
-		if far>reach:
-			return
+	var far: float = room.ear().distance_to(point) if room else 0.0
+	if far>=reach:
+		return
 	var now := Time.get_ticks_msec()
 	if room and (now-int(began.get(id,-APART))<APART or placed.filter(func(node): return node.playing and node.get_meta("id","")==id).size()>=CROWD):
 		turned_away += 1
@@ -107,6 +104,10 @@ func at(id: String, point: Vector3, gain := 0.0, pitch := 1.0) -> void:
 	var node: AudioStreamPlayer3D = quiet_voice(loud)
 	if not node:
 		turned_away += 1
+		return
+	# A culled request must not load files or advance the last audible take.
+	var stream := recording(id)
+	if not stream:
 		return
 	began[id] = now
 	node.set_meta("id",id)
@@ -240,12 +241,12 @@ func _exit_tree() -> void:
 # Counts the call, then returns a variant that is not the one heard last, or null.
 func pick(id: String) -> AudioStream:
 	counts[id] = counts.get(id,0)+1
-	if mute or not sounds.has(id):
-		return null
-	# A partial install can contain a missing first take or a mixture of
-	# present and absent takes. Rotate only among streams that really load.
-	var installed := installed_recordings(id)
-	return fetch(choose_from(id,installed)) if not installed.is_empty() else null
+	return null if mute else recording(id)
+
+
+func recording(id: String) -> AudioStream:
+	var available := installed_recordings(id)
+	return fetch(choose_from(id,available)) if not available.is_empty() else null
 
 
 func installed_recordings(id: String) -> Array:
