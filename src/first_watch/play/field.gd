@@ -56,7 +56,10 @@ func take(id: String) -> void:
 		game.looted.locker = true
 	w.camp.shop.sync(game.convoy)
 	w.cue("salvage")
-	w.notice(CampLedger.describe(ConvoyState.FINDS[id],true))
+	var receipt := CampLedger.describe(ConvoyState.FINDS[id],true)
+	if ConvoyState.FINDS[id].has("circuitry") and not w.ledger.requirement("randy"):
+		receipt += "   /   Randy's parts ready"
+	w.notice(receipt)
 	w.checkpoint()
 
 
@@ -86,14 +89,19 @@ func project(id: String) -> void:
 
 
 func fix(id: String) -> void:
+	# Capture the real work order position before completion moves or hides the station.
+	var work_site: Variant = w.camp.aim_at(id) if w.camp.posts.has(id) else null
 	if not w.ledger.complete(id):
 		project(id)
 		return
 	w.camp.sync(game.convoy)
 	if id=="randy":
 		game.story.reconcile_convoy_randy()
-	w.cue("repair" if id in ["truck","pickup","outrider","randy","reactor"] else "build")
-	w.notice(Posts.label(id)+" ready"+("   /   Parked in the east bay" if id=="truck" else ""))
+	w.cue("repair" if id in ["truck","pickup","outrider","randy","reactor"] else "build",work_site)
+	if id=="randy":
+		w.notice("Randy awake   /   -%d circuitry   /   Reactor unlocked" % ConvoyState.COSTS[id].circuitry)
+	else:
+		w.notice(Posts.label(id)+" ready"+("   /   Parked in the east bay" if id=="truck" else ""))
 	w.back_out()
 	w.checkpoint()
 
@@ -124,7 +132,7 @@ func trade(message := "", first := "") -> void:
 
 func _buy(id: String) -> void:
 	if w.ledger.buy(id):
-		w.cue("salvage")
+		w.cue("trade")
 		w.checkpoint()
 		trade(CampLedger.describe(w.ledger.quote(id),true),"buy:"+id)
 	else:
@@ -162,7 +170,7 @@ func night() -> void:
 	var diff: Dictionary = w.ledger.forecast()
 	var summary := "Water    %d to %d    /    Food    %d to %d" % [game.bag.count("water"),game.bag.count("water")+diff.water,
 		game.bag.count("food"),game.bag.count("food")+diff.food]
-	var copy := "The supply crew leaves before dawn. Everyone eats and drinks when they get back."
+	var copy := "The supply crew leaves before dawn. Everyone eats and drinks when they get back." if not w.ledger.haul().is_empty() else "The truck needs repair. No supplies will arrive. Everyone eats and drinks at dawn."
 	var title := "Dawn of day %d" % (state.day+1)
 	if state.day==1:
 		copy = "At dawn the route locks and your crew heads to work. You’ve heard %d of 6 leads. The yard is yours to explore until you’re ready." % state.heard.size()
@@ -181,6 +189,7 @@ func dawn() -> void:
 		game.hp = 0
 		w.game_over("The convoy ran out of "+("water." if "water" in w.ledger.shortage() else "food."))
 		return
+	var supplied: bool = not w.ledger.haul().is_empty()
 	if not w.ledger.advance():
 		w.notice("The convoy couldn’t leave.")
 		w.back_out()
@@ -202,7 +211,8 @@ func dawn() -> void:
 		w.notice("Ironhides at the front gate")
 		scouts()
 	else:
-		w.notice("The barricade held." if state.day==4 else "Day %d    /    Supply run complete" % state.day)
+		var detail := "Supply run complete" if supplied else "No supply run. Repair the truck."
+		w.notice("The barricade held." if state.day==4 else "Day %d    /    %s" % [state.day,detail])
 		w.checkpoint()
 	w.overlay.appear(8.)
 
