@@ -69,6 +69,7 @@ func opening() -> void:
 	check(game.visual_preset==1 and yard.historical_sky.applied,"title preset reaches the session")
 	check(is_equal_approx(rig.env.background_energy_multiplier,.12),"alternate sky is already dark while treatment pauses the world")
 	check(hours.yard.dome.visible!=Historical.full_render(),"correct night dome before Get up")
+	check(night_grade(rig.env,hours,false),"Afterstorm opens with the original night grade")
 	watch.sub.activate("advance")
 	watch.sub.activate("advance")
 	watch.opening.tick(2.)
@@ -84,6 +85,7 @@ func opening() -> void:
 	check(is_equal_approx(rig.sun.light_energy,authored*Hours.LOOKS.night[5]) and rig.sun.light_color.b>rig.sun.light_color.r,"moon key uses authored daylight baseline")
 	check(is_equal_approx(rig.exposure.auto_exposure_min_exposure_value,3.65) and is_equal_approx(rig.exposure.auto_exposure_scale,.87),"host exposure survives title preset")
 	check(rig.env.fog_light_color.b>rig.env.fog_light_color.r and is_equal_approx(rig.env.ambient_light_energy,hours.ambient*hours.filled),"cool haze and night fill")
+	check(night_grade(rig.env,hours,true),"Claude separates dark freight without lifting black or bright lamps")
 	var storm: Weather = game.storm
 	var clear := look(rig)
 	check(storm.begin(30.),"storm starts")
@@ -111,11 +113,28 @@ func opening() -> void:
 	await process_frame
 	await process_frame
 	check(game.visual_preset==1 and not GameSettings.visual_pending and Weather.sight==1.,"calm applies pending choice")
+	check(night_grade(rig.env,hours,false),"queued Afterstorm restores the original night grade")
 	switch_preset(watch)
 	await process_frame
 	await process_frame
 	var after := look(rig)
 	check(range(clear.size()).all(func(i):return StormLoan.same(clear[i],after[i])),"Claude light, fog and lamps restored")
+	check(night_grade(rig.env,hours,true),"Claude shadow detail returns with the preset")
+
+
+func night_grade(env: Environment, hours: Hours, lifted: bool) -> bool:
+	var lut := env.adjustment_color_correction as GradientTexture1D
+	if not lut or hours.now.is_empty():
+		return false
+	var black: Color = hours.now[2]
+	var white: Color = hours.now[3]
+	for point in [0.,.3,.6,1.]:
+		if not lut.gradient.sample(point).is_equal_approx(black.lerp(white,point)):
+			return false
+	var expected := black.lerp(white,.065)
+	if lifted:
+		expected += Color(.028,.028,.028,0.)
+	return lut.gradient.sample(.065).is_equal_approx(expected)
 
 
 func switch_preset(watch) -> void:
