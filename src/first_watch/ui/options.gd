@@ -3,7 +3,7 @@ extends "res://first_watch/ui/panel.gd"
 signal finished
 const GROUPS := ["Presentation","Controls","Audio"]
 const CHOICES := [
-	["motion","contrast","text","guidance","treatment"],
+	["motion","contrast","text","guidance","treatment","visual_preset"],
 	["sensitivity","fov","vibration","window","vsync"],
 	["master","sfx","speech","cues","music","radio"]
 ]
@@ -16,7 +16,8 @@ const HELP := {
 	"speech":"Keep written dialogue with or without the voices.",
 	"cues":"Controls the sounds of the TX-77 panel and its switches.",
 	"vibration":"Optional feedback on a connected controller.",
-	"fov":"Vertical field of view on foot, in degrees."
+	"fov":"Vertical field of view on foot, in degrees.",
+	"visual_preset":"Lighting style: * waits for the storm; ! means unavailable."
 }
 var page := 0
 var game
@@ -118,18 +119,23 @@ func _compact_options() -> void:
 	casework(Rect2(Vector2.ZERO,size),false)
 	var margin := 10.
 	var width := size.x-2.*margin
-	ink(Rect2(margin,8.,width,32.),"SETTINGS / TX-77",LABEL,24,gold,1)
+	ink(Rect2(margin,8.,width,32.),"PRESET AFTER STORM" if GameSettings.visual_pending else "PRESET UNAVAILABLE" if GameSettings.visual_unavailable else "SETTINGS / TX-77",LABEL,24,gold,1)
 	var tw := (width-16.)/3.
 	for i in GROUPS.size():
 		var id := "page%d"%i
 		var r := Rect2(margin+i*(tw+8.),46.,tw,46.)
 		target(id,r,false)
 		ink(relief(r,page==i,page==i or cursor==id),GROUPS[i].to_upper(),LABEL,18,IVORY if page==i else gold,1,true)
-	var cols := 1 if size.x<560. else 2
+	# At 480x320 six rows cannot fit above Done in one column.
+	var short_landscape := size.x>=440. and size.x<560. and size.x>size.y and size.y<450.
+	var cols := 2 if size.x>=560. or short_landscape else 1
 	var cell := (width-8.*(cols-1))/cols
+	var row_count := ceili(float(CHOICES[page].size())/cols)
+	var stride := minf(58.,maxf(48.,(size.y-66.-100.+4.)/row_count))
+	var row_height := stride-4.
 	for i in CHOICES[page].size():
 		var k: String = CHOICES[page][i]
-		var row := Rect2(margin+(i%cols)*(cell+8.),100.+floori(float(i)/cols)*58.,cell,52.)
+		var row := Rect2(margin+(i%cols)*(cell+8.),100.+floori(float(i)/cols)*stride,cell,row_height)
 		glass(row)
 		var label := ""
 		if Prefs.ROWS.has(k):
@@ -139,10 +145,16 @@ func _compact_options() -> void:
 				if q[0]==k:
 					label=q[1]
 		var value_width := row.size.x-104.
-		ink(Rect2(row.position+Vector2(52.,0.),Vector2(value_width,24.)),label,BODY,18,BONE,1)
-		ink(Rect2(row.position+Vector2(52.,24.),Vector2(value_width,27.)),Prefs.value(k),CRT,18,lime,1)
-		var minus := Rect2(row.position+Vector2(4.,4.),Vector2(44.,44.))
-		var plus := Rect2(row.end-Vector2(48.,48.),Vector2(44.,44.))
+		var half := row_height*.5
+		var words: String = Prefs.value(k)
+		# Narrow cells keep the actual color-only distinction visible on its label.
+		if short_landscape and k=="visual_preset" and words.begins_with("Hyperrealism color"):
+			label = "Preset / color"
+			words = words.replace("Hyperrealism color","Hyperrealism")
+		ink(Rect2(row.position+Vector2(52.,0.),Vector2(value_width,half)),label,BODY,18,BONE,1)
+		ink(Rect2(row.position+Vector2(52.,half),Vector2(value_width,half)),words,CRT,18,lime,1)
+		var minus := Rect2(row.position+Vector2(4.,(row_height-44.)*.5),Vector2(44.,44.))
+		var plus := Rect2(row.position+Vector2(row.size.x-48.,(row_height-44.)*.5),Vector2(44.,44.))
 		target("-"+k,minus)
 		target("+"+k,plus)
 		ink(relief(minus,push("-"+k),cursor=="-"+k),"-",CRT,25,gold,1,true)

@@ -1,0 +1,63 @@
+Rail yard material library
+
+All files listed here are public domain dedications under CC0 1.0 Universal.
+https://creativecommons.org/publicdomain/zero/1.0/
+https://polyhaven.com/license
+
+These are unmodified originals from Poly Haven. Godot produces mipmaps and device-ready texture formats at import. Each line below gives the SHA-256 digest and file name.
+
+Evening Road 01 (Pure Sky) by Jarod Guest, Sergej Majboroda
+https://polyhaven.com/a/evening_road_01_puresky
+c120097c261e61264363f9c85daa07fd362ca35e007a2fc121ff293fa2316552  evening_road_01_puresky_2k.hdr
+
+Concrete Floor Damaged 01 by Rob Tuytel
+https://polyhaven.com/a/concrete_floor_damaged_01
+9b41f6e1f66804c3cface2365a7d246618ad8814a5864be43bb9349fc3fb6db6  concrete_floor_damaged_01_diff_1k.jpg
+9f6d4282857b23daf2d9c87e567047a8f6ede4cc9eb8ec35ebd053bab4e457a0  concrete_floor_damaged_01_nor_gl_1k.jpg
+
+Dry Ground Rocks by Rob Tuytel
+https://polyhaven.com/a/dry_ground_rocks
+491ac5be54859171730c620ad768a615f600b81ce00d83bbeab8a7aed7b199d8  dry_ground_rocks_diff_1k.jpg
+0bba49a710d0d1f7497ac7c72db2f0ed622ed07397539ce2d5ba756bf5fb3051  dry_ground_rocks_nor_gl_1k.jpg
+84f9311dad3a6d0778c738298121c049be7e62e3ec7f15aa14c8cad7ff56e3f3  dry_ground_rocks_arm_1k.jpg
+
+Gravel Stones by Amal Kumar
+https://polyhaven.com/a/gravel_stones
+b77a4c0824f4c860b9230949baca764fdb0651fa0016b2644cd07490f82fac43  gravel_stones_diff_1k.jpg
+49b4a592f021e7eb44f1638be5309ef6f0c3c8a51e7c857ffb54dc4836a8a070  gravel_stones_nor_gl_1k.jpg
+fbaf068cf2841b3f257489b8a7f3a730b23e37fecb81678661b160d96c95718e  gravel_stones_arm_1k.jpg
+
+Rough Wood by Rob Tuytel
+https://polyhaven.com/a/rough_wood
+abc46d8e3163d911220f4ec3a4043b68d2b0c6d750513f80871211acfefb2a98  rough_wood_diff_1k.jpg
+3d1c6f098b66d93e52071b41834dd14a424d8cd2f7c4130c62dc062acfa65011  rough_wood_nor_gl_1k.jpg
+3d64915bf2898e6068fa4a55f9ffdd3361170265b47e145852eb3ef5e6196560  rough_wood_arm_1k.jpg
+
+Rusty Metal 04 by Amal Kumar
+https://polyhaven.com/a/rusty_metal_04
+37c6757c5b6b2229f61423c7e5013f970e4dafb48070d35f53ed6d08958ed288  rusty_metal_04_diff_1k.jpg
+9c432bee334e65e73ff0b20676dd3f0efbed3f91d261a13dc03b9c8c1a4f4eec  rusty_metal_04_nor_gl_1k.jpg
+b040e35ed5e885d04b465761782a5d0ebd241175f562821f8fba35a12dccb789  rusty_metal_04_arm_1k.jpg
+
+Red Bricks 04 by Rob Tuytel
+https://polyhaven.com/a/red_bricks_04
+c3a51662fd3e859242d949843e88e8ca7ae50dd3bb57c4cad5b544d0a16111cd  red_bricks_04_diff_1k.jpg
+cb9d3da93ef192ddbe5f649b15bd940fe2631bb8715002ff31a0f19294b354da  red_bricks_04_nor_gl_1k.jpg
+cd09ad1d86122a5eae9c18034025be95664ba031ac2739cc34371efe112fd69b  red_bricks_04_arm_1k.jpg
+
+Rusty Corrugated Iron by Charlotte Baglioni
+https://polyhaven.com/a/rusty_corrugated_iron
+2525deb17323eefe39e8a90c6384033e31832b6aa9736bea27f81f4148508087  rusty_corrugated_iron_diff_1k.jpg
+09f015ab44ff5e5a2f8e3f4718f2848df9eaa1ce42f184d361a5b902f200a216  rusty_corrugated_iron_nor_gl_1k.jpg
+
+Rock Face 01 by Dario Barresi
+https://polyhaven.com/a/rock_face_01
+The following textures are unmodified. The GLB is a reduced and reoriented
+version of the original 20,174-triangle glTF, simplified to 677 triangles using
+meshoptimizer 0.24.0 with normal and UV weights of .13 and 2.0.
+59128c79d207a50a69a38002986135ade3b19642d26158cec141eca41578c9ca  rock_face_01_arm_1k.jpg
+9a9d85b9a01f4e24fc9ceec8baf96c019f552bca69591ff544c7a725e28b1d97  rock_face_01_nor_gl_1k.jpg
+41bd26ed2db1332b1ebb4b1326fd8af4d21f0f0eb57b8ea385033115c722cfdb  rock_face_01_diff_1k.jpg
+873eac0319333e92bc96ddeedf8ebf69dc3c68ff1dfe32d8c14ddc165cdb20ac  rock_face_01.bin
+96c332c01d173a2431115f3bac29be101fba341e5500e2a08e384f4edd17299e  rock_face_01.gltf
+92806030c6686d09db55a121b83f1bb03e7f36618cd68b490f472e795480f2e4  ledge.glb (derived)

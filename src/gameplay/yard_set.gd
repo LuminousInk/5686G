@@ -15,6 +15,11 @@ var emptied := []
 var dome: MeshInstance3D
 var clear_of: Callable
 var valley: MeshInstance3D
+# Exact two existing lighting looks. No renderer/quality changes here.
+const LENS_SUN := ["light_color","light_volumetric_fog_energy","shadow_normal_bias"]
+const LENS_ENV := ["ambient_light_sky_contribution","ambient_light_color","ambient_light_energy","ssao_intensity","fog_light_color","fog_density","volumetric_fog_density","volumetric_fog_albedo","adjustment_saturation","adjustment_contrast"]
+var lenses: Array[Dictionary] = []
+var historical_sky
 
 
 func setup(session) -> void:
@@ -110,11 +115,14 @@ func place(id: String, at: Vector3, turn: float) -> void:
 
 # The lighting inspector hands surfaces their paint back, so keep the boxes under the containers empty.
 func _process(_delta: float) -> void:
+	# The storm lends and restores original lighting; retry only after it ends.
+	if game.visual_preset!=int(GameSettings.value("visual_preset")):
+		request_visual_preset(int(GameSettings.value("visual_preset")))
 	for i in emptied:
 		if services.get_surface_override_material(i)!=hollow:
 			services.set_surface_override_material(i,hollow)
 	if dome:
-		dome.visible = not game.corridor.active
+		dome.visible = not historical_owns_sky() and not game.corridor.active
 	if valley:
 		valley.visible = not is_instance_valid(game.corridor.terrain)
 
@@ -132,7 +140,11 @@ func country() -> void:
 	env.adjustment_contrast = 1.05
 	zone.lighting.exposure.auto_exposure_scale = .78
 	if zone.lighting.hybrid.scanned:
+		var common := capture_lens()
+		# Keep the shared scanned-yard quality baseline for both visual styles.
 		YardLight.set_day(zone,self)
+		lenses = [capture_lens(),common]
+		# Genuine alternate activation occurs after Session finishes setup.
 	dome = MeshInstance3D.new()
 	var ball := SphereMesh.new()
 	ball.radius = 900
@@ -158,6 +170,164 @@ func country() -> void:
 	for patch in YardLand.brush(zone.get_node("Sidings/Mesh").mesh,game.cover_stacks+YardMoves.keep_clear(game.plots.plan)):
 		add_child(patch)
 
+# Capture exactly the properties differing in the two existing looks. Store
+# references to the original lamps, probes and fog materials, not storm parts.
+func capture_lens() -> Dictionary:
+	var rig = zone.lighting
+	var result := {"sun":{},"env":{},"probes":{},"fills":{},"dust":{}}
+	for key in LENS_SUN:
+		result.sun[key] = rig.sun.get(key)
+	for key in LENS_ENV:
+		result.env[key] = rig.env.get(key)
+	for probe in zone.get_node("RoundhouseBays").find_children("*","ReflectionProbe",true,false):
+		result.probes[probe] = [probe.ambient_mode,probe.ambient_color,probe.ambient_color_energy]
+	for node in get_children():
+		if node is OmniLight3D and node.omni_range>600:
+			result.fills[node] = node.light_energy
+	for fog in zone.find_children("*","FogVolume",true,false):
+		if fog.material is FogMaterial:
+			result.dust[fog.material] = [fog.material.density,fog.material.albedo]
+	return result
+
+
+func apply_lens(profile: Dictionary) -> void:
+	var rig = zone.lighting
+	var hours = game.director.hours if is_instance_valid(game.director) else null
+	var level: float = hours.filled if hours else 1.
+	var narrated: bool = is_instance_valid(hours) and not hours.now.is_empty()
+	# On low-end/mobile, Picture retains its established readability fallback.
+	var simple: bool = is_instance_valid(game.front) and Picture.simple()
+	for key in LENS_SUN:
+		var value = profile.sun[key]
+		if key=="light_color" and narrated:
+			value *= hours.now[4]
+		rig.sun.set(key,value)
+	if is_instance_valid(hours) and hours.strength>=0:
+		hours.colour = profile.sun.light_color
+	for key in LENS_ENV:
+		var value = profile.env[key]
+		if key=="adjustment_saturation" and narrated:
+			continue # Hours is still author of the active story grade.
+		if key in ["ambient_light_color","ambient_light_energy"] and simple:
+			continue
+		if key=="ambient_light_energy":
+			if is_instance_valid(hours) and not hours.bounced.is_empty():
+				hours.ambient = value
+			if is_instance_valid(game.front):
+				Picture.ambient = value
+			value *= level
+		rig.env.set(key,value)
+	for probe in profile.probes:
+		if not is_instance_valid(probe):
+			continue
+		var state: Array = profile.probes[probe]
+		probe.ambient_mode = state[0]
+		probe.ambient_color = state[1]
+		probe.ambient_color_energy = state[2]*level if state[0]==ReflectionProbe.AMBIENT_COLOR else state[2]
+	for fill in profile.fills:
+		if not is_instance_valid(fill):
+			continue
+		var energy: float = profile.fills[fill]
+		if is_instance_valid(hours) and hours.bounced.has(fill):
+			hours.bounced[fill] = energy
+		fill.light_energy = energy*maxf(level,.3)
+	for material in profile.dust:
+		if is_instance_valid(material):
+			material.density = profile.dust[material][0]
+			material.albedo = profile.dust[material][1]
+
+
+# The alternate snapshot dates to selection time, not the present hour.
+# Recast only the currently owned scalar values after restoring Claude.
+func restore_current_hour() -> void:
+	if not is_instance_valid(game.director) or not is_instance_valid(game.director.hours):
+		return
+	var hours: Hours = game.director.hours
+	var rig = zone.lighting
+	if hours.strength>=0.:
+		var current: Array = hours.now if hours.now.size()>7 else Hours.LOOKS.plain
+		rig.sun.light_energy = hours.strength*float(current[5])
+		rig.sun.light_color = hours.colour*current[4]
+	if not hours.bounced.is_empty():
+		rig.env.fog_light_energy = maxf(hours.filled,.12)
+		# An unscanned yard has no photographed lens table to rebase ambient.
+		if lenses.is_empty() and not (is_instance_valid(game.front) and Picture.simple()):
+			rig.env.ambient_light_energy = hours.ambient*hours.filled
+
+
+func historical_owns_sky() -> bool:
+	return game.visual_preset==1 and is_instance_valid(historical_sky) and historical_sky.wants_own_yard_sky()
+
+
+func refresh_profile_domes() -> void:
+	if dome:
+		dome.visible = not historical_owns_sky() and not game.corridor.active
+	if is_instance_valid(game.director):
+		var night: NightYard = game.director.hours.yard
+		if is_instance_valid(night):
+			night.dome.visible = night.amount>.12 and not historical_owns_sky()
+
+
+func historical_ready() -> bool:
+	if is_instance_valid(historical_sky):
+		return true
+	if not GameSettings.visual_available():
+		return false
+	var module = load("res://rendering/hyperrealism_preset.gd")
+	historical_sky = module.new()
+	game.add_child(historical_sky)
+	if not historical_sky.setup(game):
+		historical_sky.queue_free()
+		historical_sky = null
+		return false
+	return true
+
+
+func unavailable_preset() -> bool:
+	GameSettings.visual_pending = false
+	GameSettings.visual_unavailable = true
+	GameSettings.book.visual_preset = float(game.visual_preset)
+	GameSettings.save()
+	game.notify("Visual preset unavailable on this renderer or missing resources.")
+	return false
+
+
+func request_visual_preset(preset: int) -> bool:
+	if game.visual_preset==preset:
+		GameSettings.visual_pending = false
+		return true
+	if preset not in [0,1]:
+		return unavailable_preset()
+	if is_instance_valid(game.storm) and game.storm.phase!=Weather.Phase.CALM:
+		GameSettings.visual_pending = true
+		return false
+	if preset==1 and not GameSettings.visual_available():
+		return unavailable_preset()
+	if preset==1:
+		if not historical_ready():
+			return unavailable_preset()
+		if lenses.size()==2:
+			apply_lens(lenses[1])
+		if not historical_sky.set_selected(true):
+			if lenses.size()==2:
+				apply_lens(lenses[0])
+			return unavailable_preset()
+	else:
+		if is_instance_valid(historical_sky) and not historical_sky.set_selected(false):
+			return unavailable_preset()
+		if lenses.size()==2:
+			apply_lens(lenses[0])
+		restore_current_hour()
+	if is_instance_valid(game.corridor) and is_instance_valid(game.corridor.daylight):
+		preload("res://world/garden.gd").visual_preset(game.corridor.daylight,preset)
+	game.visual_preset = preset
+	refresh_profile_domes()
+	var was_pending := GameSettings.visual_pending
+	GameSettings.visual_pending = false
+	GameSettings.visual_unavailable = false
+	if was_pending:
+		game.notify("Visual preset applied: "+GameSettings.text("visual_preset"))
+	return true
 
 
 # Photographed soil, drifts, plants and a skyline, where that art is installed.

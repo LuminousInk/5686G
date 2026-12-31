@@ -130,11 +130,13 @@ func sky_outside(outside: bool) -> void:
 		daylight.environment.ambient_light_sky_contribution = .33
 		daylight.environment.fog_light_color = Color("e3c8b5")
 		daylight.environment.tonemap_mode = Environment.TONE_MAPPER_AGX
-		preload("res://world/garden.gd").exterior(daylight)
+		preload("res://world/garden.gd").exterior(daylight,game.visual_preset)
 		daylight.environment.fog_enabled = true
 		daylight.environment.fog_density = .00036
 		daylight.environment.fog_sky_affect = .08
+		GameSettings.grade_exterior(game)
 	elif not outside and daylight:
+		GameSettings.full.erase(daylight.environment)
 		remove_child(daylight)
 		daylight.queue_free()
 		daylight = null

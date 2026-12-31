@@ -118,7 +118,7 @@ func cast() -> void:
 	fill(light,now[7])
 	yard.set_dark(now[8])
 	var above = game.get_node("YardSet").dome
-	if above:
+	if above and above.mesh and above.mesh.material is ShaderMaterial:
 		# The pictured sky takes the hour's colour with the sun.
 		var hue: Color = Color.WHITE.lerp(now[4],lerpf(.55,.25,low))*lerpf(.30,1.0,clampf(now[5],0,1))
 		above.mesh.material.set_shader_parameter("hour",Vector3(hue.r,hue.g,hue.b))

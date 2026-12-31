@@ -13,6 +13,8 @@ var shade := ColorRect.new()
 var lines := Control.new()
 var column := VBoxContainer.new()
 var values := {}
+var setting_scroll: ScrollContainer
+var setting_status: Label
 var back := ""
 var feel_panel: FeelPanel
 
@@ -70,6 +72,8 @@ func arrange() -> void:
 	lines.queue_redraw()
 	column.position = Vector2(48*unit if root.size.x>wide+96*unit else 20*unit,0)
 	column.size = Vector2(wide,0)
+	if is_instance_valid(setting_scroll):
+		setting_scroll.custom_minimum_size.y = maxf(100.,root.size.y-196.*unit)
 	place.call_deferred()
 
 
@@ -92,6 +96,8 @@ func open(id: String) -> void:
 		column.remove_child(child)
 		child.queue_free()
 	values.clear()
+	setting_scroll = null
+	setting_status = null
 	match id:
 		"title":
 			back = "title"
@@ -115,14 +121,29 @@ func open(id: String) -> void:
 			entry("Back",open.bind(back))
 		"settings":
 			heading("","SETTINGS",34)
+			setting_scroll = ScrollContainer.new()
+			setting_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+			setting_scroll.follow_focus = true
+			column.add_child(setting_scroll)
+			var options := VBoxContainer.new()
+			options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			options.add_theme_constant_override("separation",4)
+			setting_scroll.add_child(options)
 			for option in GameSettings.ROWS:
-				option_row(option)
+				option_row(option,options)
+			setting_status = Label.new()
+			setting_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			column.add_child(setting_status)
+			refresh()
 			entry("Back",open.bind(back))
 	root.show()
 	arrange()
 	game.hud.hide()
 	if back=="title":
 		game.armory.view.hide()
+	if id=="settings" and is_instance_valid(setting_scroll):
+		setting_scroll.get_child(0).get_child(0).get_child(1).grab_focus()
+		return
 	for child in column.get_children():
 		var first: Control = child if child is Button else null
 		if child is HBoxContainer:
@@ -167,7 +188,7 @@ func entry(text: String, action: Callable, enabled := true) -> void:
 	column.add_child(button)
 
 
-func option_row(option: Array) -> void:
+func option_row(option: Array, options: VBoxContainer) -> void:
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation",14)
 	var label := Label.new()
@@ -206,13 +227,16 @@ func option_row(option: Array) -> void:
 		figure.size_flags_stretch_ratio = .22
 		line.add_child(figure)
 		values[id] = figure
-	column.add_child(line)
+	options.add_child(line)
 	refresh()
 
 
 func refresh() -> void:
 	for id in values:
 		values[id].text = GameSettings.text(id)
+	if is_instance_valid(setting_status):
+		setting_status.text = "Preset saved; applies after the storm clears." if GameSettings.visual_pending else "Alternate preset unavailable." if GameSettings.visual_unavailable else ""
+		setting_status.visible = not setting_status.text.is_empty()
 
 
 func has_save() -> bool:

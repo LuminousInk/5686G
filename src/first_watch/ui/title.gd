@@ -242,21 +242,29 @@ func _compact_title() -> void:
 	casework(Rect2(Vector2.ZERO,size),false)
 	var margin := 14.
 	var width := size.x-margin*2.
-	var columns := 1 if size.x<560 else 2
+	# Five one-column choices overlap Sound in short landscape, even if saved.
+	var short_landscape := size.x>=440. and size.x<560. and size.x>size.y and size.y<484.
+	var columns := 2 if size.x>=560. or short_landscape else 1
 	var ids := MENU.keys().filter(func(id):return id!="continue" or saved)
 	var count := ceili(float(ids.size())/columns)
-	var button_h := 50.
-	var gap := 8.
+	var button_h := 44. if short_landscape else 50.
+	var gap := 6. if short_landscape else 8.
 	var menu_h := count*(button_h+gap)-gap
 	var footer_y := size.y-58.
-	var poster_h := clampf(footer_y-menu_h-68.,78.,size.y*.31)
+	var poster_h := clampf(footer_y-menu_h-68.,48. if short_landscape else 78.,size.y*.31)
 	var poster := Rect2(margin,margin,width,poster_h)
 	glass(poster,12)
 	fit(PAINT,poster.grow(-4),Vector2(.34,.5))
 	box(Rect2(poster.position,Vector2(width,poster_h)),Color("0b090755"),8)
-	ink(Rect2(poster.position+Vector2(8,6),Vector2(width-16,poster_h*.32)),"F A L L O U T",LABEL,20,gold,1,true)
-	ink(Rect2(poster.position+Vector2(8,poster_h*.30),Vector2(width-16,poster_h*.45)),"LONE STAR",TITLE,39,IVORY,1,true)
-	ink(Rect2(poster.position+Vector2(8,poster_h*.75),Vector2(width-16,poster_h*.22)),"TEMPLE  /  TEXAS  /  2254",TYPE,16,gold,1,true)
+	if short_landscape and poster_h<70.:
+		# Same three title lines, fitted into the shorter poster.
+		ink(Rect2(poster.position+Vector2(8,0),Vector2(width-16,poster_h*.28)),"F A L L O U T",LABEL,12,gold,1,true)
+		ink(Rect2(poster.position+Vector2(8,poster_h*.28),Vector2(width-16,poster_h*.43)),"LONE STAR",TITLE,20,IVORY,1,true)
+		ink(Rect2(poster.position+Vector2(8,poster_h*.71),Vector2(width-16,poster_h*.29)),"TEMPLE  /  TEXAS  /  2254",TYPE,12,gold,1,true)
+	else:
+		ink(Rect2(poster.position+Vector2(8,6),Vector2(width-16,poster_h*.32)),"F A L L O U T",LABEL,20,gold,1,true)
+		ink(Rect2(poster.position+Vector2(8,poster_h*.30),Vector2(width-16,poster_h*.45)),"LONE STAR",TITLE,39,IVORY,1,true)
+		ink(Rect2(poster.position+Vector2(8,poster_h*.75),Vector2(width-16,poster_h*.22)),"TEMPLE  /  TEXAS  /  2254",TYPE,16,gold,1,true)
 	var line_y := poster.end.y+8.
 	if loading:
 		var area := Rect2(margin,line_y,width,maxf(96.,footer_y-line_y-8.))
