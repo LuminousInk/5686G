@@ -236,9 +236,11 @@ func _initialize() -> void:
 		var area:Dictionary=read_data("zones/"+zone.id)
 		for row in area.get("objects",[]):
 			var id:String=row.instance_id
-			var path:=resolver.lookup(row)
-			if not selected(id) and path.is_empty():
+			# Keep this census scoped to the original Iron placements. A shared
+			# pickup or newer district asset cannot fill a missing Iron role.
+			if not BASELINE.has(zone.id) or not selected(id):
 				continue
+			var path:=resolver.lookup(row)
 			if seen.has(id) or path.is_empty() or path!=row.mesh_path:
 				bad("Duplicate, missing or overridden "+id)
 				continue
@@ -265,10 +267,10 @@ func _initialize() -> void:
 			if body:
 				body.free()
 	for zone in BASELINE:
-		if sectors.get(zone,0)<BASELINE[zone]:
-			bad("Missing placements in "+zone)
-	if models.size()<83:
-		bad("North installation is incomplete")
+		if sectors.get(zone,0)!=BASELINE[zone]:
+			bad("Changed Iron placement count in "+zone)
+	if models.size()!=83:
+		bad("Expected exactly 83 Iron components")
 	for path in models:
 		var rec:Dictionary=models[path]
 		print("MODEL ",path.get_file().get_basename()," x",rec.uses," nodes ",rec.nodes,
