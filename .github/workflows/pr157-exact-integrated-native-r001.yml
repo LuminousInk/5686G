@@ -1,0 +1,138 @@
+name: PR157 integrated source native qualification before release renderer
+on:
+  push:
+    branches: [review/pr157-exact-integrated-native-r001]
+    paths: [.github/workflows/pr157-exact-integrated-native-r001.yml]
+permissions:
+  contents: read
+jobs:
+  integrated-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 165
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a3743ad2fd1dc66322ae1ed2900e370ff99aa534
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact source identity and unchanged historical report pair
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = a3743ad2fd1dc66322ae1ed2900e370ff99aa534
+          test "$(git rev-parse HEAD^{tree})" = 03ec6f0a5c38e88309f11a3604795a5f5c2df0bd
+          test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p' | paste -sd' ' -)" = '2c48dd073c8d10300f204a2b3c6c47c86d2daf5c 691d0169327c517720afe82e25deae4b327a887f'
+          test -z "$(git status --porcelain)"
+          test "$(git rev-parse HEAD:artifacts/phase3_budget.json)" = f597f88ba09076434ffaf8c429abeee942227c7f
+          test "$(git rev-parse HEAD:artifacts/world_budget.json)" = 2565cd5f96513b388479da768fba186a40eead5f
+          test "$(git ls-tree HEAD tools/first_watch/playtest.sh | cut -d' ' -f1)" = 100755
+          echo 'ACTUAL_PR157_SOURCE a3743ad2fd1dc66322ae1ed2900e370ff99aa534 TREE 03ec6f0a5c38e88309f11a3604795a5f5c2df0bd'
+          echo 'Native qualification only. Historical renderer reports are not qualification for this source; original release gates remain pending.'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Original content, UV and source-only asset pipeline checks
+        run: |
+          set -euo pipefail
+          python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+          python tools/validate.py
+          python tools/check_uv.py
+          python tools/asset-pipeline/metroplex/test_roles.py
+          python tools/waco_exchange/test_shared_salvage.py
+      - name: Official Godot4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | grep '^4.6.3.stable.official.7d41c59c4'
+      - name: Clean public source import
+        id: source_import
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/pr157-import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/pr157-import.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets artifacts
+      - name: Original gameplay suite strict native and detached save verification
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache"
+          export ROUNDHOUSE_TEST_SAVE="$(mktemp)"
+          trap 'rm -f "$ROUNDHOUSE_TEST_SAVE" "$ROUNDHOUSE_TEST_SAVE.tmp"' EXIT
+          run_checked() {
+            local status=0
+            "$@" 2>&1 | tee "$RUNNER_TEMP/pr157-native.log" || status=$?
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/pr157-native.log"; then exit 1; fi
+            if (( status != 0 )); then exit "$status"; fi
+          }
+          run_checked godot --headless --path src --script res://tests/run_all.gd
+          grep -Eq '^RESULT passed=[1-9][0-9]* failed=0$' "$RUNNER_TEMP/pr157-native.log"
+          python tools/validate_rpg_data.py --save "$ROUNDHOUSE_TEST_SAVE"
+          run_checked godot --headless --path src --script res://tests/scarlet_source_only_witness.gd
+          grep -q 'SCARLET_STREAMED_DIALOGUE_PASS' "$RUNNER_TEMP/pr157-native.log"
+          run_checked godot --headless --path src --script res://tests/class_source_only_witness.gd
+          grep -Eq '^CLASS_PICKER_SUMMARY [1-9][0-9]*/0$' "$RUNNER_TEMP/pr157-native.log"
+      - name: Focused integrated semantic and public route cases
+        if: ${{ always() && steps.source_import.conclusion == 'success' }}
+        run: |
+          set -euo pipefail
+          failed=0
+          run_case() {
+            local name="$1" script="$2" marker="$3" arg="$4"; shift 4
+            local p log
+            local -a args=()
+            if [[ -n "$arg" ]]; then args=(-- "$arg"); fi
+            p="$(mktemp -d)"
+            mkdir -p "$p"/{home,data,config,cache}
+            log="$RUNNER_TEMP/pr157-$name.log"
+            echo "PR157_NATIVE_CASE $name"
+            if env -u LONESTAR_FIRST_WATCH -u LONESTAR_TOUCH -u LONESTAR_FRONT -u LONESTAR_INEZ -u LONESTAR_NATIVE_DESK_LOGICAL_WINDOW HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" "$@" timeout 1200s godot --headless --fixed-fps 60 --path src --script "res://tests/$script.gd" "${args[@]}" 2>&1 | tee "$log"; then
+              if grep -Eq "$marker" "$log" && ! grep -Eq '(^FAIL |^INEZ FAIL|^FIRST_WATCH_CREATOR_FAIL |^FIRST_WATCH_HUD_FAIL |^FIRST_WATCH_GEOMETRY_FAIL |^AUDIO_FAIL |^WORK_VFX FAIL |^STREAM FAIL |^DRIVE_FAIL |SCRIPT ERROR|ERROR:|Parse Error:)' "$log"; then
+                echo "PR157_NATIVE_CASE_PASS $name"
+              else
+                echo "PR157_NATIVE_CASE_HOLD $name marker or strict errors"; failed=1
+              fi
+            else
+              echo "PR157_NATIVE_CASE_HOLD $name native exit"; failed=1
+            fi
+          }
+          run_case touch-watch touch_play '^TOUCH_PLAY watch=true travel=false passed=[1-9][0-9]* failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_NATIVE_DESK_LOGICAL_WINDOW=1
+          run_case touch-stock touch_play '^TOUCH_PLAY watch=false travel=false passed=[1-9][0-9]* failed=0$' '' LONESTAR_FIRST_WATCH=0 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_NATIVE_DESK_LOGICAL_WINDOW=1
+          run_case touch-travel touch_play '^TOUCH_PLAY watch=true travel=true passed=[1-9][0-9]* failed=0$' --touch-travel LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_NATIVE_DESK_LOGICAL_WINDOW=1
+          run_case vehicle vehicle_first_watch '^DRIVE_RESULT failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case wrist-touch wrist_inventory '^WRIST_INVENTORY [1-9][0-9]*/0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1
+          run_case creator first_watch_creator '^FIRST_WATCH_CREATOR_RESULT passed=[1-9][0-9]* failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1
+          run_case convoy convoy_registration '^CONVOY_REGISTRATION failures=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1
+          run_case hud-touch first_watch_hud_entry '^FIRST_WATCH_HUD_PASS notice expires and interaction stays current$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1
+          run_case inez-touch-clinic first_watch_inez_touch '^FIRST_WATCH_INEZ_PASS clinic$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_INEZ=clinic
+          run_case terrain terrain_verge_native '^TERRAIN_VERGE_PASS ' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case bunchgrass route_bunchgrass '^ROUTE_BUNCHGRASS failures=0$' --route-sweep LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case streaming travel_streaming '^STREAM RESULT failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case stream-opening travel_streaming '^STREAM RESULT failed=0$' --opening LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case public-south san_antonio_v2_stream '^PASS San Antonio travel \| owner=false issues=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case audio audio_route_playback '^AUDIO_RESULT passed=[1-9][0-9]* failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_AUDIO_FIXTURE=1
+          run_case atmosphere yard_atmosphere '^ATMOSPHERE_RESULT passed=[1-9][0-9]* failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case work-vfx work_vfx_witness '^WORK_VFX_RESULT passed=62 failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_WORK_VFX_TEST=1
+          run_case materials plot_materials '^PLOT_MATERIALS tiers=[1-9][0-9]* failures=0$' ''
+          run_case randy randy_diagnostic_foley '^RANDY_DIAGNOSTIC_FOLEY_RESULT passed=13 failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_RANDY_DIAGNOSTIC_FOLEY_FIXTURE=1
+          run_case traffic congress_traffic_adapter '^CONGRESS_TRAFFIC_ADAPTER_RESULT passed=10 failed=0$' ''
+          git diff HEAD --exit-code -- src content tools assets artifacts
+          test "$failed" = 0
+          echo PR157_FOCUSED_NATIVE_COMPLETE
+      - name: Genuine first fifteen headless input route trace
+        run: |
+          set -euo pipefail
+          bash tools/first_watch/playtest.sh --headless
+          git diff HEAD --exit-code -- src content tools assets artifacts
+          echo PR157_FIRST_FIFTEEN_HEADLESS_COMPLETE
