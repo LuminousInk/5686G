@@ -11,7 +11,7 @@ const PERKS := {
 const USES := {
 	"wood_scrap":"Yard walls, barricades and magazines.","metal_scrap":"Weapon mods, yard pieces and repairs.",
 	"circuitry":"Optics, turrets and vehicle guns.","rubber":"Receivers, compensators and repairs.",
-	"food":"Restores HP.  H to eat.","water":"Restores 45 AP.  J to drink."
+	"food":"Restores health.","water":"Restores up to 45 AP."
 }
 const HELP := {"sensitivity":"How far the view turns for each move of the mouse.","motion":"Steps, landings and leaning move the view. Aim is never affected.","fov":"Wider shows more at the edges. Aiming still narrows it.",
 	"master":"Everything at once.","sfx":"Weapons, vehicles, footsteps and menus.","music":"Score.","radio":"Broadcasts and signals.",
@@ -56,33 +56,45 @@ static func affordable(game, cost: Dictionary) -> bool:
 	return game.bag.accepts(InventoryState.payment(cost))
 
 
+static func weapon_lock(game, index: int) -> String:
+	if game.convoy.first_night() and index!=game.convoy.profile.job:
+		return "Issued weapon only tonight"
+	var owed := GunShelf.owed(game,index)
+	return "Raids to hold   %d" % owed if owed else ""
+
+
 static func items(game, cursor: int) -> Dictionary:
 	var rows := []
 	for i in game.armory.weapons.size():
-		var owed: int = GunShelf.owed(game,i)
-		rows.append(row(game.armory.weapons[i].name,"%d to hold" % owed if owed else "",owed>0,game.armory.weapons[i].id==game.weapon.id))
+		var locked := not weapon_lock(game,i).is_empty()
+		rows.append(row(game.armory.weapons[i].name,"Locked" if locked else "",locked,game.armory.weapons[i].id==game.weapon.id))
 	for id in ["food","water"]:
 		rows.append(row("%s (%d)" % [label(id),game.bag.count(id)],"",game.bag.count(id)==0))
 	for id in game.pad.junk:
 		rows.append(row(game.pad.items[id].name))
-	var keys := [] if cursor<game.armory.weapons.size() and GunShelf.owed(game,cursor)>0 else [["Enter","Equip" if cursor<game.armory.weapons.size() else "Use"]]
+	var keys := []
 	if game.pad.junk:
-		keys.append(["X","Scrap junk"])
+		keys.append(["X","Scrap all"])
 	if cursor<game.armory.weapons.size():
 		var spec: Dictionary = game.armory.weapons[cursor]
+		var lock := weapon_lock(game,cursor)
+		if lock.is_empty() and game.weapon.id!=spec.id:
+			keys.push_front(["Enter","Equip"])
 		var mods: Array = game.armory.upgrades[spec.id]
 		var damage: int = int(spec.game_damage)+game.progress.bonus("damage")+(5 if "heavy_receiver" in mods else 0)
 		var clip: int = 18 if "extended_mag" in mods else 12
 		var per_minute := roundi(3600.0/(int(spec.cooldown_ticks)))
 		return {"rows":rows,"keys":keys,"detail":{"title":spec.name,"stats":[["DAM",str(damage)],["DPS",str(damage*per_minute/60)],
 			["AP",str(maxi(0,int(spec.energy_cost)-game.progress.bonus("ap")))],["VAL",str(int(spec.value_caps))],["Ammo","%d/%d  (%d)" % [game.rounds if spec.id==game.weapon.id else game.armory.clips[spec.id],clip,game.bag.count(spec.ammo_id)]]],
-			"text":", ".join(mods.map(label))}}
+			"text":"\n".join([lock if lock else ("Equipped" if spec.id==game.weapon.id else ""),", ".join(mods.map(label))]).strip_edges()}}
 	if cursor<game.armory.weapons.size()+2:
 		var id: String = ["food","water"][cursor-game.armory.weapons.size()]
+		keys.push_front(["Enter","Eat" if id=="food" else "Drink"])
 		var gain := ["HP","+%d" % (int(game.bag.catalog.food.restore_hp)+game.progress.bonus("healing"))] if id=="food" else ["AP","+45"]
 		return {"rows":rows,"keys":keys,"detail":{"title":label(id),"stats":[["Carried",str(game.bag.count(id))],gain],"text":USES[id]}}
 	var junk: Dictionary = game.pad.items[game.pad.junk[cursor-game.armory.weapons.size()-2]]
-	return {"rows":rows,"keys":keys,"detail":{"title":junk.name,"stats":junk.yields.keys().map(func(id): return [label(id),"+%d" % junk.yields[id]]),"text":"Scraps into resources."}}
+	var batch := "Scrap this item." if game.pad.junk.size()==1 else "Scrap all %d items together." % game.pad.junk.size()
+	return {"rows":rows,"keys":keys,"detail":{"title":junk.name,"stats":junk.yields.keys().map(func(id): return [label(id),"+%d" % junk.yields[id]]),"text":batch}}
 
 
 static func resources(game, cursor: int) -> Dictionary:
@@ -90,8 +102,21 @@ static func resources(game, cursor: int) -> Dictionary:
 	for id in InventoryState.RESOURCES:
 		rows.append(row(label(id),str(game.bag.count(id)),game.bag.count(id)==0))
 	var id: String = InventoryState.RESOURCES[cursor]
-	return {"rows":rows,"keys":[["R","Drop one"],["H","Eat"],["J","Drink"]]+([["X","Scrap junk"]] if game.pad.junk else []),"detail":{"title":label(id),
-		"stats":[["Carried",str(game.bag.count(id))],["VAL",str(int(game.bag.catalog[id].value_caps))]],"text":USES[id]}}
+	var actions := [["R","Drop one"],["H","Eat"],["J","Drink"]]
+	if game.pad.controller and not Front.touch:
+		actions = [["H","Eat"]] if id=="food" else ([["J","Drink"]] if id=="water" else [])
+	if game.pad.junk:
+		actions.append(["X","Scrap all"])
+	return {"rows":rows,"keys":actions,"detail":{"title":label(id),
+		"stats":[["Carried","%d/%d" % [game.bag.count(id),game.bag.limit(id)]],["VAL",str(int(game.bag.catalog[id].value_caps))]],"text":USES[id]}}
+
+
+static func perk_status(stats, id: String) -> String:
+	if id in stats.perks:
+		return "Owned"
+	if stats.level()<stats.catalog[id].level:
+		return "Reach level %d" % stats.catalog[id].level
+	return "Ready to unlock" if stats.points()>0 else "No points left"
 
 
 static func perks(game, cursor: int) -> Dictionary:
@@ -101,8 +126,8 @@ static func perks(game, cursor: int) -> Dictionary:
 		var perk: Dictionary = stats.catalog[id]
 		rows.append(row(perk.name,"" if id in stats.perks else str(int(perk.level)),stats.level()<perk.level,id in stats.perks))
 	var pick: Dictionary = stats.catalog.values()[cursor]
-	var state := "Owned" if pick.id in stats.perks else ("Reach level %d" % pick.level if stats.level()<pick.level else ("Ready to unlock" if stats.points()>0 else "No points left"))
-	return {"rows":rows,"keys":[["Enter","Unlock"]],"detail":{"title":pick.name,"stats":[["XP",str(stats.xp)],["Points",str(stats.points())],["Status",state]],"text":PERKS.get(pick.effect,"%d") % pick.amount}}
+	var state := perk_status(stats,pick.id)
+	return {"rows":rows,"keys":[["Enter","Unlock"]] if state=="Ready to unlock" else [],"detail":{"title":pick.name,"stats":[["XP",str(stats.xp)],["Points",str(stats.points())],["Status",state]],"text":PERKS.get(pick.effect,"%d") % pick.amount}}
 
 
 static func quests(game, cursor: int) -> Dictionary:
