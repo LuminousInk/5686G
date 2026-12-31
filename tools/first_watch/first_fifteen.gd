@@ -93,6 +93,8 @@ func run() -> void:
 	await press(KEY_E)
 	if not await wait_for(func(): return watch.overlay.position_3d.is_finite() and watch.overlay.pin == game.convoy.route, 8, "No destination marker"):
 		return
+	if not await study_map():
+		return
 	await walk("road")
 	if stopped or not check(moving_ticks >= LIVE_SECONDS * Engine.physics_ticks_per_second
 			and wall() >= LIVE_SECONDS, "Short or accelerated run"):
@@ -212,7 +214,8 @@ func walk(id: String) -> void:
 		if stopped or not watch.overlay.visible or not watch.overlay.position_3d.is_finite():
 			hold("Lost guidance to " + id)
 			return
-		var goal: Vector3 = watch.overlay.position_3d
+		var pin: Vector3 = watch.overlay.position_3d
+		var goal := highway_heading(pin) if road else pin
 		if road or watch.overlay.turning:
 			goal.y = game.player.camera.global_position.y
 		else:
@@ -224,7 +227,7 @@ func walk(id: String) -> void:
 		if active_ticks >= next_check:
 			next_check = active_ticks + hz
 			var here: Vector3 = game.player.global_position
-			var remaining := Vector2(goal.x - here.x, goal.z - here.z).length()
+			var remaining := Vector2(pin.x - here.x, pin.z - here.z).length()
 			if remaining < best - 2.:
 				best = remaining
 				progress_tick = active_ticks

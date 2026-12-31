@@ -15,6 +15,8 @@ var previous := Vector3.INF
 var distance := 0.0
 var snaps := {}
 var held := {}
+var highway := PackedVector2Array()
+var bend := 0
 var stopped := false
 var trace: FileAccess
 var start := Time.get_ticks_msec()
@@ -135,6 +137,38 @@ func look(goal: Vector3) -> void:
 	motion.relative = motion.screen_relative
 	Input.parse_input_event(motion)
 	Input.flush_buffered_events()
+
+
+# Read only the gold I-35 line shown on the relief map. Neither a travel
+# beacon nor a developer route is used. The destination stays the HUD pin.
+func study_map() -> bool:
+	var atlas = game.corridor.atlas
+	await press(KEY_N)
+	if not check(atlas.visible, "N did not open the road guide"):
+		return false
+	if atlas.printed:
+		await press(KEY_P)
+	if not check(not atlas.printed and not atlas.routes.is_empty(), "No highway on the relief map"):
+		return false
+	await capture("highway_map")
+	highway = atlas.routes[0].duplicate()
+	highway.reverse() # North to south, toward the mission.
+	await press(KEY_N)
+	return check(not atlas.visible and not highway.is_empty(), "Could not return from the map")
+
+
+func highway_heading(pin: Vector3) -> Vector3:
+	var here: Vector3 = game.player.position - game.corridor.position
+	# Leave the shed first. Take a diagonal approach to the highway, then
+	# follow the bends instead of aiming straight at buildings in New Austin.
+	if bend == 0 and distance < 110.0:
+		return pin
+	var ahead := 170.0 if bend == 0 else 12.0
+	while bend < highway.size() and highway[bend].y < here.z + ahead:
+		bend += 1
+	if bend == highway.size():
+		return pin
+	return Vector3(highway[bend].x, 0, highway[bend].y) + game.corridor.position
 
 
 func wait_for(condition: Callable, seconds: float, reason: String) -> bool:
