@@ -108,9 +108,11 @@ func run() -> void:
 	await impacts()
 	current_scene.queue_free()
 	await process_frame
+	# A fixed-rate run can finish before the dummy mixer processes teardown.
+	OS.delay_msec(60)
 	await process_frame
 	print("WORK_VFX_RESULT passed=%d failed=%d" % [passed,failed])
-	quit(1 if failed else 0)
+	quit(1 if failed or passed!=45 else 0)
 
 
 func field_work() -> void:
@@ -140,6 +142,8 @@ func field_work() -> void:
 	press(KEY_ENTER)
 	check(game.bag.count("circuitry")==0 and "randy" in game.convoy.fixed,"Randy repaired once")
 	check(effects().size()==1,"one local repair response, got %d" % effects().size())
+	check(effects().size()==1 and effects()[0].scale_amount_max<.75 and effects()[0].color.a<=.25,
+		"working close to the panel uses a smaller, fainter response")
 	await create_timer(.8).timeout
 	if not await focus("pallet"):
 		return

@@ -244,8 +244,12 @@ func respond(id: String, site: Variant = null) -> void:
 			var eye: Vector3 = camp.game.player.camera.global_position
 			var hit: Dictionary = camp.game.ray(eye,site,[camp.game.player.get_rid()])
 			if hit and hit.collider.get_meta("camp","")==id:
-				at = hit.position+hit.normal*.09
+				# Settle below the point of aim, along the face of the panel.
+				at = hit.position+hit.normal*.09+Vector3.DOWN.slide(hit.normal)*.16
 		dust = VfxParts.work_dust(self,to_local(at),Vector3(.17,0,.12),true)
+		dust.scale_amount_min = .46
+		dust.scale_amount_max = .72
+		dust.color.a = .24
 
 
 func _seat(part: MeshInstance3D, offset: Vector3) -> void:
