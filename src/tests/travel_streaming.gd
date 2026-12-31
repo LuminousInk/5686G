@@ -5,6 +5,7 @@ extends SceneTree
 const Budget = preload("res://world/publish_budget.gd")
 const Resolver = preload("res://world/asset_tag_resolver.gd")
 const Ground = preload("res://world/caliche.gd")
+const Cached = preload("res://world/travel_tiles.gd")
 const Dispatch = preload("res://world/south/antone/dispatch.gd")
 const FURNITURE := {
 	"capitol":[191,2,6], "mission":[216,1,6], "river_walk":[492,3,5],
@@ -110,6 +111,33 @@ func mission_heights(w) -> bool:
 	return not maps.is_empty() and maps==first_mission
 
 
+func apron_heights(w) -> bool:
+	# The yard underlay differs from raw road grade. Compare the complete
+	# origin tile even when that adjustment lives in the relief sampler.
+	var viewport := SubViewport.new()
+	viewport.own_world_3d = true
+	root.add_child(viewport)
+	var reference := Ground.new()
+	var cached := Cached.new()
+	for terrain in [reference,cached]:
+		terrain.setup(w.relief)
+		viewport.add_child(terrain)
+	var at := Vector3(Ground.TILE*.5,0,Ground.TILE*.5)
+	cached.prefetch(at)
+	await cached.wait_for_tiles(func(): return true)
+	check(cached.tasks.is_empty() and cached.cache.is_empty() and cached.misses==1,
+		"cancelled prefetch joined and discarded before retry")
+	cached.prefetch(at)
+	await cached.wait_for_tiles(func(): return false)
+	reference.stream(at)
+	cached.stream(at)
+	var original: Image = reference.data.get_region(Vector2i.ZERO).height_map
+	var current: Image = cached.data.get_region(Vector2i.ZERO).height_map
+	var ok: bool = cached.cache.has(Vector2i.ZERO) and cached.relief==w.relief and original.get_data()==current.get_data()
+	viewport.free()
+	return ok
+
+
 func visit(index: int, cancel := false) -> bool:
 	var anchor: int = host.current
 	if host.game:
@@ -168,8 +196,9 @@ func run() -> void:
 		driver.press(host,KEY_ENTER)
 		var deadline := Time.get_ticks_msec()+60000
 		while host.menu.loading and Time.get_ticks_msec()<deadline: await process_frame
-		check(host.game and host.game.watch and host.game.watch.opening.phase=="treatment"
-			and not host.game.corridor.budget.travel,"New game reaches medical opening")
+		if check(host.game and host.game.watch and host.game.watch.opening.phase=="treatment"
+				and not host.game.corridor.budget.travel,"New game reaches medical opening"):
+			check(await apron_heights(host.game.corridor),"buried yard apron matches uncached Caliche byte for byte")
 	else:
 		driver.press(host,KEY_DOWN)
 		driver.press(host,KEY_ENTER)

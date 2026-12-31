@@ -1,8 +1,8 @@
 extends "res://world/caliche.gd"
 
-# Cache only immutable ground() samples for this terrain's relief profile.
+# Cache only immutable lattice samples for this terrain's relief profile.
 # Caliche still chooses the resident tiles and owns apron shaping, Terrain3D
-# resources, map updates and collision. Twelve 256² double grids cost 6 MiB.
+# resources, map updates and collision. Twelve 256² float grids cost 3 MiB.
 const MAX_CACHED := 12
 const Relief = preload("res://world/relief.gd")
 var cache: Dictionary[Vector2i, Samples] = {}
@@ -18,11 +18,15 @@ class Samples:
 	var depot: Vector3
 	var x0: float
 	var z0: float
-	var heights := PackedFloat64Array()
+	# Caliche writes a 32-bit Color channel. Keep the same precision here.
+	var heights := PackedFloat32Array()
 
 	# Match the original lattice exactly. Never use the shared route_nodes
 	# dictionary or touch a node, image or physics server from this worker.
 	func bake(profile: Relief, tile: Vector2i) -> void:
+		# Newer relief profiles own the apron adjustment. Use their uncached
+		# sampler, leaving the shared road lattice to the main thread.
+		var sample := Callable(profile,"terrain_node") if profile.has_method("terrain_node") else profile.ground
 		depot = profile.depot
 		x0 = tile.x*TILE+depot.x
 		z0 = tile.y*TILE+depot.z
@@ -32,11 +36,14 @@ class Samples:
 				return
 			var z := z0+y*STEP
 			for x in PIXELS:
-				heights[y*PIXELS+x] = profile.ground(x0+x*STEP,z)
+				heights[y*PIXELS+x] = sample.call(x0+x*STEP,z)
 		complete = true
 
 	func ground(x: float, z: float) -> float:
 		return heights[roundi((z-z0)/STEP)*PIXELS+roundi((x-x0)/STEP)]
+
+	func terrain_node(x: int, z: int) -> float:
+		return ground(x,z)
 
 
 func prefetch(at: Vector3) -> void:
