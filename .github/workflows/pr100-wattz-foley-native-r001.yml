@@ -547,20 +547,20 @@ jobs:
           # A route across only existing authored aisle nodes, and only if each live
           # standing capsule cast succeeds. Local observer graph, never game/nav mutation.
           func live_aisle_graph(w,origin:Vector3,stand:Vector3)->PackedVector3Array:
-           var points:Array[Vector2]=[Vector2(origin.x,origin.z),Vector2(stand.x,stand.z)]
-           for raw in w.book.aisles:
-            points.append(Vector2(raw[0],raw[1]))
-           var g:=AStar2D.new()
-           for i in points.size():
-            g.add_point(i,points[i])
-            for j in i:
-             if points[i].distance_to(points[j])<6.2 and w.trail._clear(points[j],points[i]):
-              g.connect_points(j,i)
-           if not g.are_points_connected(0,1) and g.get_point_connections(0).is_empty():return PackedVector3Array()
-           var path:=PackedVector3Array()
-           for p in g.get_point_path(0,1):
-            path.append(Vector3(p.x,origin.y,p.y))
-           return path
+          	var points:Array[Vector2]=[Vector2(origin.x,origin.z),Vector2(stand.x,stand.z)]
+          	for raw in w.book.aisles:
+          		points.append(Vector2(raw[0],raw[1]))
+          	var g:=AStar2D.new()
+          	for i in points.size():
+          		g.add_point(i,points[i])
+          		for j in i:
+          			if points[i].distance_to(points[j])<6.2 and w.trail._clear(points[j],points[i]):
+          				g.connect_points(j,i)
+          	if not g.are_points_connected(0,1) and g.get_point_connections(0).is_empty():return PackedVector3Array()
+          	var path:=PackedVector3Array()
+          	for p in g.get_point_path(0,1):
+          		path.append(Vector3(p.x,origin.y,p.y))
+          	return path
           
           func camp_route(game,id:String,origin:Vector3,excluded:Array[Vector2])->PackedVector3Array:
           	var w=game.watch
