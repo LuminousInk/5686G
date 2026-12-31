@@ -551,6 +551,7 @@
                 "roof_mount": {
                   "enum": [
                     "",
+                    "yard_mg",
                     "heavy_mg",
                     "auto_turret",
                     "rocket_pod"
