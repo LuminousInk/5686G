@@ -7,6 +7,7 @@ const Cast = preload("res://first_watch/story/roster.gd")
 var watch
 var panel
 var failures := 0
+var entry_size := Vector2i(1280,720)
 
 
 func _initialize() -> void:
@@ -88,14 +89,15 @@ func register() -> bool:
 		await process_frame
 		if not watch.busy():
 			break
-	var stick := Vector2(165,455)
+	var stick := Thumbs.Layout.stick_center(watch.game.front.thumbs.size)
+	var end := stick+Vector2.UP*Thumbs.Layout.stick_radius(watch.game.front.thumbs.size)
 	touch(stick,true)
-	drag(stick,stick+Vector2.UP*78)
+	drag(stick,end)
 	for i in 130:
 		await process_frame
 		if watch.field.target()=="ticket":
 			break
-	touch(stick+Vector2.UP*78,false)
+	touch(end,false)
 	if not check(watch.field.target()=="ticket","Walk from the cot to Mara"):
 		print(watch.game.player.position,watch.game.front.thumbs.axis,watch.opening.phase)
 		return false
@@ -202,7 +204,7 @@ func browse(tab: String, ids: Array) -> bool:
 	return panel.draft==before
 
 
-func sign_and_load() -> void:
+func choose_compact() -> void:
 	await tap("tab4")
 	await pad(JOY_BUTTON_LEFT_SHOULDER)
 	check(panel.cursor=="lyle" and panel.targets.has("lyle"),"Back from Review immediately shows the appointed deputy on controller")
@@ -217,16 +219,8 @@ func sign_and_load() -> void:
 	await tap("tab2")
 	await tap("origin0")
 	check(panel.draft.origin==0,"Touch changes origin on compact layout")
-	await tap("scroll_down")
-	await tap("origin2")
-	await tap("scroll_down")
-	await tap("scroll_down")
-	await tap("aim1")
-	await tap("scroll_down")
-	await tap("+mark")
-	await tap("scroll_down")
-	await tap("-flag")
-	await tap("+pattern")
+	for id in ["scroll_down","origin2","scroll_down","scroll_down","aim1","scroll_down","+mark","scroll_down","-flag","+pattern"]:
+		await tap(id)
 	check(panel.draft.origin==2 and panel.draft.aim==1 and panel.draft.mark==1 and panel.draft.flag==5 and panel.draft.pattern==1,"Compact origin, aspiration and all flag dials apply")
 	await tap("next")
 	var pos: Vector2 = panel.get_global_transform_with_canvas()*panel.targets.ticket.get_center()
@@ -237,12 +231,12 @@ func sign_and_load() -> void:
 	check(panel.compact_scroll>0 and panel.draft.deputy=="lyle","Dragging a deputy row scrolls without appointing")
 	await pad(JOY_BUTTON_A)
 	check(panel.draft.deputy=="lyle" and panel.targets.has(panel.cursor),"Confirm cannot appoint a deputy scrolled out of view")
-	await tap("tab3")
-	await tap("vance")
-	await tap("scroll_down")
-	await tap("scroll_down")
-	await tap("lyle")
+	for id in ["tab3","vance","scroll_down","scroll_down","lyle"]:
+		await tap(id)
 	check(panel.draft.deputy=="lyle","A scrolled deputy row accepts touch")
+
+
+func sign_and_load() -> void:
 	var profile: Dictionary = panel.draft.duplicate()
 	await tap("next")
 	check(panel.page==4 and not watch.game.convoy.active() and not watch.camp.flag.sheet.visible
@@ -268,25 +262,30 @@ func sign_and_load() -> void:
 			and game.progress.bonus("metal")==7,"Load checkpoint restores the signed record without paying twice")
 
 
-func run() -> void:
-	var scratch := OS.get_environment("XDG_DATA_HOME").trim_suffix("/")
-	if scratch.is_empty() or not ProjectSettings.globalize_path("user://").begins_with(scratch+"/") or FileAccess.file_exists(ConvoyState.SLOT):
-		check(false,"Use a fresh, isolated campaign directory")
-		quit(2)
-		return
-	root.size = Vector2i(1280,720)
-	OS.set_environment("LONESTAR_FRONT","1")
-	OS.set_environment("LONESTAR_FIRST_WATCH","1")
-	OS.set_environment("LONESTAR_TOUCH","1")
-	if not await register():
-		quit(2)
-		return
+func exercise() -> void:
 	await desktop()
 	for size in [Vector2i(320,568),Vector2i(390,844),Vector2i(844,390),Vector2i(568,320),Vector2i(480,320)]:
 		var space := Rect2(Vector2.ZERO,Vector2(size))
 		var cloth := Registration.flag_rect(space)
 		check(space.grow(.01).encloses(cloth) and is_equal_approx(cloth.size.aspect(),576./352.),"Flag keeps camp proportions at "+str(size))
 		await handheld(size)
+	await choose_compact()
+
+
+func run() -> void:
+	var scratch := OS.get_environment("XDG_DATA_HOME").trim_suffix("/")
+	if scratch.is_empty() or not ProjectSettings.globalize_path("user://").begins_with(scratch+"/") or FileAccess.file_exists(ConvoyState.SLOT):
+		check(false,"Use a fresh, isolated campaign directory")
+		quit(2)
+		return
+	root.size = entry_size
+	OS.set_environment("LONESTAR_FRONT","1")
+	OS.set_environment("LONESTAR_FIRST_WATCH","1")
+	OS.set_environment("LONESTAR_TOUCH","1")
+	if not await register():
+		quit(2)
+		return
+	await exercise()
 	await sign_and_load()
 	for kind in ["AudioStreamPlayer","AudioStreamPlayer2D","AudioStreamPlayer3D"]:
 		for source in current_scene.find_children("*",kind,true,false):

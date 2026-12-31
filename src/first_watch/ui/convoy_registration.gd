@@ -47,25 +47,32 @@ static func _choice(ui, r: Rect2, id: String, row: Dictionary, selected: bool) -
 	var focus: bool = ui.cursor==id
 	if selected or focus:
 		ui.box(r,Color(ui.lime,.15 if selected else .05),4,ui.gold if focus else Color.TRANSPARENT,2)
-	var at := Vector2(r.position.x+15,r.get_center().y)
+	var tight := small and r.size.x<210.
+	var at := Vector2(r.position.x+15,r.position.y+13 if tight else r.get_center().y)
 	ui.draw_circle(at,7,ui.lime if selected else ui.dim,false,1.5,true)
 	if selected:
 		ui.draw_circle(at,4,ui.lime,true,-1,true)
 	var top := Rect2(r.position+Vector2(30,0),Vector2(r.size.x-39,r.size.y*.50))
 	var note := Rect2(top.position+Vector2(0,top.size.y-1),top.size)
+	if tight:
+		note = note.grow_individual(22,0,2,0)
 	var title: String = row.get("title",row.get("name",""))
+	var detail := effect(row)
+	if small and row.bonus.has("provisions"):
+		title += " / Truck runs"
+		detail = "+%d food & water after repair"%row.bonus.provisions
 	var aside: String = row.get("role","")
 	if selected:
 		var key: String = row.bonus.keys()[0]
 		var total: int = ConvoyState.bonuses(ui.draft)[key]
 		if total!=row.bonus[key]:
 			aside = ("-" if key=="resist" else "+")+str(total)+" total"
-	if aside:
+	if aside and ui.type_size(ui.BODY,aside,12).x<=top.size.x*.48:
 		var span := minf(top.size.x*.48,ui.type_size(ui.BODY,aside,18).x+2)
 		_text(ui,Rect2(top.end.x-span,top.position.y,span,top.size.y),aside,ui.BODY,18,ui.gold,2)
 		top.size.x -= span+6
 	_text(ui,top,title,ui.LABEL,21 if small else 24,ui.lime if selected else ui.BONE)
-	_text(ui,note,effect(row),ui.BODY,18 if small else 20,ui.IVORY if selected else ui.dim)
+	_text(ui,note,detail,ui.BODY,18 if small else 20,ui.IVORY if selected else ui.dim)
 
 
 static func flag_rect(space: Rect2) -> Rect2:
@@ -175,17 +182,23 @@ static func _dial(ui, r: Rect2, id: String) -> void:
 	var value: int = ui.draft[id]
 	var label: String = "Palette" if id=="flag" else ui.INFO[id][0]
 	var word: String = Flag.SCHEMES[value][0] if id=="flag" else ui.INFO[id][1][value]
-	var span := clampf(r.size.x*.27,65.,108.)
-	var title := Rect2(r.position,Vector2(span-3,r.size.y))
-	ui.target(id,title)
-	_text(ui,title,label,ui.LABEL,19,ui.gold if ui.cursor==id else ui.BONE)
+	# Stack the label over the value so Switch rails fits at 432×320.
+	var center := r.grow_individual(-47.,0.,-47.,0.)
+	var focused: bool = ui.cursor==id
+	ui.target(id,center)
+	if focused:
+		ui.box(center.grow(-1.),Color(ui.lime,.11),4,ui.gold,2)
+	var title := center.grow_individual(-4.,-2.,-4.,-28.)
+	var value_box := center.grow_individual(-4.,-20.,-4.,-2.)
+	_text(ui,title,label,ui.BODY,17,ui.gold if focused else ui.dim,1)
+	_text(ui,value_box,word,ui.LABEL,22,ui.lime,1)
 	for side in ["-","+"]:
 		var key: String = side+id
-		var at := Rect2(r.position+Vector2(span if side=="-" else r.size.x-44.,3),Vector2(44,44))
-		ui.target(key,at.grow(3))
+		var at := Rect2(r.position+Vector2(0 if side=="-" else r.size.x-44.,3),Vector2(44,44))
+		# Three touch targets, one stop in the controller's vertical order.
+		ui.target(key,at.grow(3),false)
 		var face: Rect2 = ui.relief(at,ui.push(key),ui.cursor==key)
 		_text(ui,face,"<" if side=="-" else ">",ui.CRT,20,ui.gold,1)
-	_text(ui,r.grow_individual(-span-50,0,-50,0),word,ui.LABEL,21,ui.lime,1)
 
 
 # Controller navigation must see the same rows as the scroll viewport.
@@ -242,6 +255,8 @@ static func compact_key(ui, code: int) -> bool:
 		var step := -1 if code in [KEY_LEFT,KEY_A,KEY_UP,KEY_W] else 1
 		var index := rows.keys().find(active)+step
 		if index<0 or index>=rows.size():
+			# A canceled tap can leave a pointer-only arrow under focus.
+			ui.select(active)
 			return false
 		next = rows.keys()[index]
 	else:
