@@ -10,6 +10,7 @@ var hills := FastNoiseLite.new()
 var horizon: Image
 var route_nodes := {}
 var foundations := {}
+var driveway_cuts := {}
 var pullouts: Array = []
 var grid := FileAccess.get_file_as_bytes("res://world/texas.bin")
 var depot: Vector3
@@ -156,7 +157,27 @@ func prepare_pads(stops:Array) -> void:
 				fade = maxf(fade,smoothstep(11.5,15.5,offset.y))
 				if fade<1:
 					foundations[at] = lerpf(level,ground(at.x,at.y),fade)
+		ease_driveway(center,grid,site.yaw)
 	route_nodes.clear()
+
+
+# A rotated driveway can put the high corners of a saddle on Jolt's
+# diagonal. Ease both ends only if the ridge exceeds a walking step and
+# both are on the flare. Keep the forecourt, planner and anchors fixed.
+func ease_driveway(center: Vector2, grid: Vector2i, yaw: float) -> void:
+	var flare := Rect2(-22,10,44,13)
+	var delta := Vector2i.ONE*STEP
+	for i in range(-4,4):
+		for j in range(-4,4):
+			var a := (grid+Vector2i(i,j))*STEP
+			var b := a+delta
+			if not flare.has_point((Vector2(a)-center).rotated(yaw)) or not flare.has_point((Vector2(b)-center).rotated(yaw)):
+				continue
+			var bend := .5*(ground(a.x,a.y)+ground(b.x,b.y)-ground(a.x,b.y)-ground(b.x,a.y))
+			if bend>.35:
+				var cut := minf(bend-.16,.36)
+				driveway_cuts[a] = maxf(driveway_cuts.get(a,0.),cut)
+				driveway_cuts[b] = maxf(driveway_cuts.get(b,0.),cut)
 
 
 func ground(x: float, z: float) -> float:
@@ -219,7 +240,8 @@ func terrain_node(x: int, z: int, cached := false) -> float:
 		var edge := (Vector2(x-depot.x,z-depot.z)-Vector2(92,-92)).abs()-Vector2(12,12)
 		var distance := edge.max(Vector2.ZERO).length()
 		return lerpf(-.27,apron,smoothstep(0.,2.*STEP,distance)) if distance<2.*STEP else apron
-	return node_height(x,z,route_nodes) if cached else ground(x,z)
+	var h := node_height(x,z,route_nodes) if cached else ground(x,z)
+	return h-driveway_cuts.get(Vector2i(x,z),0.)
 
 
 # A gravel toe must tuck beneath both triangles. The road planner splits
