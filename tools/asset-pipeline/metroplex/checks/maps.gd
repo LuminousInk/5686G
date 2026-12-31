@@ -1,35 +1,47 @@
-extends SceneTree
+extends "survey.gd"
 
-# A GLB import can succeed while dropping external textures. Verify the
-# actual bound GPU resources against the per-model image receipts.
-const KIT := "res://archive/metroplex/"
+# Run one full graphics survey, then inspect the materials the travel desk
+# actually streamed. No second model or district instances are created.
 var pool := {}
+var checked := {}
 var references := 0
-var failed := 0
 
 
-func _initialize() -> void:
-	var records: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(KIT+"index.json"))
-	for role in records:
-		if not model(role,records[role]):
+func run() -> void:
+	if source_only or DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus":
+		print("MAPS_HOLD use Forward+ with the shared-map owner project")
+		quit(1)
+		return
+	targets = PackedStringArray(["dealey","stockyards"])
+	await super.run()
+
+
+func visit(key: String) -> void:
+	if layout!="shared":
+		print("MAPS_HOLD current shared-map generation required")
+		failed += 1
+		return
+	await super.visit(key)
+	if failed:
+		return
+	var sector: Node = travel.host.game.corridor.sectors.loaded[key]
+	var site = sector.get_node("District_"+key)
+	for role: String in site.models:
+		var source := travel.scene_mesh(site.models[role])
+		if not model(source,index[role],not checked.has(role)):
 			failed += 1
-			print("Bad map binding ",role)
-	print("MAPS models=",records.size()," bound=",references," unique=",pool.size()," failed=",failed)
-	quit(int(failed>0 or references==0 or pool.is_empty()))
+			print("Bad map binding ",key," ",role)
+		else:
+			checked[role] = true
+	if key==targets[-1]:
+		# The two districts share 14 models. Check both uses, count each once.
+		if checked.size()!=index.size() or pool.size()!=186 or references!=372:
+			failed += 1
+		print("MAPS models=",checked.size()," bound=",references," unique=",pool.size()," failed=",failed)
 
 
-func model(role: String, record: Dictionary) -> bool:
-	var scene := load(KIT+role+".glb") as PackedScene
-	if not scene or not record.has("images"):
-		return false
-	var root_node := scene.instantiate()
-	var nodes := root_node.find_children("*","MeshInstance3D",true,false)
-	if nodes.size()!=1:
-		root_node.free()
-		return false
-	var source: Mesh = nodes[0].mesh
-	root_node.free()
-	if source.get_surface_count()!=int(record.surfaces):
+func model(source: Mesh, record: Dictionary, first: bool) -> bool:
+	if not source or not record.get("images") is Dictionary or source.get_surface_count()!=int(record.get("surfaces",0)):
 		return false
 	var used := {}
 	for i in source.get_surface_count():
@@ -46,12 +58,20 @@ func model(role: String, record: Dictionary) -> bool:
 				return false
 			if maxi(map.get_width(),map.get_height())>2048 or not map.get_rid().is_valid():
 				return false
-			if pool.has(key) and pool[key]!=map:
-				print("Duplicate map ",key)
+			var digest: String = record.images[key]
+			if key not in [digest+".png",digest+".jpg"]:
+				return false
+			if pool.has(key):
+				if pool[key]!=map:
+					print("Duplicate map ",key)
+					return false
+			elif digest.length()!=64 or FileAccess.get_sha256(map.resource_path)!=digest:
+				print("Unverified map ",key)
 				return false
 			pool[key] = map
 			used[key] = true
-			references += 1
+			if first:
+				references += 1
 	if used.size()!=record.images.size():
 		print("Missing maps ",record.images.size()-used.size())
 		return false

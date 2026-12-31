@@ -24,7 +24,16 @@ static func selected(id: String) -> bool:
 	return id in SINGLE_ROLES
 
 
-static func verify(key: String, sector: Node, collected: Array = []) -> bool:
+static func matches_mode(mode: String, bound: int, total: int) -> bool:
+	# An unqualified survey reports partial availability. Explicit source and
+	# fallback walks require the whole surviving sector to match their mode.
+	match mode:
+		"0": return bound==0
+		"1": return bound==total
+		_: return mode.is_empty()
+
+
+static func verify(key: String, sector: Node, collected: Array = [], mode := OS.get_environment("NORTH_MODELS")) -> bool:
 	var zone: Variant = JSON.parse_string(FileAccess.get_file_as_string(Content.file("zones/"+key+".json")))
 	if not zone is Dictionary or zone.get("id","")!=key or not BASELINE.has(key):
 		return false
@@ -50,12 +59,16 @@ static func verify(key: String, sector: Node, collected: Array = []) -> bool:
 			removed += 1
 			continue
 		var body := bodies.get(row.instance_id) as StaticBody3D
-		if not body or body.get_meta("ls_tag","")!=row.ls_tag or body.get_meta("mesh_path","")!=row.mesh_path:
+		if not body or body.get_meta("ls_tag","")!=row.ls_tag or body.get_meta("mesh_path","")!=row.mesh_path \
+				or body.get_meta("archive_key","")!=row.archive_key or body.get_meta("asset_tag","")!=row.asset_tag:
 			print("Missing or reassigned Iron body ",row.instance_id)
 			return false
 		checked += 1
 		var path: String = body.get_meta("resolved_path","")
 		if path.is_empty() and body.get_meta("placeholder_pending",false):
+			if FileAccess.file_exists(row.mesh_path) or ResourceLoader.exists(row.mesh_path,"PackedScene"):
+				print("Iron source present but unbound ",row.instance_id)
+				return false
 			continue
 		var visual := body.get_node_or_null("VisualRoot")
 		if path!=row.mesh_path or body.get_meta("placeholder_pending",true) or not visual \
@@ -66,7 +79,7 @@ static func verify(key: String, sector: Node, collected: Array = []) -> bool:
 		bound += 1
 	print("IRON ",key," bodies=",checked," collected=",removed," source_bound=",bound," pending=",checked-bound)
 	return removed==collected.size() and checked+removed==BASELINE[key] \
-		and (OS.get_environment("NORTH_MODELS")!="1" or bound==checked)
+		and matches_mode(mode,bound,checked)
 
 
 static func visible_mesh(node: MeshInstance3D) -> bool:

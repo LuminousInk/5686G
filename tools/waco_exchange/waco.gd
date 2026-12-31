@@ -9,10 +9,15 @@ const STOPS := {
 }
 
 func run() -> void:
-	var scene=load("res://main.tscn").instantiate()
-	root.add_child(scene)
-	for tick in 15:await physics_frame
-	game=scene.get_node("Game")
+	# Waco has no desk destination. Enter the game through Austin first,
+	# then place the local walk at the existing Exchange approach.
+	var desk := preload("../asset-pipeline/metroplex/checks/arrival.gd").new()
+	if not await desk.open(self) or not await desk.land("capitol"):
+		printerr("Travel desk unavailable")
+		await desk.close()
+		quit(1)
+		return
+	game=desk.host.game
 	world=game.corridor
 	actor=game.player
 	for child in actor.get_children():
@@ -26,6 +31,7 @@ func run() -> void:
 	actor.move(Vector2.ZERO)
 	if not await settle() or not Iron.verify("waco_bridge",sector):
 		printerr("Waco market or requested Iron bindings unavailable")
+		await desk.close()
 		quit(1)
 		return
 	for prefix in STOPS:
@@ -61,6 +67,7 @@ func run() -> void:
 					if part:good=false
 				elif not part or part.get_meta("placeholder_pending")==strict:good=false
 	print("Waco recovery ",good," ticks ",steps," items ",rewards)
+	await desk.close()
 	quit(0 if good else 1)
 
 func settle() -> bool:
