@@ -2,10 +2,13 @@
 import argparse
 import hashlib
 import json
+import os
+import posixpath
 from pathlib import Path
 import re
 import shutil
 import sys
+import subprocess
 import tempfile
 
 from checksums import checksums, provider
@@ -115,33 +118,105 @@ def bound_models(source, entries, manifest, public_only=False):
 
 
 def resolver_project(project):
-    """Copy the real resolver's parse-time dependencies, never another project's cache."""
+    """Copy the real resolver's tracked parse-time closure, never another cache."""
     src = ROOT / "src"
-    # The checked-in rendering/materials symlink targets assets/materials/roundhouse.
-    roots = [src / "world", src / "gameplay", src / "addons/sky_3d", ROOT / "assets/materials/roundhouse"]
+    # A literal res://rendering/materials preload resolves through this checked-in symlink.
+    roots = [src / name for name in (
+        "world", "gameplay", "ui", "story", "weather", "core", "actors",
+        "first_watch", "beta", "rendering", "vehicles", "afterstorm", "interiors",
+        "addons/sky_3d", "addons/dialogue_manager", "addons/phantom_camera",
+        "addons/limbo_console",
+    )] + [ROOT / "assets/materials/roundhouse"]
+    exact = {src / "private_preview/owner_derived_yard.gd",
+             src / "content_path.gd", src / "runtime_loader.gd"}
+    raw = subprocess.check_output(["git", "-C", str(ROOT), "ls-files", "-z"])
+    tracked = {Path(os.fsdecode(path)) for path in raw.split(b"\0") if path}
+
+    def allowed(rel):
+        relative = Path(rel)
+        source = src / relative
+        resolved = source.resolve()
+        return (not relative.is_absolute() and ".." not in relative.parts
+                and resolved.is_relative_to(ROOT)
+                and (resolved in exact or any(resolved.is_relative_to(folder) for folder in roots))
+                and (Path("src") / relative in tracked or resolved.relative_to(ROOT) in tracked)
+                and source.is_file())
+
+    # Class-name references in typed variables, static calls and inheritance
+    # are parse-time dependencies even when no literal preload names them.
+    classes = {}
+    for path in sorted(tracked):
+        if path.suffix != ".gd" or not path.is_relative_to("src"):
+            continue
+        rel = path.relative_to("src").as_posix()
+        if not allowed(rel):
+            continue
+        match = re.search(r"(?m)^class_name\s+([A-Za-z_]\w*)\b", (src / rel).read_text(encoding="utf-8"))
+        if match:
+            name = match.group(1)
+            if name in classes and classes[name] != rel:
+                raise ValueError("Duplicate resolver class " + name)
+            classes[name] = rel
+
+    # Preserve actual autoloads only if a referenced identifier requires them.
+    # The isolated checker does not enable the main scene or any owner flags.
+    autoloads = {}
+    section = False
+    for line in (src / "project.godot").read_text(encoding="utf-8").splitlines():
+        if line.startswith("["):
+            section = line == "[autoload]"
+        elif section:
+            match = re.fullmatch(r'([A-Za-z_]\w*)="(\*?)res://([^"]+)"', line.strip())
+            if match:
+                name, enabled, path = match.groups()
+                if name in autoloads or name in classes:
+                    raise ValueError("Duplicate resolver autoload " + name)
+                autoloads[name] = (enabled, path)
+
     pending = ["world/asset_tag_resolver.gd", "gameplay/visuals.gd", "gameplay/picture.gd"]
-    # Garden refers to Sky3D by class name rather than a preload.
     pending.extend(f"addons/sky_3d/src/{name}.gd" for name in
                    ("Sky3D", "SkyDome", "OrbitalElements", "ScatterLib", "TOD_Math", "TimeOfDay"))
     visited = set()
+    required_autoloads = set()
+    # Strings and comments are not class references. Literal preloads and
+    # extends are separately collected from source below.
+    noncode = re.compile(r'\"\"\"[\s\S]*?\"\"\"|\'\'\'[\s\S]*?\'\'\'|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|#[^\n]*')
+    literal = re.compile(r'(?:\bpreload\s*\(\s*|\bextends\s+)"([^"\n]+)"')
     while pending:
         rel = pending.pop()
         if rel in visited:
             continue
-        source = src / rel
-        resolved = source.resolve()
-        if (Path(rel).is_absolute() or ".." in Path(rel).parts or
-                not (any(resolved.is_relative_to(folder) for folder in roots) or
-                     resolved == src / "private_preview/owner_derived_yard.gd")):
+        if not allowed(rel):
             raise ValueError("Unexpected resolver dependency " + rel)
+        source = src / rel
         visited.add(rel)
         target = project / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
-        if source.suffix == ".gd":
-            pending.extend(re.findall(r'(?:preload\(|extends )"res://([^"]+)"', source.read_text()))
+        if source.suffix != ".gd":
+            continue
+        script = source.read_text(encoding="utf-8")
+        for dependency in literal.findall(script):
+            if dependency.startswith("res://"):
+                pending.append(dependency[6:])
+            elif "://" not in dependency:
+                pending.append(posixpath.normpath(posixpath.join(posixpath.dirname(rel), dependency)))
+            else:
+                raise ValueError("Unexpected resolver resource " + dependency)
+        identifiers = set(re.findall(r"\b[A-Za-z_]\w*\b", noncode.sub(" ", script)))
+        pending.extend(classes[name] for name in sorted(identifiers & classes.keys()))
+        for name in sorted(identifiers & autoloads.keys()):
+            required_autoloads.add(name)
+            pending.append(autoloads[name][1])
+
     shutil.copyfile(ROOT / "tools/check_world_model.gd", project / "check_world_model.gd")
-    (project / "project.godot").write_text("config_version=5\n")
+    config = "config_version=5\n"
+    if required_autoloads:
+        config += "\n[autoload]\n"
+        for name in sorted(required_autoloads):
+            enabled, rel = autoloads[name]
+            config += f'{name}="{enabled}res://{rel}"\n'
+    (project / "project.godot").write_text(config, encoding="utf-8")
 
 
 def check_batch(project, groups, manifest):
