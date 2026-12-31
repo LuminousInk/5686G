@@ -101,7 +101,8 @@ func tick(t) -> void:
 	repeat_wait = maxi(0,repeat_wait-1)
 	# Retain a quick tap for the normal early-click window. Repeats never
 	# queue in PlayerInput during cooldown, so a lift ends them immediately.
-	if (first_shot>0 or (t.fire and repeat_wait==0)) and t.game.delay==0:
+	# The magazine can still be in the player's hand after cooldown ends.
+	if (first_shot>0 or (t.fire and repeat_wait==0)) and t.game.delay==0 and t.game.seat==0:
 		first_shot = 0
 		repeat_wait = t.REPEAT
 		t.settle_aim()

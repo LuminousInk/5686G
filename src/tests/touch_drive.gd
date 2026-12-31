@@ -31,21 +31,16 @@ static func retry_title(play) -> bool:
 	return play.check(desk.loading,"New story accepts a touch after canceled load")
 
 
-# Use the stock truck's real door and the yard navigation route. The driver
-# covers the distance using the left stick and turns with a right-side drag.
-static func run(play) -> void:
+# Read the route, then cover the distance with the left stick.
+static func walk(play, goal: Vector3) -> void:
 	var game = play.game
-	var car = game.car
 	var player: FPSController = game.player
 	var t: Thumbs = play.t
 	var stick := Thumbs.Layout.stick_center(t.size)
 	var radius := Thumbs.Layout.stick_radius(t.size)
-	var look := t.size*Vector2(.66,.32)
-	var door: Vector3 = car.space.step_out()
-	if not play.check(door.is_finite(),"truck has a reachable door"):
-		return
 	var nav: RID = game.get_world_3d().navigation_map
-	var route := NavigationServer3D.map_get_path(nav,player.position,door,true,2)
+	var route := NavigationServer3D.map_get_path(nav,player.position,goal,true,2)
+	var last := stick
 	play.touch(1,stick,true)
 	for at in route:
 		for step in 400:
@@ -53,16 +48,45 @@ static func run(play) -> void:
 			if Vector2(way.x,way.z).length()<.45:
 				break
 			var heading := player.rotation.y-atan2(-way.x,-way.z)
-			play.drag(1,stick,Vector2.UP.rotated(heading)*radius)
+			var next := stick+Vector2.UP.rotated(heading)*radius
+			play.drag(1,last,next-last)
+			last = next
 			await play.physics_frame
-	play.touch(1,stick,false)
+	play.touch(1,last,false)
 	await play.ticks(12)
-	var to_car: Vector3 = car.position+Vector3.UP-player.camera.global_position
-	var yaw := angle_difference(atan2(-to_car.x,-to_car.z),player.rotation.y)
-	var pitch := player.camera.rotation.x-atan2(to_car.y,Vector2(to_car.x,to_car.z).length())
-	play.touch(7,look,true)
-	play.drag(7,look,Vector2(yaw,pitch)*t.size.x/2.5)
-	play.touch(7,look,false)
+
+
+# Use short swipes that remain inside the real viewport even for a U-turn.
+static func face(play, point: Vector3) -> void:
+	var player: FPSController = play.game.player
+	var size: Vector2 = play.t.size
+	var look := size*Vector2(.56,.32)
+	for swipe in 14:
+		var way := point-player.camera.global_position
+		var yaw := angle_difference(atan2(-way.x,-way.z),player.rotation.y)
+		var pitch := player.camera.rotation.x-atan2(way.y,Vector2(way.x,way.z).length())
+		var delta := Vector2(yaw,pitch)*size.x/2.5
+		if delta.length()<.25:
+			break
+		delta = delta.limit_length(size.y*.28)
+		play.touch(7,look,true)
+		play.drag(7,look,delta)
+		play.touch(7,look+delta,false)
+		await play.physics_frame
+
+
+static func run(play) -> void:
+	var game = play.game
+	var car = game.car
+	var t: Thumbs = play.t
+	var stick := Thumbs.Layout.stick_center(t.size)
+	var radius := Thumbs.Layout.stick_radius(t.size)
+	var look := t.size*Vector2(.66,.32)
+	var door: Vector3 = car.space.step_out()
+	if not play.check(door.is_finite(),"truck has a reachable door"):
+		return
+	await walk(play,door)
+	await face(play,car.position+Vector3.UP)
 	await play.ticks()
 	if not play.check(t.walk_focus.begins_with("Drive"),"walk and turn to the actual truck"):
 		return
@@ -99,4 +123,66 @@ static func run(play) -> void:
 	play.check(car.driving,"canceled EXIT stays in the truck")
 	play.tap(9,play.pad("E"))
 	await play.ticks()
-	play.check(not car.driving and t.mode=="walk","EXIT returns control to the walking player")
+	if play.check(not car.driving and t.mode=="walk","EXIT returns control to the walking player"):
+		await defend_gate(play)
+
+
+static func defend_gate(play) -> void:
+	var game = play.game
+	var before: int = game.rounds
+	var load_pad: Vector2 = play.pad("R")
+	play.tap(2,load_pad,true)
+	await play.ticks()
+	play.check(game.rounds==before and game.seat==0,"canceled LOAD preserves the partial magazine")
+	play.tap(2,load_pad)
+	var full: int = game.rounds
+	if not play.check(full>before and game.seat>0,"LOAD refills the partial magazine"):
+		return
+	play.tap(2,play.pad("fire"))
+	for i in 180:
+		if game.seat<=4:
+			break
+		await play.physics_frame
+	play.check(game.rounds==full and game.seat>0,"a fresh reload outlasts an early tap")
+	play.tap(2,play.pad("fire"))
+	await play.ticks(10)
+	play.check(game.rounds==full-1,"early FIRE tap waits for the magazine to seat")
+	var gate: Vector3 = game.story.locate("gate")
+	var road: Vector3 = game.player.position-gate
+	road.y = 0
+	await walk(play,gate+road.normalized()*9)
+	var wave = game.yard.defense
+	for step in 120:
+		if wave.active:
+			break
+		await play.physics_frame
+	if not play.check(wave.active and game.director.label=="raid_prologue","stick approach triggers the opening defense"):
+		return
+	var hits := 0
+	for step in 1500:
+		await play.physics_frame
+		if game.story.at("act1_timetable","meet") or game.hp<=0:
+			break
+		if game.delay or game.seat:
+			continue
+		if game.rounds==0:
+			play.tap(2,play.pad("R"))
+			continue
+		for body in wave.attackers:
+			if not is_instance_valid(body) or not game.targets.has(body):
+				continue
+			var eye: Vector3 = game.player.camera.global_position
+			var point: Vector3 = body.get_child(0).global_position
+			if game.ray(eye,point,[game.player.get_rid()]).get("collider")!=body:
+				continue
+			await face(play,point)
+			if not is_instance_valid(body):
+				break
+			var hp: int = body.get_meta("hp")
+			play.tap(2,play.pad("fire"))
+			await play.ticks(2)
+			if not is_instance_valid(body) or body.get_meta("hp",hp)<hp:
+				hits += 1
+			break
+	play.check(hits>0,"camera swipes and FIRE hit live attackers")
+	play.check(game.hp>0 and game.story.at("act1_timetable","meet"),"touch controls clear the opening defense")
