@@ -129,8 +129,27 @@ def resolver_project(project):
     )] + [ROOT / "assets/materials/roundhouse"]
     exact = {src / "private_preview/owner_derived_yard.gd",
              src / "content_path.gd", src / "runtime_loader.gd"}
-    raw = subprocess.check_output(["git", "-C", str(ROOT), "ls-files", "-z"])
-    tracked = {Path(os.fsdecode(path)) for path in raw.split(b"\0") if path}
+    raw = subprocess.check_output(["git", "-C", str(ROOT), "ls-files", "-s", "-z"])
+    tracked_blobs = {}
+    for entry in raw.split(b"\0"):
+        if not entry:
+            continue
+        metadata, path = entry.split(b"\t", 1)
+        mode, digest, stage = metadata.decode("ascii").split()
+        if stage != "0":
+            raise ValueError("Unmerged resolver source " + os.fsdecode(path))
+        tracked_blobs[Path(os.fsdecode(path))] = (mode, digest)
+    tracked = set(tracked_blobs)
+    small_suffixes = {".res", ".tres", ".material", ".png", ".tscn", ".gdshader"}
+
+    def small_public_resource(relative, resolved, source):
+        excluded = {"tests", "archive", "raw", "private_preview", ".godot", "cache", "caches"}
+        return (relative.suffix in small_suffixes
+                and not any(part.lower() in excluded or part.lower().startswith(("owner_", "owner-", "private_", "private-"))
+                            for part in relative.parts)
+                and Path("src") / relative in tracked
+                and resolved.is_relative_to(src)
+                and not source.is_symlink())
 
     def allowed(rel):
         relative = Path(rel)
@@ -151,9 +170,12 @@ def resolver_project(project):
                        and Path("src") / relative in tracked
                        and resolved.is_relative_to(src)
                        and not source.is_symlink())
+        # Literal public runtime resources stay bounded and exact. No raw
+        # archive, owner/private resource, executable or untracked input.
+        public_resource = small_public_resource(relative, resolved, source)
         return (not relative.is_absolute() and ".." not in relative.parts
                 and resolved.is_relative_to(ROOT)
-                and (public_code or public_helper or resolved in exact
+                and (public_code or public_helper or public_resource or resolved in exact
                      or any(resolved.is_relative_to(folder) for folder in roots))
                 and (Path("src") / relative in tracked or resolved.relative_to(ROOT) in tracked)
                 and source.is_file())
@@ -194,6 +216,19 @@ def resolver_project(project):
                    ("Sky3D", "SkyDome", "OrbitalElements", "ScatterLib", "TOD_Math", "TimeOfDay"))
     visited = set()
     required_autoloads = set()
+    additional_resource_bytes = 0
+    origins = {rel: "<resolver roots>" for rel in pending}
+
+    def enqueue(rel, origin):
+        origins.setdefault(rel, origin)
+        pending.append(rel)
+
+    def dependency_chain(rel):
+        chain = [rel]
+        while chain[-1] in origins and origins[chain[-1]] not in chain:
+            chain.append(origins[chain[-1]])
+        return " <- ".join(chain)
+
     # Strings and comments are not class references. Literal preloads and
     # extends are separately collected from source below.
     noncode = re.compile(r'\"\"\"[\s\S]*?\"\"\"|\'\'\'[\s\S]*?\'\'\'|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|#[^\n]*')
@@ -203,27 +238,49 @@ def resolver_project(project):
         if rel in visited:
             continue
         if not allowed(rel):
-            raise ValueError("Unexpected resolver dependency " + rel)
+            raise ValueError("Unexpected resolver dependency " + dependency_chain(rel))
         source = src / rel
+        resolved = source.resolve()
+        key = (Path("src") / rel if Path("src") / rel in tracked and not source.is_symlink()
+               else resolved.relative_to(ROOT))
+        if small_public_resource(Path(rel), resolved, source) and not any(
+                resolved.is_relative_to(folder) for folder in roots):
+            size = source.stat().st_size
+            additional_resource_bytes += size
+            if size > 5 * 1024 * 1024 or additional_resource_bytes > 25 * 1024 * 1024:
+                raise ValueError("Resolver resource budget " + dependency_chain(rel))
+        data = source.read_bytes()
+        digest = hashlib.sha1(("blob %d\0" % len(data)).encode() + data).hexdigest()
+        if key not in tracked_blobs or digest != tracked_blobs[key][1]:
+            raise ValueError("Changed resolver source " + dependency_chain(rel))
         visited.add(rel)
         target = project / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
         if source.suffix != ".gd":
+            # Follow real embedded ext_resource paths in tracked scenes or
+            # Godot resources. Any excluded dependency still fails closed.
+            if source.suffix in {".res", ".tres", ".material", ".tscn"}:
+                for match in re.findall(rb"res://[A-Za-z0-9_./@-]+\.[A-Za-z0-9_]+", data):
+                    enqueue(match[6:].decode("ascii"), rel)
             continue
         script = source.read_text(encoding="utf-8")
+        if rel.startswith("addons/road-generator/"):
+            for icon in re.findall(r'@icon\s*\(\s*"res://([^"]+)"', script):
+                enqueue(icon, rel)
         for dependency in literal.findall(script):
             if dependency.startswith("res://"):
-                pending.append(dependency[6:])
+                enqueue(dependency[6:], rel)
             elif "://" not in dependency:
-                pending.append(posixpath.normpath(posixpath.join(posixpath.dirname(rel), dependency)))
+                enqueue(posixpath.normpath(posixpath.join(posixpath.dirname(rel), dependency)), rel)
             else:
                 raise ValueError("Unexpected resolver resource " + dependency)
         identifiers = set(re.findall(r"\b[A-Za-z_]\w*\b", noncode.sub(" ", script)))
-        pending.extend(classes[name] for name in sorted(identifiers & classes.keys()))
+        for name in sorted(identifiers & classes.keys()):
+            enqueue(classes[name], rel)
         for name in sorted(identifiers & autoloads.keys()):
             required_autoloads.add(name)
-            pending.append(autoloads[name][1])
+            enqueue(autoloads[name][1], rel)
 
     shutil.copyfile(ROOT / "tools/check_world_model.gd", project / "check_world_model.gd")
     config = "config_version=5\n"
