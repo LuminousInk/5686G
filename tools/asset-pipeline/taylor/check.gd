@@ -53,9 +53,10 @@ func run() -> void:
 	var live := not Plat.available(world.resolver).is_empty()
 	if "owner" in OS.get_cmdline_user_args():
 		expect(live,"Owner check requires both original imported house scenes")
+	var drive := "drive" in OS.get_cmdline_user_args()
 	var player = game.player
 	exclusions.append(player.get_rid())
-	player.position = stream.location("wattz",[115,.5,33])
+	player.position = stream.location("wattz",[112.7 if drive else 115.,.5,33])
 	player.reset_physics_interpolation()
 	world.refresh(player.position)
 	for frame in 1200:
@@ -114,7 +115,12 @@ func run() -> void:
 	expect(Store.poses(plat).size()==Store.MEMBERS.size(),"Store fixtures do not fit this terrain")
 	if live and stream.forecourts.has("wattz"):
 		expect(site_live.has_node("CompanyStore"),"Store source receipt or import missing")
-	await walk_loop(sector.global_position)
+	if drive:
+		var trial = preload("drive.gd").new()
+		expect(await trial.run(game),"Powered gate-to-Shift trip failed")
+		world.set_physics_process(false)
+	else:
+		await walk_loop(sector.global_position)
 	if preview:
 		preview.free()
 		expect(sector.get_child_count()==original,"Probe leaked into Wattz")

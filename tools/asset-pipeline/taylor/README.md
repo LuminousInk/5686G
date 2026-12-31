@@ -11,10 +11,11 @@ PROJECT="$PWD/src"
 KIT="$PWD/tools/asset-pipeline/taylor"
 export XDG_DATA_HOME="$(mktemp -d)"
 godot --headless --fixed-fps 60 --path "$PROJECT" --script "$KIT/check.gd"
+godot --headless --fixed-fps 60 --path "$PROJECT" --script "$KIT/check.gd" -- drive
 godot --path "$PROJECT" --script "$KIT/play.gd"
 ```
 
-The focused test takes the desk’s Capitol trip and places the player once on the gate road. It walks the block and checks truck fit, grade, sector unload and re-entry. In a source-only checkout it briefly builds the authored road surfaces for inspection. No replacement house, store or collision is generated. The game holds the extension when the housing sources are absent.
+The focused test takes the desk’s Capitol trip and places the player once on the gate road. It walks the block and checks truck fit, grade, sector unload and re-entry. The second run boards the stock truck, drives south from the gate, turns west through the shift rows, checks for impacts and gets out. In a source-only checkout the test briefly builds the authored road surfaces for inspection. No replacement house, store or collision is generated. The game holds the extension when the housing sources are absent.
 
 ## Owner review
 
