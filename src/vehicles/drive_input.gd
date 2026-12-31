@@ -1,6 +1,8 @@
 class_name DriveInput
 extends RefCounted
 
+# Even a trace of pedal input releases the hill hold and requests a gear.
+const TRIGGER_REST := .04
 var waiting_shift := false
 var waiting_a: Array[int] = []
 
@@ -38,7 +40,7 @@ func read(car, thumbs, axis: Vector2, pads: Array[int]) -> void:
 	for pad in pads:
 		var stick := Input.get_joy_axis(pad,JOY_AXIS_LEFT_X)
 		pedals.x -= stick if absf(stick)>.14 else 0.0
-		pedals.y += Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_RIGHT)-Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_LEFT)
+		pedals.y += pedal(pad,JOY_AXIS_TRIGGER_RIGHT)-pedal(pad,JOY_AXIS_TRIGGER_LEFT)
 		var gaze := Vector2(Input.get_joy_axis(pad,JOY_AXIS_RIGHT_X),Input.get_joy_axis(pad,JOY_AXIS_RIGHT_Y))
 		if gaze.length()>.16:
 			car.look(gaze*.045)
@@ -59,3 +61,8 @@ func read(car, thumbs, axis: Vector2, pads: Array[int]) -> void:
 		car.fire_vehicle_weapon("hood_mount")
 	if lob:
 		car.lob.throw()
+
+
+static func pedal(pad: int, trigger: JoyAxis) -> float:
+	var value := Input.get_joy_axis(pad,trigger)
+	return value if value>TRIGGER_REST else 0.0
