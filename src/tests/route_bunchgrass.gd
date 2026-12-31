@@ -74,6 +74,7 @@ func run() -> void:
 	var hit: Dictionary = game.ray(road+Vector3.UP*2,road-Vector3.UP,[])
 	check(hit.has("collider") and hit.collider.name==&"i35Pavement","Jolt ray lands on Temple pavement")
 	check(body!=null and hit_trunk(game,body,first.trunks),"Jolt ray strikes a live oak trunk")
+	check(check_ground(game,world,first),"Jolt terrain covers the roots on a Temple saddle")
 	if DisplayServer.get_name()!="headless":
 		await coverage(chunk,first)
 	sample.free()
@@ -103,6 +104,37 @@ func hit_trunk(game, body: StaticBody3D, faces: PackedVector3Array) -> bool:
 	return false
 
 
+func check_ground(game, world, wood: Wood) -> bool:
+	var hits := 0
+	for patch in wood.patches.values():
+		for pose: Transform3D in patch.poses:
+			var p := pose.origin
+			# Target the diagonal where the road grade alone would leave a gap.
+			if world.relief.grade(p.x,p.z)-physics_height(world.relief,p)<.065:
+				continue
+			var at: Vector3 = p+world.position
+			var hit: Dictionary = game.ray(at+Vector3.UP,at-Vector3.UP,[])
+			if hit.get("collider") is Terrain3D:
+				hits += 1
+				if at.y>hit.position.y-.01:
+					return false
+	return hits>0
+
+
+func physics_height(relief, p: Vector3) -> float:
+	# Independently interpolate the two NW-SE collision triangles.
+	var step: int = relief.STEP
+	var x := floori(p.x/step)*step
+	var z := floori(p.z/step)*step
+	var u := (p.x-x)/step
+	var v := (p.z-z)/step
+	var nw: float = relief.node_height(x,z,relief.route_nodes)
+	var se: float = relief.node_height(x+step,z+step,relief.route_nodes)
+	if u>v:
+		return nw*(1-u)+se*v+relief.node_height(x+step,z,relief.route_nodes)*(u-v)
+	return nw*(1-v)+se*u+relief.node_height(x,z+step,relief.route_nodes)*(v-u)
+
+
 func check_patches(chunk: Node3D, first: Wood, again: Wood) -> void:
 	# The dummy renderer does not retain instance transforms. Inspect the
 	# generator's poses and check the real streamed batches separately.
@@ -128,16 +160,20 @@ func inspect(world, wood: Wood) -> Vector2i:
 		for i in patch.poses.size():
 			var pose: Transform3D = patch.poses[i]
 			for p in [pose.origin,pose*Vector3.RIGHT]:
-				if absf(p.y-world.relief.grade(p.x,p.z)+.06)>.002:
+				var floor_y := minf(world.relief.grade(p.x,p.z),physics_height(world.relief,p))
+				if absf(p.y-floor_y+.06)>.002:
 					print("Ungrounded base ",p)
 					return Vector2i(-1,-1)
 			var tip := pose*Vector3(.5,1,0)
-			if tip.y<=world.relief.grade(tip.x,tip.z):
+			if tip.y<=maxf(world.relief.grade(tip.x,tip.z),physics_height(world.relief,tip)):
 				print("Buried tip ",tip)
+				return Vector2i(-1,-1)
+			var foot := pose*Vector3(.5,0,0)
+			if foot.y>minf(world.relief.grade(foot.x,foot.z),physics_height(world.relief,foot))+.002:
+				print("Floating root ",foot)
 				return Vector2i(-1,-1)
 			if i%2:
 				continue
-			var foot := pose*Vector3(.5,0,0)
 			var local: Vector3 = foot-world.relief.depot
 			if maxf(absf(local.x),absf(local.z))<122.5 or world.scenery.excluded(foot,5.5) or Wood.Verge.keep_clear(foot,.5):
 				print("Inside reserved area ",foot)
