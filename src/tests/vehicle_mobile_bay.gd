@@ -55,19 +55,43 @@ func tap(key:String,index:int)->bool:
 func valid_cells(expected:Array)->bool:
 	var keys:=Array()
 	var cells:Array[Rect2]=[]
-	var viewport_rect:=Rect2(Vector2.ZERO,Vector2(root.size))
+	var metrics:Dictionary=preload("res://beta/desk_touch_geometry.gd").window_metrics(screen)
+	var physical:Transform2D=screen.get_viewport().get_screen_transform()*screen.get_global_transform_with_canvas()
+	var viewport_rect:=Rect2(Vector2.ZERO,metrics.pixels)
+	if not metrics.valid:return false
 	for spot in screen.spots:
 		if not spot.has("key"):continue
-		var cell:Rect2=screen.get_global_transform_with_canvas()*spot.rect
+		var cell:Rect2=physical*spot.rect
+		print("VEHICLE_TOUCH_CELL ",{"key":spot.key,"actual_physical":cell,"scale":metrics.scale})
 		if not viewport_rect.encloses(cell) or cell.size.x<44. or cell.size.y<44.:return false
-		if cells.any(func(r:Rect2):return r.intersects(cell)):return false
+		for r in cells:
+			if r.intersects(cell):return false
+			if absf(r.position.y-cell.position.y)<.01 and maxf(r.position.x-cell.end.x,cell.position.x-r.end.x)<5.95:return false
+			if absf(r.position.x-cell.position.x)<.01 and maxf(r.position.y-cell.end.y,cell.position.y-r.end.y)<5.95:return false
 		for other in screen.spots:
 			if not other.has("row"):continue
-			var r:Rect2=screen.get_global_transform_with_canvas()*other.rect
+			var r:Rect2=physical*other.rect
 			if r.intersects(cell):return false
 		cells.append(cell)
 		keys.append(spot.key)
 	return keys==expected
+
+func choose_visible_row(index:int)->bool:
+	for spot in screen.spots:
+		if not spot.has("row") or int(spot.row)==game.car.bay.cursor:continue
+		var chosen:int=int(spot.row)
+		var pack_before:Dictionary=game.bag.stock.duplicate(true)
+		var trunk_before:Dictionary=game.car.trunk.stock.duplicate(true)
+		var mounts_before:Dictionary=game.car.mounts.duplicate(true)
+		var point:Vector2=screen.get_global_transform_with_canvas()*spot.rect.get_center()
+		for down in [true,false]:
+			var event:=InputEventScreenTouch.new()
+			event.index=index;event.position=point;event.pressed=down
+			root.push_input(event,true)
+			await process_frame
+		await frame()
+		return game.car.bay.cursor==chosen and game.bag.stock==pack_before and game.car.trunk.stock==trunk_before and game.car.mounts==mounts_before
+	return false
 
 func snapshot(name:String)->bool:
 	await frame()
@@ -94,6 +118,7 @@ func exercise(kind:String,sz:Vector2i,photo:bool)->bool:
 	root.push_input(joy,true)
 	await frame()
 	if not check(game.car.bay.cursor==1,"existing controller dpad row control remains "+kind):return false
+	if not check(await choose_visible_row(9),"actual visible catalogue row selects without implicit purchase/transfer "+kind):return false
 	if photo and not await snapshot(str(sz.x)+"x"+str(sz.y)+"-"+kind):
 		fail("no real postdraw vehicle page frame");return false
 	if kind=="trunk":
