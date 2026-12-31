@@ -1,0 +1,59 @@
+name: PR158 actual isolated Waco resolver dependency closure
+on:
+  push:
+    branches: [review/pr158-waco-real-dependency-closure-r002]
+    paths: [.github/workflows/pr158-waco-real-dependency-closure-r002.yml]
+permissions:
+  contents: read
+jobs:
+  waco-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dfbb50348622f9bd5807e1179526847efbcbab32
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact source-only closure pin
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = dfbb50348622f9bd5807e1179526847efbcbab32
+          test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p')" = d54330a2776e708e5def5034a34d2f55ceef6697
+          test "$(git rev-parse HEAD:tools/waco_exchange/stage.py)" = 1a92f025bbb5875644612bee50d6a48b10df506b
+          test "$(git rev-parse HEAD:src/private_preview/owner_landscape_resources.gd)" = 6081f0129cdec844eaad0c1d5bcbc92664f968a1
+          test -z "$(git status --porcelain)"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Required exact Python library
+        run: python -m pip install Pillow==13.0.0
+      - name: Official exact Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | grep '^4.6.3.stable.official.7d41c59c4'
+      - name: Actual original seven Waco tests, genuine native resolver both scenes
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache"
+          python tools/waco_exchange/test_shared_salvage.py -v 2>&1 | tee "$RUNNER_TEMP/waco-closure.log"
+          grep -Fq 'Ran 7 tests' "$RUNNER_TEMP/waco-closure.log"
+          grep -Fxq 'OK' "$RUNNER_TEMP/waco-closure.log"
+          grep -Fxq 'PASS resolver res://first_watch/kit/barrel.glb placements 1' "$RUNNER_TEMP/waco-closure.log"
+          grep -Fxq 'PASS resolver res://first_watch/kit/case.glb placements 1' "$RUNNER_TEMP/waco-closure.log"
+          if grep -E 'skipped|SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/waco-closure.log"; then exit 1; fi
+          git diff HEAD --exit-code
+          echo ACTUAL_WACO_NATIVE_CLOSURE_PASS
