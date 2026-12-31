@@ -1,0 +1,229 @@
+name: Actual vehicle physical touch diagnostic
+on:
+  push:
+    branches: [dot/vehicle-mobile-physical-diagnostic-r001]
+    paths: [.github/workflows/vehicle-mobile-physical-diagnostic-r001.yml]
+permissions:
+  contents: read
+jobs:
+  physical_diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      SOURCE_SHA: e3e9885cb87a798f3e357e5e27452870f8585340
+      SOURCE_TREE: cd3b51a9cea51444fa1041762850ee170ce355b1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e3e9885cb87a798f3e357e5e27452870f8585340
+      - name: Install official pinned Godot and software display
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 libgl1-mesa-dri fonts-dejavu-core
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Actual stock vehicle physical geometry diagnosis only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git diff --exit-code
+          test "$(git hash-object src/gameplay/pad_screen.gd)" = "ffd38d1e32f178b90b90039cf470a0119ca52064"
+          test "$(git hash-object src/gameplay/pad_pages.gd)" = "09887b030f02222f5613a5ac68289d6d4de5a2cc"
+          test "$(git hash-object src/tests/vehicle_mobile_bay.gd)" = "fb7683d4bb224e8f0b63d1d2bfdca32030ccccec"
+          test "$(git hash-object src/gameplay/pad_pause_actions.gd)" = "823435e0ce35ea39275dc08412a6026397454a5a"
+          test "$(git hash-object src/gameplay/pad_ink.gd)" = "26380c69d8d58c5544dea51833680c353e31a165"
+          test "$(git hash-object src/gameplay/thumbs.gd)" = "3d4a2e6d2c8e84223a07c1abe2734f02b81158b2"
+          test "$(git hash-object src/vehicles/vehicle_bay.gd)" = "365453073e03192d65df942937f5ec816633b464"
+          test "$(git hash-object src/vehicles/owner_fleet_choice.gd)" = "593550b38f3465f83a3fb6febe8b81a870c17b4b"
+          test "$(git hash-object src/gameplay/player_input.gd)" = "47f39a900e99665e7a0f72d94529c2f0ef14268f"
+          test "$(git hash-object src/beta/start.gd)" = "e89ebab6baf4674ad044b15a93f75b943874d482"
+          test "$(git hash-object src/beta/title_page.gd)" = "ce4d6a5220cff759c4bd3760cd32b14690b372c1"
+          echo 'EXACT_VEHICLE_DIAGNOSTIC_SOURCE_PINS_PASS 11'
+          out="$RUNNER_TEMP/vehicle-physical-diagnostic"; profile="$RUNNER_TEMP/vehicle-physical-diagnostic-profile"
+          mkdir -p "$out" "$profile"/{home,data,config,cache,runtime}
+          chmod 700 "$profile/runtime"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime"
+          if env | grep -Eq '^LONESTAR_'; then echo 'Unexpected profile override'; exit 1; fi
+          export LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2
+          timeout --kill-after=15s 180s godot --headless --path src --import 2>&1 | tee "$out/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error' "$out/import.log"; then exit 1; fi
+          observer="$PWD/tools/vehicle_mobile_bay_diag.gd"
+          test ! -e "$observer"
+          trap 'rm -f "$observer"' EXIT
+          cat > "$observer" <<'GD'
+          extends SceneTree
+          # Stock vehicle page UI only. Native fixture places the player at a real safe
+          # door for cargo transfer; the on-screen actions run through actual touch input.
+          # No owner variants, private assets, user saves, or whole-route claim.
+          var beta:Node
+          var game
+          var screen:PadScreen
+          var out:=""
+          var assertions:=0
+          
+          func _initialize()->void:
+          	run.call_deferred()
+          
+          func fail(why:String)->void:
+          	print("VEHICLE_TOUCH_HOLD ",why)
+          	quit(2)
+          
+          func check(ok:bool,label:String)->bool:
+          	if not ok:
+          		fail(label);return false
+          	assertions+=1
+          	print("VEHICLE_TOUCH_PASS ",label)
+          	return true
+          
+          func frame()->void:
+          	await process_frame
+          	await RenderingServer.frame_post_draw
+          	await process_frame
+          
+          func ui_key(code:int)->void:
+          	for down in [true,false]:
+          		var e:=InputEventKey.new()
+          		e.keycode=code;e.physical_keycode=code;e.pressed=down
+          		root.push_input(e,true)
+          		await process_frame
+          	await frame()
+          
+          func button_point(key:String)->Vector2:
+          	for spot in screen.spots:
+          		if spot.get("key","")==key:
+          			return screen.get_global_transform_with_canvas()*spot.rect.get_center()
+          	return Vector2.INF
+          
+          func tap(key:String,index:int)->bool:
+          	var point:=button_point(key)
+          	if not point.is_finite():return false
+          	for down in [true,false]:
+          		var event:=InputEventScreenTouch.new()
+          		event.index=index;event.position=point;event.pressed=down
+          		root.push_input(event,true)
+          		await process_frame
+          	await frame()
+          	return true
+          
+          func valid_cells(expected:Array)->bool:
+          	var keys:=Array()
+          	var cells:Array[Rect2]=[]
+          	var viewport_rect:=Rect2(Vector2.ZERO,Vector2(root.size))
+          	for spot in screen.spots:
+          		if not spot.has("key"):continue
+          		var cell:Rect2=screen.get_global_transform_with_canvas()*spot.rect
+          		if not viewport_rect.encloses(cell) or cell.size.x<44. or cell.size.y<44.:return false
+          		if cells.any(func(r:Rect2):return r.intersects(cell)):return false
+          		for other in screen.spots:
+          			if not other.has("row"):continue
+          			var r:Rect2=screen.get_global_transform_with_canvas()*other.rect
+          			if r.intersects(cell):return false
+          		cells.append(cell)
+          		keys.append(spot.key)
+          	return keys==expected
+          
+          func diagnose(kind:String,sz:Vector2i,expected:Array,count:int)->void:
+          	var metrics:Dictionary=preload("res://beta/desk_touch_geometry.gd").window_metrics(screen)
+          	var logical:Transform2D=screen.get_global_transform_with_canvas()
+          	var screen_xform:Transform2D=screen.get_viewport().get_screen_transform()
+          	var physical:Transform2D=screen_xform*logical
+          	var actual_pixels:=Vector2(DisplayServer.window_get_size(root.get_window_id()))
+          	var window_rect:=Rect2(Vector2.ZERO,actual_pixels)
+          	print("VEHICLE_GEOM_FRAME ",{"kind":kind,"screen_kind":screen.kind,"thumb_mode":game.front.thumbs.mode,"root_size":root.size,"screen_size":screen.size,"requested":sz,"physical_window":actual_pixels,"small":screen.small,"viewport_visible":screen.get_viewport().get_visible_rect(),"logical_transform":logical,"screen_transform":screen_xform,"physical_transform":physical,"metrics":metrics,"count":count,"expected_keys":expected,"old_observer_valid":valid_cells(expected)})
+          	var keys:Array=[]
+          	var cells:Array[Rect2]=[]
+          	var physical_valid:bool=bool(metrics.valid)
+          	for spot in screen.spots:
+          		if not spot.has("key"):continue
+          		var local:Rect2=spot.rect
+          		var logical_cell:Rect2=logical*local
+          		var cell:Rect2=physical*local
+          		var inside:=window_rect.encloses(cell)
+          		var min_size:=cell.size.x>=44. and cell.size.y>=44.
+          		var overlaps:Array=[]
+          		for i in cells.size():
+          			if cells[i].intersects(cell):overlaps.append(keys[i])
+          		var row_hits:Array=[]
+          		for other in screen.spots:
+          			if other.has("row") and (physical*other.rect).intersects(cell):row_hits.append(other.row)
+          		print("VEHICLE_GEOM_CELL ",{"key":spot.key,"local":local,"logical":logical_cell,"physical":cell,"within_physical":inside,"min_44px":min_size,"action_overlaps":overlaps,"row_overlaps":row_hits})
+          		physical_valid=physical_valid and inside and min_size and overlaps.is_empty() and row_hits.is_empty()
+          		keys.append(spot.key);cells.append(cell)
+          	physical_valid=physical_valid and keys==expected and screen.kind==kind and game.front.thumbs.mode==kind and count>1
+          	print("VEHICLE_GEOM_DIAGNOSTIC_COMPLETE ",{"physical_valid":physical_valid,"keys":keys,"expected":expected,"physical_window":actual_pixels,"metrics_valid":metrics.valid})
+          
+          func snapshot(name:String)->bool:
+          	await frame()
+          	var image:=root.get_texture().get_image()
+          	return image!=null and not image.is_empty() and image.get_size()==root.size and image.save_png(out.path_join(name+".png"))==OK
+          
+          func exercise(kind:String,sz:Vector2i,photo:bool)->bool:
+          	game.car.bay.cursor=0
+          	game.car.bay.open(kind)
+          	await frame()
+          	await frame()
+          	var original:Array=["Enter","X","R","Esc"] if kind=="mounts" else ["F","G","R","Esc"]
+          	var expected:Array=["Up","Down"]+original
+          	var count:int=game.car.mods.size() if kind=="mounts" else game.bag.catalog.size()
+          	diagnose(kind,sz,expected,count)
+          	beta.shutdown()
+          	return false
+          
+          func run()->void:
+          	var args:=OS.get_cmdline_user_args()
+          	if args.size()!=1 or DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="gl_compatibility":
+          		fail("expected actual graphical Compatibility and isolated output");return
+          	out=args[0]
+          	print("VEHICLE_TOUCH_RENDERER ",DisplayServer.get_name()," ",RenderingServer.get_current_rendering_method()," ",RenderingServer.get_video_adapter_name())
+          	if FileAccess.file_exists("user://relief.v1.json") or FileAccess.file_exists("user://built_up.v1.json") or FileAccess.file_exists("user://settings.cfg"):
+          		fail("not a fresh stock test profile");return
+          	if change_scene_to_file("res://beta/start.tscn")!=OK:
+          		fail("stock beta startup");return
+          	await scene_changed
+          	beta=current_scene
+          	await frame()
+          	if beta.startup!=null or not beta.menu.opened or beta.menu.front_page.rows()[1][1]!="built":
+          		fail("normal stock Built-up menu absent");return
+          	await ui_key(KEY_DOWN)
+          	if beta.menu.front_page.at!=1:
+          		fail("actual menu selection");return
+          	await ui_key(KEY_ENTER)
+          	for i in 1800:
+          		if is_instance_valid(beta.game) and beta.menu.running and not beta.menu.loading and not beta.menu.opened and not paused:break
+          		await process_frame
+          	if not is_instance_valid(beta.game) or not beta.menu.running or beta.menu.loading or beta.menu.opened or paused or not beta.menu.front_page.built:
+          		fail("actual stock Built-up Boneyard did not launch");return
+          	game=beta.game
+          	screen=game.hud.screen
+          	if not Front.touch or not is_instance_valid(game.front.thumbs) or game.car.driving or game.watch!=null:
+          		fail("actual stock mobile control fixture unavailable");return
+          	await physics_frame
+          	var spot:Vector3=game.car.space.step_out()
+          	if not spot.is_finite() or spot.distance_to(game.car.position)>4.6:
+          		fail("actual safe stock truck-side fixture unavailable");return
+          	game.player.position=spot
+          	game.player.velocity=Vector3.ZERO
+          	for i in 6:await physics_frame
+          	for sz in [Vector2i(320,568),Vector2i(480,320),Vector2i(844,390)]:
+          		root.size=sz
+          		for i in 5:await frame()
+          		if root.size!=sz:
+          			fail("physical viewport not resized "+str(sz));return
+          		if not await exercise("mounts",sz,true):return
+          		if not await exercise("trunk",sz,true):return
+          	print("VEHICLE_TOUCH_NATIVE_PASS assertions=",assertions," stock_actual_taps=true sizes=320x568,480x320,844x390")
+          	beta.shutdown()
+          GD
+          timeout --kill-after=15s 240s xvfb-run -a godot --fixed-fps 30 --path src --resolution 480x320 --audio-driver Dummy --rendering-method gl_compatibility --script "$observer" -- "$out" 2>&1 | tee "$out/actual.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error|VEHICLE_TOUCH_HOLD' "$out/actual.log"; then exit 1; fi
+          grep -F 'VEHICLE_TOUCH_RENDERER X11 gl_compatibility' "$out/actual.log"
+          grep -F 'VEHICLE_GEOM_FRAME' "$out/actual.log"
+          grep -F 'VEHICLE_GEOM_CELL' "$out/actual.log"
+          grep -F 'VEHICLE_GEOM_DIAGNOSTIC_COMPLETE' "$out/actual.log"
+          git diff --exit-code
