@@ -110,12 +110,24 @@ func _draw() -> void:
 	# Speaking to the route sponsor at camp does not reach their destination.
 	var local := record.day==1 or pin!=record.route
 	var reached := local and not focused.is_empty() and pin!="" and focused==Posts.action(pin,record.active())
-	_feedback(record,reached,recovery)
+	var goal := guidance_hint if appearance<=0. or record.tracked else ""
+	if record.day>1 and position_3d.is_finite():
+		goal = Cast.CLAIMS[pin][1] if not local and pin in ConvoyState.CREW else Posts.label(pin)
+	# The record confirms a new pin for a few seconds. Attach that feedback
+	# to the objective, keeping the original notice when guidance is disabled.
+	var confirmation := ""
+	if goal and pin and left>0. and pin==record.tracked:
+		if report=="Tracking   /   "+Posts.label(pin):
+			confirmation = "Tracking"
+		elif report=="On the road    /    "+goal:
+			confirmation = "On the road"
+	_feedback(record,reached,recovery,not confirmation.is_empty())
 	if not reached:
-		var goal := guidance_hint if appearance<=0. else ""
+		if confirmation:
+			goal = confirmation+"   /   "+goal
 		if position_3d.is_finite():
 			_marker(goal)
-		if goal and not layout.cards.has("bearing"):
+		if goal and not layout.cards.has("bearing") and (record.day==1 or confirmation):
 			_guide(goal)
 	for id in layout.cards:
 		_draw_card(id,layout.cards[id])
@@ -123,7 +135,7 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO,size),Color(.02,.018,.013,fade))
 
 
-func _feedback(record: ConvoyState, reached: bool, recovery: bool) -> void:
+func _feedback(record: ConvoyState, reached: bool, recovery: bool, confirming: bool) -> void:
 	var portrait := Front.touch and size.x<size.y
 	var step := int(Prefs.options.text)
 	var message := report if left>0. else ""
@@ -148,9 +160,9 @@ func _feedback(record: ConvoyState, reached: bool, recovery: bool) -> void:
 	# A persistent warning already gives the reason and a way to recover.
 	if recovery and message=="Can’t save right now.":
 		message = ""
-	if message and message!=action:
+	if message and message!=action and not confirming:
 		layout.add("notice",Layout.compact(Thumbs.plain(message)),size*Vector2(.5,.30 if portrait else .90),23+2*step)
-	if record.day==1 and not reached and (not record.active() or appearance>0.):
+	if record.day==1 and not reached and not (record.tracked and guidance_hint) and (not record.active() or appearance>0.):
 		_heading(record)
 
 
@@ -161,6 +173,9 @@ func _draw_card(id: String, card: Dictionary) -> void:
 	if strong:
 		box(card.key,gold,3)
 		ink(card.key,card.cap,LABEL,roundi(22.*layout.unit),BLACK,1)
+	if card.side:
+		var offset: float = card.side*(card.rect.size.x*.5-18.*layout.unit)
+		_arrow(card.rect.get_center()+Vector2.RIGHT*offset,card.side)
 	var origin: Vector2 = card.label.position+Vector2.DOWN*BODY.get_ascent(card.px)
 	draw_multiline_string(BODY,origin,card.words,HORIZONTAL_ALIGNMENT_CENTER,card.label.size.x,card.px,-1,ink_color,Layout.BREAKS)
 
@@ -238,37 +253,31 @@ func _guide(label: String, detail := "") -> void:
 func _marker(goal: String) -> void:
 	var cam: Camera3D = w.game.player.camera
 	var at := cam.to_local(position_3d)
-	var px := size.x*.5
 	var far := Vector2(at.x,at.z).length()
 	if far<(0.73 if turning else 2.29) or at.length_squared()<.001:
 		return
-	# Give the objective once. While the opening heading is up, only the
-	# distance belongs on the arrow. Later days use the actual route name.
-	var label := goal
-	if w.game.convoy.day>1:
-		var traveling: bool = pin==w.game.convoy.route and pin in ConvoyState.CREW
-		label = Cast.CLAIMS[pin][1] if traveling else Posts.label(pin)
-	var visible_pin := not cam.is_position_behind(position_3d)
-	if visible_pin:
-		px = cam.unproject_position(position_3d).x
+	var projected := Vector2.INF if cam.is_position_behind(position_3d) else cam.unproject_position(position_3d)
 	var sign_x := signf(at.x) if absf(at.x)>.001 else 1.
-	var on_side := not visible_pin or px<108 or px>size.x-108
+	var on_side := projected.x<108 or projected.x>size.x-108
 	var edge := maxf(47.,22.*layout.unit)
 	var p := Vector2(edge if sign_x<0. else size.x-edge,size.y*.472)
 	if not on_side:
-		p = cam.unproject_position(position_3d)
+		p = projected
 		p.y = clampf(p.y,191.,size.y*.529)
 		if Prefs.options.motion:
 			p.y = size.y*.411
 		elif absf(p.x-size.x*.5)<92:
 			p.y = minf(p.y,size.y*.411)
-	var meters := "%d m" % roundi(maxf(far,remaining))
-	var tag := (label+"   " if label else "")+meters
+	var meters := "%d\u00a0m" % roundi(maxf(far,remaining))
+	var tag := (goal+"   " if goal else "")+meters
 	if turning and not on_side:
 		tag = "›   " + tag
 	var unit := layout.unit
-	layout.add("bearing",tag,Vector2(p.x,p.y-21.*unit),21+2*int(Prefs.options.text))
+	var side := sign_x if on_side else .0
+	layout.add("bearing",tag,p if on_side else p-Vector2.DOWN*21.*unit,21+2*int(Prefs.options.text),"",side)
 	if layout.cards.has("bearing"):
+		if on_side:
+			return
 		p.y = layout.cards.bearing.rect.end.y+14.*unit
 	else:
 		var arrow_box := layout.place(Vector2.ONE*28.*unit,p,true)
@@ -276,8 +285,13 @@ func _marker(goal: String) -> void:
 			return
 		p = arrow_box.get_center()
 		layout.blocked.append(arrow_box)
+	_arrow(p,side)
+
+
+func _arrow(p: Vector2, side: float) -> void:
+	var unit := layout.unit
 	var arrow := PackedVector2Array()
-	var theta := -.5*PI*sign_x if on_side else .0
+	var theta := -.5*PI*side
 	for vertex in [Vector2(-9,-5),Vector2(0,3),Vector2(9,-5)]:
 		arrow.append(p+vertex.rotated(theta)*unit)
 	draw_polyline(arrow,BLACK,8.*unit,true)

@@ -107,18 +107,24 @@ func place(extent: Vector2, center: Vector2, keep_x := false) -> Rect2:
 	return best
 
 
-func add(id: String, words: String, center: Vector2, points: int, cap := "") -> void:
+func add(id: String, words: String, center: Vector2, points: int, cap := "", side := 0.) -> void:
 	if not words:
 		return
 	var px := ceili(points*unit)
 	var key_width := (62. if cap.length()>1 else 40.)*unit if cap else 0.
 	var padding := 12.*unit
-	var inset := key_width+padding*(3. if cap else 2.)
+	# For an off-screen target the direction matters, not the projected X.
+	# A horizontal arrow shares its label's protected area beside the text.
+	var side_width := 28.*unit if side else 0.
+	var inset := key_width+padding*(3. if cap else 2.)+side_width
 	var width := minf(size.x-16.*unit,920.*unit)
-	var arrow := 28.*unit if id=="bearing" else 0.
+	var arrow := 28.*unit if id=="bearing" and not side else 0.
 	var natural := ceilf(Display.BODY.get_multiline_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x)+2.
-	# A narrow column beside the portrait action grid can still fit a receipt.
-	for span: float in [width,size.x*.57,size.x*.42]:
+	# The narrow strip between the two thumbs can still fit a two-line bearing.
+	var spans := [width,size.x*.57,size.x*.42]
+	if side:
+		spans.append(size.x*.29)
+	for span: float in spans:
 		var measure := minf(natural,floorf(span-inset))
 		if measure<1.:
 			continue
@@ -129,15 +135,20 @@ func add(id: String, words: String, center: Vector2, points: int, cap := "") -> 
 			continue
 		blocked.append(rect)
 		rect.size.y -= arrow
-		var label := Rect2(rect.end.x-padding-measure,rect.get_center().y-lines.y*.5,measure,lines.y)
+		var right := rect.end.x-padding-(side_width if side>0. else 0.)
+		var label := Rect2(right-measure,rect.get_center().y-lines.y*.5,measure,lines.y)
 		var key := Rect2(rect.position.x+padding,rect.get_center().y-17.*unit,key_width,34.*unit)
-		cards[id] = {"rect":rect,"label":label,"words":words,"px":px,"cap":cap,"key":key}
+		cards[id] = {"rect":rect,"label":label,"words":words,"px":px,"cap":cap,"key":key,"side":side}
 		return
 
 
 # Use the same verb as the live touch button. Keep game.focus() unchanged:
 # it also drives the interaction dispatcher and the physical input hints.
 static func prompt(action: String, touch: bool, pad: bool) -> Array[String]:
+	# T opens the trunk or repairs a wreck on a keyboard. On touch the
+	# truck has its own TRUNK target, and the E button calls for a tow.
+	if touch or pad:
+		action = action.get_slice("    T) ",0)
 	if not touch:
 		return ["A" if pad else "E",action]
 	if action.begins_with("Talk to "):
@@ -146,7 +157,7 @@ static func prompt(action: String, touch: bool, pad: bool) -> Array[String]:
 		return ["TAKE",action.substr(action.find(" ")+1)]
 	if action.begins_with("Drive"):
 		return ["DRIVE","Vehicle"]
-	return ["USE",Thumbs.plain(action)]
+	return ["USE",Thumbs.plain(action.trim_prefix("Use "))]
 
 
 static func compact(text: String) -> String:

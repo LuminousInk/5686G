@@ -75,7 +75,7 @@ func clear_layout() -> bool:
 	return true
 
 
-func sweep(dimensions: Vector2i, touch: bool) -> void:
+func sweep(dimensions: Vector2i, touch: bool, direction := .0) -> void:
 	Front.touch = touch
 	root.size = dimensions
 	await process_frame
@@ -83,7 +83,7 @@ func sweep(dimensions: Vector2i, touch: bool) -> void:
 	hud.action = Posts.action("drain",true)
 	hud.pin = "randy"
 	hud.guidance_hint = Way.tracked_goal(hud.pin,record.fixed)
-	hud.position_3d = Vector3(0.,1.,-6.)
+	hud.position_3d = Vector3(2.*direction,1.,6.) if direction else Vector3(0.,1.,-6.)
 	hud.toast(RECEIPT)
 	for step in 3:
 		Prefs.options.text = step
@@ -98,6 +98,8 @@ func sweep(dimensions: Vector2i, touch: bool) -> void:
 			check(cards.has_all(["action","notice","stock","bearing"]),"all labels retained")
 			check(not cards.has("guide") and cards.has("bearing") and hud.guidance_hint in cards.bearing.words,
 				"objective and distance share a single label")
+			check(cards.has("bearing") and cards.bearing.side==direction and "\u00a0m" in cards.bearing.words,
+				"distance retained and arrow points toward the selected side")
 			check(clear_layout(),"bounds, control clearance and measured text fit")
 			check(cards.has("action") and cards.action.words==Way.Layout.compact(hud.action)
 				and cards.action.cap==("USE" if touch else "E"),"complete prompt and correct key")
@@ -207,6 +209,15 @@ func dawn() -> void:
 	Prefs.options.motion = 0
 	cards = await draw_frame()
 	check(cards.bearing.rect.position.y!=baseline,"full motion follows the projected height")
+	record.tracked = record.route
+	hud.toast("On the road    /    Fort Worth Stockyards")
+	cards = await draw_frame()
+	check(cards.has("bearing") and "On the road" in cards.bearing.words
+		and "Fort Worth Stockyards" in cards.bearing.words and not cards.has("notice"),"one travel confirmation")
+	hud.position_3d = Vector3.INF
+	cards = await draw_frame()
+	check(not cards.has("bearing") and cards.has("notice") and "Fort Worth Stockyards" in cards.notice.words,
+		"without a visible destination the stand-alone confirmation stays available")
 
 
 func run() -> void:
@@ -223,8 +234,9 @@ func run() -> void:
 	root.add_child(hud)
 	hud.show()
 	for dims: Vector2i in [Vector2i(320,480),Vector2i(320,568),Vector2i(390,844),Vector2i(480,320),
-			Vector2i(640,360),Vector2i(760,429),Vector2i(844,390),Vector2i(1280,720)]:
-		await sweep(dims,true)
+			Vector2i(568,320),Vector2i(640,360),Vector2i(667,375),Vector2i(760,429),Vector2i(844,390),Vector2i(1280,720)]:
+		for direction: float in [-1.,0.,1.]:
+			await sweep(dims,true,direction)
 	for dims: Vector2i in [Vector2i(1280,720),Vector2i(1920,1080)]:
 		await sweep(dims,false)
 	hud.action = Posts.action("randy",true)
@@ -237,6 +249,10 @@ func run() -> void:
 		and not cards.has("bearing") and not cards.has("notice"),"one reached action, one save warning")
 	check(Way.Layout.prompt("Talk to Mara",true,false)==["TALK","Mara"],"no repeated talk verb")
 	check(Way.Layout.prompt("Collect Water",true,false)==["TAKE","Water"],"pickup button matches")
+	check(Way.Layout.prompt("Use the pump",true,false)==["USE","the pump"],"no doubled use verb")
+	check(Way.Layout.prompt("Call for a tow    T) Repair",true,false)==["USE","Call for a tow"],"touch tow is a single action")
+	check(Way.Layout.prompt("Drive    T) Trunk",false,true)==["A","Drive"],"controller omits keyboard-only hints")
+	check(Way.Layout.prompt("Drive    T) Trunk",false,false)==["E","Drive    T) Trunk"],"keyboard retains trunk shortcut")
 	await touch_heading()
 	await dawn()
 	print("FIRST_WATCH_GEOMETRY passed=%d failed=%d" % [passed,failed])
