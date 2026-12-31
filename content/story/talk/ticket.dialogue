@@ -80,6 +80,7 @@ else
 - The report says "Gate changes 6:40." It's marked with a star. [if story.can("pilot_clinic")] => report
 - What should I do next? [if story.at("act1_pilot_light","inspect")] => waiting
 - What should our crew build first? [if story.at("act1_timetable","build")] => build
+- About Inez Rios and the missing. [if story.has("first_watch")] => inez
 - About the tanker and the 4:10. [if story.at("act1_timetable","last_call")] => plan
 - I've changed my mind about the plan. [if story.can("t_unhold") or story.can("t_unsend") or story.can("t_untalk") and not story.has("parley")] => rethink
 - What's in the tanker? [if (story.has("heard_conductor") or story.has("tanker_read")) and not story.has("act1_complete") and not story.has("tanker_told")] => tanker
@@ -89,6 +90,56 @@ else
 - Where should I stand when they come? => advice
 - Show me what you're selling. => shop
 - I'll check on the others. => END
+
+~ inez
+if story.has("inez_reported")
+	if story.has("inez_gate")
+		Quartermaster: The drivers know her name now. So does the man who passed himself off as family. Deacon knows his face.
+	else
+		Quartermaster: Her name's staying in the yard. Vance and I are checking the old books for the same bad spelling.
+	=> hub
+elif story.has("inez_clue")
+	if story.has("inez_gate")
+		Quartermaster: Did Deacon put the word out?
+		- Yes. Her brother came looking before the ambush. => inez_brother
+		- I'll come back. => END
+	else
+		Quartermaster: Did Vance find a match?
+		- Ines with an S. Someone copied her field book. => inez_book
+		- I'll come back. => END
+elif story.has("inez_gate")
+	Quartermaster: Take her name to Deacon at the gate. Tell me what he says.
+	=> END
+elif story.has("inez_clinic")
+	Quartermaster: Ask Doc Vance about Inez. Just the two of you. Bring me what she finds.
+	=> END
+Quartermaster: Inez mended this coat. Red thread on black. Charged by the stitch and wanted me to be able to count 'em.
+Quartermaster: The captain had a second ledger. Lists our people as freight. Put her name on the road and we might get a witness. Or a buyer.
+- I'll have Deacon ask every driver. Get her name out. => inez_gate
+- Keep her name here. I'll check with Vance in private. => inez_clinic
+- Hold off. I need to think. => END
+
+~ inez_gate
+do story.mark("inez_gate")
+Quartermaster: Talk to Deacon at the gate. Ask him to pass her name along. Bring me any word you get.
+=> END
+
+~ inez_clinic
+do story.mark("inez_clinic")
+Quartermaster: I'll keep the book shut. Ask Doc Vance to check her records for Inez. Come back when you know.
+=> END
+
+~ inez_brother
+do story.mark("inez_reported")
+Quartermaster: Inez was an only child. Whoever came looking for her knew which convoy she was on.
+Quartermaster: I'll get his description from Deacon. Every driver who takes her name out takes his face with it.
+=> END
+
+~ inez_book
+do story.mark("inez_reported")
+Quartermaster: Ines. Same mistake in the freight column. I've been looking for two women.
+Quartermaster: One less name on the roll. Still one seat to keep open. I'll go through the rest with Vance, here in the yard.
+=> END
 
 ~ waiting
 if story.has("randy_online")

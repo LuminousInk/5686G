@@ -15,9 +15,17 @@ else
 ~ hub
 - Ring it. I'm ready. [if story.at("act1_timetable","first_bell") or story.at("act1_timetable","second_bell") or story.at("act1_timetable","hold") or story.at("act1_timetable","send") or story.at("act1_timetable","talk")] => ring
 - Which way will they come? => ways
+- Ask every driver about Inez Rios. [if story.has("inez_gate") and not story.has("inez_clue")] => inez
 - Will you stand on the wall tonight? [if story.at("act1_timetable","last_call") or story.at("act1_timetable","hold")] => stand
 - How'd you get this job? => job
 - Leave => END
+
+~ inez
+Deacon: I'll pass her name down the line. You want it going both ways? Her brother came up from the south.
+Deacon: Caught us at the last stop, day before the bridge. Asked which truck she'd be in. I told him he could wait like anybody else.
+do story.mark("inez_clue")
+Deacon: I could pick him out in a dust storm. Tell Mara he was here before the ambush.
+=> END
 
 ~ ring
 if story.at("act1_timetable","send") and not story.has("governor_fitted")
