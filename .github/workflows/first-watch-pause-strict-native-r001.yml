@@ -1,0 +1,63 @@
+name: Exact First Watch pause short landscape strict ordinary native
+on:
+  push:
+    branches: [review/first-watch-pause-strict-native-r001]
+    paths: [.github/workflows/first-watch-pause-strict-native-r001.yml]
+permissions:
+  contents: read
+jobs:
+  ordinary-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 07753c5b851d73b6605b47fa2672c417633dc074
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install exact Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Exact candidate and clean source import
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '07753c5b851d73b6605b47fa2672c417633dc074'
+          test "$(git rev-parse HEAD^{tree})" = '22e0727de6d2dae2d6a401795e4e7aadbd7c3af8'
+          test "$(git rev-parse HEAD:src/first_watch/ui/pause.gd)" = '6530b2132a07d459ce1615c4c74cb67dda588f09'
+          mkdir -p "$RUNNER_TEMP/checkpoint-evidence" "$RUNNER_TEMP/import-profile"/{home,data,config,cache}
+          export HOME="$RUNNER_TEMP/import-profile/home" XDG_DATA_HOME="$RUNNER_TEMP/import-profile/data" XDG_CONFIG_HOME="$RUNNER_TEMP/import-profile/config" XDG_CACHE_HOME="$RUNNER_TEMP/import-profile/cache"
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset V0_RELAY QA_DISPLAY_READY
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/checkpoint-evidence/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/checkpoint-evidence/import.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content assets tools
+          python -c 'import sys;sys.path.insert(0,"tools");import evidence;print("ACTUAL_PAUSE_RENDER_INPUT",evidence.inputs())' | tee "$RUNNER_TEMP/checkpoint-evidence/render-input.txt"
+      - name: Actual ordinary regression without stale renderer-report gate
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/checkpoint-evidence"
+          p="$RUNNER_TEMP/native-profile"
+          mkdir -p "$p"/{home,data,config,cache}
+          export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache"
+          export ROUNDHOUSE_TEST_SAVE="$p/roundhouse-test.json"
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset V0_RELAY QA_DISPLAY_READY
+          godot --headless --path src --script res://tests/run_all.gd 2>&1 | tee "$out/ordinary-native.log"
+          grep -Eq '^RESULT passed=[1-9][0-9]* failed=0$' "$out/ordinary-native.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$out/ordinary-native.log"; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Pause-short-landscape-strict-native-r001
+          path: ${{ runner.temp }}/checkpoint-evidence/
+          if-no-files-found: error
+          retention-days: 7
