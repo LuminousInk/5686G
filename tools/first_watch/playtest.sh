@@ -29,8 +29,9 @@ WATCH_RUN=$(mktemp -d "$base/first-watch.XXXXXXXX")
 echo "Private run $WATCH_RUN"
 export WATCH_RUN XDG_DATA_HOME="$WATCH_RUN/data" XDG_CONFIG_HOME="$WATCH_RUN/config"
 export LONESTAR_FRONT=1 LONESTAR_FIRST_WATCH=1
-git rev-parse HEAD > "$WATCH_RUN/revision"
-if ! git diff --quiet HEAD -- src content tools/first_watch; then
+revision=$(git rev-parse HEAD)
+echo "$revision" > "$WATCH_RUN/revision"
+if ! git diff --quiet "$revision" -- src content tools/first_watch; then
   echo "Tracked source or driver changes present" >> "$WATCH_RUN/revision"
 fi
 sha256sum tools/first_watch/{observe.gd,first_fifteen.gd,playtest.sh} >> "$WATCH_RUN/revision"
@@ -39,4 +40,11 @@ timeout 90m "$engine" --path src "${args[@]}" --audio-driver Dummy \
 if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error' "$WATCH_RUN/engine.log" ||
     ! grep -q 'WATCH_15_COMPLETE' "$WATCH_RUN/trace.txt"; then
   exit 1
+fi
+if [[ $WATCH_MODE != headless ]] &&
+    git diff --quiet "$revision" -- src content tools/first_watch &&
+    [[ $(wc -l < "$WATCH_RUN/revision") -eq 4 ]]; then
+  # Only issue the receipt after a clean engine exit and log scan.
+  (cd "$WATCH_RUN" && sha256sum revision trace.txt > complete)
+  printf 'Private bundle command: python tools/first_watch/capture_bundle.py %q\n' "$WATCH_RUN"
 fi
