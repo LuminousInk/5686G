@@ -15,12 +15,26 @@ static func run(game, check: Callable) -> void:
 		check.call(door==null and zone.get_node_or_null("Clutter")==null,"incomplete freight leaves optional Shed 9 rolling doors unmounted")
 		check.call(is_instance_valid(view) and view.is_visible_in_tree() and view.mesh!=null,"incomplete freight keeps the original Shed 9 visible")
 		check.call(is_instance_valid(collider) and not collider.disabled and collider.shape!=null,"incomplete freight keeps original Shed 9 collision")
+		# Exercise the actual shop builder on its own physics map. Never
+		# register a second door or change the live freight selection.
+		var isolated := SubViewport.new()
+		isolated.own_world_3d = true
+		var heap := Node3D.new()
+		isolated.add_child(heap)
+		YardShop.raise(heap,game,game.data("buildings/plots").yard.shed)
+		heap.get_node("Shop/ShedDoor").remove_from_group("shed_door")
+		tree.root.add_child(isolated)
+		for i in 8:
+			await tree.physics_frame
+		repair_corner(heap.get_node("Shop"),check)
+		isolated.free()
 		return
 	check.call(door!=null and door.shut(),"Shed 9 starts shut")
 	if not door:
 		return
 	for i in 10:
 		await tree.physics_frame
+	repair_corner(door.get_parent(),check)
 	var player: Node3D = game.player
 	var home := player.position
 	var outside := door.to_global(Vector3(0,.1,ShedDoor.FRONT+2.2))
@@ -59,3 +73,19 @@ static func run(game, check: Callable) -> void:
 	game.targets.erase(enemy)
 	enemy.queue_free()
 	player.position = home
+
+
+static func repair_corner(shop: StaticBody3D, check: Callable) -> void:
+	var space := shop.get_world_3d().direct_space_state
+	# Expected top surfaces in shed coordinates, including the 9 cm slab
+	# and the pallet's 11.5 cm deck below the crate.
+	for top in [Vector3(-4.22,1.135,3.82),Vector3(-5.18,1.45,4.5),Vector3(-4.6,1.005,5.6)]:
+		var at := shop.to_global(top)
+		var ray := PhysicsRayQueryParameters3D.create(at+Vector3.UP*.25,at-Vector3.UP*.25)
+		var hit := space.intersect_ray(ray)
+		check.call(hit.get("collider")==shop and hit.position.distance_to(at)<.005,"Shed 9 repair equipment supported at %s" % top)
+	var aisle := PhysicsShapeQueryParameters3D.new()
+	aisle.shape = BoxShape3D.new()
+	aisle.shape.size = Vector3(1.4,2.1,8.2)
+	aisle.transform = shop.global_transform.translated_local(Vector3(-2.3,1.2,4.5))
+	check.call(not space.intersect_shape(aisle).any(func(hit): return hit.collider==shop),"Shed 9 keeps 1.4 m clear beside the tanker")
