@@ -13,7 +13,11 @@ static func simple() -> bool:
 static func sky_detail(game) -> int:
 	if simple():
 		return 0
-	return game.front.level if is_instance_valid(game.front) else int(GameSettings.value("quality"))
+	if is_instance_valid(game.front):
+		return game.front.level
+	# World rendering does not require the campaign settings class until this fallback.
+	var settings = load("res://ui/game_settings.gd")
+	return int(settings.value("quality"))
 
 
 static func apply(game, level: int) -> void:
@@ -56,7 +60,7 @@ static func apply(game, level: int) -> void:
 # The quality controls select a daytime fill. Preserve the hour when the
 # player (or the automatic frame-rate check) changes level after dark.
 static func keep_hour(game, env: Environment) -> void:
-	var hours: Hours = game.director.hours
+	var hours = game.director.hours
 	hours.ambient = env.ambient_light_energy
 	env.ambient_light_energy = hours.ambient*hours.filled
 
