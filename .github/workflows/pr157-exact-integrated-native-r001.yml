@@ -38,7 +38,7 @@ jobs:
       - name: Original content, UV and source-only asset pipeline checks
         run: |
           set -euo pipefail
-          python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+          python -m pip install Pillow==13.0.0 jsonschema==4.26.0 numpy==2.3.5
           python tools/validate.py
           python tools/check_uv.py
           python tools/asset-pipeline/metroplex/test_roles.py
