@@ -1,0 +1,63 @@
+name: PR104 native audio review
+on:
+  push:
+    branches: ['review/pr104-partial-recording-native-r001']
+permissions:
+  contents: read
+jobs:
+  native-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '600045c154ea74d79b13836efa026b60b25b1e3f'
+      - name: Prove exact immutable source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "600045c154ea74d79b13836efa026b60b25b1e3f"
+          test "$(git rev-parse 'HEAD^{tree}')" = "6fc6da9e9488a87751d50a1021c0c252685eccef"
+          test "$(git rev-parse HEAD:src/gameplay/sound_bank.gd)" = "1b00e57d9db5224f1a698025d8b2f79ef8352a4f"
+          test "$(git rev-parse HEAD:src/story/score.gd)" = "81e6ed73fcc1c276f389f80c6fa4b319dd11d518"
+          test "$(git rev-parse HEAD:src/tests/sound_checks.gd)" = "e79d5b5956c3f07fae4e0338f03887a10872af9b"
+          git diff --exit-code
+          echo "PR104_EXACT_SOURCE_PASS"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema==4.26.0
+      - name: Install Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Make immutable historical yard source available
+        run: |
+          historical=78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          git cat-file -e "${historical}^{commit}" || git fetch --no-tags --depth=1 origin "$historical"
+          test "$(git rev-parse "${historical}^{tree}")" = "2c19d1d01327ae1c38f602318e203b4c07284b0a"
+      - name: Native regressions (separate from release renderer gate)
+        run: |
+          set -euo pipefail
+          python tools/validate.py
+          python tools/check_uv.py
+          log=$(mktemp)
+          export ROUNDHOUSE_TEST_SAVE=$(mktemp)
+          trap 'rm -f "$log" "$ROUNDHOUSE_TEST_SAVE" "$ROUNDHOUSE_TEST_SAVE.tmp"' EXIT
+          run_checked() {
+            local status=0
+            "$@" 2>&1 | tee "$log" || status=$?
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
+            if (( status != 0 )); then exit "$status"; fi
+          }
+          run_checked godot --headless --path src --import
+          run_checked godot --headless --path src --script res://tests/run_all.gd
+          grep -Eq '^RESULT passed=[1-9][0-9]* failed=0$' "$log"
+          grep -Fxq 'PASS partly installed original recordings rotate and reach a real player' "$log"
+          grep -Fxq 'PASS score accepts any real take; originals beat recovered recordings' "$log"
+          grep -Fxq 'PASS unknown, absent and muted partial recordings stay silent and counted' "$log"
+          python tools/validate_rpg_data.py --save "$ROUNDHOUSE_TEST_SAVE"
+          echo "PR104_NATIVE_AUDIO_REGRESSION_PASS"
