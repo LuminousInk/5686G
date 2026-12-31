@@ -74,7 +74,10 @@ func settle() -> bool:
 	world.refresh(actor.position)
 	for i in 6400:
 		await physics_frame
-		if i>90 and world.sectors.loaded.has("waco_bridge") and not world.sectors.busy() and actor.is_on_floor():
+		# Sector bodies can arrive before the surrounding Waco city pages.
+		# Check the market only after both publishers have finished.
+		if i>90 and not world.sectors.busy() and not world.cities.busy() and actor.is_on_floor() \
+				and world.sectors.loaded.has("waco_bridge") and world.cities.active.has("waco") and world.wayside.active.has(16):
 			sector=world.sectors.loaded.waco_bridge
 			return not world.sectors.failed
 	return false
