@@ -69,6 +69,8 @@ func release() -> void:
 	fire = false
 	stick = -1
 	gaze = -1
+	if held.values().has("bar"):
+		game.yard.bar.cancel()
 	held.clear()
 	decisions.reset()
 	game.yard.hand.pull = false
@@ -246,13 +248,16 @@ func _input(event: InputEvent) -> void:
 		if event.pressed and not event.canceled:
 			press(event.index,event.position)
 		else:
-			lift(event.index,event.position)
+			lift(event.index,event.position,event.canceled)
 	elif event is InputEventScreenDrag:
 		get_viewport().set_input_as_handled()
 		drag(event.index,event.position,event.relative)
 
 func press(finger: int, at: Vector2) -> void:
 	lay()
+	# A second finger inside a captured bar must not fall through to a pad or gaze.
+	if held.get(finger,"")=="bar" or (mode=="build" and held.values().has("bar") and game.yard.bar.hit_bar(at)):
+		return
 	for item in pads:
 		if at.distance_to(item.at)<=item.r*1.18:
 			held[finger] = item.id
@@ -268,8 +273,9 @@ func press(finger: int, at: Vector2) -> void:
 			if item.id=="aim" and not aim:
 				game.armory.aiming = false
 			return
-	if mode=="build" and game.yard.bar.press(at):
-		held[finger] = "bar"
+	if mode=="build" and game.yard.bar.hit_bar(at):
+		if not held.has(finger) and finger!=stick and finger!=gaze and not held.values().has("bar") and game.yard.bar.press(at):
+			held[finger] = "bar"
 	elif mode not in ["walk","build","drive"]:
 		click(at)
 	elif at.x<size.x*.42:
@@ -280,9 +286,12 @@ func press(finger: int, at: Vector2) -> void:
 		gaze = finger
 
 
-func lift(finger: int, at := Vector2.INF) -> void:
+func lift(finger: int, at := Vector2.INF, canceled := false) -> void:
 	if held.get(finger,"")=="bar":
-		game.yard.bar.lift(at)
+		if canceled:
+			game.yard.bar.cancel()
+		else:
+			game.yard.bar.lift(at)
 	if held.get(finger,"")=="fire":
 		fire = false
 	if held.get(finger,"")=="act":
@@ -305,7 +314,7 @@ func drag(finger: int, at: Vector2, by: Vector2) -> void:
 		if pull.length()>1.7:
 			root = at-pull.limit_length(1.7)*Layout.stick_radius(size)
 	elif held.get(finger,"")=="bar":
-		game.yard.bar.drag(by)
+		game.yard.bar.drag(at)
 	elif finger==gaze or held.get(finger,"") in ["fire","act"]:
 		if mode=="drive":
 			game.car.look(by*(2.2/size.y*front.feel))
