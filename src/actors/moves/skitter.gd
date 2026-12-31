@@ -19,7 +19,10 @@ func act(distance: float) -> bool:
 		phase(SQUAT,18)
 		sound("click",1.7)
 		return true
-	if distance<4.5 and not turn("claws",50):
+	if distance<4.5 and (rest>0 or not turn("claws",50)):
+		# A recovered leap can seek a turn; a recovering one only circles.
+		if rest>0:
+			release()
 		return circle(5.5)
 	return false
 
