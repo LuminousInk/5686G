@@ -9,6 +9,10 @@ var strip := Rect2()
 var tabs := []
 var from := Vector2.INF
 var pull := 0.0
+var origin_piece := ""
+var origin_tool := ""
+var origin_carry := Vector3.INF
+var moved := false
 var icons := {}
 var facts: BuildFacts
 var column := Rect2()
@@ -20,6 +24,7 @@ func setup(owner) -> void:
 	name = "BuildBar"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	resized.connect(cancel)
 	hide()
 
 
@@ -31,7 +36,10 @@ func _process(delta: float) -> void:
 	var game = yard.game
 	visible = yard.selected>=0 and game.modal.is_empty() and not get_tree().paused and game.pad.tab<0
 	if not visible:
+		if from.is_finite():cancel()
 		return
+	if from.is_finite() and not same_choice():
+		cancel()
 	place()
 	var list: Array = BuildBook.GROUPS[group()][1]
 	var goal := float(list.find(yard.hand.current()))
@@ -203,41 +211,73 @@ func missing(id: String) -> Dictionary:
 	return short
 
 
-# Fingers. Returns true when the bar takes the touch.
+# The carousel is only a preview until its owning touch releases.
+func hit_bar(at: Vector2) -> bool:
+	return is_visible_in_tree() and box.grow(12*unit()).has_point(at)
+
+
+func same_choice() -> bool:
+	return is_visible_in_tree() and yard.selected>=0 and yard.hand.current()==origin_piece and yard.hand.tool==origin_tool and yard.hand.carry==origin_carry
+
+
 func press(at: Vector2) -> bool:
-	if not visible or not box.grow(12*unit()).has_point(at):
+	if not hit_bar(at) or from.is_finite():
 		return false
 	from = at
+	origin_piece = yard.hand.current()
+	origin_tool = yard.hand.tool
+	origin_carry = yard.hand.carry
+	moved = false
+	pull = 0
 	return true
 
 
-func drag(by: Vector2) -> void:
-	pull += by.x
+func drag(at: Vector2) -> void:
+	if not from.is_finite():
+		return
+	if not same_choice():
+		cancel()
+		return
+	moved = moved or from.distance_to(at)>=14*unit()
 	if not tabs:
 		return
+	var list: Array = BuildBook.GROUPS[group()][1]
+	var i := list.find(origin_piece)
 	var wide := cell()
-	while absf(pull)>wide*.55:
-		var way := -int(signf(pull))
-		var list: Array = BuildBook.GROUPS[group()][1]
-		var next := list.find(yard.hand.current())+way
-		if next<0 or next>=list.size():
-			pull = signf(pull)*wide*.55
-			return
-		pull += way*wide
-		slide += way
-		yard.hand.choose(list[next])
+	pull = clampf(at.x-from.x,-(list.size()-1-i)*wide,i*wide)
 
 
 func lift(at: Vector2) -> void:
+	if not from.is_finite() or not same_choice() or not hit_bar(at):
+		cancel()
+		return
+	drag(at)
+	var id := ""
 	var u := unit()
-	if from.distance_to(at)<14*u:
+	if moved:
+		var list: Array = BuildBook.GROUPS[group()][1]
+		if tabs and absf(pull)>cell()*.55:
+			var step := -int(signf(pull))*floori(absf(pull)/cell()+.45)
+			id = list[clampi(list.find(origin_piece)+step,0,list.size()-1)]
+	else:
 		for i in tabs.size():
 			if tabs[i].grow_individual(0 if Front.touch else 8*u,14*u,0 if Front.touch else 8*u,10*u if Front.touch else 4*u).has_point(at):
-				yard.hand.choose(BuildBook.GROUPS[i][1][0])
-		if tabs and strip.has_point(at):
+				id = BuildBook.GROUPS[i][1][0]
+				break
+		if id.is_empty() and tabs and strip.has_point(at):
 			var list: Array = BuildBook.GROUPS[group()][1]
 			var i := roundi((at.x-strip.get_center().x)/cell()+slide)
 			if i>=0 and i<list.size():
-				yard.hand.choose(list[i])
+				id = list[i]
+	cancel()
+	if not id.is_empty():
+		yard.hand.choose(id)
+
+
+func cancel() -> void:
 	from = Vector2.INF
 	pull = 0
+	origin_piece = ""
+	origin_tool = ""
+	origin_carry = Vector3.INF
+	moved = false

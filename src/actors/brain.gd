@@ -199,6 +199,12 @@ func act() -> bool:
 	if ploy.crowded(distance):
 		return true
 	if eyes.sees and distance<reach:
+		# Recovery owns the stance, not a new squad turn. A committed wind-up
+		# retains its existing turn and follows the original timing.
+		if windup<0 and cooldown>0:
+			ploy.release()
+			attack(ploy.rhythm)
+			return true
 		if windup>=0 or not squad or squad.take("claws",self,ploy.weight,90):
 			attack(ploy.rhythm)
 			return true
