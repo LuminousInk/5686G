@@ -1,0 +1,89 @@
+name: Actual stock vehicle mobile touch pages
+on:
+  push:
+    branches: [dot/vehicle-mobile-pages-proof-r001]
+    paths: [.github/workflows/vehicle-mobile-pages-proof-r001.yml]
+permissions:
+  contents: read
+jobs:
+  native_vehicle_touch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SOURCE_SHA: 11faba68c6ea5fea783ee2d177d78e6b4f2bacb4
+      SOURCE_TREE: 09f5b6f11acaf6c2a5340d0ec9239edc27aa172d
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 11faba68c6ea5fea783ee2d177d78e6b4f2bacb4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install official pinned Godot and software display
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 libgl1-mesa-dri fonts-dejavu-core
+          python -m pip install Pillow==13.0.0
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Actual native touch on stock vehicle screens, three physical sizes
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git diff --exit-code
+          test "$(git hash-object src/gameplay/pad_screen.gd)" = "ffd38d1e32f178b90b90039cf470a0119ca52064"
+          test "$(git hash-object src/gameplay/pad_pages.gd)" = "09887b030f02222f5613a5ac68289d6d4de5a2cc"
+          test "$(git hash-object src/tests/vehicle_mobile_bay.gd)" = "e3e964f8544840c15c198b05c0ac20e0489e845e"
+          test "$(git hash-object src/gameplay/pad_pause_actions.gd)" = "823435e0ce35ea39275dc08412a6026397454a5a"
+          test "$(git hash-object src/gameplay/pad_ink.gd)" = "26380c69d8d58c5544dea51833680c353e31a165"
+          test "$(git hash-object src/gameplay/thumbs.gd)" = "3d4a2e6d2c8e84223a07c1abe2734f02b81158b2"
+          test "$(git hash-object src/vehicles/vehicle_bay.gd)" = "365453073e03192d65df942937f5ec816633b464"
+          test "$(git hash-object src/vehicles/owner_fleet_choice.gd)" = "593550b38f3465f83a3fb6febe8b81a870c17b4b"
+          test "$(git hash-object src/gameplay/player_input.gd)" = "47f39a900e99665e7a0f72d94529c2f0ef14268f"
+          test "$(git hash-object src/beta/start.gd)" = "e89ebab6baf4674ad044b15a93f75b943874d482"
+          test "$(git hash-object src/beta/title_page.gd)" = "ce4d6a5220cff759c4bd3760cd32b14690b372c1"
+          echo 'EXACT_VEHICLE_TOUCH_SOURCE_PINS_PASS 11'
+          out="$RUNNER_TEMP/vehicle-touch-evidence"; profile="$RUNNER_TEMP/vehicle-touch-profile"
+          mkdir -p "$out" "$profile"/{home,data,config,cache,runtime}
+          chmod 700 "$profile/runtime"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime"
+          if env | grep -Eq '^LONESTAR_'; then echo 'Unexpected profile override'; exit 1; fi
+          export LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2
+          timeout --kill-after=15s 180s godot --headless --path src --import 2>&1 | tee "$out/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error' "$out/import.log"; then exit 1; fi
+          timeout --kill-after=15s 600s xvfb-run -a godot --fixed-fps 30 --path src --resolution 480x320 --audio-driver Dummy --rendering-method gl_compatibility --script res://tests/vehicle_mobile_bay.gd -- "$out" 2>&1 | tee "$out/actual.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error|VEHICLE_TOUCH_HOLD' "$out/actual.log"; then exit 1; fi
+          grep -F 'VEHICLE_TOUCH_RENDERER X11 gl_compatibility' "$out/actual.log"
+          grep -qi llvmpipe "$out/actual.log"
+          grep -F 'VEHICLE_TOUCH_NATIVE_PASS assertions=54 stock_actual_taps=true sizes=320x568,480x320,844x390' "$out/actual.log"
+          python - "$out" "$SOURCE_SHA" <<'PY'
+          import hashlib,json,pathlib,sys
+          from PIL import Image,ImageStat
+          r=pathlib.Path(sys.argv[1]); result={"source":sys.argv[2],"scope":"stock graphical software Compatibility mobile vehicle screen touch; no physical Android/device or owner vehicle art","images":{}}
+          for size in [(320,568),(480,320),(844,390)]:
+           for kind in ["mounts","trunk"]:
+            n=f"{size[0]}x{size[1]}-{kind}.png"; p=r/n
+            with Image.open(p) as im:
+             im.load();assert im.size==size,n
+             gray=im.convert("L");lo,hi=gray.getextrema();s=ImageStat.Stat(gray);assert hi-lo>=35 and s.stddev[0]>=5,n
+             result["images"][n]={"bytes":p.stat().st_size,"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"dimensions":list(size)}
+          (r/"receipt.json").write_text(json.dumps(result,indent=2)+"\n")
+          print(json.dumps(result))
+          PY
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-native-vehicle-mobile-touch-evidence
+          path: |
+            ${{ runner.temp }}/vehicle-touch-evidence/*.png
+            ${{ runner.temp }}/vehicle-touch-evidence/receipt.json
+            ${{ runner.temp }}/vehicle-touch-evidence/actual.log
+            ${{ runner.temp }}/vehicle-touch-evidence/import.log
+          retention-days: 7
+          if-no-files-found: error
