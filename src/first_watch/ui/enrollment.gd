@@ -2,6 +2,7 @@ extends "res://first_watch/ui/panel.gd"
 
 signal signed(profile: Dictionary)
 signal leave
+const Identity = preload("res://first_watch/ui/identity.gd")
 const Cast = preload("res://first_watch/story/roster.gd")
 const Actor = preload("res://first_watch/actors/actor.gd")
 const Flag = preload("res://first_watch/ui/colors.gd")
@@ -159,6 +160,8 @@ func _click(id: String) -> void:
 
 
 func keypress(code: int, event: InputEvent) -> bool:
+	if page<=1 and Identity.navigate(self,code):
+		return true
 	if code in [KEY_ESCAPE,KEY_BACKSPACE,KEY_Q]:
 		activate("back")
 	elif code==KEY_E or (code in [KEY_ENTER,KEY_KP_ENTER] and not using_pad and not cursor in ["name","company","back"]):

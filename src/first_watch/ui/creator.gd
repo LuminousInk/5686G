@@ -101,7 +101,8 @@ func _appearance(p: Vector2) -> void:
 	var pane := Rect2(p+Vector2(453,0),Vector2(700,448))
 	glass(pane)
 	var r := pane.grow(-22)
-	_head(r,"New user   /   Personal record")
+	_head(r,"Personal record")
+	Identity.hint(self,Rect2(r.end.x-320,r.position.y,320,38))
 	_name(Rect2(r.position+Vector2(0,56),Vector2(r.size.x,51)),"name","Name")
 	for i in FIELDS.size():
 		var row := Rect2(r.position+Vector2(0,111+i*50),Vector2(r.size.x,49))
@@ -143,23 +144,7 @@ func _pair(r: Rect2, y: int, label: String, value: String) -> void:
 
 
 func _jobs(p: Vector2) -> void:
-	var cells := _triptych(p,"Starting class")
-	var a: Rect2 = cells[0]
-	var b: Rect2 = cells[2]
-	for i in ConvoyState.JOBS.size():
-		var row := Rect2(a.position+Vector2(0,64+i*66),Vector2(a.size.x,60))
-		var job: Dictionary = ConvoyState.JOBS[i]
-		_item(row,"job%d"%i,job.title,i==draft.job,job.gun)
-	var job: Dictionary = ConvoyState.JOBS[draft.job]
-	var weapon: Dictionary = weapons[draft.job]
-	_head(b,job.title)
-	_pair(b,63,"Weapon",weapon.name)
-	_pair(b,103,"Armor",job.armor)
-	_pair(b,143,"Damage",str(int(weapon.game_damage)+int(ConvoyState.bonuses(draft).get("damage",0))))
-	_pair(b,183,"AP per shot",str(int(weapon.energy_cost)))
-	draw_rect(Rect2(b.position+Vector2(0,236),Vector2(b.size.x,1)),Color(lime,.48))
-	ink(Rect2(b.position+Vector2(0,250),Vector2(b.size.x,36)),"CLASS BONUS",TYPE,18,dim)
-	paragraph(b.grow_individual(0,-298,0,0),job.effect,BODY,25,BONE)
+	Identity.classes(self,_triptych(p,"Starting class"))
 
 
 func _group(p: Vector2) -> void:
@@ -270,15 +255,9 @@ func _compact_creator() -> void:
 	compact_scroll = clampf(compact_scroll,0.,compact_max_scroll)
 	match page:
 		0:
-			_compact_name(0.,"name","Character")
-			for i in FIELDS.size():
-				_compact_selector(54.+i*54.,FIELDS[i])
+			Identity.appearance(self)
 		1:
-			for i in ConvoyState.JOBS.size():
-				var job: Dictionary = ConvoyState.JOBS[i]
-				_compact_item(i*54.,"job%d"%i,job.title,draft.job==i,job.gun)
-			var job: Dictionary = ConvoyState.JOBS[draft.job]
-			_compact_words(270.,132.,job.title+" / "+job.armor,job.effect)
+			Identity.compact_classes(self)
 		2:
 			_compact_name(0.,"company","Convoy")
 			_compact_words(54.,26.,"ORIGIN","")

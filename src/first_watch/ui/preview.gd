@@ -32,8 +32,8 @@ func _ready() -> void:
 	add_child(stage)
 	_light(Vector3(-26,-40,0),"ffdeb4",1.5)
 	_light(Vector3(-12,42,0),"b7dffe",.43)
-	_light(Vector3(-25,125,0),"fff1c4",2.4)
-	_light(Vector3(-39,-146,0),"ffa761",1.4)
+	_light(Vector3(-32,138,0),"ffedca",2.7)
+	_light(Vector3(-15,-124,0),"94d4ff",1.8)
 	_disc(.424,.036,-.051,"28271f",.34)
 	_disc(.416,.011,-.029,"e4af61",.48)
 	_disc(.414,.019,-.015,"383736",.42)
@@ -76,18 +76,20 @@ func present(look: Dictionary, near_view: bool) -> void:
 	portrait = near_view
 	actor.anim.speed_scale = 0 if Prefs.options.motion else .68
 	actor.facial_motion = not Prefs.options.motion
-	actor.rotation.y = spin
 	stage.visible = not portrait
 	var x := -.022
 	if portrait:
-		var h := 1.52 if look.body==0 else 1.48
-		camera.position = Vector3(x,h+.072,1.39)
+		# Both authored rigs carry their eyes above the Head joint. Keep
+		# their hair in frame without tracking the breathing loop.
+		var h := 1.58 if look.body==0 else 1.535
+		camera.position = Vector3(x,h+.106,1.39)
 		camera.look_at(Vector3(x,h,0))
-		camera.fov = 28
+		camera.fov = 23.8
 	else:
 		camera.position = Vector3(x,1.36,4.32)
-		camera.look_at(Vector3(x,.895,0))
-		camera.fov = 26.3
+		camera.look_at(Vector3(x,.865,0))
+		camera.fov = 27.3
+	turn(0.)
 	render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 
 
@@ -101,3 +103,8 @@ func idle() -> void:
 func turn(delta: float) -> void:
 	spin = wrapf(spin + delta,-PI,PI)
 	actor.rotation.y = spin
+	if actor.reach:
+		# Keep a natural gaze at the lens head-on. Release it smoothly as
+		# the player turns the rig to inspect hair or the back of an outfit.
+		actor.reach.eyes = camera.position
+		actor.reach.attention = .78*(1.-smoothstep(.18,.90,absf(spin))) if portrait else 0.
