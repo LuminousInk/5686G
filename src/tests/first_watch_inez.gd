@@ -1,6 +1,5 @@
 extends SceneTree
 
-# Run from the repository root with an isolated save directory.
 # XDG_DATA_HOME=$(mktemp -d) LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_INEZ=clinic godot --headless --fixed-fps 60 --path src -s res://tests/first_watch_inez.gd
 # Repeat with LONESTAR_INEZ=gate. Only camera steering is scripted directly.
 const Talk = preload("res://tests/talker.gd")
@@ -93,7 +92,6 @@ func visit(id: String) -> bool:
 			key(KEY_W,false)
 			await physics_frame
 			face(point)
-			print("INEZ USE ",game.focus())
 			await tap(KEY_E)
 			return true
 		var here: Vector3 = game.player.global_position
@@ -245,6 +243,13 @@ func ask_mara() -> bool:
 	return await visit("ticket") and await choose("About Inez")
 
 
+func follow_up(witness: String, detail: String) -> bool:
+	var before: Dictionary = game.story.snapshot()
+	if not await visit(witness) or not await choose("Any word about Inez"):
+		return false
+	return check(detail in game.modal and before==game.story.snapshot(),"witness remembers "+detail) and await finish()
+
+
 func inquiry() -> bool:
 	var gate := path=="gate"
 	var story = game.story
@@ -269,6 +274,8 @@ func inquiry() -> bool:
 		return false
 	if not check(story.has("inez_clue") and not story.has("inez_reported"),"new evidence needs a report"):
 		return false
+	if not await follow_up(witness,"Tell Mara"):
+		return false
 	if not await ask_mara() or not await choose("brother" if gate else "with an S"):
 		return false
 	if not check(("only child" if gate else "freight column") in game.modal,"branch-specific deduction") or not await finish():
@@ -286,4 +293,6 @@ func inquiry() -> bool:
 		return false
 	if not await choose("Randy check No. 6") or not await finish():
 		return false
-	return check(story.at("act1_pilot_light","inspect") and not story.has("randy_online"),"Randy job remains available without a free repair")
+	if not check(story.at("act1_pilot_light","inspect") and not story.has("randy_online"),"Randy job remains available without a free repair"):
+		return false
+	return await follow_up(witness,"claiming to be family" if gate else "red thread")

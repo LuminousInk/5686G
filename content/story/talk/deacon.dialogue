@@ -16,6 +16,7 @@ else
 - Ring it. I'm ready. [if story.at("act1_timetable","first_bell") or story.at("act1_timetable","second_bell") or story.at("act1_timetable","hold") or story.at("act1_timetable","send") or story.at("act1_timetable","talk")] => ring
 - Which way will they come? => ways
 - Ask every driver about Inez Rios. [if story.has("inez_gate") and not story.has("inez_clue")] => inez
+- Any word about Inez? [if story.has("inez_gate") and story.has("inez_clue")] => inez_again
 - Will you stand on the wall tonight? [if story.at("act1_timetable","last_call") or story.at("act1_timetable","hold")] => stand
 - How'd you get this job? => job
 - Leave => END
@@ -25,6 +26,13 @@ Deacon: I'll pass her name down the line. You want it going both ways? Her broth
 Deacon: Caught us at the last stop, day before the bridge. Asked which truck she'd be in. I told him he could wait like anybody else.
 do story.mark("inez_clue")
 Deacon: I could pick him out in a dust storm. Tell Mara he was here before the ambush.
+=> END
+
+~ inez_again
+if story.has("inez_reported")
+	Deacon: Her name goes out with his description. I kept one thing back. Anybody claiming to be family can tell me what color thread she uses.
+else
+	Deacon: Tell Mara her brother asked which truck Inez would be in. Last stop before the bridge. I remember his face.
 => END
 
 ~ ring
