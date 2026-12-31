@@ -102,17 +102,22 @@ func run() -> void:
 		print("WORK_VFX failed to launch or sign")
 		quit(2)
 		return
-	await field_work()
-	await motor_pool()
-	await building()
-	await preload("res://tests/impact_vfx_checks.gd").run(game,check)
+	var expected := await exercise()
 	current_scene.queue_free()
 	await process_frame
 	# A fixed-rate run can finish before the dummy mixer processes teardown.
 	OS.delay_msec(60)
 	await process_frame
 	print("WORK_VFX_RESULT passed=%d failed=%d" % [passed,failed])
-	quit(1 if failed or passed!=62 else 0)
+	quit(1 if failed or passed!=expected else 0)
+
+
+func exercise() -> int:
+	await field_work()
+	await motor_pool()
+	await building()
+	await preload("res://tests/impact_vfx_checks.gd").run(game,check)
+	return 62
 
 
 func field_work() -> void:

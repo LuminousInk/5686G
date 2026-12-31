@@ -233,19 +233,27 @@ func respond(id: String, site: Variant = null) -> void:
 		seating.tween_callback(_contact.bind(foot,span))
 	elif site is Vector3:
 		var at: Vector3 = site
-		if id in camp.pool.tires:
+		if id=="truck":
 			# The original hub stays at the work site even when the truck
 			# hands over to the driveable vehicle at the east bay.
 			var wheel: MeshInstance3D = camp.pool.tires[id]
 			at = wheel.to_global(wheel.get_aabb().get_center())
-			if wheel.is_visible_in_tree():
-				_seat(wheel,Vector3.RIGHT*.08)
 		else:
-			var eye: Vector3 = camp.game.player.camera.global_position
-			var hit: Dictionary = camp.game.ray(eye,site,[camp.game.player.get_rid()])
+			var camera: Camera3D = camp.game.player.camera
+			var eye := camera.global_position
+			var skip := [camp.game.player.get_rid()]
+			var hit := {}
+			var parked: bool = id in camp.pool.tires
+			if parked:
+				# The fitted wheel can be on the far side. Shake dust off
+				# the panel the player faced when they opened the work order.
+				_seat(camp.pool.tires[id],Vector3.RIGHT*.08)
+				hit = camp.game.ray(eye,eye-camera.global_basis.z*3.28,skip)
+			if not hit or hit.collider.get_meta("camp","")!=id:
+				hit = camp.game.ray(eye,site,skip)
 			if hit and hit.collider.get_meta("camp","")==id:
 				# Settle below the point of aim, along the face of the panel.
-				at = hit.position+hit.normal*.09+Vector3.DOWN.slide(hit.normal)*.16
+				at = hit.position+hit.normal*.09+Vector3.DOWN.slide(hit.normal)*(.30 if parked else .16)
 		dust = VfxParts.work_dust(self,to_local(at),Vector3(.17,0,.12),true)
 		dust.scale_amount_min = .46
 		dust.scale_amount_max = .72
