@@ -8,6 +8,7 @@ var bank: SoundBank
 var breath := 0.0
 var under := ""
 var left := false
+var last_step_cue := ""
 
 
 func _init(session, book: SoundBank) -> void:
@@ -25,6 +26,19 @@ func ground() -> String:
 	return YardSurfaces.ground(hit.get("collider"),hit.get("position",at),hit.get("normal",Vector3.UP))
 
 
+# Prefer the actual recorded dirt surface. On dusty bare ground, the existing
+# recorded sand (then gravel) is an honest fallback only when dirt is absent.
+# Keep the original cue if no licensed recording is installed.
+func foot_cue(surface: String) -> String:
+	var original: String = YardSurfaces.FEET.get(surface,"step.dirt")
+	if original!="step.dirt" or bank.mute or not bank.installed_recordings(original).is_empty():
+		return original
+	for fallback in ["step.sand","step.gravel"]:
+		if not bank.installed_recordings(fallback).is_empty():
+			return fallback
+	return original
+
+
 func step(pace: float) -> void:
 	if game.car.driving:
 		return
@@ -33,7 +47,8 @@ func step(pace: float) -> void:
 	var hard := clampf(pace/FPSController.SPRINT,0,1)
 	var gain := lerpf(-3,4,hard)-(7.0 if game.player.crouched else 0.0)
 	# One boot is always a touch heavier than the other.
-	bank.play(YardSurfaces.FEET.get(under,"step.dirt"),gain+(0.0 if left else -.9),lerpf(.94,1.04,hard)*(1.0 if left else 1.025))
+	last_step_cue = foot_cue(under)
+	bank.play(last_step_cue,gain+(0.0 if left else -.9),lerpf(.94,1.04,hard)*(1.0 if left else 1.025))
 	if hard>.8 or left:
 		bank.play("gear.cloth",lerpf(-4,4,hard),lerpf(.9,1.1,hard))
 	if hard>.8 and left:
@@ -45,7 +60,8 @@ func land(speed: float) -> void:
 		return
 	under = ground()
 	var hard := clampf((speed-1.5)/6.0,0,1)
-	bank.play(YardSurfaces.FEET.get(under,"step.dirt"),lerpf(-4,5,hard),.92)
+	last_step_cue = foot_cue(under)
+	bank.play(last_step_cue,lerpf(-4,5,hard),.92)
 	if speed>3:
 		bank.play("body.land",lerpf(-9,3,hard))
 		bank.play("gear.rattle",lerpf(-3,4,hard))

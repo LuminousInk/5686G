@@ -55,6 +55,9 @@ func collect(id: String) -> bool:
 	if game.watch and game.convoy.active():
 		hint = "PAD to scrap" if Front.touch else "I to scrap"
 	game.notify(items[id].name+"   •   "+hint)
+	# Successful collection only; no second cue for rejected or repeated use.
+	if is_instance_valid(game.score) and game.score.able("pickup"):
+		game.score.bank.play("pickup")
 	return true
 
 

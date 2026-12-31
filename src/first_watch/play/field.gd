@@ -86,13 +86,15 @@ func project(id: String) -> void:
 
 
 func fix(id: String) -> void:
+	# Capture the real authored job position before completing it can move or hide the station.
+	var work_site: Variant = w.camp.aim_at(id) if w.camp.posts.has(id) else null
 	if not w.ledger.complete(id):
 		project(id)
 		return
 	w.camp.sync(game.convoy)
 	if id=="randy":
 		game.story.reconcile_convoy_randy()
-	w.cue("repair" if id in ["truck","pickup","outrider","randy","reactor"] else "build")
+	w.cue("repair" if id in ["truck","pickup","outrider","randy","reactor"] else "build",work_site)
 	w.notice(Posts.label(id)+" ready"+("   /   Parked in the east bay" if id=="truck" else ""))
 	w.back_out()
 	w.checkpoint()
@@ -124,7 +126,7 @@ func trade(message := "", first := "") -> void:
 
 func _buy(id: String) -> void:
 	if w.ledger.buy(id):
-		w.cue("salvage")
+		w.cue("trade")
 		w.checkpoint()
 		trade(CampLedger.describe(w.ledger.quote(id),true),"buy:"+id)
 	else:
