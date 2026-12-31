@@ -134,6 +134,12 @@ func check_gate_accounting() -> bool:
 	work._process(0.)
 	var ok := work.failed and not work.finished
 	work.deltas.record("eden","eden_vault25_door_12",{"kind":"opened"})
+	var gate := Node3D.new()
+	gate.name = "vault25_door_12"
+	work.sector.add_child(gate)
+	work._process(0.)
+	ok = ok and work.failed and not work.finished and work.held.has("handwheel")
+	gate.free()
 	work._process(0.)
 	ok = ok and work.finished and not work.failed
 	work.held.append("inspection")
@@ -251,7 +257,38 @@ func verify_buffers(grove) -> bool:
 					Vector3(data[k+3],data[k+7],data[k+11]))
 			if not actual.is_equal_approx(t):
 				return check(false,"matrix "+str(id))
-	return check(seen.size()==grove.crowns.displayed,"drawn tree count")
+	return check(seen.size()==grove.crowns.displayed,"drawn tree count") and check_trunks(grove.trunks,false)
+
+
+# The public route checks each real collider block off-tree, one at a time.
+# With the canopy mounted, inspect only the blocks the player has streamed.
+func check_trunks(trunks, all_blocks: bool) -> bool:
+	var stand = trunks.stand
+	var seen := {}
+	for key: Vector2i in (stand.blocks if all_blocks else trunks.contact):
+		var body: StaticBody3D = trunks.build_block(key) if all_blocks else trunks.contact[key]
+		var ids: PackedInt32Array = body.get_meta("canopy_indices",PackedInt32Array())
+		var ok := ids.size()==body.get_shape_owners().size()
+		for slot in body.get_shape_owners():
+			var index := body.shape_owner_get_shape_index(slot,0)
+			if index>=ids.size() or ids[index] not in stand.blocks[key]:
+				ok = false
+				break
+			var id := ids[index]
+			var stem := body.shape_owner_get_shape(slot,0) as CylinderShape3D
+			if not stem or seen.has(id) or stand.ids[id].begins_with("sanctuary_"):
+				ok = false
+				break
+			var foot := body.shape_owner_get_transform(slot).origin-Vector3.UP*stem.height*.5
+			ok = ok and foot.distance_to(stand.positions[id])<.001
+			seen[id] = true
+		if all_blocks:
+			body.free()
+		if not check(ok,"trunk shape binding "+str(key)):
+			return false
+	if all_blocks:
+		print("Solid grove stem bindings ",seen.size())
+	return check(seen.size()==5185 if all_blocks else not seen.is_empty(),"solid stem count")
 
 
 func check(success: bool, description: String) -> bool:

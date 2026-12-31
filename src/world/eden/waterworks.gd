@@ -124,6 +124,10 @@ func _process(_delta: float) -> void:
 		var gate := sector.get_node_or_null("vault25_door_12")
 		if gate and gate.is_queued_for_deletion():
 			return
+		if gate:
+			failed = true
+			set_process(false)
+			return
 		held.erase("handwheel")
 		expected -= ROWS.handwheel
 	finished = held.is_empty() and count==expected

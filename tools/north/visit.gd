@@ -4,6 +4,7 @@ extends SceneTree
 # and driving tests use the player controllers. This one inspects the entire
 # installation, including the distant and otherwise unreachable pylons.
 const Library = preload("res://world/north/library.gd")
+const Draws = preload("draws.gd")
 var mounted := "--north" in OS.get_cmdline_user_args()
 var game
 var world
@@ -69,6 +70,15 @@ func check_roles(packs: Dictionary, plan: Array) -> bool:
 		return false
 	if Library.has_geometry(kit.get_state(),"hull") or Library.has_geometry(kit.get_state(),"surface"):
 		return false
+	var draws := Draws.new()
+	if not draws.expect("kit",kit):
+		return false
+	var kit_meshes: Array = draws.pending.kit.duplicate()
+	for mesh: ArrayMesh in kit_meshes:
+		if not draws.claim("kit",mesh):
+			return false
+	if not draws.pending.is_empty() or draws.claim("kit",kit_meshes[0]):
+		return false
 	if not check_release():
 		return false
 	var road := {}
@@ -122,7 +132,10 @@ func check_release() -> bool:
 # The collision bodies alone do not prove a visible instance was bound.
 # Each submesh must carry the ordered set for its own source and stop.
 func audit_visuals(site) -> bool:
-	var seen := {}
+	var draws := Draws.new()
+	for key: String in site.batches:
+		if not draws.expect(key,Library.read(key,false)):
+			return false
 	for view in site.find_children("*","GeometryInstance3D",true,false):
 		var ids: PackedStringArray = view.get_meta("placement_ids",PackedStringArray())
 		if ids.is_empty() or not poses.has(ids[0]):
@@ -143,8 +156,9 @@ func audit_visuals(site) -> bool:
 				return false
 		elif not view is MultiMeshInstance3D or not view.multimesh or not view.multimesh.mesh or view.multimesh.instance_count!=ids.size():
 			return false
-		seen[key] = true
-	return seen.size()==site.batches.size()
+		if not draws.claim(key,view.mesh if ids.size()==1 else view.multimesh.mesh):
+			return false
+	return draws.pending.is_empty()
 
 
 func near_stop(stop: Dictionary) -> bool:

@@ -119,8 +119,15 @@ func leave() -> bool:
 
 func inspect(body: StaticBody3D, group: Dictionary, centre: Vector3, site) -> bool:
 	var expected := {}
+	var order := {}
+	var draws := preload("../north/draws.gd").new()
 	for row: Array in group.items:
 		var label: String = "eden_"+group.id+"_"+row[0]
+		if not order.has(row[1]):
+			order[row[1]] = PackedStringArray()
+			if not draws.expect(row[1],site.sources[row[1]]):
+				return false
+		order[row[1]].append(label)
 		var at := Vector3(centre.x+row[2],row[4],centre.z+row[3])
 		var basis := Basis.from_euler(Vector3(deg_to_rad(row[6]),deg_to_rad(row[5]),deg_to_rad(row[7])))
 		expected[label] = [row[1],Transform3D(basis,at)]
@@ -137,7 +144,12 @@ func inspect(body: StaticBody3D, group: Dictionary, centre: Vector3, site) -> bo
 	for patch: MultiMeshInstance3D in body.find_children("*","MultiMeshInstance3D",true,false):
 		var ids: PackedStringArray = patch.get_meta("placement_ids")
 		var mesh := patch.multimesh
-		if not check(ids.size()==mesh.instance_count and mesh.mesh is ArrayMesh,"batched mesh"):
+		if not check(not ids.is_empty() and ids.size()==mesh.instance_count and mesh.mesh is ArrayMesh,"batched mesh"):
+			return false
+		if not check(expected.has(ids[0]),"first placement "+ids[0]):
+			return false
+		var key: String = expected[ids[0]][0]
+		if not check(ids==order[key] and draws.claim(key,mesh.mesh),"submesh and role order "+key):
 			return false
 		for i in ids.size():
 			var id := ids[i]
@@ -177,7 +189,7 @@ func inspect(body: StaticBody3D, group: Dictionary, centre: Vector3, site) -> bo
 				return false
 			seen[id] = true
 			audited+=1
-	return check(seen.size()==expected.size() and owners.is_empty(),"matched "+group.id)
+	return check(draws.pending.is_empty() and seen.size()==expected.size() and owners.is_empty(),"matched "+group.id)
 
 
 func check_approach() -> bool:

@@ -181,18 +181,27 @@ func eligible(sector: Node3D) -> bool:
 		var model: int = stand.MODELS[slot]
 		kinds[model] = kinds.get(model,0)+1
 	for model in stand.MODELS:
-		if Hollow.TREES[model]!=models["%02d" % model].file:
+		var recipe: Dictionary = models["%02d" % model]
+		if Hollow.TREES[model]!=recipe.file or Hollow.TREE_DIGESTS[model]!=recipe.sha256:
 			return false
 	if kinds!={1:595,2:234,4:1724,5:141,9:381,10:1374,12:351,13:1160,14:634}:
 		return false
 	var aligned := 0
+	var trunks := Hollow.Trunks.new()
+	trunks.stand = stand
 	for k: String in stand.anchors:
-		var tree := sector.get_node_or_null(NodePath(k)) as StaticBody3D
-		if (tree and tree.get_meta("instance_id","")=="eden_"+k and tree.get_meta("placeholder_pending",false)
-				and tree.position.distance_to(stand.poses[stand.anchors[k]].origin)<=2.5):
-			aligned += 1
+		var tree := trunks.anchor_slot(sector,k)
+		if not tree:
+			return false
+		var tag: String = tree.get_meta("asset_tag")
+		tree.set_meta("asset_tag","landmark.spring")
+		var rejected := not trunks.anchor_slot(sector,k)
+		tree.set_meta("asset_tag",tag)
+		if not rejected:
+			return false
+		aligned += 1
 	print("Tree eligibility ",stand.ids.size()," anchor alignments ",aligned)
-	return ok and stand.valid and aligned==10 and stand.ids.size()==6594
+	return ok and stand.valid and aligned==10 and stand.ids.size()==6594 and check_trunks(trunks,true)
 
 
 func walk(goal: Vector2) -> bool:

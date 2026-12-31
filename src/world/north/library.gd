@@ -108,14 +108,16 @@ static func matches_part(key: String, scene: PackedScene) -> bool:
 			fields[prop.trim_prefix("metadata/")] = state.get_node_property_value(0,i)
 	if fields.get("part")!=key or not fields.get("bounds") is AABB or not fields.get("source_node") is int:
 		return false
+	if not fields.get("triangles") is int or fields.triangles<1:
+		return false
 	var selection: Dictionary = NODES.get(fields.get("asset_id"),{})
 	if not selection.has(key) or selection[key]!=fields.source_node:
 		return false
 	var hit := collision(key)
-	return fields.get("collision")==hit and has_geometry(state,hit)
+	return fields.get("collision")==hit and has_geometry(state,hit,fields.triangles)
 
 
-static func has_geometry(state: SceneState, hit: String) -> bool:
+static func has_geometry(state: SceneState, hit: String, triangles: int = 0) -> bool:
 	if state.get_node_type(0)!=(&"Node3D" if hit=="none" else &"StaticBody3D"):
 		return false
 	# The bake emits ./PartN and, for solid roles, ./Contact. Reject a
@@ -135,9 +137,12 @@ static func has_geometry(state: SceneState, hit: String) -> bool:
 			meshes += 1
 		elif state.get_node_type(i)==&"CollisionShape3D":
 			var shape = properties.get(&"shape")
-			if properties.get(&"disabled",false) or (hit=="surface" and not shape is ConcavePolygonShape3D):
+			if properties.get(&"disabled",false):
 				return false
-			if hit=="hull" and not shape is ConvexPolygonShape3D:
+			if hit=="surface" and (not shape is ConcavePolygonShape3D or not shape.backface_collision
+					or shape.get_faces().size()!=triangles*3 or triangles==0):
+				return false
+			if hit=="hull" and (not shape is ConvexPolygonShape3D or shape.points.size()<4):
 				return false
 			shapes += 1
 		else:
