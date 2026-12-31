@@ -62,6 +62,17 @@ func owner_profile_refusal() -> String:
 
 
 func _ready():
+	if OS.get_environment("LONESTAR_OWNER_ORIGINAL_MUTANT_BASE")=="1":
+		var mutant_path := "res://private_preview/owner_original_mutant_base.gd"
+		if FileAccess.get_sha256(mutant_path)!="8c3daa74f0cb418aaca3f9335e328e4ffaf9d11d37c08676843204e0460faa9f":
+			push_error("OWNER_ORIGINAL_MUTANT_HOLD exact private adapter unavailable")
+			get_tree().quit(2)
+			return
+		var mutant_adapter = load(mutant_path)
+		if not mutant_adapter is GDScript or not mutant_adapter.prepare():
+			push_error("OWNER_ORIGINAL_MUTANT_HOLD actual original base and all accepted actions required")
+			get_tree().quit(2)
+			return
 	# Explicit owner-private regional cache: verify before title, game or save startup.
 	if bool(ProjectSettings.get_setting("application/config/owner_private_metroplex_forecourts_cache", false)):
 		var helper_path := "res://world/owner_regional_cache_uid.gd"

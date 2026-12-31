@@ -170,7 +170,10 @@ func settle() -> void:
 
 func gait(speed: float) -> void:
 	if brain.animator and brain.actor.get_meta("state","") in ["rush","cover"]:
-		brain.animator.speed_scale = speed/(brain.form.get("stride",brain.WALKER)*brain.form.get("scale",1.0))
+		if bool(brain.actor.get_meta("owner_original_mutant_base",false)):
+			brain.animator.speed_scale = speed/float(brain.actor.get_meta("owner_original_mutant_stride_mps"))
+		else:
+			brain.animator.speed_scale = speed/(brain.form.get("stride",brain.WALKER)*brain.form.get("scale",1.0))
 
 
 # Shoulder room between squadmates, looked at every few ticks.

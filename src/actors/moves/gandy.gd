@@ -25,6 +25,9 @@ func begin() -> void:
 	rest = 90
 	# The dye of the works: sallow green and grey, and hardly two the same.
 	var shade := randi()%8
+	# Witness original-source appearance only; retain original random draw.
+	if bool(body.get_meta("owner_original_mutant_base",false)):
+		return
 	var tint := Color(.5,.66,.42).lerp(Color(.62,.63,.55),shade/7.0)
 	for part in body.find_children("*","MeshInstance3D",true,false):
 		for i in part.mesh.get_surface_count() if part.mesh else 0:
