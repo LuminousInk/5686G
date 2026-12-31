@@ -67,7 +67,7 @@ func _ready() -> void:
 	ball.rings = 16
 	veil.mesh = ball
 	cover(veil,air)
-	if light.env.volumetric_fog_enabled and not cheap:
+	if not Picture.simple() and light.env.volumetric_fog_enabled and not cheap:
 		murk = FogVolume.new()
 		murk.shape = RenderingServer.FOG_VOLUME_SHAPE_WORLD
 		fog = ShaderMaterial.new()

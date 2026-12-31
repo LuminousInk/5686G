@@ -52,7 +52,7 @@ static func exterior(sky: Sky3D, preset := 0) -> void:
 	sky.camera_attributes = eye
 	sky.sun.shadow_enabled = true
 	sky.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sky.environment.volumetric_fog_enabled = true
+	sky.environment.volumetric_fog_enabled = not Picture.simple()
 	sky.environment.volumetric_fog_density = .00034
 	sky.environment.volumetric_fog_length = 122
 	# Capture the shared exterior values before Claude's shaft overrides.
