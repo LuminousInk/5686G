@@ -14,7 +14,17 @@ func reset()->void:
 
 
 static func find_enabled(t)->bool:
-	return t.mode=="walk" and is_instance_valid(t.game.watch) and t.game.convoy.active() and not t.game.watch.legacy() and not LimboConsole.is_open() and not t.game.yard.defense.active
+	if t.mode!="walk" or not is_instance_valid(t.game.watch) or not t.game.convoy.active() or t.game.watch.legacy() or t.game.yard.defense.active or not t.game.is_inside_tree():
+		return false
+	# Resolve the actual autoload at runtime; --script compilation may occur
+	# before its global identifier exists. An absent console cannot be open.
+	var console:Node=t.game.get_node_or_null("/root/LimboConsole")
+	if not is_instance_valid(console):
+		return true
+	if not console.has_method("is_open"):
+		return false
+	var open:Variant=console.call("is_open")
+	return open is bool and not open
 
 
 static func active_find(t)->String:
