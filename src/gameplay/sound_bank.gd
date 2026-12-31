@@ -36,6 +36,12 @@ func _init(book := {}) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if book.is_empty():
 		book = read()
+		var exact := preload("res://gameplay/owner_recorded_audio.gd").read()
+		for id in exact:
+			var recovered: Dictionary = exact[id]
+			if book.get("sounds",{}).has(id):
+				book.sounds[id]["recovered_files"] = recovered.paths
+				book.sounds[id]["recovered_credit"] = recovered.credit
 	sounds = book.get("sounds",{})
 	tunes = book.get("music",{})
 
@@ -241,11 +247,29 @@ func pick(id: String) -> AudioStream:
 	counts[id] = counts.get(id,0)+1
 	if mute or not sounds.has(id):
 		return null
+	if sounds[id].has("recovered_files"):
+		var installed := installed_recordings(id)
+		return fetch(choose_from(id,installed)) if not installed.is_empty() else null
 	return fetch(choose(id))
 
 
+func installed_recordings(id: String) -> Array:
+	var available := []
+	for path in sounds[id].get("files",[]):
+		if fetch(path):
+			available.append(path)
+	if available.is_empty():
+		for path in sounds[id].get("recovered_files",[]):
+			if fetch(path):
+				available.append(path)
+	return available
+
+
 func choose(id: String) -> String:
-	var files: Array = sounds[id].get("files",[])
+	return choose_from(id,sounds[id].get("files",[]))
+
+
+func choose_from(id: String, files: Array) -> String:
 	if files.is_empty():
 		return ""
 	var index := randi()%files.size()

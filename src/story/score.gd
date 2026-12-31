@@ -46,6 +46,8 @@ func _ready() -> void:
 func able(id: String) -> bool:
 	if bank.mute or not bank.has(id):
 		return false
+	if bank.sounds[id].has("recovered_files"):
+		return not bank.installed_recordings(id).is_empty()
 	var files: Array = bank.sounds[id].get("files",[])
 	return not files.is_empty() and bank.fetch(files[0])!=null
 
