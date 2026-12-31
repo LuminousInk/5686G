@@ -5,6 +5,7 @@ const Verge = preload("res://world/north/verge.gd")
 const Batch = preload("res://world/static_batch.gd")
 const PATCH := 80.0
 const REACH := 105.0
+const CLUMP_RADIUS := 4.25 # Covers the original +/-3 m jitter in both axes.
 # The road and rail masks extend five metres past the deck. Allow for
 # half a tuft (.33 m) plus the maximum gust in scrub.gdshader.
 const CLEARANCE := 5.5
@@ -97,21 +98,25 @@ func bunchgrass(at: Vector3, offset: float, detail: RandomNumberGenerator) -> vo
 	# Draw every original height, including for tufts rejected at the verge.
 	var straw := Color("98824f").lerp(Color("c9b476"),detail.randf())
 	var extra := detail.randi_range(2,5) if offset<35 and detail.randf()<.65 else 0
-	# A 3 m jitter in both axes fits inside a 4.25 m circle. Only project
-	# individual roots onto the splines if the clump meets a boundary.
-	# Town and San Antone use fixed survey bounds, independent of margin.
+	# Use the full site check near fixed town, river and reservation bounds.
+	# Elsewhere, query the road bins once for the whole clump first.
 	var local: Vector3 = at-relief.depot
 	var edge: bool = maxf(absf(local.x),absf(local.z))<235 or (relief.antone and local.z>6695)
-	edge = edge or absf(at.x)>2486 or landscape.excluded(at,CLEARANCE+4.25)
+	edge = edge or absf(at.x)>2486 or landscape.reserved(at,CLEARANCE+CLUMP_RADIUS)
 	for river in relief.crossings:
 		if absf(at.z-river.z)<100:
 			edge = true
+	var lanes := []
+	if not edge:
+		for road in landscape.roads:
+			if road.nearby(at,CLEARANCE+CLUMP_RADIUS):
+				lanes.append(road)
 	for i in 6+extra:
 		var dice := rng if i<6 else detail
 		var spread := 3.0 if i<6 else 1.6
 		var foot := at+Vector3(dice.randf_range(-spread,spread),0,dice.randf_range(-spread,spread))
 		var height := dice.randf_range(.28,.86) if i<6 else dice.randf_range(.24,.46)
-		if (edge and not clear_site(foot,CLEARANCE)) or Verge.keep_clear(foot,.5):
+		if (edge and not clear_site(foot,CLEARANCE)) or (lanes and on_verge(foot,lanes)) or Verge.keep_clear(foot,.5):
 			continue
 		var key := Vector2i(floori(foot.x/PATCH),floori(foot.z/PATCH))
 		if not patches.has(key):
@@ -121,14 +126,25 @@ func bunchgrass(at: Vector3, offset: float, detail: RandomNumberGenerator) -> vo
 		var tint := straw*detail.randf_range(.92,1.06)
 		tint.a = 1.
 		var angle := detail.randf()*PI
+		var spread_scale := lerpf(.65,1.,smoothstep(.24,.72,height))
 		for side in [-1,1]:
-			var width := Vector3(.27,0,.19*side).rotated(Vector3.UP,angle)
+			var width := Vector3(.27,0,.19*side).rotated(Vector3.UP,angle)*spread_scale
 			var a := foot-width
 			var b := foot+width
 			a.y = relief.grade(a.x,a.z)-.06
 			b.y = relief.grade(b.x,b.z)-.06
 			batch.blade(a,b,(b if side>0 else a)+Vector3.UP*height,tint)
 		blade = batch.template
+
+
+func on_verge(foot: Vector3, lanes: Array) -> bool:
+	# The entire five-metre road mask fits inside this clearance, so a
+	# single projection suffices. Lane splines are in the horizontal plane.
+	foot.y = 0.
+	for road in lanes:
+		if road.nearby(foot,CLEARANCE) and foot.distance_to(road.curve.get_closest_point(foot))<road.half+CLEARANCE:
+			return true
+	return false
 
 
 func reeds(river: Vector3) -> void:

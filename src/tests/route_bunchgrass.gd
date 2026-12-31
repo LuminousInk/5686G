@@ -2,6 +2,7 @@ extends SceneTree
 
 # XDG_DATA_HOME="$(mktemp -d)" LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 \
 # godot --headless --path src -s res://tests/route_bunchgrass.gd
+# Append -- --route-sweep to verify all 26 woodland cells.
 # Omit --headless to also measure rendered coverage with an orthographic lens.
 const Wood = preload("res://world/woodland.gd")
 var failures := 0
@@ -58,15 +59,21 @@ func run() -> void:
 	var repeat := Node3D.new()
 	first.build(world.scenery,sample,world.cell,world.plan.chunk)
 	again.build(world.scenery,repeat,world.cell,world.plan.chunk)
-	check(not first.trunks.is_empty() and first.trunks==again.trunks and has_trunks(chunk,first.trunks),"live solid trunk faces match both seeded builds")
+	var body := trunk_body(chunk,first.trunks)
+	check(not first.trunks.is_empty() and first.trunks==again.trunks and body!=null,"live solid trunk faces match both seeded builds")
 	var live := chunk.get_node("OakSavanna") as MeshInstance3D
 	check(live.mesh.get_faces()==sample.get_node("OakSavanna").mesh.get_faces(),"live oak and juniper geometry matches the rebuild")
-	check_patches(world,chunk,first,again)
-	var road: Vector3 = world.position+world.roads[0].at_north(7360)
+	check_patches(chunk,first,again)
+	var count := inspect(world,first)
+	check(count.x>0 and count.y>0,"Temple grounded tufts=%d, near I-35=%d, patches=%d" % [count.x,count.y,first.patches.size()])
+	if "--route-sweep" in OS.get_cmdline_user_args():
+		sweep(world)
+	var road: Vector3 = world.position+world.roads[0].at_north(-world.relief.depot.z)
 	await physics_frame
 	await physics_frame
 	var hit: Dictionary = game.ray(road+Vector3.UP*2,road-Vector3.UP,[])
 	check(hit.has("collider") and hit.collider.name==&"i35Pavement","Jolt ray lands on Temple pavement")
+	check(body!=null and hit_trunk(game,body,first.trunks),"Jolt ray strikes a live oak trunk")
 	if DisplayServer.get_name()!="headless":
 		await coverage(chunk,first)
 	sample.free()
@@ -75,24 +82,32 @@ func run() -> void:
 	quit(int(failures>0))
 
 
-func has_trunks(chunk: Node3D, faces: PackedVector3Array) -> bool:
+func trunk_body(chunk: Node3D, faces: PackedVector3Array) -> StaticBody3D:
 	for body in chunk.get_children():
 		if body is StaticBody3D and body.get_child_count()==1:
 			var hit := body.get_child(0) as CollisionShape3D
 			if hit and hit.shape is ConcavePolygonShape3D and hit.shape.get_faces()==faces:
-				return true
+				return body
+	return null
+
+
+func hit_trunk(game, body: StaticBody3D, faces: PackedVector3Array) -> bool:
+	for i in range(0,faces.size(),3):
+		var a := faces[i]
+		var b := faces[i+1]
+		var c := faces[i+2]
+		var center := body.to_global((a+b+c)/3.)
+		var normal := (b-a).cross(c-a).normalized()*.05
+		if game.ray(center+normal,center-normal,[]).get("collider")==body:
+			return true
 	return false
 
 
-func check_patches(world, chunk: Node3D, first: Wood, again: Wood) -> void:
+func check_patches(chunk: Node3D, first: Wood, again: Wood) -> void:
 	# The dummy renderer does not retain instance transforms. Inspect the
 	# generator's poses and check the real streamed batches separately.
 	var stable := first.patches.keys()==again.patches.keys()
 	var visible := first.patches.size()>1
-	var grounded := true
-	var safe := true
-	var tufts := 0
-	var roadside := 0
 	for key in first.patches:
 		var patch := first.patches[key]
 		var view := chunk.get_node_or_null("Prairie_%d_%d" % [key.x,key.y]) as MultiMeshInstance3D
@@ -101,22 +116,51 @@ func check_patches(world, chunk: Node3D, first: Wood, again: Wood) -> void:
 		visible = visible and view.material_override.get_shader_parameter("blade_reach")==Wood.REACH
 		visible = visible and view.visibility_range_end-view.visibility_range_end_margin>Wood.REACH+Wood.PATCH*.71
 		visible = visible and view.get_child_count()==0 and view.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	check(stable,"repeatable poses and dry tints per patch")
+	check(visible,"streamed patches retain full near coverage and a finite draw range")
+
+
+# Check every root with the full exclusion query, independent of the faster
+# clump-level road filtering. Each tuft is a pair of crossed triangles.
+func inspect(world, wood: Wood) -> Vector2i:
+	var counts := Vector2i.ZERO
+	for patch in wood.patches.values():
 		for i in patch.poses.size():
-			var pose := patch.poses[i]
+			var pose: Transform3D = patch.poses[i]
 			for p in [pose.origin,pose*Vector3.RIGHT]:
-				grounded = grounded and absf(p.y-world.relief.grade(p.x,p.z)+.06)<.002
+				if absf(p.y-world.relief.grade(p.x,p.z)+.06)>.002:
+					print("Ungrounded base ",p)
+					return Vector2i(-1,-1)
+			var tip := pose*Vector3(.5,1,0)
+			if tip.y<=world.relief.grade(tip.x,tip.z):
+				print("Buried tip ",tip)
+				return Vector2i(-1,-1)
 			if i%2:
 				continue
-			tufts += 1
 			var foot := pose*Vector3(.5,0,0)
 			var local: Vector3 = foot-world.relief.depot
-			safe = safe and maxf(absf(local.x),absf(local.z))>=122.5 and not world.scenery.excluded(foot,5.5)
+			if maxf(absf(local.x),absf(local.z))<122.5 or world.scenery.excluded(foot,5.5) or Wood.Verge.keep_clear(foot,.5):
+				print("Inside reserved area ",foot)
+				return Vector2i(-1,-1)
+			counts.x += 1
 			if world.roads[0].nearby(foot,23):
-				roadside += 1
-	check(stable,"repeatable poses and dry tints per patch")
-	check(grounded and safe,"both blade ends follow grade and roots clear depot, roads, rails and stops")
-	check(visible,"streamed patches retain full near coverage and a finite draw range")
-	check(tufts>0 and roadside>0,"Temple tufts=%d, near I-35=%d, patches=%d" % [tufts,roadside,first.patches.size()])
+				counts.y += 1
+	return counts
+
+
+func sweep(world) -> void:
+	var total := Vector2i.ZERO
+	for cell in 26:
+		var wood := Wood.new()
+		var holder := Node3D.new()
+		wood.build(world.scenery,holder,cell,world.plan.chunk)
+		var count := inspect(world,wood)
+		holder.free()
+		if count.x<=0:
+			check(false,"cell %d placement" % cell)
+			return
+		total += count
+	check(total.y>0,"26 woodland cells, grounded tufts=%d, near I-35=%d" % [total.x,total.y])
 
 
 # Render one real tall tuft from the streamed material at a constant screen
