@@ -31,13 +31,20 @@ func spot(field: String, value: Variant) -> Vector2:
 	return Vector2.INF
 
 
-func cells_fit() -> bool:
-	var physical := screen.get_viewport().get_screen_transform()*screen.get_global_transform_with_canvas()
+func cells_fit(surface: PadScreen, tube := false) -> bool:
+	var physical := root.get_screen_transform()*surface.get_global_transform_with_canvas()
 	var bounds := Rect2(Vector2.ZERO,root.size)
+	if tube:
+		var height := root.size.y*WristPad.GLASS.y/(2.*absf(WristPad.RAISED.z)*tan(deg_to_rad(Viewmodel.LENS*.5)))
+		var scale := height/WristPad.PAGE.y
+		physical = Transform2D.IDENTITY.scaled(Vector2.ONE*scale)
+		bounds = Rect2(Vector2.ZERO,WristPad.PAGE*scale)
 	var targets: Array[Rect2] = []
 	var tabs := []
 	var row := false
-	for hit in screen.spots:
+	var visible_rows := 0
+	var close := false
+	for hit in surface.spots:
 		var cell: Rect2 = physical*hit.rect
 		if not bounds.encloses(cell) or minf(cell.size.x,cell.size.y)<43.99:
 			print("BAD CELL ",hit," ",cell," at ",root.size)
@@ -46,15 +53,48 @@ func cells_fit() -> bool:
 			if cell.intersects(other):
 				return false
 		targets.append(cell)
-		for button in game.front.thumbs.pads:
+		for button in ([] if tube else game.front.thumbs.pads):
 			var r: float = button.r*1.18
 			if hit.rect.intersects(Rect2(button.at-Vector2.ONE*r,Vector2.ONE*r*2.)):
 				return false
 		if hit.has("tab"):
 			tabs.append(hit.tab)
-		if hit.has("row") and hit.row==game.pad.cursor:
-			row = true
-	return tabs==range(game.pad.TABS.size()) and spot("key","Tab").is_finite() and row
+		if hit.has("row"):
+			visible_rows += 1
+			row = row or hit.row==game.pad.cursor
+		close = close or hit.get("key","")=="Tab"
+	return tabs==range(game.pad.TABS.size()) and close and row and visible_rows>=mini(2,game.pad.row_count())
+
+
+# Exercise the real page at tube resolution without requiring owner artwork.
+# The nominal projection checks control size, not a rendered arm or a ray hit.
+func tube_layout() -> void:
+	key(KEY_I)
+	var tube := SubViewport.new()
+	tube.size = Vector2i(WristPad.PAGE)
+	tube.disable_3d = true
+	tube.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(tube)
+	var page := PadScreen.new()
+	page.game = game
+	page.kind = "pad"
+	page.base = 24
+	page.size = WristPad.PAGE
+	tube.add_child(page)
+	page.set_process(false)
+	for size in [Vector2i(1024,600),Vector2i(1280,720)]:
+		root.size = size
+		await settle()
+		var valid := true
+		for i in game.pad.TABS.size():
+			page.queue_redraw()
+			await settle()
+			valid = valid and game.pad.tab==i and cells_fit(page,true)
+			key(KEY_E)
+		check(valid,"Nominal wrist projection keeps 44 px touch targets at "+str(size))
+	tube.queue_free()
+	key(KEY_I)
+	await settle()
 
 
 func touch_route() -> void:
@@ -80,7 +120,7 @@ func touch_route() -> void:
 				break
 			tap(point)
 			await settle()
-			valid = valid and game.pad.tab==i and cells_fit()
+			valid = valid and game.pad.tab==i and cells_fit(screen)
 		check(valid,"Touch tabs, actions and selected row fit and clear the rail at "+str(size))
 	tap(spot("tab",0))
 	await settle()
@@ -230,6 +270,7 @@ func run() -> void:
 	await controls()
 	await motion()
 	if Front.touch:
+		await tube_layout()
 		await touch_route()
 	else:
 		await desktop_route()

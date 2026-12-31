@@ -2,8 +2,10 @@ extends SceneTree
 # Use a fresh XDG_DATA_HOME with LONESTAR_FRONT=1 LONESTAR_TOUCH=1
 # LONESTAR_NATIVE_DESK_LOGICAL_WINDOW=1. Run with LONESTAR_FIRST_WATCH=1 and 0.
 # godot --headless --path src --fixed-fps 60 -s res://tests/touch_play.gd
+# Append -- --touch-travel with First Watch enabled to test free travel.
 const Layout = preload("res://gameplay/thumbs_portrait_layout.gd")
 const Desk = preload("res://beta/desk_touch_geometry.gd")
+const Driver = preload("res://tests/touch_drive.gd")
 var beta
 var game
 var t: Thumbs
@@ -87,12 +89,16 @@ func run() -> void:
 	await scene_changed
 	beta = current_scene
 	await ticks()
-	if beta.startup:
-		await panel(beta.startup.title,"new")
-	else:
-		if not await preload("res://tests/touch_drive.gd").retry_title(self):
+	var free := "--touch-travel" in OS.get_cmdline_user_args()
+	if free:
+		if not check(beta.startup!=null,"First Watch free travel title") or not await Driver.free_travel(self):
 			quit(1)
 			return
+	elif beta.startup:
+		await panel(beta.startup.title,"new")
+	elif not await Driver.retry_title(self):
+		quit(1)
+		return
 	for i in 6000:
 		if is_instance_valid(beta.game) and not beta.menu.loading:
 			break
@@ -102,7 +108,9 @@ func run() -> void:
 		quit(1)
 		return
 	t = game.front.thumbs
-	if beta.startup:
+	if free:
+		check(beta.menu.running and not beta.menu.opened,"touch travel closes the desk on arrival")
+	elif beta.startup:
 		if not check(game.watch and game.watch.opening.phase=="treatment","New game reaches treatment"):
 			quit(1)
 			return
@@ -124,12 +132,12 @@ func run() -> void:
 		await movement()
 		if game.watch:
 			await first_watch()
-		else:
+		elif not free:
 			await combat()
 			await travel()
 			if not paused:
-				await preload("res://tests/touch_drive.gd").run(self)
-	print("TOUCH_PLAY watch=",beta.startup!=null," passed=",passed," failed=",failed)
+				await Driver.run(self)
+	print("TOUCH_PLAY watch=",beta.startup!=null," travel=",free," passed=",passed," failed=",failed)
 	if failed:
 		quit(1)
 	else:

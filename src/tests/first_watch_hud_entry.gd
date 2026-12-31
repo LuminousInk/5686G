@@ -147,6 +147,64 @@ func register(watch) -> bool:
 			"signed manifest returns to the HUD with three days of water and six of food")
 
 
+func switch_to_pad(game) -> bool:
+	for opening in [true,false]:
+		for pressed in [true,false]:
+			var event := InputEventJoypadButton.new()
+			event.button_index = JOY_BUTTON_BACK
+			event.pressed = pressed
+			root.push_input(event,true)
+			await process_frame
+		if not check(game.watch.logbook.visible==opening and game.watch.overlay.visible!=opening,
+				"controller View "+("opens" if opening else "closes")+" the yard record"):
+			return false
+	await process_frame
+	var cards: Dictionary = game.watch.overlay.layout.cards
+	return check(cards.has_all(["action","log"]) and cards.action.cap=="A" and cards.log.words.begins_with("View"),
+			"live controller input changes both the action and record hints")
+
+
+func track_supplies(game) -> bool:
+	var hud = game.watch.overlay
+	var book = game.watch.logbook
+	if phone:
+		for button in game.front.thumbs.pads:
+			if button.id=="Tab" and button.text=="TX77":
+				touch(button.at,true)
+				await process_frame
+				touch(button.at,false)
+				await process_frame
+				break
+	else:
+		if not await switch_to_pad(game):
+			return false
+		await key(KEY_TAB)
+	if not check(book.visible and not hud.visible and book.tab==0,"open the yard record from the HUD"):
+		return false
+	for step in 3:
+		await key(KEY_RIGHT)
+	if not check(book.tab==3 and book.selected=="pallet","supplies page selects the broken pallets"):
+		return false
+	await key(KEY_E)
+	for frame in 5:
+		await process_frame
+	if not check(not book.visible and hud.visible and game.convoy.tracked=="pallet"
+			and hud.pin=="pallet" and hud.position_3d.is_finite(),"confirmed supply pin returns to live wayfinding"):
+		return false
+	var cards: Dictionary = hud.layout.cards
+	if not check(cards.has("bearing") and "Salvage broken pallets" in cards.bearing.words and "\u00a0m" in cards.bearing.words
+			and "Tracking" in cards.bearing.words and not cards.has("guide") and not cards.has("notice"),
+			"one objective carries the tracking confirmation, location and distance"):
+		return false
+	if not check(cards_clear(hud,game.front.thumbs) if phone else cards.action.cap=="E" and cards.log.words.begins_with("Tab"),
+			"tracked objective clears touch controls" if phone else "keyboard hints return with keyboard input"):
+		return false
+	for frame in 360:
+		await process_frame
+	return check(hud.left==0 and cards.has("bearing") and "Salvage broken pallets" in cards.bearing.words
+			and "Tracking" not in cards.bearing.words,"tracking confirmation expires while the objective stays")
+
+
 func run() -> void:
 	var scratch := OS.get_environment("XDG_DATA_HOME").trim_suffix("/")
 	if not check(not scratch.is_empty() and ProjectSettings.globalize_path("user://").begins_with(scratch+"/")
@@ -212,5 +270,7 @@ func run() -> void:
 	for frame in 220:
 		await process_frame
 	if not check(hud.left==0 and hud.visible and hud.action==game.focus() and not hud.layout.cards.has("notice"),"notice expires and interaction stays current"):
+		return
+	if not await track_supplies(game):
 		return
 	await beta.shutdown()

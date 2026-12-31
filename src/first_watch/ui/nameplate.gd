@@ -169,8 +169,10 @@ func _compact_nameplate() -> void:
 	var columns := clampi(floori((width+6.)/46.),1,10)
 	var rows := ceili(float(keys.length())/columns)
 	var stacked := width<410.
-	var footer := 100. if stacked else 50.
-	var header := clampf(size.y-16.-footer-rows*50.,54.,96.)
+	# Two rows of 44 px actions and the 6 px gap need only 94 px.
+	# Leave room for all seven rows of keys at 320 x 480.
+	var footer := 94. if stacked else 50.
+	var header := clampf(size.y-16.-footer-rows*50.,48.,96.)
 	var step := minf(58.,(size.y-16.-header-footer)/rows)
 	var stride := (width+6.)/columns
 	var y := (size.y-header-step*rows-footer)*.5

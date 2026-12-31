@@ -16,19 +16,7 @@ static func retry_title(play) -> bool:
 	await play.process_frame
 	if not play.check(desk.loading,"touch starts New story at the stock title"):
 		return false
-	for i in 2500:
-		if is_instance_valid(play.beta.game) and desk.loading:
-			break
-		await play.process_frame
-	if not play.check(is_instance_valid(play.beta.game) and desk.loading,"stock load has a session"):
-		return false
-	play.tap(2,desk.get_global_transform_with_canvas()*desk.cancel_target().get_center())
-	for i in 2500:
-		if not desk.loading:
-			break
-		await play.process_frame
-	await play.ticks()
-	if not play.check(desk.opened and desk.campaign_entry(),"cancel loading back to title"):
+	if not await cancel_loading(play):
 		return false
 	start = desk.get_global_transform_with_canvas()*desk.front_page.box(0).get_center()
 	play.touch(3,start,true)
@@ -41,6 +29,43 @@ static func retry_title(play) -> bool:
 	play.check(not desk.loading,"dragging off New story cancels the tap")
 	play.tap(3,start)
 	return play.check(desk.loading,"New story accepts a touch after canceled load")
+
+
+static func free_travel(play) -> bool:
+	var desk = play.beta.menu
+	await play.panel(play.beta.startup.title,"travel")
+	await play.ticks()
+	if not play.check(desk.exploring and desk.opened,"touch opens the Travel desk"):
+		return false
+	var at: Vector2 = play.Desk.layout(desk.size).rows[0].get_center()
+	play.tap(2,at,true)
+	play.check(not desk.loading,"canceled destination ignored")
+	play.touch(2,at,true)
+	play.drag(2,at,Vector2.DOWN*60)
+	play.touch(2,at,false)
+	play.check(not desk.loading,"drag off destination ignored")
+	play.tap(2,at)
+	if not await cancel_loading(play):
+		return false
+	play.tap(2,at)
+	return play.check(desk.loading and desk.selected==0,"retry Boneyard by touch")
+
+
+static func cancel_loading(play) -> bool:
+	var desk = play.beta.menu
+	for i in 2500:
+		if is_instance_valid(play.beta.game) and desk.loading:
+			break
+		await play.process_frame
+	if not play.check(is_instance_valid(play.beta.game) and desk.loading,"loading has a session"):
+		return false
+	play.tap(2,desk.get_global_transform_with_canvas()*desk.cancel_target().get_center())
+	for i in 2500:
+		if not desk.loading:
+			break
+		await play.process_frame
+	await play.ticks()
+	return play.check(desk.opened and desk.campaign_entry(),"cancel returns to the initial menu")
 
 
 # Read the route, then cover the distance with the left stick.

@@ -18,7 +18,7 @@ func bracket(box: Rect2, drop := 12.0) -> void:
 	HudArt.line(self,Rect2(box.end.x-2,box.position.y,2,drop))
 
 
-func draw_rows(box: Rect2, rows: Array, chosen: int, side := -1, min_height := 0.) -> void:
+func draw_rows(box: Rect2, rows: Array, chosen: int, side := -1, min_height := 0., label := Callable()) -> void:
 	var tall := maxf(small+13.0,min_height)
 	if chosen<0:
 		tall = minf(tall,box.size.y/rows.size())
@@ -36,6 +36,9 @@ func draw_rows(box: Rect2, rows: Array, chosen: int, side := -1, min_height := 0
 		var base := strip.position+Vector2(0,roundf((strip.size.y+small*.68)*.5))
 		if row.mark:
 			HudArt.line(self,Rect2(strip.position.x+8,roundf(strip.get_center().y)-4,8,8),fade)
+		if label.is_valid():
+			label.call(self,strip,row,fade)
+			continue
 		var room := HudArt.font().get_string_size(row.value,HORIZONTAL_ALIGNMENT_LEFT,-1,small).x+18
 		# A long name steps down a little before it is cut.
 		var fit_wide := strip.size.x-room-26
