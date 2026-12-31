@@ -43,7 +43,7 @@ const SOURCE_PINS := {
 	"world/south/antone/v2/streets.gd":"fd5b15c185e91cad03f2df6962f0f5fc313770454495a2f65b670df176fd291e",
 	"world/south/antone/v2/ward.gd":"b841aee6a152252e8e639a231b7fd0f3e50fac33564b7ca5ec64277f43b9b4ac",
 	"world/south/antone/v2/water_street.gd":"bced55d3b73f3de32ef5b7461ffa5b50aebdc88e33a749433ecfc0ee12368ab2",
-	"world/south/antone/v2/weather.gd":"03aef085823fa3e521ed4b9db5d0de114ba67f37d0c0bfafbaa19d2b8eb63ef8",
+	"world/south/antone/v2/weather.gd":"8b6a453a2fb0254463e2f9ccd681e52ecf75d3d7d0257bf5b74ea7675b9897ed",
 }
 static var checked := false
 static var passed := false

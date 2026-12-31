@@ -32,6 +32,8 @@ static func front(light: Sky3D, blend: float, at: Vector3) -> void:
 # Wind drives dust off the north lip and west across the rail cut. Keep the
 # green particulate below the rim. Haze uses the same lighting as the terrain.
 static func fallout(root: Node3D,relief) -> void:
+	if Picture.simple():
+		return
 	for hit in preload("res://world/south/antone/v2/grade.gd").IMPACTS:
 		var floor_y: float = relief.grade(hit[0]+relief.depot.x,hit[1]+relief.depot.z)
 		var base := Vector3(hit[0],floor_y,hit[1])
