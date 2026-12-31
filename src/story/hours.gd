@@ -109,6 +109,7 @@ func _process(delta: float) -> void:
 	# The treatment pauses normal world processing before the first draw.
 	if watch_instant:
 		watch_hour_set.emit()
+		game.get_node("YardSet").refresh_profile_domes()
 
 
 # Hands the yard back the way a raid found it, at once.

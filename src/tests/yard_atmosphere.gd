@@ -68,6 +68,7 @@ func opening() -> void:
 	check(watch.opening.phase=="treatment" and hours.goal=="night","medical opening at night")
 	check(game.visual_preset==1 and yard.historical_sky.applied,"title preset reaches the session")
 	check(is_equal_approx(rig.env.background_energy_multiplier,.12),"alternate sky is already dark while treatment pauses the world")
+	check(hours.yard.dome.visible!=Historical.full_render(),"correct night dome before Get up")
 	watch.sub.activate("advance")
 	watch.sub.activate("advance")
 	watch.opening.tick(2.)
@@ -96,9 +97,13 @@ func opening() -> void:
 		var simple: bool = Picture.simple() or level==0
 		var correct: bool = sky.wall.mesh is ArrayMesh if simple else sky.paint.get_shader_parameter("steps")==[0,30,44][level]
 		check(correct and sky.cheap==simple and (sky.murk!=null)==(not simple and level==2) and storm.parts[0]==sky,"active storm follows level %d without restart" % level)
-	storm.seek(35.)
-	await process_frame
-	await process_frame
+		if level==2:
+			storm.seek(35.)
+			await process_frame
+			await process_frame
+			if not simple:
+				check(sky.murk.visible and is_equal_approx(rig.env.volumetric_fog_length,62.),"High borrows the volume inside the wall")
+	check(is_equal_approx(rig.env.volumetric_fog_length,clear[6]) and is_equal_approx(rig.env.volumetric_fog_density,clear[7]),"Low returns the volume during the storm")
 	check(storm.phase==Weather.Phase.INSIDE and Weather.sight<1. and rig.env.fog_density>clear[2] and sky.veil.visible,"storm still obscures vision")
 	switch_preset(watch)
 	check(GameSettings.visual_pending and game.visual_preset==0,"defer preset during Weather")
@@ -162,3 +167,15 @@ func draw_sky() -> void:
 	mat.set_shader_parameter("washed",.9)
 	var washed := await sample()
 	check(washed[0].r>washed[0].b and washed[0].r>night[0].r+.15,"storm veil draws above horizon")
+	# A depth probe at eight metres must remain in front of the veil, even
+	# with the different far clip value on Compatibility.
+	var probe := MeshInstance3D.new()
+	probe.mesh = QuadMesh.new()
+	probe.position.z = -8.
+	var green := StandardMaterial3D.new()
+	green.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	green.albedo_color = Color.GREEN
+	probe.material_override = green
+	root.add_child(probe)
+	var covered := await sample()
+	check(covered[0].g>.8 and covered[0].r<.1,"storm veil respects foreground depth")

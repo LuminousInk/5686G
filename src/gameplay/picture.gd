@@ -19,6 +19,10 @@ static func sky_detail(game) -> int:
 static func apply(game, level: int) -> void:
 	var env: Environment = game.get_parent().lighting.env
 	var view: Viewport = game.get_viewport()
+	# Free travel can change quality while the story clock is stopped.
+	var dome: MeshInstance3D = game.get_node("YardSet").dome
+	if dome and dome.mesh and dome.mesh.material is ShaderMaterial:
+		dome.mesh.material.set_shader_parameter("low_detail",simple() or level==0)
 	if simple():
 		apply_simple(env,view,level)
 		lighten(game,view,level)
