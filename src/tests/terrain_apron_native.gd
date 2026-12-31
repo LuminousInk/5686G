@@ -5,6 +5,8 @@ extends "res://tests/terrain_verge_native.gd"
 var lowest := INF
 var highest := -INF
 var samples := 0
+var interior := 0
+var contact := INF
 
 
 func sample(point: Vector3) -> void:
@@ -17,8 +19,35 @@ func sample(point: Vector3) -> void:
 	samples += 1
 
 
+# Each terrain split is planar between its lattice vertices. In addition
+# to the edge crossings, sample any lattice vertex strictly inside a road
+# triangle at the barycentrically interpolated height of the pavement.
+func interior_vertices(a: Vector3, b: Vector3, c: Vector3, step: float) -> void:
+	var origin := Vector2(a.x,a.z)
+	var u := Vector2(b.x,b.z)-origin
+	var v := Vector2(c.x,c.z)-origin
+	var determinant := u.cross(v)
+	if absf(determinant)<.000001:
+		lowest = -INF
+		return
+	var lower := a.min(b).min(c)/step
+	var upper := a.max(b).max(c)/step
+	for x in range(ceili(lower.x),floori(upper.x)+1):
+		for z in range(ceili(lower.z),floori(upper.z)+1):
+			var delta := Vector2(x,z)*step-origin
+			var s := delta.cross(v)/determinant
+			var t := u.cross(delta)/determinant
+			if s>0. and t>0. and s+t<1.:
+				var at := Vector3(x*step,a.y+(b.y-a.y)*s+(c.y-a.y)*t,z*step)
+				sample(at)
+				contact = minf(contact,collision_gap(at))
+				interior += 1
+
+
 func inspect_apron(body: StaticBody3D, start: int, end: int, max_fill: float) -> bool:
 	samples = 0
+	interior = 0
+	contact = INF
 	highest = -INF
 	lowest = INF
 	var shape := body.get_child(1).shape as ConcavePolygonShape3D
@@ -27,6 +56,7 @@ func inspect_apron(body: StaticBody3D, start: int, end: int, max_fill: float) ->
 	for i in range(0,faces.size(),3):
 		if -faces[i].z<start or -faces[i].z>end:
 			continue
+		interior_vertices(body.to_global(faces[i]),body.to_global(faces[i+1]),body.to_global(faces[i+2]),step)
 		for k in 3:
 			var a := body.to_global(faces[i+k])
 			var b := body.to_global(faces[i+(k+1)%3])
@@ -39,10 +69,25 @@ func inspect_apron(body: StaticBody3D, start: int, end: int, max_fill: float) ->
 				while cut<maxf(from,to):
 					sample(a.lerp(b,inverse_lerp(from,to,cut)))
 					cut += step
-	print("TERRAIN_APRON samples=",samples," minimum cover=",lowest," maximum deck fill=",highest)
-	if samples<1000 or lowest<.005:
+	print("TERRAIN_APRON samples=",samples," interior=",interior," interior Jolt cover=",contact,
+		" minimum cover=",lowest," maximum deck fill=",highest)
+	if samples<1000 or interior==0 or lowest<.005 or contact<=0.:
 		return fail("apron protrudes through highway")
 	return highest<max_fill or fail("excess fill beneath highway")
+
+
+func collision_gap(at: Vector3) -> float:
+	var top := at+Vector3.UP*12.
+	var base := at-Vector3.UP*12.
+	var exclude := [game.player.get_rid(),game.car.get_rid()]
+	var deck: Dictionary = game.ray(top,base,exclude)
+	if not deck or deck.collider.name!=&"i35Pavement":
+		return -INF
+	exclude.append(deck.collider.get_rid())
+	var soil: Dictionary = game.ray(top,base,exclude)
+	if soil.get("collider")!=world.terrain:
+		return -INF
+	return deck.position.y-soil.position.y
 
 
 func check_jolt(lane, stations: Array, offsets: Array) -> bool:
@@ -53,18 +98,11 @@ func check_jolt(lane, stations: Array, offsets: Array) -> bool:
 		var right := p.direction_to(lane.at_north(north+1.)).cross(Vector3.UP).normalized()
 		for offset in offsets:
 			var at: Vector3 = p+world.position+right*offset
-			var top := at+Vector3.UP*12.
-			var base := at-Vector3.UP*12.
-			var exclude := [game.player.get_rid(),game.car.get_rid()]
-			var deck: Dictionary = game.ray(top,base,exclude)
-			if not deck or deck.collider.name!=&"i35Pavement":
-				return fail("lost wheel contact at "+str(at))
-			exclude.append(deck.collider.get_rid())
-			var soil: Dictionary = game.ray(top,base,exclude)
-			if soil.get("collider")!=world.terrain:
-				return fail("lost ground at "+str(at))
+			var depth := collision_gap(at)
+			if depth<=0.:
+				return fail("lost deck or ground clearance at "+str(at))
 			if absf(offset)>=7.8:
-				gap = maxf(gap,deck.position.y-soil.position.y)
+				gap = maxf(gap,depth)
 			hits += 1
 	print("TERRAIN_APRON_JOLT contacts=",hits," outer step=",gap)
 	return gap<FPSController.STEP or fail("driveway step")
@@ -146,8 +184,10 @@ func run() -> void:
 	if not check_jolt(lane,range(720,766),[-7.8,-7.,-5.5,-4.]):
 		quit(1)
 		return
-	if not world.relief.austin and not await capitol(lane):
+	if world.relief.austin:
+		print("TERRAIN_APRON_SKIP original Capitol pad (alternate Congress grade active)")
+	elif not await capitol(lane):
 		quit(1)
 		return
-	print("TERRAIN_APRON_PASS")
+	print("TERRAIN_APRON_PASS Alamo, original Capitol tested=",not world.relief.austin)
 	quit()
