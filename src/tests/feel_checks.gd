@@ -82,6 +82,23 @@ static func menus(game) -> bool:
 	ok = ok and game.get_parent().garden.quality!=fsr and shell.values.has("fsr_scale")
 	GameSettings.nudge(game,"fsr",1)
 	ok = ok and game.get_parent().garden.quality==fsr
+	var prior := int(GameSettings.value("visual_preset"))
+	var quality := GameSettings.value("quality")
+	var preset_button: Button = shell.values.get("visual_preset",null)
+	if preset_button:
+		preset_button.pressed.emit()
+		if GameSettings.visual_available():
+			ok = ok and int(GameSettings.value("visual_preset"))==1-prior and game.visual_preset==1-prior
+			if game.visual_preset==1 and (DisplayServer.get_name()=="headless" or Picture.simple()):
+				ok = ok and GameSettings.text("visual_preset")=="Hyperrealism color"
+			preset_button.pressed.emit()
+			ok = ok and int(GameSettings.value("visual_preset"))==prior and game.visual_preset==prior
+		else:
+			ok = ok and int(GameSettings.value("visual_preset"))==prior and game.visual_preset==prior and GameSettings.visual_unavailable
+		ok = ok and GameSettings.value("quality")==quality
+		GameSettings.visual_unavailable = false
+	else:
+		ok = false
 	shell.close()
 	shell.feel_panel.toggle()
 	Feel.live.recoil = 2

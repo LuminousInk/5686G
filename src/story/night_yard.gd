@@ -115,7 +115,7 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	var at: Vector3 = game.get_viewport().get_camera_3d().global_position if game.get_viewport().get_camera_3d() else game.player.global_position
-	dome.visible = amount>.12
+	dome.visible = amount>.12 and not game.get_node("YardSet").historical_owns_sky()
 	dome.global_position = at
 	# The yard has one sun. The moon joins the scene only out where that sun is put away.
 	var out: bool = amount>.5 and game.corridor.daylight!=null

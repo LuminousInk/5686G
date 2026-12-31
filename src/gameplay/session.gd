@@ -4,6 +4,8 @@ const MAG := 12
 var player: FPSController
 var convoy := ConvoyState.new()
 var watch
+# Active world style is distinct from the saved choice while Weather borrows the light.
+var visual_preset := 0
 var bag := InventoryState.new()
 var weapon: Dictionary
 var enemies := {}
@@ -123,6 +125,8 @@ func _ready() -> void:
 	sounds.score = score
 	storm = Weather.new(self)
 	add_child(storm)
+	# Activate only after the authoritative Weather and Hours exist.
+	dressing.request_visual_preset(int(GameSettings.value("visual_preset")))
 	# Optional recovered Afterstorm service; First Watch still owns the opening.
 	if OS.get_environment("LONESTAR_AFTERSTORM_SERVICE")=="1":
 		var service_path := "res://afterstorm/current_service_access.gd"

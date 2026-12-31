@@ -42,7 +42,7 @@ func apply_quality(enabled: bool, persist := false) -> void:
 		config.save(SETTINGS)
 
 
-static func exterior(sky: Sky3D) -> void:
+static func exterior(sky: Sky3D, preset := 0) -> void:
 	var eye := CameraAttributesPractical.new()
 	eye.auto_exposure_enabled = true
 	eye.auto_exposure_min_sensitivity = 132
@@ -55,15 +55,24 @@ static func exterior(sky: Sky3D) -> void:
 	sky.environment.volumetric_fog_enabled = true
 	sky.environment.volumetric_fog_density = .00034
 	sky.environment.volumetric_fog_length = 122
-	# A low ambient contribution keeps shafts defined in shadowed interiors.
-	sky.environment.volumetric_fog_anisotropy = .48
-	sky.environment.volumetric_fog_ambient_inject = .12
-	sky.environment.volumetric_fog_temporal_reprojection_amount = .82
-	sky.sun.light_volumetric_fog_energy = 1.65
+	# Capture the shared exterior values before Claude's shaft overrides.
+	sky.set_meta("visual_preset_common",[sky.environment.volumetric_fog_anisotropy,sky.environment.volumetric_fog_ambient_inject,sky.environment.volumetric_fog_temporal_reprojection_amount,sky.sun.light_volumetric_fog_energy])
+	visual_preset(sky,preset)
 	sky.environment.ssao_enabled = true
 	sky.environment.ssil_enabled = true
 	sky.environment.ssil_intensity = .28
 	sky.environment.ssr_enabled = true
+
+
+# Only lens parameters: streamer, biome, weather and quality remain their own systems.
+static func visual_preset(sky: Sky3D, preset: int) -> void:
+	if not is_instance_valid(sky) or not sky.has_meta("visual_preset_common"):
+		return
+	var lens: Array = [.48,.12,.82,1.65] if preset==0 else sky.get_meta("visual_preset_common")
+	sky.environment.volumetric_fog_anisotropy = lens[0]
+	sky.environment.volumetric_fog_ambient_inject = lens[1]
+	sky.environment.volumetric_fog_temporal_reprojection_amount = lens[2]
+	sky.sun.light_volumetric_fog_energy = lens[3]
 
 
 static func occlude(parent: Node3D, center: Vector3, size: Vector3) -> void:

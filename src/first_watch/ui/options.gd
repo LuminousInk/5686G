@@ -3,7 +3,7 @@ extends "res://first_watch/ui/panel.gd"
 signal finished
 const GROUPS := ["Presentation","Controls","Audio"]
 const CHOICES := [
-	["motion","contrast","text","guidance","treatment"],
+	["motion","contrast","text","guidance","treatment","visual_preset"],
 	["sensitivity","fov","vibration","window","vsync"],
 	["master","sfx","speech","cues","music","radio"]
 ]
@@ -16,7 +16,8 @@ const HELP := {
 	"speech":"Keep written dialogue with or without the voices.",
 	"cues":"Controls the sounds of the TX-77 panel and its switches.",
 	"vibration":"Optional feedback on a connected controller.",
-	"fov":"Vertical field of view on foot, in degrees."
+	"fov":"Vertical field of view on foot, in degrees.",
+	"visual_preset":"Lighting style: * waits for the storm; ! means unavailable."
 }
 var page := 0
 var game
@@ -118,7 +119,7 @@ func _compact_options() -> void:
 	casework(Rect2(Vector2.ZERO,size),false)
 	var margin := 10.
 	var width := size.x-2.*margin
-	ink(Rect2(margin,8.,width,32.),"SETTINGS / TX-77",LABEL,24,gold,1)
+	ink(Rect2(margin,8.,width,32.),"PRESET AFTER STORM" if GameSettings.visual_pending else "PRESET UNAVAILABLE" if GameSettings.visual_unavailable else "SETTINGS / TX-77",LABEL,24,gold,1)
 	var tw := (width-16.)/3.
 	for i in GROUPS.size():
 		var id := "page%d"%i
@@ -127,9 +128,12 @@ func _compact_options() -> void:
 		ink(relief(r,page==i,page==i or cursor==id),GROUPS[i].to_upper(),LABEL,18,IVORY if page==i else gold,1,true)
 	var cols := 1 if size.x<560. else 2
 	var cell := (width-8.*(cols-1))/cols
+	var row_count := ceili(float(CHOICES[page].size())/cols)
+	var stride := minf(58.,maxf(48.,(size.y-66.-100.+4.)/row_count))
+	var row_height := stride-4.
 	for i in CHOICES[page].size():
 		var k: String = CHOICES[page][i]
-		var row := Rect2(margin+(i%cols)*(cell+8.),100.+floori(float(i)/cols)*58.,cell,52.)
+		var row := Rect2(margin+(i%cols)*(cell+8.),100.+floori(float(i)/cols)*stride,cell,row_height)
 		glass(row)
 		var label := ""
 		if Prefs.ROWS.has(k):
@@ -139,10 +143,11 @@ func _compact_options() -> void:
 				if q[0]==k:
 					label=q[1]
 		var value_width := row.size.x-104.
-		ink(Rect2(row.position+Vector2(52.,0.),Vector2(value_width,24.)),label,BODY,18,BONE,1)
-		ink(Rect2(row.position+Vector2(52.,24.),Vector2(value_width,27.)),Prefs.value(k),CRT,18,lime,1)
-		var minus := Rect2(row.position+Vector2(4.,4.),Vector2(44.,44.))
-		var plus := Rect2(row.end-Vector2(48.,48.),Vector2(44.,44.))
+		var half := row_height*.5
+		ink(Rect2(row.position+Vector2(52.,0.),Vector2(value_width,half)),label,BODY,18,BONE,1)
+		ink(Rect2(row.position+Vector2(52.,half),Vector2(value_width,half)),Prefs.value(k),CRT,18,lime,1)
+		var minus := Rect2(row.position+Vector2(4.,(row_height-44.)*.5),Vector2(44.,44.))
+		var plus := Rect2(row.position+Vector2(row.size.x-48.,(row_height-44.)*.5),Vector2(44.,44.))
 		target("-"+k,minus)
 		target("+"+k,plus)
 		ink(relief(minus,push("-"+k),cursor=="-"+k),"-",CRT,25,gold,1,true)

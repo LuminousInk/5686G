@@ -70,6 +70,7 @@ func show_state(next: String) -> void:
 
 func apply() -> void:
 	Picture.apply(game,level)
+	GameSettings.grade_exterior(game)
 
 func store() -> void:
 	tuned = true
