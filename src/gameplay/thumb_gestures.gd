@@ -8,6 +8,9 @@ var taps := {}
 var drive_presses := {}
 var first_shot := 0
 var repeat_wait := 0
+var firing_weapon := ""
+var page_down: InputEventScreenTouch
+var page_index := -1
 
 
 func reset() -> void:
@@ -15,25 +18,41 @@ func reset() -> void:
 	drive_presses.clear()
 	first_shot = 0
 	repeat_wait = 0
+	page_down = null
+
+
+func page_touch(game, event: InputEventScreenTouch) -> void:
+	if event.pressed and not event.canceled:
+		if not page_down:
+			page_down = event.duplicate()
+			page_index = game.news.page
+	elif page_down and event.index==page_down.index:
+		if not event.canceled and game.news.page==page_index:
+			Layout.page_touch(game,page_down)
+		page_down = null
 
 
 func tick(t) -> void:
 	if t.mode=="drive" and not drive_presses.is_empty():
 		# A tap completed between polls was visible to DriveInput for
 		# exactly one sample. Contacts still down remain ordinary holds.
-		for finger in drive_presses:
-			if drive_presses[finger]:
-				t.held.erase(finger)
+		for action in drive_presses:
+			t.held.erase(action)
 		drive_presses.clear()
 		t.fire = t.held.values().has("fire")
 	if t.mode!="walk":
 		return
 	if not (t.fire or first_shot or t.aim):
 		return
-	if not t.game.armory.can_aim():
+	# A tap or hold belongs to the equipped weapon at press time.
+	var ready: bool = t.game.armory.can_aim()
+	if (t.fire or first_shot) and (not ready or firing_weapon!=t.game.weapon.id):
+		if t.fire:
+			t.held.erase(t.held.find_key("fire"))
 		t.fire = false
-		t.aim = false
 		first_shot = 0
+	if not ready:
+		t.aim = false
 		return
 	if t.aim:
 		t.game.armory.aiming = true
@@ -59,19 +78,22 @@ func press(t, finger: int, at: Vector2) -> void:
 	for item in t.pads:
 		if at.distance_to(item.at)>item.r*1.18:
 			continue
+		# A fresh press can take over a completed, still unpolled tap.
+		t.held.erase(item.id)
 		if t.held.values().has(item.id):
 			return
 		if t.mode=="walk" and item.id in ["fire","aim"] and not t.game.armory.can_aim():
 			return
 		t.held[finger] = item.id
 		if t.mode=="drive" and item.id in ["fire","bomb"]:
-			drive_presses[finger] = false
+			drive_presses[item.id] = true
 		match item.id:
 			"fire":
 				t.fire = true
 				repeat_wait = 0
 				if t.mode=="walk":
 					first_shot = t.route.EARLY_TICKS
+					firing_weapon = t.game.weapon.id
 			"act": t.click(at)
 			"gas","brake","hand","boost","bomb": pass
 			_:
@@ -98,13 +120,13 @@ func press(t, finger: int, at: Vector2) -> void:
 
 
 func lift(t, finger: int, at: Vector2, canceled: bool) -> void:
-	if drive_presses.has(finger):
-		if not canceled:
-			drive_presses[finger] = true
-			return
-		drive_presses.erase(finger)
 	var id: String = t.held.get(finger,"")
 	t.held.erase(finger)
+	if drive_presses.has(id) and not canceled:
+		# DriveInput reads actions by value. Key this one-poll pulse by
+		# action instead of retaining a released (and reusable) finger.
+		t.held[id] = id
+		return
 	if finger==t.stick:
 		t.stick = -1
 		t.axis = Vector2.ZERO

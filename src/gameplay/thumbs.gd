@@ -19,6 +19,7 @@ var held := {}
 var decisions := preload("res://gameplay/thumb_decisions.gd").new()
 var pads := []
 var mode := ""
+var inventory_id := 0
 var walk_focus := ""
 static var keys: RegEx
 
@@ -71,6 +72,7 @@ func current() -> String:
 
 func release() -> void:
 	mode = current()
+	inventory_id = game.bag.get_instance_id()
 	axis = Vector2.ZERO
 	sprint = false
 	aim = false
@@ -86,20 +88,27 @@ func release() -> void:
 	game.armory.aiming = false
 
 
+func sync_context() -> void:
+	# Loading replaces the inventory even when both saves are on foot
+	# with the same gun. No old finger should act on that new session.
+	if current()!=mode or game.bag.get_instance_id()!=inventory_id:
+		release()
+
+
 func _notification(what: int) -> void:
 	if game and what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED]:
 		release()
 
 
 func _process(_delta: float) -> void:
-	if current()!=mode:release()
+	sync_context()
 	lay()
 	decisions.validate(self)
 	queue_redraw()
 
 
 func _physics_process(_delta: float) -> void:
-	if current()!=mode:release()
+	sync_context()
 	gestures.tick(self)
 
 
@@ -234,7 +243,7 @@ func click(at: Vector2) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
-		if current()!=mode:release()
+		sync_context()
 		# Descendant input runs before the beta host. Let its open Desk
 		# receive this exact event after releasing any held game input.
 		if mode=="travel_desk":return
@@ -246,17 +255,28 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		get_viewport().set_input_as_handled()
 		if mode=="page":
-			Layout.page_touch(game,event)
+			gestures.page_touch(game,event)
 			return
 		if event.pressed and not event.canceled:
-			gestures.press(self,event.index,event.position)
+			press(event.index,event.position)
 		else:
-			gestures.lift(self,event.index,event.position,event.canceled)
-		if current()!=mode:
-			release()
+			lift(event.index,event.position,event.canceled)
+		sync_context()
 	elif event is InputEventScreenDrag:
 		get_viewport().set_input_as_handled()
-		gestures.drag(self,event.index,event.position,event.relative)
+		drag(event.index,event.position,event.relative)
+
+
+func press(finger: int, at: Vector2) -> void:
+	gestures.press(self,finger,at)
+
+
+func lift(finger: int, at := Vector2.INF, canceled := false) -> void:
+	gestures.lift(self,finger,at,canceled)
+
+
+func drag(finger: int, at: Vector2, by: Vector2) -> void:
+	gestures.drag(self,finger,at,by)
 
 
 # Assaults are called from the yard, not from down the highway.

@@ -111,6 +111,11 @@ func run() -> void:
 		for page in 4:
 			await ticks(30)
 			check(game.news.reading() and game.news.page==page,"stock opening page "+str(page))
+			if page==0:
+				touch(5,t.size*.5,true)
+				tap(6,t.size*.5)
+				touch(5,t.size*.5,false,true)
+				check(game.news.page==0,"foreign and canceled taps leave the story page in place")
 			tap(0,t.size*.5)
 	await ticks(12)
 	if check(not paused and t.mode=="walk" and t.size==Vector2(480,320),"short landscape walk"):
@@ -253,6 +258,16 @@ func combat() -> void:
 	t.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	await ticks(20)
 	check(t.held.is_empty() and t.gaze<0 and not t.fire and game.rounds==n,"focus loss clears pending shot and owners")
+	key(KEY_F5)
+	if check(game.message=="Saved","ordinary save before buffered shot"):
+		var before: int = game.bag.get_instance_id()
+		tap(4,aim)
+		touch(1,look,true)
+		tap(2,fire)
+		key(KEY_F9)
+		await ticks(10)
+		check(game.bag.get_instance_id()!=before and game.rounds==n,"a rapid tap cannot fire into a restored save")
+		check(t.gaze<0 and not t.aim and not game.armory.aiming,"restoring also clears gaze and sights")
 
 
 func travel() -> void:

@@ -57,8 +57,12 @@ static func run(play) -> void:
 	await play.ticks()
 	play.check(car.guns.heat.roof_mount==0,"canceled mounted FIRE stays idle")
 	play.tap(8,play.pad("fire"))
+	# A recycled contact index must be free before the next input poll.
+	play.touch(8,look,true)
 	await play.ticks()
 	play.check(car.guns.heat.roof_mount>0 and not t.fire,"quick mounted FIRE reaches one poll")
+	play.check(t.gaze==8,"mounted tap immediately frees the finger index")
+	play.touch(8,look,false)
 	play.tap(9,play.pad("E"),true)
 	await play.ticks()
 	play.check(car.driving,"canceled EXIT stays in the truck")
