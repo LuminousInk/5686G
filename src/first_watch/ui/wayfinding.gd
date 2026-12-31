@@ -82,16 +82,20 @@ func _draw() -> void:
 	palette()
 	var record: ConvoyState = w.game.convoy
 	var first := record.day==1
+	var warning := _checkpoint_fault_rect() if fault else Rect2()
 	if first:
 		var center := size*.5
 		draw_circle(center,4.,Color(BLACK,.8),true,-1,true)
 		draw_circle(center,2.4,IVORY if not action else gold,true,-1,true)
 		if action:
 			_prompt(center)
-		if not record.active() or appearance>.0:
-			_heading(record)
-		elif guidance_hint:
-			_guidance_chip()
+		# A persistent save warning outranks only a redundant overlapping guide.
+		var guide_overlapped := _portrait_touch() and warning.intersects(Rect2(14.,size.y*.155,size.x-28.,60.))
+		if not guide_overlapped:
+			if not record.active() or appearance>.0:
+				_heading(record)
+			elif guidance_hint:
+				_guidance_chip()
 		if record.active():
 			_stocks()
 		elif not action and appearance>.0:
@@ -101,8 +105,8 @@ func _draw() -> void:
 			_toast(w.game.message)
 	if position_3d.is_finite():
 		_marker()
-	if fault:
-		_checkpoint_fault()
+	if warning.has_area():
+		_checkpoint_fault(warning)
 	if left>0 and report:
 		_toast(report)
 	if fade:
@@ -113,7 +117,7 @@ func _draw() -> void:
 # Keep a two-line persistent save recovery message inside the actual viewport.
 # Compact landscape uses the strip between the heading and reticle; portrait
 # uses the top strip above its guidance and supply cards.
-static func checkpoint_fault_bounds(viewport_size: Vector2, physical_size := Vector2.ZERO) -> Rect2:
+static func checkpoint_fault_bounds(viewport_size: Vector2, physical_size := Vector2.ZERO, blocked: Array[Rect2] = []) -> Rect2:
 	if viewport_size.x<=0. or viewport_size.y<=0.:
 		return Rect2()
 	# canvas_items stretching gives a small phone a larger logical viewport.
@@ -126,16 +130,54 @@ static func checkpoint_fault_bounds(viewport_size: Vector2, physical_size := Vec
 	var y := margin
 	if physical.x<820. and physical.x>=physical.y:
 		y = minf(96.,maxf(margin,physical.y-height-margin))
-	return Rect2(Vector2(physical.x-width-margin,y)*ratio,Vector2(width,height)*ratio)
+	# Prefer the first completely free physical strip; never cover a live touch hit area.
+	var candidates: Array[float] = [y]
+	for hit in blocked:
+		candidates.append(maxf(y,hit.end.y+5.))
+	candidates.sort()
+	for top in candidates:
+		var candidate_rect := Rect2(physical.x-width-margin,top,width,height)
+		if not Rect2(Vector2.ZERO,physical).encloses(candidate_rect):
+			continue
+		if not blocked.any(func(hit:Rect2):return hit.intersects(candidate_rect)):
+			return Rect2(candidate_rect.position*ratio,candidate_rect.size*ratio)
+	return Rect2()
 
 
-func _checkpoint_fault() -> void:
+func _checkpoint_physical_size() -> Vector2:
 	var physical := Vector2(get_window().size)
-	if physical.x<=0. or physical.y<=0.:
-		physical = size
-	var rect := checkpoint_fault_bounds(size,physical)
-	if not rect.has_area():
-		return
+	return physical if physical.x>0. and physical.y>0. else size
+
+
+func _checkpoint_fault_rect() -> Rect2:
+	var physical := _checkpoint_physical_size()
+	if size.x<=0. or size.y<=0.:
+		return Rect2()
+	var ratio := physical/size
+	var blocked: Array[Rect2] = []
+	if Front.touch and is_instance_valid(w.game.front.thumbs) and w.game.front.thumbs.visible:
+		var thumbs = w.game.front.thumbs
+		var to_local: Transform2D = get_global_transform_with_canvas().affine_inverse()*thumbs.get_global_transform_with_canvas()
+		for pad in thumbs.pads:
+			var radius:float = pad.r*1.18
+			var local:Rect2 = to_local*Rect2(pad.at-Vector2.ONE*radius,Vector2.ONE*radius*2.)
+			blocked.append(Rect2(local.position*ratio,local.size*ratio))
+	# Preserve live first-night supplies, reticle and prompt. Heading/guidance
+	# alone may temporarily yield when its actual rectangle overlaps the warning.
+	if w.game.convoy.day==1:
+		var reticle := Rect2(size*.5-Vector2(7,7),Vector2(14,14))
+		blocked.append(Rect2(reticle.position*ratio,reticle.size*ratio))
+		if _portrait_touch() and w.game.convoy.active():
+			var stock := Rect2(14.,size.y*.235,size.x-28.,38.)
+			blocked.append(Rect2(stock.position*ratio,stock.size*ratio))
+		if _portrait_touch() and action:
+			var prompt := Rect2(14.,size.y*.365,size.x-28.,56.)
+			blocked.append(Rect2(prompt.position*ratio,prompt.size*ratio))
+	return checkpoint_fault_bounds(size,physical,blocked)
+
+
+func _checkpoint_fault(rect: Rect2) -> void:
+	var physical := _checkpoint_physical_size()
 	var ratio := size/physical
 	var padding := 12.*ratio.x
 	var font_size := maxi(12,roundi(22.*ratio.y))
