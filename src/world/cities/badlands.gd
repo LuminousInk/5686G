@@ -3,6 +3,7 @@ extends RefCounted
 # Nonperiodic, world-space value noise. Jittering the domain at two different
 # scales avoids using a stretched copy of the cracked mud as the macro mask.
 const FUNCTIONS := """
+varying float tx_hollow;
 float tx_hash(vec2 p) {
 	vec3 h = fract(vec3(p.xyx)*vec3(.1031,.11369,.13787));
 	h += dot(h,h.yzx+19.19);
@@ -26,6 +27,27 @@ float tx_relief(vec2 p) {
 	n += tx_noise(p)*.14;
 	return n+tx_noise(tx_turn(p)*2.17)*.07;
 }
+"""
+
+# Centre the grade at the actual lattice vertex. The stock forward difference
+# shifts the lighting of a crest half a cell downhill. Fade back to the stock
+# normal before clipmap morphing, without displacing any terrain vertices.
+const GRADE := """
+	tx_hollow = 0.;
+	float reach = (_mesh_size+4.)*_vertex_spacing;
+	if (v_vertex_xz_dist<reach && scale==_vertex_spacing) {
+		ivec3 west_cell = get_index_coord(start_pos-vec2(1.,0.));
+		ivec3 north_cell = get_index_coord(start_pos-vec2(0.,1.));
+		if (west_cell.z>=0 && north_cell.z>=0) {
+			float west_h = texelFetch(_height_maps,west_cell,0).r;
+			float north_h = texelFetch(_height_maps,north_cell,0).r;
+			float local = 1.-smoothstep(.55*reach,reach,v_vertex_xz_dist);
+			vec2 bend = .5*(vec2(u,v)+vec2(west_h,north_h))-h;
+			tx_hollow = local*(bend.x+bend.y)/_vertex_spacing;
+			u -= local*bend.x;
+			v -= local*bend.y;
+		}
+	}
 """
 
 const GROUND := """
@@ -101,6 +123,11 @@ const GROUND := """
 	float breakline = smoothstep(.025,.121,slope+.024*seams);
 	float rind = smoothstep(.60,.84,basin+.21*strata_mask-.073*prairie);
 	float chalk = max(breakline,rind*(.18+.56*salt));
+	// Thin soil exposes chalk on convex shoulders. On the downslope side
+	// silt collects in shallow hollows, broken up by the cracked clay mask.
+	float bare = smoothstep(.018,.094,-tx_hollow)*(.28+.46*salt);
+	float fill = smoothstep(.012,.076,tx_hollow)*(1.-breakline);
+	chalk = max(chalk,bare)*(1.-.78*fill);
 	chalk = smoothstep(.09,.88,chalk+near_mask*(stone.g-.27)*.77);
 	soil = mix(soil,shelf,chalk);
 
@@ -110,7 +137,8 @@ const GROUND := """
 	float wash = (1.-smoothstep(20.,48.,bed+seams*7.))*(1.-smoothstep(312.,440.,abs(dx)));
 	vec3 silt = mix(vec3(.058,.038,.024),vec3(.268,.177,.094),smoothstep(.22,.76,seams));
 	silt *= mix(1.,.52+flakes*.66+clay.g*.32,near_mask);
-	soil = mix(soil,silt,drainage*.64*(1.-breakline));
+	float sediment = max(drainage*.64*(1.-breakline),fill*(.38+.43*flakes));
+	soil = mix(soil,silt,sediment);
 	float gravel = smoothstep(.55,.76,flakes+.28*(stone.r-.27))*near_mask;
 	soil = mix(soil,mix(silt*(.63+salt*.58),shelf,gravel*.65),wash);
 
@@ -119,12 +147,12 @@ const GROUND := """
 	damp *= wash*(1.-smoothstep(14.,24.,bed));
 	float scorch = smoothstep(.59,.78,tx_relief(gps*.0091)+.22*seams);
 	ALBEDO = soil*(.73+.5*strata_mask)*(1.-.55*scorch)*(1.-.47*damp);
-	ROUGHNESS = clamp(.92-.24*seams+.12*salt-.08*wash+.16*(flakes-.5)-.42*damp,.29,.99);
+	ROUGHNESS = clamp(.92-.24*seams+.12*salt-.08*wash+.16*(flakes-.5)-.42*damp+.08*fill,.29,.99);
 	SPECULAR = .28+.20*damp;
 	// Transform the projected rock sample back to Terrain3D tangent space.
 	vec2 rock_xy = vec2(dot(TBN[0],relief_n),dot(TBN[1],relief_n));
 	float exposed = max(chalk,gravel*wash);
-	normal_rough.xz = mix(earth_n*(.53-.22*tuft),rock_xy*.78,exposed)*near_mask;
+	normal_rough.xz = mix(earth_n*(.53-.22*tuft-.16*fill),rock_xy*.78,exposed)*near_mask;
 	normal_rough.y = 1.;
 """
 

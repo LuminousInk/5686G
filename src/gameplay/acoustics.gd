@@ -19,6 +19,7 @@ var tail := 0
 var tail_wait := 0.0
 var hush: AudioEffectLowPassFilter
 var shed_wind: AudioStreamPlayer
+var checked_shed := false
 var gusts := FastNoiseLite.new()
 var clock := 0.0
 var creak := 6.0
@@ -37,7 +38,7 @@ func _init(session, book: SoundBank) -> void:
 func _ready() -> void:
 	var walls := AudioEffectLowPassFilter.new()
 	walls.cutoff_hz = 950
-	add_bus("Behind","SFX",walls)
+	add_bus("Behind","World",walls)
 	var hall := AudioEffectReverb.new()
 	hall.room_size = .62
 	hall.damping = .42
@@ -46,7 +47,7 @@ func _ready() -> void:
 	hall.dry = .92
 	hall.wet = .17
 	hall.predelay_msec = 22
-	add_bus("Hall","SFX",hall)
+	add_bus("Hall","World",hall)
 	add_bus("Air","Ambience",AudioEffectLowPassFilter.new())
 	hush = AudioServer.get_bus_effect(AudioServer.get_bus_index("Air"),0)
 	for i in TAILS:
@@ -92,7 +93,7 @@ func inside() -> bool:
 
 # The way in for every placed sound. A wall between takes the top off it and some of the level.
 func place(voice: AudioStreamPlayer3D, point: Vector3) -> void:
-	if voice.bus!="SFX":
+	if voice.bus not in ["World","SFX"]:
 		return
 	if inside():
 		voice.bus = "Hall"
@@ -169,15 +170,18 @@ func _process(delta: float) -> void:
 
 # The shed's own low moan comes up as the open wind goes down.
 func breeze(gust: float) -> void:
-	if shelter>.06 and not shed_wind.playing:
+	if shelter>.06 and not bank.mute and not checked_shed:
+		# Missing optional takes should only cost one lookup per visit.
+		checked_shed = true
 		var stream := bank.pick("wind.shed")
 		if stream:
 			shed_wind.stream = bank.looped("wind.shed",stream)
 			shed_wind.play()
-	elif shelter<=.02 and shed_wind.playing:
+	elif shelter<=.02 and checked_shed:
+		checked_shed = false
 		shed_wind.stop()
 	if shed_wind.playing:
-		shed_wind.volume_db = float(bank.sounds["wind.shed"].gain)+linear_to_db(maxf(.001,shelter))+gust*4
+		shed_wind.volume_db = float(bank.sounds["wind.shed"].gain)+Feel.live.sfx_gain+linear_to_db(maxf(.001,shelter))+gust*4
 
 
 func distant() -> void:
@@ -185,5 +189,10 @@ func distant() -> void:
 	var row: Array = FAR.pick_random()
 	if randf()>row[1] or (night and row[0] in ["far.crow","work.hammer"]):
 		return
+	# A short wood creak only carries 35 m. Keep its source inside the
+	# audible radius, even at the top of the height range.
+	var reach := float(bank.sounds.get(row[0],{}).get("reach",SoundBank.REACH))
 	var way := Vector3.FORWARD.rotated(Vector3.UP,randf()*TAU)
-	bank.at(row[0],ear()+way*randf_range(45,80)+Vector3.UP*randf_range(0,8),0,1)
+	way.y = randf_range(0,.15)
+	var radius := minf(80.0,reach*.8)
+	bank.at(row[0],ear()+way.normalized()*randf_range(radius*.56,radius))

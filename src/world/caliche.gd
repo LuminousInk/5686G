@@ -47,6 +47,7 @@ func setup(profile) -> void:
 	if Roads.city():
 		extension += "uniform sampler2D road_city : source_color, repeat_enable, filter_linear_mipmap_anisotropic;\n"
 	code = code.replace("void vertex() {",extension+Badlands.FUNCTIONS+"void vertex() {")
+	code = code.replace("v_vertex.y = h;",Badlands.GRADE+"v_vertex.y = h;")
 	for axis in ["h","u","v"]:
 		var offset: String = {"h":"", "u":"+vec2(_vertex_spacing,0.)","v":"+vec2(0.,_vertex_spacing)"}[axis]
 		code = code.replace("mix("+axis+", ground_level,",
@@ -97,15 +98,11 @@ func generate(tile: Vector2i) -> void:
 	var image: Image = region.height_map
 	for y in PIXELS:
 		var z := tile.y*PIXELS+y
-		var az: float = z*STEP+relief.depot.z
+		var az: int = z*STEP+int(relief.depot.z)
 		for x in PIXELS:
 			var u := tile.x*PIXELS+x
-			var ax: float = u*STEP+relief.depot.x
-			var h: float = relief.ground(ax,az)
-			var radius := maxf(absf(u*STEP),absf(z*STEP))
-			if radius<116:
-				# Keep the pit/yard underlay and feather to just below the old apron edge.
-				h = lerpf(-.27,-.035,smoothstep(72.,88.,radius))*(1.-smoothstep(88.,116.,radius))
+			var ax: int = u*STEP+int(relief.depot.x)
+			var h: float = relief.terrain_node(ax,az)
 			image.set_pixel(x,y,Color(h,0,0))
 	region.height_map = image
 	region.height_range = Vector2(-140,350)

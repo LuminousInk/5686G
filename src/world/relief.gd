@@ -173,12 +173,38 @@ func ground(x: float, z: float) -> float:
 	return h
 
 
-# Cache only the lattice nodes queried by routes. Tiles use ground() directly.
+# Cache only the lattice nodes queried by routes.
 func node_height(x: int, z: int, lattice: Dictionary) -> float:
 	var key := Vector2i(x,z)
 	if not lattice.has(key):
 		lattice[key] = ground(x,z)
 	return lattice[key]
+
+
+# The yard has its own floor. Keep the buried terrain below it without
+# lowering the road, railway or settlement datum used by grade().
+func terrain_node(x: int, z: int, cached := false) -> float:
+	var radius := maxf(absf(x-depot.x),absf(z-depot.z))
+	if radius<116.:
+		return lerpf(-.27,-.035,smoothstep(72.,88.,radius))*(1.-smoothstep(88.,116.,radius))
+	return node_height(x,z,route_nodes) if cached else ground(x,z)
+
+
+# A gravel toe must tuck beneath both triangles. The road planner splits
+# NE-SW, Jolt NW-SE. On a saddle the two planes can differ by decimetres.
+func verge_floor(x: float, z: float) -> float:
+	var u := floori(x/STEP)*STEP
+	var v := floori(z/STEP)*STEP
+	var fx := (x-u)/STEP
+	var fz := (z-v)/STEP
+	var nw := terrain_node(u,v,true)
+	var ne := terrain_node(u+STEP,v,true)
+	var sw := terrain_node(u,v+STEP,true)
+	var se := terrain_node(u+STEP,v+STEP,true)
+	# Each diagonal assigns a different weight to the opposite corner.
+	var saddle := nw+se-ne-sw
+	var weight := minf(fx,fz) if saddle<0. else maxf(fx+fz-1.,0.)
+	return nw+(ne-nw)*fx+(sw-nw)*fz+saddle*weight
 
 
 # Sector workers pass a private cache. Terrain inputs are immutable after setup.

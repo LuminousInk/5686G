@@ -14,7 +14,7 @@ varying vec3 way;
 void vertex() {
 	way = VERTEX;
 	POSITION = PROJECTION_MATRIX * vec4(mat3(VIEW_MATRIX) * VERTEX, 1.0);
-	POSITION.z = POSITION.w * 0.00000055;
+	POSITION.z = POSITION.w * mix(CLIP_SPACE_FAR, 1.0, 0.00000055);
 }
 
 void fragment() {
@@ -28,7 +28,8 @@ void fragment() {
 	clean += vec3(1.0, 0.62, 0.28) * (0.45 * pow(toward, 4.0) + 1.8 * pow(toward, 110.0));
 	// The back of the wall, going away over somebody else.
 	float gone = max(dot(normalize(d.xz + vec2(0.0001)), heading), 0.0);
-	clean = mix(clean, vec3(0.50, 0.29, 0.155), 0.85 * smoothstep(0.35, 0.75, gone) * smoothstep(0.17 + 0.03 * sin(d.x * 19.0) + 0.02 * sin(d.x * 47.0), 0.02, up));
+	float crest = 0.17 + 0.03 * sin(d.x * 19.0) + 0.02 * sin(d.x * 47.0);
+	clean = mix(clean, vec3(0.50, 0.29, 0.155), 0.85 * smoothstep(0.35, 0.75, gone) * (1.0 - smoothstep(0.02, crest, up)));
 	float brown = murk;
 	ALBEDO = mix(clean, dirt, brown / max(brown + washed * (1.0 - brown), 0.001));
 	ALPHA = 1.0 - (1.0 - murk) * (1.0 - washed);

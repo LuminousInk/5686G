@@ -6,6 +6,8 @@ var output := ""
 var frames := PackedFloat64Array()
 var cursor := 0
 var last := 0
+var loading_last := 0
+var loading_peak := 0
 var refresh := 0
 var latest := {}
 
@@ -31,6 +33,11 @@ func _input(event: InputEvent) -> void:
 func _process(_dt: float) -> void:
 	var host = get_parent()
 	var now := Time.get_ticks_usec()
+	# Include the final interval before resume. This measures the complete
+	# loading frame, including scene setup, terrain and scheduler delays.
+	if loading_last:
+		loading_peak = maxi(loading_peak,now-loading_last)
+	loading_last = now if host.menu.loading else 0
 	if not host.game or get_tree().paused or host.menu.loading:
 		last = 0
 		return
@@ -62,6 +69,13 @@ func update_stats() -> void:
 		"city_publish_peak_ms": b.city_peak/1000.,
 		"combined_peak_ms": b.peak/1000.,
 		"over_budget_updates": b.over, "updates": b.updates,
+		"travel_publish_budget_ms": b.TRAVEL_US/1000.,
+		"travel_publish_peak_ms": b.travel_peak/1000.,
+		"travel_publish_pumps": b.travel_pumps,
+		"travel_publish_over_budget": b.travel_over,
+		"travel_sector_peak_ms": b.travel_sector_peak/1000.,
+		"travel_city_peak_ms": b.travel_city_peak/1000.,
+		"loading_frame_peak_ms": loading_peak/1000.,
 		"draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		"primitives": Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
 		"vram_bytes": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)

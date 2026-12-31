@@ -1,8 +1,7 @@
 class_name SoundBank
 extends Node
 
-# Recorded sounds and music from content/audio/library.json. The files live outside the repository,
-# so every call stays silent and harmless when they are missing.
+# Optional recordings from content/audio/library.json. Missing files stay silent.
 const BOOK := "audio/library.json"
 const PLACED := 18
 const FLAT := 8
@@ -10,7 +9,8 @@ const FLAT := 8
 const APART := 28
 const CROWD := 5
 const REACH := 90.0
-const LOUD := {"Music":-8.0,"SFX":0.0,"Ambience":-6.0}
+const Mix = preload("res://gameplay/sound_mix.gd")
+const LOUD := Mix.LEVELS
 
 var sounds := {}
 var tunes := {}
@@ -71,13 +71,7 @@ func _ready() -> void:
 
 
 static func make_buses() -> void:
-	for id in LOUD:
-		if AudioServer.get_bus_index(id)<0:
-			AudioServer.add_bus()
-			var at := AudioServer.bus_count-1
-			AudioServer.set_bus_name(at,id)
-			AudioServer.set_bus_send(at,"Master")
-			AudioServer.set_bus_volume_db(at,LOUD[id])
+	Mix.install()
 
 
 func has(id: String) -> bool:
@@ -95,15 +89,13 @@ func play(id: String, gain := 0.0, pitch := 1.0) -> void:
 
 # A sound somewhere in the world. Too far to hear, or one of a crowd, and it takes no voice.
 func at(id: String, point: Vector3, gain := 0.0, pitch := 1.0) -> void:
-	var stream := pick(id)
-	if not stream or placed.is_empty():
+	counts[id] = counts.get(id,0)+1
+	if mute or not sounds.has(id) or placed.is_empty() or not point.is_finite():
 		return
 	var reach := float(sounds[id].get("reach",REACH))
-	var far := 0.0
-	if room:
-		far = room.ear().distance_to(point)
-		if far>reach:
-			return
+	var far: float = room.ear().distance_to(point) if room else 0.0
+	if far>=reach:
+		return
 	var now := Time.get_ticks_msec()
 	if room and (now-int(began.get(id,-APART))<APART or placed.filter(func(node): return node.playing and node.get_meta("id","")==id).size()>=CROWD):
 		turned_away += 1
@@ -112,6 +104,10 @@ func at(id: String, point: Vector3, gain := 0.0, pitch := 1.0) -> void:
 	var node: AudioStreamPlayer3D = quiet_voice(loud)
 	if not node:
 		turned_away += 1
+		return
+	# A culled request must not load files or advance the last audible take.
+	var stream := recording(id)
+	if not stream:
 		return
 	began[id] = now
 	node.set_meta("id",id)
@@ -245,12 +241,12 @@ func _exit_tree() -> void:
 # Counts the call, then returns a variant that is not the one heard last, or null.
 func pick(id: String) -> AudioStream:
 	counts[id] = counts.get(id,0)+1
-	if mute or not sounds.has(id):
-		return null
-	# A partial install can contain a missing first take or a mixture of
-	# present and absent takes. Rotate only among streams that really load.
-	var installed := installed_recordings(id)
-	return fetch(choose_from(id,installed)) if not installed.is_empty() else null
+	return null if mute else recording(id)
+
+
+func recording(id: String) -> AudioStream:
+	var available := installed_recordings(id)
+	return fetch(choose_from(id,available)) if not available.is_empty() else null
 
 
 func installed_recordings(id: String) -> Array:
@@ -274,9 +270,9 @@ func choose(id: String) -> String:
 func choose_from(id: String, files: Array) -> String:
 	if files.is_empty():
 		return ""
-	var index := randi()%files.size()
+	var index := Mix.dice.randi()%files.size()
 	if files.size()>1 and index==last.get(id,-1):
-		index = (index+1+randi()%(files.size()-1))%files.size()
+		index = (index+1+Mix.dice.randi()%(files.size()-1))%files.size()
 	last[id] = index
 	return files[index]
 
@@ -291,32 +287,13 @@ func fetch(path: String) -> AudioStream:
 func looped(id: String, stream: AudioStream) -> AudioStream:
 	var key := "loop:"+id
 	if not streams.has(key):
-		var copy := stream.duplicate() as AudioStream
-		if "loop" in copy:
-			copy.loop = true
-		streams[key] = copy
+		streams[key] = Mix.loop_copy(stream)
 	return streams[key]
 
 
-# The first idle voice, else the one that has been sounding longest.
 func free_voice(pool: Array) -> Node:
-	var best: Node = pool[0]
-	var oldest := -1.0
-	for node in pool:
-		if not node.playing:
-			return node
-		var age: float = node.get_playback_position()
-		if age>oldest:
-			oldest = age
-			best = node
-	return best
+	return Mix.free_voice(pool)
 
 
 func dress(node: Node, id: String, stream: AudioStream, gain: float, pitch: float) -> void:
-	var entry: Dictionary = sounds[id]
-	var spread := float(entry.get("spread",0.0 if entry.get("loop",false) else .05))
-	node.stream = stream
-	node.volume_db = float(entry.get("gain",0))+gain+Feel.live.sfx_gain
-	node.pitch_scale = maxf(.05,pitch*randf_range(1-spread,1+spread))
-	var bus: String = entry.get("bus","SFX")
-	node.bus = bus if AudioServer.get_bus_index(bus)>=0 else "Master"
+	Mix.dress(node,id,sounds[id],stream,gain,pitch)

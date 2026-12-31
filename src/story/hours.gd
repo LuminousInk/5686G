@@ -1,6 +1,8 @@
 class_name Hours
 extends Node
 
+signal watch_hour_set
+
 # The act takes one night. Each beat has its hour, and the light eases from one to the next.
 # The yard's bounce light is baked for the afternoon, so it is turned down as the sun goes and a light grade does the rest.
 const LOOKS := {
@@ -38,11 +40,13 @@ var filled := 1.0
 var ambient := 1.0
 var bounced := {}
 var colour := Color.WHITE
+var daylight_haze: Color
 
 
 func _init(session) -> void:
 	game = session
 	name = "Hours"
+	daylight_haze = game.get_parent().lighting.env.fog_light_color
 	ramp.gradient = Gradient.new()
 	ramp.width = 128
 	ramp.use_hdr = false
@@ -56,6 +60,19 @@ func clock() -> String:
 	return CLOCK.get(game.story.quests["act1_timetable"].stage,"")
 
 
+# Take the daylight readings before either the first story beat or a saved
+# alternate preset changes them. The host has applied its quality level by now.
+func remember_day() -> void:
+	if strength>=0:
+		return
+	var light = game.get_parent().lighting
+	strength = light.sun.light_energy
+	colour = light.sun.light_color
+	height = light.sun.rotation_degrees.x
+	lamp = light.lamp.light_energy
+	ambient = light.env.ambient_light_energy
+
+
 func _process(delta: float) -> void:
 	# A storm brings its own light, so a raid inside one borrows nothing.
 	var raid: bool = game.yard.defense.active and game.storm.phase==Weather.Phase.CALM
@@ -67,12 +84,7 @@ func _process(delta: float) -> void:
 	if raid and goal in ["plain","noon","late"]:
 		goal = "raid"
 	var to: Array = LOOKS[goal]
-	var light = game.get_parent().lighting
-	if strength<0:
-		strength = light.sun.light_energy
-		colour = light.sun.light_color
-		height = light.sun.rotation_degrees.x
-		lamp = light.lamp.light_energy
+	remember_day()
 	var watch_instant: bool = game.watch!=null and now.is_empty()
 	if now.is_empty():
 		now = to.duplicate() if game.director.acting else LOOKS.plain.duplicate()
@@ -94,6 +106,10 @@ func _process(delta: float) -> void:
 	cast()
 	if watch_instant or not still or Engine.get_process_frames()%30==0:
 		tint()
+	# The treatment pauses normal world processing before the first draw.
+	if watch_instant:
+		watch_hour_set.emit()
+		game.get_node("YardSet").refresh_profile_domes()
 
 
 # Hands the yard back the way a raid found it, at once.
@@ -112,16 +128,28 @@ func rest() -> void:
 func cast() -> void:
 	var light = game.get_parent().lighting
 	light.sun.light_energy = strength*now[5]
-	light.sun.light_color = colour*now[4]
+	# The afternoon amber filter would cancel the blue of moonlight. Keep
+	# the lamps warm, but let the key and the horizon cool together.
+	var night := smoothstep(.24,.95,now[8])
+	light.sun.light_color = colour.lerp(Color("cad7ed"),night)*now[4]
+	if game.visual_preset==0 and game.storm.phase==Weather.Phase.CALM:
+		light.env.fog_light_color = daylight_haze.lerp(Color("8499b5"),night)
+		# The color-only preset can hand back a daylight snapshot even if
+		# the clock hasn't moved enough for fill() to update the probes.
+		if Picture.simple() and is_instance_valid(game.front):
+			light.env.ambient_light_energy = ambient*now[7]
 	light.sun.rotation_degrees.x = height+SINK*low
 	light.lamp.light_energy = lamp*now[6]
 	fill(light,now[7])
 	yard.set_dark(now[8])
+	yard.air.set_shader_parameter("sun",light.sun.global_basis.z)
 	var above = game.get_node("YardSet").dome
 	if above and above.mesh and above.mesh.material is ShaderMaterial:
-		# The pictured sky takes the hour's colour with the sun.
+		# Both the photographed and procedural skies follow the same sun.
 		var hue: Color = Color.WHITE.lerp(now[4],lerpf(.55,.25,low))*lerpf(.30,1.0,clampf(now[5],0,1))
 		above.mesh.material.set_shader_parameter("hour",Vector3(hue.r,hue.g,hue.b))
+		above.mesh.material.set_shader_parameter("sun",light.sun.global_basis.z)
+		above.mesh.material.set_shader_parameter("low_detail",Picture.sky_detail(game)==0)
 
 
 func tint() -> void:
@@ -161,7 +189,6 @@ func fill(light, level: float) -> void:
 		if skin is ShaderMaterial:
 			skin.set_shader_parameter("bounce_gain",BOUNCE*level)
 	if bounced.is_empty():
-		ambient = light.env.ambient_light_energy
 		for lamp in game.get_node("YardSet").get_children():
 			if lamp is OmniLight3D:
 				bounced[lamp] = lamp.light_energy

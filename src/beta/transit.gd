@@ -3,11 +3,12 @@ extends RefCounted
 # Stage only the camera and the static world. Gameplay, destination discovery,
 # inventory, truck and guide state stay at the old anchor until arrival.
 const STALL_MS := 15000
-const PUMP_US := 8500
+const PUMP_US := preload("res://world/publish_budget.gd").TRAVEL_US
 var published := {}
 var last_changed := 0
 var previous := []
 var stall_ms := STALL_MS
+var refresh_deadline := 0
 
 
 func busy(world, recovering := false) -> bool:
@@ -87,13 +88,14 @@ func drain(world, menu) -> String:
 			return "Travel stalled"
 		if busy(world,menu.returning):
 			stable = 0
-			var cutoff := Time.get_ticks_usec()+PUMP_US
-			while busy(world,menu.returning) and Time.get_ticks_usec()<cutoff:
+			world.budget.start_pump()
+			while busy(world,menu.returning) and world.budget.begin()>world.cities.RESERVE_US:
 				world.sectors._process(.016)
 				world.cities._process(.016)
 				# Yield to workers instead of spinning on a pair of empty queues.
 				if not has_work(world):
 					break
+			world.budget.end_pump()
 			await tree.process_frame
 			continue
 		# A frame counter alone is insufficient. Require two quiet physics
@@ -107,6 +109,18 @@ func drain(world, menu) -> String:
 		if stable>=2 and not busy(world,menu.returning) and not menu.cancelled:
 			return ""
 	return "Travel cancelled"
+
+
+func checkpoint(tree: SceneTree, menu) -> bool:
+	if not menu.cancelled and Time.get_ticks_usec()>=refresh_deadline:
+		await tree.process_frame
+		refresh_deadline = Time.get_ticks_usec()+PUMP_US
+	return menu.cancelled
+
+
+func stage(world, menu, at: Vector3) -> void:
+	refresh_deadline = Time.get_ticks_usec()+PUMP_US
+	await world.refresh(at,checkpoint.bind(world.get_tree(),menu))
 
 
 func run(host, index: int) -> String:
@@ -129,7 +143,7 @@ func run(host, index: int) -> String:
 	var parked: bool = game.car.freeze
 	game.car.freeze = true
 	player.position = landing
-	world.refresh(focus)
+	await stage(world,menu,focus)
 	menu.stage = "Publishing sectors and city blocks"
 	PhysicsServer3D.set_active(true)
 	NavigationServer3D.set_active(true)
@@ -144,7 +158,7 @@ func run(host, index: int) -> String:
 		menu.queue_redraw()
 		await world.get_tree().process_frame
 		player.position = anchor
-		world.refresh(anchor)
+		await stage(world,menu,anchor)
 		var recovery: String = await drain(world,menu)
 		if recovery:
 			# Never resume over missing ground. Leave a selectable travel desk.

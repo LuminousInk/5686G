@@ -10,12 +10,23 @@ static func simple() -> bool:
 	return RenderingServer.get_current_rendering_method()!="forward_plus"
 
 
+static func sky_detail(game) -> int:
+	if simple():
+		return 0
+	return game.front.level if is_instance_valid(game.front) else int(GameSettings.value("quality"))
+
+
 static func apply(game, level: int) -> void:
 	var env: Environment = game.get_parent().lighting.env
 	var view: Viewport = game.get_viewport()
+	# Free travel can change quality while the story clock is stopped.
+	var dome: MeshInstance3D = game.get_node("YardSet").dome
+	if dome and dome.mesh and dome.mesh.material is ShaderMaterial:
+		dome.mesh.material.set_shader_parameter("low_detail",simple() or level==0)
 	if simple():
 		apply_simple(env,view,level)
 		lighten(game,view,level)
+		keep_hour(game,env)
 		return
 	env.volumetric_fog_enabled = level==2
 	env.ssr_enabled = level==2
@@ -31,10 +42,23 @@ static func apply(game, level: int) -> void:
 		env.ambient_light_energy = .32
 	elif ambient>=0:
 		env.ambient_light_energy = ambient
+	keep_hour(game,env)
+	var sun: DirectionalLight3D = game.get_parent().lighting.sun
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if level==0 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_split_1 = .32 if level==0 else .13
+	sun.directional_shadow_max_distance = [36.,52.,64.][level]
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY if level>=1 else Environment.REFLECTION_SOURCE_DISABLED
 	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if level<2 else Viewport.SCALING_3D_MODE_BILINEAR
 	view.scaling_3d_scale = [.67,.8,1.0][level]
 	RenderingServer.directional_shadow_atlas_set_size([1024,2048,4096][level],true)
+
+
+# The quality controls select a daytime fill. Preserve the hour when the
+# player (or the automatic frame-rate check) changes level after dark.
+static func keep_hour(game, env: Environment) -> void:
+	var hours: Hours = game.director.hours
+	hours.ambient = env.ambient_light_energy
+	env.ambient_light_energy = hours.ambient*hours.filled
 
 
 static func apply_simple(env: Environment, view: Viewport, level: int) -> void:
@@ -60,6 +84,7 @@ static func lighten(game, view: Viewport, level: int) -> void:
 	view.mesh_lod_threshold = [6.0,3.0,1.5][level]
 	var sun: DirectionalLight3D = zone.lighting.sun
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if level<2 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_split_1 = .32
 	sun.directional_shadow_max_distance = [24.0,34.0,48.0][level]
 	zone.lighting.lamp.shadow_enabled = false
 	for part: GeometryInstance3D in zone.find_children("*","GeometryInstance3D",true,false):
