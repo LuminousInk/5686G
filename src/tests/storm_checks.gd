@@ -40,7 +40,6 @@ static func run(game, check: Callable) -> void:
 	storm.seek(40)
 	ok = ok and storm.depth_at(Vector3(0,0,-30))==1.0
 	check.call(ok,"storm: it crosses the yard from the south")
-	check.call(await retired_roof_rows(storm,tree),"storm: retired roof rows cannot stop the live wind loop")
 
 	# Eyes: everybody's, theirs and ours, and a lamp gives some of it back.
 	var open_range := Weather.reach(40,Vector3(5,0,30))
@@ -55,6 +54,7 @@ static func run(game, check: Callable) -> void:
 	check.call(ok and Weather.reach(12)<6,"storm: raiders, guards and turrets see less far, further where a lamp is lit")
 	game.targets.erase(raider)
 	raider.free()
+	check.call(await retired_roof_rows(storm,tree),"storm: retired roof rows cannot stop the live wind loop")
 
 	# Out in it, then under the shed roof.
 	storm.seek(20)
