@@ -121,7 +121,8 @@ func apron(st: SurfaceTool, a: Vector3, b: Vector3) -> void:
 # deck. Each section depends only on its station, including at cell seams.
 func shoulder(edge: Vector3, outward: Vector3) -> PackedVector3Array:
 	var ground: float = terrain_profile.grade(edge.x,edge.z)
-	var bridge := smoothstep(.26,.65,edge.y-ground)
+	var lift := edge.y-ground
+	var bridge := smoothstep(.26,.65,lift)
 	# Keep a slight outward batter on both fascia strips so their normals
 	# face away from the deck even on the mirrored side of a straight bridge.
 	var crest := edge+outward*lerpf(CREST_WIDTH,FASCIA_WIDTH*.48/.65,bridge)
@@ -129,9 +130,12 @@ func shoulder(edge: Vector3, outward: Vector3) -> PackedVector3Array:
 	var floor_y: float = terrain_profile.verge_floor(toe.x,toe.z)
 	# The straight toe between two stations can bridge a low lattice
 	# corner by up to .20 m on the surveyed routes. Bury one deck depth.
-	toe.y = lerpf(floor_y-.22,edge.y-.65,bridge)
+	# Fold the shoulder in before releasing the toe from the bank. The
+	# concrete return stays buried through the last sloping interval, then
+	# tapers to the free span's 65 cm fascia above the river.
+	toe.y = lerpf(floor_y-.22,edge.y-.65,smoothstep(.65,1.,lift))
 	# Follow crossfall without building a sharp ridge above either end.
-	var rise := minf(.21,edge.y-ground)
+	var rise := minf(.21,lift)
 	var crown := lerpf(edge.y,floor_y,CREST_WIDTH/VERGE_WIDTH)+rise*.14
 	crest.y = lerpf(clampf(crown,minf(edge.y,floor_y),maxf(edge.y,floor_y)),edge.y-.48,bridge)
 	return PackedVector3Array([crest,toe])

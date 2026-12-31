@@ -10,6 +10,7 @@ var spans := 0
 var saddles := 0
 var seams := 0
 var crossings := 0
+var banks := 0
 var seen := {}
 
 
@@ -206,6 +207,7 @@ func inspect(body: StaticBody3D, lane, cell: int) -> bool:
 		if i+12>pts.size() or pts[i+2]!=pts[i+6] or pts[i+5]!=pts[i+7]:
 			return fail("split shoulder")
 		var on_ground := true
+		var at_bank := false
 		for j in [0,1]:
 			var edge := pts[i+j]
 			var crest := pts[i+2+j*3]
@@ -213,16 +215,18 @@ func inspect(body: StaticBody3D, lane, cell: int) -> bool:
 			var width := Vector2(toe.x-edge.x,toe.z-edge.z).length()
 			if absf(absf(uv[i+8+j*3].x)-lane.half-width)>.002:
 				return fail("shoulder UV width at "+str(edge))
-			var station := Vector2(uv[i+j].x,uv[i+j].y)
+			var station := [lane.name,uv[i+j]]
 			if seen.has(station) and seen[station][0]!=cell:
 				if seen[station].slice(1)!=[edge,crest,toe]:
 					return fail("cell seam at "+str(edge))
 				seams += 1
 			seen[station] = [cell,edge,crest,toe]
 			var lift: float = edge.y-world.relief.grade(edge.x,edge.z)
-			on_ground = on_ground and lift<=.26
+			on_ground = on_ground and lift<=.65
+			at_bank = at_bank or (lift>.26 and lift<1.)
 			if lift>=.65:
-				if width>.021 or absf(edge.y-toe.y-.65)>.002:
+				var depth := edge.y-toe.y
+				if width>.021 or depth<.648 or depth>1.22 or (lift>=1. and absf(depth-.65)>.002):
 					return fail("bridge cut at "+str(edge))
 				var out := Vector3(toe.x-edge.x,0.,toe.z-edge.z).normalized()
 				if j==0 and (normals[i].dot(out)<.85 or normals[i+6].dot(out)<.85):
@@ -240,6 +244,16 @@ func inspect(body: StaticBody3D, lane, cell: int) -> bool:
 				ordinary += 1
 		if on_ground and not buried(body.to_global(pts[i+8]),body.to_global(pts[i+11])):
 			return false
+		if at_bank:
+			for t in [0.,.25,.5,.75,1.]:
+				var p := pts[i].lerp(pts[i+1],t)
+				if p.y-world.relief.grade(p.x,p.z)>.65:
+					continue
+				var toe := body.to_global(pts[i+8].lerp(pts[i+11],t))
+				var heights := floors(toe)
+				if not heights.is_finite() or minf(heights.x,heights.y)-toe.y<.005:
+					return fail("exposed bridge footing at "+str(toe))
+				banks += 1
 	return true
 
 
@@ -264,14 +278,17 @@ func run() -> void:
 				quit(1)
 				return
 		if north==2370:
+			if not inspect(world.chunks[4].get_node("sh130Pavement"),world.get_node("sh130"),4):
+				quit(1)
+				return
 			# The southwest cut contains the largest dip between two samples.
 			if not inspect(world.chunks[3].get_node("swPavement"),world.get_node("sw"),3):
 				quit(1)
 				return
-	if ordinary<500 or spans<20 or saddles<10 or seams<6 or crossings<100:
+	if ordinary<500 or spans<20 or banks<20 or saddles<10 or seams<6 or crossings<100:
 		fail("insufficient coverage")
 		quit(1)
 		return
 	print("TERRAIN_VERGE_PASS ordinary=",ordinary," fascia=",spans," saddles=",saddles,
-		" seams=",seams," interior=",crossings)
+		" seams=",seams," interior=",crossings," banks=",banks)
 	quit()
