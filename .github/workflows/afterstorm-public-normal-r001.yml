@@ -33,7 +33,7 @@ jobs:
           python - <<'PY'
           import os,json,subprocess
           pins=json.loads(os.environ["EXACT_PIN_JSON"])
-          assert len(pins)==52
+          assert len(pins)==62
           for p,want in pins.items():
               assert subprocess.check_output(["git","rev-parse","HEAD:"+p],text=True).strip()==want,p
           print("CURRENT_FIRST_WATCH_EXACT_PIN_PASS",len(pins))
