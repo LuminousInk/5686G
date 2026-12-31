@@ -14,6 +14,7 @@ var boots
 var prop: Node3D
 var rifle := false
 var last_heading := .0
+var hip_lag := .0
 var stepping := false
 var released := .0
 var lowered := .0
@@ -27,7 +28,7 @@ static func attach(actor, id: String):
 	if not ResourceLoader.exists(path,"PackedScene"):
 		return null
 	var s: Skeleton3D = actor.skel
-	for bone in ["pelvis","upperarm_r","lowerarm_r","hand_r","upperarm_l","lowerarm_l","hand_l"]:
+	for bone in ["pelvis","spine_01","upperarm_r","lowerarm_r","hand_r","upperarm_l","lowerarm_l","hand_l"]:
 		if s.find_bone(bone)<0:
 			return null
 	var scene := load(path) as PackedScene
@@ -101,7 +102,14 @@ func clip(player: AnimationPlayer, id: String) -> String:
 # Camp bodies pivot at fixed marks. Respond to the actual turn, keeping
 # brief glances still and letting a spoken line take priority immediately.
 func step(actor, delta: float) -> void:
-	var speed := absf(angle_difference(last_heading,actor.rotation.y))/maxf(.001,delta)
+	if not actor.anim.active or not actor.is_visible_in_tree():
+		last_heading = NAN
+		hip_lag = .0
+		boots.reset()
+		released = 1.
+		return
+	var turn := .0 if is_nan(last_heading) else angle_difference(last_heading,actor.rotation.y)
+	var speed := absf(turn)/maxf(.001,delta)
 	last_heading = actor.rotation.y
 	if stepping and actor.action!="walk":
 		stepping = false
@@ -113,9 +121,19 @@ func step(actor, delta: float) -> void:
 	if stepping:
 		released = released+delta if speed<.9 else .0
 		if released>.1 or not free_to_turn:
-			actor.pose("rest",.2)
+			# The longer carry stride needs time for the rear boot to settle.
+			actor.pose("rest",.32)
 			stepping = false
 	carrying = actor.action in POSES and actor.reach.points.is_empty()
+	# A visitor crossing behind the post can swing its heading by nearly
+	# half a turn in a few frames. Let the shoulders lead the boot pivot.
+	if stepping and free_to_turn:
+		hip_lag -= turn
+	hip_lag = clampf(move_toward(hip_lag,.0,delta*5.6),-1.12,1.12) if carrying and free_to_turn else .0
+	if carrying and free_to_turn:
+		boots.turn(stepping,delta)
+	else:
+		boots.reset()
 	lowered = move_toward(lowered,1. if actor.action=="talk" or actor.reach.attention>0. else .0,delta*4.)
 
 
@@ -126,6 +144,14 @@ func _process_modification() -> void:
 	prop.visible = carrying
 	if not carrying:
 		return
+	if not is_zero_approx(hip_lag):
+		var hips := s.find_bone("pelvis")
+		var spine := s.find_bone("spine_01")
+		var pose := s.get_bone_global_pose(hips)
+		s.set_bone_global_pose(hips,pose.rotated(Vector3.UP,hip_lag))
+		var upper := s.get_bone_global_pose(spine)
+		upper.basis = Basis(Vector3.UP,-hip_lag*.58)*upper.basis
+		s.set_bone_global_pose(spine,upper)
 	boots.ground(s)
 	var left := s.get_bone_global_pose(s.find_bone("upperarm_l")).origin
 	var right := s.get_bone_global_pose(s.find_bone("upperarm_r")).origin

@@ -114,6 +114,7 @@ func opening() -> bool:
 		var part: MeshInstance3D = actor.skel.find_child("CoatFeet*",false,false)
 		var hands: MeshInstance3D = actor.skel.get_node("Hands")
 		records[id] = {"frames":0,"clips":{},"baked":baked,"floor":0.,"miss":0.,"skin":0.,"height":0.,
+			"slide":0.,"previous":[],"support":0,"release":0,
 			"last":"","age":0,"feet":part.mesh.surface_get_arrays(0),"hands":hands.mesh.surface_get_arrays(0),"bind":part.skin}
 		actor.stance.modification_processed.connect(sample.bind(id))
 	await press(KEY_ENTER)
@@ -155,6 +156,8 @@ func sample(id: String) -> void:
 	if not prop.is_visible_in_tree():
 		return
 	r.frames += 1
+	if id=="deacon":
+		measure_turn(s,r,actor.action=="walk")
 	var clip: String = actor.anim.current_animation
 	r.clips[clip] = int(r.clips.get(clip,0))+1
 	var targets: Array[Vector3] = []
@@ -192,6 +195,23 @@ func sample(id: String) -> void:
 			nearest[j] = minf(nearest[j],point.distance_to(targets[j]))
 	for j in targets.size():
 		r.skin = maxf(r.skin,nearest[j])
+
+
+# Track the lower ankle-to-ball midpoint in world space through the turn
+# and return blend. Keep the same foot when both are level.
+func measure_turn(s: Skeleton3D, r: Dictionary, turning: bool) -> void:
+	var feet: Array[Vector3] = []
+	for side in ["l","r"]:
+		var ankle := s.get_bone_global_pose(s.find_bone("foot_"+side)).origin
+		var ball := s.get_bone_global_pose(s.find_bone("ball_"+side)).origin
+		feet.append(s.to_global(ankle.lerp(ball,.5)))
+	if absf(feet[0].y-feet[1].y)>.008:
+		r.support = 0 if feet[0].y<feet[1].y else 1
+	r.release = 32 if turning else maxi(0,r.release-1)
+	if r.release>0 and not r.previous.is_empty():
+		var movement: Vector3 = feet[r.support]-r.previous[r.support]
+		r.slide = maxf(r.slide,movement.slide(Vector3.UP).length())
+	r.previous = feet
 
 
 func skin_vertex(data: Array, mats: Array[Transform3D], i: int) -> Vector3:
@@ -255,6 +275,8 @@ func run() -> void:
 		check(r.frames>100 and r.clips.has("talk") and r.floor<.015,id+" skinned support boot within 15 mm")
 		check(r.miss<.01 and r.skin<.035,id+" moving palm and weighted hand stay on the prop")
 		if id=="deacon":
+			print("WATCH_PIVOT peak_midfoot_travel=",r.slide)
+			check(r.slide<.05,"support midpoint moves under 5 cm per frame at 60 Hz")
 			check(r.height>.02 and r.clips.has("watch/Walk_Carry_Loop" if r.baked else "walk"),"turn steps with expected clip and visible foot lift")
 		actor.stance.modification_processed.disconnect(sample.bind(id))
 	print("WATCH_STANCE_RESULT passed=%d failed=%d" % [passed,failed])

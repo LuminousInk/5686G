@@ -216,7 +216,7 @@ func caption_expression(delta: float) -> Vector2:
 
 
 func _process(delta: float) -> void:
-	if stance and anim.active and is_visible_in_tree():
+	if stance:
 		stance.step(self,delta)
 	if not facial_motion or not is_visible_in_tree() or not skel:
 		return
