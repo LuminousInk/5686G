@@ -14,6 +14,8 @@ var origin := ""
 
 func _ready() -> void:
 	super()
+	if OS.has_feature("mobile") or OS.get_environment("LONESTAR_TOUCH")!="" or (OS.has_feature("web") and OS.has_feature("owner_preview") and OS.has_feature("owner_web")):
+		fit_authored()
 	hide()
 
 
