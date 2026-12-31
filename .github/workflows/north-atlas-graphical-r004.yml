@@ -1,0 +1,153 @@
+name: North atlas native graphical witness (source only)
+on:
+  push:
+    branches: [dot/north-atlas-graphical-r004-evidence]
+    paths: [.github/workflows/north-atlas-graphical-r004.yml]
+permissions:
+  contents: read
+jobs:
+  atlas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install exact Godot and software display
+        working-directory: ${{ runner.temp }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-utils libgl1-mesa-dri fonts-dejavu-core
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          python -m pip install Pillow==13.0.0
+      - name: Prepare isolated real atlas capture witness
+        shell: bash
+        run: |
+          cat > src/tests/north_atlas_graphical_runtime.gd <<'GDSCRIPT'
+          extends SceneTree
+          var receipts: Array = []
+          var atlas
+          var world
+          var game
+          func _initialize()->void:
+           run.call_deferred()
+          func capture(label:String, dims:Vector2i, at:Vector2, zoom:float, want:Array)->bool:
+           root.content_scale_size=dims
+           DisplayServer.window_set_size(dims)
+           for i in 8:await process_frame
+           atlas.center=at
+           atlas.zoom=zoom
+           atlas.pointer=Vector2(-100,-100)
+           atlas.queue_redraw()
+           for i in 3:await process_frame
+           await RenderingServer.frame_post_draw
+           if atlas.size.distance_to(Vector2(dims))>.1:
+            print("ATLAS_VIEWPORT_MISMATCH ",atlas.size," expected ",dims)
+            return false
+           var rows: Array=[]
+           var layout: Array=atlas.label_layout(atlas.discovered_labels())
+           for id:String in want:
+            var title:String=world.sectors.catalog[id].title
+            var hits:=layout.filter(func(x):return x[1]==title)
+            if hits.size()!=1:return false
+            var rect:Rect2=hits[0][3]
+            if not Rect2(Vector2.ZERO,atlas.size).encloses(rect):return false
+            rows.append({"title":title,"rect":[rect.position.x,rect.position.y,rect.size.x,rect.size.y]})
+           if want.is_empty() and layout.any(func(x):return x[1] in ["Tin Wing Filling Station","Glen Rose Rinse Gate"]):return false
+           var image:=root.get_texture().get_image()
+           if image.is_empty() or image.get_size()!=dims:return false
+           if image.save_png("user://"+label+".png")!=OK:return false
+           receipts.append({"name":label,"size":[dims.x,dims.y],"rows":rows})
+           print("ATLAS_FRAME_PASS ",label," ",dims," labels=",rows.size())
+           return true
+          func map_point(id:String)->Vector2:
+           var row:Dictionary=world.sectors.catalog[id]
+           return Vector2(row.xz[0]-world.position.x,row.xz[1]-world.position.z)
+          func run()->void:
+           var scene=load("res://main.tscn").instantiate()
+           root.add_child(scene)
+           for i in 20:await physics_frame
+           game=scene.get_node("Game")
+           world=game.corridor
+           atlas=world.atlas
+           if not is_instance_valid(atlas) or atlas.visible:quit(2);return
+           if "tin_wing" in game.progress.beacons or "rinse" in game.progress.beacons:quit(2);return
+           atlas.toggle()
+           var midpoint:Vector2=(map_point("tin_wing")+map_point("rinse"))*.5
+           if not await capture("north-before",Vector2i(1280,720),midpoint,8.,[]):quit(2);return
+           for id in ["tin_wing","rinse"]:
+            world.discover(world.sectors.location(id,[0,0,0]))
+           if not "tin_wing" in game.progress.beacons or not "rinse" in game.progress.beacons:quit(2);return
+           if not await capture("north-landscape",Vector2i(1280,720),midpoint,8.,["tin_wing","rinse"]):quit(2);return
+           if not await capture("north-desktop",Vector2i(1600,900),midpoint,8.,["tin_wing","rinse"]):quit(2);return
+           # Physical portrait: same actual sector, pan its marker to right-top.
+           var portrait:=Vector2(720,1280)
+           var pixel_ratio:float=(portrait.y-50.)/atlas.VIEW.size.y*12.
+           var edge:Vector2=map_point("tin_wing")-(Vector2(portrait.x-4.,4.)-portrait*.5)/pixel_ratio
+           if not await capture("north-portrait-edge",Vector2i(portrait),edge,12.,["tin_wing"]):quit(2);return
+           var f:=FileAccess.open("user://north-atlas-frames.json",FileAccess.WRITE)
+           f.store_string(JSON.stringify(receipts))
+           f.close()
+           print("NORTH_ACTUAL_ATLAS_GRAPHICAL_PASS")
+           quit(0)
+          GDSCRIPT
+      - name: Actual source import and ordinary focused atlas tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/atlas-data"
+          godot --headless --path src --import 2>&1 | tee atlas-import.log
+          ! grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error' atlas-import.log
+          godot --headless --path src --script res://tests/north_atlas_labels.gd 2>&1 | tee atlas-layout.log
+          grep -q NORTH_DISCOVERED_ATLAS_LABELS_PASS atlas-layout.log
+          ! grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error' atlas-layout.log
+      - name: Render actual native atlas under software OpenGL
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          LP_NUM_THREADS: '2'
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/atlas-data"
+          export ROUNDHOUSE_TEST_SAVE="$RUNNER_TEMP/atlas-checkpoint.json"
+          timeout 240s xvfb-run -a -s '-screen 0 1920x1440x24' godot --path src --rendering-method gl_compatibility --resolution 1280x720 --script res://tests/north_atlas_graphical_runtime.gd 2>&1 | tee atlas-render.log
+          grep -q NORTH_ACTUAL_ATLAS_GRAPHICAL_PASS atlas-render.log
+          ! grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error' atlas-render.log
+          mkdir -p atlas-evidence
+          find "$XDG_DATA_HOME" -type f \( -name 'north-*.png' -o -name 'north-atlas-frames.json' \) -exec cp {} atlas-evidence/ \;
+          python - <<'PY'
+          import json, pathlib, math
+          from PIL import Image, ImageChops
+          root=pathlib.Path("atlas-evidence")
+          frames=json.loads((root/"north-atlas-frames.json").read_text())
+          assert len(frames)==4
+          images={}
+          for frame in frames:
+              im=Image.open(root/(frame["name"]+".png")).convert("RGB")
+              assert list(im.size)==frame["size"] and len(im.getcolors(1000000) or [])>32
+              images[frame["name"]]=im
+              for row in frame["rows"]:
+                  x,y,w,h=row["rect"]; crop=(math.floor(x),math.floor(y),math.ceil(x+w),math.ceil(y+h))
+                  assert 0<=crop[0]<crop[2]<=im.width and 0<=crop[1]<crop[3]<=im.height
+                  pix=im.crop(crop)
+                  gold=sum(r>=160 and g>=100 and r>b+45 and g>b+25 for r,g,b in pix.getdata())
+                  assert gold>=15,(frame["name"],row["title"],gold)
+                  if frame["name"]=="north-landscape":
+                      delta=ImageChops.difference(pix,images["north-before"].crop(crop))
+                      assert sum(max(v)>25 for v in delta.getdata())>=20
+                  print("ACTUAL_ATLAS_FRAME_INK_PASS",frame["name"],row["title"],gold)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: north-atlas-native-graphical-source-evidence
+          path: |
+            atlas-evidence/
+            atlas-import.log
+            atlas-layout.log
+            atlas-render.log
+          retention-days: 7
