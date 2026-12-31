@@ -90,7 +90,6 @@ func run() -> void:
 	if beta.startup:
 		await panel(beta.startup.title,"new")
 	else:
-		key(KEY_ENTER)
 		if not await preload("res://tests/touch_drive.gd").retry_title(self):
 			quit(1)
 			return

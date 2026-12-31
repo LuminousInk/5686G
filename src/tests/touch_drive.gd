@@ -4,6 +4,18 @@ extends RefCounted
 # Loading can leave the game and raw touch handler alive behind the title.
 static func retry_title(play) -> bool:
 	var desk = play.beta.menu
+	# On first boot the stock menu uses Godot's emulated mouse. Inject
+	# a screen contact through Input so that conversion actually happens.
+	var start: Vector2 = desk.get_global_transform_with_canvas()*desk.front_page.box(0).get_center()
+	for down in [true,false]:
+		var e := InputEventScreenTouch.new()
+		e.position = play.root.get_screen_transform()*start
+		e.pressed = down
+		Input.parse_input_event(e)
+		Input.flush_buffered_events()
+	await play.process_frame
+	if not play.check(desk.loading,"touch starts New story at the stock title"):
+		return false
 	for i in 2500:
 		if is_instance_valid(play.beta.game) and desk.loading:
 			break
@@ -18,13 +30,13 @@ static func retry_title(play) -> bool:
 	await play.ticks()
 	if not play.check(desk.opened and desk.campaign_entry(),"cancel loading back to title"):
 		return false
-	var start: Vector2 = desk.get_global_transform_with_canvas()*desk.front_page.box(0).get_center()
+	start = desk.get_global_transform_with_canvas()*desk.front_page.box(0).get_center()
 	play.touch(3,start,true)
 	play.tap(4,start)
 	play.touch(3,start,false,true)
 	play.check(not desk.loading,"canceled and foreign taps leave title in place")
 	play.touch(3,start,true)
-	play.drag(3,start,Vector2.ZERO-start)
+	play.drag(3,start,-start)
 	play.touch(3,start,false)
 	play.check(not desk.loading,"dragging off New story cancels the tap")
 	play.tap(3,start)
