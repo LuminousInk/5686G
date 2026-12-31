@@ -134,6 +134,7 @@ func muzzle(tip: Node3D, at: Vector3, tint: Color, size := 1.0) -> void:
 	cloud.initial_velocity_max = 1.5
 	cloud.direction = -tip.global_basis.z.normalized() if tip.is_inside_tree() else Vector3.UP
 	cloud.global_position = at
+	cloud.show()
 	cloud.restart()
 
 
@@ -142,21 +143,34 @@ func burst(kind: String, at: Vector3, normal: Vector3) -> void:
 		return
 	var look: Dictionary = LOOK[kind]
 	var group: Array = bursts[take("burst",BURSTS)]
+	var reduced := VfxParts.reduced_motion()
+	if reduced:
+		glint.light_energy = 0
+		glint_left = 0
+	# A recycled slot can still be shedding fragments from its last surface.
+	group[0].visible = not reduced and look.sparks>0
+	group[1].visible = not reduced and look.chips>0
+	group[2].show()
 	for i in 3:
+		if not group[i].visible:
+			group[i].emitting = false
+			continue
 		group[i].global_position = at+normal*.03
 		group[i].direction = normal
 	group[1].color = look.grain
 	group[2].color = look.dust
-	group[2].initial_velocity_min = .5
-	group[2].initial_velocity_max = 2.6 if kind=="dirt" else 1.7
-	if look.sparks:
+	group[2].amount = 3 if reduced else 7
+	group[2].initial_velocity_min = .15 if reduced else .5
+	group[2].initial_velocity_max = .55 if reduced else (2.6 if kind=="dirt" else 1.7)
+	if group[0].visible:
 		group[0].amount = look.sparks
 		group[0].restart()
 		if look.sparks>4:
 			glint.global_position = at+normal*.15
 			glint.light_energy = 1.1
 			glint_left = .05
-	if look.chips:
+	if group[1].visible:
+		group[1].amount = look.chips
 		group[1].mesh.size = look.get("grit",Vector3(.022,.016,.026))
 		group[1].restart()
 	group[2].restart()
@@ -190,6 +204,14 @@ func clear() -> void:
 	holes.multimesh.visible_instance_count = 0
 	next.hole = 0
 	flash_left = 0
+	glint_left = 0
+	flash.light_energy = 0
+	glint.light_energy = 0
+	flare.hide()
+	for group in bursts+[smokes]:
+		for effect in group:
+			effect.emitting = false
+			effect.hide()
 	for shot in rounds:
 		shot.live = false
 		shot.node.hide()

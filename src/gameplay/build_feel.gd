@@ -2,6 +2,8 @@ extends RefCounted
 
 # Weight and sound of building. Short original tones stand in wherever no local recording exists.
 const RATE := 22050
+const MAX_CLOUDS := 4
+var clouds: Array[CPUParticles3D] = []
 var yard
 var voices := {}
 var speaker := AudioStreamPlayer.new()
@@ -66,77 +68,34 @@ func land(body: StaticBody3D, quiet := false) -> void:
 		audio.cue("build.snap")
 	if quiet or not audio.resolve_stream("build.snap",audio.slots["build.snap"]):
 		play("thunk",[.24,120,52,.4,5.0])
-	var visual: Node3D = body.get_node("VisualRoot")
-	visual.scale = Vector3(1.035,1.09,1.035)
-	visual.position.y = .05
-	var tween := body.create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(visual,"scale",Vector3.ONE,.2)
-	tween.tween_property(visual,"position:y",0.0,.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	var id: String = body.get_meta("piece")
-	puff(body,Vector3.ZERO,BuildBook.SIZE[id])
+	seat(body,0.,.025 if quiet else .055)
 
 
-# A plan goes up piece by piece, each dropping into place just after the last.
+# The collision is already live. Show the entire plan immediately, then
+# settle the visible pieces in build order over a bounded interval.
 func raise(bodies: Array) -> void:
 	yard.game.audio.cue("build.snap")
 	play("thunk",[.24,120,52,.4,5.0])
 	for i in bodies.size():
-		var visual: Node3D = bodies[i].get_node("VisualRoot")
-		visual.hide()
-		visual.position.y = .7
-		var tween: Tween = bodies[i].create_tween()
-		tween.tween_interval(.02+i*.05)
-		tween.tween_callback(visual.show)
-		tween.tween_property(visual,"position:y",0.0,.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		if bodies[i].position.y<.02:
-			tween.tween_callback(puff.bind(bodies[i],Vector3.ZERO,BuildBook.SIZE[bodies[i].get_meta("piece")]))
+		seat(bodies[i],.14*i/maxi(1,bodies.size()-1),.07)
+
+
+func seat(body: StaticBody3D, delay: float, lift_by: float) -> void:
+	if VfxParts.reduced_motion():
+		return
+	var visual: Node3D = body.get_node("VisualRoot")
+	var size: Vector3 = BuildBook.SIZE[body.get_meta("piece")]
+	visual.position.y = lift_by
+	var tween := visual.create_tween()
+	tween.tween_property(visual,"position:y",0.,.12).set_delay(delay).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	if body.position.y<.02:
+		tween.tween_callback(puff.bind(body,Vector3.ZERO,size))
 
 
 func puff(parent: Node3D, at: Vector3, size: Vector3) -> void:
-	var dust := CPUParticles3D.new()
-	dust.position = at+Vector3.UP*.05
-	dust.amount = 14
-	dust.lifetime = .7
-	dust.one_shot = true
-	dust.explosiveness = .95
-	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	dust.emission_box_extents = Vector3(size.x*.5,.03,size.z*.5)
-	dust.direction = Vector3.UP
-	dust.spread = 80
-	dust.initial_velocity_min = .25
-	dust.initial_velocity_max = .8
-	dust.gravity = Vector3(0,-.5,0)
-	dust.scale_amount_min = .5
-	dust.scale_amount_max = 1.2
-	var fade := Gradient.new()
-	fade.colors = PackedColorArray([Color(.78,.68,.52,.34),Color(.78,.68,.52,0)])
-	dust.color_ramp = fade
-	var quad := QuadMesh.new()
-	quad.size = Vector2(.42,.42)
-	var mat := StandardMaterial3D.new()
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.vertex_color_use_as_albedo = true
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	mat.albedo_texture = cloud()
-	quad.material = mat
-	dust.mesh = quad
-	dust.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(dust)
-	dust.finished.connect(dust.queue_free)
-	dust.emitting = true
-
-
-static var soft: GradientTexture2D
-
-
-static func cloud() -> GradientTexture2D:
-	if not soft:
-		soft = GradientTexture2D.new()
-		soft.width = 32
-		soft.height = 32
-		soft.fill = GradientTexture2D.FILL_RADIAL
-		soft.fill_from = Vector2(.5,.5)
-		soft.fill_to = Vector2(1,.5)
-		soft.gradient = Gradient.new()
-		soft.gradient.colors = PackedColorArray([Color.WHITE,Color(1,1,1,0)])
-	return soft
+	if VfxParts.reduced_motion() or parent.is_queued_for_deletion():
+		return
+	# A mass repair can touch the whole settlement on one input.
+	clouds = clouds.filter(is_instance_valid)
+	if clouds.size()<MAX_CLOUDS:
+		clouds.append(VfxParts.work_dust(parent,at+Vector3.UP*.05,size))
