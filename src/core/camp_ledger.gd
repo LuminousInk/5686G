@@ -129,12 +129,17 @@ func choose(id: String) -> bool:
 
 
 func haul() -> Dictionary:
-	if not record.route:
+	return haul_for(record.route)
+
+
+# Gross route preview. Never choose a route or alter stock while browsing.
+func haul_for(route_id: String) -> Dictionary:
+	if route_id not in LOADS or (record.day>1 and route_id!=record.route):
 		return {}
 	var working := "truck" in record.fixed
 	if not working and record.day>1:
 		return {}
-	var loadout: Dictionary = LOADS[record.route].duplicate()
+	var loadout: Dictionary = LOADS[route_id].duplicate()
 	if working:
 		var extra: int = ConvoyState.AIMS[record.profile.aim].bonus.get("provisions",0)
 		for id in ["food","water"]:

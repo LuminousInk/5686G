@@ -9,6 +9,10 @@ var strip := Rect2()
 var tabs := []
 var from := Vector2.INF
 var pull := 0.0
+var origin_piece := ""
+var origin_tool := ""
+var origin_carry := Vector3.INF
+var moved := false
 var icons := {}
 var facts: BuildFacts
 var column := Rect2()
@@ -20,10 +24,19 @@ func setup(owner) -> void:
 	name = "BuildBar"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	resized.connect(cancel)
 	hide()
 
 
+# Existing narrow layout is taller than a 480x320 landscape viewport.
+# Restrict the compact reflow to the short touch-landscape range we can bound.
+func short_landscape() -> bool:
+	return Front.touch and size.x>=480. and size.x<=760. and size.y>=320. and size.y<430. and size.x>=size.y
+
+
 func unit() -> float:
+	if short_landscape():
+		return clampf(size.y/580.,.55,.72)
 	return clampf(size.y/720,.8,3) if size.x>760 else 1.0
 
 
@@ -31,7 +44,10 @@ func _process(delta: float) -> void:
 	var game = yard.game
 	visible = yard.selected>=0 and game.modal.is_empty() and not get_tree().paused and game.pad.tab<0
 	if not visible:
+		if from.is_finite():cancel()
 		return
+	if from.is_finite() and not same_choice():
+		cancel()
 	place()
 	var list: Array = BuildBook.GROUPS[group()][1]
 	var goal := float(list.find(yard.hand.current()))
@@ -50,6 +66,9 @@ func cell() -> float:
 # Between the health readout and the right edge; above both on a narrow screen.
 # When the facts would be squeezed, the groups take the whole width and the facts sit under them.
 func place() -> void:
+	if short_landscape():
+		place_short_landscape()
+		return
 	var u := unit()
 	var narrow := size.x<=760
 	var big := Front.touch and not narrow
@@ -82,12 +101,47 @@ func place() -> void:
 		x += span+(0 if big else 14 if narrow else 30)*u
 
 
+# The short screen keeps the existing upper button row, right action
+# cluster and default movement circle clear. These are the matching
+# BuildPads/Thumbs dimensions including the real 1.18 hit radius.
+func place_short_landscape() -> void:
+	var u := unit()
+	var s := size.y/720.
+	var clearance := 12*u+3.
+	var left := 8.
+	var right := size.x-(312.+42.*1.18)*s-clearance
+	var top := maxf(58.,(62.+40.*1.18)*s+clearance)
+	var bottom := size.y-(265.+78.)*s-clearance
+	box = Rect2(left,top,right-left,bottom-top)
+	var head := 32.
+	var wide := box.size.x
+	var sw := clampf(wide*.43,112.,wide*.48)
+	var strip_y := top+head+10*u+1.
+	var body_end := bottom-28*u
+	strip = Rect2(left,strip_y,sw,body_end-strip_y)
+	var facts_y := top+head+2*u
+	column = Rect2(strip.end.x+12*u,facts_y,right-strip.end.x-12*u,body_end-facts_y)
+	tabs.clear()
+	for i in BuildBook.GROUPS.size():
+		var span := wide/BuildBook.GROUPS.size()
+		tabs.append(Rect2(left+i*span,top,span,head))
+
+
+# The upper-left hint must end before the leftmost of the top touch pads.
+func short_prompt_width() -> float:
+	return minf(box.size.x,size.x-(505.+38.*1.18)*size.y/720.-4.-box.position.x)
+
+
 static func title(i: int) -> String:
 	return BuildBook.GROUPS[i][0].to_upper()
 
 
+func tab_title(i: int) -> String:
+	return String(["STRUCT","DEF","POWER","COMFORT","KITS"][i]) if short_landscape() else title(i)
+
+
 func lettering() -> int:
-	return roundi((20 if Front.touch and size.x>760 else 17)*unit())
+	return 12 if short_landscape() else roundi((20 if Front.touch and size.x>760 else 17)*unit())
 
 
 func _draw() -> void:
@@ -97,9 +151,17 @@ func _draw() -> void:
 	var here := group()
 	for i in tabs.size():
 		var tab: Rect2 = tabs[i]
-		HudArt.write(self,Vector2(tab.position.x,tab.end.y-(tab.size.y-lettering()*.72)*.5),title(i),lettering(),1.0 if i==here else .6)
-		if i==here:
-			HudArt.line(self,Rect2(tab.position.x,tab.end.y,BuildFacts.wide(title(i),lettering()),2*u))
+		var label := tab_title(i)
+		var tab_points := lettering()
+		if short_landscape():
+			tab_points = maxi(9,roundi(tab_points*minf(1.,(tab.size.x-8.)/BuildFacts.wide(label,tab_points))))
+			HudArt.write(self,Vector2(tab.position.x,tab.end.y-(tab.size.y-tab_points*.72)*.5),label,tab_points,1.0 if i==here else .6,tab.size.x,HORIZONTAL_ALIGNMENT_CENTER)
+			if i==here:
+				HudArt.line(self,Rect2(tab.position.x+3.,tab.end.y,tab.size.x-6.,2*u))
+		else:
+			HudArt.write(self,Vector2(tab.position.x,tab.end.y-(tab.size.y-tab_points*.72)*.5),label,tab_points,1.0 if i==here else .6)
+			if i==here:
+				HudArt.line(self,Rect2(tab.position.x,tab.end.y,BuildFacts.wide(label,tab_points),2*u))
 	if tabs:
 		pieces(u)
 	facts.draw(column)
@@ -203,41 +265,73 @@ func missing(id: String) -> Dictionary:
 	return short
 
 
-# Fingers. Returns true when the bar takes the touch.
+# The carousel is only a preview until its owning touch releases.
+func hit_bar(at: Vector2) -> bool:
+	return is_visible_in_tree() and box.grow(12*unit()).has_point(at)
+
+
+func same_choice() -> bool:
+	return is_visible_in_tree() and yard.selected>=0 and yard.hand.current()==origin_piece and yard.hand.tool==origin_tool and yard.hand.carry==origin_carry
+
+
 func press(at: Vector2) -> bool:
-	if not visible or not box.grow(12*unit()).has_point(at):
+	if not hit_bar(at) or from.is_finite():
 		return false
 	from = at
+	origin_piece = yard.hand.current()
+	origin_tool = yard.hand.tool
+	origin_carry = yard.hand.carry
+	moved = false
+	pull = 0
 	return true
 
 
-func drag(by: Vector2) -> void:
-	pull += by.x
+func drag(at: Vector2) -> void:
+	if not from.is_finite():
+		return
+	if not same_choice():
+		cancel()
+		return
+	moved = moved or from.distance_to(at)>=14.*(1.0 if short_landscape() else unit())
 	if not tabs:
 		return
+	var list: Array = BuildBook.GROUPS[group()][1]
+	var i := list.find(origin_piece)
 	var wide := cell()
-	while absf(pull)>wide*.55:
-		var way := -int(signf(pull))
-		var list: Array = BuildBook.GROUPS[group()][1]
-		var next := list.find(yard.hand.current())+way
-		if next<0 or next>=list.size():
-			pull = signf(pull)*wide*.55
-			return
-		pull += way*wide
-		slide += way
-		yard.hand.choose(list[next])
+	pull = clampf(at.x-from.x,-(list.size()-1-i)*wide,i*wide)
 
 
 func lift(at: Vector2) -> void:
+	if not from.is_finite() or not same_choice() or not hit_bar(at):
+		cancel()
+		return
+	drag(at)
+	var id := ""
 	var u := unit()
-	if from.distance_to(at)<14*u:
+	if moved:
+		var list: Array = BuildBook.GROUPS[group()][1]
+		if tabs and absf(pull)>cell()*.55:
+			var step := -int(signf(pull))*floori(absf(pull)/cell()+.45)
+			id = list[clampi(list.find(origin_piece)+step,0,list.size()-1)]
+	else:
 		for i in tabs.size():
 			if tabs[i].grow_individual(0 if Front.touch else 8*u,14*u,0 if Front.touch else 8*u,10*u if Front.touch else 4*u).has_point(at):
-				yard.hand.choose(BuildBook.GROUPS[i][1][0])
-		if tabs and strip.has_point(at):
+				id = BuildBook.GROUPS[i][1][0]
+				break
+		if id.is_empty() and tabs and strip.has_point(at):
 			var list: Array = BuildBook.GROUPS[group()][1]
 			var i := roundi((at.x-strip.get_center().x)/cell()+slide)
 			if i>=0 and i<list.size():
-				yard.hand.choose(list[i])
+				id = list[i]
+	cancel()
+	if not id.is_empty():
+		yard.hand.choose(id)
+
+
+func cancel() -> void:
 	from = Vector2.INF
 	pull = 0
+	origin_piece = ""
+	origin_tool = ""
+	origin_carry = Vector3.INF
+	moved = false

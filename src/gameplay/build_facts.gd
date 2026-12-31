@@ -42,6 +42,9 @@ func say(text: String, units: int, fade := 1.0, most := 2) -> bool:
 
 # Held against needed, red where short. Wraps between materials, never inside one.
 func price(cost: Dictionary, units: int) -> void:
+	if bar.short_landscape() and cost.size()<=4:
+		price_compact(cost,units)
+		return
 	var points := roundi(units*bar.unit())
 	var step := HudArt.font().get_height(points)
 	var x := column.position.x
@@ -57,6 +60,26 @@ func price(cost: Dictionary, units: int) -> void:
 		bar.draw_string(HudArt.font(),at,text,HORIZONTAL_ALIGNMENT_LEFT,-1,points,HudArt.ALARM if held<cost[key] else HudArt.INK)
 		x += span+16*bar.unit()
 	pen += step
+
+
+# Two columns keep every material visible before the settlement status row.
+# Compact labels preserve the resource name, held and needed count.
+func price_compact(cost: Dictionary, units: int) -> void:
+	var points := roundi(units*bar.unit())
+	var step := HudArt.font().get_height(points)
+	var gap: float = 4*bar.unit()
+	var cell := (column.size.x-gap)*.5
+	var i := 0
+	for key in cost:
+		var held: int = yard.game.bag.count(key)
+		var label: String = {"circuitry":"Circ.","rubber":"Rub."}.get(key,key.get_slice("_",0).capitalize())
+		var text := "%s %d/%d" % [label,held,cost[key]]
+		var fitted := maxi(8,floori(points*minf(1.,(cell-4.)/wide(text,points))))
+		var at := Vector2(column.position.x+(i%2)*(cell+gap),pen+floori(i/2.)*step+HudArt.font().get_ascent(points))
+		bar.draw_string_outline(HudArt.font(),at,text,HORIZONTAL_ALIGNMENT_LEFT,cell,fitted,4,HudArt.SHADOW)
+		bar.draw_string(HudArt.font(),at,text,HORIZONTAL_ALIGNMENT_LEFT,cell,fitted,HudArt.ALARM if held<cost[key] else HudArt.INK)
+		i += 1
+	pen += ceili(i/2.)*step
 
 
 # Pieces an attack has marked.

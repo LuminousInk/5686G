@@ -247,14 +247,16 @@ func pick(id: String) -> AudioStream:
 	counts[id] = counts.get(id,0)+1
 	if mute or not sounds.has(id):
 		return null
-	if sounds[id].has("recovered_files"):
-		var installed := installed_recordings(id)
-		return fetch(choose_from(id,installed)) if not installed.is_empty() else null
-	return fetch(choose(id))
+	# A partial install can contain a missing first take or a mixture of
+	# present and absent takes. Rotate only among streams that really load.
+	var installed := installed_recordings(id)
+	return fetch(choose_from(id,installed)) if not installed.is_empty() else null
 
 
 func installed_recordings(id: String) -> Array:
 	var available := []
+	if not sounds.has(id):
+		return available
 	for path in sounds[id].get("files",[]):
 		if fetch(path):
 			available.append(path)
