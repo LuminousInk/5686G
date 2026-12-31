@@ -251,6 +251,8 @@ func place_reload(phase: float, ease_by: float) -> float:
 		cell.position = cell_home+cell.get_parent().transform.basis.inverse()*travel
 	if hands:
 		hands.support(shown.x,travel)
+	elif not rigged:
+		game.armory.gloves.release(shown.x,travel)
 	return shown.x-.25*shown.w
 
 

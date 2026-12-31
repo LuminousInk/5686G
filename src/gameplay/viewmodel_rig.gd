@@ -164,13 +164,18 @@ func pose(bob: Vector3, hold: float) -> void:
 	var phase := 1-reload_left/reload_duration if reload_left>0 else 0.0
 	var tilt := smoothstep(0,.2,phase)*(1-smoothstep(.76,1,phase))
 	var seat := smoothstep(.62,.66,phase)*(1-smoothstep(.66,.78,phase))
+	var reach := smoothstep(.07,.33,phase)*(1-smoothstep(.68,.95,phase))
+	var low := smoothstep(.26,.46,phase)*(1-smoothstep(.48,.64,phase))
+	game.armory.gloves.release(reach,Vector3(-.045,-.095,.018)*low)
 	var drop := smoothstep(0,1,maxf(swap_left/SWAP,stow))
 	var turn := Vector3(.046,.165,-.05) if long_gun else Vector3(.01,.05,-.02)
 	position = hip.lerp(ads,aim)+bob+weight.at+Vector3(-sway.x*.5,sway.y*.4,shove.x*lerpf(1,.6,aim))
-	position += Vector3(-.01,-.05+.018*seat,.03)*tilt+Vector3(0,-.3,.08)*drop+Vector3(.02,-.03,-.03)*sprint
+	# Keep the holding hand in frame as the support hand lets go.
+	var lift := lerpf(.05 if long_gun else .015,-.025,aim)
+	position += Vector3(-.05,lift+.018*seat,-.16)*tilt+Vector3(0,-.3,.08)*drop+Vector3(.02,-.03,-.03)*sprint
 	rotation = turn.lerp(Vector3.ZERO,aim)+weight.turn+Vector3(sway.y,sway.x,-sway.x*.8)*hold
 	rotation += Vector3(snap.x*lerpf(1.0,.32,aim),-roll.x*.12,roll.x*lerpf(1,.35,aim))
-	rotation += Vector3(.3-.07*seat,-.12,-.5)*tilt+Vector3(-.75,.1,0)*drop+Vector3(-.22,.62,.12)*sprint
+	rotation += Vector3(.14-.07*seat,-.025,-.38)*tilt+Vector3(-.75,.1,0)*drop+Vector3(-.22,.62,.12)*sprint
 
 
 # While a talk camera eases in or out, the weapon stays with the eye.

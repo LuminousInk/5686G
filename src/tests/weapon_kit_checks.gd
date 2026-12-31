@@ -113,6 +113,16 @@ func check_prop(view: ViewmodelRig, id: String) -> void:
 	var top := (view.transform*bounds).end.y
 	var chest: Vector3 = view.transform*sk.get_bone_global_pose(sk.find_bone("spine_03")).origin
 	check(view.sighted and absf((view.transform*tip).x)<.001 and top<0 and top>-.012 and chest.y<-.2,id+" sightline clear of stock and sleeves")
+	view.begin_reload(3)
+	view.reload_left = view.reload_duration*.54
+	view.pose(Vector3.ZERO,1)
+	var moving := sk.get_bone_global_pose(sk.find_bone("middle_01_l")).origin
+	var fixed := sk.get_bone_global_pose(sk.find_bone("middle_01_r")).origin
+	check(left.distance_to(moving)>.09 and right.distance_to(fixed)<.001 and view.unseated()==3,id+" support hand leaves while the other holds")
+	view.reload_left = 0
+	view.pose(Vector3.ZERO,1)
+	var returned := sk.get_bone_global_pose(sk.find_bone("middle_01_l")).origin
+	check(left.distance_to(returned)<.001 and view.unseated()==0,id+" hand returns to the original hold after seating")
 
 
 func guard(body: String) -> void:
