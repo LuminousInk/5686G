@@ -7,6 +7,7 @@ permissions:
   contents: read
 jobs:
   atlas:
+    if: github.event.head_commit.message != 'Run direct ordinary native checks'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -150,4 +151,58 @@ jobs:
             atlas-import.log
             atlas-layout.log
             atlas-render.log
+          retention-days: 7
+  ordinary:
+    if: github.event.head_commit.message == 'Run direct ordinary native checks'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema==4.26.0
+      - name: Install Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Make immutable historical yard source available
+        run: |
+          historical=78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          git cat-file -e "${historical}^{commit}" || git fetch --no-tags --depth=1 origin "$historical"
+          test "$(git rev-parse "${historical}^{tree}")" = "2c19d1d01327ae1c38f602318e203b4c07284b0a"
+      - name: Direct ordinary native checks (standard stale-render gate isolated)
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/ordinary-native-data"
+          export ROUNDHOUSE_TEST_SAVE="$RUNNER_TEMP/ordinary-save.json"
+          godot --headless --path src --import 2>&1 | tee ordinary-import.log
+          ! grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error' ordinary-import.log
+          godot --headless --path src --script res://tests/run_all.gd 2>&1 | tee ordinary-native.log
+          grep -Eq '^RESULT passed=[1-9][0-9]* failed=0$' ordinary-native.log
+          ! grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error' ordinary-native.log
+          python tools/validate_rpg_data.py --save "$ROUNDHOUSE_TEST_SAVE"
+          godot --headless --path src --script res://tests/scarlet_source_only_witness.gd 2>&1 | tee ordinary-scarlet.log
+          grep -q SCARLET_STREAMED_DIALOGUE_PASS ordinary-scarlet.log
+          ! grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error' ordinary-scarlet.log
+          godot --headless --path src --script res://tests/class_source_only_witness.gd 2>&1 | tee ordinary-class.log
+          grep -Eq '^CLASS_PICKER_SUMMARY [1-9][0-9]*/0$' ordinary-class.log
+          ! grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error' ordinary-class.log
+          godot --headless --path src --script res://tests/north_atlas_labels.gd 2>&1 | tee ordinary-atlas.log
+          grep -q NORTH_DISCOVERED_ATLAS_LABELS_PASS ordinary-atlas.log
+          ! grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error' ordinary-atlas.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: north-atlas-ordinary-native-source-evidence
+          path: |
+            ordinary-import.log
+            ordinary-native.log
+            ordinary-scarlet.log
+            ordinary-class.log
+            ordinary-atlas.log
           retention-days: 7
