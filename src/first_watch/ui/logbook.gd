@@ -289,7 +289,7 @@ func _compact_logbook() -> void:
 func _compact_detail(r: Rect2) -> void:
 	var p := r.position+Vector2(12.,6.)
 	var width := r.size.x-24.
-	var title := Posts.label(selected) if selected else PAGES[tab]
+	var title: String = Posts.label(selected) if selected else PAGES[tab]
 	if tab==1 and selected in state.heard:
 		title += " / Cargo"
 	ink(Rect2(p,Vector2(width,30.)),title,LABEL,22,lime)
