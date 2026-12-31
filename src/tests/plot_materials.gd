@@ -30,6 +30,23 @@ func check_brick(maps: Dictionary, complete: bool) -> void:
 		check(coat.get_shader_parameter("brick_"+CHANNELS[channel])==expected,"Mixed brick set for "+channel)
 
 
+func check_mast(plan: Dictionary) -> void:
+	var body := StaticBody3D.new()
+	PlotBuild.fly(body,"yard",plan.factions.yard,PlotBuild.size_of(plan.plots[0]),1)
+	var steel: BaseMaterial3D = PlotBuild.paint("steel",{})
+	var mounted := false
+	for part in body.get_children():
+		if part is MeshInstance3D and part.mesh is CylinderMesh:
+			mounted = part.get_active_material(0)==steel
+	check(mounted,"The first plot mast must share the cached steel")
+	check(steel.albedo_texture==original("iron","color") and steel.albedo_color==Color(PlotBuild.TONES.steel),"Wrong mast color or tint")
+	check(steel.normal_enabled and steel.normal_texture==original("iron","normal"),"Wrong mast normal")
+	check(steel.uv1_world_triplanar and steel.uv1_triplanar and steel.uv1_scale==Vector3.ONE*.5,"Mast projection changed")
+	check(steel is ORMMaterial3D and steel.orm_texture==original("iron","orm"),"Missing packed iron surface on mast")
+	check(PlotBuild.paint("trim",plan.factions.yard) is StandardMaterial3D,"Painted trim should remain dielectric")
+	body.free()
+
+
 func photograph(parts: Array, maps: Dictionary) -> Image:
 	var coat := BuildSite.solid_coat(func(channel): return maps.get(channel))
 	for part: MeshInstance3D in parts:
@@ -94,6 +111,7 @@ func run() -> void:
 			check_brick(partial,false)
 
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Content.file("buildings/plots.json")))
+	check_mast(plan)
 	var coat := BuildSite.coat("solid","yard",plan.factions.yard) as ShaderMaterial
 	var uniforms := coat.shader.get_shader_uniform_list().map(func(row): return row.name)
 	for slot in SOURCES:

@@ -169,6 +169,20 @@ static func compact(text: String) -> String:
 	return " / ".join(items)
 
 
+func reserve_warning(physical: Vector2, fault: String, points: int) -> Rect2:
+	var ratio := size/physical
+	var hits: Array[Rect2] = []
+	for hit in blocked:
+		hits.append(Rect2(hit.position/ratio,hit.size/ratio))
+	var rect := checkpoint_fault_bounds(size,physical,hits)
+	if rect.has_area():
+		blocked.append(rect)
+	else:
+		# A held stick or the field HUD may split every full-width strip.
+		add("warning",fault,size*Vector2(.5,.2),points)
+	return rect
+
+
 # Keep a two-line persistent save recovery message inside the actual viewport.
 # Compact landscape uses the strip between the heading and reticle; portrait
 # uses the top strip above its guidance and supply cards.

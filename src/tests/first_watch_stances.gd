@@ -8,6 +8,7 @@ var failed := 0
 var passed := 0
 var watch
 var records := {}
+var approaches := {"deacon":1.43,"pilar":.85}
 
 
 func _initialize() -> void:
@@ -100,9 +101,11 @@ func opening() -> bool:
 	watch = beta.game.watch
 	if not check(watch.opening.phase=="treatment" and watch.camp.actors.size()==6,"medical opening and actual cast"):
 		return false
-	for id in ["ticket","vance","nettie","lyle"]:
+	for id in ["ticket","vance","nettie"]:
 		check(watch.camp.actors[id].stance==null,id+" remains unchanged")
-	for id in ["deacon","pilar"]:
+	var lyle = watch.camp.actors.lyle
+	check(lyle.stance!=null and lyle.stance.prop==null and not lyle.anim.has_animation_library("watch"),"Lyle remains unarmed on embedded motion")
+	for id in approaches:
 		var actor = watch.camp.actors[id]
 		if not check(actor.stance!=null and actor.skel.get_bone_count()==65 and actor.anim.has_animation("walk"),id+" original rig and UAL walk"):
 			return false
@@ -162,7 +165,7 @@ func sample(id: String) -> void:
 	var s: Skeleton3D = actor.skel
 	var prop: Node3D = actor.stance.prop
 	r.frames += 1
-	if id=="deacon":
+	if id!="pilar":
 		measure_turn(s,r,actor.action=="walk")
 	var clip: String = actor.anim.current_animation
 	r.clips[clip] = int(r.clips.get(clip,0))+1
@@ -229,14 +232,14 @@ func run() -> void:
 	if not await opening():
 		quit(2)
 		return
-	for id in ["deacon","pilar"]:
+	for id in approaches:
 		var actor = watch.camp.actors[id]
 		var post: Node3D = watch.camp.people[id]
 		var r: Dictionary = records[id]
 		var origin := post.global_position
 		var ground: Dictionary = watch.game.ray(origin+Vector3.UP*.35,origin+Vector3.DOWN*.35,[post.get_rid()])
 		check(ground and absf(ground.position.y-origin.y)<.005,id+" post at actual physics floor")
-		if not await approach(id,1.43 if id=="deacon" else .85):
+		if not await approach(id,approaches[id]):
 			break
 		for i in 48:
 			await process_frame
@@ -272,14 +275,14 @@ func run() -> void:
 		await press(KEY_ESCAPE)
 		for i in 50:
 			await process_frame
-		check(not watch.chat.person and post.global_position==origin and actor.anim.current_animation==("rest" if id=="deacon" else "low"),id+" returns to original post and pose")
+		check(not watch.chat.person and post.global_position==origin and actor.anim.current_animation==("low" if id=="pilar" else "rest"),id+" returns to original post and pose")
 		print("WATCH_CONTACT ",id," frames=",r.frames," clips=",r.clips," floor=",r.floor," equipped=",actor.stance.prop!=null," step=",r.height)
 		check(r.frames>100 and r.clips.has("talk") and r.floor<.015,id+" skinned support boot within 15 mm")
 		if actor.stance.prop:
 			check(actor.stance.prop.is_visible_in_tree() and r.miss<.01,id+" original wrist contacts within 10 mm")
 		else:
 			check(r.arms.size()==6 and r.unchanged and actor.stance.points.is_empty(),id+" original unarmed arm and hand tracks preserved")
-		if id=="deacon":
+		if id!="pilar":
 			print("WATCH_PIVOT peak_midfoot_travel=",r.slide)
 			check(r.slide<.05,"support midpoint moves under 5 cm per frame at 60 Hz")
 			check(r.height>.02 and r.clips.has("watch/Walk_Carry_Loop" if r.baked else "walk"),"turn steps with expected clip and visible foot lift")
