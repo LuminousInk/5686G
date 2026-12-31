@@ -97,7 +97,7 @@ func run() -> void:
 	bank.mute = false
 	var clips := {}
 	for id in ["pickup","caps","work.hammer"]:
-		var path := "res://test-transaction-"+id+".wav"
+		var path: String = "res://test-transaction-"+String(id)+".wav"
 		clips[id] = sample()
 		bank.sounds[id] = {"files":[path],"gain":0,"bus":"SFX","reach":90,"spread":0}
 		bank.streams[path] = clips[id]
