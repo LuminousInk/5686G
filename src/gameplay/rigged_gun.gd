@@ -14,8 +14,23 @@ var clips: AnimationPlayer
 var spec: Dictionary
 
 
+static func compatible(id: String, model: Node3D) -> bool:
+	# Incomplete authored hands must not sit on top of the static view's hands.
+	if FITS.has(id) and not model.find_children("*","AnimationPlayer",true,false).is_empty():
+		return fits(id,model)
+	return model.find_child("MuzzlePoint",true,false) is Node3D
+
+
 static func fits(id: String, model: Node3D) -> bool:
-	return model!=null and FITS.has(id) and not model.find_children("*","AnimationPlayer",true,false).is_empty()
+	if not model or not FITS.has(id):
+		return false
+	var players := model.find_children("*","AnimationPlayer",true,false)
+	if players.is_empty():
+		return false
+	for action in ["raise","idle","fire","reload"]:
+		if not players[0].has_animation(action):
+			return false
+	return true
 
 
 func wear(id: String, model: Node3D) -> void:

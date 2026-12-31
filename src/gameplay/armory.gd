@@ -1,5 +1,6 @@
 extends Node3D
 
+const Kit = preload("res://gameplay/weapon_kit.gd")
 const MODS := {
 	"heavy_receiver":{"metal_scrap":5,"rubber":1},
 	"extended_mag":{"metal_scrap":4,"wood_scrap":2},
@@ -67,57 +68,51 @@ func equip(index: int) -> bool:
 	game.weapon = weapons[index]
 	game.rounds = clips[game.weapon.id]
 	aiming = aiming and not changed
-	var authored_mode := has_new_source(game.weapon)
-	if not is_instance_valid(view) or authored_mode != (view is Viewmodel):
+	var model := authored_model(game.weapon)
+	if not is_instance_valid(view) or (model!=null) != (view is Viewmodel):
 		if is_instance_valid(view):
 			if view is Viewmodel and is_instance_valid(view.shot):
 				view.shot.free()
 			view.free()
-		view = Viewmodel.new() if authored_mode else ViewmodelRig.new()
+		view = Viewmodel.new() if model else ViewmodelRig.new()
 		view.setup(game)
 		game.player.camera.add_child(view)
-	if view is Viewmodel:
-		view.show_weapon(index,changed)
-		muzzle = view.muzzle
+	if model:
+		view.show_weapon(model,changed)
 	else:
-		view.clear()
-		var root := Visuals.pivot(view,"VisualRoot")
-		view.hip = Vector3(.22,-.2,-.35)
-		view.ads = Vector3(0,-.07,-.33)
-		var authored := Visuals.mount(root,game.weapon,["MuzzlePoint"])!=null
-		if not authored:
-			preload("res://beta/sidearm.gd").fit(root,index)
-			view.ads.y = -.105
-		muzzle = root.find_child("MuzzlePoint",true,false)
-		view.adopt(root,muzzle,authored,changed)
+		view.show_kit(changed)
+	muzzle = view.muzzle
 	if changed:
 		game.seat = mini(game.seat,12)
 		game.sounds.cue("click",3,.8)
 	return true
 
 
-# Do not select the newer authored view for an absent, empty or incompatible source.
-func has_new_source(spec: Dictionary) -> bool:
+# Keep the validated instance. Switching should never load the same scene twice.
+func authored_model(spec: Dictionary) -> Node3D:
 	var path: String = spec.get("mesh_path","")
 	if path.is_empty() or not ResourceLoader.exists(path,"PackedScene"):
-		return false
+		return null
 	var packed := load(path) as PackedScene
 	var raw: Node = packed.instantiate() if packed else null
 	var model := raw as Node3D
 	if not model:
 		if is_instance_valid(raw):raw.free()
-		return false
-	var meshes := model.find_children("*","MeshInstance3D",true,false)
-	if model is MeshInstance3D:
-		meshes.push_front(model)
-	var real_mesh: bool = meshes.any(func(part): return part.mesh and part.mesh.get_surface_count()>0)
-	var compatible: bool = real_mesh and (RiggedGun.fits(spec.id,model) or model.find_child("MuzzlePoint",true,false) is Node3D)
+		return null
+	if Kit.has_mesh(model) and RiggedGun.compatible(spec.id,model):
+		return model
 	model.free()
-	return compatible
+	return null
 
 
 func sighted() -> bool:
-	return bool(view.sighted) if view is Viewmodel else true
+	return view.sighted
+
+
+func holstered() -> bool:
+	# Both rigs must stay down when switching items on the wrist or flat inventory.
+	return (game.pad.tab>=0 or game.wrist.lift>.2 or game.yard.selected>=0 or
+		(game.car and game.car.driving) or (game.watch and game.watch.holstered()) or game.conversation.portrait.priority>0)
 
 
 func has_mod(id: String) -> bool:
@@ -203,7 +198,7 @@ func cast(eye: Camera3D, aim: Vector3, off: float, spec: Dictionary, soft: bool,
 			vfx.muzzle(muzzle,tip,tint)
 		vfx.shoot(tip,end,normal,kind,fixed,tint,spec.speed)
 		var right := eye.global_basis.x
-		if first and (view is Viewmodel or not view.long_gun):
+		if first:
 			vfx.eject(tip+eye.global_basis.z*.12+right*.02,right*randf_range(1.4,2.2)+Vector3.UP*randf_range(1.3,2)+game.player.velocity,game.player.global_position.y)
 	if first:
 		fired.emit(end,kind)

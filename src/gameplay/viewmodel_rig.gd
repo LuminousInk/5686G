@@ -8,14 +8,16 @@ const SWAP := .24
 const RELOAD := 1.1
 const HOLSTER := .22
 const LAYER := 1<<10
-# The authored rifle is posed by its stock instead of its centre.
-const LONG_HIP := Vector3(.185,-.229,-.245)
-const LONG_ADS := Vector3(0,-.181,-.335)
+const Kit = preload("res://gameplay/weapon_kit.gd")
+const Grip = preload("res://gameplay/weapon_grip.gd")
 var game
 var muzzle: Node3D
+var hands: Skeleton3D
+var outfit := Vector2i(-1,-1)
 var hip := Vector3.ZERO
 var ads := Vector3.ZERO
 var long_gun := false
+var sighted := false
 var lamps := []
 var aim := 0.0
 var sprint := 0.0
@@ -53,28 +55,50 @@ func setup(session) -> void:
 		add_child(lamp)
 
 
-# A fresh weapon was built under this rig.
-func adopt(root: Node3D, tip: Node3D, authored: bool, swapped: bool) -> void:
-	muzzle = tip
-	long_gun = authored and root.find_child("Cell",true,false)!=null
-	if long_gun:
-		hip = LONG_HIP
-		ads = LONG_ADS
+# Archive art is absent. Reuse one pair of hands across the issued kit.
+func show_kit(swapped: bool) -> void:
+	var previous := get_node_or_null("VisualRoot")
+	if previous:
+		previous.free()
+	var root := Visuals.pivot(self,"VisualRoot")
+	var fit: Dictionary = Kit.KITS.get(game.weapon.id,{})
+	var model := Kit.mount(root,fit,true) if fit else null
+	sighted = model!=null
+	if model:
+		hip = fit.hip
+		ads = Kit.aimed(fit)
+		long_gun = fit.prop!="pistol"
+		muzzle = root.get_node("MuzzlePoint")
+		var profile: Dictionary = game.convoy.profile
+		var look := Vector2i(profile.get("body",ConvoyState.DEFAULT.body),profile.get("dye",ConvoyState.DEFAULT.dye))
+		if hands and outfit!=look:
+			hands.free()
+		if not hands:
+			outfit = look
+			hands = Grip.mount(self,profile)
+			if hands:
+				dress(hands)
+		if hands:
+			Grip.pose(hands,model.transform*Kit.MARKS[fit.prop].support,not long_gun)
+			hands.show()
+	else:
+		# A stripped build still needs a valid effect origin. Never show stale hands.
+		if hands:
+			hands.hide()
+		hip = Vector3(.18,-.2,-.35)
+		ads = Vector3(0,-.07,-.33)
+		long_gun = false
+		muzzle = Visuals.pivot(root,"MuzzlePoint",Vector3(0,.05,-.2))
 	dress(root)
 	reset()
 	swap_left = SWAP if swapped else 0.0
 
 
-func clear() -> void:
-	for child in get_children():
-		if child not in lamps:
-			child.free()
-
-
 func reset() -> void:
 	reload_left = 0
 	swap_left = 0
-	stow = 0
+	stow = 1.0 if game.armory.holstered() else 0.0
+	visible = stow<1
 	aim = 0
 	sprint = 0
 	for id in ["shove","snap","roll","sway"]:
@@ -140,7 +164,7 @@ func _process(delta: float) -> void:
 	roll = Feel.spring(roll,260,18,delta)
 	reload_left = maxf(0,reload_left-delta)
 	swap_left = maxf(0,swap_left-delta)
-	var away: bool = (game.watch and game.watch.holstered()) or game.yard.selected>=0 or game.car.driving or game.pad.tab>=0 or game.conversation.portrait.priority>0
+	var away: bool = game.armory.holstered()
 	stow = move_toward(stow,1.0 if away else 0.0,delta/HOLSTER)
 	visible = stow<1
 	pose(bob,hold)

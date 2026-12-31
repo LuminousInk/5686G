@@ -76,7 +76,7 @@ func wear_hands() -> void:
 	dress(hands)
 
 
-func show_weapon(index: int, swapped: bool) -> void:
+func show_weapon(model: Node3D, swapped: bool) -> void:
 	if hands and hands.get_parent():
 		hands.get_parent().remove_child(hands)
 	for child in get_children():
@@ -92,27 +92,22 @@ func show_weapon(index: int, swapped: bool) -> void:
 	var root := Visuals.pivot(self,"VisualRoot")
 	var spec: Dictionary = game.weapon
 	laser = spec.id in LASERS
-	var model := Visuals.mount(root,spec,[] if RiggedGun.FITS.has(spec.id) else ["MuzzlePoint"])
-	if model:
-		cell = model.find_child("Cell",true,false)
-		if cell:
-			cell_home = cell.position
-			irons = Irons.new()
-			root.add_child(irons)
-			sighted = true
-		if RiggedGun.fits(spec.id,model):
-			rigged = RiggedGun.new()
-			root.add_child(rigged)
-			rigged.wear(spec.id,model)
-			reload_time = rigged.spec.reload
-	else:
-		game.yard.block(root,Vector3(.065,.08,.35+index*.05),Vector3(0,.09,0),Color("483f36"))
-		game.yard.block(root,Vector3(.05,.08,.08),Vector3(0,.015,.09),Color("90593c"))
-		Visuals.pivot(root,"MuzzlePoint",Vector3(0,.09,-.2-index*.025))
+	root.add_child(model)
+	cell = model.find_child("Cell",true,false) as Node3D
+	if cell:
+		cell_home = cell.position
+		irons = Irons.new()
+		root.add_child(irons)
+		sighted = true
+	if RiggedGun.fits(spec.id,model):
+		rigged = RiggedGun.new()
+		root.add_child(rigged)
+		rigged.wear(spec.id,model)
+		reload_time = rigged.spec.reload
 	muzzle = root.find_child("MuzzlePoint",true,false)
 	shot.arm(muzzle,LASER if laser else Color("ffb364"))
 	dress(root)
-	if model and not rigged:
+	if not rigged:
 		if not hands:
 			wear_hands()
 		if hands:
@@ -136,7 +131,8 @@ func reset() -> void:
 	sprint = 0
 	sway = Vector2.ZERO
 	shot.clear()
-	stow = 0
+	stow = 1.0 if game.armory.holstered() else 0.0
+	visible = stow<1
 	shown = Vector4.ZERO
 	last_look = game.player.camera.global_basis if game.player.is_inside_tree() else Basis.IDENTITY
 	weight.carry(Feel.guns.get(game.weapon.id,{}))
@@ -200,7 +196,7 @@ func _process(delta: float) -> void:
 	swap_left = maxf(0,swap_left-delta)
 	var tilt := place_reload(1-reload_left/reload_time if reload_left>0 and not rigged else 0.0,1-exp(-34*delta))
 	# Lower the weapon while placing yard pieces or driving.
-	var away: bool = (game.watch and game.watch.holstered()) or game.yard.selected>=0 or game.car.driving or game.wrist.up() or game.wrist.lift>.2 or game.conversation.portrait.priority>0
+	var away: bool = game.armory.holstered()
 	stow = move_toward(stow,1.0 if away else 0.0,delta/HOLSTER)
 	visible = stow<1
 	var drop := smoothstep(0,1,maxf(swap_left/SWAP,stow))
