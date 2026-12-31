@@ -1,7 +1,6 @@
 extends "res://first_watch/ui/display.gd"
 
-# Quiet space at eye level. The prompt describes the verb under the reticle,
-# an optional single bearing guides a player who asks where to find something.
+# Show the action under the reticle and one optional bearing.
 const Posts = preload("res://first_watch/story/posts.gd")
 const Cast = preload("res://first_watch/story/roster.gd")
 const Layout = preload("res://first_watch/ui/wayfinding_layout.gd")
@@ -11,6 +10,7 @@ var w
 var appearance := .0
 var report := ""
 var left := .0
+var saved_left := .0
 var action := ""
 var turning := false
 var remaining := .0
@@ -34,8 +34,12 @@ func appear(duration: float) -> void:
 
 
 func toast(text: String, seconds := 3.5) -> void:
-	report = text
-	left = seconds
+	# A quick save must not cut short a transaction receipt.
+	var concurrent := text=="Saved" and left>0. and report not in ["","Saved","Can’t save right now."]
+	saved_left = seconds if concurrent else .0
+	if not concurrent:
+		report = text
+		left = seconds
 	queue_redraw()
 
 
@@ -44,6 +48,7 @@ func update(delta: float) -> void:
 	var record: ConvoyState = game.convoy
 	appearance = maxf(.0,appearance-delta)
 	left = maxf(.0,left-delta)
+	saved_left = .0 if fault else maxf(.0,saved_left-delta)
 	action = game.focus() if record.day==1 and not game.car.driving else ""
 	turning = false
 	remaining = .0
@@ -129,6 +134,8 @@ func _draw() -> void:
 			_marker(goal)
 		if goal and not layout.cards.has("bearing") and (record.day==1 or confirmation):
 			_guide(goal)
+	if saved_left>0. and not fault:
+		layout.add("save","Saved",size*Vector2(.5,.90),23+2*int(Prefs.options.text))
 	for id in layout.cards:
 		_draw_card(id,layout.cards[id])
 	if fade:
@@ -185,16 +192,10 @@ static func checkpoint_fault_bounds(viewport_size: Vector2, physical_size := Vec
 
 
 func _checkpoint_fault(physical: Vector2) -> bool:
-	var ratio := size/physical
-	var blocked: Array[Rect2] = []
-	for hit in layout.blocked:
-		blocked.append(Rect2(hit.position/ratio,hit.size/ratio))
-	var rect := checkpoint_fault_bounds(size,physical,blocked)
+	var rect := layout.reserve_warning(physical,fault,23+2*int(Prefs.options.text))
 	if not rect.has_area():
-		# A held stick or the field HUD may split every full-width strip.
-		layout.add("warning",fault,size*Vector2(.5,.2),23+2*int(Prefs.options.text))
 		return layout.cards.has("warning")
-	layout.blocked.append(rect)
+	var ratio := size/physical
 	var padding := 12.*ratio.x
 	var font_size := maxi(12,roundi(22.*ratio.y))
 	box(rect,Color("080a09fa") if contrast else Color("080a09de"),maxi(4,roundi(4.*ratio.y)),Color(ALERT,.65),maxi(1,roundi(ratio.y)))
