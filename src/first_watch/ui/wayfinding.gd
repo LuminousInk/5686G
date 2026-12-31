@@ -102,11 +102,36 @@ func _draw() -> void:
 	if position_3d.is_finite():
 		_marker()
 	if fault:
-		_badge(Rect2(size.x-437,24,412,51),fault,22,ALERT)
+		_checkpoint_fault()
 	if left>0 and report:
 		_toast(report)
 	if fade:
 		draw_rect(Rect2(Vector2.ZERO,size),Color(.02,.018,.013,fade))
+
+
+
+# Keep a two-line persistent save recovery message inside the actual viewport.
+# Compact landscape uses the strip between the heading and reticle; portrait
+# uses the top strip above its guidance and supply cards.
+static func checkpoint_fault_bounds(viewport_size: Vector2) -> Rect2:
+	var margin := 14.
+	var width := maxf(0.,minf(412.,viewport_size.x-margin*2.))
+	var height := maxf(0.,minf(52.,viewport_size.y-margin*2.))
+	var y := margin
+	if viewport_size.x<820. and viewport_size.x>=viewport_size.y:
+		y = minf(96.,maxf(margin,viewport_size.y-height-margin))
+	return Rect2(viewport_size.x-width-margin,y,width,height)
+
+
+func _checkpoint_fault() -> void:
+	var rect := checkpoint_fault_bounds(size)
+	if not rect.has_area():
+		return
+	box(rect,Color("080a09fa") if contrast else Color("080a09de"),4,Color(ALERT,.65),1)
+	var lines := fault.split("\n",false)
+	var row_height := rect.size.y/maxf(1.,float(lines.size()))
+	for i in lines.size():
+		ink(Rect2(rect.position+Vector2(12.,i*row_height),Vector2(rect.size.x-24.,row_height)),lines[i],BODY,22,ALERT,1)
 
 
 func _heading(record: ConvoyState) -> void:
