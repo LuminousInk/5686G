@@ -1,19 +1,19 @@
 {
-  "render_inputs_sha256": "6990064a24f6d499b3f08e9eae484ee8fb68a3dac5b1afa4743fc38c89473df9",
+  "render_inputs_sha256": "a3c0ee86e63cd7d6d3b0d6c84ea381939312eb7c8540b2d975c6e2c76e8550d1",
   "png_sha256": {
-    "01_roundhouse_skylight_godrays_gi_off.png": "f0e0d2f75f08eb3ecdd016695068e13055c090879274e4a147373249be3105b1",
-    "01_roundhouse_skylight_godrays_gi_on.png": "f35e6b8d290fe14272be09d0ff0ef3bcdef04e9a9a1506655a99ab6eb2ab75fc",
+    "01_roundhouse_skylight_godrays_gi_off.png": "ebbdd3a4434a4ffd5bddf094297280ef40fb912fc77991f2005bcdb439f65d91",
+    "01_roundhouse_skylight_godrays_gi_on.png": "7b01a07b7e923c7da7853977d8b763e1be398da7f1635d1cd1840d62c323bf56",
     "02_roundhouse_doorway_exposure_gi_off.png": "5b68b367f12227eb514eb00f422c6e843a03807d62490b6e56b9df614b464cd5",
     "02_roundhouse_doorway_exposure_gi_on.png": "f90b35b60898d957543ce5cc0067928f7feb4cc4601f3ad1e325cc96c3c10a48",
     "03_turntable_puddle_ssr_gi_off.png": "fde61859c021b1d37d2b4ac6eded32eb9a4123fb6f69dbb54c703f90186d3e59",
     "03_turntable_puddle_ssr_gi_on.png": "fcab2b348ef3127c18ffa4948271c5cbb8bae00a66cf95b5697dd83c15ae4116",
     "04_shed9_west_yard_gi_off.png": "a046b0daf427b89965f8f8caecc75aee5692500d99ff42f65562f58316a5af1d",
-    "04_shed9_west_yard_gi_on.png": "00edbb27d88d4183e270f95198c88958062a77e2177a54943f2731ef0b68ebf9",
-    "defense_map.png": "447cf49e1676f47b785035a885756ce3f266284725a3a1dda5deaeeab5c9c623",
-    "gi_comparison_sheet.png": "98cb2edbc2bb4f60ab02ace46d5cf1e32479e1aa0ff8b6953e18f97b7ffa851c",
-    "i35_drive.png": "c1dc53f4a62ad7b14b9d73b796ccd810f1f91253f7d9d3c328603548d2368bc0",
-    "power_bay.png": "d7b12dbc006ffaec3a81a717441ef2eea4c922dbdbed760efe7508b455a7cdf9",
-    "yard_overview.png": "d963c663c430176b9326906b0fffff7efb16302bd357206c8ff40de5abe85de8"
+    "04_shed9_west_yard_gi_on.png": "2f2655d9bd0a4b666bb03b2a54f81ac2171a7d0c8fa587e2ac128bcea6e530b8",
+    "defense_map.png": "ec1de8e6588dc5f6f69c2a5af5126a68a757ad9d72a25133332b45e2f5440148",
+    "gi_comparison_sheet.png": "bace6bdf342ec1693a6e2d5f1094ebe48dffb5023e0c31d92e3aa25e2f76a3b2",
+    "i35_drive.png": "f7f53d5170f9ebd4efe7c226f1714f1e6bbaa95c8c5aaf8f3752389bb76d400b",
+    "power_bay.png": "2663c551631acca845ab205bcf8f26b44bdeb46aaea1a7778264d4747aee5236",
+    "yard_overview.png": "6b1c3e1485a728bb9ad1f311147963db53c9efb7e050ed491d169c6b22908140"
   },
   "proxy_chest_mean_rgb_8bit": {
     "off": [
@@ -71,7 +71,7 @@
   },
   "overview": {
     "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-    "draw_calls": 752,
+    "draw_calls": 732,
     "primitives": 635324,
     "scene": {
       "surfaces": 362,
@@ -111,7 +111,7 @@
         "surfaces": 362,
         "triangles": 244954
       },
-      "video_bytes": 1370523424,
+      "video_bytes": 1370532304,
       "white_fraction": 8e-06
     },
     "02_roundhouse_doorway_exposure_gi_off": {
@@ -184,7 +184,7 @@
   "extras": {
     "power_bay": {
       "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-      "draw_calls": 1079,
+      "draw_calls": 1059,
       "primitives": 867823,
       "scene": {
         "surfaces": 342,
@@ -195,13 +195,13 @@
     },
     "i35_drive": {
       "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
-      "draw_calls": 481,
-      "primitives": 1142388,
+      "draw_calls": 482,
+      "primitives": 1142748,
       "scene": {
         "surfaces": 470,
         "triangles": 739779
       },
-      "video_bytes": 1233841056,
+      "video_bytes": 1233845280,
       "white_fraction": 0.0
     }
   },
