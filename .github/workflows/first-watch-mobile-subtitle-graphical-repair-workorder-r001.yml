@@ -1,0 +1,940 @@
+name: Actual combined mobile salvage and repair work order
+on:
+  push:
+    branches: [review/first-watch-mobile-subtitle-graphical-repair-workorder-r001]
+    paths: [.github/workflows/first-watch-mobile-subtitle-graphical-repair-workorder-r001.yml]
+permissions:
+  contents: read
+jobs:
+  touch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - orientation: landscape
+            resolution: 844x390
+    env:
+      TOUCH_ORIENTATION: ${{ matrix.orientation }}
+      TOUCH_RESOLUTION: ${{ matrix.resolution }}
+      SOURCE_SHA: 63dce7680dd5c46533d14501272f0187895b0f2b
+      SOURCE_TREE: c352b6e2c11567ae927316c8326647ec3f0723e9
+      COMPOSED_EXPECTED: 94a17d5b70ec336809ea0e3a47763dacf71bebb9
+      EXACT_PIN_JSON: '{"src/beta/start.gd":"e89ebab6baf4674ad044b15a93f75b943874d482","src/beta/desk.gd":"7082a44948ad7d994bec16a59915113d57e3dd75","src/beta/check.gd":"14f75558035c585738020bdb306e742a3713092f","src/beta/class_picker.gd":"98ac13f25f505dfdc4c0d1a23cbb7efda3d2d640","src/beta/class_starter.gd":"8fd8935bba9c856464e8f7619211d63a20ab9b93","src/gameplay/player_input.gd":"47f39a900e99665e7a0f72d94529c2f0ef14268f","src/ui/shell.gd":"0c5f147a049e1f676d67a660a7a6c77a4c290e29","src/gameplay/thumbs.gd":"3d4a2e6d2c8e84223a07c1abe2734f02b81158b2","src/gameplay/thumbs_portrait_layout.gd":"eec0f4ef268919b16da3f02797a3ea68a2becb3b","src/gameplay/front.gd":"587147febfe87c130cdde9203e0caf8e0857b4ab","src/gameplay/field_pad.gd":"fac3fb2083f399df5d13261ef557f09eebde4065","src/gameplay/pad_pages.gd":"09887b030f02222f5613a5ac68289d6d4de5a2cc","src/gameplay/interact.gd":"f12c1b54abcec9c1e4f7dd95ba8c740a01cde3ff","src/gameplay/session.gd":"b7c6ad9e31f13ec7e7a4004f9d20fccc672543af","src/gameplay/persistence.gd":"2882650f81f0075d0ff0468023c8cba93af4217e","src/gameplay/save_preflight.gd":"b8d05bb3f52efa609983e0cbdcc0a76b0dd0fcc5","src/core/save_manager.gd":"812b25c980acee5e3d5f115e18b04264a263a875","src/core/convoy_state.gd":"95133cb181f78a3b012ee6a9a64b3ab73b6290f9","src/core/camp_ledger.gd":"f5bfe51ecafada0236abeca2e3a8d7abe90b391d","src/core/inventory_state.gd":"653c7b8922bfc019151bc24a9ccdfdb9ae5bfeb9","src/story/director.gd":"623a713432e907a94bb2e281464976e17fbc21df","src/story/news.gd":"72e7de2b1d4e4ce5716e9ea45088e872c1e0d097","src/story/people.gd":"2c42165831b1188f82980e9fc8add0930db10989","src/first_watch/play/startup.gd":"611d8ae47fd90ba535c817e5f00012a14239e994","src/first_watch/play/watch.gd":"fbfd35678df88051c12e7a188a2e310831f784a9","src/first_watch/play/controls.gd":"7ee8b0624a541158f7a8a2faac63135fd5e54421","src/first_watch/play/opening.gd":"86c9156a7d953db29b8748f2bf23cb2bc4a6b0d3","src/first_watch/play/commission.gd":"27aef622b43aecae5a644b35bcb11e3e595efd86","src/first_watch/play/field.gd":"43e17c669c7912dbe18bf9de79db6970b1ff91ce","src/first_watch/play/footpath.gd":"531ada26627e96f9d31cd6e52d5de23607636726","src/story/story.gd":"d30a4ed334bf0ad06c2dcf3bd88b74e3b7aa8de3","src/first_watch/stage/camp.gd":"f2c77b1fc4027007f8e09b2bd799285259a0d704","src/first_watch/ui/creator.gd":"551ea1be18fc8bb76a153fb7759a04ef2ff27208","src/first_watch/ui/enrollment.gd":"77234ae973f4929a09f23ef1cb046a30bbb4e974","src/first_watch/ui/panel.gd":"22f2044973e076c08a311eaec1859243f92c67cf","src/first_watch/ui/title.gd":"3f95af9ef068e8ce8a3dd8f341f13061f686b344","src/first_watch/ui/subtitles.gd":"e183fe6b13ba2783bd64caad359c62c53735e552","src/first_watch/ui/logbook.gd":"6f345a181bd4e5b164a89321caeff85687ea89ee","src/first_watch/ui/pause.gd":"6530b2132a07d459ce1615c4c74cb67dda588f09","content/story/first_watch.json":"0bf4c45e661cb8a01a73adb69b118241aa781e66","src/tests/campaign_opening.gd":"03000b970eb99740faa3faf344e34d49c242d09d","src/tests/class_source_only_witness.gd":"f5047738306ae7a446c8404136a86c4a12809f33","src/tests/convoy_rules.gd":"036cfc517e07e06b20f76b24a9a99fc36bd9dd7b","src/project.godot":"a16387c08f87dadecbae9bf018bccd5ad4e2e49a","src/main.tscn":"66093bf42050519c7eeda30ebfeb20f3c9af2a95","tools/evidence.py":"c81948706baedfe69be091e2aa85fa09506e3cd4","tools/schemas/save_state.v1.schema.json":"4311ea65699a7587de2d9aee18772110e60c6094","src/tests/run_all.gd":"341455ad9afb157e4ed92c56fa8b0840ebd49496","src/first_watch/play/conversation.gd":"d67c2b8f5f30fd611feffc446710bc53a72823c2","src/first_watch/ui/dispatch.gd":"26bba9089e6d1e6dec15c58247b5e64096760bd2","src/first_watch/story/posts.gd":"731903dc95389a0135a5530ec0d7996e1fd2d80c","src/first_watch/story/roster.gd":"baa793f26dd0f3cfbcabee8f72c78ab151559585","src/first_watch/ui/wayfinding.gd":"72882360608028ac802fe9e317661ee4732233e4","src/gameplay/pad_screen.gd":"eed201e2bec94c1c4fa1e64f7094f6d6c3003f7e","src/vehicles/vehicle_touch_actions.gd":"3a2d9bfb179164dc9d4805e5561b934bd416a4f9","src/world/texas_map.gd":"d033bf864de5295c5b40e65118c3cdc62a563431","tools/validate_rpg_data.py":"9890c18279fa44e85de2132b52fbba4448ed118d","src/tests/north_atlas_labels.gd":"a6dbca844a9182a3d3a3488d9d8e3e6ff5f62f78","src/tests/save_checks.gd":"a78b4c430b95bd4cbfe7daabaf4a16814426df61","src/tests/vehicle_mobile_bay.gd":"2f82a93e69e01cf070bed249b8ba3ba6233583fd","src/afterstorm/current_gameplay_grid.gd":"12c95fd18be31c466003f260dbd05397676f1442","src/afterstorm/current_gameplay_service_access.gd":"f3f311c3ae059bd3f1baeb8ae3518802ff46eb29","src/afterstorm/current_gameplay_service_bridge.gd":"80cfba6dff57e6ccb36d68c9d7cde6dc5008ef4a","src/afterstorm/gameplay_service_profile.gd":"632f318e5393f14e6b88e28c01a54d6c457c6d6f","src/tests/afterstorm_service_invariant.gd":"482b6d2e1d1debb39ffff6f98c00ca02cab99bee","src/tests/afterstorm_service_profile_checks.gd":"a18a9c9c2737651626a630b612b6e5ffb7d0eeee","src/weather/weather.gd":"76dda139db079d577b40a56890e624c37761d048","docs/afterstorm_owner_desktop_export.md":"19119116a2db5c4bf4043648e67175a9fd8809c1","src/afterstorm/audio/grid_effects_current.gd":"80766d1d36806fb54cf34b4987bcea91b6e10ffb","src/afterstorm/current_service_access.gd":"a0696191eb022fdf0d598d6a51caea4d4bd47108","src/afterstorm/public_source_closure.gd":"e8eb04d36144664b0c7404129cd60193dd325197","src/tests/footpath_initial_contact.gd":"bd0fe1f99ec5953ae0bce2b4be2e43d73ac591d1","tools/stage_afterstorm_public_closure.py":"a44ebf054500dc04e6f88b3cfcdfaa60140da5e4","tools/test_stage_afterstorm_public_closure.py":"c9b5096897c6cc611ba30fbe9894d35ae79c80df","src/tests/storm_tin_early_impact.gd":"2b7d1cf55c28f6a3d9f73b08f65f3baf2a5b3881","src/tests/storm_tin_landing_checks.gd":"37d6cddff052136ad95e9f7970f75e24f167c098","src/weather/storm_air.gd":"9cae53e631db5daf1e75366841752275a078b681","src/weather/storm_tin_landing.gd":"7425898d5dd25817905842efebcc865209c39465","src/gameplay/fps_controller.gd":"ce25d5b77c5acd527dbddd521fa9a7cbf6980356","src/first_watch/ui/display.gd":"e60da68a4f7eddf3a8eab9997a6e665dd0428c99"}'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      LP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 63dce7680dd5c46533d14501272f0187895b0f2b
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Bind immutable combined public source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/touch-evidence"
+          git fetch --no-tags --depth=1 origin 9c86dfbb06b333f01b662f0081d7fb01796958b3 77c231bb3d176ff43cd797200a2c3998eb1ecd78 07753c5b851d73b6605b47fa2672c417633dc074 65046361fa24bad1ccae8adb6cc454beeb80bcb4 c9e62520d7a91998b56bf2d2b0d9dea6dac415d5 ffc09890b1c7d9059a33e6a220fac33b303e2c3c
+          python - <<'PY'
+          import subprocess,json
+          ops=json.loads("[{\"ref\":\"9c86dfbb06b333f01b662f0081d7fb01796958b3\",\"path\":\"src/first_watch/play/watch.gd\",\"old\":\"ff90429dea05cb6f874a84fe9c58fe0a1cb08e5d\",\"new\":\"fbfd35678df88051c12e7a188a2e310831f784a9\"},{\"ref\":\"9c86dfbb06b333f01b662f0081d7fb01796958b3\",\"path\":\"src/first_watch/ui/wayfinding.gd\",\"old\":\"58bf0bb8674ddaf66910dde65b6f9ab99f91e01a\",\"new\":\"72882360608028ac802fe9e317661ee4732233e4\"},{\"ref\":\"9c86dfbb06b333f01b662f0081d7fb01796958b3\",\"path\":\"src/gameplay/pad_pages.gd\",\"old\":\"558f5e3347a69c5fe662db82d96acff2ecc25b80\",\"new\":\"09887b030f02222f5613a5ac68289d6d4de5a2cc\"},{\"ref\":\"9c86dfbb06b333f01b662f0081d7fb01796958b3\",\"path\":\"src/gameplay/pad_screen.gd\",\"old\":\"f15f2eb853d32557cac181a7d07dda2a864c53d4\",\"new\":\"eed201e2bec94c1c4fa1e64f7094f6d6c3003f7e\"},{\"ref\":\"9c86dfbb06b333f01b662f0081d7fb01796958b3\",\"path\":\"src/tests/north_atlas_labels.gd\",\"old\":null,\"new\":\"a6dbca844a9182a3d3a3488d9d8e3e6ff5f62f78\"},{\"ref\":\"9c86dfbb06b333f01b662f0081d7fb01796958b3\",\"path\":\"src/tests/save_checks.gd\",\"old\":\"4a78a73d1b47664e7476d1f3ef2673d111966429\",\"new\":\"a78b4c430b95bd4cbfe7daabaf4a16814426df61\"},{\"ref\":\"9c86dfbb06b333f01b662f0081d7fb01796958b3\",\"path\":\"src/tests/vehicle_mobile_bay.gd\",\"old\":null,\"new\":\"2f82a93e69e01cf070bed249b8ba3ba6233583fd\"},{\"ref\":\"9c86dfbb06b333f01b662f0081d7fb01796958b3\",\"path\":\"src/vehicles/vehicle_touch_actions.gd\",\"old\":null,\"new\":\"3a2d9bfb179164dc9d4805e5561b934bd416a4f9\"},{\"ref\":\"9c86dfbb06b333f01b662f0081d7fb01796958b3\",\"path\":\"src/world/texas_map.gd\",\"old\":\"7472d7e9c83e0c56fac6345dc3adf18dd3718cb5\",\"new\":\"d033bf864de5295c5b40e65118c3cdc62a563431\"},{\"ref\":\"77c231bb3d176ff43cd797200a2c3998eb1ecd78\",\"path\":\"src/first_watch/play/controls.gd\",\"old\":\"02d5a36d9f5b41369c070e36e9148452222b7b49\",\"new\":\"7ee8b0624a541158f7a8a2faac63135fd5e54421\"},{\"ref\":\"77c231bb3d176ff43cd797200a2c3998eb1ecd78\",\"path\":\"src/first_watch/ui/dispatch.gd\",\"old\":\"875498f97e1243aa952c78251e608a45cad82e97\",\"new\":\"26bba9089e6d1e6dec15c58247b5e64096760bd2\"},{\"ref\":\"77c231bb3d176ff43cd797200a2c3998eb1ecd78\",\"path\":\"src/first_watch/ui/subtitles.gd\",\"old\":\"921a19164529a1170546d5753724cd96d442b8f0\",\"new\":\"e183fe6b13ba2783bd64caad359c62c53735e552\"},{\"ref\":\"07753c5b851d73b6605b47fa2672c417633dc074\",\"path\":\"src/first_watch/ui/pause.gd\",\"old\":\"d123f56eb368c71fa0a61662b31a6e67bbdfbdc8\",\"new\":\"6530b2132a07d459ce1615c4c74cb67dda588f09\"},{\"ref\":\"65046361fa24bad1ccae8adb6cc454beeb80bcb4\",\"path\":\"src/afterstorm/current_gameplay_grid.gd\",\"old\":null,\"new\":\"12c95fd18be31c466003f260dbd05397676f1442\"},{\"ref\":\"65046361fa24bad1ccae8adb6cc454beeb80bcb4\",\"path\":\"src/afterstorm/current_gameplay_service_access.gd\",\"old\":null,\"new\":\"b3d21998543821d56011f14a170cb981633c4460\"},{\"ref\":\"65046361fa24bad1ccae8adb6cc454beeb80bcb4\",\"path\":\"src/afterstorm/current_gameplay_service_bridge.gd\",\"old\":null,\"new\":\"48193972d9094974da569cdf2e8bf67a0a1caad8\"},{\"ref\":\"65046361fa24bad1ccae8adb6cc454beeb80bcb4\",\"path\":\"src/afterstorm/gameplay_service_profile.gd\",\"old\":null,\"new\":\"632f318e5393f14e6b88e28c01a54d6c457c6d6f\"},{\"ref\":\"65046361fa24bad1ccae8adb6cc454beeb80bcb4\",\"path\":\"src/first_watch/play/footpath.gd\",\"old\":\"53e76137ec025bb31fccb8952a670d2c6b7c59a3\",\"new\":\"ffbed5f40e12fe64e6e5ee7c3540a36276f3a0ea\"},{\"ref\":\"65046361fa24bad1ccae8adb6cc454beeb80bcb4\",\"path\":\"src/gameplay/session.gd\",\"old\":\"c1af7322a7c0f962b0bbc8a87d55b6942ea67cf6\",\"new\":\"b7c6ad9e31f13ec7e7a4004f9d20fccc672543af\"},{\"ref\":\"65046361fa24bad1ccae8adb6cc454beeb80bcb4\",\"path\":\"src/tests/afterstorm_service_invariant.gd\",\"old\":null,\"new\":\"482b6d2e1d1debb39ffff6f98c00ca02cab99bee\"},{\"ref\":\"65046361fa24bad1ccae8adb6cc454beeb80bcb4\",\"path\":\"src/tests/afterstorm_service_profile_checks.gd\",\"old\":null,\"new\":\"a18a9c9c2737651626a630b612b6e5ffb7d0eeee\"},{\"ref\":\"65046361fa24bad1ccae8adb6cc454beeb80bcb4\",\"path\":\"src/weather/weather.gd\",\"old\":\"77ebba518ad069c66612cf85fae21ccfdd4bc9ba\",\"new\":\"76dda139db079d577b40a56890e624c37761d048\"},{\"ref\":\"c9e62520d7a91998b56bf2d2b0d9dea6dac415d5\",\"path\":\"docs/afterstorm_owner_desktop_export.md\",\"old\":null,\"new\":\"19119116a2db5c4bf4043648e67175a9fd8809c1\"},{\"ref\":\"c9e62520d7a91998b56bf2d2b0d9dea6dac415d5\",\"path\":\"src/afterstorm/audio/grid_effects_current.gd\",\"old\":\"690e4ea948d8883dc48d8b099c71d338df4833a7\",\"new\":\"80766d1d36806fb54cf34b4987bcea91b6e10ffb\"},{\"ref\":\"c9e62520d7a91998b56bf2d2b0d9dea6dac415d5\",\"path\":\"src/afterstorm/current_gameplay_service_access.gd\",\"old\":\"b3d21998543821d56011f14a170cb981633c4460\",\"new\":\"f3f311c3ae059bd3f1baeb8ae3518802ff46eb29\"},{\"ref\":\"c9e62520d7a91998b56bf2d2b0d9dea6dac415d5\",\"path\":\"src/afterstorm/current_gameplay_service_bridge.gd\",\"old\":\"48193972d9094974da569cdf2e8bf67a0a1caad8\",\"new\":\"80cfba6dff57e6ccb36d68c9d7cde6dc5008ef4a\"},{\"ref\":\"c9e62520d7a91998b56bf2d2b0d9dea6dac415d5\",\"path\":\"src/afterstorm/current_service_access.gd\",\"old\":\"2f8851636a4af803353b0a621125cdaee6dfb462\",\"new\":\"a0696191eb022fdf0d598d6a51caea4d4bd47108\"},{\"ref\":\"c9e62520d7a91998b56bf2d2b0d9dea6dac415d5\",\"path\":\"src/afterstorm/public_source_closure.gd\",\"old\":null,\"new\":\"e8eb04d36144664b0c7404129cd60193dd325197\"},{\"ref\":\"c9e62520d7a91998b56bf2d2b0d9dea6dac415d5\",\"path\":\"src/first_watch/play/footpath.gd\",\"old\":\"ffbed5f40e12fe64e6e5ee7c3540a36276f3a0ea\",\"new\":\"531ada26627e96f9d31cd6e52d5de23607636726\"},{\"ref\":\"c9e62520d7a91998b56bf2d2b0d9dea6dac415d5\",\"path\":\"src/tests/footpath_initial_contact.gd\",\"old\":null,\"new\":\"bd0fe1f99ec5953ae0bce2b4be2e43d73ac591d1\"},{\"ref\":\"c9e62520d7a91998b56bf2d2b0d9dea6dac415d5\",\"path\":\"tools/stage_afterstorm_public_closure.py\",\"old\":null,\"new\":\"a44ebf054500dc04e6f88b3cfcdfaa60140da5e4\"},{\"ref\":\"c9e62520d7a91998b56bf2d2b0d9dea6dac415d5\",\"path\":\"tools/test_stage_afterstorm_public_closure.py\",\"old\":null,\"new\":\"c9b5096897c6cc611ba30fbe9894d35ae79c80df\"},{\"ref\":\"ffc09890b1c7d9059a33e6a220fac33b303e2c3c\",\"path\":\"src/tests/storm_tin_early_impact.gd\",\"old\":null,\"new\":\"2b7d1cf55c28f6a3d9f73b08f65f3baf2a5b3881\"},{\"ref\":\"ffc09890b1c7d9059a33e6a220fac33b303e2c3c\",\"path\":\"src/tests/storm_tin_landing_checks.gd\",\"old\":null,\"new\":\"37d6cddff052136ad95e9f7970f75e24f167c098\"},{\"ref\":\"ffc09890b1c7d9059a33e6a220fac33b303e2c3c\",\"path\":\"src/weather/storm_air.gd\",\"old\":\"cb55a348864d0ef6aae52a934b036a6787eda7b9\",\"new\":\"9cae53e631db5daf1e75366841752275a078b681\"},{\"ref\":\"ffc09890b1c7d9059a33e6a220fac33b303e2c3c\",\"path\":\"src/weather/storm_tin_landing.gd\",\"old\":null,\"new\":\"7425898d5dd25817905842efebcc865209c39465\"}]")
+          def index(path):
+              p=subprocess.run(["git","rev-parse","--verify",":"+path],text=True,capture_output=True)
+              return p.stdout.strip() if p.returncode==0 else None
+          assert len(ops)==36 and len({o["path"] for o in ops})==33
+          for o in ops:
+              assert index(o["path"])==o["old"],o["path"]
+              exact=subprocess.check_output(["git","rev-parse",o["ref"]+":"+o["path"]],text=True).strip()
+              assert exact==o["new"],o["path"]
+              subprocess.run(["git","checkout",o["ref"],"--",o["path"]],check=True)
+              assert index(o["path"])==o["new"],o["path"]
+              assert subprocess.check_output(["git","hash-object",o["path"]],text=True).strip()==o["new"],o["path"]
+          changed=subprocess.check_output(["git","diff","--cached","--name-only","HEAD"],text=True).splitlines()
+          assert sorted(changed)==sorted({o["path"] for o in ops})
+          print("ACTUAL_COMPOSITION_PATHS",len(changed),"operations",len(ops))
+          PY
+          git diff --quiet
+          git write-tree > "$RUNNER_TEMP/touch-evidence/composed-tree.txt"
+          test "$(cat "$RUNNER_TEMP/touch-evidence/composed-tree.txt")" = "$COMPOSED_EXPECTED"
+          echo "ACTUAL_COMPOSED_SOURCE_TREE=$(cat "$RUNNER_TEMP/touch-evidence/composed-tree.txt")"
+          python - <<'PY'
+          import os,json,subprocess
+          pins=json.loads(os.environ["EXACT_PIN_JSON"])
+          assert len(pins)==80
+          for p,want in pins.items():
+              assert subprocess.check_output(["git","rev-parse",":"+p],text=True).strip()==want,p
+          print("CURRENT_GRAPHICAL_TOUCH_EXACT_PIN_PASS",len(pins))
+          PY
+          python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())' > "$RUNNER_TEMP/touch-evidence/render-input-sha.txt"
+          [[ "$(cat "$RUNNER_TEMP/touch-evidence/render-input-sha.txt")" =~ ^[0-9a-f]{64}$ ]]
+          echo "ACTUAL_SOURCE_RENDER_INPUT=$(cat "$RUNNER_TEMP/touch-evidence/render-input-sha.txt")"
+          printf '%s\n' "$SOURCE_SHA" "$SOURCE_TREE" "$COMPOSED_EXPECTED" > "$RUNNER_TEMP/touch-evidence/source.txt"
+          printf 'Actual X11 gl_compatibility software rendering and normal InputEventScreenTouch/Drag through fresh public-source game, no owner packs, no hardware FPS or physical Android certification.\n' > "$RUNNER_TEMP/touch-evidence/scope.txt"
+      - name: Install actual X11 software rendering and PNG decoder
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 fonts-dejavu-core
+          python -m pip install Pillow==13.0.0
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Import actual source, no owner flags
+        run: |
+          set -euo pipefail
+          p="$RUNNER_TEMP/touch-import-profile"
+          mkdir -p "$p"/{home,data,config,cache}
+          export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache"
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset V0_RELAY QA_DISPLAY_READY
+          godot --version | tee "$RUNNER_TEMP/touch-evidence/godot-version.txt"
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/touch-evidence/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/touch-evidence/import.log"; then exit 1; fi
+          git diff --exit-code -- src content assets tools
+          test "$(git write-tree)" = "$(cat "$RUNNER_TEMP/touch-evidence/composed-tree.txt")"
+      - name: Write exact disposable real touch input observer
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/current_graphical_touch.gd" <<'CURRENT_TOUCH'
+          extends SceneTree
+          # Native ordinary-input route for integrated First Watch. No direct profile, save,
+          # position, stock, story, UI visibility, quest or interaction mutation.
+          var wall:int
+          var ticks:int
+          var path_m:=0.
+          var last_prompt:=""
+          var prompts:=0
+          var finger:=1000
+          var walking:=false
+          var stick_origin:=Vector2.ZERO
+          var walk_strength:=.75
+          var touch_landscape:=Vector2i(844,390)
+          var touch_primary:=Vector2i(390,844)
+          var yard_moves
+          var convoy_rules
+          var thumbs_layout
+          const FRESH_SLOT := "user://first-watch.v1.json"
+          
+          func _initialize()->void:
+          	run.call_deferred()
+          
+          func check(ok:bool,label:String)->bool:
+          	print("FIRST_WATCH_NATIVE ", "PASS " if ok else "HOLD ",label," elapsed_s=",float(Engine.get_physics_frames()-ticks)/60.," wall_s=",float(Time.get_ticks_msec()-wall)/1000.)
+          	return ok
+          
+          func wait_until(predicate:Callable,limit:int)->bool:
+          	for i in limit:
+          		if predicate.call():return true
+          		await process_frame
+          	return predicate.call()
+          
+          func key(code:Key)->void:
+          	for down in [true,false]:
+          		var e:=InputEventKey.new()
+          		e.keycode=code;e.physical_keycode=code;e.pressed=down
+          		root.push_input(e)
+          		await process_frame
+          
+          func touch(at:Vector2,id:int,down:bool,cancel:=false)->void:
+          	var e:=InputEventScreenTouch.new()
+          	e.index=id;e.position=at;e.pressed=down;e.canceled=cancel
+          	root.push_input(e,true)
+          	await process_frame
+          
+          func drag(at:Vector2,relative:Vector2,id:int)->void:
+          	var e:=InputEventScreenDrag.new()
+          	e.index=id;e.position=at;e.relative=relative
+          	root.push_input(e,true)
+          	await process_frame
+          
+          func tap(at:Vector2)->void:
+          	finger+=1
+          	await touch(at,finger,true)
+          	await touch(at,finger,false)
+          
+          # The canvas_items expansion rounds one logical dimension to an integer.
+          # At 390x844 a nominal 44px target can therefore measure 43.99919px.
+          # Accept only >=44 covered raster pixel centers and <=.01px error.
+          func physical_44(r:Rect2)->bool:
+          	var discrete:=Vector2(ceilf(r.end.x-.5)-ceilf(r.position.x-.5),ceilf(r.end.y-.5)-ceilf(r.position.y-.5))
+          	return minf(discrete.x,discrete.y)>=44. and minf(r.size.x,r.size.y)>=43.99
+          
+          func click(panel,id:String)->bool:
+          	for attempt in 10:
+          		if await wait_until(func():return panel.visible and panel.targets.has(id),8):
+          			var rect:Rect2=panel.targets[id]
+          			var transform:Transform2D=panel.get_global_transform_with_canvas()
+          			var at:Vector2=transform*rect.get_center()
+          			var logical_rect:Rect2=transform*rect
+          			var physical_scale:Vector2=Vector2(DisplayServer.window_get_size())/root.get_visible_rect().size
+          			var physical:=Rect2(logical_rect.position*physical_scale,logical_rect.size*physical_scale)
+          			var effective:String=panel.hit(rect.get_center())
+          			print("FIRST_WATCH_TOUCH_TARGET ",id," physical_window=",DisplayServer.window_get_size()," logical_viewport=",root.get_visible_rect().size," panel_local=",rect," virtual=",logical_rect," actual_physical=",physical," effective=",effective)
+          			if effective!=id or not Rect2(Vector2.ZERO,panel.size).encloses(rect) or not Rect2(Vector2.ZERO,Vector2(DisplayServer.window_get_size())).grow(.5).encloses(physical) or not physical_44(physical):
+          				return false
+          			await tap(at)
+          			return true
+          		if panel.visible and panel.targets.has("scroll_down"):
+          			var scroll:Rect2=panel.targets["scroll_down"]
+          			if panel.hit(scroll.get_center())!="scroll_down":return false
+          			await tap(panel.get_global_transform_with_canvas()*scroll.get_center())
+          			for frame in 3:await process_frame
+          		elif attempt>=2:break
+          	print("FIRST_WATCH_MISSING_TARGET ",id," available=",panel.targets.keys())
+          	return false
+          
+          func thumb(game,id:String)->bool:
+          	var t=game.front.thumbs
+          	for i in 60:
+          		for p in t.pads:
+          			if p.id==id:
+          				await tap(t.get_global_transform_with_canvas()*p.at)
+          				return true
+          		await process_frame
+          	print("FIRST_WATCH_MOBILE_MISSING_PAD ",id," current=",t.mode)
+          	return false
+          
+          func layout_probe(panel,label:String)->bool:
+          	var at:Transform2D=panel.get_global_transform_with_canvas()
+          	var visible_rect:=Rect2(Vector2.ZERO,Vector2(root.size))
+          	var minimum:float=INF
+          	var outside:=0
+          	var outside_ids:=PackedStringArray()
+          	var small_ids:=PackedStringArray()
+          	for id in panel.targets:
+          		var bounds:Rect2=at*panel.targets[id]
+          		minimum=minf(minimum,minf(bounds.size.x,bounds.size.y))
+          		if not visible_rect.encloses(bounds):
+          			outside+=1;outside_ids.append(str(id))
+          		if minf(bounds.size.x,bounds.size.y)<44.:small_ids.append(str(id))
+          	print("FIRST_WATCH_MOBILE_UI ",label," actual viewport=",root.size," target_count=",panel.targets.size()," min_target=",minimum," outside=",outside," outside_ids=",outside_ids," small_ids=",small_ids," comfort_44px=",minimum>=44 and outside==0)
+          	return check(not panel.targets.is_empty() and minimum>=44. and outside==0,label+" visible physical targets >=44px")
+          
+          func creator_layouts(panel,label:String)->bool:
+          	for size in [touch_primary,touch_landscape]:
+          		root.size=size
+          		for i in 8:await process_frame
+          		if not layout_probe(panel,label):return false
+          	root.size=touch_primary
+          	for i in 8:await process_frame
+          	return true
+          
+          func blank_pad(t,at:Vector2)->bool:
+          	return Rect2(Vector2.ZERO,t.size).has_point(at) and not t.pads.any(func(p):return at.distance_to(p.at)<=p.r*1.18)
+          
+          func landscape_controls(game)->bool:
+          	root.size=touch_landscape
+          	for i in 8:await process_frame
+          	var t=game.front.thumbs
+          	if not check(t.mode=="walk" and t.size==Vector2(touch_landscape),"actual landscape walk control viewport"):return false
+          	var layout=thumbs_layout
+          	var stick:Vector2=layout.stick_center(t.size)
+          	var extra:=Vector2.INF
+          	var gaze:=Vector2.INF
+          	for ratio in [Vector2(.20,.44),Vector2(.33,.40),Vector2(.14,.25)]:
+          		var at:Vector2=ratio*t.size
+          		if at.x<t.size.x*.42 and blank_pad(t,at) and at.distance_to(stick)>layout.stick_radius(t.size)*.7:
+          			extra=at;break
+          	for ratio in [Vector2(.72,.30),Vector2(.78,.40),Vector2(.88,.30)]:
+          		var at:Vector2=ratio*t.size
+          		if at.x>=t.size.x*.42 and blank_pad(t,at):
+          			gaze=at;break
+          	if not check(blank_pad(t,stick) and extra.is_finite() and gaze.is_finite(),"actual landscape thumb positions avoid buttons"):return false
+          	var transform:Transform2D=t.get_global_transform_with_canvas()
+          	stick=transform*stick;extra=transform*extra;gaze=transform*gaze
+          	var pull:Vector2=Vector2(0,-float(layout.stick_radius(t.size))*.65)
+          	var position:Vector3=game.player.global_position
+          	await touch(stick,41,true);await drag(stick+pull,pull,41)
+          	var yaw:float=game.player.rotation.y
+          	await touch(extra,42,true);await drag(extra+Vector2(14,0),Vector2(14,0),42)
+          	if not check(t.stick==41 and t.gaze<0 and t.axis.length()>.1 and absf(angle_difference(yaw,game.player.rotation.y))<.00001,"actual landscape second left finger does not steal look"):return false
+          	await touch(gaze,43,true);await drag(gaze+Vector2(50,0),Vector2(50,0),43)
+          	for i in 12:await physics_frame
+          	if not check(t.stick==41 and t.gaze==43 and t.axis.length()>.1 and absf(angle_difference(yaw,game.player.rotation.y))>.02 and game.player.global_position.distance_to(position)>.03,"actual landscape simultaneous move/look changes real player"):return false
+          	await touch(extra,42,false,true)
+          	if not check(t.stick==41 and t.gaze==43,"cancel extra finger preserves real controls"):return false
+          	await touch(gaze+Vector2(50,0),43,false);await touch(stick+pull,41,false)
+          	if not check(t.stick<0 and t.gaze<0 and t.axis.length()<.01,"actual landscape releases clear both controls"):return false
+          	root.size=touch_primary
+          	for i in 8:await process_frame
+          	return check(t.size==Vector2(touch_primary) and t.mode=="walk","real viewport returns to portrait for the full route")
+          
+          func write_name(value:String)->bool:
+          	for ch in value:
+          		if not await click(current_scene.game.watch.creator.entry,ch.to_upper()):
+          			return false
+          	return await click(current_scene.game.watch.creator.entry,"ok")
+          
+          func point(game,goal:Vector3)->void:
+          	var t=game.front.thumbs
+          	var d:Vector3=goal-game.player.camera.global_position
+          	var yaw:=atan2(-d.x,-d.z)
+          	var pitch:=atan2(d.y,Vector2(d.x,d.z).length())
+          	var gain:float=2.5/maxf(t.size.x,t.size.y)*game.front.feel
+          	var rel:Vector2=Vector2(-wrapf(yaw-game.player.rotation.y,-PI,PI),-(pitch-game.player.camera.rotation.x))/gain
+          	var origin:=Vector2.INF
+          	for candidate in [Vector2(.72,.32),Vector2(.80,.40),Vector2(.90,.30)]:
+          		var q:Vector2=candidate*t.size
+          		if not t.pads.any(func(p):return q.distance_to(p.at)<=p.r*1.18):
+          			origin=t.get_global_transform_with_canvas()*q
+          			break
+          	if not origin.is_finite():return
+          	rel=rel.limit_length(minf(t.size.x,t.size.y)*.23)
+          	await touch(origin,22,true)
+          	await drag(origin+rel,rel,22)
+          	await touch(origin+rel,22,false)
+          
+          func move_key(game,down:bool)->void:
+          	var t=game.front.thumbs
+          	if down:
+          		stick_origin=t.get_global_transform_with_canvas()*thumbs_layout.stick_center(t.size)
+          		await touch(stick_origin,21,true)
+          		var pull:Vector2=Vector2(0,-thumbs_layout.stick_radius(t.size)*walk_strength)
+          		await drag(stick_origin+pull,pull,21)
+          		walking=true
+          	else:
+          		await touch(stick_origin,21,false)
+          		walking=false
+          
+          func approach_mara(game,id:String)->bool:
+          	var watch=game.watch
+          	var goal:Vector3=watch.camp.aim_at(id)
+          	var p:Vector3=game.player.global_position
+          	var goalflat:=Vector2(goal.x,goal.z)
+          	var delta:=Vector2(p.x,p.z)-goalflat
+          	var stop:=goalflat+delta.normalized()*1.75
+          	var route:PackedVector3Array=NavigationServer3D.map_get_path(game.get_world_3d().navigation_map,p,Vector3(stop.x,p.y,stop.y),true,2)
+          	if route.size()<2:route=PackedVector3Array([p,Vector3(stop.x,p.y,stop.y)])
+          	print("FIRST_WATCH_ROUTE ",id," player=",p," destination=",goal," waypoints=",route.size())
+          	await move_key(game,true)
+          	var success:=false
+          	for i in range(1,route.size()):
+          		var target:Vector3=route[i]
+          		for step in 600:
+          			var now:Vector3=game.player.global_position
+          			path_m+=Vector2(now.x-p.x,now.z-p.z).length();p=now
+          			if step%12==0:
+          				var prompt:String=watch.prompt()
+          				if prompt!=last_prompt:
+          					prompts+=1;last_prompt=prompt
+          					print("FIRST_WATCH_PROMPT ",prompt," pos=",p)
+          			if Vector2(now.x-goal.x,now.z-goal.z).length()<2.05:
+          				success=true;break
+          			if Vector2(now.x-target.x,now.z-target.z).length()<.8:break
+          			if step%4==0:
+          				await point(game,Vector3(target.x,game.player.camera.global_position.y,target.z))
+          			await physics_frame
+          		if success:break
+          	await move_key(game,false)
+          	for i in 3:await physics_frame
+          	for i in 8:await point(game,goal)
+          	for i in 4:await physics_frame
+          	print("FIRST_WATCH_FOCUS ",watch.field.target()," prompt=",watch.prompt()," measured_walk_m=",path_m)
+          	return watch.field.target()==id
+          
+          # Read-only path choice for the authored campsite. Never steer onto the actual
+          # crew's collision capsules; the original straight stand landed 4.9cm from Vance.
+          # Use only actual authored survey points and the current accepted Footpath live
+          # capsule checks. The old nav-only path crossed a real ward supply case.
+          func survey_clear(game, p:Vector2)->bool:
+          	var q:=PhysicsShapeQueryParameters3D.new()
+          	var capsule:=CapsuleShape3D.new()
+          	capsule.radius=.332;capsule.height=1.697
+          	q.shape=capsule
+          	q.transform=Transform3D(Basis.IDENTITY,Vector3(p.x,.963,p.y))
+          	q.collision_mask=game.player.collision_mask
+          	q.exclude=[game.player.get_rid()]
+          	return game.get_world_3d().direct_space_state.intersect_shape(q,1).is_empty()
+
+          func survey_graph(game,origin:Vector3,id:String)->AStar2D:
+          	var w=game.watch
+          	var graph:=AStar2D.new()
+          	var from:=Vector2(origin.x,origin.z)
+          	graph.add_point(0,from)
+          	var points:Array[Vector2]=[]
+          	for row in w.book.aisles:
+          		var p:=Vector2(float(row[0]),float(row[1]))
+          		if p.distance_to(from)<32. and survey_clear(game,p):
+          			points.append(p)
+          	var guide:PackedVector2Array=w.trail.route(id)
+          	print("ACTUAL_CURRENT_AUTHORED_GUIDE ",id," ",guide)
+          	for i in range(1,guide.size()-1):
+          		var at:Vector2=guide[i]
+          		if survey_clear(game,at) and not points.any(func(p):return p.distance_to(at)<.1):
+          			points.append(at)
+          	var next_id:=2
+          	for p in points:
+          		var key:=next_id
+          		next_id+=1
+          		graph.add_point(key,p)
+          		for earlier in graph.get_point_ids():
+          			if earlier==key:continue
+          			var q:Vector2=graph.get_point_position(earlier)
+          			if p.distance_to(q)>6.2:continue
+          			if earlier==0:
+          				if w.trail._clear(q,p):graph.connect_points(earlier,key,false)
+          			elif w.trail._clear(q,p) and w.trail._clear(p,q):
+          				graph.connect_points(earlier,key)
+          	return graph
+
+          func path_to_stand(game,graph:AStar2D,origin:Vector3,stand:Vector2)->PackedVector3Array:
+          	var w=game.watch
+          	var from:=Vector2(origin.x,origin.z)
+          	if not survey_clear(game,stand):return PackedVector3Array()
+          	graph.add_point(1,stand)
+          	for key in graph.get_point_ids():
+          		if key==1:continue
+          		var p:Vector2=graph.get_point_position(key)
+          		if p.distance_to(stand)<=6.2 and w.trail._clear(p,stand):
+          			graph.connect_points(key,1,false)
+          	var found:PackedVector2Array=graph.get_point_path(0,1)
+          	graph.remove_point(1)
+          	if found.size()<2:return PackedVector3Array()
+          	var path:=PackedVector3Array()
+          	for p in found:path.append(Vector3(p.x,origin.y,p.y))
+          	return path
+
+          func camp_route(game,id:String,origin:Vector3,excluded:Array[Vector2])->PackedVector3Array:
+          	var w=game.watch
+          	var goal:Vector3=w.camp.aim_at(id)
+          	var flat_goal:=Vector2(goal.x,goal.z)
+          	var from:=Vector2(origin.x,origin.z)
+          	var direction:Vector2=(from-flat_goal).normalized()
+          	if direction.length_squared()<.01:direction=Vector2.RIGHT
+          	var graph:=survey_graph(game,origin,id)
+          	var stands:Array[Vector2]=[]
+          	# Exact previously walked public campsite stands from normal-input
+          	# route 52894563843, only when the current authored target matches.
+          	if id=="pallet" and flat_goal.distance_to(Vector2(-8.32,-23.98))<.01:
+          		stands.append(Vector2(-9.238399,-22.49035))
+          	if id=="tires" and flat_goal.distance_to(Vector2(-14.76,-17.49))<.01:
+          		stands.append(Vector2(-15.45169,-19.0975))
+          	if id=="barrel" and flat_goal.distance_to(Vector2(-17.09,-18.48))<.01:
+          		stands.append(Vector2(-15.43194,-19.03979))
+          	if id=="truck" and flat_goal.distance_to(Vector2(-17.23,-21.41))<.01:
+          		stands.append(Vector2(-18.57106,-20.2857))
+          	var preferred:=stands.size()
+          	for radius in [1.75,2.2,2.45]:
+          		for angle in [0.,45.,-45.,90.,-90.,135.,-135.,180.]:
+          			stands.append(flat_goal+direction.rotated(deg_to_rad(angle))*float(radius))
+          	var best:=PackedVector3Array()
+          	var best_cost:=INF
+          	var eye_height:float=game.player.camera.global_position.y-game.player.global_position.y
+          	for i in stands.size():
+          		var flat:Vector2=stands[i]
+          		if excluded.any(func(p):return p.distance_to(flat)<.65):continue
+          		var stand:=Vector3(flat.x,origin.y,flat.y)
+          		var path:PackedVector3Array=path_to_stand(game,graph,origin,flat)
+          		if path.is_empty():continue
+          		var eye:Vector3=stand+Vector3.UP*eye_height
+          		var hit:Dictionary=game.ray(eye,goal,[game.player.get_rid()])
+          		if hit and hit.collider.get_meta("camp","")!=id and hit.position.distance_squared_to(goal)>.10:continue
+          		var distance:=0.
+          		for k in range(1,path.size()):distance+=path[k-1].distance_to(path[k])
+          		if i<preferred:
+          			print("ACTUAL_PRIOR_WALKED_STAND_REVALIDATED ",id," path=",path)
+          			return path
+          		if distance<best_cost:
+          			best=path
+          			best_cost=distance
+          	print("ACTUAL_AUTHORED_CLEAR_PATH ",id," path=",best)
+          	return best
+
+          # Turn with the real look finger and no moving stick. The previous observer
+          # held forward while making bounded ~15 degree drag turns, overshot the
+          # valid pallet prompt, and ran into nearby camp bodies. Do not change gameplay.
+          func align_touch(game,goal:Vector3)->bool:
+          	for i in 24:
+          		var d:Vector3=goal-game.player.camera.global_position
+          		var yaw:=atan2(-d.x,-d.z)
+          		var pitch:=atan2(d.y,Vector2(d.x,d.z).length())
+          		if absf(angle_difference(game.player.rotation.y,yaw))<.065 and absf(game.player.camera.rotation.x-pitch)<.065:return true
+          		await point(game,goal)
+          		await physics_frame
+          	var ray:Vector3=goal-game.player.camera.global_position
+          	print("FIRST_WATCH_TOUCH_ALIGN_HOLD goal=",goal," actual yaw=",game.player.rotation.y," actual pitch=",game.player.camera.rotation.x," expected yaw=",atan2(-ray.x,-ray.z))
+          	return false
+          
+          func settle_focus(game,id:String)->bool:
+          	if walking:
+          		await move_key(game,false)
+          	for n in 3:await physics_frame
+          	var w=game.watch
+          	if not await align_touch(game,w.camp.aim_at(id)):return false
+          	for n in 3:await physics_frame
+          	var target:String=w.field.target()
+          	print("FIRST_WATCH_TOUCH_STOP expected=",id," actual=",target," prompt=",w.prompt()," player=",game.player.global_position)
+          	return target==id
+          
+          func approach(game,id:String)->bool:
+          	var w=game.watch
+          	if w.field.target()==id and await settle_focus(game,id):return true
+          	var excluded:Array[Vector2]=[]
+          	for attempt in 3:
+          		var origin:Vector3=game.player.global_position
+          		var path:PackedVector3Array=camp_route(game,id,origin,excluded)
+          		if path.is_empty():
+          			print("FIRST_WATCH_CAMP_ROUTE_HOLD no actual clear stand ",id)
+          			return false
+          		var stand:Vector3=path[-1]
+          		excluded.append(Vector2(stand.x,stand.z))
+          		print("FIRST_WATCH_ROUTE ",id," start=",origin," actual planned stand=",stand," waypoints=",path.size())
+          		var blocked:=false
+          		for i in range(1,path.size()):
+          			var target:Vector3=path[i]
+          			var reached:=false
+          			var stalls:=0
+          			for step in 72:
+          				var now:Vector3=game.player.global_position
+          				if w.field.target()==id and await settle_focus(game,id):return true
+          				if Vector2(now.x-target.x,now.z-target.z).length()<.28:
+          					reached=true;break
+          				if not await align_touch(game,Vector3(target.x,game.player.camera.global_position.y,target.z)):
+          					break
+          				if w.field.target()==id and await settle_focus(game,id):return true
+          				var starting:Vector3=game.player.global_position
+          				var prior:Vector3=starting
+          				var sighted:=false
+          				await move_key(game,true)
+          				for pulse in 5:
+          					await physics_frame
+          					now=game.player.global_position
+          					path_m+=Vector2(now.x-prior.x,now.z-prior.z).length()
+          					prior=now
+          					sighted=w.field.target()==id
+          					if sighted or Vector2(now.x-target.x,now.z-target.z).length()<.40:
+          						break
+          				await move_key(game,false)
+          				for n in 2:await physics_frame
+          				now=game.player.global_position
+          				path_m+=Vector2(now.x-prior.x,now.z-prior.z).length()
+          				var prompt:String=w.prompt()
+          				if prompt!=last_prompt:
+          					prompts+=1;last_prompt=prompt
+          					print("FIRST_WATCH_PROMPT ",prompt," pos=",now)
+          				if (sighted or w.field.target()==id) and await settle_focus(game,id):return true
+          				if Vector2(now.x-target.x,now.z-target.z).length()<.40:
+          					reached=true;break
+          				stalls=stalls+1 if now.distance_to(starting)<.025 else 0
+          				if stalls>=5:break
+          			if not reached:
+          				print("FIRST_WATCH_CAMP_ROUTE_HOLD actual bounded touch movement blocked waypoint=",target," player=",game.player.global_position)
+          				blocked=true;break
+          		if not blocked and await settle_focus(game,id):return true
+          	return false
+          
+          func observe(game,label:String)->void:
+          	print("FIRST_WATCH_OBSERVATION ",JSON.stringify({"label":label,"position":str(game.player.global_position),"elapsed_ticks":Engine.get_physics_frames()-ticks,"path_m":path_m,"prompt_samples":prompts,"phase":game.watch.opening.phase,"convoy_day":game.convoy.day,"profile":game.convoy.profile,"stock":game.bag.stock,"found":game.convoy.found,"fixed":game.convoy.fixed,"focus":game.watch.prompt(),"pad":game.pad.tab}))
+          
+          # Real native graphical observer: only window dimensions and ordinary input events.
+          var captures: Array[String] = []
+          var movement_m := 0.0
+          
+          func window_size(size:Vector2i)->bool:
+          	# Fixed physical launch. No live window resize or forced layout scale.
+          	if not await wait_until(func():return root.size==size and DisplayServer.window_get_size()==size,100):
+          		print("ACTUAL_FIXED_WINDOW_HOLD requested=",size," root=",root.size," physical=",DisplayServer.window_get_size())
+          		return check(false,"actual X11 fixed window dimensions did not settle "+str(size))
+          	for n in 3:await process_frame
+          	print("ACTUAL_TOUCH_WINDOW_MAPPING physical=",DisplayServer.window_get_size()," logical_visible=",root.get_visible_rect().size," scale=",Vector2(DisplayServer.window_get_size())/root.get_visible_rect().size)
+          	return check(root.size==size and DisplayServer.window_get_size()==size,"actual X11 fixed physical viewport "+str(size))
+
+          func snap(name:String,size:Vector2i)->bool:
+          	await process_frame
+          	await RenderingServer.frame_post_draw
+          	var image:=root.get_texture().get_image()
+          	var directory:String=OS.get_cmdline_user_args()[0]
+          	if image==null or image.is_empty() or image.get_size()!=size:
+          		return check(false,"actual rendered frame wrong dimensions "+name)
+          	if image.save_png(directory.path_join(name+".png"))!=OK:
+          		return check(false,"actual frame encoding failed "+name)
+          	captures.append(name)
+          	return check(true,"actual rendered frame "+name+" "+str(image.get_size()))
+          
+          func clear_for_motion(game)->bool:
+          	var origin:Vector3=game.player.global_position
+          	var from:=Vector2(origin.x,origin.z)
+          	# Actual local capsule clear test, not a repeat of known blocked pallet route.
+          	var directions:Array[Vector2]=[]
+          	for n in 16:
+          		directions.append(Vector2(0,-1).rotated(game.player.rotation.y+float(n)*TAU/16.))
+          	for direction in directions:
+          		var target:Vector2=from+direction*2.2
+          		if game.watch.trail._clear(from,target):
+          			print("ACTUAL_NEARBY_CLEAR_WALK_DIRECTION from=",origin," target=",target)
+          			return await align_touch(game,Vector3(target.x,game.player.camera.global_position.y,target.y))
+          	return check(false,"actual local camp has no capsule-clear nearby movement direction")
+
+          func neutral(t)->bool:
+          	return t.stick<0 and t.gaze<0 and t.axis.length()<.01 and t.held.is_empty()
+          
+          func touch_cycle(game,size:Vector2i,title:String,modal:bool)->bool:
+          	if not await window_size(size):return false
+          	var t=game.front.thumbs
+          	if not await wait_until(func():return t.mode=="walk",100):return check(false,title+" actual HUD layout did not enter walk")
+          	var hud_virtual:Rect2=t.get_global_transform_with_canvas()*Rect2(Vector2.ZERO,t.size)
+          	var hud_scale:Vector2=Vector2(DisplayServer.window_get_size())/root.get_visible_rect().size
+          	var hud_physical:=Rect2(hud_virtual.position*hud_scale,hud_virtual.size*hud_scale)
+          	print("ACTUAL_TOUCH_HUD_MAPPING ",title," local=",t.size," virtual=",hud_virtual," physical=",hud_physical)
+          	if not check(hud_physical.position.length()<1. and hud_physical.size.distance_to(Vector2(size))<2.,title+" actual HUD bounds cover real physical window"):return false
+          	if not check(neutral(t),title+" real walked-in neutral touch state"):return false
+          	if not await clear_for_motion(game):return false
+          	var stick:Vector2=thumbs_layout.stick_center(t.size)
+          	var extra:=Vector2.INF
+          	var gaze:=Vector2.INF
+          	for ratio in [Vector2(.20,.44),Vector2(.33,.40),Vector2(.14,.25),Vector2(.32,.24)]:
+          		var at:Vector2=ratio*t.size
+          		if at.x<t.size.x*.42 and blank_pad(t,at) and at.distance_to(stick)>thumbs_layout.stick_radius(t.size)*.7:
+          			extra=at;break
+          	for ratio in [Vector2(.72,.30),Vector2(.78,.40),Vector2(.88,.30),Vector2(.65,.24)]:
+          		var at:Vector2=ratio*t.size
+          		if at.x>=t.size.x*.42 and blank_pad(t,at):
+          			gaze=at;break
+          	if not check(blank_pad(t,stick) and extra.is_finite() and gaze.is_finite(),title+" actual non-button stick and look zones"):return false
+          	var trans:Transform2D=t.get_global_transform_with_canvas()
+          	var original_stick:=stick
+          	stick=trans*stick;extra=trans*extra;gaze=trans*gaze
+          	var pull:Vector2=trans*(original_stick+Vector2(0,-float(thumbs_layout.stick_radius(t.size))*.55))-stick
+          	var scale_to_physical:Vector2=Vector2(DisplayServer.window_get_size())/root.get_visible_rect().size
+          	var lateral:Vector2=Vector2(30,8)/scale_to_physical
+          	var before:Vector3=game.player.global_position
+          	await touch(stick,41,true);await drag(stick+pull,pull,41)
+          	var yaw:float=game.player.rotation.y
+          	await touch(extra,42,true);await drag(extra+Vector2(14,0),Vector2(14,0),42)
+          	if not check(t.stick==41 and t.gaze<0 and t.axis.length()>.1 and absf(angle_difference(yaw,game.player.rotation.y))<.001,title+" extra left finger cannot steal look or stick"):return false
+          	await touch(gaze,43,true);await drag(gaze+lateral,lateral,43)
+          	for n in 8:await physics_frame
+          	var moved:float=game.player.global_position.distance_to(before)
+          	var angular:float=absf(angle_difference(yaw,game.player.rotation.y))
+          	if not check(t.stick==41 and t.gaze==43 and t.axis.length()>.1 and moved>.03 and angular>.02,title+" actual simultaneous displacement="+str(moved)+" yaw radians="+str(angular)):return false
+          	movement_m+=moved
+          	await touch(extra,42,false,true)
+          	if not check(t.stick==41 and t.gaze==43 and t.axis.length()>.1,title+" foreign cancellation preserves two active fingers"):return false
+          	if not await snap(title+"_dual_input",size):return false
+          	if modal:
+          		var pad:=Vector2.INF
+          		for p in t.pads:
+          			if p.id=="I":pad=t.get_global_transform_with_canvas()*p.at
+          		if not check(pad.is_finite(),title+" actual dedicated PAD button in walk HUD"):return false
+          		await touch(pad,44,true)
+          		await touch(pad,44,false)
+          		if not await wait_until(func():return game.pad.tab>=0 and t.mode=="pad",100):return check(false,"actual third finger PAD did not open")
+          		if not check(neutral(t) and not game.watch.logbook.visible,title+" actual PAD modal clears all old game touch owners"):return false
+          		await touch(gaze+lateral,43,false);await touch(stick+pull,41,false)
+          		if not check(game.pad.tab>=0 and neutral(t),title+" old touch releases do not close PAD or restore movement"):return false
+          		if not await snap(title+"_pad_modal",size):return false
+          		if not await thumb(game,"Tab"):return check(false,"actual close PAD button unavailable")
+          		if not await wait_until(func():return game.pad.tab<0 and t.mode=="walk",100):return check(false,"actual PAD close failed")
+          		if not check(neutral(t) and not game.watch.logbook.visible,title+" PAD closes to neutral real walk HUD"):return false
+          	else:
+          		await touch(gaze+lateral,43,false);await touch(stick+pull,41,false)
+          		if not check(neutral(t),title+" both ordinary releases clear all owned inputs"):return false
+          	for n in 10:await physics_frame
+          	var settled:Vector3=game.player.global_position
+          	var settled_yaw:float=game.player.rotation.y
+          	for n in 20:await physics_frame
+          	var drift:float=game.player.global_position.distance_to(settled)
+          	if not check(neutral(t) and drift<.08 and absf(angle_difference(settled_yaw,game.player.rotation.y))<.001,title+" no released-input drift="+str(drift)):return false
+          	if modal:
+          		if not await clear_for_motion(game):return false
+          		var center:Vector2=t.get_global_transform_with_canvas()*thumbs_layout.stick_center(t.size)
+          		var fresh_pull:=Vector2(0,-float(thumbs_layout.stick_radius(t.size))*.45)
+          		var fresh_before:Vector3=game.player.global_position
+          		await touch(center,45,true);await drag(center+fresh_pull,fresh_pull,45)
+          		for n in 8:await physics_frame
+          		var fresh_distance:float=game.player.global_position.distance_to(fresh_before)
+          		await touch(center+fresh_pull,45,false)
+          		if not check(fresh_distance>.03 and neutral(t),title+" fresh post-PAD movement displacement="+str(fresh_distance)+" and ordinary release"):return false
+          		movement_m+=fresh_distance
+          	return true
+          
+          func caption_and_choice_bounds(panel,label:String)->bool:
+          	if panel!=current_scene.game.watch.sub or not panel.compact_layout:
+          		return true
+          	var prefs=load("res://first_watch/ui/preferences.gd")
+          	var art=preload("res://first_watch/ui/display.gd")
+          	if not check(int(prefs.options.text)==2,label+" actual maximum caption size selected by normal touch"):return false
+          	var y:float=panel.size.y-21.
+          	if not panel.answers.is_empty():
+          		var first:=INF
+          		var answer_px: int = [17,19,21][prefs.options.text] if panel.size.x>panel.size.y and panel.size.y<380. else [19,21,23][prefs.options.text]
+          		for key in panel.answers:
+          			var hit:Rect2=panel.targets[key]
+          			first=minf(first,hit.position.y)
+          			var row:=hit.grow(-2.)
+          			var label_r:=row.grow_individual(-57,0,-20,0)
+          			var lines:PackedStringArray=panel._wrapped(String(panel.answers[key]),art.BODY,answer_px,label_r.size.x)
+          			var lead:=answer_px*1.15
+          			var h:=lines.size()*lead
+          			if not check(h<=label_r.size.y-.5,label+" wrapped full answer lies within its drawn row "+str(key)+" rows="+str(lines.size())):return false
+          		y=first-11.
+          	elif panel.targets.has("advance"):
+          		var advance:Rect2=panel.targets.advance
+          		y=advance.position.y-8.
+          	if panel.words.is_empty():return true
+          	var px:int=[21,24,27][prefs.options.text]
+          	var measure:float=maxf(40.,minf(panel.size.x-56.,824.))
+          	var top:float=30. if panel.speaker else 9.
+          	var lines:PackedStringArray=panel._wrapped(panel.words,art.BODY,px,measure)
+          	var lead:float=ceilf(px*1.18)
+          	var height:float=lead*lines.size()+top+10.
+          	while height>y-6. and px>16:
+          		px-=1
+          		lines=panel._wrapped(panel.words,art.BODY,px,measure)
+          		lead=ceilf(px*1.18)
+          		height=lead*lines.size()+top+10.
+          	var max_w:=minf(220.,measure)
+          	for line in lines:
+          		max_w=maxf(max_w,minf(measure,panel.type_size(art.BODY,line,px).x))
+          	var bounds:=Rect2(panel.size.x*.5-max_w*.5-16.,maxf(4.,y-height),max_w+32.,height)
+          	var text_bounds:Rect2=panel.get_global_transform_with_canvas()*bounds
+          	var physical_scale:Vector2=Vector2(DisplayServer.window_get_size())/root.get_visible_rect().size
+          	var real:=Rect2(text_bounds.position*physical_scale,text_bounds.size*physical_scale)
+          	print("ACTUAL_CAPTION_FULL_BOUNDS ",label," chars=",panel.words.length()," lines=",lines.size()," px=",px," physical=",real," choice_boundary_local=",y)
+          	return check(bounds.end.y<=y+.5 and Rect2(Vector2.ZERO,panel.size).encloses(bounds) and Rect2(Vector2.ZERO,Vector2(DisplayServer.window_get_size())).grow(.5).encloses(real),label+" complete caption above all controls and physical bounds")
+          
+          func physical_targets(panel,label:String)->bool:
+          	if not panel.visible or panel.targets.is_empty():
+          		return check(false,label+" no visible targets")
+          	var transform:Transform2D=panel.get_global_transform_with_canvas()
+          	var scale:Vector2=Vector2(DisplayServer.window_get_size())/root.get_visible_rect().size
+          	var visible:=Rect2(Vector2.ZERO,Vector2(DisplayServer.window_get_size()))
+          	var minimum:=INF
+          	for id in panel.targets:
+          		var local:Rect2=panel.targets[id]
+          		var virtual:Rect2=transform*local
+          		var real:=Rect2(virtual.position*scale,virtual.size*scale)
+          		minimum=minf(minimum,minf(real.size.x,real.size.y))
+          		print("ACTUAL_FITTED_PANEL_TARGET ",label," id=",id," local=",local," physical=",real)
+          		if not Rect2(Vector2.ZERO,panel.size).grow(.5).encloses(local) or not visible.grow(.5).encloses(real) or not physical_44(real):
+          			return check(false,label+" target "+str(id)+" is not fully visible and >=44 physical px")
+          	return check(true,label+" all "+str(panel.targets.size())+" physical targets min="+str(minimum)) and caption_and_choice_bounds(panel,label)
+          
+          func speech_portrait_and_landscape(panel,label:String,capture_name:String)->bool:
+          	# Each separate actual launch witnesses one fixed orientation.
+          	var orientation:String=OS.get_environment("TOUCH_ORIENTATION")
+          	var size:Vector2i=touch_landscape if orientation=="landscape" else touch_primary
+          	if not check(DisplayServer.window_get_size()==size and root.size==size,label+" verified fixed "+orientation+" viewport"):return false
+          	if not physical_targets(panel,label+" "+orientation):return false
+          	return await snap(capture_name+"_"+orientation,size)
+
+          func work_order_content(panel,label:String)->bool:
+          	if not check(panel.compact_layout and panel.size.x>panel.size.y and panel.size.y<500.,label+" actual compact landscape work order"):return false
+          	var prefs=load("res://first_watch/ui/preferences.gd")
+          	var art=preload("res://first_watch/ui/display.gd")
+          	if not check(int(prefs.options.text)==2,label+" actual max text preference"):return false
+          	var outer_w:float=minf(panel.size.x-20.,900.)
+          	var glass_w:float=outer_w-24.
+          	var text_w:float=glass_w-24.
+          	var body_px:int=[17,19,21][prefs.options.text]
+          	var quote_px:int=[15,17,19][prefs.options.text]
+          	var body_h:float=panel._wrapped_rows(panel.body,art.BODY,body_px,text_w)*body_px*1.19 if panel.body else 0.
+          	var quotes_h:float=panel._wrapped_rows(panel.numbers,art.TYPE,quote_px,text_w)*quote_px*1.22+12. if panel.numbers else 0.
+          	var glass_h:float=69.+body_h+quotes_h
+          	var row:float=53.
+          	var columns:int=2 if panel.actions.size()>3 else 1
+          	var row_count:int=ceili(float(panel.actions.size())/float(columns))
+          	var outer_h:float=12.+glass_h+15.+row_count*row+8.
+          	var outer:=Rect2(Vector2((panel.size.x-outer_w)*.5,maxf(6.,(panel.size.y-outer_h)*.5)),Vector2(outer_w,outer_h))
+          	var glass:=Rect2(outer.position+Vector2(12,12),Vector2(glass_w,glass_h))
+          	var p:=glass.position+Vector2(12,7)
+          	var body_rect:=Rect2(Vector2(p.x,p.y+56.),Vector2(text_w,body_h))
+          	var quote_rect:=Rect2(Vector2(p.x,body_rect.end.y+9.),Vector2(text_w,maxf(0.,quotes_h-12.)))
+          	var bounds:=Rect2(Vector2.ZERO,panel.size)
+          	var transform:Transform2D=panel.get_global_transform_with_canvas()
+          	var factor:Vector2=Vector2(DisplayServer.window_get_size())/root.get_visible_rect().size
+          	var qr:Rect2=transform*quote_rect
+          	var physical:=Rect2(qr.position*factor,qr.size*factor)
+          	print("ACTUAL_REPAIR_QUOTE_BOUNDS ",physical," quote=",panel.numbers," body=",panel.body)
+          	if not check(bounds.encloses(outer) and glass.grow(.5).encloses(body_rect) and glass.grow(.5).encloses(quote_rect) and Rect2(Vector2.ZERO,Vector2(DisplayServer.window_get_size())).grow(.5).encloses(physical),label+" full body and quote in physical glass bounds"):return false
+          	for id in panel.targets:
+          		var hit:Rect2=panel.targets[id]
+          		if not check(not glass.intersects(hit) and not quote_rect.intersects(hit),label+" full quote does not overlap actual action "+str(id)):return false
+          	return check(true,label+" exact wrapped source cost visible and separate from all actions")
+
+          func run()->void:
+          	wall=Time.get_ticks_msec();ticks=Engine.get_physics_frames()
+          	if OS.get_environment("LONESTAR_FIRST_WATCH")!="1" or OS.get_environment("LONESTAR_FRONT")!="1" or OS.get_environment("LONESTAR_TOUCH")!="1" or FileAccess.file_exists(FRESH_SLOT):quit(2);return
+          	if DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="gl_compatibility" or not Picture.simple():print("FIRST_WATCH_NATIVE HOLD actual Compatibility renderer missing");quit(2);return
+          	print("ACTUAL_TOUCH_RENDERER ",DisplayServer.get_name()," ",RenderingServer.get_current_rendering_method()," ",RenderingServer.get_video_adapter_name())
+          	var orientation:String=OS.get_environment("TOUCH_ORIENTATION")
+          	if not orientation in ["portrait","landscape"]:quit(2);return
+          	var fixed_size:Vector2i=touch_landscape if orientation=="landscape" else touch_primary
+          	if not await window_size(fixed_size):quit(2);return
+          	if change_scene_to_file("res://beta/start.tscn")!=OK:quit(2);return
+          	await scene_changed
+          	var beta=current_scene
+          	if beta.owner_profile_requested() or not beta.owner_profile_ready():print("FIRST_WATCH_NATIVE HOLD not public source fallback");quit(2);return
+          	if not await wait_until(func():return beta.startup!=null and beta.startup.title.visible and beta.startup.title.targets.has("new"),180):quit(2);return
+          	if not check(not is_instance_valid(beta.game) and not beta.startup.title.saved,"fresh public title ordinary touch New"):quit(2);return
+          	var prefs=load("res://first_watch/ui/preferences.gd")
+          	if not await click(beta.startup.title,"settings"):quit(2);return
+          	for n in 3:
+          		if int(prefs.options.text)==2:break
+          		if not await click(beta.startup.title.options,"+text"):quit(2);return
+          	if not check(int(prefs.options.text)==2,"ordinary Settings touch selects maximum caption size"):quit(2);return
+          	if not await click(beta.startup.title.options,"back"):quit(2);return
+          	if not await click(beta.startup.title,"new"):quit(2);return
+          	if not await wait_until(func():return is_instance_valid(beta.game) and is_instance_valid(beta.game.watch) and beta.game.watch.opening.phase=="treatment",24000):quit(2);return
+          	var game=beta.game;var w=game.watch
+          	convoy_rules=game.convoy.get_script()
+          	thumbs_layout=load("res://gameplay/thumbs_portrait_layout.gd")
+          	if not thumbs_layout or not convoy_rules:quit(2);return
+          	# Legal player-selected skip of treatment for this bounded mobile-input witness.
+          	if not await wait_until(func():return w.sub.visible and w.sub.targets.has("advance"),180):quit(2);return
+          	if not await speech_portrait_and_landscape(w.sub,"medical Advance","medical_advance"):quit(2);return
+          	if not await click(w.sub,"advance"):quit(2);return
+          	if not await wait_until(func():return w.opening.phase=="cot" or (w.opening.phase=="treatment" and w.opening.time>=20.49),180):quit(2);return
+          	if not await click(w.sub,"advance"):quit(2);return
+          	if not await wait_until(func():return not w.busy() and w.opening.phase=="",3000):quit(2);return
+          	if not await approach(game,"ticket"):quit(2);return
+          	if not await thumb(game,"E"):quit(2);return
+          	if not check(w.opening.phase=="report","actual walking and touch Use reaches Mara"):quit(2);return
+          	for i in 3000:
+          		if w.creator.visible:break
+          		if w.opening.phase=="report" and w.opening.line=="reply" and w.sub.targets.has("survivors"):
+          			if not await speech_portrait_and_landscape(w.sub,"Mara authored answers","mara_answers"):quit(2);return
+          			if not await click(w.sub,"survivors"):quit(2);return
+          		elif w.opening.phase=="power" and w.sub.visible:
+          			if w.sub.targets.has("switch_power"):
+          				if not physical_targets(w.sub,"actual projected TX77 switch and fallback portrait"):quit(2);return
+          				if not await click(w.sub,"switch_power"):quit(2);return
+          			elif w.sub.targets.has("advance"):
+          				if not physical_targets(w.sub,"actual TX77 Advance fallback portrait"):quit(2);return
+          				if not await click(w.sub,"advance"):quit(2);return
+          		elif w.opening.phase=="report" and w.sub.targets.has("advance"):
+          			if not await click(w.sub,"advance"):quit(2);return
+          		await process_frame
+          	if not check(w.creator.visible and w.creator.page==0,"ordinary narrative inputs reached creator"):quit(2);return
+          	if not await click(w.creator,"next"):quit(2);return
+          	if not await click(w.creator,"job3"):quit(2);return
+          	if not await click(w.creator,"next"):quit(2);return
+          	if not await click(w.creator,"origin0"):quit(2);return
+          	if not await click(w.creator,"aim2"):quit(2);return
+          	if not await click(w.creator,"next"):quit(2);return
+          	if not await click(w.creator,"pilar"):quit(2);return
+          	if not await click(w.creator,"next"):quit(2);return
+          	if not await click(w.creator,"next"):quit(2);return
+          	if not check(game.convoy.active() and game.convoy.profile.job==3 and game.convoy.profile.deputy=="pilar" and FileAccess.file_exists(FRESH_SLOT),"fresh actual touch sign registers convoy and saved checkpoint"):quit(2);return
+          	for i in 3000:
+          		if not w.busy():break
+          		if w.opening.phase=="debrief" and w.sub.targets.has("advance"):
+          			if not await click(w.sub,"advance"):quit(2);return
+          		await process_frame
+          	if not check(not w.busy(),"ordinary touch debrief leaves New setup in real walk HUD"):quit(2);return
+          	# Real costs come from authored New and actual salvage only.
+          	walk_strength=.52
+          	var ledger=w.ledger
+          	var start_stock:Dictionary=game.bag.stock.duplicate(true)
+          	var start_fuel:int=game.convoy.fuel
+          	if not check(game.convoy.day==1 and game.convoy.fixed.is_empty() and game.convoy.found.is_empty() and start_fuel==0,"fresh signed ordinary New has no injected salvage or repaired truck"):quit(2);return
+          	for id: String in ["pallet","tires","barrel"]:
+          		if not await approach(game,id):quit(2);return
+          		if not check(w.field.target()==id and not id in game.convoy.found,"actual live physical focus on uncollected "+id):quit(2);return
+          		var before:Dictionary=game.bag.stock.duplicate(true)
+          		var fuel_before:int=game.convoy.fuel
+          		if not await thumb(game,"E"):quit(2);return
+          		var expected:Dictionary=before.duplicate(true)
+          		var gain:Dictionary=ConvoyState.FINDS[id]
+          		var expected_fuel:int=fuel_before
+          		for item in gain:
+          			if item=="fuel":expected_fuel+=int(gain[item])
+          			else:expected[item]=int(expected.get(item,0))+int(gain[item])
+          		if not check(game.convoy.found.count(id)==1 and game.bag.stock==expected and game.convoy.fuel==expected_fuel,"actual ordinary Use awards exact original "+id+" salvage once"):quit(2);return
+          		if not await snap("actual_"+id,fixed_size):quit(2);return
+          	if not await approach(game,"truck"):quit(2);return
+          	if not check(w.field.target()=="truck" and not "truck" in game.convoy.fixed and ledger.requirement("truck").is_empty(),"actual physical truck Use is affordable only after ordinary salvage"):quit(2);return
+          	var stock:Dictionary=game.bag.stock.duplicate(true)
+          	var fuel:int=game.convoy.fuel
+          	var cost:Dictionary=ConvoyState.COSTS["truck"]
+          	var before_save:String=FileAccess.get_sha256(FRESH_SLOT)
+          	if not await thumb(game,"E"):quit(2);return
+          	if not check(w.note.visible and w.note.origin=="project" and w.field.choice=="truck" and w.note.actions.has("fix") and w.note.actions.has("back") and w.note.numbers=="Cost    "+CampLedger.describe(cost),"actual repair-specific original truck work order and exact displayed quote"):quit(2);return
+          	if not await speech_portrait_and_landscape(w.note,"actual affordable truck repair work order","truck_work_order"):quit(2);return
+          	if not work_order_content(w.note,"actual truck work order"):quit(2);return
+          	if not await click(w.note,"fix"):quit(2);return
+          	if not await wait_until(func():return not w.note.visible and not w.busy(),180):quit(2);return
+          	var expected_stock:Dictionary=stock.duplicate(true)
+          	var expected_fuel:int=fuel
+          	for item in cost:
+          		if item=="fuel":expected_fuel-=int(cost[item])
+          		else:
+          			var remaining:int=int(expected_stock.get(item,0))-int(cost[item])
+          			if remaining==0:expected_stock.erase(item)
+          			else:expected_stock[item]=remaining
+          	if not check(game.convoy.fixed==["truck"] and game.bag.stock==expected_stock and game.convoy.fuel==expected_fuel and not w.camp.usable("truck") and w.camp.truck_locatable(),"actual ordinary Fix charges original cost exactly once and activates genuine locatable physics truck"):quit(2);return
+          	if not check(game.convoy.found==["pallet","tires","barrel"] and FileAccess.file_exists(FRESH_SLOT) and before_save.length()==64 and FileAccess.get_sha256(FRESH_SLOT)!=before_save,"actual repaired first-night state checkpoint persisted"):quit(2);return
+          	if not await snap("actual_truck_repaired",fixed_size):quit(2);return
+          	print("ACTUAL_REPAIR_WORKORDER_PASS sim_s=",float(Engine.get_physics_frames()-ticks)/60.," walked_m=",path_m," final_fuel=",game.convoy.fuel," final_rubber=",game.bag.count("rubber")," final_metal=",game.bag.count("metal_scrap")," decoded_capture_count=",captures.size())
+          	await beta.shutdown()
+          
+          CURRENT_TOUCH
+          sha256sum "$RUNNER_TEMP/current_graphical_touch.gd" > "$RUNNER_TEMP/touch-evidence/observer.sha256"
+      - name: Actual graphical normal New, salvage, and physical truck repair
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/touch-evidence"
+          p="$RUNNER_TEMP/touch-profile"
+          test ! -e "$p"
+          mkdir -p "$p"/{home,data,config,cache}
+          export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache"
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset V0_RELAY QA_DISPLAY_READY
+          export LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1
+          set +e
+          timeout --kill-after=15s 1000s bash -c '
+            xvfb-run -a -s "-screen 0 1280x1024x24" godot --fixed-fps 15 --path src --resolution "$TOUCH_RESOLUTION" --audio-driver Dummy --rendering-method gl_compatibility --script "$RUNNER_TEMP/current_graphical_touch.gd" -- "$RUNNER_TEMP/touch-evidence"
+            status=$?
+            echo "ACTUAL_GODOT_EXIT=$status"
+            exit "$status"
+          ' 2>&1 | tee "$out/actual.log"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          echo "ACTUAL_WRAPPER_EXIT=${statuses[0]} ACTUAL_LOG_EXIT=${statuses[1]}" | tee -a "$out/actual.log"
+          test "${statuses[0]}" = 0 && test "${statuses[1]}" = 0
+          grep -qx 'ACTUAL_GODOT_EXIT=0' "$out/actual.log"
+          grep -q '^ACTUAL_REPAIR_WORKORDER_PASS ' "$out/actual.log"
+          grep -q 'ACTUAL_TOUCH_RENDERER X11 gl_compatibility' "$out/actual.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|FIRST_WATCH_NATIVE HOLD' "$out/actual.log"; then exit 1; fi
+          python - "$out" <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import sys,hashlib
+          root=Path(sys.argv[1])
+          import os
+          orientation=os.environ["TOUCH_ORIENTATION"]
+          assert orientation in ("portrait","landscape")
+          size=(390,844) if orientation=="portrait" else (844,390)
+          expected={name+"_"+orientation+".png":size for name in ("medical_advance","mara_answers","truck_work_order")}
+          for name in ("actual_pallet","actual_tires","actual_barrel","actual_truck_repaired"):expected[name+".png"]=size
+          assert {p.name for p in root.glob("*.png")}==set(expected)
+          for name,size in expected.items():
+              p=root/name
+              with Image.open(p) as i:
+                  assert i.format=="PNG" and i.size==size
+                  i.verify()
+              with Image.open(p) as i:
+                  assert len(set(i.convert("RGB").resize((30,30)).getdata()))>12
+              print("ACTUAL_DECODED_TOUCH_FRAME",name,size,hashlib.sha256(p.read_bytes()).hexdigest())
+          PY
+      - name: Final exact immutable source recheck
+        if: always()
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git diff --exit-code -- src content assets tools
+          test "$(git write-tree)" = "$(cat "$RUNNER_TEMP/touch-evidence/composed-tree.txt")"
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$(cat "$RUNNER_TEMP/touch-evidence/render-input-sha.txt")"
