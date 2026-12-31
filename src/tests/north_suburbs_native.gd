@@ -1,0 +1,140 @@
+extends SceneTree
+
+const Plan = preload("res://world/north/suburbs/plan.gd")
+const Relief = preload("res://world/relief.gd")
+const Content = preload("res://content_path.gd")
+const City = preload("res://world/cities/plan.gd")
+const Highway = preload("res://world/highway.gd")
+const Railway = preload("res://world/railway.gd")
+var failures := 0
+var plan: Dictionary
+var relief: Relief
+var roads := []
+var stops: Array
+var position: Vector3
+var terrain
+var game := {"town":null}
+
+
+func check(ok: bool, reason: String) -> void:
+	if not ok:
+		printerr("NORTH_SUBURBS_FAIL ",reason)
+		failures += 1
+
+
+func data(path: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string(Content.file(path+".json")))
+
+
+func _initialize() -> void:
+	plan = data("zones/i35_corridor")
+	plan.sectors = data("zones/sector_index").sectors
+	relief = Relief.new(plan)
+	stops = JSON.parse_string(FileAccess.get_file_as_string("res://world/waystops.json"))
+	relief.prepare_pads(stops)
+	for lane in ["i35","sh130","access","rail_south","rail_north","nw","chalk","se","sw"]:
+		var road = Railway.new() if lane.begins_with("rail") else Highway.new()
+		if lane=="rail_north":
+			road.tracks = 2
+		road.build(plan[lane],16 if lane=="i35" else 10,relief)
+		roads.append(road)
+	position = -relief.depot
+	var city := City.new()
+	city.setup(self)
+	var census := {}
+	for name in ["dfw","waco"]:
+		var out := {}
+		city.generate(name,out,Vector2.ZERO)
+		census[name] = out.tiles
+		print("Canonical ",name," parcels=",out.total)
+	var resolver := preload("res://world/asset_tag_resolver.gd").new(data("assets/archive_manifest"))
+	var refs: Dictionary = resolver.references
+	check(Plan.bound(refs),"archive house identity and scale")
+	check(not Plan.bound({}),"missing binding")
+	var paths := Plan.source_paths(resolver)
+	print("Exact archive references present=",paths.size(),"/",Plan.SOURCES.size())
+	for code in paths:
+		check(paths[code]==resolver.reference_paths[code],"unrelated slot fallback")
+	var landscape := preload("res://world/landmarks.gd").new(self)
+	var occupied := []
+	var ids := {}
+	var cache := {}
+	for id: String in Plan.BLOCKS:
+		var district := Plan.layout(id)
+		var atlas: Dictionary = relief.urban[district.city]
+		var ruined := 0
+		var bounds := Rect2(Plan.BLOCKS[id].centre,Vector2.ZERO)
+		for path in district.paths:
+			bounds = bounds.expand(path.start).expand(path.end)
+		var closest := INF
+		var worst := 0.
+		var steepest := 0.
+		var nearest := INF
+		var join: Vector2 = district.paths[0].start
+		for line in atlas.roads:
+			for i in range(2,line.size(),2):
+				var a := Vector2(line[i-2],line[i-1])
+				var b := Vector2(line[i],line[i+1])
+				nearest = minf(nearest,join.distance_to(Geometry2D.get_closest_point_to_segment(join,a,b)))
+		check(nearest<.002,id+" atlas approach")
+		for lot: Dictionary in district.lots:
+			var p: Vector2 = lot.xz
+			bounds = bounds.expand(p-Plan.HALF_LOT).expand(p+Plan.HALF_LOT)
+			var pad := Plan.support(relief,lot,cache)
+			worst = maxf(worst,pad.burial)
+			steepest = maxf(steepest,pad.slope)
+			ruined += int(lot.ls_tag==Plan.RUIN)
+			check(lot.ls_tag in Plan.SOURCES and not ids.has(lot.instance_id),lot.instance_id)
+			ids[lot.instance_id] = true
+			var pose: Transform3D = pad.pose
+			check(pose.is_finite() and is_equal_approx(pose.basis.determinant(),1.),lot.instance_id+" scale")
+			check(p.direction_to(lot.curb)==lot.front and pose.basis.z.z*lot.front.y>.99,lot.instance_id+" orientation")
+			for other: Vector2 in occupied:
+				check(p.distance_to(other)>=14.,lot.instance_id+" duplicate/overlap")
+			occupied.append(p)
+			check(not city.reserved(p),lot.instance_id+" corridor")
+			for old in census[district.city].values():
+				for site in old:
+					closest = minf(closest,p.distance_to(Vector2(site[0])))
+			for route: Dictionary in district.paths:
+				var near := Geometry2D.get_closest_point_to_segment(p,route.start,route.end)
+				var edge := ((near-p).abs()-Plan.HALF_LOT).max(Vector2.ZERO)
+				check(edge.length()>=route.width*.5+.1,lot.instance_id+" "+route.kind)
+		check(closest>24.,id+" existing parcels")
+		check(scatter_clear(landscape,bounds.grow(4.)),id+" rock/trunk collision")
+		print("NORTH_SUBURBS ",id," nearest_parcel=",closest," lots=",district.lots.size()," ruins=",ruined,
+			" paths=",district.paths.size()," max_burial=",worst," max_grade=",steepest)
+		check(worst<.25 and steepest<.13,id+" terrain")
+		check(ruined*10==district.lots.size()*7,id+" ruin count")
+	check(ids.size()==100,"expected residential census")
+	for road in roads:
+		road.free()
+	print("NORTH_SUBURBS_NATIVE failures=",failures," prepared art unmounted")
+	quit(int(failures>0))
+
+
+
+# Use the existing obstacle builders. Check each triangle's projected
+# bounds, including long edges whose three corners lie outside the block.
+func scatter_clear(landscape, bounds: Rect2) -> bool:
+	var first := floori((position.z-bounds.end.y)/plan.chunk)-1
+	var last := floori((position.z-bounds.position.y)/plan.chunk)+1
+	var clear := true
+	for cell in range(first,last+1):
+		var section := Node3D.new()
+		landscape.scatter(section,cell,plan.chunk)
+		for collision in section.find_children("*","CollisionShape3D",true,false):
+			if collision.disabled or not collision.shape is ConcavePolygonShape3D:
+				continue
+			var faces: PackedVector3Array = collision.shape.get_faces()
+			var pose: Transform3D = collision.get_parent().transform*collision.transform
+			for i in range(0,faces.size(),3):
+				var a: Vector3 = pose*faces[i]+position
+				var rect := Rect2(Vector2(a.x,a.z),Vector2.ZERO)
+				for j in [1,2]:
+					var b: Vector3 = pose*faces[i+j]+position
+					rect = rect.expand(Vector2(b.x,b.z))
+				if bounds.intersects(rect,true):
+					clear = false
+		section.free()
+	return clear
