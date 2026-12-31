@@ -1,0 +1,585 @@
+name: PR120 exact reproducible Front Skitter diagnostic
+on:
+  push:
+    branches: [review/pr120-front-skitter-trace-r001]
+    paths: [.github/workflows/pr120-front-skitter-trace-r001.yml]
+permissions:
+  contents: read
+jobs:
+  fresh-render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      FINAL_SOURCE: 6dcf8458123172dcd83fd3a1022d6198f44c5098
+      FINAL_TREE: 4a4b80bf33065697ddca8f9954f868324d8a7c44
+      FINAL_PARENT_SHAS: 'eddd8f8d59aeeb4d8723838da5a14d59b9c26e31 83faca39793375b1540b11cb74d94819ab122292 19e1e81e79de2eba74de436999a5620ca2ff6ddf bde6f0f51802dffa15984f795116cf7a08f098d5 17a5edf7db2c8aea148c2b204248c58b22943409 88075f9ec266ca1a8d3293f553447549bf0e9cac'
+      FINAL_INPUT_SHA: ''
+      QA_TIMEOUT: 2400s
+      LP_NUM_THREADS: '4'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6dcf8458123172dcd83fd3a1022d6198f44c5098
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Confirm exact public PR120 source, six exact parents, canonical input and original capture tools
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$FINAL_SOURCE"
+          test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p' | paste -sd' ' -)" = "$FINAL_PARENT_SHAS"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test -z "$(git status --porcelain)"
+          test -z "${LONESTAR_AFTERSTORM_SERVICE-}${LONESTAR_AFTERSTORM_GAMEPLAY_ONLY-}${LONESTAR_AFTERSTORM_DIRECTIONAL_WATCH-}${LONESTAR_OWNER_FLEET-}${LONESTAR_OWNER_FLEET_OFFER-}${LONESTAR_OWNER_FLEET_VARIANT-}${LONESTAR_OWNER_FLEET_CAMPAIGN_TEST-}${LONESTAR_OWNER_FLEET_CHASSIS_TEST-}"
+          test "$(git rev-parse HEAD:tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test ! -e tools/capture_teardown.gd
+          test "$(git rev-parse HEAD:tools/render_qa.sh)" = dd7ac057c74b741a54850985c1d0be93d9983c10
+          test "$(git rev-parse HEAD:tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          test "$(git rev-parse HEAD:tools/world_budget.py)" = ca23cb10755a0fbea6e47bdb127a439f747e8fb5
+          test "$(git rev-parse HEAD:tools/check_hud.py)" = 4934656fde254e7f745f2b385866c5ae12437acf
+          test "$(git rev-parse HEAD:tools/check_budget.py)" = 1726dbc49f04f6a4cd654aef9fc28c7b14cd92b9
+          test "$(git rev-parse HEAD:tools/check_gameplay_report.py)" = b6797ca59ea10228ac97d48221aed6f65f541797
+          test "$(git cat-file blob HEAD:src/world/south/antone/v2/weather.gd | sha256sum | awk '{print $1}')" = 8b6a453a2fb0254463e2f9ccd681e52ecf75d3d7d0257bf5b74ea7675b9897ed
+          if ! git cat-file -e 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{commit}; then
+            git fetch --no-tags --depth=1 origin 78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          fi
+          test "$(git rev-parse 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{tree})" = 2c19d1d01327ae1c38f602318e203b4c07284b0a
+          test "$(git rev-parse HEAD:src/world/yard_sky.gdshader)" = c463b9c21b4b2c1aa28093b3660876b56a0d4236
+          test "$(git rev-parse HEAD:src/gameplay/sound_bank.gd)" = 1b00e57d9db5224f1a698025d8b2f79ef8352a4f
+          test "$(git rev-parse HEAD:src/story/score.gd)" = 81e6ed73fcc1c276f389f80c6fa4b319dd11d518
+          test "$(git rev-parse HEAD:src/tests/sound_checks.gd)" = dc703e7257a4a4f6b565c1b16f7cf38c36730348
+          test "$(git rev-parse HEAD:src/tests/convoy_rules.gd)" = 78405d8093e4448296e77c43dde8d26fc1649e3b
+          test "$(git rev-parse HEAD:src/first_watch/play/field.gd)" = 83198ce174eae50834a5d32af2738243d5661a0f
+          test "$(git rev-parse HEAD:src/first_watch/play/opening.gd)" = a371b008a8c276617131b7c80f5ecf3318441b44
+          test "$(git rev-parse HEAD:src/first_watch/ui/creator.gd)" = ad8cd977be7272905a48ff72b64f7b37dec6c874
+          test "$(git rev-parse HEAD:src/first_watch/ui/logbook.gd)" = 808405945f5fd3ff7d47d19699fd89a480acdd4e
+          test "$(git rev-parse HEAD:src/first_watch/ui/survey.gd)" = a0c2ea92bfe41bf0b0afca929ff89c872b66d281
+          test "$(git rev-parse HEAD:src/first_watch/ui/wayfinding.gd)" = e62b2f2ce860217aa27ec4504d8c88789b7a48ac
+          test "$(git rev-parse HEAD:src/gameplay/field_pad.gd)" = 9a065bfdb2134d1b4ceb74f459be0e597868e454
+          test "$(git rev-parse HEAD:src/first_watch/audio/voice.gd)" = d3ad57017b678e52757d2bc8de5e61bf94c5fa7d
+          test "$(git rev-parse HEAD:src/gameplay/foot_sounds.gd)" = 498ca86977d575bf9c40f3f0237019ed8e6cc376
+          test "$(git rev-parse HEAD:src/core/convoy_state.gd)" = f2dc8366b53d933b9491f8005f648c7ada7d3b82
+          test "$(git rev-parse HEAD:src/first_watch/play/watch.gd)" = 755d8921f9f20b5158d893a894377d6f794b9b31
+          test "$(git rev-parse HEAD:src/tests/transaction_foley.gd)" = bec56f7c7456238a3ea8987c6a8afb5bd0bd0dc0
+          test "$(git rev-parse HEAD:src/core/camp_ledger.gd)" = c07518cd84524e83eae00b0ab27be5a25480fdb0
+          test "$(git rev-parse HEAD:src/gameplay/thumb_decisions.gd)" = 272ca790478915e41a4fa9da4a674fded77e8db7
+          test "$(git rev-parse HEAD:src/gameplay/thumbs.gd)" = b7d9125400e0a2a45402e163eb72f73857dda85e
+          test "$(git rev-parse HEAD:src/first_watch/ui/panel.gd)" = ee855e11eefce1d8979f3b704ca6109b2146e349
+          test "$(git rev-parse HEAD:src/gameplay/build_bar.gd)" = 4b789bf2a626837e05af98386af2618de3295879
+          test "$(git rev-parse HEAD:src/first_watch/ui/enrollment.gd)" = 0f7932c8bc3c8dddb030a1e4f8591fe3a25d15c2
+          test "$(git rev-parse HEAD:src/actors/brain.gd)" = 7181946c39e2eeedd400a95f049b343608d94abf
+          test "$(git rev-parse HEAD:src/actors/moves/skitter.gd)" = b9de9f2922088f5ce9d8a8e7506294363ff507a0
+          FINAL_INPUT_SHA="$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')"
+          [[ "$FINAL_INPUT_SHA" =~ ^[0-9a-f]{64}$ ]]
+          test "$FINAL_INPUT_SHA" != 45099a52cdf83970368c2ae7060b4b7ffcea3c05b19e471f28e4ccc0ff44aad0
+          echo "FINAL_INPUT_SHA=$FINAL_INPUT_SHA" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/current-evidence" "$RUNNER_TEMP/isolated-game-profile"/{home,data,config,cache}
+          echo "HOME=$RUNNER_TEMP/isolated-game-profile/home" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/isolated-game-profile/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/isolated-game-profile/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/isolated-game-profile/cache" >> "$GITHUB_ENV"
+          echo "ACTUAL_Skitter_RENDER_SOURCE=$FINAL_SOURCE TREE=$FINAL_TREE INPUT=$FINAL_INPUT_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing Python dependencies
+        run: python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+      - name: Install software Vulkan
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+          dpkg-query -W xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | tee current-evidence/godot-version.txt
+          grep -q '^4.6.3.stable.official.7d41c59c4' current-evidence/godot-version.txt
+      - name: Actual strict complete combined native gameplay suite (renderer evidence remains separate)
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR
+          test "$(git rev-parse HEAD)" = "$FINAL_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+          target=src/tests/ai_lane_checks.gd
+          test "$(git hash-object "$target")" = 4ab3cb2f5bc4b9026b59ce3213901350cba3dc91
+          restore() { git show HEAD:src/tests/ai_lane_checks.gd > "$target"; }
+          trap restore EXIT
+          cat > "$target" <<'GD'
+          extends RefCounted
+          
+          const POST := Vector3(3,.003,14)
+          
+          # The existing all-lane encounter test uses the original session and helper callbacks.
+          static func run(game,tree:SceneTree,check:Callable,raid:Callable,stop:Callable)->void:
+          	var wave = game.yard.defense
+          	var kinds := ["raider","ghoul","security_bot","skitter","stalker","marauder","dragoon","tyrant","heavy","gandy"]
+          	var recovery := {"direct":0,"skitter":0,"invalid":0,"windup":0,"leap":0}
+          	for lane in 3:
+          		var done := [""]
+          		var note := func(label: String): done[0] = label
+          		wave.raid_done.connect(note)
+          		var before: int = wave.completed
+          		var ok: bool = raid.call(kinds.map(func(id): return {"enemy_id":id,"count":1}),POST,[lane])
+          		ok = ok and wave.attackers.all(func(e): return e.get_meta("lane")==lane)
+          		var got := {}
+          		var skitter_trace := {}
+          		for i in 3600:
+          			await tree.physics_frame
+          			for enemy in wave.attackers:
+          				var brain = enemy.get_node("Brain")
+          				var gap: float = enemy.position.distance_to(game.player.position)
+          				if brain.eyes.sees and gap<(5.0 if brain.melee else brain.spec.range) and (brain.windup>=0 or brain.ploy.step>=0 or brain.legs.airborne()):
+          					got[enemy.get_meta("enemy")] = true
+          				if lane==2 and enemy.get_meta("enemy")=="skitter":
+          					_trace_skitter(game,wave,brain,gap,i,skitter_trace)
+          				_trace_recovery(wave,brain,gap,recovery)
+          			if got.size()==kinds.size():
+          				break
+          		var late := kinds.filter(func(id): return not got.has(id))
+          		if lane==2:
+          			print("SKITTER_TRACE_FINAL ",JSON.stringify({"lane":wave.lanes[lane].name,"observed_gate":got.has("skitter"),"late":late,"summary":skitter_trace}))
+          		var limits: bool = wave.squad.peak.claws<=Squad.CLAWS and wave.squad.peak.guns<=Squad.GUNS+1
+          		check.call(ok and late.is_empty(),"%s: every kind comes to grips with the player%s" % [wave.lanes[lane].name,"" if late.is_empty() else ", not "+str(late)])
+          		check.call(limits,"%s: turns are kept, claws %.1f rifles %d" % [wave.lanes[lane].name,wave.squad.peak.claws,wave.squad.peak.guns])
+          		await stop.call()
+          		check.call(done[0]=="drill" and wave.completed==before and not wave.active,"%s: a scripted raid reports back and leaves the wave count alone" % wave.lanes[lane].name)
+          		wave.raid_done.disconnect(note)
+          	print("RECOVERY_LEASE_ACTUAL ",JSON.stringify(recovery))
+          	check.call(int(recovery.direct)>0 and int(recovery.skitter)>0 and int(recovery.invalid)==0,
+          		"Observed ordinary direct/Skitter recovery does not occupy a squad turn")
+          	check.call(int(recovery.windup)>0 and int(recovery.leap)>0,
+          		"Actual committed ordinary windup and Skitter leap retain legitimate turns")
+          
+          
+          # Read-only normal mixed-wave sampling, no changes to actor state, seed or original gate.
+          static func _trace_recovery(wave,brain,gap:float,row:Dictionary)->void:
+          	var holder:bool=wave.squad.holders.claws.has(brain)
+          	var is_skitter:bool=brain.actor.get_meta("enemy")=="skitter"
+          	if holder and brain.windup>=0:
+          		row.windup=int(row.windup)+1
+          	if is_skitter and holder and brain.ploy.step==1 and brain.legs.airborne():
+          		row.leap=int(row.leap)+1
+          	if not brain.eyes.sees or brain.windup>=0 or brain.ploy.step>=0 or brain.legs.airborne() or brain.stagger>0 or brain.ploy.bolting:
+          		return
+          	var direct:bool=gap<brain.reach and brain.cooldown>0
+          	var special:bool=is_skitter and gap>=brain.reach and gap<4.5 and brain.ploy.rest>0
+          	if direct:
+          		row.direct=int(row.direct)+1
+          	if special:
+          		row.skitter=int(row.skitter)+1
+          	if (direct or special) and holder:
+          		row.invalid=int(row.invalid)+1
+          		if int(row.invalid)<=10:
+          			print("RECOVERY_LEASE_UNEXPECTED enemy=",brain.actor.get_meta("enemy")," gap=",gap," cooldown=",brain.cooldown," rest=",brain.ploy.rest," hold=",wave.squad.holders.claws.get(brain))
+          
+          
+          # Diagnostic-only observer: no actor, input, navigation, RNG, timing or test gate mutation.
+          static func _trace_skitter(game,wave,brain,gap:float,tick:int,summary:Dictionary)->void:
+          	var actor:CharacterBody3D=brain.actor
+          	var eyes:Senses=brain.eyes
+          	var legs:Legs=brain.legs
+          	var ploy=brain.ploy
+          	var phase:int=ploy.step
+          	var visible:bool=eyes.sees
+          	var holder:bool=wave.squad.holders.claws.has(brain)
+          	var waiting:bool=wave.squad.waiting.has(brain)
+          	var path:PackedVector3Array=actor.get_meta("path",PackedVector3Array())
+          	var next:int=int(actor.get_meta("next",1))
+          	var state:String=str(actor.get_meta("state",""))
+          	var airborne:bool=legs.airborne()
+          	var signature:String="%s/%d/%s/%s/%s/%s" % [state,phase,visible,holder,waiting,airborne]
+          	summary["ticks"]=int(summary.get("ticks",0))+1
+          	summary["min_gap"]=minf(float(summary.get("min_gap",INF)),gap)
+          	summary["sight_ticks"]=int(summary.get("sight_ticks",0))+int(visible)
+          	summary["sight_near_ticks"]=int(summary.get("sight_near_ticks",0))+int(visible and gap<5.0)
+          	summary["lease_ticks"]=int(summary.get("lease_ticks",0))+int(holder)
+          	summary["waiting_ticks"]=int(summary.get("waiting_ticks",0))+int(waiting)
+          	summary["phase_ticks"]=int(summary.get("phase_ticks",0))+int(phase>=0)
+          	summary["lease_idle_ticks"]=int(summary.get("lease_idle_ticks",0))+int(holder and phase<0 and brain.windup<0)
+          	summary["max_rescues"]=maxi(int(summary.get("max_rescues",0)),legs.rescues)
+          	summary["squat_entries"]=int(summary.get("squat_entries",0))+int(phase==0 and int(summary.get("last_phase",-1))!=0)
+          	summary["spring_entries"]=int(summary.get("spring_entries",0))+int(phase==1 and int(summary.get("last_phase",-1))!=1)
+          	var changed:bool=signature!=str(summary.get("last_signature",""))
+          	summary["last_phase"]=phase
+          	summary["last_signature"]=signature
+          	if tick!=3599 and tick%120!=0 and not (changed and int(summary.get("transition_rows",0))<100):
+          		return
+          	if changed:
+          		summary["transition_rows"]=int(summary.get("transition_rows",0))+1
+          	var hit_low:Dictionary=game.ray(eyes.eye(),game.player.position+Vector3.UP,wave.squad.rids)
+          	var hit_high:Dictionary=game.ray(eyes.eye(),game.player.position+Vector3.UP*1.6,wave.squad.rids)
+          	var touched:Object=legs.touched
+          	var contact:String=str(touched.get_path()) if is_instance_valid(touched) and touched is Node else ""
+          	var lease:Array=wave.squad.holders.claws.get(brain,[])
+          	var wait_row:Array=wave.squad.waiting.get(brain,[])
+          	print("SKITTER_TRACE ",JSON.stringify({"tick":tick,"position":str(actor.position),"player":str(game.player.position),"gap":gap,"sees":visible,"eye":str(eyes.eye()),"state":state,"phase":phase,"rest":ploy.rest,"cooldown":brain.cooldown,"windup":brain.windup,"left":ploy.left,"holder":holder,"lease":lease,"waiting":waiting,"wait_row":wait_row,"squad_now":wave.squad.now,"path_count":path.size(),"path_next":next,"path_end":str(path[-1]) if not path.is_empty() else "","jam":legs.jam,"rescues":legs.rescues,"blind":legs.blind,"airborne":airborne,"contact":contact,"low":_trace_hit(hit_low),"high":_trace_hit(hit_high)}))
+          
+          
+          static func _trace_hit(hit:Dictionary)->String:
+          	var collider=hit.get("collider")
+          	if not is_instance_valid(collider) or not collider is Node:
+          		return ""
+          	return str(collider.get_path())
+          
+          
+          # Actual occlusion query, not a chosen AI outcome. Both original sight heights must hit a static surface.
+          static func blocked_at(game,wave,eye:Vector3,target:Vector3,blockers:Dictionary)->bool:
+          	for tall in [1.0,1.6]:
+          		var hit:Dictionary=game.ray(eye,target+Vector3.UP*tall,wave.squad.rids+[game.player.get_rid()])
+          		if hit.is_empty() or not hit.collider is StaticBody3D:
+          			return false
+          		# Paper notes are StaticBody3D only because their interaction target
+          		# is deliberately enlarged around the sheet. That is not architectural
+          		# cover. Reject the candidate, not the ray or the actual game collider.
+          		var fixture_id:String=hit.collider.get_meta("fixture","")
+          		if not fixture_id.is_empty() and game.fixtures.here.get(fixture_id)==hit.collider:
+          			var fixture:Dictionary=game.fixtures.row_of(fixture_id)
+          			if not fixture.is_empty() and not fixture.has("model"):
+          				return false
+          		blockers[str(hit.collider.get_path())]=true
+          	return true
+          
+          # Static geometric fixture sampling, not actor movement or a successful search replay.
+          # Initial and endpoint rays alone can miss an opening along the existing route.
+          static func route_eyes(game,wave,origin:Vector3)->PackedVector3Array:
+          	var eyes:=PackedVector3Array()
+          	var excluded:Array=[game.player.get_rid()]+wave.squad.rids
+          	for enemy in wave.attackers:
+          		var actor:CharacterBody3D=enemy
+          		var high:float=actor.get_node("Brain").eyes.high
+          		var path:PackedVector3Array=wave.route_between(actor.position,origin)
+          		if path.size()<2 or Vector2(path[-1].x-origin.x,path[-1].z-origin.z).length()>.7:
+          			return PackedVector3Array()
+          		var now:Vector3=actor.position
+          		for point in path:
+          			var delta:Vector3=(point-now)*Vector3(1,0,1)
+          			var length:=delta.length()
+          			var side:=delta.normalized().cross(Vector3.UP)
+          			var count:=maxi(1,ceili(length/.5))
+          			for i in range(count+1):
+          				var sample:Vector3=now+delta*(float(i)/count)
+          				# Existing virtual body drift can cross the centre line. Probe the grounded path band.
+          				for off in [-1.,-.5,0.,.5,1.]:
+          					var at:Vector3=sample+side*float(off)
+          					var grounded:Dictionary=game.ray(Vector3(at.x,origin.y+.7,at.z),Vector3(at.x,origin.y-9,at.z),excluded)
+          					if grounded.is_empty() or grounded.normal.y<.9 or absf(grounded.position.y-origin.y)>.1:
+          						if off==0.:return PackedVector3Array()
+          						continue
+          					eyes.append(grounded.position+Vector3.UP*high)
+          			now=Vector3(point.x,actor.position.y,point.z)
+          	return eyes
+          
+          
+          static func cover(game,wave)->Vector3:
+          	var zone:Node3D=game.get_parent()
+          	var origin:Vector3=wave.squad.known
+          	var path_eyes:=route_eyes(game,wave,origin)
+          	if path_eyes.is_empty():
+          		print("AI_COVER_ROUTE no complete grounded approach sample")
+          		return Vector3.INF
+          	var path_hidden:=0
+          	var found:=Vector3.INF
+          	var best:=INF
+          	var samples:=0
+          	var supported:=0
+          	var hidden_count:=0
+          	var known_hidden:=0
+          	var route_ok:=0
+          	var best_blockers:Dictionary={}
+          	var shape:CollisionShape3D=game.player.find_children("*","CollisionShape3D",false,false)[0]
+          	for enemy in wave.attackers:
+          		print("AI_COVER_ACTOR start=",enemy.position," visible=",enemy.visible," eye=",enemy.get_node("Brain").eyes.eye())
+          	# Fixed one-metre grid of the actual yard, within 24m of last genuine sight.
+          	# No actor advances, cover is never selected from measured success/failure.
+          	for x in range(-24,25):
+          		for z in range(-24,25):
+          			if x*x+z*z>24*24 or (x==0 and z==0): continue
+          			var at:=origin+Vector3(x,0,z)
+          			samples+=1
+          			var grounded:Dictionary=game.ray(Vector3(at.x,3,at.z),Vector3(at.x,-2,at.z),[game.player.get_rid()]+wave.squad.rids)
+          			if grounded.is_empty() or grounded.normal.y<.9 or absf(grounded.position.y)>.1: continue
+          			at=grounded.position+Vector3.UP*.003
+          			var query:=PhysicsShapeQueryParameters3D.new()
+          			query.shape=shape.shape
+          			query.transform=Transform3D(game.player.global_basis,at+game.player.global_basis*shape.position+Vector3.UP*.004)
+          			query.collision_mask=1
+          			query.exclude=[game.player.get_rid()]+wave.squad.rids
+          			if not zone.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty(): continue
+          			supported+=1
+          			var blockers:Dictionary={}
+          			var hidden:=true
+          			for enemy in wave.attackers:
+          				if not blocked_at(game,wave,enemy.get_node("Brain").eyes.eye(),at,blockers):
+          					hidden=false
+          					break
+          			if not hidden: continue
+          			hidden_count+=1
+          			# Last-known point itself is also occluded: arrival there is not immediate reacquisition.
+          			if not blocked_at(game,wave,origin+Vector3.UP*1.5,at,blockers): continue
+          			known_hidden+=1
+          			var hidden_on_route:=true
+          			for eye in path_eyes:
+          				if not blocked_at(game,wave,eye,at,blockers):
+          					hidden_on_route=false
+          					break
+          			if not hidden_on_route:continue
+          			path_hidden+=1
+          			var route:PackedVector3Array=wave.route_between(origin,at)
+          			if route.size()<2 or Vector2(route[-1].x-at.x,route[-1].z-at.z).length()>.7: continue
+          			route_ok+=1
+          			var gap:float=at.distance_to(origin)
+          			if gap<best and search_volume_clear(game,at):
+          				best=gap
+          				found=at
+          				best_blockers=blockers
+          	print("AI_COVER samples=",samples," supported=",supported," actual_hidden=",hidden_count," known_also_hidden=",known_hidden," approach_eyes=",path_eyes.size()," approach_hidden=",path_hidden," routed=",route_ok," chosen=",found," gap=",best," source_colliders=",best_blockers.keys())
+          	return found
+          
+          
+          # Wide enough for the player's capsule, narrow enough for the gaps in a cluttered yard.
+          const SCREEN := 1.5
+          
+          
+          # Input-controlled test fixture, never installed in a gameplay scene.
+          # The chosen native ground must have room for the player's capsule and four
+          # independent physical walls, with no original body or scenery displaced.
+          static func search_volume_clear(game,at:Vector3)->bool:
+          	var shape:=BoxShape3D.new()
+          	shape.size=Vector3(SCREEN,3.0,SCREEN)
+          	var query:=PhysicsShapeQueryParameters3D.new()
+          	query.shape=shape
+          	query.transform=Transform3D(Basis.IDENTITY,at+Vector3.UP*1.55)
+          	query.collision_mask=1
+          	query.exclude=[game.player.get_rid()]
+          	return game.player.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty()
+          
+          
+          static func search_screen(game,at:Vector3)->StaticBody3D:
+          	var screen:=StaticBody3D.new()
+          	screen.name="SearchTestScreen"
+          	for side in [-1.0,1.0]:
+          		for axis in [0,2]:
+          			var row:=CollisionShape3D.new()
+          			var shape:=BoxShape3D.new()
+          			shape.size=Vector3(SCREEN,3.0,SCREEN)
+          			shape.size[axis]=.12
+          			row.shape=shape
+          			row.position=Vector3.UP*1.5
+          			row.position[axis]=side*(SCREEN*.5-.06)
+          			screen.add_child(row)
+          	game.add_child(screen)
+          	screen.global_position=at
+          	return screen
+          
+          
+          # Test input only: locate an honestly reachable, unobstructed exposure point
+          # near the original player post without moving any NPC or altering its state.
+          static func assembly_exposure(game,wave)->Vector3:
+          	if wave.attackers.size()!=3 or not wave.attackers.all(func(e):return e.visible):
+          		return Vector3.INF
+          	var origin:Vector3=game.player.position
+          	var excluded:Array=[game.player.get_rid()]+wave.squad.rids
+          	var shape:CollisionShape3D=game.player.find_children("*","CollisionShape3D",false,false)[0]
+          	var best:=INF
+          	var found:=Vector3.INF
+          	var checked:=0
+          	var valid:=0
+          	for x in range(-12,13):
+          		for z in range(-12,13):
+          			if x*x+z*z>144 or (x==0 and z==0):continue
+          			var at:=origin+Vector3(x,0,z)
+          			var grounded:Dictionary=game.ray(Vector3(at.x,3,at.z),Vector3(at.x,-2,at.z),excluded)
+          			if grounded.is_empty() or grounded.normal.y<.9 or absf(grounded.position.y)>.1:continue
+          			at=grounded.position+Vector3.UP*.003
+          			var query:=PhysicsShapeQueryParameters3D.new()
+          			query.shape=shape.shape
+          			query.transform=Transform3D(game.player.global_basis,at+game.player.global_basis*shape.position+Vector3.UP*.004)
+          			query.collision_mask=1
+          			query.exclude=[game.player.get_rid()]
+          			if not game.player.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty():continue
+          			checked+=1
+          			var clear:=true
+          			for actor in wave.attackers:
+          				var brain=actor.get_node("Brain")
+          				var gap:float=actor.position.distance_to(at)
+          				if gap<2.2 or gap>=12.0 or gap>brain.spec.sight:
+          					clear=false
+          					break
+          				for tall in [1.0,1.6]:
+          					if not game.ray(brain.eyes.eye(),at+Vector3.UP*tall,excluded).is_empty():
+          						clear=false
+          						break
+          				if not clear:break
+          				var route:PackedVector3Array=wave.route_between(actor.position,at)
+          				if route.size()<2 or route[0].distance_to(actor.position)>.7 or route[-1].distance_to(at)>.7:
+          					clear=false
+          					break
+          			if not clear:continue
+          			valid+=1
+          			var distance:=at.distance_to(origin)
+          			if distance<best:
+          				best=distance
+          				found=at
+          	print("AI_ASSEMBLY_EXPOSURE_CHOICE checked=",checked," valid=",valid," origin=",origin," target=",found)
+          	return found
+          
+          
+          # Actual source cover: both baked and fully dressed yards use measured collision,
+          # not a stale name or coordinate. Original raid, limits and result labels remain.
+          static func search(game,tree:SceneTree,check:Callable,raid:Callable,stop:Callable,exercise_exposure:=false)->void:
+          	var started:bool=raid.call([{"enemy_id":"ghoul","count":3}],POST,[2])
+          	var wave=game.yard.defense
+          	# The route-band cover fixture needs the same real three-pursuer
+          	# assembly before loss of sight in either yard layout.
+          	var assembled:=false
+          	var assembly_tick:=-1
+          	# Raids walk in from well beyond the gates now, so give them the time that takes.
+          	for i in 3600:
+          		await tree.physics_frame
+          		if wave.squad.fresh==0:
+          			assembled=wave.attackers.size()==3 and wave.attackers.all(func(e): return e.visible and e.has_meta("pursuing") and e.position.distance_to(wave.squad.known)<12.0)
+          			if assembled:
+          				assembly_tick=i
+          				break
+          	# The original 900-tick assembly is untouched. On timeout only, exercise
+          	# a measured player input, never an artificial enemy sight or pursuit.
+          	var fallback_used:=false
+          	var fallback_tick:=-1
+          	if started and (not assembled or exercise_exposure):
+          		fallback_used=true
+          		assembled=false
+          		var exposure:=assembly_exposure(game,wave)
+          		if exposure.is_finite():
+          			game.player.position=exposure
+          			for i in 90:
+          				await tree.physics_frame
+          				var live_sight:bool=wave.attackers.size()==3 and wave.attackers.all(func(e):return e.visible and e.get_node("Brain").eyes.views(game.player))
+          				assembled=live_sight and wave.squad.fresh==0 and wave.squad.known.distance_to(game.player.position)<.03 and wave.attackers.all(func(e):return e.has_meta("pursuing") and e.position.distance_to(wave.squad.known)<12.0)
+          				if assembled:
+          					fallback_tick=i
+          					break
+          		print("AI_ASSEMBLY_EXPOSURE_RESULT forced=",exercise_exposure," accepted=",assembled," tick=",fallback_tick," actual_player=",game.player.position," actual_known=",wave.squad.known," actual_fresh=",wave.squad.fresh)
+          	var seen:bool=started and wave.squad.fresh==0 and assembled
+          	print("AI_SEARCH_ASSEMBLY tick=",assembly_tick," fallback_used=",fallback_used," fallback_tick=",fallback_tick," dressed=",YardMoves.ready()," seen=",seen," positions=",wave.attackers.map(func(e):return e.position))
+          	var known:Vector3=wave.squad.known
+          	var target:=cover(game,wave) if seen else Vector3.INF
+          	if not target.is_finite():
+          		check.call(false,"out of sight, they only know where the player was")
+          		check.call(false,"they search and find the player again")
+          		await stop.call()
+          		return
+          	# Control only the player's visibility stimulus. The original route-based
+          	# geometry may not predict every autonomous path; a temporary real
+          	# physics screen makes the hidden interval independent of that drift.
+          	var screen:=search_screen(game,target)
+          	await tree.physics_frame
+          	game.player.position=target
+          	await tree.physics_frame
+          	var honest:=true
+          	var hidden_frames:=0
+          	for i in 90:
+          		await tree.physics_frame
+          		var hidden:bool=wave.attackers.size()==3
+          		for enemy in wave.attackers:
+          			hidden=hidden and blocked_at(game,wave,enemy.get_node("Brain").eyes.eye(),game.player.position,{})
+          		var unchanged:bool=wave.squad.known.is_equal_approx(known)
+          		if honest and (not unchanged or not hidden):
+          			search_trace(game,wave,"occlusion or knowledge changed",i,known,target)
+          		if hidden:hidden_frames+=1
+          		honest=honest and unchanged and hidden
+          	if wave.squad.fresh<90:
+          		search_trace(game,wave,"fresh did not decay",90,known,target)
+          	honest=honest and wave.squad.fresh>=90
+          	var looked:=false
+          	var again:=false
+          	var revealed_tick:=-1
+          	for i in 3000:
+          		await tree.physics_frame
+          		if not looked:
+          			looked=wave.attackers.any(func(e): return e.get_node("Brain").ploy.hunting)
+          			if looked:
+          				# Explicit player emergence at the already observed original
+          				# native point. No AI state, route, timer or outcome is set.
+          				screen.free()
+          				game.player.position=known
+          				revealed_tick=i
+          				print("AI_SEARCH_INPUT_REVEALED tick=",i," fresh=",wave.squad.fresh," actual_hidden_frames=",hidden_frames)
+          		else:
+          			again=wave.squad.fresh==0 and wave.attackers.any(func(e): return e.get_node("Brain").eyes.views(game.player))
+          			if again:break
+          	if is_instance_valid(screen):screen.free()
+          	print("AI_SEARCH_INPUT_RESULT hidden_frames=",hidden_frames," revealed_tick=",revealed_tick," looked=",looked," again=",again," honest=",honest)
+          	if not looked or not again:
+          		search_trace(game,wave,"search incomplete",3000,known,target)
+          		print("AI_SEARCH_ACTUAL_RESULT ",JSON.stringify({"looked":looked,"again":again,"honest":honest}))
+          	check.call(seen and honest,"out of sight, they only know where the player was")
+          	check.call(looked and again,"they search and find the player again")
+          	await stop.call()
+          
+          # Read-only failure receipt of real combat sight, independent of cover selection.
+          static func search_trace(game,wave,reason:String,tick:int,known:Vector3,target:Vector3)->void:
+          	var rows:Array=[]
+          	for enemy in wave.attackers:
+          		if not is_instance_valid(enemy):continue
+          		var brain=enemy.get_node("Brain")
+          		var eye:Vector3=brain.eyes.eye()
+          		var rays:Array=[]
+          		for tall in [1.,1.6]:
+          			var hit:Dictionary=game.ray(eye,game.player.position+Vector3.UP*tall,wave.squad.rids)
+          			var c=hit.get("collider")
+          			rays.append({"height":tall,"collider":str(c.get_path()) if c is Node else str(c),"hit":str(hit.get("position",Vector3.INF))})
+          		rows.append({"position":str(enemy.position),"eye":str(eye),"sees":brain.eyes.sees,"since":brain.eyes.since,"unseen":brain.eyes.unseen,"hunting":brain.ploy.hunting,"post":str(brain.ploy.post),"goal":str(brain.legs.goal),"path_next":enemy.get_meta("next",-1),"rays":rays})
+          	print("AI_SEARCH_ACTUAL_FAILURE ",JSON.stringify({"reason":reason,"tick":tick,"old_known":str(known),"known":str(wave.squad.known),"fresh":wave.squad.fresh,"chosen":str(target),"player":str(game.player.position),"actors":rows}))
+          GD
+          test "$(git hash-object "$target")" = e1239afb3417ccdfb9d2c1602f6b5c854b8f42e2
+          test "$(git diff --name-only)" = "$target"
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+          # Unmodified native portion of tools/verify.sh. Current gameplay renderer
+          # evidence is intentionally still stale and requires separate fresh capture.
+          python tools/validate.py
+          python tools/check_uv.py
+          python tools/check_budget.py
+          export ROUNDHOUSE_TEST_SAVE="$(mktemp)"
+          trap 'restore; rm -f "$ROUNDHOUSE_TEST_SAVE" "$ROUNDHOUSE_TEST_SAVE.tmp"' EXIT
+          log="$RUNNER_TEMP/current-evidence/combined-native.log"
+          run_checked() {
+            local rc=0
+            "$@" 2>&1 | tee "$log" || rc=$?
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then return 1; fi
+            return "$rc"
+          }
+          run_checked godot --headless --path src --import
+          set +e
+          run_checked godot --headless --path src --script res://tests/run_all.gd
+          suite=$?
+          set -e
+          echo "ACTUAL_PR120_DIAGNOSTIC_NATIVE_EXIT=$suite"
+          restore
+          git diff HEAD --exit-code -- src content tools assets artifacts
+          test "$(git hash-object "$target")" = 4ab3cb2f5bc4b9026b59ce3213901350cba3dc91
+          grep -q '^SKITTER_TRACE_FINAL ' "$log"
+          grep -q '^RECOVERY_LEASE_ACTUAL ' "$log"
+          if (( suite != 0 )); then exit "$suite"; fi
+          grep -Eq '^RESULT passed=[1-9][0-9]* failed=0$' "$log"
+          python tools/validate_rpg_data.py --save "$ROUNDHOUSE_TEST_SAVE"
+          run_checked godot --headless --path src --script res://tests/scarlet_source_only_witness.gd
+          grep -q 'SCARLET_STREAMED_DIALOGUE_PASS' "$log"
+          run_checked godot --headless --path src --script res://tests/class_source_only_witness.gd
+          grep -Eq '^CLASS_PICKER_SUMMARY [1-9][0-9]*/0$' "$log"
+          git diff HEAD --exit-code -- src content tools assets artifacts
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+          echo 'ACTUAL_PR120_COMBINED_DIAGNOSTIC_COMPLETE'
