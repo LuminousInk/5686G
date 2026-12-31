@@ -203,6 +203,11 @@ func browse(tab: String, ids: Array) -> bool:
 
 
 func sign_and_load() -> void:
+	await tap("tab4")
+	await pad(JOY_BUTTON_LEFT_SHOULDER)
+	check(panel.cursor=="lyle" and panel.targets.has("lyle"),"Back from Review immediately shows the appointed deputy on controller")
+	await pad(JOY_BUTTON_LEFT_SHOULDER)
+	check(panel.cursor=="origin2" and panel.targets.has("origin2"),"Back to Convoy reveals the selected origin")
 	var ids := ["company","origin0","origin1","origin2","aim0","aim1","aim2","aim3","mark","flag","pattern"]
 	check(await browse("tab2",ids),"Controller can see each origin, aspiration and flag dial without changing the record")
 	check(await browse("tab3",ConvoyState.CREW.keys()),"Controller can see every deputy without appointing")
@@ -229,7 +234,6 @@ func sign_and_load() -> void:
 	touch(pos,true)
 	drag(pos,end)
 	touch(end,false)
-	await frames()
 	check(panel.compact_scroll>0 and panel.draft.deputy=="lyle","Dragging a deputy row scrolls without appointing")
 	await pad(JOY_BUTTON_A)
 	check(panel.draft.deputy=="lyle" and panel.targets.has(panel.cursor),"Confirm cannot appoint a deputy scrolled out of view")

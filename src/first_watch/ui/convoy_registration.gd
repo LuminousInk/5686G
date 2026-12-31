@@ -189,7 +189,6 @@ static func _dial(ui, r: Rect2, id: String) -> void:
 
 
 # Controller navigation must see the same rows as the scroll viewport.
-# Ignore the first confirm after a drag hides its original pointer target.
 static func _offsets(page: int) -> Dictionary:
 	var rows := {}
 	if page==3:
@@ -206,6 +205,21 @@ static func _offsets(page: int) -> Dictionary:
 	return rows
 
 
+static func _reveal(ui, y: float) -> void:
+	var bounds: Rect2 = ui._compact_row(y).grow(3.)
+	var shift := minf(0.,bounds.position.y-ui.compact_area.position.y)+maxf(0.,bounds.end.y-ui.compact_area.end.y)
+	ui.compact_scroll = clampf(ui.compact_scroll+shift,0.,ui.compact_max_scroll)
+
+
+static func _page_rows(ui) -> Dictionary:
+	# Returning from Review and rotating the device can hide the focused row.
+	# A finger scrolling the page still has full control of its position.
+	var rows := _offsets(ui.page)
+	if ui.using_pad and rows.has(ui.cursor):
+		_reveal(ui,rows[ui.cursor])
+	return rows
+
+
 static func compact_key(ui, code: int) -> bool:
 	var active: String = ui.cursor.trim_prefix("-").trim_prefix("+")
 	var rows := _offsets(ui.page)
@@ -215,7 +229,8 @@ static func compact_key(ui, code: int) -> bool:
 	var horizontal := code in [KEY_LEFT,KEY_A,KEY_RIGHT,KEY_D]
 	var next := active
 	if confirm or (horizontal and active in DIALS):
-		if ui.targets.has(ui.cursor):
+		# A drag can hide a focused row before the next frame rebuilds targets.
+		if ui.targets.has(ui.cursor) and ui._compact_visible(ui._compact_row(rows[active])):
 			return false
 		if ui.page==3:
 			next = ui.draft.deputy
@@ -231,16 +246,14 @@ static func compact_key(ui, code: int) -> bool:
 		next = rows.keys()[index]
 	else:
 		return false
-	var bounds: Rect2 = ui._compact_row(rows[next]).grow(3.)
-	var shift := minf(0.,bounds.position.y-ui.compact_area.position.y)+maxf(0.,bounds.end.y-ui.compact_area.end.y)
-	ui.compact_scroll = clampf(ui.compact_scroll+shift,0.,ui.compact_max_scroll)
+	_reveal(ui,rows[next])
 	ui.select(next,true)
 	ui.queue_redraw()
 	return true
 
 
 static func compact_group(ui) -> void:
-	var rows := _offsets(2)
+	var rows := _page_rows(ui)
 	var name_box: Rect2 = ui._compact_row(rows.company)
 	if ui._compact_visible(name_box):
 		ui.target("company",name_box)
@@ -260,7 +273,7 @@ static func compact_group(ui) -> void:
 
 
 static func compact_deputies(ui) -> void:
-	var rows := _offsets(3)
+	var rows := _page_rows(ui)
 	var selected: String = ui.draft.deputy
 	for id in ConvoyState.CREW:
 		_choice(ui,ui._compact_row(rows[id]),id,ConvoyState.CREW[id],selected==id)
