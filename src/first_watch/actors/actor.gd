@@ -19,6 +19,7 @@ var outfit := {}
 var materials := {}
 var action := ""
 var reach
+var stance
 var shapes := {}
 var blink_time := 1.64
 var blink_count := 0
@@ -47,6 +48,11 @@ func dress(look: Dictionary) -> void:
 		anim = rig.get_node("AnimationPlayer")
 		reach = preload("res://first_watch/actors/reach.gd").new()
 		skel.add_child(reach)
+		stance = null
+		# Only the named physical camp survivors. The preview, medical scene
+		# and handoff all use this same actor script.
+		if get_parent() is StaticBody3D and get_parent().has_meta("camp"):
+			stance = preload("res://first_watch/actors/watch_stance.gd").attach(self,get_parent().get_meta("camp"))
 		shapes.clear()
 		for mesh in skel.get_children():
 			if not mesh is MeshInstance3D:
@@ -141,11 +147,12 @@ func _material(key: String, look: Dictionary) -> Material:
 
 
 func pose(id: String, blend := .2, offset := 0.0) -> void:
-	if action == id or not anim.has_animation(id):
+	var clip: String = stance.clip(anim,id) if stance else id
+	if action == id or not anim.has_animation(clip):
 		return
 	var snap := action.is_empty()
 	action = id
-	anim.play(id, 0.0 if snap else blend)
+	anim.play(clip, 0.0 if snap else blend)
 	if snap or offset > 0:
 		anim.seek(offset, true)
 
@@ -209,6 +216,8 @@ func caption_expression(delta: float) -> Vector2:
 
 
 func _process(delta: float) -> void:
+	if stance and anim.active and is_visible_in_tree():
+		stance.step(self,delta)
 	if not facial_motion or not is_visible_in_tree() or not skel:
 		return
 	age += delta
