@@ -10,12 +10,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      SOURCE_SHA: 11faba68c6ea5fea783ee2d177d78e6b4f2bacb4
-      SOURCE_TREE: 09f5b6f11acaf6c2a5340d0ec9239edc27aa172d
+      SOURCE_SHA: e3e9885cb87a798f3e357e5e27452870f8585340
+      SOURCE_TREE: cd3b51a9cea51444fa1041762850ee170ce355b1
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 11faba68c6ea5fea783ee2d177d78e6b4f2bacb4
+          ref: e3e9885cb87a798f3e357e5e27452870f8585340
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -39,7 +39,7 @@ jobs:
           git diff --exit-code
           test "$(git hash-object src/gameplay/pad_screen.gd)" = "ffd38d1e32f178b90b90039cf470a0119ca52064"
           test "$(git hash-object src/gameplay/pad_pages.gd)" = "09887b030f02222f5613a5ac68289d6d4de5a2cc"
-          test "$(git hash-object src/tests/vehicle_mobile_bay.gd)" = "e3e964f8544840c15c198b05c0ac20e0489e845e"
+          test "$(git hash-object src/tests/vehicle_mobile_bay.gd)" = "fb7683d4bb224e8f0b63d1d2bfdca32030ccccec"
           test "$(git hash-object src/gameplay/pad_pause_actions.gd)" = "823435e0ce35ea39275dc08412a6026397454a5a"
           test "$(git hash-object src/gameplay/pad_ink.gd)" = "26380c69d8d58c5544dea51833680c353e31a165"
           test "$(git hash-object src/gameplay/thumbs.gd)" = "3d4a2e6d2c8e84223a07c1abe2734f02b81158b2"
