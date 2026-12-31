@@ -24,12 +24,16 @@ static func run(game, check: Callable) -> void:
 	player.rotation.y = -PI/2
 	player.camera.rotation.x = 0
 	await game.get_tree().physics_frame
+	# This shared fixture predates Randy becoming mandatory. Fund only the added
+	# repair here so downstream defense tests retain their original nine circuits.
+	var baseline: int = game.bag.count("circuitry")
+	check.call(game.bag.exchange({"circuitry":3}) and game.bag.count("circuitry")==baseline+3,"fund isolated Randy repair without changing downstream defense stock")
 	var circuitry: int = game.bag.count("circuitry")
 	var report_before: Array = game.story.order.duplicate()
 	check.call(game.interact() and t.quest.stage=="inspect" and game.story.order==report_before and game.bag.count("circuitry")==circuitry and not game.modal,"offline locomotive marker only directs to Randy")
 	# This isolated fixture uses the real quest repair authority. The normal
 	# campaign harness below separately walks to and uses the actual Randy ray.
-	check.call(game.story.apply("randy_inspect") and game.story.apply("randy_reactivate") and game.bag.count("circuitry")==circuitry-3,"repair Randy once through existing quest")
+	check.call(game.story.apply("randy_inspect") and game.story.apply("randy_reactivate") and game.bag.count("circuitry")==circuitry-3 and game.bag.count("circuitry")==baseline,"repair Randy once through existing quest")
 	check.call(game.interact() and t.quest.stage=="inspect" and not game.modal,"online locomotive marker still directs to Randy")
 	check.call(not t.randy_diagnostic(null) and game.story.diagnose_engine() and t.quest.stage=="report" and game.story.has("randy_diagnosed") and game.bag.count("circuitry")==circuitry-3 and not game.story.diagnose_engine(),"isolated diagnostic authority once; no paper, missing actor or second debit")
 	t.close()
