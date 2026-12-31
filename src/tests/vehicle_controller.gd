@@ -39,14 +39,33 @@ func drive() -> void:
 	game.player.velocity = Vector3.ZERO
 	await ticks(8)
 	face(car.global_position+Vector3.UP*1.3)
+	button(JOY_BUTTON_RIGHT_STICK,true)
 	pad_button(true)
 	pad_button(false)
 	if not check(car.driving,"board with A"):
 		return
 	var pad := SimulatedPad.new()
 	pad.car = car
+	car.controls.board(pad.pads)
 	game.player.add_child(pad)
 	await ticks(30)
+	check(not car.view.hood and car.view.mix==0,"holding the look stick button on entry preserves chase")
+	button(JOY_BUTTON_RIGHT_STICK,false)
+	await ticks(3)
+	var active := root.get_camera_3d()
+	button(JOY_BUTTON_RIGHT_STICK,true)
+	await ticks(35)
+	check(car.view.hood and car.view.mix==1 and active.global_position.distance_to(car.body.global_transform*TruckView.HOOD)<.02,
+		"a held right stick click switches to hood exactly once")
+	button(JOY_BUTTON_RIGHT_STICK,false)
+	await ticks(3)
+	check(car.view.hood,"releasing the stick leaves the selected camera active")
+	button(JOY_BUTTON_RIGHT_STICK,true)
+	await ticks(2)
+	button(JOY_BUTTON_RIGHT_STICK,false)
+	await ticks(25)
+	check(not car.view.hood and car.view.mix==0 and active.global_position.distance_to(car.view.shot.global_position)<.02,
+		"a second right stick click restores chase")
 	var initial: Vector3 = car.position
 	axis(JOY_AXIS_TRIGGER_LEFT,.025)
 	await ticks(20)
