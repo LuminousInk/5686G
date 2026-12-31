@@ -51,7 +51,8 @@ func render_fallback(plan: Dictionary, maps: Dictionary) -> void:
 	var body := StaticBody3D.new()
 	root.add_child(body)
 	var spec: Dictionary = plan.buildings.filter(func(row): return row.id=="powerhouse")[0]
-	var parts := PlotBuild.raise(body,spec,plan.factions[spec.faction],2)
+	# Isolate the procedural coat even if a higher-priority model is installed.
+	var parts := BuildSite.raise(body,spec,plan.factions[spec.faction],2)
 	var camera := Camera3D.new()
 	root.add_child(camera)
 	camera.position = Vector3(6.6,2.3,1.6)
@@ -88,8 +89,9 @@ func run() -> void:
 		var partial := maps.duplicate()
 		partial.erase(missing)
 		check_brick(partial,false)
-		partial[missing] = ImageTexture.new()
-		check_brick(partial,false)
+		for blank in [ImageTexture.new(),PlaceholderTexture2D.new(),AtlasTexture.new()]:
+			partial[missing] = blank
+			check_brick(partial,false)
 
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Content.file("buildings/plots.json")))
 	var coat := BuildSite.coat("solid","yard",plan.factions.yard) as ShaderMaterial
@@ -104,7 +106,7 @@ func run() -> void:
 
 	var checked := 0
 	for spec in plan.buildings:
-		if spec.id not in ["salvage_yard","repair_shop"]:
+		if spec.size=="wall":
 			continue
 		for tier in [1,2,3]:
 			var made := BuildSite.plan(spec,plan.factions[spec.faction],tier)
@@ -116,7 +118,7 @@ func run() -> void:
 						solid = true
 			check(solid,"Missing solid coat for %s tier %d" % [spec.id,tier])
 			checked += 1
-	check(checked==6,"Expected both yard buildings at every tier")
+	check(checked==BuildSite.MAKERS.size()*3,"Expected every building at every tier")
 	if "--render-fallback" in OS.get_cmdline_user_args():
 		await render_fallback(plan,maps)
 	print("PLOT_MATERIALS tiers=",checked," failures=",failures)

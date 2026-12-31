@@ -56,6 +56,14 @@ static func _scan(channel: String) -> Texture2D:
 	return Landscape.load_texture(path) if Landscape.has_texture(path) else null
 
 
+# Empty atlas views and import placeholders can report nonzero dimensions.
+# Inspect the backing texture once, without reading pixels back from the GPU.
+static func _usable(map: Texture2D) -> bool:
+	while map is AtlasTexture:
+		map = map.atlas
+	return map != null and not map is PlaceholderTexture2D and map.get_width()>0 and map.get_height()>0
+
+
 # A photographed wall has a different repeat and mortar pattern. Only select
 # it when all three maps resolve, so the relief and joints stay registered.
 static func solid_coat(brick_source: Callable) -> ShaderMaterial:
@@ -64,7 +72,7 @@ static func solid_coat(brick_source: Callable) -> ShaderMaterial:
 	var photo := {}
 	for channel in MAPS:
 		var map := brick_source.call(channel) as Texture2D
-		if not map or map.get_width() <= 0 or map.get_height() <= 0:
+		if not _usable(map):
 			photo.clear()
 			break
 		photo[channel] = map

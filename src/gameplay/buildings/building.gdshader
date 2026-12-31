@@ -55,7 +55,9 @@ void fragment() {
 	float metal = 0.0;
 	float occlusion = 1.0;
 	if (kind < 1.5 || sheet) {
-		vec2 uv = at * (sheet ? vec2(.18, .5) : vec2(.45));
+		// Sheet UV.x runs along each rib. The iron bake crosses 16 ribs
+		// along texture X, at the kit's nominal 16 cm pitch.
+		vec2 uv = sheet ? vec2((UV.y / .16 + floor(own * 16.0)) / 16.0, -at.x * .18) : at * .45;
 		float g = grey(texture(iron_c, uv).rgb);
 		n = texture(iron_n, uv).rgb;
 		vec3 orm = texture(iron_orm, uv).rgb;
