@@ -76,6 +76,16 @@ def validate(schemas, data, save=None):
 def load(root):
     schemas={k:read_json(root/"tools/schemas"/(k+".v1.schema.json"))for k in [*PATHS,"save_state"]}
     data={k:read_json(root/v)for k,v in PATHS.items()}
+    # The save enum must accept exactly the authored vehicle IDs in their
+    # runtime slots, including the free starter mount. Reject unknown IDs.
+    mounts=schemas["save_state"]["properties"]["runtime"]["properties"]["vehicle"]["properties"]["mounts"]
+    slots=mounts["properties"]
+    mods=read_json(root/"content/vehicles/vehicle_mods.json")["mods"]
+    require(set(slots)==set(mounts["required"]),"save vehicle mount schema slots")
+    require(all(mod["slot"] in slots and ident for ident,mod in mods.items()),"vehicle catalog mount slot")
+    for slot,field in slots.items():
+        expected={""}|{ident for ident,mod in mods.items() if mod["slot"]==slot}
+        require(len(field["enum"])==len(expected) and set(field["enum"])==expected,"save vehicle mount enum differs from catalog: "+slot)
     return schemas,data
 def main():
     import argparse
