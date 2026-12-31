@@ -1,0 +1,135 @@
+name: PR151 exact First Watch integrated UI and story native
+on:
+  push:
+    branches: [review/pr151-first-watch-targeted-r001]
+    paths: [.github/workflows/pr151-first-watch-targeted-r001.yml]
+permissions:
+  contents: read
+jobs:
+  first-watch-targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: abe76fa6e5c0097cc0e74d8037e91848c454088f
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Confirm exact integrated source identity
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = abe76fa6e5c0097cc0e74d8037e91848c454088f
+          test "$(git rev-parse HEAD^{tree})" = 532a786e0da7992fad3579497e5ad6730aeac348
+          test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p' | paste -sd' ' -)" = '3cdadd90cbf8b7bc2d1406a5f6202a7b64ea753a 41847dec9fd17d7012bbca33164b1b2b2b0bde97 f18874d1c5bfacaf160b86fa3c08f44c061b3ff7 1158dc95a8465b4dfa3b7b556e5eb0c2c5b3659f 5f735c2409affa0fd5561415975b1e1079c26586'
+          test -z "$(git status --porcelain)"
+          test "$(git rev-parse HEAD:content/story/first_watch.json)" = 5cbc06c400ee6c2d5e103f6879141345a1f6e6f0
+          test "$(git rev-parse HEAD:content/story/talk/deacon.dialogue)" = 8ec249dc292cfe13f02b41467329bc5df51f84e2
+          test "$(git rev-parse HEAD:content/story/talk/ticket.dialogue)" = 8af9106f37183ff0788cc567890fe47c93c1ea43
+          test "$(git rev-parse HEAD:content/story/talk/vance.dialogue)" = 7af5d0d6b76c4b3a7b8ca4c72695680081a5d861
+          test "$(git rev-parse HEAD:src/tests/first_watch_inez.gd)" = fcdf87830e5d3b4c4da5fd0ccc1c87bb8fd3ddab
+          test "$(git rev-parse HEAD:src/tests/first_watch_inez.gd.uid)" = 2f52ebafe0472687aaec539aed9f7b755d83bec3
+          test "$(git rev-parse HEAD:src/tests/first_watch_inez_touch.gd)" = 40e2b1335bacaecd62af66e597801073cc7dd130
+          test "$(git rev-parse HEAD:src/tests/first_watch_inez_touch.gd.uid)" = 4f49c6290724561f2df48690ad66f7d959d67e7c
+          test "$(git rev-parse HEAD:src/first_watch/ui/creator.gd)" = 59515897c950082f2af3f212cb98d47f730deeee
+          test "$(git rev-parse HEAD:src/first_watch/ui/enrollment.gd)" = c3d86de0465a2ddf3b34e334381ac29293b9e242
+          test "$(git rev-parse HEAD:src/first_watch/ui/identity.gd)" = 7b49426767454024df71a5c618f969f7fd42265e
+          test "$(git rev-parse HEAD:src/first_watch/ui/nameplate.gd)" = 4a5026c45357b9335093cbce6e38f5f238cc7db4
+          test "$(git rev-parse HEAD:src/first_watch/ui/preview.gd)" = 26ea275d885013fbed6d0c59f93e6dd359662379
+          test "$(git rev-parse HEAD:src/tests/first_watch_creator.gd)" = 17090eba993e724b129c73ad0e7b85966e5d8087
+          test "$(git rev-parse HEAD:src/first_watch/ui/convoy_registration.gd)" = 69a19531ab79b332eca89ebb86255d9a16670306
+          test "$(git rev-parse HEAD:src/tests/convoy_registration.gd)" = 538b089f2f4487eef9ebec392bbc0d58a08c4207
+          test "$(git rev-parse HEAD:src/gameplay/field_pad.gd)" = 616d2bf71df814c619ed5d27a359d77ce28c8704
+          test "$(git rev-parse HEAD:src/gameplay/pad_ink.gd)" = bfd694476ddd01b677c72d0050761ceeaa39abf8
+          test "$(git rev-parse HEAD:src/gameplay/pad_layout.gd)" = 58d4500a592c3532808eae26af232c64d82eb956
+          test "$(git rev-parse HEAD:src/gameplay/pad_pages.gd)" = fffd3185a1460a69a1362b9eee2b8c40d3874a12
+          test "$(git rev-parse HEAD:src/gameplay/pad_screen.gd)" = 256631caa0111fed3428c6ff730a6a999133f9c7
+          test "$(git rev-parse HEAD:src/gameplay/wrist_pad.gd)" = ee49a7370be98c48f1530fa1bea856623da9c8d0
+          test "$(git rev-parse HEAD:src/tests/wrist_inventory.gd)" = 4115019ac78ba829d2b64fd792ed937b4f19c6dc
+          test "$(git rev-parse HEAD:src/tests/wrist_start.gd)" = d9e83e0aae04ab3ad921a677c0f16251e32dafa6
+          test "$(git rev-parse HEAD:src/gameplay/thumb_gestures.gd)" = 4912abf3189ad91704f351d6caf1594dd5e3b007
+          test "$(git rev-parse HEAD:src/gameplay/thumbs.gd)" = ea9089ecccbae2a99bdb276b599cc0c67151e4df
+          test "$(git rev-parse HEAD:src/tests/touch_drive.gd)" = 0896cb27f7d210f825c1b2aea648e1e478f8923a
+          test "$(git rev-parse HEAD:src/tests/touch_play.gd)" = ba0a127b33135eac43e7c845248de3b18cd50079
+          test "$(git rev-parse HEAD:src/first_watch/ui/wayfinding.gd)" = f84ea58f89fb6d207d8bf09c60be6f4b46912b57
+          test "$(git rev-parse HEAD:src/first_watch/ui/wayfinding_layout.gd)" = abab121b96dac19d8911c016a62ef5e55c10abce
+          test "$(git rev-parse HEAD:src/tests/first_watch_hud_entry.gd)" = 8bbec9ae3a6bdecc08d5503c2131984674868dd2
+          test "$(git rev-parse HEAD:src/tests/first_watch_hud_geometry.gd)" = 59d806832552a60247b0f0f0c3e9541652c51713
+          test "$(git rev-parse HEAD:src/gameplay/ticket.gd)" = 379ad68924ebc9cb37ec759ff15340609d0b6e7d
+          test "$(git rev-parse HEAD:src/first_watch/play/watch.gd)" = 42f2bc3db1df3db44903e82036a8c7de757437ef
+          test "$(git rev-parse HEAD:src/tests/randy_diagnostic_foley.gd)" = 39d27263e31b61f64fb20ecb5de285c5f310840d
+          test "$(git rev-parse HEAD:src/first_watch/play/conversation.gd)" = b78cb33e861085b725a0620d47b243e7eddb043d
+          test "$(git rev-parse HEAD:src/tests/convoy_rules.gd)" = 80cd3207f62a10cdba2cccf3c186a2e21331b215
+          test "$(git rev-parse HEAD:content/story/quests.json)" = 585cd6d604dadb900cbd4f63c9bd8885469816b5
+          test "$(git rev-parse HEAD:src/world/south/congress_traffic.gd)" = 831f2669c1eff181344151441374359dd24cbc83
+          test "$(git rev-parse HEAD:src/tests/congress_traffic_adapter.gd)" = 01f4800530a2e6e97f8c047e2183f17a4512db75
+          test "$(git rev-parse HEAD:artifacts/phase3_budget.json)" = f597f88ba09076434ffaf8c429abeee942227c7f
+          test "$(git rev-parse HEAD:artifacts/world_budget.json)" = 2565cd5f96513b388479da768fba186a40eead5f
+          echo 'PR151_TARGET_SOURCE abe76fa6e5c0097cc0e74d8037e91848c454088f TREE 532a786e0da7992fad3579497e5ad6730aeac348'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Original content schema
+        run: |
+          set -euo pipefail
+          python -m pip install jsonschema==4.26.0
+          python tools/validate.py
+      - name: Official exact Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | grep '^4.6.3.stable.official.7d41c59c4'
+      - name: Clean public source import
+        run: |
+          set -euo pipefail
+          profile="$(mktemp -d)"
+          mkdir -p "$profile"/{home,data,config,cache}
+          HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/pr151-import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/pr151-import.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets artifacts
+      - name: All frozen and corrected targeted native route fixtures
+        run: |
+          set -euo pipefail
+          failed=0
+          run_case() {
+            local name="$1" script="$2" marker="$3"; shift 3
+            local profile log
+            profile="$(mktemp -d)"
+            mkdir -p "$profile"/{home,data,config,cache}
+            log="$RUNNER_TEMP/pr151-$name.log"
+            echo "PR151_NATIVE_CASE $name"
+            if env -u LONESTAR_FIRST_WATCH -u LONESTAR_TOUCH -u LONESTAR_FRONT -u LONESTAR_INEZ -u LONESTAR_NATIVE_DESK_LOGICAL_WINDOW HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" "$@" timeout 900s godot --headless --fixed-fps 60 --path src --script "res://tests/$script.gd" 2>&1 | tee "$log"; then
+              if grep -Eq "$marker" "$log" && ! grep -Eq '(^FAIL |^INEZ FAIL|^FIRST_WATCH_CREATOR_FAIL |^FIRST_WATCH_HUD_FAIL |^FIRST_WATCH_GEOMETRY_FAIL |SCRIPT ERROR|ERROR:|Parse Error:)' "$log"; then
+                echo "PR151_NATIVE_CASE_PASS $name"
+              else
+                echo "PR151_NATIVE_CASE_HOLD $name marker or strict errors"; failed=1
+              fi
+            else
+              echo "PR151_NATIVE_CASE_HOLD $name native exit"; failed=1
+            fi
+          }
+          run_case inez-gate first_watch_inez '^FIRST_WATCH_INEZ_PASS gate$' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_INEZ=gate
+          run_case inez-clinic first_watch_inez '^FIRST_WATCH_INEZ_PASS clinic$' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_INEZ=clinic
+          run_case inez-touch-gate first_watch_inez_touch '^FIRST_WATCH_INEZ_PASS gate$' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_INEZ=gate
+          run_case inez-touch-clinic first_watch_inez_touch '^FIRST_WATCH_INEZ_PASS clinic$' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_INEZ=clinic
+          run_case creator first_watch_creator '^FIRST_WATCH_CREATOR_RESULT passed=[1-9][0-9]* failed=0$' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1
+          run_case convoy convoy_registration '^CONVOY_REGISTRATION failures=0$' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1
+          run_case wrist-desktop wrist_inventory '^WRIST_INVENTORY [1-9][0-9]*/0$' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case wrist-touch wrist_inventory '^WRIST_INVENTORY [1-9][0-9]*/0$' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1
+          run_case touch-watch touch_play '^TOUCH_PLAY watch=true passed=[1-9][0-9]* failed=0$' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_NATIVE_DESK_LOGICAL_WINDOW=1
+          run_case touch-stock touch_play '^TOUCH_PLAY watch=false passed=[1-9][0-9]* failed=0$' LONESTAR_FIRST_WATCH=0 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_NATIVE_DESK_LOGICAL_WINDOW=1
+          run_case hud-geometry first_watch_hud_geometry '^FIRST_WATCH_GEOMETRY passed=[1-9][0-9]* failed=0$' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case hud-desktop first_watch_hud_entry '^FIRST_WATCH_HUD_PASS notice expires and interaction stays current$' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case hud-touch first_watch_hud_entry '^FIRST_WATCH_HUD_PASS notice expires and interaction stays current$' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1
+          git diff HEAD --exit-code -- src content tools assets artifacts
+          test "$failed" = 0
+          echo PR151_TARGETED_NATIVE_COMPLETE
