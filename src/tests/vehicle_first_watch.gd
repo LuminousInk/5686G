@@ -155,16 +155,27 @@ func drive() -> void:
 	check(not car.boost.on and car.boost.meter==1 and car.axis==Vector2.ZERO and absf(car.pace())<.1,
 		"boarding while sprinting does not launch the truck (%.2f m/s)" % car.pace())
 	key(KEY_SHIFT,false)
-	await ticks(4)
+	await ticks(26) # Let the boarding camera transition finish.
 	await camera_clearance()
 	if not car.driving:
 		return
 	await tap(KEY_C)
-	await ticks(22)
+	await ticks(32)
+	check(root.get_camera_3d().global_position.distance_to(car.body.global_transform*TruckView.HOOD)<.01,"active viewport camera reaches hood")
 	check(car.view.mix==1 and car.view.shot.global_position.distance_to(car.body.global_transform*TruckView.HOOD)<.01,"C switches to the hood")
 	await tap(KEY_C)
 	await ticks(22)
 	check(car.view.mix==0 and car.view.reach>3,"C returns to chase")
+	key(KEY_S,true)
+	await ticks(45)
+	check(car.pace()<-.8 and car.engine.gear==-1,"S reverses from rest (%.2f m/s)" % car.pace())
+	key(KEY_S,false)
+	key(KEY_SPACE,true)
+	await ticks(22)
+	check(car.hand and absf(car.wheels[2].roll)<.2 and absf(car.wheels[3].roll)<.2,"Space brakes the rear wheels")
+	key(KEY_SPACE,false)
+	await ticks(45)
+	start = car.global_position
 	var drawn: Basis = car.body.wheels[0].basis
 	key(KEY_W,true)
 	await ticks(60)
@@ -247,7 +258,9 @@ func camera_clearance() -> void:
 	game.add_child(beam)
 	beam.global_transform = car.global_transform*Transform3D(Basis.IDENTITY,Vector3(0,3.05,-.55))
 	await ticks(4)
-	var gap: float = beam.to_local(car.view.shot.global_position).z-.04
+	var camera := root.get_camera_3d()
+	check(camera==game.conversation.camera and camera.current and car.view.shot.global_position.distance_to(camera.global_position)<.01,"active viewport camera follows truck shot")
+	var gap: float = beam.to_local(camera.global_position).z-.04
 	check(gap>=car.view.ball.radius,"chase camera stays in front of a close beam (gap %.3f m)" % gap)
 	await tap(KEY_E)
 	beam.queue_free()
