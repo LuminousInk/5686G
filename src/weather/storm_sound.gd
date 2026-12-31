@@ -38,10 +38,11 @@ func _ready() -> void:
 func bed(id: String) -> void:
 	if muted or not ResourceLoader.exists(HALL % id,"AudioStream"):
 		return
+	var source := load(HALL % id) as AudioStream
+	if not source or source.get_length()<=0:
+		return
 	var node: Node = AudioStreamPlayer3D.new() if id=="roar" else AudioStreamPlayer.new()
-	var take: AudioStream = load(HALL % id).duplicate()
-	take.loop = true
-	node.stream = take
+	node.stream = SoundBank.Mix.loop_copy(source)
 	node.volume_db = -60
 	node.bus = BUS
 	if node is AudioStreamPlayer3D:
@@ -50,7 +51,7 @@ func bed(id: String) -> void:
 		node.attenuation_filter_cutoff_hz = 20500
 		node.panning_strength = 1.6
 	add_child(node)
-	node.play(randf()*4)
+	node.play(randf()*minf(4,source.get_length()))
 	beds[id] = node
 
 
@@ -88,9 +89,9 @@ func _process(delta: float) -> void:
 	listen(delta,deep)
 
 
-# Other sounds lose their top end in the thick of it.
+# Muffle the world without filtering dialogue or the panel controls.
 func muffle(deep: float) -> void:
-	var bus := AudioServer.get_bus_index("SFX")
+	var bus := AudioServer.get_bus_index("World")
 	var at := effect_slot(bus,dull)
 	if deep>.05 and at<0 and not muted:
 		AudioServer.add_bus_effect(bus,dull)
@@ -125,7 +126,7 @@ func listen(delta: float, deep: float) -> void:
 
 
 func finish() -> void:
-	for pair in [["SFX",dull],[BUS,shade]]:
+	for pair in [["World",dull],[BUS,shade]]:
 		var bus := AudioServer.get_bus_index(pair[0])
 		var at := effect_slot(bus,pair[1]) if bus>=0 else -1
 		if at>=0:

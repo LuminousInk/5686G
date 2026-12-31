@@ -25,16 +25,14 @@ func cue(id: String) -> void:
 	var stream: AudioStream = local.get(id)
 	if not stream:
 		return
-	if get_child_count()>=8:
+	# Persistent spatial emitters do not consume the eight flat voices.
+	if get_child_count()>=8 and get_children().filter(func(v): return v is AudioStreamPlayer and v.playing).size()>=8:
 		return
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
 	player.volume_db = slot.gain_db+(6.0 if synthesized.has(id) else 0.0)+Feel.live.sfx_gain
 	player.pitch_scale = Feel.jitter()
-	if AudioServer.get_bus_index(slot.bus)>=0:
-		player.bus = slot.bus
-	else:
-		player.bus = "SFX"
+	player.bus = SoundBank.Mix.output(slot.bus,id,false)
 	add_child(player)
 	player.finished.connect(player.queue_free)
 	player.play()
@@ -63,7 +61,7 @@ func direct_spatial(id: String, point: Vector3, pitch: float, gain: float, cache
 	if not cache.has(id):
 		var source := AudioStreamPlayer3D.new()
 		source.stream = local.get(id)
-		source.bus = "SFX" if AudioServer.get_bus_index("SFX")>=0 else "Master"
+		source.bus = SoundBank.Mix.output("SFX",id,true)
 		cache[id] = source
 		add_child(source)
 	var player: AudioStreamPlayer3D = cache[id]
@@ -95,7 +93,7 @@ func spatial(id: String, point: Vector3, pitch := 1.0) -> void:
 		var source := SpatialAudio3D.new()
 		source.volume_db = gain
 		source.stream = local[id]
-		source.bus = "SFX" if AudioServer.get_bus_index("SFX")>=0 else "Master"
+		source.bus = SoundBank.Mix.output("SFX",id,true)
 		if synthesized.has(id) or id in ["combat.gunshot","combat.enemy_shot"]:
 			source.reverb_enabled = false
 		emitters[id] = source
