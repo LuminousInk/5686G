@@ -1,0 +1,79 @@
+name: PR130 exact scoped short caption geometry
+on:
+  push:
+    branches: [review/pr130-short-caption-geometry-r001]
+    paths: [.github/workflows/pr130-short-caption-geometry-r001.yml]
+permissions:
+  contents: read
+jobs:
+  short-caption:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      EXACT_SOURCE: 0c1413b543aa8fe83f496e429074d0fb3f85fec1
+      EXACT_PARENT: 8112ad22050789fae6574c0bcfb78f631b7c6a7d
+      EXACT_TREE: ea50a65103b9d6a83d551b8bf267b7ce0729477a
+      LP_NUM_THREADS: '4'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0c1413b543aa8fe83f496e429074d0fb3f85fec1
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact source-only candidate identity
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXACT_SOURCE"
+          test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p' | paste -sd' ' -)" = "$EXACT_PARENT"
+          test "$(git rev-parse HEAD^{tree})" = "$EXACT_TREE"
+          test -z "$(git status --porcelain)"
+          test "$(git rev-parse HEAD:src/story/news.gd)" = 037177d589d879f241345f2e756e2bf4b87a74ef
+          test "$(git rev-parse HEAD:src/tests/short_walk_caption_geometry.gd)" = c6fdad6343e596a293ac8a7925878535bd2a0a44
+          echo "ACTUAL_PR130_SCOPED_SOURCE=$EXACT_SOURCE TREE=$EXACT_TREE"
+      - name: Existing native runner dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | tee godot-version.txt
+          grep -q '^4.6.3.stable.official.7d41c59c4' godot-version.txt
+      - name: Ordinary import then one actual scoped geometry fixture
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR
+          mkdir -p "$RUNNER_TEMP/isolated-short-caption"/{home,data,config,cache}
+          export HOME="$RUNNER_TEMP/isolated-short-caption/home"
+          export XDG_DATA_HOME="$RUNNER_TEMP/isolated-short-caption/data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/isolated-short-caption/config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/isolated-short-caption/cache"
+          import_log="$RUNNER_TEMP/short-caption-import.log"
+          godot --headless --path src --import 2>&1 | tee "$import_log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$import_log"; then exit 1; fi
+          log="$RUNNER_TEMP/short-caption-geometry.log"
+          set +e
+          godot --headless --path src --script res://tests/short_walk_caption_geometry.gd 2>&1 | tee "$log"
+          code=${PIPESTATUS[0]}
+          set -e
+          echo "ACTUAL_PR130_GEOMETRY_EXIT=$code"
+          if (( code != 0 )); then exit "$code"; fi
+          grep -q '^SHORT_CAPTION_GEOMETRY passed=17 failed=0 font=' "$log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets artifacts
+          test "$(git rev-parse HEAD^{tree})" = "$EXACT_TREE"
+          echo 'ACTUAL_PR130_SCOPED_GEOMETRY_COMPLETE'
