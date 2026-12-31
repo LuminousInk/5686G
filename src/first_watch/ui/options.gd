@@ -126,7 +126,9 @@ func _compact_options() -> void:
 		var r := Rect2(margin+i*(tw+8.),46.,tw,46.)
 		target(id,r,false)
 		ink(relief(r,page==i,page==i or cursor==id),GROUPS[i].to_upper(),LABEL,18,IVORY if page==i else gold,1,true)
-	var cols := 1 if size.x<560. else 2
+	# At 480x320 six rows cannot fit above Done in one column.
+	var short_landscape := size.x>=440. and size.x<560. and size.x>size.y and size.y<450.
+	var cols := 2 if size.x>=560. or short_landscape else 1
 	var cell := (width-8.*(cols-1))/cols
 	var row_count := ceili(float(CHOICES[page].size())/cols)
 	var stride := minf(58.,maxf(48.,(size.y-66.-100.+4.)/row_count))
@@ -144,8 +146,13 @@ func _compact_options() -> void:
 					label=q[1]
 		var value_width := row.size.x-104.
 		var half := row_height*.5
+		var words: String = Prefs.value(k)
+		# Narrow cells keep the actual color-only distinction visible on its label.
+		if short_landscape and k=="visual_preset" and words.begins_with("Hyperrealism color"):
+			label = "Preset / color"
+			words = words.replace("Hyperrealism color","Hyperrealism")
 		ink(Rect2(row.position+Vector2(52.,0.),Vector2(value_width,half)),label,BODY,18,BONE,1)
-		ink(Rect2(row.position+Vector2(52.,half),Vector2(value_width,half)),Prefs.value(k),CRT,18,lime,1)
+		ink(Rect2(row.position+Vector2(52.,half),Vector2(value_width,half)),words,CRT,18,lime,1)
 		var minus := Rect2(row.position+Vector2(4.,(row_height-44.)*.5),Vector2(44.,44.))
 		var plus := Rect2(row.position+Vector2(row.size.x-48.,(row_height-44.)*.5),Vector2(44.,44.))
 		target("-"+k,minus)
