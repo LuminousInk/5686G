@@ -35,7 +35,7 @@
   "raid_prologue_after": [
    {
     "who": "Deacon",
-    "say": "Gate clear. Nice to meet you. Your quartermaster's in the shed, by the black locomotive.",
+    "say": "Gate clear. Good work. Your quartermaster's in the shed, by the black locomotive.",
     "unless": [
      "pilot_light_job_taken"
     ]
