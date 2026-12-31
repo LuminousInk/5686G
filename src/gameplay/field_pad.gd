@@ -55,6 +55,11 @@ func collect(id: String) -> bool:
 	if game.watch and game.convoy.active():
 		hint = "PAD to scrap" if Front.touch else "I to scrap"
 	game.notify(items[id].name+"   •   "+hint)
+	# One successful pickup; active First Watch keeps the panel-sounds preference.
+	if game.watch and game.convoy.active():
+		game.watch.cue("salvage")
+	elif is_instance_valid(game.score) and game.score.able("pickup"):
+		game.score.bank.play("pickup")
 	return true
 
 
