@@ -3,8 +3,9 @@ extends SceneTree
 # Run with LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1,
 # a fresh XDG_DATA_HOME and --fixed-fps 60. Uses the normal title, movement,
 # conversation and registration inputs. No staged profile or scene shortcuts.
+# Optionally pass -- job0 through -- job4 to sign as a specific class.
 const SIZES := [Vector2i(480,320),Vector2i(480,360),Vector2i(568,320),Vector2i(844,390),Vector2i(320,568),
-	Vector2i(390,844),Vector2i(1280,720)]
+	Vector2i(320,480),Vector2i(390,844),Vector2i(1280,720)]
 var failures := 0
 var checks := 0
 var watch
@@ -84,7 +85,6 @@ func enter() -> bool:
 		await physics_frame
 	key(KEY_W,false)
 	if not check(watch.field.target()=="ticket","walk from cot to Mara"):
-		print(watch.game.player.global_position,watch.camp.aim_at("ticket"))
 		return false
 	await press(KEY_E)
 	for i in 20:
@@ -241,13 +241,12 @@ func classes() -> void:
 	check(creator.draft.job==3,"D-pad follows the class grid")
 	for i in ids.size():
 		await tap(creator,ids[i])
-		var profile: Dictionary = creator.draft
-		var dressed := ConvoyState.dressed(profile)
+		var dressed := ConvoyState.dressed(creator.draft)
 		var job: Dictionary = ConvoyState.JOBS[i]
 		var available: float = creator.compact_area.size.x-14.
 		var summary: String = creator.Identity.kit_line(creator)
 		check(creator.type_size(creator.BODY,summary,12).x<=available and creator.type_size(creator.BODY,job.effect,12).x<=available,"kit and bonus fit "+job.title)
-		check(profile.job==i and actor.outfit==dressed and creator.weapons[i].name==job.gun,"live "+job.title+" kit")
+		check(creator.draft.job==i and actor.outfit==dressed and creator.weapons[i].name==job.gun,"live "+job.title+" kit")
 		check(actor.skel.get_node("Webbing").visible==dressed.coat and actor.skel.get_node("Scarf").visible==dressed.scarf and actor.skel.get_node("CoatArmsBracer").visible==dressed.plates,"authored "+job.title+" outfit")
 		check(not watch.game.convoy.active(),"preview leaves campaign unsigned")
 	await pad(JOY_BUTTON_DPAD_DOWN)
@@ -260,12 +259,17 @@ func classes() -> void:
 	await press(KEY_UP)
 	await press(KEY_ENTER)
 	check(creator.page==1 and creator.draft.job==3,"Enter chooses highlighted class before advancing")
+	var args := OS.get_cmdline_user_args()
+	if args and check(args[0] in ids,"valid class for signing"):
+		await tap(creator,args[0])
+		check(creator.draft.job==ids.find(args[0]),"select "+args[0]+" for signing")
 	var signed_profile: Dictionary = creator.draft.duplicate()
 	for i in 4:
 		await pad(JOY_BUTTON_RIGHT_SHOULDER)
 	var game = watch.game
 	check(watch.opening.phase=="debrief" and game.convoy.profile==signed_profile,"normal manifest signs chosen identity and class")
-	check(game.weapon.name==ConvoyState.JOBS[3].gun and game.progress.convoy==ConvoyState.bonuses(signed_profile),"issued weapon and mechanical bonuses")
+	var job: Dictionary = ConvoyState.JOBS[signed_profile.job]
+	check(game.weapon.name==job.gun and game.progress.convoy==ConvoyState.bonuses(signed_profile),"issued "+job.gun+" and mechanical bonuses")
 	check(creator.face.render_target_update_mode==SubViewport.UPDATE_DISABLED,"hidden preview stops rendering")
 
 
@@ -281,12 +285,15 @@ func run() -> void:
 		await identity()
 		await classes()
 	if current_scene:
+		paused = true
 		for kind in ["AudioStreamPlayer","AudioStreamPlayer3D","AudioStreamPlayer2D"]:
 			for source in current_scene.find_children("*",kind,true,false):
 				source.stop()
 				source.stream = null
-		await create_timer(.2,true,false,true).timeout
+		# The dummy mixer uses wall time even with --fixed-fps.
+		OS.delay_msec(200)
 		current_scene.queue_free()
-		await process_frame
+		for i in 3:
+			await process_frame
 	print("FIRST_WATCH_CREATOR_RESULT passed=",checks-failures," failed=",failures)
 	quit(0 if failures==0 else 1)

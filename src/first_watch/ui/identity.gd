@@ -11,6 +11,10 @@ const CLASS_ORDER := ["job0","job1","job2","job3","job4","back","next"]
 static func mobile_text(panel, r: Rect2, words: String, font: Font, px: int, color: Color, align: int, shade: bool) -> void:
 	if r.size.x<=0. or words.is_empty():
 		return
+	# The narrowest selector can fit a long value in the existing body face
+	# without clipping the last letters or shrinking below 12 px.
+	if font==panel.CRT and panel.type_size(font,words,12).x>r.size.x:
+		font = panel.BODY
 	while px>12 and panel.type_size(font,words,px).x>r.size.x+.5:
 		px -= 1
 	var at := Vector2(r.position.x,r.get_center().y+(font.get_ascent(px)-font.get_descent(px))*.5).round()
@@ -102,6 +106,32 @@ static func appearance(panel) -> void:
 		if panel._compact_visible(rect) and focus==field:
 			panel.box(rect,Color(panel.lime,.1),4,Color(panel.lime,.6),1)
 		panel._compact_selector(y,field)
+		if panel.targets.has(field):
+			_steps(panel,rect,field)
+
+
+static func _steps(panel, rect: Rect2, field: String) -> void:
+	# Keep the full-sized arrows. The strip under the value shows where
+	# it sits in the cycle, using the live actor's dye and hair palettes.
+	var left: float = panel.targets["-"+field].end.x
+	var right: float = panel.targets["+"+field].position.x
+	var count: int = ConvoyState.LIMITS[field]
+	var stride := minf(15.,floorf((right-left-6.)/count))
+	if stride<6.:
+		return
+	var start := roundf((right+left-stride*count)*.5)
+	var colors := []
+	if field=="tint":
+		colors = panel.Actor.TINT
+	elif field=="dye":
+		colors = panel.Actor.DYES
+	for i in count:
+		var active: bool = panel.draft[field]==i
+		var bar := Rect2(start+i*stride+1.,rect.end.y-10.,stride-3.,4.)
+		if active:
+			panel.draw_rect(bar.grow(1.),panel.IVORY)
+		var tint: Color = Color(colors[i]) if colors else (panel.lime if active else Color(panel.dim,.28))
+		panel.draw_rect(bar,tint)
 
 
 static func perk(job: Dictionary, width: float) -> String:
