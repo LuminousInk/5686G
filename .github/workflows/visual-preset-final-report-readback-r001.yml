@@ -1,0 +1,80 @@
+name: Verified public render report readback
+on:
+  push:
+    branches:
+      - review/visual-preset-final-report-readback-r001
+permissions:
+  actions: read
+  contents: read
+jobs:
+  readback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 95b6a1b3582aa30ffec130b8263f14c23e3f162a
+          persist-credentials: false
+      - name: Check immutable prior success and artifact metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = 95b6a1b3582aa30ffec130b8263f14c23e3f162a
+          test "$(git rev-parse HEAD^{tree})" = 78c1d548d0a4eb781a33c67cacbeb1fc19cc3e46
+          test "$(git rev-parse HEAD:tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          gh api repos/LuminousInk/5686G/actions/runs/52875201940/artifacts --jq '.artifacts[] | select(.id==18292134761) | [.id,.name,.size_in_bytes,.digest,.expired,.workflow_run.id] | @tsv' > "$RUNNER_TEMP/final-meta.tsv"
+          test "$(cat "$RUNNER_TEMP/final-meta.tsv")" = "$(printf '18292134761\tintegrated-exact-final-reports\t6163\tsha256:08b34da3c8d9868676927b42b4f9c4528ceab7045f1bbafafaf9925ed920c139\tfalse\t52875201940')"
+          test "$(gh api repos/LuminousInk/5686G/actions/runs/52875201940 --jq .conclusion)" = success
+          echo 'EXACT_PRIOR_ARTIFACT_SIZE_AND_METADATA_DIGEST_MATCH'
+      - uses: actions/download-artifact@v4
+        with:
+          name: integrated-exact-final-reports
+          run-id: 52875201940
+          repository: LuminousInk/5686G
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/verified-readback
+      - name: Validate unchanged report bytes and emit only the two public reports
+        run: |
+          export REPORT_INPUT_SHA="$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')"
+          [[ "$REPORT_INPUT_SHA" =~ ^[0-9a-f]{64}$ ]]
+          python - <<'PY'
+          from pathlib import Path
+          import base64, hashlib, json, os, re
+          root=Path(os.environ["RUNNER_TEMP"])/"verified-readback"
+          expected={"phase3_budget.json","world_budget.json","exact-shard-receipt.json","reports.sha256"}
+          entries=list(root.iterdir())
+          assert all(x.is_file() and not x.is_symlink() for x in entries)
+          assert {x.name for x in entries}==expected
+          assert len(entries)==4
+          def sha(b): return hashlib.sha256(b).hexdigest()
+          ledger={}
+          for line in (root/"reports.sha256").read_text().splitlines():
+              match=re.fullmatch(r"([a-f0-9]{64})  (phase3_budget.json|world_budget.json|exact-shard-receipt.json)",line)
+              assert match and match.group(2) not in ledger
+              ledger[match.group(2)]=match.group(1)
+          assert set(ledger)==expected-{"reports.sha256"}
+          data={name:(root/name).read_bytes() for name in ledger}
+          assert all(sha(data[k])==v for k,v in ledger.items())
+          receipt=json.loads(data["exact-shard-receipt.json"])
+          phase=json.loads(data["phase3_budget.json"])
+          world=json.loads(data["world_budget.json"])
+          digest=os.environ["REPORT_INPUT_SHA"]
+          assert receipt["source"]=="95b6a1b3582aa30ffec130b8263f14c23e3f162a"
+          assert receipt["tree"]=="78c1d548d0a4eb781a33c67cacbeb1fc19cc3e46"
+          assert receipt["phase3_sha256"]==ledger["phase3_budget.json"]
+          assert receipt["render_inputs_sha256"]==phase["render_inputs_sha256"]==world["render_inputs_sha256"]==digest
+          assert receipt["native_checks"]==446
+          assert receipt["scope"]=="public-source fallback; not owner private visuals or full First Watch gameplay"
+          assert phase["pass"] and len(phase["png_sha256"])==13
+          assert world["passed"] and len(world["frames"])==18 and len(world["png_sha256"])==18 and len(receipt["actual_world_frames"])==18
+          assert all(v["native_exit"]==v["wrapper_exit"]==0 for v in receipt["actual_world_frames"].values())
+          print("REPORT_SOURCE_SHA="+receipt["source"])
+          print("REPORT_SOURCE_TREE="+receipt["tree"])
+          print("REPORT_INPUT_SHA256="+digest)
+          for name in ("phase3_budget.json","world_budget.json"):
+              raw=data[name]
+              blob=hashlib.sha1(("blob %d\0"%len(raw)).encode()+raw).hexdigest()
+              print("REPORT_BYTES "+name+" size="+str(len(raw))+" sha256="+sha(raw)+" git_blob="+blob)
+              print("REPORT_BASE64 "+name+" "+base64.b64encode(raw).decode())
+          print("EXACT_PRIOR_PUBLIC_REPORTS_READBACK_PASS")
+          PY
