@@ -6,6 +6,25 @@ const StrictBridge := preload("res://afterstorm/current_service_bridge.gd")
 const ExactGrid := preload("res://afterstorm/audio/grid_effects_current.gd")
 const Grid := preload("res://afterstorm/current_gameplay_grid.gd")
 
+# The original manual line sequence now uses the existing current Weather.
+# The authored campaign still owns its due front, timing, mark and raid.
+class GameplayStorm:
+	var game
+	func _init(session) -> void:
+		game=session
+	func active() -> bool:
+		return game.storm!=null and game.storm.phase!=Weather.Phase.CALM
+	func begin() -> bool:
+		if not game.storm:return false
+		if active():
+			if game.storm.phase in [Weather.Phase.FAR,Weather.Phase.NEAR,Weather.Phase.INSIDE]:return true
+			game.notify("The front is clearing. Wait for calm.")
+			return false
+		if game.storm.owed>=0. or (game.story.at("act1_timetable","waybill") and not game.story.has(Weather.MARK)):
+			game.notify("The campaign storm is due. Ground these posts when the front arrives.")
+			return false
+		return game.storm.begin_service()
+
 func setup(_session, _exact_asset_closure_verified: bool, _route_geometry_verified: bool) -> bool:
 	return false
 
@@ -40,7 +59,7 @@ func setup_gameplay_only(session, exact_gameplay_asset_closure_verified: bool, r
 	if not ExactGrid.install(bank):return false
 	game=session
 	name="AfterstormServiceBridge"
-	weather=StrictBridge.ExistingStorm.new(game)
+	weather=GameplayStorm.new(game)
 	skyline=StrictBridge.ExistingYardLights.new(self,game)
 	grid=Grid.new()
 	add_child(grid)
