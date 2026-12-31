@@ -23,6 +23,7 @@ func act(distance: float) -> bool:
 		# Do not queue a leap through a currently blocking squadmate. The
 		# actual flight still collides normally, including moving bodies.
 		if brain.spec.id=="skitter" and blocked_by_squad():
+			release()
 			return circle(5.5)
 		if turn("claws",80):
 			brain.enter("attack")
