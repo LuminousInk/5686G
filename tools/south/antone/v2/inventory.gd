@@ -4,9 +4,7 @@ extends SceneTree
 # shape owners against the actual meshes. No meshes or texture data leave
 # the private installation. Coordinates are depot-relative metres.
 const Depot = preload("res://world/south/antone/v2/depot.gd")
-const Kit = preload("res://world/south/stock.gd")
-const Cast = preload("res://world/south/antone/v2/neighbours.gd")
-const Geometry = preload("res://tests/antone_collision.gd")
+const Readiness = preload("res://tests/san_antonio_v2_readiness.gd")
 var addresses := []
 var fixtures := []
 var residents := []
@@ -22,7 +20,7 @@ func _initialize() -> void:
 
 
 func run() -> void:
-	if not preload("res://world/south/antone/dispatch.gd").v2_source_receipt() and not preload("res://world/south/antone/dispatch.gd").v2_review_source_receipt():
+	if not Readiness.Dispatch.v2_review_source_receipt() or not Readiness.Gate.inspect(Readiness.Dispatch.folder()):
 		printerr("HOLD Lavaca V2 | exact activation receipt and companions required")
 		quit(1)
 		return
@@ -34,7 +32,7 @@ func run() -> void:
 	var zone = load("res://main.tscn").instantiate()
 	root.add_child(zone)
 	var world = zone.get_node("Game").corridor
-	if world.relief.antone_generation!=preload("res://world/south/antone/dispatch.gd").v2_expected_generation():
+	if world.relief.antone_generation!=Readiness.Dispatch.Gate.V2_REVIEW:
 		printerr("HOLD Lavaca V2 | current world selected another generation")
 		zone.queue_free()
 		await process_frame
@@ -46,18 +44,22 @@ func run() -> void:
 	world.refresh(Vector3(-923,-2,7381))
 	var base := ProjectSettings.globalize_path("res://")
 	var loader = load(base.path_join("../tools/capture_load.gd").simplify_path())
-	if not loader.settle(world) or not world.relief.antone or not Kit.mount() or not Cast.ready():
-		printerr("Inventory needs the private district, kit and people packs")
+	if not loader.settle(world):
+		printerr("HOLD Lavaca V2 | district did not settle")
 		quit(1)
 		return
 	await physics_frame
-	var district = world.sectors.loaded.river_walk.get_node("SanAntonio")
-	var zip := ZIPReader.new()
-	if zip.open(Depot.archive_path)!=OK:
+	# Verify the live group, including every collision page and selected
+	# fitting, before opening the output. Never mount historical Models.
+	var audit := Readiness.new(world.relief)
+	if not audit.live(world):
+		printerr("HOLD Lavaca V2 | incomplete district or mismatched source roles")
+		zone.queue_free()
+		await process_frame
 		quit(1)
 		return
-	book = JSON.parse_string(zip.read_file("book.json").get_string_from_utf8()).models
-	zip.close()
+	var district = world.sectors.loaded.river_walk.get_node("SanAntonio")
+	book = audit.book
 	for node in district.get_children():
 		if node.has_meta("san_antonio_resident"):
 			person(node)
@@ -65,7 +67,7 @@ func run() -> void:
 			counter(node)
 		elif node.has_meta("placements") or node.has_meta("part_of"):
 			page(node)
-	if issues or addresses.is_empty() or fixtures.is_empty() or residents.is_empty():
+	if issues or addresses.size()!=Readiness.STATIC_COUNT or fixtures.size()!=Readiness.FITTING_COUNT or residents.size()!=28 or notes!=15:
 		printerr("Invalid inventory, mismatches ",issues)
 		quit(1)
 		return
@@ -74,6 +76,7 @@ func run() -> void:
 		quit(1)
 		return
 	file.store_string(JSON.stringify({"companion":Depot.DIGEST,"models":models,
+		"generation":world.relief.antone_generation,"models_pack":Readiness.Kit.DIGEST,
 		"addresses":addresses,"fittings":fixtures,"residents":residents,"notes":notes},"",true,true))
 	file.close()
 	print("PASS live San Antonio inventory | placements=",addresses.size()," fixture poses=",fixtures.size(),
@@ -96,10 +99,6 @@ func instance(block: String,model: String,pose: Transform3D,box: AABB) -> Dictio
 
 
 func page(body: StaticBody3D) -> void:
-	if not Geometry.matches(body):
-		issues += 1
-		printerr("Mismatched collision on ",body.name)
-		return
 	var key: String = body.get_meta("module")
 	var source := str(body.get_meta("source_uid"))
 	var view: MultiMeshInstance3D = body.get_child(-1)
@@ -137,12 +136,8 @@ func counter(district: Marker3D) -> void:
 	for source in district.get_children():
 		if not source.has_meta("placements"):
 			continue
-		if not Geometry.fitting(source):
-			issues += 1
-			printerr("Mismatched fitting on ",source.name)
-			continue
 		var key := String(source.name).trim_prefix("Source_")
-		var record := Kit.read(key)
+		var record: Dictionary = Readiness.Kit.stock[key]
 		var size: Vector3 = record.size
 		var base := AABB(Vector3(-size.x*.5,0,-size.z*.5),size)
 		var body := district.get_node(String(district.name)+"_"+key)
