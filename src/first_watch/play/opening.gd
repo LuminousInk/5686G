@@ -205,7 +205,7 @@ func advance(id: String) -> void:
 		"give": _switch()
 		"power": _boot()
 		"boot":
-			if time>=1.5:
+			if w.sub.cue:
 				_register()
 
 
@@ -232,9 +232,8 @@ func tick(delta: float) -> void:
 			if time>=w.portrait.GIVE:
 				_switch()
 		"boot":
-			time += delta
+			# Hold the ready screen until the player explicitly registers.
+			time = minf(time+delta,w.portrait.READ)
 			w.portrait.boot_at(time)
 			if time>1.55 and not w.sub.cue:
 				w.sub.speak("","","Register")
-			if time>=w.portrait.READ:
-				_register()

@@ -59,9 +59,13 @@ func collect(id: String) -> bool:
 
 
 func scrap_junk() -> bool:
-	if not game.bag.scrap(junk.map(func(id): return items[id].yields),game.progress.bonus("metal")):
+	var before: int = game.bag.count("metal_scrap")
+	var extra: int = game.progress.bonus("metal")
+	if not game.bag.scrap(junk.map(func(id): return items[id].yields),extra):
 		return false
 	junk.clear()
+	if extra>0:
+		game.notify("Junk scrapped  /  +%d metal (includes +%d bonus)" % [game.bag.count("metal_scrap")-before,extra])
 	return true
 
 
