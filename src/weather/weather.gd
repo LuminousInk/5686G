@@ -28,6 +28,8 @@ var game
 var phase := Phase.CALM
 var clock := 0.0
 var raiders := false
+# An optional standalone line test must not consume the authored Waybill storm.
+var service_only := false
 var came := false
 var dug := false
 var dust := 0.0
@@ -77,7 +79,12 @@ func story_moved(quest: String, stage: String) -> void:
 	if quest!="act1_timetable":
 		return
 	if stage=="waybill" and game.director.acting:
-		call_for()
+		# Keep a genuinely authored front owed if the standalone service is
+		# already blowing. The same Weather starts it when calm and free.
+		if service_only and phase!=Phase.CALM and not game.story.has(MARK):
+			owed = 25.0
+		else:
+			call_for()
 	elif stage!="waybill":
 		owed = -1
 
@@ -101,8 +108,23 @@ func roll(seconds: float) -> void:
 
 
 func begin(lead := LEAD, with_raiders := false) -> bool:
+	return _start_front(lead,with_raiders,false)
+
+
+# The original manual line test is independent of Waybill, but cannot
+# replace an authored front that is already owed or consume its story mark.
+func begin_service() -> bool:
+	if phase!=Phase.CALM or owed>=0. or not free_moment():
+		return false
+	if game.story.at("act1_timetable","waybill") and not game.story.has(MARK):
+		return false
+	return _start_front(LEAD,false,true)
+
+
+func _start_front(lead: float, with_raiders: bool, standalone: bool) -> bool:
 	if phase!=Phase.CALM or game.corridor.active:
 		return false
+	service_only = standalone
 	clock = -maxf(lead,1)
 	raiders = with_raiders
 	came = false
@@ -138,6 +160,7 @@ func seek(to: float) -> void:
 func settle(keep_dust := true) -> void:
 	var was := phase
 	phase = Phase.CALM
+	service_only = false
 	for part in parts:
 		if is_instance_valid(part):
 			part.set_process(false)
@@ -188,7 +211,8 @@ func turn() -> void:
 		return
 	phase = now
 	if phase==Phase.INSIDE:
-		game.story.mark(MARK)
+		if not service_only:
+			game.story.mark(MARK)
 		lay_dust()
 	changed.emit(phase)
 

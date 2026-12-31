@@ -127,11 +127,10 @@ func _ready() -> void:
 	add_child(storm)
 	# Activate only after the authoritative Weather and Hours exist.
 	dressing.request_visual_preset(int(GameSettings.value("visual_preset")))
-	# Optional recovered Afterstorm service; First Watch still owns the opening.
-	if OS.get_environment("LONESTAR_AFTERSTORM_SERVICE")=="1":
-		var service_path := "res://afterstorm/current_service_access.gd"
-		if ResourceLoader.exists(service_path,"GDScript"):
-			add_child(load(service_path).new(self))
+	# One recovered service profile; First Watch still owns the opening.
+	var service_path := preload("res://afterstorm/gameplay_service_profile.gd").selected_path()
+	if not service_path.is_empty() and ResourceLoader.exists(service_path,"GDScript"):
+		add_child(load(service_path).new(self))
 	# Only one title/pause owner; retain the existing GameShell outside Claude's Front mode.
 	if not Front.wanted():
 		shell = GameShell.new(self)

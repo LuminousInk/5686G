@@ -49,6 +49,28 @@ static func run(game, check: Callable) -> void:
 	var shots: int = defense.shots
 	check.call(defense.start_wave() and defense.attackers[0].get_meta("enemy")=="stalker" and defense.attackers.size()+defense.arrival.rows.size()==9,"saved progress selects the second wave")
 	check.call(not saves.save_game() and FileAccess.get_file_as_string(saves.slot)==text,"wave cannot overwrite checkpoint")
+	# The real saving refusal above must explain a reachable recovery route.
+	var watch = load("res://first_watch/play/watch.gd")
+	var wayfinding = load("res://first_watch/ui/wayfinding.gd")
+	check.call(watch.checkpoint_failure_hint(game)=="Clear the yard.\nThen Menu > Save game.","checkpoint recovery explains the actual active-wave refusal")
+	var safe := true
+	for sizes:Array in [[Vector2(320,480),Vector2(320,480)],[Vector2(480,320),Vector2(480,320)],[Vector2(1280,720),Vector2(1280,720)],[Vector2(1280,1920),Vector2(320,480)],[Vector2(1080,720),Vector2(480,320)]]:
+		var logical:Vector2 = sizes[0]
+		var physical:Vector2 = sizes[1]
+		# Exercise a physical top hit strip at phone size in both stretched and
+		# unscaled coordinates. The rendered route also inspects the real live pads.
+		var blocked:Array[Rect2]=[]
+		if physical.x<physical.y:
+			blocked.append(Rect2(0,0,physical.x,44))
+		var bounds:Rect2 = wayfinding.checkpoint_fault_bounds(logical,physical,blocked)
+		var ratio := physical/logical
+		var fault := Rect2(bounds.position*ratio,bounds.size*ratio)
+		safe = safe and fault.has_area() and Rect2(Vector2.ZERO,physical).grow(.1).encloses(fault) and is_equal_approx(fault.size.y,52.)
+		if physical.x<physical.y:
+			safe = safe and fault.position.y>=48.9 and not fault.intersects(blocked[0])
+		elif physical.x<820.:
+			safe = safe and fault.position.y>=95.9 and fault.end.y<physical.y*.5
+	check.call(safe,"checkpoint recovery stays inside compact portrait and landscape viewports")
 	# A kennel and its keeper, and one post of guns to stop them.
 	for i in 5400:
 		await game.get_tree().physics_frame
