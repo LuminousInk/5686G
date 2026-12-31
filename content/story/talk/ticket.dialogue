@@ -53,29 +53,32 @@ Quartermaster: Well, you got off at the right stop. Can you lift?
 
 ~ job
 Quartermaster: That black engine is No. 6. She doesn't move anymore; she's our reactor. Still warm. Losing pressure.
-Quartermaster: Her pilot light's out. We have spare power for one load. Read the maintenance tag while I check what we can still run.
-- I'll read your tag. => accept
-- Why not read it yourself? => why
+Quartermaster: Her pilot light's out. Randy knows those systems. Get him working, then ask him to inspect the engine.
+- I'll have Randy check No. 6. => accept
+- Why not inspect it yourself? => why
 - Not my business. => refuse
 
 ~ why
-Quartermaster: Because I read it last month, and the month before, and I didn't like it either time.
-- All right. I'll look. => accept
-- Then I don't like it either. => refuse
+Quartermaster: Because she's still warm, and Randy knows where the live parts are. I'd like to keep my fingers.
+- All right. I'll have Randy check it. => accept
+- Not my business. => refuse
 
 ~ refuse
-Quartermaster: It's a tag. It's eleven steps away. I'll be here, disappointed.
+Quartermaster: No. 6 powers us. When you're ready, Randy's in Engine Bay 3.
 => END
 
 ~ accept
 do story.apply("pilot_accept")
-Quartermaster: Big black engine, right behind me. Don't touch anything warm.
+if story.has("randy_online")
+	Quartermaster: Randy's awake. Ask him for a diagnostic in Engine Bay 3. Don't touch anything warm.
+else
+	Quartermaster: Randy's in Engine Bay 3. Three circuitry to get him working. Then ask him for his diagnostic.
 => END
 
 ~ hub
-- I'll read that tag on No. 6. [if story.can("pilot_accept")] => accept
-- The tag's been punched. It says "Gate changes 6:40." [if story.can("pilot_clinic")] => report
-- What am I looking for, exactly? [if story.at("act1_pilot_light","inspect")] => waiting
+- I'll have Randy check No. 6. [if story.can("pilot_accept")] => accept
+- The report says "Gate changes 6:40." It's marked with a star. [if story.can("pilot_clinic")] => report
+- What should I do next? [if story.at("act1_pilot_light","inspect")] => waiting
 - What should our crew build first? [if story.at("act1_timetable","build")] => build
 - About the tanker and the 4:10. [if story.at("act1_timetable","last_call")] => plan
 - I've changed my mind about the plan. [if story.can("t_unhold") or story.can("t_unsend") or story.can("t_untalk") and not story.has("parley")] => rethink
@@ -88,11 +91,14 @@ Quartermaster: Big black engine, right behind me. Don't touch anything warm.
 - I'll check on the others. => END
 
 ~ waiting
-Quartermaster: A tag. On the engine. If you find two tags, read them both and lie to me about one.
+if story.has("randy_online")
+	Quartermaster: Randy's awake. Ask him to inspect No. 6 in Engine Bay 3.
+else
+	Quartermaster: Repair Randy in Engine Bay 3. Three circuitry. Then have him inspect No. 6.
 => END
 
 ~ report
-Quartermaster: 6:40. Our watch changes then. That star punch means somebody outside the yard knows our schedule.
+Quartermaster: 6:40. Our watch changes then. That star mark means somebody outside the yard knows our schedule.
 Quartermaster: One spare load. Light the clinic and Vance patches you up free. Run the hoist and there's twelve metal in every raid load. Your call.
 - Clinic first. People, then boxes. => clinic
 - Freight. Boxes are what people eat out of. => freight

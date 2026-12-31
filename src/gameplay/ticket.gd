@@ -28,11 +28,26 @@ func _init(session) -> void:
 	game.story.fired.connect(func(_event): pilot.visible = game.story.has("pilot_light_resolved"))
 
 
-func inspect_tag() -> bool:
+func engine_hint() -> String:
+	return "Find Randy in Engine Bay 3" if game.story.engine_diagnostic_ready() else "Repair Randy first (3 circuitry)"
+
+
+func engine_redirect() -> bool:
 	if quest.stage!="inspect":
 		return false
-	game.story.mark("tag_read")
-	game.story.fire("tag_read")
+	game.notify("Ask Randy in Engine Bay 3 to inspect No. 6." if game.story.engine_diagnostic_ready() else "Repair Mr. Handy Randy first (3 circuitry).")
+	return true # Actual engine use directs to the mechanic, never advances the quest.
+
+
+func randy_diagnostic(body: Node) -> bool:
+	# A diagnostic is a real repaired Mr. Handy ray interaction, not engine/paper USE.
+	if not is_instance_valid(body) or body.get_meta("asset_tag","")!="npc.mr_handy_randy" or game.aim(3.5)!=body or game.hp<=0 or game.modal or game.car.driving or game.yard.selected>=0 or game.yard.defense.active:
+		return false
+	if quest.stage!="inspect" or not game.story.engine_diagnostic_ready() or not game.story.diagnose_engine():
+		return false
+	game.notify("Randy reports: gate changes 6:40 / star mark.")
+	game.news.say("Randy","Service link: GATE CHANGES 6:40, extra entry marked with a star, boss.")
+	game.news.say("Randy","Reactor warm, pilot out. Spare power: clinic or freight, not both.")
 	return true
 
 

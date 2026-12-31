@@ -113,7 +113,13 @@ func update_info(game, turn := -1) -> void:
 		news = "Tab) Field Pad\nEsc) Controls"
 	if news.is_empty() and clear and game.front and not game.armory.aiming:
 		news = game.front.hint()
-	put("notice",news,Vector2(edge,(24 if compact else 40)*unit),minf(420*unit,size.x-edge*2),points)
+	var notice_at := Vector2(edge,(24 if compact else 40)*unit)
+	var notice_wide := minf(420*unit,size.x-edge*2)
+	var short_notice := walk_notice_rect(game,size,news,points)
+	if short_notice.has_area():
+		notice_at = short_notice.position
+		notice_wide = short_notice.size.x
+	put("notice",news,notice_at,notice_wide,points)
 	var seen = null if not clear or building else game.car.guns.mark if driving else target
 	if not is_instance_valid(seen):
 		seen = null
@@ -168,6 +174,57 @@ func update_info(game, turn := -1) -> void:
 	if now!=drawn:
 		drawn = now
 		art.queue_redraw()
+
+
+# Preserve the current top status row and every actual touch hit target.
+# Only long top notices that really meet the walk controls are reflowed.
+func walk_notice_rect(game, size: Vector2, text: String, points: int) -> Rect2:
+	if not Front.touch or not short_walk_notice_size(size) or text.is_empty() or not game.front or not is_instance_valid(game.front.thumbs):
+		return Rect2()
+	var thumbs = game.front.thumbs
+	if not thumbs.is_visible_in_tree() or thumbs.mode!="walk":
+		return Rect2()
+	var hits: Array[Rect2] = []
+	var to_local: Transform2D = art.get_global_transform_with_canvas().affine_inverse()*thumbs.get_global_transform_with_canvas()
+	for pad in thumbs.pads:
+		var radius: float = pad.r*1.18
+		hits.append(to_local*Rect2(pad.at-Vector2.ONE*radius,Vector2.ONE*radius*2.))
+	return short_walk_notice_rect(size,Thumbs.plain(text).replace("   ·   ","\n"),points,HudArt.font(),hits)
+
+
+static func short_walk_notice_size(size: Vector2) -> bool:
+	return size.x>=480. and size.x<=760. and size.y>=320. and size.y<=429. and size.x>=size.y
+
+
+# Uses full existing glyph metrics. Return empty for a short notice that
+# already fits, or if no complete same-size reflow fits above status.
+static func short_walk_notice_rect(size: Vector2, text: String, points: int, face: Font, hits: Array[Rect2]) -> Rect2:
+	if not short_walk_notice_size(size) or text.is_empty() or not face:
+		return Rect2()
+	var edge := 14.
+	var outline := 7.
+	var original_wide := minf(420.,size.x-edge*2.)
+	var glyph_width := 0.
+	for line in text.split("\n"):
+		glyph_width = maxf(glyph_width,minf(original_wide,face.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x))
+	var original_height := face.get_multiline_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,original_wide,points).y
+	var original := Rect2(edge,24.,glyph_width,original_height).grow(outline)
+	if not hits.any(func(hit: Rect2):return hit.intersects(original)):
+		return Rect2()
+	var right := size.x-edge
+	var top_strip := Rect2(0.,0.,size.x,70.)
+	for hit in hits:
+		if hit.intersects(top_strip):
+			right = minf(right,hit.position.x-outline-2.)
+	var width := floorf(minf(original_wide,right-edge))
+	if width<128.:
+		return Rect2()
+	var tall := ceilf(face.get_multiline_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,width,points).y)
+	var candidate := Rect2(edge,8.,width,tall)
+	var footprint := candidate.grow(outline)
+	if not top_strip.encloses(footprint) or hits.any(func(hit: Rect2):return hit.intersects(footprint)):
+		return Rect2()
+	return candidate
 
 
 # The controls show while the truck is new to the driver or standing still, then clear the road.

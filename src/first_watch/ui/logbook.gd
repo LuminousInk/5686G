@@ -315,11 +315,44 @@ func _compact_detail(r: Rect2) -> void:
 					copy += "%s: %d / %d\n"%[CampLedger.NAMES[key],ledger.count(key),ConvoyState.COSTS[selected][key]]
 				copy += ledger.requirement(selected)
 		3:
+			if size.x>=480. and size.x<=760. and size.y>=320. and size.y<430. and size.x>=size.y:
+				_compact_stock_detail(r,p,width)
+				return
 			copy = "Water %d / food %d / fuel %d L\n"%[ledger.count("water"),ledger.count("food"),state.fuel]
 			for key in ["metal_scrap","wood_scrap","rubber","circuitry"]:
 				copy += "%s: %d\n"%[CampLedger.NAMES[key],ledger.count(key)]
 			copy += ("Already collected." if selected in state.found else Posts.CLUES[selected])+"\n"+CampLedger.describe(ConvoyState.FINDS[selected])
 	paragraph(Rect2(p+Vector2(0.,35.),Vector2(width,r.size.y-49.)),copy,BODY,20,BONE)
+
+
+# The compact panel has a physical-size content box, not the full logical HUD.
+# Keep all existing resource counts and the actual chosen clue/gain above the footer.
+func _compact_stock_detail(r: Rect2,p: Vector2,width: float) -> void:
+	var copy := "Water %d / food %d / fuel %d L\n"%[ledger.count("water"),ledger.count("food"),state.fuel]
+	copy += "metal: %d / wood: %d\n"%[ledger.count("metal_scrap"),ledger.count("wood_scrap")]
+	copy += "rubber: %d / circuitry: %d\n"%[ledger.count("rubber"),ledger.count("circuitry")]
+	copy += ("Already collected." if selected in state.found else Posts.CLUES[selected])+"\n"+CampLedger.describe(ConvoyState.FINDS[selected])
+	var area := Rect2(p+Vector2(0.,35.),Vector2(width,r.size.y-49.))
+	var points := 20
+	while points>16 and _stock_lines(copy,width,points)*points*1.19>area.size.y-4.:
+		points -= 1
+	paragraph(area,copy,BODY,points,BONE)
+
+
+# Same wrapping rule as display.paragraph, including authored line breaks.
+func _stock_lines(copy: String,width: float,points: int) -> int:
+	var count := 0
+	for block in copy.split("\n"):
+		var line := ""
+		for word in block.split(" ",false):
+			var next := line+(" " if line else "")+word
+			if line and type_size(BODY,next,points).x>width:
+				count += 1
+				line = word
+			else:
+				line = next
+		count += 1
+	return count
 
 
 # Keep each distinct cargo item intact and reserve at most two readable rows.

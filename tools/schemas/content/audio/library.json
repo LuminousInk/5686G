@@ -23,7 +23,26 @@
           "bus",
           "credit"
         ],
+        "dependentRequired": {
+          "recovered_files": ["recovered_credit"],
+          "recovered_credit": ["recovered_files"]
+        },
         "properties": {
+          "recovered_files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^res://archive/(audio/sfx|feel)/cc0_untamedpixels/[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*\\.wav(?![\\s\\S])"
+            }
+          },
+          "recovered_credit": {
+            "type": "string",
+            "minLength": 8,
+            "pattern": "\\(CC0 1\\.0\\)"
+          },
           "files": {
             "type": "array",
             "minItems": 1,

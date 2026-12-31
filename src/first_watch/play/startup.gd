@@ -123,8 +123,17 @@ func archive_before_new() -> bool:
 func cue(kind: String) -> void:
 	if not Prefs.options.cues:
 		return
+	# When installed, use the existing source recording for these actual
+	# medical/ward actions, not the same menu click for every movement.
+	var recording: String = {"cloth":"gear.cloth","breath":"breath.slow"}.get(kind,"")
+	if not recording.is_empty() and is_instance_valid(host.game) and is_instance_valid(host.game.score) and host.game.score.able(recording):
+		host.game.score.bank.play(recording,-6.0 if Prefs.options.cues==1 else 0.0)
+		return
+	# Recorded transaction feedback is owned by Watch. When unavailable,
+	# its accepted action still deserves the already existing success tick.
+	var cue_kind: String = "success" if kind in ["salvage","trade","repair","build"] else kind
 	host.tick.volume_db = (-13 if kind=="step" else -7) - (6 if Prefs.options.cues==1 else 0)
-	host.tick.pitch_scale = {"step":1.3,"close":.74,"click":1.0,"success":1.12}.get(kind,1.)
+	host.tick.pitch_scale = {"step":1.3,"close":.74,"click":1.0,"success":1.12}.get(cue_kind,1.)
 	host.tick.play()
 
 

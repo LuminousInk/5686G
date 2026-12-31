@@ -37,7 +37,11 @@ func apply(id: String) -> bool:
 
 # Ordinary quest processing is unchanged. Only the exact already-paid
 # First Watch Randy edge may omit its matching camp-ledger debit.
-func _apply_edge(id: String, ledger_paid_randy := false) -> bool:
+func _apply_edge(id: String, ledger_paid_randy := false, engine_report := false) -> bool:
+	# The historical edge remains replayable, but only a repaired Randy can
+	# advance it during ordinary play.
+	if id=="pilot_tag_found" and (not engine_report or not engine_diagnostic_ready()):
+		return false
 	if not can(id):
 		return false
 	var quest: String = owners[id]
@@ -80,6 +84,22 @@ func _apply_edge(id: String, ledger_paid_randy := false) -> bool:
 # never charge a second time and never skip unrelated edge effects.
 func _convoy_randy_paid() -> bool:
 	return game.watch!=null and game.convoy.active() and game.convoy.day>=2 and ConvoyState.valid_profile(game.convoy.profile) and "randy" in game.convoy.fixed
+
+
+# A signed convoy repair uses its real ledger; legacy uses the existing quest repair.
+func engine_diagnostic_ready() -> bool:
+	if game.watch!=null:
+		return _convoy_randy_paid() and has("randy_online")
+	return has("randy_online")
+
+
+func diagnose_engine() -> bool:
+	if not engine_diagnostic_ready() or not _apply_edge("pilot_tag_found",false,true):
+		return false
+	# Keep historical save vocabulary; the player receives Randy's report.
+	mark("tag_read")
+	mark("randy_diagnosed")
+	return true
 
 
 func reconcile_convoy_randy() -> bool:
@@ -153,6 +173,8 @@ func trackable(quest: String) -> bool:
 
 
 func objective(quest: String) -> String:
+	if quest=="act1_pilot_light" and at(quest,"inspect"):
+		return "Ask Randy in Engine Bay 3 to inspect No. 6." if engine_diagnostic_ready() else "Repair Mr. Handy Randy (3 circuitry)."
 	return String(quests[quest].objectives[quests[quest].stage])
 
 
@@ -176,8 +198,8 @@ func fire(event: String) -> void:
 
 # The main line hands some legs to a side job. While it does, that job says what to do and where.
 func guide(quest: String) -> String:
-	# During the starter job the side stage is the live authority: first the
-	# tag, then the quartermaster. Never display both destinations before reading the tag.
+	# During the starter job the side stage is the live authority: first
+	# Randy's repair/diagnosis, then the quartermaster's decision.
 	if quest=="act1_timetable" and at(quest,"pilot") and live("act1_pilot_light"):
 		return "act1_pilot_light"
 	if specs[quest].get("main",false) and stage_of(quest).get("at",[]).is_empty() and not finished(quest):

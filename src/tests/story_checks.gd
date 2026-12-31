@@ -13,6 +13,7 @@ static func run(session, tell: Callable) -> void:
 	var before: String = JSON.stringify(game.saves.snapshot())
 	books()
 	lore()
+	legacy_pilot_save()
 	await places()
 	await guards()
 	await act("held",{"power":"Clinic first","spill":"[10 Caps]","name":"Put it on the board","call":"","first":"Palo Pinto first","end":"We don't give him a drop"})
@@ -62,6 +63,47 @@ static func lore() -> void:
 	check.call(bad.is_empty() and "Overlord Hephaestus" in text and "Ironhide Horde" in text and "Crucible" in text and "F.E.V." in text and "Randy" in text and "stationary" in text and "I run this yard" not in text,"the story keeps to the World Bible "+str(bad))
 	game.fixtures.refresh()
 	check.call(game.fixtures.here.has("fev_tanker"),"the FEV tanker stands in the shed")
+
+
+# A historical save could reach the report before repairing Randy. Replaying
+# that exact order must remain legal, without granting anything in live state.
+static func legacy_pilot_save() -> void:
+	var old := {"order":["t_followed","pilot_accept","t_met","pilot_tag_found","pilot_clinic","t_lit","randy_inspect","randy_reactivate"],"marks":["met_ticket","tag_read"],"regard":{},"read":[],"tracked":"act1_timetable"}
+	var before: String = JSON.stringify(game.story.snapshot())
+	var stock_before: Dictionary = game.bag.stock.duplicate()
+	var convoy_before: Dictionary = game.convoy.snapshot()
+	check.call(game.story.valid(old) and JSON.stringify(game.story.snapshot())==before,"historical paper-before-Randy save remains valid without changing live state")
+	# Use the existing full game save as a valid envelope, with canonical signed
+	# Day2 profile and exact historical pilot edge/flag sequence. No live state writes.
+	var doc: Dictionary = game.saves.snapshot()
+	var convoy := ConvoyState.new()
+	convoy.profile = ConvoyState.DEFAULT.duplicate()
+	convoy.profile.job = 1
+	convoy.day = 2
+	convoy.heard = ["nettie"]
+	convoy.route = "nettie"
+	var signed_story := old.duplicate(true)
+	signed_story.marks += ["first_watch","origin_settlers","was_driver","met_vance"]
+	signed_story.order = ["t_followed","pilot_accept","t_met","pilot_tag_found"]
+	doc.day = 2
+	doc.runtime.convoy = convoy.snapshot()
+	doc.runtime.story = signed_story
+	doc.runtime.history = ["pilot_accept","pilot_tag_found"]
+	doc.runtime.flags = {"pilot_light_job_taken":true,"locomotive6_status_reported":true}
+	var preflight = preload("res://gameplay/save_preflight.gd")
+	var old_unrepaired: Dictionary = preflight.prepare(game,JSON.stringify(doc),false,false)
+	check.call(not old_unrepaired.is_empty() and old_unrepaired.convoy.active() and "randy" not in old_unrepaired.convoy.fixed,"old signed report before Randy repair is valid, no new charge")
+	convoy.fixed = ["randy"]
+	doc.runtime.convoy = convoy.snapshot()
+	signed_story.order = old.order.duplicate()
+	doc.runtime.history = ["pilot_accept","pilot_tag_found","pilot_clinic"]
+	doc.runtime.flags = {"pilot_light_job_taken":true,"locomotive6_status_reported":true,"pilot_light_resolved":true,"clinic_priority_promised":true}
+	var old_repaired: Dictionary = preflight.prepare(game,JSON.stringify(doc),false,false)
+	check.call(not old_repaired.is_empty() and "randy" in old_repaired.convoy.fixed,"old signed repair after clinic choice is valid without replay charge")
+	var bad: Dictionary = doc.duplicate(true)
+	bad.runtime.story.marks.erase("was_driver")
+	check.call(preflight.prepare(game,JSON.stringify(bad),false,false).is_empty(),"old signed replay still rejects mismatched signed class marks")
+	check.call(JSON.stringify(game.story.snapshot())==before and game.bag.stock==stock_before and game.convoy.snapshot()==convoy_before,"disposable legacy signed preflight does not mutate live story, stock or convoy")
 
 
 # Nobody stands inside a wall, and nobody has to walk through one.
@@ -166,13 +208,23 @@ static func act(ending: String, way: Dictionary) -> void:
 	game.director.raid("raid_prologue")
 	ok = await survive("raid_prologue") and story.at("act1_timetable","meet")
 	kept("the first fight")
-	ok = Talk.with(game,"ticket",["Soldiers." if ending=="held" else ("Settlers." if ending=="sent" else "Religious."),"read your tag"]) and ok
+	ok = Talk.with(game,"ticket",["Soldiers." if ending=="held" else ("Settlers." if ending=="sent" else "Religious."),"Randy check No. 6"]) and ok
 	var origin := "origin_soldiers" if ending=="held" else ("origin_settlers" if ending=="sent" else "origin_religious")
 	var legacy := "gunhand" if ending=="held" else ("driver" if ending=="sent" else "medic")
 	ok = story.has(origin) and story.was(legacy) and ["origin_soldiers","origin_settlers","origin_religious"].filter(story.has).size()==1 and ok
-	game.ticket.inspect_tag()
-	kept("the tag")
-	ok = Talk.with(game,"ticket",["punched",way.power]) and story.at("act1_timetable","build") and ok
+	var pre_order := story.order.duplicate()
+	var pre_stock: Dictionary = game.bag.stock.duplicate()
+	ok = game.ticket.engine_redirect() and not story.apply("pilot_tag_found") and not game.fixtures.use("no6_tag") and story.at("act1_pilot_light","inspect") and story.order==pre_order and game.bag.stock==pre_stock and not game.modal and ok
+	story.fire("tag_read")
+	ok = story.at("act1_pilot_light","inspect") and story.order==pre_order and game.bag.stock==pre_stock and not story.has("tag_read") and not story.has("randy_diagnosed") and ok
+	var circuitry:int = game.bag.count("circuitry")
+	ok = story.apply("randy_inspect") and story.apply("randy_reactivate") and game.bag.count("circuitry")==circuitry-3 and story.engine_diagnostic_ready() and ok
+	var repaired_stock: Dictionary = game.bag.stock.duplicate()
+	var repaired_order := story.order.duplicate()
+	ok = game.ticket.engine_redirect() and not story.apply("pilot_tag_found") and not game.ticket.randy_diagnostic(null) and story.order==repaired_order and game.bag.stock==repaired_stock and not story.has("tag_read") and ok
+	ok = story.diagnose_engine() and story.has("randy_diagnosed") and story.has("tag_read") and story.order.count("pilot_tag_found")==1 and not story.diagnose_engine() and not game.ticket.randy_diagnostic(null) and game.bag.stock==repaired_stock and ok
+	kept("Randy's diagnostic")
+	ok = Talk.with(game,"ticket",["The report says",way.power]) and story.at("act1_timetable","build") and ok
 	story.fire("built")
 	ok = Talk.with(game,"deacon",["Ring it"]) and await survive("raid_640") and story.at("act1_timetable","waybill") and ok
 	kept("the 6:40")

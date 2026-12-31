@@ -57,7 +57,9 @@ func update_target():
 		var task: Dictionary = game.story.active_guidance()
 		if not goals.is_empty():
 			guided_point=goals[0]
-			caption=String({"wake":"Defend the gate","meet":"Meet your crew","inspect":"Inspect No. 6","report":"Report to your crew","build":"Improve a plot","first_bell":"Ring the bell","waybill":"Find the Dealer"}.get(task.get("stage",""),"Current objective"))
+			caption=String({"wake":"Defend the gate","meet":"Meet your crew","inspect":"Current objective","report":"Report to your crew","build":"Improve a plot","first_bell":"Ring the bell","waybill":"Find the Dealer"}.get(task.get("stage",""),"Current objective"))
+			if task.get("guided_quest","")=="act1_pilot_light" and task.get("stage","")=="inspect":
+				caption = "Ask Randy" if game.story.engine_diagnostic_ready() else "Repair Randy"
 			return
 	if track==0 and mail:
 		target=mail.nearest(300,true)
@@ -71,8 +73,10 @@ func update_target():
 		target=game.get_parent().get_node("SupplyLocker")
 		caption="Loot the locker"
 	elif game.ticket.quest.stage=="inspect":
-		target=game.get_parent().get_node("Locomotive6")
-		caption="Inspect No. 6"
+		var spot = game.story.locate("randy")
+		if spot is Vector3:
+			guided_point = spot
+		caption = "Ask Randy" if game.story.engine_diagnostic_ready() else "Repair Randy"
 	elif game.ticket.quest.stage in ["available","report"]:
 		target=game.get_parent().get_node("Ticket")
 		caption="Meet your crew"

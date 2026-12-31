@@ -138,12 +138,41 @@ func _draw() -> void:
 	caption(project(Vector3(gate[0]+6,0,gate[1]+9.5)),"BOXCAR GATE",PAPER,14)
 	caption(project(Vector3(66,0,13)),"DALLAS   →",PAPER,14)
 	caption(project(Vector3(-60,0,20)),"SAN ANTONE   ↙",PAPER,14)
-	caption(Vector2(144,33),"TAP A PLOT TO BUILD" if Front.touch else "BRAZOS BONEYARD",AMBER,17)
 	var power = game.plots.power
-	caption(Vector2(view.x*.5,33),"POWER   %d used of %d" % [power.used(),power.supply],AMBER if power.dark.is_empty() else ATTACK,17)
+	var power_ink := AMBER if power.dark.is_empty() else ATTACK
+	if Front.touch and view.x>=480. and view.x<=760. and view.y>=320. and view.y<=429. and view.x>=view.y:
+		_compact_header(view,power.used(),power.supply,power_ink)
+	else:
+		caption(Vector2(144,33),"TAP A PLOT TO BUILD" if Front.touch else "BRAZOS BONEYARD",AMBER,17)
+		caption(Vector2(view.x*.5,33),"POWER   %d used of %d" % [power.used(),power.supply],power_ink,17)
 	if not Front.touch:
 		caption(Vector2(view.x-305,view.y-32),"Arrows, Enter   Plot     B   Build by hand     V   Start wave     M   Return",PAPER)
 	caption(Vector2(92,view.y-32),"→   Approach",ATTACK)
 	caption(Vector2(228,view.y-32),"□   Fire zone",AMBER)
 	caption(Vector2(363,view.y-32),"+   Turret site",ALLY)
 
+
+
+# Keep both actual map captions left of the largest possible top touch target
+# (map BELL: x=290, radius=44, hit radius=1.18 * radius). No input changes.
+func _compact_header(view: Vector2, used: int, supply: int, ink: Color) -> void:
+	var face := HudArt.font()
+	var title := "TAP A PLOT TO BUILD"
+	var reading := "POWER %d/%d USED" % [used,supply]
+	var left := 8.
+	var gap := 6.
+	var limit := view.x-(290.+44.*1.18)*view.y/720.-gap
+	var points := 17
+	var a := face.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x+22.
+	var b := face.get_string_size(reading,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x+22.
+	while points>12 and left+a+gap+b>limit:
+		points -= 1
+		a = face.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x+22.
+		b = face.get_string_size(reading,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x+22.
+	if left+a+gap+b<=limit:
+		caption(Vector2(left+a*.5,33.),title,AMBER,points)
+		caption(Vector2(left+a+gap+b*.5,33.),reading,ink,points)
+	else:
+		# A narrow square-ish landscape can need two rows; each remains readable.
+		caption(Vector2(left+a*.5,25.),title,AMBER,points)
+		caption(Vector2(left+b*.5,57.),reading,ink,points)

@@ -10,15 +10,50 @@ func _init(session) -> void:
 	game = session
 
 
+func engine_target(body) -> bool:
+	return body!=null and body.name in [&"Locomotive6",&"BoilerValves"] and game.ticket.quest.stage=="inspect" and (game.watch==null or (game.convoy.active() and not game.watch.busy()))
+
+
+# Shared by First Watch before its broad camp cone. Never call focus()/use()
+# from this pure query, so the two normal input paths cannot recurse.
+func diagnostic_hint(body = null) -> String:
+	if game.car.driving or game.hp<=0 or game.modal or game.yard.selected>=0:
+		return ""
+	var struck = game.aim(3.5) if body==null else body
+	if engine_target(struck):
+		return game.ticket.engine_hint()
+	if RandyInteraction.diagnostic_target(game,struck):
+		return RandyInteraction.hint(game)
+	return ""
+
+
+# A direct narrow action, never the generic Watch/Interact dispatcher.
+func diagnostic_action(body = null) -> bool:
+	if game.car.driving or game.hp<=0 or game.modal or game.yard.selected>=0:
+		return false
+	var struck = game.aim(3.5) if body==null else body
+	var engine := engine_target(struck)
+	var randy := RandyInteraction.diagnostic_target(game,struck)
+	if not engine and not randy:
+		return false
+	if game.yard.defense.active:
+		game.notify("Clear the yard first.")
+		return true
+	return game.ticket.engine_redirect() if engine else RandyInteraction.use(game,struck)
+
+
 func focus() -> String:
 	if game.car.driving:
 		return "Exit    C) Camera    Space) Handbrake"
+	var body = game.aim(3.5)
+	var diagnosis := diagnostic_hint(body)
+	if not diagnosis.is_empty():
+		return diagnosis
 	# The optional First Watch owns its camp interactions; the ordinary campaign is unchanged.
 	if game.watch != null:
 		var prompt: String = game.watch.prompt()
 		if not prompt.is_empty() or not game.convoy.active():
 			return prompt
-	var body = game.aim(3.5)
 	var service = game.get_node_or_null("AfterstormServiceAccess")
 	if is_instance_valid(service):
 		var service_hint: String=service.hint(body)
@@ -66,8 +101,6 @@ func focus() -> String:
 	if body==game.armory.bench:
 		return "Modify weapon"
 	if body and body.name in [&"Locomotive6",&"BoilerValves"]:
-		if game.ticket.quest.stage=="inspect":
-			return "Read No. 6 maintenance tag"
 		if game.story.at("act1_timetable","send") and not game.story.has("governor_fitted"):
 			return "Prepare the tanker departure interlock"
 	if body and body.name==&"SupplyLocker" and not game.looted.has("locker"):
@@ -80,6 +113,10 @@ func focus() -> String:
 func use() -> bool:
 	if game.yard.selected>=0 or game.hp==0 or game.modal:
 		return false
+	if not game.car.driving:
+		var struck = game.aim(3.5)
+		if not diagnostic_hint(struck).is_empty():
+			return diagnostic_action(struck)
 	if game.watch != null:
 		if game.watch.use():
 			return true
@@ -148,9 +185,6 @@ func use() -> bool:
 	if doing=="Modify weapon":
 		game.armory.open()
 		return true
-	if doing=="Read No. 6 maintenance tag":
-		game.modal = "MAINTENANCE TAG, NO. 6\n\n"+game.fixtures.row_of("no6_tag").text
-		return game.ticket.inspect_tag()
 	if doing=="Prepare the tanker departure interlock":
 		game.story.mark("governor_fitted")
 		game.notify("Interlock ready   ·   Ring the bell")
