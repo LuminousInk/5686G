@@ -38,7 +38,7 @@ func spot() -> Vector3:
 # never a moving target's hidden transform.
 func contact() -> Vector3:
 	if sees:
-		return spot()
+		return last_seen
 	if brain.squad and brain.squad.known.is_finite():
 		return brain.squad.known
 	return last_seen if last_seen.is_finite() else brain.actor.position

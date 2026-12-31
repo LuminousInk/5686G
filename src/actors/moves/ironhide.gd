@@ -18,14 +18,17 @@ func act(distance: float) -> bool:
 	rest = maxi(0,rest-1)
 	if not brain.eyes.sees or distance>brain.spec.range:
 		return false
-	if rest==0 and line() and engage(220):
+	if rest>0:
+		return distance<5 and stand()
+	if not line():
+		return make_space(6.0)
+	if engage(220):
 		brain.enter("attack")
 		sound("mag",.6,2)
 		phase(RAISE,34)
-		return true
-	if rest==0:
+	else:
 		return sidestep(brain.eyes.spot(),5.0)
-	return distance<5 and stand()
+	return true
 
 
 func stand() -> bool:
@@ -37,6 +40,9 @@ func stand() -> bool:
 func run() -> void:
 	super()
 	left -= 1
+	if step==REPOSITION:
+		reposition(6.0)
+		return
 	if step!=VENT and not tracking():
 		interrupt_burst()
 		return

@@ -101,3 +101,29 @@ func peek(at: Vector3, from: Vector3) -> Vector3:
 		if (hit.is_empty() or hit.collider==brain.eyes.prey) and supported(at,spot):
 			return spot
 	return Vector3.INF
+
+
+# Larger ranged bodies cannot always step past a crowded doorway. Pick a
+# short route to a free side of the last contact, off the player's feet.
+func side_route(from: Vector3, spin: float, space: float) -> Vector3:
+	var body: CharacterBody3D = brain.actor
+	var out := (body.position-from)*Vector3(1,0,1)
+	var reach := clampf(out.length(),space,12.0)
+	for angle in [1.05,-1.05,1.65,-1.65,2.1,-2.1]:
+		var at := from+out.normalized().rotated(Vector3.UP,spin*angle)*reach
+		if crowded(at):
+			continue
+		var hit: Dictionary = brain.game.ray(at+Vector3.UP*brain.eyes.high,from+Vector3.UP,[body.get_rid()])
+		if hit and hit.collider!=brain.eyes.prey:
+			continue
+		var path: PackedVector3Array = brain.squad.host.route_between(body.position,at)
+		if path.size()<2 or path[-1].distance_to(at)>.9 or crowded(path[-1]) or length(path)>15:
+			continue
+		var away := true
+		for i in range(1,path.size()):
+			if Geometry3D.get_closest_point_to_segment(from,path[i-1],path[i]).distance_to(from)<2.3:
+				away = false
+				break
+		if away:
+			return path[-1]
+	return Vector3.INF

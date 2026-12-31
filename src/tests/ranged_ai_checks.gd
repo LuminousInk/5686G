@@ -1,22 +1,4 @@
-extends RefCounted
-
-# Isolate the sight tests above the bystanders' daily paths. Keep the live
-# session's actors and Jolt rays, and drive each brain separately so a body
-# can cross on the exact tick of release. The approach test runs at grade.
-const POST := Vector3(0,12.003,14)
-const TARGET := Vector3(0,12.003,26)
-const SCREEN := Vector3(0,13.5,20)
-
-
-static func block(game, at: Vector3, size: Vector3) -> StaticBody3D:
-	var prop := StaticBody3D.new()
-	var shape := CollisionShape3D.new()
-	shape.shape = BoxShape3D.new()
-	shape.shape.size = size
-	prop.add_child(shape)
-	prop.position = at
-	game.add_child(prop)
-	return prop
+extends "res://tests/ranged_ai_fixture.gd"
 
 
 static func run(game, check: Callable) -> void:
@@ -28,6 +10,7 @@ static func run(game, check: Callable) -> void:
 	for i in 5: await game.get_tree().physics_frame
 	for kind in ["raider","security_bot","heavy"]:
 		await contact(game,kind,check)
+	await corner(game,check)
 	await crossing(game,check)
 	await spacing(game,check)
 	await footing(game,check)
@@ -35,32 +18,6 @@ static func run(game, check: Callable) -> void:
 	game.player.position = before
 	floor_body.free()
 	await approach(game,check)
-
-
-static func enlist(game, squad: Squad, kind: String, at: Vector3):
-	var enemy: CharacterBody3D = game.spawn_enemy(kind,at)
-	enemy.rotation.y = PI
-	var brain = enemy.get_node("Brain")
-	squad.enlist(brain)
-	return brain
-
-
-static func tick(brain, count := 1) -> void:
-	for i in count:
-		brain.squad.tick()
-		brain.act()
-		await brain.game.get_tree().physics_frame
-
-
-static func clear_squad(game, squad: Squad) -> void:
-	for brain in squad.brains:
-		game.targets.erase(brain.actor)
-		brain.actor.free()
-	Slugs.of(game).clear()
-
-
-static func warning(brain) -> bool:
-	return is_instance_valid(brain.ploy.glint) and brain.ploy.glint.visible
 
 
 static func contact(game, kind: String, check: Callable) -> void:
@@ -73,6 +30,7 @@ static func contact(game, kind: String, check: Callable) -> void:
 	var screen := block(game,SCREEN,Vector3(12,3,.5))
 	await game.get_tree().physics_frame
 	game.player.position = TARGET+Vector3.RIGHT*3
+	check.call(brain.eyes.contact().is_equal_approx(known),kind+" cannot follow hidden movement between sight samples")
 	await tick(brain,42)
 	var stopped: bool = not brain.eyes.sees and known.is_equal_approx(squad.known) and not squad.holders.guns.has(brain)
 	stopped = stopped and not warning(brain) and Slugs.of(game).live()==0 and game.audio.counts.get("combat.enemy_shot",0)==rounds
@@ -107,6 +65,37 @@ static func contact(game, kind: String, check: Callable) -> void:
 	clear_squad(game,squad)
 
 
+# Both rays to the player clear this corner. The short segment between
+# the face and the visible starting point for the projectile does not.
+static func corner(game, check: Callable) -> void:
+	var squad := Squad.new(game.yard.defense,game)
+	var brain = enlist(game,squad,"heavy",POST)
+	var at: Vector3 = brain.eyes.eye().lerp(brain.ploy.muzzle(),.65)
+	var beam := block(game,at,Vector3.ONE*.05)
+	await game.get_tree().physics_frame
+	await tick(brain)
+	check.call(brain.eyes.sees and not squad.holders.guns.has(brain) and brain.ploy.post.is_finite(),
+		"the Ironhide reserves a step around a corner instead of trying to shoot through it")
+	var reserved: Vector3 = brain.ploy.post
+	if reserved.is_finite():
+		enlist(game,squad,"heavy",POST.lerp(reserved,.90))
+		await game.get_tree().physics_frame
+	var raised := 0
+	var released := false
+	for i in 180:
+		await tick(brain)
+		if warning(brain): raised += 1
+		if Slugs.of(game).rows.any(func(row): return row.left>0 and row.owner==brain):
+			released = true
+			break
+	check.call(reserved.is_finite() and (brain.actor.position.x-POST.x)*(reserved.x-POST.x)<0,
+		"a squadmate cutting into the exit makes the Ironhide take the other side")
+	check.call(released and raised>=33 and brain.ploy.line() and not brain.ploy.post.is_finite(),
+		"the Ironhide clears the corner, gives a fresh warning and releases its own projectile")
+	beam.free()
+	clear_squad(game,squad)
+
+
 static func crossing(game, check: Callable) -> void:
 	var squad := Squad.new(game.yard.defense,game)
 	var brain = enlist(game,squad,"raider",POST)
@@ -138,6 +127,7 @@ static func crossing(game, check: Callable) -> void:
 	check.call(brain.eyes.prey==guard and brain.eyes.since<=12 and brain.ploy.fired==0 and guard.get_meta("hp")==60,
 		"switching from the player to a nearer defender requires a new warning")
 	guard.position = TARGET+Vector3.RIGHT*2
+	await game.get_tree().physics_frame
 	await tick(brain,8)
 	check.call(brain.eyes.prey==guard,"a near tie keeps the defender as the intended target")
 	for i in 12:
