@@ -1,0 +1,73 @@
+name: PR115 independent transaction fixture
+on:
+  push:
+    branches: ['review/pr115-transaction-fixture-r001']
+permissions:
+  contents: read
+jobs:
+  native-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '3720e80a080fbd302c46f3647dd90efbb226f8ae'
+      - name: Prove exact immutable source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "3720e80a080fbd302c46f3647dd90efbb226f8ae"
+          test "$(git rev-parse 'HEAD^{tree}')" = "94efc294c680dec08d1d5e158bf3043bda06c741"
+          test "$(git rev-parse HEAD:src/gameplay/sound_bank.gd)" = "1b00e57d9db5224f1a698025d8b2f79ef8352a4f"
+          test "$(git rev-parse HEAD:src/story/score.gd)" = "81e6ed73fcc1c276f389f80c6fa4b319dd11d518"
+          test "$(git rev-parse HEAD:src/tests/sound_checks.gd)" = "e79d5b5956c3f07fae4e0338f03887a10872af9b"
+          test "$(git rev-parse HEAD:src/first_watch/play/field.gd)" = "83198ce174eae50834a5d32af2738243d5661a0f"
+          test "$(git rev-parse HEAD:src/first_watch/play/watch.gd)" = "755d8921f9f20b5158d893a894377d6f794b9b31"
+          test "$(git rev-parse HEAD:src/gameplay/field_pad.gd)" = "9a065bfdb2134d1b4ceb74f459be0e597868e454"
+          test "$(git rev-parse HEAD:src/tests/transaction_foley.gd)" = "3c027af29c0b61174065cf87228ee3bd0d9af7ea"
+          git diff --exit-code
+          echo "PR115_EXACT_SOURCE_PASS"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema==4.26.0
+      - name: Install Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Make immutable historical yard source available
+        run: |
+          historical=78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          git cat-file -e "${historical}^{commit}" || git fetch --no-tags --depth=1 origin "$historical"
+          test "$(git rev-parse "${historical}^{tree}")" = "2c19d1d01327ae1c38f602318e203b4c07284b0a"
+      - name: Strict import for independent transaction fixture
+        run: |
+          set -euo pipefail
+          python tools/validate.py
+          python tools/check_uv.py
+          log=$(mktemp)
+          trap 'rm -f "$log"' EXIT
+          status=0
+          godot --headless --path src --import 2>&1 | tee "$log" || status=$?
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
+          if (( status != 0 )); then exit "$status"; fi
+      - name: Real First Watch transaction Foley fixture (isolated save)
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$(mktemp -d)"
+          export XDG_CONFIG_HOME="$(mktemp -d)"
+          export LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TRANSACTION_FOLEY_FIXTURE=1
+          log=$(mktemp)
+          trap 'rm -rf "$XDG_DATA_HOME" "$XDG_CONFIG_HOME"; rm -f "$log"' EXIT
+          status=0
+          godot --headless --path src --script res://tests/transaction_foley.gd 2>&1 | tee "$log" || status=$?
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|TRANSACTION_FOLEY_FAIL' "$log"; then exit 1; fi
+          if (( status != 0 )); then exit "$status"; fi
+          grep -Fxq 'TRANSACTION_FOLEY_RESULT passed=10 failed=0' "$log"
+          grep -Fxq "TRANSACTION_FOLEY_PASS paid repair plays one spatial hammer at the pre-hide damaged station, not the new truck; repeat cannot spend or cue" "$log"
+          grep -Fxq "TRANSACTION_FOLEY_PASS accepted breaker salvage plays one soft pickup and keeps T3 receipt/tracker; repeat is silent" "$log"
+          grep -Fxq "TRANSACTION_FOLEY_PASS accepted trade plays caps once rather than pickup, insufficient funds play no success" "$log"
+          echo "PR115_TRANSACTION_FOLEY_NATIVE_PASS"
