@@ -91,6 +91,9 @@ func run() -> void:
 		await panel(beta.startup.title,"new")
 	else:
 		key(KEY_ENTER)
+		if not await preload("res://tests/touch_drive.gd").retry_title(self):
+			quit(1)
+			return
 	for i in 6000:
 		if is_instance_valid(beta.game) and not beta.menu.loading:
 			break

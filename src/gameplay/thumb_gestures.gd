@@ -11,6 +11,8 @@ var repeat_wait := 0
 var firing_weapon := ""
 var page_down: InputEventScreenTouch
 var page_index := -1
+var title_owner := -1
+var title_action := ""
 
 
 func reset() -> void:
@@ -19,6 +21,7 @@ func reset() -> void:
 	first_shot = 0
 	repeat_wait = 0
 	page_down = null
+	title_owner = -1
 
 
 func page_touch(game, event: InputEventScreenTouch) -> void:
@@ -30,6 +33,45 @@ func page_touch(game, event: InputEventScreenTouch) -> void:
 		if not event.canceled and game.news.page==page_index:
 			Layout.page_touch(game,page_down)
 		page_down = null
+
+
+# After canceling a stock load, Thumbs still owns raw touch and mouse
+# emulation is off. Only the stock title expects a mouse click here.
+func stock_title(t, event: InputEvent) -> bool:
+	var host = t.game.get_parent().get_parent()
+	var desk = host.menu
+	if host.startup or not desk.campaign_entry() or desk.exploring or Input.emulate_mouse_from_touch:
+		title_owner = -1
+		return false
+	var title = desk.front_page
+	var point: Vector2 = event.position
+	if not title.compact_frame().is_empty():
+		point = desk.get_global_transform_with_canvas().affine_inverse()*point
+	var action := ""
+	if title.leaf>=0:
+		action = "credits_"+str(title.leaf)
+	else:
+		var rows: Array = title.rows()
+		for i in rows.size():
+			if title.box(i).has_point(point):
+				action = rows[i][1]
+				break
+	if event is InputEventScreenDrag:
+		if event.index==title_owner and action!=title_action:
+			title_action = ""
+	elif event.pressed and not event.canceled:
+		if title_owner<0:
+			title_owner = event.index
+			title_action = action
+	elif event.index==title_owner:
+		title_owner = -1
+		if not event.canceled and action and action==title_action:
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.pressed = true
+			click.position = event.position
+			desk.handle(click)
+	return true
 
 
 func tick(t) -> void:

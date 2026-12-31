@@ -1,5 +1,36 @@
 extends RefCounted
 
+
+# Loading can leave the game and raw touch handler alive behind the title.
+static func retry_title(play) -> bool:
+	var desk = play.beta.menu
+	for i in 2500:
+		if is_instance_valid(play.beta.game) and desk.loading:
+			break
+		await play.process_frame
+	if not play.check(is_instance_valid(play.beta.game) and desk.loading,"stock load has a session"):
+		return false
+	play.tap(2,desk.get_global_transform_with_canvas()*desk.cancel_target().get_center())
+	for i in 2500:
+		if not desk.loading:
+			break
+		await play.process_frame
+	await play.ticks()
+	if not play.check(desk.opened and desk.campaign_entry(),"cancel loading back to title"):
+		return false
+	var start: Vector2 = desk.get_global_transform_with_canvas()*desk.front_page.box(0).get_center()
+	play.touch(3,start,true)
+	play.tap(4,start)
+	play.touch(3,start,false,true)
+	play.check(not desk.loading,"canceled and foreign taps leave title in place")
+	play.touch(3,start,true)
+	play.drag(3,start,Vector2.ZERO-start)
+	play.touch(3,start,false)
+	play.check(not desk.loading,"dragging off New story cancels the tap")
+	play.tap(3,start)
+	return play.check(desk.loading,"New story accepts a touch after canceled load")
+
+
 # Use the stock truck's real door and the yard navigation route. The driver
 # covers the distance using the left stick and turns with a right-side drag.
 static func run(play) -> void:

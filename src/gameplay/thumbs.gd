@@ -246,7 +246,10 @@ func _input(event: InputEvent) -> void:
 		sync_context()
 		# Descendant input runs before the beta host. Let its open Desk
 		# receive this exact event after releasing any held game input.
-		if mode=="travel_desk":return
+		if mode=="travel_desk":
+			if gestures.stock_title(self,event):
+				get_viewport().set_input_as_handled()
+			return
 	if mode=="first_watch" and (event is InputEventScreenTouch or event is InputEventScreenDrag):
 		game.watch.handle(event)
 		get_viewport().set_input_as_handled()
