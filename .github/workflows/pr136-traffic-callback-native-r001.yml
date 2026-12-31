@@ -1,0 +1,66 @@
+name: Austin reviewed traffic callback contract
+on:
+  push:
+    branches: [review/pr136-traffic-callback-native-r001]
+    paths: [.github/workflows/pr136-traffic-callback-native-r001.yml]
+permissions:
+  contents: read
+jobs:
+  exact-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b5043005d3a09c342e4a5627d26c98a2fdbe0687
+          fetch-depth: 1
+          path: game
+          persist-credentials: false
+      - name: Confirm exact source and parent
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = b5043005d3a09c342e4a5627d26c98a2fdbe0687
+          test "$(git rev-parse HEAD^{tree})" = 5ab84e1b3701d916f76921baf95f59ae7e028a0e
+          test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p')" = 539f8392b63d8d7105c28fc88baf8bf670241393
+          test "$(git rev-parse HEAD:src/world/south/congress_traffic.gd)" = 831f2669c1eff181344151441374359dd24cbc83
+          test "$(git rev-parse HEAD:src/tests/congress_traffic_adapter.gd)" = 01f4800530a2e6e97f8c047e2183f17a4512db75
+          test "$(git rev-parse HEAD:src/world/south/congress.gd)" = b2c618b5bdaaa802bec978b80863e0bbbca5bdaf
+          test -z "$(git status --porcelain)"
+          test -z "${LONESTAR_MODELS-}"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Original content schema validation
+        run: |
+          set -euo pipefail
+          python -m pip install jsonschema==4.26.0
+          python tools/validate.py
+      - name: Install official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | grep -q '^4.6.3.stable.official.7d41c59c4'
+      - name: Clean actual import and generic synthetic fixture
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/traffic-profile"/{home,data,config,cache}
+          export HOME="$RUNNER_TEMP/traffic-profile/home"
+          export XDG_DATA_HOME="$RUNNER_TEMP/traffic-profile/data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/traffic-profile/config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/traffic-profile/cache"
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/traffic-import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/traffic-import.log"; then exit 1; fi
+          godot --headless --path src --script res://tests/congress_traffic_adapter.gd 2>&1 | tee "$RUNNER_TEMP/traffic-native.log"
+          grep -Fxq 'CONGRESS_TRAFFIC_ADAPTER_RESULT passed=10 failed=0' "$RUNNER_TEMP/traffic-native.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/traffic-native.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets
