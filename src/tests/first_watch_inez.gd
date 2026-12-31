@@ -239,8 +239,8 @@ func finish() -> bool:
 	return check(false,"conversation ended")
 
 
-func ask_mara() -> bool:
-	return await visit("ticket") and await choose("About Inez")
+func ask_mara(greeting: String) -> bool:
+	return await visit("ticket") and check(greeting in game.modal,"Mara greets with "+greeting) and await choose("About Inez")
 
 
 func follow_up(witness: String, detail: String) -> bool:
@@ -255,11 +255,11 @@ func inquiry() -> bool:
 	var story = game.story
 	var stock: Dictionary = game.bag.stock.duplicate()
 	var order: Array = story.order.duplicate()
-	if not await ask_mara() or not await choose("Hold off") or not await finish():
+	if not await ask_mara("idea about Inez") or not await choose("Hold off") or not await finish():
 		return false
 	if not check(not story.has("inez_gate") and not story.has("inez_clinic"),"deferring leaves both orders open"):
 		return false
-	if not await ask_mara() or not await choose("every driver" if gate else "in private") or not await finish():
+	if not await ask_mara("Randy needs orders") or not await choose("every driver" if gate else "in private") or not await finish():
 		return false
 	if not check(story.has("inez_gate")==gate and story.has("inez_clinic")!=gate and not story.has("inez_clue"),"exclusive order before witness"):
 		return false
@@ -267,7 +267,7 @@ func inquiry() -> bool:
 	await tap(KEY_F9)
 	if not check(w.overlay.report=="Checkpoint loaded" and story.has("inez_"+path),"order survives reloading before a witness"):
 		return false
-	if not await ask_mara() or not check(("Deacon" if gate else "Vance") in game.modal,"Mara reminds you where to go") or not await finish():
+	if not await ask_mara("at the gate" if gate else "Vance in private") or not check(("Deacon" if gate else "Vance") in game.modal,"Mara reminds you where to go") or not await finish():
 		return false
 	var witness := "deacon" if gate else "vance"
 	if not await visit(witness) or not await choose("Inez Rios") or not await finish():
@@ -276,7 +276,7 @@ func inquiry() -> bool:
 		return false
 	if not await follow_up(witness,"Tell Mara"):
 		return false
-	if not await ask_mara() or not await choose("brother" if gate else "with an S"):
+	if not await ask_mara("out of earshot") or not await choose("brother" if gate else "with an S"):
 		return false
 	if not check(("only child" if gate else "freight column") in game.modal,"branch-specific deduction") or not await finish():
 		return false
@@ -287,7 +287,7 @@ func inquiry() -> bool:
 	if not check(not data.is_empty() and "inez_reported" in data.runtime.story.marks,"report on disk"):
 		return false
 	await tap(KEY_F9)
-	if not check(w.overlay.report=="Checkpoint loaded","reload from disk") or not await ask_mara():
+	if not check(w.overlay.report=="Checkpoint loaded","reload from disk") or not await ask_mara("description" if gate else "under lock"):
 		return false
 	if not check(("passed himself off" if gate else "name's staying") in game.modal and not "Hold off" in game.modal,"remembered outcome after load"):
 		return false

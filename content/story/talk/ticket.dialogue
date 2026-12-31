@@ -17,6 +17,19 @@ elif story.has("heard_conductor") and not story.has("knows_wendell")
 	Quartermaster: If it's about the voice on the speakers, I've got nothing for you.
 elif story.has("raid_on_time")
 	Quartermaster: 6:40. The one minute there's nobody sat down at that gate. You don't guess a thing like that. Somebody told them.
+elif story.has("first_watch") and story.at("act1_pilot_light","available")
+	if story.has("inez_reported") and story.has("inez_gate")
+		Quartermaster: Deacon's passing out that man's description with her name. What are Randy's orders, Captain?
+	elif story.has("inez_reported")
+		Quartermaster: Vance and I have the books under lock. What are Randy's orders, Captain?
+	elif story.has("inez_clue")
+		Quartermaster: Come around this side, out of earshot. What did you find out?
+	elif story.has("inez_gate")
+		Quartermaster: Deacon's at the gate. Give him Inez's name and tell him to pass it on.
+	elif story.has("inez_clinic")
+		Quartermaster: Have a word with Vance in private. I haven't told anyone else.
+	else
+		Quartermaster: Randy needs orders, Captain. And when you've got a minute, I've got an idea about Inez.
 else
 	Quartermaster: Supplies are counted, boss. Tell me what you need.
 => hub
