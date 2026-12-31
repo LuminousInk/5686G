@@ -1,25 +1,19 @@
-extends SceneTree
+extends "works.gd"
 
-# Source-only First Watch Travel desk → Austin → Eden. Keys operate the
+# First Watch Travel desk → Austin → Eden. Keys operate the
 # menus and cab. Steering and walking use the production movement axes.
 # Use --fixed-fps 60, LONESTAR_FIRST_WATCH=1, LONESTAR_FRONT=1 and a
-# fresh XDG_DATA_HOME. This checks binding eligibility, not private art.
+# fresh XDG_DATA_HOME. The default checks public eligibility. The owner can
+# pass -- --works --mounted with LONESTAR_MODELS for actual published roles.
 const Works = preload("res://world/eden/waterworks.gd")
 const Hollow = preload("res://world/eden/hollow.gd")
 var beta
-var game
-var world
 var car
-var player
 var contacts := []
 var route := PackedVector3Array()
 var step_peak := 0.
 var distance := 0.
 var discovery := false
-
-
-func _initialize() -> void:
-	run.call_deferred()
 
 
 func press(code: Key) -> void:
@@ -36,7 +30,7 @@ func done(success: bool, s: String) -> void:
 	print("ROUTE_RESULT ", "PASS " if success else "HOLD ",s)
 	if game:
 		print("Stream state ",world.sectors.loaded.keys()," failures ",world.sectors.failed," beacons ",game.progress.beacons)
-		print("Player ",player.position," HP ",game.hp," truck ",car.position," hull ",car.hp," maxstep ",step_peak," m ",distance)
+		print("Player ",actor.position," HP ",game.hp," truck ",car.position," hull ",car.hp," maxstep ",step_peak," m ",distance)
 	for kind in ["AudioStreamPlayer","AudioStreamPlayer2D","AudioStreamPlayer3D"]:
 		for n in root.find_children("*",kind,true,false):
 			n.stop()
@@ -50,9 +44,12 @@ func run() -> void:
 			or FileAccess.file_exists(ConvoyState.SLOT)):
 		done(false,"fresh isolated XDG_DATA_HOME required")
 		return
-	if (not OS.get_environment("LONESTAR_MODELS").is_empty() or OS.get_environment("LONESTAR_FIRST_WATCH")!="1"
-			or OS.get_environment("LONESTAR_FRONT")!="1"):
-		done(false,"source-only First Watch environment required")
+	var has_models := not OS.get_environment("LONESTAR_MODELS").is_empty()
+	if has_models!=installed or mode!=("mounted" if installed else "stock"):
+		done(false,"use both --works and --mounted with the model directory or neither in a public run")
+		return
+	if OS.get_environment("LONESTAR_FIRST_WATCH")!="1" or OS.get_environment("LONESTAR_FRONT")!="1":
+		done(false,"First Watch and front input required")
 		return
 	if change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))!=OK:
 		done(false,"scene")
@@ -60,8 +57,8 @@ func run() -> void:
 	await scene_changed
 	beta = current_scene
 	for i in 8: await process_frame
-	if not is_instance_valid(beta.startup) or beta.owner_profile_requested():
-		done(false,"source-only First Watch title required")
+	if not is_instance_valid(beta.startup) or (not installed and beta.owner_profile_requested()):
+		done(false,"unexpected First Watch title profile")
 		return
 	var title = beta.startup.title
 	if title.cursor!="new":
@@ -89,14 +86,14 @@ func run() -> void:
 	game = beta.game
 	world = game.corridor
 	car = game.car
-	player = game.player
+	actor = game.player
 	for i in 80: await physics_frame
-	print("Austin arrival ",player.position," truck ",car.position, " beacons ",game.progress.beacons)
+	print("Austin arrival ",actor.position," truck ",car.position, " beacons ",game.progress.beacons)
 	if not world.sectors.loaded.has("capitol") or "eden" in game.progress.beacons:
 		done(false,"invalid departure")
 		return
 	var input_node
-	for n in player.get_children():
+	for n in actor.get_children():
 		if n.get_script()==preload("res://gameplay/player_input.gd"): input_node = n
 	if not input_node:
 		done(false,"no gameplay input")
@@ -107,10 +104,10 @@ func run() -> void:
 		if not await walk(goal):
 			done(false,"blocked walk to truck")
 			return
-	var aim: Vector3 = (car.position+Vector3.UP*.8-player.camera.global_position).normalized()
-	player.look(Vector2(wrapf(player.rotation.y-atan2(-aim.x,-aim.z),-PI,PI),player.camera.rotation.x-asin(aim.y)))
+	var aim: Vector3 = (car.position+Vector3.UP*.8-actor.camera.global_position).normalized()
+	actor.look(Vector2(wrapf(actor.rotation.y-atan2(-aim.x,-aim.z),-PI,PI),actor.camera.rotation.x-asin(aim.y)))
 	for i in 3: await physics_frame
-	print("Truck focus ",game.focus()," at ",player.position)
+	print("Truck focus ",game.focus()," at ",actor.position)
 	await press(KEY_E)
 	if not car.driving:
 		done(false,"E truck entry")
@@ -126,11 +123,14 @@ func run() -> void:
 		if car.linear_velocity.length()<.24: break
 	await press(KEY_E)
 	for i in 90: await physics_frame
-	if (car.driving or world.sectors.failed or not player.is_on_floor() or not discovery
+	if (car.driving or world.sectors.failed or not actor.is_on_floor() or not discovery
 			or not world.sectors.loaded.has("eden") or world.sectors.building.has("eden")):
 		done(false,"parking and Eden arrival")
 		return
 	var sector = world.sectors.loaded.eden
+	if installed:
+		done(await check_arrival(sector),"Travel desk Austin to Eden, mounted role audit")
+		return
 	print("Source-only resident groups ",get_nodes_in_group("eden_works").size()," canopy ",get_nodes_in_group("eden_canopy").size())
 	done(eligible(sector),"Travel desk Austin to Eden, source-only")
 
@@ -199,20 +199,20 @@ func walk(goal: Vector2) -> bool:
 	var p := Vector2.ZERO
 	var stuck := 0
 	for i in 2100:
-		var at := Vector2(player.position.x,player.position.z)
+		var at := Vector2(actor.position.x,actor.position.z)
 		var delta := goal-at
 		if delta.length()<.16:
-			player.move(Vector2.ZERO)
+			actor.move(Vector2.ZERO)
 			for f in 15: await physics_frame
-			return player.is_on_floor()
+			return actor.is_on_floor()
 		stuck = stuck+1 if p.distance_to(at)<.003 else 0
 		if stuck>25:
-			print("Stuck ",player.position," target ",goal)
-			for j in player.get_slide_collision_count():
-				print("contact ",player.get_slide_collision(j).get_collider().get_path())
+			print("Stuck ",actor.position," target ",goal)
+			for j in actor.get_slide_collision_count():
+				print("contact ",actor.get_slide_collision(j).get_collider().get_path())
 			return false
 		p = at
-		player.move(delta.normalized()*minf(1.,delta.length()*2.5),true)
+		actor.move(delta.normalized()*minf(1.,delta.length()*2.5),true)
 		await physics_frame
 	return false
 

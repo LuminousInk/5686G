@@ -26,8 +26,38 @@ func check_visit() -> bool:
 		return false
 	await physics_frame
 	await physics_frame
+	return inspect_works(sector,site)
+
+
+# Caller has already disembarked on the actual approach. Never call warp(),
+# sweep a different eye position, or start a second visit to fill missing roles.
+func check_arrival(sector: Node3D) -> bool:
+	var works := get_nodes_in_group("eden_works")
+	var canopies := get_nodes_in_group("eden_canopy")
+	if not check(works.size()==1 and canopies.size()==1,"one waterworks and one canopy"):
+		return false
+	var site = works[0]
+	var grove = canopies[0]
+	if not check(site.get_parent()==sector and site.Library.inspection_sites and site.finished
+			and not site.failed and site.held.is_empty(),"complete build 03 site on arrival"):
+		return false
+	if not check(grove.get_parent()==sector and grove.ready_to_visit and not grove.failed
+			and grove.stand.ids.size()==6594 and grove.sources.size()==9 and grove.trunks.swapped==10
+			and grove.crowns.displayed>0,"complete live canopy on arrival"):
+		return false
+	# Wait for the live worker to publish the player's last movement before
+	# comparing the CPU membership list to the visible buffers.
+	for tick in 60:
+		if grove.crowns.task==-1:
+			return verify_buffers(grove) and check_approach() and inspect_works(sector,site)
+		await physics_frame
+	return check(false,"live canopy instance bindings did not settle")
+
+
+func inspect_works(sector: Node3D, site) -> bool:
 	audited = 0
 	deck_hits = 0
+	source_ids.clear()
 	var plan = JSON.parse_string(FileAccess.get_file_as_string(site.PLAN))
 	for group: Dictionary in plan:
 		var parent: Node3D = sector if group.id in group.requires or group.has("mount") else site
@@ -40,7 +70,7 @@ func check_visit() -> bool:
 			return false
 		if not inspect(body,group,sector.global_position,site):
 			return false
-	if not check(site.count==audited and audited>140,"all parts and their collision contracts"):
+	if not check(site.count==audited and audited==209 and source_ids.size()==13,"all 209 roles and 13 sources"):
 		return false
 	var chamber := sector.get_node("Room_eden_vault25_door_12/PermanentShell")
 	if not check(chamber.get_meta("eden_finishes",false),"missing chamber materials"):
