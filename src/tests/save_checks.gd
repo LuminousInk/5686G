@@ -54,13 +54,17 @@ static func run(game, check: Callable) -> void:
 	var wayfinding = preload("res://first_watch/ui/wayfinding.gd")
 	check.call(watch.checkpoint_failure_hint(game)=="Clear the yard.\nThen Menu > Save game.","checkpoint recovery explains the actual active-wave refusal")
 	var safe := true
-	for viewport_size:Vector2 in [Vector2(320,480),Vector2(480,320),Vector2(1280,720)]:
-		var fault:Rect2 = wayfinding.checkpoint_fault_bounds(viewport_size)
-		safe = safe and fault.has_area() and Rect2(Vector2.ZERO,viewport_size).encloses(fault) and fault.size.y==52.
-		if viewport_size.x<viewport_size.y:
-			safe = safe and fault.end.y<viewport_size.y*.155
-		elif viewport_size.x<820.:
-			safe = safe and fault.position.y>=96. and fault.end.y<viewport_size.y*.5
+	for sizes:Array in [[Vector2(320,480),Vector2(320,480)],[Vector2(480,320),Vector2(480,320)],[Vector2(1280,720),Vector2(1280,720)],[Vector2(1280,1920),Vector2(320,480)],[Vector2(1080,720),Vector2(480,320)]]:
+		var logical:Vector2 = sizes[0]
+		var physical:Vector2 = sizes[1]
+		var bounds:Rect2 = wayfinding.checkpoint_fault_bounds(logical,physical)
+		var ratio := physical/logical
+		var fault := Rect2(bounds.position*ratio,bounds.size*ratio)
+		safe = safe and fault.has_area() and Rect2(Vector2.ZERO,physical).grow(.1).encloses(fault) and is_equal_approx(fault.size.y,52.)
+		if physical.x<physical.y:
+			safe = safe and fault.end.y<physical.y*.155
+		elif physical.x<820.:
+			safe = safe and fault.position.y>=95.9 and fault.end.y<physical.y*.5
 	check.call(safe,"checkpoint recovery stays inside compact portrait and landscape viewports")
 	# A kennel and its keeper, and one post of guns to stop them.
 	for i in 5400:

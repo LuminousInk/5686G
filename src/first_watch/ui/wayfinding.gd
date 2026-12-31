@@ -113,25 +113,37 @@ func _draw() -> void:
 # Keep a two-line persistent save recovery message inside the actual viewport.
 # Compact landscape uses the strip between the heading and reticle; portrait
 # uses the top strip above its guidance and supply cards.
-static func checkpoint_fault_bounds(viewport_size: Vector2) -> Rect2:
+static func checkpoint_fault_bounds(viewport_size: Vector2, physical_size := Vector2.ZERO) -> Rect2:
+	if viewport_size.x<=0. or viewport_size.y<=0.:
+		return Rect2()
+	# canvas_items stretching gives a small phone a larger logical viewport.
+	# Design this warning in actual screen pixels, then convert to local units.
+	var physical := physical_size if physical_size.x>0. and physical_size.y>0. else viewport_size
+	var ratio := viewport_size/physical
 	var margin := 14.
-	var width := maxf(0.,minf(412.,viewport_size.x-margin*2.))
-	var height := maxf(0.,minf(52.,viewport_size.y-margin*2.))
+	var width := maxf(0.,minf(412.,physical.x-margin*2.))
+	var height := maxf(0.,minf(52.,physical.y-margin*2.))
 	var y := margin
-	if viewport_size.x<820. and viewport_size.x>=viewport_size.y:
-		y = minf(96.,maxf(margin,viewport_size.y-height-margin))
-	return Rect2(viewport_size.x-width-margin,y,width,height)
+	if physical.x<820. and physical.x>=physical.y:
+		y = minf(96.,maxf(margin,physical.y-height-margin))
+	return Rect2(Vector2(physical.x-width-margin,y)*ratio,Vector2(width,height)*ratio)
 
 
 func _checkpoint_fault() -> void:
-	var rect := checkpoint_fault_bounds(size)
+	var physical := Vector2(get_window().size)
+	if physical.x<=0. or physical.y<=0.:
+		physical = size
+	var rect := checkpoint_fault_bounds(size,physical)
 	if not rect.has_area():
 		return
-	box(rect,Color("080a09fa") if contrast else Color("080a09de"),4,Color(ALERT,.65),1)
+	var ratio := size/physical
+	var padding := 12.*ratio.x
+	var font_size := maxi(12,roundi(22.*ratio.y))
+	box(rect,Color("080a09fa") if contrast else Color("080a09de"),maxi(4,roundi(4.*ratio.y)),Color(ALERT,.65),maxi(1,roundi(ratio.y)))
 	var lines := fault.split("\n",false)
 	var row_height := rect.size.y/maxf(1.,float(lines.size()))
 	for i in lines.size():
-		ink(Rect2(rect.position+Vector2(12.,i*row_height),Vector2(rect.size.x-24.,row_height)),lines[i],BODY,22,ALERT,1)
+		ink(Rect2(rect.position+Vector2(padding,i*row_height),Vector2(rect.size.x-padding*2.,row_height)),lines[i],BODY,font_size,ALERT,1)
 
 
 func _heading(record: ConvoyState) -> void:
