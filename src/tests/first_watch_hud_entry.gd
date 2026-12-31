@@ -1,8 +1,10 @@
 extends SceneTree
 
 # Use a fresh XDG_DATA_HOME and LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
-# LONESTAR_TOUCH=1 with --headless --fixed-fps 60. This route saves a real slot.
+# with --headless --fixed-fps 60. Add LONESTAR_TOUCH=1 for phone controls.
+# Each route saves a real slot.
 const Layout = preload("res://gameplay/thumbs_portrait_layout.gd")
+var phone := OS.get_environment("LONESTAR_TOUCH")!=""
 
 
 func _initialize() -> void:
@@ -86,6 +88,37 @@ func walk_to_mara(game) -> bool:
 			"live TALK tap opens Mara’s report and hides the walk HUD")
 
 
+func keyboard_walk(game) -> bool:
+	var hud = game.watch.overlay
+	var start: Vector3 = game.player.global_position
+	# The movement poll reads held physical keys, not just viewport events.
+	for pressed in [true,false]:
+		var event := InputEventKey.new()
+		event.keycode = KEY_W
+		event.physical_keycode = KEY_W
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		if pressed:
+			for frame in 240:
+				await physics_frame
+				if hud.action:
+					break
+	for frame in 5:
+		await process_frame
+	var distance: float = start.distance_to(game.player.global_position)
+	if not check(distance>1.0 and not Input.is_physical_key_pressed(KEY_W),
+			"keyboard walk moved %.2f m and released" % distance):
+		return false
+	var cards: Dictionary = hud.layout.cards
+	if not check(hud.visible and hud.action==game.focus() and hud.action=="Talk to Mara" and
+			cards.has("action") and cards.action.cap=="E" and cards.action.words==hud.action
+			and not cards.has("bearing") and not cards.has("guide"),"desktop shows one E prompt for Mara"):
+		return false
+	await key(KEY_E)
+	return check(game.watch.opening.phase=="report" and game.watch.sub.visible and not hud.visible,
+			"E opens Mara’s report and hides the walk HUD")
+
+
 func register(watch) -> bool:
 	for frame in 300:
 		if watch.creator.visible:
@@ -120,9 +153,10 @@ func run() -> void:
 			and not FileAccess.file_exists(ConvoyState.SLOT),"fresh isolated campaign required"):
 		return
 	# The headless default window can be much smaller than a real handset.
-	root.size = Vector2i(480,320)
+	var initial := Vector2i(480,320) if phone else Vector2i(1280,720)
+	root.size = initial
 	await process_frame
-	if not check(root.size==Vector2i(480,320),"480 × 320 landscape with project stretch"):
+	if not check(root.size==initial,str(initial)+" landscape with project stretch"):
 		return
 	if not check(change_scene_to_file("res://beta/start.tscn")==OK,"beta scene loads"):
 		return
@@ -139,7 +173,8 @@ func run() -> void:
 		await process_frame
 	var game = beta.game
 	if not check(is_instance_valid(game) and is_instance_valid(game.watch) and is_instance_valid(game.front)
-			and is_instance_valid(game.front.thumbs) and not beta.menu.loading,"First Watch starts with touch controls"):
+			and is_instance_valid(game.front.thumbs)==phone and not beta.menu.loading,
+			"First Watch starts with "+("touch controls" if phone else "keyboard controls")):
 		return
 	var watch = game.watch
 	var hud = watch.overlay
@@ -149,12 +184,15 @@ func run() -> void:
 		await key(KEY_ENTER)
 	for frame in 180:
 		await process_frame
-		if hud.visible and game.front.thumbs.mode=="walk":
+		if hud.visible and (not phone or game.front.thumbs.mode=="walk"):
 			break
 	if not check(hud.visible and not game.hud.visible and hud.pin=="ticket" and hud.position_3d.is_finite(),
 			"opening enables the First Watch bearing without a second HUD"):
 		return
-	if not await walk_to_mara(game):
+	if phone:
+		if not await walk_to_mara(game):
+			return
+	elif not await keyboard_walk(game):
 		return
 	if not await register(watch):
 		return
@@ -162,13 +200,14 @@ func run() -> void:
 	if not check(hud.visible and hud.report=="Saved" and hud.left>0 and not hud.fault and FileAccess.file_exists(ConvoyState.SLOT),
 			"save key shows a timed acknowledgement after a successful checkpoint"):
 		return
-	root.size = Vector2i(320,480)
+	var resized := Vector2i(320,480) if phone else Vector2i(1920,1080)
+	root.size = resized
 	for frame in 3:
 		await process_frame
-	if not check(root.size==Vector2i(320,480) and hud.size.x<hud.size.y and hud.visible and hud.report=="Saved"
+	if not check(root.size==resized and (hud.size.x<hud.size.y)==phone and hud.visible and hud.report=="Saved"
 			and hud.left>0 and hud.action==game.focus() and hud.layout.cards.has_all(["stock","action","notice"])
-			and hud.layout.cards.notice.words=="Saved" and cards_clear(hud,game.front.thumbs),
-			"portrait rotation retains the rendered notice, stock and live prompt clear of the buttons"):
+			and hud.layout.cards.notice.words=="Saved" and (cards_clear(hud,game.front.thumbs) if phone else hud.layout.cards.has("log")),
+			str(resized)+" retains the save notice, stock and live prompt"):
 		return
 	for frame in 220:
 		await process_frame

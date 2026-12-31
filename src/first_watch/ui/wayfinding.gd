@@ -103,10 +103,14 @@ func _draw() -> void:
 		draw_circle(center,4.*layout.unit,Color(BLACK,.8),true,-1,true)
 		draw_circle(center,2.4*layout.unit,IVORY if not action else gold,true,-1,true)
 		layout.blocked.append(Rect2(center-Vector2.ONE*7.*layout.unit,Vector2.ONE*14.*layout.unit))
-	if fault:
-		_checkpoint_fault(physical)
-	var reached := not action.is_empty() and pin!="" and action==Posts.action(pin,record.active())
-	_feedback(record,reached)
+	else:
+		layout.reserve_field_hud(self,w.game.hud)
+	var recovery := not fault.is_empty() and _checkpoint_fault(physical)
+	var focused: String = action if record.day==1 else w.game.hud.action
+	# Speaking to the route sponsor at camp does not reach their destination.
+	var local := record.day==1 or pin!=record.route
+	var reached := local and not focused.is_empty() and pin!="" and focused==Posts.action(pin,record.active())
+	_feedback(record,reached,recovery)
 	if not reached:
 		var goal := guidance_hint if appearance<=0. else ""
 		if position_3d.is_finite():
@@ -119,7 +123,7 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO,size),Color(.02,.018,.013,fade))
 
 
-func _feedback(record: ConvoyState, reached: bool) -> void:
+func _feedback(record: ConvoyState, reached: bool, recovery: bool) -> void:
 	var portrait := Front.touch and size.x<size.y
 	var step := int(Prefs.options.text)
 	var message := report if left>0. else ""
@@ -142,7 +146,7 @@ func _feedback(record: ConvoyState, reached: bool) -> void:
 			var hint := "Left thumb walks / right thumb looks" if Front.touch else "L    Walk       R    Look" if pad else "W A S D    Walk        Mouse    Look"
 			layout.add("move",hint,size*Vector2(.5,.9),22+2*step)
 	# A persistent warning already gives the reason and a way to recover.
-	if fault and message=="Can’t save right now.":
+	if recovery and message=="Can’t save right now.":
 		message = ""
 	if message and message!=action:
 		layout.add("notice",Layout.compact(Thumbs.plain(message)),size*Vector2(.5,.30 if portrait else .90),23+2*step)
@@ -151,7 +155,7 @@ func _feedback(record: ConvoyState, reached: bool) -> void:
 
 
 func _draw_card(id: String, card: Dictionary) -> void:
-	var ink_color := ALERT if id=="stock" and low else gold if id=="log" else IVORY
+	var ink_color := ALERT if id=="warning" or (id=="stock" and low) else gold if id=="log" else IVORY
 	var strong: bool = id=="action"
 	box(card.rect,Color("080a09fa") if contrast else Color("080a09e8"),4,Color(RIM,.46 if strong else .22),1)
 	if strong:
@@ -165,14 +169,16 @@ static func checkpoint_fault_bounds(viewport_size: Vector2, physical_size := Vec
 	return Layout.checkpoint_fault_bounds(viewport_size,physical_size,blocked)
 
 
-func _checkpoint_fault(physical: Vector2) -> void:
+func _checkpoint_fault(physical: Vector2) -> bool:
 	var ratio := size/physical
 	var blocked: Array[Rect2] = []
 	for hit in layout.blocked:
 		blocked.append(Rect2(hit.position/ratio,hit.size/ratio))
 	var rect := checkpoint_fault_bounds(size,physical,blocked)
 	if not rect.has_area():
-		return
+		# A held stick or the field HUD may split every full-width strip.
+		layout.add("warning",fault,size*Vector2(.5,.2),23+2*int(Prefs.options.text))
+		return layout.cards.has("warning")
 	layout.blocked.append(rect)
 	var padding := 12.*ratio.x
 	var font_size := maxi(12,roundi(22.*ratio.y))
@@ -181,6 +187,7 @@ func _checkpoint_fault(physical: Vector2) -> void:
 	var row_height := rect.size.y/maxf(1.,float(lines.size()))
 	for i in lines.size():
 		ink(Rect2(rect.position+Vector2(padding,i*row_height),Vector2(rect.size.x-padding*2.,row_height)),lines[i],BODY,font_size,ALERT,1)
+	return true
 
 
 static func tracked_goal(id: String, fixed: Array) -> String:
@@ -211,7 +218,7 @@ func _heading(record: ConvoyState) -> void:
 	var width := maxf(366.,type_size(TYPE,detail,17).x+46)
 	var rect := Rect2(p-Vector2(18,17),Vector2(width+94,97))
 	if Front.touch or not layout.clear_of_controls(rect) or rect.end.x>size.x:
-		_guide(label)
+		_guide(label,detail)
 		return
 	layout.blocked.append(rect)
 	ramp(rect,Color(h,h.a*alpha),Color(h,0),true)
@@ -220,9 +227,12 @@ func _heading(record: ConvoyState) -> void:
 	ink(Rect2(p+Vector2(12,18),Vector2(width,49)),label,LABEL,31,Color(BONE,alpha),0,true)
 
 
-func _guide(label: String) -> void:
+func _guide(label: String, detail := "") -> void:
 	var at := size*Vector2(.5,.16) if Front.touch and size.x<size.y else Vector2(0.,44.)
-	layout.add("guide",label,at,23+2*int(Prefs.options.text))
+	if detail:
+		layout.add("guide",detail+"\n"+label,at,21+2*int(Prefs.options.text))
+	if not layout.cards.has("guide"):
+		layout.add("guide",label,at,23+2*int(Prefs.options.text))
 
 
 func _marker(goal: String) -> void:
@@ -236,7 +246,8 @@ func _marker(goal: String) -> void:
 	# distance belongs on the arrow. Later days use the actual route name.
 	var label := goal
 	if w.game.convoy.day>1:
-		label = Cast.CLAIMS[pin][1] if pin in ConvoyState.CREW else Posts.label(pin)
+		var traveling: bool = pin==w.game.convoy.route and pin in ConvoyState.CREW
+		label = Cast.CLAIMS[pin][1] if traveling else Posts.label(pin)
 	var visible_pin := not cam.is_position_behind(position_3d)
 	if visible_pin:
 		px = cam.unproject_position(position_3d).x
@@ -253,7 +264,7 @@ func _marker(goal: String) -> void:
 			p.y = minf(p.y,size.y*.411)
 	var meters := "%d m" % roundi(maxf(far,remaining))
 	var tag := (label+"   " if label else "")+meters
-	if turning:
+	if turning and not on_side:
 		tag = "›   " + tag
 	var unit := layout.unit
 	layout.add("bearing",tag,Vector2(p.x,p.y-21.*unit),21+2*int(Prefs.options.text))

@@ -30,7 +30,33 @@ static func controls(canvas: Control, thumbs: Thumbs) -> Array[Rect2]:
 		var at := thumbs.root if thumbs.stick>=0 else Walk.stick_center(thumbs.size)
 		var radius := Walk.stick_radius(thumbs.size)
 		hits.append(local*Rect2(at-Vector2.ONE*radius,Vector2.ONE*radius*2.))
+		if thumbs.stick>=0:
+			var scale := Walk.stick_draw_unit(thumbs.size)
+			var knob := at+thumbs.axis*(70. if thumbs.sprint else 54.)*scale
+			hits.append(local*Rect2(knob-Vector2.ONE*27.*scale,Vector2.ONE*54.*scale))
 	return hits
+
+
+# After dawn the regular field HUD and the Watch share the same viewport.
+# Read its visible controls in place without changing any field HUD state.
+func reserve_field_hud(canvas: Control, hud) -> void:
+	if not is_instance_valid(hud) or not hud.visible:
+		return
+	var art: HudArt = hud.art
+	var local := canvas.get_global_transform_with_canvas().affine_inverse()*art.get_global_transform_with_canvas()
+	for id in hud.labels:
+		var label: Label = hud.labels[id]
+		if id!="foe" and label.is_visible_in_tree() and label.text:
+			blocked.append(local*label.get_rect().grow(label.get_theme_constant("outline_size")))
+	for bracket in [art.left,art.right]:
+		if bracket.has_area():
+			blocked.append(local*bracket)
+	if art.foe>=0.:
+		blocked.append(local*Rect2(art.size.x*.5-118.*art.unit,art.foe_top+18.*art.unit,236.*art.unit,18.*art.unit))
+	if art.sight:
+		var center := (art.size*.5).floor()-Vector2.DOWN*roundf(art.climb)
+		var radius := maxf(18.,art.spread+13.)
+		blocked.append(local*Rect2(center-Vector2.ONE*radius,Vector2.ONE*radius*2.))
 
 
 func clear_of_controls(rect: Rect2) -> bool:
@@ -90,7 +116,7 @@ func add(id: String, words: String, center: Vector2, points: int, cap := "") -> 
 	var inset := key_width+padding*(3. if cap else 2.)
 	var width := minf(size.x-16.*unit,920.*unit)
 	var arrow := 28.*unit if id=="bearing" else 0.
-	var natural := ceilf(Display.BODY.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x)+2.
+	var natural := ceilf(Display.BODY.get_multiline_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x)+2.
 	# A narrow column beside the portrait action grid can still fit a receipt.
 	for span: float in [width,size.x*.57,size.x*.42]:
 		var measure := minf(natural,floorf(span-inset))

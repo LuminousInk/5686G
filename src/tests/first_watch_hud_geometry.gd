@@ -53,7 +53,8 @@ func clear_layout() -> bool:
 		hits = Way.Layout.controls(hud,thumbs)
 	var regions := hud.layout.blocked
 	# The reticle and warning are separate. The bearing reserves its arrow.
-	if regions.size()!=hits.size()+hud.layout.cards.size()+1+int(not hud.fault.is_empty()):
+	var separate_warning := not hud.fault.is_empty() and not hud.layout.cards.has("warning")
+	if regions.size()!=hits.size()+hud.layout.cards.size()+1+int(separate_warning):
 		return false
 	for i in range(hits.size(),regions.size()):
 		var rect: Rect2 = regions[i]
@@ -104,6 +105,108 @@ func sweep(dimensions: Vector2i, touch: bool) -> void:
 				"low stock shown in words, no duplicate touch TX-77")
 			check(cards.has("notice") and cards.notice.words==Way.Layout.compact(RECEIPT),"full receipt")
 			check(hud.contrast==bool(Prefs.options.contrast),"contrast follows settings")
+			if cards.has("action"):
+				check(cards.action.px*root.size.y/hud.size.y>=17.+2.*step,"readable scaled prompt")
+
+
+func draw_frame() -> Dictionary:
+	hud.queue_redraw()
+	await process_frame
+	await process_frame
+	return hud.layout.cards
+
+
+func touch_heading() -> void:
+	Front.touch = true
+	hud.action = ""
+	hud.fault = ""
+	hud.guidance_hint = ""
+	hud.pin = "ticket"
+	hud.left = 0.
+	hud.appear(5.)
+	for dimensions: Vector2i in [Vector2i(320,480),Vector2i(480,320)]:
+		root.size = dimensions
+		await process_frame
+		walk_buttons()
+		record.profile = {}
+		var cards := await draw_frame()
+		check(cards.has_all(["guide","move","bearing"]) and "BRAZOS BONEYARD" in cards.guide.words
+			and "Meet Mara by the fire" in cards.guide.words and clear_layout(),"opening time, place and goal")
+		record.profile = ConvoyState.DEFAULT.duplicate()
+		hud.guidance_hint = "Speak to Mara Vale"
+		cards = await draw_frame()
+		check(cards.has_all(["guide","stock","bearing"]) and "LAST LIGHT" in cards.guide.words
+			and hud.guidance_hint in cards.guide.words and clear_layout(),"signed company and goal")
+		hud.guidance_hint = ""
+	hud.appearance = 0.
+
+
+func dawn() -> void:
+	var field := preload("res://gameplay/hud.gd").new()
+	root.add_child(field)
+	field.screen.set_process(false)
+	field.art.sight = true
+	hud.w.game.hud = field
+	record.day = 2
+	record.route = "pilar"
+	# BELL and weapon swap become available after the first night.
+	root.size = Vector2i(320,480)
+	await process_frame
+	walk_buttons()
+	thumbs.pad("V","BELL",-1,-70,50)
+	thumbs.pad("swap","GUN",430,215,38)
+	Walk.apply(thumbs.pads,thumbs.size,"walk")
+	thumbs.stick = 0
+	thumbs.root = hud.size*Vector2(.25,.32)
+	thumbs.axis = Vector2.UP
+	thumbs.sprint = true
+	var tip := thumbs.root+thumbs.axis*96.*Walk.stick_draw_unit(thumbs.size)
+	hud.fault = "Checkpoint pending.\nMenu > Save game."
+	hud.toast("Can’t save right now.")
+	var held := await draw_frame()
+	check(hud.layout.blocked[thumbs.pads.size()+1].has_point(tip),"sprint knob beyond ring is protected")
+	check(held.has("warning") and not held.has("notice") and clear_layout(),"recovery reflows around held stick")
+	thumbs.stick = -1
+	thumbs.sprint = false
+	thumbs.axis = Vector2.ZERO
+	Front.touch = false
+	root.size = Vector2i(1280,720)
+	await process_frame
+	field.art.left = Rect2(52.,607.,256.,84.)
+	field.art.right = Rect2(972.,607.,256.,84.)
+	field.art.foe = .75
+	field.art.foe_top = 607.
+	field.put("status","Ironhide scout",Vector2(490.,647.),300.,19,HORIZONTAL_ALIGNMENT_CENTER)
+	field.put("prompt","E) Open door",Vector2(330.,432.),620.,19,HORIZONTAL_ALIGNMENT_CENTER)
+	hud.fault = ""
+	hud.pin = "ticket"
+	hud.position_3d = Vector3(-2.,1.,6.)
+	hud.turning = true
+	hud.toast(RECEIPT)
+	var cards := await draw_frame()
+	check(cards.has("bearing") and "Mara Vale" in cards.bearing.words and "›" not in cards.bearing.words,
+		"local crew label and no conflicting right arrow on a left turn")
+	check(cards.has("notice") and not cards.notice.rect.intersects(field.labels.status.get_rect().grow(7.))
+		and not cards.notice.rect.intersects(field.labels.prompt.get_rect().grow(7.)),"receipt clears combat status and prompt")
+	field.action = Posts.action("ticket",true)
+	field.put("prompt","E) "+field.action,Vector2(330.,432.),620.,19,HORIZONTAL_ALIGNMENT_CENTER)
+	cards = await draw_frame()
+	check(not cards.has("bearing") and not cards.has("action"),"the visible field prompt owns reached crew")
+	record.route = "ticket"
+	hud.turning = false
+	hud.position_3d = Vector3(2.,1.,-6.)
+	cards = await draw_frame()
+	check(cards.has("bearing") and "Fort Worth Stockyards" in cards.bearing.words,
+		"talking to the sponsor at camp still shows the actual route destination")
+	field.action = ""
+	field.put("prompt","",Vector2.ZERO,620.,19)
+	var baseline: float = cards.bearing.rect.position.y
+	hud.position_3d.y = -1.
+	cards = await draw_frame()
+	check(cards.bearing.rect.position.y==baseline,"reduced motion steadies vertical camera movement")
+	Prefs.options.motion = 0
+	cards = await draw_frame()
+	check(cards.bearing.rect.position.y!=baseline,"full motion follows the projected height")
 
 
 func run() -> void:
@@ -134,5 +237,7 @@ func run() -> void:
 		and not cards.has("bearing") and not cards.has("notice"),"one reached action, one save warning")
 	check(Way.Layout.prompt("Talk to Mara",true,false)==["TALK","Mara"],"no repeated talk verb")
 	check(Way.Layout.prompt("Collect Water",true,false)==["TAKE","Water"],"pickup button matches")
+	await touch_heading()
+	await dawn()
 	print("FIRST_WATCH_GEOMETRY passed=%d failed=%d" % [passed,failed])
 	quit(1 if failed else 0)
