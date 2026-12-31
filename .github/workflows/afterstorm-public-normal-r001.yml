@@ -1124,12 +1124,92 @@ jobs:
           		if ray.normalized().dot(-game.player.camera.global_basis.z)>.998:return true
           	return false
           
+          # The successful same-source public Day2 run approached Randy and then
+          # Mara via these authored aisle guide points. They are candidates only:
+          # every current edge is re-cast, and actual ordinary walking must reach it.
+          func surveyed_aisle_path(game,target:Vector3)->PackedVector3Array:
+          	var origin:Vector3=game.player.global_position
+          	var goal:=ground(game,target)
+          	if not goal.is_finite():return PackedVector3Array()
+          	var points:Array[Vector3]=[origin,goal]
+          	var w=game.watch
+          	for row in w.book.aisles:
+          		var p:=ground(game,Vector3(float(row[0]),origin.y,float(row[1])))
+          		if p.is_finite() and points.all(func(v):return flat_distance(v,p)>.10):points.append(p)
+          	var access=game.get_node_or_null("AfterstormServiceAccess")
+          	if is_instance_valid(access):
+          		for path in access.partial_routes:
+          			for p:Vector3 in path:
+          				if p.is_finite() and points.all(func(v):return flat_distance(v,p)>.10):points.append(p)
+          	var map:RID=game.get_world_3d().navigation_map
+          	var raw:=NavigationServer3D.map_get_path(map,origin,goal,true,2)
+          	for i in range(1,raw.size()):
+          		var n:=maxi(1,ceili(flat_distance(raw[i-1],raw[i])/3.))
+          		for j in n+1:
+          			var p:=ground(game,raw[i-1].lerp(raw[i],float(j)/n))
+          			if p.is_finite() and points.all(func(v):return flat_distance(v,p)>.10):points.append(p)
+          	if points.size()>220:return PackedVector3Array()
+          	var graph:=AStar2D.new()
+          	for i in points.size():graph.add_point(i,Vector2(points[i].x,points[i].z))
+          	for i in points.size():
+          		for j in range(i+1,points.size()):
+          			var a:=Vector2(points[i].x,points[i].z)
+          			var b:=Vector2(points[j].x,points[j].z)
+          			var d:=a.distance_to(b)
+          			if d<.10 or d>6.2 or absf(points[i].y-points[j].y)>.3:continue
+          			if w.trail._clear(a,b) and w.trail._clear(b,a):graph.connect_points(i,j)
+          	var out:=PackedVector3Array()
+          	for id in graph.get_id_path(0,1):out.append(points[id])
+          	print("AFTERSTORM_PUBLIC_AUTHORED_AISLE actual=",origin," goal=",goal," nodes=",points.size()," path=",out.size())
+          	return out
+          
+          func walk_surveyed_aisle(game,path:PackedVector3Array)->bool:
+          	var w=game.watch
+          	if path.size()<2 or not route_clear(w,path):return false
+          	for i in range(1,path.size()):
+          		var a:=Vector2(path[i-1].x,path[i-1].z)
+          		var b:=Vector2(path[i].x,path[i].z)
+          		if not w.trail._clear(b,a):return false
+          		var floor_at:=ground(game,path[i])
+          		if not floor_at.is_finite():return false
+          	move_key(true)
+          	var prior:Vector3=game.player.global_position
+          	for i in range(1,path.size()):
+          		var target:Vector3=path[i]
+          		var reached:=false
+          		for step in 360:
+          			var pos:Vector3=game.player.global_position
+          			path_m+=flat_distance(prior,pos);prior=pos
+          			if flat_distance(pos,target)<.4:
+          				reached=true;break
+          			if step%4==0:point(game,Vector3(target.x,game.player.camera.global_position.y,target.z))
+          			await physics_frame
+          		if not reached:
+          			move_key(false)
+          			print("AFTERSTORM_PUBLIC_AUTHORED_AISLE_BLOCKED target=",target," actual=",game.player.global_position)
+          			return false
+          	move_key(false)
+          	for i in 3:await physics_frame
+          	print("AFTERSTORM_PUBLIC_AUTHORED_AISLE_WALKED actual=",game.player.global_position," destination=",path[-1]," measured_walk_m=",path_m)
+          	return game.player.is_on_floor() and flat_distance(game.player.global_position,path[-1])<.65
+          
+          func reverse_public_randy_route(game)->bool:
+          	var w=game.watch
+          	if not w.book.aisles.has([-6.22,-18.78]) or not w.book.aisles.has([-5.26,-15.13]):return false
+          	var actual_prior_endpoint:=Vector3(-4.26982,.001,-12.8333)
+          	var origin:Vector3=game.player.global_position
+          	var path:=PackedVector3Array([origin,Vector3(-6.22,origin.y,-18.78),Vector3(-5.26,origin.y,-15.13),actual_prior_endpoint])
+          	if await walk_surveyed_aisle(game,path):return true
+          	var alternate:=surveyed_aisle_path(game,actual_prior_endpoint)
+          	return await walk_surveyed_aisle(game,alternate)
+          
           func walk_route(game,target:Vector3)->bool:
           	for leg in 50:
           		var origin:Vector3=game.player.global_position
           		if flat_distance(origin,target)<.24:return game.player.is_on_floor()
           		var route:=graph_path(game,target)
-          		if route.size()<2:return false
+          		if route.size()<2:
+          			return await walk_surveyed_aisle(game,surveyed_aisle_path(game,target))
           		var next:Vector3=route[1]
           		if not edge(game,origin,next):return false
           		var reached:=false
@@ -1331,6 +1411,9 @@ jobs:
           	var access=game.get_node_or_null("AfterstormServiceAccess")
           	if not need(is_instance_valid(access) and access.get_script().resource_path=="res://afterstorm/current_gameplay_service_access.gd","actual public opt-in access mounted by current normal Session"):
           		quit(2);return
+          	if not need(await reverse_public_randy_route(game),"actual ordinary reverse authored aisle to previously attained Randy approach"):quit(2);return
+          	if not await wait_until(func():return is_instance_valid(access.bridge),3600):
+          		print("AFTERSTORM_PUBLIC_NATIVE HOLD actual center-side approach attained but source access route/asset gate did not mount");quit(2);return
           	if not need(await locate_post(game,access,1),"actual walk and aim reach original east post"):
           		quit(2);return
           	var bridge=access.bridge
