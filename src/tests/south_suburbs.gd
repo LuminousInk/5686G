@@ -181,7 +181,7 @@ func block(id: String) -> void:
 		check(false,"unsettled sector "+id)
 		return
 	var plots := Blocks.survey(world.relief,id)
-	if plots.size()!=10:
+	if plots.size()!=20:
 		check(false,"terrain rejected "+id)
 		return
 	var group := stream.loaded[id].get_node_or_null(Provider.ROOT) as Marker3D
@@ -210,9 +210,51 @@ func block(id: String) -> void:
 		else:
 			check(plot.tag==Blocks.CABIN,"unapproved house role")
 		await inspect_lot(host.game,plot.pose,skip)
+		check(stream.loaded.has(id),"lost sector at "+str(p))
 		tested += 1
-	check(damaged==7,"condition split "+id)
+	check(damaged==14,"condition split "+id)
 	print("South | ",id," lots=",plots.size()," planned ruined=",damaged," owner=",owner)
+
+
+func reload_river() -> void:
+	var game = host.game
+	var stream = game.corridor.sectors
+	for i in 45:
+		await physics_frame
+	var slot := "user://south-lots-%d-%d.json"%[OS.get_process_id(),Time.get_ticks_usec()]
+	if FileAccess.file_exists(slot) or FileAccess.file_exists(slot+".tmp"):
+		check(false,"occupied test slot")
+		return
+	var old := weakref(stream.loaded.river_walk) as WeakRef
+	var original: String = game.saves.slot
+	var driver := Driver.new()
+	game.saves.slot = slot
+	driver.press(host,KEY_F5)
+	await process_frame
+	var saved := FileAccess.file_exists(slot)
+	if saved:
+		driver.press(host,KEY_F9)
+		await process_frame
+	game.saves.slot = original
+	for file in [slot,slot+".tmp"]:
+		if FileAccess.file_exists(file):
+			check(DirAccess.remove_absolute(ProjectSettings.globalize_path(file))==OK,"isolated save cleanup")
+	if not saved:
+		check(false,"F5 River Walk")
+		return
+	var until := Time.get_ticks_msec()+90000
+	await process_frame
+	while stream.busy() and Time.get_ticks_msec()<until:
+		await process_frame
+	await physics_frame
+	check(not old.get_ref() and stream.loaded.has("river_walk"),"F9 River Walk replacement")
+	if not failed:
+		print("South | F5/F9 River Walk sector rebuilt")
+		var group := stream.loaded.river_walk.get_node_or_null(Provider.ROOT) as Marker3D
+		if owner:
+			live_shapes(group,Blocks.survey(game.corridor.relief,"river_walk"))
+		else:
+			check(not group,"unexpected activation on reload")
 
 
 func run() -> void:
@@ -224,11 +266,22 @@ func run() -> void:
 		sources(host.game.corridor)
 	if not failed:
 		await block("river_walk")
+		var previous := "river_walk"
 		for id in ["capitol","boneyard"]:
+			var old := weakref(host.game.corridor.sectors.loaded[previous]) as WeakRef
 			var index: int = 0 if id=="boneyard" else host.IDS.find(id)
 			check(await Trip.visit(self,host,index),"F1 travel "+id)
+			await process_frame
+			check(not old.get_ref(),"retained sector "+previous)
+			if failed:
+				break
 			await block(id)
-		check(tested==30 and rays==270,"incomplete address or support census")
+			previous = id
+		check(tested==60 and rays==540,"incomplete address or support census")
+	if not failed:
+		check(await Trip.visit(self,host,host.IDS.find("river_walk")),"F1 return to River Walk")
+		if not failed:
+			await reload_river()
 	paused = false
 	for type: String in ["AudioStreamPlayer","AudioStreamPlayer2D","AudioStreamPlayer3D"]:
 		for player in host.find_children("*",type,true,false):
