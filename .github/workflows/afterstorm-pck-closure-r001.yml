@@ -87,14 +87,14 @@ jobs:
           	var import_total := 0
           	for path: String in entries:
           		var row: Dictionary = entries[path]
-          		var raw := FileAccess.get_file_as_bytes(path) if FileAccess.file_exists(path) else PackedByteArray()
-          		var valid := raw.size()==int(row.bytes) and git_blob(raw)==row.git_blob
+          		var raw: PackedByteArray = FileAccess.get_file_as_bytes(path) if FileAccess.file_exists(path) else PackedByteArray()
+          		var valid: bool = raw.size()==int(row.bytes) and git_blob(raw)==str(row.git_blob)
           		if valid:raw_ok+=1
           		var ext := path.get_extension()
           		var loaded := false
           		if ext!="bin":
           			import_total+=1
-          			var resource := ResourceLoader.load(path) if ResourceLoader.exists(path) else null
+          			var resource: Resource = ResourceLoader.load(path) if ResourceLoader.exists(path) else null
           			loaded = (resource is PackedScene if ext=="gltf" else (resource is Texture2D if ext=="png" else resource is AudioStream and (resource as AudioStream).get_length()>0.0))
           			if loaded:import_ok+=1
           		print("PCK_PROBE_RESOURCE ",tag," ",path," raw_exact=",valid," import_ok=",loaded," raw_bytes=",raw.size())
