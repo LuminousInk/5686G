@@ -50,8 +50,8 @@ static func run(game, check: Callable) -> void:
 	check.call(defense.start_wave() and defense.attackers[0].get_meta("enemy")=="stalker" and defense.attackers.size()+defense.arrival.rows.size()==9,"saved progress selects the second wave")
 	check.call(not saves.save_game() and FileAccess.get_file_as_string(saves.slot)==text,"wave cannot overwrite checkpoint")
 	# The real saving refusal above must explain a reachable recovery route.
-	var watch = preload("res://first_watch/play/watch.gd")
-	var wayfinding = preload("res://first_watch/ui/wayfinding.gd")
+	var watch = load("res://first_watch/play/watch.gd")
+	var wayfinding = load("res://first_watch/ui/wayfinding.gd")
 	check.call(watch.checkpoint_failure_hint(game)=="Clear the yard.\nThen Menu > Save game.","checkpoint recovery explains the actual active-wave refusal")
 	var safe := true
 	for sizes:Array in [[Vector2(320,480),Vector2(320,480)],[Vector2(480,320),Vector2(480,320)],[Vector2(1280,720),Vector2(1280,720)],[Vector2(1280,1920),Vector2(320,480)],[Vector2(1080,720),Vector2(480,320)]]:
