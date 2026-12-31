@@ -71,7 +71,9 @@ func scrap_junk() -> bool:
 	var before: int = game.bag.count("metal_scrap")
 	var extra: int = game.progress.bonus("metal")
 	if not game.bag.scrap(junk.map(func(id): return items[id].yields),extra):
-		receipt = "No junk to scrap" if junk.is_empty() else "No room. Junk kept."
+		receipt = "No junk to scrap" if junk.is_empty() else PadPages.scrap_preview(game).shortage
+		if receipt.is_empty():
+			receipt = "Could not scrap. Junk kept."
 		return false
 	junk.clear()
 	if tab==0:

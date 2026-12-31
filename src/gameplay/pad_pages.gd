@@ -92,9 +92,29 @@ static func items(game, cursor: int) -> Dictionary:
 		keys.push_front(["Enter","Eat" if id=="food" else "Drink"])
 		var gain := ["HP","+%d" % (int(game.bag.catalog.food.restore_hp)+game.progress.bonus("healing"))] if id=="food" else ["AP","+45"]
 		return {"rows":rows,"keys":keys,"detail":{"title":label(id),"stats":[["Carried",str(game.bag.count(id))],gain],"text":USES[id]}}
-	var junk: Dictionary = game.pad.items[game.pad.junk[cursor-game.armory.weapons.size()-2]]
-	var batch := "Scrap this item." if game.pad.junk.size()==1 else "Scrap all %d items together." % game.pad.junk.size()
-	return {"rows":rows,"keys":keys,"detail":{"title":junk.name,"stats":junk.yields.keys().map(func(id): return [label(id),"+%d" % junk.yields[id]]),"text":batch}}
+	return {"rows":rows,"keys":keys,"detail":scrap_preview(game)}
+
+
+# X always processes the whole batch. Preview all returns and the first stack
+# that cannot fit. InventoryState.scrap still decides and applies the exchange.
+static func scrap_preview(game) -> Dictionary:
+	var totals := {}
+	for pickup in game.pad.junk:
+		var yields: Dictionary = game.pad.items[pickup].yields
+		for id in yields:
+			totals[id] = totals.get(id,0)+int(yields[id])
+	if totals:
+		totals.metal_scrap = totals.get("metal_scrap",0)+game.progress.bonus("metal")
+	var rows := []
+	var shortage := ""
+	for id in totals:
+		var name := label(id.trim_suffix("_scrap"))
+		var missing: int = totals[id]+game.bag.count(id)-game.bag.limit(id)
+		if missing>0 and shortage.is_empty():
+			shortage = "Need room for %d more %s" % [missing,name.to_lower()]
+		rows.append([name,"+%d%s" % [totals[id]," !" if missing>0 else ""]])
+	var info := "Scrap this item." if game.pad.junk.size()==1 else "Total for all %d items." % game.pad.junk.size()
+	return {"title":"Scrap all","stats":rows,"text":shortage if shortage else info,"shortage":shortage}
 
 
 static func resources(game, cursor: int) -> Dictionary:

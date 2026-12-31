@@ -239,25 +239,31 @@ func desktop_route() -> void:
 
 func scrap_and_save() -> void:
 	var start: Vector3 = game.player.position
-	game.player.position = game.pad.bodies.toolbox.position+Vector3.UP*.4
-	check(game.pad.collect("toolbox"),"Collect a repair kit through the existing pickup verb")
+	var batch := ["toolbox","supply_crate"]
+	for id in batch:
+		game.player.position = game.pad.bodies[id].position+Vector3.UP*.4
+		check(game.pad.collect(id),"Collect "+id+" through the existing pickup verb")
 	game.player.position = start
 	var before: Dictionary = game.bag.stock.duplicate()
 	key(KEY_F5)
 	key(KEY_I)
 	for step in game.convoy.profile.job+1:
 		key(KEY_UP)
-	var fill: int = game.bag.limit("metal_scrap")-game.bag.count("metal_scrap")
-	game.bag.exchange({"metal_scrap":fill})
+	var preview: Dictionary = PadPages.build(game,"pad",game.pad.cursor).detail
+	var metal: int = 43+game.progress.bonus("metal")
+	check(metal>43 and preview.stats.size()==6 and ["Metal","+%d" % metal] in preview.stats and ["Water","+5"] in preview.stats,"Preview both pickups with the Settlers bonus once")
+	var fill: int = game.bag.limit("water")-game.bag.count("water")-2
+	game.bag.exchange({"water":fill})
 	var full: Dictionary = game.bag.stock.duplicate()
 	key(KEY_X)
-	check(game.pad.junk==["toolbox"] and game.bag.stock==full and "No room" in game.pad.receipt,"Full stack preserves the entire scrap batch")
-	game.bag.exchange({"metal_scrap":-fill})
+	check(game.pad.junk==batch and game.bag.stock==full and "3 more water" in game.pad.receipt,"A partial stack reports its shortfall and keeps the entire batch")
+	game.bag.exchange({"water":-fill})
 	key(KEY_X)
-	check(game.pad.junk.is_empty() and game.bag.count("metal_scrap")>before.metal_scrap and game.pad.cursor==game.pad.row_count()-1,"Scrap all returns the cursor to a live row")
+	check(game.pad.junk.is_empty() and game.pad.cursor==game.pad.row_count()-1,"Scrap all returns the cursor to a live row")
+	check(game.bag.count("metal_scrap")==before.metal_scrap+metal and game.bag.count("water")==before.water+5,"Scrapped amounts match the preview")
 	key(KEY_I)
 	key(KEY_F9)
-	check(game.bag.stock==before and game.pad.junk==["toolbox"] and not game.pad.bodies.toolbox.visible,"F5 and F9 restore the pending pickup and all inventory counts")
+	check(game.bag.stock==before and game.pad.junk==batch and not game.pad.bodies.toolbox.visible and not game.pad.bodies.supply_crate.visible,"F5 and F9 restore pending pickups and all inventory counts")
 
 
 func run() -> void:
