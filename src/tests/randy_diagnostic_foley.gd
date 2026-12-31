@@ -148,11 +148,14 @@ func run() -> void:
 	check(game.aim(3.5)==randy and not game.ticket.randy_diagnostic(null) and not game.ticket.randy_diagnostic(randy) and game.ticket.engine_redirect() and game.story.order==order and game.bag.stock==stock and count(bank,"ui.confirm")==before and not beta.tick.playing,"offline or wrong target and engine redirect are silent and unchanged")
 
 	# Real accepted signed repair pays once through the existing camp ledger.
+	var before_breaker: int = ledger.count("circuitry")
 	watch.field.take("breaker")
 	var circuit: int = ledger.count("circuitry")
 	watch.field.fix("randy")
 	watch.back_out()
-	check(circuit==3 and ledger.count("circuitry")==0 and "randy" in game.convoy.fixed and game.story.engine_diagnostic_ready() and game.story.at("act1_pilot_light","inspect") and count(bank,"ui.confirm")==before,"real paid repair does not emit the report confirmation")
+	var after_repair: int = ledger.count("circuitry")
+	print("RANDY_DIAGNOSTIC_REPAIR_STOCK before_breaker=",before_breaker," before_repair=",circuit," after_repair=",after_repair," confirm_before=",before," confirm_after=",count(bank,"ui.confirm"))
+	check(before_breaker==5 and circuit==before_breaker+3 and after_repair==circuit-3 and after_repair==5 and "randy" in game.convoy.fixed and game.story.engine_diagnostic_ready() and game.story.at("act1_pilot_light","inspect") and count(bank,"ui.confirm")==before,"real paid repair does not emit the report confirmation")
 	if not game.story.engine_diagnostic_ready():
 		quit(2)
 		return
