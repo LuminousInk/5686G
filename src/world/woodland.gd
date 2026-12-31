@@ -97,7 +97,7 @@ func bunchgrass(at: Vector3, offset: float, detail: RandomNumberGenerator) -> vo
 	# The first six roots and all following trees share the original seed.
 	# Draw every original height, including for tufts rejected at the verge.
 	var straw := Color("98824f").lerp(Color("c9b476"),detail.randf())
-	var extra := detail.randi_range(2,5) if offset<35 and detail.randf()<.65 else 0
+	var extra := detail.randi_range(3,10) if offset<35 else 0
 	# Use the full site check near fixed town, river and reservation bounds.
 	# Elsewhere, query the road bins once for the whole clump first.
 	var local: Vector3 = at-relief.depot
@@ -115,7 +115,7 @@ func bunchgrass(at: Vector3, offset: float, detail: RandomNumberGenerator) -> vo
 		var dice := rng if i<6 else detail
 		var spread := 3.0 if i<6 else 1.6
 		var foot := at+Vector3(dice.randf_range(-spread,spread),0,dice.randf_range(-spread,spread))
-		var height := dice.randf_range(.28,.86) if i<6 else dice.randf_range(.24,.46)
+		var height := dice.randf_range(.28,.86) if i<6 else dice.randf_range(.24,.56)
 		if (edge and not clear_site(foot,CLEARANCE)) or (lanes and on_verge(foot,lanes)) or Verge.keep_clear(foot,.5):
 			continue
 		var key := Vector2i(floori(foot.x/PATCH),floori(foot.z/PATCH))
@@ -127,13 +127,14 @@ func bunchgrass(at: Vector3, offset: float, detail: RandomNumberGenerator) -> vo
 		tint.a = 1.
 		var angle := detail.randf()*PI
 		var spread_scale := lerpf(.65,1.,smoothstep(.24,.72,height))
+		var lean := lerpf(.12,.27,angle/PI)
 		for side in [-1,1]:
 			var width := Vector3(.27,0,.19*side).rotated(Vector3.UP,angle)*spread_scale
 			var a := foot-width
 			var b := foot+width
 			a.y = relief.grade(a.x,a.z)-.06
 			b.y = relief.grade(b.x,b.z)-.06
-			batch.blade(a,b,(b if side>0 else a)+Vector3.UP*height,tint)
+			batch.blade(a,b,a.lerp(b,.5+lean*side)+Vector3.UP*height,tint)
 		blade = batch.template
 
 
