@@ -1,0 +1,164 @@
+name: PR121 exact combined source native witness
+on:
+  push:
+    branches: [review/pr121-original-native-r001]
+    paths: [.github/workflows/pr121-original-native-r001.yml]
+permissions:
+  contents: read
+jobs:
+  strict-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      FINAL_SOURCE: 01872818d0a10d653b44ef46ef9d9bd0657af3e1
+      FINAL_TREE: 8731d55e90c95fa8a939a8e8b0032edac5c7bfaa
+      FINAL_PARENT_SHAS: '7c527129546f8c081e006450d561ca756ab0985b'
+      FINAL_INPUT_SHA: ''
+      QA_TIMEOUT: 2400s
+      LP_NUM_THREADS: '4'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 01872818d0a10d653b44ef46ef9d9bd0657af3e1
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Confirm exact public PR121 source, exact parent, canonical input and original capture tools
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$FINAL_SOURCE"
+          test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p' | paste -sd' ' -)" = "$FINAL_PARENT_SHAS"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test -z "$(git status --porcelain)"
+          test -z "${LONESTAR_AFTERSTORM_SERVICE-}${LONESTAR_AFTERSTORM_GAMEPLAY_ONLY-}${LONESTAR_AFTERSTORM_DIRECTIONAL_WATCH-}${LONESTAR_OWNER_FLEET-}${LONESTAR_OWNER_FLEET_OFFER-}${LONESTAR_OWNER_FLEET_VARIANT-}${LONESTAR_OWNER_FLEET_CAMPAIGN_TEST-}${LONESTAR_OWNER_FLEET_CHASSIS_TEST-}"
+          test "$(git rev-parse HEAD:tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test ! -e tools/capture_teardown.gd
+          test "$(git rev-parse HEAD:tools/render_qa.sh)" = dd7ac057c74b741a54850985c1d0be93d9983c10
+          test "$(git rev-parse HEAD:tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          test "$(git rev-parse HEAD:tools/world_budget.py)" = ca23cb10755a0fbea6e47bdb127a439f747e8fb5
+          test "$(git rev-parse HEAD:tools/check_hud.py)" = 4934656fde254e7f745f2b385866c5ae12437acf
+          test "$(git rev-parse HEAD:tools/check_budget.py)" = 1726dbc49f04f6a4cd654aef9fc28c7b14cd92b9
+          test "$(git rev-parse HEAD:tools/check_gameplay_report.py)" = b6797ca59ea10228ac97d48221aed6f65f541797
+          test "$(git cat-file blob HEAD:src/world/south/antone/v2/weather.gd | sha256sum | awk '{print $1}')" = 8b6a453a2fb0254463e2f9ccd681e52ecf75d3d7d0257bf5b74ea7675b9897ed
+          if ! git cat-file -e 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{commit}; then
+            git fetch --no-tags --depth=1 origin 78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          fi
+          test "$(git rev-parse 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{tree})" = 2c19d1d01327ae1c38f602318e203b4c07284b0a
+          test "$(git rev-parse HEAD:src/world/yard_sky.gdshader)" = c463b9c21b4b2c1aa28093b3660876b56a0d4236
+          test "$(git rev-parse HEAD:src/gameplay/sound_bank.gd)" = 1b00e57d9db5224f1a698025d8b2f79ef8352a4f
+          test "$(git rev-parse HEAD:src/story/score.gd)" = 81e6ed73fcc1c276f389f80c6fa4b319dd11d518
+          test "$(git rev-parse HEAD:src/tests/sound_checks.gd)" = dc703e7257a4a4f6b565c1b16f7cf38c36730348
+          test "$(git rev-parse HEAD:src/tests/convoy_rules.gd)" = 78405d8093e4448296e77c43dde8d26fc1649e3b
+          test "$(git rev-parse HEAD:src/first_watch/play/field.gd)" = 83198ce174eae50834a5d32af2738243d5661a0f
+          test "$(git rev-parse HEAD:src/first_watch/play/opening.gd)" = a371b008a8c276617131b7c80f5ecf3318441b44
+          test "$(git rev-parse HEAD:src/first_watch/ui/creator.gd)" = ad8cd977be7272905a48ff72b64f7b37dec6c874
+          test "$(git rev-parse HEAD:src/first_watch/ui/logbook.gd)" = 808405945f5fd3ff7d47d19699fd89a480acdd4e
+          test "$(git rev-parse HEAD:src/first_watch/ui/survey.gd)" = a0c2ea92bfe41bf0b0afca929ff89c872b66d281
+          test "$(git rev-parse HEAD:src/first_watch/ui/wayfinding.gd)" = e62b2f2ce860217aa27ec4504d8c88789b7a48ac
+          test "$(git rev-parse HEAD:src/gameplay/field_pad.gd)" = 9a065bfdb2134d1b4ceb74f459be0e597868e454
+          test "$(git rev-parse HEAD:src/first_watch/audio/voice.gd)" = d3ad57017b678e52757d2bc8de5e61bf94c5fa7d
+          test "$(git rev-parse HEAD:src/gameplay/foot_sounds.gd)" = 498ca86977d575bf9c40f3f0237019ed8e6cc376
+          test "$(git rev-parse HEAD:src/core/convoy_state.gd)" = f2dc8366b53d933b9491f8005f648c7ada7d3b82
+          test "$(git rev-parse HEAD:src/first_watch/play/watch.gd)" = 755d8921f9f20b5158d893a894377d6f794b9b31
+          test "$(git rev-parse HEAD:src/tests/transaction_foley.gd)" = bec56f7c7456238a3ea8987c6a8afb5bd0bd0dc0
+          test "$(git rev-parse HEAD:src/core/camp_ledger.gd)" = c07518cd84524e83eae00b0ab27be5a25480fdb0
+          test "$(git rev-parse HEAD:src/gameplay/thumb_decisions.gd)" = 272ca790478915e41a4fa9da4a674fded77e8db7
+          test "$(git rev-parse HEAD:src/gameplay/thumbs.gd)" = b7d9125400e0a2a45402e163eb72f73857dda85e
+          test "$(git rev-parse HEAD:src/first_watch/ui/panel.gd)" = ee855e11eefce1d8979f3b704ca6109b2146e349
+          test "$(git rev-parse HEAD:src/gameplay/build_bar.gd)" = 4b789bf2a626837e05af98386af2618de3295879
+          test "$(git rev-parse HEAD:src/first_watch/ui/enrollment.gd)" = 0f7932c8bc3c8dddb030a1e4f8591fe3a25d15c2
+          test "$(git rev-parse HEAD:src/actors/brain.gd)" = 7181946c39e2eeedd400a95f049b343608d94abf
+          test "$(git rev-parse HEAD:src/actors/moves/skitter.gd)" = 4cc96ea57184bd323343766efc3109d7b8ecfcb4
+          FINAL_INPUT_SHA="$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')"
+          [[ "$FINAL_INPUT_SHA" =~ ^[0-9a-f]{64}$ ]]
+          test "$FINAL_INPUT_SHA" != 45099a52cdf83970368c2ae7060b4b7ffcea3c05b19e471f28e4ccc0ff44aad0
+          echo "FINAL_INPUT_SHA=$FINAL_INPUT_SHA" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/current-evidence" "$RUNNER_TEMP/isolated-game-profile"/{home,data,config,cache}
+          echo "HOME=$RUNNER_TEMP/isolated-game-profile/home" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/isolated-game-profile/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/isolated-game-profile/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/isolated-game-profile/cache" >> "$GITHUB_ENV"
+          echo "ACTUAL_PR121_SOURCE=$FINAL_SOURCE TREE=$FINAL_TREE INPUT=$FINAL_INPUT_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing Python dependencies
+        run: python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+      - name: Install software Vulkan
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+          dpkg-query -W xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | tee current-evidence/godot-version.txt
+          grep -q '^4.6.3.stable.official.7d41c59c4' current-evidence/godot-version.txt
+      - name: Actual strict complete combined native gameplay suite (renderer evidence remains separate)
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR
+          test "$(git rev-parse HEAD)" = "$FINAL_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+          # Unmodified native portion of tools/verify.sh. Current gameplay renderer
+          # evidence is intentionally still stale and requires separate fresh capture.
+          python tools/validate.py
+          python tools/check_uv.py
+          python tools/check_budget.py
+          export ROUNDHOUSE_TEST_SAVE="$(mktemp)"
+          trap 'rm -f "$ROUNDHOUSE_TEST_SAVE" "$ROUNDHOUSE_TEST_SAVE.tmp"' EXIT
+          log="$RUNNER_TEMP/current-evidence/combined-native.log"
+          run_checked() {
+            local rc=0
+            "$@" 2>&1 | tee "$log" || rc=$?
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then return 1; fi
+            return "$rc"
+          }
+          run_checked godot --headless --path src --import
+          set +e
+          run_checked godot --headless --path src --script res://tests/run_all.gd
+          suite=$?
+          set -e
+          echo "ACTUAL_PR121_ORIGINAL_NATIVE_EXIT=$suite"
+          if (( suite != 0 )); then exit "$suite"; fi
+          grep -Eq '^RESULT passed=[1-9][0-9]* failed=0$' "$log"
+          python tools/validate_rpg_data.py --save "$ROUNDHOUSE_TEST_SAVE"
+          run_checked godot --headless --path src --script res://tests/scarlet_source_only_witness.gd
+          grep -q 'SCARLET_STREAMED_DIALOGUE_PASS' "$log"
+          run_checked godot --headless --path src --script res://tests/class_source_only_witness.gd
+          grep -Eq '^CLASS_PICKER_SUMMARY [1-9][0-9]*/0$' "$log"
+          git diff HEAD --exit-code -- src content tools assets artifacts
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+          echo 'ACTUAL_PR121_COMBINED_NATIVE_COMPLETE'
+      - name: Actual existing transaction Foley fixture on same exact combined source
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/isolated-transaction-profile"/{home,data,config,cache}
+          export HOME="$RUNNER_TEMP/isolated-transaction-profile/home"
+          export XDG_DATA_HOME="$RUNNER_TEMP/isolated-transaction-profile/data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/isolated-transaction-profile/config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/isolated-transaction-profile/cache"
+          export LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TRANSACTION_FOLEY_FIXTURE=1
+          log="$RUNNER_TEMP/current-evidence/transaction-native.log"
+          godot --headless --path src --script res://tests/transaction_foley.gd 2>&1 | tee "$log"
+          grep -Fxq 'TRANSACTION_FOLEY_RESULT passed=10 failed=0' "$log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets artifacts
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+          echo 'ACTUAL_PR121_TRANSACTION_NATIVE_COMPLETE'
