@@ -91,6 +91,8 @@ func check_visit() -> bool:
 		return false
 	var sector: Node3D = world.sectors.loaded.eden
 	var first := sector.get_node("crimson_banyan_01")
+	if mode=="stock" and not check_gate_accounting():
+		return false
 	if mode!="mounted":
 		if mode=="invalid" and not check(grove and grove.failed,"unexpected file rejected"):
 			return false
@@ -119,6 +121,27 @@ func check_visit() -> bool:
 			if not check(absf(p.distance_to(ray.position)-stem.shape.radius)<.06,"trunk radius "+id):
 				return false
 	return sweep(grove)
+
+
+func check_gate_accounting() -> bool:
+	# Detached counter fixture only. The real open/restore path with the
+	# original library is exercised separately by threshold.gd --works.
+	var work := preload("res://world/eden/waterworks.gd").new()
+	work.sector = Node3D.new()
+	work.deltas = SaveManager.new()
+	work.count = 201
+	work.held.append("handwheel")
+	work._process(0.)
+	var ok := work.failed and not work.finished
+	work.deltas.record("eden","eden_vault25_door_12",{"kind":"opened"})
+	work._process(0.)
+	ok = ok and work.finished and not work.failed
+	work.held.append("inspection")
+	work._process(0.)
+	ok = ok and work.failed and not work.finished
+	work.sector.free()
+	work.free()
+	return check(ok,"only the saved open gate excuses the eight missing fittings")
 
 
 func check_assets(grove) -> bool:
@@ -203,6 +226,11 @@ func verify_buffers(grove) -> bool:
 	for i in sight.members.size():
 		var records: PackedInt32Array = sight.members[i]
 		var patch := grove.crowns.patches[i] as MultiMeshInstance3D
+		var source: ArrayMesh = grove.sources[i/sight.LEVELS]
+		if not check(patch.get_meta("canopy_indices",PackedInt32Array())==records
+				and patch.get_meta("mesh_path","")==source.resource_path
+				and patch.get_meta("canopy_file","")==source.get_meta("source"),"published canopy role order"):
+			return false
 		if not check(patch.visible==(not records.is_empty()),"batch visibility"):
 			return false
 		if records.is_empty():

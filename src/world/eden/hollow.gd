@@ -8,6 +8,11 @@ const Trunks = preload("res://world/eden/trunks.gd")
 const ROOT := "res://archive/eden_canopy/"
 const PACK := "LoneStarEden.pck"
 const DIGEST := "b2eec2637d5e74887b86b65218b1b95827109d6bf82b4120ffc1ac5c5df7d847"
+const TREES := {
+	1:"tree_01_umbrella_canopy.glb",2:"tree_02_autumn_orange.glb",4:"tree_04_autumn_crimson.glb",
+	5:"tree_05_flattop_amber.glb",9:"tree_09_round_green.glb",10:"tree_10_red_maple.glb",
+	12:"tree_12_oak_green.glb",13:"tree_13_autumn_scarlet.glb",14:"tree_14_autumn_rust.glb",
+}
 static var mounted := false
 var world
 var task := -1
@@ -41,6 +46,8 @@ static func visit(id: String, _entries: Array, corridor, file: String) -> void:
 	if id!="eden":
 		return
 	var sector: Node3D = corridor.sectors.loaded[id]
+	if sector.has_node("CrimsonHollow"):
+		return
 	var trees := new()
 	trees.name = "CrimsonHollow"
 	trees.world = corridor
@@ -103,6 +110,9 @@ func advance() -> bool:
 		var model := ResourceLoader.load_threaded_get(loading) as ArrayMesh
 		loading = ""
 		if not model or model.get_meta("levels",[]).size()!=2 or not model.has_meta("views"):
+			return false
+		# A non-replacing mount must not bind a different species to these stems.
+		if model.get_meta("source","")!=TREES[stand.MODELS[sources.size()]]:
 			return false
 		sources.append(model)
 		return true
