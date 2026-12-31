@@ -204,27 +204,24 @@ func meet_ticket(game,choices:Array)->bool:
  return true
 
 func journey(game)->bool:
- if not require(await meet_ticket(game,["Settlers.","read your tag"]),"actual walk, focus and ordinary input talk to the Quartermaster and accept starter"):
+ if not require(await meet_ticket(game,["Settlers.","Randy check No. 6"]),"actual walk, focus and ordinary input talk to the Quartermaster and accept starter"):
   return false
- if not require(game.story.has("origin_settlers") and game.story.active_guidance().get("at",[])==["no6"],"one real No.6 goal after actual Quartermaster dialogue"):
+ if not require(game.story.has("origin_settlers") and game.story.active_guidance().get("at",[])==["randy"],"one Randy repair goal after ordinary Quartermaster dialogue"):
   return false
- var tag:=Vector3(.2,1.6,-14)
- if not require(await walk_toward(game,tag,2.1),"walk to the existing No.6 interaction"):
+ # Deliberately try the actual engine while Randy is still offline.
+ var engine:=Vector3(.2,1.6,-14)
+ if not require(await walk_toward(game,engine,2.1),"walk to the existing No.6 interaction"):
   return false
- face(game,tag);await physics_frame
- var focus:String=game.focus();print("FIRST15_NO6_FOCUS ",focus," actual=",game.player.global_position)
- if not require(focus=="Read No. 6 maintenance tag","actual player focus finds No.6 maintenance tag"):
+ face(game,engine);await physics_frame
+ var focus:String=game.focus();print("FIRST15_NO6_OFFLINE_FOCUS ",focus," actual=",game.player.global_position)
+ if not require(focus=="Repair Randy first (3 circuitry)","actual engine focus names Randy prerequisite"):
   return false
+ var before_order:Array=game.story.order.duplicate()
+ var before_stock:Dictionary=game.bag.stock.duplicate()
  await keycode(KEY_E)
- if not require(game.story.has("tag_read") and game.story.active_guidance().get("at",[])==["ticket"],"actual normal interaction reads tag and changes next goal to Quartermaster"):
+ if not require(game.story.order==before_order and game.bag.stock==before_stock and game.story.at("act1_pilot_light","inspect") and not game.story.has("tag_read") and not game.modal and game.story.active_guidance().get("at",[])==["randy"],"offline actual engine use cannot advance, open paper or charge"):
   return false
- if game.modal:await keycode(KEY_ESCAPE)
- var caps:int=game.bag.count("caps")
- if not require(await meet_ticket(game,["punched","Clinic first"]),"return on foot and actual ordinary input makes clinic choice"):
-  return false
- if not require(game.story.has("clinic_priority_promised") and game.bag.count("caps")-caps==25 and game.story.at("act1_timetable","build"),"real clinic decision, exactly +25 caps and build objective"):
-  return false
- # Visit the actual existing model, not a synthetic actor or direct state write.
+ # Visit the actual existing Mr. Handy, not a synthetic actor or direct state write.
  var sector=game.corridor.sectors.loaded.get("boneyard")
  if not require(is_instance_valid(sector),"actual Boneyard sector available"):return false
  var randy=sector.get_node_or_null("mr_handy_randy_00")
@@ -242,9 +239,33 @@ func journey(game)->bool:
  await keycode(KEY_E)
  if not require(game.story.at("act1_randy_recovery","inspected") and game.bag.count("circuitry")==circuitry,"inspection reveals cost without spending"):return false
  await keycode(KEY_E)
- if not require(game.story.has("randy_online") and game.bag.count("circuitry")==circuitry-3,"actual reactivation costs exactly 3 circuitry"):return false
+ if not require(game.story.has("randy_online") and game.bag.count("circuitry")==circuitry-3 and game.story.at("act1_pilot_light","inspect") and game.story.active_guidance().get("at",[])==["randy"],"actual reactivation costs exactly 3 circuitry and keeps the real Randy diagnostic goal"):return false
+ if not require(await walk_toward(game,engine,2.1),"return normally to the existing No.6 engine"):
+  return false
+ face(game,engine);await physics_frame
+ if not require(game.focus()=="Find Randy in Engine Bay 3","online actual engine directs to the real Mr. Handy"):
+  return false
+ var diagnostic_stock:Dictionary=game.bag.stock.duplicate()
+ var repaired_order:Array=game.story.order.duplicate()
  await keycode(KEY_E)
- if not require(game.bag.count("circuitry")==circuitry-3,"repeat status cannot charge again"):return false
+ if not require(game.story.order==repaired_order and game.bag.stock==diagnostic_stock and game.story.at("act1_pilot_light","inspect"),"online engine use cannot silently diagnose or spend"):
+  return false
+ if not require(await walk_toward(game,randy_target,2.1),"return to actual repaired Mr. Handy"):
+  return false
+ face(game,randy_target);await physics_frame
+ if not require(game.focus()=="Ask Randy to inspect No. 6","actual repaired Randy offers his engine diagnostic"):
+  return false
+ await keycode(KEY_E)
+ if not require(game.story.has("randy_diagnosed") and game.story.has("tag_read") and game.story.order.count("pilot_tag_found")==1 and game.bag.stock==diagnostic_stock and not game.modal and game.story.active_guidance().get("at",[])==["ticket"],"Randy's actual diagnostic advances once, no cost or paper, next goal Quartermaster"):
+  return false
+ await keycode(KEY_E)
+ if not require(game.story.order.count("pilot_tag_found")==1 and game.bag.stock==diagnostic_stock,"repeat Randy status cannot debit stock or duplicate report"):
+  return false
+ var caps:int=game.bag.count("caps")
+ if not require(await meet_ticket(game,["The report says","Clinic first"]),"return on foot and actual ordinary input makes clinic choice"):
+  return false
+ if not require(game.story.has("clinic_priority_promised") and game.bag.count("caps")-caps==25 and game.story.at("act1_timetable","build"),"real clinic decision, exactly +25 caps and build objective"):
+  return false
  # Walk to the actual authored build plot, select the real board, commit a normal build.
  var plot_body=game.plots.bodies[0]
  if not is_instance_valid(plot_body):return false

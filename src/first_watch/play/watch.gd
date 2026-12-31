@@ -105,11 +105,19 @@ func handle(event: InputEvent) -> bool:
 
 
 func prompt() -> String:
+	var diagnosis: String = game.reach.diagnostic_hint()
+	if not diagnosis.is_empty():
+		return diagnosis
 	return Posts.action(field.target(),game.convoy.active())
 
 
 func use() -> bool:
-	return not busy() and field.use()
+	if busy():
+		return false
+	# The narrow direct action never calls the generic Interact/Watch dispatcher.
+	if not game.reach.diagnostic_hint().is_empty():
+		return game.reach.diagnostic_action()
+	return field.use()
 
 
 func freeze() -> void:

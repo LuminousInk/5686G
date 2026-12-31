@@ -8,11 +8,17 @@ const REPAIR := "randy_reactivate"
 static func is_randy(body: Node) -> bool:
 	return body != null and body.get_meta("asset_tag","")==TAG
 
+# After the real signed/legacy repair, only the actual Mr. Handy hit may
+# preempt the broad First Watch camp work-order cone for his diagnostic.
+static func diagnostic_target(game,body: Node) -> bool:
+	return is_randy(body) and game.ticket.quest.stage=="inspect" and game.story.engine_diagnostic_ready() and (game.watch==null or not game.watch.busy())
+
+
 static func hint(game) -> String:
 	if not game.story.quests.has(QUEST):
 		return "Inspect Randy"
 	if game.story.has("randy_online"):
-		return "Check Randy status"
+		return "Ask Randy to inspect No. 6" if game.ticket.quest.stage=="inspect" and game.story.engine_diagnostic_ready() else "Check Randy status"
 	if game.story.can(INSPECT):
 		return "Inspect Randy"
 	return "Wake Randy (3 circuitry, you have %d)" % game.bag.count("circuitry")
@@ -24,6 +30,8 @@ static func use(game, body: Node) -> bool:
 		game.notify("Randy offline")
 		return true
 	if game.story.has("randy_online"):
+		if diagnostic_target(game,body):
+			return game.ticket.randy_diagnostic(body)
 		game.news.say("Randy","Maintenance Unit #06-SFP online. No. 6 is holding for now, boss. The reactor still needs work.")
 		return true
 	if game.story.can(INSPECT):

@@ -151,13 +151,13 @@ func hint(id: String) -> String:
 
 func use(id: String) -> bool:
 	var row := row_of(id)
+	# Preserve the historical hidden paper as data, not a new interaction.
+	if id=="no6_tag" or row.get("event","")=="tag_read":
+		return false
 	if row.has("event"):
-		if row.event=="tag_read":
-			game.ticket.inspect_tag()
-		else:
-			if row.get("keep",true):
-				game.story.mark(row.event)
-			game.story.fire(row.event)
+		if row.get("keep",true):
+			game.story.mark(row.event)
+		game.story.fire(row.event)
 	if row.has("talk"):
 		return game.conversation.start(row.talk,here[id])
 	if not game.story.read.has(id):

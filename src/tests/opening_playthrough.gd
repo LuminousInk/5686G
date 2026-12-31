@@ -115,7 +115,7 @@ func talk() -> void:
 	var lines: Array = Array(text.split("\n")).filter(func(line): return line.length()>5 and line[0].is_valid_int() and line.substr(1,4)=="    ")
 	var pick := 0
 	for i in lines.size():
-		for want in [choice,"Ring it","Settlers","read your tag","read that tag","punched","off a dead raider","ask at the depot"]:
+		for want in [choice,"Ring it","Settlers","Randy check No. 6","The report says","off a dead raider","ask at the depot"]:
 			if want in lines[i] and pick==0:
 				pick = i+1
 	# Nothing new to say: leave.
