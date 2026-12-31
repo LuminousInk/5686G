@@ -112,7 +112,7 @@ func run() -> void:
 	OS.delay_msec(60)
 	await process_frame
 	print("WORK_VFX_RESULT passed=%d failed=%d" % [passed,failed])
-	quit(1 if failed or passed!=54 else 0)
+	quit(1 if failed or passed!=59 else 0)
 
 
 func field_work() -> void:
@@ -230,11 +230,6 @@ func building() -> void:
 	await create_timer(.31).timeout
 	check(bodies.all(func(body): return body.get_node("VisualRoot").position==Vector3.ZERO),"kit settles by 310 ms")
 	check(yard.find_children("*","CPUParticles3D",true,false).size()==4,"four ground contacts for 19 pieces")
-	for body in bodies:
-		body.set_meta("hp",int(body.get_meta("hp"))-1)
-	check(yard.edit.mend()==19 and yard.find_children("*","CPUParticles3D",true,false).size()<=4,
-		"bulk repair respects the four-emitter budget")
-	check(yard.edit.undo(),"one undo for bulk repair")
 	check(yard.edit.undo(),"one undo for kit")
 	await physics_frame
 	await physics_frame
@@ -246,3 +241,24 @@ func building() -> void:
 			"no scaling, lift or dust with motion off")
 		yard.edit.undo()
 	GameSettings.book.motion = 2.
+	await physics_frame
+	await physics_frame
+	# Real damage invalidates placement history. Rebuild for the repair pass.
+	if not check(yard.place("kit_shack",SPOT),"replace shack for damage"):
+		return
+	var foot := SPOT+Vector3(-1,0,-1)
+	var floor_body: StaticBody3D = yard.placed[foot]
+	yard.damage(foot,1)
+	check(yard.edit.repair(foot),"repair during placement")
+	await create_timer(.31).timeout
+	var clouds := floor_body.find_children("*","CPUParticles3D",true,false)
+	check(clouds.size()==1,"one contact when a new piece is repaired, got %d" % clouds.size())
+	check(not yard.edit.repair(foot) and floor_body.find_children("*","CPUParticles3D",true,false)==clouds,
+		"an undamaged piece refuses repair without extra feedback")
+	await create_timer(.95).timeout
+	check(yard.find_children("*","CPUParticles3D",true,false).is_empty(),"placement effects retire before mass repair")
+	for point in yard.placed:
+		yard.damage(point,1)
+	check(yard.edit.mend()==19 and yard.find_children("*","CPUParticles3D",true,false).size()==4,
+		"bulk repair uses four emitters across nineteen damaged pieces")
+	check(yard.edit.undo() and floor_body.get_meta("hp")==yard.specs.floor.max_hp-1,"one undo restores damage")

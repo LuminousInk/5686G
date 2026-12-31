@@ -84,16 +84,24 @@ func seat(body: StaticBody3D, delay: float, lift_by: float) -> void:
 	if VfxParts.reduced_motion():
 		return
 	var visual: Node3D = body.get_node("VisualRoot")
+	# A repair can arrive during the kit stagger. Keep the first landing.
+	if visual.has_meta("seating"):
+		return
+	visual.set_meta("seating",true)
 	var size: Vector3 = BuildBook.SIZE[body.get_meta("piece")]
 	visual.position.y = lift_by
 	var tween := visual.create_tween()
 	tween.tween_property(visual,"position:y",0.,.12).set_delay(delay).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_callback(visual.remove_meta.bind("seating"))
 	if body.position.y<.02:
 		tween.tween_callback(puff.bind(body,Vector3.ZERO,size))
 
 
 func puff(parent: Node3D, at: Vector3, size: Vector3) -> void:
 	if VfxParts.reduced_motion() or parent.is_queued_for_deletion():
+		return
+	# A standing piece owns one patch. Destruction uses the shared yard.
+	if parent!=yard and parent.has_node("WorkDust"):
 		return
 	# A mass repair can touch the whole settlement on one input.
 	clouds = clouds.filter(is_instance_valid)
