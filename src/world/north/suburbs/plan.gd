@@ -63,12 +63,16 @@ static func layout(id: String) -> Dictionary:
 		var at := centre+Vector2(0,side*street)
 		paths.append(corridor("street",at-Vector2(bend,0),at+Vector2(bend,0),6.))
 	paths.append(corridor("alley",centre-Vector2(bend,0),centre+Vector2(bend,0),3.6))
+	var outer := bend+4.5
+	for side: float in [-1.,1.]:
+		var across := centre+Vector2(side*outer,0)
+		paths.append(corridor("walk",across-Vector2(0,street+5.3),across+Vector2(0,street+5.3),1.6))
 	var lots := []
 	for row in 4:
 		var front := 1. if row%2==0 else -1.
 		var curb := centre.y+(-street if row<2 else street)
 		var walk := curb-front*4.5
-		paths.append(corridor("walk",Vector2(centre.x-bend,walk),Vector2(centre.x+bend,walk),1.6))
+		paths.append(corridor("walk",Vector2(centre.x-outer,walk),Vector2(centre.x+outer,walk),1.6))
 		for col in count:
 			var x := centre.x-span+col*PITCH
 			var position := Vector2(x,curb-front*block.setback)
@@ -77,6 +81,7 @@ static func layout(id: String) -> Dictionary:
 			# Side drives leave the centre of each frontage open for pedestrians.
 			var drive := x+(5.5 if row<2 else -5.5)
 			paths.append(corridor("drive",Vector2(drive,curb-front*3.),Vector2(drive,position.y),2.6))
+			paths.append(corridor("foot",Vector2(x,walk),position+Vector2(0,front*5.3),1.1))
 			lots.append({"instance_id":address,"ls_tag":code,"xz":position,"front":Vector2(0,front),
 				"curb":Vector2(x,curb),"drive":Vector2(drive,position.y)})
 	return {"id":id,"city":block.city,"lots":lots,"paths":paths}

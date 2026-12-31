@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Lanes = preload("res://world/north/suburbs/lanes.gd")
 const Plan = preload("res://world/north/suburbs/plan.gd")
 const Relief = preload("res://world/relief.gd")
 const Content = preload("res://content_path.gd")
@@ -27,6 +28,10 @@ func data(path: String) -> Dictionary:
 
 
 func _initialize() -> void:
+	run.call_deferred()
+
+
+func run() -> void:
 	plan = data("zones/i35_corridor")
 	plan.sectors = data("zones/sector_index").sectors
 	relief = Relief.new(plan)
@@ -97,9 +102,9 @@ func _initialize() -> void:
 				for site in old:
 					closest = minf(closest,p.distance_to(Vector2(site[0])))
 			for route: Dictionary in district.paths:
-				var near := Geometry2D.get_closest_point_to_segment(p,route.start,route.end)
-				var edge := ((near-p).abs()-Plan.HALF_LOT).max(Vector2.ZERO)
-				check(edge.length()>=route.width*.5+.1,lot.instance_id+" "+route.kind)
+				var pad_area := Rect2(p-Plan.HALF_LOT,2.*Plan.HALF_LOT).grow(.1)
+				check(not pad_area.intersects(Lanes.rect(route)),lot.instance_id+" "+route.kind)
+		await check_lanes(district)
 		check(closest>24.,id+" existing parcels")
 		check(scatter_clear(landscape,bounds.grow(4.)),id+" rock/trunk collision")
 		print("NORTH_SUBURBS ",id," nearest_parcel=",closest," lots=",district.lots.size()," ruins=",ruined,
@@ -111,7 +116,6 @@ func _initialize() -> void:
 		road.free()
 	print("NORTH_SUBURBS_NATIVE failures=",failures," prepared art unmounted")
 	quit(int(failures>0))
-
 
 
 # Use the existing obstacle builders. Check each triangle's projected
@@ -138,3 +142,29 @@ func scatter_clear(landscape, bounds: Rect2) -> bool:
 					clear = false
 		section.free()
 	return clear
+
+
+func check_lanes(district: Dictionary) -> void:
+	var lanes := Lanes.new()
+	var street := lanes.build(relief,district)
+	root.add_child(street)
+	await physics_frame
+	await physics_frame
+	var space := street.get_world_3d().direct_space_state
+	var count := 0
+	var visual: Mesh = street.get_child(0).mesh
+	var shape: ConcavePolygonShape3D = street.get_child(1).shape
+	check(visual.get_faces().size()==shape.get_faces().size(),district.id+" road collision")
+	for path in district.paths:
+		var steps := ceili(path.start.distance_to(path.end))
+		for i in steps:
+			var p: Vector2 = path.start.lerp(path.end,(i+.5)/steps)
+			var h := Plan.heights(relief,p,lanes.cache)
+			var top := Vector3(p.x,maxf(h.x,h.y)+Lanes.LIFT,p.y)
+			var ray := PhysicsRayQueryParameters3D.create(top+Vector3.UP,top-Vector3.UP)
+			var hit := space.intersect_ray(ray)
+			check(hit.get("collider")==street and absf(hit.position.y-top.y)<.003,
+				"%s %s deck at %s"%[district.id,path.kind,p])
+			count += 1
+	print("Jolt ",district.id," ground rays=",count," deck triangles=",lanes.faces.size()/3)
+	street.free()
