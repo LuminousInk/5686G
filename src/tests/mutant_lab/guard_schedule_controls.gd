@@ -5,6 +5,7 @@ extends SceneTree
 const Clock = preload("res://tests/mutant_lab/guard_schedule.gd")
 const Track = preload("res://tests/mutant_lab/guard_track.gd")
 const FallEntry = preload("res://tests/mutant_lab/fall_entry.gd")
+const Formation = preload("res://tests/mutant_lab/formation_line.gd")
 var stage := Node3D.new()
 var body := Node3D.new()
 var eye := Camera3D.new()
@@ -116,6 +117,28 @@ func _return(visible: float, logical: float) -> bool:
 	return true
 
 
+func _repeat_hit() -> bool:
+	var track := Track.new()
+	for position in [0.0, 0.015, 0.04, 0.015, 0.0]:
+		track.path.add(Vector3.UP * position)
+	track.phase = 0.48
+	track.displayed = 0.45
+	var post := Formation.Post.new()
+	post.brace(track)
+	if not _check(post.left == 10, "initial brace"):
+		return false
+	for tick in range(1, 10):
+		post.left -= 1
+		track.displayed = track._advance_return(1.0 - float(post.left) / post.total)
+		post.brace(track)
+		if not _check(post.left == 10 - tick and post.total == 10 and track.origin == 0.48 and
+				track.visible_origin == 0.45, "repeat hit preserves ongoing return"):
+			return false
+	post.start(0)
+	post.brace(track)
+	return _check(not post.occupied and post.left == 0, "no guard restart after handoff")
+
+
 func _interruptions() -> bool:
 	# One to three skipped poses, either side of the turn and across the seam.
 	for start in [0.0, 0.21, 0.48, 0.66, 0.985]:
@@ -133,7 +156,7 @@ func _run() -> void:
 	eye.set_perspective(70, 0.05, 100)
 	eye.make_current()
 	await process_frame
-	var ok := _distances() and _camera() and _changes() and _interruptions()
+	var ok := _distances() and _camera() and _changes() and _interruptions() and _repeat_hit()
 	stage.free()
 	if ok:
 		print("PASS idle schedule | checks=", checks)

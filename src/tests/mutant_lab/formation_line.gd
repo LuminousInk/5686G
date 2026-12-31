@@ -20,6 +20,12 @@ class Post:
 		left = frames
 		occupied = frames > 0
 
+	func brace(guard: Guards.Track) -> void:
+		# A second hit can upgrade the queued reaction. Keep the current
+		# return moving instead of starting its easing curve over.
+		if occupied and left == 0:
+			start(guard.begin_return())
+
 
 func open(parent: Node3D, path: String, pin: String) -> bool:
 	if is_instance_valid(stage):
@@ -106,8 +112,8 @@ func order(index := -1) -> bool:
 func respond(index: int, strong: bool) -> bool:
 	if not super.respond(index, strong):
 		return false
-	if guards.ready and posts[index].occupied:
-		posts[index].start(guards.tracks[index].begin_return())
+	if guards.ready:
+		posts[index].brace(guards.tracks[index])
 	return true
 
 
