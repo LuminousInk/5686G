@@ -193,9 +193,23 @@ func _menu(id: String) -> void:
 				back_out()
 
 
+# Save recovery uses the actual Pause page on touch, controller and desktop.
+# No change to when Persistence accepts or refuses a save.
+static func checkpoint_failure_hint(session) -> String:
+	if session.hp<=0:
+		return "Checkpoint unchanged.\nMenu > Load checkpoint." if session.convoy.active() and not session.car.driving and FileAccess.file_exists(session.saves.slot) else "Checkpoint unchanged.\nReturn to title."
+	if session.car.driving:
+		return "Exit the vehicle.\nThen Menu > Save game."
+	if session.yard.defense.active:
+		return "Clear the yard.\nThen Menu > Save game."
+	if not session.convoy.active():
+		return "Finish registration.\nThen Menu > Save game."
+	return "Checkpoint pending.\nMenu > Save game."
+
+
 func checkpoint() -> bool:
 	var ok: bool = game.saves.save_game()
-	overlay.fault = "" if ok else "Checkpoint pending. Use F5 on foot."
+	overlay.fault = "" if ok else checkpoint_failure_hint(game)
 	return ok
 
 
