@@ -17,12 +17,15 @@ func sample(point: Vector3) -> void:
 	samples += 1
 
 
-func inspect_apron(body: StaticBody3D) -> bool:
+func inspect_apron(body: StaticBody3D, start: int, end: int, max_fill: float) -> bool:
+	samples = 0
+	highest = -INF
+	lowest = INF
 	var shape := body.get_child(1).shape as ConcavePolygonShape3D
 	var faces := shape.get_faces()
 	var step: float = world.terrain.vertex_spacing
 	for i in range(0,faces.size(),3):
-		if -faces[i].z<716. or -faces[i].z>770.:
+		if -faces[i].z<start or -faces[i].z>end:
 			continue
 		for k in 3:
 			var a := body.to_global(faces[i+k])
@@ -38,33 +41,93 @@ func inspect_apron(body: StaticBody3D) -> bool:
 					cut += step
 	print("TERRAIN_APRON samples=",samples," minimum cover=",lowest," maximum deck fill=",highest)
 	if samples<1000 or lowest<.005:
-		return fail("driveway protrudes through highway")
-	return highest<.58 or fail("excess fill beneath highway")
+		return fail("apron protrudes through highway")
+	return highest<max_fill or fail("excess fill beneath highway")
 
 
-func check_jolt(lane, body: StaticBody3D) -> bool:
+func check_jolt(lane, stations: Array, offsets: Array) -> bool:
 	var hits := 0
 	var gap := 0.
-	for north in range(720,766):
+	for north in stations:
 		var p: Vector3 = lane.at_north(north)
 		var right := p.direction_to(lane.at_north(north+1.)).cross(Vector3.UP).normalized()
-		for offset in [-7.8,-7.,-5.5,-4.]:
+		for offset in offsets:
 			var at: Vector3 = p+world.position+right*offset
-			var top := at+Vector3.UP*6.
-			var base := at-Vector3.UP*6.
+			var top := at+Vector3.UP*12.
+			var base := at-Vector3.UP*12.
 			var exclude := [game.player.get_rid(),game.car.get_rid()]
 			var deck: Dictionary = game.ray(top,base,exclude)
-			if deck.get("collider")!=body:
+			if not deck or deck.collider.name!=&"i35Pavement":
 				return fail("lost wheel contact at "+str(at))
-			exclude.append(body.get_rid())
+			exclude.append(deck.collider.get_rid())
 			var soil: Dictionary = game.ray(top,base,exclude)
 			if soil.get("collider")!=world.terrain:
 				return fail("lost ground at "+str(at))
-			if offset==-7.8:
+			if absf(offset)>=7.8:
 				gap = maxf(gap,deck.position.y-soil.position.y)
 			hits += 1
 	print("TERRAIN_APRON_JOLT contacts=",hits," outer step=",gap)
 	return gap<FPSController.STEP or fail("driveway step")
+
+
+# Approach uphill and downhill, without a jump or an automatic step
+# taller than the controller normally permits. Start beyond the gravel.
+func cross(lane, north: int, side: int) -> bool:
+	var player = game.player
+	var p: Vector3 = lane.at_north(north)
+	var right := p.direction_to(lane.at_north(north+1.)).cross(Vector3.UP).normalized()
+	var at: Vector3 = p+world.position+right*10.*side
+	var ground: Dictionary = game.ray(at+Vector3.UP*16.,at-Vector3.UP*16.,[player.get_rid()])
+	if ground.get("collider")!=world.terrain:
+		return fail("missing terrain on approach at "+str(at))
+	player.position = ground.position+Vector3.UP*.3
+	player.velocity = Vector3.ZERO
+	player.rotation = Vector3.ZERO
+	for tick in 30:
+		await physics_frame
+	var start: Vector3 = player.position
+	var code := KEY_D if side<0 else KEY_A
+	var peak := 0.
+	key(code,true)
+	for tick in 90:
+		var previous: Vector3 = player.position
+		await physics_frame
+		peak = maxf(peak,player.position.y-previous.y)
+		if (player.position-start).dot(right)*side < -4.5:
+			break
+	key(code,false)
+	# On a steep crossfall the controller can still be braking in the air
+	# after release. Check the landing as well as the powered steps.
+	for tick in 60:
+		var previous: Vector3 = player.position
+		await physics_frame
+		peak = maxf(peak,player.position.y-previous.y)
+		if player.is_on_floor() and player.velocity.length_squared()<.01:
+			break
+	var end: Vector3 = player.position
+	var deck: Dictionary = game.ray(end+Vector3.UP,end-Vector3.UP,[player.get_rid()])
+	print("TERRAIN_APRON_WALK ",north," side=",side," peak rise=",peak)
+	if not deck or deck.collider.name!=&"i35Pavement" or not player.is_on_floor() or player.velocity.length_squared()>=.01:
+		return fail("could not walk from "+str(start)+" to road")
+	return peak<=FPSController.STEP or fail("abrupt step at "+str(end))
+
+
+func capitol(lane) -> bool:
+	game.player.position = world.position+lane.at_north(4000)+Vector3.UP*.55
+	game.player.velocity = Vector3.ZERO
+	for tick in 24:
+		await physics_frame
+	for cell in [7,8]:
+		var body = world.chunks[cell].get_node("i35Pavement")
+		if not inspect_apron(body,3970,4130,1.8):
+			return false
+	if not check_jolt(lane,range(3974,4131),[-7.98,-7.5,-5.5,-4.,-2.,0.,2.,4.,5.5,7.5,7.98]):
+		return false
+	for north in [3996,3992,4074,4084,4107]:
+		for side in [-1,1]:
+			if not await cross(lane,north,side):
+				return false
+	return true
 
 
 func run() -> void:
@@ -77,7 +140,13 @@ func run() -> void:
 	for tick in 12:
 		await physics_frame
 	var body = world.chunks[1].get_node("i35Pavement")
-	if not inspect(body,lane,1) or not inspect_apron(body) or not check_jolt(lane,body):
+	if not inspect(body,lane,1) or not inspect_apron(body,716,770,.58):
+		quit(1)
+		return
+	if not check_jolt(lane,range(720,766),[-7.8,-7.,-5.5,-4.]):
+		quit(1)
+		return
+	if not world.relief.austin and not await capitol(lane):
 		quit(1)
 		return
 	print("TERRAIN_APRON_PASS")
