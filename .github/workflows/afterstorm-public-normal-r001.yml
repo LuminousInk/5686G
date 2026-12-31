@@ -1307,8 +1307,11 @@ jobs:
           	var xp:int=game.progress.xp
           	var order:Array=game.story.order.duplicate()
           	var toggles:int=game.score.bank.counts.get("grid.toggle",0)
+          	var old_digest:=FileAccess.get_sha256("user://first-watch.v1.json")
           	await key(KEY_F5)
-          	if not await wait_until(func():return game.message=="Saved",120):return false
+          	if not await wait_until(func():return game.watch.overlay.report=="Saved" and game.watch.overlay.fault.is_empty() and FileAccess.get_sha256("user://first-watch.v1.json")!=old_digest,120):
+          		print("AFTERSTORM_PUBLIC_NATIVE HOLD actual F5 save did not update digest; overlay=",game.watch.overlay.report," fault=",game.watch.overlay.fault)
+          		return false
           	var saved:Variant=JSON.parse_string(FileAccess.get_file_as_string("user://first-watch.v1.json"))
           	if not need(saved is Dictionary and saved.get("day")==2 and saved.runtime.story.marks.count("brazos_return_lit")==1 and not saved.runtime.story.marks.has("haboob_waybill"),"actual normal F5 writes line completion while leaving Waybill mark untouched"):return false
           	await key(KEY_F9)
