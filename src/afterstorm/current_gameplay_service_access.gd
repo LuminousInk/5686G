@@ -38,6 +38,17 @@ func _physics_process(delta: float) -> void:
 	bridge.allow_after_intro(true)
 	print("AFTERSTORM_GAMEPLAY_SERVICE_READY original two posts, nine light points, actual cleared approaches")
 
+# The normal camp guide may use only actual verified ring coordinates. It
+# still recasts every edge itself, so later clutter cannot grant a shortcut.
+func guidance_points() -> PackedVector2Array:
+	var points:=PackedVector2Array()
+	if not route_verified or not is_instance_valid(bridge):return points
+	for path in partial_routes:
+		for point in path:
+			var at:=Vector2(point.x,point.z)
+			if at.is_finite() and not points.has(at):points.append(at)
+	return points
+
 # Verify original post contact and the actual current roof/bay envelope.
 # This checks visible physical geometry, not a legacy accessory attachment.
 func current_support() -> bool:
