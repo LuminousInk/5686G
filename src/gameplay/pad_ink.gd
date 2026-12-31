@@ -18,8 +18,8 @@ func bracket(box: Rect2, drop := 12.0) -> void:
 	HudArt.line(self,Rect2(box.end.x-2,box.position.y,2,drop))
 
 
-func draw_rows(box: Rect2, rows: Array, chosen: int, side := -1) -> void:
-	var tall := small+13.0
+func draw_rows(box: Rect2, rows: Array, chosen: int, side := -1, min_height := 0.) -> void:
+	var tall := maxf(small+13.0,min_height)
 	if chosen<0:
 		tall = minf(tall,box.size.y/rows.size())
 	var fit := maxi(1,int(box.size.y/tall))

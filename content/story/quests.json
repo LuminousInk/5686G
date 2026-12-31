@@ -36,7 +36,7 @@
     },
     {
      "id": "build",
-     "objective": "Clear the marked plot and put something up. A Salvage Yard pays in metal and wood after every raid.",
+     "objective": "Use the Plot 1 sign to clear and build there. A Salvage Yard pays metal and wood after each raid.",
      "at": [
       "plot"
      ]

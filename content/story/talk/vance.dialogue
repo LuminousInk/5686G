@@ -18,8 +18,24 @@ else
 - I've got your case. [if story.can("triage_give")] => case
 - [Religious] I can sew. Put me to work. [if story.was("medic") and not story.has("sewed")] => sew
 - How many have you lost? => lost
+- Check your records for Inez Rios. Keep this between us. [if story.has("inez_clinic") and not story.has("inez_clue")] => inez
+- Any word about Inez? [if story.has("inez_clinic") and story.has("inez_clue")] => inez_again
 - Will you be all right at 4:10? [if story.at("act1_timetable","last_call") or story.at("act1_timetable","hold")] => stand
 - Leave => END
+
+~ inez
+Vance: Here. The sealed letter from your coat. Someone tied a list of blood types to it. Look at the third name.
+Vance: Ines Rios. With an S. I made that mistake in my field book. She corrected it with a needle. Stitched a Z right through the page.
+do story.mark("inez_clue")
+Vance: Somebody copied my book before she fixed it. Take the spelling back to Mara. I'll keep the list here.
+=> END
+
+~ inez_again
+if story.has("inez_reported")
+	Vance: The list stays between these covers. Mara brought me a spool of red thread. Every name we match gets a stitch beside it.
+else
+	Vance: Ines with an S. Tell Mara the copy was made before Inez stitched that Z into my book.
+=> END
 
 ~ patch
 if story.has("clinic_priority_promised") or story.has("both_promised") or story.has("clinic_stocked")

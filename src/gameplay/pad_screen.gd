@@ -11,6 +11,7 @@ var base := 0
 var hush := 0.0
 var said := ""
 var parting := 0.0
+var wrist_layout := preload("res://gameplay/pad_layout.gd").new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -50,7 +51,7 @@ func _process(delta: float) -> void:
 		parting = .22 if kind=="talk" and next.is_empty() else 0.0
 		cursor = 0
 		pane = 1
-		kind = next
+		set_page(next)
 		if kind=="talk":
 			hush = .42
 			modulate.a = 0
@@ -63,22 +64,47 @@ func _process(delta: float) -> void:
 	game.hud.art.visible = not covers() and game.wrist.lift<.3 and not (game.shell and game.shell.opened())
 
 
+# A press and release can both arrive before the next process tick. Invalidate
+# the old page immediately, including a switch from Yard to the plot menu.
+func set_page(next: String) -> void:
+	if kind=="pad" and next!="pad":
+		spots.clear()
+		queue_redraw()
+	kind = next
+
+
 # Gamepad and mouse become the keys each screen already understands.
 func translate(event: InputEvent) -> InputEvent:
-	kind = current()
+	set_page(current())
 	var code := 0
 	if event is InputEventJoypadButton and event.pressed:
 		code = JOY.get(event.button_index,0)
+		if kind=="pad":
+			game.pad.controller = true
+			if event.button_index==JOY_BUTTON_Y and game.watch:
+				code = KEY_I
+			elif event.button_index==JOY_BUTTON_LEFT_STICK and game.pad.tab==1:
+				code = KEY_R
+			elif event.button_index==JOY_BUTTON_RIGHT_STICK:
+				code = KEY_Z
 		if kind.is_empty() and not game.overview.visible and code!=KEY_TAB and event.button_index!=JOY_BUTTON_START:
 			return event
-	elif event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and kind:
-		var worn: bool = kind=="pad" and game.wrist.up()
+	elif event is InputEventMouseButton and event.pressed and kind=="pad":
+		game.pad.controller = false
+		var worn: bool = game.wrist.up()
+		var surface: PadScreen = game.wrist.page if worn else self
 		var point: Vector2 = game.wrist.touch(event.position) if worn else event.position
-		for spot in (game.wrist.page.spots if worn else spots):
-			if spot.rect.has_point(point):
+		code = surface.wrist_layout.click(surface,event.button_index,point)
+	elif event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and kind:
+		for spot in spots:
+			if spot.rect.has_point(event.position):
 				code = press(spot)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		code = event.physical_keycode
+		if kind=="pad":
+			game.pad.controller = false
+			if not code:
+				code = event.keycode
 	if code==0:
 		return event
 	code = steer(code)
@@ -92,17 +118,11 @@ func translate(event: InputEvent) -> InputEvent:
 
 
 func press(spot: Dictionary) -> int:
-	if spot.has("tab"):
-		game.pad.cursor = 0
-		game.pad.open(spot.tab)
-		return KEY_NONE
 	if spot.has("key"):
 		return KEY_ESCAPE if spot.key=="Esc" else OS.find_keycode_from_string(spot.key)
 	var same: bool = spot.row==at() and spot.get("pane",pane)==pane
 	pane = spot.get("pane",pane)
-	if kind=="pad":
-		game.pad.cursor = spot.row
-	elif kind in ["mounts","trunk","plot"]:
+	if kind in ["mounts","trunk","plot"]:
 		(game.plots.desk if kind=="plot" else game.car.bay).cursor = spot.row
 	else:
 		cursor = spot.row
@@ -123,12 +143,8 @@ func steer(code: int) -> int:
 	return code
 
 
-func flat_touch_portrait() -> bool:
-	return base==0 and kind=="pad" and Front.touch and size.x>0 and size.y>size.x
-
-
 func narrow() -> bool:
-	return base==0 and (size.x<=760 or flat_touch_portrait())
+	return base==0 and size.x<=760
 
 
 func at() -> int:
@@ -145,12 +161,14 @@ func choices() -> PackedStringArray:
 
 func _draw() -> void:
 	spots.clear()
-	if (kind.is_empty() and parting<=0) or kind=="front" or (kind=="pad" and not base and game.wrist.up()):
+	if kind=="pad":
+		if game.pad.tab>=0 and (base or not game.wrist.up()):
+			wrist_layout.paint(self,PadPages.build(game,"pad",at()))
+		return
+	if (kind.is_empty() and parting<=0) or kind=="front":
 		return
 	var compact := narrow()
 	small = base if base else (14 if compact else (roundi((26 if Front.touch else 21)*maxf(1,size.y/720)) if size.y>=700 else 17))
-	if flat_touch_portrait():
-		small = roundi(16.*maxf(1.,size.x/390.))
 	if kind=="talk" or parting>0:
 		draw_talk()
 		return
@@ -160,10 +178,6 @@ func _draw() -> void:
 	var wide := minf(1080*maxf(1,size.y/720),size.x-(28 if compact else (56 if base else 100)))
 	var high := minf(620*maxf(1,size.y/720),size.y-(28 if compact else (64 if base else 80)))
 	var inner := Rect2(((size-Vector2(wide,high))*.5).floor(),Vector2(wide,high))
-	if flat_touch_portrait():
-		# Thumbs owns the right rail: UP/DOWN/SELECT/CLOSE must not cover page targets.
-		var reserve:float=60.*preload("res://gameplay/thumbs_portrait_layout.gd").unit(size)
-		inner = Rect2(Vector2(14.,inner.position.y),Vector2(size.x-28.-reserve,high))
 	var page := PadPages.build(game,kind,at())
 	var top := header(inner,page)
 	var bottom := footer(inner,page)
@@ -213,41 +227,15 @@ func header(box: Rect2, page: Dictionary) -> float:
 	return y+small+34
 
 
-# Tabs sit on the bottom rule; the open one is boxed.
 func footer(box: Rect2, page: Dictionary) -> float:
-	if flat_touch_portrait():return portrait_pad_footer(box,page)
 	if Front.touch and kind in ["mounts","trunk"]:return preload("res://vehicles/vehicle_touch_actions.gd").paint(self,box,page.keys)
 	if Front.touch and kind=="pause":return preload("res://gameplay/pad_pause_actions.gd").paint(self,box,page.keys)
 	var y := box.end.y-small-4
-	if kind=="pad":
-		var letters: int = "".join(game.pad.TABS).length()+game.pad.TABS.size()*2
-		var x := box.position.x
-		for i in game.pad.TABS.size():
-			var each: float = box.size.x*(game.pad.TABS[i].length()+2)/letters
-			var word := HudArt.font().get_string_size(game.pad.TABS[i],HORIZONTAL_ALIGNMENT_LEFT,-1,small).x+(14 if narrow() else 28)
-			var tab := Rect2(roundf(x+(each-word)*.5),y-small*.5-7,roundf(word),small+14)
-			HudArt.line(self,Rect2(x,y,tab.position.x-x,2))
-			HudArt.line(self,Rect2(tab.end.x,y,x+each-tab.end.x,2))
-			HudArt.write(self,Vector2(tab.position.x,y+small*.36),game.pad.TABS[i],small,1,tab.size.x,HORIZONTAL_ALIGNMENT_CENTER)
-			# Retain the larger touch target within its own allocated tab cell.
-			var hit_cell := Rect2(x,tab.position.y-4,each,tab.size.y+8)
-			spots.append({"rect":tab.grow(4).intersection(hit_cell),"tab":i})
-			if i==game.pad.tab:
-				draw_rect(tab,Color(HudArt.INK,.16))
-				box_line(tab)
-			x += each
-		for edge in [box.position.x,box.end.x-2]:
-			HudArt.line(self,Rect2(edge,y-10,2,12))
-	else:
-		HudArt.line(self,Rect2(box.position.x,y,box.size.x,2))
-		for edge in [box.position.x,box.end.x-2]:
-			HudArt.line(self,Rect2(edge,y-10,2,12))
-	# Actions line up at the right, above the rule.
-	var actions: Array = page.keys.duplicate()
-	if kind=="pad":
-		actions.append(["Tab","Close"])
-	# Keep the action hit rectangles separated from the enlarged tab hit rectangles.
-	var row := y-small-10-(6 if kind=="pad" else 0)
+	HudArt.line(self,Rect2(box.position.x,y,box.size.x,2))
+	for edge in [box.position.x,box.end.x-2]:
+		HudArt.line(self,Rect2(edge,y-10,2,12))
+	var actions: Array = page.keys
+	var row := y-small-10
 	var x := box.end.x
 	for i in range(actions.size()-1,-1,-1):
 		var text: String = actions[i][1] if Front.touch else "%s) %s" % actions[i]
@@ -271,44 +259,6 @@ func draw_split(box: Rect2, page: Dictionary) -> void:
 		draw_rows(list,page.split[side],cursor if side==pane else -1,side)
 	var low: float = box.position.y+small+34+page.split[0].size()*(small+13.0)
 	paragraph(Vector2(box.position.x,low),page.note,box.size.x,1,box.end.y)
-
-
-# In phone portrait the flat PAD is a separate responsive view, not the
-# wearable's fixed base=24 page. Keep each existing action/tab and its own
-# touch rectangle; two rows of tabs avoid microscopic or overlapping labels.
-func portrait_pad_footer(box:Rect2,page:Dictionary)->float:
-	var phone_unit:float=maxf(1.,size.x/320.)
-	var gap:float=4.*phone_unit
-	var h:float=46.*phone_unit
-	var tabs:int=game.pad.TABS.size()
-	var tab_columns:int=3
-	var tab_rows:int=ceili(float(tabs)/float(tab_columns))
-	var tab_top:float=box.end.y-tab_rows*h-(tab_rows-1)*gap
-	var tab_w:float=(box.size.x-(tab_columns-1)*gap)/float(tab_columns)
-	for i:int in range(tabs):
-		var tile:=Rect2(Vector2(box.position.x+(i%tab_columns)*(tab_w+gap),tab_top+floori(float(i)/tab_columns)*(h+gap)),Vector2(tab_w,h))
-		var label:String=game.pad.TABS[i]
-		var width:float=HudArt.font().get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,small).x
-		var font_size:int=maxi(1,mini(small,floori(small*(tile.size.x-12.*phone_unit)/maxf(1.,width))))
-		if i==game.pad.tab:draw_rect(tile,Color(HudArt.INK,.16))
-		box_line(tile)
-		HudArt.write(self,tile.position+Vector2(0.,tile.size.y*.5+font_size*.36),label,font_size,1,tile.size.x,HORIZONTAL_ALIGNMENT_CENTER)
-		spots.append({"rect":tile,"tab":i})
-	var actions:Array=page.keys.duplicate()
-	actions.append(["Tab","Close"])
-	var columns:int=2
-	var count:int=ceili(float(actions.size())/float(columns))
-	var top:float=tab_top-gap-count*h-(count-1)*gap
-	var action_w:float=(box.size.x-gap)/float(columns)
-	for i:int in range(actions.size()):
-		var tile:=Rect2(Vector2(box.position.x+(i%columns)*(action_w+gap),top+floori(float(i)/columns)*(h+gap)),Vector2(action_w,h))
-		var label:String=actions[i][1]
-		var width:float=HudArt.font().get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,small).x
-		var font_size:int=maxi(1,mini(small,floori(small*(tile.size.x-12.*phone_unit)/maxf(1.,width))))
-		box_line(tile)
-		HudArt.write(self,tile.position+Vector2(0.,tile.size.y*.5+font_size*.36),label,font_size,1,tile.size.x,HORIZONTAL_ALIGNMENT_CENTER)
-		spots.append({"rect":tile,"key":actions[i][0]})
-	return top-12.*phone_unit
 
 
 # Speech stays on the picture: a soft fade, the line, then the replies.

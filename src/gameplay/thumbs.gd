@@ -11,7 +11,7 @@ var axis := Vector2.ZERO
 var sprint := false
 var aim := false
 var fire := false
-var hold := 0
+var gestures := preload("res://gameplay/thumb_gestures.gd").new()
 var stick := -1
 var gaze := -1
 var root := Vector2.ZERO
@@ -19,6 +19,7 @@ var held := {}
 var decisions := preload("res://gameplay/thumb_decisions.gd").new()
 var pads := []
 var mode := ""
+var inventory_id := 0
 var walk_focus := ""
 static var keys: RegEx
 
@@ -28,6 +29,9 @@ func setup(owner_front) -> void:
 	game = front.game
 	name = "Thumbs"
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# PlayerInput samples held vehicle actions at the default priority.
+	# Retire quick taps only after that poll.
+	process_physics_priority = 1
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	Input.emulate_mouse_from_touch = false
@@ -39,7 +43,12 @@ func setup(owner_front) -> void:
 
 
 func travel_desk_open() -> bool:
-	return is_instance_valid(game.watch) and is_instance_valid(game.watch.host) and is_instance_valid(game.watch.host.menu) and game.watch.host.menu.opened
+	# The host can own the title or travel desk before Watch exists, and
+	# throughout stock play. A canceled load can leave this node alive.
+	if not front.hosted_ui:
+		return false
+	var host = game.get_parent().get_parent()
+	return host.menu.opened or (host.startup and host.startup.title.visible)
 
 
 func current() -> String:
@@ -63,6 +72,7 @@ func current() -> String:
 
 func release() -> void:
 	mode = current()
+	inventory_id = game.bag.get_instance_id()
 	axis = Vector2.ZERO
 	sprint = false
 	aim = false
@@ -72,9 +82,17 @@ func release() -> void:
 	if held.values().has("bar"):
 		game.yard.bar.cancel()
 	held.clear()
+	gestures.reset()
 	decisions.reset()
 	game.yard.hand.pull = false
 	game.armory.aiming = false
+
+
+func sync_context() -> void:
+	# Loading replaces the inventory even when both saves are on foot
+	# with the same gun. No old finger should act on that new session.
+	if current()!=mode or game.bag.get_instance_id()!=inventory_id:
+		release()
 
 
 func _notification(what: int) -> void:
@@ -83,21 +101,15 @@ func _notification(what: int) -> void:
 
 
 func _process(_delta: float) -> void:
-	if current()!=mode:release()
+	sync_context()
 	lay()
 	decisions.validate(self)
 	queue_redraw()
 
 
 func _physics_process(_delta: float) -> void:
-	if current()!=mode:release()
-	hold = maxi(0,hold-1)
-	if aim and mode=="walk":
-		game.armory.aiming = game.armory.can_aim()
-	if fire and mode=="walk" and hold==0:
-		hold = REPEAT
-		settle_aim()
-		click(Vector2.ZERO)
+	sync_context()
+	gestures.tick(self)
 
 
 # Thumbs are coarse. A shot that would pass within a few degrees of a visible hostile is brought onto it.
@@ -231,10 +243,13 @@ func click(at: Vector2) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
-		if current()!=mode:release()
+		sync_context()
 		# Descendant input runs before the beta host. Let its open Desk
 		# receive this exact event after releasing any held game input.
-		if mode=="travel_desk":return
+		if mode=="travel_desk":
+			if gestures.stock_title(self,event):
+				get_viewport().set_input_as_handled()
+			return
 	if mode=="first_watch" and (event is InputEventScreenTouch or event is InputEventScreenDrag):
 		game.watch.handle(event)
 		get_viewport().set_input_as_handled()
@@ -243,86 +258,28 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		get_viewport().set_input_as_handled()
 		if mode=="page":
-			Layout.page_touch(game,event)
+			gestures.page_touch(game,event)
 			return
 		if event.pressed and not event.canceled:
 			press(event.index,event.position)
 		else:
 			lift(event.index,event.position,event.canceled)
+		sync_context()
 	elif event is InputEventScreenDrag:
 		get_viewport().set_input_as_handled()
 		drag(event.index,event.position,event.relative)
 
+
 func press(finger: int, at: Vector2) -> void:
-	lay()
-	# A second finger inside a captured bar must not fall through to a pad or gaze.
-	if held.get(finger,"")=="bar" or (mode=="build" and held.values().has("bar") and game.yard.bar.hit_bar(at)):
-		return
-	for item in pads:
-		if at.distance_to(item.at)<=item.r*1.18:
-			held[finger] = item.id
-			match item.id:
-				"fire":
-					fire = true
-					hold = 0
-				"aim": aim = not aim if mode=="walk" else true
-				"act": click(at)
-				"swap": GunShelf.cycle(game,key)
-				"gas","brake","hand","boost","bomb": pass
-				_: key(OS.find_keycode_from_string(item.id))
-			if item.id=="aim" and not aim:
-				game.armory.aiming = false
-			return
-	if mode=="build" and game.yard.bar.hit_bar(at):
-		if not held.has(finger) and finger!=stick and finger!=gaze and not held.values().has("bar") and game.yard.bar.press(at):
-			held[finger] = "bar"
-	elif mode not in ["walk","build","drive"]:
-		click(at)
-	elif at.x<size.x*.42:
-		if stick<0:
-			stick = finger
-			root = at
-	elif gaze<0:
-		gaze = finger
+	gestures.press(self,finger,at)
 
 
 func lift(finger: int, at := Vector2.INF, canceled := false) -> void:
-	if held.get(finger,"")=="bar":
-		if canceled:
-			game.yard.bar.cancel()
-		else:
-			game.yard.bar.lift(at)
-	if held.get(finger,"")=="fire":
-		fire = false
-	if held.get(finger,"")=="act":
-		game.yard.hand.pull = false
-	held.erase(finger)
-	if finger==stick:
-		stick = -1
-		axis = Vector2.ZERO
-		sprint = false
-	if finger==gaze:
-		gaze = -1
+	gestures.lift(self,finger,at,canceled)
 
 
 func drag(finger: int, at: Vector2, by: Vector2) -> void:
-	if finger==stick:
-		var pull := (at-root)/Layout.stick_radius(size)
-		axis = Vector2.ZERO if pull.length()<.16 else pull.limit_length()
-		sprint = pull.length()>1.35 and pull.y<-.8
-		# The ring follows a thumb that wanders, so turning back is immediate.
-		if pull.length()>1.7:
-			root = at-pull.limit_length(1.7)*Layout.stick_radius(size)
-	elif held.get(finger,"")=="bar":
-		game.yard.bar.drag(at)
-	elif finger==gaze or held.get(finger,"") in ["fire","act"]:
-		if mode=="drive":
-			game.car.look(by*(2.2/size.y*front.feel))
-		elif mode in ["walk","build"]:
-			var rate: float = 2.5/maxf(size.x,size.y)*front.feel*(.5 if aim else 1.0)
-			if game.targets.has(game.aim(40)):
-				rate *= .6
-			game.player.look(by*rate)
+	gestures.drag(self,finger,at,by)
 
 
 # Assaults are called from the yard, not from down the highway.

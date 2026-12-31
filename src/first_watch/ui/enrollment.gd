@@ -2,6 +2,7 @@ extends "res://first_watch/ui/panel.gd"
 
 signal signed(profile: Dictionary)
 signal leave
+const Identity = preload("res://first_watch/ui/identity.gd")
 const Cast = preload("res://first_watch/story/roster.gd")
 const Actor = preload("res://first_watch/actors/actor.gd")
 const Flag = preload("res://first_watch/ui/colors.gd")
@@ -158,9 +159,18 @@ func _click(id: String) -> void:
 	update_model()
 
 
+func ink(r: Rect2, words: String, font: Font, px: int, color: Color, align := 0, shade := false) -> void:
+	if compact_layout and page<=1:
+		Identity.mobile_text(self,r,words,font,px,color,align,shade)
+	else:
+		super(r,words,font,px,color,align,shade)
+
+
 func keypress(code: int, event: InputEvent) -> bool:
 	if code in [KEY_ESCAPE,KEY_BACKSPACE,KEY_Q]:
 		activate("back")
+	elif page<=1 and Identity.navigate(self,code):
+		return true
 	elif code==KEY_E or (code in [KEY_ENTER,KEY_KP_ENTER] and not using_pad and not cursor in ["name","company","back"]):
 		activate("next")
 	elif code in [KEY_Z,KEY_X] and page!=2:
@@ -169,6 +179,8 @@ func keypress(code: int, event: InputEvent) -> bool:
 		activate("turn_left")
 	elif code==KEY_BRACKETRIGHT and page!=2:
 		activate("turn_right")
+	elif compact_layout and page in [2,3] and preload("res://first_watch/ui/convoy_registration.gd").compact_key(self,code):
+		return true
 	elif code in [KEY_LEFT,KEY_RIGHT,KEY_A,KEY_D]:
 		var key := cursor.trim_prefix("-").trim_prefix("+")
 		var way := -1 if code in [KEY_LEFT,KEY_A] else 1
