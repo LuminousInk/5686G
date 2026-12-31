@@ -1,0 +1,103 @@
+name: PR158 Picture runtime dependency boundary and actual Waco check
+on:
+  push:
+    branches: [review/pr158-picture-runtime-dependency-boundary-r001]
+    paths: [.github/workflows/pr158-picture-runtime-dependency-boundary-r001.yml]
+permissions:
+  contents: read
+jobs:
+  native-boundary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 04c8df2f0aeb99f0c0c57fd10c41028c14aa8ff6
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact source-only boundary pin
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 04c8df2f0aeb99f0c0c57fd10c41028c14aa8ff6
+          test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p')" = 4d7715ede0284975a3841ff748e45afbc50a1e1e
+          test "$(git rev-parse HEAD:src/gameplay/picture.gd)" = 9f855951de1b19637f2a183edcb561d0a008fabf
+          test "$(git rev-parse HEAD:tools/waco_exchange/stage.py)" = e519c234dd77944e8be99ed5ce889cd027347f81
+          test "$(git rev-parse HEAD:src/ui/game_settings.gd)" = 09273138f8d1a396b099fc555e2d5f677c28a313
+          test "$(git rev-parse HEAD:src/story/hours.gd)" = a900bc64ba8695f00aff35b21bf7f1b59a94bfc7
+          test -z "$(git status --porcelain)"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Required exact Python library
+        run: python -m pip install Pillow==13.0.0
+      - name: Install original software Vulkan and display
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Official exact Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | grep '^4.6.3.stable.official.7d41c59c4'
+      - name: Actual original seven Waco tests and both resolver scenes
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache"
+          python tools/waco_exchange/test_shared_salvage.py -v 2>&1 | tee "$RUNNER_TEMP/waco-closure.log"
+          grep -Fq 'Ran 7 tests' "$RUNNER_TEMP/waco-closure.log"
+          grep -Fxq 'OK' "$RUNNER_TEMP/waco-closure.log"
+          grep -Fxq 'PASS resolver res://first_watch/kit/barrel.glb placements 1' "$RUNNER_TEMP/waco-closure.log"
+          grep -Fxq 'PASS resolver res://first_watch/kit/case.glb placements 1' "$RUNNER_TEMP/waco-closure.log"
+          if grep -E 'skipped|SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/waco-closure.log"; then exit 1; fi
+      - name: Exact clean full public source import
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/picture-import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/picture-import.log"; then exit 1; fi
+      - name: Real ordinary atmosphere and quality transition fixture
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache"
+          LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 godot --headless --fixed-fps 60 --path src --script res://tests/yard_atmosphere.gd 2>&1 | tee "$RUNNER_TEMP/atmosphere-boundary.log"
+          grep -Eq '^ATMOSPHERE_RESULT passed=[1-9][0-9]* failed=0$' "$RUNNER_TEMP/atmosphere-boundary.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/atmosphere-boundary.log"; then exit 1; fi
+      - name: Native actual setting resolution in Forward Plus and same retained setting
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache"
+          cat > "$RUNNER_TEMP/picture-quality.gd" <<'GD'
+          extends SceneTree
+          class NoFront:
+              extends RefCounted
+              var front: Node = null
+          func _initialize() -> void:
+              var expected := int(GameSettings.value("quality"))
+              var actual := Picture.sky_detail(NoFront.new())
+              var same := not Picture.simple() and actual == expected
+              print("PICTURE_RUNTIME_QUALITY expected=",expected," actual=",actual," forward=",not Picture.simple()," pass=",same)
+              quit(0 if same else 1)
+          GD
+          export LP_NUM_THREADS=2 LIBGL_ALWAYS_SOFTWARE=1
+          xvfb-run -a godot --rendering-method forward_plus --path src --resolution 640x360 --script "$RUNNER_TEMP/picture-quality.gd" 2>&1 | tee "$RUNNER_TEMP/picture-quality.log"
+          grep -Eq '^PICTURE_RUNTIME_QUALITY expected=([0-2]) actual=\1 forward=true pass=true$' "$RUNNER_TEMP/picture-quality.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/picture-quality.log"; then exit 1; fi
+          git diff HEAD --exit-code
+          echo ACTUAL_PICTURE_BOUNDARY_WACO_AND_QUALITY_PASS
