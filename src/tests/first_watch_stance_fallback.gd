@@ -29,7 +29,7 @@ func settle() -> void:
 
 func mappings(actor, id: String) -> void:
 	var player: AnimationPlayer = actor.anim
-	var key := STANCE.WALK if id=="deacon" else STANCE.IDLE
+	var key := STANCE.WALK if id=="deacon" else &"Pistol_Idle_Loop"
 	var action := "walk" if id=="deacon" else "rest"
 	var raw := player.get_animation(action)
 	var lib := AnimationLibrary.new()
@@ -51,11 +51,53 @@ func mappings(actor, id: String) -> void:
 	check(not STANCE.compatible(lib,key,actor.skel),id+" nonexistent bone rejected")
 	altered.remove_track(bone)
 	check(not STANCE.compatible(lib,key,actor.skel),id+" incomplete leg motion rejected")
-	if player.has_animation_library("watch"):
+	check(not player.has_animation_library("watch") and actor.stance.prop==null,id+" motion files cannot authorize a prop")
+	# Exercise optional motion only in this isolated rig test. No model is
+	# mounted and no campaign actor or equipment is modified.
+	var path := STANCE.LIBRARY % actor.BODIES[actor.form]
+	if FileAccess.file_exists(path):
+		var extra := load(path) as AnimationLibrary
+		if not STANCE.compatible(extra,key,actor.skel):
+			check(false,id+" mapped motion is compatible")
+			return
+		player.add_animation_library("trial",extra)
+		player.play("trial/"+key,.0)
+		var start: Vector3
+		var travel := .0
+		var error := .0
+		for i in 12:
+			player.seek(extra.get_animation(key).length*i/12.,true)
+			var hand: Vector3 = actor.point("hand_r").origin
+			if i==0:
+				start = hand
+			travel = maxf(travel,start.distance_to(hand))
+			if id=="deacon":
+				error = maxf(error,wrist_targets(actor))
+		check(travel>.001 and actor.stance.prop==null,id+" isolated "+key+" moves the original hand")
+		if id=="deacon":
+			check(error<.01,"mapped carry can reach authored wrist coordinates")
 		actor.pose("talk",.0)
-		player.remove_animation_library("watch")
+		player.remove_animation_library("trial")
 	actor.pose(action,.0)
 	check(player.current_animation==action and player.get_animation(action)==raw,id+" embedded clip remains available")
+
+
+# Check reach against existing wrist coordinates only. No private mesh or
+# substitute geometry is involved, so this cannot verify visual fit.
+func wrist_targets(actor) -> float:
+	var probe := STANCE.new()
+	var s: Skeleton3D = actor.skel
+	var worst := .0
+	for amount in [.0,1.]:
+		probe.lowered = amount
+		var frame: Transform3D = s.global_transform*probe.rifle_frame(s)
+		probe.rifle_contacts(frame)
+		for side in ["r","l"]:
+			probe._arm(s,s.global_transform.affine_inverse(),side,probe.points[side])
+			var at: Array = HeldHands.GRIP if side=="r" else HeldHands.GUARD
+			worst = maxf(worst,actor.point("hand_"+side).origin.distance_to(frame*at[0]))
+	probe.free()
+	return worst
 
 
 func run() -> void:
@@ -74,7 +116,7 @@ func run() -> void:
 		PREFS.options.motion = 1
 		actor.rotate_y(.85)
 		await settle()
-		check(actor.action=="rest" and actor.stance.prop.is_visible_in_tree(),id+" reduced motion avoids the step")
+		check(actor.action=="rest" and actor.stance.prop==null,id+" reduced motion avoids the step")
 		PREFS.options.motion = 0
 		post.hide()
 		actor.anim.active = false
@@ -86,16 +128,24 @@ func run() -> void:
 		check(actor.action=="rest" and actor.stance.hip_lag==.0,id+" hidden turns do not replay on return")
 		actor.reach.grip("r",actor.point("hand_r").origin,Vector3.BACK,Vector3.LEFT)
 		await settle()
-		check(not actor.stance.prop.visible and actor.reach.miss.has("r"),id+" original reach takes priority")
+		check(actor.stance.points.is_empty() and actor.reach.miss.has("r"),id+" original reach takes priority")
 		actor.reach.release()
 		await settle()
-		check(actor.stance.prop.visible and actor.stance.miss.r<.01,id+" stance restored after release")
+		check(actor.stance.prop==null and actor.reach.points.is_empty(),id+" unarmed stance restored after release")
 		actor.rotate_y(.85)
 		await settle()
 		check(actor.action=="walk",id+" ordinary full motion starts a step")
 		actor.pose("talk")
 		await settle()
 		check(actor.action=="talk" and not actor.stance.stepping,id+" speech interrupts the turn")
+		if id=="deacon":
+			var error := .0
+			for clip in ["rest","walk","talk"]:
+				actor.pose(clip,.0)
+				for i in 20:
+					actor.anim.seek(actor.anim.get_animation(clip).length*i/20.,true)
+					error = maxf(error,wrist_targets(actor))
+			check(error<.01,"Deacon can reach existing wrist coordinates in both poses across three clips")
 		post.queue_free()
 		await settle()
 	PREFS.options.motion = original

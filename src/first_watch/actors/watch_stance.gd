@@ -3,64 +3,78 @@ extends "res://first_watch/actors/reach.gd"
 # After the usual face / spine modifier, keep both the visible prop and
 # hand targets in the same animated shoulder frame. No changes to equipment,
 # inventory, collision, camp posts or the actor's main interaction hands.
-const KIT := {"deacon":"longarm","pilar":"pistol"}
+const ORIGINAL = preload("res://private_preview/aer9_pack.gd")
 const POSES := ["rest","low","walk","talk"]
 const SOLES = preload("res://first_watch/actors/boot_contact.gd")
 const PREFS = preload("res://first_watch/ui/preferences.gd")
 const LIBRARY := "res://archive/first_watch/%s_watch.res"
 const WALK := &"Walk_Carry_Loop"
-const IDLE := &"Pistol_Idle_Loop"
 var boots
 var prop: Node3D
-var rifle := false
 var last_heading := .0
 var hip_lag := .0
 var stepping := false
 var released := .0
 var lowered := .0
-var carrying := true
+var posing := true
 
 
 static func attach(actor, id: String):
-	if not KIT.has(id):
-		return null
-	var path: String = "res://first_watch/kit/"+KIT[id]+".glb"
-	if not ResourceLoader.exists(path,"PackedScene"):
+	if id not in ["deacon","pilar"]:
 		return null
 	var s: Skeleton3D = actor.skel
 	for bone in ["pelvis","spine_01","upperarm_r","lowerarm_r","hand_r","upperarm_l","lowerarm_l","hand_l"]:
 		if s.find_bone(bone)<0:
 			return null
-	var scene := load(path) as PackedScene
-	if not scene:
-		return null
-	var model := scene.instantiate()
-	if not model is Node3D or not has_geometry(model):
-		model.free()
-		return null
 	var stance := new()
 	stance.name = "WatchStance"
-	stance.rifle = id=="deacon"
-	stance.prop = model
 	stance.boots = SOLES.new()
 	stance.boots.bind(s)
 	stance.last_heading = actor.rotation.y
 	s.add_child(stance)
-	stance.add_child(model)
-	model.hide()
-	var library := LIBRARY % actor.BODIES[actor.form]
-	if ResourceLoader.exists(library,"AnimationLibrary"):
-		var extra := load(library) as AnimationLibrary
-		if compatible(extra,WALK if stance.rifle else IDLE,s):
-			actor.anim.add_animation_library("watch",extra)
+	if id=="deacon" and ORIGINAL.loaded:
+		stance.resolve_original(actor)
 	return stance
 
 
-static func has_geometry(model: Node3D) -> bool:
-	for part in model.find_children("*","MeshInstance3D",true,false):
-		if part.mesh and part.mesh.get_surface_count()>0:
-			return true
-	return false
+# Reuse only the exact pack already verified and selected by the armory.
+# Never initiate a private mount, use an archive slot substitute, or attach
+# a first-person rig with hands. No qualified original sidearm is bound.
+func resolve_original(actor) -> void:
+	var camp: Node = actor.get_parent().get_parent()
+	if not ORIGINAL.loaded or not camp or not "game" in camp or not is_instance_valid(camp.game):
+		return
+	var armory = camp.game.armory
+	if not is_instance_valid(armory):
+		return
+	for spec in armory.weapons:
+		if spec.id!="ember" or spec.mesh_path!=ORIGINAL.SCENE:
+			continue
+		var model := Visuals.mount(self,spec,["Cell","MuzzlePoint"])
+		if not model:
+			return
+		if not fitted(model):
+			model.free()
+			return
+		prop = model
+		prop.hide()
+		var library := LIBRARY % actor.BODIES[actor.form]
+		if ResourceLoader.exists(library,"AnimationLibrary"):
+			var extra := load(library) as AnimationLibrary
+			if compatible(extra,WALK,actor.skel):
+				actor.anim.add_animation_library("watch",extra)
+		return
+
+
+# prepare_aer9.py places the grip at the origin, facing -Z in metres.
+static func fitted(model: Node3D) -> bool:
+	if model.scene_file_path!=ORIGINAL.SCENE or not model.transform.is_equal_approx(Transform3D.IDENTITY):
+		return false
+	var cell := model.find_child("Cell",true,false) as MeshInstance3D
+	var tip := model.find_child("MuzzlePoint",true,false) as Node3D
+	return cell and cell.mesh and cell.mesh.get_surface_count()>0 and tip and tip.get_parent()==model \
+		and tip.position.distance_to(Vector3(0,.0945,-.56295))<.005 \
+		and model.find_children("*","Skeleton3D",true,false).is_empty()
 
 
 # A partial or stale local bake must not override a working embedded loop.
@@ -93,12 +107,9 @@ static func compatible(extra: AnimationLibrary, key: StringName, s: Skeleton3D) 
 # The public rigs already carry Idle_Loop, Walk_Loop and Idle_Talking_Loop.
 # The optional library contains only mapped motion, never a mannequin.
 func clip(player: AnimationPlayer, id: String) -> String:
-	var extra := ""
-	if id=="rest" and not rifle:
-		extra = "watch/"+IDLE
-	elif id=="walk" and rifle:
-		extra = "watch/"+WALK
-	return extra if extra and player.has_animation(extra) else id
+	if prop and id=="walk" and player.has_animation("watch/"+WALK):
+		return "watch/"+WALK
+	return id
 
 
 # Camp bodies pivot at fixed marks. Respond to the actual turn, keeping
@@ -126,13 +137,13 @@ func step(actor, delta: float) -> void:
 			# The longer carry stride needs time for the rear boot to settle.
 			actor.pose("rest",.32)
 			stepping = false
-	carrying = actor.action in POSES and actor.reach.points.is_empty()
+	posing = actor.action in POSES and actor.reach.points.is_empty()
 	# A visitor crossing behind the post can swing its heading by nearly
 	# half a turn in a few frames. Let the shoulders lead the boot pivot.
 	if stepping and free_to_turn:
 		hip_lag -= turn
-	hip_lag = clampf(move_toward(hip_lag,.0,delta*5.6),-1.12,1.12) if carrying and free_to_turn else .0
-	if carrying and free_to_turn:
+	hip_lag = clampf(move_toward(hip_lag,.0,delta*5.6),-1.12,1.12) if posing and free_to_turn else .0
+	if posing and free_to_turn:
 		boots.turn(stepping,delta)
 	else:
 		boots.reset()
@@ -143,8 +154,9 @@ func _process_modification() -> void:
 	var s := get_skeleton()
 	if not s or not is_visible_in_tree():
 		return
-	prop.visible = carrying
-	if not carrying:
+	if prop:
+		prop.visible = posing
+	if not posing:
 		return
 	if not is_zero_approx(hip_lag):
 		var hips := s.find_bone("pelvis")
@@ -155,24 +167,31 @@ func _process_modification() -> void:
 		upper.basis = Basis(Vector3.UP,-hip_lag*.58)*upper.basis
 		s.set_bone_global_pose(spine,upper)
 	boots.ground(s)
+	if prop:
+		prop.transform = rifle_frame(s)
+		rifle_contacts(prop.global_transform)
+		super._process_modification()
+
+
+func rifle_frame(s: Skeleton3D) -> Transform3D:
 	var left := s.get_bone_global_pose(s.find_bone("upperarm_l")).origin
 	var right := s.get_bone_global_pose(s.find_bone("upperarm_r")).origin
 	var center := (left+right)*.5
 	var turn := (left-right).slide(Vector3.UP).normalized()
 	var chest := Basis(turn,Vector3.UP,turn.cross(Vector3.UP))
 	var ease := smoothstep(.0,1.,lowered)
-	# Visual contacts measured in the two existing kit meshes' local space.
-	var pivot := Vector3(-.014,.0,.0) if rifle else Vector3(-.016,.004,.012)
-	var palm := Vector3(-.126,-.248-.044*ease,.245) if rifle else Vector3(-.218,-.31-.046*ease,.242)
-	var tilt := .41+.35*ease if rifle else .81+.29*ease
-	var swivel := 1.14 if rifle else -.52
-	var frame := chest*Basis(Vector3.UP,swivel)*Basis(Vector3.RIGHT,tilt)
-	var size := .54 if rifle else .36
-	prop.transform = Transform3D(frame.scaled(Vector3.ONE*size),center+chest*palm-frame*pivot*size)
-	var axes := prop.global_basis.orthonormalized()
-	curl.r = 1.02 if rifle else 1.18
-	grip("r",prop.to_global(pivot),axes.z,-axes.x)
-	if rifle:
-		curl.l = .87
-		grip("l",prop.to_global(Vector3(.02,.136,.476)),-axes.x,-axes.y)
-	super._process_modification()
+	var palm := Vector3(-.126,-.212-.036*ease,.229)
+	var frame := chest*Basis(Vector3.UP,1.14)*Basis(Vector3.RIGHT,.28+.18*ease)
+	return Transform3D(frame*Basis(Vector3.UP,PI),center+chest*palm)
+
+
+# The approved visual's existing hand data specifies wrists. Reach solves
+# from a palm target, so add its rest-space offset in the requested basis.
+func rifle_contacts(frame: Transform3D) -> void:
+	curl.r = 1.02
+	curl.l = .87
+	for side in ["r","l"]:
+		var at: Array = HeldHands.GRIP if side=="r" else HeldHands.GUARD
+		grip(side,frame*at[0],frame.basis*at[1],frame.basis*at[2])
+		var palm := Vector3(-.095 if side=="r" else .095,-.018,.023)
+		points[side][0] += points[side][1]*palm

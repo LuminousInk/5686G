@@ -106,16 +106,17 @@ func opening() -> bool:
 		var actor = watch.camp.actors[id]
 		if not check(actor.stance!=null and actor.skel.get_bone_count()==65 and actor.anim.has_animation("walk"),id+" original rig and UAL walk"):
 			return false
-		var kit := "longarm" if id=="deacon" else "pistol"
-		check(actor.stance.prop.scene_file_path=="res://first_watch/kit/"+kit+".glb",id+" original kit scene")
-		var sex := "male" if id=="deacon" else "female"
-		var baked := FileAccess.file_exists("res://archive/first_watch/"+sex+"_watch.res")
-		check(actor.anim.has_animation_library("watch")==baked,id+" uses available motion library or embedded fallback")
+		var model: Node3D = actor.stance.prop
+		var equipped := model!=null
+		var exact: bool = id=="deacon" and actor.stance.ORIGINAL.loaded and equipped and actor.stance.fitted(model)
+		check((not equipped or exact) and actor.stance.get_child_count()==int(equipped),id+" only a verified fitted original can attach")
+		var baked: bool = exact and FileAccess.file_exists("res://archive/first_watch/male_watch.res")
+		check(actor.anim.has_animation_library("watch")==baked,id+" motion alone never equips a weapon")
 		var part: MeshInstance3D = actor.skel.find_child("CoatFeet*",false,false)
-		var hands: MeshInstance3D = actor.skel.get_node("Hands")
-		records[id] = {"frames":0,"clips":{},"baked":baked,"floor":0.,"miss":0.,"skin":0.,"height":0.,
-			"slide":0.,"previous":[],"support":0,"release":0,
-			"last":"","age":0,"feet":part.mesh.surface_get_arrays(0),"hands":hands.mesh.surface_get_arrays(0),"bind":part.skin}
+		records[id] = {"frames":0,"clips":{},"baked":baked,"floor":0.,"miss":0.,"height":0.,
+			"slide":0.,"previous":[],"support":0,"release":0,"arms":{},"unchanged":true,
+			"last":"","age":0,"feet":part.mesh.surface_get_arrays(0),"bind":part.skin}
+		actor.reach.modification_processed.connect(record_arms.bind(id))
 		actor.stance.modification_processed.connect(sample.bind(id))
 	await press(KEY_ENTER)
 	await press(KEY_ENTER)
@@ -146,32 +147,34 @@ func opening() -> bool:
 	return check(watch.game.convoy.active() and watch.opening.phase=="" and not watch.busy(),"signed manifest and free camp input")
 
 
-# Read modified bones before Godot restores the underlying clip. Skin every
-# boot and hand vertex at sampled frames independently of the runtime probes.
+# Record the actual UAL arm rotations before the stance modifier runs.
+func record_arms(id: String) -> void:
+	var s: Skeleton3D = watch.camp.actors[id].skel
+	for name in ["upperarm_l","lowerarm_l","hand_l","upperarm_r","lowerarm_r","hand_r"]:
+		var index := s.find_bone(name)
+		records[id].arms[index] = s.get_bone_pose_rotation(index)
+
+
+# Skin every boot vertex at sampled frames, independent of runtime probes.
 func sample(id: String) -> void:
 	var actor = watch.camp.actors[id]
 	var r: Dictionary = records[id]
 	var s: Skeleton3D = actor.skel
 	var prop: Node3D = actor.stance.prop
-	if not prop.is_visible_in_tree():
-		return
 	r.frames += 1
 	if id=="deacon":
 		measure_turn(s,r,actor.action=="walk")
 	var clip: String = actor.anim.current_animation
 	r.clips[clip] = int(r.clips.get(clip,0))+1
-	var targets: Array[Vector3] = []
-	for side in ["r","l"] if id=="deacon" else ["r"]:
-		var bone := s.find_bone("hand_"+side)
-		var pose := s.get_bone_global_pose(bone)
-		var palm := Vector3(-.095 if side=="r" else .095,-.018,.023)
-		var contact := pose.origin+pose.basis*s.get_bone_global_rest(bone).basis.inverse()*palm
-		var point := Vector3(-.016,.004,.012)
-		if id=="deacon":
-			point = Vector3(-.014,0,0) if side=="r" else Vector3(.02,.136,.476)
-		var target := s.to_local(prop.to_global(point))
-		targets.append(target)
-		r.miss = maxf(r.miss,contact.distance_to(target))
+	if prop:
+		for side in ["r","l"]:
+			var at: Array = HeldHands.GRIP if side=="r" else HeldHands.GUARD
+			var wrist := s.get_bone_global_pose(s.find_bone("hand_"+side)).origin
+			r.miss = maxf(r.miss,wrist.distance_to(s.to_local(prop.to_global(at[0]))))
+	else:
+		for index in r.arms:
+			if not s.get_bone_pose_rotation(index).is_equal_approx(r.arms[index]):
+				r.unchanged = false
 	r.age = r.age+1 if r.last==clip else 0
 	r.last = clip
 	if r.frames%24!=1 and r.age>18:
@@ -188,13 +191,6 @@ func sample(id: String) -> void:
 	r.floor = maxf(r.floor,absf(minf(soles.x,soles.y)))
 	if actor.action=="walk":
 		r.height = maxf(r.height,absf(soles.x-soles.y))
-	var nearest := [INF,INF]
-	for i in r.hands[Mesh.ARRAY_VERTEX].size():
-		var point := skin_vertex(r.hands,mats,i)
-		for j in targets.size():
-			nearest[j] = minf(nearest[j],point.distance_to(targets[j]))
-	for j in targets.size():
-		r.skin = maxf(r.skin,nearest[j])
 
 
 # Track the lower ankle-to-ball midpoint in world space through the turn
@@ -247,13 +243,13 @@ func run() -> void:
 		await press(KEY_E)
 		for i in 40:
 			await process_frame
-		check(watch.chat.person==id and actor.anim.current_animation=="talk" and actor.stance.prop.is_visible_in_tree(),id+" enters actual conversation")
+		check(watch.chat.person==id and actor.anim.current_animation=="talk",id+" enters actual conversation")
 		await press(KEY_F1)
 		var position: float = actor.anim.current_animation_position
-		var transform: Transform3D = actor.stance.prop.transform
+		var lowered: float = actor.stance.lowered
 		for i in 6:
 			await process_frame
-		check(watch.pause.visible and actor.anim.current_animation_position==position and actor.stance.prop.transform==transform,id+" pause holds the grip")
+		check(watch.pause.visible and actor.anim.current_animation_position==position and actor.stance.lowered==lowered,id+" pause holds the pose")
 		await press(KEY_ESCAPE)
 		for i in 4:
 			await process_frame
@@ -263,7 +259,7 @@ func run() -> void:
 			if actor.action=="rest":
 				break
 			await process_frame
-		var rest := "watch/Pistol_Idle_Loop" if r.baked and id=="pilar" else "rest"
+		var rest := "rest"
 		var looped := false
 		for i in 320:
 			var before: float = actor.anim.current_animation_position
@@ -272,18 +268,22 @@ func run() -> void:
 				looped = true
 				break
 		check(looped and watch.chat.person==id,id+" listening clip loops in the live conversation")
-		check(actor.action=="rest" and actor.anim.current_animation==rest and actor.stance.prop.is_visible_in_tree(),id+" settles while listening")
+		check(actor.action=="rest" and actor.anim.current_animation==rest,id+" settles while listening")
 		await press(KEY_ESCAPE)
 		for i in 50:
 			await process_frame
-		check(not watch.chat.person and post.global_position==origin and actor.anim.current_animation==("rest" if id=="deacon" else "low") and actor.stance.prop.is_visible_in_tree(),id+" returns to original post and pose")
-		print("WATCH_CONTACT ",id," frames=",r.frames," clips=",r.clips," floor=",r.floor," palm=",r.miss," skin=",r.skin," step=",r.height)
+		check(not watch.chat.person and post.global_position==origin and actor.anim.current_animation==("rest" if id=="deacon" else "low"),id+" returns to original post and pose")
+		print("WATCH_CONTACT ",id," frames=",r.frames," clips=",r.clips," floor=",r.floor," equipped=",actor.stance.prop!=null," step=",r.height)
 		check(r.frames>100 and r.clips.has("talk") and r.floor<.015,id+" skinned support boot within 15 mm")
-		check(r.miss<.01 and r.skin<.035,id+" moving palm and weighted hand stay on the prop")
+		if actor.stance.prop:
+			check(actor.stance.prop.is_visible_in_tree() and r.miss<.01,id+" original wrist contacts within 10 mm")
+		else:
+			check(r.arms.size()==6 and r.unchanged and actor.stance.points.is_empty(),id+" original unarmed arm and hand tracks preserved")
 		if id=="deacon":
 			print("WATCH_PIVOT peak_midfoot_travel=",r.slide)
 			check(r.slide<.05,"support midpoint moves under 5 cm per frame at 60 Hz")
 			check(r.height>.02 and r.clips.has("watch/Walk_Carry_Loop" if r.baked else "walk"),"turn steps with expected clip and visible foot lift")
+		actor.reach.modification_processed.disconnect(record_arms.bind(id))
 		actor.stance.modification_processed.disconnect(sample.bind(id))
 	print("WATCH_STANCE_RESULT passed=%d failed=%d" % [passed,failed])
 	if failed:
