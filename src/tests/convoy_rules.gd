@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Orders = preload("res://first_watch/play/commission.gd")
+const DialoguePlan = preload("res://first_watch/play/conversation.gd")
 
 
 static func run(game, check: Callable) -> void:
@@ -41,6 +42,7 @@ static func run(game, check: Callable) -> void:
 		copy.restore(saved,2)
 		crew_ok = crew_ok and copy.snapshot()==state.snapshot() and copy.day==state.day
 	check.call(crew_ok, "All six leads point to real sectors. First patrol pays once and the chosen road survives a round trip")
+	_check_route_switch(game,check)
 	var camp := open_ledger(game)
 	check.call(camp.days("water")==3 and camp.days("food")==6 and not camp.advance(),
 		"Seven survivors have three days of water and six of food. No time passes without an order")
@@ -142,6 +144,28 @@ static func check_first_repair(camp: CampLedger, check: Callable) -> void:
 		"One breaker wakes Randy once and reveals the remaining reactor costs")
 	check.call(camp.bag.scrap([{"metal_scrap":1},{"metal_scrap":2}],metal)
 		and camp.count("metal_scrap")==21,"The combined bonus applies once per batch")
+
+
+# One provisional route can be replaced, but cargo is paid only at dawn.
+static func _check_route_switch(game,check: Callable) -> void:
+	var changes := open_ledger(game)
+	var untouched := changes.bag.stock.duplicate()
+	var labels_ok := (DialoguePlan.plan_label("lyle","")=="Mark Taylor fabrication plant for tomorrow."
+		and DialoguePlan.plan_label("lyle","lyle")=="What will you bring back?"
+		and DialoguePlan.plan_label("deacon","lyle")=="Switch to New Austin Capitol tomorrow.")
+	for lead in ConvoyState.CREW:
+		var other: String = "deacon" if lead=="lyle" else "lyle"
+		labels_ok = (labels_ok and DialoguePlan.plan_label(lead,other).begins_with("Switch to ")
+			and DialoguePlan.plan_label(lead,lead)=="What will you bring back?")
+	var switched := changes.listen("lyle") and changes.choose("lyle") and changes.listen("deacon") and changes.choose("deacon")
+	check.call(labels_ok and switched and changes.record.heard==["lyle","deacon"]
+		and changes.record.route=="deacon" and changes.record.tracked=="fire"
+		and changes.bag.stock==untouched and changes.forecast()=={"ammo":18,"wood_scrap":8,"metal_scrap":5,"water":-7,"food":-7}
+		and changes.advance() and changes.count("ammo")==42 and changes.count("wood_scrap")==12
+		and changes.count("metal_scrap")==13 and changes.count("circuitry")==0
+		and changes.count("water")==14 and changes.count("food")==35
+		and not changes.choose("lyle") and changes.record.route=="deacon",
+		"Switching a heard lead clearly replaces one order, preserves the other clue and pays only the chosen cargo at dawn")
 
 
 static func open_ledger(game) -> CampLedger:
