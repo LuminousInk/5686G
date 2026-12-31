@@ -48,14 +48,19 @@ func _next() -> void:
 		answers.ask = w.book.leads[person].ask
 	if line=="echo":
 		answers.again = "Tell me about the "+Cast.CLAIMS[person][3].to_lower().trim_prefix("a ")+"."
-	if w.game.convoy.route!=person:
-		answers.plan = "Mark "+Cast.CLAIMS[person][1]+" for tomorrow."
-	else:
-		answers.plan = "What will you bring back?"
+	answers.plan = plan_label(person,w.game.convoy.route)
 	if person=="ticket":
 		answers.trade = "What do we have to trade?"
 	answers.bye = "I’ll be back."
 	w.sub.speak(person,text,"","bye",answers)
+
+
+# Choosing a different lead replaces one order, never sends a second crew.
+static func plan_label(id: String, current: String) -> String:
+	if current==id:
+		return "What will you bring back?"
+	var destination: String = Cast.CLAIMS[id][1]
+	return "Mark "+destination+" for tomorrow." if current.is_empty() else "Switch to "+destination+" tomorrow."
 
 
 func advance(id: String) -> void:
