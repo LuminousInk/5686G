@@ -1250,7 +1250,7 @@
           "player": {
             "properties": {
               "hp": {
-                "maximum": 315
+                "maximum": 350
               }
             }
           },
@@ -1261,6 +1261,31 @@
                   "hp": {
                     "maximum": 280
                   }
+                }
+              }
+            }
+          }
+        },
+        "if": {
+          "properties": {
+            "player": {
+              "properties": {
+                "hp": {
+                  "minimum": 316
+                }
+              }
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "runtime": {
+              "required": [
+                "plots"
+              ],
+              "properties": {
+                "plots": {
+                  "minItems": 14
                 }
               }
             }

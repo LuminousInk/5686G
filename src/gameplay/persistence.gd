@@ -55,6 +55,15 @@ static func kept(quest: QuestEngine) -> Dictionary:
 	return flags
 
 
+# F5 and automatic checkpoints must pass the same checks as Continue.
+# Keep the original encoded bytes, since preparation converts atlas poses.
+func _prepare(text: String, legacy := false, temple := false) -> Dictionary:
+	var prepared := preload("res://gameplay/save_preflight.gd").prepare(game,text,legacy,temple)
+	if prepared.is_empty() or (slot==ConvoyState.SLOT)!=prepared.convoy.active():
+		return {}
+	return prepared
+
+
 func save_game() -> bool:
 	# The signed convoy has its own slot; do not overwrite an ordinary campaign or pre-sign draft.
 	if (slot==ConvoyState.SLOT)!=game.convoy.active() or (game.watch and not game.convoy.active()):
@@ -62,19 +71,18 @@ func save_game() -> bool:
 	if game.car.driving or game.yard.defense.active or game.hp==0:
 		return false
 	var text := JSON.stringify(snapshot(),"",true,true)
-	var doc := SaveManager.decode(text)
-	if doc.is_empty() or not game.car.bay.valid(doc.runtime.vehicle,game.progress) or not game.yard.saved_car_clear(doc.runtime.vehicle,doc.buildings,true):
-		return false
-	if not preload("res://world/sector_delta_validation.gd").valid_world_changes(game,doc.runtime.sector_deltas,doc.runtime.progress.salvaged):
+	if _prepare(text).is_empty():
 		return false
 	var temp := slot+".tmp"
 	var file := FileAccess.open(temp,FileAccess.WRITE)
 	if not file:
 		return false
-	file.store_string(text)
+	var bytes := text.to_utf8_buffer()
+	var ok := file.store_buffer(bytes)
 	file.flush()
-	var ok := file.get_error()==OK
+	ok = ok and file.get_error()==OK
 	file.close()
+	ok = ok and FileAccess.get_file_as_bytes(temp)==bytes
 	ok = ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(temp),ProjectSettings.globalize_path(slot))==OK
 	owed = owed and not ok
 	return ok
@@ -103,8 +111,8 @@ func load_game() -> bool:
 
 
 func restore(text: String, legacy := false, temple := false) -> bool:
-	var prepared := preload("res://gameplay/save_preflight.gd").prepare(game,text,legacy,temple)
-	if prepared.is_empty() or (slot==ConvoyState.SLOT)!=prepared.convoy.active():
+	var prepared := _prepare(text,legacy,temple)
+	if prepared.is_empty():
 		return false
 	var doc: Dictionary = prepared.doc
 	var state: Dictionary = prepared.state

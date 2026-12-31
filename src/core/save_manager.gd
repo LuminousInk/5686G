@@ -78,9 +78,13 @@ static func decode(text: String) -> Dictionary:
 		required.append("convoy")
 		if not ConvoyState.valid(state.convoy,doc.day):
 			return {}
-	elif doc.day!=1 or p.hp>315:
-		# Ordinary/legacy saves keep their existing structural day and HP limits.
-		return {}
+	else:
+		# The second major plot raises the ordinary ceiling from 315 to 350
+		# (level 26 + Hardy + 155 from plots). Preflight still recomputes
+		# the exact entitlement from the player's own perks and buildings.
+		var full_yard: bool = state.plots is Array and state.plots.size()==14
+		if doc.day!=1 or p.hp>(350 if full_yard else 315):
+			return {}
 	if not exact(state,required):
 		return {}
 	if state.vehicle is Dictionary and state.vehicle.has("owner_variant"):
