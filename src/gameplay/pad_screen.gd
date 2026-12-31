@@ -175,7 +175,9 @@ func _draw() -> void:
 	elif compact:
 		var share := minf(body.size.y*.52,page.rows.size()*(small+13.0))
 		draw_rows(Rect2(body.position,Vector2(body.size.x-14,share)),page.rows,at())
-		draw_detail(Rect2(body.position+Vector2(0,share+16),body.size-Vector2(0,share+16)),page.detail)
+		var detail_box := Rect2(body.position+Vector2(0,share+16),body.size-Vector2(0,share+16))
+		if not _compact_standing_plot(detail_box,page.detail):
+			draw_detail(detail_box,page.detail)
 	else:
 		var split := .5 if base else .44
 		var gap := .045 if base else .08
@@ -347,3 +349,56 @@ func draw_talk() -> void:
 			spots.append({"rect":strip,"row":i})
 		paragraph(strip.position+Vector2(17,3),options[i],wide-34,1,size.y)
 		y += heights[i]
+
+
+# A built plot can have seven full price/status fields beneath its two rows.
+# On a short touch viewport, fit real glyphs in the existing detail rectangle,
+# without moving the row or action hit targets and without dropping a price.
+func _compact_standing_plot(box: Rect2, detail: Dictionary) -> bool:
+	if base!=0 or kind!="plot" or not Front.touch or size.x<480. or size.x>760. or size.y<320. or size.y>429. or size.x<size.y:
+		return false
+	if not game.plots.sites[game.plots.desk.at].building or not detail.has("flag") or not detail.has("stats"):
+		return false
+	var face := HudArt.font()
+	# Leave any existing standing detail that already fits exactly as it is.
+	var original_cell := (box.size.x-14.)*.5
+	var narrow_facts := 0
+	for stat in detail.stats:
+		if face.get_string_size(String(stat[0])+"  "+String(stat[1]),HORIZONTAL_ALIGNMENT_LEFT,-1,small).x+16.<=original_cell:
+			narrow_facts += 1
+	var original_rows: int = ceili(narrow_facts/2.)+detail.stats.size()-narrow_facts
+	if small*3.+10.+original_rows*(small+15.)<=box.size.y:
+		return false
+	var gap := 8.
+	var cell := (box.size.x-gap*2.)/3.
+	var points := small
+	while points>=12:
+		var height := ceilf(face.get_height(points))+8.
+		var title: String = detail.title
+		var owner: String = detail.owner
+		var flag_w := (height-4.)*1.5
+		var title_w := face.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x
+		var owner_w := face.get_string_size(owner,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x
+		var labels: Array[String] = []
+		var fits := flag_w+title_w+owner_w+24.<=box.size.x
+		for stat in detail.stats:
+			var label := (String(stat[0])+"  "+String(stat[1])).strip_edges()
+			labels.append(label)
+			fits = fits and face.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x+8.<=cell
+		var rows := ceili(labels.size()/3.)
+		if fits and (rows+1)*height<=box.size.y:
+			var y := box.position.y
+			var baseline := y+4.+face.get_ascent(points)
+			draw_texture_rect(detail.flag,Rect2(box.position+Vector2(0.,2.),Vector2(flag_w,height-4.)),false)
+			HudArt.write(self,Vector2(box.position.x+flag_w+8.,baseline),title,points)
+			HudArt.write(self,Vector2(box.end.x-owner_w-4.,baseline),owner,points,dim)
+			for i in labels.size():
+				var x := box.position.x+(i%3)*(cell+gap)
+				var top := y+(1+floori(i/3.))*height
+				var stat: Array = detail.stats[i]
+				var fade: float = dim if stat.size()>2 and stat[2]==2 else 1.
+				HudArt.write(self,Vector2(x+4.,top+4.+face.get_ascent(points)),labels[i],points,fade)
+			paragraph(box.position+Vector2(0.,(rows+1)*height),detail.text,box.size.x,1,box.end.y)
+			return true
+		points -= 1
+	return false
