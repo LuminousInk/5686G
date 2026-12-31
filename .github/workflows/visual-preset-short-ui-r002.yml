@@ -1,0 +1,260 @@
+name: Exact corrected 480x320 First Watch visual settings
+on:
+  push:
+    branches: [review/visual-preset-short-ui-r002]
+    paths: [.github/workflows/visual-preset-short-ui-r002.yml]
+permissions:
+  contents: read
+env:
+  SOURCE: 95b6a1b3582aa30ffec130b8263f14c23e3f162a
+  TREE: 78c1d548d0a4eb781a33c67cacbeb1fc19cc3e46
+  PINS: '{"src/afterstorm/landscape/atmosphere.gdshaderinc":"f231379b9de82f8214b3b25da3bb6c9b25fea1b8","src/afterstorm/landscape/atmosphere.gdshaderinc.uid":"0563cb463bf8f541efc7825afff0ea659f4e3ad0","src/afterstorm/landscape/maps/LICENSE.txt":"71ec52ea16d3c79173a9e53e24d37d67eee5c28d","src/afterstorm/landscape/maps/evening_road_01_puresky_2k.hdr":"a948e5c2545beffb5c732fe2694bfd79f06baaf5","src/afterstorm/landscape/maps/evening_road_01_puresky_2k.hdr.import":"e003b942c556f4ffdac04326256569fd03d4c703","src/afterstorm/landscape/radiance.gdshader":"23dfcdb71113fb53ac760808548c3823a82ac4c1","src/afterstorm/landscape/radiance.gdshader.uid":"3390b8b73bebba97edcf436ff4b5a5284188df54","src/afterstorm/landscape/shelf.gdshader":"fdb6c4f376e7a478342290992da7775f79a4f864","src/afterstorm/landscape/shelf.gdshader.uid":"10c964e5775c9ca9908afd27d214db29926c991e","src/first_watch/ui/options.gd":"45b9ce7bcb86e24f169a0ea58d0a651902556d3a","src/gameplay/front.gd":"587147febfe87c130cdde9203e0caf8e0857b4ab","src/gameplay/pad_pages.gd":"558f5e3347a69c5fe662db82d96acff2ecc25b80","src/gameplay/session.gd":"c1af7322a7c0f962b0bbc8a87d55b6942ea67cf6","src/gameplay/yard_set.gd":"d58c1cb4b77fcee607101f4541bc456323a9c78f","src/rendering/hyperrealism_preset.gd":"16690a9e6a14e6aed4e1534e1dfabd0fb2087d5e","src/story/hours.gd":"e01a6b325cf612ae432f7102f929f3d6c8129feb","src/story/night_yard.gd":"8e20b0550989ab798205d4055d03411bed66ff04","src/tests/feel_checks.gd":"46b437b67f5ea9972c269f6b0f84320f79c6d117","src/ui/game_settings.gd":"09273138f8d1a396b099fc555e2d5f677c28a313","src/ui/shell.gd":"0c5f147a049e1f676d67a660a7a6c77a4c290e29","src/world/corridor.gd":"d4283a0f110541bb29ddb363e09fa994bc530d23","src/world/garden.gd":"0e7890d3b38ead891a2be100f0590f3cc739e111","src/first_watch/ui/title.gd":"3f95af9ef068e8ce8a3dd8f341f13061f686b344","src/rendering/lighting.gd":"9b469f12f1bf5581dc7fc13224de8e6006f239f4"}'
+jobs:
+  actual_ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 95b6a1b3582aa30ffec130b8263f14c23e3f162a
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact source identity
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "$TREE"
+          test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p')" = dfc304907f45710cc54aaacc7f4bbe65ad5ded83
+          test "$(git ls-remote origin refs/heads/main | awk '{print $1}')" = ee40d9470a50cad78a86ee447abcc4c0b1e10fea
+          python - <<'PY'
+          import os,json,subprocess
+          pins=json.loads(os.environ["PINS"])
+          assert len(pins)==24
+          for p,s in pins.items():
+              assert subprocess.check_output(["git","rev-parse","HEAD:"+p],text=True).strip()==s,p
+          print("EXACT_CORRECTED_PRESET_SOURCE_PINS_PASS",len(pins))
+          PY
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/preset-ui-evidence"
+          printf '%s\n' "$SOURCE" "$TREE" > "$RUNNER_TEMP/preset-ui-evidence/source.txt"
+          python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())' > "$RUNNER_TEMP/preset-ui-evidence/render-inputs.txt"
+      - name: Install supported software graphics and exact Godot
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libgl1-mesa-dri libvulkan1 fonts-dejavu-core
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version > preset-ui-evidence/godot-version.txt
+      - name: Actual native import
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/isolated-preset-profile/data" XDG_CONFIG_HOME="$RUNNER_TEMP/isolated-preset-profile/config" XDG_CACHE_HOME="$RUNNER_TEMP/isolated-preset-profile/cache"
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/preset-ui-evidence/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/preset-ui-evidence/import.log"; then exit 1; fi
+      - name: Actual visible short-landscape touch and persistence
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          export LONESTAR_FIRST_WATCH=1 LONESTAR_TOUCH=1 LIBGL_ALWAYS_SOFTWARE=1
+          export XDG_DATA_HOME="$RUNNER_TEMP/isolated-preset-profile/data" XDG_CONFIG_HOME="$RUNNER_TEMP/isolated-preset-profile/config" XDG_CACHE_HOME="$RUNNER_TEMP/isolated-preset-profile/cache"
+          out="$RUNNER_TEMP/preset-ui-evidence"
+          observer=tools/review_visual_preset_short_ui.gd
+          test ! -e "$observer"
+          trap 'rm -f "$observer"' EXIT
+          cat > "$observer" <<'GD'
+          extends SceneTree
+          
+          var beta: Node
+          var mode := ""
+          var out := ""
+          
+          func _initialize() -> void:
+          	run.call_deferred()
+          
+          func fail(why: String) -> void:
+          	print("PRESET_UI_HOLD ", why)
+          	quit(2)
+          
+          func frame() -> void:
+          	await process_frame
+          	await RenderingServer.frame_post_draw
+          	await process_frame
+          
+          func shot(name: String) -> bool:
+          	await frame()
+          	var im := root.get_texture().get_image()
+          	if im == null or im.is_empty():
+          		return false
+          	print("PRESET_UI_REAL_FRAME ",name," dimensions=",im.get_size())
+          	return im.save_png(out.path_join(name+".png"))==OK
+          
+          func touch(index: int, point: Vector2, down: bool, cancelled := false) -> void:
+          	var e := InputEventScreenTouch.new()
+          	e.index=index
+          	e.position=point
+          	e.pressed=down
+          	e.canceled=cancelled
+          	root.push_input(e,true)
+          	await process_frame
+          
+          func tap(panel, id: String, index := 0) -> bool:
+          	if not panel.targets.has(id):
+          		print("PRESET_UI_TARGET_MISSING ",id)
+          		return false
+          	var local: Rect2=panel.targets[id]
+          	var full := Rect2(Vector2.ZERO,panel.size)
+          	if not full.encloses(local):
+          		print("PRESET_UI_TARGET_OUTSIDE ",id," rect=",local," bounds=",full)
+          		return false
+          	var p: Vector2=panel.get_global_transform_with_canvas()*local.get_center()
+          	await touch(index,p,true)
+          	await touch(index,p,false)
+          	await frame()
+          	return true
+          
+          func cfg_ok(value: int) -> bool:
+          	var f:=ConfigFile.new()
+          	return f.load("user://settings.cfg")==OK and int(f.get_value("options","visual_preset",-1))==value and is_equal_approx(float(f.get_value("options","fov",-1)),83.) and is_equal_approx(float(f.get_value("options","quality",-1)),1.) and is_equal_approx(float(f.get_value("options","fsr_scale",-1)),.72) and f.get_value("options","custom_probe","")=="retain" and int(f.get_value("video","level",-1))==2 and is_equal_approx(float(f.get_value("input","feel",-1)),1.7)
+          
+          func run() -> void:
+          	var args:=OS.get_cmdline_user_args()
+          	if args.size()!=2:
+          		fail("expected phase + output");return
+          	mode=args[0]
+          	out=args[1]
+          	if DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="gl_compatibility":
+          		fail("not actual graphical Compatibility display");return
+          	print("PRESET_UI_RENDERER ",DisplayServer.get_name()," ",RenderingServer.get_current_rendering_method()," ",RenderingServer.get_video_adapter_name()," size=",root.size)
+          	if root.size!=Vector2i(480,320):
+          		fail("unexpected physical window size");return
+          	if mode=="write":
+          		if FileAccess.file_exists("user://settings.cfg"):
+          			fail("not fresh isolated profile");return
+          		var f:=ConfigFile.new()
+          		f.set_value("options","fov",83.)
+          		f.set_value("options","quality",1.)
+          		f.set_value("options","fsr_scale",.72)
+          		f.set_value("options","custom_probe","retain")
+          		f.set_value("video","level",2)
+          		f.set_value("input","feel",1.7)
+          		if f.save("user://settings.cfg")!=OK:
+          			fail("cannot seed isolated old config");return
+          	elif mode!="read":
+          		fail("unknown phase");return
+          	if change_scene_to_file("res://beta/start.tscn")!=OK:
+          		fail("beta startup");return
+          	await scene_changed
+          	beta=current_scene
+          	await frame()
+          	if beta.startup==null or beta.startup.title==null or not beta.startup.title.visible:
+          		fail("First Watch actual title not active");return
+          	var title=beta.startup.title
+          	if not title.compact_layout or title.size!=Vector2(480,320):
+          		fail("short landscape profile absent");return
+          	var before := int(GameSettings.value("visual_preset"))
+          	if before!=(0 if mode=="write" else 1):
+          		fail("old-config migration/restart request mismatch");return
+          	if not await tap(title,"settings"):
+          		fail("actual title Settings tap failed");return
+          	var panel=title.options
+          	if not panel.visible or panel.page!=0:
+          		fail("presentation Settings not opened from actual touch");return
+          	await frame()
+          	if not panel.targets.has("+visual_preset") or not panel.targets.has("-visual_preset") or not panel.targets.has("back"):
+          		fail("preset/Done actual hit targets absent");return
+          	var back:Rect2=panel.targets["back"]
+          	var full:=Rect2(Vector2.ZERO,panel.size)
+          	for k: String in panel.targets:
+          		var r:Rect2=panel.targets[k]
+          		if not full.encloses(r):
+          			fail("offscreen target %s %s" % [k,r]);return
+          		if k.begins_with("+") or k.begins_with("-"):
+          			if r.size.x<44. or r.size.y<44. or r.intersects(back):
+          				fail("short landscape hit geometry: %s %s overlaps Done %s" % [k,r,back]);return
+          	print("PRESET_UI_LAYOUT_PASS actual 480x320 plus/minus/Done on screen")
+          	if mode=="write":
+          		if not await shot("preset-ui-claude"):
+          			fail("no real root framebuffer capture");return
+          		var plus:Rect2=panel.targets["+visual_preset"]
+          		var point:Vector2=panel.get_global_transform_with_canvas()*plus.get_center()
+          		await touch(4,point,true)
+          		await touch(4,point,false,true)
+          		if int(GameSettings.value("visual_preset"))!=0:
+          			fail("cancelled touch changed preset");return
+          		await frame()
+          		if not await tap(panel,"+visual_preset",5):
+          			fail("real touch A->B failed");return
+          		if not cfg_ok(1) or int(GameSettings.value("visual_preset"))!=1 or GameSettings.text("visual_preset")!="Hyperrealism color":
+          			fail("requested colour preset, config integrity or label incorrect");return
+          		if beta.game!=null:
+          			fail("title unexpectedly activated world");return
+          		if not await shot("preset-ui-hyperrealism-color"):
+          			fail("no actual selected UI frame");return
+          		print("PRESET_UI_WRITE_PASS request=1 label=Hyperrealism_color config_preserved=true world_not_started=true")
+          		beta.shutdown()
+          		return
+          	if not cfg_ok(1) or GameSettings.text("visual_preset")!="Hyperrealism color":
+          		fail("fresh process did not preserve real requested preset");return
+          	if not await tap(panel,"back"):
+          		fail("settings Done inaccessible");return
+          	if panel.visible:
+          		fail("settings did not close");return
+          	await frame()
+          	if not await tap(title,"new"):
+          		fail("genuine New game touch inaccessible");return
+          	for i in 2400:
+          		if is_instance_valid(beta.game) and is_instance_valid(beta.game.watch):
+          			break
+          		await process_frame
+          	if not is_instance_valid(beta.game) or not is_instance_valid(beta.game.watch) or beta.game.visual_preset!=1:
+          		fail("new hosted First Watch did not activate stored request");return
+          	var adapter=beta.game.get_node_or_null("HyperrealismPreset")
+          	if not is_instance_valid(adapter) or not adapter.selected or adapter.full:
+          		fail("active Compatibility preset is not explicit colour-only adapter");return
+          	print("PRESET_UI_RESTART_ACTIVE_PASS requested=1 active=1 renderer=gl_compatibility actual_FirstWatch=true color_only=true")
+          	beta.shutdown()
+          GD
+          for phase in write read; do
+            timeout --kill-after=15s 180s xvfb-run -a bash -c '
+              godot --path src --resolution 480x320 --audio-driver Dummy --rendering-method gl_compatibility --script "$1" -- "$2" "$3"
+              status=$?
+              echo "PRESET_UI_NATIVE_EXIT=$status"
+              exit "$status"
+            ' bash "$PWD/$observer" "$phase" "$out" 2>&1 | tee "$out/ui-$phase.log"
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|PRESET_UI_HOLD' "$out/ui-$phase.log"; then exit 1; fi
+            grep -Fxq 'PRESET_UI_NATIVE_EXIT=0' "$out/ui-$phase.log"
+            grep -Fq 'PRESET_UI_RENDERER' "$out/ui-$phase.log"
+            grep -Fq 'PRESET_UI_LAYOUT_PASS actual 480x320' "$out/ui-$phase.log"
+            if [[ "$phase" == write ]]; then
+              grep -Fq 'PRESET_UI_WRITE_PASS' "$out/ui-$phase.log"
+              test -s "$out/preset-ui-claude.png"
+              test -s "$out/preset-ui-hyperrealism-color.png"
+            else
+              grep -Fq 'PRESET_UI_RESTART_ACTIVE_PASS requested=1 active=1 renderer=gl_compatibility' "$out/ui-$phase.log"
+            fi
+          done
+          cp "$XDG_DATA_HOME/LoneStarPlaytest/settings.cfg" "$out/settings.cfg" || true
+          rm -f "$observer"
+          trap - EXIT
+          git diff HEAD --exit-code -- src content tools assets
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$(cat "$out/render-inputs.txt")"
+          echo 'ACTUAL_PRESET_SHORT_UI_PASS'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-corrected-short-ui-evidence
+          path: ${{ runner.temp }}/preset-ui-evidence/
+          if-no-files-found: error
+          retention-days: 7
