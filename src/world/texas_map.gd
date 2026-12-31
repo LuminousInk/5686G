@@ -158,12 +158,10 @@ func _draw() -> void:
 				closest = pt.distance_to(pointer)
 			if zoom>=8:
 				labels.push_front([pt,title,color])
-	var used: Array[Rect2] = []
-	for item in labels:
-		var rect := Rect2(item[0]+Vector2(8,-14),Vector2(item[1].length()*9+10,20))
-		if not used.any(func(r): return r.intersects(rect)):
-			label(item[0]+Vector2(8,5),item[1],item[2],14)
-			used.append(rect)
+	# Named campaign discoveries have priority over ordinary geographical labels.
+	labels = discovered_labels()+labels
+	for item in label_layout(labels):
+		label(item[0],item[1],item[2],14)
 	for id in world.game.progress.beacons:
 		var pt := marker(id)
 		draw_circle(pt,9,INK)
@@ -232,6 +230,61 @@ func draw_tooltip(text: String) -> void:
 	var box := tooltip_rect(text,pointer)
 	draw_rect(box.grow(6),Color(INK,.94))
 	draw_multiline_string(face,box.position+Vector2(0,face.get_ascent(16)),text,HORIZONTAL_ALIGNMENT_LEFT,box.size.x,16,-1,GOLD)
+
+
+# Use the same fallback font, size and outline as label() so actual ink and
+# its outline stay inside the viewport. Campaign titles keep priority over
+# ordinary geography; geography retains its original right-side order.
+func label_layout(labels: Array) -> Array:
+	var used: Array[Rect2] = []
+	var result := []
+	var face := ThemeDB.fallback_font
+	var ascent := face.get_ascent(14)
+	var descent := face.get_descent(14)
+	const OUTLINE: float = 5.
+	const MARKER_GAP: float = 15.
+	var screen := Rect2(Vector2.ZERO,size)
+	for item in labels:
+		var text: String = item[1]
+		var point: Vector2 = item[0]
+		var width := ceilf(face.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x)
+		var discovered: bool = item.size()>3 and item[3]==true
+		var positions: Array[Vector2] = []
+		if discovered:
+			if width+2.*OUTLINE>size.x or ascent+descent+2.*OUTLINE>size.y:
+				continue
+			var baseline := clampf(point.y+5.,ascent+OUTLINE,size.y-descent-OUTLINE)
+			# Try right then left. Near a corner, try above/below the marker.
+			positions.append(Vector2(point.x+MARKER_GAP,baseline))
+			positions.append(Vector2(point.x-MARKER_GAP-width,baseline))
+			var centered := clampf(point.x-width*.5,OUTLINE,size.x-width-OUTLINE)
+			positions.append(Vector2(centered,point.y-MARKER_GAP-descent))
+			positions.append(Vector2(centered,point.y+MARKER_GAP+ascent))
+		else:
+			positions.append(point+Vector2(8,5))
+		for baseline: Vector2 in positions:
+			var rect := Rect2(baseline-Vector2(OUTLINE,ascent+OUTLINE),Vector2(width+2.*OUTLINE,ascent+descent+2.*OUTLINE))
+			if not screen.encloses(rect) or used.any(func(other): return other.intersects(rect)):
+				continue
+			result.append([baseline,text,item[2],rect])
+			used.append(rect)
+			break
+	return result
+
+
+# Discovered game locations are named even without pointer hover. Keep the
+# exploration reveal: no unvisited sector titles appear in this layer.
+func discovered_labels() -> Array:
+	var rows := []
+	if zoom<8.:
+		return rows
+	for id in world.game.progress.beacons:
+		if not world.sectors.catalog.has(id):
+			continue
+		var point := marker(id)
+		if Rect2(Vector2.ZERO,size).has_point(point):
+			rows.append([point,world.sectors.catalog[id].title,GOLD,true])
+	return rows
 
 
 func marker(id: String) -> Vector2:
