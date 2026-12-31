@@ -1,0 +1,234 @@
+name: Public-source actual full HDR Settings witness
+on:
+  push:
+    branches: [dot/public-full-hdr-a608-r001]
+    paths: [.github/workflows/public-full-hdr-a608-r001.yml]
+permissions:
+  contents: read
+jobs:
+  actual_full_hdr:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SOURCE_SHA: a6086752bcc3a2a5409eb67e17ac4847dcba90c5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a6086752bcc3a2a5409eb67e17ac4847dcba90c5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install official pinned Godot and software Vulkan
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+          python -m pip install Pillow==13.0.0
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Exact canonical public source, actual Settings, full HDR and nonblank postdraw
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          git diff --exit-code
+          cat <<'PINS' | sha256sum -c -
+          8b034943b4ab4fe521c74625741fc7c64dcf4cdc8ffe21f55fb94f5f19a02277  src/beta/start.tscn
+          7cf380bfc3f5bfb1543054c8dd8c7b3017229957d9cd0b7d2db5106db6844d99  src/beta/start.gd
+          351210580f20b4b4ccaa38c0af3d38100e0b2f73a9e79f102cd8ea169ecd3c08  src/first_watch/play/startup.gd
+          089cb0e13976926e60121423733d7b2f477a8219987a6bee47e4ab52b61e1537  src/first_watch/ui/title.gd
+          4810fc6c40ffac5c78cac223cfff9fb95e460a172a2b26bc30aa8cbc36fb8e9f  src/first_watch/ui/options.gd
+          8676d61bfd7238a0317ebb07e54b13a3e97fd679ff7101a9d9af059bdc824424  src/gameplay/session.gd
+          eeb51c2b9d01eeb2e8501ed0fb85115664ba8a029c79a8258b24b12cf852589c  src/gameplay/yard_set.gd
+          98e56af78958e848ad287336a172933de75e85e43ea9332d2a99ea7b8893b9e0  src/rendering/lighting.gd
+          ec5219d4929246d2cf8c7efd641fa968b7d942f26ca9f82972cd44808eed7cfc  src/ui/game_settings.gd
+          168f7b28167135eb880a02d3832d9ebed3c331b9ec12936bbd17f74eda4770f3  src/gameplay/picture.gd
+          2f29c5f002cb1e826b84588b8a00b1a1527d3e0fbc62ff67300caec2a18eb312  src/main.tscn
+          0e89dcc24170a0ff2bfdf20cafa3022c79354c5138e4634e036975cd3ab297a3  src/gameplay/front.gd
+          98ca586d4a3b2cb708a7179583e1dc88f7e7b0f7ebb26062bc3a746d96741708  src/rendering/bookmarks.gd
+          f21b944c200b90f6610c828c5a47d86fb09ca15024f994088c0a45df1f388455  src/rendering/hyperrealism_preset.gd
+          c120097c261e61264363f9c85daa07fd362ca35e007a2fc121ff293fa2316552  src/afterstorm/landscape/maps/evening_road_01_puresky_2k.hdr
+          86d215af79bdead0deab63c20b715b79df7b0bc0726f88e6b9c310a5d939f9b2  src/afterstorm/landscape/shelf.gdshader
+          74d9a6629988b78f259838a32a6ac5027e4805daf07aa14d3390e3862089bb92  src/afterstorm/landscape/radiance.gdshader
+          bb16f7e55f2f437b595fca577bc9f2e765f0af791c45e69ba2eab7f84d4bdacc  src/afterstorm/landscape/atmosphere.gdshaderinc
+          PINS
+          out="$RUNNER_TEMP/public-full-hdr-evidence"; profile="$RUNNER_TEMP/public-hdr-profile"
+          mkdir -p "$out" "$profile"/{home,data,config,cache,runtime}
+          chmod 700 "$profile/runtime"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime"
+          export LONESTAR_FIRST_WATCH=1 LONESTAR_TOUCH=1
+          if env | grep -Eq '^LONESTAR_(OWNER|PRIVATE|MODELS|SOUTH|FRONT|HYPER)'; then echo 'unexpected owner/private/override env'; exit 1; fi
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          export VK_DRIVER_FILES="${icds[0]}" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2
+          test -r "$VK_DRIVER_FILES"
+          timeout --kill-after=15s 180s godot --headless --path src --import 2>&1 | tee "$out/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error' "$out/import.log"; then exit 1; fi
+          observer="$PWD/tools/review_full_hdr_public.gd"
+          test ! -e "$observer"
+          trap 'rm -f "$observer"' EXIT
+          cat > "$observer" <<'GD'
+          extends SceneTree
+          
+          # OBSERVER ONLY. Public checkout, isolated profile. No owner art, no gameplay edits.
+          const HDR := "res://afterstorm/landscape/maps/evening_road_01_puresky_2k.hdr"
+          const SHELF := "res://afterstorm/landscape/shelf.gdshader"
+          const RADIANCE := "res://afterstorm/landscape/radiance.gdshader"
+          const ADAPTER := preload("res://rendering/hyperrealism_preset.gd")
+          var beta: Node
+          var out := ""
+          
+          func _initialize() -> void:
+          	run.call_deferred()
+          
+          func fail(why: String) -> void:
+          	print("PUBLIC_HDR_HOLD ",why)
+          	quit(2)
+          
+          func frame() -> void:
+          	await process_frame
+          	await RenderingServer.frame_post_draw
+          	await process_frame
+          
+          func shot(n: String) -> bool:
+          	await frame()
+          	var im := root.get_texture().get_image()
+          	if im==null or im.is_empty() or im.get_size()!=Vector2i(480,320):return false
+          	return im.save_png(out.path_join(n+".png"))==OK
+          
+          func touch(index: int, point: Vector2, down: bool) -> void:
+          	var e := InputEventScreenTouch.new()
+          	e.index=index
+          	e.position=point
+          	e.pressed=down
+          	root.push_input(e,true)
+          	await process_frame
+          
+          func tap(panel, id: String, index := 0) -> bool:
+          	if not panel.targets.has(id):return false
+          	var local:Rect2=panel.targets[id]
+          	if not Rect2(Vector2.ZERO,panel.size).encloses(local):return false
+          	var p:Vector2=panel.get_global_transform_with_canvas()*local.get_center()
+          	await touch(index,p,true)
+          	await touch(index,p,false)
+          	await frame()
+          	return true
+          
+          func run() -> void:
+          	var args:=OS.get_cmdline_user_args()
+          	if args.size()!=1:
+          		fail("expected isolated output directory");return
+          	out=args[0]
+          	if DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus" or root.size!=Vector2i(480,320):
+          		fail("not real graphical 480x320 Forward+");return
+          	print("PUBLIC_HDR_RENDERER ",DisplayServer.get_name()," ",RenderingServer.get_current_rendering_method()," ",RenderingServer.get_video_adapter_name())
+          	if not ADAPTER.full_render() or not ADAPTER.verify_sources() or not GameSettings.visual_available():
+          		fail("exact historical environment resource pins or full renderer unavailable");return
+          	if FileAccess.file_exists("user://settings.cfg"):
+          		fail("not fresh isolated profile");return
+          	if change_scene_to_file("res://beta/start.tscn")!=OK:
+          		fail("beta startup");return
+          	await scene_changed
+          	beta=current_scene
+          	await frame()
+          	if beta.startup==null or beta.startup.title==null or not beta.startup.title.visible:
+          		fail("actual First Watch title absent");return
+          	var title=beta.startup.title
+          	if not title.compact_layout or title.size!=Vector2(480,320) or int(GameSettings.value("visual_preset"))!=0:
+          		fail("actual compact default Claude title absent");return
+          	if not await tap(title,"settings"):
+          		fail("actual Settings tap");return
+          	var panel=title.options
+          	if not panel.visible or panel.page!=0 or not panel.targets.has("+visual_preset"):
+          		fail("actual presentation Settings row absent");return
+          	if not await tap(panel,"+visual_preset",5):
+          		fail("actual Settings Claude-to-Hyperrealism input");return
+          	var cfg:=ConfigFile.new()
+          	if int(GameSettings.value("visual_preset"))!=1 or GameSettings.text("visual_preset")!="Hyperrealism" or cfg.load("user://settings.cfg")!=OK or int(cfg.get_value("options","visual_preset",-1))!=1 or beta.game!=null:
+          		fail("full selected label or persisted request incorrect");return
+          	if not await shot("public-forward-plus-actual-settings-hyperrealism"):
+          		fail("actual selected Settings framebuffer");return
+          	print("PUBLIC_HDR_ACTUAL_SETTINGS_PASS request=1 label=Hyperrealism persisted=true")
+          	if not await tap(panel,"back") or panel.visible or not await tap(title,"new"):
+          		fail("actual Done/New touch");return
+          	for i in 2400:
+          		if is_instance_valid(beta.game) and is_instance_valid(beta.game.watch):break
+          		await process_frame
+          	if not is_instance_valid(beta.game) or not is_instance_valid(beta.game.watch):
+          		fail("actual hosted First Watch absent");return
+          	var game=beta.game
+          	var zone=game.get_parent()
+          	var rig=zone.lighting
+          	var sky_node:WorldEnvironment=zone.get_node_or_null("Sky") as WorldEnvironment
+          	var weather:Weather=game.storm
+          	var adapter=game.get_node_or_null("HyperrealismPreset")
+          	if not is_instance_valid(adapter) or game.visual_preset!=1 or int(GameSettings.value("visual_preset"))!=1 or GameSettings.text("visual_preset")!="Hyperrealism":
+          		fail("requested and active preset mismatch");return
+          	if not adapter.selected or not adapter.full or not adapter.applied or not adapter.wants_own_yard_sky() or game.corridor.daylight!=null or weather.phase!=Weather.Phase.CALM:
+          		fail("full historical yard sky not visibly active in calm");return
+          	if adapter.game!=game or adapter.rig!=rig or not is_instance_valid(sky_node) or sky_node.environment!=rig.env or rig.env.sky!=adapter.sky or adapter.sky.sky_material!=adapter.radiance:
+          		fail("existing sole yard WorldEnvironment not bound to actual radiance shader");return
+          	var env_id:int=sky_node.get_instance_id()
+          	var weather_id:int=weather.get_instance_id()
+          	var env_resources_id:int=rig.env.get_instance_id()
+          	var weather_count:=0
+          	for n in game.find_children("*","",true,false):
+          		if n is Weather:weather_count+=1
+          	if zone.find_children("*","WorldEnvironment",true,false).size()!=1 or weather_count!=1:
+          		fail("duplicate yard WorldEnvironment/Weather");return
+          	var panorama:Texture2D=adapter.radiance.get_shader_parameter("panorama") as Texture2D
+          	if not is_instance_valid(panorama) or panorama.resource_path!=HDR or panorama.get_size()!=Vector2(2048,1024) or adapter.cloud_layer.get_shader_parameter("panorama")!=panorama:
+          		fail("actual pinned HDR texture not bound to both shader materials");return
+          	if adapter.radiance.shader.resource_path!=RADIANCE or adapter.cloud_layer.shader.resource_path!=SHELF or adapter.sky.radiance_size!=Sky.RADIANCE_SIZE_128 or not is_instance_valid(adapter.dome) or not adapter.dome.visible or adapter.dome.material_override!=adapter.cloud_layer or adapter.dome.mesh.radius!=300. or adapter.cloud_layer.render_priority!=-100:
+          		fail("exact active historical shelf/radiance resources missing");return
+          	# Existing authored public-source yard bookmark, observer camera only. No lighting, Weather, time, game/art mutation.
+          	var cam:=Camera3D.new()
+          	cam.name="PublicHDRQAObserverCamera"
+          	cam.fov=70.
+          	root.add_child(cam)
+          	cam.global_position=Vector3(-3,1.65,11)
+          	cam.look_at(Vector3(0,1.9,-9))
+          	cam.make_current()
+          	for i in 16:await frame()
+          	if root.get_camera_3d()!=cam or sky_node.get_instance_id()!=env_id or rig.env.get_instance_id()!=env_resources_id or game.storm.get_instance_id()!=weather_id or weather.phase!=Weather.Phase.CALM or not adapter.dome.visible or not adapter.full or rig.env.sky!=adapter.sky:
+          		fail("observer current camera or unchanged actual rig/Weather/full sky postdraw witness");return
+          	if not await shot("public-forward-plus-active-historical-hdr-yard"):
+          		fail("actual postdraw yard framebuffer");return
+          	if root.get_camera_3d()!=cam or not adapter.dome.visible or rig.env.sky!=adapter.sky or game.storm.get_instance_id()!=weather_id:
+          		fail("renderer/camera identity changed during screenshot");return
+          	print("PUBLIC_HDR_ACTIVE_PASS requested=1 active=1 full=true historical_hdr=2048x1024 shelf_visible=true sole_existing_world_environment=true sole_existing_weather=true same_references_after_frames=true sample=public_source_only")
+          	beta.shutdown()
+          GD
+          timeout --kill-after=15s 600s xvfb-run -a godot --path src --resolution 480x320 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan --script "$observer" -- "$out" 2>&1 | tee "$out/actual.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|PUBLIC_HDR_HOLD' "$out/actual.log"; then exit 1; fi
+          grep -F 'PUBLIC_HDR_RENDERER X11 forward_plus' "$out/actual.log"
+          grep -qi llvmpipe "$out/actual.log"
+          grep -F 'PUBLIC_HDR_ACTUAL_SETTINGS_PASS' "$out/actual.log"
+          grep -F 'PUBLIC_HDR_ACTIVE_PASS' "$out/actual.log"
+          python - "$out" "$SOURCE_SHA" <<'PY'
+          import hashlib,json,pathlib,sys
+          from PIL import Image,ImageStat
+          r=pathlib.Path(sys.argv[1]); result={"source":sys.argv[2],"profile":"public stock software Vulkan Forward+; not owner world or hardware GPU","images":{}}
+          for n in ("public-forward-plus-actual-settings-hyperrealism.png","public-forward-plus-active-historical-hdr-yard.png"):
+           p=r/n
+           with Image.open(p) as im:
+            im.load(); assert im.size==(480,320), n
+            gray=im.convert('L'); s=ImageStat.Stat(gray); lo,hi=gray.getextrema(); assert hi-lo>=35 and s.stddev[0]>=5 and 3<s.mean[0]<252,(n,lo,hi,s.mean,s.stddev)
+            result['images'][n]={"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"bytes":p.stat().st_size,"dimensions":list(im.size),"mean":s.mean[0],"stddev":s.stddev[0]}
+          (r/'receipt.json').write_text(json.dumps(result,indent=2)+'\n')
+          print(json.dumps(result))
+          PY
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-public-a608-full-hdr-world-witness
+          path: |
+            ${{ runner.temp }}/public-full-hdr-evidence/public-forward-plus-actual-settings-hyperrealism.png
+            ${{ runner.temp }}/public-full-hdr-evidence/public-forward-plus-active-historical-hdr-yard.png
+            ${{ runner.temp }}/public-full-hdr-evidence/receipt.json
+            ${{ runner.temp }}/public-full-hdr-evidence/actual.log
+            ${{ runner.temp }}/public-full-hdr-evidence/import.log
+          retention-days: 7
+          if-no-files-found: error
