@@ -4,6 +4,7 @@ extends RefCounted
 # inventory, truck and guide state stay at the old anchor until arrival.
 const STALL_MS := 15000
 const PUMP_US := preload("res://world/publish_budget.gd").TRAVEL_US
+const Dispatch = preload("res://world/south/antone/dispatch.gd")
 var published := {}
 var last_changed := 0
 var previous := []
@@ -127,6 +128,27 @@ func stage(world, menu, at: Vector3) -> void:
 	await world.refresh(at,checkpoint.bind(world.get_tree(),menu))
 
 
+func arrival_ready(world, destination := "") -> bool:
+	var sectors = world.sectors
+	if sectors.failed or (not destination.is_empty() and not sectors.loaded.has(destination)):
+		return false
+	# A failed publisher withdraws its request. A quiet queue and the base
+	# sector alone cannot confirm the selected district, even on rollback.
+	if destination!="river_walk" and not sectors.wanted.has("river_walk"):
+		return true
+	if not Dispatch.uses_v2(world.relief.antone_generation):
+		return true
+	var publisher = sectors.southern
+	if not publisher.wanted or not publisher.finished or publisher.get_script().resource_path!=Dispatch.VERSIONED+"publisher.gd":
+		return false
+	var river: Node3D = sectors.loaded.get("river_walk")
+	if not river or river.is_queued_for_deletion():
+		return false
+	var district := river.get_node_or_null("SanAntonio")
+	return district!=null and district.is_inside_tree() and not district.is_queued_for_deletion() \
+		and not district.has_meta("stream_builder")
+
+
 func run(host, index: int) -> String:
 	var menu = host.menu
 	var game = host.game
@@ -146,15 +168,21 @@ func run(host, index: int) -> String:
 	# newly attached colliders and nav regions, with the old truck parked.
 	var parked: bool = game.car.freeze
 	game.car.freeze = true
+	# The stream's failure flag is sticky. Detect new errors independently
+	# on each leg and restore the accumulated diagnostic before resuming.
+	var prior_failure: bool = world.sectors.failed
+	world.sectors.failed = false
 	player.position = landing
 	await stage(world,menu,focus)
 	menu.stage = "Publishing sectors and city blocks"
 	PhysicsServer3D.set_active(true)
 	NavigationServer3D.set_active(true)
 	var reason: String = await drain(world,menu)
-	if index and not world.sectors.loaded.has(id) and reason.is_empty():
+	if reason.is_empty() and not arrival_ready(world,id):
 		reason = "Route unavailable"
 	if reason:
+		prior_failure = prior_failure or world.sectors.failed
+		world.sectors.failed = false
 		menu.cancelled = false
 		menu.returning = true
 		menu.selected = host.current
@@ -164,10 +192,11 @@ func run(host, index: int) -> String:
 		player.position = anchor
 		await stage(world,menu,anchor)
 		var recovery: String = await drain(world,menu)
-		if recovery:
+		if recovery or not arrival_ready(world):
 			# Never resume over missing ground. Leave a selectable travel desk.
 			menu.running = false
 			reason = "Could not restore route. Select a destination."
+	world.sectors.failed = prior_failure or world.sectors.failed
 	PhysicsServer3D.set_active(false)
 	game.car.freeze = parked
 	world.budget.travel = false
