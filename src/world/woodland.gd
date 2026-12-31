@@ -2,6 +2,12 @@ extends RefCounted
 
 # Wind-shaped live oaks, juniper thickets and dry prairie bunchgrass.
 const Verge = preload("res://world/north/verge.gd")
+const Batch = preload("res://world/static_batch.gd")
+const PATCH := 80.0
+const REACH := 105.0
+# The road and rail masks extend five metres past the deck. Allow for
+# half a tuft (.33 m) plus the maximum gust in scrub.gdshader.
+const CLEARANCE := 5.5
 const OAK := ["68552e","5d5236","80683c","71623a","594630"]
 const CEDAR := ["493a2e","63512d","504027","594735"]
 const BARK := Color("594a38")
@@ -9,7 +15,9 @@ var rng := RandomNumberGenerator.new()
 var mesh := SurfaceTool.new()
 var trunks := PackedVector3Array()
 static var coverage: ImageTexture
-var grass := preload("res://world/static_batch.gd").new()
+var rushes := Batch.new()
+var patches: Dictionary[Vector2i,Batch] = {}
+var blade: Mesh
 var landscape
 var relief
 
@@ -40,23 +48,18 @@ func build(site, parent: Node3D, cell: int, span: float) -> void:
 			var z: float = relief.channel(x,river)+(1 if j%2 else -1)*rng.randf_range(42,73)
 			plant(Vector3(x,0,z),rng.randf_range(2,5),rng.randf()<.08)
 		reeds(river)
+	var detail := RandomNumberGenerator.new()
+	detail.seed = 44103+cell
 	for i in 400:
 		var p: Vector3 = site.roads[0].at_north((cell+rng.randf())*span)
-		p.x += (1 if i%2 else -1)*rng.randf_range(12,115)
+		var offset := rng.randf_range(12,115)
+		p.x += (1 if i%2 else -1)*offset
 		if not clear_site(p,1):
 			continue
 		if i%5==0:
 			plant(p,rng.randf_range(.9,2.8),false)
 		else:
-			for j in 6:
-				var root := p+Vector3(rng.randf_range(-3,3),0,rng.randf_range(-3,3))
-				root.y = relief.grade(root.x,root.z)-.09
-				var stem := Vector3.UP*rng.randf_range(.28,.86)
-				if Verge.keep_clear(root,.34):
-					continue
-				for side in [-1,1]:
-					var width := Vector3(.27,0,.19*side)
-					triangle(root-width,root+width,root+stem+width*side,Color("b8a266"),false,true)
+			bunchgrass(p,offset,detail)
 	var wood := MeshInstance3D.new()
 	wood.name = "OakSavanna"
 	wood.mesh = mesh.commit()
@@ -67,7 +70,17 @@ func build(site, parent: Node3D, cell: int, span: float) -> void:
 	mat.set_shader_parameter("foliage",coverage)
 	wood.material_override = mat
 	parent.add_child(wood)
-	grass.publish(parent,"Prairie",mat)
+	rushes.publish(parent,"Reeds",mat)
+	var straw := mat.duplicate() as ShaderMaterial
+	straw.set_shader_parameter("blade_reach",REACH)
+	for key in patches:
+		var view := patches[key].publish(parent,"Prairie_%d_%d" % [key.x,key.y],straw)
+		# Godot tests range at the batch centre. Even the nearest corner
+		# must finish thinning before the whole patch can be culled.
+		view.visibility_range_end = REACH+PATCH
+		view.visibility_range_end_margin = 6.
+		view.extra_cull_margin = .15
+		view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if not trunks.is_empty():
 		var body := StaticBody3D.new()
 		var hit := CollisionShape3D.new()
@@ -77,6 +90,45 @@ func build(site, parent: Node3D, cell: int, span: float) -> void:
 		hit.shape = shell
 		body.add_child(hit)
 		parent.add_child(body)
+
+
+func bunchgrass(at: Vector3, offset: float, detail: RandomNumberGenerator) -> void:
+	# The first six roots and all following trees share the original seed.
+	# Draw every original height, including for tufts rejected at the verge.
+	var straw := Color("98824f").lerp(Color("c9b476"),detail.randf())
+	var extra := detail.randi_range(2,5) if offset<35 and detail.randf()<.65 else 0
+	# A 3 m jitter in both axes fits inside a 4.25 m circle. Only project
+	# individual roots onto the splines if the clump meets a boundary.
+	# Town and San Antone use fixed survey bounds, independent of margin.
+	var local: Vector3 = at-relief.depot
+	var edge: bool = maxf(absf(local.x),absf(local.z))<235 or (relief.antone and local.z>6695)
+	edge = edge or absf(at.x)>2486 or landscape.excluded(at,CLEARANCE+4.25)
+	for river in relief.crossings:
+		if absf(at.z-river.z)<100:
+			edge = true
+	for i in 6+extra:
+		var dice := rng if i<6 else detail
+		var spread := 3.0 if i<6 else 1.6
+		var foot := at+Vector3(dice.randf_range(-spread,spread),0,dice.randf_range(-spread,spread))
+		var height := dice.randf_range(.28,.86) if i<6 else dice.randf_range(.24,.46)
+		if (edge and not clear_site(foot,CLEARANCE)) or Verge.keep_clear(foot,.5):
+			continue
+		var key := Vector2i(floori(foot.x/PATCH),floori(foot.z/PATCH))
+		if not patches.has(key):
+			patches[key] = Batch.new()
+			patches[key].template = blade
+		var batch := patches[key]
+		var tint := straw*detail.randf_range(.92,1.06)
+		tint.a = 1.
+		var angle := detail.randf()*PI
+		for side in [-1,1]:
+			var width := Vector3(.27,0,.19*side).rotated(Vector3.UP,angle)
+			var a := foot-width
+			var b := foot+width
+			a.y = relief.grade(a.x,a.z)-.06
+			b.y = relief.grade(b.x,b.z)-.06
+			batch.blade(a,b,(b if side>0 else a)+Vector3.UP*height,tint)
+		blade = batch.template
 
 
 func reeds(river: Vector3) -> void:
@@ -99,7 +151,7 @@ func reeds(river: Vector3) -> void:
 				for k in 5:
 					var w := Vector3.RIGHT.rotated(Vector3.UP,rng.randf()*TAU)*.53
 					var tip := p+w*1.65+Vector3.UP*h*rng.randf_range(.45,1.28)
-					triangle(p-w,p+w,tip,tint.lightened(rng.randf_range(0,.09)),false,true)
+					rushes.blade(p-w,p+w,tip,tint.lightened(rng.randf_range(0,.09)))
 
 
 func clear_site(p: Vector3, radius: float) -> bool:
@@ -167,10 +219,7 @@ func crown(at: Vector3, radius: float, depth: float, tint: Color, clipped := fal
 			mesh.add_vertex(at.lerp(tip,uv.y)+w*(uv.x*2-1))
 
 
-func triangle(a: Vector3, b: Vector3, c: Vector3, tint: Color, solid := false, blade := false) -> void:
-	if blade:
-		grass.blade(a,b,c,tint)
-		return
+func triangle(a: Vector3, b: Vector3, c: Vector3, tint: Color, solid := false) -> void:
 	mesh.set_normal((c-a).cross(b-a).normalized())
 	mesh.set_color(tint)
 	for vertex in [a,b,c]:

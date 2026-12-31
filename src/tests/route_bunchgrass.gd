@@ -1,0 +1,167 @@
+extends SceneTree
+
+# XDG_DATA_HOME="$(mktemp -d)" LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 \
+# godot --headless --path src -s res://tests/route_bunchgrass.gd
+# Omit --headless to also measure rendered coverage with an orthographic lens.
+const Wood = preload("res://world/woodland.gd")
+var failures := 0
+
+
+func _initialize() -> void:
+	run.call_deferred()
+
+
+func check(ok: bool, label: String) -> bool:
+	print("PASS " if ok else "FAIL ",label)
+	if not ok:
+		failures += 1
+	return ok
+
+
+func run() -> void:
+	var scratch := OS.get_environment("XDG_DATA_HOME").trim_suffix("/")
+	if scratch.is_empty() or not ProjectSettings.globalize_path("user://").begins_with(scratch+"/") or FileAccess.file_exists(ConvoyState.SLOT):
+		print("Use an isolated XDG_DATA_HOME with no campaign slot.")
+		quit(2)
+		return
+	if change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))!=OK:
+		quit(2)
+		return
+	await scene_changed
+	await process_frame
+	var host = current_scene
+	if not check(is_instance_valid(host.startup) and host.startup.title.cursor=="new","First Watch title on New Game"):
+		quit(2)
+		return
+	var enter := InputEventKey.new()
+	enter.keycode = KEY_ENTER
+	enter.pressed = true
+	root.push_input(enter)
+	for i in 10000:
+		if is_instance_valid(host.game) and is_instance_valid(host.game.watch) and not host.menu.loading:
+			break
+		await process_frame
+	var game = host.game
+	if not check(is_instance_valid(game) and is_instance_valid(game.watch) and game.watch.opening.phase=="treatment","New Game enters treatment"):
+		quit(2)
+		return
+	# Stage the live corridor at the yard exit without advancing the story.
+	var world = game.corridor
+	world.refresh(Vector3(65,0,35))
+	# The pixel check uses its own viewport. Leave the main scene in the
+	# physics world without rendering the entire corridor between assertions.
+	root.disable_3d = true
+	var chunk: Node3D = world.chunks[world.cell]
+	var first := Wood.new()
+	var again := Wood.new()
+	var sample := Node3D.new()
+	var repeat := Node3D.new()
+	first.build(world.scenery,sample,world.cell,world.plan.chunk)
+	again.build(world.scenery,repeat,world.cell,world.plan.chunk)
+	check(not first.trunks.is_empty() and first.trunks==again.trunks and has_trunks(chunk,first.trunks),"live solid trunk faces match both seeded builds")
+	var live := chunk.get_node("OakSavanna") as MeshInstance3D
+	check(live.mesh.get_faces()==sample.get_node("OakSavanna").mesh.get_faces(),"live oak and juniper geometry matches the rebuild")
+	check_patches(world,chunk,first,again)
+	var road: Vector3 = world.position+world.roads[0].at_north(7360)
+	await physics_frame
+	await physics_frame
+	var hit: Dictionary = game.ray(road+Vector3.UP*2,road-Vector3.UP,[])
+	check(hit.has("collider") and hit.collider.name==&"i35Pavement","Jolt ray lands on Temple pavement")
+	if DisplayServer.get_name()!="headless":
+		await coverage(chunk,first)
+	sample.free()
+	repeat.free()
+	print("ROUTE_BUNCHGRASS failures=",failures)
+	quit(int(failures>0))
+
+
+func has_trunks(chunk: Node3D, faces: PackedVector3Array) -> bool:
+	for body in chunk.get_children():
+		if body is StaticBody3D and body.get_child_count()==1:
+			var hit := body.get_child(0) as CollisionShape3D
+			if hit and hit.shape is ConcavePolygonShape3D and hit.shape.get_faces()==faces:
+				return true
+	return false
+
+
+func check_patches(world, chunk: Node3D, first: Wood, again: Wood) -> void:
+	# The dummy renderer does not retain instance transforms. Inspect the
+	# generator's poses and check the real streamed batches separately.
+	var stable := first.patches.keys()==again.patches.keys()
+	var visible := first.patches.size()>1
+	var grounded := true
+	var safe := true
+	var tufts := 0
+	var roadside := 0
+	for key in first.patches:
+		var patch := first.patches[key]
+		var view := chunk.get_node_or_null("Prairie_%d_%d" % [key.x,key.y]) as MultiMeshInstance3D
+		stable = stable and patch.poses==again.patches[key].poses and patch.tints==again.patches[key].tints
+		visible = visible and view!=null and view.is_visible_in_tree() and view.multimesh.instance_count==patch.poses.size()
+		visible = visible and view.material_override.get_shader_parameter("blade_reach")==Wood.REACH
+		visible = visible and view.visibility_range_end-view.visibility_range_end_margin>Wood.REACH+Wood.PATCH*.71
+		visible = visible and view.get_child_count()==0 and view.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for i in patch.poses.size():
+			var pose := patch.poses[i]
+			for p in [pose.origin,pose*Vector3.RIGHT]:
+				grounded = grounded and absf(p.y-world.relief.grade(p.x,p.z)+.06)<.002
+			if i%2:
+				continue
+			tufts += 1
+			var foot := pose*Vector3(.5,0,0)
+			var local: Vector3 = foot-world.relief.depot
+			safe = safe and maxf(absf(local.x),absf(local.z))>=122.5 and not world.scenery.excluded(foot,5.5)
+			if world.roads[0].nearby(foot,23):
+				roadside += 1
+	check(stable,"repeatable poses and dry tints per patch")
+	check(grounded and safe,"both blade ends follow grade and roots clear depot, roads, rails and stops")
+	check(visible,"streamed patches retain full near coverage and a finite draw range")
+	check(tufts>0 and roadside>0,"Temple tufts=%d, near I-35=%d, patches=%d" % [tufts,roadside,first.patches.size()])
+
+
+# Render one real tall tuft from the streamed material at a constant screen
+# scale. Its silhouette should thin before the range cutoff, even without fog.
+func coverage(chunk: Node3D, wood: Wood) -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(192,192)
+	viewport.transparent_bg = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport.own_world_3d = true
+	root.add_child(viewport)
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 1.4
+	viewport.add_child(camera)
+	camera.make_current()
+	var sample := Wood.Batch.new()
+	var material: Material
+	var foot := Vector3.ZERO
+	for key in wood.patches:
+		var patch := wood.patches[key]
+		for i in range(0,patch.poses.size(),2):
+			if patch.poses[i].basis.y.y<.82:
+				continue
+			foot = patch.poses[i]*Vector3(.5,0,0)
+			sample.template = patch.template
+			for j in [i,i+1]:
+				sample.add(patch.poses[j],patch.tints[j])
+			material = chunk.get_node("Prairie_%d_%d" % [key.x,key.y]).material_override
+			break
+		if material:
+			break
+	var holder := Node3D.new()
+	viewport.add_child(holder)
+	sample.publish(holder,"Sample",material)
+	var counts := []
+	for distance in [12,85,110]:
+		camera.position = foot+Vector3(0,.4,distance)
+		for i in 3:
+			await RenderingServer.frame_post_draw
+		var frame := viewport.get_texture().get_image()
+		var pixels := 0
+		for x in frame.get_width():
+			for y in frame.get_height():
+				pixels += int(frame.get_pixel(x,y).a>.5)
+		counts.append(pixels)
+	check(counts[0]>counts[1] and counts[1]>0 and counts[2]==0,"tuft pixels at 12, 85 and 110 m %s" % str(counts))
+	viewport.free()
