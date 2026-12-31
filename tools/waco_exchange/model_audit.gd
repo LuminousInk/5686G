@@ -52,7 +52,7 @@ func read_data(name: String) -> Dictionary:
 	return data
 
 
-func selected(id: String) -> bool:
+static func selected(id: String) -> bool:
 	for prefix in PREFIXES:
 		if id.begins_with(prefix):
 			return true
