@@ -45,6 +45,9 @@ func randy_diagnostic(body: Node) -> bool:
 		return false
 	if quest.stage!="inspect" or not game.story.engine_diagnostic_ready() or not game.story.diagnose_engine():
 		return false
+	# A successful report deserves its own acknowledgement, not another repair sound.
+	if game.watch!=null:
+		game.watch.cue("diagnostic")
 	game.notify("Randy reports: gate changes 6:40 / star mark.")
 	game.news.say("Randy","Service link: GATE CHANGES 6:40, extra entry marked with a star, boss.")
 	game.news.say("Randy","Reactor warm, pilot out. Spare power: clinic or freight, not both.")
