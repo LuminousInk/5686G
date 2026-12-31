@@ -86,7 +86,7 @@ func interact(id: String) -> bool:
 	return true
 
 
-func register() -> bool:
+func register(choices := {}) -> bool:
 	if watch.opening.phase!="treatment":
 		return false
 	await key(KEY_E)
@@ -109,6 +109,8 @@ func register() -> bool:
 	for page in 5:
 		if not watch.creator.visible or watch.creator.page!=page:
 			return false
+		if choices.has(page):
+			watch.creator.activate(choices[page])
 		await key(KEY_E)
 	for i in 8:
 		if not watch.opening.phase:
@@ -117,14 +119,8 @@ func register() -> bool:
 	return game.story.has("heard_brief") and game.convoy.active() and game.bag.count("water")==21 and FileAccess.file_exists(SLOT)
 
 
-func first_watch() -> bool:
-	if not await interact("pallet") or not await interact("shelter") or not watch.note.actions.has("fix"):
-		return false
-	await key(KEY_1)
-	if not await interact("breaker") or not await interact("randy") or not watch.note.actions.has("fix"):
-		return false
-	await key(KEY_1)
-	if not await interact("locker") or not await interact("lyle"):
+func choose_lead(id: String) -> bool:
+	if not await interact(id):
 		return false
 	for i in 5:
 		if "plan" in watch.sub.answers:
@@ -134,7 +130,19 @@ func first_watch() -> bool:
 		return false
 	await key(KEY_1+watch.sub.answers.keys().find("plan"))
 	await key(KEY_E)
-	return (game.convoy.route=="lyle" and game.convoy.fixed==["shelter","randy"]
+	return game.convoy.route==id
+
+
+func first_watch() -> bool:
+	if not await interact("pallet") or not await interact("shelter") or not watch.note.actions.has("fix"):
+		return false
+	await key(KEY_1)
+	if not await interact("breaker") or not await interact("randy") or not watch.note.actions.has("fix"):
+		return false
+	await key(KEY_1)
+	if not await interact("locker") or not await choose_lead("lyle"):
+		return false
+	return (game.convoy.fixed==["shelter","randy"]
 		and game.bag.count("circuitry")==0 and game.bag.count("wood_scrap")==7
 		and game.bag.count("water")==28 and game.bag.count("food")==49)
 
@@ -161,11 +169,14 @@ func resume_title() -> bool:
 	return not watch.opening.phase and loaded.player==saved.player and loaded.day==saved.day
 
 
-func run() -> void:
+func isolated() -> bool:
 	var scratch := OS.get_environment("XDG_DATA_HOME").trim_suffix("/")
-	if (OS.get_environment("LONESTAR_CHECKPOINT_FIXTURE")!="1" or scratch.is_empty()
-		or not ProjectSettings.globalize_path("user://").begins_with(scratch+"/")
-		or FileAccess.file_exists(SLOT) or FileAccess.file_exists(SLOT+".tmp")):
+	return (OS.get_environment("LONESTAR_CHECKPOINT_FIXTURE")=="1" and not scratch.is_empty()
+		and ProjectSettings.globalize_path("user://").begins_with(scratch+"/") and not FileAccess.file_exists(SLOT+".tmp"))
+
+
+func run() -> void:
+	if not isolated() or FileAccess.file_exists(SLOT):
 		print("CHECKPOINT REFUSED needs a fresh isolated campaign directory")
 		quit(2)
 		return
