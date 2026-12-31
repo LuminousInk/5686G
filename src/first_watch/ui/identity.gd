@@ -6,6 +6,22 @@ const JOBS := ConvoyState.JOBS
 const CLASS_ORDER := ["job0","job1","job2","job3","job4","back","next"]
 
 
+# Authored panels shrink with the viewport. A compact panel already draws
+# in physical pixels, so use a 1x glyph atlas even on a narrow phone.
+static func mobile_text(panel, r: Rect2, words: String, font: Font, px: int, color: Color, align: int, shade: bool) -> void:
+	if r.size.x<=0. or words.is_empty():
+		return
+	while px>12 and panel.type_size(font,words,px).x>r.size.x+.5:
+		px -= 1
+	var at := Vector2(r.position.x,r.get_center().y+(font.get_ascent(px)-font.get_descent(px))*.5).round()
+	var flags := TextServer.JUSTIFICATION_WORD_BOUND | TextServer.JUSTIFICATION_KASHIDA
+	if shade:
+		panel.draw_string(font,at+Vector2.DOWN*2,words,align,r.size.x,px,Color("080604df"),flags,
+			TextServer.DIRECTION_AUTO,TextServer.ORIENTATION_HORIZONTAL,1.)
+	panel.draw_string(font,at,words,align,r.size.x,px,color,flags,
+		TextServer.DIRECTION_AUTO,TextServer.ORIENTATION_HORIZONTAL,1.)
+
+
 static func hint(panel, rect: Rect2) -> void:
 	var help := "Y   Turn      X   View" if panel.using_pad else "Drag to turn      Z   View"
 	panel.ink(rect,help,panel.BODY,21,panel.dim,2)
@@ -28,15 +44,21 @@ static func navigate(panel, code: int) -> bool:
 	var field: String = panel.cursor.trim_prefix("+").trim_prefix("-")
 	var order: Array = ["name"] + panel.FIELDS + ["back","next"]
 	var index := order.find(field)
-	if index<0:
-		# Returning from a pointer-only preview key starts at the body row.
-		index = order.find("body")
 	if code in [KEY_UP,KEY_W,KEY_DOWN,KEY_S,KEY_TAB]:
 		var step := -1 if code in [KEY_UP,KEY_W] else 1
-		index = posmod(index+step,order.size())
+		index = order.find("body") if index<0 else posmod(index+step,order.size())
 		panel.select(order[index],true)
+	elif index>=0 and index<=panel.FIELDS.size() and not panel.targets.has(panel.cursor) and code in [
+			KEY_ENTER,KEY_KP_ENTER,KEY_SPACE,KEY_LEFT,KEY_A,KEY_RIGHT,KEY_D]:
+		# Scrolling can leave the last pointer selection offscreen. Reveal
+		# the target on the first press and wait for a second to edit it.
+		panel.select(field)
+		panel.queue_redraw()
 	elif code in [KEY_LEFT,KEY_A,KEY_RIGHT,KEY_D] and field in panel.FIELDS:
 		panel.dial(field,-1 if code in [KEY_LEFT,KEY_A] else 1)
+	elif code in [KEY_LEFT,KEY_A,KEY_RIGHT,KEY_D] and field in ["back","next"]:
+		panel.select("back" if field=="next" else "next",true)
+		return true
 	else:
 		return false
 	# Offscreen rows aren't in panel.links. Reveal the whole focused row,
@@ -90,6 +112,8 @@ static func perk(job: Dictionary, width: float) -> String:
 	if bonus.has("vehicle_damage"):
 		return ("+%d hull" % bonus.hull) if short else ("+%d vehicle weapon damage" % bonus.vehicle_damage)
 	if bonus.has("turret"):
+		if width<74.:
+			return "+%d turret"%bonus.turret
 		return ("+%d turret dmg" if short else "+%d turret damage")%bonus.turret
 	if bonus.has("healing"):
 		return ("+%d healing" if short else "+%d food healing")%bonus.healing
@@ -149,6 +173,12 @@ static func _stacked(panel) -> bool:
 	return panel.compact_area.size.y>=350.
 
 
+static func kit_line(panel) -> String:
+	var job: Dictionary = JOBS[panel.draft.job]
+	var weapon: Dictionary = panel.weapons[panel.draft.job]
+	return "%s / %s    %d damage · %d AP" % [weapon.name,job.armor,_damage(panel),weapon.energy_cost]
+
+
 static func compact_classes(panel) -> void:
 	# Keep every class and the selected kit visible without a scroll gesture.
 	panel.compact_max_scroll = 0.
@@ -169,15 +199,14 @@ static func compact_classes(panel) -> void:
 	var top := rows*(height+gap)
 	var kit := Rect2(area.position+Vector2(0,top),Vector2(area.size.x,area.size.y-top))
 	var job: Dictionary = JOBS[panel.draft.job]
-	var weapon: Dictionary = panel.weapons[panel.draft.job]
-	var equipment := "%s   /   %s" % [weapon.name,job.armor]
-	var stats := "%d damage   ·   %d AP" % [_damage(panel),weapon.energy_cost]
 	if kit.size.y>=120.:
+		var weapon: Dictionary = panel.weapons[panel.draft.job]
+		var equipment := "%s   /   %s" % [weapon.name,job.armor]
+		var stats := "%d damage   ·   %d AP" % [_damage(panel),weapon.energy_cost]
 		panel.ink(Rect2(kit.position,Vector2(kit.size.x,32)),equipment,panel.BODY,22,panel.lime,1)
 		panel.ink(Rect2(kit.position+Vector2.DOWN*32,Vector2(kit.size.x,28)),stats,panel.BODY,20,panel.IVORY,1)
 		panel.paragraph(kit.grow_individual(-8,-66,-8,0),job.effect,panel.BODY,19,panel.dim)
 		return
-	var summary := equipment+"     "+stats
 	var line := minf(32.,kit.size.y*.5)
-	panel.ink(Rect2(kit.position,Vector2(kit.size.x,line)),summary,panel.BODY,20,panel.lime,1)
+	panel.ink(Rect2(kit.position,Vector2(kit.size.x,line)),kit_line(panel),panel.BODY,20,panel.lime,1)
 	panel.ink(Rect2(kit.position+Vector2.DOWN*line,Vector2(kit.size.x,line)),job.effect,panel.BODY,19,panel.IVORY,1)

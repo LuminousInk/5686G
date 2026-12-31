@@ -118,6 +118,13 @@ func _vertical(direction: int) -> void:
 	select(next,true)
 
 
+func ink(r: Rect2, words: String, font: Font, px: int, color: Color, align := 0, shade := false) -> void:
+	if get_parent().compact_layout:
+		preload("res://first_watch/ui/identity.gd").mobile_text(self,r,words,font,px,color,align,shade)
+	else:
+		super(r,words,font,px,color,align,shade)
+
+
 func _status(r: Rect2) -> void:
 	var count := "%d / %d" % [value.length(),limit]
 	ink(r,warning if warning else count,TYPE,18,ALERT if warning else IVORY,2,true)
@@ -152,13 +159,14 @@ func _draw() -> void:
 	button("delete",Rect2(p+Vector2(478,467),Vector2(116,57)),"Delete")
 	button("ok",Rect2(p+Vector2(607,467),Vector2(161,57)),"Done",true)
 
+
 func _compact_nameplate() -> void:
 	layout()
 	draw_rect(Rect2(Vector2.ZERO,size),Color("050604ef"))
 	var margin := 10.
 	var width := size.x-2.*margin
 	var keys: String = "".join(KEYS)
-	var columns := clampi(floori((width+6.)/50.),1,10)
+	var columns := clampi(floori((width+6.)/46.),1,10)
 	var rows := ceili(float(keys.length())/columns)
 	var stacked := width<410.
 	var footer := 100. if stacked else 50.
@@ -166,7 +174,8 @@ func _compact_nameplate() -> void:
 	var step := minf(58.,(size.y-16.-header-footer)/rows)
 	var stride := (width+6.)/columns
 	var y := (size.y-header-step*rows-footer)*.5
-	if header>=84.:
+	var separate_heading := header>=84.
+	if separate_heading:
 		ink(Rect2(margin,y,width*.5,32.),heading,LABEL,24,gold,0,true)
 		_status(Rect2(margin+width*.5,y,width*.5,32.))
 		y += 34.
@@ -174,7 +183,7 @@ func _compact_nameplate() -> void:
 	var field := Rect2(margin,y,width,header-10.)
 	glass(field,8)
 	var text := field.grow_individual(-8.,0.,-8.,0.)
-	if size.y-16.-footer-rows*50.<84.:
+	if not separate_heading:
 		var status_width := 142. if warning else 76.
 		_status(Rect2(text.end.x-status_width,text.position.y,status_width,text.size.y))
 		text.size.x -= status_width+8.

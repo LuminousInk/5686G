@@ -3,6 +3,8 @@ extends SceneTree
 # Run with LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1,
 # a fresh XDG_DATA_HOME and --fixed-fps 60. Uses the normal title, movement,
 # conversation and registration inputs. No staged profile or scene shortcuts.
+const SIZES := [Vector2i(480,320),Vector2i(480,360),Vector2i(568,320),Vector2i(844,390),Vector2i(320,568),
+	Vector2i(390,844),Vector2i(1280,720)]
 var failures := 0
 var checks := 0
 var watch
@@ -106,18 +108,30 @@ func tap(panel, id: String, canceled := false) -> void:
 	if not panel.targets.has(id):
 		check(false,"visible target "+id)
 		return
-	var point: Vector2 = panel.targets[id].get_center()
+	await gesture(panel,panel.targets[id].get_center(),Vector2.ZERO,canceled)
+
+
+func gesture(panel, point: Vector2, motion: Vector2, canceled := false) -> void:
+	var transform: Transform2D = panel.get_global_transform_with_canvas()
 	for down in [true,false]:
+		if not down and motion:
+			var drag := InputEventScreenDrag.new()
+			drag.index = 2
+			point += motion
+			drag.position = transform*point
+			drag.relative = transform.basis_xform(motion)
+			root.push_input(drag,true)
 		var touch := InputEventScreenTouch.new()
 		touch.index = 2
 		touch.pressed = down
 		touch.canceled = not down and canceled
-		touch.position = panel.get_global_transform_with_canvas()*point
+		touch.position = transform*point
 		root.push_input(touch,true)
 	await process_frame
 
 
 func targets_fit(panel, ids: Array) -> bool:
+	var previous: Array[Rect2] = []
 	var bounds := Rect2(Vector2.ZERO,panel.size)
 	for id in ids:
 		if not panel.targets.has(id):
@@ -125,6 +139,10 @@ func targets_fit(panel, ids: Array) -> bool:
 		var target: Rect2 = panel.targets[id]
 		if not bounds.encloses(target) or target.size.y<44 or target.size.x<44:
 			return false
+		for rect in previous:
+			if rect.intersects(target):
+				return false
+		previous.append(target)
 		if panel.hit(target.get_center())!=id:
 			return false
 	return true
@@ -149,6 +167,13 @@ func identity() -> void:
 	check(not preview.portrait and preview.stage.visible,"X reveals outfit")
 	await tap(creator,"zoom")
 	check(preview.portrait and not preview.stage.visible,"touch restores portrait")
+	angle = preview.spin
+	await gesture(creator,creator.frame.get_center(),Vector2(68,0),true)
+	check(preview.spin!=angle and not creator.drag and actor.reach.attention==0.,"drag releases gaze and touch ownership")
+	await gesture(creator,creator.targets.body.get_center(),Vector2(0,-198))
+	check(creator.cursor=="body" and not creator.targets.has("body"),"touch scroll moves focused row offscreen")
+	await pad(JOY_BUTTON_A)
+	check(creator.targets.has("body") and creator.draft.body==0,"A reveals a hidden row without changing it")
 	for field in ["skin","hair","tint","beard","dye"]:
 		await pad(JOY_BUTTON_DPAD_DOWN)
 		check(creator.cursor==field and creator.targets.has(field),"controller reveals "+field)
@@ -167,7 +192,7 @@ func identity() -> void:
 	await pad(JOY_BUTTON_X)
 	await tap(entry,"ok")
 	check(entry.visible and entry.warning!="" and creator.draft.name==ConvoyState.DEFAULT.name,"blank submission rejected visibly")
-	for dimensions in [Vector2i(568,320),Vector2i(320,568),Vector2i(844,390),Vector2i(390,844),Vector2i(1280,720)]:
+	for dimensions in SIZES:
 		await resize_window(dimensions)
 		check(entry.targets.size()==45 and targets_fit(entry,entry.targets.keys()),"45 keyboard targets at "+str(dimensions))
 	await resize_window(Vector2i(568,320))
@@ -180,6 +205,9 @@ func identity() -> void:
 	await pad(JOY_BUTTON_DPAD_DOWN)
 	check(entry.cursor=="A","D-pad moves vertically on actual keys")
 	await pad(JOY_BUTTON_A)
+	for i in 18:
+		await pad(JOY_BUTTON_A)
+	check(entry.value.length()==18 and entry.warning!="","visible character limit feedback")
 	await pad(JOY_BUTTON_B)
 	check(not entry.visible and creator.draft.name=="Rio","cancel preserves draft")
 
@@ -188,18 +216,23 @@ func classes() -> void:
 	await pad(JOY_BUTTON_RIGHT_SHOULDER)
 	var ids := ["job0","job1","job2","job3","job4"]
 	var actor = creator.face.actor
-	for dimensions in [Vector2i(568,320),Vector2i(844,390),Vector2i(320,568),Vector2i(390,844),Vector2i(1280,720)]:
+	for dimensions in SIZES:
 		await resize_window(dimensions)
 		check(creator.page==1 and targets_fit(creator,ids),"all five class targets at "+str(dimensions))
 		if dimensions.x<960:
 			check(creator.compact_layout and creator.compact_max_scroll==0.,"class kit stays visible at "+str(dimensions))
 		var fits := true
 		for i in ids.size():
-			var width: float = creator.targets.get(ids[i],Rect2()).size.x-14.
-			var perk: String = creator.Identity.perk(ConvoyState.JOBS[i],width)
-			fits = fits and creator.type_size(creator.BODY,perk,12).x<=width
-		check(fits,"class perk widths at "+str(dimensions))
-	await resize_window(Vector2i(568,320))
+			var size: Vector2 = creator.targets.get(ids[i],Rect2()).size
+			var width := size.x-14.
+			if not creator.compact_layout or creator.Identity._stacked(creator):
+				width -= 104.
+			var job: Dictionary = ConvoyState.JOBS[i]
+			fits = fits and creator.type_size(creator.BODY,job.title,12).x<=width
+			if size.y>=51.:
+				fits = fits and creator.type_size(creator.BODY,creator.Identity.perk(job,width),12).x<=width
+		check(fits,"class label widths at "+str(dimensions))
+	await resize_window(Vector2i(480,320))
 	await tap(creator,"job2",true)
 	check(creator.draft.job==0,"canceled class tap discarded")
 	await tap(creator,"job0")
@@ -211,6 +244,9 @@ func classes() -> void:
 		var profile: Dictionary = creator.draft
 		var dressed := ConvoyState.dressed(profile)
 		var job: Dictionary = ConvoyState.JOBS[i]
+		var available: float = creator.compact_area.size.x-14.
+		var summary: String = creator.Identity.kit_line(creator)
+		check(creator.type_size(creator.BODY,summary,12).x<=available and creator.type_size(creator.BODY,job.effect,12).x<=available,"kit and bonus fit "+job.title)
 		check(profile.job==i and actor.outfit==dressed and creator.weapons[i].name==job.gun,"live "+job.title+" kit")
 		check(actor.skel.get_node("Webbing").visible==dressed.coat and actor.skel.get_node("Scarf").visible==dressed.scarf and actor.skel.get_node("CoatArmsBracer").visible==dressed.plates,"authored "+job.title+" outfit")
 		check(not watch.game.convoy.active(),"preview leaves campaign unsigned")

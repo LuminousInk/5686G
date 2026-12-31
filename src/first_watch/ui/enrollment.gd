@@ -159,11 +159,18 @@ func _click(id: String) -> void:
 	update_model()
 
 
+func ink(r: Rect2, words: String, font: Font, px: int, color: Color, align := 0, shade := false) -> void:
+	if compact_layout and page<=1:
+		Identity.mobile_text(self,r,words,font,px,color,align,shade)
+	else:
+		super(r,words,font,px,color,align,shade)
+
+
 func keypress(code: int, event: InputEvent) -> bool:
-	if page<=1 and Identity.navigate(self,code):
-		return true
 	if code in [KEY_ESCAPE,KEY_BACKSPACE,KEY_Q]:
 		activate("back")
+	elif page<=1 and Identity.navigate(self,code):
+		return true
 	elif code==KEY_E or (code in [KEY_ENTER,KEY_KP_ENTER] and not using_pad and not cursor in ["name","company","back"]):
 		activate("next")
 	elif code in [KEY_Z,KEY_X] and page!=2:
