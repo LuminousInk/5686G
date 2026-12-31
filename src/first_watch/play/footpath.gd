@@ -42,11 +42,15 @@ func _clear(a: Vector2, b: Vector2, stop := 0.) -> bool:
 	return fraction.size()>=1 and fraction[0]>.998
 
 
-func _graph() -> void:
+func _graph(extra := PackedVector2Array()) -> void:
 	graph.clear()
 	survey.clear()
 	var next := 2
-	for coords in w.book.aisles:
+	var spots: Array=w.book.aisles.duplicate()
+	for at in extra:
+		if not spots.any(func(row):return Vector2(row[0],row[1]).distance_squared_to(at)<.01):
+			spots.append([at.x,at.y])
+	for coords in spots:
 		var pos := Vector2(coords[0],coords[1])
 		shape.transform = Transform3D(Basis.IDENTITY,_point(pos))
 		shape.motion = Vector3.ZERO
@@ -82,7 +86,13 @@ func route(id: String) -> PackedVector2Array:
 	var world: Vector3 = w.game.player.global_position
 	var from := Vector2(world.x,world.z)
 	var state: ConvoyState = w.game.convoy
-	var change := [state.day,state.fixed.size(),state.found.size(),w.camp.packed,w.game.yard.placed.size()]
+	# Optional service has surveyed the physically reachable ring. Include its
+	# real current points in the normal cast graph, never its collider bodies.
+	var extra := PackedVector2Array()
+	var service: Node=w.game.get_node_or_null("AfterstormServiceAccess")
+	if is_instance_valid(service) and service.has_method("guidance_points"):
+		extra=service.call("guidance_points")
+	var change := [state.day,state.fixed.size(),state.found.size(),w.camp.packed,w.game.yard.placed.size(),hash(extra)]
 	if change!=signature:
 		signature = change
 		graph.clear()
@@ -99,7 +109,7 @@ func route(id: String) -> PackedVector2Array:
 	if from.distance_squared_to(goal)>33.*33. or _approach(from,goal,id):
 		return last
 	if graph.get_point_count()==0:
-		_graph()
+		_graph(extra)
 	graph.add_point(START,from)
 	graph.add_point(FINISH,goal)
 	for key in survey:
