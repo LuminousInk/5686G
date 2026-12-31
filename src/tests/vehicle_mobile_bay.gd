@@ -94,7 +94,7 @@ func exercise(kind:String,sz:Vector2i,photo:bool)->bool:
 	root.push_input(joy,true)
 	await frame()
 	if not check(game.car.bay.cursor==1,"existing controller dpad row control remains "+kind):return false
-	if photo and not snapshot(str(sz.x)+"x"+str(sz.y)+"-"+kind):
+	if photo and not await snapshot(str(sz.x)+"x"+str(sz.y)+"-"+kind):
 		fail("no real postdraw vehicle page frame");return false
 	if kind=="trunk":
 		var item:="metal_scrap"
