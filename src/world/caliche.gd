@@ -11,6 +11,19 @@ const Badlands = preload("res://world/cities/badlands.gd")
 const Roads = preload("res://world/south/roads.gd")
 const Survey = preload("res://world/cities/survey.gd")
 
+# Terrain3D uses a negative layer for missing tiles. The coarse rings cross
+# these tiles even when the camera is inside the streamed area.
+const FETCHES := """
+vec4 tx_height(ivec3 cell, int level) {
+	if (cell.z < 0) return vec4(0.);
+	return texelFetch(_height_maps,cell,level);
+}
+vec4 tx_control(ivec3 cell, int level) {
+	if (cell.z < 0) return vec4(0.);
+	return texelFetch(_control_maps,cell,level);
+}
+"""
+
 
 func setup(profile) -> void:
 	relief = profile
@@ -31,6 +44,13 @@ func setup(profile) -> void:
 	# Vertices beyond the region map must not read outside the lookup arrays.
 	code = code.replace("_region_map[pos.y * _region_map_size + pos.x]","_region_map[clamp(pos.y * _region_map_size + pos.x, 0, 1023)]")
 	code = code.replace("_region_locations[layer_index]","_region_locations[max(layer_index, 0)]")
+	code = code.replace("texelFetch(_height_maps,","tx_height(")
+	code = code.replace("texelFetch(_control_maps,","tx_control(")
+	code = code.replace("float interpolated_height(",FETCHES+"float interpolated_height(")
+	# With region_blend=.89, finish the transition 142 m before a missing
+	# tile. Even the coarsest morph (128 m) plus its normal tap (8 m) fits.
+	# Keep the full-resolution surface untouched around the player.
+	code = code.replace("smoothstep(0.0, 1.0, get_region_blend(","smoothstep(.10, .50, get_region_blend(")
 	# Continue the real elevation lattice across Terrain3D's coarse clipmap rings.
 	# Two normalized bytes interpolate linearly even across a 256 m boundary.
 	var dem := Image.create_from_data(449,705,false,Image.FORMAT_RG8,profile.grid)
@@ -38,10 +58,12 @@ func setup(profile) -> void:
 	var extension := """
 	uniform sampler2D city_grid : filter_linear_mipmap, repeat_disable;
 	uniform sampler2D survey : filter_linear, repeat_disable;
+	uniform sampler2D horizon_folds : filter_linear, repeat_disable;
 	float surveyed_height(vec2 world) {
 		vec2 grid = (world + vec2(%f,%f) + vec2(7168.,18432.)) / 32.;
 		vec2 bytes = textureLod(survey,(grid+.5)/vec2(449.,705.),0.).rg;
-		return (dot(bytes,vec2(255.,65280.)) - %f) * %f;
+		float folds = textureLod(horizon_folds,(grid*.5+.5)/vec2(225.,353.),0.).r;
+		return (dot(bytes,vec2(255.,65280.)) - %f) * %f + folds;
 	}
 	""" % [profile.depot.x,profile.depot.z,profile.DATUM,profile.RELIEF/profile.SCALE]
 	if Roads.city():
@@ -87,6 +109,7 @@ func setup(profile) -> void:
 
 func _ready() -> void:
 	material.set_shader_param("survey",elevation)
+	material.set_shader_param("horizon_folds",ImageTexture.create_from_image(relief.horizon_offsets()))
 	material.set_shader_param("city_grid",Survey.raster(relief.urban))
 	if Roads.city():
 		material.set_shader_param("road_city",Roads.city())

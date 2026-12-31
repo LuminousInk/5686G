@@ -7,6 +7,7 @@ const RELIEF := 9.0
 const STEP := 8
 const WATER_Y := -4.6
 var hills := FastNoiseLite.new()
+var horizon: Image
 var route_nodes := {}
 var foundations := {}
 var pullouts: Array = []
@@ -96,13 +97,38 @@ func land(x: float, z: float) -> float:
 	var radius := maxf(absf(x-depot.x),absf(z-depot.z))
 	if radius<116:
 		return 0.0
+	var h := sample(x,z)*RELIEF+hill_offset(x,z)
+	return h*smoothstep(116,370,radius)
+
+
+func hill_offset(x: float, z: float) -> float:
 	var broad := hills.get_noise_2d(x,z)
 	var fold := hills.get_noise_2d(x*1.85+813,z*1.85)
 	var ridge := smoothstep(.05,.62,absf(fold))
 	# The fault belt opens into gently rolling Blackland Prairie toward Dallas.
 	var prairie := smoothstep(6200,10800,-z)
-	var h := sample(x,z)*RELIEF+(38.0*broad+11.0*ridge-3.3)*lerpf(1.0,.42,prairie)
-	return h*smoothstep(116,370,radius)
+	return (38.0*broad+11.0*ridge-3.3)*lerpf(1.0,.42,prairie)
+
+
+# Outer rings sample the same broad relief as the streamed terrain. Keep
+# the original 32 m survey separate so the 64 m folds never blur its ridges.
+# Cache once per profile, including trips back through the depot.
+func horizon_offsets() -> Image:
+	if horizon:
+		return horizon
+	var offsets := PackedFloat32Array()
+	offsets.resize(225*353)
+	for row in 353:
+		var z := row*64-18432
+		for col in 225:
+			var x := col*64-7168
+			var offset := hill_offset(x,z)
+			if maxf(absf(x-depot.x),absf(z-depot.z))<370.:
+				offset = land(x,z)-sample(x,z)*RELIEF
+			offsets[row*225+col] = offset
+	horizon = Image.create_from_data(225,353,false,Image.FORMAT_RF,offsets.to_byte_array())
+	horizon.convert(Image.FORMAT_RH)
+	return horizon
 
 
 # Offset along the old river and half-length of each remaining spring-fed pool.

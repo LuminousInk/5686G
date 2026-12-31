@@ -143,6 +143,37 @@ func check_bench() -> bool:
 	return true
 
 
+# Reconstruct the far shader's bilinear offset from the actual half-float
+# samples. Probe between texels and on both sides of the depot, not just
+# the aligned 64 m grid where the value is exact by construction.
+func check_horizon() -> bool:
+	var params: Dictionary = world.terrain.material.get("_shader_parameters")
+	var tex: Texture2D = params.get(&"horizon_folds")
+	var profile = world.relief
+	var image: Image = profile.horizon_offsets()
+	if not tex or tex.get_size()!=Vector2(image.get_size()) or image!=profile.horizon_offsets():
+		return fail("missing or uncached horizon relief")
+	var before := 0.
+	var after := 0.
+	var count := 0
+	for z in range(-14000,200,97):
+		for x in range(-1480,3450,113):
+			var uv := Vector2(x+7168,z+18432)/64.
+			var cell := Vector2i(uv.floor())
+			var f := uv-Vector2(cell)
+			var a := image.get_pixelv(cell).r
+			var b := image.get_pixelv(cell+Vector2i.RIGHT).r
+			var c := image.get_pixelv(cell+Vector2i.DOWN).r
+			var d := image.get_pixelv(cell+Vector2i.ONE).r
+			var delta := lerpf(lerpf(a,b,f.x),lerpf(c,d,f.x),f.y)
+			var gap: float = profile.land(x,z)-profile.sample(x,z)*profile.RELIEF
+			before += gap*gap
+			after += (gap-delta)*(gap-delta)
+			count += 1
+	print("TERRAIN_HORIZON samples=",count," RMS before=",sqrt(before/count)," after=",sqrt(after/count))
+	return (after<before*.05 and sqrt(after/count)<2.) or fail("distant relief discontinuity")
+
+
 # The toe and terrain are linear between lattice edges and the diagonals
 # of each cell. Check every slope change, including off-centre low spots.
 func buried(a: Vector3, b: Vector3) -> bool:
@@ -213,7 +244,7 @@ func inspect(body: StaticBody3D, lane, cell: int) -> bool:
 
 
 func run() -> void:
-	if not await launch() or not await walk() or not check_bench():
+	if not await launch() or not await walk() or not check_bench() or not check_horizon():
 		quit(1)
 		return
 	var access = world.get_node("access")
