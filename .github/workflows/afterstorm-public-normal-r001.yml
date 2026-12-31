@@ -1,4 +1,4 @@
-name: Public Afterstorm ordinary signed-dawn line route
+name: Public Afterstorm standalone signed-dawn line route
 on:
   push:
     branches: [review/afterstorm-public-normal-r001]
@@ -10,13 +10,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
-      SOURCE_SHA: c3e348e12f5869ee02b56df07495c39626d3279c
-      SOURCE_TREE: 596f551cee646bda2c2748aae0f73f643f5d6ea9
-      EXACT_PIN_JSON: '{"src/beta/start.gd":"e89ebab6baf4674ad044b15a93f75b943874d482","src/beta/desk.gd":"7082a44948ad7d994bec16a59915113d57e3dd75","src/beta/check.gd":"14f75558035c585738020bdb306e742a3713092f","src/beta/class_picker.gd":"98ac13f25f505dfdc4c0d1a23cbb7efda3d2d640","src/beta/class_starter.gd":"8fd8935bba9c856464e8f7619211d63a20ab9b93","src/gameplay/player_input.gd":"47f39a900e99665e7a0f72d94529c2f0ef14268f","src/ui/shell.gd":"0c5f147a049e1f676d67a660a7a6c77a4c290e29","src/gameplay/thumbs.gd":"3d4a2e6d2c8e84223a07c1abe2734f02b81158b2","src/gameplay/thumbs_portrait_layout.gd":"eec0f4ef268919b16da3f02797a3ea68a2becb3b","src/gameplay/front.gd":"587147febfe87c130cdde9203e0caf8e0857b4ab","src/gameplay/field_pad.gd":"fac3fb2083f399df5d13261ef557f09eebde4065","src/gameplay/pad_pages.gd":"558f5e3347a69c5fe662db82d96acff2ecc25b80","src/gameplay/interact.gd":"f12c1b54abcec9c1e4f7dd95ba8c740a01cde3ff","src/gameplay/session.gd":"2bf10351594bd5264bfceb4846c50299d6b7cf1a","src/gameplay/persistence.gd":"2882650f81f0075d0ff0468023c8cba93af4217e","src/gameplay/save_preflight.gd":"b8d05bb3f52efa609983e0cbdcc0a76b0dd0fcc5","src/core/save_manager.gd":"812b25c980acee5e3d5f115e18b04264a263a875","src/core/convoy_state.gd":"95133cb181f78a3b012ee6a9a64b3ab73b6290f9","src/core/camp_ledger.gd":"f5bfe51ecafada0236abeca2e3a8d7abe90b391d","src/core/inventory_state.gd":"653c7b8922bfc019151bc24a9ccdfdb9ae5bfeb9","src/story/director.gd":"623a713432e907a94bb2e281464976e17fbc21df","src/story/news.gd":"72e7de2b1d4e4ce5716e9ea45088e872c1e0d097","src/story/people.gd":"2c42165831b1188f82980e9fc8add0930db10989","src/first_watch/play/startup.gd":"611d8ae47fd90ba535c817e5f00012a14239e994","src/first_watch/play/watch.gd":"ff90429dea05cb6f874a84fe9c58fe0a1cb08e5d","src/first_watch/play/controls.gd":"02d5a36d9f5b41369c070e36e9148452222b7b49","src/first_watch/play/opening.gd":"86c9156a7d953db29b8748f2bf23cb2bc4a6b0d3","src/first_watch/play/commission.gd":"27aef622b43aecae5a644b35bcb11e3e595efd86","src/first_watch/play/field.gd":"43e17c669c7912dbe18bf9de79db6970b1ff91ce","src/first_watch/play/footpath.gd":"ffbed5f40e12fe64e6e5ee7c3540a36276f3a0ea","src/story/story.gd":"d30a4ed334bf0ad06c2dcf3bd88b74e3b7aa8de3","src/first_watch/stage/camp.gd":"f2c77b1fc4027007f8e09b2bd799285259a0d704","src/first_watch/ui/creator.gd":"551ea1be18fc8bb76a153fb7759a04ef2ff27208","src/first_watch/ui/enrollment.gd":"77234ae973f4929a09f23ef1cb046a30bbb4e974","src/first_watch/ui/panel.gd":"22f2044973e076c08a311eaec1859243f92c67cf","src/first_watch/ui/title.gd":"3f95af9ef068e8ce8a3dd8f341f13061f686b344","src/first_watch/ui/subtitles.gd":"921a19164529a1170546d5753724cd96d442b8f0","src/first_watch/ui/logbook.gd":"6f345a181bd4e5b164a89321caeff85687ea89ee","src/first_watch/ui/pause.gd":"d123f56eb368c71fa0a61662b31a6e67bbdfbdc8","content/story/first_watch.json":"0bf4c45e661cb8a01a73adb69b118241aa781e66","src/tests/campaign_opening.gd":"03000b970eb99740faa3faf344e34d49c242d09d","src/tests/class_source_only_witness.gd":"f5047738306ae7a446c8404136a86c4a12809f33","src/tests/convoy_rules.gd":"036cfc517e07e06b20f76b24a9a99fc36bd9dd7b","src/project.godot":"a16387c08f87dadecbae9bf018bccd5ad4e2e49a","src/main.tscn":"66093bf42050519c7eeda30ebfeb20f3c9af2a95","tools/evidence.py":"c81948706baedfe69be091e2aa85fa09506e3cd4","tools/schemas/save_state.v1.schema.json":"e968426e50b9aa9642bbc4922fb9beb9e1d401d5","src/tests/run_all.gd":"341455ad9afb157e4ed92c56fa8b0840ebd49496","src/first_watch/play/conversation.gd":"d67c2b8f5f30fd611feffc446710bc53a72823c2","src/first_watch/ui/dispatch.gd":"875498f97e1243aa952c78251e608a45cad82e97","src/first_watch/story/posts.gd":"731903dc95389a0135a5530ec0d7996e1fd2d80c","src/first_watch/story/roster.gd":"baa793f26dd0f3cfbcabee8f72c78ab151559585","src/afterstorm/current_gameplay_grid.gd":"12c95fd18be31c466003f260dbd05397676f1442","src/afterstorm/current_gameplay_service_bridge.gd":"f27c4dc8d5bade4b4b68b5bcd95f35f03661529a","src/afterstorm/current_gameplay_service_access.gd":"cb4afe2b31ea9e1de38d0b0916bff78f0ed60470","src/afterstorm/current_service_access.gd":"2f8851636a4af803353b0a621125cdaee6dfb462","src/afterstorm/current_service_bridge.gd":"d44f813802c8bbe492d3b949492fc3b4bd7035f9","src/afterstorm/audio/current_grid_effects.json":"216fcf2d95971f9e874950424a3ed6068ef8f796","src/afterstorm/current_service_asset_pins.json":"5a879110c3a4c4e328f135fc929cc1757bd1c18b","src/afterstorm/audio/grid_effects_current.gd":"690e4ea948d8883dc48d8b099c71d338df4833a7","src/afterstorm/power/stand.gd":"026d8860c151c4fd3ab9111f9a5581a2f6b5132d","src/afterstorm/power/service_current.gd":"2613708790861cc8ab2a7e2307340950291313ee"}'
+      SOURCE_SHA: 567108d2e694083d0a91cd1e979d596ab2ce2fcf
+      SOURCE_TREE: 1f02022f85bc33f372c0a3e26582bdbac08e75a0
+      EXACT_PIN_JSON: '{"src/beta/start.gd":"e89ebab6baf4674ad044b15a93f75b943874d482","src/beta/desk.gd":"7082a44948ad7d994bec16a59915113d57e3dd75","src/beta/check.gd":"14f75558035c585738020bdb306e742a3713092f","src/beta/class_picker.gd":"98ac13f25f505dfdc4c0d1a23cbb7efda3d2d640","src/beta/class_starter.gd":"8fd8935bba9c856464e8f7619211d63a20ab9b93","src/gameplay/player_input.gd":"47f39a900e99665e7a0f72d94529c2f0ef14268f","src/ui/shell.gd":"0c5f147a049e1f676d67a660a7a6c77a4c290e29","src/gameplay/thumbs.gd":"3d4a2e6d2c8e84223a07c1abe2734f02b81158b2","src/gameplay/thumbs_portrait_layout.gd":"eec0f4ef268919b16da3f02797a3ea68a2becb3b","src/gameplay/front.gd":"587147febfe87c130cdde9203e0caf8e0857b4ab","src/gameplay/field_pad.gd":"fac3fb2083f399df5d13261ef557f09eebde4065","src/gameplay/pad_pages.gd":"558f5e3347a69c5fe662db82d96acff2ecc25b80","src/gameplay/interact.gd":"f12c1b54abcec9c1e4f7dd95ba8c740a01cde3ff","src/gameplay/session.gd":"2bf10351594bd5264bfceb4846c50299d6b7cf1a","src/gameplay/persistence.gd":"2882650f81f0075d0ff0468023c8cba93af4217e","src/gameplay/save_preflight.gd":"b8d05bb3f52efa609983e0cbdcc0a76b0dd0fcc5","src/core/save_manager.gd":"812b25c980acee5e3d5f115e18b04264a263a875","src/core/convoy_state.gd":"95133cb181f78a3b012ee6a9a64b3ab73b6290f9","src/core/camp_ledger.gd":"f5bfe51ecafada0236abeca2e3a8d7abe90b391d","src/core/inventory_state.gd":"653c7b8922bfc019151bc24a9ccdfdb9ae5bfeb9","src/story/director.gd":"623a713432e907a94bb2e281464976e17fbc21df","src/story/news.gd":"72e7de2b1d4e4ce5716e9ea45088e872c1e0d097","src/story/people.gd":"2c42165831b1188f82980e9fc8add0930db10989","src/first_watch/play/startup.gd":"611d8ae47fd90ba535c817e5f00012a14239e994","src/first_watch/play/watch.gd":"ff90429dea05cb6f874a84fe9c58fe0a1cb08e5d","src/first_watch/play/controls.gd":"02d5a36d9f5b41369c070e36e9148452222b7b49","src/first_watch/play/opening.gd":"86c9156a7d953db29b8748f2bf23cb2bc4a6b0d3","src/first_watch/play/commission.gd":"27aef622b43aecae5a644b35bcb11e3e595efd86","src/first_watch/play/field.gd":"43e17c669c7912dbe18bf9de79db6970b1ff91ce","src/first_watch/play/footpath.gd":"ffbed5f40e12fe64e6e5ee7c3540a36276f3a0ea","src/story/story.gd":"d30a4ed334bf0ad06c2dcf3bd88b74e3b7aa8de3","src/first_watch/stage/camp.gd":"f2c77b1fc4027007f8e09b2bd799285259a0d704","src/first_watch/ui/creator.gd":"551ea1be18fc8bb76a153fb7759a04ef2ff27208","src/first_watch/ui/enrollment.gd":"77234ae973f4929a09f23ef1cb046a30bbb4e974","src/first_watch/ui/panel.gd":"22f2044973e076c08a311eaec1859243f92c67cf","src/first_watch/ui/title.gd":"3f95af9ef068e8ce8a3dd8f341f13061f686b344","src/first_watch/ui/subtitles.gd":"921a19164529a1170546d5753724cd96d442b8f0","src/first_watch/ui/logbook.gd":"6f345a181bd4e5b164a89321caeff85687ea89ee","src/first_watch/ui/pause.gd":"d123f56eb368c71fa0a61662b31a6e67bbdfbdc8","content/story/first_watch.json":"0bf4c45e661cb8a01a73adb69b118241aa781e66","src/tests/campaign_opening.gd":"03000b970eb99740faa3faf344e34d49c242d09d","src/tests/class_source_only_witness.gd":"f5047738306ae7a446c8404136a86c4a12809f33","src/tests/convoy_rules.gd":"036cfc517e07e06b20f76b24a9a99fc36bd9dd7b","src/project.godot":"a16387c08f87dadecbae9bf018bccd5ad4e2e49a","src/main.tscn":"66093bf42050519c7eeda30ebfeb20f3c9af2a95","tools/evidence.py":"c81948706baedfe69be091e2aa85fa09506e3cd4","tools/schemas/save_state.v1.schema.json":"e968426e50b9aa9642bbc4922fb9beb9e1d401d5","src/tests/run_all.gd":"341455ad9afb157e4ed92c56fa8b0840ebd49496","src/first_watch/play/conversation.gd":"d67c2b8f5f30fd611feffc446710bc53a72823c2","src/first_watch/ui/dispatch.gd":"875498f97e1243aa952c78251e608a45cad82e97","src/first_watch/story/posts.gd":"731903dc95389a0135a5530ec0d7996e1fd2d80c","src/first_watch/story/roster.gd":"baa793f26dd0f3cfbcabee8f72c78ab151559585","src/afterstorm/current_gameplay_grid.gd":"12c95fd18be31c466003f260dbd05397676f1442","src/afterstorm/current_gameplay_service_bridge.gd":"d17e9e58f7641fc01679d2ae86e7e0779d683cce","src/afterstorm/current_gameplay_service_access.gd":"cb4afe2b31ea9e1de38d0b0916bff78f0ed60470","src/afterstorm/current_service_access.gd":"2f8851636a4af803353b0a621125cdaee6dfb462","src/afterstorm/current_service_bridge.gd":"d44f813802c8bbe492d3b949492fc3b4bd7035f9","src/afterstorm/audio/current_grid_effects.json":"216fcf2d95971f9e874950424a3ed6068ef8f796","src/afterstorm/current_service_asset_pins.json":"5a879110c3a4c4e328f135fc929cc1757bd1c18b","src/afterstorm/audio/grid_effects_current.gd":"690e4ea948d8883dc48d8b099c71d338df4833a7","src/afterstorm/power/stand.gd":"026d8860c151c4fd3ab9111f9a5581a2f6b5132d","src/afterstorm/power/service_current.gd":"2613708790861cc8ab2a7e2307340950291313ee","src/weather/weather.gd":"76dda139db079d577b40a56890e624c37761d048","src/tests/afterstorm_service_invariant.gd":"482b6d2e1d1debb39ffff6f98c00ca02cab99bee"}'
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: c3e348e12f5869ee02b56df07495c39626d3279c
+          ref: 567108d2e694083d0a91cd1e979d596ab2ce2fcf
           fetch-depth: 1
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -33,7 +33,7 @@ jobs:
           python - <<'PY'
           import os,json,subprocess
           pins=json.loads(os.environ["EXACT_PIN_JSON"])
-          assert len(pins)==62
+          assert len(pins)==64
           for p,want in pins.items():
               assert subprocess.check_output(["git","rev-parse","HEAD:"+p],text=True).strip()==want,p
           print("CURRENT_FIRST_WATCH_EXACT_PIN_PASS",len(pins))
@@ -41,7 +41,7 @@ jobs:
           python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())' > "$RUNNER_TEMP/fw-evidence/render-input-sha.txt"
           grep -Eq "^[0-9a-f]{64}$" "$RUNNER_TEMP/fw-evidence/render-input-sha.txt"
           printf '%s\n' "$SOURCE_SHA" "$SOURCE_TREE" > "$RUNNER_TEMP/fw-evidence/source.txt"
-          printf 'Public source fallback. Actual normal signed-day route, current partial gameplay-only original two-post/9-light service. Fixed-fps headless simulation, no audible/graphical, owner assets, hardware or legacy No.6 attachment claim.\n' > "$RUNNER_TEMP/fw-evidence/scope.txt"
+          printf 'Public source fallback. Actual normal signed-day independent standalone line, repeat and reload, plus separate focused controller fixture and strict ordinary regression. Fixed-fps headless simulation, no audible/graphical, owner assets, hardware or legacy No.6 attachment claim.\n' > "$RUNNER_TEMP/fw-evidence/scope.txt"
       - name: Install exact official Godot 4.6.3
         working-directory: ${{ runner.temp }}
         run: |
@@ -63,6 +63,35 @@ jobs:
           godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/fw-evidence/import.log"
           if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/fw-evidence/import.log"; then exit 1; fi
           git diff HEAD --exit-code -- src content assets tools
+      - name: Focused standalone controller invariant (test fixture only)
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/fw-evidence"
+          profile="$RUNNER_TEMP/afterstorm-controller-fixture"
+          mkdir -p "$profile"/{home,data,config,cache}
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset V0_RELAY QA_DISPLAY_READY
+          timeout --kill-after=15s 400s godot --headless --path src --script res://tests/afterstorm_service_invariant.gd 2>&1 | tee "$out/controller-invariant.log"
+          grep -qx 'AFTERSTORM_SERVICE_INVARIANT_RESULT 9/0 fixture_only=true' "$out/controller-invariant.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|AFTERSTORM_SERVICE_INVARIANT FAIL' "$out/controller-invariant.log"; then exit 1; fi
+      - name: Original strict public ordinary native regression, no service profile
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/fw-evidence"
+          profile="$RUNNER_TEMP/afterstorm-ordinary-regression"
+          mkdir -p "$profile"/{home,data,config,cache}
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset V0_RELAY QA_DISPLAY_READY
+          export ROUNDHOUSE_TEST_SAVE="$(mktemp)"
+          timeout --kill-after=15s 650s godot --headless --path src --script res://tests/run_all.gd 2>&1 | tee "$out/strict-native.log"
+          grep -qx 'RESULT passed=447 failed=0' "$out/strict-native.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$out/strict-native.log"; then exit 1; fi
+          python tools/validate_rpg_data.py --save "$ROUNDHOUSE_TEST_SAVE" | tee "$out/strict-native-save.log"
+          rm -f "$ROUNDHOUSE_TEST_SAVE" "$ROUNDHOUSE_TEST_SAVE.tmp"
       - name: Write reviewed disposable input observer scripts
         run: |
           set -euo pipefail
@@ -1263,160 +1292,59 @@ jobs:
           	print("AFTERSTORM_PUBLIC_NATIVE ","PASS " if ok else "HOLD ",label)
           	return ok
           
-          func approach_focus(game,point:Vector3,wanted:String,crew_id:="")->bool:
-          	for n in 12:
-          		var theta:=TAU*float(n)/12.
-          		var guess:=Vector3(point.x+cos(theta)*1.9,game.player.global_position.y,point.z+sin(theta)*1.9)
-          		var at:=ground(game,guess)
-          		if not at.is_finite() or not free_capsule_at(game,at):continue
-          		if not await walk_route(game,at):continue
-          		if not await align(game,point):continue
-          		for i in 3:await physics_frame
-          		if not crew_id.is_empty():
-          			if game.watch.field.target()==crew_id:return true
-          		elif game.focus().begins_with(wanted):return true
-          	return false
-          
-          func choose_dialogue(game,words:String)->bool:
-          	for i in 30:
-          		if not game.conversation.active:return false
-          		var options:Array=Array(game.modal.split("\n")).filter(func(line):return line.length()>5 and line[0].is_valid_int() and line.substr(1,4)=="    ")
-          		if not options.is_empty():
-          			for n in options.size():
-          				if words in options[n]:
-          					print("AFTERSTORM_ACTUAL_DIALOGUE_CHOICE ",options[n])
-          					await key(KEY_1+n)
-          					return true
-          			print("AFTERSTORM_CAMPAIGN_HOLD missing actual authored choice ",words," options=",options)
-          			return false
-          		await key(KEY_1)
-          	return false
-          
-          func finish_dialogue(game)->bool:
-          	for i in 30:
-          		if not game.conversation.active:break
-          		var options:Array=Array(game.modal.split("\n")).filter(func(line):return line.length()>5 and line[0].is_valid_int() and line.substr(1,4)=="    ")
-          		if not options.is_empty():break
-          		await key(KEY_1)
-          	if game.modal:await key(KEY_ESCAPE)
-          	return not game.conversation.active and game.modal.is_empty()
-          
-          # At signed dawn Mara remains the camp owner, but the other five are
-          # ordinary live Persons. Never aim at their retired first-night camp poses.
-          func approach_live_crew(game,id:String)->bool:
-          	for attempt in 3:
-          		var body:Node3D=game.people.find(id)
-          		if not is_instance_valid(body) or not body.is_visible_in_tree() or body.get_meta("person","")!=id:return false
-          		var shapes=body.find_children("*","CollisionShape3D",true,false)
-          		if shapes.is_empty():return false
-          		var point:Vector3=shapes[0].global_position+Vector3.UP*.2
-          		if not await approach_focus(game,point,"Talk to"):continue
-          		if not is_instance_valid(body) or game.people.find(id)!=body:continue
-          		point=shapes[0].global_position+Vector3.UP*.2
-          		if not await align(game,point):continue
-          		if game.aim(3.5)==body and game.focus().begins_with("Talk to"):
-          			print("AFTERSTORM_PUBLIC_DAY2_LIVE_CREW_FOCUS ",id," actual=",body.global_position," player=",game.player.global_position," prompt=",game.focus())
-          			return true
-          	return false
-          
-          func meet_crew(game,id:String,choices:Array)->bool:
-          	if id=="ticket":
-          		if not await approach(game,id):return false
-          	else:
-          		if not await approach_live_crew(game,id):return false
+          func run_line(game,access,grid,bridge,repeat_test:=false)->bool:
+          	var before_xp:int=game.progress.xp
+          	var before_order:Array=game.story.order.duplicate()
+          	var before_counts:Dictionary=game.score.bank.counts.duplicate(true)
+          	if not need(await locate_post(game,access,1),"actual ordinary walk and aim at original east post"):return false
+          	var storm:Weather=game.storm
+          	if not need(storm.phase==Weather.Phase.CALM and storm.owed<0. and not game.story.has("haboob_waybill"),"real calm signed-dawn service free of any authored pending storm"):return false
           	await key(KEY_E)
-          	if not game.conversation.active:return false
-          	for words: String in choices:
-          		if not await choose_dialogue(game,words):return false
-          	return await finish_dialogue(game)
-          
-          # Actual virtual game input only. No direct damage, spawn, aim or inventory setters.
-          func fight_step(game,shots:Array)->void:
-          	if game.rounds==0 and game.bag.count(game.weapon.ammo_id)>0:
-          		await key(KEY_R)
-          	elif game.delay==0 and game.rounds>0 and game.armory.can_aim():
-          		var chosen:Node3D=null
-          		var at:=Vector3.ZERO
-          		var closest:=INF
-          		var eye:Vector3=game.player.camera.global_position
-          		for body in game.yard.defense.attackers:
-          			if not is_instance_valid(body) or not game.targets.has(body):continue
-          			var center:Vector3=body.get_child(0).global_position if body.get_child_count()>0 and body.get_child(0) is Node3D else body.global_position+Vector3.UP
-          			if game.ray(eye,center,[game.player.get_rid()]).get("collider")!=body:continue
-          			var distance:=eye.distance_to(center)
-          			if distance<closest:closest=distance;chosen=body;at=center
-          		if is_instance_valid(chosen) and await align(game,at) and is_instance_valid(chosen) and game.aim(40.)==chosen:
-          			var before:int=game.rounds
-          			var hp_before:int=int(chosen.get_meta("hp",0))
-          			for down in [true,false]:
-          				var event:=InputEventMouseButton.new()
-          				event.button_index=MOUSE_BUTTON_LEFT;event.pressed=down
-          				root.push_input(event)
-          				await physics_frame
-          			if game.rounds<before:shots[0]+=before-game.rounds
-          			if not is_instance_valid(chosen) or int(chosen.get_meta("hp",hp_before))<hp_before:shots[1]+=1
-          
-          func defend_ordinary(game,goal:String)->bool:
-          	var shots:=[0,0]
-          	var until:=Time.get_ticks_msec()+240000
-          	for step in 6000:
-          		if game.story.at("act1_timetable",goal):
-          			print("AFTERSTORM_PUBLIC_REAL_NORMAL_DEFENSE receipt_stage=",goal," virtual_shots=",shots[0]," observed_hits=",shots[1]," player_hp=",game.hp)
-          			return game.hp>0 and shots[0]>0 and shots[1]>0
-          		if game.hp<=0 or Time.get_ticks_msec()>until:return false
-          		await fight_step(game,shots)
+          	if not need(grid.engaged and storm.service_only and not storm.raiders and storm.phase==Weather.Phase.FAR and storm.clock<0. and grid.switched==0 and not game.story.has("haboob_waybill"),"ordinary E starts standalone original line via sole real Weather, no campaign mark"):return false
+          	await key(KEY_E)
+          	if not need(grid.boxes[1].connected and grid.switched==1,"ordinary east E grounds actual original post"):return false
+          	if not need(await locate_post(game,access,0),"actual ordinary walk east to west during same natural front"):return false
+          	await key(KEY_E)
+          	if not need(grid.boxes[0].connected and grid.switched==2 and grid.engaged and game.storm==storm and storm.service_only,"ordinary west E grounds second actual post before the real impulse"):return false
+          	var prior_xp:int=game.progress.xp
+          	var exact_line_gain:=-1
+          	for i in 12000:
+          		if not grid.engaged and grid.repaired and exact_line_gain<0:
+          			exact_line_gain=game.progress.xp-prior_xp
+          		if not grid.engaged and grid.repaired and bridge.skyline.power_progress>=.999:break
+          		if game.hp<=0 or game.storm!=storm:return false
+          		prior_xp=game.progress.xp
           		await physics_frame
-          	return false
+          	var lit:=0
+          	for lamp in bridge.skyline.lights:
+          		if lamp.is_visible_in_tree() and lamp.light_energy>=9.99:lit+=1
+          	var counts:Dictionary=game.score.bank.counts
+          	if not need(storm.service_only and not storm.raiders and not game.yard.defense.active and storm.clock>=17.6 and not game.story.has("haboob_waybill") and game.story.order==before_order and game.story.has("brazos_return_lit") and game.story.snapshot().marks.count("brazos_return_lit")==1 and grid.repaired and not grid.engaged,"actual unforced standalone impulse completes only line mark, preserves ordinary authored narrative"):return false
+          	var expected_gain:=0 if repeat_test else 35
+          	if not need(exact_line_gain==expected_gain and game.progress.xp==before_xp+expected_gain and grid.awarded==(not repeat_test),"exact once-only XP on actual restoration"):return false
+          	if not need(lit==9 and counts.get("grid.breaker",0)==before_counts.get("grid.breaker",0)+2 and counts.get("grid.toggle",0)==before_counts.get("grid.toggle",0)+1 and counts.get("grid.relay",0)>before_counts.get("grid.relay",0),"nine actual light-only relay nodes on and original Grid7 cue calls, no audible proof"):return false
+          	print("AFTERSTORM_PUBLIC_ACTUAL_LINE_PASS repeat=",repeat_test," authored_clock=",storm.clock," lamps=",lit," line_xp_delta=",exact_line_gain," path_m=",path_m," checks=",service_passes)
+          	return true
           
-          func ordinary_progress_to_waybill(game)->bool:
-          	if not need(game.convoy.day==2 and game.story.has("first_watch") and game.story.has("origin_religious") and game.story.has("met_ticket") and game.story.has("randy_online"),"signed current origin and Mara already met, Randy paid exactly once"):return false
-          	if game.story.at("act1_timetable","wake"):
-          		if not need(game.director.due()=="raid_prologue" and not game.yard.defense.active,"actual Day2 owed prologue and no current raid"):return false
-          		await key(KEY_V)
-          		if not await wait_until(func():return game.yard.defense.active and game.director.label=="raid_prologue",240):return false
-          		if not await defend_ordinary(game,"meet"):return false
-          	if game.story.at("act1_timetable","meet"):
-          		if not await meet_crew(game,"ticket",["read that tag on No. 6"]):return false
-          		if not need(game.story.at("act1_pilot_light","inspect"),"actual Mara pilot acceptance"):return false
-          	if game.story.at("act1_pilot_light","inspect"):
-          		var tag:Vector3=game.to_global(Vector3(.2,1.6,-14.))
-          		if not await approach_focus(game,tag,"Read No. 6 maintenance tag"):return false
-          		await key(KEY_E)
-          		if not need(game.story.has("tag_read"),"actual ordinary No.6 maintenance tag receipt"):return false
-          		if game.modal:await key(KEY_ESCAPE)
-          	if game.story.at("act1_pilot_light","report"):
-          		var caps:int=game.bag.count("caps")
-          		if not await meet_crew(game,"ticket",["tag's been punched","Clinic first"]):return false
-          		if not need(game.story.at("act1_timetable","build") and game.story.has("clinic_priority_promised") and game.bag.count("caps")==caps+25 and game.story.has("randy_online"),"actual authored clinic payout and next settlement plot; Randy not repaid"):return false
-          	if game.story.at("act1_timetable","build"):
-          		var body=game.plots.bodies[0]
-          		if not is_instance_valid(body):return false
-          		var shapes=body.find_children("*","CollisionShape3D",true,false)
-          		var at:Vector3=shapes[0].global_position if not shapes.is_empty() else body.global_position+Vector3.UP
-          		if not await approach_focus(game,at,"Plot"):return false
-          		await key(KEY_E)
-          		if game.plots.desk.screen!="plot":return false
-          		if not String(game.plots.sites[0].building).is_empty():return false
-          		for i in 3:
-          			if not String(game.plots.sites[0].building).is_empty():break
-          			await key(KEY_ENTER)
-          		if not need(not String(game.plots.sites[0].building).is_empty() and game.story.at("act1_timetable","first_bell"),"actual normal current plot build unlocks first bell"):return false
-          		await key(KEY_ESCAPE)
-          	if game.story.at("act1_timetable","first_bell"):
-          		if not need(game.director.due()=="raid_640" and game.director.ready_to_ring() and not game.yard.defense.active,"actual Deacon bell ready"):return false
-          		if not await meet_crew(game,"deacon",["Ring it. I'm ready."]):return false
-          		if not await wait_until(func():return game.yard.defense.active and game.director.label=="raid_640",240):return false
-          		if not await defend_ordinary(game,"waybill"):return false
-          	# Leave the Dealer lead untouched; actual Weather observes the real quest.
-          	return need(game.story.at("act1_timetable","waybill") and game.story.has("raid_640") and game.story.order.has("t_640") and game.story.order.has("dealer_unlock") and not game.story.has("haboob_waybill") and (game.storm.owed>=0. or game.storm.phase in [1,2]),"actual waybill stage and Weather-owned natural pending front, no synthetic event")
+          func reload_line(game,grid,bridge)->bool:
+          	var xp:int=game.progress.xp
+          	var order:Array=game.story.order.duplicate()
+          	var toggles:int=game.score.bank.counts.get("grid.toggle",0)
+          	await key(KEY_F5)
+          	if not await wait_until(func():return game.message=="Saved",120):return false
+          	var saved:Variant=JSON.parse_string(FileAccess.get_file_as_string("user://first-watch.v1.json"))
+          	if not need(saved is Dictionary and saved.get("day")==2 and saved.runtime.story.marks.count("brazos_return_lit")==1 and not saved.runtime.story.marks.has("haboob_waybill"),"actual normal F5 writes line completion while leaving Waybill mark untouched"):return false
+          	await key(KEY_F9)
+          	if not await wait_until(func():return game.story.has("brazos_return_lit") and game.storm.phase==Weather.Phase.CALM and grid.repaired and not grid.engaged and bridge.skyline.power_progress>=.999,2400):return false
+          	if not need(game.progress.xp==xp and game.story.order==order and game.story.snapshot().marks.count("brazos_return_lit")==1 and not game.story.has("haboob_waybill") and not game.storm.service_only and game.storm.owed<0. and game.score.bank.counts.get("grid.toggle",0)==toggles,"ordinary F5/F9 restores completed lights, no duplicate reward/cue, actual campaign untouched"):return false
+          	print("AFTERSTORM_PUBLIC_ACTUAL_SAVE_PASS checks=",service_passes)
+          	return true
           
           func run()->void:
           	wall=Time.get_ticks_msec();ticks=Engine.get_physics_frames()
           	var expected:=OS.get_environment("CURRENT_STAGE2_SAVE_SHA256")
-          	if not need(expected.length()==64 and FileAccess.get_sha256("user://first-watch.v1.json")==expected,"fresh exact preceding actual Day2 checkpoint, no external save"):
-          		quit(2);return
-          	if not need(OS.get_environment("LONESTAR_AFTERSTORM_SERVICE")=="1" and OS.get_environment("LONESTAR_AFTERSTORM_GAMEPLAY_ONLY")=="1" and OS.get_environment("LONESTAR_FIRST_WATCH")=="1","explicit current public gameplay source profile"):
-          		quit(2);return
+          	if not need(expected.length()==64 and FileAccess.get_sha256("user://first-watch.v1.json")==expected,"fresh exact preceding actual Day2 checkpoint, no external save"):quit(2);return
+          	if not need(OS.get_environment("LONESTAR_AFTERSTORM_SERVICE")=="1" and OS.get_environment("LONESTAR_AFTERSTORM_GAMEPLAY_ONLY")=="1" and OS.get_environment("LONESTAR_FIRST_WATCH")=="1","explicit current public gameplay source profile"):quit(2);return
           	if change_scene_to_file("res://beta/start.tscn")!=OK:quit(2);return
           	await scene_changed
           	var beta=current_scene
@@ -1425,84 +1353,24 @@ jobs:
           	if not await click(beta.startup.title,"continue"):quit(2);return
           	if not await wait_until(func():return is_instance_valid(beta.game) and is_instance_valid(beta.game.watch) and beta.game.convoy.active() and not beta.game.watch.busy(),24000):quit(2);return
           	var game=beta.game
-          	if not need(game.convoy.day==2 and game.convoy.profile.name=="Rosa" and game.convoy.profile.deputy=="pilar" and game.convoy.fixed==["truck","randy"] and game.convoy.route=="ticket" and game.story.has("first_watch") and game.story.has("randy_online") and not game.story.has("haboob_waybill") and not game.story.has("brazos_return_lit") and FileAccess.get_sha256("user://first-watch.v1.json")==expected,"actual unchanged fresh signed dawn, authored campaign still pre-storm"):
-          		quit(2);return
+          	if not need(game.convoy.day==2 and game.convoy.profile.name=="Rosa" and game.convoy.profile.deputy=="pilar" and game.convoy.fixed==["truck","randy"] and game.convoy.route=="ticket" and game.story.has("first_watch") and game.story.has("randy_online") and game.story.at("act1_timetable","wake") and not game.story.has("haboob_waybill") and not game.story.has("brazos_return_lit") and FileAccess.get_sha256("user://first-watch.v1.json")==expected,"actual unchanged fresh signed dawn, ordinary campaign still wake/pre-Waybill"):quit(2);return
           	var access=game.get_node_or_null("AfterstormServiceAccess")
-          	if not need(is_instance_valid(access) and access.get_script().resource_path=="res://afterstorm/current_gameplay_service_access.gd","actual public opt-in access mounted by current normal Session"):
-          		quit(2);return
-          	if not need(await reverse_public_randy_route(game),"actual ordinary reverse authored aisle to previously attained Randy approach"):quit(2);return
-          	if not await wait_until(func():return is_instance_valid(access.bridge),3600):
-          		print("AFTERSTORM_PUBLIC_NATIVE HOLD actual center-side approach attained but source access route/asset gate did not mount");quit(2);return
-          	if not need(await locate_post(game,access,1),"actual walk and aim reach original east post"):
-          		quit(2);return
+          	if not need(is_instance_valid(access) and access.get_script().resource_path=="res://afterstorm/current_gameplay_service_access.gd","actual public opt-in access mounted by current normal Session"):quit(2);return
+          	if not need(await reverse_public_randy_route(game),"actual ordinary authored aisle to prior attained Randy approach"):quit(2);return
+          	if not await wait_until(func():return is_instance_valid(access.bridge),3600):print("AFTERSTORM_PUBLIC_NATIVE HOLD source access did not mount");quit(2);return
           	var bridge=access.bridge
           	var grid=bridge.grid
-          	if not need(access.route_verified and grid.boxes.size()==2 and bridge.skyline.lights.size()==9 and bridge.watch==null and game.find_children("Storm","Node3D",true,false).size()==1 and game.get_node_or_null("Storm")==game.storm and game.storm.phase==Weather.Phase.CALM,"actual original two posts and nine light-only points; sole Weather, no legacy attachments"):
-          		quit(2);return
+          	if not need(access.route_verified and grid.boxes.size()==2 and bridge.skyline.lights.size()==9 and bridge.watch==null and game.find_children("Storm","Node3D",true,false).size()==1 and game.get_node_or_null("Storm")==game.storm,"actual two original posts, nine light-only points and sole current Weather"):quit(2);return
           	for body in grid.boxes:
           		if not need(access.owns(body) and body.find_children("*","MeshInstance3D",true,false).size()>0 and body.find_children("*","CollisionShape3D",true,false).size()==2,"actual original breaker geometry and colliders"):quit(2);return
-          	var baseline:Dictionary=game.score.bank.counts.duplicate(true)
-          	var before_xp:int=game.progress.xp
-          	await key(KEY_E)
-          	if not need(game.message.begins_with("Line test follows the campaign storm.") and not grid.engaged and not game.story.has("haboob_waybill") and game.progress.xp==before_xp,"ordinary east E before campaign refuses without consuming storm or reward"):quit(2);return
-          	if not need(await locate_post(game,access,0),"ordinary actual walk from east to west breaker"):
-          		quit(2);return
-          	await key(KEY_E)
-          	if not need(game.message.begins_with("Line test follows the campaign storm.") and not grid.engaged and not game.story.has("brazos_return_lit") and game.progress.xp==before_xp and game.score.bank.counts.get("grid.breaker",0)==baseline.get("grid.breaker",0),"ordinary west E before campaign refuses without Grid cue or reward"):
-          		quit(2);return
-          	print("AFTERSTORM_PUBLIC_BOTH_POSTS_PREMARK_PASS actual_walk_m=",path_m)
-          	if not await ordinary_progress_to_waybill(game):quit(2);return
-          	# Create a real save via ordinary F5. No save text writing by observer.
-          	await key(KEY_F5)
-          	if not await wait_until(func():return game.message=="Saved",120):quit(2);return
-          	var signed:Variant=JSON.parse_string(FileAccess.get_file_as_string("user://first-watch.v1.json"))
-          	if not need(signed is Dictionary and signed.get("day")==2 and signed.runtime.story.order.has("t_640") and signed.runtime.story.order.has("dealer_unlock") and not signed.runtime.story.order.has("dealer_accept") and not signed.runtime.story.marks.has("haboob_waybill"),"actual signed pre-event Waybill save from campaign controls"):
-          		quit(2);return
-          	print("AFTERSTORM_PUBLIC_GENUINE_WAYBILL_CHECKPOINT_PASS sha=",FileAccess.get_sha256("user://first-watch.v1.json"))
-          	# Weather's own natural timer, never seek/begin/clock mutation here.
-          	if not await wait_until(func():return game.storm.phase in [Weather.Phase.FAR,Weather.Phase.NEAR],3600):quit(2);return
-          	if not need(game.storm.raiders and not game.story.has("haboob_waybill") and not game.story.has("brazos_return_lit"),"authored Waybill naturally starts sole real Weather front"):
-          		quit(2);return
-          	if not need(await locate_post(game,access,1),"ordinary real approach east during authored lead"):quit(2);return
-          	await key(KEY_E)
-          	if not need(grid.engaged and game.storm.phase in [Weather.Phase.FAR,Weather.Phase.NEAR] and grid.switched==0,"ordinary east E joins actual front without restarting it"):quit(2);return
-          	await key(KEY_E)
-          	if not need(grid.boxes[1].connected and grid.switched==1,"ordinary east E grounds real post"):quit(2);return
-          	if not need(await locate_post(game,access,0),"ordinary actual walk to west during same front"):quit(2);return
-          	await key(KEY_E)
-          	if not need(grid.boxes[0].connected and grid.switched==2 and grid.engaged,"ordinary west E grounds second real post before restoration"):quit(2);return
-          	var xp_before_trip:int=game.progress.xp
-          	var prior_xp:=xp_before_trip
-          	var exact_line_gain:=-1
-          	for i in 12000:
-          		if grid.repaired and exact_line_gain<0:exact_line_gain=game.progress.xp-prior_xp
-          		if grid.repaired and not grid.engaged and bridge.skyline.power_progress>=.999:break
-          		if game.hp<=0:quit(2);return
-          		prior_xp=game.progress.xp
-          		await physics_frame
-          	if not need(game.story.has("haboob_waybill") and game.story.has("brazos_return_lit") and grid.repaired and not grid.engaged and grid.awarded and game.storm.clock>=17.6 and exact_line_gain==35,"actual natural Weather arrival/impulse restored line and original +35 XP receipt"):quit(2);return
-          	var lit:=0
-          	for lamp in bridge.skyline.lights:
-          		if lamp.is_visible_in_tree() and lamp.light_energy>=9.99:lit+=1
-          	var counts:Dictionary=game.score.bank.counts
-          	if not need(lit==9 and counts.get("grid.breaker",0)==baseline.get("grid.breaker",0)+2 and counts.get("grid.toggle",0)==baseline.get("grid.toggle",0)+1 and counts.get("grid.relay",0)>baseline.get("grid.relay",0),"all nine actual lights lit and exact Grid calls, headless sound not audible proof"):quit(2);return
-          	print("AFTERSTORM_PUBLIC_ACTUAL_LINE_PASS authored_clock=",game.storm.clock," lamps=",lit," line_xp_delta=",exact_line_gain," path_m=",path_m," checks=",service_passes)
-          	# The real storm raid must finish normally before save if still active.
-          	var shots:=[0,0]
-          	for i in 7200:
-          		if not game.yard.defense.active:break
-          		if game.hp<=0:quit(2);return
-          		await fight_step(game,shots)
-          		await physics_frame
-          	if not need(not game.yard.defense.active and game.hp>0,"ordinary actual storm raid completed; no direct state changes"):quit(2);return
-          	var xp_saved:int=game.progress.xp
-          	var cues_saved:Dictionary=game.score.bank.counts.duplicate(true)
-          	await key(KEY_F5)
-          	if not await wait_until(func():return game.message=="Saved",120):quit(2);return
-          	await key(KEY_F9)
-          	if not await wait_until(func():return game.story.has("brazos_return_lit") and game.storm.phase==Weather.Phase.CALM and grid.repaired and not grid.engaged and bridge.skyline.power_progress>=.999,2400):quit(2);return
-          	if not need(game.progress.xp==xp_saved and game.story.snapshot().marks.count("brazos_return_lit")==1 and game.score.bank.counts.get("grid.toggle",0)==cues_saved.get("grid.toggle",0),"ordinary F5/F9 restores completed lights with one mark and no duplicate reward or replay"):quit(2);return
-          	print("AFTERSTORM_PUBLIC_ACTUAL_SAVE_PASS checks=",service_passes)
+          	if not await run_line(game,access,grid,bridge,false):quit(2);return
+          	if not await reload_line(game,grid,bridge):quit(2);return
+          	# A second complete manual cycle after the genuine reload must grant zero
+          	# XP and retain the original one-time mark. No quest stages are injected.
+          	if not await run_line(game,access,grid,bridge,true):quit(2);return
+          	if not await reload_line(game,grid,bridge):quit(2);return
+          	if not need(game.story.at("act1_timetable","wake") and not game.story.has("haboob_waybill") and game.story.has("brazos_return_lit"),"ordinary campaign remains available independently after standalone completion and repeat"):quit(2);return
+          	print("AFTERSTORM_PUBLIC_STANDALONE_FULL_PASS checks=",service_passes," path_m=",path_m," native_headless_only=true")
           	await beta.shutdown()
           PUBLIC_AFTERSTORM_ROUTE
           sha256sum "$RUNNER_TEMP"/first_watch_{route,day2}.gd "$RUNNER_TEMP/afterstorm_public_route.gd" > "$RUNNER_TEMP/fw-evidence/observer-sha256.txt"
@@ -1585,7 +1453,7 @@ jobs:
           print("ACTUAL_CURRENT_STAGE2_CHECKPOINT_SHA256="+digest)
           PY
           echo CURRENT_STAGE2_SAVE_SHA256="$(cat "$out/current-stage2-save.sha256")" >> "$GITHUB_ENV"
-      - name: Actual ordinary Day2 campaign into natural storm line and reload
+      - name: Actual ordinary signed Day2 standalone line, repeat and reload
         timeout-minutes: 30
         run: |
           set -euo pipefail
@@ -1609,17 +1477,18 @@ jobs:
           echo "ACTUAL_WRAPPER_EXIT=${statuses[0]} ACTUAL_LOG_EXIT=${statuses[1]}" | tee -a "$out/afterstorm-public-route.log"
           test "${statuses[0]}" = 0 && test "${statuses[1]}" = 0
           grep -qx 'ACTUAL_GODOT_EXIT=0' "$out/afterstorm-public-route.log"
-          grep -q '^AFTERSTORM_PUBLIC_BOTH_POSTS_PREMARK_PASS ' "$out/afterstorm-public-route.log"
-          grep -q '^AFTERSTORM_PUBLIC_GENUINE_WAYBILL_CHECKPOINT_PASS ' "$out/afterstorm-public-route.log"
-          grep -q '^AFTERSTORM_PUBLIC_ACTUAL_LINE_PASS ' "$out/afterstorm-public-route.log"
-          grep -q '^AFTERSTORM_PUBLIC_ACTUAL_SAVE_PASS ' "$out/afterstorm-public-route.log"
+          test "$(grep -c '^AFTERSTORM_PUBLIC_ACTUAL_LINE_PASS ' "$out/afterstorm-public-route.log")" = 2
+          grep -q '^AFTERSTORM_PUBLIC_ACTUAL_LINE_PASS repeat=false .*line_xp_delta=35 ' "$out/afterstorm-public-route.log"
+          grep -q '^AFTERSTORM_PUBLIC_ACTUAL_LINE_PASS repeat=true .*line_xp_delta=0 ' "$out/afterstorm-public-route.log"
+          test "$(grep -c '^AFTERSTORM_PUBLIC_ACTUAL_SAVE_PASS ' "$out/afterstorm-public-route.log")" = 2
+          grep -q '^AFTERSTORM_PUBLIC_STANDALONE_FULL_PASS ' "$out/afterstorm-public-route.log"
           if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|AFTERSTORM_PUBLIC_NATIVE HOLD|FIRST_WATCH_NATIVE HOLD' "$out/afterstorm-public-route.log"; then exit 1; fi
           python - "$actual_save" "$out" <<'PY'
           import hashlib,json,pathlib,sys
           p,out=map(pathlib.Path,sys.argv[1:3])
           raw=p.read_bytes(); doc=json.loads(raw)
           assert doc["day"]==2 and doc["runtime"]["convoy"]["profile"]["name"]=="Rosa"
-          assert doc["runtime"]["story"]["marks"].count("brazos_return_lit")==1
+          assert doc["runtime"]["story"]["marks"].count("brazos_return_lit")==1 and "haboob_waybill" not in doc["runtime"]["story"]["marks"]
           digest=hashlib.sha256(raw).hexdigest()
           (out/"final-service-save.sha256").write_text(digest+"\n")
           print("ACTUAL_CURRENT_SERVICE_SAVE_SHA256="+digest)
