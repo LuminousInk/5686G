@@ -68,11 +68,7 @@ jobs:
           for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
           export LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_RANDY_DIAGNOSTIC_FOLEY_FIXTURE=1
           godot --headless --path src --script res://tests/randy_diagnostic_foley.gd 2>&1 | tee "$RUNNER_TEMP/randy-native.log"
-          grep -Eq '^RANDY_DIAGNOSTIC_REPAIR_STOCK before_breaker=5 before_repair=8 after_repair=5 confirm_before=([0-9]+) confirm_after=\1 "$RUNNER_TEMP/randy-native.log"
-          grep -Fxq 'RANDY_DIAGNOSTIC_FOLEY_RESULT passed=13 failed=0' "$RUNNER_TEMP/randy-native.log"
-          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/randy-native.log"; then exit 1; fi
-          git diff HEAD --exit-code -- src content tools assets
- "$RUNNER_TEMP/randy-native.log"
+          grep -Eq '^RANDY_DIAGNOSTIC_REPAIR_STOCK before_breaker=5 before_repair=8 after_repair=5 confirm_before=([0-9]+) confirm_after=\1$' "$RUNNER_TEMP/randy-native.log"
           grep -Fxq 'RANDY_DIAGNOSTIC_FOLEY_RESULT passed=13 failed=0' "$RUNNER_TEMP/randy-native.log"
           if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/randy-native.log"; then exit 1; fi
           git diff HEAD --exit-code -- src content tools assets
