@@ -132,10 +132,35 @@ func bunchgrass(at: Vector3, offset: float, detail: RandomNumberGenerator) -> vo
 			var width := Vector3(.27,0,.19*side).rotated(Vector3.UP,angle)*spread_scale
 			var a := foot-width
 			var b := foot+width
-			a.y = relief.grade(a.x,a.z)-.06
-			b.y = relief.grade(b.x,b.z)-.06
-			batch.blade(a,b,a.lerp(b,.5+lean*side)+Vector3.UP*height,tint)
+			var left := ground_range(a)
+			var right := ground_range(b)
+			a.y = left.x-.06
+			b.y = right.x-.06
+			var at_tip: float = .5+lean*side
+			var tip := a.lerp(b,at_tip)
+			tip.y = maxf(tip.y+height,lerpf(left.y,right.y,at_tip)+.18)
+			batch.blade(a,b,tip,tint)
 		blade = batch.template
+
+
+func ground_range(p: Vector3) -> Vector2:
+	# Terrain and Jolt can split a saddle along opposite diagonals. Keep
+	# roots under the lower surface and the shortest tips above the higher.
+	var step: int = relief.STEP
+	var x := floori(p.x/step)*step
+	var z := floori(p.z/step)*step
+	var u := (p.x-x)/step
+	var v := (p.z-z)/step
+	var nodes: Dictionary = relief.route_nodes
+	var nw: float = relief.node_height(x,z,nodes)
+	var ne: float = relief.node_height(x+step,z,nodes)
+	var sw: float = relief.node_height(x,z+step,nodes)
+	var se: float = relief.node_height(x+step,z+step,nodes)
+	var plane := nw+(ne-nw)*u+(sw-nw)*v
+	var saddle := nw+se-ne-sw
+	var first := plane+saddle*maxf(0.,u+v-1.)
+	var second := plane+saddle*minf(u,v)
+	return Vector2(minf(first,second),maxf(first,second))
 
 
 func on_verge(foot: Vector3, lanes: Array) -> bool:
