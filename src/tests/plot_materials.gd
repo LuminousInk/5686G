@@ -30,6 +30,52 @@ func check_brick(maps: Dictionary, complete: bool) -> void:
 		check(coat.get_shader_parameter("brick_"+CHANNELS[channel])==expected,"Mixed brick set for "+channel)
 
 
+func photograph(parts: Array, maps: Dictionary) -> Image:
+	var coat := BuildSite.solid_coat(func(channel): return maps.get(channel))
+	for part: MeshInstance3D in parts:
+		for index in part.mesh.get_surface_count():
+			if part.mesh.surface_get_material(index) is ShaderMaterial:
+				part.set_surface_override_material(index,coat)
+	for frame in 3:
+		await RenderingServer.frame_post_draw
+	return root.get_texture().get_image()
+
+
+# Run with a display and -- --render-fallback. The tier-two boiler hall has
+# exposed brick. Compare within one renderer and run, without a golden PNG.
+func render_fallback(plan: Dictionary, maps: Dictionary) -> void:
+	if DisplayServer.get_name()=="headless":
+		check(false,"--render-fallback requires a display")
+		return
+	root.use_taa = false
+	var body := StaticBody3D.new()
+	root.add_child(body)
+	var spec: Dictionary = plan.buildings.filter(func(row): return row.id=="powerhouse")[0]
+	var parts := PlotBuild.raise(body,spec,plan.factions[spec.faction],2)
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	camera.position = Vector3(6.6,2.3,1.6)
+	camera.look_at(Vector3(3.1,2.2,-1.2))
+	var sun := DirectionalLight3D.new()
+	root.add_child(sun)
+	sun.rotation_degrees = Vector3(-32,48,0)
+	var original_view := await photograph(parts,{})
+	var complete_view := await photograph(parts,maps)
+	var change: float = original_view.compute_image_metrics(complete_view,false).mean
+	check(change>0.001,"The wall must visibly respond to changing the brick repeat")
+	for missing in CHANNELS:
+		var partial := maps.duplicate()
+		partial.erase(missing)
+		var fallback := await photograph(parts,partial)
+		var error: float = original_view.compute_image_metrics(fallback,false).mean
+		check(error<change*0.05,"Wrong rendered fallback without "+missing)
+		print("BRICK_FALLBACK ",RenderingServer.get_current_rendering_method(),
+			" missing=",missing," mean_error=",error," complete_delta=",change)
+	body.free()
+	camera.free()
+	sun.free()
+
+
 func run() -> void:
 	# Atlas views keep distinct identities while reusing the exact source pixels.
 	var maps := {}
@@ -71,5 +117,7 @@ func run() -> void:
 			check(solid,"Missing solid coat for %s tier %d" % [spec.id,tier])
 			checked += 1
 	check(checked==6,"Expected both yard buildings at every tier")
+	if "--render-fallback" in OS.get_cmdline_user_args():
+		await render_fallback(plan,maps)
 	print("PLOT_MATERIALS tiers=",checked," failures=",failures)
 	quit(0 if failures==0 else 1)
