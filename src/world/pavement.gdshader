@@ -4,6 +4,8 @@ render_mode cull_disabled;
 // UV.x is signed distance from the road centre. UV.y is chainage along the
 // draped spline, so wheel wear follows bends and never resets at cell seams.
 uniform float road_radius = 8.;
+// Only the streamed highway ribbons carry a gravel shoulder outside the lip.
+uniform bool graded_verge = false;
 uniform sampler2D wear : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D flint : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D earth : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -107,7 +109,8 @@ void fragment() {
 	float fan = 1.-smoothstep(-.52,1.13,margin-spread);
 	float dune = smoothstep(.65,.9,broad.r*.42+silt.r*.42+grit.r*.23);
 	float dust = max(fan,dune*.7)*(1.-.72*polished);
-	vec3 shoulder = texture(earth,turn*.214).rgb*vec3(.56,.6,.66);
+	vec2 soil_uv = graded_verge ? ground*.157 : turn*.214;
+	vec3 shoulder = texture(earth,soil_uv).rgb*vec3(.56,.6,.66);
 	shoulder *= .58+.43*grit.b+.37*silt.g;
 	float flecks = smoothstep(.7,.97,grit.b)*detail;
 	shoulder = mix(shoulder,mineral*.83,.45*flecks);
@@ -132,11 +135,24 @@ void fragment() {
 		seal *= 1.-fade;
 		repair *= 1.-fade;
 	}
+	if (graded_verge) {
+		// Feather the last handspan of tar into crushed caliche. The outside
+		// strip is always mineral, even where the drift mask retreats.
+		dust = max(dust,1.-smoothstep(0.,.18+.17*grit.b,margin));
+		float toe = smoothstep(.22,1.08,-margin+.29*(grit.b-.5)+.21*(silt.r-.5));
+		float crust = smoothstep(.38,.83,grit.b+.22*silt.r);
+		vec3 lime = vec3(.235,.177,.112)*(.57+.48*grit.g+.29*broad.r);
+		shoulder = mix(shoulder,lime,.46*crust);
+		// Darker eroded soil at the foot and a shaded bridge fascia.
+		shoulder *= mix(vec3(1.),vec3(.51,.56,.62),toe);
+		shoulder *= .51+.49*smoothstep(.18,.76,abs((mat3(INV_VIEW_MATRIX)*NORMAL).y));
+	}
 	ALBEDO = mix(surface,shoulder,dust);
 	ROUGHNESS = mix(clamp(.73+.21*grit.r-.18*polished-.24*seal-.09*repair,.34,.97),.93,dust);
-	SPECULAR = .28+.16*seal;
+	SPECULAR = .28+.16*seal*(graded_verge ? 1.-dust : 1.);
 	vec2 n = texture(chippings,chip_uv).rg*2.-1.;
-	vec2 sand = texture(normal_tex,turn*.214).rg*2.-1.;
-	n = mix(n*.54,vec2(.8*sand.x-.6*sand.y,.6*sand.x+.8*sand.y)*.44,dust);
+	vec2 sand = texture(normal_tex,soil_uv).rg*2.-1.;
+	if (!graded_verge) sand = vec2(.8*sand.x-.6*sand.y,.6*sand.x+.8*sand.y);
+	n = mix(n*.54,sand*.44,dust);
 	NORMAL = normalize(NORMAL+mat3(VIEW_MATRIX)*vec3(n.x,0.,-n.y)*detail);
 }
