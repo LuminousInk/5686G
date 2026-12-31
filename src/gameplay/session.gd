@@ -129,7 +129,7 @@ func _ready() -> void:
 	dressing.request_visual_preset(int(GameSettings.value("visual_preset")))
 	# Optional recovered Afterstorm service; First Watch still owns the opening.
 	if OS.get_environment("LONESTAR_AFTERSTORM_SERVICE")=="1":
-		var service_path := "res://afterstorm/current_service_access.gd"
+		var service_path := "res://afterstorm/current_gameplay_service_access.gd" if OS.get_environment("LONESTAR_AFTERSTORM_GAMEPLAY_ONLY")=="1" else "res://afterstorm/current_service_access.gd"
 		if ResourceLoader.exists(service_path,"GDScript"):
 			add_child(load(service_path).new(self))
 	# Only one title/pause owner; retain the existing GameShell outside Claude's Front mode.
