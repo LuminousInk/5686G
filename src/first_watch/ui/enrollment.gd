@@ -175,25 +175,36 @@ func handle(event: InputEvent) -> void:
 		return
 	if compact_layout:
 		if event is InputEventScreenTouch:
-			if event.pressed and not event.canceled and compact_area.has_point(event.position) and pointer_owner==-2 and scroll_finger==-2 and not drag:
-				scroll_finger = event.index
-				scroll_start = event.position.y
-				scroll_previous = scroll_start
-				scrolling = false
-			elif scroll_finger==event.index and (not event.pressed or event.canceled):
+			if scroll_finger!=-2:
+				# The scroll candidate owns the contact until lift/cancel.
+				# A second finger cannot confirm a class or the footer.
+				if event.index!=scroll_finger or (event.pressed and not event.canceled):
+					return
 				var consumed := scrolling
 				scroll_finger = -2
 				scrolling = false
 				if consumed:
 					_release()
+					queue_redraw()
 					return
-		elif event is InputEventScreenDrag and scroll_finger==event.index:
+			elif event.pressed and not event.canceled and compact_area.has_point(event.position) and pointer_owner==-2 and not drag:
+				scroll_finger = event.index
+				scroll_start = event.position.y
+				scroll_previous = scroll_start
+				scrolling = false
+		elif event is InputEventScreenDrag and scroll_finger!=-2:
+			if event.index!=scroll_finger:
+				return
 			if scrolling or absf(event.position.y-scroll_start)>8.:
 				scrolling = true
-				pointer_owner = -2
+				# Keep ownership until the real release; a scroll never activates.
 				pressed = ""
 				compact_scroll = clampf(compact_scroll-(event.position.y-scroll_previous),0.,compact_max_scroll)
 				queue_redraw()
+			else:
+				# Sub-threshold vertical motion can still leave the pressed row
+				# horizontally. Let the shared panel invalidate that tap.
+				super(event)
 			scroll_previous = event.position.y
 			return
 	if event is InputEventMouseButton or event is InputEventScreenTouch:
