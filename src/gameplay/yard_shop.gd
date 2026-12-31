@@ -4,8 +4,10 @@ extends RefCounted
 # Shed 9, the one building beside the roundhouse: a brick car shed over the end of its own spur, long enough to keep
 # a tank car out of the weather, with two tall steel doors on a rail and the truck nobody ever got round to.
 # The doors face +Z before turning, which is square at the turntable, and the rails run in along X = 0.
+const Yard := preload("res://gameplay/buildings/yard.gd")
 const WIDE := 11.0
 const DEEP := 19.0
+const FLOOR := .09
 const HIGH := 6.0
 const GAP := 2.45
 const TALL := 5.0
@@ -53,7 +55,7 @@ static func mount(body: Node3D, kit: BuildWorks, paint: Dictionary) -> void:
 
 static func shell(kit: BuildWorks) -> void:
 	# Low enough that the rail heads stand clear of it.
-	kit.pad(WIDE+.6,DEEP+.6,.09)
+	kit.pad(WIDE+.6,DEEP+.6,FLOOR)
 	var side := []
 	for x: float in [-7.2,-3.6,0.0,3.6,7.2]:
 		side.append([x-1.0,2.2,x+1.0,4.2])
@@ -102,9 +104,21 @@ static func clutter(kit: BuildWorks) -> void:
 	kit.barrel(4.6,10.6)
 	kit.barrel(5.3,10.4,"teal")
 	kit.tyres(4.9,11.7,4)
-	kit.pallet(-4.6,5.6,.09,8)
-	kit.crate(-4.6,5.6,.8,.24,14)
+	kit.pallet(-4.6,5.6,FLOOR,8)
+	# The pallet has 90 mm runners and 25 mm boards.
+	kit.crate(-4.6,5.6,.8,FLOOR+.09+.025,14)
 	kit.lamp(0,TALL+.55,DEEP*.5+.62,"glow",0)
+	# The repair crew left a wheelset and their welding bottles between
+	# the shelves and the pallet, clear of the walk to the tanker valve.
+	# The faceted rims start 5 mm above the wheelset's local origin.
+	kit.push(0,FLOOR-.005,0)
+	Yard.wheels(kit,-4.22,3.82,-9)
+	kit.pop()
+	kit.push(-5.18,FLOOR,4.65)
+	kit.bottle(0,-.15,"teal")
+	kit.bottle(0,.15,"red")
+	kit.solid(0,0,0,.24,1.36,.54)
+	kit.pop()
 
 
 # The settlement's own truck model, stripped and burnt out: no wheels, no gun, down on blocks.
