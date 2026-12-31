@@ -1,0 +1,109 @@
+extends SceneTree
+
+# Native input regression. Run in a fresh XDG_DATA_HOME with --fixed-fps 60,
+# LONESTAR_FIRST_WATCH=1 and LONESTAR_FRONT=1. Add LONESTAR_TOUCH=1 for phones.
+const Prefs = preload("res://first_watch/ui/preferences.gd")
+var game
+var failed := 0
+var passed := 0
+
+func check(ok: bool, label: String) -> void:
+	print("PASS " if ok else "FAIL ", label)
+	failed += int(not ok)
+	passed += int(ok)
+
+func key(code: int) -> void:
+	for down in [true,false]:
+		var e := InputEventKey.new()
+		e.physical_keycode = code
+		e.keycode = code
+		e.pressed = down
+		root.push_input(e,true)
+
+func joy(button: int) -> void:
+	for down in [true,false]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = button
+		e.pressed = down
+		root.push_input(e,true)
+
+func enter_first_watch() -> bool:
+	var scratch := OS.get_environment("XDG_DATA_HOME").trim_suffix("/")
+	if scratch.is_empty() or not ProjectSettings.globalize_path("user://").begins_with(scratch+"/") or FileAccess.file_exists(ConvoyState.SLOT) or FileAccess.file_exists(Front.SETTINGS):
+		check(false,"Use an isolated, empty XDG_DATA_HOME for the First Watch checkpoint")
+		return false
+	if change_scene_to_file("res://beta/start.tscn")!=OK:
+		return false
+	await scene_changed
+	await process_frame
+	var host = current_scene
+	if not is_instance_valid(host.startup) or host.startup.title.cursor!="new":
+		return false
+	key(KEY_ENTER)
+	for i in 30000:
+		await process_frame
+		if is_instance_valid(host.game) and is_instance_valid(host.game.watch) and not host.menu.loading:
+			break
+	game = host.game
+	if not is_instance_valid(game) or not is_instance_valid(game.watch):
+		return false
+	var watch = game.watch
+	check(watch.opening.phase=="treatment","New Game opens the medical scene")
+	for i in 6000:
+		await process_frame
+		if watch.opening.phase=="cot":
+			break
+	if watch.opening.phase!="cot":
+		return false
+	key(KEY_E)
+	for i in 800:
+		await process_frame
+		if not watch.busy():
+			break
+	if watch.busy():
+		return false
+	# Walk through the tent doorway using the physical key polled by player_input.
+	for down in [true,false]:
+		var event := InputEventKey.new()
+		event.keycode = KEY_W
+		event.physical_keycode = KEY_W
+		event.pressed = down
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		if down:
+			for i in 100:
+				await physics_frame
+				if watch.field.target()=="ticket":
+					break
+	key(KEY_E)
+	if watch.opening.phase!="report":
+		check(false,"Reach Mara from the cot and start her report")
+		return false
+	var reviewed := false
+	for i in 1200:
+		await process_frame
+		if watch.creator.visible:
+			if not Front.touch and watch.creator.page==1:
+				await settle()
+				key(KEY_DOWN)
+				key(KEY_SPACE)
+				check(watch.creator.draft.job==1,"Choose Outrider at registration")
+			reviewed = reviewed or watch.creator.page==4
+			key(KEY_E) # Next on each page, then Sign.
+		elif watch.sub.visible and watch.sub.answers:
+			key(KEY_1)
+		elif watch.sub.visible and watch.sub.cue:
+			key(KEY_E)
+		elif not watch.busy():
+			break
+	var ready: bool = reviewed and game.convoy.active() and game.story.has("heard_brief") and not watch.busy()
+	if ready:
+		var job: int = 0 if Front.touch else 1
+		check(game.convoy.profile.job==job and game.weapon.id==game.armory.weapons[job].id,"The signed class receives its issued weapon")
+	check(ready,"Report, TX-77, review, signature and debrief reach free play")
+	return ready
+
+
+func settle() -> void:
+	for i in 4:
+		await process_frame

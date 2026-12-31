@@ -104,7 +104,9 @@ static func resources(game, cursor: int) -> Dictionary:
 	var id: String = InventoryState.RESOURCES[cursor]
 	var actions := [["R","Drop one"],["H","Eat"],["J","Drink"]]
 	if game.pad.controller and not Front.touch:
-		actions = [["H","Eat"]] if id=="food" else ([["J","Drink"]] if id=="water" else [])
+		actions = [["R","Drop one"]]
+		if id in ["food","water"]:
+			actions.push_front(["H","Eat"] if id=="food" else ["J","Drink"])
 	if game.pad.junk:
 		actions.append(["X","Scrap all"])
 	return {"rows":rows,"keys":actions,"detail":{"title":label(id),

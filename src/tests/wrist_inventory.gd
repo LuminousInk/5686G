@@ -1,115 +1,25 @@
-extends SceneTree
+extends "res://tests/wrist_start.gd"
 
-# Native input regression. Run in a fresh XDG_DATA_HOME with --fixed-fps 60,
-# LONESTAR_FIRST_WATCH=1 and LONESTAR_FRONT=1. Add LONESTAR_TOUCH=1 for phones.
-const Prefs = preload("res://first_watch/ui/preferences.gd")
-var game
-var failed := 0
-var passed := 0
+# Native inventory input after a signed New Game. See wrist_start.gd for flags.
 var screen: PadScreen
 
 func _initialize() -> void:
 	run.call_deferred()
-
-func check(ok: bool, label: String) -> void:
-	print("PASS " if ok else "FAIL ", label)
-	failed += int(not ok)
-	passed += int(ok)
-
-func key(code: int) -> void:
-	for down in [true,false]:
-		var e := InputEventKey.new()
-		e.physical_keycode = code
-		e.keycode = code
-		e.pressed = down
-		root.push_input(e,true)
-
-func joy(button: int) -> void:
-	for down in [true,false]:
-		var e := InputEventJoypadButton.new()
-		e.button_index = button
-		e.pressed = down
-		root.push_input(e,true)
-
-func enter_first_watch() -> bool:
-	var scratch := OS.get_environment("XDG_DATA_HOME").trim_suffix("/")
-	if scratch.is_empty() or not ProjectSettings.globalize_path("user://").begins_with(scratch+"/") or FileAccess.file_exists(ConvoyState.SLOT) or FileAccess.file_exists(Front.SETTINGS):
-		check(false,"Use an isolated, empty XDG_DATA_HOME for the First Watch checkpoint")
-		return false
-	if change_scene_to_file("res://beta/start.tscn")!=OK:
-		return false
-	await scene_changed
-	await process_frame
-	var host = current_scene
-	if not is_instance_valid(host.startup) or host.startup.title.cursor!="new":
-		return false
-	key(KEY_ENTER)
-	for i in 30000:
-		await process_frame
-		if is_instance_valid(host.game) and is_instance_valid(host.game.watch) and not host.menu.loading:
-			break
-	game = host.game
-	if not is_instance_valid(game) or not is_instance_valid(game.watch):
-		return false
-	var watch = game.watch
-	check(watch.opening.phase=="treatment","New Game opens the medical scene")
-	for i in 6000:
-		await process_frame
-		if watch.opening.phase=="cot":
-			break
-	if watch.opening.phase!="cot":
-		return false
-	key(KEY_E)
-	for i in 800:
-		await process_frame
-		if not watch.busy():
-			break
-	if watch.busy():
-		return false
-	# Walk through the tent doorway using the physical key polled by player_input.
-	for down in [true,false]:
-		var event := InputEventKey.new()
-		event.keycode = KEY_W
-		event.physical_keycode = KEY_W
-		event.pressed = down
-		Input.parse_input_event(event)
-		Input.flush_buffered_events()
-		if down:
-			for i in 100:
-				await physics_frame
-				if watch.field.target()=="ticket":
-					break
-	key(KEY_E)
-	if watch.opening.phase!="report":
-		check(false,"Reach Mara from the cot and start her report")
-		return false
-	var reviewed := false
-	for i in 1200:
-		await process_frame
-		if watch.creator.visible:
-			reviewed = reviewed or watch.creator.page==4
-			key(KEY_E) # Next on each page, then Sign.
-		elif watch.sub.visible and watch.sub.answers:
-			key(KEY_1)
-		elif watch.sub.visible and watch.sub.cue:
-			key(KEY_E)
-		elif not watch.busy():
-			break
-	var ready: bool = reviewed and game.convoy.active() and game.story.has("heard_brief") and not watch.busy()
-	check(ready,"Report, TX-77, review, signature and debrief reach free play")
-	return ready
-
-
-func settle() -> void:
-	for i in 4:
-		await process_frame
-
 
 func tap(point: Vector2) -> void:
 	for down in [true,false]:
 		var event := InputEventScreenTouch.new()
 		event.position = point
 		event.index = 3
+		event.pressed = down
+		root.push_input(event,true)
+
+
+func mouse(point: Vector2, button: int) -> void:
+	for down in [true,false]:
+		var event := InputEventMouseButton.new()
+		event.position = point
+		event.button_index = button
 		event.pressed = down
 		root.push_input(event,true)
 
@@ -156,6 +66,9 @@ func touch_route() -> void:
 			break
 	await settle()
 	check(game.pad.tab==0 and thumbs.mode=="pad","Touch PAD opens inventory from First Watch")
+	if game.wrist.up():
+		key(KEY_Z)
+		await settle()
 	for size in [Vector2i(568,320),Vector2i(844,390),Vector2i(320,568),Vector2i(390,844),Vector2i(1280,720)]:
 		root.size = size
 		await settle()
@@ -184,9 +97,11 @@ func touch_route() -> void:
 	tap(spot("tab",1))
 	await settle()
 	var eat := spot("key","H")
+	var food: int = game.bag.count("food")
+	game.hp -= 2
 	tap(spot("tab",2))
 	tap(eat)
-	check(game.pad.tab==2 and game.pad.receipt.is_empty(),"An old Eat target cannot act after a tab switch")
+	check(game.pad.tab==2 and game.pad.receipt.is_empty() and game.bag.count("food")==food and game.hp==game.progress.max_hp()-2,"An old Eat target cannot act after a tab switch")
 	await settle()
 	tap(spot("key","Tab"))
 	await settle()
@@ -200,10 +115,14 @@ func controls() -> void:
 	await settle()
 	var surface: PadScreen = game.wrist.page if game.wrist.up() else screen
 	check(game.pad.tab==0 and screen.kind=="pad" and not surface.spots.is_empty(),"Y opens a live inventory page")
+	check(game.pad.cursor==game.convoy.profile.job,"Inventory highlights the issued gun")
 	if game.wrist.up():
 		joy(JOY_BUTTON_RIGHT_STICK)
 		await settle()
 		check(game.wrist.enlarged and not screen.spots.is_empty(),"R3 opens the enlarged display")
+		key(KEY_Z)
+		await settle()
+		check(game.wrist.up() and game.pad.tab==0 and game.pad.cursor==game.convoy.profile.job,"Z returns to the same item on the wrist")
 	joy(JOY_BUTTON_Y)
 	check(game.pad.tab==-1 and game.bag.stock==before and game.hp==game.progress.max_hp()-2,"Second Y closes without spending food")
 	key(KEY_I)
@@ -229,6 +148,8 @@ func controls() -> void:
 	check(game.bag.count("food")==before.food-1 and game.pad.receipt=="HP already full","Full HP refusal costs nothing")
 	key(KEY_I)
 	check(game.pad.tab==-1 and game.modal.is_empty(),"I closes and clears the modal")
+	await settle()
+	check(screen.spots.is_empty(),"A quick release clears targets even when First Watch hides the HUD")
 
 
 func motion() -> void:
@@ -252,6 +173,30 @@ func motion() -> void:
 	Prefs.options.contrast = 0
 
 
+func desktop_route() -> void:
+	Prefs.options.contrast = 1
+	key(KEY_I)
+	await settle()
+	mouse(spot("tab",1),MOUSE_BUTTON_LEFT)
+	await settle()
+	mouse(spot("row",0),MOUSE_BUTTON_WHEEL_UP)
+	await settle()
+	check(game.pad.tab==1 and InventoryState.RESOURCES[game.pad.cursor]=="rubber","Mouse selects Resources and scrolls to the final row")
+	var before: Dictionary = game.bag.stock.duplicate()
+	mouse(spot("key","R"),MOUSE_BUTTON_LEFT)
+	check(game.bag.stock==before and game.pad.receipt=="None to drop","Mouse cannot spend an empty resource")
+	joy(JOY_BUTTON_DPAD_DOWN)
+	joy(JOY_BUTTON_LEFT_STICK)
+	check(game.bag.count("metal_scrap")==before.metal_scrap-1 and game.pad.receipt=="Dropped 1 Metal Scrap","L3 drops one selected resource in Resources")
+	joy(JOY_BUTTON_DPAD_DOWN)
+	joy(JOY_BUTTON_DPAD_DOWN)
+	game.hp -= 4
+	joy(JOY_BUTTON_A)
+	check(game.bag.count("food")==before.food-1 and "+4 HP" in game.pad.receipt,"A eats the selected supply in Resources")
+	joy(JOY_BUTTON_B)
+	Prefs.options.contrast = 0
+
+
 func scrap_and_save() -> void:
 	var start: Vector3 = game.player.position
 	game.player.position = game.pad.bodies.toolbox.position+Vector3.UP*.4
@@ -260,7 +205,8 @@ func scrap_and_save() -> void:
 	var before: Dictionary = game.bag.stock.duplicate()
 	key(KEY_F5)
 	key(KEY_I)
-	key(KEY_UP)
+	for step in game.convoy.profile.job+1:
+		key(KEY_UP)
 	var fill: int = game.bag.limit("metal_scrap")-game.bag.count("metal_scrap")
 	game.bag.exchange({"metal_scrap":fill})
 	var full: Dictionary = game.bag.stock.duplicate()
@@ -285,6 +231,8 @@ func run() -> void:
 	await motion()
 	if Front.touch:
 		await touch_route()
+	else:
+		await desktop_route()
 	scrap_and_save()
 	for kind in ["AudioStreamPlayer","AudioStreamPlayer2D","AudioStreamPlayer3D"]:
 		for n in current_scene.find_children("*",kind,true,false):

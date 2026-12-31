@@ -12,7 +12,6 @@ var hush := 0.0
 var said := ""
 var parting := 0.0
 var wrist_layout := preload("res://gameplay/pad_layout.gd").new()
-var drew_pad := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -52,7 +51,7 @@ func _process(delta: float) -> void:
 		parting = .22 if kind=="talk" and next.is_empty() else 0.0
 		cursor = 0
 		pane = 1
-		kind = next
+		set_page(next)
 		if kind=="talk":
 			hush = .42
 			modulate.a = 0
@@ -65,9 +64,18 @@ func _process(delta: float) -> void:
 	game.hud.art.visible = not covers() and game.wrist.lift<.3 and not (game.shell and game.shell.opened())
 
 
+# A press and release can both arrive before the next process tick. Invalidate
+# the old page immediately, including a switch from Yard to the plot menu.
+func set_page(next: String) -> void:
+	if kind=="pad" and next!="pad":
+		spots.clear()
+		queue_redraw()
+	kind = next
+
+
 # Gamepad and mouse become the keys each screen already understands.
 func translate(event: InputEvent) -> InputEvent:
-	kind = current()
+	set_page(current())
 	var code := 0
 	if event is InputEventJoypadButton and event.pressed:
 		code = JOY.get(event.button_index,0)
@@ -75,6 +83,8 @@ func translate(event: InputEvent) -> InputEvent:
 			game.pad.controller = true
 			if event.button_index==JOY_BUTTON_Y and game.watch:
 				code = KEY_I
+			elif event.button_index==JOY_BUTTON_LEFT_STICK and game.pad.tab==1:
+				code = KEY_R
 			elif event.button_index==JOY_BUTTON_RIGHT_STICK:
 				code = KEY_Z
 		if kind.is_empty() and not game.overview.visible and code!=KEY_TAB and event.button_index!=JOY_BUTTON_START:
@@ -85,7 +95,7 @@ func translate(event: InputEvent) -> InputEvent:
 		var surface: PadScreen = game.wrist.page if worn else self
 		var point: Vector2 = game.wrist.touch(event.position) if worn else event.position
 		code = surface.wrist_layout.click(surface,event.button_index,point)
-	elif event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and kind and not drew_pad:
+	elif event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and kind:
 		for spot in spots:
 			if spot.rect.has_point(event.position):
 				code = press(spot)
@@ -151,9 +161,7 @@ func choices() -> PackedStringArray:
 
 func _draw() -> void:
 	spots.clear()
-	# Ignore the previous Yard page's targets until the plot has drawn.
-	drew_pad = kind=="pad"
-	if drew_pad:
+	if kind=="pad":
 		if game.pad.tab>=0 and (base or not game.wrist.up()):
 			wrist_layout.paint(self,PadPages.build(game,"pad",at()))
 		return

@@ -37,6 +37,7 @@ var turns := Vector2.ZERO
 var sound: PadSound
 var was_up := false
 var enlarged := false
+var mounted := false
 
 
 # The same page renderer, sized for the tube.
@@ -54,11 +55,17 @@ func setup(session) -> void:
 	unit = fit()
 	if not unit:
 		return
-	hands = HeldHands.new()
-	add_child(hands)
-	if not hands.mount():
+	if not find_controls():
 		unit.free()
 		unit = null
+		return
+	hands = HeldHands.new()
+	add_child(hands)
+	if not hands.mount() or not hands.rig or hands.rig.find_bone("lowerarm_l")<0 or hands.rig.find_bone("hand_l")<0:
+		unit.free()
+		unit = null
+		hands.free()
+		hands = null
 		return
 	sound = PadSound.new()
 	sound.bus = "SFX"
@@ -67,10 +74,6 @@ func setup(session) -> void:
 		if part.name==&"Shell_r" or (part is BoneAttachment3D and part.bone_name.ends_with("_r")):
 			part.hide()
 	hands.wear(unit)
-	glass = unit.find_child("Screen",true,false)
-	needle = unit.find_child("Needle",true,false)
-	knob = unit.find_child("Knob",true,false)
-	wheel = unit.find_child("Wheel",true,false)
 	build_tube()
 	Viewmodel.dress(self)
 	for i in 4:
@@ -79,13 +82,33 @@ func setup(session) -> void:
 	light(Vector3(.4,.05,-.1),Color("b9cfe0"),.5,1.2)
 	glow = light(Vector3(0,0,-.085),HudArt.INK,0,.16)
 	glow.light_specular = 0
+	mounted = true
+
+
+# Do not take over from the flat page with a partial imported model.
+func find_controls() -> bool:
+	glass = unit.find_child("Screen",true,false) as MeshInstance3D
+	needle = unit.find_child("Needle",true,false) as Node3D
+	knob = unit.find_child("Knob",true,false) as Node3D
+	wheel = unit.find_child("Wheel",true,false) as Node3D
+	if not glass or not glass.mesh or not glass.mesh.get_surface_count() or not needle or not knob or not wheel:
+		return false
+	for i in 4:
+		var lamp := unit.find_child("Lamp%d" % i,true,false) as MeshInstance3D
+		if not lamp or not lamp.mesh or not lamp.mesh.get_surface_count() or not lamp.get_active_material(0) is BaseMaterial3D:
+			return false
+	return true
 
 
 static func fit() -> Node3D:
 	if not ResourceLoader.exists(ASSET,"PackedScene"):
 		return null
 	var scene := load(ASSET) as PackedScene
-	return scene.instantiate() if scene else null
+	var instance := scene.instantiate() if scene and scene.can_instantiate() else null
+	if instance and not instance is Node3D:
+		instance.free()
+		return null
+	return instance as Node3D
 
 
 func light(at: Vector3, color: Color, energy: float, reach: float) -> OmniLight3D:
@@ -150,7 +173,7 @@ static func fits(frame: Vector2) -> bool:
 
 
 func ready_to_show() -> bool:
-	if not unit or not is_inside_tree() or high_contrast():
+	if not mounted or not is_inside_tree() or high_contrast():
 		return false
 	var viewport := get_viewport()
 	return fits((viewport.get_screen_transform()*viewport.get_visible_rect()).size)
@@ -185,7 +208,7 @@ func advance_lift(raised: bool, delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	if not unit:
+	if not mounted:
 		return
 	var raised := up()
 	advance_lift(raised,delta)

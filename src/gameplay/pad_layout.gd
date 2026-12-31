@@ -2,7 +2,7 @@ extends RefCounted
 
 # One set of live targets for the glass and the enlarged page. A click between
 # two redraws must never act on a different item or an old page's actions.
-const PadKeys := {"Enter":"A","H":"A","J":"A","Tab":"B","X":"X","Z":"R3","Right":"Right","Left":"Left"}
+const PadKeys := {"Enter":"A","H":"A","J":"A","R":"L3","Tab":"B","X":"X","Z":"R3","Right":"Right","Left":"Left"}
 const Layout = preload("res://gameplay/thumbs_portrait_layout.gd")
 var revision := -1
 var frame := Vector2.ZERO
