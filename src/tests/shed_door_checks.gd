@@ -76,6 +76,7 @@ static func run(game, check: Callable) -> void:
 
 
 static func repair_corner(shop: StaticBody3D, check: Callable) -> void:
+	contact_points(shop,check)
 	var space := shop.get_world_3d().direct_space_state
 	# Expected top surfaces in shed coordinates, including the 9 cm slab
 	# and the pallet's 11.5 cm deck below the crate.
@@ -89,3 +90,29 @@ static func repair_corner(shop: StaticBody3D, check: Callable) -> void:
 	aisle.shape.size = Vector3(1.4,2.1,8.2)
 	aisle.transform = shop.global_transform.translated_local(Vector3(-2.3,1.2,4.5))
 	check.call(not space.intersect_shape(aisle).any(func(hit): return hit.collider==shop),"Shed 9 keeps 1.4 m clear beside the tanker")
+
+
+# The wheels and the pallet share the building's meshes. Check the visible
+# contact points separately from the box shapes that block player movement.
+static func contact_points(shop: StaticBody3D, check: Callable) -> void:
+	var rims := Vector2(INF,INF)
+	var deck := -INF
+	var crate := INF
+	for part in shop.get_children():
+		if not part is MeshInstance3D:
+			continue
+		for p: Vector3 in part.transform*part.mesh.get_faces():
+			var at := Vector2(p.x,p.z)
+			if at.distance_squared_to(Vector2(-4.22,3.82))<1.0:
+				var side := int(p.x>-4.22)
+				rims[side] = minf(rims[side],p.y)
+			# The plank ends lie outside the crate. In pallet coordinates
+			# only the crate has vertices inside the central square.
+			var local := (at-Vector2(-4.6,5.6)).rotated(deg_to_rad(8))
+			if absf(local.x)<.61 and absf(local.y)<.51:
+				if absf(local.x)>.5:
+					deck = maxf(deck,p.y)
+				elif absf(local.y)<.48:
+					crate = minf(crate,p.y)
+	check.call(rims.distance_to(Vector2(.09,.09))<.001,"both Shed 9 wheel rims meet the slab")
+	check.call(absf(deck-.205)<.001 and absf(crate-deck)<.001,"Shed 9 crate rests on the pallet boards")
