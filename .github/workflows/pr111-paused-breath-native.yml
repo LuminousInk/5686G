@@ -1,0 +1,71 @@
+name: PR111 native audio review
+on:
+  push:
+    branches: ['review/pr111-paused-breath-native-r001']
+permissions:
+  contents: read
+jobs:
+  native-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '5e5bee5a0a05fcb8abb6d0c7b4b1e70d1249abd8'
+      - name: Prove exact immutable source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "5e5bee5a0a05fcb8abb6d0c7b4b1e70d1249abd8"
+          test "$(git rev-parse 'HEAD^{tree}')" = "7344a7749f489d6cb31c07c70a2e0cedbb056847"
+          test "$(git rev-parse HEAD:src/gameplay/sound_bank.gd)" = "1b00e57d9db5224f1a698025d8b2f79ef8352a4f"
+          test "$(git rev-parse HEAD:src/story/score.gd)" = "81e6ed73fcc1c276f389f80c6fa4b319dd11d518"
+          test "$(git rev-parse HEAD:src/tests/sound_checks.gd)" = "dc703e7257a4a4f6b565c1b16f7cf38c36730348"
+          test "$(git rev-parse HEAD:src/first_watch/audio/voice.gd)" = "d3ad57017b678e52757d2bc8de5e61bf94c5fa7d"
+          test "$(git rev-parse HEAD:src/gameplay/foot_sounds.gd)" = "498ca86977d575bf9c40f3f0237019ed8e6cc376"
+          git diff --exit-code
+          echo "PR111_EXACT_SOURCE_PASS"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema==4.26.0
+      - name: Install Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Make immutable historical yard source available
+        run: |
+          historical=78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          git cat-file -e "${historical}^{commit}" || git fetch --no-tags --depth=1 origin "$historical"
+          test "$(git rev-parse "${historical}^{tree}")" = "2c19d1d01327ae1c38f602318e203b4c07284b0a"
+      - name: Native regressions (separate from release renderer gate)
+        run: |
+          set -euo pipefail
+          python tools/validate.py
+          python tools/check_uv.py
+          log=$(mktemp)
+          export ROUNDHOUSE_TEST_SAVE=$(mktemp)
+          trap 'rm -f "$log" "$ROUNDHOUSE_TEST_SAVE" "$ROUNDHOUSE_TEST_SAVE.tmp"' EXIT
+          run_checked() {
+            local status=0
+            "$@" 2>&1 | tee "$log" || status=$?
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
+            if (( status != 0 )); then exit "$status"; fi
+          }
+          run_checked godot --headless --path src --import
+          run_checked godot --headless --path src --script res://tests/run_all.gd
+          grep -Eq '^RESULT passed=[1-9][0-9]* failed=0$' "$log"
+          grep -Fxq 'PASS partly installed original recordings rotate and reach a real player' "$log"
+          grep -Fxq 'PASS score accepts any real take; originals beat recovered recordings' "$log"
+          grep -Fxq 'PASS unknown, absent and muted partial recordings stay silent and counted' "$log"
+          grep -Fxq 'PASS dialogue ambience duck follows actual speech while world is paused' "$log"
+          grep -Fxq 'PASS dialogue ambience releases for mute, preference, stop and actual finished signal' "$log"
+          grep -Fxq 'PASS dialogue ambience removes only its own effect and preserves bus gains' "$log"
+          grep -Fxq 'PASS player breathing cooldown freezes and continues across real scene pause' "$log"
+          grep -Fxq 'PASS paused due breath resumes once on a real player without a backlog' "$log"
+          grep -Fxq 'PASS ordinary and zero-pace settle signals still play footsteps' "$log"
+          python tools/validate_rpg_data.py --save "$ROUNDHOUSE_TEST_SAVE"
+          echo "PR111_NATIVE_AUDIO_REGRESSION_PASS"
