@@ -1,8 +1,10 @@
 """Standalone lane-local strict validation, no engine/repo dependencies."""
 import json
+import re
 from pathlib import Path
 from jsonschema import Draft202012Validator
 PATHS={"weapons":"content/items/weapons.json","consumables_loot":"content/items/consumables_loot.json","settlement_pieces":"content/buildings/settlement_pieces.json","enemies":"content/enemies/enemies.json","waves":"content/enemies/roundhouse_waves.json"}
+UPGRADES={"plots":"content/buildings/plots.json","perks":"content/perks/perks.json"}
 def read_json(path):
     def unique(pairs):
         d={}
@@ -25,9 +27,62 @@ def index(rows, key):
     return result
 def require(condition,message):
     if not condition:raise ValueError(message)
+
+def plot_id(packed):
+    """Read both bare v1 names and PlotRows' ID:growth:crew:condition."""
+    fields = packed.split(":")
+    if len(fields) == 1:
+        return packed
+    require(len(fields) == 4, "save plot fields")
+    ident, growth, roster, condition = fields
+    for n in (growth, condition):
+        require(re.fullmatch(r"[+-]?[0-9]+", n) and 0 <= int(n) <= 100, "save plot percentage")
+    crew = [name for name in roster.split("+") if name]
+    require(len(crew) == len(set(crew)) <= 3 and all(name.isascii() and name.isidentifier() for name in crew),
+            "save plot crew")
+    return ident
+
+def save_bonuses(runtime, data):
+    """Upper bounds before power and damage. Even idle shelves retain stock."""
+    progress = runtime.get("progress", {})
+    level = min(26, 1 + progress.get("xp", 0) // 100)
+    picked = progress.get("perks", [])
+    require(progress.get("level", 1) == level and len(picked) <= level // 2, "save perk points")
+    bonuses = {"capacity": 0, "max_hp": 0, "hull": 0}
+    perks = index(data["perks"]["perks"], "id")
+    for ident in picked:
+        require(ident in perks and perks[ident]["level"] <= level, "save perk level")
+        perk = perks[ident]
+        if perk["effect"] in bonuses:
+            bonuses[perk["effect"]] += perk["amount"]
+
+    plan = data["plots"]
+    buildings = index(plan["buildings"], "id")
+    seen = set()
+    for i, (clear, packed, tier, _) in enumerate(runtime.get("plots", [])):
+        ident = plot_id(packed)
+        if not ident:
+            require(tier == 0, "save empty plot tier")
+            continue
+        require(ident in buildings and clear and 1 <= tier <= len(buildings[ident]["tiers"]), "save plot upgrade")
+        building = buildings[ident]
+        require(i < len(plan["plots"]) and plan["plots"][i]["size"] == building["size"], "save plot size")
+        if building["size"] in ("major", "large"):
+            require(ident not in seen, "duplicate save plot upgrade")
+        faction = building["faction"]
+        for previous in seen:
+            other = buildings[previous]["faction"]
+            require(plan["factions"][faction]["rival"] != other and plan["factions"][other]["rival"] != faction,
+                    "incompatible save plots")
+        seen.add(ident)
+        bonus = building["tiers"][int(tier)-1]["bonus"]
+        for effect in bonuses:
+            bonuses[effect] += bonus.get(effect, 0)
+    return bonuses
+
 def validate(schemas, data, save=None):
-    require(set(data)==set(PATHS),"catalog set mismatch")
-    for key,doc in data.items():schema_validate(key,schemas[key],doc)
+    require(set(data)==set(PATHS)|set(UPGRADES),"catalog set mismatch")
+    for key in PATHS:schema_validate(key,schemas[key],data[key])
     ws=index(data["weapons"]["weapons"],"id")
     it=index(data["consumables_loot"]["items"],"id")
     lt=index(data["consumables_loot"]["loot_tables"],"id")
@@ -59,8 +114,18 @@ def validate(schemas, data, save=None):
     schema_validate("save_state",schemas["save_state"],save)
     require(save["wave_completed"]<=len(vs),"save wave progress")
     require(save["player"]["equipped_weapon_id"]in ws,"save weapon reference")
-    inv=index(save["player"]["inventory"],"item_id")
-    for k,v in inv.items():require(k in it and v["quantity"]<=it[k]["max_stack"]+(200 if k not in ("ammo","caps") and "pack_mule" in save.get("runtime",{}).get("progress",{}).get("perks",[]) else 0),"save inventory item/stack")
+    runtime = save["runtime"]
+    bonuses = save_bonuses(runtime, data)
+    if "convoy" not in runtime:
+        level = runtime.get("progress", {}).get("level", 1)
+        require(save["player"]["hp"] <= 100 + 3*(level-1) + bonuses["max_hp"], "save ordinary health")
+        if "vehicle" in runtime:
+            vehicle = runtime["vehicle"]
+            plate = 80 if vehicle["mounts"]["chassis_armor"] else 0
+            require(vehicle["hp"] <= 160 + plate + bonuses["hull"], "save ordinary hull")
+    for k,v in index(save["player"]["inventory"],"item_id").items():
+        extra = 0 if k in ("ammo","caps") else bonuses["capacity"]
+        require(k in it and v["quantity"] <= it[k]["max_stack"] + extra, "save inventory item/stack")
     seen=set()
     for p in index(save["buildings"],"instance_id").values():
         require(p["building_id"]in bs,"save building reference")
@@ -75,7 +140,7 @@ def validate(schemas, data, save=None):
         seen|=cells
 def load(root):
     schemas={k:read_json(root/"tools/schemas"/(k+".v1.schema.json"))for k in [*PATHS,"save_state"]}
-    data={k:read_json(root/v)for k,v in PATHS.items()}
+    data={k:read_json(root/v)for k,v in (PATHS|UPGRADES).items()}
     # The save enum must accept exactly the authored vehicle IDs in their
     # runtime slots, including the free starter mount. Reject unknown IDs.
     mounts=schemas["save_state"]["properties"]["runtime"]["properties"]["vehicle"]["properties"]["mounts"]
