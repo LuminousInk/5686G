@@ -105,14 +105,14 @@ func run() -> void:
 	await field_work()
 	await motor_pool()
 	await building()
-	await impacts()
+	await preload("res://tests/impact_vfx_checks.gd").run(game,check)
 	current_scene.queue_free()
 	await process_frame
 	# A fixed-rate run can finish before the dummy mixer processes teardown.
 	OS.delay_msec(60)
 	await process_frame
 	print("WORK_VFX_RESULT passed=%d failed=%d" % [passed,failed])
-	quit(1 if failed or passed!=45 else 0)
+	quit(1 if failed or passed!=54 else 0)
 
 
 func field_work() -> void:
@@ -246,42 +246,3 @@ func building() -> void:
 			"no scaling, lift or dust with motion off")
 		yard.edit.undo()
 	GameSettings.book.motion = 2.
-
-
-func impacts() -> void:
-	var pool: WeaponVfxPool = game.armory.vfx
-	game.player.position = Vector3(1,.003,15)
-	game.player.rotation.y = 0
-	game.player.camera.rotation.x = 0
-	var foe = game.spawn_enemy("raider",Vector3(1,0,9))
-	for i in 3:
-		await physics_frame
-	var slot: int = pool.next.burst
-	var before: int = foe.get_meta("hp")
-	check(game.shoot() and foe.get_meta("hp")<before and pool.next.burst!=slot,"hit registers immediately")
-	var count: int = pool.bursts[slot][1].amount
-	check(count==pool.LOOK.blood.chips,"hit obeys material count, chips=%d" % count)
-	pool.burst("metal",Vector3.UP,Vector3.UP)
-	check(pool.glint.light_energy>0,"full metal contact glints")
-	Prefs.options.motion = 1
-	slot = pool.next.burst
-	pool.burst("metal",Vector3.UP,Vector3.UP)
-	check(pool.glint.light_energy==0 and not pool.bursts[slot][0].visible and pool.bursts[slot][2].amount==3,
-		"reduced metal contact keeps a small puff without sparks or glint")
-	Prefs.options.motion = 0
-	for i in pool.BURSTS:
-		pool.burst("metal",Vector3.UP,Vector3.UP)
-	check(pool.bursts[slot][0].visible and not pool.bursts[slot][1].visible and pool.bursts[slot][2].amount==7,
-		"pool reuse restores normal contact and hides old chips")
-	for i in pool.BURSTS:
-		pool.burst("wood",Vector3.UP,Vector3.UP)
-	check(not pool.bursts[slot][0].visible and pool.bursts[slot][1].amount==pool.LOOK.wood.chips,
-		"wood does not inherit metal sparks")
-	pool.clear()
-	check(pool.glint.light_energy==0 and pool.flash.light_energy==0 and not pool.flare.visible,
-		"clear retires all flashes immediately")
-	var clear := true
-	for group in pool.bursts+[pool.smokes]:
-		for node in group:
-			clear = clear and not node.emitting and not node.visible
-	check(clear,"restore clears active particle slots")

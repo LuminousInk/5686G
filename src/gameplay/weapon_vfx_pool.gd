@@ -117,15 +117,16 @@ func shoot(from: Vector3, to: Vector3, normal: Vector3, kind: String, mark: bool
 
 func muzzle(tip: Node3D, at: Vector3, tint: Color, size := 1.0) -> void:
 	follow = tip
-	flash_left = FLASH
+	var reduced := VfxParts.reduced_motion()
+	flash_left = 0 if reduced else FLASH
 	flash.global_position = at
 	flash.light_color = tint.lerp(Color("ffb364"),.75)
-	flash.light_energy = 3.2*size
+	flash.light_energy = 0 if reduced else 3.2*size
 	flare.global_position = at
 	flare.mesh.material.set_shader_parameter("tint",tint.lerp(Color("ff9a3c"),.6))
 	flare.mesh.material.set_shader_parameter("spin",randf()*TAU)
 	flare.scale = Vector3.ONE*randf_range(.75,1.25)*size
-	flare.show()
+	flare.visible = not reduced
 	var cloud: CPUParticles3D = smokes[take("smoke",smokes.size())]
 	cloud.one_shot = true
 	cloud.explosiveness = .8
