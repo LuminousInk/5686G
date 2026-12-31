@@ -32,6 +32,7 @@ static func run(game, check: Callable) -> void:
 		await contact(game,kind,check)
 	await crossing(game,check)
 	await spacing(game,check)
+	await footing(game,check)
 	await release_checks(game,check)
 	game.player.position = before
 	floor_body.free()
@@ -221,6 +222,42 @@ static func release_checks(game, check: Callable) -> void:
 	var clipped: bool = clips.size()==1 and absf(clips[0].z-POST.z-8)<.6
 	check.call(brain.ploy.fired==1 and clipped and "blood" not in impacts and game.hp==hp,
 		"a clipped first miss shows no false injury on a squadmate")
+	clear_squad(game,squad)
+
+
+static func footing(game, check: Callable) -> void:
+	var squad := Squad.new(game.yard.defense,game)
+	var brain = enlist(game,squad,"raider",POST)
+	var cover := Cover.new(brain)
+	var at := POST+Vector3(5,0,0)
+	var from := at+Vector3(0,0,9)
+	var guard := block(game,at+Vector3(0,1.5,2),Vector3(1,3,.5))
+	var solid := cover.hides(at,from)
+	guard.set_meta("hp",60)
+	game.allies.append(guard)
+	check.call(solid and not cover.hides(at,from),"a standing defender is never treated as solid shelter")
+	game.allies.erase(guard)
+	guard.free()
+	var ledge := block(game,at+Vector3.UP,Vector3(1,2,2))
+	at.y += 2
+	from.y += 2
+	check.call(not cover.peek(at,from).is_finite(),"a clear view across a drop is not a supported step out of cover")
+	var landing := block(game,at+Vector3(1.3,-1,0),Vector3(2,2,2))
+	var safe := cover.peek(at,from)
+	check.call(safe.is_finite() and safe.x>at.x,"a raider chooses the supported side of a ledge")
+	landing.free()
+	var low := block(game,at+Vector3(.6,-.9,0),Vector3(.5,1,1))
+	var high := block(game,at+Vector3(1.2,-.1,0),Vector3(.5,1,1))
+	check.call(not cover.supported(at,at+Vector3.RIGHT*1.2),"the step between two surfaces must also be walkable")
+	low.free()
+	high.free()
+	ledge.free()
+	brain.ploy.hide()
+	brain.ploy.post = at
+	brain.actor.set_meta("repath",18)
+	brain.reel(8)
+	check.call(not brain.ploy.post.is_finite() and brain.actor.get_meta("repath")==0,
+		"an interrupted cover move frees its reservation and discards the route")
 	clear_squad(game,squad)
 
 

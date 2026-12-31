@@ -64,6 +64,15 @@ func aim(report := Vector3.INF) -> void:
 	phase(AIM,RAISE)
 
 
+func cancel() -> void:
+	if step in [HIDE,WAIT,PEEK]:
+		post = Vector3.INF
+		shelter = Vector3.INF
+		cover = null
+		body.set_meta("repath",0)
+	super()
+
+
 func hide() -> void:
 	cover = Cover.new(brain) if brain.squad else null
 	if cover:

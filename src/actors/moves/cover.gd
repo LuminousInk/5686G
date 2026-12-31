@@ -48,7 +48,7 @@ func search(from: Vector3, wide: float, away := false) -> bool:
 func hides(at: Vector3, from: Vector3) -> bool:
 	for tall in [1.0,1.6]:
 		var hit: Dictionary = brain.game.ray(at+Vector3.UP*tall,from+Vector3.UP*1.6,brain.squad.rids+[brain.game.player.get_rid()])
-		if hit.is_empty() or hit.position.distance_to(at)>4.0 or not hit.collider is StaticBody3D:
+		if hit.is_empty() or hit.position.distance_to(at)>4.0 or not solid(hit.collider):
 			return false
 	return true
 
@@ -68,6 +68,28 @@ static func length(path: PackedVector3Array) -> float:
 	return total
 
 
+# A defender can temporarily block sight but cannot be reserved as cover.
+func solid(body: Object) -> bool:
+	if not is_instance_valid(body) or body is AnimatableBody3D or body in brain.game.allies:
+		return false
+	return body is StaticBody3D or body.is_class("Terrain3D")
+
+
+# Peeking is a free lateral step, outside the navigation path. Check its
+# footing within the same step height the actor uses to cross kerbs.
+func supported(at: Vector3, spot: Vector3) -> bool:
+	var checks := ceili(at.distance_to(spot)/.75)
+	var lift := Vector3.UP*Legs.LIFT
+	var level := at.y
+	for i in range(1,checks+1):
+		var foot := at.lerp(spot,float(i)/checks)
+		var hit: Dictionary = brain.game.ray(foot+lift,foot-lift,[brain.actor.get_rid()])
+		if hit.is_empty() or not solid(hit.collider) or hit.normal.y<.7 or absf(hit.position.y-level)>Legs.LIFT:
+			return false
+		level = hit.position.y
+	return true
+
+
 # The step out from cover that opens a line of fire.
 func peek(at: Vector3, from: Vector3) -> Vector3:
 	var side := at.direction_to(from).cross(Vector3.UP).normalized()
@@ -76,6 +98,6 @@ func peek(at: Vector3, from: Vector3) -> Vector3:
 		if crowded(spot) or not brain.game.ray(at+Vector3.UP,spot+Vector3.UP,[brain.actor.get_rid()]).is_empty():
 			continue
 		var hit: Dictionary = brain.game.ray(spot+Vector3.UP*brain.eyes.high,from+Vector3.UP,[brain.actor.get_rid()])
-		if hit.is_empty() or hit.collider==brain.eyes.prey:
+		if (hit.is_empty() or hit.collider==brain.eyes.prey) and supported(at,spot):
 			return spot
 	return Vector3.INF
