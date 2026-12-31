@@ -4,6 +4,7 @@ extends SceneTree
 # LONESTAR_FIRST_WATCH=1 and LONESTAR_FRONT=1. Add LONESTAR_TOUCH=1 for phones.
 const Prefs = preload("res://first_watch/ui/preferences.gd")
 var game
+var screen: PadScreen
 var failed := 0
 var passed := 0
 
@@ -26,6 +27,22 @@ func joy(button: int) -> void:
 		e.button_index = button
 		e.pressed = down
 		root.push_input(e,true)
+
+func tap(point: Vector2) -> void:
+	for down in [true,false]:
+		var event := InputEventScreenTouch.new()
+		event.position = point
+		event.index = 3
+		event.pressed = down
+		root.push_input(event,true)
+
+
+func spot(field: String, value: Variant) -> Vector2:
+	for cell in screen.spots:
+		if cell.has(field) and cell[field]==value:
+			return screen.get_global_transform_with_canvas()*cell.rect.get_center()
+	return Vector2.INF
+
 
 func mouse(point: Vector2, button: int) -> void:
 	for down in [true,false]:
@@ -143,6 +160,67 @@ func supply_cards() -> void:
 	game.ap = energy
 	key(KEY_I)
 	check(game.bag.stock==before,"Reading both supply cards leaves stock unchanged")
+
+
+func watch_leads() -> void:
+	await settle()
+	var story: String = game.story.tracked
+	var marker: String = game.convoy.tracked
+	var goal: String = game.watch.overlay.guidance_hint
+	key(KEY_I)
+	for i in 3:
+		key(KEY_E)
+	await settle()
+	var page := PadPages.build(game,"pad",game.pad.cursor)
+	check(game.pad.tab==3 and goal!="" and page.detail.lead==goal and page.rows[0].text=="First Watch","The first-night wrist objective matches the active HUD")
+	Prefs.options.guidance = 0
+	check(PadPages.build(game,"pad",game.pad.cursor).detail.lead=="Review your leads on the TX-77.","Landmarks mode avoids giving a tracked direction")
+	Prefs.options.guidance = 1
+	if Front.touch and not game.wrist.up():
+		tap(spot("key","Enter"))
+	else:
+		joy(JOY_BUTTON_A)
+	await settle()
+	var record = game.watch.logbook
+	check(record.visible and record.tab==1 and game.pad.tab==-1 and game.modal.is_empty(),"The wrist opens TX-77 Leads without stacking menus")
+	if game.wrist.mounted:
+		for i in 20:
+			await process_frame
+		check(not game.wrist.visible and game.wrist.lift==0,"The arm finishes lowering while the TX-77 record is paused")
+	key(KEY_I)
+	await settle()
+	check(not record.visible and not paused and game.pad.tab==0,"Gear returns from TX-77 to the inventory")
+	key(KEY_I)
+	check(game.story.tracked==story and game.convoy.tracked==marker and game.convoy.route.is_empty(),"Reading leads leaves both trackers and the route alone")
+
+
+# Use the existing camp transactions to stage dawn, then track a destination
+# through the player-facing logbook and check the wrist in both states.
+func dawn_card() -> void:
+	var watch = game.watch
+	if not watch.ledger.listen("vance") or not watch.ledger.choose("vance"):
+		check(false,"Set up a signed lead for dawn")
+		return
+	watch.field.dawn()
+	await settle()
+	var original: String = game.story.objective("act1_timetable")
+	for tracked in [false,true]:
+		if tracked:
+			key(KEY_L)
+			await settle()
+			key(KEY_ENTER)
+			await settle()
+		key(KEY_I)
+		for i in 3:
+			key(KEY_E)
+		await settle()
+		var page := PadPages.build(game,"pad",game.pad.cursor)
+		if tracked:
+			check(game.convoy.tracked=="vance" and "bell" in page.detail.lead and "when ready" in page.detail.lead and not game.yard.defense.active,"A tracked expedition leaves the yard bell pending")
+		else:
+			check(game.convoy.day==2 and game.convoy.tracked.is_empty() and page.detail.lead==original,"The ordinary wake objective returns at dawn")
+		key(KEY_I)
+	check(game.story.at("act1_timetable","wake") and game.story.objective("act1_timetable")==original,"The wrist never rewrites the underlying objective")
 
 
 func check_redraws(screen: PadScreen) -> void:

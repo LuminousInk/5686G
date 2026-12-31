@@ -1,26 +1,8 @@
 extends "res://tests/wrist_start.gd"
 
 # Native inventory input after a signed New Game. See wrist_start.gd for flags.
-var screen: PadScreen
-
 func _initialize() -> void:
 	run.call_deferred()
-
-func tap(point: Vector2) -> void:
-	for down in [true,false]:
-		var event := InputEventScreenTouch.new()
-		event.position = point
-		event.index = 3
-		event.pressed = down
-		root.push_input(event,true)
-
-
-func spot(field: String, value: Variant) -> Vector2:
-	for cell in screen.spots:
-		if cell.has(field) and cell[field]==value:
-			return screen.get_global_transform_with_canvas()*cell.rect.get_center()
-	return Vector2.INF
-
 
 func cells_fit(surface: PadScreen, tube := false) -> bool:
 	var physical := root.get_screen_transform()*surface.get_global_transform_with_canvas()
@@ -276,12 +258,14 @@ func run() -> void:
 	await controls()
 	await motion()
 	supply_cards()
+	await watch_leads()
 	if Front.touch:
 		await tube_layout()
 		await touch_route()
 	else:
 		await desktop_route()
 	scrap_and_save()
+	await dawn_card()
 	for kind in ["AudioStreamPlayer","AudioStreamPlayer2D","AudioStreamPlayer3D"]:
 		for n in current_scene.find_children("*",kind,true,false):
 			n.stop()

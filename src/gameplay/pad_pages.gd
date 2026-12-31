@@ -168,12 +168,26 @@ static func perks(game, cursor: int) -> Dictionary:
 	return {"rows":rows,"keys":[["Enter","Unlock"]] if state=="Ready to unlock" else [],"detail":{"title":pick.name,"stats":[["XP",str(stats.xp)],["Points",str(stats.points())],["Status",state]],"text":PERKS.get(pick.effect,"%d") % pick.amount}}
 
 
+# The stock wake objective points at the gate, but the bell cannot be rung on
+# the signed first night. Keep that one entry in sync with the active watch.
+static func watch_record(game, id: String) -> bool:
+	return game.watch!=null and game.convoy.first_night() and id=="act1_timetable" and game.story.at(id,"wake")
+
+
 static func quests(game, cursor: int) -> Dictionary:
 	var list := known(game)
 	if list.is_empty():
 		return {"rows":[row("Nothing yet","",true)],"keys":[],"detail":{"title":"Quests","lead":"","stats":[],"text":"People in the yard will have work."}}
 	var rows := list.map(func(id): return row(game.story.specs[id].title,"Done" if game.story.finished(id) else "",game.story.finished(id),id==game.story.tracked))
 	var pick: String = list[mini(cursor,list.size()-1)]
+	var watch_index := list.find("act1_timetable")
+	if watch_index>=0 and watch_record(game,list[watch_index]):
+		rows[watch_index] = row("First Watch")
+		if pick==list[watch_index]:
+			var hint: String = game.watch.overlay.guidance_hint
+			if hint.is_empty() or not WristPad.Prefs.options.guidance:
+				hint = "Review your leads on the TX-77."
+			return {"rows":rows,"keys":[["Enter","TX-77 leads"]],"detail":{"title":"First Watch","lead":hint,"stats":[],"text":""}}
 	var quest: QuestEngine = game.story.quests[pick]
 	var log := []
 	for id in quest.history:
@@ -184,6 +198,11 @@ static func quests(game, cursor: int) -> Dictionary:
 		var active: Dictionary = game.story.active_guidance()
 		if active.get("quest","")==pick:
 			lead = String(active.get("objective",lead))
+		# A deliberate expedition marker can coexist with a pending yard bell.
+		if game.watch and pick=="act1_timetable" and game.story.at(pick,"wake") and game.convoy.day>1:
+			var pinned: bool = game.convoy.tracked==game.convoy.route and game.convoy.route in ConvoyState.CREW
+			if pinned and not game.yard.defense.active and not game.director.fighting and game.director.due()=="raid_prologue":
+				lead = "Ring the yard bell when ready to defend the gate."
 	return {"rows":rows,"keys":[] if game.story.finished(pick) else [["Enter","Follow"]],"detail":{"title":"Outcome" if game.story.finished(pick) else "Objective",
 		"lead":lead,"stats":[],"text":"\n\n".join(log)}}
 

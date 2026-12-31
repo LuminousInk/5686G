@@ -187,16 +187,20 @@ func setting_nudge(id: String, way: int) -> void:
 	GameSettings.nudge(game,id,way)
 
 
+func close() -> void:
+	tab = -1
+	game.modal = ""
+	receipt = ""
+	revision += 1
+
+
 func input_key(key: int) -> void:
 	if tab<0:
 		return
 	if key in [KEY_ESCAPE,KEY_TAB] or (key==KEY_I and game.watch):
 		if not game.wrist.up():
 			cue()
-		tab = -1
-		game.modal = ""
-		receipt = ""
-		revision += 1
+		close()
 		return
 	if key==KEY_KP_ENTER:
 		key = KEY_ENTER
@@ -238,6 +242,10 @@ func input_key(key: int) -> void:
 				receipt = "Select a site in the yard"
 			elif tab==3:
 				var known := PadPages.known(game)
+				if cursor<known.size() and PadPages.watch_record(game,known[cursor]):
+					close()
+					game.watch.open_record(1)
+					return
 				if cursor<known.size() and not game.story.finished(known[cursor]):
 					game.story.tracked = known[cursor]
 					receipt = "Following objective"
