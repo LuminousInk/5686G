@@ -1,0 +1,1095 @@
+name: PR100 actual source-only Wattz route and Foley fallback
+on:
+  push:
+    branches: [review/pr100-wattz-foley-native-r001]
+    paths: [.github/workflows/pr100-wattz-foley-native-r001.yml]
+permissions:
+  contents: read
+jobs:
+  source-only-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 96086e3622f84877cf1fd9fc91bc2191dfe0918e
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Bind exact source tree and import public resources only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 96086e3622f84877cf1fd9fc91bc2191dfe0918e
+          test "$(git rev-parse HEAD^{tree})" = ece7fbc3ddd4b614e96d9f07578ecbcc2eaad6ac
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/pr100-logs"
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Clean public resource import
+        id: imported
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          p="$RUNNER_TEMP/pr100-import"
+          mkdir -p "$p"/{home,data,config,cache}
+          export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache"
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset V0_RELAY QA_DISPLAY_READY
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/pr100-logs/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/pr100-logs/import.log"; then exit 1; fi
+          git diff --exit-code -- src content assets tools docs
+      - name: Prepare read-only ordinary gameplay observers
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/stage1.gd" <<'DAY1'
+          extends SceneTree
+          # Native ordinary-input route for integrated First Watch. No direct profile, save,
+          # position, stock, story, UI visibility, quest or interaction mutation.
+          const PREFS = preload("res://first_watch/ui/preferences.gd")
+          var wall:int
+          var ticks:int
+          var path_m:=0.
+          var last_prompt:=""
+          var prompts:=0
+          
+          func _initialize()->void:
+          	run.call_deferred()
+          
+          func check(ok:bool,label:String)->bool:
+          	print("FIRST_WATCH_NATIVE ", "PASS " if ok else "HOLD ",label," elapsed_s=",float(Engine.get_physics_frames()-ticks)/60.," wall_s=",float(Time.get_ticks_msec()-wall)/1000.)
+          	return ok
+          
+          func wait_until(predicate:Callable,limit:int)->bool:
+          	for i in limit:
+          		if predicate.call():return true
+          		await process_frame
+          	return predicate.call()
+          
+          func key(code:Key)->void:
+          	for down in [true,false]:
+          		var e:=InputEventKey.new()
+          		e.keycode=code;e.physical_keycode=code;e.pressed=down
+          		root.push_input(e)
+          		await process_frame
+          
+          func click(panel,id:String)->bool:
+          	if not await wait_until(func():return panel.visible and panel.targets.has(id),180):
+          		print("FIRST_WATCH_MISSING_TARGET ",id," available=",panel.targets.keys())
+          		return false
+          	var rect:Rect2=panel.targets[id]
+          	var at:Vector2=panel.get_global_transform_with_canvas()*rect.get_center()
+          	for down in [true,false]:
+          		var e:=InputEventMouseButton.new()
+          		e.button_index=MOUSE_BUTTON_LEFT;e.pressed=down
+          		e.position=at;e.global_position=at
+          		root.push_input(e,true)
+          		await process_frame
+          	return true
+          
+          func write_name(value:String)->void:
+          	for ch in value:
+          		var code:=OS.find_keycode_from_string(ch.to_upper())
+          		for down in [true,false]:
+          			var e:=InputEventKey.new()
+          			e.keycode=code;e.physical_keycode=code;e.unicode=ch.unicode_at(0);e.pressed=down
+          			root.push_input(e)
+          			await process_frame
+          	await key(KEY_ENTER)
+          
+          func point(game,goal:Vector3)->void:
+          	var d:Vector3=goal-game.player.camera.global_position
+          	var yaw:=atan2(-d.x,-d.z)
+          	var pitch:=atan2(d.y,Vector2(d.x,d.z).length())
+          	var gain:float=.002*game.front.feel
+          	var rel:Vector2=Vector2(-wrapf(yaw-game.player.rotation.y,-PI,PI),-(pitch-game.player.camera.rotation.x))/gain
+          	var e:=InputEventMouseMotion.new()
+          	e.relative=rel;e.screen_relative=rel
+          	e.position=Vector2(root.size)*.5;e.global_position=e.position
+          	Input.parse_input_event(e);Input.flush_buffered_events()
+          
+          func move_key(down:bool)->void:
+          	var e:=InputEventKey.new();e.keycode=KEY_W;e.physical_keycode=KEY_W;e.pressed=down
+          	Input.parse_input_event(e);Input.flush_buffered_events()
+          
+          func approach_mara(game,id:String)->bool:
+          	var watch=game.watch
+          	var goal:Vector3=watch.camp.aim_at(id)
+          	var p:Vector3=game.player.global_position
+          	var goalflat:=Vector2(goal.x,goal.z)
+          	var delta:=Vector2(p.x,p.z)-goalflat
+          	var stop:=goalflat+delta.normalized()*1.75
+          	var route:=NavigationServer3D.map_get_path(game.get_world_3d().navigation_map,p,Vector3(stop.x,p.y,stop.y),true,2)
+          	if route.size()<2:route=PackedVector3Array([p,Vector3(stop.x,p.y,stop.y)])
+          	print("FIRST_WATCH_ROUTE ",id," player=",p," destination=",goal," waypoints=",route.size())
+          	move_key(true)
+          	var success:=false
+          	for i in range(1,route.size()):
+          		var target:Vector3=route[i]
+          		for step in 600:
+          			var now:Vector3=game.player.global_position
+          			path_m+=Vector2(now.x-p.x,now.z-p.z).length();p=now
+          			if step%12==0:
+          				var prompt:String=watch.prompt()
+          				if prompt!=last_prompt:
+          					prompts+=1;last_prompt=prompt
+          					print("FIRST_WATCH_PROMPT ",prompt," pos=",p)
+          			if Vector2(now.x-goal.x,now.z-goal.z).length()<2.05:
+          				success=true;break
+          			if Vector2(now.x-target.x,now.z-target.z).length()<.8:break
+          			if step%4==0:
+          				point(game,Vector3(target.x,game.player.camera.global_position.y,target.z))
+          			await physics_frame
+          		if success:break
+          	move_key(false)
+          	for i in 3:await physics_frame
+          	point(game,goal)
+          	for i in 4:await physics_frame
+          	print("FIRST_WATCH_FOCUS ",watch.field.target()," prompt=",watch.prompt()," measured_walk_m=",path_m)
+          	return watch.field.target()==id
+          
+          # Read-only path choice for the authored campsite. Never steer onto the actual
+          # crew's collision capsules; the original straight stand landed 4.9cm from Vance.
+          func camp_route(game,id:String,origin:Vector3,excluded:Array[Vector2])->PackedVector3Array:
+          	var w=game.watch
+          	var goal:Vector3=w.camp.aim_at(id)
+          	var flat_goal:=Vector2(goal.x,goal.z)
+          	var direction:Vector2=(Vector2(origin.x,origin.z)-flat_goal).normalized()
+          	if direction.length_squared()<.01:direction=Vector2.RIGHT
+          	var nav:RID=game.get_world_3d().navigation_map
+          	var eye_height:float=game.player.camera.global_position.y-game.player.global_position.y
+          	var guidance:PackedVector2Array=w.trail.route(id)
+          	print("FIRST_WATCH_AUTHORED_GUIDANCE ",id," ",guidance)
+          	# The authored campsite survey contains these two ward-side aisle points.
+          	# If the guide falls back to a direct path, validate the authentic aisle alternative
+          	# through the original live capsule-cast API rather than crossing Vance.
+          	if id=="pallet" and guidance.size()<=2:
+          		var first:=Vector2(-10.96,-22.38)
+          		var second:=Vector2(-8.86,-22.45)
+          		if w.book.aisles.has([-10.96,-22.38]) and w.book.aisles.has([-8.86,-22.45]) and w.trail._clear(Vector2(origin.x,origin.z),first) and w.trail._clear(first,second):
+          			guidance=PackedVector2Array([Vector2(origin.x,origin.z),first,second,flat_goal])
+          			print("FIRST_WATCH_AUTHORED_GUIDANCE verified alternate pallet aisles ",guidance)
+          	var best:=PackedVector3Array()
+          	var best_cost:=INF
+          	for radius in [1.75,2.2,2.45]:
+          		for angle in [0.,45.,-45.,90.,-90.,135.,-135.,180.]:
+          			var flat:Vector2=flat_goal+direction.rotated(deg_to_rad(angle))*float(radius)
+          			if excluded.any(func(p):return p.distance_to(flat)<.75):continue
+          			var stand:=Vector3(flat.x,origin.y,flat.y)
+          			var path:PackedVector3Array=NavigationServer3D.map_get_path(nav,origin,stand,true,2)
+          			if guidance.size()>2:
+          				var surveyed:=PackedVector3Array([origin])
+          				var clear:=true
+          				for k in range(1,guidance.size()-1):
+          					var prior:Vector3=surveyed[-1]
+          					var next:Vector2=guidance[k]
+          					if not w.trail._clear(Vector2(prior.x,prior.z),next):
+          						clear=false;break
+          					surveyed.append(Vector3(next.x,origin.y,next.y))
+          				if clear:
+          					var prior_end:Vector3=surveyed[-1]
+          					if w.trail._clear(Vector2(prior_end.x,prior_end.z),flat):
+          						surveyed.append(stand)
+          						path=surveyed
+          			if path.is_empty():continue
+          			var finish:Vector3=path[-1]
+          			if Vector2(finish.x-flat.x,finish.z-flat.y).length()>.58:
+          				print("FIRST_WATCH_STAND_REJECT ",id," nav projects away ",stand," -> ",finish)
+          				continue
+          			var blocked:=false
+          			for who in w.camp.people:
+          				var actor:Node3D=w.camp.people[who]
+          				if not actor.visible:continue
+          				var at:=Vector2(actor.global_position.x,actor.global_position.z)
+          				if at.distance_to(Vector2(finish.x,finish.z))<.85:
+          					print("FIRST_WATCH_STAND_REJECT ",id," actor endpoint ",who," stand=",finish)
+          					blocked=true
+          					break
+          				for k in range(1,path.size()):
+          					var a:=Vector2(path[k-1].x,path[k-1].z)
+          					var b:=Vector2(path[k].x,path[k].z)
+          					if at.distance_to(Geometry2D.get_closest_point_to_segment(at,a,b))<.66:
+          						print("FIRST_WATCH_STAND_REJECT ",id," actor path ",who," stand=",finish)
+          						blocked=true;break
+          				if blocked:break
+          			if blocked:continue
+          			# Check the actual player's standing envelope at this nav endpoint without inserting a body.
+          			var shape:=CapsuleShape3D.new()
+          			shape.radius=.332;shape.height=1.697
+          			var query:=PhysicsShapeQueryParameters3D.new()
+          			query.shape=shape
+          			query.transform=Transform3D(Basis.IDENTITY,finish+Vector3.UP*.963)
+          			query.collision_mask=game.player.collision_mask
+          			query.exclude=[game.player.get_rid()]
+          			var overlaps:Array[Dictionary]=game.get_world_3d().direct_space_state.intersect_shape(query,8)
+          			if not overlaps.is_empty():
+          				print("FIRST_WATCH_STAND_REJECT ",id," actual standing collision ",overlaps[0].collider.name," stand=",finish)
+          				continue
+          			var eye:Vector3=finish+Vector3.UP*eye_height
+          			var hit:Dictionary=game.ray(eye,goal,[game.player.get_rid()])
+          			if hit and hit.collider.get_meta("camp","")!=id and hit.position.distance_squared_to(goal)>.10:
+          				print("FIRST_WATCH_STAND_REJECT ",id," actual ray obstruction ",hit.collider.name," stand=",finish)
+          				continue
+          			var distance:=0.
+          			for k in range(1,path.size()):distance+=path[k-1].distance_to(path[k])
+          			print("FIRST_WATCH_STAND_CANDIDATE ",id," stand=",finish," path_cost=",distance," ray=",hit.get("collider","clear"))
+          			if distance<best_cost:
+          				best=path;best_cost=distance
+          	return best
+          
+          func approach(game,id:String)->bool:
+          	if id=="ticket":
+          		return await approach_mara(game,id)
+          	var w=game.watch
+          	var excluded:Array[Vector2]=[]
+          	for attempt in 3:
+          		var origin:Vector3=game.player.global_position
+          		var path:PackedVector3Array=camp_route(game,id,origin,excluded)
+          		if path.is_empty():
+          			print("FIRST_WATCH_CAMP_ROUTE_HOLD no actual clear stand ",id)
+          			return false
+          		var stand:Vector3=path[-1]
+          		excluded.append(Vector2(stand.x,stand.z))
+          		print("FIRST_WATCH_ROUTE ",id," start=",origin," actual planned stand=",stand," waypoints=",path.size())
+          		move_key(true)
+          		var stuck:=false
+          		var previous:Vector3=origin
+          		for i in range(1,path.size()):
+          			var target:Vector3=path[i]
+          			var reached:=false
+          			for step in 360:
+          				var now:Vector3=game.player.global_position
+          				path_m+=Vector2(now.x-previous.x,now.z-previous.z).length()
+          				previous=now
+          				if step%12==0:
+          					var prompt:String=w.prompt()
+          					if prompt!=last_prompt:
+          						prompts+=1;last_prompt=prompt
+          						print("FIRST_WATCH_PROMPT ",prompt," pos=",now)
+          				if Vector2(now.x-target.x,now.z-target.z).length()<.5:
+          					reached=true;break
+          				if step%4==0:
+          					point(game,Vector3(target.x,game.player.camera.global_position.y,target.z))
+          				await physics_frame
+          			if not reached:
+          				print("FIRST_WATCH_CAMP_ROUTE_HOLD actual movement blocked waypoint=",target," player=",game.player.global_position)
+          				stuck=true;break
+          		move_key(false)
+          		for i in 3:await physics_frame
+          		if stuck:continue
+          		var goal:Vector3=w.camp.aim_at(id)
+          		point(game,goal)
+          		for i in 5:await physics_frame
+          		var actual:String=w.field.target()
+          		var eye:Vector3=game.player.camera.global_position
+          		var hit:Dictionary=game.ray(eye,goal,[game.player.get_rid()])
+          		print("FIRST_WATCH_FOCUS expected=",id," actual=",actual," prompt=",w.prompt()," player=",game.player.global_position," ray=",hit.get("collider","clear")," measured_walk_m=",path_m)
+          		if actual==id:return true
+          	return false
+          
+          func observe(game,label:String)->void:
+          	print("FIRST_WATCH_OBSERVATION ",JSON.stringify({"label":label,"position":str(game.player.global_position),"elapsed_ticks":Engine.get_physics_frames()-ticks,"path_m":path_m,"prompt_samples":prompts,"phase":game.watch.opening.phase,"convoy_day":game.convoy.day,"profile":game.convoy.profile,"stock":game.bag.stock,"found":game.convoy.found,"fixed":game.convoy.fixed,"focus":game.watch.prompt(),"pad":game.pad.tab}))
+          
+          func run()->void:
+          	wall=Time.get_ticks_msec();ticks=Engine.get_physics_frames()
+          	if OS.get_environment("LONESTAR_FIRST_WATCH")!="1" or OS.get_environment("LONESTAR_FRONT")!="1" or OS.get_environment("LONESTAR_TOUCH")!="":quit(2);return
+          	if change_scene_to_file("res://beta/start.tscn")!=OK:quit(2);return
+          	await scene_changed
+          	var beta=current_scene
+          	if not await wait_until(func():return beta.startup!=null and beta.startup.title.visible,180):quit(2);return
+          	if not check(not is_instance_valid(beta.game) and not beta.startup.title.saved,"fresh authored title before actual world"):quit(2);return
+          	await key(KEY_ENTER)
+          	if not await wait_until(func():return is_instance_valid(beta.game) and is_instance_valid(beta.game.watch) and beta.game.watch.opening.phase=="treatment",24000):quit(2);return
+          	var game=beta.game;var w=game.watch
+          	if not check(not game.convoy.active() and not beta.class_picker.visible and game.saves.slot==ConvoyState.SLOT,"First Watch treatment owns entry; no legacy two-class selection"):quit(2);return
+          	observe(game,"treatment")
+          	if not check(w.opening.time<.75,"medical treatment begins at ordinary unskipped authored clock"):quit(2);return
+          	if not await wait_until(func():return w.opening.phase=="cot",2400):print("FIRST_WATCH_NATIVE HOLD treatment did not naturally finish");quit(2);return
+          	if not check(w.opening.time>=24.49,"full authored treatment clock reaches end with no skip input"):quit(2);return
+          	observe(game,"unskipped treatment complete")
+          	await key(KEY_E)
+          	if not await wait_until(func():return not w.busy() and w.opening.phase=="",2400):quit(2);return
+          	if not check(not w.busy() and w.opening.phase=="","ordinary treatment/get-up returns control"):quit(2);return
+          	if not await approach(game,"ticket"):quit(2);return
+          	await key(KEY_E)
+          	if not check(w.opening.phase=="report","ordinary interaction begins Mara report"):quit(2);return
+          	if not await wait_until(func():return w.opening.phase=="report" and w.opening.line=="reply",7200):print("FIRST_WATCH_NATIVE HOLD natural Mara report did not reach choice");quit(2);return
+          	await key(KEY_1)
+          	if not await wait_until(func():return w.opening.phase=="power",7200):print("FIRST_WATCH_NATIVE HOLD natural report did not reach TX77 power");quit(2);return
+          	observe(game,"actual TX77 handoff power prompt")
+          	await key(KEY_E)
+          	if not await wait_until(func():return w.creator.visible,2400):quit(2);return
+          	if not check(w.creator.visible and w.creator.page==0 and ConvoyState.JOBS.size()==5 and not game.convoy.active(),"actual report, handoff and power lead to five-class registration"):quit(2);return
+          	await key(KEY_RIGHT)
+          	if not check(w.creator.draft.body!=ConvoyState.DEFAULT.body,"ordinary appearance selection changes body draft"):quit(2);return
+          	if not await click(w.creator,"name"):quit(2);return
+          	if not check(w.creator.entry.visible,"actual editable nameplate opens"):quit(2);return
+          	await write_name("Rosa")
+          	if not check(w.creator.draft.name=="Rosa" and not w.creator.entry.visible,"ordinary typing sets character name"):quit(2);return
+          	await key(KEY_E)
+          	if not check(w.creator.page==1,"actual Class page"):quit(2);return
+          	if not await click(w.creator,"job3"):quit(2);return
+          	if not check(w.creator.draft.job==3,"actual visible class selection Field medic"):quit(2);return
+          	await key(KEY_E)
+          	if not check(w.creator.page==2,"actual Convoy page"):quit(2);return
+          	if not await click(w.creator,"origin0"):quit(2);return
+          	if not await click(w.creator,"aim2"):quit(2);return
+          	await key(KEY_E)
+          	if not check(w.creator.page==3,"actual Right hand page"):quit(2);return
+          	if not await click(w.creator,"pilar"):quit(2);return
+          	await key(KEY_E)
+          	if not check(w.creator.page==4 and w.creator.draft.deputy=="pilar","actual Review page and selected deputy"):quit(2);return
+          	await key(KEY_E)
+          	if not check(game.convoy.active() and game.convoy.profile.name=="Rosa" and game.convoy.profile.job==3 and game.convoy.profile.origin==0 and game.convoy.profile.aim==2 and game.convoy.profile.deputy=="pilar" and game.weapon.id=="arcwell","authored signed manifest commits selected job, convoy and deputy once"):quit(2);return
+          	if not check(game.convoy.day==1 and game.bag.count("food")>0 and game.bag.count("water")>0 and FileAccess.file_exists(ConvoyState.SLOT),"real starter stock and saved convoy checkpoint"):quit(2);return
+          	observe(game,"signed manifest")
+          	if not await wait_until(func():return not w.busy(),7200):print("FIRST_WATCH_NATIVE HOLD natural Mara debrief did not return control");quit(2);return
+          	if not check(not w.busy(),"actual Mara debrief returns world movement"):quit(2);return
+          	await key(KEY_TAB)
+          	if not check(w.logbook.visible and game.pad.tab<0,"ordinary Tab opens original TX77 logbook"):quit(2);return
+          	await key(KEY_ESCAPE)
+          	if not check(not w.logbook.visible,"ordinary Escape closes TX77"):quit(2);return
+          	await key(KEY_I)
+          	if not check(game.pad.tab>=0 and not w.logbook.visible,"ordinary I opens distinct existing Claude Field Pad"):quit(2);return
+          	await key(KEY_TAB)
+          	if not check(game.pad.tab<0,"ordinary Tab closes underlying Field Pad"):quit(2);return
+          	if not await approach(game,"pallet"):quit(2);return
+          	var bank:SoundBank=game.score.bank
+          	var feet:FootSounds=game.score.feet_of
+          	if not check(bank.installed_recordings("pickup").is_empty() and bank.installed_recordings("work.hammer").is_empty() and bank.installed_recordings("step.dirt").is_empty() and bank.installed_recordings("step.sand").is_empty() and bank.installed_recordings("step.gravel").is_empty(),"source-only no private Foley recordings installed"):quit(2);return
+          	if not check(feet.last_step_cue==YardSurfaces.FEET.get(feet.under,"step.dirt") and not feet.last_step_cue.is_empty() and feet.foot_cue("dirt")=="step.dirt","actual ordinary movement selected stock surface cue; no recorded dirt/sand/gravel available"):quit(2);return
+          	if not check(PREFS.options.cues==1,"fresh ordinary cue preference defaults Soft"):quit(2);return
+          	# Test-only audio sentinel. No gameplay state, save, input or sound call is injected.
+          	beta.tick.volume_db=-59.
+          	await key(KEY_E)
+          	if not check("pallet" in game.convoy.found,"actual camp salvage pickup"):quit(2);return
+          	if not check(is_equal_approx(beta.tick.volume_db,-13.),"ordinary successful salvage used original soft tick fallback without source recording"):quit(2);return
+          	print("ACTUAL_SOURCE_FOLEY_SALVAGE_FALLBACK_PASS")
+          	observe(game,"camp salvage")
+          	for id in ["tires","barrel"]:
+          		if not await approach(game,id):quit(2);return
+          		# Explicit isolated test-only preference variation, not an ordinary Settings UI proof.
+          		if id=="tires":
+          			PREFS.options.cues=0
+          			beta.tick.volume_db=-59.
+          		await key(KEY_E)
+          		if not check(id in game.convoy.found,"actual physical "+id+" salvage"):quit(2);return
+          		if id=="tires":
+          			var quiet:=is_equal_approx(beta.tick.volume_db,-59.)
+          			PREFS.options.cues=1
+          			if not check(quiet,"actual successful salvage respects test-only cue-off setting"):quit(2);return
+          			print("ACTUAL_SOURCE_FOLEY_CUE_OFF_PASS")
+          	if not await approach(game,"truck"):quit(2);return
+          	await key(KEY_E)
+          	if not check(w.note.visible and w.field.choice=="truck" and w.ledger.requirement("truck").is_empty(),"actual truck project displays affordable work order"):quit(2);return
+          	var paid_stock:Dictionary={}
+          	for id in ConvoyState.COSTS.truck:paid_stock[id]=w.ledger.count(id)
+          	beta.tick.volume_db=-59.
+          	await key(KEY_1)
+          	if not check("truck" in game.convoy.fixed and not w.note.visible,"ordinary work order confirmation repairs truck"):quit(2);return
+          	if not check(is_equal_approx(beta.tick.volume_db,-13.),"actual ordinary repair retained soft generic tick with no recorded hammer"):quit(2);return
+          	print("ACTUAL_SOURCE_FOLEY_REPAIR_FALLBACK_PASS")
+          	for id in ConvoyState.COSTS.truck:
+          		if not check(w.ledger.count(id)==int(paid_stock.get(id,0))-int(ConvoyState.COSTS.truck[id]),"actual truck repair consumes "+str(id)+" once"):quit(2);return
+          	observe(game,"real truck restored")
+          	var before:Dictionary=game.bag.stock.duplicate(true);var profile:Dictionary=game.convoy.profile.duplicate(true);var fuel:int=game.convoy.fuel
+          	await key(KEY_F5);await key(KEY_F9)
+          	if not await wait_until(func():return not w.busy() and game.convoy.active(),180):quit(2);return
+          	if not check(game.convoy.profile==profile and game.bag.stock==before and game.convoy.fuel==fuel and "pallet" in game.convoy.found and "truck" in game.convoy.fixed,"normal save/load retains selected class, deputy and salvage without duplicate initial stock"):quit(2);return
+          	observe(game,"checkpoint restored")
+          	print("FIRST_WATCH_ROUTE_PASS accelerated_native_input_not_human_playtime")
+          	print("FIRST_WATCH_STAGE1_MEASURED physics_time_s=",float(Engine.get_physics_frames()-ticks)/60.," actual_walk_m=",path_m," wall_s=",float(Time.get_ticks_msec()-wall)/1000.)
+          	await beta.shutdown()
+          
+          DAY1
+          cat > "$RUNNER_TEMP/stage2.gd" <<'DAY2'
+          extends SceneTree
+          # Actual normal-input Continue from the immediately preceding current source checkpoint.
+          # No direct profile, stock, position, story, UI, save/load or quest mutation.
+          var wall:int
+          var ticks:int
+          var path_m:=0.
+          var last_prompt:=""
+          var prompts:=0
+          
+          func _initialize()->void:
+          	run.call_deferred()
+          
+          func check(ok:bool,label:String)->bool:
+          	print("FIRST_WATCH_NATIVE ", "PASS " if ok else "HOLD ",label," elapsed_s=",float(Engine.get_physics_frames()-ticks)/60.," wall_s=",float(Time.get_ticks_msec()-wall)/1000.)
+          	return ok
+          
+          func wait_until(predicate:Callable,limit:int)->bool:
+          	for i in limit:
+          		if predicate.call():return true
+          		await process_frame
+          	return predicate.call()
+          
+          func key(code:Key)->void:
+          	for down in [true,false]:
+          		var e:=InputEventKey.new()
+          		e.keycode=code;e.physical_keycode=code;e.pressed=down
+          		root.push_input(e)
+          		await process_frame
+          
+          func click(panel,id:String)->bool:
+          	if not await wait_until(func():return panel.visible and panel.targets.has(id),180):
+          		print("FIRST_WATCH_MISSING_TARGET ",id," available=",panel.targets.keys())
+          		return false
+          	var rect:Rect2=panel.targets[id]
+          	var at:Vector2=panel.get_global_transform_with_canvas()*rect.get_center()
+          	for down in [true,false]:
+          		var e:=InputEventMouseButton.new()
+          		e.button_index=MOUSE_BUTTON_LEFT;e.pressed=down
+          		e.position=at;e.global_position=at
+          		root.push_input(e,true)
+          		await process_frame
+          	return true
+          
+          func write_name(value:String)->void:
+          	for ch in value:
+          		var code:=OS.find_keycode_from_string(ch.to_upper())
+          		for down in [true,false]:
+          			var e:=InputEventKey.new()
+          			e.keycode=code;e.physical_keycode=code;e.unicode=ch.unicode_at(0);e.pressed=down
+          			root.push_input(e)
+          			await process_frame
+          	await key(KEY_ENTER)
+          
+          func point(game,goal:Vector3)->void:
+          	var d:Vector3=goal-game.player.camera.global_position
+          	var yaw:=atan2(-d.x,-d.z)
+          	var pitch:=atan2(d.y,Vector2(d.x,d.z).length())
+          	var gain:float=.002*game.front.feel
+          	var rel:Vector2=Vector2(-wrapf(yaw-game.player.rotation.y,-PI,PI),-(pitch-game.player.camera.rotation.x))/gain
+          	var e:=InputEventMouseMotion.new()
+          	e.relative=rel;e.screen_relative=rel
+          	e.position=Vector2(root.size)*.5;e.global_position=e.position
+          	Input.parse_input_event(e);Input.flush_buffered_events()
+          
+          func move_key(down:bool)->void:
+          	var e:=InputEventKey.new();e.keycode=KEY_W;e.physical_keycode=KEY_W;e.pressed=down
+          	Input.parse_input_event(e);Input.flush_buffered_events()
+          
+          func approach_mara(game,id:String)->bool:
+          	var watch=game.watch
+          	var goal:Vector3=watch.camp.aim_at(id)
+          	var p:Vector3=game.player.global_position
+          	var goalflat:=Vector2(goal.x,goal.z)
+          	var delta:=Vector2(p.x,p.z)-goalflat
+          	var stop:=goalflat+delta.normalized()*1.75
+          	var route:=NavigationServer3D.map_get_path(game.get_world_3d().navigation_map,p,Vector3(stop.x,p.y,stop.y),true,2)
+          	if route.size()<2:route=PackedVector3Array([p,Vector3(stop.x,p.y,stop.y)])
+          	print("FIRST_WATCH_ROUTE ",id," player=",p," destination=",goal," waypoints=",route.size())
+          	move_key(true)
+          	var success:=false
+          	for i in range(1,route.size()):
+          		var target:Vector3=route[i]
+          		for step in 600:
+          			var now:Vector3=game.player.global_position
+          			path_m+=Vector2(now.x-p.x,now.z-p.z).length();p=now
+          			if step%12==0:
+          				var prompt:String=watch.prompt()
+          				if prompt!=last_prompt:
+          					prompts+=1;last_prompt=prompt
+          					print("FIRST_WATCH_PROMPT ",prompt," pos=",p)
+          			if Vector2(now.x-goal.x,now.z-goal.z).length()<2.05:
+          				success=true;break
+          			if Vector2(now.x-target.x,now.z-target.z).length()<.8:break
+          			if step%4==0:
+          				point(game,Vector3(target.x,game.player.camera.global_position.y,target.z))
+          			await physics_frame
+          		if success:break
+          	move_key(false)
+          	for i in 3:await physics_frame
+          	point(game,goal)
+          	for i in 4:await physics_frame
+          	print("FIRST_WATCH_FOCUS ",watch.field.target()," prompt=",watch.prompt()," measured_walk_m=",path_m)
+          	return watch.field.target()==id
+          
+          # Read-only path choice for the authored campsite. Never steer onto the actual
+          # crew's collision capsules; the original straight stand landed 4.9cm from Vance.
+          func route_clear(w,path:PackedVector3Array)->bool:
+          	if path.size()<2:return false
+          	for k in range(1,path.size()):
+          		var a:Vector3=path[k-1]
+          		var b:Vector3=path[k]
+          		if not w.trail._clear(Vector2(a.x,a.z),Vector2(b.x,b.z)):return false
+          	return true
+          
+          func surveyed_fallback(w,id:String,origin:Vector3,stand:Vector3)->PackedVector3Array:
+          	# Exact original authored aisle coordinates only; each candidate needs live capsule casts.
+          	var chains:Dictionary={
+          		"breaker":[[-15.88,-18.04],[-13.38,-19.03],[-12.0,-18.99],[-10.45,-19.7],[-8.22,-19.44],[-6.22,-18.78],[-4.65,-17.24]],
+          		"randy":[[-4.65,-17.24],[-3.63,-15.24],[-4.25,-12.33]],
+          		"ticket":[[-4.25,-12.33],[-3.63,-15.24],[-4.65,-17.24],[-6.22,-18.78],[-8.22,-19.44],[-10.45,-19.7],[-12.0,-18.99],[-13.38,-19.03],[-13.52,-20.36]],
+          		"lyle":[[-4.25,-12.33],[-3.63,-15.24],[-4.65,-17.24],[-2.37,-19.59],[-1.18,-20.58]],
+          		"fire":[[-13.52,-20.36],[-13.38,-19.03],[-12.0,-18.99],[-10.45,-19.7]]
+          	}
+          	if not chains.has(id):return PackedVector3Array()
+          	var points:Array=chains[id]
+          	for p in points:
+          		if not w.book.aisles.has(p):return PackedVector3Array()
+          	for first in range(points.size()-1,-1,-1):
+          		var route:=PackedVector3Array([origin])
+          		for k in range(first,points.size()):
+          			var p:Array=points[k]
+          			route.append(Vector3(p[0],origin.y,p[1]))
+          		route.append(stand)
+          		if route_clear(w,route):return route
+          	return PackedVector3Array()
+          
+          # A route across only existing authored aisle nodes, and only if each live
+          # standing capsule cast succeeds. Local observer graph, never game/nav mutation.
+          func live_aisle_graph(w,origin:Vector3,stand:Vector3)->PackedVector3Array:
+           var points:Array[Vector2]=[Vector2(origin.x,origin.z),Vector2(stand.x,stand.z)]
+           for raw in w.book.aisles:
+            points.append(Vector2(raw[0],raw[1]))
+           var g:=AStar2D.new()
+           for i in points.size():
+            g.add_point(i,points[i])
+            for j in i:
+             if points[i].distance_to(points[j])<6.2 and w.trail._clear(points[j],points[i]):
+              g.connect_points(j,i)
+           if not g.are_points_connected(0,1) and g.get_point_connections(0).is_empty():return PackedVector3Array()
+           var path:=PackedVector3Array()
+           for p in g.get_point_path(0,1):
+            path.append(Vector3(p.x,origin.y,p.y))
+           return path
+          
+          func camp_route(game,id:String,origin:Vector3,excluded:Array[Vector2])->PackedVector3Array:
+          	var w=game.watch
+          	var goal:Vector3=w.camp.aim_at(id)
+          	var flat_goal:=Vector2(goal.x,goal.z)
+          	var direction:Vector2=(Vector2(origin.x,origin.z)-flat_goal).normalized()
+          	if direction.length_squared()<.01:direction=Vector2.RIGHT
+          	var nav:RID=game.get_world_3d().navigation_map
+          	var eye_height:float=game.player.camera.global_position.y-game.player.global_position.y
+          	var guidance:PackedVector2Array=w.trail.route(id)
+          	print("FIRST_WATCH_AUTHORED_GUIDANCE ",id," ",guidance)
+          	# The authored campsite survey contains these two ward-side aisle points.
+          	# If the guide falls back to a direct path, validate the authentic aisle alternative
+          	# through the original live capsule-cast API rather than crossing Vance.
+          	if id=="pallet" and guidance.size()<=2:
+          		var first:=Vector2(-10.96,-22.38)
+          		var second:=Vector2(-8.86,-22.45)
+          		if w.book.aisles.has([-10.96,-22.38]) and w.book.aisles.has([-8.86,-22.45]) and w.trail._clear(Vector2(origin.x,origin.z),first) and w.trail._clear(first,second):
+          			guidance=PackedVector2Array([Vector2(origin.x,origin.z),first,second,flat_goal])
+          			print("FIRST_WATCH_AUTHORED_GUIDANCE verified alternate pallet aisles ",guidance)
+          	var best:=PackedVector3Array()
+          	var best_cost:=INF
+          	for radius in [1.75,2.2,2.45]:
+          		for angle in [0.,45.,-45.,90.,-90.,135.,-135.,180.]:
+          			var flat:Vector2=flat_goal+direction.rotated(deg_to_rad(angle))*float(radius)
+          			if excluded.any(func(p):return p.distance_to(flat)<.75):continue
+          			var stand:=Vector3(flat.x,origin.y,flat.y)
+          			var path:PackedVector3Array=NavigationServer3D.map_get_path(nav,origin,stand,true,2)
+          			if guidance.size()>2:
+          				var surveyed:=PackedVector3Array([origin])
+          				var clear:=true
+          				for k in range(1,guidance.size()-1):
+          					var prior:Vector3=surveyed[-1]
+          					var next:Vector2=guidance[k]
+          					if not w.trail._clear(Vector2(prior.x,prior.z),next):
+          						clear=false;break
+          					surveyed.append(Vector3(next.x,origin.y,next.y))
+          				if clear:
+          					var prior_end:Vector3=surveyed[-1]
+          					if w.trail._clear(Vector2(prior_end.x,prior_end.z),flat):
+          						surveyed.append(stand)
+          						path=surveyed
+          			if not route_clear(w,path):
+          				path=surveyed_fallback(w,id,origin,stand)
+          				if not route_clear(w,path):path=live_aisle_graph(w,origin,stand)
+          				if not route_clear(w,path):
+          					print("DAY2_STAND_REJECT no entire live clear route ",id," stand=",stand)
+          					continue
+          				print("DAY2_AUTHORED_AISLE_FALLBACK ",id," ",path)
+          			var finish:Vector3=path[-1]
+          			if Vector2(finish.x-flat.x,finish.z-flat.y).length()>.58:
+          				print("FIRST_WATCH_STAND_REJECT ",id," nav projects away ",stand," -> ",finish)
+          				continue
+          			var blocked:=false
+          			for who in w.camp.people:
+          				var actor:Node3D=w.camp.people[who]
+          				if not actor.visible:continue
+          				var at:=Vector2(actor.global_position.x,actor.global_position.z)
+          				if at.distance_to(Vector2(finish.x,finish.z))<.85:
+          					print("FIRST_WATCH_STAND_REJECT ",id," actor endpoint ",who," stand=",finish)
+          					blocked=true
+          					break
+          				for k in range(1,path.size()):
+          					var a:=Vector2(path[k-1].x,path[k-1].z)
+          					var b:=Vector2(path[k].x,path[k].z)
+          					if at.distance_to(Geometry2D.get_closest_point_to_segment(at,a,b))<.66:
+          						print("FIRST_WATCH_STAND_REJECT ",id," actor path ",who," stand=",finish)
+          						blocked=true;break
+          				if blocked:break
+          			if blocked:continue
+          			# Check the actual player's standing envelope at this nav endpoint without inserting a body.
+          			var shape:=CapsuleShape3D.new()
+          			shape.radius=.332;shape.height=1.697
+          			var query:=PhysicsShapeQueryParameters3D.new()
+          			query.shape=shape
+          			query.transform=Transform3D(Basis.IDENTITY,finish+Vector3.UP*.963)
+          			query.collision_mask=game.player.collision_mask
+          			query.exclude=[game.player.get_rid()]
+          			var overlaps:Array[Dictionary]=game.get_world_3d().direct_space_state.intersect_shape(query,8)
+          			if not overlaps.is_empty():
+          				print("FIRST_WATCH_STAND_REJECT ",id," actual standing collision ",overlaps[0].collider.name," stand=",finish)
+          				continue
+          			var eye:Vector3=finish+Vector3.UP*eye_height
+          			var hit:Dictionary=game.ray(eye,goal,[game.player.get_rid()])
+          			if hit and hit.collider.get_meta("camp","")!=id and hit.position.distance_squared_to(goal)>.10:
+          				print("FIRST_WATCH_STAND_REJECT ",id," actual ray obstruction ",hit.collider.name," stand=",finish)
+          				continue
+          			var distance:=0.
+          			for k in range(1,path.size()):distance+=path[k-1].distance_to(path[k])
+          			print("FIRST_WATCH_STAND_CANDIDATE ",id," stand=",finish," path_cost=",distance," ray=",hit.get("collider","clear"))
+          			if distance<best_cost:
+          				best=path;best_cost=distance
+          	return best
+          
+          func approach(game,id:String)->bool:
+          	var w=game.watch
+          	var excluded:Array[Vector2]=[]
+          	for attempt in 3:
+          		var origin:Vector3=game.player.global_position
+          		var path:PackedVector3Array=camp_route(game,id,origin,excluded)
+          		if path.is_empty():
+          			print("FIRST_WATCH_CAMP_ROUTE_HOLD no actual clear stand ",id)
+          			return false
+          		var stand:Vector3=path[-1]
+          		excluded.append(Vector2(stand.x,stand.z))
+          		print("FIRST_WATCH_ROUTE ",id," start=",origin," actual planned stand=",stand," waypoints=",path.size())
+          		move_key(true)
+          		var stuck:=false
+          		var previous:Vector3=origin
+          		for i in range(1,path.size()):
+          			var target:Vector3=path[i]
+          			var reached:=false
+          			for step in 360:
+          				var now:Vector3=game.player.global_position
+          				path_m+=Vector2(now.x-previous.x,now.z-previous.z).length()
+          				previous=now
+          				if step%12==0:
+          					var prompt:String=w.prompt()
+          					if prompt!=last_prompt:
+          						prompts+=1;last_prompt=prompt
+          						print("FIRST_WATCH_PROMPT ",prompt," pos=",now)
+          				if Vector2(now.x-target.x,now.z-target.z).length()<.5:
+          					reached=true;break
+          				if step%4==0:
+          					point(game,Vector3(target.x,game.player.camera.global_position.y,target.z))
+          				await physics_frame
+          			if not reached:
+          				print("FIRST_WATCH_CAMP_ROUTE_HOLD actual movement blocked waypoint=",target," player=",game.player.global_position)
+          				stuck=true;break
+          		move_key(false)
+          		for i in 3:await physics_frame
+          		if stuck:continue
+          		var goal:Vector3=w.camp.aim_at(id)
+          		point(game,goal)
+          		for i in 5:await physics_frame
+          		var actual:String=w.field.target()
+          		var eye:Vector3=game.player.camera.global_position
+          		var hit:Dictionary=game.ray(eye,goal,[game.player.get_rid()])
+          		print("FIRST_WATCH_FOCUS expected=",id," actual=",actual," prompt=",w.prompt()," player=",game.player.global_position," ray=",hit.get("collider","clear")," measured_walk_m=",path_m)
+          		if actual==id:return true
+          	return false
+          
+          func observe(game,label:String)->void:
+          	print("FIRST_WATCH_OBSERVATION ",JSON.stringify({"label":label,"position":str(game.player.global_position),"elapsed_ticks":Engine.get_physics_frames()-ticks,"path_m":path_m,"prompt_samples":prompts,"phase":game.watch.opening.phase,"convoy_day":game.convoy.day,"profile":game.convoy.profile,"stock":game.bag.stock,"found":game.convoy.found,"fixed":game.convoy.fixed,"focus":game.watch.prompt(),"pad":game.pad.tab}))
+          
+          func action(panel, options:Dictionary, id:String)->bool:
+          	if not panel.visible or not options.has(id):
+          		print("DAY2_MISSING_ACTION ",id," actual=",options.keys())
+          		return false
+          	var index:int=options.keys().find(id)
+          	var numbers=[KEY_1,KEY_2,KEY_3,KEY_4,KEY_5]
+          	if index<0 or index>=numbers.size():return false
+          	await key(numbers[index])
+          	return true
+          
+          func run()->void:
+          	wall=Time.get_ticks_msec();ticks=Engine.get_physics_frames()
+          	if OS.get_environment("LONESTAR_FIRST_WATCH")!="1" or OS.get_environment("LONESTAR_FRONT")!="1" or OS.get_environment("LONESTAR_TOUCH")!="":quit(2);return
+          	if not check(OS.get_environment("CURRENT_STAGE1_SAVE_SHA256").length()==64 and FileAccess.get_sha256(ConvoyState.SLOT)==OS.get_environment("CURRENT_STAGE1_SAVE_SHA256"),"exact immediately generated current source disk checkpoint, not reconstructed state"):quit(2);return
+          	if change_scene_to_file("res://beta/start.tscn")!=OK:quit(2);return
+          	await scene_changed
+          	var beta=current_scene
+          	if not await wait_until(func():return beta.startup!=null and beta.startup.title.visible,180):quit(2);return
+          	if not check(not is_instance_valid(beta.game) and beta.startup.title.saved and beta.startup.title.cursor=="continue","real authored Continue title selects existing checkpoint"):quit(2);return
+          	await key(KEY_ENTER)
+          	if not await wait_until(func():return is_instance_valid(beta.game) and is_instance_valid(beta.game.watch) and beta.game.convoy.active() and not beta.game.watch.busy(),24000):quit(2);return
+          	var game=beta.game
+          	var w=game.watch
+          	if not check(game.saves.slot==ConvoyState.SLOT and game.convoy.day==1 and game.convoy.profile.name=="Rosa" and game.convoy.profile.job==3 and game.convoy.profile.origin==0 and game.convoy.profile.aim==2 and game.convoy.profile.deputy=="pilar" and game.convoy.fixed==["truck"] and game.convoy.found==["pallet","tires","barrel"] and game.convoy.heard.is_empty() and game.convoy.route=="","ordinary Continue retains actual signed profile and checkpoint progress"):quit(2);return
+          	if not check(game.convoy.fuel==1 and game.bag.count("water")==21 and game.bag.count("food")==42 and game.bag.count("caps")==15 and game.bag.count("metal_scrap")==3 and game.bag.count("rubber")==1 and game.bag.count("wood_scrap")==16 and game.bag.count("circuitry")==0 and not game.story.has("randy_online"),"actual checkpoint stock and unpaid Randy restored without duplicated stock"):quit(2);return
+          	observe(game,"actual title Continue")
+          	if not await approach(game,"breaker"):quit(2);return
+          	await key(KEY_E)
+          	if not check("breaker" in game.convoy.found and game.bag.count("circuitry")==3 and game.bag.count("metal_scrap")==6,"actual breaker salvage grants exact original repair materials"):quit(2);return
+          	if not await approach(game,"randy"):quit(2);return
+          	await key(KEY_E)
+          	if not check(w.note.visible and w.field.choice=="randy" and w.ledger.requirement("randy").is_empty() and w.note.actions.has("fix"),"actual affordable Randy work order from ordinary aim and Use"):quit(2);return
+          	if not await action(w.note,w.note.actions,"fix"):quit(2);return
+          	if not check("randy" in game.convoy.fixed and not w.note.visible and game.bag.count("circuitry")==0 and not game.story.has("randy_online"),"actual first-night work order spends exactly 3 circuitry, no premature ordinary quest credit"):quit(2);return
+          	observe(game,"actual Randy paid during first night")
+          	if not await approach(game,"lyle"):quit(2);return
+          	await key(KEY_E)
+          	if not check(w.chat.person=="lyle" and w.sub.visible,"ordinary Use begins actual Lyle conversation"):quit(2);return
+          	if not await wait_until(func():return w.sub.visible and w.sub.answers.has("plan"),7200):print("FIRST_WATCH_NATIVE HOLD natural Lyle lead did not reach route choice");quit(2);return
+          	if not check(w.sub.visible and w.sub.answers.has("plan") and "lyle" in game.convoy.heard,"actual Lyle memory and pitch unlock Wattz lead"):quit(2);return
+          	if not await action(w.sub,w.sub.answers,"plan"):quit(2);return
+          	if not check(game.convoy.route=="lyle","normal conversation choice records authored route"):quit(2);return
+          	if not await wait_until(func():return w.chat.remaining<=0.,7200):quit(2);return
+          	if w.busy() and w.sub.visible and w.sub.cue!="":await key(KEY_E)
+          	if not await wait_until(func():return not w.busy(),2400):quit(2);return
+          	if not check(not w.busy() and game.convoy.route=="lyle","actual Lyle route debrief closes"):quit(2);return
+          	if not await approach(game,"fire"):quit(2);return
+          	await key(KEY_E)
+          	if not check(w.note.visible and w.note.origin=="fire" and w.note.actions.has("sleep") and game.convoy.day==1,"actual campfire shows chosen supply route and dawn action"):quit(2);return
+          	if not await action(w.note,w.note.actions,"sleep"):quit(2);return
+          	if not check(w.note.visible and w.note.origin=="rest" and w.note.actions.has("dawn") and w.ledger.shortage().is_empty(),"actual next-watch review shows safe rations"):quit(2);return
+          	var expected:Dictionary=w.ledger.forecast()
+          	var before:Dictionary={}
+          	for id in expected:before[id]=w.ledger.count(id)
+          	if not await action(w.note,w.note.actions,"dawn"):quit(2);return
+          	if not await wait_until(func():return game.convoy.day==2 and not w.busy(),180):quit(2);return
+          	var stock_ok:=true
+          	for id in expected:
+          		if w.ledger.count(id)!=int(before[id])+int(expected[id]):stock_ok=false
+          	if not check(stock_ok and game.bag.count("water")==18 and game.bag.count("food")==39 and game.convoy.fuel==1 and game.bag.count("metal_scrap")==12 and game.bag.count("rubber")==2 and game.bag.count("circuitry")==5,"actual dawn applies route delivery and one seven-person ration transaction exactly"):quit(2);return
+          	if not check(game.story.has("randy_online") and game.story.at("act1_randy_recovery","online") and game.story.order.count("randy_inspect")==1 and game.story.order.count("randy_reactivate")==1,"actual paid Randy reconciles real inspect/online story once at signed dawn"):quit(2);return
+          	observe(game,"actual day two")
+          	var stock:Dictionary=game.bag.stock.duplicate(true)
+          	var profile:Dictionary=game.convoy.profile.duplicate(true)
+          	var history:Array=game.story.order.duplicate()
+          	await key(KEY_F5);await key(KEY_F9)
+          	if not await wait_until(func():return game.convoy.day==2 and not w.busy(),180):quit(2);return
+          	if not check(game.convoy.profile==profile and game.bag.stock==stock and game.convoy.fuel==1 and game.convoy.route=="lyle" and "truck" in game.convoy.fixed and "randy" in game.convoy.fixed and game.story.order==history and game.story.has("randy_online"),"actual day-two F5/F9 retains manifest, story and stock with no duplicate Randy charge"):quit(2);return
+          	if not check(game.convoy.day==2 and game.convoy.route=="lyle" and not game.convoy.visited and "lyle" in game.convoy.heard,"genuinely signed separate Lyle Day2 unvisited route"):quit(2);return
+          	print("WATTZ_LYLE_SIGNED_DAY2_PASS accelerated_native_input_not_human_playtime measured_walk_m=",path_m)
+          	print("FIRST_WATCH_STAGE2_MEASURED physics_time_s=",float(Engine.get_physics_frames()-ticks)/60.," actual_walk_m=",path_m," wall_s=",float(Time.get_ticks_msec()-wall)/1000.)
+          	await beta.shutdown()
+          DAY2
+          cat > "$RUNNER_TEMP/wattz.gd" <<'WATTZ'
+          extends SceneTree
+          # Continuation of genuinely generated isolated Lyle route. Real normal inputs.
+          # Never calls travel/enter_vehicle/drive directly; no position, clock, story or save mutation.
+          # Driving default; WATTZ_ROUTE_MODE=walk is explicitly a separate ordinary continuous walk test.
+          var game
+          var host
+          var held:Dictionary={}
+          var walked:=0.
+          var driven:=0.
+          var started:int
+          var initial_hp:int
+          
+          func _initialize()->void:run.call_deferred()
+          func check(ok:bool,label:String)->bool:
+           print("WATTZ_REAL_ROUTE ","PASS " if ok else "HOLD ",label)
+           return ok
+          func wait_until(predicate:Callable,limit:int)->bool:
+           for i in limit:
+            if predicate.call():return true
+            await process_frame
+           return predicate.call()
+          func key(code:Key)->void:
+           for down in [true,false]:
+            var e:=InputEventKey.new()
+            e.keycode=code;e.physical_keycode=code;e.pressed=down
+            root.push_input(e)
+            await process_frame
+          func hold(code:Key,down:bool)->void:
+           if held.get(code,false)==down:return
+           held[code]=down
+           var e:=InputEventKey.new()
+           e.keycode=code;e.physical_keycode=code;e.pressed=down
+           Input.parse_input_event(e);Input.flush_buffered_events()
+          func release_all()->void:
+           for code in held.keys():hold(code,false)
+          func stop_fail(label:String)->void:
+           release_all()
+           print("WATTZ_REAL_ROUTE HOLD ",label," player=",game.player.global_position if is_instance_valid(game) else Vector3.INF)
+           quit(2)
+          func point(goal:Vector3)->void:
+           var d:Vector3=goal-game.player.camera.global_position
+           var yaw:=atan2(-d.x,-d.z)
+           var pitch:=atan2(d.y,Vector2(d.x,d.z).length())
+           var gain:float=.002*game.front.feel
+           var rel:Vector2=Vector2(-wrapf(yaw-game.player.rotation.y,-PI,PI),-(pitch-game.player.camera.rotation.x))/gain
+           var e:=InputEventMouseMotion.new()
+           e.relative=rel;e.screen_relative=rel
+           e.position=Vector2(root.size)*.5;e.global_position=e.position
+           Input.parse_input_event(e);Input.flush_buffered_events()
+          func flat(v:Vector3)->Vector2:return Vector2(v.x,v.z)
+          func note_seen()->bool:
+           return game.convoy.visited and game.watch.note.visible and game.watch.note.origin=="arrival"
+          func walk_to(goal:Vector2,stop:float,arrive:bool=false)->bool:
+           var from:Vector3=game.player.global_position
+           var last:=from
+           var stuck:=0
+           var success:=false
+           hold(KEY_W,true)
+           for i in 12000:
+            var at:Vector3=game.player.global_position
+            if arrive and note_seen():success=true;break
+            if game.hp<=0 or game.yard.defense.active or game.watch.busy() or game.convoy.visited:break
+            var d:=goal-flat(at)
+            if d.length()<=stop:success=true;break
+            if i%4==0:point(Vector3(goal.x,game.player.camera.global_position.y,goal.y))
+            await physics_frame
+            var next:Vector3=game.player.global_position
+            var step:=flat(next).distance_to(flat(last))
+            walked+=step;stuck=stuck+1 if step<.004 else 0;last=next
+            if stuck>180:break
+           hold(KEY_W,false)
+           for i in 3:await physics_frame
+           print("WATTZ_WALK goal=",goal," start=",from," end=",game.player.global_position," stuck=",stuck," visited=",game.convoy.visited," metres=",walked)
+           return success or (arrive and note_seen())
+          
+          # The candidate's ordinary yard-to-car leg uses existing navigation only.
+          # Reject a projected endpoint that is not actually near the physical car.
+          func yard_walk(goal:Vector3,stop:float)->bool:
+           var origin:Vector3=game.player.global_position
+           var path:PackedVector3Array=NavigationServer3D.map_get_path(game.get_world_3d().navigation_map,origin,goal,true,2)
+           if path.size()<2 or flat(path[-1]).distance_to(flat(goal))>1.7:
+            print("WATTZ_YARD_HOLD no actual nav endpoint ",goal," path=",path)
+            return false
+           for i in range(1,path.size()):
+            if not await walk_to(flat(path[i]),stop if i==path.size()-1 else .65):return false
+           return true
+          
+          func board()->bool:
+           var car=game.car
+           var basis:Basis=car.global_basis
+           var origin:Vector3=game.player.global_position
+           var stand:=Vector3.INF
+           var best:=INF
+           for offset in [basis.x*2.2,-basis.x*2.2,basis.z*3.2,-basis.z*3.2]:
+            var p:Vector3=car.global_position+offset
+            var line:PackedVector3Array=NavigationServer3D.map_get_path(game.get_world_3d().navigation_map,origin,p,true,2)
+            if line.size()<2 or flat(line[-1]).distance_to(flat(p))>1.2:continue
+            var d:=0.
+            for i in range(1,line.size()):d+=line[i-1].distance_to(line[i])
+            if d<best:best=d;stand=line[-1]
+           if not stand.is_finite():return false
+           if not await yard_walk(stand,.65):return false
+           point(car.global_position+Vector3.UP*.9)
+           for i in 5:await physics_frame
+           var focus:String=game.reach.focus()
+           print("WATTZ_NORMAL_BOARD focus=",focus," player=",game.player.global_position," car=",car.global_position)
+           if not focus.begins_with("Drive"):return false
+           await key(KEY_E)
+           return await wait_until(func():return car.driving,180)
+          
+          func nearest(road,goal:Vector2)->int:
+           var best:=INF
+           var index:=-1
+           var samples:PackedVector3Array=road.samples
+           for i in samples.size():
+            var p:=flat(road.to_global(samples[i]))
+            var distance:=p.distance_squared_to(goal)
+            if distance<best:best=distance;index=i
+           return index
+          func append_samples(path:PackedVector2Array,road,first:int,last:int)->void:
+           var samples:PackedVector3Array=road.samples
+           var direction:=1 if last>=first else -1
+           var at:=first
+           while (at-last)*direction<=0:
+            var p:=flat(road.to_global(samples[at]))
+            if path.is_empty() or path[-1].distance_to(p)>=1.:path.append(p)
+            at+=direction*4
+           var p:=flat(road.to_global(samples[last]))
+           if path[-1].distance_to(p)>1.:path.append(p)
+          func route_length(path:PackedVector2Array)->float:
+           var metre:=0.
+           for i in range(1,path.size()):metre+=path[i-1].distance_to(path[i])
+           return metre
+          func road_route()->PackedVector2Array:
+           var w=game.corridor
+           var access:Node3D=w.get_node_or_null("access")
+           var main:Node3D=w.get_node_or_null("i35")
+           var branch:Node3D=w.get_node_or_null("sh130")
+           if not access or not main or not branch:return PackedVector2Array()
+           var yard:Dictionary=w.sectors.catalog.boneyard
+           var yard_spawn:Vector3=w.sectors.location("boneyard",yard.vehicle_spawn)
+           var site:Vector3=w.sectors.location("wattz",[0.,0.,0.])
+           var access_samples:PackedVector3Array=access.samples
+           var branch_samples:PackedVector3Array=branch.samples
+           var a_end:=flat(access.to_global(access_samples[-1]))
+           var b_start:=flat(branch.to_global(branch_samples[-1]))
+           var i_main:=nearest(main,a_end)
+           var i_branch:=nearest(main,b_start)
+           var i_end:=nearest(branch,flat(site))
+           if i_main<0 or i_branch<0 or i_end<0:return PackedVector2Array()
+           var main_samples:PackedVector3Array=main.samples
+           if flat(main.to_global(main_samples[i_main])).distance_to(a_end)>12. or flat(main.to_global(main_samples[i_branch])).distance_to(b_start)>12. or flat(branch.to_global(branch_samples[i_end])).distance_to(flat(site))>12.:return PackedVector2Array()
+           var path:=PackedVector2Array([flat(yard_spawn)])
+           append_samples(path,access,0,access_samples.size()-1)
+           append_samples(path,main,i_main,i_branch)
+           append_samples(path,branch,branch_samples.size()-1,i_end)
+           var length:=0.
+           for i in range(1,path.size()):length+=path[i-1].distance_to(path[i])
+           print("WATTZ_AUTHORED_ROAD access_waypoints=",access_samples.size()," i35_from=",i_main," i35_to=",i_branch," sh130_to=",i_end," total_waypoints=",path.size()," road_metres=",length," origin=",site," first=",path[0]," last=",path[-1])
+           if length<2800. or length>3500. or path[-1].distance_to(flat(site))>12.:return PackedVector2Array()
+           return path
+          
+          # Bang-bang steering follows the actual baked road centreline. All pedal and
+          # brake changes enter through real keyboard events; no direct vehicle method.
+          func drive_route(path:PackedVector2Array)->bool:
+           var car=game.car
+           var index:=0
+           var last:Vector3=car.global_position
+           var stuck:=0
+           var peak:=0.
+           var stopped:=false
+           for i in 80000:
+            if not car.driving or car.hp<=0 or game.hp<=0 or game.yard.defense.active or game.watch.busy() or game.convoy.visited:break
+            var pos:=flat(car.global_position)
+            while index<path.size()-1 and pos.distance_to(path[index])<6.:index+=1
+            var d:=path[index]-pos
+            var speed:float=car.pace()
+            var local:Vector3=car.global_basis.inverse()*Vector3(d.x,0,d.y)
+            var angle:=atan2(local.x,local.z)
+            peak=maxf(peak,speed)
+            var final:=index==path.size()-1
+            if final and d.length()<7.:
+             hold(KEY_W,false);hold(KEY_A,false);hold(KEY_D,false);hold(KEY_S,false);hold(KEY_SPACE,true)
+             if car.linear_velocity.length()<2.4:stopped=true;break
+            else:
+             hold(KEY_SPACE,false)
+             hold(KEY_A,angle>.12);hold(KEY_D,angle<-.12)
+             var wanted:=3. if absf(angle)>.85 else 5.5 if absf(angle)>.38 else 9.5
+             if final:wanted=minf(wanted,maxf(2.4,d.length()*.65))
+             hold(KEY_W,speed<wanted)
+             hold(KEY_S,speed>wanted+1.)
+            await physics_frame
+            var next:Vector3=car.global_position
+            var step:=flat(next).distance_to(flat(last))
+            driven+=step;stuck=stuck+1 if step<.008 else 0;last=next
+            if i%300==0:print("WATTZ_NORMAL_DRIVE index=",index,"/",path.size()," pos=",next," heading_error=",angle," pace=",speed," metres=",driven," hull=",car.hp)
+            if stuck>600:break
+           release_all()
+           for i in 4:await physics_frame
+           print("WATTZ_DRIVE_END stopped=",stopped," metres=",driven," peak_mps=",peak," hull=",car.hp," last=",car.global_position)
+           if not stopped or driven<route_length(path)*.90 or not car.driving:return false
+           await key(KEY_E)
+           return await wait_until(func():return not car.driving,180)
+          
+          func run()->void:
+           started=Time.get_ticks_msec()
+           var mode:=OS.get_environment("WATTZ_ROUTE_MODE")
+           if mode.is_empty():mode="drive"
+           if mode not in ["drive","walk"] or OS.get_environment("LONESTAR_FIRST_WATCH")!="1" or OS.get_environment("LONESTAR_FRONT")!="1" or OS.get_environment("LONESTAR_TOUCH")!="":quit(2);return
+           var expected_sha:=OS.get_environment("CURRENT_LYLE_DAY2_SAVE_SHA256")
+           if not check(expected_sha.length()==64 and FileAccess.file_exists(ConvoyState.SLOT) and FileAccess.get_sha256(ConvoyState.SLOT)==expected_sha,"exact freshly generated signed Lyle Day2, not owner Mara save"):quit(2);return
+           if change_scene_to_file("res://beta/start.tscn")!=OK:quit(2);return
+           await scene_changed
+           host=current_scene
+           if not await wait_until(func():return host.startup!=null and host.startup.title.visible and host.startup.title.saved and host.startup.title.cursor=="continue",300):quit(2);return
+           await key(KEY_ENTER)
+           if not await wait_until(func():return is_instance_valid(host.game) and is_instance_valid(host.game.watch) and host.game.convoy.active() and not host.game.watch.busy(),24000):quit(2);return
+           game=host.game
+           var w=game.watch
+           if not check(game.convoy.day==2 and game.convoy.profile.name=="Rosa" and game.convoy.route=="lyle" and "lyle" in game.convoy.heard and not game.convoy.visited and "truck" in game.convoy.fixed and game.convoy.fuel==1,"actual signed ordinary Day2 manifest, unvisited and repaired truck"):stop_fail("wrong signed profile");return
+           var target:Vector3=game.corridor.sectors.location("wattz",[127.,1.6,0.])
+           if not await wait_until(func():return w.overlay.visible and w.overlay.pin=="lyle" and w.overlay.position_3d.is_equal_approx(target),180):stop_fail("actual ordinary Taylor world marker not updated");return
+           if not check(w.destination().is_equal_approx(target) and w.overlay.visible and w.overlay.pin=="lyle" and w.overlay.position_3d.is_equal_approx(target),"real visible Day2 Taylor marker at Bay03 receiving approach, not highway origin"):stop_fail("candidate source not mounted");return
+           var path:=road_route()
+           if path.is_empty():stop_fail("actual road spline endpoints unavailable");return
+           initial_hp=game.hp
+           if mode=="drive":
+            if not await board():stop_fail("normal physical approach and E truck boarding");return
+            if not await drive_route(path):stop_fail("normal W/A/S/D continuous road drive / actual safe E exit");return
+           else:
+            var start:Vector3=game.corridor.sectors.location("boneyard",game.corridor.sectors.catalog.boneyard.vehicle_spawn)
+            if not await yard_walk(start,1.2):stop_fail("actual yard walking route to access");return
+            for p in path:
+             if not await walk_to(p,2.):stop_fail("continuous road walk blocked");return
+           if not check((driven if mode=="drive" else walked)>=route_length(path)*.90 and not game.car.driving and not game.convoy.visited and game.hp>0 and flat(game.player.global_position).distance_to(flat(game.corridor.sectors.location("wattz",[0.,0.,0.])))<24.,"continuous real route reaches Wattz roadside before any clue"):stop_fail("false arrival at highway");return
+           if not await wait_until(func():return game.corridor.sectors.loaded.has("wattz") and not game.corridor.sectors.building.has("wattz"),24000):stop_fail("actual Wattz receiving sector not fully loaded");return
+           print("WATTZ_ACTUAL_SITE forecourt=",game.corridor.sectors.forecourts.has("wattz")," actual_sector=",game.corridor.sectors.loaded["wattz"].name," player=",game.player.global_position)
+           # These are actual authored receiving approach waypoints; not direct transforms.
+           for offset in [Vector2(14,27),Vector2(43,20),Vector2(74,10),Vector2(79,21),Vector2(89,20),Vector2(93,17),Vector2(93,12),Vector2(103,12),Vector2(102.9,5),Vector2(106,-8),Vector2(112,-9),Vector2(117,-4),Vector2(121,0),Vector2(127,0)]:
+            var p:Vector3=game.corridor.sectors.location("wattz",[offset.x,0.,offset.y])
+            if not await walk_to(flat(p),1.,true):stop_fail("actual physical receiving approach blocked at "+str(offset));return
+            if game.convoy.visited:break
+           if not check(note_seen() and w.note.body==w.book.leads.lyle.arrival and w.note.body.contains("punch card") and game.player.global_position.distance_to(target)<=18.05 and game.convoy.tracked.is_empty(),"real Bay03 nearby one-time authored Lyle punch-card discovery; no preemptive highway trigger"):stop_fail("wrong discovery");return
+           print("WATTZ_ACTUAL_ARRIVAL player=",game.player.global_position," distance_to_bay03=",game.player.global_position.distance_to(target)," text=",w.note.body," walked=",walked," driven=",driven)
+           if not w.note.actions.has("back"):stop_fail("authored journal action unavailable");return
+           await key(KEY_1)
+           if not await wait_until(func():return not w.note.visible and not w.busy(),180):stop_fail("record in log ordinary input did not close");return
+           await key(KEY_F5)
+           var doc:=SaveManager.decode(FileAccess.get_file_as_string(ConvoyState.SLOT))
+           if not check(not doc.is_empty() and doc.day==2 and doc.runtime.convoy.route=="lyle" and doc.runtime.convoy.visited,"actual ordinary saved signed discovery"):stop_fail("failed persistent record");return
+           await key(KEY_F9)
+           if not await wait_until(func():return game.convoy.visited and not w.busy(),2400):stop_fail("actual reload failed");return
+           for i in 120:await physics_frame
+           if not check(game.convoy.visited and not w.note.visible and w.overlay.pin.is_empty() and not w.overlay.position_3d.is_finite(),"actual reload no duplicate arrival and cleared world marker"):stop_fail("duplicate arrival or stale marker");return
+           await key(KEY_L)
+           if not await wait_until(func():return w.logbook.visible and w.logbook.tab==1 and w.logbook.selected=="lyle",180):stop_fail("ordinary TX-77 Leads page not reachable");return
+           if not check(w.logbook.state.visited and w.logbook.state.route=="lyle" and w.logbook.selected=="lyle" and w.logbook.w.book.leads.lyle.arrival.contains("punch card"),"actual ordinary TX-77 Leads page shows selected recorded Lyle arrival branch (native state and exact quote source, not visual pixel claim)"):stop_fail("journal missing recorded clue");return
+           print("WATTZ_ACTUAL_LOGBOOK tab=",w.logbook.tab," selected=",w.logbook.selected," recorded=",w.logbook.state.visited," text=",w.logbook.w.book.leads.lyle.arrival)
+           await key(KEY_TAB)
+           if not await wait_until(func():return not w.logbook.visible and not w.busy(),180):stop_fail("ordinary journal close blocked");return
+           print("WATTZ_REAL_SIGNED_DAY2_ROUTE_PASS mode=",mode," walked_m=",walked," driven_m=",driven," initial_player_hp=",initial_hp," final_player_hp=",game.hp," wall_s=",float(Time.get_ticks_msec()-started)/1000.)
+           await host.shutdown()
+          WATTZ
+      - name: Actual new campaign and real stock Foley fallback then signed Lyle Day2
+        id: signed
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          p="$RUNNER_TEMP/pr100-profile"
+          mkdir -p "$p"/{home,data,config,cache} "$p/data/LoneStarPlaytest"
+          export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache"
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset V0_RELAY QA_DISPLAY_READY
+          export LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          slot="$p/data/LoneStarPlaytest/first-watch.v1.json"
+          test ! -e "$slot"
+          timeout --kill-after=15s 570s godot --headless --fixed-fps 60 --path src --script "$RUNNER_TEMP/stage1.gd" 2>&1 | tee "$RUNNER_TEMP/pr100-logs/stage1.log"
+          grep -qx 'FIRST_WATCH_ROUTE_PASS accelerated_native_input_not_human_playtime' "$RUNNER_TEMP/pr100-logs/stage1.log"
+          for marker in SALVAGE_FALLBACK CUE_OFF REPAIR_FALLBACK; do grep -qx "ACTUAL_SOURCE_FOLEY_${marker}_PASS" "$RUNNER_TEMP/pr100-logs/stage1.log"; done
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:|FIRST_WATCH_NATIVE HOLD' "$RUNNER_TEMP/pr100-logs/stage1.log"; then exit 1; fi
+          test -f "$slot"
+          export CURRENT_STAGE1_SAVE_SHA256="$(sha256sum "$slot" | awk '{print $1}')"
+          timeout --kill-after=15s 570s godot --headless --fixed-fps 60 --path src --script "$RUNNER_TEMP/stage2.gd" 2>&1 | tee "$RUNNER_TEMP/pr100-logs/stage2.log"
+          grep -q 'WATTZ_LYLE_SIGNED_DAY2_PASS' "$RUNNER_TEMP/pr100-logs/stage2.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:|FIRST_WATCH_NATIVE HOLD' "$RUNNER_TEMP/pr100-logs/stage2.log"; then exit 1; fi
+          test -f "$slot"
+          echo CURRENT_LYLE_DAY2_SAVE_SHA256="$(sha256sum "$slot" | awk '{print $1}')" >> "$GITHUB_ENV"
+      - name: Ordinary signed Day2 continuous drive and authentic Wattz arrival
+        if: ${{ !cancelled() && steps.signed.outcome == 'success' }}
+        timeout-minutes: 18
+        run: |
+          set -euo pipefail
+          p="$RUNNER_TEMP/pr100-profile"
+          export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache"
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset V0_RELAY QA_DISPLAY_READY
+          export LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 WATTZ_ROUTE_MODE=drive
+          timeout --kill-after=15s 1000s godot --headless --fixed-fps 60 --path src --script "$RUNNER_TEMP/wattz.gd" 2>&1 | tee "$RUNNER_TEMP/pr100-logs/wattz.log"
+          grep -q '^WATTZ_REAL_SIGNED_DAY2_ROUTE_PASS mode=drive ' "$RUNNER_TEMP/pr100-logs/wattz.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:|WATTZ_REAL_ROUTE HOLD' "$RUNNER_TEMP/pr100-logs/wattz.log"; then exit 1; fi
+      - name: Verify source tree unchanged
+        if: always()
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 96086e3622f84877cf1fd9fc91bc2191dfe0918e
+          test "$(git write-tree)" = ece7fbc3ddd4b614e96d9f07578ecbcc2eaad6ac
+          git diff --exit-code -- src content assets tools docs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr100-source-only-native-logs
+          path: ${{ runner.temp }}/pr100-logs/*.log
+          retention-days: 7
