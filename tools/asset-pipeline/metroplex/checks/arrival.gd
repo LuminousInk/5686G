@@ -2,8 +2,7 @@ extends RefCounted
 
 # Follow the same title, cache gate, travel queue and landing as a player.
 # Never load or attach a district here. The corridor owns its lifetime.
-const Content = preload("res://content_path.gd")
-const Iron = preload("../../../waco_exchange/model_audit.gd")
+const Iron = preload("../../../waco_exchange/iron_roles.gd")
 var host
 
 
@@ -78,45 +77,4 @@ func arrive(key: String) -> bool:
 	var world = host.game.corridor
 	if host.loading_world(world) or world.sectors.failed or not world.sectors.loaded.has(key):
 		return false
-	return iron_bindings(key,world.sectors.loaded[key])
-
-
-static func iron_bindings(key: String, sector: Node) -> bool:
-	var zone: Variant = JSON.parse_string(FileAccess.get_file_as_string(Content.file("zones/"+key+".json")))
-	if not zone is Dictionary or zone.get("id","")!=key or not Iron.BASELINE.has(key):
-		return false
-	var bodies := {}
-	for part in sector.get_children():
-		var id: String = part.get_meta("instance_id","")
-		if id.is_empty():
-			continue
-		if bodies.has(id):
-			print("Duplicate zone body ",id)
-			return false
-		bodies[id] = part
-	var checked := 0
-	var bound := 0
-	for row in zone.objects:
-		if not Iron.selected(row.instance_id):
-			continue
-		var body := bodies.get(row.instance_id) as StaticBody3D
-		if not body or body.get_meta("ls_tag","")!=row.ls_tag or body.get_meta("mesh_path","")!=row.mesh_path:
-			print("Missing or reassigned Iron body ",row.instance_id)
-			return false
-		checked += 1
-		var path: String = body.get_meta("resolved_path","")
-		if path.is_empty() and body.get_meta("placeholder_pending",false):
-			continue
-		var visual := body.get_node_or_null("VisualRoot")
-		if path!=row.mesh_path or body.get_meta("placeholder_pending",true) or not visual \
-				or visual.get_child_count()!=1 or visual.get_child(0).scene_file_path!=path \
-				or not visual.find_children("*","MeshInstance3D",true,false).any(visible_mesh):
-			print("Wrong Iron source ",row.instance_id)
-			return false
-		bound += 1
-	print("IRON ",key," bodies=",checked," source_bound=",bound," pending=",checked-bound)
-	return checked==Iron.BASELINE[key] and (OS.get_environment("NORTH_MODELS")!="1" or bound==checked)
-
-
-static func visible_mesh(node: MeshInstance3D) -> bool:
-	return node.is_visible_in_tree() and node.mesh!=null and node.mesh.get_surface_count()>0
+	return Iron.verify(key,world.sectors.loaded[key])
